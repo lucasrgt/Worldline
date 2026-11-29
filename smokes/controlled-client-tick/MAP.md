@@ -147,8 +147,10 @@ client processes also drives the complete player update root (`Entity.onUpdate` 
 `EntityPlayerSP.onLivingUpdate` -> `EntityLiving.moveEntityWithHeading`, official `sn.w_`) with a
 scripted `MovementInput` (official `uo`) for thirteen scenarios: `walk`, `jump`, `fall`, `ice`,
 `soulsand`, `web`, `water`, `lava`, `ladder`, `step` (half slab), `sneakedge` (60 ticks toward a
-platform edge), `strafe` (yaw 30, strafe and forward), and `wall`. Each scenario rebuilds a
-cleared 9 x 23 x 29 fixture around block (8, 65, 8), resets the player, and records after every
+platform edge), `strafe` (yaw 30, strafe and forward), and `wall`. Each scenario first clears the whole
+fixture volume to air (top down, so no fluid from the previous scenario touches the new one; lava
+written beside leftover water would harden to obsidian), then rebuilds the 9 x 23 x 29 fixture
+around block (8, 65, 8), resets the player, and records after every
 tick the raw IEEE-754 bits of `posX`, `posY`, `posZ`, `motionX`, `motionY`, `motionZ` (hex) and
 `onGround`.
 
@@ -160,4 +162,6 @@ The four processes must produce the identical trace. It is published verbatim in
 
 The sneak scaling in the scripted input reproduces `MovementInputFromOptions` exactly
 (`(float) ((double) value * 0.3D)`). The trace is a reimplementation target: a port that
-replays each scenario from the same fixture must reproduce every recorded bit.
+replays each scenario from the same fixture must reproduce every recorded bit. The player is not
+recreated between scenarios, so state the reset does not touch (for example `ySize` left by
+`sneakedge`) carries into the next scenario exactly as it does in the official client.

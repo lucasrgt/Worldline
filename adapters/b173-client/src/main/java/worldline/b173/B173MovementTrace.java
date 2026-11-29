@@ -67,6 +67,12 @@ public final class B173MovementTrace {
     }
 
     private static void build(World world, int floor, int body, String fixture) {
+        // Clear the whole volume first so no fluid from the previous scenario touches the new
+        // fixture while it is written (lava beside leftover water would harden to obsidian).
+        for (int x = X - 4; x <= X + 4; x++)
+            for (int z = Z - 4; z <= Z + 24; z++)
+                for (int y = Y + 16; y >= Y - 4; y--)
+                    set(world, x, y, z, 0, 0);
         for (int x = X - 4; x <= X + 4; x++)
             for (int z = Z - 4; z <= Z + 24; z++)
                 for (int y = Y - 6; y <= Y + 16; y++) {
