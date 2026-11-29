@@ -135,6 +135,10 @@ Digests hash every loaded chunk in (cx, cz) order. Each chunk contributes an 8-b
 
 The trace hash is the SHA-256 of the complete file, printed as `LOCKSTEP_TRACE_SHA256=`.
 
+`WORLDLINE_LOCKSTEP_DUMP=<dir>` additionally writes each setup chunk as `<dir>/<cx>.<cz>.bin`
+(the 32768-byte id array followed by the 16384-byte metadata array). It is a debugging aid for
+reimplementations comparing terrain cell by cell; the trace does not change.
+
 ## Determinism
 
 Every point below was checked in the decompiled server and is enforced or recorded by the driver.
