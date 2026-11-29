@@ -133,7 +133,8 @@ public final class Gate {
                 "--evidence-explorer-live", "--campaign-follow-up", "--module-cache-shared-shadow",
                 "--module-cache-s3-shadow", "--shared-cas-inventory", "--s3-cas-inventory");
         List<String> pair = List.of("--new-milestone", "--candidate", "--candidate-ready",
-                "--lane-differential", "--milestone", "--smoke-id", "--external-conformance");
+                "--lane-differential", "--milestone", "--smoke-id", "--external-conformance",
+                "--server-lockstep");
         boolean valid = arguments.length == 0 || arguments.length == 1
                 && (one.contains(arguments[0]) || maintenance(arguments[0])
                         || arguments[0].matches("--executor-(server|gui|aero)"))
@@ -155,7 +156,7 @@ public final class Gate {
             case "--shared-cas-inventory" -> "SharedCasInventory"; default -> null; };
         if (main != null) return new DirectTool(main, null, main.equals("EvidenceExplorerLive") ? 180 : 60);
         String paired = arguments.length != 2 ? null : switch (arguments[0]) {
-            case "--external-conformance" -> "ExternalConformance";
+            case "--external-conformance" -> "ExternalConformance"; case "--server-lockstep" -> "ServerLockstep";
             case "--new-milestone" -> "MilestoneScaffold"; default -> queryType(arguments[0]); };
         return paired == null ? null : new DirectTool(paired, arguments[1], paired.startsWith("Milestone")
                 || queryType(arguments[0]) != null ? 60 : 14400);

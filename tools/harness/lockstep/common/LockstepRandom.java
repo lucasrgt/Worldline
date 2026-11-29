@@ -1,0 +1,59 @@
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Seeded replacement for every no-arg {@code new java.util.Random()} in game classes. The
+ * launcher's class loader rewrites each such site into {@code create(owner, declaringClass,
+ * ordinal)}; the owner is {@code this} where it is initialized, otherwise null. The seed depends
+ * only on the role the twin assigns to the declaring class:
+ * <ul>
+ * <li>World: site 0 (distHashCounter's generator) uses dist-seed, site 1 (World.rand) rand-seed;
+ * <li>Entity: entity-seed + entityId (Entity.entityId is assigned before Entity.rand);
+ * <li>BlockChest, BlockFurnace, BlockDispenser: container-seed + blockID;
+ * <li>Item (static itemRand): container-seed - 1; TileEntityDispenser: container-seed - 2;
+ * <li>Explosion: container-seed - 3 (a fresh generator per explosion);
+ * <li>every other class: 0 (those generators are reseeded before use or never read).
+ * </ul>
+ */
+public final class LockstepRandom {
+  private static LockstepScript script;
+  private static LockstepGame game;
+  private static Map<String, String> roles;
+
+  private LockstepRandom() {
+  }
+
+  static void configure(LockstepScript value, LockstepGame owner) {
+    script = value;
+    game = owner;
+    roles = owner.randomRoles();
+  }
+
+  public static Random create(Object owner, String type, int ordinal) {
+    if (script == null)
+      throw new IllegalStateException("game Random created before the lockstep script: " + type);
+    return new Random(seed(owner, roles.getOrDefault(type, "other"), ordinal, type));
+  }
+
+  private static long seed(Object owner, String role, int ordinal, String type) {
+    switch (role) {
+      case "world":
+        LockstepScript.require(ordinal == 0 || ordinal == 1, "unexpected World Random site " + ordinal);
+        return ordinal == 0 ? script.distSeed : script.randSeed;
+      case "entity":
+        return script.entitySeed + game.entityId(owner);
+      case "block":
+        return script.containerSeed + game.blockId(owner);
+      case "item":
+        return script.containerSeed - 1;
+      case "tile":
+        return script.containerSeed - 2;
+      case "explosion":
+        return script.containerSeed - 3;
+      case "other":
+        return 0L;
+      default:
+        throw new IllegalStateException("unknown Random role " + role + " for " + type);
+    }
+  }
+}

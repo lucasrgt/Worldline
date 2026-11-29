@@ -1,0 +1,15 @@
+lockstep-script 1
+# M1 world-only lockstep: no scripted inputs, mobs disabled, the dedicated server's 196-block
+# spawn preload, one idle logged-in player (the anchor) so random ticks run around spawn.
+# lockstep: publish-trace
+seed 17320110707
+rand-seed 17320110701
+dist-seed 17320110702
+math-seed 17320110703
+entity-seed 17320110704
+container-seed 17320110705
+mobs 0
+preload 196
+anchor 0.5 64 0.5
+ticks 100
+digest-every 20
