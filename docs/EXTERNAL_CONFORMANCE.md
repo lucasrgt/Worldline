@@ -15,6 +15,12 @@ WORLDLINE_EXTERNAL_SERVER=/path/to/server-executable \
 lines and are written to `.worldline/external-conformance/report.tsv`. The exit status is 0 only
 when every selected smoke passes.
 
+`WORLDLINE_EXTERNAL_JOBS` (default 1, at most 16) runs that many smokes at once; each gets its own
+workspace and port. `WORLDLINE_EXTERNAL_TIMEOUT_SECONDS` (default 120) caps every smoke's declared
+budget, because a server that never sends an expected packet would otherwise hold each smoke for
+its full official budget. A smoke that hits the cap is a FAIL whose detail ends with the adapter's
+last output.
+
 ## Contract for the external server
 
 `B173ServerProcess` launches the executable with the smoke workspace as its working directory

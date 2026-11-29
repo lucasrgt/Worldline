@@ -6,6 +6,9 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Stream;
 
 /**
@@ -39,25 +42,38 @@ public final class ExternalConformance {
     Files.createDirectories(out);
     StringBuilder report = new StringBuilder("smoke\tresult\tdetail\n");
     int passed = 0;
-    for (String id : ids) {
-      String detail;
-      boolean ok;
-      try {
-        detail = check(id);
-        ok = detail.isEmpty();
-      } catch (Exception error) {
-        ok = false;
-        detail = oneLine(error.getMessage());
+    ExecutorService pool = Executors.newFixedThreadPool(envInt(
+        "WORLDLINE_EXTERNAL_JOBS", 1, 1, 16));
+    try {
+      List<Future<String>> lines = new ArrayList<>();
+      for (String id : ids) lines.add(pool.submit(() -> result(id)));
+      for (Future<String> future : lines) {
+        String line = future.get();
+        if (line.split("\t", 3)[1].equals("PASS")) passed++;
+        report.append(line).append('\n');
+        System.out.println("WORLDLINE_EXTERNAL_CONFORMANCE=" + line);
       }
-      if (ok) passed++;
-      String line = id + "\t" + (ok ? "PASS" : "FAIL") + "\t" + detail;
-      report.append(line).append('\n');
-      System.out.println("WORLDLINE_EXTERNAL_CONFORMANCE=" + line);
+    } finally {
+      pool.shutdownNow();
     }
     Files.writeString(out.resolve("report.tsv"), report.toString(), StandardCharsets.UTF_8);
     System.out.println("external conformance: " + passed + "/" + ids.size() + " passed; report "
         + root.relativize(out.resolve("report.tsv")));
     return passed == ids.size() ? 0 : 1;
+  }
+
+  /** One report line: id, PASS or FAIL, and what differed. */
+  private String result(String id) {
+    String detail;
+    boolean ok;
+    try {
+      detail = check(id);
+      ok = detail.isEmpty();
+    } catch (Exception error) {
+      ok = false;
+      detail = oneLine(error.getMessage());
+    }
+    return id + "\t" + (ok ? "PASS" : "FAIL") + "\t" + detail;
   }
 
   /** Every declarative official-server smoke. */
@@ -132,12 +148,28 @@ public final class ExternalConformance {
     return List.copyOf(values);
   }
 
+  /**
+   * The smoke's own budget, capped by WORLDLINE_EXTERNAL_TIMEOUT_SECONDS (default 120): an external
+   * server that never sends an expected packet would otherwise hold each smoke for its full budget.
+   */
   private static int timeout(Properties config) {
-    return Integer.parseInt(config.getProperty("child.timeout.seconds", "300").trim());
+    int declared = Integer.parseInt(config.getProperty("child.timeout.seconds", "300").trim());
+    return Math.min(declared, envInt(
+        "WORLDLINE_EXTERNAL_TIMEOUT_SECONDS", 120, 1, 3600));
+  }
+
+  private static int envInt(String name, int fallback, int minimum, int maximum) {
+    String raw = System.getenv(name);
+    if (raw == null || raw.isBlank()) return fallback;
+    int value = Integer.parseInt(raw.trim());
+    if (value < minimum || value > maximum)
+      throw new IllegalArgumentException(name + " must be between " + minimum + " and " + maximum);
+    return value;
   }
 
   private static String oneLine(String value) {
     String text = value == null ? "error" : value.replace('\t', ' ').replace('\n', ' ');
-    return text.length() <= 400 ? text : text.substring(0, 400) + "...";
+    return text.length() <= 600 ? text
+        : text.substring(0, 200) + " ... " + text.substring(text.length() - 400);
   }
 }
