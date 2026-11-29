@@ -107,6 +107,7 @@ public final class ClientCycle {
           "physics trace diverged from frozen signature: " + first.physicsSignature);
     if (physicsExpected.equals("pending"))
       System.out.println("  diagnostic physics signature: " + first.physicsSignature);
+    ClientMovementEvidence.verify(smoke, config, first.movementTrace, build);
     Path evidence = writeEvidence(build, first);
     System.out.println("controlled client cycle passed");
     System.out.println("  processes: 4 (2 mapped client, 2 official client)");
@@ -237,14 +238,16 @@ public final class ClientCycle {
                 "WORLDLINE_BOUNDARIES=clock,input,rng,scheduler,filesystem,network,threading"),
         "M2 boundary proof is absent");
     return new Outcome(line(output, TRACE), line(output, SIGNATURE), line(output, STATE_TRACE),
-        line(output, STATE_SIGNATURE), line(output, PHYSICS_TRACE));
+        line(output, STATE_SIGNATURE), line(output, PHYSICS_TRACE),
+        line(output, ClientMovementEvidence.PREFIX));
   }
 
   private void same(Outcome left, Outcome right, String label) {
     require(left.trace.equals(right.trace) && left.signature.equals(right.signature)
             && left.stateTrace.equals(right.stateTrace)
             && left.stateSignature.equals(right.stateSignature)
-            && left.physicsTrace.equals(right.physicsTrace),
+            && left.physicsTrace.equals(right.physicsTrace)
+            && left.movementTrace.equals(right.movementTrace),
         label + " produced different canonical traces");
   }
 
@@ -367,9 +370,10 @@ public final class ClientCycle {
 
   private static final class Outcome {
     private final String trace, signature, stateTrace, stateSignature, physicsTrace,
-        physicsSignature;
+        physicsSignature, movementTrace;
     private Outcome(String trace, String signature, String stateTrace, String stateSignature,
-        String physicsTrace) throws Exception {
+        String physicsTrace, String movementTrace) throws Exception {
+      this.movementTrace = movementTrace;
       this.trace = trace;
       this.signature = signature;
       this.stateTrace = stateTrace;

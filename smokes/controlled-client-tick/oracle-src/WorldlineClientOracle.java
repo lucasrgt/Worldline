@@ -83,6 +83,7 @@ public final class WorldlineClientOracle {
     System.out.println("WORLDLINE_PHYSICS_TRACE=v2|"
         + OfficialPhysicsProbe.trace(world, player).substring(3)
         + "|compass=" + OfficialCompassProbe.trace(client, world, player));
+    System.out.println("WORLDLINE_MOVEMENT_TRACE=" + OfficialMovementTrace.trace(world, player));
   }
 
   private static CanonicalStateTrace stateTrace() {

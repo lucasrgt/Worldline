@@ -139,3 +139,25 @@ The complete physics trace is frozen by SHA-256
 `c2508b3dfff5f7852ce6b3155c5257ba781482031001cfdd38326b3363a5c014`.
 This completes the client halves of M317, M361, and M365 without substituting
 Worldline equations for vanilla execution.
+
+## Frozen tick-by-tick player movement trace
+
+After the slow-block, ladder, and compass probes, every one of the two mapped and two official
+client processes also drives the complete player update root (`Entity.onUpdate` ->
+`EntityPlayerSP.onLivingUpdate` -> `EntityLiving.moveEntityWithHeading`, official `sn.w_`) with a
+scripted `MovementInput` (official `uo`) for thirteen scenarios: `walk`, `jump`, `fall`, `ice`,
+`soulsand`, `web`, `water`, `lava`, `ladder`, `step` (half slab), `sneakedge` (60 ticks toward a
+platform edge), `strafe` (yaw 30, strafe and forward), and `wall`. Each scenario rebuilds a
+cleared 9 x 23 x 29 fixture around block (8, 65, 8), resets the player, and records after every
+tick the raw IEEE-754 bits of `posX`, `posY`, `posZ`, `motionX`, `motionY`, `motionZ` (hex) and
+`onGround`.
+
+The four processes must produce the identical trace. It is published verbatim in
+`movement-trace.txt` (`name:tick;tick;...` scenarios joined by `|`, each tick
+`posX,posY,posZ,motionX,motionY,motionZ,onGround`) and frozen by
+`expected.movement.sha256`. `posY` is the player's eye-level position: feet
+(`boundingBox.minY`) plus `(double) 1.62F` minus `ySize`.
+
+The sneak scaling in the scripted input reproduces `MovementInputFromOptions` exactly
+(`(float) ((double) value * 0.3D)`). The trace is a reimplementation target: a port that
+replays each scenario from the same fixture must reproduce every recorded bit.

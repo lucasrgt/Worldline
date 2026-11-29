@@ -5,6 +5,7 @@ import worldline.api.WorldSource;
 import worldline.b173.B173Keys;
 import worldline.b173.B173Observation;
 import worldline.b173.B173CompassProbe;
+import worldline.b173.B173MovementTrace;
 import worldline.b173.B173PhysicsProbe;
 import worldline.b173.B173Runtime;
 import worldline.b173.B173Runtimes;
@@ -75,6 +76,7 @@ public final class ControlledClientTickSmoke {
       B173PhysicsProbe.LadderClimb ladder = B173PhysicsProbe.ladder(runtime, 10);
       System.out.println("WORLDLINE_PHYSICS_TRACE=v2|slow=" + slow.trace()
           + "|ladder=" + ladder.trace() + "|compass=" + B173CompassProbe.trace(runtime));
+      System.out.println("WORLDLINE_MOVEMENT_TRACE=" + B173MovementTrace.trace(runtime));
       System.out.println(
           "WORLDLINE_BOUNDARIES=clock,input,rng,scheduler,filesystem,network,threading");
     } finally {
