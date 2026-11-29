@@ -2,8 +2,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.util.HexFormat;
 import java.util.Properties;
 
 /**
@@ -41,8 +39,7 @@ public final class ClientMovementEvidence {
   }
 
   private static String sha256(String value) throws Exception {
-    MessageDigest digest = MessageDigest.getInstance("SHA-256");
-    return HexFormat.of().formatHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
+    return HexDigest.sha256Hex(value.getBytes(StandardCharsets.UTF_8));
   }
 
   private static void require(boolean condition, String message) {

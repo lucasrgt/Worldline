@@ -46,18 +46,6 @@ public final class Gate {
         boolean external = arguments.length == 2 && "--external-conformance".equals(arguments[0]);
         if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null && !external)
             throw new IllegalStateException("WORLDLINE_EXTERNAL_SERVER is only allowed for --external-conformance");
-        if (external) {
-            Path classes = compileHarness();
-            int exit = waitFor(new ProcessBuilder(javaTool("java"), "-cp", classes.toString(),
-                    "ExternalConformance", arguments[1]).directory(root.toFile()).inheritIO().start(), 14400);
-            if (exit != 0) System.exit(exit); return;
-        }
-        if (arguments.length == 2 && "--new-milestone".equals(arguments[0])) {
-            Path classes = compileHarness();
-            int exit = waitFor(new ProcessBuilder(javaTool("java"), "-cp", classes.toString(),
-                    "MilestoneScaffold", arguments[1]).directory(root.toFile()).inheritIO().start(), 60);
-            if (exit != 0) System.exit(exit); return;
-        }
         DirectTool tool = directTool(arguments);
         if (tool != null) { Path classes = compileHarness(); List<String> command = new ArrayList<>(List.of(
                 javaTool("java"), "-cp", classes.toString(), tool.main()));
@@ -65,8 +53,7 @@ public final class Gate {
             ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
             builder.environment().put("WORLDLINE_GATE_CONTROL", control.toString());
             Process process = builder.start();
-            process.getOutputStream().close(); int timeout = tool.main().equals("EvidenceExplorerLive") ? 180 : 60;
-            int exit = waitFor(process, timeout);
+            process.getOutputStream().close(); int exit = waitFor(process, tool.timeout());
             if (exit != 0) System.exit(exit); return; }
         if (arguments.length == 1 && maintenance(arguments[0])) {
             Path classes = compileHarness();
@@ -158,18 +145,20 @@ public final class Gate {
     }
 
     private static DirectTool directTool(String[] arguments) {
-        String flag = arguments.length == 1 ? arguments[0] : "";
-        if ("--cas-permits".equals(flag)) return new DirectTool("ArtifactTransportPermitQuery", null);
-        if ("--cas-shadow".equals(flag)) return new DirectTool("CasTransportShadow", null);
-        if ("--evidence-explorer".equals(flag)) return new DirectTool("EvidenceExplorer", null);
-        if ("--evidence-explorer-live".equals(flag)) return new DirectTool("EvidenceExplorerLive", null);
-        if ("--campaign-follow-up".equals(flag)) return new DirectTool("NativeCampaignFollowUpPlan", null);
-        if ("--module-cache-shared-shadow".equals(flag)) return new DirectTool("ModuleCacheSharedShadow", null);
-        if ("--module-cache-s3-shadow".equals(flag)) return new DirectTool("ModuleCacheS3Shadow", null);
-        if ("--s3-cas-inventory".equals(flag)) return new DirectTool("S3CasInventory", null);
-        if ("--shared-cas-inventory".equals(flag)) return new DirectTool("SharedCasInventory", null);
-        String main = arguments.length == 2 ? queryType(arguments[0]) : null;
-        return main == null ? null : new DirectTool(main, arguments[1]);
+        String flag = arguments.length == 1 ? arguments[0] : "", main = switch (flag) {
+            case "--cas-permits" -> "ArtifactTransportPermitQuery"; case "--cas-shadow" -> "CasTransportShadow";
+            case "--evidence-explorer" -> "EvidenceExplorer";
+            case "--evidence-explorer-live" -> "EvidenceExplorerLive";
+            case "--campaign-follow-up" -> "NativeCampaignFollowUpPlan";
+            case "--module-cache-shared-shadow" -> "ModuleCacheSharedShadow";
+            case "--module-cache-s3-shadow" -> "ModuleCacheS3Shadow"; case "--s3-cas-inventory" -> "S3CasInventory";
+            case "--shared-cas-inventory" -> "SharedCasInventory"; default -> null; };
+        if (main != null) return new DirectTool(main, null, main.equals("EvidenceExplorerLive") ? 180 : 60);
+        String paired = arguments.length != 2 ? null : switch (arguments[0]) {
+            case "--external-conformance" -> "ExternalConformance";
+            case "--new-milestone" -> "MilestoneScaffold"; default -> queryType(arguments[0]); };
+        return paired == null ? null : new DirectTool(paired, arguments[1], paired.startsWith("Milestone")
+                || queryType(arguments[0]) != null ? 60 : 14400);
     }
     private static String queryType(String value) { return switch (value) {
         case "--input-graph" -> "SmokeInputGraphQuery"; case "--module-input-graph" -> "ModuleInputGraphQuery";
@@ -332,5 +321,5 @@ public final class Gate {
         Files.createDirectories(target);
     }
 
-    private record DirectTool(String main, String operand) { }
+    private record DirectTool(String main, String operand, int timeout) { }
 }
