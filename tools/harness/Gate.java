@@ -43,6 +43,15 @@ public final class Gate {
     }
 
     private void execute(String[] arguments) throws Exception { validate(arguments);
+        boolean external = arguments.length == 2 && "--external-conformance".equals(arguments[0]);
+        if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null && !external)
+            throw new IllegalStateException("WORLDLINE_EXTERNAL_SERVER is only allowed for --external-conformance");
+        if (external) {
+            Path classes = compileHarness();
+            int exit = waitFor(new ProcessBuilder(javaTool("java"), "-cp", classes.toString(),
+                    "ExternalConformance", arguments[1]).directory(root.toFile()).inheritIO().start(), 14400);
+            if (exit != 0) System.exit(exit); return;
+        }
         if (arguments.length == 2 && "--new-milestone".equals(arguments[0])) {
             Path classes = compileHarness();
             int exit = waitFor(new ProcessBuilder(javaTool("java"), "-cp", classes.toString(),
@@ -137,7 +146,7 @@ public final class Gate {
                 "--evidence-explorer-live", "--campaign-follow-up", "--module-cache-shared-shadow",
                 "--module-cache-s3-shadow", "--shared-cas-inventory", "--s3-cas-inventory");
         List<String> pair = List.of("--new-milestone", "--candidate", "--candidate-ready",
-                "--lane-differential", "--milestone", "--smoke-id");
+                "--lane-differential", "--milestone", "--smoke-id", "--external-conformance");
         boolean valid = arguments.length == 0 || arguments.length == 1
                 && (one.contains(arguments[0]) || maintenance(arguments[0])
                         || arguments[0].matches("--executor-(server|gui|aero)"))

@@ -1,0 +1,143 @@
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Properties;
+import java.util.stream.Stream;
+
+/**
+ * Runs frozen black-box server smokes against a reimplementation instead of the official JAR.
+ *
+ * <p>{@code WORLDLINE_EXTERNAL_SERVER} names the server executable; B173ServerProcess launches it
+ * in each smoke workspace. Every scenario runs once and its signal and signature are compared with
+ * the frozen official values. This is a consumer-side conformance report: it never verifies or
+ * records qualification proofs, never touches the smoke cache, and never writes into smokes/.
+ */
+public final class ExternalConformance {
+  private final Path root = Path.of("").toAbsolutePath().normalize();
+  private final Path out = root.resolve(".worldline/external-conformance");
+
+  public static void main(String[] arguments) {
+    try {
+      if (arguments.length != 1)
+        throw new IllegalArgumentException("usage: ExternalConformance <smoke-id|server>");
+      String server = System.getenv("WORLDLINE_EXTERNAL_SERVER");
+      if (server == null || server.isEmpty() || !Files.isExecutable(Path.of(server)))
+        throw new IllegalStateException("WORLDLINE_EXTERNAL_SERVER must name an executable");
+      System.exit(new ExternalConformance().execute(arguments[0]));
+    } catch (Exception error) {
+      System.err.println("external conformance failed: " + error.getMessage());
+      System.exit(2);
+    }
+  }
+
+  private int execute(String selector) throws Exception {
+    List<String> ids = selector.equals("server") ? serverSmokes() : List.of(selector);
+    Files.createDirectories(out);
+    StringBuilder report = new StringBuilder("smoke\tresult\tdetail\n");
+    int passed = 0;
+    for (String id : ids) {
+      String detail;
+      boolean ok;
+      try {
+        detail = check(id);
+        ok = detail.isEmpty();
+      } catch (Exception error) {
+        ok = false;
+        detail = oneLine(error.getMessage());
+      }
+      if (ok) passed++;
+      String line = id + "\t" + (ok ? "PASS" : "FAIL") + "\t" + detail;
+      report.append(line).append('\n');
+      System.out.println("WORLDLINE_EXTERNAL_CONFORMANCE=" + line);
+    }
+    Files.writeString(out.resolve("report.tsv"), report.toString(), StandardCharsets.UTF_8);
+    System.out.println("external conformance: " + passed + "/" + ids.size() + " passed; report "
+        + root.relativize(out.resolve("report.tsv")));
+    return passed == ids.size() ? 0 : 1;
+  }
+
+  /** Every declarative official-server smoke. */
+  private List<String> serverSmokes() throws Exception {
+    List<String> ids = new ArrayList<>();
+    try (Stream<Path> dirs = Files.list(root.resolve("smokes"))) {
+      for (Path dir : dirs.sorted().toList()) {
+        Path file = dir.resolve("smoke.properties");
+        if (!Files.isRegularFile(file)) continue;
+        Properties p = new Properties();
+        DataDrivenSupport.load(file, p);
+        if ("tools/smoke/DataDrivenCycle.java".equals(p.getProperty("runner.source"))
+            && "server".equals(p.getProperty("atlas.artifact")))
+          ids.add(dir.getFileName().toString());
+      }
+    }
+    return ids;
+  }
+
+  /** Empty string on a match, otherwise what differed. */
+  private String check(String id) throws Exception {
+    DataDrivenCyclePlan plan = DataDrivenCyclePlan.load(root, id);
+    Properties config = new Properties();
+    DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), config);
+    Path build = out.resolve(id);
+    DataDrivenSupport.recreate(root, build);
+    Path classes = compile(plan, id, build);
+    Path workspace = build.resolve("run");
+    DataDrivenSupport.recreate(root, workspace);
+    Properties artifact = new Properties();
+    DataDrivenSupport.load(root.resolve(plan.artifact), artifact);
+    Path jar = root.resolve(DataDrivenSupport.value(artifact, "local.path")).normalize();
+    List<String> command = new ArrayList<>(List.of("java", "-classpath",
+        classpath(products(plan, plan.runtimeProducts), classes), plan.mainClass, jar.toString(),
+        workspace.toString(), Integer.toString(DataDrivenSupport.freePort())));
+    for (String key : plan.arguments) command.add(DataDrivenSupport.value(config, key));
+    String output = DataDrivenSupport.capture(root, command, timeout(config));
+    String signal = DataDrivenSupport.line(output, plan.signalPrefix);
+    String signature = DataDrivenSupport.line(output, plan.signaturePrefix);
+    List<String> diffs = new ArrayList<>();
+    if (!signal.equals(DataDrivenSupport.value(config, "expected.signal")))
+      diffs.add("signal=" + signal);
+    if (!signature.equals(DataDrivenSupport.value(config, "expected.signature")))
+      diffs.add("signature=" + signature);
+    return String.join(" ", diffs);
+  }
+
+  private Path compile(DataDrivenCyclePlan plan, String id, Path build) throws Exception {
+    Path output = build.resolve("classes");
+    Files.createDirectories(output);
+    List<String> command = new ArrayList<>(Arrays.asList(
+        "javac", "-encoding", "UTF-8", "--release", "8", "-Xlint:all,-options", "-Werror"));
+    String classpath = classpath(products(plan, plan.compileProducts), null);
+    if (!classpath.isEmpty()) command.addAll(List.of("-classpath", classpath));
+    command.addAll(List.of("-d", output.toString()));
+    for (String input : plan.inputs) command.addAll(DataDrivenSupport.javaFiles(root.resolve(input)));
+    command.addAll(DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+    DataDrivenSupport.capture(root, command);
+    return output;
+  }
+
+  private String classpath(List<String> products, Path classes) {
+    List<String> values = new ArrayList<>();
+    if (classes != null) values.add(classes.toString());
+    for (String product : products) values.add(DataDrivenSupport.product(root, product).toString());
+    return String.join(System.getProperty("path.separator"), values);
+  }
+
+  private static List<String> products(DataDrivenCyclePlan plan, List<String> declared) {
+    LinkedHashSet<String> values = new LinkedHashSet<>(declared);
+    if (plan.inputs.contains("modules/smoketest/src/main/java")) values.add("testapi");
+    return List.copyOf(values);
+  }
+
+  private static int timeout(Properties config) {
+    return Integer.parseInt(config.getProperty("child.timeout.seconds", "300").trim());
+  }
+
+  private static String oneLine(String value) {
+    String text = value == null ? "error" : value.replace('\t', ' ').replace('\n', ' ');
+    return text.length() <= 400 ? text : text.substring(0, 400) + "...";
+  }
+}

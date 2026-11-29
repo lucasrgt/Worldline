@@ -32,13 +32,9 @@ final class B173ServerProcess {
         boolean running = false;
         try {
             Files.createDirectories(directory);
-            Files.copy(officialJar, directory.resolve("server.jar"),
-                    StandardCopyOption.REPLACE_EXISTING);
             Files.write(directory.resolve("server.properties"),
                     properties.getBytes(StandardCharsets.UTF_8));
-            process = new ProcessBuilder(javaCommand(), "-Djava.awt.headless=true",
-                    "-Xms64m", "-Xmx256m", "-jar", "server.jar", "nogui")
-                    .directory(directory.toFile()).redirectErrorStream(true).start();
+            process = command().directory(directory.toFile()).redirectErrorStream(true).start();
             log.start(process);
             log.await(process, 0, "Done (", timeout);
             require(log.contains("Starting minecraft server version Beta 1.7.3"),
@@ -100,6 +96,18 @@ final class B173ServerProcess {
         } catch (IOException error) {
             throw new IllegalStateException("could not send server command", error);
         }
+    }
+
+    /**
+     * The official JAR, or the reimplementation named by {@code WORLDLINE_EXTERNAL_SERVER} for
+     * external conformance runs. External runs never produce qualification proofs.
+     */
+    private ProcessBuilder command() throws IOException {
+        String external = System.getenv("WORLDLINE_EXTERNAL_SERVER");
+        if (external != null && !external.isEmpty()) return new ProcessBuilder(external);
+        Files.copy(officialJar, directory.resolve("server.jar"), StandardCopyOption.REPLACE_EXISTING);
+        return new ProcessBuilder(javaCommand(), "-Djava.awt.headless=true",
+                "-Xms64m", "-Xmx256m", "-jar", "server.jar", "nogui");
     }
 
     private static String javaCommand() {
