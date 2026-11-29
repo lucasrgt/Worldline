@@ -24,14 +24,14 @@ public final class LegacyProfilerQualificationLauncher {
             require(run(root, runtimeCompile, 120) == 0,
                     "legacy profiler qualification runtime did not compile");
             List<Path> sources = new ArrayList<>(List.of(
-                    root.resolve("tools/integration/LegacyProfilerSourceTransform.java"),
-                    root.resolve("tools/integration/LegacyProfilerInstallerSelfTest.java"),
-                    root.resolve("tools/integration/LegacyProfilerInstaller.java"),
-                    root.resolve("tools/integration/LegacyProfilerQualificationConfig.java"),
-                    root.resolve("tools/integration/LegacyLoaderWorkspace.java"),
-                    root.resolve("tools/integration/LegacyProfilerQualificationProcess.java"),
-                    root.resolve("tools/integration/LegacyProfilerQualificationSelfTest.java"),
-                    root.resolve("tools/integration/LegacyProfilerQualification.java"),
+                    root.resolve("tools/loaders/LegacyProfilerSourceTransform.java"),
+                    root.resolve("tools/loaders/LegacyProfilerInstallerSelfTest.java"),
+                    root.resolve("tools/loaders/LegacyProfilerInstaller.java"),
+                    root.resolve("tools/loaders/LegacyProfilerQualificationConfig.java"),
+                    root.resolve("tools/loaders/LegacyLoaderWorkspace.java"),
+                    root.resolve("tools/loaders/LegacyProfilerQualificationProcess.java"),
+                    root.resolve("tools/loaders/LegacyProfilerQualificationSelfTest.java"),
+                    root.resolve("tools/loaders/LegacyProfilerQualification.java"),
                     root.resolve("tools/harness/SafeTreeDelete.java")));
             List<String> compile = new ArrayList<>(List.of(javaTool("javac"), "-encoding", "UTF-8",
                     "--release", "21", "-Xlint:all,-options", "-Werror", "-classpath",

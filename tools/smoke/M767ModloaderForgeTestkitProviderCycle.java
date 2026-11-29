@@ -44,7 +44,7 @@ public final class M767ModloaderForgeTestkitProviderCycle {
         Path artifacts = input("WORLDLINE_LEGACY_LOADER_ARTIFACTS", null);
         Path java8 = input("WORLDLINE_JAVA8_HOME", null);
         String prepared = capture("prepare", Arrays.asList(javaTool(), root.resolve(
-                "tools/integration/LegacyProfilerQualificationLauncher.java").toString(),
+                "tools/loaders/LegacyProfilerQualificationLauncher.java").toString(),
                 "--prepare-testkit-all", base.toString(), artifacts.toString(), java8.toString()), 900);
         for (String loader : Arrays.asList("modloader", "forge")) SmokeSupport.require(
                 prepared.contains("WORLDLINE_LEGACY_TESTKIT_PREPARED=" + loader),

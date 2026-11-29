@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 /** Enforces repository text hygiene and prevents legacy physical-line debt from growing. */
 final class SourceQualityCheck {
     private static final List<String> SCOPES = List.of(
-            "modules", "tools/harness", "tools/integration", "tools/smoke", "smokes", "adapters");
+            "modules", "tools/harness", "tools/loaders", "tools/smoke", "smokes", "adapters");
     private final Path root;
     private final Properties policy = new Properties();
 
