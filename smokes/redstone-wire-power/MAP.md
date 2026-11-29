@@ -24,7 +24,7 @@ whole-graph dust propagation.
 | --- | --- |
 | Server JAR | SHA-256 `033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d` |
 | RetroMCP | Git `9ece383d9bfe993d763d75b503e913f0dfbd8852` |
-| Version metadata | SHA-256 `be64dfdab54d85c986140b39345c2abc4fb05ad1dc567041a801e8af64f63944` |
+| Version metadata | SHA-256 `171b67aadec8342d25cd9981badc711b8fddd1fd96c6fd4dc5dcf445ed48059a` |
 | Tiny mappings | SHA-256 `c170d1fde77fccc36649fb2e09066e04670c835e00c0b46fcf6312c9560453a5` |
 | Exceptions | SHA-256 `e02f5e01e0e0de6a4223958ce260ee4b4d5afa830a007a6a861afb55efda039d` |
 

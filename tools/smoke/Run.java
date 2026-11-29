@@ -54,6 +54,7 @@ public final class Run {
       stage("RetroMCP setup b1.7.3", workspace, "java", "-jar", "RetroMCP-CLI.jar", "setup",
           required("version"));
     }
+    freezeVersionDescriptor(version);
     verifyWorkspaceInputs(workspace);
     verifySymbolMap(workspace.resolve("conf/mappings.tiny"));
 
@@ -130,6 +131,18 @@ public final class Run {
         workspace.resolve("RetroMCP-CLI.jar"), StandardCopyOption.REPLACE_EXISTING);
     Files.copy(root.resolve("local/artifacts/minecraft-b1.7.3-client.jar"),
         workspace.resolve("jars/minecraft.jar"), StandardCopyOption.REPLACE_EXISTING);
+  }
+
+  /**
+   * RetroMCP downloads version.json from a live metadata service whose content drifts over time.
+   * Worldline freezes the descriptor in artifacts/ so every host prepares the same workspace.
+   */
+  private void freezeVersionDescriptor(Path version) throws IOException {
+    Path frozen = root.resolve("artifacts/retromcp-b1.7.3-version.json");
+    if (!Files.isRegularFile(frozen)) {
+      throw new IllegalStateException("frozen RetroMCP version descriptor is missing");
+    }
+    Files.copy(frozen, version, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
   }
 
   private void verifyWorkspaceInputs(Path workspace) throws Exception {
