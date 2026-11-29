@@ -154,16 +154,20 @@ public final class ExternalConformance {
           .redirectErrorStream(true).start();
       String text = new String(dump.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
       dump.waitFor(20, TimeUnit.SECONDS);
-      int main = text.indexOf("\"main\"");
-      if (main < 0) return "unknown";
-      int end = text.indexOf("\n\n", main);
-      List<String> frames = new ArrayList<>();
-      for (String line : text.substring(main, end < 0 ? text.length() : end).split("\n")) {
-        String trimmed = line.trim();
-        if (trimmed.startsWith("at worldline.") && frames.size() < 4)
-          frames.add(trimmed.substring(3).replaceAll("\\(.*", ""));
+      // The scenario may run on an attempt thread, not main: report the first thread blocked
+      // inside an adapter (worldline.b173*), innermost frames first.
+      for (String thread : text.split("\n\n")) {
+        List<String> frames = new ArrayList<>();
+        for (String line : thread.split("\n")) {
+          String trimmed = line.trim();
+          if (trimmed.startsWith("at worldline.") && frames.size() < 4)
+            frames.add(trimmed.substring(3).replaceAll("\\(.*", ""));
+        }
+        if (!frames.isEmpty() && frames.get(0).startsWith("worldline.b173")
+            && !frames.get(0).contains("ServerLog"))
+          return String.join(" < ", frames);
       }
-      return frames.isEmpty() ? "unknown" : String.join(" < ", frames);
+      return "unknown";
     } catch (Exception error) {
       return "unknown";
     }
