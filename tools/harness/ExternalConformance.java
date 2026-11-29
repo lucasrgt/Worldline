@@ -173,10 +173,18 @@ public final class ExternalConformance {
     }
   }
 
+  /** The exception and cause lines of a failed smoke, then its last lines. */
   private static String tail(String output) {
     String[] lines = output.strip().split("\n");
-    return String.join(" | ", Arrays.asList(lines).subList(Math.max(0, lines.length - 6), lines.length));
+    List<String> picked = new ArrayList<>();
+    for (String line : lines)
+      if ((line.contains("Exception") || line.startsWith("Caused by")) && picked.size() < 4)
+        picked.add(line.trim());
+    for (String line : Arrays.asList(lines).subList(Math.max(0, lines.length - 3), lines.length))
+      picked.add(line.trim());
+    return String.join(" | ", picked);
   }
+
 
   private Path compile(DataDrivenCyclePlan plan, String id, Path build) throws Exception {
     Path output = build.resolve("classes");
