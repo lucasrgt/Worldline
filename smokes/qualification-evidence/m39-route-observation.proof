@@ -1,5 +1,0 @@
-schema=1
-id=m39-route-observation
-fingerprint=612d84a2f6e73f9405337b146df4c037724cfd0d59e36fe889d71e88316b2675
-observation.sha256=cc3b978b245c04abc01d4594934db50bdbddb6166dd71cd57abd711d3a5cb9f0
-source=refactor-equivalent

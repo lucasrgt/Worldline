@@ -1,5 +1,0 @@
-schema=1
-id=m775-aero-profiler-page-cache-prebake-matrix
-fingerprint=eb02a8bda929f9a413fae7e4795744ba7af5a69fe79a1b73380d6ae287cdede1
-observation.sha256=ad49b7592796a0e834d60d2705eca51ff5bf038ea4a2f6116052a24594967640
-source=refactor-equivalent

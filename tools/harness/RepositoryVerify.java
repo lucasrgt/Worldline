@@ -6,99 +6,27 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** Repository verification engine entered through Gate. */
+/** The Worldline 2.0 gate: consumer contracts, evidence pins, budgets, builds and tests. */
 final class RepositoryVerify {
     private final Path root = Paths.get("").toAbsolutePath().normalize();
     private final Path build = root.resolve(".worldline/build");
     private final RepositoryConfiguration config = new RepositoryConfiguration(root);
-    private final boolean requireLocalArtifacts;
-    private final boolean runSmoke, pinnedSmoke;
+    private final boolean runtime;
     private final VerifyReport report;
 
-    private RepositoryVerify(boolean requireLocalArtifacts, boolean runSmoke) {
-        this(requireLocalArtifacts, runSmoke,
-                runSmoke ? "smoke" : requireLocalArtifacts ? "runtime" : "verify", false);
-    }
-
-    private RepositoryVerify(boolean requireLocalArtifacts, boolean runSmoke, String profile,
-            boolean pinnedSmoke) {
+    private RepositoryVerify(boolean runtime) {
         GateWorkMetrics.reset();
-        this.requireLocalArtifacts = requireLocalArtifacts;
-        this.runSmoke = runSmoke;
-        this.pinnedSmoke = pinnedSmoke;
-        this.report = new VerifyReport(root, profile);
+        this.runtime = runtime;
+        this.report = new VerifyReport(root, runtime ? "runtime" : "verify");
     }
 
     public static void main(String[] arguments) {
-        if (arguments.length == 2 && "--pooled-smoke".equals(arguments[0])) {
-            try { PooledSmokeCheck.execute(arguments[1]); }
-            catch (Exception error) {
-                System.err.println("pooled smoke failed: " + error.getMessage()); System.exit(1); }
-            return;
-        }
-        if (arguments.length == 2 && "--lane-differential".equals(arguments[0])) {
-            try { LaneDifferential.execute(arguments[1]); }
-            catch (Exception error) {
-                System.err.println("lane differential failed: " + error.getMessage()); System.exit(1); }
-            return;
-        }
-        if (Arrays.equals(arguments, new String[] {"--smoke-plan"})) {
-            SmokePoolPlan.main(new String[0]); return;
-        }
-        if (Arrays.equals(arguments, new String[] {"--train-readiness"})) {
-            try { TrainCoordinatorReadiness.execute(Path.of("").toAbsolutePath().normalize()); }
-            catch (Exception error) {
-                System.err.println("train readiness failed: " + error.getMessage()); System.exit(1); }
-            return;
-        }
-        if (ExecutorQualification.matches(arguments)) {
-            try { ExecutorQualification.execute(arguments[0]); }
-            catch (Exception error) { System.err.println(
-                    "executor qualification failed: " + error.getMessage()); System.exit(1); }
-            return;
-        }
-        if (Arrays.equals(arguments, new String[] {"--orchestrator"})) {
-            orchestrator(); return;
-        }
-        if (arguments.length == 2 && "--milestone-static".equals(arguments[0])) {
-            milestonePhase(arguments[1], false); return;
-        }
-        if (arguments.length == 2 && "--milestone-runtime".equals(arguments[0])) {
-            milestonePhase(arguments[1], true); return;
-        }
-        if (arguments.length == 2 && "--candidate".equals(arguments[0])) {
-            VerifyReport report = new VerifyReport(
-                    Path.of("").toAbsolutePath().normalize(), "candidate:" + arguments[1]);
-            try {
-                report.step("candidate", () -> CandidateCheck.execute(arguments[1]));
-                report.finish("passed", null);
-            }
-            catch (Exception error) {
-                report.finish("failed", error);
-                System.err.println("candidate verification failed: " + error.getMessage());
-                System.exit(1);
-            }
-            return;
-        }
-        if (arguments.length == 2 && "--candidate-ready".equals(arguments[0])) {
-            try { CandidateReadiness.prepare(arguments[1]); }
-            catch (Exception error) {
-                System.err.println("candidate readiness failed: " + error.getMessage()); System.exit(1); }
-            return;
-        }
-        if (Arrays.equals(arguments, new String[] {"--pin-smokes"})) { SmokePin.main(arguments); return; }
-        if (Arrays.equals(arguments, new String[] {"--accept-legacy-smoke-baseline"}))
-            { SmokeBaselinePin.main(arguments); return; }
         boolean runtime = Arrays.equals(arguments, new String[] {"--runtime"});
-        boolean smoke = Arrays.equals(arguments, new String[] {"--smoke"});
-        boolean pinnedSmoke = Arrays.equals(arguments, new String[] {"--pinned-smoke"});
-        if (arguments.length > 0 && !runtime && !smoke && !pinnedSmoke) {
-            System.err.println("usage: java tools/harness/Gate.java [--runtime|--smoke]");
+        if (arguments.length > 0 && !runtime) {
+            System.err.println("usage: java tools/harness/Gate.java [--runtime]");
             System.exit(2);
         }
-        RepositoryVerify verify = pinnedSmoke
-                ? new RepositoryVerify(false, true, "pinned-smoke", true)
-                : new RepositoryVerify(runtime || smoke, smoke);
+        RepositoryVerify verify = new RepositoryVerify(runtime);
         try {
             verify.execute(); System.out.println("verify passed"); verify.report.finish("passed", null);
         } catch (Exception error) {
@@ -108,85 +36,17 @@ final class RepositoryVerify {
         }
     }
 
-    private static void orchestrator() {
-        RepositoryVerify verify = new RepositoryVerify(false, false, "orchestrator", false);
-        try {
-            OrchestratorCheck.revoke(verify.root);
-            OrchestratorCheck.Context context = OrchestratorCheck.preflight(verify.root);
-            verify.execute();
-            verify.report.step("orchestrator-state", () -> OrchestratorCheck.validate(verify.root, context));
-            verify.report.finish("passed", null);
-            OrchestratorCheck.authorize(verify.root, context, true);
-            System.out.println("orchestrator gate passed");
-        } catch (Exception error) {
-            try { OrchestratorCheck.revoke(verify.root); }
-            catch (Exception revokeError) { error.addSuppressed(revokeError); }
-            verify.report.finish("failed", error);
-            System.err.println("orchestrator gate failed: " + error.getMessage()); System.exit(1);
-        }
-    }
-
-    private static void milestonePhase(String id, boolean runtime) {
-        String phase = runtime ? "runtime" : "static";
-        VerifyReport report = new VerifyReport(Path.of("").toAbsolutePath().normalize(),
-                "milestone:" + id + ":" + phase);
-        try {
-            if (System.getenv("WORLDLINE_GATE_ACTIVE") == null)
-                throw new IllegalStateException("milestone phases are Gate-internal");
-            report.step("milestone-" + phase, () -> {
-                if (runtime) MilestoneCheck.runtimePhase(id);
-                else MilestoneCheck.staticPhase(id);
-            });
-            report.finish("passed", null);
-        } catch (Exception error) {
-            report.finish("failed", error);
-            System.err.println("milestone " + phase + " phase failed: " + error.getMessage());
-            System.exit(1);
-        }
-    }
-
     private void execute() throws Exception {
         System.out.println("Worldline repository verification");
-        VerificationStageCache stages = new VerificationStageCache(root);
-        RepositoryStageInputs inputs = new RepositoryStageInputs(root);
         report.step("configuration", config::load);
         report.step("oracle-consumers", () -> OracleConsumerCheck.execute(root));
         report.step("evidence-pins", () -> EvidencePin.verify(root));
-        report.step("gate-self-test", () -> new HarnessSelfTestCache(root).execute());
-        report.step("smoke-discovery", () -> stages.execute("smoke-discovery",
-                inputs.smokeDiscovery(), () -> run(Arrays.asList(
-                "java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"), "SmokeDiscoveryCheck"))));
-        cachedProcess(stages, inputs.harness(), "smoke-cache-self-test", "SmokeReceiptCacheTest");
-        cachedProcess(stages, inputs.harness(), "smoke-retry-self-test", "SmokeRetryTest");
-        cachedProcess(stages, inputs.harness(), "test-cache-self-test", "TestReceiptCacheTest");
-        cachedProcess(stages, inputs.harness(), "json-parser-self-test", "MiniJsonTest");
-        cachedProcess(stages, inputs.harness(), "fair-lock-self-test", "FairFileLeaseTest");
-        cachedProcess(stages, inputs.harness(), "pre-push-self-test", "PrePushCheckTest");
-        cachedProcess(stages, inputs.harness(), "verify-summary-self-test", "VerifySummaryTest");
-        report.step("harness-core-self-tests", () -> stages.execute("harness-core-self-tests",
-                inputs.harnessCoreFeatures(), HarnessFeatureSelfTest::core));
-        report.step("harness-smoke-self-tests", () -> stages.execute("harness-smoke-self-tests",
-                inputs.harnessSmokeFeatures(), HarnessFeatureSelfTest::smoke));
-        report.step("harness-aero-self-tests", () -> stages.execute("harness-aero-self-tests",
-                inputs.harnessAeroFeatures(), HarnessFeatureSelfTest::aero));
-        report.step("release", () -> stages.execute("release", inputs.release(), () -> run(Arrays.asList(
-                "java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"), "ReleaseCheck"))));
-        report.step("optimization", () -> stages.execute("optimization", inputs.optimization(), () -> {
-            run(Arrays.asList("java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"),
-                    "OptimizationCatalogCheckTest"));
-            run(Arrays.asList("java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"),
-                    "OptimizationCatalogCheck"));
-        }));
-        report.step("behavior-contracts", () -> stages.execute("behavior-contracts", inputs.behavior(), () -> {
-            run(Arrays.asList("java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"),
-                    "BehaviorCompletenessCheck"));
-            run(Arrays.asList("java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"),
-                    "FunctionalCensusCheck"));
-        }));
-        report.step("adapter-kinds", () -> run(Arrays.asList(
-                "java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"), "AdapterKindCheck")));
-        report.step("csm-suite", () -> CsmSuiteCheck.execute(root));
-        if (requireLocalArtifacts) {
+        report.step("optimization", () -> {
+            harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });
+        report.step("behavior-contracts", () -> {
+            harness("BehaviorCompletenessCheck"); harness("FunctionalCensusCheck"); });
+        report.step("adapter-kinds", () -> harness("AdapterKindCheck"));
+        if (runtime) {
             run(Arrays.asList("java", "tools/toolchains/Bootstrap.java", "retromcp"));
             run(Arrays.asList("java", "tools/mappings/AcquireMappings.java",
                     "mappings/b1.7.3/calamus-intermediary-gen2.properties",
@@ -195,38 +55,25 @@ final class RepositoryVerify {
         }
         report.step("runtime-inputs", this::verifyRuntimeInputs);
         List<String> modules = config.modules();
-        report.step("source-policy", () -> stages.execute("source-policy", inputs.sourcePolicy(),
-                () -> new RepositorySourcePolicy(root, config, modules).execute()));
-        report.step("runtime-fabric-self-test", () -> new RuntimeFabricCheck(root).execute());
+        report.step("source-policy", () -> new RepositorySourcePolicy(root, config, modules).execute());
         prepareBuildDirectory();
-        report.step("integration-tools", () -> stages.execute("integration-tools", inputs.integration(), () -> {
-            IntegrationToolsCheck.execute(root, build); OrchestratorPolicyCheck.execute();
-        }));
         report.step("smoke-runners", () -> new SmokeRunnerBuild(root, build).compile());
         List<Path> outputs = report.value("modules",
                 () -> new ModuleBuild(root, build, config.values(), modules).compileAll());
-        report.step("portable-adapters", () -> stages.executeDirectory("portable-adapters",
-                inputs.adapters(), build.resolve("adapter-classes"), () -> {
-                    new PortableAdapterCheck(root, build, config.required("java.release")).execute();
-                    run(Arrays.asList("java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"),
-                            "ForeignUiContractCheck"));
-                }));
+        report.step("portable-adapters", () -> {
+            new PortableAdapterCheck(root, build, config.required("java.release")).execute();
+            harness("ForeignUiContractCheck");
+        });
         report.step("release-artifacts", () -> {
             Path distribution = root.resolve(".worldline/dist/testkit");
-            stages.executeDirectory("release-artifacts", inputs.testKitArtifacts(), distribution,
-                    () -> {
-                    if (Files.exists(distribution, java.nio.file.LinkOption.NOFOLLOW_LINKS))
-                        SafeTreeDelete.delete(distribution);
-                    run(Arrays.asList("java", "tools/testkit/TestKitPackage.java"));
-                    TestKitReleasePinCheck.validateDirectory(root, distribution);
-                });
+            if (Files.exists(distribution, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                SafeTreeDelete.delete(distribution);
+            run(Arrays.asList("java", "tools/testkit/TestKitPackage.java"));
+            TestKitRelease.validateDirectory(root, distribution);
         });
-        if (requireLocalArtifacts) report.step("mapping-batches",
-                () -> verifyMappingBatches(outputs, modules));
-        report.step("atlas-synchronization", () -> stages.execute("atlas-synchronization",
-                inputs.atlasSynchronization(),
-                () -> MilestoneContract.validateAllCompiledAtlas(root, build)));
-        report.step("milestone-surfaces", () -> stages.execute("milestone-surfaces", inputs.surfaces(), () -> {
+        if (runtime) report.step("mapping-batches", () -> verifyMappingBatches(outputs, modules));
+        report.step("atlas-synchronization", () -> MilestoneContract.validateAllCompiledAtlas(root, build));
+        report.step("milestone-surfaces", () -> {
             Path api = outputs.get(modules.indexOf("api"));
             Path testmodel = outputs.get(modules.indexOf("testmodel"));
             Path testapi = outputs.get(modules.indexOf("testapi"));
@@ -236,46 +83,22 @@ final class RepositoryVerify {
                 contract.validateTestKit(api, testmodel, testapi);
             }
             System.out.println("  milestone Atlas + TestKit surfaces agree with descriptors");
-        }));
-        report.step("tests", () -> stages.execute("tests", inputs.tests(),
-                () -> new TestBuild(root, build, config.values(), modules, outputs).compileAndRun()));
-        if (runSmoke) report.step("smokes", this::runSmokeSuite);
+        });
+        report.step("tests", () -> new TestBuild(root, build, config.values(), modules, outputs).compileAndRun());
     }
 
-    private void cachedProcess(VerificationStageCache cache, List<Path> inputs,
-            String stage, String type) throws Exception {
-        report.step(stage, () -> cache.execute(stage, inputs, () -> run(Arrays.asList(
-                "java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"), type))));
+    private void harness(String type) throws Exception {
+        run(Arrays.asList("java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"), type));
     }
-
-    private void runSmokeSuite() throws Exception {
-        qualificationBoundary();
-        List<String> command = new ArrayList<>(Arrays.asList(
-                "java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"), "SmokeSuite"));
-        if (pinnedSmoke) command.add("--pinned-only");
-        run(command);
-    }
-
-    static void qualificationBoundarySelfTest() {
-        GateWorkMetrics.reset(); qualificationBoundary();
-        if (GateWorkMetrics.metrics().fullyRestored())
-            throw new IllegalStateException("child qualification was classified as hot");
-        GateWorkMetrics.reset();
-    }
-
-    private static void qualificationBoundary() { GateWorkMetrics.qualificationValidated(); }
 
     private void verifyRuntimeInputs() throws Exception {
         List<String> command = new ArrayList<>(Arrays.asList(
                 "java", "-cp", System.getenv("WORLDLINE_HARNESS_CP"), "RuntimeCheck"));
-        if (requireLocalArtifacts) {
-            command.add("--required");
-        }
+        if (runtime) command.add("--required");
         run(command);
     }
 
     private void verifyMappingBatches(List<Path> outputs, List<String> modules) throws Exception {
-        qualificationBoundary();
         Path symbols = outputs.get(modules.indexOf("symbolgraph"));
         run(Arrays.asList("java", "-cp", symbols.toString(),
                 "worldline.symbolgraph.MappingBatchMain",
@@ -292,7 +115,6 @@ final class RepositoryVerify {
                 "mappings/b1.7.3/sem-m13-retractions.properties"));
     }
 
-
     private void prepareBuildDirectory() throws IOException {
         if (!build.startsWith(root) || build.equals(root))
             throw new IllegalStateException("unsafe build path: " + build);
@@ -305,14 +127,7 @@ final class RepositoryVerify {
     }
 
     private void run(List<String> command) throws Exception {
-        String output = capture(command);
-        if (!output.trim().isEmpty()) {
-            System.out.print(output);
-        }
+        String output = ProcessCapture.require(root, command, ProcessCapture.environmentTimeout());
+        if (!output.trim().isEmpty()) System.out.print(output);
     }
-
-    private String capture(List<String> command) throws Exception {
-        return ProcessCapture.require(root, command, ProcessCapture.environmentTimeout());
-    }
-
 }

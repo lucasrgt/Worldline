@@ -1,5 +1,0 @@
-schema=1
-id=m278-trapdoor-toggle
-fingerprint=4711c8ddc98914842bd91043eb1298ee4a789754da2d092b21ab17292ded8649
-observation.sha256=a66063d6e5ac041de1eeb23cf5a56d2fe303a9759694e0dd69ce31347ef8442a
-source=refactor-equivalent

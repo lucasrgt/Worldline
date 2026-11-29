@@ -1,5 +1,0 @@
-schema=1
-id=redstone-wire-power
-fingerprint=abf8fae3226f0dbcb66fd42e9f55de7e325e4231b5c5ec5c6219526dfd7ae6ef
-observation.sha256=9e732358c31890a2dda2c6fabf5553bcebd81a3808284cfea1bbe85aa4a71645
-source=refactor-equivalent

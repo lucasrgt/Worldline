@@ -1,5 +1,0 @@
-schema=1
-id=m164-pressure-plate
-fingerprint=f664f2eebe770ea28cba230092ecfa195d0fb7fff8431edae274399a1dd15e91
-observation.sha256=ab14f3bebb0157e814af07dd4950065b472c5d5b99f25736c02b57fd08b1f754
-source=refactor-equivalent

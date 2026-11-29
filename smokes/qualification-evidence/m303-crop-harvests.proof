@@ -1,5 +1,0 @@
-schema=1
-id=m303-crop-harvests
-fingerprint=6652a42fa4aa563292329efab07f5539c568b3d6c95025ec3bafb569fe3e589d
-observation.sha256=33bca9f328ddb3c028b792f70233157d997e260e28d47d0115069be6bcba67f0
-source=refactor-equivalent

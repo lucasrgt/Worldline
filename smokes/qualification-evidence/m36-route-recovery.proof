@@ -1,5 +1,0 @@
-schema=1
-id=m36-route-recovery
-fingerprint=500940d6ba755a917d80052ba11280e55dc88abf51ee2a0cda319916b03b3af6
-observation.sha256=12d109fe77f26b127ae34c46aae904d3ba9d0fdec1d19f6330fcb9b1f59752dd
-source=refactor-equivalent

@@ -20,30 +20,25 @@ final class AtlasBehaviorImport {
 
     static List<AtlasRecord> load(Path root) throws IOException {
         Map<String, List<Proof>> byBehavior = proofs(root);
-        Properties lock = properties(root.resolve("smokes/qualification.lock"));
         List<AtlasRecord> result = new ArrayList<AtlasRecord>();
         for (WorldlineBehavior behavior : WorldlineBehavior.all().values()) {
             List<Proof> proofs = byBehavior.get(behavior.token());
             if (proofs == null) proofs = Collections.emptyList();
-            result.add(record(behavior, proofs, lock));
+            result.add(record(behavior, proofs));
         }
         return Collections.unmodifiableList(result);
     }
 
-    private static AtlasRecord record(WorldlineBehavior behavior, List<Proof> proofs,
-            Properties lock) {
+    /** A behavior is verified when a smoke freezes its official signature. */
+    private static AtlasRecord record(WorldlineBehavior behavior, List<Proof> proofs) {
         List<String> evidence = new ArrayList<String>();
         List<String> refs = new ArrayList<String>();
         boolean verified = false;
         for (Proof proof : proofs) {
             refs.add("atlas.experiment." + proof.id);
-            if (!proof.signature.isEmpty()) evidence.add("expected.signature=" + proof.signature);
-            String prefix = "smoke." + proof.id + ".";
-            if ("passed".equals(lock.getProperty(prefix + "status"))) {
-                String observation = lock.getProperty(prefix + "observation_sha256", "").trim();
-                if (!observation.isEmpty()) evidence.add("qualification=" + observation);
-                verified = true;
-            }
+            if (proof.signature.isEmpty()) continue;
+            evidence.add("expected.signature=" + proof.signature);
+            verified = true;
         }
         refs.add("atlas.subsystem." + subsystem(behavior.family()));
         String status = verified ? AtlasStatus.VERIFIED

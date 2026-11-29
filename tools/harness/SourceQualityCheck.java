@@ -86,6 +86,8 @@ final class SourceQualityCheck {
         String first = relative.getName(0).toString();
         if (first.equals(".git") || first.equals(".worldline") || first.equals("local")) return false;
         String name = path.getFileName().toString();
+        // Upstream metadata is frozen byte-for-byte by its SHA-256; it is not maintained text.
+        if (first.equals("artifacts") && name.endsWith(".json")) return false;
         return name.equals(".gitattributes") || name.equals(".editorconfig") || name.equals("AGENTS.md")
                 || name.endsWith(".java") || name.endsWith(".md") || name.endsWith(".properties")
                 || name.endsWith(".yml") || name.endsWith(".yaml") || name.endsWith(".json")

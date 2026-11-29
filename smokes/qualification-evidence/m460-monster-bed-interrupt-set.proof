@@ -1,5 +1,0 @@
-schema=1
-id=m460-monster-bed-interrupt-set
-fingerprint=a4cf550ab100bb7d08073248209b114bdc10d939a934badc95b59f9808ef3fd2
-observation.sha256=fa58ada55be2832285f313973cf389f37a678482be07caf247515cebc8e150af
-source=refactor-equivalent

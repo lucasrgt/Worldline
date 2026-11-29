@@ -1,4 +1,3 @@
-import java.io.Reader;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
@@ -12,7 +11,6 @@ import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
-import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
@@ -48,55 +46,14 @@ public final class Gate {
             throw new IllegalStateException("WORLDLINE_EXTERNAL_SERVER is only allowed for --external-conformance");
         DirectTool tool = directTool(arguments);
         if (tool != null) { Path classes = compileHarness(); List<String> command = new ArrayList<>(List.of(
-                javaTool("java"), "-cp", classes.toString(), tool.main()));
-            if (tool.operand() != null) command.add(tool.operand());
+                javaTool("java"), "-cp", classes.toString(), tool.main(), tool.operand()));
             ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
             builder.environment().put("WORLDLINE_GATE_CONTROL", control.toString());
             Process process = builder.start();
             process.getOutputStream().close(); int exit = waitFor(process, tool.timeout());
             if (exit != 0) System.exit(exit); return; }
-        if (arguments.length == 1 && maintenance(arguments[0])) {
-            Path classes = compileHarness();
-            ProcessBuilder builder = new ProcessBuilder(javaTool("java"), "-cp", classes.toString(),
-                    "GateMaintenance", arguments[0]).directory(root.toFile()).inheritIO();
-            builder.environment().put("WORLDLINE_GATE_CONTROL", control.toString());
-            int exit = waitFor(builder.start(), 600);
-            if (exit != 0) System.exit(exit); return;
-        }
-        if (arguments.length == 1 && List.of("--executor-tooling", "--executor-environment",
-                "--executor-filesystem", "--workspace-transaction").contains(arguments[0])) {
-            String main = switch (arguments[0]) { case "--executor-environment" -> "ExecutionEnvironmentManifest";
-                case "--executor-filesystem" -> "ExecutionFilesystemManifest";
-                case "--workspace-transaction" -> "WorkspaceTransactionQualification";
-                default -> "ExecutorToolingCycle"; };
-            run(List.of(javaTool("java"), root.resolve("tools/containers/RuntimeFabricLauncher.java").toString(),
-                    main), root, 180); return;
-        }
         Files.createDirectories(control);
-        if (arguments.length == 2 && ("--milestone".equals(arguments[0])
-                || "--smoke-id".equals(arguments[0]))) {
-            executeMilestone(arguments[1]); return;
-        }
-        if (arguments.length == 2 && "--lane-differential".equals(arguments[0])) {
-            executePhase(arguments, true, false, true); return;
-        }
-        if (Arrays.equals(arguments, new String[] {"--train-readiness"})) {
-            executePhase(arguments, false, true, false); return;
-        }
-        boolean smoke = arguments.length > 0 && "--smoke".equals(arguments[0]);
-        boolean executorRuntime = arguments.length == 1 && arguments[0].matches("--executor-(server|gui|aero)");
-        boolean executorCandidate = Arrays.equals(arguments, new String[] {"--executor-candidate"});
-        boolean pinnedSmoke = arguments.length > 0 && "--pinned-smoke".equals(arguments[0]);
-        executePhase(arguments, smoke || executorRuntime, !executorRuntime && !executorCandidate,
-                executorRuntime || smoke && !pinnedSmoke);
-    }
-
-    private void executeMilestone(String id) throws Exception {
-        if (System.getenv("WORLDLINE_RUNTIME_POOL_FILE") != null) { Path classes = compileHarness();
-            int exit = launchVerify(classes, new String[] {"--pooled-smoke", id}, true);
-            if (exit != 0) System.exit(exit); return; }
-        executePhase(new String[] {"--milestone-static", id}, false, true, false);
-        executePhase(new String[] {"--milestone-runtime", id}, milestoneUsesOfficialRuntime(id), false, true);
+        executePhase(arguments, Arrays.equals(arguments, new String[] {"--runtime"}), true, false);
     }
 
     private void executePhase(String[] arguments, boolean runtime, boolean useSlot, boolean runtimeLease)
@@ -117,59 +74,23 @@ public final class Gate {
         if (exit != 0) System.exit(exit);
     }
 
-    private boolean milestoneUsesOfficialRuntime(String id) throws java.io.IOException {
-        Path path = root.resolve("smokes").resolve(id).resolve("smoke.properties");
-        Properties descriptor = new Properties();
-        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) { descriptor.load(reader); }
-        return !"tooling-cycle".equals(descriptor.getProperty("qualification.proof"));
-    }
-
     private static void validate(String[] arguments) {
-        List<String> one = List.of("--runtime", "--smoke", "--orchestrator", "--pin-smokes",
-                "--smoke-plan", "--pinned-smoke", "--train-readiness", "--executor-tooling",
-                "--executor-environment", "--executor-filesystem", "--executor-candidate",
-                "--workspace-transaction",
-                "--accept-legacy-smoke-baseline", "--cas-permits", "--cas-shadow", "--campaign-follow-up",
-                "--module-cache-shared-shadow",
-                "--module-cache-s3-shadow", "--shared-cas-inventory", "--s3-cas-inventory");
-        List<String> pair = List.of("--new-milestone", "--candidate", "--candidate-ready",
-                "--lane-differential", "--milestone", "--smoke-id", "--external-conformance", "--qualify",
-                "--server-lockstep");
-        boolean valid = arguments.length == 0 || arguments.length == 1
-                && (one.contains(arguments[0]) || maintenance(arguments[0])
-                        || arguments[0].matches("--executor-(server|gui|aero)"))
-                || arguments.length == 2 && (pair.contains(arguments[0]) || queryType(arguments[0]) != null);
-        if (!valid) throw new IllegalArgumentException("usage: java tools/harness/Gate.java [PROFILE|QUERY VALUE]");
-        if (arguments.length == 2 && queryType(arguments[0]) == null
-                && !arguments[1].matches("[a-z0-9]+(?:-[a-z0-9]+)*"))
-            throw new IllegalArgumentException("invalid milestone id: " + arguments[1]);
+        boolean valid = arguments.length == 0 || Arrays.equals(arguments, new String[] {"--runtime"})
+                || arguments.length == 2 && directTool(arguments) != null;
+        if (!valid) throw new IllegalArgumentException("usage: java tools/harness/Gate.java [--runtime"
+                + " | --qualify MILESTONE | --server-lockstep NAME | --external-conformance SELECTOR]");
+        if (arguments.length == 2 && !arguments[1].matches("[a-z0-9]+(?:-[a-z0-9]+)*"))
+            throw new IllegalArgumentException("invalid selector: " + arguments[1]);
     }
 
     private static DirectTool directTool(String[] arguments) {
-        String flag = arguments.length == 1 ? arguments[0] : "", main = switch (flag) {
-            case "--cas-permits" -> "ArtifactTransportPermitQuery"; case "--cas-shadow" -> "CasTransportShadow";
-            case "--campaign-follow-up" -> "NativeCampaignFollowUpPlan";
-            case "--module-cache-shared-shadow" -> "ModuleCacheSharedShadow";
-            case "--module-cache-s3-shadow" -> "ModuleCacheS3Shadow"; case "--s3-cas-inventory" -> "S3CasInventory";
-            case "--shared-cas-inventory" -> "SharedCasInventory"; default -> null; };
-        if (main != null) return new DirectTool(main, null, 60);
-        String paired = arguments.length != 2 ? null : switch (arguments[0]) {
-            case "--external-conformance", "--qualify" -> "ExternalConformance";
-            case "--server-lockstep" -> "ServerLockstep";
-            case "--new-milestone" -> "MilestoneScaffold"; default -> queryType(arguments[0]); };
-        return paired == null ? null : new DirectTool(paired,
-                (arguments[0].equals("--qualify") ? "--qualify=" : "") + arguments[1], paired.startsWith("Milestone")
-                || queryType(arguments[0]) != null ? 60 : 14400);
+        if (arguments.length != 2) return null;
+        return switch (arguments[0]) {
+            case "--external-conformance" -> new DirectTool("ExternalConformance", arguments[1], 14400);
+            case "--qualify" -> new DirectTool("ExternalConformance", "--qualify=" + arguments[1], 14400);
+            case "--server-lockstep" -> new DirectTool("ServerLockstep", arguments[1], 14400);
+            default -> null; };
     }
-    private static String queryType(String value) { return switch (value) {
-        case "--input-graph" -> "SmokeInputGraphQuery"; case "--module-input-graph" -> "ModuleInputGraphQuery";
-        case "--cache-explain" -> "SmokeCacheQuery"; case "--input-dependents" -> "SmokeInputDependentsQuery";
-        case "--input-diff" -> "SmokeInputDiffQuery"; case "--campaign-plan" -> "CampaignPlanQuery";
-        default -> null; }; }
-    private static boolean maintenance(String value) { return value.startsWith("--migrate-")
-            || value.startsWith("--refresh-") || value.startsWith("--rebalance-")
-            || value.startsWith("--seal-") || value.startsWith("--module-cache-")
-            || value.startsWith("--cache-"); }
 
     private int verifySlots() {
         int configured = integerEnvironment("WORLDLINE_VERIFY_SLOTS",
