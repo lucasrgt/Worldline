@@ -23,11 +23,18 @@ import java.util.stream.Stream;
 public final class ExternalConformance {
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final Path out = root.resolve(".worldline/external-conformance");
+  private boolean qualifying;
 
   public static void main(String[] arguments) {
     try {
+      if (arguments.length == 1 && arguments[0].startsWith("--qualify=")) {
+        if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null)
+          throw new IllegalStateException("--qualify runs the official JAR; unset WORLDLINE_EXTERNAL_SERVER");
+        if (!arguments[0].equals("--qualify=m2")) throw new IllegalArgumentException("only m2 is qualifiable here");
+        System.exit(new ExternalConformance().qualify());
+      }
       if (arguments.length != 1)
-        throw new IllegalArgumentException("usage: ExternalConformance <smoke-id|server>");
+        throw new IllegalArgumentException("usage: ExternalConformance <smoke-id|server|--qualify=m2>");
       String server = System.getenv("WORLDLINE_EXTERNAL_SERVER");
       if (server == null || server.isEmpty() || !Files.isExecutable(Path.of(server)))
         throw new IllegalStateException("WORLDLINE_EXTERNAL_SERVER must name an executable");
@@ -39,7 +46,8 @@ public final class ExternalConformance {
   }
 
   private int execute(String selector) throws Exception {
-    List<String> ids = selector.equals("server") ? serverSmokes() : List.of(selector);
+    List<String> ids = selector.equals("server") ? serverSmokes()
+        : List.of(selector.split(","));
     Files.createDirectories(out);
     StringBuilder report = new StringBuilder("smoke\tresult\tdetail\n");
     int passed = 0;
@@ -61,6 +69,55 @@ public final class ExternalConformance {
     System.out.println("external conformance: " + passed + "/" + ids.size() + " passed; report "
         + root.relativize(out.resolve("report.tsv")));
     return passed == ids.size() ? 0 : 1;
+  }
+
+  /**
+   * Replays the M2 suite against the official server JAR and writes one receipt for it. Rows come
+   * from {@code evidence/m2-server-suite/suite.tsv}; {@code WORLDLINE_QUALIFY_ONLY} (a regex over
+   * smoke IDs) runs a representative subset, which the receipt records as such.
+   */
+  private int qualify() throws Exception {
+    Path suite = root.resolve("evidence/m2-server-suite/suite.tsv");
+    String only = System.getenv().getOrDefault("WORLDLINE_QUALIFY_ONLY", ".*");
+    List<String> ids = new ArrayList<>();
+    int rows = 0;
+    for (String line : Files.readAllLines(suite, StandardCharsets.UTF_8)) {
+      String[] cells = line.split("\t", 4);
+      if (line.startsWith("#") || cells[0].equals("smoke")) continue;
+      rows++;
+      if (cells[1].equals("DataDrivenCycle") && cells[0].matches(only)) ids.add(cells[0]);
+      if (!cells[2].equals(DataDrivenSupport.value(descriptor(cells[0]), "expected.signature")))
+        throw new IllegalStateException("suite row drifted from its smoke: " + cells[0]);
+    }
+    if (ids.isEmpty()) throw new IllegalStateException("WORLDLINE_QUALIFY_ONLY selects no rows");
+    qualifying = true;
+    int exit = execute(String.join(",", ids));
+    String report = Files.readString(out.resolve("report.tsv"), StandardCharsets.UTF_8);
+    long passed = report.lines().filter(line -> line.contains("\tPASS\t")).count();
+    List<String> receipt = List.of("schema=1", "milestone=m2",
+        "suite.sha256=" + HexDigest.sha256Hex(Files.readAllBytes(suite)),
+        "official.server.sha256=" + HexDigest.sha256Hex(Files.readAllBytes(root.resolve(
+            "local/artifacts/minecraft-b1.7.3-server.jar"))),
+        "jdk=" + System.getProperty("java.runtime.version"), "rows=" + rows,
+        "replayed=" + ids.size(), "passed=" + passed, "failed=" + (ids.size() - passed),
+        "subset=" + (only.equals(".*") ? "none" : only), "commit=" + head());
+    Files.write(root.resolve("evidence/m2-server-suite/receipt.properties"), receipt,
+        StandardCharsets.UTF_8);
+    System.out.println("m2 receipt: " + passed + "/" + ids.size() + " replayed rows match");
+    return exit;
+  }
+
+  private String head() throws Exception {
+    Process git = new ProcessBuilder("git", "rev-parse", "HEAD").directory(root.toFile()).start();
+    String sha = new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+    if (git.waitFor() != 0 || !sha.matches("[0-9a-f]{40}")) throw new IllegalStateException("no HEAD");
+    return sha;
+  }
+
+  private Properties descriptor(String id) throws Exception {
+    Properties config = new Properties();
+    DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), config);
+    return config;
   }
 
   /** One report line: id, PASS or FAIL, and what differed. */
@@ -97,8 +154,7 @@ public final class ExternalConformance {
   /** Empty string on a match, otherwise what differed. */
   private String check(String id) throws Exception {
     DataDrivenCyclePlan plan = DataDrivenCyclePlan.load(root, id);
-    Properties config = new Properties();
-    DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), config);
+    Properties config = descriptor(id);
     Path build = out.resolve(id);
     DataDrivenSupport.recreate(root, build);
     Path classes = compile(plan, id, build);
@@ -217,9 +273,9 @@ public final class ExternalConformance {
    * The smoke's own budget, capped by WORLDLINE_EXTERNAL_TIMEOUT_SECONDS (default 120): an external
    * server that never sends an expected packet would otherwise hold each smoke for its full budget.
    */
-  private static int timeout(Properties config) {
+  private int timeout(Properties config) {
     int declared = Integer.parseInt(config.getProperty("child.timeout.seconds", "300").trim());
-    return Math.min(declared, envInt(
+    return qualifying ? declared : Math.min(declared, envInt(
         "WORLDLINE_EXTERNAL_TIMEOUT_SECONDS", 120, 1, 3600));
   }
 

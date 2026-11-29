@@ -149,7 +149,8 @@ final class RepositoryVerify {
         System.out.println("Worldline repository verification");
         VerificationStageCache stages = new VerificationStageCache(root);
         RepositoryStageInputs inputs = new RepositoryStageInputs(root);
-        report.step("configuration", config::load); report.step("oracle-consumers", () -> OracleConsumerCheck.execute(root));
+        report.step("configuration", config::load);
+        report.step("oracle-consumers", () -> OracleConsumerCheck.execute(root));
         report.step("evidence-pins", () -> EvidencePin.verify(root));
         report.step("gate-self-test", () -> new HarnessSelfTestCache(root).execute());
         report.step("smoke-discovery", () -> stages.execute("smoke-discovery",
