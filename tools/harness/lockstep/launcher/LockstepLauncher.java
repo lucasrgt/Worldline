@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 
@@ -40,10 +41,24 @@ public final class LockstepLauncher extends URLClassLoader {
       ByteArrayOutputStream bytes = new ByteArrayOutputStream();
       in.transferTo(bytes);
       byte[] code = own(name) ? bytes.toByteArray() : LockstepRewriter.rewrite(bytes.toByteArray());
+      dump(path, code, own(name));
       return defineClass(name, code, 0, code.length);
     } catch (IOException error) {
       throw new ClassNotFoundException(name, error);
     }
+  }
+
+  /**
+   * With {@code -Dlockstep.dump=DIR}, writes each game class exactly as defined, so a coverage
+   * agent's class ids can be matched against the rewritten bytes rather than the original JAR.
+   */
+  private static void dump(String path, byte[] code, boolean own) throws IOException {
+    String directory = System.getProperty("lockstep.dump");
+    if (directory == null || own)
+      return;
+    Path target = Path.of(directory, path);
+    Files.createDirectories(target.getParent());
+    Files.write(target, code);
   }
 
   private static boolean own(String name) {

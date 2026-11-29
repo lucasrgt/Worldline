@@ -28,6 +28,7 @@ trace of each evidence script is left at `.worldline/lockstep/<name>.trace`.
 | --- | --- |
 | `tools/harness/ServerLockstep.java` | Builds both twins, runs four processes, compares, checks evidence |
 | `tools/harness/ServerLockstepScripts.java` | Seeded script generator |
+| `tools/harness/ServerLockstepCoverage.java` | Optional JaCoCo coverage of the official JAR |
 | `tools/harness/lockstep/common/` | Name-independent driver, script parser, observer, trace writer, seeding |
 | `tools/harness/lockstep/launcher/` | Class loader that seeds every game `new Random()` (JDK-internal ASM) |
 | `tools/harness/lockstep/mapped/`, `official/` | The only name-dependent code: one `LockstepGame` each |
@@ -178,6 +179,25 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 ticks (about 235,000 pending at setup), lava and water flow, obsidian formation, gravel falling
 into caves, leaf decay checks, grass spread and cactus growth. `m2-inputs` is frozen by hash only
 because its trace is about 3 MB; `verify` leaves it at `.worldline/lockstep/m2-inputs.trace`.
+
+## Coverage
+
+`WORLDLINE_LOCKSTEP_COVERAGE=1` with any `--server-lockstep` selector runs the first official
+process under the JaCoCo 0.8.12 agent, which must be placed in `local/jacoco/` (Maven Central
+`org.jacoco.agent-0.8.12-runtime.jar` and `org.jacoco.cli-0.8.12-nodeps.jar`; never committed).
+The lockstep class loader dumps every game class exactly as it defined it (`-Dlockstep.dump`),
+so execution data matches the rewritten bytes; classes the run never loaded are added from the
+JAR so the totals cover all of it. The agent does not change the trace: covered runs still produce
+the frozen hashes. Output goes to `.worldline/lockstep/coverage/`: `<name>.exec`, an HTML report,
+an XML report, and `<name>-methods.tsv` listing every official method that ran under its mapped
+name with covered instructions and branches.
+
+| Script | Methods run | Instructions | Branches |
+| --- | --- | --- | --- |
+| `m1-world` | 980 / 3288 | 38811 / 125677 | 2635 / 12653 |
+| `m2-inputs` | 1293 / 3288 | 49124 / 125677 | 3654 / 12653 |
+
+The totals include the network, login, console and client-only paths the oracle never enters.
 
 ## Limits
 

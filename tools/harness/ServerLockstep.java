@@ -23,6 +23,7 @@ import java.util.zip.ZipInputStream;
  * java tools/harness/Gate.java --server-lockstep NAME            # one evidence script, unfrozen
  * java tools/harness/Gate.java --server-lockstep generate-SEED[-TICKS] # generated (200 ticks)
  * WORLDLINE_LOCKSTEP_SCRIPT=PATH java tools/harness/Gate.java --server-lockstep run
+ * WORLDLINE_LOCKSTEP_COVERAGE=1 ...                               # plus JaCoCo of the official JAR
  * </pre>
  */
 public final class ServerLockstep {
@@ -113,7 +114,9 @@ public final class ServerLockstep {
         Files.createDirectories(world);
         trace = out.resolve(name + "-" + twin + "-" + run + ".trace");
         traces.add(trace);
-        processes.add(launch(classes, twin, script, trace, world));
+        boolean coverage = ServerLockstepCoverage.enabled() && twin.equals("official") && run == 1;
+        processes.add(launch(classes, twin, script, trace, world,
+            coverage ? ServerLockstepCoverage.agentOptions(root, out, name) : List.of()));
       }
     for (int index = 0; index < processes.size(); index++) {
       Process process = processes.get(index);
@@ -126,18 +129,22 @@ public final class ServerLockstep {
     for (Path trace : traces)
       require(Files.mismatch(traces.get(0), trace) == -1, "lockstep traces differ: " + traces.get(0)
           + " vs " + trace + " (first line " + firstDifference(traces.get(0), trace) + ")");
+    if (ServerLockstepCoverage.enabled())
+      ServerLockstepCoverage.report(root, out, name, officialJar());
     return HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(traces.get(0))));
   }
 
-  private Process launch(Path classes, String twin, Path script, Path trace, Path world) throws IOException {
+  private Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent)
+      throws IOException {
     Path workspace = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
     String game = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
         : officialJar().toString();
     String main = twin.equals("mapped") ? "MappedLockstepMain" : "OfficialLockstepMain";
     List<String> command = new ArrayList<>(List.of(java("java"), "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true", "-cp",
-        classes.resolve("launcher").toString(), "LockstepLauncher",
+        "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
+    command.addAll(agent);
+    command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "LockstepLauncher",
         classes.resolve(twin) + java.io.File.pathSeparator + game, main, script.toString(),
         trace.toString(), world.toString()));
     Path log = trace.resolveSibling(trace.getFileName() + ".log");
