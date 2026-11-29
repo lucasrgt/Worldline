@@ -1,0 +1,15 @@
+schema=2
+milestone=m2
+official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
+official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+mapped.twin=none
+jdk=temurin-21.0.12+8
+variant=vanilla
+evidence.sha256=9f1232e67910a9460c365e62395c046806776334060e5312ebc1e29f23d210d1
+inputs=587 frozen server smokes (evidence/m2-server-suite/suite.tsv)
+twins=official
+divergence=0
+# Rows --qualify m2 can replay against the official server JAR (DataDrivenCycle runners).
+coverage.replayable=491/587
+coverage.floor.replayable=83
+qualified.commit=f5d92df4b
