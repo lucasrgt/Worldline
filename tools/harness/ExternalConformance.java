@@ -9,6 +9,7 @@ import java.util.Properties;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 /**
@@ -110,7 +111,7 @@ public final class ExternalConformance {
         classpath(products(plan, plan.runtimeProducts), classes), plan.mainClass, jar.toString(),
         workspace.toString(), Integer.toString(DataDrivenSupport.freePort())));
     for (String key : plan.arguments) command.add(DataDrivenSupport.value(config, key));
-    String output = DataDrivenSupport.capture(root, command, timeout(config));
+    String output = run(command, timeout(config));
     String signal = DataDrivenSupport.line(output, plan.signalPrefix);
     String signature = DataDrivenSupport.line(output, plan.signaturePrefix);
     List<String> diffs = new ArrayList<>();
@@ -119,6 +120,58 @@ public final class ExternalConformance {
     if (!signature.equals(DataDrivenSupport.value(config, "expected.signature")))
       diffs.add("signature=" + signature);
     return String.join(" ", diffs);
+  }
+
+  /**
+   * Runs one smoke child. On timeout the detail names where the adapter's main thread was blocked
+   * (its worldline frames, read with jstack) before the process tree is killed.
+   */
+  private String run(List<String> command, int timeout) throws Exception {
+    Path log = Files.createTempFile("worldline-external-", ".log");
+    Process process = new ProcessBuilder(command).directory(root.toFile())
+        .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+    try {
+      if (!process.waitFor(timeout, TimeUnit.SECONDS)) {
+        String stuck = stuckAt(process.pid());
+        List<ProcessHandle> tree = process.descendants().toList();
+        tree.forEach(ProcessHandle::destroyForcibly);
+        process.destroyForcibly();
+        process.waitFor(10, TimeUnit.SECONDS);
+        throw new IllegalStateException("timed out after " + timeout + "s at " + stuck);
+      }
+      String output = Files.readString(log, StandardCharsets.UTF_8);
+      if (process.exitValue() != 0) throw new IllegalStateException("smoke failed: " + tail(output));
+      return output;
+    } finally {
+      Files.deleteIfExists(log);
+    }
+  }
+
+  private static String stuckAt(long pid) {
+    try {
+      Path jstack = Path.of(System.getProperty("java.home"), "bin", "jstack");
+      Process dump = new ProcessBuilder(jstack.toString(), Long.toString(pid))
+          .redirectErrorStream(true).start();
+      String text = new String(dump.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+      dump.waitFor(20, TimeUnit.SECONDS);
+      int main = text.indexOf("\"main\"");
+      if (main < 0) return "unknown";
+      int end = text.indexOf("\n\n", main);
+      List<String> frames = new ArrayList<>();
+      for (String line : text.substring(main, end < 0 ? text.length() : end).split("\n")) {
+        String trimmed = line.trim();
+        if (trimmed.startsWith("at worldline.") && frames.size() < 4)
+          frames.add(trimmed.substring(3).replaceAll("\\(.*", ""));
+      }
+      return frames.isEmpty() ? "unknown" : String.join(" < ", frames);
+    } catch (Exception error) {
+      return "unknown";
+    }
+  }
+
+  private static String tail(String output) {
+    String[] lines = output.strip().split("\n");
+    return String.join(" | ", Arrays.asList(lines).subList(Math.max(0, lines.length - 6), lines.length));
   }
 
   private Path compile(DataDrivenCyclePlan plan, String id, Path build) throws Exception {
