@@ -90,6 +90,7 @@ public final class ExternalConformance {
         throw new IllegalStateException("suite row drifted from its smoke: " + cells[0]);
     }
     if (ids.isEmpty()) throw new IllegalStateException("WORLDLINE_QUALIFY_ONLY selects no rows");
+    String commit = head();
     qualifying = true;
     int exit = execute(String.join(",", ids));
     String report = Files.readString(out.resolve("report.tsv"), StandardCharsets.UTF_8);
@@ -100,7 +101,7 @@ public final class ExternalConformance {
             "local/artifacts/minecraft-b1.7.3-server.jar"))),
         "jdk=" + System.getProperty("java.runtime.version"), "rows=" + rows,
         "replayed=" + ids.size(), "passed=" + passed, "failed=" + (ids.size() - passed),
-        "subset=" + (only.equals(".*") ? "none" : only), "commit=" + head());
+        "subset=" + (only.equals(".*") ? "none" : only), "commit=" + commit);
     Files.write(root.resolve("evidence/m2-server-suite/receipt.properties"), receipt,
         StandardCharsets.UTF_8);
     System.out.println("m2 receipt: " + passed + "/" + ids.size() + " replayed rows match");
