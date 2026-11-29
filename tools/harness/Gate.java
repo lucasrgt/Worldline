@@ -181,10 +181,11 @@ public final class Gate {
 
     private Path compileHarness() throws Exception {
         Path sourceRoot = root.resolve("tools/harness");
-        List<Path> sources;
-        try (Stream<Path> stream = Files.list(sourceRoot)) {
-            sources = stream.filter(path -> path.toString().endsWith(".java"))
-                    .sorted().toList(); }
+        List<Path> sources = new ArrayList<>();
+        for (Path directory : List.of(sourceRoot, sourceRoot.resolve("pins")))
+            try (Stream<Path> stream = Files.list(directory)) {
+                stream.filter(path -> path.toString().endsWith(".java")).forEach(sources::add); }
+        sources.sort(null);
         Path output = root.resolve(".worldline/gate/classes");
         Path marker = output.getParent().resolve("sources.sha256");
         String digest = digest(sources);

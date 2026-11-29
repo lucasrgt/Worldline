@@ -20,10 +20,6 @@ final class RepositoryVerify {
                 runSmoke ? "smoke" : requireLocalArtifacts ? "runtime" : "verify", false);
     }
 
-    private RepositoryVerify(boolean requireLocalArtifacts, boolean runSmoke, String profile) {
-        this(requireLocalArtifacts, runSmoke, profile, false);
-    }
-
     private RepositoryVerify(boolean requireLocalArtifacts, boolean runSmoke, String profile,
             boolean pinnedSmoke) {
         GateWorkMetrics.reset();
@@ -113,7 +109,7 @@ final class RepositoryVerify {
     }
 
     private static void orchestrator() {
-        RepositoryVerify verify = new RepositoryVerify(false, false, "orchestrator");
+        RepositoryVerify verify = new RepositoryVerify(false, false, "orchestrator", false);
         try {
             OrchestratorCheck.revoke(verify.root);
             OrchestratorCheck.Context context = OrchestratorCheck.preflight(verify.root);
@@ -154,6 +150,7 @@ final class RepositoryVerify {
         VerificationStageCache stages = new VerificationStageCache(root);
         RepositoryStageInputs inputs = new RepositoryStageInputs(root);
         report.step("configuration", config::load); report.step("oracle-consumers", () -> OracleConsumerCheck.execute(root));
+        report.step("evidence-pins", () -> EvidencePin.verify(root));
         report.step("gate-self-test", () -> new HarnessSelfTestCache(root).execute());
         report.step("smoke-discovery", () -> stages.execute("smoke-discovery",
                 inputs.smokeDiscovery(), () -> run(Arrays.asList(
