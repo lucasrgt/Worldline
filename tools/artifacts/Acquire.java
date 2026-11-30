@@ -18,28 +18,40 @@ import java.util.Properties;
 public final class Acquire {
     private final Path root = Paths.get("").toAbsolutePath().normalize();
 
+    private static final java.util.List<String> GAMES = Arrays.asList("b1.7.3", "1.2.5");
+    private static final java.util.List<String> SIDES = Arrays.asList("client", "server", "all");
+
     public static void main(String[] arguments) {
-        if (arguments.length != 1 || !Arrays.asList("client", "server", "all").contains(arguments[0])) {
-            System.err.println("usage: java tools/artifacts/Acquire.java client|server|all");
+        String game;
+        String selection;
+        if (arguments.length == 1 && SIDES.contains(arguments[0])) {
+            game = "b1.7.3";
+            selection = arguments[0];
+        } else if (arguments.length == 2 && GAMES.contains(arguments[0]) && SIDES.contains(arguments[1])) {
+            game = arguments[0];
+            selection = arguments[1];
+        } else {
+            System.err.println("usage: java tools/artifacts/Acquire.java [b1.7.3|1.2.5] client|server|all");
             System.exit(2);
+            return;
         }
-        try { new Acquire().execute(arguments[0]); }
+        try { new Acquire().execute(game, selection); }
         catch (Exception error) {
             System.err.println("artifact acquisition failed: " + error.getMessage());
             System.exit(1);
         }
     }
 
-    private void execute(String selection) throws Exception {
-        if (!selection.equals("server")) acquire("client");
-        if (!selection.equals("client")) acquire("server");
+    private void execute(String game, String selection) throws Exception {
+        if (!selection.equals("server")) acquire(game, "client");
+        if (!selection.equals("client")) acquire(game, "server");
     }
 
-    private void acquire(String name) throws Exception {
-        Properties descriptor = load("artifacts/minecraft-b1.7.3-" + name + ".properties");
+    private void acquire(String game, String name) throws Exception {
+        Properties descriptor = load("artifacts/minecraft-" + game + "-" + name + ".properties");
         Path destination = localPath(descriptor);
         if (Files.isRegularFile(destination) && valid(descriptor, destination)) {
-            ready(name, destination, "already present");
+            ready(game, name, destination, "already present");
             return;
         }
         URI source = URI.create(required(descriptor, "source.url"));
@@ -59,10 +71,10 @@ public final class Acquire {
         }
         if (!valid(descriptor, partial)) {
             Files.deleteIfExists(partial);
-            throw new IllegalStateException("downloaded " + name + " artifact failed frozen hashes");
+            throw new IllegalStateException("downloaded " + game + " " + name + " artifact failed frozen hashes");
         }
         Files.move(partial, destination, StandardCopyOption.REPLACE_EXISTING);
-        ready(name, destination, "downloaded and verified");
+        ready(game, name, destination, "downloaded and verified");
     }
 
     private boolean valid(Properties descriptor, Path path) throws Exception {
@@ -106,8 +118,8 @@ public final class Acquire {
         return HexFormat.of().formatHex(digest.digest());
     }
 
-    private void ready(String name, Path path, String state) {
-        System.out.println("b1.7.3 " + name + " artifact " + state);
+    private void ready(String game, String name, Path path, String state) {
+        System.out.println(game + " " + name + " artifact " + state);
         System.out.println("  path: " + root.relativize(path));
     }
 }

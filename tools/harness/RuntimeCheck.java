@@ -57,10 +57,13 @@ public final class RuntimeCheck {
         }
         if (clientPresent) verifyArtifact(client, clientJar);
         if (serverPresent) verifyArtifact(server, serverJar);
+        int mc125Verified = verifyOptionalGame("1.2.5");
         if (toolchainPresent) verifyToolchain(toolchain, checkout);
         if (ffPresent) verifyPatchedFernflower(fernflower, ffBase, ffJar);
+        String suffix = mc125Verified == 2 ? " + 1.2.5 client/server"
+                : mc125Verified == 1 ? " + 1.2.5 partial" : "";
         System.out.println(clientPresent && serverPresent && toolchainPresent && ffPresent
-                ? "  runtime inputs: verified b1.7.3 client/server, RetroMCP and patched Fernflower"
+                ? "  runtime inputs: verified b1.7.3 client/server" + suffix + ", RetroMCP and patched Fernflower"
                 : "  runtime inputs: available inputs verified (runtime profile not requested)");
     }
 
@@ -84,6 +87,19 @@ public final class RuntimeCheck {
         if (Files.size(jar) != expectedBytes || !digest(jar, "SHA-256").equals(expectedSha)) {
             throw new IllegalStateException("patched Fernflower JAR does not match pinned SHA-256");
         }
+    }
+
+    private int verifyOptionalGame(String game) throws Exception {
+        int verified = 0;
+        for (String side : new String[] {"client", "server"}) {
+            Properties descriptor = load("artifacts/minecraft-" + game + "-" + side + ".properties");
+            Path jar = localPath(descriptor, "local.path");
+            if (Files.isRegularFile(jar)) {
+                verifyArtifact(descriptor, jar);
+                verified++;
+            }
+        }
+        return verified;
     }
 
     private void verifyArtifact(Properties descriptor, Path jar) throws Exception {
