@@ -1,0 +1,47 @@
+---
+title: Worldline documentation
+description: Index of every page.
+status: stable
+since: 2.0
+---
+
+# Worldline documentation
+
+Every page under `docs/` outside `docs/history/` is listed here; the gate fails on an unlisted page.
+
+## Start here
+
+- [Status](STATUS.md): what each domain covers today.
+- [Running the oracle](guides/running-the-oracle.md)
+
+## Reference
+
+- [Evidence domains](reference/domains.md)
+- [Evidence manifest and PIN format](reference/evidence.md)
+- [Oracle interface](reference/oracle-interface.md)
+- [Gate CLI](reference/gate.md)
+- [External-server conformance](reference/external-conformance.md)
+- [Server lockstep](SERVER_LOCKSTEP.md): `lockstep-script 1` and `lockstep-trace 1`
+- [Terrain oracle](TERRAIN_ORACLE.md): `terrain-trace 1`
+- [Saves oracle](SAVES_ORACLE.md): `saves-digest 1` and `saves-schema 1`
+
+The last three move into `reference/` once their owners' open branches land.
+
+## Concepts
+
+- [Architecture](concepts/architecture.md)
+- [Twins](concepts/twins.md)
+- [Evidence policy](concepts/evidence-policy.md)
+- [Mods](concepts/mods.md)
+- [Mods plan](concepts/mods-plan.md)
+
+## Guides
+
+- [Running the oracle](guides/running-the-oracle.md)
+- [How Lazuli consumes the evidence](guides/lazuli.md)
+- [Testing a mod with TestKit](guides/testing-a-mod.md)
+
+## Archive
+
+- [Worldline 1.x](history/1.x/): the previous documentation, kept unchanged.
+- [Removed in 2.0](history/1.x/REMOVED.md)

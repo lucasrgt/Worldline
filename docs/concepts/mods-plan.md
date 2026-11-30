@@ -1,0 +1,75 @@
+---
+title: Mods plan
+description: The planned steps to evidence loaders and mods as variants.
+status: draft
+since: 2.0
+---
+
+# Mods plan
+
+## Decisions
+
+1. **Mods are variants.** Each loader gets a loader-neutral variant (the loader alone, proving it
+   does not change vanilla), and each reference mod gets its own variant. Each variant has its own
+   PIN per domain under `evidence/<game>/<variant>/<domain>/`.
+2. **Mods run on their real loader inside the official JAR**, and Lazuli runs the same input
+   through its bridge (about 489 clean-room shim classes). Only the real-loader trace can validate
+   that bridge.
+3. **A PIN covers an exact set:** the official JAR hash, loader archive hashes, each mod JAR hash
+   and the hash of the mod configuration files (ModLoader ids come from configuration).
+4. **No mod or loader binaries in git.** Descriptors in `artifacts/loaders/` and `artifacts/mods/`
+   verify user-supplied files. First-party probe mods are committed as source and built
+   reproducibly.
+5. **Cross-era combinations have no ground truth.** Worldline gives native-era evidence per mod and
+   a `project(trace, namespace)` tool; Lazuli gives a bridge contract with property tests. A
+   variant PIN `claim` accepts only `native-era` or `loader-neutral`.
+6. **Crossplay extends the protocol domain** to mod packets in both directions.
+
+## Recorder changes
+
+- A `-javaagent` ClassFileTransformer rewrites every class any loader defines, after Mixins, and
+  adds a `mod` Random role seeded `mod-seed + fnv64(className) + ordinal`. Unknown classes fail
+  closed.
+- The agent detects wall-clock, thread, identity-hash-iteration and ThreadLocalRandom use in mod
+  bytecode and refuses to pin unless each case is listed with a reason.
+- Babric and StationAPI need an intermediary-named twin generated from
+  `mappings/b1.7.3/calamus-intermediary-gen2`; jar mods keep obfuscated names.
+- Coverage is reported per mod JAR.
+- The server anchor records server-to-client packets, giving wire evidence without a network.
+- The seeded-Random class rewriter exists three times (lockstep, terrain, saves); it becomes one
+  shared helper once the lockstep launcher is stable.
+
+## Formats
+
+`lockstep-script 2` and `lockstep-trace 2` add `loader`, `mod`, `mod-config` and `mod-seed` header
+lines, namespaced operations, a registry snapshot, tile entities with a canonical NBT hash, entity
+NBT for mod entities, and packet lines with `.wire` sidecars. Version 1 stays valid for vanilla.
+Crossplay uses a separate `wire-trace 1`.
+
+A variant PIN adds `loader.N=id@sha256`, `mod.N=id@sha256` (sorted), `mod.config.sha256`,
+`build.reproducible`, coverage per mod and `claim=native-era|loader-neutral`.
+
+## Steps
+
+1. The agent; `world-only` and `generated-inputs` hashes must not change with it on.
+2. Format version 2 and the Lazuli parser.
+3. ModLoaderMP server lockstep (loader-neutral), then a ModLoader probe mod.
+4. A first-party StationAPI probe mod under `mods/probes/stationapi/`; hash-pin Babric, Fabric
+   loader and StationAPI in `artifacts/loaders/`; re-freeze `m620-stationapi-testkit-driver` and
+   `b173-stationapi-world-controls-cycle`, which wait for it.
+5. Babric/StationAPI server lockstep and the intermediary twin.
+6. Client loaders (ModLoader, Forge 1.0.6) on the client recorder.
+7. Variant PIN fields, plus Lazuli `ModEvidence::load` and `MismatchedModSet`; the silent return
+   in Lazuli's `real_minecraft_125_mods_when_present_in_local` becomes fail-closed.
+8. A wire recorder proxy, then crossplay in both directions.
+9. One to three user-supplied third-party reference mods.
+10. The projection tool and Lazuli's bridge contract with property tests.
+11. Optionally, a 1.2.5 game version: its JARs, Protocol 29 and a twin.
+
+## Open questions
+
+- Is 1.2.5 in scope as a native target?
+- Which third-party reference mods?
+- Is there a Forge 1.0.6 server build?
+- Which ModLoaderMP server version?
+- Lazuli's bridge stubs need a licence audit before distribution.
