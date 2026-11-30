@@ -1,0 +1,41 @@
+render-scene 2
+# First-person swing of a held sword: swingProgress and prevSwingProgress as
+# EntityPlayer.updatePlayerActionState
+# leaves them over the 8-tick swing, rendered at partial ticks 0 and 0.5.
+name anim-first-person-swing
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+hide-gui 0
+health 20
+air 300
+sequence ticks=9 step=1 partials=0.0,0.5
+held 0
+hotbar 0 276 1 0
+fill -4 64 5 4 66 7 4 0
+event 0 probe set player EntityLiving.prevSwingProgress 0.0
+event 0 probe set player EntityLiving.swingProgress 0.125
+event 1 probe set player EntityLiving.prevSwingProgress 0.125
+event 1 probe set player EntityLiving.swingProgress 0.25
+event 2 probe set player EntityLiving.prevSwingProgress 0.25
+event 2 probe set player EntityLiving.swingProgress 0.375
+event 3 probe set player EntityLiving.prevSwingProgress 0.375
+event 3 probe set player EntityLiving.swingProgress 0.5
+event 4 probe set player EntityLiving.prevSwingProgress 0.5
+event 4 probe set player EntityLiving.swingProgress 0.625
+event 5 probe set player EntityLiving.prevSwingProgress 0.625
+event 5 probe set player EntityLiving.swingProgress 0.75
+event 6 probe set player EntityLiving.prevSwingProgress 0.75
+event 6 probe set player EntityLiving.swingProgress 0.875
+event 7 probe set player EntityLiving.prevSwingProgress 0.875
+event 7 probe set player EntityLiving.swingProgress 0.0
+event 8 probe set player EntityLiving.prevSwingProgress 0.0
