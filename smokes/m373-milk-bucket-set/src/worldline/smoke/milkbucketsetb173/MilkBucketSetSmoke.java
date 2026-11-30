@@ -103,21 +103,22 @@ public final class MilkBucketSetSmoke {
       actor.selectHeldSlot(bucket - 36);
       B173BucketAccess.useOnMob(actor, spawn.entityId());
       final int[] selected = {bucket}, attempt = {0};
+      final B173WireClient liveActor = actor;
       RemoteInventorySlot held = worldline.test.WorldlineSmokeAwait.awaitCheckedEntity(actor,
           ()
               -> {
             int n = attempt[0]++;
             if (n % 5 == 4) {
-              approach(actor, spawn);
-              selected[0] = find(actor.inventory(), 325);
+              approach(liveActor, spawn);
+              selected[0] = find(liveActor.inventory(), 325);
               if (selected[0] >= 36) {
-                actor.selectHeldSlot(selected[0] - 36);
-                B173BucketAccess.useOnMob(actor, spawn.entityId());
+                liveActor.selectHeldSlot(selected[0] - 36);
+                B173BucketAccess.useOnMob(liveActor, spawn.entityId());
               }
             }
             if (selected[0] < 36)
-              selected[0] = find(actor.inventory(), 335);
-            return selected[0] >= 36 ? actor.inventory().slot(selected[0]) : null;
+              selected[0] = find(liveActor.inventory(), 335);
+            return selected[0] >= 36 ? liveActor.inventory().slot(selected[0]) : null;
           },
           value
           -> value != null && !value.empty() && value.item().equals(MILK),
@@ -130,9 +131,10 @@ public final class MilkBucketSetSmoke {
       actor.useHeldItemOnBlock(top, BlockFace.UP);
       actor.useSelectedItemInAir();
       final int drinkSlot = bucket >= 36 ? bucket : 37;
+      final B173WireClient drinker = actor;
       held = worldline.test.WorldlineSmokeAwait.awaitEntity(actor,
           ()
-              -> actor.inventory().slot(drinkSlot),
+              -> drinker.inventory().slot(drinkSlot),
           value -> !value.empty() && value.item().equals(EMPTY), "milk bucket empty", 20);
       require(!held.empty() && held.item().equals(EMPTY) && actor.health() == 20,
           "milk drink drift held=" + (held.empty() ? "empty" : held.item())

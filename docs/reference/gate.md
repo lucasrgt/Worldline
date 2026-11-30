@@ -14,6 +14,7 @@ Run every command from the repository root on JDK 21.
 | `java tools/harness/Gate.java` | Default static gate: consumer contract, PINs, budgets, ratchets, builds, tests | No |
 | `java tools/harness/Gate.java --runtime` | Static gate plus local JAR, mapping and toolchain verification | Yes |
 | `java tools/harness/Gate.java --qualify DOMAIN [--variant ID]` | Replays a domain's evidence against the official JAR and writes a receipt; `protocol` on `vanilla` today | Yes |
+| `java tools/harness/Gate.java --qualify-changed` | Runs the `qualify` command of each domain whose `producers` changed since its PIN's `qualified.commit`; see below | Yes |
 | `java tools/harness/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](../SERVER_LOCKSTEP.md) | Yes |
 | `java tools/harness/Gate.java --external-conformance SELECTOR` | Replays server scenarios against `WORLDLINE_EXTERNAL_SERVER`; see [external conformance](external-conformance.md) | Yes |
 | `java tools/harness/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
@@ -24,3 +25,8 @@ Run every command from the repository root on JDK 21.
 (a regex over scenario ids; the receipt records the subset).
 
 The default gate never starts Minecraft. It writes `reports/verify.json`.
+
+`--qualify-changed` reads `<entry>.producers`, `<entry>.qualify` and the optional `<entry>.scoped`
+from `evidence/manifest.properties`. A change under a scoped prefix such as `smokes/<id>/` replays
+only scenario `<id>`; a change to any other producer replays the whole domain. A PIN commit git cannot
+resolve replays the whole domain. `WORLDLINE_QUALIFY_CHANGED_PLAN=1` prints the plan without running it.

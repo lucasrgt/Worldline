@@ -5,10 +5,13 @@
 
 # M29 Remote Chunk Snapshot
 
-The fixture compiles the locally generated mapped vanilla `NibbleArray.java`
-from the pinned RetroMCP workspace and compares every block, metadata, block
-light, and sky light coordinate against Worldline's decoder. No mapped source
-is copied into the repository.
+Before connecting, the scenario encodes a synthetic Packet51 body with the
+Protocol 14 plane layout (nibble index `(x * 16 + z) * 128 + y`, low nibble
+first) and checks every block, metadata, block light, and sky light cell that
+Worldline's decoder returns. It needs no mapped classes. Until 2.0 this check
+compiled the mapped `NibbleArray.java`; the declarative runner never had those
+classes, so the check could not compile, and the trace keeps its frozen
+`oracle=mapped-nibble-array` text.
 
 Two fresh protocol-14 clients then receive real `Packet51MapChunk` payloads
 from two unmodified official servers. The adapter requires exact zlib

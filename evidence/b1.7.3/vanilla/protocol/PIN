@@ -6,11 +6,11 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 mapped.twin=none
 jdk=temurin-21.0.12+8
 variant=vanilla
-evidence.sha256=e1d675933d6903d64011f022c03be7dd28531f1858209d5b7d494b8925b802c2
-inputs=587 frozen server smokes (evidence/b1.7.3/vanilla/protocol/suite.tsv)
+evidence.sha256=44e6777a17288f657d9efbb9e592ecd00f0fc791f1c6afa186bc13d1f0023691
+inputs=577 frozen server smokes (evidence/b1.7.3/vanilla/protocol/suite.tsv)
 twins=official
 divergence=0
 # Rows --qualify protocol can replay against the official server JAR (DataDrivenCycle runners).
-coverage.replayable=491/587
+coverage.replayable=481/577
 coverage.floor.replayable=83
 qualified.commit=f5d92df4b

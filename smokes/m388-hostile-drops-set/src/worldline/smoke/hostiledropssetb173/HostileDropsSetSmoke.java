@@ -85,7 +85,7 @@ public final class HostileDropsSetSmoke {
     B173SpawnerSeed.entity(workspace, first, "Zombie");
     B173SpawnerSeed.entity(workspace, second, "Skeleton");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
-    actor = new B173WireClient("127.0.0.1", port, user, timeout);
+    final B173WireClient liveActor = actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
       actor.connect();
@@ -104,7 +104,7 @@ public final class HostileDropsSetSmoke {
         kill(actor, skeleton);
         heal(actor);
         arrow = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
-            () -> actor.peekDroppedItem(ARROW), value -> value != null, "skeleton arrow drop", 20);
+            () -> liveActor.peekDroppedItem(ARROW), value -> value != null, "skeleton arrow drop", 20);
       }
       heal(actor);
       go(actor, first);
@@ -119,7 +119,7 @@ public final class HostileDropsSetSmoke {
         kill(actor, zombie);
         feather = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             ()
-                -> actor.peekDroppedItem(FEATHER),
+                -> liveActor.peekDroppedItem(FEATHER),
             value -> value != null, "zombie feather drop", 20);
       }
       require(feather.item().legacyId() == 288 && arrow.item().legacyId() == 262,

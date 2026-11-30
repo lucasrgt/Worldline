@@ -173,10 +173,13 @@ public final class FurnaceSmeltSmoke {
   private static void acquireIngredients(FurnaceSession client, String username) {
     client.sendChat("/give " + username + " 12 1");
     client.sendChat("/give " + username + " 263 1");
+    // /give drops each stack with a 40-tick pickup delay; the frozen run waited it out first.
+    worldline.test.WorldlineSmokeAwait.observe(client, 40);
     worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
       client.moveAndObserve(0D, -1D, 0D, 2);
       return client.inventory();
     }, inventory -> inventory.occupiedSlots() >= 2, "furnace ingredients", 12);
+    worldline.test.WorldlineSmokeAwait.observe(client, 10);
     worldline.test.WorldlineSmokeAwait.observe(client, 10);
   }
   private static boolean replaceable(BlockState state) {

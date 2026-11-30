@@ -87,8 +87,9 @@ public final class SlimeballSetSmoke {
             "slime Packet24 type 55 identity drift");
         B173SlimeballAccess.kill(actor, slime);
         B173SlimeballAccess.go(actor, room.x() + 1.5D, room.y(), room.z() + 0.5D);
+        final B173WireClient liveActor = actor;
         drop = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
-            () -> B173SlimeballAccess.ball(actor), value -> value != null, "slimeball drop", 20);
+            () -> B173SlimeballAccess.ball(liveActor), value -> value != null, "slimeball drop", 20);
       }
       require(drop.item().legacyId() == 341, "slime Packet21 slimeball id drift");
       int benchSlot = B173SlimeballAccess.find(actor.inventory(), 58);

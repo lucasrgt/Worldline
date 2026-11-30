@@ -14,7 +14,7 @@ variants have `server-simulation` evidence.
 | --- | --- | --- | --- | --- | --- |
 | `server-simulation` | `world-only` (100 ticks, idle player, spawn preload) and `generated-inputs` | Official server JAR: 1293/3288 methods, 49124/125677 instructions, 3654/12653 branches (best case) | official and mapped match, 2 runs each | Nether, real player packets, light beyond periodic digests; `generated-inputs` trace is not published | Lazuli `lockstep.rs` |
 | `client-simulation` | One controlled client tick with movement trace | Not measured | official and mapped match | Multi-tick traces, GUI, input variety | Lazuli movement oracle |
-| `protocol` | 587 frozen server scenarios; 491 replayable by `--qualify protocol` | 491/587 rows replayable | official only | Last receipt: a 31-row subset, 5 match. The failures are 1.x scenarios whose sources no longer compile or whose runtime products moved after they were frozen; they need repair before the suite can pass | Lazuli server tests, external conformance, functional census |
+| `protocol` | 577 frozen server scenarios; 481 replayable by `--qualify protocol` | 481/577 rows replayable | official only | Last receipt (full replayable set, two jobs): 438/481 match. A sequential rerun of the 43 failures passed 14 (flaky under load). The other 29 fail twice: m23, m28 to m31 and m66 print spawn- or entity-dependent signals that no single frozen value can match; m112's lighting hashes differ; m65 has a contract-text signal that Lazuli parses; m258 to m266 (eating) lose the connection while waiting for health; m153, m333 and m397 never see the dispenser placed; m317, m361 and m365 differ in signature; m386, m451, m570, m606, m643 and m67 fail their own checks | Lazuli server tests, external conformance, functional census |
 | `worldgen` | 9x9 chunks for six seeds, Overworld and Nether, generation, population and lighting | JaCoCo optional, not pinned | official and mapped match | Other dimensions' edge cases, structure variety beyond the seeds | Lazuli worldgen tests (`m111`, `m121` cross-check) |
 | `saves` | Fresh, scripted, round-trip and autosave/unload/reload worlds; 17 NBT schemas | Not pinned | official and mapped match | Player inventory variety, more tile entities | Lazuli persistence |
 | `rendering` | Nothing | None | None | Everything | None |
@@ -32,6 +32,29 @@ variants have `server-simulation` evidence.
 
 ## Known gaps outside the domains
 
-- 491 of the 587 protocol rows run through `--qualify`; the other 96 use runners it cannot drive.
+- 481 of the 577 protocol rows run through `--qualify`; the other 96 use runners it cannot drive.
 - Smokes `m26-native-multiplayer`, `m32-remote-terrain-render` and `m33-chunk-traversal` are
   cited by the network semantics catalog and wait for a replacement before removal.
+
+## Protocol repair: resume notes
+
+- Receipt: `evidence/b1.7.3/vanilla/protocol/receipt.properties`, 438/481 at `e461fb029`. The per-row
+  report is not committed; rerun with `WORLDLINE_EXTERNAL_JOBS=2 java -Xmx1g tools/harness/Gate.java
+  --qualify protocol` (about 2 h 15 min) or select rows with `WORLDLINE_QUALIFY_ONLY`.
+- Signals that are contract text and that the official JAR reproduces in a stable form were
+  refrozen (m21, m27, m58, m60 to m64 and m67). m31 and m66 print spawn- or entity-id-dependent
+  values (three replays, three values), so no single value can be frozen; the scenario must observe
+  something stable first. m65's signal is contract text that Lazuli
+  (`crates/lazuli-vanilla/tests/inventory_clicks.rs`) parses for `armor` and `window`; refreezing it
+  needs a paired Lazuli change.
+- m571, m343 and m594: a live client never receives the outcome block change that the saved region
+  holds (see the determinism guide). Find why before converting their fixed windows.
+- m606 times out at the default 300 s child timeout with an 8,000-poll bound. With a 900 s child
+  timeout it instead ran all 8,000 polls without seeing the fire spread, the same symptom as m343
+  and m594. The likely cause is in the client's block cache (multi-block or partial-chunk updates
+  for fire); check `B173PlayInbound`/the world cache against Packet52 and partial Packet51 first.
+- Lazuli passes `m156`, so it sends a farmland-hydration BlockChange the official server never
+  sends (`requiresSelfNotify[60]` is false); a scenario that pins the absent Packet53 is unwritten.
+- `--qualify-changed` replays only what changed: with the PIN at HEAD the plan reads `unchanged`, and
+  a file under `smokes/m31-incremental-world/` selects only that row. The protocol PIN's
+  `qualified.commit` stays at `f5d92df4b` until a receipt passes.

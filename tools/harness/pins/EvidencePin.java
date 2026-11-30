@@ -64,6 +64,9 @@ final class EvidencePin {
                     path + " is bound to another official client JAR");
             require(pin.getProperty("evidence.sha256").matches(HEX), path + " evidence.sha256 is malformed");
             require(pin.getProperty("divergence").equals("0"), path + " records divergence");
+            require(!list(manifest, entry + ".producers").isEmpty()
+                    && !manifest.getProperty(entry + ".qualify", "").isBlank(),
+                    entry + " must declare producers and a qualify command");
             String actual = evidenceHash(root, list(manifest, entry + ".evidence"));
             require(actual.equals(pin.getProperty("evidence.sha256")),
                     entry + " evidence drifted from its PIN: " + actual);

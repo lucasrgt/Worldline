@@ -57,7 +57,9 @@ public final class CactusDamageSmoke {
       sand = place(actor, top, BlockFace.UP, 12);
       actor.selectHeldSlot(2);
       cactus = place(actor, sand, BlockFace.UP, 81);
-      require(actor.sustainTicks(5).blockAt(cactus.x(), cactus.y(), cactus.z()).legacyId() == 81
+      // A login is immune for 60 server ticks, and cactus contact is only checked while the
+      // client sends movement: 65 sustained ticks spend the immunity before the contact.
+      require(actor.sustainTicks(65).blockAt(cactus.x(), cactus.y(), cactus.z()).legacyId() == 81
               && actor.health() == 20,
           "pre-contact cactus fixture drift");
       pose = actor
