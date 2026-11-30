@@ -25,6 +25,7 @@ final class LockstepClient {
 
   final LockstepConnection connection;
   final int protocol;
+  private final java.util.function.IntPredicate hasNbt29;
   State state = State.HANDSHAKE;
   int entityId = -1, dimension, window, health = 20, food = 20;
   short action;
@@ -36,17 +37,14 @@ final class LockstepClient {
   private int movement;
   private double motionY;
   private MessageDigest received = HexDigest.sha256();
-  /** Version 3: k lines of the mod packets received this tick (LockstepModPackets); else null. */
+  /** Version 3/modded: k lines of the mod packets received this tick (LockstepModPackets); else null. */
   java.util.List<String> modPackets;
   private int receivedCount;
 
-  LockstepClient(LockstepConnection connection) {
-    this(connection, PROTOCOL);
-  }
-
-  LockstepClient(LockstepConnection connection, int protocol) {
+  LockstepClient(LockstepConnection connection, int protocol, java.util.function.IntPredicate hasNbt29) {
     this.connection = connection;
     this.protocol = protocol;
+    this.hasNbt29 = hasNbt29;
     send(0x02, out -> LockstepWire.string(out, connection.name)); // Packet2Handshake
   }
 
@@ -103,7 +101,7 @@ final class LockstepClient {
       received.update(wire);
       receivedCount++;
       if (modPackets != null)
-        LockstepModPackets.record(connection.index, wire, modPackets);
+        LockstepModPackets.record(connection.index, wire, protocol, modPackets);
       react(wire);
     }
     connection.outbox.clear();
@@ -123,7 +121,7 @@ final class LockstepClient {
         case 0x02: // Packet2Handshake: offline mode answers "-"; the client logs in
           if (state == State.HANDSHAKE) {
             state = State.LOGIN;
-            send(0x01, out -> LockstepWire.login(out, protocol, connection.name));
+            send(0x01, out -> LockstepWire.login(out, protocol, connection.name, LockstepLoaderHooks.isForge125()));
           }
           break;
         case 0x01: { // Packet1Login
@@ -176,6 +174,10 @@ final class LockstepClient {
             });
           break;
         }
+        case 0xFA: // Packet250CustomPayload (Forge handshake and mod GUIs)
+          if (protocol == PROTOCOL_29)
+            LockstepForgeClient.onCustomPayload(this, in);
+          break;
         case 0xFF: // Packet255KickDisconnect
           kick = LockstepWire.readString(in);
           state = State.CLOSED;
@@ -261,7 +263,7 @@ final class LockstepClient {
       out.write(by);
       out.writeInt(bz);
       out.write(direction);
-      LockstepWire.stackFor(out, protocol, held, nbt);
+      LockstepWire.stackFor(out, protocol, held, nbt, hasNbt29);
     });
   }
 
@@ -311,7 +313,7 @@ final class LockstepClient {
       out.writeByte(button);
       out.writeShort(number);
       out.writeBoolean(shift);
-      LockstepWire.stackFor(out, protocol, predicted, nbt);
+      LockstepWire.stackFor(out, protocol, predicted, nbt, hasNbt29);
     });
   }
 
@@ -321,15 +323,13 @@ final class LockstepClient {
   }
 
   void creativeSlot(int slot, int[] item, byte[] nbt) {
-    send(0x6B, out -> { out.writeShort(slot); LockstepWire.stack29(out, item, nbt); });
+    send(0x6B, out -> { out.writeShort(slot); LockstepWire.stack29(out, item, nbt, hasNbt29); });
   }
 
   void abilities(boolean disableDamage, boolean flying, boolean allowFlying, boolean creative) {
     send(0xCA, out -> {
-      out.writeBoolean(disableDamage);
-      out.writeBoolean(flying);
-      out.writeBoolean(allowFlying);
-      out.writeBoolean(creative);
+      out.writeBoolean(disableDamage); out.writeBoolean(flying);
+      out.writeBoolean(allowFlying); out.writeBoolean(creative);
     });
   }
 
@@ -339,9 +339,7 @@ final class LockstepClient {
 
   void sign(int bx, int by, int bz, String[] lines) {
     send(0x82, out -> {
-      out.writeInt(bx);
-      out.writeShort(by);
-      out.writeInt(bz);
+      out.writeInt(bx); out.writeShort(by); out.writeInt(bz);
       for (String line : lines)
         LockstepWire.string(out, line);
     });
@@ -351,7 +349,7 @@ final class LockstepClient {
     send(0xFF, out -> LockstepWire.string(out, "Quitting"));
   }
 
-  private void send(int id, LockstepWire.Body body) {
+  void send(int id, LockstepWire.Body body) {
     if (state == State.CLOSED)
       return;
     connection.inbox.add(LockstepWire.packet(id, body));

@@ -11,6 +11,7 @@ import net.minecraft.server.MinecraftServer;
  * (all three Anvil dimensions: 0, -1, 1) and doTick.
  */
 final class OfficialLockstepWorlds {
+  private final OfficialLockstepForge125 forge = new OfficialLockstepForge125();
   MinecraftServer server;
   gp world;
   LockstepScript script;
@@ -18,6 +19,10 @@ final class OfficialLockstepWorlds {
 
   void create(LockstepScript script, File directory) {
     this.script = script;
+    if (LockstepLoaderHooks.isForge125()) {
+      forge.create(this, script, directory);
+      return;
+    }
     server = new MinecraftServer();
     LockstepSeeds.write(server, MinecraftServer.class, "A", new un(server));
     server.d = new sv(new File(directory, "server.properties"));
@@ -105,9 +110,13 @@ final class OfficialLockstepWorlds {
   }
 
   void tickWorld() {
+    ticks++;
+    if (LockstepLoaderHooks.isForge125()) {
+      forge.tickWorld(this, script, ticks);
+      return;
+    }
     fp.a();
     cj.a();
-    ticks++;
     for (int index = 0; index < server.e.length; index++) {
       if (index != 0 && !script.nether && !(index == 2 && script.end))
         continue;
@@ -127,6 +136,10 @@ final class OfficialLockstepWorlds {
   }
 
   void tickTail() {
+    if (LockstepLoaderHooks.isForge125()) {
+      forge.tickTail(this);
+      return;
+    }
     server.h.b();
     for (xa tracker : server.m)
       tracker.a();

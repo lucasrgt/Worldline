@@ -12,9 +12,9 @@ import java.util.stream.Stream;
 
 /**
  * The loader and mod set of one server-simulation variant, read from its schema-3 PIN
- * (evidence/b1.7.3/VARIANT/server-simulation/PIN) and checked against the artifact descriptors and
- * the files in local/mods/SHA256/. {@link #prepare} lays one run directory out the way the loader
- * expects it and returns the agent policy lines; see docs/SERVER_LOCKSTEP.md.
+ * ({@code evidence/<game>/VARIANT/server-simulation/PIN}, or
+ * {@code local/evidence/<game>/VARIANT/server-simulation/PIN} for local-only third-party mods)
+ * and checked against the artifact descriptors and files in {@code local/mods/SHA256/}.
  */
 final class ServerLockstepVariant {
   /** One pinned archive: {@code loader} or {@code mod}, its descriptor id, hash and local file. */
@@ -22,22 +22,31 @@ final class ServerLockstepVariant {
   }
 
   final String id, claim, launch, hooks;
-  final Path pin;
+  final Path pin, scriptsDir;
   final Properties properties;
   final List<Archive> archives = new ArrayList<>();
   final List<String> hazards = new ArrayList<>();
+  final List<String> noops = new ArrayList<>();
+  private final Path configBase;
   private final List<Path> configs = new ArrayList<>();
 
-  private ServerLockstepVariant(Path root, String id) throws IOException {
+  private ServerLockstepVariant(Path root, ServerLockstepGame game, String id) throws IOException {
     this.id = id;
-    pin = root.resolve("evidence/b1.7.3").resolve(id).resolve("server-simulation/PIN");
-    require(id.matches("[a-z0-9.]+(?:\\+[a-z0-9.]+)*") && !id.equals("vanilla") && Files.isRegularFile(pin),
-        "no server-simulation variant " + id + " (" + root.relativize(pin) + ")");
+    Path committed = root.resolve("evidence").resolve(game.id).resolve(id).resolve("server-simulation/PIN");
+    Path localOnly = root.resolve("local/evidence").resolve(game.id).resolve(id)
+        .resolve("server-simulation/PIN");
+    pin = Files.isRegularFile(committed) ? committed : localOnly;
+    require(id.matches("[a-z0-9.-]+(?:\\+[a-z0-9.-]+)*") && !id.equals("vanilla")
+        && Files.isRegularFile(pin),
+        "no server-simulation variant " + id + " (" + root.relativize(committed) + ")");
     properties = load(pin);
-    require("3".equals(properties.getProperty("schema")) && id.equals(properties.getProperty("variant")),
-        pin + " is not a schema-3 PIN of variant " + id);
+    require("3".equals(properties.getProperty("schema"))
+        && game.id.equals(properties.getProperty("game"))
+        && id.equals(properties.getProperty("variant")),
+        pin + " is not a schema-3 PIN of " + game.id + " variant " + id);
     claim = value("claim");
-    require(claim.equals("loader-neutral") || claim.equals("native-era"), "claim is loader-neutral or native-era");
+    require(claim.equals("loader-neutral") || claim.equals("native-era"),
+        "claim is loader-neutral or native-era");
     launch = value("loader.launch");
     require(launch.equals("jar-mod"), "only jar-mod loaders run on the server lockstep yet: " + launch);
     hooks = value("loader.hooks");
@@ -50,31 +59,43 @@ final class ServerLockstepVariant {
           "hazard." + index + " has no reason");
       hazards.add(properties.getProperty("hazard." + index));
     }
+    for (int index = 1; properties.containsKey("noop." + index); index++) {
+      require(!properties.getProperty("noop." + index + ".reason", "").isBlank(),
+          "noop." + index + " has no reason");
+      noops.add(properties.getProperty("noop." + index));
+    }
     String directory = value("mod.config.dir");
-    if (!directory.equals("-"))
-      try (Stream<Path> files = Files.list(root.resolve(directory))) {
-        configs.addAll(files.filter(Files::isRegularFile).sorted().toList());
-      }
+    if (!directory.equals("-")) {
+      configBase = root.resolve(directory);
+      collectFiles(configBase, configs);
+      configs.sort(null);
+    } else {
+      configBase = null;
+    }
     require(configHash().equals(value("mod.config.sha256")), "mod.config.sha256 does not match " + directory);
+    String scriptsProp = properties.getProperty("mod.scripts.dir", "").trim();
+    scriptsDir = scriptsProp.isEmpty() ? pin.getParent() : root.resolve(scriptsProp);
   }
 
-  static ServerLockstepVariant load(Path root, String id) throws IOException {
-    return new ServerLockstepVariant(root, id);
+  static ServerLockstepVariant load(Path root, ServerLockstepGame game, String id) throws IOException {
+    return new ServerLockstepVariant(root, game, id);
   }
 
-  /** SHA-256 of the sorted {@code name<TAB>sha256\n} lines of the configuration files. */
+  /** SHA-256 of the sorted {@code relPath<TAB>sha256\n} lines of the configuration files. */
   String configHash() throws IOException {
     TreeMap<String, String> lines = new TreeMap<>();
-    for (Path file : configs)
-      lines.put(file.getFileName().toString(), sha256(file));
+    for (Path file : configs) {
+      String rel = configBase.relativize(file).toString().replace('\\', '/');
+      lines.put(rel, sha256(file));
+    }
     StringBuilder text = new StringBuilder();
     lines.forEach((name, hash) -> text.append(name).append('\t').append(hash).append('\n'));
     return HexDigest.hex(HexDigest.sha256().digest(text.toString().getBytes(StandardCharsets.UTF_8)));
   }
 
   /**
-   * Copies the loader archives into the run directory (ModLoader finds config/ and mods/ next to
-   * its own archive), mods into mods/ and configuration into config/; returns the policy lines.
+   * Copies the loader archives into the run directory, mods into mods/ and configuration into
+   * config/; returns the agent policy lines.
    */
   List<String> prepare(Path world) throws IOException {
     List<String> lines = new ArrayList<>(List.of("hooks " + hooks));
@@ -86,9 +107,13 @@ final class ServerLockstepVariant {
       Files.copy(archive.file(), target, StandardCopyOption.REPLACE_EXISTING);
       lines.add(archive.kind() + " " + archive.id() + " " + archive.sha256() + " " + target);
     }
-    for (Path config : configs)
-      Files.copy(config, world.resolve("config").resolve(config.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+    for (Path config : configs) {
+      Path target = world.resolve("config").resolve(configBase.relativize(config));
+      Files.createDirectories(target.getParent());
+      Files.copy(config, target, StandardCopyOption.REPLACE_EXISTING);
+    }
     hazards.forEach(hazard -> lines.add("allow " + hazard));
+    noops.forEach(noop -> lines.add("noop " + noop));
     return lines;
   }
 
@@ -98,6 +123,17 @@ final class ServerLockstepVariant {
         .map(archive -> world.resolve(archive.file().getFileName())).toList();
   }
 
+  private static void collectFiles(Path dir, List<Path> out) throws IOException {
+    try (Stream<Path> entries = Files.list(dir)) {
+      for (Path entry : entries.sorted().toList()) {
+        if (Files.isDirectory(entry))
+          collectFiles(entry, out);
+        else if (Files.isRegularFile(entry))
+          out.add(entry);
+      }
+    }
+  }
+
   private static Archive archive(Path root, String kind, String value) throws IOException {
     String[] part = value.split("@");
     require(part.length == 2 && part[1].matches("[0-9a-f]{64}"), kind + " entry is not id@sha256: " + value);
@@ -105,7 +141,8 @@ final class ServerLockstepVariant {
         .resolve(part[0] + ".properties");
     require(Files.isRegularFile(descriptor), "no descriptor for " + part[0]);
     Properties properties = load(descriptor);
-    require(part[0].equals(properties.getProperty("id")) && part[1].equals(properties.getProperty("expected.sha256")),
+    require(part[0].equals(properties.getProperty("id"))
+        && part[1].equals(properties.getProperty("expected.sha256")),
         descriptor + " does not pin " + value);
     Path bucket = root.resolve("local/mods").resolve(part[1]);
     List<Path> files;
@@ -113,7 +150,8 @@ final class ServerLockstepVariant {
       files = listing.filter(Files::isRegularFile).toList();
     }
     require(files.size() == 1 && sha256(files.get(0)).equals(part[1]),
-        part[0] + " is missing from " + root.relativize(bucket) + "; fetch " + properties.getProperty("source.url"));
+        part[0] + " is missing from " + root.relativize(bucket) + "; fetch "
+            + properties.getProperty("source.url"));
     return new Archive(kind, part[0], part[1], files.get(0));
   }
 

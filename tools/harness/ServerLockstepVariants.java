@@ -14,32 +14,35 @@ import java.util.stream.Stream;
  * {@code --server-lockstep verify-VARIANT} and {@code freeze-VARIANT}: runs every case of a mod
  * variant on the official twin (two processes per case) and checks or rewrites
  * {@code traces.sha256} next to the variant's PIN. A {@code loader-neutral} variant runs the
- * vanilla server-simulation cases unchanged, and each trace must equal the frozen vanilla trace
- * unless the PIN lists {@code neutral.difference.CASE} with the reason. A {@code native-era}
- * variant runs the version-3 scripts in its PIN directory. See docs/SERVER_LOCKSTEP.md.
+ * game's vanilla server-simulation cases unchanged, and each trace must equal the frozen vanilla
+ * trace unless the PIN lists {@code neutral.difference.CASE} or {@code neutral.divergence.CASE}.
+ * A {@code native-era} variant runs the modded scripts in {@code variant.scriptsDir}.
  */
 final class ServerLockstepVariants {
   private ServerLockstepVariants() {
   }
 
-  static void run(ServerLockstep lockstep, Path root, Path classes, String id, boolean freeze) throws Exception {
-    ServerLockstepVariant variant = ServerLockstepVariant.load(root, id);
+  static void run(ServerLockstep lockstep, Path root, Path classes, ServerLockstepGame game,
+      String id, boolean freeze) throws Exception {
+    ServerLockstepVariant variant = ServerLockstepVariant.load(root, game, id);
     Path traces = variant.pin.resolveSibling("traces.sha256");
-    Map<String, Path> cases = cases(root, variant);
+    Map<String, Path> cases = cases(root, game, variant);
     String only = System.getenv("WORLDLINE_LOCKSTEP_CASE"); // one unchecked case while developing
     require(only == null || !freeze && cases.containsKey(only), "WORLDLINE_LOCKSTEP_CASE names no case: " + only);
     if (only != null)
       cases.keySet().retainAll(java.util.Set.of(only));
     boolean check = !freeze && only == null;
     Map<String, String> expected = check ? read(traces) : Map.of(), produced = new TreeMap<>();
-    require(!check || expected.keySet().equals(cases.keySet()), root.relativize(traces) + " does not list the cases "
-        + cases.keySet());
+    require(!check || expected.keySet().equals(cases.keySet()), root.relativize(traces)
+        + " does not list the cases " + cases.keySet());
     List<String> failures = new java.util.ArrayList<>();
+    List<String> completed = new java.util.ArrayList<>();
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
       String name = entry.getKey(), sha = lockstep.agree(classes, entry.getValue(), variant);
+      completed.add(id + "-" + stem(entry.getValue()));
       if (variant.claim.equals("loader-neutral"))
         try {
-          neutral(lockstep, root, classes, variant, name, entry.getValue(), sha);
+          neutral(lockstep, root, classes, game, variant, name, entry.getValue(), sha);
         } catch (IllegalStateException error) { // report every case before failing
           failures.add(error.getMessage());
           System.out.println("  " + id + " " + name + ": " + error.getMessage());
@@ -51,7 +54,7 @@ final class ServerLockstepVariants {
       Path published = entry.getValue().resolveSibling(stem(entry.getValue()) + ".trace");
       boolean publish = Files.readAllLines(entry.getValue()).contains("# lockstep: publish-trace");
       if (variant.claim.equals("native-era") && publish) {
-        Path trace = root.resolve(".worldline/lockstep").resolve(id + "-" + stem(entry.getValue()) + ".trace");
+        Path trace = game.out(root).resolve(id + "-" + stem(entry.getValue()) + ".trace");
         if (freeze)
           Files.copy(trace, published, StandardCopyOption.REPLACE_EXISTING);
         require(!check && !freeze || Files.mismatch(trace, published) == -1,
@@ -60,6 +63,8 @@ final class ServerLockstepVariants {
       System.out.println("  " + id + " " + name + ": 2 official processes, MATCH, sha256 " + sha);
     }
     require(failures.isEmpty(), String.join("; ", failures));
+    if (ServerLockstepCoverage.enabled())
+      ServerLockstepModCoverage.aggregate(root, game.out(root), completed, game, variant);
     if (freeze) {
       StringBuilder text = new StringBuilder();
       produced.forEach((name, sha) -> text.append(name).append(' ').append(sha).append('\n'));
@@ -68,17 +73,10 @@ final class ServerLockstepVariants {
     }
   }
 
-  /**
-   * The trace equals the frozen vanilla trace, or the PIN explains why not. With
-   * {@code neutral.difference.CASE} (a reason) the traces are equal line by line once the fields
-   * named by {@code neutral.mask} are masked ({@code pk}: the packet summary of {@code p} lines).
-   * With {@code neutral.divergence.CASE} (a reason) and {@code neutral.divergence.CASE.tick=N} the
-   * masked traces first differ inside tick N. The vanilla trace is taken from .worldline/lockstep
-   * when it carries the frozen hash, else run again.
-   */
-  private static void neutral(ServerLockstep lockstep, Path root, Path classes, ServerLockstepVariant variant,
-      String name, Path script, String sha) throws Exception {
-    String vanilla = Files.readString(script.resolveSibling(stem(script) + ".sha256"), StandardCharsets.UTF_8).trim();
+  private static void neutral(ServerLockstep lockstep, Path root, Path classes, ServerLockstepGame game,
+      ServerLockstepVariant variant, String name, Path script, String sha) throws Exception {
+    String vanilla = Files.readString(script.resolveSibling(stem(script) + ".sha256"),
+        StandardCharsets.UTF_8).trim();
     String difference = variant.properties.getProperty("neutral.difference." + name, "").trim();
     String divergence = variant.properties.getProperty("neutral.divergence." + name, "").trim();
     String label = variant.id + " " + name;
@@ -90,12 +88,12 @@ final class ServerLockstepVariants {
     if (sha.equals(vanilla))
       return;
     require(variant.value("neutral.mask").equals("pk"), "neutral.mask supports pk only");
-    Path out = root.resolve(".worldline/lockstep"), reference = out.resolve(stem(script) + ".trace");
+    Path out = game.out(root), reference = out.resolve(stem(script) + ".trace");
     if (!Files.isRegularFile(reference) || !HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(reference)))
         .equals(vanilla))
       require(lockstep.agree(classes, script, null).equals(vanilla), name + " no longer matches its vanilla hash");
-    List<String> left = Files.readAllLines(reference), right = Files.readAllLines(out.resolve(variant.id + "-"
-        + stem(script) + ".trace"));
+    List<String> left = Files.readAllLines(reference);
+    List<String> right = Files.readAllLines(out.resolve(variant.id + "-" + stem(script) + ".trace"));
     int first = 0, tick = 0;
     while (first < Math.min(left.size(), right.size()) && mask(left.get(first)).equals(mask(right.get(first))))
       if (left.get(first++).startsWith("t "))
@@ -114,18 +112,21 @@ final class ServerLockstepVariants {
     return line.startsWith("p ") ? line.replaceAll(" pk=\\S+", " pk=*") : line;
   }
 
-  private static Map<String, Path> cases(Path root, ServerLockstepVariant variant) throws IOException {
+  private static Map<String, Path> cases(Path root, ServerLockstepGame game, ServerLockstepVariant variant)
+      throws IOException {
     Map<String, Path> cases = new TreeMap<>();
     if (variant.claim.equals("loader-neutral")) {
       Properties manifest = new Properties();
       try (InputStream in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
         manifest.load(in);
       }
-      for (String name : manifest.getProperty("vanilla/server-simulation.cases").split(","))
-        cases.put(name.trim(), root.resolve(manifest.getProperty("vanilla/server-simulation.case." + name.trim())
+      String prefix = game.id.equals("b1.7.3") ? "vanilla/server-simulation"
+          : game.id + "/vanilla/server-simulation";
+      for (String name : manifest.getProperty(prefix + ".cases").split(","))
+        cases.put(name.trim(), root.resolve(manifest.getProperty(prefix + ".case." + name.trim())
             + ".script"));
     } else {
-      try (Stream<Path> files = Files.list(variant.pin.getParent())) {
+      try (Stream<Path> files = Files.list(variant.scriptsDir)) {
         files.filter(path -> path.toString().endsWith(".script")).forEach(path -> cases.put(stem(path), path));
       }
     }

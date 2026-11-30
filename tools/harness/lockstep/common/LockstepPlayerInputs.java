@@ -32,7 +32,7 @@ final class LockstepPlayerInputs {
       LockstepScript.require(!op[2].equals("anchor"), "the name anchor is reserved");
       LockstepScript.require(index == clients.size(), "login " + index + " must be client " + clients.size());
       LockstepConnection connection = new LockstepConnection(index, op[2]);
-      clients.add(new LockstepClient(connection, game.protocol()));
+      clients.add(new LockstepClient(connection, game.protocol(), game::itemHasWireNbt));
       game.connect(connection, op[3].equals("1"));
       return "i login " + index + " " + op[2] + " " + op[3] + " 1";
     }
@@ -142,7 +142,7 @@ final class LockstepPlayerInputs {
         break;
       case "creative-slot": {
         LockstepScript.require(client.protocol == LockstepClient.PROTOCOL_29, "creative-slot needs protocol 29");
-        int slot = i(op[2]), id = i(op[3]);
+        int slot = i(op[2]), id = op[3].equals("-1") ? -1 : LockstepRegistry.id("item", op[3]);
         int[] item = id < 0 ? null : new int[] {id, i(op[4]), i(op[5])};
         client.creativeSlot(slot, item, null);
         line.append(' ').append(slot).append(' ').append(id);

@@ -41,6 +41,7 @@ final class OfficialLockstepConnection extends qq {
   @Override
   public void a(uq value) {
     handler = value;
+    LockstepSeeds.write(this, qq.class, "p", value);
   }
 
   @Override
