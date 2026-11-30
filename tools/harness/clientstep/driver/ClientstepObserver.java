@@ -7,13 +7,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
 
-/** Writes the {@code client-trace 1} observation of the client after each tick. */
+/**
+ * Writes the {@code client-trace 1} observation of the client after each tick. Chunk and block
+ * lines come from ClientstepChunks.
+ */
 final class ClientstepObserver implements AutoCloseable {
   private static final Object[][] SCREENS = {{GuiInventory.class, "inventory"},
       {GuiCrafting.class, "crafting"}, {GuiChest.class, "chest"}, {GuiFurnace.class, "furnace"},
@@ -27,8 +27,7 @@ final class ClientstepObserver implements AutoCloseable {
   private final ClientstepBoundaries.Sound sound;
   private final ClientstepBoundaries.Recorder recorder;
   private final BufferedWriter out;
-  private final Map<Long, byte[][]> chunks = new TreeMap<>();
-  private World seen;
+  private final ClientstepChunks chunks;
   private String inventory = "";
   private String dig = "";
   private long lines;
@@ -39,6 +38,7 @@ final class ClientstepObserver implements AutoCloseable {
     this.script = script;
     this.sound = sound;
     this.recorder = recorder;
+    chunks = new ClientstepChunks(mc);
     out = Files.newBufferedWriter(trace, StandardCharsets.UTF_8);
   }
 
@@ -69,10 +69,10 @@ final class ClientstepObserver implements AutoCloseable {
     ray();
     dig();
     entities(world, player);
-    blocks(world);
+    chunks.blocks(world, this);
     events();
     if (tick >= 0 && (tick % script.digestEvery == 0 || tick == script.ticks))
-      digest(tick);
+      chunks.digest(tick, this);
   }
 
   private void inventory(EntityPlayerSP player) throws IOException {
@@ -122,11 +122,14 @@ final class ClientstepObserver implements AutoCloseable {
       return;
     Object controller = mc.playerController;
     Class<?> type = PlayerControllerSP.class;
-    String value = "m " + ClientstepReflect.get(controller, type, "@f:net/minecraft/src/PlayerControllerSP:field_1074_c")
+    String value = "m "
+        + ClientstepReflect.get(controller, type, "@f:net/minecraft/src/PlayerControllerSP:field_1074_c")
         + " " + ClientstepReflect.get(controller, type, "@f:net/minecraft/src/PlayerControllerSP:field_1073_d")
         + " " + ClientstepReflect.get(controller, type, "@f:net/minecraft/src/PlayerControllerSP:field_1072_e")
-        + " damage=" + bits((Float) ClientstepReflect.get(controller, type, "@f:net/minecraft/src/PlayerControllerSP:curBlockDamage"))
-        + " step=" + bits((Float) ClientstepReflect.get(controller, type, "@f:net/minecraft/src/PlayerControllerSP:field_1069_h"))
+        + " damage=" + bits((Float) ClientstepReflect.get(controller, type,
+            "@f:net/minecraft/src/PlayerControllerSP:curBlockDamage"))
+        + " step=" + bits((Float) ClientstepReflect.get(controller, type,
+            "@f:net/minecraft/src/PlayerControllerSP:field_1069_h"))
         + " wait=" + ClientstepReflect.get(controller, type, "@f:net/minecraft/src/PlayerControllerSP:blockHitWait");
     if (!value.equals(dig))
       line(value);
@@ -151,73 +154,6 @@ final class ClientstepObserver implements AutoCloseable {
     }
   }
 
-  private void blocks(World world) throws IOException {
-    if (world != seen) {
-      if (seen != null)
-        line("w " + mc.thePlayer.dimension);
-      chunks.clear();
-      seen = world;
-    }
-    Map<Long, Chunk> loaded = loaded(world);
-    List<String> changes = new ArrayList<>();
-    for (Long key : new ArrayList<>(chunks.keySet()))
-      if (!loaded.containsKey(key)) {
-        chunks.remove(key);
-        line("c- " + (int) (key >> 32) + " " + (int) (long) key);
-      }
-    for (Map.Entry<Long, Chunk> entry : loaded.entrySet()) {
-      Chunk chunk = entry.getValue();
-      byte[][] before = chunks.get(entry.getKey());
-      if (before == null) {
-        line("c+ " + chunk.xPosition + " " + chunk.zPosition + " "
-            + sha(chunk.blocks, chunk.data.data).substring(0, 16));
-      } else if (Arrays.mismatch(before[0], chunk.blocks) < 0
-          && Arrays.mismatch(before[1], chunk.data.data) < 0) {
-        continue;
-      } else {
-        for (int index = 0; index < 32768; index++) {
-          int meta = (chunk.data.data[index >> 1] >> ((index & 1) << 2)) & 15;
-          int old = (before[1][index >> 1] >> ((index & 1) << 2)) & 15;
-          if (before[0][index] != chunk.blocks[index] || meta != old) {
-            int x = chunk.xPosition * 16 + (index >> 11), z = chunk.zPosition * 16 + (index >> 7 & 15);
-            changes.add(x + " " + z + " " + (index & 127) + " " + (chunk.blocks[index] & 255) + " " + meta);
-          }
-        }
-      }
-      chunks.put(entry.getKey(), new byte[][] {chunk.blocks.clone(), chunk.data.data.clone()});
-    }
-    changes.sort(ClientstepObserver::byPosition);
-    for (String change : changes) {
-      String[] part = change.split(" ");
-      line("b " + part[0] + " " + part[2] + " " + part[1] + " " + part[3] + " " + part[4]);
-    }
-  }
-
-  private static int byPosition(String left, String right) {
-    String[] a = left.split(" "), b = right.split(" ");
-    for (int index = 0; index < 3; index++) {
-      int order = Integer.compare(Integer.parseInt(a[index]), Integer.parseInt(b[index]));
-      if (order != 0)
-        return order;
-    }
-    return 0;
-  }
-
-  private Map<Long, Chunk> loaded(World world) {
-    Map<Long, Chunk> result = new TreeMap<>();
-    IChunkProvider provider = world.getIChunkProvider();
-    if (!(provider instanceof ChunkProvider))
-      throw new IllegalStateException("client world has no ChunkProvider");
-    Class<?> type = ChunkProvider.class;
-    Chunk empty = (Chunk) ClientstepReflect.get(provider, type, "@f:net/minecraft/src/ChunkProvider:field_28064_b");
-    for (Object value : (List<?>) ClientstepReflect.get(provider, type, "@f:net/minecraft/src/ChunkProvider:chunkList")) {
-      Chunk chunk = (Chunk) value;
-      if (chunk != empty)
-        result.put(((long) chunk.xPosition << 32) | (chunk.zPosition & 0xffffffffL), chunk);
-    }
-    return result;
-  }
-
   private void events() throws IOException {
     for (Map.Entry<String, Integer> entry : sound.events.entrySet())
       line("s " + entry.getKey() + " " + entry.getValue());
@@ -232,24 +168,6 @@ final class ClientstepObserver implements AutoCloseable {
         EffectRenderer.class, "@f:net/minecraft/src/EffectRenderer:fxLayers");
     line("fx " + ((List<?>) layers[0]).size() + " " + ((List<?>) layers[1]).size() + " "
         + ((List<?>) layers[2]).size() + " " + ((List<?>) layers[3]).size());
-  }
-
-  private void digest(int tick) throws IOException {
-    MessageDigest blocks = digest(), meta = digest(), light = digest();
-    for (Chunk chunk : loaded(mc.theWorld).values()) {
-      byte[] header = {(byte) (chunk.xPosition >> 24), (byte) (chunk.xPosition >> 16),
-          (byte) (chunk.xPosition >> 8), (byte) chunk.xPosition, (byte) (chunk.zPosition >> 24),
-          (byte) (chunk.zPosition >> 16), (byte) (chunk.zPosition >> 8), (byte) chunk.zPosition};
-      blocks.update(header);
-      blocks.update(chunk.blocks);
-      meta.update(header);
-      meta.update(chunk.data.data);
-      light.update(header);
-      light.update(chunk.skylightMap.data);
-      light.update(chunk.blocklightMap.data);
-    }
-    line("d " + tick + " blocks=" + hex(blocks.digest()) + " meta=" + hex(meta.digest()) + " light="
-        + hex(light.digest()));
   }
 
   long finish() throws IOException {
@@ -288,7 +206,8 @@ final class ClientstepObserver implements AutoCloseable {
   }
 
   private static int sleepTimer(EntityPlayer player) {
-    return (Integer) ClientstepReflect.get(player, EntityPlayer.class, "@f:net/minecraft/src/EntityPlayer:sleepTimer");
+    return (Integer) ClientstepReflect.get(player, EntityPlayer.class,
+        "@f:net/minecraft/src/EntityPlayer:sleepTimer");
   }
 
   static String stack(ItemStack stack) {
@@ -315,7 +234,7 @@ final class ClientstepObserver implements AutoCloseable {
     return Long.toHexString(value);
   }
 
-  private static MessageDigest digest() {
+  static MessageDigest digest() {
     try {
       return MessageDigest.getInstance("SHA-256");
     } catch (NoSuchAlgorithmException error) {
@@ -330,11 +249,11 @@ final class ClientstepObserver implements AutoCloseable {
     return text.toString();
   }
 
-  private static String sha(String text) {
+  static String sha(String text) {
     return hex(digest().digest(text.getBytes(StandardCharsets.UTF_8)));
   }
 
-  private static String sha(byte[] first, byte[] second) {
+  static String sha(byte[] first, byte[] second) {
     MessageDigest digest = digest();
     digest.update(first);
     digest.update(second);

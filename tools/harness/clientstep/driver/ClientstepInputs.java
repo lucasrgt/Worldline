@@ -1,0 +1,206 @@
+package net.minecraft.src;
+
+import java.util.List;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
+/**
+ * Applies one script input op to the client: keyboard and mouse events go to the LWJGL
+ * stand-in queues, GUI clicks are aimed at slot and button centres, and setup ops edit the
+ * world or the player directly. Each op returns its {@code i} trace line.
+ */
+final class ClientstepInputs {
+  private final net.minecraft.client.Minecraft mc;
+  private final int[] origin;
+  private int pointerX, pointerY;
+
+  ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin) {
+    this.mc = mc;
+    this.origin = origin;
+  }
+
+  String apply(String[] op) {
+    String echo = "i " + String.join(" ", op);
+    EntityPlayerSP player = mc.thePlayer;
+    World world = mc.theWorld;
+    switch (op[0]) {
+      case "key":
+        Keyboard.worldlinePush(key(op[1]), down(op[2]), (char) 0);
+        return echo;
+      case "mouse":
+        Mouse.worldlinePush(Integer.parseInt(op[1]), down(op[2]), 0, pointerX, pointerY);
+        return echo;
+      case "wheel":
+        Mouse.worldlinePush(-1, false, Integer.parseInt(op[1]), pointerX, pointerY);
+        return echo;
+      case "turn":
+        player.func_346_d(Float.parseFloat(op[1]), Float.parseFloat(op[2]));
+        return echo;
+      case "look":
+        player.rotationYaw = player.prevRotationYaw = Float.parseFloat(op[1]);
+        player.rotationPitch = player.prevRotationPitch = Float.parseFloat(op[2]);
+        return echo;
+      case "slot":
+        return echo + " " + slot(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
+      case "outside":
+        return echo + " " + (mc.currentScreen == null ? "no-screen" : click(0, 0, Integer.parseInt(op[1])));
+      case "button":
+        return echo + " " + button(Integer.parseInt(op[1]));
+      case "respawn": // the death screen's Respawn button, or Escape for any other open screen
+        if (mc.currentScreen instanceof GuiGameOver)
+          return echo + " " + button(1);
+        if (mc.currentScreen != null) {
+          Keyboard.worldlinePush(1, true, (char) 0);
+          Keyboard.worldlinePush(1, false, (char) 0);
+          return echo + " escape";
+        }
+        return echo + " -";
+      case "kill":
+        int killed = 0;
+        double range = Double.parseDouble(op[1]);
+        for (Object value : world.loadedEntityList) {
+          Entity target = (Entity) value;
+          if (target != player && target.getDistanceSqToEntity(player) <= range * range && !target.isDead) {
+            target.setEntityDead();
+            killed++;
+          }
+        }
+        return echo + " " + killed;
+      case "clear":
+        java.util.Arrays.fill(player.inventory.mainInventory, null);
+        java.util.Arrays.fill(player.inventory.armorInventory, null);
+        player.inventory.setItemStack(null);
+        return echo;
+      case "set":
+        return echo + " " + flag(world.setBlockAndMetadataWithNotify(x(op[1]), y(op[2]), z(op[3]),
+            Integer.parseInt(op[4]), Integer.parseInt(op[5])));
+      case "fill":
+        int changed = 0;
+        for (int x = x(op[1]); x <= x(op[4]); x++)
+          for (int y = y(op[5]); y >= y(op[2]); y--)
+            for (int z = z(op[3]); z <= z(op[6]); z++)
+              if (world.setBlockAndMetadataWithNotify(x, y, z, Integer.parseInt(op[7]), Integer.parseInt(op[8])))
+                changed++;
+        return echo + " " + changed;
+      case "give":
+        int index = Integer.parseInt(op[1]);
+        ItemStack stack = Integer.parseInt(op[2]) == 0 ? null
+            : new ItemStack(Integer.parseInt(op[2]), Integer.parseInt(op[3]), Integer.parseInt(op[4]));
+        if (index < 36)
+          player.inventory.mainInventory[index] = stack;
+        else
+          player.inventory.armorInventory[index - 36] = stack;
+        return echo;
+      case "tp":
+        player.setPosition(origin[0] + Double.parseDouble(op[1]),
+            origin[1] + Double.parseDouble(op[2]) + player.yOffset, origin[2] + Double.parseDouble(op[3]));
+        player.motionX = player.motionY = player.motionZ = 0D;
+        player.fallDistance = 0F;
+        return echo;
+      case "time":
+        world.setWorldTime(Long.parseLong(op[1]));
+        return echo;
+      case "health":
+        player.health = Integer.parseInt(op[1]);
+        return echo;
+      case "spawn":
+        Entity entity = EntityList.createEntityInWorld(op[1], world);
+        ClientstepScript.require(entity != null, "unknown entity " + op[1]);
+        entity.setLocationAndAngles(x(op[2]) + 0.5D, y(op[3]), z(op[4]) + 0.5D, 0F, 0F);
+        return echo + " " + flag(world.entityJoinedWorld(entity)) + " id=" + entity.entityId;
+      case "item":
+        EntityItem item = new EntityItem(world, x(op[1]) + 0.5D, y(op[2]) + 0.5D, z(op[3]) + 0.5D,
+            new ItemStack(Integer.parseInt(op[4]), Integer.parseInt(op[5]), Integer.parseInt(op[6])));
+        item.delayBeforeCanPickup = 10;
+        return echo + " " + flag(world.entityJoinedWorld(item)) + " id=" + item.entityId;
+      default:
+        throw new IllegalArgumentException("unknown input op: " + op[0]);
+    }
+  }
+
+  /** Moves the pointer to a container slot's centre and clicks it through GuiContainer. */
+  private String slot(int index, int button) {
+    if (!(mc.currentScreen instanceof GuiContainer))
+      return "no-screen";
+    GuiContainer screen = (GuiContainer) mc.currentScreen;
+    List<?> slots = screen.inventorySlots.slots;
+    if (index < 0 || index >= slots.size())
+      return "missing";
+    Slot slot = (Slot) slots.get(index);
+    int left = (screen.width - screen.xSize) / 2, top = (screen.height - screen.ySize) / 2;
+    return click(left + slot.xDisplayPosition + 8, top + slot.yDisplayPosition + 8, button);
+  }
+
+  private String button(int id) {
+    if (mc.currentScreen == null)
+      return "no-screen";
+    for (Object value : mc.currentScreen.controlList) {
+      GuiButton button = (GuiButton) value;
+      if (button.id == id)
+        return click(button.xPosition + button.width / 2, button.yPosition + button.height / 2, 0);
+    }
+    return "missing";
+  }
+
+  /** GuiScreen.handleMouseInput inverted: GUI coordinates to LWJGL event coordinates. */
+  private String click(int x, int y, int button) {
+    ClientstepScript.require(mc.currentScreen != null, "GUI click without a screen");
+    GuiScreen screen = mc.currentScreen;
+    ClientstepScript.require(screen.width == mc.displayWidth && screen.height == mc.displayHeight,
+        "GUI scale must be 1");
+    pointerX = x;
+    pointerY = screen.height - 1 - y;
+    Mouse.worldlinePush(button, true, 0, pointerX, pointerY);
+    Mouse.worldlinePush(button, false, 0, pointerX, pointerY);
+    return x + "," + y;
+  }
+
+  private int key(String name) {
+    GameSettings options = mc.gameSettings;
+    switch (name) {
+      case "forward":
+        return options.keyBindForward.keyCode;
+      case "back":
+        return options.keyBindBack.keyCode;
+      case "left":
+        return options.keyBindLeft.keyCode;
+      case "right":
+        return options.keyBindRight.keyCode;
+      case "jump":
+        return options.keyBindJump.keyCode;
+      case "sneak":
+        return options.keyBindSneak.keyCode;
+      case "inventory":
+        return options.keyBindInventory.keyCode;
+      case "drop":
+        return options.keyBindDrop.keyCode;
+      case "escape":
+        return 1; // Keyboard.KEY_ESCAPE
+      default:
+        if (name.length() == 2 && name.charAt(0) == 'h' && name.charAt(1) >= '1' && name.charAt(1) <= '9')
+          return 2 + name.charAt(1) - '1'; // Keyboard.KEY_1 + n
+        return Integer.parseInt(name);
+    }
+  }
+
+  private static boolean down(String state) {
+    ClientstepScript.require(state.equals("down") || state.equals("up"), "key state is down or up");
+    return state.equals("down");
+  }
+
+  private int x(String value) {
+    return origin[0] + Integer.parseInt(value);
+  }
+
+  private int y(String value) {
+    return origin[1] + Integer.parseInt(value);
+  }
+
+  private int z(String value) {
+    return origin[2] + Integer.parseInt(value);
+  }
+
+  private static String flag(boolean value) {
+    return value ? "1" : "0";
+  }
+}
