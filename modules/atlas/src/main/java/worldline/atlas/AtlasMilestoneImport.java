@@ -131,7 +131,7 @@ final class AtlasMilestoneImport {
     private static String cyclePath(String id) {
         Matcher matcher = MILESTONE.matcher(id);
         if (!matcher.matches()) return "";
-        return "docs/M" + matcher.group(1) + "_CYCLE.md";
+        return "docs/history/1.x/M" + matcher.group(1) + "_CYCLE.md";
     }
 
     private static Properties loadProperties(Path path) throws IOException {

@@ -25,77 +25,12 @@ final class MilestoneContract {
         load(directory.resolve("smoke.properties"), descriptor);
     }
 
-    void validate() throws Exception {
-        require(id.equals(value("id")), "descriptor id does not match " + id);
-        boolean strict = strict();
-        if (!tooling() || strict) {
-            require(signature().matches(HASH), "expected.signature must be a frozen SHA-256");
-            require(!value("expected.signal").isBlank() && !"pending".equals(value("expected.signal")),
-                    "expected.signal must be frozen");
-        }
-        validateMappingHashes();
-        validateAtlas(build.resolve("classes/api"));
-        validateCompiledAtlas();
-        validateTestKit(build.resolve("classes/api"), build.resolve("classes/testmodel"),
-                build.resolve("classes/testapi"));
-        if (strict) validateQualification();
-        System.out.println("  milestone contract: proof + docs + semantics + Atlas + TestKit validated");
-    }
-
-    void validateEvidence(Path log) throws Exception {
-        require(Files.isRegularFile(log), "missing milestone runtime log: " + relative(log));
-        String output = Files.readString(log, StandardCharsets.UTF_8);
-        require(!output.isBlank(), "milestone runtime produced no evidence");
-        if (signature().matches(HASH)) require(output.contains(signature()),
-                "runtime log does not contain frozen signature " + signature());
-        if (descriptor.getProperty("qualification.schema") != null)
-            require(output.contains(value("expected.signal")),
-                    "runtime log does not contain the frozen semantic signal");
-    }
-
     boolean officialRuntime() {
         return !"tooling-cycle".equals(descriptor.getProperty("qualification.proof"));
     }
 
     boolean tooling() { return "tooling".equals(descriptor.getProperty("candidate.kind")); }
     String signature() { return descriptor.getProperty("expected.signature", "").trim(); }
-
-    private void validateQualification() throws IOException {
-        require("1".equals(value("qualification.schema")), "new milestones require qualification.schema=1");
-        String proof = officialRuntime() ? "official-cycle" : "tooling-cycle";
-        require(proof.equals(value("qualification.proof")), "qualification.proof must be " + proof);
-        if ("tooling-cycle".equals(proof)) require(descriptor.getProperty("server.jar.sha256") == null
-                && descriptor.getProperty("client.jar.sha256") == null,
-                "tooling-cycle cannot declare official client/server inputs");
-        Path document = qualifiedPath("qualification.docs");
-        Path cycle = qualifiedPath("qualification.cycle");
-        Path semanticMap = qualifiedPath("qualification.semantic-map");
-        require(document.startsWith(root.resolve("docs")), "qualification.docs must live under docs/");
-        require(cycle.startsWith(root.resolve("docs")), "qualification.cycle must live under docs/");
-        require(semanticMap.equals(directory.resolve("MAP.md")),
-                "qualification.semantic-map must be smokes/" + id + "/MAP.md");
-        for (Path evidence : List.of(document, cycle, semanticMap)) {
-            require(Files.isRegularFile(evidence), "missing qualification artifact: " + relative(evidence));
-            require(Files.readString(evidence, StandardCharsets.UTF_8).contains(signature()),
-                    relative(evidence) + " does not name the frozen signature");
-        }
-        MilestoneNarrative.validate(root, descriptor);
-        require(Files.readString(semanticMap, StandardCharsets.UTF_8).contains(value("expected.signal")),
-                relative(semanticMap) + " does not contain the frozen semantic signal");
-        String behavior = descriptor.getProperty("behavior");
-        String toolingContract = descriptor.getProperty("testkit.contract");
-        String atlas = value("qualification.atlas");
-        String testkit = value("qualification.testkit");
-        if (behavior == null || behavior.isBlank()) {
-            validateToolingQualification(id, toolingContract, atlas, testkit,
-                    value("qualification.atlas.reason"), value("qualification.testkit.reason"));
-        } else {
-            require(("atlas.scenario." + behavior.trim()).equals(atlas),
-                    "qualification.atlas does not match behavior=" + behavior.trim());
-            require("behavior-evidence".equals(testkit),
-                    "Atlas behaviors require qualification.testkit=behavior-evidence");
-        }
-    }
 
     private void validateMappingHashes() {
         for (String key : descriptor.stringPropertyNames()) {

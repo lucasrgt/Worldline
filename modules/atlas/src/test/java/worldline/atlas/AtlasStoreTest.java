@@ -204,7 +204,7 @@ public final class AtlasStoreTest {
                 && !tags.contains("tag=surface-internal-api")
                 && !tags.contains("tag=surface-smoke-only"), "tag index");
         try {
-            String documentation = new String(Files.readAllBytes(Paths.get("docs", "ATLAS.md")),
+            String documentation = new String(Files.readAllBytes(Paths.get("docs", "history", "1.x", "ATLAS.md")),
                     StandardCharsets.UTF_8);
             require(documentation.contains(AtlasTaxonomy.markdown()), "taxonomy docs drift");
         } catch (java.io.IOException error) {
