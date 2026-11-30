@@ -26,7 +26,7 @@ final class OfficialLockstepInputs {
 
   boolean dig(int x, int y, int z) {
     gi player = players.acting();
-    return player != null && player.c.c(x, y, z);
+    return player != null && worlds.world.a(x, y, z) != 0 && player.c.c(x, y, z);
   }
 
   boolean spawnEntity(String name, double x, double y, double z, float yaw) {

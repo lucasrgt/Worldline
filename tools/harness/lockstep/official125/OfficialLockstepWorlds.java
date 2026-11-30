@@ -1,7 +1,9 @@
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Random;
+import java.util.TreeSet;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -70,6 +72,8 @@ final class OfficialLockstepWorlds {
       server.h.a(server.e);
     }
     for (gp value : server.e) {
+      LockstepSeeds.write(value, ge.class, "I",
+          new LinkedHashSet<>((TreeSet<?>) LockstepSeeds.read(value, ge.class, "H")));
       fj info = value.s();
       if (script.time != null)
         info.a(script.time[0]);

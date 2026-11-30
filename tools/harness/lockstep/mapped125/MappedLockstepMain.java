@@ -3,8 +3,13 @@ public final class MappedLockstepMain {
   private MappedLockstepMain() {
   }
 
-  public static void main(String[] arguments) throws Exception {
-    LockstepDriver.run(arguments, new MappedLockstepGame());
-    System.exit(0);
+  public static void main(String[] arguments) {
+    try {
+      LockstepDriver.run(arguments, new MappedLockstepGame());
+      System.exit(0);
+    } catch (Throwable error) {
+      error.printStackTrace();
+      System.exit(1);
+    }
   }
 }

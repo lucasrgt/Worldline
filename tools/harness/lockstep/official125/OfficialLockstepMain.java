@@ -3,8 +3,13 @@ public final class OfficialLockstepMain {
   private OfficialLockstepMain() {
   }
 
-  public static void main(String[] arguments) throws Exception {
-    LockstepDriver.run(arguments, new OfficialLockstepGame());
-    System.exit(0);
+  public static void main(String[] arguments) {
+    try {
+      LockstepDriver.run(arguments, new OfficialLockstepGame());
+      System.exit(0);
+    } catch (Throwable error) {
+      error.printStackTrace();
+      System.exit(1);
+    }
   }
 }

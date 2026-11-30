@@ -32,7 +32,8 @@ final class MappedLockstepInputs {
 
   boolean dig(int x, int y, int z) {
     EntityPlayerMP player = players.acting();
-    return player != null && player.itemInWorldManager.blockHarvessted(x, y, z);
+    return player != null && worlds.world.getBlockId(x, y, z) != 0
+        && player.itemInWorldManager.blockHarvessted(x, y, z);
   }
 
   boolean spawnEntity(String name, double x, double y, double z, float yaw) {
