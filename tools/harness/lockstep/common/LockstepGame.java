@@ -8,8 +8,15 @@ import java.util.Random;
  * every other decision, so identical traces prove both halves address the same vanilla state.
  */
 interface LockstepGame {
-  /** Builds the unstarted server objects and the overworld exactly as MinecraftServer.initWorld. */
+  /**
+   * Builds the unstarted server objects and the overworld exactly as MinecraftServer.initWorld.
+   * A version-2 script builds both worlds like initWorld (the nether is ticked only with
+   * {@code nether 1}, as allow-nether would) plus a NetworkListenThread without its socket.
+   */
   void create(LockstepScript script, File directory) throws Exception;
+
+  /** Addresses every later world query and world input to dimension 0 or -1 (version 2). */
+  void select(int dimension);
 
   /** Loads one chunk through ChunkProviderServer and drains the lighting queue like initWorld. */
   void preload(int chunkX, int chunkZ);
@@ -27,6 +34,36 @@ interface LockstepGame {
 
   /** MinecraftServer.doTick tail after network input: player managers and entity trackers. */
   void tickTail();
+
+  /** Version 2: NetworkListenThread.handleNetworkListenThread over the socketless connections. */
+  void network();
+
+  /**
+   * Version 2: accepts a socketless connection as NetworkAcceptThread would (a NetLoginHandler in
+   * the listener's pending list) and, when op, runs ServerConfigurationManager.opPlayer first.
+   */
+  void connect(LockstepConnection connection, boolean op);
+
+  /** The connection's EntityPlayerMP, or null before login. */
+  PlayerView player(LockstepConnection connection);
+
+  /** {id, count, damage} of a slot of the player's open container, or null. */
+  int[] containerSlot(LockstepConnection connection, int slot);
+
+  /** Block.blockStrength(player) of the block at x y z in the player's world; 0 for air. */
+  float digStrength(LockstepConnection connection, int x, int y, int z);
+
+  /** World cell for the scripted client's gravity: 0 passable, 1 Material.isSolid, 2 liquid. */
+  int cell(int dimension, int x, int y, int z);
+
+  /** {id, count, damage} of the player's current hotbar item, or null. */
+  int[] heldItem(LockstepConnection connection);
+
+  /**
+   * Entity id of the nearest other entity in the player's world whose EntityList name (or
+   * "Player") equals type, or any entity for "any"; -1 if none. Ties keep loadedEntityList order.
+   */
+  int nearestEntity(LockstepConnection connection, String type);
 
   int height(int x, int z);
 
@@ -67,6 +104,19 @@ interface LockstepGame {
   int entityId(Object entity);
 
   int blockId(Object block);
+
+  /** Server-side state of one connected player, read for the trace. */
+  final class PlayerView {
+    int entityId, dimension, health, slot, window, air, fire;
+    double x, y, z;
+    float yaw, pitch;
+    boolean ground, sleeping, dead, moved, closed;
+    /** mainInventory (36) then armorInventory (4); each {id, count, damage} or null. */
+    int[][] inventory;
+    /** Every slot of the open container. */
+    int[][] container;
+    int[] cursor;
+  }
 
   interface PendingSink {
     void tick(int x, int y, int z, int id, long time);

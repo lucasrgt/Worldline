@@ -8,6 +8,8 @@ import java.util.Random;
  * only on the role the twin assigns to the declaring class:
  * <ul>
  * <li>World: site 0 (distHashCounter's generator) uses dist-seed, site 1 (World.rand) rand-seed;
+ * the second World instance (the nether WorldServerMulti of a version-2 script) uses
+ * nether-dist-seed and nether-rand-seed instead;
  * <li>Entity: entity-seed + entityId (Entity.entityId is assigned before Entity.rand);
  * <li>BlockChest, BlockFurnace, BlockDispenser: container-seed + blockID;
  * <li>Item (static itemRand): container-seed - 1; TileEntityDispenser: container-seed - 2;
@@ -19,6 +21,8 @@ public final class LockstepRandom {
   private static LockstepScript script;
   private static LockstepGame game;
   private static Map<String, String> roles;
+  /** Index of the World instance under construction (one per distHashCounter site). */
+  private static int worlds = -1;
 
   private LockstepRandom() {
   }
@@ -39,6 +43,11 @@ public final class LockstepRandom {
     switch (role) {
       case "world":
         LockstepScript.require(ordinal == 0 || ordinal == 1, "unexpected World Random site " + ordinal);
+        if (ordinal == 0)
+          worlds++;
+        LockstepScript.require(worlds == 0 || worlds == 1 && script.version == 2, "unexpected World " + worlds);
+        if (worlds == 1)
+          return ordinal == 0 ? script.netherDistSeed : script.netherRandSeed;
         return ordinal == 0 ? script.distSeed : script.randSeed;
       case "entity":
         return script.entitySeed + game.entityId(owner);

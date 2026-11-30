@@ -5,20 +5,27 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Version-1 lockstep input script. Header lines are {@code key value}; input lines are
+ * Lockstep input script, version 1 or 2. Header lines are {@code key value}; input lines are
  * {@code @ TICK OP ARGS...}. Input x/z are relative to the world spawn point; y is absolute or
- * {@code ~K} for World.getHeightValue(x, z) + K, resolved when the input is applied.
+ * {@code ~K} for World.getHeightValue(x, z) + K, resolved when the input is applied. Version 2
+ * adds socketless client players, both dimensions and initial world-info keys; a version-1
+ * script runs exactly as before and produces a version-1 trace.
  */
 final class LockstepScript {
-  static final String MAGIC = "lockstep-script 1";
+  static final String MAGIC = "lockstep-script 1", MAGIC_2 = "lockstep-script 2";
+  final int version;
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
+  final long netherRandSeed, netherDistSeed;
   final int preload, ticks, digestEvery;
-  final boolean mobs, anchored;
+  final boolean mobs, anchored, nether, pvp;
+  /** Initial world info of both worlds, as a level.dat would carry it; null when absent. */
+  final long[] time, rain, thunder;
   final double[] anchor;
   final String text;
   private final Map<Integer, List<String[]>> inputs = new TreeMap<>();
 
-  private LockstepScript(String text, Map<String, String> header) {
+  private LockstepScript(int version, String text, Map<String, String> header) {
+    this.version = version;
     this.text = text;
     seed = Long.parseLong(required(header, "seed"));
     randSeed = Long.parseLong(required(header, "rand-seed"));
@@ -38,13 +45,33 @@ final class LockstepScript {
       for (int index = 0; index < 3; index++)
         anchor[index] = Double.parseDouble(anchorValue[index]);
     }
+    if (version == 2) {
+      netherRandSeed = Long.parseLong(required(header, "nether-rand-seed"));
+      netherDistSeed = Long.parseLong(required(header, "nether-dist-seed"));
+      nether = flag(header.getOrDefault("nether", "0"));
+      pvp = flag(header.getOrDefault("pvp", "1"));
+      time = longs(header.get("time"), 1);
+      rain = longs(header.get("rain"), 2);
+      thunder = longs(header.get("thunder"), 2);
+    } else {
+      for (String key : header.keySet())
+        require(V1_KEYS.contains(key), "unknown version-1 header key: " + key);
+      netherRandSeed = netherDistSeed = 0L;
+      nether = pvp = false;
+      time = rain = thunder = null;
+    }
     require(preload >= 0 && preload <= 196, "preload must be 0..196 blocks (the server uses 196)");
     require(ticks >= 0 && digestEvery > 0, "ticks and digest-every are out of range");
   }
 
+  private static final java.util.Set<String> V1_KEYS = java.util.Set.of("seed", "rand-seed", "dist-seed",
+      "math-seed", "entity-seed", "container-seed", "mobs", "preload", "anchor", "ticks", "digest-every");
+
   static LockstepScript parse(String text) {
     String[] lines = text.split("\n");
-    require(lines.length > 0 && lines[0].trim().equals(MAGIC), "missing " + MAGIC + " header");
+    require(lines.length > 0, "empty script");
+    String magic = lines[0].trim();
+    require(magic.equals(MAGIC) || magic.equals(MAGIC_2), "missing " + MAGIC + " or " + MAGIC_2 + " header");
     Map<String, String> header = new TreeMap<>();
     List<String[]> rows = new ArrayList<>();
     for (int index = 1; index < lines.length; index++) {
@@ -60,7 +87,7 @@ final class LockstepScript {
       require(header.put(line.substring(0, space), line.substring(space + 1).trim()) == null,
           "duplicate header key: " + line);
     }
-    LockstepScript script = new LockstepScript(text, header);
+    LockstepScript script = new LockstepScript(magic.equals(MAGIC) ? 1 : 2, text, header);
     for (String[] row : rows) {
       int tick = Integer.parseInt(row[0]);
       require(tick >= 1 && tick <= script.ticks, "input tick out of range: " + tick);
@@ -74,6 +101,17 @@ final class LockstepScript {
   List<String[]> inputs(int tick) {
     List<String[]> rows = inputs.get(tick);
     return rows == null ? Collections.<String[]>emptyList() : rows;
+  }
+
+  private static long[] longs(String value, int count) {
+    if (value == null)
+      return null;
+    String[] parts = value.trim().split(" +");
+    require(parts.length == count, "expected " + count + " numbers: " + value);
+    long[] result = new long[count];
+    for (int index = 0; index < count; index++)
+      result[index] = Long.parseLong(parts[index]);
+    return result;
   }
 
   private static boolean flag(String value) {

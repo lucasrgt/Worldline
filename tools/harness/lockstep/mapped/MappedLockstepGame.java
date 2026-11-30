@@ -10,6 +10,8 @@ import net.minecraft.src.Block;
 import net.minecraft.src.Chunk;
 import net.minecraft.src.ChunkCoordinates;
 import net.minecraft.src.ChunkProviderServer;
+import net.minecraft.src.ConsoleCommandHandler;
+import net.minecraft.src.Container;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityFallingSand;
 import net.minecraft.src.EntityItem;
@@ -21,24 +23,39 @@ import net.minecraft.src.EntityTNTPrimed;
 import net.minecraft.src.EntityTracker;
 import net.minecraft.src.ItemInWorldManager;
 import net.minecraft.src.ItemStack;
+import net.minecraft.src.NetHandler;
+import net.minecraft.src.NetLoginHandler;
+import net.minecraft.src.NetServerHandler;
+import net.minecraft.src.NetworkListenThread;
 import net.minecraft.src.NextTickListEntry;
+import net.minecraft.src.Packet4UpdateTime;
 import net.minecraft.src.PropertyManager;
 import net.minecraft.src.SaveOldDir;
 import net.minecraft.src.ServerConfigurationManager;
+import net.minecraft.src.Slot;
 import net.minecraft.src.Vec3D;
 import net.minecraft.src.World;
 import net.minecraft.src.WorldInfo;
 import net.minecraft.src.WorldManager;
 import net.minecraft.src.WorldServer;
+import net.minecraft.src.WorldServerMulti;
 
 /** Mapped-name LockstepGame over an unstarted MinecraftServer and one overworld WorldServer. */
 final class MappedLockstepGame implements LockstepGame {
   private MinecraftServer server;
   private WorldServer world;
   private EntityPlayerMP actor;
+  private LockstepScript script;
+  private int ticks;
+  private final Map<LockstepConnection, MappedLockstepConnection> connections = new HashMap<>();
 
   @Override
   public void create(LockstepScript script, File directory) {
+    this.script = script;
+    if (script.version == 2) {
+      createServer(script, directory);
+      return;
+    }
     server = new MinecraftServer();
     server.propertyManagerObj = new PropertyManager(new File(directory, "server.properties"));
     server.spawnPeacefulMobs = script.mobs;
@@ -52,6 +69,63 @@ final class MappedLockstepGame implements LockstepGame {
     world.difficultySetting = script.mobs ? 1 : 0;
     world.setAllowedSpawnTypes(script.mobs, script.mobs);
     server.configManager.setPlayerManager(server.worldMngr);
+  }
+
+  /**
+   * Version 2: MinecraftServer.startServer from server.properties (offline mode, so login never
+   * reaches the session server), the NetworkListenThread without its ServerSocket and accept
+   * thread, ConsoleCommandHandler, then initWorld's loop over both worlds.
+   */
+  private void createServer(LockstepScript script, File directory) {
+    server = new MinecraftServer();
+    LockstepSeeds.write(server, MinecraftServer.class, "commandHandler", new ConsoleCommandHandler(server));
+    server.propertyManagerObj = new PropertyManager(new File(directory, "server.properties"));
+    server.onlineMode = server.propertyManagerObj.getBooleanProperty("online-mode", true);
+    server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);
+    server.pvpOn = server.propertyManagerObj.getBooleanProperty("pvp", true);
+    server.allowFlight = server.propertyManagerObj.getBooleanProperty("allow-flight", false);
+    NetworkListenThread listener = LockstepSeeds.allocate(NetworkListenThread.class);
+    listener.mcServer = server;
+    listener.field_973_b = true;
+    LockstepSeeds.write(listener, NetworkListenThread.class, "pendingConnections", new java.util.ArrayList<>());
+    LockstepSeeds.write(listener, NetworkListenThread.class, "playerList", new java.util.ArrayList<>());
+    server.networkServer = listener;
+    server.configManager = new ServerConfigurationManager(server);
+    server.entityTracker[0] = new EntityTracker(server, 0);
+    server.entityTracker[1] = new EntityTracker(server, -1);
+    server.worldMngr = new WorldServer[2];
+    SaveOldDir save = new SaveOldDir(directory, "world", true);
+    for (int index = 0; index < 2; index++) {
+      server.worldMngr[index] = index == 0 ? new WorldServer(server, save, "world", 0, script.seed)
+          : new WorldServerMulti(server, save, "world", -1, script.seed, server.worldMngr[0]);
+      server.worldMngr[index].addWorldAccess(new WorldManager(server, server.worldMngr[index]));
+      boolean monsters = server.propertyManagerObj.getBooleanProperty("spawn-monsters", true);
+      server.worldMngr[index].difficultySetting = monsters ? 1 : 0;
+      server.worldMngr[index].setAllowedSpawnTypes(monsters, server.spawnPeacefulMobs);
+      server.configManager.setPlayerManager(server.worldMngr);
+    }
+    for (WorldServer value : server.worldMngr) {
+      WorldInfo info = value.getWorldInfo();
+      if (script.time != null)
+        info.setWorldTime(script.time[0]);
+      if (script.rain != null) {
+        info.setRainTime((int) script.rain[0]);
+        info.setIsRaining(script.rain[1] != 0);
+      }
+      if (script.thunder != null) {
+        info.setThunderTime((int) script.thunder[0]);
+        info.setIsThundering(script.thunder[1] != 0);
+      }
+    }
+    world = server.worldMngr[0];
+  }
+
+  @Override
+  public void select(int dimension) {
+    if (script.version == 2)
+      world = server.worldMngr[dimension == 0 ? 0 : 1];
+    else
+      LockstepScript.require(dimension == 0, "a version-1 script has only the overworld");
   }
 
   @Override
@@ -87,10 +161,24 @@ final class MappedLockstepGame implements LockstepGame {
   public void tickWorld() {
     AxisAlignedBB.clearBoundingBoxPool();
     Vec3D.initialize();
-    world.tick();
-    while (world.func_6156_d()) {
+    if (script.version == 1) {
+      world.tick();
+      while (world.func_6156_d()) {
+      }
+      world.updateEntities();
+      return;
     }
-    world.updateEntities();
+    ticks++; // MinecraftServer.deathTime
+    for (int index = 0; index < (script.nether ? 2 : 1); index++) {
+      WorldServer value = server.worldMngr[index];
+      if (ticks % 20 == 0)
+        server.configManager.sendPacketToAllPlayersInDimension(new Packet4UpdateTime(value.getWorldTime()),
+            value.worldProvider.worldType);
+      value.tick();
+      while (value.func_6156_d()) {
+      }
+      value.updateEntities();
+    }
   }
 
   @Override
@@ -98,6 +186,133 @@ final class MappedLockstepGame implements LockstepGame {
     server.configManager.onTick();
     for (EntityTracker tracker : server.entityTracker)
       tracker.updateTrackedEntities();
+    if (script.version == 2)
+      server.commandLineParser();
+  }
+
+  @Override
+  public void network() {
+    server.networkServer.handleNetworkListenThread();
+  }
+
+  @Override
+  public void connect(LockstepConnection connection, boolean op) {
+    if (op)
+      server.configManager.opPlayer(connection.name);
+    MappedLockstepConnection manager = MappedLockstepConnection.create(connection);
+    NetLoginHandler login = LockstepSeeds.allocate(NetLoginHandler.class);
+    LockstepSeeds.write(login, NetLoginHandler.class, "mcServer", server);
+    LockstepSeeds.write(login, NetLoginHandler.class, "serverId", "");
+    login.netManager = manager;
+    manager.setNetHandler(login);
+    manager.chunkDataSendCounter = 0;
+    connections.put(connection, manager);
+    @SuppressWarnings("unchecked")
+    List<Object> pending = (List<Object>) LockstepSeeds.read(server.networkServer, NetworkListenThread.class,
+        "pendingConnections");
+    pending.add(login);
+  }
+
+  private EntityPlayerMP playerOf(LockstepConnection connection) {
+    NetHandler handler = connections.get(connection).handler();
+    if (!(handler instanceof NetServerHandler))
+      return null;
+    return (EntityPlayerMP) LockstepSeeds.read(handler, NetServerHandler.class, "playerEntity");
+  }
+
+  @Override
+  public PlayerView player(LockstepConnection connection) {
+    EntityPlayerMP player = playerOf(connection);
+    if (player == null)
+      return null;
+    NetServerHandler handler = (NetServerHandler) connections.get(connection).handler();
+    PlayerView view = new PlayerView();
+    view.entityId = player.entityId;
+    view.dimension = player.dimension;
+    view.health = player.health;
+    view.slot = player.inventory.currentItem;
+    view.window = player.currentCraftingInventory.windowId;
+    view.air = player.air;
+    view.fire = player.fire;
+    view.x = player.posX;
+    view.y = player.posY;
+    view.z = player.posZ;
+    view.yaw = player.rotationYaw;
+    view.pitch = player.rotationPitch;
+    view.ground = player.onGround;
+    view.sleeping = player.func_22057_E();
+    view.dead = player.isDead;
+    view.moved = (Boolean) LockstepSeeds.read(handler, NetServerHandler.class, "hasMoved");
+    view.closed = handler.connectionClosed;
+    view.inventory = new int[40][];
+    for (int index = 0; index < 36; index++)
+      view.inventory[index] = stack(player.inventory.mainInventory[index]);
+    for (int index = 0; index < 4; index++)
+      view.inventory[36 + index] = stack(player.inventory.armorInventory[index]);
+    Container container = player.currentCraftingInventory;
+    view.container = new int[container.inventorySlots.size()][];
+    for (int index = 0; index < view.container.length; index++)
+      view.container[index] = stack(((Slot) container.inventorySlots.get(index)).getStack());
+    view.cursor = stack(player.inventory.getItemStack());
+    return view;
+  }
+
+  private static int[] stack(ItemStack stack) {
+    return stack == null ? null : new int[] {stack.itemID, stack.stackSize, stack.getItemDamage()};
+  }
+
+  @Override
+  public int[] containerSlot(LockstepConnection connection, int slot) {
+    EntityPlayerMP player = playerOf(connection);
+    if (player == null || slot < 0 || slot >= player.currentCraftingInventory.inventorySlots.size())
+      return null;
+    return stack(((Slot) player.currentCraftingInventory.inventorySlots.get(slot)).getStack());
+  }
+
+  @Override
+  public int cell(int dimension, int x, int y, int z) {
+    WorldServer value = server.worldMngr[dimension == 0 ? 0 : 1];
+    if (y < 0 || y >= 128)
+      return 0;
+    if (!value.chunkProviderServer.chunkExists(x >> 4, z >> 4)) // never load a chunk for the client
+      return 1;
+    net.minecraft.src.Material material = value.getBlockMaterial(x, y, z);
+    return material.isSolid() ? 1 : material.getIsLiquid() ? 2 : 0;
+  }
+
+  @Override
+  public int[] heldItem(LockstepConnection connection) {
+    EntityPlayerMP player = playerOf(connection);
+    return player == null ? null : stack(player.inventory.getCurrentItem());
+  }
+
+  @Override
+  public float digStrength(LockstepConnection connection, int x, int y, int z) {
+    EntityPlayerMP player = playerOf(connection);
+    if (player == null)
+      return 0F;
+    int id = player.worldObj.getBlockId(x, y, z);
+    return id == 0 ? 0F : Block.blocksList[id].blockStrength(player);
+  }
+
+  @Override
+  public int nearestEntity(LockstepConnection connection, String type) {
+    EntityPlayerMP player = playerOf(connection);
+    if (player == null)
+      return -1;
+    Entity best = null;
+    double distance = Double.MAX_VALUE;
+    for (Object value : player.worldObj.loadedEntityList) {
+      Entity entity = (Entity) value;
+      if (entity == player || !type.equals("any") && !type.equals(name(entity)))
+        continue;
+      double candidate = player.getDistanceSqToEntity(entity);
+      if (candidate < distance) {
+        distance = candidate;
+        best = entity;
+      }
+    }
+    return best == null ? -1 : best.entityId;
   }
 
   @Override
