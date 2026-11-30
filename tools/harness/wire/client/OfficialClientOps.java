@@ -117,6 +117,27 @@ final class OfficialClientOps {
     return count;
   }
 
+  void walkToZMin(double targetZ, float yaw, int maxTicks) throws Exception {
+    mc.h.aS = yaw;
+    mc.h.aT = 0.0F;
+    int key = mc.z.m.b;
+    Keyboard.worldlinePush(key, true, (char) 0);
+    for (int i = 0; i < maxTicks && mc.h.aO > targetZ; i++) {
+      tick(1);
+    }
+    Keyboard.worldlinePush(key, false, (char) 0);
+    tick(12);
+  }
+
+  gs findPeer(String username) {
+    for (Object entity : mc.f.b) {
+      if (entity instanceof gs && entity != mc.h && username.equals(((gs) entity).l)) {
+        return (gs) entity;
+      }
+    }
+    return null;
+  }
+
   wh findPig() {
     for (Object entity : mc.f.b) {
       if (entity instanceof wh) {

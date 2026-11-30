@@ -72,6 +72,7 @@ public final class WireMultiNormalizer {
     List<WirePacket> chunks = new ArrayList<>();
     List<WirePacket> chunkQueue = new ArrayList<>();
     Set<String> velSeen = new HashSet<>();
+    Set<String> players = new HashSet<>();
     Map<String, String> playerInfo = new HashMap<>();
     MoveBurst burst = null;
     WireNormalizer.NormalizedEntry head = null;
@@ -127,9 +128,15 @@ public final class WireMultiNormalizer {
         continue;
       }
       String fields = WireNormalizer.remapEntities(pkt.rawFields(), entityMap);
+      if (id == 0x01 || id == 0x14) {
+        players.add(entityPrefix(fields));
+      }
       if (id >= 0x1E && id <= 0x22) {
-        head = flushHead(head, out);
         String ent = entityPrefix(fields);
+        if (!players.contains(ent)) {
+          continue;
+        }
+        head = flushHead(head, out);
         if (burst != null && !burst.entity.equals(ent)) {
           burst = flushMove(burst, out);
         }
@@ -140,15 +147,23 @@ public final class WireMultiNormalizer {
         continue;
       }
       if (id == 0x23) {
+        String ent = entityPrefix(fields);
+        if (!players.contains(ent)) {
+          continue;
+        }
         burst = flushMove(burst, out);
-        if (head != null && !entityPrefix(head.fields()).equals(entityPrefix(fields))) {
+        if (head != null && !entityPrefix(head.fields()).equals(ent)) {
           head = flushHead(head, out);
         }
         head = entry(id, pkt.name(), fields, "normalized(entity-id)");
         continue;
       }
-      burst = flushMove(burst, out);
-      head = flushHead(head, out);
+      boolean nonPlayerEvent = (id == 0x15 || id == 0x16 || id == 0x1C || id == 0x1D)
+          && !players.contains(entityPrefix(fields));
+      if (!nonPlayerEvent) {
+        burst = flushMove(burst, out);
+        head = flushHead(head, out);
+      }
       if (id == 0x09) {
         WireNormalizer.flushChunkQueue(chunks, chunkQueue, entityMap, out);
         dimPhase++;
@@ -179,7 +194,10 @@ public final class WireMultiNormalizer {
 
   private static MoveBurst flushMove(MoveBurst b, List<WireNormalizer.NormalizedEntry> out) {
     if (b != null) {
-      out.add(b.toEntry());
+      WireNormalizer.NormalizedEntry e = b.toEntry();
+      if (e != null) {
+        out.add(e);
+      }
     }
     return null;
   }
@@ -240,24 +258,25 @@ public final class WireMultiNormalizer {
     }
 
     WireNormalizer.NormalizedEntry toEntry() {
+      boolean moved = hasDelta && (dx != 0 || dy != 0 || dz != 0);
       if (hasTeleport) {
         String f = entity + " " + teleportPos
-            + (hasDelta ? " d=(" + dx + "," + dy + "," + dz + ")" : "")
+            + (moved ? " d=(" + dx + "," + dy + "," + dz + ")" : "")
             + (lastRot != null ? " " + lastRot : "");
         return entry(0x22, "EntityTeleport", f, "normalized(peer-move)");
       }
-      if (hasDelta && lastRot != null) {
+      if (moved && lastRot != null) {
         return entry(0x21, "RelEntityMoveLook",
             entity + " d=(" + dx + "," + dy + "," + dz + ") " + lastRot, "normalized(peer-move)");
       }
-      if (hasDelta) {
+      if (moved) {
         return entry(0x1F, "RelEntityMove",
             entity + " d=(" + dx + "," + dy + "," + dz + ")", "normalized(peer-move)");
       }
       if (lastRot != null) {
         return entry(0x20, "EntityLook", entity + " " + lastRot, "normalized(peer-move)");
       }
-      return entry(0x1E, "Entity", entity, "normalized(peer-move)");
+      return null;
     }
   }
 }
