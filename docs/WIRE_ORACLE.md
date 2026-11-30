@@ -300,7 +300,7 @@ and emits a structured `wire-diff 1` report to stdout and `.worldline/wire/diff-
    - **Result**: `status PASS`, `trace_exact_match true`, `state_exact_match true`,
      `expected_trace_lines 905`, `actual_trace_lines 905`, `semantic_diffs 0`,
      `raw_hash_only_diffs 0`, `state_diffs 0`, `proxy_errors 0` (exit code `0`).
-2. **External Lazuli server** (`/home/lucastinoco/Projects/lazuli/target/release/lazuli-server`):
+2. **External Lazuli server** (a `lazuli-server` binary path):
    - **Result**: `status FAIL` (exit code `1`), cleanly started (`Done (`), accepted the
      untouched official client through `WireRecorder` (`unknown=0`, `145` normalized packets
      captured: `16` C2S, `129` S2C), loaded all 49 Overworld chunks (with identical `decomp_sha256`
