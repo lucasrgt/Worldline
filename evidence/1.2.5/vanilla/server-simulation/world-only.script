@@ -1,0 +1,28 @@
+lockstep-script 4
+# World-only 1.2.5 Anvil case: mobs off, overworld only, default Anvil worldgen with structures
+# and 256-height chunks, preloaded to the real server 196-block radius around spawn with an idle
+# anchor client keeping active chunks alive for random block ticks, skylight checks and biome
+# digests across 100 ticks.
+seed 12520120404
+rand-seed 12520120401
+dist-seed 12520120402
+math-seed 12520120403
+entity-seed 12520120405
+container-seed 12520120406
+nether-rand-seed 12520120411
+nether-dist-seed 12520120412
+end-rand-seed 12520120421
+end-dist-seed 12520120422
+mobs 0
+preload 196
+anchor client
+nether 0
+end 0
+pvp 1
+level-type default
+structures 1
+gamemode 0
+difficulty 1
+time 0
+ticks 100
+digest-every 50
