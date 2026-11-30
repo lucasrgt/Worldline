@@ -41,6 +41,8 @@ public final class IncrementalWorldSmoke {
     try {
       server.boot();
       server.operator(username);
+      // The random spawn can land on open water with nothing in reach; this seed's beach is sand.
+      worldline.b173server.B173PlayerSeed.write(workspace, username, -13.5D, 67.62D, -28.5D);
       client.connect();
       PlayerPose pose = client.synchronizePose();
       RemoteWorldView initial =
