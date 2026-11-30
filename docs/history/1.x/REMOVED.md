@@ -125,3 +125,12 @@ history before the commit that removed them.
 - `m274-falling-gravel`: gravel over air falls and lands
 - `m354-farmland-hydrate-set`: farmland held by a crop stays dry while watered plots hydrate
 - `m413-fire-spread-set`: fire spreads to planks, leaves and wool
+
+`m574-mushroom-spread-set` watched brown and red mushrooms spread onto dark stone under a roof.
+At 46 source-target pairs and a 1/1800 chance per random tick of a pair, its 32,000-poll window
+missed the spread in 13.6% of official runs, and a bound under 10^-9 needs 332,149 ticks (4.6
+hours). The lockstep case `mushroom-spread` (`tools/harness/lockstep/evidence/mushroom-spread.script`)
+records the same rule tick by tick with seeded `Random`: 113 mushrooms in a dark walled room, five
+spreads in 6,000 ticks, none onto the three glass floor cells.
+
+- `m574-mushroom-spread-set`: mushrooms spread onto dark opaque cells and never onto glass
