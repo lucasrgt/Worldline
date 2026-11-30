@@ -1,7 +1,7 @@
 import java.lang.reflect.Field;
 import java.util.Random;
 
-/** Reflection boundary that seeds the JVM-wide Math.random() generator before world creation. */
+/** Reflection boundary for JVM-wide Math.random() seeding and private server field reads. */
 final class TerrainReflect {
   private TerrainReflect() {
   }
@@ -11,5 +11,15 @@ final class TerrainReflect {
         .getDeclaredField("randomNumberGenerator");
     field.setAccessible(true);
     ((Random) field.get(null)).setSeed(seed);
+  }
+
+  static Object readField(Object target, Class<?> owner, String name) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      return field.get(target);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("failed reading " + owner.getName() + "." + name, error);
+    }
   }
 }
