@@ -1,0 +1,18 @@
+render-scene 1
+# Eyes inside a stone block: ItemRenderer.renderInsideOfBlock draws the block texture over the view.
+name hud-in-wall
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 0
+health 20
+fill -1 63 -1 1 66 1 1 0

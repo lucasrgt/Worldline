@@ -1,0 +1,20 @@
+render-scene 1
+# Underwater HUD bars: health 1, air 1, armor pieces of different damage.
+name hud-bars-1
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 0
+health 1
+air 1
+fill -2 63 -2 2 66 2 9 0
+armor 0 0 0 306
