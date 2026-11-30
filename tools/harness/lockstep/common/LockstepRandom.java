@@ -16,6 +16,9 @@ import java.util.Random;
  * <li>Explosion: container-seed - 3 (a fresh generator per explosion);
  * <li>every other class: 0 (those generators are reseeded before use or never read).
  * </ul>
+ * Loader and mod classes that do not replace an official class are rewritten to
+ * {@code createMod}: their role is {@code mod}, seeded {@code mod-seed + fnv64(declaringClass) +
+ * ordinal}, so a mod generator depends only on where it is created, never on load order.
  */
 public final class LockstepRandom {
   private static LockstepScript script;
@@ -37,6 +40,23 @@ public final class LockstepRandom {
     if (script == null)
       throw new IllegalStateException("game Random created before the lockstep script: " + type);
     return new Random(seed(owner, roles.getOrDefault(type, "other"), ordinal, type));
+  }
+
+  public static Random createMod(Object owner, String type, int ordinal) {
+    if (script == null)
+      throw new IllegalStateException("mod Random created before the lockstep script: " + type);
+    LockstepScript.require(script.modSeed != null, "a mod Random needs the script header mod-seed: " + type);
+    return new Random(script.modSeed + fnv64(type) + ordinal);
+  }
+
+  /** FNV-1a 64 over the UTF-8 bytes of an internal class name. */
+  static long fnv64(String text) {
+    long hash = 0xcbf29ce484222325L;
+    for (byte value : text.getBytes(java.nio.charset.StandardCharsets.UTF_8)) {
+      hash ^= value & 0xff;
+      hash *= 0x100000001b3L;
+    }
+    return hash;
   }
 
   private static long seed(Object owner, String role, int ordinal, String type) {

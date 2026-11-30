@@ -21,6 +21,8 @@ final class LockstepScript {
   /** Initial world info of both worlds, as a level.dat would carry it; null when absent. */
   final long[] time, rain, thunder;
   final double[] anchor;
+  /** Base seed of the mod Random role (LockstepRandom.createMod); null without loaders. */
+  final Long modSeed;
   final String text;
   private final Map<Integer, List<String[]>> inputs = new TreeMap<>();
 
@@ -63,6 +65,7 @@ final class LockstepScript {
       nether = pvp = false;
       time = rain = thunder = null;
     }
+    modSeed = null;
     require(version == 1 || preload == 196, "a version-2 script preloads 196 blocks, as initWorld does");
     require(preload >= 0 && preload <= 196, "preload must be 0..196 blocks (the server uses 196)");
     require(ticks >= 0 && digestEvery > 0, "ticks and digest-every are out of range");

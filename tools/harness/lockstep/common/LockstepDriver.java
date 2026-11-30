@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * Deterministic single-threaded server lockstep loop shared by the mapped and official twins.
  *
- * <p>Usage: {@code <Twin>Main SCRIPT TRACE WORLD_DIR}, started through LockstepLauncher so every
- * game {@code new Random()} is seeded (LockstepRandom). The JVM needs
+ * <p>Usage: {@code <Twin>Main SCRIPT TRACE WORLD_DIR}, started through LockstepLauncher under
+ * LockstepAgent so every game {@code new Random()} is seeded (LockstepRandom). The JVM needs
  * {@code --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED}
  * so the driver can seed Math.random() and read java.util.Random state. Each tick mirrors
  * MinecraftServer.doTick: World.tick, lighting drain, updateEntities (per ticked world), then the

@@ -215,7 +215,9 @@ public final class ServerLockstep {
     List<String> command = new ArrayList<>(List.of(java("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
-    command.addAll(agent);
+    List<Path> gamePaths = twin.equals("mapped") ? List.of(workspace) : List.of(officialJar());
+    command.addAll(ServerLockstepAgent.options(classes, classes.resolve(twin), gamePaths, List.of(), world));
+    command.addAll(agent); // after LockstepAgent, so JaCoCo instruments the rewritten classes
     command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "LockstepLauncher",
         classes.resolve(twin) + java.io.File.pathSeparator + game, main, script.toString(),
         trace.toString(), world.toString()));
@@ -235,7 +237,11 @@ public final class ServerLockstep {
     Path official = officialJar();
     List<Path> common = sources(lockstep.resolve("common"));
     common.add(root.resolve("tools/harness/HexDigest.java"));
-    javac(classes.resolve("launcher"), null, sources(lockstep.resolve("launcher")), true);
+    javac(classes.resolve("launcher"), null, sources(lockstep.resolve("launcher")), false);
+    List<Path> agent = sources(lockstep.resolve("agent"));
+    agent.add(root.resolve("tools/harness/HexDigest.java"));
+    javac(classes.resolve("agent"), null, agent, true);
+    ServerLockstepAgent.jar(classes);
     javac(classes.resolve("generator"), null, sources(lockstep.resolve("generator")), false);
     List<Path> mappedSources = new ArrayList<>(common);
     mappedSources.addAll(sources(lockstep.resolve("mapped")));

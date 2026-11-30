@@ -40,7 +40,9 @@ processes at a time (about 12 minutes with coverage).
 | `tools/harness/lockstep/generator/` | Seeded version-2 generator: `LockstepGenerator` picks activities, `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
 | `tools/harness/ServerLockstepCoverage.java` | Optional JaCoCo coverage of the official JAR |
 | `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver` tick loop, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`), scripted client (`LockstepClient`, `LockstepWire`), script parser, observer, trace writer, seeding |
-| `tools/harness/lockstep/launcher/` | Class loader that seeds every game `new Random()` (JDK-internal ASM) |
+| `tools/harness/ServerLockstepAgent.java` | Packages the agent JAR and writes each process's class-source policy |
+| `tools/harness/lockstep/launcher/` | Class loader of the twin (parent: the platform loader) |
+| `tools/harness/lockstep/agent/` | `-javaagent` that seeds every game `new Random()`, scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
 | `tools/harness/lockstep/mapped/`, `official/` | The only name-dependent code: `LockstepGame` routes to `*LockstepWorlds` (server setup, ticks, world queries), `*LockstepPlayers` (anchor, logins, player views), `*LockstepInputs` (world inputs) and `*LockstepSinks` (observer feeds, Random roles), plus the socketless `NetworkManager` |
 | `tools/harness/lockstep/evidence/` | Frozen scripts, SHA-256 files, and published traces |
 
@@ -296,12 +298,49 @@ Every point below was checked in the decompiled server and is enforced or record
 | All socketless clients share the loopback address | `/ban-ip 127.0.0.1` would lock out every later login; the generator bans another address |
 | Invalid inputs that throw inside the game | A bare `FallingSand` (block id 0) makes `EntityTrackerEntry.getSpawnPacket` throw once a player tracks it, and a piston facing 6 or 7 indexes past `Facing` arrays; the generator never writes them, and any such exception fails the run |
 
-The rewrite is done by `LockstepLauncher`, a class loader whose parent is the platform loader. It
-replaces each `NEW java/util/Random; DUP; INVOKESPECIAL <init>()V` in a game class with
+The rewrite is done by `LockstepAgent`, a `-javaagent` whose `ClassFileTransformer` sees every
+class defined by any class loader below the application loader: `LockstepLauncher` (whose parent is
+the platform loader), and any loader the game or a mod loader creates. The JVM calls it at
+`defineClass`, so it runs after any loader-side transformation such as Mixin. It replaces each
+`NEW java/util/Random; DUP; INVOKESPECIAL <init>()V` in a game class with
 `LockstepRandom.create(owner, declaringClass, ordinal)`; no other instruction changes. The twin maps
 declaring classes to roles (`World`/`dj`, `Entity`/`lq`, ...). This needs
 `--add-exports java.base/jdk.internal.org.objectweb.asm[.tree]=ALL-UNNAMED`; reading `Random` state
 and seeding `Math.random()` need `--add-opens java.base/java.util` and `java.base/java.lang`.
+
+The harness writes a policy file for every process (`lockstep-policy 1`): the twin's own classes,
+the game classes (official JAR or mapped classes), and for a mod variant each loader and mod archive
+with its SHA-256 (hashed again by the agent) and the hazards its PIN lists. The agent decides by
+each class's code source:
+
+| Code source | Treatment |
+| --- | --- |
+| twin classes, JDK proxies | defined unchanged |
+| official JAR or mapped classes | seeded-Random rewrite |
+| pinned loader or mod archive | hazard scan, then the rewrite: `create` (vanilla roles) for a class that replaces an official class of the same name, `createMod` for every other class |
+| anything else | the process halts with `LOCKSTEP_AGENT_REFUSED` and status 70 |
+
+`createMod` gives the `mod` role: `new Random(mod-seed + fnv64(declaringClass) + ordinal)` (FNV-1a
+64 over the internal class name's UTF-8 bytes; `ordinal` counts the sites in the method, as for
+every role). A mod generator therefore depends on where it is created, not on load order. A script
+without `mod-seed` refuses to create one.
+
+The hazard scan (`LockstepHazards`) covers the categories of [the mod scanner](MOD_SCAN.md) that the
+oracle does not neutralize itself: `clock` (`System.currentTimeMillis`, `nanoTime`, `new Date()`,
+`Calendar`, `java.time` `now`), `thread` (`Thread` construction, start or subclassing, `Timer`,
+executors, async futures, parallel streams), `identity-hash` (`System.identityHashCode`,
+`Object.hashCode`), `hash-iteration` (iterating a `HashMap`, `HashSet`, `IdentityHashMap`,
+`WeakHashMap`, `Hashtable`, `ConcurrentHashMap` or an erased `Map`/`Set`) and `random`
+(`ThreadLocalRandom`, `SecureRandom`, unseeded `SplittableRandom`). `new Random()` and
+`Math.random()` are neutralized and are not hazards. Each finding is
+`CLASS#METHODDESC KIND:OWNER.NAME`; a class with a finding its variant PIN does not list stops the
+run. Vanilla runs have no loader or mod sources, so the scan never runs and the vanilla hashes do
+not change with the agent.
+
+In loader and mod classes the agent also routes `Class.getDeclaredField`, `Field.getInt`,
+`Field.setInt` and `Field.set` through `LockstepReflection`, which emulates the Java 8
+`Field.modifiers` hack that Risugami's ModLoader needs (JDK 12+ hides that field). This is a harness
+deviation inside loader code only; the mod variants section below gives the JDK decision.
 
 A reimplementation must therefore seed the same generators the same way: `World.rand` from
 `rand-seed`, each entity's generator from `entity-seed + entityId` at construction, and a single
