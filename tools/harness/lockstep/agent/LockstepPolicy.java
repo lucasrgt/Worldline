@@ -39,6 +39,7 @@ final class LockstepPolicy {
   private final Set<String> gameClasses = new HashSet<>();
   private final Set<String> allowed = new HashSet<>();
   private final Map<String, Set<String>> noops = new HashMap<>();
+  private final Map<String, String[]> comparables = new HashMap<>();
   private final List<String> used = new ArrayList<>();
 
   static LockstepPolicy read(Path file) throws IOException {
@@ -56,6 +57,7 @@ final class LockstepPolicy {
             part[1]), part[2]);
         case "allow" -> policy.allowed.add(line.substring(6));
         case "noop" -> policy.addNoop(line.substring(5));
+        case "comparable" -> policy.addComparable(part);
         case "hooks" -> {
         }
         default -> throw new IllegalStateException("unknown policy line: " + line);
@@ -120,6 +122,15 @@ final class LockstepPolicy {
 
   Set<String> noops(String name) {
     return noops.getOrDefault(name, Set.of());
+  }
+
+  private void addComparable(String[] part) {
+    require(part.length == 4, "malformed comparable line");
+    comparables.put(part[1], new String[] {part[2], part[3]});
+  }
+
+  String[] comparable(String name) {
+    return comparables.get(name);
   }
 
   static void require(boolean condition, String message) {

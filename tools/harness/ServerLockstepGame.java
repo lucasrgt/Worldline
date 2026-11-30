@@ -84,13 +84,15 @@ final class ServerLockstepGame {
 
   /**
    * Extra agent policy lines for this game and twin. Beta 1.7.3 adds none; 1.2.5 suppresses
-   * PlayerUsageSnooper's outbound HTTP reporter thread on login.
+   * PlayerUsageSnooper's outbound HTTP reporter thread on login and gives ChunkCoordIntPair a
+   * deterministic Comparable&lt;Self&gt; tie-breaker for Java 8+ HashMap treeification.
    */
   List<String> policyLines(String twin) {
     if (!is125())
       return List.of();
-    return List.of(twin.equals("mapped")
-        ? "noop net/minecraft/src/PlayerUsageSnooper#func_52012_a()V"
-        : "noop abn#a()V");
+    return twin.equals("mapped")
+        ? List.of("noop net/minecraft/src/PlayerUsageSnooper#func_52012_a()V",
+            "comparable net/minecraft/src/ChunkCoordIntPair chunkXPos chunkZPos")
+        : List.of("noop abn#a()V", "comparable abl a b");
   }
 }
