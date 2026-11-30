@@ -26,6 +26,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Saves oracle](SAVES_ORACLE.md): `saves-digest 1` and `saves-schema 1`
 - [Mod scan](MOD_SCAN.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
 - [Probe mods](PROBE_MODS.md): first-party ModLoader and StationAPI probe mods and loader descriptors
+- [Rendering oracle](RENDER_ORACLE.md): `render-scene 1`, frame hashes and tolerance statistics
 
 The last three move into `reference/` once their owners' open branches land.
 
