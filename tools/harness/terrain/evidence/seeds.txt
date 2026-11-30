@@ -1,0 +1,12 @@
+# Frozen terrain oracle seed set (Milestone M4).
+# Target region: 9x9 chunks [-4..4] x [-4..4] around origin (81 chunks).
+# Load halo: 13x13 chunks [-6..6] x [-6..6] (169 chunks) in (cx outer, cz inner) order,
+# guaranteeing every target chunk and all 8 of its neighbors are fully populated and lit.
+# Seeds gen-1..gen-5 are produced deterministically by `generate-5` (master seed 6291337691976714574).
+region -4 4 -4 4 load -6 6 -6 6
+m111 17320110707
+gen-1 8787651006512074765
+gen-2 3995075902523684978
+gen-3 -3924399599557599251
+gen-4 -5013979970455139033
+gen-5 -4747530612147631737
