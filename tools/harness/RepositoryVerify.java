@@ -46,8 +46,8 @@ final class RepositoryVerify {
         report.step("commit-policy", () -> CommitPolicy.execute(root));
         report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
-            for (String test : List.of("AdapterKindCheckTest", "MiniJsonTest", "RecompileDefectCheckTest",
-                    "SmokeRetryTest", "TestReceiptCacheTest")) harness(test); });
+            for (String test : List.of("AdapterKindCheckTest", "EvidencePinTest", "MiniJsonTest",
+                    "RecompileDefectCheckTest", "SmokeRetryTest", "TestReceiptCacheTest")) harness(test); });
         report.step("optimization", () -> {
             harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });
         report.step("behavior-contracts", () -> {
