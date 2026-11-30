@@ -11,8 +11,8 @@ import org.gradle.api.Project;
 /** Hash-pinned TestKit release resolution with an explicit offline override. */
 final class WorldlineDistribution {
     static final String VERSION = "0.3.1";
-    static final String API_SHA256 = "1d92ea738988d4b517d2928956a9336f7ecd76bcb6dd67e24531de6faa92d07b";
-    static final String RUNNER_SHA256 = "f55edda18cbf9564496a4d66b8ea8af380856fc2bf757e74e35309b526ec303b";
+    static final String API_SHA256 = "71ec9128f382a6424ab71621045be07cbf19afd8aa24348ea1e8e43f6c856a48";
+    static final String RUNNER_SHA256 = "a863c9a97399924d328179331cd32a93915b00c5c00795521ac456e3ff316fee";
     private static final String RELEASE = "https://github.com/lucasrgt/Worldline/releases/download/testkit-v"
             + VERSION + "/";
     private WorldlineDistribution() {}

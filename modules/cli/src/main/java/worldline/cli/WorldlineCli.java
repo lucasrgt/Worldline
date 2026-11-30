@@ -33,6 +33,8 @@ public final class WorldlineCli {
                 return InstallVerifier.run(Arrays.copyOfRange(arguments, 1, arguments.length), output);
             if ("test".equals(arguments[0]))
                 return TestCommand.run(arguments, output, error);
+            if ("testkit".equals(arguments[0]))
+                return TestKitCommand.run(arguments, output, error);
             if (arguments.length == 2 && "replay".equals(arguments[0]))
                 return replay(arguments[1], output);
             if (arguments.length == 3 && "trace".equals(arguments[0])
@@ -137,6 +139,7 @@ public final class WorldlineCli {
         error.println("   or: worldline scenario inspect <scenario.wlscenario>");
         error.println("   or: worldline scenario validate <scenario.wlscenario>");
         error.println("   or: worldline scenario run <scenario.wlscenario> <seed> <trace.wltrace>");
+        error.println("   or: worldline testkit <validate|compile|run|diff> ...");
         error.println("   or: worldline fuzz <out-dir> <seed> <cases> <max-steps> [left.jar] [right.jar]");
         error.println("   or: worldline debug <scenario.wlscenario> <seed>");
         error.println("   or: worldline profile <scenario.wlscenario> <seed> [budget.properties]");

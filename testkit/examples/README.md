@@ -1,31 +1,43 @@
-# TestKit example
+# TestKit examples
 
-The supported-version matrix and copy-ready CI workflow are in
-[`docs/CONSUMING_WORLDLINE_TESTKIT.md`](../../docs/CONSUMING_WORLDLINE_TESTKIT.md)
-and [`ci/worldline-test.yml`](ci/worldline-test.yml).
+## TestKit 2.0 scenarios (`worldline-scenario 2`)
 
-Validate the checkout and compile the ordinary Java 8 specs:
+Three worked plain-text scenarios target Worldline's evidence domains and first-party probe mods:
 
-```text
-java tools/harness/Gate.java
-$sources = Get-ChildItem testkit/examples/src/test/java/example -Filter *.java
-javac --release 8 -Xlint:all,-options -Werror -classpath ".worldline/build/classes/api;.worldline/build/classes/testmodel;.worldline/build/classes/testapi" -d .worldline/testkit/examples-classes $sources.FullName
-```
+| Directory | Domain | Variant | What it verifies |
+| --- | --- | --- | --- |
+| [`vanilla-redstone-clock/`](vanilla-redstone-clock/scenario.wlscenario) | `server-simulation` | `vanilla` | 4-repeater redstone clock oscillating over 60 ticks across official and mapped server twins |
+| [`worldgen-seed-check/`](worldgen-seed-check/scenario.wlscenario) | `worldgen` | `vanilla` | 9x9 Overworld origin-halo generation, population, and lighting for seed `17320110707` |
+| [`probe-mod-scenario/`](probe-mod-scenario/scenario.wlscenario) | `server-simulation` | `modloadermp+worldline-probe` | First-party ModLoaderMP server probe artifact verification, reproducible build, and deterministic headless boot |
 
-Copy `testkit/examples/worldline-test.properties` to the repository root or
-use the explicit command after the runtime smoke has prepared the adapter:
+Validate, compile, or execute any example with the packaged TestKit runner:
 
 ```text
-java tools/replay/Replay.java test run .worldline/testkit/examples-classes --world=.worldline/worlds/testkit-example
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit validate testkit/examples/vanilla-redstone-clock/scenario.wlscenario
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit compile testkit/examples/vanilla-redstone-clock/scenario.wlscenario
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit run testkit/examples/vanilla-redstone-clock/scenario.wlscenario
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit run testkit/examples/worldgen-seed-check/scenario.wlscenario
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit run testkit/examples/probe-mod-scenario/scenario.wlscenario
 ```
 
-`VanillaBehaviorSpec` demonstrates `WorldlineBehavior`, mod evidence, and an
-exact frozen vanilla expectation. The packaged 0.3.1 runner can list every
-public identity without starting Minecraft:
+Compare an external reimplementation against the official twin output:
 
 ```text
-java -jar worldline-test-runner-0.3.1.jar behaviors list
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit run testkit/examples/vanilla-redstone-clock/scenario.wlscenario \
+  --candidate="./my-candidate {input} {output}"
 ```
 
-Run once with `-u` to create the demonstration snapshot. Generated classes,
-worlds, results, and snapshots are caller-owned and are not release evidence.
+See [`docs/reference/testkit.md`](../../docs/reference/testkit.md) for the full API, plain-text grammar, and diff report format.
+
+## Legacy 1.x Java specs (`src/test/java/example/`)
+
+The 1.x Java 8 specs in `src/test/java/example/` and [`ci/worldline-test.yml`](ci/worldline-test.yml) remain supported for backward compatibility:
+
+```text
+java -Xmx1g tools/harness/Gate.java
+javac --release 8 -Xlint:all,-options -Werror \
+  -classpath ".worldline/build/classes/api:.worldline/build/classes/testmodel:.worldline/build/classes/testapi" \
+  -d .worldline/testkit/examples-classes testkit/examples/src/test/java/example/*.java
+```
+
+Generated classes, worlds, traces, and snapshots are scratch outputs under `.worldline/` and are never committed.

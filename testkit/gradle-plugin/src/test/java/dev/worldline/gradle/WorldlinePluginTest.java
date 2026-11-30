@@ -12,6 +12,7 @@ final class WorldlinePluginTest {
         project.getPluginManager().apply("io.github.lucasrgt.worldline.test");
         for (String task : new String[] {"worldlineTest", "worldlineTestList", "worldlineTestWatch",
                 "worldlineTestInspect", "worldlineTestMinimize", "worldlineTestUpdateSnapshots",
+                "worldlineScenarioValidate", "worldlineScenario",
                 "worldlineDoctor", "worldlineVerifyOracle", "worldlineAcquireRuntime",
                 "worldlineConfigure", "worldlineMappings"})
             assertNotNull(project.getTasks().findByName(task), task);

@@ -1,0 +1,14 @@
+worldline-scenario 2
+# Vanilla Beta 1.7.3 Overworld worldgen seed check (9x9 origin-halo grid, 81 chunks).
+name worldgen-seed-check
+game b1.7.3
+variant vanilla
+domain worldgen
+mode origin-halo
+seed 17320110707
+dimension 0
+
+observe twins-match
+observe chunk-count 81
+observe populated-all
+observe sha256 1da102e16f15d5ddf112ffcd5be1b2e96c1c7efcacb9ab72474091c4373ba3d3

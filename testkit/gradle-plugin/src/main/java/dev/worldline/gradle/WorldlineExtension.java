@@ -15,6 +15,9 @@ public class WorldlineExtension {
     private final Property<Boolean> noRuntime;
     private final ConfigurableFileCollection productClasspath;
     private final ConfigurableFileCollection modFiles;
+    private final org.gradle.api.file.RegularFileProperty scenarioFile;
+    private final org.gradle.api.file.RegularFileProperty baselineTrace;
+    private final Property<String> candidateCommand;
 
     @Inject public WorldlineExtension(ObjectFactory objects) {
         runtime = objects.property(String.class).convention("b1.7.3");
@@ -24,6 +27,9 @@ public class WorldlineExtension {
         javaRelease = objects.property(Integer.class).convention(8);
         noRuntime = objects.property(Boolean.class).convention(false);
         productClasspath = objects.fileCollection(); modFiles = objects.fileCollection();
+        scenarioFile = objects.fileProperty();
+        baselineTrace = objects.fileProperty();
+        candidateCommand = objects.property(String.class);
     }
     public Property<String> getRuntime() { return runtime; }
     public Property<String> getOracleProfile() { return oracleProfile; }
@@ -33,4 +39,7 @@ public class WorldlineExtension {
     public Property<Boolean> getNoRuntime() { return noRuntime; }
     public ConfigurableFileCollection getProductClasspath() { return productClasspath; }
     public ConfigurableFileCollection getModFiles() { return modFiles; }
+    public org.gradle.api.file.RegularFileProperty getScenarioFile() { return scenarioFile; }
+    public org.gradle.api.file.RegularFileProperty getBaselineTrace() { return baselineTrace; }
+    public Property<String> getCandidateCommand() { return candidateCommand; }
 }

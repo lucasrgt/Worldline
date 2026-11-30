@@ -44,6 +44,8 @@ public final class WorldlinePlugin implements Plugin<Project> {
         registerRun(project, extension, tests, runner, "worldlineTestWatch", "watch");
         registerRun(project, extension, tests, runner, "worldlineTestMinimize", "minimize");
         registerRun(project, extension, tests, runner, "worldlineTestUpdateSnapshots", "run", true);
+        registerScenario(project, extension, runner, "worldlineScenarioValidate", "validate");
+        registerScenario(project, extension, runner, "worldlineScenario", "run");
         project.getTasks().register("worldlineDoctor", WorldlineDoctorTask.class, task -> task.setGroup("verification"));
         project.getTasks().register("worldlineVerifyOracle", WorldlineVerifyOracleTask.class, task ->
                 task.setGroup("verification"));
@@ -86,6 +88,24 @@ public final class WorldlinePlugin implements Plugin<Project> {
             task.getJunitReport().set(project.getLayout().getBuildDirectory()
                     .file("test-results/worldlineTest/TEST-worldline.xml"));
             task.setClasspath(runner.plus(tests.getRuntimeClasspath()).plus(extension.getProductClasspath()));
+            task.getMainClass().set("worldline.cli.WorldlineCli");
+        });
+    }
+    private static void registerScenario(Project project, WorldlineExtension extension,
+            Configuration runner, String name, String command) {
+        project.getTasks().register(name, WorldlineScenarioTask.class, task -> {
+            task.setGroup("verification");
+            task.getScenarioCommand().set(command);
+            task.getScenarioFile().set(extension.getScenarioFile());
+            task.getBaselineTrace().set(extension.getBaselineTrace());
+            task.getCandidateCommand().set(extension.getCandidateCommand());
+            task.getWorkDirectory().set(project.getLayout().getBuildDirectory()
+                    .dir("worldline/scenarios"));
+            task.getTraceOutput().set(project.getLayout().getBuildDirectory()
+                    .file("worldline/scenarios/last.trace"));
+            task.getDiffOutput().set(project.getLayout().getBuildDirectory()
+                    .file("worldline/scenarios/last.diff"));
+            task.setClasspath(runner);
             task.getMainClass().set("worldline.cli.WorldlineCli");
         });
     }

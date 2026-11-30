@@ -21,6 +21,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Minecraft 1.2.5 reference and porting plan](reference/mc-1.2.5.md)
 - [Oracle interface](reference/oracle-interface.md)
 - [Gate CLI](reference/gate.md)
+- [TestKit 2.0](reference/testkit.md): scenario API, plain-text format, twin runner, and external diffing
 - [External-server conformance](reference/external-conformance.md)
 - [Subsystem census](reference/subsystem-census.md)
 - [Entity and item census](CENSUS_ENTITIES_ITEMS.md): observed entity and item behavior TSVs
