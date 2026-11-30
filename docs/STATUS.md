@@ -72,6 +72,10 @@ variants and two StationAPI variants have `server-simulation` evidence.
   single and `--multi`, 1.2.5 single and `--multi`). Its 1.2.5 `World.scheduledTickSet`
   `LinkedHashSet` swap was dropped (it changes the TileTicks order a chunk save writes); the
   hashes did not change. The other 1.2.5 JVM hooks are declared in `evidence/1.2.5/vanilla/wire/PIN`.
+- `gemini/mods-wave-1` is merged onto main's mod-variant code: local descriptors and PINs under
+  `local/`, `baseline-VARIANT`, `modgen-VARIANT-SEED` and knot JaCoCo; main's
+  `ServerLockstepModCoverage` and `mod.config.pins` were kept. Verified: `modloadermp+probe`
+  `187e57f6`, `stationapi+probe` `564b92e6`, `forge-1.2.5` 7/7.
 - `gemini/cross-jdk` is not merged: it compiles the oracle drivers with `--release 8`, and the
   merged render code (records, pattern `instanceof`, switch arrows) does not compile for Java 8.
   It needs a rebase onto this branch with a Java 8 port of the render twins.
