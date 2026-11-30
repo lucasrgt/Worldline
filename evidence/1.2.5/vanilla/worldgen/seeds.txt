@@ -1,0 +1,14 @@
+# Frozen Minecraft 1.2.5 worldgen origin-halo seed plan (DEFAULT, dims 0, -1, 1).
+# Selected from m111 + MASTER_SEED (0x574F524C444C494E) stream to cover 21/23 biomes at origin
+# (the remaining 2, MushroomIsland + MushroomIslandShore, are covered by targeted-cases.txt).
+region -4 4 -4 4 load -6 6 -6 6
+m111 17320110707
+gen-3 -3924399599557599251
+gen-5 -4747530612147631737
+gen-8 -2495845776208735736
+gen-10 8566926487453650769
+gen-14 -6712885583999897630
+gen-15 -4734526104465757674
+gen-16 -2638536691077511617
+gen-20 911904334172579114
+gen-30 -6170804135334894657

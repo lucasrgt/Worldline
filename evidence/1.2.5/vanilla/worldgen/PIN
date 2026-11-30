@@ -1,0 +1,20 @@
+schema=2
+game=1.2.5
+variant=vanilla
+domain=worldgen
+official.server.sha256=19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
+official.client.sha256=c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1
+mapped.twin=retromcp-1.2.5
+jdk=temurin-21.0.13+9
+evidence.sha256=33ff01532966283c7ae21362c43de1d9192b07ea4b3d26727cad53c261f98e72
+inputs=1.2.5 terrain oracle suites (seeds.txt, real-start-seeds.txt, targeted-cases.txt)
+twins=official,mapped
+divergence=0
+# JaCoCo 0.8.12 over the mapped 1.2.5 twin across 153 worldgen classes (43 runs); see docs/TERRAIN_ORACLE.md.
+coverage.mapped.lines=6247/6563
+coverage.mapped.branches=3753/4173
+coverage.mapped.instructions=48842/50273
+coverage.floor.mapped.lines=90
+coverage.floor.mapped.branches=85
+coverage.floor.mapped.instructions=94
+qualified.commit=095c0db9d
