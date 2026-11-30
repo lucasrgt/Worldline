@@ -1,0 +1,6 @@
+render-scene 1
+name gui-connect-failed
+world none
+graphics fancy
+gui-scale 2
+screen connect-failed

@@ -48,6 +48,26 @@ public final class RenderReflect {
     }
   }
 
+  public static void setLong(Object target, Class<?> owner, String name, long value) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      field.setLong(target, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot write long " + owner.getName() + "." + name, error);
+    }
+  }
+
+  public static void setBoolean(Object target, Class<?> owner, String name, boolean value) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      field.setBoolean(target, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot write bool " + owner.getName() + "." + name, error);
+    }
+  }
+
   public static Object get(Object target, Class<?> owner, String name) {
     try {
       Field field = owner.getDeclaredField(name);

@@ -117,4 +117,8 @@ public final class WorldlineGlBridge {
   public static native void glScissor(int x, int y, int width, int height);
   public static native void glTexParameterf(int target, int pname, float param);
   public static native void glTranslated(double x, double y, double z);
+  public static native void glGenQueries(int count, Buffer ids, int byteOffset);
+  public static native void glBeginQuery(int target, int id);
+  public static native void glEndQuery(int target);
+  public static native void glGetQueryObjectuiv(int id, int pname, Buffer params, int byteOffset);
 }

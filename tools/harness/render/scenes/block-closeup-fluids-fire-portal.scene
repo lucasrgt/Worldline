@@ -1,0 +1,47 @@
+render-scene 1
+name block-closeup-fluids-fire-portal
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.8 -0.5 0.0 20.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 15000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Nighttime close-up of flowing water, flowing lava, fire, and active Nether portal
+fill -6 63 2 6 63 10 1 0
+# Active obsidian Nether portal frame at center-back (x=-1..2, y=64..68, z=7)
+fill -1 64 7 2 68 7 49 0
+fill 0 65 7 1 67 7 90 0
+# Stepped flowing water channel on the left (x=-5..-2)
+fill -5 64 3 -2 64 6 4 0
+fill -4 64 4 -3 64 5 0 0
+block -4 65 6 4 0
+block -4 66 6 9 0
+block -4 65 5 8 1
+block -4 64 5 8 2
+block -3 64 5 8 3
+block -3 64 4 8 4
+# Stepped flowing lava channel on the right (x=2..5)
+fill 2 64 3 5 64 6 49 0
+fill 3 64 4 4 64 5 0 0
+block 4 65 6 49 0
+block 4 66 6 11 0
+block 4 65 5 10 1
+block 4 64 5 10 2
+block 3 64 5 10 3
+block 3 64 4 10 4
+# Netherrack braziers with active floor and side fire in foreground
+block -1 64 4 87 0
+block -1 65 4 51 0
+block 1 64 4 87 0
+block 1 65 4 51 0
+block 0 64 4 89 0

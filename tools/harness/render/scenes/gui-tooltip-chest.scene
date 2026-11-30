@@ -1,0 +1,25 @@
+render-scene 1
+name gui-tooltip-chest
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen chest
+mouse-gui 141 62
+health 20
+air 300
+hotbar 0 276 1 0
+hotbar 1 50 64 0
+chest-item 0 4 64 0
+chest-item 1 278 1 120
+chest-item 2 35 32 14
+chest-item 3 322 4 0
+chest-item 13 46 16 0
+chest-item 26 2256 1 0

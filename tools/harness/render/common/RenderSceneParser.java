@@ -95,8 +95,12 @@ public final class RenderSceneParser {
       case "player-in-world" -> parsePlayerInWorld(scene, parts, file, lineNo);
       case "other-player" -> parseOtherPlayer(scene, parts, file, lineNo);
       case "event" -> parseEvent(scene, parts, file, lineNo);
-      default -> throw new IllegalArgumentException(
-          file + ":" + lineNo + ": unknown directive: " + key);
+      default -> {
+        if (!RenderSceneExtras.parse(scene, key, parts, line, file, lineNo)) {
+          throw new IllegalArgumentException(
+              file + ":" + lineNo + ": unknown directive: " + key);
+        }
+      }
     }
   }
 

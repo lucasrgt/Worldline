@@ -1,0 +1,7 @@
+render-scene 1
+name gui-multiplayer
+world none
+graphics fancy
+gui-scale 2
+last-server play.example.invalid_25565
+screen multiplayer

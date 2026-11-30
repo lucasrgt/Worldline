@@ -1,0 +1,32 @@
+render-scene 1
+name entity-hurt-effects
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.2 -1.2 0.0 15.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 1
+health 16
+air 300
+hurt-time 7 35.0
+
+# Stage testing player hurt tilt, mob GL_EQUAL hurt flash, creeper charge/flash, and misc Render*
+fill -7 63 1 7 63 12 43 0
+mob Zombie -4.2 64.0 4.0 165.0 hurt=7
+mob Pig -2.4 64.0 4.0 175.0 hurt=7,saddle=1
+mob Spider -0.4 64.0 4.2 180.0 hurt=7
+mob Skeleton 1.8 64.0 4.0 -165.0 death=10
+mob Creeper 3.8 64.0 4.0 -150.0 powered=1,ignited=20
+mob Giant 0.5 64.0 10.5 180.0
+tnt -3.2 64.5 6.8 18
+falling 12 -1.4 65.0 6.8
+projectile snowball 0.6 65.2 6.5
+projectile fireball 2.4 65.2 6.5
+projectile lightning 4.5 64.0 8.5

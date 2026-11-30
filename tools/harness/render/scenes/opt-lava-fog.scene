@@ -1,0 +1,27 @@
+render-scene 1
+name opt-lava-fog
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 5.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 14000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 0
+health 12
+air 300
+fire 40
+held 0
+hotbar 0 278 1 0
+
+# Obsidian basin filled with still lava submerging camera eye + nearby glowstone wall
+fill -4 63 -4 4 66 5 49 0
+fill -3 64 -3 3 66 4 11 0
+block 0 65 2 89 0
+block -1 65 2 87 0
+block 1 65 2 87 0

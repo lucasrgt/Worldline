@@ -1,0 +1,28 @@
+render-scene 1
+name gui-tooltip-inventory
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen inventory
+mouse-gui 141 129
+health 18
+air 300
+armor 310 311 312 313
+held 0
+hotbar 0 276 1 0
+hotbar 1 278 1 250
+hotbar 2 50 64 0
+hotbar 3 4 64 0
+inv 9 5 64 0
+inv 10 35 16 14
+inv 11 35 16 11
+inv 14 331 48 0
+inv 18 263 64 0

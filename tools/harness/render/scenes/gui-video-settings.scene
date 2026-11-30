@@ -1,0 +1,7 @@
+render-scene 1
+name gui-video-settings
+world none
+graphics fancy
+render-distance 1
+gui-scale 2
+screen video-settings

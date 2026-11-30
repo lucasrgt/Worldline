@@ -346,3 +346,41 @@ JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glTranslat
     JNIEnv *e, jclass c, jdouble x, jdouble y, jdouble z) {
   (void)e; (void)c; glTranslated(x, y, z);
 }
+
+typedef void (*PFN_GEN_QUERIES)(GLsizei, GLuint *);
+typedef void (*PFN_BEGIN_QUERY)(GLenum, GLuint);
+typedef void (*PFN_END_QUERY)(GLenum);
+typedef void (*PFN_GET_QUERY_UIV)(GLuint, GLenum, GLuint *);
+
+JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glGenQueries(
+    JNIEnv *e, jclass c, jint n, jobject b, jint off) {
+  (void)c;
+  PFN_GEN_QUERIES fn = (PFN_GEN_QUERIES)eglGetProcAddress("glGenQueries");
+  if (fn) {
+    fn((GLsizei)n, (GLuint *)buf_ptr_mut(e, b, off));
+  }
+}
+JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glBeginQuery(
+    JNIEnv *e, jclass c, jint target, jint id) {
+  (void)e; (void)c;
+  PFN_BEGIN_QUERY fn = (PFN_BEGIN_QUERY)eglGetProcAddress("glBeginQuery");
+  if (fn) {
+    fn((GLenum)target, (GLuint)id);
+  }
+}
+JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glEndQuery(
+    JNIEnv *e, jclass c, jint target) {
+  (void)e; (void)c;
+  PFN_END_QUERY fn = (PFN_END_QUERY)eglGetProcAddress("glEndQuery");
+  if (fn) {
+    fn((GLenum)target);
+  }
+}
+JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glGetQueryObjectuiv(
+    JNIEnv *e, jclass c, jint id, jint pname, jobject b, jint off) {
+  (void)c;
+  PFN_GET_QUERY_UIV fn = (PFN_GET_QUERY_UIV)eglGetProcAddress("glGetQueryObjectuiv");
+  if (fn) {
+    fn((GLuint)id, (GLenum)pname, (GLuint *)buf_ptr_mut(e, b, off));
+  }
+}

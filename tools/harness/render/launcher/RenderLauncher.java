@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Locale;
@@ -25,9 +26,9 @@ public final class RenderLauncher extends URLClassLoader {
   }
 
   public static void main(String[] arguments) throws Exception {
-    if (arguments.length < 7) {
+    if (arguments.length < 6) {
       throw new IllegalArgumentException(
-          "usage: RenderLauncher NATIVE_SO CP MAIN OUT_DIR DUMP_DIR JAR_SHA SCENE...");
+          "usage: RenderLauncher NATIVE_SO CP MAIN ...");
     }
     Locale.setDefault(Locale.US);
     TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
@@ -38,13 +39,37 @@ public final class RenderLauncher extends URLClassLoader {
       urls[i] = Path.of(entries[i]).toUri().toURL();
     }
     String mainClass = arguments[2];
+    ClassLoader parent = RenderLauncher.class.getClassLoader();
+    if ("--options".equals(arguments[3])) {
+      runOptions(urls, parent, mainClass, arguments[4], arguments[5], arguments[6]);
+      return;
+    }
+    if (arguments.length < 7) {
+      throw new IllegalArgumentException(
+          "usage: RenderLauncher NATIVE_SO CP MAIN OUT_DIR DUMP_DIR JAR_SHA SCENE...");
+    }
     String outDir = arguments[3];
     String dumpDir = arguments[4];
     String jarSha = arguments[5];
     String[] scenes = Arrays.copyOfRange(arguments, 6, arguments.length);
-    ClassLoader parent = RenderLauncher.class.getClassLoader();
     for (String scenePath : scenes) {
       runOneScene(urls, parent, mainClass, scenePath, outDir, dumpDir, jarSha);
+    }
+  }
+
+  private static void runOptions(URL[] urls, ClassLoader parent, String mainClass,
+      String mode, String runDir, String outDir) throws Exception {
+    long ctx = WorldlineGlBridge.createContext(WIDTH, HEIGHT);
+    try (RenderLauncher loader = new RenderLauncher(urls, parent)) {
+      Thread.currentThread().setContextClassLoader(loader);
+      Class<?> entry = loader.loadClass(mainClass);
+      Method run = entry.getMethod("runOptions", String.class, String.class, String.class);
+      run.invoke(null, mode, runDir, outDir);
+    } finally {
+      Thread.currentThread().setContextClassLoader(parent);
+      WorldlineGlBridge.destroyContext(ctx);
+      stopTimerHackThreads();
+      System.gc();
     }
   }
 
@@ -106,11 +131,27 @@ public final class RenderLauncher extends URLClassLoader {
       ByteArrayOutputStream out = new ByteArrayOutputStream();
       in.transferTo(out);
       byte[] raw = out.toByteArray();
-      byte[] code = own(name) ? raw : RenderRewriter.rewrite(raw);
+      boolean isOwn = own(name);
+      byte[] code = isOwn ? raw : RenderRewriter.rewrite(raw);
+      dumpClass(path, code, isOwn);
       return defineClass(name, code, 0, code.length);
     } catch (IOException error) {
       throw new ClassNotFoundException(name, error);
     }
+  }
+
+  /** With {@code -Drender.dump=DIR}, writes rewritten game classes once for JaCoCo matching. */
+  private static void dumpClass(String path, byte[] code, boolean isOwn) throws IOException {
+    String directory = System.getProperty("render.dump");
+    if (directory == null || isOwn) {
+      return;
+    }
+    Path target = Path.of(directory, path);
+    if (Files.exists(target)) {
+      return;
+    }
+    Files.createDirectories(target.getParent());
+    Files.write(target, code);
   }
 
   private static boolean delegatesToParent(String name) {
@@ -122,6 +163,7 @@ public final class RenderLauncher extends URLClassLoader {
         || name.startsWith("org.w3c.")
         || name.startsWith("org.xml.")
         || name.startsWith("org.ietf.")
+        || name.startsWith("org.jacoco.")
         || name.startsWith("worldline.render.bridge.");
   }
 
@@ -135,6 +177,7 @@ public final class RenderLauncher extends URLClassLoader {
         && (name.startsWith("Render")
             || name.startsWith("Mapped")
             || name.startsWith("Official")
+            || name.startsWith("Procedural")
             || name.equals("HexDigest"));
   }
 }

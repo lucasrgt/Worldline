@@ -453,3 +453,28 @@ start against 4 fresh JVM processes (2 mapped + 2 official) by
 | `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (7 identical, 5 diff, incl. `SizeOnDisk 241664 -> 16384`) | `dc25208f146a5572419754962daee676dd8a98a3f396bb25120eefea24281e29` |
 | `index.txt` | all | `saves-index 1` manifest of all cases, `save-path=` tags, and SHA-256 hashes | `0f73ed1528d9daaa8575d000cb93e12298f412ad5471843829046bb51c643589` |
 | `schemas/*.schema` | all | 17 value-free `saves-schema 1` specifications (unchanged from `625b903e7`) | Verified byte-for-byte across 4 processes |
+
+## Client `options.txt` persistence
+
+World saves above exercise the dedicated server persistence stack. Client configuration
+persistence (`options.txt`, written and parsed by `net.minecraft.src.GameSettings` / `kv`) is
+verified by the client twin harness under `tools/harness/render/`:
+
+```text
+java -Xmx1g tools/harness/render/RenderOracle.java options-verify
+```
+
+It runs 4 separate fresh windowless JVMs (`official-save`, `official-reload`, `mapped-save`,
+`mapped-reload`), mutates all 15 persisted options and all 10 key bindings through the real
+`GameSettings` setters, saves `options.txt`, reloads it in a cold JVM, re-saves to confirm
+round-trip byte idempotency, and checks against the frozen evidence under
+`tools/harness/render/evidence/`:
+
+- `client-options.txt`: exact 25-line `options.txt` (`sha256=18dd0e4b6f279e8edc458512c4a4cd00a2a4932b41964c869c69ebf22ed8063f`).
+- `client-options.schema`: `client-options-schema 1` documenting exact key order, types, defaults,
+  valid ranges, `lastServer` colon-to-underscore encoding, and non-persisted runtime flags
+  (`hideGUI`, `thirdPersonView`, `showDebugInfo`, `smoothCamera`).
+- `client-options.evidence`: 4/4 twin match digest (`reloaded_state_sha256=cfe96d79052482c9570e4b791799d9bf6fd59e506adc25976f12a6664222566f`).
+
+See [RENDER_ORACLE.md](RENDER_ORACLE.md) for the full schema breakdown and JaCoCo coverage
+(`GameSettings` `93.8%` lines, `88.5%` branches).

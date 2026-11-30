@@ -1,0 +1,8 @@
+render-scene 1
+name gui-rename-world
+world none
+graphics fancy
+gui-scale 2
+seed-save world-alpha 1310040000000 2097152 19132 Worldline Alpha
+rename-folder world-alpha
+screen rename-world

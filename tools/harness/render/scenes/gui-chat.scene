@@ -1,0 +1,19 @@
+render-scene 1
+name gui-chat
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen chat
+health 20
+air 300
+chat-msg <Steve> Building at spawn
+chat-msg <Worldline> Beta 1.7.3 chat test
+chat-input Hello Beta 1.7.3

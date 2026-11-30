@@ -1,0 +1,52 @@
+render-scene 1
+name block-closeup-doors-beds-rails
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.8 -0.2 0.0 26.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Close-up of wooden & iron doors (closed/open), beds, and straight/curved/sloped/powered rails
+fill -5 63 2 5 63 9 43 0
+# Doors (z=4): wood closed, wood open, iron closed, iron open
+block -4 64 4 64 1
+block -4 65 4 64 9
+block -2 64 4 64 5
+block -2 65 4 64 13
+block 0 64 4 71 1
+block 0 65 4 71 9
+block 2 64 4 71 5
+block 2 65 4 71 13
+# Beds (z=6): horizontal and perpendicular orientations (foot + head)
+block -4 64 6 26 1
+block -3 64 6 26 9
+block -1 64 6 26 0
+block -1 64 7 26 8
+block 1 64 6 26 3
+block 2 64 6 26 11
+# Rails (z=3 & sloped ramp at z=5..7): straight, curve, powered (lit & unlit), detector, ascending
+block -4 64 3 66 1
+block -3 64 3 66 1
+block -2 64 3 66 6
+block -2 64 2 66 0
+block -1 64 3 27 9
+block 0 64 3 27 1
+block 1 64 3 28 1
+block 2 64 3 66 1
+block 3 64 3 66 2
+block 4 64 3 1 0
+block 4 65 3 66 1
+# Redstone dust + repeater + lever
+block 3 64 6 55 15
+block 4 64 6 94 1
+block 4 64 7 69 5

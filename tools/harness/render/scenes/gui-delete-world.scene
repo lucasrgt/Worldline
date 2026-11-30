@@ -1,0 +1,6 @@
+render-scene 1
+name gui-delete-world
+world none
+graphics fancy
+gui-scale 2
+screen delete-world
