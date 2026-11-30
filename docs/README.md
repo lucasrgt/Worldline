@@ -21,6 +21,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Oracle interface](reference/oracle-interface.md)
 - [Gate CLI](reference/gate.md)
 - [External-server conformance](reference/external-conformance.md)
+- [Subsystem census](reference/subsystem-census.md)
 - [Server lockstep](SERVER_LOCKSTEP.md): `lockstep-script 1` and `lockstep-trace 1`
 - [Terrain oracle](TERRAIN_ORACLE.md): `terrain-trace 1`
 - [Saves oracle](SAVES_ORACLE.md): `saves-digest 1` and `saves-schema 1`
