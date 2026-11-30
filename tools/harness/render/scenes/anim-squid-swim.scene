@@ -1,0 +1,31 @@
+render-scene 2
+name anim-squid-swim
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.6 2.0 0.0 4.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=40 step=2 partials=0.0,0.5
+
+# Bright white-wool and glowstone underwater basin with camera submerged for unobstructed squid view
+fill -5 63 0 5 63 9 35 0
+fill -4 63 2 4 63 8 89 0
+fill -5 64 9 5 69 9 35 0
+fill -4 65 9 4 68 9 89 0
+fill -5 64 0 -5 69 9 35 0
+fill 5 64 0 5 69 9 35 0
+fill -5 64 0 5 69 0 35 0
+fill -4 64 1 4 69 8 9 0
+
+# Squid swimming and pulsing tentacles right in front of the underwater camera
+mob Squid 0.5 66.0 5.2 180.0

@@ -31,5 +31,13 @@ public interface RenderGame {
 
   void renderFrame(RenderScene scene) throws Exception;
 
+  void prepareRender(RenderScene scene) throws Exception;
+
+  void applyEvent(RenderScene scene, RenderScene.EventOp event) throws Exception;
+
+  void advanceTick(RenderScene scene) throws Exception;
+
+  void renderPartial(float partialTicks) throws Exception;
+
   void shutdown();
 }

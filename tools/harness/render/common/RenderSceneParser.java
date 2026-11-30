@@ -2,9 +2,13 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 
-/** Parses {@code render-scene 1} text scripts into {@link RenderScene} instances. */
+/**
+ * Parses {@code render-scene 1} and {@code render-scene 2} text scripts into {@link RenderScene}
+ * instances.
+ */
 public final class RenderSceneParser {
   private RenderSceneParser() {
   }
@@ -21,9 +25,14 @@ public final class RenderSceneParser {
         continue;
       }
       if (!headerSeen) {
-        if (!"render-scene 1".equals(trimmed)) {
+        if ("render-scene 1".equals(trimmed)) {
+          scene.formatVersion = 1;
+        } else if ("render-scene 2".equals(trimmed)) {
+          scene.formatVersion = 2;
+        } else {
           throw new IllegalArgumentException(
-              file + ":" + lineNo + ": expected 'render-scene 1', got: " + trimmed);
+              file + ":" + lineNo + ": expected 'render-scene 1' or 'render-scene 2', got: "
+                  + trimmed);
         }
         headerSeen = true;
         continue;
@@ -32,6 +41,9 @@ public final class RenderSceneParser {
     }
     if (!headerSeen || scene.name.isEmpty()) {
       throw new IllegalArgumentException(file + ": missing header or scene name");
+    }
+    if (scene.formatVersion == 2 && !scene.isSequence()) {
+      throw new IllegalArgumentException(file + ": render-scene 2 requires a 'sequence' directive");
     }
     return scene;
   }
@@ -79,9 +91,87 @@ public final class RenderSceneParser {
       case "boat" -> parseBoat(scene, parts, file, lineNo);
       case "arrow" -> parseArrow(scene, parts, file, lineNo);
       case "painting" -> parsePainting(scene, parts, file, lineNo);
+      case "sequence" -> parseSequence(scene, parts, file, lineNo);
+      case "player-in-world" -> parsePlayerInWorld(scene, parts, file, lineNo);
+      case "other-player" -> parseOtherPlayer(scene, parts, file, lineNo);
+      case "event" -> parseEvent(scene, parts, file, lineNo);
       default -> throw new IllegalArgumentException(
           file + ":" + lineNo + ": unknown directive: " + key);
     }
+  }
+
+  private static void requireV2(RenderScene scene, String directive, Path file, int lineNo) {
+    if (scene.formatVersion < 2) {
+      throw new IllegalArgumentException(
+          file + ":" + lineNo + ": '" + directive + "' requires 'render-scene 2'");
+    }
+  }
+
+  private static void parseSequence(RenderScene scene, String[] p, Path file, int lineNo) {
+    requireV2(scene, "sequence", file, lineNo);
+    int ticks = 0;
+    int step = 1;
+    float[] partials = new float[] {0.0F};
+    for (int i = 1; i < p.length; i++) {
+      String[] kv = p[i].split("=", 2);
+      if (kv.length != 2) {
+        throw new IllegalArgumentException(file + ":" + lineNo + ": bad sequence arg: " + p[i]);
+      }
+      switch (kv[0]) {
+        case "ticks" -> ticks = Integer.parseInt(kv[1]);
+        case "step" -> step = Integer.parseInt(kv[1]);
+        case "partials" -> partials = parsePartials(kv[1], file, lineNo);
+        default -> throw new IllegalArgumentException(
+            file + ":" + lineNo + ": unknown sequence option: " + kv[0]);
+      }
+    }
+    if (ticks <= 0 || step <= 0 || partials.length == 0) {
+      throw new IllegalArgumentException(file + ":" + lineNo + ": invalid sequence parameters");
+    }
+    scene.seqTicks = ticks;
+    scene.seqStep = step;
+    scene.seqPartials = partials;
+  }
+
+  private static float[] parsePartials(String spec, Path file, int lineNo) {
+    String[] items = spec.split(",");
+    float[] out = new float[items.length];
+    for (int i = 0; i < items.length; i++) {
+      float v = Float.parseFloat(items[i]);
+      if (v < 0.0F || v > 1.0F) {
+        throw new IllegalArgumentException(
+            file + ":" + lineNo + ": partialTick out of [0,1]: " + v);
+      }
+      out[i] = v;
+    }
+    return out;
+  }
+
+  private static void parsePlayerInWorld(RenderScene scene, String[] p, Path file, int lineNo) {
+    requireV2(scene, "player-in-world", file, lineNo);
+    scene.playerInWorld = Integer.parseInt(arg(p, 1, file, lineNo)) != 0;
+  }
+
+  private static void parseOtherPlayer(RenderScene scene, String[] p, Path file, int lineNo) {
+    requireV2(scene, "other-player", file, lineNo);
+    String username = arg(p, 1, file, lineNo);
+    double x = Double.parseDouble(arg(p, 2, file, lineNo));
+    double y = Double.parseDouble(arg(p, 3, file, lineNo));
+    double z = Double.parseDouble(arg(p, 4, file, lineNo));
+    float yaw = Float.parseFloat(arg(p, 5, file, lineNo));
+    int heldId = 0;
+    if (p.length > 6 && p[6].startsWith("held=")) {
+      heldId = Integer.parseInt(p[6].substring("held=".length()));
+    }
+    scene.otherPlayers.add(new RenderScene.OtherPlayerOp(username, x, y, z, yaw, heldId));
+  }
+
+  private static void parseEvent(RenderScene scene, String[] p, Path file, int lineNo) {
+    requireV2(scene, "event", file, lineNo);
+    int tick = Integer.parseInt(arg(p, 1, file, lineNo));
+    String action = arg(p, 2, file, lineNo);
+    String[] args = p.length > 3 ? Arrays.copyOfRange(p, 3, p.length) : new String[0];
+    scene.events.add(new RenderScene.EventOp(tick, action, args));
   }
 
   private static void parseCamera(RenderScene scene, String[] p, Path file, int lineNo) {

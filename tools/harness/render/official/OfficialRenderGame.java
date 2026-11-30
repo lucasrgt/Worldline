@@ -1,5 +1,6 @@
 import java.io.File;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
@@ -19,6 +20,7 @@ final class OfficialRenderGame implements RenderGame {
 
   Minecraft mc;
   fd world;
+  List<sn> tracked = List.of();
 
   @Override
   public Map<String, String> randomRoles() {
@@ -93,7 +95,7 @@ final class OfficialRenderGame implements RenderGame {
 
   @Override
   public void spawnEntities(RenderScene scene) {
-    OfficialRenderEntities.spawnAll(world, scene);
+    tracked = OfficialRenderEntities.spawnAll(world, scene);
   }
 
   @Override
@@ -114,6 +116,12 @@ final class OfficialRenderGame implements RenderGame {
 
   @Override
   public void renderFrame(RenderScene scene) {
+    prepareRender(scene);
+    mc.t.b(scene.partialTicks);
+  }
+
+  @Override
+  public void prepareRender(RenderScene scene) {
     if (world != null) {
       uu.L.a(scene.fancy);
       mc.g.a(world);
@@ -133,7 +141,38 @@ final class OfficialRenderGame implements RenderGame {
     } else {
       mc.p.a();
     }
-    mc.t.b(scene.partialTicks);
+  }
+
+  @Override
+  public void applyEvent(RenderScene scene, RenderScene.EventOp event) {
+    OfficialRenderEvents.apply(mc, world, tracked, event);
+  }
+
+  @Override
+  public void advanceTick(RenderScene scene) {
+    RenderClock.advanceTick();
+    if (world == null) {
+      mc.p.a();
+      return;
+    }
+    mc.p.a();
+    mc.t.a();
+    mc.g.d();
+    world.g();
+    if (mc.h != null && mc.h.aa > 0) {
+      mc.h.aa--;
+    }
+    world.a(false, false);
+    world.l();
+    mc.j.a();
+    while (!mc.g.a(mc.i, false)) {
+      // Rebuild any chunks dirtied during the tick deterministically.
+    }
+  }
+
+  @Override
+  public void renderPartial(float partialTicks) {
+    mc.t.b(partialTicks);
   }
 
   @Override
