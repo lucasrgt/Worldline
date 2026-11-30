@@ -1,6 +1,6 @@
 saves-roundtrip-diff 1
-before scripted-world
-after roundtrip-reload
+before scripted-world save-path=save-all
+after roundtrip-reload save-path=save-all
 file-identical DIM-1/region/r.-1.-1.mcr category=region
 file-identical DIM-1/region/r.-1.0.mcr category=region
 file-identical DIM-1/region/r.0.-1.mcr category=region

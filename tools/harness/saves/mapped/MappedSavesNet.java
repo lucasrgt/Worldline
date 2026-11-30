@@ -1,9 +1,12 @@
+import java.util.ArrayList;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.src.NetServerHandler;
+import net.minecraft.src.NetworkListenThread;
 import net.minecraft.src.Packet;
 
 /**
- * Packet sink standing in for scripted players' network handlers. Allocated without a constructor
- * (SavesSeeds.allocate) so no socket or network thread is ever opened.
+ * Socketless network sinks for the mapped twin. Allocates NetServerHandler and
+ * NetworkListenThread without running constructors so no sockets or listener threads are opened.
  */
 final class MappedSavesNet extends NetServerHandler {
   private MappedSavesNet() {
@@ -12,6 +15,16 @@ final class MappedSavesNet extends NetServerHandler {
 
   static MappedSavesNet create() {
     return SavesSeeds.allocate(MappedSavesNet.class);
+  }
+
+  static NetworkListenThread createListenSink(MinecraftServer server) {
+    NetworkListenThread listen = SavesSeeds.allocate(NetworkListenThread.class);
+    listen.mcServer = server;
+    SavesSeeds.writeObject(listen, NetworkListenThread.class, "pendingConnections",
+        new ArrayList<Object>());
+    SavesSeeds.writeObject(listen, NetworkListenThread.class, "playerList",
+        new ArrayList<Object>());
+    return listen;
   }
 
   @Override

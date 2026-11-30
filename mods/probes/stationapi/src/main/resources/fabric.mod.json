@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "worldline",
+  "version": "1.0.0",
+  "name": "Worldline StationAPI Probe",
+  "description": "First-party deterministic Worldline probe exercising StationAPI Beta 1.7.3 hooks.",
+  "authors": [
+    "Worldline"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "stationapi:event_bus": [
+      "worldline.probe.stationapi.WorldlineProbeMod"
+    ],
+    "stationapi:event_bus_server": [
+      "worldline.probe.stationapi.WorldlineProbeServerListener"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "1.0.0-beta.7.3",
+    "stationapi": ">=2.0.0-alpha.6.5"
+  }
+}

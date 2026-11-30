@@ -41,20 +41,44 @@ final class SavesEvidence {
     return base;
   }
 
-  static void freeze(Path root, Path evidenceDir, List<String> cases, Map<String, String> digests,
-      String roundTripDiff, Map<String, String> schemas) throws IOException {
+  static String renderIndex(List<SavesRunner.CaseSpec> cases, Map<String, String> digests,
+      Map<String, String> diffs) {
+    List<String> lines = new ArrayList<>();
+    lines.add("saves-index 1");
+    for (SavesRunner.CaseSpec spec : cases) {
+      lines.add("case " + spec.name() + " save-path=" + spec.savePath()
+          + " digest_sha256=" + sha256(digests.get(spec.name())));
+    }
+    for (Map.Entry<String, String> entry : diffs.entrySet()) {
+      String pathTag = entry.getKey().contains("-stop") ? "stop" : "save-all";
+      lines.add("diff " + entry.getKey() + " save-path=" + pathTag
+          + " sha256=" + sha256(entry.getValue()));
+    }
+    return String.join("\n", lines) + "\n";
+  }
+
+  static void freeze(Path root, Path evidenceDir, List<SavesRunner.CaseSpec> cases,
+      Map<String, String> digests, Map<String, String> diffs, Map<String, String> schemas)
+      throws IOException {
     Path schemasDir = evidenceDir.resolve("schemas");
     deleteTree(schemasDir);
     Files.createDirectories(schemasDir);
-    for (String caseName : cases) {
-      String text = digests.get(caseName);
-      Files.writeString(evidenceDir.resolve(caseName + ".digest"), text, StandardCharsets.UTF_8);
-      System.out.println("  froze " + caseName + ": 4 processes MATCH, sha256 " + sha256(text));
+    for (SavesRunner.CaseSpec spec : cases) {
+      String text = digests.get(spec.name());
+      Files.writeString(evidenceDir.resolve(spec.name() + ".digest"), text,
+          StandardCharsets.UTF_8);
+      System.out.println("  froze " + spec.name() + " [save-path=" + spec.savePath()
+          + "]: 4 processes MATCH, sha256 " + sha256(text));
     }
-    Files.writeString(evidenceDir.resolve("roundtrip-diff.txt"), roundTripDiff,
-        StandardCharsets.UTF_8);
-    System.out.println("  froze roundtrip-diff.txt: 4 processes MATCH, sha256 "
-        + sha256(roundTripDiff));
+    for (Map.Entry<String, String> entry : diffs.entrySet()) {
+      Files.writeString(evidenceDir.resolve(entry.getKey()), entry.getValue(),
+          StandardCharsets.UTF_8);
+      System.out.println("  froze " + entry.getKey() + ": 4 processes MATCH, sha256 "
+          + sha256(entry.getValue()));
+    }
+    String indexText = renderIndex(cases, digests, diffs);
+    Files.writeString(evidenceDir.resolve("index.txt"), indexText, StandardCharsets.UTF_8);
+    System.out.println("  froze index.txt: sha256 " + sha256(indexText));
     for (Map.Entry<String, String> entry : schemas.entrySet()) {
       Files.writeString(schemasDir.resolve(entry.getKey()), entry.getValue(),
           StandardCharsets.UTF_8);
@@ -63,28 +87,41 @@ final class SavesEvidence {
         + root.relativize(schemasDir));
   }
 
-  static void verify(Path evidenceDir, List<String> cases, Map<String, String> digests,
-      String roundTripDiff, Map<String, String> schemas) throws IOException {
-    for (String caseName : cases) {
-      Path frozen = evidenceDir.resolve(caseName + ".digest");
+  static void verify(Path evidenceDir, List<SavesRunner.CaseSpec> cases,
+      Map<String, String> digests, Map<String, String> diffs, Map<String, String> schemas)
+      throws IOException {
+    for (SavesRunner.CaseSpec spec : cases) {
+      Path frozen = evidenceDir.resolve(spec.name() + ".digest");
       requireFile(frozen);
       String expected = Files.readString(frozen, StandardCharsets.UTF_8);
-      String actual = digests.get(caseName);
+      String actual = digests.get(spec.name());
       if (!expected.equals(actual)) {
-        throw new IllegalStateException(caseName + " diverged from frozen digest ("
+        throw new IllegalStateException(spec.name() + " diverged from frozen digest ("
             + firstDifference(expected, actual) + ")");
       }
-      System.out.println("  " + caseName + ": 4 processes MATCH, frozen sha256 " + sha256(actual));
+      System.out.println("  " + spec.name() + " [save-path=" + spec.savePath()
+          + "]: 4 processes MATCH, frozen sha256 " + sha256(actual));
     }
-    Path diffFile = evidenceDir.resolve("roundtrip-diff.txt");
-    requireFile(diffFile);
-    String expectedDiff = Files.readString(diffFile, StandardCharsets.UTF_8);
-    if (!expectedDiff.equals(roundTripDiff)) {
-      throw new IllegalStateException("roundtrip-diff.txt diverged ("
-          + firstDifference(expectedDiff, roundTripDiff) + ")");
+    for (Map.Entry<String, String> entry : diffs.entrySet()) {
+      Path diffFile = evidenceDir.resolve(entry.getKey());
+      requireFile(diffFile);
+      String expectedDiff = Files.readString(diffFile, StandardCharsets.UTF_8);
+      if (!expectedDiff.equals(entry.getValue())) {
+        throw new IllegalStateException(entry.getKey() + " diverged ("
+            + firstDifference(expectedDiff, entry.getValue()) + ")");
+      }
+      System.out.println("  " + entry.getKey() + ": 4 processes MATCH, frozen sha256 "
+          + sha256(entry.getValue()));
     }
-    System.out.println("  roundtrip-diff: 4 processes MATCH, frozen sha256 "
-        + sha256(roundTripDiff));
+    Path indexFile = evidenceDir.resolve("index.txt");
+    requireFile(indexFile);
+    String expectedIndex = Files.readString(indexFile, StandardCharsets.UTF_8);
+    String actualIndex = renderIndex(cases, digests, diffs);
+    if (!expectedIndex.equals(actualIndex)) {
+      throw new IllegalStateException("index.txt diverged ("
+          + firstDifference(expectedIndex, actualIndex) + ")");
+    }
+    System.out.println("  index.txt: frozen sha256 " + sha256(actualIndex));
 
     Path schemasDir = evidenceDir.resolve("schemas");
     List<String> existing;

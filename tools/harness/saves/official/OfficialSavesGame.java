@@ -13,10 +13,12 @@ final class OfficialSavesGame implements SavesGame {
   private dp nether; // WorldServerMulti
 
   @Override
-  public void create(File runDirectory, long worldSeed, boolean withNether) {
+  public void create(File runDirectory, long worldSeed) {
     server = new MinecraftServer();
+    SavesSeeds.writeObject(server, MinecraftServer.class, "p", new mc(server)); // commandHandler
     server.d = new ky(new File(runDirectory, "server.properties")); // propertyManagerObj
     server.m = true; // spawnPeacefulMobs
+    server.c = OfficialSavesNet.createListenSink(server); // networkServer
     server.f = new fc(server); // configManager
     server.k[0] = new nl(server, 0); // entityTracker
     server.k[1] = new nl(server, -1);
@@ -27,14 +29,13 @@ final class OfficialSavesGame implements SavesGame {
     overworld.a(new dm(server, overworld)); // addWorldAccess(WorldManager)
     overworld.q = 1; // difficultySetting
     overworld.a(false, false); // setAllowedSpawnTypes
-    if (withNether) {
-      nether = new eg(server, saveHandler, "world", -1, worldSeed, overworld); // WorldServerMulti
-      server.e[1] = nether;
-      nether.a(new dm(server, nether));
-      nether.q = 1;
-      nether.a(false, false);
-    }
     server.f.a(server.e); // setPlayerManager
+    nether = new eg(server, saveHandler, "world", -1, worldSeed, overworld); // WorldServerMulti
+    server.e[1] = nether;
+    nether.a(new dm(server, nether));
+    nether.q = 1;
+    nether.a(false, false);
+    server.f.a(server.e);
   }
 
   private dp world(int dimension) {
@@ -182,24 +183,17 @@ final class OfficialSavesGame implements SavesGame {
   }
 
   @Override
-  public void tick(boolean withNether) {
-    cz.a(); // AxisAlignedBB.clearBoundingBoxPool
-    ba.a(); // Vec3D.initialize
-    tickDimension(overworld);
-    if (withNether && nether != null) {
-      tickDimension(nether);
+  public void logoutPlayer(String username) {
+    dl player = server.f.i(username); // getPlayerEntity
+    if (player == null) {
+      throw new IllegalStateException("player not logged in: " + username);
     }
-    server.f.b(); // configManager.onTick
-    for (nl tracker : server.k) {
-      tracker.a(); // updateTrackedEntities
-    }
+    server.f.e(player); // playerLoggedOut
   }
 
-  private static void tickDimension(dp w) {
-    w.h(); // tick
-    while (w.f()) { // func_6156_d
-    }
-    w.e(); // updateEntities
+  @Override
+  public void tickServer() {
+    SavesSeeds.invokeNoArg(server, MinecraftServer.class, "h"); // doTick
   }
 
   @Override
@@ -218,18 +212,16 @@ final class OfficialSavesGame implements SavesGame {
   }
 
   @Override
-  public void savePlayers() {
-    server.f.d(); // savePlayerStates
+  public void runSaveAll() {
+    server.a("save-all", server); // addCommand
+    server.b(); // commandLineParser
   }
 
   @Override
-  public void saveDimension(int dimension, boolean fullSave) {
-    world(dimension).a(fullSave, null); // saveWorld
-  }
-
-  @Override
-  public void closeRegionFiles() {
-    kq.a(); // RegionFileCache.func_22122_a
+  public void stopServer() {
+    server.a("stop", server); // addCommand
+    server.b(); // commandLineParser
+    SavesSeeds.invokeNoArg(server, MinecraftServer.class, "g"); // stopServer
   }
 
   @Override
