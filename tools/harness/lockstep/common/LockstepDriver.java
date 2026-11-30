@@ -102,20 +102,13 @@ final class LockstepDriver {
     }
     worlds = new LockstepWorldInputs(game, script, spawn, netherSpawn, endSpawn);
     players = new LockstepPlayerInputs(game, clients, worlds, digging);
-    preload(spawn);
-    if (script.nether) {
-      game.select(-1);
-      preload(netherSpawn);
-      for (int dimension : game.extraDimensions()) {
+    for (int dimension : game.preloadDimensions(script)) {
+      if (dimension != 0)
         game.select(dimension);
-        preload(game.spawn());
-      }
-      game.select(0);
-    }
-    if (script.end) {
-      game.select(1);
-      preload(endSpawn);
-      game.select(0);
+      preload(dimension == 0 ? spawn : dimension == -1 ? netherSpawn
+          : dimension == 1 && endSpawn != null ? endSpawn : game.spawn());
+      if (dimension != 0)
+        game.select(0);
     }
     if (script.anchored && v2) {
       // the anchor is an op client like any other, accepted before the first tick

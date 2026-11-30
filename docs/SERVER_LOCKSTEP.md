@@ -959,10 +959,13 @@ execute unchanged and produce byte-identical traces and hashes.
   Nether (`-1`, `WorldServerMulti`) and The End (`1`, `WorldServerMulti`), each with its
   `WorldManager`, `difficultySetting`, allowed spawn types and `gameType`, followed by
   `ServerConfigurationManager.setPlayerManager`.
-- Preloads the real 196-block radius around each ticked dimension's spawn (625 chunks per ticked
-  dimension), draining `updatingLighting()` after each chunk.
+- Preloads the real 196-block radius around the overworld spawn only (625 chunks), draining
+  `updatingLighting()` after each chunk: the 1.2.5 `initWorld` preload loop is
+  `for (i = 0; i < 1; i++)`, unlike Beta 1.7.3, which also preloads the nether with allow-nether.
+  The Nether and the End load chunks only when the game asks for them.
 - Each tick mirrors `MinecraftServer.doTick` (`w()`): `AxisAlignedBB.clearBoundingBoxPool`,
-  `Vec3D.initialize`, then for each active dimension `Packet4UpdateTime` every 20 ticks,
+  `Vec3D.initialize`, then for the overworld, and for the Nether and the End with allow-nether
+  (`nether 1`), `Packet4UpdateTime` every 20 ticks,
   `WorldServer.tick()`, lighting drain and `updateEntities()`, followed by synchronous
   `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` (`dk.a.a()`), script world/client
   inputs, `NetworkListenThread.handleNetworkListenThread()`, `ServerConfigurationManager.onTick()`,
@@ -974,7 +977,8 @@ Version 4 extends version 2 with:
 
 - Required header keys `end-rand-seed`, `end-dist-seed`, and optional keys `end 0|1` (default 0),
   `structures 0|1` (default 1), `level-type default|flat|default_1_1` (default `default`),
-  `gamemode 0|1` (default 0), `difficulty 0..3` (default 1).
+  `gamemode 0|1` (default 0), `difficulty 0..3` (default 1). `end 1` adds the End's `w 1` lines;
+  the End ticks with `nether 1`, since allow-nether gates both worlds in `doTick`.
 - World inputs accept `dim=1` (End) in addition to `dim=-1` (Nether) and default Overworld (`0`).
 - Additional client ops over Protocol 29: `enchant P slot` (`Packet108EnchantItem`),
   `stop-use P` (`Packet14BlockDig` status 5 for charged bow release), `sprint P 0|1`
@@ -1021,7 +1025,7 @@ Auditing all 744 classes of `minecraft-1.2.5-server.jar` found 22 no-arg `new Ra
 ### Frozen 1.2.5 vanilla evidence
 
 Bound under `evidence/1.2.5/vanilla/server-simulation/PIN` (`schema=2`,
-`evidence.sha256=38a39e82c9487cf19eb6c2e162ce4ec1416e8791c7f92993e6f01b04cc91a867`) and registered
+`evidence.sha256=9569f197deaf41fb4182fba58678256fee66246fe7a7549213e797d5939ea9da`) and registered
 as `1.2.5/vanilla/server-simulation` in `evidence/manifest.properties`. Every case matches across
 all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 
@@ -1029,8 +1033,8 @@ all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 | --- | --- | --- |
 | `world-only` | Version 4. Mobs off, default Anvil 256-height worldgen with structures, 196-block preload (625 chunks), client anchor, 100 ticks | `a2c6e94d9858fccf6ee1cc0e3cb16452cfa4aaf9ac13999d751b87755706f881` |
 | `players-actions` | Version 4. Three Protocol 29 clients for 240 ticks: Anvil y=160/161 stone brick and lit redstone lamp, digging, crafting, `/xp` and enchanting table (`Packet108EnchantItem` + wire GZIP NBT enchanted sword), Swiftness and Splash Harming potions, brewing stand, cauldron, fence gate, bed, minecart, sign, `/gamemode 1` + `creative-slot`, sprinting/hunger exhaustion, 1.2.5 mobs, charged bow (`stop-use`), ender pearl, XP bottle, golden apple regeneration, `/kill` and respawn, rejected click, speed kick, logout | `bf11b79d49132e6563eefcf8b091d90807000164d250b753719a541019663afc` |
-| `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) preloaded and ticked for 220 ticks: Nether and End world inputs (Ghast, PigZombie, Blaze, LavaSlime, Enderman, Nether brick/fence/wart, End stone), obsidian portal travel via `Teleporter`, Nether digging/combat, `/kill` and Overworld respawn | `0009bc420dcc165ead0a6ed00d4f399072d8f72b6309d6f57582155b4113df8a` |
-| `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `f2342476984d2fe7ac9d73b13fdfdfcb646da5ac78f0dbdaaab9f2de6e7b8a30` |
+| `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) ticked for 220 ticks, only the Overworld preloaded: obsidian portal travel via `Teleporter` (tick 110), Nether world inputs once alice is there (Ghast, PigZombie, Blaze, LavaSlime, Nether brick/fence/wart), Nether digging/combat, `/kill` and Overworld respawn, End portal travel (tick 180, dragon and crystals spawn as the End loads) and End world inputs (Enderman, End stone) | `67bd372d1f84b01a0885a03e12797d2790ad54b7384d0b2a47209efab1cc1ec5` |
+| `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `4198869f4c9b20c2e5d4dd145fd73ffc7b412f0743f85ce433e06edcdaf454c1` |
 | `generated-12500002` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `7321144510d1c727ad4ed619b2ccdaaea6c980778a02ee37fcc904aa60a7b069` |
 | `generated-12500003` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `db0999c72fb4c61933118a3a16c9a4bd5294b72dc3222d6d59e88fbbac7b900a` |
 | `generated-12500004` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `dda1ca9d6590b8c0ede75c51cd1badfe2fe323842018c8fad9299ddcbec690d0` |
@@ -1045,32 +1049,32 @@ same `ServerLockstepSubsystems` exclusion rules as Beta 1.7.3 (extending `exclud
 
 | Run | Methods run | Lines | Branches | Simulation lines | Simulation branches |
 | --- | --- | --- | --- | --- | --- |
-| `generated-12500001` | 3137 / 5639 | 18953 / 35568 | 8756 / 21043 | 13419 / 23476 (57.2%) | 6895 / 15313 (45.0%) |
+| `generated-12500001` | 2951 / 5639 | 17271 / 35568 | 8035 / 21043 | 11934 / 23476 (50.8%) | 6246 / 15313 (40.8%) |
 | `generated-12500002` | 3143 / 5639 | 18552 / 35568 | 8527 / 21043 | 12903 / 23476 (55.0%) | 6593 / 15313 (43.1%) |
 | `generated-12500003` | 3214 / 5639 | 18622 / 35568 | 8804 / 21043 | 12616 / 23476 (53.7%) | 6723 / 15313 (43.9%) |
 | `generated-12500004` | 2828 / 5639 | 16708 / 35568 | 7798 / 21043 | 11395 / 23476 (48.5%) | 6001 / 15313 (39.2%) |
-| `nether` | 2583 / 5639 | 15896 / 35568 | 7228 / 21043 | 11108 / 23476 (47.3%) | 5773 / 15313 (37.7%) |
-| `players-actions` | 2980 / 5639 | 17131 / 35568 | 7848 / 21043 | 10909 / 23476 (46.5%) | 5628 / 15313 (36.8%) |
+| `nether` | 2605 / 5639 | 16063 / 35568 | 7347 / 21043 | 11256 / 23476 (47.9%) | 5880 / 15313 (38.4%) |
+| `players-actions` | 2980 / 5639 | 17133 / 35568 | 7853 / 21043 | 10909 / 23476 (46.5%) | 5628 / 15313 (36.8%) |
 | `world-only` | 1789 / 5639 | 10652 / 35568 | 4585 / 21043 | 7034 / 23476 (30.0%) | 3589 / 15313 (23.4%) |
-| aggregate (7 runs) | 3966 / 5639 | 24333 / 35568 (68.4%) | 12182 / 21043 (57.9%) | 17297 / 23476 (73.7%) | 9479 / 15313 (61.9%) |
+| aggregate (7 runs) | 3975 / 5639 | 24478 / 35568 (68.8%) | 12320 / 21043 (58.5%) | 17398 / 23476 (74.1%) | 9597 / 15313 (62.7%) |
 
 | Subsystem (1.2.5 aggregate) | Lines | Branches | Methods |
 | --- | --- | --- | --- |
-| block | 2942 / 4729 (62.2%) | 1772 / 3988 (44.4%) | 679 / 971 |
-| chunk | 6005 / 7272 (82.6%) | 3638 / 4689 (77.6%) | 630 / 752 |
-| entity | 6225 / 8832 (70.5%) | 2816 / 4830 (58.3%) | 1054 / 1408 |
+| block | 2984 / 4729 (63.1%) | 1846 / 3988 (46.3%) | 681 / 971 |
+| chunk | 6023 / 7272 (82.8%) | 3666 / 4689 (78.2%) | 630 / 752 |
+| entity | 6250 / 8832 (70.8%) | 2822 / 4830 (58.4%) | 1054 / 1408 |
 | excluded | 2252 / 5209 (43.2%) | 496 / 1442 (34.4%) | 488 / 1038 |
-| items | 2261 / 3713 (60.9%) | 980 / 2396 (40.9%) | 430 / 622 |
-| other | 1426 / 1860 (76.7%) | 638 / 1114 (57.3%) | 280 / 375 |
-| server | 1097 / 1310 (83.7%) | 589 / 778 (75.7%) | 107 / 126 |
-| simulation | 17297 / 23476 (73.7%) | 9479 / 15313 (61.9%) | 2661 / 3478 |
+| items | 2287 / 3713 (61.6%) | 995 / 2396 (41.5%) | 435 / 622 |
+| other | 1424 / 1860 (76.6%) | 632 / 1114 (56.7%) | 280 / 375 |
+| server | 1117 / 1310 (85.3%) | 600 / 778 (77.1%) | 107 / 126 |
+| simulation | 17398 / 23476 (74.1%) | 9597 / 15313 (62.7%) | 2665 / 3478 |
 | spawner | 123 / 136 (90.4%) | 100 / 110 (90.9%) | 7 / 8 |
-| world | 2002 / 2507 (79.9%) | 1153 / 1696 (68.0%) | 291 / 339 |
+| world | 2018 / 2507 (80.5%) | 1163 / 1696 (68.6%) | 293 / 339 |
 
-Largest uncovered 1.2.5 simulation classes (missed branches): `World` 302, `EntityMinecart` 198,
-`EntityPlayer` 196, `BlockRedstoneWire` 137, `BlockChest` 130, `BlockPistonBase` 117,
-`WorldGenBigMushroom` 114, `EntityDragon` 113, `BlockButton` 112, `EntityFishHook` 98, `Chunk` 92,
-`BlockRail` 91, `EntityLiving` 89, `Entity` 85, `EntityAnimal` 85.
+Largest uncovered 1.2.5 simulation classes (missed branches): `World` 300, `EntityMinecart` 199,
+`EntityPlayer` 197, `BlockChest` 130, `BlockRedstoneWire` 130, `BlockButton` 118, `BlockPistonBase`
+117, `WorldGenBigMushroom` 114, `EntityDragon` 99, `EntityFishHook` 98, `BlockRail` 91,
+`EntityLiving` 89, `Entity` 87, `EntityAnimal` 85, `EntityPainting` 84.
 
 ### Minecraft 1.2.5 Forge mod variants
 
@@ -1092,7 +1096,7 @@ draws and login handshake):
 | --- | --- |
 | `world-only` | `ceb0915e9ae7572f1c06a76a1d7798837cada114dd26095d5be1c542719bed07` |
 | `players-actions` | `ef20c0f77bbf08e0dd3d14e99bec5af32d1e84b952cf9575b3bb39a733011772` |
-| `nether` | `5da7a06e835b61197788eea7e27840e5fa0c402de312d18256856b4e80d15522` |
+| `nether` | `28c29957d29614f3ce2676f2518173e21278a9739be0972a34c087c16c19f238` |
 | `generated-12500001` | `d534b4b1edb0d0dce857d893d26a61a68edbde50db77d924534d1cc36fcc6f95` |
 | `generated-12500002` | `6ca10a856f114037fc168524c5568ceb1281c9307353c9956a39673694c9813e` |
 | `generated-12500003` | `ec3a9b0845870a26b2ab2eaa1e3a9f708396ddaa23316cd386b4b67b6903f337` |

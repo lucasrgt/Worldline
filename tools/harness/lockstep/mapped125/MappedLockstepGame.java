@@ -31,6 +31,11 @@ final class MappedLockstepGame implements LockstepGame {
   }
 
   @Override
+  public int[] preloadDimensions(LockstepScript script) {
+    return worlds.preloadDimensions();
+  }
+
+  @Override
   public void preload(int chunkX, int chunkZ) {
     worlds.preload(chunkX, chunkZ);
   }

@@ -6,7 +6,7 @@ import net.minecraft.server.MinecraftServer;
 
 /**
  * Official-name 1.2.5 server world manager over the untouched 1.2.5 JAR: MinecraftServer.s/initWorld
- * (all three Anvil dimensions: 0, -1, 1) and doTick.
+ * (all three Anvil dimensions: 0, -1, 1; only the overworld preloaded) and doTick.
  */
 final class OfficialLockstepWorlds {
   private final OfficialLockstepForge125 forge = new OfficialLockstepForge125();
@@ -94,6 +94,14 @@ final class OfficialLockstepWorlds {
     world = server.a(dimension);
   }
 
+  /** initWorld preloads only dimension 0 ({@code for (i = 0; i < 1; i++)}). */
+  int[] preloadDimensions() {
+    if (!LockstepLoaderHooks.isForge125())
+      return new int[] {0};
+    return script.nether && script.end ? new int[] {0, -1, 1} : script.nether ? new int[] {0, -1}
+        : script.end ? new int[] {0, 1} : new int[] {0};
+  }
+
   void preload(int chunkX, int chunkZ) {
     world.G.c(chunkX, chunkZ);
     while (world.z()) {
@@ -114,7 +122,7 @@ final class OfficialLockstepWorlds {
     fp.a();
     cj.a();
     for (int index = 0; index < server.e.length; index++) {
-      if (index != 0 && !script.nether && !(index == 2 && script.end))
+      if (index != 0 && !script.nether) // allow-nether gates the Nether and the End alike
         continue;
       gp value = server.e[index];
       if (ticks % 20 == 0)

@@ -23,6 +23,20 @@ interface LockstepGame {
     return new int[0];
   }
 
+  /**
+   * Dimensions initWorld preloads, in its order. Beta 1.7.3 preloads the overworld, and the nether
+   * plus any loader dimensions only with allow-nether ({@code nether 1}); 1.2.5 overrides it.
+   */
+  default int[] preloadDimensions(LockstepScript script) {
+    java.util.List<Integer> dimensions = new java.util.ArrayList<>(java.util.List.of(0));
+    if (script.nether) {
+      dimensions.add(-1);
+      for (int dimension : extraDimensions())
+        dimensions.add(dimension);
+    }
+    return dimensions.stream().mapToInt(Integer::intValue).toArray();
+  }
+
   /** Loads one chunk through ChunkProviderServer and drains the lighting queue like initWorld. */
   void preload(int chunkX, int chunkZ);
 

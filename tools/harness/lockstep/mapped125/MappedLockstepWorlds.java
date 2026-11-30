@@ -110,6 +110,11 @@ final class MappedLockstepWorlds {
     world = server.getWorldManager(dimension);
   }
 
+  /** initWorld preloads only dimension 0 ({@code for (i = 0; i < 1; i++)}). */
+  int[] preloadDimensions() {
+    return new int[] {0};
+  }
+
   void preload(int chunkX, int chunkZ) {
     world.chunkProviderServer.loadChunk(chunkX, chunkZ);
     while (world.updatingLighting()) {
@@ -126,7 +131,7 @@ final class MappedLockstepWorlds {
     Vec3D.initialize();
     ticks++;
     for (int index = 0; index < server.worldMngr.length; index++) {
-      if (index != 0 && !script.nether && !(index == 2 && script.end))
+      if (index != 0 && !script.nether) // allow-nether gates the Nether and the End alike
         continue;
       WorldServer value = server.worldMngr[index];
       if (ticks % 20 == 0)
