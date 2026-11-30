@@ -1,0 +1,287 @@
+package net.minecraft.src;
+
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Minimal headless boundary substitutions for Minecraft 1.2.5 client lockstep: crash reporting,
+ * GL texture upload/skin downloads, RenderGlobal mode switching, loading screen, sound counting
+ * (no OpenAL, no vanilla-only music countdown), in-memory stats (no sync threads), and world
+ * observation hooks.
+ */
+final class ClientstepBoundaries {
+  private ClientstepBoundaries() {
+  }
+
+  /** Minecraft 1.2.5 without an applet window; any crash report fails the run. */
+  static final class Client extends net.minecraft.client.Minecraft {
+    Client() {
+      super(null, null, null, 320, 240, false);
+    }
+
+    @Override
+    public void displayUnexpectedThrowable(UnexpectedThrowable error) {
+      throw new IllegalStateException(
+          "1.2.5 client crashed: " + error.description, error.exception);
+    }
+  }
+
+  /** RenderEngine keeping getTextureContents and TextureFX.onTick vanilla; no GL uploads. */
+  static final class Textures extends RenderEngine {
+    Textures(TexturePackList packs, GameSettings settings) {
+      super(packs, settings);
+    }
+
+    @Override
+    public int getTexture(String name) {
+      return 0;
+    }
+
+    @Override
+    public int allocateAndSetupTexture(BufferedImage image) {
+      return 0;
+    }
+
+    @Override
+    public void setupTexture(BufferedImage image, int id) {
+    }
+
+    @Override
+    public void createTextureFromBytes(int[] data, int width, int height, int id) {
+    }
+
+    @Override
+    public ThreadDownloadImageData obtainImageData(String url, ImageBuffer buffer) {
+      return null;
+    }
+
+    @Override
+    public void releaseImageData(String url) {
+    }
+  }
+
+  /** RenderGlobal in either real frame-update mode or constructor-free logic-only mode. */
+  static final class View extends RenderGlobal {
+    private Recorder recorder;
+    private boolean frames;
+
+    private View(net.minecraft.client.Minecraft mc, RenderEngine engine) {
+      super(mc, engine);
+    }
+
+    static View create(net.minecraft.client.Minecraft mc, RenderEngine engine,
+        Recorder recorder, boolean frames) {
+      View view = frames ? new View(mc, engine) : allocateLogic(mc, engine);
+      view.recorder = recorder;
+      view.frames = frames;
+      return view;
+    }
+
+    private static View allocateLogic(net.minecraft.client.Minecraft mc, RenderEngine engine) {
+      View view = ClientstepReflect.allocate(View.class);
+      ClientstepReflect.set(view, RenderGlobal.class,
+          "@f:net/minecraft/src/RenderGlobal:mc", mc);
+      ClientstepReflect.set(view, RenderGlobal.class,
+          "@f:net/minecraft/src/RenderGlobal:renderEngine", engine);
+      view.tileEntities = new java.util.ArrayList<Object>();
+      return view;
+    }
+
+    @Override
+    public void changeWorld(World world) {
+      World previous = (World) ClientstepReflect.get(
+          this, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:worldObj");
+      if (previous != null) {
+        previous.removeWorldAccess(recorder);
+      }
+      if (frames) {
+        super.changeWorld(world);
+      } else {
+        if (previous != null) {
+          previous.removeWorldAccess(this);
+        }
+        ClientstepReflect.set(this, RenderGlobal.class,
+            "@f:net/minecraft/src/RenderGlobal:worldObj", world);
+        if (world != null) {
+          world.addWorldAccess(this);
+          net.minecraft.client.Minecraft mc = (net.minecraft.client.Minecraft) ClientstepReflect
+              .get(this, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:mc");
+          Block.leaves.setGraphicsLevel(mc.gameSettings.fancyGraphics);
+        }
+      }
+      if (world != null) {
+        world.addWorldAccess(recorder);
+      }
+    }
+
+    @Override
+    public void markBlockNeedsUpdate(int x, int y, int z) {
+      if (frames) {
+        super.markBlockNeedsUpdate(x, y, z);
+      }
+    }
+
+    @Override
+    public void markBlockNeedsUpdate2(int x, int y, int z) {
+      if (frames) {
+        super.markBlockNeedsUpdate2(x, y, z);
+      }
+    }
+
+    @Override
+    public void markBlockRangeNeedsUpdate(int x0, int y0, int z0, int x1, int y1, int z1) {
+      if (frames) {
+        super.markBlockRangeNeedsUpdate(x0, y0, z0, x1, y1, z1);
+      }
+    }
+  }
+
+  /** No-op loading screen renderer. */
+  static final class Loading extends LoadingScreenRenderer {
+    Loading(net.minecraft.client.Minecraft mc) {
+      super(mc);
+    }
+
+    @Override
+    public void printText(String text) {
+    }
+
+    @Override
+    public void displaySavingString(String text) {
+    }
+
+    @Override
+    public void func_597_c(String text) {
+    }
+
+    @Override
+    public void displayLoadingString(String text) {
+    }
+
+    @Override
+    public void setLoadingProgress(int progress) {
+    }
+  }
+
+  /** Headless sound boundary: counts sound names only (OpenAL and music timer omitted). */
+  static final class Sound extends SoundManager {
+    final Map<String, Integer> events = new LinkedHashMap<String, Integer>();
+
+    @Override
+    public void loadSoundSettings(GameSettings settings) {
+    }
+
+    @Override
+    public void onSoundOptionsChanged() {
+    }
+
+    @Override
+    public void closeMinecraft() {
+    }
+
+    @Override
+    public void playRandomMusicIfReady() {
+    }
+
+    @Override
+    public void setListener(EntityLiving listener, float partial) {
+    }
+
+    @Override
+    public void playStreaming(String name, float x, float y, float z, float volume, float pitch) {
+      if (name != null) {
+        count("stream:" + name);
+      }
+    }
+
+    @Override
+    public void playSound(String name, float x, float y, float z, float volume, float pitch) {
+      count(name);
+    }
+
+    @Override
+    public void playSoundFX(String name, float volume, float pitch) {
+      count("fx:" + name);
+    }
+
+    private void count(String name) {
+      Integer prev = events.get(name);
+      events.put(name, Integer.valueOf(prev == null ? 1 : prev.intValue() + 1));
+    }
+  }
+
+  /** In-memory StatFileWriter without StatsSyncher threads or disk I/O (unused by 1.2.5 mods). */
+  static final class Stats extends StatFileWriter {
+    private Stats() {
+      super(null, (File) null);
+    }
+
+    static Stats create() {
+      Stats stats = ClientstepReflect.allocate(Stats.class);
+      ClientstepReflect.set(stats, StatFileWriter.class,
+          "@f:net/minecraft/src/StatFileWriter:field_25101_b", new HashMap<Object, Object>());
+      ClientstepReflect.set(stats, StatFileWriter.class,
+          "@f:net/minecraft/src/StatFileWriter:field_25102_a", new HashMap<Object, Object>());
+      return stats;
+    }
+
+    @Override
+    public void func_27175_b() {
+    }
+
+    @Override
+    public void syncStats() {
+    }
+
+    @Override
+    public void func_27178_d() {
+    }
+  }
+
+  /** Records world particle and aux SFX event counts per tick without mutating state. */
+  static final class Recorder implements IWorldAccess {
+    final Map<String, Integer> particles = new LinkedHashMap<String, Integer>();
+    final Map<String, Integer> aux = new LinkedHashMap<String, Integer>();
+
+    public void markBlockNeedsUpdate(int x, int y, int z) {
+    }
+
+    public void markBlockNeedsUpdate2(int x, int y, int z) {
+    }
+
+    public void markBlockRangeNeedsUpdate(int x0, int y0, int z0, int x1, int y1, int z1) {
+    }
+
+    public void playSound(String name, double x, double y, double z, float volume, float pitch) {
+    }
+
+    public void spawnParticle(String name, double x, double y, double z,
+        double dx, double dy, double dz) {
+      increment(particles, name);
+    }
+
+    public void obtainEntitySkin(Entity entity) {
+    }
+
+    public void releaseEntitySkin(Entity entity) {
+    }
+
+    public void playRecord(String name, int x, int y, int z) {
+    }
+
+    public void doNothingWithTileEntity(int x, int y, int z, TileEntity tile) {
+    }
+
+    public void playAuxSFX(EntityPlayer player, int id, int x, int y, int z, int data) {
+      increment(aux, Integer.toString(id));
+    }
+
+    private static void increment(Map<String, Integer> map, String key) {
+      Integer prev = map.get(key);
+      map.put(key, Integer.valueOf(prev == null ? 1 : prev.intValue() + 1));
+    }
+  }
+}
