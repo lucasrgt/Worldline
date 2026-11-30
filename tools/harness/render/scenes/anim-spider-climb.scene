@@ -1,0 +1,31 @@
+render-scene 2
+name anim-spider-climb
+world flat
+seed 17320110707
+preload 3
+camera -2.4 66.2 0.2 -26.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 14500
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=40 step=2 partials=0.0,0.5
+
+# Night courtyard with bright sandstone vertical wall and nearby torches for crisp spider silhouette + red eyes
+fill -6 63 0 6 63 8 4 0
+fill -4 64 6 5 70 6 4 0
+fill -3 64 6 4 69 6 24 0
+block -3 64 4 50 5
+block 4 64 4 50 5
+block 0 69 5 50 4
+
+# Spider runs into vertical wall (isCollidedHorizontally -> isOnLadder() == true) and climbs upward
+mob Spider -1.0 64.0 3.8 -25.0
+event 0 walk-direct 0 3 70 9
+event 20 walk-direct 0 3 70 9

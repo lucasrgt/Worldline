@@ -1,0 +1,24 @@
+render-scene 2
+name anim-chicken-flap
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.5 -0.8 0.0 4.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=40 step=2 partials=0.0,0.5
+
+# Clean stone landing platform
+fill -5 63 1 5 63 7 43 0
+
+# Airborne chicken gliding downward while flapping wings (EntityChicken.onLivingUpdate)
+mob Chicken 0.5 67.6 3.5 160.0 airborne=1

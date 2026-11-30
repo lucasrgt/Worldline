@@ -1,0 +1,31 @@
+render-scene 2
+name anim-wolf-tamed
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.1 0.2 0.0 16.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+hide-gui 1
+health 20
+air 300
+held 0
+hotbar 0 319 1 0
+player-in-world 1
+sequence ticks=40 step=2 partials=0.0,0.5
+
+# Stone showcase platform
+fill -4 63 1 4 63 6 43 0
+
+# Tamed sitting wolf angled 3/4 so both porkchop head tilt and health-driven tail elevation stay framed
+mob Wolf 0.5 64.0 2.7 125.0 tamed=1,sitting=1,owner=Worldline,health=6
+event 4 look-interest 0 camera 40
+event 12 heal 0 7
+event 22 heal 0 7
+event 30 hold-slot 1

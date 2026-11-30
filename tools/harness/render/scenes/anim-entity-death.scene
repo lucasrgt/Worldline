@@ -1,0 +1,26 @@
+render-scene 2
+name anim-entity-death
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.6 -0.2 0.0 10.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=40 step=2 partials=0.0,0.5
+
+# Clean stone stage
+fill -6 63 1 6 63 9 43 0
+
+# Pig taking lethal damage -> GL_EQUAL red flash + 90-degree death roll-over (deathTime 1..20)
+# -> death puff particles + dropped porkchop
+mob Pig 0.5 64.0 3.4 165.0 health=4
+event 4 damage 0 10 camera

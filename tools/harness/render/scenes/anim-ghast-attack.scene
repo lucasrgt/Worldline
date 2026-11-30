@@ -1,0 +1,28 @@
+render-scene 2
+name anim-ghast-attack
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.8 -2.5 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+hide-gui 1
+health 20
+air 300
+player-in-world 1
+sequence ticks=40 step=2 partials=0.0,0.5
+
+# Netherrack and glowstone showcase floor
+fill -8 63 2 8 63 16 87 0
+fill -6 63 4 6 63 4 89 0
+fill -6 63 12 6 63 12 89 0
+
+# Ghast waves tentacles, opens red attack face (dataWatcher 16 == 1, attackCounter > 10), swells,
+# and launches a fireball at tick 20
+mob Ghast 0.5 66.2 10.5 180.0

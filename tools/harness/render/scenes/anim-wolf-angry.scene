@@ -1,0 +1,26 @@
+render-scene 2
+name anim-wolf-angry
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.5 -0.8 0.0 12.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=40 step=2 partials=0.0,0.5
+
+# Cobble courtyard
+fill -6 63 1 6 63 8 4 0
+
+# Angry wolf (red eyes, stiff horizontal tail 0.49*PI) chasing and lunging at target player
+mob Wolf -3.0 64.0 4.2 -90.0 angry=1
+other-player Target 3.2 64.0 4.2 90.0
+event 0 target 0 1
