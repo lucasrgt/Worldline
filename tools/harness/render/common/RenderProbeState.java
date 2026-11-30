@@ -22,6 +22,10 @@ final class RenderProbeState {
       case "vignette" -> vignette(Integer.parseInt(op[1]));
       case "partial-time" -> partialTime = true;
       case "sound-boundary" -> soundBoundary();
+      case "mouse-delta" -> {
+        org.lwjgl.input.Mouse.worldlineDelta(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
+        probe.lines.add("state mouse-delta " + op[1] + " " + op[2]);
+      }
       case "chat-age" -> chatAge(Integer.parseInt(op[1]));
       case "fish" -> fish(Double.parseDouble(op[1]), Double.parseDouble(op[2]),
           Double.parseDouble(op[3]));

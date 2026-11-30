@@ -1,0 +1,30 @@
+render-scene 1
+# F3 debug overlay (GameSettings.showDebugInfo): version and mc.debug, renderer and entity counts,
+# memory (fixed by RenderClock), x/y/z/f.
+name hud-debug-f3
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 0
+health 13
+air 300
+armor 310 311 0 309
+held 0
+hotbar 0 276 1 0
+hotbar 1 278 1 400
+hotbar 2 50 64 0
+hotbar 3 4 64 0
+hotbar 8 345 1 0
+fill -4 64 5 4 66 7 4 0
+block -3 65 4 50 4
+block 3 65 4 50 4
+probe set settings GameSettings.showDebugInfo true
