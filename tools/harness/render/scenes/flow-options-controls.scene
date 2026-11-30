@@ -1,0 +1,34 @@
+render-scene 1
+# Options -> Controls; each of the 10 key bindings selected and rebound through keyTyped,
+# then Done back to Options. Escape (1) while a binding is selected binds Escape.
+name flow-options-controls
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen options
+probe click 100
+probe click 0
+probe key 200
+probe click 1
+probe key 203
+probe click 2
+probe key 208
+probe click 3
+probe key 205
+probe click 4
+probe key 29
+probe click 5
+probe key 56
+probe click 6
+probe key 1
+probe click 7
+probe key 15
+probe click 8
+probe key 28 13
+probe click 9
+probe key 59
+probe click 0
+probe options
+probe click 200
+probe click 100

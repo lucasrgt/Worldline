@@ -1,0 +1,175 @@
+render-evidence 1
+scene flow-options-video
+scene_sha256 8dce8e95fdff812cc8251b243bd565bb63a0aa2b22cd7023fe724694bac98b37
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 bcd579459e9c79561bf33e1e1def4eb2b0214f90fd6d48bf69fbfdf9b57579dd
+non_black_pixels 397424
+channel_mean r=52.8909 g=45.9337 b=40.9860 a=255.0000
+hist_r_16 12496 167036 129732 6268 484 10968 52184 17260 0 0 6032 0 0 0 6828 632
+hist_g_16 52660 207344 49260 6268 484 10968 52184 17260 0 0 6032 0 0 0 6828 632
+hist_b_16 174724 129908 4632 6268 484 10968 52184 17260 0 0 6032 0 0 0 6828 632
+hist_a_16 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 409920
+luma_grid 32 18
+26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 26 26 26 26 27 53 68 53 68 62 48 27 26 26 26 26 27 25 27 26 26 26 26 27
+26 25 26 26 25 26 25 26 25 26 26 25 26 27 34 30 30 35 30 26 25 26 26 25 26 25 26 26 26 26 25 26
+26 25 26 24 73 107 107 120 122 120 116 120 116 107 107 64 74 116 120 122 119 119 120 117 121 117 115 64 26 25 25 26
+27 25 27 26 50 70 69 68 68 68 68 68 70 69 70 46 50 69 67 67 68 68 68 67 69 68 68 46 26 27 25 26
+26 25 26 25 75 110 120 120 121 119 125 121 121 116 110 66 77 114 121 121 119 123 119 124 118 121 112 66 26 25 25 26
+26 25 26 25 49 69 68 68 69 68 69 69 69 68 69 46 50 69 68 68 69 68 69 69 69 68 69 46 26 25 25 26
+26 25 26 26 73 108 110 118 119 123 121 115 120 108 108 65 75 108 111 120 118 123 117 118 120 108 108 65 25 26 25 26
+27 25 26 26 53 73 73 78 75 74 75 73 73 73 73 48 54 74 75 73 73 76 74 76 75 79 73 48 26 26 26 27
+26 24 26 26 63 91 94 100 98 101 101 100 105 92 91 57 65 94 103 103 103 99 104 103 95 98 91 57 25 26 25 26
+26 25 26 25 26 25 25 27 25 26 26 25 26 25 26 25 26 25 25 27 25 26 25 25 26 25 26 25 26 25 25 27
+26 25 26 26 26 26 25 26 25 26 26 26 26 25 26 26 26 26 26 26 25 26 26 26 26 25 26 26 26 26 26 26
+26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 26 26 26 26 27 25 27 26 26 26 26 27 26 26 26 26 27 25 27 26 26 26 26 27
+26 25 26 26 25 26 25 26 25 26 26 25 26 25 26 26 26 26 25 26 25 26 26 25 26 25 26 26 26 26 25 26
+26 25 26 24 26 25 25 26 37 54 55 54 55 54 55 53 55 54 54 55 54 55 55 36 26 25 26 24 26 25 25 26
+27 25 27 26 26 27 25 26 65 108 108 108 108 108 109 120 117 108 108 108 108 107 108 56 27 25 27 26 26 27 25 26
+26 25 26 25 26 25 25 26 25 26 26 25 27 25 27 25 26 26 26 27 25 26 26 25 26 25 26 25 26 25 25 26
+probe home
+probe widgets
+gui screen GuiOptions w=427 h=240
+gui button 0 GuiSlider x=58 y=40 w=150 h=20 enabled=1 visible=1 label="Music: OFF"
+gui button 1 GuiSlider x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Sound: OFF"
+gui button 2 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Invert Mouse: OFF"
+gui button 3 GuiSlider x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Sensitivity: 100%"
+gui button 9 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="Difficulty: Normal"
+gui button 101 GuiButton x=113 y=148 w=200 h=20 enabled=1 visible=1 label="Video Settings..."
+gui button 100 GuiButton x=113 y=172 w=200 h=20 enabled=1 visible=1 label="Controls..."
+gui button 200 GuiButton x=113 y=208 w=200 h=20 enabled=1 visible=1 label="Done"
+gui field screenTitle="Options"
+probe click 101
+gui click 101 at=213,158 from=GuiOptions to=GuiVideoSettings
+gui screen GuiVideoSettings w=427 h=240
+gui button 10 GuiSmallButton x=58 y=40 w=150 h=20 enabled=1 visible=1 label="Graphics: Fancy"
+gui button 4 GuiSmallButton x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Render Distance: Normal"
+gui button 11 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Smooth Lighting: ON"
+gui button 8 GuiSmallButton x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Performance: Max FPS"
+gui button 6 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="3D Anaglyph: OFF"
+gui button 5 GuiSmallButton x=218 y=88 w=150 h=20 enabled=1 visible=1 label="View Bobbing: OFF"
+gui button 12 GuiSmallButton x=58 y=112 w=150 h=20 enabled=1 visible=1 label="GUI Scale: Normal"
+gui button 7 GuiSmallButton x=218 y=112 w=150 h=20 enabled=1 visible=1 label="Advanced OpenGL: OFF"
+gui button 200 GuiButton x=113 y=208 w=200 h=20 enabled=1 visible=1 label="Done"
+gui field field_22107_a="Video Settings"
+probe click 10
+gui click 10 at=133,50 from=GuiVideoSettings to=GuiVideoSettings
+gui button 10 GuiSmallButton x=58 y=40 w=150 h=20 enabled=1 visible=1 label="Graphics: Fast"
+probe click 10
+gui click 10 at=133,50 from=GuiVideoSettings to=GuiVideoSettings
+gui button 10 GuiSmallButton x=58 y=40 w=150 h=20 enabled=1 visible=1 label="Graphics: Fancy"
+probe click 4
+gui click 4 at=293,50 from=GuiVideoSettings to=GuiVideoSettings
+gui button 4 GuiSmallButton x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Render Distance: Short"
+probe click 4
+gui click 4 at=293,50 from=GuiVideoSettings to=GuiVideoSettings
+gui button 4 GuiSmallButton x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Render Distance: Tiny"
+probe click 4
+gui click 4 at=293,50 from=GuiVideoSettings to=GuiVideoSettings
+gui button 4 GuiSmallButton x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Render Distance: Far"
+probe click 4
+gui click 4 at=293,50 from=GuiVideoSettings to=GuiVideoSettings
+gui button 4 GuiSmallButton x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Render Distance: Normal"
+probe click 11
+gui click 11 at=133,74 from=GuiVideoSettings to=GuiVideoSettings
+gui button 11 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Smooth Lighting: OFF"
+probe click 11
+gui click 11 at=133,74 from=GuiVideoSettings to=GuiVideoSettings
+gui button 11 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Smooth Lighting: ON"
+probe click 8
+gui click 8 at=293,74 from=GuiVideoSettings to=GuiVideoSettings
+gui button 8 GuiSmallButton x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Performance: Balanced"
+probe click 8
+gui click 8 at=293,74 from=GuiVideoSettings to=GuiVideoSettings
+gui button 8 GuiSmallButton x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Performance: Power saver"
+probe click 8
+gui click 8 at=293,74 from=GuiVideoSettings to=GuiVideoSettings
+gui button 8 GuiSmallButton x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Performance: Max FPS"
+probe click 6
+gui click 6 at=133,98 from=GuiVideoSettings to=GuiVideoSettings
+gui button 6 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="3D Anaglyph: ON"
+probe click 6
+gui click 6 at=133,98 from=GuiVideoSettings to=GuiVideoSettings
+gui button 6 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="3D Anaglyph: OFF"
+probe click 5
+gui click 5 at=293,98 from=GuiVideoSettings to=GuiVideoSettings
+gui button 5 GuiSmallButton x=218 y=88 w=150 h=20 enabled=1 visible=1 label="View Bobbing: ON"
+probe click 5
+gui click 5 at=293,98 from=GuiVideoSettings to=GuiVideoSettings
+gui button 5 GuiSmallButton x=218 y=88 w=150 h=20 enabled=1 visible=1 label="View Bobbing: OFF"
+probe click 7
+gui click 7 at=293,122 from=GuiVideoSettings to=GuiVideoSettings
+gui button 7 GuiSmallButton x=218 y=112 w=150 h=20 enabled=1 visible=1 label="Advanced OpenGL: ON"
+probe click 7
+gui click 7 at=293,122 from=GuiVideoSettings to=GuiVideoSettings
+gui button 7 GuiSmallButton x=218 y=112 w=150 h=20 enabled=1 visible=1 label="Advanced OpenGL: OFF"
+probe click 12
+gui click 12 at=133,122 from=GuiVideoSettings to=GuiVideoSettings
+gui button 12 GuiSmallButton x=58 y=112 w=150 h=20 enabled=1 visible=1 label="GUI Scale: Large"
+probe click 12
+gui click 12 at=133,122 from=GuiVideoSettings to=GuiVideoSettings
+gui button 12 GuiSmallButton x=58 y=112 w=150 h=20 enabled=1 visible=1 label="GUI Scale: Auto"
+probe click 12
+gui click 12 at=133,122 from=GuiVideoSettings to=GuiVideoSettings
+gui screen GuiVideoSettings w=854 h=480
+gui button 10 GuiSmallButton x=272 y=80 w=150 h=20 enabled=1 visible=1 label="Graphics: Fancy"
+gui button 4 GuiSmallButton x=432 y=80 w=150 h=20 enabled=1 visible=1 label="Render Distance: Normal"
+gui button 11 GuiSmallButton x=272 y=104 w=150 h=20 enabled=1 visible=1 label="Smooth Lighting: ON"
+gui button 8 GuiSmallButton x=432 y=104 w=150 h=20 enabled=1 visible=1 label="Performance: Max FPS"
+gui button 6 GuiSmallButton x=272 y=128 w=150 h=20 enabled=1 visible=1 label="3D Anaglyph: OFF"
+gui button 5 GuiSmallButton x=432 y=128 w=150 h=20 enabled=1 visible=1 label="View Bobbing: OFF"
+gui button 12 GuiSmallButton x=272 y=152 w=150 h=20 enabled=1 visible=1 label="GUI Scale: Small"
+gui button 7 GuiSmallButton x=432 y=152 w=150 h=20 enabled=1 visible=1 label="Advanced OpenGL: OFF"
+gui button 200 GuiButton x=327 y=248 w=200 h=20 enabled=1 visible=1 label="Done"
+probe click 12
+gui click 12 at=347,162 from=GuiVideoSettings to=GuiVideoSettings
+gui screen GuiVideoSettings w=427 h=240
+gui button 10 GuiSmallButton x=58 y=40 w=150 h=20 enabled=1 visible=1 label="Graphics: Fancy"
+gui button 4 GuiSmallButton x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Render Distance: Normal"
+gui button 11 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Smooth Lighting: ON"
+gui button 8 GuiSmallButton x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Performance: Max FPS"
+gui button 6 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="3D Anaglyph: OFF"
+gui button 5 GuiSmallButton x=218 y=88 w=150 h=20 enabled=1 visible=1 label="View Bobbing: OFF"
+gui button 12 GuiSmallButton x=58 y=112 w=150 h=20 enabled=1 visible=1 label="GUI Scale: Normal"
+gui button 7 GuiSmallButton x=218 y=112 w=150 h=20 enabled=1 visible=1 label="Advanced OpenGL: OFF"
+gui button 200 GuiButton x=113 y=208 w=200 h=20 enabled=1 visible=1 label="Done"
+probe click 12
+gui click 12 at=133,122 from=GuiVideoSettings to=GuiVideoSettings
+gui button 12 GuiSmallButton x=58 y=112 w=150 h=20 enabled=1 visible=1 label="GUI Scale: Large"
+probe options
+file options.txt size=383 sha256=4e1f33cb6b215cd203247b9543b02cc34dab8c7cc357379034258fe8f44ec812
+options music:0.0
+options sound:0.0
+options invertYMouse:false
+options mouseSensitivity:0.5
+options viewDistance:1
+options guiScale:3
+options bobView:false
+options anaglyph3d:false
+options advancedOpengl:false
+options fpsLimit:0
+options difficulty:2
+options fancyGraphics:true
+options ao:true
+options skin:Default
+options lastServer:
+options key_key.forward:17
+options key_key.left:30
+options key_key.back:31
+options key_key.right:32
+options key_key.jump:57
+options key_key.sneak:42
+options key_key.drop:16
+options key_key.inventory:18
+options key_key.chat:20
+options key_key.fog:33
+options 
+end 175

@@ -1,0 +1,138 @@
+render-evidence 1
+scene flow-options-general
+scene_sha256 22c14e05a41aad7fb41b1e35a0e4041299796aff8c805d3352a40682606458ff
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 f912c755f32c777ccce81c0a2cc2444212952925fbf46b1aeb8105e646d7197d
+non_black_pixels 397704
+channel_mean r=47.0882 g=40.0322 b=35.0155 a=255.0000
+hist_r_16 12216 170180 157948 4468 324 7292 36388 12296 0 0 4068 0 0 0 4412 328
+hist_g_16 53664 210568 76112 4468 324 7292 36388 12296 0 0 4068 0 0 0 4412 328
+hist_b_16 177568 131260 31516 4468 324 7292 36388 12296 0 0 4068 0 0 0 4412 328
+hist_a_16 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 409920
+luma_grid 32 18
+26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 26 26 26 26 27 25 46 65 60 38 26 27 26 26 26 26 27 25 27 26 26 26 26 27
+26 25 26 26 25 26 25 26 25 26 26 25 26 25 29 30 31 28 25 26 25 26 26 25 26 25 26 26 26 26 25 26
+26 25 26 24 32 40 40 48 72 69 66 80 40 40 40 59 32 40 40 51 72 73 63 81 46 40 40 59 26 25 25 26
+27 25 27 26 33 44 43 44 44 44 44 44 44 43 44 44 27 32 31 32 32 35 34 32 32 31 32 38 26 27 25 26
+26 25 26 25 75 110 116 118 120 121 121 120 121 113 110 66 34 43 45 81 71 87 78 76 75 43 43 33 26 25 25 26
+26 25 26 25 49 69 68 68 69 68 69 69 69 68 69 46 26 29 28 28 28 31 30 28 28 27 29 27 26 25 25 26
+26 25 26 26 73 108 112 121 116 120 118 116 122 106 108 65 25 26 25 26 25 26 26 24 26 25 26 26 25 26 25 26
+27 25 26 26 26 26 27 27 26 26 27 27 27 26 27 26 26 26 26 27 25 26 26 26 26 26 26 26 26 26 26 27
+26 24 26 26 25 26 25 26 25 26 26 25 26 24 26 26 25 26 25 26 25 26 26 25 26 24 26 26 25 26 25 26
+26 25 26 25 26 25 25 27 25 26 26 25 26 25 26 25 26 25 25 27 25 26 25 25 26 25 26 25 26 25 25 27
+26 25 26 26 26 26 25 26 59 98 97 98 97 106 109 104 109 107 103 97 97 98 97 52 26 25 26 26 26 26 26 26
+26 24 26 25 25 25 25 26 43 63 63 63 64 64 66 63 65 64 63 64 63 63 63 38 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 68 115 115 115 115 115 126 124 124 121 115 115 115 115 115 58 27 25 27 26 26 26 26 27
+26 25 26 26 25 26 25 26 36 49 49 48 49 48 49 49 49 49 48 49 49 48 49 34 26 25 26 26 26 26 25 26
+26 25 26 24 26 25 25 26 37 54 55 54 55 54 55 53 55 54 54 55 54 55 55 36 26 25 26 24 26 25 25 26
+27 25 27 26 26 27 25 26 65 108 108 108 108 108 109 120 117 108 108 108 108 107 108 56 27 25 27 26 26 27 25 26
+26 25 26 25 26 25 25 26 25 26 26 25 27 25 27 25 26 26 26 27 25 26 26 25 26 25 26 25 26 25 25 26
+probe home
+probe sound-boundary
+probe widgets
+gui screen GuiMainMenu w=427 h=240
+gui button 1 GuiButton x=113 y=108 w=200 h=20 enabled=1 visible=1 label="Singleplayer"
+gui button 2 GuiButton x=113 y=132 w=200 h=20 enabled=1 visible=1 label="Multiplayer"
+gui button 3 GuiButton x=113 y=156 w=200 h=20 enabled=1 visible=1 label="Mods and Texture Packs"
+gui button 0 GuiButton x=113 y=192 w=98 h=20 enabled=1 visible=1 label="Options..."
+gui button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+gui field splashText="Jag känner en bot!"
+gui field updateCounter=0.0
+probe click 0
+gui click 0 at=162,202 from=GuiMainMenu to=GuiOptions
+gui screen GuiOptions w=427 h=240
+gui button 0 GuiSlider x=58 y=40 w=150 h=20 enabled=1 visible=1 label="Music: OFF"
+gui button 1 GuiSlider x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Sound: OFF"
+gui button 2 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Invert Mouse: OFF"
+gui button 3 GuiSlider x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Sensitivity: 100%"
+gui button 9 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="Difficulty: Normal"
+gui button 101 GuiButton x=113 y=148 w=200 h=20 enabled=1 visible=1 label="Video Settings..."
+gui button 100 GuiButton x=113 y=172 w=200 h=20 enabled=1 visible=1 label="Controls..."
+gui button 200 GuiButton x=113 y=208 w=200 h=20 enabled=1 visible=1 label="Done"
+gui field screenTitle="Options"
+probe click 9
+gui click 9 at=133,98 from=GuiOptions to=GuiOptions
+gui button 9 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="Difficulty: Hard"
+probe click 9
+gui click 9 at=133,98 from=GuiOptions to=GuiOptions
+gui button 9 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="Difficulty: Peaceful"
+probe click 9
+gui click 9 at=133,98 from=GuiOptions to=GuiOptions
+gui button 9 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="Difficulty: Easy"
+probe click 9
+gui click 9 at=133,98 from=GuiOptions to=GuiOptions
+gui button 9 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="Difficulty: Normal"
+probe click 2
+gui click 2 at=133,74 from=GuiOptions to=GuiOptions
+gui button 2 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Invert Mouse: ON"
+probe click 2
+gui click 2 at=133,74 from=GuiOptions to=GuiOptions
+gui button 2 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Invert Mouse: OFF"
+probe slider 0 0.0
+gui slider 0 at=62,50 from=GuiOptions to=GuiOptions
+probe slider 0 0.5
+gui slider 0 at=133,50 from=GuiOptions to=GuiOptions
+gui button 0 GuiSlider x=58 y=40 w=150 h=20 enabled=1 visible=1 label="Music: 50%"
+probe slider 0 1.0
+gui slider 0 at=204,50 from=GuiOptions to=GuiOptions
+gui button 0 GuiSlider x=58 y=40 w=150 h=20 enabled=1 visible=1 label="Music: 100%"
+probe slider 1 0.0
+gui slider 1 at=222,50 from=GuiOptions to=GuiOptions
+probe slider 1 0.25
+gui slider 1 at=258,50 from=GuiOptions to=GuiOptions
+gui button 1 GuiSlider x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Sound: 25%"
+probe slider 1 1.0
+gui slider 1 at=364,50 from=GuiOptions to=GuiOptions
+gui button 1 GuiSlider x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Sound: 100%"
+probe slider 3 0.0
+gui slider 3 at=222,74 from=GuiOptions to=GuiOptions
+gui button 3 GuiSlider x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Sensitivity: *yawn*"
+probe slider 3 0.25
+gui slider 3 at=258,74 from=GuiOptions to=GuiOptions
+gui button 3 GuiSlider x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Sensitivity: 50%"
+probe slider 3 1.0
+gui slider 3 at=364,74 from=GuiOptions to=GuiOptions
+gui button 3 GuiSlider x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Sensitivity: HYPERSPEED!!!"
+probe slider 3 0.5
+gui slider 3 at=293,74 from=GuiOptions to=GuiOptions
+gui button 3 GuiSlider x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Sensitivity: 100%"
+probe options
+file options.txt size=383 sha256=f730888fe844171d0dbd4584bf70256f53b97b874caa5d98b6f532e6215c7fbd
+options music:0.0
+options sound:0.0
+options invertYMouse:false
+options mouseSensitivity:0.5
+options viewDistance:1
+options guiScale:2
+options bobView:false
+options anaglyph3d:false
+options advancedOpengl:false
+options fpsLimit:0
+options difficulty:2
+options fancyGraphics:true
+options ao:true
+options skin:Default
+options lastServer:
+options key_key.forward:17
+options key_key.left:30
+options key_key.back:31
+options key_key.right:32
+options key_key.jump:57
+options key_key.sneak:42
+options key_key.drop:16
+options key_key.inventory:18
+options key_key.chat:20
+options key_key.fog:33
+options 
+probe click 2
+gui click 2 at=133,74 from=GuiOptions to=GuiOptions
+gui button 2 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Invert Mouse: ON"
+end 138
