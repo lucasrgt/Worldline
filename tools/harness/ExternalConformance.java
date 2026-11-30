@@ -262,7 +262,8 @@ public final class ExternalConformance {
    * The plan's {@code cycle.inputs} (the adapter and TestKit trees), compiled once per run for each
    * distinct inputs and products pair and shared by every scenario that names the same pair. A
    * scenario's sources cannot shadow these classes: javac rejects a duplicate class, so the shared
-   * build yields the same classes the per-scenario build did. Null when the plan has no inputs.
+   * build yields the same classes the per-scenario build did. The directory names this process, so
+   * two qualify runs never rebuild each other's classes. Null when the plan has no inputs.
    */
   private Path inputs(DataDrivenCyclePlan plan) throws Exception {
     if (plan.inputs.isEmpty()) return null;
@@ -270,7 +271,8 @@ public final class ExternalConformance {
     synchronized (sharedInputs) {
       Path cached = sharedInputs.get(key);
       if (cached != null) return cached;
-      Path output = out.resolve("shared-inputs").resolve(Integer.toString(sharedInputs.size()));
+      Path output = out.resolve("shared-inputs")
+          .resolve(ProcessHandle.current().pid() + "-" + sharedInputs.size());
       DataDrivenSupport.recreate(root, output);
       List<String> files = new ArrayList<>();
       for (String input : plan.inputs) files.addAll(DataDrivenSupport.javaFiles(root.resolve(input)));
