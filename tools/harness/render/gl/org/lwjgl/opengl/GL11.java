@@ -29,6 +29,12 @@ public final class GL11 {
   public static final int GL_RENDERER = 0x1F01;
   public static final int GL_VERSION = 0x1F02;
   public static final int GL_EXTENSIONS = 0x1F03;
+  private static final int GL_FOG_CAP = 0x0B60;
+  private static final boolean ABLATE_NO_FOG =
+      "no-fog".equals(System.getProperty("worldline.ablation"));
+  private static final boolean ABLATE_NO_VIGNETTE =
+      "no-vignette".equals(System.getProperty("worldline.ablation"));
+  private static boolean vignetteBlendActive;
 
   private GL11() {
   }
@@ -42,6 +48,7 @@ public final class GL11 {
   }
 
   public static void glBlendFunc(int sfactor, int dfactor) {
+    vignetteBlendActive = sfactor == 0 && dfactor == 0x0301;
     WorldlineGlBridge.glBlendFunc(sfactor, dfactor);
   }
 
@@ -119,10 +126,16 @@ public final class GL11 {
   }
 
   public static void glDrawArrays(int mode, int first, int count) {
+    if (ABLATE_NO_VIGNETTE && vignetteBlendActive) {
+      return;
+    }
     WorldlineGlBridge.glDrawArrays(mode, first, count);
   }
 
   public static void glEnable(int cap) {
+    if (ABLATE_NO_FOG && cap == GL_FOG_CAP) {
+      return;
+    }
     WorldlineGlBridge.glEnable(cap);
   }
 

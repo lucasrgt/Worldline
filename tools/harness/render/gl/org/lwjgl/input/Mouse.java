@@ -4,6 +4,9 @@ import org.lwjgl.LWJGLException;
 
 /** Offscreen deterministic replacement for LWJGL Mouse. */
 public final class Mouse {
+  private static int cursorX;
+  private static int cursorY;
+
   private Mouse() {
   }
 
@@ -38,11 +41,11 @@ public final class Mouse {
   }
 
   public static int getX() {
-    return 0;
+    return cursorX;
   }
 
   public static int getY() {
-    return 0;
+    return cursorY;
   }
 
   public static int getDX() {
@@ -58,6 +61,8 @@ public final class Mouse {
   }
 
   public static void setCursorPosition(int x, int y) {
+    cursorX = x;
+    cursorY = y;
   }
 
   public static void setGrabbed(boolean grabbed) {
