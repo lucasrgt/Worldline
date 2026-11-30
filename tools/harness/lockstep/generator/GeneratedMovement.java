@@ -134,4 +134,60 @@ final class GeneratedMovement {
     client.dimension = -1;
     return tick + 95;
   }
+
+  /** Sloped and curved powered/detector rail track with riding, furnace or storage carts. */
+  int railTrack(GeneratorClient client, int tick) {
+    String p = plan.p(client);
+    for (int dx = 1; dx <= 5; dx++)
+      for (int dz = -1; dz <= 1; dz++) {
+        plan.at(tick, "pset" + p + " " + dx + " -1 " + dz + " 1 0");
+        plan.at(tick, "pset" + p + " " + dx + " 0 " + dz + " 0 0");
+      }
+    plan.at(tick, "pset" + p + " 1 0 -1 1 0");
+    plan.at(tick, "pset" + p + " 5 0 0 1 0");
+    plan.at(tick + 1, "pset" + p + " 2 0 -1 27 9");
+    plan.at(tick + 1, "pset" + p + " 3 0 -1 28 1");
+    plan.at(tick + 1, "pset" + p + " 4 0 -1 66 0");
+    plan.at(tick + 1, "pset" + p + " 4 0 0 66 0");
+    plan.at(tick + 1, "pset" + p + " 4 0 1 66 0");
+    plan.at(tick + 1, "pset" + p + " 3 0 1 66 0");
+    plan.at(tick + 1, "pset" + p + " 2 0 1 66 0");
+    plan.at(tick + 1, "pset" + p + " 2 0 0 66 0");
+    plan.at(tick + 1, "pset" + p + " 5 1 0 66 0");
+    int cart = new int[] {328, 342, 343}[random.nextInt(3)];
+    plan.at(tick + 2, "slot" + p + " 0");
+    plan.at(tick + 3, "drop" + p);
+    client.inventory[0] = null;
+    plan.at(tick + 4, "pitem" + p + " 0 0 0 " + cart + " 1 0");
+    plan.at(tick + 16, "place" + p + " 2 0 -1 1");
+    plan.at(tick + 18, "interact" + p + " Minecart");
+    for (int i = 0; i < 6; i++)
+      plan.at(tick + 20 + i, "steer" + p + " 0.2 0 270 0");
+    plan.at(tick + 28, "interact" + p + " Minecart");
+    return tick + 32;
+  }
+
+  /** Water pool with a steered boat crash and a fishing cast into the water. */
+  int boatAndFish(GeneratorClient client, int tick) {
+    String p = plan.p(client);
+    for (int dx = 1; dx <= 5; dx++)
+      for (int dz = -2; dz <= 2; dz++) {
+        plan.at(tick, "pset" + p + " " + dx + " -1 " + dz + " 9 0");
+        plan.at(tick, "pset" + p + " " + dx + " 0 " + dz + " 0 0");
+      }
+    plan.at(tick, "pset" + p + " 6 0 0 1 0");
+    plan.at(tick, "pset" + p + " 4 0 1 78 0");
+    int t = plan.hold(client, tick + 1, 333);
+    plan.at(t, "look" + p + " 270 55 1");
+    plan.at(t + 1, "use-air" + p);
+    plan.consume(client, 333);
+    plan.at(t + 3, "interact" + p + " Boat");
+    for (int i = 0; i < 10; i++)
+      plan.at(t + 4 + i, "steer" + p + " 0.35 0 270 0");
+    t = plan.hold(client, t + 16, 346);
+    plan.at(t, "look" + p + " 270 35 1");
+    plan.at(t + 1, "use-air" + p);
+    plan.at(t + 26, "use-air" + p);
+    return t + 28;
+  }
 }

@@ -13,9 +13,11 @@ import java.util.Random;
  * known; the generator keeps a model of that inventory and brings a stack into the hotbar with
  * three window clicks when an activity needs it. Activities are short op sequences relative to
  * the client's feet: digging with each tool, placing, redstone lines (lever, wire, repeater,
- * torch, piston, sticky piston, TNT, door, note block, dispenser, rails), fluids, fire and TNT,
+ * torch, piston, sticky piston, TNT, door, note block, dispenser, rails), piston rigs, wire
+ * staircases and burnout circuits, fluids, fire and TNT,
  * farming and bone meal, chests, furnaces, workbenches and dispensers through their windows, every
- * mob type with attacks and interactions (shears, bucket, bone), minecarts and boats, bows,
+ * mob type with attacks and interactions (shears, bucket, bone), wolf packs and PvP handoffs,
+ * minecarts, sloped/curved rail tracks and boats with fishing, bows,
  * snowballs, eggs and fishing rods, food, beds at night, falls, drowning and lava, op commands
  * (time, tp, give, kick, ban and pardon, op, deop, save-all, ...), random window clicks including
  * rejected predictions, logout and re-login, and, in nether scripts, a portal trip. World inputs
@@ -120,46 +122,58 @@ public final class LockstepGenerator {
 
   /** Schedules one activity starting at tick and returns its last tick. */
   private int activity(GeneratorClient client, int tick) {
-    int roll = plan.random.nextInt(client.op ? 100 : 60);
+    int roll = plan.random.nextInt(client.op ? 116 : 66);
     if (plan.nether && client.op && !client.portal && client.index == 1 && tick > 60 && plan.random.nextInt(4) == 0)
       return movement.portal(client, tick);
-    if (roll < 14)
+    if (roll < 12)
       return movement.walk(client, tick);
-    if (roll < 22)
+    if (roll < 20)
       return creatures.combat(client, tick);
-    if (roll < 30)
+    if (roll < 28)
       return items.projectile(client, tick);
-    if (roll < 36)
+    if (roll < 34)
       return items.clicks(client, tick);
-    if (roll < 40)
+    if (roll < 38)
       return chat.chatter(client, tick);
-    if (roll < 44)
+    if (roll < 42)
       return movement.hazard(client, tick);
-    if (roll < 48)
+    if (roll < 46)
       return building.dig(client, tick);
-    if (roll < 52)
+    if (roll < 50)
       return items.misc(client, tick);
-    if (roll < 56)
+    if (roll < 54)
       return creatures.interactMob(client, tick);
-    if (roll < 60)
-      return movement.reconnect(client, tick);
+    if (roll < 58)
+      return creatures.wolfPack(client, tick);
+    if (roll < 62)
+      return creatures.pvpHandoff(client, tick);
     if (roll < 66)
+      return movement.reconnect(client, tick);
+    if (roll < 72)
       return redstone.redstone(client, tick);
-    if (roll < 71)
-      return building.place(client, tick);
-    if (roll < 75)
-      return building.fluidsAndFire(client, tick);
-    if (roll < 79)
-      return building.farming(client, tick);
+    if (roll < 76)
+      return redstone.pistons(client, tick);
+    if (roll < 80)
+      return redstone.circuit(client, tick);
     if (roll < 85)
-      return items.container(client, tick);
+      return building.place(client, tick);
     if (roll < 89)
+      return building.fluidsAndFire(client, tick);
+    if (roll < 93)
+      return building.farming(client, tick);
+    if (roll < 99)
+      return items.container(client, tick);
+    if (roll < 103)
       return movement.vehicle(client, tick);
-    if (roll < 92)
+    if (roll < 106)
+      return movement.railTrack(client, tick);
+    if (roll < 109)
+      return movement.boatAndFish(client, tick);
+    if (roll < 112)
       return movement.sleep(client, tick);
-    if (roll < 94)
+    if (roll < 114)
       return chat.commands(client, tick);
-    if (roll < 96)
+    if (roll < 115)
       return items.armor(client, tick);
     return plan.random.nextBoolean() ? redstone.switches(client, tick) : items.painting(client, tick);
   }
