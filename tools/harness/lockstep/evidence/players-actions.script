@@ -1,0 +1,113 @@
+lockstep-script 2
+# Client players on the m1-world world, mobs on, overworld only. Three socketless clients log in
+# through NetLoginHandler and NetworkListenThread and act only through protocol-14 packets:
+# alice (op) digs with real break time, places, crafts in the 2x2 grid and a workbench, sleeps,
+# rides a minecart and writes a sign; bob (not op, inside spawn protection) fights, shoots,
+# throws, eats, dies by /kill, respawns, has a click rejected and is kicked for moving too
+# quickly; carol logs in and quits. Items come from /give, which drops them at the player.
+seed 17320110707
+rand-seed 17320110701
+dist-seed 17320110702
+math-seed 17320110703
+entity-seed 17320110704
+container-seed 17320110705
+nether-rand-seed 17320110711
+nether-dist-seed 17320110712
+mobs 1
+preload 196
+anchor none
+ticks 200
+digest-every 50
+@ 1 login 0 alice 1
+@ 1 login 1 bob 0
+@ 4 look 0 0 90 1
+@ 4 look 1 0 90 1
+@ 5 chat 0 /give alice 278 1
+@ 6 chat 0 /give alice 5 16
+@ 7 chat 0 /give alice 4 64
+@ 8 chat 0 /give alice 263 8
+@ 9 chat 0 /give alice 15 4
+@ 10 chat 0 /give alice 355 1
+@ 11 chat 0 /give alice 66 16
+@ 12 chat 0 /give alice 328 1
+@ 13 chat 0 /give alice 323 1
+@ 5 chat 0 /give bob 276 1
+@ 6 chat 0 /give bob 261 1
+@ 7 chat 0 /give bob 262 16
+@ 8 chat 0 /give bob 332 16
+@ 9 chat 0 /give bob 344 16
+@ 10 chat 0 /give bob 297 2
+@ 60 slot 0 0
+@ 61 dig-start 0 1 -1 0 1
+@ 70 dig-start 0 -1 -1 0 1
+@ 80 slot 0 2
+@ 81 place 0 1 -2 0 1
+@ 83 click 0 37 0 0
+@ 84 click 0 1 1 0
+@ 84 click 0 2 1 0
+@ 85 click 0 3 1 0
+@ 85 click 0 4 1 0
+@ 86 click 0 37 0 0
+@ 87 click 0 0 0 1
+@ 88 click 0 35 0 0
+@ 89 click 0 36 0 0
+@ 90 click 0 35 0 0
+@ 91 close 0
+@ 92 slot 0 0
+@ 93 look 0 90 30 1
+@ 94 place 0 2 -1 0 1
+@ 96 place 0 2 0 0 4
+@ 98 click 0 38 0 0
+@ 99 click 0 1 1 0
+@ 99 click 0 4 1 0
+@ 100 click 0 38 0 0
+@ 101 click 0 0 0 1
+@ 102 close 0
+@ 103 chat 0 /time set 18000
+@ 105 slot 0 5
+@ 106 place 0 0 -1 -2 1
+@ 108 place 0 0 0 -2 1
+@ 118 wake 0
+@ 120 slot 0 6
+@ 121 place 0 0 -1 2 1
+@ 123 slot 0 7
+@ 124 place 0 0 0 2 1
+@ 126 interact 0 Minecart
+@ 128 steer 0 0.1 0 0 0
+@ 129 steer 0 0.1 0 0 0
+@ 130 steer 0 0 0.1 0 0
+@ 134 interact 0 Minecart
+@ 140 slot 0 8
+@ 141 place 0 1 -1 -2 1
+@ 142 sign 0 1 0 -2 Hello World - -
+@ 150 drop 0
+@ 60 pspawn 1 2 0 0 Pig 0
+@ 62 attack 1 Pig
+@ 64 attack 1 Pig
+@ 72 attack 1 Pig
+@ 74 slot 1 1
+@ 75 look 1 0 0 1
+@ 76 use-air 1
+@ 77 slot 1 3
+@ 78 use-air 1
+@ 79 slot 1 4
+@ 80 use-air 1
+@ 81 pspawn 1 3 0 0 Zombie 0
+@ 82 slot 1 0
+@ 83 attack 1 Zombie
+@ 95 attack 1 Zombie
+@ 100 slot 1 5
+@ 101 use-air 1
+@ 104 chat 1 /kill
+@ 105 respawn 1
+@ 107 respawn 1
+@ 110 sneak 1 1
+@ 111 swing 1
+@ 112 sneak 1 0
+@ 113 dig-start 1 1 -1 0 1
+@ 114 click 1 9 0 0 bad
+@ 116 click 1 10 0 0
+@ 120 login 2 carol 0
+@ 140 move 1 30 0 0 1
+@ 150 movelook 2 0.2 0 0 45 0 1
+@ 160 logout 2

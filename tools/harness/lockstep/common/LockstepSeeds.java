@@ -69,6 +69,16 @@ final class LockstepSeeds {
     }
   }
 
+  static void write(Object target, Class<?> owner, String name, Object value) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      field.set(target, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("field is unwritable: " + name, error);
+    }
+  }
+
   static void writeInt(Object target, Class<?> owner, String name, int value) {
     try {
       Field field = owner.getDeclaredField(name);

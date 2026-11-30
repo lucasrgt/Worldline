@@ -1,5 +1,7 @@
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -91,13 +93,28 @@ final class LockstepObserver {
   /** Setup-only {@code h cx cz hash}: first 16 hex of SHA-256(blocks || meta) per loaded chunk. */
   void chunkHashes() {
     Map<Long, String> sorted = new TreeMap<>();
+    String dump = System.getenv("WORLDLINE_LOCKSTEP_DUMP");
     game.chunks((x, z, blocks, meta, sky, light) -> {
+      if (dump != null)
+        dumpChunk(Path.of(dump), x, z, blocks, meta);
       MessageDigest digest = HexDigest.sha256();
       digest.update(blocks);
       digest.update(meta);
       sorted.put(key(x, z), x + " " + z + " " + HexDigest.hex(digest.digest()).substring(0, 16));
     });
     sorted.values().forEach(value -> trace.line("h " + value));
+  }
+
+  /** Debug aid: raw setup blocks and metadata of one chunk, never part of the trace. */
+  private static void dumpChunk(Path directory, int x, int z, byte[] blocks, byte[] meta) {
+    try {
+      Files.createDirectories(directory);
+      byte[] data = Arrays.copyOf(blocks, blocks.length + meta.length);
+      System.arraycopy(meta, 0, data, blocks.length, meta.length);
+      Files.write(directory.resolve(x + "." + z + ".bin"), data);
+    } catch (java.io.IOException error) {
+      throw new IllegalStateException("cannot dump chunk " + x + " " + z, error);
+    }
   }
 
   private String pending() {
