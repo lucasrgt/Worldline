@@ -37,6 +37,15 @@ public final class ClientstepMain {
   }
 
   public static void main(String[] arguments) throws Exception {
+    try {
+      runMain(arguments);
+    } catch (Throwable error) {
+      error.printStackTrace();
+      System.exit(1);
+    }
+  }
+
+  private static void runMain(String[] arguments) throws Exception {
     ClientstepScript.require(arguments.length == 3, "usage: SCRIPT TRACE RUN_DIR");
     ClientstepScript.require(javaFeature() == 21, "the client lockstep is pinned to JDK 21");
     ClientstepScript.require(java.awt.GraphicsEnvironment.isHeadless(), "AWT must be headless");

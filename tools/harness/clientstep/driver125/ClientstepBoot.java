@@ -37,6 +37,9 @@ final class ClientstepBoot {
         mc.renderEngine.getTextureContents("/misc/foliagecolor.png"));
     mc.entityRenderer = new EntityRenderer(mc);
     RenderManager.instance.itemRenderer = new ItemRenderer(mc);
+    RenderManager.instance.renderEngine = mc.renderEngine;
+    RenderManager.instance.options = mc.gameSettings;
+    TileEntityRenderer.instance.renderEngine = mc.renderEngine;
     mc.statFileWriter = ClientstepBoundaries.Stats.create();
     AchievementList.openInventory.setStatStringFormatter(new StatStringFormatKeyInv(mc));
     mc.mouseHelper = new MouseHelper(new java.awt.Component() {

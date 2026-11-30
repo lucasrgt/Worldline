@@ -29,15 +29,10 @@ final class ClientstepBoundaries {
     }
   }
 
-  /** RenderEngine keeping getTextureContents and TextureFX.onTick vanilla; no GL uploads. */
+  /** RenderEngine keeping getTexture, getTextureContents, and TextureFX vanilla; no GL uploads. */
   static final class Textures extends RenderEngine {
     Textures(TexturePackList packs, GameSettings settings) {
       super(packs, settings);
-    }
-
-    @Override
-    public int getTexture(String name) {
-      return 0;
     }
 
     @Override

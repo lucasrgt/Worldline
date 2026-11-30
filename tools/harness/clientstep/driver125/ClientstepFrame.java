@@ -50,6 +50,7 @@ final class ClientstepFrame {
     mc.renderGlobal.sortAndRender(view, 1, (double) partial);
     if (modHooks) {
       mc.renderGlobal.renderSky(partial);
+      mc.renderGlobal.renderClouds(partial);
       RenderHelper.enableStandardItemLighting();
       mc.renderGlobal.renderEntities(view.getPosition(partial), frustum, partial);
       entitiesRendered = ((Integer) ClientstepReflect.get(mc.renderGlobal, RenderGlobal.class,

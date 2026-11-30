@@ -81,7 +81,8 @@ final class ModSurface125Evidence {
     }
     loadServerCoverage(serverCoverageTsv);
     if (clientJacocoXml != null && Files.isRegularFile(clientJacocoXml)) {
-      loadClientJacocoXml(clientJacocoXml, mappings, clientJar);
+      ModSurface125Jacoco.load(clientJacocoXml, mappings, clientJar,
+          clientCoveredClasses, clientCoveredMethods);
       this.hasClientCoverage = true;
     } else {
       this.hasClientCoverage = false;
@@ -181,69 +182,5 @@ final class ModSurface125Evidence {
         }
       }
     }
-  }
-
-  private void loadClientJacocoXml(
-      Path xmlPath, TinyMappings mappings, Map<String, ClassNode> clientJar) throws IOException {
-    String xml = new String(Files.readAllBytes(xmlPath), StandardCharsets.UTF_8);
-    int pos = 0;
-    while ((pos = xml.indexOf("<class name=\"", pos)) >= 0) {
-      int end = xml.indexOf("</class>", pos);
-      if (end < 0) {
-        break;
-      }
-      String body = xml.substring(pos, end);
-      String obfCls = attr(body, "name");
-      String namedCls = mappings.clientToNamed.get(obfCls);
-      if (namedCls == null) {
-        namedCls = obfCls;
-      }
-      if (classInstrCovered(body) > 0) {
-        clientCoveredClasses.add(namedCls);
-      }
-      int mpos = 0;
-      while ((mpos = body.indexOf("<method ", mpos)) >= 0) {
-        int mend = body.indexOf("</method>", mpos);
-        if (mend < 0) {
-          break;
-        }
-        String mbody = body.substring(mpos, mend);
-        if (methodInstrCovered(mbody) > 0) {
-          String obfName = attr(mbody, "name");
-          String obfDesc = attr(mbody, "desc");
-          String namedMethod = EraJarIndex.resolveMethodName(
-              obfCls, obfName, obfDesc, clientJar, mappings.clientMethodToNamed);
-          String namedDesc = TinyMappings.remapDescriptor(obfDesc, mappings.clientToNamed);
-          clientCoveredMethods.add(namedCls + "#" + namedMethod + ":" + namedDesc);
-        }
-        mpos = mend + 9;
-      }
-      pos = end + 8;
-    }
-  }
-
-  private static long classInstrCovered(String body) {
-    int at = body.lastIndexOf("<counter type=\"INSTRUCTION\"");
-    if (at < 0) {
-      return 0L;
-    }
-    int close = body.indexOf("/>", at);
-    return Long.parseLong(attr(body.substring(at, close), "covered"));
-  }
-
-  private static long methodInstrCovered(String mbody) {
-    int at = mbody.indexOf("<counter type=\"INSTRUCTION\"");
-    if (at < 0) {
-      return 0L;
-    }
-    int close = mbody.indexOf("/>", at);
-    return Long.parseLong(attr(mbody.substring(at, close), "covered"));
-  }
-
-  private static String attr(String xmlTag, String name) {
-    String key = name + "=\"";
-    int start = xmlTag.indexOf(key) + key.length();
-    int end = xmlTag.indexOf('"', start);
-    return xmlTag.substring(start, end).replace("&lt;", "<").replace("&gt;", ">");
   }
 }
