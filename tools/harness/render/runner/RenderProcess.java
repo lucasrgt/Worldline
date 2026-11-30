@@ -1,0 +1,92 @@
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+/** Launches isolated offscreen twin JVM processes with Mesa llvmpipe pinned and displays unset. */
+final class RenderProcess {
+  private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
+  private static final Path MESA_EGL_ICD =
+      Path.of("/usr/share/glvnd/egl_vendor.d/50_mesa.json");
+
+  private RenderProcess() {
+  }
+
+  static void runTwin(Path root, RenderBuilder.BuildOutput build, boolean official,
+      Path outDir, Path dumpDir, List<Path> scenes, String label) throws Exception {
+    RenderBuilder.cleanDir(outDir);
+    Files.createDirectories(outDir);
+    List<String> sceneCp = new ArrayList<>();
+    sceneCp.add(build.glDir().toString());
+    if (official) {
+      sceneCp.add(build.officialDir().toString());
+      sceneCp.add(build.officialJar().toString());
+    } else {
+      sceneCp.add(build.mappedDir().toString());
+      sceneCp.add(build.mappedBin().toString());
+      sceneCp.add(build.resourcesDir().toString());
+    }
+    for (Path jar : build.soundJars()) {
+      sceneCp.add(jar.toString());
+    }
+    String parentCp = build.bridgeDir() + File.pathSeparator + build.launcherDir();
+    String mainClass = official ? "OfficialRenderMain" : "MappedRenderMain";
+    List<String> cmd = new ArrayList<>(List.of(
+        javaTool("java"),
+        "-Xmx1g",
+        "-Djava.awt.headless=true",
+        "--add-exports", ASM + "=ALL-UNNAMED",
+        "--add-exports", ASM + ".tree=ALL-UNNAMED",
+        "-cp", parentCp,
+        "RenderLauncher",
+        build.nativeLib().toString(),
+        String.join(File.pathSeparator, sceneCp),
+        mainClass,
+        outDir.toString(),
+        dumpDir == null ? "-" : dumpDir.toString(),
+        build.officialJarSha()));
+    for (Path scene : scenes) {
+      cmd.add(scene.toString());
+    }
+    runChecked(root, cmd, true, 900, label);
+  }
+
+  static void runChecked(Path root, List<String> command, boolean offscreenGl,
+      int timeoutSeconds, String label) throws Exception {
+    ProcessBuilder pb = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
+    if (offscreenGl) {
+      configureOffscreenEnv(pb.environment());
+    }
+    Process process = pb.start();
+    if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+      process.descendants().sorted(Comparator.comparingLong(ProcessHandle::pid).reversed())
+          .forEach(ProcessHandle::destroyForcibly);
+      process.destroyForcibly();
+      throw new IllegalStateException(label + " timed out after " + timeoutSeconds + "s");
+    }
+    if (process.exitValue() != 0) {
+      throw new IllegalStateException(label + " exited with code " + process.exitValue());
+    }
+  }
+
+  private static void configureOffscreenEnv(Map<String, String> env) {
+    env.remove("DISPLAY");
+    env.remove("WAYLAND_DISPLAY");
+    env.remove("XAUTHORITY");
+    env.put("LIBGL_ALWAYS_SOFTWARE", "1");
+    env.put("GALLIUM_DRIVER", "llvmpipe");
+    env.put("LP_NUM_THREADS", "1");
+    env.put("EGL_LOG_LEVEL", "fatal");
+    if (Files.isRegularFile(MESA_EGL_ICD)) {
+      env.put("__EGL_VENDOR_LIBRARY_FILENAMES", MESA_EGL_ICD.toString());
+    }
+  }
+
+  static String javaTool(String name) {
+    return Path.of(System.getProperty("java.home"), "bin", name).toString();
+  }
+}

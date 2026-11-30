@@ -1,0 +1,22 @@
+render-scene 1
+name terrain-nether
+world nether
+seed 17320110707
+preload 5
+camera 16.5 48.0 -32.5 135.0 12.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 0
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+health 20
+air 300
+held 0
+hotbar 0 278 1 0
+block 13 46 -35 87 0
+block 13 47 -35 51 0
+block 12 46 -34 88 0
+block 11 47 -35 89 0
