@@ -28,6 +28,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Probe mods](PROBE_MODS.md): first-party ModLoader and StationAPI probe mods and loader descriptors
 - [Rendering oracle](RENDER_ORACLE.md): `render-scene 1`, frame hashes and tolerance statistics
 - [Wire oracle](WIRE_ORACLE.md): `wire-trace 1` and the crossplay modes
+- [StationAPI headless client](STATIONAPI_HEADLESS.md): windowless Mesa EGL client boot and inline resource and tag reloads
 
 The last three move into `reference/` once their owners' open branches land.
 

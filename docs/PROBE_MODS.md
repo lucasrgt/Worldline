@@ -207,24 +207,21 @@ Using JDK `21.0.13+9` (`-Xmx1g`, `--no-daemon`, `--max-workers=1`, server JVM
   exercising `WorldGenEvent.ChunkDecoration`), reached `Done (9573571526ns)!`,
   saved chunks on `stop`, and exited cleanly with code `0` (`SMOKE_STATIONAPI_SERVER=PASS`).
 
-### Scope Boundaries / Not Executed Here
+### Scope Boundaries & StationAPI Headless Client
 
 - Live multi-process TCP login between ModLoaderMP client and server was not
   automated in this milestone part; server and client loaders were verified
   independently in headless mode and `0xE6` client dispatch was exercised via
   `ModLoaderMp.HandleAllPackets`.
-- StationAPI client boot was not run because no display/GL context is permitted
-  in headless smoke checks and the external `local/candidates/aero-model-lib`
-  checkout used by `adapters/stationapi/` is not present in this worktree.
+- StationAPI client headless boot (Fabric Loader `0.19.3`, StationAPI
+  `2.0.0-alpha.6.5`, and `worldline 1.0.0`) runs windowlessly on Mesa EGL
+  surfaceless llvmpipe with inline resource/tag reloads via
+  `tools/harness/stationapi/` (see [STATIONAPI_HEADLESS.md](STATIONAPI_HEADLESS.md)).
 - Forge `1.0.6` client archive is hash-pinned and verified via
   `VerifyArtifacts.java`, while Forge runtime execution remains owned by
   `adapters/modloader-forge/`.
 
-## 6. Adapter & Harness Changes Needed for Full M7 Integration
-
-Because `adapters/**`, `tools/harness/Gate.java`, and `tools/harness/lockstep/**`
-are intentionally untouched in this branch, the follow-up M7 integration PR
-should make these concrete changes:
+## 6. Adapter & Harness Integration Status
 
 1. **`adapters/modloader-forge/`**:
    - Update `qualification.properties` and `tools/integration/LegacyLoaderWorkspace.java`
@@ -238,15 +235,12 @@ should make these concrete changes:
      entity steps, ore placement, recipe crafting, and `0xE6` server->client
      packets, and exports observations to `tools/harness/lockstep/**`.
 2. **`adapters/stationapi/`**:
-   - Decouple `StationApiSettings` and `StationApiProcesses` from requiring the
-     external `local/candidates/aero-model-lib` checkout by supporting an
-     in-repo project root (`mods/probes/stationapi/`) or prebuilt JARs from
-     `local/mods/<sha256>/`.
-   - Add a headless dedicated-server profile (`runServer` with `DISPLAY` /
-     `WAYLAND_DISPLAY` unset and `-Xmx512m`) alongside the existing client
-     profile so M7 server lockstep and differential tests run completely
-     headlessly.
-   - Record namespaced `worldline:probe_*` registry IDs, `ProbeBlockEntity` NBT
+   - Repointed `StationApiSettings`, `StationApiProcesses`, and `StationApiProcess`
+     to the in-repo first-party probe project (`mods/probes/stationapi/`) using
+     pinned Gradle `9.5.1`, windowless Mesa EGL surfaceless OpenGL, and the
+     harness-side inline resource/tag reload agent (`tools/harness/stationapi/`).
+   - Follow-up: add a dedicated-server lockstep profile (`runServer`) recording
+     namespaced `worldline:probe_*` registry IDs, `ProbeBlockEntity` NBT
      snapshots, `ProbeWalkerEntity` trajectories, and `0xFE` `MessagePacket`
      frames in the lockstep digest.
 3. **`tools/harness/Gate.java` and `tools/harness/ReleaseCheck.java`**:

@@ -10,16 +10,18 @@ import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
-/** Qualifies the SPI-discovered TestKit provider against two fresh StationAPI process pairs. */
+/** Qualifies the SPI-discovered TestKit provider against two fresh headless local StationAPI runs. */
 public final class StationApiWorldControlsCycle {
     private static final String ID = "b173-stationapi-world-controls-cycle";
     private static final String SIGNAL = "provider=stationapi-b1.7.3,profile=local-world,sessions=2,"
             + "testkit=2-pass,atoms=3,isolation=fresh-client+world,profiler=2-sealed-wlpr";
+    private static final String GRADLE_REL =
+            "local/toolchains/gradle-9.5.1/gradle-9.5.1/bin/gradle";
     private final Path root = Paths.get("").toAbsolutePath().normalize();
     private final Path smoke = root.resolve("smokes").resolve(ID);
     private final Path build = root.resolve(".worldline/smokes").resolve(ID);
     private final Properties descriptor = new Properties(), serverArtifact = new Properties();
-    private final Properties clientArtifact = new Properties();
+    private final Properties clientArtifact = new Properties(), probeArtifact = new Properties();
 
     public static void main(String[] arguments) {
         if (!Arrays.equals(arguments, new String[] {ID})) {
@@ -28,7 +30,7 @@ public final class StationApiWorldControlsCycle {
         }
         try { new StationApiWorldControlsCycle().execute(); }
         catch (Exception error) {
-            System.err.println("StationAPI world controls StationAPI TestKit driver failed: " + error.getMessage());
+            System.err.println("StationAPI world controls TestKit driver failed: " + error.getMessage());
             System.exit(1);
         }
     }
@@ -46,8 +48,9 @@ public final class StationApiWorldControlsCycle {
                 .equals(SmokeSupport.value(serverArtifact, "expected.sha256")), "server pin drift");
         SmokeSupport.require(SmokeSupport.value(descriptor, "client.jar.sha256")
                 .equals(SmokeSupport.value(clientArtifact, "expected.sha256")), "client pin drift");
-        Path checkout = root.resolve(SmokeSupport.value(descriptor, "stationapi.path")).normalize();
-        verifyCheckout(checkout);
+        Path project = root.resolve(SmokeSupport.value(descriptor, "stationapi.path")).normalize();
+        verifyProbeProject(project);
+        String agentInfo = buildHeadlessAgent();
         SmokeSupport.recreate(root, build);
         Path classes = SmokeSupport.product(root, "api").getParent();
         Path adapter = build.resolve("adapter-classes"), specs = build.resolve("spec-classes");
@@ -67,26 +70,31 @@ public final class StationApiWorldControlsCycle {
         compile(specs, "8", specApi, root.resolve("adapters/stationapi/src/test/java"));
         specApi.add(specs);
         compile(specs, "8", specApi, smoke.resolve("spec-src"));
-        String output = runTestKit(checkout, server, client, classes, adapter, specs);
+        String output = runTestKit(project, agentInfo, server, client, classes, adapter, specs);
         verifyOutput(output);
         verifyProfilerArtifacts();
-        verifyCheckout(checkout);
-        List<String> observations = output.lines().filter(line -> line.startsWith("WORLDLINE_STATIONAPI_CONTROLS="))
+        verifyProbeProject(project);
+        List<String> observations = output.lines()
+                .filter(line -> line.startsWith("WORLDLINE_STATIONAPI_CONTROLS="))
                 .map(line -> line.substring("WORLDLINE_STATIONAPI_CONTROLS=".length())).toList();
         SmokeSupport.require(observations.size() == 2 && observations.get(0).equals(observations.get(1)),
                 "StationAPI control replicas differ");
-        Files.writeString(build.resolve("evidence.txt"), observations.get(0) + "\n", StandardCharsets.UTF_8);
+        Files.writeString(build.resolve("evidence.txt"), observations.get(0) + "\n",
+                StandardCharsets.UTF_8);
         String signature = SmokeSupport.digest(build.resolve("evidence.txt"), "SHA-256");
-        SmokeSupport.require(SIGNAL.equals(SmokeSupport.value(descriptor, "expected.signal")), "control signal drift");
+        SmokeSupport.require(SIGNAL.equals(SmokeSupport.value(descriptor, "expected.signal")),
+                "control signal drift");
         SmokeSupport.require(signature.equals(SmokeSupport.value(descriptor, "expected.signature")),
                 "control signature drift: " + signature);
-        System.out.println("StationAPI world controls StationAPI TestKit driver passed");
+        System.out.println("StationAPI world controls TestKit driver passed");
         System.out.println("  signal: " + SIGNAL);
         System.out.println("  signature: " + signature);
     }
 
-    private String runTestKit(Path checkout, Path server, Path client, Path classes,
-            Path adapter, Path specs) throws Exception {
+    private String runTestKit(Path project, String agentInfo, Path server, Path client,
+            Path classes, Path adapter, Path specs) throws Exception {
+        Path gradle = root.resolve(GRADLE_REL).normalize();
+        SmokeSupport.require(Files.isExecutable(gradle), "missing pinned Gradle 9.5.1");
         List<Path> runtime = new ArrayList<Path>();
         runtime.add(specs);
         runtime.add(adapter);
@@ -105,14 +113,24 @@ public final class StationApiWorldControlsCycle {
         runtime.add(classes.resolve("testapi"));
         runtime.add(classes.resolve("testkit"));
         runtime.add(classes.resolve("cli"));
-        List<String> command = new ArrayList<String>(Arrays.asList(javaTool(),
+        List<String> command = new ArrayList<String>(Arrays.asList(javaTool(), "-Xmx1g",
                 "-Dworldline.stationapi.localWorld=true",
-                "-Dworldline.stationapi.checkout=" + checkout,
+                "-Dworldline.stationapi.project=" + project,
+                "-Dworldline.stationapi.gradle=" + gradle,
+                "-Dworldline.stationapi.gradleCache="
+                        + root.resolve(".worldline/probes/stationapi-gradle-cache"),
+                "-Dworldline.stationapi.gradleBuild=" + build.resolve("gradle-build"),
                 "-Dworldline.stationapi.init=" + smoke.resolve("stationapi-driver.init.gradle"),
                 "-Dworldline.stationapi.serverJar=" + server,
                 "-Dworldline.stationapi.clientJar=" + client,
-                "-Dworldline.stationapi.clientSha256=" + SmokeSupport.value(descriptor, "client.jar.sha256"),
-                "-Dworldline.stationapi.timeoutSeconds=" + SmokeSupport.value(descriptor, "session.timeout.seconds"),
+                "-Dworldline.stationapi.clientSha256="
+                        + SmokeSupport.value(descriptor, "client.jar.sha256"),
+                "-Dworldline.stationapi.glLib=" + field(agentInfo, "nativeLib"),
+                "-Dworldline.stationapi.bootstrapJar=" + field(agentInfo, "bootstrapJar"),
+                "-Dworldline.stationapi.agentJar=" + field(agentInfo, "agentJar"),
+                "-Dworldline.stationapi.glClasses=" + field(agentInfo, "glClassesDir"),
+                "-Dworldline.stationapi.timeoutSeconds="
+                        + SmokeSupport.value(descriptor, "session.timeout.seconds"),
                 "-classpath", join(runtime), "worldline.cli.WorldlineCli", "test", "run",
                 specs.toString(), "worldline.stationapi.test.StationApiWorldControlSpec",
                 "--provider=stationapi-b1.7.3", "--world=" + build.resolve("worlds"),
@@ -128,6 +146,10 @@ public final class StationApiWorldControlsCycle {
         for (String id : Arrays.asList("s01", "s02")) {
             SmokeSupport.require(count(output, "WORLDLINE_STATIONAPI_SESSION_OPEN=" + id) == 1,
                     "missing fresh StationAPI session " + id);
+            SmokeSupport.require(count(output, "WORLDLINE_STATIONAPI_HEADLESS_PROOF session=" + id
+                    + " display_created=0 env_display=unset env_wayland=unset awt_headless=1"
+                    + " x11_wayland_sockets=0 inline_reload=PASS probe=worldline@1.0.0") == 1,
+                    "missing headless inline-reload proof for session " + id);
         }
         SmokeSupport.require(count(output, "WORLDLINE_STATIONAPI_SESSION_CLOSE=CLOSED") == 2,
                 "StationAPI sessions were not both closed");
@@ -146,22 +168,43 @@ public final class StationApiWorldControlsCycle {
         }
     }
 
-    private void verifyCheckout(Path checkout) throws Exception {
-        SmokeSupport.require(Files.isDirectory(checkout.resolve(".git")), "StationAPI checkout absent");
-        String origin = SmokeSupport.capture(root, Arrays.asList("git", "-C", checkout.toString(),
-                "remote", "get-url", "origin")).trim();
-        String head = SmokeSupport.capture(root, Arrays.asList("git", "-C", checkout.toString(),
-                "rev-parse", "HEAD")).trim();
-        String status = SmokeSupport.capture(root, Arrays.asList("git", "-C", checkout.toString(),
-                "status", "--porcelain")).trim();
-        SmokeSupport.require(origin.equals(SmokeSupport.value(descriptor, "stationapi.repository")),
-                "unexpected StationAPI origin");
-        SmokeSupport.require(head.equals(SmokeSupport.value(descriptor, "stationapi.revision")),
-                "unexpected StationAPI revision");
-        SmokeSupport.require(status.isEmpty(), "StationAPI checkout has tracked changes");
+    private void verifyProbeProject(Path project) throws Exception {
+        SmokeSupport.require(Files.isRegularFile(project.resolve("build.gradle")),
+                "first-party StationAPI probe build.gradle absent");
+        SmokeSupport.require(Files.isRegularFile(project.resolve("settings.gradle")),
+                "first-party StationAPI probe settings.gradle absent");
+        SmokeSupport.require(Files.notExists(project.resolve("run")),
+                "unexpected untracked run directory inside probe project");
+        Path probeDesc = root.resolve(SmokeSupport.value(descriptor, "stationapi.probe.descriptor"));
+        SmokeSupport.load(probeDesc, probeArtifact);
+        String expectedSha = SmokeSupport.value(descriptor, "stationapi.probe.sha256");
+        SmokeSupport.require(expectedSha.equals(SmokeSupport.value(probeArtifact, "expected.sha256")),
+                "StationAPI probe descriptor SHA-256 drift");
+        Path bucket = root.resolve("local/mods").resolve(expectedSha);
+        Path probeJar = bucket.resolve("worldline-probe-stationapi-1.0.0.jar");
+        SmokeSupport.require(Files.isRegularFile(probeJar), "missing probe JAR: " + probeJar);
+        long expectedBytes = Long.parseLong(SmokeSupport.value(probeArtifact, "expected.bytes"));
+        SmokeSupport.require(Files.size(probeJar) == expectedBytes, "probe JAR byte size drift");
+        SmokeSupport.require(expectedSha.equals(SmokeSupport.digest(probeJar, "SHA-256")),
+                "probe JAR SHA-256 drift");
     }
 
-    private void compile(Path output, String release, List<Path> classpath, Path source) throws Exception {
+    private String buildHeadlessAgent() throws Exception {
+        return SmokeSupport.capture(root, Arrays.asList(javaTool(), "-Xmx512m",
+                root.resolve("tools/harness/stationapi/StationApiAgentBuilder.java").toString(),
+                root.toString()));
+    }
+
+    private static String field(String text, String key) {
+        String prefix = key + "=";
+        for (String line : text.split("\\R")) {
+            if (line.startsWith(prefix)) return line.substring(prefix.length()).trim();
+        }
+        throw new IllegalStateException("missing StationApiAgentBuilder field " + key);
+    }
+
+    private void compile(Path output, String release, List<Path> classpath, Path source)
+            throws Exception {
         List<String> command = new ArrayList<String>(Arrays.asList("javac", "-encoding", "UTF-8",
                 "--release", release, "-Xlint:all,-options", "-Werror", "-classpath", join(classpath),
                 "-d", output.toString()));
@@ -173,8 +216,12 @@ public final class StationApiWorldControlsCycle {
 
     private String capture(List<String> command, int seconds) throws Exception {
         Path log = build.resolve("testkit.log");
-        Process process = new ProcessBuilder(command).directory(root.toFile()).redirectErrorStream(true)
-                .redirectOutput(log.toFile()).start();
+        ProcessBuilder pb = new ProcessBuilder(command).directory(root.toFile())
+                .redirectErrorStream(true).redirectOutput(log.toFile());
+        pb.environment().remove("DISPLAY");
+        pb.environment().remove("WAYLAND_DISPLAY");
+        pb.environment().remove("XAUTHORITY");
+        Process process = pb.start();
         if (!process.waitFor(seconds, TimeUnit.SECONDS)) {
             process.descendants().sorted(Comparator.comparingLong(ProcessHandle::pid).reversed())
                     .forEach(ProcessHandle::destroyForcibly);

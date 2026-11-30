@@ -107,4 +107,14 @@ public final class WorldlineGlBridge {
       int size, int type, int stride, Buffer ptr, int byteOffset);
   public static native void glVertexPointerOff(int size, int type, int stride, long offset);
   public static native void glViewport(int x, int y, int width, int height);
+  public static native long bufferAddress(Buffer buf, int byteOffset);
+  public static native int glGenTexture();
+  public static native void glDeleteTexture(int id);
+  public static native int glGetInteger(int pname);
+  public static native int glGetTexLevelParameteri(int target, int level, int pname);
+  public static native void glGetTexImage(
+      int target, int level, int format, int type, Buffer pixels, int byteOffset);
+  public static native void glScissor(int x, int y, int width, int height);
+  public static native void glTexParameterf(int target, int pname, float param);
+  public static native void glTranslated(double x, double y, double z);
 }

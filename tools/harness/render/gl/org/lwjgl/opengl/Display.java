@@ -1,6 +1,7 @@
 package org.lwjgl.opengl;
 
 import java.awt.Canvas;
+import java.nio.ByteBuffer;
 import org.lwjgl.LWJGLException;
 
 /**
@@ -60,5 +61,31 @@ public final class Display {
   }
 
   public static void destroy() {
+  }
+
+  public static void makeCurrent() throws LWJGLException {
+  }
+
+  public static int getWidth() {
+    return mode.getWidth();
+  }
+
+  public static int getHeight() {
+    return mode.getHeight();
+  }
+
+  public static boolean isFullscreen() {
+    return false;
+  }
+
+  public static void setResizable(boolean resizable) {
+  }
+
+  public static int setIcon(ByteBuffer[] icons) {
+    return 0;
+  }
+
+  public static Drawable getDrawable() {
+    throw new UnsupportedOperationException("Display.getDrawable() is forbidden in offscreen mode");
   }
 }

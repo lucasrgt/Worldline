@@ -8,20 +8,40 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-/** Captured child process with bounded output waits and complete tree cleanup. */
+/** Captured headless child process with bounded output waits and complete tree cleanup. */
 final class StationApiProcess implements AutoCloseable {
+    private static final Path MESA_EGL_ICD =
+            Path.of("/usr/share/glvnd/egl_vendor.d/50_mesa.json");
     private final Process process;
     private final Path log;
 
     private StationApiProcess(Process process, Path log) { this.process = process; this.log = log; }
 
-    static StationApiProcess start(Path directory, Path log, List<String> command) throws IOException {
+    static StationApiProcess start(Path directory, Path log, List<String> command)
+            throws IOException {
         Files.createDirectories(directory); Files.createDirectories(log.getParent());
-        Process process = new ProcessBuilder(command).directory(directory.toFile())
-                .redirectErrorStream(true).redirectOutput(log.toFile()).start();
-        return new StationApiProcess(process, log);
+        ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile())
+                .redirectErrorStream(true).redirectOutput(log.toFile());
+        configureHeadlessEnv(builder.environment());
+        return new StationApiProcess(builder.start(), log);
+    }
+
+    private static void configureHeadlessEnv(Map<String, String> env) {
+        env.remove("DISPLAY");
+        env.remove("WAYLAND_DISPLAY");
+        env.remove("XAUTHORITY");
+        env.put("JAVA_HOME", System.getProperty("java.home"));
+        env.put("GRADLE_OPTS", "-Xmx1g");
+        env.put("LIBGL_ALWAYS_SOFTWARE", "1");
+        env.put("GALLIUM_DRIVER", "llvmpipe");
+        env.put("LP_NUM_THREADS", "1");
+        env.put("EGL_LOG_LEVEL", "fatal");
+        if (Files.isRegularFile(MESA_EGL_ICD)) {
+            env.put("__EGL_VENDOR_LIBRARY_FILENAMES", MESA_EGL_ICD.toString());
+        }
     }
 
     void awaitText(String marker, int seconds) throws Exception {
@@ -41,7 +61,8 @@ final class StationApiProcess implements AutoCloseable {
     void requireAlive() throws IOException {
         String output = text();
         if (!process.isAlive() || output.contains("Stopping!") || output.contains("BUILD FAILED"))
-            throw new IllegalStateException("StationAPI client terminated before control connection\n" + tail(output));
+            throw new IllegalStateException(
+                    "StationAPI client terminated before control connection\n" + tail(output));
     }
 
     void write(String line) throws IOException {

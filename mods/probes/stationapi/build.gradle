@@ -109,6 +109,12 @@ jar {
 
 loom {
     runs {
+        client {
+            runDir = project.hasProperty('worldlineRunDir')
+                ? project.property('worldlineRunDir').toString()
+                : '../../../.worldline/probes/smoke-stationapi-client'
+            vmArgs '-Xmx1g'
+        }
         server {
             runDir = project.hasProperty('worldlineRunDir')
                 ? project.property('worldlineRunDir').toString()
