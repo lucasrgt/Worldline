@@ -1,0 +1,76 @@
+package net.minecraft.src;
+
+import java.lang.reflect.Field;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicLong;
+
+/**
+ * Reflection boundary of the driver. Field names are written as {@code @f:OWNER:NAME} markers in
+ * mapped names; ClientstepRemap translates them for the official twin, and the name used at run
+ * time is the segment after the last colon.
+ */
+final class ClientstepReflect {
+  private ClientstepReflect() {
+  }
+
+  static Field field(Class<?> owner, String marker) {
+    try {
+      Field field = owner.getDeclaredField(marker.substring(marker.lastIndexOf(':') + 1));
+      field.setAccessible(true);
+      return field;
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("field is unreachable: " + marker, error);
+    }
+  }
+
+  static Object get(Object target, Class<?> owner, String marker) {
+    try {
+      return field(owner, marker).get(target);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("field is unreadable: " + marker, error);
+    }
+  }
+
+  static void set(Object target, Class<?> owner, String marker, Object value) {
+    try {
+      field(owner, marker).set(target, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("field is unwritable: " + marker, error);
+    }
+  }
+
+  static <T> T allocate(Class<T> type) {
+    try {
+      Class<?> unsafeType = Class.forName("sun.misc.Unsafe");
+      Field field = unsafeType.getDeclaredField("theUnsafe");
+      field.setAccessible(true);
+      Object unsafe = field.get(null);
+      return type.cast(unsafeType.getMethod("allocateInstance", Class.class).invoke(unsafe, type));
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot allocate " + type.getName(), error);
+    }
+  }
+
+  /** The JVM-wide generator behind Math.random(). */
+  static Random math() {
+    try {
+      Field field = Class.forName("java.lang.Math$RandomNumberGeneratorHolder")
+          .getDeclaredField("randomNumberGenerator");
+      field.setAccessible(true);
+      return (Random) field.get(null);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("Math.random() generator is unreachable", error);
+    }
+  }
+
+  /** The 48-bit internal state of a java.util.Random. */
+  static long state(Random random) {
+    try {
+      Field field = Random.class.getDeclaredField("seed");
+      field.setAccessible(true);
+      return ((AtomicLong) field.get(random)).get();
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("java.util.Random state is unreadable", error);
+    }
+  }
+}
