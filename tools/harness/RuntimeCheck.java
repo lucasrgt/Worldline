@@ -36,26 +36,54 @@ public final class RuntimeCheck {
         Properties client = load("artifacts/minecraft-b1.7.3-client.properties");
         Properties server = load("artifacts/minecraft-b1.7.3-server.properties");
         Properties toolchain = load("artifacts/toolchains/retromcp.properties");
+        Properties fernflower = load("artifacts/toolchains/fernflower.properties");
+        verifyPatch(fernflower);
         Path clientJar = localPath(client, "local.path");
         Path serverJar = localPath(server, "local.path");
         Path checkout = localPath(toolchain, "local.path");
+        Path ffBase = localPath(fernflower, "local.path");
+        Path ffJar = ffBase.resolve(required(fernflower, "artifact.path")).normalize();
         boolean clientPresent = Files.isRegularFile(clientJar);
         boolean serverPresent = Files.isRegularFile(serverJar);
         boolean toolchainPresent = Files.isDirectory(checkout.resolve(".git"));
-        if (!clientPresent && !serverPresent && !toolchainPresent && !required) {
+        boolean ffPresent = Files.isRegularFile(ffJar);
+        if (!clientPresent && !serverPresent && !toolchainPresent && !ffPresent && !required) {
             System.out.println("  runtime inputs: absent (runtime checks not requested)");
             return;
         }
-        if (required && (!clientPresent || !serverPresent || !toolchainPresent)) {
+        if (required && (!clientPresent || !serverPresent || !toolchainPresent || !ffPresent)) {
             throw new IllegalStateException(
-                    "runtime inputs are incomplete; run Acquire.java all and the toolchain setup");
+                    "runtime inputs are incomplete; run Acquire.java all and Bootstrap.java retromcp");
         }
         if (clientPresent) verifyArtifact(client, clientJar);
         if (serverPresent) verifyArtifact(server, serverJar);
         if (toolchainPresent) verifyToolchain(toolchain, checkout);
-        System.out.println(clientPresent && serverPresent && toolchainPresent
-                ? "  runtime inputs: verified b1.7.3 client/server and pinned RetroMCP"
+        if (ffPresent) verifyPatchedFernflower(fernflower, ffBase, ffJar);
+        System.out.println(clientPresent && serverPresent && toolchainPresent && ffPresent
+                ? "  runtime inputs: verified b1.7.3 client/server, RetroMCP and patched Fernflower"
                 : "  runtime inputs: available inputs verified (runtime profile not requested)");
+    }
+
+    private void verifyPatch(Properties descriptor) throws Exception {
+        Path patch = root.resolve(required(descriptor, "patch.path")).normalize();
+        String expected = required(descriptor, "patch.sha256");
+        if (!patch.startsWith(root) || !Files.isRegularFile(patch) || !expected.matches("[0-9a-f]{64}")) {
+            throw new IllegalStateException("Fernflower patch descriptor is invalid: " + patch);
+        }
+        if (!digest(patch, "SHA-256").equals(expected)) {
+            throw new IllegalStateException("Fernflower patch SHA-256 mismatch: " + patch);
+        }
+    }
+
+    private void verifyPatchedFernflower(Properties descriptor, Path base, Path jar) throws Exception {
+        long expectedBytes = Long.parseLong(required(descriptor, "expected.bytes"));
+        String expectedSha = required(descriptor, "expected.sha256");
+        if (!jar.startsWith(base) || !expectedSha.matches("[0-9a-f]{64}")) {
+            throw new IllegalStateException("Fernflower descriptor contains an invalid digest or path");
+        }
+        if (Files.size(jar) != expectedBytes || !digest(jar, "SHA-256").equals(expectedSha)) {
+            throw new IllegalStateException("patched Fernflower JAR does not match pinned SHA-256");
+        }
     }
 
     private void verifyArtifact(Properties descriptor, Path jar) throws Exception {

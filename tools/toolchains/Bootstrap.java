@@ -3,7 +3,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 /** Pins and builds external open-source toolchains under the ignored local root. */
@@ -12,19 +13,42 @@ public final class Bootstrap {
     private final Properties config = new Properties();
 
     public static void main(String[] arguments) {
-        if (!Arrays.equals(arguments, new String[] {"retromcp"})) {
-            System.err.println("usage: java tools/toolchains/Bootstrap.java retromcp");
+        String command = arguments.length == 0 ? "" : arguments[0];
+        boolean valid = ("retromcp".equals(command) && arguments.length == 1)
+                || ("fernflower".equals(command) && arguments.length <= 2)
+                || ("workspace".equals(command) && arguments.length <= 2);
+        if (!valid) {
+            System.err.println("usage: java tools/toolchains/Bootstrap.java"
+                    + " retromcp | fernflower [flag] | workspace [all|client|server]");
             System.exit(2);
         }
         try {
-            new Bootstrap().execute();
+            new Bootstrap().dispatch(arguments);
         } catch (Exception error) {
             System.err.println("bootstrap failed: " + error.getMessage());
             System.exit(1);
         }
     }
 
-    private void execute() throws Exception {
+    private void dispatch(String[] arguments) throws Exception {
+        switch (arguments[0]) {
+            case "retromcp" -> {
+                executeRetroMcp();
+                runTool("tools/toolchains/FernflowerBuild.java", List.of());
+            }
+            case "fernflower" -> runTool("tools/toolchains/FernflowerBuild.java",
+                    arguments.length == 2 ? List.of(arguments[1]) : List.of());
+            case "workspace" -> {
+                executeRetroMcp();
+                runTool("tools/toolchains/FernflowerBuild.java", List.of());
+                runTool("tools/toolchains/WorkspaceBootstrap.java",
+                        arguments.length == 2 ? List.of(arguments[1]) : List.of("all"));
+            }
+            default -> throw new IllegalArgumentException("unknown bootstrap target: " + arguments[0]);
+        }
+    }
+
+    private void executeRetroMcp() throws Exception {
         load();
         String repository = required("repository");
         String revision = required("revision");
@@ -98,6 +122,14 @@ public final class Bootstrap {
         if (!status.isEmpty()) {
             throw new IllegalStateException("refusing to replace a modified RetroMCP checkout:\n" + status);
         }
+    }
+
+    private void runTool(String script, List<String> extra) throws Exception {
+        boolean win = System.getProperty("os.name", "").toLowerCase().contains("win");
+        String java = Path.of(System.getProperty("java.home"), "bin", win ? "java.exe" : "java").toString();
+        List<String> command = new ArrayList<>(List.of(java, "-Xmx1g", root.resolve(script).toString()));
+        command.addAll(extra);
+        run(root, command.toArray(String[]::new));
     }
 
     private void run(Path directory, String... command) throws Exception {
