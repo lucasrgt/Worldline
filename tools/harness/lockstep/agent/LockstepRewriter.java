@@ -1,3 +1,4 @@
+import java.util.Set;
 import jdk.internal.org.objectweb.asm.ClassReader;
 import jdk.internal.org.objectweb.asm.ClassWriter;
 import jdk.internal.org.objectweb.asm.Opcodes;
@@ -38,15 +39,36 @@ final class LockstepRewriter {
 
   /** The rewritten class, or null when nothing changed. */
   static byte[] rewrite(ClassNode node, String factory, boolean reflection) {
+    return rewrite(node, factory, reflection, null, null);
+  }
+
+  /**
+   * As {@link #rewrite(ClassNode, String, boolean)} for a game class a loader transformed: a method
+   * that is not in {@code vanilla} (name and descriptor, null for none) was merged in by a mixin and
+   * gets the {@code createMod} role; with {@code main} the body of {@code main([Ljava/lang/String;)V}
+   * becomes a call to that class's main (the twin, launched by Knot in place of the game).
+   */
+  static byte[] rewrite(ClassNode node, String factory, boolean reflection, Set<String> vanilla, String main) {
     int replaced = 0;
     for (MethodNode method : node.methods) {
-      replaced += rewrite(node.name, method, factory);
+      boolean merged = vanilla != null && !vanilla.contains(method.name + method.desc);
+      replaced += rewrite(node.name, method, merged ? "createMod" : factory);
       if (reflection)
         replaced += reflection(method);
+      if (main != null && method.name.equals("main") && method.desc.equals("([Ljava/lang/String;)V")) {
+        method.instructions.clear();
+        method.tryCatchBlocks.clear();
+        if (method.localVariables != null)
+          method.localVariables.clear();
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, main, "main", method.desc, false));
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        replaced++;
+      }
     }
     if (replaced == 0)
       return null;
-    ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+    ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS); // the new main body has no branch
     node.accept(writer);
     return writer.toByteArray();
   }

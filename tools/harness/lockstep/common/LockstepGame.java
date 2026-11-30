@@ -18,6 +18,11 @@ interface LockstepGame {
   /** Addresses every later world query and world input to dimension 0 or -1 (version 2). */
   void select(int dimension);
 
+  /** Dimensions of worlds a loader adds past the nether; initWorld preloads them after it. */
+  default int[] extraDimensions() {
+    return new int[0];
+  }
+
   /** Loads one chunk through ChunkProviderServer and drains the lighting queue like initWorld. */
   void preload(int chunkX, int chunkZ);
 

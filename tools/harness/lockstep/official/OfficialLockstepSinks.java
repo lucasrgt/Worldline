@@ -10,6 +10,9 @@ import java.util.TreeSet;
  */
 final class OfficialLockstepSinks {
   private final OfficialLockstepWorlds worlds;
+  /** Rebuilt arrays of flattened chunks, valid until the next tick starts. */
+  private final Map<hi, byte[][]> flattened = new java.util.IdentityHashMap<>();
+  private int generation = -1;
 
   OfficialLockstepSinks(OfficialLockstepWorlds worlds) {
     this.worlds = worlds;
@@ -25,8 +28,36 @@ final class OfficialLockstepSinks {
   void chunks(LockstepGame.ChunkSink sink) {
     for (Object value : (List<?>) LockstepSeeds.read(worlds.world.C, he.class, "g")) {
       hi chunk = (hi) value; // blocks b, data e, skylightMap f, blocklightMap g
-      sink.chunk(chunk.j, chunk.k, chunk.b, chunk.e.a, chunk.f.a, chunk.g.a);
+      if (chunk.e != null)
+        sink.chunk(chunk.j, chunk.k, chunk.b, chunk.e.a, chunk.f.a, chunk.g.a);
+      else {
+        if (generation != worlds.generation) {
+          flattened.clear();
+          generation = worlds.generation;
+        }
+        byte[][] arrays = flattened.computeIfAbsent(chunk, OfficialLockstepSinks::flattened);
+        sink.chunk(chunk.j, chunk.k, arrays[0], arrays[1], arrays[2], arrays[3]);
+      }
     }
+  }
+
+  /**
+   * A chunk whose loader keeps its blocks elsewhere (StationAPI's flattened chunks leave the vanilla
+   * arrays null): the same arrays, read cell by cell through the chunk's own getters once per tick.
+   */
+  private static byte[][] flattened(hi chunk) {
+    byte[] blocks = new byte[32768], meta = new byte[16384], sky = new byte[16384], light = new byte[16384];
+    for (int x = 0; x < 16; x++)
+      for (int z = 0; z < 16; z++)
+        for (int y = 0; y < 128; y++) {
+          int index = x << 11 | z << 7 | y, shift = (index & 1) * 4, id = chunk.a(x, y, z); // getBlockID
+          LockstepScript.require(id >= 0 && id < 256, "block id " + id + " does not fit the trace's byte array");
+          blocks[index] = (byte) id;
+          meta[index >> 1] |= (byte) ((chunk.b(x, y, z) & 15) << shift); // getBlockMetadata
+          sky[index >> 1] |= (byte) ((chunk.a(co.a, x, y, z) & 15) << shift); // getSavedLightValue(Sky)
+          light[index >> 1] |= (byte) ((chunk.a(co.b, x, y, z) & 15) << shift); // (Block)
+        }
+    return new byte[][] {blocks, meta, sky, light};
   }
 
   void entities(LockstepGame.EntitySink sink) {
@@ -59,17 +90,22 @@ final class OfficialLockstepSinks {
     return "-";
   }
 
+  /** Roles by internal class name; class literals, so the intermediary twin gets its own names. */
   Map<String, String> randomRoles() {
     Map<String, String> roles = new HashMap<>();
-    roles.put("dj", "world"); // World
-    roles.put("lq", "entity"); // Entity
-    roles.put("e", "block"); // BlockChest
-    roles.put("lz", "block"); // BlockFurnace
-    roles.put("pa", "block"); // BlockDispenser
-    roles.put("ej", "item"); // Item
-    roles.put("ak", "tile"); // TileEntityDispenser
-    roles.put("kh", "explosion"); // Explosion
+    roles.put(internal(dj.class), "world"); // World
+    roles.put(internal(lq.class), "entity"); // Entity
+    roles.put(internal(e.class), "block"); // BlockChest
+    roles.put(internal(lz.class), "block"); // BlockFurnace
+    roles.put(internal(pa.class), "block"); // BlockDispenser
+    roles.put(internal(ej.class), "item"); // Item
+    roles.put(internal(ak.class), "tile"); // TileEntityDispenser
+    roles.put(internal(kh.class), "explosion"); // Explosion
     return roles;
+  }
+
+  private static String internal(Class<?> type) {
+    return type.getName().replace('.', '/');
   }
 
   int entityId(Object entity) {

@@ -54,12 +54,24 @@ public final class LockstepAgent implements ClassFileTransformer {
         return null;
       ClassNode node = LockstepRewriter.read(bytes);
       boolean game = source.kind() == LockstepPolicy.Kind.GAME;
-      if (!game)
+      java.util.Set<String> vanilla = null, before = java.util.Set.of();
+      if (game && policy.remapped()) { // a loader transformed it: only what the transformation added counts
+        byte[] original = policy.original(name);
+        ClassNode untouched = original == null ? null : LockstepRewriter.read(original);
+        before = untouched == null ? before : LockstepHazards.scan(untouched);
+        vanilla = new java.util.HashSet<>();
+        if (untouched != null)
+          for (var method : untouched.methods)
+            vanilla.add(method.name + method.desc);
+      }
+      if (!game || policy.remapped())
         for (String hazard : LockstepHazards.scan(node))
-          if (!policy.allows(hazard))
-            refuse(source.id() + " hazard not listed in the variant PIN: " + hazard);
+          if (!before.contains(hazard) && !policy.allows(hazard) && !policy.allowsArchive(source.id(), hazard))
+            unlisted(source.id() + " hazard not listed in the variant PIN: " + hazard);
       String factory = game || policy.overridesGame(name) ? "create" : "createMod";
-      byte[] code = LockstepRewriter.rewrite(node, factory, !game);
+      String main = policy.main != null && name.equals("net/minecraft/server/MinecraftServer") ? policy.main : null;
+      // the Java 8 reflection shims serve jar-mod loaders; Knot needs none and loads libraries early
+      byte[] code = LockstepRewriter.rewrite(node, factory, !game && !policy.remapped(), vanilla, main);
       dump(name, code == null ? bytes : code);
       return code;
     } catch (Throwable error) {
@@ -75,6 +87,17 @@ public final class LockstepAgent implements ClassFileTransformer {
     Path target = Path.of(directory, name + ".class");
     Files.createDirectories(target.getParent());
     Files.write(target, code);
+  }
+
+  /**
+   * With {@code -Dlockstep.collect=true} (WORLDLINE_LOCKSTEP_COLLECT=1, a development aid whose runs
+   * the harness never accepts) every unlisted hazard is printed and the run goes on.
+   */
+  private static void unlisted(String reason) {
+    if (Boolean.getBoolean("lockstep.collect"))
+      System.out.println("LOCKSTEP_AGENT_UNLISTED " + reason);
+    else
+      refuse(reason);
   }
 
   private static void refuse(String reason) {

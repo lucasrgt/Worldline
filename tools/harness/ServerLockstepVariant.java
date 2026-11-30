@@ -17,8 +17,15 @@ import java.util.stream.Stream;
  * expects it and returns the agent policy lines; see docs/SERVER_LOCKSTEP.md.
  */
 final class ServerLockstepVariant {
-  /** One pinned archive: {@code loader} or {@code mod}, its descriptor id, hash and local file. */
-  record Archive(String kind, String id, String sha256, Path file) {
+  /**
+   * One pinned archive: {@code loader}, {@code mod} or {@code library} (a runtime library of a knot
+   * launch), its descriptor id, hash, the descriptor's {@code loader} family and the local file.
+   */
+  record Archive(String kind, String id, String sha256, String family, Path file) {
+    /** A Fabric mod (StationAPI, or any mod of a knot launch) goes into mods/, not the classpath. */
+    boolean fabricMod() {
+      return kind.equals("mod") || family.equals("stationapi");
+    }
   }
 
   final String id, claim, launch, hooks;
@@ -39,9 +46,9 @@ final class ServerLockstepVariant {
     claim = value("claim");
     require(claim.equals("loader-neutral") || claim.equals("native-era"), "claim is loader-neutral or native-era");
     launch = value("loader.launch");
-    require(launch.equals("jar-mod"), "only jar-mod loaders run on the server lockstep yet: " + launch);
+    require(launch.equals("jar-mod") || launch.equals("knot"), "loader.launch is jar-mod or knot: " + launch);
     hooks = value("loader.hooks");
-    for (String kind : List.of("loader", "mod"))
+    for (String kind : List.of("loader", "library", "mod"))
       for (int index = 1; properties.containsKey(kind + "." + index); index++)
         archives.add(archive(root, kind, properties.getProperty(kind + "." + index)));
     require(archives.stream().anyMatch(archive -> archive.kind().equals("loader")), pin + " names no loader");
@@ -49,6 +56,11 @@ final class ServerLockstepVariant {
       require(!properties.getProperty("hazard." + index + ".reason", "").isBlank(),
           "hazard." + index + " has no reason");
       hazards.add(properties.getProperty("hazard." + index));
+    }
+    for (int index = 1; properties.containsKey("hazard.archive." + index); index++) {
+      require(!properties.getProperty("hazard.archive." + index + ".reason", "").isBlank(),
+          "hazard.archive." + index + " has no reason");
+      hazards.add("archive " + properties.getProperty("hazard.archive." + index));
     }
     String directory = value("mod.config.dir");
     if (!directory.equals("-"))
@@ -77,6 +89,8 @@ final class ServerLockstepVariant {
    * its own archive), mods into mods/ and configuration into config/; returns the policy lines.
    */
   List<String> prepare(Path world) throws IOException {
+    if (launch.equals("knot"))
+      return prepareKnot(world);
     List<String> lines = new ArrayList<>(List.of("hooks " + hooks));
     Files.createDirectories(world.resolve("mods"));
     Files.createDirectories(world.resolve("config"));
@@ -92,16 +106,59 @@ final class ServerLockstepVariant {
     return lines;
   }
 
+  /**
+   * Knot: Fabric mods are copied into mods/, the loader and its libraries stay in local/mods and go
+   * on the classpath. The policy also names the game JAR Fabric remaps into .fabric/remappedJars
+   * (by its pinned content hash), the directory where it extracts nested archives, and the twin main.
+   */
+  private List<String> prepareKnot(Path world) throws IOException {
+    List<String> lines = new ArrayList<>(List.of("hooks " + hooks));
+    Files.createDirectories(world.resolve("mods"));
+    for (Archive archive : archives) {
+      Path target = archive.file();
+      if (archive.fabricMod()) {
+        target = world.resolve("mods").resolve(archive.file().getFileName());
+        Files.copy(archive.file(), target, StandardCopyOption.REPLACE_EXISTING);
+      }
+      lines.add((archive.kind().equals("mod") ? "mod " : "loader ") + archive.id() + " " + archive.sha256() + " "
+          + target);
+    }
+    lines.add("remapped " + value("loader.remapped.sha256") + " " + world.resolve(value("loader.remapped")));
+    lines.add("nested " + world.resolve(".fabric/processedMods"));
+    lines.add("main " + value("loader.main"));
+    if (properties.containsKey("loader.mod-seed"))
+      lines.add("mod-seed " + Long.parseLong(value("loader.mod-seed")));
+    hazards.forEach(hazard -> lines.add(hazard.startsWith("archive ") ? "allow-" + hazard : "allow " + hazard));
+    return lines;
+  }
+
+  /** Knot: the loader, the intermediary mappings and the libraries, in PIN order. */
+  List<Path> classpath() {
+    return archives.stream().filter(archive -> !archive.fabricMod()).map(Archive::file).toList();
+  }
+
+  /** Knot: the archive named by {@code loader.mappings}, whose tiny file the twin is remapped with. */
+  Path mappings() {
+    String id = value("loader.mappings");
+    return archives.stream().filter(archive -> archive.id().equals(id)).map(Archive::file).findFirst()
+        .orElseThrow(() -> new IllegalStateException("loader.mappings names no pinned archive: " + id));
+  }
+
+  /** The twin a variant runs: official names for a jar-mod overlay, intermediary names under Knot. */
+  String twin() {
+    return launch.equals("knot") ? ServerLockstepKnot.TWIN : "official";
+  }
+
   /** Loader overlays in classpath order, ahead of the official JAR (the jar-mod install order). */
   List<Path> overlays(Path world) {
-    return archives.stream().filter(archive -> archive.kind().equals("loader"))
+    return archives.stream().filter(archive -> archive.kind().equals("loader") && launch.equals("jar-mod"))
         .map(archive -> world.resolve(archive.file().getFileName())).toList();
   }
 
   private static Archive archive(Path root, String kind, String value) throws IOException {
     String[] part = value.split("@");
     require(part.length == 2 && part[1].matches("[0-9a-f]{64}"), kind + " entry is not id@sha256: " + value);
-    Path descriptor = root.resolve(kind.equals("loader") ? "artifacts/loaders" : "artifacts/mods")
+    Path descriptor = root.resolve(kind.equals("mod") ? "artifacts/mods" : "artifacts/loaders")
         .resolve(part[0] + ".properties");
     require(Files.isRegularFile(descriptor), "no descriptor for " + part[0]);
     Properties properties = load(descriptor);
@@ -114,7 +171,7 @@ final class ServerLockstepVariant {
     }
     require(files.size() == 1 && sha256(files.get(0)).equals(part[1]),
         part[0] + " is missing from " + root.relativize(bucket) + "; fetch " + properties.getProperty("source.url"));
-    return new Archive(kind, part[0], part[1], files.get(0));
+    return new Archive(kind, part[0], part[1], properties.getProperty("loader", ""), files.get(0));
   }
 
   String value(String key) {
