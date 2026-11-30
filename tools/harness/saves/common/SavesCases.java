@@ -6,43 +6,38 @@ import java.util.List;
 
 /**
  * Deterministic save-format oracle cases executed identically against both server twins across
- * Beta 1.7.3's three real save paths: console save-all, server stop, and in-tick autosave.
+ * real save paths: console save-all, server stop, in-tick autosave, and 1.2.5 McRegion upgrade.
  */
 final class SavesCases {
   private SavesCases() {
   }
 
   static void execute(String caseName, SavesGame game, File runDirectory) throws IOException {
-    switch (caseName) {
-      case "fresh-world":
-        freshWorld(game, runDirectory, false);
-        return;
-      case "fresh-world-stop":
-        freshWorld(game, runDirectory, true);
-        return;
-      case "scripted-world":
-        scriptedWorld(game, runDirectory, false);
-        return;
-      case "scripted-world-stop":
-        scriptedWorld(game, runDirectory, true);
-        return;
-      case "roundtrip-reload":
-        roundtripReload(game, runDirectory, false);
-        return;
-      case "roundtrip-reload-stop":
-        roundtripReload(game, runDirectory, true);
-        return;
-      case "autosave-unload-reload":
-        autosaveUnloadReload(game, runDirectory);
-        return;
-      default:
-        throw new IllegalArgumentException("unknown save case: " + caseName);
+    if ("fresh-world".equals(caseName)) {
+      freshWorld(game, runDirectory, false);
+    } else if ("fresh-world-stop".equals(caseName)) {
+      freshWorld(game, runDirectory, true);
+    } else if ("scripted-world".equals(caseName)) {
+      scriptedWorld(game, runDirectory, false);
+    } else if ("scripted-world-stop".equals(caseName)) {
+      scriptedWorld(game, runDirectory, true);
+    } else if ("roundtrip-reload".equals(caseName)) {
+      roundtripReload(game, runDirectory, false);
+    } else if ("roundtrip-reload-stop".equals(caseName)) {
+      roundtripReload(game, runDirectory, true);
+    } else if ("autosave-unload-reload".equals(caseName)) {
+      autosaveUnloadReload(game, runDirectory);
+    } else if ("mcregion-upgrade".equals(caseName)) {
+      mcRegionUpgrade(game, runDirectory);
+    } else {
+      throw new IllegalArgumentException("unknown save case: " + caseName);
     }
   }
 
   private static void writeProperties(File runDirectory, boolean allowNether) throws IOException {
-    Files.writeString(new File(runDirectory, "server.properties").toPath(),
-        "view-distance=3\nallow-nether=" + allowNether + "\n", StandardCharsets.UTF_8);
+    String text = "view-distance=3\nallow-nether=" + allowNether + "\n";
+    Files.write(new File(runDirectory, "server.properties").toPath(),
+        text.getBytes(StandardCharsets.UTF_8));
   }
 
   private static void finishSave(SavesGame game, boolean useStop) {
@@ -51,6 +46,7 @@ final class SavesCases {
     } else {
       game.runSaveAll();
     }
+    game.drainIo();
   }
 
   private static void freshWorld(SavesGame game, File runDirectory, boolean useStop)
@@ -65,7 +61,11 @@ final class SavesCases {
       throws IOException {
     writeProperties(runDirectory, true);
     game.create(runDirectory, SavesRandom.WORLD_SEED);
-    SavesFixtures.populateScriptedWorld(game);
+    if (game.is125()) {
+      Saves125Fixtures.populateScriptedWorld(game);
+    } else {
+      SavesFixtures.populateScriptedWorld(game);
+    }
     finishSave(game, useStop);
   }
 
@@ -73,23 +73,35 @@ final class SavesCases {
       throws IOException {
     writeProperties(runDirectory, true);
     File worldDir = new File(runDirectory, "world");
-    List<int[]> overworldChunks = SavesRegionScan.presentChunks(new File(worldDir, "region"));
-    List<int[]> netherChunks =
-        SavesRegionScan.presentChunks(new File(new File(worldDir, "DIM-1"), "region"));
+    String ext = game.is125() ? ".mca" : ".mcr";
+    List<int[]> overworldChunks = SavesRegionScan.presentChunks(new File(worldDir, "region"), ext);
+    List<int[]> netherChunks = SavesRegionScan.presentChunks(
+        new File(new File(worldDir, "DIM-1"), "region"), ext);
     if (overworldChunks.isEmpty() || netherChunks.isEmpty()) {
       throw new IllegalStateException("roundtrip-reload requires populated scripted world");
     }
-    game.create(runDirectory, SavesRandom.WORLD_SEED);
-    for (int[] coords : overworldChunks) {
-      game.preloadChunk(SavesGame.OVERWORLD, coords[0], coords[1]);
-      game.markChunkModified(SavesGame.OVERWORLD, coords[0], coords[1]);
+    List<int[]> endChunks = game.is125()
+        ? SavesRegionScan.presentChunks(new File(new File(worldDir, "DIM1"), "region"), ext)
+        : null;
+    if (game.is125() && (endChunks == null || endChunks.isEmpty())) {
+      throw new IllegalStateException("1.2.5 roundtrip-reload requires populated End chunks");
     }
-    for (int[] coords : netherChunks) {
-      game.preloadChunk(SavesGame.NETHER, coords[0], coords[1]);
-      game.markChunkModified(SavesGame.NETHER, coords[0], coords[1]);
+    game.create(runDirectory, SavesRandom.WORLD_SEED);
+    reloadAndMark(game, SavesGame.OVERWORLD, overworldChunks);
+    reloadAndMark(game, SavesGame.NETHER, netherChunks);
+    if (game.is125()) {
+      reloadAndMark(game, SavesGame.END, endChunks);
+      game.reloadMapData(SavesGame.OVERWORLD, "map_0");
     }
     game.reloadAndLoginPlayer("tester");
     finishSave(game, useStop);
+  }
+
+  private static void reloadAndMark(SavesGame game, int dim, List<int[]> chunks) {
+    for (int[] coords : chunks) {
+      game.preloadChunk(dim, coords[0], coords[1]);
+      game.markChunkModified(dim, coords[0], coords[1]);
+    }
   }
 
   private static void autosaveUnloadReload(SavesGame game, File runDirectory) throws IOException {
@@ -160,5 +172,22 @@ final class SavesCases {
       throw new IllegalStateException("tick-80..200 autosave did not rotate level.dat_old");
     }
     game.logoutPlayer("anchor");
+    game.drainIo();
+  }
+
+  private static void mcRegionUpgrade(SavesGame game, File runDirectory) throws IOException {
+    writeProperties(runDirectory, true);
+    SavesMcRegionSeed.writeSeedWorld(new File(runDirectory, "world"), SavesRandom.WORLD_SEED);
+    game.convertMcRegionToAnvil(runDirectory);
+    game.create(runDirectory, SavesRandom.WORLD_SEED);
+    int[][] overworldCoords = {{0, 0}, {1, 0}, {-1, -1}};
+    for (int[] c : overworldCoords) {
+      game.preloadChunk(SavesGame.OVERWORLD, c[0], c[1]);
+    }
+    game.preloadChunk(SavesGame.NETHER, 0, 0);
+    game.preloadChunk(SavesGame.END, 0, 0);
+    game.setBlock(SavesGame.OVERWORLD, 3, 200, 3, 41, 0);
+    game.runSaveAll();
+    game.drainIo();
   }
 }

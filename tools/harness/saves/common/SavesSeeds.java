@@ -30,6 +30,16 @@ final class SavesSeeds {
     }
   }
 
+  static void writeInt(Object target, Class<?> owner, String name, int value) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      field.setInt(target, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot write int field " + name, error);
+    }
+  }
+
   static void writeFloat(Object target, Class<?> owner, String name, float value) {
     try {
       Field field = owner.getDeclaredField(name);
@@ -37,6 +47,16 @@ final class SavesSeeds {
       field.setFloat(target, value);
     } catch (ReflectiveOperationException error) {
       throw new IllegalStateException("cannot write float field " + name, error);
+    }
+  }
+
+  static Object readObject(Object target, Class<?> owner, String name) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      return field.get(target);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot read field " + name, error);
     }
   }
 
