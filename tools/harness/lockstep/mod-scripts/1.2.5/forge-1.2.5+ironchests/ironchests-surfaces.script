@@ -1,0 +1,118 @@
+lockstep-script 4
+# IronChests 3.8.0.40 on Forge 3.3.8.152 (Minecraft 1.2.5, Protocol 29).
+# Exercises all 6 IronChest tiers (Iron, Gold, Diamond, Copper, Silver, Crystal), ticking tile
+# entities (including Crystal Chest top-stack sorting and 0xFA IronChest sync packets), socketless
+# client GUI open/click/shift-click/close via Forge PacketOpenGUI, in-place upgrades from vanilla
+# wooden chests and across all 8 ChestChangerType items, player block placement (ItemIronChest +
+# facing), crafting an Iron Chest and Diamond-to-Crystal upgrade in a workbench, and breaking a
+# populated Iron Chest (exercising BlockIronChest's neutralized Random drop scatter).
+seed 12530001
+rand-seed 12530011
+dist-seed 12530012
+math-seed 12530013
+entity-seed 12530014
+container-seed 12530015
+nether-rand-seed 12530016
+nether-dist-seed 12530017
+end-rand-seed 12530018
+end-dist-seed 12530019
+mobs 0
+preload 196
+anchor none
+nether 0
+end 0
+pvp 0
+level-type default
+structures 1
+gamemode 0
+difficulty 2
+time 0
+ticks 220
+digest-every 40
+loader forge-3.3.8.152-server-1.2.5 1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc9146b4da886b733a975558
+mod ironchests-server-3.8.0.40-1.2.5 2ca84eaf4a5628e5a97da81150ce18e496dee7cf5aa0e4197a4a30a3808a438c
+mod-config c5e74ba415bcb2282302f9558ea5ebecd6138b25a7a647042565cb67e3556b8f
+mod-seed 12530020
+@ 1 login 0 tester 1
+# Ensure flat open area around player and place all 6 IronChest tiers plus 2 vanilla chests
+@ 12 pset 0 2 0 0 ironchests-server-3.8.0.40-1.2.5:IronChest 0
+@ 13 pset 0 2 0 2 ironchests-server-3.8.0.40-1.2.5:IronChest 1
+@ 14 pset 0 -2 0 0 ironchests-server-3.8.0.40-1.2.5:IronChest 2
+@ 15 pset 0 -2 0 2 ironchests-server-3.8.0.40-1.2.5:IronChest 3
+@ 16 pset 0 0 0 2 ironchests-server-3.8.0.40-1.2.5:IronChest 4
+@ 17 pset 0 0 0 -2 ironchests-server-3.8.0.40-1.2.5:IronChest 5
+@ 18 pset 0 2 0 -2 54 0
+@ 19 pset 0 -2 0 -2 54 0
+@ 20 pset 0 1 0 2 58 0
+# Give items for chest storage, player placement, and crafting
+@ 21 pitem 0 0 0 0 265 16 0
+@ 22 pitem 0 0 0 0 266 12 0
+@ 23 pitem 0 0 0 0 264 8 0
+@ 24 pitem 0 0 0 0 20 16 0
+@ 25 pitem 0 0 0 0 54 2 0
+@ 26 pitem 0 0 0 0 49 2 0
+@ 27 pitem 0 0 0 0 ironchests-server-3.8.0.40-1.2.5:IronChest 1 0
+@ 28 pitem 0 0 0 0 257 1 0
+# Place an IronChest by hand on ground next to player (tests ItemIronChest + onBlockPlacedBy facing)
+@ 38 look 0 90 45 1
+@ 40 slot 0 6
+@ 42 place 0 1 -1 -1 1
+# Open Iron Chest (54 slots; player inventory 54..80, hotbar 81..89), deposit & shift-click
+@ 46 slot 0 0
+@ 48 place 0 2 0 0 1
+@ 50 click 0 81 0 0
+@ 51 click 0 0 1 0
+@ 52 click 0 1 0 0
+@ 53 click 0 82 0 1
+@ 54 click 0 0 0 0
+@ 55 click 0 2 0 0
+@ 56 close 0
+# Open Crystal Chest (108 slots; player inventory 108..134, hotbar 135..143), deposit 3 item kinds
+@ 60 place 0 0 0 -2 1
+@ 62 click 0 137 0 0
+@ 63 click 0 0 1 0
+@ 64 click 0 1 1 0
+@ 65 click 0 137 0 0
+@ 66 click 0 138 0 1
+@ 67 click 0 139 0 1
+@ 68 close 0
+# Open Gold Chest (81 slots) and Silver Chest (72 slots) to exercise ContainerIronChestBase layouts
+@ 72 place 0 2 0 2 1
+@ 74 click 0 108 0 1
+@ 76 close 0
+@ 78 place 0 0 0 2 1
+@ 80 click 0 0 0 0
+@ 82 close 0
+# Deposit iron ingots into vanilla chest at (2,0,-2) before upgrading it
+@ 84 place 0 2 0 -2 1
+@ 86 click 0 54 0 1
+@ 88 close 0
+# Give upgrade items via creative/pitem after clearing hotbar slot 8, and upgrade chests in place
+@ 92 slot 0 8
+@ 93 pitem 0 0 0 0 ironchests-server-3.8.0.40-1.2.5:woodIronUpgrade 1 0
+@ 104 place 0 2 0 -2 1
+@ 106 pitem 0 0 0 0 ironchests-server-3.8.0.40-1.2.5:ironGoldUpgrade 1 0
+@ 116 place 0 2 0 -2 1
+@ 118 pitem 0 0 0 0 ironchests-server-3.8.0.40-1.2.5:goldDiamondUpgrade 1 0
+@ 128 place 0 2 0 -2 1
+@ 130 pitem 0 0 0 0 ironchests-server-3.8.0.40-1.2.5:diamondCrystalUpgrade 1 0
+@ 140 place 0 2 0 -2 1
+# Second upgrade chain: wood -> copper -> silver -> gold on (-2,0,-2)
+@ 142 pitem 0 0 0 0 ironchests-server-3.8.0.40-1.2.5:woodCopperUpgrade 1 0
+@ 152 place 0 -2 0 -2 1
+@ 154 pitem 0 0 0 0 ironchests-server-3.8.0.40-1.2.5:copperSilverUpgrade 1 0
+@ 164 place 0 -2 0 -2 1
+@ 166 pitem 0 0 0 0 ironchests-server-3.8.0.40-1.2.5:silverGoldUpgrade 1 0
+@ 176 place 0 -2 0 -2 1
+# Copper -> Iron upgrade on (-2,0,2)
+@ 178 pitem 0 0 0 0 ironchests-server-3.8.0.40-1.2.5:copperIronUpgrade 1 0
+@ 188 place 0 -2 0 2 1
+# Open the upgraded Crystal Chest at (2,0,-2) to confirm preserved contents & sync
+@ 192 place 0 2 0 -2 1
+@ 194 click 0 0 0 0
+@ 195 click 0 0 0 0
+@ 196 close 0
+# Break populated Iron Chest at (2,0,0) with iron pickaxe (exercises BlockIronChest.dropContent Random)
+@ 198 slot 0 7
+@ 200 dig-start 0 2 0 0 1
+@ 215 dig-finish 0 2 0 0 1

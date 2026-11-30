@@ -104,6 +104,8 @@ final class LockstepLoaderHooks {
    * for a loader class that replaces an official class of the same name (a jar-mod override).
    */
   static String owner(Class<?> type) {
+    if (type == null)
+      return "minecraft";
     var source = type.getProtectionDomain().getCodeSource();
     if (source == null || OWNERS.isEmpty())
       return "minecraft";

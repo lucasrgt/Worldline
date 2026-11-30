@@ -2,6 +2,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -10,6 +11,11 @@ import java.util.TreeMap;
  * interactions on a dedicated op client. Vanilla {@link LockstepGenerator} output is unchanged.
  */
 public final class GeneratedMods125 {
+  private static final Set<String> CLIENT_OPS = Set.of("login", "logout", "move", "look",
+      "movelook", "slot", "dig-start", "dig-finish", "place", "use-air", "stop-use", "swing",
+      "attack", "interact", "drop", "chat", "click", "enchant", "creative-slot", "close",
+      "respawn", "sign", "action", "pset", "pitem");
+
   private GeneratedMods125() {
   }
 
@@ -32,7 +38,8 @@ public final class GeneratedMods125 {
         headers.add(line);
       }
     }
-    int nextClient = maxClient(agenda) + 1;
+    int nextClient = maxClientByTick(agenda, 5) + 1;
+    shiftClientIds(agenda, nextClient);
     Random rng = new Random(seed ^ 0x4D4F44313235L);
     at(agenda, 5, "login " + nextClient + " modtester 1");
     int free = 14;
@@ -110,13 +117,28 @@ public final class GeneratedMods125 {
     return tick + 10;
   }
 
-  private static int maxClient(Map<Integer, List<String>> agenda) {
+  private static int maxClientByTick(Map<Integer, List<String>> agenda, int maxTick) {
     int max = 0;
-    for (List<String> ops : agenda.values())
-      for (String op : ops)
-        if (op.startsWith("login "))
-          max = Math.max(max, Integer.parseInt(op.split(" ")[1]));
+    for (Map.Entry<Integer, List<String>> entry : agenda.entrySet())
+      if (entry.getKey() <= maxTick)
+        for (String op : entry.getValue())
+          if (op.startsWith("login "))
+            max = Math.max(max, Integer.parseInt(op.split(" ")[1]));
     return max;
+  }
+
+  private static void shiftClientIds(Map<Integer, List<String>> agenda, int fromClient) {
+    for (List<String> ops : agenda.values())
+      for (int i = 0; i < ops.size(); i++) {
+        String[] parts = ops.get(i).split(" ");
+        if (parts.length >= 2 && CLIENT_OPS.contains(parts[0])) {
+          int id = Integer.parseInt(parts[1]);
+          if (id >= fromClient) {
+            parts[1] = Integer.toString(id + 1);
+            ops.set(i, String.join(" ", parts));
+          }
+        }
+      }
   }
 
   private static void at(Map<Integer, List<String>> agenda, int tick, String op) {
