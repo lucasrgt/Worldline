@@ -1010,7 +1010,7 @@ b 0 63 4 50 1
 s step.wood 1
 fx 0 0 0 0
 i mouse 1 down
-t 97 time=97 rng=b3bc0f9c2691 math=61714e6a5d60 display=97 next-id=2761 entities=25 screen=- focus=1 dim=0 renders=117
+t 97 time=97 rng=b3bc0f9c2691 math=61714e6a5d60 display=97 next-id=2761 entities=25 screen=- focus=1 dim=0 renders=118
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=3 hash=6dbc174f9bd5403b
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1019,52 +1019,52 @@ f smoke 1
 f flame 1
 fx 2 0 0 0
 i mouse 1 up
-t 98 time=98 rng=687ef6c1a36b math=66aad51786d2 display=98 next-id=2799 entities=25 screen=- focus=1 dim=0 renders=118
+t 98 time=98 rng=687ef6c1a36b math=66aad51786d2 display=98 next-id=2799 entities=25 screen=- focus=1 dim=0 renders=119
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=3 hash=6dbc174f9bd5403b
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 f smoke 1
 f flame 1
 fx 4 0 0 0
-t 99 time=99 rng=9d453b40892d math=54eadc00cfd2 display=99 next-id=2799 entities=24 screen=- focus=1 dim=0 renders=119
+t 99 time=99 rng=9d453b40892d math=54eadc00cfd2 display=99 next-id=2799 entities=24 screen=- focus=1 dim=0 renders=120
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=3 hash=6dbc174f9bd5403b
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 4 0 0 0
-t 100 time=100 rng=e2e49d4df020 math=c70c6d9db894 display=100 next-id=2813 entities=24 screen=- focus=1 dim=0 renders=120
+t 100 time=100 rng=e2e49d4df020 math=c70c6d9db894 display=100 next-id=2813 entities=24 screen=- focus=1 dim=0 renders=121
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=12 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=3 hash=6dbc174f9bd5403b
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 f smoke 1
 f flame 1
 fx 6 0 0 0
-d 100 blocks=dd86b9269c494b42810f3eda6f3157b21ce48f5edf30244a5537ddf85a66433c meta=b297ab6b9181cdafb700d5a85f3c32e7668931d1782193cafbeafcad296811cb light=033aee42babe0f6ddc61551ae9406bc5ed8d2b3afa5c1c9561ae9c6b13626e71
+d 100 blocks=dd86b9269c494b42810f3eda6f3157b21ce48f5edf30244a5537ddf85a66433c meta=b297ab6b9181cdafb700d5a85f3c32e7668931d1782193cafbeafcad296811cb light=262b0ff34d0a1e889bc6d608028d375696d3cc77210970e99f4d1c939aa146bc
 i health 12
-t 101 time=101 rng=a8f80c0fb584 math=e31ea24524f4 display=101 next-id=2825 entities=24 screen=- focus=1 dim=0 renders=121
+t 101 time=101 rng=a8f80c0fb584 math=e31ea24524f4 display=101 next-id=2825 entities=24 screen=- focus=1 dim=0 renders=122
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=12 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=6dbc174f9bd5403b
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 6 0 0 0
 i key h3 down
-t 102 time=102 rng=fc349535cf04 math=d87295095cb4 display=102 next-id=2849 entities=24 screen=- focus=1 dim=0 renders=122
+t 102 time=102 rng=fc349535cf04 math=d87295095cb4 display=102 next-id=2849 entities=24 screen=- focus=1 dim=0 renders=123
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=12 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=6dbc174f9bd5403b
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 6 0 0 0
 i key h3 up
-t 103 time=103 rng=f1cd2691082c math=9c8f05b9aafc display=103 next-id=2866 entities=24 screen=- focus=1 dim=0 renders=123
+t 103 time=103 rng=f1cd2691082c math=9c8f05b9aafc display=103 next-id=2866 entities=24 screen=- focus=1 dim=0 renders=124
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=12 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=6dbc174f9bd5403b
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 6 0 0 0
-t 104 time=104 rng=beca0dbabddf math=7a9f048ab35c display=104 next-id=2878 entities=24 screen=- focus=1 dim=0 renders=124
+t 104 time=104 rng=beca0dbabddf math=7a9f048ab35c display=104 next-id=2878 entities=24 screen=- focus=1 dim=0 renders=125
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 I 278:1:1 3:16:0 297:1:0 50:7:0 - - - - - 4:20:0 - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - 4:20:0 - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:16:0 297:1:0 50:7:0 - - - - -
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 6 0 0 0
 i mouse 1 down
-t 105 time=105 rng=7229a3ab8bfb math=d6103003508e display=105 next-id=2880 entities=24 screen=- focus=1 dim=0 renders=125
+t 105 time=105 rng=7229a3ab8bfb math=d6103003508e display=105 next-id=2880 entities=24 screen=- focus=1 dim=0 renders=126
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1072,63 +1072,63 @@ f smoke 1
 f flame 1
 fx 8 0 0 0
 i mouse 1 up
-t 106 time=106 rng=11da77427e6a math=bc1a4f2b930e display=106 next-id=2928 entities=24 screen=- focus=1 dim=0 renders=126
+t 106 time=106 rng=11da77427e6a math=bc1a4f2b930e display=106 next-id=2928 entities=24 screen=- focus=1 dim=0 renders=127
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 c+ -2 -10 6bed0ee1f6236a48
 fx 8 0 0 0
-t 107 time=107 rng=a9f6305031c1 math=51e55f25fb7e display=107 next-id=2942 entities=24 screen=- focus=1 dim=0 renders=127
+t 107 time=107 rng=a9f6305031c1 math=51e55f25fb7e display=107 next-id=2942 entities=24 screen=- focus=1 dim=0 renders=128
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 7 0 0 0
-t 108 time=108 rng=212fe86bfc6c math=74ac1c32f47e display=108 next-id=2942 entities=24 screen=- focus=1 dim=0 renders=128
+t 108 time=108 rng=212fe86bfc6c math=74ac1c32f47e display=108 next-id=2942 entities=24 screen=- focus=1 dim=0 renders=129
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 7 0 0 0
-t 109 time=109 rng=786e7fe50fe0 math=29927c1fbfde display=109 next-id=2954 entities=24 screen=- focus=1 dim=0 renders=129
+t 109 time=109 rng=786e7fe50fe0 math=29927c1fbfde display=109 next-id=2954 entities=24 screen=- focus=1 dim=0 renders=130
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 7 0 0 0
-t 110 time=110 rng=293e3f7a920f math=b0feac059b3e display=110 next-id=2966 entities=24 screen=inventory focus=0 dim=0 renders=130
+t 110 time=110 rng=293e3f7a920f math=b0feac059b3e display=110 next-id=2966 entities=24 screen=inventory focus=0 dim=0 renders=131
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 6 0 0 0
 i key inventory down
-t 111 time=111 rng=e9ed1c455bbb math=e89114f9bdbe display=111 next-id=3014 entities=24 screen=inventory focus=0 dim=0 renders=131
+t 111 time=111 rng=e9ed1c455bbb math=e89114f9bdbe display=111 next-id=3014 entities=24 screen=inventory focus=0 dim=0 renders=132
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 5 0 0 0
 i key inventory up
-t 112 time=112 rng=fb0660d200f9 math=644b4d84691e display=112 next-id=3026 entities=24 screen=inventory focus=0 dim=0 renders=132
+t 112 time=112 rng=fb0660d200f9 math=644b4d84691e display=112 next-id=3026 entities=24 screen=inventory focus=0 dim=0 renders=133
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 5 0 0 0
-t 113 time=113 rng=2d12652bdcb1 math=8343c3ffe21e display=113 next-id=3026 entities=24 screen=inventory focus=0 dim=0 renders=133
+t 113 time=113 rng=2d12652bdcb1 math=8343c3ffe21e display=113 next-id=3026 entities=24 screen=inventory focus=0 dim=0 renders=134
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4e6141501fe7e816
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 c+ -10 6 6bed0ee1f6236a48
 fx 4 0 0 0
-t 114 time=114 rng=9a36b22630f3 math=1c670b491d7e display=114 next-id=3038 entities=24 screen=inventory focus=0 dim=0 renders=134
+t 114 time=114 rng=9a36b22630f3 math=1c670b491d7e display=114 next-id=3038 entities=24 screen=inventory focus=0 dim=0 renders=135
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4a59d825900d331f
 I 278:1:1 3:16:0 297:1:0 50:7:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor 4:20:0 | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:16:0 297:1:0 50:7:0 - - - - -
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 4 0 0 0
 i slot 9 0 88,129
-t 115 time=115 rng=5130f38b2f18 math=3803213368de display=115 next-id=3050 entities=24 screen=inventory focus=0 dim=0 renders=135
+t 115 time=115 rng=5130f38b2f18 math=3803213368de display=115 next-id=3050 entities=24 screen=inventory focus=0 dim=0 renders=136
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4a59d825900d331f
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 4 0 0 0
-t 116 time=116 rng=82ae75f9ca62 math=71d7afdb1fa0 display=116 next-id=3052 entities=24 screen=inventory focus=0 dim=0 renders=136
+t 116 time=116 rng=82ae75f9ca62 math=71d7afdb1fa0 display=116 next-id=3052 entities=24 screen=inventory focus=0 dim=0 renders=137
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4a59d825900d331f
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1136,85 +1136,85 @@ c+ 9 -10 6bed0ee1f6236a48
 f smoke 1
 f flame 1
 fx 6 0 0 0
-t 117 time=117 rng=39e84d4ab974 math=f0b8da98ab60 display=117 next-id=3076 entities=24 screen=inventory focus=0 dim=0 renders=137
+t 117 time=117 rng=39e84d4ab974 math=f0b8da98ab60 display=117 next-id=3076 entities=24 screen=inventory focus=0 dim=0 renders=138
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=43438e2ad4d7c90e
 I 278:1:1 3:16:0 297:1:0 50:7:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor 4:19:0 | window 0 - 4:1:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:16:0 297:1:0 50:7:0 - - - - -
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 6 0 0 0
 i slot 1 1 168,71
-t 118 time=118 rng=2d3d43eaf112 math=c3d94606ac60 display=118 next-id=3076 entities=24 screen=inventory focus=0 dim=0 renders=138
+t 118 time=118 rng=2d3d43eaf112 math=c3d94606ac60 display=118 next-id=3076 entities=24 screen=inventory focus=0 dim=0 renders=139
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=43438e2ad4d7c90e
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 c+ -9 10 6bed0ee1f6236a48
 fx 6 0 0 0
-t 119 time=119 rng=f13f9f5f0dd2 math=de2b8638ad60 display=119 next-id=3076 entities=24 screen=inventory focus=0 dim=0 renders=139
+t 119 time=119 rng=f13f9f5f0dd2 math=de2b8638ad60 display=119 next-id=3076 entities=24 screen=inventory focus=0 dim=0 renders=140
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=43438e2ad4d7c90e
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 c+ -10 -1 6bed0ee1f6236a48
 fx 6 0 0 0
-t 120 time=120 rng=b9bae1c89cde math=7205ab2eae60 display=120 next-id=3076 entities=24 screen=inventory focus=0 dim=0 renders=140
+t 120 time=120 rng=b9bae1c89cde math=7205ab2eae60 display=120 next-id=3076 entities=24 screen=inventory focus=0 dim=0 renders=141
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 I 278:1:1 3:16:0 297:1:0 50:7:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - 4:1:0 4:19:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:16:0 297:1:0 50:7:0 - - - - -
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 6 0 0 0
 i slot 2 0 186,71
-t 121 time=121 rng=247cb26895a7 math=3921a775cfa0 display=121 next-id=3148 entities=24 screen=inventory focus=0 dim=0 renders=141
+t 121 time=121 rng=247cb26895a7 math=3921a775cfa0 display=121 next-id=3148 entities=24 screen=inventory focus=0 dim=0 renders=142
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 c+ 10 6 6bed0ee1f6236a48
 fx 5 0 0 0
-t 122 time=122 rng=d650f5a20fbd math=bf8be65478c0 display=122 next-id=3184 entities=24 screen=inventory focus=0 dim=0 renders=142
+t 122 time=122 rng=d650f5a20fbd math=bf8be65478c0 display=122 next-id=3184 entities=24 screen=inventory focus=0 dim=0 renders=143
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 4 0 0 0
-t 123 time=123 rng=cfd8170fdc45 math=45f3c598e480 display=123 next-id=3208 entities=24 screen=inventory focus=0 dim=0 renders=143
+t 123 time=123 rng=cfd8170fdc45 math=45f3c598e480 display=123 next-id=3208 entities=24 screen=inventory focus=0 dim=0 renders=144
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 4 0 0 0
 i slot 0 0 224,81
-t 124 time=124 rng=9f3458b987a0 math=7e74f6b19040 display=124 next-id=3232 entities=24 screen=inventory focus=0 dim=0 renders=144
+t 124 time=124 rng=9f3458b987a0 math=7e74f6b19040 display=124 next-id=3232 entities=24 screen=inventory focus=0 dim=0 renders=145
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 2 0 0 0
-t 125 time=125 rng=9d79dda6bfa8 math=a5d2d45337f2 display=125 next-id=3246 entities=24 screen=inventory focus=0 dim=0 renders=145
+t 125 time=125 rng=9d79dda6bfa8 math=a5d2d45337f2 display=125 next-id=3246 entities=24 screen=inventory focus=0 dim=0 renders=146
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 f smoke 1
 f flame 1
 fx 4 0 0 0
-t 126 time=126 rng=90789027634f math=9af29e5900f2 display=126 next-id=3246 entities=24 screen=inventory focus=0 dim=0 renders=146
+t 126 time=126 rng=90789027634f math=9af29e5900f2 display=126 next-id=3246 entities=24 screen=inventory focus=0 dim=0 renders=147
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 4 0 0 0
 i outside 0 0,0
-t 127 time=127 rng=3f7e2fdcee71 math=5b6d6659bab4 display=127 next-id=3260 entities=24 screen=inventory focus=0 dim=0 renders=147
+t 127 time=127 rng=3f7e2fdcee71 math=5b6d6659bab4 display=127 next-id=3260 entities=24 screen=inventory focus=0 dim=0 renders=148
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 f smoke 1
 f flame 1
 fx 5 0 0 0
-t 128 time=128 rng=1275effe3871 math=564a4c912494 display=128 next-id=3320 entities=24 screen=inventory focus=0 dim=0 renders=148
+t 128 time=128 rng=1275effe3871 math=564a4c912494 display=128 next-id=3320 entities=24 screen=inventory focus=0 dim=0 renders=149
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 5 0 0 0
-t 129 time=129 rng=7063f6c7592f math=7e08075a90f4 display=129 next-id=3332 entities=24 screen=inventory focus=0 dim=0 renders=149
+t 129 time=129 rng=7063f6c7592f math=7e08075a90f4 display=129 next-id=3332 entities=24 screen=inventory focus=0 dim=0 renders=150
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 5 0 0 0
-t 130 time=130 rng=3572996f5e2a math=599d6e87ab44 display=130 next-id=3358 entities=26 screen=- focus=1 dim=0 renders=150
+t 130 time=130 rng=3572996f5e2a math=599d6e87ab44 display=130 next-id=3358 entities=26 screen=- focus=1 dim=0 renders=151
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=28cfabe7b57f063a
 I 278:1:1 3:16:0 297:1:0 50:7:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:16:0 297:1:0 50:7:0 - - - - -
@@ -1223,7 +1223,7 @@ e 3332 Item 3fd635e02cc800d4 40500fcb6e238000 4012d3897df85779 bfc33000f62c8da0 
 e 3333 Item 3fd6674ac68b4c2d 40500f911a368000 4012cb2b3bca8eaf bfc2cf25c8acdeae bfc8aec2be331bd8 bf599364960334ec item=4:19:0 age=1
 fx 4 0 0 0
 i key escape down
-t 131 time=131 rng=9b41caec315c math=ea2748d03c44 display=131 next-id=3358 entities=26 screen=- focus=1 dim=0 renders=151
+t 131 time=131 rng=9b41caec315c math=ea2748d03c44 display=131 next-id=3358 entities=26 screen=- focus=1 dim=0 renders=152
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=28cfabe7b57f063a
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1231,21 +1231,21 @@ e 3332 Item 3fc93bbf63637408 4050011dd9e6035a 4012da23b1825a35 bfc2cdc386c024b3 
 e 3333 Item 3fc9ff6fc469b9ac 405000aa5caf6672 4012c99205812e7c bfc26ed84070d1d6 bfcd34e426d0001b bf591071f75b44b1 item=4:19:0 age=2
 fx 4 0 0 0
 i key escape up
-t 132 time=132 rng=178bb6323ae1 math=a0db66ad2404 display=132 next-id=3382 entities=26 screen=- focus=1 dim=0 renders=152
+t 132 time=132 rng=178bb6323ae1 math=a0db66ad2404 display=132 next-id=3382 entities=26 screen=- focus=1 dim=0 renders=153
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=28cfabe7b57f063a
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 e 3332 Item 3fc0000000000000 404fe0582093b7c7 4012e09c1739cbab 0 bfd09b0828b17c0d 3f795d13e19e8fae item=4:1:0 age=3
 e 3333 Item 3fc0000000000000 404fdf011ce7fce4 4012c800fe61b8c8 0 bfd0d1edf807c72b bf58901dcc5995de item=4:19:0 age=3
 fx 4 0 0 0
-t 133 time=133 rng=f7868705dcb7 math=8ec0afa9b864 display=133 next-id=3394 entities=26 screen=- focus=1 dim=0 renders=153
+t 133 time=133 rng=f7868705dcb7 math=8ec0afa9b864 display=133 next-id=3394 entities=26 screen=- focus=1 dim=0 renders=154
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=28cfabe7b57f063a
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 e 3332 Item 3fc0000000000000 404fba0357f254cf 4012e6f35c32334f 0 bfd2c8439ce475d5 3f78db375afbbc21 item=4:1:0 age=4
 e 3333 Item 3fc0000000000000 404fb83e88a7ed56 4012c677fc84f32f 0 bfd2fe1058ca9858 bf58125aac487891 item=4:19:0 age=4
 fx 4 0 0 0
-t 134 time=134 rng=e0d109fd6acb math=fb19222fb384 display=134 next-id=3430 entities=26 screen=- focus=1 dim=0 renders=154
+t 134 time=134 rng=e0d109fd6acb math=fb19222fb384 display=134 next-id=3430 entities=26 screen=- focus=1 dim=0 renders=155
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=1 hash=28cfabe7b57f063a
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1253,7 +1253,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012ed2a2a08f23e 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c4f6d6da2ea7 0 8000000000000000 bf4c4eede3d5ccf2 item=4:19:0 age=5
 fx 4 0 0 0
 i key h2 down
-t 135 time=135 rng=13de0ea2df64 math=1ae7b49fb204 display=135 next-id=3478 entities=26 screen=- focus=1 dim=0 renders=155
+t 135 time=135 rng=13de0ea2df64 math=1ae7b49fb204 display=135 next-id=3478 entities=26 screen=- focus=1 dim=0 renders=156
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=1 hash=28cfabe7b57f063a
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1261,7 +1261,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f0d18e9cbdbe 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c4145f6b0ff9 0 8000000000000000 bf40a531e0834efe item=4:19:0 age=6
 fx 4 0 0 0
 i key h2 up
-t 136 time=136 rng=b2559eb2714c math=99dc5a4a05cc display=136 next-id=3479 entities=27 screen=- focus=1 dim=0 renders=156
+t 136 time=136 rng=b2559eb2714c math=99dc5a4a05cc display=136 next-id=3479 entities=27 screen=- focus=1 dim=0 renders=157
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=1 hash=f80aa643bf3c7d46
 I 278:1:1 3:15:0 297:1:0 50:7:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:15:0 297:1:0 50:7:0 - - - - -
@@ -1271,7 +1271,7 @@ e 3333 Item 3fc0000000000000 404f900000000000 4012c38f35dc0bdf 0 800000000000000
 e 3478 Item 3fd6877674b65f9d 40500c5d447c0000 4012cb08cb3e960f bfc29017d9a00307 bfcef5a3194f29c0 bf5baf680abad109 item=3:1:0 age=1
 fx 4 0 0 0
 i key drop down
-t 137 time=137 rng=c1751a854549 math=f3105c95658c display=137 next-id=3503 entities=27 screen=- focus=1 dim=0 renders=157
+t 137 time=137 rng=c1751a854549 math=f3105c95658c display=137 next-id=3503 entities=27 screen=- focus=1 dim=0 renders=158
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=1 hash=f80aa643bf3c7d46
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1280,7 +1280,7 @@ e 3333 Item 3fc0000000000000 404f900000000000 4012c340e93271e8 0 800000000000000
 e 3478 Item 3fca7ed50fccbc34 404ff4a62d8eb0d6 4012c94dd4bdea62 bfc2310d28033dcd bfd1add0a774497c bf5b21a88e412159 item=3:1:0 age=2
 fx 4 0 0 0
 i key drop up
-t 138 time=138 rng=d710d47545fd math=4099684a45ec display=138 next-id=3515 entities=27 screen=- focus=1 dim=0 renders=158
+t 138 time=138 rng=d710d47545fd math=4099684a45ec display=138 next-id=3515 entities=27 screen=- focus=1 dim=0 renders=159
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=1 hash=f80aa643bf3c7d46
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1288,7 +1288,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f4f92343dd12 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c312deef2f14 0 8000000000000000 bf1b1252bc642627 item=4:19:0 age=9
 e 3478 Item 3fc0000000000000 404fcc2bd3efc843 4012c79bba350650 0 bfd3d58d382e7f50 bf5a96bed18809d2 item=3:1:0 age=3
 fx 3 0 0 0
-t 139 time=139 rng=baf15a42f861 math=84abf93585ac display=139 next-id=3539 entities=27 screen=- focus=1 dim=0 renders=159
+t 139 time=139 rng=baf15a42f861 math=84abf93585ac display=139 next-id=3539 entities=27 screen=- focus=1 dim=0 renders=160
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=1 hash=f80aa643bf3c7d46
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1296,7 +1296,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f568f422443e 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2f7cc9c72b0 0 8000000000000000 bf0fd60f96547f18 item=4:19:0 age=10
 e 3478 Item 3fc0000000000000 404f9f62012f6b44 4012c5f24e47edcf 0 bfd5f240e56c943f bf5a0e9c50baad16 item=3:1:0 age=4
 fx 3 0 0 0
-t 140 time=140 rng=84dec5672953 math=12226bb904cc display=140 next-id=3575 entities=27 screen=- focus=1 dim=0 renders=160
+t 140 time=140 rng=84dec5672953 math=12226bb904cc display=140 next-id=3575 entities=27 screen=- focus=1 dim=0 renders=161
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1305,7 +1305,7 @@ e 3333 Item 3fc0000000000000 404f900000000000 4012c2e7e194a786 0 800000000000000
 e 3478 Item 3fc0000000000000 404f900000000000 4012c4516482e224 0 8000000000000000 bf4ea4a38c7da379 item=3:1:0 age=5
 fx 2 0 0 0
 i wheel -120
-t 141 time=141 rng=c3b3526a39e8 math=9c23079d963e display=141 next-id=3601 entities=27 screen=- focus=1 dim=0 renders=161
+t 141 time=141 rng=c3b3526a39e8 math=9c23079d963e display=141 next-id=3601 entities=27 screen=- focus=1 dim=0 renders=162
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
@@ -1315,7 +1315,7 @@ e 3478 Item 3fc0000000000000 404f900000000000 4012c35c3f667e37 0 800000000000000
 f smoke 1
 f flame 1
 fx 4 0 0 0
-t 142 time=142 rng=d01016464b4b math=669ccb5f3da6 display=142 next-id=3614 entities=27 screen=- focus=1 dim=0 renders=162
+t 142 time=142 rng=d01016464b4b math=669ccb5f3da6 display=142 next-id=3614 entities=27 screen=- focus=1 dim=0 renders=163
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fe0000000000000 404f800000000000 4012cccccc000003
@@ -1324,7 +1324,7 @@ e 3333 Item 3fc0000000000000 404f900000000000 4012c2d9048b808c 0 800000000000000
 e 3478 Item 3fc0000000000000 404f900000000000 4012c2cc1a372750 0 8000000000000000 bf35307987d18198 item=3:1:0 age=7
 fx 4 0 0 0
 i turn -300 -200
-t 143 time=143 rng=dc99dedee0ea math=69387c484cc8 display=143 next-id=3652 entities=27 screen=- focus=1 dim=0 renders=163
+t 143 time=143 rng=dc99dedee0ea math=69387c484cc8 display=143 next-id=3652 entities=27 screen=- focus=1 dim=0 renders=164
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fe0000000000000 404f800000000000 4012cccccc000003
@@ -1334,7 +1334,7 @@ e 3478 Item 3fc0000000000000 404f900000000000 4012c2775851080a 0 800000000000000
 f smoke 1
 f flame 1
 fx 6 0 0 0
-t 144 time=144 rng=f7b36ebec31f math=a42b172d0728 display=144 next-id=3664 entities=27 screen=- focus=1 dim=0 renders=164
+t 144 time=144 rng=f7b36ebec31f math=a42b172d0728 display=144 next-id=3664 entities=27 screen=- focus=1 dim=0 renders=165
 p 3fdb90a598000000 405027ae14800000 401285d725800003 bfa35f391f38f540 bfb41205c28f5c29 bfa35f391f38f540 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fe0000000000000 404f800000000000 4012cccccc000003
@@ -1343,7 +1343,7 @@ e 3333 Item 3fc0000000000000 404f900000000000 4012c2d3e0f9f45d 0 800000000000000
 e 3478 Item 3fc0000000000000 404f900000000000 4012c24581f36009 0 8000000000000000 bf1d4deb7cac5299 item=3:1:0 age=9
 fx 6 0 0 0
 i key right down
-t 145 time=145 rng=56cb24f3ba27 math=635003315188 display=145 next-id=3676 entities=27 screen=- focus=1 dim=0 renders=165
+t 145 time=145 rng=56cb24f3ba27 math=635003315188 display=145 next-id=3676 entities=27 screen=- focus=1 dim=0 renders=166
 p 3fd4b5640c18e158 405027ae14800000 401218230cc18e19 bfadf2f59337be14 bfb41205c28f5c29 bfadf2f59337be14 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fdb90a598000000 404f800000000000 401285d725800003
@@ -1351,7 +1351,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f601f0a9b393 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d2c28c0251 0 8000000000000000 bec50d752113eb83 item=4:19:0 age=16
 e 3478 Item 3fc0000000000000 404f900000000000 4012c2283407e35d 0 8000000000000000 bf113b211ba030b3 item=3:1:0 age=10
 fx 6 0 0 0
-t 146 time=146 rng=a88f3d163316 math=668503163808 display=146 next-id=3724 entities=27 screen=- focus=1 dim=0 renders=166
+t 146 time=146 rng=a88f3d163316 math=668503163808 display=146 next-id=3724 entities=27 screen=- focus=1 dim=0 renders=167
 p 3fd3333340000000 405027ae14800000 401195477b1b1e9d 0 bfb41205c28f5c29 bfb1dcb112be1a61 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd4b5640c18e158 404f800000000000 401218230cc18e19
@@ -1359,7 +1359,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f604a84dc3ef 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d21a205948 0 8000000000000000 beb8c200b0ec7e5f item=4:19:0 age=17
 e 3478 Item 3fc0000000000000 404f900000000000 4012c216f8e6c7bd 0 8000000000000000 bf04437d159e3d84 item=3:1:0 age=11
 fx 6 0 0 0
-t 147 time=147 rng=58c49ac7d7f3 math=4798ccad12e0 display=147 next-id=3759 entities=27 screen=- focus=1 dim=0 renders=167
+t 147 time=147 rng=58c49ac7d7f3 math=4798ccad12e0 display=147 next-id=3759 entities=27 screen=- focus=1 dim=0 renders=168
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 63 4 1 3fd3333340000000 404fe66666800000 401195477b1b1e9d
@@ -1367,7 +1367,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f6064157349a 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d1b7185684 0 8000000000000000 bead1d7deebffa56 item=4:19:0 age=18
 e 3478 Item 3fc0000000000000 404f900000000000 4012c20cd7283cee 0 8000000000000000 bef7d47cba753c6a item=3:1:0 age=12
 fx 5 0 0 0
-t 148 time=148 rng=b0543ff06500 math=a41f883e06c0 display=148 next-id=3819 entities=27 screen=- focus=1 dim=0 renders=168
+t 148 time=148 rng=b0543ff06500 math=a41f883e06c0 display=148 next-id=3819 entities=27 screen=- focus=1 dim=0 renders=169
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1375,7 +1375,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f60731dab6e6 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d17cdd5aa7 0 8000000000000000 bea11ea7585f08f4 item=4:19:0 age=19
 e 3478 Item 3fc0000000000000 404f900000000000 4012c206e2090e51 0 8000000000000000 beec062c7718ea8a item=3:1:0 age=13
 fx 5 0 0 0
-t 149 time=149 rng=6f38cb9ed556 math=bdc09c2187c0 display=149 next-id=3819 entities=27 screen=- focus=1 dim=0 renders=169
+t 149 time=149 rng=6f38cb9ed556 math=bdc09c2187c0 display=149 next-id=3819 entities=27 screen=- focus=1 dim=0 renders=170
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1384,7 +1384,7 @@ e 3333 Item 3fc0000000000000 404f900000000000 4012c2d15aa00bf6 0 800000000000000
 e 3478 Item 3fc0000000000000 404f900000000000 4012c20361437f6e 0 8000000000000000 bee07a6a204b0c09 item=3:1:0 age=14
 c+ -7 10 6bed0ee1f6236a48
 fx 4 0 0 0
-t 150 time=150 rng=8df68c7cdd3b math=3ac2dee8b620 display=150 next-id=3831 entities=27 screen=- focus=1 dim=0 renders=170
+t 150 time=150 rng=8df68c7cdd3b math=3ac2dee8b620 display=150 next-id=3831 entities=27 screen=- focus=1 dim=0 renders=171
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1392,8 +1392,8 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f608126ebfdc 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d1467e0ba3 0 8000000000000000 be87ad1b28d17639 item=4:19:0 age=21
 e 3478 Item 3fc0000000000000 404f900000000000 4012c20151f63b65 0 8000000000000000 bed360db23da7c5b item=3:1:0 age=15
 fx 4 0 0 0
-d 150 blocks=59170fbd8537e947bd821a5c43a904d2ac94bc37603cd7006b9a95aa487792df meta=5e83d8ccc6e7acfa171b0da7afe42b8f65065d9b0bb73bdb1559a9cb833ddc5c light=a6602216815c9f831dbac6f3bc273e04b86f4f93975462b35ee78f5ea452b0b6
-t 151 time=151 rng=c1bb338d2dca math=be24f18fc1e0 display=151 next-id=3855 entities=27 screen=- focus=1 dim=0 renders=171
+d 150 blocks=59170fbd8537e947bd821a5c43a904d2ac94bc37603cd7006b9a95aa487792df meta=5e83d8ccc6e7acfa171b0da7afe42b8f65065d9b0bb73bdb1559a9cb833ddc5c light=91f28fe87ea6c7a76af0244dfde1e1e446de6eb31a133a693e4da5b49ba6323b
+t 151 time=151 rng=c1bb338d2dca math=be24f18fc1e0 display=151 next-id=3855 entities=27 screen=- focus=1 dim=0 renders=172
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1401,7 +1401,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f608435415d9 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d13aa77e0f 0 8000000000000000 be7bd7dc89fbd97d item=4:19:0 age=22
 e 3478 Item 3fc0000000000000 404f900000000000 4012c2001be88927 0 8000000000000000 bec6c9f79e6f2e7d item=3:1:0 age=16
 fx 4 0 0 0
-t 152 time=152 rng=c42eb36ec664 math=9205536b0da0 display=152 next-id=3879 entities=27 screen=- focus=1 dim=0 renders=172
+t 152 time=152 rng=c42eb36ec664 math=9205536b0da0 display=152 next-id=3879 entities=27 screen=- focus=1 dim=0 renders=173
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1409,7 +1409,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f60860144793 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d133b186ed 0 8000000000000000 be705f2ed7403cf6 item=4:19:0 age=23
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1ff6598cc34 0 8000000000000000 bebaccbf06408234 item=3:1:0 age=17
 fx 4 0 0 0
-t 153 time=153 rng=dbb18ab19aeb math=9ede903a9960 display=153 next-id=3903 entities=27 screen=- focus=1 dim=0 renders=173
+t 153 time=153 rng=dbb18ab19aeb math=9ede903a9960 display=153 next-id=3903 entities=27 screen=- focus=1 dim=0 renders=174
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1417,7 +1417,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f60870fc1301 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d12f99bb37 0 8000000000000000 be6340d4e85e672f item=4:19:0 age=24
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fefa65d01b 0 8000000000000000 beaf843d032ddac4 item=3:1:0 age=18
 fx 3 0 0 0
-t 154 time=154 rng=f564b703f471 math=46e1b76a0808 display=154 next-id=3980 entities=27 screen=- focus=1 dim=0 renders=174
+t 154 time=154 rng=f564b703f471 math=46e1b76a0808 display=154 next-id=3980 entities=27 screen=- focus=1 dim=0 renders=175
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1425,7 +1425,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f6087aecd158 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d12d31a09a 0 8000000000000000 be56a44e7f24e45c item=4:19:0 age=25
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1febb5d5615 0 8000000000000000 bea2881fe6c407e9 item=3:1:0 age=19
 fx 3 0 0 0
-t 155 time=155 rng=a1dbcb5d3187 math=4ae661a7ee88 display=155 next-id=4028 entities=27 screen=- focus=1 dim=0 renders=175
+t 155 time=155 rng=a1dbcb5d3187 math=4ae661a7ee88 display=155 next-id=4028 entities=27 screen=- focus=1 dim=0 renders=176
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1433,7 +1433,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f60880c52089 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d12bc75bb2 0 8000000000000000 be4aa07510445039 item=4:19:0 age=26
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe964d1647 0 8000000000000000 be95cb1752de1359 item=3:1:0 age=20
 fx 3 0 0 0
-t 156 time=156 rng=afac85e415c8 math=bab2d0e08f88 display=156 next-id=4028 entities=27 screen=- focus=1 dim=0 renders=176
+t 156 time=156 rng=afac85e415c8 math=bab2d0e08f88 display=156 next-id=4028 entities=27 screen=- focus=1 dim=0 renders=177
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1441,7 +1441,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f6088434f502 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d12af25809 0 8000000000000000 be3f502791af73a7 item=4:19:0 age=27
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe8081fef4 0 8000000000000000 be89a1030585a961 item=3:1:0 age=21
 fx 3 0 0 0
-t 157 time=157 rng=ad67e212962a math=f3e030d17608 display=157 next-id=4076 entities=27 screen=- focus=1 dim=0 renders=177
+t 157 time=157 rng=ad67e212962a math=f3e030d17608 display=157 next-id=4076 entities=27 screen=- focus=1 dim=0 renders=178
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1449,7 +1449,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f608863a4c11 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d12a75176b 0 8000000000000000 be32697fd6016e54 item=4:19:0 age=28
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe73b17d71 0 8000000000000000 be7e23c02b017f5c item=3:1:0 age=22
 fx 2 0 0 0
-t 158 time=158 rng=6d49cc008a40 math=bb304fe41068 display=158 next-id=4088 entities=27 screen=- focus=1 dim=0 renders=178
+t 158 time=158 rng=6d49cc008a40 math=bb304fe41068 display=158 next-id=4088 entities=27 screen=- focus=1 dim=0 renders=179
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1458,7 +1458,7 @@ e 3333 Item 3fc0000000000000 404f900000000000 4012c2d12a2b716c 0 800000000000000
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe6c288d66 0 8000000000000000 be71b8dca1ae95ce item=3:1:0 age=23
 c+ 10 9 6bed0ee1f6236a48
 fx 2 0 0 0
-t 159 time=159 rng=5b468020b177 math=98258ea8d428 display=159 next-id=4112 entities=27 screen=- focus=1 dim=0 renders=179
+t 159 time=159 rng=5b468020b177 math=98258ea8d428 display=159 next-id=4112 entities=27 screen=- focus=1 dim=0 renders=180
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1466,7 +1466,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f608881d5c43 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d12a002345 0 8000000000000000 be1976a865a24a39 item=4:19:0 age=30
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe67ba563e 0 8000000000000000 be64d7599db6f543 item=3:1:0 age=24
 fx 2 0 0 0
-t 160 time=160 rng=fef18de7b5b9 math=d70d86e9d7e8 display=160 next-id=4136 entities=27 screen=- focus=1 dim=0 renders=180
+t 160 time=160 rng=fef18de7b5b9 math=d70d86e9d7e8 display=160 next-id=4136 entities=27 screen=- focus=1 dim=0 renders=181
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1475,7 +1475,7 @@ e 3333 Item 3fc0000000000000 404f900000000000 4012c2d129e6ac9d 0 800000000000000
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe651f6b0a 0 8000000000000000 be58825f4f5d8c98 item=3:1:0 age=25
 fx 2 0 0 0
 i key right up
-t 161 time=161 rng=8b66dbb71e93 math=6e882ac3ca7a display=161 next-id=4138 entities=27 screen=- focus=1 dim=0 renders=181
+t 161 time=161 rng=8b66dbb71e93 math=6e882ac3ca7a display=161 next-id=4138 entities=27 screen=- focus=1 dim=0 renders=182
 p 3fd3333340000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1485,7 +1485,7 @@ e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe63974515 0 800000000000000
 f smoke 1
 f flame 1
 fx 4 0 0 0
-t 162 time=162 rng=87ff646606ed math=546931609dc display=162 next-id=4164 entities=27 screen=- focus=1 dim=0 renders=182
+t 162 time=162 rng=87ff646606ed math=546931609dc display=162 next-id=4164 entities=27 screen=- focus=1 dim=0 renders=183
 p 3fd7a28da8000000 405027ae14800000 4011333333fffffd 3fa35f391f38f540 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd3333340000000 404f800000000000 4011333333fffffd
@@ -1497,7 +1497,7 @@ f smoke 1
 f flame 1
 fx 6 0 0 0
 i key back down
-t 163 time=163 rng=9fbb24603189 math=b1170ccd599c display=163 next-id=4188 entities=27 screen=- focus=1 dim=0 renders=183
+t 163 time=163 rng=9fbb24603189 math=b1170ccd599c display=163 next-id=4188 entities=27 screen=- focus=1 dim=0 renders=184
 p 3fde7dcf33e71ea8 405027ae14800000 4011333333fffffd 3fadf2f59337be14 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fd7a28da8000000 404f800000000000 4011333333fffffd
@@ -1505,7 +1505,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f60888fe1f1d 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d129c9b8a0 0 8000000000000000 bde859de61a169e6 item=4:19:0 age=34
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe62291a8d 0 8000000000000000 be33ee41f56a6d87 item=3:1:0 age=28
 fx 6 0 0 0
-t 164 time=164 rng=4959a9d9a68b math=cb0df3dc51fc display=164 next-id=4200 entities=27 screen=- focus=1 dim=0 renders=184
+t 164 time=164 rng=4959a9d9a68b math=cb0df3dc51fc display=164 next-id=4200 entities=27 screen=- focus=1 dim=0 renders=185
 p 3fe355c427270b35 405027ae14800000 4011333333fffffd 3fb1dcb112be1a61 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fde7dcf33e71ea8 404f800000000000 4011333333fffffd
@@ -1513,7 +1513,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f608890ab1a5 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d129c6ad64 0 8000000000000000 bddca307c1d891e7 item=4:19:0 age=35
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe61d96185 0 8000000000000000 be2770416f103af6 item=3:1:0 age=29
 fx 5 0 0 0
-t 165 time=165 rng=bc3bf9e0bf76 math=daad9987d7dc display=165 next-id=4260 entities=27 screen=- focus=1 dim=0 renders=185
+t 165 time=165 rng=bc3bf9e0bf76 math=daad9987d7dc display=165 next-id=4260 entities=27 screen=- focus=1 dim=0 renders=186
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fe355c427270b35 404f800000000000 4011333333fffffd
@@ -1521,7 +1521,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f60889121624 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d129c4e334 0 8000000000000000 bdd0d6a570b17404 item=4:19:0 age=36
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe61aa8102 0 8000000000000000 be1b904d21c0a664 item=3:1:0 age=30
 fx 5 0 0 0
-t 166 time=166 rng=3baf8b883dd5 math=e490ba2ff90e display=166 next-id=4262 entities=27 screen=- focus=1 dim=0 renders=186
+t 166 time=166 rng=3baf8b883dd5 math=e490ba2ff90e display=166 next-id=4262 entities=27 screen=- focus=1 dim=0 renders=187
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
@@ -1531,7 +1531,7 @@ e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe618ef0b5 0 800000000000000
 f smoke 1
 f flame 1
 fx 7 0 0 0
-t 167 time=167 rng=bf4100010bf4 math=9a6d563616ce display=167 next-id=4286 entities=27 screen=- focus=1 dim=0 renders=191
+t 167 time=167 rng=bf4100010bf4 math=9a6d563616ce display=167 next-id=4286 entities=27 screen=- focus=1 dim=0 renders=192
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
@@ -1540,7 +1540,7 @@ e 3333 Item 3fc0000000000000 404f900000000000 4012c2d129c3375f 0 800000000000000
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe617ebb9a 0 8000000000000000 be030f5941430a19 item=3:1:0 age=32
 b 0 64 5 2 0
 fx 7 0 0 0
-t 168 time=168 rng=b15bc5c94621 math=f7b8dcec4fce display=168 next-id=4286 entities=27 screen=- focus=1 dim=0 renders=192
+t 168 time=168 rng=b15bc5c94621 math=f7b8dcec4fce display=168 next-id=4286 entities=27 screen=- focus=1 dim=0 renders=193
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
@@ -1548,7 +1548,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f608891a7dfd 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d129c2da39 0 8000000000000000 bdab62bfffeb31ac item=4:19:0 age=39
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe617533ed 0 8000000000000000 bdf66a1d55e412f9 item=3:1:0 age=33
 fx 7 0 0 0
-t 169 time=169 rng=5f1154b4db1f math=e380ed423ae6 display=169 next-id=4321 entities=27 screen=- focus=1 dim=0 renders=193
+t 169 time=169 rng=5f1154b4db1f math=e380ed423ae6 display=169 next-id=4321 entities=27 screen=- focus=1 dim=0 renders=194
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=f80aa643bf3c7d46
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
@@ -1556,7 +1556,7 @@ e 3332 Item 3fc0000000000000 404f900000000000 4012f608891b6037 0 800000000000000
 e 3333 Item 3fc0000000000000 404f900000000000 4012c2d129c2a374 0 8000000000000000 bda01a52482cc41e item=4:19:0 age=40
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe616f9966 0 8000000000000000 bdea5c060011f24e item=3:1:0 age=34
 fx 7 0 0 0
-t 170 time=170 rng=a022c889dd08 math=4094b219121c display=170 next-id=4361 entities=25 screen=- focus=1 dim=0 renders=194
+t 170 time=170 rng=a022c889dd08 math=4094b219121c display=170 next-id=4361 entities=25 screen=- focus=1 dim=0 renders=195
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=c3705a645be20678
 I 278:1:1 3:15:0 297:1:0 50:7:0 4:20:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:15:0 297:1:0 50:7:0 4:20:0 - - - -
@@ -1567,31 +1567,31 @@ f smoke 1
 f flame 1
 fx 8 0 0 2
 i key back up
-t 171 time=171 rng=d75ae11740b9 math=8efc7e8821dc display=171 next-id=4385 entities=25 screen=- focus=1 dim=0 renders=195
+t 171 time=171 rng=d75ae11740b9 math=8efc7e8821dc display=171 next-id=4385 entities=25 screen=- focus=1 dim=0 renders=196
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=c3705a645be20678
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe616a5dea 0 8000000000000000 bdd23a2d9c8b5d91 item=3:1:0 age=36
 fx 8 0 0 2
-t 172 time=172 rng=ec2602483c5f math=d267503d12dc display=172 next-id=4385 entities=25 screen=- focus=1 dim=0 renders=196
+t 172 time=172 rng=ec2602483c5f math=d267503d12dc display=172 next-id=4385 entities=25 screen=- focus=1 dim=0 renders=197
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=c3705a645be20678
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe61693a47 0 8000000000000000 bdc56f6d138e1a73 item=3:1:0 age=37
 fx 8 0 0 0
-t 173 time=173 rng=950f31e6f123 math=f7be6151eb3c display=173 next-id=4397 entities=25 screen=- focus=1 dim=0 renders=197
+t 173 time=173 rng=950f31e6f123 math=f7be6151eb3c display=173 next-id=4397 entities=25 screen=- focus=1 dim=0 renders=198
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=c3705a645be20678
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe61688ecc 0 8000000000000000 bdb93536b642a598 item=3:1:0 age=38
 fx 6 0 0 0
-t 174 time=174 rng=74d965de6be math=fb2d633539c display=174 next-id=4409 entities=25 screen=- focus=1 dim=0 renders=198
+t 174 time=174 rng=74d965de6be math=fb2d633539c display=174 next-id=4409 entities=25 screen=- focus=1 dim=0 renders=199
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=c3705a645be20678
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe616829f7 0 8000000000000000 bdada4fae7952300 item=3:1:0 age=39
 fx 6 0 0 0
-t 175 time=175 rng=b353e266e15d math=d1e86ed54f7e display=175 next-id=4465 entities=25 screen=- focus=1 dim=0 renders=199
+t 175 time=175 rng=b353e266e15d math=d1e86ed54f7e display=175 next-id=4465 entities=25 screen=- focus=1 dim=0 renders=200
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=c3705a645be20678
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
@@ -1599,7 +1599,7 @@ e 3478 Item 3fc0000000000000 404f900000000000 4012c1fe6167eead 0 800000000000000
 f smoke 1
 f flame 1
 fx 7 0 0 0
-t 176 time=176 rng=4949f5ff5cda math=87295293edfa display=176 next-id=4531 entities=24 screen=- focus=1 dim=0 renders=200
+t 176 time=176 rng=4949f5ff5cda math=87295293edfa display=176 next-id=4531 entities=24 screen=- focus=1 dim=0 renders=201
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 I 278:1:1 3:16:0 297:1:0 50:7:0 4:20:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:16:0 297:1:0 50:7:0 4:20:0 - - - -
@@ -1608,246 +1608,246 @@ s random.pop 1
 f smoke 1
 f flame 1
 fx 9 0 0 1
-t 177 time=177 rng=e10f75e9f8cb math=e2a12c591fba display=177 next-id=4555 entities=24 screen=- focus=1 dim=0 renders=201
+t 177 time=177 rng=e10f75e9f8cb math=e2a12c591fba display=177 next-id=4555 entities=24 screen=- focus=1 dim=0 renders=202
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 c+ -10 -6 6bed0ee1f6236a48
 fx 9 0 0 1
-t 178 time=178 rng=622d4289f8f1 math=385e5621391c display=178 next-id=4581 entities=23 screen=- focus=1 dim=0 renders=202
+t 178 time=178 rng=622d4289f8f1 math=385e5621391c display=178 next-id=4581 entities=23 screen=- focus=1 dim=0 renders=203
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 f smoke 1
 f flame 1
 fx 11 0 0 0
-t 179 time=179 rng=7a6c4c7a93ca math=86edaa27636e display=179 next-id=4619 entities=23 screen=- focus=1 dim=0 renders=203
+t 179 time=179 rng=7a6c4c7a93ca math=86edaa27636e display=179 next-id=4619 entities=23 screen=- focus=1 dim=0 renders=204
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 f smoke 1
 f flame 1
 fx 13 0 0 0
-t 180 time=180 rng=5cff8678f561 math=63a50163212e display=180 next-id=4643 entities=23 screen=- focus=1 dim=0 renders=204
+t 180 time=180 rng=5cff8678f561 math=63a50163212e display=180 next-id=4643 entities=23 screen=- focus=1 dim=0 renders=205
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 12 0 0 0
-t 181 time=181 rng=fe811f5b2ec7 math=6d74880fa3ae display=181 next-id=4691 entities=23 screen=- focus=1 dim=0 renders=205
+t 181 time=181 rng=fe811f5b2ec7 math=6d74880fa3ae display=181 next-id=4691 entities=23 screen=- focus=1 dim=0 renders=206
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 12 0 0 0
-t 182 time=182 rng=c05c5e561682 math=886154cb216e display=182 next-id=4715 entities=23 screen=- focus=1 dim=0 renders=206
+t 182 time=182 rng=c05c5e561682 math=886154cb216e display=182 next-id=4715 entities=23 screen=- focus=1 dim=0 renders=207
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 12 0 0 0
-t 183 time=183 rng=45ab28fa0ea1 math=b91f5a48df2e display=183 next-id=4739 entities=23 screen=- focus=1 dim=0 renders=207
+t 183 time=183 rng=45ab28fa0ea1 math=b91f5a48df2e display=183 next-id=4739 entities=23 screen=- focus=1 dim=0 renders=208
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 11 0 0 0
-t 184 time=184 rng=a69e29c7bf56 math=40fabce8982e display=184 next-id=4739 entities=23 screen=- focus=1 dim=0 renders=208
+t 184 time=184 rng=a69e29c7bf56 math=40fabce8982e display=184 next-id=4739 entities=23 screen=- focus=1 dim=0 renders=209
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 9 0 0 0
-t 185 time=185 rng=3d5a8e32500e math=7816306da030 display=185 next-id=4765 entities=23 screen=- focus=1 dim=0 renders=209
+t 185 time=185 rng=3d5a8e32500e math=7816306da030 display=185 next-id=4765 entities=23 screen=- focus=1 dim=0 renders=210
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 f smoke 1
 f flame 1
 fx 11 0 0 0
-t 186 time=186 rng=3d752d6a9d47 math=42b4260ae130 display=186 next-id=4765 entities=23 screen=- focus=1 dim=0 renders=210
+t 186 time=186 rng=3d752d6a9d47 math=42b4260ae130 display=186 next-id=4765 entities=23 screen=- focus=1 dim=0 renders=211
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 11 0 0 0
-t 187 time=187 rng=dcd4ba51f62 math=ffaa7af6dcf0 display=187 next-id=4789 entities=23 screen=- focus=1 dim=0 renders=211
+t 187 time=187 rng=dcd4ba51f62 math=ffaa7af6dcf0 display=187 next-id=4789 entities=23 screen=- focus=1 dim=0 renders=212
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 11 0 0 0
-t 188 time=188 rng=81498ae144bf math=ed886a2718b0 display=188 next-id=4813 entities=23 screen=- focus=1 dim=0 renders=212
+t 188 time=188 rng=81498ae144bf math=ed886a2718b0 display=188 next-id=4813 entities=23 screen=- focus=1 dim=0 renders=213
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 11 0 0 0
-t 189 time=189 rng=b07ec1115103 math=1f8a4e0659b0 display=189 next-id=4813 entities=23 screen=- focus=1 dim=0 renders=213
+t 189 time=189 rng=b07ec1115103 math=1f8a4e0659b0 display=189 next-id=4813 entities=23 screen=- focus=1 dim=0 renders=214
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 10 0 0 0
-t 190 time=190 rng=9e5351bbd90 math=96c8aaf9d570 display=190 next-id=4837 entities=23 screen=- focus=1 dim=0 renders=214
+t 190 time=190 rng=9e5351bbd90 math=96c8aaf9d570 display=190 next-id=4837 entities=23 screen=- focus=1 dim=0 renders=215
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 10 0 0 0
-t 191 time=191 rng=d710256b4cd5 math=27631ab19130 display=191 next-id=4861 entities=23 screen=- focus=1 dim=0 renders=215
+t 191 time=191 rng=d710256b4cd5 math=27631ab19130 display=191 next-id=4861 entities=23 screen=- focus=1 dim=0 renders=216
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 10 0 0 0
-t 192 time=192 rng=cdcf79070d28 math=d959dd3ae790 display=192 next-id=4873 entities=23 screen=- focus=1 dim=0 renders=216
+t 192 time=192 rng=cdcf79070d28 math=d959dd3ae790 display=192 next-id=4873 entities=23 screen=- focus=1 dim=0 renders=217
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 9 0 0 0
-t 193 time=193 rng=1a25da3b8886 math=83f2dbfda890 display=193 next-id=4873 entities=23 screen=- focus=1 dim=0 renders=217
+t 193 time=193 rng=1a25da3b8886 math=83f2dbfda890 display=193 next-id=4873 entities=23 screen=- focus=1 dim=0 renders=218
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 7 0 0 0
-t 194 time=194 rng=7c98da5d2780 math=64b42bc24450 display=194 next-id=4897 entities=23 screen=- focus=1 dim=0 renders=218
+t 194 time=194 rng=7c98da5d2780 math=64b42bc24450 display=194 next-id=4897 entities=23 screen=- focus=1 dim=0 renders=219
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 c+ 10 -7 6bed0ee1f6236a48
 fx 7 0 0 0
-t 195 time=195 rng=83a985303feb math=9f47ca508570 display=195 next-id=4933 entities=23 screen=- focus=1 dim=0 renders=219
+t 195 time=195 rng=83a985303feb math=9f47ca508570 display=195 next-id=4933 entities=23 screen=- focus=1 dim=0 renders=220
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 7 0 0 0
-t 196 time=196 rng=6793d110cfe4 math=972eb3584130 display=196 next-id=4957 entities=23 screen=- focus=1 dim=0 renders=220
+t 196 time=196 rng=6793d110cfe4 math=972eb3584130 display=196 next-id=4957 entities=23 screen=- focus=1 dim=0 renders=221
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 6 0 0 0
-t 197 time=197 rng=975d71f44f44 math=f2cf5ae43cf0 display=197 next-id=4981 entities=23 screen=- focus=1 dim=0 renders=221
+t 197 time=197 rng=975d71f44f44 math=f2cf5ae43cf0 display=197 next-id=4981 entities=23 screen=- focus=1 dim=0 renders=222
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 5 0 0 0
-t 198 time=198 rng=1abe0879b3d4 math=fd64fcb478b0 display=198 next-id=5005 entities=23 screen=- focus=1 dim=0 renders=222
+t 198 time=198 rng=1abe0879b3d4 math=fd64fcb478b0 display=198 next-id=5005 entities=23 screen=- focus=1 dim=0 renders=223
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 4 0 0 0
-t 199 time=199 rng=e83f820546e1 math=2c47d69b69d0 display=199 next-id=5041 entities=23 screen=- focus=1 dim=0 renders=223
+t 199 time=199 rng=e83f820546e1 math=2c47d69b69d0 display=199 next-id=5041 entities=23 screen=- focus=1 dim=0 renders=224
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 2 0 0 0
-t 200 time=200 rng=ef52eb48090f math=3f315e21b030 display=200 next-id=5053 entities=23 screen=- focus=1 dim=0 renders=224
+t 200 time=200 rng=ef52eb48090f math=3f315e21b030 display=200 next-id=5053 entities=23 screen=- focus=1 dim=0 renders=225
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 2 0 0 0
-d 200 blocks=f509c25d67d3f9a38d2ac4f6c959a681c8303d33968c52ccff9d57483bf67e52 meta=7f779c5609e3cf8ac32d5b5363a32c1187dcf69831674f968af7f19e37b69cfa light=1d9f79225fd64f849546a5e2ddae42c69504ad50ea0565b0564794fb175154ec
-t 201 time=201 rng=d98350187fb8 math=8516effef130 display=201 next-id=5053 entities=23 screen=- focus=1 dim=0 renders=225
+d 200 blocks=f509c25d67d3f9a38d2ac4f6c959a681c8303d33968c52ccff9d57483bf67e52 meta=7f779c5609e3cf8ac32d5b5363a32c1187dcf69831674f968af7f19e37b69cfa light=0e7797f335c0ca90eb4afeec3e6826be2654b6ca444c91159600f42d154305af
+t 201 time=201 rng=d98350187fb8 math=8516effef130 display=201 next-id=5053 entities=23 screen=- focus=1 dim=0 renders=226
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 2 0 0 0
-t 202 time=202 rng=194b61c6ab3d math=305ba49774c2 display=202 next-id=5079 entities=23 screen=- focus=1 dim=0 renders=226
+t 202 time=202 rng=194b61c6ab3d math=305ba49774c2 display=202 next-id=5079 entities=23 screen=- focus=1 dim=0 renders=227
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 f smoke 1
 f flame 1
 fx 4 0 0 0
-t 203 time=203 rng=c0bde616ed07 math=a45cc47f26e2 display=203 next-id=5115 entities=23 screen=- focus=1 dim=0 renders=227
+t 203 time=203 rng=c0bde616ed07 math=a45cc47f26e2 display=203 next-id=5115 entities=23 screen=- focus=1 dim=0 renders=228
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 4 0 0 0
-t 204 time=204 rng=6b3ebc2291f2 math=242b70da8842 display=204 next-id=5127 entities=23 screen=- focus=1 dim=0 renders=228
+t 204 time=204 rng=6b3ebc2291f2 math=242b70da8842 display=204 next-id=5127 entities=23 screen=- focus=1 dim=0 renders=229
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 4 0 0 0
-t 205 time=205 rng=ac22ab238bfc math=203eb7d7202 display=205 next-id=5151 entities=23 screen=- focus=1 dim=0 renders=229
+t 205 time=205 rng=ac22ab238bfc math=203eb7d7202 display=205 next-id=5151 entities=23 screen=- focus=1 dim=0 renders=230
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 4 0 0 0
-t 206 time=206 rng=61a4bacddb43 math=e5e2cad99d42 display=206 next-id=5223 entities=23 screen=- focus=1 dim=0 renders=230
+t 206 time=206 rng=61a4bacddb43 math=e5e2cad99d42 display=206 next-id=5223 entities=23 screen=- focus=1 dim=0 renders=231
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 4 0 0 0
-t 207 time=207 rng=ca7f4e6fd130 math=22388fc54d84 display=207 next-id=5237 entities=23 screen=- focus=1 dim=0 renders=231
+t 207 time=207 rng=ca7f4e6fd130 math=22388fc54d84 display=207 next-id=5237 entities=23 screen=- focus=1 dim=0 renders=232
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 f smoke 1
 f flame 1
 fx 6 0 0 0
-t 208 time=208 rng=577c2b62e9f7 math=aa3d56f158a4 display=208 next-id=5273 entities=23 screen=- focus=1 dim=0 renders=232
+t 208 time=208 rng=577c2b62e9f7 math=aa3d56f158a4 display=208 next-id=5273 entities=23 screen=- focus=1 dim=0 renders=233
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 6 0 0 0
-t 209 time=209 rng=7c5135c05976 math=10afb4618de4 display=209 next-id=5345 entities=23 screen=- focus=1 dim=0 renders=233
+t 209 time=209 rng=7c5135c05976 math=10afb4618de4 display=209 next-id=5345 entities=23 screen=- focus=1 dim=0 renders=234
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 6 0 0 0
-t 210 time=210 rng=58cc4e339941 math=281e19ac9ee4 display=210 next-id=5345 entities=23 screen=- focus=1 dim=0 renders=234
+t 210 time=210 rng=58cc4e339941 math=281e19ac9ee4 display=210 next-id=5345 entities=23 screen=- focus=1 dim=0 renders=235
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 c+ -7 -10 6bed0ee1f6236a48
 fx 5 0 0 0
-t 211 time=211 rng=7ae4c8a2d74 math=d127565b6e56 display=211 next-id=5347 entities=23 screen=- focus=1 dim=0 renders=235
+t 211 time=211 rng=7ae4c8a2d74 math=d127565b6e56 display=211 next-id=5347 entities=23 screen=- focus=1 dim=0 renders=236
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 f smoke 1
 f flame 1
 fx 6 0 0 0
-t 212 time=212 rng=6034b382d932 math=ed3a7b644416 display=212 next-id=5371 entities=23 screen=- focus=1 dim=0 renders=236
+t 212 time=212 rng=6034b382d932 math=ed3a7b644416 display=212 next-id=5371 entities=23 screen=- focus=1 dim=0 renders=237
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 6 0 0 0
-t 213 time=213 rng=7e10fcdc5576 math=5b4a73d759d6 display=213 next-id=5395 entities=23 screen=- focus=1 dim=0 renders=237
+t 213 time=213 rng=7e10fcdc5576 math=5b4a73d759d6 display=213 next-id=5395 entities=23 screen=- focus=1 dim=0 renders=238
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 6 0 0 0
-t 214 time=214 rng=55b1cd40b465 math=de679574af96 display=214 next-id=5419 entities=23 screen=- focus=1 dim=0 renders=238
+t 214 time=214 rng=55b1cd40b465 math=de679574af96 display=214 next-id=5419 entities=23 screen=- focus=1 dim=0 renders=239
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 6 0 0 0
-t 215 time=215 rng=640359fbe9d9 math=22f82c094778 display=215 next-id=5433 entities=23 screen=- focus=1 dim=0 renders=239
+t 215 time=215 rng=640359fbe9d9 math=22f82c094778 display=215 next-id=5433 entities=23 screen=- focus=1 dim=0 renders=240
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 f smoke 1
 f flame 1
 fx 6 0 0 0
-t 216 time=216 rng=facdb3c1369 math=24704c8a09d8 display=216 next-id=5445 entities=23 screen=- focus=1 dim=0 renders=240
+t 216 time=216 rng=facdb3c1369 math=24704c8a09d8 display=216 next-id=5445 entities=23 screen=- focus=1 dim=0 renders=241
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 6 0 0 0
-t 217 time=217 rng=7d93bb945665 math=3664d6bead8 display=217 next-id=5445 entities=23 screen=- focus=1 dim=0 renders=241
+t 217 time=217 rng=7d93bb945665 math=3664d6bead8 display=217 next-id=5445 entities=23 screen=- focus=1 dim=0 renders=242
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 6 0 0 0
-t 218 time=218 rng=9534d3aa9584 math=d345e0a9bd38 display=218 next-id=5457 entities=23 screen=- focus=1 dim=0 renders=242
+t 218 time=218 rng=9534d3aa9584 math=d345e0a9bd38 display=218 next-id=5457 entities=23 screen=- focus=1 dim=0 renders=243
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 6 0 0 0
-t 219 time=219 rng=510d1a3de93a math=968a992e8aaa display=219 next-id=5471 entities=23 screen=- focus=1 dim=0 renders=243
+t 219 time=219 rng=510d1a3de93a math=968a992e8aaa display=219 next-id=5471 entities=23 screen=- focus=1 dim=0 renders=244
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 f smoke 1
 f flame 1
 fx 8 0 0 0
-t 220 time=220 rng=6af5a8060731 math=cc33ce270c6a display=220 next-id=5495 entities=23 screen=- focus=1 dim=0 renders=244
+t 220 time=220 rng=6af5a8060731 math=cc33ce270c6a display=220 next-id=5495 entities=23 screen=- focus=1 dim=0 renders=245
 p 3fe6666660000000 405027ae14800000 4011333333fffffd 0 bfb41205c28f5c29 0 42340000 42b40000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=da3d1b2c65764ba4
 r b 0 62 4 1 3fe6666660000000 404f800000000000 4011333333fffffd
 fx 8 0 0 0
-d 220 blocks=36053810158d4c400b9f2727ef7a1d60c2e5790f319da5bed2af312ec82a3406 meta=2a679698ae57489dbedc4a06832775a3c49d62aebe5e38d65c3cd5412bb3ed17 light=f6e73b5cdaf97c31f0b0eb8e4c3877194f8c88285b509838142883897d17efe9
+d 220 blocks=36053810158d4c400b9f2727ef7a1d60c2e5790f319da5bed2af312ec82a3406 meta=2a679698ae57489dbedc4a06832775a3c49d62aebe5e38d65c3cd5412bb3ed17 light=0571655ef33b920aa94cc157939979d4da2bf412c5e3025a48a68513f072088f
 threads Common-Cleaner,Timer_hack_thread,main
 end 1853

@@ -94,6 +94,9 @@ public final class ClientstepMain {
         setTicksRan(ticksRan() + 1);
         mc.runTick();
         observer.captureRay();
+        // Minecraft.run, after the frame's ticks and before Display.update: one light-queue drain
+        if (mc.theWorld != null)
+          mc.theWorld.updatingLighting();
         if (script.render.equals("frames"))
           frame.run(script.trace >= 2);
         else if (script.trace >= 2)

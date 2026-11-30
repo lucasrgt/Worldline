@@ -154,8 +154,11 @@ For every tick the driver:
    animation, screen input, in-game mouse and keyboard events, `clickMouse`, block digging,
    `updateRenderer` (rain particles, item swing), `World.updateEntities`, `World.tick`,
    `randomDisplayUpdates`, `EffectRenderer.updateEffects`);
-5. with `render frames`, runs the chunk part of one rendered frame (below);
-6. writes the observation.
+5. drains the light queue once with `World.updatingLighting()`, where `Minecraft.run` does it
+   after every frame's ticks and before `Display.update`: up to 500 queued block-light and
+   sky-light updates per frame, in both render modes;
+6. with `render frames`, runs the chunk part of one rendered frame (below);
+7. writes the observation.
 
 ### Render modes
 
@@ -569,41 +572,41 @@ health, inventory and position, and then plays seeded or systematic input:
 
 | Script | World, render, ticks | Content | Trace SHA-256 |
 | --- | --- | --- | --- |
-| `basics` | flat, frames, 220 ticks | hand-written: every input kind once; trace published (`basics.trace`) | `8a9cc4b81655de45a4f455f0e938089003873ec74e2f55889436b5f999dd5ba0` |
-| `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `fc6baa227f96e299548923d20415b74d6c985803018713d2d63a340746bbbd0c` |
-| `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `789b2bdad10611769167f3e01550517134fdca9b8e238c4e83d6ca4af56ee01e` |
-| `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `1219be5249d848069cee573437647587cce2f36ed2542c806c501db0c319137a` |
-| `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `db43b6ceeaf82b59d1371393a8d3801cc16a9d5ca95396a7b07e9877f7165c10` |
-| `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `6ad77673299d52e26a374bbebb9ce4213c8af9de83a90c5d9ae0831dff13c95a` |
-| `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `2922a4b9bbb9ad37357d70c84dbabc12fe7771408ac5acaca2ece1da85eb8909` |
-| `mining-iron-tools` | flat, frames, 5331 ticks | 70 blocks, iron tools | `8fd400b668cb0bb447dbbc332bc5829b98842328b2a40035a075b348798c093b` |
-| `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `94b433c5469e4001cf216f77a9dbd084fc80b52927ec60651390dd93c607b008` |
-| `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `317f12c1834cfef2036150b239661c327045d8fe609cd21ab76a093a5f06eb35` |
-| `placing` | flat, frames, 4087 ticks | 93 placeable items | `d06e8f604964fa2147bd6e19e118fcc77de75fdab500f4869728f6a8559ecb2f` |
-| `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `23b614e9b6b0ac2b4d30151b356e35b968784fc59d3ed1548e26da8ad1b33c27` |
-| `gui` | flat, frames, 5675 ticks | inventory, workbench, chest, furnace, dispenser | `6af686bd1a5c5b3bc487956eda7a41f0b1b68e89ecca7f230dcfcb64e0680833` |
-| `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `e81c8b6b95a8ef1f8d0e2b1815d0e6f920cdb49176b24ccced57e17fa42d4c19` |
-| `beds` | flat, frames, 5765 ticks | sleeping at night and by day | `a1844e512c68c962c38a7867ac8ff27a00bf51e04279facf93023e7be975ae9b` |
-| `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `648d0946b35cf9b7fe298eabd41e2202e61aff125a5406c69951f8ad97ecc2fa` |
-| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `4342926a0357364eb3d747d9afb29abf060ce6140546b270c64661bf9f9e2145` |
-| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `5c1f7b35402294f5dbb5addffe9acad47ba0a20d2bfaf41ce707642a1959cc0c` |
-| `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `a4ecbb5ac066b5baf83ad15c2639c644f3e3c32834830e5eb1a6a592f2d046d8` |
-| `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `1e6d5b6576934e297ae23b587dc5c4869d837fd5acf130b88bf96f7090b79e67` |
-| `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `bf50fc110acd736b1fd349584b388f46be838a2de8cce0404899f83134bc0d8f` |
-| `feel-weather-portal` | flat, frames, trace 2, 360 ticks | cave ambient, rain/thunder/lightning, snowball/heart particles, Nether portal + TextureFX | `2dceb74f3d66d7e6f81df730f71ef33aae1d67ea287ae62648aba23029b6cd65` |
-| `cov-redstone-pistons` | flat, frames, trace 3, 780 ticks | redstone wire/torches/burnout, 4-delay repeaters, 4-wall buttons/levers/trapdoors, plates, doors, 5-instrument note blocks, dispenser, regular/sticky pistons, TNT chains | `6d14c9a315e124d68c0139701a1a9f43e75f9d61e5629da7be9deff6d2d53fb9` |
-| `cov-wolves` | flat, frames, trace 3, 680 ticks | wolf begging head-tilt, bone taming, sit/stand, raw/cooked pork healing & tail angle, wet shaking, follow/teleport, owner defense, angry pack, hunting sheep | `2036260568401090d6ccdf8ac16a61b56e456476fe1d84ec3dba4f8a1a14a13a` |
-| `cov-nether-combat` | flat, frames, trace 3, 640 ticks | Ghast targeting/attackCounter/face/fireball deflection & explosion, PigZombie pack provocation, Slime squish & splitting, lightning-charged Creeper & Pig conversion | `884d131fc84af804bd2f0bb693d39b1c763c4829a1c055ae517335793cd41634` |
-| `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `2907d33d46aed24015b25b40a338ae4c98fd6e16588451d7f3b0dc5528cd86ea` |
-| `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `df9e1f8047ce43dc9d50d5695b3b3801fbb037dbe791d563bf5f553283dc2957` |
-| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `912b011e6dc5af25b93d8c951d71e258abecb1b93046d9a6cd11ddfb85acc876` |
-| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `22cd29bcebb4521c03c6cc0f0fc147ce31b309a5984279369526a6f68f7daa9f` |
-| `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `98f380f3815649d6abc8937140a30d4bb374d6a77e9894245cadf92b2ac5cacc` |
-| `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `2d5d567ed7af1e2d02ea990d2c8aa0de74fb8cc8b9f708f24fee8aeda723d99e` |
+| `basics` | flat, frames, 220 ticks | hand-written: every input kind once; trace published (`basics.trace`) | `2e66e5496a912cb97f03dd0147e6958539deef09e8788810adde7b58fa2f5c8d` |
+| `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `dcda9519d532938df7b9643035459c57f1ecb0eba3a6d8cc3500afd6c8ee4345` |
+| `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `f7a106fd9e52dfb9d46fbc26e6f192ba3b0a831192a076a52a9c6dc0c2cf1bf0` |
+| `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `ba40538bb476d0e2b5c9576b860785f226ce73c45fb8f5d0b5119bdff9b25f73` |
+| `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `f5747f98f6ea641c5166f9063c751e5d22f8fa358d8d7db571c40579062382e9` |
+| `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `ee5ca93c6e23f1ced071bb676101cf4ecb8ee7927c8f8e0bc496824d5922de44` |
+| `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `857bd55c4905531ff5ad6f5b1114b8696b78a42e25cf97068de4aa9f5b4abc43` |
+| `mining-iron-tools` | flat, frames, 5331 ticks | 70 blocks, iron tools | `f3c572aef85f7f1d199ae7dc033ca0c2b085faf46b04fdd9b9b81fade3168c57` |
+| `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `6c562caa03da1e8c8b54dc20a558431f053d42c5617285d1bf32a59c10236a23` |
+| `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `f8abc7ce8053fc63f1cb68f2c9179ce4e4a8b6f5930652187967425f47f3c77f` |
+| `placing` | flat, frames, 4087 ticks | 93 placeable items | `7e340c3490b564e8adf7e1e8241063c6702387edfd83ece53227c7eb27d1791d` |
+| `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `07a39d77d270b43172fb632ed99f1104f3f956ae3eeff302c73fa6680f4c5f95` |
+| `gui` | flat, frames, 5675 ticks | inventory, workbench, chest, furnace, dispenser | `3013cc09ba23353a7056d8433574533e998d343e74e06709af285b6cb356f404` |
+| `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `bff93caade2f2ccccaaae74198335d7793cea646013ef7b698700ce8d2ef4685` |
+| `beds` | flat, frames, 5765 ticks | sleeping at night and by day | `de600719d5025b8d463d035ee5484709d840ed6b6468982c9bf6de677679ee8d` |
+| `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `3abcb3ca60c403a7f32cad717a61fac44cdb355f4294378a916430b01eae5a61` |
+| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `f8097a3d98226d11f87821feead5b543eb798b4fdc875b35700071452b8c8170` |
+| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `a39b615f87f309f86fc85e3fade6b73fc74995a5ba0f331492bf4c5b4b2d0c5b` |
+| `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `8e1a6fc23187fc87004665e0e0a6a2c55707b34bf9e257258bc3ab1284e0ac3b` |
+| `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `333ad447e82816d0f0af44a64d3857e9d3984264537b9a77d76a73a8fe409070` |
+| `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `e10f7b5885833dcf5aae4ecd4c4e4b3c5db8f26599f2e902b0d7e4dbc9a2dd82` |
+| `feel-weather-portal` | flat, frames, trace 2, 360 ticks | cave ambient, rain/thunder/lightning, snowball/heart particles, Nether portal + TextureFX | `ec12d860b553779fed384bdadbc240746a4a26359944081c53deae13926c0f95` |
+| `cov-redstone-pistons` | flat, frames, trace 3, 780 ticks | redstone wire/torches/burnout, 4-delay repeaters, 4-wall buttons/levers/trapdoors, plates, doors, 5-instrument note blocks, dispenser, regular/sticky pistons, TNT chains | `5ebf32f4ef836a1fc8972c0af0cb2079dd0f66a675dfc6df069b434cf7869d4e` |
+| `cov-wolves` | flat, frames, trace 3, 680 ticks | wolf begging head-tilt, bone taming, sit/stand, raw/cooked pork healing & tail angle, wet shaking, follow/teleport, owner defense, angry pack, hunting sheep | `d2beb98f00551d7f032a9134355e1f51f8335ca457744ca543c8055e68ebfb36` |
+| `cov-nether-combat` | flat, frames, trace 3, 640 ticks | Ghast targeting/attackCounter/face/fireball deflection & explosion, PigZombie pack provocation, Slime squish & splitting, lightning-charged Creeper & Pig conversion | `3385d97c76d9ad56b5c798502551083605d5abb87fc48fbe14576c35e029babf` |
+| `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `4103a7f73631f8effd229a7125be8f8343f37dfceb1dbf5bbdcf1311eb1ccc79` |
+| `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `4029f6d40f05555a939b23c81824f714df05a255c0b05883d3a7e1bce75bed43` |
+| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `3b718a3c815c898f150a6347abb7e66b8b3ca0a74c68c7b3ce1f1fde93f2a52b` |
+| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `68e1e0e5af06957f8a764baaa08d19d524467003dcfd0080332936d82540c458` |
+| `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `796d06d9889eda6a453dd4f2e6549a556bc216228800c0fb449dbb19863c4d34` |
+| `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `a44e3bfd699ae2503767451e0aa89795ae49337bef877b6547fbb14b5835ac14` |
 | `settings-keys` | flat, none, 60 ticks | F1, F3, F5 and F8 toggles, the fog key (+1, Shift -1), the chat key (no screen in singleplayer), the same keys ignored with the inventory open, each read back by the `settings` op | `7ab8f885994f23d601d245e1305fbd887b41cfaacc2e3b8ce3ff7096a32631ad` |
-| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `5de30a4889f8ef63a4e1bf18f133b00501370a0740282406cfa8076326b0bd2f` |
-| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `3c5ce0dc1d50f67206773897367e3a4c09201de3325be8dfc9132d5c4aba3ddb` |
-| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `66b87ad9202e0ea9011879ec96d2a21eb11b349edb7fc3f8f7f3ecfc491de63f` |
+| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `67b77bc42567e0bcfa769cd33da2c3791cd481bd52239d33d459e50b3ff5db9f` |
+| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `e09de36988187c5142a1935e33509d6168857eb20c26570302eb540f3827db06` |
+| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `ad445810a048f59798cb61d9238b478b7ef83eef2e7af0d049722dc8df9cc7f1` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`
 leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 35
