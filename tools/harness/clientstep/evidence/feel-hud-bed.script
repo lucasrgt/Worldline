@@ -1,0 +1,49 @@
+client-script 1
+# Client feel (trace 2): achievements, dropped items/pickup animations, chat ages, bed sleeping.
+seed 17320110709
+world flat
+render frames
+trace 2
+rand-seed 401
+dist-seed 402
+math-seed 403
+entity-seed 404
+container-seed 405
+display-seed 406
+difficulty 1
+ticks 380
+digest-every 100
+entity-radius 12
+@ 0 fill -5 23 -5 5 23 5 1 0
+@ 0 fill -5 24 -5 5 29 5 0 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 55
+# Phase 1: Achievement hint (openInventory info=1) -> unlock Taking Inventory -> 3000ms toast expiry.
+@ 6 key inventory down               # unlocks AchievementList.openInventory -> toast active=1 info=0
+@ 7 key inventory up
+@ 10 key escape down                 # close inventory; toast timer counts 0..3000ms then expires
+@ 11 key escape up
+# Phase 2: Chat lines (short + wrapped long line) with updateCounter aging every tick.
+@ 15 chat Hello from Worldline client feel trace
+@ 25 chat A longer message to exercise chat line wrapping across multiple Hud entries in Beta 1.7.3!
+# Phase 3: Dropped EntityItem hover & age, walking over pickup -> animationsToGo, random.pop, mineWood.
+@ 80 item 0 24 2 17 1 0              # dropped wood log (triggers mineWood achievement on pickup!)
+@ 80 item 0 24 2 264 3 0             # dropped diamonds
+@ 96 look 0 0
+@ 96 key forward down                # walk into dropped items after pickup delay (10 ticks)
+@ 114 key forward up
+# Phase 4: Daytime bed click (adds translated chat line "You can only sleep at night").
+@ 130 tp 0.5 24 0.5
+@ 130 look 0 60
+@ 130 time 6000
+@ 130 give 0 355 1 0                 # bed item
+@ 132 mouse 1 down                   # place bed
+@ 133 mouse 1 up
+@ 138 mouse 1 down                   # click bed in daytime -> tile.bed.noSleep chat line
+@ 139 mouse 1 up
+# Phase 5: Nighttime sleeping in bed (sleeping=1, sleepTimer 0..100 fade, wake at dawn).
+@ 150 time 13800                     # night
+@ 154 mouse 1 down                   # enter bed
+@ 155 mouse 1 up
+@ 310 key forward down               # walk after waking
+@ 330 key forward up

@@ -1,0 +1,63 @@
+client-script 1
+# Client feel (trace 2): swimming, pumpkin, in-wall, burning, hurt camera, heart shake at <= 4 HP.
+seed 17320110709
+world flat
+render frames
+trace 2
+rand-seed 301
+dist-seed 302
+math-seed 303
+entity-seed 304
+container-seed 305
+display-seed 306
+difficulty 2
+ticks 340
+digest-every 100
+entity-radius 12
+# Phase 1: Swimming pool (water overlay, bubbles, splash particles/sounds, air countdown).
+@ 0 fill -4 19 -4 4 24 4 1 0
+@ 0 fill -3 20 -3 3 23 3 9 0         # deep still water pool (y=20..23)
+@ 0 fill -3 24 -3 3 29 3 0 0
+@ 0 tp 0.5 25.5 0.5                  # drop into water -> splash sound & particles
+@ 0 look 0 20
+@ 35 key forward down                # swim underwater -> water=1, bubble particles, air drops
+@ 55 key forward up
+@ 60 key jump down                   # swim back up
+@ 85 key jump up
+# Phase 2: Wearing pumpkin helmet + brief in-wall suffocation overlay.
+@ 90 fill -4 23 -4 4 23 4 1 0
+@ 90 fill -4 24 -4 4 29 4 0 0
+@ 90 tp 0.5 24 0.5
+@ 90 look 0 0
+@ 92 give 39 86 1 0                  # equip pumpkin on helmet slot (armor[3]) -> pumpkin=1
+@ 102 set 0 25 0 1 0                 # enclose eyes in stone -> wall=1 overlay
+@ 110 set 0 25 0 0 0                 # clear stone
+@ 115 give 39 0 0 0                  # remove pumpkin
+# Phase 3: Burning in fire + lava + heart shake at <= 4 HP + water extinguish fizz.
+@ 120 fill -2 23 2 2 23 4 87 0       # netherrack floor for persistent fire
+@ 120 set 0 24 3 51 0                # fire block
+@ 120 set 2 23 3 11 0                # still lava block
+@ 120 health 8
+@ 122 tp 0.5 24 3.5                  # stand in fire -> fire=1, fire damage, health <= 4 -> shake=1
+@ 155 set 0 23 0 9 0                 # water block to extinguish while burning -> random.fizz
+@ 156 tp 0.5 23.2 0.5
+@ 170 set 0 23 0 1 0
+@ 170 tp 0.5 24 0.5
+# Phase 4: Taking directional mob damage (hurtTime, maxHurtTime, attackedAtYaw, hurt sound, shake=1).
+@ 185 fill -4 24 -4 4 28 4 0 0
+@ 185 fill -4 24 -4 4 26 -4 1 0      # stone cage walls so zombie stays close and shaded
+@ 185 fill -4 24 4 4 26 4 1 0
+@ 185 fill -4 24 -4 -4 26 4 1 0
+@ 185 fill 4 24 -4 4 26 4 1 0
+@ 185 fill -4 27 -4 4 27 4 1 0       # roof prevents zombie sunburn
+@ 185 health 8
+@ 185 tp 0.5 24 0.5
+@ 185 look 0 0
+@ 188 spawn Zombie 0 24 2            # zombie attacks player -> directional attackedAtYaw + shake=1
+@ 260 kill 16
+# Phase 5: Lava contact with low health for lava hurt & fire overlay.
+@ 270 health 6
+@ 270 set 0 23 2 11 0
+@ 272 tp 0.5 23.5 2.5
+@ 290 tp 0.5 24 0.5
+@ 290 set 0 23 2 1 0

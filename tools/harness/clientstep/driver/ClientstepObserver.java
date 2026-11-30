@@ -26,6 +26,7 @@ final class ClientstepObserver implements AutoCloseable {
   private final ClientstepScript script;
   private final ClientstepBoundaries.Sound sound;
   private final ClientstepBoundaries.Recorder recorder;
+  private final ClientstepFeel feel;
   private final BufferedWriter out;
   private final ClientstepChunks chunks;
   private String inventory = "";
@@ -33,11 +34,13 @@ final class ClientstepObserver implements AutoCloseable {
   private long lines;
 
   ClientstepObserver(net.minecraft.client.Minecraft mc, ClientstepScript script, Path trace,
-      ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder) throws IOException {
+      ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder,
+      ClientstepFeel feel) throws IOException {
     this.mc = mc;
     this.script = script;
     this.sound = sound;
     this.recorder = recorder;
+    this.feel = feel;
     chunks = new ClientstepChunks(mc);
     out = Files.newBufferedWriter(trace, StandardCharsets.UTF_8);
   }
@@ -71,6 +74,8 @@ final class ClientstepObserver implements AutoCloseable {
     entities(world, player);
     chunks.blocks(world, this);
     events();
+    if (feel != null)
+      feel.observe(this);
     if (tick >= 0 && (tick % script.digestEvery == 0 || tick == script.ticks))
       chunks.digest(tick, this);
   }
@@ -144,8 +149,9 @@ final class ClientstepObserver implements AutoCloseable {
         continue;
       String extra = entity instanceof EntityLiving ? " hp=" + ((EntityLiving) entity).health : "";
       if (entity instanceof EntityItem) {
-        ItemStack item = ((EntityItem) entity).item;
-        extra = " item=" + stack(item) + " age=" + ((EntityItem) entity).age;
+        EntityItem drop = (EntityItem) entity;
+        extra = " item=" + stack(drop.item) + " age=" + drop.age
+            + (feel != null ? " hover=" + bits(drop.field_804_d) : "");
       }
       line("e " + entity.entityId + " " + name(entity) + " " + bits(entity.posX) + " "
           + bits(entity.posY) + " " + bits(entity.posZ) + " " + bits(entity.motionX) + " "
@@ -251,6 +257,10 @@ final class ClientstepObserver implements AutoCloseable {
 
   static String sha(String text) {
     return hex(digest().digest(text.getBytes(StandardCharsets.UTF_8)));
+  }
+
+  static String sha(byte[] bytes) {
+    return hex(digest().digest(bytes));
   }
 
   static String sha(byte[] first, byte[] second) {

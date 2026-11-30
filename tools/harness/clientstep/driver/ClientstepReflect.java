@@ -1,5 +1,7 @@
 package net.minecraft.src;
 
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.lang.reflect.Field;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
@@ -37,6 +39,30 @@ final class ClientstepReflect {
     } catch (ReflectiveOperationException error) {
       throw new IllegalStateException("field is unwritable: " + marker, error);
     }
+  }
+
+  /** Field read via VarHandle without forcing resolution of unrelated field types on owner. */
+  static Object get(Object target, Class<?> owner, String marker, Class<?> type) {
+    try {
+      return handle(owner, marker, type).get(target);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("field is unreadable: " + marker, error);
+    }
+  }
+
+  /** Field write via VarHandle without forcing resolution of unrelated field types on owner. */
+  static void set(Object target, Class<?> owner, String marker, Class<?> type, Object value) {
+    try {
+      handle(owner, marker, type).set(target, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("field is unwritable: " + marker, error);
+    }
+  }
+
+  private static VarHandle handle(Class<?> owner, String marker, Class<?> type)
+      throws ReflectiveOperationException {
+    String name = marker.substring(marker.lastIndexOf(':') + 1);
+    return MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findVarHandle(owner, name, type);
   }
 
   static <T> T allocate(Class<T> type) {
