@@ -1,0 +1,27 @@
+render-scene 1
+name terrain-underwater
+world overworld
+seed 17320110707
+preload 5
+camera -32.5 57.5 31.5 0.0 22.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 5000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+health 18
+air 210
+held 0
+hotbar 0 277 1 0
+fill -38 54 27 -26 62 42 9 0
+fill -38 53 27 -26 53 42 12 0
+fill -35 54 36 -33 55 38 82 0
+fill -31 54 35 -29 54 37 13 0
+block -32 54 36 89 0
+block -31 54 36 48 0
+block -33 54 35 48 0
+block -30 54 38 89 0
+block -34 54 38 89 0

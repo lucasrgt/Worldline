@@ -29,11 +29,12 @@ final class WorldDigest {
     }
   }
 
-  record WorldSnapshot(String caseName, List<String> dirs, Map<String, FileRecord> files,
-      SchemaCollector schemas, String digestText) {
+  record WorldSnapshot(String caseName, String savePath, List<String> dirs,
+      Map<String, FileRecord> files, SchemaCollector schemas, String digestText) {
   }
 
-  static WorldSnapshot inspect(String caseName, Path worldDir) throws IOException {
+  static WorldSnapshot inspect(String caseName, String savePath, Path worldDir)
+      throws IOException {
     List<String> dirs = new ArrayList<>();
     List<Path> filePaths = new ArrayList<>();
     collectTree(worldDir, worldDir, dirs, filePaths);
@@ -55,6 +56,7 @@ final class WorldDigest {
     List<String> lines = new ArrayList<>();
     lines.add("saves-digest 1");
     lines.add("case " + caseName);
+    lines.add("save-path=" + savePath);
     lines.add("dirs " + dirs.size());
     lines.add("files " + records.size());
     lines.add("chunks " + totalChunks);
@@ -71,7 +73,7 @@ final class WorldDigest {
     }
     lines.add("end " + (lines.size() + 1));
     String text = String.join("\n", lines) + "\n";
-    return new WorldSnapshot(caseName, dirs, records, schemas, text);
+    return new WorldSnapshot(caseName, savePath, dirs, records, schemas, text);
   }
 
   private static FileRecord inspectFile(String rel, Path file, SchemaCollector schemas)

@@ -1,0 +1,187 @@
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Version-2 client inputs ({@code OP P ARGS}): logins, then the packets a logged-in client sends
+ * through its LockstepClient. Block offsets are relative to the client's feet cell, and the
+ * {@code pset}, {@code pitem} and {@code pspawn} world inputs run in the client's dimension.
+ */
+final class LockstepPlayerInputs {
+  static final List<String> OPS = List.of("login", "logout", "move", "look", "movelook",
+      "flying", "steer", "slot", "dig-start", "dig-finish", "dig-status", "drop", "place", "use-air",
+      "attack", "interact", "click", "close", "respawn", "chat", "sneak", "wake", "swing", "sign", "pset",
+      "pitem", "pspawn");
+
+  private final LockstepGame game;
+  private final List<LockstepClient> clients;
+  private final LockstepWorldInputs worlds;
+  private final LockstepDigging digging;
+
+  LockstepPlayerInputs(LockstepGame game, List<LockstepClient> clients, LockstepWorldInputs worlds,
+      LockstepDigging digging) {
+    this.game = game;
+    this.clients = clients;
+    this.worlds = worlds;
+    this.digging = digging;
+  }
+
+  /** Version-2 client input: {@code OP P ARGS}; block offsets are relative to the client's feet cell. */
+  String apply(String[] op) {
+    int index = i(op[1]);
+    if (op[0].equals("login")) {
+      LockstepScript.require(!op[2].equals("anchor"), "the name anchor is reserved");
+      LockstepScript.require(index == clients.size(), "login " + index + " must be client " + clients.size());
+      LockstepConnection connection = new LockstepConnection(index, op[2]);
+      clients.add(new LockstepClient(connection));
+      game.connect(connection, op[3].equals("1"));
+      return "i login " + index + " " + op[2] + " " + op[3] + " 1";
+    }
+    LockstepScript.require(index >= 0 && index < clients.size(), "no client " + index);
+    LockstepClient client = clients.get(index);
+    StringBuilder line = new StringBuilder("i ").append(op[0]).append(' ').append(index);
+    if (!client.playing())
+      return line.append(" 0").toString();
+    int bx = LockstepClient.floor(client.x), by = LockstepClient.floor(client.y),
+        bz = LockstepClient.floor(client.z);
+    switch (op[0]) {
+      case "logout":
+        client.disconnect();
+        break;
+      case "move":
+        client.move(client.x + d(op[2]), client.y + d(op[3]), client.z + d(op[4]), op[5].equals("1"));
+        line.append(' ').append(LockstepObserver.bits(client.x)).append(' ')
+            .append(LockstepObserver.bits(client.y)).append(' ').append(LockstepObserver.bits(client.z));
+        break;
+      case "look":
+        client.look(Float.parseFloat(op[2]), Float.parseFloat(op[3]), op[4].equals("1"));
+        break;
+      case "movelook": {
+        double x = client.x + d(op[2]), y = client.y + d(op[3]), z = client.z + d(op[4]);
+        float yaw = Float.parseFloat(op[5]), pitch = Float.parseFloat(op[6]);
+        client.x = x;
+        client.y = y;
+        client.z = z;
+        client.yaw = yaw;
+        client.pitch = pitch;
+        client.moveLook(x, y, y + LockstepClient.EYE, z, yaw, pitch, op[7].equals("1"));
+        line.append(' ').append(LockstepObserver.bits(x)).append(' ').append(LockstepObserver.bits(y))
+            .append(' ').append(LockstepObserver.bits(z));
+        break;
+      }
+      case "flying":
+        client.flying(op[2].equals("1"));
+        break;
+      case "steer":
+        client.steer(d(op[2]), d(op[3]), Float.parseFloat(op[4]), Float.parseFloat(op[5]));
+        break;
+      case "slot":
+        client.selectSlot(i(op[2]));
+        line.append(' ').append(op[2]);
+        break;
+      case "dig-start":
+      case "dig-finish":
+      case "dig-status": {
+        int status = op[0].equals("dig-start") ? 0 : op[0].equals("dig-finish") ? 2 : i(op[2]);
+        int first = op[0].equals("dig-status") ? 3 : 2;
+        int x = bx + i(op[first]), y = by + i(op[first + 1]), z = bz + i(op[first + 2]), face = i(op[first + 3]);
+        client.dig(status, x, y, z, face);
+        if (status == 0)
+          digging.start(client, x, y, z, face);
+        else if (status == 2)
+          digging.stop(index);
+        line.append(' ').append(status).append(' ').append(x).append(' ').append(y).append(' ').append(z)
+            .append(' ').append(face);
+        break;
+      }
+      case "drop":
+        client.dig(4, 0, 0, 0, 0);
+        break;
+      case "place": {
+        int x = bx + i(op[2]), y = by + i(op[3]), z = bz + i(op[4]), face = i(op[5]);
+        client.place(x, y, z, face, game.heldItem(client.connection));
+        line.append(' ').append(x).append(' ').append(y).append(' ').append(z).append(' ').append(face);
+        break;
+      }
+      case "use-air":
+        client.place(-1, -1, -1, 255, game.heldItem(client.connection));
+        break;
+      case "attack":
+      case "interact": {
+        int target = game.nearestEntity(client.connection, op[2]);
+        line.append(' ').append(op[2]).append(' ').append(target);
+        if (target < 0)
+          return line.append(" 0").toString();
+        client.useEntity(target, op[0].equals("attack"));
+        break;
+      }
+      case "click": {
+        int slot = i(op[2]);
+        boolean bad = op.length > 5 && op[5].equals("bad");
+        int[] predicted = slot == -999 ? null : game.containerSlot(client.connection, slot);
+        if (bad)
+          predicted = predicted == null ? new int[] {1, 1, 0} : null;
+        client.click(slot, i(op[3]), op[4].equals("1"), predicted);
+        line.append(" w").append(client.window).append(' ').append(slot).append(' ').append(op[3]).append(' ')
+            .append(op[4]).append(bad ? " bad" : "");
+        break;
+      }
+      case "close":
+        client.closeWindow();
+        break;
+      case "respawn":
+        client.respawn();
+        break;
+      case "chat": {
+        String message = String.join(" ", Arrays.copyOfRange(op, 2, op.length));
+        client.chat(message);
+        line.append(' ').append(message);
+        break;
+      }
+      case "sneak":
+        client.entityAction(op[2].equals("1") ? 1 : 2);
+        line.append(' ').append(op[2]);
+        break;
+      case "wake":
+        client.entityAction(3);
+        break;
+      case "swing":
+        client.swing();
+        break;
+      case "sign": {
+        int x = bx + i(op[2]), y = by + i(op[3]), z = bz + i(op[4]);
+        String[] lines = new String[4];
+        for (int row = 0; row < 4; row++)
+          lines[row] = op.length > 5 + row && !op[5 + row].equals("-") ? op[5 + row] : "";
+        client.sign(x, y, z, lines);
+        line.append(' ').append(x).append(' ').append(y).append(' ').append(z);
+        break;
+      }
+      case "pset":
+      case "pitem":
+      case "pspawn": {
+        int x = bx + i(op[2]), y = by + i(op[3]), z = bz + i(op[4]);
+        String[] world = new String[op.length - 1];
+        world[0] = op[0].substring(1);
+        System.arraycopy(op, 2, world, 1, op.length - 2);
+        game.select(client.dimension);
+        try {
+          String echo = worlds.world(world, x, y, z, client.dimension);
+          return "i " + op[0] + " " + index + echo.substring(1 + world[0].length() + 1);
+        } finally {
+          game.select(0);
+        }
+      }
+      default:
+        throw new IllegalArgumentException("unknown player op: " + op[0]);
+    }
+    return line.append(" 1").toString();
+  }
+
+  private static double d(String value) {
+    return Double.parseDouble(value);
+  }
+
+  private static int i(String value) {
+    return Integer.parseInt(value);
+  }
+}

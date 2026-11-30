@@ -1,0 +1,29 @@
+render-scene 1
+name gui-crafting
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen crafting
+health 20
+air 300
+held 0
+hotbar 0 264 9 0
+hotbar 1 280 16 0
+hotbar 2 5 64 0
+hotbar 3 4 64 0
+inv 9 265 24 0
+inv 10 263 32 0
+# Diamond pickaxe recipe in 3x3 crafting grid (slots 0,1,2=diamond, 4,7=stick)
+craft-item 0 264 1 0
+craft-item 1 264 1 0
+craft-item 2 264 1 0
+craft-item 4 280 1 0
+craft-item 7 280 1 0

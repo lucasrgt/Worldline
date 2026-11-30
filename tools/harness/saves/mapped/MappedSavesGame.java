@@ -2,34 +2,35 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.src.AxisAlignedBB;
 import net.minecraft.src.Block;
 import net.minecraft.src.ChunkCoordinates;
+import net.minecraft.src.ConsoleCommandHandler;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityPlayerMP;
 import net.minecraft.src.EntityTracker;
 import net.minecraft.src.ItemInWorldManager;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.PropertyManager;
-import net.minecraft.src.RegionFileCache;
 import net.minecraft.src.SaveOldDir;
 import net.minecraft.src.ServerConfigurationManager;
-import net.minecraft.src.Vec3D;
 import net.minecraft.src.WorldManager;
 import net.minecraft.src.WorldServer;
 import net.minecraft.src.WorldServerMulti;
 
-/** RetroMCP-mapped implementation of SavesGame over unstarted Beta 1.7.3 server worlds. */
+/** RetroMCP-mapped implementation of SavesGame over real Beta 1.7.3 server save paths. */
 final class MappedSavesGame implements SavesGame {
   private MinecraftServer server;
   private WorldServer overworld;
   private WorldServer nether;
 
   @Override
-  public void create(File runDirectory, long worldSeed, boolean withNether) {
+  public void create(File runDirectory, long worldSeed) {
     server = new MinecraftServer();
+    SavesSeeds.writeObject(server, MinecraftServer.class, "commandHandler",
+        new ConsoleCommandHandler(server));
     server.propertyManagerObj = new PropertyManager(new File(runDirectory, "server.properties"));
     server.spawnPeacefulMobs = true;
+    server.networkServer = MappedSavesNet.createListenSink(server);
     server.configManager = new ServerConfigurationManager(server);
     server.entityTracker[0] = new EntityTracker(server, 0);
     server.entityTracker[1] = new EntityTracker(server, -1);
@@ -40,13 +41,12 @@ final class MappedSavesGame implements SavesGame {
     overworld.addWorldAccess(new WorldManager(server, overworld));
     overworld.difficultySetting = 1;
     overworld.setAllowedSpawnTypes(false, false);
-    if (withNether) {
-      nether = new WorldServerMulti(server, saveHandler, "world", -1, worldSeed, overworld);
-      server.worldMngr[1] = nether;
-      nether.addWorldAccess(new WorldManager(server, nether));
-      nether.difficultySetting = 1;
-      nether.setAllowedSpawnTypes(false, false);
-    }
+    server.configManager.setPlayerManager(server.worldMngr);
+    nether = new WorldServerMulti(server, saveHandler, "world", -1, worldSeed, overworld);
+    server.worldMngr[1] = nether;
+    nether.addWorldAccess(new WorldManager(server, nether));
+    nether.difficultySetting = 1;
+    nether.setAllowedSpawnTypes(false, false);
     server.configManager.setPlayerManager(server.worldMngr);
   }
 
@@ -196,24 +196,17 @@ final class MappedSavesGame implements SavesGame {
   }
 
   @Override
-  public void tick(boolean withNether) {
-    AxisAlignedBB.clearBoundingBoxPool();
-    Vec3D.initialize();
-    tickDimension(overworld);
-    if (withNether && nether != null) {
-      tickDimension(nether);
+  public void logoutPlayer(String username) {
+    EntityPlayerMP player = server.configManager.getPlayerEntity(username);
+    if (player == null) {
+      throw new IllegalStateException("player not logged in: " + username);
     }
-    server.configManager.onTick();
-    for (EntityTracker tracker : server.entityTracker) {
-      tracker.updateTrackedEntities();
-    }
+    server.configManager.playerLoggedOut(player);
   }
 
-  private static void tickDimension(WorldServer w) {
-    w.tick();
-    while (w.func_6156_d()) {
-    }
-    w.updateEntities();
+  @Override
+  public void tickServer() {
+    SavesSeeds.invokeNoArg(server, MinecraftServer.class, "doTick");
   }
 
   @Override
@@ -232,18 +225,16 @@ final class MappedSavesGame implements SavesGame {
   }
 
   @Override
-  public void savePlayers() {
-    server.configManager.savePlayerStates();
+  public void runSaveAll() {
+    server.addCommand("save-all", server);
+    server.commandLineParser();
   }
 
   @Override
-  public void saveDimension(int dimension, boolean fullSave) {
-    world(dimension).saveWorld(fullSave, null);
-  }
-
-  @Override
-  public void closeRegionFiles() {
-    RegionFileCache.func_22122_a();
+  public void stopServer() {
+    server.addCommand("stop", server);
+    server.commandLineParser();
+    SavesSeeds.invokeNoArg(server, MinecraftServer.class, "stopServer");
   }
 
   @Override

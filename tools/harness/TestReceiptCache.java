@@ -26,7 +26,7 @@ final class TestReceiptCache {
     }
 
     String fingerprint(String suite, String testDigest) throws Exception {
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        MessageDigest digest = HexDigest.sha256();
         update(digest, "worldline-test-receipt-v2");
         update(digest, suite);
         update(digest, testDigest);
@@ -60,7 +60,7 @@ final class TestReceiptCache {
         if (percent == 0) return false;
         String seed = System.getenv().getOrDefault("WORLDLINE_TEST_CACHE_RECHECK_SEED",
                 java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString());
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        MessageDigest digest = HexDigest.sha256();
         update(digest, seed); update(digest, suite); update(digest, fingerprint);
         return Byte.toUnsignedInt(digest.digest()[0]) * 100 / 256 < percent;
     }
@@ -68,7 +68,7 @@ final class TestReceiptCache {
     static boolean sampledForRecheck(String seed, String suite, String fingerprint,
             int percent) throws Exception {
         require(percent >= 0 && percent <= 100, "invalid recheck percent");
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        MessageDigest digest = HexDigest.sha256();
         update(digest, seed); update(digest, suite); update(digest, fingerprint);
         return Byte.toUnsignedInt(digest.digest()[0]) * 100 / 256 < percent;
     }
@@ -161,7 +161,7 @@ final class TestReceiptCache {
     }
 
     private static String digest(Path path) throws Exception {
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        MessageDigest digest = HexDigest.sha256();
         digest.update(Files.readAllBytes(path));
         return HexFormat.of().formatHex(digest.digest());
     }

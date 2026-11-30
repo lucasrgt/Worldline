@@ -66,6 +66,22 @@ A variant PIN adds `loader.N=id@sha256`, `mod.N=id@sha256` (sorted), `mod.config
 10. The projection tool and Lazuli's bridge contract with property tests.
 11. Optionally, a 1.2.5 game version: its JARs, Protocol 29 and a twin.
 
+## Runtime-namespace twins
+
+Fabric-style loaders run the game under intermediary names instead of the official obfuscated
+ones, so recording mods on those loaders needs a twin that speaks their namespace.
+
+- **Ornithe twin.** The official JAR remapped with OrnitheMC's Calamus intermediary gen2 (pinned in
+  `mappings/b1.7.3/calamus-intermediary-gen2.properties`) and launched on the Ornithe loader with no
+  mods. Its loader-neutral evidence must equal the vanilla evidence.
+- **Babric twin.** The same for Babric, whose runtime intermediary is biny (`b1.7.3+e1fe071`, as
+  pinned by the StationAPI probe build), not Calamus. The two loaders therefore need two remapped
+  twins, one per namespace.
+
+The pair supports a port comparison: one StationAPI mod set recorded as `babric+stationapi` and as
+`ornithe+stationapi` must produce identical traces, and any difference names the tick and field the
+port changed.
+
 ## Open questions
 
 - Is 1.2.5 in scope as a native target?

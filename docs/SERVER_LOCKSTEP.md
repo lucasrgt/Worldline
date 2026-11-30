@@ -1,43 +1,53 @@
-# Server lockstep oracle
+# Server lockstep oracle (evidence domain `server-simulation`)
 
 The lockstep oracle runs the official Beta 1.7.3 dedicated-server simulation tick by tick with no
-network, no wall clock and no worker threads, and writes the whole observable world state after
-every tick. A reimplementation replays the same script and diffs its own state against the trace,
-so the first divergent tick and field are found directly instead of through hand-written scenario
-smokes.
+socket, no wall clock in simulation state and no worker threads, and writes the observable world
+and player state after every tick. A reimplementation replays the same script and diffs its own
+state against the trace, so the first divergent tick and field are found directly.
 
 ```text
 java tools/harness/Gate.java --server-lockstep verify                # frozen evidence, 4 processes each
 java tools/harness/Gate.java --server-lockstep freeze                # rewrite the frozen evidence
-java tools/harness/Gate.java --server-lockstep m1-world              # one evidence script, unchecked
-java tools/harness/Gate.java --server-lockstep generate-SEED[-TICKS] # seeded random inputs (200 ticks)
+java tools/harness/Gate.java --server-lockstep NAME                  # one evidence script, unchecked
+java tools/harness/Gate.java --server-lockstep generate-SEED[-TICKS] # version-1 inputs (200 ticks)
+java tools/harness/Gate.java --server-lockstep world-SEED[-TICKS]    # version-2 generator (400 ticks)
+java tools/harness/Gate.java --server-lockstep suite-SEED-N-TICKS    # write generated-SEED.. evidence
 WORLDLINE_LOCKSTEP_SCRIPT=path java tools/harness/Gate.java --server-lockstep run
 ```
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `WORLDLINE_LOCKSTEP_PROCESSES` | 2 | twin JVMs running at once (1..4); each runs with `-Xmx1g` |
+| `WORLDLINE_LOCKSTEP_PARALLEL` | 1 | evidence scripts run at once (1..4); must be 1 with coverage |
+| `WORLDLINE_LOCKSTEP_COVERAGE` | unset | `1` runs the first official process under JaCoCo |
 
 Every run executes the script in two mapped processes (`MappedLockstepMain`, compiled against the
 RetroMCP-recompiled server in `local/workspaces/b1.7.3/minecraft_server/bin`) and two official
 processes (`OfficialLockstepMain`, compiled against the untouched server JAR named by
 `artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is checked). All four traces must be
 byte-identical. Two runs per twin prove run-to-run determinism; mapped against official proves the
-driver does not depend on decompiler artifacts. Outputs go to `.worldline/lockstep/`; the agreed
-trace of each evidence script is left at `.worldline/lockstep/<name>.trace`.
+driver does not depend on decompiler artifacts. After agreement one copy is kept at
+`.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.
+`verify` of the nine evidence scripts takes about 11 minutes on 16 cores with the default two
+processes at a time (about 12 minutes with coverage).
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
 | `tools/harness/ServerLockstep.java` | Builds both twins, runs four processes, compares, checks evidence |
-| `tools/harness/ServerLockstepScripts.java` | Seeded script generator |
+| `tools/harness/ServerLockstepScripts.java` | Seeded version-1 script generator |
+| `tools/harness/lockstep/generator/` | Seeded version-2 generator: `LockstepGenerator` picks activities, `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
 | `tools/harness/ServerLockstepCoverage.java` | Optional JaCoCo coverage of the official JAR |
-| `tools/harness/lockstep/common/` | Name-independent driver, script parser, observer, trace writer, seeding |
+| `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver` tick loop, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`), scripted client (`LockstepClient`, `LockstepWire`), script parser, observer, trace writer, seeding |
 | `tools/harness/lockstep/launcher/` | Class loader that seeds every game `new Random()` (JDK-internal ASM) |
-| `tools/harness/lockstep/mapped/`, `official/` | The only name-dependent code: one `LockstepGame` each |
+| `tools/harness/lockstep/mapped/`, `official/` | The only name-dependent code: `LockstepGame` routes to `*LockstepWorlds` (server setup, ticks, world queries), `*LockstepPlayers` (anchor, logins, player views), `*LockstepInputs` (world inputs) and `*LockstepSinks` (observer feeds, Random roles), plus the socketless `NetworkManager` |
 | `tools/harness/lockstep/evidence/` | Frozen scripts, SHA-256 files, and published traces |
 
 Only `LockstepGame` implementations, the network sink and the Random-role table differ between
 twins; every decision about order, seeding and output lives in the shared code.
 
-## Simulation boundary
+## Simulation boundary (version 1)
 
 `LockstepGame.create` reproduces `MinecraftServer.startServer`/`initWorld` for the overworld without
 starting the server: a `PropertyManager` with default `server.properties` in the run directory,
@@ -135,6 +145,126 @@ Digests hash every loaded chunk in (cx, cz) order. Each chunk contributes an 8-b
 
 The trace hash is the SHA-256 of the complete file, printed as `LOCKSTEP_TRACE_SHA256=`.
 
+`WORLDLINE_LOCKSTEP_DUMP=<dir>` additionally writes each setup chunk as `<dir>/<cx>.<cz>.bin`
+(the 32768-byte id array followed by the 16384-byte metadata array). It is a debugging aid for
+reimplementations comparing terrain cell by cell; the trace does not change.
+
+## Version 2: socketless clients and both worlds
+
+A script whose first line is `lockstep-script 2` runs a different setup; version-1 scripts run as
+described above and their traces are unchanged.
+
+Setup mirrors `MinecraftServer.startServer` and `initWorld`. The driver writes `server.properties`
+(`level-name`, `level-seed`, `online-mode=false`, `allow-nether`, `pvp`, `spawn-monsters`,
+`spawn-animals`, `allow-flight`, `view-distance`, `max-players`, `white-list`, `server-ip`,
+`server-port`) and the twin reads every value through `PropertyManager` the way `startServer`
+does, including the world name and seed. `ConsoleCommandHandler`, `ServerConfigurationManager`,
+both `EntityTracker`s and a `NetworkListenThread` allocated without its `ServerSocket` and accept
+thread are created; then both worlds are built in `initWorld` order (`WorldServer` 0, then the
+`WorldServerMulti` -1 sharing one `SaveOldDir`), each with its `WorldManager`, difficulty and spawn
+types. The nether is always constructed. With `nether 1` (allow-nether on) it is also preloaded
+around its own spawn and ticked; with `nether 0` it exists but is neither, as on a real server
+with allow-nether off. Preload is the dedicated server's 196 blocks for every ticked world.
+
+Each tick mirrors `doTick`: per ticked world, `Packet4UpdateTime` to its players every 20 ticks,
+`World.tick`, the lighting drain and `updateEntities`; then the script's world inputs; then each
+client's queued packets and its idle movement packet; then the real
+`NetworkListenThread.handleNetworkListenThread` (pending logins, then every player's
+`NetServerHandler.handlePackets`); then `ServerConfigurationManager.onTick`, both trackers and
+`commandLineParser` (console commands that ops issued by chat).
+
+### Connections
+
+`LockstepConnection` replaces a socket. The twin's `NetworkManager` subclass is allocated without
+its constructor; its `processReadPackets` decodes the client's wire bytes with the game's own
+`Packet.readPacket` (the reader thread's work) and then runs `NetworkManager.processReadPackets`'
+body, and `addToSendQueue` serializes each packet with `Packet.writePacket` straight to the client.
+A connection is accepted as `NetworkAcceptThread` would: a `NetLoginHandler` (allocated, with its
+constructor's fields set) joins the listener's pending list. Login is the real handshake:
+`Packet2Handshake`, the server's `-` reply, `Packet1Login` (protocol 14), `doLogin`. Logout is
+`Packet255KickDisconnect` and `networkShutdown`.
+
+`LockstepClient` writes the bytes a vanilla client sends and reacts where the reaction feeds back
+into the server: it answers the handshake with its login, echoes every server `Packet13` teleport
+with its bounding-box y and eye stance (as `NetClientHandler.handleFlying` does), acknowledges
+rejected window transactions, tracks the open window id, its dimension, health and kick reason.
+Its physics is gravity only (`motionY = (motionY - 0.08) * 0.98`) onto the first solid or liquid
+cell under its feet column; it sends one movement packet per tick (scripted, falling or
+`Packet10Flying`). While digging it adds `Block.blockStrength(player)` per tick and sends the
+finish packet when the sum reaches 1, as `PlayerControllerMP` does. A click's predicted stack is
+the clicked slot's current stack, which is what a synchronized client predicts except for a
+shift-click that moves nothing (the server then rejects it, as it would a desynchronized client).
+
+With `anchor client` the anchor is an op client named `anchor`, connected before tick 1 and logged
+in through the same path; the world inputs `use`, `ignite` and `break` act through its
+`EntityPlayerMP` and `ItemInWorldManager` (they return 0 until it is logged in).
+
+### Script format (`lockstep-script 2`)
+
+Additional header keys: `nether-rand-seed`, `nether-dist-seed` (required), `nether 0|1`, `pvp 0|1`
+(default 1), `time T`, `rain T R`, `thunder T R` (initial world info of both worlds, as a
+`level.dat` would carry it). `anchor` is `none` or `client`; `preload` must be 196. World inputs
+accept a trailing `dim=-1` (x/z relative to the nether spawn); `use`, `ignite`, `break` are
+overworld only.
+
+Client inputs are `@ TICK OP P ...` with `P` the client index (the anchor is 0 when present).
+Block offsets `dx dy dz` are relative to the client's feet cell.
+
+| Op | Packet or effect |
+| --- | --- |
+| `login P name op` | new connection; `op 1` runs `opPlayer` first. `anchor` is reserved |
+| `logout P` | `Packet255KickDisconnect` |
+| `move P dx dy dz ground` / `look P yaw pitch ground` / `movelook P dx dy dz yaw pitch ground` / `flying P ground` | `Packet11` / `12` / `13` / `10` |
+| `steer P mx mz yaw pitch` | riding `Packet13` (y and stance -999) |
+| `slot P n` | `Packet16BlockItemSwitch` |
+| `dig-start P dx dy dz face` / `dig-finish ...` / `dig-status P s dx dy dz face` | `Packet14` status 0 (then client break time) / 2 / any |
+| `drop P` | `Packet14` status 4 |
+| `place P dx dy dz face` / `use-air P` | `Packet15` with the held stack / direction 255 |
+| `attack P type` / `interact P type` | `Packet7` on the nearest entity of that `EntityList` name, `Player` or `any` |
+| `click P slot button shift [bad]` | `Packet102` on the open window (`bad` sends a wrong prediction) |
+| `close P`, `respawn P`, `swing P`, `sneak P 0\|1`, `wake P` | `Packet101`, `Packet9`, `Packet18`, `Packet19` 1/2, `Packet19` 3 |
+| `chat P text...` | `Packet3Chat` (slash commands included) |
+| `sign P dx dy dz l1 l2 l3 l4` | `Packet130UpdateSign` (`-` is an empty line) |
+| `pset` / `pitem` / `pspawn P dx dy dz ...` | world `set` / `item` / `spawn` at the client's feet cell |
+
+### Trace format (`lockstep-trace 2`)
+
+As version 1, plus `seeds2 nether-rand=.. nether-dist=..`, `config2 nether=.. pvp=.. time=..
+rain=.. thunder=..`, `spawn-1 x y z` (nether spawn), and no `anchor` line for a client anchor. With
+`nether 1` every tick (and the setup) adds a nether section after the overworld lines:
+`w -1 <summary>`, its `c+`/`c-`/`b`/`e` lines, its `h` lines at setup and its `d` lines. Then one
+line per client in index order:
+
+```text
+p <index> <name> <handshake|login|play|closed> cdim=<client dim> cwin=<client window> chp=<client health>
+  eid=<id> dim=<dim> pos=<x>,<y>,<z> rot=<yaw>,<pitch> hp=<health> dead=<0|1> ground=<0|1>
+  sleep=<0|1> air=<n> fire=<n> slot=<n> hot=<9 hotbar stacks> inv=<hash> win=<windowId>:<hash>
+  cursor=<stack> moved=<NetServerHandler.hasMoved> closed=<connectionClosed>
+  pk=<packets>:<hash> [kick=<reason with _ for spaces>]
+```
+
+(one line in the file; `eid=`..`closed=` is `-` before login). Stacks are `id:count:damage` or
+`-`. `inv` is the first 16 hex of SHA-256 over `stack;` for `mainInventory` 0..35 then
+`armorInventory` 0..3; `win` hashes every slot of the open container the same way; `pk` counts the
+server-to-client packets of this tick and hashes their exact wire bytes. Player op echoes are
+`i <op> <P> <resolved args> <1|0>` (0 when the client is not playing).
+
+## Fidelity to a real server
+
+| Real server | Version-2 oracle |
+| --- | --- |
+| `startServer` reads `server.properties` | same keys and reads; online mode is off, so no session server is contacted and `NetLoginHandler.rand` is never used |
+| TCP sockets, reader and writer threads | `LockstepConnection`; packets are decoded with `Packet.readPacket` and encoded with `Packet.writePacket`, so every handler runs on real packet objects |
+| Writer thread drains the send queue over time | sent at once: `getNumChunkDataPackets` is 0 and the 1 MB overflow check cannot fire, so a player receives one chunk per handled `Packet10` |
+| Network timing | a client's reply arrives in the next tick's network phase |
+| `NetworkAcceptThread` creates `NetLoginHandler` and `NetworkManager` | both allocated without constructors, with the constructors' field values; every later call is the game's |
+| `initWorld` | same order, both worlds always constructed, preload 196 around each ticked world's spawn |
+| `doTick` | same order; the GUI `IUpdatePlayerListBox` list and the login throttle map are empty |
+| Players | real `EntityPlayerMP` from `ServerConfigurationManager.login`, spawn offset from the player's own seeded `Random` |
+| Clients | scripted protocol-14 clients with the reactions listed above; no client physics beyond gravity, no client-side prediction of block changes |
+| Console | only commands ops send by chat (`commandLineParser`); no stdin reader |
+| Version 1 | the idle anchor is logged in with `playerLoggedIn` directly and never sends packets; kept for `m1-world` and `m2-inputs` |
+
 ## Determinism
 
 Every point below was checked in the decompiled server and is enforced or recorded by the driver.
@@ -156,6 +286,15 @@ Every point below was checked in the decompiled server and is enforced or record
 | `World.lockTimestamp`, `PlayerNBTManager` session time, region-file timestamps, `WorldInfo.LastPlayed`, `Packet.creationTimeMillis` | Wall clock reaches only files and packets, never simulation state |
 | `MinecraftServer` constructor starts `ThreadSleepForever` | A daemon thread that only sleeps; no other thread is started |
 | `HashSet`/`HashMap` iteration (`activeChunkSet`, `eligibleChunksForSpawning`, redstone wire updates, explosion blocks, chunk tile-entity maps, tracker player sets) | All keys hash by value; iteration order depends only on the JDK, which is pinned to 21 (the runner refuses another feature release) |
+| Second `World` instance (the nether `WorldServerMulti`, version 2) | Its `distHashCounter` and `World.rand` generators use `nether-dist-seed` and `nether-rand-seed`; instances are counted at their `distHashCounter` site |
+| `Teleporter` field `new Random()`, drawn once (`nextInt(4)`) when a portal is created | `new Random(0)` for every teleport, so a created exit portal's orientation offset is fixed; a reimplementation must draw the same |
+| `EntityPlayerMP` spawn offset (`rand.nextInt(20) - 10` twice) | Comes from the player's own seeded `Entity.rand` (`entity-seed + entityId`) |
+| `NetLoginHandler.rand` (static, online mode only) | Seeded 0 and never drawn: online mode is off |
+| Logger and `System.out` lines (moved wrongly, logins, commands) carry wall-clock timestamps | They reach only the process log, never the trace |
+| Socket timing: when a client's packets and replies arrive | Fixed by the oracle: script packets and replies queued before a tick's network phase are all handled in it |
+| `EntityPlayer.timeUntilPortal` starts at 20 and every portal touch while it is positive resets it to 10 | Not a hazard but a trap for scripts: a portal lit under a player during its first 20 ticks never sends it; `nether` lights it at tick 30 |
+| All socketless clients share the loopback address | `/ban-ip 127.0.0.1` would lock out every later login; the generator bans another address |
+| Invalid inputs that throw inside the game | A bare `FallingSand` (block id 0) makes `EntityTrackerEntry.getSpawnPacket` throw once a player tracks it, and a piston facing 6 or 7 indexes past `Facing` arrays; the generator never writes them, and any such exception fails the run |
 
 The rewrite is done by `LockstepLauncher`, a class loader whose parent is the platform loader. It
 replaces each `NEW java/util/Random; DUP; INVOKESPECIAL <init>()V` in a game class with
@@ -172,13 +311,24 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 
 | Script | Content | SHA-256 |
 | --- | --- | --- |
-| `m1-world` | World only, mobs off, 196-block preload (625 chunks), idle anchor, 100 ticks; trace published | `5849ca85b468b81894396c57cc6d514a83c63fd7cac7b7cb50f18b81e2eef0d1` |
-| `m2-inputs` | M1 world, mobs on, 36-block preload, 45 generated inputs (seed 17320110708), 100 ticks; hash only | `6234f8195a903652af9c9cce05b8a94d1eff86eb6f100b0bced7c712e72b2c0f` |
+| `m1-world` | Version 1. World only, mobs off, 196-block preload (625 chunks), idle anchor, 100 ticks; trace published | `5849ca85b468b81894396c57cc6d514a83c63fd7cac7b7cb50f18b81e2eef0d1` |
+| `m2-inputs` | Version 1. The `m1-world` world, mobs on, 36-block preload, 45 generated inputs (seed 17320110708), 100 ticks | `6234f8195a903652af9c9cce05b8a94d1eff86eb6f100b0bced7c712e72b2c0f` |
+| `players-actions` | Three clients for 200 ticks: break time, placing, 2x2 and workbench crafting, sleeping, minecart riding, a sign, combat, bow, snowball, egg, food, `/kill` and respawn, a rejected click, a kick for moving too quickly, a logout | `ae90ee727d6f1bdccad0350a1359494ee2f9301e36fa4a70fcb6776527e9975f` |
+| `nether` | Both worlds ticked, 220 ticks: nether world inputs, a lit obsidian frame, portal travel through the `Teleporter`, digging there, `/kill` and respawn in the overworld | `15367fd8c83fc582690f8c32559654a6ffb27c1066c88158fe62c81afebbe66f` |
+| `generated-17320110800` | Generated, 400 ticks | `c52f4677f6e7c424c8c3d262fa4dbcd8e28bf7bf5d269d5537d91acbe211fea7` |
+| `generated-17320110801` | Generated, 400 ticks | `e5db94f20a31840530f7984396a6092d37399eaee29fcebbd1635fef552b8a32` |
+| `generated-17320110802` | Generated, 400 ticks | `d6766d51a0b09c54de608d45be23dc0ea77682faef2bdacd485ebd190cf6cd0f` |
+| `generated-17320110803` | Generated, 400 ticks | `dc25f57c7240ee20e8d17f72cd73c1beaf99fdd866e248e97a0cec49ddde4ac4` |
+| `generated-17320110804` | Generated, 400 ticks | `b8f1d119d8202f9a0fc9d24b5b335962bf0ef66e17e639f3a26ef0b4db5cfc78` |
 
-`m1-world.trace` (about 1.5 MB) is published next to its script. M1 exercises worldgen scheduled
-ticks (about 235,000 pending at setup), lava and water flow, obsidian formation, gravel falling
-into caves, leaf decay checks, grass spread and cactus growth. `m2-inputs` is frozen by hash only
-because its trace is about 3 MB; `verify` leaves it at `.worldline/lockstep/m2-inputs.trace`.
+`m1-world.trace` (about 1.5 MB) is published next to its script; the others are frozen by hash.
+`m1-world` exercises worldgen scheduled ticks (about 235,000 pending at setup), lava and water
+flow, obsidian formation, gravel falling into caves, leaf decay checks, grass spread and cactus
+growth.
+
+The `generated-*` scripts come from `suite-17320110800-5-400` (`LockstepGenerator`, see its
+javadoc for the activity list). They are committed as text, so changing the generator never
+changes frozen evidence; regenerate and refreeze deliberately.
 
 ## Coverage
 
@@ -186,24 +336,81 @@ because its trace is about 3 MB; `verify` leaves it at `.worldline/lockstep/m2-i
 process under the JaCoCo 0.8.12 agent, which must be placed in `local/jacoco/` (Maven Central
 `org.jacoco.agent-0.8.12-runtime.jar` and `org.jacoco.cli-0.8.12-nodeps.jar`; never committed).
 The lockstep class loader dumps every game class exactly as it defined it (`-Dlockstep.dump`),
-so execution data matches the rewritten bytes; classes the run never loaded are added from the
-JAR so the totals cover all of it. The agent does not change the trace: covered runs still produce
-the frozen hashes. Output goes to `.worldline/lockstep/coverage/`: `<name>.exec`, an HTML report,
-an XML report, and `<name>-methods.tsv` listing every official method that ran under its mapped
-name with covered instructions and branches.
+so execution data matches the rewritten bytes; classes a run never loaded are added from the JAR
+so totals cover all of it. The agent does not change the trace. Output goes to
+`.worldline/lockstep/coverage/`: per run `<name>.exec`, XML and HTML reports and
+`<name>-methods.tsv` (every official method that ran, under its mapped name). With `verify` or
+`freeze` the runs are also merged: `aggregate.exec`, an aggregate report, and
+`tools/harness/lockstep/evidence/coverage.tsv` (per class: mapped name, official name, subsystem,
+methods, branches and instructions as covered/total).
 
-| Script | Methods run | Instructions | Branches |
+Subsystems (`ServerLockstepCoverage.subsystem`): `world` (World*, NextTickListEntry, Explosion,
+MetadataChunkBlock, ChunkCache, Teleporter), `block` (Block*, Material, StepSound), `entity`
+(Entity* except the trackers, Path*, Pathfinder, MCHash), `chunk` (ChunkProvider*, Chunk,
+NibbleArray, MapGen*, WorldGen*, Noise*, BiomeGen*, WorldChunkManager*), `spawner`
+(SpawnerAnimals), `items` (items, containers, slots, inventories, recipes, tile entities, maps),
+`server` (trackers, PlayerManager, PlayerInstance, ServerConfigurationManager, NetServerHandler,
+ItemInWorldManager, WorldManager), `other`, and `excluded`. The ratchet targets the branches of
+`world`, `block`, `entity`, `chunk` and `spawner` together ("simulation").
+
+Excluded: network I/O and protocol (Packet*, Network*, NetHandler, NetLoginHandler), threads
+(Thread*), console and GUI (Console*, Gui*, ServerGUI*, ServerCommand, ICommandListener,
+PlayerListBox, ServerWindowAdapter, IUpdatePlayerListBox), startup (MinecraftServer,
+PropertyManager, ConvertProgressUpdater), save formats (NBT*, Region*, Save*,
+CompressedStreamTools, ChunkLoader, McRegionChunkLoader, PlayerNBTManager, the chunk-file
+patterns, MapStorage, WorldSavedData, the save and loader interfaces), statistics and translation
+(Stat*, Achievement*, StatCollector, StringTranslate, ChatAllowedCharacters), and classes a
+dedicated server never instantiates: `ChunkProvider` (`WorldServer` overrides
+`getChunkProvider`), `ChunkProviderSky` and `WorldProviderSky` (dimension 1). The server JAR has
+no client-only classes.
+
+| Run | Methods run | Branches | Simulation branches |
 | --- | --- | --- | --- |
-| `m1-world` | 980 / 3288 | 38811 / 125677 | 2635 / 12653 |
-| `m2-inputs` | 1293 / 3288 | 49124 / 125677 | 3654 / 12653 |
+| `generated-17320110800` | 2022 / 3288 | 6130 / 12653 | 4735 / 8879 (53.3%) |
+| `generated-17320110801` | 2042 / 3288 | 6088 / 12653 | 4640 / 8879 (52.3%) |
+| `generated-17320110802` | 1885 / 3288 | 5693 / 12653 | 4544 / 8879 (51.2%) |
+| `generated-17320110803` | 1876 / 3288 | 5662 / 12653 | 4425 / 8879 (49.8%) |
+| `generated-17320110804` | 1979 / 3288 | 6071 / 12653 | 4792 / 8879 (54.0%) |
+| `m1-world` | 980 / 3288 | 2635 / 12653 | 2149 / 8879 (24.2%) |
+| `m2-inputs` | 1293 / 3288 | 3654 / 12653 | 3010 / 8879 (33.9%) |
+| `nether` | 1609 / 3288 | 4626 / 12653 | 3647 / 8879 (41.1%) |
+| `players-actions` | 1734 / 3288 | 4921 / 12653 | 3647 / 8879 (41.1%) |
+| aggregate (9 runs) | 2404 / 3288 | 8139 / 12653 (64.3%) | 6261 / 8879 (70.5%) |
 
-The totals include the network, login, console and client-only paths the oracle never enters.
+| Subsystem (aggregate) | Branches | Methods |
+| --- | --- | --- |
+| block | 1696 / 2929 (57.9%) | 556 / 726 |
+| chunk | 1658 / 1798 (92.2%) | 199 / 242 |
+| entity | 1790 / 2714 (66.0%) | 516 / 627 |
+| excluded | 341 / 1108 (30.8%) | 375 / 784 |
+| items | 738 / 1466 (50.3%) | 339 / 423 |
+| other | 313 / 586 (53.4%) | 108 / 134 |
+| server | 486 / 614 (79.2%) | 101 / 114 |
+| simulation | 6261 / 8879 (70.5%) | 1481 / 1833 |
+| spawner | 65 / 114 (57.0%) | 6 / 8 |
+| world | 1052 / 1324 (79.5%) | 204 / 230 |
+
+Before version 2 the frozen evidence covered 1293 of 3288 methods and 3654 of 12653 branches (`m2-inputs`; `m1-world` 980 and 2635): 3010 of 8879 simulation branches (33.9%) under the classification above. The ratchet target, at least 70% of simulation branches in aggregate, is met. Largest uncovered simulation classes (missed branches): World 217, EntityMinecart 180, EntityWolf 130, BlockPistonBase 105, EntityPlayer 104, BlockButton 99, BlockRail 82, Entity 63, BlockLever 60, BlockDoor 56, BlockRedstoneWire 55, BlockBed 53, EntityFish 53, BlockFire 52, SpawnerAnimals 49.
 
 ## Limits
 
-- One overworld. The nether `WorldServerMulti` is not created; `allow-nether` paths are not traced.
-- The anchor never moves, never sends packets and is never kicked; real players drive
-  `EntityPlayerMP.onUpdateEntity` through packets, which this oracle does not model.
+- Version-1 scripts keep their idle anchor logged in without the network path.
+- Clients have no physics beyond gravity and do not predict block changes; a move into a wall is
+  corrected by the server's teleport, which the client echoes.
+- `interact`/`attack` pick their target from server state (the nearest entity of a type), as an
+  aiming client would see it; the client does not track entity spawn packets.
 - Block changes are per-tick differences: a cell changed and restored inside one tick is invisible
-  except through its consequences.
-- Light is covered only by the periodic digests.
+  except through its consequences. Light is covered only by the periodic digests.
+- Online mode, `NetworkMasterThread`/`ThreadMonitorConnection` timeouts, the send-queue overflow
+  and the 1200-tick read timeout (every playing client sends a packet each tick) are not exercised.
+
+## Open problems
+
+- The mapped twin diverges from the official JAR when an explosion reaches an `EntityArrow`
+  created bare (`spawn ... Arrow`) and resting on a block face: the official arrow is pushed, the
+  recompiled one is not, while a floating arrow, mobs at integer y and every other entity agree.
+  Both twins are deterministic on their own. The official JAR is the reference, so this is a
+  RetroMCP recompile defect, not yet located (the `EntityArrow` constructors and
+  `World.func_494_a` match the official bytecode instruction for instruction). Repro: a version-2
+  script with `@ 1 spawn 2 ~0 0 Arrow 0` and `@ 2 spawn 1 ~0 0 PrimedTnt 0`. The generator
+  therefore no longer spawns bare arrows; fired arrows still occur.

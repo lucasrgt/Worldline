@@ -1,0 +1,257 @@
+# First-Party Probe Mods & Loader Artifact Descriptors (M7 Part 1)
+
+This document specifies Worldline's first-party Beta 1.7.3 probe mods, their
+reproducible build recipes, the hash-pinned loader and mod descriptor catalog,
+fail-closed local verification, headless load-check results, and the exact
+follow-up changes required in Worldline adapters for Milestone M7.
+
+No official Mojang binaries, loader archives, compiled `.jar`/`.class` files,
+assets, or decompiled sources are committed to this repository.
+
+## 1. Probe Mod Matrix
+
+Both probe families exercise the same seven deterministic mod integration
+surfaces against official Minecraft Beta 1.7.3:
+
+| Feature | ModLoader + ModLoaderMP (`mods/probes/modloader/`) | StationAPI / Babric (`mods/probes/stationapi/`) |
+| --- | --- | --- |
+| Entrypoint | `mod_WorldlineProbe extends BaseModMp` (default package, obfuscated b1.7.3) | `worldline.probe.stationapi.WorldlineProbeMod` + `WorldlineProbeServerListener` (`fabric.mod.json` id `worldline`) |
+| Block (random + scheduled tick) | `WorldlineProbeBlock` (ID `210` via `@MLProp`, delay `10`, random tick enabled, advances metadata + pulses TE) | `ProbeBlock` (`worldline:probe_block`, delay `10`, `setTickRandomly(true)`, advances metadata + pulses BE) |
+| Item (right-click use) | `WorldlineProbeItem` (shifted ID `12010` via `@MLProp`, increments damage, schedules probe block tick, emits `0xE6`) | `ProbeItem` (`worldline:probe_item`, increments damage, schedules probe block tick, emits `0xFE`) |
+| TileEntity / BlockEntity (NBT + ticking) | `WorldlineProbeTileEntity` (`"WorldlineProbeTE"`, persists `probeTicks`, `pulseCount`, `probeTag`) | `ProbeBlockEntity` (`worldline:probe_block_entity`, persists `probeTicks`, `pulseCount`, `probeTag`) |
+| Entity (seeded random walk) | `WorldlineProbeEntity` (entity ID `110`, seed `0x574C50524F424501L`, replays RNG from `walkSteps` in NBT) | `ProbeWalkerEntity` (`worldline:probe_walker`, seed `0x574C50524F424501L`, `@HasTrackingParameters(64, 5)`) |
+| Worldgen hook | `BaseMod.GenerateSurface` single deterministic ore placement into stone at `(chunkX+7, 32+floorMod(chunkX*31+chunkZ*17,16), chunkZ+7)` | `WorldGenEvent.ChunkDecoration` identical deterministic single-block ore placement into `Block.STONE` |
+| Recipe | Shaped recipe: cobblestone ring + redstone center -> `WorldlineProbeItem` | `CraftingRegistry.addShapedRecipe`: cobblestone ring + redstone center -> `worldline:probe_item` |
+| Custom packet | `Packet230ModLoader` (`0xE6`, `packetType=1`) sent server -> client on `HandleLogin` and item right-click | `MessagePacket` (`0xFE`, `worldline:probe_event`) sent server -> client on `PlayerLoginEvent` and item right-click |
+| Configuration | Fixed `mods/probes/modloader/config/mod_WorldlineProbe.cfg` (`@MLProp` explicit IDs) | Namespaced IDs under `worldline:*` (`fabric.mod.json`) |
+
+### Why ModLoaderMP ships distinct server and client probe JARs
+
+Official Minecraft Beta 1.7.3 client (`minecraft-b1.7.3-client.jar`) and server
+(`minecraft-b1.7.3-server.jar`) use distinct obfuscation tables (for example,
+`Block` is `uu` on client vs `na` on server; `Packet` is `ki` vs `gt`;
+`TileEntity` is `ow` vs `jh`). Consequently `mods/probes/modloader/` builds two
+side-specific JARs (`worldline-probe-modloader-server.jar` and
+`worldline-probe-modloader-client.jar`) from `mods/probes/modloader/server/`
+and `mods/probes/modloader/client/`, sharing the exact same fixed config file
+`mods/probes/modloader/config/mod_WorldlineProbe.cfg`.
+
+### Historical Beta 1.7.3 ModLoaderMP archive note
+
+Inspection with `javap` confirmed that MCArchive's `ModLoaderMP 1.7.3 v1.zip`
+and `ModLoaderMP Server 1.7.3 v1.zip` reference an earlier Beta obfuscation
+table (`ke`/`cy`/`td` on client, `mu`/`gq`/`dh` on server) and do not match
+official Beta 1.7.3. Jamioflan's `ModLoaderMp 1.7.3 Unofficial v2` (client) and
+`ModLoaderMp 1.7.3 Unofficial Server v2` (server) match official Beta 1.7.3
+obfuscation (`ki`/`da`/`ti` and `na`/`gt`/`dj`) and are the pinned artifacts in
+`artifacts/loaders/`.
+
+## 2. Reproducible Build Recipes & Verified Hashes
+
+All builds were executed on pinned **Eclipse Temurin JDK `21.0.13+9`** with
+`DISPLAY` and `WAYLAND_DISPLAY` unset and memory capped (`-Xmx1g` /
+`--max-workers=1`). Determinism is enforced via:
+
+- Fixed bytecode target (`javac --release 8` for ModLoaderMP, Gradle
+  `options.release = 17` for StationAPI, strict `-Xlint:all ... -Werror`).
+- Sorted ZIP entry ordering (`TreeMap<String, byte[]>`).
+- Fixed timezone-independent DOS local timestamp (`2020-01-01T00:00:00`) and
+  `Deflater.DEFAULT_COMPRESSION`.
+- Fixed `META-INF/MANIFEST.MF` with LF endings and no volatile timestamps.
+- Clean build outputs written strictly under `.worldline/probes/` so no `.jar`
+  or `.class` files enter the tracked source tree.
+
+### Commands
+
+```bash
+export PATH="$HOME/.local/share/jdk/jdk-21.0.13+9/bin:$PATH"
+export JAVA_HOME="$HOME/.local/share/jdk/jdk-21.0.13+9"
+export GRADLE_OPTS="-Xmx1g"
+unset DISPLAY WAYLAND_DISPLAY
+
+# ModLoaderMP server + client probes (2 clean builds each, byte-compared)
+java -Xmx512m mods/probes/modloader/BuildModLoaderProbe.java \
+  --side all --out .worldline/probes/build1 --verify-reproducible
+
+# StationAPI universal probe (pinned Gradle 9.5.1 + Loom 1.17.20 + Babric 1.17.4)
+java -Xmx512m mods/probes/stationapi/BuildStationApiProbe.java \
+  --out .worldline/probes/build1 --verify-reproducible
+```
+
+### Verified Probe Build Hashes (Clean Rebuilds + Cross-Timezone)
+
+Each probe JAR was built twice from clean staging directories under both
+`TZ=UTC` and `TZ=America/Sao_Paulo` and proved byte-identical via `cmp` and
+SHA-256:
+
+| Probe JAR | Bytecode | Bytes | Build 1 & Build 2 SHA-256 (UTC & America/Sao_Paulo) |
+| --- | --- | ---: | --- |
+| `worldline-probe-modloader-server.jar` | Java 8 (52) | `6586` | `d45c274f4e00133c963e09587cbaa07defba9bfaf0d5e91a156bd4a45094154e` |
+| `worldline-probe-modloader-client.jar` | Java 8 (52) | `6597` | `41a718f5427d77bdddf87647b7ac35780da096708be05f352ac3bf63719b0010` |
+| `worldline-probe-stationapi-1.0.0.jar` | Java 17 (61) | `10720` | `811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a` |
+
+## 3. Artifact Descriptor Schema & Catalog
+
+Descriptors live under `artifacts/loaders/*.properties` and
+`artifacts/mods/*.properties`. Every descriptor requires the exact 9-key schema:
+
+- `id` — stable artifact identifier
+- `era` — Minecraft version era (`b1.7.3`)
+- `loader` — loader family (`modloader`, `modloadermp`, `forge`, `stationapi`, `babric`, `fabric-loader`)
+- `side` — `client`, `server`, `universal`, or `toolchain`
+- `expected.bytes` — exact positive file length in bytes
+- `expected.sha256` — 64-character lowercase hexadecimal SHA-256 digest
+- `source.url` — canonical upstream HTTPS download URL or `build:<command>` recipe for first-party probes
+- `license` — SPDX identifier or explicit attribution/ARR statement
+- `redistributable` — `false` for all third-party loaders/mappings; `true` for Worldline first-party MIT probes
+
+### Loader & Toolchain Descriptors (`artifacts/loaders/`)
+
+| Descriptor | Loader | Side | Bytes | SHA-256 | Redistributable |
+| --- | --- | --- | ---: | --- | --- |
+| `modloader-b1.7.3.properties` | `modloader` | `client` | `74494` | `78bc1107a2ae78334d1086c7f372601c141b53345f23ce73931ef318df5cf83e` | `false` |
+| `modloadermp-client-b1.7.3.properties` | `modloadermp` | `client` | `22323` | `69dc20ce6cb578e0101471ea9a4e270a45f7f771cc46fcbab993bef7e9da4e23` | `false` |
+| `modloadermp-server-b1.7.3.properties` | `modloadermp` | `server` | `64437` | `238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8` | `false` |
+| `forge-1.0.6-client-b1.7.3.properties` | `forge` | `client` | `229589` | `6f69697a72ccc25ba0ac1dae34c391be67ba60395cdf32dca1170b5bb583e482` | `false` |
+| `stationapi-2.0.0-alpha.6.5.properties` | `stationapi` | `universal` | `32652740` | `2f398b25df588026bc9a53d3fcca7e55a449e5aeda670023f3ccd6acab2a1978` | `false` |
+| `babric-intermediary-b1.7.3.properties` | `babric` | `universal` | `44953` | `c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15` | `false` |
+| `babric-loom-extension-1.17.4.properties` | `babric` | `toolchain` | `18666` | `70b5602c088314c5dbe7839f5f3d882bbb2e20a31ca1bf685cee89445ba74b85` | `false` |
+| `fabric-loader-0.19.3.properties` | `fabric-loader` | `universal` | `1976502` | `73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958` | `false` |
+| `biny-b1.7.3-e1fe071.properties` | `babric` | `toolchain` | `78819` | `4994f0160fe15dbcaf6a72d4d3ff7ab0f746e716dffd3c05b6e23655542f033d` | `false` |
+
+Additional resolved Gradle build tooling hashes verified in `~/.gradle/caches/`
+and `local/toolchains/`:
+
+- `gradle-9.5.1-bin.zip`: SHA-256 `bafc141b619ad6350fd975fc903156dd5c151998cc8b058e8c1044ab5f7b031f`
+- `fabric-loom-1.17.20.jar`: `1411394` bytes, SHA-256 `3aa6f0f7107f8f63762b0a014214e9341b7e4a33c05769f3e8783e750d5eb167`
+
+### First-Party Probe Descriptors (`artifacts/mods/`)
+
+| Descriptor | Loader | Side | Bytes | SHA-256 | Redistributable |
+| --- | --- | --- | ---: | --- | --- |
+| `worldline-probe-modloader-server.properties` | `modloadermp` | `server` | `6586` | `d45c274f4e00133c963e09587cbaa07defba9bfaf0d5e91a156bd4a45094154e` | `true` |
+| `worldline-probe-modloader-client.properties` | `modloadermp` | `client` | `6597` | `41a718f5427d77bdddf87647b7ac35780da096708be05f352ac3bf63719b0010` | `true` |
+| `worldline-probe-stationapi.properties` | `stationapi` | `universal` | `10720` | `811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a` | `true` |
+
+## 4. Fail-Closed Verification (`VerifyArtifacts.java`)
+
+Run from the repository root:
+
+```bash
+java mods/probes/VerifyArtifacts.java
+```
+
+The verifier validates schema integrity for every `.properties` file under
+`artifacts/loaders/` and `artifacts/mods/` and checks that
+`local/mods/<expected.sha256>/` contains exactly one regular file matching both
+`expected.bytes` and `expected.sha256`. Any missing bucket, unexpected file
+count, size mismatch, or SHA-256 mismatch exits with status `1` and prints the
+artifact's `source.url`.
+
+Verified results:
+
+- Full local verification: `VERIFY_ARTIFACTS=PASS count=12 modsDir=.../local/mods`
+- Missing bucket negative test: `FAIL id=modloader-b1.7.3 reason=missing-bucket ... source.url=...`, exit `1`
+- Corrupt file negative test: `FAIL id=modloader-b1.7.3 reason=size-mismatch ... source.url=...`, exit `1`
+
+## 5. Headless Load Smoke Checks
+
+All load checks executed with `DISPLAY` and `WAYLAND_DISPLAY` unset and zero
+GUI windows created.
+
+### 5.1 ModLoaderMP Dedicated Server (`SmokeModLoaderProbe.java --side server`)
+
+Unmodified Risugami `ModLoader` reflects on `java.lang.reflect.Field.modifiers`
+during `ModLoader.init()`, which requires a Java 8 runtime (matching
+`tools/integration/LegacyLoaderWorkspace.java`). Using local Temurin JRE
+`1.8.0_514-b01` under `local/toolchains/jre8/` against official
+`minecraft-b1.7.3-server.jar` overlaid with
+`ModLoaderMp-1.7.3-Unofficial-Server-v2.zip`:
+
+- Loaded `worldline-probe-modloader-server.jar` from `mods/` and fixed IDs from `config/mod_WorldlineProbe.cfg`.
+- Observed `ModLoaderMP Beta 1.6.6v4 Initialized`,
+  `WORLDLINE_MODLOADER_PROBE_REGISTERED side=server version=worldline-probe-modloader-1.0.0 blockId=210 itemId=12010 entityId=110 packetId=0xE6 packetType=1 oreYBase=32`,
+  and `Mod Loaded: mod_WorldlineProbe worldline-probe-modloader-1.0.0`.
+- Generated full Overworld spawn region (`Preparing spawn area: 4%..97%`,
+  exercising `GenerateSurface`), reached `Done (20837282007ns)!`, and exited
+  cleanly with code `0` after `stop`.
+
+### 5.2 ModLoaderMP Client (`SmokeModLoaderProbe.java --side client`)
+
+Using Temurin JRE `1.8.0_514-b01` against official `minecraft-b1.7.3-client.jar`
+overlaid with `ModLoader-B1.7.3.zip` + `ModLoaderMp-1.7.3-Unofficial-v2.zip`,
+reusing Worldline's existing `adapters/b173-client/headless-src/` LWJGL stubs
+(without modifying `adapters/`):
+
+- Loaded `worldline-probe-modloader-client.jar` from `.minecraft/mods/` and fixed config from `.minecraft/config/mod_WorldlineProbe.cfg`.
+- Observed `ModLoader Beta 1.7.3 Initializing...`,
+  `ModLoaderMP Beta 1.7.3 unofficial Initialized`,
+  `WORLDLINE_MODLOADER_PROBE_REGISTERED side=client version=worldline-probe-modloader-1.0.0 blockId=210 itemId=12010 entityId=110 packetId=0xE6 packetType=1 oreYBase=32`,
+  and `Mod Loaded: mod_WorldlineProbe worldline-probe-modloader-1.0.0`.
+- Verified `uu.m[210]` (`WorldlineProbeBlock`), `gm.c[12010]`
+  (`WorldlineProbeItem`), and `ModLoaderMp.HandleAllPackets` dispatch of packet
+  `0xE6`: `WORLDLINE_MODLOADER_PROBE_PACKET_RX side=client packetId=0xE6 type=1 modId=1700460544 ints=4 event=smoke count=1`.
+- Exited cleanly with code `0` (`SMOKE_MODLOADER_CLIENT=PASS`).
+
+### 5.3 StationAPI Dedicated Server (`SmokeStationApiProbe.java`)
+
+Using JDK `21.0.13+9` (`-Xmx1g`, `--no-daemon`, `--max-workers=1`, server JVM
+`-Xmx512m`) via Gradle `runServer` with `Fabric Loader 0.19.3`,
+`StationAPI 2.0.0-alpha.6.5`, and `worldline 1.0.0`:
+
+- Loaded 40 mods (`fabricloader 0.19.3`, `minecraft 1.0.0-beta.7.3`, `stationapi 2.0.0-alpha.6.5`, all 33 `station-*` modules, and `worldline 1.0.0`).
+- Initialized both `stationapi:event_bus` (`WorldlineProbeMod`) and `stationapi:event_bus_server` (`WorldlineProbeServerListener`).
+- Observed `152 recipes` (151 vanilla + 1 probe shaped recipe) and
+  `WORLDLINE_STATIONAPI_PROBE_REGISTERED mod=worldline version=1.0.0 block=worldline:probe_block item=worldline:probe_item blockEntity=worldline:probe_block_entity entity=worldline:probe_walker message=worldline:probe_event packetId=0xFE oreYBase=32`.
+- Generated Overworld spawn region (`Preparing spawn area: 12%..97%`,
+  exercising `WorldGenEvent.ChunkDecoration`), reached `Done (9573571526ns)!`,
+  saved chunks on `stop`, and exited cleanly with code `0` (`SMOKE_STATIONAPI_SERVER=PASS`).
+
+### Scope Boundaries / Not Executed Here
+
+- Live multi-process TCP login between ModLoaderMP client and server was not
+  automated in this milestone part; server and client loaders were verified
+  independently in headless mode and `0xE6` client dispatch was exercised via
+  `ModLoaderMp.HandleAllPackets`.
+- StationAPI client boot was not run because no display/GL context is permitted
+  in headless smoke checks and the external `local/candidates/aero-model-lib`
+  checkout used by `adapters/stationapi/` is not present in this worktree.
+- Forge `1.0.6` client archive is hash-pinned and verified via
+  `VerifyArtifacts.java`, while Forge runtime execution remains owned by
+  `adapters/modloader-forge/`.
+
+## 6. Adapter & Harness Changes Needed for Full M7 Integration
+
+Because `adapters/**`, `tools/harness/Gate.java`, and `tools/harness/lockstep/**`
+are intentionally untouched in this branch, the follow-up M7 integration PR
+should make these concrete changes:
+
+1. **`adapters/modloader-forge/`**:
+   - Update `qualification.properties` and `tools/integration/LegacyLoaderWorkspace.java`
+     to resolve loader archives from `artifacts/loaders/*.properties` +
+     `local/mods/<sha256>/` instead of ad hoc directory paths, and add
+     `modloadermp-client-b1.7.3` + `modloadermp-server-b1.7.3` overlay support.
+   - Add a `modloadermp-b1.7.3` server+client fixture that installs
+     `worldline-probe-modloader-{server,client}.jar` and
+     `mods/probes/modloader/config/mod_WorldlineProbe.cfg`, drives deterministic
+     ticks across block random/scheduled ticks, TE NBT round-trips, walker
+     entity steps, ore placement, recipe crafting, and `0xE6` server->client
+     packets, and exports observations to `tools/harness/lockstep/**`.
+2. **`adapters/stationapi/`**:
+   - Decouple `StationApiSettings` and `StationApiProcesses` from requiring the
+     external `local/candidates/aero-model-lib` checkout by supporting an
+     in-repo project root (`mods/probes/stationapi/`) or prebuilt JARs from
+     `local/mods/<sha256>/`.
+   - Add a headless dedicated-server profile (`runServer` with `DISPLAY` /
+     `WAYLAND_DISPLAY` unset and `-Xmx512m`) alongside the existing client
+     profile so M7 server lockstep and differential tests run completely
+     headlessly.
+   - Record namespaced `worldline:probe_*` registry IDs, `ProbeBlockEntity` NBT
+     snapshots, `ProbeWalkerEntity` trajectories, and `0xFE` `MessagePacket`
+     frames in the lockstep digest.
+3. **`tools/harness/Gate.java` and `tools/harness/ReleaseCheck.java`**:
+   - Keep `ReleaseCheck.verifyPublicTree()` strict (no `.jar`, `.class`, or
+     `minecraft/src/` leaks under `mods/` or `artifacts/`).
+   - Add an opt-in `--mods` / M7 smoke verification step that invokes
+     `mods/probes/VerifyArtifacts.java`, verifies probe build reproducibility,
+     and runs the headless ModLoaderMP and StationAPI lockstep scenarios.

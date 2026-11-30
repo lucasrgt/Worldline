@@ -3,6 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -12,12 +13,29 @@ import java.util.List;
  * game {@code new Random()} is seeded (LockstepRandom). The JVM needs
  * {@code --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED}
  * so the driver can seed Math.random() and read java.util.Random state. Each tick mirrors
- * MinecraftServer.doTick for the overworld: World.tick, lighting drain, updateEntities, then the
+ * MinecraftServer.doTick: World.tick, lighting drain, updateEntities (per ticked world), then the
  * script inputs for that tick (where the server handles network packets), then the player-manager
- * and entity-tracker tail.
+ * and entity-tracker tail. Version-2 scripts also run the real NetworkListenThread loop over
+ * socketless client connections (LockstepClient) and the console command queue.
+ *
+ * <p>World inputs run through LockstepWorldInputs, client inputs through LockstepPlayerInputs
+ * and LockstepDigging; LockstepPlayerLine writes each client's {@code p} line.
  */
 final class LockstepDriver {
-  private LockstepDriver() {
+  private final LockstepGame game;
+  private final LockstepScript script;
+  private final LockstepTrace trace;
+  private final List<LockstepClient> clients = new ArrayList<>();
+  private final LockstepDigging digging;
+  private int[] spawn, netherSpawn;
+  private LockstepWorldInputs worlds;
+  private LockstepPlayerInputs players;
+
+  private LockstepDriver(LockstepGame game, LockstepScript script, LockstepTrace trace) {
+    this.game = game;
+    this.script = script;
+    this.trace = trace;
+    digging = new LockstepDigging(game);
   }
 
   static void run(String[] arguments, LockstepGame game) throws Exception {
@@ -26,81 +44,118 @@ final class LockstepDriver {
     LockstepScript script = LockstepScript.parse(text);
     LockstepSeeds.configure(script);
     LockstepRandom.configure(script, game);
-    try (LockstepTrace trace = new LockstepTrace(Path.of(arguments[1]))) {
-      trace.line("script " + HexDigest.sha256Hex(text.getBytes(StandardCharsets.UTF_8)));
-      trace.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
-          + script.distSeed + " math=" + script.mathSeed + " entity=" + script.entitySeed
-          + " container=" + script.containerSeed);
-      trace.line("config mobs=" + (script.mobs ? 1 : 0) + " preload=" + script.preload + " ticks="
-          + script.ticks + " digest-every=" + script.digestEvery);
-      game.create(script, new File(arguments[2]));
-      int[] spawn = game.spawn();
-      trace.line("spawn " + spawn[0] + " " + spawn[1] + " " + spawn[2]);
-      for (int dx = -script.preload; dx <= script.preload; dx += 16)
-        for (int dz = -script.preload; dz <= script.preload; dz += 16)
-          game.preload(spawn[0] + dx >> 4, spawn[2] + dz >> 4);
-      if (script.anchored) {
-        double x = spawn[0] + script.anchor[0], y = script.anchor[1], z = spawn[2] + script.anchor[2];
-        int id = game.anchor(x, y, z);
-        trace.line("anchor " + id + " " + LockstepObserver.bits(x) + " " + LockstepObserver.bits(y)
-            + " " + LockstepObserver.bits(z));
-      }
-      LockstepObserver observer = new LockstepObserver(game, trace);
-      trace.line("setup " + observer.summary());
-      observer.observe();
-      observer.chunkHashes();
-      observer.digest(0);
-      for (int tick = 1; tick <= script.ticks; tick++) {
-        game.tickWorld();
-        List<String> applied = new ArrayList<>();
-        for (String[] input : script.inputs(tick))
-          applied.add(apply(game, spawn, input));
-        game.tickTail();
-        trace.line("t " + tick + " " + observer.summary());
-        applied.forEach(trace::line);
-        observer.observe();
-        if (tick % script.digestEvery == 0 || tick == script.ticks)
-          observer.digest(tick);
-      }
+    try (LockstepTrace trace = new LockstepTrace(Path.of(arguments[1]), script.version)) {
+      new LockstepDriver(game, script, trace).run(text, new File(arguments[2]));
       System.out.println("LOCKSTEP_TRACE_SHA256=" + trace.finish());
     }
   }
 
-  private static String apply(LockstepGame game, int[] spawn, String[] op) {
-    int x = spawn[0] + Integer.parseInt(op[1]), z = spawn[2] + Integer.parseInt(op[3]);
-    int y = op[2].startsWith("~") ? game.height(x, z) + Integer.parseInt(op[2].substring(1))
-        : Integer.parseInt(op[2]);
-    String at = op[0] + " " + x + " " + y + " " + z;
-    switch (op[0]) {
-      case "set":
-        return echo(at + " " + op[4] + " " + op[5], game.set(x, y, z, i(op[4]), i(op[5])));
-      case "fluid":
-        int fluid = op[4].equals("water") ? 8 : op[4].equals("lava") ? 10 : -1;
-        LockstepScript.require(fluid > 0, "fluid must be water or lava");
-        return echo(at + " " + fluid, game.set(x, y, z, fluid, 0));
-      case "use":
-        return echo(at + " " + op[4] + " " + op[5] + " " + op[6] + " " + op[7],
-            game.use(x, y, z, i(op[4]), i(op[5]), i(op[6]), i(op[7])));
-      case "ignite":
-        return echo(at + " " + op[4], game.use(x, y, z, i(op[4]), 259, 1, 0));
-      case "break":
-        return echo(at, game.dig(x, y, z));
-      case "spawn":
-        return echo(at + " " + op[4] + " " + op[5],
-            game.spawnEntity(op[4], x + 0.5D, y, z + 0.5D, Float.parseFloat(op[5])));
-      case "item":
-        return echo(at + " " + op[4] + " " + op[5] + " " + op[6],
-            game.spawnItem(x + 0.5D, y + 0.5D, z + 0.5D, i(op[4]), i(op[5]), i(op[6])));
-      default:
-        throw new IllegalArgumentException("unknown input op: " + op[0]);
+  private void run(String text, File directory) throws Exception {
+    boolean v2 = script.version == 2;
+    trace.line("script " + HexDigest.sha256Hex(text.getBytes(StandardCharsets.UTF_8)));
+    trace.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
+        + script.distSeed + " math=" + script.mathSeed + " entity=" + script.entitySeed
+        + " container=" + script.containerSeed);
+    if (v2)
+      trace.line("seeds2 nether-rand=" + script.netherRandSeed + " nether-dist=" + script.netherDistSeed);
+    trace.line("config mobs=" + (script.mobs ? 1 : 0) + " preload=" + script.preload + " ticks="
+        + script.ticks + " digest-every=" + script.digestEvery);
+    if (v2)
+      trace.line("config2 nether=" + (script.nether ? 1 : 0) + " pvp=" + (script.pvp ? 1 : 0) + " time="
+          + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
+          + Arrays.toString(script.thunder));
+    if (v2) // read by the twin through PropertyManager, as MinecraftServer.startServer does
+      Files.writeString(directory.toPath().resolve("server.properties"), "level-name=world\nlevel-seed="
+          + script.seed + "\nonline-mode=false\nallow-nether=" + script.nether + "\npvp=" + script.pvp
+          + "\nspawn-monsters=" + script.mobs + "\nspawn-animals=" + script.mobs
+          + "\nallow-flight=false\nview-distance=10\nmax-players=20\nwhite-list=false\nserver-ip=\n"
+          + "server-port=25565\n", StandardCharsets.UTF_8);
+    game.create(script, directory);
+    spawn = game.spawn();
+    trace.line("spawn " + spawn[0] + " " + spawn[1] + " " + spawn[2]);
+    if (v2) {
+      game.select(-1);
+      netherSpawn = game.spawn();
+      trace.line("spawn-1 " + netherSpawn[0] + " " + netherSpawn[1] + " " + netherSpawn[2]);
+      game.select(0);
+    }
+    worlds = new LockstepWorldInputs(game, script, spawn, netherSpawn);
+    players = new LockstepPlayerInputs(game, clients, worlds, digging);
+    preload(spawn);
+    if (script.nether) {
+      game.select(-1);
+      preload(netherSpawn);
+      game.select(0);
+    }
+    if (script.anchored && v2) {
+      // the anchor is an op client like any other, accepted before the first tick
+      LockstepConnection connection = new LockstepConnection(clients.size(), "anchor");
+      clients.add(new LockstepClient(connection));
+      game.connect(connection, true);
+      game.actor(connection);
+    } else if (script.anchored) {
+      double x = spawn[0] + script.anchor[0], y = script.anchor[1], z = spawn[2] + script.anchor[2];
+      int id = game.anchor(x, y, z);
+      trace.line("anchor " + id + " " + LockstepObserver.bits(x) + " " + LockstepObserver.bits(y)
+          + " " + LockstepObserver.bits(z));
+    }
+    LockstepObserver observer = new LockstepObserver(game, trace);
+    LockstepObserver nether = script.nether ? new LockstepObserver(game, trace) : null;
+    trace.line("setup " + observer.summary());
+    observer.observe();
+    observer.chunkHashes();
+    observer.digest(0);
+    if (nether != null) {
+      game.select(-1);
+      trace.line("w -1 " + nether.summary());
+      nether.observe();
+      nether.chunkHashes();
+      nether.digest(0);
+      game.select(0);
+    }
+    for (int tick = 1; tick <= script.ticks; tick++) {
+      game.tickWorld();
+      List<String> applied = new ArrayList<>();
+      for (String[] input : script.inputs(tick))
+        applied.add(apply(input));
+      if (v2) {
+        for (LockstepClient client : clients)
+          digging.tick(client);
+        for (LockstepClient client : clients)
+          client.idle(game::cell);
+        game.network();
+      }
+      game.tickTail();
+      for (LockstepClient client : clients)
+        client.read();
+      boolean digest = tick % script.digestEvery == 0 || tick == script.ticks;
+      trace.line("t " + tick + " " + observer.summary());
+      applied.forEach(trace::line);
+      observer.observe();
+      if (digest)
+        observer.digest(tick);
+      if (nether != null) {
+        game.select(-1);
+        trace.line("w -1 " + nether.summary());
+        nether.observe();
+        if (digest)
+          nether.digest(tick);
+        game.select(0);
+      }
+      for (LockstepClient client : clients)
+        trace.line(LockstepPlayerLine.line(client, game));
     }
   }
 
-  private static String echo(String text, boolean result) {
-    return "i " + text + " " + (result ? 1 : 0);
+  private void preload(int[] center) {
+    for (int dx = -script.preload; dx <= script.preload; dx += 16)
+      for (int dz = -script.preload; dz <= script.preload; dz += 16)
+        game.preload(center[0] + dx >> 4, center[2] + dz >> 4);
   }
 
-  private static int i(String value) {
-    return Integer.parseInt(value);
+  private String apply(String[] input) {
+    if (script.version == 2 && LockstepPlayerInputs.OPS.contains(input[0]))
+      return players.apply(input);
+    return worlds.apply(input);
   }
 }

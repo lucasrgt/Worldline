@@ -1,0 +1,26 @@
+render-scene 1
+name gui-furnace
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen furnace
+health 20
+air 300
+held 0
+hotbar 0 278 1 0
+hotbar 1 263 32 0
+hotbar 2 15 16 0
+inv 9 4 64 0
+# Active smelting furnace: burning flame + half progress arrow + ore/coal/ingots
+furnace-state 1200 1600 135
+furnace-item 0 15 12 0
+furnace-item 1 263 8 0
+furnace-item 2 265 5 0

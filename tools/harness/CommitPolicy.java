@@ -27,15 +27,27 @@ final class CommitPolicy {
     public static void main(String[] arguments) throws Exception {
         Path root = Path.of("").toAbsolutePath().normalize();
         List<String> problems = switch (arguments.length == 0 ? "" : arguments[0]) {
-            case "message" -> check(root, Files.readString(Path.of(arguments[1]), StandardCharsets.UTF_8),
-                    git(root, "diff", "--cached", "--numstat", "--no-renames"),
-                    git(root, "diff", "--cached", "--numstat", "-M"));
-            case "staged" -> size(git(root, "diff", "--cached", "--numstat", "-M"));
+            // A merge joins commits that each passed these rules, and the history audit skips merges
+            // too, so a merge is checked only for its subject.
+            case "message" -> merging(root)
+                    ? check(root, Files.readString(Path.of(arguments[1]), StandardCharsets.UTF_8), "", "")
+                    : check(root, Files.readString(Path.of(arguments[1]), StandardCharsets.UTF_8),
+                            git(root, "diff", "--cached", "--numstat", "--no-renames"),
+                            git(root, "diff", "--cached", "--numstat", "-M"));
+            case "staged" -> merging(root) ? List.of() : size(git(root, "diff", "--cached", "--numstat", "-M"));
             case "history" -> history(root);
             default -> throw new IllegalArgumentException("usage: CommitPolicy message FILE|staged|history");
         };
         if (!problems.isEmpty()) {
             System.err.println("commit policy: " + String.join("; ", problems)); System.exit(1);
+        }
+    }
+
+    private static boolean merging(Path root) {
+        try {
+            return !git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD").isBlank();
+        } catch (Exception unreadable) {
+            return false;
         }
     }
 

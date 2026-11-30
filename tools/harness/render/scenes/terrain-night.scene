@@ -1,0 +1,23 @@
+render-scene 1
+name terrain-night
+world overworld
+seed 17320110707
+preload 6
+camera -64.5 ~8.0 128.5 180.0 -14.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 14800
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+health 20
+air 300
+held 0
+hotbar 0 50 64 0
+fill -67 82 119 -62 84 122 4 0
+block -67 85 119 50 5
+block -62 85 119 50 5
+block -65 85 121 89 0
+block -64 85 120 50 5

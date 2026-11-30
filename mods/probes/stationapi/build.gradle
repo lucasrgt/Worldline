@@ -1,0 +1,120 @@
+plugins {
+    id 'java'
+    id 'fabric-loom' version '1.17.20'
+    id 'babric-loom-extension' version '1.17.4'
+}
+
+if (project.hasProperty('worldlineBuildDir')) {
+    layout.buildDirectory.set(file(project.property('worldlineBuildDir')))
+}
+
+group = project.maven_group
+version = project.mod_version
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'Forge'
+        url = 'https://maven.minecraftforge.net/'
+    }
+    maven {
+        name = 'Glass Releases'
+        url = 'https://maven.glass-launcher.net/releases'
+    }
+    maven {
+        name = 'Glass Snapshots'
+        url = 'https://maven.glass-launcher.net/snapshots'
+    }
+    maven {
+        name = 'Glass Babric'
+        url = 'https://maven.glass-launcher.net/babric'
+    }
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io/'
+    }
+    maven {
+        name = 'Mojang'
+        url = 'https://libraries.minecraft.net'
+        content {
+            includeModule('com.mojang', 'datafixerupper')
+        }
+    }
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup('maven.modrinth')
+        }
+    }
+}
+
+configurations.configureEach {
+    exclude group: 'org.ow2.asm', module: 'asm-debug-all'
+    exclude group: 'org.ow2.asm', module: 'asm-all'
+    exclude group: 'babric', module: 'fabric-loader'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.glasslauncher:biny:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.modificationstation:StationAPI:${project.stationapi_version}"
+    runtimeOnly 'org.slf4j:slf4j-api:1.8.0-beta4'
+    runtimeOnly 'org.apache.logging.log4j:log4j-slf4j18-impl:2.17.2'
+    runtimeOnly 'org.apache.logging.log4j:log4j-core:2.17.2'
+    runtimeOnly 'com.google.guava:guava:33.2.1-jre'
+    runtimeOnly 'com.google.code.gson:gson:2.9.0'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xlint:all,-options,-processing,-classfile', '-Werror'])
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    dirPermissions { unix(0755) }
+    filePermissions { unix(0644) }
+}
+
+jar {
+    manifest {
+        attributes(
+            'Implementation-Title': 'worldline-probe-stationapi',
+            'Implementation-Version': project.version
+        )
+    }
+}
+
+loom {
+    runs {
+        server {
+            runDir = project.hasProperty('worldlineRunDir')
+                ? project.property('worldlineRunDir').toString()
+                : '../../../.worldline/probes/smoke-stationapi-server'
+            vmArgs '-Xmx512m'
+            programArgs 'nogui'
+        }
+    }
+}
