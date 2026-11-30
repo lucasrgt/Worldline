@@ -34,17 +34,34 @@ public final class RenderRunner {
   }
 
   private void run(String[] arguments) throws Exception {
-    if (arguments.length < 1 || arguments.length > 2) {
-      throw new IllegalArgumentException("usage: verify|freeze|scenes|dump [scene]");
+    if (arguments.length < 1) {
+      throw new IllegalArgumentException("usage: verify|freeze|scenes|dump|coverage"
+          + "|options-verify|options-freeze|calibrate [scene...]");
     }
     String command = arguments[0];
-    String filter = arguments.length == 2 ? arguments[1] : null;
-    List<Path> scenes = discoverScenes(filter);
+    if ("options-verify".equals(command)) {
+      RenderOptionsRunner.run(root, workDir, evidenceDir, false);
+      return;
+    }
+    if ("options-freeze".equals(command)) {
+      RenderOptionsRunner.run(root, workDir, evidenceDir, true);
+      return;
+    }
+    if ("calibrate".equals(command)) {
+      RenderCalibrate.run(root, workDir, scenesDir, evidenceDir);
+      return;
+    }
+    List<String> filters = new ArrayList<>();
+    for (int i = 1; i < arguments.length; i++) {
+      filters.add(arguments[i]);
+    }
+    List<Path> scenes = discoverScenes(filters);
     switch (command) {
       case "scenes" -> listScenes(scenes);
       case "dump" -> runDump(scenes);
       case "freeze" -> runFourWay(scenes, true);
       case "verify" -> runFourWay(scenes, false);
+      case "coverage" -> RenderCoverage.run(root, workDir, scenes);
       default -> throw new IllegalArgumentException("unknown command: " + command);
     }
   }
@@ -132,7 +149,7 @@ public final class RenderRunner {
         + " scene(s): official#1 == official#2 == mapped#1 == mapped#2 (4/4 MATCH)");
   }
 
-  private List<Path> discoverScenes(String filter) throws IOException {
+  private List<Path> discoverScenes(List<String> filters) throws IOException {
     if (!Files.isDirectory(scenesDir)) {
       throw new IllegalStateException("scenes directory missing: " + scenesDir);
     }
@@ -142,15 +159,19 @@ public final class RenderRunner {
           .filter(p -> p.toString().endsWith(".scene"))
           .sorted()
           .forEach(p -> {
-            if (filter == null || sceneName(p).equals(filter)) {
+            if (filters.isEmpty() || filters.contains(sceneName(p))) {
               found.add(p);
             }
           });
     }
     if (found.isEmpty()) {
-      throw new IllegalStateException(filter == null
+      throw new IllegalStateException(filters.isEmpty()
           ? "no .scene files under " + scenesDir
-          : "scene not found: " + filter);
+          : "scene(s) not found: " + String.join(", ", filters));
+    }
+    if (!filters.isEmpty() && found.size() != filters.size()) {
+      throw new IllegalStateException(
+          "matched " + found.size() + " of " + filters.size() + " requested scene(s)");
     }
     return found;
   }
