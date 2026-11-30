@@ -1,0 +1,22 @@
+render-scene 1
+# Fishing rod cast: EntityFish bobber on the water, its line drawn by RenderFish to the player.
+name view-fishing
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 20.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 0
+health 20
+air 300
+held 0
+hotbar 0 346 1 0
+fill -3 63 3 3 63 9 9 0
+probe fish 0.5 63.9 6.5

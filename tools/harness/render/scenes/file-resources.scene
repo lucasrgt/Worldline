@@ -1,0 +1,23 @@
+render-scene 1
+# resources/: ThreadDownloadResources.reloadResources walks the folder and Minecraft.installResource
+# files sound/ and newsound/ into the sound pool, streaming/ (digits kept) and music/ newmusic/;
+# other folders are skipped and a file at the top level fails. Files are empty first-party files.
+name file-resources
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen main-menu
+probe sound-boundary
+probe touch resources/newsound/random/click1.ogg
+probe touch resources/newsound/random/click2.ogg
+probe touch resources/sound/step/grass1.ogg
+probe touch resources/sound/mob/pig.ogg
+probe touch resources/streaming/13.mus
+probe touch resources/streaming/cat.mus
+probe touch resources/music/calm1.ogg
+probe touch resources/newmusic/hal2.ogg
+probe touch resources/sound3/ignored.ogg
+probe touch resources/readme.txt
+probe resources
+probe files resources

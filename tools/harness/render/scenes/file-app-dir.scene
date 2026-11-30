@@ -1,0 +1,14 @@
+render-scene 1
+# Minecraft.getAppDir("minecraft") per os.name: linux/solaris ~/.minecraft/, windows %APPDATA% or
+# ~/.minecraft/, macos ~/Library/Application Support/minecraft, others ~/minecraft/.
+name file-app-dir
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen main-menu
+probe app-dir Linux
+probe app-dir SunOS
+probe app-dir Windows 7
+probe app-dir Mac OS X
+probe app-dir FreeBSD

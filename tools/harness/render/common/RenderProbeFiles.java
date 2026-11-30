@@ -28,7 +28,7 @@ final class RenderProbeFiles {
       case "touch" -> touch(op[1]);
       case "home" -> probe.names.set(null, RenderProbe.MC, "minecraftDir", probe.runDir.toFile());
       case "delete" -> Files.delete(probe.runDir.resolve(op[1]));
-      case "app-dir" -> appDir(op[1]);
+      case "app-dir" -> appDir(String.join(" ", java.util.Arrays.copyOfRange(op, 1, op.length)));
       case "resources" -> resources();
       case "screenshot" -> screenshot();
       case "loading" -> loading(Integer.parseInt(op[1]), String.join(" ",

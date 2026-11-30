@@ -60,9 +60,9 @@ setting:toggle.thirdPersonView	game-setting	net/minecraft/src/GameSettings#third
 renderer:EffectRenderer	renderer	net/minecraft/src/EffectRenderer	rendering	PARTIAL	smokes/b173-native-particle-lifecycle-cycle;tools/harness/render/evidence/terrain-rain.evidence
 renderer:EntityRenderer	renderer	net/minecraft/src/EntityRenderer	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/render/evidence/terrain-rain.evidence;tools/harness/render/evidence/terrain-underwater.evidence
 renderer:FontRenderer	renderer	net/minecraft/src/FontRenderer	rendering	COVERED	tools/harness/render/evidence/gui-main-menu.evidence;tools/harness/render/evidence/gui-options.evidence;tools/harness/render/evidence/blocks-showcase.evidence
-renderer:ItemRenderer	renderer	net/minecraft/src/ItemRenderer	rendering	PARTIAL	tools/harness/render/evidence/hud-gameplay.evidence;tools/harness/render/evidence/terrain-underwater.evidence
-renderer:LoadingScreenRenderer	renderer	net/minecraft/src/LoadingScreenRenderer	rendering	UNCOVERED	none
-renderer:MapItemRenderer	renderer	net/minecraft/src/MapItemRenderer	rendering	UNCOVERED	none
+renderer:ItemRenderer	renderer	net/minecraft/src/ItemRenderer	rendering	COVERED	tools/harness/render/evidence/hud-gameplay.evidence;tools/harness/render/evidence/anim-first-person-swing.evidence;tools/harness/render/evidence/view-held-map.evidence;tools/harness/render/evidence/hud-fire.evidence;tools/harness/render/evidence/hud-in-wall.evidence
+renderer:LoadingScreenRenderer	renderer	net/minecraft/src/LoadingScreenRenderer	rendering	COVERED	tools/harness/render/evidence/file-loading-screen.evidence;tools/harness/render/evidence/flow-world-create-play.evidence
+renderer:MapItemRenderer	renderer	net/minecraft/src/MapItemRenderer	rendering	PARTIAL	tools/harness/render/evidence/view-held-map.evidence
 renderer:ModelRenderer	renderer	net/minecraft/src/ModelRenderer	rendering	COVERED	tools/harness/render/evidence/entities-passive.evidence;tools/harness/render/evidence/entities-hostile.evidence;smokes/b173-native-entity-render-cycle
 renderer:Render	renderer	net/minecraft/src/Render	rendering	COVERED	tools/harness/render/evidence/entities-objects.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderArrow	renderer	net/minecraft/src/RenderArrow	rendering	COVERED	tools/harness/render/evidence/entities-objects.evidence;smokes/b173-native-entity-render-cycle
@@ -76,7 +76,7 @@ renderer:RenderEngine	renderer	net/minecraft/src/RenderEngine	rendering	COVERED	
 renderer:RenderEntity	renderer	net/minecraft/src/RenderEntity	rendering	UNCOVERED	none
 renderer:RenderFallingSand	renderer	net/minecraft/src/RenderFallingSand	rendering	PARTIAL	smokes/b173-native-entity-render-cycle
 renderer:RenderFireball	renderer	net/minecraft/src/RenderFireball	rendering	COVERED	tools/harness/render/evidence/entity-hurt-effects.evidence;tools/harness/render/evidence/anim-ghast-attack.evidence
-renderer:RenderFish	renderer	net/minecraft/src/RenderFish	rendering	UNCOVERED	none
+renderer:RenderFish	renderer	net/minecraft/src/RenderFish	rendering	PARTIAL	tools/harness/render/evidence/view-fishing.evidence
 renderer:RenderGhast	renderer	net/minecraft/src/RenderGhast	rendering	COVERED	tools/harness/render/evidence/entities-hostile.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderGiantZombie	renderer	net/minecraft/src/RenderGiantZombie	rendering	PARTIAL	smokes/b173-native-entity-render-cycle
 renderer:RenderGlobal	renderer	net/minecraft/src/RenderGlobal	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/render/evidence/terrain-night.evidence;tools/harness/render/evidence/terrain-nether.evidence
@@ -229,7 +229,7 @@ texture-fx:TextureCompassFX	texture-fx	net/minecraft/src/TextureCompassFX	render
 texture-fx:TextureFlamesFX	texture-fx	net/minecraft/src/TextureFlamesFX	rendering	COVERED	tools/harness/render/evidence/terrain-nether.evidence;tools/harness/render/evidence/blocks-showcase.evidence;tools/harness/clientstep/evidence/feel-weather-portal.script
 texture-fx:TextureLavaFX	texture-fx	net/minecraft/src/TextureLavaFX	rendering	COVERED	tools/harness/render/evidence/terrain-nether.evidence;tools/harness/render/evidence/blocks-showcase.evidence;tools/harness/clientstep/evidence/feel-weather-portal.script
 texture-fx:TextureLavaFlowFX	texture-fx	net/minecraft/src/TextureLavaFlowFX	rendering	COVERED	tools/harness/render/evidence/terrain-nether.evidence;tools/harness/render/evidence/blocks-showcase.evidence;tools/harness/clientstep/evidence/feel-weather-portal.script
-texture-fx:TexturePortalFX	texture-fx	net/minecraft/src/TexturePortalFX	rendering	UNCOVERED	none
+texture-fx:TexturePortalFX	texture-fx	net/minecraft/src/TexturePortalFX	rendering	COVERED	tools/harness/render/evidence/anim-portal-fx.evidence;tools/harness/render/evidence/block-closeup-fluids-fire-portal.evidence;tools/harness/clientstep/evidence/feel-weather-portal.script
 texture-fx:TextureWatchFX	texture-fx	net/minecraft/src/TextureWatchFX	rendering	COVERED	tools/harness/render/evidence/gui-inventory.evidence;tools/harness/clientstep/evidence/feel-weather-portal.script
 texture-fx:TextureWaterFX	texture-fx	net/minecraft/src/TextureWaterFX	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/render/evidence/blocks-showcase.evidence;tools/harness/clientstep/evidence/feel-weather-portal.script
 texture-fx:TextureWaterFlowFX	texture-fx	net/minecraft/src/TextureWaterFlowFX	rendering	COVERED	tools/harness/render/evidence/blocks-showcase.evidence;tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/clientstep/evidence/feel-weather-portal.script
@@ -300,7 +300,7 @@ stat:minutesPlayedStat	achievement-stat	net/minecraft/src/StatList#minutesPlayed
 stat:mobKillsStat	achievement-stat	net/minecraft/src/StatList#mobKillsStat	protocol	COVERED	tools/harness/clientstep/evidence/stat-counters.script
 stat:playerKillsStat	achievement-stat	net/minecraft/src/StatList#playerKillsStat	protocol	COVERED	tools/harness/clientstep/evidence/stat-counters.script
 stat:startGameStat	achievement-stat	net/minecraft/src/StatList#startGameStat	client-simulation	COVERED	tools/harness/clientstep/evidence/stat-counters.script
-file:app-dir	client-file	net/minecraft/client/Minecraft[Library/Application Support/]	client-simulation	UNCOVERED	none
+file:app-dir	client-file	net/minecraft/client/Minecraft[Library/Application Support/]	client-simulation	COVERED	tools/harness/render/evidence/file-app-dir.evidence
 file:dim-nether-dir	client-file	net/minecraft/src/SaveHandler[DIM-1]	saves	PARTIAL	tools/harness/saves/evidence/fresh-world.digest;smokes/m133-nether-portal-traversal
 file:legacy-alpha-chunk	client-file	net/minecraft/src/ChunkLoader[tmp_chunk.dat]	saves	UNCOVERED	none
 file:level.dat	client-file	net/minecraft/src/SaveHandler[level.dat]	saves	PARTIAL	tools/harness/saves/evidence/schemas/level.dat.schema;tools/harness/saves/evidence/index.txt
@@ -310,9 +310,9 @@ file:map-data-dat	client-file	net/minecraft/src/MapStorage[idcounts]	saves	PARTI
 file:options.txt	client-file	net/minecraft/src/GameSettings[options.txt]	client-simulation	COVERED	tools/harness/render/evidence/flow-options-general.evidence;tools/harness/render/evidence/flow-options-video.evidence;tools/harness/render/evidence/flow-options-controls.evidence;tools/harness/render/evidence/client-options.evidence;tools/harness/render/evidence/client-options.txt
 file:players-dir	client-file	net/minecraft/src/SaveHandler[players]	saves	PARTIAL	tools/harness/saves/evidence/schemas/player.dat.schema;tools/harness/saves/evidence/scripted-world.digest
 file:region-mcr	client-file	net/minecraft/src/RegionFileCache[.mcr]	saves	PARTIAL	tools/harness/saves/evidence/schemas/chunk.schema;tools/harness/saves/evidence/autosave-unload-reload.digest
-file:resources-dir	client-file	net/minecraft/src/ThreadDownloadResources[resources/]	client-simulation	UNCOVERED	none
+file:resources-dir	client-file	net/minecraft/src/ThreadDownloadResources[resources/]	client-simulation	PARTIAL	tools/harness/render/evidence/file-resources.evidence
 file:saves-dir	client-file	net/minecraft/client/Minecraft[saves]	saves	COVERED	tools/harness/render/evidence/flow-world-rename.evidence;tools/harness/render/evidence/flow-world-delete.evidence;tools/harness/render/evidence/flow-world-create-play.evidence;tools/harness/render/evidence/flow-world-play.evidence
-file:screenshots-dir	client-file	net/minecraft/src/ScreenShotHelper[screenshots]	client-simulation	UNCOVERED	none
+file:screenshots-dir	client-file	net/minecraft/src/ScreenShotHelper[screenshots]	client-simulation	COVERED	tools/harness/render/evidence/file-screenshot.evidence
 file:session.lock	client-file	net/minecraft/src/SaveHandler[session.lock]	saves	PARTIAL	tools/harness/saves/evidence/fresh-world.digest
 file:stats-dir	client-file	net/minecraft/src/StatFileWriter[stats]	client-simulation	COVERED	tools/harness/clientstep/evidence/stat-counters.script
 file:stats-user-dat	client-file	net/minecraft/src/StatsSyncher[stats_]	client-simulation	COVERED	tools/harness/clientstep/evidence/stat-counters.script
