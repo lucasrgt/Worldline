@@ -147,13 +147,20 @@ final class LockstepObserver {
       List<long[]> changes) {
     if (Arrays.equals(before[0], blocks) && Arrays.equals(before[1], meta))
       return;
-    for (int index = 0; index < blocks.length; index++) {
-      int metaValue = nibble(meta, index);
-      if (before[0][index] == blocks[index] && nibble(before[1], index) == metaValue)
+    for (int index = 0; index < 32768; index++) {
+      int metaValue = nibble(meta, index), id = id(blocks, index);
+      if (id(before[0], index) == id && nibble(before[1], index) == metaValue)
         continue;
-      changes.add(new long[] {cx * 16 + (index >> 11), cz * 16 + (index >> 7 & 15), index & 127,
-          blocks[index] & 255, metaValue});
+      changes.add(new long[] {cx * 16 + (index >> 11), cz * 16 + (index >> 7 & 15), index & 127, id, metaValue});
     }
+  }
+
+  /**
+   * A cell's block id. The id array has 32768 bytes; a chunk holding an id above 255 (a loader's
+   * extended ids) has 65536: the low bytes, then the high bytes.
+   */
+  static int id(byte[] blocks, int index) {
+    return blocks[index] & 255 | (blocks.length > 32768 ? (blocks[32768 + index] & 255) << 8 : 0);
   }
 
   static int nibble(byte[] data, int index) {
