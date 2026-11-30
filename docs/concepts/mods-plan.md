@@ -61,19 +61,17 @@ A variant PIN adds `loader.N=id@sha256`, `mod.N=id@sha256` (sorted), `mod.config
 4. A first-party StationAPI probe mod under `mods/probes/stationapi/`; hash-pin Babric, Fabric
    loader and StationAPI in `artifacts/loaders/`; re-freeze `m620-stationapi-testkit-driver` and
    `b173-stationapi-world-controls-cycle`, which wait for it.
-5. Babric/StationAPI server lockstep and the intermediary twin. Not started; what it needs:
-   - a Knot launch inside `LockstepLauncher` (Fabric loader 0.19.3 with `fabric.side=server`, the
-     official server JAR remapped to biny `b1.7.3+e1fe071` as `minecraft`, StationAPI and the probe
-     in `mods/`), with `loader.launch=knot` in the PIN; the agent already sees Knot's classes after
-     Mixin, and its policy must also pin the remapped game JAR and the bundled libraries
-     (fastutil, caffeine, datafixerupper, typetools) by hash;
-   - an intermediary-name twin (`IntermediaryLockstep*`) generated from the pinned biny mappings
-     by a tool that translates the official twin's member references, not written by hand; its
-     Random-role table and the agent's override check must use intermediary names;
-   - `LockstepLoaderHooks` entries for StationAPI's server events, the inline-reload agent
-     (`tools/harness/stationapi/agent`) on the server for tag and recipe reloads, and a `k`
-     channel decoder for `MessagePacket` (0xFE, `worldline:probe_event`);
-   - hazards from ModScan's StationAPI report listed in the PIN (executors, reload futures).
+5. Babric/StationAPI server lockstep and the intermediary twin. Done: `stationapi` and
+   `stationapi+probe` ([the server lockstep](../SERVER_LOCKSTEP.md#stationapi-server-knot)). The
+   official server JAR runs under Knot (`loader.launch=knot`) with the loader, the intermediary
+   mappings and fifteen pinned runtime libraries; `LockstepRemap` generates the intermediary twin
+   from the official one and the pinned `babric-intermediary-b1.7.3` mappings (the runtime
+   namespace; biny maps intermediary to named names and is used only to build the probe);
+   `LockstepLoaderHooks` calls StationAPI's startServer, initWorld and doTick handlers; the
+   StationAPI headless agent runs the data reload inline; `k` lines decode `MessagePacket`
+   (0xFE) as `stationapi:<identifier>`. Open: StationAPI's hazards are listed, not reviewed site
+   by site; Caffeine's common-pool executor is not neutralized; the cause of the crafting
+   divergence in `players-actions` is not isolated.
 6. Client loaders (ModLoader, Forge 1.0.6) on the client recorder.
 7. Variant PIN fields, plus Lazuli `ModEvidence::load` and `MismatchedModSet`; the silent return
    in Lazuli's `real_minecraft_125_mods_when_present_in_local` becomes fail-closed.

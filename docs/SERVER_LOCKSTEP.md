@@ -49,6 +49,8 @@ processes at a time (about 12 minutes with coverage).
 | `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
 | `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Version-3 registry snapshot and namespaced ids, `te` lines, canonical NBT hashes, `k` lines |
 | `tools/harness/lockstep/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
+| `tools/harness/lockstep/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned Babric intermediary mappings |
+| `tools/harness/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent, starts `KnotServer` |
 
 Only `LockstepGame` implementations, the network sink and the Random-role table differ between
 twins; every decision about order, seeding and output lives in the shared code.
@@ -287,8 +289,9 @@ As version 2, plus:
 - before `setup`, the registry snapshot, one line per registration taken once the loader has
   registered its mods: `r <kind> <raw> <namespace>:<key> <class>`. `kind` is `block` (every
   non-null `Block.blocksList` entry), `item` (`Item.itemsList` from id 256), `entity` (EntityList
-  `classToIDMapping`) or `tile` (`TileEntity.classToNameMap`); `raw` is the numeric id (`-` for
-  tile entities); `namespace` is `minecraft` for a class of the official JAR or a loader class that
+  `classToIDMapping`, then each `classToStringMapping` class without a number, as StationAPI
+  registers its entities) or `tile` (`TileEntity.classToNameMap`); `raw` is the numeric id (`-` for
+  tile entities and unnumbered entities); `namespace` is `minecraft` for a class of the official JAR or a loader class that
   replaces one (a jar-mod override such as ModLoaderMP's `BlockDispenser`), else the descriptor id
   of the loader or mod archive that defined the class; `key` is the game's own name (block and item
   names without `tile.`/`item.`, the EntityList and TileEntity ids, `unnamed` when null); `class`
@@ -303,7 +306,15 @@ As version 2, plus:
   packet of that tick whose id is not in the Beta 1.7.3 packet table, in arrival order: `id` in
   hex, `bytes` the whole wire packet including the id byte, `hash` the first 16 hex digits of its
   SHA-256, `channel` `modloadermp:<modId>/<packetType>` for ModLoaderMP's `Packet230ModLoader`
-  (0xE6) and `-` otherwise. The packet still counts in the `pk` summary.
+  (0xE6), `stationapi:<type>` for StationAPI's managed packets (0xFE, whose payload starts with
+  the int raw id of the packet type in StationAPI's `PacketTypeRegistry`), with
+  `/<identifier>` for a `MessagePacket` (whose body starts with its identifier as a Beta string),
+  and `-` otherwise. The packet still counts in the `pk`
+  summary;
+
+- block ids above 255 (StationAPI's extended ids): `b` lines give the full id, and such a chunk
+  contributes a 65536-byte id array to `blocks` digests and `h` lines (the 32768 low bytes, then
+  the 32768 high bytes); every other chunk keeps the 32768-byte array.
 
 NBT hashes are the first 16 hex digits of SHA-256 over a canonical encoding: the tag type byte;
 for a compound, each entry in `String.compareTo` order of its key (`writeUTF(key)`, then the entry's
@@ -314,8 +325,8 @@ encoding; for every other tag, the payload `NBTBase.writeTagContents` writes.
 
 Mods are variants of the `server-simulation` domain, never domains of their own. Each variant has a
 schema-3 PIN at `evidence/b1.7.3/<variant>/server-simulation/PIN` that is both the binding and the
-input of the run: `loader.N` and `mod.N` (`id@sha256` of a descriptor; the file must sit in
-`local/mods/<sha256>/`), `loader.launch` (`jar-mod`), `loader.hooks`, `mod.config.dir` and
+input of the run: `loader.N`, `library.N` and `mod.N` (`id@sha256` of a descriptor; the file
+must sit in `local/mods/<sha256>/`), `loader.launch` (`jar-mod` or `knot`), `loader.hooks`, `mod.config.dir` and
 `mod.config.sha256`, `claim`, and every hazard the agent may meet (`hazard.N`, with
 `hazard.N.reason`). The frozen hashes are `traces.sha256` next to the PIN, one `case sha256` line
 each.
@@ -323,15 +334,18 @@ each.
 ```text
 java tools/harness/Gate.java --server-lockstep verify-modloadermp        # loader-neutral
 java tools/harness/Gate.java --server-lockstep verify-modloadermp+probe  # the probe mod
+java tools/harness/Gate.java --server-lockstep verify-stationapi         # Knot, loader-neutral
+java tools/harness/Gate.java --server-lockstep verify-stationapi+probe   # the StationAPI probe
 java tools/harness/Gate.java --server-lockstep freeze-VARIANT            # rewrite traces.sha256
 WORLDLINE_LOCKSTEP_CASE=NAME ... verify-VARIANT                           # one case, unchecked
 ```
 
 Each run directory is laid out as the loader expects: the loader archives are copied into it (on
 the classpath ahead of the official JAR, the jar-mod install order), mod archives into `mods/` and
-the configuration into `config/`; the agent hashes every archive again. Loader and mod classes
-carry official obfuscated names, so a mod variant runs the official twin only, twice, and the two
-traces must be byte-identical; the mapped twin is not run.
+the configuration into `config/`; the agent hashes every archive again. Jar-mod loader and mod
+classes carry official obfuscated names, so such a variant runs the official twin only, twice, and
+the two traces must be byte-identical; the mapped twin is not run. A `knot` variant runs the
+intermediary twin twice the same way (see [StationAPI server](#stationapi-server-knot)).
 
 | Claim | Cases | Check |
 | --- | --- | --- |
@@ -407,6 +421,109 @@ Variant `modloadermp+probe` adds the first-party probe `worldline-probe-modloade
 
 The trace is about 9 MB (the worldgen tile entities tick every tick), so it is frozen by hash only.
 The probe creates no unseeded generator, so the `mod` Random role is not exercised by this case.
+
+### StationAPI server (Knot)
+
+Variant `stationapi`: the official server JAR under Fabric loader 0.19.3 (Babric's runtime) with
+StationAPI 2.0.0-alpha.6.5 and no other mod (`loader.launch=knot`). The JVM runs
+`net.fabricmc.loader.impl.launch.knot.KnotServer` with the loader, the Babric intermediary
+mappings, the fifteen pinned runtime libraries (`library.N` in the PIN: ASM, sponge-mixin, log4j
+with the slf4j bridge, guava, failureaccess, gson, commons-lang3, commons-io) and the official JAR on
+the classpath, and StationAPI in `mods/`. Fabric remaps the game to the intermediary namespace in
+`.fabric/remappedJars/`, extracts StationAPI's nested archives into `.fabric/processedMods/` and
+applies the mixins; then `LockstepAgent` replaces the body of `MinecraftServer.main` with a call to
+`IntermediaryLockstepMain.main`, so the twin runs where the server would.
+
+The intermediary twin is not written by hand. `LockstepRemap` reads the compiled official twin and
+renames every official class, field and method it references to its intermediary name from the
+pinned `babric-intermediary-b1.7.3` mappings (namespace `serverOfficial` to `intermediary`),
+looking members up through the official class hierarchy; `OfficialLockstepX` becomes
+`IntermediaryLockstepX`. The twin names a few private fields by string for reflection; a string
+right after a class constant is renamed as a field of that class, and the tool fails when there is
+no single such field. The Random-role table uses class literals, so it is renamed too.
+
+Policy and agent under Knot:
+
+| Source | Treatment |
+| --- | --- |
+| the remapped game JAR | pinned by `loader.remapped.sha256`, a content hash (HexDigest SHA-256 of the sorted `name<TAB>sha256` lines of its entries; Fabric writes the file with fresh timestamps), checked when its first class is defined |
+| `.fabric/processedMods/*.jar` | must hash like an archive nested (`META-INF/jars`, recursively) in a pinned archive; its id is `PARENT!NAME` |
+| game classes | the seeded-Random rewrite; hazards are scanned after Mixin and only those the untouched class does not have count; a method Mixin merged in gets the `mod` Random role |
+| loader, library and mod classes | hazard scan and the rewrite; the Java 8 reflection shims are not applied |
+
+A vanilla script has no `mod-seed`, so a loader-neutral variant gives one in `loader.mod-seed`
+(StationAPI's world decorator creates a generator it reseeds before every use). A PIN may list
+`hazard.archive.N` (an archive id, or a nested archive's file name) with a reason: every hazard of
+that archive's classes. The `stationapi` PIN does so for the logging libraries and for guava, gson,
+fastutil, mixinextras and datafixerupper; it lists StationAPI's own hazards, Caffeine's and those
+its mixins add to game classes one by one. `WORLDLINE_LOCKSTEP_COLLECT=1` with
+`WORLDLINE_LOCKSTEP_CASE` prints every unlisted hazard instead of stopping; such a run is never
+checked or frozen. The agent's scan sees `java.util` hash containers only; fastutil's own hash
+maps, which StationAPI's registries use, are not scanned, so two processes per case and the
+vanilla comparison are the check there.
+
+The StationAPI headless agent (see [StationAPI headless](STATIONAPI_HEADLESS.md)) runs first, so
+`Util.createWorker` returns its inline executor and the data and tag reload runs on `main`; every
+log line of a run comes from `main`.
+
+Fabric's own hook runs the mod entrypoints inside the `MinecraftServer` constructor. StationAPI's
+mixins into the bodies the driver replaces are private handler methods of `MinecraftServer`, which
+`LockstepLoaderHooks` (`stationapi`) calls by name suffix where the patched body would:
+`stationapi_registerServerEntityTrackers` after the two trackers; `stationapi_loadData`,
+`stationapi_endInit` and `stationapi_freeze` after the seed is read; in initWorld
+`stationapi_modifyDimensionsSize` (the world count), `stationapi_flatten` (the save handler),
+`stationapi_captureDimensionIndex`, `stationapi_modifyOverworldId` and
+`stationapi_instantiateOtherServerWorld`; `stationapi_endTick` at the end of doTick. Twin code
+that differs only under a loader:
+
+- StationAPI registers dimension 1 (the sky), so initWorld builds three worlds. With `nether 1` the
+  driver preloads and ticks every world past the nether too (`LockstepGame.extraDimensions`), as
+  initWorld and doTick do; it is not observed. World instance n from 2 seeds its generators with
+  `nether-dist-seed + n - 1` and `nether-rand-seed + n - 1`.
+- StationAPI's flattened chunks leave the vanilla block, metadata and light arrays null; the twin
+  then builds the same arrays through the chunk's getters (`Chunk.getBlockID`,
+  `getBlockMetadata`, `getSavedLightValue`) and fails on a block id above 255.
+
+Differences the loader introduces, as listed in its PIN:
+
+- `world-only` and `generated-inputs` (version 1, one world) equal the vanilla traces.
+- At login StationAPI sends each player one more server-to-client packet (a 0xFE managed packet;
+  the `stationapi+probe` `k` lines show the login set). `generated-17320110800` and
+  `generated-17320110801` differ only in the `pk` summaries of `p` lines.
+- StationAPI registers dimension 1 (the sky), so its initWorld builds a third world; with
+  allow-nether on it is preloaded after the nether and ticked, and its generation and mobs draw
+  from the shared `Math.random()` generator and entity ids. `nether`, `generated-17320110802` and
+  `generated-17320110803` diverge in the setup state, `generated-17320110804` in tick 3.
+- In `players-actions` the scripted vanilla client's 2x2 crafting diverges in tick 84: after four
+  planks are clicked into the grid the open window's slots differ and no workbench reaches the
+  cursor. The cause is not isolated.
+
+Neutralized rather than listed: StationAPI's reload executors (the headless agent), its world
+decorator's generator (`loader.mod-seed`; it is reseeded before each use), and identity hash
+codes. StationAPI's registry sync iterates fastutil `Reference2IntOpenHashMap`s, whose order
+follows `System.identityHashCode`, so its login packet differed between two processes; knot
+processes run with `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2` (every identity hash is 1,
+so identity-keyed containers iterate in insertion order). Vanilla runs never pass the flag.
+
+### StationAPI probe
+
+Variant `stationapi+probe` adds the first-party probe `worldline-probe-stationapi`
+(`mods/probes/stationapi`, see [probe mods](PROBE_MODS.md)), which has no configuration. Its case
+`probe-surfaces` (version 3, 200 ticks, about 10 MB, frozen by hash only) covers:
+
+| Surface | What the trace shows |
+| --- | --- |
+| registration | `r block 256 worldline-probe-stationapi:worldline.probe_block`, item 2258, the unnumbered entity `worldline:probe_walker`, tile `worldline:probe_block_entity` |
+| worldgen hook | `WorldGenEvent.ChunkDecoration` puts one probe block (id 256, so those chunks carry 65536-byte id arrays) into stone in each preloaded chunk |
+| block | probe blocks placed by `set` and `pset` with namespaced ids; scheduled and random ticks advance metadata (`b` lines with id 256) |
+| block entity | every probe block entity's NBT hash changes as it ticks (`te` lines) |
+| entity | two walkers spawned by namespaced id; their seeded walk (`e` lines with `nbt=`) |
+| item | two right-clicks while standing on a probe block: damage 1 then 2 (`hot=` of the `p` line), a scheduled tick, a message each |
+| packets | `k` lines: the login set (`stationapi:0`, `:12`, `:15`), the probe's login and item messages (`stationapi:16/worldline:probe_event`), StationAPI's entity spawn messages and its chunk and block packets (`stationapi:6` to `:9`) |
+
+The scripted vanilla client's workbench placement places no block under StationAPI, so no
+workbench window opens and the recipe clicks act on the player inventory: the probe recipe is
+not crafted (open item, with the `players-actions` crafting divergence).
 
 ## Fidelity to a real server
 
