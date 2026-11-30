@@ -1,0 +1,198 @@
+client-script 1
+# Statistics (trace 5): onARail. EntityPlayer measures the straight distance from where the ride
+# started and checks it against 1000 blocks, so the cart rides a 1009-block track: refused while
+# acquireIron is locked, then, still seated at the far end, iron is smelted and the cart relaunched.
+seed 17320111203
+world flat
+render frames
+trace 5
+rand-seed 721
+dist-seed 722
+math-seed 723
+entity-seed 724
+container-seed 725
+display-seed 726
+difficulty 1
+ticks 3081
+digest-every 500
+entity-radius 8
+@ 0 fill -8 23 -8 8 23 8 1 0
+@ 0 fill -8 24 -8 8 30 8 0 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 55
+@ 0 give 0 17 2 0
+@ 0 give 1 5 64 0
+@ 0 give 2 280 8 0
+@ 0 give 3 4 16 0
+@ 0 give 4 15 1 0
+@ 0 give 5 263 2 0
+@ 0 set 2 24 0 58 0                    # workbench W, east of the player
+@ 0 fill 5 23 -1 7 23 1010 1 0         # the track bed, 23 blocks up
+@ 0 set 6 24 0 1 0                     # backstop
+@ 0 fill 6 24 1 6 24 3 27 0            # launch rails, unpowered until the player is seated
+@ 0 fill 6 24 4 6 24 1008 66 0         # straight rails
+@ 0 set 6 24 20 27 0
+@ 0 set 7 24 20 76 5                   # a booster every 20 blocks
+@ 0 set 6 24 40 27 0
+@ 0 set 7 24 40 76 5
+@ 0 set 6 24 60 27 0
+@ 0 set 7 24 60 76 5
+@ 0 set 6 24 80 27 0
+@ 0 set 7 24 80 76 5
+@ 0 set 6 24 100 27 0
+@ 0 set 7 24 100 76 5
+@ 0 set 6 24 120 27 0
+@ 0 set 7 24 120 76 5
+@ 0 set 6 24 140 27 0
+@ 0 set 7 24 140 76 5
+@ 0 set 6 24 160 27 0
+@ 0 set 7 24 160 76 5
+@ 0 set 6 24 180 27 0
+@ 0 set 7 24 180 76 5
+@ 0 set 6 24 200 27 0
+@ 0 set 7 24 200 76 5
+@ 0 set 6 24 220 27 0
+@ 0 set 7 24 220 76 5
+@ 0 set 6 24 240 27 0
+@ 0 set 7 24 240 76 5
+@ 0 set 6 24 260 27 0
+@ 0 set 7 24 260 76 5
+@ 0 set 6 24 280 27 0
+@ 0 set 7 24 280 76 5
+@ 0 set 6 24 300 27 0
+@ 0 set 7 24 300 76 5
+@ 0 set 6 24 320 27 0
+@ 0 set 7 24 320 76 5
+@ 0 set 6 24 340 27 0
+@ 0 set 7 24 340 76 5
+@ 0 set 6 24 360 27 0
+@ 0 set 7 24 360 76 5
+@ 0 set 6 24 380 27 0
+@ 0 set 7 24 380 76 5
+@ 0 set 6 24 400 27 0
+@ 0 set 7 24 400 76 5
+@ 0 set 6 24 420 27 0
+@ 0 set 7 24 420 76 5
+@ 0 set 6 24 440 27 0
+@ 0 set 7 24 440 76 5
+@ 0 set 6 24 460 27 0
+@ 0 set 7 24 460 76 5
+@ 0 set 6 24 480 27 0
+@ 0 set 7 24 480 76 5
+@ 0 set 6 24 500 27 0
+@ 0 set 7 24 500 76 5
+@ 0 set 6 24 520 27 0
+@ 0 set 7 24 520 76 5
+@ 0 set 6 24 540 27 0
+@ 0 set 7 24 540 76 5
+@ 0 set 6 24 560 27 0
+@ 0 set 7 24 560 76 5
+@ 0 set 6 24 580 27 0
+@ 0 set 7 24 580 76 5
+@ 0 set 6 24 600 27 0
+@ 0 set 7 24 600 76 5
+@ 0 set 6 24 620 27 0
+@ 0 set 7 24 620 76 5
+@ 0 set 6 24 640 27 0
+@ 0 set 7 24 640 76 5
+@ 0 set 6 24 660 27 0
+@ 0 set 7 24 660 76 5
+@ 0 set 6 24 680 27 0
+@ 0 set 7 24 680 76 5
+@ 0 set 6 24 700 27 0
+@ 0 set 7 24 700 76 5
+@ 0 set 6 24 720 27 0
+@ 0 set 7 24 720 76 5
+@ 0 set 6 24 740 27 0
+@ 0 set 7 24 740 76 5
+@ 0 set 6 24 760 27 0
+@ 0 set 7 24 760 76 5
+@ 0 set 6 24 780 27 0
+@ 0 set 7 24 780 76 5
+@ 0 set 6 24 800 27 0
+@ 0 set 7 24 800 76 5
+@ 0 set 6 24 820 27 0
+@ 0 set 7 24 820 76 5
+@ 0 set 6 24 840 27 0
+@ 0 set 7 24 840 76 5
+@ 0 set 6 24 860 27 0
+@ 0 set 7 24 860 76 5
+@ 0 set 6 24 880 27 0
+@ 0 set 7 24 880 76 5
+@ 0 set 6 24 900 27 0
+@ 0 set 7 24 900 76 5
+@ 0 set 6 24 920 27 0
+@ 0 set 7 24 920 76 5
+@ 0 set 6 24 940 27 0
+@ 0 set 7 24 940 76 5
+@ 0 set 6 24 960 27 0
+@ 0 set 7 24 960 76 5
+@ 0 set 6 24 980 27 0
+@ 0 set 7 24 980 76 5
+@ 0 set 6 24 1009 27 0                 # the last rail is an unpowered brake
+@ 0 set 6 24 1010 1 0                  # end stop
+@ 0 set 5 24 1009 1 0
+@ 0 set 5 25 1009 61 5                 # furnace beside the end, at eye height for a seated player
+@ 4 key inventory down                 # openInventory
+@ 5 key inventory up
+@ 8 key escape down
+@ 9 key escape up
+@ 12 item 0 24 0 17 1 0                # mineWood
+@ 27 key inventory down
+@ 28 key inventory up
+@ 33 slot 37 0
+@ 35 slot 1 1
+@ 37 slot 2 1
+@ 39 slot 3 1
+@ 41 slot 4 1
+@ 43 slot 37 0
+@ 45 slot 0 0                          # buildWorkBench
+@ 47 slot 16 0
+@ 49 key escape down
+@ 50 key escape up
+@ 53 look -90 35
+@ 54 mouse 1 down                      # open the workbench
+@ 55 mouse 1 up
+@ 60 slot 38 0
+@ 62 slot 1 1
+@ 64 slot 2 1
+@ 66 slot 3 1
+@ 68 slot 38 0
+@ 70 slot 39 0
+@ 72 slot 5 1
+@ 74 slot 8 1
+@ 76 slot 39 0
+@ 78 slot 0 0                          # buildPickaxe
+@ 80 slot 18 0
+@ 82 slot 40 0
+@ 84 slot 1 1
+@ 86 slot 2 1
+@ 88 slot 3 1
+@ 90 slot 4 1
+@ 92 slot 6 1
+@ 94 slot 7 1
+@ 96 slot 8 1
+@ 98 slot 9 1
+@ 100 slot 40 0
+@ 102 slot 0 0                         # buildFurnace
+@ 104 slot 19 0
+@ 106 key escape down
+@ 107 key escape up
+@ 110 tp 4.5 24 1.5
+@ 110 look -90 36
+@ 112 spawn Minecart 6 24 1
+@ 116 mouse 1 down                     # mount the minecart
+@ 117 mouse 1 up
+@ 123 set 7 24 1 76 5                  # a torch powers the launch rails
+@ 2823 look 90 10
+@ 2824 mouse 1 down                    # seated at the far end: open the furnace
+@ 2825 mouse 1 up
+@ 2830 slot 34 0
+@ 2832 slot 0 0                        # iron ore
+@ 2834 slot 35 0
+@ 2836 slot 1 0                        # coal
+@ 3043 slot 2 0                        # iron ingot: acquireIron unlocked
+@ 3045 slot 13 0
+@ 3047 key escape down
+@ 3048 key escape up
+@ 3051 set 7 24 1009 76 5              # the brake is powered: the cart starts back, onARail unlocked

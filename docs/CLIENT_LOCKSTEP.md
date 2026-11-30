@@ -599,10 +599,13 @@ health, inventory and position, and then plays seeded or systematic input:
 | `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `22cd29bcebb4521c03c6cc0f0fc147ce31b309a5984279369526a6f68f7daa9f` |
 | `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `98f380f3815649d6abc8937140a30d4bb374d6a77e9894245cadf92b2ac5cacc` |
 | `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `2d5d567ed7af1e2d02ea990d2c8aa0de74fb8cc8b9f708f24fee8aeda723d99e` |
+| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `5de30a4889f8ef63a4e1bf18f133b00501370a0740282406cfa8076326b0bd2f` |
+| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `3c5ce0dc1d50f67206773897367e3a4c09201de3325be8dfc9132d5c4aba3ddb` |
+| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `66b87ad9202e0ea9011879ec96d2a21eb11b349edb7fc3f8f7f3ecfc491de63f` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`
-leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 31
-scripts takes about 30 minutes with two game processes at a time.
+leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 34
+scripts takes about 35 minutes with two game processes at a time.
 
 ## Coverage
 

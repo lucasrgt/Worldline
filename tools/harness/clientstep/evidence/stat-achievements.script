@@ -1,0 +1,324 @@
+client-script 1
+# Statistics (trace 5): every Beta 1.7.3 achievement in prerequisite order, each refused once first
+# (EntityPlayerSP.addStat ignores a trigger whose parent is locked), crafting, smelting, kills,
+# pickups and a pig fall; onARail is in stat-rail. The stats file at a checkpoint and at shutdown.
+seed 17320111202
+world flat
+render frames
+trace 5
+rand-seed 711
+dist-seed 712
+math-seed 713
+entity-seed 714
+container-seed 715
+display-seed 716
+difficulty 1
+ticks 1357
+digest-every 200
+entity-radius 12
+@ 0 fill -12 23 -12 12 23 12 1 0
+@ 0 fill -12 24 -12 12 30 12 0 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 55
+@ 0 give 0 17 4 0
+@ 0 give 1 5 64 0
+@ 0 give 2 280 32 0
+@ 0 give 3 4 64 0
+@ 0 give 4 15 2 0
+@ 0 give 5 263 6 0
+@ 0 give 6 349 2 0
+@ 0 give 7 296 12 0
+@ 0 give 8 276 1 0
+@ 0 give 9 353 2 0
+@ 0 give 10 344 1 0
+@ 0 give 11 335 1 0
+@ 0 give 12 335 1 0
+@ 0 give 13 335 1 0
+@ 0 set 0 24 2 61 2                    # furnace F, north of the player
+@ 0 set 2 24 0 58 0                    # workbench W, east of the player
+@ 0 item 0 24 0 17 1 0                 # a log at the player's feet: mineWood refused (openInventory locked)
+@ 15 item 0 24 0 334 1 0               # leather: killCow refused (buildSword locked)
+# openInventory, then crafting in the 2x2 grid
+@ 35 key inventory down                # openInventory unlocked
+@ 36 key inventory up
+@ 41 slot 36 0
+@ 43 slot 1 1
+@ 45 slot 36 0
+@ 47 slot 0 0                          # four planks from a log (craft stat only)
+@ 49 slot 35 0
+@ 51 slot 37 0
+@ 53 slot 1 1
+@ 55 slot 2 1
+@ 57 slot 3 1
+@ 59 slot 4 1
+@ 61 slot 37 0
+@ 63 slot 0 0                          # workbench: buildWorkBench refused (mineWood locked)
+@ 65 slot 16 0
+@ 67 key escape down
+@ 68 key escape up
+@ 71 item 0 24 0 17 1 0                # mineWood unlocked on pickup
+@ 91 key inventory down                # openInventory again: its counter goes to 2
+@ 92 key inventory up
+@ 97 slot 37 0
+@ 99 slot 1 1
+@ 101 slot 2 1
+@ 103 slot 3 1
+@ 105 slot 4 1
+@ 107 slot 37 0
+@ 109 slot 0 0                         # workbench: buildWorkBench unlocked
+@ 111 slot 17 0
+@ 113 key escape down
+@ 114 key escape up
+# furnace F: iron ore and coal
+@ 117 look 0 35
+@ 118 mouse 1 down                     # open the furnace
+@ 119 mouse 1 up
+@ 124 slot 34 0
+@ 126 slot 0 1                         # one iron ore
+@ 128 slot 34 0
+@ 130 slot 35 0
+@ 132 slot 1 0                         # six coal
+@ 134 key escape down
+@ 135 key escape up
+# workbench W: refused crafts first, then the unlocks
+@ 138 look -90 35
+@ 139 mouse 1 down                     # open the workbench
+@ 140 mouse 1 up
+@ 145 slot 40 0
+@ 147 slot 1 1
+@ 149 slot 2 1
+@ 151 slot 3 1
+@ 153 slot 40 0
+@ 155 slot 39 0
+@ 157 slot 5 1
+@ 159 slot 8 1
+@ 161 slot 39 0
+@ 163 slot 0 0                         # stone pickaxe: buildBetterPickaxe refused
+@ 165 slot 19 0
+@ 167 slot 44 0
+@ 169 slot 7 1
+@ 171 slot 8 1
+@ 173 slot 9 1
+@ 175 slot 44 0
+@ 177 slot 0 0                         # bread: makeBread refused
+@ 179 slot 20 0
+@ 181 slot 40 0
+@ 183 slot 1 1
+@ 185 slot 2 1
+@ 187 slot 3 1
+@ 189 slot 4 1
+@ 191 slot 6 1
+@ 193 slot 7 1
+@ 195 slot 8 1
+@ 197 slot 9 1
+@ 199 slot 40 0
+@ 201 slot 0 0                         # furnace: buildFurnace refused
+@ 203 slot 21 0
+@ 205 slot 38 0
+@ 207 slot 1 1
+@ 209 slot 2 1
+@ 211 slot 3 1
+@ 213 slot 38 0
+@ 215 slot 39 0
+@ 217 slot 5 1
+@ 219 slot 8 1
+@ 221 slot 39 0
+@ 223 slot 0 0                         # wooden pickaxe: buildPickaxe unlocked
+@ 225 slot 22 0
+@ 227 slot 40 0
+@ 229 slot 1 1
+@ 231 slot 2 1
+@ 233 slot 3 1
+@ 235 slot 40 0
+@ 237 slot 39 0
+@ 239 slot 5 1
+@ 241 slot 8 1
+@ 243 slot 39 0
+@ 245 slot 0 0                         # stone pickaxe: buildBetterPickaxe unlocked
+@ 247 slot 23 0
+@ 249 slot 38 0
+@ 251 slot 1 1
+@ 253 slot 2 1
+@ 255 slot 38 0
+@ 257 slot 39 0
+@ 259 slot 5 1
+@ 261 slot 8 1
+@ 263 slot 39 0
+@ 265 slot 0 0                         # wooden hoe: buildHoe unlocked
+@ 267 slot 24 0
+@ 269 slot 44 0
+@ 271 slot 7 1
+@ 273 slot 8 1
+@ 275 slot 9 1
+@ 277 slot 44 0
+@ 279 slot 0 0                         # bread: makeBread unlocked
+@ 281 slot 25 0
+@ 283 slot 12 0
+@ 285 slot 1 1
+@ 287 slot 12 0
+@ 289 slot 13 0
+@ 291 slot 2 1
+@ 293 slot 13 0
+@ 295 slot 14 0
+@ 297 slot 3 1
+@ 299 slot 14 0
+@ 301 slot 10 0
+@ 303 slot 4 1
+@ 305 slot 6 1
+@ 307 slot 10 0
+@ 309 slot 11 0
+@ 311 slot 5 1
+@ 313 slot 11 0
+@ 315 slot 44 0
+@ 317 slot 7 1
+@ 319 slot 8 1
+@ 321 slot 9 1
+@ 323 slot 44 0
+@ 325 slot 0 0                         # cake: bakeCake unlocked
+@ 327 slot 26 0
+@ 329 slot 1 0                         # an empty bucket left by the cake
+@ 331 slot 27 0
+@ 333 slot 2 0
+@ 335 slot 28 0
+@ 337 slot 3 0
+@ 339 slot 29 0
+@ 341 key escape down
+@ 342 key escape up
+@ 345 tp 0.5 24 0.5
+@ 347 spawn Zombie -2 24 0             # the zombie walks in from the west
+@ 347 look 90 12
+@ 347 key h9 down                      # diamond sword (given, not crafted)
+@ 348 key h9 up
+@ 359 mouse 0 down                     # zombie killed: killEnemy refused (buildSword locked)
+@ 360 mouse 0 up
+@ 373 mouse 0 down
+@ 374 mouse 0 up
+@ 387 mouse 0 down
+@ 388 mouse 0 up
+@ 401 mouse 0 down
+@ 402 mouse 0 up
+@ 415 kill 6
+@ 417 kill 40
+@ 417 fill -44 23 -4 -36 23 4 1 0      # a floor 23 blocks up, as at home
+@ 417 fill -44 24 -4 -36 30 4 0 0
+@ 417 fill -42 24 -2 -38 29 2 1 0      # a 6-block stone tower west of the arena
+@ 417 tp -39.5 30 -0.5
+@ 417 look 0 38
+@ 417 give 8 329 1 0                   # saddle in hotbar slot 9
+@ 418 key h9 down
+@ 419 key h9 up
+@ 422 spawn Pig -40 30 1
+@ 425 mouse 1 down                     # saddle the pig
+@ 426 mouse 1 up
+@ 431 mouse 1 down                     # mount it
+@ 432 mouse 1 up
+@ 437 fill -42 24 -2 -38 29 2 0 0      # the tower goes, the pig falls 6 blocks: flyPig refused (killCow locked)
+@ 467 look 0 89
+@ 468 mouse 1 down                     # dismount
+@ 469 mouse 1 up
+@ 472 kill 6
+@ 472 give 8 276 1 0                   # the sword back in slot 9
+@ 476 tp 0.5 24 0.5
+@ 478 look 0 35
+@ 479 mouse 1 down                     # open the furnace
+@ 480 mouse 1 up
+@ 485 slot 2 0                         # iron ingot: acquireIron refused (buildFurnace locked)
+@ 487 slot 23 0
+@ 489 slot 36 0
+@ 491 slot 0 1                         # the next input
+@ 493 slot 36 0
+@ 495 key escape down
+@ 496 key escape up
+@ 499 statfile                         # checkpoint: the stats files after this tick
+@ 714 tp 0.5 24 0.5
+@ 716 look 0 35
+@ 717 mouse 1 down                     # open the furnace
+@ 718 mouse 1 up
+@ 723 slot 2 0                         # cooked fish: cookFish refused (buildFurnace locked)
+@ 725 slot 24 0
+@ 727 slot 34 0
+@ 729 slot 0 1                         # the next input
+@ 731 slot 34 0
+@ 733 key escape down
+@ 734 key escape up
+@ 737 look -90 35
+@ 738 mouse 1 down                     # open the workbench
+@ 739 mouse 1 up
+@ 744 slot 40 0
+@ 746 slot 1 1
+@ 748 slot 2 1
+@ 750 slot 3 1
+@ 752 slot 4 1
+@ 754 slot 6 1
+@ 756 slot 7 1
+@ 758 slot 8 1
+@ 760 slot 9 1
+@ 762 slot 40 0
+@ 764 slot 0 0                         # furnace: buildFurnace unlocked
+@ 766 slot 32 0
+@ 768 slot 38 0
+@ 770 slot 2 1
+@ 772 slot 5 1
+@ 774 slot 38 0
+@ 776 slot 39 0
+@ 778 slot 8 1
+@ 780 slot 39 0
+@ 782 slot 0 0                         # wooden sword: buildSword unlocked
+@ 784 slot 33 0
+@ 786 key escape down
+@ 787 key escape up
+@ 790 tp 0.5 24 0.5
+@ 792 spawn Zombie -2 24 0             # the zombie walks in from the west
+@ 792 look 90 12
+@ 792 key h9 down                      # diamond sword (given, not crafted)
+@ 793 key h9 up
+@ 804 mouse 0 down                     # zombie killed: killEnemy unlocked
+@ 805 mouse 0 up
+@ 818 mouse 0 down
+@ 819 mouse 0 up
+@ 832 mouse 0 down
+@ 833 mouse 0 up
+@ 846 mouse 0 down
+@ 847 mouse 0 up
+@ 860 kill 6
+@ 862 tp 0.5 24 0.5
+@ 864 item 0 24 0 334 1 0              # leather: killCow unlocked on pickup
+@ 1084 tp 0.5 24 0.5
+@ 1086 look 0 35
+@ 1087 mouse 1 down                    # open the furnace
+@ 1088 mouse 1 up
+@ 1093 slot 2 0                        # iron ingot: acquireIron unlocked
+@ 1095 slot 27 0
+@ 1097 slot 36 0
+@ 1099 slot 0 1                        # the next input
+@ 1101 slot 36 0
+@ 1103 key escape down
+@ 1104 key escape up
+@ 1107 kill 40
+@ 1107 fill -44 23 -4 -36 23 4 1 0     # a floor 23 blocks up, as at home
+@ 1107 fill -44 24 -4 -36 30 4 0 0
+@ 1107 fill -42 24 -2 -38 29 2 1 0     # a 6-block stone tower west of the arena
+@ 1107 tp -39.5 30 -0.5
+@ 1107 look 0 38
+@ 1107 give 8 329 1 0                  # saddle in hotbar slot 9
+@ 1108 key h9 down
+@ 1109 key h9 up
+@ 1112 spawn Pig -40 30 1
+@ 1115 mouse 1 down                    # saddle the pig
+@ 1116 mouse 1 up
+@ 1121 mouse 1 down                    # mount it
+@ 1122 mouse 1 up
+@ 1127 fill -42 24 -2 -38 29 2 0 0     # the pig falls 6 blocks: flyPig unlocked
+@ 1157 look 0 89
+@ 1158 mouse 1 down                    # dismount
+@ 1159 mouse 1 up
+@ 1162 kill 6
+@ 1162 give 8 276 1 0                  # the sword back in slot 9
+@ 1320 tp 0.5 24 0.5
+@ 1322 look 0 35
+@ 1323 mouse 1 down                    # open the furnace
+@ 1324 mouse 1 up
+@ 1329 slot 2 0                        # cooked fish: cookFish unlocked
+@ 1331 slot 28 0
+@ 1333 key escape down
+@ 1334 key escape up

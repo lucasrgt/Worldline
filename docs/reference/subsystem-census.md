@@ -66,7 +66,7 @@ java -Xmx1g -cp .worldline/gate/classes SubsystemCensus --dump
 ## Coverage summary
 
 Snapshot verified against official Beta 1.7.3 client and server JARs: **391 items total**
-(**226 COVERED**, **54 PARTIAL**, **111 UNCOVERED**).
+(**270 COVERED**, **50 PARTIAL**, **71 UNCOVERED**).
 
 | Kind | Total | COVERED | PARTIAL | UNCOVERED | Primary evidence today |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -77,10 +77,10 @@ Snapshot verified against official Beta 1.7.3 client and server JARs: **391 item
 | `sound` | 72 | 71 | 1 | 0 | `client-trace 4` `s` and `n` lines in `clientstep/evidence/perc-*.script`, plus the server wire smokes; `music.background` is the mirrored timer |
 | `texture-fx` | 8 | 0 | 7 | 1 | Single warmed-up frame in `render/evidence/*.evidence`; `TexturePortalFX` never rendered |
 | `overlay` | 24 | 6 | 5 | 13 | `render/evidence/{hud-gameplay,terrain-*,gui-death}.evidence` |
-| `achievement-stat` | 43 | 0 | 4 | 39 | 4 `0xC8 Statistic` IDs in `wire/evidence/session.trace`; 0 achievements verified |
-| `client-file` | 18 | 0 | 7 | 11 | Server-side save schemas in `saves/evidence/`; 0 client-only file roundtrips |
+| `achievement-stat` | 43 | 42 | 0 | 1 | `client-trace 5` `st`, `au` and `ar` lines in `clientstep/evidence/stat-*.script`; `stat.joinMultiplayer` needs a server |
+| `client-file` | 18 | 2 | 7 | 9 | `client-trace 5` `sf`/`sfl` stats files in `clientstep/evidence/stat-*.script`; server-side save schemas in `saves/evidence/` |
 | `server-periodic` | 72 | 67 | 5 | 0 | `lockstep/evidence/coverage.tsv`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
-| **Total** | **391** | **226** | **54** | **111** | |
+| **Total** | **391** | **270** | **50** | **71** | |
 
 ### Beta 1.7.3 server audio and particle boundary
 
@@ -115,7 +115,7 @@ controls, audio, and client-only persistence.
 | 12 | `sound:record.13`, `record.cat`, `overlay:record-banner` | `COVERED`/`UNCOVERED` | `0x3D DoorChange(1005)` streaming jukebox playback and `"Now playing"` HUD banner. |
 | 13 | `sound:tile.piston.in`, `tile.piston.out`, `renderer:TileEntityRendererPiston` | `COVERED`/`PARTIAL` | `0x36 PlayNoteBlock` piston sound dispatch and non-zero moving-piston interpolation. |
 | 14 | `sound:random.explode`, `ambient.weather.thunder`, `random.fizz`, `random.bow`, `random.click` | `COVERED` | Client audio dispatch for `0x3C Explosion`, `0x47 Weather`, and `0x3D DoorChange(1000..1004)`. |
-| 15 | `achievement:*` (all 16) + 22 scalar `stat:*` + `stat-array:field_25170_B` | `UNCOVERED` | `0xC8 Statistic` emission across server gameplay events and client achievement prerequisite tree. |
+| 15 | `achievement:*` (all 16) + 22 scalar `stat:*` + `stat-array:field_25170_B` | `COVERED` | Client achievement prerequisite tree and stat counters in singleplayer (`client-trace 5`); `0xC8 Statistic` emission on the server side stays with the wire evidence. |
 | 16 | `periodic:entity.EntityArrow` | `PARTIAL` | 1200-tick ground despawn timer and stuck-arrow shake lifecycle on dedicated server. |
 | 17 | `periodic:entity.EntityFish` | `PARTIAL` | Fishing bobber bite window, hooked-entity pull vector, and line snap distance. |
 | 18 | `periodic:loop.thunder-lightning-strike` | `PARTIAL` | Natural `1/100000` per-chunk thunderbolt selection and biome sky check in `doRandomUpdateTicks`. |
@@ -134,7 +134,7 @@ controls, audio, and client-only persistence.
 | 26 | Local audio (`music.background`, `ambient.cave.cave`, `ambient.weather.rain`, 36 `mob.*`, 6 `step.*`, `random.glass`, etc.) | `COVERED`/`PARTIAL` | `SoundManager` sound pools, OpenAL attenuation, random music timer, and cave mood checks. |
 | 27 | `texture-fx:TexturePortalFX` + multi-frame `Texture*FX` (7 `PARTIAL`) | `UNCOVERED`/`PARTIAL` | Portal block animated atlas plus tick-by-tick texel/compass/watch progression. |
 | 28 | `file:options.txt`, 8 uncovered `setting:key.*`, 11 uncovered `setting:option.*`/`toggle.*`, `gui:GuiControls`, `gui:GuiVideoSettings` | `UNCOVERED` | Options file roundtrip, key rebinding, F5 third-person, F8 smooth camera, sensitivity, anaglyph, bobbing. |
-| 29 | `file:stats-user-dat`, `file:stats-dir`, `gui:GuiStats`, `gui:GuiAchievements` | `UNCOVERED` | Client stats file JSON + MD5 checksum atomic swap (`_unsent.dat`/`.old`/`.tmp`) and stats/achievement screens. |
+| 29 | `file:stats-user-dat`, `file:stats-dir`, `gui:GuiStats`, `gui:GuiAchievements` | `COVERED`/`UNCOVERED` | Client stats file JSON + MD5 checksum atomic swap (`_unsent.dat`/`.old`/`.tmp`, `client-trace 5`) and stats/achievement screens. |
 | 30 | `file:saves-dir`, `level.dat_new`/`level.dat_old`, `texturepacks-dir`, `screenshots-dir`, `resources-dir`, world/pack GUIs | `UNCOVERED` | Singleplayer world list/create/rename/delete, atomic `level.dat` recovery, `.zip` packs, F2 PNGs, `resources/`. |
 
 ## Open limitations
@@ -155,3 +155,10 @@ controls, audio, and client-only persistence.
   and `snowshovel` particle rows stay `PARTIAL` because no Beta 1.7.3 code spawns them; the
   `perc-music-items` script reaches them through the `particle` input op and vanilla
   `World.spawnParticle`. See [Client simulation evidence](../CLIENT_LOCKSTEP.md).
+- **Statistics boundary:** `client-trace 5` records every counter change, achievement unlock and
+  refused achievement trigger of a singleplayer client, and the stats files the vanilla
+  `StatsSyncher` writes. `stat:joinMultiplayerStat` stays `UNCOVERED`: only `NetClientHandler`
+  moves it, and the client lockstep never connects to a server. The stats files are recorded with
+  their entries in stat id order, rewritten by the vanilla writer, because vanilla lists them in
+  `StatBase` identity-hash order, which differs between JVMs; the `.dat` copy a stats server would
+  send back is never written in singleplayer.
