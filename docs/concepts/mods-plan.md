@@ -78,9 +78,13 @@ A variant PIN adds `loader.N=id@sha256`, `mod.N=id@sha256` (sorted), `mod.config
 7. Variant PIN fields, plus Lazuli `ModEvidence::load` and `MismatchedModSet`; the silent return
    in Lazuli's `real_minecraft_125_mods_when_present_in_local` becomes fail-closed.
 8. A wire recorder proxy, then crossplay in both directions.
-9. One to three user-supplied third-party reference mods.
+9. One to three user-supplied third-party reference mods. Done for Minecraft 1.2.5 Forge server
+   mods (`ironchests`, `codechickencore` + `enderstorage`, and `railcraft`, with third-party
+   traces, PINs, and per-mod coverage kept local under `local/` pending publication approval); see
+   [Minecraft 1.2.5 mod variants](../MODS_1.2.5.md).
 10. The projection tool and Lazuli's bridge contract with property tests.
-11. Optionally, a 1.2.5 game version: its JARs, Protocol 29 and a twin.
+11. Minecraft 1.2.5 game version: official JARs, Protocol 29 vanilla lockstep, and loader-neutral
+    `forge-1.2.5` variant (`evidence/1.2.5/forge-1.2.5/server-simulation/`). Done.
 
 ## Runtime-namespace twins
 
