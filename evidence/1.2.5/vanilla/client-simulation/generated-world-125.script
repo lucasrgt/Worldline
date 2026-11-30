@@ -1,0 +1,38 @@
+client-script 1
+# Minecraft 1.2.5 generated Anvil world: WorldChunkManager, BiomeGenBase, GenLayer,
+# ChunkProviderGenerate, foliage/grass biome colors, renderSky moon phase, rain/thunder,
+# lightning, and real Anvil region file save/rejoin persistence.
+world generated
+render frames
+trace 2
+seed 12500006
+rand-seed 106
+dist-seed 207
+math-seed 308
+entity-seed 409
+container-seed 510
+display-seed 611
+difficulty 1
+ticks 140
+digest-every 70
+entity-radius 24
+
+@ 0 look 0 15
+@ 0 give 0 278 1 0
+@ 0 give 1 358 1 0
+@ 0 give 2 50 8 0
+
+# Walk through generated terrain, look around, advance to night for moon phase, toggle weather
+@ 5 key forward down
+@ 25 key jump down
+@ 30 key jump up
+@ 40 key forward up
+@ 45 turn 90 0
+@ 50 time 14000
+@ 60 weather rain 1000
+@ 70 lightning 4 0 4
+@ 80 weather thunder 1000
+@ 95 key h2 down
+@ 96 key h2 up
+@ 105 weather clear 1000
+@ 115 rejoin

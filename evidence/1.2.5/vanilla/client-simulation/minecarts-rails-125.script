@@ -1,0 +1,86 @@
+client-script 1
+# Minecraft 1.2.5 mod-used rail and minecart surfaces: BlockRail, RailLogic, EntityMinecart
+# (normal, chest, furnace), ModelMinecart, RenderMinecart, powered/detector rails, and riding.
+world flat
+render frames
+trace 3
+seed 12500004
+rand-seed 104
+dist-seed 205
+math-seed 306
+entity-seed 407
+container-seed 508
+display-seed 609
+difficulty 1
+ticks 140
+digest-every 70
+entity-radius 24
+
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 25
+# Straight + powered + detector + curved + sloped rail track in front of player
+@ 0 set -3 0 3 66 0
+@ 0 set -2 0 3 27 0
+@ 0 set -1 0 3 66 0
+@ 0 set 0 0 3 28 0
+@ 0 set 1 0 3 27 0
+@ 0 set 2 0 3 66 0
+@ 0 set 3 0 3 66 0
+@ 0 set 3 0 4 66 0
+@ 0 set 3 0 5 66 0
+@ 0 set 2 0 5 66 0
+@ 0 set 1 0 5 66 0
+@ 0 set 0 0 5 66 0
+@ 0 set -1 0 5 66 0
+@ 0 set -2 0 5 66 0
+@ 0 set -3 0 5 66 0
+@ 0 set -3 0 4 66 0
+# Redstone torches powering the powered rails + redstone wire + piston off detector rail
+@ 0 set -2 0 2 76 5
+@ 0 set 1 0 2 76 5
+@ 0 set 0 0 2 55 0
+@ 0 set 0 0 1 33 1
+# Sloped spur at (4,0,3) -> (5,1,3)
+@ 0 set 4 0 3 66 0
+@ 0 set 5 0 3 1 0
+@ 0 set 5 1 3 66 0
+# Items: normal minecart, chest minecart, furnace minecart, coal
+@ 0 give 0 328 1 0
+@ 0 give 1 342 1 0
+@ 0 give 2 343 1 0
+@ 0 give 3 263 4 0
+
+# Place normal minecart at (0,0,3), then board it
+@ 4 look 0 25
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 12 key h2 down
+@ 13 key h2 up
+# Place chest minecart at (2,0,3)
+@ 16 look -35 25
+@ 18 mouse 1 down
+@ 19 mouse 1 up
+# Place furnace minecart at (-2,0,3) and fuel with coal
+@ 22 key h3 down
+@ 23 key h3 up
+@ 24 look 40 25
+@ 26 mouse 1 down
+@ 27 mouse 1 up
+@ 30 key h4 down
+@ 31 key h4 up
+@ 32 mouse 1 down
+@ 33 mouse 1 up
+# Look back at track center and observe minecarts rolling across rails, detector, and curves
+@ 38 look 0 20
+# Spawn a minecart directly on the track, punch it for damage wobble, and ride/watch collisions
+@ 45 spawn Minecart 1 0 3
+@ 48 tp 1.5 0 1.5
+@ 49 look 0 35
+@ 50 mouse 0 down
+@ 51 mouse 0 up
+@ 60 tp 1.5 0 2.0
+@ 62 look 0 35
+@ 64 mouse 1 down
+@ 65 mouse 1 up
+@ 100 key sneak down
+@ 102 key sneak up

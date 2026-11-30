@@ -1,0 +1,89 @@
+client-script 1
+# Minecraft 1.2.5 mod-used client basics: movement, sprinting, digging, Anvil y>128 placement,
+# food/hunger/eating, XP orbs and levels, potion effects, creative capabilities, ItemMap/MapData
+# persistence, multi-pass/3D item hand rendering, chat overlay, and Anvil rejoin roundtrip.
+world flat
+render frames
+trace 3
+seed 12500001
+rand-seed 101
+dist-seed 202
+math-seed 303
+entity-seed 404
+container-seed 505
+display-seed 606
+difficulty 1
+ticks 180
+digest-every 60
+entity-radius 24
+
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 30
+@ 0 set 0 0 2 3 0
+@ 0 set 1 0 2 1 0
+@ 0 set 0 80 2 1 0
+@ 0 give 0 278 1 0
+@ 0 give 1 358 1 0
+@ 0 give 2 297 4 0
+@ 0 give 3 322 1 0
+@ 0 give 4 335 1 0
+@ 0 give 5 346 1 0
+@ 0 give 6 373 1 8193
+@ 0 give 7 383 1 91
+@ 0 give 8 54 2 0
+@ 0 food 12 0.0
+@ 0 health 14
+@ 0 potion 1 20 0
+@ 0 xporb 0 0 1 17
+@ 0 chat 1.2.5 mod-surface client basics
+
+# Dig dirt block in front with diamond pickaxe (tests drawBlockBreaking, drawSelectionBox, isFull3D)
+@ 1 mouse 0 down
+@ 18 mouse 0 up
+
+# Double-tap forward to sprint and jump
+@ 20 look 0 10
+@ 20 key forward down
+@ 22 key forward up
+@ 24 key forward down
+@ 28 key jump down
+@ 32 key jump up
+@ 38 key forward up
+
+# Eat bread (slot 2) to exercise FoodStats and item use animation
+@ 42 key h3 down
+@ 43 key h3 up
+@ 44 mouse 1 down
+@ 82 mouse 1 up
+
+# Hold map (slot 1 -> MapData + WorldSavedData + ItemMap.onUpdate)
+@ 85 key h2 down
+@ 86 key h2 up
+
+# Hold fishing rod (slot 5 -> shouldRotateAroundWhenRendering) and multi-pass potion (slot 6)
+@ 95 key h6 down
+@ 96 key h6 up
+@ 102 key h7 down
+@ 103 key h7 up
+@ 108 key h8 down
+@ 109 key h8 up
+
+# Hold chest (slot 8 -> ChestItemRenderHelper) and place one
+@ 114 key h9 down
+@ 115 key h9 up
+@ 116 look 0 40
+@ 118 mouse 1 down
+@ 120 mouse 1 up
+
+# Apply potion + cure with milk bucket (slot 4)
+@ 124 potion 5 100 0
+@ 125 key h5 down
+@ 126 key h5 up
+@ 128 mouse 1 down
+@ 162 mouse 1 up
+
+# Toggle creative capabilities and grant XP, then return to survival and rejoin (Anvil + MapData)
+@ 164 xp 45
+@ 165 gamemode 1
+@ 170 gamemode 0
+@ 172 rejoin

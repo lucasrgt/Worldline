@@ -1,0 +1,100 @@
+client-script 1
+# Minecraft 1.2.5 mod-used entities, models, renderers, PathNavigate/AI, animations, projectiles,
+# and GuiGameOver + GuiButton death/respawn roundtrip.
+world flat
+render frames
+trace 3
+seed 12500003
+rand-seed 103
+dist-seed 204
+math-seed 305
+entity-seed 406
+container-seed 507
+display-seed 608
+difficulty 1
+ticks 160
+digest-every 80
+entity-radius 24
+
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 10
+# Grass patch ahead so sheep grazing AI can run
+@ 0 fill -4 -1 2 4 -1 10 2 0
+# Spawn mod-used models & renderers in front of the camera
+@ 0 spawn Sheep 0 0 3
+@ 0 spawn Sheep 2 0 5
+@ 0 spawn Cow -2 0 5
+@ 0 spawn Pig 3 0 6
+@ 0 spawn Chicken -3 0 6
+@ 0 spawn Wolf -1 0 4
+@ 0 spawn Villager 1 0 6
+@ 0 spawn Slime 4 0 7
+@ 0 spawn Creeper -4 0 8
+@ 0 spawn Skeleton 0 0 5
+@ 0 spawn PigZombie 1 0 5
+@ 0 spawn Zombie 2 0 8
+@ 0 spawn Spider -2 0 8
+@ 0 spawn MushroomCow 3 0 9
+@ 0 spawn SnowMan -3 0 9
+@ 0 spawn Blaze 0 1 10
+@ 0 spawn Enderman 4 0 10
+@ 0 spawn Silverfish -1 0 6
+# Dropped item for RenderItem
+@ 0 item 1 0 3 264 1 0
+# Tools for interactions and projectiles
+@ 0 give 0 351 4 1
+@ 0 give 1 359 1 0
+@ 0 give 2 352 8 0
+@ 0 give 3 261 1 0
+@ 0 give 4 332 4 0
+@ 0 give 5 344 4 0
+@ 0 give 6 368 2 0
+@ 0 give 7 373 2 16385
+@ 0 give 8 329 1 0
+@ 0 give 9 262 16 0
+@ 0 egg 12
+
+# Dye and shear sheep at (0,0,3)
+@ 4 look 0 20
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 10 key h2 down
+@ 11 key h2 up
+@ 12 mouse 1 down
+@ 13 mouse 1 up
+
+# Shoot an arrow with bow (slot 3 -> EntityArrow)
+@ 18 look 0 5
+@ 19 key h4 down
+@ 20 key h4 up
+@ 22 mouse 1 down
+@ 38 mouse 1 up
+
+# Throw snowball, egg, ender pearl, and splash potion (EntityThrowable, EntityPotion, EntitySpellParticleFX)
+@ 42 key h5 down
+@ 43 key h5 up
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 48 key h6 down
+@ 49 key h6 up
+@ 50 mouse 1 down
+@ 51 mouse 1 up
+@ 54 key h8 down
+@ 55 key h8 up
+@ 56 mouse 1 down
+@ 57 mouse 1 up
+
+# Toggle escape menu briefly to render GuiButton (drawButton, getHoverState) then resume
+@ 70 key escape down
+@ 71 key escape up
+@ 74 button 4
+
+# Advance into night so hostile mobs do not burn immediately, let PathNavigate & AI tick
+@ 80 time 14000
+
+# Trigger GuiGameOver + GuiButton respawn at end (place lava under player with low health)
+@ 130 clear
+@ 130 health 1
+@ 131 set 0 0 0 10 0
+@ 142 respawn
+@ 146 set 0 0 0 0 0

@@ -1,0 +1,169 @@
+client-script 1
+# Minecraft 1.2.5 mod-used containers, slots, GUIs, and TESRs:
+# GuiInventory 2x2 craft + hover tooltips (EnumRarity, Item.addInformation, RenderItem,
+# ChestItemRenderHelper), GuiCrafting 3x3 craft, GuiChest + InventoryLargeChest + ModelChest,
+# GuiFurnace + SlotFurnace smelting pickup, GuiDispenser + lever activation,
+# GuiEnchantment + EnchantmentNameParts + ModelBook + NBT enchantment, GuiBrewingStand.
+world flat
+render frames
+trace 2
+seed 12500002
+rand-seed 102
+dist-seed 203
+math-seed 304
+entity-seed 405
+container-seed 506
+display-seed 607
+difficulty 1
+ticks 260
+digest-every 65
+entity-radius 24
+
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 30
+# Furnace at (0,0,2), double chest at (1,0,2)+(2,0,2), workbench at (-1,0,2)
+@ 0 set 0 0 2 61 2
+@ 0 set 1 0 2 54 0
+@ 0 set 2 0 2 54 0
+@ 0 set -1 0 2 58 0
+# Enchanting table at (-2,0,2) with bookshelves behind it
+@ 0 set -2 0 2 116 0
+@ 0 set -2 0 4 47 0
+@ 0 set -3 0 4 47 0
+@ 0 set -1 0 4 47 0
+# Brewing stand at (0,0,-2) and dispenser + lever at (2,0,-2)
+@ 0 set 0 0 -2 117 0
+@ 0 set 2 0 -2 23 3
+@ 0 set 2 1 -2 69 5
+# Inventory: coal, iron ore, planks, diamond sword, sticks, diamonds, chest, potion, apple, wart
+@ 0 give 0 263 4 0
+@ 0 give 1 15 4 0
+@ 0 give 2 5 8 0
+@ 0 give 3 276 1 0
+@ 0 give 4 280 4 0
+@ 0 give 5 264 4 0
+@ 0 give 6 54 1 0
+@ 0 give 7 373 1 8193
+@ 0 give 8 322 1 0
+@ 0 give 9 372 2 0
+@ 0 give 10 373 1 0
+@ 0 give 11 262 8 0
+@ 0 give 12 18 1 0
+@ 0 give 13 106 1 0
+@ 0 xp 250
+
+# Open furnace at (0,0,2) early so smelting completes before tick 230
+@ 2 look 0 25
+@ 4 mouse 1 down
+@ 5 mouse 1 up
+# Furnace slots: 0=input, 1=fuel, 2=output, 30=hotbar0(coal), 31=hotbar1(iron ore)
+@ 8 slot 30 0
+@ 10 slot 1 0
+@ 12 slot 31 0
+@ 14 slot 0 0
+@ 16 hover 0
+@ 18 key escape down
+@ 19 key escape up
+
+# Open GuiInventory, 2x2 craft planks -> workbench, hover potion & golden apple & chest item
+@ 24 key inventory down
+@ 25 key inventory up
+@ 28 slot 38 0
+@ 30 slot 1 1
+@ 32 slot 2 1
+@ 34 slot 3 1
+@ 36 slot 4 1
+@ 38 slot 38 0
+@ 40 hover 0
+@ 42 slot 0 0
+@ 44 slot 20 0
+@ 46 hover 42
+@ 48 hover 43
+@ 50 hover 44
+@ 52 key escape down
+@ 53 key escape up
+
+# Open double chest (InventoryLargeChest + TileEntityChestRenderer + ModelChest)
+@ 58 look -30 25
+@ 60 mouse 1 down
+@ 61 mouse 1 up
+# Double chest slots 0..53, hotbar 81..89
+@ 64 slot 83 0
+@ 66 slot 0 0
+@ 68 hover 0
+@ 70 key escape down
+@ 71 key escape up
+
+# Open workbench at (-1,0,2) and craft sticks/pickaxe
+@ 76 look 30 25
+@ 78 mouse 1 down
+@ 79 mouse 1 up
+# Workbench: 0=out, 1..9=3x3 grid, 37..45=hotbar (41=sticks, 42=diamonds)
+@ 82 slot 42 0
+@ 84 slot 1 1
+@ 86 slot 2 1
+@ 88 slot 3 1
+@ 90 slot 42 0
+@ 92 slot 41 0
+@ 94 slot 5 1
+@ 96 slot 8 1
+@ 98 slot 41 0
+@ 100 hover 0
+@ 102 slot 0 0
+@ 104 slot 15 0
+@ 106 key escape down
+@ 107 key escape up
+
+# Open enchanting table at (-2,0,2): EnchantmentNameParts + ModelBook + enchant sword
+@ 112 tp -1.5 0 0.5
+@ 114 look 15 25
+@ 116 mouse 1 down
+@ 117 mouse 1 up
+# Enchantment: 0=item, 28..36=hotbar (31=diamond sword)
+@ 120 slot 31 0
+@ 122 slot 0 0
+@ 124 enchant 0
+@ 128 hover 0
+@ 132 slot 0 0
+@ 134 slot 31 0
+@ 136 key escape down
+@ 137 key escape up
+
+# Open brewing stand at (0,0,-2): load water bottle (slot 10 -> inv slot 5) and nether wart (slot 9 -> inv slot 4)
+@ 144 tp 0.5 0 -0.5
+@ 146 look 180 57
+@ 148 mouse 1 down
+@ 149 mouse 1 up
+# Brewing stand: 0..2=bottles, 3=ingredient, 4..30=main inv(9..35) -> 4=slot9(wart), 5=slot10(water)
+@ 152 slot 5 0
+@ 154 slot 0 0
+@ 156 slot 4 0
+@ 158 slot 3 0
+@ 160 hover 3
+@ 162 key escape down
+@ 163 key escape up
+
+# Open dispenser at (2,0,-2), deposit arrows (slot 11 -> inv slot 11), close and flip lever
+@ 170 tp 2.5 0 -0.5
+@ 172 look 180 55
+@ 174 mouse 1 down
+@ 175 mouse 1 up
+# Dispenser: 0..8=dispenser, 9..35=main inv(9..35) -> 11=slot11(arrows)
+@ 178 slot 11 0
+@ 180 slot 4 0
+@ 182 key escape down
+@ 183 key escape up
+@ 186 look 180 32
+@ 188 mouse 1 down
+@ 189 mouse 1 up
+
+# Return to furnace at (0,0,2) after >210 ticks and collect smelted iron ingot via SlotFurnace
+@ 228 tp 0.5 0 0.5
+@ 230 look 0 25
+@ 232 mouse 1 down
+@ 233 mouse 1 up
+@ 236 hover 2
+@ 238 slot 2 0
+@ 240 slot 12 0
+@ 242 key escape down
+@ 243 key escape up
