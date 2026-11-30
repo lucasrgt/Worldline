@@ -1,8 +1,9 @@
 import java.util.HashMap;
 import net.minecraft.src.MouseHelper;
+import net.minecraft.src.SoundManager;
 import net.minecraft.src.StatFileWriter;
 
-/** No-op offscreen subclasses preventing AWT cursor grabs and background stats sync threads. */
+/** No-op offscreen subclasses preventing AWT cursor grabs and background sync/audio threads. */
 final class MappedRenderSupport {
   private MappedRenderSupport() {
   }
@@ -16,6 +17,19 @@ final class MappedRenderSupport {
 
   static MouseHelper newMouseHelper() {
     return RenderReflect.allocate(NoopMouse.class);
+  }
+
+  static SoundManager newSoundManager() {
+    return RenderReflect.allocate(NoopSound.class);
+  }
+
+  static final class NoopSound extends SoundManager {
+    private NoopSound() {
+    }
+
+    @Override
+    public void onSoundOptionsChanged() {
+    }
   }
 
   static final class NoopStats extends StatFileWriter {

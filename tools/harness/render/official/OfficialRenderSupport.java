@@ -16,6 +16,19 @@ final class OfficialRenderSupport {
     return RenderReflect.allocate(NoopMouse.class);
   }
 
+  static yo newSoundManager() {
+    return RenderReflect.allocate(NoopSound.class);
+  }
+
+  static final class NoopSound extends yo {
+    private NoopSound() {
+    }
+
+    @Override
+    public void a() {
+    }
+  }
+
   static final class NoopStats extends xi {
     private NoopStats() {
       super(null, null);

@@ -25,6 +25,29 @@ final class OfficialRenderEntities {
     if (scene.health <= 0) {
       player.ad = 10;
     }
+    if (scene.hurtTime > 0) {
+      player.aa = scene.hurtTime;
+      player.ab = 10;
+      player.ac = scene.attackedYaw;
+    }
+    if (scene.walkBobAmp != 0.0F || scene.walkBobDist != 0.0F) {
+      player.bj = scene.walkBobDist;
+      player.bi = scene.walkBobDist;
+      player.h = scene.walkBobAmp;
+      player.i = scene.walkBobAmp;
+    }
+    if (scene.playerFire > 0) {
+      player.bv = scene.playerFire;
+    }
+    if (scene.portalTime > 0.0F) {
+      player.B = scene.portalTime;
+      player.C = scene.portalTime;
+    }
+    if (scene.sleeping) {
+      RenderReflect.setBoolean(player, gs.class, "u", true);
+      RenderReflect.setInt(player, gs.class, "a", scene.sleepTimer);
+      player.v = new br(scene.sleepX, scene.sleepY, scene.sleepZ);
+    }
     for (int i = 0; i < 4; i++) {
       int itemId = scene.armor[i];
       if (itemId > 0) {
@@ -40,6 +63,9 @@ final class OfficialRenderEntities {
     player.c.c = scene.heldSlot;
     mc.h = player;
     mc.i = player;
+    if (scene.thirdPerson) {
+      world.b(player);
+    }
   }
 
   static void spawnAll(fd world, RenderScene scene) {
@@ -82,6 +108,41 @@ final class OfficialRenderEntities {
       freezePose(painting, painting.aS, 0.0F);
       world.b(painting);
     }
+    spawnExtras(world, scene);
+  }
+
+  private static void spawnExtras(fd world, RenderScene scene) {
+    for (RenderScene.TntOp op : scene.tnts) {
+      qw tnt = new qw(world, op.x(), op.y(), op.z());
+      tnt.a = op.fuse();
+      freezePose(tnt, 0.0F, 0.0F);
+      world.b(tnt);
+    }
+    for (RenderScene.FallingOp op : scene.fallings) {
+      ju sand = new ju(world, op.x(), op.y(), op.z(), op.blockId());
+      freezePose(sand, 0.0F, 0.0F);
+      world.b(sand);
+    }
+    for (RenderScene.ProjectileOp op : scene.projectiles) {
+      switch (op.kind()) {
+        case "snowball" -> {
+          by ball = new by(world, op.x(), op.y(), op.z());
+          freezePose(ball, 0.0F, 0.0F);
+          world.b(ball);
+        }
+        case "fireball" -> {
+          cf fire = new cf(world, op.x(), op.y(), op.z(), 0.0, 0.0, 0.0);
+          freezePose(fire, 0.0F, 0.0F);
+          world.b(fire);
+        }
+        case "lightning" -> {
+          c bolt = new c(world, op.x(), op.y(), op.z());
+          bolt.a = 12345L;
+          world.a(bolt);
+        }
+        default -> throw new IllegalArgumentException("unknown projectile: " + op.kind());
+      }
+    }
   }
 
   private static void applyMobExtra(sn entity, String extra) {
@@ -93,16 +154,45 @@ final class OfficialRenderEntities {
       if (kv.length != 2) {
         continue;
       }
-      if ("color".equals(kv[0]) && entity instanceof dl sheep) {
-        sheep.e_(Integer.parseInt(kv[1]));
-      } else if ("size".equals(kv[0]) && entity instanceof uw slime) {
-        slime.e(Integer.parseInt(kv[1]));
-      } else if ("saddle".equals(kv[0]) && entity instanceof wh pig) {
-        pig.a(Integer.parseInt(kv[1]) != 0);
-      } else if ("tamed".equals(kv[0]) && entity instanceof gi wolf) {
-        wolf.d(Integer.parseInt(kv[1]) != 0);
-      } else if ("sitting".equals(kv[0]) && entity instanceof gi wolf) {
-        wolf.b(Integer.parseInt(kv[1]) != 0);
+      String k = kv[0];
+      String v = kv[1];
+      if ("color".equals(k) && entity instanceof dl sheep) {
+        sheep.e_(Integer.parseInt(v));
+      } else if ("sheared".equals(k) && entity instanceof dl sheep) {
+        sheep.a(Integer.parseInt(v) != 0);
+      } else if ("size".equals(k) && entity instanceof uw slime) {
+        slime.e(Integer.parseInt(v));
+      } else if ("saddle".equals(k) && entity instanceof wh pig) {
+        pig.a(Integer.parseInt(v) != 0);
+      } else if ("tamed".equals(k) && entity instanceof gi wolf) {
+        wolf.d(Integer.parseInt(v) != 0);
+      } else if ("sitting".equals(k) && entity instanceof gi wolf) {
+        wolf.b(Integer.parseInt(v) != 0);
+      } else if ("angry".equals(k) && entity instanceof gi wolf) {
+        wolf.c(Integer.parseInt(v) != 0);
+      } else if ("hurt".equals(k) && entity instanceof ls living) {
+        living.aa = Integer.parseInt(v);
+        living.ab = 10;
+      } else if ("death".equals(k) && entity instanceof ls living) {
+        living.ad = Integer.parseInt(v);
+      } else if ("powered".equals(k) && entity instanceof gb creeper) {
+        creeper.ad().b(17, Byte.valueOf((byte) Integer.parseInt(v)));
+      } else if ("ignited".equals(k) && entity instanceof gb creeper) {
+        int t = Integer.parseInt(v);
+        RenderReflect.setInt(creeper, gb.class, "a", t);
+        RenderReflect.setInt(creeper, gb.class, "b", t);
+      } else if ("flap".equals(k) && entity instanceof ww chicken) {
+        float angle = Float.parseFloat(v);
+        chicken.b = angle;
+        chicken.g = angle;
+        chicken.c = 1.0F;
+        chicken.f = 1.0F;
+      } else if ("swing".equals(k) && entity instanceof ls living) {
+        String[] pair = v.split("/");
+        living.am = Float.parseFloat(pair[0]);
+        float amp = pair.length > 1 ? Float.parseFloat(pair[1]) : 0.8F;
+        living.al = amp;
+        living.ak = amp;
       }
     }
   }

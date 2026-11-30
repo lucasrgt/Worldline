@@ -6,23 +6,13 @@ import net.minecraft.src.Block;
 import net.minecraft.src.ColorizerFoliage;
 import net.minecraft.src.ColorizerGrass;
 import net.minecraft.src.ColorizerWater;
-import net.minecraft.src.ContainerWorkbench;
 import net.minecraft.src.EffectRenderer;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityRenderer;
 import net.minecraft.src.FontRenderer;
 import net.minecraft.src.GameSettings;
-import net.minecraft.src.GuiChest;
-import net.minecraft.src.GuiCrafting;
-import net.minecraft.src.GuiFurnace;
-import net.minecraft.src.GuiGameOver;
 import net.minecraft.src.GuiIngame;
-import net.minecraft.src.GuiIngameMenu;
-import net.minecraft.src.GuiInventory;
-import net.minecraft.src.GuiMainMenu;
-import net.minecraft.src.GuiOptions;
 import net.minecraft.src.ItemRenderer;
-import net.minecraft.src.ItemStack;
 import net.minecraft.src.OpenGlCapsChecker;
 import net.minecraft.src.PlayerControllerSP;
 import net.minecraft.src.RenderEngine;
@@ -38,11 +28,10 @@ import net.minecraft.src.TexturePackList;
 import net.minecraft.src.TexturePortalFX;
 import net.minecraft.src.TextureWatchFX;
 import net.minecraft.src.TextureWaterFlowFX;
-import net.minecraft.src.TileEntityChest;
-import net.minecraft.src.TileEntityFurnace;
 import net.minecraft.src.UnexpectedThrowable;
 import net.minecraft.src.World;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GLContext;
 
 /** RetroMCP mapped-name implementation of {@link RenderGame}. */
 final class MappedRenderGame implements RenderGame {
@@ -59,6 +48,7 @@ final class MappedRenderGame implements RenderGame {
 
   Minecraft mc;
   World world;
+  Path runDir;
 
   @Override
   public Map<String, String> randomRoles() {
@@ -76,7 +66,13 @@ final class MappedRenderGame implements RenderGame {
   }
 
   @Override
-  public void boot(Path runDir, RenderScene scene) {
+  public void boot(Path runDir, RenderScene scene) throws Exception {
+    this.runDir = runDir;
+    GLContext.setOcclusionQueriesEnabled(scene.advancedOpengl);
+    if ("procedural".equals(scene.texturePack)
+        || "procedural-available".equals(scene.texturePack)) {
+      ProceduralTexturePack.install(runDir);
+    }
     mc = new Minecraft(null, null, null, WIDTH, HEIGHT, false) {
       @Override
       public void displayUnexpectedThrowable(UnexpectedThrowable crash) {
@@ -108,6 +104,12 @@ final class MappedRenderGame implements RenderGame {
     GL11.glViewport(0, 0, WIDTH, HEIGHT);
     mc.effectRenderer = new EffectRenderer(null, mc.renderEngine);
     mc.ingameGUI = new GuiIngame(mc);
+    for (String msg : scene.chatMessages) {
+      mc.ingameGUI.addChatMessage(msg);
+    }
+    if (!scene.recordMessage.isEmpty()) {
+      mc.ingameGUI.setRecordPlayingMessage(scene.recordMessage);
+    }
     mc.inGameHasFocus = false;
   }
 
@@ -139,18 +141,7 @@ final class MappedRenderGame implements RenderGame {
 
   @Override
   public void openScreen(RenderScene scene) {
-    switch (scene.screen) {
-      case "none" -> mc.displayGuiScreen(null);
-      case "main-menu" -> mc.displayGuiScreen(new GuiMainMenu());
-      case "options" -> mc.displayGuiScreen(new GuiOptions(new GuiMainMenu(), mc.gameSettings));
-      case "pause" -> mc.displayGuiScreen(new GuiIngameMenu());
-      case "inventory" -> mc.displayGuiScreen(new GuiInventory(mc.thePlayer));
-      case "crafting" -> openCrafting(scene);
-      case "furnace" -> openFurnace(scene);
-      case "chest" -> openChest(scene);
-      case "death" -> mc.displayGuiScreen(new GuiGameOver());
-      default -> throw new IllegalArgumentException("unknown screen: " + scene.screen);
-    }
+    MappedRenderScreens.open(mc, world, runDir, scene);
   }
 
   @Override
@@ -184,38 +175,6 @@ final class MappedRenderGame implements RenderGame {
     }
   }
 
-  private void openCrafting(RenderScene scene) {
-    GuiCrafting gui = new GuiCrafting(mc.thePlayer.inventory, world, 0, 64, 0);
-    mc.displayGuiScreen(gui);
-    ContainerWorkbench container = (ContainerWorkbench) gui.inventorySlots;
-    for (RenderScene.SlotItem item : scene.craftItems) {
-      container.craftMatrix.setInventorySlotContents(
-          item.slot(), new ItemStack(item.itemId(), item.count(), item.damage()));
-    }
-    container.onCraftMatrixChanged(container.craftMatrix);
-  }
-
-  private void openFurnace(RenderScene scene) {
-    TileEntityFurnace furnace = new TileEntityFurnace();
-    furnace.furnaceBurnTime = scene.furnaceBurn;
-    furnace.currentItemBurnTime = scene.furnaceCurrentBurn;
-    furnace.furnaceCookTime = scene.furnaceCook;
-    for (RenderScene.SlotItem item : scene.furnaceItems) {
-      furnace.setInventorySlotContents(
-          item.slot(), new ItemStack(item.itemId(), item.count(), item.damage()));
-    }
-    mc.displayGuiScreen(new GuiFurnace(mc.thePlayer.inventory, furnace));
-  }
-
-  private void openChest(RenderScene scene) {
-    TileEntityChest chest = new TileEntityChest();
-    for (RenderScene.SlotItem item : scene.chestItems) {
-      chest.setInventorySlotContents(
-          item.slot(), new ItemStack(item.itemId(), item.count(), item.damage()));
-    }
-    mc.displayGuiScreen(new GuiChest(mc.thePlayer.inventory, chest));
-  }
-
   private void registerDynamicTextures() {
     mc.renderEngine.registerTextureFX(
         (TextureFX) RenderReflect.get(mc, Minecraft.class, "textureLavaFX"));
@@ -235,16 +194,23 @@ final class MappedRenderGame implements RenderGame {
     settings.soundVolume = 0.0F;
     settings.renderDistance = scene.renderDistance;
     settings.guiScale = scene.guiScale;
-    settings.viewBobbing = false;
-    settings.anaglyph = false;
-    settings.advancedOpengl = false;
-    settings.limitFramerate = 0;
+    settings.viewBobbing = scene.viewBobbing;
+    settings.anaglyph = scene.anaglyph;
+    settings.advancedOpengl = scene.advancedOpengl;
+    settings.limitFramerate = scene.limitFramerate;
     settings.fancyGraphics = scene.fancy;
-    settings.ambientOcclusion = scene.fancy;
+    settings.ambientOcclusion = scene.effectiveAmbientOcclusion();
     settings.difficulty = 2;
     settings.hideGUI = scene.hideGui;
-    settings.thirdPersonView = false;
+    settings.thirdPersonView = scene.thirdPerson;
+    settings.smoothCamera = scene.smoothCamera;
     settings.showDebugInfo = false;
+    if (!scene.lastServer.isEmpty()) {
+      settings.lastServer = scene.lastServer;
+    }
+    if ("procedural".equals(scene.texturePack)) {
+      settings.skin = ProceduralTexturePack.PACK_NAME;
+    }
   }
 
   private static void initGlState() {

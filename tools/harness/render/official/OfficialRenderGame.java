@@ -3,6 +3,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GLContext;
 
 /** Untouched official Beta 1.7.3 client JAR implementation of {@link RenderGame}. */
 final class OfficialRenderGame implements RenderGame {
@@ -19,6 +20,7 @@ final class OfficialRenderGame implements RenderGame {
 
   Minecraft mc;
   fd world;
+  Path runDir;
 
   @Override
   public Map<String, String> randomRoles() {
@@ -37,6 +39,12 @@ final class OfficialRenderGame implements RenderGame {
 
   @Override
   public void boot(Path runDir, RenderScene scene) throws Exception {
+    this.runDir = runDir;
+    GLContext.setOcclusionQueriesEnabled(scene.advancedOpengl);
+    if ("procedural".equals(scene.texturePack)
+        || "procedural-available".equals(scene.texturePack)) {
+      ProceduralTexturePack.install(runDir);
+    }
     mc = new Minecraft(null, null, null, WIDTH, HEIGHT, false) {
       @Override
       public void a(mh crash) {
@@ -67,6 +75,12 @@ final class OfficialRenderGame implements RenderGame {
     GL11.glViewport(0, 0, WIDTH, HEIGHT);
     mc.j = new dn(null, mc.p);
     mc.v = new uq(mc);
+    for (String msg : scene.chatMessages) {
+      mc.v.a(msg);
+    }
+    if (!scene.recordMessage.isEmpty()) {
+      mc.v.b(scene.recordMessage);
+    }
     mc.N = false;
   }
 
@@ -98,18 +112,7 @@ final class OfficialRenderGame implements RenderGame {
 
   @Override
   public void openScreen(RenderScene scene) {
-    switch (scene.screen) {
-      case "none" -> mc.a((da) null);
-      case "main-menu" -> mc.a(new fu());
-      case "options" -> mc.a(new co(new fu(), mc.z));
-      case "pause" -> mc.a(new oz());
-      case "inventory" -> mc.a(new ue(mc.h));
-      case "crafting" -> openCrafting(scene);
-      case "furnace" -> openFurnace(scene);
-      case "chest" -> openChest(scene);
-      case "death" -> mc.a(new ch());
-      default -> throw new IllegalArgumentException("unknown screen: " + scene.screen);
-    }
+    OfficialRenderScreens.open(mc, world, runDir, scene);
   }
 
   @Override
@@ -143,35 +146,6 @@ final class OfficialRenderGame implements RenderGame {
     }
   }
 
-  private void openCrafting(RenderScene scene) {
-    oo gui = new oo(mc.h.c, world, 0, 64, 0);
-    mc.a(gui);
-    it container = (it) gui.j;
-    for (RenderScene.SlotItem item : scene.craftItems) {
-      container.a.a(item.slot(), new iz(item.itemId(), item.count(), item.damage()));
-    }
-    container.a(container.a);
-  }
-
-  private void openFurnace(RenderScene scene) {
-    sk furnace = new sk();
-    furnace.a = scene.furnaceBurn;
-    furnace.b = scene.furnaceCurrentBurn;
-    furnace.c = scene.furnaceCook;
-    for (RenderScene.SlotItem item : scene.furnaceItems) {
-      furnace.a(item.slot(), new iz(item.itemId(), item.count(), item.damage()));
-    }
-    mc.a(new ov(mc.h.c, furnace));
-  }
-
-  private void openChest(RenderScene scene) {
-    js chest = new js();
-    for (RenderScene.SlotItem item : scene.chestItems) {
-      chest.a(item.slot(), new iz(item.itemId(), item.count(), item.damage()));
-    }
-    mc.a(new hp(mc.h.c, chest));
-  }
-
   private void registerDynamicTextures() throws Exception {
     mc.p.a((aw) RenderReflect.get(mc, Minecraft.class, "ae"));
     mc.p.a((aw) RenderReflect.get(mc, Minecraft.class, "ad"));
@@ -189,16 +163,23 @@ final class OfficialRenderGame implements RenderGame {
     settings.b = 0.0F;
     settings.e = scene.renderDistance;
     settings.I = scene.guiScale;
-    settings.f = false;
-    settings.g = false;
-    settings.h = false;
-    settings.i = 0;
+    settings.f = scene.viewBobbing;
+    settings.g = scene.anaglyph;
+    settings.h = scene.advancedOpengl;
+    settings.i = scene.limitFramerate;
     settings.j = scene.fancy;
-    settings.k = scene.fancy;
+    settings.k = scene.effectiveAmbientOcclusion();
     settings.y = 2;
     settings.z = scene.hideGui;
-    settings.A = false;
+    settings.A = scene.thirdPerson;
+    settings.E = scene.smoothCamera;
     settings.B = false;
+    if (!scene.lastServer.isEmpty()) {
+      settings.C = scene.lastServer;
+    }
+    if ("procedural".equals(scene.texturePack)) {
+      settings.l = ProceduralTexturePack.PACK_NAME;
+    }
   }
 
   private static void initGlState() {

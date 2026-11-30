@@ -1,16 +1,25 @@
 import net.minecraft.client.Minecraft;
+import net.minecraft.src.ChunkCoordinates;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityArrow;
 import net.minecraft.src.EntityBoat;
+import net.minecraft.src.EntityChicken;
+import net.minecraft.src.EntityCreeper;
+import net.minecraft.src.EntityFallingSand;
+import net.minecraft.src.EntityFireball;
 import net.minecraft.src.EntityItem;
+import net.minecraft.src.EntityLightningBolt;
 import net.minecraft.src.EntityList;
 import net.minecraft.src.EntityLiving;
 import net.minecraft.src.EntityMinecart;
 import net.minecraft.src.EntityPainting;
 import net.minecraft.src.EntityPig;
+import net.minecraft.src.EntityPlayer;
 import net.minecraft.src.EntityPlayerSP;
 import net.minecraft.src.EntitySheep;
 import net.minecraft.src.EntitySlime;
+import net.minecraft.src.EntitySnowball;
+import net.minecraft.src.EntityTNTPrimed;
 import net.minecraft.src.EntityWolf;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.MovementInputFromOptions;
@@ -41,6 +50,29 @@ final class MappedRenderEntities {
     if (scene.health <= 0) {
       player.deathTime = 10;
     }
+    if (scene.hurtTime > 0) {
+      player.hurtTime = scene.hurtTime;
+      player.maxHurtTime = 10;
+      player.attackedAtYaw = scene.attackedYaw;
+    }
+    if (scene.walkBobAmp != 0.0F || scene.walkBobDist != 0.0F) {
+      player.distanceWalkedModified = scene.walkBobDist;
+      player.prevDistanceWalkedModified = scene.walkBobDist;
+      player.field_775_e = scene.walkBobAmp;
+      player.field_774_f = scene.walkBobAmp;
+    }
+    if (scene.playerFire > 0) {
+      player.fire = scene.playerFire;
+    }
+    if (scene.portalTime > 0.0F) {
+      player.timeInPortal = scene.portalTime;
+      player.prevTimeInPortal = scene.portalTime;
+    }
+    if (scene.sleeping) {
+      RenderReflect.setBoolean(player, EntityPlayer.class, "sleeping", true);
+      RenderReflect.setInt(player, EntityPlayer.class, "sleepTimer", scene.sleepTimer);
+      player.bedChunkCoordinates = new ChunkCoordinates(scene.sleepX, scene.sleepY, scene.sleepZ);
+    }
     for (int i = 0; i < 4; i++) {
       int itemId = scene.armor[i];
       if (itemId > 0) {
@@ -58,6 +90,9 @@ final class MappedRenderEntities {
     player.inventory.currentItem = scene.heldSlot;
     mc.thePlayer = player;
     mc.renderViewEntity = player;
+    if (scene.thirdPerson) {
+      world.entityJoinedWorld(player);
+    }
   }
 
   static void spawnAll(World world, RenderScene scene) {
@@ -101,6 +136,41 @@ final class MappedRenderEntities {
       freezePose(painting, painting.rotationYaw, 0.0F);
       world.entityJoinedWorld(painting);
     }
+    spawnExtras(world, scene);
+  }
+
+  private static void spawnExtras(World world, RenderScene scene) {
+    for (RenderScene.TntOp op : scene.tnts) {
+      EntityTNTPrimed tnt = new EntityTNTPrimed(world, op.x(), op.y(), op.z());
+      tnt.fuse = op.fuse();
+      freezePose(tnt, 0.0F, 0.0F);
+      world.entityJoinedWorld(tnt);
+    }
+    for (RenderScene.FallingOp op : scene.fallings) {
+      EntityFallingSand sand = new EntityFallingSand(world, op.x(), op.y(), op.z(), op.blockId());
+      freezePose(sand, 0.0F, 0.0F);
+      world.entityJoinedWorld(sand);
+    }
+    for (RenderScene.ProjectileOp op : scene.projectiles) {
+      switch (op.kind()) {
+        case "snowball" -> {
+          EntitySnowball ball = new EntitySnowball(world, op.x(), op.y(), op.z());
+          freezePose(ball, 0.0F, 0.0F);
+          world.entityJoinedWorld(ball);
+        }
+        case "fireball" -> {
+          EntityFireball fire = new EntityFireball(world, op.x(), op.y(), op.z(), 0.0, 0.0, 0.0);
+          freezePose(fire, 0.0F, 0.0F);
+          world.entityJoinedWorld(fire);
+        }
+        case "lightning" -> {
+          EntityLightningBolt bolt = new EntityLightningBolt(world, op.x(), op.y(), op.z());
+          bolt.field_27029_a = 12345L;
+          world.addWeatherEffect(bolt);
+        }
+        default -> throw new IllegalArgumentException("unknown projectile: " + op.kind());
+      }
+    }
   }
 
   private static void applyMobExtra(Entity entity, String extra) {
@@ -112,16 +182,45 @@ final class MappedRenderEntities {
       if (kv.length != 2) {
         continue;
       }
-      if ("color".equals(kv[0]) && entity instanceof EntitySheep sheep) {
-        sheep.setFleeceColor(Integer.parseInt(kv[1]));
-      } else if ("size".equals(kv[0]) && entity instanceof EntitySlime slime) {
-        slime.setSlimeSize(Integer.parseInt(kv[1]));
-      } else if ("saddle".equals(kv[0]) && entity instanceof EntityPig pig) {
-        pig.setSaddled(Integer.parseInt(kv[1]) != 0);
-      } else if ("tamed".equals(kv[0]) && entity instanceof EntityWolf wolf) {
-        wolf.setWolfTamed(Integer.parseInt(kv[1]) != 0);
-      } else if ("sitting".equals(kv[0]) && entity instanceof EntityWolf wolf) {
-        wolf.setWolfSitting(Integer.parseInt(kv[1]) != 0);
+      String k = kv[0];
+      String v = kv[1];
+      if ("color".equals(k) && entity instanceof EntitySheep sheep) {
+        sheep.setFleeceColor(Integer.parseInt(v));
+      } else if ("sheared".equals(k) && entity instanceof EntitySheep sheep) {
+        sheep.setSheared(Integer.parseInt(v) != 0);
+      } else if ("size".equals(k) && entity instanceof EntitySlime slime) {
+        slime.setSlimeSize(Integer.parseInt(v));
+      } else if ("saddle".equals(k) && entity instanceof EntityPig pig) {
+        pig.setSaddled(Integer.parseInt(v) != 0);
+      } else if ("tamed".equals(k) && entity instanceof EntityWolf wolf) {
+        wolf.setWolfTamed(Integer.parseInt(v) != 0);
+      } else if ("sitting".equals(k) && entity instanceof EntityWolf wolf) {
+        wolf.setWolfSitting(Integer.parseInt(v) != 0);
+      } else if ("angry".equals(k) && entity instanceof EntityWolf wolf) {
+        wolf.setWolfAngry(Integer.parseInt(v) != 0);
+      } else if ("hurt".equals(k) && entity instanceof EntityLiving living) {
+        living.hurtTime = Integer.parseInt(v);
+        living.maxHurtTime = 10;
+      } else if ("death".equals(k) && entity instanceof EntityLiving living) {
+        living.deathTime = Integer.parseInt(v);
+      } else if ("powered".equals(k) && entity instanceof EntityCreeper creeper) {
+        creeper.getDataWatcher().updateObject(17, Byte.valueOf((byte) Integer.parseInt(v)));
+      } else if ("ignited".equals(k) && entity instanceof EntityCreeper creeper) {
+        int t = Integer.parseInt(v);
+        RenderReflect.setInt(creeper, EntityCreeper.class, "timeSinceIgnited", t);
+        RenderReflect.setInt(creeper, EntityCreeper.class, "lastActiveTime", t);
+      } else if ("flap".equals(k) && entity instanceof EntityChicken chicken) {
+        float angle = Float.parseFloat(v);
+        chicken.field_752_b = angle;
+        chicken.field_756_e = angle;
+        chicken.destPos = 1.0F;
+        chicken.field_757_d = 1.0F;
+      } else if ("swing".equals(k) && entity instanceof EntityLiving living) {
+        String[] pair = v.split("/");
+        living.field_703_S = Float.parseFloat(pair[0]);
+        float amp = pair.length > 1 ? Float.parseFloat(pair[1]) : 0.8F;
+        living.field_704_R = amp;
+        living.field_705_Q = amp;
       }
     }
   }
