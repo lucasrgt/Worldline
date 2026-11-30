@@ -75,6 +75,7 @@ public final class RenderScene {
   public String chatInput = "";
   public String recordMessage = "";
   public String statsTab = "general";
+  public int achievementToast = -1;
   public String renameFolder = "";
   public String[] editSignLines = new String[] {"Worldline", "Beta 1.7.3", "Render Oracle", ""};
   public int furnaceBurn = 0;

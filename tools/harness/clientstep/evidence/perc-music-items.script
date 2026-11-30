@@ -1,0 +1,118 @@
+client-script 1
+# Perception (trace 4): note blocks on all five instrument bases and a held-click pitch sweep,
+# pistons, jukebox records, TNT fuse and explosion, menu click, music timer, bow, arrows,
+# snowballs, eggs, item pickup, eating, and the footstep and snowshovel particle names.
+seed 17320111201
+world flat
+render frames
+trace 4
+rand-seed 601
+dist-seed 602
+math-seed 603
+entity-seed 604
+container-seed 605
+display-seed 606
+difficulty 1
+ticks 580
+digest-every 100
+entity-radius 16
+@ 0 fill -12 22 -6 12 23 20 1 0
+@ 0 fill -12 24 -6 12 32 20 0 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 0
+@ 0 music 30                           # music timer reaches 0 at tick 31
+# Note block at eye level; the base block decides the instrument (TileEntityNote.triggerNote).
+@ 0 set 0 24 2 1 0                     # stone -> note.bd
+@ 0 set 0 25 2 25 0
+@ 0 item 0 24 0 280 1 0                # stick at the player's feet -> pickup pop and EntityPickupFX
+@ 4 mouse 1 down
+@ 5 mouse 1 up
+@ 8 mouse 1 down
+@ 9 mouse 1 up
+@ 16 set 0 24 2 12 0                   # sand -> note.snare
+@ 20 mouse 1 down
+@ 21 mouse 1 up
+@ 24 mouse 1 down
+@ 25 mouse 1 up
+@ 28 set 0 24 2 20 0                   # glass -> note.hat
+@ 32 mouse 1 down
+@ 33 mouse 1 up
+@ 36 mouse 1 down
+@ 37 mouse 1 up
+@ 40 set 0 24 2 5 0                    # planks -> note.bassattack
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 48 mouse 1 down
+@ 49 mouse 1 up
+@ 52 set 0 24 2 3 0                    # dirt -> note.harp
+@ 56 mouse 1 down                      # held use repeats every 5 ticks: the harp sweeps all 25 pitches
+@ 185 mouse 1 up
+# Pistons and sticky pistons pushed by a redstone torch set beside them, then released.
+@ 187 set 4 24 4 33 1
+@ 187 set -4 24 4 29 1
+@ 191 set 5 24 4 76 5                  # tile.piston.out
+@ 191 set -5 24 4 76 5
+@ 201 set 5 24 4 0 0                   # tile.piston.in
+@ 201 set -5 24 4 0 0
+@ 211 set 5 24 4 76 5
+@ 221 set 5 24 4 0 0
+# Jukebox: insert record 13, eject, insert cat, eject (aux 1005, playStreaming).
+@ 225 set 0 25 2 84 0
+@ 225 set 0 24 2 1 0
+@ 225 give 0 2256 1 0
+@ 227 mouse 1 down
+@ 228 mouse 1 up
+@ 243 mouse 1 down                     # empty hand ejects -> playRecord(null)
+@ 244 mouse 1 up
+@ 249 give 0 2257 1 0
+@ 251 mouse 1 down
+@ 252 mouse 1 up
+@ 269 mouse 1 down
+@ 270 mouse 1 up
+@ 273 kill 16
+# TNT lit by a redstone torch: random.fuse, then random.explode with explode and smoke particles.
+@ 277 set 8 24 10 46 0
+@ 279 set 9 24 10 76 5
+# Pause menu: Escape, then the Back to Game button plays random.click through playSoundFX.
+@ 365 key escape down
+@ 366 key escape up
+@ 369 button 4
+# Bow: random.bow, the arrow hits a wall (random.drr), walking into it picks it up (random.pop).
+@ 375 set 0 25 2 0 0                   # jukebox removed
+@ 375 fill -3 24 7 3 27 7 1 0
+@ 375 tp 0.5 24 0.5
+@ 375 look 0 0
+@ 375 give 1 261 1 0
+@ 375 give 2 262 4 0
+@ 375 give 3 332 4 0
+@ 375 give 4 344 4 0
+@ 375 give 5 320 1 0
+@ 377 key h2 down
+@ 378 key h2 up
+@ 381 mouse 1 down
+@ 382 mouse 1 up
+@ 395 key forward down
+@ 411 key forward up
+# Snowball and egg thrown at the wall: random.bow and snowballpoof.
+@ 415 tp 0.5 24 0.5
+@ 415 look 0 0
+@ 417 key h4 down
+@ 418 key h4 up
+@ 421 mouse 1 down
+@ 422 mouse 1 up
+@ 427 key h5 down
+@ 428 key h5 up
+@ 431 mouse 1 down
+@ 432 mouse 1 up
+# Eating a porkchop: Beta 1.7.3 plays no sound for it.
+@ 445 health 10
+@ 445 key h6 down
+@ 446 key h6 up
+@ 449 mouse 1 down
+@ 450 mouse 1 up
+@ 455 health 20
+# Footstep and snowshovel: no vanilla code spawns them, so the particle op calls World.spawnParticle.
+@ 465 particle footstep 0.5 24.01 2.5 0 0 0
+@ 465 particle snowshovel 0.5 25 2.5 0 0.05 0
+@ 485 particle footstep 1.5 24.01 3.5 0 0 0
+@ 485 particle snowshovel 1.5 25 3.5 0.02 0.05 0

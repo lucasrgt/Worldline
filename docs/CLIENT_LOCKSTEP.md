@@ -83,7 +83,10 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepFlatWorld.java` | Flat-surface `ISaveHandler`/`IChunkLoader` boundary for `world flat` |
 | `driver/ClientstepFeel.java` | `client-trace 2` feel observations and `EffectRenderer` spy |
 | `driver/ClientstepAnim.java` | `client-trace 3` per-entity animation state writer |
-| `driver/ClientstepObserver.java` | The `client-trace 1` / `client-trace 2` / `client-trace 3` writer |
+| `driver/ClientstepPerception.java` | `client-trace 4` sound, particle and note-block events with their sources |
+| `driver/ClientstepStats.java` | `client-trace 5` stat counter changes, achievement unlocks and refused triggers |
+| `driver/ClientstepStatsFile.java` | `client-trace 5` stats files: the vanilla `StatsSyncher`, written and recorded |
+| `driver/ClientstepObserver.java` | The `client-trace 1` to `client-trace 5` writer |
 | `driver/ClientstepChunks.java` | Chunk, block and digest lines of the trace |
 | `driver/ClientstepRandom.java`, `ClientstepClock.java` | Seeded generators and the virtual clock |
 | `headless/org/lwjgl/**` | Worldline's LWJGL stand-ins (no natives, no window) |
@@ -124,8 +127,8 @@ It skips the display, GL state, `Keyboard/Mouse/Controllers.create`, `loadSoundS
 | `RenderEngine` | texture ids are 0, uploads and skin downloads are no-ops | `updateDynamicTextures` and every `TextureFX.onTick` still run (they draw `Math.random()`) |
 | `RenderGlobal` | `render frames`: the vanilla object from its own constructor, GL calls go to the stand-in. `render none`: allocated without its constructor, re-render marks are no-ops | `playSound`, `spawnParticle`, `func_28136_a` (aux events), `playRecord`, `obtainEntitySkin`, `updateClouds` are vanilla in both modes; `render none` keeps `Block.leaves.setGraphicsLevel(fancyGraphics)` from `loadRenderers` |
 | `LoadingScreenRenderer` | draws nothing | only draws |
-| `SoundManager` | records the names it is asked to play | vanilla never loads the sound system here, so its play methods return before touching state |
-| `StatFileWriter` | vanilla counters and achievements, no files or syncher thread | `readStat`/`hasAchievementUnlocked` are vanilla |
+| `SoundManager` | records the names it is asked to play (with `trace 4`, every call and its source) | vanilla never loads the sound system here, so its play methods return before touching state |
+| `StatFileWriter` | vanilla counters and achievements, no files or syncher thread; with `trace 5` the vanilla `StatsSyncher` writes the stats files, and its two threads run on the main thread | `readStat`/`hasAchievementUnlocked` are vanilla |
 | `ISaveHandler` (`world flat` only) | vanilla `SaveHandler`, except that missing surface chunks are built flat | dimension -1 is generated normally |
 
 The world is a real singleplayer world in `RUN_DIR/saves/world` (`SaveConverterMcRegion`,
@@ -191,8 +194,9 @@ keys: `seed` (world seed), `world` (`flat` or `generated`), `render` (`frames` o
 render modes), `rand-seed`, `dist-seed`,
 `math-seed`, `entity-seed`, `container-seed`, `display-seed`, `difficulty` (0..3),
 `ticks` (1..5999), `digest-every`, `entity-radius` (blocks around the player whose entities are
-traced). Optional key: `trace` (`1`, `2` or `3`, default `1`; `trace 2` opts into `client-trace 2`
-feel observations, `trace 3` adds per-entity animation state). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
+traced). Optional key: `trace` (`1` to `5`, default `1`; `trace 2` opts into `client-trace 2`
+feel observations, `trace 3` adds per-entity animation state, `trace 4` adds perception events,
+`trace 5` adds statistics, achievements and the stats files). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
 loaded and before tick 1. Block coordinates `x y z` are integers relative to the world spawn point
 (`World.getSpawnPoint()`, printed as `origin`).
 
@@ -223,6 +227,9 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `ambient N` | sets `World.soundCounter` (cave ambient countdown) directly |
 | `music N` | sets `SoundManager.ticksBeforeMusic` directly |
 | `egg N` | sets `EntityChicken.timeUntilNextEgg` on loaded chickens directly (initial timer is 6000..11999 ticks, above the 5999-tick script cap) |
+| `particle NAME x y z dx dy dz` | `World.spawnParticle` at doubles relative to the spawn point (for `footstep` and `snowshovel`, which no vanilla code spawns) |
+| `rejoin` | with the pause menu open: its "Save and quit to title" button through `GuiScreen.mouseClicked`, then the world selected again as `GuiSelectWorld` does, both before this tick's `runTick` |
+| `statfile` | `trace 5` only: the canonical text of every stats file after this tick |
 
 Attack and use target whatever `EntityRenderer.getMouseOver` finds along the player's look, so
 aiming is done with `look`/`turn` and the trace records the ray result. Riding a minecart or
@@ -366,6 +373,148 @@ are decimal ints and `0`/`1`:
     tent=<field_21083_i>:<field_21082_j>`.
   - **`EntityPig`:** `saddle=<getSaddled()>`.
 
+### Perception events (`client-trace 4`)
+
+Scripts with `trace 4` in their header emit `client-trace 4` (and append `trace=4` to `config`).
+`client-trace 4` keeps every `client-trace 3` line except two and adds perception events. Existing
+`client-trace 1`, `2` and `3` scripts and their frozen hashes are unchanged.
+
+- The per-tick counts that `client-trace 1` writes as `s NAME COUNT` and `x ID COUNT` are written
+  as `sc NAME COUNT` (sound requests) and `ax ID COUNT` (aux world events), so `s` and `x` have one
+  meaning per file. `f NAME COUNT` stays.
+- The `client-trace 2` `se` and `pf` lines are not written; `s` and `x` carry the same fields plus
+  the tick and the source or type.
+
+Perception lines come after the `a` lines, in the order the client made the calls. Floats and
+doubles are raw IEEE-754 bits in lowercase hex; `TICK` is `0` for setup.
+
+- **Sounds:** `s TICK SOURCE NAME x y z volume pitch` for every call that reaches `SoundManager`
+  (float bits; `-` for x y z of listener-relative sounds). Sources:
+  - `entity`: `World.playSoundAtEntity` is on the call stack (mob voices, steps, arrows, fuse);
+  - `world`: any other positional call (`World.playSoundEffect`, aux events, the dig and break
+    sounds `PlayerControllerSP` and `RenderGlobal` send directly, records);
+  - `ui`: `SoundManager.playSoundFX` (GUI button clicks, the portal trigger and travel sounds);
+  - `music`: a music selection by `playRandomMusicIfReady` (below).
+  Records are `stream:NAME` (`stream:13`, `stream:cat`) and a stopped stream is `stream:-`.
+  `RenderGlobal.playSound` drops sounds farther than 16 blocks (times the volume when the volume
+  is above 1) before they reach `SoundManager`; those calls are not written.
+- **Particles:** `x TICK NAME TYPE posX posY posZ motionX motionY motionZ`, one line per
+  `EntityFX` added to `EffectRenderer`, with the position and motion the constructor left (double
+  bits). `NAME` is the `RenderGlobal.spawnParticle` name, or `-` for a direct `addEffect` (rain,
+  digging, pickup). `TYPE` is the `EntityFX` class (`bubble`, `digging`, `explode`, `flame`,
+  `footstep`, `heart`, `lava`, `note`, `pickup`, `portal`, `rain`, `reddust`, `slime`, `smoke`,
+  `snowshovel`, `splash`). A `spawnParticle` request that created nothing (more than 16 blocks from
+  the camera, or an unknown name) is written with `TYPE` `-` and the requested position and motion.
+- **Note blocks:** `n TICK x y z INSTRUMENT PITCH` for every `BlockNote.playBlock` (absolute block
+  coordinates; `INSTRUMENT` is `harp`, `bd`, `snare`, `hat` or `bassattack`; `PITCH` is 0..24).
+  Both values come from the two calls vanilla makes there: the `note.INSTRUMENT` sound and the
+  `note` particle whose motionX is `PITCH / 24`.
+
+The source and the note-block test read the call stack through `StackWalker`. The markers they
+compare are `@m:` constants, so the official twin compares obfuscated names and descriptors and
+both twins write the same line. Nothing in this path changes game state or draws a random number.
+
+Music: vanilla `playRandomMusicIfReady` returns at once when the sound system is not loaded, which
+is always the case headless. As in `client-trace 2`, the driver runs the countdown of
+`ticksBeforeMusic` with the vanilla `SoundManager.rand` (seeded 0 by the rewriter) as if a music
+pool were installed and nothing were playing; when it reaches 0 the driver writes
+`s TICK music music:random - - - <musicVolume> 1.0` and the `snd music=` field shows the new delay
+(`12000 + rand.nextInt(12000)`). Which track would play, and the pause while a record or a track
+is still playing, are not observed.
+
+The `particle NAME x y z dx dy dz` input op calls `World.spawnParticle` with coordinates relative
+to the spawn point. It exists for `footstep` and `snowshovel`, which `RenderGlobal.spawnParticle`
+dispatches but no Beta 1.7.3 code spawns.
+
+#### Perception scripts
+
+| Script | What it plays |
+| --- | --- |
+| `perc-music-items` | note blocks on stone, sand, glass, planks and dirt plus a held-use harp sweep over all 25 pitches, pistons and sticky pistons, jukebox records 13 and cat with ejects, TNT lit by redstone (fuse, explosion), the pause-menu button click, the music timer, bow and arrow (shot, hit, pickup), snowball and egg throws, item pickup, eating, `footstep` and `snowshovel` through the `particle` op |
+| `perc-mobs` | pig, cow, chicken, sheep, zombie, skeleton, creeper, PigZombie, spider, wolves and a ghast idle in closed cells and then suffocate (idle, hurt, death, explode particles); chicken egg, wet wolf shake, wolf taming hearts, a tamed wolf below half health, a provoked PigZombie, an angry wolf, a ghast attack, slimes attacking the player |
+| `perc-world` | steps on ten floor materials, breaking ten materials with the right tools, a door, lever, button, pressure plate and chest, fire on netherrack, torches, redstone, a lava pool, flowing water, water meeting lava, an item in lava, a splash into deep water, rain, thunder and lightning, a Nether portal lit and travelled |
+
+Beta 1.7.3 plays no sound for opening or closing a chest and none for eating; both are in the
+scripts and their trace shows no `s` line for them.
+
+### Statistics and achievements (`client-trace 5`)
+
+Scripts with `trace 5` in their header emit `client-trace 5` (and append `trace=5` to `config`).
+`client-trace 5` keeps every `client-trace 4` line and adds statistics lines after the perception
+lines. Existing `client-trace 1` to `4` scripts and their frozen hashes are unchanged.
+
+- **Counters:** `st TICK ID OLD NEW NAME` for every `StatFileWriter.readStat`, in call order: the
+  stat id, the total before and after, and the translated stat name (which may contain spaces).
+  Every scalar `StatList` counter, the four item families (`stat.mineBlock`, `stat.craftItem`,
+  `stat.useItem`, `stat.breakItem`) and achievements go through it. `stat.playOneMinute` moves
+  every unpaused tick.
+- **Unlocks:** `au TICK ID NAME` after the `st` line of an achievement whose total was 0.
+- **Refused triggers:** `ar TICK ID PARENT SITE`. `EntityPlayerSP.addStat` ignores an achievement
+  whose parent is locked; nothing changes, so the line is read from the calls vanilla makes: a
+  locked answer from `hasAchievementUnlocked` inside `addStat` that is not followed by `readStat`
+  of the same achievement is the parent check. `PARENT` is the achievement asked about. `SITE` is
+  the vanilla method that triggered it, from the call stack: `pickup`
+  (`EntityItem.onCollideWithPlayer`), `craft` (`SlotCrafting.onPickupFromSlot`), `smelt`
+  (`SlotFurnace.onPickupFromSlot`), `kill` (`EntityPlayer.onKillEntity`), `pig` (`EntityPig.fall`)
+  or `rail` (`EntityPlayer.addMountedMovementStat`). `ID` is the child of `PARENT` triggered from
+  that site; for `craft` and `smelt` the one whose item has the `stat.craftItem` stat of the
+  crafted item `ItemStack.onCrafting` has just counted; `?` if no single child fits. A trigger
+  that keeps firing (`onARail` on every tick of a ride past 1000 blocks) writes a line each time.
+- **Stats files:** `sf TICK PATH SIZE SHA256` whenever a file in `RUN_DIR/stats/` changed (`-`
+  once it is gone), and `sfl PATH LINE` lines with its text after a `statfile` op and at
+  shutdown. After the last tick the driver calls `func_27175_b` and `syncStats`, as
+  `Minecraft.shutdownMinecraftApplet` does, and writes `shutdown` before those lines.
+
+The stats file. `StatFileWriter` keeps the stats in `DATA_DIR/stats/` (`Minecraft.getMinecraftDir()`,
+`~/.minecraft` for a real client, the run directory here). `StatsSyncher` names its files after
+the lowercased session name: `stats_<name>_unsent.dat` (this client's counts), `.dat` (the copy a
+stats server would send back, never written in singleplayer) and `.old` and `.tmp` for each.
+`syncStats` writes the whole in-memory map to `_unsent.tmp`, deletes `_unsent.old`, renames
+`_unsent.dat` to `_unsent.old` and `_unsent.tmp` to `_unsent.dat`. It is called from
+`displayGuiScreen` (every screen that opens or closes), `changeWorld` and shutdown. Besides,
+`func_27178_d` (every `runTick`) writes the same file whenever a stat has changed since boot and
+100 ticks have passed since its own last write, or since the syncher was built. The format is
+CRLF-separated text:
+
+```text
+{
+  "user":{
+    "name":"Worldline",
+    "sessionid":"local"
+  },
+  "stats-change":[
+    {"1000":1},
+    {"5242880":1}
+  ],
+  "checksum":"<MD5 hex>"
+}
+```
+
+The checksum is `BigInteger(1, MD5("local" + guid,value,guid,value,...)).toString(16)` (no leading
+zeros) over the entries in file order, where `guid` is the `AchievementMap` GUID of the stat id.
+Vanilla lists the entries in `HashMap` order of `StatBase` identity hashes. No two JVMs agree on
+that order, and the two twins do not either, so the trace never holds the raw bytes: each file is
+read back with the vanilla reader `StatFileWriter.func_27177_a` (which fails the run on a checksum
+mismatch) and written again with the vanilla writer `func_27185_a` with the entries in stat id
+order. `SIZE`, `SHA256` and the `sfl` text are of that canonical file. A reimplementation that
+sorts its entries by stat id must produce those bytes exactly.
+
+The two `StatsSyncher` threads never start: the receive thread the constructor starts (which
+finds no server copy) and the send thread of `func_27178_d` run on the main thread at the point
+vanilla starts them, so the periodic write lands on the tick vanilla schedules it.
+
+#### Statistics scripts
+
+| Script | What it plays |
+| --- | --- |
+| `stat-achievements` | the 15 achievements other than `onARail` in prerequisite order; first refused triggers for `mineWood`, `killCow`, `buildWorkBench`, `buildBetterPickaxe`, `makeBread`, `buildFurnace`, `killEnemy`, `flyPig`, `acquireIron` and `cookFish`; `openInventory` counted twice; crafting in the 2x2 and 3x3 grids, smelting, zombie kills, a pig fall; a `statfile` checkpoint |
+| `stat-rail` | the prerequisites of `onARail`, then a 1010-block minecart ride: refused on every tick past 1000 blocks, then, still seated at the far end, iron is smelted (`acquireIron`) and the cart relaunched (`onARail`) |
+| `stat-counters` | jumps, drops, a placed block, dirt dug by hand, stone dug with a pickaxe that breaks, ladder climbing, a fall, diving, swimming, a boat, a pig killed with a sword, a fish caught, `rejoin` (`leaveGame`, `loadWorld`, `startGame`), a `statfile` checkpoint, death by the player's own arrow (`playerKills`, `deaths`), respawn |
+
+`onARail` needs its own script: `EntityPlayer.addMountedMovementStat` compares the straight-line
+distance from where the ride started (`ChunkCoordinates.getSqDistanceTo` returns the square root)
+with 1000, so the ride is 1000 blocks long.
+
 ## Determinism hazards
 
 Each item was found in the decompiled client and is enforced or recorded by the driver. A
@@ -447,10 +596,16 @@ health, inventory and position, and then plays seeded or systematic input:
 | `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `2907d33d46aed24015b25b40a338ae4c98fd6e16588451d7f3b0dc5528cd86ea` |
 | `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `df9e1f8047ce43dc9d50d5695b3b3801fbb037dbe791d563bf5f553283dc2957` |
 | `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `912b011e6dc5af25b93d8c951d71e258abecb1b93046d9a6cd11ddfb85acc876` |
+| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `22cd29bcebb4521c03c6cc0f0fc147ce31b309a5984279369526a6f68f7daa9f` |
+| `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `98f380f3815649d6abc8937140a30d4bb374d6a77e9894245cadf92b2ac5cacc` |
+| `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `2d5d567ed7af1e2d02ea990d2c8aa0de74fb8cc8b9f708f24fee8aeda723d99e` |
+| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `5de30a4889f8ef63a4e1bf18f133b00501370a0740282406cfa8076326b0bd2f` |
+| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `3c5ce0dc1d50f67206773897367e3a4c09201de3325be8dfc9132d5c4aba3ddb` |
+| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `66b87ad9202e0ea9011879ec96d2a21eb11b349edb7fc3f8f7f3ecfc491de63f` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`
-leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 28
-scripts takes about 25 minutes with two game processes at a time.
+leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 34
+scripts takes about 35 minutes with two game processes at a time.
 
 ## Coverage
 
@@ -649,8 +804,14 @@ through `ClientstepBoundaries.Sound` and `ClientstepFeel.tickMusic`.
   at varying partial ticks, and so rebuilds renderers at a rate that depends on its speed.
 - Mouse look happens between ticks through `turn`.
 - No multiplayer: `WorldClient`, packets and `PlayerControllerMP` are never constructed.
-- Audio is observed as names in `client-trace 1` and full call parameters plus `ticksBeforeMusic`
-  countdown in `client-trace 2`; OpenAL is never loaded.
+- Audio is observed as names in `client-trace 1`, full call parameters plus the `ticksBeforeMusic`
+  countdown in `client-trace 2`, and with the call source in `client-trace 4`; OpenAL is never
+  loaded. What a call would sound like is not observed: the sound pools are empty headless, so the
+  file variant `SoundPool` would pick (`step.grass1`..`4`), the music track, OpenAL distance
+  attenuation and stream overlap (music waiting for a record) are outside the trace.
 - Block changes are per-tick differences; a cell changed and restored inside one tick is not
   shown.
+- Statistics are singleplayer: `stat.joinMultiplayer` (`NetClientHandler`) and the stats server
+  exchange (`stats_<name>.dat`) are never reached. The stats file is recorded in stat id order,
+  not in the identity-hash order the client writes.
 - `world flat` replaces only the surface generator; the Nether is generated by vanilla code.

@@ -42,6 +42,7 @@ final class ClientstepFeel {
     final List<String> spawned = new ArrayList<>();
     final boolean feel;
     String spawnTag;
+    ClientstepPerception perception;
 
     Effects(World world, RenderEngine engine, boolean feel) {
       super(world, engine);
@@ -51,7 +52,9 @@ final class ClientstepFeel {
     @Override
     public void addEffect(EntityFX fx) {
       super.addEffect(fx);
-      if (feel)
+      if (perception != null)
+        perception.added(spawnTag, fx);
+      else if (feel)
         spawned.add("pf " + (spawnTag != null ? spawnTag : fxType(fx)) + " "
             + ClientstepObserver.bits(fx.posX) + " " + ClientstepObserver.bits(fx.posY) + " "
             + ClientstepObserver.bits(fx.posZ) + " " + ClientstepObserver.bits(fx.motionX) + " "
@@ -65,22 +68,25 @@ final class ClientstepFeel {
         + ClientstepObserver.bits(pitch);
   }
 
-  /** Mirrors SoundManager.playRandomMusicIfReady countdown without loading OpenAL. */
-  static void tickMusic(SoundManager manager, GameSettings settings, List<String> detailed) {
+  /**
+   * Mirrors the SoundManager.playRandomMusicIfReady countdown without loading OpenAL, as if the
+   * music pool were installed and nothing were playing; true when a track would be selected.
+   */
+  static boolean tickMusic(SoundManager manager, GameSettings settings) {
     if (settings == null || settings.musicVolume == 0.0F)
-      return;
+      return false;
     int ticks = (Integer) ClientstepReflect.get(manager, SoundManager.class,
         "@f:net/minecraft/src/SoundManager:ticksBeforeMusic", int.class);
     if (ticks > 0) {
       ClientstepReflect.set(manager, SoundManager.class,
           "@f:net/minecraft/src/SoundManager:ticksBeforeMusic", int.class, ticks - 1);
-      return;
+      return false;
     }
     Random rand = (Random) ClientstepReflect.get(manager, SoundManager.class,
         "@f:net/minecraft/src/SoundManager:rand", Random.class);
     ClientstepReflect.set(manager, SoundManager.class,
         "@f:net/minecraft/src/SoundManager:ticksBeforeMusic", int.class, rand.nextInt(12000) + 12000);
-    detailed.add(soundEvent("music:random", 0F, 0F, 0F, settings.musicVolume, 1.0F));
+    return true;
   }
 
   void observe(ClientstepObserver out) throws IOException {

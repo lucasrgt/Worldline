@@ -11,8 +11,8 @@ The render & GUI oracle executes the real Minecraft Beta 1.7.3 client renderer a
 strictly offscreen on software Mesa `llvmpipe` with no visible window, no X11 or Wayland display
 connection, no wall clock, no background network or audio threads, and deterministically seeded
 randomness. It freezes raw framebuffer SHA-256 digests and perceptual-tolerant image statistics
-across **83 canonical scenes**: **67 still scenes** (`render-scene 1` / `render-evidence 1`; 19
-baseline scenes plus 48 coverage scenes) covering Overworld & Nether terrain, the Beta 1.7.3 video
+across **84 canonical scenes**: **68 still scenes** (`render-scene 1` / `render-evidence 1`; 19
+baseline scenes plus 49 coverage scenes) covering Overworld & Nether terrain, the Beta 1.7.3 video
 options matrix, entity angle and hurt-effect closeups, first-person arm/item and F5 third-person
 views, block render-type closeups, every reachable `GuiScreen` subclass, container hover tooltips,
 and a first-party procedural texture pack, plus **16 multi-tick animation sequences**
@@ -118,8 +118,8 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
 | `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate` |
-| `tools/harness/render/scenes/` | Committed scene scripts: 67 `render-scene 1` stills + 16 `render-scene 2` animation sequences (83 files) |
-| `tools/harness/render/evidence/` | Committed evidence: 67 `render-evidence 1` stills + 16 `render-evidence 2` sequences (83 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `tools/harness/render/scenes/` | Committed scene scripts: 68 `render-scene 1` stills + 16 `render-scene 2` animation sequences (84 files) |
+| `tools/harness/render/evidence/` | Committed evidence: 68 `render-evidence 1` stills + 16 `render-evidence 2` sequences (84 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
@@ -151,6 +151,7 @@ sequence).
 | `chest-item` / `furnace-item` / `craft-item` / `dispenser-item` | Container slot contents; `furnace-state burn currentBurn cook` |
 | `chat-msg` / `chat-input` / `record-msg` | In-game chat history, chat input text, and jukebox now-playing banner |
 | `last-server` / `stats-tab` / `rename-folder` / `edit-sign` / `seed-save` | Deterministic GUI screen state setup |
+| `achievement-toast` | `AchievementList.achievementList` index: `GuiAchievement.queueTakenAchievement`, the virtual clock moved 1500 ms (the toast is fully shown from 375 to 2625 ms of its 3 s), and `updateAchievementWindow` after the frame, as `Minecraft.run` calls it |
 | `fill` / `block` / `sign` / `spawner` | World block, sign text, and mob spawner edits |
 | `mob` | `type x y z yaw [k=v,...]` (`color`, `sheared`, `size`, `saddle`, `tamed`, `sitting`, `angry`, `hurt`, `death`, `powered`, `ignited`, `flap`, `swing`, `jump_delay`, `owner`, `health`, `airborne`) |
 | `drop` / `minecart` / `boat` / `arrow` / `painting` | Non-mob entity showcase directives |
@@ -415,6 +416,7 @@ All 19 original baseline hashes remain unchanged; all 48 added scenes match 4/4 
 | `block-closeup-doors-beds-rails` | Blocks (wood/iron doors, beds, curved/sloped/powered rails) | `409920` | `fe19fe2fb4fec2a6ca4667688bbdfd1cd5f40053d53768c7637508ebd4c3b88a` |
 | `block-closeup-fluids-fire-portal` | Blocks (flowing water & lava, fire, Nether portal) | `409920` | `6b146ed7147ce3a326573dca1b408dfd91201addce57cbcf01320c5823c08d2d` |
 | `hud-overlays` | HUD (pumpkin blur, portal overlay, low health, chat, record) | `406716` | `7b366c63eb76d3a9f5fc3370e80ba8e22c4c3b7433937dd71d2b0f7fb203a4d2` |
+| `hud-achievement-toast` | HUD (`GuiAchievement` toast, `flyPig`, fully shown) | `406160` | `7a5b9a141821555bdbff69c2792ca0c13cd7a962241e079adfdd34d5f223c82a` |
 | `gui-video-settings` | GUI (`GuiVideoSettings`) | `397424` | `97b8962239aac3fae29255dc1651ffced474829fcf02f8c93fe944feca2819e4` |
 | `gui-controls` | GUI (`GuiControls`) | `401136` | `3ca9147c6f62054fcb636d934eaffeef4ac285dcb28bd11d1542049adad9b41b` |
 | `gui-texture-packs` | GUI (`GuiTexturePacks` + procedural pack) | `387828` | `6ffb519d9d0a8e840c6bc9106e8c257b66d7d4d830d08fcaac49d12e9834f0f5` |

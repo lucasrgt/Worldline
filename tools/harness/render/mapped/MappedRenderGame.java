@@ -3,6 +3,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.src.Achievement;
+import net.minecraft.src.AchievementList;
 import net.minecraft.src.Block;
 import net.minecraft.src.ColorizerFoliage;
 import net.minecraft.src.ColorizerGrass;
@@ -148,8 +150,18 @@ final class MappedRenderGame implements RenderGame {
 
   @Override
   public void renderFrame(RenderScene scene) {
+    if (scene.achievementToast >= 0) { // queued 1500 ms before the frame, in the middle of its 3 s
+      mc.guiAchievement.queueTakenAchievement(
+          (Achievement) AchievementList.achievementList.get(scene.achievementToast));
+      for (int tick = 0; tick < 30; tick++) {
+        RenderClock.advanceTick();
+      }
+    }
     prepareRender(scene);
     mc.entityRenderer.updateCameraAndRender(scene.partialTicks);
+    if (scene.achievementToast >= 0) { // Minecraft.run draws the toast after the frame
+      mc.guiAchievement.updateAchievementWindow();
+    }
   }
 
   @Override

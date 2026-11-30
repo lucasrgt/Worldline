@@ -1,0 +1,184 @@
+client-script 1
+# Statistics (trace 5): every scalar StatList counter a singleplayer client moves (jumps, drops,
+# walking, climbing, falling, diving, swimming, boat, damage, kills, fishing, a self-shot arrow
+# death, leaving and loading the world) and the mined, used and broken item families.
+seed 17320111204
+world flat
+render frames
+trace 5
+rand-seed 731
+dist-seed 732
+math-seed 733
+entity-seed 734
+container-seed 735
+display-seed 736
+difficulty 1
+ticks 1953
+digest-every 500
+entity-radius 12
+@ 0 fill -12 23 -12 16 23 12 1 0
+@ 0 fill -12 24 -12 16 31 12 0 0
+@ 0 fill 6 19 -6 14 19 6 1 0           # pool bottom
+@ 0 fill 6 20 -6 14 23 6 9 0           # a 4-deep pool east of the player
+@ 0 fill -1 24 -6 1 29 -6 1 0          # a wall north of the player
+@ 0 fill 0 24 -5 0 28 -5 65 3          # five ladders on it
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 35
+@ 0 give 0 4 16 0
+@ 0 give 2 270 1 59
+@ 0 give 4 261 1 0
+@ 0 give 5 262 16 0
+@ 0 give 6 346 1 0
+@ 0 give 7 333 1 0
+@ 0 give 8 276 1 0
+# jumps, drops, a placed block
+@ 5 key jump down                      # jump
+@ 6 key jump up
+@ 18 key jump down                     # jump
+@ 19 key jump up
+@ 31 key jump down                     # jump
+@ 32 key jump up
+@ 44 key h1 down
+@ 45 key h1 up
+@ 48 key drop down                     # drop one cobblestone
+@ 49 key drop up
+@ 52 key drop down
+@ 53 key drop up
+@ 56 look 180 60
+@ 57 mouse 1 down                      # place cobblestone on the floor behind: useItem
+@ 58 mouse 1 up
+# mining: dirt by hand, stone with a wooden pickaxe one use from breaking
+@ 61 set 0 24 2 3 0
+@ 61 look 0 35
+@ 61 key h2 down                       # empty hand
+@ 62 key h2 up
+@ 65 mouse 0 down                      # dig the dirt: mineBlock
+@ 95 mouse 0 up
+@ 98 set 0 24 2 1 0
+@ 98 key h3 down                       # wooden pickaxe at damage 59
+@ 99 key h3 up
+@ 102 mouse 0 down                     # dig the stone: mineBlock, useItem, then breakItem
+@ 147 mouse 0 up
+# climbing and falling
+@ 150 tp 0.5 24 -3.5
+@ 150 look 180 0
+@ 152 key forward down                 # walk into the ladders and climb
+@ 197 key forward up
+@ 199 tp 0.5 29 0.5                    # five blocks up: a fall with damage
+# diving and swimming
+@ 229 tp 9.5 20 0.5                    # under water
+@ 229 look -90 0
+@ 231 key forward down                 # dive east
+@ 256 key forward up
+@ 258 look 90 0
+@ 258 key jump down
+@ 258 key forward down                 # rise and swim west at the surface
+@ 298 key forward up
+@ 300 key jump up
+# boat
+@ 305 tp 5.5 24 0.5
+@ 305 look -90 45
+@ 305 key h8 down
+@ 306 key h8 up
+@ 311 mouse 1 down                     # place the boat
+@ 312 mouse 1 up
+@ 319 mouse 1 down                     # board it
+@ 320 mouse 1 up
+@ 323 key forward down                 # row east
+@ 363 key forward up
+@ 365 look -90 89
+@ 366 mouse 1 down                     # leave the boat
+@ 367 mouse 1 up
+@ 370 kill 8
+# a mob kill
+@ 374 tp 0.5 24 0.5
+@ 374 look 0 20
+@ 374 key h9 down
+@ 375 key h9 up
+@ 378 spawn Pig 0 24 2
+@ 382 mouse 0 down                     # a diamond sword: damageDealt, mobKills
+@ 383 mouse 0 up
+@ 416 kill 8
+# fishing
+@ 416 tp 5.5 24 0.5
+@ 416 look -90 30
+@ 416 key h7 down
+@ 417 key h7 up
+@ 422 mouse 1 down                     # cast
+@ 423 mouse 1 up
+@ 1634 mouse 1 down                    # reel in while the fish bites: fishCaught
+@ 1635 mouse 1 up
+# leave the world and load it again
+@ 1678 tp 0.5 24 0.5
+@ 1678 key escape down                 # pause menu
+@ 1679 key escape up
+@ 1682 rejoin                          # Save and quit to title, then the world again: leaveGame, loadWorld, startGame
+@ 1692 statfile                        # checkpoint: the stats files after this tick
+# death by the player's own arrow
+@ 1697 look 0 -90
+@ 1697 health 1
+@ 1697 key h5 down
+@ 1698 key h5 up
+@ 1701 mouse 1 down                    # arrows straight up; one comes down on the player
+@ 1702 mouse 1 up
+@ 1705 mouse 1 down
+@ 1706 mouse 1 up
+@ 1709 mouse 1 down
+@ 1710 mouse 1 up
+@ 1713 mouse 1 down
+@ 1714 mouse 1 up
+@ 1717 mouse 1 down
+@ 1718 mouse 1 up
+@ 1721 mouse 1 down
+@ 1722 mouse 1 up
+@ 1725 mouse 1 down
+@ 1726 mouse 1 up
+@ 1729 mouse 1 down
+@ 1730 mouse 1 up
+@ 1733 mouse 1 down
+@ 1734 mouse 1 up
+@ 1737 mouse 1 down
+@ 1738 mouse 1 up
+@ 1741 mouse 1 down
+@ 1742 mouse 1 up
+@ 1745 mouse 1 down
+@ 1746 mouse 1 up
+@ 1749 mouse 1 down
+@ 1750 mouse 1 up
+@ 1753 mouse 1 down
+@ 1754 mouse 1 up
+@ 1757 mouse 1 down
+@ 1758 mouse 1 up
+@ 1761 mouse 1 down
+@ 1762 mouse 1 up
+@ 1765 mouse 1 down
+@ 1766 mouse 1 up
+@ 1769 mouse 1 down
+@ 1770 mouse 1 up
+@ 1773 mouse 1 down
+@ 1774 mouse 1 up
+@ 1777 mouse 1 down
+@ 1778 mouse 1 up
+@ 1781 mouse 1 down
+@ 1782 mouse 1 up
+@ 1785 mouse 1 down
+@ 1786 mouse 1 up
+@ 1789 mouse 1 down
+@ 1790 mouse 1 up
+@ 1793 mouse 1 down
+@ 1794 mouse 1 up
+@ 1797 mouse 1 down
+@ 1798 mouse 1 up
+@ 1801 mouse 1 down
+@ 1802 mouse 1 up
+@ 1805 mouse 1 down
+@ 1806 mouse 1 up
+@ 1809 mouse 1 down
+@ 1810 mouse 1 up
+@ 1813 mouse 1 down
+@ 1814 mouse 1 up
+@ 1817 mouse 1 down
+@ 1818 mouse 1 up
+@ 1891 respawn
+@ 1921 key forward down                # walk
+@ 1941 key forward up

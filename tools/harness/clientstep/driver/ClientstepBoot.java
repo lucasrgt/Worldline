@@ -10,7 +10,8 @@ final class ClientstepBoot {
 
   /** Minecraft.startGame without the window, GL setup, audio, resource download and menus. */
   static ClientstepFeel.Effects boot(net.minecraft.client.Minecraft mc, ClientstepScript script,
-      File directory, ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder) {
+      File directory, ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder,
+      ClientstepStats stats) {
     mc.session = new Session("Worldline", "-");
     ClientstepReflect.set(mc, net.minecraft.client.Minecraft.class, "@f:net/minecraft/client/Minecraft:mcDataDir",
         directory);
@@ -24,7 +25,7 @@ final class ClientstepBoot {
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
     mc.fontRenderer = new FontRenderer(mc.gameSettings, "/font/default.png", mc.renderEngine);
     mc.entityRenderer = new EntityRenderer(mc);
-    mc.statFileWriter = ClientstepBoundaries.Stats.create();
+    mc.statFileWriter = ClientstepBoundaries.Stats.create(stats, mc.session);
     AchievementList.openInventory.setStatStringFormatter(new StatStringFormatKeyInv(mc));
     mc.mouseHelper = new MouseHelper(new java.awt.Component() {
       private static final long serialVersionUID = 1L;

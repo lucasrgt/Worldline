@@ -146,11 +146,15 @@ final class ClientstepBoundaries {
         super.spawnParticle(name, x, y, z, dx, dy, dz);
         return;
       }
+      if (effects.perception != null)
+        effects.perception.request(name, x, y, z, dx, dy, dz);
       effects.spawnTag = name;
       try {
         super.spawnParticle(name, x, y, z, dx, dy, dz);
       } finally {
         effects.spawnTag = null;
+        if (effects.perception != null)
+          effects.perception.requestDone();
       }
     }
   }
@@ -192,6 +196,7 @@ final class ClientstepBoundaries {
     final List<String> detailed = new ArrayList<>();
     private boolean feel;
     private GameSettings settings;
+    ClientstepPerception perception;
 
     void enableFeel(GameSettings options) {
       feel = true;
@@ -212,8 +217,12 @@ final class ClientstepBoundaries {
 
     @Override
     public void playRandomMusicIfReady() {
-      if (feel)
-        ClientstepFeel.tickMusic(this, settings, detailed);
+      if (!feel || !ClientstepFeel.tickMusic(this, settings))
+        return;
+      if (perception != null)
+        perception.relative("music", "music:random", settings.musicVolume, 1.0F);
+      else
+        detailed.add(ClientstepFeel.soundEvent("music:random", 0F, 0F, 0F, settings.musicVolume, 1.0F));
     }
 
     @Override
@@ -222,9 +231,11 @@ final class ClientstepBoundaries {
 
     @Override
     public void playStreaming(String name, float x, float y, float z, float volume, float pitch) {
+      if (perception != null)
+        perception.positional("stream:" + (name == null ? "-" : name), x, y, z, volume, pitch);
       if (name != null) {
         count("stream:" + name);
-        if (feel)
+        if (feel && perception == null)
           detailed.add(ClientstepFeel.soundEvent("stream:" + name, x, y, z, volume, pitch));
       }
     }
@@ -232,14 +243,18 @@ final class ClientstepBoundaries {
     @Override
     public void playSound(String name, float x, float y, float z, float volume, float pitch) {
       count(name);
-      if (feel)
+      if (perception != null)
+        perception.positional(name, x, y, z, volume, pitch);
+      else if (feel)
         detailed.add(ClientstepFeel.soundEvent(name, x, y, z, volume, pitch));
     }
 
     @Override
     public void playSoundFX(String name, float volume, float pitch) {
       count("fx:" + name);
-      if (feel)
+      if (perception != null)
+        perception.relative("ui", name, volume, pitch);
+      else if (feel)
         detailed.add(ClientstepFeel.soundEvent("fx:" + name, 0F, 0F, 0F, volume, pitch));
     }
 
@@ -248,19 +263,47 @@ final class ClientstepBoundaries {
     }
   }
 
-  /** StatFileWriter with vanilla in-memory counters and achievements but no files or syncher. */
+  /**
+   * StatFileWriter with vanilla in-memory counters and achievements. Below {@code trace 5} it has no
+   * files and no syncher; with {@code trace 5} ClientstepStatsFile gives it the vanilla StatsSyncher
+   * and every counter change and locked achievement answer is reported to ClientstepStats.
+   */
   static final class Stats extends StatFileWriter {
+    private ClientstepStats observer;
+
     private Stats() {
       super(null, (File) null);
     }
 
-    static Stats create() {
+    static Stats create(ClientstepStats observer, Session session) {
       Stats stats = ClientstepReflect.allocate(Stats.class);
       ClientstepReflect.set(stats, StatFileWriter.class, "@f:net/minecraft/src/StatFileWriter:field_25101_b",
           new HashMap<Object, Object>());
       ClientstepReflect.set(stats, StatFileWriter.class, "@f:net/minecraft/src/StatFileWriter:field_25102_a",
           new HashMap<Object, Object>());
+      if (observer != null)
+        observer.file.attach(stats, session);
+      stats.observer = observer;
       return stats;
+    }
+
+    @Override
+    public void readStat(StatBase stat, int amount) {
+      if (observer == null) {
+        super.readStat(stat, amount);
+        return;
+      }
+      int old = writeStat(stat);
+      super.readStat(stat, amount);
+      observer.changed(stat, old, writeStat(stat));
+    }
+
+    @Override
+    public boolean hasAchievementUnlocked(Achievement achievement) {
+      boolean unlocked = super.hasAchievementUnlocked(achievement);
+      if (observer != null)
+        observer.queried(achievement, unlocked);
+      return unlocked;
     }
 
     @Override
@@ -269,10 +312,14 @@ final class ClientstepBoundaries {
 
     @Override
     public void syncStats() {
+      if (observer != null)
+        super.syncStats();
     }
 
     @Override
     public void func_27178_d() {
+      if (observer != null)
+        observer.file.periodic(this);
     }
   }
 
@@ -280,6 +327,7 @@ final class ClientstepBoundaries {
   static final class Recorder implements IWorldAccess {
     final Map<String, Integer> particles = new LinkedHashMap<>();
     final Map<String, Integer> aux = new LinkedHashMap<>();
+    ClientstepPerception perception;
 
     public void markBlockAndNeighborsNeedsUpdate(int x, int y, int z) {
     }
@@ -288,10 +336,14 @@ final class ClientstepBoundaries {
     }
 
     public void playSound(String name, double x, double y, double z, float volume, float pitch) {
+      if (perception != null)
+        perception.worldSound(name);
     }
 
     public void spawnParticle(String name, double x, double y, double z, double dx, double dy, double dz) {
       particles.merge(name, 1, Integer::sum);
+      if (perception != null)
+        perception.worldParticle(name, x, y, z, dx);
     }
 
     public void obtainEntitySkin(Entity entity) {

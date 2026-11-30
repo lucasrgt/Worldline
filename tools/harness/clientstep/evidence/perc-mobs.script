@@ -1,0 +1,174 @@
+client-script 1
+# Perception (trace 4): every mob voice. Mobs idle in closed stone cells, then the cells are
+# filled so they suffocate (hurt every 10 ticks, then death and explode particles). A tamed wolf
+# is hurt below half health so it whines; a PigZombie is provoked; slimes attack the player.
+seed 17320111202
+world flat
+render frames
+trace 4
+rand-seed 611
+dist-seed 612
+math-seed 613
+entity-seed 634
+container-seed 615
+display-seed 616
+difficulty 1
+ticks 1000
+digest-every 100
+entity-radius 20
+@ 0 fill -16 22 -16 16 23 16 1 0
+@ 0 fill -16 24 -16 16 32 16 0 0
+@ 0 time 6000
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 22
+# One closed 1x1x2 stone cell per mob, a 2x2 cell for the spider and a 5x6x5 one for the ghast.
+@ 0 fill 5 24 -7 7 26 -5 1 0
+@ 0 fill 6 24 -6 6 25 -6 0 0
+@ 0 fill 5 24 -4 7 26 -2 1 0
+@ 0 fill 6 24 -3 6 25 -3 0 0
+@ 0 fill 5 24 -1 7 26 1 1 0
+@ 0 fill 6 24 0 6 25 0 0 0
+@ 0 fill 5 24 2 7 26 4 1 0
+@ 0 fill 6 24 3 6 25 3 0 0
+@ 0 fill 5 24 5 7 26 7 1 0
+@ 0 fill 6 24 6 6 25 6 0 0
+@ 0 fill -7 24 -7 -5 26 -5 1 0
+@ 0 fill -6 24 -6 -6 25 -6 0 0
+@ 0 fill -7 24 -4 -5 26 -2 1 0
+@ 0 fill -6 24 -3 -6 25 -3 0 0
+@ 0 fill -7 24 -1 -5 26 1 1 0
+@ 0 fill -6 24 0 -6 25 0 0 0
+@ 0 fill -7 24 2 -5 26 4 1 0
+@ 0 fill -6 24 3 -6 25 3 0 0
+@ 0 fill -7 24 5 -5 26 7 1 0
+@ 0 fill -6 24 6 -6 25 6 0 0
+@ 0 fill 9 23 -1 12 25 2 1 0
+@ 0 fill 10 24 0 11 24 1 0 0
+@ 0 fill -3 23 9 3 30 15 1 0
+@ 0 fill -2 24 10 2 29 14 0 0
+# Taming pen in front of the player: bones until tamed (heart or smoke particles).
+@ 0 fill -1 24 1 1 25 1 85 0
+@ 0 fill -1 24 4 1 25 4 85 0
+@ 0 fill -1 24 1 -1 25 4 85 0
+@ 0 fill 1 24 1 1 25 4 85 0
+@ 0 set 0 24 1 0 0
+@ 0 set 0 25 1 0 0
+@ 0 give 0 352 16 0
+@ 0 give 1 276 1 0
+@ 1 spawn Pig 6 24 -6
+@ 1 spawn Cow 6 24 -3
+@ 1 spawn Chicken 6 24 0
+@ 1 spawn Sheep 6 24 3
+@ 1 spawn Wolf 6 24 6
+@ 1 spawn Zombie -6 24 -6
+@ 1 spawn Skeleton -6 24 -3
+@ 1 spawn Creeper -6 24 0
+@ 1 spawn PigZombie -6 24 3
+@ 1 spawn Wolf -6 24 6
+@ 1 spawn Spider 10 24 0
+@ 1 spawn Ghast 0 25 12
+@ 2 spawn Wolf 0 24 2
+@ 20 mouse 1 down
+@ 21 mouse 1 up
+@ 24 mouse 1 down
+@ 25 mouse 1 up
+@ 28 mouse 1 down
+@ 29 mouse 1 up
+@ 32 mouse 1 down
+@ 33 mouse 1 up
+@ 36 mouse 1 down
+@ 37 mouse 1 up
+@ 40 mouse 1 down
+@ 41 mouse 1 up
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 48 mouse 1 down
+@ 49 mouse 1 up
+@ 4 fill 6 24 6 6 25 6 9 0   # the wolf in cell (6, 6) gets wet
+@ 50 egg 3   # the caged chicken lays an egg: mob.chickenplop
+@ 60 fill 6 24 6 6 25 6 0 0   # drained: the wet wolf shakes (mob.wolf.shake)
+# Owner hits the tamed wolf: sword (20 -> 10), then fist (10 -> 9); later idle sounds may whine.
+# No kill op runs after this, so the tamed wolf follows the player to the end.
+@ 60 key h2 down
+@ 61 key h2 up
+@ 64 mouse 0 down
+@ 65 mouse 0 up
+@ 80 key h3 down
+@ 81 key h3 up
+@ 84 mouse 0 down
+@ 85 mouse 0 up
+# Fill every cell: suffocation hurts each mob every 10 ticks until it dies.
+@ 330 fill 6 24 -6 6 25 -6 1 0   # Pig
+@ 330 fill 6 24 -3 6 25 -3 1 0   # Cow
+@ 330 fill 6 24 0 6 25 0 1 0   # Chicken
+@ 330 fill 6 24 3 6 25 3 1 0   # Sheep
+@ 330 fill 6 24 6 6 25 6 1 0   # Wolf
+@ 330 fill -6 24 -6 -6 25 -6 1 0   # Zombie
+@ 330 fill -6 24 -3 -6 25 -3 1 0   # Skeleton
+@ 330 fill -6 24 0 -6 25 0 1 0   # Creeper
+@ 330 fill -6 24 3 -6 25 3 1 0   # PigZombie
+@ 330 fill -6 24 6 -6 25 6 1 0   # Wolf
+@ 330 fill 10 24 0 11 24 1 1 0   # Spider
+@ 330 fill -2 24 10 2 29 14 1 0   # Ghast
+# Provoke a PigZombie in a pen behind the arena: zpigangry, zpighurt, zpigdeath.
+@ 560 fill -1 24 -13 1 25 -13 85 0
+@ 560 fill -1 24 -16 1 25 -16 85 0
+@ 560 fill -1 24 -16 -1 25 -13 85 0
+@ 560 fill 1 24 -16 1 25 -13 85 0
+@ 560 set 0 24 -13 0 0
+@ 560 set 0 25 -13 0 0
+@ 560 tp 0.5 24 -11.5
+@ 560 look 180 22
+@ 560 health 20
+@ 562 spawn PigZombie 0 24 -14
+@ 566 key h3 down                      # fists: four hits keep it alive and angry
+@ 567 key h3 up
+@ 570 mouse 0 down
+@ 571 mouse 0 up
+@ 584 mouse 0 down
+@ 585 mouse 0 up
+@ 598 mouse 0 down
+@ 599 mouse 0 up
+@ 600 health 20
+@ 612 mouse 0 down
+@ 613 mouse 0 up
+@ 630 health 20
+# A wild wolf punched once turns angry: its idle sound is mob.wolf.growl.
+@ 660 fill -1 24 -16 1 25 -13 0 0
+@ 660 fill -1 24 -13 1 25 -13 85 0
+@ 660 fill -1 24 -16 1 25 -16 85 0
+@ 660 fill -1 24 -16 -1 25 -13 85 0
+@ 660 fill 1 24 -16 1 25 -13 85 0
+@ 660 set 0 24 -13 0 0
+@ 660 set 0 25 -13 0 0
+@ 660 tp 0.5 24 -11.5
+@ 660 look 180 22
+@ 660 health 20
+@ 662 spawn Wolf 0 24 -14
+@ 663 key h3 down
+@ 664 key h3 up
+@ 665 mouse 0 down
+@ 666 mouse 0 up
+@ 700 health 20
+@ 730 health 20
+# A ghast in the open sees the player: mob.ghast.charge, mob.ghast.fireball, then the explosion.
+@ 760 fill -1 24 -16 1 25 -13 0 0
+@ 760 tp 0.5 24 -11.5
+@ 760 look 180 -10
+@ 760 health 20
+@ 762 spawn Ghast 0 28 -24
+@ 800 health 20
+@ 830 health 20
+@ 860 health 20
+# Slimes hop to the player; one of size 2 or 4 touching it plays mob.slimeattack.
+@ 860 fill -1 24 -16 1 25 -13 0 0
+@ 860 tp 0.5 24 -11.5
+@ 860 health 20
+@ 862 spawn Slime 3 24 -14
+@ 862 spawn Slime -3 24 -14
+@ 862 spawn Slime 3 24 -16
+@ 862 spawn Slime -3 24 -16
+@ 890 health 20
+@ 920 health 20
+@ 950 health 20
+@ 980 health 20
