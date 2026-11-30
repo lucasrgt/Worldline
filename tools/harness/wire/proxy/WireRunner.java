@@ -54,6 +54,7 @@ public final class WireRunner {
   private void run(String mode, String serverSpec, String clientSpec, Path recordOut)
       throws Exception {
     WireCodecSelfTest.run();
+    WireCodec29SelfTest.run();
     if ("selftest".equals(mode)) {
       return;
     }

@@ -15,29 +15,36 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Transparent bidirectional TCP proxy for Minecraft Beta 1.7.3 Protocol 14.
- *
- * <p>Accepts one client connection on an ephemeral loopback port, opens an upstream connection to
- * the target server, frames every C2S and S2C packet using {@link WireDecoder}, records its
- * decoded fields and raw-wire SHA-256, and forwards the exact bytes untouched.
+ * Transparent bidirectional TCP proxy for Minecraft Beta 1.7.3 (Protocol 14) and Minecraft 1.2.5
+ * (Protocol 29). Supports single-client and multi-client concurrent TCP sessions, framing every
+ * C2S and S2C packet with exact raw-wire SHA-256 and forwarding bytes untouched.
  */
 public final class WireRecorder implements AutoCloseable {
   private final String targetHost;
   private final int targetPort;
+  private final int protocol;
+  private final int expectedClients;
   private final ServerSocket listenSocket;
   private final List<WirePacket> captured = Collections.synchronizedList(new ArrayList<>());
   private final List<String> errors = Collections.synchronizedList(new ArrayList<>());
+  private final List<Socket> openSockets = Collections.synchronizedList(new ArrayList<>());
   private final AtomicInteger globalSeq = new AtomicInteger(0);
-  private final CountDownLatch done = new CountDownLatch(1);
+  private final CountDownLatch done;
   private volatile boolean closed;
-  private Thread acceptThread;
-  private volatile Socket clientSocket;
-  private volatile Socket serverSocket;
 
   public WireRecorder(String targetHost, int targetPort) throws IOException {
+    this(targetHost, targetPort, 14, 1);
+  }
+
+  public WireRecorder(String targetHost, int targetPort, int protocol, int expectedClients)
+      throws IOException {
     this.targetHost = targetHost;
     this.targetPort = targetPort;
-    this.listenSocket = new ServerSocket(0, 4, InetAddress.getByName("127.0.0.1"));
+    this.protocol = protocol;
+    this.expectedClients = expectedClients;
+    this.done = new CountDownLatch(expectedClients);
+    this.listenSocket = new ServerSocket(0, Math.max(4, expectedClients * 2),
+        InetAddress.getByName("127.0.0.1"));
   }
 
   public int listenPort() {
@@ -45,21 +52,46 @@ public final class WireRecorder implements AutoCloseable {
   }
 
   public void start() {
-    acceptThread = new Thread(this::acceptLoop, "wire-recorder-accept");
+    Thread acceptThread = new Thread(this::acceptLoop, "wire-recorder-accept");
     acceptThread.setDaemon(true);
     acceptThread.start();
   }
 
   private void acceptLoop() {
+    int accepted = 0;
     try {
-      Socket client = listenSocket.accept();
-      client.setTcpNoDelay(true);
-      this.clientSocket = client;
-      Socket server = new Socket(InetAddress.getByName(targetHost), targetPort);
+      for (int i = 0; i < expectedClients; i++) {
+        Socket client = listenSocket.accept();
+        client.setTcpNoDelay(true);
+        openSockets.add(client);
+        String tag = expectedClients == 1 ? "" : "C" + (i + 1);
+        accepted++;
+        Thread conn = new Thread(() -> handleConnection(client, tag),
+            "wire-conn-" + (tag.isEmpty() ? "1" : tag));
+        conn.setDaemon(true);
+        conn.start();
+      }
+    } catch (Exception error) {
+      if (!closed) {
+        errors.add("accept error: " + error.getMessage());
+      }
+      while (accepted < expectedClients) {
+        accepted++;
+        done.countDown();
+      }
+    }
+  }
+
+  private void handleConnection(Socket client, String tag) {
+    Socket server = null;
+    try {
+      server = new Socket(InetAddress.getByName(targetHost), targetPort);
       server.setTcpNoDelay(true);
-      this.serverSocket = server;
-      Thread c2s = new Thread(() -> pump(client, server, WireDecoder.C2S), "wire-c2s");
-      Thread s2c = new Thread(() -> pump(server, client, WireDecoder.S2C), "wire-s2c");
+      openSockets.add(server);
+      Socket srv = server;
+      String prefix = tag.isEmpty() ? "wire" : "wire-" + tag;
+      Thread c2s = new Thread(() -> pump(client, srv, WireDecoder.C2S, tag), prefix + "-c2s");
+      Thread s2c = new Thread(() -> pump(srv, client, WireDecoder.S2C, tag), prefix + "-s2c");
       c2s.setDaemon(true);
       s2c.setDaemon(true);
       c2s.start();
@@ -68,15 +100,16 @@ public final class WireRecorder implements AutoCloseable {
       s2c.join();
     } catch (Exception error) {
       if (!closed) {
-        errors.add("accept/connect error: " + error.getMessage());
+        errors.add((tag.isEmpty() ? "" : tag + " ") + "connect error: " + error.getMessage());
       }
     } finally {
-      closeSockets();
+      closeQuietly(client);
+      closeQuietly(server);
       done.countDown();
     }
   }
 
-  private void pump(Socket src, Socket dst, String dir) {
+  private void pump(Socket src, Socket dst, String dir, String tag) {
     int dirSeq = 0;
     try {
       WireDecoder.RecordingStream rec =
@@ -86,7 +119,9 @@ public final class WireRecorder implements AutoCloseable {
       while (true) {
         WireDecoder.FramedPacket framed;
         try {
-          framed = WireDecoder.readNext(rec, in, dir, dirSeq + 1, 0);
+          framed = protocol == 29
+              ? WireDecoder29.readNext(rec, in, dir, dirSeq + 1, 0)
+              : WireDecoder.readNext(rec, in, dir, dirSeq + 1, 0);
         } catch (EOFException eof) {
           break;
         }
@@ -95,16 +130,13 @@ public final class WireRecorder implements AutoCloseable {
         }
         dirSeq++;
         int gSeq = globalSeq.incrementAndGet();
-        WirePacket rawPkt = framed.packet;
-        WirePacket indexed = new WirePacket(rawPkt.direction(), dirSeq, gSeq, rawPkt.packetId(),
-            rawPkt.name(), rawPkt.rawFields(), rawPkt.rawSha256(), rawPkt.rawLength(),
-            rawPkt.unknown(), rawPkt.chunkKey(), rawPkt.chunkDecompSha(), rawPkt.chunkDecompLen(),
-            rawPkt.timeValue(), rawPkt.onGround());
+        WirePacket indexed = framed.packet.withMeta(tag, dirSeq, gSeq);
         captured.add(indexed);
         out.write(framed.rawBytes);
         out.flush();
         if (indexed.unknown()) {
-          errors.add("flagged unknown/invalid packet: " + indexed.rawFields());
+          errors.add((tag.isEmpty() ? "" : tag + " ") + "flagged unknown/invalid packet: "
+              + indexed.rawFields());
           forwardRemainder(src, out);
           break;
         }
@@ -113,7 +145,8 @@ public final class WireRecorder implements AutoCloseable {
       // Peer closed socket cleanly during disconnect.
     } catch (IOException error) {
       if (!closed) {
-        errors.add(dir + " stream error after " + dirSeq + " packets: " + error.getMessage());
+        errors.add((tag.isEmpty() ? "" : tag + ":") + dir + " stream error after " + dirSeq
+            + " packets: " + error.getMessage());
       }
     } finally {
       try {
@@ -151,11 +184,6 @@ public final class WireRecorder implements AutoCloseable {
     }
   }
 
-  private void closeSockets() {
-    closeQuietly(clientSocket);
-    closeQuietly(serverSocket);
-  }
-
   private static void closeQuietly(Socket socket) {
     if (socket != null) {
       try {
@@ -172,6 +200,11 @@ public final class WireRecorder implements AutoCloseable {
       listenSocket.close();
     } catch (IOException ignored) {
     }
-    closeSockets();
+    synchronized (openSockets) {
+      for (Socket s : openSockets) {
+        closeQuietly(s);
+      }
+      openSockets.clear();
+    }
   }
 }
