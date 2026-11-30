@@ -1,4 +1,4 @@
-# Aggregate JaCoCo coverage of the official server JAR over every lockstep evidence script.
+# Aggregate JaCoCo coverage (b1.7.3 official) over every lockstep script.
 # Regenerate: WORLDLINE_LOCKSTEP_COVERAGE=1 java tools/harness/Gate.java --server-lockstep verify
 class	official	subsystem	methods	branches	instructions
 Achievement	it	excluded	6/6	8/8	103/103
@@ -117,7 +117,7 @@ CraftingManager	ey	items	7/7	28/30	2222/2227
 DataWatcher	mo	other	12/13	20/42	260/484
 EmptyChunk	hg	chunk	4/32	0/4	15/143
 Entity	lq	entity	67/71	289/344	3120/3381
-EntityAnimal	ao	entity	5/6	7/8	71/75
+EntityAnimal	ao	entity	5/6	8/8	71/75
 EntityArrow	lp	entity	8/9	56/70	1215/1325
 EntityBoat	eb	entity	14/15	75/104	814/1057
 EntityChicken	or	entity	8/9	16/18	145/180
@@ -135,7 +135,7 @@ EntityItem	ez	entity	9/11	22/26	365/422
 EntityLightningBolt	c	entity	3/5	15/32	203/322
 EntityList	ga	entity	6/7	3/6	218/236
 EntityLiving	hl	entity	47/49	230/260	2267/2554
-EntityMinecart	pr	entity	25/26	233/292	2789/3158
+EntityMinecart	pr	entity	25/26	242/292	2813/3158
 EntityMob	ep	entity	10/10	28/34	199/201
 EntityPainting	kf	entity	9/13	60/78	570/713
 EntityPig	oc	entity	11/13	13/20	92/147
@@ -177,7 +177,7 @@ ICrafting	cp	other	0/0	0/0	0/0
 IInventory	hp	items	0/0	0/0	0/0
 IMob	dk	other	0/0	0/0	0/0
 IPlayerFileData	fl	excluded	0/0	0/0	0/0
-IProgressUpdate	pj	other	0/0	0/0	0/0
+IProgressUpdate	pj	excluded	0/0	0/0	0/0
 IRecipe	ck	items	0/0	0/0	0/0
 ISaveFormat	il	excluded	0/0	0/0	0/0
 ISaveHandler	om	excluded	0/0	0/0	0/0
@@ -352,7 +352,7 @@ PlayerListBox	i	excluded	0/2	0/4	0/52
 PlayerManager	oo	server	10/10	47/50	545/555
 PlayerNBTManager	dq	excluded	12/15	14/28	283/466
 PropertyManager	ky	excluded	7/8	4/4	102/182
-RailLogic	nq	other	12/12	206/252	1237/1274
+RailLogic	nq	other	12/12	211/252	1241/1274
 RecipeSorter	gx	items	2/2	12/12	38/38
 RecipesArmor	n	items	2/2	4/4	260/260
 RecipesCrafting	gp	items	2/2	0/0	112/112
@@ -414,7 +414,7 @@ WatchableObject	ht	other	7/7	0/0	35/35
 World	dj	world	130/135	751/940	5974/6341
 WorldChunkManager	ph	chunk	7/7	24/28	372/376
 WorldChunkManagerHell	et	chunk	3/6	0/12	18/117
-WorldGenBigTree	fn	chunk	16/16	81/92	1399/1476
+WorldGenBigTree	fn	chunk	16/16	82/92	1399/1476
 WorldGenCactus	ea	chunk	2/2	8/8	84/84
 WorldGenClay	ib	chunk	2/2	14/14	322/322
 WorldGenDeadBush	gw	chunk	2/2	10/12	88/88
