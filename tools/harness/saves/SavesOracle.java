@@ -1,67 +1,79 @@
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.util.ArrayList;
-import java.util.HexFormat;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Single-file JEP 330 entry point for the Beta 1.7.3 save-format oracle (JDK 21). Compiles the
- * save-oracle launcher, mapped twin, official twin, and inspector into {@code .worldline/saves/}
- * and delegates execution to {@code SavesRunner}.
+ * Single-file JEP 330 entry point for the save-format oracle (Beta 1.7.3 and Minecraft 1.2.5,
+ * JDK 21). Compiles the launcher, mapped twin, official twin, and inspector into
+ * {@code .worldline/saves/} and delegates execution to {@code SavesRunner}.
  *
  * <pre>
- * java tools/harness/saves/SavesOracle.java verify
- * java tools/harness/saves/SavesOracle.java freeze
- * java tools/harness/saves/SavesOracle.java fresh-world|fresh-world-stop|scripted-world|...
+ * java -Xmx1g tools/harness/saves/SavesOracle.java verify [--game b1.7.3|1.2.5]
+ * java -Xmx1g tools/harness/saves/SavesOracle.java freeze [--game b1.7.3|1.2.5]
+ * java -Xmx1g tools/harness/saves/SavesOracle.java coverage [--game b1.7.3|1.2.5]
+ * java -Xmx1g tools/harness/saves/SavesOracle.java CASE [--game b1.7.3|1.2.5]
  * </pre>
  */
 public final class SavesOracle {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
-  private final Path root = Path.of("").toAbsolutePath().normalize();
+  private static final char[] HEX = "0123456789abcdef".toCharArray();
+  private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Path savesDir = root.resolve("tools/harness/saves");
-  private final Path out = root.resolve(".worldline/saves");
 
   public static void main(String[] arguments) {
     try {
-      if (arguments.length != 1) {
-        throw new IllegalArgumentException(
-            "usage: java tools/harness/saves/SavesOracle.java verify|freeze|CASE");
+      String game = "b1.7.3";
+      List<String> pos = new ArrayList<String>();
+      for (int i = 0; i < arguments.length; i++) {
+        if ("--game".equals(arguments[i]) && i + 1 < arguments.length) {
+          game = arguments[++i];
+        } else {
+          pos.add(arguments[i]);
+        }
       }
-      new SavesOracle().execute(arguments[0]);
+      if (pos.size() != 1 || (!"b1.7.3".equals(game) && !"1.2.5".equals(game))) {
+        throw new IllegalArgumentException(
+            "usage: java -Xmx1g tools/harness/saves/SavesOracle.java"
+                + " verify|freeze|coverage|CASE [--game b1.7.3|1.2.5]");
+      }
+      new SavesOracle().execute(game, pos.get(0));
     } catch (Exception error) {
       System.err.println("saves oracle failed: " + error.getMessage());
       System.exit(1);
     }
   }
 
-  private void execute(String command) throws Exception {
-    require(Runtime.version().feature() == 21,
+  private void execute(String game, String command) throws Exception {
+    require(javaFeature() == 21,
         "the save-format oracle is pinned to JDK 21 (HashMap/HashSet iteration order)");
+    boolean is125 = "1.2.5".equals(game);
+    Path out = is125 ? root.resolve(".worldline/saves/1.2.5") : root.resolve(".worldline/saves");
     Files.createDirectories(out);
-    Path mappedBin = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
+    Path mappedBin = root.resolve("local/workspaces/" + game + "/minecraft_server/bin");
     require(Files.isRegularFile(mappedBin.resolve("net/minecraft/src/World.class")),
         "mapped server classes missing under " + mappedBin);
-    Path officialJar = officialJar();
-    Path classes = build(mappedBin, officialJar);
-    List<String> runnerCmd = List.of(
-        javaTool("java"),
-        "-Xmx1g",
-        "-Djava.awt.headless=true",
+    Path officialJar = officialJar(game);
+    Path classes = build(out, is125, mappedBin, officialJar);
+    List<String> runnerCmd = Arrays.asList(
+        javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true",
         "-cp", classes.resolve("inspector").toString(),
         "SavesRunner",
-        root.toString(),
-        out.toString(),
-        classes.toString(),
-        officialJar.toString(),
-        command);
+        root.toString(), out.toString(), classes.toString(),
+        officialJar.toString(), game, command);
     ProcessBuilder builder = new ProcessBuilder(runnerCmd).directory(root.toFile()).inheritIO();
     stripDisplay(builder);
     Process process = builder.start();
@@ -74,16 +86,18 @@ public final class SavesOracle {
     }
   }
 
-  private Path build(Path mappedBin, Path officialJar) throws Exception {
+  private Path build(Path out, boolean is125, Path mappedBin, Path officialJar) throws Exception {
     Path classes = out.resolve("classes");
     deleteTree(classes);
     javac(classes.resolve("launcher"), null, sources(savesDir.resolve("launcher")), true);
     List<Path> common = sources(savesDir.resolve("common"));
-    List<Path> mappedSources = new ArrayList<>(common);
-    mappedSources.addAll(sources(savesDir.resolve("mapped")));
+    String mappedDir = is125 ? "mapped125" : "mapped";
+    String officialDir = is125 ? "official125" : "official";
+    List<Path> mappedSources = new ArrayList<Path>(common);
+    mappedSources.addAll(sources(savesDir.resolve(mappedDir)));
     javac(classes.resolve("mapped"), mappedBin, mappedSources, false);
-    List<Path> officialSources = new ArrayList<>(common);
-    officialSources.addAll(sources(savesDir.resolve("official")));
+    List<Path> officialSources = new ArrayList<Path>(common);
+    officialSources.addAll(sources(savesDir.resolve(officialDir)));
     javac(classes.resolve("official"), officialJar, officialSources, false);
     javac(classes.resolve("inspector"), null, sources(savesDir.resolve("inspector")), false);
     extractResources(officialJar, classes.resolve("resources"));
@@ -93,20 +107,22 @@ public final class SavesOracle {
   private void javac(Path output, Path classpath, List<Path> sources, boolean internalAsm)
       throws Exception {
     Files.createDirectories(output);
-    List<String> command = new ArrayList<>(List.of(
-        javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8", "-Xlint:all", "-Werror",
-        "-d", output.toString()));
+    List<String> command = new ArrayList<String>(Arrays.asList(
+        javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8",
+        "-Xlint:all,-options", "-Werror", "-d", output.toString()));
     if (internalAsm) {
-      command.addAll(List.of(
+      command.addAll(Arrays.asList(
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED"));
     } else {
-      command.addAll(List.of("--release", "21"));
+      command.addAll(Arrays.asList("--release", "21"));
       if (classpath != null) {
-        command.addAll(List.of("-cp", classpath.toString()));
+        command.addAll(Arrays.asList("-cp", classpath.toString()));
       }
     }
-    sources.forEach(source -> command.add(source.toString()));
+    for (Path source : sources) {
+      command.add(source.toString());
+    }
     ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
     stripDisplay(builder);
     Process process = builder.start();
@@ -117,19 +133,28 @@ public final class SavesOracle {
     require(process.exitValue() == 0, "javac failed for " + output);
   }
 
-  private Path officialJar() throws Exception {
+  private Path officialJar(String game) throws Exception {
     Properties props = new Properties();
     try (InputStream in = Files.newInputStream(
-        root.resolve("artifacts/minecraft-b1.7.3-server.properties"))) {
+        root.resolve("artifacts/minecraft-" + game + "-server.properties"))) {
       props.load(in);
     }
     Path jar = root.resolve(props.getProperty("local.path"));
     require(Files.isRegularFile(jar), "official server JAR is missing: " + jar);
-    String sha = HexFormat.of().formatHex(
-        MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(jar)));
+    String sha = hex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(jar)));
     require(sha.equals(props.getProperty("expected.sha256")),
         "official server JAR SHA-256 mismatch");
     return jar;
+  }
+
+  private static String hex(byte[] bytes) {
+    char[] out = new char[bytes.length * 2];
+    for (int i = 0; i < bytes.length; i++) {
+      int v = bytes[i] & 0xFF;
+      out[i * 2] = HEX[v >>> 4];
+      out[i * 2 + 1] = HEX[v & 0x0F];
+    }
+    return new String(out);
   }
 
   private static void extractResources(Path jar, Path output) throws IOException {
@@ -142,16 +167,32 @@ public final class SavesOracle {
         }
         Path target = output.resolve(name);
         Files.createDirectories(target.getParent());
-        Files.write(target, zip.readAllBytes());
+        Files.write(target, readAll(zip));
       }
     }
   }
 
-  private static List<Path> sources(Path directory) throws IOException {
-    try (Stream<Path> files = Files.list(directory)) {
-      return new ArrayList<>(
-          files.filter(path -> path.toString().endsWith(".java")).sorted().toList());
+  private static byte[] readAll(InputStream in) throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    byte[] buf = new byte[8192];
+    int n;
+    while ((n = in.read(buf)) >= 0) {
+      out.write(buf, 0, n);
     }
+    return out.toByteArray();
+  }
+
+  private static List<Path> sources(Path directory) throws IOException {
+    List<Path> result = new ArrayList<Path>();
+    try (Stream<Path> files = Files.list(directory)) {
+      for (Path p : files.collect(Collectors.toList())) {
+        if (p.toString().endsWith(".java")) {
+          result.add(p);
+        }
+      }
+    }
+    Collections.sort(result);
+    return result;
   }
 
   private static void deleteTree(Path target) throws IOException {
@@ -161,7 +202,7 @@ public final class SavesOracle {
     if (Files.isDirectory(target)) {
       List<Path> children;
       try (Stream<Path> stream = Files.list(target)) {
-        children = stream.toList();
+        children = stream.collect(Collectors.toList());
       }
       for (Path child : children) {
         deleteTree(child);
@@ -173,10 +214,19 @@ public final class SavesOracle {
   private static void stripDisplay(ProcessBuilder builder) {
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");
+    builder.environment().remove("XAUTHORITY");
+  }
+
+  private static int javaFeature() {
+    String spec = System.getProperty("java.specification.version", "0");
+    if (spec.startsWith("1.")) {
+      return Integer.parseInt(spec.substring(2));
+    }
+    return Integer.parseInt(spec);
   }
 
   private static String javaTool(String name) {
-    return Path.of(System.getProperty("java.home")).resolve("bin").resolve(name).toString();
+    return Paths.get(System.getProperty("java.home"), "bin", name).toString();
   }
 
   private static void require(boolean condition, String message) {

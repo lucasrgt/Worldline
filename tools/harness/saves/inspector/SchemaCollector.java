@@ -5,10 +5,19 @@ import java.util.TreeSet;
 
 /**
  * Collects value-free NBT schemas (key paths + exact NBT tag types only) across level.dat,
- * player.dat, chunk NBT (Level.*), every TileEntity id, and every Entity id observed.
+ * player.dat, chunk NBT (Level.*), data/*.dat (1.2.5), every TileEntity id, and every Entity id.
  */
 final class SchemaCollector {
-  private final Map<String, TargetSchema> targets = new TreeMap<>();
+  private final boolean anvilMode;
+  private final Map<String, TargetSchema> targets = new TreeMap<String, TargetSchema>();
+
+  SchemaCollector() {
+    this(false);
+  }
+
+  SchemaCollector(boolean anvilMode) {
+    this.anvilMode = anvilMode;
+  }
 
   void observeLevel(NbtModel.NamedTag root) {
     observeCompound("level.dat", (NbtModel.CompoundTag) root.value(), false);
@@ -18,15 +27,31 @@ final class SchemaCollector {
     observeCompound("player.dat", (NbtModel.CompoundTag) root.value(), false);
   }
 
-  void observeChunk(NbtModel.NamedTag root) {
-    NbtModel.CompoundTag outer = (NbtModel.CompoundTag) root.value();
-    observeCompound("chunk", outer, true);
-    if (!(outer.get("Level") instanceof NbtModel.CompoundTag level)) {
+  void observeData(String relPath, NbtModel.NamedTag root) {
+    if (!anvilMode) {
       return;
     }
-    if (level.get("TileEntities") instanceof NbtModel.ListTag tileList) {
-      for (NbtModel.Tag item : tileList.elements()) {
-        if (item instanceof NbtModel.CompoundTag tile) {
+    String name = relPath.substring("data/".length(), relPath.length() - ".dat".length());
+    String target = name.startsWith("map_") ? "data-map" : "data-" + name;
+    observeCompound(target, (NbtModel.CompoundTag) root.value(), false);
+  }
+
+  void observeChunk(NbtModel.NamedTag root, boolean isMca) {
+    if (anvilMode && !isMca) {
+      return;
+    }
+    NbtModel.CompoundTag outer = (NbtModel.CompoundTag) root.value();
+    observeCompound("chunk", outer, true);
+    NbtModel.Tag levelTag = outer.get("Level");
+    if (!(levelTag instanceof NbtModel.CompoundTag)) {
+      return;
+    }
+    NbtModel.CompoundTag level = (NbtModel.CompoundTag) levelTag;
+    NbtModel.Tag tileTag = level.get("TileEntities");
+    if (tileTag instanceof NbtModel.ListTag) {
+      for (NbtModel.Tag item : ((NbtModel.ListTag) tileTag).elements()) {
+        if (item instanceof NbtModel.CompoundTag) {
+          NbtModel.CompoundTag tile = (NbtModel.CompoundTag) item;
           String id = tile.stringValue("id");
           if (id != null && !id.isEmpty()) {
             observeCompound("tile-" + id, tile, false);
@@ -34,9 +59,11 @@ final class SchemaCollector {
         }
       }
     }
-    if (level.get("Entities") instanceof NbtModel.ListTag entityList) {
-      for (NbtModel.Tag item : entityList.elements()) {
-        if (item instanceof NbtModel.CompoundTag entity) {
+    NbtModel.Tag entTag = level.get("Entities");
+    if (entTag instanceof NbtModel.ListTag) {
+      for (NbtModel.Tag item : ((NbtModel.ListTag) entTag).elements()) {
+        if (item instanceof NbtModel.CompoundTag) {
+          NbtModel.CompoundTag entity = (NbtModel.CompoundTag) item;
           String id = entity.stringValue("id");
           if (id != null && !id.isEmpty()) {
             observeCompound("entity-" + id, entity, false);
@@ -48,13 +75,17 @@ final class SchemaCollector {
 
   void mergeFrom(SchemaCollector other) {
     for (Map.Entry<String, TargetSchema> entry : other.targets.entrySet()) {
-      TargetSchema dest = targets.computeIfAbsent(entry.getKey(), ignored -> new TargetSchema());
+      TargetSchema dest = targets.get(entry.getKey());
+      if (dest == null) {
+        dest = new TargetSchema();
+        targets.put(entry.getKey(), dest);
+      }
       dest.mergeFrom(entry.getValue());
     }
   }
 
   Map<String, String> renderAll() {
-    Map<String, String> files = new TreeMap<>();
+    Map<String, String> files = new TreeMap<String, String>();
     for (Map.Entry<String, TargetSchema> entry : targets.entrySet()) {
       files.put(entry.getKey() + ".schema", entry.getValue().render(entry.getKey()));
     }
@@ -62,9 +93,13 @@ final class SchemaCollector {
   }
 
   private void observeCompound(String targetName, NbtModel.CompoundTag root, boolean chunkRoot) {
-    TargetSchema target = targets.computeIfAbsent(targetName, ignored -> new TargetSchema());
+    TargetSchema target = targets.get(targetName);
+    if (target == null) {
+      target = new TargetSchema();
+      targets.put(targetName, target);
+    }
     target.instances++;
-    Set<String> seenInInstance = new TreeSet<>();
+    Set<String> seenInInstance = new TreeSet<String>();
     walkCompound(root, "", chunkRoot, target, seenInInstance);
     for (String path : seenInInstance) {
       target.fields.get(path).seenCount++;
@@ -76,13 +111,13 @@ final class SchemaCollector {
     for (Map.Entry<String, NbtModel.Tag> entry : compound.entries().entrySet()) {
       String path = prefix.isEmpty() ? entry.getKey() : prefix + "." + entry.getKey();
       NbtModel.Tag tag = entry.getValue();
-      if (tag instanceof NbtModel.ListTag list) {
-        recordList(path, list, chunkRoot, target, seen);
+      if (tag instanceof NbtModel.ListTag) {
+        recordList(path, (NbtModel.ListTag) tag, chunkRoot, target, seen);
       } else {
         target.recordType(path, NbtModel.tagTypeName(tag.type()));
         seen.add(path);
-        if (tag instanceof NbtModel.CompoundTag nested) {
-          walkCompound(nested, path, chunkRoot, target, seen);
+        if (tag instanceof NbtModel.CompoundTag) {
+          walkCompound((NbtModel.CompoundTag) tag, path, chunkRoot, target, seen);
         }
       }
     }
@@ -90,7 +125,7 @@ final class SchemaCollector {
 
   private static void recordList(String path, NbtModel.ListTag list, boolean chunkRoot,
       TargetSchema target, Set<String> seen) {
-    FieldInfo info = target.fields.computeIfAbsent(path, ignored -> new FieldInfo());
+    FieldInfo info = target.field(path);
     seen.add(path);
     if (list.elements().isEmpty()) {
       info.emptyListElemTypes.add(NbtModel.tagTypeName(list.elementType()));
@@ -102,16 +137,16 @@ final class SchemaCollector {
     }
     if (list.elementType() == NbtModel.TAG_COMPOUND) {
       for (NbtModel.Tag elem : list.elements()) {
-        if (elem instanceof NbtModel.CompoundTag nested) {
-          walkCompound(nested, path + "[]", false, target, seen);
+        if (elem instanceof NbtModel.CompoundTag) {
+          walkCompound((NbtModel.CompoundTag) elem, path + "[]", false, target, seen);
         }
       }
     }
   }
 
   private static final class FieldInfo {
-    final Set<String> types = new TreeSet<>();
-    final Set<String> emptyListElemTypes = new TreeSet<>();
+    final Set<String> types = new TreeSet<String>();
+    final Set<String> emptyListElemTypes = new TreeSet<String>();
     int seenCount;
 
     void mergeFrom(FieldInfo other) {
@@ -139,17 +174,25 @@ final class SchemaCollector {
 
   private static final class TargetSchema {
     int instances;
-    final Map<String, FieldInfo> fields = new TreeMap<>();
+    final Map<String, FieldInfo> fields = new TreeMap<String, FieldInfo>();
+
+    FieldInfo field(String path) {
+      FieldInfo info = fields.get(path);
+      if (info == null) {
+        info = new FieldInfo();
+        fields.put(path, info);
+      }
+      return info;
+    }
 
     void recordType(String path, String type) {
-      fields.computeIfAbsent(path, ignored -> new FieldInfo()).types.add(type);
+      field(path).types.add(type);
     }
 
     void mergeFrom(TargetSchema other) {
       instances += other.instances;
       for (Map.Entry<String, FieldInfo> entry : other.fields.entrySet()) {
-        fields.computeIfAbsent(entry.getKey(), ignored -> new FieldInfo())
-            .mergeFrom(entry.getValue());
+        field(entry.getKey()).mergeFrom(entry.getValue());
       }
     }
 
