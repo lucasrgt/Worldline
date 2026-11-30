@@ -14,7 +14,6 @@ layout.buildDirectory.set(rootProject.file("../../.worldline/gradle-plugin/build
 repositories { mavenCentral() }
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
     withSourcesJar()
     withJavadocJar()
 }
