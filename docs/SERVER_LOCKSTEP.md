@@ -395,10 +395,12 @@ and the oracle fixes the others at one call per tick.
 Differences the loader introduces, as listed in its PIN:
 
 - At login `ModLoaderMp.HandleAllLogins` sends its mod-check `Packet230ModLoader` (0xE6) to the
-  player. Four cases differ only in the `pk` summaries of `p` lines.
+  player. Ten cases differ only in the `pk` summaries of `p` lines (`nether`, four
+  `generated-*` cases and the six `mp-*` cases other than `mp-boats-fishing-sleep`).
 - The recompiled `ConsoleCommandHandler` runs `/time set` through `World.setWorldTime` (`dp.a(J)`)
   where the official class calls the variant that also shifts scheduled ticks (`dp.b(J)`). Cases
-  whose scripts set the time (`generated-17320110801`, `generated-17320110803`, `players-actions`)
+  whose scripts set the time (`generated-17320110801`, `generated-17320110803`, `players-actions`,
+  `mp-boats-fishing-sleep`)
   diverge in that tick: the pending tick times stay where they were, so
   scheduled ticks fire at other times.
 
@@ -496,14 +498,22 @@ Differences the loader introduces, as listed in its PIN:
 - `world-only` and `generated-inputs` (version 1, one world) equal the vanilla traces.
 - At login StationAPI sends each player one more server-to-client packet (a 0xFE managed packet;
   the `stationapi+probe` `k` lines show the login set). `generated-17320110800` and
-  `generated-17320110801` differ only in the `pk` summaries of `p` lines.
+  `generated-17320110801`, `mp-boats-fishing-sleep`, `mp-minecarts-rails`, `mp-pvp-wolves-handoff`
+  and `mp-redstone-pistons` differ only in the `pk` summaries of `p` lines.
 - StationAPI registers dimension 1 (the sky), so its initWorld builds a third world; with
   allow-nether on it is preloaded after the nether and ticked, and its generation and mobs draw
-  from the shared `Math.random()` generator and entity ids. `nether`, `generated-17320110802` and
-  `generated-17320110803` diverge in the setup state, `generated-17320110804` in tick 3.
+  from the shared `Math.random()` generator and entity ids. `nether`, `generated-17320110802`,
+  `generated-17320110803` and `mp-nether-edges` diverge in the setup state,
+  `generated-17320110804` in tick 3.
 - In `players-actions` the scripted vanilla client's 2x2 crafting diverges in tick 84: after four
   planks are clicked into the grid the open window's slots differ and no workbench reaches the
-  cursor. The cause is not isolated.
+  cursor. In `generated-17320110900` a player clicks stacks into a placed workbench's grid and the
+  window and packets differ from tick 227. The cause is not isolated.
+- In `mp-blocks-containers-world` a furnace a player fills through its window never starts
+  burning: vanilla turns it into the lit furnace (id 62) in tick 44, StationAPI keeps id 61 while
+  the window contents matched up to that tick. The cause (fuel or smelting lookup) is not isolated.
+- In `block-physics` the world Random and the pending-tick queue first differ in tick 202 while
+  the preloaded lava and water settle. The cause is not isolated.
 
 Neutralized rather than listed: StationAPI's reload executors (the headless agent), its world
 decorator's generator (`loader.mod-seed`; it is reseeded before each use), and identity hash

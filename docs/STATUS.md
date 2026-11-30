@@ -25,9 +25,9 @@ variants and two StationAPI variants have `server-simulation` evidence.
 | --- | --- |
 | `vanilla` | Evidence above |
 | StationAPI | `m620-stationapi-testkit-driver` and `b173-stationapi-world-controls-cycle` refrozen on the first-party probe mod (`mods/probes/stationapi`), running headless on Mesa EGL surfaceless with inline resource/tag reloads |
-| `modloadermp` | `server-simulation`, loader-neutral: the twelve vanilla cases on the ModLoaderMP server overlay, official twin twice (JDK 21, ModLoader's Java 8 reflection emulated in the agent). Five cases equal vanilla; four differ only by ModLoaderMP's 0xE6 mod-check packet at login; three diverge in the tick of `/time set` (the overlay's `ConsoleCommandHandler` does not shift scheduled ticks). All listed in the PIN |
+| `modloadermp` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the ModLoaderMP server overlay, official twin twice (JDK 21, ModLoader's Java 8 reflection emulated in the agent). Five cases equal vanilla; ten differ only by ModLoaderMP's 0xE6 mod-check packet at login; four diverge in the tick of `/time set` (the overlay's `ConsoleCommandHandler` does not shift scheduled ticks). All listed in the PIN |
 | `modloadermp+probe` | `server-simulation`, native era: the first-party ModLoaderMP probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, tile entity, entity, item, recipe and 0xE6 packets; official twin twice. Mod-class coverage is not measured |
-| `stationapi` | `server-simulation`, loader-neutral: the twelve vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Four cases equal vanilla, the others differ as its PIN lists (one more login packet, the sky world StationAPI adds, a crafting divergence, a block-physics divergence in tick 202) |
+| `stationapi` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Four cases equal vanilla, the others differ as its PIN lists (one more login packet, the sky world StationAPI adds, two crafting divergences, a furnace that never lights, a block-physics divergence in tick 202) |
 | `stationapi+probe` | `server-simulation`, native era: the first-party StationAPI probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, block entity, entity, item and 0xFE messages |
 | ModLoader client, Forge | TestKit providers exist; no variant evidence yet |
 
@@ -65,7 +65,8 @@ variants and two StationAPI variants have `server-simulation` evidence.
 - Merged into `claude/worldline-2`: `gemini/game-1.2.5`, `gemini/client-feel`,
   `gemini/render-animation`, `gemini/render-coverage`, `gemini/subsystem-census`,
   `gemini/census-entities`, `gemini/testkit-2`, `gemini/era-delta`, `gemini/lockstep-1.2.5`,
-  `gemini/mods-1.2.5` and `gemini/client-coverage`.
+  `gemini/mods-1.2.5`, `gemini/client-coverage` and `gemini/server-coverage` (19 vanilla cases,
+  cold-verified 4/4 processes each).
 - `gemini/wire-1.2.5` is not merged: `WireOracle.java verify --multi` (b1.7.3) and
   `verify --game 1.2.5` diverged run to run, and `verify --game 1.2.5 --multi` diverged from its
   frozen trace, all on the order of a peer `EntityTeleport` or a `Collect` against the client's own
@@ -73,7 +74,10 @@ variants and two StationAPI variants have `server-simulation` evidence.
 - `gemini/cross-jdk` is not merged: it compiles the oracle drivers with `--release 8`, and the
   merged render code (records, pattern `instanceof`, switch arrows) does not compile for Java 8.
   It needs a rebase onto this branch with a Java 8 port of the render twins.
-- `verify-modloadermp` and `verify-stationapi` run the twelve cases their manifest
-  `server-simulation.cases` list names; `arrow-explosion`, `block-physics` and `mushroom-spread`
-  are frozen for both. Under StationAPI, `block-physics` first diverges from vanilla in tick 202
-  (world Random and pending ticks while preloaded lava and water settle); its cause is open.
+- `verify-modloadermp` and `verify-stationapi` run the nineteen cases their manifest
+  `server-simulation.cases` list names. ModLoaderMP adds no new kind of difference on the seven
+  server-coverage cases (six `pk`-only, `mp-boats-fishing-sleep` at its `/time set`, tick 314).
+  Under StationAPI, `generated-17320110900` diverges at a workbench grid click (tick 227, like
+  `players-actions`), `mp-blocks-containers-world` at a furnace that never lights (tick 44) and
+  `mp-nether-edges` at setup (the sky world); `block-physics` diverges in tick 202. These causes
+  are open.

@@ -38,7 +38,7 @@ library.15=commons-io-2.11.0@961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c72
 mod.config.dir=-
 mod.config.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 build.reproducible=-
-inputs=the twelve vanilla server-simulation cases, unchanged
+inputs=the nineteen vanilla server-simulation cases, unchanged
 # Hazards the agent met (LockstepHazards): whole archives first, then single call sites.
 hazard.archive.1=datafixerupper-9.1.20.jar
 hazard.archive.1.reason=data fixer library nested in StationAPI (save format schemas); not reviewed site by site: the two processes of every case agree
@@ -300,15 +300,19 @@ hazard.121=net/modificationstation/stationapi/impl/world/WorldDataVersionImpl#ad
 hazard.121.reason=StationAPI startup bookkeeping (hash-iteration in station-flattening-v0-2.0.0-alpha.6.5-1.0.0.jar); not reviewed site by site: the two processes of every case agree and the loader-neutral cases are compared with vanilla
 hazard.122=org/apache/commons/lang3/mutable/MutableObject#hashCode()I identity-hash:java/lang/Object.hashCode
 hazard.122.reason=StationAPI startup bookkeeping (identity-hash in commons-lang3-3.12.0); not reviewed site by site: the two processes of every case agree and the loader-neutral cases are compared with vanilla
-evidence.sha256=5926aac1adca2b6e568e0d146e8019715ec62a7ac320ec8cccd172a216a578d2
+evidence.sha256=39a27a67635fb51564e70ff41b1892ddffee39be02dbd9e4318108efe29cf588
 divergence=0
-neutral.differences=2
-neutral.divergences=6
+neutral.differences=6
+neutral.divergences=9
 # Loader-introduced differences: a difference equals vanilla once neutral.mask fields are masked;
 # a divergence first differs inside the named tick (0: the setup state).
 neutral.mask=pk
 neutral.difference.generated-17320110800=StationAPI sends each player one more server-to-client packet at login (a 0xFE managed packet; the stationapi+probe k lines show its login set); only the pk= packet summaries of p lines differ
 neutral.difference.generated-17320110801=StationAPI sends each player one more server-to-client packet at login (a 0xFE managed packet; the stationapi+probe k lines show its login set); only the pk= packet summaries of p lines differ
+neutral.difference.mp-boats-fishing-sleep=StationAPI sends each player one more server-to-client packet at login (a 0xFE managed packet; the stationapi+probe k lines show its login set); only the pk= packet summaries of p lines differ
+neutral.difference.mp-minecarts-rails=StationAPI sends each player one more server-to-client packet at login (a 0xFE managed packet; the stationapi+probe k lines show its login set); only the pk= packet summaries of p lines differ
+neutral.difference.mp-pvp-wolves-handoff=StationAPI sends each player one more server-to-client packet at login (a 0xFE managed packet; the stationapi+probe k lines show its login set); only the pk= packet summaries of p lines differ
+neutral.difference.mp-redstone-pistons=StationAPI sends each player one more server-to-client packet at login (a 0xFE managed packet; the stationapi+probe k lines show its login set); only the pk= packet summaries of p lines differ
 neutral.divergence.nether=StationAPI registers dimension 1 (the sky), so its patched initWorld builds a third world; with allow-nether on it is preloaded after the nether and ticked, and its generation and mobs draw from the shared Math.random() generator and entity ids
 neutral.divergence.nether.tick=0
 neutral.divergence.generated-17320110802=StationAPI registers dimension 1 (the sky), so its patched initWorld builds a third world; with allow-nether on it is preloaded after the nether and ticked, and its generation and mobs draw from the shared Math.random() generator and entity ids
@@ -321,4 +325,10 @@ neutral.divergence.block-physics=with no input after tick 3 the block changes of
 neutral.divergence.block-physics.tick=202
 neutral.divergence.players-actions=the scripted vanilla client's 2x2 crafting differs: after four planks are clicked into the crafting grid the open window's slots differ from vanilla and no workbench reaches the cursor; cause not isolated (open item: StationAPI's recipe and item mixins, or its own client protocol for item stacks)
 neutral.divergence.players-actions.tick=84
+neutral.divergence.mp-nether-edges=StationAPI registers dimension 1 (the sky), so its patched initWorld builds a third world; with allow-nether on it is preloaded after the nether and ticked, and its generation and mobs draw from the shared Math.random() generator and entity ids
+neutral.divergence.mp-nether-edges.tick=0
+neutral.divergence.generated-17320110900=a player places a workbench and clicks stacks into its crafting grid; in the tick of the second grid click the open window and the packets sent differ from vanilla (two more), as in players-actions; cause not isolated
+neutral.divergence.generated-17320110900.tick=227
+neutral.divergence.mp-blocks-containers-world=a furnace a player fills through its window never starts burning: in vanilla it turns into the lit furnace (id 62) in tick 44 and back in tick 144, under StationAPI it stays id 61 while the window contents matched up to that tick; cause not isolated (fuel or smelting lookup)
+neutral.divergence.mp-blocks-containers-world.tick=44
 qualified.commit=2e93dc932
