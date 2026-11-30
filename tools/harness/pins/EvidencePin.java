@@ -5,71 +5,104 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * One PIN per (variant, domain) of a game version, bound to the content hash of its evidence and
- * to the official JARs.
+ * One PIN per (game, variant, domain), bound to the content hash of its evidence and to the
+ * official JARs of its game version.
  *
- * <p>{@code evidence/manifest.properties} lists each {@code <variant>/<domain>} entry with its PIN
- * and evidence files. A PIN's {@code evidence.sha256} is the SHA-256 of the sorted
- * {@code path\tsha256\n} lines of those files. {@code verify} recomputes every hash;
- * {@code seal VARIANT/DOMAIN} rewrites the hash after a reviewed evidence change.
+ * <p>{@code evidence/manifest.properties} lists each {@code <variant>/<domain>} (default game)
+ * or {@code <game>/<variant>/<domain>} entry with its PIN and evidence files. A PIN's
+ * {@code evidence.sha256} is the SHA-256 of the sorted {@code path\tsha256\n} lines of those
+ * files. {@code verify} recomputes every hash; {@code seal [GAME/]VARIANT/DOMAIN} rewrites the
+ * hash after a reviewed evidence change.
  */
 final class EvidencePin {
     static final String MANIFEST = "evidence/manifest.properties";
     static final List<String> REQUIRED = List.of("schema", "game", "variant", "domain",
-            "official.server.sha256",
-            "official.client.sha256", "mapped.twin", "jdk", "variant", "evidence.sha256", "inputs",
-            "twins", "divergence", "qualified.commit");
+            "official.server.sha256", "official.client.sha256", "mapped.twin", "jdk",
+            "evidence.sha256", "inputs", "twins", "divergence", "qualified.commit");
     private static final String HEX = "[0-9a-f]{64}";
+    private static final String GAME_ID = "[a-z0-9]+(?:\\.[a-z0-9]+)*";
+    private static final String VARIANT_ID = "[a-z0-9+.-]+";
+    private static final String DOMAIN_ID = "[a-z-]+";
 
     private EvidencePin() { }
 
     public static void main(String[] arguments) throws Exception {
         Path root = Path.of("").toAbsolutePath().normalize();
-        if (arguments.length == 0 || arguments.length == 1 && arguments[0].equals("verify")) verify(root);
-        else if (arguments.length == 2 && arguments[0].equals("seal")) seal(root, arguments[1]);
-        else throw new IllegalArgumentException("usage: EvidencePin [verify|seal VARIANT/DOMAIN]");
+        if (arguments.length == 0 || arguments.length == 1 && arguments[0].equals("verify")) {
+            verify(root);
+        } else if (arguments.length == 2 && arguments[0].equals("seal")) {
+            seal(root, arguments[1]);
+        } else {
+            throw new IllegalArgumentException("usage: EvidencePin [verify|seal [GAME/]VARIANT/DOMAIN]");
+        }
     }
 
     static void verify(Path root) throws Exception {
         Properties manifest = load(root.resolve(MANIFEST));
-        require("1".equals(manifest.getProperty("schema")), MANIFEST + " schema must be 1");
-        String game = value(manifest, "game");
-        List<String> entries = list(manifest, "entries");
-        require(!entries.isEmpty(), MANIFEST + " lists no entries");
-        Properties server = load(root.resolve("artifacts/minecraft-b1.7.3-server.properties"));
-        Properties client = load(root.resolve("artifacts/minecraft-b1.7.3-client.properties"));
-        for (String entry : entries) {
-            require(entry.matches("[a-z0-9+.-]+/[a-z-]+"), "entry is not <variant>/<domain>: " + entry);
-            Path path = root.resolve(value(manifest, entry + ".pin"));
-            Properties pin = load(path);
-            for (String key : REQUIRED)
-                require(!pin.getProperty(key, "").isBlank(), path + " lacks " + key);
-            require(pin.getProperty("schema").equals("2") || pin.getProperty("schema").equals("3"),
-                    path + " schema must be 2 (vanilla) or 3 (a loader or mod set)");
-            require(pin.getProperty("schema").equals("3") != pin.getProperty("variant").equals("vanilla"),
-                    path + " uses schema 3 exactly when its variant is not vanilla");
-            if (pin.getProperty("schema").equals("3")) modSet(root, path, pin);
-            require(pin.getProperty("game").equals(game)
-                    && entry.equals(pin.getProperty("variant") + "/" + pin.getProperty("domain")),
-                    path + " names another game, variant or domain");
-            require(pin.getProperty("official.server.sha256").equals(server.getProperty("expected.sha256")),
-                    path + " is bound to another official server JAR");
-            require(pin.getProperty("official.client.sha256").equals(client.getProperty("expected.sha256")),
-                    path + " is bound to another official client JAR");
-            require(pin.getProperty("evidence.sha256").matches(HEX), path + " evidence.sha256 is malformed");
-            require(pin.getProperty("divergence").equals("0"), path + " records divergence");
-            String actual = evidenceHash(root, list(manifest, entry + ".evidence"));
-            require(actual.equals(pin.getProperty("evidence.sha256")),
-                    entry + " evidence drifted from its PIN: " + actual);
-            coverage(path, pin);
+        String schema = value(manifest, "schema");
+        require("1".equals(schema) || "2".equals(schema), MANIFEST + " schema must be 1 or 2");
+        String defaultGame = value(manifest, "game");
+        List<String> games = "2".equals(schema) ? list(manifest, "games") : List.of(defaultGame);
+        require(!games.isEmpty(), MANIFEST + " lists no games");
+        require(games.contains(defaultGame), MANIFEST + " games must include default game " + defaultGame);
+        Map<String, GameArtifacts> artifacts = new LinkedHashMap<>();
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (String game : games) {
+            require(game.matches(GAME_ID), "invalid game version id: " + game);
+            require(!artifacts.containsKey(game), "duplicate game in " + MANIFEST + ": " + game);
+            artifacts.put(game, loadGameArtifacts(root, game));
+            counts.put(game, 0);
         }
-        System.out.println("  evidence pins: " + entries.size() + " " + game + " entries bound to official JARs");
+        List<EntryRef> entries = collectEntries(manifest, defaultGame, games);
+        require(!entries.isEmpty(), MANIFEST + " lists no entries");
+        for (EntryRef entry : entries) {
+            verifyEntry(root, manifest, entry, artifacts.get(entry.game));
+            counts.put(entry.game, counts.get(entry.game) + 1);
+        }
+        System.out.println("  evidence pins: " + formatSummary(entries.size(), counts));
+    }
+
+    private static void verifyEntry(Path root, Properties manifest, EntryRef entry,
+            GameArtifacts expected) throws Exception {
+        String pinRel = value(manifest, entry.keyPrefix + ".pin");
+        String expectedRel = "evidence/" + entry.game + "/" + entry.variant + "/" + entry.domain + "/PIN";
+        require(expectedRel.equals(pinRel),
+                entry.keyPrefix + ".pin must be " + expectedRel + ", got " + pinRel);
+        Path path = root.resolve(pinRel);
+        Properties pin = load(path);
+        for (String key : REQUIRED) {
+            require(!pin.getProperty(key, "").isBlank(), path + " lacks " + key);
+        }
+        String pinSchema = pin.getProperty("schema");
+        require("2".equals(pinSchema) || "3".equals(pinSchema),
+                path + " schema must be 2 (vanilla) or 3 (a loader or mod set)");
+        require("3".equals(pinSchema) != "vanilla".equals(pin.getProperty("variant")),
+                path + " uses schema 3 exactly when its variant is not vanilla");
+        if ("3".equals(pinSchema)) modSet(root, path, pin);
+        require(entry.game.equals(pin.getProperty("game"))
+                && entry.variant.equals(pin.getProperty("variant"))
+                && entry.domain.equals(pin.getProperty("domain")),
+                path + " names another game, variant or domain");
+        require(expected.serverSha256.equals(pin.getProperty("official.server.sha256")),
+                path + " is bound to another official server JAR");
+        require(expected.clientSha256.equals(pin.getProperty("official.client.sha256")),
+                path + " is bound to another official client JAR");
+        require(pin.getProperty("evidence.sha256").matches(HEX),
+                path + " evidence.sha256 is malformed");
+        require("0".equals(pin.getProperty("divergence")), path + " records divergence");
+        String actual = evidenceHash(root, list(manifest, entry.keyPrefix + ".evidence"));
+        require(actual.equals(pin.getProperty("evidence.sha256")),
+                entry.keyPrefix + " evidence drifted from its PIN: " + actual);
+        coverage(path, pin);
     }
 
     /**
@@ -108,22 +141,34 @@ final class EvidencePin {
         }
     }
 
-    static void seal(Path root, String entry) throws Exception {
+    static void seal(Path root, String selector) throws Exception {
         Properties manifest = load(root.resolve(MANIFEST));
-        require(list(manifest, "entries").contains(entry), "unknown entry " + entry);
-        Path path = root.resolve(value(manifest, entry + ".pin"));
-        String hash = evidenceHash(root, list(manifest, entry + ".evidence"));
+        String schema = value(manifest, "schema");
+        String defaultGame = value(manifest, "game");
+        List<String> games = "2".equals(schema) ? list(manifest, "games") : List.of(defaultGame);
+        EntryRef match = null;
+        for (EntryRef entry : collectEntries(manifest, defaultGame, games)) {
+            String qualified = entry.game + "/" + entry.variant + "/" + entry.domain;
+            if (entry.keyPrefix.equals(selector) || qualified.equals(selector)) {
+                match = entry;
+                break;
+            }
+        }
+        require(match != null, "unknown entry " + selector);
+        Path path = root.resolve(value(manifest, match.keyPrefix + ".pin"));
+        String hash = evidenceHash(root, list(manifest, match.keyPrefix + ".evidence"));
         List<String> lines = new ArrayList<>(Files.readAllLines(path, StandardCharsets.UTF_8));
         lines.replaceAll(line -> line.startsWith("evidence.sha256=") ? "evidence.sha256=" + hash : line);
         Files.write(path, lines, StandardCharsets.UTF_8);
-        System.out.println(entry + " evidence.sha256=" + hash);
+        System.out.println(match.keyPrefix + " evidence.sha256=" + hash);
     }
 
     static String evidenceHash(Path root, List<String> files) throws Exception {
         require(!files.isEmpty(), "an entry must list evidence files");
         Map<String, String> sorted = new TreeMap<>();
         for (String file : files) {
-            require(!file.contains("..") && !file.startsWith("/"), "evidence path escapes the root: " + file);
+            require(!file.contains("..") && !file.startsWith("/"),
+                    "evidence path escapes the root: " + file);
             Path path = root.resolve(file);
             require(Files.isRegularFile(path), "evidence file is missing: " + file);
             sorted.put(file, sha256(Files.readAllBytes(path)));
@@ -142,6 +187,66 @@ final class EvidencePin {
         return raw.isEmpty() ? List.of() : Arrays.stream(raw.split(",")).map(String::trim).toList();
     }
 
+    private static List<EntryRef> collectEntries(Properties manifest, String defaultGame,
+            List<String> games) {
+        List<EntryRef> out = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        for (String raw : list(manifest, "entries")) {
+            EntryRef ref = parseEntry(raw, defaultGame, games);
+            String id = ref.game + "/" + ref.variant + "/" + ref.domain;
+            require(seen.add(id), "duplicate manifest entry: " + id);
+            out.add(ref);
+        }
+        for (String game : games) {
+            for (String raw : list(manifest, game + ".entries")) {
+                String[] parts = raw.split("/", -1);
+                require(parts.length == 2 && parts[0].matches(VARIANT_ID) && parts[1].matches(DOMAIN_ID),
+                        game + ".entries item is not <variant>/<domain>: " + raw);
+                String id = game + "/" + parts[0] + "/" + parts[1];
+                require(seen.add(id), "duplicate manifest entry: " + id);
+                out.add(new EntryRef(game, parts[0], parts[1], id));
+            }
+        }
+        return out;
+    }
+
+    private static EntryRef parseEntry(String raw, String defaultGame, List<String> games) {
+        String[] parts = raw.split("/", -1);
+        if (parts.length == 2) {
+            require(parts[0].matches(VARIANT_ID) && parts[1].matches(DOMAIN_ID),
+                    "entry is not <variant>/<domain>: " + raw);
+            return new EntryRef(defaultGame, parts[0], parts[1], raw);
+        }
+        if (parts.length == 3) {
+            require(games.contains(parts[0]), "entry names undeclared game " + parts[0] + ": " + raw);
+            require(parts[1].matches(VARIANT_ID) && parts[2].matches(DOMAIN_ID),
+                    "entry is not <game>/<variant>/<domain>: " + raw);
+            return new EntryRef(parts[0], parts[1], parts[2], raw);
+        }
+        throw new IllegalStateException("malformed manifest entry: " + raw);
+    }
+
+    private static GameArtifacts loadGameArtifacts(Path root, String game) throws IOException {
+        Properties server = load(root.resolve("artifacts/minecraft-" + game + "-server.properties"));
+        Properties client = load(root.resolve("artifacts/minecraft-" + game + "-client.properties"));
+        String serverSha = server.getProperty("expected.sha256", "").trim();
+        String clientSha = client.getProperty("expected.sha256", "").trim();
+        require(serverSha.matches(HEX), "invalid server expected.sha256 for game " + game);
+        require(clientSha.matches(HEX), "invalid client expected.sha256 for game " + game);
+        return new GameArtifacts(serverSha, clientSha);
+    }
+
+    private static String formatSummary(int total, Map<String, Integer> counts) {
+        if (counts.size() == 1) {
+            String only = counts.keySet().iterator().next();
+            return total + " " + only + " entries bound to official JARs";
+        }
+        List<String> parts = new ArrayList<>();
+        counts.forEach((game, count) -> parts.add(game + ": " + count));
+        return total + " entries across " + counts.size() + " games ("
+                + String.join(", ", parts) + ") bound to official JARs";
+    }
+
     private static String value(Properties properties, String key) {
         String raw = properties.getProperty(key, "").trim();
         require(!raw.isEmpty(), MANIFEST + " lacks " + key);
@@ -151,11 +256,16 @@ final class EvidencePin {
     static Properties load(Path path) throws IOException {
         require(Files.isRegularFile(path), "missing " + path);
         Properties properties = new Properties();
-        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) { properties.load(reader); }
+        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            properties.load(reader);
+        }
         return properties;
     }
 
     private static void require(boolean condition, String message) {
         if (!condition) throw new IllegalStateException(message);
     }
+
+    private record GameArtifacts(String serverSha256, String clientSha256) { }
+    private record EntryRef(String game, String variant, String domain, String keyPrefix) { }
 }

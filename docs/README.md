@@ -18,6 +18,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 
 - [Evidence domains](reference/domains.md)
 - [Evidence manifest and PIN format](reference/evidence.md)
+- [Minecraft 1.2.5 reference and porting plan](reference/mc-1.2.5.md)
 - [Oracle interface](reference/oracle-interface.md)
 - [Gate CLI](reference/gate.md)
 - [External-server conformance](reference/external-conformance.md)
