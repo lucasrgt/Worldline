@@ -1,3 +1,8 @@
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Random;
 
 /**
@@ -20,6 +25,36 @@ final class ServerLockstepScripts {
   private static final int[] ITEMS = {264, 265, 4, 3, 12, 296, 344, 352, 288, 263};
 
   private ServerLockstepScripts() {
+  }
+
+  /**
+   * Writes the script a {@code world-SEED[-TICKS]} (version-2 generator, 400 ticks) or
+   * {@code generate-SEED[-TICKS]} (version 1, 200 ticks) selector names; null for other selectors.
+   * The script is named generated-SEED-TICKS so its outputs never collide with evidence.
+   */
+  static Path selected(Path root, Path out, Path classes,
+      String selector) throws Exception {
+    boolean world = selector.startsWith("world-");
+    if (!world && !selector.startsWith("generate-"))
+      return null;
+    String[] parts = selector.split("-");
+    if (parts.length != 2 && parts.length != 3)
+      throw new IllegalArgumentException("use " + parts[0] + "-SEED or " + parts[0] + "-SEED-TICKS");
+    long seed = Long.parseLong(parts[1]);
+    int ticks = parts.length == 3 ? Integer.parseInt(parts[2]) : world ? 400 : 200;
+    Path script = out.resolve("generated-" + seed + "-" + ticks + ".script");
+    Files.writeString(script, world ? world(classes, seed, ticks) : generate(seed, ticks),
+        StandardCharsets.UTF_8);
+    return script;
+  }
+
+  /** Text of the version-2 world script LockstepGenerator writes for a seed (see its javadoc). */
+  static String world(Path classes, long seed, int ticks) throws Exception {
+    try (var loader = new URLClassLoader(new URL[] {classes.resolve("generator").toUri().toURL()},
+        ClassLoader.getPlatformClassLoader())) {
+      return (String) loader.loadClass("LockstepGenerator").getMethod("generate", long.class, int.class)
+          .invoke(null, seed, ticks);
+    }
   }
 
   static String generate(long seed, int ticks) {

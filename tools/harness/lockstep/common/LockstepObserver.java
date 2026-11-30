@@ -18,11 +18,23 @@ import java.util.TreeMap;
 final class LockstepObserver {
   private final LockstepGame game;
   private final LockstepTrace trace;
+  private final boolean version3;
+  private final LockstepTiles tiles;
   private Map<Long, byte[][]> previous = new TreeMap<>();
 
-  LockstepObserver(LockstepGame game, LockstepTrace trace) {
+  LockstepObserver(LockstepGame game, LockstepTrace trace, boolean version3) {
     this.game = game;
     this.trace = trace;
+    this.version3 = version3;
+    tiles = new LockstepTiles(game, trace);
+  }
+
+  /** Version 3: a mod entity's extra field gains {@code nbt=<hash>} of its writeToNBT compound. */
+  private String modExtra(String extra, Object entity) {
+    if (!version3 || LockstepLoaderHooks.owner(entity.getClass()).equals("minecraft"))
+      return extra;
+    String hash = "nbt=" + LockstepNbt.hash(game.entityNbt(entity), game.nbt());
+    return extra.equals("-") ? hash : extra + "," + hash;
   }
 
   String summary() {
@@ -30,7 +42,7 @@ final class LockstepObserver {
     int[] chunks = new int[1];
     game.chunks((x, z, blocks, meta, sky, light) -> chunks[0]++);
     int[] entities = new int[1];
-    game.entities((id, name, p, yaw, pitch, ground, dead, fall, fire, extra, rand) -> entities[0]++);
+    game.entities((id, name, p, yaw, pitch, ground, dead, fall, fire, extra, rand, entity) -> entities[0]++);
     return "time=" + game.time() + " rng=" + hex(LockstepSeeds.state(game.rand())) + " math="
         + hex(mathState()) + " dist=" + game.distHash() + " cave=" + game.ambient() + " rain="
         + weather[0] + ":" + weather[1] + " thunder=" + weather[2] + ":" + weather[3] + " pending="
@@ -63,11 +75,13 @@ final class LockstepObserver {
     });
     for (long[] change : changes)
       trace.line("b " + change[0] + " " + change[2] + " " + change[1] + " " + change[3] + " " + change[4]);
-    game.entities((id, name, p, yaw, pitch, ground, dead, fall, fire, extra, rand) -> trace.line(
+    game.entities((id, name, p, yaw, pitch, ground, dead, fall, fire, extra, rand, entity) -> trace.line(
         "e " + id + " " + name + " " + bits(p[0]) + " " + bits(p[1]) + " " + bits(p[2]) + " "
             + bits(p[3]) + " " + bits(p[4]) + " " + bits(p[5]) + " " + bits(yaw) + " "
             + bits(pitch) + " " + (ground ? 1 : 0) + " " + (dead ? 1 : 0) + " " + bits(fall) + " "
-            + fire + " " + extra + " rng=" + hex(LockstepSeeds.state(rand))));
+            + fire + " " + modExtra(extra, entity) + " rng=" + hex(LockstepSeeds.state(rand))));
+    if (version3)
+      tiles.observe();
   }
 
   void digest(int tick) {

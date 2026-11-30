@@ -13,39 +13,45 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * Replaces each {@code NEW java/util/Random; DUP; INVOKESPECIAL <init>()V} in a game class with
- * {@code LockstepRandom.create(owner, declaringClass, ordinal)}. The owner is {@code this} once it
- * is initialized (instance methods, constructors after super()/this()), otherwise null. Nothing
- * else in the class changes; existing stack map frames stay valid because the stack shape at
- * every instruction boundary outside the replaced triple is unchanged.
- * Requires {@code --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED} and
- * {@code --add-exports java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED}.
+ * {@code LockstepRandom.create(owner, declaringClass, ordinal)}, or {@code createMod} in a loader or
+ * mod class. The owner is {@code this} once it is initialized (instance methods, constructors after
+ * super()/this()), otherwise null. Nothing else in a game class changes; existing stack map frames
+ * stay valid because the stack shape at every instruction boundary outside the replaced triple is
+ * unchanged.
+ *
+ * <p>In loader and mod classes {@link #reflection} also routes {@code Class.getPackage},
+ * {@code Class.getDeclaredField}, {@code Field.getInt}, {@code Field.setInt} and {@code Field.set}
+ * through LockstepReflection, which restores the Java 8 behavior Java 8 loaders rely on (a harness
+ * deviation, see docs/SERVER_LOCKSTEP.md). The receiver becomes the first argument, so the stack is unchanged.
  */
 final class LockstepRewriter {
-  private static final String RANDOM = "java/util/Random";
-  private static int sites;
+  private static final String RANDOM = "java/util/Random", FIELD = "java/lang/reflect/Field";
 
   private LockstepRewriter() {
   }
 
-  static int sites() {
-    return sites;
-  }
-
-  static byte[] rewrite(byte[] bytes) {
+  static ClassNode read(byte[] bytes) {
     ClassNode node = new ClassNode();
     new ClassReader(bytes).accept(node, 0);
+    return node;
+  }
+
+  /** The rewritten class, or null when nothing changed. */
+  static byte[] rewrite(ClassNode node, String factory, boolean reflection) {
     int replaced = 0;
-    for (MethodNode method : node.methods)
-      replaced += rewrite(node.name, method);
+    for (MethodNode method : node.methods) {
+      replaced += rewrite(node.name, method, factory);
+      if (reflection)
+        replaced += reflection(method);
+    }
     if (replaced == 0)
-      return bytes;
-    sites += replaced;
+      return null;
     ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
     node.accept(writer);
     return writer.toByteArray();
   }
 
-  private static int rewrite(String owner, MethodNode method) {
+  private static int rewrite(String owner, MethodNode method, String factory) {
     boolean ready = (method.access & Opcodes.ACC_STATIC) == 0 && !method.name.equals("<init>");
     int pendingNew = 0, ordinal = 0;
     InsnList code = method.instructions;
@@ -56,7 +62,7 @@ final class LockstepRewriter {
         call.add(ready ? new VarInsnNode(Opcodes.ALOAD, 0) : new InsnNode(Opcodes.ACONST_NULL));
         call.add(new LdcInsnNode(owner));
         call.add(new LdcInsnNode(Integer.valueOf(ordinal++)));
-        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "LockstepRandom", "create",
+        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "LockstepRandom", factory,
             "(Ljava/lang/Object;Ljava/lang/String;I)Ljava/util/Random;", false));
         AbstractInsnNode last = call.getLast();
         code.insert(init, call);
@@ -76,6 +82,33 @@ final class LockstepRewriter {
       }
     }
     return ordinal;
+  }
+
+  private static int reflection(MethodNode method) {
+    int replaced = 0;
+    for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+      if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL)
+        continue;
+      MethodInsnNode call = (MethodInsnNode) insn;
+      String desc = null;
+      if (call.owner.equals("java/lang/Class") && call.name.equals("getPackage"))
+        desc = "(Ljava/lang/Class;)Ljava/lang/Package;";
+      else if (call.owner.equals("java/lang/Class") && call.name.equals("getDeclaredField"))
+        desc = "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;";
+      else if (call.owner.equals(FIELD) && call.name.equals("getInt"))
+        desc = "(Ljava/lang/reflect/Field;Ljava/lang/Object;)I";
+      else if (call.owner.equals(FIELD) && call.name.equals("setInt"))
+        desc = "(Ljava/lang/reflect/Field;Ljava/lang/Object;I)V";
+      else if (call.owner.equals(FIELD) && call.name.equals("set"))
+        desc = "(Ljava/lang/reflect/Field;Ljava/lang/Object;Ljava/lang/Object;)V";
+      if (desc == null)
+        continue;
+      MethodInsnNode shim = new MethodInsnNode(Opcodes.INVOKESTATIC, "LockstepReflection", call.name, desc, false);
+      method.instructions.set(call, shim);
+      insn = shim;
+      replaced++;
+    }
+    return replaced;
   }
 
   private static boolean site(AbstractInsnNode insn) {

@@ -50,7 +50,11 @@ final class EvidencePin {
             Properties pin = load(path);
             for (String key : REQUIRED)
                 require(!pin.getProperty(key, "").isBlank(), path + " lacks " + key);
-            require(pin.getProperty("schema").equals("2"), path + " schema must be 2");
+            require(pin.getProperty("schema").equals("2") || pin.getProperty("schema").equals("3"),
+                    path + " schema must be 2 (vanilla) or 3 (a loader or mod set)");
+            require(pin.getProperty("schema").equals("3") != pin.getProperty("variant").equals("vanilla"),
+                    path + " uses schema 3 exactly when its variant is not vanilla");
+            if (pin.getProperty("schema").equals("3")) modSet(root, path, pin);
             require(pin.getProperty("game").equals(game)
                     && entry.equals(pin.getProperty("variant") + "/" + pin.getProperty("domain")),
                     path + " names another game, variant or domain");
@@ -66,6 +70,28 @@ final class EvidencePin {
             coverage(path, pin);
         }
         System.out.println("  evidence pins: " + entries.size() + " " + game + " entries bound to official JARs");
+    }
+
+    /**
+     * Schema 3 binds the exact loader and mod set: {@code loader.N} and {@code mod.N} are
+     * {@code id@sha256} of descriptors under artifacts/loaders and artifacts/mods, plus the
+     * configuration hash and a claim of {@code loader-neutral} or {@code native-era}.
+     */
+    static void modSet(Path root, Path path, Properties pin) throws IOException {
+        for (String key : List.of("claim", "loader.launch", "loader.1", "mod.config.sha256"))
+            require(!pin.getProperty(key, "").isBlank(), path + " lacks " + key);
+        require(List.of("loader-neutral", "native-era").contains(pin.getProperty("claim")),
+                path + " claim must be loader-neutral or native-era");
+        require(pin.getProperty("mod.config.sha256").matches(HEX), path + " mod.config.sha256 is malformed");
+        for (String kind : List.of("loader", "mod"))
+            for (int index = 1; pin.containsKey(kind + "." + index); index++) {
+                String[] part = pin.getProperty(kind + "." + index).split("@");
+                Path descriptor = root.resolve(kind.equals("loader") ? "artifacts/loaders" : "artifacts/mods")
+                        .resolve(part[0] + ".properties");
+                require(part.length == 2 && Files.isRegularFile(descriptor)
+                        && part[1].equals(load(descriptor).getProperty("expected.sha256")),
+                        path + " " + kind + "." + index + " is not a pinned descriptor id@sha256");
+            }
     }
 
     /** Every {@code coverage.X=covered/total} must meet its {@code coverage.floor.X} percentage. */

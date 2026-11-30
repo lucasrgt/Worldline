@@ -1,0 +1,50 @@
+lockstep-script 3
+# The first-party ModLoaderMP probe (mods/probes/modloader) on the official server with the
+# ModLoaderMP server overlay. GenerateSurface places one probe block per preloaded chunk (h lines);
+# an op client receives the probe's 0xE6 login packet, takes items from /give, stands on a probe
+# block and right-clicks the probe item twice (damage, a scheduled tick, an 0xE6 packet each),
+# crafts the probe recipe (cobblestone ring, redstone centre) in a workbench, and watches two probe
+# walkers and two ticking probe blocks with their tile entities (te lines).
+# The trace (about 9 MB: 625 ticking worldgen probe tile entities) is frozen by hash only.
+seed 17320110707
+rand-seed 17320110741
+dist-seed 17320110742
+math-seed 17320110743
+entity-seed 17320110744
+container-seed 17320110745
+nether-rand-seed 17320110746
+nether-dist-seed 17320110747
+mobs 0
+preload 196
+anchor none
+ticks 200
+digest-every 50
+loader modloadermp-server-b1.7.3 238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8
+mod worldline-probe-modloader-server d45c274f4e00133c963e09587cbaa07defba9bfaf0d5e91a156bd4a45094154e
+mod-config a2e7a2e5b2f825f757018e41a698f4cff63465189030b89543296c16d07bf64c
+mod-seed 17320110748
+@ 1 login 0 probe 1
+@ 4 look 0 0 90 1
+@ 5 chat 0 /give probe 4 4
+@ 6 chat 0 /give probe 331 1
+@ 7 chat 0 /give probe 58 1
+@ 8 chat 0 /give probe 12010 1
+@ 10 pset 0 0 -1 0 worldline-probe-modloader-server:worldlineProbeBlock 0
+@ 12 set 4 ~0 4 worldline-probe-modloader-server:worldlineProbeBlock 0
+@ 15 spawn 2 ~1 2 WorldlineProbeWalker 0
+@ 16 spawn -2 ~1 -2 worldline-probe-modloader-server:WorldlineProbeWalker 0
+@ 70 slot 0 3
+@ 72 use-air 0
+@ 90 use-air 0
+@ 100 slot 0 2
+@ 101 place 0 2 -1 0 1
+@ 103 place 0 2 0 0 4
+@ 105 click 0 37 0 0
+@ 106 click 0 2 1 0
+@ 106 click 0 4 1 0
+@ 107 click 0 6 1 0
+@ 107 click 0 8 1 0
+@ 108 click 0 38 0 0
+@ 109 click 0 5 1 0
+@ 110 click 0 0 0 1
+@ 111 close 0

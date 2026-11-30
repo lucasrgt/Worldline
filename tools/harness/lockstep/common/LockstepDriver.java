@@ -9,8 +9,8 @@ import java.util.List;
 /**
  * Deterministic single-threaded server lockstep loop shared by the mapped and official twins.
  *
- * <p>Usage: {@code <Twin>Main SCRIPT TRACE WORLD_DIR}, started through LockstepLauncher so every
- * game {@code new Random()} is seeded (LockstepRandom). The JVM needs
+ * <p>Usage: {@code <Twin>Main SCRIPT TRACE WORLD_DIR}, started through LockstepLauncher under
+ * LockstepAgent so every game {@code new Random()} is seeded (LockstepRandom). The JVM needs
  * {@code --add-opens java.base/java.util=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED}
  * so the driver can seed Math.random() and read java.util.Random state. Each tick mirrors
  * MinecraftServer.doTick: World.tick, lighting drain, updateEntities (per ticked world), then the
@@ -51,7 +51,7 @@ final class LockstepDriver {
   }
 
   private void run(String text, File directory) throws Exception {
-    boolean v2 = script.version == 2;
+    boolean v2 = script.version >= 2;
     trace.line("script " + HexDigest.sha256Hex(text.getBytes(StandardCharsets.UTF_8)));
     trace.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
         + script.distSeed + " math=" + script.mathSeed + " entity=" + script.entitySeed
@@ -64,6 +64,14 @@ final class LockstepDriver {
       trace.line("config2 nether=" + (script.nether ? 1 : 0) + " pvp=" + (script.pvp ? 1 : 0) + " time="
           + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
           + Arrays.toString(script.thunder));
+    if (script.version == 3) {
+      LockstepScript.require(LockstepLoaderHooks.pinned().equals(LockstepLoaderHooks.pinned(script)),
+          "the script's loader and mod lines differ from the run's pinned archives " + LockstepLoaderHooks.pinned());
+      script.loaders.forEach(loader -> trace.line("loader " + loader));
+      script.mods.forEach(mod -> trace.line("mod " + mod));
+      trace.line("mod-config " + script.modConfig);
+      trace.line("mod-seed " + script.modSeed);
+    }
     if (v2) // read by the twin through PropertyManager, as MinecraftServer.startServer does
       Files.writeString(directory.toPath().resolve("server.properties"), "level-name=world\nlevel-seed="
           + script.seed + "\nonline-mode=false\nallow-nether=" + script.nether + "\npvp=" + script.pvp
@@ -99,8 +107,10 @@ final class LockstepDriver {
       trace.line("anchor " + id + " " + LockstepObserver.bits(x) + " " + LockstepObserver.bits(y)
           + " " + LockstepObserver.bits(z));
     }
-    LockstepObserver observer = new LockstepObserver(game, trace);
-    LockstepObserver nether = script.nether ? new LockstepObserver(game, trace) : null;
+    if (script.version == 3)
+      LockstepRegistry.snapshot(game, trace);
+    LockstepObserver observer = new LockstepObserver(game, trace, script.version == 3);
+    LockstepObserver nether = script.nether ? new LockstepObserver(game, trace, script.version == 3) : null;
     trace.line("setup " + observer.summary());
     observer.observe();
     observer.chunkHashes();
@@ -126,8 +136,11 @@ final class LockstepDriver {
         game.network();
       }
       game.tickTail();
-      for (LockstepClient client : clients)
+      for (LockstepClient client : clients) {
+        if (script.version == 3 && client.modPackets == null)
+          client.modPackets = new ArrayList<>();
         client.read();
+      }
       boolean digest = tick % script.digestEvery == 0 || tick == script.ticks;
       trace.line("t " + tick + " " + observer.summary());
       applied.forEach(trace::line);
@@ -142,8 +155,13 @@ final class LockstepDriver {
           nether.digest(tick);
         game.select(0);
       }
-      for (LockstepClient client : clients)
+      for (LockstepClient client : clients) {
         trace.line(LockstepPlayerLine.line(client, game));
+        if (client.modPackets != null) {
+          client.modPackets.forEach(trace::line);
+          client.modPackets.clear();
+        }
+      }
     }
   }
 
@@ -154,7 +172,7 @@ final class LockstepDriver {
   }
 
   private String apply(String[] input) {
-    if (script.version == 2 && LockstepPlayerInputs.OPS.contains(input[0]))
+    if (script.version >= 2 && LockstepPlayerInputs.OPS.contains(input[0]))
       return players.apply(input);
     return worlds.apply(input);
   }

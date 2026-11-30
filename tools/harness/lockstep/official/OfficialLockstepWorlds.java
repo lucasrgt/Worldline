@@ -14,11 +14,12 @@ final class OfficialLockstepWorlds {
 
   void create(LockstepScript script, File directory) {
     this.script = script;
-    if (script.version == 2) {
+    if (script.version >= 2) {
       createServer(script, directory);
       return;
     }
     server = new MinecraftServer();
+    LockstepLoaderHooks.init(server);
     server.d = new ky(new File(directory, "server.properties")); // propertyManagerObj
     server.m = script.mobs; // spawnPeacefulMobs
     server.f = new fc(server); // configManager
@@ -36,6 +37,7 @@ final class OfficialLockstepWorlds {
   private void createServer(LockstepScript script, File directory) {
     server = new MinecraftServer();
     LockstepSeeds.write(server, MinecraftServer.class, "p", new mc(server)); // commandHandler
+    LockstepLoaderHooks.init(server); // where a loader's patched startServer initializes it
     server.d = new ky(new File(directory, "server.properties")); // propertyManagerObj
     server.l = server.d.a("online-mode", true); // onlineMode, getBooleanProperty
     server.m = server.d.a("spawn-animals", true); // spawnPeacefulMobs
@@ -86,7 +88,7 @@ final class OfficialLockstepWorlds {
   }
 
   void select(int dimension) {
-    if (script.version == 2)
+    if (script.version >= 2)
       world = server.e[dimension == 0 ? 0 : 1];
     else
       LockstepScript.require(dimension == 0, "a version-1 script has only the overworld");
@@ -104,6 +106,7 @@ final class OfficialLockstepWorlds {
   }
 
   void tickWorld() {
+    LockstepLoaderHooks.tick(server); // a loader's run-loop hook, before doTick
     cz.a(); // AxisAlignedBB.clearBoundingBoxPool
     ba.a(); // Vec3D.initialize
     if (script.version == 1) {
@@ -129,7 +132,7 @@ final class OfficialLockstepWorlds {
     server.f.b(); // configManager.onTick
     for (nl tracker : server.k)
       tracker.a(); // updateTrackedEntities
-    if (script.version == 2)
+    if (script.version >= 2)
       server.b(); // commandLineParser
   }
 

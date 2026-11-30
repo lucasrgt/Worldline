@@ -40,9 +40,15 @@ processes at a time (about 12 minutes with coverage).
 | `tools/harness/lockstep/generator/` | Seeded version-2 generator: `LockstepGenerator` picks activities, `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
 | `tools/harness/ServerLockstepCoverage.java` | Optional JaCoCo coverage of the official JAR |
 | `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver` tick loop, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`), scripted client (`LockstepClient`, `LockstepWire`), script parser, observer, trace writer, seeding |
-| `tools/harness/lockstep/launcher/` | Class loader that seeds every game `new Random()` (JDK-internal ASM) |
+| `tools/harness/ServerLockstepAgent.java` | Packages the agent JAR and writes each process's class-source policy |
+| `tools/harness/lockstep/launcher/` | Class loader of the twin (parent: the platform loader) |
+| `tools/harness/lockstep/agent/` | `-javaagent` that seeds every game `new Random()`, scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
 | `tools/harness/lockstep/mapped/`, `official/` | The only name-dependent code: `LockstepGame` routes to `*LockstepWorlds` (server setup, ticks, world queries), `*LockstepPlayers` (anchor, logins, player views), `*LockstepInputs` (world inputs) and `*LockstepSinks` (observer feeds, Random roles), plus the socketless `NetworkManager` |
 | `tools/harness/lockstep/evidence/` | Frozen scripts, SHA-256 files, and published traces |
+| `tools/harness/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
+| `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
+| `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Version-3 registry snapshot and namespaced ids, `te` lines, canonical NBT hashes, `k` lines |
+| `tools/harness/lockstep/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
 
 Only `LockstepGame` implementations, the network sink and the Random-role table differ between
 twins; every decision about order, seeding and output lives in the shared code.
@@ -249,6 +255,159 @@ p <index> <name> <handshake|login|play|closed> cdim=<client dim> cwin=<client wi
 server-to-client packets of this tick and hashes their exact wire bytes. Player op echoes are
 `i <op> <P> <resolved args> <1|0>` (0 when the client is not playing).
 
+## Version 3: loaders and mods
+
+A script whose first line is `lockstep-script 3` is a version-2 script that names the loader and
+mod set it runs on. Versions 1 and 2 run, parse and trace exactly as before.
+
+### Script format (`lockstep-script 3`)
+
+Additional header lines, all required except `mod`:
+
+| Line | Meaning |
+| --- | --- |
+| `loader ID SHA256` | a loader archive by descriptor id (`artifacts/loaders/ID.properties`); repeatable, in install order |
+| `mod ID SHA256` | a mod archive by descriptor id (`artifacts/mods/ID.properties`); repeatable, sorted by id |
+| `mod-config SHA256` | SHA-256 of the sorted `name<TAB>sha256\n` lines of the variant's configuration files |
+| `mod-seed N` | base seed of the `mod` Random role |
+
+The run refuses a script whose `loader` and `mod` lines differ from the archives the harness pinned
+for the process. Wherever an input takes a block id (`set`, `pset`), an item id (`use`, `item`,
+`pitem`) or an entity name (`spawn`, `pspawn`), a version-3 script may give a namespaced id from the
+registry snapshot instead (`worldline-probe-modloader-server:worldlineProbeBlock`). It must name
+exactly one registration of that kind; an item argument may name a block. The `i` echo shows the
+resolved number or EntityList name.
+
+### Trace format (`lockstep-trace 3`)
+
+As version 2, plus:
+
+- after `config2`: the script's `loader ID SHA256` and `mod ID SHA256` lines, `mod-config SHA256`
+  and `mod-seed N`;
+- before `setup`, the registry snapshot, one line per registration taken once the loader has
+  registered its mods: `r <kind> <raw> <namespace>:<key> <class>`. `kind` is `block` (every
+  non-null `Block.blocksList` entry), `item` (`Item.itemsList` from id 256), `entity` (EntityList
+  `classToIDMapping`) or `tile` (`TileEntity.classToNameMap`); `raw` is the numeric id (`-` for
+  tile entities); `namespace` is `minecraft` for a class of the official JAR or a loader class that
+  replaces one (a jar-mod override such as ModLoaderMP's `BlockDispenser`), else the descriptor id
+  of the loader or mod archive that defined the class; `key` is the game's own name (block and item
+  names without `tile.`/`item.`, the EntityList and TileEntity ids, `unnamed` when null); `class`
+  is the runtime internal name. Lines are sorted by kind (block, item, entity, tile), raw id, then
+  namespaced id;
+- in every observation of a world, after its `e` lines: `te <x> <y> <z> <name> <hash>` for each
+  tile entity of `World.loadedTileEntityList` that is new or whose name or NBT hash changed, and
+  `te- <x> <y> <z>` for each that is gone, sorted by x, z, y (the setup observation lists all);
+- in `e` lines of entities whose namespace (as above) is not `minecraft`, `extra` gains
+  `nbt=<hash>` of the entity's `Entity.writeToNBT` compound (after a comma when `extra` is not `-`);
+- after each `p` line, one `k <client> <id> <channel> <bytes> <hash>` line per server-to-client
+  packet of that tick whose id is not in the Beta 1.7.3 packet table, in arrival order: `id` in
+  hex, `bytes` the whole wire packet including the id byte, `hash` the first 16 hex digits of its
+  SHA-256, `channel` `modloadermp:<modId>/<packetType>` for ModLoaderMP's `Packet230ModLoader`
+  (0xE6) and `-` otherwise. The packet still counts in the `pk` summary.
+
+NBT hashes are the first 16 hex digits of SHA-256 over a canonical encoding: the tag type byte;
+for a compound, each entry in `String.compareTo` order of its key (`writeUTF(key)`, then the entry's
+encoding) and a closing 0 byte; for a list, its element type byte, its int size and each element's
+encoding; for every other tag, the payload `NBTBase.writeTagContents` writes.
+
+## Mod variants
+
+Mods are variants of the `server-simulation` domain, never domains of their own. Each variant has a
+schema-3 PIN at `evidence/b1.7.3/<variant>/server-simulation/PIN` that is both the binding and the
+input of the run: `loader.N` and `mod.N` (`id@sha256` of a descriptor; the file must sit in
+`local/mods/<sha256>/`), `loader.launch` (`jar-mod`), `loader.hooks`, `mod.config.dir` and
+`mod.config.sha256`, `claim`, and every hazard the agent may meet (`hazard.N`, with
+`hazard.N.reason`). The frozen hashes are `traces.sha256` next to the PIN, one `case sha256` line
+each.
+
+```text
+java tools/harness/Gate.java --server-lockstep verify-modloadermp        # loader-neutral
+java tools/harness/Gate.java --server-lockstep verify-modloadermp+probe  # the probe mod
+java tools/harness/Gate.java --server-lockstep freeze-VARIANT            # rewrite traces.sha256
+WORLDLINE_LOCKSTEP_CASE=NAME ... verify-VARIANT                           # one case, unchecked
+```
+
+Each run directory is laid out as the loader expects: the loader archives are copied into it (on
+the classpath ahead of the official JAR, the jar-mod install order), mod archives into `mods/` and
+the configuration into `config/`; the agent hashes every archive again. Loader and mod classes
+carry official obfuscated names, so a mod variant runs the official twin only, twice, and the two
+traces must be byte-identical; the mapped twin is not run.
+
+| Claim | Cases | Check |
+| --- | --- | --- |
+| `loader-neutral` | the nine vanilla cases, unchanged | each trace equals the frozen vanilla trace, or the PIN explains the difference (below) |
+| `native-era` | the version-3 scripts next to the PIN | each trace equals its frozen hash; a script with `# lockstep: publish-trace` also publishes its trace |
+
+A loader-neutral PIN may list `neutral.difference.CASE` (the traces are equal once the fields in
+`neutral.mask` are masked; `pk` masks the packet summary of `p` lines) or `neutral.divergence.CASE`
+with `neutral.divergence.CASE.tick` (the masked traces first differ inside that tick). The check
+compares against the vanilla trace in `.worldline/lockstep`, or runs vanilla again.
+
+### JDK decision
+
+Risugami's ModLoader reflects on `Field.modifiers` to clear `final`, which JDK 12+ hides. The
+vanilla evidence is recorded on JDK 21 and its `HashMap`/`HashSet` iteration order is part of the
+evidence, so a loader-neutral comparison is only meaningful on the same JVM. The oracle runs
+ModLoader on JDK 21: in loader and mod classes only, `LockstepAgent` routes `Class.getPackage`
+(null for the unnamed package, as on Java 8; JDK 9+ returns a package named `""`, and ModLoader
+would then load mods as `.mod_Name`), `Class.getDeclaredField`, `Field.getInt`, `Field.setInt` and `Field.set` to `LockstepReflection`,
+which answers `getDeclaredField(Field.class, "modifiers")` with a sentinel, keeps the modifiers a
+loader writes through it, and writes a static final field whose `final` the loader cleared through
+`sun.misc.Unsafe`, as the Java 8 hack allowed. Every other call is the plain reflective call. Game
+classes are not touched. A JDK 8 baseline was rejected: the driver is Java 21 code, a second set of
+vanilla hashes would not prove anything about the published ones, and Lazuli reads the JDK 21
+hashes. `ModLoader` also needs `--add-opens java.base/java.net=ALL-UNNAMED` for
+`URLClassLoader.addURL`, which mod variants pass.
+
+### ModLoaderMP server
+
+Variant `modloadermp`: the ModLoaderMP server 1.7.3 unofficial v2 overlay
+(`modloadermp-server-b1.7.3`) with no mods. It replaces `MinecraftServer`, `EntityTracker`,
+`EntityTrackerEntry`, `ChunkProviderServer`, `NetLoginHandler`, `ConsoleCommandHandler`,
+`BlockDispenser`, `TileEntityFurnace`, `SlotFurnace` and `SlotCrafting` with recompiled copies
+that call into `ModLoader` and `ModLoaderMp`. The driver calls `ModLoader.Init(server)` where the
+patched `startServer` does (after the console handler) and `ModLoader.OnTick(server)` once before
+each tick (`LockstepLoaderHooks`). The real run loop calls `OnTick` once per loop pass, a
+wall-clock rate; hooks registered with `useClock` true fire once per world-time change either way,
+and the oracle fixes the others at one call per tick.
+
+Differences the loader introduces, as listed in its PIN:
+
+- At login `ModLoaderMp.HandleAllLogins` sends its mod-check `Packet230ModLoader` (0xE6) to the
+  player. Four cases differ only in the `pk` summaries of `p` lines.
+- The recompiled `ConsoleCommandHandler` runs `/time set` through `World.setWorldTime` (`dp.a(J)`)
+  where the official class calls the variant that also shifts scheduled ticks (`dp.b(J)`). Cases
+  whose scripts set the time (`generated-17320110801`, `generated-17320110803`, `players-actions`)
+  diverge in that tick: the pending tick times stay where they were, so
+  scheduled ticks fire at other times.
+
+Hazards the overlay carries are listed with reasons in its PIN: hash iteration the official classes
+already do over value-hashed keys, clock reads in `MinecraftServer` methods the driver replaces,
+StatList registration, and two identity-keyed maps (`inGameHooks` keyed by `BaseMod`, tracker
+registrations keyed by `Class`) that are deterministic only with at most one entry. A mod set with
+two hooked mods would need those maps neutralized first. ModLoader also lists `mods/` with
+`File.listFiles`, whose order is the file system's; every variant here has at most one mod.
+
+### ModLoaderMP probe
+
+Variant `modloadermp+probe` adds the first-party probe `worldline-probe-modloader-server`
+(`mods/probes/modloader`, see [probe mods](PROBE_MODS.md)) and its fixed configuration
+(`mods/probes/modloader/config`). Its case `probe-surfaces` (version 3, 200 ticks) covers:
+
+| Surface | What the trace shows |
+| --- | --- |
+| registration | `r block 210 worldline-probe-modloader-server:worldlineProbeBlock`, item 12010, entity 110 `WorldlineProbeWalker`, tile `WorldlineProbeTE` |
+| worldgen hook | `GenerateSurface` puts one probe block into stone in each of the 625 preloaded chunks (`h` lines, `te` lines at setup) |
+| block | probe blocks placed by `set` and `pset` with namespaced ids; scheduled and random ticks advance metadata (`b` lines) |
+| tile entity | every probe tile entity's NBT hash changes as it ticks (`te` lines) |
+| entity | two walkers spawned by name and by namespaced id; their seeded walk (`e` lines with `nbt=`) |
+| item | two right-clicks while standing on a probe block: damage 1 then 2, a scheduled tick, an 0xE6 packet each |
+| recipe | the shaped recipe crafted in a workbench by window clicks; the result lands in the hotbar (`p` line) |
+| packets | `k` lines: ModLoaderMP's mod check (`modloadermp:289477112/0`), the probe's login and item packets (`modloadermp:1700460544/1`) |
+
+The trace is about 9 MB (the worldgen tile entities tick every tick), so it is frozen by hash only.
+The probe creates no unseeded generator, so the `mod` Random role is not exercised by this case.
+
 ## Fidelity to a real server
 
 | Real server | Version-2 oracle |
@@ -296,12 +455,50 @@ Every point below was checked in the decompiled server and is enforced or record
 | All socketless clients share the loopback address | `/ban-ip 127.0.0.1` would lock out every later login; the generator bans another address |
 | Invalid inputs that throw inside the game | A bare `FallingSand` (block id 0) makes `EntityTrackerEntry.getSpawnPacket` throw once a player tracks it, and a piston facing 6 or 7 indexes past `Facing` arrays; the generator never writes them, and any such exception fails the run |
 
-The rewrite is done by `LockstepLauncher`, a class loader whose parent is the platform loader. It
-replaces each `NEW java/util/Random; DUP; INVOKESPECIAL <init>()V` in a game class with
+The rewrite is done by `LockstepAgent`, a `-javaagent` whose `ClassFileTransformer` sees every
+class defined by any class loader below the application loader: `LockstepLauncher` (whose parent is
+the platform loader), and any loader the game or a mod loader creates. The JVM calls it at
+`defineClass`, so it runs after any loader-side transformation such as Mixin. It replaces each
+`NEW java/util/Random; DUP; INVOKESPECIAL <init>()V` in a game class with
 `LockstepRandom.create(owner, declaringClass, ordinal)`; no other instruction changes. The twin maps
 declaring classes to roles (`World`/`dj`, `Entity`/`lq`, ...). This needs
 `--add-exports java.base/jdk.internal.org.objectweb.asm[.tree]=ALL-UNNAMED`; reading `Random` state
 and seeding `Math.random()` need `--add-opens java.base/java.util` and `java.base/java.lang`.
+
+The harness writes a policy file for every process (`lockstep-policy 1`): the twin's own classes,
+the game classes (official JAR or mapped classes), and for a mod variant each loader and mod archive
+with its SHA-256 (hashed again by the agent) and the hazards its PIN lists. The agent decides by
+each class's code source:
+
+| Code source | Treatment |
+| --- | --- |
+| twin classes, JDK proxies | defined unchanged |
+| official JAR or mapped classes | seeded-Random rewrite |
+| pinned loader or mod archive | hazard scan, then the rewrite: `create` (vanilla roles) for a class that replaces an official class of the same name, `createMod` for every other class |
+| anything else | the process halts with `LOCKSTEP_AGENT_REFUSED` and status 70 |
+
+`createMod` gives the `mod` role: `new Random(mod-seed + fnv64(declaringClass) + ordinal)` (FNV-1a
+64 over the internal class name's UTF-8 bytes; `ordinal` counts the sites in the method, as for
+every role). A mod generator therefore depends on where it is created, not on load order. A script
+without `mod-seed` refuses to create one.
+
+The hazard scan (`LockstepHazards`) covers the categories of [the mod scanner](MOD_SCAN.md) that the
+oracle does not neutralize itself: `clock` (`System.currentTimeMillis`, `nanoTime`, `new Date()`,
+`Calendar`, `java.time` `now`), `thread` (`Thread` construction, start or subclassing, `Timer`,
+executors, async futures, parallel streams), `identity-hash` (`System.identityHashCode`,
+`Object.hashCode`), `hash-iteration` (iterating a `HashMap`, `HashSet`, `IdentityHashMap`,
+`WeakHashMap`, `Hashtable`, `ConcurrentHashMap` or an erased `Map`/`Set`) and `random`
+(`ThreadLocalRandom`, `SecureRandom`, unseeded `SplittableRandom`). `new Random()` and
+`Math.random()` are neutralized and are not hazards. Each finding is
+`CLASS#METHODDESC KIND:OWNER.NAME`; a class with a finding its variant PIN does not list stops the
+run. Vanilla runs have no loader or mod sources, so the scan never runs and the vanilla hashes do
+not change with the agent.
+
+In loader and mod classes the agent also routes `Class.getPackage`, `Class.getDeclaredField`,
+`Field.getInt`, `Field.setInt` and `Field.set` through `LockstepReflection`, which restores the
+Java 8 behavior Risugami's ModLoader needs (the unnamed package, the `Field.modifiers` hack that
+JDK 12+ hides). This is a harness
+deviation inside loader code only; the mod variants section below gives the JDK decision.
 
 A reimplementation must therefore seed the same generators the same way: `World.rand` from
 `rand-seed`, each entity's generator from `entity-seed + entityId` at construction, and a single

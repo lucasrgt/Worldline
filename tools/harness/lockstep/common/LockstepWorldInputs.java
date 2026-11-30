@@ -22,7 +22,7 @@ final class LockstepWorldInputs {
     String[] op = input;
     int dimension = 0;
     if (op[op.length - 1].startsWith("dim=")) {
-      LockstepScript.require(script.version == 2, "dim= needs a version-2 script");
+      LockstepScript.require(script.version >= 2, "dim= needs a version-2 script");
       dimension = Integer.parseInt(op[op.length - 1].substring(4));
       LockstepScript.require(dimension == 0 || dimension == -1, "dim must be 0 or -1");
       op = Arrays.copyOf(op, op.length - 1);
@@ -46,15 +46,17 @@ final class LockstepWorldInputs {
     String at = op[0] + " " + x + " " + y + " " + z;
     switch (op[0]) {
       case "set":
-        return echo(at + " " + op[4] + " " + op[5], game.set(x, y, z, i(op[4]), i(op[5])));
+        int block = LockstepRegistry.id("block", op[4]);
+        return echo(at + " " + block + " " + op[5], game.set(x, y, z, block, i(op[5])));
       case "fluid":
         int fluid = op[4].equals("water") ? 8 : op[4].equals("lava") ? 10 : -1;
         LockstepScript.require(fluid > 0, "fluid must be water or lava");
         return echo(at + " " + fluid, game.set(x, y, z, fluid, 0));
       case "use":
         LockstepScript.require(dimension == 0, "use acts through the overworld anchor");
-        return echo(at + " " + op[4] + " " + op[5] + " " + op[6] + " " + op[7],
-            game.use(x, y, z, i(op[4]), i(op[5]), i(op[6]), i(op[7])));
+        int used = LockstepRegistry.id("item", op[5]);
+        return echo(at + " " + op[4] + " " + used + " " + op[6] + " " + op[7],
+            game.use(x, y, z, i(op[4]), used, i(op[6]), i(op[7])));
       case "ignite":
         LockstepScript.require(dimension == 0, "ignite acts through the overworld anchor");
         return echo(at + " " + op[4], game.use(x, y, z, i(op[4]), 259, 1, 0));
@@ -62,11 +64,13 @@ final class LockstepWorldInputs {
         LockstepScript.require(dimension == 0, "break acts through the overworld anchor");
         return echo(at, game.dig(x, y, z));
       case "spawn":
-        return echo(at + " " + op[4] + " " + op[5],
-            game.spawnEntity(op[4], x + 0.5D, y, z + 0.5D, Float.parseFloat(op[5])));
+        String entity = LockstepRegistry.entity(op[4]);
+        return echo(at + " " + entity + " " + op[5],
+            game.spawnEntity(entity, x + 0.5D, y, z + 0.5D, Float.parseFloat(op[5])));
       case "item":
-        return echo(at + " " + op[4] + " " + op[5] + " " + op[6],
-            game.spawnItem(x + 0.5D, y + 0.5D, z + 0.5D, i(op[4]), i(op[5]), i(op[6])));
+        int item = LockstepRegistry.id("item", op[4]);
+        return echo(at + " " + item + " " + op[5] + " " + op[6],
+            game.spawnItem(x + 0.5D, y + 0.5D, z + 0.5D, item, i(op[5]), i(op[6])));
       default:
         throw new IllegalArgumentException("unknown input op: " + op[0]);
     }

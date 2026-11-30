@@ -35,7 +35,7 @@ final class OfficialLockstepSinks {
       double[] position = {e.aP, e.aQ, e.aR, e.aS, e.aT, e.aU};
       sink.entity(e.aG, name(e), position, e.aV, e.aW, e.ba, e.bh,
           ((Float) LockstepSeeds.read(e, lq.class, "bn")).floatValue(), e.by, extra(e),
-          (Random) LockstepSeeds.read(e, lq.class, "bv"));
+          (Random) LockstepSeeds.read(e, lq.class, "bv"), e);
     }
   }
 

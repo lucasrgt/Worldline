@@ -25,6 +25,7 @@ import java.util.zip.ZipInputStream;
  * java tools/harness/Gate.java --server-lockstep world-SEED[-TICKS]    # version-2 generator (400)
  * java tools/harness/Gate.java --server-lockstep suite-SEED-N-TICKS    # write N generated evidence scripts
  * WORLDLINE_LOCKSTEP_SCRIPT=PATH java tools/harness/Gate.java --server-lockstep run
+ * java tools/harness/Gate.java --server-lockstep verify-VARIANT  # a mod variant (freeze-VARIANT)
  * WORLDLINE_LOCKSTEP_COVERAGE=1 ...                               # plus JaCoCo of the official JAR
  * </pre>
  */
@@ -50,6 +51,10 @@ public final class ServerLockstep {
     require(Runtime.version().feature() == 21, "the lockstep oracle is pinned to JDK 21 (HashSet order)");
     Files.createDirectories(out);
     Path classes = build();
+    if (selector.startsWith("verify-") || selector.startsWith("freeze-")) {
+      ServerLockstepVariants.run(this, root, classes, selector.substring(7), selector.startsWith("freeze-"));
+      return;
+    }
     if (selector.equals("verify") || selector.equals("freeze")) {
       List<Path> scripts = evidenceScripts();
       int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
@@ -80,28 +85,13 @@ public final class ServerLockstep {
       int count = Integer.parseInt(parts[2]), ticks = Integer.parseInt(parts[3]);
       for (int index = 0; index < count; index++) {
         Path target = root.resolve(EVIDENCE).resolve("generated-" + (seed + index) + ".script");
-        Files.writeString(target, generateWorld(classes, seed + index, ticks), StandardCharsets.UTF_8);
+        Files.writeString(target, ServerLockstepScripts.world(classes, seed + index, ticks), StandardCharsets.UTF_8);
         System.out.println("  wrote " + root.relativize(target));
       }
       return;
     }
-    Path script;
-    if (selector.startsWith("world-")) {
-      String[] parts = selector.split("-");
-      require(parts.length == 2 || parts.length == 3, "use world-SEED or world-SEED-TICKS");
-      // the script is named generated-SEED-TICKS so its outputs never collide with evidence
-      long seed = Long.parseLong(parts[1]);
-      int ticks = parts.length == 3 ? Integer.parseInt(parts[2]) : 400;
-      script = out.resolve("generated-" + seed + "-" + ticks + ".script");
-      Files.writeString(script, generateWorld(classes, seed, ticks), StandardCharsets.UTF_8);
-      System.out.println("  generated script: " + root.relativize(script));
-    } else if (selector.startsWith("generate-")) {
-      String[] parts = selector.split("-");
-      require(parts.length == 2 || parts.length == 3, "use generate-SEED or generate-SEED-TICKS");
-      long seed = Long.parseLong(parts[1]);
-      int ticks = parts.length == 3 ? Integer.parseInt(parts[2]) : 200;
-      script = out.resolve("generated-" + seed + "-" + ticks + ".script");
-      Files.writeString(script, ServerLockstepScripts.generate(seed, ticks), StandardCharsets.UTF_8);
+    Path script = ServerLockstepScripts.selected(root, out, classes, selector);
+    if (script != null) {
       System.out.println("  generated script: " + root.relativize(script));
     } else if (selector.equals("run")) {
       String path = System.getenv("WORLDLINE_LOCKSTEP_SCRIPT");
@@ -111,7 +101,7 @@ public final class ServerLockstep {
       script = root.resolve(EVIDENCE).resolve(selector + ".script");
     }
     require(Files.isRegularFile(script), "script not found: " + script);
-    String sha = agree(classes, script);
+    String sha = agree(classes, script, null);
     System.out.println("server lockstep: twins MATCH, trace sha256 " + sha);
   }
 
@@ -122,7 +112,7 @@ public final class ServerLockstep {
    */
   private String evidence(Path classes, Path script, boolean freeze) throws Exception {
     String name = stem(script);
-    String sha = agree(classes, script);
+    String sha = agree(classes, script, null);
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
     Path produced = out.resolve(name + ".trace");
     boolean publish = Files.readAllLines(script).contains("# lockstep: publish-trace");
@@ -140,26 +130,20 @@ public final class ServerLockstep {
     return "  " + name + ": 4 processes, twins MATCH, frozen sha256 " + sha + "\n";
   }
 
-  /** Text of the version-2 world script LockstepGenerator writes for a seed (see its javadoc). */
-  private static String generateWorld(Path classes, long seed, int ticks) throws Exception {
-    try (var loader = new java.net.URLClassLoader(new java.net.URL[] {classes.resolve("generator").toUri().toURL()},
-        ClassLoader.getPlatformClassLoader())) {
-      return (String) loader.loadClass("LockstepGenerator").getMethod("generate", long.class, int.class)
-          .invoke(null, seed, ticks);
-    }
-  }
-
   /**
    * Runs both twins twice and returns the single agreed trace hash. At most
-   * WORLDLINE_LOCKSTEP_PROCESSES (default 2) twin JVMs run at once, each with -Xmx1g.
+   * WORLDLINE_LOCKSTEP_PROCESSES (default 2) twin JVMs run at once, each with -Xmx1g. A mod variant
+   * runs the official twin twice: its loader overlays carry official names only.
    */
-  private String agree(Path classes, Path script) throws Exception {
-    String name = stem(script);
+  String agree(Path classes, Path script, ServerLockstepVariant variant) throws Exception {
+    String name = (variant == null ? "" : variant.id + "-") + stem(script);
+    String[] twins = variant == null ? TWINS : new String[] {"official"};
+    require(variant == null || !ServerLockstepCoverage.enabled(), "coverage measures vanilla runs only");
     int batch = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PROCESSES", "2"));
     require(batch >= 1 && batch <= 4, "WORLDLINE_LOCKSTEP_PROCESSES must be 1..4");
     List<Process> processes = new ArrayList<>();
     List<Path> traces = new ArrayList<>();
-    for (String twin : TWINS)
+    for (String twin : twins)
       for (int run = 1; run <= 2; run++) {
         if (processes.size() % batch == 0)
           for (int index = 0; index < processes.size(); index++)
@@ -172,7 +156,7 @@ public final class ServerLockstep {
         traces.add(trace);
         boolean coverage = ServerLockstepCoverage.enabled() && twin.equals("official") && run == 1;
         processes.add(launch(classes, twin, script, trace, world,
-            coverage ? ServerLockstepCoverage.agentOptions(root, out, name) : List.of()));
+            coverage ? ServerLockstepCoverage.agentOptions(root, out, name) : List.of(), variant));
       }
     for (int index = 0; index < processes.size(); index++)
       finish(processes, traces, index);
@@ -188,7 +172,7 @@ public final class ServerLockstep {
     Files.move(traces.get(0), out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
     for (int index = 1; index < traces.size(); index++)
       Files.deleteIfExists(traces.get(index));
-    for (String twin : TWINS)
+    for (String twin : twins)
       for (int run = 1; run <= 2; run++) {
         Path world = out.resolve("runs/" + name + "-" + twin + "-" + run);
         if (Files.exists(world))
@@ -206,16 +190,24 @@ public final class ServerLockstep {
     require(process.exitValue() == 0, "lockstep twin failed (see " + traces.get(index) + ".log)");
   }
 
-  private Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent)
-      throws IOException {
+  private Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent,
+      ServerLockstepVariant variant) throws IOException {
     Path workspace = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
     String game = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
         : officialJar().toString();
+    List<String> policy = variant == null ? List.of() : variant.prepare(world);
+    if (variant != null) // jar-mod install order: the overlays shadow the official classes they replace
+      for (Path overlay : variant.overlays(world).reversed())
+        game = overlay + java.io.File.pathSeparator + game;
     String main = twin.equals("mapped") ? "MappedLockstepMain" : "OfficialLockstepMain";
     List<String> command = new ArrayList<>(List.of(java("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
-    command.addAll(agent);
+    List<Path> gamePaths = twin.equals("mapped") ? List.of(workspace) : List.of(officialJar());
+    if (variant != null) // ModLoader adds mod archives through URLClassLoader.addURL
+      command.addAll(List.of("--add-opens", "java.base/java.net=ALL-UNNAMED"));
+    command.addAll(ServerLockstepAgent.options(classes, classes.resolve(twin), gamePaths, policy, world));
+    command.addAll(agent); // after LockstepAgent, so JaCoCo instruments the rewritten classes
     command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "LockstepLauncher",
         classes.resolve(twin) + java.io.File.pathSeparator + game, main, script.toString(),
         trace.toString(), world.toString()));
@@ -235,7 +227,11 @@ public final class ServerLockstep {
     Path official = officialJar();
     List<Path> common = sources(lockstep.resolve("common"));
     common.add(root.resolve("tools/harness/HexDigest.java"));
-    javac(classes.resolve("launcher"), null, sources(lockstep.resolve("launcher")), true);
+    javac(classes.resolve("launcher"), null, sources(lockstep.resolve("launcher")), false);
+    List<Path> agent = sources(lockstep.resolve("agent"));
+    agent.add(root.resolve("tools/harness/HexDigest.java"));
+    javac(classes.resolve("agent"), null, agent, true);
+    ServerLockstepAgent.jar(classes);
     javac(classes.resolve("generator"), null, sources(lockstep.resolve("generator")), false);
     List<Path> mappedSources = new ArrayList<>(common);
     mappedSources.addAll(sources(lockstep.resolve("mapped")));
