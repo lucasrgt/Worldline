@@ -121,25 +121,39 @@ final class ServerLockstepScripts {
     String registryPath = System.getenv("WORLDLINE_LOCKSTEP_MOD_REGISTRY");
     if (registryPath != null && !registryPath.isBlank()) {
       Map<String, Integer> blockCounts = new LinkedHashMap<>(), itemCounts = new LinkedHashMap<>(),
-          entityCounts = new LinkedHashMap<>();
+          entityCounts = new LinkedHashMap<>(), allItemCounts = new LinkedHashMap<>();
+      Map<String, Integer> blockRaw = new LinkedHashMap<>();
       for (String line : Files.readAllLines(root.resolve(registryPath.trim()), StandardCharsets.UTF_8)) {
         if (!line.startsWith("r "))
           continue;
         String[] parts = line.split(" ");
         if (parts.length < 4 || !parts[3].contains(":"))
           continue;
+        if (parts[1].equals("item"))
+          allItemCounts.merge(parts[3], 1, Integer::sum);
         String owner = parts[3].substring(0, parts[3].indexOf(':'));
         if (!modOwners.contains(owner))
           continue;
-        if (parts[1].equals("block"))
+        if (parts[1].equals("block")) {
           blockCounts.merge(parts[3], 1, Integer::sum);
-        else if (parts[1].equals("item"))
+          if (parts[2].matches("\\d+"))
+            blockRaw.put(parts[3], Integer.parseInt(parts[2]));
+        } else if (parts[1].equals("item"))
           itemCounts.merge(parts[3], 1, Integer::sum);
         else if (parts[1].equals("entity"))
           entityCounts.merge(parts[3], 1, Integer::sum);
       }
-      blockCounts.forEach((id, count) -> { if (count == 1) blocks.add(id); });
-      itemCounts.forEach((id, count) -> { if (count == 1) items.add(id); });
+      blockCounts.forEach((id, count) -> {
+        if (count != 1)
+          return;
+        blocks.add(id);
+        String blockItem = "minecraft:tile." + id.substring(id.indexOf(':') + 1);
+        if (allItemCounts.getOrDefault(blockItem, 0) == 1)
+          items.add(blockItem);
+        else if (blockRaw.getOrDefault(id, 256) < 256)
+          items.add(id);
+      });
+      itemCounts.forEach((id, count) -> { if (count == 1 && !items.contains(id)) items.add(id); });
       entityCounts.forEach((id, count) -> { if (count == 1) entities.add(id); });
     }
     String explicit = System.getenv("WORLDLINE_LOCKSTEP_MOD_IDS");

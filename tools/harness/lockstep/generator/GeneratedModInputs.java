@@ -58,10 +58,8 @@ public final class GeneratedModInputs {
       add(agenda, tick, ticks, "set " + dx + " ~0 " + dz + " " + block + " 0");
       add(agenda, tick + 1, ticks, "set " + (dx + 1) + " ~0 " + dz + " " + block + " 0");
       add(agenda, tick + 2, ticks, "set " + dx + " ~1 " + dz + " " + block + " 0");
-      add(agenda, tick + 3, ticks, "use " + dx + " ~0 " + dz + " 1 " + block + " 1 0");
-      add(agenda, tick + 4, ticks, "pset 1 2 0 " + ((index % 3) - 1) + " " + block + " 0");
-      add(agenda, tick + 5, ticks, "item " + dx + " ~1 " + dz + " " + block + " 1 0");
-      add(agenda, tick + 6, ticks, "break " + (dx + 1) + " ~0 " + dz);
+      add(agenda, tick + 3, ticks, "pset 1 2 0 " + ((index % 3) - 1) + " " + block + " 0");
+      add(agenda, tick + 4, ticks, "break " + (dx + 1) + " ~0 " + dz);
       tick += 2;
     }
     int itemTick = Math.min(tick + 4, Math.max(12, ticks / 4));
@@ -90,8 +88,6 @@ public final class GeneratedModInputs {
   /** Seeded random mix of mod block, item, entity and neighbor-update operations across ticks. */
   private static void scheduleFuzz(Map<Integer, List<String>> agenda, Random random, int ticks,
       List<String> blocks, List<String> items, List<String> entities) {
-    List<String> allItems = new ArrayList<>(items);
-    allItems.addAll(blocks);
     for (int tick = 20; tick <= ticks - 5; tick++) {
       if (random.nextInt(10) >= 6)
         continue;
@@ -113,8 +109,8 @@ public final class GeneratedModInputs {
         String block = blocks.get(random.nextInt(blocks.size()));
         add(agenda, tick, ticks, "pset " + client + " " + ox + " 0 " + oz + " " + block + " 0");
         add(agenda, tick + 1, ticks, "place " + client + " " + ox + " 0 " + oz + " 1");
-      } else if (roll < 72 && !allItems.isEmpty()) {
-        String item = allItems.get(random.nextInt(allItems.size()));
+      } else if (roll < 72 && !items.isEmpty()) {
+        String item = items.get(random.nextInt(items.size()));
         int side = random.nextInt(6);
         add(agenda, tick, ticks, random.nextBoolean()
             ? "use " + at + " " + side + " " + item + " 1 0"
