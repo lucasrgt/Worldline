@@ -76,6 +76,9 @@ variants and two StationAPI variants have `server-simulation` evidence.
   `local/`, `baseline-VARIANT`, `modgen-VARIANT-SEED` and knot JaCoCo; main's
   `ServerLockstepModCoverage` and `mod.config.pins` were kept. Verified: `modloadermp+probe`
   `187e57f6`, `stationapi+probe` `564b92e6`, `forge-1.2.5` 7/7.
+- `claude/client-perception-stats` (with `claude/client-perception-sound`) is merged: client-trace
+  4 and 5, 34 scripts, `ClientLockstep verify` 34/34 at 4/4, `RenderOracle verify` 84 scenes and
+  708 frames at 4/4, `SubsystemCensus --verify` passes (70 uncovered).
 - `gemini/cross-jdk` is not merged: it compiles the oracle drivers with `--release 8`, and the
   merged render code (records, pattern `instanceof`, switch arrows) does not compile for Java 8.
   It needs a rebase onto this branch with a Java 8 port of the render twins.
