@@ -65,6 +65,8 @@ final class OfficialClient125Session {
     Mouse.worldlinePush(0, false, 0, 0, 0);
     ops.tick(1);
     ops.awaitNet("dirt-broken", 300, () -> mc.f.a(10, 70, 8) == 0 && ops.hasDroppedItem());
+    BoundedSleep.millis(350);
+    net.b();
     record("stage.03_dig", "block_10_70_8=" + mc.f.a(10, 70, 8)
         + " shovelDmg=" + ops.slot(0).i());
 
@@ -178,6 +180,13 @@ final class OfficialClient125Session {
         () -> mc.h.ar.b(0).b() != null && mc.h.ar.b(0).b().o() != null && mc.h.aU < levelBefore);
     ops.click(wid, 0, 0);
     ops.click(wid, 31, 0);
+    // Let vanilla 40-tick World.saveWorld (ItemStack.writeToNBT -> setTag("tag")) settle before close.
+    for (int i = 0; i < 240 && (ops.slot(3) == null || ops.slot(3).o() == null
+        || !"tag".equals(ops.slot(3).o().c())); i++) {
+      net.b();
+      BoundedSleep.millis(10);
+    }
+    net.b();
     mc.h.af();
     ops.tick(4);
     BoundedSleep.millis(100);
