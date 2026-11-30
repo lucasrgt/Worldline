@@ -161,8 +161,10 @@ final class ClientstepObserver implements AutoCloseable {
       if (before == null) {
         line("c+ " + chunk.xPosition + " " + chunk.zPosition + " "
             + sha(chunk.blocks, chunk.data.data).substring(0, 16));
-      } else if (Arrays.mismatch(before[0], chunk.blocks) >= 0
-          || Arrays.mismatch(before[1], chunk.data.data) >= 0) {
+      } else if (Arrays.mismatch(before[0], chunk.blocks) < 0
+          && Arrays.mismatch(before[1], chunk.data.data) < 0) {
+        continue;
+      } else {
         for (int index = 0; index < 32768; index++) {
           int meta = (chunk.data.data[index >> 1] >> ((index & 1) << 2)) & 15;
           int old = (before[1][index >> 1] >> ((index & 1) << 2)) & 15;

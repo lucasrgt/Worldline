@@ -1,0 +1,1256 @@
+client-script 1
+# generated: ClientstepScripts 1732011001 5999 surfaces
+seed 1732011001
+world flat
+rand-seed 919196549
+dist-seed 618722894
+math-seed 570397393
+entity-seed 587131243
+container-seed 557888527
+display-seed 905711703
+difficulty 1
+ticks 3048
+digest-every 100
+entity-radius 12
+@ 2 respawn
+@ 4 kill 24
+@ 4 fill -6 18 -6 6 32 6 0 0
+@ 4 fill -5 18 -5 5 22 5 1 0
+@ 4 fill -5 23 -5 5 23 5 1 0
+@ 4 clear
+@ 4 health 20
+@ 4 tp 0.5 24 0.5
+@ 4 look 0.0 0.0
+@ 4 key h1 down
+@ 5 key h1 up
+@ 7 turn -65 32
+@ 8 key right down
+@ 12 turn 136 -38
+@ 18 turn -111 10
+@ 22 key back down
+@ 28 turn -36 40
+@ 30 key sneak down
+@ 35 key jump down
+@ 42 key jump up
+@ 46 key sneak up
+@ 51 key left down
+@ 52 key sneak down
+@ 55 key sneak up
+@ 59 turn -159 12
+@ 60 key left up
+@ 66 key right up
+@ 66 key back up
+@ 68 respawn
+@ 70 kill 24
+@ 70 fill -6 18 -6 6 32 6 0 0
+@ 70 fill -5 18 -5 5 22 5 1 0
+@ 70 fill -5 23 -5 5 23 5 2 0
+@ 70 clear
+@ 70 health 20
+@ 70 tp 0.5 24 0.5
+@ 70 look 0.0 0.0
+@ 70 key h1 down
+@ 71 key h1 up
+@ 72 key back down
+@ 78 key left down
+@ 83 key forward down
+@ 87 key sneak down
+@ 88 key right down
+@ 90 key sneak up
+@ 92 key forward up
+@ 95 turn 175 -12
+@ 100 key forward down
+@ 104 turn 50 -40
+@ 106 key right up
+@ 109 key jump down
+@ 110 key jump up
+@ 115 key right down
+@ 121 key back up
+@ 127 key right up
+@ 132 key left up
+@ 132 key forward up
+@ 134 respawn
+@ 136 kill 24
+@ 136 fill -6 18 -6 6 32 6 0 0
+@ 136 fill -5 18 -5 5 22 5 1 0
+@ 136 fill -5 23 -5 5 23 5 3 0
+@ 136 clear
+@ 136 health 20
+@ 136 tp 0.5 24 0.5
+@ 136 look 0.0 0.0
+@ 136 key h1 down
+@ 137 key h1 up
+@ 138 key left down
+@ 144 key right down
+@ 147 turn -39 38
+@ 149 key forward down
+@ 151 key left up
+@ 156 key forward up
+@ 159 turn 86 6
+@ 162 key jump down
+@ 165 key forward down
+@ 175 key sneak down
+@ 186 key back down
+@ 189 key sneak up
+@ 197 key left down
+@ 200 key right up
+@ 200 key jump up
+@ 200 key forward up
+@ 200 key back up
+@ 200 key left up
+@ 202 respawn
+@ 204 kill 24
+@ 204 fill -6 18 -6 6 32 6 0 0
+@ 204 fill -5 18 -5 5 22 5 1 0
+@ 204 fill -5 23 -5 5 23 5 4 0
+@ 204 clear
+@ 204 health 20
+@ 204 tp 0.5 24 0.5
+@ 204 look 0.0 0.0
+@ 204 key h1 down
+@ 205 key h1 up
+@ 206 key sneak down
+@ 207 key back down
+@ 210 turn -192 -27
+@ 213 key left down
+@ 216 turn 96 -32
+@ 218 key jump down
+@ 220 key right down
+@ 221 key right up
+@ 225 key jump up
+@ 235 turn -22 8
+@ 236 turn -104 8
+@ 240 key sneak up
+@ 249 key sneak down
+@ 256 turn -14 30
+@ 265 key right down
+@ 267 key back up
+@ 267 key left up
+@ 267 key sneak up
+@ 267 key right up
+@ 269 respawn
+@ 271 kill 24
+@ 271 fill -6 18 -6 6 32 6 0 0
+@ 271 fill -5 18 -5 5 22 5 1 0
+@ 271 fill -5 23 -5 5 23 5 5 0
+@ 271 clear
+@ 271 health 20
+@ 271 tp 0.5 24 0.5
+@ 271 look 0.0 0.0
+@ 271 key h1 down
+@ 272 key h1 up
+@ 279 turn 63 11
+@ 281 turn 119 -37
+@ 286 key forward down
+@ 288 key jump down
+@ 290 turn -48 -21
+@ 295 key back down
+@ 308 key sneak down
+@ 309 key jump up
+@ 311 key left down
+@ 317 key forward up
+@ 328 key left up
+@ 333 key back up
+@ 333 key sneak up
+@ 335 respawn
+@ 337 kill 24
+@ 337 fill -6 18 -6 6 32 6 0 0
+@ 337 fill -5 18 -5 5 22 5 1 0
+@ 337 fill -5 23 -5 5 23 5 7 0
+@ 337 clear
+@ 337 health 20
+@ 337 tp 0.5 24 0.5
+@ 337 look 0.0 0.0
+@ 337 key h1 down
+@ 338 key h1 up
+@ 339 key right down
+@ 345 key back down
+@ 350 key back up
+@ 360 key forward down
+@ 361 key jump down
+@ 368 key right up
+@ 373 turn 38 32
+@ 375 turn -185 4
+@ 379 key forward up
+@ 383 turn 28 -32
+@ 387 key sneak down
+@ 392 key back down
+@ 395 key back up
+@ 399 key jump up
+@ 399 key sneak up
+@ 401 respawn
+@ 403 kill 24
+@ 403 fill -6 18 -6 6 32 6 0 0
+@ 403 fill -5 18 -5 5 22 5 1 0
+@ 403 fill -5 23 -5 5 23 5 12 0
+@ 403 clear
+@ 403 health 20
+@ 403 tp 0.5 24 0.5
+@ 403 look 0.0 0.0
+@ 403 key h1 down
+@ 404 key h1 up
+@ 405 key right down
+@ 406 key left down
+@ 408 key left up
+@ 411 key right up
+@ 414 turn -199 3
+@ 419 key forward down
+@ 421 key forward up
+@ 429 key sneak down
+@ 437 turn 56 -31
+@ 439 turn -184 -25
+@ 441 turn 74 1
+@ 444 key back down
+@ 445 key back up
+@ 451 key left down
+@ 453 key left up
+@ 457 key right down
+@ 460 turn 80 2
+@ 466 key sneak up
+@ 466 key right up
+@ 468 respawn
+@ 470 kill 24
+@ 470 fill -6 18 -6 6 32 6 0 0
+@ 470 fill -5 18 -5 5 22 5 1 0
+@ 470 fill -5 23 -5 5 23 5 13 0
+@ 470 clear
+@ 470 health 20
+@ 470 tp 0.5 24 0.5
+@ 470 look 0.0 0.0
+@ 470 key h1 down
+@ 471 key h1 up
+@ 472 key right down
+@ 480 key back down
+@ 485 key left down
+@ 491 key right up
+@ 499 key jump down
+@ 502 key left up
+@ 503 key forward down
+@ 509 key back up
+@ 514 key right down
+@ 520 turn 180 35
+@ 530 key jump up
+@ 531 turn -134 7
+@ 532 key forward up
+@ 532 key right up
+@ 534 respawn
+@ 536 kill 24
+@ 536 fill -6 18 -6 6 32 6 0 0
+@ 536 fill -5 18 -5 5 22 5 1 0
+@ 536 fill -5 23 -5 5 23 5 17 0
+@ 536 clear
+@ 536 health 20
+@ 536 tp 0.5 24 0.5
+@ 536 look 0.0 0.0
+@ 536 key h1 down
+@ 537 key h1 up
+@ 538 turn -53 -23
+@ 540 key sneak down
+@ 543 key back down
+@ 546 key back up
+@ 552 turn -11 -18
+@ 555 key back down
+@ 557 key back up
+@ 566 key forward down
+@ 575 key sneak up
+@ 581 turn 141 28
+@ 582 turn 109 -6
+@ 588 key sneak down
+@ 593 key forward up
+@ 601 key sneak up
+@ 603 respawn
+@ 605 kill 24
+@ 605 fill -6 18 -6 6 32 6 0 0
+@ 605 fill -5 18 -5 5 22 5 1 0
+@ 605 fill -5 23 -5 5 23 5 18 0
+@ 605 clear
+@ 605 health 20
+@ 605 tp 0.5 24 0.5
+@ 605 look 0.0 0.0
+@ 605 key h1 down
+@ 606 key h1 up
+@ 607 key back down
+@ 608 key sneak down
+@ 612 key left down
+@ 614 key jump down
+@ 623 key forward down
+@ 628 key sneak up
+@ 629 key left up
+@ 634 turn -29 24
+@ 635 key sneak down
+@ 639 key back up
+@ 640 turn 133 -10
+@ 641 key back down
+@ 644 key back up
+@ 649 key jump up
+@ 653 key left down
+@ 658 key right down
+@ 663 turn 133 35
+@ 669 key forward up
+@ 669 key sneak up
+@ 669 key left up
+@ 669 key right up
+@ 671 respawn
+@ 673 kill 24
+@ 673 fill -6 18 -6 6 32 6 0 0
+@ 673 fill -5 18 -5 5 22 5 1 0
+@ 673 fill -5 23 -5 5 23 5 19 0
+@ 673 clear
+@ 673 health 20
+@ 673 tp 0.5 24 0.5
+@ 673 look 0.0 0.0
+@ 673 key h1 down
+@ 674 key h1 up
+@ 675 key back down
+@ 681 key jump down
+@ 688 key right down
+@ 690 key back up
+@ 691 turn 144 -24
+@ 697 key back down
+@ 699 turn 156 1
+@ 700 key back up
+@ 703 turn -120 9
+@ 706 key back down
+@ 712 turn -35 -36
+@ 717 key forward down
+@ 723 turn 66 15
+@ 726 key right up
+@ 730 turn -26 -18
+@ 734 key jump up
+@ 739 key back up
+@ 739 key forward up
+@ 741 respawn
+@ 743 kill 24
+@ 743 fill -6 18 -6 6 32 6 0 0
+@ 743 fill -5 18 -5 5 22 5 1 0
+@ 743 fill -5 23 -5 5 23 5 20 0
+@ 743 clear
+@ 743 health 20
+@ 743 tp 0.5 24 0.5
+@ 743 look 0.0 0.0
+@ 743 key h1 down
+@ 744 key h1 up
+@ 748 key jump down
+@ 751 key left down
+@ 756 turn 83 20
+@ 762 turn 109 11
+@ 763 key forward down
+@ 766 key forward up
+@ 771 key left up
+@ 775 key back down
+@ 779 turn -156 23
+@ 781 key sneak down
+@ 786 turn -44 29
+@ 788 turn -102 14
+@ 794 turn 73 -20
+@ 798 key right down
+@ 804 key jump up
+@ 809 key back up
+@ 809 key sneak up
+@ 809 key right up
+@ 811 respawn
+@ 813 kill 24
+@ 813 fill -6 18 -6 6 32 6 0 0
+@ 813 fill -5 18 -5 5 22 5 1 0
+@ 813 fill -5 23 -5 5 23 5 24 0
+@ 813 clear
+@ 813 health 20
+@ 813 tp 0.5 24 0.5
+@ 813 look 0.0 0.0
+@ 813 key h1 down
+@ 814 key h1 up
+@ 815 key sneak down
+@ 820 turn -139 32
+@ 826 key left down
+@ 835 key forward down
+@ 841 turn 162 5
+@ 847 key back down
+@ 849 key right down
+@ 851 key jump down
+@ 859 key back up
+@ 862 key sneak up
+@ 867 turn 22 9
+@ 873 turn 60 -16
+@ 877 key left up
+@ 877 key forward up
+@ 877 key right up
+@ 877 key jump up
+@ 879 respawn
+@ 881 kill 24
+@ 881 fill -6 18 -6 6 32 6 0 0
+@ 881 fill -5 18 -5 5 22 5 1 0
+@ 881 fill -5 23 -5 5 23 5 35 0
+@ 881 clear
+@ 881 health 20
+@ 881 tp 0.5 24 0.5
+@ 881 look 0.0 0.0
+@ 881 key h1 down
+@ 882 key h1 up
+@ 883 key sneak down
+@ 888 key right down
+@ 889 key back down
+@ 897 key right up
+@ 901 key jump down
+@ 902 key jump up
+@ 903 key right down
+@ 904 key jump down
+@ 905 key forward down
+@ 908 key left down
+@ 911 key forward up
+@ 915 key sneak up
+@ 918 key left up
+@ 921 key sneak down
+@ 925 key sneak up
+@ 929 key forward down
+@ 935 key left down
+@ 947 key back up
+@ 947 key right up
+@ 947 key jump up
+@ 947 key forward up
+@ 947 key left up
+@ 949 respawn
+@ 951 kill 24
+@ 951 fill -6 18 -6 6 32 6 0 0
+@ 951 fill -5 18 -5 5 22 5 1 0
+@ 951 fill -5 23 -5 5 23 5 35 14
+@ 951 clear
+@ 951 health 20
+@ 951 tp 0.5 24 0.5
+@ 951 look 0.0 0.0
+@ 951 key h1 down
+@ 952 key h1 up
+@ 953 key left down
+@ 954 key sneak down
+@ 955 key left up
+@ 961 key right down
+@ 973 key left down
+@ 979 key back down
+@ 982 key sneak up
+@ 986 turn -112 39
+@ 992 key back up
+@ 997 turn 170 26
+@ 999 key right up
+@ 1003 turn -134 9
+@ 1009 turn 62 1
+@ 1018 key left up
+@ 1020 respawn
+@ 1022 kill 24
+@ 1022 fill -6 18 -6 6 32 6 0 0
+@ 1022 fill -5 18 -5 5 22 5 1 0
+@ 1022 fill -5 23 -5 5 23 5 41 0
+@ 1022 clear
+@ 1022 health 20
+@ 1022 tp 0.5 24 0.5
+@ 1022 look 0.0 0.0
+@ 1022 key h1 down
+@ 1023 key h1 up
+@ 1026 key forward down
+@ 1031 turn 122 40
+@ 1035 key sneak down
+@ 1042 key left down
+@ 1043 turn 30 4
+@ 1049 key right down
+@ 1053 key back down
+@ 1054 key jump down
+@ 1056 key sneak up
+@ 1060 key back up
+@ 1065 turn -33 -23
+@ 1066 key left up
+@ 1068 key left down
+@ 1073 turn 140 18
+@ 1077 key left up
+@ 1078 key sneak down
+@ 1079 key sneak up
+@ 1085 key forward up
+@ 1085 key right up
+@ 1085 key jump up
+@ 1087 respawn
+@ 1089 kill 24
+@ 1089 fill -6 18 -6 6 32 6 0 0
+@ 1089 fill -5 18 -5 5 22 5 1 0
+@ 1089 fill -5 23 -5 5 23 5 42 0
+@ 1089 clear
+@ 1089 health 20
+@ 1089 tp 0.5 24 0.5
+@ 1089 look 0.0 0.0
+@ 1089 key h1 down
+@ 1090 key h1 up
+@ 1091 key jump down
+@ 1093 turn 178 21
+@ 1098 turn -80 32
+@ 1108 key forward down
+@ 1112 key sneak down
+@ 1122 key forward up
+@ 1131 key left down
+@ 1135 key back down
+@ 1139 key sneak up
+@ 1140 key jump up
+@ 1152 key left up
+@ 1152 key back up
+@ 1154 respawn
+@ 1156 kill 24
+@ 1156 fill -6 18 -6 6 32 6 0 0
+@ 1156 fill -5 18 -5 5 22 5 1 0
+@ 1156 fill -5 23 -5 5 23 5 43 0
+@ 1156 clear
+@ 1156 health 20
+@ 1156 tp 0.5 24 0.5
+@ 1156 look 0.0 0.0
+@ 1156 key h1 down
+@ 1157 key h1 up
+@ 1158 key left down
+@ 1168 key jump down
+@ 1174 key right down
+@ 1184 key back down
+@ 1190 key left up
+@ 1194 turn -110 15
+@ 1198 key right up
+@ 1210 key back up
+@ 1211 key jump up
+@ 1217 key right down
+@ 1220 key right up
+@ 1222 respawn
+@ 1224 kill 24
+@ 1224 fill -6 18 -6 6 32 6 0 0
+@ 1224 fill -5 18 -5 5 22 5 1 0
+@ 1224 fill -5 23 -5 5 23 5 44 0
+@ 1224 clear
+@ 1224 health 20
+@ 1224 tp 0.5 24 0.5
+@ 1224 look 0.0 0.0
+@ 1224 key h1 down
+@ 1225 key h1 up
+@ 1226 turn -123 38
+@ 1236 key sneak down
+@ 1237 key jump down
+@ 1239 key right down
+@ 1245 key forward down
+@ 1247 key left down
+@ 1272 key jump up
+@ 1273 key jump down
+@ 1274 turn 52 8
+@ 1277 turn 151 22
+@ 1282 key jump up
+@ 1283 key right up
+@ 1285 key sneak up
+@ 1287 key forward up
+@ 1287 key left up
+@ 1289 respawn
+@ 1291 kill 24
+@ 1291 fill -6 18 -6 6 32 6 0 0
+@ 1291 fill -5 18 -5 5 22 5 1 0
+@ 1291 fill -5 23 -5 5 23 5 45 0
+@ 1291 clear
+@ 1291 health 20
+@ 1291 tp 0.5 24 0.5
+@ 1291 look 0.0 0.0
+@ 1291 key h1 down
+@ 1292 key h1 up
+@ 1296 key jump down
+@ 1302 turn -123 -37
+@ 1311 turn 93 8
+@ 1312 key back down
+@ 1316 key left down
+@ 1317 key back up
+@ 1321 key jump up
+@ 1326 key sneak down
+@ 1328 key sneak up
+@ 1334 key forward down
+@ 1344 key right down
+@ 1347 turn 21 20
+@ 1351 key left up
+@ 1353 key forward up
+@ 1353 key right up
+@ 1355 respawn
+@ 1357 kill 24
+@ 1357 fill -6 18 -6 6 32 6 0 0
+@ 1357 fill -5 18 -5 5 22 5 1 0
+@ 1357 fill -5 23 -5 5 23 5 47 0
+@ 1357 clear
+@ 1357 health 20
+@ 1357 tp 0.5 24 0.5
+@ 1357 look 0.0 0.0
+@ 1357 key h1 down
+@ 1358 key h1 up
+@ 1359 key jump down
+@ 1365 key right down
+@ 1367 key right up
+@ 1372 key left down
+@ 1378 key right down
+@ 1381 key sneak down
+@ 1386 key forward down
+@ 1391 key jump up
+@ 1396 key forward up
+@ 1400 key left up
+@ 1406 turn -71 40
+@ 1416 key left down
+@ 1420 key right up
+@ 1420 key sneak up
+@ 1420 key left up
+@ 1422 respawn
+@ 1424 kill 24
+@ 1424 fill -6 18 -6 6 32 6 0 0
+@ 1424 fill -5 18 -5 5 22 5 1 0
+@ 1424 fill -5 23 -5 5 23 5 48 0
+@ 1424 clear
+@ 1424 health 20
+@ 1424 tp 0.5 24 0.5
+@ 1424 look 0.0 0.0
+@ 1424 key h1 down
+@ 1425 key h1 up
+@ 1426 key forward down
+@ 1438 key right down
+@ 1439 key left down
+@ 1443 key right up
+@ 1448 key right down
+@ 1456 key back down
+@ 1463 key sneak down
+@ 1468 key jump down
+@ 1473 key left up
+@ 1478 key sneak up
+@ 1481 turn -84 26
+@ 1483 turn 96 -26
+@ 1485 key right up
+@ 1486 key forward up
+@ 1486 key back up
+@ 1486 key jump up
+@ 1488 respawn
+@ 1490 kill 24
+@ 1490 fill -6 18 -6 6 32 6 0 0
+@ 1490 fill -5 18 -5 5 22 5 1 0
+@ 1490 fill -5 23 -5 5 23 5 49 0
+@ 1490 clear
+@ 1490 health 20
+@ 1490 tp 0.5 24 0.5
+@ 1490 look 0.0 0.0
+@ 1490 key h1 down
+@ 1491 key h1 up
+@ 1492 key right down
+@ 1497 key left down
+@ 1506 key sneak down
+@ 1512 key back down
+@ 1515 key forward down
+@ 1519 turn 104 -17
+@ 1524 key jump down
+@ 1525 key jump up
+@ 1527 key right up
+@ 1530 key right down
+@ 1535 key forward up
+@ 1539 turn 129 -33
+@ 1540 key forward down
+@ 1545 key right up
+@ 1546 turn -42 0
+@ 1548 key jump down
+@ 1552 key left up
+@ 1552 key sneak up
+@ 1552 key back up
+@ 1552 key forward up
+@ 1552 key jump up
+@ 1554 respawn
+@ 1556 kill 24
+@ 1556 fill -6 18 -6 6 32 6 0 0
+@ 1556 fill -5 18 -5 5 22 5 1 0
+@ 1556 fill -5 23 -5 5 23 5 53 0
+@ 1556 clear
+@ 1556 health 20
+@ 1556 tp 0.5 24 0.5
+@ 1556 look 0.0 0.0
+@ 1556 key h1 down
+@ 1557 key h1 up
+@ 1558 key forward down
+@ 1560 key left down
+@ 1564 key jump down
+@ 1569 key back down
+@ 1572 key forward up
+@ 1576 key jump up
+@ 1586 key right down
+@ 1589 key back up
+@ 1599 key jump down
+@ 1606 key back down
+@ 1611 key right up
+@ 1616 key sneak down
+@ 1622 key left up
+@ 1622 key jump up
+@ 1622 key back up
+@ 1622 key sneak up
+@ 1624 respawn
+@ 1626 kill 24
+@ 1626 fill -6 18 -6 6 32 6 0 0
+@ 1626 fill -5 18 -5 5 22 5 1 0
+@ 1626 fill -5 23 -5 5 23 5 57 0
+@ 1626 clear
+@ 1626 health 20
+@ 1626 tp 0.5 24 0.5
+@ 1626 look 0.0 0.0
+@ 1626 key h1 down
+@ 1627 key h1 up
+@ 1629 key right down
+@ 1639 key left down
+@ 1641 key back down
+@ 1651 turn 184 -26
+@ 1656 key left up
+@ 1662 key forward down
+@ 1664 key sneak down
+@ 1674 turn 26 -1
+@ 1678 turn 161 39
+@ 1683 key right up
+@ 1689 key back up
+@ 1689 key forward up
+@ 1689 key sneak up
+@ 1691 respawn
+@ 1693 kill 24
+@ 1693 fill -6 18 -6 6 32 6 0 0
+@ 1693 fill -5 18 -5 5 22 5 1 0
+@ 1693 fill -5 23 -5 5 23 5 58 0
+@ 1693 clear
+@ 1693 health 20
+@ 1693 tp 0.5 24 0.5
+@ 1693 look 0.0 0.0
+@ 1693 key h1 down
+@ 1694 key h1 up
+@ 1699 key forward down
+@ 1702 key forward up
+@ 1704 key right down
+@ 1710 key back down
+@ 1711 key left down
+@ 1713 turn 80 4
+@ 1718 key right up
+@ 1725 key left up
+@ 1729 key right down
+@ 1731 key left down
+@ 1733 key back up
+@ 1738 key right up
+@ 1743 key sneak down
+@ 1747 turn -37 20
+@ 1757 key left up
+@ 1757 key sneak up
+@ 1759 respawn
+@ 1761 kill 24
+@ 1761 fill -6 18 -6 6 32 6 0 0
+@ 1761 fill -5 18 -5 5 22 5 1 0
+@ 1761 fill -5 23 -5 5 23 5 60 0
+@ 1761 clear
+@ 1761 health 20
+@ 1761 tp 0.5 24 0.5
+@ 1761 look 0.0 0.0
+@ 1761 key h1 down
+@ 1762 key h1 up
+@ 1763 key sneak down
+@ 1769 turn -43 -6
+@ 1779 key left down
+@ 1782 key forward down
+@ 1784 key jump down
+@ 1794 key left up
+@ 1800 key right down
+@ 1803 key sneak up
+@ 1805 turn 12 2
+@ 1807 turn 186 -37
+@ 1809 key sneak down
+@ 1814 turn -46 39
+@ 1818 key forward up
+@ 1824 key jump up
+@ 1824 key right up
+@ 1824 key sneak up
+@ 1826 respawn
+@ 1828 kill 24
+@ 1828 fill -6 18 -6 6 32 6 0 0
+@ 1828 fill -5 18 -5 5 22 5 1 0
+@ 1828 fill -5 23 -5 5 23 5 67 2
+@ 1828 clear
+@ 1828 health 20
+@ 1828 tp 0.5 24 0.5
+@ 1828 look 0.0 0.0
+@ 1828 key h1 down
+@ 1829 key h1 up
+@ 1835 key right down
+@ 1838 key jump down
+@ 1842 turn -138 -15
+@ 1849 turn -43 -15
+@ 1853 key back down
+@ 1859 key sneak down
+@ 1861 key right up
+@ 1862 key jump up
+@ 1865 turn 169 28
+@ 1869 key right down
+@ 1871 key jump down
+@ 1874 key left down
+@ 1885 turn 81 -17
+@ 1891 key back up
+@ 1891 key sneak up
+@ 1891 key right up
+@ 1891 key jump up
+@ 1891 key left up
+@ 1893 respawn
+@ 1895 kill 24
+@ 1895 fill -6 18 -6 6 32 6 0 0
+@ 1895 fill -5 18 -5 5 22 5 1 0
+@ 1895 fill -5 23 -5 5 23 5 78 0
+@ 1895 clear
+@ 1895 health 20
+@ 1895 tp 0.5 24 0.5
+@ 1895 look 0.0 0.0
+@ 1895 key h1 down
+@ 1896 key h1 up
+@ 1897 turn 181 5
+@ 1901 key back down
+@ 1902 key sneak down
+@ 1905 turn 104 -32
+@ 1906 key right down
+@ 1907 key left down
+@ 1912 key back up
+@ 1915 key jump down
+@ 1919 key forward down
+@ 1931 key left up
+@ 1932 key jump up
+@ 1938 key right up
+@ 1939 key sneak up
+@ 1944 key left down
+@ 1948 turn 188 35
+@ 1950 key jump down
+@ 1951 key jump up
+@ 1955 key left up
+@ 1959 key forward up
+@ 1961 respawn
+@ 1963 kill 24
+@ 1963 fill -6 18 -6 6 32 6 0 0
+@ 1963 fill -5 18 -5 5 22 5 1 0
+@ 1963 fill -5 23 -5 5 23 5 79 0
+@ 1963 clear
+@ 1963 health 20
+@ 1963 tp 0.5 24 0.5
+@ 1963 look 0.0 0.0
+@ 1963 key h1 down
+@ 1964 key h1 up
+@ 1965 turn 189 -39
+@ 1966 turn 136 29
+@ 1971 key sneak down
+@ 1974 turn -138 -12
+@ 1982 turn 19 -1
+@ 1985 key forward down
+@ 1988 key jump down
+@ 1994 key right down
+@ 1998 key forward up
+@ 2003 turn 6 12
+@ 2009 key sneak up
+@ 2014 turn -50 -27
+@ 2017 key jump up
+@ 2019 turn -144 -11
+@ 2025 key right up
+@ 2027 respawn
+@ 2029 kill 24
+@ 2029 fill -6 18 -6 6 32 6 0 0
+@ 2029 fill -5 18 -5 5 22 5 1 0
+@ 2029 fill -5 23 -5 5 23 5 80 0
+@ 2029 clear
+@ 2029 health 20
+@ 2029 tp 0.5 24 0.5
+@ 2029 look 0.0 0.0
+@ 2029 key h1 down
+@ 2030 key h1 up
+@ 2034 turn 85 -7
+@ 2036 key back down
+@ 2038 turn -130 39
+@ 2040 turn 63 9
+@ 2045 key forward down
+@ 2051 key jump down
+@ 2055 key left down
+@ 2058 key sneak down
+@ 2067 key right down
+@ 2069 turn 21 -26
+@ 2070 key right up
+@ 2073 turn -97 -19
+@ 2074 key right down
+@ 2079 key jump up
+@ 2083 key back up
+@ 2093 key forward up
+@ 2093 key left up
+@ 2093 key sneak up
+@ 2093 key right up
+@ 2095 respawn
+@ 2097 kill 24
+@ 2097 fill -6 18 -6 6 32 6 0 0
+@ 2097 fill -5 18 -5 5 22 5 1 0
+@ 2097 fill -5 23 -5 5 23 5 81 0
+@ 2097 clear
+@ 2097 health 20
+@ 2097 tp 0.5 24 0.5
+@ 2097 look 0.0 0.0
+@ 2097 key h1 down
+@ 2098 key h1 up
+@ 2099 turn -186 -9
+@ 2103 key jump down
+@ 2109 key back down
+@ 2115 key sneak down
+@ 2119 key forward down
+@ 2120 turn 10 -28
+@ 2124 key forward up
+@ 2130 turn 89 20
+@ 2141 key right down
+@ 2142 key forward down
+@ 2152 key sneak up
+@ 2156 key back up
+@ 2161 key jump up
+@ 2161 key right up
+@ 2161 key forward up
+@ 2163 respawn
+@ 2165 kill 24
+@ 2165 fill -6 18 -6 6 32 6 0 0
+@ 2165 fill -5 18 -5 5 22 5 1 0
+@ 2165 fill -5 23 -5 5 23 5 82 0
+@ 2165 clear
+@ 2165 health 20
+@ 2165 tp 0.5 24 0.5
+@ 2165 look 0.0 0.0
+@ 2165 key h1 down
+@ 2166 key h1 up
+@ 2167 key right down
+@ 2172 key sneak down
+@ 2175 turn 64 14
+@ 2179 key forward down
+@ 2191 key left down
+@ 2200 key sneak up
+@ 2211 key jump down
+@ 2225 key right up
+@ 2230 key forward up
+@ 2230 key left up
+@ 2230 key jump up
+@ 2232 respawn
+@ 2234 kill 24
+@ 2234 fill -6 18 -6 6 32 6 0 0
+@ 2234 fill -5 18 -5 5 22 5 1 0
+@ 2234 fill -5 23 -5 5 23 5 85 0
+@ 2234 clear
+@ 2234 health 20
+@ 2234 tp 0.5 24 0.5
+@ 2234 look 0.0 0.0
+@ 2234 key h1 down
+@ 2235 key h1 up
+@ 2236 key left down
+@ 2238 key right down
+@ 2239 turn -90 16
+@ 2244 key jump down
+@ 2248 key right up
+@ 2255 turn 172 -19
+@ 2259 turn -178 40
+@ 2263 key forward down
+@ 2273 key back down
+@ 2275 key right down
+@ 2279 key left up
+@ 2285 key forward up
+@ 2290 key back up
+@ 2293 key right up
+@ 2298 key jump up
+@ 2300 respawn
+@ 2302 kill 24
+@ 2302 fill -6 18 -6 6 32 6 0 0
+@ 2302 fill -5 18 -5 5 22 5 1 0
+@ 2302 fill -5 23 -5 5 23 5 86 0
+@ 2302 clear
+@ 2302 health 20
+@ 2302 tp 0.5 24 0.5
+@ 2302 look 0.0 0.0
+@ 2302 key h1 down
+@ 2303 key h1 up
+@ 2304 turn -115 11
+@ 2306 turn -197 35
+@ 2309 turn 134 -22
+@ 2313 key left down
+@ 2317 key right down
+@ 2322 key sneak down
+@ 2335 key sneak up
+@ 2339 key right up
+@ 2346 key right down
+@ 2350 turn -120 19
+@ 2356 key forward down
+@ 2357 turn -150 38
+@ 2361 key right up
+@ 2367 key left up
+@ 2367 key forward up
+@ 2369 respawn
+@ 2371 kill 24
+@ 2371 fill -6 18 -6 6 32 6 0 0
+@ 2371 fill -5 18 -5 5 22 5 1 0
+@ 2371 fill -5 23 -5 5 23 5 87 0
+@ 2371 clear
+@ 2371 health 20
+@ 2371 tp 0.5 24 0.5
+@ 2371 look 0.0 0.0
+@ 2371 key h1 down
+@ 2372 key h1 up
+@ 2373 key forward down
+@ 2374 key back down
+@ 2380 turn 107 5
+@ 2386 key back up
+@ 2388 key forward up
+@ 2392 key back down
+@ 2395 turn -139 -18
+@ 2397 key jump down
+@ 2401 key back up
+@ 2407 key left down
+@ 2416 turn -54 14
+@ 2421 key jump up
+@ 2422 key back down
+@ 2427 key right down
+@ 2432 turn 55 36
+@ 2437 key left up
+@ 2437 key back up
+@ 2437 key right up
+@ 2439 respawn
+@ 2441 kill 24
+@ 2441 fill -6 18 -6 6 32 6 0 0
+@ 2441 fill -5 18 -5 5 22 5 1 0
+@ 2441 fill -5 23 -5 5 23 5 88 0
+@ 2441 clear
+@ 2441 health 20
+@ 2441 tp 0.5 24 0.5
+@ 2441 look 0.0 0.0
+@ 2441 key h1 down
+@ 2442 key h1 up
+@ 2443 turn -86 27
+@ 2446 key left down
+@ 2449 turn -122 -16
+@ 2451 key sneak down
+@ 2453 key jump down
+@ 2458 turn -151 -17
+@ 2464 key forward down
+@ 2465 key forward up
+@ 2468 key sneak up
+@ 2475 key right down
+@ 2479 key jump up
+@ 2483 key back down
+@ 2486 key sneak down
+@ 2491 key back up
+@ 2492 key back down
+@ 2498 key forward down
+@ 2503 key left up
+@ 2503 key right up
+@ 2503 key sneak up
+@ 2503 key back up
+@ 2503 key forward up
+@ 2505 respawn
+@ 2507 kill 24
+@ 2507 fill -6 18 -6 6 32 6 0 0
+@ 2507 fill -5 18 -5 5 22 5 1 0
+@ 2507 fill -5 23 -5 5 23 5 89 0
+@ 2507 clear
+@ 2507 health 20
+@ 2507 tp 0.5 24 0.5
+@ 2507 look 0.0 0.0
+@ 2507 key h1 down
+@ 2508 key h1 up
+@ 2509 key back down
+@ 2511 key jump down
+@ 2516 key forward down
+@ 2521 key forward up
+@ 2526 key jump up
+@ 2537 key jump down
+@ 2539 key jump up
+@ 2545 turn -195 -33
+@ 2550 turn 69 -40
+@ 2552 turn 169 -22
+@ 2556 turn 5 38
+@ 2562 turn -61 -13
+@ 2565 key left down
+@ 2571 key back up
+@ 2571 key left up
+@ 2573 respawn
+@ 2575 kill 24
+@ 2575 fill -6 18 -6 6 32 6 0 0
+@ 2575 fill -5 18 -5 5 22 5 1 0
+@ 2575 fill -5 23 -5 5 23 5 91 0
+@ 2575 clear
+@ 2575 health 20
+@ 2575 tp 0.5 24 0.5
+@ 2575 look 0.0 0.0
+@ 2575 key h1 down
+@ 2576 key h1 up
+@ 2577 key left down
+@ 2585 turn 54 -38
+@ 2591 key right down
+@ 2594 turn -132 13
+@ 2600 key left up
+@ 2603 turn 40 -4
+@ 2609 key back down
+@ 2615 turn -65 -39
+@ 2617 key back up
+@ 2620 key right up
+@ 2621 key back down
+@ 2623 key forward down
+@ 2627 key jump down
+@ 2629 turn -64 -11
+@ 2641 key back up
+@ 2641 key forward up
+@ 2641 key jump up
+@ 2643 respawn
+@ 2645 kill 24
+@ 2645 fill -6 18 -6 6 32 6 0 0
+@ 2645 fill -5 18 -5 5 22 5 1 0
+@ 2645 fill -5 23 -5 5 23 5 92 0
+@ 2645 clear
+@ 2645 health 20
+@ 2645 tp 0.5 24 0.5
+@ 2645 look 0.0 0.0
+@ 2645 key h1 down
+@ 2646 key h1 up
+@ 2647 key sneak down
+@ 2651 turn -103 11
+@ 2655 turn 164 16
+@ 2663 key right down
+@ 2667 key back down
+@ 2670 key jump down
+@ 2676 key jump up
+@ 2686 turn -142 18
+@ 2704 turn -116 24
+@ 2705 key sneak up
+@ 2706 key jump down
+@ 2707 key right up
+@ 2707 key back up
+@ 2707 key jump up
+@ 2709 respawn
+@ 2711 kill 24
+@ 2711 fill -6 18 -6 6 32 6 0 0
+@ 2711 fill -5 18 -5 5 22 5 1 0
+@ 2711 fill -5 23 -5 5 23 5 96 0
+@ 2711 clear
+@ 2711 health 20
+@ 2711 tp 0.5 24 0.5
+@ 2711 look 0.0 0.0
+@ 2711 key h1 down
+@ 2712 key h1 up
+@ 2713 key left down
+@ 2715 turn 193 34
+@ 2718 key left up
+@ 2721 turn -121 -33
+@ 2727 key sneak down
+@ 2733 turn -193 -8
+@ 2739 key back down
+@ 2742 key left down
+@ 2748 turn 70 1
+@ 2751 key jump down
+@ 2753 key sneak up
+@ 2755 key sneak down
+@ 2759 key back up
+@ 2770 key sneak up
+@ 2776 key left up
+@ 2776 key jump up
+@ 2778 respawn
+@ 2780 kill 24
+@ 2780 fill -6 18 -6 6 32 6 0 0
+@ 2780 fill -5 18 -5 5 22 5 1 0
+@ 2780 fill -5 23 -5 5 23 5 30 0
+@ 2780 clear
+@ 2780 health 20
+@ 2780 tp 0.5 24 0.5
+@ 2780 look 0.0 0.0
+@ 2780 key h1 down
+@ 2781 key h1 up
+@ 2782 fill -5 23 -5 5 23 5 1 0
+@ 2782 fill -1 24 1 1 24 4 30 0
+@ 2782 key right down
+@ 2787 key left down
+@ 2791 turn -70 -20
+@ 2796 turn 102 15
+@ 2799 key forward down
+@ 2803 key left up
+@ 2806 key sneak down
+@ 2808 key jump down
+@ 2809 key sneak up
+@ 2810 turn -19 2
+@ 2816 key left down
+@ 2819 turn -187 37
+@ 2821 key right up
+@ 2826 key back down
+@ 2830 key left up
+@ 2832 key left down
+@ 2838 key jump up
+@ 2843 key forward up
+@ 2843 key back up
+@ 2843 key left up
+@ 2845 respawn
+@ 2847 kill 24
+@ 2847 fill -6 18 -6 6 32 6 0 0
+@ 2847 fill -5 18 -5 5 22 5 1 0
+@ 2847 fill -5 23 -5 5 23 5 26 0
+@ 2847 clear
+@ 2847 health 20
+@ 2847 tp 0.5 24 0.5
+@ 2847 look 0.0 0.0
+@ 2847 key h1 down
+@ 2848 key h1 up
+@ 2849 fill -5 23 -5 5 23 5 1 0
+@ 2849 fill -1 24 1 1 24 4 26 0
+@ 2853 key sneak down
+@ 2858 key left down
+@ 2859 key left up
+@ 2860 turn 180 26
+@ 2868 key right down
+@ 2870 turn -25 22
+@ 2875 key sneak up
+@ 2880 key left down
+@ 2883 key back down
+@ 2887 turn 45 23
+@ 2892 key forward down
+@ 2898 key right up
+@ 2901 turn -150 40
+@ 2905 key sneak down
+@ 2908 key right down
+@ 2913 key left up
+@ 2913 key back up
+@ 2913 key forward up
+@ 2913 key sneak up
+@ 2913 key right up
+@ 2915 respawn
+@ 2917 kill 24
+@ 2917 fill -6 18 -6 6 32 6 0 0
+@ 2917 fill -5 18 -5 5 22 5 1 0
+@ 2917 fill -5 23 -5 5 23 5 70 0
+@ 2917 clear
+@ 2917 health 20
+@ 2917 tp 0.5 24 0.5
+@ 2917 look 0.0 0.0
+@ 2917 key h1 down
+@ 2918 key h1 up
+@ 2919 fill -5 23 -5 5 23 5 1 0
+@ 2919 fill -1 24 1 1 24 4 70 0
+@ 2919 key right down
+@ 2925 key sneak down
+@ 2928 key sneak up
+@ 2933 key sneak down
+@ 2937 key forward down
+@ 2939 turn -148 0
+@ 2945 key forward up
+@ 2951 key right up
+@ 2955 turn 168 -30
+@ 2956 key back down
+@ 2962 turn 98 38
+@ 2966 key left down
+@ 2972 turn 115 -36
+@ 2974 key sneak up
+@ 2977 key left up
+@ 2980 key back up
+@ 2982 respawn
+@ 2984 kill 24
+@ 2984 fill -6 18 -6 6 32 6 0 0
+@ 2984 fill -5 18 -5 5 22 5 1 0
+@ 2984 fill -5 23 -5 5 23 5 72 0
+@ 2984 clear
+@ 2984 health 20
+@ 2984 tp 0.5 24 0.5
+@ 2984 look 0.0 0.0
+@ 2984 key h1 down
+@ 2985 key h1 up
+@ 2986 fill -5 23 -5 5 23 5 1 0
+@ 2986 fill -1 24 1 1 24 4 72 0
+@ 2986 key back down
+@ 2987 key sneak down
+@ 2993 turn -153 25
+@ 2999 key left down
+@ 3005 turn -40 39
+@ 3010 key left up
+@ 3031 key forward down
+@ 3035 key sneak up
+@ 3036 key back up
+@ 3038 key left down
+@ 3040 turn -108 -36
+@ 3046 key forward up
+@ 3046 key left up

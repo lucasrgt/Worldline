@@ -1,0 +1,1419 @@
+client-script 1
+# generated: ClientstepScripts 1732011006 5999 mining-3
+seed 1732011006
+world flat
+rand-seed 919677485
+dist-seed 248108998
+math-seed 733904670
+entity-seed 581254754
+container-seed 717353031
+display-seed 222893427
+difficulty 1
+ticks 5331
+digest-every 100
+entity-radius 12
+@ 2 respawn
+@ 4 kill 24
+@ 4 fill -6 18 -6 6 32 6 0 0
+@ 4 fill -5 18 -5 5 22 5 1 0
+@ 4 fill -5 23 -5 5 23 5 1 0
+@ 4 clear
+@ 4 health 20
+@ 4 tp 0.5 24 0.5
+@ 4 look 0.0 25.0
+@ 4 key h1 down
+@ 5 key h1 up
+@ 6 set 0 24 1 1 0
+@ 6 set 0 25 2 1 0
+@ 6 set 0 24 2 1 0
+@ 6 give 0 257 1 0
+@ 6 tp 0.5 24 0.5
+@ 8 mouse 0 down
+@ 33 mouse 0 up
+@ 37 key forward down
+@ 49 key forward up
+@ 61 respawn
+@ 63 kill 24
+@ 63 fill -6 18 -6 6 32 6 0 0
+@ 63 fill -5 18 -5 5 22 5 1 0
+@ 63 fill -5 23 -5 5 23 5 1 0
+@ 63 clear
+@ 63 health 20
+@ 63 tp 0.5 24 0.5
+@ 63 look 0.0 25.0
+@ 63 key h1 down
+@ 64 key h1 up
+@ 65 set 0 24 1 1 0
+@ 65 set 0 25 2 1 0
+@ 65 set 0 24 2 2 0
+@ 65 give 0 256 1 0
+@ 65 tp 0.5 24 0.5
+@ 67 mouse 0 down
+@ 127 mouse 0 up
+@ 131 key forward down
+@ 143 key forward up
+@ 155 respawn
+@ 157 kill 24
+@ 157 fill -6 18 -6 6 32 6 0 0
+@ 157 fill -5 18 -5 5 22 5 1 0
+@ 157 fill -5 23 -5 5 23 5 1 0
+@ 157 clear
+@ 157 health 20
+@ 157 tp 0.5 24 0.5
+@ 157 look 0.0 25.0
+@ 157 key h1 down
+@ 158 key h1 up
+@ 159 set 0 24 1 1 0
+@ 159 set 0 25 2 1 0
+@ 159 set 0 24 2 3 0
+@ 159 give 0 256 1 0
+@ 159 tp 0.5 24 0.5
+@ 161 mouse 0 down
+@ 226 mouse 0 up
+@ 230 key forward down
+@ 242 key forward up
+@ 254 respawn
+@ 256 kill 24
+@ 256 fill -6 18 -6 6 32 6 0 0
+@ 256 fill -5 18 -5 5 22 5 1 0
+@ 256 fill -5 23 -5 5 23 5 1 0
+@ 256 clear
+@ 256 health 20
+@ 256 tp 0.5 24 0.5
+@ 256 look 0.0 25.0
+@ 256 key h1 down
+@ 257 key h1 up
+@ 258 set 0 24 1 1 0
+@ 258 set 0 25 2 1 0
+@ 258 set 0 24 2 4 0
+@ 258 give 0 257 1 0
+@ 258 tp 0.5 24 0.5
+@ 260 mouse 0 down
+@ 279 mouse 0 up
+@ 283 key forward down
+@ 295 key forward up
+@ 307 respawn
+@ 309 kill 24
+@ 309 fill -6 18 -6 6 32 6 0 0
+@ 309 fill -5 18 -5 5 22 5 1 0
+@ 309 fill -5 23 -5 5 23 5 1 0
+@ 309 clear
+@ 309 health 20
+@ 309 tp 0.5 24 0.5
+@ 309 look 0.0 25.0
+@ 309 key h1 down
+@ 310 key h1 up
+@ 311 set 0 24 1 1 0
+@ 311 set 0 25 2 1 0
+@ 311 set 0 24 2 5 0
+@ 311 give 0 258 1 0
+@ 311 tp 0.5 24 0.5
+@ 313 mouse 0 down
+@ 337 mouse 0 up
+@ 341 key forward down
+@ 353 key forward up
+@ 365 respawn
+@ 367 kill 24
+@ 367 fill -6 18 -6 6 32 6 0 0
+@ 367 fill -5 18 -5 5 22 5 1 0
+@ 367 fill -5 23 -5 5 23 5 1 0
+@ 367 clear
+@ 367 health 20
+@ 367 tp 0.5 24 0.5
+@ 367 look 0.0 25.0
+@ 367 key h1 down
+@ 368 key h1 up
+@ 369 set 0 24 1 1 0
+@ 369 set 0 25 2 1 0
+@ 369 set 0 24 2 7 0
+@ 369 give 0 257 1 0
+@ 369 tp 0.5 24 0.5
+@ 371 mouse 0 down
+@ 428 mouse 0 up
+@ 432 key forward down
+@ 444 key forward up
+@ 456 respawn
+@ 458 kill 24
+@ 458 fill -6 18 -6 6 32 6 0 0
+@ 458 fill -5 18 -5 5 22 5 1 0
+@ 458 fill -5 23 -5 5 23 5 1 0
+@ 458 clear
+@ 458 health 20
+@ 458 tp 0.5 24 0.5
+@ 458 look 0.0 25.0
+@ 458 key h1 down
+@ 459 key h1 up
+@ 460 set 0 24 1 1 0
+@ 460 set 0 25 2 1 0
+@ 460 set 0 24 2 12 0
+@ 460 give 0 256 1 0
+@ 460 tp 0.5 24 0.5
+@ 462 mouse 0 down
+@ 489 mouse 0 up
+@ 493 key forward down
+@ 505 key forward up
+@ 517 respawn
+@ 519 kill 24
+@ 519 fill -6 18 -6 6 32 6 0 0
+@ 519 fill -5 18 -5 5 22 5 1 0
+@ 519 fill -5 23 -5 5 23 5 1 0
+@ 519 clear
+@ 519 health 20
+@ 519 tp 0.5 24 0.5
+@ 519 look 0.0 25.0
+@ 519 key h1 down
+@ 520 key h1 up
+@ 521 set 0 24 1 1 0
+@ 521 set 0 25 2 1 0
+@ 521 set 0 24 2 13 0
+@ 521 give 0 256 1 0
+@ 521 tp 0.5 24 0.5
+@ 523 mouse 0 down
+@ 553 mouse 0 up
+@ 557 key forward down
+@ 569 key forward up
+@ 581 respawn
+@ 583 kill 24
+@ 583 fill -6 18 -6 6 32 6 0 0
+@ 583 fill -5 18 -5 5 22 5 1 0
+@ 583 fill -5 23 -5 5 23 5 1 0
+@ 583 clear
+@ 583 health 20
+@ 583 tp 0.5 24 0.5
+@ 583 look 0.0 25.0
+@ 583 key h1 down
+@ 584 key h1 up
+@ 585 set 0 24 1 1 0
+@ 585 set 0 25 2 1 0
+@ 585 set 0 24 2 14 0
+@ 585 give 0 257 1 0
+@ 585 tp 0.5 24 0.5
+@ 587 mouse 0 down
+@ 607 mouse 0 up
+@ 611 key forward down
+@ 623 key forward up
+@ 635 respawn
+@ 637 kill 24
+@ 637 fill -6 18 -6 6 32 6 0 0
+@ 637 fill -5 18 -5 5 22 5 1 0
+@ 637 fill -5 23 -5 5 23 5 1 0
+@ 637 clear
+@ 637 health 20
+@ 637 tp 0.5 24 0.5
+@ 637 look 0.0 25.0
+@ 637 key h1 down
+@ 638 key h1 up
+@ 639 set 0 24 1 1 0
+@ 639 set 0 25 2 1 0
+@ 639 set 0 24 2 15 0
+@ 639 give 0 257 1 0
+@ 639 tp 0.5 24 0.5
+@ 641 mouse 0 down
+@ 700 mouse 0 up
+@ 704 key forward down
+@ 716 key forward up
+@ 728 respawn
+@ 730 kill 24
+@ 730 fill -6 18 -6 6 32 6 0 0
+@ 730 fill -5 18 -5 5 22 5 1 0
+@ 730 fill -5 23 -5 5 23 5 1 0
+@ 730 clear
+@ 730 health 20
+@ 730 tp 0.5 24 0.5
+@ 730 look 0.0 25.0
+@ 730 key h1 down
+@ 731 key h1 up
+@ 732 set 0 24 1 1 0
+@ 732 set 0 25 2 1 0
+@ 732 set 0 24 2 16 0
+@ 732 give 0 257 1 0
+@ 732 tp 0.5 24 0.5
+@ 734 mouse 0 down
+@ 787 mouse 0 up
+@ 791 key forward down
+@ 803 key forward up
+@ 815 respawn
+@ 817 kill 24
+@ 817 fill -6 18 -6 6 32 6 0 0
+@ 817 fill -5 18 -5 5 22 5 1 0
+@ 817 fill -5 23 -5 5 23 5 1 0
+@ 817 clear
+@ 817 health 20
+@ 817 tp 0.5 24 0.5
+@ 817 look 0.0 25.0
+@ 817 key h1 down
+@ 818 key h1 up
+@ 819 set 0 24 1 1 0
+@ 819 set 0 25 2 1 0
+@ 819 set 0 24 2 17 0
+@ 819 give 0 258 1 0
+@ 819 tp 0.5 24 0.5
+@ 821 mouse 0 down
+@ 876 mouse 0 up
+@ 880 key forward down
+@ 892 key forward up
+@ 904 respawn
+@ 906 kill 24
+@ 906 fill -6 18 -6 6 32 6 0 0
+@ 906 fill -5 18 -5 5 22 5 1 0
+@ 906 fill -5 23 -5 5 23 5 1 0
+@ 906 clear
+@ 906 health 20
+@ 906 tp 0.5 24 0.5
+@ 906 look 0.0 25.0
+@ 906 key h1 down
+@ 907 key h1 up
+@ 908 set 0 24 1 1 0
+@ 908 set 0 25 2 1 0
+@ 908 set 0 24 2 17 1
+@ 908 give 0 258 1 0
+@ 908 tp 0.5 24 0.5
+@ 910 mouse 0 down
+@ 921 mouse 0 up
+@ 925 key forward down
+@ 937 key forward up
+@ 949 respawn
+@ 951 kill 24
+@ 951 fill -6 18 -6 6 32 6 0 0
+@ 951 fill -5 18 -5 5 22 5 1 0
+@ 951 fill -5 23 -5 5 23 5 1 0
+@ 951 clear
+@ 951 health 20
+@ 951 tp 0.5 24 0.5
+@ 951 look 0.0 25.0
+@ 951 key h1 down
+@ 952 key h1 up
+@ 953 set 0 24 1 1 0
+@ 953 set 0 25 2 1 0
+@ 953 set 0 24 2 18 0
+@ 953 give 0 359 1 0
+@ 953 tp 0.5 24 0.5
+@ 955 mouse 0 down
+@ 1012 mouse 0 up
+@ 1016 key forward down
+@ 1028 key forward up
+@ 1040 respawn
+@ 1042 kill 24
+@ 1042 fill -6 18 -6 6 32 6 0 0
+@ 1042 fill -5 18 -5 5 22 5 1 0
+@ 1042 fill -5 23 -5 5 23 5 1 0
+@ 1042 clear
+@ 1042 health 20
+@ 1042 tp 0.5 24 0.5
+@ 1042 look 0.0 25.0
+@ 1042 key h1 down
+@ 1043 key h1 up
+@ 1044 set 0 24 1 1 0
+@ 1044 set 0 25 2 1 0
+@ 1044 set 0 24 2 19 0
+@ 1044 give 0 0 0 0
+@ 1044 tp 0.5 24 0.5
+@ 1046 mouse 0 down
+@ 1091 mouse 0 up
+@ 1095 key forward down
+@ 1107 key forward up
+@ 1119 respawn
+@ 1121 kill 24
+@ 1121 fill -6 18 -6 6 32 6 0 0
+@ 1121 fill -5 18 -5 5 22 5 1 0
+@ 1121 fill -5 23 -5 5 23 5 1 0
+@ 1121 clear
+@ 1121 health 20
+@ 1121 tp 0.5 24 0.5
+@ 1121 look 0.0 25.0
+@ 1121 key h1 down
+@ 1122 key h1 up
+@ 1123 set 0 24 1 1 0
+@ 1123 set 0 25 2 1 0
+@ 1123 set 0 24 2 20 0
+@ 1123 give 0 257 1 0
+@ 1123 tp 0.5 24 0.5
+@ 1125 mouse 0 down
+@ 1172 mouse 0 up
+@ 1176 key forward down
+@ 1188 key forward up
+@ 1200 respawn
+@ 1202 kill 24
+@ 1202 fill -6 18 -6 6 32 6 0 0
+@ 1202 fill -5 18 -5 5 22 5 1 0
+@ 1202 fill -5 23 -5 5 23 5 1 0
+@ 1202 clear
+@ 1202 health 20
+@ 1202 tp 0.5 24 0.5
+@ 1202 look 0.0 25.0
+@ 1202 key h1 down
+@ 1203 key h1 up
+@ 1204 set 0 24 1 1 0
+@ 1204 set 0 25 2 1 0
+@ 1204 set 0 24 2 21 0
+@ 1204 give 0 257 1 0
+@ 1204 tp 0.5 24 0.5
+@ 1206 mouse 0 down
+@ 1259 mouse 0 up
+@ 1263 key forward down
+@ 1275 key forward up
+@ 1287 respawn
+@ 1289 kill 24
+@ 1289 fill -6 18 -6 6 32 6 0 0
+@ 1289 fill -5 18 -5 5 22 5 1 0
+@ 1289 fill -5 23 -5 5 23 5 1 0
+@ 1289 clear
+@ 1289 health 20
+@ 1289 tp 0.5 24 0.5
+@ 1289 look 0.0 25.0
+@ 1289 key h1 down
+@ 1290 key h1 up
+@ 1291 set 0 24 1 1 0
+@ 1291 set 0 25 2 1 0
+@ 1291 set 0 24 2 22 0
+@ 1291 give 0 257 1 0
+@ 1291 tp 0.5 24 0.5
+@ 1293 mouse 0 down
+@ 1315 mouse 0 up
+@ 1319 key forward down
+@ 1331 key forward up
+@ 1343 respawn
+@ 1345 kill 24
+@ 1345 fill -6 18 -6 6 32 6 0 0
+@ 1345 fill -5 18 -5 5 22 5 1 0
+@ 1345 fill -5 23 -5 5 23 5 1 0
+@ 1345 clear
+@ 1345 health 20
+@ 1345 tp 0.5 24 0.5
+@ 1345 look 0.0 25.0
+@ 1345 key h1 down
+@ 1346 key h1 up
+@ 1347 set 0 24 1 1 0
+@ 1347 set 0 25 2 1 0
+@ 1347 set 0 24 2 23 0
+@ 1347 give 0 257 1 0
+@ 1347 tp 0.5 24 0.5
+@ 1349 mouse 0 down
+@ 1380 mouse 0 up
+@ 1384 key forward down
+@ 1396 key forward up
+@ 1408 respawn
+@ 1410 kill 24
+@ 1410 fill -6 18 -6 6 32 6 0 0
+@ 1410 fill -5 18 -5 5 22 5 1 0
+@ 1410 fill -5 23 -5 5 23 5 1 0
+@ 1410 clear
+@ 1410 health 20
+@ 1410 tp 0.5 24 0.5
+@ 1410 look 0.0 25.0
+@ 1410 key h1 down
+@ 1411 key h1 up
+@ 1412 set 0 24 1 1 0
+@ 1412 set 0 25 2 1 0
+@ 1412 set 0 24 2 24 0
+@ 1412 give 0 257 1 0
+@ 1412 tp 0.5 24 0.5
+@ 1414 mouse 0 down
+@ 1468 mouse 0 up
+@ 1472 key forward down
+@ 1484 key forward up
+@ 1496 respawn
+@ 1498 kill 24
+@ 1498 fill -6 18 -6 6 32 6 0 0
+@ 1498 fill -5 18 -5 5 22 5 1 0
+@ 1498 fill -5 23 -5 5 23 5 1 0
+@ 1498 clear
+@ 1498 health 20
+@ 1498 tp 0.5 24 0.5
+@ 1498 look 0.0 25.0
+@ 1498 key h1 down
+@ 1499 key h1 up
+@ 1500 set 0 24 1 1 0
+@ 1500 set 0 25 2 1 0
+@ 1500 set 0 24 2 25 0
+@ 1500 give 0 258 1 0
+@ 1500 tp 0.5 24 0.5
+@ 1502 mouse 0 down
+@ 1561 mouse 0 up
+@ 1565 key forward down
+@ 1577 key forward up
+@ 1589 respawn
+@ 1591 kill 24
+@ 1591 fill -6 18 -6 6 32 6 0 0
+@ 1591 fill -5 18 -5 5 22 5 1 0
+@ 1591 fill -5 23 -5 5 23 5 1 0
+@ 1591 clear
+@ 1591 health 20
+@ 1591 tp 0.5 24 0.5
+@ 1591 look 0.0 25.0
+@ 1591 key h1 down
+@ 1592 key h1 up
+@ 1593 set 0 24 1 1 0
+@ 1593 set 0 25 2 1 0
+@ 1593 set 0 24 2 30 0
+@ 1593 give 0 267 1 0
+@ 1593 tp 0.5 24 0.5
+@ 1595 mouse 0 down
+@ 1660 mouse 0 up
+@ 1664 key forward down
+@ 1676 key forward up
+@ 1688 respawn
+@ 1690 kill 24
+@ 1690 fill -6 18 -6 6 32 6 0 0
+@ 1690 fill -5 18 -5 5 22 5 1 0
+@ 1690 fill -5 23 -5 5 23 5 1 0
+@ 1690 clear
+@ 1690 health 20
+@ 1690 tp 0.5 24 0.5
+@ 1690 look 0.0 25.0
+@ 1690 key h1 down
+@ 1691 key h1 up
+@ 1692 set 0 24 1 1 0
+@ 1692 set 0 25 2 1 0
+@ 1692 set 0 24 2 35 0
+@ 1692 give 0 359 1 0
+@ 1692 tp 0.5 24 0.5
+@ 1694 mouse 0 down
+@ 1759 mouse 0 up
+@ 1763 key forward down
+@ 1775 key forward up
+@ 1787 respawn
+@ 1789 kill 24
+@ 1789 fill -6 18 -6 6 32 6 0 0
+@ 1789 fill -5 18 -5 5 22 5 1 0
+@ 1789 fill -5 23 -5 5 23 5 1 0
+@ 1789 clear
+@ 1789 health 20
+@ 1789 tp 0.5 24 0.5
+@ 1789 look 0.0 25.0
+@ 1789 key h1 down
+@ 1790 key h1 up
+@ 1791 set 0 24 1 1 0
+@ 1791 set 0 25 2 1 0
+@ 1791 set 0 24 2 35 5
+@ 1791 give 0 359 1 0
+@ 1791 tp 0.5 24 0.5
+@ 1793 mouse 0 down
+@ 1846 mouse 0 up
+@ 1850 key forward down
+@ 1862 key forward up
+@ 1874 respawn
+@ 1876 kill 24
+@ 1876 fill -6 18 -6 6 32 6 0 0
+@ 1876 fill -5 18 -5 5 22 5 1 0
+@ 1876 fill -5 23 -5 5 23 5 1 0
+@ 1876 clear
+@ 1876 health 20
+@ 1876 tp 0.5 24 0.5
+@ 1876 look 0.0 25.0
+@ 1876 key h1 down
+@ 1877 key h1 up
+@ 1878 set 0 24 1 1 0
+@ 1878 set 0 25 2 1 0
+@ 1878 set 0 24 2 41 0
+@ 1878 give 0 257 1 0
+@ 1878 tp 0.5 24 0.5
+@ 1880 mouse 0 down
+@ 1896 mouse 0 up
+@ 1900 key forward down
+@ 1912 key forward up
+@ 1924 respawn
+@ 1926 kill 24
+@ 1926 fill -6 18 -6 6 32 6 0 0
+@ 1926 fill -5 18 -5 5 22 5 1 0
+@ 1926 fill -5 23 -5 5 23 5 1 0
+@ 1926 clear
+@ 1926 health 20
+@ 1926 tp 0.5 24 0.5
+@ 1926 look 0.0 25.0
+@ 1926 key h1 down
+@ 1927 key h1 up
+@ 1928 set 0 24 1 1 0
+@ 1928 set 0 25 2 1 0
+@ 1928 set 0 24 2 42 0
+@ 1928 give 0 257 1 0
+@ 1928 tp 0.5 24 0.5
+@ 1930 mouse 0 down
+@ 1978 mouse 0 up
+@ 1982 key forward down
+@ 1994 key forward up
+@ 2006 respawn
+@ 2008 kill 24
+@ 2008 fill -6 18 -6 6 32 6 0 0
+@ 2008 fill -5 18 -5 5 22 5 1 0
+@ 2008 fill -5 23 -5 5 23 5 1 0
+@ 2008 clear
+@ 2008 health 20
+@ 2008 tp 0.5 24 0.5
+@ 2008 look 0.0 25.0
+@ 2008 key h1 down
+@ 2009 key h1 up
+@ 2010 set 0 24 1 1 0
+@ 2010 set 0 25 2 1 0
+@ 2010 set 0 24 2 43 0
+@ 2010 give 0 257 1 0
+@ 2010 tp 0.5 24 0.5
+@ 2012 mouse 0 down
+@ 2026 mouse 0 up
+@ 2030 key forward down
+@ 2042 key forward up
+@ 2054 respawn
+@ 2056 kill 24
+@ 2056 fill -6 18 -6 6 32 6 0 0
+@ 2056 fill -5 18 -5 5 22 5 1 0
+@ 2056 fill -5 23 -5 5 23 5 1 0
+@ 2056 clear
+@ 2056 health 20
+@ 2056 tp 0.5 24 0.5
+@ 2056 look 0.0 25.0
+@ 2056 key h1 down
+@ 2057 key h1 up
+@ 2058 set 0 24 1 1 0
+@ 2058 set 0 25 2 1 0
+@ 2058 set 0 24 2 45 0
+@ 2058 give 0 257 1 0
+@ 2058 tp 0.5 24 0.5
+@ 2060 mouse 0 down
+@ 2093 mouse 0 up
+@ 2097 key forward down
+@ 2109 key forward up
+@ 2121 respawn
+@ 2123 kill 24
+@ 2123 fill -6 18 -6 6 32 6 0 0
+@ 2123 fill -5 18 -5 5 22 5 1 0
+@ 2123 fill -5 23 -5 5 23 5 1 0
+@ 2123 clear
+@ 2123 health 20
+@ 2123 tp 0.5 24 0.5
+@ 2123 look 0.0 25.0
+@ 2123 key h1 down
+@ 2124 key h1 up
+@ 2125 set 0 24 1 1 0
+@ 2125 set 0 25 2 1 0
+@ 2125 set 0 24 2 46 0
+@ 2125 give 0 0 0 0
+@ 2125 tp 0.5 24 0.5
+@ 2127 mouse 0 down
+@ 2152 mouse 0 up
+@ 2156 key forward down
+@ 2168 key forward up
+@ 2180 respawn
+@ 2182 kill 24
+@ 2182 fill -6 18 -6 6 32 6 0 0
+@ 2182 fill -5 18 -5 5 22 5 1 0
+@ 2182 fill -5 23 -5 5 23 5 1 0
+@ 2182 clear
+@ 2182 health 20
+@ 2182 tp 0.5 24 0.5
+@ 2182 look 0.0 25.0
+@ 2182 key h1 down
+@ 2183 key h1 up
+@ 2184 set 0 24 1 1 0
+@ 2184 set 0 25 2 1 0
+@ 2184 set 0 24 2 47 0
+@ 2184 give 0 258 1 0
+@ 2184 tp 0.5 24 0.5
+@ 2186 mouse 0 down
+@ 2223 mouse 0 up
+@ 2227 key forward down
+@ 2239 key forward up
+@ 2251 respawn
+@ 2253 kill 24
+@ 2253 fill -6 18 -6 6 32 6 0 0
+@ 2253 fill -5 18 -5 5 22 5 1 0
+@ 2253 fill -5 23 -5 5 23 5 1 0
+@ 2253 clear
+@ 2253 health 20
+@ 2253 tp 0.5 24 0.5
+@ 2253 look 0.0 25.0
+@ 2253 key h1 down
+@ 2254 key h1 up
+@ 2255 set 0 24 1 1 0
+@ 2255 set 0 25 2 1 0
+@ 2255 set 0 24 2 48 0
+@ 2255 give 0 257 1 0
+@ 2255 tp 0.5 24 0.5
+@ 2257 mouse 0 down
+@ 2274 mouse 0 up
+@ 2278 key forward down
+@ 2290 key forward up
+@ 2302 respawn
+@ 2304 kill 24
+@ 2304 fill -6 18 -6 6 32 6 0 0
+@ 2304 fill -5 18 -5 5 22 5 1 0
+@ 2304 fill -5 23 -5 5 23 5 1 0
+@ 2304 clear
+@ 2304 health 20
+@ 2304 tp 0.5 24 0.5
+@ 2304 look 0.0 25.0
+@ 2304 key h1 down
+@ 2305 key h1 up
+@ 2306 set 0 24 1 1 0
+@ 2306 set 0 25 2 1 0
+@ 2306 set 0 24 2 49 0
+@ 2306 give 0 257 1 0
+@ 2306 tp 0.5 24 0.5
+@ 2308 mouse 0 down
+@ 2375 mouse 0 up
+@ 2379 key forward down
+@ 2391 key forward up
+@ 2403 respawn
+@ 2405 kill 24
+@ 2405 fill -6 18 -6 6 32 6 0 0
+@ 2405 fill -5 18 -5 5 22 5 1 0
+@ 2405 fill -5 23 -5 5 23 5 1 0
+@ 2405 clear
+@ 2405 health 20
+@ 2405 tp 0.5 24 0.5
+@ 2405 look 0.0 25.0
+@ 2405 key h1 down
+@ 2406 key h1 up
+@ 2407 set 0 24 1 1 0
+@ 2407 set 0 25 2 1 0
+@ 2407 set 0 24 2 52 0
+@ 2407 give 0 257 1 0
+@ 2407 tp 0.5 24 0.5
+@ 2409 mouse 0 down
+@ 2476 mouse 0 up
+@ 2480 key forward down
+@ 2492 key forward up
+@ 2504 respawn
+@ 2506 kill 24
+@ 2506 fill -6 18 -6 6 32 6 0 0
+@ 2506 fill -5 18 -5 5 22 5 1 0
+@ 2506 fill -5 23 -5 5 23 5 1 0
+@ 2506 clear
+@ 2506 health 20
+@ 2506 tp 0.5 24 0.5
+@ 2506 look 0.0 25.0
+@ 2506 key h1 down
+@ 2507 key h1 up
+@ 2508 set 0 24 1 1 0
+@ 2508 set 0 25 2 1 0
+@ 2508 set 0 24 2 53 0
+@ 2508 give 0 258 1 0
+@ 2508 tp 0.5 24 0.5
+@ 2510 mouse 0 down
+@ 2530 mouse 0 up
+@ 2534 key forward down
+@ 2546 key forward up
+@ 2558 respawn
+@ 2560 kill 24
+@ 2560 fill -6 18 -6 6 32 6 0 0
+@ 2560 fill -5 18 -5 5 22 5 1 0
+@ 2560 fill -5 23 -5 5 23 5 1 0
+@ 2560 clear
+@ 2560 health 20
+@ 2560 tp 0.5 24 0.5
+@ 2560 look 0.0 25.0
+@ 2560 key h1 down
+@ 2561 key h1 up
+@ 2562 set 0 24 1 1 0
+@ 2562 set 0 25 2 1 0
+@ 2562 set 0 24 2 54 0
+@ 2562 give 0 258 1 0
+@ 2562 tp 0.5 24 0.5
+@ 2564 mouse 0 down
+@ 2595 mouse 0 up
+@ 2599 key forward down
+@ 2611 key forward up
+@ 2623 respawn
+@ 2625 kill 24
+@ 2625 fill -6 18 -6 6 32 6 0 0
+@ 2625 fill -5 18 -5 5 22 5 1 0
+@ 2625 fill -5 23 -5 5 23 5 1 0
+@ 2625 clear
+@ 2625 health 20
+@ 2625 tp 0.5 24 0.5
+@ 2625 look 0.0 25.0
+@ 2625 key h1 down
+@ 2626 key h1 up
+@ 2627 set 0 24 1 1 0
+@ 2627 set 0 25 2 1 0
+@ 2627 set 0 24 2 56 0
+@ 2627 give 0 257 1 0
+@ 2627 tp 0.5 24 0.5
+@ 2629 mouse 0 down
+@ 2684 mouse 0 up
+@ 2688 key forward down
+@ 2700 key forward up
+@ 2712 respawn
+@ 2714 kill 24
+@ 2714 fill -6 18 -6 6 32 6 0 0
+@ 2714 fill -5 18 -5 5 22 5 1 0
+@ 2714 fill -5 23 -5 5 23 5 1 0
+@ 2714 clear
+@ 2714 health 20
+@ 2714 tp 0.5 24 0.5
+@ 2714 look 0.0 25.0
+@ 2714 key h1 down
+@ 2715 key h1 up
+@ 2716 set 0 24 1 1 0
+@ 2716 set 0 25 2 1 0
+@ 2716 set 0 24 2 57 0
+@ 2716 give 0 257 1 0
+@ 2716 tp 0.5 24 0.5
+@ 2718 mouse 0 down
+@ 2787 mouse 0 up
+@ 2791 key forward down
+@ 2803 key forward up
+@ 2815 respawn
+@ 2817 kill 24
+@ 2817 fill -6 18 -6 6 32 6 0 0
+@ 2817 fill -5 18 -5 5 22 5 1 0
+@ 2817 fill -5 23 -5 5 23 5 1 0
+@ 2817 clear
+@ 2817 health 20
+@ 2817 tp 0.5 24 0.5
+@ 2817 look 0.0 25.0
+@ 2817 key h1 down
+@ 2818 key h1 up
+@ 2819 set 0 24 1 1 0
+@ 2819 set 0 25 2 1 0
+@ 2819 set 0 24 2 58 0
+@ 2819 give 0 258 1 0
+@ 2819 tp 0.5 24 0.5
+@ 2821 mouse 0 down
+@ 2859 mouse 0 up
+@ 2863 key forward down
+@ 2875 key forward up
+@ 2887 respawn
+@ 2889 kill 24
+@ 2889 fill -6 18 -6 6 32 6 0 0
+@ 2889 fill -5 18 -5 5 22 5 1 0
+@ 2889 fill -5 23 -5 5 23 5 1 0
+@ 2889 clear
+@ 2889 health 20
+@ 2889 tp 0.5 24 0.5
+@ 2889 look 0.0 25.0
+@ 2889 key h1 down
+@ 2890 key h1 up
+@ 2891 set 0 24 1 1 0
+@ 2891 set 0 25 2 1 0
+@ 2891 set 0 24 2 60 0
+@ 2891 give 0 256 1 0
+@ 2891 tp 0.5 24 0.5
+@ 2893 mouse 0 down
+@ 2919 mouse 0 up
+@ 2923 key forward down
+@ 2935 key forward up
+@ 2947 respawn
+@ 2949 kill 24
+@ 2949 fill -6 18 -6 6 32 6 0 0
+@ 2949 fill -5 18 -5 5 22 5 1 0
+@ 2949 fill -5 23 -5 5 23 5 1 0
+@ 2949 clear
+@ 2949 health 20
+@ 2949 tp 0.5 24 0.5
+@ 2949 look 0.0 25.0
+@ 2949 key h1 down
+@ 2950 key h1 up
+@ 2951 set 0 24 1 1 0
+@ 2951 set 0 25 2 1 0
+@ 2951 set 0 24 2 61 0
+@ 2951 give 0 257 1 0
+@ 2951 tp 0.5 24 0.5
+@ 2953 mouse 0 down
+@ 2986 mouse 0 up
+@ 2990 key forward down
+@ 3002 key forward up
+@ 3014 respawn
+@ 3016 kill 24
+@ 3016 fill -6 18 -6 6 32 6 0 0
+@ 3016 fill -5 18 -5 5 22 5 1 0
+@ 3016 fill -5 23 -5 5 23 5 1 0
+@ 3016 clear
+@ 3016 health 20
+@ 3016 tp 0.5 24 0.5
+@ 3016 look 0.0 25.0
+@ 3016 key h1 down
+@ 3017 key h1 up
+@ 3018 set 0 24 1 1 0
+@ 3018 set 0 25 2 1 0
+@ 3018 set 0 24 2 67 0
+@ 3018 give 0 257 1 0
+@ 3018 tp 0.5 24 0.5
+@ 3020 mouse 0 down
+@ 3066 mouse 0 up
+@ 3070 key forward down
+@ 3082 key forward up
+@ 3094 respawn
+@ 3096 kill 24
+@ 3096 fill -6 18 -6 6 32 6 0 0
+@ 3096 fill -5 18 -5 5 22 5 1 0
+@ 3096 fill -5 23 -5 5 23 5 1 0
+@ 3096 clear
+@ 3096 health 20
+@ 3096 tp 0.5 24 0.5
+@ 3096 look 0.0 25.0
+@ 3096 key h1 down
+@ 3097 key h1 up
+@ 3098 set 0 24 1 1 0
+@ 3098 set 0 25 2 1 0
+@ 3098 set 0 24 2 73 0
+@ 3098 give 0 257 1 0
+@ 3098 tp 0.5 24 0.5
+@ 3100 mouse 0 down
+@ 3119 mouse 0 up
+@ 3123 key forward down
+@ 3135 key forward up
+@ 3147 respawn
+@ 3149 kill 24
+@ 3149 fill -6 18 -6 6 32 6 0 0
+@ 3149 fill -5 18 -5 5 22 5 1 0
+@ 3149 fill -5 23 -5 5 23 5 1 0
+@ 3149 clear
+@ 3149 health 20
+@ 3149 tp 0.5 24 0.5
+@ 3149 look 0.0 25.0
+@ 3149 key h1 down
+@ 3150 key h1 up
+@ 3151 set 0 24 1 1 0
+@ 3151 set 0 25 2 1 0
+@ 3151 set 0 24 2 78 0
+@ 3151 give 0 256 1 0
+@ 3151 tp 0.5 24 0.5
+@ 3153 mouse 0 down
+@ 3169 mouse 0 up
+@ 3173 key forward down
+@ 3185 key forward up
+@ 3197 respawn
+@ 3199 kill 24
+@ 3199 fill -6 18 -6 6 32 6 0 0
+@ 3199 fill -5 18 -5 5 22 5 1 0
+@ 3199 fill -5 23 -5 5 23 5 1 0
+@ 3199 clear
+@ 3199 health 20
+@ 3199 tp 0.5 24 0.5
+@ 3199 look 0.0 25.0
+@ 3199 key h1 down
+@ 3200 key h1 up
+@ 3201 set 0 24 1 1 0
+@ 3201 set 0 25 2 1 0
+@ 3201 set 0 24 2 79 0
+@ 3201 give 0 257 1 0
+@ 3201 tp 0.5 24 0.5
+@ 3203 mouse 0 down
+@ 3250 mouse 0 up
+@ 3254 key forward down
+@ 3266 key forward up
+@ 3278 respawn
+@ 3280 kill 24
+@ 3280 fill -6 18 -6 6 32 6 0 0
+@ 3280 fill -5 18 -5 5 22 5 1 0
+@ 3280 fill -5 23 -5 5 23 5 1 0
+@ 3280 clear
+@ 3280 health 20
+@ 3280 tp 0.5 24 0.5
+@ 3280 look 0.0 25.0
+@ 3280 key h1 down
+@ 3281 key h1 up
+@ 3282 set 0 24 1 1 0
+@ 3282 set 0 25 2 1 0
+@ 3282 set 0 24 2 80 0
+@ 3282 give 0 256 1 0
+@ 3282 tp 0.5 24 0.5
+@ 3284 mouse 0 down
+@ 3312 mouse 0 up
+@ 3316 key forward down
+@ 3328 key forward up
+@ 3340 respawn
+@ 3342 kill 24
+@ 3342 fill -6 18 -6 6 32 6 0 0
+@ 3342 fill -5 18 -5 5 22 5 1 0
+@ 3342 fill -5 23 -5 5 23 5 1 0
+@ 3342 clear
+@ 3342 health 20
+@ 3342 tp 0.5 24 0.5
+@ 3342 look 0.0 25.0
+@ 3342 key h1 down
+@ 3343 key h1 up
+@ 3344 set 0 24 1 1 0
+@ 3344 set 0 25 2 1 0
+@ 3344 set 0 24 2 81 0
+@ 3344 give 0 0 0 0
+@ 3344 tp 0.5 24 0.5
+@ 3346 mouse 0 down
+@ 3394 mouse 0 up
+@ 3398 key forward down
+@ 3410 key forward up
+@ 3422 respawn
+@ 3424 kill 24
+@ 3424 fill -6 18 -6 6 32 6 0 0
+@ 3424 fill -5 18 -5 5 22 5 1 0
+@ 3424 fill -5 23 -5 5 23 5 1 0
+@ 3424 clear
+@ 3424 health 20
+@ 3424 tp 0.5 24 0.5
+@ 3424 look 0.0 25.0
+@ 3424 key h1 down
+@ 3425 key h1 up
+@ 3426 set 0 24 1 1 0
+@ 3426 set 0 25 2 1 0
+@ 3426 set 0 24 2 82 0
+@ 3426 give 0 256 1 0
+@ 3426 tp 0.5 24 0.5
+@ 3428 mouse 0 down
+@ 3495 mouse 0 up
+@ 3499 key forward down
+@ 3511 key forward up
+@ 3523 respawn
+@ 3525 kill 24
+@ 3525 fill -6 18 -6 6 32 6 0 0
+@ 3525 fill -5 18 -5 5 22 5 1 0
+@ 3525 fill -5 23 -5 5 23 5 1 0
+@ 3525 clear
+@ 3525 health 20
+@ 3525 tp 0.5 24 0.5
+@ 3525 look 0.0 25.0
+@ 3525 key h1 down
+@ 3526 key h1 up
+@ 3527 set 0 24 1 1 0
+@ 3527 set 0 25 2 1 0
+@ 3527 set 0 24 2 84 0
+@ 3527 give 0 258 1 0
+@ 3527 tp 0.5 24 0.5
+@ 3529 mouse 0 down
+@ 3590 mouse 0 up
+@ 3594 key forward down
+@ 3606 key forward up
+@ 3618 respawn
+@ 3620 kill 24
+@ 3620 fill -6 18 -6 6 32 6 0 0
+@ 3620 fill -5 18 -5 5 22 5 1 0
+@ 3620 fill -5 23 -5 5 23 5 1 0
+@ 3620 clear
+@ 3620 health 20
+@ 3620 tp 0.5 24 0.5
+@ 3620 look 0.0 25.0
+@ 3620 key h1 down
+@ 3621 key h1 up
+@ 3622 set 0 24 1 1 0
+@ 3622 set 0 25 2 1 0
+@ 3622 set 0 24 2 85 0
+@ 3622 give 0 258 1 0
+@ 3622 tp 0.5 24 0.5
+@ 3624 mouse 0 down
+@ 3691 mouse 0 up
+@ 3695 key forward down
+@ 3707 key forward up
+@ 3719 respawn
+@ 3721 kill 24
+@ 3721 fill -6 18 -6 6 32 6 0 0
+@ 3721 fill -5 18 -5 5 22 5 1 0
+@ 3721 fill -5 23 -5 5 23 5 1 0
+@ 3721 clear
+@ 3721 health 20
+@ 3721 tp 0.5 24 0.5
+@ 3721 look 0.0 25.0
+@ 3721 key h1 down
+@ 3722 key h1 up
+@ 3723 set 0 24 1 1 0
+@ 3723 set 0 25 2 1 0
+@ 3723 set 0 24 2 86 0
+@ 3723 give 0 258 1 0
+@ 3723 tp 0.5 24 0.5
+@ 3725 mouse 0 down
+@ 3738 mouse 0 up
+@ 3742 key forward down
+@ 3754 key forward up
+@ 3766 respawn
+@ 3768 kill 24
+@ 3768 fill -6 18 -6 6 32 6 0 0
+@ 3768 fill -5 18 -5 5 22 5 1 0
+@ 3768 fill -5 23 -5 5 23 5 1 0
+@ 3768 clear
+@ 3768 health 20
+@ 3768 tp 0.5 24 0.5
+@ 3768 look 0.0 25.0
+@ 3768 key h1 down
+@ 3769 key h1 up
+@ 3770 set 0 24 1 1 0
+@ 3770 set 0 25 2 1 0
+@ 3770 set 0 24 2 87 0
+@ 3770 give 0 257 1 0
+@ 3770 tp 0.5 24 0.5
+@ 3772 mouse 0 down
+@ 3802 mouse 0 up
+@ 3806 key forward down
+@ 3818 key forward up
+@ 3830 respawn
+@ 3832 kill 24
+@ 3832 fill -6 18 -6 6 32 6 0 0
+@ 3832 fill -5 18 -5 5 22 5 1 0
+@ 3832 fill -5 23 -5 5 23 5 1 0
+@ 3832 clear
+@ 3832 health 20
+@ 3832 tp 0.5 24 0.5
+@ 3832 look 0.0 25.0
+@ 3832 key h1 down
+@ 3833 key h1 up
+@ 3834 set 0 24 1 1 0
+@ 3834 set 0 25 2 1 0
+@ 3834 set 0 24 2 88 0
+@ 3834 give 0 256 1 0
+@ 3834 tp 0.5 24 0.5
+@ 3836 mouse 0 down
+@ 3870 mouse 0 up
+@ 3874 key forward down
+@ 3886 key forward up
+@ 3898 respawn
+@ 3900 kill 24
+@ 3900 fill -6 18 -6 6 32 6 0 0
+@ 3900 fill -5 18 -5 5 22 5 1 0
+@ 3900 fill -5 23 -5 5 23 5 1 0
+@ 3900 clear
+@ 3900 health 20
+@ 3900 tp 0.5 24 0.5
+@ 3900 look 0.0 25.0
+@ 3900 key h1 down
+@ 3901 key h1 up
+@ 3902 set 0 24 1 1 0
+@ 3902 set 0 25 2 1 0
+@ 3902 set 0 24 2 89 0
+@ 3902 give 0 0 0 0
+@ 3902 tp 0.5 24 0.5
+@ 3904 mouse 0 down
+@ 3949 mouse 0 up
+@ 3953 key forward down
+@ 3965 key forward up
+@ 3977 respawn
+@ 3979 kill 24
+@ 3979 fill -6 18 -6 6 32 6 0 0
+@ 3979 fill -5 18 -5 5 22 5 1 0
+@ 3979 fill -5 23 -5 5 23 5 1 0
+@ 3979 clear
+@ 3979 health 20
+@ 3979 tp 0.5 24 0.5
+@ 3979 look 0.0 25.0
+@ 3979 key h1 down
+@ 3980 key h1 up
+@ 3981 set 0 24 1 1 0
+@ 3981 set 0 25 2 1 0
+@ 3981 set 0 24 2 91 0
+@ 3981 give 0 258 1 0
+@ 3981 tp 0.5 24 0.5
+@ 3983 mouse 0 down
+@ 4040 mouse 0 up
+@ 4044 key forward down
+@ 4056 key forward up
+@ 4068 respawn
+@ 4070 kill 24
+@ 4070 fill -6 18 -6 6 32 6 0 0
+@ 4070 fill -5 18 -5 5 22 5 1 0
+@ 4070 fill -5 23 -5 5 23 5 1 0
+@ 4070 clear
+@ 4070 health 20
+@ 4070 tp 0.5 24 0.5
+@ 4070 look 0.0 25.0
+@ 4070 key h1 down
+@ 4071 key h1 up
+@ 4072 set 0 24 1 1 0
+@ 4072 set 0 25 2 1 0
+@ 4072 set 0 24 2 92 0
+@ 4072 give 0 0 0 0
+@ 4072 tp 0.5 24 0.5
+@ 4074 mouse 0 down
+@ 4108 mouse 0 up
+@ 4112 key forward down
+@ 4124 key forward up
+@ 4136 respawn
+@ 4138 kill 24
+@ 4138 fill -6 18 -6 6 32 6 0 0
+@ 4138 fill -5 18 -5 5 22 5 1 0
+@ 4138 fill -5 23 -5 5 23 5 1 0
+@ 4138 clear
+@ 4138 health 20
+@ 4138 tp 0.5 24 0.5
+@ 4138 look 0.0 25.0
+@ 4138 key h1 down
+@ 4139 key h1 up
+@ 4140 set 0 24 1 1 0
+@ 4140 set 0 25 2 1 0
+@ 4140 set 0 24 2 50 5
+@ 4140 set 0 24 3 1 0
+@ 4140 give 0 0 0 0
+@ 4140 tp 0.5 24 0.5
+@ 4142 mouse 0 down
+@ 4198 mouse 0 up
+@ 4202 key forward down
+@ 4214 key forward up
+@ 4226 respawn
+@ 4228 kill 24
+@ 4228 fill -6 18 -6 6 32 6 0 0
+@ 4228 fill -5 18 -5 5 22 5 1 0
+@ 4228 fill -5 23 -5 5 23 5 1 0
+@ 4228 clear
+@ 4228 health 20
+@ 4228 tp 0.5 24 0.5
+@ 4228 look 0.0 25.0
+@ 4228 key h1 down
+@ 4229 key h1 up
+@ 4230 set 0 24 1 1 0
+@ 4230 set 0 25 2 1 0
+@ 4230 set 0 24 2 37 0
+@ 4230 give 0 0 0 0
+@ 4230 tp 0.5 24 0.5
+@ 4232 mouse 0 down
+@ 4254 mouse 0 up
+@ 4258 key forward down
+@ 4270 key forward up
+@ 4282 respawn
+@ 4284 kill 24
+@ 4284 fill -6 18 -6 6 32 6 0 0
+@ 4284 fill -5 18 -5 5 22 5 1 0
+@ 4284 fill -5 23 -5 5 23 5 1 0
+@ 4284 clear
+@ 4284 health 20
+@ 4284 tp 0.5 24 0.5
+@ 4284 look 0.0 25.0
+@ 4284 key h1 down
+@ 4285 key h1 up
+@ 4286 set 0 24 1 1 0
+@ 4286 set 0 25 2 1 0
+@ 4286 set 0 24 2 38 0
+@ 4286 give 0 0 0 0
+@ 4286 tp 0.5 24 0.5
+@ 4288 mouse 0 down
+@ 4325 mouse 0 up
+@ 4329 key forward down
+@ 4341 key forward up
+@ 4353 respawn
+@ 4355 kill 24
+@ 4355 fill -6 18 -6 6 32 6 0 0
+@ 4355 fill -5 18 -5 5 22 5 1 0
+@ 4355 fill -5 23 -5 5 23 5 1 0
+@ 4355 clear
+@ 4355 health 20
+@ 4355 tp 0.5 24 0.5
+@ 4355 look 0.0 25.0
+@ 4355 key h1 down
+@ 4356 key h1 up
+@ 4357 set 0 24 1 1 0
+@ 4357 set 0 25 2 1 0
+@ 4357 set 0 24 2 39 0
+@ 4357 give 0 0 0 0
+@ 4357 tp 0.5 24 0.5
+@ 4359 mouse 0 down
+@ 4403 mouse 0 up
+@ 4407 key forward down
+@ 4419 key forward up
+@ 4431 respawn
+@ 4433 kill 24
+@ 4433 fill -6 18 -6 6 32 6 0 0
+@ 4433 fill -5 18 -5 5 22 5 1 0
+@ 4433 fill -5 23 -5 5 23 5 1 0
+@ 4433 clear
+@ 4433 health 20
+@ 4433 tp 0.5 24 0.5
+@ 4433 look 0.0 25.0
+@ 4433 key h1 down
+@ 4434 key h1 up
+@ 4435 set 0 24 1 1 0
+@ 4435 set 0 25 2 1 0
+@ 4435 set 0 24 2 6 0
+@ 4435 give 0 0 0 0
+@ 4435 tp 0.5 24 0.5
+@ 4437 mouse 0 down
+@ 4497 mouse 0 up
+@ 4501 key forward down
+@ 4513 key forward up
+@ 4525 respawn
+@ 4527 kill 24
+@ 4527 fill -6 18 -6 6 32 6 0 0
+@ 4527 fill -5 18 -5 5 22 5 1 0
+@ 4527 fill -5 23 -5 5 23 5 1 0
+@ 4527 clear
+@ 4527 health 20
+@ 4527 tp 0.5 24 0.5
+@ 4527 look 0.0 25.0
+@ 4527 key h1 down
+@ 4528 key h1 up
+@ 4529 set 0 24 1 1 0
+@ 4529 set 0 25 2 1 0
+@ 4529 set 0 24 2 65 3
+@ 4529 set 0 24 3 1 0
+@ 4529 give 0 258 1 0
+@ 4529 tp 0.5 24 0.5
+@ 4531 mouse 0 down
+@ 4552 mouse 0 up
+@ 4556 key forward down
+@ 4568 key forward up
+@ 4580 respawn
+@ 4582 kill 24
+@ 4582 fill -6 18 -6 6 32 6 0 0
+@ 4582 fill -5 18 -5 5 22 5 1 0
+@ 4582 fill -5 23 -5 5 23 5 1 0
+@ 4582 clear
+@ 4582 health 20
+@ 4582 tp 0.5 24 0.5
+@ 4582 look 0.0 25.0
+@ 4582 key h1 down
+@ 4583 key h1 up
+@ 4584 set 0 24 1 1 0
+@ 4584 set 0 25 2 1 0
+@ 4584 set 0 24 2 66 0
+@ 4584 give 0 257 1 0
+@ 4584 tp 0.5 24 0.5
+@ 4586 mouse 0 down
+@ 4655 mouse 0 up
+@ 4659 key forward down
+@ 4671 key forward up
+@ 4683 respawn
+@ 4685 kill 24
+@ 4685 fill -6 18 -6 6 32 6 0 0
+@ 4685 fill -5 18 -5 5 22 5 1 0
+@ 4685 fill -5 23 -5 5 23 5 1 0
+@ 4685 clear
+@ 4685 health 20
+@ 4685 tp 0.5 24 0.5
+@ 4685 look 0.0 25.0
+@ 4685 key h1 down
+@ 4686 key h1 up
+@ 4687 set 0 24 1 1 0
+@ 4687 set 0 25 2 1 0
+@ 4687 set 0 24 2 69 5
+@ 4687 set 0 24 3 1 0
+@ 4687 give 0 0 0 0
+@ 4687 tp 0.5 24 0.5
+@ 4689 mouse 0 down
+@ 4739 mouse 0 up
+@ 4743 key forward down
+@ 4755 key forward up
+@ 4767 respawn
+@ 4769 kill 24
+@ 4769 fill -6 18 -6 6 32 6 0 0
+@ 4769 fill -5 18 -5 5 22 5 1 0
+@ 4769 fill -5 23 -5 5 23 5 1 0
+@ 4769 clear
+@ 4769 health 20
+@ 4769 tp 0.5 24 0.5
+@ 4769 look 0.0 25.0
+@ 4769 key h1 down
+@ 4770 key h1 up
+@ 4771 set 0 24 1 1 0
+@ 4771 set 0 25 2 1 0
+@ 4771 set 0 24 2 70 1
+@ 4771 give 0 257 1 0
+@ 4771 tp 0.5 24 0.5
+@ 4773 mouse 0 down
+@ 4837 mouse 0 up
+@ 4841 key forward down
+@ 4853 key forward up
+@ 4865 respawn
+@ 4867 kill 24
+@ 4867 fill -6 18 -6 6 32 6 0 0
+@ 4867 fill -5 18 -5 5 22 5 1 0
+@ 4867 fill -5 23 -5 5 23 5 1 0
+@ 4867 clear
+@ 4867 health 20
+@ 4867 tp 0.5 24 0.5
+@ 4867 look 0.0 25.0
+@ 4867 key h1 down
+@ 4868 key h1 up
+@ 4869 set 0 24 1 1 0
+@ 4869 set 0 25 2 1 0
+@ 4869 set 0 24 2 72 1
+@ 4869 give 0 258 1 0
+@ 4869 tp 0.5 24 0.5
+@ 4871 mouse 0 down
+@ 4920 mouse 0 up
+@ 4924 key forward down
+@ 4936 key forward up
+@ 4948 respawn
+@ 4950 kill 24
+@ 4950 fill -6 18 -6 6 32 6 0 0
+@ 4950 fill -5 18 -5 5 22 5 1 0
+@ 4950 fill -5 23 -5 5 23 5 1 0
+@ 4950 clear
+@ 4950 health 20
+@ 4950 tp 0.5 24 0.5
+@ 4950 look 0.0 25.0
+@ 4950 key h1 down
+@ 4951 key h1 up
+@ 4952 set 0 24 1 1 0
+@ 4952 set 0 25 2 1 0
+@ 4952 set 0 24 2 76 5
+@ 4952 set 0 24 3 1 0
+@ 4952 give 0 0 0 0
+@ 4952 tp 0.5 24 0.5
+@ 4954 mouse 0 down
+@ 4973 mouse 0 up
+@ 4977 key forward down
+@ 4989 key forward up
+@ 5001 respawn
+@ 5003 kill 24
+@ 5003 fill -6 18 -6 6 32 6 0 0
+@ 5003 fill -5 18 -5 5 22 5 1 0
+@ 5003 fill -5 23 -5 5 23 5 1 0
+@ 5003 clear
+@ 5003 health 20
+@ 5003 tp 0.5 24 0.5
+@ 5003 look 0.0 25.0
+@ 5003 key h1 down
+@ 5004 key h1 up
+@ 5005 set 0 24 1 1 0
+@ 5005 set 0 25 2 1 0
+@ 5005 set 0 24 2 77 3
+@ 5005 set 0 24 3 1 0
+@ 5005 give 0 257 1 0
+@ 5005 tp 0.5 24 0.5
+@ 5007 mouse 0 down
+@ 5020 mouse 0 up
+@ 5024 key forward down
+@ 5036 key forward up
+@ 5048 respawn
+@ 5050 kill 24
+@ 5050 fill -6 18 -6 6 32 6 0 0
+@ 5050 fill -5 18 -5 5 22 5 1 0
+@ 5050 fill -5 23 -5 5 23 5 1 0
+@ 5050 clear
+@ 5050 health 20
+@ 5050 tp 0.5 24 0.5
+@ 5050 look 0.0 25.0
+@ 5050 key h1 down
+@ 5051 key h1 up
+@ 5052 set 0 24 1 1 0
+@ 5052 set 0 25 2 1 0
+@ 5052 set 0 24 2 83 0
+@ 5052 give 0 0 0 0
+@ 5052 tp 0.5 24 0.5
+@ 5054 mouse 0 down
+@ 5123 mouse 0 up
+@ 5127 key forward down
+@ 5139 key forward up
+@ 5151 respawn
+@ 5153 kill 24
+@ 5153 fill -6 18 -6 6 32 6 0 0
+@ 5153 fill -5 18 -5 5 22 5 1 0
+@ 5153 fill -5 23 -5 5 23 5 1 0
+@ 5153 clear
+@ 5153 health 20
+@ 5153 tp 0.5 24 0.5
+@ 5153 look 0.0 25.0
+@ 5153 key h1 down
+@ 5154 key h1 up
+@ 5155 set 0 24 1 1 0
+@ 5155 set 0 25 2 1 0
+@ 5155 set 0 24 2 93 0
+@ 5155 give 0 0 0 0
+@ 5155 tp 0.5 24 0.5
+@ 5157 mouse 0 down
+@ 5223 mouse 0 up
+@ 5227 key forward down
+@ 5239 key forward up
+@ 5251 respawn
+@ 5253 kill 24
+@ 5253 fill -6 18 -6 6 32 6 0 0
+@ 5253 fill -5 18 -5 5 22 5 1 0
+@ 5253 fill -5 23 -5 5 23 5 1 0
+@ 5253 clear
+@ 5253 health 20
+@ 5253 tp 0.5 24 0.5
+@ 5253 look 0.0 25.0
+@ 5253 key h1 down
+@ 5254 key h1 up
+@ 5255 set 0 24 1 1 0
+@ 5255 set 0 25 2 1 0
+@ 5255 set 0 24 2 96 0
+@ 5255 give 0 258 1 0
+@ 5255 tp 0.5 24 0.5
+@ 5257 mouse 0 down
+@ 5303 mouse 0 up
+@ 5307 key forward down
+@ 5319 key forward up

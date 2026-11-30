@@ -1,0 +1,2023 @@
+client-script 1
+# generated: ClientstepScripts 1732011011 5999 gui
+seed 1732011011
+world flat
+rand-seed 920158421
+dist-seed 951236926
+math-seed 897411948
+entity-seed 575378266
+container-seed 876817535
+display-seed 613816975
+difficulty 1
+ticks 5675
+digest-every 100
+entity-radius 12
+@ 2 respawn
+@ 4 kill 24
+@ 4 fill -6 18 -6 6 32 6 0 0
+@ 4 fill -5 18 -5 5 22 5 1 0
+@ 4 fill -5 23 -5 5 23 5 1 0
+@ 4 clear
+@ 4 health 20
+@ 4 tp 0.5 24 0.5
+@ 4 look 0.0 45.0
+@ 4 key h1 down
+@ 5 key h1 up
+@ 6 give 0 17 16 0
+@ 6 give 1 5 64 0
+@ 6 give 2 280 32 0
+@ 6 give 3 15 8 0
+@ 6 give 4 263 8 0
+@ 6 give 5 4 32 0
+@ 6 give 9 35 20 0
+@ 6 give 10 332 16 0
+@ 6 key inventory down
+@ 7 key inventory up
+@ 10 slot 36 0
+@ 12 slot 1 1
+@ 14 slot 36 0
+@ 16 slot 0 0
+@ 18 slot 9 0
+@ 21 slot 40 0
+@ 23 slot 43 0
+@ 25 slot 33 1
+@ 27 slot 0 0
+@ 29 slot 43 0
+@ 31 slot 5 1
+@ 32 key sneak down
+@ 33 slot 31 0
+@ 34 key sneak up
+@ 34 key sneak down
+@ 35 slot 36 0
+@ 36 key sneak up
+@ 37 slot 16 1
+@ 39 slot 20 0
+@ 41 slot 7 0
+@ 42 key sneak down
+@ 43 slot 3 1
+@ 44 key sneak up
+@ 44 key sneak down
+@ 45 slot 13 1
+@ 46 key sneak up
+@ 47 slot 0 1
+@ 48 key sneak down
+@ 49 slot 39 1
+@ 50 key sneak up
+@ 51 slot 15 0
+@ 53 slot 21 0
+@ 55 slot 32 0
+@ 57 slot 1 0
+@ 59 slot 32 0
+@ 60 key escape down
+@ 61 key escape up
+@ 73 respawn
+@ 75 kill 24
+@ 75 fill -6 18 -6 6 32 6 0 0
+@ 75 fill -5 18 -5 5 22 5 1 0
+@ 75 fill -5 23 -5 5 23 5 1 0
+@ 75 clear
+@ 75 health 20
+@ 75 tp 0.5 24 0.5
+@ 75 look 0.0 45.0
+@ 75 key h1 down
+@ 76 key h1 up
+@ 77 give 0 17 16 0
+@ 77 give 1 5 64 0
+@ 77 give 2 280 32 0
+@ 77 give 3 15 8 0
+@ 77 give 4 263 8 0
+@ 77 give 5 4 32 0
+@ 77 give 9 35 20 0
+@ 77 give 10 332 16 0
+@ 77 set 0 24 1 58 0
+@ 79 mouse 1 down
+@ 80 mouse 1 up
+@ 84 slot 38 0
+@ 86 slot 1 1
+@ 88 slot 2 1
+@ 90 slot 3 1
+@ 92 slot 38 0
+@ 94 slot 39 0
+@ 96 slot 5 1
+@ 98 slot 8 1
+@ 100 slot 39 0
+@ 102 slot 0 0
+@ 104 slot 12 0
+@ 107 slot 0 0
+@ 108 key sneak down
+@ 109 slot 43 0
+@ 110 key sneak up
+@ 111 slot 29 1
+@ 112 key sneak down
+@ 113 outside 1
+@ 114 key sneak up
+@ 115 slot 10 0
+@ 117 slot 28 0
+@ 119 slot 15 0
+@ 121 slot 15 0
+@ 122 key sneak down
+@ 123 slot 34 1
+@ 124 key sneak up
+@ 125 outside 1
+@ 127 slot 0 1
+@ 129 slot 10 0
+@ 131 slot 32 1
+@ 133 slot 21 1
+@ 135 slot 7 1
+@ 136 key sneak down
+@ 137 slot 0 1
+@ 138 key sneak up
+@ 139 slot 21 1
+@ 140 key sneak down
+@ 141 slot 11 0
+@ 142 key sneak up
+@ 143 slot 40 0
+@ 145 slot 43 1
+@ 146 key escape down
+@ 147 key escape up
+@ 159 respawn
+@ 161 kill 24
+@ 161 fill -6 18 -6 6 32 6 0 0
+@ 161 fill -5 18 -5 5 22 5 1 0
+@ 161 fill -5 23 -5 5 23 5 1 0
+@ 161 clear
+@ 161 health 20
+@ 161 tp 0.5 24 0.5
+@ 161 look 0.0 45.0
+@ 161 key h1 down
+@ 162 key h1 up
+@ 163 give 0 17 16 0
+@ 163 give 1 5 64 0
+@ 163 give 2 280 32 0
+@ 163 give 3 15 8 0
+@ 163 give 4 263 8 0
+@ 163 give 5 4 32 0
+@ 163 give 9 35 20 0
+@ 163 give 10 332 16 0
+@ 163 set 0 24 1 54 0
+@ 165 mouse 1 down
+@ 166 mouse 1 up
+@ 171 slot 45 1
+@ 173 slot 47 1
+@ 175 slot 5 0
+@ 177 slot 6 1
+@ 179 slot 60 1
+@ 181 slot 26 1
+@ 183 slot 30 1
+@ 185 slot 48 0
+@ 187 slot 41 0
+@ 189 slot 11 1
+@ 191 slot 48 0
+@ 193 slot 12 0
+@ 194 key sneak down
+@ 195 slot 30 1
+@ 196 key sneak up
+@ 197 slot 59 1
+@ 199 slot 8 1
+@ 201 slot 48 0
+@ 203 slot 2 1
+@ 205 slot 42 0
+@ 207 slot 41 0
+@ 209 slot 55 1
+@ 210 key escape down
+@ 211 key escape up
+@ 223 respawn
+@ 225 kill 24
+@ 225 fill -6 18 -6 6 32 6 0 0
+@ 225 fill -5 18 -5 5 22 5 1 0
+@ 225 fill -5 23 -5 5 23 5 1 0
+@ 225 clear
+@ 225 health 20
+@ 225 tp 0.5 24 0.5
+@ 225 look 0.0 45.0
+@ 225 key h1 down
+@ 226 key h1 up
+@ 227 give 0 17 16 0
+@ 227 give 1 5 64 0
+@ 227 give 2 280 32 0
+@ 227 give 3 15 8 0
+@ 227 give 4 263 8 0
+@ 227 give 5 4 32 0
+@ 227 give 9 35 20 0
+@ 227 give 10 332 16 0
+@ 227 set 0 24 1 61 0
+@ 229 mouse 1 down
+@ 230 mouse 1 up
+@ 234 slot 33 0
+@ 236 slot 0 0
+@ 238 slot 34 0
+@ 240 slot 1 0
+@ 692 slot 2 0
+@ 694 slot 5 0
+@ 697 slot 30 1
+@ 699 slot 35 1
+@ 700 key sneak down
+@ 701 slot 23 0
+@ 702 key sneak up
+@ 703 slot 9 0
+@ 704 key sneak down
+@ 705 slot 18 0
+@ 706 key sneak up
+@ 707 outside 0
+@ 709 slot 29 0
+@ 711 slot 1 0
+@ 713 slot 23 0
+@ 715 outside 0
+@ 717 slot 26 0
+@ 719 slot 26 0
+@ 721 slot 33 0
+@ 723 slot 29 0
+@ 724 key sneak down
+@ 725 slot 1 1
+@ 726 key sneak up
+@ 727 slot 21 0
+@ 729 slot 28 0
+@ 731 slot 38 1
+@ 733 slot 19 0
+@ 735 slot 13 1
+@ 736 key escape down
+@ 737 key escape up
+@ 749 respawn
+@ 751 kill 24
+@ 751 fill -6 18 -6 6 32 6 0 0
+@ 751 fill -5 18 -5 5 22 5 1 0
+@ 751 fill -5 23 -5 5 23 5 1 0
+@ 751 clear
+@ 751 health 20
+@ 751 tp 0.5 24 0.5
+@ 751 look 0.0 45.0
+@ 751 key h1 down
+@ 752 key h1 up
+@ 753 give 0 17 16 0
+@ 753 give 1 5 64 0
+@ 753 give 2 280 32 0
+@ 753 give 3 15 8 0
+@ 753 give 4 263 8 0
+@ 753 give 5 4 32 0
+@ 753 give 9 35 20 0
+@ 753 give 10 332 16 0
+@ 753 set 0 24 1 23 0
+@ 755 mouse 1 down
+@ 756 mouse 1 up
+@ 760 key sneak down
+@ 761 slot 34 1
+@ 762 key sneak up
+@ 762 key sneak down
+@ 763 slot 4 1
+@ 764 key sneak up
+@ 765 slot 27 0
+@ 767 slot 25 0
+@ 768 key sneak down
+@ 769 slot 22 0
+@ 770 key sneak up
+@ 771 slot 35 1
+@ 773 slot 5 1
+@ 775 slot 8 1
+@ 777 slot 5 1
+@ 779 slot 43 0
+@ 780 key sneak down
+@ 781 slot 22 0
+@ 782 key sneak up
+@ 783 slot 30 0
+@ 785 slot 4 0
+@ 786 key sneak down
+@ 787 slot 16 0
+@ 788 key sneak up
+@ 789 slot 6 1
+@ 791 slot 24 0
+@ 793 slot 7 0
+@ 795 slot 9 1
+@ 797 slot 20 1
+@ 799 slot 20 1
+@ 800 key escape down
+@ 801 key escape up
+@ 812 set 1 24 1 76 5
+@ 823 respawn
+@ 825 kill 24
+@ 825 fill -6 18 -6 6 32 6 0 0
+@ 825 fill -5 18 -5 5 22 5 1 0
+@ 825 fill -5 23 -5 5 23 5 1 0
+@ 825 clear
+@ 825 health 20
+@ 825 tp 0.5 24 0.5
+@ 825 look 0.0 45.0
+@ 825 key h1 down
+@ 826 key h1 up
+@ 827 give 0 17 16 0
+@ 827 give 1 5 64 0
+@ 827 give 2 280 32 0
+@ 827 give 3 15 8 0
+@ 827 give 4 263 8 0
+@ 827 give 5 4 32 0
+@ 827 give 9 35 20 0
+@ 827 give 10 332 16 0
+@ 827 key inventory down
+@ 828 key inventory up
+@ 831 slot 36 0
+@ 833 slot 1 1
+@ 835 slot 36 0
+@ 837 slot 0 0
+@ 839 slot 9 0
+@ 842 slot 21 0
+@ 844 slot 19 1
+@ 846 slot 27 0
+@ 848 slot 19 1
+@ 850 slot 2 0
+@ 852 slot 37 1
+@ 853 key sneak down
+@ 854 slot 37 0
+@ 855 key sneak up
+@ 856 slot 7 1
+@ 858 slot 39 1
+@ 859 key sneak down
+@ 860 slot 41 0
+@ 861 key sneak up
+@ 861 key sneak down
+@ 862 slot 6 0
+@ 863 key sneak up
+@ 863 key sneak down
+@ 864 slot 33 0
+@ 865 key sneak up
+@ 866 slot 4 1
+@ 867 key sneak down
+@ 868 slot 4 1
+@ 869 key sneak up
+@ 870 slot 22 1
+@ 872 slot 42 0
+@ 874 slot 30 0
+@ 876 slot 12 0
+@ 877 key sneak down
+@ 878 slot 0 0
+@ 879 key sneak up
+@ 879 key sneak down
+@ 880 slot 2 1
+@ 881 key sneak up
+@ 881 key escape down
+@ 882 key escape up
+@ 894 respawn
+@ 896 kill 24
+@ 896 fill -6 18 -6 6 32 6 0 0
+@ 896 fill -5 18 -5 5 22 5 1 0
+@ 896 fill -5 23 -5 5 23 5 1 0
+@ 896 clear
+@ 896 health 20
+@ 896 tp 0.5 24 0.5
+@ 896 look 0.0 45.0
+@ 896 key h1 down
+@ 897 key h1 up
+@ 898 give 0 17 16 0
+@ 898 give 1 5 64 0
+@ 898 give 2 280 32 0
+@ 898 give 3 15 8 0
+@ 898 give 4 263 8 0
+@ 898 give 5 4 32 0
+@ 898 give 9 35 20 0
+@ 898 give 10 332 16 0
+@ 898 set 0 24 1 58 0
+@ 900 mouse 1 down
+@ 901 mouse 1 up
+@ 905 slot 38 0
+@ 907 slot 1 1
+@ 909 slot 2 1
+@ 911 slot 3 1
+@ 913 slot 38 0
+@ 915 slot 39 0
+@ 917 slot 5 1
+@ 919 slot 8 1
+@ 921 slot 39 0
+@ 923 slot 0 0
+@ 925 slot 12 0
+@ 927 key sneak down
+@ 928 slot 27 0
+@ 929 key sneak up
+@ 930 slot 45 1
+@ 932 slot 1 0
+@ 933 key sneak down
+@ 934 outside 0
+@ 935 key sneak up
+@ 936 slot 29 0
+@ 938 slot 35 1
+@ 939 key sneak down
+@ 940 slot 38 1
+@ 941 key sneak up
+@ 942 outside 0
+@ 944 slot 8 1
+@ 946 slot 15 1
+@ 947 key sneak down
+@ 948 slot 18 0
+@ 949 key sneak up
+@ 949 key sneak down
+@ 950 slot 23 0
+@ 951 key sneak up
+@ 952 slot 40 1
+@ 954 slot 25 0
+@ 956 slot 22 1
+@ 958 slot 3 1
+@ 960 slot 3 1
+@ 962 slot 32 0
+@ 964 slot 7 1
+@ 965 key sneak down
+@ 966 slot 41 1
+@ 967 key sneak up
+@ 967 key escape down
+@ 968 key escape up
+@ 980 respawn
+@ 982 kill 24
+@ 982 fill -6 18 -6 6 32 6 0 0
+@ 982 fill -5 18 -5 5 22 5 1 0
+@ 982 fill -5 23 -5 5 23 5 1 0
+@ 982 clear
+@ 982 health 20
+@ 982 tp 0.5 24 0.5
+@ 982 look 0.0 45.0
+@ 982 key h1 down
+@ 983 key h1 up
+@ 984 give 0 17 16 0
+@ 984 give 1 5 64 0
+@ 984 give 2 280 32 0
+@ 984 give 3 15 8 0
+@ 984 give 4 263 8 0
+@ 984 give 5 4 32 0
+@ 984 give 9 35 20 0
+@ 984 give 10 332 16 0
+@ 984 set 0 24 1 54 0
+@ 986 mouse 1 down
+@ 987 mouse 1 up
+@ 992 slot 2 1
+@ 994 slot 9 0
+@ 996 slot 53 0
+@ 998 slot 8 1
+@ 1000 outside 1
+@ 1001 key sneak down
+@ 1002 slot 32 0
+@ 1003 key sneak up
+@ 1004 slot 53 0
+@ 1006 outside 1
+@ 1008 slot 34 0
+@ 1010 slot 52 0
+@ 1011 key sneak down
+@ 1012 slot 15 0
+@ 1013 key sneak up
+@ 1014 slot 3 0
+@ 1016 slot 60 1
+@ 1017 key sneak down
+@ 1018 slot 43 0
+@ 1019 key sneak up
+@ 1020 slot 19 1
+@ 1021 key sneak down
+@ 1022 slot 20 1
+@ 1023 key sneak up
+@ 1023 key sneak down
+@ 1024 slot 31 0
+@ 1025 key sneak up
+@ 1026 slot 60 0
+@ 1028 slot 58 1
+@ 1029 key sneak down
+@ 1030 slot 37 0
+@ 1031 key sneak up
+@ 1031 key escape down
+@ 1032 key escape up
+@ 1044 respawn
+@ 1046 kill 24
+@ 1046 fill -6 18 -6 6 32 6 0 0
+@ 1046 fill -5 18 -5 5 22 5 1 0
+@ 1046 fill -5 23 -5 5 23 5 1 0
+@ 1046 clear
+@ 1046 health 20
+@ 1046 tp 0.5 24 0.5
+@ 1046 look 0.0 45.0
+@ 1046 key h1 down
+@ 1047 key h1 up
+@ 1048 give 0 17 16 0
+@ 1048 give 1 5 64 0
+@ 1048 give 2 280 32 0
+@ 1048 give 3 15 8 0
+@ 1048 give 4 263 8 0
+@ 1048 give 5 4 32 0
+@ 1048 give 9 35 20 0
+@ 1048 give 10 332 16 0
+@ 1048 set 0 24 1 61 0
+@ 1050 mouse 1 down
+@ 1051 mouse 1 up
+@ 1055 slot 33 0
+@ 1057 slot 0 0
+@ 1059 slot 34 0
+@ 1061 slot 1 0
+@ 1513 slot 2 0
+@ 1515 slot 5 0
+@ 1518 slot 24 0
+@ 1519 key sneak down
+@ 1520 slot 20 0
+@ 1521 key sneak up
+@ 1522 outside 1
+@ 1523 key sneak down
+@ 1524 slot 30 0
+@ 1525 key sneak up
+@ 1526 slot 10 0
+@ 1528 slot 0 1
+@ 1530 slot 4 1
+@ 1532 slot 11 0
+@ 1534 slot 27 0
+@ 1535 key sneak down
+@ 1536 slot 30 1
+@ 1537 key sneak up
+@ 1538 slot 8 1
+@ 1540 slot 26 1
+@ 1542 outside 1
+@ 1543 key sneak down
+@ 1544 slot 19 0
+@ 1545 key sneak up
+@ 1546 slot 19 0
+@ 1547 key sneak down
+@ 1548 slot 37 0
+@ 1549 key sneak up
+@ 1549 key sneak down
+@ 1550 slot 21 0
+@ 1551 key sneak up
+@ 1552 slot 36 0
+@ 1554 slot 27 0
+@ 1556 slot 9 1
+@ 1557 key escape down
+@ 1558 key escape up
+@ 1570 respawn
+@ 1572 kill 24
+@ 1572 fill -6 18 -6 6 32 6 0 0
+@ 1572 fill -5 18 -5 5 22 5 1 0
+@ 1572 fill -5 23 -5 5 23 5 1 0
+@ 1572 clear
+@ 1572 health 20
+@ 1572 tp 0.5 24 0.5
+@ 1572 look 0.0 45.0
+@ 1572 key h1 down
+@ 1573 key h1 up
+@ 1574 give 0 17 16 0
+@ 1574 give 1 5 64 0
+@ 1574 give 2 280 32 0
+@ 1574 give 3 15 8 0
+@ 1574 give 4 263 8 0
+@ 1574 give 5 4 32 0
+@ 1574 give 9 35 20 0
+@ 1574 give 10 332 16 0
+@ 1574 set 0 24 1 23 0
+@ 1576 mouse 1 down
+@ 1577 mouse 1 up
+@ 1582 slot 38 0
+@ 1584 slot 2 1
+@ 1586 slot 15 0
+@ 1587 key sneak down
+@ 1588 slot 28 0
+@ 1589 key sneak up
+@ 1589 key sneak down
+@ 1590 slot 18 0
+@ 1591 key sneak up
+@ 1591 key sneak down
+@ 1592 slot 12 1
+@ 1593 key sneak up
+@ 1594 outside 0
+@ 1595 key sneak down
+@ 1596 slot 3 0
+@ 1597 key sneak up
+@ 1598 slot 13 0
+@ 1600 slot 42 1
+@ 1602 slot 12 1
+@ 1604 slot 26 0
+@ 1606 slot 24 0
+@ 1608 slot 36 0
+@ 1610 outside 0
+@ 1612 slot 4 1
+@ 1614 slot 33 1
+@ 1616 slot 3 1
+@ 1618 slot 13 1
+@ 1620 slot 11 0
+@ 1621 key escape down
+@ 1622 key escape up
+@ 1633 set 1 24 1 76 5
+@ 1644 respawn
+@ 1646 kill 24
+@ 1646 fill -6 18 -6 6 32 6 0 0
+@ 1646 fill -5 18 -5 5 22 5 1 0
+@ 1646 fill -5 23 -5 5 23 5 1 0
+@ 1646 clear
+@ 1646 health 20
+@ 1646 tp 0.5 24 0.5
+@ 1646 look 0.0 45.0
+@ 1646 key h1 down
+@ 1647 key h1 up
+@ 1648 give 0 17 16 0
+@ 1648 give 1 5 64 0
+@ 1648 give 2 280 32 0
+@ 1648 give 3 15 8 0
+@ 1648 give 4 263 8 0
+@ 1648 give 5 4 32 0
+@ 1648 give 9 35 20 0
+@ 1648 give 10 332 16 0
+@ 1648 key inventory down
+@ 1649 key inventory up
+@ 1652 slot 36 0
+@ 1654 slot 1 1
+@ 1656 slot 36 0
+@ 1658 slot 0 0
+@ 1660 slot 9 0
+@ 1663 slot 23 1
+@ 1665 slot 7 1
+@ 1667 slot 12 1
+@ 1668 key sneak down
+@ 1669 slot 15 1
+@ 1670 key sneak up
+@ 1671 slot 4 1
+@ 1672 key sneak down
+@ 1673 slot 43 0
+@ 1674 key sneak up
+@ 1675 slot 12 1
+@ 1677 slot 8 1
+@ 1679 outside 1
+@ 1681 slot 5 0
+@ 1682 key sneak down
+@ 1683 slot 11 0
+@ 1684 key sneak up
+@ 1684 key sneak down
+@ 1685 slot 41 1
+@ 1686 key sneak up
+@ 1687 slot 32 0
+@ 1689 outside 1
+@ 1691 slot 20 0
+@ 1692 key sneak down
+@ 1693 slot 15 1
+@ 1694 key sneak up
+@ 1694 key sneak down
+@ 1695 slot 13 0
+@ 1696 key sneak up
+@ 1697 slot 7 1
+@ 1699 slot 12 0
+@ 1701 slot 39 0
+@ 1702 key escape down
+@ 1703 key escape up
+@ 1715 respawn
+@ 1717 kill 24
+@ 1717 fill -6 18 -6 6 32 6 0 0
+@ 1717 fill -5 18 -5 5 22 5 1 0
+@ 1717 fill -5 23 -5 5 23 5 1 0
+@ 1717 clear
+@ 1717 health 20
+@ 1717 tp 0.5 24 0.5
+@ 1717 look 0.0 45.0
+@ 1717 key h1 down
+@ 1718 key h1 up
+@ 1719 give 0 17 16 0
+@ 1719 give 1 5 64 0
+@ 1719 give 2 280 32 0
+@ 1719 give 3 15 8 0
+@ 1719 give 4 263 8 0
+@ 1719 give 5 4 32 0
+@ 1719 give 9 35 20 0
+@ 1719 give 10 332 16 0
+@ 1719 set 0 24 1 58 0
+@ 1721 mouse 1 down
+@ 1722 mouse 1 up
+@ 1726 slot 38 0
+@ 1728 slot 1 1
+@ 1730 slot 2 1
+@ 1732 slot 3 1
+@ 1734 slot 38 0
+@ 1736 slot 39 0
+@ 1738 slot 5 1
+@ 1740 slot 8 1
+@ 1742 slot 39 0
+@ 1744 slot 0 0
+@ 1746 slot 12 0
+@ 1749 slot 33 1
+@ 1751 slot 45 0
+@ 1753 slot 9 0
+@ 1755 slot 21 0
+@ 1756 key sneak down
+@ 1757 outside 1
+@ 1758 key sneak up
+@ 1758 key sneak down
+@ 1759 slot 23 1
+@ 1760 key sneak up
+@ 1761 slot 35 0
+@ 1762 key sneak down
+@ 1763 slot 2 1
+@ 1764 key sneak up
+@ 1765 slot 20 0
+@ 1766 key sneak down
+@ 1767 slot 1 1
+@ 1768 key sneak up
+@ 1769 slot 20 0
+@ 1770 key sneak down
+@ 1771 slot 42 1
+@ 1772 key sneak up
+@ 1773 slot 0 0
+@ 1774 key sneak down
+@ 1775 slot 14 0
+@ 1776 key sneak up
+@ 1777 slot 13 0
+@ 1779 outside 0
+@ 1780 key sneak down
+@ 1781 slot 38 0
+@ 1782 key sneak up
+@ 1783 slot 11 1
+@ 1785 slot 19 1
+@ 1786 key sneak down
+@ 1787 slot 36 0
+@ 1788 key sneak up
+@ 1788 key escape down
+@ 1789 key escape up
+@ 1801 respawn
+@ 1803 kill 24
+@ 1803 fill -6 18 -6 6 32 6 0 0
+@ 1803 fill -5 18 -5 5 22 5 1 0
+@ 1803 fill -5 23 -5 5 23 5 1 0
+@ 1803 clear
+@ 1803 health 20
+@ 1803 tp 0.5 24 0.5
+@ 1803 look 0.0 45.0
+@ 1803 key h1 down
+@ 1804 key h1 up
+@ 1805 give 0 17 16 0
+@ 1805 give 1 5 64 0
+@ 1805 give 2 280 32 0
+@ 1805 give 3 15 8 0
+@ 1805 give 4 263 8 0
+@ 1805 give 5 4 32 0
+@ 1805 give 9 35 20 0
+@ 1805 give 10 332 16 0
+@ 1805 set 0 24 1 54 0
+@ 1807 mouse 1 down
+@ 1808 mouse 1 up
+@ 1813 slot 24 0
+@ 1815 slot 57 1
+@ 1817 slot 31 1
+@ 1819 slot 35 1
+@ 1821 slot 2 0
+@ 1823 slot 46 1
+@ 1824 key sneak down
+@ 1825 slot 17 0
+@ 1826 key sneak up
+@ 1826 key sneak down
+@ 1827 outside 1
+@ 1828 key sneak up
+@ 1829 slot 53 1
+@ 1831 outside 1
+@ 1832 key sneak down
+@ 1833 slot 7 1
+@ 1834 key sneak up
+@ 1834 key sneak down
+@ 1835 slot 9 0
+@ 1836 key sneak up
+@ 1837 slot 5 0
+@ 1839 outside 1
+@ 1841 slot 27 0
+@ 1843 slot 57 1
+@ 1845 slot 19 0
+@ 1847 slot 49 0
+@ 1848 key sneak down
+@ 1849 slot 24 0
+@ 1850 key sneak up
+@ 1851 slot 25 0
+@ 1852 key escape down
+@ 1853 key escape up
+@ 1865 respawn
+@ 1867 kill 24
+@ 1867 fill -6 18 -6 6 32 6 0 0
+@ 1867 fill -5 18 -5 5 22 5 1 0
+@ 1867 fill -5 23 -5 5 23 5 1 0
+@ 1867 clear
+@ 1867 health 20
+@ 1867 tp 0.5 24 0.5
+@ 1867 look 0.0 45.0
+@ 1867 key h1 down
+@ 1868 key h1 up
+@ 1869 give 0 17 16 0
+@ 1869 give 1 5 64 0
+@ 1869 give 2 280 32 0
+@ 1869 give 3 15 8 0
+@ 1869 give 4 263 8 0
+@ 1869 give 5 4 32 0
+@ 1869 give 9 35 20 0
+@ 1869 give 10 332 16 0
+@ 1869 set 0 24 1 61 0
+@ 1871 mouse 1 down
+@ 1872 mouse 1 up
+@ 1876 slot 33 0
+@ 1878 slot 0 0
+@ 1880 slot 34 0
+@ 1882 slot 1 0
+@ 2334 slot 2 0
+@ 2336 slot 5 0
+@ 2339 slot 6 1
+@ 2341 slot 27 0
+@ 2343 slot 23 0
+@ 2345 slot 12 0
+@ 2347 slot 15 1
+@ 2349 slot 6 0
+@ 2350 key sneak down
+@ 2351 slot 36 1
+@ 2352 key sneak up
+@ 2353 slot 7 1
+@ 2355 slot 31 1
+@ 2356 key sneak down
+@ 2357 slot 24 1
+@ 2358 key sneak up
+@ 2358 key sneak down
+@ 2359 outside 1
+@ 2360 key sneak up
+@ 2360 key sneak down
+@ 2361 slot 20 0
+@ 2362 key sneak up
+@ 2362 key sneak down
+@ 2363 slot 10 1
+@ 2364 key sneak up
+@ 2365 slot 37 1
+@ 2367 slot 30 1
+@ 2368 key sneak down
+@ 2369 slot 6 0
+@ 2370 key sneak up
+@ 2370 key sneak down
+@ 2371 slot 36 0
+@ 2372 key sneak up
+@ 2373 outside 0
+@ 2375 slot 31 1
+@ 2377 slot 27 1
+@ 2378 key escape down
+@ 2379 key escape up
+@ 2391 respawn
+@ 2393 kill 24
+@ 2393 fill -6 18 -6 6 32 6 0 0
+@ 2393 fill -5 18 -5 5 22 5 1 0
+@ 2393 fill -5 23 -5 5 23 5 1 0
+@ 2393 clear
+@ 2393 health 20
+@ 2393 tp 0.5 24 0.5
+@ 2393 look 0.0 45.0
+@ 2393 key h1 down
+@ 2394 key h1 up
+@ 2395 give 0 17 16 0
+@ 2395 give 1 5 64 0
+@ 2395 give 2 280 32 0
+@ 2395 give 3 15 8 0
+@ 2395 give 4 263 8 0
+@ 2395 give 5 4 32 0
+@ 2395 give 9 35 20 0
+@ 2395 give 10 332 16 0
+@ 2395 set 0 24 1 23 0
+@ 2397 mouse 1 down
+@ 2398 mouse 1 up
+@ 2403 slot 44 1
+@ 2405 slot 27 0
+@ 2406 key sneak down
+@ 2407 slot 26 1
+@ 2408 key sneak up
+@ 2409 slot 29 1
+@ 2410 key sneak down
+@ 2411 slot 2 0
+@ 2412 key sneak up
+@ 2413 slot 9 1
+@ 2415 slot 16 1
+@ 2417 slot 38 0
+@ 2419 slot 38 1
+@ 2421 slot 7 0
+@ 2423 slot 40 0
+@ 2424 key sneak down
+@ 2425 outside 1
+@ 2426 key sneak up
+@ 2427 slot 17 1
+@ 2429 slot 44 1
+@ 2430 key sneak down
+@ 2431 slot 17 1
+@ 2432 key sneak up
+@ 2433 slot 43 1
+@ 2434 key sneak down
+@ 2435 slot 13 0
+@ 2436 key sneak up
+@ 2437 slot 33 1
+@ 2439 slot 30 1
+@ 2440 key sneak down
+@ 2441 slot 18 1
+@ 2442 key sneak up
+@ 2442 key escape down
+@ 2443 key escape up
+@ 2454 set 1 24 1 76 5
+@ 2465 respawn
+@ 2467 kill 24
+@ 2467 fill -6 18 -6 6 32 6 0 0
+@ 2467 fill -5 18 -5 5 22 5 1 0
+@ 2467 fill -5 23 -5 5 23 5 1 0
+@ 2467 clear
+@ 2467 health 20
+@ 2467 tp 0.5 24 0.5
+@ 2467 look 0.0 45.0
+@ 2467 key h1 down
+@ 2468 key h1 up
+@ 2469 give 0 17 16 0
+@ 2469 give 1 5 64 0
+@ 2469 give 2 280 32 0
+@ 2469 give 3 15 8 0
+@ 2469 give 4 263 8 0
+@ 2469 give 5 4 32 0
+@ 2469 give 9 35 20 0
+@ 2469 give 10 332 16 0
+@ 2469 key inventory down
+@ 2470 key inventory up
+@ 2473 slot 36 0
+@ 2475 slot 1 1
+@ 2477 slot 36 0
+@ 2479 slot 0 0
+@ 2481 slot 9 0
+@ 2484 slot 30 1
+@ 2486 slot 9 0
+@ 2488 slot 15 1
+@ 2490 outside 1
+@ 2491 key sneak down
+@ 2492 slot 12 1
+@ 2493 key sneak up
+@ 2493 key sneak down
+@ 2494 slot 11 1
+@ 2495 key sneak up
+@ 2495 key sneak down
+@ 2496 slot 15 0
+@ 2497 key sneak up
+@ 2498 slot 29 1
+@ 2499 key sneak down
+@ 2500 slot 27 0
+@ 2501 key sneak up
+@ 2502 slot 20 1
+@ 2504 slot 21 1
+@ 2506 outside 0
+@ 2507 key sneak down
+@ 2508 slot 28 1
+@ 2509 key sneak up
+@ 2509 key sneak down
+@ 2510 slot 14 0
+@ 2511 key sneak up
+@ 2512 slot 40 1
+@ 2513 key sneak down
+@ 2514 slot 30 1
+@ 2515 key sneak up
+@ 2516 slot 23 0
+@ 2518 slot 6 0
+@ 2519 key sneak down
+@ 2520 slot 17 0
+@ 2521 key sneak up
+@ 2522 slot 16 0
+@ 2523 key escape down
+@ 2524 key escape up
+@ 2536 respawn
+@ 2538 kill 24
+@ 2538 fill -6 18 -6 6 32 6 0 0
+@ 2538 fill -5 18 -5 5 22 5 1 0
+@ 2538 fill -5 23 -5 5 23 5 1 0
+@ 2538 clear
+@ 2538 health 20
+@ 2538 tp 0.5 24 0.5
+@ 2538 look 0.0 45.0
+@ 2538 key h1 down
+@ 2539 key h1 up
+@ 2540 give 0 17 16 0
+@ 2540 give 1 5 64 0
+@ 2540 give 2 280 32 0
+@ 2540 give 3 15 8 0
+@ 2540 give 4 263 8 0
+@ 2540 give 5 4 32 0
+@ 2540 give 9 35 20 0
+@ 2540 give 10 332 16 0
+@ 2540 set 0 24 1 58 0
+@ 2542 mouse 1 down
+@ 2543 mouse 1 up
+@ 2547 slot 38 0
+@ 2549 slot 1 1
+@ 2551 slot 2 1
+@ 2553 slot 3 1
+@ 2555 slot 38 0
+@ 2557 slot 39 0
+@ 2559 slot 5 1
+@ 2561 slot 8 1
+@ 2563 slot 39 0
+@ 2565 slot 0 0
+@ 2567 slot 12 0
+@ 2569 key sneak down
+@ 2570 slot 0 1
+@ 2571 key sneak up
+@ 2572 slot 8 1
+@ 2574 outside 1
+@ 2575 key sneak down
+@ 2576 slot 4 0
+@ 2577 key sneak up
+@ 2578 slot 33 1
+@ 2580 slot 15 1
+@ 2582 slot 0 1
+@ 2584 slot 41 1
+@ 2586 slot 31 0
+@ 2587 key sneak down
+@ 2588 slot 6 1
+@ 2589 key sneak up
+@ 2590 slot 17 1
+@ 2592 slot 41 0
+@ 2594 slot 22 0
+@ 2596 slot 38 0
+@ 2598 slot 19 0
+@ 2600 slot 8 0
+@ 2602 slot 2 0
+@ 2604 slot 33 0
+@ 2606 slot 29 1
+@ 2608 slot 32 0
+@ 2609 key escape down
+@ 2610 key escape up
+@ 2622 respawn
+@ 2624 kill 24
+@ 2624 fill -6 18 -6 6 32 6 0 0
+@ 2624 fill -5 18 -5 5 22 5 1 0
+@ 2624 fill -5 23 -5 5 23 5 1 0
+@ 2624 clear
+@ 2624 health 20
+@ 2624 tp 0.5 24 0.5
+@ 2624 look 0.0 45.0
+@ 2624 key h1 down
+@ 2625 key h1 up
+@ 2626 give 0 17 16 0
+@ 2626 give 1 5 64 0
+@ 2626 give 2 280 32 0
+@ 2626 give 3 15 8 0
+@ 2626 give 4 263 8 0
+@ 2626 give 5 4 32 0
+@ 2626 give 9 35 20 0
+@ 2626 give 10 332 16 0
+@ 2626 set 0 24 1 54 0
+@ 2628 mouse 1 down
+@ 2629 mouse 1 up
+@ 2633 key sneak down
+@ 2634 outside 1
+@ 2635 key sneak up
+@ 2635 key sneak down
+@ 2636 slot 49 0
+@ 2637 key sneak up
+@ 2638 slot 53 1
+@ 2640 outside 1
+@ 2642 slot 34 0
+@ 2644 slot 7 1
+@ 2646 slot 51 1
+@ 2648 slot 2 0
+@ 2650 slot 15 1
+@ 2652 slot 44 1
+@ 2653 key sneak down
+@ 2654 slot 17 1
+@ 2655 key sneak up
+@ 2656 slot 54 0
+@ 2657 key sneak down
+@ 2658 slot 40 1
+@ 2659 key sneak up
+@ 2659 key sneak down
+@ 2660 slot 9 0
+@ 2661 key sneak up
+@ 2662 slot 20 1
+@ 2663 key sneak down
+@ 2664 slot 54 0
+@ 2665 key sneak up
+@ 2666 slot 28 0
+@ 2668 slot 52 0
+@ 2670 slot 60 1
+@ 2672 outside 1
+@ 2673 key escape down
+@ 2674 key escape up
+@ 2686 respawn
+@ 2688 kill 24
+@ 2688 fill -6 18 -6 6 32 6 0 0
+@ 2688 fill -5 18 -5 5 22 5 1 0
+@ 2688 fill -5 23 -5 5 23 5 1 0
+@ 2688 clear
+@ 2688 health 20
+@ 2688 tp 0.5 24 0.5
+@ 2688 look 0.0 45.0
+@ 2688 key h1 down
+@ 2689 key h1 up
+@ 2690 give 0 17 16 0
+@ 2690 give 1 5 64 0
+@ 2690 give 2 280 32 0
+@ 2690 give 3 15 8 0
+@ 2690 give 4 263 8 0
+@ 2690 give 5 4 32 0
+@ 2690 give 9 35 20 0
+@ 2690 give 10 332 16 0
+@ 2690 set 0 24 1 61 0
+@ 2692 mouse 1 down
+@ 2693 mouse 1 up
+@ 2697 slot 33 0
+@ 2699 slot 0 0
+@ 2701 slot 34 0
+@ 2703 slot 1 0
+@ 3155 slot 2 0
+@ 3157 slot 5 0
+@ 3159 key sneak down
+@ 3160 slot 31 0
+@ 3161 key sneak up
+@ 3162 slot 0 1
+@ 3163 key sneak down
+@ 3164 slot 22 1
+@ 3165 key sneak up
+@ 3166 slot 35 0
+@ 3168 slot 22 1
+@ 3169 key sneak down
+@ 3170 outside 0
+@ 3171 key sneak up
+@ 3172 outside 1
+@ 3174 slot 30 1
+@ 3176 slot 15 0
+@ 3178 outside 0
+@ 3179 key sneak down
+@ 3180 slot 12 1
+@ 3181 key sneak up
+@ 3181 key sneak down
+@ 3182 slot 23 0
+@ 3183 key sneak up
+@ 3183 key sneak down
+@ 3184 slot 22 0
+@ 3185 key sneak up
+@ 3185 key sneak down
+@ 3186 slot 1 0
+@ 3187 key sneak up
+@ 3187 key sneak down
+@ 3188 slot 4 0
+@ 3189 key sneak up
+@ 3190 slot 11 0
+@ 3192 slot 6 1
+@ 3194 slot 13 1
+@ 3195 key sneak down
+@ 3196 slot 13 0
+@ 3197 key sneak up
+@ 3198 slot 26 0
+@ 3199 key escape down
+@ 3200 key escape up
+@ 3212 respawn
+@ 3214 kill 24
+@ 3214 fill -6 18 -6 6 32 6 0 0
+@ 3214 fill -5 18 -5 5 22 5 1 0
+@ 3214 fill -5 23 -5 5 23 5 1 0
+@ 3214 clear
+@ 3214 health 20
+@ 3214 tp 0.5 24 0.5
+@ 3214 look 0.0 45.0
+@ 3214 key h1 down
+@ 3215 key h1 up
+@ 3216 give 0 17 16 0
+@ 3216 give 1 5 64 0
+@ 3216 give 2 280 32 0
+@ 3216 give 3 15 8 0
+@ 3216 give 4 263 8 0
+@ 3216 give 5 4 32 0
+@ 3216 give 9 35 20 0
+@ 3216 give 10 332 16 0
+@ 3216 set 0 24 1 23 0
+@ 3218 mouse 1 down
+@ 3219 mouse 1 up
+@ 3224 slot 3 1
+@ 3226 outside 1
+@ 3228 slot 26 0
+@ 3229 key sneak down
+@ 3230 slot 15 1
+@ 3231 key sneak up
+@ 3231 key sneak down
+@ 3232 outside 0
+@ 3233 key sneak up
+@ 3234 slot 11 1
+@ 3236 slot 10 1
+@ 3238 outside 0
+@ 3240 slot 0 1
+@ 3242 slot 35 0
+@ 3244 slot 9 1
+@ 3246 slot 44 0
+@ 3248 slot 31 1
+@ 3250 slot 3 0
+@ 3251 key sneak down
+@ 3252 outside 0
+@ 3253 key sneak up
+@ 3254 slot 38 1
+@ 3256 slot 2 1
+@ 3257 key sneak down
+@ 3258 slot 28 1
+@ 3259 key sneak up
+@ 3259 key sneak down
+@ 3260 slot 8 1
+@ 3261 key sneak up
+@ 3262 slot 5 0
+@ 3263 key escape down
+@ 3264 key escape up
+@ 3275 set 1 24 1 76 5
+@ 3286 respawn
+@ 3288 kill 24
+@ 3288 fill -6 18 -6 6 32 6 0 0
+@ 3288 fill -5 18 -5 5 22 5 1 0
+@ 3288 fill -5 23 -5 5 23 5 1 0
+@ 3288 clear
+@ 3288 health 20
+@ 3288 tp 0.5 24 0.5
+@ 3288 look 0.0 45.0
+@ 3288 key h1 down
+@ 3289 key h1 up
+@ 3290 give 0 17 16 0
+@ 3290 give 1 5 64 0
+@ 3290 give 2 280 32 0
+@ 3290 give 3 15 8 0
+@ 3290 give 4 263 8 0
+@ 3290 give 5 4 32 0
+@ 3290 give 9 35 20 0
+@ 3290 give 10 332 16 0
+@ 3290 key inventory down
+@ 3291 key inventory up
+@ 3294 slot 36 0
+@ 3296 slot 1 1
+@ 3298 slot 36 0
+@ 3300 slot 0 0
+@ 3302 slot 9 0
+@ 3305 slot 26 1
+@ 3306 key sneak down
+@ 3307 slot 32 0
+@ 3308 key sneak up
+@ 3308 key sneak down
+@ 3309 slot 20 0
+@ 3310 key sneak up
+@ 3311 slot 14 0
+@ 3313 slot 10 1
+@ 3314 key sneak down
+@ 3315 slot 20 1
+@ 3316 key sneak up
+@ 3317 outside 1
+@ 3319 slot 17 1
+@ 3321 slot 25 0
+@ 3323 slot 44 1
+@ 3324 key sneak down
+@ 3325 slot 28 1
+@ 3326 key sneak up
+@ 3327 slot 15 0
+@ 3329 slot 36 0
+@ 3330 key sneak down
+@ 3331 slot 2 1
+@ 3332 key sneak up
+@ 3333 slot 18 1
+@ 3335 slot 0 0
+@ 3337 slot 43 1
+@ 3339 outside 1
+@ 3341 slot 31 1
+@ 3343 slot 37 0
+@ 3344 key escape down
+@ 3345 key escape up
+@ 3357 respawn
+@ 3359 kill 24
+@ 3359 fill -6 18 -6 6 32 6 0 0
+@ 3359 fill -5 18 -5 5 22 5 1 0
+@ 3359 fill -5 23 -5 5 23 5 1 0
+@ 3359 clear
+@ 3359 health 20
+@ 3359 tp 0.5 24 0.5
+@ 3359 look 0.0 45.0
+@ 3359 key h1 down
+@ 3360 key h1 up
+@ 3361 give 0 17 16 0
+@ 3361 give 1 5 64 0
+@ 3361 give 2 280 32 0
+@ 3361 give 3 15 8 0
+@ 3361 give 4 263 8 0
+@ 3361 give 5 4 32 0
+@ 3361 give 9 35 20 0
+@ 3361 give 10 332 16 0
+@ 3361 set 0 24 1 58 0
+@ 3363 mouse 1 down
+@ 3364 mouse 1 up
+@ 3368 slot 38 0
+@ 3370 slot 1 1
+@ 3372 slot 2 1
+@ 3374 slot 3 1
+@ 3376 slot 38 0
+@ 3378 slot 39 0
+@ 3380 slot 5 1
+@ 3382 slot 8 1
+@ 3384 slot 39 0
+@ 3386 slot 0 0
+@ 3388 slot 12 0
+@ 3391 slot 9 1
+@ 3393 slot 9 1
+@ 3395 slot 20 1
+@ 3397 slot 30 0
+@ 3399 slot 22 0
+@ 3401 slot 13 1
+@ 3403 slot 6 1
+@ 3404 key sneak down
+@ 3405 slot 39 1
+@ 3406 key sneak up
+@ 3407 slot 14 1
+@ 3408 key sneak down
+@ 3409 slot 42 1
+@ 3410 key sneak up
+@ 3410 key sneak down
+@ 3411 slot 7 1
+@ 3412 key sneak up
+@ 3412 key sneak down
+@ 3413 slot 33 0
+@ 3414 key sneak up
+@ 3415 slot 22 0
+@ 3417 slot 14 1
+@ 3418 key sneak down
+@ 3419 outside 1
+@ 3420 key sneak up
+@ 3420 key sneak down
+@ 3421 slot 0 0
+@ 3422 key sneak up
+@ 3423 outside 0
+@ 3425 slot 17 1
+@ 3427 slot 39 0
+@ 3428 key sneak down
+@ 3429 slot 12 1
+@ 3430 key sneak up
+@ 3430 key escape down
+@ 3431 key escape up
+@ 3443 respawn
+@ 3445 kill 24
+@ 3445 fill -6 18 -6 6 32 6 0 0
+@ 3445 fill -5 18 -5 5 22 5 1 0
+@ 3445 fill -5 23 -5 5 23 5 1 0
+@ 3445 clear
+@ 3445 health 20
+@ 3445 tp 0.5 24 0.5
+@ 3445 look 0.0 45.0
+@ 3445 key h1 down
+@ 3446 key h1 up
+@ 3447 give 0 17 16 0
+@ 3447 give 1 5 64 0
+@ 3447 give 2 280 32 0
+@ 3447 give 3 15 8 0
+@ 3447 give 4 263 8 0
+@ 3447 give 5 4 32 0
+@ 3447 give 9 35 20 0
+@ 3447 give 10 332 16 0
+@ 3447 set 0 24 1 54 0
+@ 3449 mouse 1 down
+@ 3450 mouse 1 up
+@ 3455 slot 11 1
+@ 3456 key sneak down
+@ 3457 slot 33 0
+@ 3458 key sneak up
+@ 3459 slot 15 1
+@ 3461 slot 11 1
+@ 3462 key sneak down
+@ 3463 slot 22 0
+@ 3464 key sneak up
+@ 3465 slot 41 0
+@ 3467 slot 52 0
+@ 3469 slot 1 1
+@ 3470 key sneak down
+@ 3471 slot 37 1
+@ 3472 key sneak up
+@ 3472 key sneak down
+@ 3473 slot 31 0
+@ 3474 key sneak up
+@ 3475 slot 15 1
+@ 3477 outside 0
+@ 3479 slot 60 0
+@ 3481 slot 38 0
+@ 3483 slot 19 1
+@ 3485 outside 1
+@ 3487 slot 0 1
+@ 3489 slot 17 0
+@ 3491 slot 61 0
+@ 3493 slot 34 0
+@ 3494 key escape down
+@ 3495 key escape up
+@ 3507 respawn
+@ 3509 kill 24
+@ 3509 fill -6 18 -6 6 32 6 0 0
+@ 3509 fill -5 18 -5 5 22 5 1 0
+@ 3509 fill -5 23 -5 5 23 5 1 0
+@ 3509 clear
+@ 3509 health 20
+@ 3509 tp 0.5 24 0.5
+@ 3509 look 0.0 45.0
+@ 3509 key h1 down
+@ 3510 key h1 up
+@ 3511 give 0 17 16 0
+@ 3511 give 1 5 64 0
+@ 3511 give 2 280 32 0
+@ 3511 give 3 15 8 0
+@ 3511 give 4 263 8 0
+@ 3511 give 5 4 32 0
+@ 3511 give 9 35 20 0
+@ 3511 give 10 332 16 0
+@ 3511 set 0 24 1 61 0
+@ 3513 mouse 1 down
+@ 3514 mouse 1 up
+@ 3518 slot 33 0
+@ 3520 slot 0 0
+@ 3522 slot 34 0
+@ 3524 slot 1 0
+@ 3976 slot 2 0
+@ 3978 slot 5 0
+@ 3981 outside 0
+@ 3982 key sneak down
+@ 3983 slot 32 1
+@ 3984 key sneak up
+@ 3985 slot 24 1
+@ 3987 slot 18 1
+@ 3989 slot 6 1
+@ 3990 key sneak down
+@ 3991 outside 1
+@ 3992 key sneak up
+@ 3993 slot 23 1
+@ 3995 slot 36 0
+@ 3997 slot 6 0
+@ 3999 slot 29 1
+@ 4000 key sneak down
+@ 4001 slot 3 1
+@ 4002 key sneak up
+@ 4003 slot 35 1
+@ 4004 key sneak down
+@ 4005 slot 7 0
+@ 4006 key sneak up
+@ 4007 slot 21 0
+@ 4009 slot 16 1
+@ 4011 slot 9 0
+@ 4013 slot 34 0
+@ 4015 slot 12 0
+@ 4017 slot 27 0
+@ 4019 slot 1 1
+@ 4020 key escape down
+@ 4021 key escape up
+@ 4033 respawn
+@ 4035 kill 24
+@ 4035 fill -6 18 -6 6 32 6 0 0
+@ 4035 fill -5 18 -5 5 22 5 1 0
+@ 4035 fill -5 23 -5 5 23 5 1 0
+@ 4035 clear
+@ 4035 health 20
+@ 4035 tp 0.5 24 0.5
+@ 4035 look 0.0 45.0
+@ 4035 key h1 down
+@ 4036 key h1 up
+@ 4037 give 0 17 16 0
+@ 4037 give 1 5 64 0
+@ 4037 give 2 280 32 0
+@ 4037 give 3 15 8 0
+@ 4037 give 4 263 8 0
+@ 4037 give 5 4 32 0
+@ 4037 give 9 35 20 0
+@ 4037 give 10 332 16 0
+@ 4037 set 0 24 1 23 0
+@ 4039 mouse 1 down
+@ 4040 mouse 1 up
+@ 4045 slot 3 1
+@ 4047 slot 9 1
+@ 4048 key sneak down
+@ 4049 slot 17 0
+@ 4050 key sneak up
+@ 4051 outside 1
+@ 4053 slot 13 1
+@ 4055 slot 27 0
+@ 4056 key sneak down
+@ 4057 slot 33 0
+@ 4058 key sneak up
+@ 4059 slot 20 0
+@ 4061 slot 16 1
+@ 4063 slot 7 0
+@ 4065 slot 16 0
+@ 4066 key sneak down
+@ 4067 slot 0 0
+@ 4068 key sneak up
+@ 4069 outside 1
+@ 4071 slot 37 1
+@ 4072 key sneak down
+@ 4073 slot 19 0
+@ 4074 key sneak up
+@ 4074 key sneak down
+@ 4075 slot 17 0
+@ 4076 key sneak up
+@ 4077 slot 4 0
+@ 4079 slot 42 0
+@ 4080 key sneak down
+@ 4081 slot 20 0
+@ 4082 key sneak up
+@ 4083 slot 37 1
+@ 4084 key escape down
+@ 4085 key escape up
+@ 4096 set 1 24 1 76 5
+@ 4107 respawn
+@ 4109 kill 24
+@ 4109 fill -6 18 -6 6 32 6 0 0
+@ 4109 fill -5 18 -5 5 22 5 1 0
+@ 4109 fill -5 23 -5 5 23 5 1 0
+@ 4109 clear
+@ 4109 health 20
+@ 4109 tp 0.5 24 0.5
+@ 4109 look 0.0 45.0
+@ 4109 key h1 down
+@ 4110 key h1 up
+@ 4111 give 0 17 16 0
+@ 4111 give 1 5 64 0
+@ 4111 give 2 280 32 0
+@ 4111 give 3 15 8 0
+@ 4111 give 4 263 8 0
+@ 4111 give 5 4 32 0
+@ 4111 give 9 35 20 0
+@ 4111 give 10 332 16 0
+@ 4111 key inventory down
+@ 4112 key inventory up
+@ 4115 slot 36 0
+@ 4117 slot 1 1
+@ 4119 slot 36 0
+@ 4121 slot 0 0
+@ 4123 slot 9 0
+@ 4126 slot 16 1
+@ 4128 slot 25 1
+@ 4129 key sneak down
+@ 4130 slot 10 0
+@ 4131 key sneak up
+@ 4132 slot 21 0
+@ 4134 slot 16 0
+@ 4136 slot 44 0
+@ 4137 key sneak down
+@ 4138 slot 13 1
+@ 4139 key sneak up
+@ 4139 key sneak down
+@ 4140 slot 41 1
+@ 4141 key sneak up
+@ 4142 slot 4 1
+@ 4144 slot 3 0
+@ 4145 key sneak down
+@ 4146 slot 43 1
+@ 4147 key sneak up
+@ 4148 slot 37 0
+@ 4150 slot 35 0
+@ 4152 slot 40 0
+@ 4154 slot 28 1
+@ 4155 key sneak down
+@ 4156 slot 36 1
+@ 4157 key sneak up
+@ 4157 key sneak down
+@ 4158 slot 1 1
+@ 4159 key sneak up
+@ 4159 key sneak down
+@ 4160 slot 42 0
+@ 4161 key sneak up
+@ 4162 slot 20 0
+@ 4164 slot 6 1
+@ 4165 key escape down
+@ 4166 key escape up
+@ 4178 respawn
+@ 4180 kill 24
+@ 4180 fill -6 18 -6 6 32 6 0 0
+@ 4180 fill -5 18 -5 5 22 5 1 0
+@ 4180 fill -5 23 -5 5 23 5 1 0
+@ 4180 clear
+@ 4180 health 20
+@ 4180 tp 0.5 24 0.5
+@ 4180 look 0.0 45.0
+@ 4180 key h1 down
+@ 4181 key h1 up
+@ 4182 give 0 17 16 0
+@ 4182 give 1 5 64 0
+@ 4182 give 2 280 32 0
+@ 4182 give 3 15 8 0
+@ 4182 give 4 263 8 0
+@ 4182 give 5 4 32 0
+@ 4182 give 9 35 20 0
+@ 4182 give 10 332 16 0
+@ 4182 set 0 24 1 58 0
+@ 4184 mouse 1 down
+@ 4185 mouse 1 up
+@ 4189 slot 38 0
+@ 4191 slot 1 1
+@ 4193 slot 2 1
+@ 4195 slot 3 1
+@ 4197 slot 38 0
+@ 4199 slot 39 0
+@ 4201 slot 5 1
+@ 4203 slot 8 1
+@ 4205 slot 39 0
+@ 4207 slot 0 0
+@ 4209 slot 12 0
+@ 4212 slot 1 1
+@ 4214 slot 21 0
+@ 4216 slot 25 1
+@ 4218 slot 40 0
+@ 4220 slot 2 1
+@ 4221 key sneak down
+@ 4222 outside 0
+@ 4223 key sneak up
+@ 4224 slot 23 0
+@ 4226 slot 34 0
+@ 4228 slot 4 0
+@ 4229 key sneak down
+@ 4230 slot 20 0
+@ 4231 key sneak up
+@ 4232 slot 39 0
+@ 4234 slot 31 0
+@ 4236 slot 13 0
+@ 4237 key sneak down
+@ 4238 slot 28 0
+@ 4239 key sneak up
+@ 4240 slot 43 0
+@ 4242 slot 19 1
+@ 4243 key sneak down
+@ 4244 slot 0 0
+@ 4245 key sneak up
+@ 4246 slot 4 1
+@ 4248 slot 22 0
+@ 4250 slot 15 1
+@ 4251 key escape down
+@ 4252 key escape up
+@ 4264 respawn
+@ 4266 kill 24
+@ 4266 fill -6 18 -6 6 32 6 0 0
+@ 4266 fill -5 18 -5 5 22 5 1 0
+@ 4266 fill -5 23 -5 5 23 5 1 0
+@ 4266 clear
+@ 4266 health 20
+@ 4266 tp 0.5 24 0.5
+@ 4266 look 0.0 45.0
+@ 4266 key h1 down
+@ 4267 key h1 up
+@ 4268 give 0 17 16 0
+@ 4268 give 1 5 64 0
+@ 4268 give 2 280 32 0
+@ 4268 give 3 15 8 0
+@ 4268 give 4 263 8 0
+@ 4268 give 5 4 32 0
+@ 4268 give 9 35 20 0
+@ 4268 give 10 332 16 0
+@ 4268 set 0 24 1 54 0
+@ 4270 mouse 1 down
+@ 4271 mouse 1 up
+@ 4276 slot 23 0
+@ 4278 slot 54 1
+@ 4280 slot 51 1
+@ 4282 outside 1
+@ 4284 slot 23 0
+@ 4285 key sneak down
+@ 4286 slot 18 0
+@ 4287 key sneak up
+@ 4288 slot 28 0
+@ 4290 slot 8 0
+@ 4292 slot 56 1
+@ 4294 slot 22 0
+@ 4295 key sneak down
+@ 4296 slot 3 0
+@ 4297 key sneak up
+@ 4298 slot 15 0
+@ 4300 slot 29 1
+@ 4302 slot 26 0
+@ 4304 slot 46 1
+@ 4306 slot 40 1
+@ 4308 slot 39 0
+@ 4309 key sneak down
+@ 4310 slot 50 1
+@ 4311 key sneak up
+@ 4312 slot 11 0
+@ 4314 slot 62 0
+@ 4315 key escape down
+@ 4316 key escape up
+@ 4328 respawn
+@ 4330 kill 24
+@ 4330 fill -6 18 -6 6 32 6 0 0
+@ 4330 fill -5 18 -5 5 22 5 1 0
+@ 4330 fill -5 23 -5 5 23 5 1 0
+@ 4330 clear
+@ 4330 health 20
+@ 4330 tp 0.5 24 0.5
+@ 4330 look 0.0 45.0
+@ 4330 key h1 down
+@ 4331 key h1 up
+@ 4332 give 0 17 16 0
+@ 4332 give 1 5 64 0
+@ 4332 give 2 280 32 0
+@ 4332 give 3 15 8 0
+@ 4332 give 4 263 8 0
+@ 4332 give 5 4 32 0
+@ 4332 give 9 35 20 0
+@ 4332 give 10 332 16 0
+@ 4332 set 0 24 1 61 0
+@ 4334 mouse 1 down
+@ 4335 mouse 1 up
+@ 4339 slot 33 0
+@ 4341 slot 0 0
+@ 4343 slot 34 0
+@ 4345 slot 1 0
+@ 4797 slot 2 0
+@ 4799 slot 5 0
+@ 4802 slot 8 1
+@ 4804 slot 21 1
+@ 4806 slot 4 1
+@ 4808 slot 0 1
+@ 4810 slot 20 1
+@ 4812 slot 24 0
+@ 4814 slot 18 0
+@ 4816 slot 15 1
+@ 4818 slot 18 0
+@ 4820 slot 20 1
+@ 4822 slot 15 0
+@ 4824 slot 0 1
+@ 4826 slot 33 1
+@ 4828 slot 9 0
+@ 4829 key sneak down
+@ 4830 slot 36 0
+@ 4831 key sneak up
+@ 4832 slot 12 0
+@ 4834 outside 1
+@ 4836 slot 13 0
+@ 4838 slot 36 0
+@ 4840 slot 1 1
+@ 4841 key escape down
+@ 4842 key escape up
+@ 4854 respawn
+@ 4856 kill 24
+@ 4856 fill -6 18 -6 6 32 6 0 0
+@ 4856 fill -5 18 -5 5 22 5 1 0
+@ 4856 fill -5 23 -5 5 23 5 1 0
+@ 4856 clear
+@ 4856 health 20
+@ 4856 tp 0.5 24 0.5
+@ 4856 look 0.0 45.0
+@ 4856 key h1 down
+@ 4857 key h1 up
+@ 4858 give 0 17 16 0
+@ 4858 give 1 5 64 0
+@ 4858 give 2 280 32 0
+@ 4858 give 3 15 8 0
+@ 4858 give 4 263 8 0
+@ 4858 give 5 4 32 0
+@ 4858 give 9 35 20 0
+@ 4858 give 10 332 16 0
+@ 4858 set 0 24 1 23 0
+@ 4860 mouse 1 down
+@ 4861 mouse 1 up
+@ 4866 slot 9 0
+@ 4867 key sneak down
+@ 4868 slot 22 1
+@ 4869 key sneak up
+@ 4870 slot 7 0
+@ 4871 key sneak down
+@ 4872 slot 19 0
+@ 4873 key sneak up
+@ 4874 slot 25 1
+@ 4876 slot 13 0
+@ 4878 outside 1
+@ 4879 key sneak down
+@ 4880 slot 2 0
+@ 4881 key sneak up
+@ 4882 slot 16 0
+@ 4884 slot 0 1
+@ 4885 key sneak down
+@ 4886 slot 23 0
+@ 4887 key sneak up
+@ 4888 slot 41 1
+@ 4889 key sneak down
+@ 4890 slot 20 0
+@ 4891 key sneak up
+@ 4892 slot 10 0
+@ 4894 slot 6 1
+@ 4896 slot 36 0
+@ 4898 slot 19 0
+@ 4899 key sneak down
+@ 4900 slot 22 0
+@ 4901 key sneak up
+@ 4901 key sneak down
+@ 4902 slot 43 0
+@ 4903 key sneak up
+@ 4904 slot 22 1
+@ 4905 key escape down
+@ 4906 key escape up
+@ 4917 set 1 24 1 76 5
+@ 4928 respawn
+@ 4930 kill 24
+@ 4930 fill -6 18 -6 6 32 6 0 0
+@ 4930 fill -5 18 -5 5 22 5 1 0
+@ 4930 fill -5 23 -5 5 23 5 1 0
+@ 4930 clear
+@ 4930 health 20
+@ 4930 tp 0.5 24 0.5
+@ 4930 look 0.0 45.0
+@ 4930 key h1 down
+@ 4931 key h1 up
+@ 4932 give 0 17 16 0
+@ 4932 give 1 5 64 0
+@ 4932 give 2 280 32 0
+@ 4932 give 3 15 8 0
+@ 4932 give 4 263 8 0
+@ 4932 give 5 4 32 0
+@ 4932 give 9 35 20 0
+@ 4932 give 10 332 16 0
+@ 4932 key inventory down
+@ 4933 key inventory up
+@ 4936 slot 36 0
+@ 4938 slot 1 1
+@ 4940 slot 36 0
+@ 4942 slot 0 0
+@ 4944 slot 9 0
+@ 4947 slot 7 0
+@ 4949 slot 25 0
+@ 4951 slot 15 0
+@ 4953 slot 40 1
+@ 4955 slot 21 1
+@ 4957 slot 30 0
+@ 4958 key sneak down
+@ 4959 slot 2 1
+@ 4960 key sneak up
+@ 4961 slot 13 1
+@ 4963 outside 0
+@ 4965 slot 32 0
+@ 4966 key sneak down
+@ 4967 slot 6 1
+@ 4968 key sneak up
+@ 4969 slot 27 0
+@ 4971 slot 6 1
+@ 4973 outside 0
+@ 4975 slot 10 1
+@ 4976 key sneak down
+@ 4977 slot 10 0
+@ 4978 key sneak up
+@ 4979 slot 17 0
+@ 4981 outside 1
+@ 4983 slot 19 1
+@ 4985 outside 0
+@ 4986 key escape down
+@ 4987 key escape up
+@ 4999 respawn
+@ 5001 kill 24
+@ 5001 fill -6 18 -6 6 32 6 0 0
+@ 5001 fill -5 18 -5 5 22 5 1 0
+@ 5001 fill -5 23 -5 5 23 5 1 0
+@ 5001 clear
+@ 5001 health 20
+@ 5001 tp 0.5 24 0.5
+@ 5001 look 0.0 45.0
+@ 5001 key h1 down
+@ 5002 key h1 up
+@ 5003 give 0 17 16 0
+@ 5003 give 1 5 64 0
+@ 5003 give 2 280 32 0
+@ 5003 give 3 15 8 0
+@ 5003 give 4 263 8 0
+@ 5003 give 5 4 32 0
+@ 5003 give 9 35 20 0
+@ 5003 give 10 332 16 0
+@ 5003 set 0 24 1 58 0
+@ 5005 mouse 1 down
+@ 5006 mouse 1 up
+@ 5010 slot 38 0
+@ 5012 slot 1 1
+@ 5014 slot 2 1
+@ 5016 slot 3 1
+@ 5018 slot 38 0
+@ 5020 slot 39 0
+@ 5022 slot 5 1
+@ 5024 slot 8 1
+@ 5026 slot 39 0
+@ 5028 slot 0 0
+@ 5030 slot 12 0
+@ 5033 slot 43 1
+@ 5035 slot 3 1
+@ 5037 slot 38 1
+@ 5038 key sneak down
+@ 5039 outside 1
+@ 5040 key sneak up
+@ 5041 slot 12 1
+@ 5043 slot 24 0
+@ 5045 slot 38 1
+@ 5046 key sneak down
+@ 5047 slot 13 0
+@ 5048 key sneak up
+@ 5049 slot 33 0
+@ 5051 slot 34 0
+@ 5053 slot 6 0
+@ 5054 key sneak down
+@ 5055 slot 34 1
+@ 5056 key sneak up
+@ 5056 key sneak down
+@ 5057 slot 45 0
+@ 5058 key sneak up
+@ 5059 outside 0
+@ 5061 slot 12 1
+@ 5063 slot 32 1
+@ 5064 key sneak down
+@ 5065 slot 2 1
+@ 5066 key sneak up
+@ 5067 slot 40 1
+@ 5068 key sneak down
+@ 5069 slot 17 0
+@ 5070 key sneak up
+@ 5071 slot 25 0
+@ 5072 key escape down
+@ 5073 key escape up
+@ 5085 respawn
+@ 5087 kill 24
+@ 5087 fill -6 18 -6 6 32 6 0 0
+@ 5087 fill -5 18 -5 5 22 5 1 0
+@ 5087 fill -5 23 -5 5 23 5 1 0
+@ 5087 clear
+@ 5087 health 20
+@ 5087 tp 0.5 24 0.5
+@ 5087 look 0.0 45.0
+@ 5087 key h1 down
+@ 5088 key h1 up
+@ 5089 give 0 17 16 0
+@ 5089 give 1 5 64 0
+@ 5089 give 2 280 32 0
+@ 5089 give 3 15 8 0
+@ 5089 give 4 263 8 0
+@ 5089 give 5 4 32 0
+@ 5089 give 9 35 20 0
+@ 5089 give 10 332 16 0
+@ 5089 set 0 24 1 54 0
+@ 5091 mouse 1 down
+@ 5092 mouse 1 up
+@ 5097 slot 38 1
+@ 5099 slot 3 0
+@ 5101 slot 16 0
+@ 5103 slot 5 1
+@ 5104 key sneak down
+@ 5105 slot 7 0
+@ 5106 key sneak up
+@ 5106 key sneak down
+@ 5107 slot 36 1
+@ 5108 key sneak up
+@ 5109 slot 15 1
+@ 5110 key sneak down
+@ 5111 slot 26 0
+@ 5112 key sneak up
+@ 5112 key sneak down
+@ 5113 slot 21 0
+@ 5114 key sneak up
+@ 5115 slot 62 1
+@ 5117 slot 27 1
+@ 5119 slot 56 1
+@ 5121 slot 41 0
+@ 5123 slot 17 0
+@ 5125 slot 37 1
+@ 5126 key sneak down
+@ 5127 slot 6 0
+@ 5128 key sneak up
+@ 5129 slot 7 1
+@ 5130 key sneak down
+@ 5131 slot 25 0
+@ 5132 key sneak up
+@ 5133 slot 23 1
+@ 5135 slot 49 0
+@ 5136 key escape down
+@ 5137 key escape up
+@ 5149 respawn
+@ 5151 kill 24
+@ 5151 fill -6 18 -6 6 32 6 0 0
+@ 5151 fill -5 18 -5 5 22 5 1 0
+@ 5151 fill -5 23 -5 5 23 5 1 0
+@ 5151 clear
+@ 5151 health 20
+@ 5151 tp 0.5 24 0.5
+@ 5151 look 0.0 45.0
+@ 5151 key h1 down
+@ 5152 key h1 up
+@ 5153 give 0 17 16 0
+@ 5153 give 1 5 64 0
+@ 5153 give 2 280 32 0
+@ 5153 give 3 15 8 0
+@ 5153 give 4 263 8 0
+@ 5153 give 5 4 32 0
+@ 5153 give 9 35 20 0
+@ 5153 give 10 332 16 0
+@ 5153 set 0 24 1 61 0
+@ 5155 mouse 1 down
+@ 5156 mouse 1 up
+@ 5160 slot 33 0
+@ 5162 slot 0 0
+@ 5164 slot 34 0
+@ 5166 slot 1 0
+@ 5618 slot 2 0
+@ 5620 slot 5 0
+@ 5623 outside 0
+@ 5624 key sneak down
+@ 5625 slot 34 1
+@ 5626 key sneak up
+@ 5627 slot 27 0
+@ 5629 slot 26 1
+@ 5631 slot 33 1
+@ 5633 slot 23 0
+@ 5635 slot 1 1
+@ 5637 slot 25 0
+@ 5638 key sneak down
+@ 5639 slot 27 0
+@ 5640 key sneak up
+@ 5640 key sneak down
+@ 5641 outside 0
+@ 5642 key sneak up
+@ 5643 slot 28 0
+@ 5645 slot 21 1
+@ 5647 slot 5 0
+@ 5648 key sneak down
+@ 5649 slot 15 1
+@ 5650 key sneak up
+@ 5651 slot 1 0
+@ 5653 slot 23 0
+@ 5654 key sneak down
+@ 5655 slot 5 1
+@ 5656 key sneak up
+@ 5657 slot 32 1
+@ 5658 key sneak down
+@ 5659 slot 10 1
+@ 5660 key sneak up
+@ 5661 slot 22 0
+@ 5662 key escape down
+@ 5663 key escape up

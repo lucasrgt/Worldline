@@ -75,6 +75,9 @@ public final class ClientstepMain {
         List<String> applied = new ArrayList<>();
         for (String[] op : script.inputs(tick))
           applied.add(apply(op));
+        // Minecraft.run recomputes isGamePaused once per frame, after that frame's ticks.
+        mc.isGamePaused = !mc.isMultiplayerWorld() && mc.currentScreen != null
+            && mc.currentScreen.doesGuiPauseGame();
         setTicksRan(ticksRan() + 1);
         mc.runTick();
         ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
@@ -168,9 +171,34 @@ public final class ClientstepMain {
       case "slot":
         return echo + " " + slot(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
       case "outside":
-        return echo + " " + click(0, 0, Integer.parseInt(op[1]));
+        return echo + " " + (mc.currentScreen == null ? "no-screen" : click(0, 0, Integer.parseInt(op[1])));
       case "button":
         return echo + " " + button(Integer.parseInt(op[1]));
+      case "respawn": // the death screen's Respawn button, or Escape for any other open screen
+        if (mc.currentScreen instanceof GuiGameOver)
+          return echo + " " + button(1);
+        if (mc.currentScreen != null) {
+          Keyboard.worldlinePush(1, true, (char) 0);
+          Keyboard.worldlinePush(1, false, (char) 0);
+          return echo + " escape";
+        }
+        return echo + " -";
+      case "kill":
+        int killed = 0;
+        double range = Double.parseDouble(op[1]);
+        for (Object value : world.loadedEntityList) {
+          Entity target = (Entity) value;
+          if (target != player && target.getDistanceSqToEntity(player) <= range * range && !target.isDead) {
+            target.setEntityDead();
+            killed++;
+          }
+        }
+        return echo + " " + killed;
+      case "clear":
+        java.util.Arrays.fill(player.inventory.mainInventory, null);
+        java.util.Arrays.fill(player.inventory.armorInventory, null);
+        player.inventory.setItemStack(null);
+        return echo;
       case "set":
         return echo + " " + flag(world.setBlockAndMetadataWithNotify(x(op[1]), y(op[2]), z(op[3]),
             Integer.parseInt(op[4]), Integer.parseInt(op[5])));
@@ -220,7 +248,8 @@ public final class ClientstepMain {
 
   /** Moves the pointer to a container slot's centre and clicks it through GuiContainer. */
   private String slot(int index, int button) {
-    ClientstepScript.require(mc.currentScreen instanceof GuiContainer, "slot click without a container screen");
+    if (!(mc.currentScreen instanceof GuiContainer))
+      return "no-screen";
     GuiContainer screen = (GuiContainer) mc.currentScreen;
     List<?> slots = screen.inventorySlots.slots;
     if (index < 0 || index >= slots.size())
@@ -231,7 +260,8 @@ public final class ClientstepMain {
   }
 
   private String button(int id) {
-    ClientstepScript.require(mc.currentScreen != null, "button press without a screen");
+    if (mc.currentScreen == null)
+      return "no-screen";
     for (Object value : mc.currentScreen.controlList) {
       GuiButton button = (GuiButton) value;
       if (button.id == id)

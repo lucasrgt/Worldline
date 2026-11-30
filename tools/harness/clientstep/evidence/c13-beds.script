@@ -1,0 +1,1227 @@
+client-script 1
+# generated: ClientstepScripts 1732011013 5999 beds
+seed 1732011013
+world flat
+rand-seed 920350795
+dist-seed 373494638
+math-seed 533318129
+entity-seed 1002524400
+container-seed 725854972
+display-seed 125941300
+difficulty 1
+ticks 5765
+digest-every 100
+entity-radius 12
+@ 2 respawn
+@ 4 kill 24
+@ 4 fill -6 18 -6 6 32 6 0 0
+@ 4 fill -5 18 -5 5 22 5 1 0
+@ 4 fill -5 23 -5 5 23 5 1 0
+@ 4 clear
+@ 4 health 20
+@ 4 tp 0.5 24 0.5
+@ 4 look 0.0 60.0
+@ 4 key h1 down
+@ 5 key h1 up
+@ 6 give 0 355 1 0
+@ 6 time 13800
+@ 8 mouse 1 down
+@ 9 mouse 1 up
+@ 13 mouse 1 down
+@ 14 mouse 1 up
+@ 155 turn 152 -34
+@ 166 key sneak down
+@ 170 turn -108 17
+@ 171 key jump down
+@ 177 key jump up
+@ 186 key sneak up
+@ 188 respawn
+@ 190 kill 24
+@ 190 fill -6 18 -6 6 32 6 0 0
+@ 190 fill -5 18 -5 5 22 5 1 0
+@ 190 fill -5 23 -5 5 23 5 1 0
+@ 190 clear
+@ 190 health 20
+@ 190 tp 0.5 24 0.5
+@ 190 look 0.0 60.0
+@ 190 key h1 down
+@ 191 key h1 up
+@ 192 give 0 355 1 0
+@ 192 time 6000
+@ 194 mouse 1 down
+@ 195 mouse 1 up
+@ 199 mouse 1 down
+@ 200 mouse 1 up
+@ 221 key left down
+@ 231 key left up
+@ 235 key sneak down
+@ 244 turn 160 2
+@ 249 key jump down
+@ 254 key sneak up
+@ 254 key jump up
+@ 256 respawn
+@ 258 kill 24
+@ 258 fill -6 18 -6 6 32 6 0 0
+@ 258 fill -5 18 -5 5 22 5 1 0
+@ 258 fill -5 23 -5 5 23 5 1 0
+@ 258 clear
+@ 258 health 20
+@ 258 tp 0.5 24 0.5
+@ 258 look 0.0 60.0
+@ 258 key h1 down
+@ 259 key h1 up
+@ 260 give 0 355 1 0
+@ 260 time 13800
+@ 262 mouse 1 down
+@ 263 mouse 1 up
+@ 267 mouse 1 down
+@ 268 mouse 1 up
+@ 409 key sneak down
+@ 412 key jump down
+@ 413 turn 129 -24
+@ 419 key right down
+@ 430 key sneak up
+@ 432 turn 136 17
+@ 433 key jump up
+@ 438 turn 121 -7
+@ 442 key right up
+@ 444 respawn
+@ 446 kill 24
+@ 446 fill -6 18 -6 6 32 6 0 0
+@ 446 fill -5 18 -5 5 22 5 1 0
+@ 446 fill -5 23 -5 5 23 5 1 0
+@ 446 clear
+@ 446 health 20
+@ 446 tp 0.5 24 0.5
+@ 446 look 0.0 60.0
+@ 446 key h1 down
+@ 447 key h1 up
+@ 448 give 0 355 1 0
+@ 448 time 6000
+@ 450 mouse 1 down
+@ 451 mouse 1 up
+@ 455 mouse 1 down
+@ 456 mouse 1 up
+@ 477 turn 73 14
+@ 481 key right down
+@ 485 key jump down
+@ 489 turn -170 -35
+@ 501 key left down
+@ 503 key right up
+@ 508 key jump up
+@ 508 key left up
+@ 510 respawn
+@ 512 kill 24
+@ 512 fill -6 18 -6 6 32 6 0 0
+@ 512 fill -5 18 -5 5 22 5 1 0
+@ 512 fill -5 23 -5 5 23 5 1 0
+@ 512 clear
+@ 512 health 20
+@ 512 tp 0.5 24 0.5
+@ 512 look 0.0 60.0
+@ 512 key h1 down
+@ 513 key h1 up
+@ 514 give 0 355 1 0
+@ 514 time 13800
+@ 516 mouse 1 down
+@ 517 mouse 1 up
+@ 521 mouse 1 down
+@ 522 mouse 1 up
+@ 663 key right down
+@ 666 turn -199 8
+@ 670 key forward down
+@ 676 turn 78 35
+@ 681 key jump down
+@ 685 key right up
+@ 688 key forward up
+@ 694 key jump up
+@ 696 respawn
+@ 698 kill 24
+@ 698 fill -6 18 -6 6 32 6 0 0
+@ 698 fill -5 18 -5 5 22 5 1 0
+@ 698 fill -5 23 -5 5 23 5 1 0
+@ 698 clear
+@ 698 health 20
+@ 698 tp 0.5 24 0.5
+@ 698 look 0.0 60.0
+@ 698 key h1 down
+@ 699 key h1 up
+@ 700 give 0 355 1 0
+@ 700 time 6000
+@ 702 mouse 1 down
+@ 703 mouse 1 up
+@ 707 mouse 1 down
+@ 708 mouse 1 up
+@ 729 turn -183 -21
+@ 732 key jump down
+@ 734 key forward down
+@ 738 key right down
+@ 744 key left down
+@ 748 key sneak down
+@ 749 key forward up
+@ 755 key right up
+@ 756 key right down
+@ 761 key jump up
+@ 761 key left up
+@ 761 key sneak up
+@ 761 key right up
+@ 763 respawn
+@ 765 kill 24
+@ 765 fill -6 18 -6 6 32 6 0 0
+@ 765 fill -5 18 -5 5 22 5 1 0
+@ 765 fill -5 23 -5 5 23 5 1 0
+@ 765 clear
+@ 765 health 20
+@ 765 tp 0.5 24 0.5
+@ 765 look 0.0 60.0
+@ 765 key h1 down
+@ 766 key h1 up
+@ 767 give 0 355 1 0
+@ 767 time 13800
+@ 769 mouse 1 down
+@ 770 mouse 1 up
+@ 774 mouse 1 down
+@ 775 mouse 1 up
+@ 916 key forward down
+@ 917 key sneak down
+@ 921 key back down
+@ 923 key sneak up
+@ 929 key sneak down
+@ 932 key left down
+@ 933 key forward up
+@ 939 turn 45 6
+@ 944 key sneak up
+@ 948 key back up
+@ 948 key left up
+@ 950 respawn
+@ 952 kill 24
+@ 952 fill -6 18 -6 6 32 6 0 0
+@ 952 fill -5 18 -5 5 22 5 1 0
+@ 952 fill -5 23 -5 5 23 5 1 0
+@ 952 clear
+@ 952 health 20
+@ 952 tp 0.5 24 0.5
+@ 952 look 0.0 60.0
+@ 952 key h1 down
+@ 953 key h1 up
+@ 954 give 0 355 1 0
+@ 954 time 6000
+@ 956 mouse 1 down
+@ 957 mouse 1 up
+@ 961 mouse 1 down
+@ 962 mouse 1 up
+@ 983 turn 166 6
+@ 985 key sneak down
+@ 986 key left down
+@ 998 key sneak up
+@ 1003 key sneak down
+@ 1015 key left up
+@ 1015 key sneak up
+@ 1017 respawn
+@ 1019 kill 24
+@ 1019 fill -6 18 -6 6 32 6 0 0
+@ 1019 fill -5 18 -5 5 22 5 1 0
+@ 1019 fill -5 23 -5 5 23 5 1 0
+@ 1019 clear
+@ 1019 health 20
+@ 1019 tp 0.5 24 0.5
+@ 1019 look 0.0 60.0
+@ 1019 key h1 down
+@ 1020 key h1 up
+@ 1021 give 0 355 1 0
+@ 1021 time 13800
+@ 1023 mouse 1 down
+@ 1024 mouse 1 up
+@ 1028 mouse 1 down
+@ 1029 mouse 1 up
+@ 1170 key forward down
+@ 1185 key sneak down
+@ 1190 key forward up
+@ 1193 turn 15 1
+@ 1195 key right down
+@ 1198 key forward down
+@ 1200 key sneak up
+@ 1200 key right up
+@ 1200 key forward up
+@ 1202 respawn
+@ 1204 kill 24
+@ 1204 fill -6 18 -6 6 32 6 0 0
+@ 1204 fill -5 18 -5 5 22 5 1 0
+@ 1204 fill -5 23 -5 5 23 5 1 0
+@ 1204 clear
+@ 1204 health 20
+@ 1204 tp 0.5 24 0.5
+@ 1204 look 0.0 60.0
+@ 1204 key h1 down
+@ 1205 key h1 up
+@ 1206 give 0 355 1 0
+@ 1206 time 6000
+@ 1208 mouse 1 down
+@ 1209 mouse 1 up
+@ 1213 mouse 1 down
+@ 1214 mouse 1 up
+@ 1235 key sneak down
+@ 1241 key jump down
+@ 1243 key left down
+@ 1248 turn 53 25
+@ 1250 key back down
+@ 1262 key forward down
+@ 1267 key sneak up
+@ 1267 key jump up
+@ 1267 key left up
+@ 1267 key back up
+@ 1267 key forward up
+@ 1269 respawn
+@ 1271 kill 24
+@ 1271 fill -6 18 -6 6 32 6 0 0
+@ 1271 fill -5 18 -5 5 22 5 1 0
+@ 1271 fill -5 23 -5 5 23 5 1 0
+@ 1271 clear
+@ 1271 health 20
+@ 1271 tp 0.5 24 0.5
+@ 1271 look 0.0 60.0
+@ 1271 key h1 down
+@ 1272 key h1 up
+@ 1273 give 0 355 1 0
+@ 1273 time 13800
+@ 1275 mouse 1 down
+@ 1276 mouse 1 up
+@ 1280 mouse 1 down
+@ 1281 mouse 1 up
+@ 1422 key sneak down
+@ 1424 key back down
+@ 1429 turn -166 -28
+@ 1433 key left down
+@ 1442 turn 42 -22
+@ 1450 turn 135 -20
+@ 1452 key sneak up
+@ 1452 key back up
+@ 1452 key left up
+@ 1454 respawn
+@ 1456 kill 24
+@ 1456 fill -6 18 -6 6 32 6 0 0
+@ 1456 fill -5 18 -5 5 22 5 1 0
+@ 1456 fill -5 23 -5 5 23 5 1 0
+@ 1456 clear
+@ 1456 health 20
+@ 1456 tp 0.5 24 0.5
+@ 1456 look 0.0 60.0
+@ 1456 key h1 down
+@ 1457 key h1 up
+@ 1458 give 0 355 1 0
+@ 1458 time 6000
+@ 1460 mouse 1 down
+@ 1461 mouse 1 up
+@ 1465 mouse 1 down
+@ 1466 mouse 1 up
+@ 1488 key right down
+@ 1490 key back down
+@ 1494 key back up
+@ 1499 key sneak down
+@ 1507 key forward down
+@ 1510 key left down
+@ 1514 key forward up
+@ 1515 key forward down
+@ 1516 turn -31 -37
+@ 1520 key right up
+@ 1520 key sneak up
+@ 1520 key left up
+@ 1520 key forward up
+@ 1522 respawn
+@ 1524 kill 24
+@ 1524 fill -6 18 -6 6 32 6 0 0
+@ 1524 fill -5 18 -5 5 22 5 1 0
+@ 1524 fill -5 23 -5 5 23 5 1 0
+@ 1524 clear
+@ 1524 health 20
+@ 1524 tp 0.5 24 0.5
+@ 1524 look 0.0 60.0
+@ 1524 key h1 down
+@ 1525 key h1 up
+@ 1526 give 0 355 1 0
+@ 1526 time 13800
+@ 1528 mouse 1 down
+@ 1529 mouse 1 up
+@ 1533 mouse 1 down
+@ 1534 mouse 1 up
+@ 1675 key back down
+@ 1677 key right down
+@ 1679 key sneak down
+@ 1681 key sneak up
+@ 1683 key left down
+@ 1688 key right up
+@ 1694 key back up
+@ 1696 key jump down
+@ 1702 key right down
+@ 1706 key left up
+@ 1706 key jump up
+@ 1706 key right up
+@ 1708 respawn
+@ 1710 kill 24
+@ 1710 fill -6 18 -6 6 32 6 0 0
+@ 1710 fill -5 18 -5 5 22 5 1 0
+@ 1710 fill -5 23 -5 5 23 5 1 0
+@ 1710 clear
+@ 1710 health 20
+@ 1710 tp 0.5 24 0.5
+@ 1710 look 0.0 60.0
+@ 1710 key h1 down
+@ 1711 key h1 up
+@ 1712 give 0 355 1 0
+@ 1712 time 6000
+@ 1714 mouse 1 down
+@ 1715 mouse 1 up
+@ 1719 mouse 1 down
+@ 1720 mouse 1 up
+@ 1741 turn 161 24
+@ 1749 key jump down
+@ 1753 key jump up
+@ 1759 key back down
+@ 1763 key right down
+@ 1767 key left down
+@ 1772 key back up
+@ 1772 key right up
+@ 1772 key left up
+@ 1774 respawn
+@ 1776 kill 24
+@ 1776 fill -6 18 -6 6 32 6 0 0
+@ 1776 fill -5 18 -5 5 22 5 1 0
+@ 1776 fill -5 23 -5 5 23 5 1 0
+@ 1776 clear
+@ 1776 health 20
+@ 1776 tp 0.5 24 0.5
+@ 1776 look 0.0 60.0
+@ 1776 key h1 down
+@ 1777 key h1 up
+@ 1778 give 0 355 1 0
+@ 1778 time 13800
+@ 1780 mouse 1 down
+@ 1781 mouse 1 up
+@ 1785 mouse 1 down
+@ 1786 mouse 1 up
+@ 1927 turn -144 25
+@ 1931 key sneak down
+@ 1936 key back down
+@ 1940 key back up
+@ 1944 key left down
+@ 1954 key back down
+@ 1960 key sneak up
+@ 1960 key left up
+@ 1960 key back up
+@ 1962 respawn
+@ 1964 kill 24
+@ 1964 fill -6 18 -6 6 32 6 0 0
+@ 1964 fill -5 18 -5 5 22 5 1 0
+@ 1964 fill -5 23 -5 5 23 5 1 0
+@ 1964 clear
+@ 1964 health 20
+@ 1964 tp 0.5 24 0.5
+@ 1964 look 0.0 60.0
+@ 1964 key h1 down
+@ 1965 key h1 up
+@ 1966 give 0 355 1 0
+@ 1966 time 6000
+@ 1968 mouse 1 down
+@ 1969 mouse 1 up
+@ 1973 mouse 1 down
+@ 1974 mouse 1 up
+@ 1995 key right down
+@ 1997 key back down
+@ 2002 key jump down
+@ 2004 key jump up
+@ 2009 key forward down
+@ 2014 key right up
+@ 2017 key jump down
+@ 2029 key back up
+@ 2029 key forward up
+@ 2029 key jump up
+@ 2031 respawn
+@ 2033 kill 24
+@ 2033 fill -6 18 -6 6 32 6 0 0
+@ 2033 fill -5 18 -5 5 22 5 1 0
+@ 2033 fill -5 23 -5 5 23 5 1 0
+@ 2033 clear
+@ 2033 health 20
+@ 2033 tp 0.5 24 0.5
+@ 2033 look 0.0 60.0
+@ 2033 key h1 down
+@ 2034 key h1 up
+@ 2035 give 0 355 1 0
+@ 2035 time 13800
+@ 2037 mouse 1 down
+@ 2038 mouse 1 up
+@ 2042 mouse 1 down
+@ 2043 mouse 1 up
+@ 2189 turn 199 15
+@ 2191 key forward down
+@ 2195 key left down
+@ 2201 key sneak down
+@ 2203 key back down
+@ 2205 key left up
+@ 2209 turn 167 30
+@ 2211 key jump down
+@ 2215 key forward up
+@ 2215 key sneak up
+@ 2215 key back up
+@ 2215 key jump up
+@ 2217 respawn
+@ 2219 kill 24
+@ 2219 fill -6 18 -6 6 32 6 0 0
+@ 2219 fill -5 18 -5 5 22 5 1 0
+@ 2219 fill -5 23 -5 5 23 5 1 0
+@ 2219 clear
+@ 2219 health 20
+@ 2219 tp 0.5 24 0.5
+@ 2219 look 0.0 60.0
+@ 2219 key h1 down
+@ 2220 key h1 up
+@ 2221 give 0 355 1 0
+@ 2221 time 6000
+@ 2223 mouse 1 down
+@ 2224 mouse 1 up
+@ 2228 mouse 1 down
+@ 2229 mouse 1 up
+@ 2250 key jump down
+@ 2251 turn -170 -19
+@ 2256 turn 87 22
+@ 2257 turn 97 0
+@ 2259 key jump up
+@ 2264 key jump down
+@ 2265 key back down
+@ 2274 key right down
+@ 2283 key jump up
+@ 2283 key back up
+@ 2283 key right up
+@ 2285 respawn
+@ 2287 kill 24
+@ 2287 fill -6 18 -6 6 32 6 0 0
+@ 2287 fill -5 18 -5 5 22 5 1 0
+@ 2287 fill -5 23 -5 5 23 5 1 0
+@ 2287 clear
+@ 2287 health 20
+@ 2287 tp 0.5 24 0.5
+@ 2287 look 0.0 60.0
+@ 2287 key h1 down
+@ 2288 key h1 up
+@ 2289 give 0 355 1 0
+@ 2289 time 13800
+@ 2291 mouse 1 down
+@ 2292 mouse 1 up
+@ 2296 mouse 1 down
+@ 2297 mouse 1 up
+@ 2438 key jump down
+@ 2440 key back down
+@ 2443 key jump up
+@ 2452 key forward down
+@ 2468 key back up
+@ 2468 key forward up
+@ 2470 respawn
+@ 2472 kill 24
+@ 2472 fill -6 18 -6 6 32 6 0 0
+@ 2472 fill -5 18 -5 5 22 5 1 0
+@ 2472 fill -5 23 -5 5 23 5 1 0
+@ 2472 clear
+@ 2472 health 20
+@ 2472 tp 0.5 24 0.5
+@ 2472 look 0.0 60.0
+@ 2472 key h1 down
+@ 2473 key h1 up
+@ 2474 give 0 355 1 0
+@ 2474 time 6000
+@ 2476 mouse 1 down
+@ 2477 mouse 1 up
+@ 2481 mouse 1 down
+@ 2482 mouse 1 up
+@ 2503 key sneak down
+@ 2516 turn 128 15
+@ 2521 key sneak up
+@ 2527 key right down
+@ 2528 key forward down
+@ 2530 key forward up
+@ 2535 key right up
+@ 2537 respawn
+@ 2539 kill 24
+@ 2539 fill -6 18 -6 6 32 6 0 0
+@ 2539 fill -5 18 -5 5 22 5 1 0
+@ 2539 fill -5 23 -5 5 23 5 1 0
+@ 2539 clear
+@ 2539 health 20
+@ 2539 tp 0.5 24 0.5
+@ 2539 look 0.0 60.0
+@ 2539 key h1 down
+@ 2540 key h1 up
+@ 2541 give 0 355 1 0
+@ 2541 time 13800
+@ 2543 mouse 1 down
+@ 2544 mouse 1 up
+@ 2548 mouse 1 down
+@ 2549 mouse 1 up
+@ 2690 key left down
+@ 2691 key back down
+@ 2693 key right down
+@ 2701 key left up
+@ 2704 turn -177 33
+@ 2710 turn -43 38
+@ 2716 key sneak down
+@ 2718 key forward down
+@ 2720 key back up
+@ 2720 key right up
+@ 2720 key sneak up
+@ 2720 key forward up
+@ 2722 respawn
+@ 2724 kill 24
+@ 2724 fill -6 18 -6 6 32 6 0 0
+@ 2724 fill -5 18 -5 5 22 5 1 0
+@ 2724 fill -5 23 -5 5 23 5 1 0
+@ 2724 clear
+@ 2724 health 20
+@ 2724 tp 0.5 24 0.5
+@ 2724 look 0.0 60.0
+@ 2724 key h1 down
+@ 2725 key h1 up
+@ 2726 give 0 355 1 0
+@ 2726 time 6000
+@ 2728 mouse 1 down
+@ 2729 mouse 1 up
+@ 2733 mouse 1 down
+@ 2734 mouse 1 up
+@ 2755 key back down
+@ 2759 key sneak down
+@ 2765 turn -107 -23
+@ 2768 turn -166 20
+@ 2775 turn -53 -6
+@ 2776 key sneak up
+@ 2777 key back up
+@ 2791 respawn
+@ 2793 kill 24
+@ 2793 fill -6 18 -6 6 32 6 0 0
+@ 2793 fill -5 18 -5 5 22 5 1 0
+@ 2793 fill -5 23 -5 5 23 5 1 0
+@ 2793 clear
+@ 2793 health 20
+@ 2793 tp 0.5 24 0.5
+@ 2793 look 0.0 60.0
+@ 2793 key h1 down
+@ 2794 key h1 up
+@ 2795 give 0 355 1 0
+@ 2795 time 13800
+@ 2797 mouse 1 down
+@ 2798 mouse 1 up
+@ 2802 mouse 1 down
+@ 2803 mouse 1 up
+@ 2947 key right down
+@ 2950 key sneak down
+@ 2952 turn 67 11
+@ 2955 key back down
+@ 2961 key left down
+@ 2962 key left up
+@ 2964 key sneak up
+@ 2969 key jump down
+@ 2975 key right up
+@ 2975 key back up
+@ 2975 key jump up
+@ 2977 respawn
+@ 2979 kill 24
+@ 2979 fill -6 18 -6 6 32 6 0 0
+@ 2979 fill -5 18 -5 5 22 5 1 0
+@ 2979 fill -5 23 -5 5 23 5 1 0
+@ 2979 clear
+@ 2979 health 20
+@ 2979 tp 0.5 24 0.5
+@ 2979 look 0.0 60.0
+@ 2979 key h1 down
+@ 2980 key h1 up
+@ 2981 give 0 355 1 0
+@ 2981 time 6000
+@ 2983 mouse 1 down
+@ 2984 mouse 1 up
+@ 2988 mouse 1 down
+@ 2989 mouse 1 up
+@ 3010 turn -94 16
+@ 3013 key right down
+@ 3014 key sneak down
+@ 3022 turn 60 -20
+@ 3025 key left down
+@ 3029 key forward down
+@ 3034 key sneak up
+@ 3038 turn -180 -25
+@ 3042 key right up
+@ 3042 key left up
+@ 3042 key forward up
+@ 3044 respawn
+@ 3046 kill 24
+@ 3046 fill -6 18 -6 6 32 6 0 0
+@ 3046 fill -5 18 -5 5 22 5 1 0
+@ 3046 fill -5 23 -5 5 23 5 1 0
+@ 3046 clear
+@ 3046 health 20
+@ 3046 tp 0.5 24 0.5
+@ 3046 look 0.0 60.0
+@ 3046 key h1 down
+@ 3047 key h1 up
+@ 3048 give 0 355 1 0
+@ 3048 time 13800
+@ 3050 mouse 1 down
+@ 3051 mouse 1 up
+@ 3055 mouse 1 down
+@ 3056 mouse 1 up
+@ 3197 key back down
+@ 3201 key right down
+@ 3204 key sneak down
+@ 3208 key back up
+@ 3211 key jump down
+@ 3215 key left down
+@ 3221 key forward down
+@ 3227 key right up
+@ 3227 key sneak up
+@ 3227 key jump up
+@ 3227 key left up
+@ 3227 key forward up
+@ 3229 respawn
+@ 3231 kill 24
+@ 3231 fill -6 18 -6 6 32 6 0 0
+@ 3231 fill -5 18 -5 5 22 5 1 0
+@ 3231 fill -5 23 -5 5 23 5 1 0
+@ 3231 clear
+@ 3231 health 20
+@ 3231 tp 0.5 24 0.5
+@ 3231 look 0.0 60.0
+@ 3231 key h1 down
+@ 3232 key h1 up
+@ 3233 give 0 355 1 0
+@ 3233 time 6000
+@ 3235 mouse 1 down
+@ 3236 mouse 1 up
+@ 3240 mouse 1 down
+@ 3241 mouse 1 up
+@ 3263 turn 129 31
+@ 3269 key forward down
+@ 3273 turn 5 9
+@ 3276 key sneak down
+@ 3279 key forward up
+@ 3284 key left down
+@ 3290 key jump down
+@ 3296 key sneak up
+@ 3296 key left up
+@ 3296 key jump up
+@ 3298 respawn
+@ 3300 kill 24
+@ 3300 fill -6 18 -6 6 32 6 0 0
+@ 3300 fill -5 18 -5 5 22 5 1 0
+@ 3300 fill -5 23 -5 5 23 5 1 0
+@ 3300 clear
+@ 3300 health 20
+@ 3300 tp 0.5 24 0.5
+@ 3300 look 0.0 60.0
+@ 3300 key h1 down
+@ 3301 key h1 up
+@ 3302 give 0 355 1 0
+@ 3302 time 13800
+@ 3304 mouse 1 down
+@ 3305 mouse 1 up
+@ 3309 mouse 1 down
+@ 3310 mouse 1 up
+@ 3451 key forward down
+@ 3457 key sneak down
+@ 3461 key jump down
+@ 3466 key left down
+@ 3468 key left up
+@ 3471 key left down
+@ 3474 key jump up
+@ 3479 key back down
+@ 3484 key forward up
+@ 3484 key sneak up
+@ 3484 key left up
+@ 3484 key back up
+@ 3486 respawn
+@ 3488 kill 24
+@ 3488 fill -6 18 -6 6 32 6 0 0
+@ 3488 fill -5 18 -5 5 22 5 1 0
+@ 3488 fill -5 23 -5 5 23 5 1 0
+@ 3488 clear
+@ 3488 health 20
+@ 3488 tp 0.5 24 0.5
+@ 3488 look 0.0 60.0
+@ 3488 key h1 down
+@ 3489 key h1 up
+@ 3490 give 0 355 1 0
+@ 3490 time 6000
+@ 3492 mouse 1 down
+@ 3493 mouse 1 up
+@ 3497 mouse 1 down
+@ 3498 mouse 1 up
+@ 3519 key left down
+@ 3523 key jump down
+@ 3524 key right down
+@ 3528 turn 46 -35
+@ 3533 turn -113 28
+@ 3538 turn -147 15
+@ 3543 key left up
+@ 3546 key forward down
+@ 3552 key jump up
+@ 3552 key right up
+@ 3552 key forward up
+@ 3554 respawn
+@ 3556 kill 24
+@ 3556 fill -6 18 -6 6 32 6 0 0
+@ 3556 fill -5 18 -5 5 22 5 1 0
+@ 3556 fill -5 23 -5 5 23 5 1 0
+@ 3556 clear
+@ 3556 health 20
+@ 3556 tp 0.5 24 0.5
+@ 3556 look 0.0 60.0
+@ 3556 key h1 down
+@ 3557 key h1 up
+@ 3558 give 0 355 1 0
+@ 3558 time 13800
+@ 3560 mouse 1 down
+@ 3561 mouse 1 up
+@ 3565 mouse 1 down
+@ 3566 mouse 1 up
+@ 3723 key left down
+@ 3728 turn -29 24
+@ 3733 key right down
+@ 3738 key left up
+@ 3738 key right up
+@ 3740 respawn
+@ 3742 kill 24
+@ 3742 fill -6 18 -6 6 32 6 0 0
+@ 3742 fill -5 18 -5 5 22 5 1 0
+@ 3742 fill -5 23 -5 5 23 5 1 0
+@ 3742 clear
+@ 3742 health 20
+@ 3742 tp 0.5 24 0.5
+@ 3742 look 0.0 60.0
+@ 3742 key h1 down
+@ 3743 key h1 up
+@ 3744 give 0 355 1 0
+@ 3744 time 6000
+@ 3746 mouse 1 down
+@ 3747 mouse 1 up
+@ 3751 mouse 1 down
+@ 3752 mouse 1 up
+@ 3773 key sneak down
+@ 3776 key back down
+@ 3779 key forward down
+@ 3787 key back up
+@ 3794 key forward up
+@ 3797 key left down
+@ 3806 key sneak up
+@ 3806 key left up
+@ 3808 respawn
+@ 3810 kill 24
+@ 3810 fill -6 18 -6 6 32 6 0 0
+@ 3810 fill -5 18 -5 5 22 5 1 0
+@ 3810 fill -5 23 -5 5 23 5 1 0
+@ 3810 clear
+@ 3810 health 20
+@ 3810 tp 0.5 24 0.5
+@ 3810 look 0.0 60.0
+@ 3810 key h1 down
+@ 3811 key h1 up
+@ 3812 give 0 355 1 0
+@ 3812 time 13800
+@ 3814 mouse 1 down
+@ 3815 mouse 1 up
+@ 3819 mouse 1 down
+@ 3820 mouse 1 up
+@ 3964 key right down
+@ 3967 key right up
+@ 3969 key forward down
+@ 3975 turn -181 -35
+@ 3976 turn -165 32
+@ 3980 key left down
+@ 3984 key left up
+@ 3990 key right down
+@ 3994 key forward up
+@ 3994 key right up
+@ 3996 respawn
+@ 3998 kill 24
+@ 3998 fill -6 18 -6 6 32 6 0 0
+@ 3998 fill -5 18 -5 5 22 5 1 0
+@ 3998 fill -5 23 -5 5 23 5 1 0
+@ 3998 clear
+@ 3998 health 20
+@ 3998 tp 0.5 24 0.5
+@ 3998 look 0.0 60.0
+@ 3998 key h1 down
+@ 3999 key h1 up
+@ 4000 give 0 355 1 0
+@ 4000 time 6000
+@ 4002 mouse 1 down
+@ 4003 mouse 1 up
+@ 4007 mouse 1 down
+@ 4008 mouse 1 up
+@ 4029 key left down
+@ 4032 key left up
+@ 4036 key sneak down
+@ 4037 key left down
+@ 4042 turn 27 -12
+@ 4045 turn -95 -19
+@ 4048 key back down
+@ 4053 key right down
+@ 4059 key sneak up
+@ 4059 key left up
+@ 4059 key back up
+@ 4059 key right up
+@ 4061 respawn
+@ 4063 kill 24
+@ 4063 fill -6 18 -6 6 32 6 0 0
+@ 4063 fill -5 18 -5 5 22 5 1 0
+@ 4063 fill -5 23 -5 5 23 5 1 0
+@ 4063 clear
+@ 4063 health 20
+@ 4063 tp 0.5 24 0.5
+@ 4063 look 0.0 60.0
+@ 4063 key h1 down
+@ 4064 key h1 up
+@ 4065 give 0 355 1 0
+@ 4065 time 13800
+@ 4067 mouse 1 down
+@ 4068 mouse 1 up
+@ 4072 mouse 1 down
+@ 4073 mouse 1 up
+@ 4214 key right down
+@ 4219 turn 75 -14
+@ 4225 key sneak down
+@ 4226 key right up
+@ 4230 key sneak up
+@ 4236 turn -70 27
+@ 4240 key back down
+@ 4244 key back up
+@ 4246 respawn
+@ 4248 kill 24
+@ 4248 fill -6 18 -6 6 32 6 0 0
+@ 4248 fill -5 18 -5 5 22 5 1 0
+@ 4248 fill -5 23 -5 5 23 5 1 0
+@ 4248 clear
+@ 4248 health 20
+@ 4248 tp 0.5 24 0.5
+@ 4248 look 0.0 60.0
+@ 4248 key h1 down
+@ 4249 key h1 up
+@ 4250 give 0 355 1 0
+@ 4250 time 6000
+@ 4252 mouse 1 down
+@ 4253 mouse 1 up
+@ 4257 mouse 1 down
+@ 4258 mouse 1 up
+@ 4279 key back down
+@ 4283 key left down
+@ 4289 key sneak down
+@ 4294 turn 112 -33
+@ 4300 key left up
+@ 4304 key left down
+@ 4307 turn 109 -31
+@ 4311 key back up
+@ 4311 key sneak up
+@ 4311 key left up
+@ 4313 respawn
+@ 4315 kill 24
+@ 4315 fill -6 18 -6 6 32 6 0 0
+@ 4315 fill -5 18 -5 5 22 5 1 0
+@ 4315 fill -5 23 -5 5 23 5 1 0
+@ 4315 clear
+@ 4315 health 20
+@ 4315 tp 0.5 24 0.5
+@ 4315 look 0.0 60.0
+@ 4315 key h1 down
+@ 4316 key h1 up
+@ 4317 give 0 355 1 0
+@ 4317 time 13800
+@ 4319 mouse 1 down
+@ 4320 mouse 1 up
+@ 4324 mouse 1 down
+@ 4325 mouse 1 up
+@ 4470 key sneak down
+@ 4476 key sneak up
+@ 4479 turn 58 35
+@ 4484 key back down
+@ 4488 key back up
+@ 4493 key forward down
+@ 4497 key forward up
+@ 4499 respawn
+@ 4501 kill 24
+@ 4501 fill -6 18 -6 6 32 6 0 0
+@ 4501 fill -5 18 -5 5 22 5 1 0
+@ 4501 fill -5 23 -5 5 23 5 1 0
+@ 4501 clear
+@ 4501 health 20
+@ 4501 tp 0.5 24 0.5
+@ 4501 look 0.0 60.0
+@ 4501 key h1 down
+@ 4502 key h1 up
+@ 4503 give 0 355 1 0
+@ 4503 time 6000
+@ 4505 mouse 1 down
+@ 4506 mouse 1 up
+@ 4510 mouse 1 down
+@ 4511 mouse 1 up
+@ 4532 key left down
+@ 4534 turn -156 -20
+@ 4535 key right down
+@ 4537 key jump down
+@ 4541 key left up
+@ 4545 key sneak down
+@ 4551 key right up
+@ 4552 key jump up
+@ 4564 key sneak up
+@ 4566 respawn
+@ 4568 kill 24
+@ 4568 fill -6 18 -6 6 32 6 0 0
+@ 4568 fill -5 18 -5 5 22 5 1 0
+@ 4568 fill -5 23 -5 5 23 5 1 0
+@ 4568 clear
+@ 4568 health 20
+@ 4568 tp 0.5 24 0.5
+@ 4568 look 0.0 60.0
+@ 4568 key h1 down
+@ 4569 key h1 up
+@ 4570 give 0 355 1 0
+@ 4570 time 13800
+@ 4572 mouse 1 down
+@ 4573 mouse 1 up
+@ 4577 mouse 1 down
+@ 4578 mouse 1 up
+@ 4719 key jump down
+@ 4721 key jump up
+@ 4726 key left down
+@ 4727 key left up
+@ 4730 turn 102 29
+@ 4736 key right down
+@ 4744 key jump down
+@ 4745 turn 85 -24
+@ 4751 key right up
+@ 4751 key jump up
+@ 4753 respawn
+@ 4755 kill 24
+@ 4755 fill -6 18 -6 6 32 6 0 0
+@ 4755 fill -5 18 -5 5 22 5 1 0
+@ 4755 fill -5 23 -5 5 23 5 1 0
+@ 4755 clear
+@ 4755 health 20
+@ 4755 tp 0.5 24 0.5
+@ 4755 look 0.0 60.0
+@ 4755 key h1 down
+@ 4756 key h1 up
+@ 4757 give 0 355 1 0
+@ 4757 time 6000
+@ 4759 mouse 1 down
+@ 4760 mouse 1 up
+@ 4764 mouse 1 down
+@ 4765 mouse 1 up
+@ 4786 key left down
+@ 4788 key back down
+@ 4789 key forward down
+@ 4794 key jump down
+@ 4796 key right down
+@ 4799 turn -145 36
+@ 4807 turn 26 -12
+@ 4813 key left up
+@ 4816 key back up
+@ 4816 key forward up
+@ 4816 key jump up
+@ 4816 key right up
+@ 4818 respawn
+@ 4820 kill 24
+@ 4820 fill -6 18 -6 6 32 6 0 0
+@ 4820 fill -5 18 -5 5 22 5 1 0
+@ 4820 fill -5 23 -5 5 23 5 1 0
+@ 4820 clear
+@ 4820 health 20
+@ 4820 tp 0.5 24 0.5
+@ 4820 look 0.0 60.0
+@ 4820 key h1 down
+@ 4821 key h1 up
+@ 4822 give 0 355 1 0
+@ 4822 time 13800
+@ 4824 mouse 1 down
+@ 4825 mouse 1 up
+@ 4829 mouse 1 down
+@ 4830 mouse 1 up
+@ 4971 turn 121 -7
+@ 4974 key right down
+@ 4980 key sneak down
+@ 4981 key back down
+@ 4982 turn 38 27
+@ 4983 key right up
+@ 4987 key jump down
+@ 4988 turn 179 23
+@ 4989 key right down
+@ 4990 key left down
+@ 4997 key back up
+@ 4998 key back down
+@ 4999 turn -63 -20
+@ 5005 key sneak up
+@ 5005 key jump up
+@ 5005 key right up
+@ 5005 key left up
+@ 5005 key back up
+@ 5007 respawn
+@ 5009 kill 24
+@ 5009 fill -6 18 -6 6 32 6 0 0
+@ 5009 fill -5 18 -5 5 22 5 1 0
+@ 5009 fill -5 23 -5 5 23 5 1 0
+@ 5009 clear
+@ 5009 health 20
+@ 5009 tp 0.5 24 0.5
+@ 5009 look 0.0 60.0
+@ 5009 key h1 down
+@ 5010 key h1 up
+@ 5011 give 0 355 1 0
+@ 5011 time 6000
+@ 5013 mouse 1 down
+@ 5014 mouse 1 up
+@ 5018 mouse 1 down
+@ 5019 mouse 1 up
+@ 5040 key sneak down
+@ 5046 turn -181 30
+@ 5049 key left down
+@ 5050 turn 182 0
+@ 5052 key back down
+@ 5057 key jump down
+@ 5060 key right down
+@ 5065 key jump up
+@ 5069 key back up
+@ 5073 key sneak up
+@ 5073 key left up
+@ 5073 key right up
+@ 5075 respawn
+@ 5077 kill 24
+@ 5077 fill -6 18 -6 6 32 6 0 0
+@ 5077 fill -5 18 -5 5 22 5 1 0
+@ 5077 fill -5 23 -5 5 23 5 1 0
+@ 5077 clear
+@ 5077 health 20
+@ 5077 tp 0.5 24 0.5
+@ 5077 look 0.0 60.0
+@ 5077 key h1 down
+@ 5078 key h1 up
+@ 5079 give 0 355 1 0
+@ 5079 time 13800
+@ 5081 mouse 1 down
+@ 5082 mouse 1 up
+@ 5086 mouse 1 down
+@ 5087 mouse 1 up
+@ 5228 key forward down
+@ 5232 key back down
+@ 5234 key jump down
+@ 5240 key sneak down
+@ 5244 key back up
+@ 5247 key sneak up
+@ 5248 turn 26 34
+@ 5252 turn -153 -30
+@ 5257 turn -56 -28
+@ 5258 key forward up
+@ 5258 key jump up
+@ 5260 respawn
+@ 5262 kill 24
+@ 5262 fill -6 18 -6 6 32 6 0 0
+@ 5262 fill -5 18 -5 5 22 5 1 0
+@ 5262 fill -5 23 -5 5 23 5 1 0
+@ 5262 clear
+@ 5262 health 20
+@ 5262 tp 0.5 24 0.5
+@ 5262 look 0.0 60.0
+@ 5262 key h1 down
+@ 5263 key h1 up
+@ 5264 give 0 355 1 0
+@ 5264 time 6000
+@ 5266 mouse 1 down
+@ 5267 mouse 1 up
+@ 5271 mouse 1 down
+@ 5272 mouse 1 up
+@ 5293 key left down
+@ 5294 key sneak down
+@ 5299 key sneak up
+@ 5304 turn 8 36
+@ 5309 turn 152 -13
+@ 5310 key left up
+@ 5314 key forward down
+@ 5317 key right down
+@ 5323 key forward up
+@ 5323 key right up
+@ 5325 respawn
+@ 5327 kill 24
+@ 5327 fill -6 18 -6 6 32 6 0 0
+@ 5327 fill -5 18 -5 5 22 5 1 0
+@ 5327 fill -5 23 -5 5 23 5 1 0
+@ 5327 clear
+@ 5327 health 20
+@ 5327 tp 0.5 24 0.5
+@ 5327 look 0.0 60.0
+@ 5327 key h1 down
+@ 5328 key h1 up
+@ 5329 give 0 355 1 0
+@ 5329 time 13800
+@ 5331 mouse 1 down
+@ 5332 mouse 1 up
+@ 5336 mouse 1 down
+@ 5337 mouse 1 up
+@ 5478 key right down
+@ 5482 key jump down
+@ 5485 key forward down
+@ 5493 key back down
+@ 5499 turn 69 -35
+@ 5504 key back up
+@ 5507 key jump up
+@ 5508 key right up
+@ 5508 key forward up
+@ 5510 respawn
+@ 5512 kill 24
+@ 5512 fill -6 18 -6 6 32 6 0 0
+@ 5512 fill -5 18 -5 5 22 5 1 0
+@ 5512 fill -5 23 -5 5 23 5 1 0
+@ 5512 clear
+@ 5512 health 20
+@ 5512 tp 0.5 24 0.5
+@ 5512 look 0.0 60.0
+@ 5512 key h1 down
+@ 5513 key h1 up
+@ 5514 give 0 355 1 0
+@ 5514 time 6000
+@ 5516 mouse 1 down
+@ 5517 mouse 1 up
+@ 5521 mouse 1 down
+@ 5522 mouse 1 up
+@ 5543 key sneak down
+@ 5544 key forward down
+@ 5550 key jump down
+@ 5555 key forward up
+@ 5557 turn -154 -21
+@ 5561 key sneak up
+@ 5563 turn 190 24
+@ 5567 turn 88 -7
+@ 5569 turn -121 20
+@ 5571 key back down
+@ 5575 key jump up
+@ 5575 key back up
+@ 5577 respawn
+@ 5579 kill 24
+@ 5579 fill -6 18 -6 6 32 6 0 0
+@ 5579 fill -5 18 -5 5 22 5 1 0
+@ 5579 fill -5 23 -5 5 23 5 1 0
+@ 5579 clear
+@ 5579 health 20
+@ 5579 tp 0.5 24 0.5
+@ 5579 look 0.0 60.0
+@ 5579 key h1 down
+@ 5580 key h1 up
+@ 5581 give 0 355 1 0
+@ 5581 time 13800
+@ 5583 mouse 1 down
+@ 5584 mouse 1 up
+@ 5588 mouse 1 down
+@ 5589 mouse 1 up
+@ 5730 turn -108 -6
+@ 5733 key sneak down
+@ 5734 key back down
+@ 5738 key left down
+@ 5744 key jump down
+@ 5748 key jump up
+@ 5752 turn -113 39
+@ 5758 key right down
+@ 5763 key sneak up
+@ 5763 key back up
+@ 5763 key left up
+@ 5763 key right up
