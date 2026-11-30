@@ -1,0 +1,47 @@
+render-scene 1
+name entities-objects
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.2 -2.0 0.0 16.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Stage: plank gallery wall, rails, water channel, target wall
+fill -7 63 2 7 63 10 43 0
+fill -6 64 8 6 68 8 5 0
+fill -5 64 5 -1 64 5 66 1
+fill 1 63 5 6 63 7 9 0
+block 5 64 4 35 14
+block 5 65 4 35 0
+
+# Dropped items (3D block + 2D tools/items)
+drop 57 1 0 -4.0 64.2 3.2
+drop 276 1 0 -2.5 64.2 3.2
+drop 322 1 0 -1.0 64.2 3.2
+drop 35 1 14 0.5 64.2 3.2
+
+# Minecarts (rideable, chest, furnace)
+minecart 0 -4.5 64.1 5.5 0.0
+minecart 1 -2.8 64.1 5.5 0.0
+minecart 2 -1.2 64.1 5.5 0.0
+
+# Boat on water
+boat 3.2 63.7 6.2 25.0
+
+# Arrow stuck in target
+arrow 4.9 65.3 3.9 180.0 12.0
+
+# Paintings on the gallery wall (direction 0 = facing -Z toward camera)
+painting Kebab -4 65 8 0
+painting Creebet -1 66 8 0
+painting SkullAndRoses 3 66 8 0

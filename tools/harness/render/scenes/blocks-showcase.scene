@@ -1,0 +1,121 @@
+render-scene 1
+name blocks-showcase
+world flat
+seed 17320110707
+preload 3
+camera 0.5 69.5 -2.5 0.0 26.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Stone showcase plaza
+fill -9 63 1 9 63 14 43 0
+
+# Row 1 (z=3): Standard cubes, slabs, stairs, trapdoor, pressure plate, cake, chest, crafting, furnace
+block -7 64 3 1 0
+block -6 64 3 4 0
+block -5 64 3 5 0
+block -4 64 3 45 0
+block -3 64 3 46 0
+block -2 64 3 47 0
+block -1 64 3 49 0
+block 0 64 3 54 0
+block 1 64 3 58 0
+block 2 64 3 62 2
+block 3 64 3 91 2
+block 4 64 3 20 0
+block 5 64 3 79 0
+block 6 64 3 44 0
+block 7 64 3 92 0
+
+# Row 2 (z=5): Colored wool, ores, gem blocks, logs, leaves, redstone wire, repeaters, lever, button
+block -7 64 5 35 14
+block -6 64 5 35 11
+block -5 64 5 35 4
+block -4 64 5 57 0
+block -3 64 5 41 0
+block -2 64 5 42 0
+block -1 64 5 22 0
+block 0 64 5 56 0
+block 1 64 5 17 0
+block 2 64 5 17 2
+block 3 64 5 18 0
+block 4 64 5 55 15
+block 5 64 5 93 0
+block 6 64 5 94 12
+block 7 64 5 69 5
+
+# Row 3 (z=7): Crosses (flowers, tallgrass, sapling, mushroom, cobweb, reeds), torches, cactus, fire, crops
+block -7 63 7 2 0
+block -7 64 7 37 0
+block -6 63 7 2 0
+block -6 64 7 38 0
+block -5 63 7 2 0
+block -5 64 7 31 1
+block -4 63 7 2 0
+block -4 64 7 6 0
+block -3 64 7 39 0
+block -2 64 7 40 0
+block -1 64 7 30 0
+block 0 64 7 50 5
+block 1 64 7 76 5
+block 2 63 7 12 0
+block 2 64 7 81 0
+block 2 65 7 81 0
+block 3 63 7 87 0
+block 3 64 7 51 0
+block 4 63 7 60 7
+block 4 64 7 59 7
+block 5 63 7 60 7
+block 5 64 7 59 3
+block 6 63 7 12 0
+block 6 64 7 83 0
+block 6 65 7 83 0
+block 7 64 7 70 0
+
+# Row 4 (z=9): Stairs, fences, bed, pistons (retracted & extended), spawner, trapdoor, signs
+block -7 64 9 53 3
+block -6 64 9 67 3
+block -5 64 9 85 0
+block -4 64 9 85 0
+block -3 64 9 85 0
+block -2 64 9 26 1
+block -1 64 9 26 9
+block 0 64 9 33 1
+block 1 64 9 33 9
+block 1 65 9 34 1
+block 2 64 9 29 9
+block 2 65 9 34 9
+spawner 3 64 9 Pig
+block 4 64 9 96 0
+sign 5 64 9 standing 8 Worldline M6|Beta 1.7.3|Render Oracle|Blocks Grid
+block 7 64 9 1 0
+block 7 65 9 1 0
+block 7 64 8 65 2
+block 7 65 8 65 2
+block 6 64 9 1 0
+sign 6 64 8 wall 2 Wall Sign|Render|Type -1|TileEntity
+
+# Row 5 (z=11): Rails, Doors, Water & Lava basins
+block -7 64 11 66 1
+block -6 64 11 27 9
+block -5 64 11 28 1
+block -4 64 11 66 6
+block -3 64 11 64 1
+block -3 65 11 64 9
+block -2 64 11 71 1
+block -2 65 11 71 9
+fill -1 64 11 3 64 13 4 0
+fill 0 64 12 2 64 12 9 0
+block 0 64 12 8 2
+fill 4 64 11 8 64 13 49 0
+fill 5 64 12 7 64 12 11 0
+block 5 64 12 10 2
