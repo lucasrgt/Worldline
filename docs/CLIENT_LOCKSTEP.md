@@ -308,18 +308,42 @@ health, inventory and position, and then plays seeded or systematic input:
 | `vehicles` | minecart placed on rails and powered rails, boat placed on water; mount, drive, turn, dismount |
 | `beds` | bed placement and sleeping at night (time skip, wake-up) and in daytime (refused) |
 | `portal` | obsidian frame lit with flint and steel, the player walks in and is taken to the Nether |
+| `exploring` | `world generated`: a long walk with jumps and turns across terrain (worldgen, caves, trees, lakes, chunk population) |
 | `mixed` | seeded random mix of all of the above plus eating and hotbar, wheel and drop keys |
 
 ## Frozen evidence
 
-FROZEN_TABLE
+| Script | World, render, ticks | Content | Trace SHA-256 |
+| --- | --- | --- | --- |
+| `basics` | flat, frames, 220 ticks | hand-written: every input kind once; trace published (`basics.trace`) | `8a9cc4b81655de45a4f455f0e938089003873ec74e2f55889436b5f999dd5ba0` |
+| `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `fc6baa227f96e299548923d20415b74d6c985803018713d2d63a340746bbbd0c` |
+| `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `789b2bdad10611769167f3e01550517134fdca9b8e238c4e83d6ca4af56ee01e` |
+| `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `1219be5249d848069cee573437647587cce2f36ed2542c806c501db0c319137a` |
+| `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `db43b6ceeaf82b59d1371393a8d3801cc16a9d5ca95396a7b07e9877f7165c10` |
+| `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `6ad77673299d52e26a374bbebb9ce4213c8af9de83a90c5d9ae0831dff13c95a` |
+| `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `2922a4b9bbb9ad37357d70c84dbabc12fe7771408ac5acaca2ece1da85eb8909` |
+| `mining-iron-tools` | flat, frames, 5331 ticks | 70 blocks, iron tools | `8fd400b668cb0bb447dbbc332bc5829b98842328b2a40035a075b348798c093b` |
+| `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `94b433c5469e4001cf216f77a9dbd084fc80b52927ec60651390dd93c607b008` |
+| `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `317f12c1834cfef2036150b239661c327045d8fe609cd21ab76a093a5f06eb35` |
+| `placing` | flat, frames, 4087 ticks | 93 placeable items | `d06e8f604964fa2147bd6e19e118fcc77de75fdab500f4869728f6a8559ecb2f` |
+| `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `23b614e9b6b0ac2b4d30151b356e35b968784fc59d3ed1548e26da8ad1b33c27` |
+| `gui` | flat, frames, 5675 ticks | inventory, workbench, chest, furnace, dispenser | `6af686bd1a5c5b3bc487956eda7a41f0b1b68e89ecca7f230dcfcb64e0680833` |
+| `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `e81c8b6b95a8ef1f8d0e2b1815d0e6f920cdb49176b24ccced57e17fa42d4c19` |
+| `beds` | flat, frames, 5765 ticks | sleeping at night and by day | `a1844e512c68c962c38a7867ac8ff27a00bf51e04279facf93023e7be975ae9b` |
+| `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `648d0946b35cf9b7fe298eabd41e2202e61aff125a5406c69951f8ad97ecc2fa` |
+| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `4342926a0357364eb3d747d9afb29abf060ce6140546b270c64661bf9f9e2145` |
+| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `5c1f7b35402294f5dbb5addffe9acad47ba0a20d2bfaf41ce707642a1959cc0c` |
+
+`basics.trace` is published next to its script; the others are frozen by hash, and `verify`
+leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` takes about 20
+minutes with two game processes at a time.
 
 ## Coverage
 
 `CLIENTSTEP_COVERAGE=1` runs the first official process of every script under the JaCoCo 0.8.12
 agent (`local/jacoco/`, as for the server oracle; never committed). The launcher dumps every game
 class exactly as it defined it (`-Dclientstep.dump`), so execution data matches the rewritten
-bytes; classes that never loaded are analysed from the JAR so the totals cover all 747 classes.
+bytes; classes that never loaded are analysed from the JAR so the totals cover every class in the JAR (717 have code).
 The agent does not change the trace: covered runs still produce the frozen hashes. Output:
 `.worldline/clientstep/coverage/` with the `.exec` files, HTML and XML reports and
 `classes.tsv` (category, RetroMCP name, official name, covered and total instructions, branches,
@@ -340,6 +364,8 @@ class not matched is game logic:
   `MinecraftApplet*`, `MinecraftImpl`, `ThreadSleepForever`, `ThreadDownloadResources`,
   `ThreadCheckHasPaid`, `ThreadRunIsoClient`, `MouseHelper`, `GuiParticle`, `Particle`;
 - **sound**: `Sound*`, `CodecMus`, `MusInputStream`;
+- **sound** also holds the bundled JOrbis (`com/jcraft/**`) and paulscode (`paulscode/**`)
+  libraries; **library** is the bundled JSON parser (`J_*`);
 - **network** (unreachable in singleplayer): `Packet*`, `NetHandler`, `NetClientHandler*`,
   `NetworkManager`, `NetworkReader`, `NetworkWriter`, `NetworkMasterThread`, `Thread*Connect*`,
   `ThreadMonitorConnection`, `WorldClient`, `EntityClientPlayerMP`, `EntityOtherPlayerMP`,
@@ -349,7 +375,22 @@ class not matched is game logic:
 `EntityRenderer` is counted as logic: `getMouseOver` and `updateRenderer` run every tick and
 decide the click target and rain particles.
 
-COVERAGE_TABLE
+Merged over all 18 evidence scripts (`CLIENTSTEP_COVERAGE=1 ... verify`):
+
+| Category | Classes | Instructions | Branches | Methods |
+| --- | --- | --- | --- | --- |
+| logic | 406 | 86036 / 142131 (60.5%) | 7626 / 14138 (53.9%) | 2173 / 3370 |
+| render | 104 | 28023 / 58309 (48.1%) | 1280 / 2896 (44.2%) | 257 / 509 |
+| gl | 17 | 130 / 2677 | 3 / 188 | 13 / 79 |
+| sound | 71 | 26 / 37375 | 0 / 3281 | 1 / 783 |
+| network | 75 | 0 / 9866 | 0 / 550 | 0 / 518 |
+| library | 44 | 677 / 4745 | 40 / 440 | 26 / 259 |
+
+The largest uncovered logic remains in code a singleplayer overworld and Nether session does not
+reach (`ChunkProviderSky`, `ChunkProviderLoadOrGenerate`, menu and statistics screens, the
+drawing half of `EntityRenderer` and `GuiIngame`) and in mechanics no theme drives yet: redstone
+circuits and pistons (`BlockRedstoneWire` 38%, `BlockPistonBase` 31%), wolves (29%), ghast
+fireballs, and minecart rail logic (`EntityMinecart` 50%, `RailLogic` 54%).
 
 ## Limits
 

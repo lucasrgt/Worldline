@@ -99,7 +99,7 @@ public final class ClientstepMain {
         + ",display:" + Display.isCreated() + ",lwjgl-natives:" + natives());
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepMain.class.getClassLoader()
         .getResource("net/minecraft/client/Minecraft.class"));
-    Runtime.getRuntime().halt(0); // the vanilla timer-hack thread sleeps forever
+    System.exit(0); // shutdown hooks run (coverage agent); the timer-hack sleeper is a daemon
   }
 
   /**

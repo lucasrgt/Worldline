@@ -207,7 +207,7 @@ public final class ClientLockstep {
       Path dump = out.resolve("coverage/classes");
       Files.createDirectories(dump);
       command.add("-javaagent:" + jacoco("agent") + "=destfile=" + out.resolve("coverage/" + agent + ".exec")
-          + ",append=false,includes=*,excludes=Clientstep*:org.lwjgl.*");
+          + ",append=false,inclnolocationclasses=true,includes=*,excludes=Clientstep*:org.lwjgl.*");
       command.add("-Dclientstep.dump=" + dump);
     }
     command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "ClientstepLauncher",
@@ -332,7 +332,13 @@ public final class ClientLockstep {
       at = end;
     }
     Files.writeString(dir.resolve("classes.tsv"), table.toString(), StandardCharsets.UTF_8);
-    System.out.println("  coverage of the official client JAR over " + String.join(", ", covered) + ":");
+    List<String> merged = new ArrayList<>();
+    try (Stream<Path> execs = Files.list(dir)) {
+      execs.filter(path -> path.toString().endsWith(".exec")).sorted()
+          .forEach(path -> merged.add(stem(path).replace(".exec", "")));
+    }
+    System.out.println("  coverage of the official client JAR, merged over " + merged.size() + " runs ("
+        + String.join(", ", merged) + "):");
     for (Map.Entry<String, long[]> entry : totals.entrySet()) {
       long[] t = entry.getValue();
       System.out.printf("    %-10s %4d classes  instructions %6d/%6d (%4.1f%%)  branches %5d/%5d (%4.1f%%)  methods %4d/%4d%n",
@@ -471,6 +477,10 @@ final class ClientstepCategory {
   }
 
   static String of(String named) {
+    if (named.startsWith("com/jcraft/") || named.startsWith("paulscode/"))
+      return "sound"; // JOrbis and the paulscode sound system, bundled in the JAR
+    if (named.startsWith("J_") || named.startsWith("argo/"))
+      return "library"; // the bundled JSON parser
     String simple = named.substring(named.lastIndexOf('/') + 1);
     for (String[] rule : RULES)
       if (simple.startsWith(rule[1]))

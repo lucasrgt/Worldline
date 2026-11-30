@@ -18,7 +18,8 @@ import java.util.Random;
  * {@code mining-hand}, {@code mining-wood-tools}, {@code mining-stone-tools},
  * {@code mining-iron-tools}, {@code mining-gold-tools}, {@code mining-diamond-tools} (every block
  * type with that tier's matching tool), {@code placing} (every placeable item), {@code combat},
- * {@code gui}, {@code vehicles}, {@code beds} or {@code portal}. TICKS caps the script length.
+ * {@code gui}, {@code vehicles}, {@code beds}, {@code portal} or {@code exploring} (the only
+ * theme on a generated world: a long walk across terrain). TICKS caps the script length.
  * RENDER is the script's {@code render} mode, {@code frames} by default.
  */
 public final class ClientstepScripts {
@@ -93,7 +94,7 @@ public final class ClientstepScripts {
     StringBuilder text = new StringBuilder("client-script 1\n# generated: ClientstepScripts ")
         .append(seed).append(' ').append(ticks).append(' ').append(theme).append('\n');
     Random seeds = new Random(seed ^ 0x5DEECE66DL);
-    text.append("seed ").append(seed).append("\nworld flat\nrender ").append(render).append('\n');
+    text.append("seed ").append(seed).append(theme.equals("exploring") ? "\nworld generated" : "\nworld flat").append("\nrender ").append(render).append('\n');
     for (String key : new String[] {"rand-seed", "dist-seed", "math-seed", "entity-seed", "container-seed", "display-seed"})
       text.append(key).append(' ').append(seeds.nextInt(1 << 30)).append('\n');
     text.append("difficulty ").append(theme.equals("combat") || theme.equals("mixed") ? 2 : 1)
@@ -142,6 +143,9 @@ public final class ClientstepScripts {
         return;
       case "portal":
         portal();
+        return;
+      case "exploring":
+        explore();
         return;
       case "mixed":
         while (room(400)) {
@@ -468,6 +472,18 @@ public final class ClientstepScripts {
     wait(200);
     wander(100);
     wait(Math.max(0, limit - tick - 2));
+  }
+
+  /** Walks across generated terrain: forward with jumps (and swimming), turning now and then. */
+  private void explore() {
+    hold("forward");
+    while (room(40)) {
+      press("jump", 2 + random.nextInt(6));
+      wait(random.nextInt(30));
+      if (random.nextInt(4) == 0)
+        op(tick, "turn " + (random.nextInt(601) - 300) + " 0");
+    }
+    release();
   }
 
   // ---- input helpers ------------------------------------------------------------------------
