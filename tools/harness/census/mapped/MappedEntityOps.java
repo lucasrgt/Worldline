@@ -1,5 +1,6 @@
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -27,12 +28,17 @@ final class MappedEntityOps {
     this.env = env;
   }
 
-  @SuppressWarnings("unchecked")
   List<CensusModels.EntitySpec> registeredEntities() {
-    Map<Integer, Class<?>> byId = new TreeMap<>(
-        (Map<Integer, Class<?>>) CensusReflect.read(null, EntityList.class, "IDtoClassMapping"));
-    Map<Class<?>, String> names =
-        (Map<Class<?>, String>) CensusReflect.read(null, EntityList.class, "classToStringMapping");
+    Map<Integer, Class<?>> byId = new TreeMap<>();
+    Map<?, ?> ids = (Map<?, ?>) CensusReflect.read(null, EntityList.class, "IDtoClassMapping");
+    for (Map.Entry<?, ?> entry : ids.entrySet()) {
+      byId.put((Integer) entry.getKey(), (Class<?>) entry.getValue());
+    }
+    Map<Class<?>, String> names = new HashMap<>();
+    Map<?, ?> classNames = (Map<?, ?>) CensusReflect.read(null, EntityList.class, "classToStringMapping");
+    for (Map.Entry<?, ?> entry : classNames.entrySet()) {
+      names.put((Class<?>) entry.getKey(), (String) entry.getValue());
+    }
     List<CensusModels.EntitySpec> specs = new ArrayList<>();
     for (Map.Entry<Integer, Class<?>> entry : byId.entrySet()) {
       Class<?> cls = entry.getValue();
