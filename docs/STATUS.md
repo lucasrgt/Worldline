@@ -59,3 +59,20 @@ variants and two StationAPI variants have `server-simulation` evidence.
 - `--qualify-changed` replays only what changed: with the PIN at HEAD the plan reads `unchanged`, and
   a file under `smokes/m31-incremental-world/` selects only that row. The protocol PIN's
   `qualified.commit` stays at `f5d92df4b` until a receipt passes.
+
+## Branch integration: resume notes
+
+- Merged into `claude/worldline-2`: `gemini/game-1.2.5`, `gemini/client-feel`,
+  `gemini/render-animation`, `gemini/render-coverage`, `gemini/subsystem-census`,
+  `gemini/census-entities`, `gemini/testkit-2`, `gemini/era-delta`, `gemini/lockstep-1.2.5`,
+  `gemini/mods-1.2.5` and `gemini/client-coverage`.
+- `gemini/wire-1.2.5` is not merged: `WireOracle.java verify --multi` (b1.7.3) and
+  `verify --game 1.2.5` diverged run to run, and `verify --game 1.2.5 --multi` diverged from its
+  frozen trace, all on the order of a peer `EntityTeleport` or a `Collect` against the client's own
+  packets. Only the b1.7.3 single-client baseline passed.
+- `gemini/cross-jdk` is not merged: it compiles the oracle drivers with `--release 8`, and the
+  merged render code (records, pattern `instanceof`, switch arrows) does not compile for Java 8.
+  It needs a rebase onto this branch with a Java 8 port of the render twins.
+- `verify-modloadermp` and `verify-stationapi` stop before running: their `traces.sha256` lack the
+  vanilla cases `arrow-explosion`, `block-physics` and `mushroom-spread`. The listed cases still
+  match (checked with `WORLDLINE_LOCKSTEP_CASE`); refreezing the three cases is open.
