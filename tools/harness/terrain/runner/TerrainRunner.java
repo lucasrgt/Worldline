@@ -1,19 +1,18 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Orchestrates the worldgen oracle across two twins (mapped RetroMCP server and untouched official
- * Beta 1.7.3 server JAR), running each twin twice (4 separate JVM processes total, max 2
- * concurrent) and requiring all four {@code terrain-trace 1} files to be byte-identical.
+ * server JAR) for Beta 1.7.3 and Minecraft 1.2.5, running each twin twice (4 separate JVM
+ * processes total, max 2 concurrent) and requiring all four traces to be byte-identical.
  */
 public final class TerrainRunner {
-  private static final String EVIDENCE = "tools/harness/terrain/evidence";
-  private static final int[] DIMENSIONS = {0, -1};
-  private final Path root = Path.of("").toAbsolutePath().normalize();
-  private final Path out = root.resolve(".worldline/terrain");
+  private final Path root = Paths.get("").toAbsolutePath().normalize();
 
   public static void main(String[] arguments) {
     try {
@@ -24,42 +23,62 @@ public final class TerrainRunner {
     }
   }
 
-  private void execute(String[] args) throws Exception {
-    TerrainProcess.require(Runtime.version().feature() == 21,
+  private void execute(String[] rawArgs) throws Exception {
+    TerrainProcess.require(TerrainProcess.javaFeature() == 21,
         "terrain oracle is pinned to JDK 21");
-    TerrainProcess.require(args.length >= 1,
-        "usage: verify | freeze | coverage | generate-N | run SEED DIM | real-start SEED | check-m111");
+    String gameId = "b1.7.3";
+    String worldType = "DEFAULT";
+    boolean biomeSummary = false;
+    List<String> pos = new ArrayList<String>();
+    for (int i = 0; i < rawArgs.length; i++) {
+      if ("--game".equals(rawArgs[i]) && i + 1 < rawArgs.length) {
+        gameId = rawArgs[++i];
+      } else if ("--type".equals(rawArgs[i]) && i + 1 < rawArgs.length) {
+        worldType = rawArgs[++i];
+      } else if ("--biome-summary".equals(rawArgs[i])) {
+        biomeSummary = true;
+      } else {
+        pos.add(rawArgs[i]);
+      }
+    }
+    TerrainProcess.require(!pos.isEmpty(),
+        "usage: verify|freeze|coverage|generate-N|run SEED DIM|real-start SEED|check-m111"
+            + " [--game b1.7.3|1.2.5]");
+    TerrainGameVersion game = TerrainGameVersion.of(gameId);
+    Path out = game.outDir(root);
     Files.createDirectories(out);
-    TerrainBuilder.JarInfo jar = TerrainBuilder.verifyOfficialJar(root);
-    Path classes = TerrainBuilder.buildTwins(root, out, jar.path());
-    TerrainTwinExec exec = new TerrainTwinExec(root, out, classes, jar);
-    String cmd = args[0];
+    TerrainBuilder.JarInfo jar = TerrainBuilder.verifyOfficialJar(root, game);
+    Path classes = TerrainBuilder.buildTwins(root, out, game, jar.path);
+    TerrainTwinExec exec = new TerrainTwinExec(root, out, classes, game, jar);
+    String cmd = pos.get(0);
     if ("verify".equals(cmd) || "freeze".equals(cmd)) {
-      String only = "freeze".equals(cmd) && args.length == 2 ? args[1] : null;
-      runEvidence(exec, "freeze".equals(cmd), only);
+      String only = "freeze".equals(cmd) && pos.size() == 2 ? pos.get(1) : null;
+      runEvidence(game, out, exec, "freeze".equals(cmd), only);
     } else if ("coverage".equals(cmd)) {
-      TerrainCoverage.runAll(root, out, exec, root.resolve(EVIDENCE));
+      TerrainCoverage.runAll(root, out, game, exec, game.evidenceDir(root));
     } else if (cmd.startsWith("generate-")) {
-      runGenerated(exec, Integer.parseInt(cmd.substring("generate-".length())));
+      runGenerated(game, exec, Integer.parseInt(cmd.substring("generate-".length())));
     } else if ("run".equals(cmd)) {
-      TerrainProcess.require(args.length == 3, "usage: run SEED DIM");
-      long seed = Long.parseLong(args[1]);
-      int dim = Integer.parseInt(args[2]);
-      String sha = exec.agreeRegion("adhoc-" + seed, seed, dim,
-          TerrainSeeds.DEFAULT_REGION, TerrainSeeds.DEFAULT_LOAD, false);
-      System.out.println("terrain oracle: seed=" + seed + " dim=" + dim
-          + " 4 processes MATCH, sha256 " + sha);
+      TerrainProcess.require(pos.size() == 3, "usage: run SEED DIM [--game ...] [--type ...]");
+      long seed = Long.parseLong(pos.get(1));
+      int dim = Integer.parseInt(pos.get(2));
+      String sha = exec.agreeRegion("adhoc-" + seed, seed, worldType, dim,
+          TerrainSeeds.DEFAULT_REGION, TerrainSeeds.DEFAULT_LOAD, false, biomeSummary);
+      System.out.println("terrain oracle [" + game.id + "]: seed=" + seed + " dim=" + dim
+          + " type=" + worldType + " 4 processes MATCH, sha256 " + sha);
     } else if ("real-start".equals(cmd)) {
-      TerrainProcess.require(args.length == 2, "usage: real-start SEED");
-      long seed = Long.parseLong(args[1]);
+      TerrainProcess.require(pos.size() == 2, "usage: real-start SEED [--game ...]");
+      long seed = Long.parseLong(pos.get(1));
       String[] shas = exec.agreeRealStart("adhoc-" + seed, seed);
-      System.out.println("terrain oracle: real-start seed=" + seed
+      System.out.println("terrain oracle [" + game.id + "]: real-start seed=" + seed
           + " dim=0 4 processes MATCH, sha256 " + shas[0]);
-      System.out.println("terrain oracle: nether-real-start seed=" + seed
-          + " dim=-1 4 processes MATCH, sha256 " + shas[1]);
+      if (shas.length > 1)
+        System.out.println("terrain oracle [" + game.id + "]: nether-real-start seed=" + seed
+            + " dim=-1 4 processes MATCH, sha256 " + shas[1]);
     } else if ("check-m111".equals(cmd)) {
-      String sha = exec.agreeRegion("m111-check", 17320110707L, 0,
-          TerrainSeeds.DEFAULT_REGION, TerrainSeeds.DEFAULT_LOAD, true);
+      TerrainProcess.require(!game.is125(), "check-m111 is Beta 1.7.3 only");
+      String sha = exec.agreeRegion("m111-check", 17320110707L, "DEFAULT", 0,
+          TerrainSeeds.DEFAULT_REGION, TerrainSeeds.DEFAULT_LOAD, true, false);
       System.out.println("  m111-check (seed=17320110707, dim=0): 4 processes MATCH, sha256 " + sha);
       TerrainCrossCheck.verify(root, out.resolve("m111-check-dim0-official-1.trace.log"));
     } else {
@@ -67,94 +86,103 @@ public final class TerrainRunner {
     }
   }
 
-  private void runEvidence(TerrainTwinExec exec, boolean freeze, String only) throws Exception {
-    Path evidenceDir = root.resolve(EVIDENCE);
+  private void runEvidence(TerrainGameVersion game, Path out, TerrainTwinExec exec,
+      boolean freeze, String only) throws Exception {
+    Path evidenceDir = game.evidenceDir(root);
     int totalTraces = 0;
-    if (only == null) {
-      // Always verify base frozen digests unchanged (never overwrite base digests.sha256).
-      totalTraces += runPlanSuite(exec, evidenceDir.resolve("seeds.txt"),
-          evidenceDir.resolve("digests.sha256"), false, true);
+    if (only == null || (game.is125() && "seeds".equals(only))) {
+      // Never overwrite Beta 1.7.3 base digests.sha256; allow freezing 1.2.5 base suite.
+      boolean freezeBase = freeze && game.is125();
+      totalTraces += runPlanSuite(game, out, exec, evidenceDir.resolve("seeds.txt"),
+          evidenceDir.resolve("digests.sha256"), freezeBase, !game.is125());
     }
     Path extraSeeds = evidenceDir.resolve("origin-halo-seeds.txt");
     if ((only == null || "origin-halo".equals(only)) && Files.isRegularFile(extraSeeds)) {
-      totalTraces += runPlanSuite(exec, extraSeeds,
+      totalTraces += runPlanSuite(game, out, exec, extraSeeds,
           evidenceDir.resolve("origin-halo-digests.sha256"), freeze, false);
     }
     Path realSeeds = evidenceDir.resolve("real-start-seeds.txt");
     if ((only == null || "real-start".equals(only)) && Files.isRegularFile(realSeeds)) {
-      totalTraces += runRealStartSuite(exec, realSeeds,
+      totalTraces += runRealStartSuite(game, exec, realSeeds,
           evidenceDir.resolve("real-start-digests.sha256"), freeze);
     }
     Path targeted = evidenceDir.resolve("targeted-cases.txt");
     if ((only == null || "targeted".equals(only)) && Files.isRegularFile(targeted)) {
-      totalTraces += runTargetedSuite(exec, targeted,
+      totalTraces += runTargetedSuite(game, exec, targeted,
           evidenceDir.resolve("targeted-digests.sha256"), freeze);
     }
-    System.out.println("terrain oracle: " + (freeze ? "froze/verified " : "verified ")
-        + totalTraces + " traces (" + (totalTraces * 4) + " trace checks), ALL MATCH");
+    System.out.println("terrain oracle [" + game.id + "]: "
+        + (freeze ? "froze/verified " : "verified ") + totalTraces + " traces ("
+        + (totalTraces * 4) + " trace checks), ALL MATCH");
   }
 
-  private int runPlanSuite(TerrainTwinExec exec, Path seedsFile, Path digestsFile,
-      boolean freeze, boolean checkM111) throws Exception {
+  private int runPlanSuite(TerrainGameVersion game, Path out, TerrainTwinExec exec,
+      Path seedsFile, Path digestsFile, boolean freeze, boolean checkM111) throws Exception {
     TerrainSeeds.SeedPlan plan = TerrainSeeds.readSeeds(seedsFile);
-    Map<String, String> expected = freeze ? new LinkedHashMap<>()
+    Map<String, String> expected = freeze ? new LinkedHashMap<String, String>()
         : TerrainSeeds.readDigests(digestsFile);
-    Map<String, String> actual = new LinkedHashMap<>();
-    for (TerrainSeeds.SeedEntry entry : plan.seeds())
-      for (int dim : DIMENSIONS) {
-        String key = entry.name() + ":" + dim;
-        boolean m111 = checkM111 && "m111".equals(entry.name()) && dim == 0;
-        String sha = exec.agreeRegion(entry.name(), entry.seed(), dim,
-            plan.region(), plan.load(), m111);
+    Map<String, String> actual = new LinkedHashMap<String, String>();
+    for (TerrainSeeds.SeedEntry entry : plan.seeds)
+      for (int dim : game.dimensions) {
+        String key = entry.name + ":" + dim;
+        boolean m111 = checkM111 && "m111".equals(entry.name) && dim == 0;
+        String sha = exec.agreeRegion(entry.name, entry.seed, "DEFAULT", dim,
+            plan.region, plan.load, m111, false);
         actual.put(key, sha);
-        reportCheck(freeze, entry.name(), entry.seed(), dim, sha, expected.get(key), key);
+        reportCheck(freeze, entry.name, entry.seed, dim, sha, expected.get(key), key);
         if (m111)
           TerrainCrossCheck.verify(root, out.resolve("m111-dim0-official-1.trace.log"));
       }
+    String ver = game.is125() ? "terrain-trace 2" : "terrain-trace 1";
     finishSuite(freeze, digestsFile,
-        "# Frozen worldgen origin-halo terrain-trace 1 SHA-256 digests (name dimension sha256)",
+        "# Frozen worldgen origin-halo " + ver + " SHA-256 digests (name dimension sha256)",
         expected, actual);
     return actual.size();
   }
 
-  private int runRealStartSuite(TerrainTwinExec exec, Path seedsFile, Path digestsFile,
-      boolean freeze) throws Exception {
+  private int runRealStartSuite(TerrainGameVersion game, TerrainTwinExec exec, Path seedsFile,
+      Path digestsFile, boolean freeze) throws Exception {
     TerrainSeeds.SeedPlan plan = TerrainSeeds.readSeeds(seedsFile);
-    Map<String, String> expected = freeze ? new LinkedHashMap<>()
+    Map<String, String> expected = freeze ? new LinkedHashMap<String, String>()
         : TerrainSeeds.readDigests(digestsFile);
-    Map<String, String> actual = new LinkedHashMap<>();
-    for (TerrainSeeds.SeedEntry entry : plan.seeds()) {
-      String[] shas = exec.agreeRealStart(entry.name(), entry.seed());
-      String owName = "real-start-" + entry.name();
-      String neName = "nether-real-start-" + entry.name();
+    Map<String, String> actual = new LinkedHashMap<String, String>();
+    for (TerrainSeeds.SeedEntry entry : plan.seeds) {
+      String[] shas = exec.agreeRealStart(entry.name, entry.seed);
+      String owName = "real-start-" + entry.name;
       actual.put(owName + ":0", shas[0]);
-      actual.put(neName + ":-1", shas[1]);
-      reportCheck(freeze, owName, entry.seed(), 0, shas[0], expected.get(owName + ":0"),
+      reportCheck(freeze, owName, entry.seed, 0, shas[0], expected.get(owName + ":0"),
           owName + ":0");
-      reportCheck(freeze, neName, entry.seed(), -1, shas[1], expected.get(neName + ":-1"),
-          neName + ":-1");
+      if (shas.length > 1) {
+        String neName = "nether-real-start-" + entry.name;
+        actual.put(neName + ":-1", shas[1]);
+        reportCheck(freeze, neName, entry.seed, -1, shas[1], expected.get(neName + ":-1"),
+            neName + ":-1");
+      }
     }
+    String ver = game.is125() ? "terrain-trace 2" : "terrain-trace 1";
     finishSuite(freeze, digestsFile,
-        "# Frozen worldgen real-start terrain-trace 1 SHA-256 digests (name dimension sha256)",
+        "# Frozen worldgen real-start " + ver + " SHA-256 digests (name dimension sha256)",
         expected, actual);
     return actual.size();
   }
 
-  private int runTargetedSuite(TerrainTwinExec exec, Path casesFile, Path digestsFile,
-      boolean freeze) throws Exception {
+  private int runTargetedSuite(TerrainGameVersion game, TerrainTwinExec exec, Path casesFile,
+      Path digestsFile, boolean freeze) throws Exception {
     List<TerrainSeeds.TargetedCase> cases = TerrainSeeds.readTargetedCases(casesFile);
-    Map<String, String> expected = freeze ? new LinkedHashMap<>()
+    Map<String, String> expected = freeze ? new LinkedHashMap<String, String>()
         : TerrainSeeds.readDigests(digestsFile);
-    Map<String, String> actual = new LinkedHashMap<>();
+    Map<String, String> actual = new LinkedHashMap<String, String>();
     for (TerrainSeeds.TargetedCase tc : cases)
-      for (int dim : tc.dims()) {
-        String key = tc.name() + ":" + dim;
-        String sha = exec.agreeRegion(tc.name(), tc.seed(), dim, tc.region(), tc.load(), false);
+      for (int dim : tc.dims) {
+        String key = tc.name + ":" + dim;
+        String sha = exec.agreeRegion(tc.name, tc.seed, tc.worldType, dim, tc.region, tc.load,
+            false, false);
         actual.put(key, sha);
-        reportCheck(freeze, tc.name(), tc.seed(), dim, sha, expected.get(key), key);
+        reportCheck(freeze, tc.name, tc.seed, dim, sha, expected.get(key), key);
       }
+    String ver = game.is125() ? "terrain-trace 2" : "terrain-trace 1";
     finishSuite(freeze, digestsFile,
-        "# Frozen worldgen targeted terrain-trace 1 SHA-256 digests (name dimension sha256)",
+        "# Frozen worldgen targeted " + ver + " SHA-256 digests (name dimension sha256)",
         expected, actual);
     return actual.size();
   }
@@ -185,15 +213,16 @@ public final class TerrainRunner {
     }
   }
 
-  private void runGenerated(TerrainTwinExec exec, int count) throws Exception {
+  private void runGenerated(TerrainGameVersion game, TerrainTwinExec exec, int count)
+      throws Exception {
     List<TerrainSeeds.SeedEntry> generated = TerrainSeeds.generate(count);
-    System.out.println("terrain oracle: generated " + count
+    System.out.println("terrain oracle [" + game.id + "]: generated " + count
         + " seeds from master seed " + TerrainSeeds.MASTER_SEED);
     for (TerrainSeeds.SeedEntry entry : generated)
-      for (int dim : DIMENSIONS) {
-        String sha = exec.agreeRegion(entry.name(), entry.seed(), dim,
-            TerrainSeeds.DEFAULT_REGION, TerrainSeeds.DEFAULT_LOAD, false);
-        System.out.println("  " + entry.name() + " (seed=" + entry.seed()
+      for (int dim : game.dimensions) {
+        String sha = exec.agreeRegion(entry.name, entry.seed, "DEFAULT", dim,
+            TerrainSeeds.DEFAULT_REGION, TerrainSeeds.DEFAULT_LOAD, false, false);
+        System.out.println("  " + entry.name + " (seed=" + entry.seed
             + ", dim=" + dim + "): 4 processes MATCH, sha256 " + sha);
       }
   }

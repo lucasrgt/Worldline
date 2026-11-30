@@ -4,6 +4,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -16,28 +18,32 @@ final class TerrainTwinExec {
   private final Path root;
   private final Path out;
   private final Path classes;
+  private final TerrainGameVersion game;
   private final TerrainBuilder.JarInfo jar;
 
-  TerrainTwinExec(Path root, Path out, Path classes, TerrainBuilder.JarInfo jar) {
+  TerrainTwinExec(Path root, Path out, Path classes, TerrainGameVersion game,
+      TerrainBuilder.JarInfo jar) {
     this.root = root;
     this.out = out;
     this.classes = classes;
+    this.game = game;
     this.jar = jar;
   }
 
-  String agreeRegion(String name, long seed, int dim, int[] region, int[] load, boolean metrics)
-      throws Exception {
+  String agreeRegion(String name, long seed, String worldType, int dim, int[] region, int[] load,
+      boolean metrics, boolean biomeSummary) throws Exception {
     String tag = name + "-dim" + dim;
-    List<Path> traces = new ArrayList<>(4);
+    List<Path> traces = new ArrayList<Path>(4);
     for (String twin : TWINS) {
-      List<Process> pair = new ArrayList<>(2);
-      List<Path> pairTraces = new ArrayList<>(2);
+      List<Process> pair = new ArrayList<Process>(2);
+      List<Path> pairTraces = new ArrayList<Path>(2);
       for (int run = 1; run <= 2; run++) {
         Path world = cleanWorld(tag + "-" + twin + "-" + run);
         Path trace = out.resolve(tag + "-" + twin + "-" + run + ".trace");
         pairTraces.add(trace);
         traces.add(trace);
-        pair.add(launchRegion(twin, seed, dim, region, load, trace, world, List.of(), metrics));
+        pair.add(launchRegion(twin, seed, worldType, dim, region, load, trace, world,
+            Collections.<String>emptyList(), metrics, biomeSummary));
       }
       waitPair(pair, pairTraces);
     }
@@ -48,54 +54,71 @@ final class TerrainTwinExec {
 
   String[] agreeRealStart(String name, long seed) throws Exception {
     String tag = "real-start-" + name;
-    List<Path> owTraces = new ArrayList<>(4);
-    List<Path> netherTraces = new ArrayList<>(4);
+    boolean hasNether = game.realStartDimensions.length > 1;
+    List<Path> owTraces = new ArrayList<Path>(4);
+    List<Path> netherTraces = new ArrayList<Path>(4);
     for (String twin : TWINS) {
-      List<Process> pair = new ArrayList<>(2);
-      List<Path> pairLogs = new ArrayList<>(2);
+      List<Process> pair = new ArrayList<Process>(2);
+      List<Path> pairLogs = new ArrayList<Path>(2);
       for (int run = 1; run <= 2; run++) {
         Path world = cleanWorld(tag + "-" + twin + "-" + run);
         Path owTrace = out.resolve(tag + "-dim0-" + twin + "-" + run + ".trace");
-        Path netherTrace = out.resolve("nether-" + tag + "-dim-1-" + twin + "-" + run + ".trace");
+        Path neTrace = hasNether
+            ? out.resolve("nether-" + tag + "-dim-1-" + twin + "-" + run + ".trace") : null;
         Path log = out.resolve(tag + "-" + twin + "-" + run + ".log");
         owTraces.add(owTrace);
-        netherTraces.add(netherTrace);
+        if (hasNether)
+          netherTraces.add(neTrace);
         pairLogs.add(log);
-        pair.add(launchRealStart(twin, seed, owTrace, netherTrace, world, log, List.of()));
+        pair.add(launchRealStart(twin, seed, owTrace, neTrace, world, log,
+            Collections.<String>emptyList()));
       }
       waitPair(pair, pairLogs);
     }
     requireIdentical(owTraces);
-    requireIdentical(netherTraces);
     Files.copy(owTraces.get(0), out.resolve(tag + "-dim0.trace"),
         StandardCopyOption.REPLACE_EXISTING);
+    String owSha = HexDigest.sha256Hex(Files.readAllBytes(owTraces.get(0)));
+    if (!hasNether)
+      return new String[] {owSha};
+    requireIdentical(netherTraces);
     Files.copy(netherTraces.get(0), out.resolve("nether-" + tag + "-dim-1.trace"),
         StandardCopyOption.REPLACE_EXISTING);
-    return new String[] {
-        HexDigest.sha256Hex(Files.readAllBytes(owTraces.get(0))),
-        HexDigest.sha256Hex(Files.readAllBytes(netherTraces.get(0)))
-    };
+    return new String[] {owSha, HexDigest.sha256Hex(Files.readAllBytes(netherTraces.get(0)))};
   }
 
-  Process launchRegion(String twin, long seed, int dim, int[] region, int[] load,
-      Path trace, Path world, List<String> extraJvmArgs, boolean metrics) throws IOException {
-    List<String> appArgs = new ArrayList<>(List.of(
+  Process launchRegion(String twin, long seed, String worldType, int dim, int[] region, int[] load,
+      Path trace, Path world, List<String> extraJvmArgs, boolean metrics, boolean biomeSummary)
+      throws IOException {
+    List<String> appArgs = new ArrayList<String>(Arrays.asList(
         Long.toString(seed), Integer.toString(dim),
         Integer.toString(region[0]), Integer.toString(region[1]),
         Integer.toString(region[2]), Integer.toString(region[3]),
         Integer.toString(load[0]), Integer.toString(load[1]),
         Integer.toString(load[2]), Integer.toString(load[3]),
-        jar.sha256(), trace.toString(), world.toString()));
+        jar.sha256, trace.toString(), world.toString()));
+    if (worldType != null && !"DEFAULT".equals(worldType)) {
+      appArgs.add("--type");
+      appArgs.add(worldType);
+    }
     if (metrics)
       appArgs.add("--m111-metrics");
+    if (biomeSummary)
+      appArgs.add("--biome-summary");
     Path log = trace.resolveSibling(trace.getFileName() + ".log");
     return startTwin(twin, appArgs, world, log, extraJvmArgs);
   }
 
   Process launchRealStart(String twin, long seed, Path owTrace, Path netherTrace, Path world,
       Path log, List<String> extraJvmArgs) throws IOException {
-    List<String> appArgs = List.of("--real-start", Long.toString(seed), jar.sha256(),
-        owTrace.toString(), netherTrace.toString(), world.toString());
+    List<String> appArgs = new ArrayList<String>();
+    appArgs.add("--real-start");
+    appArgs.add(Long.toString(seed));
+    appArgs.add(jar.sha256);
+    appArgs.add(owTrace.toString());
+    if (netherTrace != null)
+      appArgs.add(netherTrace.toString());
+    appArgs.add(world.toString());
     return startTwin(twin, appArgs, world, log, extraJvmArgs);
   }
 
@@ -103,7 +126,8 @@ final class TerrainTwinExec {
     for (int i = 0; i < processes.size(); i++) {
       Process process = processes.get(i);
       if (!process.waitFor(600, TimeUnit.SECONDS)) {
-        processes.forEach(TerrainProcess::destroyTree);
+        for (Process p : processes)
+          TerrainProcess.destroyTree(p);
         throw new IllegalStateException("terrain twin timed out: " + labels.get(i));
       }
       TerrainProcess.require(process.exitValue() == 0,
@@ -120,17 +144,24 @@ final class TerrainTwinExec {
 
   private Process startTwin(String twin, List<String> appArgs, Path world, Path log,
       List<String> extraJvmArgs) throws IOException {
-    Path mappedBin = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
+    Path mappedBin = game.mappedBin(root);
     String sep = java.io.File.pathSeparator;
     String gameCp = "mapped".equals(twin)
-        ? mappedBin + sep + classes.resolve("resources") : jar.path().toString();
-    String main = "mapped".equals(twin) ? "MappedTerrainMain" : "OfficialTerrainMain";
-    List<String> cmd = new ArrayList<>(List.of(TerrainProcess.javaTool("java"), "-Xmx1g",
+        ? mappedBin + sep + classes.resolve("resources") : jar.path.toString();
+    String main = game.mainClass(twin);
+    List<String> cmd = new ArrayList<String>(Arrays.asList(
+        TerrainProcess.javaTool("java"), "-Xmx1g",
         "--add-exports", TerrainBuilder.ASM + "=ALL-UNNAMED",
         "--add-exports", TerrainBuilder.ASM + ".tree=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
+    String cmp = game.comparableSpec(twin);
+    if (cmp != null)
+      cmd.add("-Dterrain.comparable=" + cmp);
+    String noop = game.noopSpec(twin);
+    if (noop != null)
+      cmd.add("-Dterrain.noop=" + noop);
     cmd.addAll(extraJvmArgs);
-    cmd.addAll(List.of("-cp", classes.resolve("launcher").toString(), "TerrainLauncher",
+    cmd.addAll(Arrays.asList("-cp", classes.resolve("launcher").toString(), "TerrainLauncher",
         classes.resolve(twin) + sep + gameCp, main));
     cmd.addAll(appArgs);
     Files.createDirectories(log.toAbsolutePath().getParent());
@@ -139,10 +170,13 @@ final class TerrainTwinExec {
   }
 
   private static void requireIdentical(List<Path> traces) throws IOException {
-    for (int i = 1; i < traces.size(); i++)
-      TerrainProcess.require(Files.mismatch(traces.get(0), traces.get(i)) == -1,
+    byte[] base = Files.readAllBytes(traces.get(0));
+    for (int i = 1; i < traces.size(); i++) {
+      byte[] other = Files.readAllBytes(traces.get(i));
+      TerrainProcess.require(Arrays.equals(base, other),
           "terrain traces differ: " + traces.get(0) + " vs " + traces.get(i)
               + " (first diff " + firstDiff(traces.get(0), traces.get(i)) + ")");
+    }
   }
 
   private static String firstDiff(Path left, Path right) throws IOException {

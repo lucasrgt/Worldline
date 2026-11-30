@@ -3,6 +3,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 import java.util.zip.ZipEntry;
@@ -15,10 +16,9 @@ final class TerrainBuilder {
   private TerrainBuilder() {
   }
 
-  static JarInfo verifyOfficialJar(Path root) throws Exception {
+  static JarInfo verifyOfficialJar(Path root, TerrainGameVersion game) throws Exception {
     Properties desc = new Properties();
-    try (InputStream in = Files.newInputStream(
-        root.resolve("artifacts/minecraft-b1.7.3-server.properties"))) {
+    try (InputStream in = Files.newInputStream(root.resolve(game.officialPropRel))) {
       desc.load(in);
     }
     Path jar = root.resolve(desc.getProperty("local.path"));
@@ -30,23 +30,24 @@ final class TerrainBuilder {
     return new JarInfo(jar, sha);
   }
 
-  static Path buildTwins(Path root, Path out, Path officialJar) throws Exception {
+  static Path buildTwins(Path root, Path out, TerrainGameVersion game, Path officialJar)
+      throws Exception {
     Path classes = out.resolve("classes");
     Path terrain = root.resolve("tools/harness/terrain");
-    Path mappedBin = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
+    Path mappedBin = game.mappedBin(root);
     TerrainProcess.require(Files.isRegularFile(mappedBin.resolve("net/minecraft/src/World.class")),
         "mapped server classes missing under " + root.relativize(mappedBin));
-    for (String sub : List.of("launcher", "mapped", "official", "resources"))
+    for (String sub : Arrays.asList("launcher", "mapped", "official", "resources"))
       TerrainProcess.deleteTree(classes.resolve(sub));
     javac(root, classes.resolve("launcher"), null,
         TerrainProcess.javaSources(terrain.resolve("launcher")), true);
     List<Path> common = TerrainProcess.javaSources(terrain.resolve("common"));
     common.add(root.resolve("tools/harness/HexDigest.java"));
-    List<Path> mappedSrc = new ArrayList<>(common);
-    mappedSrc.addAll(TerrainProcess.javaSources(terrain.resolve("mapped")));
+    List<Path> mappedSrc = new ArrayList<Path>(common);
+    mappedSrc.addAll(TerrainProcess.javaSources(terrain.resolve(game.mappedSrcDir)));
     javac(root, classes.resolve("mapped"), mappedBin, mappedSrc, false);
-    List<Path> officialSrc = new ArrayList<>(common);
-    officialSrc.addAll(TerrainProcess.javaSources(terrain.resolve("official")));
+    List<Path> officialSrc = new ArrayList<Path>(common);
+    officialSrc.addAll(TerrainProcess.javaSources(terrain.resolve(game.officialSrcDir)));
     javac(root, classes.resolve("official"), officialJar, officialSrc, false);
     extractResources(officialJar, classes.resolve("resources"));
     return classes;
@@ -55,14 +56,17 @@ final class TerrainBuilder {
   private static void javac(Path root, Path output, Path classpath, List<Path> sources,
       boolean asm) throws Exception {
     Files.createDirectories(output);
-    List<String> cmd = new ArrayList<>(List.of(TerrainProcess.javaTool("javac"), "-J-Xmx1g",
-        "-encoding", "UTF-8", "-Xlint:all", "-Werror", "-d", output.toString()));
-    if (asm)
-      cmd.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED",
+    List<String> cmd = new ArrayList<String>(Arrays.asList(
+        TerrainProcess.javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8",
+        "-Xlint:all,-options", "-Werror", "-d", output.toString()));
+    if (asm) {
+      cmd.addAll(Arrays.asList("--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED"));
-    else
-      cmd.addAll(List.of("--release", "21", "-cp", classpath.toString()));
-    sources.forEach(s -> cmd.add(s.toString()));
+    } else {
+      cmd.addAll(Arrays.asList("--release", "21", "-cp", classpath.toString()));
+    }
+    for (Path s : sources)
+      cmd.add(s.toString());
     TerrainProcess.runCapture(root, cmd, 180);
   }
 
@@ -75,11 +79,18 @@ final class TerrainBuilder {
           continue;
         Path target = output.resolve(name);
         Files.createDirectories(target.getParent());
-        Files.write(target, zip.readAllBytes());
+        Files.write(target, TerrainProcess.readAll(zip));
       }
     }
   }
 
-  record JarInfo(Path path, String sha256) {
+  static final class JarInfo {
+    final Path path;
+    final String sha256;
+
+    JarInfo(Path path, String sha256) {
+      this.path = path;
+      this.sha256 = sha256;
+    }
   }
 }
