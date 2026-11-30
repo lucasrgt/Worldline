@@ -5,7 +5,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -169,7 +168,7 @@ public final class ServerLockstep {
       for (int run = 1; run <= 2; run++) {
         if (processes.size() % batch == 0)
           for (int index = 0; index < processes.size(); index++)
-            finish(processes, traces, index);
+            ServerLockstepProcesses.finish(processes, traces, index);
         Path world = out.resolve("runs/" + name + "-" + twin + "-" + run), trace;
         if (Files.exists(world))
           SafeTreeDelete.delete(world);
@@ -183,7 +182,7 @@ public final class ServerLockstep {
             coverage ? ServerLockstepCoverage.policyLines(root) : List.of(), variant));
       }
     for (int index = 0; index < processes.size(); index++)
-      finish(processes, traces, index);
+      ServerLockstepProcesses.finish(processes, traces, index);
     for (Path trace : traces)
       require(Files.mismatch(traces.get(0), trace) == -1, "lockstep traces differ: " + traces.get(0)
           + " vs " + trace + " (first line " + firstDifference(traces.get(0), trace) + ")");
@@ -205,15 +204,6 @@ public final class ServerLockstep {
     return sha;
   }
 
-  private static void finish(List<Process> processes, List<Path> traces, int index) throws Exception {
-    Process process = processes.get(index);
-    if (!process.waitFor(3600, TimeUnit.SECONDS)) { // a Knot twin rebuilds flattened chunks: slower
-      processes.forEach(Process::destroyForcibly);
-      throw new IllegalStateException("lockstep twin timed out: " + traces.get(index));
-    }
-    require(process.exitValue() == 0, "lockstep twin failed (see " + traces.get(index) + ".log)");
-  }
-
   private Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent,
       List<String> extraPolicy, ServerLockstepVariant variant) throws IOException {
     Path workspace = game.mappedBin(root), official = game.officialJar(root);
@@ -225,8 +215,8 @@ public final class ServerLockstep {
       policy.addAll(variant.prepare(world));
     if (variant != null && variant.launch.equals("knot")) {
       List<String> options = ServerLockstepAgent.options(classes, classes.resolve(twin), List.of(), policy, world);
-      return start(ServerLockstepKnot.command(classes, variant, official, options, script, trace, world), world,
-          trace);
+      List<String> knot = ServerLockstepKnot.command(classes, variant, official, options, script, trace, world);
+      return ServerLockstepProcesses.start(knot, world, trace);
     }
     if (variant != null) // jar-mod install order: the overlays shadow the official classes they replace
       for (Path overlay : variant.overlays(world).reversed())
@@ -243,16 +233,7 @@ public final class ServerLockstep {
     command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "LockstepLauncher",
         classes.resolve(twin) + java.io.File.pathSeparator + gameCp, main, script.toString(),
         trace.toString(), world.toString()));
-    return start(command, world, trace);
-  }
-
-  private static Process start(List<String> command, Path world, Path trace) throws IOException {
-    Path log = trace.resolveSibling(trace.getFileName() + ".log");
-    ProcessBuilder builder = new ProcessBuilder(command).directory(world.toFile()).redirectErrorStream(true)
-        .redirectOutput(log.toFile());
-    for (String name : List.of("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"))
-      builder.environment().remove(name);
-    return builder.start();
+    return ServerLockstepProcesses.start(command, world, trace);
   }
 
   private Path build() throws Exception {
