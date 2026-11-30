@@ -1,0 +1,119 @@
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+
+/** CLI coordinator for {@code scan}, {@code inventory}, {@code conflicts}, and {@code all}. */
+public final class ModScanMain {
+  private ModScanMain() {
+  }
+
+  public static void main(String[] arguments) {
+    try {
+      execute(arguments);
+    } catch (Exception error) {
+      System.err.println("modscan error: " + error.getMessage());
+      System.exit(1);
+    }
+  }
+
+  private static void execute(String[] args) throws Exception {
+    if (args.length < 2) {
+      throw new IllegalArgumentException(
+          "usage: <scan|inventory|conflicts|all> [options] <path...>");
+    }
+    String command = args[0];
+    Path outFile = null;
+    Path outDir = null;
+    String prefix = "";
+    Path vanillaClient = null;
+    Path vanillaServer = null;
+    boolean skipLibs = false;
+    List<Path> inputs = new ArrayList<>();
+
+    for (int i = 1; i < args.length; i++) {
+      String arg = args[i];
+      if ("--out".equals(arg) && i + 1 < args.length) {
+        outFile = Path.of(args[++i]);
+      } else if ("--out-dir".equals(arg) && i + 1 < args.length) {
+        outDir = Path.of(args[++i]);
+      } else if ("--prefix".equals(arg) && i + 1 < args.length) {
+        prefix = args[++i];
+      } else if ("--vanilla-client".equals(arg) && i + 1 < args.length) {
+        vanillaClient = Path.of(args[++i]);
+      } else if ("--vanilla-server".equals(arg) && i + 1 < args.length) {
+        vanillaServer = Path.of(args[++i]);
+      } else if ("--skip-libs".equals(arg)) {
+        skipLibs = true;
+      } else if (arg.startsWith("--")) {
+        throw new IllegalArgumentException("unknown option: " + arg);
+      } else {
+        inputs.add(Path.of(arg));
+      }
+    }
+    if (inputs.isEmpty()) {
+      throw new IllegalArgumentException("at least one archive or directory path is required");
+    }
+
+    Path root = Path.of("").toAbsolutePath().normalize();
+    if (vanillaClient == null) {
+      vanillaClient = discoverArtifact(root, "artifacts/minecraft-b1.7.3-client.properties");
+    }
+    if (vanillaServer == null) {
+      vanillaServer = discoverArtifact(root, "artifacts/minecraft-b1.7.3-server.properties");
+    }
+
+    ScanModels.WalkResult walk = ArchiveWalker.walk(inputs, skipLibs);
+    switch (command) {
+      case "scan" -> {
+        List<ScanModels.Finding> findings = NondeterminismScanner.scanAll(walk.archives());
+        TsvWriter.emit(outFile, TsvWriter.formatScanReport(findings));
+      }
+      case "inventory" -> {
+        VanillaBaseline baseline = VanillaBaseline.load(vanillaClient, vanillaServer);
+        List<ScanModels.InventoryRecord> inv = InventoryAnalyzer.analyze(walk, baseline);
+        TsvWriter.emit(outFile, TsvWriter.formatInventoryReport(inv));
+      }
+      case "conflicts" -> {
+        VanillaBaseline baseline = VanillaBaseline.load(vanillaClient, vanillaServer);
+        List<ScanModels.InventoryRecord> inv = InventoryAnalyzer.analyze(walk, baseline);
+        List<ScanModels.ConflictRecord> conflicts = ConflictAnalyzer.analyze(inv);
+        TsvWriter.emit(outFile, TsvWriter.formatConflictsReport(conflicts));
+      }
+      case "all" -> {
+        if (outDir == null) {
+          throw new IllegalArgumentException("'all' requires --out-dir DIR");
+        }
+        String pfx = prefix.isEmpty() ? "" : (prefix.endsWith("-") ? prefix : prefix + "-");
+        VanillaBaseline baseline = VanillaBaseline.load(vanillaClient, vanillaServer);
+        List<ScanModels.Finding> findings = NondeterminismScanner.scanAll(walk.archives());
+        List<ScanModels.InventoryRecord> inv = InventoryAnalyzer.analyze(walk, baseline);
+        List<ScanModels.ConflictRecord> conflicts = ConflictAnalyzer.analyze(inv);
+        TsvWriter.emit(outDir.resolve(pfx + "scan.tsv"), TsvWriter.formatScanReport(findings));
+        TsvWriter.emit(outDir.resolve(pfx + "inventory.tsv"),
+            TsvWriter.formatInventoryReport(inv));
+        TsvWriter.emit(outDir.resolve(pfx + "conflicts.tsv"),
+            TsvWriter.formatConflictsReport(conflicts));
+      }
+      default -> throw new IllegalArgumentException("unknown command: " + command);
+    }
+  }
+
+  private static Path discoverArtifact(Path root, String propRelative) {
+    Path propFile = root.resolve(propRelative);
+    if (!Files.isRegularFile(propFile)) return null;
+    Properties props = new Properties();
+    try (InputStream in = Files.newInputStream(propFile)) {
+      props.load(in);
+    } catch (IOException ignored) {
+      return null;
+    }
+    String localPath = props.getProperty("local.path");
+    if (localPath == null || localPath.isBlank()) return null;
+    Path candidate = root.resolve(localPath);
+    return Files.isRegularFile(candidate) ? candidate : null;
+  }
+}
