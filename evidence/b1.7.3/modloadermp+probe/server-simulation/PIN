@@ -57,6 +57,6 @@ hazard.18=ModLoaderMp#HandleEntityTrackers(Lnl;Llq;)V hash-iteration:java/util/S
 hazard.18.reason=entity tracker registrations keyed by Class (identity hash); deterministic only with at most one registration, which every variant here has
 hazard.19=Pair#hashCode()I identity-hash:java/lang/Object.hashCode
 hazard.19.reason=Pair is a map value (tracker id and class), never a key or a set member
-evidence.sha256=6489c50a841f2b241e50c8a92851b144eef651d4d26832c0a94c4ecbdfbb96b0
+evidence.sha256=e2ca8826dcd26b73ef7724c321902682d6a9cae9b7442fa5d5a7b1b45096e7fa
 divergence=0
 qualified.commit=0244616c7
