@@ -11,6 +11,9 @@ public interface RenderGame {
 
   Map<String, String> randomRoles();
 
+  /** The running {@code Minecraft} instance, for the name-independent {@link RenderProbe}. */
+  Object client();
+
   int entityId(Object entity);
 
   int blockId(Object block);

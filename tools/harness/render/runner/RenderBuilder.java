@@ -3,6 +3,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -68,6 +69,9 @@ final class RenderBuilder {
     List<Path> officialSrc = new ArrayList<>(common);
     officialSrc.addAll(javaSources(renderDir.resolve("official")));
     javac(official, joinCp(bridge, gl, jarInfo.jar(), soundJars), officialSrc, false);
+    // RenderNames resolves RetroMCP names in the official twin through this copy.
+    Files.copy(root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny"),
+        official.resolve("worldline-names.tiny"), StandardCopyOption.REPLACE_EXISTING);
     if (!Files.isRegularFile(resources.resolve("terrain.png"))) {
       cleanDir(resources);
       extractResources(jarInfo.jar(), resources);

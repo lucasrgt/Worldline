@@ -30,6 +30,19 @@ public final class RenderClock {
     return nanos;
   }
 
+  /** {@code Runtime.maxMemory()} as the F3 HUD reads it: the {@code -Xmx1g} heap. */
+  public static long maxMemory(Runtime runtime) {
+    return 1024L * 1024L * 1024L;
+  }
+
+  public static long totalMemory(Runtime runtime) {
+    return 512L * 1024L * 1024L;
+  }
+
+  public static long freeMemory(Runtime runtime) {
+    return 384L * 1024L * 1024L;
+  }
+
   public static Date newDate() {
     return new Date(millis);
   }

@@ -6,6 +6,7 @@ import org.lwjgl.LWJGLException;
 public final class Mouse {
   private static int cursorX;
   private static int cursorY;
+  private static final boolean[] BUTTONS = new boolean[3];
 
   private Mouse() {
   }
@@ -57,7 +58,12 @@ public final class Mouse {
   }
 
   public static boolean isButtonDown(int button) {
-    return false;
+    return button >= 0 && button < BUTTONS.length && BUTTONS[button];
+  }
+
+  /** Held-button state for screens that poll {@link #isButtonDown} ({@code GuiSlot}). */
+  public static void worldlineButton(int button, boolean down) {
+    BUTTONS[button] = down;
   }
 
   public static void setCursorPosition(int x, int y) {

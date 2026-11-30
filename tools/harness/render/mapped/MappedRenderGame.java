@@ -60,6 +60,11 @@ final class MappedRenderGame implements RenderGame {
   }
 
   @Override
+  public Object client() {
+    return mc;
+  }
+
+  @Override
   public int entityId(Object entity) {
     return ((Entity) entity).entityId;
   }
@@ -150,10 +155,10 @@ final class MappedRenderGame implements RenderGame {
 
   @Override
   public void renderFrame(RenderScene scene) {
-    if (scene.achievementToast >= 0) { // queued 1500 ms before the frame, in the middle of its 3 s
+    if (scene.achievementToast >= 0) { // queued achievementToastMs (default 1500) before the frame
       mc.guiAchievement.queueTakenAchievement(
           (Achievement) AchievementList.achievementList.get(scene.achievementToast));
-      for (int tick = 0; tick < 30; tick++) {
+      for (int tick = 0; tick < scene.achievementToastMs / 50; tick++) {
         RenderClock.advanceTick();
       }
     }
@@ -166,7 +171,7 @@ final class MappedRenderGame implements RenderGame {
 
   @Override
   public void prepareRender(RenderScene scene) {
-    if (world != null) {
+    if (world != null && mc.theWorld == world) { // a GUI action may have closed the world
       Block.leaves.setGraphicsLevel(scene.fancy);
       mc.renderGlobal.changeWorld(world);
       mc.effectRenderer.clearEffects(world);
