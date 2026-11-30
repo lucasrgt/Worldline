@@ -100,10 +100,12 @@ final class ServerLockstepCoverage {
   static void aggregate(Path root, Path out, List<String> runs, Path officialJar, Path tsv) throws Exception {
     Path directory = out.resolve("coverage");
     Path classes = reportClasses(directory, "aggregate-classes", runs, officialJar);
+    Path merged = directory.resolve("aggregate.exec");
+    Files.deleteIfExists(merged);
     List<String> merge = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
         "-Xmx1g", "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "merge"));
     runs.forEach(run -> merge.add(directory.resolve(run + ".exec").toString()));
-    merge.addAll(List.of("--destfile", directory.resolve("aggregate.exec").toString()));
+    merge.addAll(List.of("--destfile", merged.toString()));
     ProcessCapture.require(root, merge, 300);
     Path xml = directory.resolve("aggregate.xml");
     ProcessCapture.require(root, List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g",
