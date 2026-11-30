@@ -58,9 +58,11 @@ final class LockstepDriver {
           + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
           + Arrays.toString(script.thunder));
     if (v2) // read by the twin through PropertyManager, as MinecraftServer.startServer does
-      Files.writeString(directory.toPath().resolve("server.properties"), "online-mode=false\nallow-nether="
-          + script.nether + "\npvp=" + script.pvp + "\nspawn-monsters=" + script.mobs + "\nspawn-animals="
-          + script.mobs + "\nallow-flight=false\nview-distance=10\nmax-players=20\n", StandardCharsets.UTF_8);
+      Files.writeString(directory.toPath().resolve("server.properties"), "level-name=world\nlevel-seed="
+          + script.seed + "\nonline-mode=false\nallow-nether=" + script.nether + "\npvp=" + script.pvp
+          + "\nspawn-monsters=" + script.mobs + "\nspawn-animals=" + script.mobs
+          + "\nallow-flight=false\nview-distance=10\nmax-players=20\nwhite-list=false\nserver-ip=\n"
+          + "server-port=25565\n", StandardCharsets.UTF_8);
     game.create(script, directory);
     spawn = game.spawn();
     trace.line("spawn " + spawn[0] + " " + spawn[1] + " " + spawn[2]);
@@ -76,7 +78,13 @@ final class LockstepDriver {
       preload(netherSpawn);
       game.select(0);
     }
-    if (script.anchored) {
+    if (script.anchored && v2) {
+      // the anchor is an op client like any other, accepted before the first tick
+      LockstepConnection connection = new LockstepConnection(clients.size(), "anchor");
+      clients.add(new LockstepClient(connection));
+      game.connect(connection, true);
+      game.actor(connection);
+    } else if (script.anchored) {
       double x = spawn[0] + script.anchor[0], y = script.anchor[1], z = spawn[2] + script.anchor[2];
       int id = game.anchor(x, y, z);
       trace.line("anchor " + id + " " + LockstepObserver.bits(x) + " " + LockstepObserver.bits(y)
@@ -201,6 +209,7 @@ final class LockstepDriver {
   private String playerOp(String[] op) {
     int index = i(op[1]);
     if (op[0].equals("login")) {
+      LockstepScript.require(!op[2].equals("anchor"), "the name anchor is reserved");
       LockstepScript.require(index == clients.size(), "login " + index + " must be client " + clients.size());
       LockstepConnection connection = new LockstepConnection(index, op[2]);
       clients.add(new LockstepClient(connection));

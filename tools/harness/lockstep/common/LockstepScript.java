@@ -40,7 +40,10 @@ final class LockstepScript {
     String[] anchorValue = required(header, "anchor").split(" ");
     anchored = !anchorValue[0].equals("none");
     anchor = new double[3];
-    if (anchored) {
+    if (version == 2)
+      require(anchorValue.length == 1 && (anchorValue[0].equals("none") || anchorValue[0].equals("client")),
+          "a version-2 anchor is none or client (an op client logged in through NetLoginHandler)");
+    else if (anchored) {
       require(anchorValue.length == 3, "anchor needs dx y dz or none");
       for (int index = 0; index < 3; index++)
         anchor[index] = Double.parseDouble(anchorValue[index]);
@@ -60,6 +63,7 @@ final class LockstepScript {
       nether = pvp = false;
       time = rain = thunder = null;
     }
+    require(version == 1 || preload == 196, "a version-2 script preloads 196 blocks, as initWorld does");
     require(preload >= 0 && preload <= 196, "preload must be 0..196 blocks (the server uses 196)");
     require(ticks >= 0 && digestEvery > 0, "ticks and digest-every are out of range");
   }

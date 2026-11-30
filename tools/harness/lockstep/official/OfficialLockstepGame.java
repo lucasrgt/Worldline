@@ -17,6 +17,7 @@ final class OfficialLockstepGame implements LockstepGame {
   private LockstepScript script;
   private int ticks;
   private final Map<LockstepConnection, OfficialLockstepConnection> connections = new HashMap<>();
+  private LockstepConnection actorConnection;
 
   @Override
   public void create(LockstepScript script, File directory) {
@@ -58,10 +59,18 @@ final class OfficialLockstepGame implements LockstepGame {
     server.k[0] = new nl(server, 0); // entityTracker
     server.k[1] = new nl(server, -1);
     server.e = new dp[2]; // worldMngr
-    ie save = new ie(directory, "world", true); // SaveOldDir
+    String level = server.d.a("level-name", "world"); // getStringProperty
+    String seedText = server.d.a("level-seed", "");
+    long seed;
+    try {
+      seed = Long.parseLong(seedText);
+    } catch (NumberFormatException error) {
+      seed = seedText.hashCode();
+    }
+    ie save = new ie(directory, level, true); // SaveOldDir
     for (int index = 0; index < 2; index++) {
-      server.e[index] = index == 0 ? new dp(server, save, "world", 0, script.seed)
-          : new eg(server, save, "world", -1, script.seed, server.e[0]); // WorldServerMulti
+      server.e[index] = index == 0 ? new dp(server, save, level, 0, seed)
+          : new eg(server, save, level, -1, seed, server.e[0]); // WorldServerMulti
       server.e[index].a(new dm(server, server.e[index])); // addWorldAccess(WorldManager)
       boolean monsters = server.d.a("spawn-monsters", true);
       server.e[index].q = monsters ? 1 : 0; // difficultySetting
@@ -287,18 +296,27 @@ final class OfficialLockstepGame implements LockstepGame {
   }
 
   @Override
+  public void actor(LockstepConnection connection) {
+    actorConnection = connection;
+  }
+
+  @Override
   public boolean use(int x, int y, int z, int side, int item, int count, int damage) {
-    dl player = actor();
+    dl player = actorConnection == null ? actor() : playerOf(actorConnection);
+    if (player == null)
+      return false;
     fy stack = new fy(item, count, damage);
-    player.i.a[player.i.c] = stack; // inventory.mainInventory[currentItem]
-    boolean used = player.c.a(player, world, stack, x, y, z, side); // activeBlockOrUseItem
-    player.i.a[player.i.c] = null;
+    fy held = player.i.a[player.i.c]; // inventory.mainInventory[currentItem]
+    player.i.a[player.i.c] = stack;
+    boolean used = player.c.a(player, player.aL, stack, x, y, z, side); // activeBlockOrUseItem(worldObj)
+    player.i.a[player.i.c] = held;
     return used;
   }
 
   @Override
   public boolean dig(int x, int y, int z) {
-    return actor().c.c(x, y, z); // itemInWorldManager.func_325_c
+    dl player = actorConnection == null ? actor() : playerOf(actorConnection);
+    return player != null && player.c.c(x, y, z); // itemInWorldManager.func_325_c
   }
 
   @Override

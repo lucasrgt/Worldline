@@ -8,7 +8,8 @@ import java.util.TreeMap;
  * Seeded generator of version-2 lockstep world scripts. The same (seed, ticks) always yields the
  * same text; nothing here depends on hash order, time or the game.
  *
- * <p>A script has an idle anchor at the spawn point, two to three socketless clients and an
+ * <p>A script has an idle anchor client (index 0, logged in by the driver), two to three scripted
+ * socketless clients and an
  * independent stream of world inputs. Each client first receives a fixed 36-stack kit, one
  * {@code pitem} at its feet per half tick, so the pickup order (hotbar 0..8, then main 9..35) is
  * known; the generator keeps a model of that inventory and brings a stack into the hotbar with
@@ -28,7 +29,7 @@ import java.util.TreeMap;
 public final class LockstepGenerator {
   private static final String[] MOBS = {"Creeper", "Skeleton", "Spider", "Giant", "Zombie", "Slime", "Ghast",
       "PigZombie", "Pig", "Sheep", "Cow", "Chicken", "Squid", "Wolf", "Monster", "Mob"};
-  private static final String[] ENTITIES = {"Arrow", "Snowball", "PrimedTnt", "Minecart", "Boat"};
+  private static final String[] ENTITIES = {"Snowball", "PrimedTnt", "Minecart", "Boat"};
   /** Highest valid metadata per block id 0..96 for world "set" inputs. */
   private static final int[] META = {0, 0, 0, 0, 0, 0, 15, 0, 15, 15, 15, 15, 0, 0, 0, 0, 0, 2, 15, 0, 0, 0, 0, 5,
       0, 0, 15, 15, 15, 13, 0, 2, 0, 13, 13, 15, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 5, 15, 0, 3, 5, 15, 0, 0,
@@ -88,7 +89,7 @@ public final class LockstepGenerator {
     int[] times = {0, 5800, 11900, 13500, 18000, 22800};
     int time = times[random.nextInt(times.length)];
     night = time >= 12500 && time < 23000 ? 1 : 0;
-    text.append("mobs ").append(mobs ? 1 : 0).append("\npreload 36\nanchor 0.5 64 0.5\n");
+    text.append("mobs ").append(mobs ? 1 : 0).append("\npreload 196\nanchor client\n");
     text.append("nether ").append(nether ? 1 : 0).append("\npvp ").append(random.nextInt(4) == 0 ? 0 : 1).append('\n');
     text.append("time ").append(time).append('\n');
     text.append("rain ").append(10 + random.nextInt(Math.max(1, ticks / 2))).append(' ').append(random.nextInt(2))
@@ -96,10 +97,11 @@ public final class LockstepGenerator {
     text.append("thunder ").append(10 + random.nextInt(Math.max(1, ticks / 2))).append(' ')
         .append(random.nextInt(2)).append('\n');
     text.append("ticks ").append(ticks).append("\ndigest-every 50\n");
-    clients.add(new Client(0, "alice", true));
-    clients.add(new Client(1, "bob", false));
+    // client 0 is the anchor the driver logs in; the scripted clients follow it
+    clients.add(new Client(1, "alice", true));
+    clients.add(new Client(2, "bob", false));
     if (random.nextBoolean())
-      clients.add(new Client(2, "carol", true));
+      clients.add(new Client(3, "carol", true));
     for (Client client : clients) {
       client.from = 1 + client.index;
       at(1 + client.index, "login " + client.index + " " + client.name + " " + (client.op ? 1 : 0));
@@ -196,7 +198,7 @@ public final class LockstepGenerator {
   /** Schedules one activity starting at tick and returns its last tick. */
   private int activity(Client client, int tick) {
     int roll = random.nextInt(client.op ? 100 : 60);
-    if (nether && client.op && !client.portal && client.index == 0 && tick > 60 && random.nextInt(4) == 0)
+    if (nether && client.op && !client.portal && client.index == 1 && tick > 60 && random.nextInt(4) == 0)
       return portal(client, tick);
     if (roll < 14)
       return walk(client, tick);
@@ -232,9 +234,43 @@ public final class LockstepGenerator {
       return vehicle(client, tick);
     if (roll < 92)
       return sleep(client, tick);
-    if (roll < 96)
+    if (roll < 94)
       return commands(client, tick);
-    return armor(client, tick);
+    if (roll < 96)
+      return armor(client, tick);
+    return random.nextBoolean() ? switches(client, tick) : painting(client, tick);
+  }
+
+  /** A lever placed on a wall face and a button set beside it, each pressed a few times. */
+  private int switches(Client client, int tick) {
+    at(tick, "pset" + p(client) + " 2 0 0 1 0");
+    at(tick, "pset" + p(client) + " 2 1 0 1 0");
+    at(tick, "pset" + p(client) + " 1 1 0 77 " + (1 + random.nextInt(4)));
+    at(tick, "pset" + p(client) + " 1 -1 0 55 0");
+    int t = hold(client, tick + 1, 69);
+    at(t, "place" + p(client) + " 2 0 0 4");
+    consume(client, 69);
+    for (int press = 0; press < 2 + random.nextInt(3); press++) {
+      t += 3 + random.nextInt(25);
+      at(t, "place" + p(client) + " 1 " + (press % 2) + " 0 " + random.nextInt(6));
+    }
+    return t + 1;
+  }
+
+  /** A painting hung on a stone wall from a fresh stack in hotbar slot 0. */
+  private int painting(Client client, int tick) {
+    for (int dy = 0; dy < 3; dy++)
+      for (int dz = -1; dz <= 1; dz++) {
+        at(tick, "pset" + p(client) + " 2 " + dy + " " + dz + " 1 0");
+        at(tick, "pset" + p(client) + " 1 " + dy + " " + dz + " 0 0");
+      }
+    at(tick, "slot" + p(client) + " 0");
+    at(tick + 1, "drop" + p(client));
+    client.inventory[0] = null;
+    at(tick + 2, "pitem" + p(client) + " 0 0 0 321 1 0");
+    at(tick + 15, "place" + p(client) + " 2 1 0 4");
+    at(tick + 30, "attack" + p(client) + " Painting");
+    return tick + 31;
   }
 
   private String p(Client client) {
@@ -649,7 +685,7 @@ public final class LockstepGenerator {
         "/time add " + random.nextInt(2000), "/tp " + client.name + " " + other, "/give " + other + " "
             + (1 + random.nextInt(96)) + " " + (1 + random.nextInt(64)), "/give " + other + " 9999 1",
         "/op " + other, "/deop " + other, "/save-off", "/save-on", "/save-all", "/kick " + other,
-        "/ban " + other, "/pardon " + other, "/ban-ip 127.0.0.1", "/pardon-ip 127.0.0.1", "/say tick " + tick,
+        "/ban " + other, "/pardon " + other, "/ban-ip 10.0.0.9", "/pardon-ip 10.0.0.9", "/say tick " + tick,
         "/whitelist add " + other, "/whitelist remove " + other, "/whitelist reload", "/list", "/stop-not"};
     String line = lines[random.nextInt(lines.length)];
     if (line.startsWith("/time set ")) {
@@ -722,7 +758,7 @@ public final class LockstepGenerator {
       return walk(client, tick);
     at(tick, "logout" + p(client));
     client.online = false;
-    Client again = new Client(clients.size(), client.name, client.op);
+    Client again = new Client(clients.size() + 1, client.name, client.op);
     clients.add(again);
     int back = tick + 5 + random.nextInt(20);
     at(back, "login " + again.index + " " + again.name + " " + (again.op ? 1 : 0));

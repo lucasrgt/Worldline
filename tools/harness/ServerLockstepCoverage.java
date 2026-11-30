@@ -47,7 +47,7 @@ final class ServerLockstepCoverage {
     Path directory = out.resolve("coverage");
     Path classfiles = reportClasses(directory, name + "-report-classes", List.of(name), officialJar);
     Path xml = directory.resolve(name + ".xml");
-    ProcessCapture.require(root, List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+    ProcessCapture.require(root, List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g",
         "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "report",
         directory.resolve(name + ".exec").toString(), "--classfiles", classfiles.toString(),
         "--xml", xml.toString(), "--html", directory.resolve(name + "-html").toString()), 300);
@@ -96,13 +96,13 @@ final class ServerLockstepCoverage {
   static void aggregate(Path root, Path out, List<String> runs, Path officialJar, Path tsv) throws Exception {
     Path directory = out.resolve("coverage");
     Path classes = reportClasses(directory, "aggregate-classes", runs, officialJar);
-    List<String> merge = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+    List<String> merge = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g",
         "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "merge"));
     runs.forEach(run -> merge.add(directory.resolve(run + ".exec").toString()));
     merge.addAll(List.of("--destfile", directory.resolve("aggregate.exec").toString()));
     ProcessCapture.require(root, merge, 300);
     Path xml = directory.resolve("aggregate.xml");
-    ProcessCapture.require(root, List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+    ProcessCapture.require(root, List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g",
         "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "report",
         directory.resolve("aggregate.exec").toString(), "--classfiles", classes.toString(),
         "--xml", xml.toString(), "--html", directory.resolve("aggregate-html").toString()), 300);
@@ -155,6 +155,10 @@ final class ServerLockstepCoverage {
    * GUI, threads, startup and save-file formats: code the oracle never reaches by design.
    */
   static String subsystem(String name) {
+    // never instantiated by a dedicated server: WorldServer overrides World.getChunkProvider, and
+    // only dimensions 0 and -1 exist (WorldProviderSky is dimension 1)
+    if (List.of("ChunkProvider", "ChunkProviderSky", "WorldProviderSky").contains(name))
+      return "excluded";
     if (name.startsWith("Packet") || name.startsWith("Network") || name.startsWith("Thread")
         || name.startsWith("Gui") || name.startsWith("ServerGui") || name.startsWith("Console")
         || name.startsWith("NBT") || name.startsWith("Region") || name.startsWith("Save")

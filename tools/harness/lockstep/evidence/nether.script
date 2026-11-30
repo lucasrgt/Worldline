@@ -15,7 +15,7 @@ container-seed 17320110705
 nether-rand-seed 17320110711
 nether-dist-seed 17320110712
 mobs 1
-preload 36
+preload 196
 anchor none
 nether 1
 ticks 220

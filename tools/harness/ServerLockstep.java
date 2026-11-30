@@ -52,8 +52,9 @@ public final class ServerLockstep {
     Path classes = build();
     if (selector.equals("verify") || selector.equals("freeze")) {
       List<Path> scripts = evidenceScripts();
-      int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "3"));
-      require(parallel >= 1 && parallel <= 8, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..8");
+      int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
+      require(parallel >= 1 && parallel <= 4, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
+      require(parallel == 1 || !ServerLockstepCoverage.enabled(), "coverage runs one script at a time");
       var pool = java.util.concurrent.Executors.newFixedThreadPool(parallel);
       List<java.util.concurrent.Future<String>> results = new ArrayList<>();
       for (Path script : scripts)
@@ -123,8 +124,7 @@ public final class ServerLockstep {
     String name = stem(script);
     String sha = agree(classes, script);
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
-    Path produced = out.resolve(name + "-mapped-1.trace");
-    Files.copy(produced, out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
+    Path produced = out.resolve(name + ".trace");
     boolean publish = Files.readAllLines(script).contains("# lockstep: publish-trace");
     if (freeze) {
       if (publish)
@@ -149,13 +149,21 @@ public final class ServerLockstep {
     }
   }
 
-  /** Runs both twins twice in parallel and returns the single agreed trace hash. */
+  /**
+   * Runs both twins twice and returns the single agreed trace hash. At most
+   * WORLDLINE_LOCKSTEP_PROCESSES (default 2) twin JVMs run at once, each with -Xmx1g.
+   */
   private String agree(Path classes, Path script) throws Exception {
     String name = stem(script);
+    int batch = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PROCESSES", "2"));
+    require(batch >= 1 && batch <= 4, "WORLDLINE_LOCKSTEP_PROCESSES must be 1..4");
     List<Process> processes = new ArrayList<>();
     List<Path> traces = new ArrayList<>();
     for (String twin : TWINS)
       for (int run = 1; run <= 2; run++) {
+        if (processes.size() % batch == 0)
+          for (int index = 0; index < processes.size(); index++)
+            finish(processes, traces, index);
         Path world = out.resolve("runs/" + name + "-" + twin + "-" + run), trace;
         if (Files.exists(world))
           SafeTreeDelete.delete(world);
@@ -166,14 +174,8 @@ public final class ServerLockstep {
         processes.add(launch(classes, twin, script, trace, world,
             coverage ? ServerLockstepCoverage.agentOptions(root, out, name) : List.of()));
       }
-    for (int index = 0; index < processes.size(); index++) {
-      Process process = processes.get(index);
-      if (!process.waitFor(900, TimeUnit.SECONDS)) {
-        processes.forEach(Process::destroyForcibly);
-        throw new IllegalStateException("lockstep twin timed out: " + traces.get(index));
-      }
-      require(process.exitValue() == 0, "lockstep twin failed (see " + traces.get(index) + ".log)");
-    }
+    for (int index = 0; index < processes.size(); index++)
+      finish(processes, traces, index);
     for (Path trace : traces)
       require(Files.mismatch(traces.get(0), trace) == -1, "lockstep traces differ: " + traces.get(0)
           + " vs " + trace + " (first line " + firstDifference(traces.get(0), trace) + ")");
@@ -181,7 +183,27 @@ public final class ServerLockstep {
       synchronized (ServerLockstep.class) {
         ServerLockstepCoverage.report(root, out, name, officialJar());
       }
-    return HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(traces.get(0))));
+    String sha = HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(traces.get(0))));
+    // keep one agreed copy for local consumers; drop the other runs and their worlds
+    Files.move(traces.get(0), out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
+    for (int index = 1; index < traces.size(); index++)
+      Files.deleteIfExists(traces.get(index));
+    for (String twin : TWINS)
+      for (int run = 1; run <= 2; run++) {
+        Path world = out.resolve("runs/" + name + "-" + twin + "-" + run);
+        if (Files.exists(world))
+          SafeTreeDelete.delete(world);
+      }
+    return sha;
+  }
+
+  private static void finish(List<Process> processes, List<Path> traces, int index) throws Exception {
+    Process process = processes.get(index);
+    if (!process.waitFor(900, TimeUnit.SECONDS)) {
+      processes.forEach(Process::destroyForcibly);
+      throw new IllegalStateException("lockstep twin timed out: " + traces.get(index));
+    }
+    require(process.exitValue() == 0, "lockstep twin failed (see " + traces.get(index) + ".log)");
   }
 
   private Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent)
@@ -190,7 +212,7 @@ public final class ServerLockstep {
     String game = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
         : officialJar().toString();
     String main = twin.equals("mapped") ? "MappedLockstepMain" : "OfficialLockstepMain";
-    List<String> command = new ArrayList<>(List.of(java("java"), "--add-exports", ASM + "=ALL-UNNAMED",
+    List<String> command = new ArrayList<>(List.of(java("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
     command.addAll(agent);
@@ -227,7 +249,7 @@ public final class ServerLockstep {
 
   private void javac(Path output, Path classpath, List<Path> sources, boolean internalAsm) throws Exception {
     Files.createDirectories(output);
-    List<String> command = new ArrayList<>(List.of(java("javac"), "-encoding", "UTF-8", "-Xlint:all",
+    List<String> command = new ArrayList<>(List.of(java("javac"), "-J-Xmx1g", "-encoding", "UTF-8", "-Xlint:all",
         "-Werror", "-d", output.toString()));
     if (internalAsm)
       command.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".tree=ALL-UNNAMED"));

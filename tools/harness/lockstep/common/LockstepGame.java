@@ -44,6 +44,12 @@ interface LockstepGame {
    */
   void connect(LockstepConnection connection, boolean op);
 
+  /**
+   * Version 2: the world inputs use, ignite and break act through this connection's
+   * EntityPlayerMP and its ItemInWorldManager (false while it is not logged in).
+   */
+  void actor(LockstepConnection connection);
+
   /** The connection's EntityPlayerMP, or null before login. */
   PlayerView player(LockstepConnection connection);
 

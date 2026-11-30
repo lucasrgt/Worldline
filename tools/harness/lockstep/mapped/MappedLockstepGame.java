@@ -48,6 +48,7 @@ final class MappedLockstepGame implements LockstepGame {
   private LockstepScript script;
   private int ticks;
   private final Map<LockstepConnection, MappedLockstepConnection> connections = new HashMap<>();
+  private LockstepConnection actorConnection;
 
   @Override
   public void create(LockstepScript script, File directory) {
@@ -94,10 +95,18 @@ final class MappedLockstepGame implements LockstepGame {
     server.entityTracker[0] = new EntityTracker(server, 0);
     server.entityTracker[1] = new EntityTracker(server, -1);
     server.worldMngr = new WorldServer[2];
-    SaveOldDir save = new SaveOldDir(directory, "world", true);
+    String level = server.propertyManagerObj.getStringProperty("level-name", "world");
+    String seedText = server.propertyManagerObj.getStringProperty("level-seed", "");
+    long seed;
+    try {
+      seed = Long.parseLong(seedText);
+    } catch (NumberFormatException error) {
+      seed = seedText.hashCode();
+    }
+    SaveOldDir save = new SaveOldDir(directory, level, true);
     for (int index = 0; index < 2; index++) {
-      server.worldMngr[index] = index == 0 ? new WorldServer(server, save, "world", 0, script.seed)
-          : new WorldServerMulti(server, save, "world", -1, script.seed, server.worldMngr[0]);
+      server.worldMngr[index] = index == 0 ? new WorldServer(server, save, level, 0, seed)
+          : new WorldServerMulti(server, save, level, -1, seed, server.worldMngr[0]);
       server.worldMngr[index].addWorldAccess(new WorldManager(server, server.worldMngr[index]));
       boolean monsters = server.propertyManagerObj.getBooleanProperty("spawn-monsters", true);
       server.worldMngr[index].difficultySetting = monsters ? 1 : 0;
@@ -326,18 +335,27 @@ final class MappedLockstepGame implements LockstepGame {
   }
 
   @Override
+  public void actor(LockstepConnection connection) {
+    actorConnection = connection;
+  }
+
+  @Override
   public boolean use(int x, int y, int z, int side, int item, int count, int damage) {
-    EntityPlayerMP player = actor();
+    EntityPlayerMP player = actorConnection == null ? actor() : playerOf(actorConnection);
+    if (player == null)
+      return false;
     ItemStack stack = new ItemStack(item, count, damage);
+    ItemStack held = player.inventory.mainInventory[player.inventory.currentItem];
     player.inventory.mainInventory[player.inventory.currentItem] = stack;
-    boolean used = player.itemInWorldManager.activeBlockOrUseItem(player, world, stack, x, y, z, side);
-    player.inventory.mainInventory[player.inventory.currentItem] = null;
+    boolean used = player.itemInWorldManager.activeBlockOrUseItem(player, player.worldObj, stack, x, y, z, side);
+    player.inventory.mainInventory[player.inventory.currentItem] = held;
     return used;
   }
 
   @Override
   public boolean dig(int x, int y, int z) {
-    return actor().itemInWorldManager.func_325_c(x, y, z);
+    EntityPlayerMP player = actorConnection == null ? actor() : playerOf(actorConnection);
+    return player != null && player.itemInWorldManager.func_325_c(x, y, z);
   }
 
   @Override
