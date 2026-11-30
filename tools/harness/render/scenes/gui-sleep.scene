@@ -1,0 +1,25 @@
+render-scene 1
+name gui-sleep
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 15000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen sleep
+health 20
+air 300
+sleep 0 64 0 45
+chat-msg Sleeping through the night...
+
+# Bed at player position (head at 0,64,0) inside a wooden shelter
+fill -3 63 -2 3 63 4 5 0
+block 0 64 -1 26 0
+block 0 64 0 26 8
+block -2 64 2 50 5
+block 2 64 2 50 5
