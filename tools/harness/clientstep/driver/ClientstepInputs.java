@@ -58,7 +58,7 @@ final class ClientstepInputs {
       case "kill":
         int killed = 0;
         double range = Double.parseDouble(op[1]);
-        for (Object value : world.loadedEntityList) {
+        for (Object value : world.loadedEntityList.toArray()) {
           Entity target = (Entity) value;
           if (target != player && target.getDistanceSqToEntity(player) <= range * range && !target.isDead) {
             target.setEntityDead();
