@@ -1,0 +1,127 @@
+client-script 1
+# Coverage (trace 3): every mob AI & animation state (Chicken wings/glide/egg, Cow milk, Sheep dye/shear, Squid swim/suffocate, Spider climb/pounce, Creeper fuse/block-cancel/kill/explode, Skeleton bow & daylight burn, Zombie melee & daylight burn).
+seed 17320110905
+world flat
+render frames
+trace 3
+rand-seed 541
+dist-seed 542
+math-seed 543
+entity-seed 544
+container-seed 545
+display-seed 546
+difficulty 2
+ticks 680
+digest-every 100
+entity-radius 24
+# Phase 1: Chicken gliding/flapping (wing/dest/wspd), walking, laying egg (egg op), hurt & death.
+@ 0 fill -10 23 -10 10 23 10 2 0
+@ 0 fill -10 24 -10 10 34 10 0 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 15
+@ 0 give 0 276 1 0                     # diamond sword
+@ 0 give 1 325 1 0                     # empty bucket
+@ 0 give 2 351 4 1                     # red dye
+@ 0 give 3 359 1 0                     # shears
+@ 0 spawn Chicken 0 32 3               # glides & flaps down
+@ 45 egg 2                             # lays egg (mob.chickenplop + egg drop + timer reset)
+@ 65 tp 0.5 24 1.5
+@ 65 look 0 35
+@ 68 mouse 0 down                      # kill chicken
+@ 69 mouse 0 up
+# Phase 2: Cow milking (empty hand + bucket -> milk bucket) and Sheep dyeing + shearing + punch.
+@ 85 kill 24
+@ 85 fill -2 24 1 2 25 4 0 0
+@ 85 fill -2 24 4 2 25 4 85 0
+@ 85 fill -2 24 1 -2 25 4 85 0
+@ 85 fill 2 24 1 2 25 4 85 0
+@ 85 tp 0.5 24 0.5
+@ 85 look 0 18
+@ 85 spawn Cow 0 24 2
+@ 85 key h5 down                       # right-click cow with empty hand (non-bucket branch!)
+@ 86 key h5 up
+@ 88 mouse 1 down
+@ 89 mouse 1 up
+@ 91 key h2 down                       # right-click cow with empty bucket -> milk bucket (335)!
+@ 92 key h2 up
+@ 94 mouse 1 down
+@ 95 mouse 1 up
+@ 98 key h1 down
+@ 99 key h1 up
+@ 101 mouse 0 down
+@ 102 mouse 0 up
+@ 112 kill 24
+@ 112 spawn Sheep 0 24 2
+@ 112 key h3 down                      # red dye
+@ 113 key h3 up
+@ 116 mouse 1 down                     # dye sheep
+@ 117 mouse 1 up
+@ 120 key h4 down                      # shears
+@ 121 key h4 up
+@ 124 mouse 1 down                     # shear sheep -> sheared=1
+@ 125 mouse 1 up
+@ 132 spawn Sheep 0 24 3
+@ 136 key h1 down
+@ 137 key h1 up
+@ 140 mouse 0 down
+@ 141 mouse 0 up
+# Phase 3: Squid swimming (spitch/syaw/tent), then drained to flop & suffocate.
+@ 155 kill 24
+@ 155 fill -3 24 1 3 26 5 0 0
+@ 155 fill -2 20 2 2 23 6 9 0
+@ 155 tp 0.5 24 0.5
+@ 155 look 0 35
+@ 156 spawn Squid 0 21 4
+@ 205 fill -2 20 2 2 23 6 0 0
+@ 205 fill -2 19 2 2 19 6 1 0
+# Phase 4: Spider wall climbing (climb=1:1) and pouncing at night.
+@ 260 kill 24
+@ 260 fill -8 23 -8 8 23 8 1 0
+@ 260 fill -8 24 -8 8 31 8 0 0
+@ 260 time 18000
+@ 260 fill -2 24 2 2 26 2 1 0
+@ 260 fill -2 24 1 2 26 1 1 0
+@ 260 tp 0.5 27 1.5
+@ 260 look 0 35
+@ 260 health 20
+@ 262 spawn Spider 0 24 4
+@ 345 health 20
+@ 350 mouse 0 down
+@ 351 mouse 0 up
+@ 360 mouse 0 down
+@ 361 mouse 0 up
+# Phase 5: Creeper #1 fuse start -> blocked by stone wall (attackBlockedEntity!) -> killed by sword (onDeath!); Creeper #2 fuse -> explode!
+@ 375 kill 24
+@ 375 fill -8 24 -8 8 30 8 0 0
+@ 375 tp 0.5 24 0.5
+@ 375 look 0 12
+@ 375 health 20
+@ 376 spawn Creeper 0 24 2             # starts igniting (fuse 0..12)
+@ 390 fill -2 24 1 2 26 1 1 0          # wall directly between player & igniting Creeper -> attackBlockedEntity!
+@ 405 fill -2 24 1 2 26 1 0 0          # clear wall and slay Creeper #1 -> EntityCreeper.onDeath!
+@ 408 mouse 0 down
+@ 409 mouse 0 up
+@ 416 mouse 0 down
+@ 417 mouse 0 up
+@ 424 mouse 0 down
+@ 425 mouse 0 up
+@ 435 spawn Creeper 0 24 2             # Creeper #2 ignites to 30 and explodes!
+@ 435 health 20
+# Phase 6: Skeleton bow shooting + Zombie melee in shade, then daylight burning at noon!
+@ 495 kill 24
+@ 495 fill -6 23 -6 6 23 6 1 0
+@ 495 fill -6 24 -6 6 28 6 0 0
+@ 495 fill -5 24 -5 5 26 -5 1 0
+@ 495 fill -5 24 5 5 26 5 1 0
+@ 495 fill -5 24 -5 -5 26 5 1 0
+@ 495 fill 5 24 -5 5 26 5 1 0
+@ 495 fill -5 27 -5 5 27 5 1 0
+@ 495 time 6000
+@ 495 tp 0.5 24 -3.5
+@ 495 look 0 10
+@ 495 health 20
+@ 496 spawn Skeleton 0 24 3
+@ 496 spawn Zombie 2 24 3
+@ 560 health 20
+@ 565 fill -5 27 -5 5 27 5 0 0         # remove roof at midday -> both Skeleton & Zombie burn in daylight!
+@ 620 health 20

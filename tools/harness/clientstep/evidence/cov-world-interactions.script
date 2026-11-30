@@ -1,0 +1,190 @@
+client-script 1
+# Coverage (trace 3): double chests, ladders on 4 walls, fishing rod (water & mob hook), fire spread & rain extinguish, eggs/snowballs hitting mobs/walls, crops/farmland/bonemeal/trample, paintings on 4 walls.
+seed 17320110906
+world flat
+render frames
+trace 3
+rand-seed 551
+dist-seed 552
+math-seed 553
+entity-seed 554
+container-seed 555
+display-seed 556
+difficulty 1
+ticks 640
+digest-every 100
+entity-radius 24
+# Phase 1: Double chest (InventoryLargeChest), 3rd-chest rejection, blocked lid above chest, ladders on 4 walls + climbing.
+@ 0 fill -10 23 -10 10 23 10 1 0
+@ 0 fill -10 24 -10 10 31 10 0 0
+# Background wheat plot at (-9..-4, 23..24, -9..-4) receives random ticks throughout the run (BlockCrops.updateTick + getGrowthRate!).
+@ 0 fill -9 23 -9 -4 23 -4 60 7
+@ 0 fill -9 24 -9 -4 24 -4 59 0
+@ 0 set -7 23 -7 9 0
+@ 0 set -6 23 -6 60 0
+@ 0 tp 0.5 24 0.5
+@ 0 give 0 54 8 0                      # chests
+@ 0 give 1 65 8 0                      # ladders
+@ 0 give 2 346 1 0                     # fishing rod
+@ 0 give 3 344 16 0                    # eggs
+@ 0 give 4 332 16 0                    # snowballs
+@ 0 give 5 259 1 0                     # flint & steel
+@ 0 give 6 293 1 0                     # diamond hoe
+@ 0 give 7 295 8 0                     # wheat seeds
+@ 0 give 8 351 16 15                   # bonemeal (351:15)
+@ 0 set 0 24 2 54 0                    # chest #1
+@ 0 look -26 38                        # place chest #2 at (1,24,2) -> double chest!
+@ 2 mouse 1 down
+@ 3 mouse 1 up
+@ 6 look -45 45                        # try placing 3rd chest at (2,24,2) -> blocked by BlockChest.canPlaceBlockAt!
+@ 8 mouse 1 down
+@ 9 mouse 1 up
+@ 12 look 0 30                         # open double chest (InventoryLargeChest)!
+@ 14 mouse 1 down
+@ 15 mouse 1 up
+@ 18 slot 81 0                         # move item from hotbar into double chest
+@ 20 slot 0 0
+@ 22 slot 0 1                          # split stack in double chest (InventoryLargeChest.decrStackSize)
+@ 24 slot 30 0                         # place in lower half of double chest!
+@ 26 key escape down
+@ 27 key escape up
+@ 30 set 0 25 2 1 0                    # block top of chest with stone -> open refused!
+@ 32 mouse 1 down
+@ 33 mouse 1 up
+# Place ladders (65) on all 4 walls of stone blocks, climb one, break support behind another.
+@ 40 fill -4 24 -4 4 28 4 0 0
+@ 40 fill 0 24 2 0 27 2 1 0            # 4-high pillar +Z
+@ 40 set 0 25 -2 1 0
+@ 40 set 2 25 0 1 0
+@ 40 set -2 25 0 1 0
+@ 40 key h2 down                       # select ladders (65)
+@ 41 key h2 up
+@ 42 look 0 0
+@ 44 mouse 1 down                      # ladder on -Z face
+@ 45 mouse 1 up
+@ 47 look 180 0
+@ 49 mouse 1 down                      # ladder on +Z face
+@ 50 mouse 1 up
+@ 52 look -90 0
+@ 54 mouse 1 down                      # ladder on -X face
+@ 55 mouse 1 up
+@ 57 look 90 0
+@ 59 mouse 1 down                      # ladder on +X face
+@ 60 mouse 1 up
+@ 62 set -2 25 0 0 0                   # break support behind ladder -> drops!
+# Phase 2: Fishing rod (346): cast into water pool & reel in, then hook a Pig & reel it in!
+@ 70 fill -6 24 -6 6 28 6 0 0
+@ 70 fill -2 22 2 2 23 6 9 0           # water pool z=2..6
+@ 70 tp 0.5 24 0.5
+@ 70 look 0 15
+@ 70 key h3 down                       # fishing rod (346)
+@ 71 key h3 up
+@ 73 mouse 1 down                      # cast bobber into water
+@ 74 mouse 1 up
+@ 115 mouse 1 down                     # reel back in from water
+@ 116 mouse 1 up
+@ 120 fill -2 22 2 2 23 6 1 0          # solid floor for hooking a Pig
+@ 120 spawn Pig 0 24 3
+@ 120 look 0 16
+@ 123 mouse 1 down                     # cast bobber directly into Pig -> hooks entity!
+@ 124 mouse 1 up
+@ 140 mouse 1 down                     # reel hooked Pig toward player!
+@ 141 mouse 1 up
+# Phase 3: Eggs (344) and snowballs (332) thrown at mob (Cow) and stone wall (hatching chicken & mob damage/particles).
+@ 155 kill 24
+@ 155 fill -2 24 4 2 26 4 1 0          # backstop wall
+@ 155 spawn Cow 0 24 3
+@ 155 look 0 12
+@ 155 key h4 down                      # eggs (344)
+@ 156 key h4 up
+@ 158 mouse 1 down
+@ 159 mouse 1 up
+@ 162 mouse 1 down
+@ 163 mouse 1 up
+@ 166 mouse 1 down
+@ 167 mouse 1 up
+@ 170 mouse 1 down
+@ 171 mouse 1 up
+@ 174 mouse 1 down
+@ 175 mouse 1 up
+@ 178 mouse 1 down
+@ 179 mouse 1 up
+@ 182 mouse 1 down
+@ 183 mouse 1 up
+@ 186 mouse 1 down
+@ 187 mouse 1 up
+@ 190 key h5 down                      # snowballs (332)
+@ 191 key h5 up
+@ 193 mouse 1 down                     # snowball hits Cow!
+@ 194 mouse 1 up
+@ 197 look 0 -5                        # snowball hits stone wall!
+@ 199 mouse 1 down
+@ 200 mouse 1 up
+# Phase 4: Fire spread across wool/wood/leaves + rain extinguishing fire (BlockFire).
+@ 215 kill 24
+@ 215 fill -6 24 -6 6 28 6 0 0
+@ 215 fill -2 24 2 2 24 6 35 0         # wool carpet
+@ 215 fill -2 25 4 2 25 5 5 0          # wooden planks
+@ 215 fill -1 26 4 1 26 5 18 0         # leaves
+@ 215 tp 0.5 24 0.5
+@ 215 look 0 28
+@ 215 key h6 down                      # flint & steel (259)
+@ 216 key h6 up
+@ 218 mouse 1 down                     # ignite wool -> fire spreads across wool, planks, leaves!
+@ 219 mouse 1 up
+@ 295 weather rain 200                 # rain extinguishes fire!
+@ 340 weather clear 12000
+# Phase 5: Farmland, crops, bonemeal (wheat, sapling, grass -> tallgrass/flowers), trampling farmland!
+@ 350 fill -6 24 -6 6 30 6 0 0
+@ 350 fill -3 23 1 3 23 5 2 0          # grass patch
+@ 350 set 2 23 2 9 0                   # water hydrates farmland
+@ 350 set -2 24 2 6 0                  # sapling to bonemeal into tree!
+@ 350 tp 0.5 24 0.5
+@ 350 look 0 42
+@ 350 key h7 down                      # diamond hoe (293)
+@ 351 key h7 up
+@ 353 mouse 1 down                     # till grass -> farmland (60)
+@ 354 mouse 1 up
+@ 357 key h8 down                      # wheat seeds (295)
+@ 358 key h8 up
+@ 360 mouse 1 down                     # plant wheat crop (59)
+@ 361 mouse 1 up
+@ 364 key h9 down                      # bonemeal (351:15)
+@ 365 key h9 up
+@ 367 mouse 1 down                     # bonemeal wheat -> full-grown meta 7!
+@ 368 mouse 1 up
+@ 371 look 42 35                       # aim at sapling (-2,24,2)
+@ 373 mouse 1 down                     # bonemeal sapling -> WorldGenTrees!
+@ 374 mouse 1 up
+@ 378 look -45 45                      # aim at grass block (2,23,1)
+@ 380 mouse 1 down                     # bonemeal grass -> tall grass & flowers!
+@ 381 mouse 1 up
+@ 385 tp 0.5 25.5 2.5                  # jump onto farmland -> tramples farmland & breaks wheat!
+@ 385 look 0 30
+# Phase 6: Paintings (321) placed on all 4 wall faces + broken!
+@ 420 fill -6 24 -6 6 31 6 0 0
+@ 420 fill -2 24 2 2 27 2 1 0          # +Z wall
+@ 420 fill -2 24 -2 2 27 -2 1 0        # -Z wall
+@ 420 fill 2 24 -2 2 27 2 1 0          # +X wall
+@ 420 fill -2 24 -2 -2 27 2 1 0        # -X wall
+@ 420 tp 0.5 24 0.5
+@ 420 give 0 321 8 0                   # paintings
+@ 420 key h1 down
+@ 421 key h1 up
+@ 423 look 0 0                         # place painting on -Z face
+@ 425 mouse 1 down
+@ 426 mouse 1 up
+@ 429 look 180 0                       # place painting on +Z face
+@ 431 mouse 1 down
+@ 432 mouse 1 up
+@ 435 look -90 0                       # place painting on -X face
+@ 437 mouse 1 down
+@ 438 mouse 1 up
+@ 441 look 90 0                        # place painting on +X face
+@ 443 mouse 1 down
+@ 444 mouse 1 up
+@ 448 mouse 0 down                     # punch painting to break & drop!
+@ 449 mouse 0 up
+@ 452 look 0 0
+@ 454 mouse 0 down
+@ 455 mouse 0 up

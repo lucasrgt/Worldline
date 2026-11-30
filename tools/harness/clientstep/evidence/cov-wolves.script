@@ -1,0 +1,117 @@
+client-script 1
+# Coverage (trace 3): wolves begging/head-tilt, taming, sit/stand, follow/teleport, healing/tail, wet shaking, arrow/mob damage, angry pack, hunting sheep.
+seed 17320110902
+world flat
+render frames
+trace 3
+rand-seed 511
+dist-seed 512
+math-seed 513
+entity-seed 514
+container-seed 515
+display-seed 516
+difficulty 2
+ticks 680
+digest-every 100
+entity-radius 24
+# Phase 1: Untamed wolf begging (head tilt with bone), then taming with bones (hearts/smoke, tame=1, sit=1, whp=20).
+@ 0 fill -16 23 -16 16 23 16 2 0
+@ 0 fill -16 24 -16 16 32 16 0 0
+@ 0 fill -2 24 1 2 25 1 85 0
+@ 0 fill -2 24 4 2 25 4 85 0
+@ 0 fill -2 24 1 -2 25 4 85 0
+@ 0 fill 2 24 1 2 25 4 85 0
+@ 0 set 0 24 1 0 0
+@ 0 set 0 25 1 0 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 22
+@ 0 give 0 352 16 0                    # bones -> wolf tilts head with interest
+@ 0 give 1 319 8 0                     # raw porkchop
+@ 0 give 2 320 4 0                     # cooked porkchop
+@ 0 give 3 261 1 0                     # bow
+@ 0 give 4 262 16 0                    # arrows
+@ 0 spawn Wolf 0 24 2
+@ 20 mouse 1 down                      # feed bones until tamed
+@ 21 mouse 1 up
+@ 24 mouse 1 down
+@ 25 mouse 1 up
+@ 28 mouse 1 down
+@ 29 mouse 1 up
+@ 32 mouse 1 down
+@ 33 mouse 1 up
+@ 36 mouse 1 down
+@ 37 mouse 1 up
+@ 40 mouse 1 down
+@ 41 mouse 1 up
+# Phase 2: Full-health pork click (no-heal branch), sit/stand toggle, hurt -> tail drops, raw + cooked pork heal -> tail rises!
+@ 46 key h2 down                       # raw pork while full HP (20) -> toggles sit instead of healing!
+@ 47 key h2 up
+@ 49 mouse 1 down
+@ 50 mouse 1 up
+@ 53 key h6 down                       # empty hand -> sit/stand toggle
+@ 54 key h6 up
+@ 56 mouse 1 down
+@ 57 mouse 1 up
+@ 62 mouse 0 down                      # punch tamed wolf -> whp drops, tail lowers, stands up
+@ 63 mouse 0 up
+@ 70 mouse 0 down
+@ 71 mouse 0 up
+@ 76 key h2 down                       # raw pork heals +3 HP -> tail rises
+@ 77 key h2 up
+@ 80 mouse 1 down
+@ 81 mouse 1 up
+@ 86 key h3 down                       # cooked pork heals +8 HP -> tail rises
+@ 87 key h3 up
+@ 90 mouse 1 down
+@ 91 mouse 1 up
+# Phase 3: Wet wolf shaking animation! Stand wolf in shallow water inside small dry-edged pen, then drain so !hasPath && onGround -> timeWolfIsShaking 0..2.0!
+@ 98 fill -1 24 1 1 24 3 9 0           # fill pen with water -> wolf isWet=1 -> isWolfShaking=1 (shake=1:0)
+@ 112 fill -1 24 1 1 24 3 0 0          # drain water -> wolf stands still on dry grass -> field_25052_g=1, timeWolfIsShaking 0..2.0 -> mob.wolf.shake + splash!
+# Wait 55 ticks for full 40-tick shake cycle to complete cleanly!
+# Phase 4: Remove pen, make tamed wolf follow owner (> 5 blocks) and teleport (> 12 blocks)!
+@ 175 fill -2 24 1 2 25 4 0 0
+@ 175 tp 0.5 24 -7.5
+@ 175 look 0 0
+@ 230 tp 0.5 24 14.5                   # > 12 blocks -> teleports near owner!
+@ 230 look 180 0
+# Phase 5: Tamed wolf defends owner against Skeleton (arrow damage branch) and Zombie (halved mob damage branch)!
+@ 275 fill -6 24 8 6 27 8 1 0
+@ 275 fill -6 24 16 6 27 16 1 0
+@ 275 fill -6 24 8 -6 27 16 1 0
+@ 275 fill 6 24 8 6 27 16 1 0
+@ 275 fill -6 28 8 6 28 16 1 0
+@ 275 tp 0.5 24 12.5
+@ 275 look 0 10
+@ 275 give 0 267 1 0
+@ 275 key h1 down
+@ 276 key h1 up
+@ 277 spawn Skeleton 0 24 14
+@ 283 mouse 0 down
+@ 284 mouse 0 up
+@ 345 spawn Zombie 2 24 14
+@ 415 kill 24
+# Phase 6: Angry untamed wolf pack (one shot by player bow arrow -> EntityArrow owner branch! + second alerted) + untamed wolf hunting sheep!
+@ 425 fill -16 24 -16 16 30 16 0 0
+@ 425 fill -6 24 -6 6 26 -6 85 0
+@ 425 fill -6 24 6 6 26 6 85 0
+@ 425 fill -6 24 -6 -6 26 6 85 0
+@ 425 fill 6 24 -6 6 26 6 85 0
+@ 425 tp 0.5 24 -3.5
+@ 425 look 0 12
+@ 425 health 20
+@ 425 key h4 down                      # select bow (261)
+@ 426 key h4 up
+@ 427 spawn Wolf 0 24 0                # wolf A
+@ 427 spawn Wolf 2 24 1                # wolf B (alerted by arrow hit on wolf A!)
+@ 431 mouse 1 down                     # shoot arrow at wolf A -> EntityArrow branch in attackEntityFrom -> angry pack attacks & pounces!
+@ 432 mouse 1 up
+@ 445 health 20
+@ 510 kill 24
+# Untamed wolf hunting nearby sheep!
+@ 515 tp 0.5 24 -4.5
+@ 515 look 0 10
+@ 515 spawn Wolf 0 24 0
+@ 515 spawn Sheep 0 24 3
+@ 515 spawn Sheep 2 24 2
+@ 515 spawn Sheep -2 24 2
+@ 515 spawn Sheep 0 24 -2
