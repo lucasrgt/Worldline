@@ -96,7 +96,7 @@ from StationAPI and its nested dependencies, not from Fabric Loader, Knot, or by
 
 | Check | `stationapi` (9 frozen cases) | `ornithe` (12 frozen cases) | Root cause |
 | --- | --- | --- | --- |
-| Exact vanilla trace match | 2 / 9 (`world-only`, `generated-inputs`) | **12 / 12** (all twelve vanilla cases) | Pure Ornithe injects no extra worlds, packets, chunk formats, or gameplay mixins |
+| Exact vanilla trace match | 2 / 9 (`world-only`, `generated-inputs`) | **19 / 19** (all nineteen vanilla cases) | Pure Ornithe injects no extra worlds, packets, chunk formats, or gameplay mixins |
 | Masked packet-only differences (`neutral.difference`) | 2 / 9 (`generated-17320110800`, `generated-17320110801`, masked on `pk`) | **0 / 12** | StationAPI sends 0xFE managed packets at player login (`stationapi:0`, `:12`, `:15`) |
 | Simulation divergences (`neutral.divergence`) | 5 / 9: `nether`, `generated-17320110802`, `generated-17320110803` (tick 0), `generated-17320110804` (tick 3), `players-actions` (tick 84) | **0 / 12** | Four diverge because StationAPI registers dimension 1 (the sky), whose preload and ticking draw from shared `Math.random()` and `Entity.nextEntityID`; `players-actions` diverges on 2x2 crafting (cause open) |
 | Missing new vanilla cases | 3 (`arrow-explosion`, `block-physics`, `mushroom-spread` added after `stationapi` was frozen) | 0 | `ornithe` was frozen against the current 12-case vanilla suite |
@@ -115,7 +115,7 @@ from StationAPI and its nested dependencies, not from Fabric Loader, Knot, or by
 
 ## 7. Foundation for validating StationAPI's move to Ornithe
 
-Because `ornithe` matches vanilla byte-for-byte on all twelve `server-simulation` cases with zero
+Because `ornithe` matches vanilla byte-for-byte on all nineteen `server-simulation` cases with zero
 loader workarounds, it separates **loader/mapping neutrality** from **API-layer behavior**:
 
 1. Any future `ornithe+stationapi` variant plugs into the same `ServerLockstepKnot` pipeline by

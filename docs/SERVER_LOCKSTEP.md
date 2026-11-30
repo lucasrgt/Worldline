@@ -583,7 +583,7 @@ via `loader.jvm.1..2`), with no StationAPI headless agent and no `-XX:hashCode=2
 generates the intermediary twin directly from `calamus-intermediary-gen2-b1.7.3-v2.jar`
 (`serverOfficial` to `intermediary`).
 
-All twelve current vanilla `server-simulation` cases run two matching intermediary processes and
+All nineteen current vanilla `server-simulation` cases run two matching intermediary processes and
 equal the frozen vanilla traces byte-for-byte with zero neutral differences or divergences. Only
 six bootstrap hazards from `mixinextras-fabric-0.5.4.jar` (nested in `fabric-loader-0.19.3`) are
 met and listed in the PIN. For the full comparison with `stationapi` (Babric/Knot), see

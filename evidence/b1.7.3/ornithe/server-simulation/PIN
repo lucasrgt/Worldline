@@ -30,7 +30,7 @@ library.6=sponge-mixin-0.17.3@9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12
 mod.config.dir=-
 mod.config.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 build.reproducible=-
-inputs=the twelve vanilla server-simulation cases, unchanged
+inputs=the nineteen vanilla server-simulation cases, unchanged
 # Hazards the agent met (LockstepHazards): MixinExtras bootstrap classes nested in fabric-loader.
 hazard.1=com/llamalad7/mixinextras/injector/LateInjectionApplicatorExtension#postApply(Lorg/spongepowered/asm/mixin/transformer/ext/ITargetClassContext;)V hash-iteration:java/util/Map.values
 hazard.1.reason=MixinExtras extension nested in fabric-loader-0.19.3; runs only during mixin transformation with no mixins installed and never reaches simulation state
@@ -44,6 +44,6 @@ hazard.5=com/llamalad7/mixinextras/injector/wrapoperation/WrapOperationInjection
 hazard.5.reason=MixinExtras extension nested in fabric-loader-0.19.3; runs only during mixin transformation with no mixins installed and never reaches simulation state
 hazard.6=com/llamalad7/mixinextras/utils/MixinInternals#bakeInjectionInfoArray(Ljava/util/Map;)V hash-iteration:java/util/Map.values
 hazard.6.reason=MixinExtras extension nested in fabric-loader-0.19.3; runs only during mixin transformation with no mixins installed and never reaches simulation state
-evidence.sha256=5d9aa01b39a3e4e79dde87105c518d79686de44a031ea8ef4a997b54ad45e245
+evidence.sha256=ec82f9d1160198a7612be20d7c874e67ea77173cca671b3f192169efeb038c64
 divergence=0
 qualified.commit=329675dbe
