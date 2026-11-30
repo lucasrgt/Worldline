@@ -119,7 +119,7 @@ public final class DataDrivenCycle {
     String value = config.getProperty("child.timeout.seconds", "300").trim();
     try {
       int result = Integer.parseInt(value);
-      require(result >= 1 && result <= 3600, "invalid child.timeout.seconds");
+      require(result >= 1 && result <= 7200, "invalid child.timeout.seconds");
       return result;
     } catch (NumberFormatException error) {
       throw new IllegalStateException("invalid child.timeout.seconds", error);

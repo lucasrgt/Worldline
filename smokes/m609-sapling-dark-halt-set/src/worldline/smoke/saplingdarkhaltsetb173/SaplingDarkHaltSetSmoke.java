@@ -21,7 +21,7 @@ public final class SaplingDarkHaltSetSmoke {
     int cx = Integer.parseInt(a[5]), cz = Integer.parseInt(a[6]);
     int window = Integer.parseInt(a[7]), windows = Integer.parseInt(a[8]);
     SaplingDarkHaltSetArm.require(seed == 17320110707L && user.equals("SapDark609") && user.length() <= 16
-            && window >= 1 && window <= 1200 && windows >= 1 && windows <= 40,
+            && window >= 1 && window <= 1200 && windows >= 1 && windows <= 120,
         "sapling-dark-halt-set identity drift");
     Duration timeout = Duration.ofMinutes(20);
     B173DedicatedServer server = new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);

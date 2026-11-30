@@ -21,7 +21,7 @@ public final class GrassSpreadSetSmoke {
         windows = Integer.parseInt(a[8]);
     GrassSpreadSetArm.require(seed == 17320110707L && user.equals("GrassSprd566")
             && user.length() <= 16 && window >= 1 && window <= 1200 && windows >= 1
-            && windows <= 40,
+            && windows <= 120,
         "grass-spread-set identity drift");
     Duration timeout = Duration.ofMinutes(20);
     B173DedicatedServer server =
