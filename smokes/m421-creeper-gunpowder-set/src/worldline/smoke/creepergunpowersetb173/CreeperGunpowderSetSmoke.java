@@ -117,9 +117,10 @@ public final class CreeperGunpowderSetSmoke {
             "creeper Packet24 identity drift");
         kill(actor, creeper);
         far(actor, spawner.x() + 0.5D, spawner.y(), spawner.z() + 0.5D);
+        final B173WireClient liveActor = actor;
         powder = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             ()
-                -> actor.peekDroppedItem(GUNPOWDER),
+                -> liveActor.peekDroppedItem(GUNPOWDER),
             value -> value != null, "creeper gunpowder", 20);
       }
       require(powder.item().legacyId() == 289, "creeper Packet21 gunpowder id drift");

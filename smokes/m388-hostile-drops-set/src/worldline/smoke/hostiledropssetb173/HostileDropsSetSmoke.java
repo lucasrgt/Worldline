@@ -103,8 +103,9 @@ public final class HostileDropsSetSmoke {
             "skeleton Packet24 identity drift");
         kill(actor, skeleton);
         heal(actor);
+        final B173WireClient liveActor = actor;
         arrow = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
-            () -> actor.peekDroppedItem(ARROW), value -> value != null, "skeleton arrow drop", 20);
+            () -> liveActor.peekDroppedItem(ARROW), value -> value != null, "skeleton arrow drop", 20);
       }
       heal(actor);
       go(actor, first);
@@ -117,9 +118,10 @@ public final class HostileDropsSetSmoke {
                 && zombie.legacyType() != 90,
             "zombie Packet24 identity drift");
         kill(actor, zombie);
+        final B173WireClient liveActor = actor;
         feather = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             ()
-                -> actor.peekDroppedItem(FEATHER),
+                -> liveActor.peekDroppedItem(FEATHER),
             value -> value != null, "zombie feather drop", 20);
       }
       require(feather.item().legacyId() == 288 && arrow.item().legacyId() == 262,

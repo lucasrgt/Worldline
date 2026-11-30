@@ -90,9 +90,10 @@ public final class SheepShearedPersistenceSmoke {
       shear(actor, red);
       require(B173SheepStateAccess.awaitMetadata(actor, red.entityId(), 30) == 30,
           "red sheep sheared metadata absent");
+      final B173WireClient liveActor = actor;
       RemoteDroppedItem after = worldline.test.WorldlineSmokeAwait.awaitEntity(actor,
           ()
-              -> actor.peekDroppedItem(RED_WOOL),
+              -> liveActor.peekDroppedItem(RED_WOOL),
           value
           -> value != null && (before == null || value.entityId() != before.entityId()),
           "initial red wool", 10);
@@ -147,9 +148,10 @@ public final class SheepShearedPersistenceSmoke {
       shear(actor, red);
       require(B173SheepStateAccess.awaitMetadata(actor, red.entityId(), 30) == 30,
           "mutated sheep did not shear");
+      final B173WireClient liveActor = actor;
       RemoteDroppedItem after = worldline.test.WorldlineSmokeAwait.awaitEntity(actor,
           ()
-              -> actor.peekDroppedItem(RED_WOOL),
+              -> liveActor.peekDroppedItem(RED_WOOL),
           value
           -> value != null && (before == null || value.entityId() != before.entityId()),
           "mutated red wool", 10);

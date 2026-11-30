@@ -113,8 +113,9 @@ public final class MonsterBedInterruptSetSmoke {
       require(zombie.legacyType() == 54 && zombie.entityId() != actor.state().entityId()
               && zombie.legacyType() != 90,
           "zombie Packet24 identity drift");
-      worldline.test.WorldlineSmokeAwait.awaitWorld(actor, view -> {
-        if (actor.health() == 0)
+      final B173WireClient liveActor = actor;
+      worldline.test.WorldlineSmokeAwait.awaitWorld(liveActor, view -> {
+        if (liveActor.health() == 0)
           throw new IllegalStateException("actor died before bed leave");
         return view.blockAt(head.x(), head.y(), head.z()).equals(new BlockState(26, 8));
       }, "monster bed interrupt", 1200);

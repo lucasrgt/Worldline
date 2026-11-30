@@ -126,8 +126,9 @@ public final class SkeletonBoneSetSmoke {
                 && skeleton.legacyType() != 90,
             "skeleton Packet24 identity drift");
         kill(actor, skeleton, top);
+        final B173WireClient liveActor = actor;
         bone = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
-            () -> actor.peekDroppedItem(BONE), value -> value != null, "skeleton bone drop", 20);
+            () -> liveActor.peekDroppedItem(BONE), value -> value != null, "skeleton bone drop", 20);
       }
       require(bone.item().legacyId() == 352 && bone.item().legacyId() != 262,
           "skeleton Packet21 bone id drift");

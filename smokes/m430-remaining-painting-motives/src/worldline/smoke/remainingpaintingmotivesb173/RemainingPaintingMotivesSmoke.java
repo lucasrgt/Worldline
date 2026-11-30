@@ -43,25 +43,25 @@ public final class RemainingPaintingMotivesSmoke {
       actor.selectHeldSlot(0);
       while (
           water(initial.blockAt(local(top.x(), cx), top.y() + 1, local(top.z(), cz)).legacyId())) {
-        top = place(actor, top, BlockFace.UP);
+        top = place(actor, top, BlockFace.UP, 1);
         walk = top;
         actor.moveAndObserve(0D, 1D, 0D, 1);
         require(++column <= 15, "water column exceeded remaining-painting-motives fixture");
       }
       for (int lift = 0; lift < 8; lift++) {
-        top = place(actor, top, BlockFace.UP);
+        top = place(actor, top, BlockFace.UP, 1);
         walk = top;
         actor.moveAndObserve(0D, 1D, 0D, 1);
         column++;
       }
       BlockPosition[][] wall42 = wall(actor, walk, 4, 2);
       for (int step = 0; step < 4; step++) {
-        walk = place(actor, walk, BlockFace.SOUTH);
+        walk = place(actor, walk, BlockFace.SOUTH, 1);
         actor.moveAndObserve(0D, 0D, 1D, 1);
       }
       BlockPosition[][] wall43 = wall(actor, walk, 4, 3);
       for (int step = 0; step < 4; step++) {
-        walk = place(actor, walk, BlockFace.SOUTH);
+        walk = place(actor, walk, BlockFace.SOUTH, 1);
         actor.moveAndObserve(0D, 0D, 1D, 1);
       }
       BlockPosition[][] wall44 = wall(actor, walk, 4, 4);
@@ -116,18 +116,18 @@ public final class RemainingPaintingMotivesSmoke {
   }
   private static BlockPosition[][] wall(B173WireClient a, BlockPosition walk, int w, int h)
       throws Exception {
-    return panel(a, place(a, place(a, walk, BlockFace.EAST), BlockFace.UP), BlockFace.SOUTH, w, h);
+    return panel(a, place(a, place(a, walk, BlockFace.EAST, 1), BlockFace.UP, 1), BlockFace.SOUTH, w, h);
   }
   private static BlockPosition[][] panel(
       B173WireClient a, BlockPosition first, BlockFace across, int w, int h) throws Exception {
     BlockPosition[][] cells = new BlockPosition[h][w];
     cells[0][0] = first;
     for (int x = 1; x < w; x++)
-      cells[0][x] = place(a, cells[0][x - 1], across);
+      cells[0][x] = place(a, cells[0][x - 1], across, 1);
     for (int y = 1; y < h; y++) {
-      cells[y][0] = place(a, cells[y - 1][0], BlockFace.UP);
+      cells[y][0] = place(a, cells[y - 1][0], BlockFace.UP, 1);
       for (int x = 1; x < w; x++)
-        cells[y][x] = place(a, cells[y][x - 1], across);
+        cells[y][x] = place(a, cells[y][x - 1], across, 1);
     }
     return cells;
   }

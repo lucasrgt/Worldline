@@ -99,8 +99,9 @@ public final class SpiderStringSetSmoke {
                 && spider.legacyType() != 90,
             "spider Packet24 identity drift");
         kill(actor, spider);
+        final B173WireClient liveActor = actor;
         silk = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
-            () -> actor.peekDroppedItem(STRING), value -> value != null, "spider string drop", 20);
+            () -> liveActor.peekDroppedItem(STRING), value -> value != null, "spider string drop", 20);
       }
       require(silk.item().legacyId() == 287, "spider Packet21 string id drift");
       step(actor, top.x() + 0.5D, top.y() + 1.0D, top.z() + 0.5D);
