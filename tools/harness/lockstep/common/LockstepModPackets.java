@@ -8,9 +8,9 @@ import java.util.List;
  * {@code k <client> <id hex> <channel> <bytes> <hash>}, where bytes counts the whole wire packet
  * (id byte included) and hash is the first 16 hex digits of its SHA-256. The channel names the
  * loader's addressing: {@code modloadermp:<modId>/<packetType>} for ModLoaderMP's Packet230ModLoader
- * (0xE6, whose payload starts with those two ints), {@code stationapi:<identifier>} for StationAPI's
- * MessagePacket (0xFE, whose payload starts with its identifier as a Beta string: a short length and
- * that many UTF-16 chars), otherwise {@code -}.
+ * (0xE6, whose payload starts with those two ints), {@code stationapi:<type>} for StationAPI's
+ * managed packets (0xFE, see {@link #stationApi}) with {@code /<identifier>} for a MessagePacket,
+ * otherwise {@code -}.
  */
 final class LockstepModPackets {
   /** Ids of Packet.addIdClassMapping in the official server JAR's Packet static initializer. */
@@ -26,18 +26,25 @@ final class LockstepModPackets {
   private LockstepModPackets() {
   }
 
-  /** The identifier of a StationAPI MessagePacket, or {@code -} when the bytes do not hold one. */
+  /**
+   * StationAPI's managed packets share id 0xFE: an int raw id of the packet type in StationAPI's
+   * PacketTypeRegistry, then the packet. A MessagePacket's body starts with its identifier as a
+   * Beta string (a short length, then that many UTF-16 chars).
+   */
   private static String stationApi(byte[] wire) {
-    if (wire.length < 3)
+    if (wire.length < 5)
       return "-";
     ByteBuffer buffer = ByteBuffer.wrap(wire, 1, wire.length - 1);
+    String channel = "stationapi:" + buffer.getInt();
+    if (buffer.remaining() < 2)
+      return channel;
     int length = buffer.getShort();
-    if (length < 1 || buffer.remaining() < 2 * length)
-      return "-";
-    StringBuilder identifier = new StringBuilder("stationapi:");
+    if (length < 1 || length > 128 || buffer.remaining() < 2 * length)
+      return channel;
+    StringBuilder identifier = new StringBuilder();
     for (int index = 0; index < length; index++)
       identifier.append(buffer.getChar());
-    return identifier.toString().contains(" ") ? "-" : identifier.toString();
+    return identifier.toString().matches("[a-z0-9_.-]+:[a-z0-9_./-]+") ? channel + "/" + identifier : channel;
   }
 
   static void record(int client, byte[] wire, List<String> lines) {
