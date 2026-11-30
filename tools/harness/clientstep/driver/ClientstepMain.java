@@ -32,6 +32,7 @@ public final class ClientstepMain {
   private final ClientstepBoundaries.Recorder recorder = new ClientstepBoundaries.Recorder();
   private int[] origin;
   private int pointerX, pointerY;
+  private long lastFrame; // EntityRenderer.field_28133_I: end of the previous frame (0 at start)
 
   private ClientstepMain(ClientstepScript script) {
     this.script = script;
@@ -59,7 +60,7 @@ public final class ClientstepMain {
       observer.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
           + script.distSeed + " math=" + script.mathSeed + " entity=" + script.entitySeed
           + " container=" + script.containerSeed + " display=" + script.displaySeed);
-      observer.line("config world=" + script.world + " difficulty=" + script.difficulty + " ticks="
+      observer.line("config world=" + script.world + " render=" + script.render + " difficulty=" + script.difficulty + " ticks="
           + script.ticks + " digest-every=" + script.digestEvery + " entity-radius=" + script.radius);
       load();
       EntityPlayerSP player = mc.thePlayer;
@@ -72,6 +73,9 @@ public final class ClientstepMain {
       observer.observe("setup", 0);
       for (int tick = 1; tick <= script.ticks; tick++) {
         ClientstepClock.advance();
+        // Minecraft.run, start of every frame: the AABB and Vec3D pools are recycled
+        AxisAlignedBB.clearBoundingBoxPool();
+        Vec3D.initialize();
         List<String> applied = new ArrayList<>();
         for (String[] op : script.inputs(tick))
           applied.add(apply(op));
@@ -80,6 +84,9 @@ public final class ClientstepMain {
             && mc.currentScreen.doesGuiPauseGame();
         setTicksRan(ticksRan() + 1);
         mc.runTick();
+        observer.captureRay();
+        if (script.render.equals("frames"))
+          frame();
         ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
         observer.observe("t " + tick, tick);
         for (String line : applied)
@@ -93,6 +100,58 @@ public final class ClientstepMain {
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepMain.class.getClassLoader()
         .getResource("net/minecraft/client/Minecraft.class"));
     Runtime.getRuntime().halt(0); // the vanilla timer-hack thread sleeps forever
+  }
+
+  /**
+   * The chunk-relevant part of one rendered frame, in EntityRenderer.renderWorld order, run once
+   * after every tick: getMouseOver, setupCameraTransform (camera matrices in the GL stand-in),
+   * the frustum, clipRenderersByFrustrum, the updateRenderers loop against the frame deadline
+   * EntityRenderer.updateCameraAndRender passes (previous frame + 1/120 s at the default
+   * framerate limit; with a 50 ms virtual frame it is always past, so one call), then
+   * sortAndRender for both passes (renderer repositioning, distance sort, display lists).
+   * Partial ticks are 0: with exactly 50 ms per frame the vanilla Timer's remainder stays 0.
+   * Entity, particle, sky, cloud, weather and GUI drawing are not run; none of them loads chunks.
+   */
+  private void frame() {
+    float partial = 0F;
+    if (mc.renderViewEntity == null)
+      mc.renderViewEntity = mc.thePlayer;
+    mc.entityRenderer.getMouseOver(partial);
+    EntityLiving view = mc.renderViewEntity;
+    double x = view.lastTickPosX + (view.posX - view.lastTickPosX) * (double) partial;
+    double y = view.lastTickPosY + (view.posY - view.lastTickPosY) * (double) partial;
+    double z = view.lastTickPosZ + (view.posZ - view.lastTickPosZ) * (double) partial;
+    invoke(EntityRenderer.class, mc.entityRenderer, "@m:net/minecraft/src/EntityRenderer:setupCameraTransform:(FI)V", partial, 0);
+    ClippingHelperImpl.getInstance();
+    Frustrum frustum = new Frustrum();
+    frustum.setPosition(x, y, z);
+    mc.renderGlobal.clipRenderersByFrustrum(frustum, partial);
+    long deadline = lastFrame + 1000000000L / 120L;
+    while (!mc.renderGlobal.updateRenderers(view, false)) {
+      long remaining = deadline - ClientstepClock.nanos();
+      if (remaining < 0L || remaining > 1000000000L)
+        break;
+    }
+    mc.renderGlobal.sortAndRender(view, 0, (double) partial);
+    mc.renderGlobal.sortAndRender(view, 1, (double) partial);
+    lastFrame = ClientstepClock.nanos();
+  }
+
+  /** Calls a private (float, int) void method named by an @m marker. */
+  private static void invoke(Class<?> owner, Object target, String marker, Object... arguments) {
+    String name = marker.substring(marker.indexOf(':', 3) + 1, marker.lastIndexOf(':'));
+    try {
+      for (java.lang.reflect.Method method : owner.getDeclaredMethods())
+        if (method.getName().equals(name) && java.util.Arrays.equals(method.getParameterTypes(),
+            new Class<?>[] {float.class, int.class}) && method.getReturnType() == void.class) {
+          method.setAccessible(true);
+          method.invoke(target, arguments);
+          return;
+        }
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot call " + marker, error);
+    }
+    throw new IllegalStateException("method not found: " + marker);
   }
 
   /** Minecraft.startGame without the window, GL setup, audio, resource download and menus. */
@@ -124,7 +183,10 @@ public final class ClientstepMain {
     mc.renderEngine.registerTextureFX(new TextureLavaFlowFX());
     mc.renderEngine.registerTextureFX(new TextureFlamesFX(0));
     mc.renderEngine.registerTextureFX(new TextureFlamesFX(1));
-    mc.renderGlobal = ClientstepBoundaries.View.create(mc, mc.renderEngine, recorder);
+    boolean frames = script.render.equals("frames");
+    if (frames) // Minecraft.startGame builds it right after the GL state; RenderGlobal reads it
+      ClientstepReflect.set(mc, type, "@f:net/minecraft/client/Minecraft:glCapabilities", new OpenGlCapsChecker());
+    mc.renderGlobal = ClientstepBoundaries.View.create(mc, mc.renderEngine, recorder, frames);
     mc.effectRenderer = new EffectRenderer(mc.theWorld, mc.renderEngine);
     mc.ingameGUI = new GuiIngame(mc);
     ClientstepScript.require(!Display.isCreated(), "headless boot created a display");

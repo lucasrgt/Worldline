@@ -1,0 +1,10 @@
+package org.lwjgl.opengl;
+
+/** Capability flags the client reads; all optional extensions are absent. */
+public final class ContextCapabilities {
+    public final boolean GL_ARB_occlusion_query = false;
+    public final boolean GL_ARB_vertex_buffer_object = false;
+    public final boolean OpenGL11 = true;
+
+    ContextCapabilities() {}
+}

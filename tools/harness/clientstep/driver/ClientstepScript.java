@@ -14,7 +14,7 @@ import java.util.TreeMap;
 final class ClientstepScript {
   static final int MAX_TICKS = 5999; // Minecraft.runTick starts ThreadCheckHasPaid at ticksRan 6000
   long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed, displaySeed;
-  String world;
+  String world, render;
   int difficulty, ticks, digestEvery, radius;
   private final Map<Integer, List<String[]>> inputs = new TreeMap<>();
 
@@ -48,6 +48,8 @@ final class ClientstepScript {
     script.seed = number(header, "seed");
     script.world = text(header, "world");
     require(script.world.equals("flat") || script.world.equals("generated"), "world is flat or generated");
+    script.render = text(header, "render");
+    require(script.render.equals("frames") || script.render.equals("none"), "render is frames or none");
     script.randSeed = number(header, "rand-seed");
     script.distSeed = number(header, "dist-seed");
     script.mathSeed = number(header, "math-seed");

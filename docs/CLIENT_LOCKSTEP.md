@@ -1,17 +1,24 @@
-# Client lockstep oracle
+---
+title: Client simulation evidence
+description: Tick-by-tick traces of the official Beta 1.7.3 client's singleplayer simulation, driven by scripted input, run headless and checked against a mapped twin.
+status: active
+since: 2.0
+---
 
-The client lockstep oracle runs the official Beta 1.7.3 client's singleplayer game logic tick by
-tick with no window, no render loop, no wall clock and no audio, drives it through scripted
-keyboard and mouse input, and writes the client's observable state after every tick. A
-reimplementation replays the same script and diffs its own state against the trace, so the first
-divergent tick and field are found directly.
+# Client simulation evidence
+
+Evidence domain `client-simulation`, variant `vanilla`. The oracle runs the official Beta 1.7.3
+client's singleplayer simulation tick by tick with no window, no wall clock and no audio, drives
+it with scripted keyboard and mouse input, and writes the client's observable state after every
+tick. A reimplementation replays the same script and diffs its own state against the trace; the
+first divergent tick and field are found directly.
 
 ```text
 java tools/harness/clientstep/ClientLockstep.java verify                # frozen evidence, 4 processes each
 java tools/harness/clientstep/ClientLockstep.java freeze                # rewrite the frozen evidence
-java tools/harness/clientstep/ClientLockstep.java verify:c00-basics     # one evidence script
-java tools/harness/clientstep/ClientLockstep.java freeze:c00-basics     # refreeze one script
-java tools/harness/clientstep/ClientLockstep.java c00-basics            # one evidence script, unchecked
+java tools/harness/clientstep/ClientLockstep.java verify:basics         # one evidence script
+java tools/harness/clientstep/ClientLockstep.java freeze:basics         # refreeze one script
+java tools/harness/clientstep/ClientLockstep.java basics                # one evidence script, unchecked
 java tools/harness/clientstep/ClientLockstep.java generate-SEED[-TICKS] # seeded mixed inputs (1500 ticks)
 CLIENTSTEP_SCRIPT=path java tools/harness/clientstep/ClientLockstep.java run
 CLIENTSTEP_COVERAGE=1 java tools/harness/clientstep/ClientLockstep.java verify   # plus JaCoCo
@@ -25,6 +32,11 @@ order is part of the observed behaviour). The pinned inputs are those of the
 the RetroMCP-recompiled client in `local/workspaces/b1.7.3/minecraft/bin` (run that smoke once
 to create it). Hashes are checked on every run. Outputs go to `.worldline/clientstep/`; the
 agreed trace of each evidence script is left at `.worldline/clientstep/<name>.trace`.
+
+Resources: every JVM the runner starts has `-Xmx1g`. At most two game processes run at once: the
+two mapped runs together, then the two official runs. With coverage on, only the first official
+run carries the JaCoCo agent. Per-process traces, logs and run directories (world saves) are
+deleted as soon as the four traces have been compared.
 
 ## Twins
 
@@ -60,7 +72,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepObserver.java` | The `client-trace 1` writer |
 | `driver/ClientstepRandom.java`, `ClientstepClock.java` | Seeded generators and the virtual clock |
 | `headless/org/lwjgl/**` | Worldline's LWJGL stand-ins (no natives, no window) |
-| `evidence/` | Frozen scripts, SHA-256 files and the published `c00-basics.trace` |
+| `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
 
 ## Headless
 
@@ -95,7 +107,7 @@ It skips the display, GL state, `Keyboard/Mouse/Controllers.create`, `loadSoundS
 | --- | --- | --- |
 | `Minecraft` | subclass without an applet; a crash report fails the run | `displayUnexpectedThrowable` is abstract |
 | `RenderEngine` | texture ids are 0, uploads and skin downloads are no-ops | `updateDynamicTextures` and every `TextureFX.onTick` still run (they draw `Math.random()`) |
-| `RenderGlobal` | allocated without its GL constructor; chunk re-render marks are no-ops | `playSound`, `spawnParticle`, `func_28136_a` (aux events), `playRecord`, `obtainEntitySkin`, `updateClouds` are vanilla; `changeWorld` keeps `Block.leaves.setGraphicsLevel(fancyGraphics)` |
+| `RenderGlobal` | `render frames`: the vanilla object from its own constructor, GL calls go to the stand-in. `render none`: allocated without its constructor, re-render marks are no-ops | `playSound`, `spawnParticle`, `func_28136_a` (aux events), `playRecord`, `obtainEntitySkin`, `updateClouds` are vanilla in both modes; `render none` keeps `Block.leaves.setGraphicsLevel(fancyGraphics)` from `loadRenderers` |
 | `LoadingScreenRenderer` | draws nothing | only draws |
 | `SoundManager` | records the names it is asked to play | vanilla never loads the sound system here, so its play methods return before touching state |
 | `StatFileWriter` | vanilla counters and achievements, no files or syncher thread | `readStat`/`hasAchievementUnlocked` are vanilla |
@@ -111,7 +123,9 @@ does after loading.
 
 For every tick the driver:
 
-1. advances the virtual clock by 50 ms;
+1. advances the virtual clock by 50 ms and recycles the `AxisAlignedBB` and `Vec3D` pools
+   (`clearBoundingBoxPool`, `Vec3D.initialize`), as `Minecraft.run` does at the start of every
+   frame; pooled objects are reused, so the reset point is observable;
 2. applies the inputs for that tick: keyboard and mouse events are queued in the LWJGL
    stand-ins (where the real LWJGL would buffer them between frames), setup ops change state
    directly;
@@ -122,12 +136,44 @@ For every tick the driver:
    animation, screen input, in-game mouse and keyboard events, `clickMouse`, block digging,
    `updateRenderer` (rain particles, item swing), `World.updateEntities`, `World.tick`,
    `randomDisplayUpdates`, `EffectRenderer.updateEffects`);
-5. writes the observation.
+5. with `render frames`, runs the chunk part of one rendered frame (below);
+6. writes the observation.
+
+### Render modes
+
+The real client loads and populates chunks from two places: game logic, and the renderer.
+`WorldRenderer.updateRenderer` builds a `ChunkCache` over its 18 x 18 x 18 block area, and
+`ChunkCache` calls `World.getChunkFromChunkCoords`, which loads or generates the chunk. Which
+renderers are rebuilt in a frame depends on the camera, so the script header chooses:
+
+- `render frames`: after each tick the driver runs, in `EntityRenderer.renderWorld` order,
+  `getMouseOver`, `setupCameraTransform`, `ClippingHelperImpl.getInstance`, a `Frustrum` at the
+  camera, `RenderGlobal.clipRenderersByFrustrum`, the `updateRenderers` loop against the frame
+  deadline, and `sortAndRender` for both passes (renderer repositioning when the camera moved,
+  the distance sort, display lists). `RenderGlobal` is built by its own constructor and
+  `changeWorld` runs `loadRenderers` at the default render distance (far: 26 x 8 x 26 = 5408 renderers over 400 blocks).
+  The LWJGL stand-in keeps real single-precision modelview and projection stacks, and
+  `GLU.gluPerspective` builds the reference GLU matrix, because the frustum test reads them
+  through `glGetFloat`. Entity, particle, sky, cloud, weather and GUI drawing are not run; none
+  of them loads chunks. The summary line carries `renders=<WorldRenderer.chunksUpdated>`.
+- `render none`: no frame; chunks load only through game logic. This was the only mode before
+  `render` existed and stays available for comparisons and faster runs.
+
+Frame timing under the virtual clock: `updateCameraAndRender` passes the deadline
+`previous frame end + 1/120 s` (default framerate limit) and `renderWorld` keeps calling
+`updateRenderers` until it returns true or the deadline has passed. One frame per 50 ms tick means
+the deadline is always past, so each frame makes exactly one `updateRenderers` call: two renderers
+beyond 16 blocks (nearest in-frustum first) plus every dirty renderer within 16 blocks. Partial
+ticks are 0, the vanilla `Timer` remainder when frames are exactly 50 ms apart.
+
+On a 1500-tick walk across a generated world the renderer rebuilt 1514 renderers, and the two
+modes loaded 455 and 445 chunks.
 
 ## Script format (`client-script 1`)
 
 The first line is `client-script 1`. Header lines are `key value`; `#` starts a comment. Required
-keys: `seed` (world seed), `world` (`flat` or `generated`), `rand-seed`, `dist-seed`,
+keys: `seed` (world seed), `world` (`flat` or `generated`), `render` (`frames` or `none`, see
+render modes), `rand-seed`, `dist-seed`,
 `math-seed`, `entity-seed`, `container-seed`, `display-seed`, `difficulty` (0..3),
 `ticks` (1..5999), `digest-every`, `entity-radius` (blocks around the player whose entities are
 traced). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has loaded and
@@ -169,7 +215,7 @@ Doubles and floats are raw IEEE-754 bits in lowercase hex; Random states are the
 client-trace 1
 script <sha256 of the script bytes>
 seeds world=.. rand=.. dist=.. math=.. entity=.. container=.. display=..
-config world=.. difficulty=.. ticks=.. digest-every=.. entity-radius=..
+config world=.. render=.. difficulty=.. ticks=.. digest-every=.. entity-radius=..
 origin <spawn x> <y> <z> player=<entity id>
 i ...                                  (tick-0 setup inputs with results)
 setup <summary>                        (state before tick 1, then its observation lines)
@@ -182,7 +228,8 @@ end <line count>
 
 `<summary>` is `time=<world time> rng=<World.rand> math=<Math.random() generator>
 display=<randomDisplayUpdates calls> next-id=<Entity.nextEntityID> entities=<loadedEntityList size>
-screen=<open screen or -> focus=<inGameHasFocus> dim=<player dimension>`.
+screen=<open screen or -> focus=<inGameHasFocus> dim=<player dimension>`, plus
+`renders=<WorldRenderer.chunksUpdated>` with `render frames`.
 
 Observation lines, in order:
 
@@ -192,7 +239,9 @@ Observation lines, in order:
 - `inv slot=<currentItem> hash=<first 16 hex of SHA-256 of the I text>`, and `I <text>` whenever it
   changes: 36 main stacks, `|`, 4 armour stacks, `| cursor <stack>`, `| window <id>` and every slot of
   the open container (`id:count:damage` or `-`);
-- `r -` / `r b x y z side hitX hitY hitZ` / `r e id hitX hitY hitZ`: `Minecraft.objectMouseOver`;
+- `r -` / `r b x y z side hitX hitY hitZ` / `r e id hitX hitY hitZ`: `Minecraft.objectMouseOver`
+  as `runTick` left it (the frame recomputes it afterwards; the next `runTick` recomputes it again
+  before any click);
 - `m x y z damage=<curBlockDamage> step=<dig sound counter> wait=<blockHitWait>` from
   `PlayerControllerSP`, when it changes;
 - `e id name posX posY posZ motionX motionY motionZ [hp=..|item=.. age=..] [rider=id]` for every
@@ -228,27 +277,31 @@ reimplementation must reproduce the same draws to match the trace.
 | `Minecraft.runTick` ignores mouse events when `currentTimeMillis() - systemTime > 200` (`systemTime` is set at the end of each tick and to 0 by `changeWorld`, so mouse events of the first tick after a world load are dropped) | virtual clock, 50 ms per tick; every clock call in every game class reads it |
 | `runTick` starts `ThreadCheckHasPaid` (network) at `ticksRan == 6000` | scripts are limited to 5999 ticks; the driver fails if any thread other than the vanilla timer-hack sleeper runs |
 | Frames versus ticks: the real loop runs 0..10 ticks per frame, recomputes `isGamePaused` per frame and applies mouse look in `updateCameraAndRender` between ticks | exactly one tick per frame; pause state recomputed before every tick; look is the `turn` op |
-| Rendering loads chunks: in the real client `WorldRenderer` builds `ChunkCache`s and so loads and populates chunks around the camera | not reproduced; the traced chunk set is the one game logic loads (`func_6255_d`'s 17 x 17 preload, entity and tick access). This is the main limit of client parity |
+| Rendering loads chunks: `WorldRenderer` builds `ChunkCache`s and so loads and populates chunks around the camera, in frustum and distance order | `render frames` runs the vanilla renderer update path once per tick; `render none` leaves only logic loading |
+| How many renderers a frame rebuilds depends on wall time (`renderWorld` loops until the frame deadline) | virtual clock: exactly one `updateRenderers` call per frame |
+| The frustum depends on GL matrix arithmetic | single-precision matrix stacks in the stand-in, following the OpenGL 1.1 definitions; a driver that rounds differently could flip a renderer on a frustum edge |
 | Spawned particles are filtered by distance to `renderViewEntity` (16 blocks) | vanilla `RenderGlobal.spawnParticle` runs |
 | `fancyGraphics` changes `BlockLeaves` opacity through `RenderGlobal.loadRenderers` | applied in `changeWorld` (default options: fancy) |
 | `GameSettings` reads `options.txt` from the data directory | a fresh run directory per process; difficulty comes from the script |
 | Skin and cloak downloads (`ThreadDownloadImage`) | `obtainImageData` returns null; no thread |
 | Session name | fixed `Worldline` |
+| `AxisAlignedBB` and `Vec3D` come from pools that `Minecraft.run` resets at the start of every frame, not in `runTick`; without the reset the pools grow without bound, and a held pooled object is overwritten when the pool wraps | reset before every tick, as at frame start |
 | `HashMap`/`HashSet` iteration | JDK pinned to 21 |
 | World save timestamps (`level.dat` LastPlayed, `session.lock`, region timestamps) | virtual clock; files never feed back into state within a run |
 
 ## Generated scripts
 
-`ClientstepScripts SEED TICKS OUT THEME` writes a script of episodes. Each episode releases held
+`ClientstepScripts SEED TICKS OUT THEME [RENDER]` writes a script of episodes (`render frames`
+unless RENDER is `none`). Each episode releases held
 keys, presses Respawn or Escape, clears the arena 24 blocks above the spawn point (so terrain and
 natural mobs do not interfere), kills nearby entities, builds a floor and a fixture, resets
 health, inventory and position, and then plays seeded or systematic input:
 
 | Theme | Content |
 | --- | --- |
-| `surfaces` | walking, jumping, sneaking and turning on 45 floors: every common full block, slabs, stairs, snow layer, ice, soul sand, farmland, glass, leaves, cactus, fences, trapdoor, cobweb, beds, plates |
+| `walking-surfaces` | walking, jumping, sneaking and turning on 45 floors: every common full block, slabs, stairs, snow layer, ice, soul sand, farmland, glass, leaves, cactus, fences, trapdoor, cobweb, beds, plates |
 | `fluids` | still, flowing and deep water, still and flowing lava, a waterfall |
-| `mining-0` .. `mining-5` | 70 block types, each mined with the matching tool of one tier (hand, wood, stone, iron, gold, diamond; shears for leaves, wool, webs), held for a seeded duration, then the drop is walked over |
+| `mining-hand`, `mining-wood-tools`, `mining-stone-tools`, `mining-iron-tools`, `mining-gold-tools`, `mining-diamond-tools` | 70 block types, each mined with the matching tool of that tier (shears for leaves, wool and webs), held for a seeded duration, then the drop is walked over |
 | `placing` | 93 placeable blocks and items used on the floor, a wall, rails, water, farmland, sand, a sapling or a jukebox as each needs (signs, doors, beds, buckets, minecarts, boats, paintings, seeds, sugar cane, bone meal, records, bows, eggs, snowballs, fishing rod, cake, repeaters) |
 | `combat` | 13 mob types with swords, axe, bow, shears, bone, bucket and dye, attack and use clicks while turning |
 | `gui` | player inventory with 2x2 crafting, workbench crafting a wooden pickaxe, chest, furnace smelting iron with coal, dispenser fired by a redstone torch; random and shift clicks, drops outside |
@@ -300,9 +353,9 @@ COVERAGE_TABLE
 
 ## Limits
 
-- Chunk loading follows game logic only (see hazards); a real client with a renderer also loads
-  and populates the chunks it draws.
-- One tick per frame, no partial ticks; mouse look happens between ticks through `turn`.
+- One frame per tick at partial tick 0; a real client renders a variable number of frames per tick
+  at varying partial ticks, and so rebuilds renderers at a rate that depends on its speed.
+- Mouse look happens between ticks through `turn`.
 - No multiplayer: `WorldClient`, packets and `PlayerControllerMP` are never constructed.
 - Audio is observed as names only; the sound system is never loaded.
 - Block changes are per-tick differences; a cell changed and restored inside one tick is not

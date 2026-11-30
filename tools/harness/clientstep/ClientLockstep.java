@@ -76,9 +76,9 @@ public final class ClientLockstep {
         String[] parts = selector.split("-");
         require(parts.length == 2 || parts.length == 3, "use generate-SEED or generate-SEED-TICKS");
         String ticks = parts.length == 3 ? parts[2] : "1500";
-        script = out.resolve("generated-" + parts[1] + "-" + ticks + ".script");
-        run(List.of(java("java"), "-cp", classes.resolve("launcher").toString(), "ClientstepScripts",
-            parts[1], ticks, script.toString()), 60);
+        script = out.resolve("generated-" + parts[1] + ".script");
+        run(List.of(java("java"), "-Xmx1g", "-cp", classes.resolve("launcher").toString(), "ClientstepScripts",
+            parts[1], ticks, script.toString(), "mixed", "frames"), 60);
         System.out.println("  generated script: " + root.relativize(script));
       } else if (selector.equals("run")) {
         String path = System.getenv("CLIENTSTEP_SCRIPT");
@@ -111,9 +111,8 @@ public final class ClientLockstep {
   private void evidence(Path classes, Path script, boolean freeze) throws Exception {
     String name = stem(script);
     String sha = agree(classes, script);
-    Path produced = out.resolve(name + "-mapped-1.trace");
+    Path produced = out.resolve(name + ".trace");
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
-    Files.copy(produced, out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
     boolean publish = Files.readAllLines(script).contains("# clientstep: publish-trace");
     if (freeze) {
       if (publish)
@@ -131,44 +130,59 @@ public final class ClientLockstep {
         + Files.readAllLines(produced).size() + " lines)");
   }
 
-  /** Runs both twins twice in parallel and returns the single agreed trace hash. */
+  /**
+   * Runs both twins twice and returns the single agreed trace hash. At most two game JVMs run at
+   * once (the two runs of one twin), so a host never holds more than two 1 GB heaps for this. The
+   * agreed trace is kept as NAME.trace; the per-process traces and run directories are deleted
+   * once they have been compared.
+   */
   private String agree(Path classes, Path script) throws Exception {
     String name = stem(script);
-    List<Process> processes = new ArrayList<>();
-    List<Path> traces = new ArrayList<>();
-    for (String twin : TWINS)
+    List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
+    for (String twin : TWINS) {
+      List<Process> pair = new ArrayList<>();
       for (int run = 1; run <= 2; run++) {
         Path directory = out.resolve("runs/" + name + "-" + twin + "-" + run);
         if (Files.exists(directory))
           delete(directory);
         Files.createDirectories(directory);
+        directories.add(directory);
         Path trace = out.resolve(name + "-" + twin + "-" + run + ".trace");
         Files.deleteIfExists(trace);
         traces.add(trace);
         boolean agent = coverage && twin.equals("official") && run == 1;
-        processes.add(launch(classes, twin, script, trace, directory, agent ? name : null));
+        pair.add(launch(classes, twin, script, trace, directory, agent ? name : null));
       }
-    for (int index = 0; index < processes.size(); index++) {
-      Process process = processes.get(index);
-      Path log = log(traces.get(index));
-      if (!process.waitFor(1800, TimeUnit.SECONDS)) {
-        processes.forEach(Process::destroyForcibly);
-        throw new IllegalStateException("client twin timed out: " + log);
+      for (int index = 0; index < 2; index++) {
+        Process process = pair.get(index);
+        Path log = log(traces.get(traces.size() - 2 + index));
+        if (!process.waitFor(3600, TimeUnit.SECONDS)) {
+          pair.forEach(Process::destroyForcibly);
+          throw new IllegalStateException("client twin timed out: " + log);
+        }
+        require(process.exitValue() == 0, "client twin failed: " + tail(log));
+        String output = Files.readString(log, StandardCharsets.UTF_8);
+        require(output.contains(HEADLESS), "headless proof is absent from " + log);
+        String source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
+            : "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class";
+        require(output.contains("CLIENTSTEP_CLIENT_SOURCE=") && output.replace('\\', '/').contains(source),
+            "wrong Minecraft class source in " + log);
       }
-      require(process.exitValue() == 0, "client twin failed: " + tail(log));
-      String output = Files.readString(log, StandardCharsets.UTF_8);
-      require(output.contains(HEADLESS), "headless proof is absent from " + log);
-      String source = index < 2 ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
-          : "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class";
-      require(output.contains("CLIENTSTEP_CLIENT_SOURCE=") && output.replace('\\', '/').contains(source),
-          "wrong Minecraft class source in " + log);
     }
     for (Path trace : traces)
       require(Files.mismatch(traces.get(0), trace) == -1, "client traces differ: " + traces.get(0)
           + " vs " + trace + " (first line " + firstDifference(traces.get(0), trace) + ")");
     if (coverage)
       covered.add(name);
-    return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(traces.get(0))));
+    String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(traces.get(0))));
+    Files.move(traces.get(0), out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
+    for (Path trace : traces) {
+      Files.deleteIfExists(trace);
+      Files.deleteIfExists(log(trace));
+    }
+    for (Path directory : directories)
+      delete(directory);
+    return sha;
   }
 
   /**
@@ -188,7 +202,7 @@ public final class ClientLockstep {
     List<String> command = new ArrayList<>(List.of(java("java"), "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true",
-        "-Duser.home=" + directory, "-Xmx2g"));
+        "-Duser.home=" + directory, "-Xmx1g"));
     if (agent != null) {
       Path dump = out.resolve("coverage/classes");
       Files.createDirectories(dump);
@@ -219,7 +233,7 @@ public final class ClientLockstep {
         ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-exports", ASM + ".commons=ALL-UNNAMED"));
     javac(classes.resolve("mapped"), workspace.resolve("minecraft/bin") + java.io.File.pathSeparator
         + classes.resolve("headless"), sources(home.resolve("driver")), List.of("--release", "21"));
-    run(List.of(java("java"), "--add-exports", ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".commons=ALL-UNNAMED",
+    run(List.of(java("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".commons=ALL-UNNAMED",
         "-cp", classes.resolve("launcher").toString(), "ClientstepRemap", workspace.resolve("conf/mappings.tiny").toString(),
         workspace.resolve("minecraft/bin").toString(), classes.resolve("mapped").toString(),
         classes.resolve("official").toString()), 120);
@@ -229,7 +243,7 @@ public final class ClientLockstep {
 
   private void javac(Path output, String classpath, List<Path> sources, List<String> options) throws Exception {
     Files.createDirectories(output);
-    List<String> command = new ArrayList<>(List.of(java("javac"), "-encoding", "UTF-8",
+    List<String> command = new ArrayList<>(List.of(java("javac"), "-J-Xmx1g", "-encoding", "UTF-8",
         "-Xlint:all,-options,-serial", "-Werror", "-d", output.toString()));
     command.addAll(options);
     if (classpath != null)
@@ -284,7 +298,7 @@ public final class ClientLockstep {
       for (Path file : dumped.filter(Files::isRegularFile).toList())
         Files.copy(file, all.resolve(dir.resolve("classes").relativize(file).toString()), StandardCopyOption.REPLACE_EXISTING);
     }
-    List<String> command = new ArrayList<>(List.of(java("java"), "-jar", jacoco("cli").toString(), "report"));
+    List<String> command = new ArrayList<>(List.of(java("java"), "-Xmx1g", "-jar", jacoco("cli").toString(), "report"));
     try (Stream<Path> execs = Files.list(dir)) {
       execs.filter(path -> path.toString().endsWith(".exec")).sorted().forEach(path -> command.add(path.toString()));
     }

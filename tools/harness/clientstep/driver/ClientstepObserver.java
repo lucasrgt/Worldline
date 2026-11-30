@@ -55,7 +55,8 @@ final class ClientstepObserver implements AutoCloseable {
         + " math=" + hex(ClientstepReflect.state(ClientstepReflect.math())) + " display="
         + ClientstepRandom.displayCalls() + " next-id=" + nextEntityId() + " entities="
         + world.loadedEntityList.size() + " screen=" + screen() + " focus="
-        + (mc.inGameHasFocus ? 1 : 0) + " dim=" + player.dimension);
+        + (mc.inGameHasFocus ? 1 : 0) + " dim=" + player.dimension
+        + (script.render.equals("frames") ? " renders=" + WorldRenderer.chunksUpdated : ""));
     line("p " + bits(player.posX) + " " + bits(player.posY) + " " + bits(player.posZ) + " "
         + bits(player.motionX) + " " + bits(player.motionY) + " " + bits(player.motionZ) + " "
         + bits(player.rotationYaw) + " " + bits(player.rotationPitch) + " g=" + flag(player.onGround)
@@ -96,15 +97,24 @@ final class ClientstepObserver implements AutoCloseable {
     inventory = value;
   }
 
-  private void ray() throws IOException {
+  private String ray;
+
+  /** objectMouseOver as runTick left it, before a rendered frame recomputes it. */
+  void captureRay() {
     MovingObjectPosition hit = mc.objectMouseOver;
     if (hit == null)
-      line("r -");
+      ray = "r -";
     else if (hit.typeOfHit == EnumMovingObjectType.TILE)
-      line("r b " + hit.blockX + " " + hit.blockY + " " + hit.blockZ + " " + hit.sideHit + " "
-          + vec(hit.hitVec));
+      ray = "r b " + hit.blockX + " " + hit.blockY + " " + hit.blockZ + " " + hit.sideHit + " " + vec(hit.hitVec);
     else
-      line("r e " + hit.entityHit.entityId + " " + vec(hit.hitVec));
+      ray = "r e " + hit.entityHit.entityId + " " + vec(hit.hitVec);
+  }
+
+  private void ray() throws IOException {
+    if (ray == null)
+      captureRay();
+    line(ray);
+    ray = null;
   }
 
   private void dig() throws IOException {

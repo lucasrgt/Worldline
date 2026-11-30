@@ -58,58 +58,81 @@ final class ClientstepBoundaries {
   }
 
   /**
-   * RenderGlobal allocated without its constructor (which builds GL display lists). The
-   * IWorldAccess methods that decide sounds, particles and aux events stay vanilla; the ones that
-   * only schedule chunk re-rendering are no-ops.
+   * RenderGlobal in one of two modes. With {@code render frames} it is the vanilla object, built by
+   * its own constructor (display lists and occlusion queries go to the GL stand-in), so block
+   * changes mark WorldRenderers dirty and the frame path rebuilds them through ChunkCache exactly
+   * as a rendering client does. With {@code render none} it is allocated without its constructor
+   * and the re-render marks are no-ops. In both modes the IWorldAccess methods that decide sounds,
+   * particles and aux events are vanilla, and the observation recorder follows it from world to
+   * world.
    */
   static final class View extends RenderGlobal {
     private Recorder recorder;
+    private boolean frames;
 
-    private View() {
-      super(null, null);
+    private View(net.minecraft.client.Minecraft mc, RenderEngine engine) {
+      super(mc, engine);
     }
 
-    static View create(net.minecraft.client.Minecraft mc, RenderEngine engine, Recorder recorder) {
-      View view = ClientstepReflect.allocate(View.class);
+    static View create(net.minecraft.client.Minecraft mc, RenderEngine engine, Recorder recorder, boolean frames) {
+      View view;
+      if (frames) {
+        view = new View(mc, engine);
+      } else {
+        view = ClientstepReflect.allocate(View.class);
+        ClientstepReflect.set(view, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:mc", mc);
+        ClientstepReflect.set(view, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:renderEngine", engine);
+      }
       view.recorder = recorder;
-      ClientstepReflect.set(view, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:mc", mc);
-      ClientstepReflect.set(view, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:renderEngine", engine);
+      view.frames = frames;
       return view;
     }
 
-    /** RenderGlobal.changeWorld without RenderManager, RenderBlocks and loadRenderers. */
     @Override
     public void changeWorld(World world) {
       World previous = (World) ClientstepReflect.get(this, RenderGlobal.class,
           "@f:net/minecraft/src/RenderGlobal:worldObj");
-      if (previous != null) {
-        previous.removeWorldAccess(this);
+      if (previous != null)
         previous.removeWorldAccess(recorder);
+      if (frames) {
+        super.changeWorld(world);
+      } else { // RenderGlobal.changeWorld without RenderManager, RenderBlocks and loadRenderers
+        if (previous != null)
+          previous.removeWorldAccess(this);
+        ClientstepReflect.set(this, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:worldObj", world);
+        if (world != null) {
+          world.addWorldAccess(this);
+          net.minecraft.client.Minecraft mc = (net.minecraft.client.Minecraft) ClientstepReflect.get(
+              this, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:mc");
+          Block.leaves.setGraphicsLevel(mc.gameSettings.fancyGraphics); // loadRenderers' first line
+        }
       }
-      ClientstepReflect.set(this, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:worldObj", world);
-      if (world != null) {
-        world.addWorldAccess(this);
+      if (world != null)
         world.addWorldAccess(recorder); // observation only; it changes no state
-        net.minecraft.client.Minecraft mc = (net.minecraft.client.Minecraft) ClientstepReflect.get(
-            this, RenderGlobal.class, "@f:net/minecraft/src/RenderGlobal:mc");
-        Block.leaves.setGraphicsLevel(mc.gameSettings.fancyGraphics); // loadRenderers' first line
-      }
     }
 
     @Override
     public void markBlockAndNeighborsNeedsUpdate(int x, int y, int z) {
+      if (frames)
+        super.markBlockAndNeighborsNeedsUpdate(x, y, z);
     }
 
     @Override
     public void markBlockRangeNeedsUpdate(int x0, int y0, int z0, int x1, int y1, int z1) {
+      if (frames)
+        super.markBlockRangeNeedsUpdate(x0, y0, z0, x1, y1, z1);
     }
 
     @Override
     public void updateAllRenderers() {
+      if (frames)
+        super.updateAllRenderers();
     }
 
     @Override
     public void func_28137_f() {
+      if (frames)
+        super.func_28137_f();
     }
   }
 

@@ -13,11 +13,13 @@ import java.util.Random;
  * keyboard and mouse queues. Held keys and buttons are released and screens closed before the
  * next episode.
  *
- * <p>Usage: {@code ClientstepScripts SEED TICKS OUT [THEME]}. THEME is {@code mixed} (default:
- * seeded random episodes of every kind), {@code surfaces}, {@code fluids}, {@code mining-TIER}
- * (TIER 0 = hand, 1 wood, 2 stone, 3 iron, 4 gold, 5 diamond; every block type with that tier's
- * matching tool), {@code placing} (every placeable item), {@code combat}, {@code gui},
- * {@code vehicles}, {@code beds} or {@code portal}. TICKS caps the script length.
+ * <p>Usage: {@code ClientstepScripts SEED TICKS OUT [THEME [RENDER]]}. THEME is {@code mixed} (default:
+ * seeded random episodes of every kind), {@code walking-surfaces}, {@code fluids},
+ * {@code mining-hand}, {@code mining-wood-tools}, {@code mining-stone-tools},
+ * {@code mining-iron-tools}, {@code mining-gold-tools}, {@code mining-diamond-tools} (every block
+ * type with that tier's matching tool), {@code placing} (every placeable item), {@code combat},
+ * {@code gui}, {@code vehicles}, {@code beds} or {@code portal}. TICKS caps the script length.
+ * RENDER is the script's {@code render} mode, {@code frames} by default.
  */
 public final class ClientstepScripts {
   private static final int A = 24; // arena feet level above the spawn point
@@ -35,6 +37,9 @@ public final class ClientstepScripts {
       "79:0:p", "80:0:s", "81:0:x", "82:0:s", "84:0:a", "85:0:a", "86:0:a", "87:0:p", "88:0:s",
       "89:0:x", "91:0:a", "92:0:x", "50:5:x", "37:0:x", "38:0:x", "39:0:x", "6:0:x", "65:3:a",
       "66:0:p", "69:5:x", "70:1:p", "72:1:a", "76:5:x", "77:3:p", "83:0:x", "93:0:x", "96:0:a"};
+  /** Mining themes, one per tool tier, in TOOLS order. */
+  static final String[] TIERS = {"mining-hand", "mining-wood-tools", "mining-stone-tools",
+      "mining-iron-tools", "mining-gold-tools", "mining-diamond-tools"};
   /** Tools per tier: pickaxe, shovel, axe, sword; tier 0 is the empty hand. */
   static final int[][] TOOLS = {{0, 0, 0, 0}, {270, 269, 271, 268}, {274, 273, 275, 272},
       {257, 256, 258, 267}, {285, 284, 286, 283}, {278, 277, 279, 276}};
@@ -69,15 +74,18 @@ public final class ClientstepScripts {
   }
 
   public static void main(String[] arguments) throws IOException {
-    if (arguments.length < 3 || arguments.length > 4)
-      throw new IllegalArgumentException("usage: ClientstepScripts SEED TICKS OUT [THEME]");
+    if (arguments.length < 3 || arguments.length > 5)
+      throw new IllegalArgumentException("usage: ClientstepScripts SEED TICKS OUT [THEME [frames|none]]");
     long seed = Long.parseLong(arguments[0]);
     int ticks = Integer.parseInt(arguments[1]);
-    String theme = arguments.length == 4 ? arguments[3] : "mixed";
-    Files.writeString(Path.of(arguments[2]), generate(seed, ticks, theme), StandardCharsets.UTF_8);
+    String theme = arguments.length >= 4 ? arguments[3] : "mixed";
+    String render = arguments.length == 5 ? arguments[4] : "frames";
+    if (!render.equals("frames") && !render.equals("none"))
+      throw new IllegalArgumentException("render is frames or none");
+    Files.writeString(Path.of(arguments[2]), generate(seed, ticks, theme, render), StandardCharsets.UTF_8);
   }
 
-  static String generate(long seed, int ticks, String theme) {
+  static String generate(long seed, int ticks, String theme, String render) {
     if (ticks < 100 || ticks > 5999)
       throw new IllegalArgumentException("TICKS is 100..5999");
     ClientstepScripts script = new ClientstepScripts(seed, ticks);
@@ -85,7 +93,7 @@ public final class ClientstepScripts {
     StringBuilder text = new StringBuilder("client-script 1\n# generated: ClientstepScripts ")
         .append(seed).append(' ').append(ticks).append(' ').append(theme).append('\n');
     Random seeds = new Random(seed ^ 0x5DEECE66DL);
-    text.append("seed ").append(seed).append("\nworld flat\n");
+    text.append("seed ").append(seed).append("\nworld flat\nrender ").append(render).append('\n');
     for (String key : new String[] {"rand-seed", "dist-seed", "math-seed", "entity-seed", "container-seed", "display-seed"})
       text.append(key).append(' ').append(seeds.nextInt(1 << 30)).append('\n');
     text.append("difficulty ").append(theme.equals("combat") || theme.equals("mixed") ? 2 : 1)
@@ -94,15 +102,15 @@ public final class ClientstepScripts {
   }
 
   private void episodes(String theme) {
-    if (theme.startsWith("mining-")) {
-      int tier = Integer.parseInt(theme.substring(7));
+    int tier = java.util.Arrays.asList(TIERS).indexOf(theme);
+    if (tier >= 0) {
       for (String block : MINEABLE)
         if (room(100))
           mine(block, tier);
       return;
     }
     switch (theme) {
-      case "surfaces":
+      case "walking-surfaces":
         for (String floor : SURFACES)
           if (room(80))
             walk(floor, 60);
