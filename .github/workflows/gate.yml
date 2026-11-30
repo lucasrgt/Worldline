@@ -1,0 +1,25 @@
+name: gate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21.0.12+8.0.LTS'
+      - name: Install tokei
+        run: |
+          version="$(awk -F= '/^version=/{print $2}' quality/tokei-pins.properties)"
+          cargo install --locked --git https://github.com/XAMPPRocky/tokei --tag "v$version" tokei
+      - name: Static gate
+        run: java tools/harness/Gate.java

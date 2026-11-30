@@ -28,8 +28,6 @@ final class JdkPinCheck {
                 "release java.release is outside the closed JDK set");
         Set<String> allowed = new LinkedHashSet<>();
         allowed.add(required(pins, "ci.temurin"));
-        allowed.add(required(pins, "consumer.java.21"));
-        allowed.add(required(pins, "consumer.java.25"));
         Set<String> observed = new LinkedHashSet<>();
         try (Stream<Path> paths = Files.walk(root.resolve(".github"))) {
             for (Path path : paths.filter(Files::isRegularFile).toList()) {
@@ -43,14 +41,9 @@ final class JdkPinCheck {
         for (String version : observed)
             require(allowed.contains(version),
                     "undocumented CI JDK pin: " + version);
-        String consumer = Files.readString(
-                root.resolve(".github/workflows/testkit-external-consumer.yml"),
-                StandardCharsets.UTF_8);
-        require(consumer.contains("java: ['21', '25']"),
-                "consumer JDK matrix drifted from the closed set");
-        require(!consumer.contains("Acquire.java client")
-                        && !consumer.contains("minecraft-b1.7.3-client.jar"),
-                "external-consumer workflow downloads the official client JAR");
+        require(Files.readString(root.resolve(".github/workflows/gate.yml"), StandardCharsets.UTF_8)
+                .contains("java-version: '" + required(pins, "ci.temurin") + "'"),
+                "gate workflow does not pin the CI JDK");
         String plugin = Files.readString(
                 root.resolve("tooling/gradle-plugin/build.gradle.kts"), StandardCharsets.UTF_8);
         require(plugin.contains("JavaLanguageVersion.of(" + required(pins, "gradle.plugin.release")
