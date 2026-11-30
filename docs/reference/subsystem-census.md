@@ -66,7 +66,7 @@ java -Xmx1g -cp .worldline/gate/classes SubsystemCensus --dump
 ## Coverage summary
 
 Snapshot verified against official Beta 1.7.3 client and server JARs: **391 items total**
-(**344 COVERED**, **43 PARTIAL**, **4 UNCOVERED**).
+(**345 COVERED**, **42 PARTIAL**, **4 UNCOVERED**).
 
 | Kind | Total | COVERED | PARTIAL | UNCOVERED | Primary evidence today |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -76,11 +76,11 @@ Snapshot verified against official Beta 1.7.3 client and server JARs: **391 item
 | `particle` | 31 | 27 | 4 | 0 | `client-trace 4` `x` lines in `clientstep/evidence/perc-*.script`; `footstep`/`snowshovel` only through the `particle` op |
 | `sound` | 72 | 71 | 1 | 0 | `client-trace 4` `s` and `n` lines in `clientstep/evidence/perc-*.script`, plus the server wire smokes; `music.background` is the mirrored timer |
 | `texture-fx` | 8 | 8 | 0 | 0 | `render/evidence/*.evidence` frames, `anim-portal-fx`, per-tick `tfx` hashes in `clientstep/evidence/feel-weather-portal.script` |
-| `overlay` | 24 | 21 | 3 | 0 | `render/evidence/{hud-*,opt-*,view-*,anim-block-break,anim-first-person-swing}.evidence` |
+| `overlay` | 24 | 22 | 2 | 0 | `render/evidence/{hud-*,opt-*,view-*,anim-block-break,anim-first-person-swing}.evidence` |
 | `achievement-stat` | 43 | 42 | 0 | 1 | `client-trace 5` `st`, `au` and `ar` lines in `clientstep/evidence/stat-*.script`; `stat.joinMultiplayer` needs a server |
 | `client-file` | 18 | 8 | 9 | 1 | `flow-world-*`, `flow-texture-packs`, `file-*` probe dumps; stats files in `clientstep/evidence/stat-*.script`; save schemas in `saves/evidence/` |
 | `server-periodic` | 72 | 67 | 5 | 0 | `lockstep/evidence/coverage.tsv`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
-| **Total** | **391** | **344** | **43** | **4** | |
+| **Total** | **391** | **345** | **42** | **4** | |
 
 ### Beta 1.7.3 server audio and particle boundary
 
@@ -126,7 +126,7 @@ controls, audio, and client-only persistence.
 
 | Rank | Subsystem(s) | Status | Why it matters for local feel |
 | --- | --- | --- | --- |
-| 21 | `overlay:f3-debug-hud`, `setting:toggle.showDebugInfo` | `PARTIAL`/`COVERED` | F3 debug HUD text, memory counters, chunk/entity stats, and `x/y/z/f` readout. |
+| 21 | `overlay:f3-debug-hud`, `setting:toggle.showDebugInfo` | `COVERED` | F3 debug HUD text, memory counters, chunk/entity stats, and `x/y/z/f` readout. |
 | 22 | `overlay:pumpkin-blur`, `portal-nausea`, `first-person-fire`, `suffocation-in-wall` | `COVERED` | First-person status and hazard screen overlays (pumpkin helmet, portal wobble, fire, in-wall). |
 | 23 | `overlay:sleep-fade`, `chat-hud`, `achievement-toast` | `COVERED` | Bed sleep dim ramp, 200-tick fading chat overlay, and sliding achievement toast (one fully shown frame in `hud-achievement-toast`; the slide is only in the `client-trace 2` `ach` timer). |
 | 24 | `overlay:block-break-cracks`, `block-selection-outline` | `COVERED` | Mining progress crack stages on blocks and targeted block wireframe outline. |
@@ -170,7 +170,7 @@ controls, audio, and client-only persistence.
   `GuiDownloadTerrain.updateScreen`, the chat key, which only opens chat in multiplayer),
   `GuiAchievements` and `GuiSlot` dragging, `GuiStats` tabs with counters, the volume values
   without a sound system, `MapItemRenderer` with explored pixels, single frames of `RenderFish`
-  and `RenderLightningBolt`, the F3 frame-time chart of the run loop, the network half of
+  and `RenderLightningBolt`, the network half of
   `resources/`, and `level.dat_new`, which only exists between two renames inside
   `SaveHandler.saveWorldInfo`. See [Rendering and GUI oracle](../RENDER_ORACLE.md).
 - **Unreachable rows (4 `UNCOVERED`):** `gui:GuiUnused` has no constructor and no construction

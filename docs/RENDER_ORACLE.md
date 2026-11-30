@@ -271,7 +271,7 @@ Settings, overlay, renderer and file scenes:
 | `flow-world-create-play` | `60ccdfc24862b0ad9d6c585913a1ced5f56a62dbfc53be408363edd09f0bd73f` |
 | `opt-ao-night-on` / `-off` / `-fast` | `396d6785…` / `4130ea26…` / `d54448c1…` |
 | `opt-fast-run-loop` | `5cc90ae375b9fe3e36a349041507ef1261fce40931d2a8b25e56555ed72f503c` |
-| `hud-debug-f3` | `5b36b2deb2c15bd7dba9a3a90d56da59434c9f3ef4ee8a2ea42e9bf3ad229045` |
+| `hud-debug-f3` | `346bf5bf90c9f9072c1194cfe193f70dc7feed590a7ca6e45ddd5412ffd751e0` |
 | `hud-achievement-in` / `-out` | `2d1de7fb…` / `94dbd733…` |
 | `anim-block-break` (sequence) | `53da6233b798f5c7ce45944e8fc9bce2f96a5565459233c1b4b40288747e755e` |
 | `anim-first-person-swing` (sequence) | `250eb5bcf4d0211fd6580c50ea73dead30699f9c1a05a4ec3fc840a53e9e650a` |
@@ -464,6 +464,10 @@ vignette draw in `GuiIngame.renderVignette`):
 | `texpack-swap (blocks)` | `13.406` | `0.2536` | `0.8354` | `18.470` | `23.225` | `71` |
 | `rd-normal-vs-tiny` | `35.999` | `0.2917` | `2.2692` | `34.396` | `49.369` | `135` |
 
+The `fancy-vs-fast` rows were measured before the twins applied `RenderBlocks.fancyGrass` per frame
+(see Limitations), with the grass side overlay still drawn in fast graphics; a new `calibrate`
+run against the corrected frames would give different values for them.
+
 ### Calibrated Lazuli (Vulkan) acceptance thresholds
 
 To tolerate sub-LSB GPU rasterization and triangle-edge rounding while catching every ablated
@@ -524,7 +528,7 @@ All 19 original baseline hashes remain unchanged; all 48 added scenes match 4/4 
 | Scene | Category | Non-black px | Frozen `rgba_sha256` |
 | --- | --- | ---: | --- |
 | `terrain-day-fancy` | Terrain (baseline) | `407688` | `4b1b16a666878698ee06a3e88b718ac751d3bfaccc9f205c673c9e47b85461ed` |
-| `terrain-day-fast` | Terrain (baseline) | `407688` | `a8cef685d2e6ccfa3f0a307bc909a850b8a5883e3dc8adf91300f88703582f66` |
+| `terrain-day-fast` | Terrain (baseline) | `407688` | `5cc90ae375b9fe3e36a349041507ef1261fce40931d2a8b25e56555ed72f503c` |
 | `terrain-night` | Terrain (baseline) | `407688` | `9e5e5e3a0419353d9bc76cfa8ac7de453967368537fa8d38eb6ca3ad836e63db` |
 | `terrain-rain` | Terrain (baseline) | `407688` | `f7f11497137a6ea5a72d453379f6aeb7761c37bce86ebf485898c1d61be7b899` |
 | `terrain-underwater` | Terrain (baseline) | `407200` | `3039d592b72c38cabd402bff4600544228dca3a218103e6e86f7a2d0e67d3c37` |
@@ -549,7 +553,7 @@ All 19 original baseline hashes remain unchanged; all 48 added scenes match 4/4 
 | `opt-advanced-opengl` | Options (`advancedOpengl=true`, lossless occlusion) | `407688` | `4b1b16a666878698ee06a3e88b718ac751d3bfaccc9f205c673c9e47b85461ed` |
 | `opt-view-bobbing` | Options (`viewBobbing=true`) | `407688` | `f83bd53ea3fa3173d80428d27b9e407f63ad0f6156163722c36196b190bf3424` |
 | `opt-sky-clouds-fancy` | Options (sky dome + 3D clouds) | `409920` | `043d0f86e481d06456025b6cfecf7b509a2b4ce1cc2279730d1d373a9a40e556` |
-| `opt-sky-clouds-fast` | Options (sky dome + 2D clouds) | `409920` | `9e9edbeef5046258d71fcd08c3b07818749b97892a9d5e4a141e9a36c16ad88f` |
+| `opt-sky-clouds-fast` | Options (sky dome + 2D clouds) | `409920` | `b3b98a1b44fffe1ad6406178f4f410c7b0e401a6576bb8840b3bd51717a3e31e` |
 | `opt-cave-ao-on` | Options (cave + slabs + low health, fancy + AO on) | `407616` | `b7b94d9f0c7ff7ca5fa549949cd6fd4652a7b9ceaff2c4723a6ad648a9976d53` |
 | `opt-cave-ao-off` | Options (cave + slabs, fancy + AO off) | `407616` | `c16aa3ad26e5747cc6a38e1ec4b9c73060a74393271d9e7179628b42b8603112` |
 | `opt-cave-fast` | Options (cave + slabs, fast, no vignette/AO) | `407616` | `9870f7de2d0d05f4d72ed1acb226cea3eed80d15df12c8548217e0894f1eaff1` |
@@ -669,19 +673,24 @@ total).
   `Packet19` through `EntityClientPlayerMP`; `GuiDownloadTerrain.updateScreen` needs a
   `NetClientHandler`; chat and sign packets are only sent in multiplayer), and `GuiUnused`
   (unreachable, above).
-- **Fast-graphics grass sides in older scenes:** `Minecraft.run` sets `RenderBlocks.fancyGrass =
-  fancyGraphics` before every frame. The render twins do not run that loop, so the scenes frozen
-  before `opt-fast-run-loop` (`terrain-day-fast`, `opt-cave-fast`, `opt-sky-clouds-fast`) keep the
-  static default `true` and draw the biome-tinted grass side overlay that vanilla fast graphics
-  does not draw. Their hashes are kept; `opt-fast-run-loop`, `opt-cave-fast-ao` and
-  `opt-ao-night-fast` set it as the run loop does. Compare fast graphics against those.
+- **Per-frame run-loop state:** the twins do not run `Minecraft.run`, so they apply what it does
+  before and after each frame that a scene can see: `RenderBlocks.fancyGrass =
+  gameSettings.fancyGraphics` and `glEnable(GL_TEXTURE_2D)` before every frame (prepare, still and
+  sequence frames), and `Minecraft.displayDebugInfo` (the F3 frame-time chart, tick time 0 on the
+  virtual clock) after the frame while `showDebugInfo` is on. Its other per-frame steps either
+  already happen in the twins (`World.updatingLighting` is drained after every edit), do nothing
+  with these settings (`setPartialTime` with no block damage, the `thirdPersonView` reset inside an
+  opaque block, `updateAchievementWindow` with no toast), or have no visible effect (bounding-box
+  pools, the sound listener, `Display.update`, `screenshotListener`). Before this,
+  `terrain-day-fast` and `opt-sky-clouds-fast` drew the biome-tinted grass side overlay that
+  vanilla fast graphics never draws; they were refrozen and `terrain-day-fast` now equals
+  `opt-fast-run-loop`. `opt-cave-fast` shows no grass and kept its hash.
 - **Audio and network boundaries:** Volume sliders run against a never-constructed `SoundSystem`
   (`sound-boundary`), so the values and labels are evidence but not the sound. `resources/` is
   only walked locally; the HTTP download in `ThreadDownloadResources.run` is not started. The
   connect flow only reaches a refused loopback port.
-- **Run-loop-only drawing:** The F3 frame-time chart (`Minecraft.displayDebugInfo`) and the
-  F2 key poll (`screenshotListener`) belong to `Minecraft.run`; the probe calls
-  `ScreenShotHelper.saveScreenshot` directly and the chart is not drawn.
+- **F2:** the key poll (`screenshotListener`) belongs to `Minecraft.run`; the probe calls
+  `ScreenShotHelper.saveScreenshot` directly.
 - **Multiplayer / online-only render paths:** `RenderPlayer` remote nameplates, `deadmau5` ears,
   downloaded skin/cape HTTP textures (`ImageBufferDownload`), `RenderFish` bobber casting, and
   `MapItemRenderer` live map updates remain outside the offline single-frame scope.
