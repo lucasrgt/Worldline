@@ -1,0 +1,388 @@
+---
+title: Recompile defects
+description: Known bytecode divergences introduced when RetroMCP decompiles and recompiles official JARs.
+status: stable
+since: 2.0
+---
+
+# Recompile defects
+
+The official Beta 1.7.3 JARs are the behavioral oracle. The RetroMCP-mapped build is a reading aid
+produced by remapping (`RDInjector`), decompiling (Fernflower), and recompiling (`javac`). Any
+instruction-level change introduced by that round-trip is a recompile defect, not a change in the
+game.
+
+## Confirmed defect: floating-point NaN-bias inversion
+
+### Symptom and lockstep reproduction
+
+In server lockstep, an explosion hitting a bare `EntityArrow` resting on a block face pushes the
+arrow in the official JAR (`minecraft-b1.7.3-server.jar`) but leaves the arrow unmoved in the
+RetroMCP-recompiled twin (`local/workspaces/b1.7.3/minecraft_server/bin`). Both twins are
+deterministic on their own.
+
+Minimal version-2 reproduction (`seed 17320110707`, `preload 196`, `mobs 0`, `anchor none`,
+`nether 0`):
+
+```text
+@ 1 spawn 2 ~0 0 Arrow 0
+@ 2 spawn 1 ~0 0 PrimedTnt 0
+```
+
+At tick 3 (immediately after `PrimedTnt` with `fuse=0` explodes):
+
+- Official twin: `Arrow` at `(62.5, 67.0, 66.5)` gets velocity `motionX = 0x3fe8bc5631d6cd01`
+  (`+0.7729903195780993`), `motionY = 0xbfda2935c765d002` (`-0.40876526329452656`).
+- Recompiled twin: `Arrow` at `(62.5, 67.0, 66.5)` keeps `motionX = 0`,
+  `motionY = 0xbf9eb851e0000000` (`-0.029999999329447746`).
+- All destroyed blocks and spawned `Item` entities match byte-for-byte.
+
+### Exact affected member and bisection
+
+Single-method bytecode substitution from the official server JAR into the recompiled twin isolates
+the divergence to a single method:
+
+- Server: `net/minecraft/src/AxisAlignedBB.intersectsWith(Lnet/minecraft/src/AxisAlignedBB;)Z`
+  (official `cz.a(Lcz;)Z`)
+- Client: `net/minecraft/src/AxisAlignedBB.intersectsWith(Lnet/minecraft/src/AxisAlignedBB;)Z`
+  (official `eq.a(Leq;)Z`)
+
+Substituting only official `cz.a(Lcz;)Z` into the recompiled twin makes the 90-tick version-2
+reproduction match the official trace byte-for-byte
+(SHA-256 `fd6e3bf6f42dfa63fc109c82c1c017030a3ec45e2b6f9c8af513ee91d0530613`). Substituting any other
+differing method of `AxisAlignedBB` (`isVecInXYZ`, `calculateXOffset`, `calculateYOffset`,
+`calculateZOffset`, `func_706_a`, `isVecInYZ`, `isVecInXZ`, `isVecInXY`) still diverges at tick 3.
+
+### Causal chain
+
+1. **Tick 1–2**: `EntityArrow` spawns at `(62.5, 67.0, 66.5)` directly on top of the solid block at
+   `(62, 66, 66)` with zero velocity. On tick 2, gravity sets `motionY = -0.03f`.
+2. **Tick 3 (`EntityArrow.onUpdate`)**: Before `EntityTNTPrimed` ticks, `EntityArrow.onUpdate`
+   raytraces from `(62.5, 67.0, 66.5)` to `(62.5, 66.97, 66.5)` via `World.func_28099_a`, hitting
+   the top face of `(62, 66, 66)` at `hitVec = (62.5, 67.0, 66.5)`. Subtracting `pos` from `hitVec`
+   yields zero velocity and `f1 = 0.0f`; the subsequent pullback divides `0.0 / 0.0`, setting
+   `posX`, `posY`, and `posZ` to `Double.NaN`. At the end of `EntityArrow.onUpdate`,
+   `Entity.setPosition` writes `NaN` into all six bounds of `EntityArrow.boundingBox`.
+3. **Tick 3 (`World.updateEntityWithOptionalForce`)**: Immediately after `Entity.onUpdate` returns,
+   `Double.isNaN` checks restore `posX`, `posY`, and `posZ` from `lastTickPosX/Y/Z`
+   (`62.5, 67.0, 66.5`) without calling `setPosition`. The arrow therefore has finite coordinates
+   paired with `boundingBox = box[NaN, NaN, NaN -> NaN, NaN, NaN]`.
+4. **Tick 3 (`Explosion.doExplosion`)**: `Explosion.doExplosion` queries
+   `World.getEntitiesWithinAABBExcludingEntity` -> `Chunk.getEntitiesWithinAABBForEntity`, which
+   calls `entity.boundingBox.intersectsWith(blastAABB)` with `this = box[NaN -> NaN]`.
+   - In the **official JAR**, `cz.a(Lcz;)Z` returns **`true`**. `Explosion.doExplosion` then calls
+     `World.func_494_a` on the `NaN` box, which samples one `NaN` point whose raytrace returns
+     `null`, giving exposure `1.0f`, and applies knockback using the restored finite `posX/Y/Z`.
+   - In the **recompiled build**, `AxisAlignedBB.intersectsWith` returns **`false`**, so the arrow
+     is excluded from the blast entity list and receives no impulse.
+
+A floating arrow never hits at zero distance (`f1 != 0`), and mobs do not perform the `0.0 / 0.0`
+pullback, so neither reaches `intersectsWith` with a `NaN` bounding box.
+
+### Bytecode evidence (`javap -c`)
+
+Official `cz.a(Lcz;)Z` in `minecraft-b1.7.3-server.jar` (and identically in RetroMCP's pre-decompile
+`local/workspaces/b1.7.3/minecraft_server/jars/deobfuscated.jar`):
+
+```text
+  0: aload_1
+  1: getfield  maxX:D
+  4: aload_0
+  5: getfield  minX:D
+  8: dcmpg              // NaN -> +1 (not <= 0; falls through)
+  9: ifle      24
+ 12: aload_1
+ 13: getfield  minX:D
+ 16: aload_0
+ 17: getfield  maxX:D
+ 20: dcmpl              // NaN -> -1 (< 0; skips return 0)
+ 21: iflt      26
+ 24: iconst_0
+ 25: ireturn
+ ... (identical dcmpg/ifle + dcmpl/iflt pairs for Y at 26..51 and Z at 52..77) ...
+ 78: iconst_1           // returns true when any bound is NaN
+ 79: ireturn
+```
+
+RetroMCP-recompiled `net/minecraft/src/AxisAlignedBB.intersectsWith(Lnet/minecraft/src/AxisAlignedBB;)Z`:
+
+```text
+  0: aload_1
+  1: getfield  maxX:D
+  4: aload_0
+  5: getfield  minX:D
+  8: dcmpl              // NaN -> -1 (<= 0; jumps to return 0)
+  9: ifle      84
+ 12: aload_1
+ 13: getfield  minX:D
+ 16: aload_0
+ 17: getfield  maxX:D
+ 20: dcmpg              // NaN -> +1 (>= 0; jumps to return 0)
+ 21: ifge      84
+ ... (identical dcmpl/ifle + dcmpg/ifge pairs for Y at 24..47 and Z at 48..71) ...
+ 72: iconst_1
+ 73: goto      85
+ 76: iconst_0
+ ...
+ 84: iconst_0           // returns false when any bound is NaN
+ 85: ireturn
+```
+
+### Root cause in RetroMCP / Fernflower
+
+RetroMCP `9ece383d9bfe993d763d75b503e913f0dfbd8852` (v1.2.1) runs `RDInjector` (which preserves
+`cz.a(Lcz;)Z` intact in `deobfuscated.jar`) and then decompiles with
+`io.github.lassebq:fernflower:1.0.0`.
+
+In JVM bytecode, every ordered floating-point comparison (`fcmpl`/`fcmpg`/`dcmpl`/`dcmpg` followed
+by `iflt`/`ifge`/`ifgt`/`ifle`) encodes which branch `NaN` takes through the `l` (`-1` on `NaN`)
+versus `g` (`+1` on `NaN`) variant:
+
+| Java condition | False on `NaN`? | Complement (true on `NaN`) | Opcode (`L` vs `G`) |
+| --- | --- | --- | --- |
+| `a < b` | yes | `!(a < b)` | `fcmpg` / `dcmpg` (`iflt` / `ifge`) |
+| `a <= b` | yes | `!(a <= b)` | `fcmpg` / `dcmpg` (`ifle` / `ifgt`) |
+| `a > b` | yes | `!(a > b)` | `fcmpl` / `dcmpl` (`ifgt` / `ifle`) |
+| `a >= b` | yes | `!(a >= b)` | `fcmpl` / `dcmpl` (`ifge` / `iflt`) |
+
+Fernflower breaks this invariant in two places in
+`de.fernflower.modules.decompiler.SecondaryFunctionsHelper`:
+
+1. `identifySecondaryFunctions(Exprent, boolean)` (bytecode offsets 193–311) routes
+   `FUNCTION_LCMP` (37), `FUNCTION_FCMPL` (38), `FUNCTION_FCMPG` (39), `FUNCTION_DCMPL` (40), and
+   `FUNCTION_DCMPG` (41) through the same `mapNumComparisons` table, discarding the `L`/`G` NaN
+   bias.
+2. `propagateBoolNot(Exprent)` (bytecode offsets 59–282) applies `funcsnot` unconditionally to
+   relational operators (`<` <-> `>=`, `>` <-> `<=`) without checking whether the operands are
+   `float` or `double`. Combined with `IfHelper` merging guarded early returns, `!(a <= b)` is
+   emitted as `a > b` and `!(a >= b)` is emitted as `a < b`, flipping `dcmpg`/`dcmpl` (and
+   `fcmpg`/`fcmpl`) when `javac` recompiles the file.
+
+None of the `IFernflowerPreferences` options disables either pass.
+
+## Standalone reproduction
+
+The clean, self-contained Java class below reproduces the bug directly through RetroMCP's bundled
+Fernflower (`io.github.lassebq:fernflower:1.0.0`):
+
+```java
+public final class FloatNegationRepro {
+    public static boolean overlaps(double minA, double maxA, double minB, double maxB) {
+        if (maxB <= minA || minB >= maxA) {
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean withinUnit(double t) {
+        if (t < 0.0D || t > 1.0D) {
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean aboveThreshold(float x, float limit) {
+        return !(x < limit);
+    }
+
+    public static void main(String[] args) {
+        System.out.println("overlaps(NaN): " + overlaps(Double.NaN, Double.NaN, 0.0, 1.0));
+        System.out.println("withinUnit(NaN): " + withinUnit(Double.NaN));
+        System.out.println("aboveThreshold(NaN): " + aboveThreshold(Float.NaN, 1.0f));
+    }
+}
+```
+
+Compiled with `javac --release 8`:
+
+- Output: `overlaps(NaN): true`, `withinUnit(NaN): true`, `aboveThreshold(NaN): true`.
+- `overlaps`: `dcmpg; ifle 14; ... dcmpl; iflt 16`.
+- `withinUnit`: `dcmpg; iflt 12; ... dcmpl; ifle 14`.
+- `aboveThreshold`: `fcmpg; iflt 10`.
+
+After decompiling with `de.fernflower.main.decompiler.BaseDecompiler` from `RetroMCP-CLI.jar` and
+recompiling with `javac --release 8`:
+
+- Fernflower emits `return var6 > var0 && var4 < var2;`, `return var0 >= 0.0D && var0 <= 1.0D;`,
+  and `return var0 >= var1;`.
+- Output flips to: `overlaps(NaN): false`, `withinUnit(NaN): false`, `aboveThreshold(NaN): false`.
+- `overlaps`: `dcmpl; ifle 18; ... dcmpg; ifge 18`.
+- `withinUnit`: `dcmpl; iflt 16; ... dcmpg; ifgt 16`.
+- `aboveThreshold`: `fcmpl; iflt 10`.
+
+## Full scan of Beta 1.7.3 server and client JARs
+
+Scanning every class and method in the official Beta 1.7.3 JARs against the RetroMCP 1.2.1
+recompiled `bin/` directories (`RecompileDefectCheck` + cross-check with ASM) finds:
+
+- **Server** (`minecraft-b1.7.3-server.jar` vs `minecraft_server/bin`): 444/444 classes,
+  3,417/3,417 methods matched; **18 classes, 25 methods, 59 flipped comparison sites** (0 count
+  mismatches, 0 cut changes, 0 non-branch FP comparisons).
+- **Client** (`minecraft-b1.7.3-client.jar` vs `minecraft/bin`): 678/678 Minecraft classes
+  (69 third-party `com/jcraft` and `paulscode/sound` classes ignored by RetroMCP), 5,055/5,055
+  methods matched; **23 classes, 31 methods, 73 flipped comparison sites** (0 count mismatches,
+  0 cut changes, 0 non-branch FP comparisons).
+
+24 methods are shared between server and client, 1 is server-only (`PlayerManager.func_543_c`), and
+7 are client-only.
+
+### Server affected members (25 methods, 59 sites)
+
+| Mapped class and method | Official | Flips | Opcode transitions (official -> recompiled) |
+| --- | --- | --- | --- |
+| `AxisAlignedBB.calculateXOffset(AxisAlignedBB, double) -> double` | `cz.a` | 4 | 2x `dcmpg/ifle->dcmpl/ifle`, 2x `dcmpl/iflt->dcmpg/ifge` |
+| `AxisAlignedBB.calculateYOffset(AxisAlignedBB, double) -> double` | `cz.b` | 4 | 2x `dcmpg/ifle->dcmpl/ifle`, 2x `dcmpl/iflt->dcmpg/ifge` |
+| `AxisAlignedBB.calculateZOffset(AxisAlignedBB, double) -> double` | `cz.c` | 4 | 2x `dcmpg/ifle->dcmpl/ifle`, 2x `dcmpl/iflt->dcmpg/ifge` |
+| `AxisAlignedBB.intersectsWith(AxisAlignedBB) -> boolean` | `cz.a` | 6 | 3x `dcmpg/ifle->dcmpl/ifle`, 3x `dcmpl/iflt->dcmpg/ifge` |
+| `AxisAlignedBB.isVecInXYZ(Vec3D) -> boolean` | `cz.a` | 6 | 3x `dcmpg/ifle->dcmpl/ifle`, 3x `dcmpl/iflt->dcmpg/ifge` |
+| `Block.dropBlockAsItemWithChance(World, int, int, int, int, float) -> void` | `na.a` | 1 | `fcmpl/ifle->fcmpg/ifgt` |
+| `BlockPistonBase.getBlockTextureFromSideAndMetadata(int, int) -> int` | `gi.a` | 6 | 3x `dcmpl/ifgt->dcmpg/ifgt`, 2x `dcmpg/iflt->dcmpl/iflt`, `dcmpg/ifge->dcmpl/iflt` |
+| `ContainerWorkbench.canInteractWith(EntityPlayer) -> boolean` | `fu.b` | 1 | `dcmpl/ifle->dcmpg/ifgt` |
+| `Entity.moveFlying(float, float, float) -> void` | `lq.a` | 1 | `fcmpg/ifge->fcmpl/iflt` |
+| `EntityLiving.onUpdate() -> void` | `hl.m_` | 1 | `fcmpg/ifgt->fcmpl/ifle` |
+| `EntityMinecart.canInteractWith(EntityPlayer) -> boolean` | `pr.a_` | 1 | `dcmpl/ifle->dcmpg/ifgt` |
+| `InventoryPlayer.canInteractWith(EntityPlayer) -> boolean` | `fx.a_` | 1 | `dcmpl/ifle->dcmpg/ifgt` |
+| `MapGenCaves.releaseEntitySkin(int, int, byte[], double, double, double, float, float, float, int, int, double) -> void` | `lt.a` | 4 | 2x `dcmpg/iflt->dcmpl/iflt`, `dcmpl/ifgt->dcmpg/ifgt`, `dcmpl/ifle->dcmpg/ifgt` |
+| `MapGenCavesHell.func_4105_a(int, int, byte[], double, double, double, float, float, float, int, int, double) -> void` | `jo.a` | 4 | 2x `dcmpg/iflt->dcmpl/iflt`, `dcmpl/ifgt->dcmpg/ifgt`, `dcmpl/ifle->dcmpg/ifgt` |
+| `Path.sortBack(int) -> void` | `hd.a` | 1 | `fcmpg/ifge->fcmpl/iflt` |
+| `Path.sortForward(int) -> void` | `hd.b` | 2 | 2x `fcmpg/ifge->fcmpl/iflt` |
+| `PlayerManager.func_543_c(EntityPlayerMP) -> void` | `oo.c` | 1 | `dcmpg/ifge->dcmpl/iflt` |
+| `SpawnerAnimals.performSpawning(World, boolean, boolean) -> int` | `bp.a` | 1 | `fcmpg/ifge->fcmpl/iflt` |
+| `TileEntityChest.canInteractWith(EntityPlayer) -> boolean` | `gk.a_` | 1 | `dcmpl/ifle->dcmpg/ifgt` |
+| `TileEntityDispenser.canInteractWith(EntityPlayer) -> boolean` | `ak.a_` | 1 | `dcmpl/ifle->dcmpg/ifgt` |
+| `TileEntityFurnace.canInteractWith(EntityPlayer) -> boolean` | `ln.a_` | 1 | `dcmpl/ifle->dcmpg/ifgt` |
+| `Vec3D.getIntermediateWithXValue(Vec3D, double) -> Vec3D` | `ba.a` | 2 | `dcmpg/iflt->dcmpl/iflt`, `dcmpl/ifle->dcmpg/ifgt` |
+| `Vec3D.getIntermediateWithYValue(Vec3D, double) -> Vec3D` | `ba.b` | 2 | `dcmpg/iflt->dcmpl/iflt`, `dcmpl/ifle->dcmpg/ifgt` |
+| `Vec3D.getIntermediateWithZValue(Vec3D, double) -> Vec3D` | `ba.c` | 2 | `dcmpg/iflt->dcmpl/iflt`, `dcmpl/ifle->dcmpg/ifgt` |
+| `WorldGenBigTree.func_430_c(int) -> boolean` | `fn.c` | 1 | `dcmpg/ifge->dcmpl/iflt` |
+
+### Additional client-only affected members (7 methods, 15 sites)
+
+The client JAR shares 24 of the 25 server methods above (every server method except
+`PlayerManager.func_543_c`, with client mapped names `AxisAlignedBB.isVecInside`,
+`ContainerWorkbench.isUsableByPlayer`, `MapGenCavesHell.func_4128_a`, and
+`WorldGenBigTree.func_527_c`, totaling 58 sites), plus these 7 client-only methods:
+
+| Mapped class and method | Official | Flips | Opcode transitions (official -> recompiled) |
+| --- | --- | --- | --- |
+| `ClippingHelper.isBoxInFrustum(double, double, double, double, double, double) -> boolean` | `dr.a` | 8 | 8x `dcmpl/ifle->dcmpg/ifgt` |
+| `EntityRenderer.hurtCameraEffect(float) -> void` | `px.e` | 1 | `fcmpg/ifge->fcmpl/iflt` |
+| `EntityRenderer.renderRainSnow(float) -> void` | `px.c` | 1 | `fcmpg/ifgt->fcmpl/ifle` |
+| `GuiAchievement.updateAchievementWindow() -> void` | `vu.a` | 2 | `dcmpg/iflt->dcmpl/iflt`, `dcmpl/ifle->dcmpg/ifgt` |
+| `Render.renderShadowOnBlock(Block, double, double, double, int, int, int, float, float, double, double, double) -> void` | `bw.a` | 1 | `dcmpg/ifge->dcmpl/iflt` |
+| `RenderGlobal.spawnParticle(String, double, double, double, double, double, double) -> void` | `n.a` | 1 | `dcmpl/ifle->dcmpg/ifgt` |
+| `RenderLiving.renderLivingLabel(EntityLiving, String, double, double, double, int) -> void` | `gv.a` | 1 | `fcmpl/ifle->fcmpg/ifgt` |
+
+### Highest-risk candidates beyond `AxisAlignedBB.intersectsWith`
+
+- `AxisAlignedBB.calculateXOffset`, `calculateYOffset`, `calculateZOffset`, and
+  `isVecInXYZ`/`isVecInside`: share the same `AxisAlignedBB` bounds; any entity with a `NaN`
+  bounding box (such as the bare arrow above) passes all four inverted guards differently.
+- `Vec3D.getIntermediateWithXValue/YValue/ZValue`: flip `[0.0, 1.0]` interval checks on `NaN`,
+  affecting ray-face intersection whenever a ray coordinate is `NaN` or `Infinity`.
+- `ClippingHelper.isBoxInFrustum` (client): flips all 8 frustum plane tests on `NaN` bounding
+  boxes, changing whether an entity with a `NaN` AABB is culled.
+
+## Automated gate check
+
+`tools/harness/BytecodeFpComparisons.java` and `tools/harness/RecompileDefectCheck.java` decode
+`Code` attributes directly (pure Java, no internal ASM) and compare every ordered floating-point
+comparison site in the official JARs against RetroMCP's recompiled `bin/` directories, enforced by
+the shrink-only ratchet in `quality/recompile-fp-nan-defects.properties`:
+
+- `java tools/harness/Gate.java` runs `RecompileDefectCheckTest` in `harness-self-tests` and runs
+  `RecompileDefectCheck` against local JARs when present.
+- Any new FP NaN-flip regression, comparison count mismatch, or cut change fails closed.
+- Any future RetroMCP update that fixes one or more methods fails until the removed entries are
+  dropped from `quality/recompile-fp-nan-defects.properties`.
+- `java tools/harness/RecompileDefectCheck.java --strict` fails if any FP NaN-flip site exists.
+- `java tools/harness/RecompileDefectCheck.java --report` prints every flipped method and its
+  opcode transitions.
+
+## Proposed fix and verification
+
+No RetroMCP configuration key (`options.cfg` / `ff_options`) disables Fernflower's comparison
+negation. Fixing the divergence requires one of three approaches:
+
+1. **Upstream decompiler fix (recommended long-term)**: Fix `SecondaryFunctionsHelper` in
+   `io.github.lassebq:fernflower` (or switch RetroMCP to a Fernflower fork that preserves
+   `fcmpl`/`fcmpg` and `dcmpl`/`dcmpg` NaN semantics, such as Vineflower) and bump
+   `artifacts/toolchains/retromcp.properties`.
+2. **RetroMCP workspace patch (short-term, Worldline-controlled)**: Apply a post-decompile patch in
+   the RetroMCP workspace restoring early-exit `<=` / `>=` guards in `AxisAlignedBB.intersectsWith`
+   (and, if desired, the remaining 24 server / 30 client methods). Verified in scratch without
+   modifying frozen evidence: recompiling `AxisAlignedBB` with the three early-exit guards emits
+   the official bytecode offsets `0..79` (`dcmpg/ifle` + `dcmpl/iflt`), and the full 90-tick
+   version-2 lockstep reproduction (`preload 196`) matches the official server trace byte-for-byte
+   (SHA-256 `fd6e3bf6f42dfa63fc109c82c1c017030a3ec45e2b6f9c8af513ee91d0530613`).
+3. **Remapped-bytecode mapped twin (architectural alternative)**: RetroMCP's `RDInjector` already
+   emits `local/workspaces/b1.7.3/minecraft_server/jars/deobfuscated.jar` with mapped names and
+   untouched official method bodies (`cz.a(Lcz;)Z` retains `dcmpg/ifle` and `dcmpl/iflt`). Running
+   the mapped lockstep twin against `deobfuscated.jar` eliminates decompiler artifacts entirely,
+   while `bin/` remains available for source inspection.
+
+## Upstream bug report for RetroMCP
+
+The text below is ready to file against `MCPHackers/RetroMCP-Java` (and upstream
+`io.github.lassebq:fernflower:1.0.0`):
+
+```text
+Title: Fernflower inverts floating-point comparisons across NaN (dcmpg/dcmpl and fcmpg/fcmpl)
+
+Environment:
+- RetroMCP-Java 1.2.1 (commit 9ece383d9bfe993d763d75b503e913f0dfbd8852)
+- Bundled decompiler: io.github.lassebq:fernflower:1.0.0
+- Target verified: Minecraft Beta 1.7.3 dedicated server and client JARs
+
+Summary:
+Decompiling and recompiling bytecode that uses early-exit floating-point guards
+(e.g., `if (a <= b || c >= d) return false; return true;`) flips the NaN branch semantics
+because Fernflower rewrites `!(a <= b)` to `a > b` and `!(c >= d)` to `c < d`.
+For IEEE-754 NaN operands, `!(NaN <= b)` is `true` while `NaN > b` is `false`.
+When recompiled with `javac`, `dcmpg; ifle` becomes `dcmpl; ifle` and `dcmpl; iflt`
+becomes `dcmpg; ifge` (and similarly for `fcmpg`/`fcmpl`).
+
+Root cause in Fernflower (`de.fernflower.modules.decompiler.SecondaryFunctionsHelper`):
+1. `identifySecondaryFunctions` treats `FUNCTION_LCMP`, `FUNCTION_FCMPL`, `FUNCTION_FCMPG`,
+   `FUNCTION_DCMPL`, and `FUNCTION_DCMPG` identically via `mapNumComparisons`, discarding the
+   `L` (-1 on NaN) vs `G` (+1 on NaN) distinction.
+2. `propagateBoolNot` applies `funcsnot` (`<` <-> `>=`, `>` <-> `<=`) unconditionally to
+   comparisons without checking whether the operand type is `float` or `double`.
+
+Minimal standalone reproduction:
+Compile the following class with `javac --release 8`:
+
+    public final class FloatNegationRepro {
+        public static boolean overlaps(double minA, double maxA, double minB, double maxB) {
+            if (maxB <= minA || minB >= maxA) return false;
+            return true;
+        }
+        public static boolean aboveThreshold(float x, float limit) {
+            return !(x < limit);
+        }
+        public static void main(String[] args) {
+            System.out.println(overlaps(Double.NaN, Double.NaN, 0.0, 1.0));
+            System.out.println(aboveThreshold(Float.NaN, 1.0f));
+        }
+    }
+
+- Original class prints `true`, `true` (`dcmpg/ifle`, `dcmpl/iflt`, `fcmpg/iflt`).
+- Decompiled with `RetroMCP-CLI.jar` (`BaseDecompiler`) and recompiled with `javac`,
+  it emits `return var6 > var0 && var4 < var2;` and `return var0 >= var1;`, and prints
+  `false`, `false` (`dcmpl/ifle`, `dcmpg/ifge`, `fcmpl/iflt`).
+
+Observed gameplay divergence (Beta 1.7.3):
+In `AxisAlignedBB.intersectsWith` (server `cz.a`, client `eq.a`), all 6 double comparisons
+have their NaN bias flipped. When an arrow hits a block face at zero distance and receives
+a NaN bounding box while `World.updateEntityWithOptionalForce` restores its finite `posX/Y/Z`,
+the official server's `intersectsWith` returns `true` (so an explosion knocks the arrow back),
+while the RetroMCP-recompiled server returns `false` (leaving the arrow unmoved).
+Across Beta 1.7.3, 25 server methods (59 sites) and 31 client methods (73 sites) share this
+bytecode inversion.
+
+Expected fix:
+Preserve the `L`/`G` NaN bias of `fcmpl`/`fcmpg`/`dcmpl`/`dcmpg` when folding comparisons in
+`SecondaryFunctionsHelper.identifySecondaryFunctions` and do not invert `<`, `<=`, `>`, `>=`
+via `funcsnot` in `SecondaryFunctionsHelper.propagateBoolNot` when operands are floating-point
+(emit `!(a <= b)` instead of `a > b`, or keep the original early-exit guard).
+```
