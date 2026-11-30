@@ -12,12 +12,12 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 
 | Domain | Covered | Coverage | Twins | Missing | Consumers |
 | --- | --- | --- | --- | --- | --- |
-| `server-simulation` | `world-only` (100 ticks, idle player, spawn preload) and `generated-inputs` | Official server JAR: 1293/3288 methods, 49124/125677 instructions, 3654/12653 branches (best case) | official and mapped match, 2 runs each | Nether, real player packets, light beyond periodic digests; `generated-inputs` trace is not published | Lazuli `lockstep.rs` |
-| `client-simulation` | One controlled client tick with movement trace | Not measured | official and mapped match | Multi-tick traces, GUI, input variety | Lazuli movement oracle |
+| `server-simulation` | 20 lockstep cases: idle world, generated inputs, scripted players, Nether, explosions, block physics, mushroom spread, six generated suites and seven multi-player cases (rails, minecart collisions, redstone and pistons, PvP and wolves, boats, fishing and sleep, blocks and containers, Nether edges) | Official server JAR, aggregate over the 20 scripts: 2553/3288 methods, 103093/125680 instructions, 9517/12653 branches (simulation branches 7172/8879) | official and mapped match, 2 runs each | Light beyond periodic digests; World 189, BlockPistonBase 73, Entity 55 missed simulation branches lead | Lazuli `lockstep.rs` |
+| `client-simulation` | 35 client lockstep scripts (client-trace 5: movement, animation, sound, particle and note events, statistics, achievements and settings keys) | Subsystem census: 345 of 391 client and periodic items covered, 42 partial, 4 uncovered | official and mapped match, 2 runs each | The 4 uncovered and 42 partial census items | Lazuli movement oracle |
 | `protocol` | 577 frozen server scenarios; 481 replayable by `--qualify protocol` | 481/577 rows replayable | official only | Last receipt (full replayable set, one job): 461/481 match. m643's frozen persisted-morning check is wrong for vanilla; m555 and m457 fail in every replay with the merged Packet51 sub-volumes; m599 needs a second replay to refreeze; m131 and m634 hash live chunk content; the other 14 are mob, random-drop or timing flakes. See the resume notes | Lazuli server tests, external conformance, functional census |
 | `worldgen` | 9x9 chunks for six seeds, Overworld and Nether, generation, population and lighting | JaCoCo optional, not pinned | official and mapped match | Other dimensions' edge cases, structure variety beyond the seeds | Lazuli worldgen tests (`m111`, `m121` cross-check) |
 | `saves` | Fresh, scripted, round-trip and autosave/unload/reload worlds; 17 NBT schemas | Not pinned | official and mapped match | Player inventory variety, more tile entities | Lazuli persistence |
-| `rendering` | Nothing | None | None | Everything | None |
+| `rendering` | 163 render-oracle scenes, 822 frames (world, entities, HUD, screens, settings, overlays, renderers), and the `options.txt` round trip | Census renderer items 53/65 covered | official and mapped match, 2 runs each | Pixel-level consumers | None |
 
 ## Variants
 
@@ -103,6 +103,23 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 - `claude/client-perception-stats` (with `claude/client-perception-sound`) is merged: client-trace
   4 and 5, 34 scripts, `ClientLockstep verify` 34/34 at 4/4, `RenderOracle verify` 84 scenes and
   708 frames at 4/4, `SubsystemCensus --verify` passes (70 uncovered).
+- `gemini/ornithe-twin` is merged: `ornithe` equals vanilla on all nineteen cases, `ornithe+probe`
+  `cf95b36c`, `VerifyArtifacts` 34. The Knot runner change kept `stationapi` 19/19,
+  `stationapi+probe` `564b92e6`, `modloadermp` 19/19 and `modloadermp+probe` `187e57f6`.
+- `claude/protocol-round-2` is merged: receipt 461/481. The recompile-defect check reports 0 sites
+  on this branch. Replayed after the merge with one job: m606, m386, m308, m67, m258, m153, m415,
+  m31 and m65, 9/9 pass; the adapter tests pass in the gate.
+- `gemini/minecart-boosters` is merged: `mp-minecart-collisions` (`cc7e326d`, 4 processes) in the
+  vanilla list only; the loader variants keep nineteen cases. The local-only
+  `modloadermp+betatweaks` variant gives `18b31d8c`.
+- `claude/client-perception-screens` is merged: `RenderOracle verify` 163 scenes and 822 frames at
+  4/4, `options-verify` passes, `ClientLockstep verify` 35/35 at 4/4, census 4 uncovered.
+- `gemini/1.2.5-world` is not merged and is left to a separate fix: it copies the 1.2.5
+  `World.scheduledTickSet` `LinkedHashSet` swap into the saves twins. The same swap is still live in
+  the 1.2.5 server lockstep (`OfficialLockstepWorlds`, `MappedLockstepWorlds`,
+  `OfficialLockstepForge125`); `NextTickListEntry` hashes position and block, so plain `HashSet`
+  order is already deterministic apart from treeified-bin tie-breaks. The 1.2.5 server-simulation
+  hashes need a refreeze once it is removed.
 - `gemini/cross-jdk` is not merged: it compiles the oracle drivers with `--release 8`, and the
   merged render code (records, pattern `instanceof`, switch arrows) does not compile for Java 8.
   It needs a rebase onto this branch with a Java 8 port of the render twins.
