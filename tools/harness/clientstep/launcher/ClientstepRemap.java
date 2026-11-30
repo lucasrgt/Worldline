@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import jdk.internal.org.objectweb.asm.ClassReader;
 import jdk.internal.org.objectweb.asm.ClassWriter;
 import jdk.internal.org.objectweb.asm.commons.ClassRemapper;
@@ -156,8 +155,11 @@ public final class ClientstepRemap extends Remapper {
   }
 
   private static List<Path> classFiles(Path root) throws IOException {
-    try (Stream<Path> files = Files.walk(root)) {
-      return new ArrayList<>(files.filter(path -> path.toString().endsWith(".class")).sorted().toList());
-    }
+    List<Path> files = new ArrayList<>();
+    for (Path path : SafeTreeDelete.paths(root))
+      if (path.toString().endsWith(".class"))
+        files.add(path);
+    files.sort(null);
+    return files;
   }
 }

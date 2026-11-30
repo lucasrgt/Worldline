@@ -26,7 +26,9 @@ final class ClientstepBuild {
     Path home = w.root.resolve(ClientstepWorkspace.HOME);
     String asm = ClientstepWorkspace.ASM;
     javac(classes.resolve("headless"), null, sources(home.resolve("headless")), List.of("--release", "8"));
-    javac(classes.resolve("launcher"), null, sources(home.resolve("launcher")), List.of("--add-exports", asm + "=ALL-UNNAMED",
+    List<Path> launcher = sources(home.resolve("launcher"));
+    launcher.add(w.root.resolve("tools/harness/SafeTreeDelete.java"));
+    javac(classes.resolve("launcher"), null, launcher, List.of("--add-exports", asm + "=ALL-UNNAMED",
         "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-exports", asm + ".commons=ALL-UNNAMED"));
     javac(classes.resolve("mapped"), w.workspace.resolve("minecraft/bin") + File.pathSeparator
         + classes.resolve("headless"), sources(home.resolve("driver")), List.of("--release", "21"));
