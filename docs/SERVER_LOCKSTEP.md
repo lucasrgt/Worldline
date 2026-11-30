@@ -37,11 +37,11 @@ processes at a time (about 12 minutes with coverage).
 | --- | --- |
 | `tools/harness/ServerLockstep.java` | Builds both twins, runs four processes, compares, checks evidence |
 | `tools/harness/ServerLockstepScripts.java` | Seeded version-1 script generator |
-| `tools/harness/lockstep/generator/` | Seeded version-2 generator (`LockstepGenerator`) |
+| `tools/harness/lockstep/generator/` | Seeded version-2 generator: `LockstepGenerator` picks activities, `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
 | `tools/harness/ServerLockstepCoverage.java` | Optional JaCoCo coverage of the official JAR |
-| `tools/harness/lockstep/common/` | Name-independent driver, script parser, observer, trace writer, seeding |
+| `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver` tick loop, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`), scripted client (`LockstepClient`, `LockstepWire`), script parser, observer, trace writer, seeding |
 | `tools/harness/lockstep/launcher/` | Class loader that seeds every game `new Random()` (JDK-internal ASM) |
-| `tools/harness/lockstep/mapped/`, `official/` | The only name-dependent code: `LockstepGame` and the socketless `NetworkManager` |
+| `tools/harness/lockstep/mapped/`, `official/` | The only name-dependent code: `LockstepGame` routes to `*LockstepWorlds` (server setup, ticks, world queries), `*LockstepPlayers` (anchor, logins, player views), `*LockstepInputs` (world inputs) and `*LockstepSinks` (observer feeds, Random roles), plus the socketless `NetworkManager` |
 | `tools/harness/lockstep/evidence/` | Frozen scripts, SHA-256 files, and published traces |
 
 Only `LockstepGame` implementations, the network sink and the Random-role table differ between
