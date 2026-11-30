@@ -67,7 +67,7 @@ public final class FernflowerBuild {
         require(Runtime.version().feature() == 21,
                 "reproducible Fernflower build requires JDK 21, got " + Runtime.version());
         Path repo = ensureSourceRepo(base.resolve("repo"));
-        verifySourceTree(repo.resolve("src"));
+        verifySourceTree(repo.resolve("src"), "source.sha256");
         if ("--verify-reproducible".equals(mode)) {
             Path one = base.resolve("build/repro-1.jar"), two = base.resolve("build/repro-2.jar");
             try {
@@ -95,7 +95,9 @@ public final class FernflowerBuild {
         Path srcCopy = work.resolve("src"), classes = work.resolve("classes");
         Files.createDirectories(classes);
         copyTree(repo.resolve("src"), srcCopy);
+        capture(work, "git", "init", "--quiet");
         capture(work, "git", "apply", "--whitespace=nowarn", patch.toAbsolutePath().toString());
+        verifySourceTree(srcCopy, "patched.source.sha256");
         List<Path> sources = sortedFiles(srcCopy, ".java");
         require(!sources.isEmpty(), "no Fernflower sources found");
         List<String> args = new ArrayList<>(List.of("-encoding", "UTF-8", "--release",
@@ -161,7 +163,7 @@ public final class FernflowerBuild {
         return patch;
     }
 
-    private void verifySourceTree(Path srcDir) throws Exception {
+    private void verifySourceTree(Path srcDir, String key) throws Exception {
         TreeMap<String, String> entries = new TreeMap<>();
         for (Path file : sortedFiles(srcDir, ".java")) {
             entries.put(srcDir.relativize(file).toString().replace('\\', '/'), sha256(file));
@@ -169,8 +171,8 @@ public final class FernflowerBuild {
         StringBuilder listing = new StringBuilder();
         entries.forEach((path, hash) -> listing.append(path).append('\t').append(hash).append('\n'));
         String actual = digestBytes(listing.toString().getBytes(StandardCharsets.UTF_8), "SHA-256");
-        String expected = required("source.sha256");
-        require(actual.equals(expected), "source tree SHA-256 mismatch: expected " + expected + ", got " + actual);
+        String expected = required(key);
+        require(actual.equals(expected), key + " mismatch: expected " + expected + ", got " + actual);
     }
 
     private void verifyArtifact(Path artifact) throws Exception {
