@@ -193,8 +193,7 @@ fresh official server JVMs per qualification cycle):
 | 1 | `b173-mushroom-random-tick-conformance-cycle` | `RANDOM-TICK` | `16000x2` ticks | `22.42%` | `39.81%` | 155,907/row | Move to server-simulation lockstep |
 | 2 | `m574-mushroom-spread-set` | `RANDOM-TICK` | `32000` polls | `13.58%` | `25.32%` | 332,149 | Move to server-simulation lockstep |
 | 3 | `m577-wheat-light-halt-set` | `RANDOM-TICK` | `8000` polls | `13.05%` | `24.40%` | 71,815 | Lockstep, or pre-hydrate 3x3 farmland |
-| 4 | `m571-redstone-ore-glow-set` | `RANDOM-TICK` | `2x1200` ticks | `10.40%` | `19.71%` | 8,489/wait | Replace fixed `observe` with `awaitBlock(8489)` |
-| 5 | `m609-sapling-dark-halt-set` | `RANDOM-TICK` | `8000` polls | `1.05%` | `2.09%` | 36,379 | Move to server-simulation lockstep |
+| 4 | 5 | `m609-sapling-dark-halt-set` | `RANDOM-TICK` | `8000` polls | `1.05%` | `2.09%` | 36,379 | Move to server-simulation lockstep |
 | 6 | `m575-grass-die-cover-set` | `RANDOM-TICK` | `8000` polls | `7.576e-3` | `1.51%` | 33,953 | Raise bound to 33,953 or add covered plots |
 | 7 | `m360-fishing-catch-set` | `AI/COMBAT` | `120x40` casts | `3.227e-3` | `6.444e-3` | — | Detect bobber dip/velocity or move to lockstep |
 | 8 | `m608-farmland-dry-set` | `RANDOM-TICK` | `12000` polls | `2.853e-3` | `5.698e-3` | 42,442 | Raise bound to 42,442 or add dry plots |
@@ -304,3 +303,41 @@ the cap directly to the exact `< 1e-9` bound:
 - Plant growth (`m305`/`m384`, `m159`): **15,235** / **21,540** ticks (or plant >= 3 canes in `m159`).
 - Mob drop kill loops (`m150`, `m409`, `m411`, `m412`, `m421`, `m422`, `m444`): **>= 19** kills (`>= 20`
   per species for `m388`, `m389`).
+
+## Remediation applied
+
+The waits below now meet the `< 1e-9` bound per wait. Each poll is one sustained client tick, about
+one server tick. Signals and signatures did not change; only window counts, child timeouts and
+the descriptor guards on those counts did. One official replay of each matched.
+
+| Scenario | Wait | Before | After | Fail per wait |
+| --- | --- | ---: | ---: | ---: |
+| `m159-sugar-cane` | cane grows to height 2 | 14,400 | 21,600 | `8.99e-10` |
+| `m305-plant-growth`, `m384-cactus-sugar-set` | 1 of 2 cacti and 1 of 3 canes | 14,400 | 15,600 | `3.33e-10` |
+| `m308-fragile-set`, `m610-ice-melt-light-set` | torch-adjacent ice melts | 4,800 / 7,200 | 9,600 | `6.62e-11` |
+| `m385-leaf-decay-set` | 3 unsupported leaves decay | 7,200 | 9,600 | `1.99e-10` |
+| `m386-ice-snow-melt-set` | ice and snow melt | 7,200 | 9,600 | `1.33e-10` |
+| `m566-grass-spread-set` | lit dirt turns to grass | 8,000 | 22,800 | `7.37e-10` |
+| `m575-grass-die-cover-set` | covered grass dies | 8,000 | 34,000 | `9.72e-10` |
+| `m577-wheat-light-halt-set` | lit wheat ages (dry, then wet) | 8,000 | 72,000 | `9.47e-10` |
+| `m608-farmland-dry-set` | dry farmland reverts to dirt | 12,000 | 42,800 | `8.39e-10` |
+| `m609-sapling-dark-halt-set` | 1 of 7 lit saplings stages | 8,000 | 36,400 | `9.88e-10` |
+
+`m571`, `m343` and `m594` keep their fixed windows (5.3% per wait, `1.2e-4` and `9.5e-5`). Polling
+their outcome over the wire does not work: in official replays (three for `m571`, one each for the
+others) the client never saw the ore fade, the wool burn or the plank fire go out within the `1e-9` bound, while the region file the
+server saved right after held the changed block. Why these changes never reach the client is still
+open; until it is understood, the outcome is only checked after a relogin.
+
+`m577` needs up to 3,600 s of polling, so `tools/smoke/DataDrivenCycle.java` accepts a child timeout
+up to 7,200 s.
+
+`m275-cactus-damage` stalled because the server checks cactus contact only while the client sends
+movement, and a login is immune for 60 server ticks. When the six contact ticks fell inside that
+window, no damage came, the client sent nothing while it waited, and the server dropped it after
+its 30 s socket timeout. The scenario now sustains 65 ticks before the contact.
+
+`m574-mushroom-spread-set` moved to the lockstep case `mushroom-spread`. Also still open:
+`b173-mushroom-random-tick-conformance-cycle` (its signal names `bounded-windows=40x400`, and the
+functional census binds ten mushroom claims to it), the 8-kill drop loops (their signals name
+`kills<=8`), and `m360` fishing.
