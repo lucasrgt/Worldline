@@ -94,12 +94,9 @@ final class OfficialLockstepWorlds {
     world = server.a(dimension);
   }
 
-  /** initWorld preloads only dimension 0 ({@code for (i = 0; i < 1; i++)}). */
+  /** initWorld preloads only dimension 0 ({@code for (i = 0; i < 1; i++)}); Forge preloads every one. */
   int[] preloadDimensions() {
-    if (!LockstepLoaderHooks.isForge125())
-      return new int[] {0};
-    return script.nether && script.end ? new int[] {0, -1, 1} : script.nether ? new int[] {0, -1}
-        : script.end ? new int[] {0, 1} : new int[] {0};
+    return LockstepLoaderHooks.isForge125() ? forge.dimensions(this) : new int[] {0};
   }
 
   void preload(int chunkX, int chunkZ) {

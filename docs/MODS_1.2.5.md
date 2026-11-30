@@ -32,6 +32,11 @@ client and dedicated-server archives. Worldline records 1.2.5 mods in their nati
    `MinecraftServer.s()` in order (`ky.a()` before `MinecraftForge` initializes, `onPreLoad`,
    `onLoadComplete`, `initWorld`, chunk preload, `onWorldLoadTick`) and dispatches
    `onPreServerTick` / `onPostServerTick` and per-world `onPreWorldTick` / `onPostWorldTick`.
+   Dimensions follow Forge's own iteration: `initWorld` builds the overworld, then walks
+   `DimensionManager.getIDs()` (a `Hashtable` keySet, `[1, -1, 0]`) to set up every world and again
+   to preload the spawn area of every world, allow-nether or not; `doTick` walks `getIDs()` each
+   tick (non-zero ids only with allow-nether) and runs the entity trackers in
+   `DimensionManager.getWorlds()` order.
 4. **Deterministic loader collections.** FML's `FMLCommonHandler` stores `tickHandlers`,
    `worldGenerators`, `channelList`, `modChannels`, and `activeChannels` in identity- or
    unordered-hashed `HashSet`/`HashMap` instances, and `MinecraftForge` stores `itemForMinecart`

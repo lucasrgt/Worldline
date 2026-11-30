@@ -3,7 +3,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import net.minecraft.server.MinecraftServer;
 
@@ -11,10 +10,13 @@ import net.minecraft.server.MinecraftServer;
  * Forge 3.3.8 / FML 1.2.5 bridge for OfficialLockstepWorlds. Forge replaces MinecraftServer's
  * fixed world/tracker arrays (e, g, m) with DimensionManager, worldTickTimes and per-world
  * entityTracker/playerManager fields; reflection keeps OfficialLockstepWorlds compilable against
- * the untouched official 1.2.5 server JAR while matching Forge's exact s()/initWorld/w() hooks.
+ * the untouched official 1.2.5 server JAR while following Forge's s()/initWorld/w() bytecode:
+ * initWorld builds the overworld first, then walks DimensionManager.getIDs() (a Hashtable keySet,
+ * [1, -1, 0] for the three vanilla dimensions) to set up every world and again to preload every
+ * one; doTick walks getIDs() each tick (non-zero ids only with allow-nether) and runs the entity
+ * trackers in DimensionManager.getWorlds() order.
  */
 final class OfficialLockstepForge125 {
-  private final List<Integer> dims = new ArrayList<>();
 
   void create(OfficialLockstepWorlds worlds, LockstepScript script, File directory) {
     ky.a();
@@ -65,10 +67,8 @@ final class OfficialLockstepForge125 {
     int difficulty = server.d.a("difficulty", 1);
     boolean monsters = server.d.a("spawn-monsters", true);
     gp overworld = new gp(server, save, level, 0, settings);
-    dims.clear();
-    dims.addAll(orderedDimensions(loader));
     Object tickTimes = LockstepSeeds.read(server, MinecraftServer.class, "worldTickTimes");
-    for (int dim : dims) {
+    for (int dim : ids(loader)) {
       gp value = dim == 0 ? overworld : new hy(server, save, level, dim, settings, overworld);
       value.a(new gk(server, value));
       value.q = difficulty;
@@ -91,12 +91,18 @@ final class OfficialLockstepForge125 {
     worlds.world = overworld;
   }
 
+  /** initWorld's preload order: every id of DimensionManager.getIDs(), allow-nether or not. */
+  int[] dimensions(OfficialLockstepWorlds worlds) {
+    return ids(worlds.server.getClass().getClassLoader());
+  }
+
   void tickWorld(OfficialLockstepWorlds worlds, LockstepScript script, int ticks) {
-    LockstepLoaderHooks.preServerTick(worlds.server.getClass().getClassLoader());
+    ClassLoader loader = worlds.server.getClass().getClassLoader();
+    LockstepLoaderHooks.preServerTick(loader);
     fp.a();
     cj.a();
-    for (int dim : dims) {
-      if (dim == -1 && !script.nether || dim == 1 && !script.end)
+    for (int dim : ids(loader)) {
+      if (dim != 0 && !script.nether) // the allow-nether property
         continue;
       gp value = worlds.server.a(dim);
       if (ticks % 20 == 0)
@@ -113,8 +119,8 @@ final class OfficialLockstepForge125 {
 
   void tickTail(OfficialLockstepWorlds worlds) {
     worlds.server.h.b();
-    for (int dim : dims)
-      ((xa) LockstepSeeds.read(worlds.server.a(dim), gp.class, "entityTracker")).a();
+    for (Object world : (Object[]) call(worlds.server.getClass().getClassLoader(), "getWorlds"))
+      ((xa) LockstepSeeds.read(world, gp.class, "entityTracker")).a();
     worlds.server.b();
     LockstepLoaderHooks.postServerTick(worlds.server.getClass().getClassLoader());
   }
@@ -158,18 +164,15 @@ final class OfficialLockstepForge125 {
     }
   }
 
-  private static List<Integer> orderedDimensions(ClassLoader loader) {
+  private static int[] ids(ClassLoader loader) {
+    return Arrays.stream((Integer[]) call(loader, "getIDs")).mapToInt(Integer::intValue).toArray();
+  }
+
+  private static Object call(ClassLoader loader, String method) {
     try {
-      Integer[] ids = (Integer[]) Class.forName("forge.DimensionManager", true, loader)
-          .getMethod("getIDs").invoke(null);
-      List<Integer> ordered = new ArrayList<>();
-      for (int base : new int[] {0, -1, 1})
-        if (Arrays.asList(ids).contains(Integer.valueOf(base)))
-          ordered.add(Integer.valueOf(base));
-      Arrays.stream(ids).filter(id -> !ordered.contains(id)).sorted().forEach(ordered::add);
-      return ordered;
+      return Class.forName("forge.DimensionManager", true, loader).getMethod(method).invoke(null);
     } catch (ReflectiveOperationException error) {
-      throw new IllegalStateException("forge.DimensionManager.getIDs failed", error);
+      throw new IllegalStateException("forge.DimensionManager." + method + " failed", error);
     }
   }
 }
