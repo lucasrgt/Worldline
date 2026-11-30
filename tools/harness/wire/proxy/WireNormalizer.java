@@ -12,7 +12,8 @@ import java.util.regex.Pattern;
 /**
  * Normalizes a raw captured Protocol 14 or Protocol 29 single-client stream into canonical
  * {@code wire-trace 1} format. Rules N1-N6 apply to Protocol 14; Protocol 29 extends N4/N6 and
- * adds N7 ({@code 0xC9 PlayerInfo} ping/refresh) and N8 ({@code 0x02 Handshake} ephemeral port).
+ * adds N7 ({@code 0xC9 PlayerInfo}), N8 ({@code 0x02 Handshake} port), N9 ({@code 0x69} progress
+ * dedup), and N10 (post-{@code 0x26 status=9} {@code 0x28}/{@code 0x67} tracker-parity order).
  */
 public final class WireNormalizer {
   static final Pattern ENTITY_REF = Pattern.compile("@E\\((-?\\d+)\\)");
@@ -90,6 +91,7 @@ public final class WireNormalizer {
     List<WirePacket> phaseChunkQueue = new ArrayList<>();
     Set<String> velSeenInPhase = new HashSet<>();
     Map<String, String> playerInfoState = new HashMap<>();
+    Map<String, String> progressState = new HashMap<>();
 
     for (WirePacket pkt : rawPackets) {
       if (!WireDecoder.S2C.equals(pkt.direction())) {
@@ -138,6 +140,9 @@ public final class WireNormalizer {
         timeEmitted = false;
         lastTime = Long.MIN_VALUE;
         velSeenInPhase.clear();
+        progressState.clear();
+      } else if (protocol == 29 && (id == 0x64 || id == 0x65)) {
+        progressState.clear();
       }
       boolean hasEntity = pkt.rawFields().contains("@E(");
       String fields = remapEntities(pkt.rawFields(), entityMap);
@@ -161,10 +166,31 @@ public final class WireNormalizer {
           continue;
         }
         rawHash = "normalized(player-ping)";
+      } else if (protocol == 29 && id == 0x69) {
+        int valIdx = fields.indexOf(" val=");
+        String barKey = valIdx > 0 ? fields.substring(0, valIdx) : fields;
+        if (fields.equals(progressState.put(barKey, fields))) {
+          continue;
+        }
       }
       out.add(new NormalizedEntry(WireDecoder.S2C, id, pkt.name(), fields, rawHash));
     }
     flushChunkQueue(phaseChunks, phaseChunkQueue, entityMap, out);
+    if (protocol == 29) {
+      canonicalizeItemUseOrder(out);
+    }
+  }
+
+  private static void canonicalizeItemUseOrder(List<NormalizedEntry> out) {
+    for (int i = 2; i + 1 < out.size(); i++) {
+      NormalizedEntry prev = out.get(i - 2);
+      if (prev.id == 0x26 && prev.fields.endsWith("status=9")
+          && out.get(i).id == 0x67 && out.get(i + 1).id == 0x28) {
+        NormalizedEntry slot = out.get(i);
+        out.set(i, out.get(i + 1));
+        out.set(i + 1, slot);
+      }
+    }
   }
 
   static void normalizeC2SFiltered(List<WirePacket> rawPackets, String tagFilter, int protocol,

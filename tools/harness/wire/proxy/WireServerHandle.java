@@ -88,7 +88,7 @@ final class WireServerHandle implements AutoCloseable {
       props.append("level-type=DEFAULT\n")
           .append("gamemode=0\n")
           .append("difficulty=1\n")
-          .append("spawn-npcs=false\n")
+          .append("spawn-npcs=true\n")
           .append("generate-structures=false\n")
           .append("motd=Worldline 1.2.5 Wire Oracle\n");
     }
