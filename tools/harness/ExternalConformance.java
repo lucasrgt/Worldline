@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -24,6 +26,7 @@ public final class ExternalConformance {
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final Path out = root.resolve(".worldline/external-conformance");
   private boolean qualifying;
+  private final Map<String, Path> sharedInputs = new ConcurrentHashMap<>();
 
   public static void main(String[] arguments) {
     try {
@@ -168,7 +171,7 @@ public final class ExternalConformance {
     DataDrivenSupport.load(root.resolve(plan.artifact), artifact);
     Path jar = root.resolve(DataDrivenSupport.value(artifact, "local.path")).normalize();
     List<String> command = new ArrayList<>(List.of("java", "-classpath",
-        classpath(products(plan, plan.runtimeProducts), classes), plan.mainClass, jar.toString(),
+        classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)), plan.mainClass, jar.toString(),
         workspace.toString(), Integer.toString(DataDrivenSupport.freePort())));
     for (String key : plan.arguments) command.add(DataDrivenSupport.value(config, key));
     String output = run(command, timeout(config));
@@ -246,18 +249,44 @@ public final class ExternalConformance {
   }
 
 
+  /** Compiles the smoke's own sources against its shared inputs, which {@link #inputs} compiles once. */
   private Path compile(DataDrivenCyclePlan plan, String id, Path build) throws Exception {
     Path output = build.resolve("classes");
     Files.createDirectories(output);
+    javac(classpath(products(plan, plan.compileProducts), null, inputs(plan)), output,
+        DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+    return output;
+  }
+
+  /**
+   * The plan's {@code cycle.inputs} (the adapter and TestKit trees), compiled once per run for each
+   * distinct inputs and products pair and shared by every scenario that names the same pair. A
+   * scenario's sources cannot shadow these classes: javac rejects a duplicate class, so the shared
+   * build yields the same classes the per-scenario build did. Null when the plan has no inputs.
+   */
+  private Path inputs(DataDrivenCyclePlan plan) throws Exception {
+    if (plan.inputs.isEmpty()) return null;
+    String key = plan.inputs + "|" + products(plan, plan.compileProducts);
+    synchronized (sharedInputs) {
+      Path cached = sharedInputs.get(key);
+      if (cached != null) return cached;
+      Path output = out.resolve("shared-inputs").resolve(Integer.toString(sharedInputs.size()));
+      DataDrivenSupport.recreate(root, output);
+      List<String> files = new ArrayList<>();
+      for (String input : plan.inputs) files.addAll(DataDrivenSupport.javaFiles(root.resolve(input)));
+      javac(classpath(products(plan, plan.compileProducts), null, null), output, files);
+      sharedInputs.put(key, output);
+      return output;
+    }
+  }
+
+  private void javac(String classpath, Path output, List<String> files) throws Exception {
     List<String> command = new ArrayList<>(Arrays.asList(
         "javac", "-encoding", "UTF-8", "--release", "8", "-Xlint:all,-options", "-Werror"));
-    String classpath = classpath(products(plan, plan.compileProducts), null);
     if (!classpath.isEmpty()) command.addAll(List.of("-classpath", classpath));
     command.addAll(List.of("-d", output.toString()));
-    for (String input : plan.inputs) command.addAll(DataDrivenSupport.javaFiles(root.resolve(input)));
-    command.addAll(DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+    command.addAll(files);
     DataDrivenSupport.capture(root, command);
-    return output;
   }
 
   /** Recompiles the smoke sources against the runtime classpath alone: a missing product fails here. */
@@ -265,15 +294,17 @@ public final class ExternalConformance {
     Path output = build.resolve("runtime-link");
     Files.createDirectories(output);
     List<String> command = new ArrayList<>(Arrays.asList("javac", "-encoding", "UTF-8", "--release", "8",
-        "-nowarn", "-classpath", classpath(products(plan, plan.runtimeProducts), classes), "-d", output.toString()));
+        "-nowarn", "-classpath", classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)),
+        "-d", output.toString()));
     command.addAll(DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
     try { DataDrivenSupport.capture(root, command); return ""; }
     catch (Exception error) { return "runtime classpath: " + oneLine(error.getMessage()); }
   }
 
-  private String classpath(List<String> products, Path classes) {
+  private String classpath(List<String> products, Path classes, Path inputs) {
     List<String> values = new ArrayList<>();
     if (classes != null) values.add(classes.toString());
+    if (inputs != null) values.add(inputs.toString());
     for (String product : products) values.add(DataDrivenSupport.product(root, product).toString());
     return String.join(System.getProperty("path.separator"), values);
   }
