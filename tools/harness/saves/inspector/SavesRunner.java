@@ -4,18 +4,29 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Runs every save-format oracle case across 4 isolated JVM processes (2 mapped + 2 official),
- * verifies 4-way byte-identical digests and schemas, and freezes or checks committed evidence.
+ * Runs every save-format oracle case across 4 isolated JVM processes (2 mapped + 2 official,
+ * launched in sequential pairs of 2 to cap host memory), verifies 4-way byte-identical digests
+ * and schemas, and freezes or checks committed evidence.
  */
 public final class SavesRunner {
-  private static final List<String> ALL_CASES = List.of(
-      "fresh-world", "scripted-world", "roundtrip-reload", "autosave-unload-reload");
+  record CaseSpec(String name, String savePath, String seedFrom) {
+  }
+
+  private static final List<CaseSpec> ALL_CASES = List.of(
+      new CaseSpec("fresh-world", "save-all", null),
+      new CaseSpec("fresh-world-stop", "stop", null),
+      new CaseSpec("scripted-world", "save-all", null),
+      new CaseSpec("scripted-world-stop", "stop", null),
+      new CaseSpec("roundtrip-reload", "save-all", "scripted-world"),
+      new CaseSpec("roundtrip-reload-stop", "stop", "scripted-world-stop"),
+      new CaseSpec("autosave-unload-reload", "autosave", null));
   private static final String[] TWINS = {"mapped", "official"};
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
 
@@ -52,22 +63,34 @@ public final class SavesRunner {
       runAllAndCheck(command.equals("freeze"));
       return;
     }
-    if (!ALL_CASES.contains(command)) {
+    CaseSpec spec = findCase(command);
+    if (spec == null) {
+      List<String> names = ALL_CASES.stream().map(CaseSpec::name).toList();
       throw new IllegalArgumentException(
-          "usage: SavesOracle verify|freeze|" + String.join("|", ALL_CASES));
+          "usage: SavesOracle verify|freeze|" + String.join("|", names));
     }
-    if (command.equals("roundtrip-reload")) {
-      CaseOutcome scripted = runCase("scripted-world", false);
-      CaseOutcome reload = runCase("roundtrip-reload", true);
-      String diff = SavesEvidence.agreeRoundTripDiff(scripted.snapshots(), reload.snapshots());
-      System.out.println("  roundtrip-reload: 4 processes MATCH, digest sha256 "
-          + SavesEvidence.sha256(reload.digestText()));
+    if (spec.seedFrom() != null) {
+      CaseSpec seed = findCase(spec.seedFrom());
+      CaseOutcome before = runCase(seed);
+      CaseOutcome after = runCase(spec);
+      String diff = SavesEvidence.agreeRoundTripDiff(before.snapshots(), after.snapshots());
+      System.out.println("  " + spec.name() + " [save-path=" + spec.savePath()
+          + "]: 4 processes MATCH, digest sha256 " + SavesEvidence.sha256(after.digestText()));
       System.out.println("  roundtrip-diff sha256 " + SavesEvidence.sha256(diff));
       return;
     }
-    CaseOutcome outcome = runCase(command, false);
-    System.out.println("  " + command + ": 4 processes MATCH, digest sha256 "
-        + SavesEvidence.sha256(outcome.digestText()));
+    CaseOutcome outcome = runCase(spec);
+    System.out.println("  " + spec.name() + " [save-path=" + spec.savePath()
+        + "]: 4 processes MATCH, digest sha256 " + SavesEvidence.sha256(outcome.digestText()));
+  }
+
+  private static CaseSpec findCase(String name) {
+    for (CaseSpec spec : ALL_CASES) {
+      if (spec.name().equals(name)) {
+        return spec;
+      }
+    }
+    return null;
   }
 
   private void runAllAndCheck(boolean freeze) throws Exception {
@@ -77,22 +100,26 @@ public final class SavesRunner {
     for (int index = 0; index < 4; index++) {
       mergedSchemas[index] = new SchemaCollector();
     }
-    for (String caseName : ALL_CASES) {
-      CaseOutcome outcome = runCase(caseName, caseName.equals("roundtrip-reload"));
-      outcomes.put(caseName, outcome);
-      digests.put(caseName, outcome.digestText());
+    for (CaseSpec spec : ALL_CASES) {
+      CaseOutcome outcome = runCase(spec);
+      outcomes.put(spec.name(), outcome);
+      digests.put(spec.name(), outcome.digestText());
       for (int index = 0; index < 4; index++) {
         mergedSchemas[index].mergeFrom(outcome.snapshots().get(index).schemas());
       }
     }
     Map<String, String> agreedSchemas = SavesEvidence.agreeSchemas("merged", mergedSchemas);
-    String roundTripDiff = SavesEvidence.agreeRoundTripDiff(
+    Map<String, String> diffs = new LinkedHashMap<>();
+    diffs.put("roundtrip-diff.txt", SavesEvidence.agreeRoundTripDiff(
         outcomes.get("scripted-world").snapshots(),
-        outcomes.get("roundtrip-reload").snapshots());
+        outcomes.get("roundtrip-reload").snapshots()));
+    diffs.put("roundtrip-diff-stop.txt", SavesEvidence.agreeRoundTripDiff(
+        outcomes.get("scripted-world-stop").snapshots(),
+        outcomes.get("roundtrip-reload-stop").snapshots()));
     if (freeze) {
-      SavesEvidence.freeze(root, evidenceDir, ALL_CASES, digests, roundTripDiff, agreedSchemas);
+      SavesEvidence.freeze(root, evidenceDir, ALL_CASES, digests, diffs, agreedSchemas);
     } else {
-      SavesEvidence.verify(evidenceDir, ALL_CASES, digests, roundTripDiff, agreedSchemas);
+      SavesEvidence.verify(evidenceDir, ALL_CASES, digests, diffs, agreedSchemas);
     }
   }
 
@@ -100,33 +127,33 @@ public final class SavesRunner {
       List<WorldDigest.WorldSnapshot> snapshots) {
   }
 
-  private CaseOutcome runCase(String caseName, boolean seedFromScripted) throws Exception {
+  private CaseOutcome runCase(CaseSpec spec) throws Exception {
     List<Path> runDirs = new ArrayList<>(4);
-    List<Path> logs = new ArrayList<>(4);
-    List<Process> processes = new ArrayList<>(4);
     for (String twin : TWINS) {
+      List<Process> batch = new ArrayList<>(2);
+      List<Path> batchLogs = new ArrayList<>(2);
       for (int run = 1; run <= 2; run++) {
-        String tag = caseName + "-" + twin + "-" + run;
+        String tag = spec.name() + "-" + twin + "-" + run;
         Path runDir = out.resolve("runs").resolve(tag);
         SavesEvidence.deleteTree(runDir);
         Files.createDirectories(runDir);
-        if (seedFromScripted) {
+        if (spec.seedFrom() != null) {
           Path sourceWorld = out.resolve("runs")
-              .resolve("scripted-world-" + twin + "-" + run).resolve("world");
+              .resolve(spec.seedFrom() + "-" + twin + "-" + run).resolve("world");
           SavesEvidence.copyTree(sourceWorld, runDir.resolve("world"));
         }
         Path log = out.resolve("logs").resolve(tag + ".log");
         Files.createDirectories(log.getParent());
         runDirs.add(runDir);
-        logs.add(log);
-        processes.add(launch(twin, caseName, runDir, log));
+        batchLogs.add(log);
+        batch.add(launch(twin, spec.name(), runDir, log));
       }
+      awaitAll(batch, batchLogs);
     }
-    awaitAll(processes, logs);
     List<WorldDigest.WorldSnapshot> snapshots = new ArrayList<>(4);
     SchemaCollector[] perRunSchemas = new SchemaCollector[4];
     for (int index = 0; index < 4; index++) {
-      WorldDigest.WorldSnapshot snap = WorldDigest.inspect(caseName,
+      WorldDigest.WorldSnapshot snap = WorldDigest.inspect(spec.name(), spec.savePath(),
           runDirs.get(index).resolve("world"));
       snapshots.add(snap);
       perRunSchemas[index] = snap.schemas();
@@ -135,13 +162,13 @@ public final class SavesRunner {
     for (int index = 1; index < 4; index++) {
       String other = snapshots.get(index).digestText();
       if (!baseline.equals(other)) {
-        throw new IllegalStateException(caseName + " digest mismatch between run 0 and run "
+        throw new IllegalStateException(spec.name() + " digest mismatch between run 0 and run "
             + index + ": " + SavesEvidence.firstDifference(baseline, other));
       }
     }
-    SavesEvidence.agreeSchemas(caseName, perRunSchemas);
-    Files.writeString(out.resolve(caseName + ".digest"), baseline, StandardCharsets.UTF_8);
-    return new CaseOutcome(caseName, baseline, snapshots);
+    SavesEvidence.agreeSchemas(spec.name(), perRunSchemas);
+    Files.writeString(out.resolve(spec.name() + ".digest"), baseline, StandardCharsets.UTF_8);
+    return new CaseOutcome(spec.name(), baseline, snapshots);
   }
 
   private static void awaitAll(List<Process> processes, List<Path> logs) throws Exception {
@@ -167,6 +194,7 @@ public final class SavesRunner {
     String main = twin.equals("mapped") ? "MappedSavesMain" : "OfficialSavesMain";
     List<String> command = List.of(
         javaTool("java"),
+        "-Xmx1g",
         "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED",
@@ -177,8 +205,11 @@ public final class SavesRunner {
         main,
         caseName,
         runDir.toString());
-    return new ProcessBuilder(command).directory(runDir.toFile())
-        .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+    ProcessBuilder builder = new ProcessBuilder(command).directory(runDir.toFile())
+        .redirectErrorStream(true).redirectOutput(log.toFile());
+    builder.environment().remove("DISPLAY");
+    builder.environment().remove("WAYLAND_DISPLAY");
+    return builder.start();
   }
 
   private static String javaTool(String name) {

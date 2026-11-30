@@ -1,5 +1,6 @@
 saves-digest 1
 case scripted-world
+save-path=save-all
 dirs 5
 files 12
 chunks 55
@@ -75,4 +76,4 @@ chunk 2 3 sector=13 count=1 ts=normalized comp=2 comp_len=2076 comp_sha256=9ef72
 chunk 3 4 sector=5 count=1 ts=normalized comp=2 comp_len=1804 comp_sha256=71e9d8bddedb739dd79c0c1a8a22b1496eea402009e0d0e3302f46705035ae11 nbt_sha256=167b6945f9f533f02ebf73f30f7b21b2a7d528b32b7dd299a437af4cb808cbf8
 chunk 4 1 sector=4 count=1 ts=normalized comp=2 comp_len=1709 comp_sha256=0889b280c3a24b3180a757a2a5d7c6f60f7569737f13028b35d3380d47d37b97 nbt_sha256=d2ee044de7e19d686df514b81c4f64b7272e8759441c613ef441ab4a62670a87
 file session.lock category=session.lock size=8 raw_mode=normalized(session.lock) raw_sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc nbt_sha256=-
-end 78
+end 79
