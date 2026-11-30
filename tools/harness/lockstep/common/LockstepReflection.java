@@ -4,7 +4,9 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * Stand-in for the {@code Field.modifiers} hack of Java 8 loaders, which JDK 12+ hides. LockstepAgent
+ * Java 8 reflection behavior for loader and mod classes on JDK 21. {@code Class.getPackage}
+ * answers null for the unnamed package, as on Java 8 (ModLoader builds {@code package + "." +
+ * name} otherwise). The rest stands in for the {@code Field.modifiers} hack, which JDK 12+ hides. LockstepAgent
  * routes {@code Class.getDeclaredField}, {@code Field.getInt}, {@code Field.setInt} and
  * {@code Field.set} of loader and mod classes here. {@code getDeclaredField(Field.class,
  * "modifiers")} returns a sentinel; reading it through {@code getInt} returns the target field's
@@ -26,6 +28,12 @@ public final class LockstepReflection {
   }
 
   private LockstepReflection() {
+  }
+
+  /** Java 8 answers null for a class in the unnamed package; JDK 9+ answers a Package named "". */
+  public static Package getPackage(Class<?> type) {
+    Package value = type.getPackage();
+    return value == null || value.getName().isEmpty() ? null : value;
   }
 
   public static Field getDeclaredField(Class<?> owner, String name) throws NoSuchFieldException {

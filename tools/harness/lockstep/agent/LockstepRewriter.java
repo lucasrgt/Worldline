@@ -19,10 +19,10 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
  * stay valid because the stack shape at every instruction boundary outside the replaced triple is
  * unchanged.
  *
- * <p>In loader and mod classes {@link #reflection} also routes {@code Class.getDeclaredField},
- * {@code Field.getInt}, {@code Field.setInt} and {@code Field.set} through LockstepReflection,
- * which stands in for the {@code Field.modifiers} hack JDK 12+ hides (a harness deviation, see
- * docs/SERVER_LOCKSTEP.md). The receiver becomes the first argument, so the stack is unchanged.
+ * <p>In loader and mod classes {@link #reflection} also routes {@code Class.getPackage},
+ * {@code Class.getDeclaredField}, {@code Field.getInt}, {@code Field.setInt} and {@code Field.set}
+ * through LockstepReflection, which restores the Java 8 behavior Java 8 loaders rely on (a harness
+ * deviation, see docs/SERVER_LOCKSTEP.md). The receiver becomes the first argument, so the stack is unchanged.
  */
 final class LockstepRewriter {
   private static final String RANDOM = "java/util/Random", FIELD = "java/lang/reflect/Field";
@@ -91,7 +91,9 @@ final class LockstepRewriter {
         continue;
       MethodInsnNode call = (MethodInsnNode) insn;
       String desc = null;
-      if (call.owner.equals("java/lang/Class") && call.name.equals("getDeclaredField"))
+      if (call.owner.equals("java/lang/Class") && call.name.equals("getPackage"))
+        desc = "(Ljava/lang/Class;)Ljava/lang/Package;";
+      else if (call.owner.equals("java/lang/Class") && call.name.equals("getDeclaredField"))
         desc = "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;";
       else if (call.owner.equals(FIELD) && call.name.equals("getInt"))
         desc = "(Ljava/lang/reflect/Field;Ljava/lang/Object;)I";
