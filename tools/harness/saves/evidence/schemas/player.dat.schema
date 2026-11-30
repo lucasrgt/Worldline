@@ -1,0 +1,24 @@
+# saves-schema 1
+# target: player.dat
+Air TAG_Short
+AttackTime TAG_Short
+DeathTime TAG_Short
+Dimension TAG_Int
+FallDistance TAG_Float
+Fire TAG_Short
+Health TAG_Short
+HurtTime TAG_Short
+Inventory TAG_List<TAG_Compound>
+Inventory[].Count TAG_Byte
+Inventory[].Damage TAG_Short
+Inventory[].Slot TAG_Byte
+Inventory[].id TAG_Short
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+SleepTimer TAG_Short
+Sleeping TAG_Byte
+SpawnX TAG_Int (optional)
+SpawnY TAG_Int (optional)
+SpawnZ TAG_Int (optional)

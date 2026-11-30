@@ -1,0 +1,11 @@
+# saves-schema 1
+# target: tile-Chest
+Items TAG_List<TAG_Compound> (empty:TAG_Byte)
+Items[].Count TAG_Byte (optional)
+Items[].Damage TAG_Short (optional)
+Items[].Slot TAG_Byte (optional)
+Items[].id TAG_Short (optional)
+id TAG_String
+x TAG_Int
+y TAG_Int
+z TAG_Int

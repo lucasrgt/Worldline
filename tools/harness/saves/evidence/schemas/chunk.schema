@@ -1,0 +1,14 @@
+# saves-schema 1
+# target: chunk
+Level TAG_Compound
+Level.BlockLight TAG_Byte_Array
+Level.Blocks TAG_Byte_Array
+Level.Data TAG_Byte_Array
+Level.Entities TAG_List<TAG_Compound> (empty:TAG_Byte)
+Level.HeightMap TAG_Byte_Array
+Level.LastUpdate TAG_Long
+Level.SkyLight TAG_Byte_Array
+Level.TerrainPopulated TAG_Byte
+Level.TileEntities TAG_List<TAG_Compound> (empty:TAG_Byte)
+Level.xPos TAG_Int
+Level.zPos TAG_Int
