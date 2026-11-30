@@ -96,8 +96,8 @@ final class ServerLockstepCoverage {
   static void aggregate(Path root, Path out, List<String> runs, Path officialJar, Path tsv) throws Exception {
     Path directory = out.resolve("coverage");
     Path classes = reportClasses(directory, "aggregate-classes", runs, officialJar);
-    List<String> merge = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g",
-        "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "merge"));
+    List<String> merge = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+        "-Xmx1g", "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "merge"));
     runs.forEach(run -> merge.add(directory.resolve(run + ".exec").toString()));
     merge.addAll(List.of("--destfile", directory.resolve("aggregate.exec").toString()));
     ProcessCapture.require(root, merge, 300);
@@ -119,8 +119,8 @@ final class ServerLockstepCoverage {
       int[] methods = counter(type, "METHOD"), branches = counter(type, "BRANCH"),
           instructions = counter(type, "INSTRUCTION");
       rows.add(new String[] {mapped, official, subsystem(mapped), methods[1] + "/" + (methods[0] + methods[1]),
-          branches[1] + "/" + (branches[0] + branches[1]), instructions[1] + "/" + (instructions[0] + instructions[1]),
-          Integer.toString(branches[0])});
+          branches[1] + "/" + (branches[0] + branches[1]),
+          instructions[1] + "/" + (instructions[0] + instructions[1]), Integer.toString(branches[0])});
     }
     rows.sort((left, right) -> left[0].compareTo(right[0]));
     StringBuilder text = new StringBuilder(
