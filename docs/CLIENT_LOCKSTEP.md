@@ -62,14 +62,26 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/clientstep/ClientLockstep.java` | Entry point: builds, runs 4 processes, compares, freezes, verifies, coverage |
+| `tools/harness/clientstep/ClientLockstep.java` | Single-file entry point: compiles `runner/` and starts `ClientstepRunner` |
+| `runner/ClientstepRunner.java` | Selectors, input pins, evidence verify and freeze |
+| `runner/ClientstepBuild.java` | Compiles the stand-ins, launcher and driver; remaps; extracts JAR resources |
+| `runner/ClientstepTwins.java` | Runs 4 processes and compares their traces |
+| `runner/ClientstepCoverage.java`, `ClientstepCategory.java` | JaCoCo report and class categories |
+| `runner/ClientstepWorkspace.java` | Shared paths and process helpers |
 | `launcher/ClientstepLauncher.java` | Class loader whose parent is the platform loader; rewrites game classes |
 | `launcher/ClientstepRewriter.java` | Seeds every `new Random()`, replaces `System.currentTimeMillis()`/`nanoTime()` |
 | `launcher/ClientstepRemap.java` | Builds the official twin from the mapped driver bytecode |
 | `launcher/ClientstepScripts.java` | Seeded script generator (themes below) |
-| `driver/ClientstepMain.java` | Boot, world load, input application, tick loop |
+| `launcher/ClientstepTimeline.java` | The generator's tick cursor and input primitives |
+| `launcher/ClientstepBlockEpisodes.java`, `ClientstepPlayerEpisodes.java` | World and player episodes |
+| `launcher/ClientstepScriptCatalog.java` | Blocks, items, tools, mobs and weapons the episodes use |
+| `driver/ClientstepMain.java` | Tick loop |
+| `driver/ClientstepBoot.java` | Headless boot and world load |
+| `driver/ClientstepInputs.java` | Input and setup op application |
+| `driver/ClientstepFrame.java` | The chunk-relevant part of a rendered frame |
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
 | `driver/ClientstepObserver.java` | The `client-trace 1` writer |
+| `driver/ClientstepChunks.java` | Chunk, block and digest lines of the trace |
 | `driver/ClientstepRandom.java`, `ClientstepClock.java` | Seeded generators and the virtual clock |
 | `headless/org/lwjgl/**` | Worldline's LWJGL stand-ins (no natives, no window) |
 | `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
@@ -349,7 +361,7 @@ The agent does not change the trace: covered runs still produce the frozen hashe
 `classes.tsv` (category, RetroMCP name, official name, covered and total instructions, branches,
 methods per class).
 
-Classes are categorised by RetroMCP name (`ClientstepCategory` in `ClientLockstep.java`); every
+Classes are categorised by RetroMCP name (`runner/ClientstepCategory.java`); every
 class not matched is game logic:
 
 - **render**: names starting with `Render` (including `RenderGlobal`, `RenderEngine`,
