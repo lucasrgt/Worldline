@@ -69,8 +69,10 @@ public final class LockstepRandom {
         LockstepScript.require(ordinal == 0 || ordinal == 1, "unexpected World Random site " + ordinal);
         if (ordinal == 0)
           worlds++;
-        LockstepScript.require(worlds == 0 || script.version >= 2 && (worlds == 1 || LockstepLoaderHooks.active()),
-            "unexpected World " + worlds);
+        LockstepScript.require(worlds == 0 || script.version >= 2 && (worlds == 1 || LockstepLoaderHooks.active())
+            || worlds == 2 && script.version >= 4, "unexpected World " + worlds);
+        if (worlds == 2 && script.version >= 4)
+          return ordinal == 0 ? script.endDistSeed : script.endRandSeed;
         if (worlds >= 1)
           return (ordinal == 0 ? script.netherDistSeed : script.netherRandSeed) + worlds - 1;
         return ordinal == 0 ? script.distSeed : script.randSeed;
@@ -84,6 +86,12 @@ public final class LockstepRandom {
         return script.containerSeed - 2;
       case "explosion":
         return script.containerSeed - 3;
+      case "enchant-table":
+        return script.containerSeed - 4;
+      case "enchant-helper":
+        return script.containerSeed - 5;
+      case "keepalive":
+        return script.containerSeed - 6;
       case "other":
         return 0L;
       default:

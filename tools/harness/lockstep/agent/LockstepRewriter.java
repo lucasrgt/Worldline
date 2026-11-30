@@ -4,8 +4,10 @@ import jdk.internal.org.objectweb.asm.ClassWriter;
 import jdk.internal.org.objectweb.asm.Opcodes;
 import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
 import jdk.internal.org.objectweb.asm.tree.ClassNode;
+import jdk.internal.org.objectweb.asm.tree.FieldInsnNode;
 import jdk.internal.org.objectweb.asm.tree.InsnList;
 import jdk.internal.org.objectweb.asm.tree.InsnNode;
+import jdk.internal.org.objectweb.asm.tree.IntInsnNode;
 import jdk.internal.org.objectweb.asm.tree.LdcInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodNode;
@@ -39,18 +41,35 @@ final class LockstepRewriter {
 
   /** The rewritten class, or null when nothing changed. */
   static byte[] rewrite(ClassNode node, String factory, boolean reflection) {
-    return rewrite(node, factory, reflection, null, null);
+    return rewrite(node, factory, reflection, null, null, Set.of(), null);
   }
 
   /**
    * As {@link #rewrite(ClassNode, String, boolean)} for a game class a loader transformed: a method
    * that is not in {@code vanilla} (name and descriptor, null for none) was merged in by a mixin and
    * gets the {@code createMod} role; with {@code main} the body of {@code main([Ljava/lang/String;)V}
-   * becomes a call to that class's main (the twin, launched by Knot in place of the game).
+   * becomes a call to that class's main (the twin, launched by Knot in place of the game). Methods in
+   * {@code noops} get an empty body and {@code comparable} (owner field pair, or null) adds a
+   * {@code Comparable} implementation.
    */
-  static byte[] rewrite(ClassNode node, String factory, boolean reflection, Set<String> vanilla, String main) {
+  static byte[] rewrite(ClassNode node, String factory, boolean reflection, Set<String> vanilla, String main,
+      Set<String> noops, String[] comparable) {
     int replaced = 0;
+    if (comparable != null) {
+      addComparable(node, comparable[0], comparable[1]);
+      replaced++;
+    }
     for (MethodNode method : node.methods) {
+      if (noops.contains(method.name + method.desc)) {
+        method.instructions.clear();
+        if (method.tryCatchBlocks != null)
+          method.tryCatchBlocks.clear();
+        if (method.localVariables != null)
+          method.localVariables.clear();
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        replaced++;
+        continue;
+      }
       boolean merged = vanilla != null && !vanilla.contains(method.name + method.desc);
       replaced += rewrite(node.name, method, merged ? "createMod" : factory);
       if (reflection)
@@ -131,6 +150,44 @@ final class LockstepRewriter {
       replaced++;
     }
     return replaced;
+  }
+
+  /**
+   * Implements Comparable&lt;Self&gt; over two int fields with a branchless Long.compare, so Java 8+
+   * HashMap treeification never falls back to System.identityHashCode tie-breaking on colliding keys
+   * (e.g. 1.2.5 ChunkCoordIntPair whose hashCode is x ^ z).
+   */
+  private static void addComparable(ClassNode node, String first, String second) {
+    if (!node.interfaces.contains("java/lang/Comparable"))
+      node.interfaces.add("java/lang/Comparable");
+    node.signature = "Ljava/lang/Object;Ljava/lang/Comparable<L" + node.name + ";>;";
+    int flags = Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNTHETIC;
+    MethodNode compare = new MethodNode(flags, "compareTo", "(Ljava/lang/Object;)I", null, null);
+    InsnList code = compare.instructions;
+    code.add(new VarInsnNode(Opcodes.ALOAD, 1));
+    code.add(new TypeInsnNode(Opcodes.CHECKCAST, node.name));
+    code.add(new VarInsnNode(Opcodes.ASTORE, 2));
+    pack(code, node.name, 0, first, second);
+    pack(code, node.name, 2, first, second);
+    code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Long", "compare", "(JJ)I", false));
+    code.add(new InsnNode(Opcodes.IRETURN));
+    node.methods.add(compare);
+  }
+
+  private static void pack(InsnList code, String owner, int slot, String first, String second) {
+    code.add(new VarInsnNode(Opcodes.ALOAD, slot));
+    code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, first, "I"));
+    code.add(new InsnNode(Opcodes.I2L));
+    code.add(new IntInsnNode(Opcodes.BIPUSH, 32));
+    code.add(new InsnNode(Opcodes.LSHL));
+    code.add(new VarInsnNode(Opcodes.ALOAD, slot));
+    code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, second, "I"));
+    code.add(new LdcInsnNode(Integer.valueOf(Integer.MIN_VALUE)));
+    code.add(new InsnNode(Opcodes.IXOR));
+    code.add(new InsnNode(Opcodes.I2L));
+    code.add(new LdcInsnNode(Long.valueOf(0xFFFFFFFFL)));
+    code.add(new InsnNode(Opcodes.LAND));
+    code.add(new InsnNode(Opcodes.LOR));
   }
 
   private static boolean site(AbstractInsnNode insn) {

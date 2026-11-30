@@ -1,0 +1,259 @@
+lockstep-script 4
+# Client players on Minecraft 1.2.5 (Protocol 29, Anvil 256-height, mobs on, overworld only).
+# Three socketless clients act through NetLoginHandler and NetworkListenThread:
+# alice (op) digs, places blocks above y=128 (stone brick + powered redstone lamp), crafts in 2x2
+# and workbench, sleeps in a bed, rides a minecart, writes a sign, gains XP via /xp, enchants a
+# diamond sword at an enchanting table with bookshelves (Packet108EnchantItem + wire GZIP NBT),
+# uses a brewing stand, drinks a Swiftness potion and throws a Splash Harming potion, toggles
+# fence gate and cauldron, and tests /gamemode 1 + creative-slot;
+# bob (not op) sprints and jumps to drain hunger/saturation, fights 1.2.5 mobs (Enderman,
+# CaveSpider, Silverfish, SnowMan, Ozelot, MushroomCow, Villager, VillagerGolem), eats bread and
+# a golden apple (foodStats + regeneration effect), draws and releases a charged bow (stop-use),
+# throws snowball/egg/ender pearl/XP bottle, dies by /kill, respawns, has a click rejected and is
+# kicked for moving too quickly; carol logs in, walks and logs out cleanly.
+seed 12520120404
+rand-seed 12520120401
+dist-seed 12520120402
+math-seed 12520120403
+entity-seed 12520120405
+container-seed 12520120406
+nether-rand-seed 12520120411
+nether-dist-seed 12520120412
+end-rand-seed 12520120421
+end-dist-seed 12520120422
+mobs 1
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type default
+structures 1
+gamemode 0
+difficulty 2
+time 0
+ticks 240
+digest-every 60
+@ 1 login 0 alice 1
+@ 1 login 1 bob 0
+@ 4 look 0 0 90 1
+@ 4 look 1 0 90 1
+# Kits dropped at each player's feet in fixed order so hotbar 0..8 and main inventory slots are known
+@ 5 pitem 0 0 0 0 278 1 0
+@ 6 pitem 0 0 0 0 5 16 0
+@ 7 pitem 0 0 0 0 4 64 0
+@ 8 pitem 0 0 0 0 276 1 0
+@ 9 pitem 0 0 0 0 373 1 8194
+@ 10 pitem 0 0 0 0 355 1 0
+@ 11 pitem 0 0 0 0 66 16 0
+@ 12 pitem 0 0 0 0 328 1 0
+@ 13 pitem 0 0 0 0 323 1 0
+@ 14 pitem 0 0 0 0 373 1 16396
+@ 15 pitem 0 0 0 0 373 1 0
+@ 16 pitem 0 0 0 0 372 4 0
+@ 17 pitem 0 0 0 0 374 2 0
+@ 5 pitem 1 0 0 0 276 1 0
+@ 6 pitem 1 0 0 0 261 1 0
+@ 7 pitem 1 0 0 0 262 16 0
+@ 8 pitem 1 0 0 0 332 8 0
+@ 9 pitem 1 0 0 0 344 8 0
+@ 10 pitem 1 0 0 0 297 4 0
+@ 11 pitem 1 0 0 0 322 2 0
+@ 12 pitem 1 0 0 0 368 4 0
+@ 13 pitem 1 0 0 0 384 4 0
+# Anvil height > 128 blocks + 1.2.5 blocks (stone brick, powered redstone lamp, mycelium, vines)
+@ 25 set 0 160 0 98 0
+@ 25 set 1 160 0 98 0
+@ 26 set 0 161 0 123 0
+@ 27 set 1 161 0 76 5
+@ 28 set 2 160 0 110 0
+@ 29 set 2 161 0 106 1
+# Alice: dig, place, 2x2 craft workbench, craft sticks in workbench
+@ 40 slot 0 0
+@ 41 dig-start 0 1 -1 0 1
+@ 50 slot 0 2
+@ 51 place 0 1 -2 0 1
+@ 53 click 0 37 0 0
+@ 54 click 0 1 1 0
+@ 54 click 0 2 1 0
+@ 55 click 0 3 1 0
+@ 55 click 0 4 1 0
+@ 56 click 0 37 0 0
+@ 57 click 0 0 0 1
+@ 58 click 0 35 0 0
+@ 59 click 0 36 0 0
+@ 60 click 0 35 0 0
+@ 61 close 0
+@ 62 slot 0 0
+@ 63 look 0 90 30 1
+@ 64 place 0 2 -1 0 1
+@ 66 place 0 2 0 0 4
+@ 68 click 0 38 0 0
+@ 69 click 0 1 1 0
+@ 69 click 0 4 1 0
+@ 70 click 0 38 0 0
+@ 71 click 0 0 0 1
+@ 72 close 0
+# Alice: XP + Enchanting Table + Bookshelves + Packet108EnchantItem + combat with enchanted sword
+@ 74 chat 0 /xp alice 1200
+@ 75 pset 0 2 0 1 116 0
+@ 75 pset 0 4 0 0 47 0
+@ 75 pset 0 4 0 1 47 0
+@ 75 pset 0 4 0 2 47 0
+@ 76 place 0 2 0 1 1
+@ 78 click 0 31 0 0
+@ 79 click 0 0 0 0
+@ 80 enchant 0 2
+@ 81 click 0 0 0 0
+@ 82 click 0 31 0 0
+@ 83 close 0
+@ 85 slot 0 3
+@ 86 pspawn 0 2 0 -1 Zombie 0
+@ 88 swing 0
+@ 88 attack 0 Zombie
+@ 94 attack 0 Zombie
+# Alice: Drink Swiftness potion (slot 4, 32-tick use duration)
+@ 96 slot 0 4
+@ 97 use-air 0
+# Alice: Brewing stand window + water bottle + nether wart, then Splash Harming potion
+@ 132 pset 0 -2 0 1 117 0
+@ 133 place 0 -2 0 1 1
+@ 135 click 0 5 0 0
+@ 136 click 0 0 0 0
+@ 137 click 0 6 0 0
+@ 138 click 0 3 0 0
+@ 139 close 0
+@ 141 click 0 9 0 0
+@ 142 click 0 40 0 0
+@ 143 click 0 9 0 0
+@ 144 slot 0 4
+@ 145 look 0 0 20 1
+@ 146 use-air 0
+# Alice: Fence gate, cauldron + glass bottle, bed at night, minecart, sign, creative mode toggle
+@ 148 pset 0 -1 0 -1 107 0
+@ 149 place 0 -1 0 -1 1
+@ 150 pset 0 1 0 -2 118 3
+@ 151 click 0 12 0 0
+@ 152 click 0 40 0 0
+@ 153 click 0 12 0 0
+@ 154 slot 0 4
+@ 155 place 0 1 0 -2 1
+@ 156 chat 0 /time set 18000
+@ 158 slot 0 5
+@ 159 place 0 0 -1 -2 1
+@ 161 place 0 0 0 -2 1
+@ 170 wake 0
+@ 172 slot 0 6
+@ 173 place 0 0 -1 2 1
+@ 175 slot 0 7
+@ 176 place 0 0 0 2 1
+@ 178 interact 0 Minecart
+@ 180 steer 0 0.1 0 0 0
+@ 181 steer 0 0.1 0 0 0
+@ 183 interact 0 Minecart
+@ 186 slot 0 8
+@ 187 place 0 1 -1 -2 1
+@ 188 sign 0 1 0 -2 Hello MC125 - -
+@ 192 chat 0 /gamemode alice 1
+@ 195 creative-slot 0 36 98 16 2
+@ 197 abilities 0 1 0 1 1
+@ 200 chat 0 /gamemode alice 0
+@ 205 drop 0
+# Bob: Sprint + rapid jumps + combat on 1.2.5 mobs to deplete saturation and drop foodLevel < 20
+@ 24 sprint 1 1
+@ 25 move 1 0.5 0.42 0 0
+@ 26 move 1 0.5 0 0 1
+@ 27 move 1 0.5 0.42 0 0
+@ 28 move 1 0.5 0 0 1
+@ 29 move 1 0.5 0.42 0 0
+@ 30 move 1 0.5 0 0 1
+@ 31 move 1 0.5 0.42 0 0
+@ 32 move 1 0.5 0 0 1
+@ 33 move 1 0.5 0.42 0 0
+@ 34 move 1 0.5 0 0 1
+@ 35 move 1 0.5 0.42 0 0
+@ 36 move 1 0.5 0 0 1
+@ 37 move 1 0.5 0.42 0 0
+@ 38 move 1 0.5 0 0 1
+@ 39 move 1 0.5 0.42 0 0
+@ 40 move 1 0.5 0 0 1
+@ 41 move 1 -0.5 0.42 0 0
+@ 42 move 1 -0.5 0 0 1
+@ 43 move 1 -0.5 0.42 0 0
+@ 44 move 1 -0.5 0 0 1
+@ 45 move 1 -0.5 0.42 0 0
+@ 46 move 1 -0.5 0 0 1
+@ 47 move 1 -0.5 0.42 0 0
+@ 48 move 1 -0.5 0 0 1
+@ 49 move 1 -0.5 0.42 0 0
+@ 50 move 1 -0.5 0 0 1
+@ 51 move 1 -0.5 0.42 0 0
+@ 52 move 1 -0.5 0 0 1
+@ 53 move 1 -0.5 0.42 0 0
+@ 54 move 1 -0.5 0 0 1
+@ 55 move 1 -0.5 0.42 0 0
+@ 56 move 1 -0.5 0 0 1
+@ 57 move 1 0.5 0.42 0 0
+@ 58 move 1 0.5 0 0 1
+@ 59 move 1 0.5 0.42 0 0
+@ 60 move 1 0.5 0 0 1
+@ 61 move 1 0.5 0.42 0 0
+@ 62 move 1 0.5 0 0 1
+@ 63 move 1 0.5 0.42 0 0
+@ 64 move 1 0.5 0 0 1
+@ 65 move 1 0.5 0.42 0 0
+@ 66 move 1 0.5 0 0 1
+@ 67 move 1 0.5 0.42 0 0
+@ 68 move 1 0.5 0 0 1
+@ 69 move 1 0.5 0.42 0 0
+@ 70 move 1 0.5 0 0 1
+@ 71 move 1 0.5 0.42 0 0
+@ 72 move 1 0.5 0 0 1
+@ 73 sprint 1 0
+@ 74 slot 1 0
+@ 75 pspawn 1 2 0 0 Pig 0
+@ 76 pspawn 1 2 0 1 Enderman 90
+@ 77 pspawn 1 2 0 -1 CaveSpider 180
+@ 78 pspawn 1 -2 0 0 Silverfish 270
+@ 79 pspawn 1 -2 0 1 SnowMan 0
+@ 80 pspawn 1 -2 0 -1 Ozelot 45
+@ 81 pspawn 1 0 0 2 MushroomCow 90
+@ 82 pspawn 1 0 0 -2 Villager 180
+@ 83 pspawn 1 3 0 2 VillagerGolem 0
+@ 84 attack 1 Pig
+@ 86 attack 1 Pig
+@ 88 attack 1 Pig
+@ 90 attack 1 Silverfish
+@ 92 attack 1 CaveSpider
+# Bob: Charged 1.2.5 bow (use-air + 16 ticks draw + stop-use), snowball, egg, ender pearl, XP bottle
+@ 94 slot 1 1
+@ 95 look 1 0 -15 1
+@ 96 use-air 1
+@ 112 stop-use 1
+@ 114 slot 1 3
+@ 115 use-air 1
+@ 117 slot 1 4
+@ 118 use-air 1
+@ 120 slot 1 7
+@ 121 use-air 1
+@ 123 slot 1 8
+@ 124 use-air 1
+# Bob: Eat bread (slot 5) to restore foodLevel and golden apple (slot 6 -> Regeneration effect)
+@ 128 slot 1 5
+@ 129 use-air 1
+@ 166 slot 1 6
+@ 167 use-air 1
+# Bob: /kill, respawn, sneak, swing, rejected click, kicked for moving too quickly
+@ 200 chat 1 /kill
+@ 202 respawn 1
+@ 205 respawn 1
+@ 208 sneak 1 1
+@ 209 swing 1
+@ 210 sneak 1 0
+@ 212 click 1 9 0 0 bad
+@ 214 click 1 10 0 0
+@ 222 move 1 30 0 0 1
+# Carol: mid-run login, walk, clean logout
+@ 150 login 2 carol 0
+@ 170 movelook 2 0.2 0 0 45 0 1
+@ 185 logout 2

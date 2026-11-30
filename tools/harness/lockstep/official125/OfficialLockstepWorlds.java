@@ -1,0 +1,178 @@
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Random;
+import java.util.TreeSet;
+import net.minecraft.server.MinecraftServer;
+
+/**
+ * Official-name 1.2.5 server world manager over the untouched 1.2.5 JAR: MinecraftServer.s/initWorld
+ * (all three Anvil dimensions: 0, -1, 1) and doTick.
+ */
+final class OfficialLockstepWorlds {
+  MinecraftServer server;
+  gp world;
+  LockstepScript script;
+  private int ticks;
+
+  void create(LockstepScript script, File directory) {
+    this.script = script;
+    server = new MinecraftServer();
+    LockstepSeeds.write(server, MinecraftServer.class, "A", new un(server));
+    server.d = new sv(new File(directory, "server.properties"));
+    server.n = server.d.a("online-mode", true);
+    server.o = server.d.a("spawn-animals", true);
+    server.p = server.d.a("spawn-npcs", true);
+    server.q = server.d.a("pvp", true);
+    server.r = server.d.a("allow-flight", false);
+    server.s = server.d.a("motd", "A Minecraft Server");
+    fk listener = LockstepSeeds.allocate(fk.class);
+    listener.c = server;
+    listener.b = true;
+    LockstepSeeds.write(listener, fk.class, "g", new ArrayList<>());
+    LockstepSeeds.write(listener, fk.class, "h", new ArrayList<>());
+    LockstepSeeds.write(listener, fk.class, "i", new HashMap<>());
+    server.c = listener;
+    server.h = new jg(server);
+    server.m[0] = new xa(server, 0);
+    server.m[1] = new xa(server, -1);
+    server.m[2] = new xa(server, 1);
+    String level = server.d.a("level-name", "world");
+    String seedText = server.d.a("level-seed", "");
+    String typeText = server.d.a("level-type", "DEFAULT");
+    long seed;
+    try {
+      seed = Long.parseLong(seedText);
+    } catch (NumberFormatException error) {
+      seed = seedText.hashCode();
+    }
+    ej worldType = ej.a(typeText);
+    if (worldType == null)
+      worldType = ej.b;
+    int limit = (server.d.a("max-build-height", 256) + 8) / 16 * 16;
+    server.t = Math.max(64, Math.min(256, limit));
+    server.d.a("max-build-height", Integer.valueOf(server.t));
+    server.e = new gp[3];
+    server.g = new long[3][100];
+    int gameType = ip.a(server.d.a("gamemode", 0));
+    boolean structures = server.d.a("generate-structures", true);
+    ip settings = new ip(seed, gameType, structures, false, worldType);
+    ux save = new ux(directory, level, true);
+    int difficulty = server.d.a("difficulty", 1);
+    boolean monsters = server.d.a("spawn-monsters", true);
+    for (int index = 0; index < 3; index++) {
+      int dim = index == 1 ? -1 : index == 2 ? 1 : 0;
+      server.e[index] = index == 0 ? new gp(server, save, level, dim, settings)
+          : new hy(server, save, level, dim, settings, server.e[0]);
+      server.e[index].a(new gk(server, server.e[index]));
+      server.e[index].q = difficulty;
+      server.e[index].a(monsters, server.o);
+      server.e[index].s().d(gameType);
+      server.h.a(server.e);
+    }
+    for (gp value : server.e) {
+      LockstepSeeds.write(value, ge.class, "I",
+          new LinkedHashSet<>((TreeSet<?>) LockstepSeeds.read(value, ge.class, "H")));
+      fj info = value.s();
+      if (script.time != null)
+        info.a(script.time[0]);
+      if (script.rain != null) {
+        info.c((int) script.rain[0]);
+        info.b(script.rain[1] != 0);
+      }
+      if (script.thunder != null) {
+        info.b((int) script.thunder[0]);
+        info.a(script.thunder[1] != 0);
+      }
+    }
+    world = server.e[0];
+  }
+
+  void select(int dimension) {
+    world = server.a(dimension);
+  }
+
+  void preload(int chunkX, int chunkZ) {
+    world.G.c(chunkX, chunkZ);
+    while (world.z()) {
+    }
+  }
+
+  int[] spawn() {
+    cf spawn = world.p();
+    return new int[] {spawn.a, spawn.b, spawn.c};
+  }
+
+  void tickWorld() {
+    fp.a();
+    cj.a();
+    ticks++;
+    for (int index = 0; index < server.e.length; index++) {
+      if (index != 0 && !script.nether && !(index == 2 && script.end))
+        continue;
+      gp value = server.e[index];
+      if (ticks % 20 == 0)
+        server.h.a(new iw(value.o()), value.t.g);
+      value.h();
+      while (value.z()) {
+      }
+      value.f();
+    }
+    drainIo();
+  }
+
+  void drainIo() {
+    dk.a.a();
+  }
+
+  void tickTail() {
+    server.h.b();
+    for (xa tracker : server.m)
+      tracker.a();
+    server.b();
+  }
+
+  void network() {
+    server.c.a();
+  }
+
+  int cell(int dimension, int x, int y, int z) {
+    gp value = server.a(dimension);
+    if (y < 0 || y >= 256)
+      return 0;
+    if (!value.G.a(x >> 4, z >> 4))
+      return 1;
+    na material = value.d(x, y, z);
+    return material.a() ? 1 : material.d() ? 2 : 0;
+  }
+
+  int height(int x, int z) {
+    return world.e(x, z);
+  }
+
+  long time() {
+    return world.o();
+  }
+
+  Random rand() {
+    return world.r;
+  }
+
+  int distHash() {
+    return LockstepSeeds.readInt(world, ge.class, "g");
+  }
+
+  int ambient() {
+    return LockstepSeeds.readInt(world, ge.class, "R");
+  }
+
+  int[] weather() {
+    fj info = world.s();
+    return new int[] {info.l(), info.k() ? 1 : 0, info.j(), info.i() ? 1 : 0};
+  }
+
+  int nextEntityId() {
+    return LockstepSeeds.readInt(null, tv.class, "a");
+  }
+}

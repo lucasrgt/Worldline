@@ -3,11 +3,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -15,22 +12,31 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 /**
- * Optional JaCoCo coverage of the official server JAR during a lockstep run
- * ({@code WORLDLINE_LOCKSTEP_COVERAGE=1}). The first official process runs with the JaCoCo agent
- * from {@code local/jacoco/} (never committed) and dumps every game class exactly as the lockstep
- * class loader defined it, so execution data matches the rewritten bytes; classes the run never
- * loaded are added from the JAR so totals cover all of it. The report lists each official method
- * that ran, translated to mapped names through RetroMCP conf/mappings.tiny.
+ * Optional JaCoCo coverage of a server lockstep twin ({@code WORLDLINE_LOCKSTEP_COVERAGE=1};
+ * set {@code WORLDLINE_LOCKSTEP_COVERAGE_TWIN=mapped} for the mapped twin). Runs under the JaCoCo
+ * agent from {@code local/jacoco/} (never committed) and dumps every game class as defined by the
+ * lockstep class loader so execution data matches rewritten bytes; unloaded classes are added from
+ * the JAR or mapped bin directory so totals cover every class.
  */
 final class ServerLockstepCoverage {
   private static final String VERSION = "0.8.12";
-  private static final Pattern DESCRIPTOR_CLASS = Pattern.compile("L([^;]+);");
 
   private ServerLockstepCoverage() {
   }
 
   static boolean enabled() {
     return "1".equals(System.getenv("WORLDLINE_LOCKSTEP_COVERAGE"));
+  }
+
+  static String targetTwin() {
+    String twin = System.getenv("WORLDLINE_LOCKSTEP_COVERAGE_TWIN");
+    return "mapped".equals(twin) ? "mapped" : "official";
+  }
+
+  static List<String> policyLines(Path root) throws IOException {
+    Path agent = jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
+    Path abs = agent.toAbsolutePath().normalize(), real = agent.toRealPath();
+    return abs.equals(real) ? List.of("own " + abs) : List.of("own " + abs, "own " + real);
   }
 
   static List<String> agentOptions(Path root, Path out, String name) throws IOException {
@@ -43,15 +49,17 @@ final class ServerLockstepCoverage {
     return List.of("-javaagent:" + agent + options, "-Dlockstep.dump=" + directory.resolve(name + "-classes"));
   }
 
-  static void report(Path root, Path out, String name, Path officialJar) throws Exception {
+  static void report(Path root, Path out, String name, ServerLockstepGame game) throws Exception {
     Path directory = out.resolve("coverage");
-    Path classfiles = reportClasses(directory, name + "-report-classes", List.of(name), officialJar);
+    boolean mappedTwin = targetTwin().equals("mapped");
+    Path source = mappedTwin ? game.mappedBin(root) : game.officialJar(root);
+    Path classfiles = reportClasses(directory, name + "-report-classes", List.of(name), source, mappedTwin);
     Path xml = directory.resolve(name + ".xml");
     ProcessCapture.require(root, List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g",
         "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "report",
         directory.resolve(name + ".exec").toString(), "--classfiles", classfiles.toString(),
         "--xml", xml.toString(), "--html", directory.resolve(name + "-html").toString()), 300);
-    Map<String, String[]> names = mappings(root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny"));
+    Map<String, String[]> names = mappedTwin ? Map.of() : ServerLockstepSubsystems.mappings(game.mappings(root));
     var factory = DocumentBuilderFactory.newInstance();
     factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
     Element report = factory.newDocumentBuilder().parse(xml.toFile()).getDocumentElement();
@@ -71,7 +79,7 @@ final class ServerLockstepCoverage {
         ran++;
         String key = owner + "." + method.getAttribute("name") + method.getAttribute("desc");
         String[] mapped = names.getOrDefault(key, new String[] {
-            names.getOrDefault(owner, new String[] {owner})[0], method.getAttribute("name")});
+            ServerLockstepSubsystems.simpleName(owner, names), method.getAttribute("name")});
         rows.append(mapped[0]).append('.').append(mapped[1]).append('\t').append(key).append('\t')
             .append(instructions[1]).append('/').append(instructions[0] + instructions[1]).append('\t')
             .append(branches[1]).append('/').append(branches[0] + branches[1]).append('\n');
@@ -79,23 +87,27 @@ final class ServerLockstepCoverage {
     }
     Path tsv = directory.resolve(name + "-methods.tsv");
     Files.writeString(tsv, rows.toString(), StandardCharsets.UTF_8);
-    int[] instructions = counter(report, "INSTRUCTION"), branches = counter(report, "BRANCH");
+    int[] lines = counter(report, "LINE"), branches = counter(report, "BRANCH");
     int[] simulation = subsystemBranches(report, names).get("simulation");
-    System.out.println("  coverage " + name + ": " + ran + "/" + total + " methods ran, instructions "
-        + instructions[1] + "/" + (instructions[0] + instructions[1]) + ", branches " + branches[1] + "/"
-        + (branches[0] + branches[1]) + ", simulation branches " + simulation[1] + "/"
-        + (simulation[0] + simulation[1]) + " (" + percent(simulation) + "); " + root.relativize(tsv));
+    System.out.println("  coverage " + name + " (" + targetTwin() + "): " + ran + "/" + total
+        + " methods, lines " + lines[1] + "/" + (lines[0] + lines[1]) + ", branches " + branches[1] + "/"
+        + (branches[0] + branches[1]) + ", sim lines " + simulation[5] + "/" + (simulation[4] + simulation[5])
+        + " (" + percent(simulation[4], simulation[5]) + "), sim branches " + simulation[1] + "/"
+        + (simulation[0] + simulation[1]) + " (" + percent(simulation[0], simulation[1]) + "); "
+        + root.relativize(tsv));
   }
 
   /**
    * Merges the execution data of every named run and reports it against the union of their
-   * dumped classes: overall and per-subsystem method and branch coverage, the largest uncovered
-   * simulation classes, and a per-class TSV (class, official, subsystem, methods, branches,
-   * instructions as covered/total) written to {@code tsv}.
+   * dumped classes: overall and per-subsystem method, line and branch coverage, the largest
+   * uncovered simulation classes, and a per-class TSV written to {@code tsv}.
    */
-  static void aggregate(Path root, Path out, List<String> runs, Path officialJar, Path tsv) throws Exception {
+  static void aggregate(Path root, Path out, List<String> runs, ServerLockstepGame game, Path tsv)
+      throws Exception {
     Path directory = out.resolve("coverage");
-    Path classes = reportClasses(directory, "aggregate-classes", runs, officialJar);
+    boolean mappedTwin = targetTwin().equals("mapped");
+    Path source = mappedTwin ? game.mappedBin(root) : game.officialJar(root);
+    Path classes = reportClasses(directory, "aggregate-classes", runs, source, mappedTwin);
     List<String> merge = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
         "-Xmx1g", "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "merge"));
     runs.forEach(run -> merge.add(directory.resolve(run + ".exec").toString()));
@@ -106,7 +118,7 @@ final class ServerLockstepCoverage {
         "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "report",
         directory.resolve("aggregate.exec").toString(), "--classfiles", classes.toString(),
         "--xml", xml.toString(), "--html", directory.resolve("aggregate-html").toString()), 300);
-    Map<String, String[]> names = mappings(root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny"));
+    Map<String, String[]> names = mappedTwin ? Map.of() : ServerLockstepSubsystems.mappings(game.mappings(root));
     var factory = DocumentBuilderFactory.newInstance();
     factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
     Element report = factory.newDocumentBuilder().parse(xml.toFile()).getDocumentElement();
@@ -114,32 +126,42 @@ final class ServerLockstepCoverage {
     NodeList types = report.getElementsByTagName("class");
     for (int c = 0; c < types.getLength(); c++) {
       Element type = (Element) types.item(c);
-      String official = type.getAttribute("name");
-      String mapped = names.getOrDefault(official, new String[] {official})[0];
+      String raw = type.getAttribute("name");
+      String mapped = ServerLockstepSubsystems.simpleName(raw, names);
       int[] methods = counter(type, "METHOD"), branches = counter(type, "BRANCH"),
-          instructions = counter(type, "INSTRUCTION");
-      rows.add(new String[] {mapped, official, subsystem(mapped), methods[1] + "/" + (methods[0] + methods[1]),
+          instructions = counter(type, "INSTRUCTION"), lines = counter(type, "LINE");
+      rows.add(new String[] {mapped, raw, ServerLockstepSubsystems.subsystem(mapped),
+          methods[1] + "/" + (methods[0] + methods[1]),
           branches[1] + "/" + (branches[0] + branches[1]),
-          instructions[1] + "/" + (instructions[0] + instructions[1]), Integer.toString(branches[0])});
+          (mappedTwin ? lines[1] + "/" + (lines[0] + lines[1])
+              : instructions[1] + "/" + (instructions[0] + instructions[1])),
+          Integer.toString(branches[0])});
     }
     rows.sort((left, right) -> left[0].compareTo(right[0]));
+    String lastCol = mappedTwin ? "lines" : "instructions";
     StringBuilder text = new StringBuilder(
-        "# Aggregate JaCoCo coverage of the official server JAR over every lockstep evidence script.\n"
-            + "# Regenerate: WORLDLINE_LOCKSTEP_COVERAGE=1 java tools/harness/Gate.java --server-lockstep verify\n"
-            + "class\tofficial\tsubsystem\tmethods\tbranches\tinstructions\n");
+        "# Aggregate JaCoCo coverage (" + game.id + " " + targetTwin() + ") over every lockstep script.\n"
+            + "# Regenerate: WORLDLINE_LOCKSTEP_COVERAGE=1 java tools/harness/Gate.java"
+            + " --server-lockstep verify" + (game.is125() ? " --game 1.2.5" : "") + "\n"
+            + "class\tofficial\tsubsystem\tmethods\tbranches\t" + lastCol + "\n");
     for (String[] row : rows)
       text.append(String.join("\t", java.util.Arrays.copyOf(row, 6))).append('\n');
     Files.writeString(tsv, text.toString(), StandardCharsets.UTF_8);
-    int[] methods = counter(report, "METHOD"), branches = counter(report, "BRANCH");
-    System.out.println("  coverage aggregate of " + runs.size() + " runs: methods " + methods[1] + "/"
-        + (methods[0] + methods[1]) + ", branches " + branches[1] + "/" + (branches[0] + branches[1]) + " ("
-        + percent(branches) + "); " + root.relativize(tsv));
+    int[] methods = counter(report, "METHOD"), branches = counter(report, "BRANCH"),
+        lines = counter(report, "LINE");
+    System.out.println("  coverage aggregate (" + game.id + " " + targetTwin() + ") of " + runs.size()
+        + " runs: methods " + methods[1] + "/" + (methods[0] + methods[1]) + ", lines " + lines[1] + "/"
+        + (lines[0] + lines[1]) + " (" + percent(lines[0], lines[1]) + "), branches " + branches[1] + "/"
+        + (branches[0] + branches[1]) + " (" + percent(branches[0], branches[1]) + "); "
+        + root.relativize(tsv));
     Map<String, int[]> groups = subsystemBranches(report, names);
-    for (Map.Entry<String, int[]> group : groups.entrySet())
-      System.out.println("    " + group.getKey() + ": branches " + group.getValue()[1] + "/"
-          + (group.getValue()[0] + group.getValue()[1]) + " (" + percent(group.getValue()) + "), methods "
-          + group.getValue()[3] + "/" + (group.getValue()[2] + group.getValue()[3]));
-    rows.removeIf(row -> !SIMULATION.contains(row[2]));
+    for (Map.Entry<String, int[]> group : groups.entrySet()) {
+      int[] v = group.getValue();
+      System.out.println("    " + group.getKey() + ": lines " + v[5] + "/" + (v[4] + v[5]) + " ("
+          + percent(v[4], v[5]) + "), branches " + v[1] + "/" + (v[0] + v[1]) + " (" + percent(v[0], v[1])
+          + "), methods " + v[3] + "/" + (v[2] + v[3]));
+    }
+    rows.removeIf(row -> !ServerLockstepSubsystems.SIMULATION.contains(row[2]));
     rows.sort((left, right) -> Integer.compare(Integer.parseInt(right[6]), Integer.parseInt(left[6])));
     StringBuilder top = new StringBuilder("    largest uncovered simulation classes (missed branches):");
     for (String[] row : rows.subList(0, Math.min(15, rows.size())))
@@ -147,95 +169,43 @@ final class ServerLockstepCoverage {
     System.out.println(top);
   }
 
-  /** Subsystems whose branches the coverage ratchet targets. */
-  static final List<String> SIMULATION = List.of("world", "block", "entity", "chunk", "spawner");
-
-  /**
-   * Subsystem of a mapped server class. "excluded" is network I/O, protocol packets, console,
-   * GUI, threads, startup and save-file formats: code the oracle never reaches by design.
-   */
-  static String subsystem(String name) {
-    // never instantiated by a dedicated server: WorldServer overrides World.getChunkProvider, and
-    // only dimensions 0 and -1 exist (WorldProviderSky is dimension 1)
-    if (List.of("ChunkProvider", "ChunkProviderSky", "WorldProviderSky").contains(name))
-      return "excluded";
-    if (name.startsWith("Packet") || name.startsWith("Network") || name.startsWith("Thread")
-        || name.startsWith("Gui") || name.startsWith("ServerGui") || name.startsWith("Console")
-        || name.startsWith("NBT") || name.startsWith("Region") || name.startsWith("Save")
-        || List.of("NetHandler", "NetLoginHandler", "NetworkManager", "MinecraftServer", "ServerGUI",
-            "ServerCommand", "ICommandListener", "PropertyManager", "ConvertProgressUpdater", "PlayerListBox",
-            "ServerWindowAdapter", "IUpdatePlayerListBox", "CompressedStreamTools", "ChunkLoader",
-            "McRegionChunkLoader", "PlayerNBTManager", "IPlayerFileData", "ISaveHandler", "ISaveFormat",
-            "IChunkLoader", "ChunkFile", "ChunkFilePattern", "ChunkFolderPattern", "ChunkFileComparator",
-            "MapStorage", "WorldSavedData", "ChatAllowedCharacters", "StatCollector", "StringTranslate",
-            "StatList", "StatBase", "StatBasic", "StatCrafting", "StatBlock", "StatItem", "Achievement",
-            "AchievementList", "IStatType", "StatTypeSimple", "StatTypeTime", "StatTypeDistance")
-            .contains(name)
-        || name.startsWith("MinecraftServer") || name.startsWith("ServerConfigurationManager$")
-        || name.startsWith("Stat") || name.startsWith("Achievement"))
-      return "excluded";
-    if (name.startsWith("SpawnerAnimals") || name.equals("SpawnListEntry"))
-      return "spawner";
-    if (name.startsWith("ChunkProvider") || name.equals("Chunk") || name.equals("EmptyChunk")
-        || name.equals("NibbleArray") || name.equals("IChunkProvider") || name.startsWith("MapGen")
-        || name.startsWith("WorldGen") || name.startsWith("Noise") || name.startsWith("BiomeGen")
-        || name.startsWith("WorldChunkManager") || name.equals("ChunkCoordIntPair") || name.equals("ChunkPosition"))
-      return "chunk";
-    if (name.startsWith("Entity") && !name.startsWith("EntityTracker") || name.startsWith("Path")
-        || name.equals("Pathfinder") || name.equals("MCHash") || name.equals("MCHashEntry"))
-      return "entity";
-    if (name.startsWith("Block") || name.equals("Material") || name.startsWith("Material")
-        || name.equals("StepSound") || name.startsWith("StepSound") || name.equals("RedstoneUpdateInfo"))
-      return "block";
-    if (name.startsWith("World") || name.equals("NextTickListEntry") || name.equals("Explosion")
-        || name.equals("MetadataChunkBlock") || name.equals("ChunkCache") || name.equals("Teleporter")
-        || name.startsWith("EnumSkyBlock") || name.equals("IBlockAccess") || name.equals("IWorldAccess"))
-      return "world";
-    if (name.startsWith("Item") || name.startsWith("Container") || name.startsWith("Slot")
-        || name.startsWith("Inventory") || name.startsWith("Crafting") || name.startsWith("Recipe")
-        || name.endsWith("Recipes") || name.startsWith("ShapedRecipes") || name.startsWith("ShapelessRecipes")
-        || name.startsWith("TileEntity") || name.equals("IInventory") || name.equals("IRecipe")
-        || name.startsWith("MapData") || name.startsWith("MapInfo") || name.startsWith("MapCoord"))
-      return "items";
-    if (name.startsWith("EntityTracker") || name.startsWith("PlayerManager") || name.startsWith("PlayerInstance")
-        || name.startsWith("ServerConfigurationManager") || name.startsWith("NetServerHandler")
-        || name.equals("ItemInWorldManager") || name.equals("WorldManager"))
-      return "server";
-    return "other";
-  }
-
-  /** {missed, covered} branches and {missed, covered} methods per subsystem, plus "simulation". */
+  /** {missed, covered} branches, methods and lines per subsystem, plus "simulation". */
   private static Map<String, int[]> subsystemBranches(Element report, Map<String, String[]> names) {
     Map<String, int[]> groups = new java.util.TreeMap<>();
     NodeList types = report.getElementsByTagName("class");
     for (int c = 0; c < types.getLength(); c++) {
       Element type = (Element) types.item(c);
-      String group = subsystem(names.getOrDefault(type.getAttribute("name"),
-          new String[] {type.getAttribute("name")})[0]);
-      int[] branches = counter(type, "BRANCH"), methods = counter(type, "METHOD");
-      for (String key : SIMULATION.contains(group) ? List.of(group, "simulation") : List.of(group)) {
-        int[] sum = groups.computeIfAbsent(key, k -> new int[4]);
+      String group = ServerLockstepSubsystems.subsystem(
+          ServerLockstepSubsystems.simpleName(type.getAttribute("name"), names));
+      int[] branches = counter(type, "BRANCH"), methods = counter(type, "METHOD"),
+          lines = counter(type, "LINE");
+      List<String> keys = ServerLockstepSubsystems.SIMULATION.contains(group)
+          ? List.of(group, "simulation") : List.of(group);
+      for (String key : keys) {
+        int[] sum = groups.computeIfAbsent(key, k -> new int[6]);
         sum[0] += branches[0];
         sum[1] += branches[1];
         sum[2] += methods[0];
         sum[3] += methods[1];
+        sum[4] += lines[0];
+        sum[5] += lines[1];
       }
     }
-    groups.computeIfAbsent("simulation", k -> new int[4]);
+    groups.computeIfAbsent("simulation", k -> new int[6]);
     return groups;
   }
 
-  private static String percent(int[] counts) {
-    int total = counts[0] + counts[1];
-    return total == 0 ? "-" : String.format(java.util.Locale.ROOT, "%.1f%%", 100.0 * counts[1] / total);
+  private static String percent(int missed, int covered) {
+    int total = missed + covered;
+    return total == 0 ? "-" : String.format(java.util.Locale.ROOT, "%.1f%%", 100.0 * covered / total);
   }
 
   /**
    * Builds a class directory for a report: the classes every run dumped exactly as the lockstep
-   * loader defined them (rewritten bytes match their execution data), then every other JAR class.
+   * loader defined them (rewritten bytes match their execution data), then every unloaded class.
    */
-  private static Path reportClasses(Path directory, String target, List<String> runs, Path officialJar)
-      throws IOException {
+  private static Path reportClasses(Path directory, String target, List<String> runs, Path source,
+      boolean mappedTwin) throws IOException {
     Path classes = directory.resolve(target);
     if (Files.exists(classes))
       SafeTreeDelete.delete(classes);
@@ -250,8 +220,27 @@ final class ServerLockstepCoverage {
         }
       }
     }
-    addUnloaded(officialJar, classes);
+    if (mappedTwin)
+      addUnloadedDir(source, source, classes);
+    else
+      addUnloaded(source, classes);
     return classes;
+  }
+
+  private static void addUnloadedDir(Path base, Path dir, Path classes) throws IOException {
+    try (var stream = Files.list(dir)) {
+      for (Path entry : stream.toList()) {
+        if (Files.isDirectory(entry))
+          addUnloadedDir(base, entry, classes);
+        else if (entry.toString().endsWith(".class")) {
+          Path target = classes.resolve(base.relativize(entry).toString());
+          if (!Files.exists(target)) {
+            Files.createDirectories(target.getParent());
+            Files.copy(entry, target);
+          }
+        }
+      }
+    }
   }
 
   /** Adds every official class the run never loaded, so totals cover the whole JAR. */
@@ -276,43 +265,6 @@ final class ServerLockstepCoverage {
         return new int[] {Integer.parseInt(child.getAttribute("missed")),
             Integer.parseInt(child.getAttribute("covered"))};
     return new int[] {0, 0};
-  }
-
-  /**
-   * Official {@code owner.name(desc)} to mapped {class, method}, and official class to mapped
-   * {class}, from RetroMCP tiny v2 (namespaces named, client, server).
-   */
-  private static Map<String, String[]> mappings(Path tiny) throws IOException {
-    Map<String, String> classes = new HashMap<>();
-    List<String[]> methods = new ArrayList<>();
-    String current = null;
-    for (String line : Files.readAllLines(tiny, StandardCharsets.UTF_8)) {
-      String[] column = line.split("\t", -1);
-      if (column[0].equals("c") && column.length > 3) {
-        current = column[1];
-        if (!column[3].isEmpty())
-          classes.put(current, column[3]);
-      } else if (current != null && column.length > 5 && column[1].equals("m") && !column[5].isEmpty()) {
-        methods.add(new String[] {current, column[2], column[3], column[5]});
-      }
-    }
-    Map<String, String[]> result = new HashMap<>();
-    classes.forEach((named, official) ->
-        result.put(official, new String[] {named.substring(named.lastIndexOf('/') + 1)}));
-    for (String[] method : methods) {
-      String owner = classes.get(method[0]);
-      if (owner == null)
-        continue;
-      Matcher matcher = DESCRIPTOR_CLASS.matcher(method[1]);
-      StringBuilder descriptor = new StringBuilder();
-      while (matcher.find())
-        matcher.appendReplacement(descriptor,
-            Matcher.quoteReplacement("L" + classes.getOrDefault(matcher.group(1), matcher.group(1)) + ";"));
-      matcher.appendTail(descriptor);
-      String simple = method[0].substring(method[0].lastIndexOf('/') + 1);
-      result.put(owner + "." + method[3] + descriptor, new String[] {simple, method[2]});
-    }
-    return result;
   }
 
   private static Path jar(Path root, String name) {

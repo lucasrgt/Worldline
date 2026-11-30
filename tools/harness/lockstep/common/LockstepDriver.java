@@ -27,7 +27,7 @@ final class LockstepDriver {
   private final LockstepTrace trace;
   private final List<LockstepClient> clients = new ArrayList<>();
   private final LockstepDigging digging;
-  private int[] spawn, netherSpawn;
+  private int[] spawn, netherSpawn, endSpawn;
   private LockstepWorldInputs worlds;
   private LockstepPlayerInputs players;
 
@@ -45,22 +45,33 @@ final class LockstepDriver {
     LockstepSeeds.configure(script);
     LockstepRandom.configure(script, game);
     try (LockstepTrace trace = new LockstepTrace(Path.of(arguments[1]), script.version)) {
-      new LockstepDriver(game, script, trace).run(text, new File(arguments[2]));
+      try {
+        new LockstepDriver(game, script, trace).run(text, new File(arguments[2]));
+      } finally {
+        game.finish();
+      }
       System.out.println("LOCKSTEP_TRACE_SHA256=" + trace.finish());
     }
   }
 
   private void run(String text, File directory) throws Exception {
-    boolean v2 = script.version >= 2;
+    boolean v2 = script.version >= 2, v4 = script.version >= 4;
     trace.line("script " + HexDigest.sha256Hex(text.getBytes(StandardCharsets.UTF_8)));
     trace.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
         + script.distSeed + " math=" + script.mathSeed + " entity=" + script.entitySeed
         + " container=" + script.containerSeed);
     if (v2)
-      trace.line("seeds2 nether-rand=" + script.netherRandSeed + " nether-dist=" + script.netherDistSeed);
+      trace.line("seeds2 nether-rand=" + script.netherRandSeed + " nether-dist=" + script.netherDistSeed
+          + (v4 ? " end-rand=" + script.endRandSeed + " end-dist=" + script.endDistSeed : ""));
     trace.line("config mobs=" + (script.mobs ? 1 : 0) + " preload=" + script.preload + " ticks="
         + script.ticks + " digest-every=" + script.digestEvery);
-    if (v2)
+    if (v4)
+      trace.line("config2 nether=" + (script.nether ? 1 : 0) + " end=" + (script.end ? 1 : 0) + " pvp="
+          + (script.pvp ? 1 : 0) + " level-type=" + script.levelType + " structures="
+          + (script.structures ? 1 : 0) + " gamemode=" + script.gamemode + " difficulty=" + script.difficulty
+          + " time=" + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
+          + Arrays.toString(script.thunder));
+    else if (v2)
       trace.line("config2 nether=" + (script.nether ? 1 : 0) + " pvp=" + (script.pvp ? 1 : 0) + " time="
           + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
           + Arrays.toString(script.thunder));
@@ -73,11 +84,8 @@ final class LockstepDriver {
       trace.line("mod-seed " + script.modSeed);
     }
     if (v2) // read by the twin through PropertyManager, as MinecraftServer.startServer does
-      Files.writeString(directory.toPath().resolve("server.properties"), "level-name=world\nlevel-seed="
-          + script.seed + "\nonline-mode=false\nallow-nether=" + script.nether + "\npvp=" + script.pvp
-          + "\nspawn-monsters=" + script.mobs + "\nspawn-animals=" + script.mobs
-          + "\nallow-flight=false\nview-distance=10\nmax-players=20\nwhite-list=false\nserver-ip=\n"
-          + "server-port=25565\n", StandardCharsets.UTF_8);
+      Files.writeString(directory.toPath().resolve("server.properties"), serverProperties(v4),
+          StandardCharsets.UTF_8);
     game.create(script, directory);
     spawn = game.spawn();
     trace.line("spawn " + spawn[0] + " " + spawn[1] + " " + spawn[2]);
@@ -85,9 +93,14 @@ final class LockstepDriver {
       game.select(-1);
       netherSpawn = game.spawn();
       trace.line("spawn-1 " + netherSpawn[0] + " " + netherSpawn[1] + " " + netherSpawn[2]);
+      if (v4) {
+        game.select(1);
+        endSpawn = game.spawn();
+        trace.line("spawn1 " + endSpawn[0] + " " + endSpawn[1] + " " + endSpawn[2]);
+      }
       game.select(0);
     }
-    worlds = new LockstepWorldInputs(game, script, spawn, netherSpawn);
+    worlds = new LockstepWorldInputs(game, script, spawn, netherSpawn, endSpawn);
     players = new LockstepPlayerInputs(game, clients, worlds, digging);
     preload(spawn);
     if (script.nether) {
@@ -99,10 +112,15 @@ final class LockstepDriver {
       }
       game.select(0);
     }
+    if (script.end) {
+      game.select(1);
+      preload(endSpawn);
+      game.select(0);
+    }
     if (script.anchored && v2) {
       // the anchor is an op client like any other, accepted before the first tick
       LockstepConnection connection = new LockstepConnection(clients.size(), "anchor");
-      clients.add(new LockstepClient(connection));
+      clients.add(new LockstepClient(connection, game.protocol()));
       game.connect(connection, true);
       game.actor(connection);
     } else if (script.anchored) {
@@ -113,20 +131,16 @@ final class LockstepDriver {
     }
     if (script.version == 3)
       LockstepRegistry.snapshot(game, trace);
-    LockstepObserver observer = new LockstepObserver(game, trace, script.version == 3);
-    LockstepObserver nether = script.nether ? new LockstepObserver(game, trace, script.version == 3) : null;
+    boolean v3 = script.version == 3, tiles = script.version >= 3;
+    LockstepObserver observer = new LockstepObserver(game, trace, v3, tiles);
+    LockstepObserver nether = script.nether ? new LockstepObserver(game, trace, v3, tiles) : null;
+    LockstepObserver endObs = script.end ? new LockstepObserver(game, trace, v3, tiles) : null;
     trace.line("setup " + observer.summary());
     observer.observe();
     observer.chunkHashes();
     observer.digest(0);
-    if (nether != null) {
-      game.select(-1);
-      trace.line("w -1 " + nether.summary());
-      nether.observe();
-      nether.chunkHashes();
-      nether.digest(0);
-      game.select(0);
-    }
+    observeDim(nether, -1, true, 0);
+    observeDim(endObs, 1, true, 0);
     for (int tick = 1; tick <= script.ticks; tick++) {
       game.tickWorld();
       List<String> applied = new ArrayList<>();
@@ -141,7 +155,7 @@ final class LockstepDriver {
       }
       game.tickTail();
       for (LockstepClient client : clients) {
-        if (script.version == 3 && client.modPackets == null)
+        if (v3 && client.modPackets == null)
           client.modPackets = new ArrayList<>();
         client.read();
       }
@@ -151,22 +165,42 @@ final class LockstepDriver {
       observer.observe();
       if (digest)
         observer.digest(tick);
-      if (nether != null) {
-        game.select(-1);
-        trace.line("w -1 " + nether.summary());
-        nether.observe();
-        if (digest)
-          nether.digest(tick);
-        game.select(0);
-      }
+      observeDim(nether, -1, false, digest ? tick : -1);
+      observeDim(endObs, 1, false, digest ? tick : -1);
       for (LockstepClient client : clients) {
-        trace.line(LockstepPlayerLine.line(client, game));
+        trace.line(LockstepPlayerLine.line(client, game, v4));
         if (client.modPackets != null) {
           client.modPackets.forEach(trace::line);
           client.modPackets.clear();
         }
       }
     }
+  }
+
+  private void observeDim(LockstepObserver obs, int dim, boolean setup, int digestTick) throws Exception {
+    if (obs == null)
+      return;
+    game.select(dim);
+    trace.line("w " + dim + " " + obs.summary());
+    obs.observe();
+    if (setup)
+      obs.chunkHashes();
+    if (digestTick >= 0)
+      obs.digest(digestTick);
+    game.select(0);
+  }
+
+  private String serverProperties(boolean v4) {
+    String base = "level-name=world\nlevel-seed=" + script.seed + "\nonline-mode=false\nallow-nether="
+        + script.nether + "\npvp=" + script.pvp + "\nspawn-monsters=" + script.mobs + "\nspawn-animals="
+        + script.mobs + "\nallow-flight=false\nview-distance=10\nmax-players=20\nwhite-list=false\n"
+        + "server-ip=\nserver-port=25565\n";
+    if (!v4)
+      return base;
+    return base + "level-type=" + script.levelType.toUpperCase(java.util.Locale.ROOT)
+        + "\ngenerate-structures=" + script.structures + "\ngamemode=" + script.gamemode + "\ndifficulty="
+        + script.difficulty + "\nspawn-npcs=" + script.mobs + "\nmax-build-height=256\nmotd=Worldline\n"
+        + "enable-query=false\nenable-rcon=false\n";
   }
 
   private void preload(int[] center) {

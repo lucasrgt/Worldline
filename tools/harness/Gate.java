@@ -48,7 +48,8 @@ public final class Gate {
             throw new IllegalStateException("WORLDLINE_EXTERNAL_SERVER is only allowed for --external-conformance");
         DirectTool tool = directTool(arguments);
         if (tool != null) { Path classes = compileHarness(); List<String> command = new ArrayList<>(List.of(
-                javaTool("java"), "-cp", classes.toString(), tool.main(), tool.operand()));
+                javaTool("java"), "-cp", classes.toString(), tool.main()));
+            command.addAll(tool.args());
             ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
             builder.environment().put("WORLDLINE_GATE_CONTROL", control.toString());
             Process process = builder.start();
@@ -99,7 +100,7 @@ public final class Gate {
         boolean valid = arguments.length == 0 || Arrays.equals(arguments, new String[] {"--runtime"})
                 || directTool(arguments) != null;
         if (!valid) throw new IllegalArgumentException("usage: java tools/harness/Gate.java [--runtime"
-                + " | --qualify DOMAIN [--variant ID] | --qualify-changed | --server-lockstep NAME"
+                + " | --qualify DOMAIN [--variant ID] | --qualify-changed | --server-lockstep NAME [--game ID]"
                 + " | --external-conformance SELECTOR]");
         for (int index = 1; index < arguments.length; index += 2)
             if (!arguments[index].matches("[a-z0-9.]+(?:[-+][a-z0-9.]+)*"))
@@ -110,13 +111,17 @@ public final class Gate {
         boolean variant = arguments.length == 4 && "--qualify".equals(arguments[0])
                 && "--variant".equals(arguments[2]);
         if (Arrays.equals(arguments, new String[] {"--qualify-changed"}))
-            return new DirectTool("ChangedDomains", "run", 86400);
-        if (arguments.length != 2 && !variant) return null;
+            return new DirectTool("ChangedDomains", List.of("run"), 86400);
+        boolean game = arguments.length == 4 && "--server-lockstep".equals(arguments[0])
+                && "--game".equals(arguments[2]);
+        if (arguments.length != 2 && !variant && !game) return null;
         return switch (arguments[0]) {
-            case "--external-conformance" -> new DirectTool("ExternalConformance", arguments[1], 14400);
+            case "--external-conformance" ->
+                new DirectTool("ExternalConformance", List.of(arguments[1]), 14400);
             case "--qualify" -> new DirectTool("ExternalConformance",
-                    "--qualify=" + (variant ? arguments[3] : "vanilla") + "/" + arguments[1], 14400);
-            case "--server-lockstep" -> new DirectTool("ServerLockstep", arguments[1], 14400);
+                    List.of("--qualify=" + (variant ? arguments[3] : "vanilla") + "/" + arguments[1]), 14400);
+            case "--server-lockstep" -> new DirectTool("ServerLockstep",
+                    game ? List.of(arguments[1], "--game", arguments[3]) : List.of(arguments[1]), 14400);
             default -> null; };
     }
 
@@ -273,5 +278,5 @@ public final class Gate {
         Files.createDirectories(target);
     }
 
-    private record DirectTool(String main, String operand, int timeout) { }
+    private record DirectTool(String main, List<String> args, int timeout) { }
 }

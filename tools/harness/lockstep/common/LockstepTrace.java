@@ -8,14 +8,15 @@ import java.security.MessageDigest;
 
 /** Line-oriented trace writer that hashes exactly the bytes it writes ("\n" line endings). */
 final class LockstepTrace implements AutoCloseable {
-  static final String MAGIC = "lockstep-trace 1", MAGIC_2 = "lockstep-trace 2", MAGIC_3 = "lockstep-trace 3";
+  static final String MAGIC = "lockstep-trace 1", MAGIC_2 = "lockstep-trace 2",
+      MAGIC_3 = "lockstep-trace 3", MAGIC_4 = "lockstep-trace 4";
   private final BufferedWriter out;
   private final MessageDigest digest = HexDigest.sha256();
   private long lines;
 
   LockstepTrace(Path file, int version) throws IOException {
     out = Files.newBufferedWriter(file, StandardCharsets.UTF_8);
-    line(version == 1 ? MAGIC : version == 2 ? MAGIC_2 : MAGIC_3);
+    line(version == 1 ? MAGIC : version == 2 ? MAGIC_2 : version == 3 ? MAGIC_3 : MAGIC_4);
   }
 
   void line(String text) {

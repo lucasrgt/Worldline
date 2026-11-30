@@ -6,20 +6,22 @@ and player state after every tick. A reimplementation replays the same script an
 state against the trace, so the first divergent tick and field are found directly.
 
 ```text
-java tools/harness/Gate.java --server-lockstep verify                # frozen evidence, 4 processes each
-java tools/harness/Gate.java --server-lockstep freeze                # rewrite the frozen evidence
-java tools/harness/Gate.java --server-lockstep NAME                  # one evidence script, unchecked
-java tools/harness/Gate.java --server-lockstep generate-SEED[-TICKS] # version-1 inputs (200 ticks)
-java tools/harness/Gate.java --server-lockstep world-SEED[-TICKS]    # version-2 generator (400 ticks)
-java tools/harness/Gate.java --server-lockstep suite-SEED-N-TICKS    # write generated-SEED.. evidence
-WORLDLINE_LOCKSTEP_SCRIPT=path java tools/harness/Gate.java --server-lockstep run
+java tools/harness/Gate.java --server-lockstep verify [--game b1.7.3|1.2.5]  # frozen evidence, 4 processes each
+java tools/harness/Gate.java --server-lockstep freeze [--game b1.7.3|1.2.5]  # rewrite the frozen evidence
+java tools/harness/Gate.java --server-lockstep NAME [--game b1.7.3|1.2.5]    # one evidence script, unchecked
+java tools/harness/Gate.java --server-lockstep generate-SEED[-TICKS]         # version-1 inputs (200 ticks)
+java tools/harness/Gate.java --server-lockstep world-SEED[-TICKS] [--game G] # generator (v2 b1.7.3 / v4 1.2.5)
+java tools/harness/Gate.java --server-lockstep suite-SEED-N-TICKS [--game G] # write generated-SEED.. evidence
+WORLDLINE_LOCKSTEP_SCRIPT=path java tools/harness/Gate.java --server-lockstep run [--game b1.7.3|1.2.5]
 ```
 
 | Variable | Default | Effect |
 | --- | --- | --- |
+| `WORLDLINE_LOCKSTEP_GAME` | `b1.7.3` | target game version (`b1.7.3` or `1.2.5`); overridden by `--game` |
 | `WORLDLINE_LOCKSTEP_PROCESSES` | 2 | twin JVMs running at once (1..4); each runs with `-Xmx1g` |
 | `WORLDLINE_LOCKSTEP_PARALLEL` | 1 | evidence scripts run at once (1..4); must be 1 with coverage |
-| `WORLDLINE_LOCKSTEP_COVERAGE` | unset | `1` runs the first official process under JaCoCo |
+| `WORLDLINE_LOCKSTEP_COVERAGE` | unset | `1` runs the first process of `WORLDLINE_LOCKSTEP_COVERAGE_TWIN` under JaCoCo |
+| `WORLDLINE_LOCKSTEP_COVERAGE_TWIN` | `official` | `official` (b1.7.3 JAR) or `mapped` (debug line + branch coverage) |
 
 Every run executes the script in two mapped processes (`MappedLockstepMain`, compiled against the
 RetroMCP-recompiled server in `local/workspaces/b1.7.3/minecraft_server/bin`) and two official
@@ -35,16 +37,18 @@ processes at a time (about 12 minutes with coverage).
 
 | Path | Role |
 | --- | --- |
-| `tools/harness/ServerLockstep.java` | Builds both twins, runs four processes, compares, checks evidence |
-| `tools/harness/ServerLockstepScripts.java` | Seeded version-1 script generator |
-| `tools/harness/lockstep/generator/` | Seeded version-2 generator: `LockstepGenerator` picks activities, `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
-| `tools/harness/ServerLockstepCoverage.java` | Optional JaCoCo coverage of the official JAR |
-| `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver` tick loop, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`), scripted client (`LockstepClient`, `LockstepWire`), script parser, observer, trace writer, seeding |
+| `tools/harness/ServerLockstep.java`, `ServerLockstepGame.java` | Builds both twins for `--game` (`b1.7.3` or `1.2.5`), runs four processes, compares, checks evidence |
+| `tools/harness/ServerLockstepScripts.java` | Seeded version-1 script generator and `world-`/`generate-` selector router |
+| `tools/harness/lockstep/generator/` | Seeded generator: `LockstepGenerator` picks activities (v2 b1.7.3, v4 with `Generated125` for 1.2.5), `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
+| `tools/harness/ServerLockstepCoverage.java`, `ServerLockstepSubsystems.java` | Optional JaCoCo coverage (official or mapped twin) and shared subsystem classification |
+| `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver`, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`, `LockstepAnvil`), scripted client (`LockstepClient`, `LockstepWire` Protocol 14 and 29), script parser, observer, trace writer, seeding |
 | `tools/harness/ServerLockstepAgent.java` | Packages the agent JAR and writes each process's class-source policy |
 | `tools/harness/lockstep/launcher/` | Class loader of the twin (parent: the platform loader) |
-| `tools/harness/lockstep/agent/` | `-javaagent` that seeds every game `new Random()`, scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
-| `tools/harness/lockstep/mapped/`, `official/` | The only name-dependent code: `LockstepGame` routes to `*LockstepWorlds` (server setup, ticks, world queries), `*LockstepPlayers` (anchor, logins, player views), `*LockstepInputs` (world inputs) and `*LockstepSinks` (observer feeds, Random roles), plus the socketless `NetworkManager` |
-| `tools/harness/lockstep/evidence/` | Frozen scripts, SHA-256 files, and published traces |
+| `tools/harness/lockstep/agent/` | `-javaagent` that seeds every game `new Random()`, applies policy `noop`/`comparable` bridges (1.2.5), scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
+| `tools/harness/lockstep/mapped/`, `official/` | Beta 1.7.3 name-dependent bindings: `LockstepGame` routes to `*LockstepWorlds`, `*LockstepPlayers`, `*LockstepInputs`, `*LockstepSinks`, `*LockstepRegistry` and the socketless `NetworkManager` |
+| `tools/harness/lockstep/mapped125/`, `official125/` | Minecraft 1.2.5 name-dependent bindings: Anvil 256-height chunks, three dimensions, Protocol 29 framing, foodStats, XP, active potions, enchantments and stack NBT |
+| `tools/harness/lockstep/evidence/` | Frozen Beta 1.7.3 scripts, SHA-256 files, coverage TSV and published `m1-world` trace |
+| `evidence/1.2.5/vanilla/server-simulation/` | Frozen Minecraft 1.2.5 scripts, SHA-256 files, mapped-twin JaCoCo `coverage.tsv` and schema-2 `PIN` |
 | `tools/harness/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
 | `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
 | `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Version-3 registry snapshot and namespaced ids, `te` lines, canonical NBT hashes, `k` lines |
@@ -709,6 +713,144 @@ no client-only classes.
 
 Before version 2 the frozen evidence covered 1293 of 3288 methods and 3654 of 12653 branches (`m2-inputs`; `m1-world` 980 and 2635): 3010 of 8879 simulation branches (33.9%) under the classification above. The ratchet target, at least 70% of simulation branches in aggregate, is met. Largest uncovered simulation classes (missed branches): World 217, EntityMinecart 180, EntityWolf 130, BlockPistonBase 105, EntityPlayer 104, BlockButton 99, BlockRail 82, Entity 63, BlockLever 60, BlockDoor 56, BlockRedstoneWire 55, BlockBed 53, EntityFish 53, BlockFire 52, SpawnerAnimals 49.
 
+## Version 4: Minecraft 1.2.5 (`--game 1.2.5`)
+
+Minecraft 1.2.5 shares the entire lockstep driver, observer, scripted client, launcher, agent and
+generator architecture with Beta 1.7.3; only `ServerLockstepGame`, `LockstepAnvil`, `Generated125`
+and the `mapped125`/`official125` bindings vary. Beta 1.7.3 runs (`--game b1.7.3`, the default)
+execute unchanged and produce byte-identical traces and hashes.
+
+### Simulation fidelity (`initWorld` and `doTick`)
+
+`MappedLockstepWorlds.create` / `OfficialLockstepWorlds.create` mirror the official 1.2.5
+`MinecraftServer.startServer` (`s()`) and `initWorld` bytecode:
+
+- Writes and reads `server.properties` through `PropertyManager` (`level-name`, `level-seed`,
+  `level-type`, `generate-structures`, `gamemode`, `difficulty`, `allow-nether`, `pvp`,
+  `spawn-monsters`, `spawn-animals`, `spawn-npcs`, `max-build-height=256`, `allow-flight`,
+  `view-distance=10`, `max-players=20`, `online-mode=false`, `enable-query=false`,
+  `enable-rcon=false`). `buildLimit` is clamped to `64..256` on 16-block boundaries and
+  `spawn-npcs` (`server.p`) is applied so villagers do not despawn on tick 1.
+- Allocates `ConsoleCommandHandler`, socketless `NetworkListenThread`, `ServerConfigurationManager`
+  and all three `EntityTracker` instances (`0`, `-1`, `1`).
+- Constructs all three `WorldServer` dimensions in `initWorld` order with `AnvilSaveHandler`,
+  `WorldSettings(seed, gameType, structures, false, worldType)`: Overworld (`0`, `WorldServer`),
+  Nether (`-1`, `WorldServerMulti`) and The End (`1`, `WorldServerMulti`), each with its
+  `WorldManager`, `difficultySetting`, allowed spawn types and `gameType`, followed by
+  `ServerConfigurationManager.setPlayerManager`.
+- Preloads the real 196-block radius around each ticked dimension's spawn (625 chunks per ticked
+  dimension), draining `updatingLighting()` after each chunk.
+- Each tick mirrors `MinecraftServer.doTick` (`w()`): `AxisAlignedBB.clearBoundingBoxPool`,
+  `Vec3D.initialize`, then for each active dimension `Packet4UpdateTime` every 20 ticks,
+  `WorldServer.tick()`, lighting drain and `updateEntities()`, followed by synchronous
+  `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` (`dk.a.a()`), script world/client
+  inputs, `NetworkListenThread.handleNetworkListenThread()`, `ServerConfigurationManager.onTick()`,
+  all three `EntityTracker.updateTrackedEntities()` and `MinecraftServer.commandLineParser()`.
+
+### Script format (`lockstep-script 4`) and trace format (`lockstep-trace 4`)
+
+Version 4 extends version 2 with:
+
+- Required header keys `end-rand-seed`, `end-dist-seed`, and optional keys `end 0|1` (default 0),
+  `structures 0|1` (default 1), `level-type default|flat|default_1_1` (default `default`),
+  `gamemode 0|1` (default 0), `difficulty 0..3` (default 1).
+- World inputs accept `dim=1` (End) in addition to `dim=-1` (Nether) and default Overworld (`0`).
+- Additional client ops over Protocol 29: `enchant P slot` (`Packet108EnchantItem`),
+  `stop-use P` (`Packet14BlockDig` status 5 for charged bow release), `sprint P 0|1`
+  (`Packet19EntityAction` 4/5), `creative-slot P slot id count damage` (`Packet107CreativeSetSlot`),
+  `abilities P disableDamage flying allowFlying creative` (`Packet202PlayerAbilities`).
+- `LockstepWire` and `LockstepClient` implement Protocol 29 framing including the 49-ID damageable
+  item table for conditional GZIP-compressed stack NBT (`0x0F`, `0x66`, `0x67`, `0x68`, `0x6B`),
+  `Packet1Login` (`levelType`, `int dim`, `worldHeight`), `Packet8UpdateHealth` (`health`, `food`,
+  `saturation`), `Packet9Respawn`, `Packet51MapChunk` (Anvil sections + biomes),
+  `Packet52MultiBlockChange` and `Packet201PlayerInfo`.
+- `lockstep-trace 4` records `spawn1 x y z`, `w 1` End summaries when `end 1`, full 256-height
+  Anvil chunks (`ExtendedBlockStorage[16]` sections `sy = 0..15` plus 256-byte `biomeArray` in
+  setup `h` hashes, per-tick `b` diffs over `y = 0..255` and periodic digests
+  `d <tick> blocks=.. meta=.. light=.. biomes=..`), `te`/`te-` tile-entity NBT lines (as in v3),
+  `xp=<val>,age=<n>` / `potion=<dmg>` / `,fx=<id:amp:dur,...>` on `e` lines, and on `p` lines:
+  `cfood=<client food>`, `food=<level>:<satBits>:<exhBits>:<timer>`,
+  `xp=<level>:<total>:<barBits>`, `fx=<active potions|->`, `gm=<0|1>`, `sprint=<0|1>`, and
+  `#<nbtHash>` on any stack carrying `stackTagCompound` (such as enchanted gear).
+
+### Minecraft 1.2.5 determinism audit
+
+Auditing all 744 classes of `minecraft-1.2.5-server.jar` found 22 no-arg `new Random()` sites,
+26 `Math.random()` sites, and four 1.2.5-specific non-`Random` hazards:
+
+| Source (1.2.5 official / mapped) | Treatment |
+| --- | --- |
+| `World` (`ge.<init>`, 3 instances: Overworld, Nether, End) | `updateLCG` and `World.rand` seeded from `dist-seed`/`rand-seed`, `nether-dist-seed`/`nether-rand-seed`, and `end-dist-seed`/`end-rand-seed` |
+| `Entity` (`tv.<init>`) | `new Random(entity-seed + entityId)` |
+| `BlockChest` (`f`), `BlockFurnace` (`uf`), `BlockDispenser` (`zz`), `BlockBrewingStand` (`gd`) | `new Random(container-seed + blockID)` |
+| `Item.itemRand` (`id.<clinit>`) | `new Random(container-seed - 1)` |
+| `TileEntityDispenser` (`bm.<init>`) | `new Random(container-seed - 2)` |
+| `Explosion` (`sb.<init>`) | `new Random(container-seed - 3)` |
+| `ContainerEnchantment` (`ke.<init>`) | `enchant-table` role: `new Random(container-seed - 4)` |
+| `EnchantmentHelper` (`vo.<clinit>`) | `enchant-helper` role: `new Random(container-seed - 5)` |
+| `NetServerHandler` keepalive (`mm.<clinit>`) | `keepalive` role: `new Random(container-seed - 6)` |
+| 9 remaining `new Random()` sites (`TileEntityEnchantmentTable`/`db`, `MapGenStronghold`/`ha`, `MapGenBase`/`he`, `WorldGenBigTree`/`jy`, `NoiseGeneratorPerlin`/`av`, `Teleporter`/`vw`, `NetLoginHandler`/`hu`, `MinecraftServer.s`, `RConThreadQueryAuth`/`g`) | `other` role: `new Random(0)` (reseeded before use or unused offline) |
+| 26 `Math.random()` sites (including `EntityXPOrb` x4, `EntityPlayer.dropPlayerItem`, `EntityLiving` x6) | JVM `Math$RandomNumberGeneratorHolder.randomNumberGenerator` seeded with `math-seed` |
+| `PlayerUsageSnooper` (`abn.a()V` / `func_52012_a()V`) | Spawns a daemon thread POSTing telemetry to `http://snoop.minecraft.net/server` on every login; neutralized via `LockstepAgent` `noop` policy line (`noop abn#a()V` / `noop net/minecraft/src/PlayerUsageSnooper#func_52012_a()V`) |
+| `ThreadedFileIOBase` (`dk`) non-daemon `"File IO Thread"` and `AnvilChunkLoader` queue race | `AnvilChunkLoader.writeNextIO()` removes chunks from its pending set before writing off-lock, and the non-daemon thread keeps the JVM alive on exit; neutralized by `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` after every `tickWorld()` and in `finish()`, plus explicit `System.exit` in `Main` |
+| `ChunkCoordIntPair` (`abl`) hash collisions under Java 8+ `HashMap` treeification | 1.2.5 changed `ChunkCoordIntPair.hashCode()` from bijective 32-bit packing to `chunkXPos ^ chunkZPos`, placing 9+ active chunks near the origin into one `HashMap` bucket (`World.activeChunkSet`, `SpawnerAnimals.eligibleChunksForSpawning`, `EntityPlayerMP.listeningChunks`, `AnvilChunkLoader`). On Java 8..21 `HashMap.treeifyBin()` falls back to `System.identityHashCode` tie-breaking because `ChunkCoordIntPair` is not `Comparable`, causing non-determinism across twins and JVMs. Neutralized via `LockstepAgent` `comparable` policy (`comparable abl a b` / `comparable net/minecraft/src/ChunkCoordIntPair chunkXPos chunkZPos`), adding a synthetic `Comparable<Self>` bridge over `(x, z)` while leaving `hashCode()` and `equals()` untouched |
+| `World.scheduledTickSet` (`ge.I`) under Java 8+ `HashMap` treeification on Anvil `TileTicks` save/reload | `World.getPendingBlockUpdates` iterates `scheduledTickSet` (`HashSet<NextTickListEntry>`) to write chunk `TileTicks`. Because `NextTickListEntry` (`sc`) implements raw `Comparable` (no generic signature) and its hash ignores `x`/`z` mod 262144, thousands of fluid ticks collide per bucket and treeify via `System.identityHashCode`, altering `tickEntryID` order when chunks unload and reload. Neutralized by backing `World.scheduledTickSet` with a `LinkedHashSet` seeded from `scheduledTickTreeSet` in `create()` |
+| `NetServerHandler` keepalive `System.nanoTime()`, `BiomeCache` 30 s eviction (`System.currentTimeMillis()`), `Profiler` (`System.nanoTime()`) | `LockstepClient` ignores `Packet0KeepAlive` so `player.ping` stays 0 and wall clock never enters `Packet201PlayerInfo`; `BiomeCache` is a pure deterministic cache over `GenLayer`; `Profiler.profilingEnabled` stays `false` |
+
+### Frozen 1.2.5 vanilla evidence
+
+Bound under `evidence/1.2.5/vanilla/server-simulation/PIN` (`schema=2`,
+`evidence.sha256=2dae17e88ad17cff56f4db40b1477ad116fbc8e5f9615d6c778de3e01fdf48c9`) and registered
+as `1.2.5/vanilla/server-simulation` in `evidence/manifest.properties`. Every case matches across
+all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
+
+| Script | Content | SHA-256 |
+| --- | --- | --- |
+| `world-only` | Version 4. Mobs off, default Anvil 256-height worldgen with structures, 196-block preload (625 chunks), client anchor, 100 ticks | `a2c6e94d9858fccf6ee1cc0e3cb16452cfa4aaf9ac13999d751b87755706f881` |
+| `players-actions` | Version 4. Three Protocol 29 clients for 240 ticks: Anvil y=160/161 stone brick and lit redstone lamp, digging, crafting, `/xp` and enchanting table (`Packet108EnchantItem` + wire GZIP NBT enchanted sword), Swiftness and Splash Harming potions, brewing stand, cauldron, fence gate, bed, minecart, sign, `/gamemode 1` + `creative-slot`, sprinting/hunger exhaustion, 1.2.5 mobs, charged bow (`stop-use`), ender pearl, XP bottle, golden apple regeneration, `/kill` and respawn, rejected click, speed kick, logout | `bf11b79d49132e6563eefcf8b091d90807000164d250b753719a541019663afc` |
+| `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) preloaded and ticked for 220 ticks: Nether and End world inputs (Ghast, PigZombie, Blaze, LavaSlime, Enderman, Nether brick/fence/wart, End stone), obsidian portal travel via `Teleporter`, Nether digging/combat, `/kill` and Overworld respawn | `af953bdee2d9ffe76d2b63fd1d411f4021b3bb0e4bddbaae400c59089eb02135` |
+| `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `33dbcc14d048a0693b79edff9e09f7ec86f3c3aba9bff148b4554680aadbf05d` |
+| `generated-12500002` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `7321144510d1c727ad4ed619b2ccdaaea6c980778a02ee37fcc904aa60a7b069` |
+| `generated-12500003` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `db0999c72fb4c61933118a3a16c9a4bd5294b72dc3222d6d59e88fbbac7b900a` |
+| `generated-12500004` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `dda1ca9d6590b8c0ede75c51cd1badfe2fe323842018c8fad9299ddcbec690d0` |
+
+### Minecraft 1.2.5 coverage (JaCoCo 0.8.12, mapped twin)
+
+Measured with `WORLDLINE_LOCKSTEP_COVERAGE=1 WORLDLINE_LOCKSTEP_COVERAGE_TWIN=mapped` using the
+same `ServerLockstepSubsystems` exclusion rules as Beta 1.7.3 (extending `excluded` only for
+1.2.5 non-simulation infrastructure: `Anvil*`, `RCon*`, `PlayerUsageSnooper*`, `Profiler*`,
+`IThreadedFileIO`, `IServer`, `PostHttp`, `IProgressUpdate`). Per-class results are frozen in
+`evidence/1.2.5/vanilla/server-simulation/coverage.tsv`.
+
+| Run | Methods run | Lines | Branches | Simulation lines | Simulation branches |
+| --- | --- | --- | --- | --- | --- |
+| `generated-12500001` | 3137 / 5639 | 18953 / 35568 | 8756 / 21043 | 13419 / 23476 (57.2%) | 6895 / 15313 (45.0%) |
+| `generated-12500002` | 3143 / 5639 | 18552 / 35568 | 8527 / 21043 | 12903 / 23476 (55.0%) | 6593 / 15313 (43.1%) |
+| `generated-12500003` | 3214 / 5639 | 18622 / 35568 | 8804 / 21043 | 12616 / 23476 (53.7%) | 6723 / 15313 (43.9%) |
+| `generated-12500004` | 2828 / 5639 | 16708 / 35568 | 7798 / 21043 | 11395 / 23476 (48.5%) | 6001 / 15313 (39.2%) |
+| `nether` | 2583 / 5639 | 15896 / 35568 | 7228 / 21043 | 11108 / 23476 (47.3%) | 5773 / 15313 (37.7%) |
+| `players-actions` | 2980 / 5639 | 17131 / 35568 | 7848 / 21043 | 10909 / 23476 (46.5%) | 5628 / 15313 (36.8%) |
+| `world-only` | 1789 / 5639 | 10652 / 35568 | 4585 / 21043 | 7034 / 23476 (30.0%) | 3589 / 15313 (23.4%) |
+| aggregate (7 runs) | 3966 / 5639 | 24333 / 35568 (68.4%) | 12182 / 21043 (57.9%) | 17297 / 23476 (73.7%) | 9479 / 15313 (61.9%) |
+
+| Subsystem (1.2.5 aggregate) | Lines | Branches | Methods |
+| --- | --- | --- | --- |
+| block | 2942 / 4729 (62.2%) | 1772 / 3988 (44.4%) | 679 / 971 |
+| chunk | 6005 / 7272 (82.6%) | 3638 / 4689 (77.6%) | 630 / 752 |
+| entity | 6225 / 8832 (70.5%) | 2816 / 4830 (58.3%) | 1054 / 1408 |
+| excluded | 2252 / 5209 (43.2%) | 496 / 1442 (34.4%) | 488 / 1038 |
+| items | 2261 / 3713 (60.9%) | 980 / 2396 (40.9%) | 430 / 622 |
+| other | 1426 / 1860 (76.7%) | 638 / 1114 (57.3%) | 280 / 375 |
+| server | 1097 / 1310 (83.7%) | 589 / 778 (75.7%) | 107 / 126 |
+| simulation | 17297 / 23476 (73.7%) | 9479 / 15313 (61.9%) | 2661 / 3478 |
+| spawner | 123 / 136 (90.4%) | 100 / 110 (90.9%) | 7 / 8 |
+| world | 2002 / 2507 (79.9%) | 1153 / 1696 (68.0%) | 291 / 339 |
+
+Largest uncovered 1.2.5 simulation classes (missed branches): `World` 302, `EntityMinecart` 198,
+`EntityPlayer` 196, `BlockRedstoneWire` 137, `BlockChest` 130, `BlockPistonBase` 117,
+`WorldGenBigMushroom` 114, `EntityDragon` 113, `BlockButton` 112, `EntityFishHook` 98, `Chunk` 92,
+`BlockRail` 91, `EntityLiving` 89, `Entity` 85, `EntityAnimal` 85.
+
 ## Limits
 
 - Version-1 scripts keep their idle anchor logged in without the network path.
@@ -723,8 +865,18 @@ Before version 2 the frozen evidence covered 1293 of 3288 methods and 3654 of 12
 
 ## Open problems
 
-- None currently open. The earlier mapped-vs-official divergence on a bare `EntityArrow` hit by an
+- Beta 1.7.3: the earlier mapped-vs-official divergence on a bare `EntityArrow` hit by an
   explosion (`AxisAlignedBB.intersectsWith` / `cz.a` floating-point NaN-bias inversion) is resolved
   by Worldline's hash-pinned patched Fernflower build (`artifacts/toolchains/fernflower.properties`;
   see [recompile defects](concepts/recompile-defects.md)). Bare `Arrow` spawns are re-enabled in
   `GeneratedWorldInputs`, and `arrow-explosion` freezes the regression in the lockstep suite.
+- Minecraft 1.2.5: the 1.2.5 workspace is still recompiled by RetroMCP 1.2.1's unpatched
+  Fernflower, so the same inversion (`fp.a` in 1.2.5) makes the mapped twin diverge when an
+  explosion reaches a bare `EntityArrow` resting on a block face. Repro: a version-4 script with
+  `@ 1 spawn 2 ~0 0 Arrow 0` and `@ 2 spawn 1 ~0 0 PrimedTnt 0` (diverges at tick 82: mapped
+  `motionX=0` vs official `3fe8bc5631d6cd01`). None of the 7 frozen 1.2.5 vanilla cases trigger any
+  of the 91 server FP NaN-flip sites; the version-4 generator never spawns bare arrows while fired
+  arrows via bows still occur. See the [Minecraft 1.2.5 reference](reference/mc-1.2.5.md).
+- Minecraft 1.2.5 End boss fights (`EntityDragon` / Ender Crystal destruction and End portal exit
+  generation) are not yet scripted beyond End dimension initialization, preloading and Enderman
+  activity in `nether`.

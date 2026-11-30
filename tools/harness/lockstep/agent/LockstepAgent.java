@@ -71,7 +71,8 @@ public final class LockstepAgent implements ClassFileTransformer {
       String factory = game || policy.overridesGame(name) ? "create" : "createMod";
       String main = policy.main != null && name.equals("net/minecraft/server/MinecraftServer") ? policy.main : null;
       // the Java 8 reflection shims serve jar-mod loaders; Knot needs none and loads libraries early
-      byte[] code = LockstepRewriter.rewrite(node, factory, !game && !policy.remapped(), vanilla, main);
+      byte[] code = LockstepRewriter.rewrite(node, factory, !game && !policy.remapped(), vanilla, main,
+          policy.noops(name), policy.comparable(name));
       dump(name, code == null ? bytes : code);
       return code;
     } catch (Throwable error) {

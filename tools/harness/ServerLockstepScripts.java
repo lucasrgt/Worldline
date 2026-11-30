@@ -33,27 +33,30 @@ final class ServerLockstepScripts {
    * The script is named generated-SEED-TICKS so its outputs never collide with evidence.
    */
   static Path selected(Path root, Path out, Path classes,
-      String selector) throws Exception {
-    boolean world = selector.startsWith("world-");
-    if (!world && !selector.startsWith("generate-"))
+      String selector, String gameId) throws Exception {
+    if (!selector.matches("(world|generate)-\\d+(-\\d+)?"))
       return null;
+    boolean world = selector.startsWith("world-");
     String[] parts = selector.split("-");
     if (parts.length != 2 && parts.length != 3)
       throw new IllegalArgumentException("use " + parts[0] + "-SEED or " + parts[0] + "-SEED-TICKS");
     long seed = Long.parseLong(parts[1]);
     int ticks = parts.length == 3 ? Integer.parseInt(parts[2]) : world ? 400 : 200;
     Path script = out.resolve("generated-" + seed + "-" + ticks + ".script");
-    Files.writeString(script, world ? world(classes, seed, ticks) : generate(seed, ticks),
+    Files.writeString(script, world ? world(classes, seed, ticks, gameId) : generate(seed, ticks),
         StandardCharsets.UTF_8);
     return script;
   }
 
-  /** Text of the version-2 world script LockstepGenerator writes for a seed (see its javadoc). */
-  static String world(Path classes, long seed, int ticks) throws Exception {
+  /** Text of the world script LockstepGenerator writes for a seed and game version. */
+  static String world(Path classes, long seed, int ticks, String gameId) throws Exception {
     try (var loader = new URLClassLoader(new URL[] {classes.resolve("generator").toUri().toURL()},
         ClassLoader.getPlatformClassLoader())) {
-      return (String) loader.loadClass("LockstepGenerator").getMethod("generate", long.class, int.class)
-          .invoke(null, seed, ticks);
+      Class<?> generator = loader.loadClass("LockstepGenerator");
+      if (gameId.equals("b1.7.3"))
+        return (String) generator.getMethod("generate", long.class, int.class).invoke(null, seed, ticks);
+      return (String) generator.getMethod("generate", long.class, int.class, String.class)
+          .invoke(null, seed, ticks, gameId);
     }
   }
 
