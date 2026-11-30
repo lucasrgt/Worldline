@@ -19,7 +19,7 @@ final class ClientstepFrame {
    * Partial ticks are 0: with exactly 50 ms per frame the vanilla Timer's remainder stays 0.
    * Entity, particle, sky, cloud, weather and GUI drawing are not run; none of them loads chunks.
    */
-  void run() {
+  void run(boolean feel) {
     float partial = 0F;
     if (mc.renderViewEntity == null)
       mc.renderViewEntity = mc.thePlayer;
@@ -42,6 +42,17 @@ final class ClientstepFrame {
     }
     mc.renderGlobal.sortAndRender(view, 0, (double) partial);
     mc.renderGlobal.sortAndRender(view, 1, (double) partial);
+    if (feel) {
+      RenderManager.instance.cacheActiveRenderInfo(mc.theWorld, mc.renderEngine, mc.fontRenderer,
+          view, mc.gameSettings, partial);
+      mc.effectRenderer.func_1187_b(view, partial);
+      mc.effectRenderer.renderParticles(view, partial);
+      mc.entityRenderer.renderRainSnow(partial);
+      invoke(EntityRenderer.class, mc.entityRenderer,
+          "@m:net/minecraft/src/EntityRenderer:func_4135_b:(FI)V", partial, 0);
+      mc.ingameGUI.renderGameOverlay(partial, mc.currentScreen != null, 0, 0);
+      mc.guiAchievement.updateAchievementWindow();
+    }
     lastFrame = ClientstepClock.nanos();
   }
 

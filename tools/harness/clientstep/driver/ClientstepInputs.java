@@ -113,9 +113,44 @@ final class ClientstepInputs {
             new ItemStack(Integer.parseInt(op[4]), Integer.parseInt(op[5]), Integer.parseInt(op[6])));
         item.delayBeforeCanPickup = 10;
         return echo + " " + flag(world.entityJoinedWorld(item)) + " id=" + item.entityId;
+      case "chat":
+        StringBuilder message = new StringBuilder();
+        for (int word = 1; word < op.length; word++) {
+          if (word > 1)
+            message.append(' ');
+          message.append(op[word]);
+        }
+        mc.ingameGUI.addChatMessage(message.toString());
+        return echo;
+      case "weather":
+        return echo + " " + weather(world, op);
+      case "lightning":
+        EntityLightningBolt bolt = new EntityLightningBolt(world, x(op[1]) + 0.5D, y(op[2]), z(op[3]) + 0.5D);
+        return echo + " " + flag(world.addWeatherEffect(bolt)) + " id=" + bolt.entityId;
+      case "ambient":
+        ClientstepReflect.set(world, World.class, "@f:net/minecraft/src/World:soundCounter",
+            Integer.parseInt(op[1]));
+        return echo;
+      case "music":
+        ClientstepReflect.set(mc.sndManager, SoundManager.class,
+            "@f:net/minecraft/src/SoundManager:ticksBeforeMusic", int.class, Integer.parseInt(op[1]));
+        return echo;
       default:
         throw new IllegalArgumentException("unknown input op: " + op[0]);
     }
+  }
+
+  private static String weather(World world, String[] op) {
+    WorldInfo info = world.getWorldInfo();
+    int duration = op.length >= 3 ? Integer.parseInt(op[2]) : 12000;
+    boolean rain = op[1].equals("rain") || op[1].equals("thunder");
+    boolean thunder = op[1].equals("thunder");
+    ClientstepScript.require(rain || op[1].equals("clear"), "weather is clear, rain or thunder");
+    info.setRaining(rain);
+    info.setRainTime(duration);
+    info.setThundering(thunder);
+    info.setThunderTime(duration);
+    return op[1] + ":" + duration;
   }
 
   /** Moves the pointer to a container slot's centre and clicks it through GuiContainer. */

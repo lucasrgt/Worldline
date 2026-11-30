@@ -16,6 +16,7 @@ final class ClientstepScript {
   long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed, displaySeed;
   String world, render;
   int difficulty, ticks, digestEvery, radius;
+  int trace = 1;
   private final Map<Integer, List<String[]>> inputs = new TreeMap<>();
 
   static ClientstepScript parse(String text) {
@@ -60,6 +61,11 @@ final class ClientstepScript {
     script.ticks = (int) number(header, "ticks");
     script.digestEvery = (int) number(header, "digest-every");
     script.radius = (int) number(header, "entity-radius");
+    String traceVersion = header.remove("trace");
+    if (traceVersion != null) {
+      script.trace = Integer.parseInt(traceVersion);
+      require(script.trace == 1 || script.trace == 2, "trace is 1 or 2");
+    }
     require(script.difficulty >= 0 && script.difficulty <= 3, "difficulty is 0..3");
     require(script.ticks >= 1 && script.ticks <= MAX_TICKS, "ticks is 1.." + MAX_TICKS);
     require(script.digestEvery >= 1, "digest-every must be positive");

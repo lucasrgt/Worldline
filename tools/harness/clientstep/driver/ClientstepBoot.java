@@ -9,8 +9,8 @@ final class ClientstepBoot {
   }
 
   /** Minecraft.startGame without the window, GL setup, audio, resource download and menus. */
-  static void boot(net.minecraft.client.Minecraft mc, ClientstepScript script, File directory,
-      ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder) {
+  static ClientstepFeel.Effects boot(net.minecraft.client.Minecraft mc, ClientstepScript script,
+      File directory, ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder) {
     mc.session = new Session("Worldline", "-");
     ClientstepReflect.set(mc, net.minecraft.client.Minecraft.class, "@f:net/minecraft/client/Minecraft:mcDataDir",
         directory);
@@ -18,6 +18,8 @@ final class ClientstepBoot {
         new SaveConverterMcRegion(new File(directory, "saves")));
     mc.gameSettings = new GameSettings(mc, directory);
     mc.gameSettings.difficulty = script.difficulty;
+    if (script.trace == 2)
+      sound.enableFeel(mc.gameSettings);
     mc.texturePackList = new TexturePackList(mc, directory);
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
     mc.fontRenderer = new FontRenderer(mc.gameSettings, "/font/default.png", mc.renderEngine);
@@ -44,10 +46,14 @@ final class ClientstepBoot {
     boolean frames = script.render.equals("frames");
     if (frames) // Minecraft.startGame builds it right after the GL state; RenderGlobal reads it
       ClientstepReflect.set(mc, type, "@f:net/minecraft/client/Minecraft:glCapabilities", new OpenGlCapsChecker());
-    mc.renderGlobal = ClientstepBoundaries.View.create(mc, mc.renderEngine, recorder, frames);
-    mc.effectRenderer = new EffectRenderer(mc.theWorld, mc.renderEngine);
+    ClientstepBoundaries.View view = ClientstepBoundaries.View.create(mc, mc.renderEngine, recorder, frames);
+    mc.renderGlobal = view;
+    ClientstepFeel.Effects effects = new ClientstepFeel.Effects(mc.theWorld, mc.renderEngine, script.trace == 2);
+    view.bind(effects);
+    mc.effectRenderer = effects;
     mc.ingameGUI = new GuiIngame(mc);
     ClientstepScript.require(!Display.isCreated(), "headless boot created a display");
+    return effects;
   }
 
   /** GuiSelectWorld.selectWorld: a PlayerControllerSP, Minecraft.startWorld, then in-game focus. */
@@ -57,7 +63,7 @@ final class ClientstepBoot {
       mc.startWorld("world", "world", script.seed);
     } else {
       mc.changeWorld1(null);
-      ISaveHandler save = new ClientstepBoundaries.FlatSave(mc.getSaveLoader().getSaveLoader("world", false));
+      ISaveHandler save = new ClientstepFlatWorld(mc.getSaveLoader().getSaveLoader("world", false));
       World world = new World(save, "world", script.seed);
       mc.statFileWriter.readStat(world.isNewWorld ? StatList.createWorldStat : StatList.loadWorldStat, 1);
       mc.statFileWriter.readStat(StatList.startGameStat, 1);

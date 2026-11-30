@@ -2,7 +2,7 @@ package net.minecraft.src;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -68,10 +68,15 @@ final class ClientstepBoundaries {
    */
   static final class View extends RenderGlobal {
     private Recorder recorder;
+    private ClientstepFeel.Effects effects;
     private boolean frames;
 
     private View(net.minecraft.client.Minecraft mc, RenderEngine engine) {
       super(mc, engine);
+    }
+
+    void bind(ClientstepFeel.Effects value) {
+      effects = value;
     }
 
     static View create(net.minecraft.client.Minecraft mc, RenderEngine engine, Recorder recorder, boolean frames) {
@@ -134,6 +139,20 @@ final class ClientstepBoundaries {
       if (frames)
         super.func_28137_f();
     }
+
+    @Override
+    public void spawnParticle(String name, double x, double y, double z, double dx, double dy, double dz) {
+      if (effects == null || !effects.feel) {
+        super.spawnParticle(name, x, y, z, dx, dy, dz);
+        return;
+      }
+      effects.spawnTag = name;
+      try {
+        super.spawnParticle(name, x, y, z, dx, dy, dz);
+      } finally {
+        effects.spawnTag = null;
+      }
+    }
   }
 
   /** Loading screens draw only. */
@@ -170,6 +189,14 @@ final class ClientstepBoundaries {
    */
   static final class Sound extends SoundManager {
     final Map<String, Integer> events = new LinkedHashMap<>();
+    final List<String> detailed = new ArrayList<>();
+    private boolean feel;
+    private GameSettings settings;
+
+    void enableFeel(GameSettings options) {
+      feel = true;
+      settings = options;
+    }
 
     @Override
     public void loadSoundSettings(GameSettings settings) {
@@ -185,6 +212,8 @@ final class ClientstepBoundaries {
 
     @Override
     public void playRandomMusicIfReady() {
+      if (feel)
+        ClientstepFeel.tickMusic(this, settings, detailed);
     }
 
     @Override
@@ -193,18 +222,25 @@ final class ClientstepBoundaries {
 
     @Override
     public void playStreaming(String name, float x, float y, float z, float volume, float pitch) {
-      if (name != null)
+      if (name != null) {
         count("stream:" + name);
+        if (feel)
+          detailed.add(ClientstepFeel.soundEvent("stream:" + name, x, y, z, volume, pitch));
+      }
     }
 
     @Override
     public void playSound(String name, float x, float y, float z, float volume, float pitch) {
       count(name);
+      if (feel)
+        detailed.add(ClientstepFeel.soundEvent(name, x, y, z, volume, pitch));
     }
 
     @Override
     public void playSoundFX(String name, float volume, float pitch) {
       count("fx:" + name);
+      if (feel)
+        detailed.add(ClientstepFeel.soundEvent("fx:" + name, 0F, 0F, 0F, volume, pitch));
     }
 
     private void count(String name) {
@@ -275,89 +311,6 @@ final class ClientstepBoundaries {
 
     public void func_28136_a(EntityPlayer player, int id, int x, int y, int z, int data) {
       aux.merge(Integer.toString(id), 1, Integer::sum);
-    }
-  }
-
-  /**
-   * Save handler for {@code world flat}: the vanilla on-disk SaveHandler, except that a surface
-   * chunk missing from disk is built as a flat, already-populated chunk (bedrock 0, stone 1-59,
-   * dirt 60-62, grass 63, sand at column 0,0 so the vanilla spawn search ends at once). Other
-   * dimensions are generated normally.
-   */
-  static final class FlatSave implements ISaveHandler {
-    private final ISaveHandler save;
-
-    FlatSave(ISaveHandler save) {
-      this.save = save;
-    }
-
-    public WorldInfo loadWorldInfo() {
-      return save.loadWorldInfo();
-    }
-
-    public void func_22150_b() {
-      save.func_22150_b();
-    }
-
-    public IChunkLoader getChunkLoader(WorldProvider provider) {
-      IChunkLoader loader = save.getChunkLoader(provider);
-      return provider.worldType == 0 ? new FlatLoader(loader) : loader;
-    }
-
-    @SuppressWarnings("rawtypes")
-    public void saveWorldInfoAndPlayer(WorldInfo info, List players) {
-      save.saveWorldInfoAndPlayer(info, players);
-    }
-
-    public void saveWorldInfo(WorldInfo info) {
-      save.saveWorldInfo(info);
-    }
-
-    public File func_28113_a(String name) {
-      return save.func_28113_a(name);
-    }
-  }
-
-  static final class FlatLoader implements IChunkLoader {
-    private final IChunkLoader loader;
-
-    FlatLoader(IChunkLoader loader) {
-      this.loader = loader;
-    }
-
-    public Chunk loadChunk(World world, int cx, int cz) throws IOException {
-      Chunk chunk = loader.loadChunk(world, cx, cz);
-      if (chunk != null)
-        return chunk;
-      byte[] blocks = new byte[32768];
-      for (int x = 0; x < 16; x++)
-        for (int z = 0; z < 16; z++)
-          for (int y = 0; y <= 63; y++) {
-            int id = y == 0 ? Block.bedrock.blockID : y < 60 ? Block.stone.blockID
-                : y < 63 ? Block.dirt.blockID : cx == 0 && cz == 0 && x == 0 && z == 0
-                ? Block.sand.blockID : Block.grass.blockID;
-            blocks[x << 11 | z << 7 | y] = (byte) id;
-          }
-      chunk = new Chunk(world, blocks, cx, cz);
-      chunk.isTerrainPopulated = true;
-      chunk.func_1024_c();
-      return chunk;
-    }
-
-    public void saveChunk(World world, Chunk chunk) throws IOException {
-      loader.saveChunk(world, chunk);
-    }
-
-    public void saveExtraChunkData(World world, Chunk chunk) throws IOException {
-      loader.saveExtraChunkData(world, chunk);
-    }
-
-    public void func_814_a() {
-      loader.func_814_a();
-    }
-
-    public void saveExtraData() {
-      loader.saveExtraData();
     }
   }
 }
