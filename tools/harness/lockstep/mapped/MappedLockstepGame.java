@@ -216,10 +216,7 @@ final class MappedLockstepGame implements LockstepGame {
     manager.setNetHandler(login);
     manager.chunkDataSendCounter = 0;
     connections.put(connection, manager);
-    @SuppressWarnings("unchecked")
-    List<Object> pending = (List<Object>) LockstepSeeds.read(server.networkServer, NetworkListenThread.class,
-        "pendingConnections");
-    pending.add(login);
+    LockstepSeeds.append(server.networkServer, NetworkListenThread.class, "pendingConnections", login);
   }
 
   private EntityPlayerMP playerOf(LockstepConnection connection) {

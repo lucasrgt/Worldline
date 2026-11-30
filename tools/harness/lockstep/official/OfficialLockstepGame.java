@@ -178,9 +178,7 @@ final class OfficialLockstepGame implements LockstepGame {
     manager.a(login); // setNetHandler
     manager.f = 0; // chunkDataSendCounter
     connections.put(connection, manager);
-    @SuppressWarnings("unchecked")
-    List<Object> pending = (List<Object>) LockstepSeeds.read(server.c, cu.class, "g");
-    pending.add(login);
+    LockstepSeeds.append(server.c, cu.class, "g", login);
   }
 
   private dl playerOf(LockstepConnection connection) {

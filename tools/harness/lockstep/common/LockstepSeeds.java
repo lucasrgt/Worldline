@@ -69,6 +69,16 @@ final class LockstepSeeds {
     }
   }
 
+  /** Appends {@code value} to the {@code java.util.List} held in a private field. */
+  static void append(Object target, Class<?> owner, String name, Object value) {
+    Object list = read(target, owner, name);
+    try {
+      java.util.List.class.getMethod("add", Object.class).invoke(list, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("list field is not appendable: " + name, error);
+    }
+  }
+
   static void write(Object target, Class<?> owner, String name, Object value) {
     try {
       Field field = owner.getDeclaredField(name);
