@@ -34,6 +34,8 @@ import java.util.zip.ZipInputStream;
  * main CLASS                   the class whose main replaces MinecraftServer.main (Knot launches)
  * mod-seed N                   the mod Random base seed of a script without one (LockstepLoaderHooks)
  * allow-archive ID             every hazard in the classes of one archive (the PIN gives the reason)
+ * tickset CLASS FIELD          World and its scheduledTickSet field: each add to it goes through
+ *                              LockstepTickProbe, which reports tree bins without changing the set
  * </pre>
  *
  * Archives are hashed again here, so a file swapped after the harness checked it fails closed.
@@ -49,6 +51,7 @@ final class LockstepPolicy {
   private final Set<String> allowed = new HashSet<>(), allowedArchives = new HashSet<>();
   private final Map<String, Set<String>> noops = new HashMap<>();
   private final Map<String, String[]> comparables = new HashMap<>();
+  private final Map<String, String> tickSets = new HashMap<>();
   private final List<String> used = new ArrayList<>();
   private final Map<String, Source> nestedHashes = new HashMap<>();
   private final List<Path> nestedDirs = new ArrayList<>();
@@ -73,6 +76,10 @@ final class LockstepPolicy {
         case "allow" -> policy.allowed.add(line.substring(6));
         case "noop" -> policy.addNoop(line.substring(5));
         case "comparable" -> policy.addComparable(part);
+        case "tickset" -> {
+          require(part.length == 3, "malformed tickset line");
+          policy.tickSets.put(part[1], part[2]);
+        }
         case "hooks", "mod-seed" -> {
         }
         case "remapped" -> {
@@ -225,6 +232,11 @@ final class LockstepPolicy {
 
   String[] comparable(String name) {
     return comparables.get(name);
+  }
+
+  /** The World field holding scheduledTickSet when {@code name} is the World class, else null. */
+  String tickSet(String name) {
+    return tickSets.get(name);
   }
 
   static void require(boolean condition, String message) {

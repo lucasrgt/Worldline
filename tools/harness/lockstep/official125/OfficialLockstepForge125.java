@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -76,8 +75,6 @@ final class OfficialLockstepForge125 {
       value.a(monsters, server.o);
       value.s().d(gameType);
       putEntry(tickTimes, Integer.valueOf(dim), new long[100]);
-      LockstepSeeds.write(value, ge.class, "I",
-          new LinkedHashSet<>((TreeSet<?>) LockstepSeeds.read(value, ge.class, "H")));
       fj info = value.s();
       if (script.time != null)
         info.a(script.time[0]);

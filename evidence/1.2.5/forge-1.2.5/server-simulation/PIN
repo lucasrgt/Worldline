@@ -10,6 +10,9 @@ official.client.sha256=c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f17
 mapped.twin=none
 twins=official,official
 jdk=temurin-21.0.13+9
+# Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
+# trees (LockstepTickProbe) and equal hashes in a tree bin are ordered by identity hash.
+jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
 loader.launch=jar-mod
 loader.hooks=forge125
 loader.1=forge-3.3.8.152-server-1.2.5@1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc9146b4da886b733a975558
@@ -99,9 +102,9 @@ hazard.39.reason=ModIDs Hashtable is keyed by Integer modId (derived from determ
 hazard.40=ge#<init>(Lzb;Ljava/lang/String;Lip;Lzl;)V clock:java/lang/System.currentTimeMillis
 hazard.40.reason=World.lockTimestamp, as in official 1.2.5: reaches session.lock only, never simulation state
 hazard.41=ge#a(Lmy;Z)Ljava/util/List; hash-iteration:java/util/Set.iterator
-hazard.41.reason=World.getPendingBlockUpdates, as in official 1.2.5: scheduledTickSet is replaced with LinkedHashSet in OfficialLockstepForge125
+hazard.41.reason=World.getPendingBlockUpdates, as in official 1.2.5: scheduledTickSet is the game HashSet of NextTickListEntry (hash from position and block id); tree-bin ties are fixed by -XX:hashCode=2
 hazard.42=ge#b(J)V hash-iteration:java/util/Set.iterator
-hazard.42.reason=World.advanceTime, as in official 1.2.5: iterates scheduledTickTreeSet (TreeSet)
+hazard.42.reason=World.advanceTime, as in official 1.2.5: iterates scheduledTickSet and adds the same offset to every entry, so order cannot matter
 hazard.43=ge#l()V hash-iteration:java/util/Set.iterator
 hazard.43.reason=World.tickBlocksAndAmbiance, as in official 1.2.5: activeChunkSet holds ChunkCoordIntPair with deterministic Comparable bridge
 hazard.44=gp#c(IIIIII)Ljava/util/List; hash-iteration:java/util/Map.values
@@ -180,7 +183,7 @@ hazard.80=xa#a(Ltv;)V hash-iteration:java/util/Set.iterator
 hazard.80.reason=EntityTracker.trackEntity, as in official 1.2.5: trackedEntitySet holds EntityTrackerEntry hashed by entityId
 hazard.81=xa#b(Ltv;)V hash-iteration:java/util/Set.iterator
 hazard.81.reason=EntityTracker.untrackEntity, as in official 1.2.5: trackedEntitySet holds EntityTrackerEntry hashed by entityId
-evidence.sha256=d0f7802fada480028befb7e52074f44b7e172c0638bdd0dedd1955995f8cfd43
+evidence.sha256=e82986af873a74f2d2d33fe819a9f32026666199889bc068e5ca4f52aa62818f
 divergence=0
 neutral.differences=0
 neutral.divergences=7
@@ -206,4 +209,4 @@ neutral.divergence.players-actions=Forge WorldGenDungeons (fq) uses weighted nex
 neutral.divergence.players-actions.tick=0
 neutral.divergence.world-only=Forge WorldGenDungeons (fq) uses weighted nextFloat() loot/mob draws during chunk population, shifting dungeon chunks and population RNG at setup (tick 0); Forge login handshake also adds REGISTER/PacketModList 0xFA packets and defers finishLogin by 1 tick
 neutral.divergence.world-only.tick=0
-qualified.commit=ae246f06d
+qualified.commit=51fd178e1

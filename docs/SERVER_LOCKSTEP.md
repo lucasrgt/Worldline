@@ -45,7 +45,7 @@ coverage and 936 s with JaCoCo coverage).
 | `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver`, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`, `LockstepAnvil`), scripted client (`LockstepClient`, `LockstepWire` Protocol 14 and 29), script parser, observer, trace writer, seeding |
 | `tools/harness/ServerLockstepAgent.java` | Packages the agent JAR and writes each process's class-source policy |
 | `tools/harness/lockstep/launcher/` | Class loader of the twin (parent: the platform loader) |
-| `tools/harness/lockstep/agent/` | `-javaagent` that seeds every game `new Random()`, applies policy `noop`/`comparable` bridges (1.2.5), scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
+| `tools/harness/lockstep/agent/` | `-javaagent` that seeds every game `new Random()`, applies policy `noop`/`comparable` bridges and the `tickset` tree-bin probe (1.2.5), scans loader and mod classes for hazards and refuses unpinned classes (JDK-internal ASM) |
 | `tools/harness/lockstep/mapped/`, `official/` | Beta 1.7.3 name-dependent bindings: `LockstepGame` routes to `*LockstepWorlds`, `*LockstepPlayers`, `*LockstepInputs`, `*LockstepSinks`, `*LockstepRegistry` and the socketless `NetworkManager` |
 | `tools/harness/lockstep/mapped125/`, `official125/` | Minecraft 1.2.5 name-dependent bindings: Anvil 256-height chunks, three dimensions, Protocol 29 framing, foodStats, XP, active potions, enchantments and stack NBT |
 | `tools/harness/lockstep/evidence/` | Frozen Beta 1.7.3 scripts, SHA-256 files, coverage TSV and published `m1-world` trace |
@@ -1015,13 +1015,13 @@ Auditing all 744 classes of `minecraft-1.2.5-server.jar` found 22 no-arg `new Ra
 | `PlayerUsageSnooper` (`abn.a()V` / `func_52012_a()V`) | Spawns a daemon thread POSTing telemetry to `http://snoop.minecraft.net/server` on every login; neutralized via `LockstepAgent` `noop` policy line (`noop abn#a()V` / `noop net/minecraft/src/PlayerUsageSnooper#func_52012_a()V`) |
 | `ThreadedFileIOBase` (`dk`) non-daemon `"File IO Thread"` and `AnvilChunkLoader` queue race | `AnvilChunkLoader.writeNextIO()` removes chunks from its pending set before writing off-lock, and the non-daemon thread keeps the JVM alive on exit; neutralized by `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` after every `tickWorld()` and in `finish()`, plus explicit `System.exit` in `Main` |
 | `ChunkCoordIntPair` (`abl`) hash collisions under Java 8+ `HashMap` treeification | 1.2.5 changed `ChunkCoordIntPair.hashCode()` from bijective 32-bit packing to `chunkXPos ^ chunkZPos`, placing 9+ active chunks near the origin into one `HashMap` bucket (`World.activeChunkSet`, `SpawnerAnimals.eligibleChunksForSpawning`, `EntityPlayerMP.listeningChunks`, `AnvilChunkLoader`). On Java 8..21 `HashMap.treeifyBin()` falls back to `System.identityHashCode` tie-breaking because `ChunkCoordIntPair` is not `Comparable`, causing non-determinism across twins and JVMs. Neutralized via `LockstepAgent` `comparable` policy (`comparable abl a b` / `comparable net/minecraft/src/ChunkCoordIntPair chunkXPos chunkZPos`), adding a synthetic `Comparable<Self>` bridge over `(x, z)` while leaving `hashCode()` and `equals()` untouched |
-| `World.scheduledTickSet` (`ge.I`) under Java 8+ `HashMap` treeification on Anvil `TileTicks` save/reload | `World.getPendingBlockUpdates` iterates `scheduledTickSet` (`HashSet<NextTickListEntry>`) to write chunk `TileTicks`. Because `NextTickListEntry` (`sc`) implements raw `Comparable` (no generic signature) and its hash ignores `x`/`z` mod 262144, thousands of fluid ticks collide per bucket and treeify via `System.identityHashCode`, altering `tickEntryID` order when chunks unload and reload. Neutralized by backing `World.scheduledTickSet` with a `LinkedHashSet` seeded from `scheduledTickTreeSet` in `create()` |
+| `World.scheduledTickSet` (`ge.I`) under Java 8+ `HashMap` treeification on Anvil `TileTicks` save/reload | `World.getPendingBlockUpdates` iterates `scheduledTickSet` (`HashSet<NextTickListEntry>`) to write chunk `TileTicks`, and on reload that order decides each entry's new `tickEntryID`. `NextTickListEntry.hashCode` is computed from position and block id, so bucket order is fixed, but the hash keeps only `x` mod 16 and `z` mod 16384, so bins grow and turn into trees: `LockstepTickProbe` (policy line `tickset ge I` / `tickset net/minecraft/src/World scheduledTickSet`) routes every add through the same `HashSet.add` and prints `LOCKSTEP_TICKSET adds=.. treeified=.. maxbin=..` to each twin log. In `world-only`, 102689 of 284674 adds land in a tree bin (longest bin 34). `NextTickListEntry` (`sc`) implements raw `Comparable`, so equal hashes in a tree bin are ordered by `System.identityHashCode`. The set stays the game's `HashSet`; every 1.2.5 twin JVM runs with `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2` (`ServerLockstepGame.jvmOptions`, declared as `jvm.options` in the PINs), which makes every identity hash 1, so the tie-break is the same in every process |
 | `NetServerHandler` keepalive `System.nanoTime()`, `BiomeCache` 30 s eviction (`System.currentTimeMillis()`), `Profiler` (`System.nanoTime()`) | `LockstepClient` ignores `Packet0KeepAlive` so `player.ping` stays 0 and wall clock never enters `Packet201PlayerInfo`; `BiomeCache` is a pure deterministic cache over `GenLayer`; `Profiler.profilingEnabled` stays `false` |
 
 ### Frozen 1.2.5 vanilla evidence
 
 Bound under `evidence/1.2.5/vanilla/server-simulation/PIN` (`schema=2`,
-`evidence.sha256=2dae17e88ad17cff56f4db40b1477ad116fbc8e5f9615d6c778de3e01fdf48c9`) and registered
+`evidence.sha256=38a39e82c9487cf19eb6c2e162ce4ec1416e8791c7f92993e6f01b04cc91a867`) and registered
 as `1.2.5/vanilla/server-simulation` in `evidence/manifest.properties`. Every case matches across
 all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 
@@ -1029,8 +1029,8 @@ all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 | --- | --- | --- |
 | `world-only` | Version 4. Mobs off, default Anvil 256-height worldgen with structures, 196-block preload (625 chunks), client anchor, 100 ticks | `a2c6e94d9858fccf6ee1cc0e3cb16452cfa4aaf9ac13999d751b87755706f881` |
 | `players-actions` | Version 4. Three Protocol 29 clients for 240 ticks: Anvil y=160/161 stone brick and lit redstone lamp, digging, crafting, `/xp` and enchanting table (`Packet108EnchantItem` + wire GZIP NBT enchanted sword), Swiftness and Splash Harming potions, brewing stand, cauldron, fence gate, bed, minecart, sign, `/gamemode 1` + `creative-slot`, sprinting/hunger exhaustion, 1.2.5 mobs, charged bow (`stop-use`), ender pearl, XP bottle, golden apple regeneration, `/kill` and respawn, rejected click, speed kick, logout | `bf11b79d49132e6563eefcf8b091d90807000164d250b753719a541019663afc` |
-| `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) preloaded and ticked for 220 ticks: Nether and End world inputs (Ghast, PigZombie, Blaze, LavaSlime, Enderman, Nether brick/fence/wart, End stone), obsidian portal travel via `Teleporter`, Nether digging/combat, `/kill` and Overworld respawn | `af953bdee2d9ffe76d2b63fd1d411f4021b3bb0e4bddbaae400c59089eb02135` |
-| `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `33dbcc14d048a0693b79edff9e09f7ec86f3c3aba9bff148b4554680aadbf05d` |
+| `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) preloaded and ticked for 220 ticks: Nether and End world inputs (Ghast, PigZombie, Blaze, LavaSlime, Enderman, Nether brick/fence/wart, End stone), obsidian portal travel via `Teleporter`, Nether digging/combat, `/kill` and Overworld respawn | `0009bc420dcc165ead0a6ed00d4f399072d8f72b6309d6f57582155b4113df8a` |
+| `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `f2342476984d2fe7ac9d73b13fdfdfcb646da5ac78f0dbdaaab9f2de6e7b8a30` |
 | `generated-12500002` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `7321144510d1c727ad4ed619b2ccdaaea6c980778a02ee37fcc904aa60a7b069` |
 | `generated-12500003` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `db0999c72fb4c61933118a3a16c9a4bd5294b72dc3222d6d59e88fbbac7b900a` |
 | `generated-12500004` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `dda1ca9d6590b8c0ede75c51cd1badfe2fe323842018c8fad9299ddcbec690d0` |
@@ -1092,10 +1092,10 @@ draws and login handshake):
 | --- | --- |
 | `world-only` | `ceb0915e9ae7572f1c06a76a1d7798837cada114dd26095d5be1c542719bed07` |
 | `players-actions` | `ef20c0f77bbf08e0dd3d14e99bec5af32d1e84b952cf9575b3bb39a733011772` |
-| `nether` | `2d5c934d755b5ddfed81e6ee86d77254aace82c65c7611659c66eb889e7c2cdc` |
+| `nether` | `5da7a06e835b61197788eea7e27840e5fa0c402de312d18256856b4e80d15522` |
 | `generated-12500001` | `d534b4b1edb0d0dce857d893d26a61a68edbde50db77d924534d1cc36fcc6f95` |
 | `generated-12500002` | `6ca10a856f114037fc168524c5568ceb1281c9307353c9956a39673694c9813e` |
-| `generated-12500003` | `cdca5710d68002d39fe197695f7f33c830fd6453ca608350ebcacd270a5f825e` |
+| `generated-12500003` | `ec3a9b0845870a26b2ab2eaa1e3a9f708396ddaa23316cd386b4b67b6903f337` |
 | `generated-12500004` | `1918fcac1763049ceb59811ee4f0f3b0c5145d45b079aa79a6c1252978288759` |
 
 ## Limits

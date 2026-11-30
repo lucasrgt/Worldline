@@ -1,9 +1,7 @@
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.Random;
-import java.util.TreeSet;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.src.AnvilSaveHandler;
 import net.minecraft.src.AxisAlignedBB;
@@ -93,8 +91,6 @@ final class MappedLockstepWorlds {
       server.configManager.setPlayerManager(server.worldMngr);
     }
     for (WorldServer value : server.worldMngr) {
-      LockstepSeeds.write(value, World.class, "scheduledTickSet",
-          new LinkedHashSet<>((TreeSet<?>) LockstepSeeds.read(value, World.class, "scheduledTickTreeSet")));
       WorldInfo info = value.getWorldInfo();
       if (script.time != null)
         info.setWorldTime(script.time[0]);

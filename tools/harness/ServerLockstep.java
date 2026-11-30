@@ -236,6 +236,7 @@ public final class ServerLockstep {
     List<String> command = new ArrayList<>(List.of(java("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
+    command.addAll(game.jvmOptions());
     List<Path> gamePaths = twin.equals("mapped") ? List.of(workspace) : List.of(official);
     if (variant != null) // ModLoader adds mod archives through URLClassLoader.addURL
       command.addAll(List.of("--add-opens", "java.base/java.net=ALL-UNNAMED"));

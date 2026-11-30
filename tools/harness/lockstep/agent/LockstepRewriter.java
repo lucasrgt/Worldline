@@ -41,7 +41,7 @@ final class LockstepRewriter {
 
   /** The rewritten class, or null when nothing changed. */
   static byte[] rewrite(ClassNode node, String factory, boolean reflection) {
-    return rewrite(node, factory, reflection, null, null, Set.of(), null);
+    return rewrite(node, factory, reflection, null, null, Set.of(), null, null);
   }
 
   /**
@@ -50,10 +50,11 @@ final class LockstepRewriter {
    * gets the {@code createMod} role; with {@code main} the body of {@code main([Ljava/lang/String;)V}
    * becomes a call to that class's main (the twin, launched by Knot in place of the game). Methods in
    * {@code noops} get an empty body and {@code comparable} (owner field pair, or null) adds a
-   * {@code Comparable} implementation.
+   * {@code Comparable} implementation. With {@code tickSet} (a field of this class, or null) each
+   * {@code GETFIELD tickSet; ALOAD; INVOKEINTERFACE Set.add} becomes a LockstepTickProbe.add call.
    */
   static byte[] rewrite(ClassNode node, String factory, boolean reflection, Set<String> vanilla, String main,
-      Set<String> noops, String[] comparable) {
+      Set<String> noops, String[] comparable, String tickSet) {
     int replaced = 0;
     if (comparable != null) {
       addComparable(node, comparable[0], comparable[1]);
@@ -74,6 +75,8 @@ final class LockstepRewriter {
       replaced += rewrite(node.name, method, merged ? "createMod" : factory);
       if (reflection)
         replaced += reflection(method);
+      if (tickSet != null)
+        replaced += tickSetProbe(node.name, method, tickSet);
       if (main != null && method.name.equals("main") && method.desc.equals("([Ljava/lang/String;)V")) {
         method.instructions.clear();
         method.tryCatchBlocks.clear();
@@ -147,6 +150,31 @@ final class LockstepRewriter {
       MethodInsnNode shim = new MethodInsnNode(Opcodes.INVOKESTATIC, "LockstepReflection", call.name, desc, false);
       method.instructions.set(call, shim);
       insn = shim;
+      replaced++;
+    }
+    return replaced;
+  }
+
+  /**
+   * Routes each add to {@code owner.field} through LockstepTickProbe.add, which performs the same
+   * add on the same set and then inspects the bin that received the entry. Order is untouched.
+   */
+  private static int tickSetProbe(String owner, MethodNode method, String field) {
+    int replaced = 0;
+    for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+      if (insn.getOpcode() != Opcodes.INVOKEINTERFACE)
+        continue;
+      MethodInsnNode call = (MethodInsnNode) insn;
+      AbstractInsnNode load = call.getPrevious(), get = load == null ? null : load.getPrevious();
+      if (!call.owner.equals("java/util/Set") || !call.name.equals("add") || load == null
+          || load.getOpcode() != Opcodes.ALOAD
+          || get == null || get.getOpcode() != Opcodes.GETFIELD || !((FieldInsnNode) get).owner.equals(owner)
+          || !((FieldInsnNode) get).name.equals(field))
+        continue;
+      MethodInsnNode probe = new MethodInsnNode(Opcodes.INVOKESTATIC, "LockstepTickProbe", "add",
+          "(Ljava/util/Set;Ljava/lang/Object;)Z", false);
+      method.instructions.set(call, probe);
+      insn = probe;
       replaced++;
     }
     return replaced;

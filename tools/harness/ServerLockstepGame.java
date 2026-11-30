@@ -83,16 +83,30 @@ final class ServerLockstepGame {
   }
 
   /**
+   * JVM options of every twin process of this game. Beta 1.7.3 adds none. In 1.2.5 the bins of
+   * World.scheduledTickSet (a HashSet of NextTickListEntry) turn into trees, as LockstepTickProbe
+   * reports; NextTickListEntry has no Comparable&lt;Self&gt; signature, so entries with equal hashes
+   * are ordered by System.identityHashCode and that order differs per process. -XX:hashCode=2,
+   * a HotSpot mode the real server could run with, makes every identity hash 1, so the tie-break
+   * is the same in every process while the set stays the game's own HashSet.
+   */
+  List<String> jvmOptions() {
+    return is125() ? List.of("-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2") : List.of();
+  }
+
+  /**
    * Extra agent policy lines for this game and twin. Beta 1.7.3 adds none; 1.2.5 suppresses
-   * PlayerUsageSnooper's outbound HTTP reporter thread on login and gives ChunkCoordIntPair a
-   * deterministic Comparable&lt;Self&gt; tie-breaker for Java 8+ HashMap treeification.
+   * PlayerUsageSnooper's outbound HTTP reporter thread on login, gives ChunkCoordIntPair a
+   * deterministic Comparable&lt;Self&gt; tie-breaker for Java 8+ HashMap treeification, and routes
+   * adds to World.scheduledTickSet through the tree-bin probe (LockstepTickProbe).
    */
   List<String> policyLines(String twin) {
     if (!is125())
       return List.of();
     return twin.equals("mapped")
         ? List.of("noop net/minecraft/src/PlayerUsageSnooper#func_52012_a()V",
-            "comparable net/minecraft/src/ChunkCoordIntPair chunkXPos chunkZPos")
-        : List.of("noop abn#a()V", "comparable abl a b");
+            "comparable net/minecraft/src/ChunkCoordIntPair chunkXPos chunkZPos",
+            "tickset net/minecraft/src/World scheduledTickSet")
+        : List.of("noop abn#a()V", "comparable abl a b", "tickset ge I");
   }
 }
