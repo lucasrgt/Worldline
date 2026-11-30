@@ -135,6 +135,14 @@ final class ClientstepInputs {
         ClientstepReflect.set(mc.sndManager, SoundManager.class,
             "@f:net/minecraft/src/SoundManager:ticksBeforeMusic", int.class, Integer.parseInt(op[1]));
         return echo;
+      case "egg":
+        int eggs = 0;
+        for (Object value : world.loadedEntityList)
+          if (value instanceof EntityChicken) {
+            ((EntityChicken) value).timeUntilNextEgg = Integer.parseInt(op[1]);
+            eggs++;
+          }
+        return echo + " " + eggs;
       default:
         throw new IllegalArgumentException("unknown input op: " + op[0]);
     }

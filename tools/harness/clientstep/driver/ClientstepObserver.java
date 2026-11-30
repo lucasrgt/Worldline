@@ -11,8 +11,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Writes the {@code client-trace 1} observation of the client after each tick. Chunk and block
- * lines come from ClientstepChunks.
+ * Writes the {@code client-trace 1}, {@code 2} or {@code 3} observation of the client after each
+ * tick. Chunk and block lines come from ClientstepChunks, feel lines from ClientstepFeel and
+ * per-entity animation lines from ClientstepAnim.
  */
 final class ClientstepObserver implements AutoCloseable {
   private static final Object[][] SCREENS = {{GuiInventory.class, "inventory"},
@@ -76,6 +77,8 @@ final class ClientstepObserver implements AutoCloseable {
     events();
     if (feel != null)
       feel.observe(this);
+    if (script.trace >= 3)
+      ClientstepAnim.observe(this, world, player, script.radius);
     if (tick >= 0 && (tick % script.digestEvery == 0 || tick == script.ticks))
       chunks.digest(tick, this);
   }
@@ -224,7 +227,7 @@ final class ClientstepObserver implements AutoCloseable {
     return bits(vec.xCoord) + " " + bits(vec.yCoord) + " " + bits(vec.zCoord);
   }
 
-  private static String flag(boolean value) {
+  static String flag(boolean value) {
     return value ? "1" : "0";
   }
 
