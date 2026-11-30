@@ -8,7 +8,9 @@ import java.util.List;
  * {@code k <client> <id hex> <channel> <bytes> <hash>}, where bytes counts the whole wire packet
  * (id byte included) and hash is the first 16 hex digits of its SHA-256. The channel names the
  * loader's addressing: {@code modloadermp:<modId>/<packetType>} for ModLoaderMP's Packet230ModLoader
- * (0xE6, whose payload starts with those two ints), otherwise {@code -}.
+ * (0xE6, whose payload starts with those two ints), {@code stationapi:<identifier>} for StationAPI's
+ * MessagePacket (0xFE, whose payload starts with its identifier as a Beta string: a short length and
+ * that many UTF-16 chars), otherwise {@code -}.
  */
 final class LockstepModPackets {
   /** Ids of Packet.addIdClassMapping in the official server JAR's Packet static initializer. */
@@ -24,12 +26,27 @@ final class LockstepModPackets {
   private LockstepModPackets() {
   }
 
+  /** The identifier of a StationAPI MessagePacket, or {@code -} when the bytes do not hold one. */
+  private static String stationApi(byte[] wire) {
+    if (wire.length < 3)
+      return "-";
+    ByteBuffer buffer = ByteBuffer.wrap(wire, 1, wire.length - 1);
+    int length = buffer.getShort();
+    if (length < 1 || buffer.remaining() < 2 * length)
+      return "-";
+    StringBuilder identifier = new StringBuilder("stationapi:");
+    for (int index = 0; index < length; index++)
+      identifier.append(buffer.getChar());
+    return identifier.toString().contains(" ") ? "-" : identifier.toString();
+  }
+
   static void record(int client, byte[] wire, List<String> lines) {
     int id = wire[0] & 255;
     if (VANILLA.get(id))
       return;
     String channel = id == 0xE6 && wire.length >= 9
-        ? "modloadermp:" + ByteBuffer.wrap(wire, 1, 8).getInt() + "/" + ByteBuffer.wrap(wire, 5, 4).getInt() : "-";
+        ? "modloadermp:" + ByteBuffer.wrap(wire, 1, 8).getInt() + "/" + ByteBuffer.wrap(wire, 5, 4).getInt()
+        : id == 0xFE ? stationApi(wire) : "-";
     lines.add("k " + client + " " + Integer.toHexString(id) + " " + channel + " " + wire.length + " "
         + HexDigest.hex(HexDigest.sha256().digest(wire)).substring(0, 16));
   }
