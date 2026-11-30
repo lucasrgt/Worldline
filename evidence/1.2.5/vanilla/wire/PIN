@@ -1,0 +1,13 @@
+schema=2
+game=1.2.5
+variant=vanilla
+domain=wire
+official.server.sha256=19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
+official.client.sha256=c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1
+mapped.twin=none
+jdk=temurin-21.0.13+9
+evidence.sha256=0e1357e1fc785db84315bd0330af37657d5232cb85f4fa3c973338be4583c828
+inputs=Protocol 29 single-client 19-stage and 2-client multi-client 5-stage sessions
+twins=official
+divergence=0
+qualified.commit=0f7a069a1
