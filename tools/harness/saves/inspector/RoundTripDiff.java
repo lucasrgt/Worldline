@@ -18,8 +18,8 @@ final class RoundTripDiff {
       throws IOException {
     List<String> lines = new ArrayList<>();
     lines.add("saves-roundtrip-diff 1");
-    lines.add("before " + before.caseName());
-    lines.add("after " + after.caseName());
+    lines.add("before " + before.caseName() + " save-path=" + before.savePath());
+    lines.add("after " + after.caseName() + " save-path=" + after.savePath());
 
     Set<String> allPaths = new TreeSet<>();
     allPaths.addAll(before.files().keySet());

@@ -1,5 +1,6 @@
 saves-digest 1
 case roundtrip-reload
+save-path=save-all
 dirs 5
 files 12
 chunks 55
@@ -75,4 +76,4 @@ chunk 2 3 sector=13 count=1 ts=normalized comp=2 comp_len=2073 comp_sha256=c0f38
 chunk 3 4 sector=5 count=1 ts=normalized comp=2 comp_len=1802 comp_sha256=71f8505fab03cbf615add6095ea732055721bee7b0998ea836d8aa5977008283 nbt_sha256=1e1c38426f98ea3c265d934b89ce358fc4878c0a34f43b4dc3d5ac74cf8a9b0c
 chunk 4 1 sector=4 count=1 ts=normalized comp=2 comp_len=1708 comp_sha256=258cd59837e76e24d2ec3319f8bb6210baad00b99c33f99ced39e777949a0536 nbt_sha256=63bdcdfe1900176df91fae37bfa9abc75f8250a692b3132ba7eb807596a76855
 file session.lock category=session.lock size=8 raw_mode=normalized(session.lock) raw_sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc nbt_sha256=-
-end 78
+end 79

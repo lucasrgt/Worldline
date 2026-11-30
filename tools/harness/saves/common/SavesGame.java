@@ -9,7 +9,7 @@ interface SavesGame {
   int OVERWORLD = 0;
   int NETHER = -1;
 
-  void create(File runDirectory, long worldSeed, boolean withNether);
+  void create(File runDirectory, long worldSeed);
 
   int[] spawnPoint(int dimension);
 
@@ -59,7 +59,9 @@ interface SavesGame {
 
   void reloadAndLoginPlayer(String username);
 
-  void tick(boolean withNether);
+  void logoutPlayer(String username);
+
+  void tickServer();
 
   void queueChunkUnload(int dimension, int chunkX, int chunkZ);
 
@@ -67,11 +69,9 @@ interface SavesGame {
 
   void markChunkModified(int dimension, int chunkX, int chunkZ);
 
-  void savePlayers();
+  void runSaveAll();
 
-  void saveDimension(int dimension, boolean fullSave);
-
-  void closeRegionFiles();
+  void stopServer();
 
   Map<String, String> randomRoles();
 
