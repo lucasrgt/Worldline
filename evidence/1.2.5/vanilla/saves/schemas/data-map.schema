@@ -1,0 +1,10 @@
+# saves-schema 1
+# target: data-map
+data TAG_Compound
+data.colors TAG_Byte_Array
+data.dimension TAG_Byte
+data.height TAG_Short
+data.scale TAG_Byte
+data.width TAG_Short
+data.xCenter TAG_Int
+data.zCenter TAG_Int

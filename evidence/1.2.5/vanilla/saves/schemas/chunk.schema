@@ -1,0 +1,23 @@
+# saves-schema 1
+# target: chunk
+Level TAG_Compound
+Level.Biomes TAG_Byte_Array
+Level.Entities TAG_List<TAG_Compound> (empty:TAG_Byte)
+Level.HeightMap TAG_Int_Array
+Level.LastUpdate TAG_Long
+Level.Sections TAG_List<TAG_Compound>
+Level.Sections[].BlockLight TAG_Byte_Array
+Level.Sections[].Blocks TAG_Byte_Array
+Level.Sections[].Data TAG_Byte_Array
+Level.Sections[].SkyLight TAG_Byte_Array
+Level.Sections[].Y TAG_Byte
+Level.TerrainPopulated TAG_Byte
+Level.TileEntities TAG_List<TAG_Compound> (empty:TAG_Byte)
+Level.TileTicks TAG_List<TAG_Compound> (empty:TAG_Byte) (optional)
+Level.TileTicks[].i TAG_Int (optional)
+Level.TileTicks[].t TAG_Int (optional)
+Level.TileTicks[].x TAG_Int (optional)
+Level.TileTicks[].y TAG_Int (optional)
+Level.TileTicks[].z TAG_Int (optional)
+Level.xPos TAG_Int
+Level.zPos TAG_Int

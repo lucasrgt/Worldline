@@ -1,0 +1,54 @@
+# saves-schema 1
+# target: level.dat
+Data TAG_Compound
+Data.GameType TAG_Int
+Data.LastPlayed TAG_Long
+Data.LevelName TAG_String
+Data.MapFeatures TAG_Byte
+Data.Player TAG_Compound (optional)
+Data.Player.Air TAG_Short (optional)
+Data.Player.AttackTime TAG_Short (optional)
+Data.Player.DeathTime TAG_Short (optional)
+Data.Player.Dimension TAG_Int (optional)
+Data.Player.FallDistance TAG_Float (optional)
+Data.Player.Fire TAG_Short (optional)
+Data.Player.Health TAG_Short (optional)
+Data.Player.HurtTime TAG_Short (optional)
+Data.Player.Inventory TAG_List<TAG_Compound> (optional)
+Data.Player.Inventory[].Count TAG_Byte (optional)
+Data.Player.Inventory[].Damage TAG_Short (optional)
+Data.Player.Inventory[].Slot TAG_Byte (optional)
+Data.Player.Inventory[].id TAG_Short (optional)
+Data.Player.Motion TAG_List<TAG_Double> (optional)
+Data.Player.OnGround TAG_Byte (optional)
+Data.Player.Pos TAG_List<TAG_Double> (optional)
+Data.Player.Rotation TAG_List<TAG_Float> (optional)
+Data.Player.SleepTimer TAG_Short (optional)
+Data.Player.Sleeping TAG_Byte (optional)
+Data.Player.XpLevel TAG_Int (optional)
+Data.Player.XpP TAG_Float (optional)
+Data.Player.XpTotal TAG_Int (optional)
+Data.Player.abilities TAG_Compound (optional)
+Data.Player.abilities.flying TAG_Byte (optional)
+Data.Player.abilities.instabuild TAG_Byte (optional)
+Data.Player.abilities.invulnerable TAG_Byte (optional)
+Data.Player.abilities.mayfly TAG_Byte (optional)
+Data.Player.foodExhaustionLevel TAG_Float (optional)
+Data.Player.foodLevel TAG_Int (optional)
+Data.Player.foodSaturationLevel TAG_Float (optional)
+Data.Player.foodTickTimer TAG_Int (optional)
+Data.Player.playerGameType TAG_Int (optional)
+Data.RandomSeed TAG_Long
+Data.SizeOnDisk TAG_Long
+Data.SpawnX TAG_Int
+Data.SpawnY TAG_Int
+Data.SpawnZ TAG_Int
+Data.Time TAG_Long
+Data.generatorName TAG_String
+Data.generatorVersion TAG_Int
+Data.hardcore TAG_Byte
+Data.rainTime TAG_Int
+Data.raining TAG_Byte
+Data.thunderTime TAG_Int
+Data.thundering TAG_Byte
+Data.version TAG_Int

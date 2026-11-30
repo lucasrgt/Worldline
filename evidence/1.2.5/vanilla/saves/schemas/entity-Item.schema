@@ -1,0 +1,20 @@
+# saves-schema 1
+# target: entity-Item
+Age TAG_Short
+Air TAG_Short
+FallDistance TAG_Float
+Fire TAG_Short
+Health TAG_Short
+Item TAG_Compound
+Item.Count TAG_Byte
+Item.Damage TAG_Short
+Item.id TAG_Short
+Item.tag TAG_Compound (optional)
+Item.tag.ench TAG_List<TAG_Compound> (optional)
+Item.tag.ench[].id TAG_Short (optional)
+Item.tag.ench[].lvl TAG_Short (optional)
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+id TAG_String

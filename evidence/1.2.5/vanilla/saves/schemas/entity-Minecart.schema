@@ -1,0 +1,19 @@
+# saves-schema 1
+# target: entity-Minecart
+Air TAG_Short
+FallDistance TAG_Float
+Fire TAG_Short
+Fuel TAG_Short (optional)
+Items TAG_List<TAG_Compound> (optional)
+Items[].Count TAG_Byte (optional)
+Items[].Damage TAG_Short (optional)
+Items[].Slot TAG_Byte (optional)
+Items[].id TAG_Short (optional)
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Pos TAG_List<TAG_Double>
+PushX TAG_Double (optional)
+PushZ TAG_Double (optional)
+Rotation TAG_List<TAG_Float>
+Type TAG_Int
+id TAG_String
