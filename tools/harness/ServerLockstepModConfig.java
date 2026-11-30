@@ -12,15 +12,17 @@ import java.util.TreeMap;
  * Generates a variant's mod configuration files from a first-party pin file, so no third-party
  * configuration text is kept in the repository. The pin file holds only {@code key=value} lines:
  * {@code file=REL} starts a generated file (a relative path under the run's {@code config/}),
- * {@code syntax=forge|ccc} names its format, and every other line is {@code CATEGORY/KEY=VALUE}
- * (or {@code KEY=VALUE} at the top level of a {@code ccc} file). Blank lines and {@code #} lines
- * are skipped. Output keeps the pin file's order and is byte-identical for identical input.
+ * {@code syntax=forge|ccc|flat} names its format, and every other line is {@code CATEGORY/KEY=VALUE}
+ * (or {@code KEY=VALUE} at the top level of a {@code ccc} or {@code flat} file). Blank lines and
+ * {@code #} lines are skipped. Output keeps the pin file's order and is byte-identical for
+ * identical input.
  *
  * <ul>
  *   <li>{@code forge}: Forge 3.x {@code forge.Configuration}, a "CATEGORY &#123;" line, the
  *       properties indented by three spaces and a closing brace;
  *   <li>{@code ccc}: CodeChickenCore {@code ConfigFile}, top-level properties, then a CATEGORY
- *       line, an opening brace line, the properties indented by a tab and a closing brace.
+ *       line, an opening brace line, the properties indented by a tab and a closing brace;
+ *   <li>{@code flat}: plain {@code KEY=VALUE} lines with no category blocks and no blank lines.
  * </ul>
  */
 final class ServerLockstepModConfig {
@@ -49,15 +51,17 @@ final class ServerLockstepModConfig {
         syntax = null;
         sections = new LinkedHashMap<>();
       } else if (key.equals("syntax")) {
-        require(file != null && syntax == null && (value.equals("forge") || value.equals("ccc")),
-            pins + ":" + number + " syntax is forge or ccc, once per file");
+        require(file != null && syntax == null
+            && (value.equals("forge") || value.equals("ccc") || value.equals("flat")),
+            pins + ":" + number + " syntax is forge, ccc or flat, once per file");
         syntax = value;
       } else {
         require(file != null && syntax != null, pins + ":" + number + " comes before file= and syntax=");
         int slash = key.indexOf('/');
         String category = slash < 0 ? "" : key.substring(0, slash), name = key.substring(slash + 1);
-        require(!name.isEmpty() && (syntax.equals("ccc") || !category.isEmpty()),
-            pins + ":" + number + " needs CATEGORY/KEY");
+        require(!name.isEmpty() && (syntax.equals("flat") ? category.isEmpty()
+            : syntax.equals("ccc") || !category.isEmpty()),
+            pins + ":" + number + " needs " + (syntax.equals("flat") ? "KEY" : "CATEGORY/KEY"));
         sections.computeIfAbsent(category, c -> new ArrayList<>()).add(name + "=" + value);
       }
     }
@@ -84,7 +88,8 @@ final class ServerLockstepModConfig {
         values.forEach(value -> text.append('\t').append(value).append('\n'));
         text.append("}\n");
       }
-      text.append('\n');
+      if (!syntax.equals("flat"))
+        text.append('\n');
     });
     files.put(file, text.toString().getBytes(StandardCharsets.UTF_8));
   }
