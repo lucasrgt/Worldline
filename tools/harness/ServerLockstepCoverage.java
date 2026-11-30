@@ -35,8 +35,7 @@ final class ServerLockstepCoverage {
 
   static List<String> policyLines(Path root) throws IOException {
     Path agent = jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
-    Path abs = agent.toAbsolutePath().normalize(), real = agent.toRealPath();
-    return abs.equals(real) ? List.of("own " + abs) : List.of("own " + abs, "own " + real);
+    return List.of("own " + agent.toRealPath());
   }
 
   static List<String> agentOptions(Path root, Path out, String name) throws IOException {
@@ -45,7 +44,7 @@ final class ServerLockstepCoverage {
     if (Files.exists(directory.resolve(name + "-classes")))
       SafeTreeDelete.delete(directory.resolve(name + "-classes"));
     String options = "=destfile=" + directory.resolve(name + ".exec")
-        + ",append=false,inclnolocationclasses=true,excludes=Lockstep*:Official*:Mapped*:HexDigest*";
+        + ",append=false,inclnolocationclasses=true,excludes=Lockstep*:Official*:Mapped*:Intermediary*:HexDigest*";
     return List.of("-javaagent:" + agent + options, "-Dlockstep.dump=" + directory.resolve(name + "-classes"));
   }
 
@@ -195,7 +194,7 @@ final class ServerLockstepCoverage {
     return groups;
   }
 
-  private static String percent(int missed, int covered) {
+  static String percent(int missed, int covered) {
     int total = missed + covered;
     return total == 0 ? "-" : String.format(java.util.Locale.ROOT, "%.1f%%", 100.0 * covered / total);
   }
@@ -257,7 +256,7 @@ final class ServerLockstepCoverage {
   }
 
   /** {missed, covered} of the direct counter child of {@code element}. */
-  private static int[] counter(Element element, String type) {
+  static int[] counter(Element element, String type) {
     NodeList children = element.getChildNodes();
     for (int index = 0; index < children.getLength(); index++)
       if (children.item(index) instanceof Element child && child.getTagName().equals("counter")
@@ -267,7 +266,7 @@ final class ServerLockstepCoverage {
     return new int[] {0, 0};
   }
 
-  private static Path jar(Path root, String name) {
+  static Path jar(Path root, String name) {
     Path jar = root.resolve("local/jacoco").resolve(name);
     if (!Files.isRegularFile(jar))
       throw new IllegalStateException("coverage needs " + root.relativize(jar)

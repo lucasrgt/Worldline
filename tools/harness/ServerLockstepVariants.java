@@ -37,9 +37,10 @@ final class ServerLockstepVariants {
     Map<String, String> expected = check ? read(traces) : Map.of(), produced = new TreeMap<>();
     require(!check || expected.keySet().equals(cases.keySet()), root.relativize(traces) + " does not list the cases "
         + cases.keySet());
-    List<String> failures = new java.util.ArrayList<>();
+    List<String> failures = new java.util.ArrayList<>(), runs = new java.util.ArrayList<>();
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
       String name = entry.getKey(), sha = lockstep.agree(classes, entry.getValue(), variant);
+      runs.add(id + "-" + stem(entry.getValue()));
       if (variant.claim.equals("loader-neutral"))
         try {
           neutral(lockstep, root, classes, variant, name, entry.getValue(), sha);
@@ -63,6 +64,7 @@ final class ServerLockstepVariants {
       System.out.println("  " + id + " " + name + ": 2 " + variant.twin() + " processes, MATCH, sha256 " + sha);
     }
     require(failures.isEmpty(), String.join("; ", failures));
+    ServerLockstepModCoverage.report(root, lockstep.outDir(), variant, runs);
     if (freeze) {
       StringBuilder text = new StringBuilder();
       produced.forEach((name, sha) -> text.append(name).append(' ').append(sha).append('\n'));

@@ -51,7 +51,7 @@ final class ServerLockstepKnot {
 
   /** The JVM options and main class of one knot twin process, after the lockstep agent options. */
   static List<String> command(Path classes, ServerLockstepVariant variant, Path official, List<String> lockstepAgent,
-      Path script, Path trace, Path world) {
+      List<String> extraAgent, Path script, Path trace, Path world) {
     Path bootstrap = stationApiAgent.resolveSibling("stationapi-bootstrap.jar");
     List<String> command = new ArrayList<>(List.of(tool("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
@@ -63,6 +63,7 @@ final class ServerLockstepKnot {
     if ("1".equals(System.getenv("WORLDLINE_LOCKSTEP_COLLECT"))) // list hazards without stopping; never accepted
       command.add("-Dlockstep.collect=true");
     command.addAll(lockstepAgent); // after the StationAPI agent, so it sees the final bytes
+    command.addAll(extraAgent); // after LockstepAgent, so JaCoCo instruments the rewritten classes
     StringBuilder path = new StringBuilder(classes.resolve(TWIN).toString());
     for (Path entry : variant.classpath())
       path.append(File.pathSeparator).append(entry);

@@ -167,7 +167,6 @@ public final class ServerLockstep {
     String[] twins = variant == null ? TWINS : new String[] {variant.twin()};
     if (variant != null && variant.launch.equals("knot"))
       ServerLockstepKnot.prepare(root, classes, variant, game.officialJar(root));
-    require(variant == null || !ServerLockstepCoverage.enabled(), "coverage measures vanilla runs only");
     int batch = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PROCESSES", "2"));
     require(batch >= 1 && batch <= 4, "WORLDLINE_LOCKSTEP_PROCESSES must be 1..4");
     List<Process> processes = new ArrayList<>();
@@ -183,8 +182,8 @@ public final class ServerLockstep {
         Files.createDirectories(world);
         trace = out.resolve(name + "-" + twin + "-" + run + ".trace");
         traces.add(trace);
-        boolean coverage = ServerLockstepCoverage.enabled()
-            && twin.equals(ServerLockstepCoverage.targetTwin()) && run == 1;
+        boolean coverage = ServerLockstepCoverage.enabled() && run == 1
+            && (variant != null || twin.equals(ServerLockstepCoverage.targetTwin()));
         processes.add(launch(classes, twin, script, trace, world,
             coverage ? ServerLockstepCoverage.agentOptions(root, out, name) : List.of(),
             coverage ? ServerLockstepCoverage.policyLines(root) : List.of(), variant));
@@ -194,7 +193,7 @@ public final class ServerLockstep {
     for (Path trace : traces)
       require(Files.mismatch(traces.get(0), trace) == -1, "lockstep traces differ: " + traces.get(0)
           + " vs " + trace + " (first line " + firstDifference(traces.get(0), trace) + ")");
-    if (ServerLockstepCoverage.enabled())
+    if (ServerLockstepCoverage.enabled() && variant == null)
       synchronized (ServerLockstep.class) {
         ServerLockstepCoverage.report(root, out, name, game);
       }
@@ -223,7 +222,8 @@ public final class ServerLockstep {
       policy.addAll(variant.prepare(world));
     if (variant != null && variant.launch.equals("knot")) {
       List<String> options = ServerLockstepAgent.options(classes, classes.resolve(twin), List.of(), policy, world);
-      List<String> knot = ServerLockstepKnot.command(classes, variant, official, options, script, trace, world);
+      List<String> knot = ServerLockstepKnot.command(classes, variant, official, options, agent, script,
+          trace, world);
       return ServerLockstepProcesses.start(knot, world, trace);
     }
     if (variant != null) // jar-mod install order: the overlays shadow the official classes they replace
