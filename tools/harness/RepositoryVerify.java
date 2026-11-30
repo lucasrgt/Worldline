@@ -43,6 +43,7 @@ final class RepositoryVerify {
         report.step("evidence-pins", () -> EvidencePin.verify(root));
         report.step("docs", () -> DocsCheck.execute(root));
         report.step("responsibilities", () -> ResponsibilityCheck.execute(root));
+        report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
             for (String test : List.of("AdapterKindCheckTest", "MiniJsonTest", "SmokeRetryTest",
                     "TestReceiptCacheTest")) harness(test); });
