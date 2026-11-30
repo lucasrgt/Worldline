@@ -4,8 +4,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -41,11 +43,11 @@ final class SavesEvidence {
     return base;
   }
 
-  static String renderIndex(List<SavesRunner.CaseSpec> cases, Map<String, String> digests,
+  static String renderIndex(List<SavesGameVersion.CaseSpec> cases, Map<String, String> digests,
       Map<String, String> diffs) {
-    List<String> lines = new ArrayList<>();
+    List<String> lines = new ArrayList<String>();
     lines.add("saves-index 1");
-    for (SavesRunner.CaseSpec spec : cases) {
+    for (SavesGameVersion.CaseSpec spec : cases) {
       lines.add("case " + spec.name() + " save-path=" + spec.savePath()
           + " digest_sha256=" + sha256(digests.get(spec.name())));
     }
@@ -57,43 +59,40 @@ final class SavesEvidence {
     return String.join("\n", lines) + "\n";
   }
 
-  static void freeze(Path root, Path evidenceDir, List<SavesRunner.CaseSpec> cases,
+  static void freeze(Path root, Path evidenceDir, List<SavesGameVersion.CaseSpec> cases,
       Map<String, String> digests, Map<String, String> diffs, Map<String, String> schemas)
       throws IOException {
     Path schemasDir = evidenceDir.resolve("schemas");
     deleteTree(schemasDir);
     Files.createDirectories(schemasDir);
-    for (SavesRunner.CaseSpec spec : cases) {
+    for (SavesGameVersion.CaseSpec spec : cases) {
       String text = digests.get(spec.name());
-      Files.writeString(evidenceDir.resolve(spec.name() + ".digest"), text,
-          StandardCharsets.UTF_8);
+      writeUtf8(evidenceDir.resolve(spec.name() + ".digest"), text);
       System.out.println("  froze " + spec.name() + " [save-path=" + spec.savePath()
           + "]: 4 processes MATCH, sha256 " + sha256(text));
     }
     for (Map.Entry<String, String> entry : diffs.entrySet()) {
-      Files.writeString(evidenceDir.resolve(entry.getKey()), entry.getValue(),
-          StandardCharsets.UTF_8);
+      writeUtf8(evidenceDir.resolve(entry.getKey()), entry.getValue());
       System.out.println("  froze " + entry.getKey() + ": 4 processes MATCH, sha256 "
           + sha256(entry.getValue()));
     }
     String indexText = renderIndex(cases, digests, diffs);
-    Files.writeString(evidenceDir.resolve("index.txt"), indexText, StandardCharsets.UTF_8);
+    writeUtf8(evidenceDir.resolve("index.txt"), indexText);
     System.out.println("  froze index.txt: sha256 " + sha256(indexText));
     for (Map.Entry<String, String> entry : schemas.entrySet()) {
-      Files.writeString(schemasDir.resolve(entry.getKey()), entry.getValue(),
-          StandardCharsets.UTF_8);
+      writeUtf8(schemasDir.resolve(entry.getKey()), entry.getValue());
     }
     System.out.println("  froze " + schemas.size() + " schema files under "
         + root.relativize(schemasDir));
   }
 
-  static void verify(Path evidenceDir, List<SavesRunner.CaseSpec> cases,
+  static void verify(Path evidenceDir, List<SavesGameVersion.CaseSpec> cases,
       Map<String, String> digests, Map<String, String> diffs, Map<String, String> schemas)
       throws IOException {
-    for (SavesRunner.CaseSpec spec : cases) {
+    for (SavesGameVersion.CaseSpec spec : cases) {
       Path frozen = evidenceDir.resolve(spec.name() + ".digest");
       requireFile(frozen);
-      String expected = Files.readString(frozen, StandardCharsets.UTF_8);
+      String expected = readUtf8(frozen);
       String actual = digests.get(spec.name());
       if (!expected.equals(actual)) {
         throw new IllegalStateException(spec.name() + " diverged from frozen digest ("
@@ -105,7 +104,7 @@ final class SavesEvidence {
     for (Map.Entry<String, String> entry : diffs.entrySet()) {
       Path diffFile = evidenceDir.resolve(entry.getKey());
       requireFile(diffFile);
-      String expectedDiff = Files.readString(diffFile, StandardCharsets.UTF_8);
+      String expectedDiff = readUtf8(diffFile);
       if (!expectedDiff.equals(entry.getValue())) {
         throw new IllegalStateException(entry.getKey() + " diverged ("
             + firstDifference(expectedDiff, entry.getValue()) + ")");
@@ -115,7 +114,7 @@ final class SavesEvidence {
     }
     Path indexFile = evidenceDir.resolve("index.txt");
     requireFile(indexFile);
-    String expectedIndex = Files.readString(indexFile, StandardCharsets.UTF_8);
+    String expectedIndex = readUtf8(indexFile);
     String actualIndex = renderIndex(cases, digests, diffs);
     if (!expectedIndex.equals(actualIndex)) {
       throw new IllegalStateException("index.txt diverged ("
@@ -124,25 +123,36 @@ final class SavesEvidence {
     System.out.println("  index.txt: frozen sha256 " + sha256(actualIndex));
 
     Path schemasDir = evidenceDir.resolve("schemas");
-    List<String> existing;
+    List<String> existing = new ArrayList<String>();
     try (Stream<Path> stream = Files.list(schemasDir)) {
-      existing = stream.filter(Files::isRegularFile)
-          .map(p -> p.getFileName().toString()).sorted().toList();
+      for (Path p : stream.collect(Collectors.toList())) {
+        if (Files.isRegularFile(p)) {
+          existing.add(p.getFileName().toString());
+        }
+      }
     }
-    List<String> produced = new ArrayList<>(schemas.keySet());
+    Collections.sort(existing);
+    List<String> produced = new ArrayList<String>(schemas.keySet());
     if (!existing.equals(produced)) {
       throw new IllegalStateException("schema file list mismatch: frozen=" + existing
           + " produced=" + produced);
     }
     for (Map.Entry<String, String> entry : schemas.entrySet()) {
-      String expected = Files.readString(schemasDir.resolve(entry.getKey()),
-          StandardCharsets.UTF_8);
+      String expected = readUtf8(schemasDir.resolve(entry.getKey()));
       if (!expected.equals(entry.getValue())) {
         throw new IllegalStateException("schema diverged: " + entry.getKey() + " ("
             + firstDifference(expected, entry.getValue()) + ")");
       }
     }
     System.out.println("  schemas: 4 processes MATCH, " + schemas.size() + " frozen files PASS");
+  }
+
+  static String readUtf8(Path path) throws IOException {
+    return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+  }
+
+  static void writeUtf8(Path path, String text) throws IOException {
+    Files.write(path, text.getBytes(StandardCharsets.UTF_8));
   }
 
   static String sha256(String text) {
@@ -165,7 +175,7 @@ final class SavesEvidence {
     Files.createDirectories(target);
     List<Path> children;
     try (Stream<Path> stream = Files.list(source)) {
-      children = stream.sorted().toList();
+      children = stream.sorted().collect(Collectors.toList());
     }
     for (Path child : children) {
       Path dest = target.resolve(child.getFileName());
@@ -177,6 +187,25 @@ final class SavesEvidence {
     }
   }
 
+  static void copyMissingTree(Path source, Path target) throws IOException {
+    if (!Files.isDirectory(source)) {
+      return;
+    }
+    List<Path> children;
+    try (Stream<Path> stream = Files.list(source)) {
+      children = stream.sorted().collect(Collectors.toList());
+    }
+    for (Path child : children) {
+      Path dest = target.resolve(child.getFileName());
+      if (Files.isDirectory(child)) {
+        copyMissingTree(child, dest);
+      } else if (!Files.exists(dest)) {
+        Files.createDirectories(dest.getParent());
+        Files.copy(child, dest);
+      }
+    }
+  }
+
   static void deleteTree(Path target) throws IOException {
     if (!Files.exists(target)) {
       return;
@@ -184,7 +213,7 @@ final class SavesEvidence {
     if (Files.isDirectory(target)) {
       List<Path> children;
       try (Stream<Path> stream = Files.list(target)) {
-        children = stream.toList();
+        children = stream.collect(Collectors.toList());
       }
       for (Path child : children) {
         deleteTree(child);
