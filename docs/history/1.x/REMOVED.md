@@ -101,3 +101,24 @@ Smoke IDs:
 ## Tooling orphans
 
 - `m19-html`: HTML report cycle with no consumer; removed with `tools/smoke/HtmlCycle.java`.
+
+## Protocol scenarios moved to the server-simulation lockstep
+
+These protocol scenarios watched pure block physics through a client: no packet, window or
+session behavior was under test, and several waited on random ticks with fixed poll caps that
+the official server misses now and then. Random ticks pick cells with the `distHashCounter` LCG,
+which the official world starts from an unseeded `Random`; `m179` missed hydration after 10,700
+polls, where a uniform pick of 80 cells per chunk tick would fail less than once in 10^9. The lockstep case `block-physics`
+(`tools/harness/lockstep/evidence/block-physics.script`, seeded `Random`) records the same
+properties tick by tick on the official and mapped servers. Their last sources are in Git
+history before the commit that removed them.
+
+- `m120-horizontal-water`: still water flows one cell sideways to metadata 1
+- `m138-horizontal-lava`: lava flows sideways to metadata 2
+- `m139-water-lava-reaction`: flowing water meets lava and leaves cobblestone or obsidian
+- `m152-fire-wool-consumption`: netherrack fire burns adjacent wool
+- `m156-farmland-hydration`: farmland beside water reaches metadata 7 on a random tick
+- `m179-wheat`: a hoe tills dirt beside water, seeds go on the farmland, the farmland hydrates
+- `m274-falling-gravel`: gravel over air falls and lands
+- `m354-farmland-hydrate-set`: farmland held by a crop stays dry while watered plots hydrate
+- `m413-fire-spread-set`: fire spreads to planks, leaves and wool

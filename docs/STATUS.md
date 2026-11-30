@@ -28,6 +28,6 @@ Game `b1.7.3`. Only the `vanilla` variant has evidence so far.
 
 ## Known gaps outside the domains
 
-- 491 of the 587 protocol rows run through `--qualify`; the other 96 use runners it cannot drive.
+- 482 of the 578 protocol rows run through `--qualify`; the other 96 use runners it cannot drive.
 - Smokes `m26-native-multiplayer`, `m32-remote-terrain-render` and `m33-chunk-traversal` are
   cited by the network semantics catalog and wait for a replacement before removal.
