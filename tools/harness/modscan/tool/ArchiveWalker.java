@@ -118,12 +118,12 @@ final class ArchiveWalker {
     Map<String, Integer> uidOrder = new LinkedHashMap<>();
     Map<String, String> uidName = new LinkedHashMap<>();
     if (mmcJson != null) {
-      Map<String, Object> root = JsonLite.asObject(JsonLite.parse(mmcJson));
-      List<Object> components = root == null ? null : JsonLite.asArray(root.get("components"));
+      Map<?, ?> root = JsonLite.asObject(JsonLite.parse(mmcJson));
+      List<?> components = root == null ? null : JsonLite.asArray(root.get("components"));
       if (components != null) {
         int order = 1;
         for (Object item : components) {
-          Map<String, Object> comp = JsonLite.asObject(item);
+          Map<?, ?> comp = JsonLite.asObject(item);
           if (comp == null) continue;
           String uid = JsonLite.asString(comp.get("uid"));
           String name = JsonLite.asString(comp.get("cachedName"));
@@ -136,10 +136,10 @@ final class ArchiveWalker {
     }
     for (Map.Entry<String, String> entry : textEntries.entrySet()) {
       if (!entry.getKey().contains("patches/") || !entry.getKey().endsWith(".json")) continue;
-      Map<String, Object> patch = JsonLite.asObject(JsonLite.parse(entry.getValue()));
-      List<Object> jarMods = patch == null ? null : JsonLite.asArray(patch.get("jarMods"));
+      Map<?, ?> patch = JsonLite.asObject(JsonLite.parse(entry.getValue()));
+      List<?> jarMods = patch == null ? null : JsonLite.asArray(patch.get("jarMods"));
       if (jarMods == null || jarMods.isEmpty()) continue;
-      Map<String, Object> first = JsonLite.asObject(jarMods.get(0));
+      Map<?, ?> first = JsonLite.asObject(jarMods.get(0));
       if (first == null) continue;
       String uid = JsonLite.asString(patch.get("uid"));
       String file = JsonLite.asString(first.get("MMC-filename"));

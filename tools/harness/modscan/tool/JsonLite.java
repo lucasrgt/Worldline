@@ -28,14 +28,12 @@ final class JsonLite {
     return parser.readValue();
   }
 
-  @SuppressWarnings("unchecked")
-  static Map<String, Object> asObject(Object value) {
-    return value instanceof Map<?, ?> map ? (Map<String, Object>) map : null;
+  static Map<?, ?> asObject(Object value) {
+    return value instanceof Map<?, ?> map ? map : null;
   }
 
-  @SuppressWarnings("unchecked")
-  static List<Object> asArray(Object value) {
-    return value instanceof List<?> list ? (List<Object>) list : null;
+  static List<?> asArray(Object value) {
+    return value instanceof List<?> list ? list : null;
   }
 
   static String asString(Object value) {

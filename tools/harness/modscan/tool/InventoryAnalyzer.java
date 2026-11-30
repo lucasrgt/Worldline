@@ -94,14 +94,14 @@ final class InventoryAnalyzer {
 
     String fabricJson = unit.textEntries().get("fabric.mod.json");
     if (fabricJson != null) {
-      Map<String, Object> root = JsonLite.asObject(JsonLite.parse(fabricJson));
+      Map<?, ?> root = JsonLite.asObject(JsonLite.parse(fabricJson));
       if (root != null) {
         kind = "fabric";
         String ver = JsonLite.asString(root.get("version"));
         if (ver != null) version = ver;
-        Map<String, Object> depMap = JsonLite.asObject(root.get("depends"));
+        Map<?, ?> depMap = JsonLite.asObject(root.get("depends"));
         if (depMap != null) {
-          for (Map.Entry<String, Object> e : depMap.entrySet()) {
+          for (Map.Entry<?, ?> e : depMap.entrySet()) {
             if ("minecraft".equals(e.getKey())) mcVersion = String.valueOf(e.getValue());
             else {
               deps.add(e.getKey() + ":" + e.getValue());
@@ -109,8 +109,8 @@ final class InventoryAnalyzer {
             }
           }
         }
-        Map<String, Object> ep = JsonLite.asObject(root.get("entrypoints"));
-        if (ep != null && ep.keySet().stream().anyMatch(k -> k.startsWith("stationapi:"))) {
+        Map<?, ?> ep = JsonLite.asObject(root.get("entrypoints"));
+        if (ep != null && ep.keySet().stream().anyMatch(k -> String.valueOf(k).startsWith("stationapi:"))) {
           kind = "stationapi";
         }
         if ("fabric".equals(kind)
@@ -123,8 +123,8 @@ final class InventoryAnalyzer {
     String mcmod = unit.textEntries().get("mcmod.info");
     if (mcmod != null) {
       Object parsed = JsonLite.parse(mcmod);
-      List<Object> arr = JsonLite.asArray(parsed);
-      Map<String, Object> first = arr != null && !arr.isEmpty()
+      List<?> arr = JsonLite.asArray(parsed);
+      Map<?, ?> first = arr != null && !arr.isEmpty()
           ? JsonLite.asObject(arr.get(0)) : JsonLite.asObject(parsed);
       if (first != null) {
         if (kind.isEmpty()) kind = "forge-mcmod";
@@ -132,7 +132,7 @@ final class InventoryAnalyzer {
         String mcv = JsonLite.asString(first.get("mcversion"));
         if (ver != null && !ver.isEmpty()) version = ver;
         if (mcv != null && !mcv.isEmpty()) mcVersion = mcv;
-        List<Object> depList = JsonLite.asArray(first.get("dependencies"));
+        List<?> depList = JsonLite.asArray(first.get("dependencies"));
         if (depList != null) {
           for (Object d : depList) {
             if (d != null && !d.toString().isBlank()) deps.add(d.toString());
@@ -143,11 +143,11 @@ final class InventoryAnalyzer {
 
     for (Map.Entry<String, String> entry : unit.textEntries().entrySet()) {
       if (!entry.getKey().endsWith("mixins.json")) continue;
-      Map<String, Object> root = JsonLite.asObject(JsonLite.parse(entry.getValue()));
+      Map<?, ?> root = JsonLite.asObject(JsonLite.parse(entry.getValue()));
       if (root == null) continue;
       String pkg = JsonLite.asString(root.get("package"));
       for (String key : List.of("mixins", "client", "server")) {
-        List<Object> list = JsonLite.asArray(root.get(key));
+        List<?> list = JsonLite.asArray(root.get(key));
         if (list == null) continue;
         for (Object item : list) {
           if (item != null) {
