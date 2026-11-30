@@ -19,10 +19,10 @@ final class OfficialClient125Session {
   private final List<String> state = new ArrayList<>();
 
   OfficialClient125Session(OfficialClient125Stubs.HeadlessMinecraft mc, adl net,
-      String host, int port) {
+      String host, int port, WireNetCounter counter, WireTickClient tick) {
     this.mc = mc;
     this.net = net;
-    this.ops = new OfficialClient125Ops(mc, net);
+    this.ops = new OfficialClient125Ops(mc, net, counter, tick);
     this.host = host;
     this.port = port;
   }
@@ -65,8 +65,7 @@ final class OfficialClient125Session {
     Mouse.worldlinePush(0, false, 0, 0, 0);
     ops.tick(1);
     ops.awaitNet("dirt-broken", 300, () -> mc.f.a(10, 70, 8) == 0 && ops.hasDroppedItem());
-    BoundedSleep.millis(350);
-    net.b();
+    ops.waitServerTicks(10);
     record("stage.03_dig", "block_10_70_8=" + mc.f.a(10, 70, 8)
         + " shovelDmg=" + ops.slot(0).i());
 
@@ -118,8 +117,7 @@ final class OfficialClient125Session {
     ops.click(wid, 11, 0);
     mc.h.af();
     ops.tick(4);
-    BoundedSleep.millis(100);
-    net.b();
+    ops.waitServerTicks(2);
     ops.awaitNet("sticks-stored", 200, () -> mc.h.ar.f == 0
         && ops.slot(10) != null && ops.slot(10).c == 280);
     record("stage.07_workbench_craft", "inv=" + ops.invSummary(12));
@@ -181,16 +179,11 @@ final class OfficialClient125Session {
     ops.click(wid, 0, 0);
     ops.click(wid, 31, 0);
     // Let vanilla 40-tick World.saveWorld (ItemStack.writeToNBT -> setTag("tag")) settle before close.
-    for (int i = 0; i < 240 && (ops.slot(3) == null || ops.slot(3).o() == null
-        || !"tag".equals(ops.slot(3).o().c())); i++) {
-      net.b();
-      BoundedSleep.millis(10);
-    }
-    net.b();
+    ops.await("enchant-nbt-tag", 60, () -> ops.slot(3) != null && ops.slot(3).o() != null
+        && "tag".equals(ops.slot(3).o().c()));
     mc.h.af();
     ops.tick(4);
-    BoundedSleep.millis(100);
-    net.b();
+    ops.waitServerTicks(2);
     ops.awaitNet("enchant-closed", 200, () -> mc.h.ar.f == 0
         && ops.slot(3) != null && ops.slot(3).o() != null);
     record("stage.12_enchant", "levelAfter=" + mc.h.aU + " enchanted=" + ops.slot(3).u());
@@ -210,7 +203,7 @@ final class OfficialClient125Session {
   }
 
   private void stagePortalDeathRespawnNetherLogout() throws Exception {
-    ops.walkUntil(0.0F, 30, () -> mc.h.q >= 8.4D);
+    ops.walkUntil(0.0F, 30, () -> mc.h.q >= 7.8D);
     mc.h.ap.c = 4;
     ops.tick(1);
     mc.h.ax();
@@ -220,11 +213,13 @@ final class OfficialClient125Session {
 
     ops.walkUntil(-90.0F, 45, () -> mc.h.o >= 11.4D);
     ops.walkUntil(0.0F, 45, () -> mc.h.q >= 13.4D);
+    if (mc.h.o < 11.0D || mc.h.q < 13.0D) {
+      throw new IllegalStateException("failed to enter SE death alcove: pos=" + ops.posStr());
+    }
     ((ahv) mc.h).a("/kill");
     ops.tick(1);
     ops.awaitNet("player-dead", 400, () -> mc.h.bx <= 0);
-    BoundedSleep.millis(100);
-    net.b();
+    ops.waitServerTicks(2);
     record("stage.16_death", "health=" + mc.h.bx);
 
     ((ahv) mc.h).ag();
@@ -245,9 +240,7 @@ final class OfficialClient125Session {
     if (Display.isCreated()) {
       throw new IllegalStateException("LWJGL display became created during 1.2.5 session");
     }
-    mc.f.g();
-    BoundedSleep.millis(120);
-    net.c();
+    ops.logout();
     record("stage.19_logout", "clean=true headless=true");
   }
 

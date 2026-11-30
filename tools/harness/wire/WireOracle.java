@@ -102,7 +102,12 @@ public final class WireOracle {
     if (proxyOnly) {
       return classes;
     }
-    javac(classes.resolve("launcher"), null, sources(wireDir.resolve("launcher")), true);
+    List<Path> syncSrc = new ArrayList<>(sources(wireDir.resolve("sync")));
+    syncSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
+    javac(classes.resolve("sync"), null, syncSrc, false);
+
+    javac(classes.resolve("launcher"), classes.resolve("sync").toString(),
+        sources(wireDir.resolve("launcher")), true);
     List<Path> headlessSrc = new ArrayList<>();
     headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/input")));
     headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/opengl")));
@@ -112,11 +117,13 @@ public final class WireOracle {
     boolean is125 = "1.2.5".equals(game);
     String srvDir = is125 ? "server125" : "server";
     String cliDir = is125 ? "client125" : "client";
-    javac(classes.resolve(srvDir), serverJar.toString(), sources(wireDir.resolve(srvDir)), false);
+    String syncCp = classes.resolve("sync").toString();
+    String srvCp = syncCp + java.io.File.pathSeparator + serverJar;
+    javac(classes.resolve(srvDir), srvCp, sources(wireDir.resolve(srvDir)), false);
 
     List<Path> clientSrc = new ArrayList<>(sources(wireDir.resolve(cliDir)));
-    clientSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
-    String clientCp = classes.resolve("headless") + java.io.File.pathSeparator + clientJar;
+    String clientCp = syncCp + java.io.File.pathSeparator + classes.resolve("headless")
+        + java.io.File.pathSeparator + clientJar;
     javac(classes.resolve(cliDir), clientCp, clientSrc, false);
     return classes;
   }
@@ -133,9 +140,9 @@ public final class WireOracle {
           "--add-exports", ASM + ".tree=ALL-UNNAMED"));
     } else {
       cmd.addAll(List.of("--release", "21"));
-      if (classpath != null) {
-        cmd.addAll(List.of("-cp", classpath));
-      }
+    }
+    if (classpath != null) {
+      cmd.addAll(List.of("-cp", classpath));
     }
     for (Path source : sources) {
       cmd.add(source.toString());

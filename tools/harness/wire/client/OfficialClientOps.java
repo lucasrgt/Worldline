@@ -10,11 +10,20 @@ final class OfficialClientOps {
   private static final int TICK_MS = 50;
   final OfficialClientStubs.HeadlessMinecraft mc;
   final nb net;
+  private final WireNetCounter counter;
+  private final WireTickClient tick;
   int totalTicks;
 
   OfficialClientOps(OfficialClientStubs.HeadlessMinecraft mc, nb net) {
+    this(mc, net, null, WireTickClient.realtime());
+  }
+
+  OfficialClientOps(OfficialClientStubs.HeadlessMinecraft mc, nb net,
+      WireNetCounter counter, WireTickClient tick) {
     this.mc = mc;
     this.net = net;
+    this.counter = counter;
+    this.tick = tick;
   }
 
   void click(int wid, int slotIdx, int button) throws Exception {
@@ -68,8 +77,30 @@ final class OfficialClientOps {
         mc.k();
       }
       totalTicks++;
-      BoundedSleep.millis(TICK_MS);
+      tick.stepSingle(counter, net::a, TICK_MS);
     }
+  }
+
+  void waitServerTicks(int count) throws Exception {
+    for (int i = 0; i < count; i++) {
+      tick.stepSingle(counter, net::a, TICK_MS);
+      if (!tick.isLockstep()) {
+        net.a();
+      }
+    }
+  }
+
+  void place(iz stack, int x, int y, int z, int face) {
+    Runnable send = () -> mc.c.a(mc.h, mc.f, stack, x, y, z, face);
+    if (counter != null) {
+      counter.withSendLock(send);
+    } else {
+      send.run();
+    }
+  }
+
+  void logout() throws Exception {
+    tick.logoutSingle(counter, mc.f::q, net::b);
   }
 
   void await(String label, int maxTicks, Condition condition) throws Exception {
@@ -86,13 +117,13 @@ final class OfficialClientOps {
 
   void awaitNet(String label, int maxPolls, Condition condition) throws Exception {
     for (int i = 0; i < maxPolls; i++) {
-      net.a();
+      WireTickClient.drainAll(counter, net::a);
       if (condition.ok()) {
         return;
       }
-      BoundedSleep.millis(10);
+      tick.stepSingle(counter, net::a, 10);
     }
-    net.a();
+    WireTickClient.drainAll(counter, net::a);
     if (!condition.ok()) {
       throw failTimeout(label, maxPolls);
     }

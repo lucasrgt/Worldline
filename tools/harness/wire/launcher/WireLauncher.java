@@ -16,16 +16,20 @@ public final class WireLauncher extends URLClassLoader {
     super(urls, ClassLoader.getPlatformClassLoader());
   }
 
-  public static void main(String[] arguments) throws Exception {
-    if (arguments.length < 2) {
-      throw new IllegalArgumentException("usage: WireLauncher CLASSPATH MAIN_CLASS ARGS...");
-    }
-    String[] entries = arguments[0].split(java.io.File.pathSeparator);
+  public static WireLauncher open(String classpath) throws Exception {
+    String[] entries = classpath.split(java.io.File.pathSeparator);
     URL[] urls = new URL[entries.length];
     for (int i = 0; i < entries.length; i++) {
       urls[i] = Path.of(entries[i]).toUri().toURL();
     }
-    WireLauncher loader = new WireLauncher(urls);
+    return new WireLauncher(urls);
+  }
+
+  public static void main(String[] arguments) throws Exception {
+    if (arguments.length < 2) {
+      throw new IllegalArgumentException("usage: WireLauncher CLASSPATH MAIN_CLASS ARGS...");
+    }
+    WireLauncher loader = open(arguments[0]);
     Method main = loader.loadClass(arguments[1]).getMethod("main", String[].class);
     main.invoke(null, (Object) Arrays.copyOfRange(arguments, 2, arguments.length));
   }

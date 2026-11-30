@@ -11,18 +11,29 @@ final class OfficialClient125Ops {
   private static final int TICK_MS = 50;
   final OfficialClient125Stubs.HeadlessMinecraft mc;
   final adl net;
+  private final WireNetCounter counter;
+  private final WireTickClient tick;
   int totalTicks;
 
   OfficialClient125Ops(OfficialClient125Stubs.HeadlessMinecraft mc, adl net) {
+    this(mc, net, null, WireTickClient.realtime());
+  }
+
+  OfficialClient125Ops(OfficialClient125Stubs.HeadlessMinecraft mc, adl net,
+      WireNetCounter counter, WireTickClient tick) {
     this.mc = mc;
     this.net = net;
+    this.counter = counter;
+    this.tick = tick;
   }
 
   void click(int wid, int slotIdx, int button) throws Exception {
     mc.c.a(wid, slotIdx, button, false, mc.h);
     tick(2);
-    BoundedSleep.millis(60);
-    net.b();
+    if (!tick.isLockstep()) {
+      BoundedSleep.millis(60);
+      net.b();
+    }
   }
 
   void consumeHeld(int hotbarSlot) throws Exception {
@@ -75,8 +86,21 @@ final class OfficialClient125Ops {
         mc.k();
       }
       totalTicks++;
-      BoundedSleep.millis(TICK_MS);
+      tick.stepSingle(counter, net::b, TICK_MS);
     }
+  }
+
+  void waitServerTicks(int count) throws Exception {
+    for (int i = 0; i < count; i++) {
+      tick.stepSingle(counter, net::b, TICK_MS);
+      if (!tick.isLockstep()) {
+        net.b();
+      }
+    }
+  }
+
+  void logout() throws Exception {
+    tick.logoutSingle(counter, mc.f::g, net::c);
   }
 
   void await(String label, int maxTicks, Condition condition) throws Exception {
@@ -93,13 +117,13 @@ final class OfficialClient125Ops {
 
   void awaitNet(String label, int maxPolls, Condition condition) throws Exception {
     for (int i = 0; i < maxPolls; i++) {
-      net.b();
+      WireTickClient.drainAll(counter, net::b);
       if (condition.ok()) {
         return;
       }
-      BoundedSleep.millis(10);
+      tick.stepSingle(counter, net::b, 10);
     }
-    net.b();
+    WireTickClient.drainAll(counter, net::b);
     if (!condition.ok()) {
       throw failTimeout(label, maxPolls);
     }

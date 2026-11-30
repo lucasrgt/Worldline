@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
 /**
  * Normalizes a raw captured Protocol 14 or Protocol 29 single-client stream into canonical
  * {@code wire-trace 1} format. Rules N1-N6 apply to Protocol 14; Protocol 29 extends N4/N6 and
- * adds N7 ({@code 0xC9 PlayerInfo}), N8 ({@code 0x02 Handshake} port), N9 ({@code 0x69} progress
- * dedup), and N10 (post-{@code 0x26 status=9} {@code 0x28}/{@code 0x67} tracker-parity order).
+ * adds N7 ({@code 0xC9 PlayerInfo}), N8 ({@code 0x02 Handshake} port), and N9 ({@code 0x69}
+ * progress dedup).
  */
 public final class WireNormalizer {
   static final Pattern ENTITY_REF = Pattern.compile("@E\\((-?\\d+)\\)");
@@ -176,21 +176,6 @@ public final class WireNormalizer {
       out.add(new NormalizedEntry(WireDecoder.S2C, id, pkt.name(), fields, rawHash));
     }
     flushChunkQueue(phaseChunks, phaseChunkQueue, entityMap, out);
-    if (protocol == 29) {
-      canonicalizeItemUseOrder(out);
-    }
-  }
-
-  private static void canonicalizeItemUseOrder(List<NormalizedEntry> out) {
-    for (int i = 2; i + 1 < out.size(); i++) {
-      NormalizedEntry prev = out.get(i - 2);
-      if (prev.id == 0x26 && prev.fields.endsWith("status=9")
-          && out.get(i).id == 0x67 && out.get(i + 1).id == 0x28) {
-        NormalizedEntry slot = out.get(i);
-        out.set(i, out.get(i + 1));
-        out.set(i + 1, slot);
-      }
-    }
   }
 
   static void normalizeC2SFiltered(List<WirePacket> rawPackets, String tagFilter, int protocol,

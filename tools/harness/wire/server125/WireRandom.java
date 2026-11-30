@@ -32,12 +32,25 @@ public final class WireRandom {
       }
       case "tv":
         return new Random(ENTITY_SEED + ((tv) owner).bd);
+      case "f":
+      case "uf":
+      case "zz":
+      case "gd":
+        return new Random(CONTAINER_SEED + ((vz) owner).bO);
+      case "id":
+        return new Random(CONTAINER_SEED - 1L);
+      case "bm":
+        return new Random(CONTAINER_SEED - 2L);
+      case "sb":
+        return new Random(CONTAINER_SEED - 3L);
       case "ke":
-        return new Random(CONTAINER_SEED + (++nextEnchant));
+        return new Random(CONTAINER_SEED - 4L - (nextEnchant++));
+      case "vo":
+        return new Random(CONTAINER_SEED - 5L);
       case "mm":
         return new Random(NET_SEED);
       default:
-        return new Random(ordinal);
+        return new Random(0L);
     }
   }
 

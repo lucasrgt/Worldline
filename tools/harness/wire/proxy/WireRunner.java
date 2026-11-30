@@ -153,13 +153,15 @@ public final class WireRunner {
     String clientErr = "";
     List<WirePacket> captured;
     List<String> proxyErrors;
+    boolean lockstep = serverSpec == null && clientSpec == null;
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld, game,
-            false)
+            false, lockstep)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, false);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 1)) {
       recorder.start();
-      int exit = runClient(clientSpec, "127.0.0.1", recorder.listenPort(), stateOut, runDir);
+      int exit = runClient(clientSpec, "127.0.0.1", recorder.listenPort(), server.stepPort(),
+          stateOut, runDir);
       recorder.awaitFinished(exit == 0 ? 15 : 1);
       captured = recorder.packets();
       proxyErrors = new ArrayList<>(recorder.errors());
@@ -178,23 +180,32 @@ public final class WireRunner {
     return new SessionRun(captured, norm, stateText, proxyErrors);
   }
 
-  private int runClient(String clientSpec, String host, int port, Path stateOut, Path runDir)
-      throws Exception {
+  private int runClient(String clientSpec, String host, int port, int stepPort, Path stateOut,
+      Path runDir) throws Exception {
     List<String> cmd;
     if (clientSpec == null) {
       boolean is125 = "1.2.5".equals(game);
       String clientClasses = is125 ? "client125" : "client";
       String mainClass = is125 ? "OfficialWire125ClientMain" : "OfficialWireClientMain";
       String cp = classesDir.resolve(clientClasses) + java.io.File.pathSeparator
+          + classesDir.resolve("sync") + java.io.File.pathSeparator
           + classesDir.resolve("headless") + java.io.File.pathSeparator + clientJar;
-      cmd = List.of(
+      List<String> built = new ArrayList<>(List.of(
           WireServerHandle.javaBin(), "-Djava.awt.headless=true",
           "-Xms64m", "-Xmx1g",
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
-          "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+          "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+      if (is125) {
+        built.add("-Dwire.compat=1.2.5-client");
+      }
+      built.addAll(List.of(
           "-cp", classesDir.resolve("launcher").toString(),
-          "WireLauncher", cp, mainClass, host, Integer.toString(port), stateOut.toString());
+          "WireLauncher", cp, mainClass, host, Integer.toString(port), stateOut.toString()));
+      if (stepPort > 0) {
+        built.add(Integer.toString(stepPort));
+      }
+      cmd = built;
     } else {
       cmd = expandClientCommand(root, clientSpec, host, port, stateOut);
     }
@@ -249,7 +260,11 @@ public final class WireRunner {
         WireServerHandle.javaBin(), "-Xms64m", "-Xmx1g", "-Djava.awt.headless=true",
         "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+    if (is125) {
+      cmd.add("-Dwire.compat=1.2.5-server");
+    }
+    cmd.addAll(List.of(
         "-cp", classesDir.resolve("launcher").toString(),
         "WireLauncher", cp, fixtureMain, fixtureDir.toString()));
     if (multi) {
