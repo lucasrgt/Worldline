@@ -1,0 +1,11 @@
+render-scene 1
+# GuiErrorScreen (out of memory) has no buttons and ignores keys.
+name flow-error-screens
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen error-oom
+probe widgets
+probe key 1
+probe key 28 13

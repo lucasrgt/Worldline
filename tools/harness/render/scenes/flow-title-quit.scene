@@ -1,0 +1,12 @@
+render-scene 1
+# Title screen Quit Game: Minecraft.shutdown only clears Minecraft.running (the run loop exits).
+name flow-title-quit
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen main-menu
+probe get mc Minecraft.running
+probe click 4
+probe get mc Minecraft.running
+probe set mc Minecraft.running true

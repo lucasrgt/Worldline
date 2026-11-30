@@ -1,0 +1,10 @@
+render-scene 1
+# Connect failed and conflict warning: each "Back to title screen" button opens the title.
+name flow-connect-failed-back
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen connect-failed
+probe widgets
+probe click 0

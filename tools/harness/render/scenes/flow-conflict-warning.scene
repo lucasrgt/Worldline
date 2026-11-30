@@ -1,0 +1,10 @@
+render-scene 1
+# GuiConflictWarning: its only button returns to the title screen.
+name flow-conflict-warning
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen conflict-warning
+probe widgets
+probe click 0
