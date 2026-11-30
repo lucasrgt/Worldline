@@ -127,28 +127,30 @@ public final class TerrainRunner {
   private String agree(Path classes, JarInfo jar, String name, long seed, int dim,
       int[] region, int[] load, boolean metrics) throws Exception {
     String tag = name + "-dim" + dim;
-    List<Process> processes = new ArrayList<>(4);
     List<Path> traces = new ArrayList<>(4);
-    for (String twin : TWINS)
+    for (String twin : TWINS) {
+      List<Process> batch = new ArrayList<>(2);
+      List<Path> batchTraces = new ArrayList<>(2);
       for (int run = 1; run <= 2; run++) {
         Path world = out.resolve("runs/" + tag + "-" + twin + "-" + run);
         TerrainProcess.deleteTree(world);
         Files.createDirectories(world);
         Path trace = out.resolve(tag + "-" + twin + "-" + run + ".trace");
         traces.add(trace);
+        batchTraces.add(trace);
         boolean cov = TerrainCoverage.enabled() && "official".equals(twin) && run == 1;
         List<String> agent = cov ? TerrainCoverage.agentOptions(root, out, tag) : List.of();
-        processes.add(launch(classes, jar, twin, seed, dim, region, load, trace, world,
-            agent, metrics));
+        batch.add(launch(classes, jar, twin, seed, dim, region, load, trace, world, agent, metrics));
       }
-    for (int i = 0; i < processes.size(); i++) {
-      Process process = processes.get(i);
-      if (!process.waitFor(600, TimeUnit.SECONDS)) {
-        processes.forEach(TerrainProcess::destroyTree);
-        throw new IllegalStateException("terrain twin timed out: " + traces.get(i));
+      for (int i = 0; i < batch.size(); i++) {
+        Process process = batch.get(i);
+        if (!process.waitFor(600, TimeUnit.SECONDS)) {
+          batch.forEach(TerrainProcess::destroyTree);
+          throw new IllegalStateException("terrain twin timed out: " + batchTraces.get(i));
+        }
+        TerrainProcess.require(process.exitValue() == 0,
+            "terrain twin failed (see " + batchTraces.get(i) + ".log)");
       }
-      TerrainProcess.require(process.exitValue() == 0,
-          "terrain twin failed (see " + traces.get(i) + ".log)");
     }
     for (int i = 1; i < traces.size(); i++)
       TerrainProcess.require(Files.mismatch(traces.get(0), traces.get(i)) == -1,
@@ -168,7 +170,7 @@ public final class TerrainRunner {
     String gameCp = "mapped".equals(twin)
         ? mappedBin + sep + classes.resolve("resources") : jar.path().toString();
     String main = "mapped".equals(twin) ? "MappedTerrainMain" : "OfficialTerrainMain";
-    List<String> cmd = new ArrayList<>(List.of(TerrainProcess.javaTool("java"),
+    List<String> cmd = new ArrayList<>(List.of(TerrainProcess.javaTool("java"), "-Xmx1g",
         "--add-exports", ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".tree=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
     cmd.addAll(agent);
