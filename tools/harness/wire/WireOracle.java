@@ -1,0 +1,180 @@
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Properties;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
+
+/**
+ * Single-file JEP 330 entry point for the Worldline Wire-Transcript Oracle (JDK 21).
+ *
+ * <pre>
+ * java tools/harness/wire/WireOracle.java verify
+ * java tools/harness/wire/WireOracle.java freeze
+ * java tools/harness/wire/WireOracle.java record [--out DIR]
+ * java tools/harness/wire/WireOracle.java verify --server &lt;exe&gt;
+ * java tools/harness/wire/WireOracle.java record --server &lt;exe&gt; [--out DIR]
+ * java tools/harness/wire/WireOracle.java record --client &lt;cmd&gt; [--out DIR]
+ * java tools/harness/wire/WireOracle.java selftest
+ * </pre>
+ */
+public final class WireOracle {
+  private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
+  private final Path root = Path.of("").toAbsolutePath().normalize();
+  private final Path wireDir = root.resolve("tools/harness/wire");
+  private final Path out = root.resolve(".worldline/wire");
+
+  public static void main(String[] arguments) {
+    try {
+      if (Runtime.version().feature() != 21) {
+        throw new IllegalStateException(
+            "wire oracle is pinned to JDK 21 (found JDK " + Runtime.version().feature() + ")");
+      }
+      if (arguments.length == 0) {
+        throw new IllegalArgumentException(
+            "usage: java tools/harness/wire/WireOracle.java "
+                + "<verify|freeze|record|selftest> [--server <exe>] [--client <cmd>] [--out DIR]");
+      }
+      new WireOracle().execute(arguments);
+    } catch (Exception error) {
+      System.err.println("wire oracle failed: " + error.getMessage());
+      System.exit(1);
+    }
+  }
+
+  private void execute(String[] arguments) throws Exception {
+    Files.createDirectories(out);
+    Path clientJar = jarPath("artifacts/minecraft-b1.7.3-client.properties");
+    Path serverJar = jarPath("artifacts/minecraft-b1.7.3-server.properties");
+    Path classes = build(clientJar, serverJar);
+    List<String> cmd = new ArrayList<>(List.of(
+        javaTool("java"),
+        "-Xms64m", "-Xmx1g",
+        "-Djava.awt.headless=true",
+        "-cp", classes.resolve("proxy").toString(),
+        "WireRunner",
+        root.toString(),
+        out.toString(),
+        classes.toString(),
+        clientJar.toString(),
+        serverJar.toString()));
+    cmd.addAll(Arrays.asList(arguments));
+    ProcessBuilder pb = new ProcessBuilder(cmd).directory(root.toFile()).inheritIO();
+    pb.environment().remove("DISPLAY");
+    pb.environment().remove("WAYLAND_DISPLAY");
+    Process process = pb.start();
+    int exit = waitFor(process, 600);
+    if (exit != 0) {
+      System.exit(exit);
+    }
+  }
+
+  private Path build(Path clientJar, Path serverJar) throws Exception {
+    Path classes = out.resolve("classes");
+    deleteTree(classes);
+    javac(classes.resolve("launcher"), null, sources(wireDir.resolve("launcher")), true);
+    List<Path> headlessSrc = new ArrayList<>();
+    headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/input")));
+    headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/opengl")));
+    headlessSrc.addAll(walkSources(wireDir.resolve("headless")));
+    javac(classes.resolve("headless"), null, headlessSrc, false);
+
+    javac(classes.resolve("server"), serverJar.toString(),
+        sources(wireDir.resolve("server")), false);
+
+    List<Path> clientSrc = new ArrayList<>(sources(wireDir.resolve("client")));
+    clientSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
+    String clientCp = classes.resolve("headless") + java.io.File.pathSeparator + clientJar;
+    javac(classes.resolve("client"), clientCp, clientSrc, false);
+
+    List<Path> proxySrc = new ArrayList<>(sources(wireDir.resolve("proxy")));
+    proxySrc.add(root.resolve("tools/harness/HexDigest.java"));
+    proxySrc.add(root.resolve("tools/harness/BoundedSleep.java"));
+    javac(classes.resolve("proxy"), null, proxySrc, false);
+    return classes;
+  }
+
+  private void javac(Path output, String classpath, List<Path> sources, boolean internalAsm)
+      throws Exception {
+    Files.createDirectories(output);
+    List<String> cmd = new ArrayList<>(List.of(
+        javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8", "-Xlint:all", "-Werror",
+        "-d", output.toString()));
+    if (internalAsm) {
+      cmd.addAll(List.of(
+          "--add-exports", ASM + "=ALL-UNNAMED",
+          "--add-exports", ASM + ".tree=ALL-UNNAMED"));
+    } else {
+      cmd.addAll(List.of("--release", "21"));
+      if (classpath != null) {
+        cmd.addAll(List.of("-cp", classpath));
+      }
+    }
+    for (Path source : sources) {
+      cmd.add(source.toString());
+    }
+    ProcessBuilder pb = new ProcessBuilder(cmd).directory(root.toFile()).inheritIO();
+    pb.environment().remove("DISPLAY");
+    pb.environment().remove("WAYLAND_DISPLAY");
+    int exit = waitFor(pb.start(), 180);
+    if (exit != 0) {
+      throw new IllegalStateException("javac failed for " + output + " (exit " + exit + ")");
+    }
+  }
+
+  private Path jarPath(String propRel) throws IOException {
+    Properties props = new Properties();
+    try (InputStream in = Files.newInputStream(root.resolve(propRel))) {
+      props.load(in);
+    }
+    Path jar = root.resolve(props.getProperty("local.path")).toAbsolutePath().normalize();
+    if (!Files.isRegularFile(jar)) {
+      throw new IllegalStateException("official JAR missing: " + jar);
+    }
+    return jar;
+  }
+
+  private static List<Path> sources(Path dir) throws IOException {
+    try (Stream<Path> files = Files.list(dir)) {
+      return new ArrayList<>(
+          files.filter(p -> p.toString().endsWith(".java")).sorted().toList());
+    }
+  }
+
+  private static List<Path> walkSources(Path dir) throws IOException {
+    try (Stream<Path> files = Files.walk(dir)) {
+      return new ArrayList<>(
+          files.filter(p -> p.toString().endsWith(".java")).sorted().toList());
+    }
+  }
+
+  private static void deleteTree(Path target) throws IOException {
+    if (!Files.exists(target)) {
+      return;
+    }
+    try (Stream<Path> walk = Files.walk(target)) {
+      for (Path p : walk.sorted(Comparator.reverseOrder()).toList()) {
+        Files.deleteIfExists(p);
+      }
+    }
+  }
+
+  private static int waitFor(Process process, int seconds) throws Exception {
+    if (process.waitFor(seconds, TimeUnit.SECONDS)) {
+      return process.exitValue();
+    }
+    process.descendants().sorted(Comparator.comparingLong(ProcessHandle::pid).reversed())
+        .forEach(ProcessHandle::destroyForcibly);
+    process.destroyForcibly();
+    throw new IllegalStateException("process timed out after " + seconds + "s");
+  }
+
+  private static String javaTool(String name) {
+    return Path.of(System.getProperty("java.home"), "bin", name).toString();
+  }
+}

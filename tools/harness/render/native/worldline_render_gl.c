@@ -310,3 +310,39 @@ JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glViewport
     JNIEnv *e, jclass c, jint x, jint y, jint w, jint h) {
   (void)e; (void)c; glViewport(x, y, w, h);
 }
+JNIEXPORT jlong JNICALL Java_worldline_render_bridge_WorldlineGlBridge_bufferAddress(
+    JNIEnv *e, jclass c, jobject b, jint off) {
+  (void)c; return (jlong)(uintptr_t)buf_ptr(e, b, off);
+}
+JNIEXPORT jint JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glGenTexture(
+    JNIEnv *e, jclass c) {
+  (void)e; (void)c; GLuint id = 0; glGenTextures(1, &id); return (jint)id;
+}
+JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glDeleteTexture(
+    JNIEnv *e, jclass c, jint id) {
+  (void)e; (void)c; GLuint tex = (GLuint)id; glDeleteTextures(1, &tex);
+}
+JNIEXPORT jint JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glGetInteger(
+    JNIEnv *e, jclass c, jint p) {
+  (void)e; (void)c; GLint v = 0; glGetIntegerv(p, &v); return (jint)v;
+}
+JNIEXPORT jint JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glGetTexLevelParameteri(
+    JNIEnv *e, jclass c, jint tgt, jint lvl, jint p) {
+  (void)e; (void)c; GLint v = 0; glGetTexLevelParameteriv(tgt, lvl, p, &v); return (jint)v;
+}
+JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glGetTexImage(
+    JNIEnv *e, jclass c, jint tgt, jint lvl, jint fmt, jint t, jobject b, jint off) {
+  (void)c; glGetTexImage(tgt, lvl, fmt, t, buf_ptr_mut(e, b, off));
+}
+JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glScissor(
+    JNIEnv *e, jclass c, jint x, jint y, jint w, jint h) {
+  (void)e; (void)c; glScissor(x, y, w, h);
+}
+JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glTexParameterf(
+    JNIEnv *e, jclass c, jint t, jint p, jfloat v) {
+  (void)e; (void)c; glTexParameterf(t, p, v);
+}
+JNIEXPORT void JNICALL Java_worldline_render_bridge_WorldlineGlBridge_glTranslated(
+    JNIEnv *e, jclass c, jdouble x, jdouble y, jdouble z) {
+  (void)e; (void)c; glTranslated(x, y, z);
+}

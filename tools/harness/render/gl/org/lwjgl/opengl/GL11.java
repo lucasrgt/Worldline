@@ -300,4 +300,45 @@ public final class GL11 {
   public static void glViewport(int x, int y, int width, int height) {
     WorldlineGlBridge.glViewport(x, y, width, height);
   }
+
+  public static int glGenTextures() {
+    return WorldlineGlBridge.glGenTexture();
+  }
+
+  public static void glDeleteTextures(int texture) {
+    WorldlineGlBridge.glDeleteTexture(texture);
+  }
+
+  public static int glGetInteger(int pname) {
+    return WorldlineGlBridge.glGetInteger(pname);
+  }
+
+  public static int glGetTexLevelParameteri(int target, int level, int pname) {
+    return WorldlineGlBridge.glGetTexLevelParameteri(target, level, pname);
+  }
+
+  public static void glGetTexImage(
+      int target, int level, int format, int type, ByteBuffer pixels) {
+    WorldlineGlBridge.glGetTexImage(
+        target, level, format, type, pixels, pixels == null ? 0 : pixels.position());
+  }
+
+  public static void glScissor(int x, int y, int width, int height) {
+    WorldlineGlBridge.glScissor(x, y, width, height);
+  }
+
+  public static void glTexImage2D(int target, int level, int internalFormat, int width,
+      int height, int border, int format, int type, IntBuffer pixels) {
+    int off = pixels == null ? 0 : pixels.position() << 2;
+    WorldlineGlBridge.glTexImage2D(
+        target, level, internalFormat, width, height, border, format, type, pixels, off);
+  }
+
+  public static void glTexParameterf(int target, int pname, float param) {
+    WorldlineGlBridge.glTexParameterf(target, pname, param);
+  }
+
+  public static void glTranslated(double x, double y, double z) {
+    WorldlineGlBridge.glTranslated(x, y, z);
+  }
 }

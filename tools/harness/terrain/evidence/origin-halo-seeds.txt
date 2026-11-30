@@ -1,0 +1,21 @@
+# Additive origin-halo generated seed set for evidence domain worldgen.
+# Combined with gen-1..gen-5 in seeds.txt (left untouched), this provides 20 generated seeds
+# covering every reachable Beta 1.7.3 biome in pure single-biome (16x16 = 256 column) chunks.
+# Draws #6..#19 come sequentially from new Random(0x574F524C444C494EL); origin-halo-rainforest
+# is draw #37 from the same deterministic stream (first draw with pure Rainforest chunks: 36).
+region -4 4 -4 4 load -6 6 -6 6
+origin-halo-gen-6 -7785411039766337384
+origin-halo-gen-7 -6178871000239370707
+origin-halo-gen-8 -2495845776208735736
+origin-halo-gen-9 -2270817268211732211
+origin-halo-gen-10 8566926487453650769
+origin-halo-gen-11 5766716420697977726
+origin-halo-gen-12 275076590430382943
+origin-halo-gen-13 8913126086531269276
+origin-halo-gen-14 -6712885583999897630
+origin-halo-gen-15 -4734526104465757674
+origin-halo-gen-16 -2638536691077511617
+origin-halo-gen-17 4043825183504113733
+origin-halo-gen-18 643624197790184391
+origin-halo-gen-19 -6799070725232197759
+origin-halo-rainforest -4246229291745501430

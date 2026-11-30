@@ -410,8 +410,9 @@ Before version 2 the frozen evidence covered 1293 of 3288 methods and 3654 of 12
 - The mapped twin diverges from the official JAR when an explosion reaches an `EntityArrow`
   created bare (`spawn ... Arrow`) and resting on a block face: the official arrow is pushed, the
   recompiled one is not, while a floating arrow, mobs at integer y and every other entity agree.
-  Both twins are deterministic on their own. The official JAR is the reference, so this is a
-  RetroMCP recompile defect, not yet located (the `EntityArrow` constructors and
-  `World.func_494_a` match the official bytecode instruction for instruction). Repro: a version-2
-  script with `@ 1 spawn 2 ~0 0 Arrow 0` and `@ 2 spawn 1 ~0 0 PrimedTnt 0`. The generator
-  therefore no longer spawns bare arrows; fired arrows still occur.
+  Both twins are deterministic on their own. The root cause is a Fernflower floating-point
+  NaN-bias inversion in `AxisAlignedBB.intersectsWith` (`cz.a`), documented with bytecode evidence
+  and full JAR scan results in [recompile defects](concepts/recompile-defects.md). Repro: a
+  version-2 script with `@ 1 spawn 2 ~0 0 Arrow 0` and `@ 2 spawn 1 ~0 0 PrimedTnt 0`. The
+  generator therefore no longer spawns bare arrows until RetroMCP is updated or patched; fired
+  arrows still occur.

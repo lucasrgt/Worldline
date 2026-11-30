@@ -8,6 +8,7 @@ final class TerrainConfig {
   static final long ENTITY_SEED = 4L;
   static final long CONTAINER_SEED = 5L;
 
+  final boolean realStart;
   final long seed;
   final int dimension;
   final int minCx;
@@ -20,11 +21,14 @@ final class TerrainConfig {
   final int loadMaxCz;
   final String jarSha256;
   final Path tracePath;
+  final Path netherTracePath;
   final Path worldDir;
   final boolean emitM111Metrics;
 
-  private TerrainConfig(long seed, int dimension, int[] region, int[] load,
-      String jarSha256, Path tracePath, Path worldDir, boolean emitM111Metrics) {
+  private TerrainConfig(boolean realStart, long seed, int dimension, int[] region, int[] load,
+      String jarSha256, Path tracePath, Path netherTracePath, Path worldDir,
+      boolean emitM111Metrics) {
+    this.realStart = realStart;
     this.seed = seed;
     this.dimension = dimension;
     this.minCx = region[0];
@@ -37,11 +41,18 @@ final class TerrainConfig {
     this.loadMaxCz = load[3];
     this.jarSha256 = jarSha256;
     this.tracePath = tracePath;
+    this.netherTracePath = netherTracePath;
     this.worldDir = worldDir;
     this.emitM111Metrics = emitM111Metrics;
   }
 
   static TerrainConfig parse(String[] args) {
+    if (args.length == 6 && "--real-start".equals(args[0])) {
+      long seed = Long.parseLong(args[1]);
+      int[] zero = {0, 0, 0, 0};
+      return new TerrainConfig(true, seed, 0, zero, zero, args[2],
+          Path.of(args[3]), Path.of(args[4]), Path.of(args[5]), false);
+    }
     require(args.length == 13 || args.length == 14,
         "usage: SEED DIM MINX MAXX MINZ MAXZ LMINX LMAXX LMINZ LMAXZ JAR_SHA TRACE WORLD");
     long seed = Long.parseLong(args[0]);
@@ -59,8 +70,8 @@ final class TerrainConfig {
     require(load[0] <= region[0] && load[1] >= region[1]
         && load[2] <= region[2] && load[3] >= region[3], "load region must contain target region");
     boolean metrics = args.length == 14 && "--m111-metrics".equals(args[13]);
-    return new TerrainConfig(seed, dim, region, load, args[10],
-        Path.of(args[11]), Path.of(args[12]), metrics);
+    return new TerrainConfig(false, seed, dim, region, load, args[10],
+        Path.of(args[11]), null, Path.of(args[12]), metrics);
   }
 
   static void require(boolean condition, String message) {

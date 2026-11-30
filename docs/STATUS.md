@@ -23,7 +23,7 @@ Game `b1.7.3`. Only the `vanilla` variant has evidence so far.
 | Variant | State |
 | --- | --- |
 | `vanilla` | Evidence above |
-| StationAPI | `m620-stationapi-testkit-driver` and `b173-stationapi-world-controls-cycle` wait for a first-party probe mod and a re-freeze |
+| StationAPI | `m620-stationapi-testkit-driver` and `b173-stationapi-world-controls-cycle` refrozen on the first-party probe mod (`mods/probes/stationapi`), running headless on Mesa EGL surfaceless with inline resource/tag reloads |
 | ModLoader, Forge | TestKit providers exist; no variant evidence yet |
 
 ## Known gaps outside the domains

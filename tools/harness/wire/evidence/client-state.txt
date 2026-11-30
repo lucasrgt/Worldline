@@ -1,0 +1,14 @@
+stage.01_login_spawn dim=0 health=20 pos=(8.500,70.000,8.500) chunks49=49 inv=[0=284:1:0,1=4:8:0,2=17:4:0,3=272:1:0,4=259:1:0]
+stage.02_walk pos=(9.579,70.000,8.500) onGround=true
+stage.03_dig block_10_70_8=0 shovelDmg=1
+stage.04_pickup pos=(10.227,70.000,8.500) dirtCount=1 inv=[0=284:1:1,1=4:8:0,2=17:4:0,3=272:1:0,4=259:1:0,5=3:1:0]
+stage.05_place block_12_70_8=4 cobbleLeft=7
+stage.06_inv_craft_2x2 inv=[0=284:1:1,1=4:7:0,2=17:3:0,3=272:1:0,4=259:1:0,5=3:1:0,6=5:4:0]
+stage.07_workbench_craft inv=[0=284:1:1,1=4:7:0,2=17:3:0,3=272:1:0,4=259:1:0,5=3:1:0,6=5:2:0,7=280:4:0]
+stage.08_chat received=true
+stage.09_mob_hit pigAlive=true swordDmg=1
+stage.10_portal_lit block_4_70_8=90
+stage.11_death health=-980
+stage.12_respawn dim=0 health=20 pos=(6.500,70.000,3.500)
+stage.13_nether dim=-1 health=20 pos=(0.500,64.000,1.000) chunks49=49
+stage.14_logout clean=true headless=true

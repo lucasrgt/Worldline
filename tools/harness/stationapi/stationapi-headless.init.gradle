@@ -1,0 +1,33 @@
+gradle.projectsEvaluated {
+    if (gradle.rootProject.name != 'worldline-probe-stationapi') return
+    def project = gradle.rootProject
+    def glClasses = new File(project.property('worldlineGlClasses').toString()).canonicalFile
+    def glLib = new File(project.property('worldlineGlLib').toString()).canonicalFile
+    def bootstrapJar = new File(project.property('worldlineBootstrapJar').toString()).canonicalFile
+    def agentJar = new File(project.property('worldlineAgentJar').toString()).canonicalFile
+    def runDir = new File(project.property('worldlineRunDir').toString()).canonicalFile
+    runDir.mkdirs()
+
+    def task = project.tasks.named('runClient').get()
+    task.workingDir = runDir
+    def filtered = task.classpath.filter { file ->
+        def name = file.name.toLowerCase(Locale.ROOT)
+        !(name.startsWith('lwjgl-') || name.startsWith('lwjgl_util-') || name.startsWith('lwjgl-platform-'))
+    }
+    task.classpath = project.files(glClasses) + filtered
+    def extraArgs = [
+        '-Xms256m',
+        '-Xmx1g',
+        '-Djava.awt.headless=true',
+        '--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED',
+        '--add-exports=java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED',
+        '-Dworldline.stationapi.glLib=' + glLib.absolutePath,
+        '-Dworldline.stationapi.bootstrapJar=' + bootstrapJar.absolutePath,
+        '-javaagent:' + agentJar.absolutePath
+    ]
+    if (project.hasProperty('worldlineExitAfterInit')
+            && project.property('worldlineExitAfterInit').toString() == 'true') {
+        extraArgs.add('-Dworldline.stationapi.exitAfterInit=true')
+    }
+    task.jvmArgs(extraArgs)
+}

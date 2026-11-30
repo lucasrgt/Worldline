@@ -9,8 +9,7 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Deterministic seed generator and parser for frozen terrain evidence ({@code seeds.txt} and
- * {@code digests.sha256}).
+ * Deterministic seed generator and parser for frozen worldgen evidence files.
  */
 final class TerrainSeeds {
   /** Master seed (ASCII "WORLDLIN") used by {@code generate-N}. */
@@ -56,6 +55,31 @@ final class TerrainSeeds {
     return new SeedPlan(region, load, entries);
   }
 
+  static List<TargetedCase> readTargetedCases(Path path) throws IOException {
+    List<TargetedCase> cases = new ArrayList<>();
+    if (!Files.isRegularFile(path))
+      return cases;
+    for (String raw : Files.readAllLines(path, StandardCharsets.UTF_8)) {
+      String line = raw.trim();
+      if (line.isEmpty() || line.startsWith("#"))
+        continue;
+      String[] p = line.split("\\s+");
+      TerrainProcess.require(p.length == 11, "invalid targeted case line: " + line);
+      int[] dims = "both".equals(p[2]) ? new int[] {0, -1}
+          : new int[] {Integer.parseInt(p[2])};
+      int[] region = {
+          Integer.parseInt(p[3]), Integer.parseInt(p[4]),
+          Integer.parseInt(p[5]), Integer.parseInt(p[6])
+      };
+      int[] load = {
+          Integer.parseInt(p[7]), Integer.parseInt(p[8]),
+          Integer.parseInt(p[9]), Integer.parseInt(p[10])
+      };
+      cases.add(new TargetedCase(p[0], Long.parseLong(p[1]), dims, region, load));
+    }
+    return cases;
+  }
+
   static Map<String, String> readDigests(Path path) throws IOException {
     TerrainProcess.require(Files.isRegularFile(path), "frozen digests missing: " + path);
     Map<String, String> digests = new LinkedHashMap<>();
@@ -70,9 +94,10 @@ final class TerrainSeeds {
     return digests;
   }
 
-  static void writeDigests(Path path, Map<String, String> digests) throws IOException {
+  static void writeDigests(Path path, String header, Map<String, String> digests)
+      throws IOException {
     StringBuilder out = new StringBuilder();
-    out.append("# Frozen terrain-trace 1 SHA-256 digests (name dimension sha256)\n");
+    out.append(header).append('\n');
     for (Map.Entry<String, String> entry : digests.entrySet()) {
       String[] key = entry.getKey().split(":");
       out.append(key[0]).append(' ').append(key[1]).append(' ')
@@ -86,5 +111,8 @@ final class TerrainSeeds {
   }
 
   record SeedPlan(int[] region, int[] load, List<SeedEntry> seeds) {
+  }
+
+  record TargetedCase(String name, long seed, int[] dims, int[] region, int[] load) {
   }
 }

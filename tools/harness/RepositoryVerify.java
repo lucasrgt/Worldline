@@ -46,8 +46,8 @@ final class RepositoryVerify {
         report.step("commit-policy", () -> CommitPolicy.execute(root));
         report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
-            for (String test : List.of("AdapterKindCheckTest", "MiniJsonTest", "SmokeRetryTest",
-                    "TestReceiptCacheTest")) harness(test); });
+            for (String test : List.of("AdapterKindCheckTest", "MiniJsonTest", "RecompileDefectCheckTest",
+                    "SmokeRetryTest", "TestReceiptCacheTest")) harness(test); });
         report.step("optimization", () -> {
             harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });
         report.step("behavior-contracts", () -> {
@@ -61,6 +61,7 @@ final class RepositoryVerify {
                     "mappings/b1.7.3/feather-gen2.properties"));
         }
         report.step("runtime-inputs", this::verifyRuntimeInputs);
+        report.step("recompile-defects", () -> harness("RecompileDefectCheck"));
         List<String> modules = config.modules();
         report.step("source-policy", () -> new RepositorySourcePolicy(root, config, modules).execute());
         prepareBuildDirectory();
