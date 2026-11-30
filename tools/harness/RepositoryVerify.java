@@ -41,6 +41,7 @@ final class RepositoryVerify {
         report.step("configuration", config::load);
         report.step("oracle-consumers", () -> OracleConsumerCheck.execute(root));
         report.step("evidence-pins", () -> EvidencePin.verify(root));
+        report.step("docs", () -> DocsCheck.execute(root));
         report.step("harness-self-tests", () -> {
             for (String test : List.of("AdapterKindCheckTest", "MiniJsonTest", "SmokeRetryTest",
                     "TestReceiptCacheTest")) harness(test); });
