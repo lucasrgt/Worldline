@@ -1,0 +1,12 @@
+schema=2
+milestone=m4
+official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
+official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+mapped.twin=retromcp-b1.7.3
+jdk=temurin-21.0.12+8
+variant=vanilla
+evidence.sha256=4144d95ad888a14ce95cc375d5a58a53479bf17008427d62ad177fedc6306011
+inputs=terrain oracle seeds (tools/harness/terrain/evidence/seeds.txt)
+twins=official,mapped
+divergence=0
+qualified.commit=57492125f
