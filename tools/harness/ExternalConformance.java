@@ -103,8 +103,9 @@ public final class ExternalConformance {
         "jdk=" + System.getProperty("java.runtime.version"), "rows=" + rows,
         "replayed=" + ids.size(), "passed=" + passed, "failed=" + (ids.size() - passed),
         "subset=" + (only.equals(".*") ? "none" : only), "commit=" + commit);
-    Files.write(root.resolve("evidence/b1.7.3/vanilla/protocol/receipt.properties"), receipt,
-        StandardCharsets.UTF_8);
+    if (!"1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")))
+      Files.write(root.resolve("evidence/b1.7.3/vanilla/protocol/receipt.properties"), receipt,
+          StandardCharsets.UTF_8);
     System.out.println("protocol receipt: " + passed + "/" + ids.size() + " replayed rows match");
     return exit;
   }
@@ -160,6 +161,7 @@ public final class ExternalConformance {
     Path build = out.resolve(id);
     DataDrivenSupport.recreate(root, build);
     Path classes = compile(plan, id, build);
+    if ("1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"))) return linkRuntime(plan, id, build, classes);
     Path workspace = build.resolve("run");
     DataDrivenSupport.recreate(root, workspace);
     Properties artifact = new Properties();
@@ -256,6 +258,17 @@ public final class ExternalConformance {
     command.addAll(DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
     DataDrivenSupport.capture(root, command);
     return output;
+  }
+
+  /** Recompiles the smoke sources against the runtime classpath alone: a missing product fails here. */
+  private String linkRuntime(DataDrivenCyclePlan plan, String id, Path build, Path classes) throws Exception {
+    Path output = build.resolve("runtime-link");
+    Files.createDirectories(output);
+    List<String> command = new ArrayList<>(Arrays.asList("javac", "-encoding", "UTF-8", "--release", "8",
+        "-nowarn", "-classpath", classpath(products(plan, plan.runtimeProducts), classes), "-d", output.toString()));
+    command.addAll(DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+    try { DataDrivenSupport.capture(root, command); return ""; }
+    catch (Exception error) { return "runtime classpath: " + oneLine(error.getMessage()); }
   }
 
   private String classpath(List<String> products, Path classes) {
