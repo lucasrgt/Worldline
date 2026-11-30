@@ -1,0 +1,116 @@
+biome_name	creature_type	creature_cap	spawn_material	subject_id	entity_id	entity_name	weight	max_pack_in_chunk	evidence_id	signature
+Rainforest	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	0915920f144c1516ad1b2957b5dc7f92e1ae6883e633e2661be8979237d161a5
+Rainforest	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	2eb33c378dd454ad3288c9fe0af12118fcdf9e5db8e7fb40ec220e167e549e25
+Rainforest	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	ed611ec74d900773cb4a969881f1daa36ce2abf9cc829250af3d70ac934f6f9b
+Rainforest	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	634970b7e5b5e8cca9bb272e8be095c704121415541d742fbe2dfc6958a2221c
+Rainforest	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	92f73b58493dfe799c75c72217c2ea07b1521cb4485fdf6fc25f300d2ef68cd9
+Rainforest	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	965c2b9fef40633275b0d2a3f22b5ac9f5faf8adac05f124f5e59f2c1a01b369
+Rainforest	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	a8a6bf71f694e696870667286ae66d916894547f0f7116f16ea6a1ca40ed5303
+Rainforest	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	079303f025ddec92dd811ca7daf0deef5585bb398b927d40e2483e3b913c99a9
+Rainforest	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	d1694ee6f8d5ae9d7d481c0a3a135bc58ec4acd0a851344b0affc0d2e9740788
+Rainforest	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	06fb7728aa980f79027e282c145971be552f6e40e4fadd9cf7d2409336b936a4
+Swampland	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	8f66ce8686e15eeadea3df69e2e9d889d32a68e042ae12d99e227c1eb4c4b8e2
+Swampland	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	f47ad9532d884650d078f5040512dceceafefa690efcec508ce6cfb67df7dde3
+Swampland	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	5783849bdb2458ba818b7041e952fd2324b15fc5fd702aaf8bf1d590a9eaef28
+Swampland	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	b45092a61f8141ac26753aee0429fa368e6da24a23705beb18a2b97ce238dbe0
+Swampland	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	403178bb9a95f27820f1c7a6ea34bb6ca8a6c6bc430649b37ef5e30b620dc726
+Swampland	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	bc7391b067bf63d2a3743b373a25b1c22d447f46c2f8ea0b9f6dbc1a5e25ad43
+Swampland	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	8e597dc330ffdeaaf7be24ac673eb4c029311e5c235823d1dc7f45c8139129f2
+Swampland	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	2cf8592cedaa1f3afd5d2cb2d9abdc9549738744b439a9ff93df6ee1bc9fa07f
+Swampland	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	9df4587b59ab5d05abe3f4d43daf00ec204b4f907a5138e8887de9e40064079b
+Swampland	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	5617549aea03fc8ba59b294b3ac103f9fb5afd79bc7b498d95cfb009689848ba
+Seasonal Forest	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	05326833fe1674387367a1acb0195383da3be43d81a2f84d21e1349e84dddadd
+Seasonal Forest	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	830c173fd9de2965abed114883cd0e2ffbc57b05b1bb335e6338876f1a9ed2f9
+Seasonal Forest	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	45084ffea88ca8d40eae40d86c92e13a25b1527479ba9a417a4bf659ed0c93cb
+Seasonal Forest	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	2344d9f5ae3e8c7a55b1f1a084183d908e1950932dcfdcdbcc2c80792d1b29b3
+Seasonal Forest	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	8e18006fc2562bf05bb22afd277d1ef211b5e489db4b1b463dd7a9e78f976962
+Seasonal Forest	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	f3320e928662c65cf86be0cf899cb557b41ebf9716e1091a9c82400c0fd577fd
+Seasonal Forest	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	9998686cc7a91c5b91082138e008d7d7ba284b12c08130854321f8552935b17b
+Seasonal Forest	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	e90c1999bcd7aff1c41d3fdab7e5cdf06bc16f84ffb81db36acfd755d9ef2864
+Seasonal Forest	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	99fc5de80f18076dce7278a2088c9732cf9e1d18fc9b1f35b944a4a3016a6074
+Seasonal Forest	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	6188fe51da4da028b96f00d13442ddbcdc461cc01b79a08385da1d2053f47159
+Forest	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	b1070d0ebdad6fd58cd25a02c75c87bdcfe1b8f0202220e56ae74831a3383248
+Forest	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	9ced2fd86964646dec6ccf9616b85b787746eb809c84ad1d5463c612c602f92c
+Forest	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	e3701b07433dc39cb3228f8bc11e81ddde6d4021a2539a4e8b3b029f1165a64f
+Forest	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	e6f0ee95c2870326d3ac35a2417828bc3ac0a692d94c3f9794b255bd8c8d6375
+Forest	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	980f26eb83156ddbf4feec28ddc41f9584f302973c4985b5e72eb95d11863f51
+Forest	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	fcae56d96a49d2cf333bdbdc48a107c3ec7017b00df666657c7cfc5d7cc684bf
+Forest	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	553abb7f878bbebce60919ce56565263ee42ca0daabc97791b7fa750015eb306
+Forest	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	f1b027ae65900a77a7c81471d982f91da8149e1eab94375939622e69fc4cee71
+Forest	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	d9951add07605cef13235c0f83975a6d5c6555fc1e1c291d299ca9242eabe92f
+Forest	creature	15	air	b1.7.3:entity/095	95	Wolf	2	8	census-b1.7.3-entities-biome-spawns	0330a31f4e9ae55e31fe47ec55491d501176ac0566bad77f82dae1d1bc87e407
+Forest	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	c8f3cb76a293733828989f2470d31f34bc78009d239e3e3f35022f30aa4d3fc0
+Savanna	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	bb79eb35f15ae462e8238c3796054e91512fb861a367cb0775eb67868621d7dd
+Savanna	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	b13c04bbcf7562515af42ccd3e57ae223b64c333eac7464fee667b012634287a
+Savanna	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	66aa023bdb8d86f37301e1c487a2f15ec309de35110b04423a4f2467a221d21a
+Savanna	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	81fb2f72b7bb963bbe7ae61bbdd3ba3248fa0dd3f3cfdb24d4607dc2c8cde32d
+Savanna	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	4c49a93793b414b8b1c687110df1166dadd0d648907ab24c2edfcdac37981820
+Savanna	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	b3d7c83b2777c36905e67541ec754745e40ef1fa110c7ea34a267db81c3ab717
+Savanna	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	6c4226cd8c54a271daa718af5a18be55add68b2961ad3f4f9f1bc9ce165fecd5
+Savanna	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	70c01317fa8a4921fac2eceb057c794dfb576dcc45900a4330aee15f2fe85c7d
+Savanna	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	c52c7a869d685a3f0d09ef1cb84c53aafb539cc23f9491b89048c9d2fbe220e7
+Savanna	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	fde1aa86301c5a6ae8c504d1a038dd045944cb89165c912a712cc4083b67067e
+Shrubland	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	edc4e172ec1d57141b2149ab44e8cf5d8d178ee73ca83e61bab6cd2d86efa6e8
+Shrubland	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	027151895d90d4c8c8f281382aa6e9647ed43405d304424ee898501a21946c2f
+Shrubland	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	42516fccf17413d7150f1e638202322c3fd4d1526a2bffe9c51fbf130d6e4823
+Shrubland	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	28c86e4ac7122df8447c6c6d614828b40ad8cdc457da9027694b06b0d36f1401
+Shrubland	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	e857233d9f18b5851b3bcf8ac666d333bafdd8b2a1ab2a15c10c271964944657
+Shrubland	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	fc5a5d4fc88d50882d3555743183b81e41ed761b47fb929e6130d41977beaccc
+Shrubland	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	6e5ea5d648db129644c81e525d5b7f3e376511399e3849a9caa3cc5e9fab5c3a
+Shrubland	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	40b195aa5252b3e98e7d094290b8a0bb25ec23721c81b6c8245367f7f16c7008
+Shrubland	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	33bfa4ddfb416236a66453d0719ec8ed064b48857e1eaaaa21125369c7e332f6
+Shrubland	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	acbd442b94f583f8c4be887bd2352b5e9ab3ecdeaf45f02cf0e3ce1b6b59a861
+Taiga	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	a2bc629078de10899ce70089d754e9cc1078b075d688df8acbd37ff4d13772f9
+Taiga	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	cae6cfde7332be2831346332f729d5bbf826b70f38f23df3f62e2cb7c881b259
+Taiga	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	28f8f9cf5a3bd14b133c0311432229d5a5e5870d64f563961be898841e9eabe8
+Taiga	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	089e8094a11b6574a8c7244b39e0f0099de17ccfe0a5ca1d52081f58e177ad55
+Taiga	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	7080bdf33b88a04d01e8d87974bebfda2631196f38e482195bc232ab5422b737
+Taiga	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	0a246002d9ae8a678ba1977bffd19c91ab62039634eeb155ec5f0d8d6cbcee6e
+Taiga	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	a9e1dde8967a09a456b686736039c771fa752ac72308bf51ae6eb0a11042c06b
+Taiga	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	3c84a8993f4c881391f266d60deb18048dddd738c844ac2217660ce86ff5c10a
+Taiga	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	c06d83f3a6f6dc64182135a90ecf9fc9a46f13bb5efd0a720ca3e4ca43993e7b
+Taiga	creature	15	air	b1.7.3:entity/095	95	Wolf	2	8	census-b1.7.3-entities-biome-spawns	da366d32d0be1a5e092fa6aa0a33fa315849a8a2b57310ee1a025a7ff7ed0051
+Taiga	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	2e28fa92ba4719f1b348a18517098276bcbefba09e492bb72481337fb641d986
+Desert	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	3a9f5bc7ed609495cacd691c1a7f8427ea2410f94b9792ac659d58f6e956dff4
+Desert	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	b3802f2ad1a870f652611af6f0c8a066ba5117d44191c3c02ad3b4a948e55e13
+Desert	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	387ff875b1922a9bed8cf7d6417cbe4462346b938fb5dd8fc71c6516a525900a
+Desert	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	95bf6894a3610bbadd423542e9a14ae7b75ca570f366664637cfa66cf2777aed
+Desert	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	3a54898434d2f6fd3521e99444b22ec005a9a3c3c1c746247cf3a37708c47dd6
+Desert	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	51708e4a26a1d5181ff012a36ce374e652182332f8288adba7bde1e6c126aca3
+Desert	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	a3fe5691d41fd629ec29efa167139c6f8a9ae3a03179ddd157b707df63172d98
+Desert	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	5470171e95207b324c6ea7384e331050ae82af4bdb1cd6aab1a103fb69c1351b
+Desert	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	ba1350c5fb86c4e8baa7b63e3d0e6f6ebeeb5162fe71f7f6c739765810420d91
+Desert	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	cff081257e70e4c7e8de997417f9f16eaeb9a64173c85036ba344c449fef9982
+Plains	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	29dc45c888aa6875efcce3d8812cc555f47765de891443ed2819e0aebdd0d002
+Plains	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	2ea06d6586280d8c6a389bc123aa2b316755b6aa14f19424ca5bc5085cd22f38
+Plains	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	58d231ebb5027d88322cec780db2ab8c43b0cab89bfb7184ab7104573e3c4686
+Plains	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	ffdb289edb17a2652e77572205fa5a6d5d2e15a477c8fdf1f00783de545f0ecd
+Plains	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	d1db95058ec4adae5b351a56189c163d1afdf3a55ad6dee3974a23febb0b0159
+Plains	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	65e7254093dd20b1711c94b3110d1bb936f437e3f1f4d360c4430cd611ce6682
+Plains	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	e6cfd368cbdc2d5ac8e0f333764d5385b40ae8375a871032735dfecd84851c97
+Plains	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	9811acd56f0ec120635b8d9bd4b83437a01f1a4d4ff756f4bec7d406890ed23c
+Plains	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	0e423454d58f961943895c04c29c805144a4b73a4c500c547b802ac4d0a7bd49
+Plains	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	21c8e98be2e8a415f543d33b139e8238e9eabb70c5061fba384b48fa8786d3c6
+Ice Desert	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	1b71ef179181fbb4f2a00e371fbd46bd1f30a3cf4557b6460b0aca5b25c4d785
+Ice Desert	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	af395584f1c0b7352ec6a6a878ddcc5ac87383a42c535501a0d4cb2401d0effe
+Ice Desert	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	680af9766a23f813ec4d10b93d0441f953136bcc40a793fe1dc4a28d9ab55900
+Ice Desert	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	ee394cb3940481dde4947ec1b3f8c9530f31cc792eec18dd1e97136f0bf56e0f
+Ice Desert	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	9b66caed9368e0fcdbfe8941d874f604cced12d13167d56832358bd99d31aaf4
+Ice Desert	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	5b50b27971ce2c1bbc09acb70115da5142c107130a12c44b7ed1262148865631
+Ice Desert	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	a0b57fdc9c5f7c1b2284251f604c2da3c5319ce76d4f0dc4f724b912ad49463a
+Ice Desert	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	b57bd45c58a4f2e5083cdfeac54145d02544f3475b8ed55c003a4a6d6b34ec45
+Ice Desert	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	ae870f35121428190e5e8ecf46cadbb6ddf24386b355f836093e49ae1abbc525
+Ice Desert	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	b50c6ee580159e65a574ad3daffae1ab13cb17efee546b258c2b74bcc9a45b78
+Tundra	monster	70	air	b1.7.3:entity/052	52	Spider	10	4	census-b1.7.3-entities-biome-spawns	79ea7cbe5d3ee61b196c8e72e2aa8b646db83e3cc5f262db53e1a27cb1e10a30
+Tundra	monster	70	air	b1.7.3:entity/054	54	Zombie	10	4	census-b1.7.3-entities-biome-spawns	82098d7229ba0164a10807402d33540980b243c117216a069c332d5c1d92c94b
+Tundra	monster	70	air	b1.7.3:entity/051	51	Skeleton	10	4	census-b1.7.3-entities-biome-spawns	54a087db8139e2d4186557ef0739af8738c98d5f8b39a1900b6f5f60eee5ada8
+Tundra	monster	70	air	b1.7.3:entity/050	50	Creeper	10	4	census-b1.7.3-entities-biome-spawns	9dd4ed902e64bf90f8397faedd1eb53acac63c8634674f5e73cfc507b816b63f
+Tundra	monster	70	air	b1.7.3:entity/055	55	Slime	10	4	census-b1.7.3-entities-biome-spawns	90d0d068f1a9141e17f7641ba4894d41d7c1e34a69dcd3218b7b213b1aeec70c
+Tundra	creature	15	air	b1.7.3:entity/091	91	Sheep	12	4	census-b1.7.3-entities-biome-spawns	d623aafe8e09573dc3ae6260a4e35f458cd8c7318c5c1c2dc42c6c79c7226708
+Tundra	creature	15	air	b1.7.3:entity/090	90	Pig	10	4	census-b1.7.3-entities-biome-spawns	78aeddf4cc1d82e1980b51479bcdd3fc847a869f62bbcfd887aac00691bb38ad
+Tundra	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	5dfa29f08b8a20ed200bba0053615603905d0a1c1a348ac6d95efe1c316dbc0a
+Tundra	creature	15	air	b1.7.3:entity/092	92	Cow	8	4	census-b1.7.3-entities-biome-spawns	81d0bf4f20d3e55e63abc9dff4c792c8041fbcfa645b4a381a4abdae19c73801
+Tundra	waterCreature	5	water	b1.7.3:entity/094	94	Squid	10	4	census-b1.7.3-entities-biome-spawns	dad59b497d084c48da47c429f737df5a19e947045da5e60a1dc9e1e31ef136f9
+Hell	monster	70	air	b1.7.3:entity/056	56	Ghast	10	1	census-b1.7.3-entities-biome-spawns	ba7589194a12f507a404a9b60d2cb5843ce6e9fe7a22a2bdd06c9bde681d9c3d
+Hell	monster	70	air	b1.7.3:entity/057	57	PigZombie	10	4	census-b1.7.3-entities-biome-spawns	e4372e8dd127fa447960efc50ac7a72d3bbb572e5a9e0b5ff16659c6ddef4e58
+Sky	creature	15	air	b1.7.3:entity/093	93	Chicken	10	4	census-b1.7.3-entities-biome-spawns	5a706d340d05f19764e7eb9dd0e99405d7296b962e38bd6c55a408f03ae684d8
