@@ -1,0 +1,19 @@
+stage.01_login_spawn dim=0 health=20 food=14 pos=(8.500,70.000,8.500) chunks49=49 inv=[0=284:1:0,1=4:8:0,2=17:4:0,3=272:1:0,4=259:1:0,5=297:1:0,6=373:1:8194,7=335:1:0]
+stage.02_walk pos=(9.573,70.000,8.500) onGround=true
+stage.03_dig block_10_70_8=0 shovelDmg=1
+stage.04_pickup pos=(10.443,70.000,8.500) dirtCount=1 inv=[0=284:1:1,1=4:8:0,2=17:4:0,3=272:1:0,4=259:1:0,5=297:1:0,6=373:1:8194,7=335:1:0,8=3:1:0]
+stage.05_place block_12_70_8=4 cobbleLeft=7
+stage.06_inv_craft_2x2 inv=[0=284:1:1,1=4:7:0,2=17:3:0,3=272:1:0,4=259:1:0,5=297:1:0,6=373:1:8194,7=335:1:0,8=3:1:0,9=5:4:0]
+stage.07_workbench_craft inv=[0=284:1:1,1=4:7:0,2=17:3:0,3=272:1:0,4=259:1:0,5=297:1:0,6=373:1:8194,7=335:1:0,8=3:1:0,9=5:2:0,10=280:4:0]
+stage.08_chat received=true
+stage.09_mob_hit pigAlive=true swordDmg=1
+stage.10_villager_check profession=0 windowOpened=false
+stage.11_xp_pickup level=4 total=60
+stage.12_enchant levelAfter=2 enchanted=true
+stage.13_eat_hunger food=19 sat=6.0
+stage.14_potion afterDrink=1 afterMilk=0 bucketId=325
+stage.15_portal_lit block_4_70_8=90
+stage.16_death health=-980
+stage.17_respawn dim=0 health=20 pos=(6.500,70.000,3.500)
+stage.18_nether dim=-1 health=20 pos=(0.500,64.000,1.000) chunks49=49
+stage.19_logout clean=true headless=true
