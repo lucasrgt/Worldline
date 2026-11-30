@@ -106,9 +106,12 @@ Smoke IDs:
 
 These protocol scenarios watched pure block physics through a client: no packet, window or
 session behavior was under test, and several waited on random ticks with fixed poll caps that
-the official server misses now and then. Random ticks pick cells with the `distHashCounter` LCG,
-which the official world starts from an unseeded `Random`; `m179` missed hydration after 10,700
-polls, where a uniform pick of 80 cells per chunk tick would fail less than once in 10^9. The lockstep case `block-physics`
+the official server misses now and then. The farmland ones could never pass over the wire:
+`Block.requiresSelfNotify[60]` is false in b1.7.3, so the official server sends no Packet53 when
+farmland hydrates from 60:0 to 60:7 (the region file shows it). `m179` missed hydration after
+10,700 polls for that reason. Lazuli passes `m156`, so it sends a BlockChange vanilla does not;
+a protocol scenario that checks for the absent Packet53 (and sees 60:7 only on a chunk resend)
+would expose that divergence and is still to be written. The lockstep case `block-physics`
 (`tools/harness/lockstep/evidence/block-physics.script`, seeded `Random`) records the same
 properties tick by tick on the official and mapped servers. Their last sources are in Git
 history before the commit that removed them.
