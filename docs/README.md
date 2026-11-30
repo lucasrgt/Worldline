@@ -20,6 +20,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Evidence manifest and PIN format](reference/evidence.md)
 - [Oracle interface](reference/oracle-interface.md)
 - [Gate CLI](reference/gate.md)
+- [TestKit 2.0](reference/testkit.md): scenario API, plain-text format, twin runner, and external diffing
 - [External-server conformance](reference/external-conformance.md)
 - [Server lockstep](SERVER_LOCKSTEP.md): `lockstep-script 1` and `lockstep-trace 1`
 - [Client lockstep](CLIENT_LOCKSTEP.md): `client-script` and `client-trace`, the client-simulation recorder

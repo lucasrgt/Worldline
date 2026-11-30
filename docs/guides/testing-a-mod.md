@@ -7,11 +7,14 @@ since: 2.0
 
 # Testing a mod with TestKit
 
-TestKit is the scenario API over the oracle. A scenario describes a fixture, actions and
-observations once; a provider runs it against the official JAR (with the mod on its real loader)
-or against Lazuli through its bridge, and TestKit compares the observations.
+TestKit is the scenario API over the oracle. See [TestKit 2.0](../reference/testkit.md) for the
+Java 8 scenario builder, `worldline-scenario 2` plain-text format, twin runner, and external
+candidate diffing. A scenario describes a fixture, actions and observations once; a runner executes
+it against the official JAR (with the mod on its real loader) or an external candidate, and TestKit
+reports the first divergent tick, chunk, frame, file, or packet.
 
-- Examples: `testkit/examples/`, with a ready `worldline-test.properties`.
+- Examples: `testkit/examples/` (`vanilla-redstone-clock/`, `worldgen-seed-check/`,
+  `probe-mod-scenario/`, plus legacy 1.x specs with `worldline-test.properties`).
 - Gradle: the plugin in `testkit/gradle-plugin/` acquires the oracle, verifies its hashes and runs
   the specs.
 - Providers: `b173-client`, `b173-server`, `modloader-b1.7.3`, `forge-b1.7.3` and `stationapi`.
