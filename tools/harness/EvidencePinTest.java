@@ -91,10 +91,14 @@ public final class EvidencePinTest {
                 "vanilla/protocol.title=b1.7.3 protocol",
                 "vanilla/protocol.pin=evidence/b1.7.3/vanilla/protocol/PIN",
                 "vanilla/protocol.evidence=evidence/b1.7.3/vanilla/protocol/suite.tsv",
+                "vanilla/protocol.producers=smokes/",
+                "vanilla/protocol.qualify=--qualify protocol",
                 "1.2.5.entries=vanilla/protocol",
                 "1.2.5/vanilla/protocol.title=1.2.5 protocol",
                 "1.2.5/vanilla/protocol.pin=" + pin125Path,
-                "1.2.5/vanilla/protocol.evidence=evidence/1.2.5/vanilla/protocol/suite.tsv") + "\n";
+                "1.2.5/vanilla/protocol.evidence=evidence/1.2.5/vanilla/protocol/suite.tsv",
+                "1.2.5/vanilla/protocol.producers=smokes/",
+                "1.2.5/vanilla/protocol.qualify=--qualify protocol") + "\n";
         write(root, "evidence/manifest.properties", manifest);
     }
 
