@@ -13,7 +13,7 @@ domain has its own evidence, one PIN per game version and variant, and the same 
 | Domain | What it proves | Evidence today |
 | --- | --- | --- |
 | `server-simulation` | The dedicated server's world simulation, tick by tick | Lockstep cases `world-only` and `generated-inputs` |
-| `client-simulation` | The client's tick, physics and movement | The controlled client tick and its movement trace |
+| `client-simulation` | The client's tick, physics and movement | The controlled client tick and its movement trace; 18 client lockstep cases |
 | `protocol` | The Protocol 14 dedicated-server behavior seen by a client | `suite.tsv`: 587 frozen server scenarios |
 | `worldgen` | Chunk generation, population and lighting | Per-chunk digests for six seeds, Overworld and Nether |
 | `saves` | Region files, level and player data, NBT schemas | Four save cases with digests and schemas |
