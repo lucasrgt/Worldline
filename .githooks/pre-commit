@@ -1,0 +1,3 @@
+#!/bin/sh
+# Checks the staged change size before a commit.
+exec java tools/harness/Gate.java --pre-commit

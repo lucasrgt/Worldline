@@ -1,0 +1,3 @@
+#!/bin/sh
+# Checks the commit subject, size and trailers.
+exec java tools/harness/Gate.java --commit-msg "$1"

@@ -40,7 +40,9 @@ public final class Gate {
         }
     }
 
-    private void execute(String[] arguments) throws Exception { validate(arguments);
+    private void execute(String[] arguments) throws Exception {
+        if (hook(arguments)) return;
+        validate(arguments);
         boolean external = arguments.length == 2 && "--external-conformance".equals(arguments[0]);
         if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null && !external)
             throw new IllegalStateException("WORLDLINE_EXTERNAL_SERVER is only allowed for --external-conformance");
@@ -72,6 +74,25 @@ public final class Gate {
     private void executeInside(String[] arguments) throws Exception {
         Path classes = compileHarness(); int exit = launchVerify(classes, arguments, false);
         if (exit != 0) System.exit(exit);
+    }
+
+    /** {@code install-hooks}, and the {@code --commit-msg FILE} and {@code --pre-commit} hook entries. */
+    private boolean hook(String[] arguments) throws Exception {
+        if (Arrays.equals(arguments, new String[] {"install-hooks"})) {
+            run(List.of("git", "config", "core.hooksPath", ".githooks"), root, 30);
+            System.out.println("git hooks installed from .githooks/"); return true;
+        }
+        List<String> command;
+        if (arguments.length == 2 && "--commit-msg".equals(arguments[0]))
+            command = List.of("message", Path.of(arguments[1]).toAbsolutePath().toString());
+        else if (Arrays.equals(arguments, new String[] {"--pre-commit"})) command = List.of("staged");
+        else return false;
+        List<String> process = new ArrayList<>(List.of(javaTool("java"), "-cp", compileHarness().toString(),
+                "CommitPolicy"));
+        process.addAll(command);
+        int exit = waitFor(new ProcessBuilder(process).directory(root.toFile()).inheritIO().start(), 120);
+        if (exit != 0) System.exit(exit);
+        return true;
     }
 
     private static void validate(String[] arguments) {
