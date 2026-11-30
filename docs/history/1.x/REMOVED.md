@@ -97,3 +97,7 @@ Smoke IDs:
 - `m97-page-capacity-one-thrash`
 - `m98-zero-capacity-floor`
 - `m99-rebuild-budget-fallback`
+
+## Tooling orphans
+
+- `m19-html`: HTML report cycle with no consumer; removed with `tools/smoke/HtmlCycle.java`.
