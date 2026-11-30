@@ -2,7 +2,7 @@ import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 gradle.projectsEvaluated {
-    if (gradle.rootProject.name != 'worldline-stationapi-probe') return
+    if (gradle.rootProject.name != 'worldline-probe-stationapi') return
     def project = gradle.rootProject
     def smoke = new File(project.property('worldlineDriverRoot').toString()).canonicalFile
     def minecraft = project.configurations.minecraft.dependencies as List
@@ -48,9 +48,27 @@ gradle.projectsEvaluated {
     if (task.class.name != 'net.fabricmc.loom.task.RunGameTask_Decorated'
             || task.mainClass.getOrNull() != 'net.fabricmc.devlaunchinjector.Main')
         throw new GradleException('StationAPI runClient task identity drifted')
+    def runDir = new File(project.property('worldlineRunDir').toString()).canonicalFile
+    runDir.mkdirs()
+    task.workingDir = runDir
+    def glClasses = new File(project.property('worldlineGlClasses').toString()).canonicalFile
+    def glLib = new File(project.property('worldlineGlLib').toString()).canonicalFile
+    def bootstrapJar = new File(project.property('worldlineBootstrapJar').toString()).canonicalFile
+    def agentJar = new File(project.property('worldlineAgentJar').toString()).canonicalFile
+    def filtered = task.classpath.filter { file ->
+        def name = file.name.toLowerCase(Locale.ROOT)
+        !(name.startsWith('lwjgl-') || name.startsWith('lwjgl_util-') || name.startsWith('lwjgl-platform-'))
+    }
+    task.classpath = project.files(glClasses) + filtered
     def profilerOutput = new File(worldline, '.worldline/smokes/m620-stationapi-testkit-driver/'
             + 'profiler-' + project.property('worldlineSession') + '.wlpr')
     task.jvmArgs([
+        '-Djava.awt.headless=true',
+        '--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED',
+        '--add-exports=java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED',
+        '-Dworldline.stationapi.glLib=' + glLib.absolutePath,
+        '-Dworldline.stationapi.bootstrapJar=' + bootstrapJar.absolutePath,
+        '-javaagent:' + agentJar.absolutePath,
         '-Dworldline.stationapi.enabled=true',
         '-Dworldline.stationapi.controlPort=' + project.property('worldlineControlPort'),
         '-Dworldline.stationapi.serverPort=' + project.property('worldlineServerPort'),
@@ -60,6 +78,6 @@ gradle.projectsEvaluated {
         '-Dworldline.profiler.capacity=2048',
         '-Dworldline.profiler.scenario=m620-testkit-driver',
         '-Dworldline.profiler.output=' + profilerOutput,
-        '-Xms512m', '-Xmx1G'
+        '-Xms256m', '-Xmx1g'
     ] as List)
 }

@@ -24,10 +24,13 @@ and available JVM signals. Closing the control session must seal one nonempty,
 checksummed WLPR artifact for each fresh client process.
 
 The official client artifact resolved by the pinned StationAPI Gradle project
-must have SHA-256
+(`mods/probes/stationapi`, probe JAR SHA-256
+`811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a`) must have SHA-256
 `af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c`.
 The official server must have SHA-256
 `033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d`.
+Each StationAPI client boots headlessly on Mesa EGL surfaceless llvmpipe with zero windows
+and inline deterministic resource/tag reloads on the main/init thread.
 M620 does not claim singleplayer loading, block or inventory mutation, GUI
 control, server-side StationAPI APIs, performance, or general StationAPI
 equivalence.
