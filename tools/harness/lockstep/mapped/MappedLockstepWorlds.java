@@ -44,7 +44,7 @@ final class MappedLockstepWorlds {
     world = new WorldServer(server, new SaveOldDir(directory, "world", true), "world", 0, script.seed);
     server.worldMngr[0] = world;
     world.addWorldAccess(new WorldManager(server, world));
-    world.difficultySetting = script.mobs ? 1 : 0;
+    world.difficultySetting = script.difficulty;
     world.setAllowedSpawnTypes(script.mobs, script.mobs);
     server.configManager.setPlayerManager(server.worldMngr);
   }
@@ -86,7 +86,7 @@ final class MappedLockstepWorlds {
           : new WorldServerMulti(server, save, level, -1, seed, server.worldMngr[0]);
       server.worldMngr[index].addWorldAccess(new WorldManager(server, server.worldMngr[index]));
       boolean monsters = server.propertyManagerObj.getBooleanProperty("spawn-monsters", true);
-      server.worldMngr[index].difficultySetting = monsters ? 1 : 0;
+      server.worldMngr[index].difficultySetting = script.hasDifficulty ? script.difficulty : (monsters ? 1 : 0);
       server.worldMngr[index].setAllowedSpawnTypes(monsters, server.spawnPeacefulMobs);
       server.configManager.setPlayerManager(server.worldMngr);
     }
@@ -117,6 +117,29 @@ final class MappedLockstepWorlds {
     world.chunkProviderServer.loadChunk(chunkX, chunkZ);
     while (world.func_6156_d()) {
     }
+  }
+
+  boolean saveChunks() {
+    world.saveWorld(true, null);
+    return true;
+  }
+
+  boolean unloadChunk(int chunkX, int chunkZ) {
+    if (!world.chunkProviderServer.chunkExists(chunkX, chunkZ))
+      return false;
+    world.chunkProviderServer.func_374_c(chunkX, chunkZ);
+    ChunkCoordinates spawn = world.getSpawnPoint();
+    int dx = chunkX * 16 + 8 - spawn.posX, dz = chunkZ * 16 + 8 - spawn.posZ;
+    return dx < -128 || dx > 128 || dz < -128 || dz > 128;
+  }
+
+  boolean loadChunk(int chunkX, int chunkZ) {
+    if (world.chunkProviderServer.chunkExists(chunkX, chunkZ))
+      return false;
+    world.chunkProviderServer.loadChunk(chunkX, chunkZ);
+    while (world.func_6156_d()) {
+    }
+    return world.chunkProviderServer.chunkExists(chunkX, chunkZ);
   }
 
   int[] spawn() {

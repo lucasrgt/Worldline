@@ -29,6 +29,21 @@ final class MappedLockstepGame implements LockstepGame {
   }
 
   @Override
+  public boolean saveChunks() {
+    return worlds.saveChunks();
+  }
+
+  @Override
+  public boolean unloadChunk(int chunkX, int chunkZ) {
+    return worlds.unloadChunk(chunkX, chunkZ);
+  }
+
+  @Override
+  public boolean loadChunk(int chunkX, int chunkZ) {
+    return worlds.loadChunk(chunkX, chunkZ);
+  }
+
+  @Override
   public int[] spawn() {
     return worlds.spawn();
   }

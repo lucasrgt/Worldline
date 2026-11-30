@@ -20,7 +20,7 @@ final class LockstepScript {
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
   final long netherRandSeed, netherDistSeed, endRandSeed, endDistSeed;
   final int preload, ticks, digestEvery, gamemode, difficulty;
-  final boolean mobs, anchored, nether, end, pvp, structures, modded;
+  final boolean mobs, anchored, nether, end, pvp, structures, modded, hasDifficulty;
   final String levelType;
   /** Initial world info of both worlds, as a level.dat would carry it; null when absent. */
   final long[] time, rain, thunder;
@@ -85,16 +85,17 @@ final class LockstepScript {
           "level-type must be default, flat or default_1_1: " + levelType);
       gamemode = Integer.parseInt(header.getOrDefault("gamemode", "0"));
       require(gamemode == 0 || gamemode == 1, "gamemode must be 0 or 1");
-      difficulty = Integer.parseInt(header.getOrDefault("difficulty", mobs ? "1" : "0"));
-      require(difficulty >= 0 && difficulty <= 3, "difficulty must be 0..3");
     } else {
       endRandSeed = endDistSeed = 0L;
       end = false;
       structures = true;
       levelType = "default";
       gamemode = 0;
-      difficulty = mobs ? 1 : 0;
     }
+    String difficultyRaw = header.get("difficulty");
+    hasDifficulty = difficultyRaw != null;
+    difficulty = hasDifficulty ? Integer.parseInt(difficultyRaw) : (mobs ? 1 : 0);
+    require(difficulty >= 0 && difficulty <= 3, "difficulty must be 0..3");
     modded = version == 3 || version >= 4 && !loaders.isEmpty();
     modSeed = modded ? Long.valueOf(Long.parseLong(required(header, "mod-seed"))) : null;
     modConfig = modded ? required(header, "mod-config") : null;
@@ -112,8 +113,10 @@ final class LockstepScript {
     require(ticks >= 0 && digestEvery > 0, "ticks and digest-every are out of range");
   }
 
-  private static final java.util.Set<String> V1_KEYS = java.util.Set.of("seed", "rand-seed", "dist-seed",
-      "math-seed", "entity-seed", "container-seed", "mobs", "preload", "anchor", "ticks", "digest-every");
+  private static final java.util.Set<String> V1_KEYS = Collections.unmodifiableSet(
+      new java.util.HashSet<String>(java.util.Arrays.asList("seed", "rand-seed", "dist-seed",
+          "math-seed", "entity-seed", "container-seed", "mobs", "preload", "anchor", "ticks",
+          "digest-every", "difficulty")));
 
   static LockstepScript parse(String text) {
     String[] lines = text.split("\n");

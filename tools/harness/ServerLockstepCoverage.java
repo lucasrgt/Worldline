@@ -35,8 +35,7 @@ final class ServerLockstepCoverage {
 
   static List<String> policyLines(Path root) throws IOException {
     Path agent = agentJar(root);
-    Path abs = agent.toAbsolutePath().normalize(), real = agent.toRealPath();
-    return abs.equals(real) ? List.of("own " + abs) : List.of("own " + abs, "own " + real);
+    return java.util.Collections.singletonList("own " + agent.toRealPath());
   }
 
   static Path agentJar(Path root) {

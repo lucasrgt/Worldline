@@ -33,11 +33,22 @@ final class LockstepWorldInputs {
     int[] origin = dimension == 0 ? spawn : dimension == -1 ? netherSpawn : endSpawn;
     game.select(dimension);
     try {
-      int x = origin[0] + Integer.parseInt(op[1]), z = origin[2] + Integer.parseInt(op[3]);
-      int y = op[2].startsWith("~") ? game.height(x, z) + Integer.parseInt(op[2].substring(1))
-          : Integer.parseInt(op[2]);
       String suffix = dimension == 0 ? "" : " dim=" + dimension;
-      String line = world(op, x, y, z, dimension);
+      String line;
+      if (op[0].equals("chunk-save")) {
+        LockstepScript.require(op.length == 1, "chunk-save takes no coordinates");
+        line = echo("chunk-save", game.saveChunks());
+      } else if (op[0].equals("chunk-unload") || op[0].equals("chunk-load")) {
+        LockstepScript.require(op.length == 3, op[0] + " needs dx dz");
+        int cx = (origin[0] + i(op[1])) >> 4, cz = (origin[2] + i(op[2])) >> 4;
+        boolean ok = op[0].equals("chunk-unload") ? game.unloadChunk(cx, cz) : game.loadChunk(cx, cz);
+        line = echo(op[0] + " " + cx + " " + cz, ok);
+      } else {
+        int x = origin[0] + Integer.parseInt(op[1]), z = origin[2] + Integer.parseInt(op[3]);
+        int y = op[2].startsWith("~") ? game.height(x, z) + Integer.parseInt(op[2].substring(1))
+            : Integer.parseInt(op[2]);
+        line = world(op, x, y, z, dimension);
+      }
       return line.substring(0, line.length() - 2) + suffix + line.substring(line.length() - 2);
     } finally {
       game.select(0);
