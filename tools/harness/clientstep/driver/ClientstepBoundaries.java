@@ -263,19 +263,47 @@ final class ClientstepBoundaries {
     }
   }
 
-  /** StatFileWriter with vanilla in-memory counters and achievements but no files or syncher. */
+  /**
+   * StatFileWriter with vanilla in-memory counters and achievements. Below {@code trace 5} it has no
+   * files and no syncher; with {@code trace 5} ClientstepStatsFile gives it the vanilla StatsSyncher
+   * and every counter change and locked achievement answer is reported to ClientstepStats.
+   */
   static final class Stats extends StatFileWriter {
+    private ClientstepStats observer;
+
     private Stats() {
       super(null, (File) null);
     }
 
-    static Stats create() {
+    static Stats create(ClientstepStats observer, Session session) {
       Stats stats = ClientstepReflect.allocate(Stats.class);
       ClientstepReflect.set(stats, StatFileWriter.class, "@f:net/minecraft/src/StatFileWriter:field_25101_b",
           new HashMap<Object, Object>());
       ClientstepReflect.set(stats, StatFileWriter.class, "@f:net/minecraft/src/StatFileWriter:field_25102_a",
           new HashMap<Object, Object>());
+      if (observer != null)
+        observer.file.attach(stats, session);
+      stats.observer = observer;
       return stats;
+    }
+
+    @Override
+    public void readStat(StatBase stat, int amount) {
+      if (observer == null) {
+        super.readStat(stat, amount);
+        return;
+      }
+      int old = writeStat(stat);
+      super.readStat(stat, amount);
+      observer.changed(stat, old, writeStat(stat));
+    }
+
+    @Override
+    public boolean hasAchievementUnlocked(Achievement achievement) {
+      boolean unlocked = super.hasAchievementUnlocked(achievement);
+      if (observer != null)
+        observer.queried(achievement, unlocked);
+      return unlocked;
     }
 
     @Override
@@ -284,10 +312,14 @@ final class ClientstepBoundaries {
 
     @Override
     public void syncStats() {
+      if (observer != null)
+        super.syncStats();
     }
 
     @Override
     public void func_27178_d() {
+      if (observer != null)
+        observer.file.periodic(this);
     }
   }
 

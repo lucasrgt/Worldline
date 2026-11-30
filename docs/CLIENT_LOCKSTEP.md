@@ -84,7 +84,9 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepFeel.java` | `client-trace 2` feel observations and `EffectRenderer` spy |
 | `driver/ClientstepAnim.java` | `client-trace 3` per-entity animation state writer |
 | `driver/ClientstepPerception.java` | `client-trace 4` sound, particle and note-block events with their sources |
-| `driver/ClientstepObserver.java` | The `client-trace 1` to `client-trace 4` writer |
+| `driver/ClientstepStats.java` | `client-trace 5` stat counter changes, achievement unlocks and refused triggers |
+| `driver/ClientstepStatsFile.java` | `client-trace 5` stats files: the vanilla `StatsSyncher`, written and recorded |
+| `driver/ClientstepObserver.java` | The `client-trace 1` to `client-trace 5` writer |
 | `driver/ClientstepChunks.java` | Chunk, block and digest lines of the trace |
 | `driver/ClientstepRandom.java`, `ClientstepClock.java` | Seeded generators and the virtual clock |
 | `headless/org/lwjgl/**` | Worldline's LWJGL stand-ins (no natives, no window) |
@@ -126,7 +128,7 @@ It skips the display, GL state, `Keyboard/Mouse/Controllers.create`, `loadSoundS
 | `RenderGlobal` | `render frames`: the vanilla object from its own constructor, GL calls go to the stand-in. `render none`: allocated without its constructor, re-render marks are no-ops | `playSound`, `spawnParticle`, `func_28136_a` (aux events), `playRecord`, `obtainEntitySkin`, `updateClouds` are vanilla in both modes; `render none` keeps `Block.leaves.setGraphicsLevel(fancyGraphics)` from `loadRenderers` |
 | `LoadingScreenRenderer` | draws nothing | only draws |
 | `SoundManager` | records the names it is asked to play (with `trace 4`, every call and its source) | vanilla never loads the sound system here, so its play methods return before touching state |
-| `StatFileWriter` | vanilla counters and achievements, no files or syncher thread | `readStat`/`hasAchievementUnlocked` are vanilla |
+| `StatFileWriter` | vanilla counters and achievements, no files or syncher thread; with `trace 5` the vanilla `StatsSyncher` writes the stats files, and its two threads run on the main thread | `readStat`/`hasAchievementUnlocked` are vanilla |
 | `ISaveHandler` (`world flat` only) | vanilla `SaveHandler`, except that missing surface chunks are built flat | dimension -1 is generated normally |
 
 The world is a real singleplayer world in `RUN_DIR/saves/world` (`SaveConverterMcRegion`,
@@ -192,8 +194,9 @@ keys: `seed` (world seed), `world` (`flat` or `generated`), `render` (`frames` o
 render modes), `rand-seed`, `dist-seed`,
 `math-seed`, `entity-seed`, `container-seed`, `display-seed`, `difficulty` (0..3),
 `ticks` (1..5999), `digest-every`, `entity-radius` (blocks around the player whose entities are
-traced). Optional key: `trace` (`1` to `4`, default `1`; `trace 2` opts into `client-trace 2`
-feel observations, `trace 3` adds per-entity animation state, `trace 4` adds perception events). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
+traced). Optional key: `trace` (`1` to `5`, default `1`; `trace 2` opts into `client-trace 2`
+feel observations, `trace 3` adds per-entity animation state, `trace 4` adds perception events,
+`trace 5` adds statistics, achievements and the stats files). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
 loaded and before tick 1. Block coordinates `x y z` are integers relative to the world spawn point
 (`World.getSpawnPoint()`, printed as `origin`).
 
@@ -225,6 +228,8 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `music N` | sets `SoundManager.ticksBeforeMusic` directly |
 | `egg N` | sets `EntityChicken.timeUntilNextEgg` on loaded chickens directly (initial timer is 6000..11999 ticks, above the 5999-tick script cap) |
 | `particle NAME x y z dx dy dz` | `World.spawnParticle` at doubles relative to the spawn point (for `footstep` and `snowshovel`, which no vanilla code spawns) |
+| `rejoin` | with the pause menu open: its "Save and quit to title" button through `GuiScreen.mouseClicked`, then the world selected again as `GuiSelectWorld` does, both before this tick's `runTick` |
+| `statfile` | `trace 5` only: the canonical text of every stats file after this tick |
 
 Attack and use target whatever `EntityRenderer.getMouseOver` finds along the player's look, so
 aiming is done with `look`/`turn` and the trace records the ray result. Riding a minecart or
@@ -431,6 +436,84 @@ dispatches but no Beta 1.7.3 code spawns.
 
 Beta 1.7.3 plays no sound for opening or closing a chest and none for eating; both are in the
 scripts and their trace shows no `s` line for them.
+
+### Statistics and achievements (`client-trace 5`)
+
+Scripts with `trace 5` in their header emit `client-trace 5` (and append `trace=5` to `config`).
+`client-trace 5` keeps every `client-trace 4` line and adds statistics lines after the perception
+lines. Existing `client-trace 1` to `4` scripts and their frozen hashes are unchanged.
+
+- **Counters:** `st TICK ID OLD NEW NAME` for every `StatFileWriter.readStat`, in call order: the
+  stat id, the total before and after, and the translated stat name (which may contain spaces).
+  Every scalar `StatList` counter, the four item families (`stat.mineBlock`, `stat.craftItem`,
+  `stat.useItem`, `stat.breakItem`) and achievements go through it. `stat.playOneMinute` moves
+  every unpaused tick.
+- **Unlocks:** `au TICK ID NAME` after the `st` line of an achievement whose total was 0.
+- **Refused triggers:** `ar TICK ID PARENT SITE`. `EntityPlayerSP.addStat` ignores an achievement
+  whose parent is locked; nothing changes, so the line is read from the calls vanilla makes: a
+  locked answer from `hasAchievementUnlocked` inside `addStat` that is not followed by `readStat`
+  of the same achievement is the parent check. `PARENT` is the achievement asked about. `SITE` is
+  the vanilla method that triggered it, from the call stack: `pickup`
+  (`EntityItem.onCollideWithPlayer`), `craft` (`SlotCrafting.onPickupFromSlot`), `smelt`
+  (`SlotFurnace.onPickupFromSlot`), `kill` (`EntityPlayer.onKillEntity`), `pig` (`EntityPig.fall`)
+  or `rail` (`EntityPlayer.addMountedMovementStat`). `ID` is the child of `PARENT` triggered from
+  that site; for `craft` and `smelt` the one whose item has the `stat.craftItem` stat of the
+  crafted item `ItemStack.onCrafting` has just counted; `?` if no single child fits. A trigger
+  that keeps firing (`onARail` on every tick of a ride past 1000 blocks) writes a line each time.
+- **Stats files:** `sf TICK PATH SIZE SHA256` whenever a file in `RUN_DIR/stats/` changed (`-`
+  once it is gone), and `sfl PATH LINE` lines with its text after a `statfile` op and at
+  shutdown. After the last tick the driver calls `func_27175_b` and `syncStats`, as
+  `Minecraft.shutdownMinecraftApplet` does, and writes `shutdown` before those lines.
+
+The stats file. `StatFileWriter` keeps the stats in `DATA_DIR/stats/` (`Minecraft.getMinecraftDir()`,
+`~/.minecraft` for a real client, the run directory here). `StatsSyncher` names its files after
+the lowercased session name: `stats_<name>_unsent.dat` (this client's counts), `.dat` (the copy a
+stats server would send back, never written in singleplayer) and `.old` and `.tmp` for each.
+`syncStats` writes the whole in-memory map to `_unsent.tmp`, deletes `_unsent.old`, renames
+`_unsent.dat` to `_unsent.old` and `_unsent.tmp` to `_unsent.dat`. It is called from
+`displayGuiScreen` (every screen that opens or closes), `changeWorld` and shutdown. Besides,
+`func_27178_d` (every `runTick`) writes the same file whenever a stat has changed since boot and
+100 ticks have passed since its own last write, or since the syncher was built. The format is
+CRLF-separated text:
+
+```text
+{
+  "user":{
+    "name":"Worldline",
+    "sessionid":"local"
+  },
+  "stats-change":[
+    {"1000":1},
+    {"5242880":1}
+  ],
+  "checksum":"<MD5 hex>"
+}
+```
+
+The checksum is `BigInteger(1, MD5("local" + guid,value,guid,value,...)).toString(16)` (no leading
+zeros) over the entries in file order, where `guid` is the `AchievementMap` GUID of the stat id.
+Vanilla lists the entries in `HashMap` order of `StatBase` identity hashes. No two JVMs agree on
+that order, and the two twins do not either, so the trace never holds the raw bytes: each file is
+read back with the vanilla reader `StatFileWriter.func_27177_a` (which fails the run on a checksum
+mismatch) and written again with the vanilla writer `func_27185_a` with the entries in stat id
+order. `SIZE`, `SHA256` and the `sfl` text are of that canonical file. A reimplementation that
+sorts its entries by stat id must produce those bytes exactly.
+
+The two `StatsSyncher` threads never start: the receive thread the constructor starts (which
+finds no server copy) and the send thread of `func_27178_d` run on the main thread at the point
+vanilla starts them, so the periodic write lands on the tick vanilla schedules it.
+
+#### Statistics scripts
+
+| Script | What it plays |
+| --- | --- |
+| `stat-achievements` | the 15 achievements other than `onARail` in prerequisite order; first refused triggers for `mineWood`, `killCow`, `buildWorkBench`, `buildBetterPickaxe`, `makeBread`, `buildFurnace`, `killEnemy`, `flyPig`, `acquireIron` and `cookFish`; `openInventory` counted twice; crafting in the 2x2 and 3x3 grids, smelting, zombie kills, a pig fall; a `statfile` checkpoint |
+| `stat-rail` | the prerequisites of `onARail`, then a 1010-block minecart ride: refused on every tick past 1000 blocks, then, still seated at the far end, iron is smelted (`acquireIron`) and the cart relaunched (`onARail`) |
+| `stat-counters` | jumps, drops, a placed block, dirt dug by hand, stone dug with a pickaxe that breaks, ladder climbing, a fall, diving, swimming, a boat, a pig killed with a sword, a fish caught, `rejoin` (`leaveGame`, `loadWorld`, `startGame`), a `statfile` checkpoint, death by the player's own arrow (`playerKills`, `deaths`), respawn |
+
+`onARail` needs its own script: `EntityPlayer.addMountedMovementStat` compares the straight-line
+distance from where the ride started (`ChunkCoordinates.getSqDistanceTo` returns the square root)
+with 1000, so the ride is 1000 blocks long.
 
 ## Determinism hazards
 
@@ -725,4 +808,7 @@ through `ClientstepBoundaries.Sound` and `ClientstepFeel.tickMusic`.
   attenuation and stream overlap (music waiting for a record) are outside the trace.
 - Block changes are per-tick differences; a cell changed and restored inside one tick is not
   shown.
+- Statistics are singleplayer: `stat.joinMultiplayer` (`NetClientHandler`) and the stats server
+  exchange (`stats_<name>.dat`) are never reached. The stats file is recorded in stat id order,
+  not in the identity-hash order the client writes.
 - `world flat` replaces only the surface generator; the Nether is generated by vanilla code.

@@ -11,9 +11,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Writes the {@code client-trace 1} to {@code 4} observation of the client after each tick. Chunk
+ * Writes the {@code client-trace 1} to {@code 5} observation of the client after each tick. Chunk
  * and block lines come from ClientstepChunks, feel lines from ClientstepFeel, per-entity animation
- * lines from ClientstepAnim and perception events from ClientstepPerception.
+ * lines from ClientstepAnim, perception events from ClientstepPerception and statistics from
+ * ClientstepStats.
  */
 final class ClientstepObserver implements AutoCloseable {
   private static final Object[][] SCREENS = {{GuiInventory.class, "inventory"},
@@ -29,6 +30,7 @@ final class ClientstepObserver implements AutoCloseable {
   private final ClientstepBoundaries.Recorder recorder;
   private final ClientstepFeel feel;
   private final ClientstepPerception perception;
+  private final ClientstepStats stats;
   private final BufferedWriter out;
   private final ClientstepChunks chunks;
   private String inventory = "";
@@ -37,8 +39,9 @@ final class ClientstepObserver implements AutoCloseable {
 
   ClientstepObserver(net.minecraft.client.Minecraft mc, ClientstepScript script, Path trace,
       ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder,
-      ClientstepFeel feel, ClientstepPerception perception) throws IOException {
+      ClientstepFeel feel, ClientstepPerception perception, ClientstepStats stats) throws IOException {
     this.mc = mc;
+    this.stats = stats;
     this.perception = perception;
     this.script = script;
     this.sound = sound;
@@ -83,6 +86,8 @@ final class ClientstepObserver implements AutoCloseable {
       ClientstepAnim.observe(this, world, player, script.radius);
     if (perception != null)
       perception.observe(this);
+    if (stats != null)
+      stats.observe(this);
     if (tick >= 0 && (tick % script.digestEvery == 0 || tick == script.ticks))
       chunks.digest(tick, this);
   }

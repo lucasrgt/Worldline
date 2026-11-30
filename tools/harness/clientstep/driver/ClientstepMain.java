@@ -51,12 +51,13 @@ public final class ClientstepMain {
   }
 
   private void run(byte[] bytes, Path trace, File directory) throws Exception {
-    ClientstepFeel.Effects effects = ClientstepBoot.boot(mc, script, directory, sound, recorder);
+    ClientstepStats stats = script.trace >= 5 ? new ClientstepStats(directory) : null;
+    ClientstepFeel.Effects effects = ClientstepBoot.boot(mc, script, directory, sound, recorder, stats);
     ClientstepFeel feel = script.trace >= 2 ? new ClientstepFeel(mc, sound, effects) : null;
     ClientstepPerception perception = script.trace >= 4 ? new ClientstepPerception() : null;
     sound.perception = recorder.perception = effects.perception = perception;
     try (ClientstepObserver observer = new ClientstepObserver(mc, script, trace, sound, recorder, feel,
-        perception)) {
+        perception, stats)) {
       observer.line("client-trace " + script.trace);
       observer.line("script " + ClientstepObserver.hex(ClientstepObserver.digest().digest(bytes)));
       observer.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
@@ -69,7 +70,7 @@ public final class ClientstepMain {
       EntityPlayerSP player = mc.thePlayer;
       ChunkCoordinates spawn = mc.theWorld.getSpawnPoint();
       int[] origin = new int[] {spawn.x, spawn.y, spawn.z};
-      ClientstepInputs inputs = new ClientstepInputs(mc, origin);
+      ClientstepInputs inputs = new ClientstepInputs(mc, origin, script, stats);
       observer.line("origin " + origin[0] + " " + origin[1] + " " + origin[2] + " player="
           + player.entityId);
       for (String[] op : script.inputs(0))
@@ -78,6 +79,8 @@ public final class ClientstepMain {
       for (int tick = 1; tick <= script.ticks; tick++) {
         if (perception != null)
           perception.tick(tick);
+        if (stats != null)
+          stats.tick(tick);
         ClientstepClock.advance();
         // Minecraft.run, start of every frame: the AABB and Vec3D pools are recycled
         AxisAlignedBB.clearBoundingBoxPool();
@@ -100,6 +103,8 @@ public final class ClientstepMain {
         for (String line : applied)
           observer.line(line);
       }
+      if (stats != null)
+        stats.file.shutdown(mc, observer, script.ticks);
       threads(observer);
       observer.finish();
     }

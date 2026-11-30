@@ -12,11 +12,15 @@ import org.lwjgl.input.Mouse;
 final class ClientstepInputs {
   private final net.minecraft.client.Minecraft mc;
   private final int[] origin;
+  private final ClientstepScript script;
+  private final ClientstepStats stats;
   private int pointerX, pointerY;
 
-  ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin) {
+  ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin, ClientstepScript script, ClientstepStats stats) {
     this.mc = mc;
     this.origin = origin;
+    this.script = script;
+    this.stats = stats;
   }
 
   String apply(String[] op) {
@@ -148,6 +152,12 @@ final class ClientstepInputs {
             eggs++;
           }
         return echo + " " + eggs;
+      case "rejoin":
+        return echo + " " + rejoin();
+      case "statfile": // client-trace 5: the stats files' text after this tick
+        ClientstepScript.require(stats != null, "statfile needs trace 5");
+        stats.file.requestDump();
+        return echo;
       default:
         throw new IllegalArgumentException("unknown input op: " + op[0]);
     }
@@ -177,6 +187,27 @@ final class ClientstepInputs {
     Slot slot = (Slot) slots.get(index);
     int left = (screen.width - screen.xSize) / 2, top = (screen.height - screen.ySize) / 2;
     return click(left + slot.xDisplayPosition + 8, top + slot.yDisplayPosition + 8, button);
+  }
+
+  /**
+   * The pause menu's "Save and quit to title" button, clicked through GuiScreen.mouseClicked (click
+   * sound, leaveGameStat, changeWorld1(null), GuiMainMenu), then the world selected again as
+   * GuiSelectWorld does. Both halves run before this tick's runTick, so no tick sees a null world.
+   */
+  private String rejoin() {
+    ClientstepScript.require(mc.currentScreen instanceof GuiIngameMenu, "rejoin needs the pause menu");
+    GuiScreen menu = mc.currentScreen;
+    for (Object value : menu.controlList) {
+      GuiButton button = (GuiButton) value;
+      if (button.id == 1) {
+        menu.mouseClicked(button.xPosition + button.width / 2, button.yPosition + button.height / 2, 0);
+        break;
+      }
+    }
+    ClientstepScript.require(mc.theWorld == null && mc.currentScreen instanceof GuiMainMenu,
+        "the pause menu did not quit to the title screen");
+    ClientstepBoot.load(mc, script);
+    return "loaded";
   }
 
   private String button(int id) {
