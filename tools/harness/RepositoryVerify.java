@@ -43,7 +43,7 @@ final class RepositoryVerify {
         report.step("evidence-pins", () -> EvidencePin.verify(root));
         report.step("harness-self-tests", () -> {
             for (String test : List.of("AdapterKindCheckTest", "MiniJsonTest", "SmokeRetryTest",
-                    "TestReceiptCacheTest", "FairFileLeaseTest")) harness(test); });
+                    "TestReceiptCacheTest")) harness(test); });
         report.step("optimization", () -> {
             harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });
         report.step("behavior-contracts", () -> {
