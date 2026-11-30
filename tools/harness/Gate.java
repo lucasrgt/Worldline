@@ -131,7 +131,8 @@ public final class Gate {
     private Path compileHarness() throws Exception {
         Path sourceRoot = root.resolve("tools/harness");
         List<Path> sources = new ArrayList<>();
-        for (Path directory : List.of(sourceRoot, sourceRoot.resolve("pins")))
+        for (Path directory : List.of(sourceRoot, sourceRoot.resolve("pins"),
+                sourceRoot.resolve("subsystems")))
             try (Stream<Path> stream = Files.list(directory)) {
                 stream.filter(path -> path.toString().endsWith(".java")).forEach(sources::add); }
         sources.sort(null);
