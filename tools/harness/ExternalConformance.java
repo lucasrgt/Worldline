@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -24,6 +26,7 @@ public final class ExternalConformance {
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final Path out = root.resolve(".worldline/external-conformance");
   private boolean qualifying;
+  private final Map<String, Path> sharedInputs = new ConcurrentHashMap<>();
 
   public static void main(String[] arguments) {
     try {
@@ -103,8 +106,9 @@ public final class ExternalConformance {
         "jdk=" + System.getProperty("java.runtime.version"), "rows=" + rows,
         "replayed=" + ids.size(), "passed=" + passed, "failed=" + (ids.size() - passed),
         "subset=" + (only.equals(".*") ? "none" : only), "commit=" + commit);
-    Files.write(root.resolve("evidence/b1.7.3/vanilla/protocol/receipt.properties"), receipt,
-        StandardCharsets.UTF_8);
+    if (!"1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")))
+      Files.write(root.resolve("evidence/b1.7.3/vanilla/protocol/receipt.properties"), receipt,
+          StandardCharsets.UTF_8);
     System.out.println("protocol receipt: " + passed + "/" + ids.size() + " replayed rows match");
     return exit;
   }
@@ -160,13 +164,14 @@ public final class ExternalConformance {
     Path build = out.resolve(id);
     DataDrivenSupport.recreate(root, build);
     Path classes = compile(plan, id, build);
+    if ("1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"))) return linkRuntime(plan, id, build, classes);
     Path workspace = build.resolve("run");
     DataDrivenSupport.recreate(root, workspace);
     Properties artifact = new Properties();
     DataDrivenSupport.load(root.resolve(plan.artifact), artifact);
     Path jar = root.resolve(DataDrivenSupport.value(artifact, "local.path")).normalize();
     List<String> command = new ArrayList<>(List.of("java", "-classpath",
-        classpath(products(plan, plan.runtimeProducts), classes), plan.mainClass, jar.toString(),
+        classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)), plan.mainClass, jar.toString(),
         workspace.toString(), Integer.toString(DataDrivenSupport.freePort())));
     for (String key : plan.arguments) command.add(DataDrivenSupport.value(config, key));
     String output = run(command, timeout(config));
@@ -244,23 +249,64 @@ public final class ExternalConformance {
   }
 
 
+  /** Compiles the smoke's own sources against its shared inputs, which {@link #inputs} compiles once. */
   private Path compile(DataDrivenCyclePlan plan, String id, Path build) throws Exception {
     Path output = build.resolve("classes");
     Files.createDirectories(output);
-    List<String> command = new ArrayList<>(Arrays.asList(
-        "javac", "-encoding", "UTF-8", "--release", "8", "-Xlint:all,-options", "-Werror"));
-    String classpath = classpath(products(plan, plan.compileProducts), null);
-    if (!classpath.isEmpty()) command.addAll(List.of("-classpath", classpath));
-    command.addAll(List.of("-d", output.toString()));
-    for (String input : plan.inputs) command.addAll(DataDrivenSupport.javaFiles(root.resolve(input)));
-    command.addAll(DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
-    DataDrivenSupport.capture(root, command);
+    javac(classpath(products(plan, plan.compileProducts), null, inputs(plan)), output,
+        DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
     return output;
   }
 
-  private String classpath(List<String> products, Path classes) {
+  /**
+   * The plan's {@code cycle.inputs} (the adapter and TestKit trees), compiled once per run for each
+   * distinct inputs and products pair and shared by every scenario that names the same pair. A
+   * scenario's sources cannot shadow these classes: javac rejects a duplicate class, so the shared
+   * build yields the same classes the per-scenario build did. The directory names this process, so
+   * two qualify runs never rebuild each other's classes. Null when the plan has no inputs.
+   */
+  private Path inputs(DataDrivenCyclePlan plan) throws Exception {
+    if (plan.inputs.isEmpty()) return null;
+    String key = plan.inputs + "|" + products(plan, plan.compileProducts);
+    synchronized (sharedInputs) {
+      Path cached = sharedInputs.get(key);
+      if (cached != null) return cached;
+      Path output = out.resolve("shared-inputs")
+          .resolve(ProcessHandle.current().pid() + "-" + sharedInputs.size());
+      DataDrivenSupport.recreate(root, output);
+      List<String> files = new ArrayList<>();
+      for (String input : plan.inputs) files.addAll(DataDrivenSupport.javaFiles(root.resolve(input)));
+      javac(classpath(products(plan, plan.compileProducts), null, null), output, files);
+      sharedInputs.put(key, output);
+      return output;
+    }
+  }
+
+  private void javac(String classpath, Path output, List<String> files) throws Exception {
+    List<String> command = new ArrayList<>(Arrays.asList(
+        "javac", "-encoding", "UTF-8", "--release", "8", "-Xlint:all,-options", "-Werror"));
+    if (!classpath.isEmpty()) command.addAll(List.of("-classpath", classpath));
+    command.addAll(List.of("-d", output.toString()));
+    command.addAll(files);
+    DataDrivenSupport.capture(root, command);
+  }
+
+  /** Recompiles the smoke sources against the runtime classpath alone: a missing product fails here. */
+  private String linkRuntime(DataDrivenCyclePlan plan, String id, Path build, Path classes) throws Exception {
+    Path output = build.resolve("runtime-link");
+    Files.createDirectories(output);
+    List<String> command = new ArrayList<>(Arrays.asList("javac", "-encoding", "UTF-8", "--release", "8",
+        "-nowarn", "-classpath", classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)),
+        "-d", output.toString()));
+    command.addAll(DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+    try { DataDrivenSupport.capture(root, command); return ""; }
+    catch (Exception error) { return "runtime classpath: " + oneLine(error.getMessage()); }
+  }
+
+  private String classpath(List<String> products, Path classes, Path inputs) {
     List<String> values = new ArrayList<>();
     if (classes != null) values.add(classes.toString());
+    if (inputs != null) values.add(inputs.toString());
     for (String product : products) values.add(DataDrivenSupport.product(root, product).toString());
     return String.join(System.getProperty("path.separator"), values);
   }

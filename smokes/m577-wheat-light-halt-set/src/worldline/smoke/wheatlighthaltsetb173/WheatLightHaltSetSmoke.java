@@ -24,7 +24,7 @@ public final class WheatLightHaltSetSmoke {
     int cx = Integer.parseInt(a[5]), cz = Integer.parseInt(a[6]);
     int window = Integer.parseInt(a[7]), windows = Integer.parseInt(a[8]);
     WheatLightHaltSetArm.require(seed == 17320110707L && user.equals("WheatHalt577") && user.length() <= 16
-            && window >= 1 && window <= 1200 && windows >= 1 && windows <= 40,
+            && window >= 1 && window <= 1200 && windows >= 1 && windows <= 200,
         "wheat-light-halt-set identity drift");
     Duration timeout = Duration.ofMinutes(20);
     B173DedicatedServer server = new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);

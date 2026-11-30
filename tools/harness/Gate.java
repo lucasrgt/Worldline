@@ -99,7 +99,7 @@ public final class Gate {
         boolean valid = arguments.length == 0 || Arrays.equals(arguments, new String[] {"--runtime"})
                 || directTool(arguments) != null;
         if (!valid) throw new IllegalArgumentException("usage: java tools/harness/Gate.java [--runtime"
-                + " | --qualify DOMAIN [--variant ID] | --server-lockstep NAME"
+                + " | --qualify DOMAIN [--variant ID] | --qualify-changed | --server-lockstep NAME"
                 + " | --external-conformance SELECTOR]");
         for (int index = 1; index < arguments.length; index += 2)
             if (!arguments[index].matches("[a-z0-9.]+(?:[-+][a-z0-9.]+)*"))
@@ -109,6 +109,8 @@ public final class Gate {
     private static DirectTool directTool(String[] arguments) {
         boolean variant = arguments.length == 4 && "--qualify".equals(arguments[0])
                 && "--variant".equals(arguments[2]);
+        if (Arrays.equals(arguments, new String[] {"--qualify-changed"}))
+            return new DirectTool("ChangedDomains", "run", 86400);
         if (arguments.length != 2 && !variant) return null;
         return switch (arguments[0]) {
             case "--external-conformance" -> new DirectTool("ExternalConformance", arguments[1], 14400);

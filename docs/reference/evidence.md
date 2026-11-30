@@ -62,3 +62,15 @@ with an `Evidence-Change:` trailer.
 `smoke`, `runner`, `signature`, `signal`, separated by tabs, after two `#` comment lines and a
 header line. `--qualify protocol` replays the `DataDrivenCycle` rows and writes
 `receipt.properties` beside the suite.
+
+Every scenario boots its own official server in a fresh workspace. This is the isolation
+contract: a scenario may share a server with others only if its descriptor says
+`isolation=shared` and a replay shows the same signal and signature in shared and fresh mode.
+No scenario says so today. Of the 482 replayable rows, 441 restart their server, send console
+commands, write world files before boot, or build fixtures at fixed coordinates that appear in
+their signals; the other 41 are TestKit provider cycles, which do the same inside the provider,
+and session scenarios (m21 to m30, m65) whose signals depend on a fresh world's spawn.
+
+A frozen value is replayed, never edited to make a replay pass. When the official server cannot
+produce a frozen value after a faithful repair, the value was frozen wrong: it is refrozen to the
+official output with an `Evidence-Change:` reason that names the commit that wrote it.

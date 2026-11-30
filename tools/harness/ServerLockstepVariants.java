@@ -28,6 +28,8 @@ final class ServerLockstepVariants {
     Map<String, Path> cases = cases(root, variant);
     String only = System.getenv("WORLDLINE_LOCKSTEP_CASE"); // one unchecked case while developing
     require(only == null || !freeze && cases.containsKey(only), "WORLDLINE_LOCKSTEP_CASE names no case: " + only);
+    require(System.getenv("WORLDLINE_LOCKSTEP_COLLECT") == null || only != null, "WORLDLINE_LOCKSTEP_COLLECT needs"
+        + " WORLDLINE_LOCKSTEP_CASE: a run that lists hazards is never checked or frozen");
     if (only != null)
       cases.keySet().retainAll(java.util.Set.of(only));
     boolean check = !freeze && only == null;
@@ -57,7 +59,7 @@ final class ServerLockstepVariants {
         require(!check && !freeze || Files.mismatch(trace, published) == -1,
             "published " + root.relativize(published) + " differs from the run");
       }
-      System.out.println("  " + id + " " + name + ": 2 official processes, MATCH, sha256 " + sha);
+      System.out.println("  " + id + " " + name + ": 2 " + variant.twin() + " processes, MATCH, sha256 " + sha);
     }
     require(failures.isEmpty(), String.join("; ", failures));
     if (freeze) {

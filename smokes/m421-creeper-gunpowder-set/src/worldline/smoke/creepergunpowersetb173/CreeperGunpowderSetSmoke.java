@@ -98,7 +98,7 @@ public final class CreeperGunpowderSetSmoke {
     Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Creeper");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
-    actor = new B173WireClient("127.0.0.1", port, user, timeout);
+    final B173WireClient liveActor = actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
       actor.connect();
@@ -119,7 +119,7 @@ public final class CreeperGunpowderSetSmoke {
         far(actor, spawner.x() + 0.5D, spawner.y(), spawner.z() + 0.5D);
         powder = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             ()
-                -> actor.peekDroppedItem(GUNPOWDER),
+                -> liveActor.peekDroppedItem(GUNPOWDER),
             value -> value != null, "creeper gunpowder", 20);
       }
       require(powder.item().legacyId() == 289, "creeper Packet21 gunpowder id drift");

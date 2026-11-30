@@ -11,6 +11,8 @@ final class OfficialLockstepWorlds {
   dp world; // WorldServer
   LockstepScript script;
   private int ticks;
+  /** Counts tickWorld calls, so observation caches know when the world may have changed. */
+  int generation;
 
   void create(LockstepScript script, File directory) {
     this.script = script;
@@ -25,8 +27,12 @@ final class OfficialLockstepWorlds {
     server.f = new fc(server); // configManager
     server.k[0] = new nl(server, 0); // entityTracker
     server.k[1] = new nl(server, -1);
+    LockstepLoaderHooks.trackers(server);
+    LockstepLoaderHooks.beforeWorlds(server);
     server.e = new dp[2]; // worldMngr
-    world = new dp(server, new ie(directory, "world", true), "world", 0, script.seed); // SaveOldDir
+    Object flattened = LockstepLoaderHooks.redirect(server, "stationapi_flatten", directory, "world", true);
+    world = new dp(server, flattened != null ? (ie) flattened : new ie(directory, "world", true), "world", 0,
+        script.seed); // SaveOldDir
     server.e[0] = world;
     world.a(new dm(server, world)); // addWorldAccess(WorldManager)
     world.q = script.mobs ? 1 : 0; // difficultySetting
@@ -52,7 +58,7 @@ final class OfficialLockstepWorlds {
     server.f = new fc(server); // configManager
     server.k[0] = new nl(server, 0); // entityTracker
     server.k[1] = new nl(server, -1);
-    server.e = new dp[2]; // worldMngr
+    LockstepLoaderHooks.trackers(server);
     String level = server.d.a("level-name", "world"); // getStringProperty
     String seedText = server.d.a("level-seed", "");
     long seed;
@@ -61,10 +67,17 @@ final class OfficialLockstepWorlds {
     } catch (NumberFormatException error) {
       seed = seedText.hashCode();
     }
-    ie save = new ie(directory, level, true); // SaveOldDir
-    for (int index = 0; index < 2; index++) {
-      server.e[index] = index == 0 ? new dp(server, save, level, 0, seed)
-          : new eg(server, save, level, -1, seed, server.e[0]); // WorldServerMulti
+    LockstepLoaderHooks.beforeWorlds(server);
+    server.e = new dp[LockstepLoaderHooks.constant(server, "stationapi_modifyDimensionsSize", 2)]; // worldMngr
+    Object flattened = LockstepLoaderHooks.redirect(server, "stationapi_flatten", directory, level, true);
+    ie save = flattened != null ? (ie) flattened : new ie(directory, level, true); // SaveOldDir
+    for (int index = 0; index < server.e.length; index++) {
+      LockstepLoaderHooks.constant(server, "stationapi_captureDimensionIndex", index);
+      Object other = index == 0 ? null : LockstepLoaderHooks.redirect(server,
+          "stationapi_instantiateOtherServerWorld", server, save, level, -1, seed, server.e[0]);
+      server.e[index] = index == 0
+          ? new dp(server, save, level, LockstepLoaderHooks.constant(server, "stationapi_modifyOverworldId", 0), seed)
+          : other != null ? (dp) other : new eg(server, save, level, -1, seed, server.e[0]); // WorldServerMulti
       server.e[index].a(new dm(server, server.e[index])); // addWorldAccess(WorldManager)
       boolean monsters = server.d.a("spawn-monsters", true);
       server.e[index].q = monsters ? 1 : 0; // difficultySetting
@@ -89,9 +102,27 @@ final class OfficialLockstepWorlds {
 
   void select(int dimension) {
     if (script.version >= 2)
-      world = server.e[dimension == 0 ? 0 : 1];
+      world = server.e[index(dimension)];
     else
       LockstepScript.require(dimension == 0, "a version-1 script has only the overworld");
+  }
+
+  /** The world of a dimension: the overworld, the nether, or a world a loader adds. */
+  private int index(int dimension) {
+    for (int index = 0; index < server.e.length; index++)
+      if (server.e[index].t.g == dimension) // worldProvider.worldType
+        return index;
+    throw new IllegalStateException("no world of dimension " + dimension);
+  }
+
+  /** Dimensions of the worlds past the nether that initWorld preloads and doTick ticks. */
+  int[] extraDimensions() {
+    if (script.version < 2 || !script.nether)
+      return new int[0];
+    int[] extra = new int[server.e.length - 2];
+    for (int index = 2; index < server.e.length; index++)
+      extra[index - 2] = server.e[index].t.g;
+    return extra;
   }
 
   void preload(int chunkX, int chunkZ) {
@@ -106,6 +137,7 @@ final class OfficialLockstepWorlds {
   }
 
   void tickWorld() {
+    generation++;
     LockstepLoaderHooks.tick(server); // a loader's run-loop hook, before doTick
     cz.a(); // AxisAlignedBB.clearBoundingBoxPool
     ba.a(); // Vec3D.initialize
@@ -117,7 +149,7 @@ final class OfficialLockstepWorlds {
       return;
     }
     ticks++; // MinecraftServer.deathTime
-    for (int index = 0; index < (script.nether ? 2 : 1); index++) {
+    for (int index = 0; index < (script.nether ? server.e.length : 1); index++) {
       dp value = server.e[index];
       if (ticks % 20 == 0) // sendPacketToAllPlayersInDimension(Packet4UpdateTime, worldProvider.worldType)
         server.f.a(new ew(value.m()), value.t.g);
@@ -134,6 +166,7 @@ final class OfficialLockstepWorlds {
       tracker.a(); // updateTrackedEntities
     if (script.version >= 2)
       server.b(); // commandLineParser
+    LockstepLoaderHooks.tickEnd(server); // a loader's hook at the end of doTick
   }
 
   void network() {

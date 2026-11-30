@@ -85,9 +85,10 @@ public final class ZombiePigmanSetSmoke {
                 && spawn.legacyType() != 90 && spawn.legacyType() != 54,
             "pigman Packet24 identity drift");
         B173PigmanAccess.kill(actor, spawn);
+        final B173WireClient liveActor = actor;
         pork = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             ()
-                -> actor.peekDroppedItem(COOKED),
+                -> liveActor.peekDroppedItem(COOKED),
             value -> value != null, "pigman cooked-pork drop", 20);
       }
       require(pork.item().legacyId() == 320 && pork.item().legacyId() != 371,

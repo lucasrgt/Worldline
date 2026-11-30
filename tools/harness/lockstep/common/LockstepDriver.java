@@ -93,6 +93,10 @@ final class LockstepDriver {
     if (script.nether) {
       game.select(-1);
       preload(netherSpawn);
+      for (int dimension : game.extraDimensions()) {
+        game.select(dimension);
+        preload(game.spawn());
+      }
       game.select(0);
     }
     if (script.anchored && v2) {

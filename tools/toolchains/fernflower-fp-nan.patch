@@ -1,0 +1,57 @@
+diff --git a/src/de/fernflower/modules/decompiler/SecondaryFunctionsHelper.java b/src/de/fernflower/modules/decompiler/SecondaryFunctionsHelper.java
+index 5a04abf..8f5bf58 100644
+--- a/src/de/fernflower/modules/decompiler/SecondaryFunctionsHelper.java
++++ b/src/de/fernflower/modules/decompiler/SecondaryFunctionsHelper.java
+@@ -189,6 +189,17 @@ public class SecondaryFunctionsHelper {
+               }
+ 
+               if (desttype >= 0) {
++                if (functype != FunctionExprent.FUNCTION_LCMP) {
++                  boolean oneForNan = functype == FunctionExprent.FUNCTION_DCMPL || functype == FunctionExprent.FUNCTION_FCMPL;
++                  boolean trueForOne = desttype == FunctionExprent.FUNCTION_LT || desttype == FunctionExprent.FUNCTION_LE;
++                  boolean trueForNan = oneForNan == trueForOne;
++                  if (trueForNan && desttype != FunctionExprent.FUNCTION_EQ && desttype != FunctionExprent.FUNCTION_NE) {
++                    List<Exprent> operands = new ArrayList<Exprent>();
++                    operands.add(new FunctionExprent(funcsnot[desttype - FunctionExprent.FUNCTION_EQ],
++                                                     funcexpr.getLstOperands(), funcexpr.bytecode));
++                    return new FunctionExprent(FunctionExprent.FUNCTION_BOOL_NOT, operands, funcexpr.bytecode);
++                  }
++                }
+                 return new FunctionExprent(desttype, funcexpr.getLstOperands(), funcexpr.bytecode);
+               }
+             }
+@@ -398,6 +409,7 @@ public class SecondaryFunctionsHelper {
+           FunctionExprent fparam = (FunctionExprent)param;
+ 
+           int ftype = fparam.getFuncType();
++          boolean canSimplify = false;
+           switch (ftype) {
+             case FunctionExprent.FUNCTION_BOOL_NOT:
+               Exprent newexpr = fparam.getLstOperands().get(0);
+@@ -414,12 +426,24 @@ public class SecondaryFunctionsHelper {
+               }
+             case FunctionExprent.FUNCTION_EQ:
+             case FunctionExprent.FUNCTION_NE:
++              canSimplify = true;
+             case FunctionExprent.FUNCTION_LT:
+             case FunctionExprent.FUNCTION_GE:
+             case FunctionExprent.FUNCTION_GT:
+             case FunctionExprent.FUNCTION_LE:
+-              fparam.setFuncType(funcsnot[ftype - FunctionExprent.FUNCTION_EQ]);
+-              return fparam;
++              if (!canSimplify) {
++                List<Exprent> cmpOperands = fparam.getLstOperands();
++                VarType left = cmpOperands.get(0).getExprType();
++                VarType right = cmpOperands.get(1).getExprType();
++                VarType commonSupertype = left != null && right != null ? VarType.getCommonSupertype(left, right) : null;
++                if (commonSupertype != null) {
++                  canSimplify = commonSupertype.type != CodeConstants.TYPE_FLOAT && commonSupertype.type != CodeConstants.TYPE_DOUBLE;
++                }
++              }
++              if (canSimplify) {
++                fparam.setFuncType(funcsnot[ftype - FunctionExprent.FUNCTION_EQ]);
++                return fparam;
++              }
+           }
+         }
+       }

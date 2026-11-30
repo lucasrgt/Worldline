@@ -76,7 +76,7 @@ public final class SheepShearedPersistenceSmoke {
     Thread.sleep(1000L);
     B173SpawnerSeed.twoSheep(workspace, firstSpawner);
     server = B173DedicatedServer.animals(jar, workspace, port, seed, timeout, 3, true);
-    actor = new B173WireClient("127.0.0.1", port, user, timeout);
+    final B173WireClient liveActor = actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
       actor.connect();
@@ -92,7 +92,7 @@ public final class SheepShearedPersistenceSmoke {
           "red sheep sheared metadata absent");
       RemoteDroppedItem after = worldline.test.WorldlineSmokeAwait.awaitEntity(actor,
           ()
-              -> actor.peekDroppedItem(RED_WOOL),
+              -> liveActor.peekDroppedItem(RED_WOOL),
           value
           -> value != null && (before == null || value.entityId() != before.entityId()),
           "initial red wool", 10);
@@ -133,7 +133,7 @@ public final class SheepShearedPersistenceSmoke {
     int changed = B173SheepNbtAccess.unshearRed(workspace, cx, cz);
     Thread.sleep(1000L);
     server = B173DedicatedServer.animals(jar, workspace, port, seed, timeout, 3, true);
-    actor = new B173WireClient("127.0.0.1", port, user, timeout);
+    final B173WireClient lastActor = actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
       actor.connect();
@@ -149,7 +149,7 @@ public final class SheepShearedPersistenceSmoke {
           "mutated sheep did not shear");
       RemoteDroppedItem after = worldline.test.WorldlineSmokeAwait.awaitEntity(actor,
           ()
-              -> actor.peekDroppedItem(RED_WOOL),
+              -> lastActor.peekDroppedItem(RED_WOOL),
           value
           -> value != null && (before == null || value.entityId() != before.entityId()),
           "mutated red wool", 10);

@@ -1,0 +1,20 @@
+lockstep-script 2
+# Regression for the floating-point NaN-bias recompile defect: a bare Arrow resting on a block face
+# receives a NaN bounding box on tick 3 and is knocked back by an adjacent PrimedTnt explosion
+# through AxisAlignedBB.intersectsWith (official cz.a). See docs/concepts/recompile-defects.md.
+seed 17320110707
+rand-seed 17320110701
+dist-seed 17320110702
+math-seed 17320110703
+entity-seed 17320110704
+container-seed 17320110705
+nether-rand-seed 17320110711
+nether-dist-seed 17320110712
+mobs 0
+preload 196
+anchor none
+nether 0
+ticks 90
+digest-every 50
+@ 1 spawn 2 ~0 0 Arrow 0
+@ 2 spawn 1 ~0 0 PrimedTnt 0

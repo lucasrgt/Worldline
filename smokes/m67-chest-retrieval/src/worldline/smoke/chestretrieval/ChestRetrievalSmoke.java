@@ -70,7 +70,8 @@ public final class ChestRetrievalSmoke {
       require(chest.legacyId() == 54, "retrieval chest placement drifted");
       actor.sendChat("/give " + name + " 1 1");
       RemoteItemStack stone = new RemoteItemStack(1, 1, 0);
-      worldline.test.WorldlineSmokeAwait.awaitSlot(actor, actor::inventory, 36, stone, 40);
+      // /give drops the stack with a 40-tick pickup delay: 40 polls raced it.
+      worldline.test.WorldlineSmokeAwait.awaitSlot(actor, actor::inventory, 36, stone, 100);
       actor.selectHeldSlot(1);
       RemoteContainerWindow opened = actor.openChest(target, BlockFace.UP);
       require(

@@ -6,34 +6,36 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.zip.Deflater;
-import net.minecraft.src.NibbleArray;
 import worldline.api.BlockState;
 import worldline.api.RemoteChunkSnapshot;
 
-/** Compares adapter indexing with the mapped vanilla NibbleArray implementation. */
+/**
+ * Encodes a synthetic Packet51 body with the Protocol 14 plane layout (block IDs, then metadata,
+ * block light and sky light as nibbles at index (x * 16 + z) * 128 + y, the low nibble first) and
+ * checks that the adapter decodes every cell back, and rejects a truncated payload.
+ */
 public final class B173ChunkCodecFixture {
   private static final int WIDTH = 16, HEIGHT = 128, DEPTH = 16;
 
   private B173ChunkCodecFixture() {
   }
 
-  public static void main(String[] arguments) throws Exception {
+  public static void verifyLayout() throws Exception {
     int volume = WIDTH * HEIGHT * DEPTH;
     byte[] ids = new byte[volume];
-    NibbleArray metadata = new NibbleArray(volume);
-    NibbleArray blockLight = new NibbleArray(volume);
-    NibbleArray skyLight = new NibbleArray(volume);
+    byte[] metadata = new byte[volume / 2], blockLight = new byte[volume / 2],
+        skyLight = new byte[volume / 2];
     for (int x = 0; x < WIDTH; x++)
       for (int z = 0; z < DEPTH; z++) {
         for (int y = 0; y < HEIGHT; y++) {
           int index = (x * DEPTH + z) * HEIGHT + y;
           ids[index] = (byte) ((x * 17 + y * 3 + z * 5) & 255);
-          metadata.setNibble(x, y, z, (x + y + z) & 15);
-          blockLight.setNibble(x, y, z, (x + y) & 15);
-          skyLight.setNibble(x, y, z, (15 - z + y) & 15);
+          set(metadata, index, (x + y + z) & 15);
+          set(blockLight, index, (x + y) & 15);
+          set(skyLight, index, (15 - z + y) & 15);
         }
       }
-    byte[] raw = planes(ids, metadata.data, blockLight.data, skyLight.data);
+    byte[] raw = planes(ids, metadata, blockLight, skyLight);
     byte[] encoded = packet(raw);
     RemoteChunkSnapshot snapshot =
         B173ChunkCodec.read(new DataInputStream(new ByteArrayInputStream(encoded)));
@@ -42,11 +44,11 @@ public final class B173ChunkCodecFixture {
         for (int y = 0; y < HEIGHT; y++) {
           int index = (x * DEPTH + z) * HEIGHT + y;
           require(snapshot.blockAt(x, y, z).equals(
-                      new BlockState(ids[index] & 255, metadata.getNibble(x, y, z))),
+                      new BlockState(ids[index] & 255, get(metadata, index))),
               "block layout drift");
-          require(snapshot.blockLightAt(x, y, z) == blockLight.getNibble(x, y, z),
+          require(snapshot.blockLightAt(x, y, z) == get(blockLight, index),
               "block-light layout drift");
-          require(snapshot.skyLightAt(x, y, z) == skyLight.getNibble(x, y, z),
+          require(snapshot.skyLightAt(x, y, z) == get(skyLight, index),
               "sky-light layout drift");
         }
       }
@@ -56,7 +58,15 @@ public final class B173ChunkCodecFixture {
       throw new AssertionError("truncated chunk was accepted");
     } catch (IOException expected) {
     }
-    System.out.println("WORLDLINE_M29_MAPPED_ORACLE=PASS");
+  }
+
+  private static void set(byte[] plane, int index, int value) {
+    int shift = (index & 1) * 4;
+    plane[index >> 1] = (byte) (plane[index >> 1] & ~(15 << shift) | value << shift);
+  }
+
+  private static int get(byte[] plane, int index) {
+    return plane[index >> 1] >> (index & 1) * 4 & 15;
   }
 
   private static byte[] planes(byte[]... values) throws IOException {

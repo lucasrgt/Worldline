@@ -101,3 +101,36 @@ Smoke IDs:
 ## Tooling orphans
 
 - `m19-html`: HTML report cycle with no consumer; removed with `tools/smoke/HtmlCycle.java`.
+
+## Protocol scenarios moved to the server-simulation lockstep
+
+These protocol scenarios watched pure block physics through a client: no packet, window or
+session behavior was under test, and several waited on random ticks with fixed poll caps that
+the official server misses now and then. The farmland ones could never pass over the wire:
+`Block.requiresSelfNotify[60]` is false in b1.7.3, so the official server sends no Packet53 when
+farmland hydrates from 60:0 to 60:7 (the region file shows it). `m179` missed hydration after
+10,700 polls for that reason. Lazuli passes `m156`, so it sends a BlockChange vanilla does not;
+a protocol scenario that checks for the absent Packet53 (and sees 60:7 only on a chunk resend)
+would expose that divergence and is still to be written. The lockstep case `block-physics`
+(`tools/harness/lockstep/evidence/block-physics.script`, seeded `Random`) records the same
+properties tick by tick on the official and mapped servers. Their last sources are in Git
+history before the commit that removed them.
+
+- `m120-horizontal-water`: still water flows one cell sideways to metadata 1
+- `m138-horizontal-lava`: lava flows sideways to metadata 2
+- `m139-water-lava-reaction`: flowing water meets lava and leaves cobblestone or obsidian
+- `m152-fire-wool-consumption`: netherrack fire burns adjacent wool
+- `m156-farmland-hydration`: farmland beside water reaches metadata 7 on a random tick
+- `m179-wheat`: a hoe tills dirt beside water, seeds go on the farmland, the farmland hydrates
+- `m274-falling-gravel`: gravel over air falls and lands
+- `m354-farmland-hydrate-set`: farmland held by a crop stays dry while watered plots hydrate
+- `m413-fire-spread-set`: fire spreads to planks, leaves and wool
+
+`m574-mushroom-spread-set` watched brown and red mushrooms spread onto dark stone under a roof.
+At 46 source-target pairs and a 1/1800 chance per random tick of a pair, its 32,000-poll window
+missed the spread in 13.6% of official runs, and a bound under 10^-9 needs 332,149 ticks (4.6
+hours). The lockstep case `mushroom-spread` (`tools/harness/lockstep/evidence/mushroom-spread.script`)
+records the same rule tick by tick with seeded `Random`: 113 mushrooms in a dark walled room, five
+spreads in 6,000 ticks, none onto the three glass floor cells.
+
+- `m574-mushroom-spread-set`: mushrooms spread onto dark opaque cells and never onto glass

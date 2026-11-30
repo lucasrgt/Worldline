@@ -4,7 +4,7 @@ import java.util.Random;
 final class GeneratedWorldInputs {
   static final String[] MOBS = {"Creeper", "Skeleton", "Spider", "Giant", "Zombie", "Slime", "Ghast",
       "PigZombie", "Pig", "Sheep", "Cow", "Chicken", "Squid", "Wolf", "Monster", "Mob"};
-  private static final String[] ENTITIES = {"Snowball", "PrimedTnt", "Minecart", "Boat"};
+  private static final String[] ENTITIES = {"Arrow", "Snowball", "PrimedTnt", "Minecart", "Boat"};
   /** Highest valid metadata per block id 0..96 for world "set" inputs. */
   private static final int[] META = {0, 0, 0, 0, 0, 0, 15, 0, 15, 15, 15, 15, 0, 0, 0, 0, 0, 2, 15, 0, 0, 0, 0, 5,
       0, 0, 15, 15, 15, 13, 0, 2, 0, 13, 13, 15, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 5, 15, 0, 3, 5, 15, 0, 0,

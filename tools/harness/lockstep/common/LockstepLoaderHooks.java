@@ -18,9 +18,19 @@ import java.util.Map;
  * doTick. The driver calls Init at the same point of setup and OnTick once before each tick: the
  * real call rate depends on the wall clock (one pass per millisecond of sleep), so the oracle fixes
  * it at one per tick, the rate a server that is never behind settles to for clocked hooks.
+ *
+ * <p>{@code stationapi}: Fabric's own hook runs the mod entrypoints inside the MinecraftServer
+ * constructor, so it needs no call. StationAPI's mixins into the startServer, initWorld and doTick
+ * bodies the driver replaces are private handler methods of MinecraftServer; the twin calls each
+ * (by the suffix of its mixin-generated name) where the patched body would: {@link #trackers} after
+ * the two vanilla entity trackers, {@link #beforeWorlds} after the seed is read (data reload, init
+ * finished, registry freeze), {@link #constant} and {@link #redirect} inside initWorld (world count,
+ * flattened save handler, dimension index, overworld id, other worlds) and {@link #tickEnd} at the
+ * end of doTick.
  */
 final class LockstepLoaderHooks {
   private static String hooks = "none";
+  private static Long modSeed;
   private static final Map<Path, String> OWNERS = new HashMap<>();
   private static final List<String> PINNED = new java.util.ArrayList<>();
 
@@ -32,8 +42,10 @@ final class LockstepLoaderHooks {
           String[] part = line.split(" ", 4);
           if (part[0].equals("hooks"))
             hooks = part[1];
+          else if (part[0].equals("mod-seed"))
+            modSeed = Long.valueOf(part[1]);
           else if (part[0].equals("loader") || part[0].equals("mod")) {
-            OWNERS.put(Path.of(part[3]).toAbsolutePath().normalize(), part[1]);
+            OWNERS.put(real(Path.of(part[3])), part[1]);
             PINNED.add(part[0] + " " + part[1] + " " + part[2]);
           }
         }
@@ -49,6 +61,11 @@ final class LockstepLoaderHooks {
     return !hooks.equals("none");
   }
 
+  /** The PIN's {@code loader.mod-seed}: the mod Random base seed of a vanilla script under a loader. */
+  static Long modSeed() {
+    return modSeed;
+  }
+
   static void init(Object server) {
     if (hooks.equals("modloadermp"))
       call(server, "Init");
@@ -57,6 +74,57 @@ final class LockstepLoaderHooks {
   static void tick(Object server) {
     if (hooks.equals("modloadermp"))
       call(server, "OnTick");
+  }
+
+  static void trackers(Object server) {
+    if (hooks.equals("stationapi"))
+      mixin(server, "stationapi_registerServerEntityTrackers", callback(server, true));
+  }
+
+  static void beforeWorlds(Object server) {
+    if (hooks.equals("stationapi"))
+      for (String handler : List.of("stationapi_loadData", "stationapi_endInit", "stationapi_freeze"))
+        mixin(server, handler, callback(server, true));
+  }
+
+  static void tickEnd(Object server) {
+    if (hooks.equals("stationapi"))
+      mixin(server, "stationapi_endTick", callback(server, false));
+  }
+
+  /** A mixin {@code @ModifyConstant} or {@code @ModifyVariable} handler's int, or the value. */
+  static int constant(Object server, String handler, int value) {
+    return hooks.equals("stationapi") ? (Integer) mixin(server, handler, value) : value;
+  }
+
+  /** A mixin {@code @Redirect} handler's result, or null when no loader redirects the call. */
+  static Object redirect(Object server, String handler, Object... arguments) {
+    return hooks.equals("stationapi") ? mixin(server, handler, arguments) : null;
+  }
+
+  private static Object mixin(Object server, String handler, Object... arguments) {
+    for (java.lang.reflect.Method method : server.getClass().getDeclaredMethods())
+      if (method.getName().endsWith("$" + handler) && method.getParameterCount() == arguments.length)
+        try {
+          method.setAccessible(true);
+          return method.invoke(server, arguments);
+        } catch (InvocationTargetException error) {
+          throw new IllegalStateException(handler + " failed", error.getCause());
+        } catch (ReflectiveOperationException error) {
+          throw new IllegalStateException(handler + " is unreachable", error);
+        }
+    throw new IllegalStateException("MinecraftServer has no mixin handler " + handler);
+  }
+
+  /** Mixin's CallbackInfo (or CallbackInfoReturnable) for a handler the twin calls. */
+  private static Object callback(Object server, boolean returnable) {
+    String name = "org.spongepowered.asm.mixin.injection.callback.CallbackInfo" + (returnable ? "Returnable" : "");
+    try {
+      return Class.forName(name, true, server.getClass().getClassLoader()).getConstructor(String.class,
+          boolean.class).newInstance("lockstep", false);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException(name + " is unreachable", error);
+    }
   }
 
   /**
@@ -68,7 +136,7 @@ final class LockstepLoaderHooks {
     if (source == null || OWNERS.isEmpty())
       return "minecraft";
     try {
-      Path location = Path.of(source.getLocation().toURI()).toAbsolutePath().normalize();
+      Path location = real(Path.of(source.getLocation().toURI()));
       String owner = OWNERS.getOrDefault(location, "minecraft");
       String resource = type.getName().replace('.', '/') + ".class";
       int copies = java.util.Collections.list(type.getClassLoader().getResources(resource)).size();
@@ -76,6 +144,11 @@ final class LockstepLoaderHooks {
     } catch (java.net.URISyntaxException | IOException error) {
       throw new IllegalStateException(error);
     }
+  }
+
+  private static Path real(Path path) throws IOException {
+    Path absolute = path.toAbsolutePath().normalize();
+    return Files.exists(absolute) ? absolute.toRealPath() : absolute;
   }
 
   /** {@code kind id sha256} of every archive in the run's policy, sorted. */
