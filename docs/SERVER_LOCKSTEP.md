@@ -321,6 +321,7 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `generated-17320110803` | Generated, 400 ticks | `dc25f57c7240ee20e8d17f72cd73c1beaf99fdd866e248e97a0cec49ddde4ac4` |
 | `generated-17320110804` | Generated, 400 ticks | `b8f1d119d8202f9a0fc9d24b5b335962bf0ef66e17e639f3a26ef0b4db5cfc78` |
 | `block-physics` | Version 1. Mobs off, 36-block preload, idle anchor, 1600 ticks; 329 inputs build fixtures on a stone floor at y=89: hoe and seeds, farmland hydration beside a crop-held dry plot, fire over planks, wool and leaves, netherrack fire, falling sand and gravel, lava meeting water, sapling, sugar cane, cactus and grass random ticks. Replaces nine protocol scenarios (see `docs/history/1.x/REMOVED.md`); not yet in `coverage.tsv` | `8ad7a807c36051ba1b75b88f58adafa10f7bb39b8b9eee64344ce78e86d271a1` |
+| `mushroom-spread` | Version 1. Mobs off, 36-block preload, idle anchor, 6000 ticks; a roofed and walled stone room at y=100..102 with 113 brown and red mushrooms in a checkerboard and three glass floor cells. Five spreads in the trace, none onto glass. Replaces `m574-mushroom-spread-set`; not yet in `coverage.tsv` | `3bede5f7b01c72017a2849962193c1775915014990856ee35333cc9acbcd6549` |
 
 `m1-world.trace` (about 1.5 MB) is published next to its script; the others are frozen by hash.
 `m1-world` exercises worldgen scheduled ticks (about 235,000 pending at setup), lava and water
