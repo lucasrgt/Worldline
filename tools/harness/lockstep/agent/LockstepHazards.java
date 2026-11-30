@@ -33,9 +33,18 @@ final class LockstepHazards {
           continue;
         String kind = kind(call);
         if (kind != null)
-          found.add(node.name + "#" + method.name + method.desc + " " + kind + ":" + call.owner + "." + call.name);
+          found.add(node.name + "#" + stable(method.name) + method.desc + " " + kind + ":" + call.owner + "."
+              + call.name);
       }
     return found;
+  }
+
+  /**
+   * Mixin names a lambda it merges into a target class {@code md<6 hex>$<mixin name>}, with hex
+   * digits that change from one process to the next; a hazard names it {@code md*$<mixin name>}.
+   */
+  static String stable(String method) {
+    return method.matches("md[0-9a-f]{6}\\$.*") ? "md*" + method.substring(8) : method;
   }
 
   private static String kind(MethodInsnNode call) {
