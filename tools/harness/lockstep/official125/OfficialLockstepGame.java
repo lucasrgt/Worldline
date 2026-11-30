@@ -91,6 +91,12 @@ final class OfficialLockstepGame implements LockstepGame {
   }
 
   @Override
+  public boolean itemHasWireNbt(int itemId) {
+    return itemId >= 0 && itemId < id.d.length && id.d[itemId] != null
+        && (id.d[itemId].g() || id.d[itemId].i());
+  }
+
+  @Override
   public float digStrength(LockstepConnection connection, int x, int y, int z) {
     return players.digStrength(connection, x, y, z);
   }

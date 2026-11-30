@@ -69,7 +69,7 @@ public final class ServerLockstep {
     Files.createDirectories(out);
     Path classes = build();
     if (selector.startsWith("verify-") || selector.startsWith("freeze-")) {
-      ServerLockstepVariants.run(this, root, classes, selector.substring(7), selector.startsWith("freeze-"));
+      ServerLockstepVariants.run(this, root, classes, game, selector.substring(7), selector.startsWith("freeze-"));
       return;
     }
     if (selector.equals("verify") || selector.equals("freeze")) {
@@ -159,7 +159,7 @@ public final class ServerLockstep {
     String[] twins = variant == null ? TWINS : new String[] {variant.twin()};
     if (variant != null && variant.launch.equals("knot"))
       ServerLockstepKnot.prepare(root, classes, variant, game.officialJar(root));
-    require(variant == null || !ServerLockstepCoverage.enabled(), "coverage measures vanilla runs only");
+    String covTwin = variant == null ? ServerLockstepCoverage.targetTwin() : variant.twin();
     int batch = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PROCESSES", "2"));
     require(batch >= 1 && batch <= 4, "WORLDLINE_LOCKSTEP_PROCESSES must be 1..4");
     List<Process> processes = new ArrayList<>();
@@ -175,8 +175,7 @@ public final class ServerLockstep {
         Files.createDirectories(world);
         trace = out.resolve(name + "-" + twin + "-" + run + ".trace");
         traces.add(trace);
-        boolean coverage = ServerLockstepCoverage.enabled()
-            && twin.equals(ServerLockstepCoverage.targetTwin()) && run == 1;
+        boolean coverage = ServerLockstepCoverage.enabled() && twin.equals(covTwin) && run == 1;
         processes.add(launch(classes, twin, script, trace, world,
             coverage ? ServerLockstepCoverage.agentOptions(root, out, name) : List.of(),
             coverage ? ServerLockstepCoverage.policyLines(root) : List.of(), variant));
@@ -188,7 +187,10 @@ public final class ServerLockstep {
           + " vs " + trace + " (first line " + firstDifference(traces.get(0), trace) + ")");
     if (ServerLockstepCoverage.enabled())
       synchronized (ServerLockstep.class) {
-        ServerLockstepCoverage.report(root, out, name, game);
+        if (variant == null)
+          ServerLockstepCoverage.report(root, out, name, game);
+        else
+          ServerLockstepModCoverage.report(root, out, name, game, variant);
       }
     String sha = HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(traces.get(0))));
     // keep one agreed copy for local consumers; drop the other runs and their worlds

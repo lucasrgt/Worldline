@@ -36,15 +36,24 @@ final class LockstepWire {
   }
 
   static void stackFor(DataOutputStream out, int protocol, int[] stack, byte[] nbt) throws IOException {
+    stackFor(out, protocol, stack, nbt, LockstepWire::hasNbt29);
+  }
+
+  static void stackFor(DataOutputStream out, int protocol, int[] stack, byte[] nbt,
+      java.util.function.IntPredicate hasNbt) throws IOException {
     if (protocol == 29)
-      stack29(out, stack, nbt);
+      stack29(out, stack, nbt, hasNbt);
     else
       stack(out, stack);
   }
 
   static void login(DataOutputStream out, int protocol, String name) throws IOException {
+    login(out, protocol, name, false);
+  }
+
+  static void login(DataOutputStream out, int protocol, String name, boolean forge125) throws IOException {
     if (protocol == 29) {
-      login29(out, name);
+      login29(out, name, forge125);
       return;
     }
     out.writeInt(protocol);
@@ -69,8 +78,13 @@ final class LockstepWire {
       out.writeByte(dimension);
   }
 
-  /** Protocol 29 Packet.writeItemStack: adds conditional GZIP NBT for the 49 damageable items. */
+  /** Protocol 29 Packet.writeItemStack: adds conditional GZIP NBT for damageable/shareTag items. */
   static void stack29(DataOutputStream out, int[] stack, byte[] nbt) throws IOException {
+    stack29(out, stack, nbt, LockstepWire::hasNbt29);
+  }
+
+  static void stack29(DataOutputStream out, int[] stack, byte[] nbt,
+      java.util.function.IntPredicate hasNbt) throws IOException {
     if (stack == null) {
       out.writeShort(-1);
       return;
@@ -78,7 +92,7 @@ final class LockstepWire {
     out.writeShort(stack[0]);
     out.writeByte(stack[1]);
     out.writeShort(stack[2]);
-    if (hasNbt29(stack[0])) {
+    if (hasNbt.test(stack[0])) {
       if (nbt == null) {
         out.writeShort(-1);
       } else {
@@ -94,12 +108,16 @@ final class LockstepWire {
         || id >= 290 && id <= 294 || id >= 298 && id <= 317 || id == 346 || id == 359;
   }
 
-  /** Protocol 29 Packet1Login (C2S). */
+  /** Protocol 29 Packet1Login (C2S); Forge 1.2.5 requires serverMode=68066119. */
   static void login29(DataOutputStream out, String name) throws IOException {
+    login29(out, name, false);
+  }
+
+  static void login29(DataOutputStream out, String name, boolean forge125) throws IOException {
     out.writeInt(29);
     string(out, name);
     string(out, "");
-    out.writeInt(0);
+    out.writeInt(forge125 ? LockstepForgeClient.FORGE_LOGIN_MAGIC : 0);
     out.writeInt(0);
     out.writeByte(0);
     out.writeByte(0);

@@ -1,0 +1,109 @@
+lockstep-script 4
+# CodeChickenCore 0.5.3 + EnderStorage 1.1.3 on Forge 3.3.8.152 (Minecraft 1.2.5, Protocol 29).
+# Exercises EnderChest placement by ItemEnderChest (with default and custom frequencies), ticking
+# TileEnderChest lid animation and custom:EnderStorage packets, opening shared frequency GUIs via
+# BlockEnderChest and ItemEnderPouch (0xFA custom:EnderStorage type 2), depositing items in Chest A
+# and withdrawing them from Chest B and an EnderPouch linked via ItemEnderPouch.onItemUseFirst,
+# two concurrent players viewing the same frequency, dyeing an EnderChest via EnderChestRecipe in
+# a workbench, and breaking an EnderChest (getBlockDropped preserves frequency).
+seed 12540001
+rand-seed 12540011
+dist-seed 12540012
+math-seed 12540013
+entity-seed 12540014
+container-seed 12540015
+nether-rand-seed 12540016
+nether-dist-seed 12540017
+end-rand-seed 12540018
+end-dist-seed 12540019
+mobs 0
+preload 196
+anchor none
+nether 0
+end 0
+pvp 0
+level-type default
+structures 1
+gamemode 0
+difficulty 2
+time 0
+ticks 200
+digest-every 40
+loader forge-3.3.8.152-server-1.2.5 1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc9146b4da886b733a975558
+mod codechickencore-server-0.5.3-1.2.5 853dd6926c5f68674fba5cc4369e0945ead3ffc42fa1a554472eae1479385f5b
+mod enderstorage-server-1.1.3-1.2.5 ee0511d8df9ae8f430c5a7341948af5e4c1d728f36c6a0a25947a5e5ffd0cc4c
+mod-config 4a39837ec5becb32d6665c60f82ad62d223614862001a5de399fb0ab2dc4cc12
+mod-seed 12540020
+@ 1 login 0 alice 1
+@ 3 login 1 bob 1
+# Place workbench and EnderChests (freq 0 via pset, plus custom freq 291 = 0x123 via ItemEnderChest)
+@ 14 pset 0 1 0 2 58 0
+@ 15 pset 0 2 0 0 enderstorage-server-1.1.3-1.2.5:enderchest 0
+@ 16 pset 0 -2 0 0 enderstorage-server-1.1.3-1.2.5:enderchest 0
+@ 17 pset 0 2 -1 2 1 0
+@ 18 pset 0 0 -1 -2 1 0
+# Give alice items: diamonds, gold, EnderChests (freq 291), EnderPouch (freq 0), dyes, diamond pickaxe
+@ 20 pitem 0 0 0 0 264 10 0
+@ 21 pitem 0 0 0 0 266 12 0
+@ 22 pitem 0 0 0 0 enderstorage-server-1.1.3-1.2.5:enderchest 2 291
+@ 23 pitem 0 0 0 0 enderstorage-server-1.1.3-1.2.5:enderpouch 1 0
+@ 24 pitem 0 0 0 0 351 4 1
+@ 25 pitem 0 0 0 0 351 4 4
+@ 26 pitem 0 0 0 0 351 4 11
+@ 27 pitem 0 0 0 0 278 1 0
+# Place custom-frequency (291) EnderChest via ItemEnderChest on ground at (2,0,2)
+@ 36 slot 0 2
+@ 38 look 0 45 40 1
+@ 40 place 0 2 -1 2 1
+# Open Chest A (freq 0, 27 slots -> player inv 27..53, hotbar 54..62), deposit diamonds & gold
+@ 44 slot 0 0
+@ 46 place 0 2 0 0 1
+@ 48 click 0 54 0 0
+@ 49 click 0 0 1 0
+@ 50 click 0 1 0 0
+@ 51 click 0 55 0 1
+@ 54 close 0
+# Open Chest B (same freq 0) and withdraw part of the shared inventory
+@ 58 place 0 -2 0 0 1
+@ 60 click 0 1 0 0
+@ 61 click 0 54 0 0
+@ 64 close 0
+# Bind EnderPouch (hotbar slot 3) to custom-freq (291) chest via onItemUseFirst, then open via use-air
+@ 68 slot 0 3
+@ 70 place 0 2 0 2 1
+@ 74 use-air 0
+@ 76 click 0 54 0 1
+@ 78 close 0
+# Verify custom-freq chest at (2,0,2) now holds the items deposited through the EnderPouch
+@ 82 slot 0 0
+@ 84 place 0 2 0 2 1
+@ 86 click 0 0 0 0
+@ 87 click 0 54 0 0
+@ 90 close 0
+# Bob also opens freq-0 chest concurrently with Alice (exercises multi-viewer lid animation & packets)
+@ 96 pset 1 2 0 0 enderstorage-server-1.1.3-1.2.5:enderchest 0
+@ 100 place 0 2 0 0 1
+@ 102 place 1 2 0 0 1
+@ 104 click 1 0 0 1
+@ 112 close 1
+@ 114 close 0
+# Dye an EnderChest in workbench (EnderChestRecipe: slot 2 = EnderChest, slots 4,5,6 = 3 dyes)
+@ 120 place 0 1 0 2 1
+@ 122 click 0 39 0 0
+@ 123 click 0 2 1 0
+@ 124 click 0 39 0 0
+@ 125 click 0 41 0 0
+@ 126 click 0 4 1 0
+@ 127 click 0 41 0 0
+@ 128 click 0 42 0 0
+@ 129 click 0 5 1 0
+@ 130 click 0 42 0 0
+@ 131 click 0 43 0 0
+@ 132 click 0 6 1 0
+@ 133 click 0 43 0 0
+@ 134 click 0 0 0 1
+@ 136 close 0
+# Break custom-freq EnderChest at (2,0,2) with diamond pickaxe (tests getBlockDropped preserving freq)
+@ 142 slot 0 7
+@ 144 dig-start 0 2 0 2 1
+@ 185 dig-finish 0 2 0 2 1

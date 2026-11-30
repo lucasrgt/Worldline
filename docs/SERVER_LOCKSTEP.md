@@ -851,6 +851,32 @@ Largest uncovered 1.2.5 simulation classes (missed branches): `World` 302, `Enti
 `WorldGenBigMushroom` 114, `EntityDragon` 113, `BlockButton` 112, `EntityFishHook` 98, `Chunk` 92,
 `BlockRail` 91, `EntityLiving` 89, `Entity` 85, `EntityAnimal` 85.
 
+### Minecraft 1.2.5 Forge mod variants
+
+`lockstep-script 4` accepts optional `loader`, `mod`, `mod-config`, and `mod-seed` headers
+(matching version 3 while keeping vanilla version-4 scripts and traces unchanged). When present,
+the trace includes the version-3 `r` registry snapshot, `te`/`te-` tile-entity lines, non-vanilla
+entity `nbt=` hashes, and Protocol 29 `k` lines decoding `0xFA` `Packet250CustomPayload` as
+`custom:<channel>`. `ServerLockstepVariant` resolves schema-3 PINs under
+`evidence/1.2.5/<variant>/server-simulation/PIN` or, for local-only third-party mods,
+`local/evidence/1.2.5/<variant>/server-simulation/PIN`. See [Minecraft 1.2.5 mod variants](MODS_1.2.5.md)
+for the Forge 3.3.8.152 lifecycle bridge, `LockstepForgeClient` handshake/GUI support, local-only
+privacy boundary, and per-mod JaCoCo 0.8.12 coverage (`ServerLockstepModCoverage`).
+
+Loader-neutral `forge-1.2.5` (`evidence/1.2.5/forge-1.2.5/server-simulation/`, 2 fresh official
+processes per case; differs deterministically at tick 0 due to Forge's weighted `WorldGenDungeons`
+draws and login handshake):
+
+| Case | Agreed trace SHA-256 (`forge-1.2.5`) |
+| --- | --- |
+| `world-only` | `ceb0915e9ae7572f1c06a76a1d7798837cada114dd26095d5be1c542719bed07` |
+| `players-actions` | `ef20c0f77bbf08e0dd3d14e99bec5af32d1e84b952cf9575b3bb39a733011772` |
+| `nether` | `2d5c934d755b5ddfed81e6ee86d77254aace82c65c7611659c66eb889e7c2cdc` |
+| `generated-12500001` | `d534b4b1edb0d0dce857d893d26a61a68edbde50db77d924534d1cc36fcc6f95` |
+| `generated-12500002` | `6ca10a856f114037fc168524c5568ceb1281c9307353c9956a39673694c9813e` |
+| `generated-12500003` | `cdca5710d68002d39fe197695f7f33c830fd6453ca608350ebcacd270a5f825e` |
+| `generated-12500004` | `1918fcac1763049ceb59811ee4f0f3b0c5145d45b079aa79a6c1252978288759` |
+
 ## Limits
 
 - Version-1 scripts keep their idle anchor logged in without the network path.

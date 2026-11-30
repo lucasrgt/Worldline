@@ -31,6 +31,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Terrain oracle](TERRAIN_ORACLE.md): `terrain-trace 1`
 - [Saves oracle](SAVES_ORACLE.md): `saves-digest 1` and `saves-schema 1`
 - [Mod scan](MOD_SCAN.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
+- [Minecraft 1.2.5 mod variants](MODS_1.2.5.md): Forge 3.3.8.152 loader-neutral and 1.2.5 server mod variants
 - [Probe mods](PROBE_MODS.md): first-party ModLoader and StationAPI probe mods and loader descriptors
 - [Rendering oracle](RENDER_ORACLE.md): `render-scene 1`, frame hashes and tolerance statistics
 - [Wire oracle](WIRE_ORACLE.md): `wire-trace 1` and the crossplay modes

@@ -1,0 +1,188 @@
+lockstep-script 4
+# Railcraft 5.3.3 on Forge 3.3.8.152 (Minecraft 1.2.5, Protocol 29).
+# Exercises Railcraft tracks (placed by ItemTrack with EnumTrack metadata + Elevator Rail),
+# ticking tile entities (Rolling Machine, Coke Oven 3x3x3 multiblock, Blast Furnace, Water Tank,
+# Item Loader/Unloader, Cart/Train Dispensers, Feed Station, Detectors, World Anchor in
+# ChunkManager, Signals/Switch Lever/Controller/Receiver boxes), socketless client GUIs via Forge
+# PacketOpenGUI (Rolling Machine, Item Loader, Item Unloader, Cart Dispenser, Feed Station, Train
+# Dispenser, Coke Oven, Advanced Detector, Work Cart, Tank Cart, Tunnel Bore), Crowbar linking and
+# track rotation, Signal Tuner / Surveyor items, and Railcraft minecart entities.
+seed 12550001
+rand-seed 12550011
+dist-seed 12550012
+math-seed 12550013
+entity-seed 12550014
+container-seed 12550015
+nether-rand-seed 12550016
+nether-dist-seed 12550017
+end-rand-seed 12550018
+end-dist-seed 12550019
+mobs 0
+preload 196
+anchor none
+nether 0
+end 0
+pvp 0
+level-type default
+structures 1
+gamemode 0
+difficulty 2
+time 0
+ticks 240
+digest-every 40
+loader forge-3.3.8.152-server-1.2.5 1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc9146b4da886b733a975558
+mod railcraft-server-5.3.3-1.2.5 d10f0bcd96501d51e6ba9515fe9c64070e351cd7824aafca36d80df91400c7ce
+mod-config 4913bdd1a448837589bc4112cae867146900351b7c3e5e3e115dcca2f8e05b0c
+mod-seed 12550020
+@ 1 login 0 engineer 1
+# Lay solid stone platform beneath test area and clear airspace at y=0
+@ 10 pset 0 -2 -1 2 1 0
+@ 10 pset 0 -1 -1 2 1 0
+@ 10 pset 0 0 -1 2 1 0
+@ 10 pset 0 1 -1 2 1 0
+@ 10 pset 0 2 -1 2 1 0
+@ 10 pset 0 3 -1 2 1 0
+@ 11 pset 0 -2 0 2 0 0
+@ 11 pset 0 -1 0 2 0 0
+@ 11 pset 0 0 0 2 0 0
+@ 11 pset 0 1 0 2 0 0
+@ 11 pset 0 2 0 2 0 0
+@ 11 pset 0 3 0 2 0 0
+# Place Railcraft utility tile entities, detectors, cubes, elevator rail, and structures
+@ 12 pset 0 2 0 0 railcraft-server-5.3.3-1.2.5:blockUtility 8
+@ 13 pset 0 2 0 -2 railcraft-server-5.3.3-1.2.5:blockUtility 0
+@ 13 pset 0 3 0 -2 54 0
+@ 14 pset 0 -2 0 0 railcraft-server-5.3.3-1.2.5:blockUtility 1
+@ 15 pset 0 -2 0 -2 railcraft-server-5.3.3-1.2.5:blockUtility 6
+@ 16 pset 0 0 0 -2 railcraft-server-5.3.3-1.2.5:blockUtility 11
+@ 17 pset 0 -2 0 3 railcraft-server-5.3.3-1.2.5:blockUtility 13
+@ 18 pset 0 3 0 0 railcraft-server-5.3.3-1.2.5:blockUtility 12
+@ 18 pset 0 3 0 1 railcraft-server-5.3.3-1.2.5:blockUtility 14
+@ 19 pset 0 0 0 3 railcraft-server-5.3.3-1.2.5:cartDetector 9
+@ 19 pset 0 1 0 3 railcraft-server-5.3.3-1.2.5:cartDetector 1
+@ 19 pset 0 -1 0 3 railcraft-server-5.3.3-1.2.5:cartDetector 10
+@ 20 pset 0 -3 0 0 railcraft-server-5.3.3-1.2.5:blockRailcraftCube 0
+@ 20 pset 0 -3 0 1 railcraft-server-5.3.3-1.2.5:blockRailcraftCube 1
+@ 20 pset 0 -3 0 2 railcraft-server-5.3.3-1.2.5:blockRailcraftCube 2
+@ 20 pset 0 -3 0 3 railcraft-server-5.3.3-1.2.5:blockRailcraftCube 3
+@ 21 pset 0 4 0 0 1 0
+@ 21 pset 0 4 1 0 1 0
+@ 21 pset 0 3 1 0 railcraft-server-5.3.3-1.2.5:elevatorRail 0
+@ 22 pset 0 -3 0 -1 railcraft-server-5.3.3-1.2.5:structureBlock 0
+@ 22 pset 0 -3 0 -2 railcraft-server-5.3.3-1.2.5:structureBlock 3
+@ 22 pset 0 -3 0 -3 railcraft-server-5.3.3-1.2.5:structureBlock 4
+@ 22 pset 0 -2 0 -3 railcraft-server-5.3.3-1.2.5:structureBlock 7
+@ 22 pset 0 -1 0 -3 railcraft-server-5.3.3-1.2.5:structureBlock 8
+# Build a valid 3x3x3 hollow Coke Oven multiblock at x=4..6, y=0..2, z=-3..-1
+@ 24 pset 0 4 0 -3 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 24 pset 0 5 0 -3 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 24 pset 0 6 0 -3 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 24 pset 0 4 0 -2 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 24 pset 0 5 0 -2 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 24 pset 0 6 0 -2 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 24 pset 0 4 0 -1 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 24 pset 0 5 0 -1 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 24 pset 0 6 0 -1 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 25 pset 0 4 1 -3 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 25 pset 0 5 1 -3 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 25 pset 0 6 1 -3 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 25 pset 0 4 1 -2 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 25 pset 0 5 1 -2 0 0
+@ 25 pset 0 6 1 -2 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 25 pset 0 4 1 -1 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 25 pset 0 5 1 -1 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 25 pset 0 6 1 -1 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 26 pset 0 4 2 -3 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 26 pset 0 5 2 -3 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 26 pset 0 6 2 -3 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 26 pset 0 4 2 -2 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 26 pset 0 5 2 -2 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 26 pset 0 6 2 -2 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 26 pset 0 4 2 -1 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 26 pset 0 5 2 -1 railcraft-server-5.3.3-1.2.5:blockUtility 7
+@ 26 pset 0 6 2 -1 railcraft-server-5.3.3-1.2.5:blockUtility 7
+# Give Railcraft items: tracks (Boarding, Holding, Speed, Launcher), Crowbar, Signal Tuner, Bore Head, Coal Coke, Water Bucket
+@ 28 pitem 0 0 0 0 railcraft-server-5.3.3-1.2.5:railcraftTrack 2 0
+@ 29 pitem 0 0 0 0 railcraft-server-5.3.3-1.2.5:railcraftTrack 2 1
+@ 30 pitem 0 0 0 0 railcraft-server-5.3.3-1.2.5:railcraftTrack 2 16
+@ 31 pitem 0 0 0 0 railcraft-server-5.3.3-1.2.5:crowbarRC 1 0
+@ 32 pitem 0 0 0 0 railcraft-server-5.3.3-1.2.5:signalTuner 1 0
+@ 33 pitem 0 0 0 0 railcraft-server-5.3.3-1.2.5:boreHeadDiamond 1 0
+@ 34 pitem 0 0 0 0 railcraft-server-5.3.3-1.2.5:coalCoke 8 0
+@ 35 pitem 0 0 0 0 265 16 0
+@ 36 pitem 0 0 0 0 326 1 0
+# Lay Railcraft tracks via ItemTrack placement (creates TileRailBoarding, TileRailHolding, TileRailSpeed)
+@ 46 slot 0 0
+@ 48 place 0 -1 -1 2 1
+@ 49 place 0 0 -1 2 1
+@ 50 slot 0 1
+@ 52 place 0 1 -1 2 1
+@ 53 place 0 2 -1 2 1
+@ 54 slot 0 2
+@ 56 place 0 -2 -1 2 1
+@ 57 place 0 3 -1 2 1
+# Use Crowbar on a track to rotate/adjust it, and Signal Tuner on signals/boxes
+@ 60 slot 0 3
+@ 62 place 0 0 0 2 1
+@ 64 slot 0 4
+@ 66 place 0 -3 0 -2 1
+@ 68 place 0 -2 0 -3 1
+# Open Railcraft machine GUIs through socketless client (Forge PacketOpenGUI)
+# Rolling Machine (2,0,0)
+@ 72 slot 0 7
+@ 74 place 0 2 0 0 1
+@ 76 click 0 0 0 0
+@ 78 close 0
+# Item Loader (2,0,-2) and Item Unloader (-2,0,0)
+@ 82 place 0 2 0 -2 1
+@ 84 click 0 0 0 0
+@ 86 close 0
+@ 88 place 0 -2 0 0 1
+@ 90 click 0 0 0 0
+@ 92 close 0
+# Cart Dispenser (-2,0,-2), Feed Station (0,0,-2), Train Dispenser (-2,0,3), Advanced Detector (0,0,3)
+@ 96 place 0 -2 0 -2 1
+@ 98 click 0 0 0 0
+@ 100 close 0
+@ 102 place 0 0 0 -2 1
+@ 104 click 0 0 0 0
+@ 106 close 0
+@ 108 place 0 -2 0 3 1
+@ 110 click 0 0 0 0
+@ 112 close 0
+@ 114 place 0 0 0 3 1
+@ 116 click 0 0 0 0
+@ 118 close 0
+# Open Coke Oven multiblock GUI at (4,1,-2), shift-click Coal Coke or Coal into input, close & tick
+@ 122 place 0 4 1 -2 1
+@ 124 click 0 0 0 0
+@ 126 close 0
+# Spawn Railcraft minecart entities and Tunnel Bore on/near tracks
+@ 130 spawn 0 ~1 2 railcraft-server-5.3.3-1.2.5:Workcart 0
+@ 132 spawn 1 ~1 2 railcraft-server-5.3.3-1.2.5:Tankcart 0
+@ 134 spawn 2 ~1 2 railcraft-server-5.3.3-1.2.5:entity.cart.chest 0
+@ 136 spawn -1 ~1 2 railcraft-server-5.3.3-1.2.5:entity.cart.basic 0
+@ 138 spawn -2 ~1 2 railcraft-server-5.3.3-1.2.5:TNTcart 0
+@ 140 spawn 3 ~1 2 railcraft-server-5.3.3-1.2.5:Anchorcart 0
+@ 142 spawn 0 ~1 4 railcraft-server-5.3.3-1.2.5:TunnelBore 0
+# Interact with Workcart, Tankcart, and TunnelBore to open their entity GUIs
+@ 148 slot 0 0
+@ 150 interact 0 Workcart
+@ 152 click 0 0 0 0
+@ 154 close 0
+@ 158 slot 0 8
+@ 160 interact 0 Tankcart
+@ 162 click 0 0 0 0
+@ 164 close 0
+@ 168 slot 0 5
+@ 170 interact 0 TunnelBore
+@ 172 click 0 0 0 0
+@ 174 close 0
+# Link Basic Cart and Chest Cart using Crowbar (LinkageManager)
+@ 180 slot 0 3
+@ 182 interact 0 entity.cart.basic
+@ 184 interact 0 entity.cart.chest
+# Power the track line with a redstone torch to trigger Boarding/Holding/Detector interactions
+@ 190 pset 0 0 0 1 76 5
+@ 192 pset 0 2 0 1 76 5
+# Let carts, tracks, detectors, ChunkManager, Coke Oven, and Tunnel Bore tick through tick 240

@@ -66,6 +66,10 @@ final class LockstepLoaderHooks {
     return modSeed;
   }
 
+  static boolean isForge125() {
+    return hooks.equals("forge125");
+  }
+
   static void init(Object server) {
     if (hooks.equals("modloadermp"))
       call(server, "Init");
@@ -127,11 +131,49 @@ final class LockstepLoaderHooks {
     }
   }
 
+  static void preLoad(Object server) {
+    if (isForge125())
+      callFml(server.getClass().getClassLoader(), "onPreLoad",
+          new Class<?>[] {server.getClass()}, server);
+  }
+
+  static void loadComplete(ClassLoader loader) {
+    if (isForge125())
+      callFml(loader, "onLoadComplete", new Class<?>[0]);
+  }
+
+  static void worldLoadTick(ClassLoader loader) {
+    if (isForge125())
+      callFml(loader, "onWorldLoadTick", new Class<?>[0]);
+  }
+
+  static void preServerTick(ClassLoader loader) {
+    if (isForge125())
+      callFml(loader, "onPreServerTick", new Class<?>[0]);
+  }
+
+  static void postServerTick(ClassLoader loader) {
+    if (isForge125())
+      callFml(loader, "onPostServerTick", new Class<?>[0]);
+  }
+
+  static void preWorldTick(Object world) {
+    if (isForge125())
+      callFmlWorld(world, "onPreWorldTick");
+  }
+
+  static void postWorldTick(Object world) {
+    if (isForge125())
+      callFmlWorld(world, "onPostWorldTick");
+  }
+
   /**
    * Descriptor id of the archive that defined a class, or {@code minecraft} for a game class and
    * for a loader class that replaces an official class of the same name (a jar-mod override).
    */
   static String owner(Class<?> type) {
+    if (type == null)
+      return "minecraft";
     var source = type.getProtectionDomain().getCodeSource();
     if (source == null || OWNERS.isEmpty())
       return "minecraft";
@@ -172,6 +214,28 @@ final class LockstepLoaderHooks {
       throw new IllegalStateException("ModLoader." + name + " failed", error.getCause());
     } catch (ReflectiveOperationException error) {
       throw new IllegalStateException("ModLoader." + name + " is unreachable", error);
+    }
+  }
+
+  private static void callFml(ClassLoader loader, String name, Class<?>[] types, Object... args) {
+    try {
+      Class<?> handler = Class.forName("cpw.mods.fml.server.FMLServerHandler", true, loader);
+      Object instance = handler.getMethod("instance").invoke(null);
+      handler.getMethod(name, types).invoke(instance, args);
+    } catch (InvocationTargetException error) {
+      throw new IllegalStateException("FMLServerHandler." + name + " failed", error.getCause());
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("FMLServerHandler." + name + " is unreachable", error);
+    }
+  }
+
+  private static void callFmlWorld(Object world, String name) {
+    ClassLoader loader = world.getClass().getClassLoader();
+    try {
+      Class<?> worldType = Class.forName("ge", false, loader);
+      callFml(loader, name, new Class<?>[] {worldType}, world);
+    } catch (ClassNotFoundException error) {
+      throw new IllegalStateException("World class ge is unreachable", error);
     }
   }
 }

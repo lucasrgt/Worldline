@@ -75,7 +75,7 @@ final class LockstepDriver {
       trace.line("config2 nether=" + (script.nether ? 1 : 0) + " pvp=" + (script.pvp ? 1 : 0) + " time="
           + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
           + Arrays.toString(script.thunder));
-    if (script.version == 3) {
+    if (script.modded) {
       LockstepScript.require(LockstepLoaderHooks.pinned().equals(LockstepLoaderHooks.pinned(script)),
           "the script's loader and mod lines differ from the run's pinned archives " + LockstepLoaderHooks.pinned());
       script.loaders.forEach(loader -> trace.line("loader " + loader));
@@ -120,7 +120,7 @@ final class LockstepDriver {
     if (script.anchored && v2) {
       // the anchor is an op client like any other, accepted before the first tick
       LockstepConnection connection = new LockstepConnection(clients.size(), "anchor");
-      clients.add(new LockstepClient(connection, game.protocol()));
+      clients.add(new LockstepClient(connection, game.protocol(), game::itemHasWireNbt));
       game.connect(connection, true);
       game.actor(connection);
     } else if (script.anchored) {
@@ -129,18 +129,19 @@ final class LockstepDriver {
       trace.line("anchor " + id + " " + LockstepObserver.bits(x) + " " + LockstepObserver.bits(y)
           + " " + LockstepObserver.bits(z));
     }
-    if (script.version == 3)
+    if (script.modded)
       LockstepRegistry.snapshot(game, trace);
-    boolean v3 = script.version == 3, tiles = script.version >= 3;
-    LockstepObserver observer = new LockstepObserver(game, trace, v3, tiles);
-    LockstepObserver nether = script.nether ? new LockstepObserver(game, trace, v3, tiles) : null;
-    LockstepObserver endObs = script.end ? new LockstepObserver(game, trace, v3, tiles) : null;
+    boolean modTrace = script.modded, tiles = script.version >= 3;
+    LockstepObserver observer = new LockstepObserver(game, trace, modTrace, tiles);
+    LockstepObserver nether = script.nether ? new LockstepObserver(game, trace, modTrace, tiles) : null;
+    LockstepObserver endObs = script.end ? new LockstepObserver(game, trace, modTrace, tiles) : null;
     trace.line("setup " + observer.summary());
     observer.observe();
     observer.chunkHashes();
     observer.digest(0);
     observeDim(nether, -1, true, 0);
     observeDim(endObs, 1, true, 0);
+    LockstepLoaderHooks.worldLoadTick(game.getClass().getClassLoader());
     for (int tick = 1; tick <= script.ticks; tick++) {
       game.tickWorld();
       List<String> applied = new ArrayList<>();
@@ -155,7 +156,7 @@ final class LockstepDriver {
       }
       game.tickTail();
       for (LockstepClient client : clients) {
-        if (v3 && client.modPackets == null)
+        if (modTrace && client.modPackets == null)
           client.modPackets = new ArrayList<>();
         client.read();
       }

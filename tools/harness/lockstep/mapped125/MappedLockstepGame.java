@@ -91,6 +91,14 @@ final class MappedLockstepGame implements LockstepGame {
   }
 
   @Override
+  public boolean itemHasWireNbt(int id) {
+    return id >= 0 && id < net.minecraft.src.Item.itemsList.length
+        && net.minecraft.src.Item.itemsList[id] != null
+        && (net.minecraft.src.Item.itemsList[id].isDamageable()
+            || net.minecraft.src.Item.itemsList[id].func_46003_i());
+  }
+
+  @Override
   public float digStrength(LockstepConnection connection, int x, int y, int z) {
     return players.digStrength(connection, x, y, z);
   }

@@ -22,12 +22,18 @@ final class OfficialLockstepRegistry implements LockstepNbt.Access {
         sink.entry("item", item.bP, strip(item.b(), "item."), item.getClass());
     Map<?, ?> names = (Map<?, ?>) LockstepSeeds.read(null, kr.class, "c");
     Map<?, ?> ids = (Map<?, ?>) LockstepSeeds.read(null, kr.class, "e");
-    for (Map.Entry<?, ?> entry : ids.entrySet())
-      sink.entry("entity", (Integer) entry.getValue(), (String) names.get(entry.getKey()),
-          (Class<?>) entry.getKey());
+    for (Map.Entry<?, ?> entry : names.entrySet()) {
+      Class<?> cls = (Class<?>) entry.getKey();
+      String name = (String) entry.getValue();
+      if (cls == null || name == null)
+        continue;
+      Integer id = (Integer) ids.get(cls);
+      sink.entry("entity", id == null ? -1 : id, name, cls);
+    }
     Map<?, ?> tiles = (Map<?, ?>) LockstepSeeds.read(null, qj.class, "b");
     for (Map.Entry<?, ?> entry : tiles.entrySet())
-      sink.entry("tile", -1, (String) entry.getValue(), (Class<?>) entry.getKey());
+      if (entry.getKey() != null && entry.getValue() != null)
+        sink.entry("tile", -1, (String) entry.getValue(), (Class<?>) entry.getKey());
   }
 
   void tileEntities(LockstepGame.TileSink sink) {

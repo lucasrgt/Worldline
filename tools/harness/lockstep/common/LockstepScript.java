@@ -20,7 +20,7 @@ final class LockstepScript {
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
   final long netherRandSeed, netherDistSeed, endRandSeed, endDistSeed;
   final int preload, ticks, digestEvery, gamemode, difficulty;
-  final boolean mobs, anchored, nether, end, pvp, structures;
+  final boolean mobs, anchored, nether, end, pvp, structures, modded;
   final String levelType;
   /** Initial world info of both worlds, as a level.dat would carry it; null when absent. */
   final long[] time, rain, thunder;
@@ -95,11 +95,13 @@ final class LockstepScript {
       gamemode = 0;
       difficulty = mobs ? 1 : 0;
     }
-    modSeed = version == 3 ? Long.valueOf(Long.parseLong(required(header, "mod-seed"))) : null;
-    modConfig = version == 3 ? required(header, "mod-config") : null;
-    require(version == 3 || loaders.isEmpty() && mods.isEmpty(), "loader and mod lines need lockstep-script 3");
-    if (version == 3) {
-      require(!loaders.isEmpty(), "a version-3 script names its loader");
+    modded = version == 3 || version >= 4 && !loaders.isEmpty();
+    modSeed = modded ? Long.valueOf(Long.parseLong(required(header, "mod-seed"))) : null;
+    modConfig = modded ? required(header, "mod-config") : null;
+    require(modded || loaders.isEmpty() && mods.isEmpty(),
+        "loader and mod lines need lockstep-script 3 or modded lockstep-script 4");
+    if (modded) {
+      require(!loaders.isEmpty(), "a modded script names its loader");
       require(modConfig.matches("[0-9a-f]{64}"), "mod-config is a sha256");
       for (String entry : concat(loaders, mods))
         require(entry.matches("[a-z0-9.+-]+ [0-9a-f]{64}"), "loader and mod lines are ID SHA256: " + entry);

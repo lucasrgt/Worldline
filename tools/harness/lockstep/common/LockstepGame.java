@@ -151,6 +151,11 @@ interface LockstepGame {
     return null;
   }
 
+  /** Protocol 29: true when Packet.writeItemStack appends an NBT payload for this item id. */
+  default boolean itemHasWireNbt(int id) {
+    return LockstepWire.hasNbt29(id);
+  }
+
   /** Drains any asynchronous chunk-save I/O (1.2.5 ThreadedFileIOBase) before closing. */
   default void finish() throws Exception {
   }
