@@ -1,0 +1,31 @@
+client-options-schema 1
+# Beta 1.7.3 GameSettings (net.minecraft.src.GameSettings / kv) persisted options.txt schema
+# Format: <key>:<value> separated by platform line separator (LF on Linux), written in exact order
+# Note: Beta 1.7.3 has NO brightness/gamma slider and NO standalone clouds toggle.
+# Non-persisted runtime fields in GameSettings: hideGUI, thirdPersonView, showDebugInfo, smoothCamera
+01 music float default=1.0 range=[0.0,1.0] mutated=0.35
+02 sound float default=1.0 range=[0.0,1.0] mutated=0.65
+03 invertYMouse boolean default=false values={false,true} mutated=true
+04 mouseSensitivity float default=0.5 range=[0.0,1.0] mutated=0.75
+05 viewDistance int default=0 values={0=Far,1=Normal,2=Short,3=Tiny} mutated=2
+06 guiScale int default=0 values={0=Auto,1=Small,2=Normal,3=Large} mutated=3
+07 bobView boolean default=true values={false,true} mutated=false
+08 anaglyph3d boolean default=false values={false,true} mutated=true
+09 advancedOpengl boolean default=false values={false,true} mutated=true
+10 fpsLimit int default=1 values={0=Max,1=Balanced,2=PowerSaver} mutated=2
+11 difficulty int default=2 values={0=Peaceful,1=Easy,2=Normal,3=Hard} mutated=3
+12 fancyGraphics boolean default=true values={false,true} mutated=false
+13 ao boolean default=true values={false,true} mutated=false
+14 skin string default=Default mutated=worldline-procedural.zip
+15 lastServer string default= encoding=colon-as-underscore mutated=play.example.invalid_25565
+16 key_key.forward int default=17 key=W mutated=23
+17 key_key.left int default=30 key=A mutated=36
+18 key_key.back int default=31 key=S mutated=37
+19 key_key.right int default=32 key=D mutated=38
+20 key_key.jump int default=57 key=SPACE mutated=54
+21 key_key.sneak int default=42 key=LSHIFT mutated=29
+22 key_key.drop int default=16 key=Q mutated=34
+23 key_key.inventory int default=18 key=E mutated=15
+24 key_key.chat int default=20 key=T mutated=28
+25 key_key.fog int default=33 key=F mutated=47
+end 31

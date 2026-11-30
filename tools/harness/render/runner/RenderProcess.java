@@ -18,6 +18,12 @@ final class RenderProcess {
 
   static void runTwin(Path root, RenderBuilder.BuildOutput build, boolean official,
       Path outDir, Path dumpDir, List<Path> scenes, String label) throws Exception {
+    runTwin(root, build, official, outDir, dumpDir, scenes, label, List.of());
+  }
+
+  static void runTwin(Path root, RenderBuilder.BuildOutput build, boolean official,
+      Path outDir, Path dumpDir, List<Path> scenes, String label, List<String> extraJvmArgs)
+      throws Exception {
     RenderBuilder.cleanDir(outDir);
     Files.createDirectories(outDir);
     List<String> sceneCp = new ArrayList<>();
@@ -40,7 +46,9 @@ final class RenderProcess {
         "-Xmx1g",
         "-Djava.awt.headless=true",
         "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED",
+        "--add-exports", ASM + ".tree=ALL-UNNAMED"));
+    cmd.addAll(extraJvmArgs);
+    cmd.addAll(List.of(
         "-cp", parentCp,
         "RenderLauncher",
         build.nativeLib().toString(),
@@ -53,6 +61,46 @@ final class RenderProcess {
       cmd.add(scene.toString());
     }
     runChecked(root, cmd, true, 900, label);
+  }
+
+  static void runOptions(Path root, RenderBuilder.BuildOutput build, boolean official,
+      String mode, Path runDir, Path outDir, String label, List<String> extraJvmArgs)
+      throws Exception {
+    Files.createDirectories(runDir);
+    Files.createDirectories(outDir);
+    List<String> cp = new ArrayList<>();
+    cp.add(build.glDir().toString());
+    if (official) {
+      cp.add(build.officialDir().toString());
+      cp.add(build.officialJar().toString());
+    } else {
+      cp.add(build.mappedDir().toString());
+      cp.add(build.mappedBin().toString());
+      cp.add(build.resourcesDir().toString());
+    }
+    for (Path jar : build.soundJars()) {
+      cp.add(jar.toString());
+    }
+    String parentCp = build.bridgeDir() + File.pathSeparator + build.launcherDir();
+    String mainClass = official ? "OfficialOptionsMain" : "MappedOptionsMain";
+    List<String> cmd = new ArrayList<>(List.of(
+        javaTool("java"),
+        "-Xmx1g",
+        "-Djava.awt.headless=true",
+        "--add-exports", ASM + "=ALL-UNNAMED",
+        "--add-exports", ASM + ".tree=ALL-UNNAMED"));
+    cmd.addAll(extraJvmArgs);
+    cmd.addAll(List.of(
+        "-cp", parentCp,
+        "RenderLauncher",
+        build.nativeLib().toString(),
+        String.join(File.pathSeparator, cp),
+        mainClass,
+        "--options",
+        mode,
+        runDir.toString(),
+        outDir.toString()));
+    runChecked(root, cmd, true, 300, label);
   }
 
   static void runChecked(Path root, List<String> command, boolean offscreenGl,
