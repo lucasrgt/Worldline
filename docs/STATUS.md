@@ -45,7 +45,10 @@ Game `b1.7.3`. Only the `vanilla` variant has evidence so far.
   needs a paired Lazuli change.
 - m571, m343 and m594: a live client never receives the outcome block change that the saved region
   holds (see the determinism guide). Find why before converting their fixed windows.
-- m606 times out at the default 300 s child timeout with an 8,000-poll bound.
+- m606 times out at the default 300 s child timeout with an 8,000-poll bound. With a 900 s child
+  timeout it instead ran all 8,000 polls without seeing the fire spread, the same symptom as m343
+  and m594. The likely cause is in the client's block cache (multi-block or partial-chunk updates
+  for fire); check `B173PlayInbound`/the world cache against Packet52 and partial Packet51 first.
 - Lazuli passes `m156`, so it sends a farmland-hydration BlockChange the official server never
   sends (`requiresSelfNotify[60]` is false); a scenario that pins the absent Packet53 is unwritten.
 - `--qualify-changed` replays only what changed: with the PIN at HEAD the plan reads `unchanged`, and
