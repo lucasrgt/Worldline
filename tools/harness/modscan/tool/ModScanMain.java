@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
-/** CLI coordinator for {@code scan}, {@code inventory}, {@code conflicts}, and {@code all}. */
+/** CLI coordinator for {@code scan}, {@code inventory}, {@code conflicts}, {@code all}, and {@code era-delta}. */
 public final class ModScanMain {
   private ModScanMain() {
   }
@@ -23,9 +23,14 @@ public final class ModScanMain {
   private static void execute(String[] args) throws Exception {
     if (args.length < 2) {
       throw new IllegalArgumentException(
-          "usage: <scan|inventory|conflicts|all> [options] <path...>");
+          "usage: <scan|inventory|conflicts|all|era-delta> [options] <path...>");
     }
     String command = args[0];
+    Path root = Path.of("").toAbsolutePath().normalize();
+    if ("era-delta".equals(command)) {
+      EraDeltaRunner.run(args, root);
+      return;
+    }
     Path outFile = null;
     Path outDir = null;
     String prefix = "";
@@ -58,7 +63,6 @@ public final class ModScanMain {
       throw new IllegalArgumentException("at least one archive or directory path is required");
     }
 
-    Path root = Path.of("").toAbsolutePath().normalize();
     if (vanillaClient == null) {
       vanillaClient = discoverArtifact(root, "artifacts/minecraft-b1.7.3-client.properties");
     }
@@ -102,7 +106,7 @@ public final class ModScanMain {
     }
   }
 
-  private static Path discoverArtifact(Path root, String propRelative) {
+  static Path discoverArtifact(Path root, String propRelative) {
     Path propFile = root.resolve(propRelative);
     if (!Files.isRegularFile(propFile)) return null;
     Properties props = new Properties();

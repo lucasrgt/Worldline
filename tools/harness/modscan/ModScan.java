@@ -18,6 +18,7 @@ import java.util.stream.Stream;
  * java tools/harness/modscan/ModScan.java inventory [--out FILE] [--skip-libs] PATH...
  * java tools/harness/modscan/ModScan.java conflicts [--out FILE] [--skip-libs] PATH...
  * java tools/harness/modscan/ModScan.java all --out-dir DIR [--prefix NAME] PATH...
+ * java tools/harness/modscan/ModScan.java era-delta [--out-dir DIR] [--vanilla-out FILE] [PATH...]
  * </pre>
  */
 public final class ModScan {
@@ -35,7 +36,7 @@ public final class ModScan {
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
             "usage: java tools/harness/modscan/ModScan.java "
-                + "<scan|inventory|conflicts|all> [options] <path...>");
+                + "<scan|inventory|conflicts|all|era-delta> [options] <path...>");
       }
       Path root = Path.of("").toAbsolutePath().normalize();
       Path classes = compileTool(root);
