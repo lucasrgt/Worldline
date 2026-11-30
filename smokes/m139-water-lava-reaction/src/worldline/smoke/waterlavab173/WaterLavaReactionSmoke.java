@@ -47,24 +47,24 @@ public final class WaterLavaReactionSmoke {
       actor.selectHeldSlot(0);
       while (
           water(initial.blockAt(local(top.x(), cx), top.y() + 1, local(top.z(), cz)).legacyId())) {
-        top = place(actor, top, BlockFace.UP);
+        top = place(actor, top, BlockFace.UP, 1);
         actor.moveAndObserve(0D, 1D, 0D, 1);
         column++;
         require(column <= 15, "water column exceeded fixture stack");
       }
       for (int lift = 0; lift < 8; lift++) {
-        top = place(actor, top, BlockFace.UP);
+        top = place(actor, top, BlockFace.UP, 1);
         actor.moveAndObserve(0D, 1D, 0D, 1);
         column++;
       }
       lavaFloor = top;
-      waterFloor = place(actor, lavaFloor, BlockFace.WEST);
-      List<BlockPosition> walls = Arrays.asList(place(actor, waterFloor, BlockFace.WEST),
-          place(actor, lavaFloor, BlockFace.EAST), place(actor, waterFloor, BlockFace.NORTH),
-          place(actor, waterFloor, BlockFace.SOUTH), place(actor, lavaFloor, BlockFace.NORTH),
-          place(actor, lavaFloor, BlockFace.SOUTH));
+      waterFloor = place(actor, lavaFloor, BlockFace.WEST, 1);
+      List<BlockPosition> walls = Arrays.asList(place(actor, waterFloor, BlockFace.WEST, 1),
+          place(actor, lavaFloor, BlockFace.EAST, 1), place(actor, waterFloor, BlockFace.NORTH, 1),
+          place(actor, waterFloor, BlockFace.SOUTH, 1), place(actor, lavaFloor, BlockFace.NORTH, 1),
+          place(actor, lavaFloor, BlockFace.SOUTH, 1));
       for (BlockPosition p : walls)
-        place(actor, p, BlockFace.UP);
+        place(actor, p, BlockFace.UP, 1);
       lavaCell = BlockFace.UP.adjacent(lavaFloor);
       waterCell = BlockFace.UP.adjacent(waterFloor);
       actor.selectHeldSlot(1);

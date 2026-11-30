@@ -25,7 +25,7 @@ public final class TntExplosionSmoke {
     Duration timeout = Duration.ofSeconds(90);
     B173DedicatedServer server =
         new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);
-    ExplosionSession actor = new B173WireClient("127.0.0.1", port, username, timeout);
+    B173WireClient actor = new B173WireClient("127.0.0.1", port, username, timeout);
     B173WireClient reader = null;
     BlockPosition top, tnt;
     RemoteExplosion explosion;

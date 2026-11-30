@@ -47,26 +47,26 @@ public final class HorizontalWaterSmoke {
       actor.selectHeldSlot(0);
       while (
           water(initial.blockAt(local(top.x(), cx), top.y() + 1, local(top.z(), cz)).legacyId())) {
-        top = place(actor, top, BlockFace.UP);
+        top = place(actor, top, BlockFace.UP, 1);
         actor.moveAndObserve(0D, 1D, 0D, 1);
         column++;
         require(column <= 15, "water column exceeded fixture stack");
       }
-      top = place(actor, top, BlockFace.UP);
+      top = place(actor, top, BlockFace.UP, 1);
       actor.moveAndObserve(0D, 1D, 0D, 1);
       column++;
-      BlockPosition west = place(actor, top, BlockFace.WEST),
-                    east = place(actor, top, BlockFace.EAST),
-                    east2 = place(actor, east, BlockFace.EAST);
+      BlockPosition west = place(actor, top, BlockFace.WEST, 1),
+                    east = place(actor, top, BlockFace.EAST, 1),
+                    east2 = place(actor, east, BlockFace.EAST, 1);
       List<BlockPosition> floor = new ArrayList<>(Arrays.asList(west, top, east, east2));
       for (BlockPosition p : new ArrayList<>(floor)) {
-        floor.add(place(actor, p, BlockFace.NORTH));
-        floor.add(place(actor, p, BlockFace.SOUTH));
+        floor.add(place(actor, p, BlockFace.NORTH, 1));
+        floor.add(place(actor, p, BlockFace.SOUTH, 1));
       }
       for (BlockPosition p : floor) {
         int dx = p.x() - top.x(), dz = p.z() - top.z();
         if (dx == -1 || dx == 2 || dz == -1 || dz == 1)
-          place(actor, p, BlockFace.UP);
+          place(actor, p, BlockFace.UP, 1);
       }
       source = BlockFace.UP.adjacent(top);
       target = BlockFace.UP.adjacent(east);
