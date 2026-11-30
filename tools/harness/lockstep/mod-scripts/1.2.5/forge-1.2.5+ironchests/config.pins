@@ -1,0 +1,12 @@
+file=IronChest.cfg
+syntax=forge
+block/ironChests=181
+general/cacheRenderingInformation=true
+item/copperIronUpgrade=29505
+item/copperSilverUpgrade=29503
+item/diamondCrystalUpgrade=29506
+item/goldDiamondUpgrade=29502
+item/ironGoldUpgrade=29501
+item/silverGoldUpgrade=29504
+item/woodCopperUpgrade=29508
+item/woodIronUpgrade=29507

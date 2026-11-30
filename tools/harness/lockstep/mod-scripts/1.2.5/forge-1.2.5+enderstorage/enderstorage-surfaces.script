@@ -32,7 +32,7 @@ digest-every 40
 loader forge-3.3.8.152-server-1.2.5 1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc9146b4da886b733a975558
 mod codechickencore-server-0.5.3-1.2.5 853dd6926c5f68674fba5cc4369e0945ead3ffc42fa1a554472eae1479385f5b
 mod enderstorage-server-1.1.3-1.2.5 ee0511d8df9ae8f430c5a7341948af5e4c1d728f36c6a0a25947a5e5ffd0cc4c
-mod-config 4a39837ec5becb32d6665c60f82ad62d223614862001a5de399fb0ab2dc4cc12
+mod-config 863c1a869e4e4f41bf6199feef4e681eebe5ecbe5ac67caabcbc06a39ad9ed33
 mod-seed 12540020
 @ 1 login 0 alice 1
 @ 3 login 1 bob 1

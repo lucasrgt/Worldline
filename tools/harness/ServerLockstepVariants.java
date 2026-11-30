@@ -40,6 +40,9 @@ final class ServerLockstepVariants {
     List<String> failures = new java.util.ArrayList<>();
     List<String> completed = new java.util.ArrayList<>();
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
+      require(!variant.claim.equals("native-era")
+          || Files.readAllLines(entry.getValue()).contains("mod-config " + variant.configHash()),
+          root.relativize(entry.getValue()) + " does not name mod-config " + variant.configHash());
       String name = entry.getKey(), sha = lockstep.agree(classes, entry.getValue(), variant);
       completed.add(id + "-" + stem(entry.getValue()));
       if (variant.claim.equals("loader-neutral"))

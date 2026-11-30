@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
 import java.util.stream.Stream;
@@ -34,8 +35,8 @@ final class ServerLockstepVariant {
   final List<Archive> archives = new ArrayList<>();
   final List<String> hazards = new ArrayList<>();
   final List<String> noops = new ArrayList<>();
-  private final Path configBase;
-  private final List<Path> configs = new ArrayList<>();
+  /** Configuration files by path under the run's config/, from mod.config.dir or mod.config.pins. */
+  private final TreeMap<String, byte[]> configs = new TreeMap<>();
 
   private ServerLockstepVariant(Path root, ServerLockstepGame game, String id) throws IOException {
     this.id = id;
@@ -76,15 +77,21 @@ final class ServerLockstepVariant {
           "noop." + index + " has no reason");
       noops.add(properties.getProperty("noop." + index));
     }
-    String directory = value("mod.config.dir");
-    if (!directory.equals("-")) {
-      configBase = root.resolve(directory);
-      collectFiles(configBase, configs);
-      configs.sort(null);
-    } else {
-      configBase = null;
+    String pins = properties.getProperty("mod.config.pins", "").trim();
+    String directory = pins.isEmpty() ? value("mod.config.dir") : pins;
+    require(pins.isEmpty() || !properties.containsKey("mod.config.dir"),
+        pin + " names both mod.config.dir and mod.config.pins");
+    if (!pins.isEmpty()) {
+      configs.putAll(ServerLockstepModConfig.generate(root.resolve(pins)));
+    } else if (!directory.equals("-")) {
+      Path configBase = root.resolve(directory);
+      List<Path> files = new ArrayList<>();
+      collectFiles(configBase, files);
+      for (Path file : files)
+        configs.put(configBase.relativize(file).toString().replace('\\', '/'), Files.readAllBytes(file));
     }
-    require(configHash().equals(value("mod.config.sha256")), "mod.config.sha256 does not match " + directory);
+    require(configHash().equals(value("mod.config.sha256")), "mod.config.sha256 does not match " + directory
+        + ": " + configHash());
     String scriptsProp = properties.getProperty("mod.scripts.dir", "").trim();
     scriptsDir = scriptsProp.isEmpty() ? pin.getParent() : root.resolve(scriptsProp);
   }
@@ -94,14 +101,10 @@ final class ServerLockstepVariant {
   }
 
   /** SHA-256 of the sorted {@code relPath<TAB>sha256\n} lines of the configuration files. */
-  String configHash() throws IOException {
-    TreeMap<String, String> lines = new TreeMap<>();
-    for (Path file : configs) {
-      String rel = configBase.relativize(file).toString().replace('\\', '/');
-      lines.put(rel, sha256(file));
-    }
+  String configHash() {
     StringBuilder text = new StringBuilder();
-    lines.forEach((name, hash) -> text.append(name).append('\t').append(hash).append('\n'));
+    configs.forEach((name, bytes) -> text.append(name).append('\t')
+        .append(HexDigest.hex(HexDigest.sha256().digest(bytes))).append('\n'));
     return HexDigest.hex(HexDigest.sha256().digest(text.toString().getBytes(StandardCharsets.UTF_8)));
   }
 
@@ -121,10 +124,10 @@ final class ServerLockstepVariant {
       Files.copy(archive.file(), target, StandardCopyOption.REPLACE_EXISTING);
       lines.add(archive.kind() + " " + archive.id() + " " + archive.sha256() + " " + target);
     }
-    for (Path config : configs) {
-      Path target = world.resolve("config").resolve(configBase.relativize(config));
+    for (Map.Entry<String, byte[]> config : configs.entrySet()) {
+      Path target = world.resolve("config").resolve(config.getKey());
       Files.createDirectories(target.getParent());
-      Files.copy(config, target, StandardCopyOption.REPLACE_EXISTING);
+      Files.write(target, config.getValue());
     }
     hazards.forEach(hazard -> lines.add("allow " + hazard));
     noops.forEach(noop -> lines.add("noop " + noop));

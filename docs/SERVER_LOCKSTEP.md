@@ -330,7 +330,9 @@ encoding; for every other tag, the payload `NBTBase.writeTagContents` writes.
 Mods are variants of the `server-simulation` domain, never domains of their own. Each variant has a
 schema-3 PIN at `evidence/b1.7.3/<variant>/server-simulation/PIN` that is both the binding and the
 input of the run: `loader.N`, `library.N` and `mod.N` (`id@sha256` of a descriptor; the file
-must sit in `local/mods/<sha256>/`), `loader.launch` (`jar-mod` or `knot`), `loader.hooks`, `mod.config.dir` and
+must sit in `local/mods/<sha256>/`), `loader.launch` (`jar-mod` or `knot`), `loader.hooks`, `mod.config.dir` (a
+first-party directory copied into the run's `config/`, or `-`) or `mod.config.pins` (a first-party
+`key=value` file the `.cfg` files are generated from, see [MODS_1.2.5.md](MODS_1.2.5.md)) and
 `mod.config.sha256`, `claim`, and every hazard the agent may meet (`hazard.N`, with
 `hazard.N.reason`). The frozen hashes are `traces.sha256` next to the PIN, one `case sha256` line
 each.

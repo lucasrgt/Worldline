@@ -27,7 +27,7 @@ ticks 220
 digest-every 50
 loader forge-3.3.8.152-server-1.2.5 1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc9146b4da886b733a975558
 mod ironchests-server-3.8.0.40-1.2.5 2ca84eaf4a5628e5a97da81150ce18e496dee7cf5aa0e4197a4a30a3808a438c
-mod-config c5e74ba415bcb2282302f9558ea5ebecd6138b25a7a647042565cb67e3556b8f
+mod-config b2e297ca69e1269bca0d71993a82a83102da99e64782f4fc9c15ab7effb5d935
 mod-seed 12510020
 @ 1 spawn 4 ~-1 -11 MushroomCow 352
 @ 2 login 1 alice 1

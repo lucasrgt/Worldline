@@ -27,7 +27,7 @@ ticks 220
 digest-every 50
 loader forge-3.3.8.152-server-1.2.5 1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc9146b4da886b733a975558
 mod railcraft-server-5.3.3-1.2.5 d10f0bcd96501d51e6ba9515fe9c64070e351cd7824aafca36d80df91400c7ce
-mod-config 4913bdd1a448837589bc4112cae867146900351b7c3e5e3e115dcca2f8e05b0c
+mod-config cb2d05384a7f4104700ca53fdece9d74cbb2a3ae404d2eafe32b5f6072e1cfb7
 mod-seed 12530020
 @ 2 login 1 alice 1
 @ 2 set 0 ~-1 -3 7 0
