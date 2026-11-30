@@ -1,0 +1,63 @@
+client-script 1
+# GameSettings toggles through Minecraft.runTick key events: F1 hideGUI, F3 showDebugInfo,
+# F5 thirdPersonView, F8 smoothCamera, the fog key (render distance +1, Shift -1, both & 3),
+# the chat key (multiplayer only: no screen in singleplayer), and the same keys ignored while a
+# screen is open. Each settings op writes the values runTick left.
+seed 17320110713
+world flat
+render none
+rand-seed 1301
+dist-seed 1302
+math-seed 1303
+entity-seed 1304
+container-seed 1305
+display-seed 1306
+difficulty 1
+ticks 60
+digest-every 60
+entity-radius 8
+@ 1 settings
+@ 2 key 59 down
+@ 3 key 59 up
+@ 4 settings
+@ 5 key 61 down
+@ 6 key 61 up
+@ 7 settings
+@ 8 key 63 down
+@ 9 key 63 up
+@ 10 settings
+@ 11 key 66 down
+@ 12 key 66 up
+@ 13 settings
+@ 14 key 33 down
+@ 15 key 33 up
+@ 16 settings
+@ 17 key 33 down
+@ 18 key 33 up
+@ 19 settings
+@ 20 key sneak down
+@ 21 key 33 down
+@ 22 key 33 up
+@ 23 key sneak up
+@ 24 settings
+@ 25 key 20 down
+@ 26 key 20 up
+@ 27 settings
+@ 28 key inventory down
+@ 29 key inventory up
+@ 30 key 61 down
+@ 31 key 61 up
+@ 32 key 59 down
+@ 33 key 59 up
+@ 34 settings
+@ 35 key escape down
+@ 36 key escape up
+@ 37 key 59 down
+@ 38 key 59 up
+@ 39 key 61 down
+@ 40 key 61 up
+@ 41 key 63 down
+@ 42 key 63 up
+@ 43 key 66 down
+@ 44 key 66 up
+@ 45 settings
