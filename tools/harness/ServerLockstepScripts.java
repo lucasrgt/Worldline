@@ -3,7 +3,13 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Seeded generator of version-1 lockstep scripts (see LockstepScript). The same seed always yields
@@ -58,6 +64,99 @@ final class ServerLockstepScripts {
       return (String) generator.getMethod("generate", long.class, int.class, String.class)
           .invoke(null, seed, ticks, gameId);
     }
+  }
+
+  /**
+   * Writes a deterministic version-3 script exercising a mod variant's registered namespaced ids
+   * ({@code modgen-VARIANT-SEED[-TICKS]}). Namespaced ids come from {@code r} snapshot lines in
+   * {@code WORLDLINE_LOCKSTEP_MOD_REGISTRY} or explicit lists in {@code WORLDLINE_LOCKSTEP_MOD_IDS}.
+   */
+  static Path modGenerated(Path root, Path out, Path classes, String gameId, String selector) throws Exception {
+    String rest = selector.substring("modgen-".length());
+    int last = rest.lastIndexOf('-');
+    if (last <= 0)
+      throw new IllegalArgumentException("use modgen-VARIANT-SEED[-TICKS]");
+    String variantId;
+    long seed;
+    int ticks = 200;
+    int prev = rest.lastIndexOf('-', last - 1);
+    if (prev > 0 && rest.substring(prev + 1, last).matches("\\d+")) {
+      variantId = rest.substring(0, prev);
+      seed = Long.parseLong(rest.substring(prev + 1, last));
+      ticks = Integer.parseInt(rest.substring(last + 1));
+    } else {
+      variantId = rest.substring(0, last);
+      seed = Long.parseLong(rest.substring(last + 1));
+    }
+    ServerLockstepVariant variant = ServerLockstepVariant.load(root, gameId, variantId);
+    List<String> loaders = new ArrayList<>(), mods = new ArrayList<>();
+    for (ServerLockstepVariant.Archive archive : variant.archives)
+      (archive.kind().equals("mod") ? mods : loaders).add(archive.id() + " " + archive.sha256());
+    mods.sort(null);
+    List<String> blocks = new ArrayList<>(), items = new ArrayList<>(), entities = new ArrayList<>();
+    collectModIds(root, variant, blocks, items, entities);
+    String scriptText;
+    try (var loader = new URLClassLoader(new URL[] {classes.resolve("generator").toUri().toURL()},
+        ClassLoader.getPlatformClassLoader())) {
+      Class<?> generator = loader.loadClass("GeneratedModInputs");
+      scriptText = (String) generator.getMethod("generate", long.class, int.class, List.class, List.class,
+          String.class, List.class, List.class, List.class)
+          .invoke(null, seed, ticks, loaders, mods, variant.value("mod.config.sha256"), blocks, items, entities);
+    }
+    String explicitOut = System.getenv("WORLDLINE_LOCKSTEP_SCRIPT_OUT");
+    Path target = explicitOut != null && !explicitOut.isBlank()
+        ? root.resolve(explicitOut.trim()).normalize()
+        : out.resolve(variantId + "-generated-" + seed + "-" + ticks + ".script");
+    Files.createDirectories(target.getParent());
+    Files.writeString(target, scriptText, StandardCharsets.UTF_8);
+    System.out.println("  wrote mod generated script: " + root.relativize(target) + " (blocks=" + blocks.size()
+        + ", items=" + items.size() + ", entities=" + entities.size() + ")");
+    return target;
+  }
+
+  private static void collectModIds(Path root, ServerLockstepVariant variant, List<String> blocks,
+      List<String> items, List<String> entities) throws Exception {
+    Set<String> modOwners = variant.mods().stream().map(ServerLockstepVariant.Archive::id)
+        .collect(Collectors.toSet());
+    String registryPath = System.getenv("WORLDLINE_LOCKSTEP_MOD_REGISTRY");
+    if (registryPath != null && !registryPath.isBlank()) {
+      Map<String, Integer> blockCounts = new LinkedHashMap<>(), itemCounts = new LinkedHashMap<>(),
+          entityCounts = new LinkedHashMap<>();
+      for (String line : Files.readAllLines(root.resolve(registryPath.trim()), StandardCharsets.UTF_8)) {
+        if (!line.startsWith("r "))
+          continue;
+        String[] parts = line.split(" ");
+        if (parts.length < 4 || !parts[3].contains(":"))
+          continue;
+        String owner = parts[3].substring(0, parts[3].indexOf(':'));
+        if (!modOwners.contains(owner))
+          continue;
+        if (parts[1].equals("block"))
+          blockCounts.merge(parts[3], 1, Integer::sum);
+        else if (parts[1].equals("item"))
+          itemCounts.merge(parts[3], 1, Integer::sum);
+        else if (parts[1].equals("entity"))
+          entityCounts.merge(parts[3], 1, Integer::sum);
+      }
+      blockCounts.forEach((id, count) -> { if (count == 1) blocks.add(id); });
+      itemCounts.forEach((id, count) -> { if (count == 1) items.add(id); });
+      entityCounts.forEach((id, count) -> { if (count == 1) entities.add(id); });
+    }
+    String explicit = System.getenv("WORLDLINE_LOCKSTEP_MOD_IDS");
+    if (explicit != null && !explicit.isBlank())
+      for (String group : explicit.split(";")) {
+        int eq = group.indexOf('=');
+        if (eq <= 0 || eq + 1 >= group.length())
+          continue;
+        String kind = group.substring(0, eq).trim();
+        List<String> dest = kind.equals("blocks") ? blocks : kind.equals("items") ? items
+            : kind.equals("entities") ? entities : null;
+        if (dest == null)
+          continue;
+        for (String token : group.substring(eq + 1).split(","))
+          if (!token.isBlank() && !dest.contains(token.trim()))
+            dest.add(token.trim());
+      }
   }
 
   static String generate(long seed, int ticks) {

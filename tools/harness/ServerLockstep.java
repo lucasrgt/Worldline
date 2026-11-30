@@ -80,6 +80,10 @@ public final class ServerLockstep {
       ServerLockstepVariants.baseline(this, root, game.id, classes, selector.substring(9));
       return;
     }
+    if (selector.startsWith("modgen-")) {
+      ServerLockstepScripts.modGenerated(root, out, classes, game.id, selector);
+      return;
+    }
     if (selector.equals("verify") || selector.equals("freeze")) {
       List<Path> scripts = evidenceScripts();
       int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
