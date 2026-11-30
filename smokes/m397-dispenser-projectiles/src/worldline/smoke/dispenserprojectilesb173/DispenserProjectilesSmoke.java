@@ -54,7 +54,7 @@ public final class DispenserProjectilesSmoke {
         column++;
       }
       actor.selectHeldSlot(1);
-      disp = place(actor, top, BlockFace.UP, 23);
+      disp = place(actor, top, BlockFace.UP, new BlockState(23, 4));
       require(
           actor.sustainTicks(5).blockAt(disp.x(), disp.y(), disp.z()).equals(new BlockState(23, 4)),
           "west dispenser facing drift");

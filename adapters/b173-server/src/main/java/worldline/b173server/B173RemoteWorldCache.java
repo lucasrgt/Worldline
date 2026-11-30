@@ -41,11 +41,12 @@ final class B173RemoteWorldCache {
         if (!chunks.containsKey(key)) chunks.put(key, null);
     }
 
+    /** Stores a full chunk (true) or merges a partial sub-volume into a decoded one (false). */
     boolean accept(RemoteChunkSnapshot snapshot) throws IOException {
         RemoteChunkObservation region = snapshot.observation();
         if (region.width() != 16 || region.height() != 128 || region.depth() != 16
                 || region.y() != 0 || Math.floorMod(region.x(), 16) != 0
-                || Math.floorMod(region.z(), 16) != 0) return false;
+                || Math.floorMod(region.z(), 16) != 0) { partial(snapshot); return false; }
         long key = key(Math.floorDiv(region.x(), 16), Math.floorDiv(region.z(), 16));
         if (!chunks.containsKey(key)) {
             if (!implicitLoads) throw new IOException("chunk data arrived before prechunk load: "
@@ -54,6 +55,17 @@ final class B173RemoteWorldCache {
                 throw new IOException("remote chunk cache limit exceeded");
         }
         chunks.put(key, snapshot); return true;
+    }
+
+    private void partial(RemoteChunkSnapshot region) throws IOException {
+        if (!B173ChunkRegionMerge.fits(region.observation()))
+            throw new IOException("partial chunk data crosses a chunk column");
+        long key = key(Math.floorDiv(region.observation().x(), 16),
+                Math.floorDiv(region.observation().z(), 16));
+        RemoteChunkSnapshot chunk = chunks.get(key);
+        if (chunk == null) return;
+        RemoteChunkSnapshot merged = B173ChunkRegionMerge.merge(chunk, region);
+        if (!merged.equals(chunk)) { chunks.put(key, merged); changes++; }
     }
 
     void enableImplicitLoads() { implicitLoads = true; }

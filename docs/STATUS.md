@@ -14,7 +14,7 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 | --- | --- | --- | --- | --- | --- |
 | `server-simulation` | `world-only` (100 ticks, idle player, spawn preload) and `generated-inputs` | Official server JAR: 1293/3288 methods, 49124/125677 instructions, 3654/12653 branches (best case) | official and mapped match, 2 runs each | Nether, real player packets, light beyond periodic digests; `generated-inputs` trace is not published | Lazuli `lockstep.rs` |
 | `client-simulation` | One controlled client tick with movement trace | Not measured | official and mapped match | Multi-tick traces, GUI, input variety | Lazuli movement oracle |
-| `protocol` | 577 frozen server scenarios; 481 replayable by `--qualify protocol` | 481/577 rows replayable | official only | Last receipt (full replayable set, two jobs): 438/481 match. A sequential rerun of the 43 failures passed 14 (flaky under load). The other 29 fail twice: m23, m28 to m31 and m66 print spawn- or entity-dependent signals that no single frozen value can match; m112's lighting hashes differ; m65 has a contract-text signal that Lazuli parses; m258 to m266 (eating) lose the connection while waiting for health; m153, m333 and m397 never see the dispenser placed; m317, m361 and m365 differ in signature; m386, m451, m570, m606, m643 and m67 fail their own checks | Lazuli server tests, external conformance, functional census |
+| `protocol` | 577 frozen server scenarios; 481 replayable by `--qualify protocol` | 481/577 rows replayable | official only | Last receipt (full replayable set, one job): 461/481 match. m643's frozen persisted-morning check is wrong for vanilla; m555 and m457 fail in every replay with the merged Packet51 sub-volumes; m599 needs a second replay to refreeze; m131 and m634 hash live chunk content; the other 14 are mob, random-drop or timing flakes. See the resume notes | Lazuli server tests, external conformance, functional census |
 | `worldgen` | 9x9 chunks for six seeds, Overworld and Nether, generation, population and lighting | JaCoCo optional, not pinned | official and mapped match | Other dimensions' edge cases, structure variety beyond the seeds | Lazuli worldgen tests (`m111`, `m121` cross-check) |
 | `saves` | Fresh, scripted, round-trip and autosave/unload/reload worlds; 17 NBT schemas | Not pinned | official and mapped match | Player inventory variety, more tile entities | Lazuli persistence |
 | `rendering` | Nothing | None | None | Everything | None |
@@ -41,21 +41,43 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 
 ## Protocol repair: resume notes
 
-- Receipt: `evidence/b1.7.3/vanilla/protocol/receipt.properties`, 438/481 at `e461fb029`. The per-row
-  report is not committed; rerun with `WORLDLINE_EXTERNAL_JOBS=2 java -Xmx1g tools/harness/Gate.java
-  --qualify protocol` (about 2 h 15 min) or select rows with `WORLDLINE_QUALIFY_ONLY`.
-- Signals that are contract text and that the official JAR reproduces in a stable form were
-  refrozen (m21, m27, m58, m60 to m64 and m67). m31 and m66 print spawn- or entity-id-dependent
-  values (three replays, three values), so no single value can be frozen; the scenario must observe
-  something stable first. m65's signal is contract text that Lazuli
-  (`crates/lazuli-vanilla/tests/inventory_clicks.rs`) parses for `armor` and `window`; refreezing it
-  needs a paired Lazuli change.
-- m571, m343 and m594: a live client never receives the outcome block change that the saved region
-  holds (see the determinism guide). Find why before converting their fixed windows.
-- m606 times out at the default 300 s child timeout with an 8,000-poll bound. With a 900 s child
-  timeout it instead ran all 8,000 polls without seeing the fire spread, the same symptom as m343
-  and m594. The likely cause is in the client's block cache (multi-block or partial-chunk updates
-  for fire); check `B173PlayInbound`/the world cache against Packet52 and partial Packet51 first.
+- Receipt: `evidence/b1.7.3/vanilla/protocol/receipt.properties`, 461/481 at `d8631fa65`, one job. `--qualify` through the
+  Gate stops after 14,400 s; on a loaded workstation one sequential job does not finish in that
+  time, so the receipt run called `java -Xmx1g -cp .worldline/gate/classes ExternalConformance
+  --qualify=vanilla/protocol` with `WORLDLINE_EXTERNAL_JOBS=1` (4 h 45 min). The per-row report is
+  not committed.
+- Adapter: the block cache dropped every Packet51 sub-volume. The server sends one instead of
+  Packet52 when ten or more blocks of a chunk change in one tick, so fire spread, ore fade, melt and
+  fluid states that arrived that way never reached the client. The cache now merges them
+  (`B173ChunkRegionMerge`). `awaitHealth` now sends the Packet10 pulse, because the server sends
+  Packet8 only from the player update each Packet10 drives; that fixed m258 to m266.
+- Fixed and passing twice: m258 to m266, m153, m333, m397 (dispenser wait for `23:4`), m606, m386,
+  m308, m67, m23, m28 to m31, m65 and m66 (varying values moved off the signal line; m31 also logs
+  in on sand). m65's frozen signal is unchanged; the smoke now prints it, so Lazuli needs no change.
+- Refrozen to two identical official outputs: m112, m317, m361 and m365 (stale frozen values), and
+  m415 (frozen with the lossy cache). m415's trace literal `packet53-flowing-lava10-as-11:2` is now
+  inaccurate: the 10:2 state arrives in a Packet51 sub-volume.
+- FROZEN-WRONG, not refrozen:
+  - m643: with `allow-nether=false` the Nether world keeps its own WorldInfo copy, frozen at the
+    `time set` value, and `save-all` writes `level.dat` from it last. The persisted time is 18000,
+    never morning. With the Nether ticking it is 18647, the Nether's own clock. The persisted-morning
+    check needs another observation, for example the time a fresh login receives.
+- Fail in every replay with the fix: m555 (three times; it passes with the old cache) samples the
+  torch once six ticks after the wool and lands on a 76:4 that a Packet51 sub-volume carries after
+  Packet53 75:4, so its wait needs polling. m457 failed three times with the fix and passed once
+  with the old cache.
+- m599: frozen with the lossy cache like m415. Its flow cell now first shows `8:1` from a
+  sub-volume instead of `9:1`; one replay so far, a second is needed before refreezing.
+- m131 and m634 hash live chunk content, which now includes merged sub-volumes (lava and water
+  flow). m131 passed once and failed once with the fix; they should hash content that no tick
+  changes.
+- Flaky (mob AI, random drops or timing; both outcomes seen across the replays of this round):
+  m570 (failed three times with the repeater unpowered, passed in the receipt run), m451, m452,
+  m408, m461, m388, m448, m358, m409, m412, m423, m449, m450, m454, m458, m464, m506, m665,
+  `b173-gold-shovel-harvest-lifecycle-cycle` (gravel drops flint) and
+  `b173-mushroom-random-tick-conformance-cycle`.
+- Next: convert m571, m343 and m594 from fixed windows to polling now that their outcome reaches
+  the client.
 - Lazuli passes `m156`, so it sends a farmland-hydration BlockChange the official server never
   sends (`requiresSelfNotify[60]` is false); a scenario that pins the absent Packet53 is unwritten.
 - `--qualify-changed` replays only what changed: with the PIN at HEAD the plan reads `unchanged`, and

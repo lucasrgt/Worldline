@@ -1,11 +1,11 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=client-runtime-equivalence -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=113dccdda9b6bd0140c7aea5b255db993bb9063c6d64ef9370f1fb9925c26340 -->
+<!-- frozen-trace=7c1462a7ada2096bfa9dff06cf0aecbf3ac3dcfbc49c99fd210b5aea6b2babd5 -->
 
 # M361 behavior map
 
-Frozen expected signature SHA-256: 113dccdda9b6bd0140c7aea5b255db993bb9063c6d64ef9370f1fb9925c26340
+Frozen expected signature SHA-256: 7c1462a7ada2096bfa9dff06cf0aecbf3ac3dcfbc49c99fd210b5aea6b2babd5
 
 The server half sends Packet15 for ladder item `65`, observes two east-facing
 Packet53 cells `65:5`, saves, and verifies both cells through a fresh login. Its

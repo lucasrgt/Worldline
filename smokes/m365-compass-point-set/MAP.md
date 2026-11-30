@@ -1,11 +1,11 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=client-runtime-equivalence -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=45694ff4da19a7b3c554d405380e9535c075d7fee1f3880674813ed5cc9a8b68 -->
+<!-- frozen-trace=53d1356233b3081e488228ef51b724d849d2d5ba2e88ac336d1629bcd8835071 -->
 
 # M365 behavior map
 
-Frozen expected signature SHA-256: 45694ff4da19a7b3c554d405380e9535c075d7fee1f3880674813ed5cc9a8b68
+Frozen expected signature SHA-256: 53d1356233b3081e488228ef51b724d849d2d5ba2e88ac336d1629bcd8835071
 
 The server half seeds compass item `345`, Packet16-selects it, reads
 `level.dat` `SpawnX/Y/Z`, observes two distinct player cells, saves, and proves

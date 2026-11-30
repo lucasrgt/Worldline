@@ -106,8 +106,8 @@ public final class PeerArmorSmoke {
     System.out.println(
         "WORLDLINE_M65_API=leather-armor,personal-transactions,peer-packet5,restart");
     System.out.println(
-        "WORLDLINE_M65_ARMOR=actions=1..8;window=5:298,6:299,7:300,8:301;packet5=4:298,3:299,2:300,1:301;items="
-        + persisted.inventoryItems());
+        "WORLDLINE_M65_ARMOR=servers=2,clients=4,armor=leather298+299+300+301,window=5+6+7+8"
+        + ",peer=4:298+3:299+2:300+1:301,restart=persisted" + persisted.inventoryItems());
     System.out.println("WORLDLINE_M65_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M65_SIGNATURE=" + sha256(TRACE));
   }

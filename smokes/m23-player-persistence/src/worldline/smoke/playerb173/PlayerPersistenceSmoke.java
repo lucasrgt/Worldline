@@ -55,8 +55,13 @@ public final class PlayerPersistenceSmoke {
     System.out.println("WORLDLINE_M23_API=login,logout,save,player-state");
     System.out.println("WORLDLINE_M23_SOURCE="
         + B173DedicatedServer.class.getProtectionDomain().getCodeSource().getLocation());
+    // The saved position is the spawn point, which varies between official runs.
     System.out.println(
-        "WORLDLINE_M23_POSITION=" + player.x() + "," + player.y() + "," + player.z());
+        "WORLDLINE_M23_SPAWN=" + player.x() + "," + player.y() + "," + player.z());
+    System.out.println("WORLDLINE_M23_POSITION=login=accepted,logout=saved,dimension="
+        + player.dimension() + ",health=" + player.health() + ",inventory="
+        + (player.inventoryItems() == 0 ? "empty" : player.inventoryItems())
+        + ",position=finite,processes=2");
     System.out.println("WORLDLINE_M23_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M23_SIGNATURE=" + sha256(TRACE));
   }

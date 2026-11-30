@@ -18,6 +18,7 @@ public final class B173ServerLightProviderTest {
     private B173ServerLightProviderTest() { }
 
     public static void main(String[] arguments) throws Exception {
+        B173RemoteWorldCacheTest.verify();
         require(TestRuntimeProviders.discover(B173ServerLightTestRuntimeProvider.RUNTIME_ID)
                 .getClass() == B173ServerLightTestRuntimeProvider.class,
                 "light provider service discovery drifted");

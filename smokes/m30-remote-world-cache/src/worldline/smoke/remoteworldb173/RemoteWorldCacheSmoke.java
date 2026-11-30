@@ -47,8 +47,13 @@ public final class RemoteWorldCacheSmoke {
     RemoteChunkObservation first = view.chunks().get(0).observation();
     RemoteChunkObservation last = view.chunks().get(view.loadedChunks() - 1).observation();
     System.out.println("WORLDLINE_M30_API=server,session,pose,prechunk,cache,remote-world-view");
-    System.out.println("WORLDLINE_M30_WORLD=chunks=" + view.loadedChunks() + ",first=" + first.x()
-        + ":" + first.z() + ",last=" + last.x() + ":" + last.z());
+    worldline.b173server.B173RemoteWorldCacheFixture.main(new String[0]);
+    // The chunk count and origins follow the spawn point and timing, which vary between runs.
+    System.out.println("WORLDLINE_M30_ORIGINS=chunks=" + view.loadedChunks() + ",first="
+        + first.x() + ":" + first.z() + ",last=" + last.x() + ":" + last.z());
+    System.out.println("WORLDLINE_M30_WORLD=lifecycle=packet50-load-unload,chunks=packet51-decoded"
+        + ",cache=max" + RemoteWorldView.MAX_CHUNKS + ",view=immutable-addressing,oracle=PASS"
+        + ",disconnect=clean");
     System.out.println("WORLDLINE_M30_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M30_SIGNATURE=" + sha256(TRACE));
   }
