@@ -49,11 +49,13 @@ final class ServerLockstepVariants {
           + expected.get(name) + ": " + sha);
       produced.put(name, sha);
       Path published = entry.getValue().resolveSibling(stem(entry.getValue()) + ".trace");
-      if (variant.claim.equals("native-era") && Files.readAllLines(entry.getValue()).contains("# lockstep: publish-trace")) {
+      boolean publish = Files.readAllLines(entry.getValue()).contains("# lockstep: publish-trace");
+      if (variant.claim.equals("native-era") && publish) {
         Path trace = root.resolve(".worldline/lockstep").resolve(id + "-" + stem(entry.getValue()) + ".trace");
         if (freeze)
           Files.copy(trace, published, StandardCopyOption.REPLACE_EXISTING);
-        require(!check && !freeze || Files.mismatch(trace, published) == -1, "published " + root.relativize(published) + " differs from the run");
+        require(!check && !freeze || Files.mismatch(trace, published) == -1,
+            "published " + root.relativize(published) + " differs from the run");
       }
       System.out.println("  " + id + " " + name + ": 2 official processes, MATCH, sha256 " + sha);
     }
@@ -83,7 +85,8 @@ final class ServerLockstepVariants {
     require(difference.isEmpty() || divergence.isEmpty(), label + " lists both a difference and a divergence");
     require(sha.equals(vanilla) == (difference.isEmpty() && divergence.isEmpty()), label + (sha.equals(vanilla)
         ? " equals vanilla but the PIN still lists a neutral difference or divergence"
-        : " differs from vanilla " + vanilla + " (" + sha + ") and the PIN lists no neutral difference or divergence"));
+        : " differs from vanilla " + vanilla + " (" + sha + ") and the PIN lists no neutral difference"
+            + " or divergence"));
     if (sha.equals(vanilla))
       return;
     require(variant.value("neutral.mask").equals("pk"), "neutral.mask supports pk only");

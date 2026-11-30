@@ -29,9 +29,11 @@ final class MappedLockstepRegistry implements LockstepNbt.Access {
       if (item != null && item.shiftedIndex >= 256)
         sink.entry("item", item.shiftedIndex, strip(item.getItemName(), "item."), item.getClass());
     Map<?, ?> names = (Map<?, ?>) LockstepSeeds.read(null, EntityList.class, "classToStringMapping");
-    for (Map.Entry<?, ?> entry : ((Map<?, ?>) LockstepSeeds.read(null, EntityList.class, "classToIDMapping")).entrySet())
+    Map<?, ?> ids = (Map<?, ?>) LockstepSeeds.read(null, EntityList.class, "classToIDMapping");
+    for (Map.Entry<?, ?> entry : ids.entrySet())
       sink.entry("entity", (Integer) entry.getValue(), (String) names.get(entry.getKey()), (Class<?>) entry.getKey());
-    for (Map.Entry<?, ?> entry : ((Map<?, ?>) LockstepSeeds.read(null, TileEntity.class, "classToNameMap")).entrySet())
+    Map<?, ?> tiles = (Map<?, ?>) LockstepSeeds.read(null, TileEntity.class, "classToNameMap");
+    for (Map.Entry<?, ?> entry : tiles.entrySet())
       sink.entry("tile", -1, (String) entry.getValue(), (Class<?>) entry.getKey());
   }
 
@@ -57,10 +59,8 @@ final class MappedLockstepRegistry implements LockstepNbt.Access {
   }
 
   @Override
-  public Map<String, ?> compound(Object tag) {
-    @SuppressWarnings("unchecked")
-    Map<String, ?> map = (Map<String, ?>) LockstepSeeds.read(tag, NBTTagCompound.class, "tagMap");
-    return map;
+  public Map<?, ?> compound(Object tag) {
+    return (Map<?, ?>) LockstepSeeds.read(tag, NBTTagCompound.class, "tagMap");
   }
 
   @Override

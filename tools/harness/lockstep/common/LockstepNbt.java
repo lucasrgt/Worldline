@@ -21,7 +21,7 @@ final class LockstepNbt {
     int type(Object tag);
 
     /** Entries of an NBTTagCompound (type 10). */
-    Map<String, ?> compound(Object tag);
+    Map<?, ?> compound(Object tag);
 
     /** Elements of an NBTTagList (type 9) and their declared tag type. */
     List<?> list(Object tag);
@@ -49,7 +49,9 @@ final class LockstepNbt {
     int type = access.type(tag);
     out.writeByte(type);
     if (type == 10) {
-      for (Map.Entry<String, ?> entry : new TreeMap<String, Object>(access.compound(tag)).entrySet()) {
+      TreeMap<String, Object> sorted = new TreeMap<>();
+      access.compound(tag).forEach((key, value) -> sorted.put((String) key, value));
+      for (Map.Entry<String, Object> entry : sorted.entrySet()) {
         out.writeUTF(entry.getKey());
         write(entry.getValue(), access, out);
       }

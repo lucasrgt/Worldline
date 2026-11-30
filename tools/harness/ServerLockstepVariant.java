@@ -46,7 +46,8 @@ final class ServerLockstepVariant {
         archives.add(archive(root, kind, properties.getProperty(kind + "." + index)));
     require(archives.stream().anyMatch(archive -> archive.kind().equals("loader")), pin + " names no loader");
     for (int index = 1; properties.containsKey("hazard." + index); index++) {
-      require(!properties.getProperty("hazard." + index + ".reason", "").isBlank(), "hazard." + index + " has no reason");
+      require(!properties.getProperty("hazard." + index + ".reason", "").isBlank(),
+          "hazard." + index + " has no reason");
       hazards.add(properties.getProperty("hazard." + index));
     }
     String directory = value("mod.config.dir");
@@ -80,7 +81,8 @@ final class ServerLockstepVariant {
     Files.createDirectories(world.resolve("mods"));
     Files.createDirectories(world.resolve("config"));
     for (Archive archive : archives) {
-      Path target = (archive.kind().equals("loader") ? world : world.resolve("mods")).resolve(archive.file().getFileName());
+      Path directory = archive.kind().equals("loader") ? world : world.resolve("mods");
+      Path target = directory.resolve(archive.file().getFileName());
       Files.copy(archive.file(), target, StandardCopyOption.REPLACE_EXISTING);
       lines.add(archive.kind() + " " + archive.id() + " " + archive.sha256() + " " + target);
     }
@@ -99,7 +101,8 @@ final class ServerLockstepVariant {
   private static Archive archive(Path root, String kind, String value) throws IOException {
     String[] part = value.split("@");
     require(part.length == 2 && part[1].matches("[0-9a-f]{64}"), kind + " entry is not id@sha256: " + value);
-    Path descriptor = root.resolve(kind.equals("loader") ? "artifacts/loaders" : "artifacts/mods").resolve(part[0] + ".properties");
+    Path descriptor = root.resolve(kind.equals("loader") ? "artifacts/loaders" : "artifacts/mods")
+        .resolve(part[0] + ".properties");
     require(Files.isRegularFile(descriptor), "no descriptor for " + part[0]);
     Properties properties = load(descriptor);
     require(part[0].equals(properties.getProperty("id")) && part[1].equals(properties.getProperty("expected.sha256")),

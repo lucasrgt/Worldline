@@ -95,7 +95,8 @@ final class LockstepScript {
     String[] lines = text.split("\n");
     require(lines.length > 0, "empty script");
     String magic = lines[0].trim();
-    require(magic.equals(MAGIC) || magic.equals(MAGIC_2) || magic.equals(MAGIC_3), "missing lockstep-script 1, 2 or 3");
+    require(magic.equals(MAGIC) || magic.equals(MAGIC_2) || magic.equals(MAGIC_3),
+        "missing lockstep-script 1, 2 or 3");
     Map<String, String> header = new TreeMap<>();
     List<String> loaders = new ArrayList<>(), mods = new ArrayList<>();
     List<String[]> rows = new ArrayList<>();

@@ -68,7 +68,8 @@ final class LockstepLoaderHooks {
     if (source == null || OWNERS.isEmpty())
       return "minecraft";
     try {
-      String owner = OWNERS.getOrDefault(Path.of(source.getLocation().toURI()).toAbsolutePath().normalize(), "minecraft");
+      Path location = Path.of(source.getLocation().toURI()).toAbsolutePath().normalize();
+      String owner = OWNERS.getOrDefault(location, "minecraft");
       String resource = type.getName().replace('.', '/') + ".class";
       int copies = java.util.Collections.list(type.getClassLoader().getResources(resource)).size();
       return copies > 1 ? "minecraft" : owner;

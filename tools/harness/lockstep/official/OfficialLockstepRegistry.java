@@ -51,10 +51,8 @@ final class OfficialLockstepRegistry implements LockstepNbt.Access {
   }
 
   @Override
-  public Map<String, ?> compound(Object tag) {
-    @SuppressWarnings("unchecked")
-    Map<String, ?> map = (Map<String, ?>) LockstepSeeds.read(tag, iq.class, "a"); // tagMap
-    return map;
+  public Map<?, ?> compound(Object tag) {
+    return (Map<?, ?>) LockstepSeeds.read(tag, iq.class, "a"); // tagMap
   }
 
   @Override
