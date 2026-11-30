@@ -288,38 +288,98 @@ The client JAR shares 24 of the 25 server methods above (every server method exc
 `tools/harness/BytecodeFpComparisons.java` and `tools/harness/RecompileDefectCheck.java` decode
 `Code` attributes directly (pure Java, no internal ASM) and compare every ordered floating-point
 comparison site in the official JARs against RetroMCP's recompiled `bin/` directories, enforced by
-the shrink-only ratchet in `quality/recompile-fp-nan-defects.properties`:
+the shrink-only ratchet in `quality/recompile-fp-nan-defects.properties` (now cleared to **0**
+entries):
 
 - `java tools/harness/Gate.java` runs `RecompileDefectCheckTest` in `harness-self-tests` and runs
   `RecompileDefectCheck` against local JARs when present.
 - Any new FP NaN-flip regression, comparison count mismatch, or cut change fails closed.
-- Any future RetroMCP update that fixes one or more methods fails until the removed entries are
-  dropped from `quality/recompile-fp-nan-defects.properties`.
 - `java tools/harness/RecompileDefectCheck.java --strict` fails if any FP NaN-flip site exists.
 - `java tools/harness/RecompileDefectCheck.java --report` prints every flipped method and its
   opcode transitions.
 
-## Proposed fix and verification
+## Resolution on Worldline's side
 
-No RetroMCP configuration key (`options.cfg` / `ff_options`) disables Fernflower's comparison
-negation. Fixing the divergence requires one of three approaches:
+Worldline resolves this defect locally while keeping the upstream RetroMCP 1.2.1 checkout clean at
+its pinned commit (`9ece383d9bfe993d763d75b503e913f0dfbd8852`).
 
-1. **Upstream decompiler fix (recommended long-term)**: Fix `SecondaryFunctionsHelper` in
-   `io.github.lassebq:fernflower` (or switch RetroMCP to a Fernflower fork that preserves
-   `fcmpl`/`fcmpg` and `dcmpl`/`dcmpg` NaN semantics, such as Vineflower) and bump
-   `artifacts/toolchains/retromcp.properties`.
-2. **RetroMCP workspace patch (short-term, Worldline-controlled)**: Apply a post-decompile patch in
-   the RetroMCP workspace restoring early-exit `<=` / `>=` guards in `AxisAlignedBB.intersectsWith`
-   (and, if desired, the remaining 24 server / 30 client methods). Verified in scratch without
-   modifying frozen evidence: recompiling `AxisAlignedBB` with the three early-exit guards emits
-   the official bytecode offsets `0..79` (`dcmpg/ifle` + `dcmpl/iflt`), and the full 90-tick
-   version-2 lockstep reproduction (`preload 196`) matches the official server trace byte-for-byte
-   (SHA-256 `fd6e3bf6f42dfa63fc109c82c1c017030a3ec45e2b6f9c8af513ee91d0530613`).
-3. **Remapped-bytecode mapped twin (architectural alternative)**: RetroMCP's `RDInjector` already
-   emits `local/workspaces/b1.7.3/minecraft_server/jars/deobfuscated.jar` with mapped names and
-   untouched official method bodies (`cz.a(Lcz;)Z` retains `dcmpg/ifle` and `dcmpl/iflt`). Running
-   the mapped lockstep twin against `deobfuscated.jar` eliminates decompiler artifacts entirely,
-   while `bin/` remains available for source inspection.
+### Decompiler comparison
+
+Two approaches were evaluated empirically against Beta 1.7.3:
+
+| Criterion | Patched `io.github.lassebq:fernflower:1.0.0` (`34881414f593a28d7e3f952540c16f149cbb4155`) | Pinned Vineflower `1.11.2` (`e1e2415e7f78b34960402c4beddfc88e033d7842a23ecd132a8ec2eadd54f6bf`) |
+| --- | --- | --- |
+| RetroMCP 1.2.1 drop-in compatibility | Yes (`de.fernflower.*` classpath precedence, no RetroMCP fork) | No (`org.jetbrains.java.decompiler.*` package and API; RetroMCP hardcodes `de.fernflower.*`) |
+| Server `.java` files changed (of 444) | 19 (the 18 FP-NaN classes + `World.java` `try/finally` layout) | 434 / 444 |
+| Client `.java` files changed (of 678) | 24 (the 23 FP-NaN classes + `World.java`) | Not viable without RetroMCP rewrite |
+| `javac --release 8` recompilation | 0 errors (server and client) | 49 errors on server (RDInjector LVT names such as `pathPoint;1` and `itemStack;3`) |
+| `RecompileDefectCheck --strict` (8,472 methods) | **0 FP NaN-flip sites** | Does not compile out of the box |
+
+Patched `io.github.lassebq:fernflower:1.0.0` achieves 0 inverted sites with the smallest change to
+the decompiled sources and keeps RetroMCP unmodified.
+
+### Minimal patch
+
+`tools/toolchains/fernflower-fp-nan.patch` (SHA-256
+`3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e`) backports upstream JetBrains
+Fernflower's NaN handling into `src/de/fernflower/modules/decompiler/SecondaryFunctionsHelper.java`:
+
+1. In `identifySecondaryFunctions(Exprent, boolean)`: when folding `FCMPL`/`FCMPG`/`DCMPL`/`DCMPG`
+   into ordered relational comparisons (`<`, `<=`, `>`, `>=`), compute
+   `oneForNan = (DCMPL || FCMPL)`, `trueForOne = (LT || LE)`, and
+   `trueForNan = (oneForNan == trueForOne)`. When `trueForNan` is true, emit
+   `!(op_not(a, b))` (`FUNCTION_BOOL_NOT`) instead of `op(a, b)`.
+2. In `propagateBoolNot(Exprent)`: before negating `<`, `<=`, `>`, or `>=` through `funcsnot`, check
+   `VarType.getCommonSupertype(left, right)` and allow simplification only when the common supertype
+   is non-null and neither `TYPE_FLOAT` nor `TYPE_DOUBLE`.
+
+### Reproducible build and SHA-256 pin
+
+`artifacts/toolchains/fernflower.properties` and `tools/toolchains/FernflowerBuild.java` build the
+patched decompiler deterministically into
+`local/toolchains/fernflower-patched/build/fernflower-patched.jar` (never committed to git):
+
+- Upstream checkout: `https://github.com/lassebq/fernflower.git` at
+  `34881414f593a28d7e3f952540c16f149cbb4155` (clean `src/` SHA-256
+  `c5d17f9ad9cdb07aa0ab5225508cdbb7291ea22d10c17e7f83216bb17a7f8fae`).
+- Patch applied in an isolated `git init` staging copy and checked against `patched.source.sha256`
+  (`9acf4772cf0982597662b078fb07e57379d86badf15ea4dadea2e329bc601013`).
+- Compiled with pinned JDK 21 (`--release 8`) and packaged with sorted ZIP entries, fixed manifest
+  bytes, default compression, and fixed UTC timestamp `1980-01-01T00:00:00`.
+- Pinned artifact: **551,096 bytes**, SHA-256
+  `3c6149e914b7f81a53fd577944142d91a2b0c945d969a6d159c55f8423be557a` (verified byte-identical across
+  clean rebuilds in `TZ=UTC` and `TZ=America/Sao_Paulo` via
+  `java tools/toolchains/FernflowerBuild.java --verify-reproducible`).
+
+### Fail-closed bootstrap enforcement
+
+- `java tools/toolchains/Bootstrap.java retromcp` ensures both RetroMCP and the patched Fernflower
+  JAR are built and hash-verified.
+- `java tools/toolchains/Bootstrap.java workspace [all|client|server]` (via
+  `tools/toolchains/WorkspaceBootstrap.java`) verifies `patch.sha256`, `expected.bytes`, and
+  `expected.sha256` of `fernflower-patched.jar`, verifies the clean RetroMCP revision and official
+  Beta 1.7.3 JARs, pins `workingDir` inside the current worktree's `local/workspaces/b1.7.3`, and
+  invokes `org.mcphackers.mcp.main.MainCLI decompile <side>` with `fernflower-patched.jar` ahead of
+  `RetroMCP-CLI-all.jar` on `-cp`. Any hash mismatch fails closed before decompilation starts.
+- `tools/harness/RuntimeCheck.java` verifies `patch.sha256` on every gate run and verifies the built
+  JAR's `expected.bytes` and `expected.sha256` whenever present or under `--required`.
+
+### Verification results
+
+- **`RecompileDefectCheck --strict`** on re-decompiled `local/workspaces/b1.7.3`:
+  `2 side(s), 8472 methods checked, 0 recorded FP NaN-flip sites matched baseline`.
+  `quality/recompile-fp-nan-defects.properties` was lowered to 0 entries.
+- **Recompiled `AxisAlignedBB.intersectsWith`**: emits `!(var1.maxX <= this.minX) && !(var1.minX >= this.maxX) ...`
+  and compiles to `dcmpg/ifle` + `dcmpl/ifge` (returns `true` when any bound is `NaN`).
+- **Bare-arrow explosion reproduction**: mapped and official twins now agree byte-for-byte across
+  all 90 ticks, including tick 3 knockback (`motionX = 0x3fe8bc5631d6cd01`,
+  `motionY = 0xbfda2935c765d002`). Bare `Arrow` spawns are re-enabled in
+  `tools/harness/lockstep/generator/GeneratedWorldInputs.java`, and the reproduction is frozen as
+  `tools/harness/lockstep/evidence/arrow-explosion.script` (SHA-256
+  `2151344762d9ac0d50b2aea7f2d751c3bfe696b338325a70994f9bce31ef63c0`).
+- **Domain oracle regression check**: all existing frozen official hashes remain unchanged with 4/4
+  twin agreement across `server-simulation` (9/9 scripts), `worldgen` (12/12 traces), `saves` (7/7
+  cases + 17 schemas), and `render` (19/19 scenes).
 
 ## Upstream bug report for RetroMCP
 

@@ -629,6 +629,7 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `m2-inputs` | Version 1. The `m1-world` world, mobs on, 36-block preload, 45 generated inputs (seed 17320110708), 100 ticks | `6234f8195a903652af9c9cce05b8a94d1eff86eb6f100b0bced7c712e72b2c0f` |
 | `players-actions` | Three clients for 200 ticks: break time, placing, 2x2 and workbench crafting, sleeping, minecart riding, a sign, combat, bow, snowball, egg, food, `/kill` and respawn, a rejected click, a kick for moving too quickly, a logout | `ae90ee727d6f1bdccad0350a1359494ee2f9301e36fa4a70fcb6776527e9975f` |
 | `nether` | Both worlds ticked, 220 ticks: nether world inputs, a lit obsidian frame, portal travel through the `Teleporter`, digging there, `/kill` and respawn in the overworld | `15367fd8c83fc582690f8c32559654a6ffb27c1066c88158fe62c81afebbe66f` |
+| `arrow-explosion` | Version 2, 90 ticks: bare `EntityArrow` resting on a block face hit by `PrimedTnt` explosion (`AxisAlignedBB.intersectsWith` NaN-AABB knockback regression) | `2151344762d9ac0d50b2aea7f2d751c3bfe696b338325a70994f9bce31ef63c0` |
 | `generated-17320110800` | Generated, 400 ticks | `c52f4677f6e7c424c8c3d262fa4dbcd8e28bf7bf5d269d5537d91acbe211fea7` |
 | `generated-17320110801` | Generated, 400 ticks | `e5db94f20a31840530f7984396a6092d37399eaee29fcebbd1635fef552b8a32` |
 | `generated-17320110802` | Generated, 400 ticks | `d6766d51a0b09c54de608d45be23dc0ea77682faef2bdacd485ebd190cf6cd0f` |
@@ -722,12 +723,8 @@ Before version 2 the frozen evidence covered 1293 of 3288 methods and 3654 of 12
 
 ## Open problems
 
-- The mapped twin diverges from the official JAR when an explosion reaches an `EntityArrow`
-  created bare (`spawn ... Arrow`) and resting on a block face: the official arrow is pushed, the
-  recompiled one is not, while a floating arrow, mobs at integer y and every other entity agree.
-  Both twins are deterministic on their own. The root cause is a Fernflower floating-point
-  NaN-bias inversion in `AxisAlignedBB.intersectsWith` (`cz.a`), documented with bytecode evidence
-  and full JAR scan results in [recompile defects](concepts/recompile-defects.md). Repro: a
-  version-2 script with `@ 1 spawn 2 ~0 0 Arrow 0` and `@ 2 spawn 1 ~0 0 PrimedTnt 0`. The
-  generator therefore no longer spawns bare arrows until RetroMCP is updated or patched; fired
-  arrows still occur.
+- None currently open. The earlier mapped-vs-official divergence on a bare `EntityArrow` hit by an
+  explosion (`AxisAlignedBB.intersectsWith` / `cz.a` floating-point NaN-bias inversion) is resolved
+  by Worldline's hash-pinned patched Fernflower build (`artifacts/toolchains/fernflower.properties`;
+  see [recompile defects](concepts/recompile-defects.md)). Bare `Arrow` spawns are re-enabled in
+  `GeneratedWorldInputs`, and `arrow-explosion` freezes the regression in the lockstep suite.
