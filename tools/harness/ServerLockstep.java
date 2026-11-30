@@ -177,7 +177,8 @@ public final class ServerLockstep {
         boolean coverage = ServerLockstepCoverage.enabled()
             && twin.equals(ServerLockstepCoverage.targetTwin()) && run == 1;
         processes.add(launch(classes, twin, script, trace, world,
-            coverage ? ServerLockstepCoverage.agentOptions(root, out, name) : List.of(), variant));
+            coverage ? ServerLockstepCoverage.agentOptions(root, out, name) : List.of(),
+            coverage ? ServerLockstepCoverage.policyLines(root) : List.of(), variant));
       }
     for (int index = 0; index < processes.size(); index++)
       finish(processes, traces, index);
@@ -212,11 +213,12 @@ public final class ServerLockstep {
   }
 
   private Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent,
-      ServerLockstepVariant variant) throws IOException {
+      List<String> extraPolicy, ServerLockstepVariant variant) throws IOException {
     Path workspace = game.mappedBin(root), official = game.officialJar(root);
     String gameCp = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
         : official.toString();
     List<String> policy = new ArrayList<>(game.policyLines(twin));
+    policy.addAll(extraPolicy);
     if (variant != null)
       policy.addAll(variant.prepare(world));
     if (variant != null) // jar-mod install order: the overlays shadow the official classes they replace

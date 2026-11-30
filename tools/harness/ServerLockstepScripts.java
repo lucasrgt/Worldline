@@ -34,9 +34,9 @@ final class ServerLockstepScripts {
    */
   static Path selected(Path root, Path out, Path classes,
       String selector, String gameId) throws Exception {
-    boolean world = selector.startsWith("world-");
-    if (!world && !selector.startsWith("generate-"))
+    if (!selector.matches("(world|generate)-\\d+(-\\d+)?"))
       return null;
+    boolean world = selector.startsWith("world-");
     String[] parts = selector.split("-");
     if (parts.length != 2 && parts.length != 3)
       throw new IllegalArgumentException("use " + parts[0] + "-SEED or " + parts[0] + "-SEED-TICKS");

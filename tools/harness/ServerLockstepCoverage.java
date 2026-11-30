@@ -33,6 +33,12 @@ final class ServerLockstepCoverage {
     return "mapped".equals(twin) ? "mapped" : "official";
   }
 
+  static List<String> policyLines(Path root) throws IOException {
+    Path agent = jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
+    Path abs = agent.toAbsolutePath().normalize(), real = agent.toRealPath();
+    return abs.equals(real) ? List.of("own " + abs) : List.of("own " + abs, "own " + real);
+  }
+
   static List<String> agentOptions(Path root, Path out, String name) throws IOException {
     Path agent = jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
     Path directory = out.resolve("coverage");
