@@ -41,4 +41,31 @@ final class GeneratedMobs {
     }
     return t + 25;
   }
+
+  /** Tames a wolf with bones, wets it, feeds pork and aggros a wild pack near sheep. */
+  int wolfPack(GeneratorClient client, int tick) {
+    String p = plan.p(client);
+    int t = plan.hold(client, tick, 352);
+    plan.at(t, "pspawn" + p + " 2 0 0 Wolf 0");
+    plan.at(t, "pspawn" + p + " 3 0 1 Sheep 0");
+    for (int i = 0; i < 6; i++)
+      plan.at(t + 2 + i * 2, "interact" + p + " Wolf");
+    plan.at(t + 15, "pset" + p + " 2 0 0 9 0");
+    plan.at(t + 19, "pset" + p + " 2 0 0 0 0");
+    plan.at(t + 20, "pspawn" + p + " -2 0 0 Wolf 0");
+    plan.at(t + 22, "attack" + p + " Wolf");
+    return t + 32;
+  }
+
+  /** Drops an item toward peers and engages in melee or bow PvP with the nearest player. */
+  int pvpHandoff(GeneratorClient client, int tick) {
+    String p = plan.p(client);
+    int t = plan.hold(client, tick, 276);
+    plan.at(t, "drop" + p);
+    plan.at(t + 2, "slot" + p + " 3");
+    plan.at(t + 3, "swing" + p);
+    plan.at(t + 3, "attack" + p + " Player");
+    plan.at(t + 15, "attack" + p + " Player");
+    return t + 20;
+  }
 }

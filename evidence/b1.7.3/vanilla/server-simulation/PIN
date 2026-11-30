@@ -6,15 +6,15 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 mapped.twin=retromcp-b1.7.3
 jdk=temurin-21.0.12+8
 variant=vanilla
-evidence.sha256=0e9442a67a6a0d24db0e614bd4bca76d9eba006f1bdc1f0009d2c15eed6b8d8a
-inputs=lockstep cases world-only (m1-world), generated-inputs (m2-inputs)
+evidence.sha256=b6ae9d95acf416b49f986b31bf2f57af217e51329524f100c7af303a07a1aef4
+inputs=19 lockstep cases (12 baseline plus generated-17320110900 and 6 mp-* multi-player cases)
 twins=official,mapped
 divergence=0
-# JaCoCo over the official server JAR, best script (m2-inputs); see docs/SERVER_LOCKSTEP.md.
-coverage.official.methods=1293/3288
-coverage.official.instructions=49124/125677
-coverage.official.branches=3654/12653
-coverage.floor.official.methods=39
-coverage.floor.official.instructions=39
-coverage.floor.official.branches=28
-qualified.commit=ae02776df
+# JaCoCo 0.8.12 aggregate over the official server JAR across all 19 frozen scripts; see docs/SERVER_LOCKSTEP.md.
+coverage.official.methods=2553/3288
+coverage.official.instructions=103065/125680
+coverage.official.branches=9501/12653
+coverage.floor.official.methods=75
+coverage.floor.official.instructions=80
+coverage.floor.official.branches=74
+qualified.commit=b4106aa27

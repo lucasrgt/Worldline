@@ -34,13 +34,17 @@ final class ServerLockstepCoverage {
   }
 
   static List<String> policyLines(Path root) throws IOException {
-    Path agent = jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
+    Path agent = agentJar(root);
     Path abs = agent.toAbsolutePath().normalize(), real = agent.toRealPath();
     return abs.equals(real) ? List.of("own " + abs) : List.of("own " + abs, "own " + real);
   }
 
+  static Path agentJar(Path root) {
+    return jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
+  }
+
   static List<String> agentOptions(Path root, Path out, String name) throws IOException {
-    Path agent = jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
+    Path agent = agentJar(root);
     Path directory = out.resolve("coverage");
     if (Files.exists(directory.resolve(name + "-classes")))
       SafeTreeDelete.delete(directory.resolve(name + "-classes"));
@@ -108,15 +112,17 @@ final class ServerLockstepCoverage {
     boolean mappedTwin = targetTwin().equals("mapped");
     Path source = mappedTwin ? game.mappedBin(root) : game.officialJar(root);
     Path classes = reportClasses(directory, "aggregate-classes", runs, source, mappedTwin);
+    Path merged = directory.resolve("aggregate.exec");
+    Files.deleteIfExists(merged);
     List<String> merge = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
         "-Xmx1g", "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "merge"));
     runs.forEach(run -> merge.add(directory.resolve(run + ".exec").toString()));
-    merge.addAll(List.of("--destfile", directory.resolve("aggregate.exec").toString()));
+    merge.addAll(List.of("--destfile", merged.toString()));
     ProcessCapture.require(root, merge, 300);
     Path xml = directory.resolve("aggregate.xml");
     ProcessCapture.require(root, List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g",
         "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "report",
-        directory.resolve("aggregate.exec").toString(), "--classfiles", classes.toString(),
+        merged.toString(), "--classfiles", classes.toString(),
         "--xml", xml.toString(), "--html", directory.resolve("aggregate-html").toString()), 300);
     Map<String, String[]> names = mappedTwin ? Map.of() : ServerLockstepSubsystems.mappings(game.mappings(root));
     var factory = DocumentBuilderFactory.newInstance();
