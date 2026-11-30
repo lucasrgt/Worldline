@@ -22,6 +22,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Gate CLI](reference/gate.md)
 - [External-server conformance](reference/external-conformance.md)
 - [Server lockstep](SERVER_LOCKSTEP.md): `lockstep-script 1` and `lockstep-trace 1`
+- [Client lockstep](CLIENT_LOCKSTEP.md): `client-script` and `client-trace`, the client-simulation recorder
 - [Terrain oracle](TERRAIN_ORACLE.md): `terrain-trace 1`
 - [Saves oracle](SAVES_ORACLE.md): `saves-digest 1` and `saves-schema 1`
 - [Mod scan](MOD_SCAN.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
