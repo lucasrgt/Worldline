@@ -2,7 +2,7 @@
 
 ## Official Minecraft artifacts
 
-Worldline never redistributes official Beta 1.7.3 client or dedicated-server JARs, original assets, or decompiled game sources. Hash-frozen oracles are acquired locally or on the self-hosted runtime lane. Public GitHub-hosted workflows must not run `tools/artifacts/Acquire.java client` or copy `minecraft-b1.7.3-client.jar`.
+Worldline never redistributes official Beta 1.7.3 client or dedicated-server JARs, original assets, or decompiled game sources. Hash-frozen oracles are acquired locally. Public GitHub-hosted workflows must not run `tools/artifacts/Acquire.java client` or copy `minecraft-b1.7.3-client.jar`.
 
 ## Reporting a vulnerability
 
@@ -10,10 +10,9 @@ Email the maintainer through the GitHub account that owns this repository. Do no
 
 ## Supply chain
 
-- Dependabot watches GitHub Actions and the Gradle plugin.
-- CodeQL scans Java on pull requests and `main`.
-- `tokei` is installed from a versioned source tarball whose SHA-256 is pinned in `quality/tokei-pins.properties`.
+- `tokei` is pinned by version in `quality/tokei-pins.properties`.
 - JDK pins are a closed set in `quality/jdk-pins.properties`.
+- The only workflow, `.github/workflows/gate.yml`, runs the static gate and never downloads game JARs.
 
 ## Branch protection
 
