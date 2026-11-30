@@ -27,6 +27,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Subsystem census](reference/subsystem-census.md)
 - [Entity and item census](CENSUS_ENTITIES_ITEMS.md): observed entity and item behavior TSVs
 - [Server lockstep](SERVER_LOCKSTEP.md): `lockstep-script 1` and `lockstep-trace 1`
+- [Babric and Ornithe comparison](reference/babric-vs-ornithe.md): Babric/StationAPI versus Ornithe/Calamus gen2 server lockstep twins
 - [Client lockstep](CLIENT_LOCKSTEP.md): `client-script` and `client-trace`, the client-simulation recorder
 - [Terrain oracle](TERRAIN_ORACLE.md): `terrain-trace 1`
 - [Saves oracle](SAVES_ORACLE.md): `saves-digest 1` and `saves-schema 1`

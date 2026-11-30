@@ -1,0 +1,130 @@
+---
+title: Babric and Ornithe server lockstep comparison
+description: Evidence-backed comparison of the Babric (StationAPI) and Ornithe (Calamus gen2) Beta 1.7.3 server-simulation twins.
+status: stable
+since: 2.0
+---
+
+# Babric and Ornithe server lockstep comparison
+
+Worldline runs two Fabric/Knot runtime-namespace twins against the same official Minecraft Beta
+1.7.3 server JAR (`033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d`) on JDK
+`21.0.13+9`:
+
+- **Babric (`stationapi`, `stationapi+probe`):** `fabric-loader-0.19.3` with
+  `babric-intermediary-b1.7.3` and `stationapi-2.0.0-alpha.6.5`.
+- **Ornithe (`ornithe`, `ornithe+probe`):** `fabric-loader-0.19.3` with
+  `calamus-intermediary-gen2-b1.7.3` and no mods (loader-neutral), or with the first-party probe
+  `worldline-probe-ornithe` (native-era).
+
+Both variants share the exact same `fabric-loader-0.19.3`, ASM `9.10.1` suite, and
+`sponge-mixin-0.17.3` binaries, isolating the differences between Babric+StationAPI and
+Ornithe/Calamus gen2. No native Calamus gen2 server release of StationAPI is published yet
+(community interoperability currently relies on runtime bytecode converters rather than a native
+Ornithe StationAPI build), so `ornithe` and `ornithe+probe` establish the verified Ornithe
+baseline before a future `babric+stationapi` versus `ornithe+stationapi` port comparison.
+
+## 1. Loader and game-provider stack
+
+| Dimension | `stationapi` (Babric/Knot) | `ornithe` (Ornithe/Calamus gen2) | Root cause |
+| --- | --- | --- | --- |
+| Main class | `net.fabricmc.loader.impl.launch.knot.KnotServer` | `net.fabricmc.loader.impl.launch.knot.KnotServer` | Both ecosystems launch on upstream Fabric Loader (`0.19.3`) and its built-in `MinecraftGameProvider`; Ornithe needs no separate game-provider JAR |
+| Loader archives | `fabric-loader-0.19.3`, `babric-intermediary-b1.7.3`, `stationapi-2.0.0-alpha.6.5` (in `mods/`, with 33+ nested jars) | `fabric-loader-0.19.3`, `calamus-intermediary-gen2-b1.7.3` | `ornithe` is a pure loader variant without StationAPI |
+| Runtime libraries | 15 pinned JARs (ASM x5, sponge-mixin, log4j-api/core/slf4j18-impl, slf4j-api, guava, failureaccess, gson, commons-lang3, commons-io) | 6 pinned JARs for `ornithe` (ASM x5, sponge-mixin); +3 (`guava`, `failureaccess`, `gson`) for `ornithe+probe` | Matches `meta.ornithemc.net/v3/versions/gen2/fabric-loader/b1.7.3/0.19.3/server/json`; Fabric Loader logs without log4j/slf4j when no mod requires them, while Sponge Mixin needs Gson and Guava only once a mixin config is loaded |
+| Loader JVM flags | None from loader meta; harness adds `-Dworldline.stationapi.bootstrapJar`, `-javaagent:stationapi-agent.jar`, `-XX:+UnlockExperimentalVMOptions`, `-XX:hashCode=2` | `-Dfabric.fixPackageAccess=true`, `-Dfabric.gameVersion=b1.7.3` (declared as `loader.jvm.1..2` in PIN); no extra agent, no `-XX:hashCode=2` | Ornithe Meta generation-2 profiles emit both `-Dfabric.*` flags; `-XX:hashCode=2` and the reload agent are required only by StationAPI internals |
+| Driver hooks (`loader.hooks`) | `stationapi` (10 private `MinecraftServer` mixin handlers invoked by `LockstepLoaderHooks`) | `none` | Fabric's `EntrypointPatch` invokes mod entrypoints inside `MinecraftServer.<init>()`; pure Ornithe adds no custom `MinecraftServer` lifecycle mixins |
+
+## 2. Mapping namespaces and coverage
+
+Both mapping archives are Tiny v2 (`mappings/mappings.tiny`) with header
+`tiny\t2\t0\tintermediary\tclientOfficial\tserverOfficial`. Ornithe Maven publishes both an
+unclassified Tiny v1 JAR (`calamus-intermediary-gen2-b1.7.3.jar`, 70,914 bytes) and a Tiny v2
+JAR (`calamus-intermediary-gen2-b1.7.3-v2.jar`, 60,180 bytes, SHA-256
+`534b5afd5e53f1cfb9cdd40265eccd18915b959cbb4495271b6243553a9c3dd7`); Worldline pins the `:v2`
+archive so `LockstepRemap` and `fabric-loader-0.19.3` consume the exact same file.
+
+Measured against official `minecraft-b1.7.3-server.jar` (444 classes, 1,751 fields, 3,417 methods)
+and `minecraft-b1.7.3-client.jar` (747 classes):
+
+| Metric | `babric-intermediary-b1.7.3` | `calamus-intermediary-gen2-b1.7.3` | Root cause |
+| --- | --- | --- | --- |
+| Total Tiny v2 class rows | 719 (`both=719`, `clientOnly=0`, `serverOnly=0`) | 719 (`both=403`, `clientOnly=275`, `serverOnly=41`) | Babric fills both `clientOfficial` and `serverOfficial` on every row; Calamus gen2 leaves the absent side empty |
+| Official server classes mapped | 444 / 444 (0 missing, 275 extra) | 444 / 444 (0 missing, 0 extra) | Exact 1-to-1 server class bijection in Calamus gen2; Babric includes 275 client-only classes (e.g. `argo/*`, `net/minecraft/client/*`) in `serverOfficial` |
+| Official client classes mapped | 678 / 747 (41 extra) | 678 / 747 (0 extra) | Unmapped client classes are third-party/unobfuscated libraries (`jcraft`, `paulscode`, `argo` audio/codec); Calamus omits the 41 server-only classes from `clientOfficial` |
+| Renamed server fields (on JAR classes) | 1,751 (+19 identity rows = 1,770) | 1,751 (+0 identity rows = 1,751) | Both rename every obfuscated server field; Babric also emits identity rows for unobfuscated names |
+| Renamed server methods (on JAR classes) | 1,351 (+153 identity rows = 1,504) | 1,351 (+1 identity row = 1,352) | Both rename the same 1,351 obfuscated server methods; Babric emits 153 identity rows (`values`, `valueOf`, `run`, `toString`, `main`, etc.) |
+| Symbol naming scheme | `net/minecraft/class_N`, `field_N`, `method_N` | `net/minecraft/unmapped/C_XXXXXXXX`, `f_XXXXXXXX`, `m_XXXXXXXX` | Sequential counter names (Babric) versus stable 8-digit hashed IDs (Calamus gen2) |
+| Server target packages | 7 (`net/minecraft`, `net/minecraft/server`, plus duplicated client/argo packages) | 2 (`net/minecraft/unmapped`, `net/minecraft/server`) | `net/minecraft/server/MinecraftServer` keeps its package in both; all default-package server classes move to `net/minecraft` (Babric) or `net/minecraft/unmapped` (Calamus gen2) |
+
+## 3. Remapping mechanics and twin generation
+
+`LockstepRemap` compiles the 45 official twin classes (`OfficialLockstep*.class`) once and
+generates `IntermediaryLockstep*.class` strictly from the variant's pinned Tiny v2 archive and
+the official server JAR class hierarchy (never hand-written):
+
+- `LockstepRemap` resolves the `intermediary` and `serverOfficial` (falling back to `official`)
+  columns from the Tiny v2 header dynamically.
+- All 20 reflective private-field strings in `OfficialLockstep*.java` (e.g. `MinecraftServer.p`,
+  `dj.g`/`Q`/`E`, `lq.a`/`bn`/`bv`, `ga.b`/`d`, `jh.b`, `iq.a`, `lr.a`/`b`) resolve uniquely in
+  both Babric (`field_N`) and Calamus gen2 (`f_XXXXXXXX`).
+- `LockstepAgent` intercepts `net/minecraft/server/MinecraftServer.main` identically in both
+  namespaces because `MinecraftServer` is unmoved in both mappings.
+- At launch, Fabric Loader remaps `minecraft-b1.7.3-server.jar` to
+  `.fabric/remappedJars/minecraft-1.0.0-beta.7.3-0.19.3/server-intermediary.jar` (450 ZIP entries
+  in both), producing two distinct deterministic content hashes:
+  - Babric: `52ae760ad69c8910db864376295db39d722d7bd44cd5eeb4d6a5479fef80e07f`
+  - Ornithe: `c880ab2034649a484f0c0f3b5618b2929fcebf700896fb5ee126593457f5737e`
+- **Package-access widening:** official `minecraft-b1.7.3-server.jar` contains 31 package-private
+  classes, 85 package-private fields, and 158 package-private methods in the default package.
+  Ornithe's `-Dfabric.fixPackageAccess=true` tells Fabric Loader's TinyRemapper to widen
+  package-private declarations so classes moved across packages (`net/minecraft/unmapped/*`
+  versus `net/minecraft/server/*`, and named Feather subpackages) do not fail with
+  `IllegalAccessError`.
+
+## 4. Mixin and agent hazards
+
+| Variant | Archive wildcards (`hazard.archive.N`) | Individual sites (`hazard.N`) | Neutralized workarounds | Root cause |
+| --- | --- | --- | --- | --- |
+| `ornithe` | 0 | 6 (all in `fabric-loader-0.19.3!mixinextras-fabric-0.5.4.jar`) | None | Pure Fabric Loader + Calamus gen2 applies no mixins to game classes and loads no third-party caches or thread pools |
+| `ornithe+probe` | 1 (`mixinextras-fabric-0.5.4.jar`, 13 sites touched during mixin weaving) | 0 (0 in probe classes, 0 added to game classes) | None | First-party probe uses only seeded `Random(long)` and deterministic Mixin injectors/invokers |
+| `stationapi` / `stationapi+probe` | 8 (`datafixerupper`, `fastutil`, `gson`, `guava`, `log4j-api`, `log4j-core`, `mixinextras`, `slf4j-api`) | 122 (19 Caffeine incl. `ForkJoinPool.commonPool` and `ThreadLocalRandom`, 2 UnsafeEvents, 7 mixin-added game-class hazards in `class_8`/`class_31`/`class_57`, 93 StationAPI module sites, 1 `commons-lang3`) | StationAPI headless agent (inline `Util.createWorker`), `-XX:hashCode=2`, `loader.mod-seed` | StationAPI bundles modern reload pipelines, Caffeine caches, fastutil `Reference2IntOpenHashMap` registry sync, and extensive game mixins |
+
+This comparison proves that the hazard surface and determinism workarounds in `stationapi` come
+from StationAPI and its nested dependencies, not from Fabric Loader, Knot, or bytecode remapping.
+
+## 5. Startup, registry, packet, and trace neutrality versus vanilla
+
+| Check | `stationapi` (9 frozen cases) | `ornithe` (12 frozen cases) | Root cause |
+| --- | --- | --- | --- |
+| Exact vanilla trace match | 2 / 9 (`world-only`, `generated-inputs`) | **12 / 12** (all twelve vanilla cases) | Pure Ornithe injects no extra worlds, packets, chunk formats, or gameplay mixins |
+| Masked packet-only differences (`neutral.difference`) | 2 / 9 (`generated-17320110800`, `generated-17320110801`, masked on `pk`) | **0 / 12** | StationAPI sends 0xFE managed packets at player login (`stationapi:0`, `:12`, `:15`) |
+| Simulation divergences (`neutral.divergence`) | 5 / 9: `nether`, `generated-17320110802`, `generated-17320110803` (tick 0), `generated-17320110804` (tick 3), `players-actions` (tick 84) | **0 / 12** | Four diverge because StationAPI registers dimension 1 (the sky), whose preload and ticking draw from shared `Math.random()` and `Entity.nextEntityID`; `players-actions` diverges on 2x2 crafting (cause open) |
+| Missing new vanilla cases | 3 (`arrow-explosion`, `block-physics`, `mushroom-spread` added after `stationapi` was frozen) | 0 | `ornithe` was frozen against the current 12-case vanilla suite |
+
+## 6. Probe lifecycle comparison (`stationapi+probe` versus `ornithe+probe`)
+
+| Surface | `stationapi+probe` (`mods/probes/stationapi`) | `ornithe+probe` (`mods/probes/ornithe`) |
+| --- | --- | --- |
+| Build pipeline | Gradle 9.5.1 + Fabric Loom 1.17.20 + Babric Loom Extension 1.17.4 + biny (`10,720` B) | Standalone `RemapServerJar` + `javac --release 17 -proc:none` against pinned server JAR, Calamus gen2, Fabric Loader, Sponge Mixin (`14,835` B, offline, cross-timezone reproducible) |
+| Entrypoints | `stationapi:event_bus` + `stationapi:event_bus_server` (UnsafeEvents) | Standard Fabric `main` (`ModInitializer`) + `server` (`DedicatedServerModInitializer`) |
+| Game hooks | StationAPI event bus (`BlockRegistryEvent`, `WorldGenEvent.ChunkDecoration`, `PlayerLoginEvent`, etc.) | Direct Sponge Mixin `@Invoker` (TileEntity, EntityList, CraftingManager, Packet) and `@Inject` (OverworldChunkGenerator, PlayerManager, EntityMap, EntityTrackerEntry) |
+| Block / Item IDs | Flattened extended IDs (`block 256`, `item 2258`, 65536-byte chunk ID arrays) | Vanilla Beta 1.7.3 ID space (`block 210`, `item 12010`, 32768-byte chunk ID arrays) |
+| Entity tracking | Unnumbered `worldline:probe_walker` with `@HasTrackingParameters(64, 5)` | Numbered entity `110` (`WorldlineProbeWalker`), tracked via `EntityMapMixin` (range 64, interval 5) and `EntityTrackEntryMixin` (`AddEntityPacket`) |
+| 3x3 workbench crafting | Does not craft (workbench placement fails under StationAPI, open item) | Crafts `12010:1:0` cleanly into hotbar on tick 110 |
+| Custom server->client packets (`k` lines) | `0xFE` (`stationapi:0`, `:12`, `:15`, `:6..9`, `:16/worldline:probe_event`) | `0xE7` (`k 0 e7 - 73 ...` on login; `k 0 e7 - 79 ...` on each item right-click) |
+
+## 7. Foundation for validating StationAPI's move to Ornithe
+
+Because `ornithe` matches vanilla byte-for-byte on all twelve `server-simulation` cases with zero
+loader workarounds, it separates **loader/mapping neutrality** from **API-layer behavior**:
+
+1. Any future `ornithe+stationapi` variant plugs into the same `ServerLockstepKnot` pipeline by
+   combining `calamus-intermediary-gen2-b1.7.3` with a native Ornithe StationAPI JAR and
+   `loader.hooks=stationapi`.
+2. Comparing `stationapi` (Babric) traces against `ornithe+stationapi` traces directly isolates
+   behavioral drift introduced during the StationAPI port (first divergent tick and field), with
+   Calamus gen2 remapping already proven neutral.
+3. The existing `stationapi` open items (sky-dimension `Math.random()` / entity-ID draw,
+   `players-actions` tick-84 crafting divergence, `stationapi+probe` workbench placement, and
+   Caffeine `ForkJoinPool.commonPool` / `ThreadLocalRandom` hazards) remain the exact checklist to
+   verify across the port.

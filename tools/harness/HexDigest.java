@@ -11,7 +11,12 @@ public final class HexDigest {
             System.out.println(sha256Hex(arguments[1].getBytes(StandardCharsets.UTF_8)));
             return;
         }
-        throw new IllegalArgumentException("usage: HexDigest --sha256-text VALUE");
+        if (arguments.length == 2 && "--sha256-file".equals(arguments[0])) {
+            System.out.println(sha256Hex(
+                    java.nio.file.Files.readAllBytes(java.nio.file.Path.of(arguments[1]))));
+            return;
+        }
+        throw new IllegalArgumentException("usage: HexDigest --sha256-text VALUE | --sha256-file PATH");
     }
 
     public static MessageDigest sha256() {

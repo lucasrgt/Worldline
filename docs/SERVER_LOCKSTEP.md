@@ -54,8 +54,8 @@ coverage and 936 s with JaCoCo coverage).
 | `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
 | `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Version-3 registry snapshot and namespaced ids, `te` lines, canonical NBT hashes, `k` lines |
 | `tools/harness/lockstep/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
-| `tools/harness/lockstep/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned Babric intermediary mappings |
-| `tools/harness/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent, starts `KnotServer` |
+| `tools/harness/lockstep/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned intermediary mappings (Babric or Ornithe Calamus gen2) |
+| `tools/harness/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent when needed, starts `KnotServer` |
 
 Only `LockstepGame` implementations, the network sink and the Random-role table differ between
 twins; every decision about order, seeding and output lives in the shared code.
@@ -343,6 +343,8 @@ java tools/harness/Gate.java --server-lockstep verify-modloadermp        # loade
 java tools/harness/Gate.java --server-lockstep verify-modloadermp+probe  # the probe mod
 java tools/harness/Gate.java --server-lockstep verify-stationapi         # Knot, loader-neutral
 java tools/harness/Gate.java --server-lockstep verify-stationapi+probe   # the StationAPI probe
+java tools/harness/Gate.java --server-lockstep verify-ornithe            # Knot (Calamus gen2), loader-neutral
+java tools/harness/Gate.java --server-lockstep verify-ornithe+probe      # the Ornithe probe
 java tools/harness/Gate.java --server-lockstep freeze-VARIANT            # rewrite traces.sha256
 java tools/harness/Gate.java --server-lockstep baseline-VARIANT          # diff against loader-neutral
 java tools/harness/Gate.java --server-lockstep modgen-VARIANT-SEED-TICKS # generate v3 mod script
@@ -569,6 +571,42 @@ Variant `stationapi+probe` adds the first-party probe `worldline-probe-stationap
 The scripted vanilla client's workbench placement places no block under StationAPI, so no
 workbench window opens and the recipe clicks act on the player inventory: the probe recipe is
 not crafted (open item, with the `players-actions` crafting divergence).
+
+### Ornithe server (Knot, Calamus gen2)
+
+Variant `ornithe`: the official Beta 1.7.3 server JAR under Fabric loader 0.19.3 with OrnitheMC's
+Calamus intermediary gen2 (`calamus-intermediary-gen2-b1.7.3`, Tiny v2) and no mods
+(`loader.launch=knot`, `loader.hooks=none`). Its PIN declares only the six libraries from
+Ornithe's meta server profile (`asm-9.10.1` x5 and `sponge-mixin-0.17.3`) and the two official
+generation-2 JVM properties (`-Dfabric.fixPackageAccess=true` and `-Dfabric.gameVersion=b1.7.3`
+via `loader.jvm.1..2`), with no StationAPI headless agent and no `-XX:hashCode=2`. `LockstepRemap`
+generates the intermediary twin directly from `calamus-intermediary-gen2-b1.7.3-v2.jar`
+(`serverOfficial` to `intermediary`).
+
+All twelve current vanilla `server-simulation` cases run two matching intermediary processes and
+equal the frozen vanilla traces byte-for-byte with zero neutral differences or divergences. Only
+six bootstrap hazards from `mixinextras-fabric-0.5.4.jar` (nested in `fabric-loader-0.19.3`) are
+met and listed in the PIN. For the full comparison with `stationapi` (Babric/Knot), see
+[Babric and Ornithe server lockstep comparison](reference/babric-vs-ornithe.md).
+
+### Ornithe probe
+
+Variant `ornithe+probe` adds the first-party Ornithe probe `worldline-probe-ornithe`
+(`mods/probes/ornithe`, see [probe mods](PROBE_MODS.md)) plus Sponge Mixin's runtime libraries
+(`guava-33.2.1`, `failureaccess-1.0.2`, `gson-2.10.1`). Its case `probe-surfaces` (version 3, 200
+ticks, about 8.8 MB, frozen by hash only) exercises Fabric `main` and `server` entrypoints and
+eight Sponge Mixins directly targeting Calamus gen2:
+
+| Surface | What the trace shows |
+| --- | --- |
+| registration | `r block 210 worldline-probe-ornithe:worldlineProbeBlock`, item 12010, entity 110 `WorldlineProbeWalker`, tile `WorldlineProbeTE` |
+| worldgen hook | `ChunkGeneratorMixin` places one probe block into stone in each preloaded chunk (`h` lines, `te` lines at setup) |
+| block | probe blocks placed by `set` and `pset` with namespaced ids; scheduled and random ticks advance metadata (`b` lines with id 210) |
+| block entity | every probe block entity's NBT hash changes as it ticks (`te` lines) |
+| entity | two walkers spawned by name and by namespaced id, tracked via `EntityMapMixin` and `EntityTrackEntryMixin`; their seeded walk (`e` lines with `nbt=`) |
+| item | two right-clicks while standing on a probe block: damage 1 then 2 (`hot=` of the `p` line), a scheduled tick, an `0xE7` packet each |
+| recipe | the shaped recipe crafted in a workbench by window clicks; the result (`12010:1:0`) lands in the hotbar (`p` line on tick 110) |
+| packets | `k` lines: the probe's `0xE7` login packet (`PlayerManagerMixin`, 73 bytes) and item-use packets (79 bytes each) |
 
 ## Fidelity to a real server
 

@@ -8,7 +8,7 @@ since: 2.0
 # Status
 
 Game `b1.7.3`. The `vanilla` variant has evidence in every domain below; two ModLoaderMP
-variants and two StationAPI variants have `server-simulation` evidence.
+variants, two StationAPI variants, and two Ornithe variants have `server-simulation` evidence.
 
 | Domain | Covered | Coverage | Twins | Missing | Consumers |
 | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,8 @@ variants and two StationAPI variants have `server-simulation` evidence.
 | `modloadermp+probe` | `server-simulation`, native era: the first-party ModLoaderMP probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, tile entity, entity, item, recipe and 0xE6 packets; official twin twice. Mod-class coverage is not measured |
 | `stationapi` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Four cases equal vanilla, the others differ as its PIN lists (one more login packet, the sky world StationAPI adds, two crafting divergences, a furnace that never lights, a block-physics divergence in tick 202) |
 | `stationapi+probe` | `server-simulation`, native era: the first-party StationAPI probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, block entity, entity, item and 0xFE messages |
+| `ornithe` | `server-simulation`, loader-neutral: all twelve vanilla cases on the official server under Knot with Fabric Loader 0.19.3 and Calamus intermediary gen2, intermediary twin twice. Every case equals frozen vanilla byte-for-byte with no neutral differences or divergences |
+| `ornithe+probe` | `server-simulation`, native era: the first-party Ornithe probe (`mods/probes/ornithe`) in one version-3 case (`probe-surfaces`): registry, Mixin worldgen hook, block, block entity, entity tracking, item, workbench recipe crafting and 0xE7 packets |
 | ModLoader client, Forge | TestKit providers exist; no variant evidence yet |
 
 ## Known gaps outside the domains

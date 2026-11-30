@@ -38,6 +38,7 @@ final class ServerLockstepVariant {
   final List<Archive> archives = new ArrayList<>();
   final List<String> hazards = new ArrayList<>();
   final List<String> noops = new ArrayList<>();
+  final List<String> jvmArgs = new ArrayList<>();
   /** Configuration files by path under the run's config/, from mod.config.dir or mod.config.pins. */
   private final TreeMap<String, byte[]> configs = new TreeMap<>();
 
@@ -78,6 +79,12 @@ final class ServerLockstepVariant {
       require(!properties.getProperty("noop." + index + ".reason", "").isBlank(),
           "noop." + index + " has no reason");
       noops.add(properties.getProperty("noop." + index));
+    }
+    for (int index = 1; properties.containsKey("loader.jvm." + index); index++) {
+      String arg = properties.getProperty("loader.jvm." + index, "").trim();
+      require(arg.startsWith("-D") && arg.length() > 2 && !arg.contains(" "),
+          "loader.jvm." + index + " must be a -D property: " + arg);
+      jvmArgs.add(arg);
     }
     String pins = properties.getProperty("mod.config.pins", "").trim();
     String directory = pins.isEmpty() ? value("mod.config.dir") : pins;

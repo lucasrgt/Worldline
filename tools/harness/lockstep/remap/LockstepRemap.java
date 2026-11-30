@@ -28,10 +28,11 @@ import jdk.internal.org.objectweb.asm.tree.MethodNode;
 /**
  * Generates the intermediary twin from the compiled official twin: every reference to an official
  * server class, field or method is renamed to its intermediary name from a tiny v2 mappings file
- * (namespaces {@code intermediary clientOfficial serverOfficial}, the Babric intermediary the Knot
- * loader runs the game under), and every twin class {@code OfficialLockstepX} becomes
- * {@code IntermediaryLockstepX}. Members are looked up through the official class hierarchy, so a
- * reference through a subclass and a twin method that overrides a game method are renamed too.
+ * (mapping {@code serverOfficial}, or {@code official} when absent, to {@code intermediary} — e.g.
+ * Babric intermediary or Ornithe Calamus gen2), and every twin class {@code OfficialLockstepX}
+ * becomes {@code IntermediaryLockstepX}. Members are looked up through the official class
+ * hierarchy, so a reference through a subclass and a twin method that overrides a game method are
+ * renamed too.
  *
  * <p>The twin names private fields by string for reflection ({@code LockstepSeeds.read(target,
  * Owner.class, "name")}); a string constant right after a class constant is therefore renamed as a
@@ -84,15 +85,25 @@ public final class LockstepRemap extends Remapper {
           StandardCharsets.UTF_8))) {
         reader.lines().forEach(lines::add);
       }
-      require(lines.get(0).equals("tiny\t2\t0\tintermediary\tclientOfficial\tserverOfficial"),
-          "expected tiny v2 intermediary/clientOfficial/serverOfficial: " + lines.get(0));
+      require(!lines.isEmpty(), jar + " mappings/mappings.tiny is empty");
+      String[] header = lines.get(0).split("\t", -1);
+      require(header.length >= 5 && header[0].equals("tiny") && header[1].equals("2") && header[2].equals("0"),
+          "expected tiny v2 header: " + lines.get(0));
+      List<String> namespaces = List.of(header).subList(3, header.length);
+      require(namespaces.get(0).equals("intermediary"),
+          "expected tiny v2 first namespace intermediary: " + lines.get(0));
+      int serverIndex = namespaces.indexOf("serverOfficial");
+      if (serverIndex < 0)
+        serverIndex = namespaces.indexOf("official");
+      require(serverIndex > 0, "tiny v2 header has no serverOfficial or official namespace: " + lines.get(0));
+      int classCol = 1 + serverIndex, memberCol = 3 + serverIndex;
       Map<String, String> back = new HashMap<>(); // intermediary class to server official
       for (String line : lines)
         if (line.startsWith("c\t")) {
           String[] part = line.split("\t", -1);
-          if (part.length > 3 && !part[3].isEmpty()) {
-            classes.put(part[3], part[1]);
-            back.put(part[1], part[3]);
+          if (part.length > classCol && !part[classCol].isEmpty()) {
+            classes.put(part[classCol], part[1]);
+            back.put(part[1], part[classCol]);
           }
         }
       Remapper toOfficial = new Remapper() {
@@ -105,14 +116,14 @@ public final class LockstepRemap extends Remapper {
       for (String line : lines) {
         String[] part = line.split("\t", -1);
         if (line.startsWith("c\t")) {
-          owner = part.length > 3 && !part[3].isEmpty() ? part[3] : null;
-        } else if (owner != null && part.length > 5 && part[0].isEmpty()
-            && (part[1].equals("f") || part[1].equals("m")) && !part[5].isEmpty()) {
+          owner = part.length > classCol && !part[classCol].isEmpty() ? part[classCol] : null;
+        } else if (owner != null && part.length > memberCol && part[0].isEmpty()
+            && (part[1].equals("f") || part[1].equals("m")) && !part[memberCol].isEmpty()) {
           boolean field = part[1].equals("f");
           String desc = field ? toOfficial.mapDesc(part[2]) : toOfficial.mapMethodDesc(part[2]);
-          members.put(owner + "." + part[5] + " " + desc, part[3]);
+          members.put(owner + "." + part[memberCol] + " " + desc, part[3]);
           if (field)
-            fieldNames.computeIfAbsent(owner + "." + part[5], key -> new HashSet<>()).add(part[3]);
+            fieldNames.computeIfAbsent(owner + "." + part[memberCol], key -> new HashSet<>()).add(part[3]);
         }
       }
     }
