@@ -1,0 +1,33 @@
+render-scene 1
+# Sign editor: 15 characters per line, Enter and Down move to the next line, Up wraps to
+# line 4, Backspace; Done closes it and keeps the text in the tile entity.
+name flow-edit-sign
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 2.5 180.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+health 20
+air 300
+probe-before home
+edit-sign |||
+screen edit-sign
+probe widgets
+probe type Worldline
+probe key 28 13
+probe type 0123456789ABCDEFGH
+probe key 208
+probe type Beta
+probe key 14
+probe key 200
+probe key 200
+probe key 200
+probe type !
+probe update 6
+probe click 0

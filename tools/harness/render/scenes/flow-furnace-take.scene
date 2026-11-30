@@ -1,0 +1,27 @@
+render-scene 1
+# Furnace: output taken, fuel stack halved with a right click, the half dropped back.
+name flow-furnace-take
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+health 20
+air 300
+probe-before home
+furnace-state 1200 1600 135
+furnace-item 0 15 12 0
+furnace-item 1 263 8 0
+furnace-item 2 265 5 0
+screen furnace
+probe widgets
+probe slot 2 0
+probe slot 3 0
+probe slot 1 1
+probe slot 1 0
