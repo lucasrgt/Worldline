@@ -1,0 +1,198 @@
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * CLI orchestrator for the Milestone M6 Render &amp; GUI Oracle:
+ * {@code scenes}, {@code dump [scene]}, {@code freeze [scene]}, and {@code verify [scene]}.
+ */
+public final class RenderRunner {
+  private final Path root;
+  private final Path scenesDir;
+  private final Path evidenceDir;
+  private final Path workDir;
+
+  private RenderRunner(Path root) {
+    this.root = root;
+    this.scenesDir = root.resolve("tools/harness/render/scenes");
+    this.evidenceDir = root.resolve("tools/harness/render/evidence");
+    this.workDir = root.resolve(".worldline/render");
+  }
+
+  public static void main(String[] arguments) {
+    try {
+      Path root = Path.of("").toAbsolutePath().normalize();
+      new RenderRunner(root).run(arguments);
+    } catch (Exception error) {
+      System.err.println("render oracle error: " + error.getMessage());
+      System.exit(1);
+    }
+  }
+
+  private void run(String[] arguments) throws Exception {
+    if (arguments.length < 1 || arguments.length > 2) {
+      throw new IllegalArgumentException("usage: verify|freeze|scenes|dump [scene]");
+    }
+    String command = arguments[0];
+    String filter = arguments.length == 2 ? arguments[1] : null;
+    List<Path> scenes = discoverScenes(filter);
+    switch (command) {
+      case "scenes" -> listScenes(scenes);
+      case "dump" -> runDump(scenes);
+      case "freeze" -> runFourWay(scenes, true);
+      case "verify" -> runFourWay(scenes, false);
+      default -> throw new IllegalArgumentException("unknown command: " + command);
+    }
+  }
+
+  private void listScenes(List<Path> scenes) throws IOException {
+    System.out.println("Render oracle scenes (" + scenes.size() + "):");
+    for (Path scene : scenes) {
+      String name = sceneName(scene);
+      String world = readKey(scene, "world", "overworld");
+      String graphics = readKey(scene, "graphics", "fancy");
+      String time = readKey(scene, "time", "1000");
+      String weather = readKey(scene, "weather", "clear");
+      String screen = readKey(scene, "screen", "none");
+      System.out.printf("  %-22s world=%-9s graphics=%-5s time=%-5s weather=%-5s screen=%s%n",
+          name, world, graphics, time, weather, screen);
+    }
+  }
+
+  private void runDump(List<Path> scenes) throws Exception {
+    RenderBuilder.BuildOutput build = new RenderBuilder(root, workDir).build();
+    Path outDir = workDir.resolve("runs/dump");
+    Path dumpDir = workDir.resolve("dump");
+    Files.createDirectories(dumpDir);
+    RenderProcess.runTwin(root, build, true, outDir, dumpDir, scenes, "official-dump");
+    System.out.println("Dumped " + scenes.size() + " scene PNG(s) under " + dumpDir);
+    for (Path scene : scenes) {
+      String name = sceneName(scene);
+      String ev = Files.readString(outDir.resolve(name + ".evidence"), StandardCharsets.UTF_8);
+      System.out.println("  " + name + " rgba=" + field(ev, "rgba_sha256 ")
+          + " non_black=" + field(ev, "non_black_pixels ")
+          + " png=" + dumpDir.resolve(name + ".png"));
+    }
+  }
+
+  private void runFourWay(List<Path> scenes, boolean freeze) throws Exception {
+    RenderBuilder.BuildOutput build = new RenderBuilder(root, workDir).build();
+    Path runsDir = workDir.resolve("runs");
+    Path off1 = runsDir.resolve("official-1");
+    Path off2 = runsDir.resolve("official-2");
+    Path map1 = runsDir.resolve("mapped-1");
+    Path map2 = runsDir.resolve("mapped-2");
+    RenderProcess.runTwin(root, build, true, off1, null, scenes, "official-1");
+    RenderProcess.runTwin(root, build, true, off2, null, scenes, "official-2");
+    RenderProcess.runTwin(root, build, false, map1, null, scenes, "mapped-1");
+    RenderProcess.runTwin(root, build, false, map2, null, scenes, "mapped-2");
+    if (freeze) {
+      Files.createDirectories(evidenceDir);
+    }
+    String headerPrinted = null;
+    for (Path scene : scenes) {
+      String name = sceneName(scene);
+      String eOff1 = readEvidence(off1, name);
+      String eOff2 = readEvidence(off2, name);
+      String eMap1 = readEvidence(map1, name);
+      String eMap2 = readEvidence(map2, name);
+      requireEqual(name, "official-1", eOff1, "official-2", eOff2);
+      requireEqual(name, "official-1", eOff1, "mapped-1", eMap1);
+      requireEqual(name, "official-1", eOff1, "mapped-2", eMap2);
+      int nonBlack = Integer.parseInt(field(eOff1, "non_black_pixels "));
+      if (nonBlack <= 0) {
+        throw new IllegalStateException("scene " + name + " rendered completely black");
+      }
+      if (headerPrinted == null) {
+        headerPrinted = field(eOff1, "gl_vendor ") + " | " + field(eOff1, "gl_renderer ")
+            + " | " + field(eOff1, "gl_version ");
+        System.out.println("Renderer: " + headerPrinted);
+        System.out.println("No-window check: " + field(eOff1, "no_window "));
+      }
+      Path frozen = evidenceDir.resolve(name + ".evidence");
+      if (freeze) {
+        Files.writeString(frozen, eOff1, StandardCharsets.UTF_8);
+        System.out.println("FROZEN  " + name + "  4/4 MATCH  rgba=" + field(eOff1, "rgba_sha256 ")
+            + "  non_black=" + nonBlack);
+      } else {
+        if (!Files.isRegularFile(frozen)) {
+          throw new IllegalStateException("missing frozen evidence: " + frozen);
+        }
+        String expected = Files.readString(frozen, StandardCharsets.UTF_8);
+        requireEqual(name, "frozen", expected, "live-4x", eOff1);
+        System.out.println("PASS    " + name + "  4/4 MATCH  rgba=" + field(eOff1, "rgba_sha256 ")
+            + "  non_black=" + nonBlack);
+      }
+    }
+    System.out.println((freeze ? "FROZE " : "VERIFIED ") + scenes.size()
+        + " scene(s): official#1 == official#2 == mapped#1 == mapped#2 (4/4 MATCH)");
+  }
+
+  private List<Path> discoverScenes(String filter) throws IOException {
+    if (!Files.isDirectory(scenesDir)) {
+      throw new IllegalStateException("scenes directory missing: " + scenesDir);
+    }
+    List<Path> found = new ArrayList<>();
+    try (Stream<Path> files = Files.list(scenesDir)) {
+      files.filter(Files::isRegularFile)
+          .filter(p -> p.toString().endsWith(".scene"))
+          .sorted()
+          .forEach(p -> {
+            if (filter == null || sceneName(p).equals(filter)) {
+              found.add(p);
+            }
+          });
+    }
+    if (found.isEmpty()) {
+      throw new IllegalStateException(filter == null
+          ? "no .scene files under " + scenesDir
+          : "scene not found: " + filter);
+    }
+    return found;
+  }
+
+  private static String readEvidence(Path dir, String name) throws IOException {
+    Path file = dir.resolve(name + ".evidence");
+    if (!Files.isRegularFile(file)) {
+      throw new IllegalStateException("missing twin evidence output: " + file);
+    }
+    return Files.readString(file, StandardCharsets.UTF_8);
+  }
+
+  private static void requireEqual(
+      String scene, String labelA, String textA, String labelB, String textB) {
+    if (!textA.equals(textB)) {
+      throw new IllegalStateException("MISMATCH in scene " + scene + " (" + labelA + " != "
+          + labelB + "): " + field(textA, "rgba_sha256 ") + " vs " + field(textB, "rgba_sha256 "));
+    }
+  }
+
+  private static String field(String text, String prefix) {
+    for (String line : text.split("\n")) {
+      if (line.startsWith(prefix)) {
+        return line.substring(prefix.length()).trim();
+      }
+    }
+    return "?";
+  }
+
+  private static String readKey(Path file, String key, String fallback) throws IOException {
+    String prefix = key + " ";
+    for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+      String trimmed = line.trim();
+      if (trimmed.startsWith(prefix)) {
+        return trimmed.substring(prefix.length()).trim();
+      }
+    }
+    return fallback;
+  }
+
+  private static String sceneName(Path path) {
+    String file = path.getFileName().toString();
+    return file.substring(0, file.length() - ".scene".length());
+  }
+}
