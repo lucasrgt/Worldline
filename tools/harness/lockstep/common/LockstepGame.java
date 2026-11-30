@@ -126,6 +126,30 @@ interface LockstepGame {
   /** The twin's NBT classes, for LockstepNbt. */
   LockstepNbt.Access nbt();
 
+  /** Wire protocol version of the game (14 for Beta 1.7.3, 29 for 1.2.5). */
+  default int protocol() {
+    return 14;
+  }
+
+  /** True when the game stores 256-high Anvil chunks (ExtendedBlockStorage[16] + 256 biomes). */
+  default boolean anvil() {
+    return false;
+  }
+
+  /** Feeds each loaded 256-high Anvil chunk of the selected world to {@code sink}. */
+  default void anvilChunks(AnvilChunkSink sink) {
+    throw new UnsupportedOperationException("anvilChunks requires an Anvil game binding");
+  }
+
+  /** Protocol 29: GZIP-compressed NBT bytes of the held or open-container slot stack, or null. */
+  default byte[] itemNbtWire(LockstepConnection connection, boolean held, int slot) {
+    return null;
+  }
+
+  /** Drains any asynchronous chunk-save I/O (1.2.5 ThreadedFileIOBase) before closing. */
+  default void finish() throws Exception {
+  }
+
   /** Server-side state of one connected player, read for the trace. */
   final class PlayerView {
     int entityId, dimension, health, slot, window, air, fire;
@@ -137,6 +161,13 @@ interface LockstepGame {
     /** Every slot of the open container. */
     int[][] container;
     int[] cursor;
+    /** Version 4 (1.2.5): food, XP, active potion effects, game mode, sprinting and stack NBT hashes. */
+    int food, foodTimer, xpLevel, xpTotal, gamemode;
+    float saturation, exhaustion, xp;
+    boolean sprinting;
+    String effects;
+    String[] inventoryNbt, containerNbt;
+    String cursorNbt;
   }
 
   interface PendingSink {
@@ -145,6 +176,11 @@ interface LockstepGame {
 
   interface ChunkSink {
     void chunk(int x, int z, byte[] blocks, byte[] meta, byte[] sky, byte[] light);
+  }
+
+  interface AnvilChunkSink {
+    void chunk(int x, int z, byte[][] blocks, byte[][] meta, byte[][] sky, byte[][] light,
+        byte[] biomes, boolean hasNoSky);
   }
 
   interface EntitySink {

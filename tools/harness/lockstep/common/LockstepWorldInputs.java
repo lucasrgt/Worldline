@@ -8,26 +8,29 @@ import java.util.Arrays;
 final class LockstepWorldInputs {
   private final LockstepGame game;
   private final LockstepScript script;
-  private final int[] spawn, netherSpawn;
+  private final int[] spawn, netherSpawn, endSpawn;
 
-  LockstepWorldInputs(LockstepGame game, LockstepScript script, int[] spawn, int[] netherSpawn) {
+  LockstepWorldInputs(LockstepGame game, LockstepScript script, int[] spawn, int[] netherSpawn,
+      int[] endSpawn) {
     this.game = game;
     this.script = script;
     this.spawn = spawn;
     this.netherSpawn = netherSpawn;
+    this.endSpawn = endSpawn;
   }
 
-  /** One scripted world input; a trailing {@code dim=-1} (version 2) addresses the nether. */
+  /** One scripted world input; a trailing {@code dim=-1} (v2+) or {@code dim=1} (v4) selects dimension. */
   String apply(String[] input) {
     String[] op = input;
     int dimension = 0;
     if (op[op.length - 1].startsWith("dim=")) {
       LockstepScript.require(script.version >= 2, "dim= needs a version-2 script");
       dimension = Integer.parseInt(op[op.length - 1].substring(4));
-      LockstepScript.require(dimension == 0 || dimension == -1, "dim must be 0 or -1");
+      LockstepScript.require(dimension == 0 || dimension == -1 || dimension == 1 && script.version >= 4,
+          "unsupported dim: " + dimension);
       op = Arrays.copyOf(op, op.length - 1);
     }
-    int[] origin = dimension == 0 ? spawn : netherSpawn;
+    int[] origin = dimension == 0 ? spawn : dimension == -1 ? netherSpawn : endSpawn;
     game.select(dimension);
     try {
       int x = origin[0] + Integer.parseInt(op[1]), z = origin[2] + Integer.parseInt(op[3]);

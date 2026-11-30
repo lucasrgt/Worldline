@@ -37,9 +37,19 @@ final class LockstepRewriter {
   }
 
   /** The rewritten class, or null when nothing changed. */
-  static byte[] rewrite(ClassNode node, String factory, boolean reflection) {
+  static byte[] rewrite(ClassNode node, String factory, boolean reflection, java.util.Set<String> noops) {
     int replaced = 0;
     for (MethodNode method : node.methods) {
+      if (noops.contains(method.name + method.desc)) {
+        method.instructions.clear();
+        if (method.tryCatchBlocks != null)
+          method.tryCatchBlocks.clear();
+        if (method.localVariables != null)
+          method.localVariables.clear();
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        replaced++;
+        continue;
+      }
       replaced += rewrite(node.name, method, factory);
       if (reflection)
         replaced += reflection(method);

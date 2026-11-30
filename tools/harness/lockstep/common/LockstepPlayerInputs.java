@@ -9,8 +9,8 @@ import java.util.List;
 final class LockstepPlayerInputs {
   static final List<String> OPS = List.of("login", "logout", "move", "look", "movelook",
       "flying", "steer", "slot", "dig-start", "dig-finish", "dig-status", "drop", "place", "use-air",
-      "attack", "interact", "click", "close", "respawn", "chat", "sneak", "wake", "swing", "sign", "pset",
-      "pitem", "pspawn");
+      "attack", "interact", "click", "close", "respawn", "chat", "sneak", "wake", "swing", "sign",
+      "pset", "pitem", "pspawn", "enchant", "stop-use", "sprint", "creative-slot", "abilities");
 
   private final LockstepGame game;
   private final List<LockstepClient> clients;
@@ -32,7 +32,7 @@ final class LockstepPlayerInputs {
       LockstepScript.require(!op[2].equals("anchor"), "the name anchor is reserved");
       LockstepScript.require(index == clients.size(), "login " + index + " must be client " + clients.size());
       LockstepConnection connection = new LockstepConnection(index, op[2]);
-      clients.add(new LockstepClient(connection));
+      clients.add(new LockstepClient(connection, game.protocol()));
       game.connect(connection, op[3].equals("1"));
       return "i login " + index + " " + op[2] + " " + op[3] + " 1";
     }
@@ -98,12 +98,14 @@ final class LockstepPlayerInputs {
         break;
       case "place": {
         int x = bx + i(op[2]), y = by + i(op[3]), z = bz + i(op[4]), face = i(op[5]);
-        client.place(x, y, z, face, game.heldItem(client.connection));
+        client.place(x, y, z, face, game.heldItem(client.connection),
+            game.itemNbtWire(client.connection, true, 0));
         line.append(' ').append(x).append(' ').append(y).append(' ').append(z).append(' ').append(face);
         break;
       }
       case "use-air":
-        client.place(-1, -1, -1, 255, game.heldItem(client.connection));
+        client.place(-1, -1, -1, 255, game.heldItem(client.connection),
+            game.itemNbtWire(client.connection, true, 0));
         break;
       case "attack":
       case "interact": {
@@ -118,13 +120,38 @@ final class LockstepPlayerInputs {
         int slot = i(op[2]);
         boolean bad = op.length > 5 && op[5].equals("bad");
         int[] predicted = slot == -999 ? null : game.containerSlot(client.connection, slot);
+        byte[] nbt = bad || slot == -999 ? null : game.itemNbtWire(client.connection, false, slot);
         if (bad)
           predicted = predicted == null ? new int[] {1, 1, 0} : null;
-        client.click(slot, i(op[3]), op[4].equals("1"), predicted);
+        client.click(slot, i(op[3]), op[4].equals("1"), predicted, nbt);
         line.append(" w").append(client.window).append(' ').append(slot).append(' ').append(op[3]).append(' ')
             .append(op[4]).append(bad ? " bad" : "");
         break;
       }
+      case "enchant":
+        LockstepScript.require(client.protocol == LockstepClient.PROTOCOL_29, "enchant needs protocol 29");
+        client.enchant(i(op[2]));
+        line.append(" w").append(client.window).append(' ').append(op[2]);
+        break;
+      case "stop-use":
+        client.dig(5, 0, 0, 0, 255);
+        break;
+      case "sprint":
+        client.entityAction(op[2].equals("1") ? 4 : 5);
+        line.append(' ').append(op[2]);
+        break;
+      case "creative-slot": {
+        LockstepScript.require(client.protocol == LockstepClient.PROTOCOL_29, "creative-slot needs protocol 29");
+        int slot = i(op[2]), id = i(op[3]);
+        int[] item = id < 0 ? null : new int[] {id, i(op[4]), i(op[5])};
+        client.creativeSlot(slot, item, null);
+        line.append(' ').append(slot).append(' ').append(id);
+        break;
+      }
+      case "abilities":
+        LockstepScript.require(client.protocol == LockstepClient.PROTOCOL_29, "abilities needs protocol 29");
+        client.abilities(op[2].equals("1"), op[3].equals("1"), op[4].equals("1"), op[5].equals("1"));
+        break;
       case "close":
         client.closeWindow();
         break;

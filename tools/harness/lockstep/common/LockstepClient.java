@@ -18,14 +18,15 @@ import java.security.MessageDigest;
  * EntityClientPlayerMP.sendMotionUpdates.
  */
 final class LockstepClient {
-  static final int PROTOCOL = 14;
+  static final int PROTOCOL = 14, PROTOCOL_29 = 29;
   static final float EYE = 1.62F;
 
   enum State { HANDSHAKE, LOGIN, PLAY, CLOSED }
 
   final LockstepConnection connection;
+  final int protocol;
   State state = State.HANDSHAKE;
-  int entityId = -1, dimension, window, health = 20;
+  int entityId = -1, dimension, window, health = 20, food = 20;
   short action;
   boolean ground = true;
   /** Client position: x and z, and y of the bounding box bottom (feet). */
@@ -40,7 +41,12 @@ final class LockstepClient {
   private int receivedCount;
 
   LockstepClient(LockstepConnection connection) {
+    this(connection, PROTOCOL);
+  }
+
+  LockstepClient(LockstepConnection connection, int protocol) {
     this.connection = connection;
+    this.protocol = protocol;
     send(0x02, out -> LockstepWire.string(out, connection.name)); // Packet2Handshake
   }
 
@@ -117,26 +123,23 @@ final class LockstepClient {
         case 0x02: // Packet2Handshake: offline mode answers "-"; the client logs in
           if (state == State.HANDSHAKE) {
             state = State.LOGIN;
-            send(0x01, out -> { // Packet1Login
-              out.writeInt(PROTOCOL);
-              LockstepWire.string(out, connection.name);
-              out.writeLong(0L);
-              out.writeByte(0);
-            });
+            send(0x01, out -> LockstepWire.login(out, protocol, connection.name));
           }
           break;
-        case 0x01: // Packet1Login: entity id, (empty name), seed, dimension
-          entityId = in.readInt();
-          in.skipBytes(in.readShort() * 2);
-          in.readLong();
-          dimension = in.readByte();
+        case 0x01: { // Packet1Login
+          int[] info = LockstepWire.readLogin(in, protocol);
+          entityId = info[0];
+          dimension = info[1];
           state = State.PLAY;
           break;
+        }
         case 0x08: // Packet8UpdateHealth
           health = in.readShort();
+          if (protocol == PROTOCOL_29)
+            food = in.readShort();
           break;
         case 0x09: // Packet9Respawn
-          dimension = in.readByte();
+          dimension = protocol == PROTOCOL_29 ? in.readInt() : in.readByte();
           window = 0;
           break;
         case 0x0D: { // Packet13PlayerLookMove: x, eye y, feet y, z, yaw, pitch, ground
@@ -252,13 +255,13 @@ final class LockstepClient {
   }
 
   /** Packet15Place with the stack the client holds (direction 255 uses the item in the air). */
-  void place(int bx, int by, int bz, int direction, int[] held) {
+  void place(int bx, int by, int bz, int direction, int[] held, byte[] nbt) {
     send(0x0F, out -> {
       out.writeInt(bx);
       out.write(by);
       out.writeInt(bz);
       out.write(direction);
-      LockstepWire.stack(out, held);
+      LockstepWire.stackFor(out, protocol, held, nbt);
     });
   }
 
@@ -271,7 +274,7 @@ final class LockstepClient {
   }
 
   void respawn() {
-    send(0x09, out -> out.writeByte(dimension));
+    send(0x09, out -> LockstepWire.respawn(out, protocol, dimension));
   }
 
   void selectSlot(int slot) {
@@ -299,7 +302,7 @@ final class LockstepClient {
   }
 
   /** Packet102WindowClick on the open window with the client's predicted result stack. */
-  void click(int slot, int button, boolean shift, int[] predicted) {
+  void click(int slot, int button, boolean shift, int[] predicted, byte[] nbt) {
     int id = window;
     short number = ++action;
     send(0x66, out -> {
@@ -308,7 +311,25 @@ final class LockstepClient {
       out.writeByte(button);
       out.writeShort(number);
       out.writeBoolean(shift);
-      LockstepWire.stack(out, predicted);
+      LockstepWire.stackFor(out, protocol, predicted, nbt);
+    });
+  }
+
+  void enchant(int button) {
+    int id = window;
+    send(0x6C, out -> { out.writeByte(id); out.writeByte(button); });
+  }
+
+  void creativeSlot(int slot, int[] item, byte[] nbt) {
+    send(0x6B, out -> { out.writeShort(slot); LockstepWire.stack29(out, item, nbt); });
+  }
+
+  void abilities(boolean disableDamage, boolean flying, boolean allowFlying, boolean creative) {
+    send(0xCA, out -> {
+      out.writeBoolean(disableDamage);
+      out.writeBoolean(flying);
+      out.writeBoolean(allowFlying);
+      out.writeBoolean(creative);
     });
   }
 

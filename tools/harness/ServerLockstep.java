@@ -1,12 +1,10 @@
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
@@ -34,13 +32,33 @@ public final class ServerLockstep {
   private static final String[] TWINS = {"mapped", "official"};
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
   private final Path root = Path.of("").toAbsolutePath().normalize();
-  private final Path out = root.resolve(".worldline/lockstep");
+  private final ServerLockstepGame game;
+  private final Path out;
+
+  ServerLockstep() {
+    this("b1.7.3");
+  }
+
+  ServerLockstep(String gameId) {
+    game = ServerLockstepGame.of(gameId);
+    out = game.out(root);
+  }
 
   public static void main(String[] arguments) {
     try {
-      if (arguments.length != 1)
-        throw new IllegalArgumentException("usage: ServerLockstep verify|freeze|run|NAME|generate-SEED");
-      new ServerLockstep().execute(arguments[0]);
+      String selector = null, gameId = System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_GAME", "b1.7.3");
+      for (int index = 0; index < arguments.length; index++) {
+        if (arguments[index].equals("--game") && index + 1 < arguments.length) {
+          gameId = arguments[++index];
+        } else if (selector == null) {
+          selector = arguments[index];
+        } else {
+          throw new IllegalArgumentException(
+              "usage: ServerLockstep SELECTOR [--game b1.7.3|1.2.5]");
+        }
+      }
+      require(selector != null, "usage: ServerLockstep SELECTOR [--game b1.7.3|1.2.5]");
+      new ServerLockstep(gameId).execute(selector);
     } catch (Exception error) {
       System.err.println("server lockstep failed: " + error.getMessage());
       System.exit(1);
@@ -75,7 +93,7 @@ public final class ServerLockstep {
       require(failures.isEmpty(), String.join("; ", failures));
       if (ServerLockstepCoverage.enabled())
         ServerLockstepCoverage.aggregate(root, out, scripts.stream().map(ServerLockstep::stem).toList(),
-            officialJar(), root.resolve(EVIDENCE).resolve("coverage.tsv"));
+            game, game.evidence(root).resolve("coverage.tsv"));
       return;
     }
     if (selector.startsWith("suite-")) {
@@ -83,14 +101,16 @@ public final class ServerLockstep {
       require(parts.length == 4, "use suite-SEED-N-TICKS");
       long seed = Long.parseLong(parts[1]);
       int count = Integer.parseInt(parts[2]), ticks = Integer.parseInt(parts[3]);
+      Files.createDirectories(game.evidence(root));
       for (int index = 0; index < count; index++) {
-        Path target = root.resolve(EVIDENCE).resolve("generated-" + (seed + index) + ".script");
-        Files.writeString(target, ServerLockstepScripts.world(classes, seed + index, ticks), StandardCharsets.UTF_8);
+        Path target = game.evidence(root).resolve("generated-" + (seed + index) + ".script");
+        Files.writeString(target, ServerLockstepScripts.world(classes, seed + index, ticks, game.id),
+            StandardCharsets.UTF_8);
         System.out.println("  wrote " + root.relativize(target));
       }
       return;
     }
-    Path script = ServerLockstepScripts.selected(root, out, classes, selector);
+    Path script = ServerLockstepScripts.selected(root, out, classes, selector, game.id);
     if (script != null) {
       System.out.println("  generated script: " + root.relativize(script));
     } else if (selector.equals("run")) {
@@ -98,7 +118,7 @@ public final class ServerLockstep {
       require(path != null && !path.isBlank(), "run needs WORLDLINE_LOCKSTEP_SCRIPT=PATH");
       script = root.resolve(path).normalize();
     } else {
-      script = root.resolve(EVIDENCE).resolve(selector + ".script");
+      script = game.evidence(root).resolve(selector + ".script");
     }
     require(Files.isRegularFile(script), "script not found: " + script);
     String sha = agree(classes, script, null);
@@ -154,7 +174,8 @@ public final class ServerLockstep {
         Files.createDirectories(world);
         trace = out.resolve(name + "-" + twin + "-" + run + ".trace");
         traces.add(trace);
-        boolean coverage = ServerLockstepCoverage.enabled() && twin.equals("official") && run == 1;
+        boolean coverage = ServerLockstepCoverage.enabled()
+            && twin.equals(ServerLockstepCoverage.targetTwin()) && run == 1;
         processes.add(launch(classes, twin, script, trace, world,
             coverage ? ServerLockstepCoverage.agentOptions(root, out, name) : List.of(), variant));
       }
@@ -165,7 +186,7 @@ public final class ServerLockstep {
           + " vs " + trace + " (first line " + firstDifference(traces.get(0), trace) + ")");
     if (ServerLockstepCoverage.enabled())
       synchronized (ServerLockstep.class) {
-        ServerLockstepCoverage.report(root, out, name, officialJar());
+        ServerLockstepCoverage.report(root, out, name, game);
       }
     String sha = HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(traces.get(0))));
     // keep one agreed copy for local consumers; drop the other runs and their worlds
@@ -192,28 +213,34 @@ public final class ServerLockstep {
 
   private Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent,
       ServerLockstepVariant variant) throws IOException {
-    Path workspace = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
-    String game = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
-        : officialJar().toString();
-    List<String> policy = variant == null ? List.of() : variant.prepare(world);
+    Path workspace = game.mappedBin(root), official = game.officialJar(root);
+    String gameCp = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
+        : official.toString();
+    List<String> policy = new ArrayList<>(game.policyLines(twin));
+    if (variant != null)
+      policy.addAll(variant.prepare(world));
     if (variant != null) // jar-mod install order: the overlays shadow the official classes they replace
       for (Path overlay : variant.overlays(world).reversed())
-        game = overlay + java.io.File.pathSeparator + game;
+        gameCp = overlay + java.io.File.pathSeparator + gameCp;
     String main = twin.equals("mapped") ? "MappedLockstepMain" : "OfficialLockstepMain";
     List<String> command = new ArrayList<>(List.of(java("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
-    List<Path> gamePaths = twin.equals("mapped") ? List.of(workspace) : List.of(officialJar());
+    List<Path> gamePaths = twin.equals("mapped") ? List.of(workspace) : List.of(official);
     if (variant != null) // ModLoader adds mod archives through URLClassLoader.addURL
       command.addAll(List.of("--add-opens", "java.base/java.net=ALL-UNNAMED"));
     command.addAll(ServerLockstepAgent.options(classes, classes.resolve(twin), gamePaths, policy, world));
     command.addAll(agent); // after LockstepAgent, so JaCoCo instruments the rewritten classes
     command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "LockstepLauncher",
-        classes.resolve(twin) + java.io.File.pathSeparator + game, main, script.toString(),
+        classes.resolve(twin) + java.io.File.pathSeparator + gameCp, main, script.toString(),
         trace.toString(), world.toString()));
     Path log = trace.resolveSibling(trace.getFileName() + ".log");
-    return new ProcessBuilder(command).directory(world.toFile()).redirectErrorStream(true)
-        .redirectOutput(log.toFile()).start();
+    ProcessBuilder builder = new ProcessBuilder(command).directory(world.toFile()).redirectErrorStream(true)
+        .redirectOutput(log.toFile());
+    builder.environment().remove("DISPLAY");
+    builder.environment().remove("WAYLAND_DISPLAY");
+    builder.environment().remove("XAUTHORITY");
+    return builder.start();
   }
 
   private Path build() throws Exception {
@@ -221,10 +248,10 @@ public final class ServerLockstep {
     if (Files.exists(classes))
       SafeTreeDelete.delete(classes);
     Path lockstep = root.resolve("tools/harness/lockstep");
-    Path mapped = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
+    Path mapped = game.mappedBin(root);
     require(Files.isRegularFile(mapped.resolve("net/minecraft/src/World.class")),
-        "mapped server classes are missing; run a server smoke once so RetroMCP recompiles them");
-    Path official = officialJar();
+        "mapped server classes are missing for " + game.id + ": " + mapped);
+    Path official = game.officialJar(root);
     List<Path> common = sources(lockstep.resolve("common"));
     common.add(root.resolve("tools/harness/HexDigest.java"));
     javac(classes.resolve("launcher"), null, sources(lockstep.resolve("launcher")), false);
@@ -234,10 +261,10 @@ public final class ServerLockstep {
     ServerLockstepAgent.jar(classes);
     javac(classes.resolve("generator"), null, sources(lockstep.resolve("generator")), false);
     List<Path> mappedSources = new ArrayList<>(common);
-    mappedSources.addAll(sources(lockstep.resolve("mapped")));
+    mappedSources.addAll(sources(lockstep.resolve(game.mappedSources)));
     javac(classes.resolve("mapped"), mapped, mappedSources, false);
     List<Path> officialSources = new ArrayList<>(common);
-    officialSources.addAll(sources(lockstep.resolve("official")));
+    officialSources.addAll(sources(lockstep.resolve(game.officialSources)));
     javac(classes.resolve("official"), official, officialSources, false);
     extractResources(official, classes.resolve("resources"));
     return classes;
@@ -271,24 +298,12 @@ public final class ServerLockstep {
     }
   }
 
-  private Path officialJar() throws IOException {
-    Properties descriptor = new Properties();
-    try (InputStream in = Files.newInputStream(root.resolve("artifacts/minecraft-b1.7.3-server.properties"))) {
-      descriptor.load(in);
-    }
-    Path jar = root.resolve(descriptor.getProperty("local.path"));
-    require(Files.isRegularFile(jar), "official server JAR is missing: " + jar);
-    String sha = HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(jar)));
-    require(sha.equals(descriptor.getProperty("expected.sha256")),
-        "official server JAR does not match its descriptor sha256");
-    return jar;
-  }
-
   private List<Path> evidenceScripts() throws IOException {
-    try (Stream<Path> files = Files.list(root.resolve(EVIDENCE))) {
+    Path evidence = game.evidence(root);
+    try (Stream<Path> files = Files.list(evidence)) {
       List<Path> scripts = new ArrayList<>(
           files.filter(path -> path.toString().endsWith(".script")).sorted().toList());
-      require(!scripts.isEmpty(), "no evidence scripts under " + EVIDENCE);
+      require(!scripts.isEmpty(), "no evidence scripts under " + root.relativize(evidence));
       return scripts;
     }
   }

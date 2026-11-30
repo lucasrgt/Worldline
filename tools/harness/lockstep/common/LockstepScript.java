@@ -14,12 +14,14 @@ import java.util.TreeMap;
  * namespaced ids in inputs.
  */
 final class LockstepScript {
-  static final String MAGIC = "lockstep-script 1", MAGIC_2 = "lockstep-script 2", MAGIC_3 = "lockstep-script 3";
+  static final String MAGIC = "lockstep-script 1", MAGIC_2 = "lockstep-script 2",
+      MAGIC_3 = "lockstep-script 3", MAGIC_4 = "lockstep-script 4";
   final int version;
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
-  final long netherRandSeed, netherDistSeed;
-  final int preload, ticks, digestEvery;
-  final boolean mobs, anchored, nether, pvp;
+  final long netherRandSeed, netherDistSeed, endRandSeed, endDistSeed;
+  final int preload, ticks, digestEvery, gamemode, difficulty;
+  final boolean mobs, anchored, nether, end, pvp, structures;
+  final String levelType;
   /** Initial world info of both worlds, as a level.dat would carry it; null when absent. */
   final long[] time, rain, thunder;
   final double[] anchor;
@@ -73,6 +75,26 @@ final class LockstepScript {
       nether = pvp = false;
       time = rain = thunder = null;
     }
+    if (version >= 4) {
+      endRandSeed = Long.parseLong(required(header, "end-rand-seed"));
+      endDistSeed = Long.parseLong(required(header, "end-dist-seed"));
+      end = flag(header.getOrDefault("end", "0"));
+      structures = flag(header.getOrDefault("structures", "1"));
+      levelType = header.getOrDefault("level-type", "default");
+      require(List.of("default", "flat", "default_1_1").contains(levelType),
+          "level-type must be default, flat or default_1_1: " + levelType);
+      gamemode = Integer.parseInt(header.getOrDefault("gamemode", "0"));
+      require(gamemode == 0 || gamemode == 1, "gamemode must be 0 or 1");
+      difficulty = Integer.parseInt(header.getOrDefault("difficulty", mobs ? "1" : "0"));
+      require(difficulty >= 0 && difficulty <= 3, "difficulty must be 0..3");
+    } else {
+      endRandSeed = endDistSeed = 0L;
+      end = false;
+      structures = true;
+      levelType = "default";
+      gamemode = 0;
+      difficulty = mobs ? 1 : 0;
+    }
     modSeed = version == 3 ? Long.valueOf(Long.parseLong(required(header, "mod-seed"))) : null;
     modConfig = version == 3 ? required(header, "mod-config") : null;
     require(version == 3 || loaders.isEmpty() && mods.isEmpty(), "loader and mod lines need lockstep-script 3");
@@ -95,8 +117,8 @@ final class LockstepScript {
     String[] lines = text.split("\n");
     require(lines.length > 0, "empty script");
     String magic = lines[0].trim();
-    require(magic.equals(MAGIC) || magic.equals(MAGIC_2) || magic.equals(MAGIC_3),
-        "missing lockstep-script 1, 2 or 3");
+    require(magic.equals(MAGIC) || magic.equals(MAGIC_2) || magic.equals(MAGIC_3) || magic.equals(MAGIC_4),
+        "missing lockstep-script 1, 2, 3 or 4");
     Map<String, String> header = new TreeMap<>();
     List<String> loaders = new ArrayList<>(), mods = new ArrayList<>();
     List<String[]> rows = new ArrayList<>();
@@ -117,8 +139,8 @@ final class LockstepScript {
       require(header.put(line.substring(0, space), line.substring(space + 1).trim()) == null,
           "duplicate header key: " + line);
     }
-    LockstepScript script = new LockstepScript(magic.equals(MAGIC) ? 1 : magic.equals(MAGIC_2) ? 2 : 3, text,
-        header, loaders, mods);
+    int parsed = magic.equals(MAGIC) ? 1 : magic.equals(MAGIC_2) ? 2 : magic.equals(MAGIC_3) ? 3 : 4;
+    LockstepScript script = new LockstepScript(parsed, text, header, loaders, mods);
     for (String[] row : rows) {
       int tick = Integer.parseInt(row[0]);
       require(tick >= 1 && tick <= script.ticks, "input tick out of range: " + tick);

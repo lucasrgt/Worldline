@@ -59,7 +59,7 @@ public final class LockstepAgent implements ClassFileTransformer {
           if (!policy.allows(hazard))
             refuse(source.id() + " hazard not listed in the variant PIN: " + hazard);
       String factory = game || policy.overridesGame(name) ? "create" : "createMod";
-      byte[] code = LockstepRewriter.rewrite(node, factory, !game);
+      byte[] code = LockstepRewriter.rewrite(node, factory, !game, policy.noops(name));
       dump(name, code == null ? bytes : code);
       return code;
     } catch (Throwable error) {

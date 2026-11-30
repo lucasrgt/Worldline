@@ -38,6 +38,7 @@ final class LockstepPolicy {
   private final Map<Path, Source> sources = new HashMap<>();
   private final Set<String> gameClasses = new HashSet<>();
   private final Set<String> allowed = new HashSet<>();
+  private final Map<String, Set<String>> noops = new HashMap<>();
   private final List<String> used = new ArrayList<>();
 
   static LockstepPolicy read(Path file) throws IOException {
@@ -54,6 +55,7 @@ final class LockstepPolicy {
         case "loader", "mod" -> policy.put(part[3], new Source(part[0].equals("loader") ? Kind.LOADER : Kind.MOD,
             part[1]), part[2]);
         case "allow" -> policy.allowed.add(line.substring(6));
+        case "noop" -> policy.addNoop(line.substring(5));
         case "hooks" -> {
         }
         default -> throw new IllegalStateException("unknown policy line: " + line);
@@ -108,6 +110,16 @@ final class LockstepPolicy {
 
   synchronized List<String> used() {
     return List.copyOf(used);
+  }
+
+  private void addNoop(String spec) {
+    int hash = spec.indexOf('#');
+    require(hash > 0 && hash + 1 < spec.length(), "malformed noop line: " + spec);
+    noops.computeIfAbsent(spec.substring(0, hash), key -> new HashSet<>()).add(spec.substring(hash + 1));
+  }
+
+  Set<String> noops(String name) {
+    return noops.getOrDefault(name, Set.of());
   }
 
   static void require(boolean condition, String message) {

@@ -18,15 +18,22 @@ import java.util.TreeMap;
 final class LockstepObserver {
   private final LockstepGame game;
   private final LockstepTrace trace;
-  private final boolean version3;
+  private final boolean version3, observeTiles;
   private final LockstepTiles tiles;
+  private final LockstepAnvil anvil;
   private Map<Long, byte[][]> previous = new TreeMap<>();
 
   LockstepObserver(LockstepGame game, LockstepTrace trace, boolean version3) {
+    this(game, trace, version3, version3);
+  }
+
+  LockstepObserver(LockstepGame game, LockstepTrace trace, boolean version3, boolean observeTiles) {
     this.game = game;
     this.trace = trace;
     this.version3 = version3;
+    this.observeTiles = observeTiles;
     tiles = new LockstepTiles(game, trace);
+    anvil = game.anvil() ? new LockstepAnvil() : null;
   }
 
   /** Version 3: a mod entity's extra field gains {@code nbt=<hash>} of its writeToNBT compound. */
@@ -39,52 +46,66 @@ final class LockstepObserver {
 
   String summary() {
     int[] weather = game.weather();
-    int[] chunks = new int[1];
-    game.chunks((x, z, blocks, meta, sky, light) -> chunks[0]++);
+    int chunkCount;
+    if (anvil != null) {
+      chunkCount = anvil.count(game);
+    } else {
+      int[] chunks = new int[1];
+      game.chunks((x, z, blocks, meta, sky, light) -> chunks[0]++);
+      chunkCount = chunks[0];
+    }
     int[] entities = new int[1];
     game.entities((id, name, p, yaw, pitch, ground, dead, fall, fire, extra, rand, entity) -> entities[0]++);
     return "time=" + game.time() + " rng=" + hex(LockstepSeeds.state(game.rand())) + " math="
         + hex(mathState()) + " dist=" + game.distHash() + " cave=" + game.ambient() + " rain="
         + weather[0] + ":" + weather[1] + " thunder=" + weather[2] + ":" + weather[3] + " pending="
-        + pending() + " chunks=" + chunks[0] + " entities=" + entities[0] + " next-id="
+        + pending() + " chunks=" + chunkCount + " entities=" + entities[0] + " next-id="
         + game.nextEntityId();
   }
 
   void observe() throws Exception {
-    Map<Long, byte[][]> current = new TreeMap<>();
-    List<long[]> changes = new ArrayList<>();
-    List<String> events = new ArrayList<>();
-    game.chunks((x, z, blocks, meta, sky, light) -> {
-      long key = key(x, z);
-      byte[][] before = previous.remove(key);
-      current.put(key, new byte[][] {blocks.clone(), meta.clone()});
-      if (before == null)
-        events.add("c+ " + x + " " + z);
-      else
-        diff(x, z, before, blocks, meta, changes);
-    });
-    for (long key : previous.keySet())
-      events.add("c- " + (int) (key >> 32) + " " + (int) ((key & 0xffffffffL) - 0x80000000L));
-    previous = current;
-    events.forEach(trace::line);
-    changes.sort((left, right) -> {
-      for (int index = 0; index < 3; index++)
-        if (left[index] != right[index])
-          return Long.compare(left[index], right[index]);
-      return 0;
-    });
-    for (long[] change : changes)
-      trace.line("b " + change[0] + " " + change[2] + " " + change[1] + " " + change[3] + " " + change[4]);
+    if (anvil != null) {
+      anvil.observe(game, trace);
+    } else {
+      Map<Long, byte[][]> current = new TreeMap<>();
+      List<long[]> changes = new ArrayList<>();
+      List<String> events = new ArrayList<>();
+      game.chunks((x, z, blocks, meta, sky, light) -> {
+        long key = key(x, z);
+        byte[][] before = previous.remove(key);
+        current.put(key, new byte[][] {blocks.clone(), meta.clone()});
+        if (before == null)
+          events.add("c+ " + x + " " + z);
+        else
+          diff(x, z, before, blocks, meta, changes);
+      });
+      for (long key : previous.keySet())
+        events.add("c- " + (int) (key >> 32) + " " + (int) ((key & 0xffffffffL) - 0x80000000L));
+      previous = current;
+      events.forEach(trace::line);
+      changes.sort((left, right) -> {
+        for (int index = 0; index < 3; index++)
+          if (left[index] != right[index])
+            return Long.compare(left[index], right[index]);
+        return 0;
+      });
+      for (long[] change : changes)
+        trace.line("b " + change[0] + " " + change[2] + " " + change[1] + " " + change[3] + " " + change[4]);
+    }
     game.entities((id, name, p, yaw, pitch, ground, dead, fall, fire, extra, rand, entity) -> trace.line(
         "e " + id + " " + name + " " + bits(p[0]) + " " + bits(p[1]) + " " + bits(p[2]) + " "
             + bits(p[3]) + " " + bits(p[4]) + " " + bits(p[5]) + " " + bits(yaw) + " "
             + bits(pitch) + " " + (ground ? 1 : 0) + " " + (dead ? 1 : 0) + " " + bits(fall) + " "
             + fire + " " + modExtra(extra, entity) + " rng=" + hex(LockstepSeeds.state(rand))));
-    if (version3)
+    if (observeTiles)
       tiles.observe();
   }
 
   void digest(int tick) {
+    if (anvil != null) {
+      anvil.digest(game, trace, tick);
+      return;
+    }
     MessageDigest blocks = HexDigest.sha256(), meta = HexDigest.sha256(),
         light = HexDigest.sha256();
     Map<Long, byte[][]> sorted = new TreeMap<>();
@@ -106,6 +127,10 @@ final class LockstepObserver {
 
   /** Setup-only {@code h cx cz hash}: first 16 hex of SHA-256(blocks || meta) per loaded chunk. */
   void chunkHashes() {
+    if (anvil != null) {
+      anvil.chunkHashes(game, trace);
+      return;
+    }
     Map<Long, String> sorted = new TreeMap<>();
     String dump = System.getenv("WORLDLINE_LOCKSTEP_DUMP");
     game.chunks((x, z, blocks, meta, sky, light) -> {
