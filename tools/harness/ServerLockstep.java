@@ -64,12 +64,20 @@ public final class ServerLockstep {
     }
   }
 
+  Path outDir() {
+    return out;
+  }
+
   private void execute(String selector) throws Exception {
     require(Runtime.version().feature() == 21, "the lockstep oracle is pinned to JDK 21 (HashSet order)");
     Files.createDirectories(out);
     Path classes = build();
     if (selector.startsWith("verify-") || selector.startsWith("freeze-")) {
-      ServerLockstepVariants.run(this, root, classes, selector.substring(7), selector.startsWith("freeze-"));
+      ServerLockstepVariants.run(this, root, game.id, classes, selector.substring(7), selector.startsWith("freeze-"));
+      return;
+    }
+    if (selector.startsWith("baseline-")) {
+      ServerLockstepVariants.baseline(this, root, game.id, classes, selector.substring(9));
       return;
     }
     if (selector.equals("verify") || selector.equals("freeze")) {

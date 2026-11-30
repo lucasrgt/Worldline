@@ -22,8 +22,9 @@ final class ServerLockstepVariants {
   private ServerLockstepVariants() {
   }
 
-  static void run(ServerLockstep lockstep, Path root, Path classes, String id, boolean freeze) throws Exception {
-    ServerLockstepVariant variant = ServerLockstepVariant.load(root, id);
+  static void run(ServerLockstep lockstep, Path root, String gameId, Path classes, String id, boolean freeze)
+      throws Exception {
+    ServerLockstepVariant variant = ServerLockstepVariant.load(root, gameId, id);
     Path traces = variant.pin.resolveSibling("traces.sha256");
     Map<String, Path> cases = cases(root, variant);
     String only = System.getenv("WORLDLINE_LOCKSTEP_CASE"); // one unchecked case while developing
@@ -53,7 +54,7 @@ final class ServerLockstepVariants {
       Path published = entry.getValue().resolveSibling(stem(entry.getValue()) + ".trace");
       boolean publish = Files.readAllLines(entry.getValue()).contains("# lockstep: publish-trace");
       if (variant.claim.equals("native-era") && publish) {
-        Path trace = root.resolve(".worldline/lockstep").resolve(id + "-" + stem(entry.getValue()) + ".trace");
+        Path trace = lockstep.outDir().resolve(id + "-" + stem(entry.getValue()) + ".trace");
         if (freeze)
           Files.copy(trace, published, StandardCopyOption.REPLACE_EXISTING);
         require(!check && !freeze || Files.mismatch(trace, published) == -1,
@@ -67,7 +68,112 @@ final class ServerLockstepVariants {
       produced.forEach((name, sha) -> text.append(name).append(' ').append(sha).append('\n'));
       Files.writeString(traces, text.toString(), StandardCharsets.UTF_8);
       System.out.println("  froze " + root.relativize(traces));
+      if (variant.local)
+        sealLocalPin(root, variant, traces, cases);
     }
+  }
+
+  /**
+   * Runs the loader-neutral baseline cases on a modded variant and compares each trace against the
+   * baseline loader variant's frozen traces, reporting exact matches, pk-only differences, or the
+   * first divergent tick and line.
+   */
+  static void baseline(ServerLockstep lockstep, Path root, String gameId, Path classes, String id)
+      throws Exception {
+    ServerLockstepVariant variant = ServerLockstepVariant.load(root, gameId, id);
+    String baseId = variant.baselineId();
+    require(baseId != null, id + " has no loader-neutral baseline variant");
+    ServerLockstepVariant base = ServerLockstepVariant.load(root, gameId, baseId);
+    if (!variant.properties.containsKey("loader.mod-seed") && base.properties.containsKey("loader.mod-seed"))
+      variant.fallbackModSeed = Long.parseLong(base.value("loader.mod-seed"));
+    Map<String, String> baseHashes = read(base.pin.resolveSibling("traces.sha256"));
+    Map<String, Path> cases = vanillaCases(root, gameId);
+    cases.keySet().retainAll(baseHashes.keySet());
+    String only = System.getenv("WORLDLINE_LOCKSTEP_CASE");
+    if (only != null && !only.isBlank()) {
+      require(cases.containsKey(only), "WORLDLINE_LOCKSTEP_CASE names no baseline case: " + only);
+      cases.keySet().retainAll(java.util.Set.of(only));
+    }
+    Path out = lockstep.outDir();
+    for (Map.Entry<String, Path> entry : cases.entrySet()) {
+      String name = entry.getKey();
+      Path script = entry.getValue();
+      String sha = lockstep.agree(classes, script, variant);
+      String expected = baseHashes.get(name);
+      if (sha.equals(expected)) {
+        System.out.println("  baseline " + id + " vs " + baseId + " " + name + ": MATCH sha256 " + sha);
+        continue;
+      }
+      Path ref = out.resolve(baseId + "-" + stem(script) + ".trace");
+      if (!Files.isRegularFile(ref) || !HexDigest.sha256Hex(Files.readAllBytes(ref)).equals(expected))
+        require(lockstep.agree(classes, script, base).equals(expected),
+            baseId + " " + name + " no longer matches its frozen sha256 " + expected);
+      diffReport(id, baseId, name, ref, out.resolve(id + "-" + stem(script) + ".trace"), expected, sha);
+    }
+  }
+
+  private static void diffReport(String id, String baseId, String name, Path ref, Path actual,
+      String expectedSha, String actualSha) throws IOException {
+    List<String> left = Files.readAllLines(ref), right = Files.readAllLines(actual);
+    int[] masked = firstDiff(left, right, true), raw = firstDiff(left, right, false);
+    if (masked[0] < 0) {
+      System.out.println("  baseline " + id + " vs " + baseId + " " + name + ": DIFF pk-only (raw tick "
+          + raw[1] + " line " + (raw[0] + 1) + ", sha256 " + actualSha + ")");
+      return;
+    }
+    System.out.println("  baseline " + id + " vs " + baseId + " " + name + ": DIVERGE tick " + masked[1]
+        + " line " + (masked[0] + 1) + " (sha256 " + actualSha + " vs " + expectedSha + ")");
+    String l = masked[0] < left.size() ? clip(left.get(masked[0])) : "<eof>";
+    String r = masked[0] < right.size() ? clip(right.get(masked[0])) : "<eof>";
+    System.out.println("    " + baseId + ": " + l);
+    System.out.println("    " + id + ": " + r);
+  }
+
+  private static int[] firstDiff(List<String> left, List<String> right, boolean maskPk) {
+    int line = 0, tick = 0, limit = Math.min(left.size(), right.size());
+    while (line < limit) {
+      String a = maskPk ? mask(left.get(line)) : left.get(line);
+      String b = maskPk ? mask(right.get(line)) : right.get(line);
+      if (!a.equals(b))
+        break;
+      if (left.get(line).startsWith("t "))
+        tick = Integer.parseInt(left.get(line).split(" ")[1]);
+      line++;
+    }
+    if (line == limit && left.size() == right.size())
+      return new int[] {-1, tick};
+    if (line < left.size() && left.get(line).startsWith("t "))
+      tick = Integer.parseInt(left.get(line).split(" ")[1]);
+    return new int[] {line, tick};
+  }
+
+  private static String clip(String line) {
+    return line.length() <= 140 ? line : line.substring(0, 140) + "...";
+  }
+
+  private static void sealLocalPin(Path root, ServerLockstepVariant variant, Path traces,
+      Map<String, Path> cases) throws Exception {
+    List<String> files = new java.util.ArrayList<>();
+    files.add(rel(root, traces));
+    for (Path script : cases.values())
+      files.add(rel(root, script));
+    String hash = EvidencePin.evidenceHash(root, files);
+    List<String> lines = new java.util.ArrayList<>(Files.readAllLines(variant.pin, StandardCharsets.UTF_8));
+    boolean updated = false;
+    for (int index = 0; index < lines.size(); index++)
+      if (lines.get(index).startsWith("evidence.sha256=")) {
+        lines.set(index, "evidence.sha256=" + hash);
+        updated = true;
+      }
+    if (!updated)
+      lines.add("evidence.sha256=" + hash);
+    Files.writeString(variant.pin, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
+    System.out.println("  sealed local PIN " + rel(root, variant.pin) + " evidence.sha256=" + hash);
+  }
+
+  private static String rel(Path root, Path path) {
+    return root.toAbsolutePath().normalize().relativize(path.toAbsolutePath().normalize())
+        .toString().replace('\\', '/');
   }
 
   /**
@@ -117,21 +223,26 @@ final class ServerLockstepVariants {
   }
 
   private static Map<String, Path> cases(Path root, ServerLockstepVariant variant) throws IOException {
+    if (variant.claim.equals("loader-neutral"))
+      return vanillaCases(root, variant.game);
     Map<String, Path> cases = new TreeMap<>();
-    if (variant.claim.equals("loader-neutral")) {
-      Properties manifest = new Properties();
-      try (InputStream in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
-        manifest.load(in);
-      }
-      for (String name : manifest.getProperty("vanilla/server-simulation.cases").split(","))
-        cases.put(name.trim(), root.resolve(manifest.getProperty("vanilla/server-simulation.case." + name.trim())
-            + ".script"));
-    } else {
-      try (Stream<Path> files = Files.list(variant.pin.getParent())) {
-        files.filter(path -> path.toString().endsWith(".script")).forEach(path -> cases.put(stem(path), path));
-      }
+    try (Stream<Path> files = Files.list(variant.scriptsDir(root))) {
+      files.filter(path -> path.toString().endsWith(".script")).forEach(path -> cases.put(stem(path), path));
     }
     require(!cases.isEmpty(), variant.id + " has no cases");
+    return cases;
+  }
+
+  private static Map<String, Path> vanillaCases(Path root, String gameId) throws IOException {
+    Map<String, Path> cases = new TreeMap<>();
+    Properties manifest = new Properties();
+    try (InputStream in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
+      manifest.load(in);
+    }
+    String prefix = gameId.equals("b1.7.3") ? "vanilla/server-simulation" : gameId + "/vanilla/server-simulation";
+    for (String name : manifest.getProperty(prefix + ".cases").split(","))
+      cases.put(name.trim(), root.resolve(manifest.getProperty(prefix + ".case." + name.trim()) + ".script"));
+    require(!cases.isEmpty(), "no vanilla cases for " + gameId);
     return cases;
   }
 
