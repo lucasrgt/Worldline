@@ -6,21 +6,24 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 /**
- * Single-file JDK 21 entry point for the Worldline terrain generation oracle.
+ * Single-file JDK 21 entry point for the Worldline worldgen oracle.
  *
  * <p>Compiles {@code tools/harness/terrain/runner/*.java} (plus {@code tools/harness/HexDigest})
  * into {@code .worldline/terrain/classes/runner} and dispatches to {@code TerrainRunner}.
  *
  * <pre>
- * java tools/harness/terrain/TerrainOracle.java verify
- * java tools/harness/terrain/TerrainOracle.java freeze
- * java tools/harness/terrain/TerrainOracle.java generate-5
- * java tools/harness/terrain/TerrainOracle.java run SEED DIM
- * java tools/harness/terrain/TerrainOracle.java check-m111
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java verify
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java generate-20
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java run SEED DIM
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java real-start SEED
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java check-m111
  * </pre>
  */
 public final class TerrainOracle {
@@ -34,14 +37,15 @@ public final class TerrainOracle {
             "terrain oracle is pinned to JDK 21 (found JDK " + Runtime.version().feature() + ")");
       if (arguments.length == 0)
         throw new IllegalArgumentException(
-            "usage: java tools/harness/terrain/TerrainOracle.java "
-                + "verify|freeze|generate-N|run SEED DIM|check-m111");
+            "usage: java -Xmx1g tools/harness/terrain/TerrainOracle.java "
+                + "verify|freeze|coverage|generate-N|run SEED DIM|real-start SEED|check-m111");
       Path root = Path.of("").toAbsolutePath().normalize();
       Path classes = compileRunner(root);
       List<String> command = new ArrayList<>(List.of(
-          javaTool("java"), "-cp", classes.toString(), "TerrainRunner"));
+          javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true",
+          "-cp", classes.toString(), "TerrainRunner"));
       command.addAll(Arrays.asList(arguments));
-      Process process = new ProcessBuilder(command).directory(root.toFile()).inheritIO().start();
+      Process process = headless(command, root).inheritIO().start();
       int exit = waitFor(process, 3600);
       if (exit != 0)
         System.exit(exit);
@@ -66,16 +70,24 @@ public final class TerrainOracle {
       return out;
     cleanDir(out);
     Files.createDirectories(out);
-    List<String> javac = new ArrayList<>(List.of(javaTool("javac"), "-encoding", "UTF-8",
-        "--release", "21", "-Xlint:all", "-Werror", "-d", out.toString()));
+    List<String> javac = new ArrayList<>(List.of(javaTool("javac"), "-J-Xmx1g", "-encoding",
+        "UTF-8", "--release", "21", "-Xlint:all", "-Werror", "-d", out.toString()));
     for (Path source : sources)
       javac.add(source.toString());
-    Process process = new ProcessBuilder(javac).directory(root.toFile()).inheritIO().start();
+    Process process = headless(javac, root).inheritIO().start();
     int exit = waitFor(process, 180);
     if (exit != 0)
       throw new IllegalStateException("javac runner exited " + exit);
     Files.writeString(stamp, key, StandardCharsets.UTF_8);
     return out;
+  }
+
+  private static ProcessBuilder headless(List<String> command, Path directory) {
+    ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile());
+    Map<String, String> env = builder.environment();
+    env.remove("DISPLAY");
+    env.remove("WAYLAND_DISPLAY");
+    return builder;
   }
 
   private static String stampKey(Path root, List<Path> sources) throws IOException {

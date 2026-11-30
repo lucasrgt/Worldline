@@ -1,10 +1,14 @@
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.src.BiomeGenBase;
 import net.minecraft.src.Block;
 import net.minecraft.src.Chunk;
+import net.minecraft.src.ChunkCoordinates;
+import net.minecraft.src.ChunkProviderServer;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityTracker;
 import net.minecraft.src.PropertyManager;
@@ -13,10 +17,12 @@ import net.minecraft.src.ServerConfigurationManager;
 import net.minecraft.src.WorldInfo;
 import net.minecraft.src.WorldManager;
 import net.minecraft.src.WorldServer;
+import net.minecraft.src.WorldServerMulti;
 
 /** Mapped-name TerrainGame against the RetroMCP-recompiled Beta 1.7.3 dedicated server. */
 final class MappedTerrainGame implements TerrainGame {
   private WorldServer world;
+  private WorldServer[] worlds;
 
   @Override
   public void create(long seed, int dimension, File directory) {
@@ -38,25 +44,90 @@ final class MappedTerrainGame implements TerrainGame {
     world.difficultySetting = 0;
     world.setAllowedSpawnTypes(false, false);
     server.configManager.setPlayerManager(server.worldMngr);
+    worlds = new WorldServer[] {world};
+  }
+
+  @Override
+  public void createRealStart(long seed, File directory) {
+    MinecraftServer server = new MinecraftServer();
+    server.propertyManagerObj = new PropertyManager(new File(directory, "server.properties"));
+    server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);
+    server.configManager = new ServerConfigurationManager(server);
+    server.entityTracker[0] = new EntityTracker(server, 0);
+    server.entityTracker[1] = new EntityTracker(server, -1);
+    server.worldMngr = new WorldServer[2];
+    SaveOldDir save = new SaveOldDir(directory, "world", true);
+    for (int i = 0; i < server.worldMngr.length; i++) {
+      if (i == 0) {
+        server.worldMngr[i] = new WorldServer(server, save, "world", 0, seed);
+      } else {
+        server.worldMngr[i] = new WorldServerMulti(
+            server, save, "world", -1, seed, server.worldMngr[0]);
+      }
+      server.worldMngr[i].addWorldAccess(new WorldManager(server, server.worldMngr[i]));
+      boolean monsters = server.propertyManagerObj.getBooleanProperty("spawn-monsters", true);
+      server.worldMngr[i].difficultySetting = monsters ? 1 : 0;
+      server.worldMngr[i].setAllowedSpawnTypes(monsters, server.spawnPeacefulMobs);
+      server.configManager.setPlayerManager(server.worldMngr);
+    }
+    worlds = server.worldMngr;
+    world = worlds[0];
   }
 
   @Override
   public void loadAndLight(int cx, int cz) {
-    world.chunkProviderServer.loadChunk(cx, cz);
-    while (world.func_6156_d()) {
+    loadAndLightWorld(world, cx, cz);
+  }
+
+  @Override
+  public void loadAndLight(int dimIndex, int cx, int cz) {
+    loadAndLightWorld(worlds[dimIndex], cx, cz);
+  }
+
+  private static void loadAndLightWorld(WorldServer target, int cx, int cz) {
+    target.chunkProviderServer.loadChunk(cx, cz);
+    while (target.func_6156_d()) {
     }
   }
 
   @Override
   public ChunkData chunk(int cx, int cz) {
-    Chunk c = world.chunkProviderServer.provideChunk(cx, cz);
+    return toChunkData(world.chunkProviderServer.provideChunk(cx, cz));
+  }
+
+  @Override
+  public int[] spawnPoint(int dimIndex) {
+    ChunkCoordinates spawn = worlds[dimIndex].getSpawnPoint();
+    return new int[] {spawn.posX, spawn.posY, spawn.posZ};
+  }
+
+  @Override
+  public List<ChunkData> loadedChunks(int dimIndex) {
+    List<?> raw = (List<?>) TerrainReflect.readField(
+        worlds[dimIndex].chunkProviderServer, ChunkProviderServer.class, "field_727_f");
+    List<ChunkData> result = new ArrayList<>(raw.size());
+    for (Object entry : raw)
+      result.add(toChunkData((Chunk) entry));
+    return result;
+  }
+
+  private static ChunkData toChunkData(Chunk c) {
     return new ChunkData(c.xPosition, c.zPosition, c.blocks, c.data.data,
         c.skylightMap.data, c.blocklightMap.data, c.heightMap, c.isTerrainPopulated);
   }
 
   @Override
   public String[] biomes(int cx, int cz) {
-    BiomeGenBase[] raw = world.getWorldChunkManager()
+    return biomesWorld(world, cx, cz);
+  }
+
+  @Override
+  public String[] biomes(int dimIndex, int cx, int cz) {
+    return biomesWorld(worlds[dimIndex], cx, cz);
+  }
+
+  private static String[] biomesWorld(WorldServer target, int cx, int cz) {
+    BiomeGenBase[] raw = target.getWorldChunkManager()
         .loadBlockGeneratorData(null, cx * 16, cz * 16, 16, 16);
     String[] names = new String[256];
     for (int index = 0; index < 256; index++)
