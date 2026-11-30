@@ -1,0 +1,50 @@
+render-scene 1
+name block-closeup-slabs-stairs
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.2 0.0 0.0 22.0
+graphics fancy
+ambient-occlusion 1
+render-distance 1
+gui-scale 2
+time 1500
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Close-up of slabs (single + double), stairs (all orientations), wall torches, and fences
+fill -5 63 2 5 63 9 1 0
+# Back pillar wall for wall torches on all 4 cardinal orientations and slab/stair lighting contrast
+fill -4 64 7 4 67 7 4 0
+block -3 65 6 50 4
+block -1 65 6 50 4
+block 1 66 7 0 0
+block 0 66 7 50 1
+block 2 66 7 50 2
+block 3 65 6 76 4
+# Row 1 (z=3.5): all 4 slab variants (stone, sandstone, plank, cobble) + double slabs
+block -4 64 3 44 0
+block -3 64 3 44 1
+block -2 64 3 44 2
+block -1 64 3 44 3
+block 0 64 3 43 0
+block 1 64 3 43 1
+block 2 64 3 43 2
+block 3 64 3 43 3
+block 4 64 3 50 5
+# Row 2 (z=5): wood & cobble stairs facing all 4 directions + connected and isolated fences
+block -4 64 5 53 0
+block -3 64 5 53 1
+block -2 64 5 53 2
+block -1 64 5 53 3
+block 0 64 5 67 0
+block 1 64 5 67 2
+block 2 64 5 85 0
+block 3 64 5 85 0
+block 3 64 4 85 0
+block 4 64 5 85 0

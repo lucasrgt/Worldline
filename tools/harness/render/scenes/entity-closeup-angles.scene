@@ -1,0 +1,33 @@
+render-scene 1
+name entity-closeup-angles
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.8 -0.8 0.0 16.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Bright close-up stage showcasing front, side, and back mob angles + wings and poses
+fill -6 63 1 6 63 9 43 0
+# Chicken: front (yaw=180), side with raised wings (yaw=-90, flap=1.2), back (yaw=0)
+mob Chicken -3.4 64.0 3.0 180.0 flap=0.4
+mob Chicken -2.1 64.0 3.0 -90.0 flap=1.2
+mob Chicken -0.8 64.0 3.0 0.0 flap=0.8
+# Spider: front (yaw=180) and side (yaw=90) showing 8-leg pose
+mob Spider 1.3 64.0 3.4 180.0 swing=1.2/0.7
+mob Spider 3.5 64.0 3.4 90.0 swing=2.4/0.7
+# Wolf: sitting tamed (side) and angry (front); Sheep: sheared (back); Pig: saddled (side)
+mob Wolf -3.6 64.0 5.6 -90.0 tamed=1,sitting=1
+mob Wolf -1.8 64.0 5.6 180.0 angry=1
+mob Sheep 0.2 64.0 5.6 0.0 color=11,sheared=1
+mob Pig 2.2 64.0 5.6 90.0 saddle=1,swing=1.8/0.7
+mob Zombie 4.0 64.0 5.6 -135.0 swing=1.5/0.8

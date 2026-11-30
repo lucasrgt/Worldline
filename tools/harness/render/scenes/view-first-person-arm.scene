@@ -1,0 +1,26 @@
+render-scene 1
+name view-first-person-arm
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 0
+health 20
+air 300
+held 0
+hotbar 1 276 1 0
+hotbar 2 58 1 0
+
+# Open courtyard with stone backdrop so Steve right arm renders clearly in first person
+fill -4 63 3 4 63 9 43 0
+fill -4 64 9 4 66 9 4 0
+block -2 65 8 50 4
+block 2 65 8 50 4
