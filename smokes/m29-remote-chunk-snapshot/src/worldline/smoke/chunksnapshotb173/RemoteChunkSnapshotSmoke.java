@@ -30,6 +30,7 @@ public final class RemoteChunkSnapshotSmoke {
     int port = Integer.parseInt(arguments[2]);
     long seed = Long.parseLong(arguments[3]);
     Duration timeout = Duration.ofSeconds(90);
+    worldline.b173server.B173ChunkCodecFixture.verifyLayout();
     B173DedicatedServer server = new B173DedicatedServer(jar, workspace, port, seed, timeout);
     RemoteWorldMultiplayerSession client =
         new B173WireClient("127.0.0.1", port, arguments[4], timeout);
