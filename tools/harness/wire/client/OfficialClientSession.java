@@ -14,10 +14,11 @@ final class OfficialClientSession {
   private final OfficialClientOps ops;
   private final List<String> state = new ArrayList<>();
 
-  OfficialClientSession(OfficialClientStubs.HeadlessMinecraft mc, nb net) {
+  OfficialClientSession(OfficialClientStubs.HeadlessMinecraft mc, nb net,
+      WireNetCounter counter, WireTickClient tick) {
     this.mc = mc;
     this.net = net;
-    this.ops = new OfficialClientOps(mc, net);
+    this.ops = new OfficialClientOps(mc, net, counter, tick);
   }
 
   List<String> execute() throws Exception {
@@ -67,7 +68,7 @@ final class OfficialClientSession {
     mc.h.c.c = 1;
     ops.tick(1);
     mc.h.J();
-    mc.c.a(mc.h, mc.f, ops.slot(1), 12, 69, 8, 1);
+    ops.place(ops.slot(1), 12, 69, 8, 1);
     ops.awaitNet("cobble-placed", 300, () -> mc.f.a(12, 70, 8) == 4);
     ops.awaitNet("cobble-decremented", 200, () -> ops.slot(1) != null && ops.slot(1).a == 7);
     record("stage.05_place",
@@ -133,7 +134,7 @@ final class OfficialClientSession {
     mc.h.c.c = 4;
     ops.tick(1);
     mc.h.J();
-    mc.c.a(mc.h, mc.f, ops.slot(4), 4, 69, 8, 1);
+    ops.place(ops.slot(4), 4, 69, 8, 1);
     ops.awaitNet("portal-lit", 300, () -> mc.f.a(4, 70, 8) == 90);
     record("stage.10_portal_lit", "block_4_70_8=" + mc.f.a(4, 70, 8));
 
@@ -143,8 +144,7 @@ final class OfficialClientSession {
     ((tk) mc.h).a("/kill");
     ops.tick(1);
     ops.awaitNet("player-dead", 400, () -> mc.h.Y <= 0);
-    BoundedSleep.millis(100);
-    net.a();
+    ops.waitServerTicks(2);
     record("stage.11_death", "health=" + mc.h.Y);
 
     ((tk) mc.h).p_();
@@ -167,9 +167,7 @@ final class OfficialClientSession {
     if (Display.isCreated()) {
       throw new IllegalStateException("LWJGL display became created during session");
     }
-    mc.f.q();
-    BoundedSleep.millis(120);
-    net.b();
+    ops.logout();
     record("stage.14_logout", "clean=true headless=true");
   }
 

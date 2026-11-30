@@ -1,0 +1,12 @@
+[C1]
+stage.01_join_see_peer pos=(7.500,70.000,8.500) peer=WirePlayer2 peerPos=(11.50,70.00,8.50) health=20
+stage.02_peer_move pos=(8.579,70.000,8.500) peerPos=(10.41,70.00,8.50)
+stage.03_pvp_hit swordDmg=1 peerPos=(11.41,70.00,8.50)
+stage.04_block_coop block_8_70_6=4 shovelDmg=1
+stage.05_logout peerDespawned=true clean=true headless=true
+[C2]
+stage.01_join_see_peer pos=(11.500,70.000,8.500) peer=WirePlayer1 peerPos=(7.50,70.00,8.50) health=20
+stage.02_peer_move pos=(10.421,70.000,8.500) peerPos=(8.56,70.00,8.50)
+stage.03_pvp_hit health=14 pos=(11.415,70.000,8.500)
+stage.04_block_coop block_8_70_6=4 dirtCount=1 cobbleLeft=7
+stage.05_logout clean=true headless=true

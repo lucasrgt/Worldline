@@ -10,6 +10,10 @@ public final class OfficialWireServerMain {
 
   public static void main(String[] arguments) throws Exception {
     WireRandom.seedMathRandom();
+    if (arguments.length == 2 && "--step-port".equals(arguments[0])) {
+      WireTickServer.run("gg", "c", "h", "g", Integer.parseInt(arguments[1]));
+      return;
+    }
     MinecraftServer.main(new String[] {"nogui"});
   }
 }

@@ -15,7 +15,24 @@ final class WireEvidence {
   private final Path evidenceDir;
 
   WireEvidence(Path root) {
-    this.evidenceDir = root.resolve("tools/harness/wire/evidence");
+    this(root, "b1.7.3", false);
+  }
+
+  WireEvidence(Path root, String game, boolean multi) {
+    Path base = root.resolve("tools/harness/wire/evidence");
+    if ("b1.7.3".equals(game) && !multi) {
+      this.evidenceDir = base;
+    } else if ("b1.7.3".equals(game)) {
+      this.evidenceDir = base.resolve("b1.7.3-multi");
+    } else if (!multi) {
+      this.evidenceDir = base.resolve(game);
+    } else {
+      this.evidenceDir = base.resolve(game + "-multi");
+    }
+  }
+
+  Path directory() {
+    return evidenceDir;
   }
 
   void write(String traceText, String stateText) throws Exception {

@@ -13,9 +13,10 @@ public final class OfficialWireFixture {
   }
 
   public static void main(String[] arguments) throws Exception {
-    if (arguments.length != 1) {
-      throw new IllegalArgumentException("usage: OfficialWireFixture OUTPUT_DIR");
+    if (arguments.length < 1 || arguments.length > 2) {
+      throw new IllegalArgumentException("usage: OfficialWireFixture OUTPUT_DIR [--multi]");
     }
+    boolean multi = arguments.length == 2 && "--multi".equals(arguments[1]);
     Path dir = Path.of(arguments[0]).toAbsolutePath().normalize();
     Files.createDirectories(dir);
     Files.writeString(dir.resolve("server.properties"),
@@ -23,13 +24,13 @@ public final class OfficialWireFixture {
             + "allow-nether=true\nspawn-monsters=false\nspawn-animals=true\n",
         StandardCharsets.UTF_8);
     WireRandom.seedMathRandom();
-    buildWorld(dir);
+    buildWorld(dir, multi);
     Files.deleteIfExists(dir.resolve("world/level.dat_old"));
     Files.deleteIfExists(dir.resolve("world/session.lock"));
     System.exit(0);
   }
 
-  private static void buildWorld(Path dir) throws Exception {
+  private static void buildWorld(Path dir, boolean multi) throws Exception {
     MinecraftServer server = new MinecraftServer();
     server.d = new ky(dir.resolve("server.properties").toFile());
     server.m = false;
@@ -56,12 +57,21 @@ public final class OfficialWireFixture {
     overworld.q().a(8, 70, 8);
     stabilizeChunks(overworld, -4, 4, 1);
     stabilizeChunks(nether, -4, 4, 87);
-    buildOverworldArena(overworld);
+    if (multi) {
+      buildMultiArena(overworld);
+    } else {
+      buildOverworldArena(overworld);
+    }
     buildMobCapVault(overworld);
     buildNetherLanding(nether);
     drainLighting(overworld);
     drainLighting(nether);
-    seedPlayer(server, overworld);
+    if (multi) {
+      seedMultiPlayer(server, overworld, "WirePlayer1", 7.5D, 8.5D, -90.0F);
+      seedMultiPlayer(server, overworld, "WirePlayer2", 11.5D, 8.5D, 90.0F);
+    } else {
+      seedPlayer(server, overworld);
+    }
 
     server.f.d();
     nether.a(true, null);
@@ -210,6 +220,35 @@ public final class OfficialWireFixture {
       w.b(0, y, 1, 90, 0);
     }
     w.o = false;
+  }
+
+  private static void buildMultiArena(dp w) {
+    for (int x = -2; x <= 18; x++) {
+      for (int z = -2; z <= 18; z++) {
+        for (int y = 67; y <= 69; y++) {
+          w.b(x, y, z, 1, 0);
+        }
+        for (int y = 70; y <= 78; y++) {
+          w.b(x, y, z, 0, 0);
+        }
+      }
+    }
+    w.b(8, 70, 6, 3, 0); // Dirt block 2m north of C1 (outside C1 pickup reach)
+    w.b(7, 70, 6, 1, 0); // West backstop bumper for dropped Dirt
+    w.b(8, 70, 5, 1, 0); // North backstop bumper for dropped Dirt
+  }
+
+  private static void seedMultiPlayer(MinecraftServer server, dp overworld, String name,
+      double x, double z, float yaw) {
+    dl player = new dl(server, overworld, name, new pu(overworld));
+    player.a = WireRandom.allocateWithoutConstructor(NoopNetHandler.class);
+    player.c(x, 70.0D, z, yaw, 0.0F);
+    player.ba = true;
+    player.ab = 20;
+    player.i.a[0] = new fy(284, 1, 0); // Gold Shovel
+    player.i.a[1] = new fy(4, 8, 0); // Cobblestone x8
+    player.i.a[3] = new fy(272, 1, 0); // Stone Sword
+    server.f.c(player);
   }
 
   private static void seedPlayer(MinecraftServer server, dp overworld) {

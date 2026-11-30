@@ -1,398 +1,281 @@
 # Wire-Transcript Oracle (`wire-trace 1`)
 
-The Wire-Transcript Oracle is Worldline's network-level crossplay oracle for Minecraft Beta 1.7.3
-(Protocol 14). It runs the untouched official Beta 1.7.3 client JAR completely headless against
-the untouched official Beta 1.7.3 dedicated server JAR through a transparent TCP proxy
-(`WireRecorder`), frames and decodes every Protocol 14 packet in both directions, normalizes
-documented asynchronous network jitter into canonical `wire-trace 1` text, and freezes the
-normalized transcript plus client-observed state checkpoints as verification evidence.
+The Wire-Transcript Oracle is Worldline's network-level crossplay oracle for **Minecraft Beta 1.7.3**
+(Protocol 14) and **Minecraft 1.2.5** (Protocol 29), supporting both single-client and 2-client
+multi-client sessions. It runs the untouched official client and dedicated server JARs completely
+headless through a transparent TCP proxy (`WireRecorder`), frames and decodes every packet in both
+directions, drives official runs in deterministic per-tick lockstep (`WireTickServer` /
+`WireTickClient`), normalizes documented network concurrency boundaries into canonical
+`wire-trace 1` text, and binds frozen transcripts and client-state checkpoints under dedicated
+evidence PINs (`evidence/b1.7.3/vanilla/wire/PIN` and `evidence/1.2.5/vanilla/wire/PIN`).
 
 An external server (`--server <exe>`) or external client (`--client <cmd>`) can be dropped into
 either side of the proxy and diffed against the frozen official baseline.
 
 ```text
-java tools/harness/wire/WireOracle.java verify                           # cold-start 2-run official check
-java tools/harness/wire/WireOracle.java freeze                           # regenerate frozen evidence (2 runs)
-java tools/harness/wire/WireOracle.java record [--out DIR]               # single capture (raw + normalized)
-java tools/harness/wire/WireOracle.java verify --server <exe>            # official client vs external server
-java tools/harness/wire/WireOracle.java record --server <exe> [--out D]  # capture official client vs server
-java tools/harness/wire/WireOracle.java verify --client "<cmd>"          # external client vs official server
-java tools/harness/wire/WireOracle.java record --client "<cmd>" [--out D]# capture external client vs server
-java tools/harness/wire/WireOracle.java selftest                         # Protocol 14 codec self-test only
+java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi]
+java -Xmx1g tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi]
+java -Xmx1g tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--out DIR]
+java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi] --server <exe>
+java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --client "<cmd>"
+java -Xmx1g tools/harness/wire/WireOracle.java selftest
 ```
 
-All commands require JDK 21 (matching Worldline's pinned toolchain), verify the SHA-256 digests
-of both untouched Mojang JARs declared in `artifacts/minecraft-b1.7.3-client.properties` and
-`artifacts/minecraft-b1.7.3-server.properties`, unset `DISPLAY` and `WAYLAND_DISPLAY` on all
-child processes, pass `-Djava.awt.headless=true` and `-Xmx1g` to every child JVM, and never
-create an OS window.
+All commands require JDK 21 (matching Worldline's pinned toolchain), verify the SHA-256 digests of
+both untouched Mojang JARs declared in `artifacts/minecraft-{b1.7.3,1.2.5}-{client,server}.properties`,
+unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pass
+`-Djava.awt.headless=true` and `-Xmx1g` to every child JVM, cap concurrent game JVMs to at most 2
+(even in 2-client `--multi` mode via `WireMultiHost`), and never create an OS window.
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
 | `tools/harness/wire/WireOracle.java` | Single-file JEP 330 entry point; compiles components and spawns `WireRunner` |
-| `tools/harness/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing C2S & S2C |
-| `tools/harness/wire/proxy/WireDecoder.java` | Protocol 14 dispatcher (all 57 vanilla IDs, `0xE6`, `0xFE`, unknown/direction checks) |
-| `tools/harness/wire/proxy/WireDecoderEntities.java` | Entity, mob, DataWatcher, and inventory packet decoders |
-| `tools/harness/wire/proxy/WireDecoderWorld.java` | Chunk (`0x33` zlib inflate + SHA-256), block, window, sound, and sign decoders |
-| `tools/harness/wire/proxy/WirePacket.java` | Immutable decoded packet record with raw byte length and raw SHA-256 |
-| `tools/harness/wire/proxy/WireCodecSelfTest.java` | Round-trip framing/decoding test covering all 57 vanilla IDs + `0xE6` + `0xFE` + faults |
-| `tools/harness/wire/proxy/WireNormalizer.java` | Canonical `wire-trace 1` normalizer implementing rules `N1`–`N6` |
+| `tools/harness/wire/sync/` | Per-tick lockstep barrier (`WireNetCounter`, `WireTickServer`, `WireTickClient`) |
+| `tools/harness/wire/launcher/` | Isolated class loader + ASM rewriter (`WireLauncher`, `WireRewriter`) and single-JVM dual-client host (`WireMultiHost`) |
+| `tools/harness/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing single or 2-client `C1`/`C2` streams |
+| `tools/harness/wire/proxy/WireDecoder*.java` | Protocol 14 (57 vanilla + `0xE6`, `0xFE`) and Protocol 29 (68 vanilla + `0xFA`, `0xFE`, GZIP stack NBT, Anvil `0x33`) decoders |
+| `tools/harness/wire/proxy/WireCodec*SelfTest.java` | Round-trip codec tests covering all Protocol 14 and Protocol 29 packets, NBT, unknown IDs, and bad directions |
+| `tools/harness/wire/proxy/WireNormalizer.java` | Single-client canonical `wire-trace 1` normalizer (`N1`–`N9`) |
+| `tools/harness/wire/proxy/WireMultiNormalizer.java` | 2-client multi-client normalizer with shared entity ID mapping and exact cumulative peer movement coalescing |
 | `tools/harness/wire/proxy/WireDiff.java` | Structured `wire-diff 1` report separating semantic diffs, raw-hash diffs, and state diffs |
 | `tools/harness/wire/proxy/WireEvidence.java` | Evidence reader/writer and official JAR SHA-256 checker |
-| `tools/harness/wire/proxy/WireServerHandle.java` | Launches official seeded server or `--server <exe>` with fixture world & `server.properties` |
-| `tools/harness/wire/proxy/WireRunner.java` | End-to-end orchestrator for `selftest`, `record`, `freeze`, `verify`, and crossplay |
-| `tools/harness/wire/launcher/` | Isolated class loader + JDK-internal ASM bytecode rewriter (`WireLauncher`, `WireRewriter`) |
-| `tools/harness/wire/server/` | Deterministic fixture generator (`OfficialWireFixture`), official server main, server `WireRandom` |
-| `tools/harness/wire/client/` | Headless official client driver (`OfficialClientStubs`, `OfficialClientOps`, `OfficialClientSession`, `OfficialWireClientMain`, client `WireRandom`) |
-| `tools/harness/wire/headless/` | Minimal pure-Java LWJGL/SoundSystem stubs compiled alongside `adapters/b1.7.3-client/headless-src/` |
-| `tools/harness/wire/evidence/` | Frozen `session.trace`, `session.sha256`, `client-state.txt`, `client-state.sha256` |
+| `tools/harness/wire/proxy/WireServerHandle.java` | Launches official lockstep/free-running server or `--server <exe>` with fixture world and `server.properties` |
+| `tools/harness/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify`, and single-client crossplay |
+| `tools/harness/wire/proxy/WireMultiRunner.java` | Orchestrator for 2-client multi-client sessions (`WireServerHandle` + `WireMultiHost`) |
+| `tools/harness/wire/server/` | Beta 1.7.3 fixture generator (`OfficialWireFixture`), official server main, server `WireRandom` |
+| `tools/harness/wire/client/` | Headless Beta 1.7.3 single-client 14-stage and multi-client 5-stage peer drivers |
+| `tools/harness/wire/server125/` | Minecraft 1.2.5 Anvil fixture generator (`OfficialWire125Fixture`), server main + 1.2.5 hooks, server `WireRandom` |
+| `tools/harness/wire/client125/` | Headless Minecraft 1.2.5 single-client 19-stage and multi-client 5-stage peer drivers |
+| `tools/harness/wire/headless/` | Minimal pure-Java LWJGL/SoundSystem stubs compiled alongside `adapters/b173-client/headless-src/` |
+| `tools/harness/wire/evidence/` | Frozen baselines: root (`b1.7.3` single), `b1.7.3-multi/`, `1.2.5/`, and `1.2.5-multi/` |
+| `evidence/b1.7.3/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing both Beta 1.7.3 wire baselines (independent of `vanilla/protocol/PIN`) |
+| `evidence/1.2.5/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing both Minecraft 1.2.5 wire baselines |
 
-Scratch outputs (compiled classes, generated fixture world, run directories, diff reports) are
+Scratch outputs (compiled classes, generated fixture worlds, run directories, diff reports) are
 written strictly under gitignored `.worldline/wire/`. No Mojang JARs, `.class` files, assets,
 decompiled source, or raw chunk binaries are committed.
 
-## Protocol 14 Framing & Decoder
+## Protocol 14 & Protocol 29 Framing & Decoders
 
-`WireRecorder` sits between client and server as two forwarding threads (`C2S` and `S2C`). Each
-thread wraps its upstream stream in a recording buffer, forwards bytes unchanged to the peer,
-decodes one complete Protocol 14 packet frame at a time, and records:
+`WireRecorder` sits between client(s) and server as full-duplex forwarding threads (`C2S` and `S2C`
+per connection; tagged `C1:` and `C2:` in `--multi` mode). Each thread forwards raw bytes unchanged,
+decodes one complete packet frame at a time, and records global/directional sequence numbers,
+packet ID, canonical packet name, decoded semantic fields, raw byte length, and raw-wire SHA-256.
 
-- global capture sequence number (`globalSeq`) and directional sequence number (`dirSeq`),
-- packet ID (`0x00`..`0xFF`) and canonical Beta 1.7.3 packet name,
-- decoded semantic fields,
-- exact raw byte length and raw-wire SHA-256 digest (over the packet ID byte plus payload bytes).
+### Protocol 14 (Beta 1.7.3)
 
-### Packet coverage
+`WireDecoder` implements all **57 vanilla Beta 1.7.3 packet IDs** plus `0xE6` (`ModLoaderMP`) and
+`0xFE` (`ServerListPing`). Key wire rules enforced:
 
-`WireDecoder` implements all **57 vanilla Beta 1.7.3 packet IDs** plus two framed extensions:
+- `0x64 OpenWindow` title uses Modified UTF-8 (`readUTF`), while all other Beta 1.7.3 strings use
+  UTF-16BE (`Packet.readString`).
+- `0x0D PlayerLookMove` swaps `(y, stance)` in C2S vs `(stance, y)` in S2C.
+- `DataWatcher` type 5 (`ItemStack`) always reads 5 bytes unconditionally.
+- `0x33 MapChunk` inflates the zlib payload and verifies `(sx * sy * sz * 5) / 2` bytes, recording
+  only `decomp_len` and `decomp_sha256` (never raw chunk bytes).
+- Vanilla Beta 1.7.3 server never increments `NetServerHandler.field_15_f` and thus never emits
+  `S2C 0x00 KeepAlive`.
 
-- **Vanilla Beta 1.7.3 (57 IDs)**:
-  `0x00` KeepAlive, `0x01` Login, `0x02` Handshake, `0x03` Chat, `0x04` UpdateTime,
-  `0x05` PlayerInventory, `0x06` SpawnPosition, `0x07` UseEntity, `0x08` UpdateHealth,
-  `0x09` Respawn, `0x0A` Flying, `0x0B` PlayerPosition, `0x0C` PlayerLook,
-  `0x0D` PlayerLookMove, `0x0E` BlockDig, `0x0F` Place, `0x10` BlockItemSwitch,
-  `0x11` Sleep, `0x12` Animation, `0x13` EntityAction, `0x14` NamedEntitySpawn,
-  `0x15` PickupSpawn, `0x16` Collect, `0x17` VehicleSpawn, `0x18` MobSpawn,
-  `0x19` EntityPainting, `0x1B` StanceUpdate, `0x1C` EntityVelocity, `0x1D` DestroyEntity,
-  `0x1E` Entity, `0x1F` RelEntityMove, `0x20` EntityLook, `0x21` RelEntityMoveLook,
-  `0x22` EntityTeleport, `0x26` EntityStatus, `0x27` AttachEntity, `0x28` EntityMetadata,
-  `0x32` PreChunk, `0x33` MapChunk, `0x34` MultiBlockChange, `0x35` BlockChange,
-  `0x36` PlayNoteBlock, `0x3C` Explosion, `0x3D` DoorChange, `0x46` Bed, `0x47` Weather,
-  `0x64` OpenWindow, `0x65` CloseWindow, `0x66` WindowClick, `0x67` SetSlot,
-  `0x68` WindowItems, `0x69` UpdateProgressbar, `0x6A` Transaction, `0x82` UpdateSign,
-  `0x83` MapData, `0xC8` Statistic, `0xFF` KickDisconnect.
-- **Opaque framed extensions (2 IDs)**:
-  - `0xE6` (`ModLoaderMP`): framed via `modId (int)`, `packetType (int)`, followed by three
-    length-prefixed arrays (`int[]`, `float[]`, `String[]` using UTF-16BE), recorded as array
-    lengths plus payload SHA-256 so ModLoaderMP traffic stays synchronized on the TCP stream.
-  - `0xFE` (`ServerListPing`): framed as zero-byte C2S probe (`id=0xFE` only) and recorded
-    without desynchronizing the stream.
-- **Unknown & invalid packets**:
-  - Any other packet ID is explicitly flagged (`unknown=true`, `name=UNKNOWN`, `unknown` header
-    counter incremented, stream halted cleanly with a proxy error).
-  - Packets received in a direction forbidden by Beta 1.7.3 (e.g., `C2S 0x33 MapChunk` or
-    `S2C 0x07 UseEntity`) are also explicitly flagged (`BAD_DIR`) and counted as proxy errors.
+### Protocol 29 (Minecraft 1.2.5)
 
-### Beta 1.7.3 wire quirks enforced by the decoder
+`WireDecoder29` implements all **68 vanilla Minecraft 1.2.5 packet IDs** plus `0xFA`
+(`CustomPayload`) and `0xFE` (`ServerListPing`). Key Protocol 29 wire additions enforced:
 
-- **`0x64 OpenWindow` title encoding**: uses Modified UTF-8 (`DataInput.readUTF`), unlike all
-  other Beta 1.7.3 string fields which use 2-byte character count + UTF-16BE (`Packet.readString`).
-- **`0x0D PlayerLookMove` field order**: `C2S` encodes `(x, y, stance, z, yaw, pitch, onGround)`
-  while `S2C` encodes `(x, stance, y, z, yaw, pitch, onGround)`.
-- **`DataWatcher` type 5 (`ItemStack`)**: always reads 5 bytes (`short id, byte count, short dmg`)
-  unconditionally, even if `id < 0`.
-- **`0x33 MapChunk` decompression**: zlib payload is inflated in-memory and verified against the
-  expected Beta 1.7.3 nibble layout `(sx * sy * sz * 5) / 2`; only `decomp_len` and
-  `decomp_sha256` are written to `wire-trace 1` (never raw chunk bytes).
-- **Vanilla server `0x00 KeepAlive`**: in vanilla Beta 1.7.3, `NetServerHandler.field_15_f` is
-  never incremented, so the official dedicated server never emits `S2C 0x00 KeepAlive` (only
-  periodic `S2C 0x04 UpdateTime`).
+- **ItemStack conditional GZIP NBT (`0x0F`, `0x66`, `0x67`, `0x68`, `0x6B`)**: for the 49
+  damageable item IDs (`WireDecoder29Items.hasNbtTag`), a signed `short` length follows; when
+  `len >= 0`, the GZIP-compressed NBT payload is read, decompressed, and recorded by SHA-256
+  (verifying enchanted-sword NBT on the wire in Stage 12).
+- **Anvil `0x33 MapChunk`**: decodes `(cx, cz, groundUp, primaryBitMask, addBitMask, unusedInt)`
+  and inflates the zlib section data (`16` 4096-byte block/meta/light sections + optional add
+  nibbles + optional 256-byte biome array), recording `decomp_len` and `decomp_sha256`.
+- **`0x34 MultiBlockChange`**: 4-byte packed records (`(x<<12)|(z<<8)|y`, `(id<<4)|meta`).
+- **New gameplay packets**: `0x1A` EntityExpOrb, `0x23` EntityHeadRotation, `0x29` EntityEffect,
+  `0x2A` RemoveEntityEffect, `0x2B` Experience, `0x6B` CreativeSetSlot, `0x6C` EnchantItem,
+  `0x84` UpdateTileEntity, `0xC9` PlayerInfo, `0xCA` PlayerAbilities.
+- **`0x01 Login` & `0x09 Respawn`**: 4-byte `int` dimension, `levelType` string, `gameMode`,
+  `difficulty`, `worldHeight`, and `maxPlayers`.
 
-`WireCodecSelfTest` runs automatically on every `WireOracle` invocation and verifies framing and
-decoding for all 57 vanilla packets, `0xE6`, `0xFE`, unknown-ID detection, and wrong-direction
-detection.
+Both `WireCodecSelfTest` (57 vanilla + `0xE6` + `0xFE`) and `WireCodec29SelfTest` (68 vanilla +
+`0xFA` + `0xFE` + GZIP NBT + fault checks) run automatically on every `WireOracle` invocation.
 
-## Deterministic Fixture & Scripted Session
+## Deterministic Per-Tick Lockstep Scheduling
 
-### Dual-JVM randomness seeding
+Early wall-clock 20 Hz wire runs suffered from host-load timing drift: under cold integration load,
+multi-client runs crossed the 400-tick `EntityTrackerEntry` forced-resync threshold (injecting
+`0x22 EntityTeleport` at nondeterministic points relative to `0x08 UpdateHealth` and `0xC8
+Statistic`), peaceful/food health regen fired inconsistently, and 1.2.5 `ChunkCoordIntPair`
+`HashMap` collisions shifted server RNG and entity IDs across JVMs.
 
-Both the official client JVM and the official server JVM boot through `WireLauncher`, which
-rewrites every non-JDK `new java.util.Random()` call site via JDK-internal ASM (`WireRewriter`)
-into `WireRandom.nextRandom(ownerClass)` and replaces `Math.random()` with
-`WireRandom.nextDouble()`, mirroring Worldline's `SERVER_LOCKSTEP` architecture. Both JVMs use
-the fixed world seed `17320110707` and never touch wall-clock entropy for world generation or
-gameplay RNG.
+Official wire oracle runs now execute strictly lock-step without modifying either Mojang JAR:
 
-### Fixture world (`OfficialWireFixture`)
+1. **`WireNetCounter` (reflection queue counters)**: attaches counting `List` wrappers onto Mojang
+   `NetworkManager` (`jl`/`qq`/`pf`/`lg`) fields `m` (`readPackets`), `n` (`dataPackets`), and
+   `o` (`chunkDataPackets`) before the first wire byte is sent. On Beta 1.7.3 clients,
+   `counter.withSendLock(...)` also acquires `NetworkManager`'s own reentrant `sendQueueLock`
+   around `PlayerControllerMP.sendPlaceBlock` (`mc.c.a`) so `Packet15Place` cannot race
+   `NetworkWriterThread` on a live mutated `ItemStack`.
+2. **`WireTickServer` / `WireTickClient` (explicit per-tick TCP barrier)**: when launched with
+   `--step-port <port>`, the untouched official server runs official initialization (`gg.a()` +
+   `server.c()` for b1.7.3; `ky.a()` + `server.s()` for 1.2.5) and serves loopback RPCs
+   (`ACCEPT`, `STEP`, `DROP`, `QUIT`). On each `STEP`, the server waits until every connected
+   client's `readPackets` queue has received the exact count of C2S packets sent that tick, calls
+   `server.doTick()` (`h()` / `w()`) exactly once, drains every client's `dataPackets` and
+   `chunkDataPackets` send queues to TCP, and replies with exact S2C packet totals. Clients then
+   wait until their local `readPackets` counter reaches that exact total before processing packets
+   and entering the next tick. External `--server` crossplay falls back cleanly to
+   `WireTickClient.realtime()` (50 ms pacing).
+3. **`WireMultiHost` (single-JVM dual-client lockstep)**: in `--multi` mode, both `WirePlayer1`
+   (`C1`) and `WirePlayer2` (`C2`) run inside one JVM under two isolated `WireLauncher` class
+   loaders (keeping total concurrent game JVMs at 2: 1 server + 1 dual-client host). Every tick
+   executes in fixed deterministic order: `C1` acts -> `C2` acts -> `server.step(c1Sent, c2Sent)`
+   -> `C1` drains exact S2C -> `C2` drains exact S2C. File barriers and arbitrary sleeps are gone,
+   and total tick count is fixed well below the 400-tick forced-teleport threshold.
+4. **Dual-JVM RNG & Minecraft 1.2.5 JVM-determinism hooks (`WireLauncher` / `WireRewriter`)**:
+   - Every non-JDK `new java.util.Random()` site is rewritten to `WireRandom.create(owner, type,
+     ordinal)` and `Math.random()` is seeded with fixed constants (`seed 17320110707`).
+   - Under `-Dwire.compat=1.2.5-server` / `1.2.5-client` (never active on Beta 1.7.3):
+     - Adds synthetic `Comparable` over `(a, b)` to `ChunkCoordIntPair` (`abl` server / `sj`
+       client), eliminating Java 8+ `HashMap` `System.identityHashCode` treeification on 1.2.5's
+       `x ^ z` hash collisions (`World.activeChunkSet`, `EntityPlayerMP.listeningChunks`,
+       `AnvilChunkLoader`).
+     - No-ops `PlayerUsageSnooper.a()V` (`abn` server / `vt` client) so login does not spawn an
+       outbound HTTP telemetry thread to `snoop.minecraft.net`.
+     - Replaces 1.2.5 `World.scheduledTickSet` (`ge.I`) with a `LinkedHashSet` seeded from `ge.H`
+       and drains `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` (`dk.a.a()`) after init
+       and after every server tick.
+     - Seeds all 12 vanilla 1.2.5 server `Random` roles (`ge`, `tv`, `f`, `uf`, `zz`, `gd`, `id`,
+       `bm`, `sb`, `ke`, `vo`, `mm`).
 
-Regenerated on demand under `.worldline/wire/fixture/` using the untouched official server JAR:
+## Scripted Sessions & Fixtures
 
-- **Single-chunk Overworld arena inside chunk `(0, 0)`**: flat stone deck at `y = 67..69` across
-  `x = -2..18, z = -2..18` with player spawn at `(8.5, 70.0, 8.5)`. Keeping all gameplay, bed
-  respawn, and portal entry inside chunk `(0, 0)` guarantees zero Overworld chunk-boundary
-  crossings (`view-distance=3` -> exactly 49 full chunks on login, 49 on respawn, 49 in Nether).
-- **Arena landmarks**:
-  - Dirt block at `(10, 70, 8)` (dug and picked up);
-  - Crafting table at `(8, 70, 6)`;
-  - Bed at `(7, 70, 5)` (foot) and `(7, 70, 4)` (head), registered as respawn anchor;
-  - 2-block-deep stone pit at `(8, 68..69, 11)` holding one `Pig` (`health=10`);
-  - Unlit 4x5 Obsidian Nether portal frame at `x = 4, z = 7..10, y = 69..73`;
-  - Walled 1-block-deep SE death alcove at `x = 11..12, z = 13..14` with 3-block stone walls
-    along `x = 10`, `x = 13`, and `z = 15` so `/kill` item drops cannot scatter onto the respawn
-    path (1-block drop triggers zero fall damage and zero `distanceFallen` statistic).
-- **Stabilized view-distance chunks (`[-4..4] x [-4..4]` in Overworld & Nether)**: fluids
-  (`8..11`), falling sand/gravel (`12, 13`), grass spread (`2 -> 3`), leaves/fire/flora/snow/ice
-  (`6, 18, 31, 32, 37..40, 51, 78, 79, 81, 83`) are neutralized so background cave/surface random
-  block ticks do not inject asynchronous block updates.
-- **Mob-cap vaults in chunk `(4, 4)`**: sealed stone vaults holding 30 Pigs and 12 Squids outside
-  `view-distance=3` and entity tracking range yet within the 128 m despawn radius, saturating
-  vanilla passive animal (cap 15) and water mob (cap 5) limits with `spawn-animals=true` and
-  `spawn-monsters=false` (vanilla `WorldServer.updateEntityWithOptionalForce` deletes all
-  `EntityAnimal`s if `spawn-animals=false`).
-- **Pre-built Nether landing**: lit matching Nether portal at `(0, 64..66, 0..1)` on a Netherrack
-  platform at `y = 62..63`.
-- **Player inventory (`WirePlayer`, opped in `ops.txt`)**:
-  - Slot 0: Gold Shovel (`284:1:0`) — efficiency `12.0F` gives `blockStrength = 0.80F` on Dirt
-    (`0.5F`), which is `< 1.0F` on the client (takes 2 ticks, sending both `BlockDig(0)` and
-    `BlockDig(2)`) and `>= 0.70F` on the server even when `status=0` and `status=2` land in the
-    same server tick (eliminating vanilla `ItemInWorldManager` deferred-break block reverts).
-  - Slot 1: Cobblestone x8 (`4:8:0`), Slot 2: Oak Log x4 (`17:4:0`), Slot 3: Stone Sword
-    (`272:1:0`), Slot 4: Flint & Steel (`259:1:0`).
+### Beta 1.7.3 single-client (14 stages, `OfficialClientSession`)
 
-### 14-stage scripted session (`OfficialClientSession`)
+Unchanged from the initial Beta 1.7.3 single-client contract, preserving byte-identical frozen
+hashes (`trace 43e4640d...`, `state 3196b591...`): login + 49 chunks, walk east, mine Dirt with
+Gold Shovel (`blockStrength = 0.80F`), pickup Dirt, place Cobblestone, 2x2 inventory craft,
+3x3 workbench craft, chat echo, Pig combat hit, ignite Obsidian portal, `/kill` inside walled SE
+death alcove, bed respawn + 49 chunks, Nether portal transit + 49 chunks, clean `0xFF` logout.
 
-Driven through the untouched official client's real `Minecraft.runTick()`, `NetClientHandler`,
-`PlayerControllerMP`, `EntityClientPlayerMP`, and injected LWJGL `Keyboard`/`Mouse` queues:
+### Minecraft 1.2.5 single-client (19 stages, `OfficialClient125Session`)
 
-| Stage | Checkpoint key | Actions exercised | Key packets |
+Extends the single-chunk arena on an Anvil world with 1.2.5 mechanics:
+
+| Stage | Checkpoint key | Actions exercised | Key Protocol 29 packets |
 | --- | --- | --- | --- |
-| 1 | `stage.01_login_spawn` | Handshake, Login, initial pose, 49 Overworld chunks, inventory sync, tracked Pig | `0x02`, `0x01`, `0x06`, `0x04`, `0x32`, `0x33`, `0x68`, `0x08`, `0x0D`, `0x18` |
-| 2 | `stage.02_walk` | Walk east (`yaw=-90`, 5 hold + 12 settle ticks) to `(9.579, 70.0, 8.5)` | `0x0D`, `0x0B` |
-| 3 | `stage.03_dig` | Aim `(pitch=62)` and hold real `Mouse` button 0 to mine Dirt at `(10, 70, 8)` | `0x0D`, `0x12`, `0x0E (0, 2)`, `0x35`, `0x15`, `0x1C`, `0x67`, `0xC8` |
-| 4 | `stage.04_pickup` | Walk east 3 ticks over dropped Dirt and collect it into slot 5 | `0x0D`, `0x0B`, `0x16`, `0x67`, `0x1D` |
-| 5 | `stage.05_place` | Switch hotbar slot 1, swing, place Cobblestone on `(12, 69, 8)` face 1 -> `(12, 70, 8)` | `0x10`, `0x12`, `0x0F`, `0x35`, `0x67`, `0xC8` |
-| 6 | `stage.06_inv_craft_2x2` | 2x2 inventory clicks: 1 Oak Log -> 4 Oak Planks in slot 6 | `0x66`, `0x6A`, `0x67` |
-| 7 | `stage.07_workbench_craft` | Walk west, open workbench `(8, 70, 6)`, 3x3 craft 2 Planks -> 4 Sticks in slot 7, close | `0x0F`, `0x64`, `0x68`, `0x66`, `0x6A`, `0x67`, `0x65` |
-| 8 | `stage.08_chat` | Send `"hello worldline wire"` and await `<WirePlayer> hello worldline wire` echo | `0x03` |
-| 9 | `stage.09_mob_hit` | Walk south to Pig pit, equip Stone Sword (slot 3), attack tracked Pig | `0x10`, `0x12`, `0x07`, `0x1C`, `0x67`, `0xC8` |
-| 10 | `stage.10_portal_lit` | Walk to portal, equip Flint & Steel (slot 4), ignite `(4, 69, 8)` -> portal `(4, 70, 8)` | `0x10`, `0x12`, `0x0F`, `0x35`, `0x34`, partial `0x33`, `0x67`, `0xC8` |
-| 11 | `stage.11_death` | Walk into SE death alcove, send `/kill`, await `health=-980` and 8 death drops | `0x03`, `0xC8`, `0x26`, `0x15` x8, `0x1C`, `0x08` |
-| 12 | `stage.12_respawn` | Send `0x09 Respawn`, respawn at bed `(6.5, 70.0, 3.5)`, await 49 Overworld chunks | `0x09`, `0x0D`, `0x08`, `0x32`, `0x33`, `0x18`, `0x15` x8 |
-| 13 | `stage.13_nether` | Walk south to `z=8.2` then west into portal `x=4.8`, transition to dim `-1`, await 49 Nether chunks | `0x09 (dim=-1)`, `0x0D`, `0x08`, `0x32`, `0x33`, `0x1D` |
-| 14 | `stage.14_logout` | Verify headless (`!Display.isCreated()`), disconnect cleanly via `0xFF KickDisconnect` | `0xFF` |
+| 1–9 | `stage.01_login_spawn`..`09_mob_hit` | Login + 49 Anvil chunks, walk, Gold Shovel dig, pickup, place, 2x2/3x3 craft, chat, Pig hit | `0x01`, `0x33` (Anvil), `0xC9`, `0x0E`, `0x15`, `0x16`, `0x0F`, `0x64`–`0x6A`, `0x03`, `0x07` |
+| 10 | `stage.10_villager_check` | Verify tracked Villager entity (`profession=0`, right-click opens no window in 1.2.5) | `0x18`, `0x23`, `0x07` |
+| 11 | `stage.11_xp_pickup` | Walk to stationary XP orb (`value=60`) and collect to `level=4` | `0x1A`, `0x16`, `0x2B` |
+| 12 | `stage.12_enchant` | Open Enchantment Table `(7, 70, 6)`, place Stone Sword, send `0x6C`, verify GZIP NBT enchantment | `0x64`, `0x66`, `0x69`, `0x6C`, `0x67` (with NBT), `0x2B`, `0x65` |
+| 13 | `stage.13_eat_hunger` | Eat Bread from `food=14` to `food=19, sat=6.0` | `0x0F`, `0x26 (status=9)`, `0x08`, `0x67` |
+| 14 | `stage.14_potion` | Drink Potion of Swiftness (`0x29` effect=1), then drink Milk Bucket (`0x2A` clear) | `0x0F`, `0x29`, `0x2A`, `0x67` |
+| 15–19 | `stage.15_portal_lit`..`19_logout` | Light Nether portal, walk inside SE alcove (`z >= 7.8` margin clearing `x=10` wall), `/kill`, bed respawn, Nether transit, `0xFF` logout | `0x0F`, `0x35`, `0x03`, `0x08`, `0x09`, `0x33`, `0xFF` |
 
-## `wire-trace 1` Format
+### 2-client multi-client (5 stages, `WireMultiHost` — Beta 1.7.3 & 1.2.5)
 
-`wire-trace 1` is a plain UTF-8 LF-delimited text format designed to be diff-friendly and small
-enough to check into version control without any raw chunk payloads.
+Two players (`WirePlayer1` as `C1` at `(7.5, 70, 8.5)`, `WirePlayer2` as `C2` at `(11.5, 70, 8.5)`)
+logged into the same server simultaneously:
 
-### Grammar
+1. `stage.01_join_see_peer`: both log in sequentially (`C1` then `C2`), receive 49 chunks, and
+   observe the peer via `0x14 NamedEntitySpawn` (plus `0xC9 PlayerInfo` on 1.2.5).
+2. `stage.02_peer_move`: `C1` walks east 1 block while `C2` walks west 1 block, exercising
+   bidirectional peer `0x1F`/`0x21` movement updates (and `0x23` head rotation on 1.2.5).
+3. `stage.03_pvp_hit`: `C1` equips Stone Sword (`0x10`, peer `0x05 PlayerInventory`), swings
+   (`0x12`), and strikes `C2` (`0x07 UseEntity`), verifying knockback (`0x1C`), hurt status
+   (`0x26`), damage (`0x08 UpdateHealth`: `health=14` on b1.7.3, `health=15` on 1.2.5), and
+   `C1`'s sword durability (`0x67`).
+4. `stage.04_block_coop`: `C1` mines shared Dirt at `(8, 70, 6)` (`0x3D DoorChange` break effect,
+   `0x35 BlockChange`, `0x15 PickupSpawn`); `C2` walks over to pick it up (`0x16 Collect`,
+   `0x1D DestroyEntity`) and places Cobblestone into `(8, 70, 6)` (`0x0F`, `0x35` visible to `C1`).
+5. `stage.05_logout`: `C2` disconnects via `0xFF` and `C1` observes `0x1D DestroyEntity` (plus
+   `0xC9 online=false` on 1.2.5) before disconnecting cleanly.
 
-```text
-wire-trace 1
-protocol 14
-version b1.7.3
-seed 17320110707
-packets <total> c2s=<c2s_count> s2c=<s2c_count>
-entities <unique_entity_count>
-chunks <chunk_packet_count>
-unknown <unknown_packet_count>
-heartbeats keepalive_c2s=<observed|none> keepalive_s2c=<observed|none> time_updates=<monotonic|none>
-<DIR> <seq> 0x<HH> <PacketName> <decoded_fields...> raw_sha256=<64-hex | normalized(<reason>)>
-...
-end <total_lines>
-```
+## Normalization & Exact Intra-Tick Canonicalization
 
-- `<DIR>` is `C2S` (all C2S packets first, `seq = 1..c2s_count`) followed by `S2C`
-  (`seq = 1..s2c_count`).
-- `0x<HH>` is the uppercase 2-digit hex packet ID.
-- `raw_sha256` is the exact SHA-256 digest of the raw on-wire packet bytes whenever the packet
-  contains no normalized fields; otherwise it is `normalized(entity-id)`, `normalized(time)`,
-  `normalized(pickup-scatter)`, `normalized(entity-vel)`, or `normalized(mob-yaw)`.
-- For `0x33 MapChunk`, `<decoded_fields>` carries `pos=(x,y,z) size=(sx,sy,sz) decomp_len=<N>
-  decomp_sha256=<64-hex>` plus `raw_sha256=<64-hex>` (compressed wire bytes). No raw chunk bytes
-  are written to the trace.
-- `end <total_lines>` equals `9 header lines + total packets + 1 footer line`.
+Under deterministic per-tick lockstep (`WireTickServer` + `WireMultiHost` + 1.2.5 determinism
+hooks), raw-stream comparison across repeated cold runs shows **0 non-chunk packet-order or field
+differences** in every stream (`C2S` and `S2C` for 1.2.5 single, and all four `C1`/`C2` streams
+for both b1.7.3 `--multi` and 1.2.5 `--multi`).
 
-## Normalization Rules (`N1`–`N6`)
+### Intra-tick server-nondeterministic packet types (canonicalized)
 
-Every normalization rule in `WireNormalizer` corresponds directly to a real asynchronous TCP or
-vanilla Beta 1.7.3 concurrency boundary that cannot be eliminated without modifying the official
-JARs:
+ONLY two server-side concurrency sources remain genuinely nondeterministic inside a single tick
+without modifying the Mojang server JAR:
 
-| Rule | Transformation | Why it is required |
+| Packet IDs | Rule | Exact root cause in untouched Mojang server |
 | --- | --- | --- |
-| **N1** | **Directional stream separation**: emit all `C2S` packets in exact FIFO order followed by all `S2C` packets in exact FIFO order. | TCP is full-duplex; `WireRecorder`'s `C2S` and `S2C` forwarding threads race across independent sockets, so global cross-direction interleaving varies with OS thread scheduling even when both endpoints emit identical streams. |
-| **N2** | **Entity ID remapping**: replace integer entity IDs with `@E(n)` -> `E1, E2, ...` assigned by first appearance in `S2C`, applied consistently across both `S2C` and `C2S`; set `raw_sha256=normalized(entity-id)`. | Server entity IDs come from a process-global static counter (`Entity.nextEntityID`) incremented by mob-cap vault entities, prior fixture entities, and internal tick order, so numeric IDs shift across server boots or external implementations. |
-| **N3** | **Heartbeats & time**: strip `0x00 KeepAlive` (recording `observed`/`none` in the header), verify `S2C 0x04 UpdateTime` is non-negative and monotonically non-decreasing within each dimension phase, and collapse periodic ticks into one `phase=<p> time=NORM` marker per phase. | `UpdateTime` is emitted every 20 server ticks based on wall-clock session duration; wall-clock tick count during chunk download or portal wait varies slightly with CPU load. |
-| **N4** | **`NetworkManager` dual-queue decoupling**: within each dimension phase (bounded by `S2C 0x09 Respawn`), buffer `isChunkDataPacket == true` packets (`0x33 MapChunk` sorted by `(x,y,z)`, plus `0x34 MultiBlockChange`, `0x35 BlockChange`, `0x82 UpdateSign`, `0x83 MapData` in exact FIFO order) and flush them at the phase boundary after normal `dataPackets`. | Vanilla `NetworkManager` maintains two separate send queues (`dataPackets` vs `chunkDataPackets`) drained by `NetworkWriterThread` via `chunkDataSendCounter`, so `0x35 BlockChange` and `0x33 MapChunk` interleave non-deterministically against `0x64 OpenWindow`, `0x68 WindowItems`, `0x6A Transaction`, and `0xC8 Statistic`. Sorting `0x33` within each phase also decouples spiral chunk pacing from flying-packet arrival timing. |
-| **N5** | **Idle `0x0A Flying` coalescing**: collapse consecutive identical `C2S 0x0A Flying(onGround=...)` packets into a single entry. | While waiting on initial login/chunks or respawn chunks, the number of idle 50 ms `0x0A` heartbeats sent before the 49th chunk arrives varies with loopback scheduling. Active movement (`0x0B`, `0x0C`, `0x0D`) is never coalesced. |
-| **N6** | **Autonomous entity motion & drop scatter**: filter server-tick autonomous entity motion/look updates (`0x1E`–`0x22`), normalize `0x15 PickupSpawn` sub-block `pos`/`vel`, normalize `0x18 MobSpawn` initial `rot`, and normalize/deduplicate `0x1C EntityVelocity` per entity per phase. | `EntityTracker` emits `0x1E`–`0x22` on server ticks whose phase relative to client actions depends on wall-clock alignment; Pig idle AI wander and `EntityItem` drop scatter (`Math.random()` / `World.rand` consumed between server ticks) vary in angle and sub-block velocity even with seeded RNG. |
+| `0x33` MapChunk, `0x34` MultiBlockChange, `0x35` BlockChange, `0x82` UpdateSign, `0x83` MapData, and P29 `0x84` UpdateTileEntity | **N4** | Vanilla `NetworkManager` (`jl`/`qq`) routes packets with `isChunkDataPacket == true` into a separate queue (`o`, `chunkDataPackets`) from normal packets (`n`, `dataPackets`). `NetworkWriterThread` drains both queues concurrently with `MinecraftServer.doTick()`, popping `dataPackets` first whenever non-empty and gating `chunkDataPackets` via `chunkDataSendCounter`. Depending on OS thread wakeups inside the tick, `0x33`/`0x35` interleave nondeterministically against `0x1F`, `0x23`, `0x64`, `0x67`, `0x68`, and `0xC8`. Rule N4 decouples the two real queues per dimension phase (`0x09` boundary), sorts `0x33` by chunk coordinates, and preserves exact FIFO order within `0x34`/`0x35`/`0x82`/`0x83`/`0x84`. |
+| `0x00` KeepAlive (1.2.5 S2C; both C2S) | **N3** | In 1.2.5 `NetServerHandler` (`mm.a()`), `0x00 KeepAlive` is emitted when `System.nanoTime()` crosses a 2-second wall-clock interval, so its exact intra-tick position relative to `0x33`/data packets varies with host execution speed. Rule N3 strips `0x00` while recording `observed`/`none` in the header. |
 
-## Determinism Hazards Encountered & Resolved
+No other intra-tick packet reordering is performed (in particular, the earlier Protocol 29 N10
+`0x28`/`0x67` swap rule and Protocol 29 `MoveBurst` `sign4` deadband coarsening were removed).
 
-These hazards were observed empirically during repeated official runs and resolved cleanly
-without weakening wire assertions:
+### Remaining field/count normalization rules (for crossplay & stream stability)
 
-1. **Beta 1.7.3 asymptotic horizontal velocity drift (`C2S 0x0B`)**: Beta 1.7.3 has no `0.005`
-   minimum velocity cutoff; once the player walks, `motionX/Z *= 0.546` decays forever and
-   `EntityClientPlayerMP` emits `0x0B PlayerPosition` on every `mc.runTick()` (`var2 != 0.0D`).
-   Any `await(...)` that ticked `mc.runTick()` while waiting for a TCP reply injected 0 vs 1
-   extra `0x0B` packets and shifted `posX` by `~2e-6` for the rest of the session. **Fix**:
-   `OfficialClientOps.awaitNet()` pumps only `NetClientHandler.processReadPackets()` for pure
-   server-reply waits without advancing client physics ticks.
-2. **Server dig-revert boundary (`ItemInWorldManager`)**: Diamond Shovel on Dirt has
-   `blockStrength = 0.533F < 0.70F`, so if `BlockDig(0)` and `BlockDig(2)` landed in the same
-   server tick, the server deferred breaking and sent a spurious `0x35 BlockChange(3:0)` revert
-   that collided with the next walk. **Fix**: equip Gold Shovel (`284`, `blockStrength = 0.80F >=
-   0.70F` at 0-tick delta) and wait for `0x15 PickupSpawn` via `awaitNet` before walking.
-3. **`NetworkManager` dual-queue interleaving**: `Packet53BlockChange.isChunkDataPacket = true`
-   caused `0x35` to swap order against `0x64`/`0x68`/`0x6A`/`0xC8` across runs. **Fix**: rule N4
-   decouples the two real `NetworkManager` queues while preserving FIFO order inside each.
-4. **Death-drop scatter onto respawn path**: `/kill` flings dropped items up to ~5 blocks with
-   random radial velocity, occasionally landing near `(6.5, 70, 8.2)` and triggering a spurious
-   post-respawn `0x16 Collect` + `0x67 SetSlot` + `0x1D DestroyEntity`. **Fix**: walled 1-block
-   SE death alcove in `OfficialWireFixture`.
-5. **Post-`0x65 CloseWindow` server flush race**: closing the workbench locally satisfied the
-   client inventory predicate immediately before the server processed `0x65` and sent `0x67`
-   updates, racing Stage 8 `0x03 Chat`. **Fix**: fixed `ops.tick(2)` settle after `closeScreen()`.
-6. **Client gravity before chunk `(0, 0)` arrives**: ticking `mc.runTick()` before chunk `(0, 0)`
-   decoded caused 0–2 ticks of client fall. **Fix**: `OfficialClientOps.tick()` pumps `net.a()`
-   only while the bedrock block under the player's feet is still `0`.
-7. **Background random block ticks & passive mob spawns**: lava/gravel/leaves/flora ticks inside
-   `[-4..4]` and wild mob spawns flooded `0x35` and `0x18`. **Fix**: `stabilizeChunks(-4, 4)`
-   plus sealed chunk `(4, 4)` mob-cap vaults.
+| Rule | Scope | Transformation |
+| --- | --- | --- |
+| **N1** | All | Full-duplex stream separation: `C2S` FIFO followed by `S2C` FIFO (per client `C1` then `C2` in `--multi`). |
+| **N2** | All | Process-local entity ID remapping (`@E(n)` -> `E1, E2, ...` by first appearance in `S2C`; shared table across `C1` and `C2` in `--multi`). |
+| **N3** | All | `0x00 KeepAlive` stripped (presence recorded); `0x04 UpdateTime` verified monotonic and collapsed to one `phase=<p> time=NORM` marker per dimension phase. |
+| **N5** | All | Consecutive identical `C2S 0x0A Flying(onGround=...)` heartbeats collapsed (active `0x0B`/`0x0C`/`0x0D` preserved verbatim). |
+| **N6** | Single (`0x1E`–`0x23`); Multi (non-player only) | Non-player autonomous tracker motion updates filtered; `0x15 PickupSpawn` sub-block `pos`/`vel`, `0x18 MobSpawn` `rot`, and `0x1C EntityVelocity` (deduped per entity/phase) normalized for crossplay. In `--multi`, consecutive peer-player movement packets (`0x1E`–`0x22`) are coalesced into exact cumulative displacement `d=(dx,dy,dz)` and final `rot=(yaw,pitch)` (both Protocol 14 and Protocol 29). |
+| **N7** | Protocol 29 | `0xC9 PlayerInfo` `ping` normalized (`ping=NORM`, derived from wall-clock RTT) and consecutive unchanged rows deduplicated. |
+| **N8** | Protocol 29 | `C2S 0x02 Handshake` ephemeral loopback port normalized (`;127.0.0.1:PORT`). |
+| **N9** | Protocol 29 | Consecutive identical `0x69 UpdateProgressbar` frames deduplicated per window/property. |
+
+## Frozen Evidence & Dedicated Wire PINs
+
+Wire baselines are bound under their own `wire` domain PINs in `evidence/manifest.properties`,
+leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
+
+- **`evidence/b1.7.3/vanilla/wire/PIN`** (`schema=2`, `game=b1.7.3`, `variant=vanilla`, `domain=wire`,
+  `evidence.sha256=6f6698e995ea38b283ed5bbfba58c662ebcbc07f8e1709452bc44d46a2c2274f`)
+- **`evidence/1.2.5/vanilla/wire/PIN`** (`schema=2`, `game=1.2.5`, `variant=vanilla`, `domain=wire`,
+  `evidence.sha256=0e1357e1fc785db84315bd0330af37657d5232cb85f4fa3c973338be4583c828`)
+
+| Mode | Evidence path | Packets | Entities | Chunks | `session.sha256` | `client-state.sha256` |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| `b1.7.3` single | `tools/harness/wire/evidence/` | 895 | 11 | 150 | `43e4640d3ed8b4fa5d446a775655f98c7abad3245c17285b6ea2b6252ddfb58a` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
+| `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | 563 | 3 | 98 | `7636acec5a361c285dbc1cf01e586ed952f4c79f4dc5038c64b645924114caa4` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
+| `1.2.5` single | `tools/harness/wire/evidence/1.2.5/` | 1130 | 15 | 147 | `4add34098eef83df0e29bffd35555456801b187711fa39c2eb5a7347fef27aec` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
+| `1.2.5 --multi` | `tools/harness/wire/evidence/1.2.5-multi/` | 573 | 3 | 98 | `6ff4ffa1880d50db8981f4227770ab9aad6fe2b4433b9b20f00b3c6102d9eb5f` | `d5a8ff8694d5bf8d7887a62d0b99036696718e3e72d5cd001b115b2e7738b5e4` |
+
+Every mode is verified across 3 consecutive cold runs (`rm -rf .worldline/wire`, 2 fresh sessions
+per `verify` invocation = 6 cold sessions per mode) with identical trace and state hashes.
 
 ## Two-Way Crossplay Modes
 
-### Mode A: `--server <exe>` (Official Client vs External Server)
-
-Implemented and tested end-to-end. `WireServerHandle.startExternal` prepares a clean per-run
-working directory containing:
-
-- a fresh copy of `.worldline/wire/fixture/world/`,
-- `server.properties` pinned to `server-ip=127.0.0.1`, `server-port=<ephemeral>`,
-  `level-name=world`, `level-seed=17320110707`, `online-mode=false`, `view-distance=3`,
-  `allow-nether=true`, `spawn-monsters=false`, `spawn-animals=true`, `pvp=true`,
-- `ops.txt` containing `WirePlayer`.
-
-`WireServerHandle` spawns `<exe>` with that directory as its working directory (resolving
-relative executable paths against the repo root), waits up to 60 s for the vanilla readiness
-marker `Done (` on stdout/stderr, runs `OfficialWireClientMain` through `WireRecorder`, sends
-`stop\n` to stdin for clean shutdown, writes the capture under `.worldline/wire/crossplay-record/`,
-and emits a structured `wire-diff 1` report to stdout and `.worldline/wire/diff-report.txt`.
-
-`wire-diff 1` classifies mismatches into:
-
-- `SEMANTIC_DIFF`: packet ID, stream length, or decoded semantic fields (including `0x33`
-  `decomp_sha256`) differ.
-- `RAW_HASH_ONLY`: decoded semantic fields match, but raw compressed wire bytes differ (for
-  example, different zlib encoder implementations producing identical decompressed chunk data).
-- `STATE_DIFF`: client-observed checkpoint divergence in `client-state.txt`.
-- `proxy_errors`: unknown packet IDs, forbidden directions, stream framing failures, or non-zero
-  client exit status.
-
-#### Observed `--server` test results
-
-1. **Official server via `--server` wrapper** (`.worldline/wire/official-server-wrapper.sh`):
-   - **Result**: `status PASS`, `trace_exact_match true`, `state_exact_match true`,
-     `expected_trace_lines 905`, `actual_trace_lines 905`, `semantic_diffs 0`,
-     `raw_hash_only_diffs 0`, `state_diffs 0`, `proxy_errors 0` (exit code `0`).
-2. **External Lazuli server** (a `lazuli-server` binary path):
-   - **Result**: `status FAIL` (exit code `1`), cleanly started (`Done (`), accepted the
-     untouched official client through `WireRecorder` (`unknown=0`, `145` normalized packets
-     captured: `16` C2S, `129` S2C), loaded all 49 Overworld chunks (with identical `decomp_sha256`
-     on chunks such as `(0,0,0)` and `(-16,0,0)` while `raw_sha256` differed due to Rust zlib
-     output), synced hotbar inventory, and then diverged cleanly with actionable findings:
-     - **Float-vs-double stance bug in `S2C 0x0D PlayerLookMove`**: Lazuli sent `stance=71.62`
-       (`70.0 + 1.62_f64`) instead of vanilla's `71.62000000476837` (`70.0 + (double) 1.62F`) and
-       `onGround=true` instead of `false`. Because `71.62 - (double) 1.62F = 69.99999999523163 <
-       70.0`, the official client placed feet 4.77 nm inside block `y=69` and fell to `y=69.0`
-       (`stage.01_login_spawn pos=(8.500,69.232,8.500)`, `stage.02_walk pos=(8.700,69.000,8.500)`),
-       causing Stage 3 dig to aim at `(9, 69, 8)` and time out waiting for `dirt-broken`.
-     - **Extra `S2C 0x00 KeepAlive`**: `heartbeats keepalive_s2c=observed` vs vanilla `none`.
-     - **Wild mob spawning / fixture entities**: `entities=25` (24 wild passive mobs at `y=64`,
-       not honoring the saved chunk `(4, 4)` mob-cap vault).
-     - **`0x32 PreChunk` ordering**: lexicographical `(-3,-3)..(3,3)` vs vanilla spiral order.
-
-### Mode B: `--client <cmd>` (External Client vs Official Server)
-
-Implemented in `WireOracle` / `WireRunner` and verified end-to-end against an official-client
-wrapper (`status PASS`, `0` semantic/raw/state diffs). To drop in an external client (such as a
-future Lazuli headless client):
-
-- **Command expansion**: tokens in `<cmd>` substitute `{host}`, `{port}`, and `{state}`; a
-  relative executable in token 0 is resolved against the repo root.
-- **Environment variables** injected into the external client process (`DISPLAY` and
-  `WAYLAND_DISPLAY` are stripped):
-  - `WORLDLINE_WIRE_HOST=127.0.0.1`
-  - `WORLDLINE_WIRE_PORT=<proxy_listen_port>`
-  - `WORLDLINE_WIRE_USERNAME=WirePlayer`
-  - `WORLDLINE_WIRE_STATE_OUT=<path_to_client_state_txt>`
-- **Session contract**: connect to `host:port` as `WirePlayer` using Protocol 14, execute the
-  14-stage scripted session above, write the 14 `stage.XX_*` lines to `WORLDLINE_WIRE_STATE_OUT`,
-  disconnect cleanly via `0xFF KickDisconnect`, and exit `0` within 120 s.
-- **Verification**: `verify --client "<cmd>"` runs the external client against the official
-  seeded server through `WireRecorder` and emits the same `wire-diff 1` report comparing both the
-  normalized transcript and `client-state.txt` against `tools/harness/wire/evidence/`.
-
-## Frozen Evidence & Observed Packet Inventory
-
-Frozen under `tools/harness/wire/evidence/` (no raw chunk payloads; total text size ~141 KB):
-
-- `tools/harness/wire/evidence/session.trace` (905 lines, 895 normalized packets: 364 C2S + 531
-  S2C, 11 entities, 150 chunks = 49 login + 3 portal-lighting partial chunks + 49 respawn + 49
-  Nether, 0 unknown)
-- `tools/harness/wire/evidence/session.sha256`:
-  `43e4640d3ed8b4fa5d446a775655f98c7abad3245c17285b6ea2b6252ddfb58a`
-- `tools/harness/wire/evidence/client-state.txt` (14 stage checkpoints)
-- `tools/harness/wire/evidence/client-state.sha256`:
-  `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589`
-
-### Packet IDs observed in the frozen official session
-
-36 distinct packet IDs are captured on the wire (`1,339` raw packets -> `895` normalized packets,
-`0` unknown; all 57 vanilla IDs + `0xE6` + `0xFE` are additionally exercised by
-`WireCodecSelfTest`):
-
-- **C2S (15 IDs)**: `0x01` Login (1), `0x02` Handshake (1), `0x03` Chat (2), `0x07` UseEntity (1),
-  `0x09` Respawn (1), `0x0A` Flying (186 raw -> 5 normalized), `0x0B` PlayerPosition (312),
-  `0x0D` PlayerLookMove (14), `0x0E` BlockDig (2), `0x0F` Place (3), `0x10` BlockItemSwitch (5),
-  `0x12` Animation (4), `0x65` CloseWindow (1), `0x66` WindowClick (11), `0xFF` KickDisconnect (1).
-- **S2C (26 raw IDs, 23 retained after N6)**: `0x01` Login (1), `0x02` Handshake (1), `0x03` Chat
-  (1), `0x04` UpdateTime (32 raw -> 3 normalized), `0x06` SpawnPosition (1), `0x08` UpdateHealth
-  (4), `0x09` Respawn (2), `0x0D` PlayerLookMove (3), `0x15` PickupSpawn (17), `0x16` Collect (1),
-  `0x18` MobSpawn (2), `0x1C` EntityVelocity (18), `0x1D` DestroyEntity (10), `0x1F` RelEntityMove
-  (197 raw -> filtered by N6), `0x21` RelEntityMoveLook (36 raw -> filtered by N6), `0x22`
-  EntityTeleport (1 raw -> filtered by N6), `0x26` EntityStatus (1), `0x32` PreChunk (245),
-  `0x33` MapChunk (150), `0x34` MultiBlockChange (2), `0x35` BlockChange (9), `0x64` OpenWindow
-  (1), `0x67` SetSlot (28), `0x68` WindowItems (4), `0x6A` Transaction (11), `0xC8` Statistic (16).
+- **`--server <exe>`**: launches an external server binary in a clean working directory populated
+  with a fresh copy of the fixture world, pinned `server.properties`, and `ops.txt`, runs the
+  official headless client(s) through `WireRecorder` (using `WireTickClient.realtime()` 50 ms
+  pacing since external servers do not implement `--step-port`), and emits `wire-diff 1`
+  separating `SEMANTIC_DIFF`, `RAW_HASH_ONLY` (e.g. different zlib encoders with identical
+  `decomp_sha256`), `STATE_DIFF`, and `proxy_errors`. Verified against an official Beta 1.7.3
+  server wrapper (`status PASS`, 0 diffs across 905 lines).
+- **`--client "<cmd>"`**: launches an external single-client binary against the official server
+  through `WireRecorder`, injecting `WORLDLINE_WIRE_HOST`, `WORLDLINE_WIRE_PORT`,
+  `WORLDLINE_WIRE_USERNAME=WirePlayer`, `WORLDLINE_WIRE_GAME`, and `WORLDLINE_WIRE_STATE_OUT`
+  (with `{host}`, `{port}`, `{state}` token expansion). Verified against an official Beta 1.7.3
+  client wrapper (`status PASS`, 0 diffs across 905 lines).
 
 ## Honest Open Problems & Scope Limits
 
-1. **21 vanilla packet IDs are codec-tested but not yet exercised in the live session**:
-   `0x00` (server keepalive never sent by vanilla b1.7.3), `0x05`, `0x0C` (pure look without
-   position change), `0x11` Sleep, `0x13` EntityAction (sneak/leave-bed), `0x14` NamedEntitySpawn
-   (needs a second player), `0x17` VehicleSpawn (boats/minecarts/arrows/TNT), `0x19` Painting,
-   `0x1B` StanceUpdate, `0x1E`, `0x20`, `0x27` AttachEntity, `0x28` EntityMetadata, `0x36`
-   PlayNoteBlock, `0x3C` Explosion, `0x3D` DoorChange (sound/particle effect), `0x46` Bed/Rain,
-   `0x47` Weather/Lightning, `0x69` UpdateProgressbar (furnace), `0x82` UpdateSign, `0x83`
-   MapData. Extending the fixture with a furnace, sign, bed-sleep, and second client is future
-   work.
-2. **External reimplementation strictness**: `wire-diff 1` currently compares normalized traces
-   line-by-line, so benign implementation differences such as `0x32 PreChunk` load order
-   (lexicographical vs spiral), extra `S2C 0x00 KeepAlive`, or different zlib `raw_sha256` bytes
-   for identical `0x33 decomp_sha256` chunks are reported immediately. This is intentional for
-   strict vanilla parity, while `WireDiff` already separates `RAW_HASH_ONLY` from `SEMANTIC_DIFF`
-   so zlib-only differences can be inspected distinctly.
-3. **Host scheduling sensitivity on overloaded machines**: `OfficialClientSession` still uses
-   wall-clock 50 ms sleeps (`TICK_MS = 50`) between client ticks while talking over real TCP to a
-   real 20 TPS dedicated server; although `awaitNet`, Gold Shovel (`0.80F`), and `N1`–`N6`
-   eliminated all observed flakes across repeated runs, severe multi-second GC/CPU stalls could
-   still shift a server tick boundary relative to `C2S` actions (e.g., `ops.tick(2)` after
-   workbench close).
-4. **ModLoaderMP (`0xE6`) runtime traffic**: `WireDecoder` frames and self-tests `0xE6`, but no
-   modded Beta 1.7.3 session is frozen yet; this oracle establishes the vanilla Beta 1.7.3
-   Protocol 14 baseline first.
+1. **Free-running `--server` crossplay vs lockstep RTT in 1.2.5 Stage 12**: when testing an
+   external free-running 1.2.5 server (`--server`), `OfficialClient125Session` uses 50 ms
+   wall-clock pacing (`WireTickClient.realtime()`). If server RTT during the Stage 12 `0x6C
+   EnchantItem` wait exceeds 1 client tick while horizontal motion is decaying toward zero, the
+   client can emit 1–2 extra `C2S 0x0B PlayerPosition` packets compared to the lockstep baseline
+   while all 623 S2C packets and all 19 `client-state.txt` checkpoints match. Waiting for full
+   zero horizontal velocity before Stage 12 or draining read packets without physics ticks during
+   pure reply waits would tighten external-server 1.2.5 C2S matching further.
+2. **Packets codec-tested but not yet exercised in live sessions**: `0x0C`, `0x11` Sleep, `0x13`
+   EntityAction, `0x17` VehicleSpawn, `0x19` Painting, `0x1B`, `0x27` AttachEntity, `0x36`
+   PlayNoteBlock, `0x3C` Explosion, `0x46` Bed/Rain, `0x47` Weather, `0x6B` CreativeSetSlot,
+   `0x82` UpdateSign, `0x83` MapData, `0x84` UpdateTileEntity, `0xCA` PlayerAbilities, `0xE6`
+   ModLoaderMP, and `0xFA` CustomPayload are all framed and verified in `WireCodecSelfTest` /
+   `WireCodec29SelfTest` but do not yet appear in the live vanilla sessions.
+3. **External `--client` in `--multi` mode**: `--client <cmd>` currently targets single-client
+   sessions (`WireRunner`); external 2-client `--multi` orchestration is future work.
+4. **Modded wire traffic (`0xE6` / `0xFA`)**: codec framing is self-tested, while frozen live wire
+   baselines currently cover vanilla Beta 1.7.3 and vanilla Minecraft 1.2.5 only.

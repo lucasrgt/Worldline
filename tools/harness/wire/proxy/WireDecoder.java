@@ -74,7 +74,7 @@ public final class WireDecoder {
           : "UNKNOWN_" + WirePacket.hexId(id);
       String detail = (isKnownId(id) ? "disallowed_direction" : "unknown_packet")
           + " id=" + WirePacket.hexId(id) + " dir=" + dir;
-      WirePacket pkt = new WirePacket(dir, dirSeq, globalSeq, id, kind, detail,
+      WirePacket pkt = new WirePacket("", dir, dirSeq, globalSeq, id, kind, detail,
           sha256(raw), raw.length, true, null, null, 0, 0L, false);
       return new FramedPacket(pkt, raw);
     }
@@ -95,13 +95,13 @@ public final class WireDecoder {
       fields = decoded.fields + " payload_len=" + payloadLen
           + " payload_sha256=" + sha256(payload);
     }
-    WirePacket pkt = new WirePacket(dir, dirSeq, globalSeq, id, decoded.name, fields,
+    WirePacket pkt = new WirePacket("", dir, dirSeq, globalSeq, id, decoded.name, fields,
         sha256(raw), raw.length, false, decoded.chunkKey, decoded.chunkDecompSha,
         decoded.chunkDecompLen, decoded.timeValue, decoded.onGround);
     return new FramedPacket(pkt, raw);
   }
 
-  private static Decoded decodeCore(int id, boolean s2c, DataInputStream in) throws IOException {
+  static Decoded decodeCore(int id, boolean s2c, DataInputStream in) throws IOException {
     switch (id) {
       case 0x00:
         return Decoded.of("KeepAlive", "-");

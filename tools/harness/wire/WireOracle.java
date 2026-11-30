@@ -14,12 +14,11 @@ import java.util.stream.Stream;
  * Single-file JEP 330 entry point for the Worldline Wire-Transcript Oracle (JDK 21).
  *
  * <pre>
- * java tools/harness/wire/WireOracle.java verify
- * java tools/harness/wire/WireOracle.java freeze
- * java tools/harness/wire/WireOracle.java record [--out DIR]
- * java tools/harness/wire/WireOracle.java verify --server &lt;exe&gt;
- * java tools/harness/wire/WireOracle.java record --server &lt;exe&gt; [--out DIR]
- * java tools/harness/wire/WireOracle.java record --client &lt;cmd&gt; [--out DIR]
+ * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi]
+ * java tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi]
+ * java tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--out DIR]
+ * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --server &lt;exe&gt;
+ * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --client &lt;cmd&gt;
  * java tools/harness/wire/WireOracle.java selftest
  * </pre>
  */
@@ -38,7 +37,8 @@ public final class WireOracle {
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
             "usage: java tools/harness/wire/WireOracle.java "
-                + "<verify|freeze|record|selftest> [--server <exe>] [--client <cmd>] [--out DIR]");
+                + "<verify|freeze|record|selftest> [--game b1.7.3|1.2.5] [--multi]"
+                + " [--server <exe>] [--client <cmd>] [--out DIR]");
       }
       new WireOracle().execute(arguments);
     } catch (Exception error) {
@@ -49,9 +49,11 @@ public final class WireOracle {
 
   private void execute(String[] arguments) throws Exception {
     Files.createDirectories(out);
-    Path clientJar = jarPath("artifacts/minecraft-b1.7.3-client.properties");
-    Path serverJar = jarPath("artifacts/minecraft-b1.7.3-server.properties");
-    Path classes = build(clientJar, serverJar);
+    String mode = arguments[0];
+    String game = parseGame(arguments);
+    Path clientJar = jarPath("artifacts/minecraft-" + game + "-client.properties");
+    Path serverJar = jarPath("artifacts/minecraft-" + game + "-server.properties");
+    Path classes = build(clientJar, serverJar, game, "selftest".equals(mode));
     List<String> cmd = new ArrayList<>(List.of(
         javaTool("java"),
         "-Xms64m", "-Xmx1g",
@@ -62,11 +64,13 @@ public final class WireOracle {
         out.toString(),
         classes.toString(),
         clientJar.toString(),
-        serverJar.toString()));
+        serverJar.toString(),
+        game));
     cmd.addAll(Arrays.asList(arguments));
     ProcessBuilder pb = new ProcessBuilder(cmd).directory(root.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
+    pb.environment().remove("XAUTHORITY");
     Process process = pb.start();
     int exit = waitFor(process, 600);
     if (exit != 0) {
@@ -74,28 +78,53 @@ public final class WireOracle {
     }
   }
 
-  private Path build(Path clientJar, Path serverJar) throws Exception {
+  private static String parseGame(String[] arguments) {
+    for (int i = 1; i < arguments.length - 1; i++) {
+      if ("--game".equals(arguments[i])) {
+        String g = arguments[i + 1];
+        if (!"b1.7.3".equals(g) && !"1.2.5".equals(g)) {
+          throw new IllegalArgumentException("unsupported --game: " + g);
+        }
+        return g;
+      }
+    }
+    return "b1.7.3";
+  }
+
+  private Path build(Path clientJar, Path serverJar, String game, boolean proxyOnly)
+      throws Exception {
     Path classes = out.resolve("classes");
     deleteTree(classes);
-    javac(classes.resolve("launcher"), null, sources(wireDir.resolve("launcher")), true);
+    List<Path> proxySrc = new ArrayList<>(sources(wireDir.resolve("proxy")));
+    proxySrc.add(root.resolve("tools/harness/HexDigest.java"));
+    proxySrc.add(root.resolve("tools/harness/BoundedSleep.java"));
+    javac(classes.resolve("proxy"), null, proxySrc, false);
+    if (proxyOnly) {
+      return classes;
+    }
+    List<Path> syncSrc = new ArrayList<>(sources(wireDir.resolve("sync")));
+    syncSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
+    javac(classes.resolve("sync"), null, syncSrc, false);
+
+    javac(classes.resolve("launcher"), classes.resolve("sync").toString(),
+        sources(wireDir.resolve("launcher")), true);
     List<Path> headlessSrc = new ArrayList<>();
     headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/input")));
     headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/opengl")));
     headlessSrc.addAll(walkSources(wireDir.resolve("headless")));
     javac(classes.resolve("headless"), null, headlessSrc, false);
 
-    javac(classes.resolve("server"), serverJar.toString(),
-        sources(wireDir.resolve("server")), false);
+    boolean is125 = "1.2.5".equals(game);
+    String srvDir = is125 ? "server125" : "server";
+    String cliDir = is125 ? "client125" : "client";
+    String syncCp = classes.resolve("sync").toString();
+    String srvCp = syncCp + java.io.File.pathSeparator + serverJar;
+    javac(classes.resolve(srvDir), srvCp, sources(wireDir.resolve(srvDir)), false);
 
-    List<Path> clientSrc = new ArrayList<>(sources(wireDir.resolve("client")));
-    clientSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
-    String clientCp = classes.resolve("headless") + java.io.File.pathSeparator + clientJar;
-    javac(classes.resolve("client"), clientCp, clientSrc, false);
-
-    List<Path> proxySrc = new ArrayList<>(sources(wireDir.resolve("proxy")));
-    proxySrc.add(root.resolve("tools/harness/HexDigest.java"));
-    proxySrc.add(root.resolve("tools/harness/BoundedSleep.java"));
-    javac(classes.resolve("proxy"), null, proxySrc, false);
+    List<Path> clientSrc = new ArrayList<>(sources(wireDir.resolve(cliDir)));
+    String clientCp = syncCp + java.io.File.pathSeparator + classes.resolve("headless")
+        + java.io.File.pathSeparator + clientJar;
+    javac(classes.resolve(cliDir), clientCp, clientSrc, false);
     return classes;
   }
 
@@ -111,9 +140,9 @@ public final class WireOracle {
           "--add-exports", ASM + ".tree=ALL-UNNAMED"));
     } else {
       cmd.addAll(List.of("--release", "21"));
-      if (classpath != null) {
-        cmd.addAll(List.of("-cp", classpath));
-      }
+    }
+    if (classpath != null) {
+      cmd.addAll(List.of("-cp", classpath));
     }
     for (Path source : sources) {
       cmd.add(source.toString());
@@ -121,6 +150,7 @@ public final class WireOracle {
     ProcessBuilder pb = new ProcessBuilder(cmd).directory(root.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
+    pb.environment().remove("XAUTHORITY");
     int exit = waitFor(pb.start(), 180);
     if (exit != 0) {
       throw new IllegalStateException("javac failed for " + output + " (exit " + exit + ")");

@@ -6,6 +6,7 @@
  * re-parsing wire bytes.
  */
 public record WirePacket(
+    String clientTag,
     String direction,
     int dirSeq,
     int globalSeq,
@@ -20,6 +21,12 @@ public record WirePacket(
     int chunkDecompLen,
     long timeValue,
     boolean onGround) {
+
+  WirePacket withMeta(String tag, int newDirSeq, int newGlobalSeq) {
+    return new WirePacket(tag, direction, newDirSeq, newGlobalSeq, packetId, name, rawFields,
+        rawSha256, rawLength, unknown, chunkKey, chunkDecompSha, chunkDecompLen, timeValue,
+        onGround);
+  }
 
   static String hexId(int id) {
     return String.format("0x%02X", id & 0xFF);

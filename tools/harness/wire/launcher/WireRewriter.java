@@ -3,8 +3,10 @@ import jdk.internal.org.objectweb.asm.ClassWriter;
 import jdk.internal.org.objectweb.asm.Opcodes;
 import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
 import jdk.internal.org.objectweb.asm.tree.ClassNode;
+import jdk.internal.org.objectweb.asm.tree.FieldInsnNode;
 import jdk.internal.org.objectweb.asm.tree.InsnList;
 import jdk.internal.org.objectweb.asm.tree.InsnNode;
+import jdk.internal.org.objectweb.asm.tree.IntInsnNode;
 import jdk.internal.org.objectweb.asm.tree.LdcInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodNode;
@@ -14,7 +16,10 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
 /**
  * Replaces each {@code NEW java/util/Random; DUP; INVOKESPECIAL <init>()V} in a game class with
  * {@code WireRandom.create(owner, declaringClass, ordinal)}. Stack frames remain valid because
- * stack shapes outside the replaced instruction triple do not change.
+ * stack shapes outside the replaced instruction triple do not change. When {@code wire.compat}
+ * selects 1.2.5 server or client mode, also installs {@code Comparable} on {@code ChunkCoordIntPair}
+ * to prevent Java 8+ {@code HashMap} identity-hash treeification and disables the outbound HTTP
+ * telemetry thread in {@code PlayerUsageSnooper}.
  */
 final class WireRewriter {
   private static final String RANDOM = "java/util/Random";
@@ -25,7 +30,7 @@ final class WireRewriter {
   static byte[] rewrite(byte[] bytes) {
     ClassNode node = new ClassNode();
     new ClassReader(bytes).accept(node, 0);
-    int replaced = 0;
+    int replaced = applyCompat(node);
     for (MethodNode method : node.methods) {
       replaced += rewrite(node.name, method);
     }
@@ -35,6 +40,70 @@ final class WireRewriter {
     ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
     node.accept(writer);
     return writer.toByteArray();
+  }
+
+  private static int applyCompat(ClassNode node) {
+    String compat = System.getProperty("wire.compat", "");
+    boolean srv125 = "1.2.5-server".equals(compat);
+    boolean cli125 = "1.2.5-client".equals(compat);
+    if (!srv125 && !cli125) {
+      return 0;
+    }
+    int changes = 0;
+    if ((srv125 && "abl".equals(node.name)) || (cli125 && "sj".equals(node.name))) {
+      installChunkPairComparable(node);
+      changes++;
+    }
+    if ((srv125 && "abn".equals(node.name)) || (cli125 && "vt".equals(node.name))) {
+      for (MethodNode method : node.methods) {
+        if ("a".equals(method.name) && "()V".equals(method.desc)) {
+          method.instructions.clear();
+          if (method.tryCatchBlocks != null) {
+            method.tryCatchBlocks.clear();
+          }
+          if (method.localVariables != null) {
+            method.localVariables.clear();
+          }
+          method.instructions.add(new InsnNode(Opcodes.RETURN));
+          changes++;
+        }
+      }
+    }
+    return changes;
+  }
+
+  private static void installChunkPairComparable(ClassNode node) {
+    if (!node.interfaces.contains("java/lang/Comparable")) {
+      node.interfaces.add("java/lang/Comparable");
+    }
+    node.signature = "Ljava/lang/Object;Ljava/lang/Comparable<L" + node.name + ";>;";
+    MethodNode cmp = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNTHETIC,
+        "compareTo", "(Ljava/lang/Object;)I", null, null);
+    InsnList ins = cmp.instructions;
+    ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
+    ins.add(new TypeInsnNode(Opcodes.CHECKCAST, node.name));
+    ins.add(new VarInsnNode(Opcodes.ASTORE, 2));
+    emitPackedCoords(ins, node.name, 0);
+    emitPackedCoords(ins, node.name, 2);
+    ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Long", "compare", "(JJ)I", false));
+    ins.add(new InsnNode(Opcodes.IRETURN));
+    node.methods.add(cmp);
+  }
+
+  private static void emitPackedCoords(InsnList ins, String owner, int localSlot) {
+    ins.add(new VarInsnNode(Opcodes.ALOAD, localSlot));
+    ins.add(new FieldInsnNode(Opcodes.GETFIELD, owner, "a", "I"));
+    ins.add(new InsnNode(Opcodes.I2L));
+    ins.add(new IntInsnNode(Opcodes.BIPUSH, 32));
+    ins.add(new InsnNode(Opcodes.LSHL));
+    ins.add(new VarInsnNode(Opcodes.ALOAD, localSlot));
+    ins.add(new FieldInsnNode(Opcodes.GETFIELD, owner, "b", "I"));
+    ins.add(new LdcInsnNode(Integer.valueOf(Integer.MIN_VALUE)));
+    ins.add(new InsnNode(Opcodes.IXOR));
+    ins.add(new InsnNode(Opcodes.I2L));
+    ins.add(new LdcInsnNode(Long.valueOf(0xFFFFFFFFL)));
+    ins.add(new InsnNode(Opcodes.LAND));
+    ins.add(new InsnNode(Opcodes.LOR));
   }
 
   private static int rewrite(String owner, MethodNode method) {

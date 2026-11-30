@@ -91,7 +91,7 @@ final class WireDecoderWorld {
     }
   }
 
-  private static WireDecoder.Decoded decodeSign(DataInputStream in) throws IOException {
+  static WireDecoder.Decoded decodeSign(DataInputStream in) throws IOException {
     int x = in.readInt();
     short y = in.readShort();
     int z = in.readInt();
@@ -126,7 +126,7 @@ final class WireDecoderWorld {
         decompSha, inflated.length);
   }
 
-  private static byte[] inflate(byte[] compressed, int expected) throws IOException {
+  static byte[] inflate(byte[] compressed, int expected) throws IOException {
     Inflater inflater = new Inflater();
     inflater.setInput(compressed);
     ByteArrayOutputStream out = new ByteArrayOutputStream(Math.max(256, expected));
@@ -176,7 +176,7 @@ final class WireDecoderWorld {
     return WireDecoder.Decoded.of("MultiBlockChange", sb.append(']').toString());
   }
 
-  private static WireDecoder.Decoded decodeExplosion(DataInputStream in) throws IOException {
+  static WireDecoder.Decoded decodeExplosion(DataInputStream in) throws IOException {
     double x = in.readDouble(), y = in.readDouble(), z = in.readDouble();
     float radius = in.readFloat();
     int count = in.readInt();

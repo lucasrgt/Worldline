@@ -14,45 +14,60 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Manages a dedicated Beta 1.7.3 server process (either the untouched official server JAR wrapped
- * in {@code WireLauncher} for seeded randomness, or an external {@code --server <exe>} binary).
+ * Manages a dedicated Beta 1.7.3 or Minecraft 1.2.5 server process (either the untouched official
+ * server JAR wrapped in {@code WireLauncher} for seeded randomness, or an external
+ * {@code --server <exe>} binary).
  */
 final class WireServerHandle implements AutoCloseable {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
   private final Path runDir;
   private final int port;
+  private final int stepPort;
   private final List<String> logLines = Collections.synchronizedList(new ArrayList<>());
   private Process process;
 
-  private WireServerHandle(Path runDir, int port) {
+  private WireServerHandle(Path runDir, int port, int stepPort) {
     this.runDir = runDir;
     this.port = port;
+    this.stepPort = stepPort;
   }
 
   static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
-      Path fixtureWorld) throws Exception {
+      Path fixtureWorld, String game, boolean multi, boolean lockstep) throws Exception {
     int port = findFreePort();
-    WireServerHandle handle = new WireServerHandle(runDir, port);
-    handle.prepareDir(fixtureWorld);
-    String cp = classesDir.resolve("server") + java.io.File.pathSeparator + serverJar;
-    List<String> cmd = List.of(
+    int stepPort = lockstep ? findFreePort() : 0;
+    WireServerHandle handle = new WireServerHandle(runDir, port, stepPort);
+    handle.prepareDir(fixtureWorld, game, multi);
+    boolean is125 = "1.2.5".equals(game);
+    String serverClasses = is125 ? "server125" : "server";
+    String mainClass = is125 ? "OfficialWire125ServerMain" : "OfficialWireServerMain";
+    String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator
+        + classesDir.resolve("sync") + java.io.File.pathSeparator + serverJar;
+    List<String> cmd = new ArrayList<>(List.of(
         javaBin(),
         "-Djava.awt.headless=true",
         "-Xms64m", "-Xmx1g",
         "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED",
-        "-cp", classesDir.resolve("launcher").toString(),
-        "WireLauncher", cp, "OfficialWireServerMain");
+        "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+    if (is125) {
+      cmd.add("-Dwire.compat=1.2.5-server");
+    }
+    cmd.addAll(List.of("-cp", classesDir.resolve("launcher").toString(),
+        "WireLauncher", cp, mainClass));
+    if (lockstep) {
+      cmd.add("--step-port");
+      cmd.add(Integer.toString(stepPort));
+    }
     handle.launch(cmd);
     return handle;
   }
 
-  static WireServerHandle startExternal(Path runDir, String serverSpec, Path fixtureWorld)
-      throws Exception {
+  static WireServerHandle startExternal(Path runDir, String serverSpec, Path fixtureWorld,
+      String game, boolean multi) throws Exception {
     int port = findFreePort();
-    WireServerHandle handle = new WireServerHandle(runDir, port);
-    handle.prepareDir(fixtureWorld);
+    WireServerHandle handle = new WireServerHandle(runDir, port, 0);
+    handle.prepareDir(fixtureWorld, game, multi);
     List<String> cmd = parseCommand(serverSpec);
     handle.launch(cmd);
     return handle;
@@ -62,24 +77,39 @@ final class WireServerHandle implements AutoCloseable {
     return port;
   }
 
-  private void prepareDir(Path fixtureWorld) throws IOException {
+  int stepPort() {
+    return stepPort;
+  }
+
+  private void prepareDir(Path fixtureWorld, String game, boolean multi) throws IOException {
     Files.createDirectories(runDir);
     copyTree(fixtureWorld, runDir.resolve("world"));
-    String props = "level-name=world\n"
-        + "level-seed=17320110707\n"
-        + "server-ip=127.0.0.1\n"
-        + "server-port=" + port + "\n"
-        + "online-mode=false\n"
-        + "view-distance=3\n"
-        + "allow-nether=true\n"
-        + "spawn-monsters=false\n"
-        + "spawn-animals=true\n"
-        + "pvp=true\n"
-        + "allow-flight=false\n"
-        + "max-players=20\n"
-        + "white-list=false\n";
-    Files.writeString(runDir.resolve("server.properties"), props, StandardCharsets.UTF_8);
-    Files.writeString(runDir.resolve("ops.txt"), "WirePlayer\n", StandardCharsets.UTF_8);
+    StringBuilder props = new StringBuilder();
+    props.append("level-name=world\n")
+        .append("level-seed=17320110707\n")
+        .append("server-ip=127.0.0.1\n")
+        .append("server-port=").append(port).append('\n')
+        .append("online-mode=false\n")
+        .append("view-distance=3\n")
+        .append("allow-nether=true\n")
+        .append("spawn-monsters=false\n")
+        .append("spawn-animals=true\n")
+        .append("pvp=true\n")
+        .append("allow-flight=false\n")
+        .append("max-players=20\n")
+        .append("white-list=false\n");
+    if ("1.2.5".equals(game)) {
+      props.append("level-type=DEFAULT\n")
+          .append("gamemode=0\n")
+          .append("difficulty=1\n")
+          .append("spawn-npcs=true\n")
+          .append("generate-structures=false\n")
+          .append("motd=Worldline 1.2.5 Wire Oracle\n");
+    }
+    Files.writeString(runDir.resolve("server.properties"), props.toString(),
+        StandardCharsets.UTF_8);
+    String ops = multi ? "WirePlayer1\nWirePlayer2\n" : "WirePlayer\n";
+    Files.writeString(runDir.resolve("ops.txt"), ops, StandardCharsets.UTF_8);
   }
 
   private void launch(List<String> cmd) throws Exception {
@@ -88,6 +118,7 @@ final class WireServerHandle implements AutoCloseable {
         .redirectErrorStream(true);
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
+    pb.environment().remove("XAUTHORITY");
     process = pb.start();
     Thread reader = new Thread(this::pumpLog, "wire-server-log");
     reader.setDaemon(true);
@@ -132,9 +163,11 @@ final class WireServerHandle implements AutoCloseable {
     }
     try {
       if (process.isAlive()) {
-        Writer w = new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8);
-        w.write("stop\n");
-        w.flush();
+        if (stepPort == 0) {
+          Writer w = new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8);
+          w.write("stop\n");
+          w.flush();
+        }
         process.waitFor(20, TimeUnit.SECONDS);
       }
     } catch (Exception ignored) {
