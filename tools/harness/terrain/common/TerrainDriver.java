@@ -4,22 +4,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
- * Shared single-threaded terrain generation driver for both mapped and official twins.
- *
- * <p>Supports two modes:
- * <ul>
- *   <li>Declared load-sequence region mode ({@code origin-halo} and targeted regions), emitting
- *       {@code terrain-trace 1} files over the target grid.</li>
- *   <li>Real server start mode ({@code --real-start}), mirroring {@code MinecraftServer.initWorld}
- *       with no pre-written {@code level.dat}, {@code World.generateSpawnPoint}, and the exact
- *       196-block preload loop across Overworld ({@code dim 0}) and Nether ({@code dim -1}).</li>
- * </ul>
+ * Shared single-threaded terrain generation driver for both mapped and official twins across
+ * Beta 1.7.3 ({@code terrain-trace 1}) and Minecraft 1.2.5 ({@code terrain-trace 2}).
  */
 final class TerrainDriver {
   private static final int PRELOAD_RADIUS = 196;
@@ -33,31 +28,34 @@ final class TerrainDriver {
     TerrainRandom.configure(game);
     if (config.realStart) {
       runRealStart(config, game);
+      game.drainIo();
       return;
     }
-    game.create(config.seed, config.dimension, config.worldDir.toFile());
+    game.create(config.seed, config.dimension, config.worldType, config.worldDir.toFile());
     for (int cx = config.loadMinCx; cx <= config.loadMaxCx; cx++)
       for (int cz = config.loadMinCz; cz <= config.loadMaxCz; cz++)
         game.loadAndLight(cx, cz);
     writeTrace(config, game);
     if (config.emitM111Metrics)
       TerrainM111Metrics.emit(game);
+    game.drainIo();
   }
 
   private static void runRealStart(TerrainConfig config, TerrainGame game) throws Exception {
     game.createRealStart(config.seed, config.worldDir.toFile());
-    int[] walkCounts = {
-        game.loadedChunks(0).size(),
-        game.loadedChunks(1).size()
-    };
-    for (int dimIndex = 0; dimIndex < 2; dimIndex++) {
+    int[] dims = game.realStartDims();
+    int[] walkCounts = new int[dims.length];
+    for (int i = 0; i < dims.length; i++)
+      walkCounts[i] = game.loadedChunks(i).size();
+    for (int dimIndex = 0; dimIndex < dims.length; dimIndex++) {
       int[] spawn = game.spawnPoint(dimIndex);
       for (int dx = -PRELOAD_RADIUS; dx <= PRELOAD_RADIUS; dx += 16)
         for (int dz = -PRELOAD_RADIUS; dz <= PRELOAD_RADIUS; dz += 16)
           game.loadAndLight(dimIndex, (spawn[0] + dx) >> 4, (spawn[2] + dz) >> 4);
     }
-    writeRealStartTrace(config, game, 0, 0, walkCounts[0], config.tracePath);
-    writeRealStartTrace(config, game, 1, -1, walkCounts[1], config.netherTracePath);
+    writeRealStartTrace(config, game, 0, dims[0], walkCounts[0], config.tracePath);
+    if (dims.length > 1 && config.netherTracePath != null)
+      writeRealStartTrace(config, game, 1, dims[1], walkCounts[1], config.netherTracePath);
   }
 
   private static void writeRealStartTrace(TerrainConfig config, TerrainGame game, int dimIndex,
@@ -67,14 +65,27 @@ final class TerrainDriver {
     int maxCx = (spawn[0] + 188) >> 4;
     int minCz = (spawn[2] - PRELOAD_RADIUS) >> 4;
     int maxCz = (spawn[2] + 188) >> 4;
-    List<TerrainGame.ChunkData> chunks = new ArrayList<>(game.loadedChunks(dimIndex));
-    chunks.sort(Comparator.comparingInt((TerrainGame.ChunkData c) -> c.cx)
-        .thenComparingInt(c -> c.cz));
+    List<TerrainGame.ChunkData> chunks = new ArrayList<TerrainGame.ChunkData>(
+        game.loadedChunks(dimIndex));
+    Collections.sort(chunks, new Comparator<TerrainGame.ChunkData>() {
+      @Override
+      public int compare(TerrainGame.ChunkData a, TerrainGame.ChunkData b) {
+        return a.cx != b.cx ? Integer.compare(a.cx, b.cx) : Integer.compare(a.cz, b.cz);
+      }
+    });
     validateRealStartChunks(chunks, minCx, maxCx, minCz, maxCz);
+    boolean is125 = "1.2.5".equals(game.gameId());
     Files.createDirectories(tracePath.toAbsolutePath().getParent());
     try (BufferedWriter out = Files.newBufferedWriter(tracePath, StandardCharsets.UTF_8)) {
-      writeLine(out, "terrain-trace 1");
-      writeLine(out, "mode real-start");
+      if (is125) {
+        writeLine(out, "terrain-trace 2");
+        writeLine(out, "game " + game.gameId());
+        writeLine(out, "mode real-start");
+        writeLine(out, "world_type " + config.worldType);
+      } else {
+        writeLine(out, "terrain-trace 1");
+        writeLine(out, "mode real-start");
+      }
       writeLine(out, "seed " + config.seed);
       writeLine(out, "dimension " + dim);
       writeLine(out, "spawn " + spawn[0] + " " + spawn[1] + " " + spawn[2]);
@@ -83,15 +94,10 @@ final class TerrainDriver {
       writeLine(out, "aux_seeds rand=" + TerrainConfig.RAND_SEED
           + " dist=" + TerrainConfig.DIST_SEED + " math=" + TerrainConfig.MATH_SEED
           + " entity=" + TerrainConfig.ENTITY_SEED + " container=" + TerrainConfig.CONTAINER_SEED);
-      writeLine(out, "jdk " + Runtime.version().feature());
+      writeLine(out, "jdk " + javaFeature());
       writeLine(out, "jar_sha256 " + config.jarSha256);
-      for (TerrainGame.ChunkData chunk : chunks) {
-        validateChunkArrays(chunk, chunk.cx, chunk.cz);
-        String[] biomes = game.biomes(dimIndex, chunk.cx, chunk.cz);
-        TerrainConfig.require(biomes.length == 256,
-            "expected 256 biome entries at " + chunk.cx + "," + chunk.cz);
-        writeChunkLine(out, chunk, biomes);
-      }
+      for (TerrainGame.ChunkData chunk : chunks)
+        writeChunkRecord(out, game, dimIndex, chunk, null);
       writeLine(out, "end " + chunks.size());
     }
     String traceSha = HexDigest.sha256Hex(Files.readAllBytes(tracePath));
@@ -102,7 +108,8 @@ final class TerrainDriver {
 
   private static void validateRealStartChunks(List<TerrainGame.ChunkData> chunks,
       int minCx, int maxCx, int minCz, int maxCz) {
-    Map<Long, TerrainGame.ChunkData> byCoord = new HashMap<>(chunks.size() * 2);
+    Map<Long, TerrainGame.ChunkData> byCoord =
+        new HashMap<Long, TerrainGame.ChunkData>(chunks.size() * 2);
     for (TerrainGame.ChunkData c : chunks) {
       long key = (((long) c.cx) << 32) | (c.cz & 0xFFFFFFFFL);
       TerrainConfig.require(byCoord.put(key, c) == null,
@@ -122,8 +129,17 @@ final class TerrainDriver {
   private static void writeTrace(TerrainConfig config, TerrainGame game) throws Exception {
     Files.createDirectories(config.tracePath.toAbsolutePath().getParent());
     int count = 0;
+    boolean is125 = "1.2.5".equals(game.gameId());
+    Map<String, Integer> biomeCounts = config.biomeSummary
+        ? new TreeMap<String, Integer>() : null;
     try (BufferedWriter out = Files.newBufferedWriter(config.tracePath, StandardCharsets.UTF_8)) {
-      writeLine(out, "terrain-trace 1");
+      if (is125) {
+        writeLine(out, "terrain-trace 2");
+        writeLine(out, "game " + game.gameId());
+        writeLine(out, "world_type " + config.worldType);
+      } else {
+        writeLine(out, "terrain-trace 1");
+      }
       writeLine(out, "seed " + config.seed);
       writeLine(out, "dimension " + config.dimension);
       writeLine(out, "region " + config.minCx + " " + config.maxCx + " "
@@ -133,27 +149,51 @@ final class TerrainDriver {
       writeLine(out, "aux_seeds rand=" + TerrainConfig.RAND_SEED
           + " dist=" + TerrainConfig.DIST_SEED + " math=" + TerrainConfig.MATH_SEED
           + " entity=" + TerrainConfig.ENTITY_SEED + " container=" + TerrainConfig.CONTAINER_SEED);
-      writeLine(out, "jdk " + Runtime.version().feature());
+      writeLine(out, "jdk " + javaFeature());
       writeLine(out, "jar_sha256 " + config.jarSha256);
       for (int cx = config.minCx; cx <= config.maxCx; cx++)
         for (int cz = config.minCz; cz <= config.maxCz; cz++) {
           TerrainGame.ChunkData chunk = game.chunk(cx, cz);
-          validateChunkArrays(chunk, cx, cz);
           TerrainConfig.require(chunk.populated, "target chunk not populated: " + cx + "," + cz);
-          String[] biomes = game.biomes(cx, cz);
-          TerrainConfig.require(biomes.length == 256,
-              "expected 256 biome entries at " + cx + "," + cz);
-          writeChunkLine(out, chunk, biomes);
+          writeChunkRecord(out, game, 0, chunk, biomeCounts);
           count++;
         }
       writeLine(out, "end " + count);
     }
     String traceSha = HexDigest.sha256Hex(Files.readAllBytes(config.tracePath));
     System.out.println("TERRAIN_TRACE_SHA256=" + traceSha);
+    if (biomeCounts != null)
+      System.out.println("BIOME_SUMMARY=" + biomeCounts);
   }
 
-  private static void writeChunkLine(BufferedWriter out, TerrainGame.ChunkData chunk,
-      String[] biomes) throws Exception {
+  private static void writeChunkRecord(BufferedWriter out, TerrainGame game, int dimIndex,
+      TerrainGame.ChunkData chunk, Map<String, Integer> biomeCounts) throws Exception {
+    if (chunk.anvil) {
+      validateAnvilChunk(chunk);
+      byte[] expectedBiomes = game.biomeIds(dimIndex, chunk.cx, chunk.cz);
+      TerrainConfig.require(Arrays.equals(chunk.biomeBytes, expectedBiomes),
+          "chunk Biomes array diverged from WorldChunkManager at " + chunk.cx + "," + chunk.cz);
+      if (biomeCounts != null)
+        tallyBiomes(game, chunk.biomeBytes, biomeCounts);
+      StringBuilder line = new StringBuilder();
+      line.append(chunk.cx).append(' ').append(chunk.cz)
+          .append(" sections=").append(String.format("%04x", Integer.valueOf(chunk.sectionMask)))
+          .append(" blocks=").append(HexDigest.sha256Hex(chunk.blocks));
+      if (chunk.add != null)
+        line.append(" add=").append(HexDigest.sha256Hex(chunk.add));
+      line.append(" meta=").append(HexDigest.sha256Hex(chunk.meta))
+          .append(" skylight=").append(HexDigest.sha256Hex(chunk.skylight))
+          .append(" blocklight=").append(HexDigest.sha256Hex(chunk.blocklight))
+          .append(" height=").append(HexDigest.sha256Hex(chunk.height))
+          .append(" biomes=").append(HexDigest.sha256Hex(chunk.biomeBytes))
+          .append(" populated=").append(chunk.populated ? 1 : 0);
+      writeLine(out, line.toString());
+      return;
+    }
+    validateLegacyChunk(chunk);
+    String[] biomes = game.biomes(dimIndex, chunk.cx, chunk.cz);
+    TerrainConfig.require(biomes.length == 256,
+        "expected 256 biome entries at " + chunk.cx + "," + chunk.cz);
     writeLine(out, chunk.cx + " " + chunk.cz
         + " blocks=" + HexDigest.sha256Hex(chunk.blocks)
         + " meta=" + HexDigest.sha256Hex(chunk.meta)
@@ -164,12 +204,26 @@ final class TerrainDriver {
         + " populated=" + (chunk.populated ? 1 : 0));
   }
 
-  private static void validateChunkArrays(TerrainGame.ChunkData chunk, int cx, int cz) {
-    TerrainConfig.require(chunk.cx == cx && chunk.cz == cz,
-        "chunk coordinates drifted: expected " + cx + "," + cz);
-    TerrainConfig.require(chunk.blocks.length == 32768 && chunk.meta.length == 16384
-        && chunk.skylight.length == 16384 && chunk.blocklight.length == 16384
-        && chunk.height.length == 256, "unexpected chunk array lengths at " + cx + "," + cz);
+  private static void tallyBiomes(TerrainGame game, byte[] ids, Map<String, Integer> counts) {
+    for (int i = 0; i < ids.length; i++) {
+      String name = game.biomeNameForId(ids[i] & 0xFF);
+      Integer prev = counts.get(name);
+      counts.put(name, Integer.valueOf(prev == null ? 1 : prev.intValue() + 1));
+    }
+  }
+
+  private static void validateLegacyChunk(TerrainGame.ChunkData c) {
+    TerrainConfig.require(c.blocks.length == 32768 && c.meta.length == 16384
+        && c.skylight.length == 16384 && c.blocklight.length == 16384
+        && c.height.length == 256, "unexpected b1.7.3 chunk array lengths at " + c.cx + "," + c.cz);
+  }
+
+  private static void validateAnvilChunk(TerrainGame.ChunkData c) {
+    TerrainConfig.require(c.blocks.length == 65536 && (c.add == null || c.add.length == 32768)
+        && c.meta.length == 32768 && c.skylight.length == 32768
+        && c.blocklight.length == 32768 && c.height.length == 1024
+        && c.biomeBytes != null && c.biomeBytes.length == 256,
+        "unexpected Anvil chunk array lengths at " + c.cx + "," + c.cz);
   }
 
   private static String hashBiomes(String[] biomes) {
@@ -180,6 +234,13 @@ final class TerrainDriver {
       digest.update((byte) '\n');
     }
     return HexDigest.hex(digest.digest());
+  }
+
+  private static int javaFeature() {
+    String spec = System.getProperty("java.specification.version", "0");
+    if (spec.startsWith("1."))
+      return Integer.parseInt(spec.substring(2));
+    return Integer.parseInt(spec);
   }
 
   private static void writeLine(BufferedWriter out, String line) throws Exception {

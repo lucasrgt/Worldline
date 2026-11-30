@@ -14,7 +14,14 @@ final class OfficialTerrainGame implements TerrainGame {
   private dp[] worlds;
 
   @Override
-  public void create(long seed, int dimension, File directory) {
+  public String gameId() {
+    return "b1.7.3";
+  }
+
+  @Override
+  public void create(long seed, int dimension, String worldType, File directory) {
+    TerrainConfig.require("DEFAULT".equalsIgnoreCase(worldType),
+        "Beta 1.7.3 supports only DEFAULT world type: " + worldType);
     MinecraftServer server = new MinecraftServer();
     server.d = new ky(new File(directory, "server.properties")); // propertyManagerObj
     server.m = false; // spawnPeacefulMobs
@@ -63,6 +70,11 @@ final class OfficialTerrainGame implements TerrainGame {
   }
 
   @Override
+  public int[] realStartDims() {
+    return new int[] {0, -1};
+  }
+
+  @Override
   public void loadAndLight(int cx, int cz) {
     loadAndLightWorld(world, cx, cz);
   }
@@ -92,7 +104,7 @@ final class OfficialTerrainGame implements TerrainGame {
   @Override
   public List<ChunkData> loadedChunks(int dimIndex) {
     List<?> raw = (List<?>) TerrainReflect.readField(worlds[dimIndex].C, he.class, "g");
-    List<ChunkData> result = new ArrayList<>(raw.size());
+    List<ChunkData> result = new ArrayList<ChunkData>(raw.size());
     for (Object entry : raw)
       result.add(toChunkData((hi) entry));
     return result;
@@ -121,8 +133,22 @@ final class OfficialTerrainGame implements TerrainGame {
   }
 
   @Override
+  public byte[] biomeIds(int dimIndex, int cx, int cz) {
+    throw new UnsupportedOperationException("b1.7.3 uses string biomes");
+  }
+
+  @Override
+  public String biomeNameForId(int id) {
+    throw new UnsupportedOperationException("b1.7.3 uses string biomes");
+  }
+
+  @Override
+  public void drainIo() {
+  }
+
+  @Override
   public Map<String, String> randomRoles() {
-    Map<String, String> roles = new HashMap<>();
+    Map<String, String> roles = new HashMap<String, String>();
     roles.put("dj", "world"); // World
     roles.put("lq", "entity"); // Entity
     roles.put("e", "block"); // BlockChest

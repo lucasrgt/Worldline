@@ -25,7 +25,14 @@ final class MappedTerrainGame implements TerrainGame {
   private WorldServer[] worlds;
 
   @Override
-  public void create(long seed, int dimension, File directory) {
+  public String gameId() {
+    return "b1.7.3";
+  }
+
+  @Override
+  public void create(long seed, int dimension, String worldType, File directory) {
+    TerrainConfig.require("DEFAULT".equalsIgnoreCase(worldType),
+        "Beta 1.7.3 supports only DEFAULT world type: " + worldType);
     MinecraftServer server = new MinecraftServer();
     server.propertyManagerObj = new PropertyManager(new File(directory, "server.properties"));
     server.spawnPeacefulMobs = false;
@@ -75,6 +82,11 @@ final class MappedTerrainGame implements TerrainGame {
   }
 
   @Override
+  public int[] realStartDims() {
+    return new int[] {0, -1};
+  }
+
+  @Override
   public void loadAndLight(int cx, int cz) {
     loadAndLightWorld(world, cx, cz);
   }
@@ -105,7 +117,7 @@ final class MappedTerrainGame implements TerrainGame {
   public List<ChunkData> loadedChunks(int dimIndex) {
     List<?> raw = (List<?>) TerrainReflect.readField(
         worlds[dimIndex].chunkProviderServer, ChunkProviderServer.class, "field_727_f");
-    List<ChunkData> result = new ArrayList<>(raw.size());
+    List<ChunkData> result = new ArrayList<ChunkData>(raw.size());
     for (Object entry : raw)
       result.add(toChunkData((Chunk) entry));
     return result;
@@ -136,8 +148,22 @@ final class MappedTerrainGame implements TerrainGame {
   }
 
   @Override
+  public byte[] biomeIds(int dimIndex, int cx, int cz) {
+    throw new UnsupportedOperationException("b1.7.3 uses string biomes");
+  }
+
+  @Override
+  public String biomeNameForId(int id) {
+    throw new UnsupportedOperationException("b1.7.3 uses string biomes");
+  }
+
+  @Override
+  public void drainIo() {
+  }
+
+  @Override
   public Map<String, String> randomRoles() {
-    Map<String, String> roles = new HashMap<>();
+    Map<String, String> roles = new HashMap<String, String>();
     roles.put("net/minecraft/src/World", "world");
     roles.put("net/minecraft/src/Entity", "entity");
     roles.put("net/minecraft/src/BlockChest", "block");
