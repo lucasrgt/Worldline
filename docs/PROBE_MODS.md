@@ -76,6 +76,10 @@ java -Xmx512m mods/probes/modloader/BuildModLoaderProbe.java \
 # StationAPI universal probe (pinned Gradle 9.5.1 + Loom 1.17.20 + Babric 1.17.4)
 java -Xmx512m mods/probes/stationapi/BuildStationApiProbe.java \
   --out .worldline/probes/build1 --verify-reproducible
+
+# Ornithe server probe (pinned official server JAR + Calamus gen2 + Fabric Loader 0.19.3 + Mixin)
+java -Xmx1g mods/probes/ornithe/BuildOrnitheProbe.java \
+  --out .worldline/probes/build1 --verify-reproducible
 ```
 
 ### Verified Probe Build Hashes (Clean Rebuilds + Cross-Timezone)
@@ -89,6 +93,7 @@ SHA-256:
 | `worldline-probe-modloader-server.jar` | Java 8 (52) | `6586` | `d45c274f4e00133c963e09587cbaa07defba9bfaf0d5e91a156bd4a45094154e` |
 | `worldline-probe-modloader-client.jar` | Java 8 (52) | `6597` | `41a718f5427d77bdddf87647b7ac35780da096708be05f352ac3bf63719b0010` |
 | `worldline-probe-stationapi-1.0.0.jar` | Java 17 (61) | `10720` | `811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a` |
+| `worldline-probe-ornithe-1.0.0.jar` | Java 17 (61) | `14835` | `3a73ac00e76a1e26acf3d5f3b23b0902e304d2e8cdff71e2e66879501cc5ea53` |
 
 ## 3. Artifact Descriptor Schema & Catalog
 
@@ -117,6 +122,7 @@ Descriptors live under `artifacts/loaders/*.properties` and
 | `babric-intermediary-b1.7.3.properties` | `babric` | `universal` | `44953` | `c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15` | `false` |
 | `babric-loom-extension-1.17.4.properties` | `babric` | `toolchain` | `18666` | `70b5602c088314c5dbe7839f5f3d882bbb2e20a31ca1bf685cee89445ba74b85` | `false` |
 | `fabric-loader-0.19.3.properties` | `fabric-loader` | `universal` | `1976502` | `73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958` | `false` |
+| `calamus-intermediary-gen2-b1.7.3.properties` | `ornithe` | `universal` | `60180` | `534b5afd5e53f1cfb9cdd40265eccd18915b959cbb4495271b6243553a9c3dd7` | `false` |
 | `biny-b1.7.3-e1fe071.properties` | `babric` | `toolchain` | `78819` | `4994f0160fe15dbcaf6a72d4d3ff7ab0f746e716dffd3c05b6e23655542f033d` | `false` |
 
 Additional resolved Gradle build tooling hashes verified in `~/.gradle/caches/`
@@ -132,6 +138,7 @@ and `local/toolchains/`:
 | `worldline-probe-modloader-server.properties` | `modloadermp` | `server` | `6586` | `d45c274f4e00133c963e09587cbaa07defba9bfaf0d5e91a156bd4a45094154e` | `true` |
 | `worldline-probe-modloader-client.properties` | `modloadermp` | `client` | `6597` | `41a718f5427d77bdddf87647b7ac35780da096708be05f352ac3bf63719b0010` | `true` |
 | `worldline-probe-stationapi.properties` | `stationapi` | `universal` | `10720` | `811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a` | `true` |
+| `worldline-probe-ornithe.properties` | `ornithe` | `server` | `14835` | `3a73ac00e76a1e26acf3d5f3b23b0902e304d2e8cdff71e2e66879501cc5ea53` | `true` |
 
 ## 4. Fail-Closed Verification (`VerifyArtifacts.java`)
 
