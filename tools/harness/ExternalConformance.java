@@ -30,11 +30,12 @@ public final class ExternalConformance {
       if (arguments.length == 1 && arguments[0].startsWith("--qualify=")) {
         if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null)
           throw new IllegalStateException("--qualify runs the official JAR; unset WORLDLINE_EXTERNAL_SERVER");
-        if (!arguments[0].equals("--qualify=m2")) throw new IllegalArgumentException("only m2 is qualifiable here");
+        if (!arguments[0].equals("--qualify=vanilla/protocol"))
+          throw new IllegalArgumentException("only the vanilla protocol domain is qualifiable here");
         System.exit(new ExternalConformance().qualify());
       }
       if (arguments.length != 1)
-        throw new IllegalArgumentException("usage: ExternalConformance <smoke-id|server|--qualify=m2>");
+        throw new IllegalArgumentException("usage: ExternalConformance <smoke-id|server|--qualify=vanilla/protocol>");
       String server = System.getenv("WORLDLINE_EXTERNAL_SERVER");
       if (server == null || server.isEmpty() || !Files.isExecutable(Path.of(server)))
         throw new IllegalStateException("WORLDLINE_EXTERNAL_SERVER must name an executable");
@@ -72,12 +73,12 @@ public final class ExternalConformance {
   }
 
   /**
-   * Replays the M2 suite against the official server JAR and writes one receipt for it. Rows come
-   * from {@code evidence/m2-server-suite/suite.tsv}; {@code WORLDLINE_QUALIFY_ONLY} (a regex over
+   * Replays the protocol suite against the official server JAR and writes one receipt for it. Rows come
+   * from {@code evidence/b1.7.3/vanilla/protocol/suite.tsv}; {@code WORLDLINE_QUALIFY_ONLY} (a regex over
    * smoke IDs) runs a representative subset, which the receipt records as such.
    */
   private int qualify() throws Exception {
-    Path suite = root.resolve("evidence/m2-server-suite/suite.tsv");
+    Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
     String only = System.getenv().getOrDefault("WORLDLINE_QUALIFY_ONLY", ".*");
     List<String> ids = new ArrayList<>();
     int rows = 0;
@@ -95,16 +96,16 @@ public final class ExternalConformance {
     int exit = execute(String.join(",", ids));
     String report = Files.readString(out.resolve("report.tsv"), StandardCharsets.UTF_8);
     long passed = report.lines().filter(line -> line.contains("\tPASS\t")).count();
-    List<String> receipt = List.of("schema=1", "milestone=m2",
+    List<String> receipt = List.of("schema=1", "game=b1.7.3", "variant=vanilla", "domain=protocol",
         "suite.sha256=" + HexDigest.sha256Hex(Files.readAllBytes(suite)),
         "official.server.sha256=" + HexDigest.sha256Hex(Files.readAllBytes(root.resolve(
             "local/artifacts/minecraft-b1.7.3-server.jar"))),
         "jdk=" + System.getProperty("java.runtime.version"), "rows=" + rows,
         "replayed=" + ids.size(), "passed=" + passed, "failed=" + (ids.size() - passed),
         "subset=" + (only.equals(".*") ? "none" : only), "commit=" + commit);
-    Files.write(root.resolve("evidence/m2-server-suite/receipt.properties"), receipt,
+    Files.write(root.resolve("evidence/b1.7.3/vanilla/protocol/receipt.properties"), receipt,
         StandardCharsets.UTF_8);
-    System.out.println("m2 receipt: " + passed + "/" + ids.size() + " replayed rows match");
+    System.out.println("protocol receipt: " + passed + "/" + ids.size() + " replayed rows match");
     return exit;
   }
 

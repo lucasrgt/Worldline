@@ -76,18 +76,23 @@ public final class Gate {
 
     private static void validate(String[] arguments) {
         boolean valid = arguments.length == 0 || Arrays.equals(arguments, new String[] {"--runtime"})
-                || arguments.length == 2 && directTool(arguments) != null;
+                || directTool(arguments) != null;
         if (!valid) throw new IllegalArgumentException("usage: java tools/harness/Gate.java [--runtime"
-                + " | --qualify MILESTONE | --server-lockstep NAME | --external-conformance SELECTOR]");
-        if (arguments.length == 2 && !arguments[1].matches("[a-z0-9]+(?:-[a-z0-9]+)*"))
-            throw new IllegalArgumentException("invalid selector: " + arguments[1]);
+                + " | --qualify DOMAIN [--variant ID] | --server-lockstep NAME"
+                + " | --external-conformance SELECTOR]");
+        for (int index = 1; index < arguments.length; index += 2)
+            if (!arguments[index].matches("[a-z0-9.]+(?:[-+][a-z0-9.]+)*"))
+                throw new IllegalArgumentException("invalid selector: " + arguments[index]);
     }
 
     private static DirectTool directTool(String[] arguments) {
-        if (arguments.length != 2) return null;
+        boolean variant = arguments.length == 4 && "--qualify".equals(arguments[0])
+                && "--variant".equals(arguments[2]);
+        if (arguments.length != 2 && !variant) return null;
         return switch (arguments[0]) {
             case "--external-conformance" -> new DirectTool("ExternalConformance", arguments[1], 14400);
-            case "--qualify" -> new DirectTool("ExternalConformance", "--qualify=" + arguments[1], 14400);
+            case "--qualify" -> new DirectTool("ExternalConformance",
+                    "--qualify=" + (variant ? arguments[3] : "vanilla") + "/" + arguments[1], 14400);
             case "--server-lockstep" -> new DirectTool("ServerLockstep", arguments[1], 14400);
             default -> null; };
     }

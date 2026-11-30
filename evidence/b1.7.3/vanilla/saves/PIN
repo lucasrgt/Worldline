@@ -1,12 +1,13 @@
 schema=2
-milestone=m3
+game=b1.7.3
+domain=saves
 official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
 official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 mapped.twin=retromcp-b1.7.3
 jdk=temurin-21.0.12+8
 variant=vanilla
-evidence.sha256=da7024010b87f0f55b977039f849757a0de89d049a1716d7a583433bd122e0bc
-inputs=controlled-client-tick movement trace
+evidence.sha256=ad4b4ed7d4d5e64b7cbc804c47fe407f882b8c45bff26505b96531d94dbbd0b1
+inputs=save scenarios (tools/harness/saves/evidence)
 twins=official,mapped
 divergence=0
-qualified.commit=60e35df8b
+qualified.commit=d0ebbe387

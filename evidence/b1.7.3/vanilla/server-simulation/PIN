@@ -1,12 +1,13 @@
 schema=2
-milestone=m1
+game=b1.7.3
+domain=server-simulation
 official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
 official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 mapped.twin=retromcp-b1.7.3
 jdk=temurin-21.0.12+8
 variant=vanilla
 evidence.sha256=1627c18219bf6374d249ca1691ac301246efc311214aeb0e3e0e5cd90f01c49f
-inputs=lockstep scripts m1-world,m2-inputs
+inputs=lockstep cases world-only (m1-world), generated-inputs (m2-inputs)
 twins=official,mapped
 divergence=0
 # JaCoCo over the official server JAR, best script (m2-inputs); see docs/SERVER_LOCKSTEP.md.

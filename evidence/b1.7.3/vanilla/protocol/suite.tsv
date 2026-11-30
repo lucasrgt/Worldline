@@ -1,5 +1,5 @@
-# M2 dedicated-server suite: the frozen official signal and signature of every server smoke.
-# Derived from smokes/<id>/smoke.properties without rerunning; --qualify m2 replays the rows.
+# Protocol suite (b1.7.3, vanilla): the frozen official signal and signature of every server smoke.
+# Derived from smokes/<id>/smoke.properties without rerunning; --qualify protocol replays the rows.
 smoke	runner	signature	signal
 b173-bed-subsystem-conformance-cycle	Run	9fafcdf57291cb7dd2660a1468035f2d9f40f9b73f599889db777f4600b4a740	family=bed-subsystem,subject=26,claims=7,domain=foot0..3+head8..15,break=both-removed,drop=foot355x1+head-none,collision=full-x-9/16,light=0:0,ticks=scheduled-F+callback-stable,neighbors=paired-stable+orphans-cleaned,oracle=MATCH
 b173-bedrock-subsystem-conformance-cycle	Run	92c66dfc942102809b5319da6632cb9dd22f382c12dd1db9d7472e2b5bac2e34	family=bedrock-subsystem,subject=7,claims=9,domain=7:0,item-placement=7x1>0,break=strength-0+stable,drop=none,persistence=chunk-nbt,collision=full,light=255:0,ticks=scheduled-F+callback-stable,neighbors=stable,oracle=MATCH
