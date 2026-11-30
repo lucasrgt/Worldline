@@ -20,7 +20,7 @@ import java.util.zip.ZipInputStream;
  * <pre>
  * java tools/harness/saves/SavesOracle.java verify
  * java tools/harness/saves/SavesOracle.java freeze
- * java tools/harness/saves/SavesOracle.java fresh-world|scripted-world|roundtrip-reload|...
+ * java tools/harness/saves/SavesOracle.java fresh-world|fresh-world-stop|scripted-world|...
  * </pre>
  */
 public final class SavesOracle {
@@ -53,6 +53,7 @@ public final class SavesOracle {
     Path classes = build(mappedBin, officialJar);
     List<String> runnerCmd = List.of(
         javaTool("java"),
+        "-Xmx1g",
         "-Djava.awt.headless=true",
         "-cp", classes.resolve("inspector").toString(),
         "SavesRunner",
@@ -61,7 +62,9 @@ public final class SavesOracle {
         classes.toString(),
         officialJar.toString(),
         command);
-    Process process = new ProcessBuilder(runnerCmd).directory(root.toFile()).inheritIO().start();
+    ProcessBuilder builder = new ProcessBuilder(runnerCmd).directory(root.toFile()).inheritIO();
+    stripDisplay(builder);
+    Process process = builder.start();
     if (!process.waitFor(900, TimeUnit.SECONDS)) {
       process.destroyForcibly();
       throw new IllegalStateException("SavesRunner timed out");
@@ -91,7 +94,7 @@ public final class SavesOracle {
       throws Exception {
     Files.createDirectories(output);
     List<String> command = new ArrayList<>(List.of(
-        javaTool("javac"), "-encoding", "UTF-8", "-Xlint:all", "-Werror",
+        javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8", "-Xlint:all", "-Werror",
         "-d", output.toString()));
     if (internalAsm) {
       command.addAll(List.of(
@@ -104,7 +107,9 @@ public final class SavesOracle {
       }
     }
     sources.forEach(source -> command.add(source.toString()));
-    Process process = new ProcessBuilder(command).directory(root.toFile()).inheritIO().start();
+    ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
+    stripDisplay(builder);
+    Process process = builder.start();
     if (!process.waitFor(180, TimeUnit.SECONDS)) {
       process.destroyForcibly();
       throw new IllegalStateException("javac timed out for " + output);
@@ -163,6 +168,11 @@ public final class SavesOracle {
       }
     }
     Files.deleteIfExists(target);
+  }
+
+  private static void stripDisplay(ProcessBuilder builder) {
+    builder.environment().remove("DISPLAY");
+    builder.environment().remove("WAYLAND_DISPLAY");
   }
 
   private static String javaTool(String name) {

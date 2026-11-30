@@ -1,9 +1,11 @@
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Random;
 
 /**
- * Reflection helpers for the save-oracle driver: reseeds the JVM-wide {@code Math.random()}
- * generator and allocates packet-sink NetServerHandler subclasses without opening sockets.
+ * Reflection helpers for the save-oracle driver: reseeds {@code Math.random()}, allocates
+ * socketless network sinks, writes private server fields, and invokes private MinecraftServer
+ * lifecycle methods (doTick, stopServer).
  */
 final class SavesSeeds {
   private SavesSeeds() {
@@ -38,13 +40,23 @@ final class SavesSeeds {
     }
   }
 
-  static void writeInt(Object target, Class<?> owner, String name, int value) {
+  static void writeObject(Object target, Class<?> owner, String name, Object value) {
     try {
       Field field = owner.getDeclaredField(name);
       field.setAccessible(true);
-      field.setInt(target, value);
+      field.set(target, value);
     } catch (ReflectiveOperationException error) {
-      throw new IllegalStateException("cannot write int field " + name, error);
+      throw new IllegalStateException("cannot write field " + name, error);
+    }
+  }
+
+  static void invokeNoArg(Object target, Class<?> owner, String name) {
+    try {
+      Method method = owner.getDeclaredMethod(name);
+      method.setAccessible(true);
+      method.invoke(target);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot invoke " + owner.getName() + "." + name, error);
     }
   }
 }
