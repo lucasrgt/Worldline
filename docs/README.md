@@ -27,6 +27,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Mod scan](MOD_SCAN.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
 - [Probe mods](PROBE_MODS.md): first-party ModLoader and StationAPI probe mods and loader descriptors
 - [Rendering oracle](RENDER_ORACLE.md): `render-scene 1`, frame hashes and tolerance statistics
+- [StationAPI headless client](STATIONAPI_HEADLESS.md): windowless Mesa EGL client boot and inline resource and tag reloads
 
 The last three move into `reference/` once their owners' open branches land.
 
