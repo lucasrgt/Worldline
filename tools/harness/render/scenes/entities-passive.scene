@@ -1,0 +1,32 @@
+render-scene 1
+name entities-passive
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.4 -1.5 0.0 16.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Stage and open-top sunken water pool for clear squid visibility
+fill -7 63 2 7 63 10 43 0
+fill -2 61 6 2 63 9 4 0
+fill -1 62 7 1 63 8 9 0
+
+# All 6 passive/neutral Beta 1.7.3 mobs
+mob Pig -4.5 64.0 4.5 160.0 saddle=1
+mob Sheep -2.4 64.0 4.2 170.0 color=14
+mob Cow -0.4 64.0 4.1 178.0
+mob Chicken 2.3 64.0 4.2 -165.0
+mob Wolf 4.2 64.0 4.6 -150.0 tamed=1
+mob Squid 0.6 63.9 7.5 180.0
+mob Sheep 4.8 64.0 7.2 -140.0 color=0
+mob Pig -4.8 64.0 7.2 145.0

@@ -1,0 +1,18 @@
+render-scene 1
+name terrain-day-fancy
+world overworld
+seed 17320110707
+preload 6
+camera -64.5 ~11.0 128.5 -140.0 16.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 1500
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+health 20
+air 300
+held 0
+hotbar 0 278 1 0

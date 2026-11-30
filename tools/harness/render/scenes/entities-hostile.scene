@@ -1,0 +1,29 @@
+render-scene 1
+name entities-hostile
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.8 -3.0 0.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Stone courtyard stage
+fill -9 63 1 9 63 14 4 0
+
+# All 7 hostile & Nether Beta 1.7.3 mobs
+mob Zombie -5.5 64.0 4.5 160.0
+mob Skeleton -3.5 64.0 4.2 170.0
+mob Spider -1.2 64.0 4.4 175.0
+mob Creeper 1.2 64.0 4.2 -175.0
+mob Slime 3.4 64.0 4.4 -165.0 size=2
+mob PigZombie 5.5 64.0 4.5 -155.0
+mob Ghast 0.5 66.2 12.2 180.0

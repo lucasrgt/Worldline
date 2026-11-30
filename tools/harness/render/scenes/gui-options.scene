@@ -1,0 +1,8 @@
+render-scene 1
+name gui-options
+world none
+graphics fancy
+gui-scale 2
+partial-ticks 0.0
+ticks 1
+screen options
