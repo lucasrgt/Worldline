@@ -79,8 +79,12 @@ public final class RenderSceneParser {
       case "boat" -> parseBoat(scene, parts, file, lineNo);
       case "arrow" -> parseArrow(scene, parts, file, lineNo);
       case "painting" -> parsePainting(scene, parts, file, lineNo);
-      default -> throw new IllegalArgumentException(
-          file + ":" + lineNo + ": unknown directive: " + key);
+      default -> {
+        if (!RenderSceneExtras.parse(scene, key, parts, line, file, lineNo)) {
+          throw new IllegalArgumentException(
+              file + ":" + lineNo + ": unknown directive: " + key);
+        }
+      }
     }
   }
 
