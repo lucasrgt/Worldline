@@ -68,16 +68,14 @@ final class OfficialLockstepForge125 {
     gp overworld = new gp(server, save, level, 0, settings);
     dims.clear();
     dims.addAll(orderedDimensions(loader));
-    @SuppressWarnings("unchecked")
-    Map<Integer, long[]> tickTimes = (Map<Integer, long[]>) LockstepSeeds.read(
-        server, MinecraftServer.class, "worldTickTimes");
+    Object tickTimes = LockstepSeeds.read(server, MinecraftServer.class, "worldTickTimes");
     for (int dim : dims) {
       gp value = dim == 0 ? overworld : new hy(server, save, level, dim, settings, overworld);
       value.a(new gk(server, value));
       value.q = difficulty;
       value.a(monsters, server.o);
       value.s().d(gameType);
-      tickTimes.put(Integer.valueOf(dim), new long[100]);
+      putEntry(tickTimes, Integer.valueOf(dim), new long[100]);
       LockstepSeeds.write(value, ge.class, "I",
           new LinkedHashSet<>((TreeSet<?>) LockstepSeeds.read(value, ge.class, "H")));
       fj info = value.s();
@@ -152,6 +150,14 @@ final class OfficialLockstepForge125 {
       }
     } catch (ReflectiveOperationException error) {
       throw new IllegalStateException("stabilizing Forge minecart maps failed", error);
+    }
+  }
+
+  private static void putEntry(Object map, Object key, Object value) {
+    try {
+      Map.class.getMethod("put", Object.class, Object.class).invoke(map, key, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("Map.put failed", error);
     }
   }
 
