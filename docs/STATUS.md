@@ -8,7 +8,7 @@ since: 2.0
 # Status
 
 Game `b1.7.3`. The `vanilla` variant has evidence in every domain below; two ModLoaderMP
-variants have `server-simulation` evidence.
+variants and two StationAPI variants have `server-simulation` evidence.
 
 | Domain | Covered | Coverage | Twins | Missing | Consumers |
 | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,8 @@ variants have `server-simulation` evidence.
 | StationAPI | `m620-stationapi-testkit-driver` and `b173-stationapi-world-controls-cycle` refrozen on the first-party probe mod (`mods/probes/stationapi`), running headless on Mesa EGL surfaceless with inline resource/tag reloads |
 | `modloadermp` | `server-simulation`, loader-neutral: the nine vanilla cases on the ModLoaderMP server overlay, official twin twice (JDK 21, ModLoader's Java 8 reflection emulated in the agent). Two cases equal vanilla; four differ only by ModLoaderMP's 0xE6 mod-check packet at login; three diverge in the tick of `/time set` (the overlay's `ConsoleCommandHandler` does not shift scheduled ticks). All listed in the PIN |
 | `modloadermp+probe` | `server-simulation`, native era: the first-party ModLoaderMP probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, tile entity, entity, item, recipe and 0xE6 packets; official twin twice. Mod-class coverage is not measured |
-| StationAPI on the server | No `server-simulation` evidence yet: needs a Knot launch and an intermediary-name (biny) twin |
+| `stationapi` | `server-simulation`, loader-neutral: the nine vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Two cases equal vanilla, the others differ as its PIN lists (one more login packet, the sky world StationAPI adds, a crafting divergence) |
+| `stationapi+probe` | `server-simulation`, native era: the first-party StationAPI probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, block entity, entity, item and 0xFE messages |
 | ModLoader client, Forge | TestKit providers exist; no variant evidence yet |
 
 ## Known gaps outside the domains

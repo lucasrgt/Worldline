@@ -23,8 +23,12 @@ final class OfficialLockstepRegistry implements LockstepNbt.Access {
       if (item != null && item.bf >= 256)
         sink.entry("item", item.bf, strip(item.a(), "item."), item.getClass()); // shiftedIndex, getItemName
     Map<?, ?> names = (Map<?, ?>) LockstepSeeds.read(null, ga.class, "b"); // classToStringMapping
-    for (Map.Entry<?, ?> entry : ((Map<?, ?>) LockstepSeeds.read(null, ga.class, "d")).entrySet()) // classToIDMapping
+    Map<?, ?> ids = (Map<?, ?>) LockstepSeeds.read(null, ga.class, "d"); // classToIDMapping
+    for (Map.Entry<?, ?> entry : ids.entrySet())
       sink.entry("entity", (Integer) entry.getValue(), (String) names.get(entry.getKey()), (Class<?>) entry.getKey());
+    for (Map.Entry<?, ?> entry : names.entrySet()) // a loader's entity with a name and no number (StationAPI)
+      if (!ids.containsKey(entry.getKey()))
+        sink.entry("entity", -1, (String) entry.getValue(), (Class<?>) entry.getKey());
     for (Map.Entry<?, ?> entry : ((Map<?, ?>) LockstepSeeds.read(null, jh.class, "b")).entrySet()) // classToNameMap
       sink.entry("tile", -1, (String) entry.getValue(), (Class<?>) entry.getKey());
   }

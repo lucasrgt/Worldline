@@ -76,7 +76,8 @@ final class EvidencePin {
     }
 
     /**
-     * Schema 3 binds the exact loader and mod set: {@code loader.N} and {@code mod.N} are
+     * Schema 3 binds the exact loader and mod set: {@code loader.N}, {@code library.N} (a runtime
+     * library of a Knot launch) and {@code mod.N} are
      * {@code id@sha256} of descriptors under artifacts/loaders and artifacts/mods, plus the
      * configuration hash and a claim of {@code loader-neutral} or {@code native-era}.
      */
@@ -86,10 +87,10 @@ final class EvidencePin {
         require(List.of("loader-neutral", "native-era").contains(pin.getProperty("claim")),
                 path + " claim must be loader-neutral or native-era");
         require(pin.getProperty("mod.config.sha256").matches(HEX), path + " mod.config.sha256 is malformed");
-        for (String kind : List.of("loader", "mod"))
+        for (String kind : List.of("loader", "library", "mod"))
             for (int index = 1; pin.containsKey(kind + "." + index); index++) {
                 String[] part = pin.getProperty(kind + "." + index).split("@");
-                Path descriptor = root.resolve(kind.equals("loader") ? "artifacts/loaders" : "artifacts/mods")
+                Path descriptor = root.resolve(kind.equals("mod") ? "artifacts/mods" : "artifacts/loaders")
                         .resolve(part[0] + ".properties");
                 require(part.length == 2 && Files.isRegularFile(descriptor)
                         && part[1].equals(load(descriptor).getProperty("expected.sha256")),

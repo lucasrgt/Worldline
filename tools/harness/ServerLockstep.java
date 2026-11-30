@@ -137,7 +137,9 @@ public final class ServerLockstep {
    */
   String agree(Path classes, Path script, ServerLockstepVariant variant) throws Exception {
     String name = (variant == null ? "" : variant.id + "-") + stem(script);
-    String[] twins = variant == null ? TWINS : new String[] {"official"};
+    String[] twins = variant == null ? TWINS : new String[] {variant.twin()};
+    if (variant != null && variant.launch.equals("knot"))
+      ServerLockstepKnot.prepare(root, classes, variant, officialJar());
     require(variant == null || !ServerLockstepCoverage.enabled(), "coverage measures vanilla runs only");
     int batch = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PROCESSES", "2"));
     require(batch >= 1 && batch <= 4, "WORLDLINE_LOCKSTEP_PROCESSES must be 1..4");
@@ -183,7 +185,7 @@ public final class ServerLockstep {
 
   private static void finish(List<Process> processes, List<Path> traces, int index) throws Exception {
     Process process = processes.get(index);
-    if (!process.waitFor(900, TimeUnit.SECONDS)) {
+    if (!process.waitFor(3600, TimeUnit.SECONDS)) { // a Knot twin rebuilds flattened chunks: slower
       processes.forEach(Process::destroyForcibly);
       throw new IllegalStateException("lockstep twin timed out: " + traces.get(index));
     }
@@ -196,6 +198,11 @@ public final class ServerLockstep {
     String game = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
         : officialJar().toString();
     List<String> policy = variant == null ? List.of() : variant.prepare(world);
+    if (variant != null && variant.launch.equals("knot")) {
+      List<String> options = ServerLockstepAgent.options(classes, classes.resolve(twin), List.of(), policy, world);
+      return start(ServerLockstepKnot.command(classes, variant, officialJar(), options, script, trace, world), world,
+          trace);
+    }
     if (variant != null) // jar-mod install order: the overlays shadow the official classes they replace
       for (Path overlay : variant.overlays(world).reversed())
         game = overlay + java.io.File.pathSeparator + game;
@@ -211,9 +218,16 @@ public final class ServerLockstep {
     command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "LockstepLauncher",
         classes.resolve(twin) + java.io.File.pathSeparator + game, main, script.toString(),
         trace.toString(), world.toString()));
+    return start(command, world, trace);
+  }
+
+  private static Process start(List<String> command, Path world, Path trace) throws IOException {
     Path log = trace.resolveSibling(trace.getFileName() + ".log");
-    return new ProcessBuilder(command).directory(world.toFile()).redirectErrorStream(true)
-        .redirectOutput(log.toFile()).start();
+    ProcessBuilder builder = new ProcessBuilder(command).directory(world.toFile()).redirectErrorStream(true)
+        .redirectOutput(log.toFile());
+    for (String name : List.of("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"))
+      builder.environment().remove(name);
+    return builder.start();
   }
 
   private Path build() throws Exception {

@@ -9,7 +9,8 @@ import java.util.Random;
  * <ul>
  * <li>World: site 0 (distHashCounter's generator) uses dist-seed, site 1 (World.rand) rand-seed;
  * the second World instance (the nether WorldServerMulti of a version-2 script) uses
- * nether-dist-seed and nether-rand-seed instead;
+ * nether-dist-seed and nether-rand-seed instead, and a further World a loader adds (instance n,
+ * from 2) uses nether-dist-seed + n - 1 and nether-rand-seed + n - 1;
  * <li>Entity: entity-seed + entityId (Entity.entityId is assigned before Entity.rand);
  * <li>BlockChest, BlockFurnace, BlockDispenser: container-seed + blockID;
  * <li>Item (static itemRand): container-seed - 1; TileEntityDispenser: container-seed - 2;
@@ -18,7 +19,9 @@ import java.util.Random;
  * </ul>
  * Loader and mod classes that do not replace an official class are rewritten to
  * {@code createMod}: their role is {@code mod}, seeded {@code mod-seed + fnv64(declaringClass) +
- * ordinal}, so a mod generator depends only on where it is created, never on load order.
+ * ordinal}, so a mod generator depends only on where it is created, never on load order. A vanilla
+ * script run under a loader (a loader-neutral variant) takes mod-seed from the PIN's
+ * {@code loader.mod-seed} instead.
  */
 public final class LockstepRandom {
   private static LockstepScript script;
@@ -45,8 +48,9 @@ public final class LockstepRandom {
   public static Random createMod(Object owner, String type, int ordinal) {
     if (script == null)
       throw new IllegalStateException("mod Random created before the lockstep script: " + type);
-    LockstepScript.require(script.modSeed != null, "a mod Random needs the script header mod-seed: " + type);
-    return new Random(script.modSeed + fnv64(type) + ordinal);
+    Long base = script.modSeed != null ? script.modSeed : LockstepLoaderHooks.modSeed();
+    LockstepScript.require(base != null, "a mod Random needs the script header mod-seed: " + type);
+    return new Random(base + fnv64(type) + ordinal);
   }
 
   /** FNV-1a 64 over the UTF-8 bytes of an internal class name. */
@@ -65,9 +69,10 @@ public final class LockstepRandom {
         LockstepScript.require(ordinal == 0 || ordinal == 1, "unexpected World Random site " + ordinal);
         if (ordinal == 0)
           worlds++;
-        LockstepScript.require(worlds == 0 || worlds == 1 && script.version >= 2, "unexpected World " + worlds);
-        if (worlds == 1)
-          return ordinal == 0 ? script.netherDistSeed : script.netherRandSeed;
+        LockstepScript.require(worlds == 0 || script.version >= 2 && (worlds == 1 || LockstepLoaderHooks.active()),
+            "unexpected World " + worlds);
+        if (worlds >= 1)
+          return (ordinal == 0 ? script.netherDistSeed : script.netherRandSeed) + worlds - 1;
         return ordinal == 0 ? script.distSeed : script.randSeed;
       case "entity":
         return script.entitySeed + game.entityId(owner);

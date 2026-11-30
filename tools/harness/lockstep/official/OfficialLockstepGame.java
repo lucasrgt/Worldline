@@ -25,6 +25,11 @@ final class OfficialLockstepGame implements LockstepGame {
   }
 
   @Override
+  public int[] extraDimensions() {
+    return worlds.extraDimensions();
+  }
+
+  @Override
   public void preload(int chunkX, int chunkZ) {
     worlds.preload(chunkX, chunkZ);
   }
