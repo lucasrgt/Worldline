@@ -98,7 +98,7 @@ public final class CreeperGunpowderSetSmoke {
     Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Creeper");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
-    actor = new B173WireClient("127.0.0.1", port, user, timeout);
+    final B173WireClient liveActor = actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
       actor.connect();
@@ -117,7 +117,6 @@ public final class CreeperGunpowderSetSmoke {
             "creeper Packet24 identity drift");
         kill(actor, creeper);
         far(actor, spawner.x() + 0.5D, spawner.y(), spawner.z() + 0.5D);
-        final B173WireClient liveActor = actor;
         powder = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             ()
                 -> liveActor.peekDroppedItem(GUNPOWDER),

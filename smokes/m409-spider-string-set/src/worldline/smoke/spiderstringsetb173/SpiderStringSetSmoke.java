@@ -82,7 +82,7 @@ public final class SpiderStringSetSmoke {
     Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Spider");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
-    actor = new B173WireClient("127.0.0.1", port, user, timeout);
+    final B173WireClient liveActor = actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
       actor.connect();
@@ -99,7 +99,6 @@ public final class SpiderStringSetSmoke {
                 && spider.legacyType() != 90,
             "spider Packet24 identity drift");
         kill(actor, spider);
-        final B173WireClient liveActor = actor;
         silk = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             () -> liveActor.peekDroppedItem(STRING), value -> value != null, "spider string drop", 20);
       }

@@ -87,7 +87,7 @@ public final class SkeletonBoneSetSmoke {
         new int[] {0, 1, 2, 3, 4, 8}, new int[] {276, 320, 322, 290, 295, 352},
         new int[] {1, 8, 4, 1, 8, 1}, new int[] {0, 0, 0, 0, 0, 0});
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
-    actor = new B173WireClient("127.0.0.1", port, user, timeout);
+    final B173WireClient liveActor = actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
       actor.connect();
@@ -126,7 +126,6 @@ public final class SkeletonBoneSetSmoke {
                 && skeleton.legacyType() != 90,
             "skeleton Packet24 identity drift");
         kill(actor, skeleton, top);
-        final B173WireClient liveActor = actor;
         bone = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             () -> liveActor.peekDroppedItem(BONE), value -> value != null, "skeleton bone drop", 20);
       }

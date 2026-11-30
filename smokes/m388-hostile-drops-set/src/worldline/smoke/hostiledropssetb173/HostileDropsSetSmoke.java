@@ -85,7 +85,7 @@ public final class HostileDropsSetSmoke {
     B173SpawnerSeed.entity(workspace, first, "Zombie");
     B173SpawnerSeed.entity(workspace, second, "Skeleton");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
-    actor = new B173WireClient("127.0.0.1", port, user, timeout);
+    final B173WireClient liveActor = actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
       actor.connect();
@@ -103,7 +103,6 @@ public final class HostileDropsSetSmoke {
             "skeleton Packet24 identity drift");
         kill(actor, skeleton);
         heal(actor);
-        final B173WireClient liveActor = actor;
         arrow = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             () -> liveActor.peekDroppedItem(ARROW), value -> value != null, "skeleton arrow drop", 20);
       }
@@ -118,7 +117,6 @@ public final class HostileDropsSetSmoke {
                 && zombie.legacyType() != 90,
             "zombie Packet24 identity drift");
         kill(actor, zombie);
-        final B173WireClient liveActor = actor;
         feather = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             ()
                 -> liveActor.peekDroppedItem(FEATHER),
