@@ -63,7 +63,7 @@ Per-mod and per-archive breakdowns are written strictly under gitignored
    - `uncovered-other`: surfaces not exercisable in vanilla singleplayer client or vanilla wire
      (currently the 5 `Packet250CustomPayload` entries, which require a custom-payload loader).
 
-## Summary counts (baseline before 1.2.5 client lockstep)
+## Summary counts (before vs after 1.2.5 client lockstep)
 
 Across the 5-mod 1.2.5 corpus, the census identifies **1,851 vanilla surfaces** across **217
 unique vanilla 1.2.5 classes** (out of 1,032 Mojang 1.2.5 classes):
@@ -77,15 +77,33 @@ unique vanilla 1.2.5 classes** (out of 1,032 Mojang 1.2.5 classes):
 | `reflect` | 14 |
 | **Total** | **1,851** |
 
-| Evidence status | Baseline (before Phase 2) |
-| --- | ---: |
-| `covered-server` | 1,380 |
-| `covered-wire` | 15 |
-| `covered-client-1.2.5` | 0 |
-| `uncovered-client` | 207 |
-| `uncovered-render-hook` | 244 |
-| `uncovered-other` | 5 |
-| **Total** | **1,851** |
+| Evidence status | Before Phase 2 | After Phase 2 | Delta |
+| --- | ---: | ---: | ---: |
+| `covered-server` | 1,380 | 1,380 | 0 |
+| `covered-wire` | 15 | 15 | 0 |
+| `covered-client-1.2.5` | 0 | 427 | +427 |
+| `uncovered-client` | 207 | 23 | -184 |
+| `uncovered-render-hook` | 244 | 1 | -243 |
+| `uncovered-other` | 5 | 5 | 0 |
+| **Total** | **1,851** | **1,851** | **0** |
+
+All 59 previously uncovered client and render-hook classes (`59/59`) transitioned to
+`covered-client-1.2.5` via the six frozen scripts under `evidence/1.2.5/vanilla/client-simulation/`.
+The 29 remaining uncovered rows break down into:
+
+- **Multiplayer-packet-only client hooks (14 rows):** `Minecraft#getSendQueue`,
+  `Container#updateProgressBar` (call + override), `Entity#performHurtAnimation`,
+  `Entity#setPositionAndRotation2`, `Entity#setVelocity` (call + override),
+  `EntityArrow#setVelocity`, `EntityArrow#func_46023_b`, `EntityLiving#handleHealthUpdate` (call +
+  override), `EntityLiving#removePotionEffect`, `FoodStats#setFoodLevel`, and
+  `Item#func_46056_k` (packet serialization).
+- **Custom payload packet (5 rows, `uncovered-other`):** `Packet250CustomPayload` and its 4
+  members, which require a mod loader or custom-payload channel outside vanilla.
+- **Launcher, menu, or full-loop hooks (10 rows):** `Minecraft#getMinecraftDir`,
+  `Minecraft#installResource`, `EntityRenderer#renderWorld`, `EntityPlayer#func_6420_o`,
+  `ISaveHandler#getSaveDirectoryName`, `WorldInfo#getWorldName`,
+  `StringTranslate#getCurrentLanguage`, `EntityMinecart#func_41030_m`, `ItemTool#isFull3D`, and
+  `Block#getBlockColor` (the single remaining `uncovered-render-hook` row).
 
 ## Vanilla-only 1.2.5 perception surfaces skipped
 
@@ -97,8 +115,9 @@ perception and menu subsystems, so the 1.2.5 client lockstep explicitly excludes
   and `Block.stepSound` only).
 - **Standalone menu and settings screens:** `GuiMainMenu`, `GuiCreateWorld`, `GuiSelectWorld`,
   `GuiOptions`, `GuiVideoSettings`, `GuiControls`, `GuiStats`, `GuiAchievements`,
-  `GuiAchievement`, `GuiMultiplayer`, `GuiConnecting`, `GuiIngameMenu`, `GuiGameOver`, `GuiChat`,
-  and `GuiEditSign`.
+  `GuiAchievement`, `GuiMultiplayer`, `GuiConnecting`, `GuiChat`, and `GuiEditSign` (only
+  mod-referenced `GuiScreen` / `GuiButton` / `GuiContainer` surfaces are exercised via container
+  GUIs and gameplay screens).
 - **Achievements and stats persistence:** `Achievement`, `AchievementList`, `StatFileWriter`, and
   `StatsSyncher` (only `StatList` has 1 mod reference).
 - **Unreferenced vanilla models and renderers:** vanilla entity models not touched by mods (for
