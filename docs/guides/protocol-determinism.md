@@ -324,10 +324,13 @@ the descriptor guards on those counts did. One official replay of each matched.
 | `m609-sapling-dark-halt-set` | 1 of 7 lit saplings stages | 8,000 | 36,400 | `9.88e-10` |
 
 `m571`, `m343` and `m594` keep their fixed windows (5.3% per wait, `1.2e-4` and `9.5e-5`). Polling
-their outcome over the wire does not work: in official replays (three for `m571`, one each for the
-others) the client never saw the ore fade, the wool burn or the plank fire go out within the `1e-9` bound, while the region file the
-server saved right after held the changed block. Why these changes never reach the client is still
-open; until it is understood, the outcome is only checked after a relogin.
+their outcome over the wire used to fail: the client never saw the ore fade, the wool burn or the plank
+fire go out, while the region file the server saved right after held the changed block. The cause was
+the adapter. When ten or more blocks of one chunk change in one server tick, Beta 1.7.3 sends a
+Packet51 sub-volume (for example `pos=(0,62,0) size=(16,26,16)`) instead of Packet52, and the block
+cache dropped every sub-volume. The cache now merges them. Through the wire proxy, `m606` saw its
+spread cell turn to fire 51 only inside such a sub-volume, never in a Packet53 or Packet52, and now
+passes in 8 polls. Converting the three fixed windows to polling is still to do.
 
 `m577` needs up to 3,600 s of polling, so `tools/smoke/DataDrivenCycle.java` accepts a child timeout
 up to 7,200 s.
