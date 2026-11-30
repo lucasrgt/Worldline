@@ -228,10 +228,10 @@ final class ClientstepObserver implements AutoCloseable {
     sound.events.clear();
     recorder.particles.clear();
     recorder.aux.clear();
-    @SuppressWarnings("unchecked")
-    List<Object>[] layers = (List<Object>[]) ClientstepReflect.get(mc.effectRenderer,
+    Object[] layers = (Object[]) ClientstepReflect.get(mc.effectRenderer,
         EffectRenderer.class, "@f:net/minecraft/src/EffectRenderer:fxLayers");
-    line("fx " + layers[0].size() + " " + layers[1].size() + " " + layers[2].size() + " " + layers[3].size());
+    line("fx " + ((List<?>) layers[0]).size() + " " + ((List<?>) layers[1]).size() + " "
+        + ((List<?>) layers[2]).size() + " " + ((List<?>) layers[3]).size());
   }
 
   private void digest(int tick) throws IOException {

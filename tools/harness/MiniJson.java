@@ -181,8 +181,9 @@ final class MiniJson {
         return object.get(name);
     }
 
-    @SuppressWarnings("unchecked")
     private static Map<String, Object> cast(Map<?, ?> value) {
-        return (Map<String, Object>) value;
+        Map<String, Object> copy = new java.util.LinkedHashMap<>();
+        value.forEach((key, entry) -> copy.put((String) key, entry));
+        return copy;
     }
 }

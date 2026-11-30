@@ -37,15 +37,15 @@ public final class GL11 {
 
     private GL11() {}
 
-    private static final java.util.ArrayDeque<float[]>[] STACKS = stacks();
+    private static final java.util.List<java.util.ArrayDeque<float[]>> STACKS = stacks();
     private static int mode = 0; // 0 modelview, 1 projection, 2 texture
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static java.util.ArrayDeque<float[]>[] stacks() {
-        java.util.ArrayDeque<float[]>[] stacks = new java.util.ArrayDeque[3];
+    private static java.util.List<java.util.ArrayDeque<float[]>> stacks() {
+        java.util.List<java.util.ArrayDeque<float[]>> stacks = new java.util.ArrayList<>();
         for (int index = 0; index < 3; index++) {
-            stacks[index] = new java.util.ArrayDeque<>();
-            stacks[index].push(identity());
+            java.util.ArrayDeque<float[]> stack = new java.util.ArrayDeque<>();
+            stack.push(identity());
+            stacks.add(stack);
         }
         return stacks;
     }
@@ -58,7 +58,7 @@ public final class GL11 {
 
     /** current = current * m (column-major, like glMultMatrixf). */
     public static void glMultMatrixf(float[] m) {
-        float[] c = STACKS[mode].peek(), r = new float[16];
+        float[] c = STACKS.get(mode).peek(), r = new float[16];
         for (int col = 0; col < 4; col++)
             for (int row = 0; row < 4; row++) {
                 float sum = 0F;
@@ -73,9 +73,9 @@ public final class GL11 {
         mode = value == GL_PROJECTION ? 1 : value == 5890 ? 2 : 0;
     }
 
-    public static void glLoadIdentity() { System.arraycopy(identity(), 0, STACKS[mode].peek(), 0, 16); }
-    public static void glPushMatrix() { STACKS[mode].push(STACKS[mode].peek().clone()); }
-    public static void glPopMatrix() { if (STACKS[mode].size() > 1) STACKS[mode].pop(); }
+    public static void glLoadIdentity() { System.arraycopy(identity(), 0, STACKS.get(mode).peek(), 0, 16); }
+    public static void glPushMatrix() { STACKS.get(mode).push(STACKS.get(mode).peek().clone()); }
+    public static void glPopMatrix() { if (STACKS.get(mode).size() > 1) STACKS.get(mode).pop(); }
 
     public static void glTranslatef(float x, float y, float z) {
         float[] m = identity();
@@ -131,7 +131,7 @@ public final class GL11 {
     }
 
     public static void glGetFloat(int name, java.nio.FloatBuffer out) {
-        float[] m = STACKS[name == 2983 ? 1 : name == 2984 ? 2 : 0].peek();
+        float[] m = STACKS.get(name == 2983 ? 1 : name == 2984 ? 2 : 0).peek();
         int position = out.position();
         out.put(m);
         out.position(position);
