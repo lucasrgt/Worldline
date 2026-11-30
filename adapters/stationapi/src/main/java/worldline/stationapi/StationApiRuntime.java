@@ -28,7 +28,8 @@ public final class StationApiRuntime implements worldline.api.UiMinecraftRuntime
     }
 
     @Override public void bootHeadless() {
-        throw new UnsupportedOperationException("M620 qualifies a graphical StationAPI client, not headless boot");
+        throw new UnsupportedOperationException(
+                "StationAPI session is already booted headless by StationApiTestRuntimeProvider");
     }
     @Override public void loadWorld(WorldSource source) {
         requireOpen();
