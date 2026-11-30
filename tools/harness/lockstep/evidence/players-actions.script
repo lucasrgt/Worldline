@@ -1,5 +1,5 @@
 lockstep-script 2
-# M3 client players on the M1 world, mobs on, overworld only. Three socketless clients log in
+# Client players on the m1-world world, mobs on, overworld only. Three socketless clients log in
 # through NetLoginHandler and NetworkListenThread and act only through protocol-14 packets:
 # alice (op) digs with real break time, places, crafts in the 2x2 grid and a workbench, sleeps,
 # rides a minecart and writes a sign; bob (not op, inside spawn protection) fights, shoots,

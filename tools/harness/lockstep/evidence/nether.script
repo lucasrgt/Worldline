@@ -1,5 +1,5 @@
 lockstep-script 2
-# M4 nether: both worlds as initWorld builds them with allow-nether on, each preloaded around its
+# Nether: both worlds as initWorld builds them with allow-nether on, each preloaded around its
 # own spawn and ticked in doTick order (overworld, then nether), mobs on. World inputs reach the
 # nether directly (dim=-1); the client alice (op) builds an obsidian frame around herself, lights
 # it, stands in the portal until EntityPlayerMP sends her to the nether through the Teleporter,
