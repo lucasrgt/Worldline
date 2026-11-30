@@ -1,0 +1,73 @@
+client-script 1
+# Client feel (trace 2): cave ambient, rain/thunder/lightning, heart/snowball particles, Nether portal.
+seed 17320110709
+world flat
+render frames
+trace 2
+rand-seed 501
+dist-seed 502
+math-seed 503
+entity-seed 504
+container-seed 505
+display-seed 506
+difficulty 2
+ticks 360
+digest-every 100
+entity-radius 12
+# Phase 1: Enclosed dark stone room + ambient countdown -> ambient.cave.cave sound & reset.
+@ 0 fill -5 23 -5 5 23 5 1 0
+@ 0 fill -5 24 -5 5 28 5 1 0
+@ 0 fill -4 24 -4 4 27 4 0 0         # dark interior (sky light 0, block light 0)
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 0
+@ 2 ambient 2                        # counts 2 -> 1 -> 0 -> triggers ambient.cave.cave
+# Phase 2: Rain + thunderstorm + rain-on-lava smoke + lightning bolt + snowball/wolf particles.
+@ 40 fill -5 24 -5 5 28 5 0 0        # open sky above arena
+@ 40 set 2 23 2 11 0                 # lava block for rain-on-lava EntitySmokeFX
+@ 40 weather thunder 300             # ramps rainingStrength & thunderingStrength -> EntityRainFX + rain sound
+@ 80 lightning 3 24 3                # EntityLightningBolt -> ambient.weather.thunder + random.explode + flash
+@ 95 give 0 332 4 0                  # snowballs -> EntitySlimeFX ("snowballpoof")
+@ 95 look 0 25
+@ 97 mouse 1 down
+@ 98 mouse 1 up
+@ 102 fill -1 24 1 1 25 3 85 0       # U-shaped fence pen (open front) so crosshair hits wolf
+@ 102 fill 0 24 1 0 25 2 0 0
+@ 102 tp 0.5 24 0.5
+@ 104 spawn Wolf 0 24 2              # wolf + bones -> EntityHeartFX ("heart") & smoke particles
+@ 104 give 1 352 16 0
+@ 104 key h2 down
+@ 105 key h2 up
+@ 105 look 0 32
+@ 107 mouse 1 down
+@ 108 mouse 1 up
+@ 111 mouse 1 down
+@ 112 mouse 1 up
+@ 115 mouse 1 down
+@ 116 mouse 1 up
+@ 119 mouse 1 down
+@ 120 mouse 1 up
+@ 123 mouse 1 down
+@ 124 mouse 1 up
+@ 127 mouse 1 down
+@ 128 mouse 1 up
+@ 131 mouse 1 down
+@ 132 mouse 1 up
+@ 135 mouse 1 down
+@ 136 mouse 1 up
+# Phase 3: Build, light and stand in Nether portal -> portal particles, portal.trigger, timeInPortal, Nether!
+@ 140 weather clear 12000
+@ 140 kill 16
+@ 140 fill -4 23 -2 4 23 5 1 0
+@ 140 fill -4 24 -2 4 29 5 0 0
+@ 140 fill -1 23 3 2 27 3 49 0       # obsidian portal frame
+@ 140 fill 0 24 3 1 26 3 0 0
+@ 140 tp 0.5 24 1.5
+@ 140 look 0 45
+@ 140 key h1 down
+@ 141 key h1 up
+@ 142 give 0 259 1 0                 # flint and steel
+@ 144 mouse 1 down                   # light portal
+@ 145 mouse 1 up
+@ 150 look 0 0
+@ 150 key forward down               # walk into portal -> portal=1, timeInPortal 0..1 -> Nether
+@ 158 key forward up

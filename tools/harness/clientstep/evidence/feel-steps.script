@@ -1,0 +1,68 @@
+client-script 1
+# Client feel (trace 2): every Beta 1.7.3 step-sound material, view bobbing, music timer, equip/swing.
+seed 17320110709
+world flat
+render frames
+trace 2
+rand-seed 201
+dist-seed 202
+math-seed 203
+entity-seed 204
+container-seed 205
+display-seed 206
+difficulty 1
+ticks 280
+digest-every 100
+entity-radius 12
+# Elevated walkway at y=23 with all 9 step-sound materials along +Z (3 blocks each, z=0..29).
+@ 0 fill -2 22 -1 2 23 31 1 0
+@ 0 fill -2 24 -1 2 30 31 0 0
+@ 0 fill -1 23 0 1 23 2 5 0          # wood (planks -> step.wood)
+@ 0 fill -1 23 3 1 23 5 13 0         # gravel (gravel -> step.gravel)
+@ 0 fill -1 23 6 1 23 8 2 0          # grass (grass -> step.grass)
+@ 0 fill -1 23 9 1 23 11 1 0         # stone (stone -> step.stone)
+@ 0 fill -1 23 12 1 23 14 42 0       # metal (iron block -> step.stone pitch 1.5)
+@ 0 fill -1 23 15 1 23 17 20 0       # glass (glass -> step.stone; break -> random.glass)
+@ 0 fill -1 23 18 1 23 20 35 0       # cloth (wool -> step.cloth)
+@ 0 fill -1 23 21 1 23 23 12 0       # sand (sand -> step.sand; break -> step.gravel)
+@ 0 fill -1 23 24 1 23 26 1 0        # snow layer (id 78) on stone -> step.cloth
+@ 0 fill -1 24 24 1 24 26 78 0
+@ 0 fill -1 23 27 1 23 29 80 0       # snow block (id 80) -> step.cloth
+@ 0 set 2 25 16 20 0                 # target glass block beside walkway
+@ 0 set 2 25 22 12 0                 # target sand block beside walkway
+@ 0 set 2 24 22 1 0
+@ 0 give 0 276 1 0                   # diamond sword (2D held item)
+@ 0 give 1 5 16 0                    # planks (3D held block)
+@ 0 give 2 277 1 0                   # diamond shovel
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 10
+@ 0 music 3                          # exercise SoundManager.ticksBeforeMusic countdown & reset
+@ 2 key forward down                 # walk across all 9 materials (triggers bobbing + step sounds)
+@ 22 key h2 down                     # switch to 3D held block (equipProgress dip & recovery)
+@ 23 key h2 up
+@ 45 key h5 down                     # switch to empty hand
+@ 46 key h5 up
+@ 48 mouse 0 down                    # swing empty hand (swingProgress / isSwinging)
+@ 50 mouse 0 up
+@ 70 key h1 down                     # switch back to sword
+@ 71 key h1 up
+@ 73 mouse 0 down                    # swing sword
+@ 75 mouse 0 up
+@ 132 key forward up
+# Break glass block at (2, 25, 16) for StepSoundStone random.glass + EntityDiggingFX.
+@ 140 tp 0.5 24 16.5
+@ 140 look -90 0
+@ 142 mouse 0 down
+@ 162 mouse 0 up
+# Break sand block at (2, 25, 22) with shovel for StepSoundSand step.gravel + EntityDiggingFX.
+@ 168 tp 0.5 24 22.5
+@ 168 key h3 down
+@ 169 key h3 up
+@ 170 look -90 0
+@ 172 mouse 0 down
+@ 190 mouse 0 up
+# Walk onto snow layer and snow block.
+@ 195 tp 0.5 24 23.5
+@ 195 look 0 0
+@ 197 key forward down
+@ 222 key forward up
