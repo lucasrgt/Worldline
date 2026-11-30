@@ -1,0 +1,7 @@
+render-scene 1
+name gui-texture-packs
+world none
+graphics fancy
+gui-scale 2
+texture-pack procedural
+screen texture-packs

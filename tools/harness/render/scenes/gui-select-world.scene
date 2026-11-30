@@ -1,0 +1,8 @@
+render-scene 1
+name gui-select-world
+world none
+graphics fancy
+gui-scale 2
+seed-save world-alpha 1310040000000 2097152 19132 Worldline Alpha
+seed-save world-legacy 1309953600000 1048576 0 Legacy World
+screen select-world
