@@ -355,7 +355,7 @@ intermediary twin twice the same way (see [StationAPI server](#stationapi-server
 
 | Claim | Cases | Check |
 | --- | --- | --- |
-| `loader-neutral` | the nine vanilla cases, unchanged | each trace equals the frozen vanilla trace, or the PIN explains the difference (below) |
+| `loader-neutral` | the vanilla cases the manifest's `VARIANT/server-simulation.cases` lists (every vanilla case without it), unchanged | each trace equals the frozen vanilla trace, or the PIN explains the difference (below) |
 | `native-era` | the version-3 scripts next to the PIN | each trace equals its frozen hash; a script with `# lockstep: publish-trace` also publishes its trace |
 
 A loader-neutral PIN may list `neutral.difference.CASE` (the traces are equal once the fields in

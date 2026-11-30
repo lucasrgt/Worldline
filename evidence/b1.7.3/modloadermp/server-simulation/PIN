@@ -16,7 +16,7 @@ loader.1=modloadermp-server-b1.7.3@238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038
 mod.config.dir=-
 mod.config.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 build.reproducible=-
-inputs=the nine vanilla server-simulation cases, unchanged
+inputs=the twelve vanilla server-simulation cases, unchanged
 # Hazards in the overlay's classes (LockstepHazards), each with why it cannot change a trace.
 hazard.1=ff#a(Lgt;)V hash-iteration:java/util/Set.iterator
 hazard.1.reason=EntityTrackerEntry.sendPacketToTrackedPlayers, as in the official class: trackedPlayers holds EntityPlayerMP, hashed by entity id
@@ -56,7 +56,7 @@ hazard.18=ModLoaderMp#HandleEntityTrackers(Lnl;Llq;)V hash-iteration:java/util/S
 hazard.18.reason=entity tracker registrations keyed by Class (identity hash); deterministic only with at most one registration, which every variant here has
 hazard.19=Pair#hashCode()I identity-hash:java/lang/Object.hashCode
 hazard.19.reason=Pair is a map value (tracker id and class), never a key or a set member
-evidence.sha256=779d34e93ff649543eed8d21e262d6f73190cf3336a391b2512bc598f08d2645
+evidence.sha256=2bed7a8e94280628a58f946eddbf2286573cc1cce319d83a717301e704b985b2
 divergence=0
 neutral.differences=4
 neutral.divergences=3

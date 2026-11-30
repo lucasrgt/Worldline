@@ -38,7 +38,7 @@ library.15=commons-io-2.11.0@961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c72
 mod.config.dir=-
 mod.config.sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 build.reproducible=-
-inputs=the nine vanilla server-simulation cases, unchanged
+inputs=the twelve vanilla server-simulation cases, unchanged
 # Hazards the agent met (LockstepHazards): whole archives first, then single call sites.
 hazard.archive.1=datafixerupper-9.1.20.jar
 hazard.archive.1.reason=data fixer library nested in StationAPI (save format schemas); not reviewed site by site: the two processes of every case agree
@@ -300,10 +300,10 @@ hazard.121=net/modificationstation/stationapi/impl/world/WorldDataVersionImpl#ad
 hazard.121.reason=StationAPI startup bookkeeping (hash-iteration in station-flattening-v0-2.0.0-alpha.6.5-1.0.0.jar); not reviewed site by site: the two processes of every case agree and the loader-neutral cases are compared with vanilla
 hazard.122=org/apache/commons/lang3/mutable/MutableObject#hashCode()I identity-hash:java/lang/Object.hashCode
 hazard.122.reason=StationAPI startup bookkeeping (identity-hash in commons-lang3-3.12.0); not reviewed site by site: the two processes of every case agree and the loader-neutral cases are compared with vanilla
-evidence.sha256=4f10d246c9e48e1170b50a711332a4830aea81a7e1ac21b03b58aba68ff30484
+evidence.sha256=5926aac1adca2b6e568e0d146e8019715ec62a7ac320ec8cccd172a216a578d2
 divergence=0
 neutral.differences=2
-neutral.divergences=5
+neutral.divergences=6
 # Loader-introduced differences: a difference equals vanilla once neutral.mask fields are masked;
 # a divergence first differs inside the named tick (0: the setup state).
 neutral.mask=pk
@@ -317,6 +317,8 @@ neutral.divergence.generated-17320110803=StationAPI registers dimension 1 (the s
 neutral.divergence.generated-17320110803.tick=0
 neutral.divergence.generated-17320110804=StationAPI registers dimension 1 (the sky), so its patched initWorld builds a third world; with allow-nether on it is preloaded after the nether and ticked, and its generation and mobs draw from the shared Math.random() generator and entity ids
 neutral.divergence.generated-17320110804.tick=3
+neutral.divergence.block-physics=with no input after tick 3 the block changes of tick 202 match vanilla but the world Random and the pending-tick queue (440 entries against 443) do not, as the preloaded terrain's lava and water settle; cause not isolated (open item: StationAPI flattening's World mixin, which rewrites the random-tick position, block lookup and height bounds)
+neutral.divergence.block-physics.tick=202
 neutral.divergence.players-actions=the scripted vanilla client's 2x2 crafting differs: after four planks are clicked into the crafting grid the open window's slots differ from vanilla and no workbench reaches the cursor; cause not isolated (open item: StationAPI's recipe and item mixins, or its own client protocol for item stacks)
 neutral.divergence.players-actions.tick=84
 qualified.commit=2e93dc932
