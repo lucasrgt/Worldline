@@ -53,7 +53,7 @@ not redistribute those JARs, Mojang assets, or decompiled game source.
 <!-- worldline-status:end -->
 
 The current release is declared in
-[`release/worldline.properties`](release/worldline.properties). Milestone
+[`testkit/release/worldline.properties`](testkit/release/worldline.properties). Milestone
 history, retractions, and active goals live in
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -233,12 +233,12 @@ java -jar worldline-test-runner-0.3.1.jar behaviors list
 `WorldlineBehavior`, `WorldlineEvidence`, and
 `expect(observed).toMatchVanilla(...)` bind a mod observation to a frozen
 vanilla pin. The complete Java 8 example is
-[`VanillaBehaviorSpec.java`](examples/testkit/src/test/java/example/VanillaBehaviorSpec.java).
+[`VanillaBehaviorSpec.java`](testkit/examples/src/test/java/example/VanillaBehaviorSpec.java).
 
 See the short [`consumer guide`](docs/CONSUMING_WORLDLINE_TESTKIT.md),
 [`docs/TESTKIT.md`](docs/TESTKIT.md),
 [`docs/GRADLE_TESTKIT.md`](docs/GRADLE_TESTKIT.md), and the
-[`examples/testkit`](examples/testkit/README.md) project.
+[`testkit/examples`](testkit/examples/README.md) project.
 
 ---
 

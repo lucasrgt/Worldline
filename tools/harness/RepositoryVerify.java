@@ -71,7 +71,7 @@ final class RepositoryVerify {
             Path distribution = root.resolve(".worldline/dist/testkit");
             if (Files.exists(distribution, java.nio.file.LinkOption.NOFOLLOW_LINKS))
                 SafeTreeDelete.delete(distribution);
-            run(Arrays.asList("java", "tools/testkit/TestKitPackage.java"));
+            run(Arrays.asList("java", "testkit/packaging/TestKitPackage.java"));
             TestKitRelease.validateDirectory(root, distribution);
         });
         if (runtime) report.step("mapping-batches", () -> verifyMappingBatches(outputs, modules));

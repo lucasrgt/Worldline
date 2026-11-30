@@ -8,15 +8,15 @@ Validate the checkout and compile the ordinary Java 8 specs:
 
 ```text
 java tools/harness/Gate.java
-$sources = Get-ChildItem examples/testkit/src/test/java/example -Filter *.java
-javac --release 8 -Xlint:all,-options -Werror -classpath ".worldline/build/classes/api;.worldline/build/classes/testmodel;.worldline/build/classes/testapi" -d .worldline/examples/testkit-classes $sources.FullName
+$sources = Get-ChildItem testkit/examples/src/test/java/example -Filter *.java
+javac --release 8 -Xlint:all,-options -Werror -classpath ".worldline/build/classes/api;.worldline/build/classes/testmodel;.worldline/build/classes/testapi" -d .worldline/testkit/examples-classes $sources.FullName
 ```
 
-Copy `examples/testkit/worldline-test.properties` to the repository root or
+Copy `testkit/examples/worldline-test.properties` to the repository root or
 use the explicit command after the runtime smoke has prepared the adapter:
 
 ```text
-java tools/replay/Replay.java test run .worldline/examples/testkit-classes --world=.worldline/worlds/testkit-example
+java tools/replay/Replay.java test run .worldline/testkit/examples-classes --world=.worldline/worlds/testkit-example
 ```
 
 `VanillaBehaviorSpec` demonstrates `WorldlineBehavior`, mod evidence, and an

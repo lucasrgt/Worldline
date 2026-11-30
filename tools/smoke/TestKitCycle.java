@@ -60,7 +60,7 @@ public final class TestKitCycle {
         join(paths(
             classes.resolve("api"), classes.resolve("testmodel"), classes.resolve("testapi"))),
         "-d", spec.toString()));
-    for (Path source : javaFiles(root.resolve("examples/testkit/src/test/java")))
+    for (Path source : javaFiles(root.resolve("testkit/examples/src/test/java")))
       compile.add(source.toString());
     run(compile, false);
     List<Path> runtime = paths(spec, classes.resolve("optimization"), classes.resolve("api"),

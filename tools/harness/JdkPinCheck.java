@@ -19,7 +19,7 @@ final class JdkPinCheck {
         Properties pins = StrictProperties.load(root.resolve("quality/jdk-pins.properties"));
         require("1".equals(pins.getProperty("schema")), "invalid JDK pin schema");
         Properties harness = StrictProperties.load(root.resolve("docs/architecture/layers.properties"));
-        Properties release = StrictProperties.load(root.resolve("release/worldline.properties"));
+        Properties release = StrictProperties.load(root.resolve("testkit/release/worldline.properties"));
         require(required(pins, "product.release").equals(harness.getProperty("java.release")),
                 "harness java.release is outside the closed JDK set");
         require(required(pins, "test.release").equals(harness.getProperty("test.release")),
@@ -45,7 +45,7 @@ final class JdkPinCheck {
                 .contains("java-version: '" + required(pins, "ci.temurin") + "'"),
                 "gate workflow does not pin the CI JDK");
         String plugin = Files.readString(
-                root.resolve("tooling/gradle-plugin/build.gradle.kts"), StandardCharsets.UTF_8);
+                root.resolve("testkit/gradle-plugin/build.gradle.kts"), StandardCharsets.UTF_8);
         require(plugin.contains("JavaLanguageVersion.of(" + required(pins, "gradle.plugin.release")
                 + ")"), "Gradle plugin JDK pin drifted from the closed set");
         System.out.println("  JDK pins: closed set product=" + required(pins, "product.release")
