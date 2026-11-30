@@ -119,8 +119,17 @@ final class OfficialRenderGame implements RenderGame {
 
   @Override
   public void renderFrame(RenderScene scene) {
+    if (scene.achievementToast >= 0) { // queued 1500 ms before the frame, in the middle of its 3 s
+      mc.u.a((ny) ep.e.get(scene.achievementToast));
+      for (int tick = 0; tick < 30; tick++) {
+        RenderClock.advanceTick();
+      }
+    }
     prepareRender(scene);
     mc.t.b(scene.partialTicks);
+    if (scene.achievementToast >= 0) { // Minecraft.run draws the toast after the frame
+      mc.u.a();
+    }
   }
 
   @Override

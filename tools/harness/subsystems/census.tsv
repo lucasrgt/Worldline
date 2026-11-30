@@ -233,7 +233,7 @@ texture-fx:TexturePortalFX	texture-fx	net/minecraft/src/TexturePortalFX	renderin
 texture-fx:TextureWatchFX	texture-fx	net/minecraft/src/TextureWatchFX	rendering	PARTIAL	tools/harness/render/evidence/gui-inventory.evidence
 texture-fx:TextureWaterFX	texture-fx	net/minecraft/src/TextureWaterFX	rendering	PARTIAL	tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/render/evidence/blocks-showcase.evidence
 texture-fx:TextureWaterFlowFX	texture-fx	net/minecraft/src/TextureWaterFlowFX	rendering	PARTIAL	tools/harness/render/evidence/blocks-showcase.evidence;tools/harness/render/evidence/terrain-day-fancy.evidence
-overlay:achievement-toast	overlay	net/minecraft/src/GuiAchievement#updateAchievementWindow	rendering	UNCOVERED	none
+overlay:achievement-toast	overlay	net/minecraft/src/GuiAchievement#updateAchievementWindow	rendering	PARTIAL	tools/harness/render/evidence/hud-achievement-toast.evidence
 overlay:air-bubbles-hud	overlay	net/minecraft/src/GuiIngame#renderGameOverlay[bubbles]	rendering	COVERED	tools/harness/render/evidence/hud-gameplay.evidence;tools/harness/render/evidence/terrain-underwater.evidence
 overlay:anaglyph-3d	overlay	net/minecraft/src/EntityRenderer#renderWorld[anaglyph]	rendering	UNCOVERED	none
 overlay:armor-hud	overlay	net/minecraft/src/GuiIngame#renderGameOverlay[armor]	rendering	COVERED	tools/harness/render/evidence/hud-gameplay.evidence
