@@ -67,10 +67,11 @@ variants and two StationAPI variants have `server-simulation` evidence.
   `gemini/census-entities`, `gemini/testkit-2`, `gemini/era-delta`, `gemini/lockstep-1.2.5`,
   `gemini/mods-1.2.5`, `gemini/client-coverage` and `gemini/server-coverage` (19 vanilla cases,
   cold-verified 4/4 processes each).
-- `gemini/wire-1.2.5` is not merged: `WireOracle.java verify --multi` (b1.7.3) and
-  `verify --game 1.2.5` diverged run to run, and `verify --game 1.2.5 --multi` diverged from its
-  frozen trace, all on the order of a peer `EntityTeleport` or a `Collect` against the client's own
-  packets. Only the b1.7.3 single-client baseline passed.
+- `gemini/wire-1.2.5` is merged: a per-tick lockstep barrier and a single-JVM dual-client host.
+  `WireOracle.java verify` passes twice from a clean `.worldline/wire` in all four modes (b1.7.3
+  single and `--multi`, 1.2.5 single and `--multi`). Its 1.2.5 `World.scheduledTickSet`
+  `LinkedHashSet` swap was dropped (it changes the TileTicks order a chunk save writes); the
+  hashes did not change. The other 1.2.5 JVM hooks are declared in `evidence/1.2.5/vanilla/wire/PIN`.
 - `gemini/cross-jdk` is not merged: it compiles the oracle drivers with `--release 8`, and the
   merged render code (records, pattern `instanceof`, switch arrows) does not compile for Java 8.
   It needs a rebase onto this branch with a Java 8 port of the render twins.

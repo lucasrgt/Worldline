@@ -142,9 +142,13 @@ Official wire oracle runs now execute strictly lock-step without modifying eithe
        `AnvilChunkLoader`).
      - No-ops `PlayerUsageSnooper.a()V` (`abn` server / `vt` client) so login does not spawn an
        outbound HTTP telemetry thread to `snoop.minecraft.net`.
-     - Replaces 1.2.5 `World.scheduledTickSet` (`ge.I`) with a `LinkedHashSet` seeded from `ge.H`
-       and drains `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` (`dk.a.a()`) after init
-       and after every server tick.
+     - Drains `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` (`dk.a.a()`) after init and
+       after every server tick. `World.scheduledTickSet` (`ge.I`) keeps its `HashSet`: its
+       iteration order decides the `TileTicks` order of a chunk save, so a `LinkedHashSet` would
+       change game behaviour, and the frozen hashes do not depend on it.
+     - Each hook is declared, with its reason, as a `hazard.N` line of
+       `evidence/1.2.5/vanilla/wire/PIN`, matching the `LockstepAgent` policy lines of the 1.2.5
+       server lockstep (`noop abn#a()V`, `comparable abl a b`).
      - Seeds all 12 vanilla 1.2.5 server `Random` roles (`ge`, `tv`, `f`, `uf`, `zz`, `gd`, `id`,
        `bm`, `sb`, `ke`, `vo`, `mm`).
 

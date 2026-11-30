@@ -10,4 +10,18 @@ evidence.sha256=0e1357e1fc785db84315bd0330af37657d5232cb85f4fa3c973338be4583c828
 inputs=Protocol 29 single-client 19-stage and 2-client multi-client 5-stage sessions
 twins=official
 divergence=0
+# JVM hooks of WireRewriter and OfficialWire125ServerMain (wire.compat), each with why it only
+# removes JVM nondeterminism; the server ones match the 1.2.5 LockstepAgent policy lines.
+hazard.1=abl comparable a b
+hazard.1.reason=server ChunkCoordIntPair hashes x^z, so Java 8+ HashMap bins treeify and break ties by identity hash; a compareTo over (x, z), consistent with equals, picks one of the orders the JVM may produce (lockstep: comparable abl a b)
+hazard.2=sj comparable a b
+hazard.2.reason=client ChunkCoordIntPair, the same treeification tie-break as hazard.1
+hazard.3=abn#a()V noop
+hazard.3.reason=server PlayerUsageSnooper only starts a daemon thread that posts telemetry over HTTP; no game state reads it (lockstep: noop abn#a()V)
+hazard.4=vt#a()V noop
+hazard.4.reason=client PlayerUsageSnooper, the same telemetry thread as hazard.3
+hazard.5=dk#a()V drain
+hazard.5.reason=ThreadedFileIOBase writes chunks on its own thread; waiting for it after init and after each tick fixes the thread timing to one the real server can have (lockstep: waitForFinish after every tick)
+hazard.6=java/util/Random#<init>()V seeded
+hazard.6.reason=every game new Random() site gets a fixed seed by owner class (server ge, tv, f, uf, zz, gd, id, bm, sb, ke, vo, mm; client xd, nn, adl, gm) and Math.random() is seeded; the unseeded constructor reads the clock
 qualified.commit=0f7a069a1

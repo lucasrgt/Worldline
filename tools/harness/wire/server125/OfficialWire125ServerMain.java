@@ -1,6 +1,3 @@
-import java.lang.reflect.Field;
-import java.util.LinkedHashSet;
-import java.util.TreeSet;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -21,21 +18,12 @@ public final class OfficialWire125ServerMain {
     MinecraftServer.main(new String[] {"nogui"});
   }
 
+  /**
+   * Drains the chunk-save thread after init, as after every tick. World.scheduledTickSet keeps its
+   * HashSet: its iteration order decides the TileTicks order a chunk save writes, so replacing it
+   * would change game behaviour, not only JVM scheduling.
+   */
   private static void afterInit(Object serverObj) {
-    MinecraftServer server = (MinecraftServer) serverObj;
-    try {
-      Field hField = ge.class.getDeclaredField("H");
-      Field iField = ge.class.getDeclaredField("I");
-      hField.setAccessible(true);
-      iField.setAccessible(true);
-      for (gp world : server.e) {
-        if (world != null) {
-          iField.set(world, new LinkedHashSet<>((TreeSet<?>) hField.get(world)));
-        }
-      }
-    } catch (ReflectiveOperationException error) {
-      throw new IllegalStateException("failed to replace 1.2.5 World.scheduledTickSet", error);
-    }
     drainFileIo();
   }
 
