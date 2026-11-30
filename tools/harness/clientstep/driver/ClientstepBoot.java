@@ -18,7 +18,7 @@ final class ClientstepBoot {
         new SaveConverterMcRegion(new File(directory, "saves")));
     mc.gameSettings = new GameSettings(mc, directory);
     mc.gameSettings.difficulty = script.difficulty;
-    if (script.trace == 2)
+    if (script.trace >= 2)
       sound.enableFeel(mc.gameSettings);
     mc.texturePackList = new TexturePackList(mc, directory);
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
@@ -48,7 +48,7 @@ final class ClientstepBoot {
       ClientstepReflect.set(mc, type, "@f:net/minecraft/client/Minecraft:glCapabilities", new OpenGlCapsChecker());
     ClientstepBoundaries.View view = ClientstepBoundaries.View.create(mc, mc.renderEngine, recorder, frames);
     mc.renderGlobal = view;
-    ClientstepFeel.Effects effects = new ClientstepFeel.Effects(mc.theWorld, mc.renderEngine, script.trace == 2);
+    ClientstepFeel.Effects effects = new ClientstepFeel.Effects(mc.theWorld, mc.renderEngine, script.trace >= 2);
     view.bind(effects);
     mc.effectRenderer = effects;
     mc.ingameGUI = new GuiIngame(mc);

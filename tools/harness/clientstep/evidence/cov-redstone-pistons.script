@@ -1,0 +1,342 @@
+client-script 1
+# Coverage (trace 3): redstone wire, torches, burnout, repeaters, levers, buttons, plates, doors, trapdoors, note blocks, dispensers, pistons, TNT.
+seed 17320110901
+world flat
+render frames
+trace 3
+rand-seed 501
+dist-seed 502
+math-seed 503
+entity-seed 504
+container-seed 505
+display-seed 506
+difficulty 1
+ticks 780
+digest-every 100
+entity-radius 24
+# Phase 1: Redstone wire (15-block decay, step-up, step-down), torches on 5 faces, and 1-torch burnout.
+@ 0 fill -12 23 -12 16 23 12 1 0
+@ 0 fill -12 24 -12 16 32 12 0 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 30
+@ 0 set -2 24 4 76 5                   # active redstone torch powering wire
+@ 0 fill -1 24 4 3 24 4 55 0           # flat wire
+@ 0 set 4 24 4 1 0                     # step up block
+@ 0 set 4 25 4 55 0                    # wire on top
+@ 0 set 5 24 4 1 0
+@ 0 set 5 25 4 55 0
+@ 0 fill 6 24 4 14 24 4 55 0           # step down and decay to power 0
+@ 0 set 2 24 3 55 0                    # side branch wires
+@ 0 set 2 24 5 55 0
+# Redstone torches mounted on all 5 faces of stone pillar at (0,25,-4), toggled by torch underneath.
+@ 0 set 0 25 -4 1 0
+@ 0 set 0 26 -4 76 5                   # top (5)
+@ 0 set 1 25 -4 76 1                   # +X (1)
+@ 0 set -1 25 -4 76 2                  # -X (2)
+@ 0 set 0 25 -3 76 3                   # +Z (3)
+@ 0 set 0 25 -5 76 4                   # -Z (4)
+@ 0 set 0 24 -4 76 5                   # powers pillar -> all 5 torches turn off
+# Self-shorting 1-torch burnout circuit at (-5,24,0).
+@ 0 set -5 24 0 1 0
+@ 0 set -5 25 0 55 0
+@ 0 set -4 24 0 76 1
+@ 0 set -4 25 0 1 0
+@ 20 set 0 24 -4 0 0                   # unpower pillar -> all 5 torches turn back on
+@ 30 set 4 25 4 0 0                    # cut wire mid-line
+@ 36 set -2 24 4 0 0                   # remove source torch
+# Phase 2: Repeaters (all 4 orientations + all 4 delays via right-click), wall buttons (4 faces), levers (floor + 4 walls), plates.
+@ 60 fill -10 24 -10 14 29 10 0 0
+@ 60 tp 0.5 24 0.5
+@ 60 set 0 24 2 93 0                   # facing -Z (input +Z)
+@ 60 set 1 24 2 93 1                   # facing +X (input -X)
+@ 60 set 2 24 2 93 2                   # facing +Z (input -Z)
+@ 60 set 3 24 2 93 3                   # facing -X (input +X)
+@ 60 look 0 38
+@ 62 mouse 1 down                      # cycle repeater delay 1->2->3->4->1
+@ 63 mouse 1 up
+@ 65 mouse 1 down
+@ 66 mouse 1 up
+@ 68 mouse 1 down
+@ 69 mouse 1 up
+@ 71 mouse 1 down
+@ 72 mouse 1 up
+@ 75 set 0 24 3 76 5                   # power meta-0, meta-1, meta-2, meta-3 repeaters
+@ 75 set 0 24 2 93 0
+@ 75 set 0 24 1 55 0
+@ 75 set 2 24 1 76 5
+@ 75 set 2 24 3 55 0
+@ 75 set 4 24 2 76 5
+@ 75 set -1 24 5 76 5                  # dedicated meta-1 repeater powered from -X
+@ 75 set 0 24 5 93 1
+@ 75 set 1 24 5 55 0
+@ 85 set 0 24 3 0 0                    # unpower all 4 repeaters
+@ 85 set 2 24 1 0 0
+@ 85 set 4 24 2 0 0
+@ 85 set -1 24 5 0 0
+# Place buttons (77) on all 4 wall faces of a pillar box, press each, power pistons through walls (isIndirectlyPoweringTo!), and break one while active!
+@ 96 fill -6 24 -6 6 28 6 0 0
+@ 96 set 0 25 2 1 0                    # stone block at eye level (-Z face)
+@ 96 set 0 25 -2 1 0                   # +Z face
+@ 96 set 2 25 0 1 0                    # -X face
+@ 96 set -2 25 0 1 0                   # +X face
+@ 96 set 0 25 3 33 3                   # pistons behind all 4 walls query isIndirectlyPoweringTo!
+@ 96 set 0 25 -3 33 2
+@ 96 set 3 25 0 33 5
+@ 96 set -3 25 0 33 4
+@ 96 tp 0.5 24 0.5
+@ 96 give 0 77 8 0                     # buttons
+@ 96 give 1 69 8 0                     # levers
+@ 96 give 2 96 8 0                     # trapdoors
+@ 96 key h1 down
+@ 97 key h1 up
+@ 98 look 0 0                          # face +Z -> place button on -Z face of (0,25,2)
+@ 100 mouse 1 down                     # place button
+@ 101 mouse 1 up
+@ 103 mouse 1 down                     # press button!
+@ 104 mouse 1 up
+@ 107 look 180 0                       # face -Z -> place button on +Z face of (0,25,-2)
+@ 109 mouse 1 down
+@ 110 mouse 1 up
+@ 112 mouse 1 down                     # press button!
+@ 113 mouse 1 up
+@ 115 look -90 0                       # face +X -> place button on -X face of (2,25,0)
+@ 117 mouse 1 down
+@ 118 mouse 1 up
+@ 120 mouse 1 down                     # press button!
+@ 121 mouse 1 up
+@ 123 look 90 0                        # face -X -> place button on +X face of (-2,25,0)
+@ 125 mouse 1 down
+@ 126 mouse 1 up
+@ 128 mouse 1 down                     # press button!
+@ 129 mouse 1 up
+@ 132 set -2 25 0 0 0                  # break support behind active button -> pops off!
+# Place levers (69) on 4 wall faces + floor, toggle ON & OFF, power pistons through walls & floor (isIndirectlyPoweringTo!), break one while ON!
+@ 155 fill -4 24 -4 4 27 4 0 0
+@ 155 set 0 25 2 1 0
+@ 155 set 0 25 -2 1 0
+@ 155 set 2 25 0 1 0
+@ 155 set -2 25 0 1 0
+@ 155 set 0 25 3 33 3                  # pistons behind all 4 walls & beneath floor lever!
+@ 155 set 0 25 -3 33 2
+@ 155 set 3 25 0 33 5
+@ 155 set -3 25 0 33 4
+@ 155 set 0 22 1 33 0
+@ 155 key h2 down                      # select levers (69)
+@ 156 key h2 up
+@ 157 look 0 0                         # +Z wall
+@ 159 mouse 1 down                     # place lever
+@ 160 mouse 1 up
+@ 162 mouse 1 down                     # flip ON
+@ 163 mouse 1 up
+@ 166 mouse 1 down                     # flip OFF
+@ 167 mouse 1 up
+@ 169 look 180 0                       # -Z wall
+@ 171 mouse 1 down
+@ 172 mouse 1 up
+@ 174 mouse 1 down                     # flip ON
+@ 175 mouse 1 up
+@ 177 look -90 0                       # +X wall
+@ 179 mouse 1 down
+@ 180 mouse 1 up
+@ 182 mouse 1 down                     # flip ON
+@ 183 mouse 1 up
+@ 185 look 90 0                        # -X wall
+@ 187 mouse 1 down
+@ 188 mouse 1 up
+@ 190 mouse 1 down                     # flip ON
+@ 191 mouse 1 up
+@ 193 set -2 25 0 0 0                  # break wall behind active lever -> drops!
+@ 195 look 0 65                        # floor lever
+@ 197 mouse 1 down                     # place on floor
+@ 198 mouse 1 up
+@ 200 mouse 1 down                     # flip floor lever ON
+@ 201 mouse 1 up
+# Wooden & stone pressure plates: player, dropped item (wood only), mob.
+@ 210 fill -4 24 -4 4 27 4 0 0
+@ 210 set 0 24 2 72 0                  # wooden pressure plate
+@ 210 set 2 24 2 70 0                  # stone pressure plate
+@ 210 set 0 24 3 55 0
+@ 210 set 2 24 3 55 0
+@ 210 item 0 24 2 1 1 0                # item triggers wooden plate
+@ 210 item 2 24 2 1 1 0                # item ignored by stone plate
+@ 216 tp 2.5 24 2.5                    # player triggers stone plate
+@ 226 tp 0.5 24 0.5
+@ 228 kill 8
+# Phase 3: Doors (wooden & iron), trapdoors (placed on 4 walls + toggled), note blocks (5 instruments + blocked top), dispenser.
+@ 245 fill -6 24 -6 8 28 8 0 0
+@ 245 tp 0.5 24 0.5
+@ 245 set 0 24 2 64 0                  # wooden door
+@ 245 set 0 25 2 64 8
+@ 245 set 2 24 2 71 0                  # iron door
+@ 245 set 2 25 2 71 8
+@ 245 set 1 24 2 55 0
+@ 245 look 0 15
+@ 247 mouse 1 down                     # open/close wooden door by hand
+@ 248 mouse 1 up
+@ 251 mouse 1 down
+@ 252 mouse 1 up
+@ 255 set 1 24 3 76 5                  # open both wooden & iron doors by redstone
+@ 262 set 1 24 3 0 0                   # close both by redstone
+# Place trapdoors (96) on all 4 walls by hand, open/close by hand & redstone, break support!
+@ 270 fill -4 24 -4 4 27 4 0 0
+@ 270 set 0 25 2 1 0
+@ 270 set 0 25 -2 1 0
+@ 270 set 2 25 0 1 0
+@ 270 set -2 25 0 1 0
+@ 270 key h3 down                      # select trapdoors (96)
+@ 271 key h3 up
+@ 272 look 0 0
+@ 274 mouse 1 down                     # place on -Z face
+@ 275 mouse 1 up
+@ 277 mouse 1 down                     # open trapdoor by hand
+@ 278 mouse 1 up
+@ 280 mouse 1 down                     # close trapdoor by hand
+@ 281 mouse 1 up
+@ 283 look 180 0
+@ 285 mouse 1 down                     # place on +Z face
+@ 286 mouse 1 up
+@ 288 look -90 0
+@ 290 mouse 1 down                     # place on -X face
+@ 291 mouse 1 up
+@ 293 look 90 0
+@ 295 mouse 1 down                     # place on +X face
+@ 296 mouse 1 up
+@ 298 set 0 26 2 76 5                  # redstone opens trapdoor
+@ 302 set 0 26 2 0 0
+@ 304 set -2 25 0 0 0                  # break support -> trapdoor pops off!
+# Note blocks over all 5 instruments + 6th with stone above (blocked sound branch).
+@ 312 fill -4 24 -4 4 27 4 0 0
+@ 312 set -2 23 4 2 0                  # grass -> harp
+@ 312 set -1 23 4 1 0                  # stone -> bd
+@ 312 set 0 23 4 12 0                  # sand -> snare
+@ 312 set 1 23 4 20 0                  # glass -> hat
+@ 312 set 2 23 4 5 0                   # planks -> bassattack
+@ 312 set 3 23 4 1 0
+@ 312 fill -2 24 4 3 24 4 25 0         # 6 note blocks
+@ 312 set 3 25 4 1 0                   # solid block above 6th note block -> suppressed!
+@ 312 fill -2 24 3 3 24 3 55 0
+@ 312 tp 0.5 24 2.5
+@ 312 look 0 25
+@ 314 mouse 1 down                     # tune note pitch
+@ 315 mouse 1 up
+@ 317 mouse 0 down                     # punch note block
+@ 318 mouse 0 up
+@ 320 set 0 24 2 76 5                  # redstone triggers all 6 note blocks (5 instruments + 1 suppressed)
+@ 326 set 0 24 2 0 0
+# Dispenser loaded with arrows(262), eggs(344), snowballs(332), stone(1) and fired 5 times (last = empty!).
+@ 336 fill -6 24 -4 8 28 8 0 0
+@ 336 fill -4 23 4 4 23 4 1 0
+@ 336 tp 0.5 24 0.5
+@ 336 clear
+@ 336 give 0 262 1 0
+@ 336 give 1 344 1 0
+@ 336 give 2 332 1 0
+@ 336 give 3 1 1 0
+@ 336 set 0 24 2 23 3
+@ 336 look 0 25
+@ 338 mouse 1 down
+@ 339 mouse 1 up
+@ 342 slot 36 0
+@ 344 slot 0 0
+@ 346 slot 37 0
+@ 348 slot 1 0
+@ 350 slot 38 0
+@ 352 slot 2 0
+@ 354 slot 39 0
+@ 356 slot 3 0
+@ 358 key escape down
+@ 359 key escape up
+@ 362 set 1 24 2 76 5
+@ 369 set 1 24 2 0 0
+@ 376 set 1 24 2 76 5
+@ 383 set 1 24 2 0 0
+@ 390 set 1 24 2 76 5
+@ 397 set 1 24 2 0 0
+@ 404 set 1 24 2 76 5
+@ 411 set 1 24 2 0 0
+@ 418 set 1 24 2 76 5                  # empty click!
+@ 425 set 1 24 2 0 0
+# Phase 4: Regular (33) and sticky (29) pistons across all 6 orientations, 12 vs 13 limit, obstacles, entity push, breaking extended piston.
+@ 440 fill -10 24 -10 16 31 10 0 0
+@ 440 kill 32
+@ 440 tp 0.5 24 0.5
+@ 440 look 0 10
+@ 440 set 0 24 3 29 5                  # sticky piston +X pushes stone + squashes flower, then pulls stone back
+@ 440 set 1 24 3 1 0
+@ 440 set 2 24 3 37 0
+@ 443 set -1 24 3 76 5
+@ 456 set -1 24 3 0 0
+@ 468 set 5 24 3 29 4                  # sticky piston -X blocked by obsidian, then extends & cannot pull obsidian
+@ 468 set 4 24 3 49 0
+@ 471 set 6 24 3 76 5
+@ 477 set 4 24 3 0 0
+@ 486 set 3 24 3 49 0
+@ 490 set 6 24 3 0 0
+@ 500 fill -4 24 6 15 26 6 0 0
+@ 500 set -2 24 6 33 5                 # regular piston +X: 13 blocks (fails) vs 12 blocks (succeeds)
+@ 500 fill -1 24 6 11 24 6 1 0
+@ 503 set -3 24 6 76 5
+@ 509 set -3 24 6 0 0
+@ 511 set 11 24 6 0 0
+@ 514 set -3 24 6 76 5
+@ 526 set -3 24 6 0 0
+@ 536 fill -8 24 -8 8 30 8 0 0
+@ 536 set 0 26 3 33 0                  # DOWN (0)
+@ 536 set 0 25 3 1 0
+@ 536 set 2 24 3 29 1                  # UP sticky (1)
+@ 536 set 2 25 3 1 0
+@ 536 set 4 24 3 33 2                  # -Z blocked by bedrock (7)
+@ 536 set 4 24 2 7 0
+@ 536 set 6 24 3 33 3                  # +Z blocked by chest (54)
+@ 536 set 6 24 4 54 0
+@ 536 set -2 24 3 33 3                 # +Z quasi-powered piston pushing player!
+@ 536 tp -1.5 24 4.5
+@ 540 set 1 26 3 76 5
+@ 540 set 3 24 3 76 5
+@ 540 set 5 24 3 76 5
+@ 540 set 7 24 3 76 5
+@ 540 set -3 25 3 76 5
+@ 542 set -2 25 3 55 0
+@ 555 set 2 25 3 0 0                   # break extended piston head (BlockPistonExtension.onBlockRemoval)!
+@ 558 set 1 26 3 0 0
+@ 558 set -3 25 3 0 0
+@ 558 set -2 25 3 0 0
+# Place pistons in UP, DOWN, and horizontal orientations via ItemPiston (func_31039_c).
+@ 570 tp 0.5 24 0.5
+@ 570 give 0 33 8 0
+@ 570 give 1 29 8 0
+@ 570 key h1 down
+@ 571 key h1 up
+@ 572 look 0 85                        # place piston facing UP under feet
+@ 574 mouse 1 down
+@ 575 mouse 1 up
+@ 577 set 0 27 0 1 0                   # ceiling block -> place piston facing DOWN!
+@ 578 look 0 -85
+@ 580 mouse 1 down
+@ 581 mouse 1 up
+@ 583 key h2 down
+@ 584 key h2 up
+@ 585 look -90 25                      # horizontal sticky piston
+@ 587 mouse 1 down
+@ 588 mouse 1 up
+# Phase 5: TNT ignited by flint & steel, redstone, meta-1 punch, and explosion chain!
+@ 600 fill -8 24 -8 10 30 10 0 0
+@ 600 fill -8 23 -8 10 23 10 1 0
+@ 600 tp 0.5 24 0.5
+@ 600 look 0 25
+@ 600 clear
+@ 600 give 0 259 1 0
+@ 600 key h1 down
+@ 601 key h1 up
+@ 600 set 0 24 3 46 0                  # TNT #1: flint & steel
+@ 600 set 2 24 3 46 0                  # TNT #2: chain-ignited
+@ 600 set -3 24 3 46 0                 # TNT #3: redstone
+@ 600 set 0 24 -2 46 1                 # TNT #4: punch meta-1
+@ 603 mouse 1 down
+@ 604 mouse 1 up
+@ 607 set -4 24 3 76 5
+@ 611 look 180 25
+@ 613 mouse 0 down
+@ 614 mouse 0 up
+@ 617 tp 0.5 24 -7.5
+@ 617 look 0 0

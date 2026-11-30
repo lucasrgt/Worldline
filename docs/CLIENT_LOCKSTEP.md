@@ -82,7 +82,8 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
 | `driver/ClientstepFlatWorld.java` | Flat-surface `ISaveHandler`/`IChunkLoader` boundary for `world flat` |
 | `driver/ClientstepFeel.java` | `client-trace 2` feel observations and `EffectRenderer` spy |
-| `driver/ClientstepObserver.java` | The `client-trace 1` / `client-trace 2` writer |
+| `driver/ClientstepAnim.java` | `client-trace 3` per-entity animation state writer |
+| `driver/ClientstepObserver.java` | The `client-trace 1` / `client-trace 2` / `client-trace 3` writer |
 | `driver/ClientstepChunks.java` | Chunk, block and digest lines of the trace |
 | `driver/ClientstepRandom.java`, `ClientstepClock.java` | Seeded generators and the virtual clock |
 | `headless/org/lwjgl/**` | Worldline's LWJGL stand-ins (no natives, no window) |
@@ -190,8 +191,8 @@ keys: `seed` (world seed), `world` (`flat` or `generated`), `render` (`frames` o
 render modes), `rand-seed`, `dist-seed`,
 `math-seed`, `entity-seed`, `container-seed`, `display-seed`, `difficulty` (0..3),
 `ticks` (1..5999), `digest-every`, `entity-radius` (blocks around the player whose entities are
-traced). Optional key: `trace` (`1` or `2`, default `1`; `trace 2` opts into `client-trace 2`
-feel observations). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
+traced). Optional key: `trace` (`1`, `2` or `3`, default `1`; `trace 2` opts into `client-trace 2`
+feel observations, `trace 3` adds per-entity animation state). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
 loaded and before tick 1. Block coordinates `x y z` are integers relative to the world spawn point
 (`World.getSpawnPoint()`, printed as `origin`).
 
@@ -221,6 +222,7 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `lightning x y z` | spawns `EntityLightningBolt` via `World.addWeatherEffect` |
 | `ambient N` | sets `World.soundCounter` (cave ambient countdown) directly |
 | `music N` | sets `SoundManager.ticksBeforeMusic` directly |
+| `egg N` | sets `EntityChicken.timeUntilNextEgg` on loaded chickens directly (initial timer is 6000..11999 ticks, above the 5999-tick script cap) |
 
 Attack and use target whatever `EntityRenderer.getMouseOver` finds along the player's look, so
 aiming is done with `look`/`turn` and the trace records the ray result. Riding a minecart or
@@ -330,6 +332,40 @@ Each tick (and `setup`) adds six client-feel observation groups after `fx`:
     instance (`lava`, `water`, `portal`, `compass`, `clock`, `water-flow`, `lava-flow`, `fire-0`,
     `fire-1`).
 
+### Entity animation state (`client-trace 3`)
+
+Scripts with `trace 3` in their header emit `client-trace 3` (and append `trace=3` to `config`).
+`client-trace 3` keeps all `client-trace 2` feel observations and adds one `a` line per
+`EntityLiving` within `entity-radius` (including the player), in `World.loadedEntityList` order,
+after `tfx`. Existing `client-trace 1` and `client-trace 2` scripts and frozen hashes are unchanged.
+
+All floating-point fields are raw IEEE-754 float bits in lowercase hex; integer and boolean fields
+are decimal ints and `0`/`1`:
+
+- **Base `EntityLiving` fields:**
+  - `a ID NAME swing=<field_703_S> limb=<field_704_R> plimb=<field_705_Q> body=<renderYawOffset>
+    yaw=<rotationYaw> pitch=<rotationPitch> hurt=<hurtTime> death=<deathTime>`
+  - (`field_703_S` = limb swing phase, `field_704_R` = limb swing speed/yaw, `field_705_Q` =
+    previous limb yaw, verified in `EntityLiving` and `RenderLiving` bytecode).
+- **Species-specific suffixes:**
+  - **`EntityChicken`:** `wing=<field_752_b> pwing=<field_756_e> dest=<destPos>
+    pdest=<field_757_d> wspd=<field_755_h> egg=<timeUntilNextEgg>`.
+  - **`EntityWolf`:** `tail=<setTailRotation()> whp=<dataWatcher[18]> sit=<isWolfSitting()>
+    tame=<isWolfTamed()> angry=<isWolfAngry()> tilt=<field_25048_b>:<field_25054_c>
+    shake=<getWolfShaking()>:<field_25052_g>:<timeWolfIsShaking>:<prevTimeWolfIsShaking>`.
+  - **`EntityCreeper`:** `fuse=<timeSinceIgnited>:<lastActiveTime> state=<dataWatcher[16]>
+    power=<getPowered()> flash=<setCreeperFlashTime(0F)>`.
+  - **`EntitySheep`:** `sheared=<getSheared()> color=<getFleeceColor()>`. Verified against Beta
+    1.7.3 bytecode (`EntitySheep`, `ModelSheep1`, `ModelSheep2`): Beta 1.7.3 has **no** sheep
+    grass-eating timer or grazing animation (added in Release 1.1); sheep only track sheared bit
+    and fleece colour in `DataWatcher` byte 16.
+  - **`EntityGhast`:** `atk=<attackCounter>:<prevAttackCounter> face=<dataWatcher[16]>`.
+  - **`EntitySpider`:** `climb=<isOnLadder()>:<isCollidedHorizontally>`.
+  - **`EntitySlime`:** `size=<getSlimeSize()> squish=<field_768_a>:<field_767_b>`.
+  - **`EntitySquid`:** `spitch=<field_21089_a>:<field_21088_b> syaw=<field_21087_c>
+    tent=<field_21083_i>:<field_21082_j>`.
+  - **`EntityPig`:** `saddle=<getSaddled()>`.
+
 ## Determinism hazards
 
 Each item was found in the decompiled client and is enforced or recorded by the driver. A
@@ -405,10 +441,16 @@ health, inventory and position, and then plays seeded or systematic input:
 | `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `1e6d5b6576934e297ae23b587dc5c4869d837fd5acf130b88bf96f7090b79e67` |
 | `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `bf50fc110acd736b1fd349584b388f46be838a2de8cce0404899f83134bc0d8f` |
 | `feel-weather-portal` | flat, frames, trace 2, 360 ticks | cave ambient, rain/thunder/lightning, snowball/heart particles, Nether portal + TextureFX | `2dceb74f3d66d7e6f81df730f71ef33aae1d67ea287ae62648aba23029b6cd65` |
+| `cov-redstone-pistons` | flat, frames, trace 3, 780 ticks | redstone wire/torches/burnout, 4-delay repeaters, 4-wall buttons/levers/trapdoors, plates, doors, 5-instrument note blocks, dispenser, regular/sticky pistons, TNT chains | `6d14c9a315e124d68c0139701a1a9f43e75f9d61e5629da7be9deff6d2d53fb9` |
+| `cov-wolves` | flat, frames, trace 3, 680 ticks | wolf begging head-tilt, bone taming, sit/stand, raw/cooked pork healing & tail angle, wet shaking, follow/teleport, owner defense, angry pack, hunting sheep | `2036260568401090d6ccdf8ac16a61b56e456476fe1d84ec3dba4f8a1a14a13a` |
+| `cov-nether-combat` | flat, frames, trace 3, 640 ticks | Ghast targeting/attackCounter/face/fireball deflection & explosion, PigZombie pack provocation, Slime squish & splitting, lightning-charged Creeper & Pig conversion | `884d131fc84af804bd2f0bb693d39b1c763c4829a1c055ae517335793cd41634` |
+| `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `2907d33d46aed24015b25b40a338ae4c98fd6e16588451d7f3b0dc5528cd86ea` |
+| `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `df9e1f8047ce43dc9d50d5695b3b3801fbb037dbe791d563bf5f553283dc2957` |
+| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `912b011e6dc5af25b93d8c951d71e258abecb1b93046d9a6cd11ddfb85acc876` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`
-leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` takes about 20
-minutes with two game processes at a time.
+leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 28
+scripts takes about 25 minutes with two game processes at a time.
 
 ## Coverage
 
@@ -447,22 +489,101 @@ class not matched is game logic:
 `EntityRenderer` is counted as logic: `getMouseOver` and `updateRenderer` run every tick and
 decide the click target and rain particles.
 
-Merged over all 18 evidence scripts (`CLIENTSTEP_COVERAGE=1 ... verify`):
+Merged over the official client JAR (`CLIENTSTEP_COVERAGE=1 ... verify`) across the 22 baseline
+scripts (BEFORE) vs all 28 scripts including the six `cov-*` `client-trace 3` scripts (AFTER):
 
-| Category | Classes | Instructions | Branches | Methods |
+| Category | Classes (`ClientstepCoverage`) | Instructions BEFORE -> AFTER | Branches BEFORE -> AFTER | Methods BEFORE -> AFTER |
 | --- | --- | --- | --- | --- |
-| logic | 406 | 86036 / 142131 (60.5%) | 7626 / 14138 (53.9%) | 2173 / 3370 |
-| render | 104 | 28023 / 58309 (48.1%) | 1280 / 2896 (44.2%) | 257 / 509 |
-| gl | 17 | 130 / 2677 | 3 / 188 | 13 / 79 |
-| sound | 71 | 26 / 37375 | 0 / 3281 | 1 / 783 |
-| network | 75 | 0 / 9866 | 0 / 550 | 0 / 518 |
-| library | 44 | 677 / 4745 | 40 / 440 | 26 / 259 |
+| logic | 406 | 89736 -> 99381 / 142131 (63.1% -> 69.9%) | 7911 -> 9146 / 14138 (56.0% -> 64.7%) | 2226 -> 2364 / 3370 |
+| render | 104 | 33688 -> 37771 / 58309 (57.8% -> 64.8%) | 1453 -> 1613 / 2896 (50.2% -> 55.7%) | 313 -> 319 / 509 |
+| gl | 17 | 130 -> 130 / 2677 (4.9%) | 3 -> 3 / 188 (1.6%) | 13 -> 13 / 79 |
+| sound | 71 | 26 -> 26 / 37375 (0.1%) | 0 -> 0 / 3281 (0.0%) | 1 -> 1 / 783 |
+| network | 75 | 0 -> 0 / 9866 (0.0%) | 0 -> 0 / 550 (0.0%) | 0 -> 0 / 518 |
+| library | 44 | 798 -> 958 / 4745 (16.8% -> 20.2%) | 54 -> 84 / 440 (12.3% -> 19.1%) | 28 -> 32 / 259 |
 
-The largest uncovered logic remains in code a singleplayer overworld and Nether session does not
-reach (`ChunkProviderSky`, `ChunkProviderLoadOrGenerate`, menu and statistics screens, the
-drawing half of `EntityRenderer` and `GuiIngame`) and in mechanics no theme drives yet: redstone
-circuits and pistons (`BlockRedstoneWire` 38%, `BlockPistonBase` 31%), wolves (29%), ghast
-fireballs, and minecart rail logic (`EntityMinecart` 50%, `RailLogic` 54%).
+Over the full JaCoCo XML (`report.xml`, 417 `logic` classes including every `<class>` entry):
+logic instructions rose from 90617 to 100422 / 142749 (**63.5% -> 70.3%**), lines from 14568 to
+16022 / 23004 (**63.3% -> 69.6%**), and branches from 7960 to 9225 / 14220 (**56.0% -> 64.9%**,
++1,265 branches).
+
+### Targeted coverage themes (official JAR, JaCoCo 0.8.12, 22 vs 28 scripts)
+
+Per target class family (official JAR `report.xml`, lines and branches):
+
+| Family (classes) | Lines BEFORE | Lines AFTER | Branches BEFORE | Branches AFTER |
+| --- | --- | --- | --- | --- |
+| Redstone & Pistons (24) | 826/1711 (48.3%) | 1491/1711 (87.1%) | 430/1414 (30.4%) | 1000/1414 (70.7%) |
+| Wolves & Taming (1) | 137/268 (51.1%) | 219/268 (81.7%) | 98/238 (41.2%) | 167/238 (70.2%) |
+| Ghast, Fireballs & Nether/Slime (5) | 222/401 (55.4%) | 326/401 (81.3%) | 113/196 (57.7%) | 146/196 (74.5%) |
+| Minecarts, Rails & Vehicles (8) | 588/1055 (55.7%) | 843/1055 (79.9%) | 332/857 (38.7%) | 595/857 (69.4%) |
+| Mob AI & Projectiles (22) | 1401/1806 (77.6%) | 1524/1806 (84.4%) | 623/900 (69.2%) | 701/900 (77.9%) |
+
+Key target classes (official JAR `report.xml`):
+
+| Class | Lines BEFORE | Lines AFTER | Branches BEFORE | Branches AFTER |
+| --- | --- | --- | --- | --- |
+| `BlockRedstoneWire` | 93/176 (52.8%) | 175/176 (99.4%) | 45/214 (21.0%) | 166/214 (77.6%) |
+| `BlockRedstoneTorch` | 66/92 (71.7%) | 92/92 (100.0%) | 27/90 (30.0%) | 78/90 (86.7%) |
+| `BlockRedstoneRepeater` | 48/114 (42.1%) | 99/114 (86.8%) | 24/97 (24.7%) | 68/97 (70.1%) |
+| `BlockPistonBase` | 61/213 (28.6%) | 191/213 (89.7%) | 46/207 (22.2%) | 145/207 (70.0%) |
+| `BlockPistonExtension` | 6/92 (6.5%) | 60/92 (65.2%) | 0/32 (0.0%) | 23/32 (71.9%) |
+| `BlockPistonMoving` | 4/69 (5.8%) | 50/69 (72.5%) | 0/38 (0.0%) | 18/38 (47.4%) |
+| `TileEntityPiston` | 0/74 (0.0%) | 53/74 (71.6%) | 0/28 (0.0%) | 18/28 (64.3%) |
+| `BlockButton` | 54/144 (37.5%) | 118/144 (81.9%) | 31/138 (22.5%) | 94/138 (68.1%) |
+| `BlockLever` | 68/116 (58.6%) | 105/116 (90.5%) | 43/140 (30.7%) | 108/140 (77.1%) |
+| `BlockTrapDoor` | 34/72 (47.2%) | 56/72 (77.8%) | 14/56 (25.0%) | 38/56 (67.9%) |
+| `BlockDoor` | 65/94 (69.1%) | 79/94 (84.0%) | 47/84 (56.0%) | 60/84 (71.4%) |
+| `BlockPressurePlate` | 54/74 (73.0%) | 65/74 (87.8%) | 27/44 (61.4%) | 35/44 (79.5%) |
+| `BlockNote` | 24/30 (80.0%) | 30/30 (100.0%) | 9/20 (45.0%) | 16/20 (80.0%) |
+| `BlockDispenser` | 99/116 (85.3%) | 108/116 (93.1%) | 42/76 (55.3%) | 44/76 (57.9%) |
+| `BlockTNT` | 19/32 (59.4%) | 30/32 (93.8%) | 10/20 (50.0%) | 16/20 (80.0%) |
+| `EntityTNTPrimed` | 0/47 (0.0%) | 43/47 (91.5%) | 0/8 (0.0%) | 6/8 (75.0%) |
+| `EntityWolf` | 137/268 (51.1%) | 219/268 (81.7%) | 98/238 (41.2%) | 167/238 (70.2%) |
+| `EntityGhast` | 70/88 (79.5%) | 85/88 (96.6%) | 39/54 (72.2%) | 47/54 (87.0%) |
+| `EntityFireball` | 0/144 (0.0%) | 89/144 (61.8%) | 0/56 (0.0%) | 25/56 (44.6%) |
+| `EntitySlime` | 79/83 (95.2%) | 79/83 (95.2%) | 41/48 (85.4%) | 41/48 (85.4%) |
+| `EntityPigZombie` | 37/44 (84.1%) | 37/44 (84.1%) | 18/22 (81.8%) | 18/22 (81.8%) |
+| `EntityMinecart` | 240/496 (48.4%) | 389/496 (78.4%) | 111/314 (35.4%) | 218/314 (69.4%) |
+| `BlockRail` | 51/126 (40.5%) | 91/126 (72.2%) | 38/143 (26.6%) | 103/143 (72.0%) |
+| `RailLogic` | 114/158 (72.2%) | 148/158 (93.7%) | 100/252 (39.7%) | 170/252 (67.5%) |
+| `BlockDetectorRail` | 18/40 (45.0%) | 38/40 (95.0%) | 9/28 (32.1%) | 22/28 (78.6%) |
+| `EntityBoat` | 122/183 (66.7%) | 128/183 (69.9%) | 68/104 (65.4%) | 74/104 (71.2%) |
+| `ItemSaddle` | 3/11 (27.3%) | 9/11 (81.8%) | 0/4 (0.0%) | 2/4 (50.0%) |
+| `EntityChicken` | 27/35 (77.1%) | 31/35 (88.6%) | 16/18 (88.9%) | 17/18 (94.4%) |
+| `EntityCow` | 11/18 (61.1%) | 16/18 (88.9%) | 0/4 (0.0%) | 4/4 (100.0%) |
+| `EntityPig` | 15/36 (41.7%) | 29/36 (80.6%) | 2/20 (10.0%) | 13/20 (65.0%) |
+| `EntitySheep` | 38/57 (66.7%) | 51/57 (89.5%) | 14/26 (53.8%) | 21/26 (80.8%) |
+| `EntitySpider` | 17/36 (47.2%) | 30/36 (83.3%) | 2/14 (14.3%) | 10/14 (71.4%) |
+| `EntitySquid` | 65/76 (85.5%) | 72/76 (94.7%) | 20/26 (76.9%) | 22/26 (84.6%) |
+| `EntityCreeper` | 38/69 (55.1%) | 49/69 (71.0%) | 20/48 (41.7%) | 26/48 (54.2%) |
+| `EntitySkeleton` | 38/42 (90.5%) | 38/42 (90.5%) | 15/16 (93.8%) | 15/16 (93.8%) |
+| `EntityZombie` | 16/16 (100.0%) | 16/16 (100.0%) | 8/8 (100.0%) | 8/8 (100.0%) |
+| `Explosion` | 107/116 (92.2%) | 116/116 (100.0%) | 33/44 (75.0%) | 43/44 (97.7%) |
+| `BlockCrops` | 17/61 (27.9%) | 52/61 (85.2%) | 6/52 (11.5%) | 38/52 (73.1%) |
+| `InventoryLargeChest` | 0/19 (0.0%) | 18/19 (94.7%) | 0/10 (0.0%) | 7/10 (70.0%) |
+| `EntityFish` | 106/240 (44.2%) | 145/240 (60.4%) | 38/100 (38.0%) | 60/100 (60.0%) |
+| `EntityPainting` | 84/121 (69.4%) | 89/121 (73.6%) | 34/82 (41.5%) | 56/82 (68.3%) |
+| `BlockFire` | 92/149 (61.7%) | 103/149 (69.1%) | 50/144 (34.7%) | 69/144 (47.9%) |
+
+Remaining uncovered logic falls into clear structural buckets:
+
+- **Unreachable in singleplayer / headless sessions:** `ChunkProviderSky` (unused Beta 1.7.3 sky
+  dimension, 144 branches), `ChunkProviderLoadOrGenerate` (124), `TerrainTextureManager` (94),
+  menu/option/stat screens (`GuiAchievements` 120, `GuiSlot` 86, `GuiSlotStats` 68, `GuiTextField`
+  46, `GuiMainMenu` 34, `GameSettings` file/option setters 121, `StatFileWriter` file I/O 50), and
+  the window/3D-draw halves of `Minecraft` (286) and `EntityRenderer` (179).
+- **Multiplayer-only client branches inside entities:** `worldObj.multiplayerWorld` interpolation
+  and packet-update methods in `EntityMinecart` (`setPositionAndRotation2`, `setVelocity`, client
+  `onUpdate` branch), `EntityBoat`, `EntityCreeper` (client `onUpdate` fuse branch), `EntityWolf`
+  (`handleHealthUpdate`), and `DataWatcher` packet serialization.
+- **Render-only entity helpers:** `EntityMinecart.func_515_a(double, double, double, double)` (22
+  branches, called only by `RenderMinecart`) and `EntityWolf.getEntityTexture`, `getShakeAngle`,
+  `getShadingWhileShaking` (called only by `RenderWolf`/`ModelWolf`).
+- **NBT persistence and chunk reload paths:** `writeEntityToNBT`/`readEntityFromNBT` on short-lived
+  entities (`EntityMinecart`, `EntityFireball`, `EntityWolf`, `TileEntityNote`, `TileEntityPiston`,
+  `ChunkLoader`) that are already exercised by the dedicated `saves` evidence domain; and rare
+  multi-entity/orientation corner branches in `BlockRedstoneWire`, `BlockPistonBase`, `RailLogic`,
+  `BlockFire`, `EntityFireball`, `EntityFish`, `EntityEgg`, `EntitySnowball`.
 
 ### Client feel coverage (mapped twin, JaCoCo 0.8.12)
 

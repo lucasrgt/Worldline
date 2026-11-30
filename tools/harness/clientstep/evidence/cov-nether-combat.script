@@ -1,0 +1,121 @@
+client-script 1
+# Coverage (trace 3): Ghast targeting/attackCounter/face/fireballs/deflection/direct-hit, PigZombie provocation, Slime squish & split, charged Creeper & Pig lightning.
+seed 17320110903
+world flat
+render frames
+trace 3
+rand-seed 521
+dist-seed 522
+math-seed 523
+entity-seed 524
+container-seed 525
+display-seed 526
+difficulty 2
+ticks 640
+digest-every 100
+entity-radius 32
+# Phase 1: Ghast combat (attackCounter 0..10..20, face 0->1, EntityFireball spawn, exact player deflection + second fireball explosion/fire).
+@ 0 fill -14 23 -14 14 23 14 87 0      # netherrack floor
+@ 0 fill -14 24 -14 14 36 14 0 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 -10
+@ 0 health 20
+@ 0 give 0 276 1 0                     # diamond sword
+@ 0 give 1 261 1 0                     # bow
+@ 0 give 2 262 32 0                    # arrows
+@ 0 spawn Ghast 0 27 10                # ghast fires fireball #1 at tick 20
+# Aim directly at incoming fireball #1 at tick 32..34 (dist ~3.0, yaw 0, pitch -50) and deflect it!
+@ 31 look 0 -50
+@ 33 mouse 0 down                      # deflect fireball #1 via EntityFireball.attackEntityFrom(player, 1)!
+@ 34 mouse 0 up
+@ 35 look 0 -15
+# Spawn a Pig between player and Ghast so fireball #2 hits an entity or netherrack for explosion & fire!
+@ 55 spawn Pig 0 24 3
+@ 55 health 20
+@ 120 health 20
+@ 122 key h2 down                      # shoot Ghast with bow to damage/kill it
+@ 123 key h2 up
+@ 126 mouse 1 down
+@ 127 mouse 1 up
+@ 132 mouse 1 down
+@ 133 mouse 1 up
+@ 138 mouse 1 down
+@ 139 mouse 1 up
+@ 144 mouse 1 down
+@ 145 mouse 1 up
+# Phase 2: PigZombie provocation pack (calm -> punch one -> becomeAngryAt provokes both -> melee combat -> kill).
+@ 175 kill 48
+@ 175 fill -10 23 -10 10 23 10 87 0
+@ 175 fill -10 24 -10 10 30 10 0 0
+@ 175 fill -5 24 -5 5 26 -5 85 0
+@ 175 fill -5 24 5 5 26 5 85 0
+@ 175 fill -5 24 -5 -5 26 5 85 0
+@ 175 fill 5 24 -5 5 26 5 85 0
+@ 175 tp 0.5 24 0.5
+@ 175 look 0 12
+@ 175 health 20
+@ 175 key h1 down
+@ 176 key h1 up
+@ 176 spawn PigZombie 0 24 2
+@ 176 spawn PigZombie 2 24 3
+@ 192 mouse 0 down                     # provoke PigZombie #1 -> alerts #2
+@ 193 mouse 0 up
+@ 206 mouse 0 down
+@ 207 mouse 0 up
+@ 220 mouse 0 down
+@ 221 mouse 0 up
+@ 240 health 20
+@ 260 mouse 0 down
+@ 261 mouse 0 up
+@ 275 mouse 0 down
+@ 276 mouse 0 up
+# Phase 3: Slime hopping, squish animation, player collision, and splitting (size 4 -> 2 -> 1 -> death).
+@ 305 kill 48
+@ 305 fill -6 23 -6 6 23 6 1 0
+@ 305 fill -6 24 -6 6 27 6 0 0
+@ 305 fill -4 24 -4 4 26 -4 1 0
+@ 305 fill -4 24 4 4 26 4 1 0
+@ 305 fill -4 24 -4 -4 26 4 1 0
+@ 305 fill 4 24 -4 4 26 4 1 0
+@ 305 tp 0.5 24 0.5
+@ 305 look 0 18
+@ 305 health 20
+@ 306 spawn Slime 0 24 2
+@ 306 spawn Slime -1 24 2
+@ 306 spawn Slime 1 24 2
+@ 345 health 20
+@ 350 mouse 0 down
+@ 351 mouse 0 up
+@ 362 mouse 0 down
+@ 363 mouse 0 up
+@ 374 mouse 0 down
+@ 375 mouse 0 up
+@ 386 mouse 0 down
+@ 387 mouse 0 up
+@ 398 mouse 0 down
+@ 399 mouse 0 up
+@ 410 mouse 0 down
+@ 411 mouse 0 up
+@ 422 mouse 0 down
+@ 423 mouse 0 up
+@ 434 mouse 0 down
+@ 435 mouse 0 up
+@ 446 health 20
+@ 450 mouse 0 down
+@ 451 mouse 0 up
+@ 462 mouse 0 down
+@ 463 mouse 0 up
+# Phase 4: Lightning strike -> Charged Creeper (power=1, 2x explosion) + Pig -> PigZombie conversion!
+@ 490 kill 48
+@ 490 fill -8 23 -8 8 23 8 1 0
+@ 490 fill -8 24 -8 8 30 8 0 0
+@ 490 tp 0.5 24 -2.5
+@ 490 look 0 10
+@ 490 health 20
+@ 492 spawn Creeper 0 24 2
+@ 492 spawn Pig 2 24 2
+@ 496 lightning 0 24 2                 # charges Creeper (power=1)
+@ 498 lightning 2 24 2                 # converts Pig -> PigZombie
+@ 505 tp 0.5 24 0.5                    # approach charged Creeper -> detonates with 2x explosion!
+@ 505 health 20
+@ 560 health 20

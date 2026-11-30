@@ -64,7 +64,7 @@ final class ClientstepScript {
     String traceVersion = header.remove("trace");
     if (traceVersion != null) {
       script.trace = Integer.parseInt(traceVersion);
-      require(script.trace == 1 || script.trace == 2, "trace is 1 or 2");
+      require(script.trace >= 1 && script.trace <= 3, "trace is 1, 2 or 3");
     }
     require(script.difficulty >= 0 && script.difficulty <= 3, "difficulty is 0..3");
     require(script.ticks >= 1 && script.ticks <= MAX_TICKS, "ticks is 1.." + MAX_TICKS);

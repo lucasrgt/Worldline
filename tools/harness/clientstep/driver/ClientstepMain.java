@@ -52,7 +52,7 @@ public final class ClientstepMain {
 
   private void run(byte[] bytes, Path trace, File directory) throws Exception {
     ClientstepFeel.Effects effects = ClientstepBoot.boot(mc, script, directory, sound, recorder);
-    ClientstepFeel feel = script.trace == 2 ? new ClientstepFeel(mc, sound, effects) : null;
+    ClientstepFeel feel = script.trace >= 2 ? new ClientstepFeel(mc, sound, effects) : null;
     try (ClientstepObserver observer = new ClientstepObserver(mc, script, trace, sound, recorder, feel)) {
       observer.line("client-trace " + script.trace);
       observer.line("script " + ClientstepObserver.hex(ClientstepObserver.digest().digest(bytes)));
@@ -61,7 +61,7 @@ public final class ClientstepMain {
           + " container=" + script.containerSeed + " display=" + script.displaySeed);
       observer.line("config world=" + script.world + " render=" + script.render + " difficulty="
           + script.difficulty + " ticks=" + script.ticks + " digest-every=" + script.digestEvery
-          + " entity-radius=" + script.radius + (script.trace == 2 ? " trace=2" : ""));
+          + " entity-radius=" + script.radius + (script.trace > 1 ? " trace=" + script.trace : ""));
       ClientstepBoot.load(mc, script);
       EntityPlayerSP player = mc.thePlayer;
       ChunkCoordinates spawn = mc.theWorld.getSpawnPoint();
@@ -87,8 +87,8 @@ public final class ClientstepMain {
         mc.runTick();
         observer.captureRay();
         if (script.render.equals("frames"))
-          frame.run(script.trace == 2);
-        else if (script.trace == 2)
+          frame.run(script.trace >= 2);
+        else if (script.trace >= 2)
           mc.guiAchievement.updateAchievementWindow();
         ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
         observer.observe("t " + tick, tick);

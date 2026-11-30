@@ -1,0 +1,190 @@
+client-script 1
+# Coverage (trace 3): regular/curved/sloped/powered/detector rails, RailLogic junctions, rideable/chest/furnace minecarts, collisions, saddled pig, boat crash & break.
+seed 17320110904
+world flat
+render frames
+trace 3
+rand-seed 531
+dist-seed 532
+math-seed 533
+entity-seed 534
+container-seed 535
+display-seed 536
+difficulty 1
+ticks 680
+digest-every 100
+entity-radius 24
+# Phase 1: Track with powered boost (27), detector rail (28), ascending slope, curves (all 4 corners), drop slope, T-junction, unpowered brake!
+@ 0 fill -10 23 -10 14 23 14 1 0
+@ 0 fill -10 24 -10 14 31 14 0 0
+@ 0 set 0 24 0 1 0                     # backstop block for +Z powered launch
+@ 0 set 0 24 1 27 0                    # powered rail chain (3 blocks)
+@ 0 set 0 24 2 27 0
+@ 0 set 0 24 3 27 0
+@ 0 set 1 24 1 76 5                    # powers powered rail chain
+@ 0 set 0 24 4 28 0                    # detector rail wired to redstone + note block
+@ 0 set 1 24 4 55 0
+@ 0 set 2 24 4 25 0
+@ 0 set 0 24 5 66 0                    # approaches ascending slope
+@ 0 set 0 24 6 1 0                     # hill at z=6..8
+@ 0 set 0 24 7 1 0
+@ 0 set 0 24 8 1 0
+@ 0 set 0 25 6 66 0                    # auto-slopes (0,24,5) ascending +Z
+@ 0 set 0 25 7 66 0
+@ 0 set 0 25 8 66 0                    # curve NE
+@ 0 set 1 24 8 1 0
+@ 0 set 2 24 8 1 0
+@ 0 set 1 25 8 66 0
+@ 0 set 2 25 8 66 0
+@ 0 set 3 24 8 66 0                    # descending slope +X
+@ 0 set 4 24 8 66 0
+@ 0 set 5 24 8 66 0                    # T-junction
+@ 0 set 5 24 7 66 0
+@ 0 set 5 24 9 66 0
+@ 0 set 6 24 8 66 0
+@ 0 set 7 24 8 27 0                    # unpowered braking rails!
+@ 0 set 8 24 8 27 0
+@ 0 set 5 24 6 1 0
+@ 0 set 6 24 7 76 5                    # toggle T-junction via redstone
+@ 0 set 6 24 7 0 0
+# Phase 2: Stand beside track at (-1.5,24,1.5), place & mount rideable minecart (328) on (0,24,1) -> zooms entire loop over detector rail, slope, curve, brake!
+@ 0 tp -1.5 24 1.5
+@ 0 look -90 36
+@ 0 give 0 328 2 0                     # rideable minecart
+@ 0 give 1 342 1 0                     # chest minecart
+@ 0 give 2 343 1 0                     # furnace minecart
+@ 0 give 3 263 8 0                     # coal
+@ 0 give 4 1 16 0                      # stone
+@ 2 mouse 1 down                       # place minecart #1 on powered rail (0,24,1) -> immediately launches +Z!
+@ 3 mouse 1 up
+@ 10 tp 0.5 24 1.5                     # place a 2nd cart and mount it before powering, then ride whole track!
+@ 10 set 1 24 1 0 0                    # temporarily unpower rail to mount cleanly
+@ 10 tp -1.5 24 1.5
+@ 10 look -90 36
+@ 12 mouse 1 down                      # place minecart #2 on unpowered rail (0,24,1)
+@ 13 mouse 1 up
+@ 16 mouse 1 down                      # mount minecart #2!
+@ 17 mouse 1 up
+@ 20 set 1 24 1 76 5                   # power rail -> launches player in minecart over detector rail, slope, curve, junction, brake & collides with cart #1!
+@ 25 spawn Pig 4 24 8                  # mob on track for cart-mob collision
+@ 95 mouse 1 down                      # dismount minecart
+@ 96 mouse 1 up
+# Phase 3: Chest minecart (342): open GUI, store stone, split stack (decrStackSize), shift-click coal, close, push, punch until broken (spills cargo)!
+@ 125 kill 32
+@ 125 fill -6 24 -4 12 27 10 0 0
+@ 125 fill 0 24 2 8 24 2 66 0
+@ 125 tp 0.5 24 0.5
+@ 125 look 0 42
+@ 125 key h2 down                      # chest minecart (342)
+@ 126 key h2 up
+@ 128 mouse 1 down                     # place chest minecart at (0,24,2)
+@ 129 mouse 1 up
+@ 133 mouse 1 down                     # open GuiChest
+@ 134 mouse 1 up
+@ 138 slot 58 0                        # pick 16 stone from hotbar slot 4 (slot 58)
+@ 140 slot 0 0                         # place in chest slot 0
+@ 142 slot 0 1                         # right-click chest slot 0 -> decrStackSize (splits 16 -> 8)!
+@ 144 slot 1 0                         # put 8 stone in chest slot 1
+@ 146 key sneak down
+@ 148 slot 57 0                        # shift-click coal into chest minecart
+@ 150 key sneak up
+@ 152 key escape down
+@ 153 key escape up
+@ 156 look 0 42
+@ 158 mouse 0 down                     # punch chest minecart 6 times -> minecartCurrentDamage > 40 -> breaks & spills cargo!
+@ 159 mouse 0 up
+@ 163 mouse 0 down
+@ 164 mouse 0 up
+@ 168 mouse 0 down
+@ 169 mouse 0 up
+@ 173 mouse 0 down
+@ 174 mouse 0 up
+@ 178 mouse 0 down
+@ 179 mouse 0 up
+@ 183 mouse 0 down
+@ 184 mouse 0 up
+# Phase 4: Furnace minecart (343) fueled with coal (263) pushing a regular minecart over curves & off-rail ground!
+@ 200 kill 32
+@ 200 fill -2 24 0 12 27 6 0 0
+@ 200 fill 0 24 2 8 24 2 66 0          # rail track curving through 3 corners then ending on stone (off-rail motion!)
+@ 200 set 8 24 3 66 0
+@ 200 set 8 24 4 66 0
+@ 200 set 7 24 4 66 0
+@ 200 set 6 24 4 66 0
+@ 200 set 6 24 3 66 0
+@ 200 tp 0.5 24 0.5
+@ 200 look -30 42
+@ 200 give 0 328 2 0
+@ 200 give 2 343 1 0
+@ 200 give 3 263 8 0
+@ 200 key h1 down
+@ 201 key h1 up
+@ 203 mouse 1 down                     # regular minecart at (1,24,2)
+@ 204 mouse 1 up
+@ 207 look 0 42
+@ 207 key h3 down
+@ 208 key h3 up
+@ 210 mouse 1 down                     # furnace minecart at (0,24,2)
+@ 211 mouse 1 up
+@ 214 tp -1.5 24 2.5
+@ 214 look -90 25
+@ 214 key h4 down                      # coal (263)
+@ 215 key h4 up
+@ 218 mouse 1 down                     # fuel furnace minecart -> pushes cart #1 around curves & off rails!
+@ 219 mouse 1 up
+# Phase 5: Saddled Pig (saddle 329 -> saddle=1 -> mount -> fall 6 blocks -> flyPig achievement!).
+@ 310 kill 32
+@ 310 fill -8 24 -8 12 32 12 0 0
+@ 310 fill -2 24 -2 2 29 2 1 0         # 6-block-high stone tower (top y=30)
+@ 310 tp 0.5 30 -0.5
+@ 310 look 0 38
+@ 310 clear
+@ 310 give 0 329 1 0                   # saddle in slot 0
+@ 310 key h1 down                      # select slot 0!
+@ 311 key h1 up
+@ 311 spawn Pig 0 30 1
+@ 314 mouse 1 down                     # saddle Pig -> ItemSaddle.saddleEntity -> saddle=1!
+@ 315 mouse 1 up
+@ 320 mouse 1 down                     # mount saddled Pig!
+@ 321 mouse 1 up
+@ 325 fill -2 24 -2 2 29 2 0 0         # drop 6 blocks while riding pig -> EntityPig.fall -> flyPig!
+@ 355 mouse 1 down                     # dismount pig
+@ 356 mouse 1 up
+# Phase 6: Boat (333): place #1 & punch to break; place #2, mount, steer & crash at speed into stone wall (planks + sticks)!
+@ 380 kill 32
+@ 380 fill -8 23 -8 12 23 14 1 0
+@ 380 fill -8 24 -8 12 30 14 0 0
+@ 380 fill -2 22 1 2 23 13 9 0         # water channel z=1..13
+@ 380 fill -2 24 14 2 25 14 1 0        # stone crash wall at z=14
+@ 380 tp 0.5 24 0.5
+@ 380 look 0 42
+@ 380 clear
+@ 380 give 0 333 2 0                   # 2 boats in slot 0
+@ 380 key h1 down                      # select slot 0!
+@ 381 key h1 up
+@ 383 mouse 1 down                     # place boat #1 on water
+@ 384 mouse 1 up
+@ 388 mouse 0 down                     # punch boat #1 6 times -> breaks into boat item (attackEntityFrom)!
+@ 389 mouse 0 up
+@ 393 mouse 0 down
+@ 394 mouse 0 up
+@ 398 mouse 0 down
+@ 399 mouse 0 up
+@ 403 mouse 0 down
+@ 404 mouse 0 up
+@ 408 mouse 0 down
+@ 409 mouse 0 up
+@ 413 mouse 0 down
+@ 414 mouse 0 up
+@ 420 mouse 1 down                     # place boat #2 on water
+@ 421 mouse 1 up
+@ 426 mouse 1 down                     # mount boat #2!
+@ 427 mouse 1 up
+@ 430 key forward down                 # accelerate full speed into stone wall at z=14!
+@ 455 key left down
+@ 462 key left up
+@ 465 key right down
+@ 472 key right up
+@ 590 key forward up
+@ 595 mouse 1 down                     # dismount if still intact
+@ 596 mouse 1 up
