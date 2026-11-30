@@ -28,7 +28,7 @@ processes (`OfficialLockstepMain`, compiled against the untouched server JAR nam
 byte-identical. Two runs per twin prove run-to-run determinism; mapped against official proves the
 driver does not depend on decompiler artifacts. After agreement one copy is kept at
 `.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.
-`verify` of the nine evidence scripts takes about 11 minutes on 16 cores with the default two
+`verify` of the ten evidence scripts takes about 12 minutes on 16 cores with the default two
 processes at a time (about 12 minutes with coverage).
 
 ## Layout
@@ -320,6 +320,7 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `generated-17320110802` | Generated, 400 ticks | `d6766d51a0b09c54de608d45be23dc0ea77682faef2bdacd485ebd190cf6cd0f` |
 | `generated-17320110803` | Generated, 400 ticks | `dc25f57c7240ee20e8d17f72cd73c1beaf99fdd866e248e97a0cec49ddde4ac4` |
 | `generated-17320110804` | Generated, 400 ticks | `b8f1d119d8202f9a0fc9d24b5b335962bf0ef66e17e639f3a26ef0b4db5cfc78` |
+| `block-physics` | Version 1. Mobs off, 36-block preload, idle anchor, 1600 ticks; 329 inputs build fixtures on a stone floor at y=89: hoe and seeds, farmland hydration beside a crop-held dry plot, fire over planks, wool and leaves, netherrack fire, falling sand and gravel, lava meeting water, sapling, sugar cane, cactus and grass random ticks. Replaces nine protocol scenarios (see `docs/history/1.x/REMOVED.md`); not yet in `coverage.tsv` | `8ad7a807c36051ba1b75b88f58adafa10f7bb39b8b9eee64344ce78e86d271a1` |
 
 `m1-world.trace` (about 1.5 MB) is published next to its script; the others are frozen by hash.
 `m1-world` exercises worldgen scheduled ticks (about 235,000 pending at setup), lava and water
