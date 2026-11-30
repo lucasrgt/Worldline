@@ -197,7 +197,8 @@ public final class ServerLockstep {
     Path workspace = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
     String game = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
         : officialJar().toString();
-    List<String> policy = variant == null ? List.of() : variant.prepare(world);
+    List<String> policy = variant != null ? variant.prepare(world)
+        : agent.isEmpty() ? List.of() : List.of("own " + ServerLockstepCoverage.agentJar(root));
     if (variant != null && variant.launch.equals("knot")) {
       List<String> options = ServerLockstepAgent.options(classes, classes.resolve(twin), List.of(), policy, world);
       return start(ServerLockstepKnot.command(classes, variant, officialJar(), options, script, trace, world), world,

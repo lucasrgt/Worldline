@@ -33,8 +33,12 @@ final class ServerLockstepCoverage {
     return "1".equals(System.getenv("WORLDLINE_LOCKSTEP_COVERAGE"));
   }
 
+  static Path agentJar(Path root) {
+    return jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
+  }
+
   static List<String> agentOptions(Path root, Path out, String name) throws IOException {
-    Path agent = jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
+    Path agent = agentJar(root);
     Path directory = out.resolve("coverage");
     if (Files.exists(directory.resolve(name + "-classes")))
       SafeTreeDelete.delete(directory.resolve(name + "-classes"));
