@@ -29,6 +29,7 @@ final class OfficialClientStubs {
     mc.z.y = 1;
     mc.I = WireRandom.allocateWithoutConstructor(NoopStatWriter.class);
     mc.p = new NoopRenderEngine(mc.z);
+    mc.q = WireRandom.allocateWithoutConstructor(NoopFontRenderer.class);
     mc.v = new uq(mc);
     mc.c = new ob(mc);
     mc.t = new px(mc);
@@ -121,6 +122,17 @@ final class OfficialClientStubs {
 
     @Override
     public void a(int progress) {
+    }
+  }
+
+  static final class NoopFontRenderer extends sj {
+    private NoopFontRenderer() {
+      super(null, null, null);
+    }
+
+    @Override
+    public int a(String text) {
+      return text == null ? 0 : text.length() * 6;
     }
   }
 

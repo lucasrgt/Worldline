@@ -24,9 +24,16 @@ public final class OfficialWireClientMain {
     OfficialClientStubs.HeadlessMinecraft mc = OfficialClientStubs.createClient("WirePlayer");
     nb net = new nb(mc, host, port);
     OfficialClientSession session = new OfficialClientSession(mc, net);
-    List<String> lines = session.execute();
     Files.createDirectories(stateOut.getParent());
-    Files.writeString(stateOut, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
+    try {
+      List<String> lines = session.execute();
+      Files.writeString(stateOut, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
+    } catch (Exception error) {
+      List<String> partial = new java.util.ArrayList<>(session.snapshot());
+      partial.add("stage.error " + error.getMessage());
+      Files.writeString(stateOut, String.join("\n", partial) + "\n", StandardCharsets.UTF_8);
+      throw error;
+    }
     System.exit(0);
   }
 }

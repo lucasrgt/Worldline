@@ -60,6 +60,10 @@ final class OfficialClientOps {
     for (int i = 0; i < count; i++) {
       if (mc.f == null) {
         net.a();
+      } else if (mc.h != null && mc.r == null
+          && mc.f.a((int) Math.floor(mc.h.aM), 0, (int) Math.floor(mc.h.aO)) == 0) {
+        // Wait for the chunk under the player's feet before running client gravity ticks.
+        net.a();
       } else {
         mc.k();
       }
@@ -76,11 +80,29 @@ final class OfficialClientOps {
       tick(1);
     }
     if (!condition.ok()) {
-      throw new IllegalStateException("timed out waiting for " + label + " after "
-          + maxTicks + " ticks (totalTicks=" + totalTicks + ", dim="
-          + (mc.h == null ? "none" : mc.h.m) + ", pos=" + (mc.h == null ? "none" : posStr())
-          + ", screen=" + (mc.r == null ? "null" : mc.r.getClass().getName()) + ")");
+      throw failTimeout(label, maxTicks);
     }
+  }
+
+  void awaitNet(String label, int maxPolls, Condition condition) throws Exception {
+    for (int i = 0; i < maxPolls; i++) {
+      net.a();
+      if (condition.ok()) {
+        return;
+      }
+      BoundedSleep.millis(10);
+    }
+    net.a();
+    if (!condition.ok()) {
+      throw failTimeout(label, maxPolls);
+    }
+  }
+
+  private IllegalStateException failTimeout(String label, int limit) {
+    return new IllegalStateException("timed out waiting for " + label + " after "
+        + limit + " steps (totalTicks=" + totalTicks + ", dim="
+        + (mc.h == null ? "none" : mc.h.m) + ", pos=" + (mc.h == null ? "none" : posStr())
+        + ", screen=" + (mc.r == null ? "null" : mc.r.getClass().getName()) + ")");
   }
 
   int chunksLoaded(int centerX, int centerZ, int radius) {
@@ -102,6 +124,15 @@ final class OfficialClientOps {
       }
     }
     return null;
+  }
+
+  boolean hasDroppedItem() {
+    for (Object entity : mc.f.b) {
+      if (entity instanceof hl) {
+        return true;
+      }
+    }
+    return false;
   }
 
   boolean hasChat(String expected) throws Exception {

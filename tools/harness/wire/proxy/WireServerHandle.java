@@ -1,0 +1,204 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Manages a dedicated Beta 1.7.3 server process (either the untouched official server JAR wrapped
+ * in {@code WireLauncher} for seeded randomness, or an external {@code --server <exe>} binary).
+ */
+final class WireServerHandle implements AutoCloseable {
+  private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
+  private final Path runDir;
+  private final int port;
+  private final List<String> logLines = Collections.synchronizedList(new ArrayList<>());
+  private Process process;
+
+  private WireServerHandle(Path runDir, int port) {
+    this.runDir = runDir;
+    this.port = port;
+  }
+
+  static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
+      Path fixtureWorld) throws Exception {
+    int port = findFreePort();
+    WireServerHandle handle = new WireServerHandle(runDir, port);
+    handle.prepareDir(fixtureWorld);
+    String cp = classesDir.resolve("server") + java.io.File.pathSeparator + serverJar;
+    List<String> cmd = List.of(
+        javaBin(),
+        "-Djava.awt.headless=true",
+        "-Xms64m", "-Xmx1g",
+        "--add-exports", ASM + "=ALL-UNNAMED",
+        "--add-exports", ASM + ".tree=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+        "-cp", classesDir.resolve("launcher").toString(),
+        "WireLauncher", cp, "OfficialWireServerMain");
+    handle.launch(cmd);
+    return handle;
+  }
+
+  static WireServerHandle startExternal(Path runDir, String serverSpec, Path fixtureWorld)
+      throws Exception {
+    int port = findFreePort();
+    WireServerHandle handle = new WireServerHandle(runDir, port);
+    handle.prepareDir(fixtureWorld);
+    List<String> cmd = parseCommand(serverSpec);
+    handle.launch(cmd);
+    return handle;
+  }
+
+  int port() {
+    return port;
+  }
+
+  private void prepareDir(Path fixtureWorld) throws IOException {
+    Files.createDirectories(runDir);
+    copyTree(fixtureWorld, runDir.resolve("world"));
+    String props = "level-name=world\n"
+        + "level-seed=17320110707\n"
+        + "server-ip=127.0.0.1\n"
+        + "server-port=" + port + "\n"
+        + "online-mode=false\n"
+        + "view-distance=3\n"
+        + "allow-nether=true\n"
+        + "spawn-monsters=false\n"
+        + "spawn-animals=true\n"
+        + "pvp=true\n"
+        + "allow-flight=false\n"
+        + "max-players=20\n"
+        + "white-list=false\n";
+    Files.writeString(runDir.resolve("server.properties"), props, StandardCharsets.UTF_8);
+    Files.writeString(runDir.resolve("ops.txt"), "WirePlayer\n", StandardCharsets.UTF_8);
+  }
+
+  private void launch(List<String> cmd) throws Exception {
+    ProcessBuilder pb = new ProcessBuilder(cmd)
+        .directory(runDir.toFile())
+        .redirectErrorStream(true);
+    pb.environment().remove("DISPLAY");
+    pb.environment().remove("WAYLAND_DISPLAY");
+    process = pb.start();
+    Thread reader = new Thread(this::pumpLog, "wire-server-log");
+    reader.setDaemon(true);
+    reader.start();
+    awaitMarker("Done (", 60);
+  }
+
+  private void pumpLog() {
+    try (BufferedReader br = new BufferedReader(
+        new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+      String line;
+      while ((line = br.readLine()) != null) {
+        logLines.add(line);
+      }
+    } catch (IOException ignored) {
+    }
+  }
+
+  private void awaitMarker(String marker, int timeoutSeconds) throws Exception {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds);
+    while (System.nanoTime() < deadline) {
+      synchronized (logLines) {
+        for (String line : logLines) {
+          if (line.contains(marker)) {
+            return;
+          }
+        }
+      }
+      if (!process.isAlive()) {
+        throw new IllegalStateException(
+            "server exited early (" + process.exitValue() + ")\n" + tail());
+      }
+      BoundedSleep.millis(25);
+    }
+    throw new IllegalStateException("server did not print '" + marker + "' in "
+        + timeoutSeconds + "s\n" + tail());
+  }
+
+  void stopCleanly() {
+    if (process == null) {
+      return;
+    }
+    try {
+      if (process.isAlive()) {
+        Writer w = new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8);
+        w.write("stop\n");
+        w.flush();
+        process.waitFor(20, TimeUnit.SECONDS);
+      }
+    } catch (Exception ignored) {
+    } finally {
+      if (process.isAlive()) {
+        process.destroyForcibly();
+      }
+    }
+  }
+
+  String tail() {
+    synchronized (logLines) {
+      int start = Math.max(0, logLines.size() - 25);
+      return String.join("\n", logLines.subList(start, logLines.size()));
+    }
+  }
+
+  @Override
+  public void close() {
+    stopCleanly();
+  }
+
+  private static int findFreePort() throws IOException {
+    try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+      return socket.getLocalPort();
+    }
+  }
+
+  private static List<String> parseCommand(String spec) {
+    Path asPath = Path.of(spec);
+    if (Files.isRegularFile(asPath)) {
+      return List.of(asPath.toAbsolutePath().normalize().toString());
+    }
+    List<String> parts = new ArrayList<>();
+    for (String token : spec.trim().split("\\s+")) {
+      if (!token.isEmpty()) {
+        parts.add(token);
+      }
+    }
+    if (parts.isEmpty()) {
+      throw new IllegalArgumentException("empty server command");
+    }
+    Path exe = Path.of(parts.get(0));
+    if (Files.isRegularFile(exe)) {
+      parts.set(0, exe.toAbsolutePath().normalize().toString());
+    }
+    return parts;
+  }
+
+  static void copyTree(Path source, Path target) throws IOException {
+    try (var walk = Files.walk(source)) {
+      for (Path p : walk.toList()) {
+        Path dest = target.resolve(source.relativize(p));
+        if (Files.isDirectory(p)) {
+          Files.createDirectories(dest);
+        } else {
+          Files.createDirectories(dest.getParent());
+          Files.copy(p, dest);
+        }
+      }
+    }
+  }
+
+  static String javaBin() {
+    return Path.of(System.getProperty("java.home"), "bin", "java").toString();
+  }
+}

@@ -20,7 +20,7 @@ public final class OfficialWireFixture {
     Files.createDirectories(dir);
     Files.writeString(dir.resolve("server.properties"),
         "level-name=world\nlevel-seed=" + WireRandom.WORLD_SEED + "\nview-distance=3\n"
-            + "allow-nether=true\nspawn-monsters=false\nspawn-animals=false\n",
+            + "allow-nether=true\nspawn-monsters=false\nspawn-animals=true\n",
         StandardCharsets.UTF_8);
     WireRandom.seedMathRandom();
     buildWorld(dir);
@@ -50,11 +50,14 @@ public final class OfficialWireFixture {
     nether.a(false, false);
     server.f.a(server.e);
 
-    preload(overworld, -4, 4);
+    preload(overworld, -4, 5);
     preload(nether, -4, 4);
     overworld.a(6000L);
-    overworld.q().a(0, 70, 0);
+    overworld.q().a(8, 70, 8);
+    stabilizeChunks(overworld, -4, 4, 1);
+    stabilizeChunks(nether, -4, 4, 87);
     buildOverworldArena(overworld);
+    buildMobCapVault(overworld);
     buildNetherLanding(nether);
     drainLighting(overworld);
     drainLighting(nether);
@@ -80,9 +83,35 @@ public final class OfficialWireFixture {
     }
   }
 
+  private static void stabilizeChunks(dp world, int minChunk, int maxChunk, int solidId) {
+    // Neutralize fluids, falling sand/gravel, fire, snow/ice, grass spread, and flora inside
+    // visible view-distance chunks so background random ticks do not inject noise into the trace.
+    for (int cx = minChunk; cx <= maxChunk; cx++) {
+      for (int cz = minChunk; cz <= maxChunk; cz++) {
+        hi chunk = world.C.b(cx, cz);
+        byte[] blocks = chunk.b;
+        for (int i = 0; i < blocks.length; i++) {
+          int id = blocks[i] & 0xFF;
+          if (id == 8 || id == 9 || id == 10 || id == 11 || id == 12 || id == 13) {
+            blocks[i] = (byte) solidId;
+          } else if (id == 2) {
+            blocks[i] = 3;
+          } else if (id == 6 || id == 18 || id == 31 || id == 32 || id == 37 || id == 38
+              || id == 39 || id == 40 || id == 51 || id == 78 || id == 79 || id == 81
+              || id == 83) {
+            blocks[i] = 0;
+          }
+        }
+        chunk.f();
+      }
+    }
+  }
+
   private static void buildOverworldArena(dp w) {
-    for (int x = -14; x <= 14; x++) {
-      for (int z = -14; z <= 14; z++) {
+    // Entire arena lives inside chunk (0, 0) [x=0..15, z=0..15] so the player never crosses
+    // a chunk boundary during gameplay or respawn.
+    for (int x = -2; x <= 18; x++) {
+      for (int z = -2; z <= 18; z++) {
         for (int y = 67; y <= 69; y++) {
           w.b(x, y, z, 1, 0);
         }
@@ -91,29 +120,69 @@ public final class OfficialWireFixture {
         }
       }
     }
-    w.b(2, 70, 0, 3, 0); // Dirt block to dig and pick up
-    w.b(0, 70, -2, 58, 0); // Crafting table
-    w.b(-1, 70, -3, 26, 2); // Bed foot (facing North -Z)
-    w.b(-1, 70, -4, 26, 10); // Bed head (deterministic respawn anchor)
+    w.b(10, 70, 8, 3, 0); // Dirt block to dig and pick up
+    w.b(8, 70, 6, 58, 0); // Crafting table
+    w.b(7, 70, 5, 26, 2); // Bed foot (facing North -Z)
+    w.b(7, 70, 4, 26, 10); // Bed head (deterministic respawn anchor)
 
-    // 2-block-deep 1x1 stone pit at (0, 68..69, 3) holding one Pig
-    w.b(0, 68, 3, 0, 0);
-    w.b(0, 69, 3, 0, 0);
+    // 2-block-deep 1x1 stone pit at (8, 68..69, 11) holding one Pig
+    w.b(8, 68, 11, 0, 0);
+    w.b(8, 69, 11, 0, 0);
     hl pig = (hl) ga.a("Pig", w);
-    pig.c(0.5D, 68.0D, 3.5D, 180.0F, 0.0F);
+    pig.c(8.5D, 68.0D, 11.5D, 180.0F, 0.0F);
     pig.ab = 10;
     if (!w.b(pig)) {
       throw new IllegalStateException("failed to spawn fixture Pig");
     }
 
-    // Unlit 4x5 Obsidian Nether portal frame at x = -4, z = -1..2 (base flush at y = 69)
-    for (int z = -1; z <= 2; z++) {
-      w.b(-4, 69, z, 49, 0);
-      w.b(-4, 73, z, 49, 0);
+    // Walled 1-block-deep SE death alcove at x=11..12, z=13..14 so /kill drops never scatter
+    // onto the respawn path along x=4..7, z=3..9 (still inside chunk 0,0; 1-block drop = 0 stat).
+    for (int x = 11; x <= 12; x++) {
+      for (int z = 13; z <= 14; z++) {
+        w.b(x, 69, z, 0, 0);
+      }
     }
     for (int y = 70; y <= 72; y++) {
-      w.b(-4, y, -1, 49, 0);
-      w.b(-4, y, 2, 49, 0);
+      for (int z = 9; z <= 15; z++) {
+        w.b(10, y, z, 1, 0);
+        w.b(13, y, z, 1, 0);
+      }
+      for (int x = 10; x <= 13; x++) {
+        w.b(x, y, 15, 1, 0);
+      }
+    }
+
+    // Unlit 4x5 Obsidian Nether portal frame at x = 4, z = 7..10 (base flush at y = 69)
+    for (int z = 7; z <= 10; z++) {
+      w.b(4, 69, z, 49, 0);
+      w.b(4, 73, z, 49, 0);
+    }
+    for (int y = 70; y <= 72; y++) {
+      w.b(4, y, 7, 49, 0);
+      w.b(4, y, 10, 49, 0);
+    }
+  }
+
+  private static void buildMobCapVault(dp w) {
+    // Sealed vaults in chunk (4,4) (outside view-distance=3 & tracking range, inside 128m)
+    // saturating passive animal (cap 15) and water mob (cap 5) limits so zero wild mobs spawn.
+    for (int x = 64; x <= 68; x++) {
+      for (int z = 64; z <= 76; z++) {
+        for (int y = 66; y <= 71; y++) {
+          boolean wall = x == 64 || x == 68 || y == 66 || y == 71 || z == 64 || z == 70 || z == 76;
+          w.b(x, y, z, wall ? 1 : (z > 70 ? 9 : 0), 0);
+        }
+      }
+    }
+    for (int i = 0; i < 30; i++) {
+      hl pig = (hl) ga.a("Pig", w);
+      pig.c(66.5D, 67.0D, 67.5D, 0.0F, 0.0F);
+      w.b(pig);
+    }
+    for (int i = 0; i < 12; i++) {
+      hl squid = (hl) ga.a("Squid", w);
+      squid.c(66.5D, 68.0D, 73.5D, 0.0F, 0.0F);
+      w.b(squid);
     }
   }
 
@@ -146,11 +215,11 @@ public final class OfficialWireFixture {
   private static void seedPlayer(MinecraftServer server, dp overworld) {
     dl player = new dl(server, overworld, "WirePlayer", new pu(overworld));
     player.a = WireRandom.allocateWithoutConstructor(NoopNetHandler.class);
-    player.c(0.5D, 70.0D, 0.5D, 0.0F, 0.0F);
+    player.c(8.5D, 70.0D, 8.5D, 0.0F, 0.0F);
     player.ba = true;
     player.ab = 20;
-    player.a(new ay(-1, 70, -4));
-    player.i.a[0] = new fy(277, 1, 0); // Diamond Shovel
+    player.a(new ay(7, 70, 4));
+    player.i.a[0] = new fy(284, 1, 0); // Gold Shovel (strength 0.80 >= 0.70 even at 0-tick delta)
     player.i.a[1] = new fy(4, 8, 0); // Cobblestone x8
     player.i.a[2] = new fy(17, 4, 0); // Oak Log x4
     player.i.a[3] = new fy(272, 1, 0); // Stone Sword

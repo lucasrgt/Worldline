@@ -53,6 +53,7 @@ public final class WireLauncher extends URLClassLoader {
         || name.startsWith("Official")
         || name.equals("HexDigest")
         || name.equals("BoundedSleep")
-        || name.startsWith("org.lwjgl.");
+        || name.startsWith("org.lwjgl.")
+        || name.startsWith("paulscode.");
   }
 }
