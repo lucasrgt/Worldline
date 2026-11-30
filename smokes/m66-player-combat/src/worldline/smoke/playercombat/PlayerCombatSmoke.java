@@ -43,6 +43,7 @@ public final class PlayerCombatSmoke {
     RemoteCombatStrike strike;
     RemoteIncomingHit hit;
     ServerPlayerState saved;
+    int swordDamage;
     try {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, victimName, 8.5D, 70D, 8.5D, new int[] {0, 1, 2, 3},
@@ -83,7 +84,7 @@ public final class PlayerCombatSmoke {
               && hit.healthBefore() == 20 && hit.healthAfter() == 18 && hit.damage() == 2,
           "combat evidence drifted");
       worldline.test.WorldlineSmokeAwait.observe(attacker, 2);
-      int swordDamage = attacker.inventory().slot(swordSlot).item().damage();
+      swordDamage = attacker.inventory().slot(swordSlot).item().damage();
       require(swordDamage == 1, "diamond sword wear drifted: " + swordDamage);
       attacker.close();
       victim.close();
@@ -97,9 +98,12 @@ public final class PlayerCombatSmoke {
       server.close();
     }
     System.out.println("WORLDLINE_M66_API=player-combat,packet7,packet38,packet8,armored-health");
-    System.out.println("WORLDLINE_M66_HIT=target=" + strike.targetEntityId()
-        + ";health=" + hit.healthBefore() + "->" + hit.healthAfter() + ";damage=" + hit.damage()
-        + ";saved=" + saved.health());
+    // The victim's entity id counts every entity spawned before it, so it varies between runs.
+    System.out.println("WORLDLINE_M66_TARGET=" + strike.targetEntityId());
+    System.out.println("WORLDLINE_M66_HIT=pvp=true,clients=2,victim=leather-set,attacker=diamond"
+        + strike.weaponId() + ",health=" + hit.healthBefore() + "->" + hit.healthAfter()
+        + ",damage=" + hit.damage() + ",sword=" + strike.weaponId() + ":0->" + strike.weaponId()
+        + ":" + swordDamage + ",persisted-health=" + saved.health());
     System.out.println("WORLDLINE_M66_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M66_SIGNATURE=" + sha256(TRACE));
   }

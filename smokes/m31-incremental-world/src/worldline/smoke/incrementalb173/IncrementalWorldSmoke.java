@@ -54,13 +54,20 @@ public final class IncrementalWorldSmoke {
       after = client.awaitBlock(target, new BlockState(0, 0));
       require(after.blockAt(target.x(), target.y(), target.z()).legacyId() == 0,
           "official dig did not produce air in the remote cache");
+      require(initial.blockAt(target.x(), target.y(), target.z()).equals(before),
+          "remote cache update mutated the earlier view");
     } finally {
       client.close();
       server.close();
     }
+    worldline.b173server.B173BlockChangeFixture.main(new String[0]);
     System.out.println("WORLDLINE_M31_API=server,op,session,cache,dig-intent,block-update");
-    System.out.println("WORLDLINE_M31_CHANGE=" + target.x() + "," + target.y() + "," + target.z()
+    // The dug cell and its block follow the spawn point, which varies between official runs.
+    System.out.println("WORLDLINE_M31_CELL=" + target.x() + "," + target.y() + "," + target.z()
         + "," + before.legacyId() + ":" + before.metadata() + "->0:0");
+    System.out.println("WORLDLINE_M31_CHANGE=operation=explicit,intent=begin+finish-break"
+        + ",update=packet53,cache=immutable-replacement,authority=server,oracle=PASS"
+        + ",disconnect=clean");
     System.out.println("WORLDLINE_M31_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M31_SIGNATURE=" + sha256(TRACE));
   }

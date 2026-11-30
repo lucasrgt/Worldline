@@ -45,9 +45,12 @@ public final class RemoteChunkSmoke {
       server.close();
     }
     System.out.println("WORLDLINE_M28_API=server,session,pose,inbound-pump,remote-chunk");
-    System.out.println("WORLDLINE_M28_CHUNK=" + chunk.x() + "," + chunk.y() + "," + chunk.z() + ","
-        + chunk.width() + "x" + chunk.height() + "x" + chunk.depth()
+    // The first chunk and its payload size follow the spawn point, which varies between runs.
+    System.out.println("WORLDLINE_M28_ORIGIN=" + chunk.x() + "," + chunk.y() + "," + chunk.z()
         + ",bytes=" + chunk.payloadBytes());
+    System.out.println("WORLDLINE_M28_CHUNK=session=protocol14,chunk=packet51,origin=observed"
+        + ",dimensions=" + chunk.width() + "x" + chunk.height() + "x" + chunk.depth()
+        + ",payload=bounded,disconnect=clean");
     System.out.println("WORLDLINE_M28_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M28_SIGNATURE=" + sha256(TRACE));
   }

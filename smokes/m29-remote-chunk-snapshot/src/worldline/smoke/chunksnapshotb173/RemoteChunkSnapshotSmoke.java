@@ -47,9 +47,13 @@ public final class RemoteChunkSnapshotSmoke {
     }
     RemoteChunkObservation region = snapshot.observation();
     System.out.println("WORLDLINE_M29_API=server,session,pose,inflate,remote-world-view");
-    System.out.println("WORLDLINE_M29_CHUNK=" + region.x() + "," + region.y() + "," + region.z()
+    // The first chunk sent follows the spawn point, which varies between official runs.
+    System.out.println("WORLDLINE_M29_REGION=" + region.x() + "," + region.y() + "," + region.z()
         + ",blocks=" + snapshot.blockCount() + ",nonair=" + snapshot.nonAirBlocks()
         + ",content=" + contentHash(snapshot));
+    System.out.println("WORLDLINE_M29_CHUNK=chunk=packet51,inflate=zlib-exact"
+        + ",layout=xzy-four-plane,view=coordinate-addressable,oracle=mapped-nibble-array"
+        + ",disconnect=clean");
     System.out.println("WORLDLINE_M29_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M29_SIGNATURE=" + sha256(TRACE.getBytes(StandardCharsets.UTF_8)));
   }
