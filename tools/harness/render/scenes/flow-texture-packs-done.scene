@@ -1,0 +1,10 @@
+render-scene 1
+# Texture packs Done: RenderEngine.refreshTextures, then the title screen in the selected pack.
+name flow-texture-packs-done
+world none
+graphics fancy
+gui-scale 2
+texture-pack procedural
+probe-before home
+screen texture-packs
+probe click 6

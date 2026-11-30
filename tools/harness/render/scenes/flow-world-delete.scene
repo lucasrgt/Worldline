@@ -1,0 +1,17 @@
+render-scene 1
+# Select world -> Delete -> GuiYesNo: "Cancel" keeps the world, "Delete" removes its folder.
+name flow-world-delete
+world none
+graphics fancy
+gui-scale 2
+seed-save world-alpha 1310040000000 2097152 19132 Worldline Alpha
+seed-save world-legacy 1309953600000 1048576 0 Legacy World
+probe-before home
+screen select-world
+probe slot-press 213 124
+probe click 2
+probe click 1
+probe slot-press 213 124
+probe click 2
+probe click 0
+probe files saves

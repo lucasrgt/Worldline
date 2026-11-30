@@ -1,0 +1,114 @@
+render-evidence 1
+scene flow-world-rename
+scene_sha256 2600ac4d34747704d49946f8717b18702538e8845cce593694ba6b391c204142
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 127b21c38f4c1368255c5f66397c9c4b03e253ea8bce9245252e7483fd415ae6
+non_black_pixels 404480
+channel_mean r=30.2627 g=25.1356 b=20.8833 a=253.5667
+hist_r_16 144184 163616 71548 2708 104 2352 11780 3940 3928 0 2816 0 0 0 1016 1928
+hist_g_16 221382 118206 39760 2708 104 2352 11780 3940 3928 0 2816 0 0 0 1016 1928
+hist_b_16 302512 53344 23492 2708 104 2352 11780 3940 3928 0 2816 0 0 0 1016 1928
+hist_a_16 0 0 0 0 0 0 0 0 0 0 0 0 6832 3416 0 399672
+luma_grid 32 18
+26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 26 26 26 26 27 41 68 58 59 58 39 27 26 26 26 26 27 25 27 26 26 26 26 27
+16 15 16 16 16 16 15 16 15 16 16 15 16 18 22 21 20 19 18 16 15 16 16 15 16 15 16 16 16 16 15 16
+13 12 13 12 13 12 12 13 12 13 12 12 13 12 13 12 13 12 12 13 12 13 12 12 13 12 13 12 13 12 12 13
+13 12 13 13 13 13 12 13 12 13 13 13 13 12 13 13 13 13 12 13 12 13 13 13 13 12 13 13 13 13 12 13
+13 12 13 13 13 12 12 13 65 55 60 56 63 43 59 24 13 12 12 13 12 12 13 12 13 12 13 13 13 12 12 13
+13 12 13 13 13 13 12 13 35 33 30 36 28 29 28 33 28 42 38 32 30 42 17 13 13 12 13 13 13 13 13 13
+13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 13 12 13 12 13
+13 12 13 12 13 12 13 13 57 69 47 65 55 20 20 16 16 18 21 18 17 19 17 13 13 12 13 12 13 12 12 13
+13 12 13 13 12 13 12 13 49 41 43 48 44 34 38 29 24 32 35 25 28 29 24 12 13 12 13 13 12 13 12 13
+13 12 13 12 13 12 12 13 21 18 21 20 19 18 23 13 13 12 12 13 12 12 13 12 13 12 13 12 13 12 12 13
+12 12 13 12 13 12 12 13 12 13 12 13 12 12 13 12 13 12 12 13 12 13 12 13 12 12 13 12 13 12 12 13
+13 12 13 12 12 13 12 13 12 12 13 12 13 12 13 12 12 13 12 13 12 13 13 12 13 12 13 12 12 13 12 13
+21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21
+26 25 26 26 29 38 51 51 51 53 53 51 53 50 39 31 74 97 101 106 108 106 105 109 105 100 98 54 26 26 25 26
+26 25 26 24 27 30 33 37 34 37 36 34 34 34 31 27 51 62 65 64 65 64 65 64 64 63 63 39 26 25 25 26
+27 25 27 26 32 52 64 61 52 34 33 48 65 63 48 34 86 115 115 115 120 126 127 116 115 115 115 61 26 27 25 26
+26 25 26 25 27 30 29 30 29 28 27 29 30 29 30 27 41 48 48 49 48 49 49 48 49 47 49 35 26 25 25 26
+probe home
+probe files saves
+files dir saves
+files dir saves/world-alpha
+files dir saves/world-alpha/data
+files file saves/world-alpha/level.dat size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
+files file saves/world-alpha/level.dat_old size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
+files file saves/world-alpha/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
+files dir saves/world-legacy
+files dir saves/world-legacy/data
+files file saves/world-legacy/level.dat size=179 sha256=4dbbcda7bd26f975349a7320f0f6fd9db0ac2ef1915648b016a8722f6e8db45e
+files file saves/world-legacy/level.dat_old size=179 sha256=4dbbcda7bd26f975349a7320f0f6fd9db0ac2ef1915648b016a8722f6e8db45e
+files file saves/world-legacy/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
+probe click 1
+gui click 1 at=213,118 from=GuiMainMenu to=GuiSelectWorld
+gui screen GuiSelectWorld w=427 h=240
+gui button 1 GuiButton x=59 y=188 w=150 h=20 enabled=0 visible=1 label="Play Selected World"
+gui button 6 GuiButton x=59 y=212 w=70 h=20 enabled=0 visible=1 label="Rename"
+gui button 2 GuiButton x=139 y=212 w=70 h=20 enabled=0 visible=1 label="Delete"
+gui button 3 GuiButton x=217 y=188 w=150 h=20 enabled=1 visible=1 label="Create New World"
+gui button 0 GuiButton x=217 y=212 w=150 h=20 enabled=1 visible=1 label="Cancel"
+gui field deleting=false
+gui field field_22097_p="Must be converted!"
+gui field field_22098_o="World"
+gui field screenTitle="Select World"
+gui field selected=false
+gui field selectedWorld=-1
+gui list saveList[0] displayName="Worldline Alpha" field_22167_e=false field_22168_d=2097152 field_22169_c=1310040000000 fileName="world-alpha"
+gui list saveList[1] displayName="Legacy World" field_22167_e=true field_22168_d=1048576 field_22169_c=1310040000000 fileName="world-legacy"
+gui slotlist worldSlotContainer amountScrolled=0.0 bottom=176 field_25123_p=true field_27261_r=0 field_27262_q=false height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=36 right=427 scrollDownButtonID=5 scrollMultiplier=0.0 scrollUpButtonID=4 selectedElement=-1 top=32 width=427
+probe slot-press 213 88
+gui slot-press at=213,88 on=GuiSelectWorld to=GuiSelectWorld
+gui button 1 GuiButton x=59 y=188 w=150 h=20 enabled=1 visible=1 label="Play Selected World"
+gui button 6 GuiButton x=59 y=212 w=70 h=20 enabled=1 visible=1 label="Rename"
+gui button 2 GuiButton x=139 y=212 w=70 h=20 enabled=1 visible=1 label="Delete"
+gui field selectedWorld=0
+gui slotlist worldSlotContainer amountScrolled=-34.0 bottom=176 field_25123_p=true field_27261_r=0 field_27262_q=false height=240 initialClickY=-1.0 lastClicked=1310040000000 left=0 posZ=36 right=427 scrollDownButtonID=5 scrollMultiplier=1.0 scrollUpButtonID=4 selectedElement=0 top=32 width=427
+probe click 6
+gui click 6 at=94,222 from=GuiSelectWorld to=GuiRenameWorld
+gui screen GuiRenameWorld w=427 h=240
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Rename"
+gui button 1 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui field field_22113_i="world-alpha"
+gui text field_22114_h x=113 y=60 w=200 h=20 focused=1 enabled=1 max=32 text="Worldline Alpha"
+probe type \sTwo
+gui type " Two" on=GuiRenameWorld to=GuiRenameWorld
+gui text field_22114_h x=113 y=60 w=200 h=20 focused=1 enabled=1 max=32 text="Worldline Alpha Two"
+probe key 28 13
+gui key 28 char=13 on=GuiRenameWorld to=GuiSelectWorld
+gui screen GuiSelectWorld w=427 h=240
+gui button 1 GuiButton x=59 y=188 w=150 h=20 enabled=0 visible=1 label="Play Selected World"
+gui button 6 GuiButton x=59 y=212 w=70 h=20 enabled=0 visible=1 label="Rename"
+gui button 2 GuiButton x=139 y=212 w=70 h=20 enabled=0 visible=1 label="Delete"
+gui button 3 GuiButton x=217 y=188 w=150 h=20 enabled=1 visible=1 label="Create New World"
+gui button 0 GuiButton x=217 y=212 w=150 h=20 enabled=1 visible=1 label="Cancel"
+gui field deleting=false
+gui field field_22097_p="Must be converted!"
+gui field field_22098_o="World"
+gui field screenTitle="Select World"
+gui field selected=false
+gui field selectedWorld=-1
+gui list saveList[0] displayName="Worldline Alpha Two" field_22167_e=false field_22168_d=2097152 field_22169_c=1310040000000 fileName="world-alpha"
+gui list saveList[1] displayName="Legacy World" field_22167_e=true field_22168_d=1048576 field_22169_c=1310040000000 fileName="world-legacy"
+gui slotlist worldSlotContainer amountScrolled=0.0 bottom=176 field_25123_p=true field_27261_r=0 field_27262_q=false height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=36 right=427 scrollDownButtonID=5 scrollMultiplier=0.0 scrollUpButtonID=4 selectedElement=-1 top=32 width=427
+probe files saves
+files dir saves
+files dir saves/world-alpha
+files dir saves/world-alpha/data
+files file saves/world-alpha/level.dat size=186 sha256=50afe2387e8a58b625894392c0105482506be6b87bdd50f850560d76a99f2b75
+files file saves/world-alpha/level.dat_old size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
+files file saves/world-alpha/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
+files dir saves/world-legacy
+files dir saves/world-legacy/data
+files file saves/world-legacy/level.dat size=179 sha256=4dbbcda7bd26f975349a7320f0f6fd9db0ac2ef1915648b016a8722f6e8db45e
+files file saves/world-legacy/level.dat_old size=179 sha256=4dbbcda7bd26f975349a7320f0f6fd9db0ac2ef1915648b016a8722f6e8db45e
+files file saves/world-legacy/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
+end 114

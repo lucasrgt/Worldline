@@ -1,0 +1,15 @@
+render-scene 1
+# Mods and Texture Packs: clicking the second list entry selects the procedural pack
+# (options.txt skin); Open folder only calls Sys.openURL. The frame shows the selection.
+name flow-texture-packs
+world none
+graphics fancy
+gui-scale 2
+texture-pack procedural-available
+probe-before home
+screen main-menu
+probe click 3
+probe slot-press 213 130
+probe click 5
+probe options
+probe files texturepacks

@@ -1,0 +1,14 @@
+render-scene 1
+# Select world -> Play Selected World on a McRegion save: Minecraft.startWorld loads it ("Loading
+# level") and generates the spawn chunks. The four region files around spawn exist with only
+# their 8 KiB headers and level.dat is unchanged until the next save.
+name flow-world-play
+world none
+graphics fancy
+gui-scale 2
+seed-save world-alpha 1310040000000 2097152 19132 Worldline Alpha
+probe-before home
+screen select-world
+probe slot-press 213 106
+probe click 1
+probe-after files saves

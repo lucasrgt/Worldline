@@ -1,0 +1,70 @@
+render-evidence 1
+scene flow-world-play
+scene_sha256 0f26ff79fff298b71d5c91de32521e38baa5ad1cae0c5fa1e615b42ccd42c5ed
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 7dce853db264436dc4a5d4c17bcabe116ad53471196df07751051135804c4559
+non_black_pixels 406996
+channel_mean r=4.4804 g=4.9730 b=8.5575 a=9.5826
+hist_r_16 394648 7390 778 4 84 2104 492 1348 276 700 248 280 24 348 4 1192
+hist_g_16 394284 8940 552 4 84 1656 632 1376 276 996 52 540 40 8 356 124
+hist_b_16 402380 1320 76 4 84 1844 472 1348 280 904 40 0 92 204 0 872
+hist_a_16 390152 0 0 0 0 0 0 84 9216 0 0 0 84 0 0 10384
+luma_grid 32 18
+1 1 1 2 3 3 3 3 4 5 5 4 5 5 4 4 5 5 4 4 4 4 4 4 4 4 4 3 3 3 2 1
+1 1 1 1 1 2 3 3 3 4 5 4 4 4 4 4 4 4 3 4 4 4 4 3 3 4 3 3 3 2 2 1
+1 1 2 2 2 3 3 3 2 3 3 3 3 3 3 3 4 4 3 4 4 3 3 3 3 3 2 2 2 2 2 1
+1 2 2 2 3 3 3 3 3 3 3 3 3 3 3 3 3 4 3 3 3 3 3 3 3 3 3 2 2 2 1 1
+1 1 2 2 2 2 2 2 2 2 3 3 2 2 2 2 2 3 2 2 3 3 2 2 2 2 2 2 2 2 1 1
+1 1 2 2 2 2 3 3 3 3 3 3 3 2 2 2 2 2 2 2 2 3 3 3 3 3 2 2 2 1 1 1
+2 2 2 2 2 3 2 2 2 2 2 2 2 2 2 2 3 3 3 3 3 3 2 2 2 2 2 2 2 1 2 1
+1 2 2 2 2 2 2 3 3 3 3 2 2 3 3 2 2 2 2 2 2 2 2 3 3 3 3 2 2 2 2 1
+1 1 1 2 2 2 3 2 2 2 2 2 2 2 2 5 5 2 2 2 2 2 3 2 2 2 2 2 2 1 1 1
+2 2 2 2 2 2 2 2 2 2 2 2 3 3 3 13 13 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+1 2 2 2 2 3 3 3 3 3 3 2 2 2 2 2 2 2 3 3 3 3 3 3 3 3 3 2 2 1 1 1
+2 2 1 2 2 2 2 3 2 2 2 2 2 2 2 2 3 3 2 2 2 2 2 3 2 2 2 2 2 1 1 1
+1 1 1 1 2 2 3 3 2 2 3 3 2 2 2 2 2 2 2 2 3 3 3 3 2 2 2 2 1 2 1 1
+1 1 2 2 1 2 2 2 2 2 3 3 3 2 2 2 2 2 2 3 2 2 2 2 2 2 2 2 2 1 1 1
+1 1 1 1 2 2 2 2 2 2 2 2 3 2 2 3 2 2 2 2 3 2 2 2 2 2 2 2 2 1 1 1
+1 1 2 2 2 2 2 2 2 39 52 52 47 52 52 10 3 3 3 2 2 3 2 2 2 2 2 2 2 2 2 1
+1 2 2 2 2 2 2 2 3 59 62 34 43 45 34 38 38 28 38 38 27 38 25 2 2 2 2 2 1 1 1 1
+1 1 1 1 2 2 2 2 2 65 68 35 55 53 36 53 55 35 54 54 35 53 35 2 2 2 2 2 1 1 1 1
+probe home
+probe slot-press 213 106
+gui slot-press at=213,106 on=GuiSelectWorld to=GuiSelectWorld
+gui screen GuiSelectWorld w=427 h=240
+gui button 1 GuiButton x=59 y=188 w=150 h=20 enabled=1 visible=1 label="Play Selected World"
+gui button 6 GuiButton x=59 y=212 w=70 h=20 enabled=1 visible=1 label="Rename"
+gui button 2 GuiButton x=139 y=212 w=70 h=20 enabled=1 visible=1 label="Delete"
+gui button 3 GuiButton x=217 y=188 w=150 h=20 enabled=1 visible=1 label="Create New World"
+gui button 0 GuiButton x=217 y=212 w=150 h=20 enabled=1 visible=1 label="Cancel"
+gui field deleting=false
+gui field field_22097_p="Must be converted!"
+gui field field_22098_o="World"
+gui field screenTitle="Select World"
+gui field selected=false
+gui field selectedWorld=0
+gui list saveList[0] displayName="Worldline Alpha" field_22167_e=false field_22168_d=2097152 field_22169_c=1310040000000 fileName="world-alpha"
+gui slotlist worldSlotContainer amountScrolled=-52.0 bottom=176 field_25123_p=true field_27261_r=0 field_27262_q=false height=240 initialClickY=-1.0 lastClicked=1310040000000 left=0 posZ=36 right=427 scrollDownButtonID=5 scrollMultiplier=1.0 scrollUpButtonID=4 selectedElement=0 top=32 width=427
+probe click 1
+gui click 1 at=134,198 from=GuiSelectWorld to=-
+gui screen - focus=true
+probe files saves
+files dir saves
+files dir saves/world-alpha
+files dir saves/world-alpha/data
+files file saves/world-alpha/level.dat size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
+files file saves/world-alpha/level.dat_old size=184 sha256=d6b98725e1695bd46422be868142d55e89be76fc11b209b549b883e718d75178
+files dir saves/world-alpha/region
+files file saves/world-alpha/region/r.-1.-1.mcr size=8192 sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47
+files file saves/world-alpha/region/r.-1.0.mcr size=8192 sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47
+files file saves/world-alpha/region/r.0.-1.mcr size=8192 sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47
+files file saves/world-alpha/region/r.0.0.mcr size=8192 sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47
+files file saves/world-alpha/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
+end 70
