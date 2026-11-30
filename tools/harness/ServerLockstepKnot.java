@@ -56,7 +56,10 @@ final class ServerLockstepKnot {
     List<String> command = new ArrayList<>(List.of(tool("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true",
-        "-Dworldline.stationapi.bootstrapJar=" + bootstrap, "-javaagent:" + stationApiAgent));
+        "-Dworldline.stationapi.bootstrapJar=" + bootstrap, "-javaagent:" + stationApiAgent,
+        // every identity hash is 1, so identity-keyed hash containers (StationAPI's fastutil
+        // Reference maps) iterate in insertion order instead of an order that differs per process
+        "-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2"));
     if ("1".equals(System.getenv("WORLDLINE_LOCKSTEP_COLLECT"))) // list hazards without stopping; never accepted
       command.add("-Dlockstep.collect=true");
     command.addAll(lockstepAgent); // after the StationAPI agent, so it sees the final bytes
