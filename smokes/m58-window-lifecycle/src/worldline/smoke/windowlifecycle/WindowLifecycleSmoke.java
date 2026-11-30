@@ -104,7 +104,8 @@ public final class WindowLifecycleSmoke {
       require(duplicateRejected, "duplicate remote window close was accepted");
       actor.sendChat("/give " + actorName + " 1 1");
       RemoteItemStack stone = new RemoteItemStack(1, 1, 0);
-      worldline.test.WorldlineSmokeAwait.awaitSlot(actor, actor::inventory, 36, stone, 40);
+      // /give drops the stack with a 40-tick pickup delay: 40 polls raced it.
+      worldline.test.WorldlineSmokeAwait.awaitSlot(actor, actor::inventory, 36, stone, 100);
       observer.awaitPeerHeldItem(new RemoteHeldItem(actorName, 1, 0));
       take = actor.clickPersonalSlot(36);
       worldline.test.WorldlineSmokeAwait.observe(actor, 5);

@@ -119,6 +119,9 @@ public final class MonsterBedInterruptSetSmoke {
           throw new IllegalStateException("actor died before bed leave");
         return view.blockAt(head.x(), head.y(), head.z()).equals(new BlockState(26, 8));
       }, "monster bed interrupt", 1200);
+      // Packet8 can trail the Packet53 bed leave within a tick; the frozen run read health after
+      // the rest of its five-tick window, so keep pumping those ticks before reading it.
+      worldline.test.WorldlineSmokeAwait.observe(actor, 4);
       require(
           actor.health() > 0 && actor.health() < 20, "monster did not interrupt occupied 26:12");
       wake = actor.moveAndObserve(0D, 0D, 0D, 4).resulting();
