@@ -1,0 +1,272 @@
+import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.src.AxisAlignedBB;
+import net.minecraft.src.Block;
+import net.minecraft.src.ChunkCoordinates;
+import net.minecraft.src.Entity;
+import net.minecraft.src.EntityPlayerMP;
+import net.minecraft.src.EntityTracker;
+import net.minecraft.src.ItemInWorldManager;
+import net.minecraft.src.ItemStack;
+import net.minecraft.src.PropertyManager;
+import net.minecraft.src.RegionFileCache;
+import net.minecraft.src.SaveOldDir;
+import net.minecraft.src.ServerConfigurationManager;
+import net.minecraft.src.Vec3D;
+import net.minecraft.src.WorldManager;
+import net.minecraft.src.WorldServer;
+import net.minecraft.src.WorldServerMulti;
+
+/** RetroMCP-mapped implementation of SavesGame over unstarted Beta 1.7.3 server worlds. */
+final class MappedSavesGame implements SavesGame {
+  private MinecraftServer server;
+  private WorldServer overworld;
+  private WorldServer nether;
+
+  @Override
+  public void create(File runDirectory, long worldSeed, boolean withNether) {
+    server = new MinecraftServer();
+    server.propertyManagerObj = new PropertyManager(new File(runDirectory, "server.properties"));
+    server.spawnPeacefulMobs = true;
+    server.configManager = new ServerConfigurationManager(server);
+    server.entityTracker[0] = new EntityTracker(server, 0);
+    server.entityTracker[1] = new EntityTracker(server, -1);
+    server.worldMngr = new WorldServer[2];
+    SaveOldDir saveHandler = new SaveOldDir(runDirectory, "world", true);
+    overworld = new WorldServer(server, saveHandler, "world", 0, worldSeed);
+    server.worldMngr[0] = overworld;
+    overworld.addWorldAccess(new WorldManager(server, overworld));
+    overworld.difficultySetting = 1;
+    overworld.setAllowedSpawnTypes(false, false);
+    if (withNether) {
+      nether = new WorldServerMulti(server, saveHandler, "world", -1, worldSeed, overworld);
+      server.worldMngr[1] = nether;
+      nether.addWorldAccess(new WorldManager(server, nether));
+      nether.difficultySetting = 1;
+      nether.setAllowedSpawnTypes(false, false);
+    }
+    server.configManager.setPlayerManager(server.worldMngr);
+  }
+
+  private WorldServer world(int dimension) {
+    WorldServer target = dimension == NETHER ? nether : overworld;
+    if (target == null) {
+      throw new IllegalStateException("dimension not initialized: " + dimension);
+    }
+    return target;
+  }
+
+  @Override
+  public int[] spawnPoint(int dimension) {
+    ChunkCoordinates spawn = world(dimension).getSpawnPoint();
+    return new int[] {spawn.posX, spawn.posY, spawn.posZ};
+  }
+
+  @Override
+  public void preloadChunk(int dimension, int chunkX, int chunkZ) {
+    world(dimension).chunkProviderServer.loadChunk(chunkX, chunkZ);
+    drainLighting(dimension);
+  }
+
+  @Override
+  public void drainLighting(int dimension) {
+    WorldServer w = world(dimension);
+    while (w.func_6156_d()) {
+    }
+  }
+
+  @Override
+  public void setWorldTime(int dimension, long time) {
+    world(dimension).setWorldTime(time);
+  }
+
+  @Override
+  public long worldTime(int dimension) {
+    return world(dimension).getWorldTime();
+  }
+
+  @Override
+  public void setBlock(int dimension, int x, int y, int z, int blockId, int meta) {
+    world(dimension).setBlockAndMetadataWithNotify(x, y, z, blockId, meta);
+  }
+
+  @Override
+  public void setChestSlot(int dim, int x, int y, int z, int slot, int itemId, int count, int dmg) {
+    MappedSavesWorldOps.setChestSlot(world(dim), x, y, z, slot, itemId, count, dmg);
+  }
+
+  @Override
+  public void configureFurnace(int dim, int x, int y, int z, int burnTime, int currentBurnTime,
+      int cookTime) {
+    MappedSavesWorldOps.configureFurnace(world(dim), x, y, z, burnTime, currentBurnTime, cookTime);
+  }
+
+  @Override
+  public void setFurnaceSlot(int dim, int x, int y, int z, int slot, int itemId, int count,
+      int dmg) {
+    MappedSavesWorldOps.setFurnaceSlot(world(dim), x, y, z, slot, itemId, count, dmg);
+  }
+
+  @Override
+  public void configureSign(int dim, int x, int y, int z, String[] lines) {
+    MappedSavesWorldOps.configureSign(world(dim), x, y, z, lines);
+  }
+
+  @Override
+  public void configureSpawner(int dim, int x, int y, int z, String mobId, int delay) {
+    MappedSavesWorldOps.configureSpawner(world(dim), x, y, z, mobId, delay);
+  }
+
+  @Override
+  public void setDispenserSlot(int dim, int x, int y, int z, int slot, int itemId, int count,
+      int dmg) {
+    MappedSavesWorldOps.setDispenserSlot(world(dim), x, y, z, slot, itemId, count, dmg);
+  }
+
+  @Override
+  public void configureNoteBlock(int dim, int x, int y, int z, byte note) {
+    MappedSavesWorldOps.configureNoteBlock(world(dim), x, y, z, note);
+  }
+
+  @Override
+  public void configureJukebox(int dim, int x, int y, int z, int recordId) {
+    MappedSavesWorldOps.configureJukebox(world(dim), x, y, z, recordId);
+  }
+
+  @Override
+  public void spawnDroppedItem(int dim, double x, double y, double z, int itemId, int count,
+      int damage, int age, int pickupDelay) {
+    MappedSavesWorldOps.spawnDroppedItem(world(dim), x, y, z, itemId, count, damage, age,
+        pickupDelay);
+  }
+
+  @Override
+  public void spawnArrow(int dim, double x, double y, double z, double mx, double my, double mz,
+      boolean playerPickup, int shake) {
+    MappedSavesWorldOps.spawnArrow(world(dim), x, y, z, mx, my, mz, playerPickup, shake);
+  }
+
+  @Override
+  public void spawnMinecart(int dim, double x, double y, double z, int type, int fuel,
+      double pushX, double pushZ, int[][] cargoSlots) {
+    MappedSavesWorldOps.spawnMinecart(world(dim), x, y, z, type, fuel, pushX, pushZ, cargoSlots);
+  }
+
+  @Override
+  public void spawnMob(int dim, String entityName, double x, double y, double z, float yaw,
+      int health, boolean saddled) {
+    MappedSavesWorldOps.spawnMob(world(dim), entityName, x, y, z, yaw, health, saddled);
+  }
+
+  @Override
+  public void createAndLoginPlayer(String username, double x, double y, double z, float yaw,
+      float pitch, double mx, double my, double mz, int health, float fallDistance, int[] bedSpawn,
+      int[][] mainSlots, int[][] armorSlots) {
+    EntityPlayerMP player =
+        new EntityPlayerMP(server, overworld, username, new ItemInWorldManager(overworld));
+    player.playerNetServerHandler = MappedSavesNet.create();
+    player.setLocationAndAngles(x, y, z, yaw, pitch);
+    player.motionX = mx;
+    player.motionY = my;
+    player.motionZ = mz;
+    player.health = health;
+    player.onGround = true;
+    SavesSeeds.writeFloat(player, Entity.class, "fallDistance", fallDistance);
+    if (bedSpawn != null) {
+      player.setSpawnChunk(new ChunkCoordinates(bedSpawn[0], bedSpawn[1], bedSpawn[2]));
+    }
+    for (int[] s : mainSlots) {
+      player.inventory.mainInventory[s[0]] = new ItemStack(s[1], s[2], s[3]);
+    }
+    for (int[] s : armorSlots) {
+      player.inventory.armorInventory[s[0]] = new ItemStack(s[1], s[2], s[3]);
+    }
+    server.configManager.playerLoggedIn(player);
+  }
+
+  @Override
+  public void reloadAndLoginPlayer(String username) {
+    EntityPlayerMP player =
+        new EntityPlayerMP(server, overworld, username, new ItemInWorldManager(overworld));
+    player.playerNetServerHandler = MappedSavesNet.create();
+    server.configManager.readPlayerDataFromFile(player);
+    server.configManager.playerLoggedIn(player);
+  }
+
+  @Override
+  public void tick(boolean withNether) {
+    AxisAlignedBB.clearBoundingBoxPool();
+    Vec3D.initialize();
+    tickDimension(overworld);
+    if (withNether && nether != null) {
+      tickDimension(nether);
+    }
+    server.configManager.onTick();
+    for (EntityTracker tracker : server.entityTracker) {
+      tracker.updateTrackedEntities();
+    }
+  }
+
+  private static void tickDimension(WorldServer w) {
+    w.tick();
+    while (w.func_6156_d()) {
+    }
+    w.updateEntities();
+  }
+
+  @Override
+  public void queueChunkUnload(int dimension, int chunkX, int chunkZ) {
+    world(dimension).chunkProviderServer.func_374_c(chunkX, chunkZ);
+  }
+
+  @Override
+  public boolean chunkLoaded(int dimension, int chunkX, int chunkZ) {
+    return world(dimension).chunkProviderServer.chunkExists(chunkX, chunkZ);
+  }
+
+  @Override
+  public void markChunkModified(int dimension, int chunkX, int chunkZ) {
+    world(dimension).chunkProviderServer.provideChunk(chunkX, chunkZ).setChunkModified();
+  }
+
+  @Override
+  public void savePlayers() {
+    server.configManager.savePlayerStates();
+  }
+
+  @Override
+  public void saveDimension(int dimension, boolean fullSave) {
+    world(dimension).saveWorld(fullSave, null);
+  }
+
+  @Override
+  public void closeRegionFiles() {
+    RegionFileCache.func_22122_a();
+  }
+
+  @Override
+  public Map<String, String> randomRoles() {
+    Map<String, String> roles = new HashMap<>();
+    roles.put("net/minecraft/src/World", "world");
+    roles.put("net/minecraft/src/Entity", "entity");
+    roles.put("net/minecraft/src/BlockChest", "block");
+    roles.put("net/minecraft/src/BlockFurnace", "block");
+    roles.put("net/minecraft/src/BlockDispenser", "block");
+    roles.put("net/minecraft/src/Item", "item");
+    roles.put("net/minecraft/src/TileEntityDispenser", "tile");
+    roles.put("net/minecraft/src/Explosion", "explosion");
+    return roles;
+  }
+
+  @Override
+  public int entityId(Object entity) {
+    return ((Entity) entity).entityId;
+  }
+
+  @Override
+  public int blockId(Object block) {
+    return ((Block) block).blockID;
+  }
+}
