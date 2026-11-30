@@ -30,7 +30,7 @@ processes (`OfficialLockstepMain`, compiled against the untouched server JAR nam
 byte-identical. Two runs per twin prove run-to-run determinism; mapped against official proves the
 driver does not depend on decompiler artifacts. After agreement one copy is kept at
 `.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.
-`verify` of the 19 evidence scripts takes about 16 minutes under the default two twin processes at
+`verify` of the 20 evidence scripts takes about 16 minutes under the default two twin processes at
 a time (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1`, measured 995 s without
 coverage and 936 s with JaCoCo coverage).
 
@@ -722,6 +722,7 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `mushroom-spread` | Version 1. Mobs off, 36-block preload, idle anchor, 6000 ticks; a roofed and walled stone room at y=100..102 with 113 brown and red mushrooms in a checkerboard and three glass floor cells. Five spreads in the trace, none onto glass. Replaces `m574-mushroom-spread-set` | `3bede5f7b01c72017a2849962193c1775915014990856ee35333cc9acbcd6549` |
 | `generated-17320110900` | Generated (seed 17320110900, 260 ticks) with expanded redstone/piston, rail/minecart, boat/fishing, wolf pack and PvP handoff generator themes | `e0a23cebaeae440fcafe9fc9bf1f3b02ff9d4e157bd7b4bc2d2f850ac54915b8` |
 | `mp-minecarts-rails` | Three concurrent clients, 260 ticks: curved/sloped/powered/brake/detector/T-junction rails, chest cart cargo split/shift-click, furnace cart coal push and collisions, multi-player riding, occupied refusal, Pig derailment, `/save-all` NBT save | `a521c1e09e720f284f1c3ab997f03d394c5e6ffddcf8eb6a7e24cac3f27b92b4` |
+| `mp-minecart-collisions` | Two concurrent clients, 430 ticks: isolated sections for empty/Pig/player touching carts, 4-cart chain, E-W/N-S slope and curved-rail contact, powered/brake rail entry, head-on and fast-into-stopped collisions, 200+-tick straight runs with side-by-side non-boosting lanes, and 4-way derailments | `cc7e326d3543f76e7a8c38621ddc58064f2c926e6ab1735c7f2e2679b3327aaf` |
 | `mp-redstone-pistons` | Three concurrent clients, 265 ticks: shared 4-face buttons and 6-orientation levers (indirect power, expiry, raytrace, detach), normal/sticky pistons in all 6 orientations (BUD, 1-tick spit, immovable/13-block checks), wire staircases, torch burnout clock, 4-way repeaters, wood/iron/double doors, trapdoors, plates, 4-way loaded dispensers and note blocks | `4b3117ff832a345f1606c0e1910bd01173b489de4016e4528ab754c9858b3cce` |
 | `mp-pvp-wolves-handoff` | Four concurrent clients (`alice`, `bob`, `carol`, `Notch`), 260 ticks: item handoff (`drop` and window `-999`) with armor equip, shared `ItemMap`/`MapData`/`MapInfo`, jukebox records, full `EntityWolf` lifecycle (head tilt, taming, sit/stand, hurt+porkchop heal, wet shake, >12-block sealed-wall teleport, PvP defense, wild pack aggro, owner logout), PvP bow/water-arrow/crit/kill/respawn, cake, soup, sheep/cow/pig | `123897fa39c30df2abc23e0fc8c2aef6e40a3575bd8b8ee288b9f0b0ac3cde8c` |
 | `mp-boats-fishing-sleep` | Three concurrent clients, 465 ticks, night + rain + thunder: multi-player boat launch, high-speed steering, collisions, snow breaking, occupied refusal and breaking; fishing in rain/roofed water, Pig hook/yank and ground hook; 4-orientation beds, `TOO_FAR_AWAY`, `NOT_SAFE`, occupied, minecart dismount, unlit outdoor `SpawnerAnimals.performSleepSpawning`, lit enclosed all-players-sleeping night skip (`wakeUpAllPlayers` + `clearWeather`), daytime refusal, logout/re-login `SpawnX/Y/Z` NBT, bed respawn and bed break under sleeper | `5001004b7c87e735b7b4b0fe0eda8d204373211ea8f2f77dd32f066bf7b0115a` |
@@ -777,7 +778,7 @@ no client-only classes.
 > (70.5%) simulation branches and 8139/12653 (64.3%) total branches because `aggregate.exec` was
 > not removed before merging; a fresh clean merge of the 12 baseline scripts (`m1-world` through
 > `mushroom-spread`) yields 6205/8879 (69.9%) simulation branches and 8039/12653 (63.5%) total
-> branches. Both BEFORE columns are shown below alongside the clean 19-script AFTER aggregate.
+> branches. Both BEFORE columns are shown below alongside the clean 20-script AFTER aggregate.
 
 | Run | Methods run | Branches | Simulation branches |
 | --- | --- | --- | --- |
@@ -793,6 +794,7 @@ no client-only classes.
 | `m2-inputs` | 1293 / 3288 | 3654 / 12653 | 3010 / 8879 (33.9%) |
 | `mp-blocks-containers-world` | 1794 / 3288 | 5604 / 12653 | 4259 / 8879 (48.0%) |
 | `mp-boats-fishing-sleep` | 1689 / 3288 | 5035 / 12653 | 3895 / 8879 (43.9%) |
+| `mp-minecart-collisions` | 1485 / 3288 | 4675 / 12653 | 3672 / 8879 (41.4%) |
 | `mp-minecarts-rails` | 1619 / 3288 | 5100 / 12653 | 3902 / 8879 (43.9%) |
 | `mp-nether-edges` | 1604 / 3288 | 4982 / 12653 | 3987 / 8879 (44.9%) |
 | `mp-pvp-wolves-handoff` | 1769 / 3288 | 5291 / 12653 | 3985 / 8879 (44.9%) |
@@ -800,34 +802,34 @@ no client-only classes.
 | `mushroom-spread` | 1026 / 3288 | 2816 / 12653 | 2272 / 8879 (25.6%) |
 | `nether` | 1609 / 3288 | 4626 / 12653 | 3647 / 8879 (41.1%) |
 | `players-actions` | 1734 / 3288 | 4921 / 12653 | 3647 / 8879 (41.1%) |
-| **aggregate (19 runs, clean merge)** | **2553 / 3288 (77.6%)** | **9501 / 12653 (75.1%)** | **7161 / 8879 (80.7%)** |
+| **aggregate (20 runs, clean merge)** | **2553 / 3288 (77.6%)** | **9517 / 12653 (75.2%)** | **7172 / 8879 (80.8%)** |
 
-Aggregate line and instruction totals (12-script clean baseline -> 19-script clean aggregate):
+Aggregate line and instruction totals (12-script clean baseline -> 20-script clean aggregate):
 - Simulation lines: `10259 / 12730 (80.6%)` -> **`11275 / 12730 (88.6%)`** (`+1016` lines)
 - All server lines: `15157 / 20951 (72.3%)` -> **`16776 / 20951 (80.1%)`** (`+1619` lines)
-- Simulation instructions: `64086 / 79947 (80.2%)` -> **`70825 / 79947 (88.6%)`** (`+6739`)
-- All server instructions: `92564 / 125680 (73.7%)` -> **`103065 / 125680 (82.0%)`** (`+10501`)
+- Simulation instructions: `64086 / 79947 (80.2%)` -> **`70849 / 79947 (88.6%)`** (`+6763`)
+- All server instructions: `92564 / 125680 (73.7%)` -> **`103093 / 125680 (82.0%)`** (`+10529`)
 
-| Subsystem (aggregate) | Before (committed) | Before (12-run clean) | After (19-run clean) | Delta vs 12-run | Methods |
+| Subsystem (aggregate) | Before (committed) | Before (12-run clean) | After (20-run clean) | Delta vs 12-run | Methods |
 | --- | --- | --- | --- | --- | --- |
-| **simulation** | **6261 / 8879 (70.5%)** | **6205 / 8879 (69.9%)** | **7161 / 8879 (80.7%)** | **+956 (+10.8pp)** | **1573 / 1833** |
+| **simulation** | **6261 / 8879 (70.5%)** | **6205 / 8879 (69.9%)** | **7172 / 8879 (80.8%)** | **+967 (+10.9pp)** | **1573 / 1833** |
 | world | 1052 / 1324 (79.5%) | 1049 / 1324 (79.2%) | 1082 / 1324 (81.7%) | +33 | 215 / 230 |
 | block | 1696 / 2929 (57.9%) | 1662 / 2929 (56.7%) | 2181 / 2929 (74.5%) | +519 | 604 / 726 |
-| entity | 1790 / 2714 (66.0%) | 1770 / 2714 (65.2%) | 2148 / 2714 (79.1%) | +378 | 548 / 627 |
-| chunk | 1658 / 1798 (92.2%) | 1659 / 1798 (92.3%) | 1660 / 1798 (92.3%) | +1 | 199 / 242 |
+| entity | 1790 / 2714 (66.0%) | 1770 / 2714 (65.2%) | 2158 / 2714 (79.5%) | +388 | 548 / 627 |
+| chunk | 1658 / 1798 (92.2%) | 1659 / 1798 (92.3%) | 1661 / 1798 (92.4%) | +2 | 199 / 242 |
 | spawner | 65 / 114 (57.0%) | 65 / 114 (57.0%) | 90 / 114 (78.9%) | +25 | 7 / 8 |
 | items | 738 / 1466 (50.3%) | 707 / 1466 (48.2%) | 1010 / 1466 (68.9%) | +303 | 380 / 423 |
 | server | 486 / 614 (79.2%) | 484 / 614 (78.8%) | 506 / 614 (82.4%) | +22 | 99 / 114 |
-| other | 313 / 586 (53.4%) | 305 / 586 (52.0%) | 468 / 586 (79.9%) | +163 | 117 / 134 |
+| other | 313 / 586 (53.4%) | 305 / 586 (52.0%) | 473 / 586 (80.7%) | +168 | 117 / 134 |
 | excluded | 341 / 1108 (30.8%) | 338 / 1108 (30.5%) | 356 / 1108 (32.1%) | +18 | 384 / 784 |
-| **ALL** | **8139 / 12653 (64.3%)** | **8039 / 12653 (63.5%)** | **9501 / 12653 (75.1%)** | **+1462 (+11.6pp)** | **2553 / 3288** |
+| **ALL** | **8139 / 12653 (64.3%)** | **8039 / 12653 (63.5%)** | **9517 / 12653 (75.2%)** | **+1478 (+11.7pp)** | **2553 / 3288** |
 
 ### Targeted simulation classes (BEFORE vs AFTER)
 
-| Class | Subsystem | Before (committed) | Before (12-run) | After (19-run) | Delta (vs 12-run) | Remaining missed |
+| Class | Subsystem | Before (committed) | Before (12-run) | After (20-run) | Delta (vs 12-run) | Remaining missed |
 | --- | --- | --- | --- | --- | --- | --- |
 | `World` | world | 723 / 940 | 722 / 940 | 751 / 940 | +29 | 189 |
-| `EntityMinecart` | entity | 112 / 292 | 105 / 292 | 233 / 292 | +128 | 59 |
+| `EntityMinecart` | entity | 112 / 292 | 105 / 292 | 242 / 292 | +137 | 50 |
 | `EntityWolf` | entity | 90 / 220 | 90 / 220 | 167 / 220 | +77 | 53 |
 | `BlockPistonBase` | block | 100 / 205 | 99 / 205 | 132 / 205 | +33 | 73 |
 | `EntityPlayer` | entity | 160 / 264 | 160 / 264 | 213 / 264 | +53 | 51 |
@@ -859,7 +861,7 @@ Aggregate line and instruction totals (12-script clean baseline -> 19-script cle
 | `EntitySnowball` | entity | 36 / 60 | 36 / 60 | 37 / 60 | +1 | 23 |
 | `EntityPlayerMP` | entity | 70 / 94 | 69 / 94 | 74 / 94 | +5 | 20 |
 
-Major supporting `other`/`items`/`server` gains: `RailLogic` (`52 -> 206/252`, +154), `ItemMap`
+Major supporting `other`/`items`/`server` gains: `RailLogic` (`52 -> 211/252`, +159), `ItemMap`
 (`0 -> 74/94`, +74), `ItemDoor` (`0 -> 27/38`, +27), `MapData` (`0 -> 25/52`, +25), `ItemPickaxe`
 (`2 -> 27/38`, +25), `MapInfo` (`0 -> 22/22`, +22), `ItemBucket` (`5 -> 24/46`, +19), `ItemDye`
 (`9 -> 25/34`, +16), `TileEntityDispenser` (`8 -> 18/32`, +10), `EntityTrackerEntry`
@@ -868,7 +870,7 @@ Major supporting `other`/`items`/`server` gains: `RailLogic` (`52 -> 206/252`, +
 
 ### Remaining uncovered gaps and concrete reasons
 
-Of the 1,718 remaining missed simulation branches across the official server JAR, a large share
+Of the 1,707 remaining missed simulation branches across the official server JAR, a large share
 consists of client-only rendering methods retained in the server JAR, `singleplayerWorld` client
 interpolation blocks, defensive/unreachable guards, or chunk-reload NBT paths:
 
@@ -887,7 +889,7 @@ interpolation blocks, defensive/unreachable guards, or chunk-reload NBT paths:
   are client-only texture lookups (`a(II)I`); ~22 are `setBlockBoundsBasedOnState` /
   `getCollidingBoundingBoxes` across all 6 orientations during live raytrace/entity collision on
   the exact ticks of motion; the rest are rare retraction/BUD edge combinations in `playBlock`.
-- **`EntityMinecart` (59)**: `readEntityFromNBT` (10 branches, requires chunk unload + disk
+- **`EntityMinecart` (50)**: `readEntityFromNBT` (10 branches, requires chunk unload + disk
   reload), `singleplayerWorld` client position interpolation (~15 branches in `onUpdate`), and
   rare rail-slope/corner velocity edge cases.
 - **`Entity` (55) & `EntityLiving` (30)**: `Entity.moveEntity` step-height / sneak-corner /
@@ -925,11 +927,11 @@ interpolation blocks, defensive/unreachable guards, or chunk-reload NBT paths:
   and `WorldChunkManagerHell.func_4065_a` (8, client biome query).
 
 Before version 2 the frozen evidence covered 1293 of 3288 methods and 3654 of 12653 branches
-(`m2-inputs`; `m1-world` 980 and 2635): 3010 of 8879 simulation branches (33.9%). The 19-script
-suite now covers **7161 of 8879 simulation branches (80.7%)** and **9501 of 12653 server branches
-(75.1%)** in a clean aggregate merge. Largest remaining uncovered simulation classes (missed
-branches): World 189, BlockPistonBase 73, EntityMinecart 59, Entity 55, BlockButton 53,
-EntityWolf 53, EntityPlayer 51, BlockLever 50, BlockRedstoneWire 41, EntityFish 34,
+(`m2-inputs`; `m1-world` 980 and 2635): 3010 of 8879 simulation branches (33.9%). The 20-script
+suite now covers **7172 of 8879 simulation branches (80.8%)** and **9517 of 12653 server branches
+(75.2%)** in a clean aggregate merge. Largest remaining uncovered simulation classes (missed
+branches): World 189, BlockPistonBase 73, Entity 55, BlockButton 53, EntityWolf 53,
+EntityPlayer 51, BlockLever 50, EntityMinecart 50, BlockRedstoneWire 41, EntityFish 34,
 EntityLiving 30, BlockBed 29, BlockPumpkin 29, Chunk 29, EntityBoat 29.
 
 ## Version 4: Minecraft 1.2.5 (`--game 1.2.5`)
