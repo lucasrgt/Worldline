@@ -1,7 +1,5 @@
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.MessageDigest;
@@ -41,7 +39,7 @@ final class LockstepClient {
 
   LockstepClient(LockstepConnection connection) {
     this.connection = connection;
-    send(0x02, out -> string(out, connection.name)); // Packet2Handshake
+    send(0x02, out -> LockstepWire.string(out, connection.name)); // Packet2Handshake
   }
 
   boolean playing() {
@@ -117,7 +115,7 @@ final class LockstepClient {
             state = State.LOGIN;
             send(0x01, out -> { // Packet1Login
               out.writeInt(PROTOCOL);
-              string(out, connection.name);
+              LockstepWire.string(out, connection.name);
               out.writeLong(0L);
               out.writeByte(0);
             });
@@ -172,7 +170,7 @@ final class LockstepClient {
           break;
         }
         case 0xFF: // Packet255KickDisconnect
-          kick = readString(in);
+          kick = LockstepWire.readString(in);
           state = State.CLOSED;
           break;
         default:
@@ -256,7 +254,7 @@ final class LockstepClient {
       out.write(by);
       out.writeInt(bz);
       out.write(direction);
-      stack(out, held);
+      LockstepWire.stack(out, held);
     });
   }
 
@@ -306,12 +304,12 @@ final class LockstepClient {
       out.writeByte(button);
       out.writeShort(number);
       out.writeBoolean(shift);
-      stack(out, predicted);
+      LockstepWire.stack(out, predicted);
     });
   }
 
   void chat(String message) {
-    send(0x03, out -> string(out, message));
+    send(0x03, out -> LockstepWire.string(out, message));
   }
 
   void sign(int bx, int by, int bz, String[] lines) {
@@ -320,52 +318,17 @@ final class LockstepClient {
       out.writeShort(by);
       out.writeInt(bz);
       for (String line : lines)
-        string(out, line);
+        LockstepWire.string(out, line);
     });
   }
 
   void disconnect() {
-    send(0xFF, out -> string(out, "Quitting"));
+    send(0xFF, out -> LockstepWire.string(out, "Quitting"));
   }
 
-  private interface Body {
-    void write(DataOutputStream out) throws IOException;
-  }
-
-  private void send(int id, Body body) {
+  private void send(int id, LockstepWire.Body body) {
     if (state == State.CLOSED)
       return;
-    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    try (DataOutputStream out = new DataOutputStream(bytes)) {
-      out.write(id);
-      body.write(out);
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
-    connection.inbox.add(bytes.toByteArray());
-  }
-
-  private static void stack(DataOutputStream out, int[] stack) throws IOException {
-    if (stack == null) {
-      out.writeShort(-1);
-      return;
-    }
-    out.writeShort(stack[0]);
-    out.writeByte(stack[1]);
-    out.writeShort(stack[2]);
-  }
-
-  /** Packet.writeString: UTF-16 length then chars. */
-  private static void string(DataOutputStream out, String value) throws IOException {
-    out.writeShort(value.length());
-    out.writeChars(value);
-  }
-
-  private static String readString(DataInputStream in) throws IOException {
-    int length = in.readShort();
-    StringBuilder text = new StringBuilder();
-    for (int index = 0; index < length; index++)
-      text.append(in.readChar());
-    return text.toString();
+    connection.inbox.add(LockstepWire.packet(id, body));
   }
 }
