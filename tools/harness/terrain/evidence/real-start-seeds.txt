@@ -1,0 +1,11 @@
+# Real-start seed set for evidence domain worldgen (MinecraftServer.initWorld fidelity).
+# Each seed runs a fresh world with no pre-written level.dat: World.generateSpawnPoint followed
+# by the 196-block (25x25 chunk) preload around spawn for Overworld (dim 0) and then Nether
+# (WorldServerMulti, dim -1), recording both dimensions as real-start-<name> and
+# nether-real-start-<name>.
+m111 17320110707
+gen-1 8787651006512074765
+gen-2 3995075902523684978
+gen-3 -3924399599557599251
+gen-4 -5013979970455139033
+gen-5 -4747530612147631737

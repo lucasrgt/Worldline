@@ -1,0 +1,8 @@
+# Targeted worldgen coverage cases (semantic name, seed, dim|both, region, load).
+# high-alpine-trees: MASTER_SEED stream draw #68 around (11, -10), where Forest (y=121) and Taiga
+# (y=122) mountain peaks sit adjacent, exercising WorldGenForest / WorldGenTaiga1 / WorldGenTaiga2
+# ceiling bounds (y + height + 1 >= 128).
+# high-forest-ceiling: seed -1623774494 ("gargamel".hashCode()) around (2, -3), exercising the
+# WorldGenForest y + height + 1 > 128 early return for 100% line coverage on WorldGenForest.
+high-alpine-trees 653418597723452417 0 7 15 -14 -6 5 17 -16 -4
+high-forest-ceiling -1623774494 0 -2 6 -7 1 -4 8 -9 3

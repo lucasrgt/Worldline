@@ -1,142 +1,153 @@
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
-import javax.xml.parsers.DocumentBuilderFactory;
-import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
+import java.util.stream.Stream;
 
 /**
- * Optional JaCoCo coverage of the official server JAR during terrain oracle runs
- * ({@code WORLDLINE_TERRAIN_COVERAGE=1}), using jars from {@code local/jacoco/} (never committed).
+ * Runs JaCoCo 0.8.12 coverage on the mapped twin across the full worldgen evidence suite, keeping
+ * at most 2 concurrent -Xmx1g JVM processes and reporting line and branch coverage across all
+ * Beta 1.7.3 worldgen classes.
  */
 final class TerrainCoverage {
   private static final String VERSION = "0.8.12";
-  private static final Pattern DESCRIPTOR_CLASS = Pattern.compile("L([^;]+);");
+  private static final int[] DIMENSIONS = {0, -1};
 
   private TerrainCoverage() {
   }
 
-  static boolean enabled() {
-    return "1".equals(System.getenv("WORLDLINE_TERRAIN_COVERAGE"));
-  }
-
-  static List<String> agentOptions(Path root, Path out, String tag) {
+  static void runAll(Path root, Path out, TerrainTwinExec exec, Path evidenceDir)
+      throws Exception {
     Path agent = jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
-    Path dir = out.resolve("coverage");
-    String options = "=destfile=" + dir.resolve(tag + ".exec")
-        + ",inclnolocationclasses=true,excludes=Terrain*:Official*:Mapped*:HexDigest*";
-    return List.of("-javaagent:" + agent + options,
-        "-Dterrain.dump=" + dir.resolve(tag + "-classes"));
-  }
+    Path cli = jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar");
+    Path covDir = out.resolve("coverage");
+    TerrainProcess.deleteTree(covDir);
+    Path execDir = covDir.resolve("exec");
+    Path dumpDir = covDir.resolve("dumped");
+    Files.createDirectories(execDir);
+    Files.createDirectories(dumpDir);
 
-  static void report(Path root, Path out, String tag, Path officialJar) throws Exception {
-    Path dir = out.resolve("coverage");
-    addUnloaded(officialJar, dir.resolve(tag + "-classes"));
-    Path xml = dir.resolve(tag + ".xml");
-    TerrainProcess.runCapture(root, List.of(TerrainProcess.javaTool("java"),
-        "-jar", jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar").toString(), "report",
-        dir.resolve(tag + ".exec").toString(),
-        "--classfiles", dir.resolve(tag + "-classes").toString(),
-        "--xml", xml.toString(), "--html", dir.resolve(tag + "-html").toString()), 300);
-    Map<String, String[]> names = mappings(
-        root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny"));
-    var factory = DocumentBuilderFactory.newInstance();
-    factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-    Element doc = factory.newDocumentBuilder().parse(xml.toFile()).getDocumentElement();
-    StringBuilder rows = new StringBuilder("method\tofficial\tinstructions\tbranches\n");
-    int ran = 0, total = 0;
-    NodeList classes = doc.getElementsByTagName("class");
-    for (int c = 0; c < classes.getLength(); c++) {
-      Element type = (Element) classes.item(c);
-      String owner = type.getAttribute("name");
-      NodeList methods = type.getElementsByTagName("method");
-      for (int m = 0; m < methods.getLength(); m++) {
-        Element method = (Element) methods.item(m);
-        total++;
-        int[] inst = counter(method, "INSTRUCTION"), br = counter(method, "BRANCH");
-        if (inst[1] == 0)
-          continue;
-        ran++;
-        String key = owner + "." + method.getAttribute("name") + method.getAttribute("desc");
-        String[] mapped = names.getOrDefault(key, new String[] {
-            names.getOrDefault(owner, new String[] {owner})[0], method.getAttribute("name")});
-        rows.append(mapped[0]).append('.').append(mapped[1]).append('\t').append(key).append('\t')
-            .append(inst[1]).append('/').append(inst[0] + inst[1]).append('\t')
-            .append(br[1]).append('/').append(br[0] + br[1]).append('\n');
+    List<RunSpec> runs = collectRuns(evidenceDir);
+    System.out.println("terrain coverage: executing " + runs.size()
+        + " mapped-twin runs with JaCoCo " + VERSION + " (max 2 concurrent, -Xmx1g)");
+    List<Path> execFiles = new ArrayList<>();
+    for (int i = 0; i < runs.size(); i += 2) {
+      int end = Math.min(i + 2, runs.size());
+      List<Process> batch = new ArrayList<>(2);
+      List<Path> labels = new ArrayList<>(2);
+      List<Path> batchDumps = new ArrayList<>(2);
+      for (int j = i; j < end; j++) {
+        RunSpec spec = runs.get(j);
+        Path execFile = execDir.resolve(spec.tag + ".exec");
+        Path runDump = covDir.resolve("dump-" + spec.tag);
+        execFiles.add(execFile);
+        batchDumps.add(runDump);
+        List<String> jvmArgs = List.of(
+            "-javaagent:" + agent + "=destfile=" + execFile
+                + ",inclnolocationclasses=true,excludes=Terrain*:Mapped*:Official*:HexDigest*",
+            "-Dterrain.dump=" + runDump);
+        Path world = exec.cleanWorld("cov-" + spec.tag);
+        if (spec.realStart) {
+          Path ow = covDir.resolve("traces/" + spec.tag + "-dim0.trace");
+          Path ne = covDir.resolve("traces/" + spec.tag + "-dim-1.trace");
+          Path log = covDir.resolve("logs/" + spec.tag + ".log");
+          labels.add(log);
+          batch.add(exec.launchRealStart("mapped", spec.seed, ow, ne, world, log, jvmArgs));
+        } else {
+          Path trace = covDir.resolve("traces/" + spec.tag + ".trace");
+          labels.add(trace.resolveSibling(trace.getFileName() + ".log"));
+          batch.add(exec.launchRegion("mapped", spec.seed, spec.dim, spec.region, spec.load,
+              trace, world, jvmArgs, false));
+        }
+      }
+      exec.waitPair(batch, labels);
+      for (Path runDump : batchDumps) {
+        copyMissingClasses(runDump, dumpDir);
+        TerrainProcess.deleteTree(runDump);
       }
     }
-    Path tsv = dir.resolve(tag + "-methods.tsv");
-    Files.writeString(tsv, rows.toString(), StandardCharsets.UTF_8);
-    int[] inst = counter(doc, "INSTRUCTION"), br = counter(doc, "BRANCH");
-    System.out.println("  coverage " + tag + ": " + ran + "/" + total + " methods, instructions "
-        + inst[1] + "/" + (inst[0] + inst[1]) + ", branches " + br[1] + "/" + (br[0] + br[1])
-        + "; " + root.relativize(tsv));
+
+    Path merged = covDir.resolve("merged.exec");
+    mergeExec(root, cli, execFiles, merged);
+    Path worldgenClasses = stageWorldgenClasses(root, dumpDir, covDir.resolve("worldgen-classes"));
+    Path xml = covDir.resolve("worldgen.xml");
+    Path html = covDir.resolve("html");
+    Path src = root.resolve("local/workspaces/b1.7.3/minecraft_server/src");
+    TerrainProcess.runCapture(root, List.of(TerrainProcess.javaTool("java"), "-Xmx1g",
+        "-jar", cli.toString(), "report", merged.toString(),
+        "--classfiles", worldgenClasses.toString(),
+        "--sourcefiles", src.toString(),
+        "--xml", xml.toString(), "--html", html.toString()), 300);
+    TerrainCoverageReport.summarize(root, covDir, xml);
   }
 
-  private static void addUnloaded(Path jar, Path classes) throws IOException {
-    try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(jar))) {
-      for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
-        Path target = classes.resolve(entry.getName()).normalize();
-        if (entry.getName().endsWith(".class") && target.startsWith(classes)
-            && !Files.exists(target)) {
-          Files.createDirectories(target.getParent());
-          Files.write(target, zip.readAllBytes());
+  private static List<RunSpec> collectRuns(Path evidenceDir) throws IOException {
+    List<RunSpec> runs = new ArrayList<>();
+    addPlanRuns(runs, TerrainSeeds.readSeeds(evidenceDir.resolve("seeds.txt")));
+    Path extraOrigin = evidenceDir.resolve("origin-halo-seeds.txt");
+    if (Files.isRegularFile(extraOrigin))
+      addPlanRuns(runs, TerrainSeeds.readSeeds(extraOrigin));
+    Path realStart = evidenceDir.resolve("real-start-seeds.txt");
+    if (Files.isRegularFile(realStart)) {
+      for (TerrainSeeds.SeedEntry entry : TerrainSeeds.readSeeds(realStart).seeds())
+        runs.add(new RunSpec("real-start-" + entry.name(), entry.seed(), 0, null, null, true));
+    }
+    for (TerrainSeeds.TargetedCase tc : TerrainSeeds.readTargetedCases(
+        evidenceDir.resolve("targeted-cases.txt"))) {
+      for (int dim : tc.dims())
+        runs.add(new RunSpec(tc.name() + "-dim" + dim, tc.seed(), dim,
+            tc.region(), tc.load(), false));
+    }
+    return runs;
+  }
+
+  private static void addPlanRuns(List<RunSpec> runs, TerrainSeeds.SeedPlan plan) {
+    for (TerrainSeeds.SeedEntry entry : plan.seeds())
+      for (int dim : DIMENSIONS)
+        runs.add(new RunSpec(entry.name() + "-dim" + dim, entry.seed(), dim,
+            plan.region(), plan.load(), false));
+  }
+
+  private static void mergeExec(Path root, Path cli, List<Path> execFiles, Path merged)
+      throws Exception {
+    List<String> cmd = new ArrayList<>(List.of(TerrainProcess.javaTool("java"), "-Xmx1g",
+        "-jar", cli.toString(), "merge"));
+    for (Path f : execFiles)
+      cmd.add(f.toString());
+    cmd.add("--destfile");
+    cmd.add(merged.toString());
+    TerrainProcess.runCapture(root, cmd, 300);
+  }
+
+  private static Path stageWorldgenClasses(Path root, Path dumped, Path target)
+      throws IOException {
+    Path mappedBin = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
+    Path pkg = target.resolve("net/minecraft/src");
+    Files.createDirectories(pkg);
+    for (String name : TerrainCoverageReport.WORLDGEN_CLASSES) {
+      String rel = "net/minecraft/src/" + name + ".class";
+      Path from = Files.isRegularFile(dumped.resolve(rel))
+          ? dumped.resolve(rel) : mappedBin.resolve(rel);
+      TerrainProcess.require(Files.isRegularFile(from), "missing worldgen class: " + rel);
+      Files.copy(from, target.resolve(rel), StandardCopyOption.REPLACE_EXISTING);
+    }
+    return target;
+  }
+
+  private static void copyMissingClasses(Path fromDir, Path toDir) throws IOException {
+    if (!Files.isDirectory(fromDir))
+      return;
+    try (Stream<Path> walk = Files.walk(fromDir)) {
+      for (Path file : walk.filter(Files::isRegularFile).toList()) {
+        Path dest = toDir.resolve(fromDir.relativize(file));
+        if (!Files.exists(dest)) {
+          Files.createDirectories(dest.getParent());
+          Files.copy(file, dest);
         }
       }
     }
-  }
-
-  private static int[] counter(Element element, String type) {
-    NodeList children = element.getChildNodes();
-    for (int index = 0; index < children.getLength(); index++)
-      if (children.item(index) instanceof Element child && child.getTagName().equals("counter")
-          && child.getAttribute("type").equals(type))
-        return new int[] {Integer.parseInt(child.getAttribute("missed")),
-            Integer.parseInt(child.getAttribute("covered"))};
-    return new int[] {0, 0};
-  }
-
-  private static Map<String, String[]> mappings(Path tiny) throws IOException {
-    Map<String, String> classes = new HashMap<>();
-    List<String[]> methods = new ArrayList<>();
-    String current = null;
-    for (String line : Files.readAllLines(tiny, StandardCharsets.UTF_8)) {
-      String[] column = line.split("\t", -1);
-      if (column[0].equals("c") && column.length > 3) {
-        current = column[1];
-        if (!column[3].isEmpty())
-          classes.put(current, column[3]);
-      } else if (current != null && column.length > 5 && column[1].equals("m")
-          && !column[5].isEmpty()) {
-        methods.add(new String[] {current, column[2], column[3], column[5]});
-      }
-    }
-    Map<String, String[]> result = new HashMap<>();
-    classes.forEach((named, official) ->
-        result.put(official, new String[] {named.substring(named.lastIndexOf('/') + 1)}));
-    for (String[] method : methods) {
-      String owner = classes.get(method[0]);
-      if (owner == null)
-        continue;
-      Matcher matcher = DESCRIPTOR_CLASS.matcher(method[1]);
-      StringBuilder desc = new StringBuilder();
-      while (matcher.find())
-        matcher.appendReplacement(desc, Matcher.quoteReplacement(
-            "L" + classes.getOrDefault(matcher.group(1), matcher.group(1)) + ";"));
-      matcher.appendTail(desc);
-      String simple = method[0].substring(method[0].lastIndexOf('/') + 1);
-      result.put(owner + "." + method[3] + desc, new String[] {simple, method[2]});
-    }
-    return result;
   }
 
   private static Path jar(Path root, String name) {
@@ -145,5 +156,9 @@ final class TerrainCoverage {
       throw new IllegalStateException("coverage needs " + root.relativize(jar)
           + " (Maven Central org.jacoco " + VERSION + "; keep it under local/)");
     return jar;
+  }
+
+  private record RunSpec(String tag, long seed, int dim, int[] region, int[] load,
+      boolean realStart) {
   }
 }
