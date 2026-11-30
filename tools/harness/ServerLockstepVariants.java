@@ -123,7 +123,9 @@ final class ServerLockstepVariants {
       try (InputStream in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
         manifest.load(in);
       }
-      for (String name : manifest.getProperty("vanilla/server-simulation.cases").split(","))
+      String list = manifest.getProperty(variant.id + "/server-simulation.cases",
+          manifest.getProperty("vanilla/server-simulation.cases"));
+      for (String name : list.split(","))
         cases.put(name.trim(), root.resolve(manifest.getProperty("vanilla/server-simulation.case." + name.trim())
             + ".script"));
     } else {
