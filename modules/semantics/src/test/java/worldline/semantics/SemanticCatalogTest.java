@@ -167,7 +167,6 @@ public final class SemanticCatalogTest {
         SemanticCatalog catalog = SemanticCatalog.standard();
         cover("smokes/controlled-client-tick/symbols.map", catalog);
         cover("smokes/deterministic-world-tick/symbols.map", catalog);
-        cover("smokes/m10-native-render/symbols.map", catalog);
         cover("smokes/redstone-semantics/symbols.map", catalog);
         cover("smokes/redstone-wire-power/symbols.map", catalog);
         cover("smokes/redstone-repeater-delay/symbols.map", catalog);

@@ -12,17 +12,16 @@ public final class AdapterManifestTest {
         SemanticCatalog catalog = SemanticCatalog.standard();
         Path root = Paths.get("adapters");
         java.util.List<AdapterManifest> manifests = AdapterManifest.loadAll(root, catalog);
-        require(manifests.size() == 5,
-                "expected b173-client, b173-server, ModLoader/Forge, StationAPI, and Aero manifests");
-        require(AdapterManifest.loadRepository(Paths.get(""), catalog).size() == 5,
+        require(manifests.size() == 4,
+                "expected b173-client, b173-server, ModLoader/Forge and StationAPI manifests");
+        require(AdapterManifest.loadRepository(Paths.get(""), catalog).size() == 4,
                 "repository load");
-        AdapterManifest b173 = null, server = null, legacy = null, stationapi = null, aero = null;
+        AdapterManifest b173 = null, server = null, legacy = null, stationapi = null;
         for (AdapterManifest manifest : manifests) {
             if ("b173-client".equals(manifest.adapter())) b173 = manifest;
             if ("b173-server".equals(manifest.adapter())) server = manifest;
             if ("modloader-forge".equals(manifest.adapter())) legacy = manifest;
             if ("stationapi".equals(manifest.adapter())) stationapi = manifest;
-            if ("aero-model-lib".equals(manifest.adapter())) aero = manifest;
         }
         require(b173 != null && "driver".equals(b173.kind()) && b173.sites().size() >= 30,
                 "b173 client adapter");
@@ -75,22 +74,6 @@ public final class AdapterManifestTest {
                 && stationapi.render().contains("TELEPORT=")
                 && stationapi.render().contains("GUI_CLICK="),
                 "StationAPI driver boundary");
-        require(aero != null && "extension".equals(aero.kind())
-                && aero.ownerPrefix().equals("worldline/aero/"), "aero prefix");
-        require(aero.render().contains("kind=extension"), "aero render kind");
-        require(aero.render().contains("AERO_SAVE_BATCH_INTERCEPT="), "aero save intercept");
-        require(aero.render().contains("AERO_COMPILE_BEGIN_INTERCEPT="), "aero compile intercept");
-        require(aero.render().contains("AERO_RELOAD_INTERCEPT="), "aero reload intercept");
-        require(aero.render().contains("AERO_FRAME_BEGIN_INTERCEPT="), "aero frame intercept");
-        require(aero.render().contains("AERO_VERTEX_INTERCEPT="), "aero vertex intercept");
-        require(aero.render().contains("AERO_REBUILD_INTERCEPT="), "aero rebuild intercept");
-        require(aero.render().contains("subjectRole=SAVE_CHUNKS"),
-                "aero subject role relation");
-        require(!aero.render().contains("SORT_RENDERERS="), "aero omits SORT_RENDERERS");
-        require(!aero.render().contains("MARK_BLOCKS_FOR_UPDATE="), "aero omits mark-blocks");
-        require(!aero.render().contains("AMBIENT_DARKNESS="), "aero omits ambient");
-        require(!aero.render().contains("CHUNK_INVALIDATE="), "aero omits invalidate");
-        require(aero.sites().size() == 9, "aero intercept sites");
         Path temp = Files.createTempDirectory("worldline-adapter-semantics");
         try {
             Path manifest = temp.resolve("rogue").resolve("semantics").resolve("manifest.properties");

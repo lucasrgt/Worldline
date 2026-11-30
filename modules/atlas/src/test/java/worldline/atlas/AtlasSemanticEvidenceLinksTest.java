@@ -13,7 +13,6 @@ final class AtlasSemanticEvidenceLinksTest {
         producer(store, "lab-cycle", "scheduling", "SCHEDULER_ADVANCE");
         producer(store, "controlled-client-tick", "lifecycle", "CLOSE");
         producer(store, "m17-profile", "profiling", "PROFILE_BUDGET");
-        producer(store, "m69-peer-swing", "animation", "ANIMATION_PEER_OBSERVATION");
         AtlasRecord role = record("atlas.role.CLOSE", AtlasKind.ROLE,
                 Collections.singletonList("exact"),
                 Collections.singletonList("atlas.subsystem.lifecycle"));

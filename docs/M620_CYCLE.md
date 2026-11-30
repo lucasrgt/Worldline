@@ -8,7 +8,7 @@ M620 adds StationAPI as the second real TestKit runtime family. The neutral runn
 
 ## Qualification cycle
 
-`M620StationapiTestkitDriverCycle` verifies the pinned client and server hashes and the pinned clean Aero checkout that owns the bare StationAPI Gradle project. It compiles the external adapter, publishes its `TestRuntimeProvider` service descriptor, compiles one Java 8 TestKit spec, and runs two cases. Each case opens and closes distinct client/server process trees, observes official login and chunk readiness, advances exactly one gated client tick, validates finite player state, and seals a nonempty WLPR capture. The complete isolated qualification is `java tools/harness/Gate.java --milestone m620-stationapi-testkit-driver`.
+`M620StationapiTestkitDriverCycle` verifies the pinned client and server hashes and the configured StationAPI mod checkout that owns the bare StationAPI Gradle project. It compiles the external adapter, publishes its `TestRuntimeProvider` service descriptor, compiles one Java 8 TestKit spec, and runs two cases. Each case opens and closes distinct client/server process trees, observes official login and chunk readiness, advances exactly one gated client tick, validates finite player state, and seals a nonempty WLPR capture. The complete isolated qualification is `java tools/harness/Gate.java --milestone m620-stationapi-testkit-driver`.
 
 Expected signal: `provider=stationapi-b1.7.3,discovery=spi,sessions=2,testkit=2-pass,ticks=2,isolation=fresh-client+server,profiler=2-sealed-wlpr`.
 

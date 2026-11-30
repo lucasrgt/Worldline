@@ -118,6 +118,10 @@ final class SmokeStatementBudget {
             }
         }
         int helpers = 0;
+        if (!Files.isDirectory(shared)) {
+            require(declared.isEmpty(), "shared helpers are declared but smokes/shared is missing");
+            return;
+        }
         try (Stream<Path> families = Files.list(shared)) {
             for (Path family : families.filter(Files::isDirectory).toList()) {
                 String name = family.getFileName().toString();

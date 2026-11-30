@@ -34,7 +34,6 @@ final class MilestoneContract {
                     "expected.signal must be frozen");
         }
         validateMappingHashes();
-        AeroSceneBudget.validateDescriptor(root, descriptor);
         validateAtlas(build.resolve("classes/api"));
         validateCompiledAtlas();
         validateTestKit(build.resolve("classes/api"), build.resolve("classes/testmodel"),
@@ -52,7 +51,6 @@ final class MilestoneContract {
         if (descriptor.getProperty("qualification.schema") != null)
             require(output.contains(value("expected.signal")),
                     "runtime log does not contain the frozen semantic signal");
-        AeroSceneBudget.validateEvidence(root, descriptor, output);
     }
 
     boolean officialRuntime() {

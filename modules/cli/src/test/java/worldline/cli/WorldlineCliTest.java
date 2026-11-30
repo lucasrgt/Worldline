@@ -214,13 +214,12 @@ public final class WorldlineCliTest {
                     new PrintStream(output), new PrintStream(error));
             require(status == 0 && output.toString().contains("b173-client=driver")
                     && output.toString().contains("b173-server=driver")
-                    && output.toString().contains("stationapi=driver")
-                    && output.toString().contains("aero-model-lib=extension"),
+                    && output.toString().contains("stationapi=driver"),
                     "CLI semantics adapter failed");
             output.reset(); error.reset();
             status = WorldlineCli.run(new String[] {"semantics", "adapter", "check", "."},
                     new PrintStream(output), new PrintStream(error));
-            require(status == 0 && output.toString().contains("aero-model-lib=extension"),
+            require(status == 0 && output.toString().contains("stationapi=driver"),
                     "CLI semantics adapter check failed");
             output.reset(); error.reset();
             status = WorldlineCli.run(new String[] {"atlas", "status"},
@@ -286,7 +285,7 @@ public final class WorldlineCliTest {
                     "CLI atlas gaps failed");
             output.reset(); error.reset();
             status = WorldlineCli.run(new String[] {"atlas", "evidence",
-                    "atlas.experiment.m80-natural-membership-rebuild"},
+                    "atlas.experiment.m630-server-acl-matrix"},
                     new PrintStream(output), new PrintStream(error));
             require(status == 0 && output.toString().contains("expected.signature="),
                     "CLI atlas evidence failed");
@@ -306,7 +305,7 @@ public final class WorldlineCliTest {
             status = WorldlineCli.run(new String[] {"atlas", "changed", "--since", "M70"},
                     new PrintStream(output), new PrintStream(error));
             require(status == 0 && output.toString().contains("WORLDLINE_ATLAS_CHANGED=PASS")
-                    && output.toString().contains("m80-natural-membership-rebuild"),
+                    && output.toString().contains("m630-server-acl-matrix"),
                     "CLI atlas changed failed");
             output.reset(); error.reset();
             status = WorldlineCli.run(new String[] {"behaviors", "list"},
@@ -317,9 +316,9 @@ public final class WorldlineCliTest {
                     "CLI behavior catalog failed");
             output.reset(); error.reset();
             status = WorldlineCli.run(new String[] {"atlas", "show",
-                    "atlas.hypothesis.aero-historical-spike"}, new PrintStream(output),
+                    "atlas.hypothesis.the-end"}, new PrintStream(output),
                     new PrintStream(error));
-            require(status == 0 && output.toString().contains("NON_CLAIM"),
+            require(status == 0 && output.toString().contains("REJECTED"),
                     "CLI atlas hypothesis failed");
             output.reset(); error.reset();
             status = WorldlineCli.run(new String[] {"atlas", "show", "atlas.role.NOT_A_ROLE"},

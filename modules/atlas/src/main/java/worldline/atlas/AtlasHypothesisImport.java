@@ -10,7 +10,6 @@ final class AtlasHypothesisImport {
 
     static List<AtlasRecord> load() {
         List<AtlasRecord> records = new ArrayList<AtlasRecord>();
-        records.addAll(AtlasAeroHypotheses.load());
         records.addAll(AtlasScopeHypotheses.load());
         records.addAll(AtlasClusterHypotheses.load());
         return Collections.unmodifiableList(records);

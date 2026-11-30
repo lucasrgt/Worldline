@@ -50,9 +50,6 @@ final class PortableAdapterCheck {
         atlas.addAll(javaFiles(root.resolve("adapters/b173-server/src/atlas/java")));
         compile(atlas, adapters.resolve("b173-server-analysis"),
                 List.of(classes.resolve("api"), classes.resolve("analysis")));
-        compile(javaFiles(root.resolve("adapters/aero-model-lib/src/main/java")),
-                adapters.resolve("aero-model-lib"),
-                List.of(classes.resolve("analysis"), classes.resolve("trace")));
         compile(legacySources(), adapters.resolve("modloader-forge-java8"), List.of(), "8");
         compile(javaFiles(root.resolve("adapters/modloader-forge/src/main/java")),
                 adapters.resolve("modloader-forge-testkit"), List.of(classes.resolve("api"),

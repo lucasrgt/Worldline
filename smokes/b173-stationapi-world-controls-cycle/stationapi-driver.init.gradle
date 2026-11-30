@@ -2,7 +2,7 @@ import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 gradle.projectsEvaluated {
-    if (gradle.rootProject.name != 'aero-bare-stapi') return
+    if (gradle.rootProject.name != 'worldline-stationapi-probe') return
     def project = gradle.rootProject
     def smoke = new File(project.property('worldlineDriverRoot').toString()).canonicalFile
     def minecraft = project.configurations.minecraft.dependencies as List

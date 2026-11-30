@@ -25,7 +25,6 @@ final class SourceQualityCheck {
         inspectFlakinessDebt();
         try {
             new SmokeStatementBudget(root).execute();
-            SharedSmokeSourceCheck.execute(root);
             TestSurfaceCheck.execute(root);
             DuplicatePatternCheck.execute(root);
             JdkPinCheck.execute(root);

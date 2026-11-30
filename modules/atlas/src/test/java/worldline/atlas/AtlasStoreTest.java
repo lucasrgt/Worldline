@@ -32,21 +32,17 @@ public final class AtlasStoreTest {
                 "behavior scenarios");
         require(first.kind(AtlasKind.CLAIM).size() == 1320, "functional census denominator");
         require(first.kind(AtlasKind.EXPERIMENT).size() >= 90, "experiments");
-        require(first.kind(AtlasKind.HYPOTHESIS).size() >= 40, "hypotheses");
+        require(first.kind(AtlasKind.HYPOTHESIS).size() >= 30, "hypotheses");
         require(first.kind(AtlasKind.FIELD).size() >= 20, "trace fields");
         require(first.kind(AtlasKind.MAPPING_SET).size() == 2, "mapping sets");
         require(first.kind(AtlasKind.API).size() == 2, "modding APIs");
-        require(AtlasStatus.REJECTED.equals(
-                first.get("atlas.hypothesis.aero-fixed-two-rebuild").status()), "M15 rejected");
-        require(AtlasStatus.UNKNOWN.equals(
-                first.get("atlas.hypothesis.aero-historical-spike").status()), "spike non-claim");
         require(AtlasStatus.REJECTED.equals(first.get("atlas.hypothesis.the-end").status()),
                 "out of version");
         require("ENTITY_POS_Y".equals(first.get("atlas.field.y").subject()), "trace field y");
         String graph = AtlasGraph.render(first, "atlas.role.CLIENT_TICK_ROOT");
         require(graph.contains("READS atlas.boundary.INPUT")
                 && graph.contains("DEPENDS_ON atlas.boundary.CLOCK"), "catalog graph");
-        require(AtlasDelta.since(first, "M70").contains("atlas.experiment.m80-natural-membership-rebuild"),
+        require(AtlasDelta.since(first, "M70").contains("atlas.experiment.m630-server-acl-matrix"),
                 "changed since M70");
         require(first.canonical().startsWith(AtlasSchema.STORE), "export header");
         AtlasRecord tick = first.get("atlas.role.CLIENT_TICK_ROOT");
@@ -54,12 +50,6 @@ public final class AtlasStoreTest {
         require(tick.subject().contains("runTick"), "tick subject");
         AtlasRecord invariant = first.get("atlas.invariant.item-conservation");
         require(AtlasStatus.VERIFIED.equals(invariant.status()), "item conservation");
-        AtlasRecord experiment = first.get("atlas.experiment.m80-natural-membership-rebuild");
-        require(AtlasStatus.OBSERVATIONAL.equals(experiment.status()), "m80 status");
-        require(AtlasSchema.WORLDLINE.equals(experiment.artifact()), "m80 composed artifact");
-        require(experiment.evidence().contains(
-                "expected.signature=3df82b51703daacc031e1f745f86fc7af6678d2da74901eb6c00183915e8a77a"),
-                "m80 signature");
         require(first.get("atlas.experiment.symbols-map.controlled-client-tick").evidence().size() == 1,
                 "symbols.map hash");
         require(AtlasSchema.SERVER.equals(first.get("atlas.experiment.m469-void-death-set")

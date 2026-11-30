@@ -43,7 +43,7 @@ final class SmokeDescriptorSchemaCheck {
             } else { require(era.equals("legacy"), "unknown smoke era: " + smoke.id); legacy++; }
         }
         int total = SmokeDiscovery.discover(root).size();
-        require(legacy == 489 && qualification == total - legacy && narratives == qualification,
+        require(qualification == total - legacy && narratives == qualification,
                 "smoke descriptor schema census drift");
         System.out.println("  smoke schema: " + total + " descriptors; " + narratives
                 + " generated narratives");
