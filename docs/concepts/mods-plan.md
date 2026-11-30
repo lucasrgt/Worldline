@@ -74,8 +74,9 @@ ones, so recording mods on those loaders needs a twin that speaks their namespac
 - **Ornithe twin.** The official JAR remapped with OrnitheMC's Calamus intermediary gen2 (pinned in
   `mappings/b1.7.3/calamus-intermediary-gen2.properties`) and launched on the Ornithe loader with no
   mods. Its loader-neutral evidence must equal the vanilla evidence.
-- **Babric twin.** The same for Babric. If Babric runs on Calamus gen2 too, both share one remapped
-  twin and differ only in the loader; confirm before building a second mapping path.
+- **Babric twin.** The same for Babric, whose runtime intermediary is biny (`b1.7.3+e1fe071`, as
+  pinned by the StationAPI probe build), not Calamus. The two loaders therefore need two remapped
+  twins, one per namespace.
 
 The pair supports a port comparison: one StationAPI mod set recorded as `babric+stationapi` and as
 `ornithe+stationapi` must produce identical traces, and any difference names the tick and field the
