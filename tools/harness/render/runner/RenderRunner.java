@@ -56,10 +56,16 @@ public final class RenderRunner {
       String world = readKey(scene, "world", "overworld");
       String graphics = readKey(scene, "graphics", "fancy");
       String time = readKey(scene, "time", "1000");
-      String weather = readKey(scene, "weather", "clear");
-      String screen = readKey(scene, "screen", "none");
-      System.out.printf("  %-22s world=%-9s graphics=%-5s time=%-5s weather=%-5s screen=%s%n",
-          name, world, graphics, time, weather, screen);
+      String seq = readKey(scene, "sequence", "");
+      if (seq.isEmpty()) {
+        String weather = readKey(scene, "weather", "clear");
+        String screen = readKey(scene, "screen", "none");
+        System.out.printf("  %-24s world=%-9s graphics=%-5s time=%-5s weather=%-5s screen=%s%n",
+            name, world, graphics, time, weather, screen);
+      } else {
+        System.out.printf("  %-24s world=%-9s graphics=%-5s time=%-5s sequence=(%s)%n",
+            name, world, graphics, time, seq);
+      }
     }
   }
 
@@ -69,13 +75,19 @@ public final class RenderRunner {
     Path dumpDir = workDir.resolve("dump");
     Files.createDirectories(dumpDir);
     RenderProcess.runTwin(root, build, true, outDir, dumpDir, scenes, "official-dump");
-    System.out.println("Dumped " + scenes.size() + " scene PNG(s) under " + dumpDir);
+    System.out.println("Dumped " + scenes.size() + " scene(s) under " + dumpDir);
     for (Path scene : scenes) {
       String name = sceneName(scene);
       String ev = Files.readString(outDir.resolve(name + ".evidence"), StandardCharsets.UTF_8);
-      System.out.println("  " + name + " rgba=" + field(ev, "rgba_sha256 ")
-          + " non_black=" + field(ev, "non_black_pixels ")
-          + " png=" + dumpDir.resolve(name + ".png"));
+      if (isSequenceEvidence(ev)) {
+        System.out.println("  " + name + " " + field(ev, "sequence ")
+            + " " + field(ev, "motion_summary ")
+            + " dir=" + dumpDir.resolve(name));
+      } else {
+        System.out.println("  " + name + " rgba=" + field(ev, "rgba_sha256 ")
+            + " non_black=" + field(ev, "non_black_pixels ")
+            + " png=" + dumpDir.resolve(name + ".png"));
+      }
     }
   }
 
@@ -94,6 +106,7 @@ public final class RenderRunner {
       Files.createDirectories(evidenceDir);
     }
     String headerPrinted = null;
+    int totalFrames = 0;
     for (Path scene : scenes) {
       String name = sceneName(scene);
       String eOff1 = readEvidence(off1, name);
@@ -103,10 +116,8 @@ public final class RenderRunner {
       requireEqual(name, "official-1", eOff1, "official-2", eOff2);
       requireEqual(name, "official-1", eOff1, "mapped-1", eMap1);
       requireEqual(name, "official-1", eOff1, "mapped-2", eMap2);
-      int nonBlack = Integer.parseInt(field(eOff1, "non_black_pixels "));
-      if (nonBlack <= 0) {
-        throw new IllegalStateException("scene " + name + " rendered completely black");
-      }
+      int frameCount = validateEvidence(name, eOff1);
+      totalFrames += frameCount;
       if (headerPrinted == null) {
         headerPrinted = field(eOff1, "gl_vendor ") + " | " + field(eOff1, "gl_renderer ")
             + " | " + field(eOff1, "gl_version ");
@@ -116,20 +127,59 @@ public final class RenderRunner {
       Path frozen = evidenceDir.resolve(name + ".evidence");
       if (freeze) {
         Files.writeString(frozen, eOff1, StandardCharsets.UTF_8);
-        System.out.println("FROZEN  " + name + "  4/4 MATCH  rgba=" + field(eOff1, "rgba_sha256 ")
-            + "  non_black=" + nonBlack);
+        System.out.println(formatRow("FROZEN ", name, eOff1));
       } else {
         if (!Files.isRegularFile(frozen)) {
           throw new IllegalStateException("missing frozen evidence: " + frozen);
         }
         String expected = Files.readString(frozen, StandardCharsets.UTF_8);
         requireEqual(name, "frozen", expected, "live-4x", eOff1);
-        System.out.println("PASS    " + name + "  4/4 MATCH  rgba=" + field(eOff1, "rgba_sha256 ")
-            + "  non_black=" + nonBlack);
+        System.out.println(formatRow("PASS   ", name, eOff1));
       }
     }
     System.out.println((freeze ? "FROZE " : "VERIFIED ") + scenes.size()
-        + " scene(s): official#1 == official#2 == mapped#1 == mapped#2 (4/4 MATCH)");
+        + " scene(s), " + totalFrames
+        + " frame(s): official#1 == official#2 == mapped#1 == mapped#2 (4/4 MATCH)");
+  }
+
+  private static int validateEvidence(String name, String ev) {
+    if (!isSequenceEvidence(ev)) {
+      int nonBlack = Integer.parseInt(field(ev, "non_black_pixels "));
+      if (nonBlack <= 0) {
+        throw new IllegalStateException("scene " + name + " rendered completely black");
+      }
+      return 1;
+    }
+    int frames = 0;
+    for (String line : ev.split("\n")) {
+      if (line.startsWith("frame ")) {
+        frames++;
+        if (line.contains("non_black_pixels=0 ")) {
+          throw new IllegalStateException("sequence " + name + " had a black frame");
+        }
+      }
+    }
+    if (frames <= 0) {
+      throw new IllegalStateException("sequence " + name + " recorded zero frames");
+    }
+    String motion = field(ev, "motion_summary ");
+    if (motion.startsWith("active_pairs=0/")) {
+      throw new IllegalStateException("sequence " + name + " had zero motion across all frames");
+    }
+    return frames;
+  }
+
+  private static String formatRow(String tag, String name, String ev) {
+    if (isSequenceEvidence(ev)) {
+      return tag + " " + name + "  4/4 MATCH  " + field(ev, "sequence ")
+          + "  " + field(ev, "motion_summary ") + "  seq=" + field(ev, "sequence_sha256 ");
+    }
+    return tag + " " + name + "  4/4 MATCH  rgba=" + field(ev, "rgba_sha256 ")
+        + "  non_black=" + field(ev, "non_black_pixels ");
+  }
+
+  private static boolean isSequenceEvidence(String ev) {
+    return ev.startsWith("render-evidence 2\n");
   }
 
   private List<Path> discoverScenes(String filter) throws IOException {
@@ -166,8 +216,9 @@ public final class RenderRunner {
   private static void requireEqual(
       String scene, String labelA, String textA, String labelB, String textB) {
     if (!textA.equals(textB)) {
+      String key = isSequenceEvidence(textA) ? "sequence_sha256 " : "rgba_sha256 ";
       throw new IllegalStateException("MISMATCH in scene " + scene + " (" + labelA + " != "
-          + labelB + "): " + field(textA, "rgba_sha256 ") + " vs " + field(textB, "rgba_sha256 "));
+          + labelB + "): " + field(textA, key) + " vs " + field(textB, key));
     }
   }
 

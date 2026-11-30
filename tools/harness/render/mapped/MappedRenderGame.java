@@ -1,5 +1,6 @@
 import java.io.File;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.src.Block;
@@ -59,6 +60,7 @@ final class MappedRenderGame implements RenderGame {
 
   Minecraft mc;
   World world;
+  List<Entity> tracked = List.of();
 
   @Override
   public Map<String, String> randomRoles() {
@@ -134,7 +136,7 @@ final class MappedRenderGame implements RenderGame {
 
   @Override
   public void spawnEntities(RenderScene scene) {
-    MappedRenderEntities.spawnAll(world, scene);
+    tracked = MappedRenderEntities.spawnAll(world, scene);
   }
 
   @Override
@@ -155,6 +157,12 @@ final class MappedRenderGame implements RenderGame {
 
   @Override
   public void renderFrame(RenderScene scene) {
+    prepareRender(scene);
+    mc.entityRenderer.updateCameraAndRender(scene.partialTicks);
+  }
+
+  @Override
+  public void prepareRender(RenderScene scene) {
     if (world != null) {
       Block.leaves.setGraphicsLevel(scene.fancy);
       mc.renderGlobal.changeWorld(world);
@@ -174,7 +182,38 @@ final class MappedRenderGame implements RenderGame {
     } else {
       mc.renderEngine.updateDynamicTextures();
     }
-    mc.entityRenderer.updateCameraAndRender(scene.partialTicks);
+  }
+
+  @Override
+  public void applyEvent(RenderScene scene, RenderScene.EventOp event) {
+    MappedRenderEvents.apply(mc, world, tracked, event);
+  }
+
+  @Override
+  public void advanceTick(RenderScene scene) {
+    RenderClock.advanceTick();
+    if (world == null) {
+      mc.renderEngine.updateDynamicTextures();
+      return;
+    }
+    mc.renderEngine.updateDynamicTextures();
+    mc.entityRenderer.updateRenderer();
+    mc.renderGlobal.updateClouds();
+    world.updateEntities();
+    if (mc.thePlayer != null && mc.thePlayer.hurtTime > 0) {
+      mc.thePlayer.hurtTime--;
+    }
+    world.setAllowedMobSpawns(false, false);
+    world.tick();
+    mc.effectRenderer.updateEffects();
+    while (!mc.renderGlobal.updateRenderers(mc.renderViewEntity, false)) {
+      // Rebuild any chunks dirtied during the tick deterministically.
+    }
+  }
+
+  @Override
+  public void renderPartial(float partialTicks) {
+    mc.entityRenderer.updateCameraAndRender(partialTicks);
   }
 
   @Override

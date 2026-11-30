@@ -98,7 +98,7 @@ public final class RenderStats {
     return HexDigest.sha256Hex(evidence.getBytes(StandardCharsets.UTF_8));
   }
 
-  private static int[][] lumaGrid(byte[] raw, int width, int height) {
+  static int[][] lumaGrid(byte[] raw, int width, int height) {
     int[][] grid = new int[GRID_H][GRID_W];
     for (int gy = 0; gy < GRID_H; gy++) {
       int y0 = gy * height / GRID_H;
@@ -126,7 +126,7 @@ public final class RenderStats {
     return grid;
   }
 
-  private static void appendHist(StringBuilder out, String label, int[] bins) {
+  static void appendHist(StringBuilder out, String label, int[] bins) {
     out.append(label);
     for (int count : bins) {
       out.append(' ').append(count);
@@ -134,7 +134,7 @@ public final class RenderStats {
     out.append('\n');
   }
 
-  private static int countLines(StringBuilder text) {
+  static int countLines(StringBuilder text) {
     int lines = 0;
     for (int i = 0; i < text.length(); i++) {
       if (text.charAt(i) == '\n') {

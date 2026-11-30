@@ -38,6 +38,16 @@ public final class RenderReflect {
     }
   }
 
+  public static void setInt(Object target, Class<?> owner, String name, int value) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      field.setInt(target, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot write int " + owner.getName() + "." + name, error);
+    }
+  }
+
   public static Object get(Object target, Class<?> owner, String name) {
     try {
       Field field = owner.getDeclaredField(name);
@@ -45,6 +55,14 @@ public final class RenderReflect {
       return field.get(target);
     } catch (ReflectiveOperationException error) {
       throw new IllegalStateException("cannot read " + owner.getName() + "." + name, error);
+    }
+  }
+
+  public static void addToList(Object list, Object element) {
+    try {
+      java.util.List.class.getMethod("add", Object.class).invoke(list, element);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot add to raw List", error);
     }
   }
 }

@@ -1,7 +1,10 @@
 import java.util.ArrayList;
 import java.util.List;
 
-/** Parsed {@code render-scene 1} specification shared identically by both client twins. */
+/**
+ * Parsed {@code render-scene 1} (still) or {@code render-scene 2} (animation sequence)
+ * specification shared identically by both client twins.
+ */
 public final class RenderScene {
   public record FillOp(int x1, int y1, int z1, int x2, int y2, int z2, int blockId, int meta) {}
   public record BlockOp(int x, int y, int z, int blockId, int meta) {}
@@ -9,12 +12,16 @@ public final class RenderScene {
   public record SpawnerOp(int x, int y, int z, String mobId) {}
   public record SlotItem(int slot, int itemId, int count, int damage) {}
   public record MobOp(String type, double x, double y, double z, float yaw, String extra) {}
+  public record OtherPlayerOp(
+      String username, double x, double y, double z, float yaw, int heldId) {}
+  public record EventOp(int tick, String action, String[] args) {}
   public record DropOp(int itemId, int count, int damage, double x, double y, double z) {}
   public record MinecartOp(int type, double x, double y, double z, float yaw) {}
   public record BoatOp(double x, double y, double z, float yaw) {}
   public record ArrowOp(double x, double y, double z, float yaw, float pitch) {}
   public record PaintingOp(String title, int x, int y, int z, int direction) {}
 
+  public int formatVersion = 1;
   public String name = "";
   public String worldMode = "overworld";
   public long seed = 17320110707L;
@@ -41,6 +48,10 @@ public final class RenderScene {
   public int furnaceBurn = 0;
   public int furnaceCurrentBurn = 0;
   public int furnaceCook = 0;
+  public boolean playerInWorld = false;
+  public int seqTicks = 0;
+  public int seqStep = 1;
+  public float[] seqPartials = new float[] {0.0F};
 
   public final List<SlotItem> hotbar = new ArrayList<>();
   public final List<SlotItem> inventory = new ArrayList<>();
@@ -52,6 +63,8 @@ public final class RenderScene {
   public final List<SignOp> signs = new ArrayList<>();
   public final List<SpawnerOp> spawners = new ArrayList<>();
   public final List<MobOp> mobs = new ArrayList<>();
+  public final List<OtherPlayerOp> otherPlayers = new ArrayList<>();
+  public final List<EventOp> events = new ArrayList<>();
   public final List<DropOp> drops = new ArrayList<>();
   public final List<MinecartOp> minecarts = new ArrayList<>();
   public final List<BoatOp> boats = new ArrayList<>();
@@ -60,5 +73,9 @@ public final class RenderScene {
 
   public boolean hasWorld() {
     return !"none".equals(worldMode);
+  }
+
+  public boolean isSequence() {
+    return seqTicks > 0;
   }
 }
