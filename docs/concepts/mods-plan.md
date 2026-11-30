@@ -41,19 +41,23 @@ since: 2.0
 
 ## Formats
 
-`lockstep-script 2` and `lockstep-trace 2` add `loader`, `mod`, `mod-config` and `mod-seed` header
-lines, namespaced operations, a registry snapshot, tile entities with a canonical NBT hash, entity
-NBT for mod entities, and packet lines with `.wire` sidecars. Version 1 stays valid for vanilla.
-Crossplay uses a separate `wire-trace 1`.
+Version 2 went to socketless players, so mods use `lockstep-script 3` and `lockstep-trace 3`:
+`loader`, `mod`, `mod-config` and `mod-seed` header lines, namespaced ids in inputs, a registry
+snapshot, tile entities with a canonical NBT hash, NBT hashes of mod entities, and `k` lines for
+mod packets (id, channel, length, hash). Versions 1 and 2 stay valid. The format is specified in
+[the server lockstep](../SERVER_LOCKSTEP.md#version-3-loaders-and-mods). Crossplay uses a separate
+`wire-trace 1`.
 
 A variant PIN adds `loader.N=id@sha256`, `mod.N=id@sha256` (sorted), `mod.config.sha256`,
 `build.reproducible`, coverage per mod and `claim=native-era|loader-neutral`.
 
 ## Steps
 
-1. The agent; `world-only` and `generated-inputs` hashes must not change with it on.
-2. Format version 2 and the Lazuli parser.
-3. ModLoaderMP server lockstep (loader-neutral), then a ModLoader probe mod.
+1. The agent; `world-only` and `generated-inputs` hashes must not change with it on. Done: all
+   nine vanilla hashes are unchanged.
+2. Format version 3 (done) and the Lazuli parser.
+3. ModLoaderMP server lockstep (loader-neutral), then a ModLoader probe mod. Done:
+   `modloadermp` and `modloadermp+probe`.
 4. A first-party StationAPI probe mod under `mods/probes/stationapi/`; hash-pin Babric, Fabric
    loader and StationAPI in `artifacts/loaders/`; re-freeze `m620-stationapi-testkit-driver` and
    `b173-stationapi-world-controls-cycle`, which wait for it.
