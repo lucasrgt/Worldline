@@ -1,0 +1,20 @@
+package org.lwjgl.opengl;
+
+/** Offscreen DisplayMode matching fixed render oracle resolution. */
+public final class DisplayMode {
+  private final int width;
+  private final int height;
+
+  public DisplayMode(int width, int height) {
+    this.width = width;
+    this.height = height;
+  }
+
+  public int getWidth() {
+    return width;
+  }
+
+  public int getHeight() {
+    return height;
+  }
+}
