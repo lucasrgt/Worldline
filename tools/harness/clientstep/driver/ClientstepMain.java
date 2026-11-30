@@ -53,7 +53,10 @@ public final class ClientstepMain {
   private void run(byte[] bytes, Path trace, File directory) throws Exception {
     ClientstepFeel.Effects effects = ClientstepBoot.boot(mc, script, directory, sound, recorder);
     ClientstepFeel feel = script.trace >= 2 ? new ClientstepFeel(mc, sound, effects) : null;
-    try (ClientstepObserver observer = new ClientstepObserver(mc, script, trace, sound, recorder, feel)) {
+    ClientstepPerception perception = script.trace >= 4 ? new ClientstepPerception() : null;
+    sound.perception = recorder.perception = effects.perception = perception;
+    try (ClientstepObserver observer = new ClientstepObserver(mc, script, trace, sound, recorder, feel,
+        perception)) {
       observer.line("client-trace " + script.trace);
       observer.line("script " + ClientstepObserver.hex(ClientstepObserver.digest().digest(bytes)));
       observer.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
@@ -73,6 +76,8 @@ public final class ClientstepMain {
         observer.line(inputs.apply(op));
       observer.observe("setup", 0);
       for (int tick = 1; tick <= script.ticks; tick++) {
+        if (perception != null)
+          perception.tick(tick);
         ClientstepClock.advance();
         // Minecraft.run, start of every frame: the AABB and Vec3D pools are recycled
         AxisAlignedBB.clearBoundingBoxPool();

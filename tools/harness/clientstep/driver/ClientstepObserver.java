@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Writes the {@code client-trace 1}, {@code 2} or {@code 3} observation of the client after each
- * tick. Chunk and block lines come from ClientstepChunks, feel lines from ClientstepFeel and
- * per-entity animation lines from ClientstepAnim.
+ * Writes the {@code client-trace 1} to {@code 4} observation of the client after each tick. Chunk
+ * and block lines come from ClientstepChunks, feel lines from ClientstepFeel, per-entity animation
+ * lines from ClientstepAnim and perception events from ClientstepPerception.
  */
 final class ClientstepObserver implements AutoCloseable {
   private static final Object[][] SCREENS = {{GuiInventory.class, "inventory"},
@@ -28,6 +28,7 @@ final class ClientstepObserver implements AutoCloseable {
   private final ClientstepBoundaries.Sound sound;
   private final ClientstepBoundaries.Recorder recorder;
   private final ClientstepFeel feel;
+  private final ClientstepPerception perception;
   private final BufferedWriter out;
   private final ClientstepChunks chunks;
   private String inventory = "";
@@ -36,8 +37,9 @@ final class ClientstepObserver implements AutoCloseable {
 
   ClientstepObserver(net.minecraft.client.Minecraft mc, ClientstepScript script, Path trace,
       ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder,
-      ClientstepFeel feel) throws IOException {
+      ClientstepFeel feel, ClientstepPerception perception) throws IOException {
     this.mc = mc;
+    this.perception = perception;
     this.script = script;
     this.sound = sound;
     this.recorder = recorder;
@@ -79,6 +81,8 @@ final class ClientstepObserver implements AutoCloseable {
       feel.observe(this);
     if (script.trace >= 3)
       ClientstepAnim.observe(this, world, player, script.radius);
+    if (perception != null)
+      perception.observe(this);
     if (tick >= 0 && (tick % script.digestEvery == 0 || tick == script.ticks))
       chunks.digest(tick, this);
   }
@@ -164,12 +168,14 @@ final class ClientstepObserver implements AutoCloseable {
   }
 
   private void events() throws IOException {
+    // client-trace 4 gives "s" and "x" to perception events; the per-tick counts become "sc" and "ax"
+    String sounds = perception == null ? "s " : "sc ", aux = perception == null ? "x " : "ax ";
     for (Map.Entry<String, Integer> entry : sound.events.entrySet())
-      line("s " + entry.getKey() + " " + entry.getValue());
+      line(sounds + entry.getKey() + " " + entry.getValue());
     for (Map.Entry<String, Integer> entry : recorder.particles.entrySet())
       line("f " + entry.getKey() + " " + entry.getValue());
     for (Map.Entry<String, Integer> entry : recorder.aux.entrySet())
-      line("x " + entry.getKey() + " " + entry.getValue());
+      line(aux + entry.getKey() + " " + entry.getValue());
     sound.events.clear();
     recorder.particles.clear();
     recorder.aux.clear();

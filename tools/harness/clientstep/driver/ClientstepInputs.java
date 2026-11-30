@@ -135,6 +135,11 @@ final class ClientstepInputs {
         ClientstepReflect.set(mc.sndManager, SoundManager.class,
             "@f:net/minecraft/src/SoundManager:ticksBeforeMusic", int.class, Integer.parseInt(op[1]));
         return echo;
+      case "particle": // World.spawnParticle for names no vanilla Beta 1.7.3 code spawns (footstep, snowshovel)
+        world.spawnParticle(op[1], origin[0] + Double.parseDouble(op[2]), origin[1] + Double.parseDouble(op[3]),
+            origin[2] + Double.parseDouble(op[4]), Double.parseDouble(op[5]), Double.parseDouble(op[6]),
+            Double.parseDouble(op[7]));
+        return echo;
       case "egg":
         int eggs = 0;
         for (Object value : world.loadedEntityList)

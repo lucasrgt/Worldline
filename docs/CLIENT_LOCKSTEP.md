@@ -83,7 +83,8 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepFlatWorld.java` | Flat-surface `ISaveHandler`/`IChunkLoader` boundary for `world flat` |
 | `driver/ClientstepFeel.java` | `client-trace 2` feel observations and `EffectRenderer` spy |
 | `driver/ClientstepAnim.java` | `client-trace 3` per-entity animation state writer |
-| `driver/ClientstepObserver.java` | The `client-trace 1` / `client-trace 2` / `client-trace 3` writer |
+| `driver/ClientstepPerception.java` | `client-trace 4` sound, particle and note-block events with their sources |
+| `driver/ClientstepObserver.java` | The `client-trace 1` to `client-trace 4` writer |
 | `driver/ClientstepChunks.java` | Chunk, block and digest lines of the trace |
 | `driver/ClientstepRandom.java`, `ClientstepClock.java` | Seeded generators and the virtual clock |
 | `headless/org/lwjgl/**` | Worldline's LWJGL stand-ins (no natives, no window) |
@@ -124,7 +125,7 @@ It skips the display, GL state, `Keyboard/Mouse/Controllers.create`, `loadSoundS
 | `RenderEngine` | texture ids are 0, uploads and skin downloads are no-ops | `updateDynamicTextures` and every `TextureFX.onTick` still run (they draw `Math.random()`) |
 | `RenderGlobal` | `render frames`: the vanilla object from its own constructor, GL calls go to the stand-in. `render none`: allocated without its constructor, re-render marks are no-ops | `playSound`, `spawnParticle`, `func_28136_a` (aux events), `playRecord`, `obtainEntitySkin`, `updateClouds` are vanilla in both modes; `render none` keeps `Block.leaves.setGraphicsLevel(fancyGraphics)` from `loadRenderers` |
 | `LoadingScreenRenderer` | draws nothing | only draws |
-| `SoundManager` | records the names it is asked to play | vanilla never loads the sound system here, so its play methods return before touching state |
+| `SoundManager` | records the names it is asked to play (with `trace 4`, every call and its source) | vanilla never loads the sound system here, so its play methods return before touching state |
 | `StatFileWriter` | vanilla counters and achievements, no files or syncher thread | `readStat`/`hasAchievementUnlocked` are vanilla |
 | `ISaveHandler` (`world flat` only) | vanilla `SaveHandler`, except that missing surface chunks are built flat | dimension -1 is generated normally |
 
@@ -191,8 +192,8 @@ keys: `seed` (world seed), `world` (`flat` or `generated`), `render` (`frames` o
 render modes), `rand-seed`, `dist-seed`,
 `math-seed`, `entity-seed`, `container-seed`, `display-seed`, `difficulty` (0..3),
 `ticks` (1..5999), `digest-every`, `entity-radius` (blocks around the player whose entities are
-traced). Optional key: `trace` (`1`, `2` or `3`, default `1`; `trace 2` opts into `client-trace 2`
-feel observations, `trace 3` adds per-entity animation state). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
+traced). Optional key: `trace` (`1` to `4`, default `1`; `trace 2` opts into `client-trace 2`
+feel observations, `trace 3` adds per-entity animation state, `trace 4` adds perception events). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
 loaded and before tick 1. Block coordinates `x y z` are integers relative to the world spawn point
 (`World.getSpawnPoint()`, printed as `origin`).
 
@@ -223,6 +224,7 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `ambient N` | sets `World.soundCounter` (cave ambient countdown) directly |
 | `music N` | sets `SoundManager.ticksBeforeMusic` directly |
 | `egg N` | sets `EntityChicken.timeUntilNextEgg` on loaded chickens directly (initial timer is 6000..11999 ticks, above the 5999-tick script cap) |
+| `particle NAME x y z dx dy dz` | `World.spawnParticle` at doubles relative to the spawn point (for `footstep` and `snowshovel`, which no vanilla code spawns) |
 
 Attack and use target whatever `EntityRenderer.getMouseOver` finds along the player's look, so
 aiming is done with `look`/`turn` and the trace records the ray result. Riding a minecart or
@@ -365,6 +367,70 @@ are decimal ints and `0`/`1`:
   - **`EntitySquid`:** `spitch=<field_21089_a>:<field_21088_b> syaw=<field_21087_c>
     tent=<field_21083_i>:<field_21082_j>`.
   - **`EntityPig`:** `saddle=<getSaddled()>`.
+
+### Perception events (`client-trace 4`)
+
+Scripts with `trace 4` in their header emit `client-trace 4` (and append `trace=4` to `config`).
+`client-trace 4` keeps every `client-trace 3` line except two and adds perception events. Existing
+`client-trace 1`, `2` and `3` scripts and their frozen hashes are unchanged.
+
+- The per-tick counts that `client-trace 1` writes as `s NAME COUNT` and `x ID COUNT` are written
+  as `sc NAME COUNT` (sound requests) and `ax ID COUNT` (aux world events), so `s` and `x` have one
+  meaning per file. `f NAME COUNT` stays.
+- The `client-trace 2` `se` and `pf` lines are not written; `s` and `x` carry the same fields plus
+  the tick and the source or type.
+
+Perception lines come after the `a` lines, in the order the client made the calls. Floats and
+doubles are raw IEEE-754 bits in lowercase hex; `TICK` is `0` for setup.
+
+- **Sounds:** `s TICK SOURCE NAME x y z volume pitch` for every call that reaches `SoundManager`
+  (float bits; `-` for x y z of listener-relative sounds). Sources:
+  - `entity`: `World.playSoundAtEntity` is on the call stack (mob voices, steps, arrows, fuse);
+  - `world`: any other positional call (`World.playSoundEffect`, aux events, the dig and break
+    sounds `PlayerControllerSP` and `RenderGlobal` send directly, records);
+  - `ui`: `SoundManager.playSoundFX` (GUI button clicks, the portal trigger and travel sounds);
+  - `music`: a music selection by `playRandomMusicIfReady` (below).
+  Records are `stream:NAME` (`stream:13`, `stream:cat`) and a stopped stream is `stream:-`.
+  `RenderGlobal.playSound` drops sounds farther than 16 blocks (times the volume when the volume
+  is above 1) before they reach `SoundManager`; those calls are not written.
+- **Particles:** `x TICK NAME TYPE posX posY posZ motionX motionY motionZ`, one line per
+  `EntityFX` added to `EffectRenderer`, with the position and motion the constructor left (double
+  bits). `NAME` is the `RenderGlobal.spawnParticle` name, or `-` for a direct `addEffect` (rain,
+  digging, pickup). `TYPE` is the `EntityFX` class (`bubble`, `digging`, `explode`, `flame`,
+  `footstep`, `heart`, `lava`, `note`, `pickup`, `portal`, `rain`, `reddust`, `slime`, `smoke`,
+  `snowshovel`, `splash`). A `spawnParticle` request that created nothing (more than 16 blocks from
+  the camera, or an unknown name) is written with `TYPE` `-` and the requested position and motion.
+- **Note blocks:** `n TICK x y z INSTRUMENT PITCH` for every `BlockNote.playBlock` (absolute block
+  coordinates; `INSTRUMENT` is `harp`, `bd`, `snare`, `hat` or `bassattack`; `PITCH` is 0..24).
+  Both values come from the two calls vanilla makes there: the `note.INSTRUMENT` sound and the
+  `note` particle whose motionX is `PITCH / 24`.
+
+The source and the note-block test read the call stack through `StackWalker`. The markers they
+compare are `@m:` constants, so the official twin compares obfuscated names and descriptors and
+both twins write the same line. Nothing in this path changes game state or draws a random number.
+
+Music: vanilla `playRandomMusicIfReady` returns at once when the sound system is not loaded, which
+is always the case headless. As in `client-trace 2`, the driver runs the countdown of
+`ticksBeforeMusic` with the vanilla `SoundManager.rand` (seeded 0 by the rewriter) as if a music
+pool were installed and nothing were playing; when it reaches 0 the driver writes
+`s TICK music music:random - - - <musicVolume> 1.0` and the `snd music=` field shows the new delay
+(`12000 + rand.nextInt(12000)`). Which track would play, and the pause while a record or a track
+is still playing, are not observed.
+
+The `particle NAME x y z dx dy dz` input op calls `World.spawnParticle` with coordinates relative
+to the spawn point. It exists for `footstep` and `snowshovel`, which `RenderGlobal.spawnParticle`
+dispatches but no Beta 1.7.3 code spawns.
+
+#### Perception scripts
+
+| Script | What it plays |
+| --- | --- |
+| `perc-music-items` | note blocks on stone, sand, glass, planks and dirt plus a held-use harp sweep over all 25 pitches, pistons and sticky pistons, jukebox records 13 and cat with ejects, TNT lit by redstone (fuse, explosion), the pause-menu button click, the music timer, bow and arrow (shot, hit, pickup), snowball and egg throws, item pickup, eating, `footstep` and `snowshovel` through the `particle` op |
+| `perc-mobs` | pig, cow, chicken, sheep, zombie, skeleton, creeper, PigZombie, spider, wolves and a ghast idle in closed cells and then suffocate (idle, hurt, death, explode particles); chicken egg, wet wolf shake, wolf taming hearts, a tamed wolf below half health, a provoked PigZombie, an angry wolf, a ghast attack, slimes attacking the player |
+| `perc-world` | steps on ten floor materials, breaking ten materials with the right tools, a door, lever, button, pressure plate and chest, fire on netherrack, torches, redstone, a lava pool, flowing water, water meeting lava, an item in lava, a splash into deep water, rain, thunder and lightning, a Nether portal lit and travelled |
+
+Beta 1.7.3 plays no sound for opening or closing a chest and none for eating; both are in the
+scripts and their trace shows no `s` line for them.
 
 ## Determinism hazards
 
@@ -649,8 +715,11 @@ through `ClientstepBoundaries.Sound` and `ClientstepFeel.tickMusic`.
   at varying partial ticks, and so rebuilds renderers at a rate that depends on its speed.
 - Mouse look happens between ticks through `turn`.
 - No multiplayer: `WorldClient`, packets and `PlayerControllerMP` are never constructed.
-- Audio is observed as names in `client-trace 1` and full call parameters plus `ticksBeforeMusic`
-  countdown in `client-trace 2`; OpenAL is never loaded.
+- Audio is observed as names in `client-trace 1`, full call parameters plus the `ticksBeforeMusic`
+  countdown in `client-trace 2`, and with the call source in `client-trace 4`; OpenAL is never
+  loaded. What a call would sound like is not observed: the sound pools are empty headless, so the
+  file variant `SoundPool` would pick (`step.grass1`..`4`), the music track, OpenAL distance
+  attenuation and stream overlap (music waiting for a record) are outside the trace.
 - Block changes are per-tick differences; a cell changed and restored inside one tick is not
   shown.
 - `world flat` replaces only the surface generator; the Nether is generated by vanilla code.
