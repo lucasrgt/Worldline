@@ -73,7 +73,7 @@ public final class Bootstrap {
 
     private void load() throws IOException {
         try (java.io.Reader reader = Files.newBufferedReader(
-                root.resolve("toolchains/retromcp.properties"), StandardCharsets.UTF_8)) {
+                root.resolve("artifacts/toolchains/retromcp.properties"), StandardCharsets.UTF_8)) {
             config.load(reader);
         }
     }

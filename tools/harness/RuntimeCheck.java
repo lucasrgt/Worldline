@@ -35,7 +35,7 @@ public final class RuntimeCheck {
     private void execute() throws Exception {
         Properties client = load("artifacts/minecraft-b1.7.3-client.properties");
         Properties server = load("artifacts/minecraft-b1.7.3-server.properties");
-        Properties toolchain = load("toolchains/retromcp.properties");
+        Properties toolchain = load("artifacts/toolchains/retromcp.properties");
         Path clientJar = localPath(client, "local.path");
         Path serverJar = localPath(server, "local.path");
         Path checkout = localPath(toolchain, "local.path");

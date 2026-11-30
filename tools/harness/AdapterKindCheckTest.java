@@ -22,7 +22,8 @@ public final class AdapterKindCheckTest {
         Path root = Files.createTempDirectory("worldline-adapter-kind-").toAbsolutePath();
         try {
             write(root, "sample-mod", "extension");
-            Files.write(root.resolve("harness.properties"),
+            Files.createDirectories(root.resolve("docs/architecture"));
+            Files.write(root.resolve("docs/architecture/layers.properties"),
                     "adapter.extensions=sample-mod\n".getBytes(StandardCharsets.UTF_8));
             Outcome valid = run(root);
             require(valid.code == 0, "valid extension failed: " + valid.text);

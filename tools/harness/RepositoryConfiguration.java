@@ -15,7 +15,7 @@ final class RepositoryConfiguration {
     RepositoryConfiguration(Path root) { this.root = root; }
 
     void load() throws Exception {
-        try (Reader reader = Files.newBufferedReader(root.resolve("harness.properties"),
+        try (Reader reader = Files.newBufferedReader(root.resolve("docs/architecture/layers.properties"),
                 StandardCharsets.UTF_8)) { values.load(reader); }
     }
     List<String> modules() {

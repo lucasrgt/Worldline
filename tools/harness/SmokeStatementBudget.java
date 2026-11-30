@@ -18,7 +18,7 @@ final class SmokeStatementBudget {
 
     SmokeStatementBudget(Path root) throws IOException {
         this.root = root;
-        load(root.resolve("harness.properties"), config);
+        load(root.resolve("docs/architecture/layers.properties"), config);
         load(root.resolve("quality/source-policy.properties"), policy);
         load(root.resolve("quality/smoke-statement-debt.properties"), debt);
     }

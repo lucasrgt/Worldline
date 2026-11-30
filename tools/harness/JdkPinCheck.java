@@ -18,7 +18,7 @@ final class JdkPinCheck {
     static void execute(Path root) throws Exception {
         Properties pins = StrictProperties.load(root.resolve("quality/jdk-pins.properties"));
         require("1".equals(pins.getProperty("schema")), "invalid JDK pin schema");
-        Properties harness = StrictProperties.load(root.resolve("harness.properties"));
+        Properties harness = StrictProperties.load(root.resolve("docs/architecture/layers.properties"));
         Properties release = StrictProperties.load(root.resolve("release/worldline.properties"));
         require(required(pins, "product.release").equals(harness.getProperty("java.release")),
                 "harness java.release is outside the closed JDK set");

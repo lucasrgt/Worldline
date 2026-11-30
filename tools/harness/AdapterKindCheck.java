@@ -37,7 +37,7 @@ public final class AdapterKindCheck {
         Set<String> extensions = new LinkedHashSet<String>();
         scan(root.resolve("adapters"), "semantics", drivers, extensions);
         scan(root.resolve("worldline").resolve("extensions"), null, drivers, extensions);
-        Path harness = root.resolve("harness.properties");
+        Path harness = root.resolve("docs/architecture/layers.properties");
         if (Files.isRegularFile(harness)) {
             Properties fields = load(harness);
             if (fields.containsKey("adapter.drivers"))

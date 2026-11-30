@@ -119,7 +119,7 @@ public final class Replay {
 
     private List<Path> productPaths(Path classes) throws Exception {
         Properties config = new Properties();
-        try (java.io.Reader reader = Files.newBufferedReader(root.resolve("harness.properties"))) {
+        try (java.io.Reader reader = Files.newBufferedReader(root.resolve("docs/architecture/layers.properties"))) {
             config.load(reader);
         }
         Set<String> modules = new LinkedHashSet<>();
