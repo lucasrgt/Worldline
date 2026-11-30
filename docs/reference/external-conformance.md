@@ -1,3 +1,10 @@
+---
+title: External-server conformance
+description: Replaying the frozen protocol scenarios against a reimplementation of the dedicated server.
+status: stable
+since: 2.0
+---
+
 # External-server conformance
 
 Worldline's black-box server smokes freeze what the official Beta 1.7.3 dedicated server does
