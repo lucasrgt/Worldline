@@ -35,6 +35,8 @@ final class LockstepClient {
   private int movement;
   private double motionY;
   private MessageDigest received = HexDigest.sha256();
+  /** Version 3: k lines of the mod packets received this tick (LockstepModPackets); else null. */
+  java.util.List<String> modPackets;
   private int receivedCount;
 
   LockstepClient(LockstepConnection connection) {
@@ -94,6 +96,8 @@ final class LockstepClient {
     for (byte[] wire : connection.outbox) {
       received.update(wire);
       receivedCount++;
+      if (modPackets != null)
+        LockstepModPackets.record(connection.index, wire, modPackets);
       react(wire);
     }
     connection.outbox.clear();

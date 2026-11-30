@@ -11,6 +11,7 @@ final class MappedLockstepGame implements LockstepGame {
   private final MappedLockstepPlayers players = new MappedLockstepPlayers(worlds);
   private final MappedLockstepInputs inputs = new MappedLockstepInputs(worlds, players);
   private final MappedLockstepSinks sinks = new MappedLockstepSinks(worlds);
+  private final MappedLockstepRegistry registry = new MappedLockstepRegistry(worlds);
 
   @Override
   public void create(LockstepScript script, File directory) {
@@ -180,5 +181,25 @@ final class MappedLockstepGame implements LockstepGame {
   @Override
   public int blockId(Object block) {
     return sinks.blockId(block);
+  }
+
+  @Override
+  public void registry(RegistrySink sink) {
+    registry.registry(sink);
+  }
+
+  @Override
+  public void tileEntities(TileSink sink) {
+    registry.tileEntities(sink);
+  }
+
+  @Override
+  public Object entityNbt(Object entity) {
+    return registry.entityNbt(entity);
+  }
+
+  @Override
+  public LockstepNbt.Access nbt() {
+    return registry;
   }
 }

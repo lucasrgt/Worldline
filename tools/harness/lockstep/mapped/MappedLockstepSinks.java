@@ -51,7 +51,7 @@ final class MappedLockstepSinks {
       sink.entity(entity.entityId, name(entity), position,
           entity.rotationYaw, entity.rotationPitch, entity.onGround, entity.isDead,
           ((Float) LockstepSeeds.read(entity, Entity.class, "fallDistance")).floatValue(),
-          entity.fire, extra(entity), (Random) LockstepSeeds.read(entity, Entity.class, "rand"));
+          entity.fire, extra(entity), (Random) LockstepSeeds.read(entity, Entity.class, "rand"), entity);
     }
   }
 

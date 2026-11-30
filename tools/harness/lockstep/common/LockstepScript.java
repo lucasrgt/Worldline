@@ -5,14 +5,16 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Lockstep input script, version 1 or 2. Header lines are {@code key value}; input lines are
+ * Lockstep input script, version 1, 2 or 3. Header lines are {@code key value}; input lines are
  * {@code @ TICK OP ARGS...}. Input x/z are relative to the world spawn point; y is absolute or
  * {@code ~K} for World.getHeightValue(x, z) + K, resolved when the input is applied. Version 2
  * adds socketless client players, both dimensions and initial world-info keys; a version-1
- * script runs exactly as before and produces a version-1 trace.
+ * script runs exactly as before and produces a version-1 trace. Version 3 is version 2 plus the
+ * loader and mod set ({@code loader}, {@code mod}, {@code mod-config}, {@code mod-seed}) and
+ * namespaced ids in inputs.
  */
 final class LockstepScript {
-  static final String MAGIC = "lockstep-script 1", MAGIC_2 = "lockstep-script 2";
+  static final String MAGIC = "lockstep-script 1", MAGIC_2 = "lockstep-script 2", MAGIC_3 = "lockstep-script 3";
   final int version;
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
   final long netherRandSeed, netherDistSeed;
@@ -21,14 +23,20 @@ final class LockstepScript {
   /** Initial world info of both worlds, as a level.dat would carry it; null when absent. */
   final long[] time, rain, thunder;
   final double[] anchor;
-  /** Base seed of the mod Random role (LockstepRandom.createMod); null without loaders. */
+  /** Base seed of the mod Random role (LockstepRandom.createMod); null before version 3. */
   final Long modSeed;
+  /** Version 3: {@code ID SHA256} of each loader and mod (mods sorted by id), and the config hash. */
+  final List<String> loaders, mods;
+  final String modConfig;
   final String text;
   private final Map<Integer, List<String[]>> inputs = new TreeMap<>();
 
-  private LockstepScript(int version, String text, Map<String, String> header) {
+  private LockstepScript(int version, String text, Map<String, String> header, List<String> loaders,
+      List<String> mods) {
     this.version = version;
     this.text = text;
+    this.loaders = List.copyOf(loaders);
+    this.mods = List.copyOf(mods);
     seed = Long.parseLong(required(header, "seed"));
     randSeed = Long.parseLong(required(header, "rand-seed"));
     distSeed = Long.parseLong(required(header, "dist-seed"));
@@ -42,7 +50,7 @@ final class LockstepScript {
     String[] anchorValue = required(header, "anchor").split(" ");
     anchored = !anchorValue[0].equals("none");
     anchor = new double[3];
-    if (version == 2)
+    if (version >= 2)
       require(anchorValue.length == 1 && (anchorValue[0].equals("none") || anchorValue[0].equals("client")),
           "a version-2 anchor is none or client (an op client logged in through NetLoginHandler)");
     else if (anchored) {
@@ -50,7 +58,7 @@ final class LockstepScript {
       for (int index = 0; index < 3; index++)
         anchor[index] = Double.parseDouble(anchorValue[index]);
     }
-    if (version == 2) {
+    if (version >= 2) {
       netherRandSeed = Long.parseLong(required(header, "nether-rand-seed"));
       netherDistSeed = Long.parseLong(required(header, "nether-dist-seed"));
       nether = flag(header.getOrDefault("nether", "0"));
@@ -65,7 +73,16 @@ final class LockstepScript {
       nether = pvp = false;
       time = rain = thunder = null;
     }
-    modSeed = null;
+    modSeed = version == 3 ? Long.valueOf(Long.parseLong(required(header, "mod-seed"))) : null;
+    modConfig = version == 3 ? required(header, "mod-config") : null;
+    require(version == 3 || loaders.isEmpty() && mods.isEmpty(), "loader and mod lines need lockstep-script 3");
+    if (version == 3) {
+      require(!loaders.isEmpty(), "a version-3 script names its loader");
+      require(modConfig.matches("[0-9a-f]{64}"), "mod-config is a sha256");
+      for (String entry : concat(loaders, mods))
+        require(entry.matches("[a-z0-9.+-]+ [0-9a-f]{64}"), "loader and mod lines are ID SHA256: " + entry);
+      require(mods.stream().sorted().toList().equals(mods), "mod lines are sorted by id");
+    }
     require(version == 1 || preload == 196, "a version-2 script preloads 196 blocks, as initWorld does");
     require(preload >= 0 && preload <= 196, "preload must be 0..196 blocks (the server uses 196)");
     require(ticks >= 0 && digestEvery > 0, "ticks and digest-every are out of range");
@@ -78,8 +95,9 @@ final class LockstepScript {
     String[] lines = text.split("\n");
     require(lines.length > 0, "empty script");
     String magic = lines[0].trim();
-    require(magic.equals(MAGIC) || magic.equals(MAGIC_2), "missing " + MAGIC + " or " + MAGIC_2 + " header");
+    require(magic.equals(MAGIC) || magic.equals(MAGIC_2) || magic.equals(MAGIC_3), "missing lockstep-script 1, 2 or 3");
     Map<String, String> header = new TreeMap<>();
+    List<String> loaders = new ArrayList<>(), mods = new ArrayList<>();
     List<String[]> rows = new ArrayList<>();
     for (int index = 1; index < lines.length; index++) {
       String line = lines[index].trim();
@@ -91,10 +109,15 @@ final class LockstepScript {
       }
       int space = line.indexOf(' ');
       require(space > 0, "malformed header line: " + line);
+      if (line.startsWith("loader ") || line.startsWith("mod ")) { // repeatable version-3 keys
+        (line.startsWith("loader ") ? loaders : mods).add(line.substring(space + 1).trim());
+        continue;
+      }
       require(header.put(line.substring(0, space), line.substring(space + 1).trim()) == null,
           "duplicate header key: " + line);
     }
-    LockstepScript script = new LockstepScript(magic.equals(MAGIC) ? 1 : 2, text, header);
+    LockstepScript script = new LockstepScript(magic.equals(MAGIC) ? 1 : magic.equals(MAGIC_2) ? 2 : 3, text,
+        header, loaders, mods);
     for (String[] row : rows) {
       int tick = Integer.parseInt(row[0]);
       require(tick >= 1 && tick <= script.ticks, "input tick out of range: " + tick);
@@ -108,6 +131,12 @@ final class LockstepScript {
   List<String[]> inputs(int tick) {
     List<String[]> rows = inputs.get(tick);
     return rows == null ? Collections.<String[]>emptyList() : rows;
+  }
+
+  private static List<String> concat(List<String> left, List<String> right) {
+    List<String> all = new ArrayList<>(left);
+    all.addAll(right);
+    return all;
   }
 
   private static long[] longs(String value, int count) {

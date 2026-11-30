@@ -30,7 +30,7 @@ final class MappedLockstepWorlds {
 
   void create(LockstepScript script, File directory) {
     this.script = script;
-    if (script.version == 2) {
+    if (script.version >= 2) {
       createServer(script, directory);
       return;
     }
@@ -107,7 +107,7 @@ final class MappedLockstepWorlds {
   }
 
   void select(int dimension) {
-    if (script.version == 2)
+    if (script.version >= 2)
       world = server.worldMngr[dimension == 0 ? 0 : 1];
     else
       LockstepScript.require(dimension == 0, "a version-1 script has only the overworld");
@@ -151,7 +151,7 @@ final class MappedLockstepWorlds {
     server.configManager.onTick();
     for (EntityTracker tracker : server.entityTracker)
       tracker.updateTrackedEntities();
-    if (script.version == 2)
+    if (script.version >= 2)
       server.commandLineParser();
   }
 

@@ -12,6 +12,7 @@ final class OfficialLockstepGame implements LockstepGame {
   private final OfficialLockstepPlayers players = new OfficialLockstepPlayers(worlds);
   private final OfficialLockstepInputs inputs = new OfficialLockstepInputs(worlds, players);
   private final OfficialLockstepSinks sinks = new OfficialLockstepSinks(worlds);
+  private final OfficialLockstepRegistry registry = new OfficialLockstepRegistry(worlds);
 
   @Override
   public void create(LockstepScript script, File directory) {
@@ -181,5 +182,25 @@ final class OfficialLockstepGame implements LockstepGame {
   @Override
   public int blockId(Object block) {
     return sinks.blockId(block);
+  }
+
+  @Override
+  public void registry(RegistrySink sink) {
+    registry.registry(sink);
+  }
+
+  @Override
+  public void tileEntities(TileSink sink) {
+    registry.tileEntities(sink);
+  }
+
+  @Override
+  public Object entityNbt(Object entity) {
+    return registry.entityNbt(entity);
+  }
+
+  @Override
+  public LockstepNbt.Access nbt() {
+    return registry;
   }
 }

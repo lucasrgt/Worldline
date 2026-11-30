@@ -65,7 +65,7 @@ public final class LockstepRandom {
         LockstepScript.require(ordinal == 0 || ordinal == 1, "unexpected World Random site " + ordinal);
         if (ordinal == 0)
           worlds++;
-        LockstepScript.require(worlds == 0 || worlds == 1 && script.version == 2, "unexpected World " + worlds);
+        LockstepScript.require(worlds == 0 || worlds == 1 && script.version >= 2, "unexpected World " + worlds);
         if (worlds == 1)
           return ordinal == 0 ? script.netherDistSeed : script.netherRandSeed;
         return ordinal == 0 ? script.distSeed : script.randSeed;

@@ -111,6 +111,21 @@ interface LockstepGame {
 
   int blockId(Object block);
 
+  /**
+   * Version 3: every registered block (Block.blocksList), item of id 256 and up (Item.itemsList),
+   * entity (EntityList) and tile entity (TileEntity.classToNameMap), keyed by the game's own name.
+   */
+  void registry(RegistrySink sink);
+
+  /** Version 3: World.loadedTileEntityList of the selected world, each with its writeToNBT compound. */
+  void tileEntities(TileSink sink);
+
+  /** Version 3: the Entity.writeToNBT compound of an entity. */
+  Object entityNbt(Object entity);
+
+  /** The twin's NBT classes, for LockstepNbt. */
+  LockstepNbt.Access nbt();
+
   /** Server-side state of one connected player, read for the trace. */
   final class PlayerView {
     int entityId, dimension, health, slot, window, air, fire;
@@ -134,6 +149,15 @@ interface LockstepGame {
 
   interface EntitySink {
     void entity(int id, String name, double[] position, float yaw, float pitch, boolean ground,
-        boolean dead, float fall, int fire, String extra, Random rand);
+        boolean dead, float fall, int fire, String extra, Random rand, Object entity);
+  }
+
+  /** One registration: kind block, item, entity or tile; raw id (-1 for tiles); the game's key. */
+  interface RegistrySink {
+    void entry(String kind, int raw, String key, Class<?> type);
+  }
+
+  interface TileSink {
+    void tile(int x, int y, int z, String name, Object compound);
   }
 }
