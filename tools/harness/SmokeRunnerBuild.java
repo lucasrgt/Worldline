@@ -94,7 +94,7 @@ final class SmokeRunnerBuild {
     }
 
     private String digest(Path source) throws Exception {
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        MessageDigest digest = HexDigest.sha256();
         update(digest, CACHE_VERSION);
         update(digest, System.getProperty("java.version"));
         update(digest, root.relativize(source).toString().replace('\\', '/'));
