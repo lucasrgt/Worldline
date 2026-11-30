@@ -66,7 +66,7 @@ java -Xmx1g -cp .worldline/gate/classes SubsystemCensus --dump
 ## Coverage summary
 
 Snapshot verified against official Beta 1.7.3 client and server JARs: **391 items total**
-(**270 COVERED**, **51 PARTIAL**, **70 UNCOVERED**).
+(**271 COVERED**, **50 PARTIAL**, **70 UNCOVERED**).
 
 | Kind | Total | COVERED | PARTIAL | UNCOVERED | Primary evidence today |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -79,8 +79,8 @@ Snapshot verified against official Beta 1.7.3 client and server JARs: **391 item
 | `overlay` | 24 | 6 | 6 | 12 | `render/evidence/{hud-gameplay,hud-achievement-toast,terrain-*,gui-death}.evidence` |
 | `achievement-stat` | 43 | 42 | 0 | 1 | `client-trace 5` `st`, `au` and `ar` lines in `clientstep/evidence/stat-*.script`; `stat.joinMultiplayer` needs a server |
 | `client-file` | 18 | 2 | 7 | 9 | `client-trace 5` `sf`/`sfl` stats files in `clientstep/evidence/stat-*.script`; server-side save schemas in `saves/evidence/` |
-| `server-periodic` | 72 | 67 | 5 | 0 | `lockstep/evidence/coverage.tsv`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
-| **Total** | **391** | **270** | **51** | **70** | |
+| `server-periodic` | 72 | 68 | 4 | 0 | `lockstep/evidence/coverage.tsv`, `lockstep/evidence/mp-*.script`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
+| **Total** | **391** | **271** | **50** | **70** | |
 
 ### Beta 1.7.3 server audio and particle boundary
 
@@ -118,7 +118,7 @@ controls, audio, and client-only persistence.
 | 15 | `achievement:*` (all 16) + 22 scalar `stat:*` + `stat-array:field_25170_B` | `COVERED` | Client achievement prerequisite tree and stat counters in singleplayer (`client-trace 5`); `0xC8 Statistic` emission on the server side stays with the wire evidence. |
 | 16 | `periodic:entity.EntityArrow` | `PARTIAL` | 1200-tick ground despawn timer and stuck-arrow shake lifecycle on dedicated server. |
 | 17 | `periodic:entity.EntityFish` | `PARTIAL` | Fishing bobber bite window, hooked-entity pull vector, and line snap distance. |
-| 18 | `periodic:loop.thunder-lightning-strike` | `PARTIAL` | Natural `1/100000` per-chunk thunderbolt selection and biome sky check in `doRandomUpdateTicks`. |
+| 18 | `periodic:loop.thunder-lightning-strike` | `COVERED` | Natural `1/100000` per-chunk thunderbolt selection and biome sky check in `doRandomUpdateTicks` (frozen in `mp-thunder-lightning.script`). |
 | 19 | `periodic:entity.EntityChicken` | `PARTIAL` | Periodic `6000..12000`-tick natural egg-laying timer in `onLivingUpdate`. |
 | 20 | `renderer:MapItemRenderer`, `file:map-data-dat` | `UNCOVERED`/`PARTIAL` | Held map rendering from `0x83 MapData` updates, player cursors, and `idcounts.dat` persistence. |
 
