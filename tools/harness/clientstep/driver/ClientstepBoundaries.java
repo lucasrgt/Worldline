@@ -220,8 +220,10 @@ final class ClientstepBoundaries {
 
     static Stats create() {
       Stats stats = ClientstepReflect.allocate(Stats.class);
-      ClientstepReflect.set(stats, StatFileWriter.class, "@f:net/minecraft/src/StatFileWriter:field_25101_b", new HashMap<Object, Object>());
-      ClientstepReflect.set(stats, StatFileWriter.class, "@f:net/minecraft/src/StatFileWriter:field_25102_a", new HashMap<Object, Object>());
+      ClientstepReflect.set(stats, StatFileWriter.class, "@f:net/minecraft/src/StatFileWriter:field_25101_b",
+          new HashMap<Object, Object>());
+      ClientstepReflect.set(stats, StatFileWriter.class, "@f:net/minecraft/src/StatFileWriter:field_25102_a",
+          new HashMap<Object, Object>());
       return stats;
     }
 

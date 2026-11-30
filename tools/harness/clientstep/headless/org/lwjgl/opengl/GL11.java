@@ -105,7 +105,8 @@ public final class GL11 {
         x /= length;
         y /= length;
         z /= length;
-        float s = (float) Math.sin(angle * Math.PI / 180.0), c = (float) Math.cos(angle * Math.PI / 180.0), t = 1F - c;
+        float s = (float) Math.sin(angle * Math.PI / 180.0), c = (float) Math.cos(angle * Math.PI / 180.0),
+                t = 1F - c;
         float[] m = identity();
         m[0] = x * x * t + c;
         m[1] = y * x * t + z * s;
