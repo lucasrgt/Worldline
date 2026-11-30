@@ -1,0 +1,22 @@
+render-scene 2
+# Nether portal close-up over 20 ticks: TexturePortalFX frames advance once per tick.
+name anim-portal-fx
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.0 0.2 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+
+health 20
+air 300
+sequence ticks=20 step=2 partials=0.0
+hide-gui 1
+fill -1 63 2 2 67 2 49 0
+fill 0 64 2 1 66 2 90 0

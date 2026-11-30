@@ -19,11 +19,17 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
  *   <li>{@code System.currentTimeMillis()} -> {@code RenderClock.currentTimeMillis()}</li>
  *   <li>{@code System.nanoTime()} -> {@code RenderClock.nanoTime()}</li>
  *   <li>{@code new Date()} -> {@code RenderClock.newDate()}</li>
+ *   <li>{@code Runtime.maxMemory/totalMemory/freeMemory} -> fixed {@code RenderClock} values
+ *       (only the F3 HUD reads them)</li>
+ *   <li>{@code Thread.start()} in the {@code GuiConnecting} constructor (RetroMCP and official
+ *       names) -> {@code RenderDeferred.start}</li>
  * </ul>
  */
 final class RenderRewriter {
   private static final String RANDOM = "java/util/Random";
   private static final String DATE = "java/util/Date";
+  private static final java.util.Set<String> DEFERRED_STARTS =
+      java.util.Set.of("net/minecraft/src/GuiConnecting", "vx");
 
   private RenderRewriter() {
   }
@@ -34,6 +40,9 @@ final class RenderRewriter {
     int replaced = 0;
     for (MethodNode method : node.methods) {
       replaced += rewriteMethod(node.name, method);
+      if (DEFERRED_STARTS.contains(node.name) && method.name.equals("<init>")) {
+        replaced += deferStarts(method);
+      }
     }
     if (replaced == 0) {
       return bytes;
@@ -81,6 +90,16 @@ final class RenderRewriter {
         replaced++;
         continue;
       }
+      if (insn.getOpcode() == Opcodes.INVOKEVIRTUAL && insn instanceof MethodInsnNode call
+          && "java/lang/Runtime".equals(call.owner) && call.name.endsWith("Memory")
+          && "()J".equals(call.desc)) {
+        MethodInsnNode memory = new MethodInsnNode(Opcodes.INVOKESTATIC, "RenderClock",
+            call.name, "(Ljava/lang/Runtime;)J", false);
+        code.set(insn, memory);
+        insn = memory;
+        replaced++;
+        continue;
+      }
       if (insn.getOpcode() == Opcodes.INVOKESTATIC && insn instanceof MethodInsnNode call) {
         MethodInsnNode replacement = staticReplacement(call);
         if (replacement != null) {
@@ -100,6 +119,19 @@ final class RenderRewriter {
         } else {
           ready = (method.access & Opcodes.ACC_STATIC) == 0;
         }
+      }
+    }
+    return replaced;
+  }
+
+  private static int deferStarts(MethodNode method) {
+    int replaced = 0;
+    for (AbstractInsnNode insn : method.instructions.toArray()) {
+      if (insn instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKEVIRTUAL
+          && "start".equals(call.name) && "()V".equals(call.desc)) {
+        method.instructions.set(insn, new MethodInsnNode(Opcodes.INVOKESTATIC, "RenderDeferred",
+            "start", "(Ljava/lang/Thread;)V", false));
+        replaced++;
       }
     }
     return replaced;

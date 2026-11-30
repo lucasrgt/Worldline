@@ -57,7 +57,9 @@ final class OfficialRenderSupport {
     }
 
     @Override
-    public void c() {
+    public void c() { // mouseXYChange, vanilla body: the stand-in Mouse reports probe deltas only
+      this.a = org.lwjgl.input.Mouse.getDX();
+      this.b = org.lwjgl.input.Mouse.getDY();
     }
   }
 }

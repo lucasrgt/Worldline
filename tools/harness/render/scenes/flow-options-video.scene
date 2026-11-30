@@ -1,0 +1,34 @@
+render-scene 1
+# Options -> Video Settings; every video option cycled back to its start through real clicks.
+# GUI Scale ends on Large, so the final frame and the last widget dump use scale 3.
+name flow-options-video
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen options
+probe widgets
+probe click 101
+probe click 10
+probe click 10
+probe click 4
+probe click 4
+probe click 4
+probe click 4
+probe click 11
+probe click 11
+probe click 8
+probe click 8
+probe click 8
+probe click 6
+probe click 6
+probe click 5
+probe click 5
+probe click 7
+probe click 7
+probe click 12
+probe click 12
+probe click 12
+probe click 12
+probe click 12
+probe options

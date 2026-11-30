@@ -1,0 +1,11 @@
+render-scene 1
+# GuiConnecting with no handler yet: Cancel marks it cancelled and opens the title screen.
+name flow-connecting-cancel
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen connecting
+probe widgets
+probe key 1
+probe click 0

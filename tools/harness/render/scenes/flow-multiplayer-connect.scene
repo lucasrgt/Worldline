@@ -1,0 +1,21 @@
+render-scene 1
+# Title -> Multiplayer: the address field starts from lastServer ('_' read back as ':'),
+# Connect is disabled while
+# it is empty, Connect saves lastServer (':' becomes '_') and opens GuiConnecting, whose
+# connect thread (run on the main thread after the click) fails on a closed loopback port.
+name flow-multiplayer-connect
+world none
+graphics fancy
+gui-scale 2
+last-server mc_1
+probe-before home
+screen main-menu
+probe click 2
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe type 127.0.0.1:1
+probe click 0
+probe threads
+probe options

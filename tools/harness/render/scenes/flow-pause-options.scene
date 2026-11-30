@@ -1,0 +1,23 @@
+render-scene 1
+# Pause menu -> Options in a world: Difficulty stays enabled in singleplayer; Done goes back
+# to the pause menu.
+name flow-pause-options
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+health 20
+air 300
+probe-before home
+screen pause
+probe click 0
+probe click 9
+probe click 200
+probe options

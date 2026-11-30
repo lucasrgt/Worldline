@@ -1,0 +1,10 @@
+render-scene 1
+# GuiDownloadTerrain: no buttons, Escape ignored (updateScreen needs a NetClientHandler).
+name flow-download-terrain
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen download-terrain
+probe widgets
+probe key 1

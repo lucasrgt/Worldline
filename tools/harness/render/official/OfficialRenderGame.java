@@ -30,6 +30,11 @@ final class OfficialRenderGame implements RenderGame {
   }
 
   @Override
+  public Object client() {
+    return mc;
+  }
+
+  @Override
   public int entityId(Object entity) {
     return ((sn) entity).aD;
   }
@@ -119,14 +124,15 @@ final class OfficialRenderGame implements RenderGame {
 
   @Override
   public void renderFrame(RenderScene scene) {
-    if (scene.achievementToast >= 0) { // queued 1500 ms before the frame, in the middle of its 3 s
+    if (scene.achievementToast >= 0) { // queued achievementToastMs (default 1500) before the frame
       mc.u.a((ny) ep.e.get(scene.achievementToast));
-      for (int tick = 0; tick < 30; tick++) {
+      for (int tick = 0; tick < scene.achievementToastMs / 50; tick++) {
         RenderClock.advanceTick();
       }
     }
     prepareRender(scene);
     mc.t.b(scene.partialTicks);
+    runLoopFrameEnd();
     if (scene.achievementToast >= 0) { // Minecraft.run draws the toast after the frame
       mc.u.a();
     }
@@ -134,7 +140,8 @@ final class OfficialRenderGame implements RenderGame {
 
   @Override
   public void prepareRender(RenderScene scene) {
-    if (world != null) {
+    runLoopFrameStart();
+    if (world != null && mc.f == world) { // a GUI action may have closed the world
       uu.L.a(scene.fancy);
       mc.g.a(world);
       mc.j.a(world);
@@ -184,7 +191,9 @@ final class OfficialRenderGame implements RenderGame {
 
   @Override
   public void renderPartial(float partialTicks) {
+    runLoopFrameStart();
     mc.t.b(partialTicks);
+    runLoopFrameEnd();
   }
 
   @Override
@@ -227,6 +236,25 @@ final class OfficialRenderGame implements RenderGame {
     }
     if ("procedural".equals(scene.texturePack)) {
       settings.l = ProceduralTexturePack.PACK_NAME;
+    }
+  }
+
+  /** What Minecraft.run sets before every frame: the grass side overlay follows fancyGraphics. */
+  private void runLoopFrameStart() {
+    cv.a = mc.z.j;
+    GL11.glEnable(GL11.GL_TEXTURE_2D);
+  }
+
+  /** Minecraft.run draws the F3 frame-time chart after the frame (tick time 0 on the clock). */
+  private void runLoopFrameEnd() {
+    if (mc.z.B) {
+      try {
+        java.lang.reflect.Method chart = Minecraft.class.getDeclaredMethod("a", long.class);
+        chart.setAccessible(true);
+        chart.invoke(mc, 0L);
+      } catch (ReflectiveOperationException error) {
+        throw new IllegalStateException("Minecraft.displayDebugInfo failed", error);
+      }
     }
   }
 

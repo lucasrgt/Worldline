@@ -1,0 +1,8 @@
+render-scene 1
+# LoadingScreenRenderer as Minecraft.changeWorld2 drives it: title, message, then a progress bar.
+name file-loading-screen
+world none
+graphics fancy
+gui-scale 2
+screen none
+probe loading 40 Generating level|Building terrain

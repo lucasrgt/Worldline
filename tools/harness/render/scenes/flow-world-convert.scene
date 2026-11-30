@@ -1,0 +1,13 @@
+render-scene 1
+# A save with version 0 ("Must be converted!"): playing it runs SaveConverterMcRegion.convertMapFormat
+# before the load, which marks the save as McRegion (19132) in level.dat.
+name flow-world-convert
+world none
+graphics fancy
+gui-scale 2
+seed-save world-legacy 1309953600000 1048576 0 Legacy World
+probe-before home
+screen select-world
+probe slot-press 213 106
+probe click 1
+probe-after files saves

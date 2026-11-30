@@ -76,6 +76,7 @@ public final class RenderScene {
   public String recordMessage = "";
   public String statsTab = "general";
   public int achievementToast = -1;
+  public int achievementToastMs = 1500;
   public String renameFolder = "";
   public String[] editSignLines = new String[] {"Worldline", "Beta 1.7.3", "Render Oracle", ""};
   public int furnaceBurn = 0;
@@ -93,6 +94,9 @@ public final class RenderScene {
   public final List<SlotItem> craftItems = new ArrayList<>();
   public final List<SlotItem> dispenserItems = new ArrayList<>();
   public final List<String> chatMessages = new ArrayList<>();
+  public final List<String> probesBefore = new ArrayList<>();
+  public final List<String> probes = new ArrayList<>();
+  public final List<String> probesAfter = new ArrayList<>();
   public final List<SeedSaveOp> seedSaves = new ArrayList<>();
   public final List<FillOp> fills = new ArrayList<>();
   public final List<BlockOp> blocks = new ArrayList<>();
@@ -112,6 +116,13 @@ public final class RenderScene {
 
   public boolean hasWorld() {
     return !"none".equals(worldMode);
+  }
+
+  public boolean hasProbe() {
+    if (!probesBefore.isEmpty() || !probes.isEmpty() || !probesAfter.isEmpty()) {
+      return true;
+    }
+    return events.stream().anyMatch(event -> "probe".equals(event.action()));
   }
 
   public boolean isSequence() {

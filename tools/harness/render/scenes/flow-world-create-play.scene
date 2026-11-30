@@ -1,0 +1,15 @@
+render-scene 1
+# Create New World with a typed name and seed: Minecraft.startWorld generates the spawn area
+# behind the "Generating level" loading screen and the game opens in the new world. The save
+# folder is listed after the frame.
+name flow-world-create-play
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen create-world
+probe type \sAlpha
+probe key 15 9
+probe type 404
+probe click 0
+probe-after files saves

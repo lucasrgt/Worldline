@@ -1,0 +1,30 @@
+render-scene 1
+# Select world -> Create: the folder preview follows the typed name; a name whose folder
+# already exists gets '-' appended; Tab moves focus to the seed field; Cancel goes back.
+name flow-world-create
+world none
+graphics fancy
+gui-scale 2
+seed-save Worldline 1310040000000 2097152 19132 Worldline
+probe-before home
+screen select-world
+probe click 3
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe key 14
+probe type Worldline
+probe key 15 9
+probe type 404
+probe update 6

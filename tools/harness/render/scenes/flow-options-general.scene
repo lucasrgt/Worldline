@@ -1,0 +1,32 @@
+render-scene 1
+# Title screen -> Options through real button clicks; every GuiOptions value cycled:
+# difficulty (4 clicks), invert mouse (2 clicks), music, sound and sensitivity sliders. Sliders
+# do not save: options.txt keeps the last option click until Done saves the slider values.
+name flow-options-general
+world none
+graphics fancy
+gui-scale 2
+probe-before home
+screen main-menu
+probe sound-boundary
+probe widgets
+probe click 0
+probe click 9
+probe click 9
+probe click 9
+probe click 9
+probe click 2
+probe click 2
+probe slider 0 0.0
+probe slider 0 0.5
+probe slider 0 1.0
+probe slider 1 0.0
+probe slider 1 0.25
+probe slider 1 1.0
+probe slider 3 0.0
+probe slider 3 0.25
+probe slider 3 1.0
+probe slider 3 0.5
+probe options
+probe click 200
+probe options

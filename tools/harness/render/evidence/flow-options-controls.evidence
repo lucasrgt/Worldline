@@ -1,0 +1,195 @@
+render-evidence 1
+scene flow-options-controls
+scene_sha256 66fb42681e0574050322bfcb3c644b053b1065648fc0abc1c57b88d4f108d06f
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 3959d7eb6cd44427b582fa68c2fdacceeb949a0d0dc09bbb3e84d9bdc1af56b4
+non_black_pixels 401136
+channel_mean r=47.1489 g=39.3677 b=33.8355 a=255.0000
+hist_r_16 8784 187480 144704 5116 428 7160 34940 11100 0 0 4128 0 0 0 2936 3144
+hist_g_16 54116 232420 54432 5116 428 7160 34940 11100 0 0 4128 0 0 0 2936 3144
+hist_b_16 190896 144880 5192 5116 428 7160 34940 11100 0 0 4128 0 0 0 2936 3144
+hist_a_16 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 409920
+luma_grid 32 18
+26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 26 26 26 26 27 25 48 61 58 47 26 27 26 26 26 26 27 25 27 26 26 26 26 27
+26 25 26 26 25 26 25 26 25 26 26 25 26 25 29 30 29 30 25 26 25 26 26 25 26 25 26 26 26 26 25 26
+26 25 26 24 73 107 113 112 107 65 59 53 57 35 26 24 74 107 122 114 107 64 52 51 26 25 26 24 26 25 25 26
+27 25 27 26 50 70 68 69 69 47 33 33 36 28 27 26 50 70 66 69 69 46 40 28 27 25 27 26 26 27 25 26
+26 25 26 25 75 110 123 124 110 68 76 56 26 25 26 25 77 115 124 121 110 66 83 62 26 25 26 25 26 25 25 26
+26 25 26 25 49 69 68 68 69 46 25 26 26 25 26 25 50 69 68 68 69 45 25 26 26 25 26 25 26 25 25 26
+26 25 26 26 73 117 120 121 114 67 60 60 26 25 26 26 75 111 121 120 108 65 68 75 32 25 26 26 25 26 25 26
+27 25 26 26 53 75 77 80 74 49 31 26 27 25 26 26 54 73 77 77 73 48 30 26 28 26 26 26 26 26 26 27
+26 24 26 26 63 96 98 101 92 58 63 62 26 24 26 26 65 91 96 98 91 57 64 66 69 54 26 26 25 26 25 26
+26 25 26 25 62 94 95 100 91 56 43 37 26 25 26 25 63 88 92 91 88 55 42 43 40 39 29 25 26 25 25 27
+26 25 26 26 53 75 75 77 73 49 47 45 26 25 26 26 54 73 74 75 73 48 45 64 48 48 33 26 26 26 26 26
+26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 26 26 26 26 27 25 27 26 26 26 26 27 26 26 26 26 27 25 27 26 26 26 26 27
+26 25 26 26 25 26 25 26 25 26 26 25 26 25 26 26 26 26 25 26 25 26 26 25 26 25 26 26 26 26 25 26
+26 25 26 24 26 25 25 26 37 54 55 54 55 54 55 53 55 54 54 55 54 55 55 36 26 25 26 24 26 25 25 26
+27 25 27 26 26 27 25 26 65 108 108 108 108 108 109 120 117 108 108 108 108 107 108 56 27 25 27 26 26 27 25 26
+26 25 26 25 26 25 25 26 25 26 26 25 27 25 27 25 26 26 26 27 25 26 26 25 26 25 26 25 26 25 25 26
+probe home
+probe click 100
+gui click 100 at=213,182 from=GuiOptions to=GuiControls
+gui screen GuiControls w=427 h=240
+gui button 0 GuiSmallButton x=58 y=40 w=70 h=20 enabled=1 visible=1 label="W"
+gui button 1 GuiSmallButton x=218 y=40 w=70 h=20 enabled=1 visible=1 label="A"
+gui button 2 GuiSmallButton x=58 y=64 w=70 h=20 enabled=1 visible=1 label="S"
+gui button 3 GuiSmallButton x=218 y=64 w=70 h=20 enabled=1 visible=1 label="D"
+gui button 4 GuiSmallButton x=58 y=88 w=70 h=20 enabled=1 visible=1 label="SPACE"
+gui button 5 GuiSmallButton x=218 y=88 w=70 h=20 enabled=1 visible=1 label="LSHIFT"
+gui button 6 GuiSmallButton x=58 y=112 w=70 h=20 enabled=1 visible=1 label="Q"
+gui button 7 GuiSmallButton x=218 y=112 w=70 h=20 enabled=1 visible=1 label="E"
+gui button 8 GuiSmallButton x=58 y=136 w=70 h=20 enabled=1 visible=1 label="T"
+gui button 9 GuiSmallButton x=218 y=136 w=70 h=20 enabled=1 visible=1 label="F"
+gui button 200 GuiButton x=113 y=208 w=200 h=20 enabled=1 visible=1 label="Done"
+gui field buttonId=-1
+gui field screenTitle="Controls"
+probe click 0
+gui click 0 at=93,50 from=GuiControls to=GuiControls
+gui button 0 GuiSmallButton x=58 y=40 w=70 h=20 enabled=1 visible=1 label="> W <"
+gui field buttonId=0
+probe key 200
+gui key 200 char=0 on=GuiControls to=GuiControls
+gui button 0 GuiSmallButton x=58 y=40 w=70 h=20 enabled=1 visible=1 label="UP"
+gui field buttonId=-1
+probe click 1
+gui click 1 at=253,50 from=GuiControls to=GuiControls
+gui button 1 GuiSmallButton x=218 y=40 w=70 h=20 enabled=1 visible=1 label="> A <"
+gui field buttonId=1
+probe key 203
+gui key 203 char=0 on=GuiControls to=GuiControls
+gui button 1 GuiSmallButton x=218 y=40 w=70 h=20 enabled=1 visible=1 label="LEFT"
+gui field buttonId=-1
+probe click 2
+gui click 2 at=93,74 from=GuiControls to=GuiControls
+gui button 2 GuiSmallButton x=58 y=64 w=70 h=20 enabled=1 visible=1 label="> S <"
+gui field buttonId=2
+probe key 208
+gui key 208 char=0 on=GuiControls to=GuiControls
+gui button 2 GuiSmallButton x=58 y=64 w=70 h=20 enabled=1 visible=1 label="DOWN"
+gui field buttonId=-1
+probe click 3
+gui click 3 at=253,74 from=GuiControls to=GuiControls
+gui button 3 GuiSmallButton x=218 y=64 w=70 h=20 enabled=1 visible=1 label="> D <"
+gui field buttonId=3
+probe key 205
+gui key 205 char=0 on=GuiControls to=GuiControls
+gui button 3 GuiSmallButton x=218 y=64 w=70 h=20 enabled=1 visible=1 label="RIGHT"
+gui field buttonId=-1
+probe click 4
+gui click 4 at=93,98 from=GuiControls to=GuiControls
+gui button 4 GuiSmallButton x=58 y=88 w=70 h=20 enabled=1 visible=1 label="> SPACE <"
+gui field buttonId=4
+probe key 29
+gui key 29 char=0 on=GuiControls to=GuiControls
+gui button 4 GuiSmallButton x=58 y=88 w=70 h=20 enabled=1 visible=1 label="LCONTROL"
+gui field buttonId=-1
+probe click 5
+gui click 5 at=253,98 from=GuiControls to=GuiControls
+gui button 5 GuiSmallButton x=218 y=88 w=70 h=20 enabled=1 visible=1 label="> LSHIFT <"
+gui field buttonId=5
+probe key 56
+gui key 56 char=0 on=GuiControls to=GuiControls
+gui button 5 GuiSmallButton x=218 y=88 w=70 h=20 enabled=1 visible=1 label="LMENU"
+gui field buttonId=-1
+probe click 6
+gui click 6 at=93,122 from=GuiControls to=GuiControls
+gui button 6 GuiSmallButton x=58 y=112 w=70 h=20 enabled=1 visible=1 label="> Q <"
+gui field buttonId=6
+probe key 1
+gui key 1 char=0 on=GuiControls to=GuiControls
+gui button 6 GuiSmallButton x=58 y=112 w=70 h=20 enabled=1 visible=1 label="ESCAPE"
+gui field buttonId=-1
+probe click 7
+gui click 7 at=253,122 from=GuiControls to=GuiControls
+gui button 7 GuiSmallButton x=218 y=112 w=70 h=20 enabled=1 visible=1 label="> E <"
+gui field buttonId=7
+probe key 15
+gui key 15 char=0 on=GuiControls to=GuiControls
+gui button 7 GuiSmallButton x=218 y=112 w=70 h=20 enabled=1 visible=1 label="TAB"
+gui field buttonId=-1
+probe click 8
+gui click 8 at=93,146 from=GuiControls to=GuiControls
+gui button 8 GuiSmallButton x=58 y=136 w=70 h=20 enabled=1 visible=1 label="> T <"
+gui field buttonId=8
+probe key 28 13
+gui key 28 char=13 on=GuiControls to=GuiControls
+gui button 8 GuiSmallButton x=58 y=136 w=70 h=20 enabled=1 visible=1 label="RETURN"
+gui field buttonId=-1
+probe click 9
+gui click 9 at=253,146 from=GuiControls to=GuiControls
+gui button 9 GuiSmallButton x=218 y=136 w=70 h=20 enabled=1 visible=1 label="> F <"
+gui field buttonId=9
+probe key 59
+gui key 59 char=0 on=GuiControls to=GuiControls
+gui button 9 GuiSmallButton x=218 y=136 w=70 h=20 enabled=1 visible=1 label="F1"
+gui field buttonId=-1
+probe click 0
+gui click 0 at=93,50 from=GuiControls to=GuiControls
+gui button 0 GuiSmallButton x=58 y=40 w=70 h=20 enabled=1 visible=1 label="> UP <"
+gui field buttonId=0
+probe options
+file options.txt size=386 sha256=e8d2f0007c2243aae1a3ad202ab331fbd826f989500399f055c14f199b52da89
+options music:0.0
+options sound:0.0
+options invertYMouse:false
+options mouseSensitivity:0.5
+options viewDistance:1
+options guiScale:2
+options bobView:false
+options anaglyph3d:false
+options advancedOpengl:false
+options fpsLimit:0
+options difficulty:2
+options fancyGraphics:true
+options ao:true
+options skin:Default
+options lastServer:
+options key_key.forward:200
+options key_key.left:203
+options key_key.back:208
+options key_key.right:205
+options key_key.jump:29
+options key_key.sneak:56
+options key_key.drop:1
+options key_key.inventory:15
+options key_key.chat:28
+options key_key.fog:59
+options 
+probe click 200
+gui click 200 at=213,218 from=GuiControls to=GuiOptions
+gui screen GuiOptions w=427 h=240
+gui button 0 GuiSlider x=58 y=40 w=150 h=20 enabled=1 visible=1 label="Music: OFF"
+gui button 1 GuiSlider x=218 y=40 w=150 h=20 enabled=1 visible=1 label="Sound: OFF"
+gui button 2 GuiSmallButton x=58 y=64 w=150 h=20 enabled=1 visible=1 label="Invert Mouse: OFF"
+gui button 3 GuiSlider x=218 y=64 w=150 h=20 enabled=1 visible=1 label="Sensitivity: 100%"
+gui button 9 GuiSmallButton x=58 y=88 w=150 h=20 enabled=1 visible=1 label="Difficulty: Normal"
+gui button 101 GuiButton x=113 y=148 w=200 h=20 enabled=1 visible=1 label="Video Settings..."
+gui button 100 GuiButton x=113 y=172 w=200 h=20 enabled=1 visible=1 label="Controls..."
+gui button 200 GuiButton x=113 y=208 w=200 h=20 enabled=1 visible=1 label="Done"
+gui field screenTitle="Options"
+probe click 100
+gui click 100 at=213,182 from=GuiOptions to=GuiControls
+gui screen GuiControls w=427 h=240
+gui button 0 GuiSmallButton x=58 y=40 w=70 h=20 enabled=1 visible=1 label="UP"
+gui button 1 GuiSmallButton x=218 y=40 w=70 h=20 enabled=1 visible=1 label="LEFT"
+gui button 2 GuiSmallButton x=58 y=64 w=70 h=20 enabled=1 visible=1 label="DOWN"
+gui button 3 GuiSmallButton x=218 y=64 w=70 h=20 enabled=1 visible=1 label="RIGHT"
+gui button 4 GuiSmallButton x=58 y=88 w=70 h=20 enabled=1 visible=1 label="LCONTROL"
+gui button 5 GuiSmallButton x=218 y=88 w=70 h=20 enabled=1 visible=1 label="LMENU"
+gui button 6 GuiSmallButton x=58 y=112 w=70 h=20 enabled=1 visible=1 label="ESCAPE"
+gui button 7 GuiSmallButton x=218 y=112 w=70 h=20 enabled=1 visible=1 label="TAB"
+gui button 8 GuiSmallButton x=58 y=136 w=70 h=20 enabled=1 visible=1 label="RETURN"
+gui button 9 GuiSmallButton x=218 y=136 w=70 h=20 enabled=1 visible=1 label="F1"
+gui button 200 GuiButton x=113 y=208 w=200 h=20 enabled=1 visible=1 label="Done"
+gui field buttonId=-1
+gui field screenTitle="Controls"
+end 195

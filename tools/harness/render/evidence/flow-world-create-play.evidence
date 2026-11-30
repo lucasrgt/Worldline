@@ -1,0 +1,67 @@
+render-evidence 1
+scene flow-world-create-play
+scene_sha256 ff96cb07164fedfcb8c117950690a8c7cc9444c647d8fbff45d14413f1d5c520
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 60ccdfc24862b0ad9d6c585913a1ced5f56a62dbfc53be408363edd09f0bd73f
+non_black_pixels 361488
+channel_mean r=70.3594 g=66.5895 b=57.9733 a=8.6793
+hist_r_16 84993 37965 56248 59905 35877 23543 16313 19150 15706 13948 7375 8560 11528 12379 4139 2291
+hist_g_16 86344 45228 61402 56050 34683 21424 17024 18127 16054 11372 7364 10005 13530 8975 1529 809
+hist_b_16 83722 63797 57043 37770 37874 38518 34172 19236 12433 16102 6272 1681 587 499 60 154
+hist_a_16 391604 0 0 0 0 0 0 84 9216 0 0 0 84 0 0 8932
+luma_grid 32 18
+19 23 28 32 36 39 43 41 37 30 33 51 60 62 63 64 64 62 60 58 55 52 49 46 42 39 35 31 27 24 20 16
+15 27 31 31 35 38 44 41 29 30 32 40 61 63 68 71 70 68 66 62 56 53 53 50 45 38 42 37 30 26 22 19
+6 8 20 16 10 13 17 36 32 25 29 33 40 44 64 74 73 71 68 55 37 43 54 50 46 45 50 42 34 28 20 18
+16 21 27 38 35 32 12 11 13 16 24 23 28 31 41 51 72 70 67 31 31 54 51 47 45 50 55 43 38 38 32 29
+10 8 13 19 12 9 8 9 19 14 11 13 44 49 44 47 67 44 45 54 52 48 44 41 42 52 55 32 43 52 49 43
+6 8 8 7 8 9 5 6 11 14 14 29 19 21 28 29 55 39 12 37 41 39 36 32 34 52 55 39 28 21 16 21
+0 0 0 0 0 0 1 1 1 2 4 9 5 5 7 12 19 14 7 3 28 60 59 32 14 47 63 53 43 32 21 29
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 17 68 72 71 71 75 82 62 52 42 32 34
+0 0 0 0 0 31 41 44 54 52 45 6 0 0 0 3 3 0 0 0 12 57 70 67 78 77 83 69 48 37 29 29
+20 20 16 13 11 40 53 53 59 60 57 10 0 0 0 10 10 0 0 7 17 57 81 77 80 80 82 73 53 35 31 32
+130 140 150 160 157 148 141 137 122 125 130 127 80 54 53 54 54 28 0 36 49 47 77 74 91 88 81 72 47 30 28 26
+124 134 144 159 165 172 180 188 194 195 202 205 207 207 202 210 207 194 162 168 168 164 169 161 161 157 146 135 116 87 60 39
+89 102 107 113 126 127 138 139 141 145 137 138 128 182 206 207 206 202 199 199 202 198 193 185 177 174 169 160 150 138 125 114
+75 82 88 92 104 110 113 116 117 121 117 110 157 190 200 198 196 195 199 186 187 186 187 178 171 164 158 146 139 132 122 109
+59 67 73 77 84 90 95 100 99 99 96 91 131 146 137 140 144 151 139 140 129 139 127 125 124 125 110 106 91 90 75 66
+45 51 57 59 64 70 76 79 78 74 74 73 108 110 106 119 126 130 120 122 121 122 113 109 106 105 93 89 83 76 63 54
+32 36 40 45 47 53 56 59 62 78 74 51 77 76 69 87 86 79 82 84 77 84 81 96 90 82 74 70 66 60 52 43
+30 35 42 46 51 55 60 64 65 79 76 46 67 66 53 66 67 55 67 67 52 65 57 76 69 69 63 57 48 43 35 30
+probe home
+probe type \sAlpha
+gui type " Alpha" on=GuiCreateWorld to=GuiCreateWorld
+gui screen GuiCreateWorld w=427 h=240
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Create New World"
+gui button 1 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui field createClicked=false
+gui field folderName="New World Alpha"
+gui text textboxSeed x=113 y=116 w=200 h=20 focused=0 enabled=1 max=0 text=""
+gui text textboxWorldName x=113 y=60 w=200 h=20 focused=1 enabled=1 max=32 text="New World Alpha"
+probe key 15 9
+gui key 15 char=9 on=GuiCreateWorld to=GuiCreateWorld
+gui text textboxSeed x=113 y=116 w=200 h=20 focused=1 enabled=1 max=0 text=""
+gui text textboxWorldName x=113 y=60 w=200 h=20 focused=0 enabled=1 max=32 text="New World Alpha"
+probe type 404
+gui type "404" on=GuiCreateWorld to=GuiCreateWorld
+gui text textboxSeed x=113 y=116 w=200 h=20 focused=1 enabled=1 max=0 text="404"
+probe click 0
+gui click 0 at=213,178 from=GuiCreateWorld to=-
+gui screen - focus=true
+probe files saves
+files dir saves
+files dir saves/New World Alpha
+files dir saves/New World Alpha/data
+files file saves/New World Alpha/level.dat size=353 sha256=1e2265fc498ccb97d9f10ffd0b6fdba4ced2207b78d3f8dd370620972b7e0f7b
+files dir saves/New World Alpha/region
+files file saves/New World Alpha/region/r.0.-1.mcr size=90112 sha256=d237a7445f9c53004d2b1db24b543560cfb5a59dde54bdc23cb9baf3b97c42ed
+files file saves/New World Alpha/region/r.0.0.mcr size=1331200 sha256=9d1c4393ff8caad12640a6be2baf4b47b94ae72b07b3d243364275a42626526b
+files file saves/New World Alpha/session.lock size=8 sha256=5dab731b75d09fb6fa1828b0821a6a6b80d3b4ee62b50e78c733921042adcba3
+end 67

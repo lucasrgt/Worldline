@@ -43,7 +43,13 @@ final class RenderSceneExtras {
       case "chat-input" -> scene.chatInput = tail(line, file, lineNo);
       case "record-msg" -> scene.recordMessage = tail(line, file, lineNo);
       case "stats-tab" -> scene.statsTab = arg(parts, 1, file, lineNo);
-      case "achievement-toast" -> scene.achievementToast = intArg(parts, 1, file, lineNo);
+      case "achievement-toast" -> {
+        scene.achievementToast = intArg(parts, 1, file, lineNo);
+        scene.achievementToastMs = parts.length > 2 ? Integer.parseInt(parts[2]) : 1500;
+      }
+      case "probe-before" -> scene.probesBefore.add(tail(line, file, lineNo));
+      case "probe" -> scene.probes.add(tail(line, file, lineNo));
+      case "probe-after" -> scene.probesAfter.add(tail(line, file, lineNo));
       case "rename-folder" -> scene.renameFolder = arg(parts, 1, file, lineNo);
       case "edit-sign" -> scene.editSignLines = splitSignLines(tail(line, file, lineNo));
       case "dispenser-item" -> scene.dispenserItems.add(new RenderScene.SlotItem(

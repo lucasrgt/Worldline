@@ -1,0 +1,12 @@
+render-scene 1
+# level.dat removed: the world list still shows the world, read from level.dat_old.
+name flow-world-old-backup
+world none
+graphics fancy
+gui-scale 2
+seed-save world-alpha 1310040000000 2097152 19132 Worldline Alpha
+probe-before home
+screen main-menu
+probe files saves
+probe delete saves/world-alpha/level.dat
+probe click 1

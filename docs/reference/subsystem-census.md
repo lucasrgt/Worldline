@@ -66,21 +66,21 @@ java -Xmx1g -cp .worldline/gate/classes SubsystemCensus --dump
 ## Coverage summary
 
 Snapshot verified against official Beta 1.7.3 client and server JARs: **391 items total**
-(**270 COVERED**, **51 PARTIAL**, **70 UNCOVERED**).
+(**345 COVERED**, **42 PARTIAL**, **4 UNCOVERED**).
 
 | Kind | Total | COVERED | PARTIAL | UNCOVERED | Primary evidence today |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `gui-screen` | 29 | 2 | 7 | 20 | `render/evidence/gui-*.evidence`, `smokes/gui-tree`, `smokes/gui-actions` |
-| `game-setting` | 29 | 3 | 5 | 21 | `render/evidence/terrain-day-{fancy,fast}.evidence`, `hud-gameplay.evidence`, `controlled-client-tick` |
-| `renderer` | 65 | 50 | 9 | 6 | `render/evidence/*.evidence`, `b173-native-{entity,special-world,tile-entity}-render-cycle`, `m703` |
+| `gui-screen` | 29 | 21 | 7 | 1 | `render/evidence/gui-*.evidence` frames, `render/evidence/flow-*.evidence` clicks and widget dumps, `clientstep/evidence/gui.script` |
+| `game-setting` | 29 | 26 | 3 | 0 | `flow-options-*` cycles and `options.txt`, `opt-*` frames, `client-options.evidence`, `clientstep/evidence/settings-keys.script` |
+| `renderer` | 65 | 53 | 11 | 1 | `render/evidence/*.evidence`, `b173-native-{entity,special-world,tile-entity}-render-cycle`, `m703` |
 | `particle` | 31 | 27 | 4 | 0 | `client-trace 4` `x` lines in `clientstep/evidence/perc-*.script`; `footstep`/`snowshovel` only through the `particle` op |
 | `sound` | 72 | 71 | 1 | 0 | `client-trace 4` `s` and `n` lines in `clientstep/evidence/perc-*.script`, plus the server wire smokes; `music.background` is the mirrored timer |
-| `texture-fx` | 8 | 0 | 7 | 1 | Single warmed-up frame in `render/evidence/*.evidence`; `TexturePortalFX` never rendered |
-| `overlay` | 24 | 6 | 6 | 12 | `render/evidence/{hud-gameplay,hud-achievement-toast,terrain-*,gui-death}.evidence` |
+| `texture-fx` | 8 | 8 | 0 | 0 | `render/evidence/*.evidence` frames, `anim-portal-fx`, per-tick `tfx` hashes in `clientstep/evidence/feel-weather-portal.script` |
+| `overlay` | 24 | 22 | 2 | 0 | `render/evidence/{hud-*,opt-*,view-*,anim-block-break,anim-first-person-swing}.evidence` |
 | `achievement-stat` | 43 | 42 | 0 | 1 | `client-trace 5` `st`, `au` and `ar` lines in `clientstep/evidence/stat-*.script`; `stat.joinMultiplayer` needs a server |
-| `client-file` | 18 | 2 | 7 | 9 | `client-trace 5` `sf`/`sfl` stats files in `clientstep/evidence/stat-*.script`; server-side save schemas in `saves/evidence/` |
+| `client-file` | 18 | 8 | 9 | 1 | `flow-world-*`, `flow-texture-packs`, `file-*` probe dumps; stats files in `clientstep/evidence/stat-*.script`; save schemas in `saves/evidence/` |
 | `server-periodic` | 72 | 67 | 5 | 0 | `lockstep/evidence/coverage.tsv`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
-| **Total** | **391** | **270** | **51** | **70** | |
+| **Total** | **391** | **345** | **42** | **4** | |
 
 ### Beta 1.7.3 server audio and particle boundary
 
@@ -101,18 +101,18 @@ controls, audio, and client-only persistence.
 
 | Rank | Subsystem(s) | Status | Why it matters for crossplay |
 | --- | --- | --- | --- |
-| 1 | `gui:GuiChat` | `UNCOVERED` | Client chat input buffer, 100-char cap, and `0x03 Chat` emission from real GUI typing. |
-| 2 | `gui:GuiEditSign` | `UNCOVERED` | Sign editing screen, 4x15 char limits, and `0x82 UpdateSign` transmission. |
-| 3 | `gui:GuiSleepMP` | `UNCOVERED` | Multiplayer bed sleep screen and `0x13 EntityAction(3)` leave-bed packet flow. |
-| 4 | `gui:GuiDispenser` | `UNCOVERED` | Dispenser container screen (`0x64` type 3), 3x3 slot layout, and `0x66`/`0x6A` window clicks. |
-| 5 | `gui:GuiMultiplayer`, `GuiConnecting`, `GuiDownloadTerrain`, `GuiConnectFailed` | `UNCOVERED` | Multiplayer connect dialog, `host:port` parsing, handshake/login flow, and kick screen. |
+| 1 | `gui:GuiChat` | `PARTIAL` | Client chat input buffer, 100-char cap, and `0x03 Chat` emission from real GUI typing. |
+| 2 | `gui:GuiEditSign` | `PARTIAL` | Sign editing screen, 4x15 char limits, and `0x82 UpdateSign` transmission. |
+| 3 | `gui:GuiSleepMP` | `PARTIAL` | Multiplayer bed sleep screen and `0x13 EntityAction(3)` leave-bed packet flow. |
+| 4 | `gui:GuiDispenser` | `COVERED` | Dispenser container screen (`0x64` type 3), 3x3 slot layout, and `0x66`/`0x6A` window clicks. |
+| 5 | `gui:GuiMultiplayer`, `GuiConnecting`, `GuiDownloadTerrain`, `GuiConnectFailed` | `COVERED`/`PARTIAL` | Multiplayer connect dialog, `host:port` parsing, handshake/login flow, and kick screen. |
 | 6 | `renderer:RenderPlayer` | `PARTIAL` | Remote player (`0x14 NamedEntitySpawn`) world rendering: armor, held item, crouch, swing, nameplate. |
-| 7 | `renderer:RenderFireball` | `UNCOVERED` | Ghast fireball (`0x17` type 63) rendering in Nether multiplayer. |
-| 8 | `renderer:RenderFish` | `UNCOVERED` | Fishing bobber and line (`0x17` type 90) visible to nearby players. |
-| 9 | `renderer:RenderLightningBolt` | `UNCOVERED` | Lightning bolt (`0x47 Weather`) visual strike visible across 512m radius. |
+| 7 | `renderer:RenderFireball` | `COVERED` | Ghast fireball (`0x17` type 63) rendering in Nether multiplayer. |
+| 8 | `renderer:RenderFish` | `PARTIAL` | Fishing bobber and line (`0x17` type 90) visible to nearby players. |
+| 9 | `renderer:RenderLightningBolt` | `PARTIAL` | Lightning bolt (`0x47 Weather`) visual strike visible across 512m radius. |
 | 10 | `sound:random.door_open`, `random.door_close` | `COVERED` | `0x3D DoorChange(1003)` client audio dispatch; singleplayer aux 1003 is frozen in `perc-world`. |
 | 11 | `sound:note.harp`, `bd`, `snare`, `hat`, `bassattack` | `COVERED` | `0x36 PlayNoteBlock` client instrument/pitch playback and `particle:name.note` emission. |
-| 12 | `sound:record.13`, `record.cat`, `overlay:record-banner` | `COVERED`/`UNCOVERED` | `0x3D DoorChange(1005)` streaming jukebox playback and `"Now playing"` HUD banner. |
+| 12 | `sound:record.13`, `record.cat`, `overlay:record-banner` | `COVERED` | `0x3D DoorChange(1005)` streaming jukebox playback and `"Now playing"` HUD banner. |
 | 13 | `sound:tile.piston.in`, `tile.piston.out`, `renderer:TileEntityRendererPiston` | `COVERED`/`PARTIAL` | `0x36 PlayNoteBlock` piston sound dispatch and non-zero moving-piston interpolation. |
 | 14 | `sound:random.explode`, `ambient.weather.thunder`, `random.fizz`, `random.bow`, `random.click` | `COVERED` | Client audio dispatch for `0x3C Explosion`, `0x47 Weather`, and `0x3D DoorChange(1000..1004)`. |
 | 15 | `achievement:*` (all 16) + 22 scalar `stat:*` + `stat-array:field_25170_B` | `COVERED` | Client achievement prerequisite tree and stat counters in singleplayer (`client-trace 5`); `0xC8 Statistic` emission on the server side stays with the wire evidence. |
@@ -120,22 +120,22 @@ controls, audio, and client-only persistence.
 | 17 | `periodic:entity.EntityFish` | `PARTIAL` | Fishing bobber bite window, hooked-entity pull vector, and line snap distance. |
 | 18 | `periodic:loop.thunder-lightning-strike` | `PARTIAL` | Natural `1/100000` per-chunk thunderbolt selection and biome sky check in `doRandomUpdateTicks`. |
 | 19 | `periodic:entity.EntityChicken` | `PARTIAL` | Periodic `6000..12000`-tick natural egg-laying timer in `onLivingUpdate`. |
-| 20 | `renderer:MapItemRenderer`, `file:map-data-dat` | `UNCOVERED`/`PARTIAL` | Held map rendering from `0x83 MapData` updates, player cursors, and `idcounts.dat` persistence. |
+| 20 | `renderer:MapItemRenderer`, `file:map-data-dat` | `PARTIAL` | Held map rendering from `0x83 MapData` updates, player cursors, and `idcounts.dat` persistence. |
 
 ### Priority 2: Local player perception and client persistence gaps (Top 21-30)
 
 | Rank | Subsystem(s) | Status | Why it matters for local feel |
 | --- | --- | --- | --- |
-| 21 | `overlay:f3-debug-hud`, `setting:toggle.showDebugInfo` | `UNCOVERED` | F3 debug HUD text, memory counters, chunk/entity stats, and `x/y/z/f` readout. |
-| 22 | `overlay:pumpkin-blur`, `portal-nausea`, `first-person-fire`, `suffocation-in-wall` | `UNCOVERED` | First-person status and hazard screen overlays (pumpkin helmet, portal wobble, fire, in-wall). |
-| 23 | `overlay:sleep-fade`, `chat-hud`, `achievement-toast` | `UNCOVERED`/`PARTIAL` | Bed sleep dim ramp, 200-tick fading chat overlay, and sliding achievement toast (one fully shown frame in `hud-achievement-toast`; the slide is only in the `client-trace 2` `ach` timer). |
-| 24 | `overlay:block-break-cracks`, `block-selection-outline` | `UNCOVERED` | Mining progress crack stages on blocks and targeted block wireframe outline. |
+| 21 | `overlay:f3-debug-hud`, `setting:toggle.showDebugInfo` | `COVERED` | F3 debug HUD text, memory counters, chunk/entity stats, and `x/y/z/f` readout. |
+| 22 | `overlay:pumpkin-blur`, `portal-nausea`, `first-person-fire`, `suffocation-in-wall` | `COVERED` | First-person status and hazard screen overlays (pumpkin helmet, portal wobble, fire, in-wall). |
+| 23 | `overlay:sleep-fade`, `chat-hud`, `achievement-toast` | `COVERED` | Bed sleep dim ramp, 200-tick fading chat overlay, and sliding achievement toast (one fully shown frame in `hud-achievement-toast`; the slide is only in the `client-trace 2` `ach` timer). |
+| 24 | `overlay:block-break-cracks`, `block-selection-outline` | `COVERED` | Mining progress crack stages on blocks and targeted block wireframe outline. |
 | 25 | `particle:name.*` (all 15) + 16 `particle:fx.Entity*FX` | `COVERED`/`PARTIAL` | `RenderGlobal.spawnParticle` 16m distance cull, dispatch table, and block-break/portal/explosion FX. |
 | 26 | Local audio (`music.background`, `ambient.cave.cave`, `ambient.weather.rain`, 36 `mob.*`, 6 `step.*`, `random.glass`, etc.) | `COVERED`/`PARTIAL` | `SoundManager` sound pools, OpenAL attenuation, random music timer, and cave mood checks. |
-| 27 | `texture-fx:TexturePortalFX` + multi-frame `Texture*FX` (7 `PARTIAL`) | `UNCOVERED`/`PARTIAL` | Portal block animated atlas plus tick-by-tick texel/compass/watch progression. |
-| 28 | `file:options.txt`, 8 uncovered `setting:key.*`, 11 uncovered `setting:option.*`/`toggle.*`, `gui:GuiControls`, `gui:GuiVideoSettings` | `UNCOVERED` | Options file roundtrip, key rebinding, F5 third-person, F8 smooth camera, sensitivity, anaglyph, bobbing. |
-| 29 | `file:stats-user-dat`, `file:stats-dir`, `gui:GuiStats`, `gui:GuiAchievements` | `COVERED`/`UNCOVERED` | Client stats file JSON + MD5 checksum atomic swap (`_unsent.dat`/`.old`/`.tmp`, `client-trace 5`) and stats/achievement screens. |
-| 30 | `file:saves-dir`, `level.dat_new`/`level.dat_old`, `texturepacks-dir`, `screenshots-dir`, `resources-dir`, world/pack GUIs | `UNCOVERED` | Singleplayer world list/create/rename/delete, atomic `level.dat` recovery, `.zip` packs, F2 PNGs, `resources/`. |
+| 27 | `texture-fx:TexturePortalFX` + multi-frame `Texture*FX` | `COVERED` | Portal block animated atlas plus tick-by-tick texel/compass/watch progression. |
+| 28 | `file:options.txt`, `setting:key.*`, `setting:option.*`/`toggle.*`, `gui:GuiControls`, `gui:GuiVideoSettings` | `COVERED` (music and sound volume, chat key `PARTIAL`) | Options file roundtrip, key rebinding, F5 third-person, F8 smooth camera, sensitivity, anaglyph, bobbing. |
+| 29 | `file:stats-user-dat`, `file:stats-dir`, `gui:GuiStats`, `gui:GuiAchievements` | `COVERED`/`PARTIAL` | Client stats file JSON + MD5 checksum atomic swap (`_unsent.dat`/`.old`/`.tmp`, `client-trace 5`) and stats/achievement screens. |
+| 30 | `file:saves-dir`, `level.dat_new`/`level.dat_old`, `texturepacks-dir`, `screenshots-dir`, `resources-dir`, world/pack GUIs | `COVERED`/`PARTIAL` | Singleplayer world list/create/rename/delete, atomic `level.dat` recovery, `.zip` packs, F2 PNGs, `resources/`. |
 
 ## Open limitations
 
@@ -162,3 +162,22 @@ controls, audio, and client-only persistence.
   their entries in stat id order, rewritten by the vanilla writer, because vanilla lists them in
   `StatBase` identity-hash order, which differs between JVMs; the `.dat` copy a stats server would
   send back is never written in singleplayer.
+- **Client perception screens and settings:** the `flow-*` render scenes click, type and select
+  through every reachable screen and write widget and field dumps; the `opt-*`, `hud-*` and
+  `view-*` scenes freeze a frame per visible setting value and overlay; `file-*` scenes record
+  client paths. `PARTIAL` rows say what is not driven: multiplayer-only actions (`GuiChat` and
+  `GuiEditSign` packets, `GuiSleepMP` Leave Bed, `GuiConnecting` with a live handler,
+  `GuiDownloadTerrain.updateScreen`, the chat key, which only opens chat in multiplayer),
+  `GuiAchievements` and `GuiSlot` dragging, `GuiStats` tabs with counters, the volume values
+  without a sound system, `MapItemRenderer` with explored pixels, single frames of `RenderFish`
+  and `RenderLightningBolt`, the network half of
+  `resources/`, and `level.dat_new`, which only exists between two renames inside
+  `SaveHandler.saveWorldInfo`. See [Rendering and GUI oracle](../RENDER_ORACLE.md).
+- **Unreachable rows (4 `UNCOVERED`):** `gui:GuiUnused` has no constructor and no construction
+  site in the client JAR. `renderer:RenderEntity` is the `Entity.class` fallback of
+  `RenderManager`; every entity class that enters a world has a more specific renderer (only
+  `EntityFX` subclasses, which `EffectRenderer` draws itself, would fall back to it).
+  `file:legacy-alpha-chunk` (`tmp_chunk.dat`) is written only by `ChunkLoader`, which only the
+  base `SaveHandler` creates; the client always uses `SaveConverterMcRegion` and `SaveOldDir`,
+  and the base handler is constructed only by the `CanvasIsomPreview` developer window.
+  `stat:joinMultiplayerStat` is moved only by `NetClientHandler` after a server login.

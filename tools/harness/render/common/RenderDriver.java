@@ -39,25 +39,44 @@ public final class RenderDriver {
         game.setupPlayer(scene);
         game.spawnEntities(scene);
       }
+      RenderProbe probe = scene.hasProbe()
+          ? new RenderProbe(RenderNames.load(), game.client(), runDir) : null;
+      for (String line : scene.probesBefore) {
+        probe.applyLine(line);
+      }
       game.openScreen(scene);
+      for (String line : scene.probes) {
+        probe.applyLine(line);
+      }
       if (scene.isSequence()) {
-        runSequence(game, scene, sceneSha, outDir, dumpDirText, clientJarSha);
+        runSequence(game, scene, probe, sceneSha, outDir, dumpDirText, clientJarSha);
       } else {
-        runStill(game, scene, sceneSha, outDir, dumpDirText, clientJarSha);
+        runStill(game, scene, probe, sceneSha, outDir, dumpDirText, clientJarSha);
       }
     } finally {
       game.shutdown();
     }
   }
 
-  private static void runStill(RenderGame game, RenderScene scene, String sceneSha, Path outDir,
-      String dumpDirText, String clientJarSha) throws Exception {
-    game.renderFrame(scene);
+  private static void runStill(RenderGame game, RenderScene scene, RenderProbe probe,
+      String sceneSha, Path outDir, String dumpDirText, String clientJarSha) throws Exception {
+    if (probe != null) {
+      probe.state.beforeFrame(scene.partialTicks);
+    }
+    if (probe == null || !probe.files.replacesFrame) {
+      game.renderFrame(scene);
+    }
     finishAndCheckGl(scene.name);
+    if (probe != null) {
+      for (String line : scene.probesAfter) {
+        probe.applyLine(line);
+      }
+    }
     RenderNoWindow.Proof proof = RenderNoWindow.verify();
     ByteBuffer rgba = captureRgba(RenderGame.WIDTH, RenderGame.HEIGHT);
-    String evidence = RenderStats.buildEvidence(
-        scene.name, sceneSha, RenderGame.WIDTH, RenderGame.HEIGHT, proof, clientJarSha, rgba);
+    String evidence = withProbe(RenderStats.buildEvidence(
+        scene.name, sceneSha, RenderGame.WIDTH, RenderGame.HEIGHT, proof, clientJarSha, rgba),
+        probe);
     Files.writeString(outDir.resolve(scene.name + ".evidence"), evidence, StandardCharsets.UTF_8);
     if (!"-".equals(dumpDirText)) {
       RenderPng.writeRgbPng(
@@ -66,8 +85,8 @@ public final class RenderDriver {
     }
   }
 
-  private static void runSequence(RenderGame game, RenderScene scene, String sceneSha, Path outDir,
-      String dumpDirText, String clientJarSha) throws Exception {
+  private static void runSequence(RenderGame game, RenderScene scene, RenderProbe probe,
+      String sceneSha, Path outDir, String dumpDirText, String clientJarSha) throws Exception {
     game.prepareRender(scene);
     List<RenderSequenceStats.FrameMetrics> frames = new ArrayList<>();
     byte[] prevRaw = null;
@@ -76,7 +95,9 @@ public final class RenderDriver {
     int frameIndex = 0;
     for (int tick = 0; tick < scene.seqTicks; tick++) {
       for (RenderScene.EventOp event : scene.events) {
-        if (event.tick() == tick) {
+        if (event.tick() == tick && "probe".equals(event.action())) {
+          probe.applyLine(String.join(" ", event.args()));
+        } else if (event.tick() == tick) {
           game.applyEvent(scene, event);
         }
       }
@@ -85,6 +106,9 @@ public final class RenderDriver {
         continue;
       }
       for (float partial : scene.seqPartials) {
+        if (probe != null) {
+          probe.state.beforeFrame(partial);
+        }
         game.renderPartial(partial);
         finishAndCheckGl(scene.name + " frame " + frameIndex);
         ByteBuffer rgba = captureRgba(RenderGame.WIDTH, RenderGame.HEIGHT);
@@ -107,9 +131,23 @@ public final class RenderDriver {
       }
     }
     RenderNoWindow.Proof proof = RenderNoWindow.verify();
-    String evidence = RenderSequenceStats.buildEvidence(
-        scene, sceneSha, RenderGame.WIDTH, RenderGame.HEIGHT, proof, clientJarSha, frames);
+    String evidence = withProbe(RenderSequenceStats.buildEvidence(
+        scene, sceneSha, RenderGame.WIDTH, RenderGame.HEIGHT, proof, clientJarSha, frames), probe);
     Files.writeString(outDir.resolve(scene.name + ".evidence"), evidence, StandardCharsets.UTF_8);
+  }
+
+  /** Inserts the probe lines before the {@code end} line and recounts it; no probe, no change. */
+  static String withProbe(String evidence, RenderProbe probe) {
+    if (probe == null || probe.lines.isEmpty()) {
+      return evidence;
+    }
+    int end = evidence.lastIndexOf("\nend ") + 1;
+    StringBuilder out = new StringBuilder(evidence.substring(0, end));
+    for (String line : probe.lines) {
+      out.append(line).append('\n');
+    }
+    int count = RenderStats.countLines(out) + 1;
+    return out.append("end ").append(count).append('\n').toString();
   }
 
   private static void finishAndCheckGl(String label) {

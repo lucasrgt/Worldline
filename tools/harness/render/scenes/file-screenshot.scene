@@ -1,0 +1,22 @@
+render-scene 1
+# F2: ScreenShotHelper.saveScreenshot names screenshots/<yyyy-MM-dd_HH.mm.ss>.png from the clock
+# (UTC); a second shot in the same second gets _2. Only names and sizes are recorded.
+name file-screenshot
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+screen none
+hide-gui 0
+health 20
+air 300
+probe-before home
+probe-after screenshot
+probe-after screenshot

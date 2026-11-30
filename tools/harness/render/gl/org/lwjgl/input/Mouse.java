@@ -6,6 +6,9 @@ import org.lwjgl.LWJGLException;
 public final class Mouse {
   private static int cursorX;
   private static int cursorY;
+  private static final boolean[] BUTTONS = new boolean[3];
+  private static int deltaX;
+  private static int deltaY;
 
   private Mouse() {
   }
@@ -48,16 +51,32 @@ public final class Mouse {
     return cursorY;
   }
 
+  /** Movement since the last call, as LWJGL reports it (0 unless a probe queued a delta). */
   public static int getDX() {
-    return 0;
+    int value = deltaX;
+    deltaX = 0;
+    return value;
   }
 
   public static int getDY() {
-    return 0;
+    int value = deltaY;
+    deltaY = 0;
+    return value;
+  }
+
+  /** Queues one mouse movement for the next {@code MouseHelper.mouseXYChange}. */
+  public static void worldlineDelta(int dx, int dy) {
+    deltaX = dx;
+    deltaY = dy;
   }
 
   public static boolean isButtonDown(int button) {
-    return false;
+    return button >= 0 && button < BUTTONS.length && BUTTONS[button];
+  }
+
+  /** Held-button state for screens that poll {@link #isButtonDown} ({@code GuiSlot}). */
+  public static void worldlineButton(int button, boolean down) {
+    BUTTONS[button] = down;
   }
 
   public static void setCursorPosition(int x, int y) {

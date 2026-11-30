@@ -154,6 +154,12 @@ final class ClientstepInputs {
         return echo + " " + eggs;
       case "rejoin":
         return echo + " " + rejoin();
+      case "settings": // the GameSettings toggles and keys Minecraft.runTick reads and changes
+        GameSettings options = mc.gameSettings;
+        return echo + " hide=" + flag(options.hideGUI) + " debug=" + flag(options.showDebugInfo)
+            + " third=" + flag(options.thirdPersonView) + " smooth=" + flag(options.smoothCamera)
+            + " distance=" + options.renderDistance + " chat=" + options.keyBindChat.keyCode
+            + " fog=" + options.keyBindToggleFog.keyCode;
       case "statfile": // client-trace 5: the stats files' text after this tick
         ClientstepScript.require(stats != null, "statfile needs trace 5");
         stats.file.requestDump();

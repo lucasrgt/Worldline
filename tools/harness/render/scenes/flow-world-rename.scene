@@ -1,0 +1,19 @@
+render-scene 1
+# Title -> Singleplayer: Select/Rename/Delete stay disabled until a world is clicked in the
+# GuiSlot list (a short list is centred: amountScrolled is negative). Rename opens
+# GuiRenameWorld with the level name; Enter renames level.dat in place.
+name flow-world-rename
+world none
+graphics fancy
+gui-scale 2
+seed-save world-alpha 1310040000000 2097152 19132 Worldline Alpha
+seed-save world-legacy 1309953600000 1048576 0 Legacy World
+probe-before home
+screen main-menu
+probe files saves
+probe click 1
+probe slot-press 213 88
+probe click 6
+probe type \sTwo
+probe key 28 13
+probe files saves

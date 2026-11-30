@@ -1,0 +1,32 @@
+render-scene 1
+# In-game mouse look with sensitivity 0.0: EntityRenderer.updateCameraAndRender turns the player
+# by deltaX/deltaY scaled by (s*0.6+0.2)^3*8.
+name opt-mouse-sens-zero
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 40
+screen none
+hide-gui 0
+health 13
+air 300
+armor 310 311 0 309
+held 0
+hotbar 0 276 1 0
+hotbar 1 278 1 400
+hotbar 2 50 64 0
+hotbar 3 4 64 0
+hotbar 8 345 1 0
+fill -4 64 5 4 66 7 4 0
+block -3 65 4 50 4
+block 3 65 4 50 4
+probe set settings GameSettings.mouseSensitivity 0.0
+probe set mc Minecraft.inGameHasFocus true
+probe mouse-delta 40 20

@@ -1,0 +1,21 @@
+render-scene 1
+# Death screen -> Title menu: changeWorld1(null) closes the world.
+name flow-death-title
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 20
+health 20
+air 300
+probe-before home
+health 0
+screen death
+probe widgets
+probe click 2

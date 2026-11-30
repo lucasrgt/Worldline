@@ -62,9 +62,9 @@ final class MappedRenderSupport {
     }
 
     @Override
-    public void mouseXYChange() {
-      this.deltaX = 0;
-      this.deltaY = 0;
+    public void mouseXYChange() { // vanilla body: the stand-in Mouse reports probe deltas only
+      this.deltaX = org.lwjgl.input.Mouse.getDX();
+      this.deltaY = org.lwjgl.input.Mouse.getDY();
     }
   }
 }
