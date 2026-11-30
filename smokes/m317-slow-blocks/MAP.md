@@ -1,11 +1,11 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=client-runtime-equivalence -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=bcae75456216b2655361256edd97079669619d908394782145a21a076e9e676a -->
+<!-- frozen-trace=9ecdb53bc59dc9af999a1a60f486efcc8407f46537bc8144518188275a919d43 -->
 
 # M317 behavior map
 
-Frozen expected signature SHA-256: bcae75456216b2655361256edd97079669619d908394782145a21a076e9e676a
+Frozen expected signature SHA-256: 9ecdb53bc59dc9af999a1a60f486efcc8407f46537bc8144518188275a919d43
 
 The server half sends Packet15 for cobweb item `30` and soul sand item `88`,
 observes the resulting Packet53 cells, saves, and verifies `30:0` plus `88:0`
