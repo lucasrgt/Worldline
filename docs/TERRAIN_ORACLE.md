@@ -58,10 +58,11 @@ For each `(seed, dimension)`:
    `WorldChunkManager`; `-1` -> `WorldProviderHell` / `ChunkProviderHell` /
    `WorldChunkManagerHell`) with `difficultySetting = 0`, `setAllowedSpawnTypes(false, false)`, and
    `spawnPeacefulMobs = false`.
-2. **Exact load halo and loop order.** The default target region is `9 x 9` chunks (`[-4..4] x
+2. **Fixed load halo and loop order.** The default target region is `9 x 9` chunks (`[-4..4] x
    [-4..4]`, 81 chunks around the origin) loaded through a `13 x 13` chunk halo (`[-6..6] x
-   [-6..6]`, 169 chunks, 2-chunk margin on all four sides) in the exact nested order of
-   `MinecraftServer.initWorld`:
+   [-6..6]`, 169 chunks, 2-chunk margin on all four sides). The loop has the same orientation as
+   `MinecraftServer.initWorld` (x outer, z inner) but not its extent; see "Fidelity to a real
+   server" below:
 
    ```text
    for cx = -6 .. 6:
@@ -197,3 +198,25 @@ Setting `WORLDLINE_TERRAIN_COVERAGE=1` attaches the JaCoCo 0.8.12 agent to the f
 process of each run and generates XML, HTML, and `<tag>-methods.tsv` reports under
 `.worldline/terrain/coverage/`. It requires `local/jacoco/org.jacoco.agent-0.8.12-runtime.jar` and
 `local/jacoco/org.jacoco.cli-0.8.12-nodeps.jar` (never committed).
+
+## Fidelity to a real server
+
+The load sequence is an input of this oracle, not a copy of a real server start. A real
+dedicated server creating a new world first runs `World.generateSpawnPoint` (a random walk that
+loads chunks until it finds sand) and then preloads a 25 x 25 chunk square around that spawn
+(`-196..196` blocks in steps of 16), Overworld first and then the Nether when `allow-nether` is
+true. This oracle instead pre-writes `level.dat` with spawn `(0, 64, 0)` and loads a 13 x 13
+halo around the origin. What it records is therefore exactly what the official generator
+produces for this declared load sequence, which is the same situation as a server opening an
+existing `level.dat` whose spawn is at the origin and loading those chunks in that order.
+
+- In the Overworld each chunk's population seeds its own generator from the world seed and the
+  chunk position, so only features that overlap neighbouring chunks depend on the order.
+- In the Nether, `ChunkProviderHell` never reseeds its generator, so every Nether chunk depends
+  on the full sequence of population calls before it. Nether evidence is valid only for the
+  declared sequence.
+- The start of a real new world (spawn search plus the 196-block preload) is covered by the
+  `server-simulation` lockstep case `world-only`, which runs the official constructors and
+  preload loop unchanged.
+
+A reimplementation is compared by replaying the same declared load sequence.
