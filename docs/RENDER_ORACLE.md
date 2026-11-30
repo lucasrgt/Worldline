@@ -11,13 +11,17 @@ The render & GUI oracle executes the real Minecraft Beta 1.7.3 client renderer a
 strictly offscreen on software Mesa `llvmpipe` with no visible window, no X11 or Wayland display
 connection, no wall clock, no background network or audio threads, and deterministically seeded
 randomness. It freezes raw framebuffer SHA-256 digests and perceptual-tolerant image statistics
-across **84 canonical scenes**: **68 still scenes** (`render-scene 1` / `render-evidence 1`; 19
-baseline scenes plus 49 coverage scenes) covering Overworld & Nether terrain, the Beta 1.7.3 video
-options matrix, entity angle and hurt-effect closeups, first-person arm/item and F5 third-person
-views, block render-type closeups, every reachable `GuiScreen` subclass, container hover tooltips,
-and a first-party procedural texture pack, plus **16 multi-tick animation sequences**
-(`render-scene 2` / `render-evidence 2`, 40 frames each = 640 frames) covering Beta 1.7.3 mob,
-player, damage, and death animations with per-frame luminance delta grids. A 4-process client
+across **163 canonical scenes** and **822 frames**: **144 still scenes** (`render-scene 1` /
+`render-evidence 1`; 19 baseline scenes, 49 coverage scenes and 76 probe scenes) covering Overworld
+& Nether terrain, the Beta 1.7.3 video options matrix, entity angle and hurt-effect closeups,
+first-person arm/item and F5 third-person views, block render-type closeups, every reachable
+`GuiScreen` subclass, container hover tooltips, a first-party procedural texture pack, GUI flows
+driven through real button, slot and key input, a frame per visible settings value, HUD and
+first-person overlays, and client file paths, plus **19 multi-tick animation sequences**
+(`render-scene 2` / `render-evidence 2`, 678 frames) covering Beta 1.7.3 mob, player, damage and
+death animations, block cracks, the first-person swing and the portal texture, with per-frame
+luminance delta grids. The `probe` scenes also write widget, field, slot and file dumps (see Scene
+probes). A 4-process client
 `options.txt` persistence round-trip runs beside the scenes.
 
 ## Commands
@@ -114,12 +118,12 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
 | `tools/harness/render/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
 | `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo) and ASM `RenderRewriter` |
-| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
+| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderProbe`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
 | `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate` |
-| `tools/harness/render/scenes/` | Committed scene scripts: 68 `render-scene 1` stills + 16 `render-scene 2` animation sequences (84 files) |
-| `tools/harness/render/evidence/` | Committed evidence: 68 `render-evidence 1` stills + 16 `render-evidence 2` sequences (84 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `tools/harness/render/scenes/` | Committed scene scripts: 144 `render-scene 1` stills + 19 `render-scene 2` animation sequences (163 files) |
+| `tools/harness/render/evidence/` | Committed evidence: 144 `render-evidence 1` stills + 19 `render-evidence 2` sequences (163 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
@@ -151,7 +155,7 @@ sequence).
 | `chest-item` / `furnace-item` / `craft-item` / `dispenser-item` | Container slot contents; `furnace-state burn currentBurn cook` |
 | `chat-msg` / `chat-input` / `record-msg` | In-game chat history, chat input text, and jukebox now-playing banner |
 | `last-server` / `stats-tab` / `rename-folder` / `edit-sign` / `seed-save` | Deterministic GUI screen state setup |
-| `achievement-toast` | `AchievementList.achievementList` index: `GuiAchievement.queueTakenAchievement`, the virtual clock moved 1500 ms (the toast is fully shown from 375 to 2625 ms of its 3 s), and `updateAchievementWindow` after the frame, as `Minecraft.run` calls it |
+| `achievement-toast` | `AchievementList.achievementList` index and optional milliseconds (default 1500): `GuiAchievement.queueTakenAchievement`, the virtual clock moved that far (the toast is fully shown from 375 to 2625 ms of its 3 s), and `updateAchievementWindow` after the frame, as `Minecraft.run` calls it |
 | `fill` / `block` / `sign` / `spawner` | World block, sign text, and mob spawner edits |
 | `mob` | `type x y z yaw [k=v,...]` (`color`, `sheared`, `size`, `saddle`, `tamed`, `sitting`, `angry`, `hurt`, `death`, `powered`, `ignited`, `flap`, `swing`, `jump_delay`, `owner`, `health`, `airborne`) |
 | `drop` / `minecart` / `boat` / `arrow` / `painting` | Non-mob entity showcase directives |
@@ -165,6 +169,149 @@ sequence).
 | `player-in-world` | `0` or `1` — registers the fixed camera `EntityPlayerSP` in `world.playerEntities` (without adding it to `loadedEntityList`) so mobs (`EntityCreeper`, `EntityGhast`, `EntitySlime`, `EntityWolf`) detect the player organically while the camera stays fixed. |
 | `other-player` | `username x y z yaw [held=<itemId>]` — spawns a deterministic local-skin `EntityOtherPlayerMP` (`skinUrl=null`, `/mob/char.png`) tracked by index after `mob` directives. |
 | `event` | `<tick> <action> [args...]` — triggers an authentic Beta 1.7.3 gameplay action at the start of `<tick>` before advancing that tick: `walk <idx> <tx> <ty> <tz>` (`world.getEntityPathToXYZ`), `walk-direct <idx> <tx> <ty> <tz>` (direct `PathEntity`), `target <idx> <camera\|idx\|none>`, `look-interest <idx> <camera\|idx> [ticks]`, `hold-slot <slot>`, `damage <idx> <amount> [attacker]`, `camera-hurt <yaw>`, `heal <idx> <amount>`, `shear <idx>` (`EntitySheep.interact` with shears), `move-player <idx> <x> <y> <z> <yaw> <steps>` (`setPositionAndRotation2`), `swing <idx>` (`EntityPlayer.swingItem`), `slime-hop <idx> [delay]`. |
+
+## Scene probes (`probe`, `probe-before`, `probe-after`)
+
+A probe drives the open screen through its own input methods and writes what it sees into the
+evidence, between the image statistics and the `end` line. Scenes without a probe directive are
+unchanged. `RenderProbe`, `RenderProbeState`, `RenderProbeSlots` and `RenderProbeFiles` are common
+code: `RenderNames` resolves RetroMCP names to the official ones through the copy of
+`conf/mappings.tiny` that `RenderBuilder` puts beside the official twin
+(`worldline-names.tiny`), so both twins run the same probe code and write the same lines.
+
+`probe-before` runs after boot and before the scene's `screen`; `probe` runs after it;
+`probe-after` runs after the frame and before the capture. In `render-scene 2`, `event TICK probe
+OP...` runs a probe op at the start of that tick. Every op first writes `probe <op line>`.
+
+| Op | Effect |
+| --- | --- |
+| `widgets` | Dumps the open screen (below) |
+| `click ID` | `GuiScreen.mouseClicked` at the centre of button `ID`, then `mouseMovedOrUp` on the screen now open (`GuiScreen.handleMouseInput` order) |
+| `press X Y` / `slider ID FRACTION` | The same at GUI coordinates / at `FRACTION` of a slider's track |
+| `slot INDEX BUTTON` | The same at the centre of `Container.slots[INDEX]` of the open `GuiContainer` |
+| `type TEXT` / `key CODE [CHAR]` | `keyTyped(c, 0)` per character (`\s` is a space) / one `keyTyped((char) CHAR, CODE)` |
+| `slot-press X Y` | Three `drawScreen` calls with mouse button 0 up, down, up: `GuiSlot` polls `Mouse.isButtonDown` in `drawScreen` and only takes a press after a frame that saw it released |
+| `update N` | `updateScreen` `N` times (cursor blink, counters) |
+| `threads` | Runs the threads the last actions started (`RenderDeferred`, below) |
+| `set TARGET Owner.field VALUE` / `get TARGET Owner.field` | Writes or reads one field of `mc`, `player`, `settings`, `controller`, `ingame`, `renderer`, `global` or `mouse` |
+| `partial-time` | Calls `PlayerController.setPartialTime(partial)` before every frame, as `Minecraft.run` does |
+| `vignette N` | `GuiIngame.renderVignette` `N` times with the player's brightness (each call moves `prevVignetteBrightness` 1%, as one frame does) |
+| `chat-age N` | Every HUD chat line aged `N` ticks |
+| `fish X Y Z` | `new EntityFish(world, player)` moved to `X Y Z` and joined to the world |
+| `sound-boundary` | `SoundManager.loadSoundSettings` (volumes must be 0, so no library loads), then the manager is marked loaded with a `SoundSystem` subclass that is never constructed and ignores `stop`/`setVolume`: the volume sliders run unchanged |
+| `home` | `Minecraft.minecraftDir` set to the run directory (`GuiTexturePacks` reads `getMinecraftDir()`) |
+| `options` | `options.txt` size, SHA-256 and every line |
+| `files DIR` | Every file and directory under `DIR` with size and SHA-256, sorted |
+| `touch PATH` / `delete PATH` | An empty first-party file / removes one |
+| `app-dir OSNAME` | `Minecraft.getAppDir("minecraft")` with `os.name` and `user.home` set for the call |
+| `resources` | `new ThreadDownloadResources(mcDataDir, mc)` (not started) and `reloadResources`; dumps the three sound pools |
+| `screenshot` | `ScreenShotHelper.saveScreenshot(mcDataDir, 854, 480)`: the chat message, the file name and the PNG size (never the pixels) |
+| `loading PERCENT TITLE\|MESSAGE` | `LoadingScreenRenderer.printText`, `displayLoadingString`, one virtual tick, `setLoadingProgress`; the frame is captured without `renderFrame` |
+
+Screen dumps write `gui screen NAME w= h=`, one `gui button` line per `controlList` entry (id,
+class, position, size, `enabled`, `enabled2` as `visible`, label), `gui field` for every primitive
+or `String` instance field of the screen class and its superclasses below `GuiScreen` (RetroMCP
+names, sorted), `gui text` for `GuiTextField`s, `gui list` for list fields (each element's
+primitive fields), `gui slotlist` for `GuiSlot` fields, `gui sign` for the edited
+`TileEntitySign`, and for containers `gui container`, every non-empty `gui slot` and the
+`gui cursor` stack. While the same screen class stays open only changed lines are written;
+`gui gone` marks a line that disappeared without a replacement. The run directory is written as
+`$RUN`.
+
+Threads: `GuiConnecting`'s constructor starts `ThreadConnectToServer`. `RenderRewriter` turns that
+one `Thread.start` (RetroMCP and official class names) into `RenderDeferred.start`, and the
+`threads` op runs it on the main thread, where the real thread would first get the CPU after the
+click. `flow-multiplayer-connect` connects to `127.0.0.1:1`: a loopback connection that is
+refused at once, so no packet leaves the machine.
+
+F3: `RenderRewriter` turns `Runtime.maxMemory`, `totalMemory` and `freeMemory` into fixed
+`RenderClock` values (1024, 512 and 384 MB); only the F3 overlay reads them.
+
+## GUI flows and probe scenes
+
+`flow-*` scenes click through screens and record every transition; the frame is the last screen.
+
+| Scene | What is driven |
+| --- | --- |
+| `flow-options-general` | Title -> Options; Difficulty x4 (Normal, Hard, Peaceful, Easy, Normal), Invert Mouse x2, Music/Sound/Sensitivity sliders (`*yawn*` at 0, value x 200 % otherwise) |
+| `flow-options-video` | Options -> Video Settings; every option cycled back (Render Distance Normal, Short, Tiny, Far; Performance Max FPS, Balanced, Power saver); GUI Scale ends on Large |
+| `flow-options-controls` | Options -> Controls; all 10 bindings rebound by `keyTyped` (Escape binds Escape), Done, Controls again |
+| `flow-pause-options` / `-stats` / `-achievements` | Pause menu buttons; Options from a world; Statistics tabs; Back to game |
+| `flow-achievements-done`, `flow-title-quit`, `flow-conflict-warning`, `flow-connect-failed-back`, `flow-connecting-cancel`, `flow-error-screens`, `flow-download-terrain`, `flow-death-title` | The remaining buttons and keys of those screens |
+| `flow-multiplayer-connect` | Title -> Multiplayer; address editing; Connect -> GuiConnecting -> connect thread -> GuiConnectFailed `Connection refused`; `lastServer:127.0.0.1_1` |
+| `flow-world-rename` / `-delete` / `-old-backup` | World list selection, GuiRenameWorld, GuiYesNo Cancel and Delete, the list read from `level.dat_old` |
+| `flow-world-create` / `-create-play` / `-play` / `-convert` | Name and seed fields, the `-` folder suffix, Create (`startWorld`, the loading screen, the new world), Play on a McRegion save and on a version-0 save (conversion) |
+| `flow-texture-packs` / `-done` | Pack selection (`skin:` in `options.txt`), Open folder, Done |
+| `flow-inventory-craft`, `flow-crafting-take`, `flow-furnace-take`, `flow-chest-move`, `flow-dispenser-move` | Left and right slot clicks, crafting results, closing the inventory |
+| `flow-chat-type` / `-send`, `flow-edit-sign`, `flow-sleep` | Typing, the 100- and 15-character caps, line moves, Enter, Done |
+
+Settings, overlay, renderer and file scenes:
+
+| Scenes | Subject |
+| --- | --- |
+| `opt-gui-scale-small`, `-large`, `-auto` | HUD at GUI scale 1, 3 and 0 (Auto is 2 at 854x480) |
+| `opt-limit-framerate-power` | Power saver: same pixels as Max FPS once chunks are drained |
+| `opt-mouse-sens-zero`, `-max`, `opt-mouse-invert`, `opt-mouse-smooth` | One mouse delta through `updateCameraAndRender` at sensitivity 0 and 1, inverted, and smoothed |
+| `opt-fast-run-loop`, `opt-cave-fast-ao`, `opt-ao-night-on`, `-off`, `-fast` | Fast graphics as `Minecraft.run` leaves it (`RenderBlocks.fancyGrass = false`); smooth lighting on and off in a torch-lit night scene; fast graphics with smooth lighting on |
+| `hud-debug-f3`, `hud-vignette-day`, `-night`, `-cave`, `hud-bars-1`, `-half`, `-full` | F3 text, the settled vignette, health/air/armour bars underwater |
+| `hud-pumpkin-blur`, `hud-portal-low`, `-full`, `hud-fire`, `hud-in-wall`, `hud-block-outline` | First-person overlays |
+| `hud-achievement-in`, `-in-late`, `-out`, `-gone` | The toast at 100, 250, 2800 and 3100 ms (`achievement-toast INDEX MS`) |
+| `hud-sleep-start`, `-end`, `hud-chat-fade`, `-hidden`, `hud-record-fade` | Sleep dimming, chat line fade, record banner fade |
+| `anim-block-break`, `anim-first-person-swing`, `anim-portal-fx` | Crack stages 0..9, the 8-tick swing at partial ticks 0 and 0.5, `TexturePortalFX` frames |
+| `view-bob-item-a`, `-b`, `view-held-map`, `view-fishing` | View bobbing with a held block, `MapItemRenderer`, `RenderFish` |
+| `file-app-dir`, `file-screenshot`, `file-resources`, `file-loading-screen` | Client directories, F2 names, the local resource walk, `LoadingScreenRenderer` |
+
+## Probe scene findings and key digests
+
+| Scene | Frozen `rgba_sha256` or `sequence_sha256` |
+| --- | --- |
+| `flow-options-video` | `bcd579459e9c79561bf33e1e1def4eb2b0214f90fd6d48bf69fbfdf9b57579dd` |
+| `flow-options-controls` | `3959d7eb6cd44427b582fa68c2fdacceeb949a0d0dc09bbb3e84d9bdc1af56b4` |
+| `flow-multiplayer-connect` | `3d7abaa274a1abd24c9c7ada00d5a315a0de53fdc2df38b78a4c7a390cb8dc47` |
+| `flow-world-create-play` | `60ccdfc24862b0ad9d6c585913a1ced5f56a62dbfc53be408363edd09f0bd73f` |
+| `opt-ao-night-on` / `-off` / `-fast` | `396d6785…` / `4130ea26…` / `d54448c1…` |
+| `opt-fast-run-loop` | `5cc90ae375b9fe3e36a349041507ef1261fce40931d2a8b25e56555ed72f503c` |
+| `hud-debug-f3` | `5b36b2deb2c15bd7dba9a3a90d56da59434c9f3ef4ee8a2ea42e9bf3ad229045` |
+| `hud-achievement-in` / `-out` | `2d1de7fb…` / `94dbd733…` |
+| `anim-block-break` (sequence) | `53da6233b798f5c7ce45944e8fc9bce2f96a5565459233c1b4b40288747e755e` |
+| `anim-first-person-swing` (sequence) | `250eb5bcf4d0211fd6580c50ea73dead30699f9c1a05a4ec3fc840a53e9e650a` |
+| `anim-portal-fx` (sequence) | `d31fec4045375b0f5484152efa129154ed7dac9bde54ecc6d58126734b93295f` |
+
+`options.txt` after the general flow's Done: 383 bytes,
+`97dc3ed6f79095af115d6add921dcaa15e3cb395d8b9bb7a4b12b201f926de65`; after the key rebinding:
+386 bytes, `e8d2f0007c2243aae1a3ad202ab331fbd826f989500399f055c14f199b52da89`.
+
+Findings a reimplementation can get wrong:
+
+- Sliders do not save. `options.txt` keeps the last option button click until Done (or the next
+  button) calls `saveOptions`. The file is written with `\n` line ends and a trailing newline.
+- Sensitivity shows `*yawn*` at 0, `HYPERSPEED!!!` at 1 and `value x 200 %` otherwise (0.5 shows
+  `100%`). Render Distance cycles Normal, Short, Tiny, Far; the fog key does the same and Shift+fog
+  goes back (`(value + delta) & 3`). Difficulty from Normal goes Hard, Peaceful, Easy, Normal.
+- GUI Scale Large and Auto both give scale 2 at 854x480: `ScaledResolution` stops when
+  `width / (scale + 1) < 320`.
+- `lastServer` stores `:` as `_` and the multiplayer field reads it back as `:`. A refused
+  connection shows `Failed to connect to the server` and `Connection refused`.
+- In singleplayer the chat key opens nothing (`runTick` checks `isMultiplayerWorld()`), Enter in
+  `GuiChat` closes it without adding a line, and F1/F3/F5/F8 are ignored while a screen is open.
+- A short `GuiSlot` list is centred (`amountScrolled` goes negative), so the first world of two is
+  at y 88..123, not at the top. A press is only taken after a frame that saw the button up.
+- Renaming rewrites `level.dat` in place and leaves `level.dat_old`; the world list falls back to
+  `level.dat_old` when `level.dat` is missing. A new world's folder gets `-` appended while the
+  name exists. Loading a save creates the four region files around spawn with only their 8 KiB
+  headers; converting a version-0 save rewrites `level.dat` with version 19132.
+- The seed field has `maxStringLength` 0, which means no limit; the name field allows 32.
+- Rebinding shows `> KEY <` while waiting; Escape binds Escape. Key names are LWJGL's.
+- Screenshots are named from the clock in the default time zone, `_2` for a second shot in the same
+  second. `getAppDir` gives `~/.minecraft` on Linux and Solaris, `%APPDATA%/.minecraft` (or
+  `~/.minecraft` without `APPDATA`) on Windows, `~/Library/Application Support/minecraft` on macOS
+  and `~/minecraft` elsewhere.
+- `streaming/` sound names keep their digits only after `loadSoundSettings`; a resource file at
+  the top of `resources/` fails to install.
+- The achievement toast slides in over 375 ms and out after 2625 ms of its 3000 ms; HUD chat lines
+  are shown fully until 180 ticks, fade until 200 and then hide.
+- Fast graphics drops the grass side overlay (`RenderBlocks.fancyGrass`, set by `Minecraft.run`),
+  and smooth lighting is its own option: fast graphics with smooth lighting on is valid.
 
 ## Beta 1.7.3 video options audit
 
@@ -515,10 +662,26 @@ total).
   stack (`Mesa 26.3.1-arch3.1` / `llvmpipe LLVM 23.1.5` / `LP_NUM_THREADS=1`). Cross-GPU or Vulkan
   reimplementations (Lazuli) should compare against the calibrated `channel_mean`, `hist_*_16`, and
   `luma_grid` thresholds above.
-- **Interactive GUI events:** Static snapshots cover drawing (`initGui`, `drawScreen`, tooltips,
-  slots, text boxes) across all 27 reachable screens, but do not yet drive interactive click/scroll/
-  typing handlers (which account for most uncovered branches in `GuiScreen`, `GuiSlot`, and
-  `GuiContainer`).
+- **Interactive GUI events:** `flow-*` scenes drive button clicks, slot clicks, typing and
+  `GuiSlot` selection through the screens' own input methods (see Scene probes). Not driven:
+  `GuiSlot` and `GuiAchievements` mouse dragging and the scroll bar, `GuiStats` Blocks and Items
+  tabs with counters, the multiplayer-only actions (Leave Bed and Escape in `GuiSleepMP` send a
+  `Packet19` through `EntityClientPlayerMP`; `GuiDownloadTerrain.updateScreen` needs a
+  `NetClientHandler`; chat and sign packets are only sent in multiplayer), and `GuiUnused`
+  (unreachable, above).
+- **Fast-graphics grass sides in older scenes:** `Minecraft.run` sets `RenderBlocks.fancyGrass =
+  fancyGraphics` before every frame. The render twins do not run that loop, so the scenes frozen
+  before `opt-fast-run-loop` (`terrain-day-fast`, `opt-cave-fast`, `opt-sky-clouds-fast`) keep the
+  static default `true` and draw the biome-tinted grass side overlay that vanilla fast graphics
+  does not draw. Their hashes are kept; `opt-fast-run-loop`, `opt-cave-fast-ao` and
+  `opt-ao-night-fast` set it as the run loop does. Compare fast graphics against those.
+- **Audio and network boundaries:** Volume sliders run against a never-constructed `SoundSystem`
+  (`sound-boundary`), so the values and labels are evidence but not the sound. `resources/` is
+  only walked locally; the HTTP download in `ThreadDownloadResources.run` is not started. The
+  connect flow only reaches a refused loopback port.
+- **Run-loop-only drawing:** The F3 frame-time chart (`Minecraft.displayDebugInfo`) and the
+  F2 key poll (`screenshotListener`) belong to `Minecraft.run`; the probe calls
+  `ScreenShotHelper.saveScreenshot` directly and the chart is not drawn.
 - **Multiplayer / online-only render paths:** `RenderPlayer` remote nameplates, `deadmau5` ears,
   downloaded skin/cape HTTP textures (`ImageBufferDownload`), `RenderFish` bobber casting, and
   `MapItemRenderer` live map updates remain outside the offline single-frame scope.
