@@ -33,6 +33,7 @@ The last three move into `reference/` once their owners' open branches land.
 
 - [Architecture](concepts/architecture.md)
 - [Twins](concepts/twins.md)
+- [Recompile defects](concepts/recompile-defects.md)
 - [Evidence policy](concepts/evidence-policy.md)
 - [Mods](concepts/mods.md)
 - [Mods plan](concepts/mods-plan.md)
