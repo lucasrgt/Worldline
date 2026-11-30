@@ -33,11 +33,6 @@ final class WireServerHandle implements AutoCloseable {
   }
 
   static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
-      Path fixtureWorld, String game, boolean multi) throws Exception {
-    return startOfficial(runDir, classesDir, serverJar, fixtureWorld, game, multi, false);
-  }
-
-  static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
       Path fixtureWorld, String game, boolean multi, boolean lockstep) throws Exception {
     int port = findFreePort();
     int stepPort = lockstep ? findFreePort() : 0;

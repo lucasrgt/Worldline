@@ -83,7 +83,7 @@ public final class WireMultiNormalizer {
       }
       if (pkt.unknown()) {
         st[1]++;
-        burst = flushMove(burst, protocol, out);
+        burst = flushMove(burst, out);
         head = flushHead(head, out);
         WireNormalizer.flushChunkQueue(chunks, chunkQueue, entityMap, out);
         out.add(entry(pkt.packetId(), pkt.name(), pkt.rawFields(), pkt.rawSha256()));
@@ -102,7 +102,7 @@ public final class WireMultiNormalizer {
         st[6]++;
         if (!timeEmitted) {
           timeEmitted = true;
-          burst = flushMove(burst, protocol, out);
+          burst = flushMove(burst, out);
           head = flushHead(head, out);
           out.add(entry(id, pkt.name(), "phase=" + dimPhase + " time=NORM", "normalized(time)"));
         }
@@ -122,7 +122,7 @@ public final class WireMultiNormalizer {
         if (fields.equals(playerInfo.put(WireNormalizer.playerInfoKey(fields), fields))) {
           continue;
         }
-        burst = flushMove(burst, protocol, out);
+        burst = flushMove(burst, out);
         head = flushHead(head, out);
         out.add(entry(id, pkt.name(), fields, "normalized(player-ping)"));
         continue;
@@ -137,7 +137,7 @@ public final class WireMultiNormalizer {
           continue;
         }
         if (burst != null && !burst.entity.equals(ent)) {
-          burst = flushMove(burst, protocol, out);
+          burst = flushMove(burst, out);
         }
         if (head != null && !entityPrefix(head.fields()).equals(ent)) {
           head = flushHead(head, out);
@@ -154,7 +154,7 @@ public final class WireMultiNormalizer {
           continue;
         }
         if (burst != null && !burst.entity.equals(ent)) {
-          burst = flushMove(burst, protocol, out);
+          burst = flushMove(burst, out);
         }
         if (head != null && !entityPrefix(head.fields()).equals(ent)) {
           head = flushHead(head, out);
@@ -165,7 +165,7 @@ public final class WireMultiNormalizer {
       boolean nonPlayerEvent = (id == 0x15 || id == 0x16 || id == 0x1C || id == 0x1D)
           && !players.contains(entityPrefix(fields));
       if (!nonPlayerEvent) {
-        burst = flushMove(burst, protocol, out);
+        burst = flushMove(burst, out);
         head = flushHead(head, out);
       }
       if (id == 0x09) {
@@ -191,15 +191,14 @@ public final class WireMultiNormalizer {
       }
       out.add(entry(id, pkt.name(), fields, rawHash));
     }
-    flushMove(burst, protocol, out);
+    flushMove(burst, out);
     flushHead(head, out);
     WireNormalizer.flushChunkQueue(chunks, chunkQueue, entityMap, out);
   }
 
-  private static MoveBurst flushMove(MoveBurst b, int protocol,
-      List<WireNormalizer.NormalizedEntry> out) {
+  private static MoveBurst flushMove(MoveBurst b, List<WireNormalizer.NormalizedEntry> out) {
     if (b != null) {
-      WireNormalizer.NormalizedEntry e = b.toEntry(protocol);
+      WireNormalizer.NormalizedEntry e = b.toEntry();
       if (e != null) {
         out.add(e);
       }
@@ -262,15 +261,10 @@ public final class WireMultiNormalizer {
       }
     }
 
-    WireNormalizer.NormalizedEntry toEntry(int protocol) {
-      boolean p29 = protocol == 29;
-      boolean moved = hasDelta && (p29
-          ? (Math.abs(dx) >= 4 || Math.abs(dy) >= 4 || Math.abs(dz) >= 4)
-          : (dx != 0 || dy != 0 || dz != 0));
-      String disp = p29
-          ? "dir=(" + sign4(dx) + "," + sign4(dy) + "," + sign4(dz) + ")"
-          : "d=(" + dx + "," + dy + "," + dz + ")";
-      String moveHash = p29 ? "normalized(peer-move-deadband)" : "normalized(peer-move)";
+    WireNormalizer.NormalizedEntry toEntry() {
+      boolean moved = hasDelta && (dx != 0 || dy != 0 || dz != 0);
+      String disp = "d=(" + dx + "," + dy + "," + dz + ")";
+      String moveHash = "normalized(peer-move)";
       if (hasTeleport) {
         String f = entity + " " + teleportPos
             + (moved ? " " + disp : "")
@@ -284,13 +278,9 @@ public final class WireMultiNormalizer {
         return entry(0x1F, "RelEntityMove", entity + " " + disp, moveHash);
       }
       if (lastRot != null) {
-        return entry(0x20, "EntityLook", entity + " " + lastRot, "normalized(peer-move)");
+        return entry(0x20, "EntityLook", entity + " " + lastRot, moveHash);
       }
       return null;
-    }
-
-    private static String sign4(int delta) {
-      return delta >= 4 ? "+" : (delta <= -4 ? "-" : "0");
     }
   }
 }
