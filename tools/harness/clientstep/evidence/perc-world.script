@@ -1,0 +1,219 @@
+client-script 1
+# Perception (trace 4): steps on every StepSound, breaking each block material, doors, levers,
+# buttons, plates, a chest, fire, torches, redstone, lava, flowing water, water into lava, a
+# splash, rain and thunder, then a Nether portal built, lit and travelled.
+seed 17320111203
+world flat
+render frames
+trace 4
+rand-seed 621
+dist-seed 622
+math-seed 623
+entity-seed 624
+container-seed 625
+display-seed 626
+difficulty 0
+ticks 1480
+digest-every 100
+entity-radius 16
+# Walkway at y 23 with ten floor materials along +Z, three blocks each.
+@ 0 fill -12 22 -12 12 23 40 1 0
+@ 0 fill -12 24 -12 12 32 40 0 0
+@ 0 fill -1 23 0 1 23 2 5 0   # planks: step.wood
+@ 0 fill -1 23 3 1 23 5 13 0   # gravel: step.gravel
+@ 0 fill -1 23 6 1 23 8 2 0   # grass: step.grass
+@ 0 fill -1 23 9 1 23 11 1 0   # stone: step.stone
+@ 0 fill -1 23 12 1 23 14 42 0   # iron block: step.stone at pitch 1.5
+@ 0 fill -1 23 15 1 23 17 20 0   # glass: step.stone
+@ 0 fill -1 23 18 1 23 20 35 0   # wool: step.cloth
+@ 0 fill -1 23 21 1 23 23 12 0   # sand: step.sand
+@ 0 fill -1 23 24 1 23 26 1 0   # snow layer on stone: step.cloth
+@ 0 fill -1 23 27 1 23 29 80 0   # snow block: step.cloth
+@ 0 fill -1 24 24 1 24 26 78 0
+# Targets at eye level beside the walkway, one per material, on stone supports.
+@ 0 set 2 24 1 1 0
+@ 0 set 2 25 1 5 0   # planks, axe
+@ 0 set 2 24 4 1 0
+@ 0 set 2 25 4 13 0   # gravel, shovel
+@ 0 set 2 24 7 1 0
+@ 0 set 2 25 7 2 0   # grass, shovel
+@ 0 set 2 24 10 1 0
+@ 0 set 2 25 10 1 0   # stone, pickaxe
+@ 0 set 2 24 13 1 0
+@ 0 set 2 25 13 42 0   # iron block, pickaxe
+@ 0 set 2 24 16 1 0
+@ 0 set 2 25 16 20 0   # glass, hand: random.glass
+@ 0 set 2 24 19 1 0
+@ 0 set 2 25 19 35 0   # wool, shears
+@ 0 set 2 24 22 1 0
+@ 0 set 2 25 22 12 0   # sand, shovel: step.gravel
+@ 0 set 2 24 25 1 0
+@ 0 set 2 25 25 80 0   # snow block, shovel
+@ 0 set 2 24 28 1 0
+@ 0 set 2 25 28 18 0   # leaves, shears
+@ 0 give 0 278 1 0
+@ 0 give 1 277 1 0
+@ 0 give 2 279 1 0
+@ 0 give 3 359 1 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 0
+@ 2 key forward down
+@ 146 key forward up
+# Break each target: dig step sounds while held, then the aux 2001 break sound and digging particles.
+@ 150 tp 0.5 24 1.5
+@ 150 look -90 0
+@ 151 key h3 down
+@ 152 key h3 up
+@ 154 mouse 0 down
+@ 184 mouse 0 up
+@ 190 tp 0.5 24 4.5
+@ 190 look -90 0
+@ 191 key h2 down
+@ 192 key h2 up
+@ 194 mouse 0 down
+@ 224 mouse 0 up
+@ 230 tp 0.5 24 7.5
+@ 230 look -90 0
+@ 231 key h2 down
+@ 232 key h2 up
+@ 234 mouse 0 down
+@ 264 mouse 0 up
+@ 270 tp 0.5 24 10.5
+@ 270 look -90 0
+@ 271 key h1 down
+@ 272 key h1 up
+@ 274 mouse 0 down
+@ 304 mouse 0 up
+@ 310 tp 0.5 24 13.5
+@ 310 look -90 0
+@ 311 key h1 down
+@ 312 key h1 up
+@ 314 mouse 0 down
+@ 344 mouse 0 up
+@ 350 tp 0.5 24 16.5
+@ 350 look -90 0
+@ 351 key h5 down
+@ 352 key h5 up
+@ 354 mouse 0 down
+@ 384 mouse 0 up
+@ 390 tp 0.5 24 19.5
+@ 390 look -90 0
+@ 391 key h4 down
+@ 392 key h4 up
+@ 394 mouse 0 down
+@ 424 mouse 0 up
+@ 430 tp 0.5 24 22.5
+@ 430 look -90 0
+@ 431 key h2 down
+@ 432 key h2 up
+@ 434 mouse 0 down
+@ 464 mouse 0 up
+@ 470 tp 0.5 24 25.5
+@ 470 look -90 0
+@ 471 key h2 down
+@ 472 key h2 up
+@ 474 mouse 0 down
+@ 504 mouse 0 up
+@ 510 tp 0.5 24 28.5
+@ 510 look -90 0
+@ 511 key h4 down
+@ 512 key h4 up
+@ 514 mouse 0 down
+@ 544 mouse 0 up
+# Door, lever, button, pressure plate and chest west of the walkway. The door ray runs 0.9 into
+# the cell so it meets the door open and closed. A chest plays no sound in Beta 1.7.3.
+@ 560 tp -7.1 24 -6.5
+@ 560 look 0 40                       # aims at the lower half, whose meta sets the box
+@ 560 set -8 24 -5 64 1
+@ 560 set -8 25 -5 64 8
+@ 564 mouse 1 down
+@ 565 mouse 1 up
+@ 568 mouse 1 down
+@ 569 mouse 1 up
+@ 572 mouse 1 down
+@ 573 mouse 1 up
+@ 576 mouse 1 down
+@ 577 mouse 1 up
+@ 580 mouse 1 down
+@ 581 mouse 1 up
+@ 584 mouse 1 down
+@ 585 mouse 1 up
+@ 588 mouse 1 down
+@ 589 mouse 1 up
+@ 592 mouse 1 down
+@ 593 mouse 1 up
+@ 596 mouse 1 down
+@ 597 mouse 1 up
+@ 600 set -8 25 -5 0 0
+@ 600 set -8 24 -5 69 5
+@ 600 tp -7.5 24 -6.5
+@ 600 look 0 35
+@ 604 mouse 1 down
+@ 605 mouse 1 up
+@ 609 mouse 1 down
+@ 610 mouse 1 up
+@ 614 mouse 1 down
+@ 615 mouse 1 up
+@ 619 mouse 1 down
+@ 620 mouse 1 up
+@ 625 set -8 24 -5 0 0
+@ 625 set -8 25 -4 1 0
+@ 625 set -8 25 -5 77 4
+@ 625 look 0 2
+@ 629 mouse 1 down
+@ 630 mouse 1 up
+@ 660 set -8 25 -5 0 0
+@ 660 set -8 25 -4 0 0
+@ 660 set -8 24 -5 70 0
+@ 660 look 0 0
+@ 662 key forward down
+@ 674 key forward up
+@ 680 key back down
+@ 690 key back up
+@ 695 set -8 24 -5 54 0
+@ 695 tp -7.5 24 -6.5
+@ 695 look 0 45
+@ 698 mouse 1 down
+@ 699 mouse 1 up
+@ 707 key escape down
+@ 708 key escape up
+# Fire on netherrack, torches, a powered wire, a lava pool, flowing water and water meeting lava.
+@ 720 fill 4 23 -10 6 23 -8 87 0   # netherrack keeps its fire
+@ 720 tp 5.5 24 -6.5
+@ 720 look 0 39
+@ 720 give 4 259 1 0
+@ 721 key h5 down
+@ 722 key h5 up
+@ 724 mouse 1 down   # flint and steel: fire.ignite
+@ 725 mouse 1 up
+@ 728 fill 4 24 -10 6 24 -8 51 0   # fire.fire, largesmoke and smoke
+@ 728 set 0 24 -11 50 5   # torches: flame and smoke
+@ 728 set -2 24 -11 50 5
+@ 728 set 0 24 -8 76 5   # redstone torch and wire: reddust
+@ 728 fill 1 24 -8 3 24 -8 55 0
+@ 728 fill -8 23 -10 -6 23 -8 11 0   # lava pool: lava particles
+@ 728 set 8 24 -3 9 0   # flowing water: liquid.water
+@ 728 tp 0.5 24 -5.5
+@ 728 look 0 0
+@ 780 set -5 24 -9 9 0   # water flows into the lava: random.fizz
+@ 810 item -7 24 -9 4 1 0   # a cobblestone item falls into lava: random.fizz
+# A deep water tank west of the lava: the player drops into it (random.splash, bubble, splash).
+@ 820 fill -11 21 -4 -9 23 -2 9 0
+@ 820 fill -12 20 -5 -8 20 -1 1 0
+@ 850 tp -9.5 29 -2.5
+@ 880 tp 0.5 24 -5.5
+# Rain, then thunder and a lightning bolt.
+@ 1000 weather rain 300   # ambient.weather.rain, rain and splash particles, smoke over lava
+@ 1090 weather thunder 300
+@ 1100 lightning 3 24 3   # ambient.weather.thunder and random.explode
+@ 1140 weather clear 12000
+# Nether portal: obsidian frame lit with flint and steel; the player walks in and travels.
+@ 1160 tp 0.5 24 34.5
+@ 1160 look 0 45
+@ 1160 fill -1 23 36 2 27 36 49 0
+@ 1160 fill 0 24 36 1 26 36 0 0
+@ 1164 mouse 1 down   # portal particles and portal.portal
+@ 1165 mouse 1 up
+@ 1180 look 0 0
+@ 1180 key forward down   # portal.trigger, then portal.travel to the Nether
+@ 1188 key forward up

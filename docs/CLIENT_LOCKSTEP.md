@@ -513,10 +513,13 @@ health, inventory and position, and then plays seeded or systematic input:
 | `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `2907d33d46aed24015b25b40a338ae4c98fd6e16588451d7f3b0dc5528cd86ea` |
 | `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `df9e1f8047ce43dc9d50d5695b3b3801fbb037dbe791d563bf5f553283dc2957` |
 | `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `912b011e6dc5af25b93d8c951d71e258abecb1b93046d9a6cd11ddfb85acc876` |
+| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `22cd29bcebb4521c03c6cc0f0fc147ce31b309a5984279369526a6f68f7daa9f` |
+| `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `98f380f3815649d6abc8937140a30d4bb374d6a77e9894245cadf92b2ac5cacc` |
+| `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `2d5d567ed7af1e2d02ea990d2c8aa0de74fb8cc8b9f708f24fee8aeda723d99e` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`
-leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 28
-scripts takes about 25 minutes with two game processes at a time.
+leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 31
+scripts takes about 30 minutes with two game processes at a time.
 
 ## Coverage
 
