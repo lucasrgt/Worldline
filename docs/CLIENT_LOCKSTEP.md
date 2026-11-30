@@ -80,7 +80,9 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepInputs.java` | Input and setup op application |
 | `driver/ClientstepFrame.java` | The chunk-relevant part of a rendered frame |
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
-| `driver/ClientstepObserver.java` | The `client-trace 1` writer |
+| `driver/ClientstepFlatWorld.java` | Flat-surface `ISaveHandler`/`IChunkLoader` boundary for `world flat` |
+| `driver/ClientstepFeel.java` | `client-trace 2` feel observations and `EffectRenderer` spy |
+| `driver/ClientstepObserver.java` | The `client-trace 1` / `client-trace 2` writer |
 | `driver/ClientstepChunks.java` | Chunk, block and digest lines of the trace |
 | `driver/ClientstepRandom.java`, `ClientstepClock.java` | Seeded generators and the virtual clock |
 | `headless/org/lwjgl/**` | Worldline's LWJGL stand-ins (no natives, no window) |
@@ -188,8 +190,9 @@ keys: `seed` (world seed), `world` (`flat` or `generated`), `render` (`frames` o
 render modes), `rand-seed`, `dist-seed`,
 `math-seed`, `entity-seed`, `container-seed`, `display-seed`, `difficulty` (0..3),
 `ticks` (1..5999), `digest-every`, `entity-radius` (blocks around the player whose entities are
-traced). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has loaded and
-before tick 1. Block coordinates `x y z` are integers relative to the world spawn point
+traced). Optional key: `trace` (`1` or `2`, default `1`; `trace 2` opts into `client-trace 2`
+feel observations). Inputs are `@ TICK OP ARGS...`; tick 0 inputs are applied after the world has
+loaded and before tick 1. Block coordinates `x y z` are integers relative to the world spawn point
 (`World.getSpawnPoint()`, printed as `origin`).
 
 | Op | Effect |
@@ -213,6 +216,11 @@ before tick 1. Block coordinates `x y z` are integers relative to the world spaw
 | `spawn NAME x y z` | `EntityList.createEntityInWorld` at the cell centre, `entityJoinedWorld` |
 | `item x y z ID COUNT DAMAGE` | `EntityItem` at the cell centre, pickup delay 10 |
 | `kill R` | `setEntityDead` on every other entity within R blocks of the player |
+| `chat TEXT...` | `GuiIngame.addChatMessage` with the joined text |
+| `weather clear\|rain\|thunder [TICKS]` | sets `WorldInfo` rain/thunder flags and durations (default 12000 ticks) |
+| `lightning x y z` | spawns `EntityLightningBolt` via `World.addWeatherEffect` |
+| `ambient N` | sets `World.soundCounter` (cave ambient countdown) directly |
+| `music N` | sets `SoundManager.ticksBeforeMusic` directly |
 
 Attack and use target whatever `EntityRenderer.getMouseOver` finds along the player's look, so
 aiming is done with `look`/`turn` and the trace records the ray result. Riding a minecart or
@@ -273,6 +281,54 @@ Observation lines, in order:
   array (light = sky-light then block-light nibbles).
 
 The trace hash is the SHA-256 of the whole file.
+
+### Feel observations (`client-trace 2`)
+
+Scripts with `trace 2` in their header emit `client-trace 2` (and append `trace=2` to `config`).
+Existing `client-trace 1` scripts and their frozen hashes are unchanged.
+
+In `trace 2` mode, `render frames` also executes the deterministic HUD, overlay, particle, weather
+and achievement-toast frame calls after the chunk pass (`RenderManager.cacheActiveRenderInfo`,
+`EffectRenderer.func_1187_b` and `renderParticles`, `EntityRenderer.renderRainSnow` and
+`func_4135_b`, `GuiIngame.renderGameOverlay`, and `GuiAchievement.updateAchievementWindow`;
+`render none` still ticks `updateAchievementWindow` so toasts expire after 3000 virtual ms).
+`SoundManager.playRandomMusicIfReady` runs its deterministic `ticksBeforeMusic` countdown and
+reset without opening OpenAL.
+
+Each tick (and `setup`) adds six client-feel observation groups after `fx`:
+
+- **Particles:**
+  - `pf NAME posX posY posZ motionX motionY motionZ` (IEEE-754 double hex bits) for every
+    `EntityFX` added to `EffectRenderer` that tick (preserving `RenderGlobal.spawnParticle` names
+    such as `bubble`, `splash`, `portal`, `largesmoke`, `snowballpoof`, `heart` and canonical
+    `EntityFX` names `rain`, `digging`, `pickup`, `smoke` for direct `addEffect` calls);
+  - `fxt TYPE=COUNT ...` (or `fxt -`): live particle counts across `EffectRenderer.fxLayers[0..3]`
+    keyed by canonical `EntityFX` type in sorted order.
+- **Sounds, music and cave ambient:**
+  - `se NAME x y z volume pitch` (IEEE-754 float hex bits) for every sound call that tick in
+    call order (`fx:` for `playSoundFX`, `stream:` for records, `music:random` when
+    `ticksBeforeMusic` reaches 0);
+  - `snd music=<ticksBeforeMusic> cave=<World.soundCounter> rain=<rainingStrength>
+    thunder=<thunderingStrength> flash=<field_27172_i> bolts=<weatherEffects size>`.
+- **Camera and overlays:**
+  - `cam dist=<distanceWalkedModified> pdist=<prevDistanceWalkedModified> pcyaw=<field_775_e>
+    cyaw=<field_774_f> pcpitch=<cameraPitch> cpitch=<field_9328_R>
+    hurt=<hurtTime>/<maxHurtTime>@<attackedAtYaw>`;
+  - `ovl water=<0|1> fire=<0|1> pumpkin=<0|1> portal=<0|1>:<prevTimeInPortal>:<timeInPortal>
+    wall=<0|1> sleep=<sleeping>:<sleepTimer>`.
+- **HUD state:**
+  - `hud shake=<health<=4> anim=<slot0..8 animationsToGo> chat=<chatMessageList size>`;
+  - `chat INDEX age=<ChatLine.updateCounter> <message>` for each entry in `GuiIngame.chatMessageList`;
+  - `ach active=<0|1> info=<0|1> id=<statId or -> timer=<elapsed ms> | <title> | <text>` from
+    `GuiAchievement`.
+- **Held and dropped items:**
+  - `hand equip=<equippedProgress> pequip=<prevEquippedProgress> swing=<swingProgress>
+    pswing=<prevSwingProgress> swinging=<isSwinging>:<swingProgressInt>`;
+  - dropped `EntityItem` lines (`e ...`) append `hover=<field_804_d>` (float bits) beside `age=`.
+- **TextureFX state hashes:**
+  - `tfx NAME <sha256>` (64-hex SHA-256 of `TextureFX.imageData`) for each registered `TextureFX`
+    instance (`lava`, `water`, `portal`, `compass`, `clock`, `water-flow`, `lava-flow`, `fire-0`,
+    `fire-1`).
 
 ## Determinism hazards
 
@@ -345,6 +401,10 @@ health, inventory and position, and then plays seeded or systematic input:
 | `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `648d0946b35cf9b7fe298eabd41e2202e61aff125a5406c69951f8ad97ecc2fa` |
 | `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `4342926a0357364eb3d747d9afb29abf060ce6140546b270c64661bf9f9e2145` |
 | `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `5c1f7b35402294f5dbb5addffe9acad47ba0a20d2bfaf41ce707642a1959cc0c` |
+| `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `a4ecbb5ac066b5baf83ad15c2639c644f3e3c32834830e5eb1a6a592f2d046d8` |
+| `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `1e6d5b6576934e297ae23b587dc5c4869d837fd5acf130b88bf96f7090b79e67` |
+| `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `bf50fc110acd736b1fd349584b388f46be838a2de8cce0404899f83134bc0d8f` |
+| `feel-weather-portal` | flat, frames, trace 2, 360 ticks | cave ambient, rain/thunder/lightning, snowball/heart particles, Nether portal + TextureFX | `2dceb74f3d66d7e6f81df730f71ef33aae1d67ea287ae62648aba23029b6cd65` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`
 leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` takes about 20
@@ -404,13 +464,72 @@ drawing half of `EntityRenderer` and `GuiIngame`) and in mechanics no theme driv
 circuits and pistons (`BlockRedstoneWire` 38%, `BlockPistonBase` 31%), wolves (29%), ghast
 fireballs, and minecart rail logic (`EntityMinecart` 50%, `RailLogic` 54%).
 
+### Client feel coverage (mapped twin, JaCoCo 0.8.12)
+
+Measured on the RetroMCP-mapped twin with JaCoCo 0.8.12 over the 18 baseline scripts (BEFORE) vs
+all 22 scripts including the four `feel-*` scripts (AFTER):
+
+| Class | Lines BEFORE | Lines AFTER | Branches BEFORE | Branches AFTER |
+| --- | --- | --- | --- | --- |
+| `EffectRenderer` | 52/91 (57.1%) | 85/91 (93.4%) | 29/52 (55.8%) | 46/52 (88.5%) |
+| `EntityFX` | 45/62 (72.6%) | 60/62 (96.8%) | 4/4 (100.0%) | 4/4 (100.0%) |
+| `EntityBubbleFX` | 25/25 (100.0%) | 25/25 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) |
+| `EntityDiggingFX` | 17/32 (53.1%) | 32/32 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) |
+| `EntityExplodeFX` | 23/25 (92.0%) | 25/25 (100.0%) | 4/4 (100.0%) | 4/4 (100.0%) |
+| `EntityFlameFX` | 24/37 (64.9%) | 24/37 (64.9%) | 3/8 (37.5%) | 3/8 (37.5%) |
+| `EntityFootStepFX` | 0/37 (0.0%) | 0/37 (0.0%) | 0/4 (0.0%) | 0/4 (0.0%) |
+| `EntityHeartFX` | 0/38 (0.0%) | 35/38 (92.1%) | 0/10 (0.0%) | 7/10 (70.0%) |
+| `EntityLavaFX` | 29/34 (85.3%) | 34/34 (100.0%) | 6/6 (100.0%) | 6/6 (100.0%) |
+| `EntityNoteFX` | 29/41 (70.7%) | 29/41 (70.7%) | 4/10 (40.0%) | 4/10 (40.0%) |
+| `EntityPickupFX` | 13/34 (38.2%) | 34/34 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) |
+| `EntityPortalFX` | 29/41 (70.7%) | 41/41 (100.0%) | 2/2 (100.0%) | 2/2 (100.0%) |
+| `EntityRainFX` | 33/35 (94.3%) | 35/35 (100.0%) | 12/12 (100.0%) | 12/12 (100.0%) |
+| `EntityReddustFX` | 34/44 (77.3%) | 34/44 (77.3%) | 6/12 (50.0%) | 6/12 (50.0%) |
+| `EntitySlimeFX` | 7/22 (31.8%) | 22/22 (100.0%) | 0/0 (-) | 0/0 (-) |
+| `EntitySmokeFX` | 35/43 (81.4%) | 42/43 (97.7%) | 6/10 (60.0%) | 9/10 (90.0%) |
+| `EntitySnowShovelFX` | 0/40 (0.0%) | 0/40 (0.0%) | 0/8 (0.0%) | 0/8 (0.0%) |
+| `EntitySplashFX` | 8/8 (100.0%) | 8/8 (100.0%) | 5/6 (83.3%) | 5/6 (83.3%) |
+| `SoundManager` | 8/119 (6.7%) | 8/119 (6.7%) | 0/74 (0.0%) | 0/74 (0.0%) |
+| `EntityRenderer` | 169/647 (26.1%) | 292/647 (45.1%) | 44/276 (15.9%) | 93/276 (33.7%) |
+| `GuiIngame` | 30/279 (10.8%) | 227/279 (81.4%) | 6/106 (5.7%) | 76/106 (71.7%) |
+| `GuiAchievement` | 16/89 (18.0%) | 77/89 (86.5%) | 0/20 (0.0%) | 16/20 (80.0%) |
+| `ItemRenderer` | 34/357 (9.5%) | 298/357 (83.5%) | 26/72 (36.1%) | 61/72 (84.7%) |
+| `TextureFX` | 13/14 (92.9%) | 13/14 (92.9%) | 3/4 (75.0%) | 3/4 (75.0%) |
+| `TextureWaterFX` | 43/50 (86.0%) | 43/50 (86.0%) | 20/22 (90.9%) | 20/22 (90.9%) |
+| `TextureWaterFlowFX` | 44/51 (86.3%) | 44/51 (86.3%) | 20/22 (90.9%) | 20/22 (90.9%) |
+| `TextureLavaFX` | 40/47 (85.1%) | 40/47 (85.1%) | 18/20 (90.0%) | 18/20 (90.0%) |
+| `TextureLavaFlowFX` | 43/50 (86.0%) | 43/50 (86.0%) | 18/20 (90.0%) | 18/20 (90.0%) |
+| `TextureFlamesFX` | 37/44 (84.1%) | 37/44 (84.1%) | 25/28 (89.3%) | 25/28 (89.3%) |
+| `TexturePortalFX` | 48/56 (85.7%) | 48/56 (85.7%) | 17/20 (85.0%) | 17/20 (85.0%) |
+| `TextureCompassFX` | 67/87 (77.0%) | 67/87 (77.0%) | 28/32 (87.5%) | 28/32 (87.5%) |
+| `TextureWatchFX` | 53/61 (86.9%) | 53/61 (86.9%) | 22/24 (91.7%) | 22/24 (91.7%) |
+| `EntityItem` | 67/78 (85.9%) | 67/78 (85.9%) | 21/26 (80.8%) | 21/26 (80.8%) |
+| `EntityPlayerSP` | 109/139 (78.4%) | 122/139 (87.8%) | 52/94 (55.3%) | 76/94 (80.9%) |
+| `RenderGlobal` | 451/954 (47.3%) | 453/954 (47.5%) | 230/441 (52.2%) | 232/441 (52.6%) |
+| `World` | 1072/1371 (78.2%) | 1092/1371 (79.6%) | 667/980 (68.1%) | 688/980 (70.2%) |
+| **Total (36 classes)** | **2747/5182 (53.0%)** | **3589/5182 (69.3%)** | **1306/2437 (53.6%)** | **1550/2437 (63.6%)** |
+
+`World` ambient/weather methods (`addWeatherEffect`, `func_27163_E`, `updateWeather`,
+`stopPrecipitation`, `updateBlocksAndPlayCaveSounds`, `randomDisplayUpdates`, `func_27166_f`,
+`func_27162_g`, `func_27160_B`, `func_27161_C`, `canBlockBeRainedOn`):
+
+- BEFORE: 107/136 lines (78.7%), 64/112 branches (57.1%)
+- AFTER: 117/136 lines (86.0%), 76/112 branches (67.9%) (`addWeatherEffect` 0% -> 100%,
+  `canBlockBeRainedOn` 25.0% -> 100.0% lines / 12.5% -> 87.5% branches)
+
+`EntityFootStepFX` and `EntitySnowShovelFX` stay at 0% because no vanilla Beta 1.7.3 code spawns
+`"footstep"` or `"snowshovel"`. `SoundManager` stays at 6.7% because headless runs never load
+`paulscode.sound.SoundSystem` / OpenAL; sound event parameters and `ticksBeforeMusic` are tracked
+through `ClientstepBoundaries.Sound` and `ClientstepFeel.tickMusic`.
+
 ## Limits
 
 - One frame per tick at partial tick 0; a real client renders a variable number of frames per tick
   at varying partial ticks, and so rebuilds renderers at a rate that depends on its speed.
 - Mouse look happens between ticks through `turn`.
 - No multiplayer: `WorldClient`, packets and `PlayerControllerMP` are never constructed.
-- Audio is observed as names only; the sound system is never loaded.
+- Audio is observed as names in `client-trace 1` and full call parameters plus `ticksBeforeMusic`
+  countdown in `client-trace 2`; OpenAL is never loaded.
 - Block changes are per-tick differences; a cell changed and restored inside one tick is not
   shown.
 - `world flat` replaces only the surface generator; the Nether is generated by vanilla code.
