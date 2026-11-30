@@ -1,0 +1,14 @@
+# Generic descriptor template for a local-only third-party mod archive.
+# Copy into local/artifacts/mods/<id>.properties (or a directory named by
+# mod.descriptors.dir in a local PIN / WORLDLINE_LOCKSTEP_DESCRIPTORS) and
+# place the matching archive in local/mods/<expected.sha256>/<filename>.
+# Never commit third-party mod archives, descriptors, scripts, or traces.
+id=example-mod-1.0.0
+era=b1.7.3
+loader=stationapi
+side=universal
+expected.bytes=0
+expected.sha256=0000000000000000000000000000000000000000000000000000000000000000
+source.url=local:user-supplied
+license=UNKNOWN
+redistributable=false

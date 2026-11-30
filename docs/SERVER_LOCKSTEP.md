@@ -41,7 +41,7 @@ coverage and 936 s with JaCoCo coverage).
 | `tools/harness/ServerLockstep.java`, `ServerLockstepGame.java` | Builds both twins for `--game` (`b1.7.3` or `1.2.5`), runs four processes, compares, checks evidence |
 | `tools/harness/ServerLockstepScripts.java` | Seeded version-1 script generator and `world-`/`generate-` selector router |
 | `tools/harness/lockstep/generator/` | Seeded generator: `LockstepGenerator` picks activities (v2 b1.7.3, v4 with `Generated125` for 1.2.5), `GeneratorPlan` holds the seeded stream and agenda, one `Generated*` class per input category |
-| `tools/harness/ServerLockstepCoverage.java`, `ServerLockstepSubsystems.java` | Optional JaCoCo coverage (official or mapped twin) and shared subsystem classification |
+| `tools/harness/ServerLockstepCoverage.java`, `ServerLockstepModCoverage.java`, `ServerLockstepSubsystems.java` | Optional JaCoCo coverage (official, mapped or per-mod archive on variants) and shared subsystem classification |
 | `tools/harness/lockstep/common/` | Name-independent driver (`LockstepDriver`, `LockstepWorldInputs`, `LockstepPlayerInputs`, `LockstepDigging`, `LockstepPlayerLine`, `LockstepAnvil`), scripted client (`LockstepClient`, `LockstepWire` Protocol 14 and 29), script parser, observer, trace writer, seeding |
 | `tools/harness/ServerLockstepAgent.java` | Packages the agent JAR and writes each process's class-source policy |
 | `tools/harness/lockstep/launcher/` | Class loader of the twin (parent: the platform loader) |
@@ -344,8 +344,36 @@ java tools/harness/Gate.java --server-lockstep verify-modloadermp+probe  # the p
 java tools/harness/Gate.java --server-lockstep verify-stationapi         # Knot, loader-neutral
 java tools/harness/Gate.java --server-lockstep verify-stationapi+probe   # the StationAPI probe
 java tools/harness/Gate.java --server-lockstep freeze-VARIANT            # rewrite traces.sha256
+java tools/harness/Gate.java --server-lockstep baseline-VARIANT          # diff against loader-neutral
+java tools/harness/Gate.java --server-lockstep modgen-VARIANT-SEED-TICKS # generate v3 mod script
 WORLDLINE_LOCKSTEP_CASE=NAME ... verify-VARIANT                           # one case, unchecked
 ```
+
+### Local-only third-party mod variants
+
+Third-party mod archives, descriptors, scripts, PINs, traces and coverage reports stay strictly
+under gitignored `local/` and are never committed:
+
+- Copy [artifacts/mods/TEMPLATE.properties.example](../artifacts/mods/TEMPLATE.properties.example)
+  to `local/artifacts/mods/<id>.properties` (or a directory named by `mod.descriptors.dir` in the
+  local PIN or `WORLDLINE_LOCKSTEP_DESCRIPTORS`), and place the archive in
+  `local/mods/<expected.sha256>/<filename>`.
+- Place the schema-3 PIN at `local/evidence/<game>/<variant>/server-simulation/PIN` (or under
+  `WORLDLINE_LOCKSTEP_EVIDENCE_ROOT`). Committed `evidence/` takes precedence when both exist.
+- Optional PIN keys for local variants: `mod.descriptors.dir` (extra descriptor directory),
+  `mod.scripts.dir` (where `*.script` files live if not next to the PIN) and `baseline.variant`
+  (loader-neutral variant to diff against; defaults to the prefix before `+`).
+- `freeze-VARIANT` on a local PIN rewrites its `traces.sha256` and seals its `evidence.sha256`.
+- `baseline-VARIANT` runs the loader-neutral baseline's frozen vanilla cases on `VARIANT` and
+  reports byte-for-byte matches, `pk`-only differences or the first divergent tick and line.
+- `modgen-VARIANT-SEED[-TICKS]` reads registered namespaced block, item and entity ids owned by
+  the variant's mods from `r` snapshot lines in `WORLDLINE_LOCKSTEP_MOD_REGISTRY` (or explicit
+  lists in `WORLDLINE_LOCKSTEP_MOD_IDS`) and writes a deterministic `lockstep-script 3` file (to
+  `WORLDLINE_LOCKSTEP_SCRIPT_OUT` or `.worldline/lockstep/`).
+- With `WORLDLINE_LOCKSTEP_COVERAGE=1`, run 1 of a jar-mod or knot variant runs under JaCoCo
+  0.8.12 after `LockstepAgent` (matching run 2 byte-for-byte), and `ServerLockstepModCoverage`
+  reports each pinned `mod.N` archive's own classes, per run and merged over the variant's cases,
+  as TSVs under gitignored `local/reports/mods-<game>/`.
 
 Each run directory is laid out as the loader expects: the loader archives are copied into it (on
 the classpath ahead of the official JAR, the jar-mod install order), mod archives into `mods/` and

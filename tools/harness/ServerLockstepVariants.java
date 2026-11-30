@@ -75,6 +75,8 @@ final class ServerLockstepVariants {
       produced.forEach((name, sha) -> text.append(name).append(' ').append(sha).append('\n'));
       Files.writeString(traces, text.toString(), StandardCharsets.UTF_8);
       System.out.println("  froze " + root.relativize(traces));
+      if (variant.local)
+        ServerLockstepBaseline.sealLocalPin(root, variant, traces, cases.values());
     }
   }
 
@@ -113,11 +115,11 @@ final class ServerLockstepVariants {
           label + " first diverges from vanilla in tick " + tick + " (line " + (first + 1) + ")");
   }
 
-  private static String mask(String line) {
+  static String mask(String line) {
     return line.startsWith("p ") ? line.replaceAll(" pk=\\S+", " pk=*") : line;
   }
 
-  private static Map<String, Path> cases(Path root, ServerLockstepGame game, ServerLockstepVariant variant)
+  static Map<String, Path> cases(Path root, ServerLockstepGame game, ServerLockstepVariant variant)
       throws IOException {
     Map<String, Path> cases = new TreeMap<>();
     if (variant.claim.equals("loader-neutral")) {
@@ -141,7 +143,7 @@ final class ServerLockstepVariants {
     return cases;
   }
 
-  private static Map<String, String> read(Path traces) throws IOException {
+  static Map<String, String> read(Path traces) throws IOException {
     require(Files.isRegularFile(traces), "frozen hashes are missing: " + traces);
     Map<String, String> hashes = new TreeMap<>();
     for (String line : Files.readAllLines(traces, StandardCharsets.UTF_8)) {
@@ -152,7 +154,7 @@ final class ServerLockstepVariants {
     return hashes;
   }
 
-  private static String stem(Path script) {
+  static String stem(Path script) {
     String name = script.getFileName().toString();
     return name.substring(0, name.length() - ".script".length());
   }

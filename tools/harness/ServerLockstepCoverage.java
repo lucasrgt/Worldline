@@ -49,7 +49,7 @@ final class ServerLockstepCoverage {
     if (Files.exists(directory.resolve(name + "-classes")))
       SafeTreeDelete.delete(directory.resolve(name + "-classes"));
     String options = "=destfile=" + directory.resolve(name + ".exec")
-        + ",append=false,inclnolocationclasses=true,excludes=Lockstep*:Official*:Mapped*:HexDigest*";
+        + ",append=false,inclnolocationclasses=true,excludes=Lockstep*:Official*:Mapped*:Intermediary*:HexDigest*";
     return List.of("-javaagent:" + agent + options, "-Dlockstep.dump=" + directory.resolve(name + "-classes"));
   }
 

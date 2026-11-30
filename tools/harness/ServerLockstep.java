@@ -72,6 +72,14 @@ public final class ServerLockstep {
       ServerLockstepVariants.run(this, root, classes, game, selector.substring(7), selector.startsWith("freeze-"));
       return;
     }
+    if (selector.startsWith("baseline-")) {
+      ServerLockstepBaseline.run(this, root, classes, game, selector.substring(9));
+      return;
+    }
+    if (selector.startsWith("modgen-")) {
+      ServerLockstepScripts.modGenerated(root, out, classes, game, selector);
+      return;
+    }
     if (selector.equals("verify") || selector.equals("freeze")) {
       List<Path> scripts = evidenceScripts();
       int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
@@ -217,7 +225,8 @@ public final class ServerLockstep {
       policy.addAll(variant.prepare(world));
     if (variant != null && variant.launch.equals("knot")) {
       List<String> options = ServerLockstepAgent.options(classes, classes.resolve(twin), List.of(), policy, world);
-      List<String> knot = ServerLockstepKnot.command(classes, variant, official, options, script, trace, world);
+      List<String> knot = ServerLockstepKnot.command(classes, variant, official, options, agent, script,
+          trace, world);
       return ServerLockstepProcesses.start(knot, world, trace);
     }
     if (variant != null) // jar-mod install order: the overlays shadow the official classes they replace
