@@ -1,0 +1,13 @@
+# saves-schema 1
+# target: tile-Furnace
+BurnTime TAG_Short
+CookTime TAG_Short
+Items TAG_List<TAG_Compound>
+Items[].Count TAG_Byte
+Items[].Damage TAG_Short
+Items[].Slot TAG_Byte
+Items[].id TAG_Short
+id TAG_String
+x TAG_Int
+y TAG_Int
+z TAG_Int
