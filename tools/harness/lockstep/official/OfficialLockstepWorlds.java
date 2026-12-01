@@ -71,6 +71,8 @@ final class OfficialLockstepWorlds {
     server.e = new dp[LockstepLoaderHooks.constant(server, "stationapi_modifyDimensionsSize", 2)]; // worldMngr
     Object flattened = LockstepLoaderHooks.redirect(server, "stationapi_flatten", directory, level, true);
     ie save = flattened != null ? (ie) flattened : new ie(directory, level, true); // SaveOldDir
+    if (script.spawn != null) // the level.dat initWorld finds; every World constructor loads it
+      save.a(levelDat(script, seed, level), new java.util.ArrayList<>()); // func_22095_a
     for (int index = 0; index < server.e.length; index++) {
       LockstepLoaderHooks.constant(server, "stationapi_captureDimensionIndex", index);
       Object other = index == 0 ? null : LockstepLoaderHooks.redirect(server,
@@ -84,20 +86,24 @@ final class OfficialLockstepWorlds {
       server.e[index].a(monsters, server.m); // setAllowedSpawnTypes
       server.f.a(server.e); // setPlayerManager
     }
-    for (dp value : server.e) {
-      ct info = value.q(); // getWorldInfo
-      if (script.time != null)
-        info.a(script.time[0]); // setWorldTime
-      if (script.rain != null) {
-        info.c((int) script.rain[0]); // setRainTime
-        info.b(script.rain[1] != 0); // setIsRaining
-      }
-      if (script.thunder != null) {
-        info.b((int) script.thunder[0]); // setThunderTime
-        info.a(script.thunder[1] != 0); // setIsThundering
-      }
-    }
     world = server.e[0];
+  }
+
+  /** A level.dat's world info: a new world's WorldInfo with the script's spawn, time and weather. */
+  private static ct levelDat(LockstepScript script, long seed, String level) {
+    ct info = new ct(seed, level); // WorldInfo
+    info.a((int) script.spawn[0], (int) script.spawn[1], (int) script.spawn[2]); // setSpawnPosition
+    if (script.time != null)
+      info.a(script.time[0]); // setWorldTime
+    if (script.rain != null) {
+      info.c((int) script.rain[0]); // setRainTime
+      info.b(script.rain[1] != 0); // setIsRaining
+    }
+    if (script.thunder != null) {
+      info.b((int) script.thunder[0]); // setThunderTime
+      info.a(script.thunder[1] != 0); // setIsThundering
+    }
+    return info;
   }
 
   void select(int dimension) {

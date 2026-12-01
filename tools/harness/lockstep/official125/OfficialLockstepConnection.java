@@ -46,7 +46,9 @@ final class OfficialLockstepConnection extends qq {
 
   @Override
   public void a(lx packet) {
-    if (connection.serverTerminating)
+    // queued after networkShutdown: the writer thread has stopped (isRunning) and the socket is
+    // closed, so the packet never reaches the client
+    if (connection.serverTerminating || !connection.running)
       return;
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
     try (DataOutputStream out = new DataOutputStream(bytes)) {

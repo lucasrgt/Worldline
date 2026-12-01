@@ -23,10 +23,10 @@ final class MappedLockstepInputs {
     if (player == null)
       return false;
     ItemStack stack = new ItemStack(item, count, damage);
-    ItemStack held = player.inventory.mainInventory[player.inventory.currentItem];
     player.inventory.mainInventory[player.inventory.currentItem] = stack;
     boolean used = player.itemInWorldManager.activeBlockOrUseItem(player, player.worldObj, stack, x, y, z, side);
-    player.inventory.mainInventory[player.inventory.currentItem] = held;
+    if (stack.stackSize == 0) // as NetServerHandler.handlePlace leaves the hand after the use
+      player.inventory.mainInventory[player.inventory.currentItem] = null;
     return used;
   }
 

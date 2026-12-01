@@ -23,7 +23,9 @@ final class OfficialSaves125Game implements SavesGame {
     server = new MinecraftServer();
     SavesSeeds.writeObject(server, MinecraftServer.class, "A", new un(server)); // commandHandler
     server.d = new sv(new File(runDirectory, "server.properties")); // propertyManagerObj
-    server.o = true; // spawnPeacefulMobs
+    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
+    // set none of them, so they keep their defaults)
+    server.o = server.d.a("spawn-animals", true); // spawnPeacefulMobs, getBooleanProperty
     server.p = true; // field_44002_p
     server.t = 256; // buildLimit
     server.c = OfficialSaves125Net.createListenSink(server); // networkServer
@@ -46,8 +48,8 @@ final class OfficialSaves125Game implements SavesGame {
   private void initDim(int index, gp world) {
     server.e[index] = world;
     world.a(new gk(server, world)); // addWorldAccess(WorldManager)
-    world.q = 1; // difficultySetting
-    world.a(false, false); // setAllowedSpawnTypes
+    world.q = server.d.a("difficulty", 1); // difficultySetting, getIntProperty
+    world.a(server.d.a("spawn-monsters", true), server.o); // setAllowedSpawnTypes
     world.s().d(0); // getWorldInfo().setGameType(0)
     server.h.a(server.e); // configManager.setPlayerManager
   }
@@ -81,7 +83,8 @@ final class OfficialSaves125Game implements SavesGame {
 
   @Override
   public void setWorldTime(int dimension, long time) {
-    world(dimension).a(time); // setWorldTime
+    for (gp value : server.e) // the console "time set": every world, pending ticks shifted
+      value.b(time); // advanceTime
   }
 
   @Override

@@ -180,6 +180,14 @@ public final class CrossCheckTest {
         Path tmp = Files.createTempDirectory("worldline-xc-ticks-");
         try {
             require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(root).status()
+                    == CrossCheckModel.Status.AGREE, "1.2.5 saves must keep pending ticks non-negative");
+            Path neg = tmp.resolve("evidence/1.2.5/vanilla/saves/roundtrip-diff.txt");
+            Files.createDirectories(neg.getParent());
+            Files.writeString(neg, "saves-roundtrip-diff 1\n  chunk-diff 0 0\n"
+                    + "    tag-value-diff Level.TileTicks[0].t TAG_Int 4 -> -17997\n", StandardCharsets.UTF_8);
+            Files.writeString(tmp.resolve("evidence/1.2.5/vanilla/saves/roundtrip-diff-stop.txt"),
+                    "saves-roundtrip-diff 1\n", StandardCharsets.UTF_8);
+            require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(tmp).status()
                     == CrossCheckModel.Status.FINDING, "SV-05 negative TileTicks.t not detected");
             for (String f : List.of("roundtrip-diff.txt", "roundtrip-diff-stop.txt")) {
                 Path p = tmp.resolve("evidence/1.2.5/vanilla/saves/" + f);

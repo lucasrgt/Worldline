@@ -20,6 +20,7 @@ level-type default
 structures 1
 gamemode 0
 difficulty 3
+spawn -220 64 256
 time 5800
 rain 125 1
 thunder 85 0

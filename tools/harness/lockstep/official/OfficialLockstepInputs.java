@@ -20,10 +20,10 @@ final class OfficialLockstepInputs {
     if (player == null)
       return false;
     fy stack = new fy(item, count, damage);
-    fy held = player.i.a[player.i.c]; // inventory.mainInventory[currentItem]
-    player.i.a[player.i.c] = stack;
+    player.i.a[player.i.c] = stack; // inventory.mainInventory[currentItem]
     boolean used = player.c.a(player, player.aL, stack, x, y, z, side); // activeBlockOrUseItem(worldObj)
-    player.i.a[player.i.c] = held;
+    if (stack.a == 0) // stackSize: as NetServerHandler.handlePlace leaves the hand after the use
+      player.i.a[player.i.c] = null;
     return used;
   }
 

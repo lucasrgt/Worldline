@@ -61,6 +61,8 @@ final class OfficialLockstepForge125 {
     boolean structures = server.d.a("generate-structures", true);
     ip settings = new ip(seed, gameType, structures, false, worldType);
     ux save = new ux(directory, level, true);
+    if (script.spawn != null) // the level.dat initWorld finds; every World constructor loads it
+      save.a(OfficialLockstepWorlds.levelDat(script, settings, level), new ArrayList<>()); // saveWorldInfoAndPlayer
     int difficulty = server.d.a("difficulty", 1);
     boolean monsters = server.d.a("spawn-monsters", true);
     gp overworld = new gp(server, save, level, 0, settings);
@@ -72,17 +74,6 @@ final class OfficialLockstepForge125 {
       value.a(monsters, server.o);
       value.s().d(gameType);
       putEntry(tickTimes, Integer.valueOf(dim), new long[100]);
-      fj info = value.s();
-      if (script.time != null)
-        info.a(script.time[0]);
-      if (script.rain != null) {
-        info.c((int) script.rain[0]);
-        info.b(script.rain[1] != 0);
-      }
-      if (script.thunder != null) {
-        info.b((int) script.thunder[0]);
-        info.a(script.thunder[1] != 0);
-      }
     }
     server.h.a(new gp[] {overworld});
     worlds.world = overworld;

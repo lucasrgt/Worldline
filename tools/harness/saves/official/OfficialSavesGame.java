@@ -17,7 +17,10 @@ final class OfficialSavesGame implements SavesGame {
     server = new MinecraftServer();
     SavesSeeds.writeObject(server, MinecraftServer.class, "p", new mc(server)); // commandHandler
     server.d = new ky(new File(runDirectory, "server.properties")); // propertyManagerObj
-    server.m = true; // spawnPeacefulMobs
+    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
+    // set neither, so both default to true)
+    server.m = server.d.a("spawn-animals", true); // spawnPeacefulMobs, getBooleanProperty
+    boolean monsters = server.d.a("spawn-monsters", true);
     server.c = OfficialSavesNet.createListenSink(server); // networkServer
     server.f = new fc(server); // configManager
     server.k[0] = new nl(server, 0); // entityTracker
@@ -27,14 +30,14 @@ final class OfficialSavesGame implements SavesGame {
     overworld = new dp(server, saveHandler, "world", 0, worldSeed);
     server.e[0] = overworld;
     overworld.a(new dm(server, overworld)); // addWorldAccess(WorldManager)
-    overworld.q = 1; // difficultySetting
-    overworld.a(false, false); // setAllowedSpawnTypes
+    overworld.q = monsters ? 1 : 0; // difficultySetting
+    overworld.a(monsters, server.m); // setAllowedSpawnTypes
     server.f.a(server.e); // setPlayerManager
     nether = new eg(server, saveHandler, "world", -1, worldSeed, overworld); // WorldServerMulti
     server.e[1] = nether;
     nether.a(new dm(server, nether));
-    nether.q = 1;
-    nether.a(false, false);
+    nether.q = monsters ? 1 : 0;
+    nether.a(monsters, server.m);
     server.f.a(server.e);
   }
 
@@ -67,7 +70,8 @@ final class OfficialSavesGame implements SavesGame {
 
   @Override
   public void setWorldTime(int dimension, long time) {
-    world(dimension).a(time); // setWorldTime
+    for (dp value : server.e) // the console "time set": every world, pending ticks shifted
+      value.b(time); // func_32005_b
   }
 
   @Override

@@ -68,6 +68,8 @@ public final class ServerLockstep {
     require(Runtime.version().feature() == 21, "the lockstep oracle is pinned to JDK 21 (HashSet order)");
     Files.createDirectories(out);
     Path classes = build();
+    ServerLockstepSpawn.Launcher spawn = (script, trace, world) -> launch(classes, "official", script, trace, world,
+        List.of(), List.of(), null);
     if (selector.startsWith("verify-") || selector.startsWith("freeze-")) {
       ServerLockstepVariants.run(this, root, classes, game, selector.substring(7), selector.startsWith("freeze-"));
       return;
@@ -77,7 +79,7 @@ public final class ServerLockstep {
       return;
     }
     if (selector.startsWith("modgen-")) {
-      ServerLockstepScripts.modGenerated(root, out, classes, game, selector);
+      ServerLockstepSpawn.add(ServerLockstepScripts.modGenerated(root, out, classes, game, selector), out, spawn);
       return;
     }
     if (selector.equals("verify") || selector.equals("freeze")) {
@@ -104,20 +106,12 @@ public final class ServerLockstep {
       return;
     }
     if (selector.startsWith("suite-")) {
-      String[] parts = selector.split("-");
-      require(parts.length == 4, "use suite-SEED-N-TICKS");
-      long seed = Long.parseLong(parts[1]);
-      int count = Integer.parseInt(parts[2]), ticks = Integer.parseInt(parts[3]);
-      Files.createDirectories(game.evidence(root));
-      for (int index = 0; index < count; index++) {
-        Path target = game.evidence(root).resolve("generated-" + (seed + index) + ".script");
-        Files.writeString(target, ServerLockstepScripts.world(classes, seed + index, ticks, game.id),
-            StandardCharsets.UTF_8);
-        System.out.println("  wrote " + root.relativize(target));
-      }
+      ServerLockstepScripts.suite(root, out, classes, game, selector, spawn);
       return;
     }
     Path script = ServerLockstepScripts.selected(root, out, classes, selector, game.id);
+    if (script != null)
+      ServerLockstepSpawn.add(script, out, spawn);
     if (script != null) {
       System.out.println("  generated script: " + root.relativize(script));
     } else if (selector.equals("run")) {

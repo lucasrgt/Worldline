@@ -17,10 +17,10 @@ final class OfficialLockstepInputs {
     if (player == null)
       return false;
     kp stack = new kp(item, count, damage);
-    kp held = player.k.a[player.k.c];
-    player.k.a[player.k.c] = stack;
-    boolean used = player.c.a(player, player.bi, stack, x, y, z, side);
-    player.k.a[player.k.c] = held;
+    player.k.a[player.k.c] = stack; // inventory.mainInventory[currentItem]
+    boolean used = player.c.a(player, player.bi, stack, x, y, z, side); // activeBlockOrUseItem
+    if (stack.a == 0) // stackSize: as NetServerHandler.handlePlace leaves the hand after the use
+      player.k.a[player.k.c] = null;
     return used;
   }
 

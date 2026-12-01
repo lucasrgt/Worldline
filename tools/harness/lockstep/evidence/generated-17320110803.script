@@ -13,6 +13,7 @@ preload 196
 anchor client
 nether 1
 pvp 1
+spawn 16 64 -170
 time 0
 rain 81 0
 thunder 20 0

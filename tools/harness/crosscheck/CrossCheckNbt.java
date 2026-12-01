@@ -67,7 +67,8 @@ final class CrossCheckNbt {
         for (String file : CrossCheckModel.listSortedNames(b173Schemas, ".schema")) {
             Path target125 = v125Schemas.resolve(file);
             if (!Files.isRegularFile(target125)) {
-                issues.add("1.2.5 saves missing b1.7.3 schema " + file);
+                // Entity schemas follow which mobs a world spawned; only fixed formats must exist in both.
+                if (!file.startsWith("entity-")) issues.add("1.2.5 saves missing b1.7.3 schema " + file);
                 continue;
             }
             Map<String, String> s1 = parseSchema(b173Schemas.resolve(file));
@@ -125,7 +126,8 @@ final class CrossCheckNbt {
             }
             Map<String, String> fields = parseSchema(schemasDir.resolve(file));
             checkRequiredTags(file, fields, ENTITY_BASE, issues);
-            boolean living = "hostile".equals(census[1]) || "passive".equals(census[1]);
+            boolean living = "hostile".equals(census[1]) || "passive".equals(census[1])
+                    || "water".equals(census[1]);
             if (living) {
                 checkRequiredTags(file, fields, LIVING_EXTRA, issues);
             } else {

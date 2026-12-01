@@ -12,11 +12,11 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 
 | Domain | Covered | Coverage | Twins | Missing | Consumers |
 | --- | --- | --- | --- | --- | --- |
-| `server-simulation` | 20 lockstep cases: idle world, generated inputs, scripted players, Nether, explosions, block physics, mushroom spread, six generated suites and seven multi-player cases (rails, minecart collisions, redstone and pistons, PvP and wolves, boats, fishing and sleep, blocks and containers, Nether edges) | Official server JAR, aggregate over the 20 scripts: 2553/3288 methods, 103093/125680 instructions, 9517/12653 branches (simulation branches 7172/8879) | official and mapped match, 2 runs each | Light beyond periodic digests; World 189, BlockPistonBase 73, Entity 55 missed simulation branches lead | Lazuli `lockstep.rs` |
+| `server-simulation` | 26 lockstep cases: idle world, generated inputs, scripted players, Nether, explosions, block physics, mushroom spread, six generated suites, seven multi-player cases (rails, minecart collisions, redstone and pistons, PvP and wolves, boats, fishing and sleep, blocks and containers, Nether edges) and six server-gap cases (difficulty 0 and 1, chunk unload and reload, world edges, a real lightning strike, the BlockPistonMoving window). Cases with an initial time or weather start from a level.dat | Official server JAR, aggregate over the 26 scripts: 2592/3288 methods, 104443/125680 instructions, 9633/12653 branches (simulation branches 7255/8879) | official and mapped match, 2 runs each | Light beyond periodic digests; the Beta 1.7.3 writer thread's wake and flush schedule (MapChunk throttle, packet interleave); World 166, Entity 58, BlockPistonBase 57 missed simulation branches lead | Lazuli `lockstep.rs` |
 | `client-simulation` | 35 client lockstep scripts (client-trace 5: movement, animation, sound, particle and note events, statistics, achievements and settings keys) | Subsystem census: 345 of 391 client and periodic items covered, 42 partial, 4 uncovered | official and mapped match, 2 runs each | The 4 uncovered and 42 partial census items | Lazuli movement oracle |
 | `protocol` | 577 frozen server scenarios; 481 replayable by `--qualify protocol` | 481/577 rows replayable | official only | Last receipt (full replayable set, one job): 461/481 match. m643's frozen persisted-morning check is wrong for vanilla; m555 and m457 fail in every replay with the merged Packet51 sub-volumes; m599 needs a second replay to refreeze; m131 and m634 hash live chunk content; the other 14 are mob, random-drop or timing flakes. See the resume notes | Lazuli server tests, external conformance, functional census |
 | `worldgen` | 9x9 chunks for six seeds, Overworld and Nether, generation, population and lighting | JaCoCo optional, not pinned | official and mapped match | Other dimensions' edge cases, structure variety beyond the seeds | Lazuli worldgen tests (`m111`, `m121` cross-check) |
-| `saves` | Fresh, scripted, round-trip and autosave/unload/reload worlds; 17 NBT schemas | Not pinned | official and mapped match | Player inventory variety, more tile entities | Lazuli persistence |
+| `saves` | Fresh, scripted, round-trip and autosave/unload/reload worlds; 21 NBT schemas | Not pinned | official and mapped match | Player inventory variety, more tile entities | Lazuli persistence |
 | `rendering` | 172 render-oracle scenes, 831 frames (world, entities, HUD, screens, settings, overlays, renderers, pixel noise), and the `options.txt` round trip | Census renderer items 53/65 covered | official and mapped match, 2 runs each | Pixel-level consumers | None |
 
 ## Variants
@@ -136,5 +136,35 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
   server-coverage cases (six `pk`-only, `mp-boats-fishing-sleep` at its `/time set`, tick 314).
   Under StationAPI, `generated-17320110900` diverges at a workbench grid click (tick 227, like
   `players-actions`), `mp-blocks-containers-world` at a furnace that never lights (tick 44) and
-  `mp-nether-edges` at setup (the sky world); `block-physics` diverges in tick 202. These causes
-  are open.
+  `mp-nether-edges` at setup (the sky world; since the level.dat start, in tick 7);
+  `block-physics` diverges in tick 202. These causes are open.
+
+## Server setup fixes: resume notes
+
+- `gemini/server-gaps` is merged: seven vanilla server-gap cases, cold-verified 27/27 at 4
+  processes with the 20 earlier hashes unchanged and no collection-type swap. Three of its
+  inputs reached states a Beta 1.7.3 server never has and are reworked: the `difficulty` key
+  (b1.7.3 `initWorld` sets `difficultySetting` to `spawn-monsters ? 1 : 0`, so
+  `mp-difficulty-hard` is gone and `mp-difficulty-peaceful` runs with mobs off), the
+  `chunk-unload` and `chunk-load` ops (they unloaded a chunk players stood in;
+  `mp-chunk-reload` now flies both players away and back), and the lightning case (new seed
+  search under a level.dat storm; at difficulty 1 the bolt lights no fire).
+- Initial time, rain and thunder come from a level.dat written before the worlds are built, as
+  on a server that loads an existing world: rain and thunder strengths start at 1, skylight
+  uses the real time and no spawn search runs. Such scripts name the level.dat spawn.
+- Packets queued after `networkShutdown` no longer reach the client, and the `use` world input
+  leaves its stack consumed.
+- Refrozen: Beta 1.7.3 server-simulation 20 of 26 cases (4 processes each), 1.2.5 5 of 7,
+  `modloadermp`, `ornithe` and `stationapi` 13 of 19 each, `forge-1.2.5` 5 of 7, and the local
+  variants `modloadermp+betatweaks` (`406efdc7`, was `18b31d8c`) and the three Forge mod
+  generated cases (the `*-surfaces` cases are unchanged). The probe variants verify unchanged.
+  ModLoaderMP, Ornithe and Forge findings do not move; under StationAPI
+  `generated-17320110804` now diverges in tick 4 and `mp-nether-edges` in tick 7 instead of
+  at setup.
+- The Beta 1.7.3 writer thread is still modelled as always awake: its 100 ms sleep, the wake at
+  the end of `processReadPackets` and the 5120-byte buffer flush (MapChunk throttle, packet
+  interleave, one tick of delivery delay) are not. The 1.2.5 writer loops every 2 ms, so there
+  the model is a real schedule.
+- Saves: `server.properties` spawn settings are read as `initWorld` reads them, the scripted
+  `time set` shifts pending ticks in every world as the console command does, and `save-all` and
+  `stop` run inside a `doTick`.

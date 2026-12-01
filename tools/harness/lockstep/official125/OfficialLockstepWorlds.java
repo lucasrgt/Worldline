@@ -62,6 +62,8 @@ final class OfficialLockstepWorlds {
     boolean structures = server.d.a("generate-structures", true);
     ip settings = new ip(seed, gameType, structures, false, worldType);
     ux save = new ux(directory, level, true);
+    if (script.spawn != null) // the level.dat initWorld finds; every World constructor loads it
+      save.a(levelDat(script, settings, level), new ArrayList<>()); // saveWorldInfoAndPlayer
     int difficulty = server.d.a("difficulty", 1);
     boolean monsters = server.d.a("spawn-monsters", true);
     for (int index = 0; index < 3; index++) {
@@ -74,20 +76,24 @@ final class OfficialLockstepWorlds {
       server.e[index].s().d(gameType);
       server.h.a(server.e);
     }
-    for (gp value : server.e) {
-      fj info = value.s();
-      if (script.time != null)
-        info.a(script.time[0]);
-      if (script.rain != null) {
-        info.c((int) script.rain[0]);
-        info.b(script.rain[1] != 0);
-      }
-      if (script.thunder != null) {
-        info.b((int) script.thunder[0]);
-        info.a(script.thunder[1] != 0);
-      }
-    }
     world = server.e[0];
+  }
+
+  /** A level.dat's world info: a new world's WorldInfo with the script's spawn, time and weather. */
+  static fj levelDat(LockstepScript script, ip settings, String level) {
+    fj info = new fj(settings, level); // WorldInfo
+    info.a((int) script.spawn[0], (int) script.spawn[1], (int) script.spawn[2]); // setSpawnPosition
+    if (script.time != null)
+      info.a(script.time[0]); // setWorldTime
+    if (script.rain != null) {
+      info.c((int) script.rain[0]); // setRainTime
+      info.b(script.rain[1] != 0); // setRaining
+    }
+    if (script.thunder != null) {
+      info.b((int) script.thunder[0]); // setThunderTime
+      info.a(script.thunder[1] != 0); // setThundering
+    }
+    return info;
   }
 
   void select(int dimension) {

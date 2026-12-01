@@ -29,7 +29,10 @@ final class MappedSavesGame implements SavesGame {
     SavesSeeds.writeObject(server, MinecraftServer.class, "commandHandler",
         new ConsoleCommandHandler(server));
     server.propertyManagerObj = new PropertyManager(new File(runDirectory, "server.properties"));
-    server.spawnPeacefulMobs = true;
+    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
+    // set neither, so both default to true)
+    server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);
+    boolean monsters = server.propertyManagerObj.getBooleanProperty("spawn-monsters", true);
     server.networkServer = MappedSavesNet.createListenSink(server);
     server.configManager = new ServerConfigurationManager(server);
     server.entityTracker[0] = new EntityTracker(server, 0);
@@ -39,14 +42,14 @@ final class MappedSavesGame implements SavesGame {
     overworld = new WorldServer(server, saveHandler, "world", 0, worldSeed);
     server.worldMngr[0] = overworld;
     overworld.addWorldAccess(new WorldManager(server, overworld));
-    overworld.difficultySetting = 1;
-    overworld.setAllowedSpawnTypes(false, false);
+    overworld.difficultySetting = monsters ? 1 : 0;
+    overworld.setAllowedSpawnTypes(monsters, server.spawnPeacefulMobs);
     server.configManager.setPlayerManager(server.worldMngr);
     nether = new WorldServerMulti(server, saveHandler, "world", -1, worldSeed, overworld);
     server.worldMngr[1] = nether;
     nether.addWorldAccess(new WorldManager(server, nether));
-    nether.difficultySetting = 1;
-    nether.setAllowedSpawnTypes(false, false);
+    nether.difficultySetting = monsters ? 1 : 0;
+    nether.setAllowedSpawnTypes(monsters, server.spawnPeacefulMobs);
     server.configManager.setPlayerManager(server.worldMngr);
   }
 
@@ -79,7 +82,8 @@ final class MappedSavesGame implements SavesGame {
 
   @Override
   public void setWorldTime(int dimension, long time) {
-    world(dimension).setWorldTime(time);
+    for (WorldServer value : server.worldMngr) // the console "time set": every world, pending ticks shifted
+      value.func_32005_b(time);
   }
 
   @Override

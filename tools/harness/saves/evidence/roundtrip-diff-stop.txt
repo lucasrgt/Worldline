@@ -6,118 +6,16 @@ file-identical DIM-1/region/r.-1.0.mcr category=region
 file-identical DIM-1/region/r.0.-1.mcr category=region
 file-identical DIM-1/region/r.0.0.mcr category=region
 file-identical level.dat category=level.dat
-file-diff level.dat_old category=level.dat size=451->444 raw_same=false nbt_same=false
+file-diff level.dat_old category=level.dat size=451->447 raw_same=false nbt_same=false
   tag-value-diff Data.SizeOnDisk TAG_Long 241664 -> 16384
   tag-value-diff Data.SpawnX TAG_Int 60 -> 42
   tag-value-diff Data.SpawnZ TAG_Int 66 -> 55
-  tag-value-diff Data.Time TAG_Long 18000 -> 0
 file-identical players/tester.dat category=player.dat
-file-diff region/r.-1.-1.mcr category=region size=57344->57344 raw_same=false chunks_nbt_same=false
-  chunk-diff -1 -1 sector=5+1->5+1 comp_len=3318->3316 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -1 -2 sector=4+1->4+1 comp_len=2752->2751 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -1 -3 sector=13+1->13+1 comp_len=2381->2379 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -2 -1 sector=3+1->3+1 comp_len=2976->2973 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -2 -2 sector=2+1->2+1 comp_len=3555->3552 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -2 -3 sector=12+1->12+1 comp_len=2394->2392 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -3 -1 sector=6+1->6+1 comp_len=2912->2909 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -3 -2 sector=7+1->7+1 comp_len=2975->2971 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -3 -3 sector=11+1->11+1 comp_len=2476->2473 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -4 -1 sector=8+1->8+1 comp_len=2366->2364 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -4 -2 sector=9+1->9+1 comp_len=2022->2020 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -4 -3 sector=10+1->10+1 comp_len=1928->1926 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-file-diff region/r.-1.0.mcr category=region size=73728->73728 raw_same=false chunks_nbt_same=false
-  chunk-diff -1 0 sector=4+1->4+1 comp_len=2426->2426 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -1 1 sector=5+1->5+1 comp_len=2271->2269 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -1 2 sector=6+1->6+1 comp_len=2202->2200 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -1 3 sector=11+1->11+1 comp_len=1769->1767 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -2 0 sector=2+1->2+1 comp_len=2083->2080 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -2 1 sector=3+1->3+1 comp_len=2525->2523 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -2 2 sector=7+1->7+1 comp_len=2019->2019 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -2 3 sector=12+1->12+1 comp_len=1574->1572 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -3 0 sector=10+1->10+1 comp_len=2645->2643 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -3 1 sector=9+1->9+1 comp_len=2032->2029 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -3 2 sector=8+1->8+1 comp_len=1997->1995 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -3 3 sector=13+1->13+1 comp_len=1761->1759 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -4 0 sector=17+1->17+1 comp_len=2210->2207 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -4 1 sector=16+1->16+1 comp_len=2028->2025 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -4 2 sector=15+1->15+1 comp_len=1623->1621 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff -4 3 sector=14+1->14+1 comp_len=1573->1570 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-file-diff region/r.0.-1.mcr category=region size=45056->45056 raw_same=false chunks_nbt_same=false
-  chunk-diff 0 -1 sector=3+1->3+1 comp_len=2546->2545 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 0 -2 sector=2+1->2+1 comp_len=2462->2460 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 0 -3 sector=8+1->8+1 comp_len=2032->2029 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 1 -1 sector=5+1->5+1 comp_len=2050->2048 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 1 -2 sector=4+1->4+1 comp_len=2274->2272 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 1 -3 sector=9+1->9+1 comp_len=2185->2182 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 2 -1 sector=7+1->7+1 comp_len=1835->1833 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 2 -2 sector=6+1->6+1 comp_len=1652->1649 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 2 -3 sector=10+1->10+1 comp_len=1481->1479 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+file-identical region/r.-1.-1.mcr category=region
+file-identical region/r.-1.0.mcr category=region
+file-identical region/r.0.-1.mcr category=region
 file-diff region/r.0.0.mcr category=region size=65536->65536 raw_same=false chunks_nbt_same=false
-  chunk-diff 0 0 sector=2+1->2+1 comp_len=3805->3797 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 0 0 sector=2+1->2+1 comp_len=3805->3800 comp_same=false nbt_same=false
     tag-value-diff Level.TileEntities[5].Text1 TAG_String "ABCDEFGHIJKLMNOPQRST" -> "ABCDEFGHIJKLMNO"
-  chunk-diff 0 1 sector=6+1->6+1 comp_len=2336->2333 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 0 2 sector=10+1->10+1 comp_len=2021->2019 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 0 3 sector=15+1->15+1 comp_len=1775->1773 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 1 0 sector=7+1->7+1 comp_len=1925->1923 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 1 1 sector=8+1->8+1 comp_len=2304->2302 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 1 2 sector=9+1->9+1 comp_len=2296->2294 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 1 3 sector=14+1->14+1 comp_len=2316->2314 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 2 0 sector=3+1->3+1 comp_len=1727->1724 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 2 1 sector=11+1->11+1 comp_len=1909->1907 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 2 2 sector=12+1->12+1 comp_len=2005->2003 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 2 3 sector=13+1->13+1 comp_len=2076->2073 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 3 4 sector=5+1->5+1 comp_len=1804->1802 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
-  chunk-diff 4 1 sector=4+1->4+1 comp_len=1709->1708 comp_same=false nbt_same=false
-    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
 file-identical session.lock category=session.lock
-summary unchanged_files=7 changed_files=5
+summary unchanged_files=10 changed_files=2

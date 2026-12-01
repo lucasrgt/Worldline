@@ -1,0 +1,951 @@
+lockstep-script 2
+# The 2-tick BlockPistonMoving window and all 6 orientations (0..5) of extending/retracting
+# pistons, entity pushing & collision, projectile raytrace, blockActivated and explosion.
+seed 17320110707
+rand-seed 17320112501
+dist-seed 17320112502
+math-seed 17320112503
+entity-seed 17320112504
+container-seed 17320112505
+nether-rand-seed 17320112511
+nether-dist-seed 17320112512
+mobs 0
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -165 64 151
+time 6000
+ticks 225
+digest-every 55
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 4 pitem 0 0 0 0 332 16 0
+@ 5 pitem 0 0 0 0 332 16 0
+@ 6 pitem 0 0 0 0 261 1 0
+@ 7 pitem 0 0 0 0 262 32 0
+@ 4 pitem 1 0 0 0 278 1 0
+@ 6 pset 0 -5 -1 -5 1 0
+@ 6 pset 0 -5 0 -5 0 0
+@ 6 pset 0 -5 1 -5 0 0
+@ 6 pset 0 -5 2 -5 0 0
+@ 6 pset 0 -5 3 -5 0 0
+@ 6 pset 0 -5 4 -5 0 0
+@ 6 pset 0 -5 -1 -4 1 0
+@ 6 pset 0 -5 0 -4 0 0
+@ 6 pset 0 -5 1 -4 0 0
+@ 6 pset 0 -5 2 -4 0 0
+@ 6 pset 0 -5 3 -4 0 0
+@ 6 pset 0 -5 4 -4 0 0
+@ 6 pset 0 -5 -1 -3 1 0
+@ 6 pset 0 -5 0 -3 0 0
+@ 6 pset 0 -5 1 -3 0 0
+@ 6 pset 0 -5 2 -3 0 0
+@ 6 pset 0 -5 3 -3 0 0
+@ 6 pset 0 -5 4 -3 0 0
+@ 6 pset 0 -5 -1 -2 1 0
+@ 6 pset 0 -5 0 -2 0 0
+@ 6 pset 0 -5 1 -2 0 0
+@ 6 pset 0 -5 2 -2 0 0
+@ 6 pset 0 -5 3 -2 0 0
+@ 6 pset 0 -5 4 -2 0 0
+@ 6 pset 0 -5 -1 -1 1 0
+@ 6 pset 0 -5 0 -1 0 0
+@ 6 pset 0 -5 1 -1 0 0
+@ 6 pset 0 -5 2 -1 0 0
+@ 6 pset 0 -5 3 -1 0 0
+@ 6 pset 0 -5 4 -1 0 0
+@ 6 pset 0 -5 -1 0 1 0
+@ 6 pset 0 -5 0 0 0 0
+@ 6 pset 0 -5 1 0 0 0
+@ 6 pset 0 -5 2 0 0 0
+@ 6 pset 0 -5 3 0 0 0
+@ 6 pset 0 -5 4 0 0 0
+@ 6 pset 0 -5 -1 1 1 0
+@ 6 pset 0 -5 0 1 0 0
+@ 6 pset 0 -5 1 1 0 0
+@ 6 pset 0 -5 2 1 0 0
+@ 6 pset 0 -5 3 1 0 0
+@ 6 pset 0 -5 4 1 0 0
+@ 6 pset 0 -5 -1 2 1 0
+@ 6 pset 0 -5 0 2 0 0
+@ 6 pset 0 -5 1 2 0 0
+@ 6 pset 0 -5 2 2 0 0
+@ 6 pset 0 -5 3 2 0 0
+@ 6 pset 0 -5 4 2 0 0
+@ 6 pset 0 -5 -1 3 1 0
+@ 6 pset 0 -5 0 3 0 0
+@ 6 pset 0 -5 1 3 0 0
+@ 6 pset 0 -5 2 3 0 0
+@ 6 pset 0 -5 3 3 0 0
+@ 6 pset 0 -5 4 3 0 0
+@ 6 pset 0 -5 -1 4 1 0
+@ 6 pset 0 -5 0 4 0 0
+@ 6 pset 0 -5 1 4 0 0
+@ 6 pset 0 -5 2 4 0 0
+@ 6 pset 0 -5 3 4 0 0
+@ 6 pset 0 -5 4 4 0 0
+@ 6 pset 0 -5 -1 5 1 0
+@ 6 pset 0 -5 0 5 0 0
+@ 6 pset 0 -5 1 5 0 0
+@ 6 pset 0 -5 2 5 0 0
+@ 6 pset 0 -5 3 5 0 0
+@ 6 pset 0 -5 4 5 0 0
+@ 6 pset 0 -4 -1 -5 1 0
+@ 6 pset 0 -4 0 -5 0 0
+@ 6 pset 0 -4 1 -5 0 0
+@ 6 pset 0 -4 2 -5 0 0
+@ 6 pset 0 -4 3 -5 0 0
+@ 6 pset 0 -4 4 -5 0 0
+@ 6 pset 0 -4 -1 -4 1 0
+@ 6 pset 0 -4 0 -4 0 0
+@ 6 pset 0 -4 1 -4 0 0
+@ 6 pset 0 -4 2 -4 0 0
+@ 6 pset 0 -4 3 -4 0 0
+@ 6 pset 0 -4 4 -4 0 0
+@ 6 pset 0 -4 -1 -3 1 0
+@ 6 pset 0 -4 0 -3 0 0
+@ 6 pset 0 -4 1 -3 0 0
+@ 6 pset 0 -4 2 -3 0 0
+@ 6 pset 0 -4 3 -3 0 0
+@ 6 pset 0 -4 4 -3 0 0
+@ 6 pset 0 -4 -1 -2 1 0
+@ 6 pset 0 -4 0 -2 0 0
+@ 6 pset 0 -4 1 -2 0 0
+@ 6 pset 0 -4 2 -2 0 0
+@ 6 pset 0 -4 3 -2 0 0
+@ 6 pset 0 -4 4 -2 0 0
+@ 6 pset 0 -4 -1 -1 1 0
+@ 6 pset 0 -4 0 -1 0 0
+@ 6 pset 0 -4 1 -1 0 0
+@ 6 pset 0 -4 2 -1 0 0
+@ 6 pset 0 -4 3 -1 0 0
+@ 6 pset 0 -4 4 -1 0 0
+@ 6 pset 0 -4 -1 0 1 0
+@ 6 pset 0 -4 0 0 0 0
+@ 6 pset 0 -4 1 0 0 0
+@ 6 pset 0 -4 2 0 0 0
+@ 6 pset 0 -4 3 0 0 0
+@ 6 pset 0 -4 4 0 0 0
+@ 6 pset 0 -4 -1 1 1 0
+@ 6 pset 0 -4 0 1 0 0
+@ 6 pset 0 -4 1 1 0 0
+@ 6 pset 0 -4 2 1 0 0
+@ 6 pset 0 -4 3 1 0 0
+@ 6 pset 0 -4 4 1 0 0
+@ 6 pset 0 -4 -1 2 1 0
+@ 6 pset 0 -4 0 2 0 0
+@ 6 pset 0 -4 1 2 0 0
+@ 6 pset 0 -4 2 2 0 0
+@ 6 pset 0 -4 3 2 0 0
+@ 6 pset 0 -4 4 2 0 0
+@ 6 pset 0 -4 -1 3 1 0
+@ 6 pset 0 -4 0 3 0 0
+@ 6 pset 0 -4 1 3 0 0
+@ 6 pset 0 -4 2 3 0 0
+@ 6 pset 0 -4 3 3 0 0
+@ 6 pset 0 -4 4 3 0 0
+@ 6 pset 0 -4 -1 4 1 0
+@ 6 pset 0 -4 0 4 0 0
+@ 6 pset 0 -4 1 4 0 0
+@ 6 pset 0 -4 2 4 0 0
+@ 6 pset 0 -4 3 4 0 0
+@ 6 pset 0 -4 4 4 0 0
+@ 6 pset 0 -4 -1 5 1 0
+@ 6 pset 0 -4 0 5 0 0
+@ 6 pset 0 -4 1 5 0 0
+@ 6 pset 0 -4 2 5 0 0
+@ 6 pset 0 -4 3 5 0 0
+@ 6 pset 0 -4 4 5 0 0
+@ 6 pset 0 -3 -1 -5 1 0
+@ 6 pset 0 -3 0 -5 0 0
+@ 6 pset 0 -3 1 -5 0 0
+@ 6 pset 0 -3 2 -5 0 0
+@ 6 pset 0 -3 3 -5 0 0
+@ 6 pset 0 -3 4 -5 0 0
+@ 6 pset 0 -3 -1 -4 1 0
+@ 6 pset 0 -3 0 -4 0 0
+@ 6 pset 0 -3 1 -4 0 0
+@ 6 pset 0 -3 2 -4 0 0
+@ 6 pset 0 -3 3 -4 0 0
+@ 6 pset 0 -3 4 -4 0 0
+@ 6 pset 0 -3 -1 -3 1 0
+@ 6 pset 0 -3 0 -3 0 0
+@ 6 pset 0 -3 1 -3 0 0
+@ 6 pset 0 -3 2 -3 0 0
+@ 6 pset 0 -3 3 -3 0 0
+@ 6 pset 0 -3 4 -3 0 0
+@ 6 pset 0 -3 -1 -2 1 0
+@ 6 pset 0 -3 0 -2 0 0
+@ 6 pset 0 -3 1 -2 0 0
+@ 6 pset 0 -3 2 -2 0 0
+@ 6 pset 0 -3 3 -2 0 0
+@ 6 pset 0 -3 4 -2 0 0
+@ 6 pset 0 -3 -1 -1 1 0
+@ 6 pset 0 -3 0 -1 0 0
+@ 6 pset 0 -3 1 -1 0 0
+@ 6 pset 0 -3 2 -1 0 0
+@ 6 pset 0 -3 3 -1 0 0
+@ 6 pset 0 -3 4 -1 0 0
+@ 6 pset 0 -3 -1 0 1 0
+@ 6 pset 0 -3 0 0 0 0
+@ 6 pset 0 -3 1 0 0 0
+@ 6 pset 0 -3 2 0 0 0
+@ 6 pset 0 -3 3 0 0 0
+@ 6 pset 0 -3 4 0 0 0
+@ 6 pset 0 -3 -1 1 1 0
+@ 6 pset 0 -3 0 1 0 0
+@ 6 pset 0 -3 1 1 0 0
+@ 6 pset 0 -3 2 1 0 0
+@ 6 pset 0 -3 3 1 0 0
+@ 6 pset 0 -3 4 1 0 0
+@ 6 pset 0 -3 -1 2 1 0
+@ 6 pset 0 -3 0 2 0 0
+@ 6 pset 0 -3 1 2 0 0
+@ 6 pset 0 -3 2 2 0 0
+@ 6 pset 0 -3 3 2 0 0
+@ 6 pset 0 -3 4 2 0 0
+@ 6 pset 0 -3 -1 3 1 0
+@ 6 pset 0 -3 0 3 0 0
+@ 6 pset 0 -3 1 3 0 0
+@ 6 pset 0 -3 2 3 0 0
+@ 6 pset 0 -3 3 3 0 0
+@ 6 pset 0 -3 4 3 0 0
+@ 6 pset 0 -3 -1 4 1 0
+@ 6 pset 0 -3 0 4 0 0
+@ 6 pset 0 -3 1 4 0 0
+@ 6 pset 0 -3 2 4 0 0
+@ 6 pset 0 -3 3 4 0 0
+@ 6 pset 0 -3 4 4 0 0
+@ 6 pset 0 -3 -1 5 1 0
+@ 6 pset 0 -3 0 5 0 0
+@ 6 pset 0 -3 1 5 0 0
+@ 6 pset 0 -3 2 5 0 0
+@ 6 pset 0 -3 3 5 0 0
+@ 6 pset 0 -3 4 5 0 0
+@ 6 pset 0 -2 -1 -5 1 0
+@ 6 pset 0 -2 0 -5 0 0
+@ 6 pset 0 -2 1 -5 0 0
+@ 6 pset 0 -2 2 -5 0 0
+@ 6 pset 0 -2 3 -5 0 0
+@ 6 pset 0 -2 4 -5 0 0
+@ 6 pset 0 -2 -1 -4 1 0
+@ 6 pset 0 -2 0 -4 0 0
+@ 6 pset 0 -2 1 -4 0 0
+@ 6 pset 0 -2 2 -4 0 0
+@ 6 pset 0 -2 3 -4 0 0
+@ 6 pset 0 -2 4 -4 0 0
+@ 6 pset 0 -2 -1 -3 1 0
+@ 6 pset 0 -2 0 -3 0 0
+@ 6 pset 0 -2 1 -3 0 0
+@ 6 pset 0 -2 2 -3 0 0
+@ 6 pset 0 -2 3 -3 0 0
+@ 6 pset 0 -2 4 -3 0 0
+@ 6 pset 0 -2 -1 -2 1 0
+@ 6 pset 0 -2 0 -2 0 0
+@ 6 pset 0 -2 1 -2 0 0
+@ 6 pset 0 -2 2 -2 0 0
+@ 6 pset 0 -2 3 -2 0 0
+@ 6 pset 0 -2 4 -2 0 0
+@ 6 pset 0 -2 -1 -1 1 0
+@ 6 pset 0 -2 0 -1 0 0
+@ 6 pset 0 -2 1 -1 0 0
+@ 6 pset 0 -2 2 -1 0 0
+@ 6 pset 0 -2 3 -1 0 0
+@ 6 pset 0 -2 4 -1 0 0
+@ 6 pset 0 -2 -1 0 1 0
+@ 6 pset 0 -2 0 0 0 0
+@ 6 pset 0 -2 1 0 0 0
+@ 6 pset 0 -2 2 0 0 0
+@ 6 pset 0 -2 3 0 0 0
+@ 6 pset 0 -2 4 0 0 0
+@ 6 pset 0 -2 -1 1 1 0
+@ 6 pset 0 -2 0 1 0 0
+@ 6 pset 0 -2 1 1 0 0
+@ 6 pset 0 -2 2 1 0 0
+@ 6 pset 0 -2 3 1 0 0
+@ 6 pset 0 -2 4 1 0 0
+@ 6 pset 0 -2 -1 2 1 0
+@ 6 pset 0 -2 0 2 0 0
+@ 6 pset 0 -2 1 2 0 0
+@ 6 pset 0 -2 2 2 0 0
+@ 6 pset 0 -2 3 2 0 0
+@ 6 pset 0 -2 4 2 0 0
+@ 6 pset 0 -2 -1 3 1 0
+@ 6 pset 0 -2 0 3 0 0
+@ 6 pset 0 -2 1 3 0 0
+@ 6 pset 0 -2 2 3 0 0
+@ 6 pset 0 -2 3 3 0 0
+@ 6 pset 0 -2 4 3 0 0
+@ 6 pset 0 -2 -1 4 1 0
+@ 6 pset 0 -2 0 4 0 0
+@ 6 pset 0 -2 1 4 0 0
+@ 6 pset 0 -2 2 4 0 0
+@ 6 pset 0 -2 3 4 0 0
+@ 6 pset 0 -2 4 4 0 0
+@ 6 pset 0 -2 -1 5 1 0
+@ 6 pset 0 -2 0 5 0 0
+@ 6 pset 0 -2 1 5 0 0
+@ 6 pset 0 -2 2 5 0 0
+@ 6 pset 0 -2 3 5 0 0
+@ 6 pset 0 -2 4 5 0 0
+@ 6 pset 0 -1 -1 -5 1 0
+@ 6 pset 0 -1 0 -5 0 0
+@ 6 pset 0 -1 1 -5 0 0
+@ 6 pset 0 -1 2 -5 0 0
+@ 6 pset 0 -1 3 -5 0 0
+@ 6 pset 0 -1 4 -5 0 0
+@ 6 pset 0 -1 -1 -4 1 0
+@ 6 pset 0 -1 0 -4 0 0
+@ 6 pset 0 -1 1 -4 0 0
+@ 6 pset 0 -1 2 -4 0 0
+@ 6 pset 0 -1 3 -4 0 0
+@ 6 pset 0 -1 4 -4 0 0
+@ 6 pset 0 -1 -1 -3 1 0
+@ 6 pset 0 -1 0 -3 0 0
+@ 6 pset 0 -1 1 -3 0 0
+@ 6 pset 0 -1 2 -3 0 0
+@ 6 pset 0 -1 3 -3 0 0
+@ 6 pset 0 -1 4 -3 0 0
+@ 6 pset 0 -1 -1 -2 1 0
+@ 6 pset 0 -1 0 -2 0 0
+@ 6 pset 0 -1 1 -2 0 0
+@ 6 pset 0 -1 2 -2 0 0
+@ 6 pset 0 -1 3 -2 0 0
+@ 6 pset 0 -1 4 -2 0 0
+@ 6 pset 0 -1 -1 -1 1 0
+@ 6 pset 0 -1 0 -1 0 0
+@ 6 pset 0 -1 1 -1 0 0
+@ 6 pset 0 -1 2 -1 0 0
+@ 6 pset 0 -1 3 -1 0 0
+@ 6 pset 0 -1 4 -1 0 0
+@ 6 pset 0 -1 -1 0 1 0
+@ 6 pset 0 -1 0 0 0 0
+@ 6 pset 0 -1 1 0 0 0
+@ 6 pset 0 -1 2 0 0 0
+@ 6 pset 0 -1 3 0 0 0
+@ 6 pset 0 -1 4 0 0 0
+@ 6 pset 0 -1 -1 1 1 0
+@ 6 pset 0 -1 0 1 0 0
+@ 6 pset 0 -1 1 1 0 0
+@ 6 pset 0 -1 2 1 0 0
+@ 6 pset 0 -1 3 1 0 0
+@ 6 pset 0 -1 4 1 0 0
+@ 6 pset 0 -1 -1 2 1 0
+@ 6 pset 0 -1 0 2 0 0
+@ 6 pset 0 -1 1 2 0 0
+@ 6 pset 0 -1 2 2 0 0
+@ 6 pset 0 -1 3 2 0 0
+@ 6 pset 0 -1 4 2 0 0
+@ 6 pset 0 -1 -1 3 1 0
+@ 6 pset 0 -1 0 3 0 0
+@ 6 pset 0 -1 1 3 0 0
+@ 6 pset 0 -1 2 3 0 0
+@ 6 pset 0 -1 3 3 0 0
+@ 6 pset 0 -1 4 3 0 0
+@ 6 pset 0 -1 -1 4 1 0
+@ 6 pset 0 -1 0 4 0 0
+@ 6 pset 0 -1 1 4 0 0
+@ 6 pset 0 -1 2 4 0 0
+@ 6 pset 0 -1 3 4 0 0
+@ 6 pset 0 -1 4 4 0 0
+@ 6 pset 0 -1 -1 5 1 0
+@ 6 pset 0 -1 0 5 0 0
+@ 6 pset 0 -1 1 5 0 0
+@ 6 pset 0 -1 2 5 0 0
+@ 6 pset 0 -1 3 5 0 0
+@ 6 pset 0 -1 4 5 0 0
+@ 6 pset 0 0 -1 -5 1 0
+@ 6 pset 0 0 0 -5 0 0
+@ 6 pset 0 0 1 -5 0 0
+@ 6 pset 0 0 2 -5 0 0
+@ 6 pset 0 0 3 -5 0 0
+@ 6 pset 0 0 4 -5 0 0
+@ 6 pset 0 0 -1 -4 1 0
+@ 6 pset 0 0 0 -4 0 0
+@ 6 pset 0 0 1 -4 0 0
+@ 6 pset 0 0 2 -4 0 0
+@ 6 pset 0 0 3 -4 0 0
+@ 6 pset 0 0 4 -4 0 0
+@ 6 pset 0 0 -1 -3 1 0
+@ 6 pset 0 0 0 -3 0 0
+@ 6 pset 0 0 1 -3 0 0
+@ 6 pset 0 0 2 -3 0 0
+@ 6 pset 0 0 3 -3 0 0
+@ 6 pset 0 0 4 -3 0 0
+@ 6 pset 0 0 -1 -2 1 0
+@ 6 pset 0 0 0 -2 0 0
+@ 6 pset 0 0 1 -2 0 0
+@ 6 pset 0 0 2 -2 0 0
+@ 6 pset 0 0 3 -2 0 0
+@ 6 pset 0 0 4 -2 0 0
+@ 6 pset 0 0 -1 -1 1 0
+@ 6 pset 0 0 0 -1 0 0
+@ 6 pset 0 0 1 -1 0 0
+@ 6 pset 0 0 2 -1 0 0
+@ 6 pset 0 0 3 -1 0 0
+@ 6 pset 0 0 4 -1 0 0
+@ 6 pset 0 0 -1 0 1 0
+@ 6 pset 0 0 0 0 0 0
+@ 6 pset 0 0 1 0 0 0
+@ 6 pset 0 0 2 0 0 0
+@ 6 pset 0 0 3 0 0 0
+@ 6 pset 0 0 4 0 0 0
+@ 6 pset 0 0 -1 1 1 0
+@ 6 pset 0 0 0 1 0 0
+@ 6 pset 0 0 1 1 0 0
+@ 6 pset 0 0 2 1 0 0
+@ 6 pset 0 0 3 1 0 0
+@ 6 pset 0 0 4 1 0 0
+@ 6 pset 0 0 -1 2 1 0
+@ 6 pset 0 0 0 2 0 0
+@ 6 pset 0 0 1 2 0 0
+@ 6 pset 0 0 2 2 0 0
+@ 6 pset 0 0 3 2 0 0
+@ 6 pset 0 0 4 2 0 0
+@ 6 pset 0 0 -1 3 1 0
+@ 6 pset 0 0 0 3 0 0
+@ 6 pset 0 0 1 3 0 0
+@ 6 pset 0 0 2 3 0 0
+@ 6 pset 0 0 3 3 0 0
+@ 6 pset 0 0 4 3 0 0
+@ 6 pset 0 0 -1 4 1 0
+@ 6 pset 0 0 0 4 0 0
+@ 6 pset 0 0 1 4 0 0
+@ 6 pset 0 0 2 4 0 0
+@ 6 pset 0 0 3 4 0 0
+@ 6 pset 0 0 4 4 0 0
+@ 6 pset 0 0 -1 5 1 0
+@ 6 pset 0 0 0 5 0 0
+@ 6 pset 0 0 1 5 0 0
+@ 6 pset 0 0 2 5 0 0
+@ 6 pset 0 0 3 5 0 0
+@ 6 pset 0 0 4 5 0 0
+@ 6 pset 0 1 -1 -5 1 0
+@ 6 pset 0 1 0 -5 0 0
+@ 6 pset 0 1 1 -5 0 0
+@ 6 pset 0 1 2 -5 0 0
+@ 6 pset 0 1 3 -5 0 0
+@ 6 pset 0 1 4 -5 0 0
+@ 6 pset 0 1 -1 -4 1 0
+@ 6 pset 0 1 0 -4 0 0
+@ 6 pset 0 1 1 -4 0 0
+@ 6 pset 0 1 2 -4 0 0
+@ 6 pset 0 1 3 -4 0 0
+@ 6 pset 0 1 4 -4 0 0
+@ 6 pset 0 1 -1 -3 1 0
+@ 6 pset 0 1 0 -3 0 0
+@ 6 pset 0 1 1 -3 0 0
+@ 6 pset 0 1 2 -3 0 0
+@ 6 pset 0 1 3 -3 0 0
+@ 6 pset 0 1 4 -3 0 0
+@ 6 pset 0 1 -1 -2 1 0
+@ 6 pset 0 1 0 -2 0 0
+@ 6 pset 0 1 1 -2 0 0
+@ 6 pset 0 1 2 -2 0 0
+@ 6 pset 0 1 3 -2 0 0
+@ 6 pset 0 1 4 -2 0 0
+@ 6 pset 0 1 -1 -1 1 0
+@ 6 pset 0 1 0 -1 0 0
+@ 6 pset 0 1 1 -1 0 0
+@ 6 pset 0 1 2 -1 0 0
+@ 6 pset 0 1 3 -1 0 0
+@ 6 pset 0 1 4 -1 0 0
+@ 6 pset 0 1 -1 0 1 0
+@ 6 pset 0 1 0 0 0 0
+@ 6 pset 0 1 1 0 0 0
+@ 6 pset 0 1 2 0 0 0
+@ 6 pset 0 1 3 0 0 0
+@ 6 pset 0 1 4 0 0 0
+@ 6 pset 0 1 -1 1 1 0
+@ 6 pset 0 1 0 1 0 0
+@ 6 pset 0 1 1 1 0 0
+@ 6 pset 0 1 2 1 0 0
+@ 6 pset 0 1 3 1 0 0
+@ 6 pset 0 1 4 1 0 0
+@ 6 pset 0 1 -1 2 1 0
+@ 6 pset 0 1 0 2 0 0
+@ 6 pset 0 1 1 2 0 0
+@ 6 pset 0 1 2 2 0 0
+@ 6 pset 0 1 3 2 0 0
+@ 6 pset 0 1 4 2 0 0
+@ 6 pset 0 1 -1 3 1 0
+@ 6 pset 0 1 0 3 0 0
+@ 6 pset 0 1 1 3 0 0
+@ 6 pset 0 1 2 3 0 0
+@ 6 pset 0 1 3 3 0 0
+@ 6 pset 0 1 4 3 0 0
+@ 6 pset 0 1 -1 4 1 0
+@ 6 pset 0 1 0 4 0 0
+@ 6 pset 0 1 1 4 0 0
+@ 6 pset 0 1 2 4 0 0
+@ 6 pset 0 1 3 4 0 0
+@ 6 pset 0 1 4 4 0 0
+@ 6 pset 0 1 -1 5 1 0
+@ 6 pset 0 1 0 5 0 0
+@ 6 pset 0 1 1 5 0 0
+@ 6 pset 0 1 2 5 0 0
+@ 6 pset 0 1 3 5 0 0
+@ 6 pset 0 1 4 5 0 0
+@ 6 pset 0 2 -1 -5 1 0
+@ 6 pset 0 2 0 -5 0 0
+@ 6 pset 0 2 1 -5 0 0
+@ 6 pset 0 2 2 -5 0 0
+@ 6 pset 0 2 3 -5 0 0
+@ 6 pset 0 2 4 -5 0 0
+@ 6 pset 0 2 -1 -4 1 0
+@ 6 pset 0 2 0 -4 0 0
+@ 6 pset 0 2 1 -4 0 0
+@ 6 pset 0 2 2 -4 0 0
+@ 6 pset 0 2 3 -4 0 0
+@ 6 pset 0 2 4 -4 0 0
+@ 6 pset 0 2 -1 -3 1 0
+@ 6 pset 0 2 0 -3 0 0
+@ 6 pset 0 2 1 -3 0 0
+@ 6 pset 0 2 2 -3 0 0
+@ 6 pset 0 2 3 -3 0 0
+@ 6 pset 0 2 4 -3 0 0
+@ 6 pset 0 2 -1 -2 1 0
+@ 6 pset 0 2 0 -2 0 0
+@ 6 pset 0 2 1 -2 0 0
+@ 6 pset 0 2 2 -2 0 0
+@ 6 pset 0 2 3 -2 0 0
+@ 6 pset 0 2 4 -2 0 0
+@ 6 pset 0 2 -1 -1 1 0
+@ 6 pset 0 2 0 -1 0 0
+@ 6 pset 0 2 1 -1 0 0
+@ 6 pset 0 2 2 -1 0 0
+@ 6 pset 0 2 3 -1 0 0
+@ 6 pset 0 2 4 -1 0 0
+@ 6 pset 0 2 -1 0 1 0
+@ 6 pset 0 2 0 0 0 0
+@ 6 pset 0 2 1 0 0 0
+@ 6 pset 0 2 2 0 0 0
+@ 6 pset 0 2 3 0 0 0
+@ 6 pset 0 2 4 0 0 0
+@ 6 pset 0 2 -1 1 1 0
+@ 6 pset 0 2 0 1 0 0
+@ 6 pset 0 2 1 1 0 0
+@ 6 pset 0 2 2 1 0 0
+@ 6 pset 0 2 3 1 0 0
+@ 6 pset 0 2 4 1 0 0
+@ 6 pset 0 2 -1 2 1 0
+@ 6 pset 0 2 0 2 0 0
+@ 6 pset 0 2 1 2 0 0
+@ 6 pset 0 2 2 2 0 0
+@ 6 pset 0 2 3 2 0 0
+@ 6 pset 0 2 4 2 0 0
+@ 6 pset 0 2 -1 3 1 0
+@ 6 pset 0 2 0 3 0 0
+@ 6 pset 0 2 1 3 0 0
+@ 6 pset 0 2 2 3 0 0
+@ 6 pset 0 2 3 3 0 0
+@ 6 pset 0 2 4 3 0 0
+@ 6 pset 0 2 -1 4 1 0
+@ 6 pset 0 2 0 4 0 0
+@ 6 pset 0 2 1 4 0 0
+@ 6 pset 0 2 2 4 0 0
+@ 6 pset 0 2 3 4 0 0
+@ 6 pset 0 2 4 4 0 0
+@ 6 pset 0 2 -1 5 1 0
+@ 6 pset 0 2 0 5 0 0
+@ 6 pset 0 2 1 5 0 0
+@ 6 pset 0 2 2 5 0 0
+@ 6 pset 0 2 3 5 0 0
+@ 6 pset 0 2 4 5 0 0
+@ 6 pset 0 3 -1 -5 1 0
+@ 6 pset 0 3 0 -5 0 0
+@ 6 pset 0 3 1 -5 0 0
+@ 6 pset 0 3 2 -5 0 0
+@ 6 pset 0 3 3 -5 0 0
+@ 6 pset 0 3 4 -5 0 0
+@ 6 pset 0 3 -1 -4 1 0
+@ 6 pset 0 3 0 -4 0 0
+@ 6 pset 0 3 1 -4 0 0
+@ 6 pset 0 3 2 -4 0 0
+@ 6 pset 0 3 3 -4 0 0
+@ 6 pset 0 3 4 -4 0 0
+@ 6 pset 0 3 -1 -3 1 0
+@ 6 pset 0 3 0 -3 0 0
+@ 6 pset 0 3 1 -3 0 0
+@ 6 pset 0 3 2 -3 0 0
+@ 6 pset 0 3 3 -3 0 0
+@ 6 pset 0 3 4 -3 0 0
+@ 6 pset 0 3 -1 -2 1 0
+@ 6 pset 0 3 0 -2 0 0
+@ 6 pset 0 3 1 -2 0 0
+@ 6 pset 0 3 2 -2 0 0
+@ 6 pset 0 3 3 -2 0 0
+@ 6 pset 0 3 4 -2 0 0
+@ 6 pset 0 3 -1 -1 1 0
+@ 6 pset 0 3 0 -1 0 0
+@ 6 pset 0 3 1 -1 0 0
+@ 6 pset 0 3 2 -1 0 0
+@ 6 pset 0 3 3 -1 0 0
+@ 6 pset 0 3 4 -1 0 0
+@ 6 pset 0 3 -1 0 1 0
+@ 6 pset 0 3 0 0 0 0
+@ 6 pset 0 3 1 0 0 0
+@ 6 pset 0 3 2 0 0 0
+@ 6 pset 0 3 3 0 0 0
+@ 6 pset 0 3 4 0 0 0
+@ 6 pset 0 3 -1 1 1 0
+@ 6 pset 0 3 0 1 0 0
+@ 6 pset 0 3 1 1 0 0
+@ 6 pset 0 3 2 1 0 0
+@ 6 pset 0 3 3 1 0 0
+@ 6 pset 0 3 4 1 0 0
+@ 6 pset 0 3 -1 2 1 0
+@ 6 pset 0 3 0 2 0 0
+@ 6 pset 0 3 1 2 0 0
+@ 6 pset 0 3 2 2 0 0
+@ 6 pset 0 3 3 2 0 0
+@ 6 pset 0 3 4 2 0 0
+@ 6 pset 0 3 -1 3 1 0
+@ 6 pset 0 3 0 3 0 0
+@ 6 pset 0 3 1 3 0 0
+@ 6 pset 0 3 2 3 0 0
+@ 6 pset 0 3 3 3 0 0
+@ 6 pset 0 3 4 3 0 0
+@ 6 pset 0 3 -1 4 1 0
+@ 6 pset 0 3 0 4 0 0
+@ 6 pset 0 3 1 4 0 0
+@ 6 pset 0 3 2 4 0 0
+@ 6 pset 0 3 3 4 0 0
+@ 6 pset 0 3 4 4 0 0
+@ 6 pset 0 3 -1 5 1 0
+@ 6 pset 0 3 0 5 0 0
+@ 6 pset 0 3 1 5 0 0
+@ 6 pset 0 3 2 5 0 0
+@ 6 pset 0 3 3 5 0 0
+@ 6 pset 0 3 4 5 0 0
+@ 6 pset 0 4 -1 -5 1 0
+@ 6 pset 0 4 0 -5 0 0
+@ 6 pset 0 4 1 -5 0 0
+@ 6 pset 0 4 2 -5 0 0
+@ 6 pset 0 4 3 -5 0 0
+@ 6 pset 0 4 4 -5 0 0
+@ 6 pset 0 4 -1 -4 1 0
+@ 6 pset 0 4 0 -4 0 0
+@ 6 pset 0 4 1 -4 0 0
+@ 6 pset 0 4 2 -4 0 0
+@ 6 pset 0 4 3 -4 0 0
+@ 6 pset 0 4 4 -4 0 0
+@ 6 pset 0 4 -1 -3 1 0
+@ 6 pset 0 4 0 -3 0 0
+@ 6 pset 0 4 1 -3 0 0
+@ 6 pset 0 4 2 -3 0 0
+@ 6 pset 0 4 3 -3 0 0
+@ 6 pset 0 4 4 -3 0 0
+@ 6 pset 0 4 -1 -2 1 0
+@ 6 pset 0 4 0 -2 0 0
+@ 6 pset 0 4 1 -2 0 0
+@ 6 pset 0 4 2 -2 0 0
+@ 6 pset 0 4 3 -2 0 0
+@ 6 pset 0 4 4 -2 0 0
+@ 6 pset 0 4 -1 -1 1 0
+@ 6 pset 0 4 0 -1 0 0
+@ 6 pset 0 4 1 -1 0 0
+@ 6 pset 0 4 2 -1 0 0
+@ 6 pset 0 4 3 -1 0 0
+@ 6 pset 0 4 4 -1 0 0
+@ 6 pset 0 4 -1 0 1 0
+@ 6 pset 0 4 0 0 0 0
+@ 6 pset 0 4 1 0 0 0
+@ 6 pset 0 4 2 0 0 0
+@ 6 pset 0 4 3 0 0 0
+@ 6 pset 0 4 4 0 0 0
+@ 6 pset 0 4 -1 1 1 0
+@ 6 pset 0 4 0 1 0 0
+@ 6 pset 0 4 1 1 0 0
+@ 6 pset 0 4 2 1 0 0
+@ 6 pset 0 4 3 1 0 0
+@ 6 pset 0 4 4 1 0 0
+@ 6 pset 0 4 -1 2 1 0
+@ 6 pset 0 4 0 2 0 0
+@ 6 pset 0 4 1 2 0 0
+@ 6 pset 0 4 2 2 0 0
+@ 6 pset 0 4 3 2 0 0
+@ 6 pset 0 4 4 2 0 0
+@ 6 pset 0 4 -1 3 1 0
+@ 6 pset 0 4 0 3 0 0
+@ 6 pset 0 4 1 3 0 0
+@ 6 pset 0 4 2 3 0 0
+@ 6 pset 0 4 3 3 0 0
+@ 6 pset 0 4 4 3 0 0
+@ 6 pset 0 4 -1 4 1 0
+@ 6 pset 0 4 0 4 0 0
+@ 6 pset 0 4 1 4 0 0
+@ 6 pset 0 4 2 4 0 0
+@ 6 pset 0 4 3 4 0 0
+@ 6 pset 0 4 4 4 0 0
+@ 6 pset 0 4 -1 5 1 0
+@ 6 pset 0 4 0 5 0 0
+@ 6 pset 0 4 1 5 0 0
+@ 6 pset 0 4 2 5 0 0
+@ 6 pset 0 4 3 5 0 0
+@ 6 pset 0 4 4 5 0 0
+@ 6 pset 0 5 -1 -5 1 0
+@ 6 pset 0 5 0 -5 0 0
+@ 6 pset 0 5 1 -5 0 0
+@ 6 pset 0 5 2 -5 0 0
+@ 6 pset 0 5 3 -5 0 0
+@ 6 pset 0 5 4 -5 0 0
+@ 6 pset 0 5 -1 -4 1 0
+@ 6 pset 0 5 0 -4 0 0
+@ 6 pset 0 5 1 -4 0 0
+@ 6 pset 0 5 2 -4 0 0
+@ 6 pset 0 5 3 -4 0 0
+@ 6 pset 0 5 4 -4 0 0
+@ 6 pset 0 5 -1 -3 1 0
+@ 6 pset 0 5 0 -3 0 0
+@ 6 pset 0 5 1 -3 0 0
+@ 6 pset 0 5 2 -3 0 0
+@ 6 pset 0 5 3 -3 0 0
+@ 6 pset 0 5 4 -3 0 0
+@ 6 pset 0 5 -1 -2 1 0
+@ 6 pset 0 5 0 -2 0 0
+@ 6 pset 0 5 1 -2 0 0
+@ 6 pset 0 5 2 -2 0 0
+@ 6 pset 0 5 3 -2 0 0
+@ 6 pset 0 5 4 -2 0 0
+@ 6 pset 0 5 -1 -1 1 0
+@ 6 pset 0 5 0 -1 0 0
+@ 6 pset 0 5 1 -1 0 0
+@ 6 pset 0 5 2 -1 0 0
+@ 6 pset 0 5 3 -1 0 0
+@ 6 pset 0 5 4 -1 0 0
+@ 6 pset 0 5 -1 0 1 0
+@ 6 pset 0 5 0 0 0 0
+@ 6 pset 0 5 1 0 0 0
+@ 6 pset 0 5 2 0 0 0
+@ 6 pset 0 5 3 0 0 0
+@ 6 pset 0 5 4 0 0 0
+@ 6 pset 0 5 -1 1 1 0
+@ 6 pset 0 5 0 1 0 0
+@ 6 pset 0 5 1 1 0 0
+@ 6 pset 0 5 2 1 0 0
+@ 6 pset 0 5 3 1 0 0
+@ 6 pset 0 5 4 1 0 0
+@ 6 pset 0 5 -1 2 1 0
+@ 6 pset 0 5 0 2 0 0
+@ 6 pset 0 5 1 2 0 0
+@ 6 pset 0 5 2 2 0 0
+@ 6 pset 0 5 3 2 0 0
+@ 6 pset 0 5 4 2 0 0
+@ 6 pset 0 5 -1 3 1 0
+@ 6 pset 0 5 0 3 0 0
+@ 6 pset 0 5 1 3 0 0
+@ 6 pset 0 5 2 3 0 0
+@ 6 pset 0 5 3 3 0 0
+@ 6 pset 0 5 4 3 0 0
+@ 6 pset 0 5 -1 4 1 0
+@ 6 pset 0 5 0 4 0 0
+@ 6 pset 0 5 1 4 0 0
+@ 6 pset 0 5 2 4 0 0
+@ 6 pset 0 5 3 4 0 0
+@ 6 pset 0 5 4 4 0 0
+@ 6 pset 0 5 -1 5 1 0
+@ 6 pset 0 5 0 5 0 0
+@ 6 pset 0 5 1 5 0 0
+@ 6 pset 0 5 2 5 0 0
+@ 6 pset 0 5 3 5 0 0
+@ 6 pset 0 5 4 5 0 0
+@ 10 pset 0 0 3 2 29 0
+@ 10 pset 0 0 2 2 1 0
+@ 10 pset 0 1 2 2 1 0
+@ 10 pset 0 0 0 -2 29 1
+@ 10 pset 0 0 1 -2 1 0
+@ 10 pset 0 1 -1 -2 1 0
+@ 10 pset 0 2 1 1 29 2
+@ 10 pset 0 2 1 0 1 0
+@ 10 pset 0 3 0 1 1 0
+@ 10 pset 0 -2 1 -1 29 3
+@ 10 pset 0 -2 1 0 1 0
+@ 10 pset 0 -3 0 -1 1 0
+@ 10 pset 0 3 1 2 29 4
+@ 10 pset 0 2 1 2 1 0
+@ 10 pset 0 3 0 3 1 0
+@ 10 pset 0 -3 1 2 29 5
+@ 10 pset 0 -2 1 2 1 0
+@ 10 pset 0 -3 0 3 1 0
+@ 20 pitem 0 0 1 2 4 1 0
+@ 20 pitem 0 0 2 2 3 1 0
+@ 20 pspawn 0 0 1 2 Pig 0
+@ 21 slot 0 0
+@ 21 look 0 0 -14 1
+@ 22 pset 0 1 3 2 76 5
+@ 22 place 0 0 2 2 1
+@ 22 use-air 0
+@ 23 use-air 0
+@ 24 slot 0 2
+@ 24 use-air 0
+@ 27 pitem 0 0 3 2 1 1 0
+@ 27 pitem 0 0 2 2 4 1 0
+@ 27 slot 0 0
+@ 27 look 0 0 -14 1
+@ 28 use-air 0
+@ 29 look 0 0 -35 1
+@ 30 use-air 0
+@ 32 pset 0 1 3 2 0 0
+@ 32 pitem 0 0 2 2 4 1 0
+@ 32 look 0 0 -14 1
+@ 33 use-air 0
+@ 34 look 0 0 -35 1
+@ 34 use-air 0
+@ 40 pitem 0 0 2 -2 4 1 0
+@ 40 pitem 0 0 1 -2 3 1 0
+@ 40 pspawn 0 0 2 -2 Pig 0
+@ 41 slot 0 0
+@ 41 look 0 180 0 1
+@ 42 pset 0 1 0 -2 76 5
+@ 42 place 0 0 1 -2 1
+@ 42 use-air 0
+@ 43 use-air 0
+@ 44 slot 0 2
+@ 44 use-air 0
+@ 47 pitem 0 0 2 -2 1 1 0
+@ 47 pitem 0 0 1 -2 4 1 0
+@ 47 slot 0 0
+@ 47 look 0 180 0 1
+@ 48 use-air 0
+@ 49 look 0 180 26 1
+@ 50 use-air 0
+@ 52 pset 0 1 0 -2 0 0
+@ 52 pitem 0 0 1 -2 4 1 0
+@ 52 look 0 180 0 1
+@ 53 use-air 0
+@ 54 look 0 180 26 1
+@ 54 use-air 0
+@ 60 pitem 0 2 1 -1 4 1 0
+@ 60 pitem 0 2 1 0 3 1 0
+@ 60 pspawn 0 2 1 -1 Pig 0
+@ 61 slot 0 0
+@ 61 look 0 270 0 1
+@ 62 pset 0 3 1 1 76 5
+@ 62 place 0 2 1 0 1
+@ 62 use-air 0
+@ 63 use-air 0
+@ 64 slot 0 2
+@ 64 use-air 0
+@ 67 pitem 0 2 2 0 1 1 0
+@ 67 pitem 0 2 1 0 4 1 0
+@ 67 slot 0 0
+@ 67 look 0 270 0 1
+@ 68 use-air 0
+@ 69 look 0 296 0 1
+@ 70 use-air 0
+@ 72 pset 0 3 1 1 0 0
+@ 72 pitem 0 2 1 0 4 1 0
+@ 72 look 0 270 0 1
+@ 73 use-air 0
+@ 74 look 0 296 0 1
+@ 74 use-air 0
+@ 80 pitem 0 -2 1 1 4 1 0
+@ 80 pitem 0 -2 1 0 3 1 0
+@ 80 pspawn 0 -2 1 1 Pig 0
+@ 81 slot 0 1
+@ 81 look 0 90 0 1
+@ 82 pset 0 -3 1 -1 76 5
+@ 82 place 0 -2 1 0 1
+@ 82 use-air 0
+@ 83 use-air 0
+@ 84 slot 0 2
+@ 84 use-air 0
+@ 87 pitem 0 -2 2 0 1 1 0
+@ 87 pitem 0 -2 1 0 4 1 0
+@ 87 slot 0 1
+@ 87 look 0 90 0 1
+@ 88 use-air 0
+@ 89 look 0 116 0 1
+@ 90 use-air 0
+@ 92 pset 0 -3 1 -1 0 0
+@ 92 pitem 0 -2 1 0 4 1 0
+@ 92 look 0 90 0 1
+@ 93 use-air 0
+@ 94 look 0 116 0 1
+@ 94 use-air 0
+@ 100 pitem 0 1 1 2 4 1 0
+@ 100 pitem 0 2 1 2 3 1 0
+@ 100 pspawn 0 1 1 2 Pig 0
+@ 101 slot 0 1
+@ 101 look 0 315 0 1
+@ 102 pset 0 3 1 3 76 5
+@ 102 place 0 2 1 2 1
+@ 102 use-air 0
+@ 103 use-air 0
+@ 104 slot 0 2
+@ 104 use-air 0
+@ 107 pitem 0 2 2 2 1 1 0
+@ 107 pitem 0 2 1 2 4 1 0
+@ 107 slot 0 1
+@ 107 look 0 315 0 1
+@ 108 use-air 0
+@ 109 look 0 304 0 1
+@ 110 use-air 0
+@ 112 pset 0 3 1 3 0 0
+@ 112 pitem 0 2 1 2 4 1 0
+@ 112 look 0 315 0 1
+@ 113 use-air 0
+@ 114 look 0 304 0 1
+@ 114 use-air 0
+@ 120 pitem 0 -1 1 2 4 1 0
+@ 120 pitem 0 -2 1 2 3 1 0
+@ 120 pspawn 0 -1 1 2 Pig 0
+@ 121 slot 0 1
+@ 121 look 0 45 0 1
+@ 122 pset 0 -3 1 3 76 5
+@ 122 place 0 -2 1 2 1
+@ 122 use-air 0
+@ 123 use-air 0
+@ 124 slot 0 2
+@ 124 use-air 0
+@ 127 pitem 0 -2 2 2 1 1 0
+@ 127 pitem 0 -2 1 2 4 1 0
+@ 127 slot 0 1
+@ 127 look 0 45 0 1
+@ 128 use-air 0
+@ 129 look 0 56 0 1
+@ 130 use-air 0
+@ 132 pset 0 -3 1 3 0 0
+@ 132 pitem 0 -2 1 2 4 1 0
+@ 132 look 0 45 0 1
+@ 133 use-air 0
+@ 134 look 0 56 0 1
+@ 134 use-air 0
+@ 146 pset 0 0 1 2 36 0
+@ 146 pitem 0 0 1 2 4 1 0
+@ 147 look 0 0 0 1
+@ 147 slot 0 1
+@ 147 use-air 0
+@ 148 pset 0 1 1 2 1 0
+@ 149 place 0 0 1 2 1
+@ 152 pset 0 -4 1 0 33 5
+@ 152 pset 0 -4 0 -1 1 0
+@ 152 pset 0 -4 1 -1 76 5
+@ 157 pset 0 -3 1 0 0 0
+@ 158 pset 0 -4 1 -1 0 0
+@ 160 pset 0 -4 1 -2 34 5
+@ 161 pset 0 -4 2 -2 1 0
+@ 165 pset 0 4 0 -4 49 0
+@ 165 pset 0 3 0 -4 49 0
+@ 165 pset 0 4 0 -2 1 0
+@ 165 pset 0 4 1 -3 33 4
+@ 165 pset 0 3 1 -3 4 0
+@ 167 pset 0 4 1 -2 76 5
+@ 167 pspawn 0 3 1 -4 PrimedTnt 0
+@ 170 pset 0 4 1 -2 0 0
+@ 175 pset 0 4 1 0 29 4
+@ 175 pset 0 3 1 0 1 0
+@ 175 pset 0 4 0 1 1 0
+@ 177 pset 0 4 1 1 76 5
+@ 178 pset 0 4 1 1 0 0
+@ 185 pset 0 -4 1 3 33 5
+@ 185 pset 0 -3 0 3 3 0
+@ 185 pset 0 -3 1 3 37 0
+@ 185 pset 0 -4 0 4 1 0
+@ 186 pset 0 -4 1 4 76 5
+@ 190 pset 0 -4 1 -4 33 5
+@ 190 pset 0 -3 1 -4 54 0
+@ 190 pset 0 -4 0 -5 1 0
+@ 191 pset 0 -4 1 -5 76 5

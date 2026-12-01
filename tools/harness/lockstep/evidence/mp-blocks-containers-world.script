@@ -15,6 +15,7 @@ preload 196
 anchor none
 nether 0
 pvp 0
+spawn -36 64 -33
 time 6000
 ticks 270
 digest-every 50

@@ -14,6 +14,7 @@ preload 196
 anchor none
 nether 0
 pvp 1
+spawn -88 64 30
 time 14000
 rain 1 1
 thunder 1 1
