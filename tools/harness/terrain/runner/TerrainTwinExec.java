@@ -33,10 +33,11 @@ final class TerrainTwinExec {
   String agreeRegion(String name, long seed, String worldType, int dim, int[] region, int[] load,
       boolean metrics, boolean biomeSummary) throws Exception {
     String tag = name + "-dim" + dim;
+    int jobs = TerrainProcess.maxJobs();
     List<Path> traces = new ArrayList<Path>(4);
     for (String twin : TWINS) {
-      List<Process> pair = new ArrayList<Process>(2);
-      List<Path> pairTraces = new ArrayList<Path>(2);
+      List<Process> pair = new ArrayList<Process>(jobs);
+      List<Path> pairTraces = new ArrayList<Path>(jobs);
       for (int run = 1; run <= 2; run++) {
         Path world = cleanWorld(tag + "-" + twin + "-" + run);
         Path trace = out.resolve(tag + "-" + twin + "-" + run + ".trace");
@@ -44,8 +45,12 @@ final class TerrainTwinExec {
         traces.add(trace);
         pair.add(launchRegion(twin, seed, worldType, dim, region, load, trace, world,
             Collections.<String>emptyList(), metrics, biomeSummary));
+        if (pair.size() >= jobs || run == 2) {
+          waitPair(pair, pairTraces);
+          pair.clear();
+          pairTraces.clear();
+        }
       }
-      waitPair(pair, pairTraces);
     }
     requireIdentical(traces);
     Files.copy(traces.get(0), out.resolve(tag + ".trace"), StandardCopyOption.REPLACE_EXISTING);
@@ -54,12 +59,13 @@ final class TerrainTwinExec {
 
   String[] agreeRealStart(String name, long seed) throws Exception {
     String tag = "real-start-" + name;
+    int jobs = TerrainProcess.maxJobs();
     boolean hasNether = game.realStartDimensions.length > 1;
     List<Path> owTraces = new ArrayList<Path>(4);
     List<Path> netherTraces = new ArrayList<Path>(4);
     for (String twin : TWINS) {
-      List<Process> pair = new ArrayList<Process>(2);
-      List<Path> pairLogs = new ArrayList<Path>(2);
+      List<Process> pair = new ArrayList<Process>(jobs);
+      List<Path> pairLogs = new ArrayList<Path>(jobs);
       for (int run = 1; run <= 2; run++) {
         Path world = cleanWorld(tag + "-" + twin + "-" + run);
         Path owTrace = out.resolve(tag + "-dim0-" + twin + "-" + run + ".trace");
@@ -72,8 +78,12 @@ final class TerrainTwinExec {
         pairLogs.add(log);
         pair.add(launchRealStart(twin, seed, owTrace, neTrace, world, log,
             Collections.<String>emptyList()));
+        if (pair.size() >= jobs || run == 2) {
+          waitPair(pair, pairLogs);
+          pair.clear();
+          pairLogs.clear();
+        }
       }
-      waitPair(pair, pairLogs);
     }
     requireIdentical(owTraces);
     Files.copy(owTraces.get(0), out.resolve(tag + "-dim0.trace"),

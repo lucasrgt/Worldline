@@ -29,15 +29,16 @@ final class TerrainCoverage {
     Files.createDirectories(execDir);
     Files.createDirectories(dumpDir);
 
+    int jobs = TerrainProcess.maxJobs();
     List<RunSpec> runs = collectRuns(game, evidenceDir);
     System.out.println("terrain coverage [" + game.id + "]: executing " + runs.size()
-        + " mapped-twin runs with JaCoCo " + VERSION + " (max 2 concurrent, -Xmx1g)");
+        + " mapped-twin runs with JaCoCo " + VERSION + " (max " + jobs + " concurrent, -Xmx1g)");
     List<Path> execFiles = new ArrayList<Path>();
-    for (int i = 0; i < runs.size(); i += 2) {
-      int end = Math.min(i + 2, runs.size());
-      List<Process> batch = new ArrayList<Process>(2);
-      List<Path> labels = new ArrayList<Path>(2);
-      List<Path> batchDumps = new ArrayList<Path>(2);
+    for (int i = 0; i < runs.size(); i += jobs) {
+      int end = Math.min(i + jobs, runs.size());
+      List<Process> batch = new ArrayList<Process>(jobs);
+      List<Path> labels = new ArrayList<Path>(jobs);
+      List<Path> batchDumps = new ArrayList<Path>(jobs);
       for (int j = i; j < end; j++) {
         RunSpec spec = runs.get(j);
         Path execFile = execDir.resolve(spec.tag + ".exec");
