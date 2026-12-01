@@ -70,6 +70,15 @@ public final class ServerLockstep {
         && !ServerLockstepCoverage.enabled(), "--server-lockstep " + selector);
     Files.createDirectories(out);
     Path classes = new ServerLockstepBuild(root, out, game).build();
+    if (selector.startsWith("sensitivity-") && !game.is125()) {
+      Path script = game.evidence(root).resolve(SensitivityRun.caseName(selector) + ".script");
+      SensitivityRun.pair(game.mappedBin(root), (directory, options) -> {
+        Path trace = directory.resolve("observation"), world = Files.createDirectory(directory.resolve("world"));
+        Process child = launch(classes, "mapped", script, trace, world, options, List.of(), null, Map.of());
+        ServerLockstepProcesses.finish(List.of(child), List.of(trace), 0);
+      });
+      return;
+    }
     ServerLockstepSpawn.Launcher spawn = (script, trace, world) -> launch(classes, "official", script, trace, world,
         List.of(), List.of(), null, Map.of());
     if (selector.startsWith("verify-") || selector.startsWith("freeze-")) {

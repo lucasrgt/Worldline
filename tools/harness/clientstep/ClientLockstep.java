@@ -82,6 +82,7 @@ public final class ClientLockstep {
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
     sources.add(root.resolve("tools/harness/JvmThroughput.java"));
     sources.add(root.resolve("tools/harness/CompileStamp.java"));
+    sources.add(root.resolve("tools/harness/SensitivityRun.java"));
     sources.add(root.resolve("tools/harness/VerifyMode.java"));
     sources.add(root.resolve("tools/harness/GameSlots.java"));
     sources.add(root.resolve("tools/harness/VerifyReceipt.java"));

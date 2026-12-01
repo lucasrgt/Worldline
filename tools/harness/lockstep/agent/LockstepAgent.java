@@ -34,6 +34,10 @@ public final class LockstepAgent implements ClassFileTransformer {
 
   public static void premain(String arguments, Instrumentation instrumentation) throws Exception {
     LockstepPolicy.require(arguments != null && !arguments.isBlank(), "usage: -javaagent:JAR=POLICY_FILE");
+    if (arguments.startsWith("sensitivity:")) {
+      LockstepMutation.install(arguments.substring("sensitivity:".length()), instrumentation);
+      return;
+    }
     LockstepAgent agent = new LockstepAgent(LockstepPolicy.read(Path.of(arguments)));
     instrumentation.addTransformer(agent, false);
     Runtime.getRuntime().addShutdownHook(new Thread(() -> agent.policy.used()

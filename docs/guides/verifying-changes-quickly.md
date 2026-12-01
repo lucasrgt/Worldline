@@ -111,3 +111,35 @@ Start each verification batch as one background command that reports once when i
 example `java tools/harness/Gate.java --changed > .worldline/changed.log 2>&1`. Do not poll its
 output or watch it case by case. Game JVMs queue for the host-wide slots (see the
 [Gate CLI](../reference/gate.md#game-jvm-slots)) and log one line when they wait.
+
+## Test which changes a frozen case can detect
+
+From the checkout root, run the mapped Beta 1.7.3 diagnostics with JDK 21 on PATH:
+
+```text
+python3 tools/harness/sensitivity/run.py all
+python3 tools/harness/sensitivity/run.py scheduled-order --case block-physics --case mp-redstone-pistons
+python3 tools/harness/sensitivity/run.py late-sound --suite
+```
+
+The default runs four cases sequentially. Each control must reproduce its frozen observation
+before a fresh JVM runs the candidate. Only its mapped classes receive a load-time change through
+LockstepAgent. The persistence case clears colored wool metadata during the seed world's save,
+then reloads it in an unmodified JVM. The other cases add one RNG draw, exchange two due ticks
+with equal timestamps, or deliver entity sounds on the next client tick.
+
+Each run writes `atlas-sensitivity.json`, `sensitivity.tsv`, raw observations and logs in a new
+directory under `.worldline/sensitivity/`. Open that directory with
+`worldline atlas sensitivity <run-directory>`. Use the JSON for both sides of the first difference.
+A digest identifies the first region or chunk observed to change. A trace includes its line and
+tick. Activation is a separate witness emitted by the diagnostic. It never counts as detection.
+
+| Result | Meaning |
+| --- | --- |
+| detected | The intervention executed and changed a frozen observation. |
+| survived | The intervention executed and the observation stayed equal. Check whether the actions commute or the observation misses an effect. |
+| not-exercised | The scenario never triggered an effective intervention. |
+| inconclusive | A control, process, trace or activation check failed. Inspect the run log. |
+
+A sensitivity run writes local diagnostics and returns a nonzero exit for inconclusive results.
+Qualification and release receipts still come from the regular verify commands.

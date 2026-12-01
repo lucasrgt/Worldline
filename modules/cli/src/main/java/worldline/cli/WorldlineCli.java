@@ -169,6 +169,7 @@ public final class WorldlineCli {
         error.println("   or: worldline atlas tags");
         error.println("   or: worldline atlas gaps");
         error.println("   or: worldline atlas coverage");
+        error.println("   or: worldline atlas sensitivity <run-directory>");
         error.println("   or: worldline atlas evidence <id>");
         error.println("   or: worldline atlas graph <id>");
         error.println("   or: worldline atlas export");
