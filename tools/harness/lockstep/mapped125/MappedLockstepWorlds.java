@@ -78,6 +78,8 @@ final class MappedLockstepWorlds {
     boolean structures = server.propertyManagerObj.getBooleanProperty("generate-structures", true);
     WorldSettings settings = new WorldSettings(seed, gameType, structures, false, worldType);
     AnvilSaveHandler save = new AnvilSaveHandler(directory, level, true);
+    if (script.spawn != null) // the level.dat initWorld finds; every World constructor loads it
+      save.saveWorldInfoAndPlayer(levelDat(script, settings, level), new java.util.ArrayList<>());
     int difficulty = server.propertyManagerObj.getIntProperty("difficulty", 1);
     boolean monsters = server.propertyManagerObj.getBooleanProperty("spawn-monsters", true);
     for (int index = 0; index < 3; index++) {
@@ -90,20 +92,24 @@ final class MappedLockstepWorlds {
       server.worldMngr[index].getWorldInfo().setGameType(gameType);
       server.configManager.setPlayerManager(server.worldMngr);
     }
-    for (WorldServer value : server.worldMngr) {
-      WorldInfo info = value.getWorldInfo();
-      if (script.time != null)
-        info.setWorldTime(script.time[0]);
-      if (script.rain != null) {
-        info.setRainTime((int) script.rain[0]);
-        info.setRaining(script.rain[1] != 0);
-      }
-      if (script.thunder != null) {
-        info.setThunderTime((int) script.thunder[0]);
-        info.setThundering(script.thunder[1] != 0);
-      }
-    }
     world = server.worldMngr[0];
+  }
+
+  /** A level.dat's world info: a new world's WorldInfo with the script's spawn, time and weather. */
+  static WorldInfo levelDat(LockstepScript script, WorldSettings settings, String level) {
+    WorldInfo info = new WorldInfo(settings, level);
+    info.setSpawnPosition((int) script.spawn[0], (int) script.spawn[1], (int) script.spawn[2]);
+    if (script.time != null)
+      info.setWorldTime(script.time[0]);
+    if (script.rain != null) {
+      info.setRainTime((int) script.rain[0]);
+      info.setRaining(script.rain[1] != 0);
+    }
+    if (script.thunder != null) {
+      info.setThunderTime((int) script.thunder[0]);
+      info.setThundering(script.thunder[1] != 0);
+    }
+    return info;
   }
 
   void select(int dimension) {

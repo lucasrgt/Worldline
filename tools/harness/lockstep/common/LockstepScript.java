@@ -20,10 +20,14 @@ final class LockstepScript {
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
   final long netherRandSeed, netherDistSeed, endRandSeed, endDistSeed;
   final int preload, ticks, digestEvery, gamemode, difficulty;
-  final boolean mobs, anchored, nether, end, pvp, structures, modded, hasDifficulty;
+  final boolean mobs, anchored, nether, end, pvp, structures, modded;
   final String levelType;
-  /** Initial world info of both worlds, as a level.dat would carry it; null when absent. */
-  final long[] time, rain, thunder;
+  /**
+   * Initial world info, read from a level.dat the driver writes before the worlds are built
+   * (version 2 and later); null when absent. {@code spawn} is the level.dat spawn: a world that
+   * loads a level.dat never searches for one.
+   */
+  final long[] time, rain, thunder, spawn;
   final double[] anchor;
   /** Base seed of the mod Random role (LockstepRandom.createMod); null before version 3. */
   final Long modSeed;
@@ -68,12 +72,17 @@ final class LockstepScript {
       time = longs(header.get("time"), 1);
       rain = longs(header.get("rain"), 2);
       thunder = longs(header.get("thunder"), 2);
+      spawn = longs(header.get("spawn"), 3);
+      // A new world starts at time 0 with zero weather timers (new WorldInfo(seed, name)); any
+      // other start is a level.dat, and the World constructor then takes the spawn from it.
+      require(spawn != null || rain == null && thunder == null && (time == null || time[0] == 0),
+          "time, rain and thunder other than a new world's come from a level.dat: add spawn X Y Z");
     } else {
       for (String key : header.keySet())
         require(V1_KEYS.contains(key), "unknown version-1 header key: " + key);
       netherRandSeed = netherDistSeed = 0L;
       nether = pvp = false;
-      time = rain = thunder = null;
+      time = rain = thunder = spawn = null;
     }
     if (version >= 4) {
       endRandSeed = Long.parseLong(required(header, "end-rand-seed"));
@@ -85,17 +94,22 @@ final class LockstepScript {
           "level-type must be default, flat or default_1_1: " + levelType);
       gamemode = Integer.parseInt(header.getOrDefault("gamemode", "0"));
       require(gamemode == 0 || gamemode == 1, "gamemode must be 0 or 1");
+      difficulty = Integer.parseInt(header.getOrDefault("difficulty", mobs ? "1" : "0"));
+      require(difficulty >= 0 && difficulty <= 3, "difficulty must be 0..3");
+      // 1.2.5 startServer keeps its random seed when level-seed parses to 0
+      require(seed != 0, "a 1.2.5 server turns level-seed 0 into a random seed");
     } else {
       endRandSeed = endDistSeed = 0L;
       end = false;
       structures = true;
       levelType = "default";
       gamemode = 0;
+      // Beta 1.7.3 has no difficulty property: initWorld sets difficultySetting to
+      // spawn-monsters ? 1 : 0 and nothing else writes it.
+      require(!header.containsKey("difficulty"),
+          "a Beta 1.7.3 server's difficulty is spawn-monsters ? 1 : 0; drop the difficulty key");
+      difficulty = mobs ? 1 : 0;
     }
-    String difficultyRaw = header.get("difficulty");
-    hasDifficulty = difficultyRaw != null;
-    difficulty = hasDifficulty ? Integer.parseInt(difficultyRaw) : (mobs ? 1 : 0);
-    require(difficulty >= 0 && difficulty <= 3, "difficulty must be 0..3");
     modded = version == 3 || version >= 4 && !loaders.isEmpty();
     modSeed = modded ? Long.valueOf(Long.parseLong(required(header, "mod-seed"))) : null;
     modConfig = modded ? required(header, "mod-config") : null;
@@ -113,10 +127,8 @@ final class LockstepScript {
     require(ticks >= 0 && digestEvery > 0, "ticks and digest-every are out of range");
   }
 
-  private static final java.util.Set<String> V1_KEYS = Collections.unmodifiableSet(
-      new java.util.HashSet<String>(java.util.Arrays.asList("seed", "rand-seed", "dist-seed",
-          "math-seed", "entity-seed", "container-seed", "mobs", "preload", "anchor", "ticks",
-          "digest-every", "difficulty")));
+  private static final java.util.Set<String> V1_KEYS = java.util.Set.of("seed", "rand-seed", "dist-seed",
+      "math-seed", "entity-seed", "container-seed", "mobs", "preload", "anchor", "ticks", "digest-every");
 
   static LockstepScript parse(String text) {
     String[] lines = text.split("\n");

@@ -44,7 +44,7 @@ final class MappedLockstepWorlds {
     world = new WorldServer(server, new SaveOldDir(directory, "world", true), "world", 0, script.seed);
     server.worldMngr[0] = world;
     world.addWorldAccess(new WorldManager(server, world));
-    world.difficultySetting = script.difficulty;
+    world.difficultySetting = script.mobs ? 1 : 0;
     world.setAllowedSpawnTypes(script.mobs, script.mobs);
     server.configManager.setPlayerManager(server.worldMngr);
   }
@@ -81,29 +81,35 @@ final class MappedLockstepWorlds {
       seed = seedText.hashCode();
     }
     SaveOldDir save = new SaveOldDir(directory, level, true);
+    if (script.spawn != null) // the level.dat initWorld finds; every World constructor loads it
+      save.func_22095_a(levelDat(script, seed, level), new java.util.ArrayList<>());
     for (int index = 0; index < 2; index++) {
       server.worldMngr[index] = index == 0 ? new WorldServer(server, save, level, 0, seed)
           : new WorldServerMulti(server, save, level, -1, seed, server.worldMngr[0]);
       server.worldMngr[index].addWorldAccess(new WorldManager(server, server.worldMngr[index]));
       boolean monsters = server.propertyManagerObj.getBooleanProperty("spawn-monsters", true);
-      server.worldMngr[index].difficultySetting = script.hasDifficulty ? script.difficulty : (monsters ? 1 : 0);
+      server.worldMngr[index].difficultySetting = monsters ? 1 : 0;
       server.worldMngr[index].setAllowedSpawnTypes(monsters, server.spawnPeacefulMobs);
       server.configManager.setPlayerManager(server.worldMngr);
     }
-    for (WorldServer value : server.worldMngr) {
-      WorldInfo info = value.getWorldInfo();
-      if (script.time != null)
-        info.setWorldTime(script.time[0]);
-      if (script.rain != null) {
-        info.setRainTime((int) script.rain[0]);
-        info.setIsRaining(script.rain[1] != 0);
-      }
-      if (script.thunder != null) {
-        info.setThunderTime((int) script.thunder[0]);
-        info.setIsThundering(script.thunder[1] != 0);
-      }
-    }
     world = server.worldMngr[0];
+  }
+
+  /** A level.dat's world info: a new world's WorldInfo with the script's spawn, time and weather. */
+  private static WorldInfo levelDat(LockstepScript script, long seed, String level) {
+    WorldInfo info = new WorldInfo(seed, level);
+    info.setSpawnPosition((int) script.spawn[0], (int) script.spawn[1], (int) script.spawn[2]);
+    if (script.time != null)
+      info.setWorldTime(script.time[0]);
+    if (script.rain != null) {
+      info.setRainTime((int) script.rain[0]);
+      info.setIsRaining(script.rain[1] != 0);
+    }
+    if (script.thunder != null) {
+      info.setThunderTime((int) script.thunder[0]);
+      info.setIsThundering(script.thunder[1] != 0);
+    }
+    return info;
   }
 
   void select(int dimension) {

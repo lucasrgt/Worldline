@@ -64,8 +64,7 @@ final class LockstepDriver {
       trace.line("seeds2 nether-rand=" + script.netherRandSeed + " nether-dist=" + script.netherDistSeed
           + (v4 ? " end-rand=" + script.endRandSeed + " end-dist=" + script.endDistSeed : ""));
     trace.line("config mobs=" + (script.mobs ? 1 : 0) + " preload=" + script.preload + " ticks="
-        + script.ticks + " digest-every=" + script.digestEvery
-        + (!v2 && script.hasDifficulty ? " difficulty=" + script.difficulty : ""));
+        + script.ticks + " digest-every=" + script.digestEvery);
     if (v4)
       trace.line("config2 nether=" + (script.nether ? 1 : 0) + " end=" + (script.end ? 1 : 0) + " pvp="
           + (script.pvp ? 1 : 0) + " level-type=" + script.levelType + " structures="
@@ -73,8 +72,7 @@ final class LockstepDriver {
           + " time=" + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
           + Arrays.toString(script.thunder));
     else if (v2)
-      trace.line("config2 nether=" + (script.nether ? 1 : 0) + " pvp=" + (script.pvp ? 1 : 0)
-          + (script.hasDifficulty ? " difficulty=" + script.difficulty : "") + " time="
+      trace.line("config2 nether=" + (script.nether ? 1 : 0) + " pvp=" + (script.pvp ? 1 : 0) + " time="
           + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
           + Arrays.toString(script.thunder));
     if (script.modded) {

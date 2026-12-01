@@ -54,6 +54,23 @@ final class ServerLockstepScripts {
     return script;
   }
 
+  /** {@code suite-SEED-N-TICKS}: writes N generated evidence scripts, each with its level.dat spawn. */
+  static void suite(Path root, Path out, Path classes, ServerLockstepGame game, String selector,
+      ServerLockstepSpawn.Launcher spawn) throws Exception {
+    String[] parts = selector.split("-");
+    if (parts.length != 4)
+      throw new IllegalArgumentException("use suite-SEED-N-TICKS");
+    long seed = Long.parseLong(parts[1]);
+    int count = Integer.parseInt(parts[2]), ticks = Integer.parseInt(parts[3]);
+    Files.createDirectories(game.evidence(root));
+    for (int index = 0; index < count; index++) {
+      Path target = game.evidence(root).resolve("generated-" + (seed + index) + ".script");
+      Files.writeString(target, ServerLockstepSpawn.withSpawn(out, world(classes, seed + index, ticks, game.id),
+          spawn), StandardCharsets.UTF_8);
+      System.out.println("  wrote " + root.relativize(target));
+    }
+  }
+
   /** Text of the world script LockstepGenerator writes for a seed and game version. */
   static String world(Path classes, long seed, int ticks, String gameId) throws Exception {
     try (var loader = new URLClassLoader(new URL[] {classes.resolve("generator").toUri().toURL()},
