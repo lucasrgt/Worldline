@@ -89,15 +89,32 @@ classes (never via a manual harness `saveWorld` loop) and records `save-path=<pa
    In-tick autosave does not write `players/*.dat`; player files are only written by
    `savePlayerStates()` (`save-all` / `stop`) or `ServerConfigurationManager.playerLoggedOut()`.
 
-Only `autosave-unload-reload` ticks. The other cases build their world and save it without a
-`doTick`, which no real server does: both servers read console commands only in
-`commandLineParser` at the end of `doTick`, and neither has a shutdown hook, so a real `save-all`
-or `stop` always follows at least one tick (world tick, entity updates, pending block ticks).
-Their digests are evidence of the serializer (what `ChunkLoader`, `AnvilChunkLoader`,
-`WorldInfo` and `PlayerNBTManager` write for that state), never of game dynamics. Running the
-save inside a tick was tried: the 1.2.5 round-trip diffs then list every one of about 18,700
-pending block ticks with its time one lower, too large for one commit, so the cases keep the
-serializer snapshot.
+A real server reads console commands only in `commandLineParser` at the end of `doTick`, and
+neither version has a shutdown hook, so a real `save-all` or `stop` always follows at least one tick
+(world tick, entity updates, pending block ticks, the network and tracker tail). The oracle does the
+same: `save-all` and `stop` are queued with `addCommand` and run by the `doTick` that follows, and
+`stop` then calls `stopServer` as `run()` does once the loop ends. So every `save-all` and `stop`
+case saves the state one tick after its fixture was built, and a round-trip reload ticks once more
+before its own save.
+
+### Large round-trip diffs
+
+A `roundtrip-diff*.txt` of more than 1,000 lines is not committed whole. `freeze` writes the whole
+diff to the gitignored `local/evidence/<game>/vanilla/saves/` and commits a summary in its place
+(`RoundTripDiffSummary`):
+
+```text
+saves-roundtrip-diff-summary 1
+full sha256=<SHA-256 of the whole diff> lines=<line count> local=<path of the whole diff>
+<every top-level line of the diff: before, after, file-identical, file-diff, summary>
+  count <kind> <tag path with list indices folded to []> [<tag type>] <lines>
+```
+
+The `count` lines follow the `file-diff` line they belong to, one per kind (`chunk-diff`,
+`tag-value-diff`, `tag-added`, ...) and tag path. `index.txt` keeps the SHA-256 of the whole diff.
+`verify` renders the run's diff into a summary and requires it to equal the committed one, which
+carries the hash. When the whole diff is present under `local/`, it must also have the committed
+hash and equal the run line for line, so a change is reported at its first differing line.
 
 ## Deterministic configuration and cases
 
@@ -355,6 +372,13 @@ Every source of nondeterminism in the Beta 1.7.3 server was audited directly in 
 
 ## Round-trip stability findings (`save-all` and real `stop`)
 
+Each save now follows one tick, and the reload ticks once more before its own save, so the diffs
+also carry one tick of game dynamics: `Level.LastUpdate` and `Data.Time` one higher, moved and
+aged entities, furnace and spawner timers, and in 1.2.5 every pending block tick's `t` one lower
+(about 18,700 `Level.TileTicks[].t` lines, which is why the 1.2.5 diffs are committed as
+summaries). The findings below were recorded before that change and name only what the
+serializer adds.
+
 Comparing `scripted-world` vs `roundtrip-reload` (`roundtrip-diff.txt`, `save-path=save-all`) and
 `scripted-world-stop` vs `roundtrip-reload-stop` (`roundtrip-diff-stop.txt`, `save-path=stop`)
 shows that in **both** save paths **7 of 12 files are 100% identical** and confirms **two genuine
@@ -441,7 +465,7 @@ does not alter the saved format or bytes under test:
 | RNG (`new Random()` & `Math.random()`) | Unseeded `java.util.Random` and `Math.random()`. | ASM `SavesRewriter` -> `SavesRandom` deterministic seeds per site; `Math.random()` reseeded via reflection. | Identical `java.util.Random` algorithm and data structures; only fixes RNG outputs deterministically so 4 isolated JVMs produce identical worlds. |
 | Tick scheduling (`run()` loop) | Wall-clock 50 ms accumulator (`System.currentTimeMillis()`, `Thread.sleep(1)`), invoking `doTick()`. | Invokes real private `MinecraftServer.doTick()` directly for an exact tick count (200 ticks in `autosave-unload-reload`). | World simulation and `World.tick()` autosave depend solely on tick count (`worldTime`), not wall-clock sleep timing; the 3 wall-clock timestamps that reach disk (`session.lock`, `Data.LastPlayed`, `.mcr` Sector 1) are verified and normalized in `saves-digest 1`. |
 | Networking (`NetworkListenThread` / `NetServerHandler`) | Opens a TCP `ServerSocket`, spawns `NetworkAcceptThread`, and reads/writes player packets. | Allocates `NetworkListenThread` via `Unsafe` with empty `pendingConnections`/`playerList` (so `doTick()` runs real `handleNetworkListenThread()` with zero sockets) and uses socketless packet-sink `NetServerHandler` subclasses. | Outbound packets and socket threads never mutate `level.dat`, `players/*.dat`, or `.mcr` serialization. |
-| `save-all` command | `ThreadCommandReader` calls `server.addCommand("save-all", server)`; `doTick()` drains `commandLineParser()`. | Calls `server.addCommand("save-all", server)` and `server.commandLineParser()` directly. | Executes the exact `ConsoleCommandHandler.handleCommand` `"save-all"` bytecode with zero shim; `RegionFile.write` uses unbuffered `RandomAccessFile` and `RegionFile.close()` only closes the FD, so exiting after `save-all` matches a live post-`save-all` disk snapshot. |
+| `save-all` command | `ThreadCommandReader` calls `server.addCommand("save-all", server)`; `doTick()` drains `commandLineParser()`. | Calls `server.addCommand("save-all", server)` (or `"stop"`) and runs one real `doTick()`, whose `commandLineParser()` runs it; `stop` then calls `stopServer()`. | Runs the `ConsoleCommandHandler.handleCommand` `"save-all"` bytecode after the tick's world and entity updates, as a live server does; `RegionFile.write` uses unbuffered `RandomAccessFile` and `RegionFile.close()` only closes the FD, so exiting after `save-all` matches a live post-`save-all` disk snapshot. |
 | `stop` shutdown | Console `"stop"` sets `serverRunning = false`; `run()` exits its loop and calls private `stopServer()`, `serverStopped = true`, `System.exit(0)`. | Queues `"stop"` via `addCommand` + `commandLineParser()`, then invokes private `MinecraftServer.stopServer()` via reflection and exits with `System.exit(0)`. | Executes 100% of `ConsoleCommandHandler` `"stop"` and `MinecraftServer.stopServer()` (including the double `saveServerWorld()` and per-world `func_30006_w()` calls). |
 | `autosave-unload-reload` termination | Live server continues running after tick-200 autosave and player disconnect. | Exits after tick 200 and `ServerConfigurationManager.playerLoggedOut("anchor")` without calling `RegionFileCache.func_22122_a()`. | Matches a live disk snapshot right after tick 200 + disconnect; `RegionFile.write` writes directly to unbuffered `RandomAccessFile`, and `RegionFile.close()` writes zero bytes. |
 | `roundtrip-reload*` chunk dirtying | Unmodified loaded chunks are skipped by `Chunk.needsSaving(true)` on re-save. | Calls `Chunk.setChunkModified()` on each reloaded chunk before saving. | Deliberate test-case action so every loaded chunk is actually re-serialized through `ChunkLoader.storeChunkInCompound` and `RegionFile.write` to verify round-trip stability. |
@@ -454,16 +478,16 @@ start against 4 fresh JVM processes (2 mapped + 2 official) by
 
 | Evidence file | Save path | Contents | Frozen SHA-256 |
 | --- | --- | --- | --- |
-| `fresh-world.digest` | `save-all` | Case 1 (5 files, 28 OW chunks + empty `DIM-1` header) | `4555035bd1435828f249884ef0fb3970c43ea26b5c4de9458e87b3eb38e8ba57` |
-| `fresh-world-stop.digest` | `stop` | Case 1-stop (5 files, 28 OW chunks, OW `SizeOnDisk=122880` in `level.dat_old`) | `f3f6715436d248a755741dd14e2916b151018c143a6ae6a6bd426597b2320d0d` |
-| `scripted-world.digest` | `save-all` | Case 2 (12 files, 55 chunks, Overworld + `DIM-1`, `SizeOnDisk=0`) | `c6ffea1a34bae4ebf5e763df5baa0ca191e7c0890550d5e91ba05f22cec84197` |
-| `scripted-world-stop.digest` | `stop` | Case 2-stop (12 files, 55 chunks, `SizeOnDisk=16384` / `241664`) | `40803e33e5c2d5d9060eee196a5953a644118daa7adccc97b08170c42671f48f` |
-| `roundtrip-reload.digest` | `save-all` | Case 3 (12 files, 55 chunks, cold reload + `save-all`) | `6db5e8579da7a48a96daae340db4949e15431f00f1a0123a6899e429c32fec63` |
-| `roundtrip-reload-stop.digest` | `stop` | Case 3-stop (12 files, 55 chunks, cold reload + `stopServer`) | `b1ad89e74c488b0d7e1b3df72df0f42e4c721151afe4237bcba5092fdae27ddc` |
-| `autosave-unload-reload.digest` | `autosave` | Case 4 (6 files, 55 chunks, 200 ticks, tick-40..200 autosaves + unload/reload + `playerLoggedOut`) | `41cba62aad3c943a36ffbe8aa5b0e16ef1edc0768df697cf222d7037c6c90e91` |
-| `roundtrip-diff.txt` | `save-all` | Case 2 vs Case 3 field-level diff (7 identical, 5 diff) | `607d6cc1253c663b0486b39fd9273e80211a41478fe00287cf78da25a0217192` |
-| `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (7 identical, 5 diff, incl. `SizeOnDisk 241664 -> 16384`) | `dc25208f146a5572419754962daee676dd8a98a3f396bb25120eefea24281e29` |
-| `index.txt` | all | `saves-index 1` manifest of all cases, `save-path=` tags, and SHA-256 hashes | `0f73ed1528d9daaa8575d000cb93e12298f412ad5471843829046bb51c643589` |
+| `fresh-world.digest` | `save-all` | Case 1 (5 files, 28 OW chunks + empty `DIM-1` header) | `17149332f898957b58eaf0c3d8e0ed334d5a4f592776f1a973d1f8af98e85441` |
+| `fresh-world-stop.digest` | `stop` | Case 1-stop (5 files, 28 OW chunks, OW `SizeOnDisk=122880` in `level.dat_old`) | `9841e3b80959846c3f84f50b360487ff9bfa69852824ec11f3653a7248afc0f1` |
+| `scripted-world.digest` | `save-all` | Case 2 (12 files, 55 chunks, Overworld + `DIM-1`, `SizeOnDisk=0`) | `dc7f03e2749468996c70f4b66075353537dc5d7864d7976ca9bd987bfac80c5d` |
+| `scripted-world-stop.digest` | `stop` | Case 2-stop (12 files, 55 chunks, `SizeOnDisk=16384` / `241664`) | `4493fb6b3f8b2bdb1d7a20a0fe9d53e2d08ef13eafa168c39e77ade528329bc9` |
+| `roundtrip-reload.digest` | `save-all` | Case 3 (12 files, 55 chunks, cold reload + `save-all`) | `839cbb9be6151b6c1916231df63d2ed637d5405988acbde76392b5c9014c2050` |
+| `roundtrip-reload-stop.digest` | `stop` | Case 3-stop (12 files, 55 chunks, cold reload + `stopServer`) | `1533d5c9acede55be2dba827632bc22668590a2ec81e9fc4a03318e265e38201` |
+| `autosave-unload-reload.digest` | `autosave` | Case 4 (6 files, 55 chunks, 200 ticks, tick-40..200 autosaves + unload/reload + `playerLoggedOut`) | `9fce6a075271c6722a044a0b876369ba1ef860ea02e23aea3c6acf783e93b4aa` |
+| `roundtrip-diff.txt` | `save-all` | Case 2 vs Case 3 field-level diff (2 identical, 10 diff) | `2da99d7606e95c34489d10b3b0520c83f6a7f7513a3d1ac00ca36f60f4b00620` |
+| `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (2 identical, 10 diff) | `05015e5af79a270afadb5e6e1e6dee71b1931e738eb3342b10f039ba290ef138` |
+| `index.txt` | all | `saves-index 1` manifest of all cases, `save-path=` tags, and SHA-256 hashes | `a60340eff31679b27b326148775e56310cdc249362927069fdc5da67dbb7e0ac` |
 | `schemas/*.schema` | all | 21 value-free `saves-schema 1` specifications (the creeper, sheep, spider and squid schemas come from the natural spawns of `autosave-unload-reload`) | Verified byte-for-byte across 4 processes |
 
 ## Client `options.txt` persistence
@@ -590,22 +614,25 @@ behaviors:
 ### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/saves/`)
 
 Schema-2 PIN: `evidence/1.2.5/vanilla/saves/PIN`
-(`evidence.sha256=dd464ba833560f6c0c5db46f76bf312c9b52df90ba3692d77409e646c563cef7`, bound in
-`evidence/manifest.properties`, 30 `saves-schema 1` files under `schemas/`).
+(`evidence.sha256=cd18c77379c7f0d964618a4c259066036d441c24e4410adbd31d415ceb1cd3d1`, bound in
+`evidence/manifest.properties`, 31 `saves-schema 1` files under `schemas/`).
 
 | Evidence file | Save path | Frozen SHA-256 |
 | --- | --- | --- |
-| `fresh-world.digest` | `save-all` | `3ef07c1387c7d2b55bfc3907774d78d3dd25cd8019d5ef02585a9952f8f7d5d4` |
-| `fresh-world-stop.digest` | `stop` | `e304c5c5d3facab718656d717ce5dc4f375d87cac59b25ada5cfb6064652e8a6` |
-| `scripted-world.digest` | `save-all` | `82460a52e9e3a86444e47d0a1f15189895f49ff99d0987bc5e5727b0b89572a1` |
-| `scripted-world-stop.digest` | `stop` | `ac3c350cdc25568ef048d4675d3166bad9c4897b6a069ec528cf172c4201fd36` |
-| `roundtrip-reload.digest` | `save-all` | `5c7e5a8e6984303646311586abfb491675f5968c7f13044fddfff1dbaa8a9995` |
-| `roundtrip-reload-stop.digest` | `stop` | `3965cf1c6c70e82bdde9be804c316be8cf9811d06e8baebcc3ae183bad564144` |
-| `autosave-unload-reload.digest` | `autosave` | `9d9ed939ec600c5edff8d32b5f0329c020924f3ebb660138a31539edd2c94367` |
-| `mcregion-upgrade.digest` | `convert` | `300816d7741fa1eb5991567970ccd21b05fa6837e1a21dd2e3d395a7724780db` |
-| `roundtrip-diff.txt` | `save-all` | `11e81f5df570851cbf12279dd77b4c21d4946f0195785c2ecad36111840f54d5` |
-| `roundtrip-diff-stop.txt` | `stop` | `cf4dc345ef26ca96c5b7c597e6f091a15facaea019caba590e71fd023beaf2ba` |
-| `index.txt` | all | `f2f6fb12e02fd1348f7288f4a6e83eecdf945c79756869374153c592488908f5` |
+| `fresh-world.digest` | `save-all` | `76a747b4fe07e37fe2ad048ab3d4c2649af465078eff9000d47d52b61dfd9430` |
+| `fresh-world-stop.digest` | `stop` | `e32d4b837752a55309b3acb1f0fbc7200b765c70746c0550e4242228d6a65807` |
+| `scripted-world.digest` | `save-all` | `f2b14513b91f3421718b393dd2727b330c63d05087c06d81b5fd9a631090c654` |
+| `scripted-world-stop.digest` | `stop` | `d6e1680b4e58b1a8b9f7ce40183f2be073d0aaaca605565d18fd90db0a9fdd3c` |
+| `roundtrip-reload.digest` | `save-all` | `225d76aab27e54a2afb2094425961dfd445b079bac3bd651a87570f13429c167` |
+| `roundtrip-reload-stop.digest` | `stop` | `20472ba541dc84fb87e491e1e45f454b7142022f3b251693fd5491232cbb9dd5` |
+| `autosave-unload-reload.digest` | `autosave` | `b1511364ebfd75f8dd9255dcd2d3357360ba027cd4defe54201869a7f2cf4a9e` |
+| `mcregion-upgrade.digest` | `convert` | `5326bc42d4c90d6f59eab1d0068d9d825f38d08db932e4faa87b317667de150e` |
+| `roundtrip-diff.txt` | `save-all` | `d489c0c0085425399ad652802ccc3791ebd103dfec444db6a9489e80be7e6b4e` |
+| `roundtrip-diff-stop.txt` | `stop` | `7778b5fb61eba6b5159906e8e50426a7281b04b58f6c59700837fae64fdd5681` |
+| `index.txt` | all | `a2db8c87b7d25b6904ff747263574a9e1605091ffb6f7617be7507d2647fa8ae` |
+
+Both `roundtrip-diff*.txt` files are summaries (see [Large round-trip diffs](#large-round-trip-diffs));
+the SHA-256 above is the whole diff's, kept under `local/evidence/1.2.5/vanilla/saves/`.
 
 ### JaCoCo 0.8.12 saves coverage (Minecraft 1.2.5 mapped twin, 34 classes)
 
@@ -633,8 +660,8 @@ mapped-twin cases:
 | `MapStorage` | 83 / 99 (83.8%) | 25 / 40 (62.5%) | 310 / 357 (86.8%) |
 | `WorldSavedData` | 8 / 8 (100.0%) | 0 / 0 (n/a) | 17 / 17 (100.0%) |
 | `MapData` / `MapCoord` / `MapInfo` (3 classes) | 25 / 130 (19.2%) | 4 / 74 (5.4%) | 105 / 713 (14.7%) |
-| `NBTBase` + 12 `NBTTag*` (13 classes) | 220 / 342 (64.3%) | 49 / 152 (32.2%) | 837 / 1,484 (56.4%) |
-| **TOTAL (34 classes)** | **1,077 / 1,494 (72.1%)** | **282 / 562 (50.2%)** | **4,555 / 6,539 (69.7%)** |
+| `NBTBase` + 12 `NBTTag*` (13 classes) | 250 / 342 (73.1%) | 66 / 152 (43.4%) | 989 / 1,484 (66.6%) |
+| **TOTAL (34 classes)** | **1,107 / 1,494 (74.1%)** | **299 / 562 (53.2%)** | **4,707 / 6,539 (72.0%)** |
 
 (`MapCoord`/`MapInfo` handle live map-viewer player tracking rather than disk persistence;
 uncovered lines in `NBTTag*` are unused `equals`/`hashCode`/`toString`/`copy` methods.)

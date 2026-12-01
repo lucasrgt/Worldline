@@ -117,10 +117,11 @@ public final class SavesRunner {
     diffs.put("roundtrip-diff-stop.txt", SavesEvidence.agreeRoundTripDiff(
         outcomes.get("scripted-world-stop").snapshots,
         outcomes.get("roundtrip-reload-stop").snapshots));
+    Path localDir = root.resolve("local/evidence").resolve(game.id).resolve("vanilla/saves");
     if (freeze) {
-      SavesEvidence.freeze(root, evidenceDir, game.cases, digests, diffs, agreedSchemas);
+      SavesEvidence.freeze(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas);
     } else {
-      SavesEvidence.verify(evidenceDir, game.cases, digests, diffs, agreedSchemas);
+      SavesEvidence.verify(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas);
     }
   }
 

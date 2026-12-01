@@ -112,7 +112,8 @@ final class ClientstepTwins {
       Path dump = w.out.resolve("coverage/classes");
       Files.createDirectories(dump);
       command.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + w.out.resolve("coverage/" + agent + ".exec")
-          + ",append=false,inclnolocationclasses=true,includes=*,excludes=Clientstep*:org.lwjgl.*:Wire*:BoundedSleep"
+          + ",append=false,inclnolocationclasses=true,includes=*"
+          + ",excludes=Clientstep*:org.lwjgl.*:Wire*:NetworkWriterSchedule*:BoundedSleep"
           + ",exclclassloader=WireLauncher"); // the peer's loader: its client is the wire's, not this one
       command.add("-Dclientstep.dump=" + dump);
     }

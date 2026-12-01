@@ -1,5 +1,4 @@
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -13,7 +12,10 @@ import net.minecraft.src.NetHandler;
 import net.minecraft.src.NetworkManager;
 import net.minecraft.src.Packet;
 
-/** Socketless 1.2.5 NetworkManager stand-in (packet budget 1000 per tick, matching 1.2.5). */
+/**
+ * Socketless 1.2.5 NetworkManager stand-in (packet budget 1000 per tick, matching 1.2.5). Sending
+ * is NetworkManager's over the send queues of LockstepConnection, on the 1.2.5 writer loop.
+ */
 final class MappedLockstepConnection extends NetworkManager {
   private LockstepConnection connection;
   private NetHandler handler;
@@ -28,6 +30,17 @@ final class MappedLockstepConnection extends NetworkManager {
     MappedLockstepConnection manager = LockstepSeeds.allocate(MappedLockstepConnection.class);
     manager.connection = connection;
     manager.readPackets = new ArrayList<>();
+    connection.attach(new LockstepConnection.Codec() {
+      @Override
+      public int size(Object packet) {
+        return ((Packet) packet).getPacketSize();
+      }
+
+      @Override
+      public void write(Object packet, DataOutputStream out) throws IOException {
+        Packet.writePacket((Packet) packet, out);
+      }
+    }, false);
     try {
       manager.address = new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}),
           50000 + connection.index);
@@ -48,21 +61,13 @@ final class MappedLockstepConnection extends NetworkManager {
 
   @Override
   public void addToSendQueue(Packet packet) {
-    // queued after networkShutdown: the writer thread has stopped (isRunning) and the socket is
-    // closed, so the packet never reaches the client
-    if (connection.serverTerminating || !connection.running)
-      return;
-    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    try (DataOutputStream out = new DataOutputStream(bytes)) {
-      Packet.writePacket(packet, out);
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
-    connection.outbox.add(bytes.toByteArray());
+    connection.queue(packet, packet.isChunkDataPacket);
   }
 
   @Override
   public void processReadPackets() {
+    if (connection.overflowing())
+      networkShutdown("disconnect.overflow", new Object[0]);
     try {
       for (byte[] wire : connection.inbox)
         readPackets.add(Packet.readPacket(new DataInputStream(new ByteArrayInputStream(wire)), true));
@@ -79,6 +84,7 @@ final class MappedLockstepConnection extends NetworkManager {
     int budget = 1000;
     while (!readPackets.isEmpty() && budget-- >= 0)
       readPackets.remove(0).processPacket(handler);
+    wakeThreads();
     if (connection.terminating && readPackets.isEmpty())
       handler.handleErrorMessage(connection.reason, connection.reasonArguments);
   }
@@ -90,16 +96,17 @@ final class MappedLockstepConnection extends NetworkManager {
 
   @Override
   public void serverShutdown() {
-    connection.serverTerminating = true;
+    connection.serverShutdown(true);
   }
 
   @Override
   public int getNumChunkDataPackets() {
-    return 0;
+    return connection.chunkPackets();
   }
 
   @Override
   public void wakeThreads() {
+    connection.wake();
   }
 
   @Override

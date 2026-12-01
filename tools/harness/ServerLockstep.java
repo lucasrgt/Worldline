@@ -253,6 +253,7 @@ public final class ServerLockstep {
     Path official = game.officialJar(root);
     List<Path> common = sources(lockstep.resolve("common"));
     common.add(root.resolve("tools/harness/HexDigest.java"));
+    common.add(root.resolve("tools/harness/wire/sync/NetworkWriterSchedule.java")); // the wire's writer schedule
     javac(classes.resolve("launcher"), null, sources(lockstep.resolve("launcher")), false);
     List<Path> agent = sources(lockstep.resolve("agent"));
     agent.add(root.resolve("tools/harness/HexDigest.java"));

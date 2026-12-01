@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -72,8 +73,16 @@ final class CrossCheckTileTicks {
     }
 
     static CrossCheckModel.CheckResult check125SavesRoundtripTileTicks(Path root) throws IOException {
-        Path diffSaveAll = root.resolve("evidence/1.2.5/vanilla/saves/roundtrip-diff.txt");
-        Path diffStop = root.resolve("evidence/1.2.5/vanilla/saves/roundtrip-diff-stop.txt");
+        Path diffSaveAll = wholeDiff(root, "roundtrip-diff.txt");
+        Path diffStop = wholeDiff(root, "roundtrip-diff-stop.txt");
+        if (diffSaveAll == null || diffStop == null) {
+            return new CrossCheckModel.CheckResult("sv05-saves-125-negative-tiletick-delay", AXIS,
+                    "saves 1.2.5 roundtrip-diff vs vanilla non-negative TileTicks.t",
+                    "evidence/1.2.5/vanilla/saves/{roundtrip-diff.txt,roundtrip-diff-stop.txt}",
+                    CrossCheckModel.Status.HASH_ONLY_GAP,
+                    "the committed diffs are summaries and the whole diffs are not under "
+                            + "local/evidence/1.2.5/vanilla/saves/");
+        }
         List<String> issues = new ArrayList<>();
         int[] saveAllStats = scanTileTickDiffs(diffSaveAll);
         int[] stopStats = scanTileTickDiffs(diffStop);
@@ -89,6 +98,20 @@ final class CrossCheckTileTicks {
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
                 issues.isEmpty() ? "all Level.TileTicks[].t entries in 1.2.5 saves roundtrip diffs are non-negative"
                         : String.join("; ", issues));
+    }
+
+    /**
+     * The 1.2.5 round-trip diff to scan: the committed file, or, when it is a summary
+     * (saves-roundtrip-diff-summary 1), the whole diff kept under local/; null when that is absent.
+     */
+    private static Path wholeDiff(Path root, String name) throws IOException {
+        Path committed = root.resolve("evidence/1.2.5/vanilla/saves/" + name);
+        List<String> lines = CrossCheckModel.readLines(committed);
+        if (lines.isEmpty() || !lines.get(0).equals("saves-roundtrip-diff-summary 1")) {
+            return committed;
+        }
+        Path whole = root.resolve("local/evidence/1.2.5/vanilla/saves/" + name);
+        return Files.isRegularFile(whole) ? whole : null;
     }
 
     static List<CrossCheckModel.CheckResult> checkPinConsistencyAcrossDomains(Path root) throws IOException {

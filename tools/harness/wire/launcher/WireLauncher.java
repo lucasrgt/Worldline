@@ -54,6 +54,7 @@ public final class WireLauncher extends URLClassLoader {
 
   private static boolean skipRewrite(String name) {
     return name.startsWith("Wire")
+        || name.startsWith("NetworkWriterSchedule")
         || name.startsWith("Official")
         || name.equals("HexDigest")
         || name.equals("BoundedSleep")

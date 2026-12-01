@@ -16,7 +16,7 @@ nether-dist-seed 17320111347
 mobs 0
 preload 196
 anchor none
-ticks 200
+ticks 221
 digest-every 50
 loader fabric-loader-0.19.3 73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958
 loader babric-intermediary-b1.7.3 c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15
@@ -40,27 +40,27 @@ mod worldline-probe-stationapi 811ac3579ab51306041a5888883bf5c817838ad39fce6502a
 mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 mod-seed 17320111348
 @ 1 login 0 probe 1
-@ 4 look 0 0 90 1
-@ 5 chat 0 /give probe 4 4
-@ 6 chat 0 /give probe 331 1
-@ 7 chat 0 /give probe 58 1
-@ 8 chat 0 /give probe 2258 1
-@ 10 pset 0 0 -1 0 worldline-probe-stationapi:worldline.probe_block 0
-@ 12 set 4 ~0 4 worldline-probe-stationapi:worldline.probe_block 0
-@ 15 spawn 2 ~1 2 worldline-probe-stationapi:worldline:probe_walker 0
-@ 16 spawn -2 ~1 -2 worldline-probe-stationapi:worldline:probe_walker 0
-@ 70 slot 0 3
-@ 72 use-air 0
-@ 90 use-air 0
-@ 100 slot 0 2
-@ 101 place 0 2 -1 0 1
-@ 103 place 0 2 0 0 4
-@ 105 click 0 37 0 0
-@ 106 click 0 2 1 0
-@ 106 click 0 4 1 0
-@ 107 click 0 6 1 0
-@ 107 click 0 8 1 0
-@ 108 click 0 38 0 0
-@ 109 click 0 5 1 0
-@ 110 click 0 0 0 1
-@ 111 close 0
+@ 6 look 0 0 90 1
+@ 8 chat 0 /give probe 4 4
+@ 10 chat 0 /give probe 331 1
+@ 12 chat 0 /give probe 58 1
+@ 14 chat 0 /give probe 2258 1
+@ 17 pset 0 0 -1 0 worldline-probe-stationapi:worldline.probe_block 0
+@ 20 set 4 ~0 4 worldline-probe-stationapi:worldline.probe_block 0
+@ 23 spawn 2 ~1 2 worldline-probe-stationapi:worldline:probe_walker 0
+@ 24 spawn -2 ~1 -2 worldline-probe-stationapi:worldline:probe_walker 0
+@ 78 slot 0 3
+@ 81 use-air 0
+@ 100 use-air 0
+@ 111 slot 0 2
+@ 113 place 0 2 -1 0 1
+@ 116 place 0 2 0 0 4
+@ 119 click 0 37 0 0
+@ 121 click 0 2 1 0
+@ 121 click 0 4 1 0
+@ 123 click 0 6 1 0
+@ 123 click 0 8 1 0
+@ 125 click 0 38 0 0
+@ 127 click 0 5 1 0
+@ 129 click 0 0 0 1
+@ 131 close 0

@@ -9,14 +9,14 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees and equal hashes in a tree bin are ordered by identity hash.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=3f4dd8903d4fb44ebb02788999a2a836231216ad82e1c4429a675fd415b7a3a7
+evidence.sha256=cd18c77379c7f0d964618a4c259066036d441c24e4410adbd31d415ceb1cd3d1
 inputs=1.2.5 saves scenarios (evidence/1.2.5/vanilla/saves)
 twins=official,mapped
 divergence=0
 # JaCoCo 0.8.12 over the mapped 1.2.5 twin across 34 Anvil/NBT/saves classes (8 runs); see docs/SAVES_ORACLE.md.
-coverage.mapped.lines=1077/1494
-coverage.mapped.branches=282/562
-coverage.mapped.instructions=4555/6539
+coverage.mapped.lines=1107/1494
+coverage.mapped.branches=299/562
+coverage.mapped.instructions=4707/6539
 coverage.floor.mapped.lines=70
 coverage.floor.mapped.branches=48
 coverage.floor.mapped.instructions=68
@@ -34,4 +34,4 @@ hazard.5=dk#a()V drain
 hazard.5.reason=ThreadedFileIOBase writes chunks on its own thread; waiting for it (after each server tick, save-all and stop; the mapped twin calls ThreadedFileIOBase.waitForFinish) fixes the thread timing to one the real server can have (lockstep: waitForFinish after every tick)
 hazard.6=java/util/Random#<init>()V seeded
 hazard.6.reason=every game new Random() site gets a fixed seed by owner class (SavesRandom roles) and Math.random() is seeded; the unseeded constructor reads the clock
-qualified.commit=6c0fbaf3d
+qualified.commit=9d38c12b5

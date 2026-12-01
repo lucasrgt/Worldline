@@ -33,16 +33,11 @@ public final class CrossCheckTest {
         List<String> wire = CrossCheckModel.readLines(root.resolve(CrossCheckClientWire.WIRE));
         require(CrossCheckClientWire.compare(net, wire).status() == CrossCheckModel.Status.AGREE,
                 "client connect packets do not agree with the wire login");
-        List<String> late = new java.util.ArrayList<>(net);
-        for (int i = 0; i < late.size(); i++)
-            if (late.get(i).startsWith("4 < 0x02")) {
-                late.set(i, late.get(i).replace("4 < 0x02", "5 < 0x02"));
-                break;
-            }
+        List<String> late = net.stream()
+                .map(line -> line.startsWith("4 < 0x02") ? "5" + line.substring(1) : line).toList();
         require(CrossCheckClientWire.compare(late, wire).status() == CrossCheckModel.Status.FINDING,
                 "a handshake reply one tick late was not detected");
-        List<String> missing = new java.util.ArrayList<>(net);
-        missing.removeIf(line -> line.contains(" > 0x01 "));
+        List<String> missing = net.stream().filter(line -> !line.contains(" > 0x01 ")).toList();
         require(CrossCheckClientWire.compare(missing, wire).status() == CrossCheckModel.Status.FINDING,
                 "a missing login packet was not detected");
     }
@@ -247,7 +242,7 @@ public final class CrossCheckTest {
         Path tmp = Files.createTempDirectory("worldline-xc-ticks-");
         try {
             require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(root).status()
-                    == CrossCheckModel.Status.AGREE, "1.2.5 saves must keep pending ticks non-negative");
+                    != CrossCheckModel.Status.FINDING, "1.2.5 saves must keep pending ticks non-negative");
             Path neg = tmp.resolve("evidence/1.2.5/vanilla/saves/roundtrip-diff.txt");
             Files.createDirectories(neg.getParent());
             Files.writeString(neg, "saves-roundtrip-diff 1\n  chunk-diff 0 0\n"
@@ -264,6 +259,19 @@ public final class CrossCheckTest {
             }
             require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(tmp).status()
                     == CrossCheckModel.Status.AGREE, "clean non-negative TileTicks diff should AGREE");
+            String summary = "saves-roundtrip-diff-summary 1\nfull sha256=00 lines=3 local=x\n";
+            for (String f : List.of("roundtrip-diff.txt", "roundtrip-diff-stop.txt"))
+                Files.writeString(tmp.resolve("evidence/1.2.5/vanilla/saves/" + f), summary, StandardCharsets.UTF_8);
+            require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(tmp).status()
+                    == CrossCheckModel.Status.HASH_ONLY_GAP, "summaries without the whole diffs are a gap");
+            for (String f : List.of("roundtrip-diff.txt", "roundtrip-diff-stop.txt")) {
+                Path p = tmp.resolve("local/evidence/1.2.5/vanilla/saves/" + f);
+                Files.createDirectories(p.getParent());
+                Files.writeString(p, "saves-roundtrip-diff 1\n  chunk-diff 0 0\n"
+                        + "    tag-value-diff Level.TileTicks[0].t TAG_Int 4 -> -3\n", StandardCharsets.UTF_8);
+            }
+            require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "a negative t in the whole local diff is a finding");
         } finally {
             SafeTreeDelete.delete(tmp);
         }

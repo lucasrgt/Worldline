@@ -45,7 +45,7 @@ public final class GeneratedModInputs {
     for (Map.Entry<Integer, List<String>> entry : agenda.entrySet())
       for (String op : entry.getValue())
         text.append("@ ").append(entry.getKey()).append(' ').append(op).append('\n');
-    return text.toString();
+    return LockstepRetime.writerLatency(text.toString());
   }
 
   /** Deterministic sweep exercising every registered mod block, item and entity at least once. */

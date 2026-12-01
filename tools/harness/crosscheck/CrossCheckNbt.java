@@ -207,13 +207,26 @@ final class CrossCheckNbt {
             Map<String, String> kv = CrossCheckModel.parseSpaceKv(line);
             String fileName = "case".equals(p[0]) ? p[1] + ".digest" : p[1];
             String expected = "case".equals(p[0]) ? kv.get("digest_sha256") : kv.get("sha256");
-            String actual = CrossCheckModel.sha256File(savesDir.resolve(fileName));
+            String actual = committedSha256(savesDir.resolve(fileName));
             count++;
             if (!actual.equals(expected)) {
                 issues.add(savesDir.getFileName() + "/" + fileName + " sha256 mismatch vs index.txt");
             }
         }
         return count;
+    }
+
+    /**
+     * The SHA-256 a saves index names for a committed file: the file's own, or for a round-trip diff
+     * committed as a summary (saves-roundtrip-diff-summary 1) the whole diff's, which it carries.
+     */
+    private static String committedSha256(Path file) throws IOException {
+        List<String> lines = CrossCheckModel.readLines(file);
+        if (lines.size() > 1 && lines.get(0).equals("saves-roundtrip-diff-summary 1")
+                && lines.get(1).startsWith("full sha256=")) {
+            return lines.get(1).substring("full sha256=".length()).split(" ")[0];
+        }
+        return CrossCheckModel.sha256File(file);
     }
 
     static Map<String, String> parseSchema(Path schemaFile) throws IOException {

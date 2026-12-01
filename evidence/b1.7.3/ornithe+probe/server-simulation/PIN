@@ -36,6 +36,6 @@ build.reproducible=mods/probes/ornithe/BuildOrnitheProbe.java --verify-reproduci
 inputs=version-3 probe scripts in this directory
 hazard.archive.1=mixinextras-fabric-0.5.4.jar
 hazard.archive.1.reason=Mixin extension nested in fabric-loader-0.19.3, run while mixins are applied; never reaches simulation state
-evidence.sha256=0aa24b6c68a2bb56797f9a6581223133257c89b0501c0ba824ef04d488f6bdd6
+evidence.sha256=a2c26d03737abdc9eb782a62f490426f605ba5d02e483945d26a0202e6c44aba
 divergence=0
 qualified.commit=1a4b3c7c9

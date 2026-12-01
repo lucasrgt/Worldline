@@ -71,11 +71,11 @@ public final class ClientstepLauncher extends URLClassLoader {
   /**
    * Game classes: the official default package and net/minecraft/**, minus the driver itself and
    * the wire oracle's barrier classes connect mode puts beside it (WireNetCounter, WireTickClient,
-   * WireWriterModel, BoundedSleep), which wait on the wall clock.
+   * WireWriterModel, NetworkWriterSchedule, BoundedSleep), which wait on the wall clock.
    */
   private boolean game(String internal) {
     if (internal.startsWith(prefix + "Clientstep") || internal.startsWith("Wire")
-        || internal.equals("BoundedSleep")) {
+        || internal.startsWith("NetworkWriterSchedule") || internal.equals("BoundedSleep")) {
       return false;
     }
     return internal.indexOf('/') < 0 || internal.startsWith("net/minecraft/");
