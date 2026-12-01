@@ -162,6 +162,8 @@ public final class ChangedOracles {
         command.size())));
     ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
     builder.environment().put(VerifyMode.ENV, "fast");
+    if (target.command().contains("--server-lockstep")) // one process per case: two cases at once, longest first
+      builder.environment().putIfAbsent("WORLDLINE_LOCKSTEP_PARALLEL", "2");
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");
     long started = System.nanoTime();

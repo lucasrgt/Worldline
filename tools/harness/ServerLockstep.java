@@ -89,14 +89,21 @@ public final class ServerLockstep {
       require(parallel >= 1 && parallel <= 4, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
       require(parallel == 1 || !ServerLockstepCoverage.enabled(), "coverage runs one script at a time");
       var pool = java.util.concurrent.Executors.newFixedThreadPool(parallel);
-      List<java.util.concurrent.Future<String>> results = new ArrayList<>();
-      for (Path script : scripts)
-        results.add(pool.submit(() -> evidence(classes, script, selector.equals("freeze"))));
+      Map<Path, java.util.concurrent.Future<String>> results = new java.util.HashMap<>();
+      CaseDurations durations = new CaseDurations(root, "server-lockstep-" + game.id
+          + (VerifyMode.fast() ? "-fast" : ""));
+      for (Path script : durations.longestFirst(scripts, ServerLockstep::stem, ServerLockstep::estimate))
+        results.put(script, pool.submit(() -> { // longest first; the output stays in name order
+          long started = System.nanoTime();
+          String line = evidence(classes, script, selector.equals("freeze"));
+          durations.record(stem(script), (System.nanoTime() - started) / 1_000_000);
+          return line;
+        }));
       pool.shutdown();
       List<String> failures = new ArrayList<>();
-      for (var result : results)
+      for (Path script : scripts)
         try {
-          System.out.print(result.get());
+          System.out.print(results.get(script).get());
         } catch (java.util.concurrent.ExecutionException error) {
           failures.add(error.getCause().getMessage());
         }
@@ -286,6 +293,16 @@ public final class ServerLockstep {
       if (!a.get(index).equals(b.get(index)))
         return (index + 1) + ": " + a.get(index) + " | " + b.get(index);
     return Math.min(a.size(), b.size()) + 1 + ": length";
+  }
+
+  /** Static duration estimate of a case without a recorded time: about 20 ms per scripted tick. */
+  private static long estimate(Path script) {
+    try (Stream<String> lines = Files.lines(script)) {
+      return lines.filter(line -> line.startsWith("ticks ")).mapToLong(line -> 20 * Long.parseLong(line.substring(6)
+          .trim())).findFirst().orElse(10_000) + 2_000;
+    } catch (IOException | NumberFormatException error) {
+      return 10_000;
+    }
   }
 
   private static String stem(Path script) {
