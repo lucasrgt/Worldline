@@ -25,6 +25,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [TestKit 2.0](reference/testkit.md): scenario API, plain-text format, twin runner, and external diffing
 - [External-server conformance](reference/external-conformance.md)
 - [Subsystem census](reference/subsystem-census.md)
+- [Cross-oracle consistency checks](reference/cross-oracle-checks.md): automated cross-domain checks, audited findings and artifact gaps
 - [Entity and item census](CENSUS_ENTITIES_ITEMS.md): observed entity and item behavior TSVs
 - [Server lockstep](SERVER_LOCKSTEP.md): `lockstep-script 1` and `lockstep-trace 1`
 - [Babric and Ornithe comparison](reference/babric-vs-ornithe.md): Babric/StationAPI versus Ornithe/Calamus gen2 server lockstep twins
