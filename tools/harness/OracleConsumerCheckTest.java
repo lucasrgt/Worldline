@@ -17,12 +17,14 @@ public final class OracleConsumerCheckTest {
             git(root, "init", "-q");
             Files.writeString(root.resolve("notes.txt"), "text\n", StandardCharsets.UTF_8);
             git(root, "add", "notes.txt");
-            require(OracleConsumerCheck.trackedBinaries(root).isEmpty(), "a text-only index reports binaries");
+            require(OracleConsumerCheck.trackedBinaries(isolated(root, "ls-files", "-z")).isEmpty(),
+                    "a text-only index reports binaries");
             Path archive = root.resolve(".worldline-cds/server.jsa");
             Files.createDirectories(archive.getParent());
             Files.write(archive, new byte[] {1, 2, 3});
             git(root, "add", "-f", ".worldline-cds/server.jsa");
-            require(OracleConsumerCheck.trackedBinaries(root).equals(List.of(".worldline-cds/server.jsa")),
+            require(OracleConsumerCheck.trackedBinaries(isolated(root, "ls-files", "-z"))
+                    .equals(List.of(".worldline-cds/server.jsa")),
                     "a tracked AppCDS archive did not fail closed");
         } finally {
             SafeTreeDelete.delete(root);
@@ -30,10 +32,21 @@ public final class OracleConsumerCheckTest {
         System.out.println("  oracle consumer binaries self-test: passed");
     }
 
-    private static void git(Path root, String... arguments) throws Exception {
+    /**
+     * A git command on the scratch repository only. A commit hook exports GIT_DIR, GIT_INDEX_FILE and
+     * GIT_WORK_TREE for the host repository; inherited, they would point this test at the host's index.
+     */
+    private static ProcessBuilder isolated(Path root, String... arguments) {
         List<String> command = new java.util.ArrayList<>(List.of("git"));
         command.addAll(List.of(arguments));
-        Process process = new ProcessBuilder(command).directory(root.toFile()).redirectErrorStream(true).start();
+        ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile());
+        builder.environment().keySet().removeIf(name -> name.startsWith("GIT_"));
+        builder.environment().put("GIT_CEILING_DIRECTORIES", root.getParent().toString());
+        return builder;
+    }
+
+    private static void git(Path root, String... arguments) throws Exception {
+        Process process = isolated(root, arguments).redirectErrorStream(true).start();
         process.getOutputStream().close();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         require(process.waitFor(60, TimeUnit.SECONDS) && process.exitValue() == 0, "git failed: " + output);
