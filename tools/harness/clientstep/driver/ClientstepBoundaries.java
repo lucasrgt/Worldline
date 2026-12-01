@@ -18,10 +18,16 @@ final class ClientstepBoundaries {
   private ClientstepBoundaries() {
   }
 
-  /** Minecraft without the applet frame; a crash report becomes a failed run. */
+  /**
+   * Minecraft without the applet frame; a crash report becomes a failed run. The window is the
+   * vanilla default, 854 x 480 (Minecraft.startMainThread and the launcher frame), so the
+   * projection aspect, the frustum and the automatic GUI scale (2) are those of a default client.
+   */
   static final class Client extends net.minecraft.client.Minecraft {
+    static final int WIDTH = 854, HEIGHT = 480;
+
     Client() {
-      super(null, null, null, 320, 240, false);
+      super(null, null, null, WIDTH, HEIGHT, false);
     }
 
     @Override

@@ -4,6 +4,7 @@ package org.lwjgl.opengl;
 public final class ContextCapabilities {
     public final boolean GL_ARB_occlusion_query = false;
     public final boolean GL_ARB_vertex_buffer_object = false;
+    public final boolean GL_NV_fog_distance = false; // EntityRenderer.setupFog: fog mode only
     public final boolean OpenGL11 = true;
 
     ContextCapabilities() {}

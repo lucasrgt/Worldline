@@ -69,7 +69,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `runner/ClientstepCoverage.java`, `ClientstepCategory.java` | JaCoCo report and class categories |
 | `runner/ClientstepWorkspace.java` | Shared paths and process helpers |
 | `launcher/ClientstepLauncher.java` | Class loader whose parent is the platform loader; rewrites game classes |
-| `launcher/ClientstepRewriter.java` | Seeds every `new Random()`, replaces `System.currentTimeMillis()`/`nanoTime()` |
+| `launcher/ClientstepRewriter.java` | Seeds every `new Random()`, replaces `System.currentTimeMillis()`/`nanoTime()` and `new Date()` |
 | `launcher/ClientstepRemap.java` | Builds the official twin from the mapped driver bytecode |
 | `launcher/ClientstepScripts.java` | Seeded script generator (themes below) |
 | `launcher/ClientstepTimeline.java` | The generator's tick cursor and input primitives |
@@ -78,7 +78,8 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepMain.java` | Tick loop |
 | `driver/ClientstepBoot.java` | Headless boot and world load |
 | `driver/ClientstepInputs.java` | Input and setup op application |
-| `driver/ClientstepFrame.java` | The chunk-relevant part of a rendered frame |
+| `driver/ClientstepRejoin.java` | The `rejoin` op: quit and reload through the menus, one click per tick |
+| `driver/ClientstepFrame.java` | The frame: `setPartialTime` and the vanilla `EntityRenderer.updateCameraAndRender` |
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
 | `driver/ClientstepFlatWorld.java` | Flat-surface `ISaveHandler`/`IChunkLoader` boundary for `world flat` |
 | `driver/ClientstepFeel.java` | `client-trace 2` feel observations and `EffectRenderer` spy |
@@ -91,6 +92,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepRandom.java`, `ClientstepClock.java` | Seeded generators and the virtual clock |
 | `headless/org/lwjgl/**` | Worldline's LWJGL stand-ins (no natives, no window) |
 | `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
+| `quality/run-loop-census.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop census and its gate check (Run loop) |
 
 ## Headless
 
@@ -123,18 +125,17 @@ It skips the display, GL state, `Keyboard/Mouse/Controllers.create`, `loadSoundS
 
 | Vanilla object | Substitute | Why it is safe |
 | --- | --- | --- |
-| `Minecraft` | subclass without an applet; a crash report fails the run | `displayUnexpectedThrowable` is abstract |
+| `Minecraft` | subclass without an applet, built with the vanilla default window of 854 x 480 (`Minecraft.startMainThread`); a crash report fails the run | `displayUnexpectedThrowable` is abstract; the window size sets the projection aspect, the frustum and the automatic GUI scale (2, a 427 x 240 GUI) as for a default client |
 | `RenderEngine` | texture ids are 0, uploads and skin downloads are no-ops | `updateDynamicTextures` and every `TextureFX.onTick` still run (they draw `Math.random()`) |
 | `RenderGlobal` | `render frames`: the vanilla object from its own constructor, GL calls go to the stand-in. `render none`: allocated without its constructor, re-render marks are no-ops | `playSound`, `spawnParticle`, `func_28136_a` (aux events), `playRecord`, `obtainEntitySkin`, `updateClouds` are vanilla in both modes; `render none` keeps `Block.leaves.setGraphicsLevel(fancyGraphics)` from `loadRenderers` |
 | `LoadingScreenRenderer` | draws nothing | only draws |
 | `SoundManager` | records the names it is asked to play (with `trace 4`, every call and its source) | vanilla never loads the sound system here, so its play methods return before touching state |
 | `StatFileWriter` | vanilla counters and achievements, no files or syncher thread; with `trace 5` the vanilla `StatsSyncher` writes the stats files, and its two threads run on the main thread | `readStat`/`hasAchievementUnlocked` are vanilla |
-| `ISaveHandler` (`world flat` only) | vanilla `SaveHandler`, except that missing surface chunks are built flat | dimension -1 is generated normally |
+| `ISaveHandler`, `SaveConverterMcRegion.getSaveLoader` (`world flat` only) | vanilla `SaveHandler`, except that missing surface chunks are built flat | dimension -1 is generated normally |
 
 The world is a real singleplayer world in `RUN_DIR/saves/world` (`SaveConverterMcRegion`,
-McRegion files, `level.dat`, autosaves). `world generated` goes through `Minecraft.startWorld`;
-`world flat` builds the `World` with the flat save handler and calls `changeWorld2` like
-`startWorld` does. Then `displayGuiScreen(null)` takes in-game focus exactly as `GuiSelectWorld`
+McRegion files, `level.dat`, autosaves). Both world kinds load through `Minecraft.startWorld`;
+for `world flat` the save format (`ClientstepFlatWorld.Saves`) hands out the flat save handler. Then `displayGuiScreen(null)` takes in-game focus exactly as `GuiSelectWorld`
 does after loading.
 
 ## Tick
@@ -154,8 +155,23 @@ For every tick the driver:
    animation, screen input, in-game mouse and keyboard events, `clickMouse`, block digging,
    `updateRenderer` (rain particles, item swing), `World.updateEntities`, `World.tick`,
    `randomDisplayUpdates`, `EffectRenderer.updateEffects`);
-5. with `render frames`, runs the chunk part of one rendered frame (below);
+5. finishes the `Minecraft.run` iteration in vanilla order: `RenderBlocks.fancyGrass =
+   fancyGraphics`; `SoundManager.func_338_a` (the listener; the boundary ignores it); one drain
+   of the light queue with `World.updatingLighting()` (up to 500 queued block-light and
+   sky-light updates); `Display.update()`, the stand-in's input poll, which hands the mouse
+   motion queued since the last poll to `Mouse.getDX`/`getDY`; third person off while the
+   player is inside an opaque block; the frame (below; with `render none` the same
+   `updateCameraAndRender` call with `skipRenderWorld` set, so only its mouse look runs);
+   `GuiAchievement.updateAchievementWindow()`; `Minecraft.screenshotListener()` (F2);
 6. writes the observation.
+
+Input timing follows LWJGL: key and button events, the key and button state `isKeyDown` and
+`isButtonDown` read and the pointer position are those of the poll, so they are set when the
+inputs are applied and stay so whatever the game consumes (a key pressed and released in one
+tick reads as up); mouse motion waits for the poll in step 5 and is applied by that frame's
+mouse look. A key event carries the character the key types on a US layout (Shift for capitals
+and symbols; 0 for releases and keys that type nothing). The virtual clock also stands behind
+`new Date()` in game classes, and the zone is UTC, so a screenshot gets a fixed name.
 
 ### Render modes
 
@@ -164,17 +180,26 @@ The real client loads and populates chunks from two places: game logic, and the 
 `ChunkCache` calls `World.getChunkFromChunkCoords`, which loads or generates the chunk. Which
 renderers are rebuilt in a frame depends on the camera, so the script header chooses:
 
-- `render frames`: after each tick the driver runs, in `EntityRenderer.renderWorld` order,
-  `getMouseOver`, `setupCameraTransform`, `ClippingHelperImpl.getInstance`, a `Frustrum` at the
-  camera, `RenderGlobal.clipRenderersByFrustrum`, the `updateRenderers` loop against the frame
-  deadline, and `sortAndRender` for both passes (renderer repositioning when the camera moved,
-  the distance sort, display lists). `RenderGlobal` is built by its own constructor and
-  `changeWorld` runs `loadRenderers` at the default render distance (far: 26 x 8 x 26 = 5408 renderers over 400 blocks).
-  The LWJGL stand-in keeps real single-precision modelview and projection stacks, and
+- `render frames`: after each tick the driver runs the frame half of `Minecraft.run`:
+  `PlayerController.setPartialTime` and the vanilla `EntityRenderer.updateCameraAndRender`. That
+  is the mouse look, then `renderWorld` (`getMouseOver`, `setCurrentChunkOver` at the camera,
+  `setupCameraTransform`, a `Frustrum` at the camera, `RenderGlobal.clipRenderersByFrustrum`, the
+  `updateRenderers` loop against the frame deadline, `sortAndRender` for both passes (renderer
+  repositioning when the camera moved, the distance sort, display lists), sky, `renderEntities`
+  with every entity and tile-entity renderer, particles, block breaking and selection, weather,
+  clouds and the hand), then `GuiIngame.renderGameOverlay` and the open screen's `drawScreen`.
+  `RenderGlobal` is built by its own constructor and `changeWorld` runs `loadRenderers` at the
+  default render distance (far: 26 x 8 x 26 = 5408 renderers over 400 blocks). Every GL call goes
+  to the stand-in, which keeps real single-precision modelview and projection stacks; its
   `GLU.gluPerspective` builds the reference GLU matrix, because the frustum test reads them
-  through `glGetFloat`. Entity, particle, sky, cloud, weather and GUI drawing are not run; none
-  of them loads chunks. The summary line carries `renders=<WorldRenderer.chunksUpdated>`.
-- `render none`: no frame; chunks load only through game logic. This was the only mode before
+  through `glGetFloat`. Drawing changes simulation state in a few places, and they are why the
+  whole frame runs: the first render of a mob spawner creates its display Pig
+  (`TileEntityMobSpawnerRenderer`, one entity id, the Pig's Random and its `Math.random` draws);
+  the pause menu's `drawScreen` saves the level and two chunks per frame
+  (`World.func_650_a`); `GuiSlot.drawScreen` handles list clicks from the polled mouse. The
+  summary line carries `renders=<WorldRenderer.chunksUpdated>`.
+- `render none`: no rendered frame (only the mouse look of `updateCameraAndRender` runs); chunks
+  load only through game logic. This was the only mode before
   `render` existed and stays available for comparisons and faster runs.
 
 Frame timing under the virtual clock: `updateCameraAndRender` passes the deadline
@@ -186,6 +211,42 @@ ticks are 0, the vanilla `Timer` remainder when frames are exactly 50 ms apart.
 
 On a 1500-tick walk across a generated world the renderer rebuilt 1514 renderers, and the two
 modes loaded 455 and 445 chunks.
+
+## Run loop
+
+One driver iteration is one `Minecraft.run` frame with exactly one tick (steps 1 to 6 of Tick).
+`quality/run-loop-census.tsv` is the census of that loop: every call and field write of
+`Minecraft.run`, `Minecraft.runTick`, `EntityRenderer.updateCameraAndRender` and
+`EntityRenderer.renderWorld`, read from the official JAR in RetroMCP names with its number of call
+sites, and every vanilla method a client lockstep boundary overrides. Each row says, for the
+client lockstep and for the render oracle twin, whether the call is `replayed` (called from the
+driver or twin sources), `replayed(via CALL)` (reached inside another replayed call),
+`skipped(reason)` or `reimplemented(PATH: proof)`. Render-only calls the render twin does not
+replay yet are `skipped(pending render fix)`.
+
+`tools/harness/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`). With
+the official JAR and the RetroMCP mappings present it fails when a vanilla call site is missing
+from the census, when a site count changed, or when a row names a call the JAR does not make.
+It always fails when a boundary override is not listed, when a `replayed` call is never made in
+the driver or twin sources (a `replayed` boundary row must call the vanilla body through
+`super`), when a `replayed(via ...)` row hangs off a call that is not replayed, or when a proof
+file or heading is missing. Alone, after a gate run:
+`java -cp .worldline/gate/classes RunLoopCensusCheck --strict`.
+
+What the client lockstep skips, by census row:
+
+- the crash and shutdown handlers (a failure ends the run) and the applet check;
+- the window paths: close request, inactive window (`Display.isActive` is always true),
+  fullscreen, canvas resize; the F7 key, which only moves `Display.update` within the frame;
+- the once-a-second F3 text (`Minecraft.debug`) and its reset of `WorldRenderer.chunksUpdated`:
+  `renders=` is the counter without that reset, an observation only;
+- the F3 frame-time chart (`displayDebugInfo`, `prevFrameTime`), drawing only;
+- `checkGLError`, `Thread.yield` and the `GL_TEXTURE_2D` enable before the frame.
+
+Reimplemented: `startGame` (`ClientstepBoot`, see Headless), `Timer.updateTimer` (one tick per
+frame at partial tick 0, the `Timer` result for 50 ms frames), the clock calls (the virtual clock)
+and, among the boundary overrides, the music countdown (Music countdown, below) and the stats
+syncher (`ClientstepStatsFile`).
 
 ## Script format (`client-script 1`)
 
@@ -202,12 +263,12 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 
 | Op | Effect |
 | --- | --- |
-| `key NAME down\|up` | keyboard event; NAME is `forward back left right jump sneak inventory drop escape`, `h1`..`h9` (hotbar keys) or an LWJGL key code |
+| `key NAME down\|up` | keyboard event (with its US-layout character); NAME is `forward back left right jump sneak inventory drop escape`, `h1`..`h9` (hotbar keys) or an LWJGL key code |
 | `mouse B down\|up` | mouse button event (0 attack/dig, 1 use/place/eat/ride/sleep, 2 pick) |
 | `wheel N` | mouse wheel event |
-| `turn DX DY` | `Entity.func_346_d(DX, DY)`, the mouse-look path (yaw += DX * 0.15, pitch -= DY * 0.15 clamped) |
+| `turn DX DY` | mouse motion of DX, DY window pixels (LWJGL axes, DY up), integers; the next `Display.update` poll hands it to the mouse look of `updateCameraAndRender` (sensitivity, invert, F8 smoothing, in-game focus), so the camera turns in this tick's frame, after its `runTick`; at the default sensitivity the factor is exactly 1: yaw += DX * 0.15, pitch -= DY * 0.15 clamped |
 | `look YAW PITCH` | sets rotation and previous rotation directly |
-| `slot I B` | moves the pointer to the centre of container slot I of the open `GuiContainer` and queues press and release of button B (shift-click = `key sneak down` on an earlier tick) |
+| `slot I B` | moves the pointer to the centre of container slot I of the open `GuiContainer` and queues press and release of button B (shift-click = `key sneak down` on an earlier tick); GUI coordinates become window pixels by inverting `GuiScreen.handleMouseInput` (the smallest pixel that maps back) |
 | `outside B` | press and release at GUI (0, 0), outside every window: drops the held stack |
 | `button ID` | press and release on the open screen's `GuiButton` ID |
 | `respawn` | the death screen's Respawn button, or Escape when another screen is open |
@@ -228,7 +289,7 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `music N` | sets `SoundManager.ticksBeforeMusic` directly |
 | `egg N` | sets `EntityChicken.timeUntilNextEgg` on loaded chickens directly (initial timer is 6000..11999 ticks, above the 5999-tick script cap) |
 | `particle NAME x y z dx dy dz` | `World.spawnParticle` at doubles relative to the spawn point (for `footstep` and `snowshovel`, which no vanilla code spawns) |
-| `rejoin` | with the pause menu open: its "Save and quit to title" button through `GuiScreen.mouseClicked`, then the world selected again as `GuiSelectWorld` does, both before this tick's `runTick` |
+| `rejoin` | with the pause menu open and `render frames`: the clicks a player makes, one screen per tick, all through the mouse event queue: this tick the pause menu's "Save and quit to title" (click sound, `leaveGameStat`, `changeWorld1(null)`, `GuiMainMenu`); the next tick the title screen's Singleplayer; the next a held press on the first world of `GuiSelectWorld`'s list, which that tick's frame selects (`GuiSlot.drawScreen` reads the polled button); the next the release and "Play Selected World", whose `selectWorld` loads the world inside `runTick` (`Minecraft.startWorld`). Each later click is written as an `i rejoin title\|select\|play X,Y` line; the world must be loaded on the fifth tick. Ticks without a world write `t` with `-` for the world fields and only the `s`, `f`, `x`, `fx`, perception and statistics lines |
 | `statfile` | `trace 5` only: the canonical text of every stats file after this tick |
 | `settings` | writes, in its `i` line, the `GameSettings` values `runTick` keys change: `hideGUI` (F1), `showDebugInfo` (F3), `thirdPersonView` (F5), `smoothCamera` (F8), `renderDistance` and the chat and fog key codes |
 
@@ -297,11 +358,9 @@ The trace hash is the SHA-256 of the whole file.
 Scripts with `trace 2` in their header emit `client-trace 2` (and append `trace=2` to `config`).
 Existing `client-trace 1` scripts and their frozen hashes are unchanged.
 
-In `trace 2` mode, `render frames` also executes the deterministic HUD, overlay, particle, weather
-and achievement-toast frame calls after the chunk pass (`RenderManager.cacheActiveRenderInfo`,
-`EffectRenderer.func_1187_b` and `renderParticles`, `EntityRenderer.renderRainSnow` and
-`func_4135_b`, `GuiIngame.renderGameOverlay`, and `GuiAchievement.updateAchievementWindow`;
-`render none` still ticks `updateAchievementWindow` so toasts expire after 3000 virtual ms).
+With `render frames` the HUD, overlay, particle, weather and hand calls run in every frame at
+every trace level, inside the vanilla `updateCameraAndRender`; in `trace 2` mode
+`render none` still ticks `updateAchievementWindow` so toasts expire after 3000 virtual ms.
 `SoundManager.playRandomMusicIfReady` runs its deterministic `ticksBeforeMusic` countdown and
 reset without opening OpenAL.
 
@@ -415,13 +474,54 @@ The source and the note-block test read the call stack through `StackWalker`. Th
 compare are `@m:` constants, so the official twin compares obfuscated names and descriptors and
 both twins write the same line. Nothing in this path changes game state or draws a random number.
 
-Music: vanilla `playRandomMusicIfReady` returns at once when the sound system is not loaded, which
-is always the case headless. As in `client-trace 2`, the driver runs the countdown of
-`ticksBeforeMusic` with the vanilla `SoundManager.rand` (seeded 0 by the rewriter) as if a music
-pool were installed and nothing were playing; when it reaches 0 the driver writes
+Music: as in `client-trace 2`, the driver runs the countdown of `ticksBeforeMusic` with the
+vanilla `SoundManager.rand` (seeded 0 by the rewriter); when it reaches 0 the driver writes
 `s TICK music music:random - - - <musicVolume> 1.0` and the `snd music=` field shows the new delay
-(`12000 + rand.nextInt(12000)`). Which track would play, and the pause while a record or a track
-is still playing, are not observed.
+(`12000 + rand.nextInt(12000)`). Which track would play is not observed. Why this restatement is
+the vanilla countdown is in the next section.
+
+#### Music countdown (CANONICAL)
+
+The music countdown is the one piece of vanilla logic the driver restates instead of running,
+because its real path cannot run headless: `SoundManager.playRandomMusicIfReady` returns at once
+unless the static `SoundManager.loaded` is set, and setting it means
+`SoundManager.tryToSetLibraryAndCodecs`, which builds a paulscode `SoundSystem`. Its constructor
+starts the `CommandThread` and sleeps 200 ms of wall time (`snooze(200)`), and every play command
+goes through that thread. The driver allows no thread beyond the vanilla timer-hack sleeper and
+no wall clock, and the music pool would need the downloaded sound resources, which are not part
+of `minecraft.jar`.
+
+What the driver reproduces is the vanilla client on a machine where OpenAL cannot open a device,
+with its resources installed. Read from the official JAR:
+
+- `LibraryLWJGLOpenAL.init` turns the `LWJGLException` of `AL.create` into a
+  `SoundSystemException`;
+- `SoundSystem()` tries each library `SoundSystemConfig` lists (`LibraryLWJGLOpenAL`, added by
+  `tryToSetLibraryAndCodecs`), and when `init` throws `SoundSystemException` it falls back to
+  `init(paulscode.sound.Library)`, the silent library titled "No Sound";
+- `SoundSystem.playing(name)` is false without a library or a source of that name, and otherwise
+  returns `Source.playing()`, which is false while the source has no channel;
+- the silent library never gives a source a channel: `Library.createChannel` returns null (and
+  the base `Channel.playing()` is the constant false).
+
+So `playing("BgMusic")` and `playing("streaming")` are always false and neither music nor a record
+ever holds the countdown. `playRandomMusicIfReady` then reduces to: return unless
+`musicVolume != 0`; if `ticksBeforeMusic > 0`, decrement it and return; otherwise draw a track
+from the music pool (`SoundPool.rand`, a generator of its own) and, when the pool is not empty,
+set `ticksBeforeMusic = rand.nextInt(12000) + 12000` from `SoundManager.rand`.
+`ClientstepFeel.tickMusic` makes the same checks in the same order, reads and writes the vanilla
+field, and draws from the vanilla `SoundManager.rand` (seeded by the rewriter like every other
+`new Random()`, so the initial `rand.nextInt(12000)` of the field initializer is the vanilla
+draw). The track draw is not made: `SoundPool.rand` feeds nothing else and no file is played.
+Timing is the vanilla call site's: the override replaces only the method body, and
+`PlayerControllerSP.updateController` calls it from `runTick` while the game is not paused,
+exactly once per tick.
+
+Below `client-trace 2` the countdown is not run. `SoundManager.rand` and `ticksBeforeMusic` feed
+nothing but the music countdown and the `snd music=` field, which those traces do not write.
+
+A client whose OpenAL works holds the countdown while a track or a record plays; that client is
+not what this trace records. The intervention audit's CL-03 describes that client.
 
 The `particle NAME x y z dx dy dz` input op calls `World.spawnParticle` with coordinates relative
 to the spawn point. It exists for `footstep` and `snowshovel`, which `RenderGlobal.spawnParticle`
@@ -530,7 +630,7 @@ reimplementation must reproduce the same draws to match the trace.
 | Other generators: chests, furnaces, dispensers (container-seed + blockID), `Item.itemRand` (-1), `TileEntityDispenser` (-2), `Explosion` (-3), `EffectRenderer` (-4, block hit and break particles), `EntityRenderer` (-5, rain particles and sounds), `GuiIngame` (-6), `Teleporter` (-7) | seeded by role; audio, menu and render-only generators get 0; an unknown site stops the run |
 | `Minecraft.runTick` ignores mouse events when `currentTimeMillis() - systemTime > 200` (`systemTime` is set at the end of each tick and to 0 by `changeWorld`, so mouse events of the first tick after a world load are dropped) | virtual clock, 50 ms per tick; every clock call in every game class reads it |
 | `runTick` starts `ThreadCheckHasPaid` (network) at `ticksRan == 6000` | scripts are limited to 5999 ticks; the driver fails if any thread other than the vanilla timer-hack sleeper runs |
-| Frames versus ticks: the real loop runs 0..10 ticks per frame, recomputes `isGamePaused` per frame and applies mouse look in `updateCameraAndRender` between ticks | exactly one tick per frame; pause state recomputed before every tick; look is the `turn` op |
+| Frames versus ticks: the real loop runs 0..10 ticks per frame, recomputes `isGamePaused` per frame and applies mouse look in `updateCameraAndRender` between ticks | exactly one tick per frame; pause state recomputed before every tick; `turn` is mouse motion for the frame after the tick |
 | Rendering loads chunks: `WorldRenderer` builds `ChunkCache`s and so loads and populates chunks around the camera, in frustum and distance order | `render frames` runs the vanilla renderer update path once per tick; `render none` leaves only logic loading |
 | How many renderers a frame rebuilds depends on wall time (`renderWorld` loops until the frame deadline) | virtual clock: exactly one `updateRenderers` call per frame |
 | The frustum depends on GL matrix arithmetic | single-precision matrix stacks in the stand-in, following the OpenGL 1.1 definitions; a driver that rounds differently could flip a renderer on a frustum edge |
@@ -569,41 +669,41 @@ health, inventory and position, and then plays seeded or systematic input:
 
 | Script | World, render, ticks | Content | Trace SHA-256 |
 | --- | --- | --- | --- |
-| `basics` | flat, frames, 220 ticks | hand-written: every input kind once; trace published (`basics.trace`) | `8a9cc4b81655de45a4f455f0e938089003873ec74e2f55889436b5f999dd5ba0` |
-| `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `fc6baa227f96e299548923d20415b74d6c985803018713d2d63a340746bbbd0c` |
-| `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `789b2bdad10611769167f3e01550517134fdca9b8e238c4e83d6ca4af56ee01e` |
-| `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `1219be5249d848069cee573437647587cce2f36ed2542c806c501db0c319137a` |
-| `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `db43b6ceeaf82b59d1371393a8d3801cc16a9d5ca95396a7b07e9877f7165c10` |
-| `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `6ad77673299d52e26a374bbebb9ce4213c8af9de83a90c5d9ae0831dff13c95a` |
-| `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `2922a4b9bbb9ad37357d70c84dbabc12fe7771408ac5acaca2ece1da85eb8909` |
-| `mining-iron-tools` | flat, frames, 5331 ticks | 70 blocks, iron tools | `8fd400b668cb0bb447dbbc332bc5829b98842328b2a40035a075b348798c093b` |
-| `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `94b433c5469e4001cf216f77a9dbd084fc80b52927ec60651390dd93c607b008` |
-| `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `317f12c1834cfef2036150b239661c327045d8fe609cd21ab76a093a5f06eb35` |
-| `placing` | flat, frames, 4087 ticks | 93 placeable items | `d06e8f604964fa2147bd6e19e118fcc77de75fdab500f4869728f6a8559ecb2f` |
-| `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `23b614e9b6b0ac2b4d30151b356e35b968784fc59d3ed1548e26da8ad1b33c27` |
-| `gui` | flat, frames, 5675 ticks | inventory, workbench, chest, furnace, dispenser | `6af686bd1a5c5b3bc487956eda7a41f0b1b68e89ecca7f230dcfcb64e0680833` |
-| `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `e81c8b6b95a8ef1f8d0e2b1815d0e6f920cdb49176b24ccced57e17fa42d4c19` |
-| `beds` | flat, frames, 5765 ticks | sleeping at night and by day | `a1844e512c68c962c38a7867ac8ff27a00bf51e04279facf93023e7be975ae9b` |
-| `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `648d0946b35cf9b7fe298eabd41e2202e61aff125a5406c69951f8ad97ecc2fa` |
-| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `4342926a0357364eb3d747d9afb29abf060ce6140546b270c64661bf9f9e2145` |
-| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `5c1f7b35402294f5dbb5addffe9acad47ba0a20d2bfaf41ce707642a1959cc0c` |
-| `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `a4ecbb5ac066b5baf83ad15c2639c644f3e3c32834830e5eb1a6a592f2d046d8` |
-| `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `1e6d5b6576934e297ae23b587dc5c4869d837fd5acf130b88bf96f7090b79e67` |
-| `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `bf50fc110acd736b1fd349584b388f46be838a2de8cce0404899f83134bc0d8f` |
-| `feel-weather-portal` | flat, frames, trace 2, 360 ticks | cave ambient, rain/thunder/lightning, snowball/heart particles, Nether portal + TextureFX | `2dceb74f3d66d7e6f81df730f71ef33aae1d67ea287ae62648aba23029b6cd65` |
-| `cov-redstone-pistons` | flat, frames, trace 3, 780 ticks | redstone wire/torches/burnout, 4-delay repeaters, 4-wall buttons/levers/trapdoors, plates, doors, 5-instrument note blocks, dispenser, regular/sticky pistons, TNT chains | `6d14c9a315e124d68c0139701a1a9f43e75f9d61e5629da7be9deff6d2d53fb9` |
-| `cov-wolves` | flat, frames, trace 3, 680 ticks | wolf begging head-tilt, bone taming, sit/stand, raw/cooked pork healing & tail angle, wet shaking, follow/teleport, owner defense, angry pack, hunting sheep | `2036260568401090d6ccdf8ac16a61b56e456476fe1d84ec3dba4f8a1a14a13a` |
-| `cov-nether-combat` | flat, frames, trace 3, 640 ticks | Ghast targeting/attackCounter/face/fireball deflection & explosion, PigZombie pack provocation, Slime squish & splitting, lightning-charged Creeper & Pig conversion | `884d131fc84af804bd2f0bb693d39b1c763c4829a1c055ae517335793cd41634` |
-| `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `2907d33d46aed24015b25b40a338ae4c98fd6e16588451d7f3b0dc5528cd86ea` |
-| `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `df9e1f8047ce43dc9d50d5695b3b3801fbb037dbe791d563bf5f553283dc2957` |
-| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `912b011e6dc5af25b93d8c951d71e258abecb1b93046d9a6cd11ddfb85acc876` |
-| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `22cd29bcebb4521c03c6cc0f0fc147ce31b309a5984279369526a6f68f7daa9f` |
-| `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `98f380f3815649d6abc8937140a30d4bb374d6a77e9894245cadf92b2ac5cacc` |
-| `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `2d5d567ed7af1e2d02ea990d2c8aa0de74fb8cc8b9f708f24fee8aeda723d99e` |
+| `basics` | flat, frames, 220 ticks | hand-written: every input kind once; trace published (`basics.trace`) | `5e276fa36d5862dcfd94f83759af6cd2a82516b73ef64b2987dfca81a95b31fc` |
+| `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `fdc872f7c2e9c164522bff2d2fccb64ae0c19810647ebf3aa8daf880b2e0ad8b` |
+| `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `89c9d6ab87acab1e7f843f99201779ccfe6c24fad9e4d959b1708cf0319734a0` |
+| `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `14b3d31a63cfab92a8584ffb6b9bd21ca20be65fa83d24692a272bd054646c5b` |
+| `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `470839b145e25d9c729911339f26bb057c47f879f3c0413e3ef68a154d7bad7a` |
+| `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `5f5680b1dc7b51c985657ebe2a3973236ca6226212cdc0be55f71c386f96e9e7` |
+| `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `988ece6508bcb6f09d2e1d1de1ba748fdf27ddd0304c4d983fa917fd23fb9eab` |
+| `mining-iron-tools` | flat, frames, 5331 ticks | 70 blocks, iron tools | `8fcccbf108b0462da5fae964ee413219a8d6b6d5a73dd51317b12a22cb5c0c0b` |
+| `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `f412ee6db49c9f4142b77cbcfcfc3e12430ec86bf367df1673416b047144cf80` |
+| `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `723fd30c8a6b6d89c52348f42f3749ac1f0e78428e47c40ff2489fe80eea5b64` |
+| `placing` | flat, frames, 4087 ticks | 93 placeable items | `e1d421e5cb76139089b1fe8a27dcbba6c113c3d5629e3bc49babc05cfe7df545` |
+| `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `8799ebf0430a7717dd901a21769f31e977ea1eee7481d5fbc5c36736efdb027d` |
+| `gui` | flat, frames, 5675 ticks | inventory, workbench, chest, furnace, dispenser | `0236a9952a1a427bd0f7a423819831b3093d1d74b8de49d544581bd33df7d244` |
+| `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `0c8355a308fe66d010d9b344bf6696dab7085413dfb8254270c857bcd4e0d3d7` |
+| `beds` | flat, frames, 5765 ticks | sleeping at night and by day | `aefca6e460b6cc77322f0252e9246a29bcce17fee8eb2e589fdcb5adde307e0c` |
+| `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `cb38fde8eca1a4aa7e12f68db282c2f6ea93fc9d7521b08ffa756309be2c2609` |
+| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `37b14df6d5d5cf59ff9df1c80738a7e9b31fcd04fc32eacbdf6b9dd81a930d77` |
+| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `53914c8ea92b788ea1748740b67b50a50f71b6725de28c2944e08d9cb2620182` |
+| `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `8e1a6fc23187fc87004665e0e0a6a2c55707b34bf9e257258bc3ab1284e0ac3b` |
+| `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `333ad447e82816d0f0af44a64d3857e9d3984264537b9a77d76a73a8fe409070` |
+| `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `e10f7b5885833dcf5aae4ecd4c4e4b3c5db8f26599f2e902b0d7e4dbc9a2dd82` |
+| `feel-weather-portal` | flat, frames, trace 2, 360 ticks | cave ambient, rain/thunder/lightning, snowball/heart particles, Nether portal + TextureFX | `ec12d860b553779fed384bdadbc240746a4a26359944081c53deae13926c0f95` |
+| `cov-redstone-pistons` | flat, frames, trace 3, 780 ticks | redstone wire/torches/burnout, 4-delay repeaters, 4-wall buttons/levers/trapdoors, plates, doors, 5-instrument note blocks, dispenser, regular/sticky pistons, TNT chains | `2a6618fe6cc31a81c88799603fe417052036bd3a4ae14a14960b48580aa0f66e` |
+| `cov-wolves` | flat, frames, trace 3, 680 ticks | wolf begging head-tilt, bone taming, sit/stand, raw/cooked pork healing & tail angle, wet shaking, follow/teleport, owner defense, angry pack, hunting sheep | `d2beb98f00551d7f032a9134355e1f51f8335ca457744ca543c8055e68ebfb36` |
+| `cov-nether-combat` | flat, frames, trace 3, 640 ticks | Ghast targeting/attackCounter/face/fireball deflection & explosion, PigZombie pack provocation, Slime squish & splitting, lightning-charged Creeper & Pig conversion | `3385d97c76d9ad56b5c798502551083605d5abb87fc48fbe14576c35e029babf` |
+| `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `2160015f6be1937b3eb9116742c9b7bb88e71b3310ca22c7bc12503c8d273c1e` |
+| `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `4029f6d40f05555a939b23c81824f714df05a255c0b05883d3a7e1bce75bed43` |
+| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `b5b8cc7a13619d88552de212ab693733aa5d320b9bd750c004849c4dc9282669` |
+| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `0b796009a4b3101eebe89821bb1a76ad51db9ff3ac0115af19d1ef907164eb1d` |
+| `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `796d06d9889eda6a453dd4f2e6549a556bc216228800c0fb449dbb19863c4d34` |
+| `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `a44e3bfd699ae2503767451e0aa89795ae49337bef877b6547fbb14b5835ac14` |
 | `settings-keys` | flat, none, 60 ticks | F1, F3, F5 and F8 toggles, the fog key (+1, Shift -1), the chat key (no screen in singleplayer), the same keys ignored with the inventory open, each read back by the `settings` op | `7ab8f885994f23d601d245e1305fbd887b41cfaacc2e3b8ce3ff7096a32631ad` |
-| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `5de30a4889f8ef63a4e1bf18f133b00501370a0740282406cfa8076326b0bd2f` |
-| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `3c5ce0dc1d50f67206773897367e3a4c09201de3325be8dfc9132d5c4aba3ddb` |
-| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `66b87ad9202e0ea9011879ec96d2a21eb11b349edb7fc3f8f7f3ecfc491de63f` |
+| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `c564359d7274b7c4eb8f09c11eced699cc2660bf4cec40d99194128abe4ea5ce` |
+| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `ca3bf1417ea6dea7dd3bd7c8460a69b2efa26daf67ff6d2680260429840c123d` |
+| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `5ebfd764253bfa713c3f5fc94e7ad5cd9adb49c558d2b5e59356b975e9ff8c2c` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`
 leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 35
@@ -804,13 +904,14 @@ through `ClientstepBoundaries.Sound` and `ClientstepFeel.tickMusic`.
 
 - One frame per tick at partial tick 0; a real client renders a variable number of frames per tick
   at varying partial ticks, and so rebuilds renderers at a rate that depends on its speed.
-- Mouse look happens between ticks through `turn`.
+- Mouse look happens once per frame, after the tick, through `turn`; a real client also turns between the ticks of a multi-tick frame.
 - No multiplayer: `WorldClient`, packets and `PlayerControllerMP` are never constructed.
 - Audio is observed as names in `client-trace 1`, full call parameters plus the `ticksBeforeMusic`
   countdown in `client-trace 2`, and with the call source in `client-trace 4`; OpenAL is never
   loaded. What a call would sound like is not observed: the sound pools are empty headless, so the
-  file variant `SoundPool` would pick (`step.grass1`..`4`), the music track, OpenAL distance
-  attenuation and stream overlap (music waiting for a record) are outside the trace.
+  file variant `SoundPool` would pick (`step.grass1`..`4`), the music track and OpenAL distance
+  attenuation are outside the trace, and so is a client whose OpenAL works, where a playing track
+  or record holds the music countdown (see Music countdown).
 - Block changes are per-tick differences; a cell changed and restored inside one tick is not
   shown.
 - Statistics are singleplayer: `stat.joinMultiplayer` (`NetClientHandler`) and the stats server

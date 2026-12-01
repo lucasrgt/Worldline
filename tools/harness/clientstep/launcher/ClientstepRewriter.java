@@ -12,13 +12,14 @@ import jdk.internal.org.objectweb.asm.tree.TypeInsnNode;
 import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
 
 /**
- * Rewrites two kinds of call site in a game class and nothing else:
+ * Rewrites three kinds of call site in a game class and nothing else:
  * <ul>
  * <li>{@code NEW java/util/Random; DUP; INVOKESPECIAL <init>()V} becomes
  * {@code ClientstepRandom.create(owner, declaringClass, method, ordinal)}, where owner is
  * {@code this} once initialized and null otherwise, and ordinal counts sites within the method;
  * <li>{@code INVOKESTATIC java/lang/System.currentTimeMillis()J} and {@code nanoTime()J} become
- * {@code ClientstepClock.millis()J} and {@code nanos()J}.
+ * {@code ClientstepClock.millis()J} and {@code nanos()J}, and {@code new Date()} becomes
+ * {@code new Date(ClientstepClock.millis())} (screenshot names);
  * </ul>
  * Stack shapes at every boundary outside the replaced instructions are unchanged, so existing
  * stack map frames stay valid.
@@ -53,6 +54,13 @@ final class ClientstepRewriter {
         call.name = call.name.equals("nanoTime") ? "nanos" : "millis";
         replaced++;
         continue;
+      }
+      if (date(insn)) { // new Date(): the virtual clock's instant, as currentTimeMillis gives
+        MethodInsnNode init = (MethodInsnNode) insn;
+        code.insertBefore(init, new MethodInsnNode(Opcodes.INVOKESTATIC, prefix + "ClientstepClock", "millis",
+            "()J", false));
+        init.desc = "(J)V";
+        replaced++;
       }
       if (site(insn)) {
         AbstractInsnNode dup = insn.getNext(), init = dup.getNext();
@@ -90,6 +98,13 @@ final class ClientstepRewriter {
     MethodInsnNode call = (MethodInsnNode) insn;
     return call.owner.equals("java/lang/System") && call.desc.equals("()J")
         && (call.name.equals("currentTimeMillis") || call.name.equals("nanoTime"));
+  }
+
+  private static boolean date(AbstractInsnNode insn) {
+    if (insn.getOpcode() != Opcodes.INVOKESPECIAL)
+      return false;
+    MethodInsnNode call = (MethodInsnNode) insn;
+    return call.owner.equals("java/util/Date") && call.name.equals("<init>") && call.desc.equals("()V");
   }
 
   private static boolean site(AbstractInsnNode insn) {

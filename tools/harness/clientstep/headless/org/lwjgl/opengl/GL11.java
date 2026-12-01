@@ -191,4 +191,8 @@ public final class GL11 {
     public static void glPolygonOffset(float factor, float units) {}
     public static void glLight(int light, int name, java.nio.FloatBuffer value) {}
     public static void glLightModel(int name, java.nio.FloatBuffer value) {}
+    public static void glCullFace(int mode) {}
+    public static void glDepthFunc(int function) {}
+    public static void glClearDepth(double depth) {}
+    public static void glPixelStorei(int name, int value) {}
 }
