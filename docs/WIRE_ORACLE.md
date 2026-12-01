@@ -128,7 +128,7 @@ connection stand-in runs the same class over its own send queues:
 | Side | Real loop | Model |
 | --- | --- | --- |
 | b1.7.3 server | woken once per tick, flushes the previous drain, drains | flush and drain after the tick, so one drain holds the whole tick |
-| b1.7.3 client | woken in `updateController` | flush and drain at the wake, before `runTick` queues the input and movement packets |
+| b1.7.3 client | woken in `WorldClient.tick` (`processReadPackets`) | flush and drain at the wake |
 | 1.2.5 server | loops every 2 ms | 25 loops (50 ms / 2 ms) after the tick |
 | 1.2.5 client | loops every 2 ms | one loop at the wake, 25 after the tick |
 
@@ -160,9 +160,12 @@ and the movement packet of the same tick arrive 50 ms apart. Both match the timi
   exists, and before that `GuiConnecting.updateScreen` (`processReadPackets`). It never skips a tick
   and never processes packets between ticks.
 - Scripted inputs run at the vanilla input point of `runTick`, right after
-  `PlayerControllerMP.updateController`. On b1.7.3 that is the writer wake in `processReadPackets`. On
-  1.2.5 packets are processed later, in `WorldClient.tick`, so the input runs at
-  `SoundManager.playRandomMusicIfReady`, the last call of `updateController`. Clicks go through the
+  `PlayerControllerMP.updateController` (`xk.c` on b1.7.3, `rk.c` on 1.2.5), whose last call is
+  `SoundManager.playRandomMusicIfReady` (`yo.c`, `sd.c`). On both versions `runTick` then handles
+  the screen, mouse and keyboard input, `updateEntities` queues the movement packet, and
+  `WorldClient.tick` (`mm.l`, `je.c`) processes the read packets and wakes the writer, so a click
+  is drained at the wake of its own tick. The session's `SoundManager` hook runs the input when
+  `playRandomMusicIfReady` returns. Clicks go through the
   private `Minecraft.clickMouse` with `objectMouseOver` set to the target, so Place, Animation and
   `sendUseItem` follow vanilla order and conditions, and `Packet15Place` keeps the live stack as the
   game does.
@@ -196,7 +199,7 @@ and the movement packet of the same tick arrive 50 ms apart. Both match the timi
 ### Beta 1.7.3 single-client (14 stages, `OfficialClientSession`)
 
 The initial Beta 1.7.3 single-client contract (`state 3196b591...`): login + 49 chunks, walk east, mine Dirt with
-Gold Shovel (`blockStrength = 0.80F`), pickup Dirt, place Cobblestone, 2x2 inventory craft,
+Gold Shovel (`blockStrength = 0.80F`), pickup Dirt, place Cobblestone (looking at the block, pitch 36), 2x2 inventory craft,
 3x3 workbench craft, chat echo, Pig combat hit, ignite Obsidian portal, `/kill` inside walled SE
 death alcove, bed respawn + 49 chunks, Nether portal transit + 49 chunks, quit through
 `GuiIngameMenu`'s packet and close timer.
@@ -301,21 +304,24 @@ Wire baselines are bound under their own `wire` domain PINs in `evidence/manifes
 leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 
 - **`evidence/b1.7.3/vanilla/wire/PIN`** (`schema=2`, `game=b1.7.3`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=278ee4a11e832cd575a9803b7c820b4aa89fcc9ff321e441ebfda6f26c3a7feb`)
+  `evidence.sha256=6c34017fec9d38e05cd9f9a41789e9de6171f3a829d2979a5fa65c6139fca66d`)
 - **`evidence/1.2.5/vanilla/wire/PIN`** (`schema=2`, `game=1.2.5`, `variant=vanilla`, `domain=wire`,
   `evidence.sha256=f8361fb7612b200f5d5d554e0dfc9d0d9b008ba83a08bd43788c1657b6940722`)
 
 | Mode | Evidence path | Packets | Entities | Chunks | `session.sha256` | `client-state.sha256` |
 | --- | --- | ---: | ---: | ---: | --- | --- |
-| `b1.7.3` single | `tools/harness/wire/evidence/` | 957 | 11 | 150 | `3f2da068b488f6e83c4c7be97d2d34e4e31c8370abf486c3d84ebf8974bdb1f3` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
-| `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | 627 | 3 | 98 | `b350019f3e09c11b325b69bc606df1910b58650a8c60f018cee64a0392210ede` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
+| `b1.7.3` single | `tools/harness/wire/evidence/` | 953 | 11 | 150 | `682328e33a53442d3d742e46c2fce60eb493dcf124714c29d35266cd242dc219` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
+| `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | 626 | 3 | 98 | `5eb87d30c7c9ff5906db285a6cc62c1ef767aff18bbcac9853b1f088cee9337b` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
 | `1.2.5` single | `tools/harness/wire/evidence/1.2.5/` | 1275 | 15 | 147 | `65a89dbbcb8b3c32287b39cfb3561f6c952b1f6fb6cf4ce6c954a5f0ae0b44ab` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
 | `1.2.5 --multi` | `tools/harness/wire/evidence/1.2.5-multi/` | 691 | 3 | 98 | `64fe416bfd236ad485b4c30de171ca2c800cde07fed95483e2f6a8ee1ac283a1` | `1d046421e69d660edd0648945c7f58ffc9162809d81e43a0f04a0e2f8bda479c` |
 
 Every mode was frozen from 2 identical sessions and then verified across 3 consecutive cold runs
 (`rm -rf .worldline/wire`, 2 fresh sessions per `verify`): 8 sessions per mode with identical trace
 and state hashes. The 1.2.5 single-client trace was committed in two parts (C2S, then S2C), since
-it is longer than one commit may add.
+it is longer than one commit may add. The b1.7.3 traces were refrozen when the scripted clicks moved to the
+vanilla input point (single `3f2da068` -> `682328e3`, 957 -> 953 packets; multi `b350019f` ->
+`5eb87d30`, 627 -> 626); the 1.2.5 traces kept their hashes under the same freeze and 3 cold
+verifies, since their clicks already ran there.
 
 ## Two-Way Crossplay Modes
 
