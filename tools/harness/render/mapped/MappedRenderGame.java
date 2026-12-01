@@ -3,8 +3,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.src.Achievement;
-import net.minecraft.src.AchievementList;
 import net.minecraft.src.Block;
 import net.minecraft.src.ColorizerFoliage;
 import net.minecraft.src.ColorizerGrass;
@@ -53,6 +51,7 @@ final class MappedRenderGame implements RenderGame {
   World world;
   List<Entity> tracked = List.of();
   Path runDir;
+  RenderRunLoop loop;
 
   @Override
   public Map<String, String> randomRoles() {
@@ -120,6 +119,8 @@ final class MappedRenderGame implements RenderGame {
       mc.ingameGUI.setRecordPlayingMessage(scene.recordMessage);
     }
     mc.inGameHasFocus = false;
+    loop = new RenderRunLoop(mc);
+    loop.boot();
   }
 
   @Override
@@ -156,37 +157,33 @@ final class MappedRenderGame implements RenderGame {
   @Override
   public void renderFrame(RenderScene scene) {
     if (scene.achievementToast >= 0) { // queued achievementToastMs (default 1500) before the frame
-      mc.guiAchievement.queueTakenAchievement(
-          (Achievement) AchievementList.achievementList.get(scene.achievementToast));
-      for (int tick = 0; tick < scene.achievementToastMs / 50; tick++) {
-        RenderClock.advanceTick();
-      }
+      loop.achievementToast(scene.achievementToast, scene.achievementToastMs);
     }
     prepareRender(scene);
-    mc.entityRenderer.updateCameraAndRender(scene.partialTicks);
-    runLoopFrameEnd();
-    if (scene.achievementToast >= 0) { // Minecraft.run draws the toast after the frame
-      mc.guiAchievement.updateAchievementWindow();
+    loop.frame(scene.partialTicks);
+  }
+
+  @Override
+  public void settle(RenderScene scene) {
+    if (world != null && mc.theWorld == world) {
+      loop.frameStart(scene.partialTicks); // the chunks are built with the frame's fancy grass
+      Block.leaves.setGraphicsLevel(scene.fancy);
+      mc.renderGlobal.changeWorld(world);
+      mc.effectRenderer.clearEffects(world);
+      loop.drain(true);
+      for (int i = 0; i < scene.warmupTicks; i++) {
+        loop.settleTick();
+      }
+      loop.drain(false);
+      loop.settleVignette(scene.partialTicks);
     }
   }
 
   @Override
   public void prepareRender(RenderScene scene) {
-    runLoopFrameStart();
+    loop.frameStart(scene.partialTicks);
     if (world != null && mc.theWorld == world) { // a GUI action may have closed the world
-      Block.leaves.setGraphicsLevel(scene.fancy);
-      mc.renderGlobal.changeWorld(world);
-      mc.effectRenderer.clearEffects(world);
-      mc.renderGlobal.updateRenderers(mc.renderViewEntity, true);
-      while (!mc.renderGlobal.updateRenderers(mc.renderViewEntity, false)) {
-        // Drain every dirty WorldRenderer deterministically with no wall-clock cutoff.
-      }
-      for (int i = 0; i < scene.warmupTicks; i++) {
-        mc.renderEngine.updateDynamicTextures();
-        mc.entityRenderer.updateRenderer();
-        mc.effectRenderer.updateEffects();
-        mc.renderGlobal.updateClouds();
-      }
+      loop.drain(false);
       mc.entityRenderer.renderWorld(scene.partialTicks, 0L);
       mc.entityRenderer.renderWorld(scene.partialTicks, 0L);
     } else {
@@ -206,26 +203,13 @@ final class MappedRenderGame implements RenderGame {
       mc.renderEngine.updateDynamicTextures();
       return;
     }
-    mc.renderEngine.updateDynamicTextures();
-    mc.entityRenderer.updateRenderer();
-    mc.renderGlobal.updateClouds();
-    world.updateEntities();
-    if (mc.thePlayer != null && mc.thePlayer.hurtTime > 0) {
-      mc.thePlayer.hurtTime--;
-    }
-    world.setAllowedMobSpawns(false, false);
-    world.tick();
-    mc.effectRenderer.updateEffects();
-    while (!mc.renderGlobal.updateRenderers(mc.renderViewEntity, false)) {
-      // Rebuild any chunks dirtied during the tick deterministically.
-    }
+    loop.sequenceTick();
+    loop.drain(false);
   }
 
   @Override
   public void renderPartial(float partialTicks) {
-    runLoopFrameStart();
-    mc.entityRenderer.updateCameraAndRender(partialTicks);
-    runLoopFrameEnd();
+    loop.frame(partialTicks);
   }
 
   @Override
@@ -270,25 +254,6 @@ final class MappedRenderGame implements RenderGame {
     }
     if ("procedural".equals(scene.texturePack)) {
       settings.skin = ProceduralTexturePack.PACK_NAME;
-    }
-  }
-
-  /** What Minecraft.run sets before every frame: the grass side overlay follows fancyGraphics. */
-  private void runLoopFrameStart() {
-    net.minecraft.src.RenderBlocks.fancyGrass = mc.gameSettings.fancyGraphics;
-    GL11.glEnable(GL11.GL_TEXTURE_2D);
-  }
-
-  /** Minecraft.run draws the F3 frame-time chart after the frame (tick time 0 on the clock). */
-  private void runLoopFrameEnd() {
-    if (mc.gameSettings.showDebugInfo) {
-      try {
-        java.lang.reflect.Method chart = Minecraft.class.getDeclaredMethod("displayDebugInfo", long.class);
-        chart.setAccessible(true);
-        chart.invoke(mc, 0L);
-      } catch (ReflectiveOperationException error) {
-        throw new IllegalStateException("Minecraft.displayDebugInfo failed", error);
-      }
     }
   }
 

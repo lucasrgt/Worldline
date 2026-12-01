@@ -72,41 +72,41 @@ EntityRenderer.updateCameraAndRender	org/lwjgl/opengl/GL11.glViewport(IIII)V	1	r
 EntityRenderer.updateCameraAndRender	put EntityRenderer.field_28133_I	2	replayed(via EntityRenderer.updateCameraAndRender(F)V)	replayed(via EntityRenderer.updateCameraAndRender(F)V)
 EntityRenderer.updateCameraAndRender	put EntityRenderer.field_28135_a	1	replayed(via EntityRenderer.updateCameraAndRender(F)V)	replayed(via EntityRenderer.updateCameraAndRender(F)V)
 EntityRenderer.updateCameraAndRender	put EntityRenderer.prevFrameTime	1	replayed(via EntityRenderer.updateCameraAndRender(F)V)	replayed(via EntityRenderer.updateCameraAndRender(F)V)
-Minecraft.run	AxisAlignedBB.clearBoundingBoxPool()V	1	replayed	skipped(pending render fix)
-Minecraft.run	EntityPlayerSP.isEntityInsideOpaqueBlock()Z	1	replayed	skipped(pending render fix)
+Minecraft.run	AxisAlignedBB.clearBoundingBoxPool()V	1	replayed	replayed
+Minecraft.run	EntityPlayerSP.isEntityInsideOpaqueBlock()Z	1	replayed	replayed
 Minecraft.run	EntityRenderer.updateCameraAndRender(F)V	1	replayed	replayed
-Minecraft.run	GuiAchievement.updateAchievementWindow()V	1	replayed	skipped(pending render fix)
+Minecraft.run	GuiAchievement.updateAchievementWindow()V	1	replayed	replayed
 Minecraft.run	GuiConflictWarning.<init>()V	2	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
 Minecraft.run	GuiErrorScreen.<init>()V	1	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
-Minecraft.run	GuiScreen.doesGuiPauseGame()Z	1	replayed	skipped(pending render fix)
+Minecraft.run	GuiScreen.doesGuiPauseGame()Z	1	replayed	replayed
 Minecraft.run	Minecraft.changeWorld1(LWorld;)V	2	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
 Minecraft.run	Minecraft.checkGLError(Ljava/lang/String;)V	2	skipped(GL error log only)	skipped(GL error log only)
 Minecraft.run	Minecraft.displayDebugInfo(J)V	1	skipped(F3 frame-time chart: drawing only)	replayed
 Minecraft.run	Minecraft.displayGuiScreen(LGuiScreen;)V	3	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
 Minecraft.run	Minecraft.func_28002_e()V	2	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
-Minecraft.run	Minecraft.isMultiplayerWorld()Z	1	replayed	skipped(pending render fix)
+Minecraft.run	Minecraft.isMultiplayerWorld()Z	1	replayed	replayed
 Minecraft.run	Minecraft.onMinecraftCrash(LUnexpectedThrowable;)V	2	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
 Minecraft.run	Minecraft.resize(II)V	1	skipped(no canvas: the window size never changes)	skipped(no canvas: the window size never changes)
-Minecraft.run	Minecraft.runTick()V	1	replayed	reimplemented(tools/harness/render/mapped/MappedRenderGame.java: advanceTick replays the world half of runTick)
-Minecraft.run	Minecraft.screenshotListener()V	1	replayed	skipped(pending render fix)
+Minecraft.run	Minecraft.runTick()V	1	replayed	reimplemented(tools/harness/render/common/RenderRunLoop.java: a sequence tick replays runTick without input and the player join; a still scene settle tick replays its client half)
+Minecraft.run	Minecraft.screenshotListener()V	1	replayed	replayed
 Minecraft.run	Minecraft.shutdown()V	1	skipped(no window to close)	skipped(no window to close)
 Minecraft.run	Minecraft.shutdownMinecraftApplet()V	4	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
 Minecraft.run	Minecraft.startGame()V	1	reimplemented(tools/harness/clientstep/driver/ClientstepBoot.java: the headless boot builds the startGame object graph without the window)	reimplemented(tools/harness/render/mapped/MappedRenderGame.java: the render boot builds the client graph)
 Minecraft.run	Minecraft.toggleFullscreen()V	1	skipped(inactive-window path: the window is always active)	skipped(inactive-window path: the window is always active)
 Minecraft.run	MinecraftApplet.isActive()Z	1	skipped(no applet: mcApplet is null)	skipped(no applet: mcApplet is null)
-Minecraft.run	PlayerController.setPartialTime(F)V	1	replayed	skipped(pending render fix)
+Minecraft.run	PlayerController.setPartialTime(F)V	1	replayed	replayed
 Minecraft.run	SoundManager.func_338_a(LEntityLiving;F)V	1	replayed	skipped(sound volume 0 in render scenes: vanilla returns at once)
 Minecraft.run	Timer.updateTimer()V	2	reimplemented(tools/harness/clientstep/driver/ClientstepMain.java: exactly one tick per frame at partial tick 0, the Timer result for 50 ms frames)	reimplemented(tools/harness/render/common/RenderDriver.java: scene ticks and partial ticks come from the scene)
 Minecraft.run	UnexpectedThrowable.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	2	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
-Minecraft.run	Vec3D.initialize()V	1	replayed	skipped(pending render fix)
-Minecraft.run	World.updatingLighting()Z	1	replayed	skipped(pending render fix)
+Minecraft.run	Vec3D.initialize()V	1	replayed	replayed
+Minecraft.run	World.updatingLighting()Z	1	replayed	replayed
 Minecraft.run	java/awt/Canvas.getHeight()I	2	skipped(no canvas: the window size never changes)	skipped(no canvas: the window size never changes)
 Minecraft.run	java/awt/Canvas.getWidth()I	2	skipped(no canvas: the window size never changes)	skipped(no canvas: the window size never changes)
 Minecraft.run	java/lang/Exception.printStackTrace()V	1	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
-Minecraft.run	java/lang/StringBuilder.<init>()V	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(pending render fix)
-Minecraft.run	java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(pending render fix)
-Minecraft.run	java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(pending render fix)
-Minecraft.run	java/lang/StringBuilder.toString()Ljava/lang/String;	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(pending render fix)
+Minecraft.run	java/lang/StringBuilder.<init>()V	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)
+Minecraft.run	java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)
+Minecraft.run	java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)
+Minecraft.run	java/lang/StringBuilder.toString()Ljava/lang/String;	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)
 Minecraft.run	java/lang/System.currentTimeMillis()J	2	reimplemented(tools/harness/clientstep/driver/ClientstepClock.java: every game clock call reads the virtual clock)	reimplemented(tools/harness/render/common/RenderClock.java: every game clock call reads the virtual clock)
 Minecraft.run	java/lang/System.gc()V	1	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
 Minecraft.run	java/lang/System.nanoTime()J	3	reimplemented(tools/harness/clientstep/driver/ClientstepClock.java: every game clock call reads the virtual clock)	reimplemented(tools/harness/render/common/RenderClock.java: every game clock call reads the virtual clock)
@@ -118,60 +118,60 @@ Minecraft.run	org/lwjgl/opengl/Display.isActive()Z	1	skipped(the stand-in window
 Minecraft.run	org/lwjgl/opengl/Display.isCloseRequested()Z	1	skipped(no window to close)	skipped(no window to close)
 Minecraft.run	org/lwjgl/opengl/Display.update()V	2	replayed	skipped(no window: the render GL has no input poll)
 Minecraft.run	org/lwjgl/opengl/GL11.glEnable(I)V	1	skipped(GL_TEXTURE_2D enable: no simulated state)	replayed
-Minecraft.run	put GameSettings.thirdPersonView	1	replayed	skipped(pending render fix)
-Minecraft.run	put Minecraft.debug	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(pending render fix)
+Minecraft.run	put GameSettings.thirdPersonView	1	replayed	replayed
+Minecraft.run	put Minecraft.debug	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)
 Minecraft.run	put Minecraft.displayHeight	2	skipped(no canvas: the window size never changes)	skipped(no canvas: the window size never changes)
 Minecraft.run	put Minecraft.displayWidth	2	skipped(no canvas: the window size never changes)	skipped(no canvas: the window size never changes)
-Minecraft.run	put Minecraft.isGamePaused	1	replayed	skipped(pending render fix)
+Minecraft.run	put Minecraft.isGamePaused	1	replayed	replayed
 Minecraft.run	put Minecraft.prevFrameTime	1	skipped(read only by the F3 frame-time chart)	skipped(read only by the F3 frame-time chart)
 Minecraft.run	put Minecraft.running	1	skipped(set once before the loop; the driver owns the loop)	skipped(set once before the loop; the render driver owns the loop)
 Minecraft.run	put Minecraft.theWorld	2	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
-Minecraft.run	put Minecraft.ticksRan	1	replayed	skipped(pending render fix)
+Minecraft.run	put Minecraft.ticksRan	1	replayed	replayed
 Minecraft.run	put RenderBlocks.fancyGrass	1	replayed	replayed
 Minecraft.run	put Timer.renderPartialTicks	1	reimplemented(tools/harness/clientstep/driver/ClientstepMain.java: exactly one tick per frame at partial tick 0, the Timer result for 50 ms frames)	reimplemented(tools/harness/render/common/RenderDriver.java: scene ticks and partial ticks come from the scene)
-Minecraft.run	put WorldRenderer.chunksUpdated	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(pending render fix)
-Minecraft.runTick	ChunkProviderLoadOrGenerate.setCurrentChunkOver(II)V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.run	put WorldRenderer.chunksUpdated	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)
+Minecraft.runTick	ChunkProviderLoadOrGenerate.setCurrentChunkOver(II)V	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	EffectRenderer.updateEffects()V	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	EntityPlayerSP.dropCurrentItem()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	EntityPlayerSP.handleKeyPress(IZ)V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	EntityPlayerSP.isPlayerSleeping()Z	2	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	EntityRenderer.getMouseOver(F)V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	EntityPlayerSP.isPlayerSleeping()Z	2	replayed(via Minecraft.runTick()V)	replayed
+Minecraft.runTick	EntityRenderer.getMouseOver(F)V	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	EntityRenderer.updateRenderer()V	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	GameSettings.setOptionValue(LEnumOptions;I)V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	GuiChat.<init>()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	GuiIngame.updateTick()V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	GuiIngame.updateTick()V	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	GuiInventory.<init>(LEntityPlayer;)V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	GuiParticle.func_25088_a()V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	GuiParticle.func_25088_a()V	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	GuiScreen.handleInput()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	GuiScreen.handleKeyboardInput()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	GuiScreen.handleMouseInput()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	GuiScreen.updateScreen()V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	GuiSleepMP.<init>()V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	GuiScreen.updateScreen()V	1	replayed(via Minecraft.runTick()V)	replayed
+Minecraft.runTick	GuiSleepMP.<init>()V	1	replayed(via Minecraft.runTick()V)	skipped(multiplayer only: the branch needs theWorld.multiplayerWorld, which no render world sets)
 Minecraft.runTick	InventoryPlayer.changeCurrentItem(I)V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	MathHelper.floor_double(D)I	3	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	MathHelper.floor_float(F)I	2	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	MathHelper.floor_double(D)I	3	replayed(via Minecraft.runTick()V)	replayed
+Minecraft.runTick	MathHelper.floor_float(F)I	2	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	Minecraft.clickMiddleMouseButton()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	Minecraft.clickMouse(I)V	4	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	Minecraft.displayGuiScreen(LGuiScreen;)V	5	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	Minecraft.displayGuiScreen(LGuiScreen;)V	5	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	Minecraft.displayInGameMenu()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	Minecraft.forceReload()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	Minecraft.func_28001_B()V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	Minecraft.func_28001_B()V	1	replayed(via Minecraft.runTick()V)	skipped(the ThreadCheckHasPaid network check at ticksRan 6000; a render scene runs at most 240 ticks)
 Minecraft.runTick	Minecraft.func_6254_a(IZ)V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	Minecraft.isMultiplayerWorld()Z	2	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	Minecraft.isMultiplayerWorld()Z	2	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	Minecraft.setIngameFocus()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	Minecraft.toggleFullscreen()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	PlayerController.updateController()V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	RenderEngine.getTexture(Ljava/lang/String;)I	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	PlayerController.updateController()V	1	replayed(via Minecraft.runTick()V)	replayed
+Minecraft.runTick	RenderEngine.getTexture(Ljava/lang/String;)I	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	RenderEngine.updateDynamicTextures()V	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	RenderGlobal.updateClouds()V	1	replayed(via Minecraft.runTick()V)	replayed
-Minecraft.runTick	StatFileWriter.func_27178_d()V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	World.getIChunkProvider()LIChunkProvider;	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	World.joinEntityInSurroundings(LEntity;)V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	World.randomDisplayUpdates(III)V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	World.setAllowedMobSpawns(ZZ)V	1	replayed(via Minecraft.runTick()V)	reimplemented(tools/harness/render/mapped/MappedRenderGame.java: advanceTick passes false, false so scenes spawn no mobs)
+Minecraft.runTick	StatFileWriter.func_27178_d()V	1	replayed(via Minecraft.runTick()V)	skipped(stats file and stats server sync only, StatFileWriter:194-200; the render stat writer has neither and nothing drawn reads it)
+Minecraft.runTick	World.getIChunkProvider()LIChunkProvider;	1	replayed(via Minecraft.runTick()V)	replayed
+Minecraft.runTick	World.joinEntityInSurroundings(LEntity;)V	1	replayed(via Minecraft.runTick()V)	skipped(the render camera player is held outside the entity list so the world cannot move it; F3 entity counts are one lower, docs/RENDER_ORACLE.md)
+Minecraft.runTick	World.randomDisplayUpdates(III)V	1	replayed(via Minecraft.runTick()V)	replayed
+Minecraft.runTick	World.setAllowedMobSpawns(ZZ)V	1	replayed(via Minecraft.runTick()V)	reimplemented(tools/harness/render/common/RenderRunLoop.java: sequence ticks pass false, false so scenes spawn no mobs)
 Minecraft.runTick	World.tick()V	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	World.updateEntities()V	1	replayed(via Minecraft.runTick()V)	replayed
-Minecraft.runTick	java/lang/System.currentTimeMillis()J	2	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	java/lang/System.currentTimeMillis()J	2	replayed(via Minecraft.runTick()V)	reimplemented(tools/harness/render/common/RenderClock.java: every game clock call reads the virtual clock)
 Minecraft.runTick	org/lwjgl/input/Keyboard.getEventKey()I	13	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	org/lwjgl/input/Keyboard.getEventKeyState()Z	2	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	org/lwjgl/input/Keyboard.isKeyDown(I)Z	3	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
@@ -181,19 +181,19 @@ Minecraft.runTick	org/lwjgl/input/Mouse.getEventButtonState()Z	4	replayed(via Mi
 Minecraft.runTick	org/lwjgl/input/Mouse.getEventDWheel()I	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	org/lwjgl/input/Mouse.isButtonDown(I)Z	3	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	org/lwjgl/input/Mouse.next()Z	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	org/lwjgl/opengl/GL11.glBindTexture(II)V	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	org/lwjgl/opengl/GL11.glBindTexture(II)V	1	replayed(via Minecraft.runTick()V)	replayed
 Minecraft.runTick	put GameSettings.field_22272_F	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	put GameSettings.hideGUI	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	put GameSettings.showDebugInfo	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	put GameSettings.smoothCamera	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	put GameSettings.thirdPersonView	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	put InventoryPlayer.currentItem	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	put Minecraft.joinPlayerCounter	2	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	put Minecraft.joinPlayerCounter	2	replayed(via Minecraft.runTick()V)	skipped(the render camera player is held outside the entity list so the world cannot move it; F3 entity counts are one lower, docs/RENDER_ORACLE.md)
 Minecraft.runTick	put Minecraft.leftClickCounter	2	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
 Minecraft.runTick	put Minecraft.mouseTicksRan	5	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)
-Minecraft.runTick	put Minecraft.systemTime	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	put World.difficultySetting	2	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
-Minecraft.runTick	put World.field_27172_i	1	replayed(via Minecraft.runTick()V)	skipped(pending render fix)
+Minecraft.runTick	put Minecraft.systemTime	1	replayed(via Minecraft.runTick()V)	replayed
+Minecraft.runTick	put World.difficultySetting	2	replayed(via Minecraft.runTick()V)	replayed
+Minecraft.runTick	put World.field_27172_i	1	replayed(via Minecraft.runTick()V)	replayed
 boundary	Minecraft.displayUnexpectedThrowable/1	1	skipped(crash path: a crash report fails the run)	-
 boundary	RenderEngine.getTexture/1	1	reimplemented(tools/harness/clientstep/driver/ClientstepBoundaries.java: texture ids are 0; GL texture names feed no simulation state)	-
 boundary	RenderEngine.allocateAndSetupTexture/1	1	reimplemented(tools/harness/clientstep/driver/ClientstepBoundaries.java: texture ids are 0; GL texture names feed no simulation state)	-

@@ -11,7 +11,7 @@ gui-scale 2
 time 3000
 weather clear
 partial-ticks 0.0
-ticks 20
+ticks 200
 health 20
 air 300
 probe-before home

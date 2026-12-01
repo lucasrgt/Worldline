@@ -118,7 +118,7 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
 | `tools/harness/render/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
 | `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo) and ASM `RenderRewriter` |
-| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderProbe`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
+| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderProbe`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
 | `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate` |
@@ -145,7 +145,7 @@ sequence).
 | `anaglyph` / `advanced-opengl` | `0\|1` for 3D anaglyph and `ARBOcclusionQuery` culling in `RenderGlobal` |
 | `limit-framerate` / `smooth-camera` | `0\|1\|2` framerate cap and `0\|1` smooth camera flag |
 | `third-person` | `0\|1` F5 third-person camera (adds player to `world.loadedEntityList`) |
-| `time` / `weather` / `partial-ticks` / `ticks` | World time, `clear\|rain\|thunder`, frame partial tick, and visual warmup ticks |
+| `time` / `weather` / `partial-ticks` / `ticks` | World time, `clear\|rain\|thunder`, frame partial tick, and settle ticks (default 200, see Run loop) |
 | `screen` | Any of the 27 reachable screens (`none`, `main-menu`, `options`, `video-settings`, `controls`, `texture-packs`, `select-world`, `create-world`, `rename-world`, `delete-world`, `multiplayer`, `connecting`, `connect-failed`, `download-terrain`, `conflict-warning`, `error-oom`, `pause`, `inventory`, `crafting`, `furnace`, `chest`, `dispenser`, `edit-sign`, `chat`, `sleep`, `achievements`, `stats`, `death`) |
 | `mouse-gui` | `scaledX scaledY` cursor position for hover highlights and tooltips |
 | `texture-pack` | `none`, `procedural`, or `procedural-available` |
@@ -165,7 +165,7 @@ sequence).
 
 | Directive | Arguments / meaning |
 | --- | --- |
-| `sequence` | `ticks=<N> [step=<S>] [partials=<p0,p1,...>]` — steps `N` consecutive deterministic game ticks (`tick 0..N-1`) with fixed camera and captures every `partial` on ticks where `tick % step == 0`. Each tick advances `RenderClock` by 50 ms and executes `updateDynamicTextures`, `updateRenderer`, `updateClouds`, `world.updateEntities`, camera hurt-timer decay, `world.tick` (with mob spawning off), `effectRenderer.updateEffects`, and deterministic dirty-chunk drainage before rendering `partials` (testing both tick-to-tick simulation and sub-tick interpolation). |
+| `sequence` | `ticks=<N> [step=<S>] [partials=<p0,p1,...>]` — steps `N` consecutive deterministic game ticks (`tick 0..N-1`) with fixed camera and captures every `partial` on ticks where `tick % step == 0`. Each tick advances `RenderClock` by 50 ms, runs the sequence tick of Run loop (mob spawning off) and drains light and dirty chunks before rendering `partials` (testing both tick-to-tick simulation and sub-tick interpolation). |
 | `player-in-world` | `0` or `1` — registers the fixed camera `EntityPlayerSP` in `world.playerEntities` (without adding it to `loadedEntityList`) so mobs (`EntityCreeper`, `EntityGhast`, `EntitySlime`, `EntityWolf`) detect the player organically while the camera stays fixed. |
 | `other-player` | `username x y z yaw [held=<itemId>]` — spawns a deterministic local-skin `EntityOtherPlayerMP` (`skinUrl=null`, `/mob/char.png`) tracked by index after `mob` directives. |
 | `event` | `<tick> <action> [args...]` — triggers an authentic Beta 1.7.3 gameplay action at the start of `<tick>` before advancing that tick: `walk <idx> <tx> <ty> <tz>` (`world.getEntityPathToXYZ`), `walk-direct <idx> <tx> <ty> <tz>` (direct `PathEntity`), `target <idx> <camera\|idx\|none>`, `look-interest <idx> <camera\|idx> [ticks]`, `hold-slot <slot>`, `damage <idx> <amount> [attacker]`, `camera-hurt <yaw>`, `heal <idx> <amount>`, `shear <idx>` (`EntitySheep.interact` with shears), `move-player <idx> <x> <y> <z> <yaw> <steps>` (`setPositionAndRotation2`), `swing <idx>` (`EntityPlayer.swingItem`), `slime-hop <idx> [delay]`. |
@@ -195,7 +195,7 @@ OP...` runs a probe op at the start of that tick. Every op first writes `probe <
 | `threads` | Runs the threads the last actions started (`RenderDeferred`, below) |
 | `set TARGET Owner.field VALUE` / `get TARGET Owner.field` | Writes or reads one field of `mc`, `player`, `settings`, `controller`, `ingame`, `renderer`, `global` or `mouse` |
 | `partial-time` | Calls `PlayerController.setPartialTime(partial)` before every frame, as `Minecraft.run` does |
-| `vignette N` | `GuiIngame.renderVignette` `N` times with the player's brightness (each call moves `prevVignetteBrightness` 1%, as one frame does) |
+| `vignette N` | `GuiIngame.renderVignette` `N` times with the player's brightness (each call moves `prevVignetteBrightness` 1%, as one frame does) and the value after them; the frame itself shows the settled vignette (Run loop) |
 | `chat-age N` | Every HUD chat line aged `N` ticks |
 | `fish X Y Z` | `new EntityFish(world, player)` moved to `X Y Z` and joined to the world |
 | `sound-boundary` | `SoundManager.loadSoundSettings` (volumes must be 0, so no library loads), then the manager is marked loaded with a `SoundSystem` subclass that is never constructed and ignores `stop`/`setVolume`: the volume sliders run unchanged |
@@ -226,6 +226,69 @@ refused at once, so no packet leaves the machine.
 
 F3: `RenderRewriter` turns `Runtime.maxMemory`, `totalMemory` and `freeMemory` into fixed
 `RenderClock` values (1024, 512 and 384 MB); only the F3 overlay reads them.
+
+## Run loop
+
+Both twins replay the vanilla client loop through `common/RenderRunLoop.java`. It reaches the game
+through RetroMCP names (`RenderNames`), so the official and the recompiled twin run the same code.
+`quality/run-loop-census.tsv` gives every call of `Minecraft.run` and `Minecraft.runTick` its
+render status. Line numbers below are RetroMCP `Minecraft.java` lines.
+
+- **Frame** (every prepare, still and sequence frame; `run:507-598`): the bounding-box and vector
+  pools, `RenderBlocks.fancyGrass`, `GL_TEXTURE_2D`, one `World.updatingLighting`, the
+  third-person reset inside an opaque block, `PlayerController.setPartialTime`,
+  `updateCameraAndRender`, the F3 chart (tick time 0), `GuiAchievement.updateAchievementWindow`,
+  the F2 poll and `isGamePaused`.
+- **Settle tick** (`ticks`, default 200, before a still frame and before sequence tick 0): the
+  client half of `runTick`: `getMouseOver`, `setCurrentChunkOver`, `updateController`, the terrain
+  bind and `updateDynamicTextures`, the difficulty, `updateRenderer` (fog and held item),
+  `updateClouds`, the tutorial toast, `randomDisplayUpdates` around the camera and
+  `updateEffects`. The world does not tick, and the HUD counters, chat ages and the open screen
+  stay as the scene writes them.
+- **Sequence tick**: all of `runTick` except input and the player join: `GuiIngame.updateTick`,
+  the death and sleep screen checks, `updateScreen`, the lightning flash countdown,
+  `updateEntities`, `World.tick` with mob spawning off, `randomDisplayUpdates` and
+  `updateEffects`, each skipped while `isGamePaused` as in vanilla.
+
+What a still frame shows is the settled client:
+
+- **Fog.** `EntityRenderer.updateRenderer` moves `fogColor1` 10% per tick from 0. It reaches its
+  float fixed point within 144 ticks for every light level and render distance; the former 40
+  ticks left the fog and clear colour about 1.5% dark.
+- **Vignette.** `GuiIngame.renderVignette:294` moves `prevVignetteBrightness` 1% per frame from 1.0.
+  The settle replays that call frame by frame until the float stops changing (at most about 9,900
+  frames), under the conditions `updateCameraAndRender:393` draws the overlay, inside a 1-pixel
+  scissor that the frame then clears. Before, one frame left it at about 0.99: a near-full vignette
+  in every fancy-graphics scene.
+- **Ambient particles.** `runTick:1156` calls `World.randomDisplayUpdates` around the player every
+  tick: torch smoke and flames, portal, lava, fire, redstone dust and spawner particles. They live
+  at most 80 ticks, so 200 ticks reach their steady population. Its block `Random` is the World
+  role's first site (`RenderRandom`).
+- **Tutorial toast.** A fresh profile has not opened the inventory, so
+  `EntityPlayerSP.onLivingUpdate:35-36` queues the "Taking Inventory" hint every tick and
+  `updateAchievementWindow` draws it at the top right of every frame, over screens too; an
+  information toast never times out. The camera player is held outside the entity list, so the
+  twins run those two lines in its place. `startGame:248` sets the key formatter, so the hint reads
+  `Press 'E' to open your inventory.` `achievement-toast` unlocks the achievement and its parents
+  first (`EntityPlayerSP.addStat` needs the parent), and `screen achievements` unlocks Taking
+  Inventory, so those scenes show no hint.
+- **Light before chunks.** Each vanilla frame runs the queued light updates (`run:541`) before it
+  builds chunks, and building a chunk can load a neighbour whose light is then queued. The twins
+  drain the light, then every dirty renderer, and repeat until no light update is left. Before,
+  chunks loaded during the drain were meshed with their light still queued.
+- **Chunk centre.** `changeWorld:1304-1309` and `runTick:941-948` centre
+  `ChunkProviderLoadOrGenerate` on the player. Beyond 15 chunks from that centre `provideChunk`
+  returns the blank chunk, so a scene far from the origin needs it before the preload.
+
+Not replayed:
+
+- input (`handleInput`, key and mouse events); probes call the screens directly;
+- the player join (`joinEntityInSurroundings` every 30 ticks): the camera is a held observer, so
+  mobs only see it with `player-in-world 1`, and F3 `E:` and `T: All:` are one lower than in
+  vanilla;
+- the once-a-second fps text (`mc.debug`): it counts frames per wall-clock second and render
+  scenes have no frame rate, so F3 line 1 reads `Minecraft Beta 1.7.3 ()`;
+- the stats sync, the paid-copy check thread at tick 6000 and the multiplayer `GuiSleepMP`.
 
 ## GUI flows and probe scenes
 
@@ -269,13 +332,13 @@ Settings, overlay, renderer and file scenes:
 | `flow-options-controls` | `3959d7eb6cd44427b582fa68c2fdacceeb949a0d0dc09bbb3e84d9bdc1af56b4` |
 | `flow-multiplayer-connect` | `3d7abaa274a1abd24c9c7ada00d5a315a0de53fdc2df38b78a4c7a390cb8dc47` |
 | `flow-world-create-play` | `60ccdfc24862b0ad9d6c585913a1ced5f56a62dbfc53be408363edd09f0bd73f` |
-| `opt-ao-night-on` / `-off` / `-fast` | `396d6785…` / `4130ea26…` / `d54448c1…` |
-| `opt-fast-run-loop` | `5cc90ae375b9fe3e36a349041507ef1261fce40931d2a8b25e56555ed72f503c` |
-| `hud-debug-f3` | `346bf5bf90c9f9072c1194cfe193f70dc7feed590a7ca6e45ddd5412ffd751e0` |
-| `hud-achievement-in` / `-out` | `2d1de7fb…` / `94dbd733…` |
-| `anim-block-break` (sequence) | `53da6233b798f5c7ce45944e8fc9bce2f96a5565459233c1b4b40288747e755e` |
-| `anim-first-person-swing` (sequence) | `250eb5bcf4d0211fd6580c50ea73dead30699f9c1a05a4ec3fc840a53e9e650a` |
-| `anim-portal-fx` (sequence) | `d31fec4045375b0f5484152efa129154ed7dac9bde54ecc6d58126734b93295f` |
+| `opt-ao-night-on` / `-off` / `-fast` | `366e7390…` / `7466d2a0…` / `fd610602…` |
+| `opt-fast-run-loop` | `f1c1d2c4597d6ce1d2a6c268b69091e6744fbcae8e0b4c02c013c9fcd8dd7936` |
+| `hud-debug-f3` | `4f82b5d88fb4781398ef97af45b4654cd4d53c895a8ab92b9b93aba5ecada304` |
+| `hud-achievement-in` / `-out` | `4362d6ed…` / `58b8c9ff…` |
+| `anim-block-break` (sequence) | `be64c5100daf1ff2f3c2ef504dc8a99890e0ef9777c0de5f9a0ee0cd4fa01a6c` |
+| `anim-first-person-swing` (sequence) | `e59b8c52979be086ee4c2ec934a07cd008a7e2a7d30053ac35b6301a8894f983` |
+| `anim-portal-fx` (sequence) | `f0567cf1c0541c61983a7786711f8a4eac34b603b08ffd7ab973b7b17eaa67db` |
 
 `options.txt` after the general flow's Done: 383 bytes,
 `97dc3ed6f79095af115d6add921dcaa15e3cb395d8b9bb7a4b12b201f926de65`; after the key rebinding:
@@ -449,39 +512,41 @@ vignette draw in `GuiIngame.renderVignette`):
 
 | Ablation pair | `MeanMax` (0..255) | `HistL1` (0..1) | `HistEMD` (bins) | `LumaL1` (0..255) | `LumaL2` (0..255) | `LumaMax` (0..255) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `vignette-off (day)` | `42.275` | `0.4260` | `2.5556` | `32.161` | `45.182` | `150` |
-| `vignette-off (cave)` | `8.762` | `0.2497` | `0.5487` | `8.693` | `11.388` | `36` |
-| `ao-off (cave+slabs)` | `2.115` | `0.0446` | `0.1496` | `3.021` | `4.733` | `28` |
-| `fog-off (day)` | `41.930` | `0.3633` | `2.6224` | `38.795` | `58.410` | `144` |
-| `fog-off (nether)` | `10.056` | `0.1799` | `0.8121` | `5.043` | `9.823` | `49` |
-| `fog-off (underwater)` | `5.054` | `0.5743` | `0.7766` | `5.142` | `10.358` | `43` |
-| `fog-off (lava)` | `53.110` | `0.4924` | `3.3289` | `18.684` | `24.882` | `105` |
-| `fancy-vs-fast (day)` | `42.700` | `0.4502` | `2.5682` | `32.361` | `46.416` | `174` |
-| `fancy-vs-fast (sky)` | `1.094` | `0.0519` | `0.1443` | `2.608` | `7.937` | `88` |
-| `fancy-vs-fast (cave)` | `11.263` | `0.2866` | `0.6979` | `11.330` | `13.603` | `41` |
-| `anaglyph-on (day)` | `15.331` | `0.1553` | `0.9923` | `2.163` | `5.122` | `41` |
-| `texpack-swap (day)` | `5.406` | `0.0845` | `0.3421` | `5.835` | `15.311` | `103` |
-| `texpack-swap (blocks)` | `13.406` | `0.2536` | `0.8354` | `18.470` | `23.225` | `71` |
-| `rd-normal-vs-tiny` | `35.999` | `0.2917` | `2.2692` | `34.396` | `49.369` | `135` |
+| `vignette-off (day)` | `0.000` | `0.0000` | `0.0000` | `0.000` | `0.000` | `0` |
+| `vignette-off (cave)` | `5.914` | `0.1716` | `0.3619` | `5.856` | `7.944` | `26` |
+| `ao-off (cave+slabs)` | `2.157` | `0.0356` | `0.1359` | `3.134` | `4.845` | `27` |
+| `fog-off (day)` | `50.042` | `0.5421` | `3.1905` | `46.491` | `66.872` | `146` |
+| `fog-off (nether)` | `15.723` | `0.2218` | `1.1555` | `9.953` | `19.843` | `87` |
+| `fog-off (underwater)` | `5.413` | `0.5800` | `0.7517` | `4.415` | `9.645` | `46` |
+| `fog-off (lava)` | `63.266` | `0.6728` | `3.9931` | `21.632` | `30.477` | `104` |
+| `fancy-vs-fast (day)` | `0.616` | `0.0379` | `0.0770` | `1.450` | `3.724` | `22` |
+| `fancy-vs-fast (sky)` | `0.541` | `0.0530` | `0.1496` | `2.938` | `8.892` | `95` |
+| `fancy-vs-fast (cave)` | `8.335` | `0.2059` | `0.5092` | `8.448` | `10.461` | `31` |
+| `anaglyph-on (day)` | `18.531` | `0.6032` | `1.1095` | `3.021` | `7.715` | `65` |
+| `texpack-swap (day)` | `8.379` | `0.1097` | `0.5312` | `8.788` | `23.875` | `127` |
+| `texpack-swap (blocks)` | `13.521` | `0.2538` | `0.8426` | `18.479` | `23.226` | `71` |
+| `rd-normal-vs-tiny` | `47.281` | `0.7661` | `3.0885` | `45.292` | `64.038` | `149` |
 
-The `fancy-vs-fast` rows were measured before the twins applied `RenderBlocks.fancyGrass` per frame
-(see Limitations), with the grass side overlay still drawn in fast graphics; a new `calibrate`
-run against the corrected frames would give different values for them.
+Measured against the settled frames (Run loop). In daylight the settled vignette is gone
+(`prevVignetteBrightness` reaches 0 at full brightness), so `vignette-off (day)` shows no change and
+the cave row is the vignette check. `fancy-vs-fast (day)` is now small: fast graphics draws no grass
+side overlay, and the day scene shows no vignette in either mode.
 
 ### Calibrated Lazuli (Vulkan) acceptance thresholds
 
 To tolerate sub-LSB GPU rasterization and triangle-edge rounding while catching every ablated
-defect above (smallest defect: `ao-off` and `fancy-vs-fast (sky)`), compare a Vulkan frame against
-frozen `render-evidence 1` using **all six** gates concurrently:
+defect above (smallest: `fancy-vs-fast (sky)` and `fancy-vs-fast (day)`), compare a Vulkan frame
+against frozen `render-evidence 1` using **all six** gates concurrently:
 
 | Profile | `MeanMax` | `HistL1` | `HistEMD` | `LumaL1` | `LumaL2` | `LumaMax` |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 3D world / entity / block scenes | `<= 0.50` | `<= 0.025` | `<= 0.06` | `<= 1.25` | `<= 2.50` | `<= 12` |
 | 2D menu / GUI screens (`world none`) | `<= 0.25` | `<= 0.015` | `<= 0.03` | `<= 0.50` | `<= 1.00` | `<= 4` |
 
-Every single one of the 14 deliberate-removal ablations fails all six 3D thresholds simultaneously
-with a `1.7x` to `100x` margin (missing vignette fails by `8.6x–84x`, missing fog by `4.1x–106x`,
-missing AO by `1.8x–4.2x`, fast vs fancy clouds by `2.1x–7.3x`).
+Each of the 13 ablations that changes the frame fails all six 3D thresholds at once, by `1.08x`
+to `127x` (missing vignette in the cave by `2.2x–12x`, missing fog by `3.5x–127x`, missing AO by
+`1.4x–4.3x`, fast instead of fancy graphics by `1.08x–17x`). `vignette-off (day)` changes nothing
+(above).
 
 ## JaCoCo 0.8.12 render & GUI coverage (before vs after)
 
@@ -523,51 +588,51 @@ class ID matches without mismatch):
 
 ## Scene suite and frozen digests (67 scenes)
 
-All 19 original baseline hashes remain unchanged; all 48 added scenes match 4/4 across twins.
+Every scene was refrozen with the settled run loop (Run loop) and matches 4/4 across twins.
 
 | Scene | Category | Non-black px | Frozen `rgba_sha256` |
 | --- | --- | ---: | --- |
-| `terrain-day-fancy` | Terrain (baseline) | `407688` | `4b1b16a666878698ee06a3e88b718ac751d3bfaccc9f205c673c9e47b85461ed` |
-| `terrain-day-fast` | Terrain (baseline) | `407688` | `5cc90ae375b9fe3e36a349041507ef1261fce40931d2a8b25e56555ed72f503c` |
-| `terrain-night` | Terrain (baseline) | `407688` | `9e5e5e3a0419353d9bc76cfa8ac7de453967368537fa8d38eb6ca3ad836e63db` |
-| `terrain-rain` | Terrain (baseline) | `407688` | `f7f11497137a6ea5a72d453379f6aeb7761c37bce86ebf485898c1d61be7b899` |
-| `terrain-underwater` | Terrain (baseline) | `407200` | `3039d592b72c38cabd402bff4600544228dca3a218103e6e86f7a2d0e67d3c37` |
-| `terrain-nether` | Terrain (baseline) | `407688` | `a57b3a8a629b3be5e8738a4abf5940eb8a0720abf2aa8dc5725c65bbf235564c` |
-| `blocks-showcase` | Blocks (baseline) | `409379` | `a3f6644af9e26f0c094b3eadbd5e5ee70757e4e05fe2c21b9c0e4126b725e60b` |
-| `entities-passive` | Entities (baseline) | `409825` | `422824c3ab2cbf0090540e1f183f12e730d6c2d60f7d8f922e46e4961c436daf` |
-| `entities-hostile` | Entities (baseline) | `409783` | `5e567c91c8e418926b562335cc9d9677886700c0dad238c98db7f084b3426f91` |
-| `entities-objects` | Entities (baseline) | `409880` | `65cf3be1197f4d7fe3ddb9215c425d44d16704844e1d80f18241864817b08ce4` |
-| `hud-gameplay` | HUD (baseline) | `406136` | `0f67cec234caa19c25f908868122412f93ea68061b9e6167dcaeb1f2be99ab2c` |
+| `terrain-day-fancy` | Terrain (baseline) | `406208` | `9244e8819611e9dac0486f618bdfeaa840dda8c73716b7d2f1d4c88318c05108` |
+| `terrain-day-fast` | Terrain (baseline) | `406208` | `f1c1d2c4597d6ce1d2a6c268b69091e6744fbcae8e0b4c02c013c9fcd8dd7936` |
+| `terrain-night` | Terrain (baseline) | `406208` | `5368e112797fc20e2f14448826b00307637428f64bbb7b17b1ac279528286dd0` |
+| `terrain-rain` | Terrain (baseline) | `406208` | `cf93e5737ec76233440917e12d77949c2b2d13b34f9c421f1bf9f1454bfb7e33` |
+| `terrain-underwater` | Terrain (baseline) | `405720` | `7e2a6441a0ba0d9accec425edf703ee69312bc56c6b9068813d12782a36e4730` |
+| `terrain-nether` | Terrain (baseline) | `406208` | `22e57e0fe2ea05af01f070c563d410f342c51c675cae90bfa7087f579e7626bb` |
+| `blocks-showcase` | Blocks (baseline) | `407857` | `79c4935844b6ef19015c22d95df241f929eda5d0a1aeb8d6112b363021bdc11f` |
+| `entities-passive` | Entities (baseline) | `408345` | `f92ea0f9964dfe6b4c0ef070c9ab575da20e6a05ad21b35e71b7c49075251211` |
+| `entities-hostile` | Entities (baseline) | `408303` | `ed7d6e101a3f99adb3499aa552789af813e1ca54ba12a83cf613261c871ec86d` |
+| `entities-objects` | Entities (baseline) | `408400` | `61a12c55f2a2af82ca41d94c377c253a243c017994bb8a7b34bfd26ba9af2e50` |
+| `hud-gameplay` | HUD (baseline) | `404656` | `7707ffa8970aa925b364cd721c963c6614dc46183153bab40337d9d2fe8023ff` |
 | `gui-main-menu` | GUI (baseline) | `402832` | `ea818198a1cfc1fc5e5e128ce6cd46dbaec6e8b36fb05fa84deaf34b552b19fe` |
 | `gui-options` | GUI (baseline) | `397704` | `40d19901aa835d0d669807e076985528423a19b8eac017a788dc190285c4005a` |
-| `gui-pause` | GUI (baseline) | `402832` | `160af3d95ef7d43cefbd79a918a32c1782e24e8d4094459924c881935e796e0d` |
-| `gui-inventory` | GUI (baseline) | `398780` | `c911618d27a42959ef18f482aee0cd4ec2f94c4f81e729121781da3e0b16fc69` |
-| `gui-crafting` | GUI (baseline) | `407240` | `0776b3e3955f5c9dccbb49ca5fe8ee2e9a1a41b947c0e7ab8ca5e14a4ba58b95` |
-| `gui-furnace` | GUI (baseline) | `407240` | `f2ad4a5317fa679ca019da3bd7a3bdfb529c899d057c4ca7a099d45155455a5c` |
-| `gui-chest` | GUI (baseline) | `407004` | `2557acea0416ed01a4711cd9a2c1936ab2c2ba255ea09240b2dc665129fa7605` |
-| `gui-death` | GUI (baseline) | `406432` | `52db77a1aa0590e24604529808ff7f5e6f7c2f1fc24324770f3e2448216f97a0` |
-| `opt-rd-far` | Options (`renderDistance=0`) | `407688` | `43fbbc1958a02636e206f32c8dcea46ab8aee3a116ace4dc78956ab55ec52de7` |
-| `opt-rd-short` | Options (`renderDistance=2`) | `407688` | `08a6e6c2ad6b5cb6c45c8e2dc11a64a33c6895421525c8db920a74e4fc53a878` |
-| `opt-rd-tiny` | Options (`renderDistance=3`) | `407688` | `7294bc4c5a0fa61d54f52bc0c270637e4f4de1740b5ec438a773a799d4688a3e` |
-| `opt-anaglyph` | Options (`anaglyph=true`) | `407688` | `5e25b0b8b472b22a1d2f1c5956dcbe7ed28ef8c5e5b5b734d1e43a4503599bfc` |
-| `opt-advanced-opengl` | Options (`advancedOpengl=true`, lossless occlusion) | `407688` | `4b1b16a666878698ee06a3e88b718ac751d3bfaccc9f205c673c9e47b85461ed` |
-| `opt-view-bobbing` | Options (`viewBobbing=true`) | `407688` | `f83bd53ea3fa3173d80428d27b9e407f63ad0f6156163722c36196b190bf3424` |
-| `opt-sky-clouds-fancy` | Options (sky dome + 3D clouds) | `409920` | `043d0f86e481d06456025b6cfecf7b509a2b4ce1cc2279730d1d373a9a40e556` |
-| `opt-sky-clouds-fast` | Options (sky dome + 2D clouds) | `409920` | `b3b98a1b44fffe1ad6406178f4f410c7b0e401a6576bb8840b3bd51717a3e31e` |
-| `opt-cave-ao-on` | Options (cave + slabs + low health, fancy + AO on) | `407616` | `b7b94d9f0c7ff7ca5fa549949cd6fd4652a7b9ceaff2c4723a6ad648a9976d53` |
-| `opt-cave-ao-off` | Options (cave + slabs, fancy + AO off) | `407616` | `c16aa3ad26e5747cc6a38e1ec4b9c73060a74393271d9e7179628b42b8603112` |
-| `opt-cave-fast` | Options (cave + slabs, fast, no vignette/AO) | `407616` | `9870f7de2d0d05f4d72ed1acb226cea3eed80d15df12c8548217e0894f1eaff1` |
-| `opt-lava-fog` | Options (submerged lava fog + fire overlay) | `407688` | `583e850847d45d3cf35fec8b7e4356461fd6f46d31042f6b9f9be390ea7c9164` |
-| `view-first-person-arm` | View (first-person Steve arm) | `407688` | `d1c6bccb45c3683d319abaf3e7fc11ff1d9ad4306e331955ea5e0c596cfc5441` |
-| `view-first-person-item` | View (first-person 3D held block) | `407688` | `aabb6c8c6cffd06d4ebdb8d0f574d1b2f1ca4f1b9e82263e75cc080e9436eb0d` |
-| `view-third-person-f5` | View (F5 third-person armored player) | `406756` | `88e622083f9a17ad39b1e3de4ca997005a2cebf70783c852948b6a4352103dca` |
-| `entity-closeup-angles` | Entities (front/side/back angles, chicken wings, spider pose) | `409848` | `df7fb1f3ce44c333a10d3bd1e693ccc486b8e3fcf5147eccf439e5c7447a79eb` |
-| `entity-hurt-effects` | Entities (hurt tilt, `GL_EQUAL` flash, creeper, TNT, lightning, giant) | `409655` | `511389911ece87a87c7cab2ab3f644437ed32f23edb24605beb230b61080e337` |
-| `block-closeup-slabs-stairs` | Blocks (single/double slabs, stairs, wall torches, fences) | `409920` | `e8bf7ef3a6669f71d558ada50f8b87157c25e8f38b6249d49afb75bb6aa48da2` |
-| `block-closeup-doors-beds-rails` | Blocks (wood/iron doors, beds, curved/sloped/powered rails) | `409920` | `fe19fe2fb4fec2a6ca4667688bbdfd1cd5f40053d53768c7637508ebd4c3b88a` |
-| `block-closeup-fluids-fire-portal` | Blocks (flowing water & lava, fire, Nether portal) | `409920` | `6b146ed7147ce3a326573dca1b408dfd91201addce57cbcf01320c5823c08d2d` |
-| `hud-overlays` | HUD (pumpkin blur, portal overlay, low health, chat, record) | `406716` | `7b366c63eb76d3a9f5fc3370e80ba8e22c4c3b7433937dd71d2b0f7fb203a4d2` |
-| `hud-achievement-toast` | HUD (`GuiAchievement` toast, `flyPig`, fully shown) | `406160` | `7a5b9a141821555bdbff69c2792ca0c13cd7a962241e079adfdd34d5f223c82a` |
+| `gui-pause` | GUI (baseline) | `401352` | `d024ed8407dd0bfdef441fe1ab5191cca6c06f931e216e14b4aabd694b480f57` |
+| `gui-inventory` | GUI (baseline) | `398780` | `1c16443af731feb342d94d55c9365d7f5ea5a2bea30fbeda780bb1a5bdf4f82b` |
+| `gui-crafting` | GUI (baseline) | `405760` | `822436785140faa43ffb3e1411c60447096bac13f6fed98f3cd7d5fdfd21bf9f` |
+| `gui-furnace` | GUI (baseline) | `405760` | `1a54837f3eb4b262c6bd55a539c2458fbb0ae568253917592ca96bdab6619f95` |
+| `gui-chest` | GUI (baseline) | `405524` | `236f99f24df7f2b4fd3a953dcbedcb2a33b80283de2a1db6e7f287eae54e4a62` |
+| `gui-death` | GUI (baseline) | `404952` | `fcfdb6f3798a1f27649f9a5f0f97a5e2984c7848646be0a4040ff676fef7465a` |
+| `opt-rd-far` | Options (`renderDistance=0`) | `406208` | `9cde769028c50f923efc3cb5bb7d4d5e03151a87a8ddb7b730399dcf56b56c89` |
+| `opt-rd-short` | Options (`renderDistance=2`) | `406208` | `0f53a32c67abfdba10631b73e8934d68007d155e505bce664a81ccb6f28b420d` |
+| `opt-rd-tiny` | Options (`renderDistance=3`) | `406208` | `d14a051c8133460409f2edb610a80f80932f1bf36c2e203e50c89d7e7c379739` |
+| `opt-anaglyph` | Options (`anaglyph=true`) | `406208` | `e44c3a5d29279ef1b10c1157e06bc9d2e0f6ab72eac2c699daa3baafb62f52d7` |
+| `opt-advanced-opengl` | Options (`advancedOpengl=true`, lossless occlusion) | `406208` | `9244e8819611e9dac0486f618bdfeaa840dda8c73716b7d2f1d4c88318c05108` |
+| `opt-view-bobbing` | Options (`viewBobbing=true`) | `406208` | `7d1fbd41fad39b41ee59603461bab142e66967d42b7f902c9f326ca26784a0c1` |
+| `opt-sky-clouds-fancy` | Options (sky dome + 3D clouds) | `408440` | `9a141bf62ef915c686b6e8de64739f50286d3f9c2c8866db89d001778b017e51` |
+| `opt-sky-clouds-fast` | Options (sky dome + 2D clouds) | `408440` | `653c50831a142cf04ed6fe2599d89a098869c9ba629e0d345445b81be0393344` |
+| `opt-cave-ao-on` | Options (cave + slabs + low health, fancy + AO on) | `406136` | `a69b1e6ae17f6e4d637aec9a72bf6bfce110d9b0b311d1143c577aabcefb0ec2` |
+| `opt-cave-ao-off` | Options (cave + slabs, fancy + AO off) | `406136` | `2c0efba147769ad3f7236abb1f6c708ed46f000b145c64321c499fc1cf03a8cd` |
+| `opt-cave-fast` | Options (cave + slabs, fast, no vignette/AO) | `406136` | `f680b289c0fab887293627b6ebe172d486dfeab36c3f28c244ceca42af49c132` |
+| `opt-lava-fog` | Options (submerged lava fog + fire overlay) | `406208` | `684587a156a6417168a0e718e39e9336e7a1871edba9fd89c712153724107f9a` |
+| `view-first-person-arm` | View (first-person Steve arm) | `406208` | `41729d4acc066f579eca137431770fb91c6805e34299236f49ad6b9da66db27d` |
+| `view-first-person-item` | View (first-person 3D held block) | `406208` | `46f35b20010a706b3d44b757c09a5e6a877487e4a14a4cb2668ba1974cff43a7` |
+| `view-third-person-f5` | View (F5 third-person armored player) | `405276` | `e1f3eaf725e09770a2c6270dee7f781a0408f76e95a2d91fd03c593454da59da` |
+| `entity-closeup-angles` | Entities (front/side/back angles, chicken wings, spider pose) | `408368` | `5d0b56420c109f979eda2726f66e2089a09d6d3727a72835faa344ad7fa7226a` |
+| `entity-hurt-effects` | Entities (hurt tilt, `GL_EQUAL` flash, creeper, TNT, lightning, giant) | `408175` | `58591d62f1129184ead6b780c229ea433f19303fc2f54c92325615d0d6489a8f` |
+| `block-closeup-slabs-stairs` | Blocks (single/double slabs, stairs, wall torches, fences) | `408440` | `12e4ca37f73d92045d66290f4bfb8304bddd7282d8cc927e143619e41ec3f6bc` |
+| `block-closeup-doors-beds-rails` | Blocks (wood/iron doors, beds, curved/sloped/powered rails) | `408440` | `b6daea47fb2f52ab0a61ef3fead817654d3abea15defe9add3f6b9dcda745042` |
+| `block-closeup-fluids-fire-portal` | Blocks (flowing water & lava, fire, Nether portal) | `408213` | `fe51a6e9ef74f86771ed3ab6657efd116ac45f838851a0101f7e47ed5593043e` |
+| `hud-overlays` | HUD (pumpkin blur, portal overlay, low health, chat, record) | `405236` | `affd8212aff58110aa1edcb4c57cca3ba1cfc94ba38aaf0f438442fab6274854` |
+| `hud-achievement-toast` | HUD (`GuiAchievement` toast, `flyPig`, fully shown) | `406160` | `0d73485a382de4aec5264b0bb78964b95031d2f9163e1c1ad06b2bd4ff23fc41` |
 | `gui-video-settings` | GUI (`GuiVideoSettings`) | `397424` | `97b8962239aac3fae29255dc1651ffced474829fcf02f8c93fe944feca2819e4` |
 | `gui-controls` | GUI (`GuiControls`) | `401136` | `3ca9147c6f62054fcb636d934eaffeef4ac285dcb28bd11d1542049adad9b41b` |
 | `gui-texture-packs` | GUI (`GuiTexturePacks` + procedural pack) | `387828` | `6ffb519d9d0a8e840c6bc9106e8c257b66d7d4d830d08fcaac49d12e9834f0f5` |
@@ -581,20 +646,20 @@ All 19 original baseline hashes remain unchanged; all 48 added scenes match 4/4 
 | `gui-download-terrain` | GUI (`GuiDownloadTerrain`) | `409920` | `6a64226efcb338a76233f2e1dea441cb58ac887738f47c39196c8d800493d877` |
 | `gui-conflict-warning` | GUI (`GuiConflictWarning`) | `408176` | `a079fe0316eb8f2f45003553ffdb094bb8b62e61408059a0a84efa5a697b318d` |
 | `gui-error-oom` | GUI (`GuiErrorScreen`) | `409920` | `1e998e9ee46ff3a233722209874da446ec8cac9b70e84f2f3266338773feb9ee` |
-| `gui-chat` | GUI (`GuiChat`) | `407688` | `58022c1e136844242954b82feb4751cfa7aa14cfc2d2d0b4852db7a258d38a69` |
-| `gui-sleep` | GUI (`GuiSleepMP`) | `408176` | `74d93c46184bffabcb6d5112d779c7a195c080075bbab5d80bfb29d912b10e92` |
-| `gui-dispenser` | GUI (`GuiDispenser`) | `407184` | `2b31779e87c177ff6e990c59292174b22b1df837797ffc8ed932b7d37375eee2` |
-| `gui-edit-sign` | GUI (`GuiEditSign`) | `406339` | `2f559ece2990f511c6f88750713fa94211729cc5b8e646d2df2427489b42a077` |
-| `gui-achievements` | GUI (`GuiAchievements` + tooltip) | `403368` | `00d836f2f4d754a177f54a3bed7001ce3c0bcc463b124d75d95cec30695d2847` |
-| `gui-stats-general` | GUI (`GuiStats`, General tab) | `404448` | `4610ff2d2cb463d5141848abdbca3a2705082d927bbdf892fcefb096aeb151ba` |
-| `gui-stats-blocks` | GUI (`GuiStats`, Blocks tab) | `405744` | `ebac39d4efa7d18f505119b73322d93a4664a2aa51e5344a96ecff8c705c3740` |
-| `gui-stats-items` | GUI (`GuiStats`, Items tab) | `405744` | `3a078cd3aa7aa6d35e58984ccbf58cec57de05f37ca421b3e48be1514bf048b2` |
-| `gui-tooltip-inventory` | Tooltip (`GuiInventory` hovering Wooden Planks x64) | `398912` | `25f0bcd6597f37e7e89649143150f4c713cbf85e0f8b9326f9448040b8915605` |
-| `gui-tooltip-chest` | Tooltip (`GuiChest` hovering Cobblestone x64) | `407116` | `dcc6c14f0323a5f4eaa5a914f06148d32fbe54bb1c3da21b7a5a1f602a958d95` |
-| `gui-tooltip-crafting` | Tooltip (`GuiCrafting` hovering Diamond Pickaxe output) | `407256` | `d03914f281a2c06c8bdcb81f7463241d088e2c9c7f426330e9d79a4a69eb56d2` |
-| `pack-terrain-day` | Texture pack (procedural Overworld day) | `407688` | `f8fd173fd0db9563956aa99a7cf30a9151747790af825858778bc7c7c757a5c3` |
-| `pack-blocks-closeup` | Texture pack (procedural slabs/stairs/fences) | `409920` | `4aea2e1ac95823eeb086fd8467b465b8d6565822efb3a49e71bc7f5ae06dd68a` |
-| `pack-cave-ao` | Texture pack (procedural cave + AO + vignette) | `407616` | `563f6746f68722e4b216e4a443d481d858325fdb26f0cb8b9856ff70efb9693c` |
+| `gui-chat` | GUI (`GuiChat`) | `406208` | `1f73dc4214213d2de9042cea060b11ec04c22d6236b5e1821b03eb7414007acb` |
+| `gui-sleep` | GUI (`GuiSleepMP`) | `406696` | `7bd8081b584d80e6d20069e208d8bf11cd196bfdea5874451a36863f36f6e0ca` |
+| `gui-dispenser` | GUI (`GuiDispenser`) | `405704` | `31e4f4e825f952f0e33c8836392e43f6f2bab806eb4eb148afc155a0bd56d2b3` |
+| `gui-edit-sign` | GUI (`GuiEditSign`) | `404859` | `566580da9204bf42622d8183711ba49aeabdbb17bd81e6a228a6b8b2fe49cd63` |
+| `gui-achievements` | GUI (`GuiAchievements` + tooltip) | `403368` | `04a091d22476d2e2f58dcfd26ce8c4b50665faa18998afb31afac233c5ab9c57` |
+| `gui-stats-general` | GUI (`GuiStats`, General tab) | `402968` | `57ef59ff68a1b04dc4da28c27bb28c0425dbca43e315dc0bd6f0ae21ed0fb75e` |
+| `gui-stats-blocks` | GUI (`GuiStats`, Blocks tab) | `404264` | `69c05e6e1b16a49ca881256597c4386fc5f3d59f72b3792ac78908e40bf59d39` |
+| `gui-stats-items` | GUI (`GuiStats`, Items tab) | `404264` | `bfbaf0b703c7d92e21f65ca1e12c7f45da0354a8e236b82ed85e4d5c15002d10` |
+| `gui-tooltip-inventory` | Tooltip (`GuiInventory` hovering Wooden Planks x64) | `398912` | `316da545ec4ed57bdee43d5f318b5b05855475f965bac198bc1356d0a0300f68` |
+| `gui-tooltip-chest` | Tooltip (`GuiChest` hovering Cobblestone x64) | `405636` | `ecd86bae89c4ef1445a5b8829811bb6012b063b98ea5a124c1e0f802847f458c` |
+| `gui-tooltip-crafting` | Tooltip (`GuiCrafting` hovering Diamond Pickaxe output) | `405776` | `a47a18fc6cc138db5c119e3e492e2c2429e1a8cdf4c1b48eb17bf5de9c4d0456` |
+| `pack-terrain-day` | Texture pack (procedural Overworld day) | `406208` | `eefb95e5306918ec835953a036c5e7b0680c61ce15ae18f16a4b194987373568` |
+| `pack-blocks-closeup` | Texture pack (procedural slabs/stairs/fences) | `408440` | `e4227c5b750d276485c423c739aaae4e15f2c5205c5f9a235a41ed6e5738bc55` |
+| `pack-cave-ao` | Texture pack (procedural cave + AO + vignette) | `406136` | `5088c9f87ad28e4ed873a8285c0bdf6fce14d7d2b73ded7f00c1ebc894ba802a` |
 
 ## Animation sequence suite and frozen digests (16 scenes, 640 frames)
 
@@ -604,22 +669,22 @@ total).
 
 | Scene | Frames | Active pairs | Max cell delta | Beta 1.7.3 behavior exercised | Frozen `sequence_sha256` |
 | --- | --- | --- | --- | --- | --- |
-| `anim-chicken-flap` | `40` | `39/39` | `48` | Airborne `EntityChicken` feather-fall glide (`motionY *= 0.6`), rapid wing flap (`destPos -> 1.0`, `field_752_b`), and landing | `d5350f9b50dd3fc2b12bb32f1d1d72ae5f72a9f0025d9f1f4ca68e8a010276c4` |
-| `anim-pig-walk` | `40` | `39/39` | `38` | `EntityPig` quadruped walk cycle (`ModelQuadruped` alternating leg swing via `field_703_S` / `field_704_R`) | `64e494d476cc26e01cf6cfdfabc2c11eb86c4dc1d42fc05c11ef0a697fb1983c` |
-| `anim-cow-walk` | `40` | `39/39` | `122` | `EntityCow` quadruped walk cycle (`ModelCow` / `ModelQuadruped` leg swing in 3/4 profile) | `645548cec2ea7c8067931ee48958d715aabc3ee314dc5df82d389439720e0992` |
-| `anim-sheep-walk-shear` | `40` | `39/39` | `71` | Red-fleeced `EntitySheep` walking (`ModelSheep1` wool overlay + `ModelSheep2` body), sheared via `EntitySheep.interact` at tick 18 into bare body + bouncing wool item drops (see Beta 1.7.3 note below) | `493c674f5a680bad34660f8c09a93b5feb58015567378f5cbc8e04a8fe34e79e` |
-| `anim-wolf-tamed` | `40` | `39/39` | `22` | Tamed sitting `EntityWolf` (`/mob/wolf_tame.png`, red collar): smooth head tilt (`looksWithInterest` -> `getInterestedAngle`) toward raw porkchop and return on slot switch, plus health-driven tail elevation (`health` 6 -> 13 -> 20 via `setTailRotation`) | `99f0065173586bed966907dafd19329a2d257097dc328130ab237a2c400c407d` |
-| `anim-wolf-angry` | `40` | `39/39` | `53` | Angry `EntityWolf` (`/mob/wolf_angry.png`, red eyes, stiff horizontal tail `0.49 * PI`, `wolfTail.rotateAngleY = 0`) chasing and lunging at a target player | `f3828aa9b3b1da7c8cba8b995c7c3da20875ef893a172ddb1f14becfb24cd8f1` |
-| `anim-creeper-fuse` | `40` | `39/39` | `207` | `EntityCreeper` inside 3-block ignition radius (`creeperState = 1`, `timeSinceIgnited` 0..29): body swell (`RenderCreeper.updateCreeperScale`), alternating white `GL_EQUAL` fuse flash (`updateCreeperColorMultiplier`), and tick-30 explosion crater + smoke cloud | `1ebfa3bc6df3e6efa79ecd0ac0602e4d013645c4264b49c04f377ffa787fd654` |
-| `anim-spider-climb` | `40` | `39/39` | `44` | Nighttime `EntitySpider` running into and climbing a vertical sandstone wall (`isOnLadder() == isCollidedHorizontally`, `motionY = 0.2`) with leg skittering and glowing eye pass | `4a9b221bb0df2e7b43aa0488110cabf33e0742f2ed064cb64850910298b0a78e` |
-| `anim-skeleton-walk` | `40` | `39/39` | `19` | `EntitySkeleton` holding its bow walking under a shaded colonnade (prevents daylight burning): `ModelSkeleton` / `ModelZombie` outstretched arms bobbing + alternating leg stride | `0b95cf7e57cc05238b271287fbcf3ca74f72a915cd5b0c48e4577a684601be32` |
-| `anim-zombie-walk` | `40` | `39/39` | `28` | `EntityZombie` walking under a shaded colonnade: `ModelZombie` raised-arm idle wave + alternating leg walk cycle | `e4de5dbf15285b72da286faadeaf163e0f0651943f054097b869ab415b99e460` |
-| `anim-ghast-attack` | `40` | `39/39` | `134` | `EntityGhast` waving all 9 tentacles (`ModelGhast`), switching to open red attack face (`dataWatcher 16 == 1` when `attackCounter > 10`, `/mob/ghast_fire.png`) with `RenderGhast` inflation stretch, firing a live `EntityFireball` at tick 20, and returning to neutral face | `78340e580a571d59c1d34dce2e67f29f455c02e93f51a93c4912496ea4c64993` |
-| `anim-slime-hop` | `40` | `39/39` | `68` | Size-3 `EntitySlime` hopping (`RenderSlime.scaleSlime`), stretching on takeoff (`field_768_a = 1.0`), squishing flat on landing (`field_768_a = -0.5`), and spawning slime landing particles | `c10a1663b3e7a104c18d4778f7a656ad4f87500b41ed4b019c853cfc5befdebe` |
-| `anim-squid-swim` | `40` | `39/39` | `41` | Submerged `EntitySquid` swimming inside a lit underwater basin: full tentacle splay/close cycle (`field_21085_g` / `field_21083_i`) plus body pitch and yaw rotation (`RenderSquid`) | `fe961df2e6cd821b3b91b4497cbdba3bdc3bd4e25ee670c905471c5e96dcafdb` |
-| `anim-player-walk-swing` | `40` | `39/39` | `99` | Third-person `EntityOtherPlayerMP` (local `/mob/char.png` holding Diamond Sword) walking via `setPositionAndRotation2` while triggering three 8-tick right-arm sword swings (`swingItem`, `ModelBiped` body twist + arm arc + leg stride) | `5fa814bad377b8519abd83b1ebaf746bf848684f30ba6322eb5a087ac98258b0` |
-| `anim-entity-hurt` | `40` | `39/39` | `121` | `EntityCow` taking non-lethal damage (ticks 4 and 24: `RenderLiving` red `GL_EQUAL` hurt overlay + knockback hop + limb jolt) combined with first-person `EntityRenderer.hurtCameraEffect` tilt (`hurtTime = 10`, `attackedAtYaw = 45.0` at tick 18) | `1e4af54ca1a54d0f83683f223893a1c16b47eb7a85f76c1360c4ffc55121730a` |
-| `anim-entity-death` | `40` | `39/39` | `98` | `EntityPig` taking lethal damage at tick 4: `RenderLiving` red `GL_EQUAL` overlay + 90-degree death roll-over (`deathTime` 1..20 via `rotateCorpse`), followed at tick 25 by 20 rising `"explode"` death-puff particles and bobbing raw porkchop drops | `814e860dbc270b76ee673f1b7d3047b1020a3ff766cacd9244e0c91860eeb637` |
+| `anim-chicken-flap` | `40` | `39/39` | `52` | Airborne `EntityChicken` feather-fall glide (`motionY *= 0.6`), rapid wing flap (`destPos -> 1.0`, `field_752_b`), and landing | `0a5f0352f022d7a04c8731a5214bb0ae84ab82e789074b1aa6c8ff7d527e2d8e` |
+| `anim-pig-walk` | `40` | `39/39` | `38` | `EntityPig` quadruped walk cycle (`ModelQuadruped` alternating leg swing via `field_703_S` / `field_704_R`) | `16a2807cedc0d68ad4b4b3e98c0c37dcd0dfbf59583b3b6f37e548a436e8d9ae` |
+| `anim-cow-walk` | `40` | `39/39` | `126` | `EntityCow` quadruped walk cycle (`ModelCow` / `ModelQuadruped` leg swing in 3/4 profile) | `fbdd666b1a1181f38c772c95ade36400e931b02fe3f759aef788007f27528a5d` |
+| `anim-sheep-walk-shear` | `40` | `39/39` | `71` | Red-fleeced `EntitySheep` walking (`ModelSheep1` wool overlay + `ModelSheep2` body), sheared via `EntitySheep.interact` at tick 18 into bare body + bouncing wool item drops (see Beta 1.7.3 note below) | `de4d10e5746261e7da33b25b30ef235e72b8348c15e4d57d3d80c85e39d9cc9c` |
+| `anim-wolf-tamed` | `40` | `39/39` | `22` | Tamed sitting `EntityWolf` (`/mob/wolf_tame.png`, red collar): smooth head tilt (`looksWithInterest` -> `getInterestedAngle`) toward raw porkchop and return on slot switch, plus health-driven tail elevation (`health` 6 -> 13 -> 20 via `setTailRotation`) | `6f32bea8e6f6ae5578f4c90dd5cebcdca996261e715794b81cde35bc52ca3dab` |
+| `anim-wolf-angry` | `40` | `39/39` | `53` | Angry `EntityWolf` (`/mob/wolf_angry.png`, red eyes, stiff horizontal tail `0.49 * PI`, `wolfTail.rotateAngleY = 0`) chasing and lunging at a target player | `34e29fa45ea0209584b396d5c25e09e40886be32a9bb639165fe65617ba03464` |
+| `anim-creeper-fuse` | `40` | `39/39` | `214` | `EntityCreeper` inside 3-block ignition radius (`creeperState = 1`, `timeSinceIgnited` 0..29): body swell (`RenderCreeper.updateCreeperScale`), alternating white `GL_EQUAL` fuse flash (`updateCreeperColorMultiplier`), and tick-30 explosion crater + smoke cloud | `1b5641484cd809998da0b5d02fd8bdfc745076c1d40f1cdeda8af4794f9b77b9` |
+| `anim-spider-climb` | `40` | `39/39` | `44` | Nighttime `EntitySpider` running into and climbing a vertical sandstone wall (`isOnLadder() == isCollidedHorizontally`, `motionY = 0.2`) with leg skittering and glowing eye pass | `67759339780721bc2ef43ba52e998834d07e0c710867dd1c852abe49449a54de` |
+| `anim-skeleton-walk` | `40` | `39/39` | `19` | `EntitySkeleton` holding its bow walking under a shaded colonnade (prevents daylight burning): `ModelSkeleton` / `ModelZombie` outstretched arms bobbing + alternating leg stride | `aafa252fa710418dfdd4ac5e3f0c243d0c51397d8c91f78ec07ee3bf21394b66` |
+| `anim-zombie-walk` | `40` | `39/39` | `28` | `EntityZombie` walking under a shaded colonnade: `ModelZombie` raised-arm idle wave + alternating leg walk cycle | `f9aa1702c9b0c57563ed1c33eba538c2f55cdb7b22582ae41795350893b817ee` |
+| `anim-ghast-attack` | `40` | `39/39` | `127` | `EntityGhast` waving all 9 tentacles (`ModelGhast`), switching to open red attack face (`dataWatcher 16 == 1` when `attackCounter > 10`, `/mob/ghast_fire.png`) with `RenderGhast` inflation stretch, firing a live `EntityFireball` at tick 20, and returning to neutral face | `8b8aec11785fa216318ff581835c5b2bd1755ec4e5c47f23cdd8e83e88740df5` |
+| `anim-slime-hop` | `40` | `39/39` | `68` | Size-3 `EntitySlime` hopping (`RenderSlime.scaleSlime`), stretching on takeoff (`field_768_a = 1.0`), squishing flat on landing (`field_768_a = -0.5`), and spawning slime landing particles | `87e704494ff1e4370148ece24d71feee8bc65b3b9812fdbbfef47a8077674325` |
+| `anim-squid-swim` | `40` | `39/39` | `41` | Submerged `EntitySquid` swimming inside a lit underwater basin: full tentacle splay/close cycle (`field_21085_g` / `field_21083_i`) plus body pitch and yaw rotation (`RenderSquid`) | `46dbf0e95b8ade4cb55eb1b5d17bfc8c961705eba33739469eec36b27c9420e9` |
+| `anim-player-walk-swing` | `40` | `39/39` | `99` | Third-person `EntityOtherPlayerMP` (local `/mob/char.png` holding Diamond Sword) walking via `setPositionAndRotation2` while triggering three 8-tick right-arm sword swings (`swingItem`, `ModelBiped` body twist + arm arc + leg stride) | `8986e26a1d36b95016456b389a8ab84f298bd0a80243f52bad1817b8e8bd04ac` |
+| `anim-entity-hurt` | `40` | `39/39` | `125` | `EntityCow` taking non-lethal damage (ticks 4 and 24: `RenderLiving` red `GL_EQUAL` hurt overlay + knockback hop + limb jolt) combined with first-person `EntityRenderer.hurtCameraEffect` tilt (`hurtTime = 10`, `attackedAtYaw = 45.0` at tick 18) | `cc1a60a2ed785aa10fd81a1fdba644a16498eedf43a8bdb85a1cb009af17fab8` |
+| `anim-entity-death` | `40` | `39/39` | `98` | `EntityPig` taking lethal damage at tick 4: `RenderLiving` red `GL_EQUAL` overlay + 90-degree death roll-over (`deathTime` 1..20 via `rotateCorpse`), followed at tick 25 by 20 rising `"explode"` death-puff particles and bobbing raw porkchop drops | `6fcd130528869a912853ee2ea54c4927512bbdafa06d75c4c2cd0333564d0e27` |
 
 ### Beta 1.7.3 animation findings
 
@@ -651,9 +716,9 @@ total).
 | LWJGL 2.9.4 native binary incompatible with JDK 21 | Prebuilt 2015 `liblwjgl64.so` requires `libjawt.so@SUNWprivate_1.1` (removed after JDK 8) and links `libX11`. | Replaced with minimal offscreen `org.lwjgl.*` bridge + JNI shim (`worldline_render_gl.c`) linked strictly to `-lEGL -lOpenGL`. |
 | GLVND NVIDIA ICD auto-selection | Hosts with both NVIDIA and Mesa EGL ICDs can select `libEGL_nvidia.so.0` under default GLVND discovery. | Pin `__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json` alongside `LIBGL_ALWAYS_SOFTWARE=1`, `GALLIUM_DRIVER=llvmpipe`, `LP_NUM_THREADS=1`. |
 | Multi-threaded llvmpipe floating-point non-determinism | Parallel llvmpipe rasterizer threads can vary accumulation order across runs. | Pin `LP_NUM_THREADS=1` in every child JVM. |
-| Wall-clock chunk-mesh build cutoff (`EntityRenderer.renderWorld`) | `updateRenderers` stops when `System.nanoTime()` crosses a frame deadline, leaving partial chunks unbuilt depending on CPU speed. | Drain every dirty `WorldRenderer` explicitly (`updateRenderers(entity, true)` then loop `updateRenderers(entity, false)`) before rendering and after every sequence tick, with `limitFramerate=0`. |
+| Wall-clock chunk-mesh build cutoff (`EntityRenderer.renderWorld`) | `updateRenderers` stops when `System.nanoTime()` crosses a frame deadline, leaving partial chunks unbuilt depending on CPU speed. | Drain the queued light, then every dirty `WorldRenderer` (`updateRenderers(entity, true)` then loop `updateRenderers(entity, false)`), until no light update is left, before rendering and after every sequence tick, with `limitFramerate=0`. |
 | `RenderGlobal.renderEntitiesStartupCounter = 2` | `loadRenderers()` skips all entity and tile-entity rendering for the first two frames. | Run 2 warmup `renderWorld(partialTicks, 0L)` passes before capturing frames. |
-| Cold `EntityRenderer.fogColor1/2` & `TextureFX` state | Fog brightness starts at `0.0F` (black fog) and procedural `TextureWaterFX`/`TextureLavaFX`/`TextureFlamesFX` start flat on tick 0; held item starts lowered (`equippedProgress=0.0F`). | Run deterministic visual warmup ticks (`updateDynamicTextures`, `updateRenderer`, `updateEffects`, `updateClouds`) before still capture or sequence tick 0. |
+| Cold `EntityRenderer.fogColor1/2` & `TextureFX` state | Fog brightness starts at `0.0F` (black fog) and procedural `TextureWaterFX`/`TextureLavaFX`/`TextureFlamesFX` start flat on tick 0; held item starts lowered (`equippedProgress=0.0F`). | Run 200 settle ticks (Run loop) before still capture or sequence tick 0: the fog reaches its fixed point within 144. |
 | Wall-clock animations & holiday splashes | `GuiMainMenu` pulses splash scale from `System.currentTimeMillis() % 1000L` and checks `new Date()`/`Calendar` for holiday overrides; `RenderGlobal` animates overlays via `System.currentTimeMillis()`. | `RenderRewriter` rewrites `System.currentTimeMillis()`, `System.nanoTime()`, and no-arg `new Date()` to `RenderClock` pinned at `2011-07-07T12:00:00Z` (advancing 50 ms per sequence tick) with `Locale.US` and `UTC`. |
 | Unseeded `new Random()` & `Math.random()` | `World`, `Entity`, `GuiMainMenu`, `TextureWaterFX`/`LavaFX`/`FlamesFX`, `EntityItem`, etc. draw from unseeded RNGs. | `RenderRewriter` rewrites every no-arg `new Random()` and `Math.random()` in game classes to role-seeded `RenderRandom` (matching `TerrainOracle`/`SavesOracle`). |
 | Background HTTP/sync threads (`EntityPlayerSP`, `EntityOtherPlayerMP`, `StatFileWriter`) | Player constructors set `skinUrl` / `playerCloakUrl` triggering `ThreadDownloadImage`; `StatFileWriter` starts `StatsSyncher` threads; `MouseHelper` dereferences `mcCanvas`. | Clear `skinUrl`/`playerCloakUrl`/`cloakUrl`, allocate no-op `StatFileWriter` and `MouseHelper` subclasses without constructors, and never start `SoundManager` or `ThreadDownloadResources`. |
@@ -673,18 +738,7 @@ total).
   `Packet19` through `EntityClientPlayerMP`; `GuiDownloadTerrain.updateScreen` needs a
   `NetClientHandler`; chat and sign packets are only sent in multiplayer), and `GuiUnused`
   (unreachable, above).
-- **Per-frame run-loop state:** the twins do not run `Minecraft.run`, so they apply what it does
-  before and after each frame that a scene can see: `RenderBlocks.fancyGrass =
-  gameSettings.fancyGraphics` and `glEnable(GL_TEXTURE_2D)` before every frame (prepare, still and
-  sequence frames), and `Minecraft.displayDebugInfo` (the F3 frame-time chart, tick time 0 on the
-  virtual clock) after the frame while `showDebugInfo` is on. Its other per-frame steps either
-  already happen in the twins (`World.updatingLighting` is drained after every edit), do nothing
-  with these settings (`setPartialTime` with no block damage, the `thirdPersonView` reset inside an
-  opaque block, `updateAchievementWindow` with no toast), or have no visible effect (bounding-box
-  pools, the sound listener, `Display.update`, `screenshotListener`). Before this,
-  `terrain-day-fast` and `opt-sky-clouds-fast` drew the biome-tinted grass side overlay that
-  vanilla fast graphics never draws; they were refrozen and `terrain-day-fast` now equals
-  `opt-fast-run-loop`. `opt-cave-fast` shows no grass and kept its hash.
+- **Run loop:** see Run loop for what each frame and tick replays and what it does not.
 - **Audio and network boundaries:** Volume sliders run against a never-constructed `SoundSystem`
   (`sound-boundary`), so the values and labels are evidence but not the sound. `resources/` is
   only walked locally; the HTTP download in `ThreadDownloadResources.run` is not started. The

@@ -14,6 +14,9 @@ final class OfficialRenderWorld {
     world.q = 2;
     world.a(false, false);
     world.x().a(0, 64, 0);
+    if (world.w() instanceof kx loader) { // changeWorld:1304-1309 centres it on the player
+      loader.d((int) scene.camX >> 4, (int) scene.camZ >> 4);
+    }
     int centerCx = (int) Math.floor(scene.camX) >> 4;
     int centerCz = (int) Math.floor(scene.camZ) >> 4;
     int halo = scene.preload + 1;

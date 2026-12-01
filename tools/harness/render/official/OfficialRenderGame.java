@@ -23,6 +23,7 @@ final class OfficialRenderGame implements RenderGame {
   fd world;
   List<sn> tracked = List.of();
   Path runDir;
+  RenderRunLoop loop;
 
   @Override
   public Map<String, String> randomRoles() {
@@ -89,6 +90,8 @@ final class OfficialRenderGame implements RenderGame {
       mc.v.b(scene.recordMessage);
     }
     mc.N = false;
+    loop = new RenderRunLoop(mc);
+    loop.boot();
   }
 
   @Override
@@ -125,36 +128,33 @@ final class OfficialRenderGame implements RenderGame {
   @Override
   public void renderFrame(RenderScene scene) {
     if (scene.achievementToast >= 0) { // queued achievementToastMs (default 1500) before the frame
-      mc.u.a((ny) ep.e.get(scene.achievementToast));
-      for (int tick = 0; tick < scene.achievementToastMs / 50; tick++) {
-        RenderClock.advanceTick();
-      }
+      loop.achievementToast(scene.achievementToast, scene.achievementToastMs);
     }
     prepareRender(scene);
-    mc.t.b(scene.partialTicks);
-    runLoopFrameEnd();
-    if (scene.achievementToast >= 0) { // Minecraft.run draws the toast after the frame
-      mc.u.a();
+    loop.frame(scene.partialTicks);
+  }
+
+  @Override
+  public void settle(RenderScene scene) {
+    if (world != null && mc.f == world) {
+      loop.frameStart(scene.partialTicks); // the chunks are built with the frame's fancy grass
+      uu.L.a(scene.fancy);
+      mc.g.a(world);
+      mc.j.a(world);
+      loop.drain(true);
+      for (int i = 0; i < scene.warmupTicks; i++) {
+        loop.settleTick();
+      }
+      loop.drain(false);
+      loop.settleVignette(scene.partialTicks);
     }
   }
 
   @Override
   public void prepareRender(RenderScene scene) {
-    runLoopFrameStart();
+    loop.frameStart(scene.partialTicks);
     if (world != null && mc.f == world) { // a GUI action may have closed the world
-      uu.L.a(scene.fancy);
-      mc.g.a(world);
-      mc.j.a(world);
-      mc.g.a(mc.i, true);
-      while (!mc.g.a(mc.i, false)) {
-        // Drain every dirty WorldRenderer deterministically with no wall-clock cutoff.
-      }
-      for (int i = 0; i < scene.warmupTicks; i++) {
-        mc.p.a();
-        mc.t.a();
-        mc.j.a();
-        mc.g.d();
-      }
+      loop.drain(false);
       mc.t.a(scene.partialTicks, 0L);
       mc.t.a(scene.partialTicks, 0L);
     } else {
@@ -174,26 +174,13 @@ final class OfficialRenderGame implements RenderGame {
       mc.p.a();
       return;
     }
-    mc.p.a();
-    mc.t.a();
-    mc.g.d();
-    world.g();
-    if (mc.h != null && mc.h.aa > 0) {
-      mc.h.aa--;
-    }
-    world.a(false, false);
-    world.l();
-    mc.j.a();
-    while (!mc.g.a(mc.i, false)) {
-      // Rebuild any chunks dirtied during the tick deterministically.
-    }
+    loop.sequenceTick();
+    loop.drain(false);
   }
 
   @Override
   public void renderPartial(float partialTicks) {
-    runLoopFrameStart();
-    mc.t.b(partialTicks);
-    runLoopFrameEnd();
+    loop.frame(partialTicks);
   }
 
   @Override
@@ -236,25 +223,6 @@ final class OfficialRenderGame implements RenderGame {
     }
     if ("procedural".equals(scene.texturePack)) {
       settings.l = ProceduralTexturePack.PACK_NAME;
-    }
-  }
-
-  /** What Minecraft.run sets before every frame: the grass side overlay follows fancyGraphics. */
-  private void runLoopFrameStart() {
-    cv.a = mc.z.j;
-    GL11.glEnable(GL11.GL_TEXTURE_2D);
-  }
-
-  /** Minecraft.run draws the F3 frame-time chart after the frame (tick time 0 on the clock). */
-  private void runLoopFrameEnd() {
-    if (mc.z.B) {
-      try {
-        java.lang.reflect.Method chart = Minecraft.class.getDeclaredMethod("a", long.class);
-        chart.setAccessible(true);
-        chart.invoke(mc, 0L);
-      } catch (ReflectiveOperationException error) {
-        throw new IllegalStateException("Minecraft.displayDebugInfo failed", error);
-      }
     }
   }
 
