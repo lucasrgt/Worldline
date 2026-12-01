@@ -131,29 +131,6 @@ final class OfficialLockstepWorlds {
     }
   }
 
-  boolean saveChunks() {
-    world.a(true, (pj) null); // saveWorld
-    return true;
-  }
-
-  boolean unloadChunk(int chunkX, int chunkZ) {
-    if (!world.C.a(chunkX, chunkZ)) // chunkExists
-      return false;
-    world.C.d(chunkX, chunkZ); // func_374_c
-    ay spawn = world.n(); // getSpawnPoint
-    int dx = chunkX * 16 + 8 - spawn.a, dz = chunkZ * 16 + 8 - spawn.c;
-    return dx < -128 || dx > 128 || dz < -128 || dz > 128;
-  }
-
-  boolean loadChunk(int chunkX, int chunkZ) {
-    if (world.C.a(chunkX, chunkZ)) // chunkExists
-      return false;
-    world.C.c(chunkX, chunkZ); // loadChunk
-    while (world.f()) { // func_6156_d
-    }
-    return world.C.a(chunkX, chunkZ);
-  }
-
   int[] spawn() {
     ay spawn = world.n(); // getSpawnPoint
     return new int[] {spawn.a, spawn.b, spawn.c};

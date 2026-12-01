@@ -119,29 +119,6 @@ final class MappedLockstepWorlds {
     }
   }
 
-  boolean saveChunks() {
-    world.saveWorld(true, null);
-    return true;
-  }
-
-  boolean unloadChunk(int chunkX, int chunkZ) {
-    if (!world.chunkProviderServer.chunkExists(chunkX, chunkZ))
-      return false;
-    world.chunkProviderServer.func_374_c(chunkX, chunkZ);
-    ChunkCoordinates spawn = world.getSpawnPoint();
-    int dx = chunkX * 16 + 8 - spawn.posX, dz = chunkZ * 16 + 8 - spawn.posZ;
-    return dx < -128 || dx > 128 || dz < -128 || dz > 128;
-  }
-
-  boolean loadChunk(int chunkX, int chunkZ) {
-    if (world.chunkProviderServer.chunkExists(chunkX, chunkZ))
-      return false;
-    world.chunkProviderServer.loadChunk(chunkX, chunkZ);
-    while (world.func_6156_d()) {
-    }
-    return world.chunkProviderServer.chunkExists(chunkX, chunkZ);
-  }
-
   int[] spawn() {
     ChunkCoordinates spawn = world.getSpawnPoint();
     return new int[] {spawn.posX, spawn.posY, spawn.posZ};
