@@ -70,6 +70,7 @@ public final class WireRunner {
     if (free && !"record".equals(mode)) {
       throw new IllegalArgumentException("--free records a free-running session only");
     }
+    VerifyMode.require("verify".equals(mode) && serverSpec == null && clientSpec == null, mode);
     runner.freeRunning = free;
     runner.run(mode, multi, serverSpec, clientSpec, recordOut);
   }
@@ -136,16 +137,19 @@ public final class WireRunner {
       return;
     }
     SessionRun r1 = execute("verify-1", multi, null, null, fixtureWorld);
-    SessionRun r2 = execute("verify-2", multi, null, null, fixtureWorld);
-    requireIdenticalPair(r1, r2);
+    // fast mode: one official session; WireDiff still fails on its proxy errors
+    requireIdenticalPair(r1, VerifyMode.fast() ? r1 : execute("verify-2", multi, null, null, fixtureWorld));
     WireDiff.Report report = WireDiff.compare("official-verify", frozen.trace(),
         r1.norm.traceText, frozen.state(), r1.clientState, r1.proxyErrors);
     if (!report.passed) {
       System.err.print(report.text);
       throw new IllegalStateException("official run diverged from frozen evidence");
     }
+    if (VerifyMode.fast()) { // its own line: the PASS line already has a mode= key
+      System.out.println("wire oracle: " + VerifyMode.MARK + ", 1 official session, frozen evidence MATCH");
+    }
     System.out.println("WIRE_VERIFY=PASS game=" + game + " mode=" + (multi ? "multi" : "single")
-        + " runs=2 packets=" + r1.norm.normalizedCount + " entities=" + r1.norm.entityCount
+        + " runs=" + VerifyMode.runs() + " packets=" + r1.norm.normalizedCount + " entities=" + r1.norm.entityCount
         + " chunks=" + r1.norm.chunkCount + " trace_sha256=" + frozen.traceSha()
         + " state_sha256=" + frozen.stateSha());
   }

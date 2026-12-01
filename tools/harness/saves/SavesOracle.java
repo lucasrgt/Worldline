@@ -39,7 +39,12 @@ public final class SavesOracle {
     try {
       String game = "b1.7.3";
       List<String> pos = new ArrayList<String>();
+      boolean fast = "fast".equals(System.getenv("WORLDLINE_VERIFY"));
       for (int i = 0; i < arguments.length; i++) {
+        if ("--fast".equals(arguments[i])) {
+          fast = true;
+          continue;
+        }
         if ("--game".equals(arguments[i]) && i + 1 < arguments.length) {
           game = arguments[++i];
         } else {
@@ -51,14 +56,17 @@ public final class SavesOracle {
             "usage: java -Xmx1g tools/harness/saves/SavesOracle.java"
                 + " verify|freeze|coverage|CASE [--game b1.7.3|1.2.5]");
       }
-      new SavesOracle().execute(game, pos.get(0));
+      if (fast && !"verify".equals(pos.get(0))) {
+        throw new IllegalArgumentException(pos.get(0) + " refuses WORLDLINE_VERIFY=fast (verify only)");
+      }
+      new SavesOracle().execute(game, pos.get(0), fast);
     } catch (Exception error) {
       System.err.println("saves oracle failed: " + error.getMessage());
       System.exit(1);
     }
   }
 
-  private void execute(String game, String command) throws Exception {
+  private void execute(String game, String command, boolean fast) throws Exception {
     require(javaFeature() == 21,
         "the save-format oracle is pinned to JDK 21 (HashMap/HashSet iteration order)");
     boolean is125 = "1.2.5".equals(game);
@@ -77,6 +85,9 @@ public final class SavesOracle {
         officialJar.toString(), game, command);
     ProcessBuilder builder = new ProcessBuilder(runnerCmd).directory(root.toFile()).inheritIO();
     stripDisplay(builder);
+    if (fast) {
+      builder.environment().put("WORLDLINE_VERIFY", "fast");
+    }
     Process process = builder.start();
     if (!process.waitFor(900, TimeUnit.SECONDS)) {
       process.destroyForcibly();
@@ -99,6 +110,7 @@ public final class SavesOracle {
     officialSources.addAll(sources(savesDir.resolve(officialDir)));
     List<Path> inspector = sources(savesDir.resolve("inspector"));
     inspector.add(root.resolve("tools/harness/JvmThroughput.java"));
+    inspector.add(root.resolve("tools/harness/VerifyMode.java"));
     // the classes are reused while the JDK, this file, every source and the game inputs keep their
     // size and modification time; the mapped server classes sit in two flat package directories
     List<Path> inputs = new ArrayList<Path>(Arrays.asList(savesDir.resolve("SavesOracle.java"), officialJar));

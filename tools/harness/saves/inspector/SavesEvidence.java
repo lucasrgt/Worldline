@@ -33,7 +33,7 @@ final class SavesEvidence {
   static String agreeRoundTripDiff(List<WorldDigest.WorldSnapshot> before,
       List<WorldDigest.WorldSnapshot> after) throws IOException {
     String base = RoundTripDiff.compare(before.get(0), after.get(0));
-    for (int index = 1; index < 4; index++) {
+    for (int index = 1; index < before.size(); index++) {
       String other = RoundTripDiff.compare(before.get(index), after.get(index));
       if (!base.equals(other)) {
         throw new IllegalStateException("roundtrip-diff mismatch between run 0 and " + index
@@ -109,7 +109,7 @@ final class SavesEvidence {
             + firstDifference(expected, actual) + ")");
       }
       System.out.println("  " + spec.name() + " [save-path=" + spec.savePath()
-          + "]: 4 processes MATCH, frozen sha256 " + sha256(actual));
+          + "]: " + VerifyMode.agreement("4 processes MATCH") + ", frozen sha256 " + sha256(actual));
     }
     for (Map.Entry<String, String> entry : diffs.entrySet()) {
       Path diffFile = evidenceDir.resolve(entry.getKey());
@@ -121,7 +121,7 @@ final class SavesEvidence {
         throw new IllegalStateException(entry.getKey() + " diverged ("
             + firstDifference(expectedDiff, entry.getValue()) + ")");
       }
-      System.out.println("  " + entry.getKey() + ": 4 processes MATCH, frozen sha256 "
+      System.out.println("  " + entry.getKey() + ": " + VerifyMode.agreement("4 processes MATCH") + ", frozen sha256 "
           + sha256(entry.getValue()));
     }
     Path indexFile = evidenceDir.resolve("index.txt");
@@ -156,7 +156,8 @@ final class SavesEvidence {
             + firstDifference(expected, entry.getValue()) + ")");
       }
     }
-    System.out.println("  schemas: 4 processes MATCH, " + schemas.size() + " frozen files PASS");
+    System.out.println("  schemas: " + VerifyMode.agreement("4 processes MATCH") + ", " + schemas.size()
+        + " frozen files PASS");
   }
 
   /**

@@ -31,6 +31,7 @@ public final class ExternalConformance {
   public static void main(String[] arguments) {
     try {
       if (arguments.length == 1 && arguments[0].startsWith("--qualify=")) {
+        VerifyMode.require(false, "--qualify");
         if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null)
           throw new IllegalStateException("--qualify runs the official JAR; unset WORLDLINE_EXTERNAL_SERVER");
         if (!arguments[0].equals("--qualify=vanilla/protocol"))

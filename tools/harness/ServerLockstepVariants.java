@@ -33,9 +33,11 @@ final class ServerLockstepVariants {
         + " WORLDLINE_LOCKSTEP_CASE: a run that lists hazards is never checked or frozen");
     if (only != null)
       cases.keySet().retainAll(java.util.Set.of(only));
-    boolean check = !freeze && only == null;
+    VerifyMode.require(System.getenv("WORLDLINE_LOCKSTEP_COLLECT") == null, "WORLDLINE_LOCKSTEP_COLLECT");
+    boolean check = !freeze && (only == null || VerifyMode.fast()); // fast checks even one case
     Map<String, String> expected = check ? read(traces) : Map.of(), produced = new TreeMap<>();
-    require(!check || expected.keySet().equals(cases.keySet()), root.relativize(traces)
+    require(!check || (only == null ? expected.keySet().equals(cases.keySet())
+        : expected.keySet().containsAll(cases.keySet())), root.relativize(traces)
         + " does not list the cases " + cases.keySet());
     List<String> failures = new java.util.ArrayList<>();
     List<String> completed = new java.util.ArrayList<>();
@@ -65,7 +67,8 @@ final class ServerLockstepVariants {
         require(!check && !freeze || Files.mismatch(trace, published) == -1,
             "published " + root.relativize(published) + " differs from the run");
       }
-      System.out.println("  " + id + " " + name + ": 2 " + variant.twin() + " processes, MATCH, sha256 " + sha);
+      System.out.println("  " + id + " " + name + ": " + VerifyMode.agreement("2 " + variant.twin()
+          + " processes, MATCH") + ", sha256 " + sha);
     }
     require(failures.isEmpty(), String.join("; ", failures));
     if (ServerLockstepCoverage.enabled())

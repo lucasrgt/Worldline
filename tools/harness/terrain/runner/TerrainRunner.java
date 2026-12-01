@@ -44,6 +44,7 @@ public final class TerrainRunner {
     TerrainProcess.require(!pos.isEmpty(),
         "usage: verify|freeze|coverage|generate-N|run SEED DIM|real-start SEED|check-m111"
             + " [--game b1.7.3|1.2.5]");
+    VerifyMode.require("verify".equals(pos.get(0)), pos.get(0));
     TerrainGameVersion game = TerrainGameVersion.of(gameId);
     Path out = game.outDir(root);
     Files.createDirectories(out);
@@ -113,7 +114,8 @@ public final class TerrainRunner {
     }
     System.out.println("terrain oracle [" + game.id + "]: "
         + (freeze ? "froze/verified " : "verified ") + totalTraces + " traces ("
-        + (totalTraces * 4) + " trace checks), ALL MATCH");
+        + (totalTraces * VerifyMode.count(4)) + " trace checks), ALL MATCH"
+        + (VerifyMode.fast() ? " " + VerifyMode.MARK : ""));
   }
 
   private int runPlanSuite(TerrainGameVersion game, Path out, TerrainTwinExec exec,
@@ -198,7 +200,7 @@ public final class TerrainRunner {
     TerrainProcess.require(want.equals(sha),
         key + " diverged from frozen sha256 " + want + ": " + sha);
     System.out.println("  " + name + " (seed=" + seed + ", dim=" + dim
-        + "): 4 processes MATCH, frozen sha256 " + sha);
+        + "): " + VerifyMode.agreement("4 processes MATCH") + ", frozen sha256 " + sha);
   }
 
   private void finishSuite(boolean freeze, Path digestsFile, String header,

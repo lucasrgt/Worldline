@@ -41,14 +41,20 @@ public final class WireOracle {
                 + "<verify|freeze|record|selftest|compare> [--game b1.7.3|1.2.5] [--multi] [--free]"
                 + " [--server <exe>] [--client <cmd>] [--out DIR]");
       }
-      new WireOracle().execute(arguments);
+      List<String> rest = new ArrayList<>(Arrays.asList(arguments));
+      boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
+      if (fast && (!"verify".equals(rest.get(0)) || rest.contains("--server") || rest.contains("--client"))) {
+        throw new IllegalArgumentException(String.join(" ", rest)
+            + " refuses WORLDLINE_VERIFY=fast (official verify only)");
+      }
+      new WireOracle().execute(rest.toArray(String[]::new), fast);
     } catch (Exception error) {
       System.err.println("wire oracle failed: " + error.getMessage());
       System.exit(1);
     }
   }
 
-  private void execute(String[] arguments) throws Exception {
+  private void execute(String[] arguments, boolean fast) throws Exception {
     Files.createDirectories(out);
     String mode = arguments[0];
     String game = parseGame(arguments);
@@ -73,6 +79,9 @@ public final class WireOracle {
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
     pb.environment().remove("XAUTHORITY");
+    if (fast) {
+      pb.environment().put("WORLDLINE_VERIFY", "fast");
+    }
     Process process = pb.start();
     int exit = waitFor(process, 600);
     if (exit != 0) {
@@ -100,6 +109,7 @@ public final class WireOracle {
     proxySrc.add(root.resolve("tools/harness/HexDigest.java"));
     proxySrc.add(root.resolve("tools/harness/BoundedSleep.java"));
     proxySrc.add(root.resolve("tools/harness/JvmThroughput.java"));
+    proxySrc.add(root.resolve("tools/harness/VerifyMode.java"));
     List<Path> syncSrc = new ArrayList<>(sources(wireDir.resolve("sync")));
     syncSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
     List<Path> launcherSrc = sources(wireDir.resolve("launcher"));

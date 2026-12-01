@@ -146,6 +146,7 @@ final class EvidencePin {
     }
 
     static void seal(Path root, String selector) throws Exception {
+        VerifyMode.require(false, "EvidencePin seal");
         Properties manifest = load(root.resolve(MANIFEST));
         String schema = value(manifest, "schema");
         String defaultGame = value(manifest, "game");

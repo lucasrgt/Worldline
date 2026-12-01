@@ -31,6 +31,7 @@ public final class ChangedDomains {
     }
 
     private int run(boolean execute) throws Exception {
+        VerifyMode.require(false, "--qualify-changed");
         Properties manifest = EvidencePin.load(root.resolve(EvidencePin.MANIFEST));
         Map<String, String> plan = new LinkedHashMap<>();
         for (String entry : EvidencePin.list(manifest, "entries")) {

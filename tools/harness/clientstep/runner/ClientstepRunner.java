@@ -49,6 +49,7 @@ public final class ClientstepRunner {
 
   private void execute(String selector) throws Exception {
     require(Runtime.version().feature() == 21, "the client lockstep is pinned to JDK 21 (HashMap order)");
+    VerifyMode.require(selector.matches("(connect-|window-)?verify(:.+)?") && !w.coverage, selector);
     require(Files.isDirectory(w.root.resolve(ClientstepWorkspace.HOME)), "run from the Worldline repository root");
     Files.createDirectories(w.out);
     inputs();
@@ -149,7 +150,8 @@ public final class ClientstepRunner {
         "published " + w.root.relativize(trace) + " differs from the run");
     require(!net || Files.isRegularFile(packets) && Files.readString(packets, StandardCharsets.UTF_8)
         .equals(packets(produced)), "published " + w.root.relativize(packets) + " differs from the run");
-    System.out.println("  " + name + ": 4 processes, twins MATCH, frozen sha256 " + sha + " ("
+    System.out.println("  " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH") + ", frozen sha256 "
+        + sha + " ("
         + Files.readAllLines(produced).size() + " lines)");
   }
 

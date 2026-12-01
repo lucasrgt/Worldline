@@ -128,7 +128,8 @@ final class ClientstepWindowRunner {
     String expected = Files.readString(frozen, StandardCharsets.UTF_8).trim();
     ClientstepWorkspace.require(expected.equals(sha), name + " diverged from its frozen sha256 " + expected + ": "
         + sha);
-    System.out.println("  window " + name + ": 4 processes, twins MATCH, frozen sha256 " + sha);
+    System.out.println("  window " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH")
+        + ", frozen sha256 " + sha);
   }
 
   /** The frozen real-window cases: every NAME.sha256 except the resource manifest. */

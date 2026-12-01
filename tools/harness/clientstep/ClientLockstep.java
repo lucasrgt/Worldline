@@ -44,18 +44,24 @@ public final class ClientLockstep {
     try {
       if (Runtime.version().feature() != 21)
         throw new IllegalStateException("the client lockstep is pinned to JDK 21 (HashMap order)");
+      List<String> rest = new ArrayList<>(Arrays.asList(arguments));
+      boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
+      if (fast && !rest.stream().anyMatch(word -> word.matches("(connect-|window-)?verify(:.+)?")))
+        throw new IllegalArgumentException(String.join(" ", rest) + " refuses WORLDLINE_VERIFY=fast (verify only)");
       Path root = Path.of("").toAbsolutePath().normalize();
       if (!Files.isDirectory(root.resolve("tools/harness/clientstep/runner")))
         throw new IllegalStateException("run from the Worldline repository root");
       Path classes = compileRunner(root);
       List<String> command = new ArrayList<>(List.of(javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true",
           "-cp", classes.toString(), "ClientstepRunner"));
-      command.addAll(Arrays.asList(arguments));
+      command.addAll(rest);
       ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
       Map<String, String> environment = builder.environment();
       environment.remove("DISPLAY");
       environment.remove("WAYLAND_DISPLAY");
       environment.remove("XAUTHORITY");
+      if (fast)
+        environment.put("WORLDLINE_VERIFY", "fast");
       int exit = waitFor(builder.start(), TIMEOUT_SECONDS);
       if (exit != 0)
         System.exit(exit);
@@ -76,6 +82,7 @@ public final class ClientLockstep {
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
     sources.add(root.resolve("tools/harness/JvmThroughput.java"));
     sources.add(root.resolve("tools/harness/CompileStamp.java"));
+    sources.add(root.resolve("tools/harness/VerifyMode.java"));
     Path output = root.resolve(".worldline/clientstep/runner");
     Path stamp = output.resolveSibling("runner.stamp");
     List<String> javac = new ArrayList<>(List.of(javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8",

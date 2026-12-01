@@ -41,13 +41,20 @@ public final class TerrainOracle {
             "usage: java -Xmx1g tools/harness/terrain/TerrainOracle.java "
                 + "verify|freeze|coverage|generate-N|run SEED DIM|real-start SEED|check-m111"
                 + " [--game b1.7.3|1.2.5]");
+      List<String> rest = new ArrayList<String>(Arrays.asList(arguments));
+      boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
+      if (fast && !"verify".equals(rest.get(0)))
+        throw new IllegalArgumentException(rest.get(0) + " refuses WORLDLINE_VERIFY=fast (verify only)");
       Path root = Paths.get("").toAbsolutePath().normalize();
       Path classes = compileRunner(root);
       List<String> command = new ArrayList<String>(Arrays.asList(
           javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true",
           "-cp", classes.toString(), "TerrainRunner"));
-      command.addAll(Arrays.asList(arguments));
-      Process process = headless(command, root).inheritIO().start();
+      command.addAll(rest);
+      ProcessBuilder builder = headless(command, root).inheritIO();
+      if (fast)
+        builder.environment().put("WORLDLINE_VERIFY", "fast");
+      Process process = builder.start();
       int exit = waitFor(process, 3600);
       if (exit != 0)
         System.exit(exit);
@@ -69,6 +76,7 @@ public final class TerrainOracle {
     sources.add(root.resolve("tools/harness/HexDigest.java"));
     sources.add(root.resolve("tools/harness/JvmThroughput.java"));
     sources.add(root.resolve("tools/harness/CompileStamp.java"));
+    sources.add(root.resolve("tools/harness/VerifyMode.java"));
     Path out = root.resolve(".worldline/terrain/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

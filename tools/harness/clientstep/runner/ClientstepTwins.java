@@ -37,9 +37,9 @@ final class ClientstepTwins {
     boolean connect = ClientstepConnectRun.connect(script);
     ClientstepConnectRun server = new ClientstepConnectRun(w, classes);
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
-    for (String twin : TWINS) {
+    for (String twin : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<>();
-      for (int run = 1; run <= 2; run++) {
+      for (int run = 1; run <= VerifyMode.runs(); run++) {
         Path directory = w.out.resolve("runs/" + name + "-" + twin + "-" + run);
         if (Files.exists(directory))
           w.delete(directory);
@@ -55,9 +55,9 @@ final class ClientstepTwins {
         else
           pair.add(launch(twin, script, trace, directory, agent, List.of(), List.of()));
       }
-      for (int index = 0; index < 2; index++) {
+      for (int index = 0; index < pair.size(); index++) {
         Process process = pair.get(index);
-        Path log = log(traces.get(traces.size() - 2 + index));
+        Path log = log(traces.get(traces.size() - pair.size() + index));
         if (!process.waitFor(3600, TimeUnit.SECONDS)) {
           pair.forEach(Process::destroyForcibly);
           throw new IllegalStateException("client twin timed out: " + log);

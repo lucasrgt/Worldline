@@ -66,6 +66,8 @@ public final class ServerLockstep {
 
   private void execute(String selector) throws Exception {
     require(Runtime.version().feature() == 21, "the lockstep oracle is pinned to JDK 21 (HashSet order)");
+    VerifyMode.require((selector.equals("verify") || selector.startsWith("verify-"))
+        && !ServerLockstepCoverage.enabled(), "--server-lockstep " + selector);
     Files.createDirectories(out);
     Path classes = build();
     ServerLockstepSpawn.Launcher spawn = (script, trace, world) -> launch(classes, "official", script, trace, world,
@@ -148,7 +150,7 @@ public final class ServerLockstep {
     require(expected.equals(sha), name + " diverged from its frozen sha256 " + expected + ": " + sha);
     require(!publish || Files.isRegularFile(trace) && Files.mismatch(trace, produced) == -1,
         "published " + root.relativize(trace) + " differs from the run");
-    return "  " + name + ": 4 processes, twins MATCH, frozen sha256 " + sha + "\n";
+    return "  " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH") + ", frozen sha256 " + sha + "\n";
   }
 
   /**
@@ -158,7 +160,7 @@ public final class ServerLockstep {
    */
   String agree(Path classes, Path script, ServerLockstepVariant variant) throws Exception {
     String name = (variant == null ? "" : variant.id + "-") + stem(script);
-    String[] twins = variant == null ? TWINS : new String[] {variant.twin()};
+    String[] twins = variant == null ? VerifyMode.twins(TWINS) : new String[] {variant.twin()};
     if (variant != null && variant.launch.equals("knot"))
       ServerLockstepKnot.prepare(root, classes, variant, game.officialJar(root));
     String covTwin = variant == null ? ServerLockstepCoverage.targetTwin() : variant.twin();
@@ -167,7 +169,7 @@ public final class ServerLockstep {
     List<Process> processes = new ArrayList<>();
     List<Path> traces = new ArrayList<>();
     for (String twin : twins)
-      for (int run = 1; run <= 2; run++) {
+      for (int run = 1; run <= VerifyMode.runs(); run++) {
         if (processes.size() % batch == 0)
           for (int index = 0; index < processes.size(); index++)
             ServerLockstepProcesses.finish(processes, traces, index);
@@ -304,7 +306,7 @@ public final class ServerLockstep {
   }
 
   private List<Path> evidenceScripts() throws IOException {
-    Path evidence = game.evidence(root);
+    Path evidence = VerifyMode.evidence(game.evidence(root));
     try (Stream<Path> files = Files.list(evidence)) {
       List<Path> scripts = new ArrayList<>(
           files.filter(path -> path.toString().endsWith(".script")).sorted().toList());

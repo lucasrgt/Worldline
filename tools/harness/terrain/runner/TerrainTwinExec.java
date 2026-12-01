@@ -34,10 +34,10 @@ final class TerrainTwinExec {
       boolean metrics, boolean biomeSummary) throws Exception {
     String tag = name + "-dim" + dim;
     List<Path> traces = new ArrayList<Path>(4);
-    for (String twin : TWINS) {
+    for (String twin : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<Process>(2);
       List<Path> pairTraces = new ArrayList<Path>(2);
-      for (int run = 1; run <= 2; run++) {
+      for (int run = 1; run <= VerifyMode.runs(); run++) {
         Path world = cleanWorld(tag + "-" + twin + "-" + run);
         Path trace = out.resolve(tag + "-" + twin + "-" + run + ".trace");
         pairTraces.add(trace);
@@ -57,10 +57,10 @@ final class TerrainTwinExec {
     boolean hasNether = game.realStartDimensions.length > 1;
     List<Path> owTraces = new ArrayList<Path>(4);
     List<Path> netherTraces = new ArrayList<Path>(4);
-    for (String twin : TWINS) {
+    for (String twin : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<Process>(2);
       List<Path> pairLogs = new ArrayList<Path>(2);
-      for (int run = 1; run <= 2; run++) {
+      for (int run = 1; run <= VerifyMode.runs(); run++) {
         Path world = cleanWorld(tag + "-" + twin + "-" + run);
         Path owTrace = out.resolve(tag + "-dim0-" + twin + "-" + run + ".trace");
         Path neTrace = hasNether
