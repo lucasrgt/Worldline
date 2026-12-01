@@ -29,6 +29,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Unreachable code ledger](reference/unreachable-code.md): provably dead bytecode across b1.7.3 and 1.2.5 and raw vs reachable coverage
 - [Float and double recompile defects](reference/recompile-fp-arithmetic.md): constant-unfolding and FP reassociation audit across b1.7.3 and 1.2.5
 - [Cross-oracle consistency checks](reference/cross-oracle-checks.md): automated cross-domain checks, audited findings and artifact gaps
+- [Credits](reference/credits.md): the projects Worldline stands on, their licenses and the fixes sent upstream
 - [Entity and item census](CENSUS_ENTITIES_ITEMS.md): observed entity and item behavior TSVs
 - [Server lockstep](SERVER_LOCKSTEP.md): `lockstep-script 1` and `lockstep-trace 1`
 - [Babric and Ornithe comparison](reference/babric-vs-ornithe.md): Babric/StationAPI versus Ornithe/Calamus gen2 server lockstep twins

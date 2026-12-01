@@ -12,6 +12,7 @@ Email the maintainer through the GitHub account that owns this repository. Do no
 
 - `tokei` is pinned by version in `quality/tokei-pins.properties`.
 - JDK pins are a closed set in `quality/jdk-pins.properties`.
+- Every third-party component, its license and how it is fetched is listed in `THIRD_PARTY_NOTICES.md`.
 - The only workflow, `.github/workflows/gate.yml`, runs the static gate and never downloads game JARs.
 
 ## Branch protection
