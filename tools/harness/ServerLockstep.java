@@ -186,7 +186,8 @@ public final class ServerLockstep {
       ServerLockstepProcesses.finish(processes, traces, index);
     for (Path trace : traces)
       require(Files.mismatch(traces.get(0), trace) == -1, "lockstep traces differ: " + traces.get(0)
-          + " vs " + trace + " (first line " + firstDifference(traces.get(0), trace) + ")");
+          + " vs " + trace + " (first line " + ServerLockstepProcesses.firstDifference(traces.get(0), trace)
+          + ")");
     if (ServerLockstepCoverage.enabled())
       synchronized (ServerLockstep.class) {
         if (variant == null)
@@ -194,7 +195,7 @@ public final class ServerLockstep {
         else
           ServerLockstepModCoverage.report(root, out, name, game, variant);
       }
-    String sha = HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(traces.get(0))));
+    String sha = HexDigest.sha256File(traces.get(0));
     // keep one agreed copy for local consumers; drop the other runs and their worlds
     Files.move(traces.get(0), out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
     for (int index = 1; index < traces.size(); index++)
@@ -311,14 +312,6 @@ public final class ServerLockstep {
     try (Stream<Path> files = Files.list(directory)) {
       return new ArrayList<>(files.filter(path -> path.toString().endsWith(".java")).sorted().toList());
     }
-  }
-
-  private static String firstDifference(Path left, Path right) throws IOException {
-    List<String> a = Files.readAllLines(left), b = Files.readAllLines(right);
-    for (int index = 0; index < Math.min(a.size(), b.size()); index++)
-      if (!a.get(index).equals(b.get(index)))
-        return (index + 1) + ": " + a.get(index) + " | " + b.get(index);
-    return Math.min(a.size(), b.size()) + 1 + ": length";
   }
 
   private static String stem(Path script) {

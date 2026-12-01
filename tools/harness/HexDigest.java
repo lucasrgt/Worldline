@@ -1,4 +1,8 @@
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 
@@ -12,8 +16,7 @@ public final class HexDigest {
             return;
         }
         if (arguments.length == 2 && "--sha256-file".equals(arguments[0])) {
-            System.out.println(sha256Hex(
-                    java.nio.file.Files.readAllBytes(java.nio.file.Path.of(arguments[1]))));
+            System.out.println(sha256File(Path.of(arguments[1])));
             return;
         }
         throw new IllegalArgumentException("usage: HexDigest --sha256-text VALUE | --sha256-file PATH");
@@ -34,6 +37,18 @@ public final class HexDigest {
     public static String sha256Hex(byte[] payload) throws Exception {
         if (payload == null) throw new IllegalArgumentException("null digest payload");
         return hex(sha256().digest(payload));
+    }
+
+    public static String sha256File(Path path) throws IOException {
+        MessageDigest digest = sha256();
+        byte[] buffer = new byte[65536];
+        try (InputStream in = Files.newInputStream(path)) {
+            int read;
+            while ((read = in.read(buffer)) >= 0) {
+                digest.update(buffer, 0, read);
+            }
+        }
+        return hex(digest.digest());
     }
 
     static void selfTest() throws Exception {
