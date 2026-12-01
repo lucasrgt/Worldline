@@ -98,6 +98,11 @@ public final class ClientstepMain {
         setTicksRan(ticksRan() + 1);
         mc.runTick();
         observer.captureRay();
+        // runGameLoop drains the light queue once per frame, after the frame's ticks
+        // (Minecraft.java:597-599), before Display.update and the rendered frame.
+        if (mc.theWorld != null) {
+          mc.theWorld.updatingLighting();
+        }
         if (script.render.equals("frames")) {
           frame.run(script.trace >= 2, inputs.gui.guiMouseX, inputs.gui.guiMouseY);
         }
