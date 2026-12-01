@@ -13,17 +13,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * Runs the work of one Mojang NetworkWriterThread at the points where the real thread runs it,
  * on the thread that drives the game's ticks, so the bytes and their timing are one schedule the
- * real game has instead of one picked by the OS scheduler.
- *
- * <p>The real loop is {@code while (sendPacket()); sleep; flush} on b1.7.3 with {@code sleep(100)},
- * and {@code while (sendPacket()); flush; sleep(2)} on 1.2.5. {@code wakeThreads()} interrupts the
- * sleep. Both sides call it once per tick ({@code NetClientHandler.processReadPackets},
- * {@code NetworkListenThread} and {@code NetworkManager.processReadPackets} on the server), so a
- * b1.7.3 writer flushes at each wake what it drained at the previous one: a one-tick delivery
- * delay, and the {@code field_20100_w} warm-up counts the {@code sendPacket} calls of those wakes.
- * A 1.2.5 writer sends within 2 ms, so it runs at each wake and 25 times (50 ms / 2 ms) after the
- * tick. The model takes the schedule where the woken writer drains before the ticking thread
- * queues more, and where wakes of one tick, microseconds apart, find the interrupt still pending.
+ * real game has instead of one picked by the OS scheduler. {@link NetworkWriterSchedule} decides
+ * when the loop flushes and drains; the server lockstep's connection stand-in shares it.
  *
  * <p>The game's own {@code sendPacket} and {@code Packet.writePacket} write the bytes into a JDK
  * {@code BufferedOutputStream} of the game's size (5120), so overflow flushes are the real ones.
@@ -31,32 +22,41 @@ import java.util.concurrent.TimeUnit;
  */
 public final class WireWriterModel {
   static final int B173_SLEEP = 100;
-  static final int LOOPS_PER_TICK = 25;
   private final Object manager;
   private final Method sendPacket;
   private final Gate gate;
   private final Wire wire;
   private final DataOutputStream out;
-  private final boolean sleepWriter;
-  private final boolean server;
+  private final NetworkWriterSchedule schedule;
   private final List<Long> starts = new ArrayList<>();
   private Thread driver;
-  private int epoch;
-  private int wokenEpoch = -1;
-  private boolean drainedAfterWake;
   private int complete;
   private Runnable input;
   boolean inputAtWake = true;
 
   private WireWriterModel(Object manager, Method sendPacket, Gate gate, Wire wire,
       DataOutputStream out, boolean sleepWriter, boolean server) {
-    this.server = server;
     this.manager = manager;
     this.sendPacket = sendPacket;
     this.gate = gate;
     this.wire = wire;
     this.out = out;
-    this.sleepWriter = sleepWriter;
+    this.schedule = new NetworkWriterSchedule(new NetworkWriterSchedule.Loop() {
+      @Override
+      public boolean running() {
+        return !gate.closed();
+      }
+
+      @Override
+      public void flush() throws IOException {
+        WireWriterModel.this.flush();
+      }
+
+      @Override
+      public void drain() {
+        WireWriterModel.this.drain();
+      }
+    }, sleepWriter, server);
   }
 
   /** NetworkManager fields k (socketOutputStream), r (writeThread), h (socket), y (warm-up). */
@@ -85,7 +85,7 @@ public final class WireWriterModel {
     writerField.set(manager, model.new WakeHook());
     gate.awaitParked(sleepWriter ? 4L * B173_SLEEP : 200L);
     // the real thread ran its first loop at start; from here on only the model calls sendPacket
-    field(type, "y").setInt(manager, 49);
+    field(type, "y").setInt(manager, NetworkWriterSchedule.WARM_UP_AFTER_START);
     return model;
   }
 
@@ -94,54 +94,24 @@ public final class WireWriterModel {
     if (driver == null) {
       driver = Thread.currentThread();
     }
-    epoch++;
+    schedule.newTick();
   }
 
-  /**
-   * After the tick. A server writer woken in the tick runs here: it flushes and drains once the
-   * server thread has also run onTick and the entity trackers, so one drain holds the whole tick
-   * (free-running b1.7.3 recordings show the harvest BlockChange and the PlayerInstance
-   * BlockChange of one dig alternating with the same tick's Statistic packets). A 1.2.5 writer
-   * then keeps looping until the next tick.
-   */
+  /** After the tick: {@link NetworkWriterSchedule#endTick()}. */
   synchronized void endTick() throws IOException {
-    if (sleepWriter) {
-      if (server && wokenEpoch == epoch && !drainedAfterWake) {
-        drainedAfterWake = true;
-        flush();
-        drain();
-      }
-      return;
-    }
-    for (int i = 0; i < LOOPS_PER_TICK; i++) {
-      drain();
-      flush();
-    }
+    schedule.endTick();
   }
 
   /**
-   * wakeThreads(). A client writer runs at the wake itself, before runTick queues the input and
-   * movement packets of the tick (a free-running b1.7.3 client puts the Packet13 echo of
-   * processReadPackets and the movement packet of the same tick on the wire 50 ms apart); a
-   * b1.7.3 client then sleeps until the next wake, a 1.2.5 client loops on.
+   * wakeThreads() from the driving thread: {@link NetworkWriterSchedule#wake()}, then the scripted
+   * input when it runs at the wake.
    */
   synchronized void wake() throws IOException {
     if (Thread.currentThread() != driver) {
       // NetworkMasterThread / ThreadCloseConnection timers: the session models them itself
       return;
     }
-    if (wokenEpoch != epoch) {
-      wokenEpoch = epoch;
-      drainedAfterWake = false;
-      if (!server && sleepWriter) {
-        flush();
-        drain();
-      }
-    }
-    if (!server && !sleepWriter) {
-      drain();
-      flush();
-    }
+    schedule.wake();
     if (inputAtWake) {
       runInput();
     }
@@ -173,9 +143,7 @@ public final class WireWriterModel {
 
   /** The 2 s close timer of serverShutdown / func_28142_c: wake the writer, then shut down. */
   synchronized void closeTimer(Runnable networkShutdown) throws IOException {
-    flush();
-    drain();
-    networkShutdown.run();
+    schedule.closeTimer(networkShutdown);
   }
 
   /** NetworkWriterThread's flush: an IOException is the game's network error unless terminating. */
@@ -313,6 +281,10 @@ public final class WireWriterModel {
         notifyAll();
       }
       super.close();
+    }
+
+    synchronized boolean closed() {
+      return closed;
     }
 
     synchronized void awaitParked(long millis) throws InterruptedException {

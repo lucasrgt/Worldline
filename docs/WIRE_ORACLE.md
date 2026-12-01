@@ -33,7 +33,7 @@ unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pas
 | Path | Role |
 | --- | --- |
 | `tools/harness/wire/WireOracle.java` | Single-file JEP 330 entry point; compiles components and spawns `WireRunner` |
-| `tools/harness/wire/sync/` | Per-tick lockstep barrier and writer schedule (`WireNetCounter`, `WireWriterModel`, `WireTickServer`, `WireTickClient`) |
+| `tools/harness/wire/sync/` | Per-tick lockstep barrier and writer schedule (`WireNetCounter`, `WireWriterModel`, `NetworkWriterSchedule`, `WireTickServer`, `WireTickClient`) |
 | `tools/harness/wire/launcher/` | Isolated class loader + ASM rewriter (`WireLauncher`, `WireRewriter`) and single-JVM dual-client host (`WireMultiHost`) |
 | `tools/harness/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing single or 2-client `C1`/`C2` streams |
 | `tools/harness/wire/proxy/WireDecoder*.java` | Protocol 14 (57 vanilla + `0xE6`, `0xFE`) and Protocol 29 (68 vanilla + `0xFA`, `0xFE`, GZIP stack NBT, Anvil `0x33`) decoders |
@@ -122,7 +122,8 @@ and one chunk-queue packet per call, and it holds the chunk queue for its first 
 
 `WireWriterModel` attaches to each `NetworkManager` before its first packet. It runs that loop with
 the game's own `sendPacket` and `Packet.writePacket`, on the thread that drives the ticks, at the points
-where the real thread runs it:
+where the real thread runs it. `NetworkWriterSchedule` decides those points; the server lockstep's
+connection stand-in runs the same class over its own send queues:
 
 | Side | Real loop | Model |
 | --- | --- | --- |
@@ -138,7 +139,9 @@ bytes go through a JDK `BufferedOutputStream` of the game's size (5120), so over
 real ones. The real writer thread is parked at its first flush and never sends; the model sets the
 warm-up counter to 49 for the one loop the thread ran at start. Interrupts from the game's 2 s close
 timers (`ThreadCloseConnection`, `ThreadMonitorConnection`) are not followed; the session runs that
-timer itself.
+timer itself. A writer whose `NetworkManager` is no longer running does nothing, as the real thread
+has left its loop; a b1.7.3 server writer that nothing wakes loops when its 100 ms sleep ends, at the
+end of the second tick.
 
 Two choices are free-running observations, not code facts. A woken b1.7.3 server writer drains only
 after the server thread has also run `onTick` and the entity trackers: the harvest BlockChange and the
