@@ -1,6 +1,7 @@
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -88,21 +89,48 @@ public final class SavesOracle {
 
   private Path build(Path out, boolean is125, Path mappedBin, Path officialJar) throws Exception {
     Path classes = out.resolve("classes");
-    deleteTree(classes);
-    javac(classes.resolve("launcher"), null, sources(savesDir.resolve("launcher")), true);
+    List<Path> launcher = sources(savesDir.resolve("launcher"));
     List<Path> common = sources(savesDir.resolve("common"));
     String mappedDir = is125 ? "mapped125" : "mapped";
     String officialDir = is125 ? "official125" : "official";
     List<Path> mappedSources = new ArrayList<Path>(common);
     mappedSources.addAll(sources(savesDir.resolve(mappedDir)));
-    javac(classes.resolve("mapped"), mappedBin, mappedSources, false);
     List<Path> officialSources = new ArrayList<Path>(common);
     officialSources.addAll(sources(savesDir.resolve(officialDir)));
-    javac(classes.resolve("official"), officialJar, officialSources, false);
     List<Path> inspector = sources(savesDir.resolve("inspector"));
     inspector.add(root.resolve("tools/harness/JvmThroughput.java"));
+    // the classes are reused while the JDK, this file, every source and the game inputs keep their
+    // size and modification time; the mapped server classes sit in two flat package directories
+    List<Path> inputs = new ArrayList<Path>(Arrays.asList(savesDir.resolve("SavesOracle.java"), officialJar));
+    for (List<Path> group : Arrays.asList(launcher, mappedSources, officialSources, inspector)) {
+      inputs.addAll(group);
+    }
+    for (String pkg : Arrays.asList("net/minecraft/src", "net/minecraft/server")) {
+      if (Files.isDirectory(mappedBin.resolve(pkg))) {
+        try (Stream<Path> files = Files.list(mappedBin.resolve(pkg))) {
+          inputs.addAll(files.sorted().collect(Collectors.toList()));
+        }
+      }
+    }
+    StringBuilder key = new StringBuilder(System.getProperty("java.home")).append('\n')
+        .append(System.getProperty("java.vm.version")).append('\n');
+    for (Path input : inputs) {
+      key.append(input).append(' ').append(Files.size(input)).append(' ')
+          .append(Files.getLastModifiedTime(input).toMillis()).append('\n');
+    }
+    Path stamp = out.resolve("classes.stamp");
+    if (Files.isRegularFile(stamp) && Files.isDirectory(classes.resolve("inspector"))
+        && new String(Files.readAllBytes(stamp), StandardCharsets.UTF_8).contentEquals(key)) {
+      return classes;
+    }
+    Files.deleteIfExists(stamp);
+    deleteTree(classes);
+    javac(classes.resolve("launcher"), null, launcher, true);
+    javac(classes.resolve("mapped"), mappedBin, mappedSources, false);
+    javac(classes.resolve("official"), officialJar, officialSources, false);
     javac(classes.resolve("inspector"), null, inspector, false);
     extractResources(officialJar, classes.resolve("resources"));
+    Files.write(stamp, key.toString().getBytes(StandardCharsets.UTF_8));
     return classes;
   }
 

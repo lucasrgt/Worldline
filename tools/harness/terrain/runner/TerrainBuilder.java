@@ -37,6 +37,14 @@ final class TerrainBuilder {
     Path mappedBin = game.mappedBin(root);
     TerrainProcess.require(Files.isRegularFile(mappedBin.resolve("net/minecraft/src/World.class")),
         "mapped server classes missing under " + root.relativize(mappedBin));
+    List<Path> inputs = new ArrayList<Path>(Arrays.asList(terrain.resolve("runner/TerrainBuilder.java"),
+        root.resolve("tools/harness/HexDigest.java"), mappedBin, officialJar));
+    for (String part : Arrays.asList("launcher", "common", game.mappedSrcDir, game.officialSrcDir))
+      inputs.add(terrain.resolve(part));
+    CompileStamp stamp = new CompileStamp(classes.resolve("twins"), inputs);
+    if (stamp.current())
+      return classes;
+    stamp.invalidate();
     for (String sub : Arrays.asList("launcher", "mapped", "official", "resources"))
       TerrainProcess.deleteTree(classes.resolve(sub));
     javac(root, classes.resolve("launcher"), null,
@@ -50,6 +58,7 @@ final class TerrainBuilder {
     officialSrc.addAll(TerrainProcess.javaSources(terrain.resolve(game.officialSrcDir)));
     javac(root, classes.resolve("official"), officialJar, officialSrc, false);
     extractResources(officialJar, classes.resolve("resources"));
+    stamp.write();
     return classes;
   }
 

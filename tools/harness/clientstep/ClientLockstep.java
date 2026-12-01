@@ -65,7 +65,7 @@ public final class ClientLockstep {
     }
   }
 
-  /** Recompiles the runner into a cleared flat class directory on every start. */
+  /** Compiles the runner into a cleared flat class directory when its stamp is stale. */
   private static Path compileRunner(Path root) throws Exception {
     List<Path> sources = new ArrayList<>();
     try (Stream<Path> files = Files.list(root.resolve("tools/harness/clientstep/runner"))) {
@@ -75,15 +75,29 @@ public final class ClientLockstep {
     sources.add(root.resolve("tools/harness/SafeTreeDelete.java"));
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
     sources.add(root.resolve("tools/harness/JvmThroughput.java"));
+    sources.add(root.resolve("tools/harness/CompileStamp.java"));
     Path output = root.resolve(".worldline/clientstep/runner");
-    clear(output);
-    Files.createDirectories(output);
+    Path stamp = output.resolveSibling("runner.stamp");
     List<String> javac = new ArrayList<>(List.of(javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8",
         "--release", "21", "-Xlint:all,-options,-serial", "-Werror", "-d", output.toString()));
     sources.forEach(source -> javac.add(source.toString()));
+    // reuse the runner while the JDK, this file and every source are unchanged (sources by size and time)
+    StringBuilder key = new StringBuilder(System.getProperty("java.home")).append('\n')
+        .append(System.getProperty("java.vm.version")).append('\n').append(String.join(" ", javac)).append('\n');
+    for (Path source : sources)
+      key.append(Files.size(source)).append(' ').append(Files.getLastModifiedTime(source).toMillis()).append('\n');
+    Path self = root.resolve("tools/harness/clientstep/ClientLockstep.java");
+    key.append(Files.size(self)).append(' ').append(Files.getLastModifiedTime(self).toMillis()).append('\n');
+    if (Files.isRegularFile(stamp) && Files.readString(stamp).contentEquals(key)
+        && Files.isRegularFile(output.resolve("ClientstepRunner.class")))
+      return output;
+    Files.deleteIfExists(stamp);
+    clear(output);
+    Files.createDirectories(output);
     int exit = waitFor(new ProcessBuilder(javac).directory(root.toFile()).inheritIO().start(), 180);
     if (exit != 0)
       throw new IllegalStateException("javac of the client lockstep runner exited " + exit);
+    Files.writeString(stamp, key);
     return output;
   }
 

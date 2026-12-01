@@ -244,13 +244,17 @@ public final class ServerLockstep {
 
   private Path build() throws Exception {
     Path classes = out.resolve("classes");
-    if (Files.exists(classes))
-      SafeTreeDelete.delete(classes);
     Path lockstep = root.resolve("tools/harness/lockstep");
     Path mapped = game.mappedBin(root);
     require(Files.isRegularFile(mapped.resolve("net/minecraft/src/World.class")),
         "mapped server classes are missing for " + game.id + ": " + mapped);
     Path official = game.officialJar(root);
+    CompileStamp stamp = new CompileStamp(classes, game.buildInputs(root));
+    if (stamp.current() && Files.isRegularFile(classes.resolve("lockstep-agent.jar")))
+      return classes; // generated twins (classes/intermediary) are rebuilt by every process that needs them
+    stamp.invalidate();
+    if (Files.exists(classes))
+      SafeTreeDelete.delete(classes);
     List<Path> common = sources(lockstep.resolve("common"));
     common.add(root.resolve("tools/harness/HexDigest.java"));
     common.add(root.resolve("tools/harness/wire/sync/NetworkWriterSchedule.java")); // the wire's writer schedule
@@ -267,6 +271,7 @@ public final class ServerLockstep {
     officialSources.addAll(sources(lockstep.resolve(game.officialSources)));
     javac(classes.resolve("official"), official, officialSources, false);
     extractResources(official, classes.resolve("resources"));
+    stamp.write();
     return classes;
   }
 
