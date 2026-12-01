@@ -19,7 +19,10 @@ public final class ClientstepRunner {
   public static void main(String[] arguments) {
     try {
       if (arguments.length != 1)
-        throw new IllegalArgumentException("usage: ClientLockstep verify|freeze|run|NAME|generate-SEED[-TICKS]");
+        throw new IllegalArgumentException(
+            "usage: ClientLockstep verify|freeze|run|NAME|generate-SEED[-TICKS]|window...");
+      if (arguments[0].startsWith("window"))
+        ClientstepWindowDisplay.snapshot(); // the X sockets that exist before any private display starts
       new ClientstepRunner().execute(arguments[0]);
     } catch (Exception error) {
       System.err.println("client lockstep failed: " + error.getMessage());
@@ -33,6 +36,10 @@ public final class ClientstepRunner {
     Files.createDirectories(w.out);
     inputs();
     Path classes = new ClientstepBuild(w).build();
+    if (selector.startsWith("window")) {
+      new ClientstepWindowRunner(w, classes).execute(selector);
+      return;
+    }
     ClientstepTwins twins = new ClientstepTwins(w, classes);
     Path evidence = w.root.resolve(ClientstepWorkspace.EVIDENCE);
     if (selector.equals("verify") || selector.equals("freeze")) {

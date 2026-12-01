@@ -28,6 +28,7 @@ import java.util.stream.Stream;
  * java tools/harness/clientstep/ClientLockstep.java generate-SEED[-TICKS] # generated inputs
  * CLIENTSTEP_SCRIPT=PATH java tools/harness/clientstep/ClientLockstep.java run
  * CLIENTSTEP_COVERAGE=1 ...                                             # plus JaCoCo of the client JAR
+ * java tools/harness/clientstep/ClientLockstep.java window:NAME         # real window in a private X display
  * </pre>
  */
 public final class ClientLockstep {
@@ -69,6 +70,7 @@ public final class ClientLockstep {
     }
     sources.add(root.resolve("tools/harness/HexDigest.java"));
     sources.add(root.resolve("tools/harness/SafeTreeDelete.java"));
+    sources.add(root.resolve("tools/harness/BoundedSleep.java"));
     Path output = root.resolve(".worldline/clientstep/runner");
     clear(output);
     Files.createDirectories(output);

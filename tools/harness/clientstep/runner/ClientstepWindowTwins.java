@@ -1,0 +1,165 @@
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Runs one script through the real-window driver: the mapped twin twice, then the official twin
+ * twice, each game process alone on its own private display (ClientstepWindowDisplay), at most two
+ * at once. The class path holds the real LWJGL 2.9.4, JInput and paulscode JARs of the RetroMCP
+ * workspace and no stand-in; OpenAL Soft writes the mixed output to a WAV file per run. The four
+ * traces must be byte-identical; the mixed audio is summarised per run (ClientstepWindowWav).
+ */
+final class ClientstepWindowTwins {
+  private static final String[] TWINS = {"mapped", "official"};
+  private static final String[] LIBRARIES = {
+      "org/lwjgl/lwjgl/lwjgl/2.9.4-nightly-20150209/lwjgl-2.9.4-nightly-20150209.jar",
+      "org/lwjgl/lwjgl/lwjgl_util/2.9.4-nightly-20150209/lwjgl_util-2.9.4-nightly-20150209.jar",
+      "net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar", "net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar",
+      "com/paulscode/soundsystem/20120107/soundsystem-20120107.jar",
+      "com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824.jar",
+      "com/paulscode/codecjorbis/20230120/codecjorbis-20230120.jar",
+      "com/paulscode/codecwav/20101023/codecwav-20101023.jar"};
+  private final ClientstepWorkspace w;
+  private final Path classes;
+  final Path out;
+  final ClientstepWindowResources resources;
+
+  ClientstepWindowTwins(ClientstepWorkspace workspace, Path classes) throws Exception {
+    w = workspace;
+    this.classes = classes;
+    out = w.out.resolve("window");
+    Files.createDirectories(out);
+    resources = new ClientstepWindowResources(w, out);
+  }
+
+  /** Runs the four processes and returns the agreed trace hash; NAME.trace and NAME.audio stay. */
+  String agree(Path script) throws Exception {
+    return agree(script, false);
+  }
+
+  /** With scene set, each process writes the title screen's RGBA framebuffer instead of a trace. */
+  String agree(Path script, boolean scene) throws Exception {
+    String name = ClientstepWorkspace.stem(script);
+    List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
+    List<String> audio = new ArrayList<>();
+    Path logs = Files.createDirectories(out.resolve("logs"));
+    for (String twin : TWINS) {
+      List<Process> pair = new ArrayList<>();
+      List<ClientstepWindowDisplay> displays = new ArrayList<>();
+      try {
+        for (int run = 1; run <= 2; run++) {
+          Path directory = out.resolve("runs/" + name + "-" + twin + "-" + run);
+          if (Files.exists(directory))
+            w.delete(directory);
+          Files.createDirectories(directory);
+          directories.add(directory);
+          Path trace = out.resolve(name + "-" + twin + "-" + run + ".trace");
+          Files.deleteIfExists(trace);
+          traces.add(trace);
+          ClientstepWindowDisplay display = new ClientstepWindowDisplay(logs);
+          displays.add(display);
+          pair.add(launch(display, twin, script, trace, directory, scene));
+        }
+        for (int index = 0; index < 2; index++) {
+          Process process = pair.get(index);
+          Path trace = traces.get(traces.size() - 2 + index), log = log(trace);
+          if (!process.waitFor(3600, TimeUnit.SECONDS))
+            throw new IllegalStateException("window twin timed out: " + log);
+          ClientstepWorkspace.require(process.exitValue() == 0, "window twin failed: " + tail(log));
+          String output = Files.readString(log, StandardCharsets.UTF_8);
+          ClientstepWorkspace.require(output.contains("CLIENTSTEP_WINDOW=display:" + displays.get(index).display
+              + ",created:true"), "no private-display proof in " + log);
+          String source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
+              : "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class";
+          ClientstepWorkspace.require(output.replace('\\', '/').contains(source),
+              "wrong Minecraft class source in " + log);
+          Path wav = directories.get(directories.size() - 2 + index).resolve("mixed.wav");
+          audio.add(twin + "-" + (index + 1) + " " + displays.get(index).backend + " "
+              + ClientstepWindowWav.summary(wav));
+        }
+      } finally {
+        for (Process process : pair)
+          if (process.isAlive()) {
+            process.descendants().forEach(ProcessHandle::destroyForcibly);
+            process.destroyForcibly();
+          }
+        for (ClientstepWindowDisplay display : displays)
+          display.close();
+      }
+    }
+    for (Path trace : traces)
+      ClientstepWorkspace.require(Files.mismatch(traces.get(0), trace) == -1, "window traces differ: " + traces.get(0)
+          + " vs " + trace + (scene ? "" : " (first line " + firstDifference(traces.get(0), trace) + ")"));
+    String sha = HexDigest.sha256Hex(Files.readAllBytes(traces.get(0)));
+    Files.move(traces.get(0), out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
+    Files.write(out.resolve(name + ".audio"), audio, StandardCharsets.UTF_8);
+    for (Path trace : traces) {
+      Files.deleteIfExists(trace);
+      Files.deleteIfExists(log(trace));
+    }
+    if (!"1".equals(System.getenv("CLIENTSTEP_WINDOW_KEEP")))
+      for (Path directory : directories)
+        w.delete(directory);
+    return sha;
+  }
+
+  private Process launch(ClientstepWindowDisplay display, String twin, Path script, Path trace, Path directory,
+      boolean scene) throws IOException {
+    String sep = File.pathSeparator;
+    boolean mapped = twin.equals("mapped");
+    StringBuilder game = new StringBuilder(classes.resolve(mapped ? "mapped" : "official").toString());
+    for (String library : LIBRARIES)
+      game.append(sep).append(w.workspace.resolve("libraries/" + library));
+    game.append(sep).append(mapped ? w.workspace.resolve("minecraft/bin") + sep + classes.resolve("resources")
+        : w.workspace.resolve("jars/minecraft.jar").toString());
+    Path natives = resources.natives(), alsoft = resources.alsoft(directory);
+    resources.install(directory.resolve(".minecraft/resources"));
+    String asm = ClientstepWorkspace.ASM;
+    List<String> command = new ArrayList<>(List.of(ClientstepWorkspace.java("java"), "--add-exports",
+        asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-opens",
+        "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Xmx1g",
+        "-Dclientstep.window=1",
+        "-Dclientstep.window.pace=" + ("0".equals(System.getenv("CLIENTSTEP_WINDOW_PACE")) ? 0 : 1),
+        "-Djava.awt.headless=false", "-Duser.home=" + directory,
+        "-Djava.library.path=" + natives, "-Dorg.lwjgl.librarypath=" + natives,
+        // the resource thread's S3 index request fails at once, as offline, and it installs the local files
+        "-Dhttp.proxyHost=127.0.0.1", "-Dhttp.proxyPort=9", "-Dhttp.nonProxyHosts=",
+        "-Djinput.useDefaultPlugin=false", "-Dnet.java.games.input.useDefaultPlugin=false",
+        "-cp", classes.resolve("launcher").toString(), "ClientstepLauncher", mapped ? "net/minecraft/src/" : "-",
+        game.toString(), mapped ? "net.minecraft.src.ClientstepWindowMain" : "ClientstepWindowMain",
+        script.toString(), trace.toString(), directory.toString()));
+    if (scene)
+      command.add("scene");
+    ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile()).redirectErrorStream(true)
+        .redirectOutput(log(trace).toFile());
+    Map<String, String> environment = builder.environment();
+    environment.clear();
+    environment.putAll(display.childEnvironment(directory, alsoft));
+    display.guard(environment);
+    return builder.start();
+  }
+
+  private static Path log(Path trace) {
+    return trace.resolveSibling(trace.getFileName() + ".log");
+  }
+
+  private static String tail(Path log) throws IOException {
+    List<String> lines = Files.readAllLines(log);
+    return log + "\n" + String.join("\n", lines.subList(Math.max(0, lines.size() - 25), lines.size()));
+  }
+
+  static String firstDifference(Path left, Path right) throws IOException {
+    List<String> a = Files.readAllLines(left), b = Files.readAllLines(right);
+    for (int index = 0; index < Math.min(a.size(), b.size()); index++)
+      if (!a.get(index).equals(b.get(index)))
+        return (index + 1) + ": " + a.get(index) + " | " + b.get(index);
+    return Math.min(a.size(), b.size()) + 1 + ": length";
+  }
+}
