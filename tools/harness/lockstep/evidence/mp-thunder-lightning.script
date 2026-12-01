@@ -1,0 +1,144 @@
+lockstep-script 2
+# Weather: real thunder + vanilla World.doRandomUpdateTicks lightning strike (difficulty 2).
+# Offline seed search (seed 17320110707, rand-seed 17320111630, dist-seed 17320111632) hits
+# rand.nextInt(100000) == 0 in Savanna chunk (-1, 4) at tick 218, world (-9, 64, 66) = rel (-79,
+# 64, 2):
+# ignites Block.fire (difficulty >= 2), charges EntityCreeper (6.0F blast), transforms EntityPig
+# -> EntityPigZombie.
+seed 17320110707
+rand-seed 17320111630
+dist-seed 17320111632
+math-seed 17320111503
+entity-seed 17320111504
+container-seed 17320111505
+nether-rand-seed 17320111511
+nether-dist-seed 17320111512
+mobs 1
+difficulty 2
+preload 196
+anchor none
+nether 0
+pvp 1
+time 6000
+rain 10000 1
+thunder 10000 1
+ticks 305
+digest-every 75
+@ 1 login 0 alice 1
+# Build open-sky planks floor at y=63 around rel (-79, 64, 2) = world (-9, 64, 66) just before
+# tick 218
+# so getTopSolidOrLiquidBlock(-9, 66) == 64 and canLightningStrikeAt(-9, 64, 66) == true.
+@ 210 set -81 63 0 5 0
+@ 210 set -80 63 0 5 0
+@ 210 set -79 63 0 5 0
+@ 210 set -78 63 0 5 0
+@ 210 set -77 63 0 5 0
+@ 210 set -81 63 1 5 0
+@ 210 set -80 63 1 5 0
+@ 210 set -79 63 1 5 0
+@ 210 set -78 63 1 5 0
+@ 210 set -77 63 1 5 0
+@ 210 set -81 63 2 5 0
+@ 210 set -80 63 2 5 0
+@ 210 set -79 63 2 5 0
+@ 210 set -78 63 2 5 0
+@ 210 set -77 63 2 5 0
+@ 210 set -81 63 3 5 0
+@ 210 set -80 63 3 5 0
+@ 210 set -79 63 3 5 0
+@ 210 set -78 63 3 5 0
+@ 210 set -77 63 3 5 0
+@ 210 set -81 63 4 5 0
+@ 210 set -80 63 4 5 0
+@ 210 set -79 63 4 5 0
+@ 210 set -78 63 4 5 0
+@ 210 set -77 63 4 5 0
+# Clear sky above the pen (y=64..67) and enclose perimeter walls at y=64..65
+@ 211 set -80 64 1 0 0
+@ 211 set -79 64 1 0 0
+@ 211 set -78 64 1 0 0
+@ 211 set -80 64 2 0 0
+@ 211 set -79 64 2 0 0
+@ 211 set -78 64 2 0 0
+@ 211 set -80 64 3 0 0
+@ 211 set -79 64 3 0 0
+@ 211 set -78 64 3 0 0
+@ 211 set -80 65 1 0 0
+@ 211 set -79 65 1 0 0
+@ 211 set -78 65 1 0 0
+@ 211 set -80 65 2 0 0
+@ 211 set -79 65 2 0 0
+@ 211 set -78 65 2 0 0
+@ 211 set -80 65 3 0 0
+@ 211 set -79 65 3 0 0
+@ 211 set -78 65 3 0 0
+@ 211 set -80 66 2 0 0
+@ 211 set -79 66 2 0 0
+@ 211 set -78 66 2 0 0
+@ 212 set -81 64 0 1 0
+@ 212 set -80 64 0 1 0
+@ 212 set -79 64 0 1 0
+@ 212 set -78 64 0 1 0
+@ 212 set -77 64 0 1 0
+@ 212 set -81 64 1 1 0
+@ 212 set -77 64 1 1 0
+@ 212 set -81 64 2 1 0
+@ 212 set -77 64 2 1 0
+@ 212 set -81 64 3 1 0
+@ 212 set -77 64 3 1 0
+@ 212 set -81 64 4 1 0
+@ 212 set -80 64 4 1 0
+@ 212 set -79 64 4 1 0
+@ 212 set -78 64 4 1 0
+@ 212 set -77 64 4 1 0
+@ 212 set -81 65 0 1 0
+@ 212 set -80 65 0 1 0
+@ 212 set -79 65 0 1 0
+@ 212 set -78 65 0 1 0
+@ 212 set -77 65 0 1 0
+@ 212 set -81 65 1 1 0
+@ 212 set -77 65 1 1 0
+@ 212 set -81 65 2 1 0
+@ 212 set -77 65 2 1 0
+@ 212 set -81 65 3 1 0
+@ 212 set -77 65 3 1 0
+@ 212 set -81 65 4 1 0
+@ 212 set -80 65 4 1 0
+@ 212 set -79 65 4 1 0
+@ 212 set -78 65 4 1 0
+@ 212 set -77 65 4 1 0
+# Spawn Creeper (x2), Pig, and Zombie inside the strike pen 3 ticks before the real strike at tick
+# 218
+@ 215 spawn -78 64 2 Creeper 0
+@ 215 spawn -80 64 2 Creeper 0
+@ 215 spawn -79 64 1 Pig 0
+@ 215 spawn -78 64 3 Zombie 0
+# Tick 218: World.doRandomUpdateTicks strikes (-9, 64, 66)!
+# After strike, fly alice over the hill (from 60.5,65,62.5 up to y=97, west to -6.5,66, then down
+# to 64)
+# so the charged creeper detects alice and detonates its 6.0F charged explosion!
+@ 220 set -76 63 2 1 0
+@ 220 set -76 64 2 0 0
+@ 220 set -76 65 2 0 0
+@ 220 set -77 64 2 0 0
+@ 220 set -77 65 2 0 0
+@ 221 move 0 0 8 0 0
+@ 222 move 0 0 8 0 0
+@ 223 move 0 0 8 0 0
+@ 224 move 0 0 8 0 0
+@ 225 move 0 -8 0 0 0
+@ 226 move 0 -8 0 0 0
+@ 227 move 0 -8 0 0 0
+@ 228 move 0 -8 0 0 0
+@ 229 move 0 -8 0 0 0
+@ 230 move 0 -8 0 0 0
+@ 231 move 0 -8 0 0 0
+@ 232 move 0 -8 0 3.5 0
+@ 233 move 0 -3 0 0 0
+@ 234 move 0 0 -8 0 1
+@ 235 move 0 0 -8 0 1
+@ 236 move 0 0 -8 0 1
+@ 237 move 0 0 -8 0 1
+@ 238 move 0 -1.0 -1.0 0 1
+@ 239 move 0 0 0 0 1
+@ 295 respawn 0

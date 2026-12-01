@@ -35,7 +35,7 @@ final class OfficialLockstepWorlds {
         script.seed); // SaveOldDir
     server.e[0] = world;
     world.a(new dm(server, world)); // addWorldAccess(WorldManager)
-    world.q = script.mobs ? 1 : 0; // difficultySetting
+    world.q = script.difficulty; // difficultySetting
     world.a(script.mobs, script.mobs); // setAllowedSpawnTypes
     server.f.a(server.e); // setPlayerManager
   }
@@ -80,7 +80,7 @@ final class OfficialLockstepWorlds {
           : other != null ? (dp) other : new eg(server, save, level, -1, seed, server.e[0]); // WorldServerMulti
       server.e[index].a(new dm(server, server.e[index])); // addWorldAccess(WorldManager)
       boolean monsters = server.d.a("spawn-monsters", true);
-      server.e[index].q = monsters ? 1 : 0; // difficultySetting
+      server.e[index].q = script.hasDifficulty ? script.difficulty : (monsters ? 1 : 0); // difficultySetting
       server.e[index].a(monsters, server.m); // setAllowedSpawnTypes
       server.f.a(server.e); // setPlayerManager
     }
@@ -129,6 +129,29 @@ final class OfficialLockstepWorlds {
     world.C.c(chunkX, chunkZ); // chunkProviderServer.loadChunk
     while (world.f()) { // func_6156_d
     }
+  }
+
+  boolean saveChunks() {
+    world.a(true, (pj) null); // saveWorld
+    return true;
+  }
+
+  boolean unloadChunk(int chunkX, int chunkZ) {
+    if (!world.C.a(chunkX, chunkZ)) // chunkExists
+      return false;
+    world.C.d(chunkX, chunkZ); // func_374_c
+    ay spawn = world.n(); // getSpawnPoint
+    int dx = chunkX * 16 + 8 - spawn.a, dz = chunkZ * 16 + 8 - spawn.c;
+    return dx < -128 || dx > 128 || dz < -128 || dz > 128;
+  }
+
+  boolean loadChunk(int chunkX, int chunkZ) {
+    if (world.C.a(chunkX, chunkZ)) // chunkExists
+      return false;
+    world.C.c(chunkX, chunkZ); // loadChunk
+    while (world.f()) { // func_6156_d
+    }
+    return world.C.a(chunkX, chunkZ);
   }
 
   int[] spawn() {

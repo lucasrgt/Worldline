@@ -30,9 +30,9 @@ processes (`OfficialLockstepMain`, compiled against the untouched server JAR nam
 byte-identical. Two runs per twin prove run-to-run determinism; mapped against official proves the
 driver does not depend on decompiler artifacts. After agreement one copy is kept at
 `.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.
-`verify` of the 20 evidence scripts takes about 16 minutes under the default two twin processes at
-a time (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1`, measured 995 s without
-coverage and 936 s with JaCoCo coverage).
+`verify` of the 27 vanilla evidence scripts takes about 20 minutes under the default two twin
+processes at a time (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1`, measured
+with JaCoCo coverage).
 
 ## Layout
 
@@ -95,6 +95,8 @@ spawn packet of an `EntityItem` snaps the item's position when a player starts t
 Header lines are `key value`; `#` starts a comment. Required keys: `seed` (world seed), `rand-seed`,
 `dist-seed`, `math-seed`, `entity-seed`, `container-seed`, `mobs` (`0`/`1`), `preload` (0..196
 blocks), `anchor` (`dx y dz` relative to the spawn point, or `none`), `ticks`, `digest-every`.
+Optional header key: `difficulty 0|1|2|3` (defaults to `mobs ? 1 : 0` when omitted, keeping prior
+traces byte-identical; emitted as `difficulty=<N>` in `config` or `config2` only when present).
 Inputs are `@ TICK OP ...`; `x`/`z` are relative to the spawn point and `y` is absolute or `~K`
 (`World.getHeightValue(x, z) + K` when applied):
 
@@ -107,6 +109,9 @@ Inputs are `@ TICK OP ...`; `x`/`z` are relative to the spawn point and `y` is a
 | `break x y z` | `ItemInWorldManager.func_325_c` (finished digging, empty hand) |
 | `spawn x y z Name yaw` | `EntityList.createEntityInWorld`, position `(x + 0.5, y, z + 0.5)`, `entityJoinedWorld` |
 | `item x y z id count damage` | `EntityItem` at the cell centre, pickup delay 10, `entityJoinedWorld` |
+| `chunk-save` | `World.saveWorld(true, null)` on the selected dimension |
+| `chunk-unload dx dz` | queues loaded chunk `((originX + dx) >> 4, (originZ + dz) >> 4)` for unload via `ChunkProviderServer.func_374_c` (echoes `0` inside the 128-block spawn-protection square or if unloaded) |
+| `chunk-load dx dz` | reloads unloaded chunk `((originX + dx) >> 4, (originZ + dz) >> 4)` from disk via `ChunkProviderServer.loadChunk` and drains lighting (`func_6156_d`) |
 
 ## Trace format (`lockstep-trace 1`)
 
@@ -215,10 +220,10 @@ in through the same path; the world inputs `use`, `ignite` and `break` act throu
 ### Script format (`lockstep-script 2`)
 
 Additional header keys: `nether-rand-seed`, `nether-dist-seed` (required), `nether 0|1`, `pvp 0|1`
-(default 1), `time T`, `rain T R`, `thunder T R` (initial world info of both worlds, as a
-`level.dat` would carry it). `anchor` is `none` or `client`; `preload` must be 196. World inputs
-accept a trailing `dim=-1` (x/z relative to the nether spawn); `use`, `ignite`, `break` are
-overworld only.
+(default 1), optional `difficulty 0|1|2|3` (default `mobs ? 1 : 0`), `time T`, `rain T R`,
+`thunder T R` (initial world info of both worlds, as a `level.dat` would carry it). `anchor` is
+`none` or `client`; `preload` must be 196. World inputs accept a trailing `dim=-1` (x/z relative to
+the nether spawn); `use`, `ignite`, `break` are overworld only.
 
 Client inputs are `@ TICK OP P ...` with `P` the client index (the anchor is 0 when present).
 Block offsets `dx dy dz` are relative to the client's feet cell.
@@ -728,6 +733,13 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `mp-boats-fishing-sleep` | Three concurrent clients, 465 ticks, night + rain + thunder: multi-player boat launch, high-speed steering, collisions, snow breaking, occupied refusal and breaking; fishing in rain/roofed water, Pig hook/yank and ground hook; 4-orientation beds, `TOO_FAR_AWAY`, `NOT_SAFE`, occupied, minecart dismount, unlit outdoor `SpawnerAnimals.performSleepSpawning`, lit enclosed all-players-sleeping night skip (`wakeUpAllPlayers` + `clearWeather`), daytime refusal, logout/re-login `SpawnX/Y/Z` NBT, bed respawn and bed break under sleeper | `5001004b7c87e735b7b4b0fe0eda8d204373211ea8f2f77dd32f066bf7b0115a` |
 | `mp-blocks-containers-world` | Three concurrent clients, 270 ticks (`pvp=0`): E-W/N-S double chests (`InventoryLargeChest`, all blocked-above and 3rd-chest refusals, bad-click), 4-face ladders, torches (floor/fence/4-wall/meta-0/raytrace), paintings (4 faces, overlap, >100t check, TNT blast, attack, `/save-all`), furnaces (stick 100t burnout, coal 200t smelt, `SlotFurnace`), farmland/crops/saplings/bonemeal, signs, stairs, slabs, ledge sneaking, cobweb, creeper fuse-abort, eggs, PvP-off arrow bounce, water/lava buckets, 5 pickaxe tiers | `c5cf45ad80e1dd097c76e04676dcfcd797e6c9761e63a9cd2e0f9acb0617db15` |
 | `mp-nether-edges` | Two concurrent clients, 220 ticks (`nether=1`): X-axis and Z-axis Nether portals, frame break collapse, both clients travelling through `Teleporter`, Nether water bucket fizz, Nether bed 5.0F flaming explosion, netherrack fire, soul sand, glowstone, Ghast fireball deflection, PigZombie pack aggro, `/save-all` | `71f992f238ba8951468e0c712d798d1a40e1ea1bc0783afa4d80b30a3372b54d` |
+| `mp-difficulty-peaceful` | Two concurrent clients, 270 ticks (`mobs=1`, `difficulty=0`, `nether=1`, `time=18000`): hostile `EntityMob` and Nether `EntityGhast` despawn, adjacent `Zombie` aggroed on spawn hitting `EntityPlayer.attackEntityFrom` `difficulty==0 -> 0` before despawn, non-mob TNT and cactus damage followed by 20-tick peaceful regeneration, passive/slime survival, outdoor night sleep skipping to `time=24001` without `performSleepSpawning` | `7c9e31224924299e05f5f6654c2afbc7c3a8cbe2eb2217b2784dba01d26d1d37` |
+| `mp-difficulty-easy` | Three concurrent clients, 260 ticks (`mobs=1`, `difficulty=1`, `time=18000`): Easy (`d/3 + 1`) damage scaling across Zombie (2), Spider (1), Skeleton arrow (2), and Creeper blast (11) vs unscaled TNT, plus night vs daylight Spider neutrality and undead burning | `924a7bbd6a6592e055f65ce83439ec5a89a64eb1c51af2cf9e64f177e02cd74c` |
+| `mp-difficulty-hard` | Three concurrent clients, 260 ticks (`mobs=1`, `difficulty=3`, `time=18000`): Hard (`d * 3 / 2`) damage scaling across Zombie (7), Spider (3), Skeleton arrow (6), and Creeper blast (37) vs unscaled TNT, plus night vs daylight Spider neutrality and undead burning | `dade733ecd7d5e455e41a1963f1cb89111e64f5d235b341688de1cac73dd5013` |
+| `mp-chunk-reload` | Two concurrent clients, 395 ticks (`mobs=1`, `difficulty=2`): after initial worldgen fluid ticks drain (~tick 295), builds populated chunk `(12, 4)` outside spawn protection, verifies `chunk-unload` spawn-guard refusal, runs `chunk-save` + `chunk-unload` (tick 311 `c- 12 4`) + disk `chunk-load` (tick 314 `c+ 12 4`); covers all 8 `TileEntity.readFromNBT` classes, 24 `Entity.readEntityFromNBT` classes (all 3 Minecart types, Painting, tamed & untamed Wolf, Arrow, Snowball, FallingSand, Boat, Item, TNT, and mobs), and proves pending scheduled ticks (water, repeater, `TileEntityPiston`, 20-tick stone button, ignited TNT) survive unload+reload and fire after tick 314 | `cfcab7d6bbe3c3c08abafae20b409506b93271af2d41d2c47b0d6efeda5e7d2a` |
+| `mp-world-edges-void` | Three concurrent clients, 300 ticks (`mobs=0`, `difficulty=1`): out-of-world `y=-1` and `y=128` guards in `World`, player fall past `y < -64` void damage/death (`EntityLiving.kill`) and respawn, void entity drops (`Entity.kill`), water/lava/sand/gravel/glowstone/torch/piston behavior at `y=0` and `y=127`, player digging at `y=0`/`y=127`, placement attempts at `y=-1`/`y=128`, and upward projectiles above `y=128` | `ac7ef4bc6fb9d3ec6d99c57252446f6e9797f468d569f14ca23d928c86fc908a` |
+| `mp-thunder-lightning` | One client, 305 ticks (`mobs=1`, `difficulty=2`, `rain 10000 1`, `thunder 10000 1`): real vanilla `World.doRandomUpdateTicks` lightning bolt at tick 218 in Savanna chunk `(-1, 4)` at `(-9, 64, 66)`, igniting `Block.fire`, transforming `EntityPig` into `EntityPigZombie`, and charging `EntityCreeper` for a `6.0F` blast at tick 281 | `ebb5021e8122f4c0a88cd237fee8ff1f3b301855b83d5d4abd7df0cf382946b4` |
+| `mp-piston-moving-window` | Two clients, 225 ticks (`mobs=0`, `difficulty=1`): all 6 piston orientations (`0..5`) during the 2-tick extending and retracting `BlockPistonMoving` (36) windows and extended `BlockPistonExtension` (34) state — entity pushing (`TileEntityPiston.func_31009_a`), `getCollisionBoundingBoxFromPool`, projectile raytrace (`setBlockBoundsBasedOnState`), `blockActivated`, null-TE fallback, orphan extension removal, 1-tick mid-motion retraction, mobility checks, and TNT exploding live block 36 (`dropBlockAsItemWithChance`) | `87368a4ca0758500e614c4ec4c1a90af86352202c7926f3ba1c1801f0b3be4b0` |
 
 `m1-world.trace` (about 1.5 MB) is published next to its script; the others are frozen by hash.
 `m1-world` exercises worldgen scheduled ticks (about 235,000 pending at setup), lava and water
@@ -738,6 +750,35 @@ The `generated-17320110800..04` scripts come from `suite-17320110800-5-400` and
 `generated-17320110900` comes from `suite-17320110900-1-260` (`LockstepGenerator`, see its
 javadoc for the activity list). They are committed as text, so changing the generator never
 changes frozen evidence; regenerate and refreeze deliberately.
+
+### Offline lightning seed search (`mp-thunder-lightning`)
+
+Beta 1.7.3's `World.doRandomUpdateTicks` checks each chunk in the player's `19 x 19` active chunk
+square (`activeChunkSet`) once per tick during a thunderstorm (`getIsThundering()`): if
+`rand.nextInt(100000) == 0`, it advances `updateLCG = updateLCG * 3 + 1013904223`, picks column
+`(chunkX * 16 + ((updateLCG >> 2) & 15), chunkZ * 16 + ((updateLCG >> 10) & 15))`, takes
+`y = getTopSolidOrLiquidBlock(x, z)`, and calls `addWeatherEffect(new EntityLightningBolt(world, x,
+y, z))` when `canLightningStrikeAt(x, y, z)` passes (rain-capable biome and clear sky).
+
+To trigger a genuine vanilla strike without modifying server code, an offline scanner booted the
+mapped `WorldServer` with `seed 17320110707`, `mobs 1`, `difficulty 2`, `preload 196`, `time 6000`,
+`rain 10000 1`, `thunder 10000 1`, one idle player (`alice`), and scanned 20 `(rand-seed,
+dist-seed)` pairs (`17320111500 + 10*k`, `dist = rand + 2`) over 220 ticks, intercepting
+`World.weatherEffects` additions:
+
+| `rand-seed` | `dist-seed` | Spawn | Strike tick | Chunk | World `(x, y, z)` | Rel `(dx, y, dz)` | Biome |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `17320111520` | `17320111522` | `(-164, 64, -14)` | 162 | `(-5, -11)` | `(-77, 68, -161)` | `(87, 68, -147)` | Forest |
+| `17320111630` | `17320111632` | `(70, 64, 64)` | **218** | **`(-1, 4)`** | **`(-9, 64, 66)`** | **`(-79, 64, 2)`** | **Savanna** |
+| `17320111670` | `17320111672` | `(-33, 64, -41)` | 187 | `(-10, 1)` | `(-156, 64, 28)` | `(-123, 64, 69)` | Forest |
+
+`mp-thunder-lightning.script` freezes the second hit (`rand-seed 17320111630`, `dist-seed
+17320111632`): a flat stone pen at `(-9, 63, 66)` is prepared before tick 218 with two `Creeper`s,
+a `Pig`, and a `Zombie` around `(-9, 64, 66)`. On tick 218 the vanilla bolt strikes `(-9, 64, 66)`:
+it ignites `Block.fire` at `(-9, 64, 66)` and `(-8, 64, 67)` (`difficulty >= 2`), transforms the
+`Pig` into `EntityPigZombie` (`eid 3418`), and charges both `Creeper`s (`EntityCreeper.getPowered()
+== true`). `alice` then flies to `(-7.5, 64, 66)` so a charged creeper fuses and detonates on tick
+281 with `6.0F` radius (dealing 65 damage, `hp: 10 -> -55`).
 
 ## Coverage
 
@@ -774,12 +815,6 @@ dedicated server never instantiates: `ChunkProvider` (`WorldServer` overrides
 `getChunkProvider`), `ChunkProviderSky` and `WorldProviderSky` (dimension 1). The server JAR has
 no client-only classes.
 
-> Note on baseline comparison: an earlier committed 9-run `coverage.tsv` reported 6261/8879
-> (70.5%) simulation branches and 8139/12653 (64.3%) total branches because `aggregate.exec` was
-> not removed before merging; a fresh clean merge of the 12 baseline scripts (`m1-world` through
-> `mushroom-spread`) yields 6205/8879 (69.9%) simulation branches and 8039/12653 (63.5%) total
-> branches. Both BEFORE columns are shown below alongside the clean 20-script AFTER aggregate.
-
 | Run | Methods run | Branches | Simulation branches |
 | --- | --- | --- | --- |
 | `arrow-explosion` | 999 / 3288 | 2786 / 12653 | 2380 / 8879 (26.8%) |
@@ -794,145 +829,141 @@ no client-only classes.
 | `m2-inputs` | 1293 / 3288 | 3654 / 12653 | 3010 / 8879 (33.9%) |
 | `mp-blocks-containers-world` | 1794 / 3288 | 5604 / 12653 | 4259 / 8879 (48.0%) |
 | `mp-boats-fishing-sleep` | 1689 / 3288 | 5035 / 12653 | 3895 / 8879 (43.9%) |
+| `mp-chunk-reload` | 1980 / 3288 | 5819 / 12653 | 4389 / 8879 (49.4%) |
 | `mp-minecart-collisions` | 1485 / 3288 | 4675 / 12653 | 3672 / 8879 (41.4%) |
+| `mp-difficulty-easy` | 1554 / 3288 | 4648 / 12653 | 3672 / 8879 (41.4%) |
+| `mp-difficulty-hard` | 1552 / 3288 | 4550 / 12653 | 3610 / 8879 (40.7%) |
+| `mp-difficulty-peaceful` | 1533 / 3288 | 4444 / 12653 | 3615 / 8879 (40.7%) |
 | `mp-minecarts-rails` | 1619 / 3288 | 5100 / 12653 | 3902 / 8879 (43.9%) |
 | `mp-nether-edges` | 1604 / 3288 | 4982 / 12653 | 3987 / 8879 (44.9%) |
+| `mp-piston-moving-window` | 1403 / 3288 | 4156 / 12653 | 3248 / 8879 (36.6%) |
 | `mp-pvp-wolves-handoff` | 1769 / 3288 | 5291 / 12653 | 3985 / 8879 (44.9%) |
 | `mp-redstone-pistons` | 1594 / 3288 | 4957 / 12653 | 3805 / 8879 (42.9%) |
+| `mp-thunder-lightning` | 1532 / 3288 | 4434 / 12653 | 3563 / 8879 (40.1%) |
+| `mp-world-edges-void` | 1485 / 3288 | 4247 / 12653 | 3296 / 8879 (37.1%) |
 | `mushroom-spread` | 1026 / 3288 | 2816 / 12653 | 2272 / 8879 (25.6%) |
 | `nether` | 1609 / 3288 | 4626 / 12653 | 3647 / 8879 (41.1%) |
 | `players-actions` | 1734 / 3288 | 4921 / 12653 | 3647 / 8879 (41.1%) |
-| **aggregate (20 runs, clean merge)** | **2553 / 3288 (77.6%)** | **9517 / 12653 (75.2%)** | **7172 / 8879 (80.8%)** |
+| **aggregate (26 runs, all but `mp-minecart-collisions`, clean merge)** | **2597 / 3288 (79.0%)** | **9657 / 12653 (76.3%)** | **7288 / 8879 (82.1%)** |
 
-Aggregate line and instruction totals (12-script clean baseline -> 20-script clean aggregate):
-- Simulation lines: `10259 / 12730 (80.6%)` -> **`11275 / 12730 (88.6%)`** (`+1016` lines)
-- All server lines: `15157 / 20951 (72.3%)` -> **`16776 / 20951 (80.1%)`** (`+1619` lines)
-- Simulation instructions: `64086 / 79947 (80.2%)` -> **`70849 / 79947 (88.6%)`** (`+6763`)
-- All server instructions: `92564 / 125680 (73.7%)` -> **`103093 / 125680 (82.0%)`** (`+10529`)
+Aggregate line, branch, instruction, and method totals (19-run clean BEFORE -> 26-run clean AFTER):
+- Simulation branches: `7161 / 8879 (80.7%)` -> **`7288 / 8879 (82.1%)`** (`+127`, `+1.4pp`)
+- Simulation lines: `11275 / 12730 (88.6%)` -> **`11503 / 12730 (90.4%)`** (`+228`, `+1.8pp`)
+- Simulation instructions: `70825 / 79947 (88.6%)` -> **`72046 / 79947 (90.1%)`** (`+1221`, `+1.5pp`)
+- All server branches: `9501 / 12653 (75.1%)` -> **`9657 / 12653 (76.3%)`** (`+156`, `+1.2pp`)
+- All server lines: `16776 / 20951 (80.1%)` -> **`17055 / 20951 (81.4%)`** (`+279`, `+1.3pp`)
+- All server instructions: `103065 / 125680 (82.0%)` -> **`104551 / 125680 (83.2%)`** (`+1486`, `+1.2pp`)
+- Official methods: `2553 / 3288 (77.6%)` -> **`2597 / 3288 (79.0%)`** (`+44`, `+1.4pp`)
 
-| Subsystem (aggregate) | Before (committed) | Before (12-run clean) | After (20-run clean) | Delta vs 12-run | Methods |
+| Subsystem (aggregate) | Before (12-run clean) | Before (19-run clean) | After (26-run clean) | Delta vs 19-run | Methods |
 | --- | --- | --- | --- | --- | --- |
-| **simulation** | **6261 / 8879 (70.5%)** | **6205 / 8879 (69.9%)** | **7172 / 8879 (80.8%)** | **+967 (+10.9pp)** | **1573 / 1833** |
-| world | 1052 / 1324 (79.5%) | 1049 / 1324 (79.2%) | 1082 / 1324 (81.7%) | +33 | 215 / 230 |
-| block | 1696 / 2929 (57.9%) | 1662 / 2929 (56.7%) | 2181 / 2929 (74.5%) | +519 | 604 / 726 |
-| entity | 1790 / 2714 (66.0%) | 1770 / 2714 (65.2%) | 2158 / 2714 (79.5%) | +388 | 548 / 627 |
-| chunk | 1658 / 1798 (92.2%) | 1659 / 1798 (92.3%) | 1661 / 1798 (92.4%) | +2 | 199 / 242 |
-| spawner | 65 / 114 (57.0%) | 65 / 114 (57.0%) | 90 / 114 (78.9%) | +25 | 7 / 8 |
-| items | 738 / 1466 (50.3%) | 707 / 1466 (48.2%) | 1010 / 1466 (68.9%) | +303 | 380 / 423 |
-| server | 486 / 614 (79.2%) | 484 / 614 (78.8%) | 506 / 614 (82.4%) | +22 | 99 / 114 |
-| other | 313 / 586 (53.4%) | 305 / 586 (52.0%) | 473 / 586 (80.7%) | +168 | 117 / 134 |
-| excluded | 341 / 1108 (30.8%) | 338 / 1108 (30.5%) | 356 / 1108 (32.1%) | +18 | 384 / 784 |
-| **ALL** | **8139 / 12653 (64.3%)** | **8039 / 12653 (63.5%)** | **9517 / 12653 (75.2%)** | **+1478 (+11.7pp)** | **2553 / 3288** |
+| **simulation** | **6205 / 8879 (69.9%)** | **7161 / 8879 (80.7%)** | **7288 / 8879 (82.1%)** | **+127 (+1.4pp)** | **1608 / 1833** |
+| world | 1049 / 1324 (79.2%) | 1082 / 1324 (81.7%) | 1101 / 1324 (83.2%) | +19 | 215 / 230 |
+| block | 1662 / 2929 (56.7%) | 2181 / 2929 (74.5%) | 2226 / 2929 (76.0%) | +45 | 612 / 726 |
+| entity | 1770 / 2714 (65.2%) | 2148 / 2714 (79.1%) | 2202 / 2714 (81.1%) | +54 | 575 / 627 |
+| chunk | 1659 / 1798 (92.3%) | 1660 / 1798 (92.3%) | 1668 / 1798 (92.8%) | +8 | 199 / 242 |
+| spawner | 65 / 114 (57.0%) | 90 / 114 (78.9%) | 91 / 114 (79.8%) | +1 | 7 / 8 |
+| items | 707 / 1466 (48.2%) | 1010 / 1466 (68.9%) | 1030 / 1466 (70.3%) | +20 | 388 / 423 |
+| server | 484 / 614 (78.8%) | 506 / 614 (82.4%) | 512 / 614 (83.4%) | +6 | 99 / 114 |
+| other | 305 / 586 (52.0%) | 468 / 586 (79.9%) | 469 / 586 (80.0%) | +1 | 117 / 134 |
+| excluded | 338 / 1108 (30.5%) | 356 / 1108 (32.1%) | 358 / 1108 (32.3%) | +2 | 385 / 784 |
+| **ALL** | **8039 / 12653 (63.5%)** | **9501 / 12653 (75.1%)** | **9657 / 12653 (76.3%)** | **+156 (+1.2pp)** | **2597 / 3288** |
 
-### Targeted simulation classes (BEFORE vs AFTER)
+### Targeted server-gap classes (19-run BEFORE vs 26-run AFTER)
 
-| Class | Subsystem | Before (committed) | Before (12-run) | After (20-run) | Delta (vs 12-run) | Remaining missed |
-| --- | --- | --- | --- | --- | --- | --- |
-| `World` | world | 723 / 940 | 722 / 940 | 751 / 940 | +29 | 189 |
-| `EntityMinecart` | entity | 112 / 292 | 105 / 292 | 242 / 292 | +137 | 50 |
-| `EntityWolf` | entity | 90 / 220 | 90 / 220 | 167 / 220 | +77 | 53 |
-| `BlockPistonBase` | block | 100 / 205 | 99 / 205 | 132 / 205 | +33 | 73 |
-| `EntityPlayer` | entity | 160 / 264 | 160 / 264 | 213 / 264 | +53 | 51 |
-| `BlockButton` | block | 39 / 138 | 39 / 138 | 85 / 138 | +46 | 53 |
-| `BlockRail` | block | 61 / 143 | 61 / 143 | 117 / 143 | +56 | 26 |
-| `Entity` | entity | 281 / 344 | 281 / 344 | 289 / 344 | +8 | 55 |
-| `BlockLever` | block | 80 / 140 | 75 / 140 | 90 / 140 | +15 | 50 |
-| `BlockDoor` | block | 28 / 84 | 21 / 84 | 56 / 84 | +35 | 28 |
-| `BlockRedstoneWire` | block | 151 / 206 | 122 / 206 | 165 / 206 | +43 | 41 |
-| `EntityFish` | entity | 45 / 98 | 42 / 98 | 64 / 98 | +22 | 34 |
-| `BlockBed` | block | 23 / 76 | 23 / 76 | 47 / 76 | +24 | 29 |
-| `BlockFire` | block | 64 / 116 | 90 / 116 | 91 / 116 | +1 | 25 |
-| `SpawnerAnimals` | spawner | 65 / 114 | 65 / 114 | 90 / 114 | +25 | 24 |
-| `BlockRedstoneTorch` | block | 33 / 80 | 33 / 80 | 56 / 80 | +23 | 24 |
-| `EntityPainting` | entity | 33 / 78 | 33 / 78 | 60 / 78 | +27 | 18 |
-| `EntityBoat` | entity | 61 / 104 | 60 / 104 | 75 / 104 | +15 | 29 |
-| `BlockChest` | block | 30 / 70 | 23 / 70 | 62 / 70 | +39 | 8 |
-| `BlockLadder` | block | 20 / 58 | 18 / 58 | 47 / 58 | +29 | 11 |
-| `BlockTorch` | block | 43 / 80 | 34 / 80 | 70 / 80 | +36 | 10 |
-| `BlockTrapDoor` | block | 20 / 56 | 20 / 56 | 42 / 56 | +22 | 14 |
-| `EntityLiving` | entity | 225 / 260 | 225 / 260 | 230 / 260 | +5 | 30 |
-| `EntityEgg` | entity | 34 / 68 | 34 / 68 | 41 / 68 | +7 | 27 |
-| `BlockFarmland` | block | 2 / 34 | 19 / 34 | 20 / 34 | +1 | 14 |
-| `BlockDispenser` | block | 40 / 70 | 30 / 70 | 55 / 70 | +25 | 15 |
-| `Chunk` | chunk | 175 / 204 | 175 / 204 | 175 / 204 | 0 | 29 |
-| `BlockRedstoneRepeater` | block | 50 / 79 | 42 / 79 | 54 / 79 | +12 | 25 |
-| `BlockPumpkin` | block | 5 / 34 | 5 / 34 | 5 / 34 | 0 | 29 |
-| `BlockPistonExtension` | block | 5 / 32 | 5 / 32 | 8 / 32 | +3 | 24 |
-| `EntitySnowball` | entity | 36 / 60 | 36 / 60 | 37 / 60 | +1 | 23 |
-| `EntityPlayerMP` | entity | 70 / 94 | 69 / 94 | 74 / 94 | +5 | 20 |
-
-Major supporting `other`/`items`/`server` gains: `RailLogic` (`52 -> 211/252`, +159), `ItemMap`
-(`0 -> 74/94`, +74), `ItemDoor` (`0 -> 27/38`, +27), `MapData` (`0 -> 25/52`, +25), `ItemPickaxe`
-(`2 -> 27/38`, +25), `MapInfo` (`0 -> 22/22`, +22), `ItemBucket` (`5 -> 24/46`, +19), `ItemDye`
-(`9 -> 25/34`, +16), `TileEntityDispenser` (`8 -> 18/32`, +10), `EntityTrackerEntry`
-(`112 -> 122/136`, +10), `TileEntityNote` (`0 -> 9/14`, +9), `InventoryLargeChest`
-(`0 -> 8/10`, +8).
+| Class | Subsystem | Methods | Branches (19 -> 26) | Instructions (19 -> 26) | Gap closed |
+| --- | --- | --- | --- | --- | --- |
+| `BlockPistonBase` | block | 17 -> 17/19 | 132 -> 149 / 205 (+17) | 1053 -> 1138 / 1240 (+85) | 6-dir moving piston & Y bounds |
+| `World` | world | 130 -> 130/135 | 751 -> 768 / 940 (+17) | 5974 -> 5996 / 6341 (+22) | Y=0/127 guards, lightning, difficulty |
+| `BlockPistonExtension` | block | 7 -> 9/12 | 8 -> 20 / 32 (+12) | 221 -> 443 / 480 (+222) | 6-dir bounds, collision, break/orphan |
+| `EntityLightningBolt` | entity | 3 -> 3/5 | 15 -> 27 / 32 (+12) | 203 -> 311 / 322 (+108) | Real thunder bolt, fire, mob strike |
+| `BlockPistonMoving` | block | 11 -> 13/17 | 16 -> 27 / 38 (+11) | 209 -> 354 / 367 (+145) | 2-tick window, raytrace, TNT drop |
+| `EntityMinecart` | entity | 25 -> 26/26 | 233 -> 241 / 292 (+8) | 2789 -> 2862 / 3158 (+73) | `readEntityFromNBT` (all 3 types) |
+| `TileEntityFurnace` | items | 12 -> 13/15 | 46 -> 53 / 92 (+7) | 309 -> 378 / 559 (+69) | `readFromNBT` chunk reload |
+| `Entity` | entity | 67 -> 69/71 | 289 -> 296 / 344 (+7) | 3120 -> 3152 / 3381 (+32) | Void `kill`, `onStruckByLightning`, NBT |
+| `Chunk` | chunk | 35 -> 35/36 | 175 -> 182 / 204 (+7) | 1795 -> 1809 / 1854 (+14) | Unload/reload, y=0/127 entity slices |
+| `EntityArrow` | entity | 8 -> 9/9 | 56 -> 61 / 70 (+5) | 1215 -> 1301 / 1325 (+86) | `readEntityFromNBT` chunk reload |
+| `EntityPainting` | entity | 9 -> 10/13 | 60 -> 65 / 78 (+5) | 570 -> 626 / 713 (+56) | `readEntityFromNBT` chunk reload |
+| `NetServerHandler` | server | 25 -> 25/28 | 181 -> 186 / 226 (+5) | 1917 -> 1938 / 2099 (+21) | y=128 placement cap & edge actions |
+| `TileEntityDispenser` | items | 10 -> 11/11 | 18 -> 22 / 32 (+4) | 179 -> 226 / 257 (+47) | `readFromNBT` chunk reload |
+| `EntityWolf` | entity | 31 -> 32/32 | 167 -> 171 / 220 (+4) | 1099 -> 1135 / 1297 (+36) | `readEntityFromNBT` (tamed + untamed) |
+| `EntityCreeper` | entity | 12 -> 14/15 | 24 -> 27 / 48 (+3) | 175 -> 215 / 294 (+40) | `onStruckByLightning`, `getPowered`, 6F |
+| `TileEntitySign` | items | 5 -> 6/6 | 2 -> 5 / 6 (+3) | 96 -> 133 / 144 (+37) | `readFromNBT` chunk reload |
+| `EntityPlayer` | entity | 44 -> 44/59 | 213 -> 216 / 264 (+3) | 1734 -> 1742 / 2051 (+8) | Difficulty 0/1/3 scaling + peaceful regen |
+| `EntityPig` | entity | 11 -> 13/13 | 13 -> 15 / 20 (+2) | 92 -> 137 / 147 (+45) | `onStruckByLightning` -> PigZombie + NBT |
+| `TileEntityNote` | items | 4 -> 5/5 | 9 -> 11 / 14 (+2) | 78 -> 94 / 101 (+16) | `readFromNBT` chunk reload |
+| `TileEntityPiston` | items | 10 -> 13/13 | 18 -> 19 / 22 (+1) | 288 -> 326 / 328 (+38) | `readFromNBT` + 6-dir `updatePushedObjects` |
+| `TileEntityRecordPlayer` | items | 2 -> 3/3 | 1 -> 2 / 2 (+1) | 10 -> 24 / 24 (+14) | `readFromNBT` chunk reload |
+| `EntityMob` / `EntityGhast` | entity | 10/10, 12/12 | 29/34 (+1), 49/54 (+1) | 201/201 (+2), 568/580 (+2) | Peaceful (`difficulty==0`) despawn |
+| `EntityLiving` | entity | 47 -> 48/49 | 230 -> 230 / 260 (0) | 2267 -> 2273 / 2554 (+6) | Void `kill()` (`y < -64`) |
+| `EntityItem` / `Snowball` / `TNT` / `Boat` / mobs | entity | +14 methods | +3 branches | +139 instructions | `readEntityFromNBT` chunk reload |
 
 ### Remaining uncovered gaps and concrete reasons
 
-Of the 1,707 remaining missed simulation branches across the official server JAR, a large share
-consists of client-only rendering methods retained in the server JAR, `singleplayerWorld` client
-interpolation blocks, defensive/unreachable guards, or chunk-reload NBT paths:
+Of the 1,591 remaining missed simulation branches across the official server JAR (down from 1,718
+before the 7 gap-closing scripts), the dominant share consists of client-only rendering methods
+retained in the server JAR, `singleplayerWorld` client interpolation blocks, or defensive/rare
+guards:
 
 - **Client-only `getBlockTextureFromSide*` methods in the server JAR** (~140+ branches never
   called by dedicated servers): `BlockPumpkin` (29/29 remaining — 100% of server logic is
   covered), `BlockPistonBase` (20), `BlockBed` (16), `BlockDoor` (14), `BlockStep` (12),
   `BlockRail` (8), `BlockPistonExtension` (8), `BlockLog` (8), `BlockCake` (8),
   `BlockRedstoneRepeater` (6), `BlockFarmland` (6), `BlockDispenser` (3), `BlockChest` (3).
-- **`World` (189 missed)**: primarily out-of-world Y/XZ bounds guards (`y < 0 || y >= 128`,
-  `x/z < -32000000 || >= 32000000`) across `setBlock*`, `getBlockLightValue_do`, `setLightValue`,
-  `getSavedLightValue`, `canExistingBlockSeeTheSky`, and `getHeightValue` (~70 branches),
-  loading an existing saved world in `<init>` (8), `singleplayerWorld` checks (~15), rare
-  thunder/lightning strike targets, and `updateEntityWithOptionalForce` unforced/chunk-edge
-  paths (13).
-- **`BlockPistonBase` (73), `BlockPistonExtension` (24), `BlockPistonMoving` (22)**: 28 branches
-  are client-only texture lookups (`a(II)I`); ~22 are `setBlockBoundsBasedOnState` /
-  `getCollidingBoundingBoxes` across all 6 orientations during live raytrace/entity collision on
-  the exact ticks of motion; the rest are rare retraction/BUD edge combinations in `playBlock`.
-- **`EntityMinecart` (50)**: `readEntityFromNBT` (10 branches, requires chunk unload + disk
-  reload), `singleplayerWorld` client position interpolation (~15 branches in `onUpdate`), and
-  rare rail-slope/corner velocity edge cases.
-- **`Entity` (55) & `EntityLiving` (30)**: `Entity.moveEntity` step-height / sneak-corner /
-  collided-axis sub-branches (~25), `EntityLiving.onLivingUpdate` client `newPosRotationIncrements`
-  interpolation (~11), `Entity.onStruckByLightning` (requires lightning hitting an entity
-  directly), and `Entity.readFromNBT` chunk-reload branches.
-- **`EntityWolf` (53)**: `setPathEntity` teleport loop edge slots and obstructed destination
-  checks (~21), `readEntityFromNBT` (2), client-only `worldObj.singleplayerWorld` checks, and
-  rare sit/angry/non-owner/porkchop combinations in `interact`.
-- **`EntityPlayer` (51) & `EntityPlayerMP` (20)**: `difficulty == 0` peaceful damage scaling,
-  `singleplayerWorld` guards, `goToSleep` rare status branches (`NOT_POSSIBLE_HERE` /
-  `OTHER_PROBLEM` while already dead or sleeping), `readEntityFromNBT` `Sleeping` flag reload,
+- **`World` (172 missed, down from 189)**: primarily out-of-world XZ bounds guards
+  (`x/z < -32000000 || >= 32000000`) and remaining unchecked Y/light paths across `setBlock*`,
+  `getBlockLightValue_do`, `setLightValue`, `getSavedLightValue`, and `canExistingBlockSeeTheSky`,
+  loading an existing saved world in `<init>` (8), `singleplayerWorld` checks (~15), and
+  `updateEntityWithOptionalForce` unforced/chunk-edge paths.
+- **`BlockPistonBase` (56, down from 73), `BlockPistonExtension` (12, down from 24),
+  `BlockPistonMoving` (11, down from 22)**: 28 branches are client-only texture lookups (`a(II)I`);
+  the remaining ~51 branches are rare retraction/BUD combinations in `playBlock`, invalid facing
+  defaults (`6..7`), and client-only bounding-box queries.
+- **`EntityMinecart` (51, down from 59)**: `singleplayerWorld` client position interpolation (~15
+  branches in `onUpdate`), rare rail-slope/corner velocity edge cases, and empty/invalid NBT slot
+  guards.
+- **`Entity` (48, down from 55) & `EntityLiving` (30)**: `Entity.moveEntity` step-height /
+  sneak-corner / collided-axis sub-branches (~25), `EntityLiving.onLivingUpdate` client
+  `newPosRotationIncrements` interpolation (~11), and rare liquid/rider NBT reload edges.
+- **`EntityWolf` (49, down from 53)**: `setPathEntity` teleport loop edge slots and obstructed
+  destination checks (~21), client-only `worldObj.singleplayerWorld` checks, and rare
+  sit/angry/non-owner/porkchop combinations in `interact`.
+- **`EntityPlayer` (48, down from 51) & `EntityPlayerMP` (20)**: unreachable `var1 instanceof
+  EntityArrow` check in `attackEntityFrom` (Beta 1.7.3 `EntityArrow.onUpdate` passes `this.owner`,
+  never `this`), `singleplayerWorld` guards, `goToSleep` rare status branches (`NOT_POSSIBLE_HERE`
+  / `OTHER_PROBLEM` while dead or already sleeping), `readEntityFromNBT` `Sleeping` flag reload,
   and rare `onUpdateEntity` network-sync/map branches.
-- **`BlockButton` (53) & `BlockLever` (50)**: `BlockButton.getOrientation` (8 branches, dead
+- **`BlockButton` (52) & `BlockLever` (49)**: `BlockButton.getOrientation` (8 branches, dead
   fallback after `canPlaceBlockOnSide` restricts buttons to faces 2..5) and floor orientation 5
   copied from `BlockLever` into `BlockButton.isIndirectlyPoweringTo` (3 dead branches); remaining
   branches are per-orientation `setBlockBoundsBasedOnState` raytrace hits and mismatched-face
   `isIndirectlyPoweringTo` queries.
-- **`BlockRedstoneWire` (41), `BlockRedstoneRepeater` (25), `BlockRedstoneTorch` (24)**:
+- **`BlockRedstoneWire` (41), `BlockRedstoneRepeater` (23), `BlockRedstoneTorch` (24)**:
   combinatorial neighbor connectivity flags in `BlockRedstoneWire.isPoweringTo` (up/down-step
   powering across all 4 horizontal sides), repeater 4-direction input/output wire pairings, and
   torch burnout recovery timing (`checkForBurnout` history eviction after 60 ticks).
 - **`EntityFish` (34) & `EntityBoat` (29)**: `singleplayerWorld` client interpolation in both
   `onUpdate` methods (~18 combined), `readEntityFromNBT`/`writeEntityToNBT` on active hooks, and
   probabilistic `ticksCatchable > 0` fish bite timing (`1/300` per tick in rain, `1/500` dry).
-- **`EntityEgg` (27) & `EntitySnowball` (23)**: copy-pasted `EntityArrow` `inGround` and
+- **`EntityEgg` (27) & `EntitySnowball` (22)**: copy-pasted `EntityArrow` `inGround` and
   `onCollideWithPlayer` code (~20 dead branches per class since neither sets `inGround = true`
-  on impact without a crafted NBT save) plus NBT reload.
-- **`BlockFire` (25), `SpawnerAnimals` (24), `EntityCreeper` (24), `Chunk` (29)**: rare fire
-  burnout/age/humidity permutations, `performSleepSpawning` blocked-bed fallback & spider-jockey
-  1% roll, `EntityCreeper` client-only `singleplayerWorld` fuse animation (10) & lightning-charged
-  creeper explosion, and `Chunk` out-of-range entity slice / save-flag edge branches.
+  on impact without a crafted NBT save).
+- **`BlockFire` (25), `SpawnerAnimals` (23), `EntityCreeper` (21, down from 24), `Chunk` (22, down
+  from 29)**: rare fire burnout/age/humidity permutations, `performSleepSpawning` blocked-bed
+  fallback & spider-jockey 1% roll, `EntityCreeper` client-only `singleplayerWorld` fuse animation
+  (10), and `Chunk` save-flag / empty-chunk edge branches.
 - **Unused utility/client methods**: `PlayerHashEntry.equals` (14), `MCHashEntry.equals` (14),
   `ChunkCoordinates.equals` (8), `DataWatcher.readWatchableObjects` (12, client packet decode),
   and `WorldChunkManagerHell.func_4065_a` (8, client biome query).
 
 Before version 2 the frozen evidence covered 1293 of 3288 methods and 3654 of 12653 branches
-(`m2-inputs`; `m1-world` 980 and 2635): 3010 of 8879 simulation branches (33.9%). The 20-script
-suite now covers **7172 of 8879 simulation branches (80.8%)** and **9517 of 12653 server branches
-(75.2%)** in a clean aggregate merge. Largest remaining uncovered simulation classes (missed
-branches): World 189, BlockPistonBase 73, Entity 55, BlockButton 53, EntityWolf 53,
-EntityPlayer 51, BlockLever 50, EntityMinecart 50, BlockRedstoneWire 41, EntityFish 34,
-EntityLiving 30, BlockBed 29, BlockPumpkin 29, Chunk 29, EntityBoat 29.
+(`m2-inputs`; `m1-world` 980 and 2635): 3010 of 8879 simulation branches (33.9%). The 26-script
+suite now covers **7288 of 8879 simulation branches (82.1%)**, **11503 of 12730 simulation lines
+(90.4%)**, **72046 of 79947 simulation instructions (90.1%)**, and **9657 of 12653 server branches
+(76.3%)** in a clean aggregate merge. Largest remaining uncovered simulation classes (missed
+branches): World 172, BlockPistonBase 56, BlockButton 52, EntityMinecart 51, BlockLever 49,
+EntityWolf 49, Entity 48, EntityPlayer 48, BlockRedstoneWire 41, EntityFish 34, EntityLiving 30,
+BlockBed 29, BlockPumpkin 29, EntityBoat 29, BlockDoor 28.
 
 ## Version 4: Minecraft 1.2.5 (`--game 1.2.5`)
 

@@ -40,6 +40,21 @@ interface LockstepGame {
   /** Loads one chunk through ChunkProviderServer and drains the lighting queue like initWorld. */
   void preload(int chunkX, int chunkZ);
 
+  /** Saves loaded chunks of the selected world to disk (World.saveWorld). */
+  default boolean saveChunks() {
+    throw new UnsupportedOperationException("saveChunks is not implemented by this twin");
+  }
+
+  /** Queues a loaded chunk for unload on the next tick via ChunkProviderServer. */
+  default boolean unloadChunk(int chunkX, int chunkZ) {
+    throw new UnsupportedOperationException("unloadChunk is not implemented by this twin");
+  }
+
+  /** Loads an unloaded chunk from disk via ChunkProviderServer and drains lighting. */
+  default boolean loadChunk(int chunkX, int chunkZ) {
+    throw new UnsupportedOperationException("loadChunk is not implemented by this twin");
+  }
+
   int[] spawn();
 
   /**
