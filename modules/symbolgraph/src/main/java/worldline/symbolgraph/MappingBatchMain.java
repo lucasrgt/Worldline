@@ -6,15 +6,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-/** Runtime entry point for the cumulative SEM-M11 through SEM-M13 mapping gates. */
+/** Runtime entry point for the complete semantic mapping batch and its retractions. */
 public final class MappingBatchMain {
     private MappingBatchMain() {}
 
     public static void main(String[] arguments) throws Exception {
-        if (arguments.length != 11) {
+        if (arguments.length != 9) {
             System.err.println("usage: MappingBatchMain <client.jar> <server.jar> <intermediary.jar>"
                     + " <nostalgia.jar> <feather.jar> <retromcp.properties> <retromcp.tiny>"
-                    + " <m11.properties> <m12.properties> <m13.properties> <retractions.properties>");
+                    + " <batch.properties> <retractions.properties>");
             System.exit(2);
         }
         Path client = Paths.get(arguments[0]), server = Paths.get(arguments[1]);
@@ -33,24 +33,14 @@ public final class MappingBatchMain {
                 intermediaryPath, nostalgiaPath, retroPin, retroPath);
         SymbolGraph base = new SymbolGraphBuilder().build(intermediary, nostalgia);
         SymbolGraph graph = new RetroMcpImport().apply(base, intermediary, retro).graph();
-        int[] targets = {25, 50, 100};
-        MappingBatchReport[] reports = new MappingBatchReport[targets.length];
-        for (int index = 0; index < targets.length; index++) {
-            reports[index] = MappingBatchReport.create(
-                    coverage, intermediary, nostalgia, feather, graph, targets[index]);
-            System.out.println("  SEM-M" + (index + 11) + " exact policy:\n"
-                    + MappingBatchGate.policy(reports[index]));
-        }
-        for (int index = 0; index < targets.length; index++) {
-            MappingBatchReport report = reports[index];
-            MappingBatchGate.verify(report, Paths.get(arguments[index + 7]));
-            System.out.println("  SEM-M" + (index + 11) + " mapping batch: "
-                    + report.metric("selected.total") + "/" + report.metric("qualified.total")
-                    + " qualified; report " + report.sha256());
-            if (targets[index] == 100)
-                for (String id : report.excludedIds())
-                    System.out.println("  SEM-M13 retracted Nostalgia-only identity: " + id);
-        }
-        MappingBatchGate.verifyRetractions(reports[2], Paths.get(arguments[10]));
+        MappingBatchReport report = MappingBatchReport.create(
+                coverage, intermediary, nostalgia, feather, graph, 100);
+        System.out.println("  semantic mapping batch exact policy:\n" + MappingBatchGate.policy(report));
+        MappingBatchGate.verify(report, Paths.get(arguments[7]));
+        System.out.println("  semantic mapping batch: " + report.metric("selected.total") + "/"
+                + report.metric("qualified.total") + " qualified; report " + report.sha256());
+        for (String id : report.excludedIds())
+            System.out.println("  retracted Nostalgia-only identity: " + id);
+        MappingBatchGate.verifyRetractions(report, Paths.get(arguments[8]));
     }
 }
