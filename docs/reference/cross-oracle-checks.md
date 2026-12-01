@@ -65,9 +65,9 @@ rather than approximated.
 | Check ID | Oracles compared | Frozen inputs | Why they must agree | Status |
 | --- | --- | --- | --- | --- |
 | `packets.wire.protocol-ids-and-inflated-sizes` | `wire` vs `protocol` smokes (b1.7.3 & 1.2.5) | All 4 `wire/evidence/*/{session.trace,client-state.txt,*.sha256}`, `protocol/suite.tsv` | All 8 wire sidecar hashes verify; all 493 `0x33 MapChunk` `decomp_len` values match exact Protocol 14 (`sx*sy*sz*5/2`) and Protocol 29 (`10240*popcount(pmask)+2048*popcount(amask)+256*init`) formulas; packet IDs and Pig `type=90` match `suite.tsv`. | `AGREE` |
-| `wr14-wire-125-place-stack` | `wire` b1.7.3 vs `wire` 1.2.5 | All 4 `wire/evidence/*/session.trace` | Same cobblestone and flint-and-steel placements: b1.7.3 sends post-use `4:7:0` and `259:1:1` with no corrective `SetSlot`, while 1.2.5 sends pre-use copies `4:8:0` and `259:1:0` and triggers server corrective `S2C 84 0x67 SetSlot win=0 slot=37 item=4:7:0`. | `FINDING` |
-| `wr15-wire-swing-before-place` | `wire` C2S stream vs vanilla `clickMouse` | All 4 `wire/evidence/*/session.trace` | All four wire traces send `C2S 0x12 Animation anim=1` immediately before `C2S 0x0F Place`; vanilla sends Place first and swings only on success. | `FINDING` |
-| `wr22-wr24-wire-normalization` | `wire` normalizer vs real Protocol 14/29 stream | All 4 `wire/evidence/*/session.trace` | 1.2.5 traces strip all `0x00 KeepAlive` packets despite deterministic 21-tick cadence (WR-22), all 4 collapse `0x04 UpdateTime` to `time=NORM` (WR-23), and all 4 relocate `0x33 MapChunk` after `0x67 SetSlot` (WR-24). | `FINDING` |
+| `wr14-wire-125-place-stack` | `wire` b1.7.3 vs `wire` 1.2.5 | All 4 `wire/evidence/*/session.trace` | The same cobblestone and flint-and-steel placements carry the same stack on both versions (post-use `4:7:0` and `259:1:1`, the live stack `Packet15Place` keeps), and 1.2.5 has no corrective `S2C 0x67 SetSlot win=0 slot=37 item=4:7:0`. | `AGREE` |
+| `wr15-wire-swing-before-place` | `wire` C2S stream vs vanilla `clickMouse` | All 4 `wire/evidence/*/session.trace` | No trace sends `C2S 0x12 Animation anim=1` right before a block `C2S 0x0F Place`: `clickMouse` sends Place first and swings only when the place succeeds. | `AGREE` |
+| `wr22-wr24-wire-normalization` | `wire` traces vs the tick-paced Protocol 14/29 streams | All 4 `wire/evidence/*/session.trace` | Every stream is in wire order (its `t=` ticks never go back, WR-24; the peer movement N6 coalesces in `--multi` keeps its ticks but not its position), 1.2.5 S2C `0x00 KeepAlive` is kept and 21 ticks apart (WR-22), and `0x04 UpdateTime` values advance with the ticks, within the one tick a buffer overflow can deliver early (WR-23). | `AGREE` |
 | `packets.wire-vs-lockstep-pk-gap` | `wire` vs `server-simulation` | `wire/evidence/*/session.trace`, `lockstep/evidence/{m1-world.trace,players-actions.sha256}` | Lockstep v2/v4 traces are hash-only, `m1-world.trace` is v1 (no network handler / zero `pk=` lines), and `LockstepClient.read` hashes raw zlib bytes (`SL-31`) on different scenarios. | `HASH_ONLY_GAP` |
 
 ### 4. NBT (`CrossCheckNbt`)
@@ -94,32 +94,22 @@ rather than approximated.
 | `tileticks.chunk-schema-era-contract` | `saves` b1.7.3 vs `saves` 1.2.5 | `saves/schemas/chunk.schema`, `1.2.5/saves/schemas/chunk.schema` | b1.7.3 McRegion omits `Level.TileTicks`; 1.2.5 Anvil defines `Level.TileTicks[].{i,t,x,y,z}` as `TAG_Int`. | `AGREE` |
 | `sv05-saves-125-negative-tiletick-delay` | `saves` 1.2.5 `roundtrip-diff` vs vanilla non-negative `TileTicks.t` | `1.2.5/vanilla/saves/{roundtrip-diff.txt,roundtrip-diff-stop.txt}` | Scheduled ticks saved during normal play have `t >= 0`; both frozen 1.2.5 roundtrip diffs record 66 negative `Level.TileTicks[].t` entries (`-17997`) across 12 chunks because `Saves125Fixtures` calls `setWorldTime(18000L)` after preload without shifting scheduled ticks. | `FINDING` |
 | `tileticks.pins.official-jar-sha256-parity` | All 17 evidence PINs (b1.7.3 & 1.2.5) | `evidence/manifest.properties`, `evidence/*/*/*/PIN` | Every domain for a game must pin the same official server and client JAR SHA-256 digests. | `AGREE` |
-| `c5-wire-125-missing-hashcode2` | 1.2.5 `wire` PIN vs `server-simulation` & `saves` PINs | `evidence/1.2.5/*/PIN` | 1.2.5 `server-simulation`, `forge-1.2.5/server-simulation`, and `saves` pin `-XX:hashCode=2` for `World.scheduledTickSet` tree-bin ties, while `1.2.5/vanilla/wire/PIN` omits it. | `FINDING` |
-| `sv15-tr06-125-undeclared-hazards` | 1.2.5 `wire` PIN vs `saves` & `worldgen` PINs | `evidence/1.2.5/vanilla/{wire,saves,worldgen}/PIN` | `1.2.5/vanilla/wire/PIN` declares 6 JVM rewrite hazards (`abl comparable a b`, `abn#a()V noop`, etc.), while `saves/PIN` and `worldgen/PIN` declare 0 despite applying the same hooks. | `FINDING` |
+| `c5-wire-125-missing-hashcode2` | 1.2.5 `wire` PIN vs `server-simulation` & `saves` PINs | `evidence/1.2.5/*/PIN` | Every 1.2.5 `server-simulation`, `forge-1.2.5/server-simulation`, `saves` and `wire` PIN pins `-XX:hashCode=2` for `World.scheduledTickSet` tree-bin ties. | `AGREE` |
+| `sv15-tr06-125-undeclared-hazards` | 1.2.5 `wire` PIN vs `saves` & `worldgen` PINs | `evidence/1.2.5/vanilla/{wire,saves,worldgen}/PIN` | The 1.2.5 `wire`, `saves` and `worldgen` PINs each declare their JVM rewrite hazards (`ChunkCoordIntPair` comparable, snooper no-op, IO drain, seeded `Random`). | `AGREE` |
 | `x01-b173-jdk-patch-split` | b1.7.3 evidence PINs across domains | `evidence/b1.7.3/*/*/PIN` | Four b1.7.3 vanilla PINs (`protocol`, `saves`, `server-simulation`, `worldgen`) pin `temurin-21.0.12+8`, while the other eight b1.7.3 PINs pin `temurin-21.0.13+9`. | `FINDING` |
 | `tileticks.125.wire-vs-lockstep-vs-saves-gap` | `wire` vs `server-simulation` vs `saves` (1.2.5) | `wire/evidence/1.2.5/session.trace`, `1.2.5/server-simulation/*.sha256`, `1.2.5/saves/*.digest` | Wire does not transmit server `TileTicks`, lockstep commits only `.sha256`, saves digests hash chunks without dumping `TileTicks`, and each domain runs a different scenario. | `HASH_ONLY_GAP` |
 
 ## Current audited findings
 
-All ten active findings are tracked in `quality/cross-oracle-findings.properties` without altering
-any oracle's frozen evidence:
+The active findings are tracked in `quality/cross-oracle-findings.properties` without altering any
+oracle's frozen evidence:
 
-1. **`cl01-clientstep-zero-blocklight` (CL-01):** `clientstep` never calls `World.updatingLighting()`
-   after world load, proven cryptographically on `basics.trace` ticks 100, 150, 200, and 220.
-2. **`sv05-saves-125-negative-tiletick-delay` (SV-05):** `Saves125Fixtures` calls `setWorldTime(18000L)`
-   after preload without shifting scheduled ticks, leaving `t = -17997` in `roundtrip-diff*.txt`.
-3. **`pr03-difficulty-labels` (PR-03):** Beta 1.7.3 dedicated server ignores `difficulty=N` in
+1. **`pr03-difficulty-labels` (PR-03):** Beta 1.7.3 dedicated server ignores `difficulty=N` in
    `server.properties`, so `m467` Hard (`2` vs census `7`) and `m451`/`m585` Normal (`2` vs census
    `5`) ran at Easy (`difficulty=1`).
-4. **`wr14-wire-125-place-stack` (WR-14):** 1.2.5 wire client passes a pre-use stack copy in
-   `0x0F Place` (`4:8:0` vs b1.7.3 `4:7:0`), triggering a corrective `S2C 0x67 SetSlot`.
-5. **`wr15-wire-swing-before-place` (WR-15):** All four wire traces emit `C2S 0x12 Animation`
-   before `C2S 0x0F Place`, reversing vanilla `Minecraft.clickMouse` order.
-6. **`wr22-wr24-wire-normalization` (WR-22/23/24):** Wire normalization strips deterministic 1.2.5
-   `KeepAlive` packets, collapses `UpdateTime` to `NORM`, and relocates `MapChunk` after `SetSlot`.
-7. **`stationapi-block-physics-divergence` (C16):** Loader-neutral StationAPI diverges from frozen
+2. **`stationapi-block-physics-divergence` (C16):** Loader-neutral StationAPI diverges from frozen
    vanilla `block-physics` in tick 202.
-8. **`c5-wire-125-missing-hashcode2` (C5):** `1.2.5/vanilla/wire/PIN` omits `-XX:hashCode=2`.
-9. **`sv15-tr06-125-undeclared-hazards` (SV-15/TR-06):** `1.2.5/vanilla/{saves,worldgen}/PIN` omit
-   `hazard.N` entries for `ChunkCoordIntPair` comparable and snooper no-op.
-10. **`x01-b173-jdk-patch-split` (X-01):** b1.7.3 PINs mix `temurin-21.0.12+8` and `temurin-21.0.13+9`.
+3. **`x01-b173-jdk-patch-split` (X-01):** b1.7.3 PINs mix `temurin-21.0.12+8` and `temurin-21.0.13+9`.
+
+The wire findings WR-14, WR-15, WR-22/23/24, C5 and SV-15/TR-06 were fixed and refrozen; their checks
+now report `AGREE`, and the free-running check C8 is in `docs/WIRE_ORACLE.md`.

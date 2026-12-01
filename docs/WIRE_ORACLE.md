@@ -1,12 +1,12 @@
-# Wire-Transcript Oracle (`wire-trace 1`)
+# Wire-Transcript Oracle (`wire-trace 2`)
 
 The Wire-Transcript Oracle is Worldline's network-level crossplay oracle for **Minecraft Beta 1.7.3**
 (Protocol 14) and **Minecraft 1.2.5** (Protocol 29), supporting both single-client and 2-client
 multi-client sessions. It runs the untouched official client and dedicated server JARs completely
 headless through a transparent TCP proxy (`WireRecorder`), frames and decodes every packet in both
-directions, drives official runs in deterministic per-tick lockstep (`WireTickServer` /
-`WireTickClient`), normalizes documented network concurrency boundaries into canonical
-`wire-trace 1` text, and binds frozen transcripts and client-state checkpoints under dedicated
+directions, drives official runs in per-tick lockstep on the game's own network writer schedule
+(`WireWriterModel`, `WireTickServer`, `WireTickClient`), writes each stream in wire order with a
+server-tick axis as `wire-trace 2` text, and binds frozen transcripts and client-state checkpoints under dedicated
 evidence PINs (`evidence/b1.7.3/vanilla/wire/PIN` and `evidence/1.2.5/vanilla/wire/PIN`).
 
 An external server (`--server <exe>`) or external client (`--client <cmd>`) can be dropped into
@@ -15,7 +15,8 @@ either side of the proxy and diffed against the frozen official baseline.
 ```text
 java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi]
 java -Xmx1g tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi]
-java -Xmx1g tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--out DIR]
+java -Xmx1g tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--free] [--out DIR]
+java -Xmx1g tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
 java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi] --server <exe>
 java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --client "<cmd>"
 java -Xmx1g tools/harness/wire/WireOracle.java selftest
@@ -32,12 +33,14 @@ unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pas
 | Path | Role |
 | --- | --- |
 | `tools/harness/wire/WireOracle.java` | Single-file JEP 330 entry point; compiles components and spawns `WireRunner` |
-| `tools/harness/wire/sync/` | Per-tick lockstep barrier (`WireNetCounter`, `WireTickServer`, `WireTickClient`) |
+| `tools/harness/wire/sync/` | Per-tick lockstep barrier and writer schedule (`WireNetCounter`, `WireWriterModel`, `WireTickServer`, `WireTickClient`) |
 | `tools/harness/wire/launcher/` | Isolated class loader + ASM rewriter (`WireLauncher`, `WireRewriter`) and single-JVM dual-client host (`WireMultiHost`) |
 | `tools/harness/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing single or 2-client `C1`/`C2` streams |
 | `tools/harness/wire/proxy/WireDecoder*.java` | Protocol 14 (57 vanilla + `0xE6`, `0xFE`) and Protocol 29 (68 vanilla + `0xFA`, `0xFE`, GZIP stack NBT, Anvil `0x33`) decoders |
 | `tools/harness/wire/proxy/WireCodec*SelfTest.java` | Round-trip codec tests covering all Protocol 14 and Protocol 29 packets, NBT, unknown IDs, and bad directions |
-| `tools/harness/wire/proxy/WireNormalizer.java` | Single-client canonical `wire-trace 1` normalizer (`N1`–`N9`) |
+| `tools/harness/wire/proxy/WireNormalizer.java` | Single-client `wire-trace 2` normalizer (`N1`, `N2`, `N5`–`N9`) |
+| `tools/harness/wire/proxy/WireStepRelay.java` | Control-channel relay that gives every packet its server tick |
+| `tools/harness/wire/proxy/WireFreeCompare.java` | Free-running check C8 (`compare`) |
 | `tools/harness/wire/proxy/WireMultiNormalizer.java` | 2-client multi-client normalizer with shared entity ID mapping and exact cumulative peer movement coalescing |
 | `tools/harness/wire/proxy/WireDiff.java` | Structured `wire-diff 1` report separating semantic diffs, raw-hash diffs, and state diffs |
 | `tools/harness/wire/proxy/WireEvidence.java` | Evidence reader/writer and official JAR SHA-256 checker |
@@ -100,67 +103,100 @@ packet ID, canonical packet name, decoded semantic fields, raw byte length, and 
 Both `WireCodecSelfTest` (57 vanilla + `0xE6` + `0xFE`) and `WireCodec29SelfTest` (68 vanilla +
 `0xFA` + `0xFE` + GZIP NBT + fault checks) run automatically on every `WireOracle` invocation.
 
-## Deterministic Per-Tick Lockstep Scheduling
+## Per-Tick Lockstep on the Game's Own Network Schedule
 
-Early wall-clock 20 Hz wire runs suffered from host-load timing drift: under cold integration load,
-multi-client runs crossed the 400-tick `EntityTrackerEntry` forced-resync threshold (injecting
-`0x22 EntityTeleport` at nondeterministic points relative to `0x08 UpdateHealth` and `0xC8
-Statistic`), peaceful/food health regen fired inconsistently, and 1.2.5 `ChunkCoordIntPair`
-`HashMap` collisions shifted server RNG and entity IDs across JVMs.
+Official runs execute in lockstep without modifying either Mojang JAR. Each round, every client runs
+one tick, the server runs one tick, and every client waits for what the server has put on the socket.
+The packets each side sends, and when they reach the socket, follow the schedule of the game's own
+`NetworkWriterThread` rather than the barrier's.
 
-Official wire oracle runs now execute strictly lock-step without modifying either Mojang JAR:
+### The writer schedule (`WireWriterModel`)
 
-1. **`WireNetCounter` (reflection queue counters)**: attaches counting `List` wrappers onto Mojang
-   `NetworkManager` (`jl`/`qq`/`pf`/`lg`) fields `m` (`readPackets`), `n` (`dataPackets`), and
-   `o` (`chunkDataPackets`) before the first wire byte is sent. On Beta 1.7.3 clients,
-   `counter.withSendLock(...)` also acquires `NetworkManager`'s own reentrant `sendQueueLock`
-   around `PlayerControllerMP.sendPlaceBlock` (`mc.c.a`) so `Packet15Place` cannot race
-   `NetworkWriterThread` on a live mutated `ItemStack`.
-2. **`WireTickServer` / `WireTickClient` (explicit per-tick TCP barrier)**: when launched with
-   `--step-port <port>`, the untouched official server runs official initialization (`gg.a()` +
-   `server.c()` for b1.7.3; `ky.a()` + `server.s()` for 1.2.5) and serves loopback RPCs
-   (`ACCEPT`, `STEP`, `DROP`, `QUIT`). On each `STEP`, the server waits until every connected
-   client's `readPackets` queue has received the exact count of C2S packets sent that tick, calls
-   `server.doTick()` (`h()` / `w()`) exactly once, drains every client's `dataPackets` and
-   `chunkDataPackets` send queues to TCP, and replies with exact S2C packet totals. Clients then
-   wait until their local `readPackets` counter reaches that exact total before processing packets
-   and entering the next tick. External `--server` crossplay falls back cleanly to
-   `WireTickClient.realtime()` (50 ms pacing).
-3. **`WireMultiHost` (single-JVM dual-client lockstep)**: in `--multi` mode, both `WirePlayer1`
-   (`C1`) and `WirePlayer2` (`C2`) run inside one JVM under two isolated `WireLauncher` class
-   loaders (keeping total concurrent game JVMs at 2: 1 server + 1 dual-client host). Every tick
-   executes in fixed deterministic order: `C1` acts -> `C2` acts -> `server.step(c1Sent, c2Sent)`
-   -> `C1` drains exact S2C -> `C2` drains exact S2C. File barriers and arbitrary sleeps are gone,
-   and total tick count is fixed well below the 400-tick forced-teleport threshold.
-4. **Dual-JVM RNG & Minecraft 1.2.5 JVM-determinism hooks (`WireLauncher` / `WireRewriter`)**:
-   - Every non-JDK `new java.util.Random()` site is rewritten to `WireRandom.create(owner, type,
-     ordinal)` and `Math.random()` is seeded with fixed constants (`seed 17320110707`).
-   - Under `-Dwire.compat=1.2.5-server` / `1.2.5-client` (never active on Beta 1.7.3):
-     - Adds synthetic `Comparable` over `(a, b)` to `ChunkCoordIntPair` (`abl` server / `sj`
-       client), eliminating Java 8+ `HashMap` `System.identityHashCode` treeification on 1.2.5's
-       `x ^ z` hash collisions (`World.activeChunkSet`, `EntityPlayerMP.listeningChunks`,
-       `AnvilChunkLoader`).
-     - No-ops `PlayerUsageSnooper.a()V` (`abn` server / `vt` client) so login does not spawn an
-       outbound HTTP telemetry thread to `snoop.minecraft.net`.
-     - Drains `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` (`dk.a.a()`) after init and
-       after every server tick. `World.scheduledTickSet` (`ge.I`) keeps its `HashSet`: its
-       iteration order decides the `TileTicks` order of a chunk save, so a `LinkedHashSet` would
-       change game behaviour, and the frozen hashes do not depend on it.
-     - Each hook is declared, with its reason, as a `hazard.N` line of
-       `evidence/1.2.5/vanilla/wire/PIN`, matching the `LockstepAgent` policy lines of the 1.2.5
-       server lockstep (`noop abn#a()V`, `comparable abl a b`).
-     - Seeds all 12 vanilla 1.2.5 server `Random` roles (`ge`, `tv`, `f`, `uf`, `zz`, `gd`, `id`,
-       `bm`, `sb`, `ke`, `vo`, `mm`).
+The vanilla writer loop is `while (sendPacket()); sleep(100); flush` on b1.7.3 and
+`while (sendPacket()); flush; sleep(2)` on 1.2.5. `wakeThreads()` interrupts the sleep. Both sides call
+it once per tick: the client from `NetClientHandler.processReadPackets`, the server from
+`NetworkManager.processReadPackets` and `NetworkListenThread`. `sendPacket` sends at most one data packet
+and one chunk-queue packet per call, and it holds the chunk queue for its first 50 calls
+(`field_20100_w`). `EntityPlayerMP` queues a MapChunk only while fewer than 4 chunk packets wait
+(`getNumChunkDataPackets() < 4`).
+
+`WireWriterModel` attaches to each `NetworkManager` before its first packet. It runs that loop with
+the game's own `sendPacket` and `Packet.writePacket`, on the thread that drives the ticks, at the points
+where the real thread runs it:
+
+| Side | Real loop | Model |
+| --- | --- | --- |
+| b1.7.3 server | woken once per tick, flushes the previous drain, drains | flush and drain after the tick, so one drain holds the whole tick |
+| b1.7.3 client | woken in `updateController` | flush and drain at the wake, before `runTick` queues the input and movement packets |
+| 1.2.5 server | loops every 2 ms | 25 loops (50 ms / 2 ms) after the tick |
+| 1.2.5 client | loops every 2 ms | one loop at the wake, 25 after the tick |
+
+So a b1.7.3 packet reaches the socket one wake after it was drained: a reply goes on the wire at the
+end of the server tick after the one that handled the request, and the warm-up and the `< 4` throttle
+act on the real queues. The
+bytes go through a JDK `BufferedOutputStream` of the game's size (5120), so overflow flushes are the
+real ones. The real writer thread is parked at its first flush and never sends; the model sets the
+warm-up counter to 49 for the one loop the thread ran at start. Interrupts from the game's 2 s close
+timers (`ThreadCloseConnection`, `ThreadMonitorConnection`) are not followed; the session runs that
+timer itself.
+
+Two choices are free-running observations, not code facts. A woken b1.7.3 server writer drains only
+after the server thread has also run `onTick` and the entity trackers: the harvest BlockChange and the
+`PlayerInstance` BlockChange of one dig alternate with the same tick's Statistic packets. A woken b1.7.3
+client writer drains before the tick's movement packet: the `Packet13` echo of `processReadPackets`
+and the movement packet of the same tick arrive 50 ms apart. Both match the timings below.
+
+### Barrier, inputs and the tick axis
+
+- `WireNetCounter` wraps the `readPackets`, `dataPackets` and `chunkDataPackets` lists to count
+  packets. `delivered()` counts the packets whose last byte has reached the socket.
+- `WireTickServer` (`--step-port`) serves `ACCEPT`, `STEP`, `DROP` and `QUIT`. On `STEP c1 c2` it
+  waits until each server `NetworkManager` has read the `ci` packets the client's writer delivered,
+  runs `doTick` once, lets the writer model run, and replies with the delivered S2C counts.
+- The client ticks the way the vanilla client does: `Minecraft.runTick` every tick once the world
+  exists, and before that `GuiConnecting.updateScreen` (`processReadPackets`). It never skips a tick
+  and never processes packets between ticks.
+- Scripted inputs run at the vanilla input point of `runTick`, right after
+  `PlayerControllerMP.updateController`. On b1.7.3 that is the writer wake in `processReadPackets`. On
+  1.2.5 packets are processed later, in `WorldClient.tick`, so the input runs at
+  `SoundManager.playRandomMusicIfReady`, the last call of `updateController`. Clicks go through the
+  private `Minecraft.clickMouse` with `objectMouseOver` set to the target, so Place, Animation and
+  `sendUseItem` follow vanilla order and conditions, and `Packet15Place` keeps the live stack as the
+  game does.
+- A quit runs as `GuiIngameMenu` runs it: `Packet255` through `func_28142_c` / `quitWithPacket`, then no
+  more client ticks. The server ticks 40 times (the 2 s close timer), then the timer's wake and
+  `networkShutdown` run.
+- `WireStepRelay` relays the control channel in the runner. Each packet gets `t=`: the first server
+  tick whose `STEP` count (C2S) or reply count (S2C) covers it.
+- `WireMultiHost` runs both clients in one JVM under two class loaders (2 game JVMs in total): C1 ticks,
+  C2 ticks, the server ticks, both clients wait for their packets.
+
+### JVM determinism hooks (`WireLauncher` / `WireRewriter`)
+
+- Every non-JDK `new java.util.Random()` site is rewritten to `WireRandom.create(owner, type,
+  ordinal)`, and `Math.random()` is seeded (`seed 17320110707`).
+- Under `-Dwire.compat=1.2.5-server` / `1.2.5-client` (never on Beta 1.7.3):
+  - a synthetic `Comparable` over `(a, b)` on `ChunkCoordIntPair` (`abl` server, `sj` client), so the
+    `x ^ z` hash collisions of 1.2.5 do not fall back to identity-hash tie-breaks in tree bins;
+  - `PlayerUsageSnooper.a()V` (`abn` server, `vt` client) is a no-op, so login starts no telemetry
+    thread;
+  - `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` (`dk.a.a()`) runs after init and after every
+    server tick. `World.scheduledTickSet` (`ge.I`) stays the game's `HashSet`.
+- Every 1.2.5 wire JVM runs with `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2`, like the 1.2.5
+  server lockstep and saves oracles: the `scheduledTickSet` bins turn into trees, and equal hashes in a
+  tree bin are ordered by identity hash, which `hashCode=2` makes 1 in every process.
+- Each hook is a `hazard.N` line of the wire PIN, with the same wording as the 1.2.5 saves and
+  worldgen PINs and the `LockstepAgent` policy lines.
 
 ## Scripted Sessions & Fixtures
 
 ### Beta 1.7.3 single-client (14 stages, `OfficialClientSession`)
 
-Unchanged from the initial Beta 1.7.3 single-client contract, preserving byte-identical frozen
-hashes (`trace 43e4640d...`, `state 3196b591...`): login + 49 chunks, walk east, mine Dirt with
+The initial Beta 1.7.3 single-client contract (`state 3196b591...`): login + 49 chunks, walk east, mine Dirt with
 Gold Shovel (`blockStrength = 0.80F`), pickup Dirt, place Cobblestone, 2x2 inventory craft,
 3x3 workbench craft, chat echo, Pig combat hit, ignite Obsidian portal, `/kill` inside walled SE
-death alcove, bed respawn + 49 chunks, Nether portal transit + 49 chunks, clean `0xFF` logout.
+death alcove, bed respawn + 49 chunks, Nether portal transit + 49 chunks, quit through
+`GuiIngameMenu`'s packet and close timer.
 
 ### Minecraft 1.2.5 single-client (19 stages, `OfficialClient125Session`)
 
@@ -195,38 +231,66 @@ logged into the same server simultaneously:
 5. `stage.05_logout`: `C2` disconnects via `0xFF` and `C1` observes `0x1D DestroyEntity` (plus
    `0xC9 online=false` on 1.2.5) before disconnecting cleanly.
 
-## Normalization & Exact Intra-Tick Canonicalization
+## Normalization (`wire-trace 2`)
 
-Under deterministic per-tick lockstep (`WireTickServer` + `WireMultiHost` + 1.2.5 determinism
-hooks), raw-stream comparison across repeated cold runs shows **0 non-chunk packet-order or field
-differences** in every stream (`C2S` and `S2C` for 1.2.5 single, and all four `C1`/`C2` streams
-for both b1.7.3 `--multi` and 1.2.5 `--multi`).
-
-### Intra-tick server-nondeterministic packet types (canonicalized)
-
-ONLY two server-side concurrency sources remain genuinely nondeterministic inside a single tick
-without modifying the Mojang server JAR:
-
-| Packet IDs | Rule | Exact root cause in untouched Mojang server |
-| --- | --- | --- |
-| `0x33` MapChunk, `0x34` MultiBlockChange, `0x35` BlockChange, `0x82` UpdateSign, `0x83` MapData, and P29 `0x84` UpdateTileEntity | **N4** | Vanilla `NetworkManager` (`jl`/`qq`) routes packets with `isChunkDataPacket == true` into a separate queue (`o`, `chunkDataPackets`) from normal packets (`n`, `dataPackets`). `NetworkWriterThread` drains both queues concurrently with `MinecraftServer.doTick()`, popping `dataPackets` first whenever non-empty and gating `chunkDataPackets` via `chunkDataSendCounter`. Depending on OS thread wakeups inside the tick, `0x33`/`0x35` interleave nondeterministically against `0x1F`, `0x23`, `0x64`, `0x67`, `0x68`, and `0xC8`. Rule N4 decouples the two real queues per dimension phase (`0x09` boundary), sorts `0x33` by chunk coordinates, and preserves exact FIFO order within `0x34`/`0x35`/`0x82`/`0x83`/`0x84`. |
-| `0x00` KeepAlive (1.2.5 S2C; both C2S) | **N3** | In 1.2.5 `NetServerHandler` (`mm.a()`), `0x00 KeepAlive` is emitted when `System.nanoTime()` crosses a 2-second wall-clock interval, so its exact intra-tick position relative to `0x33`/data packets varies with host execution speed. Rule N3 strips `0x00` while recording `observed`/`none` in the header. |
-
-No other intra-tick packet reordering is performed (in particular, the earlier Protocol 29 N10
-`0x28`/`0x67` swap rule and Protocol 29 `MoveBurst` `sign4` deadband coarsening were removed).
-
-### Remaining field/count normalization rules (for crossplay & stream stability)
+Each stream is in the order its writer put the packets on the wire, and each line carries `t=`, the
+server tick that first sees it. The lockstep schedule is deterministic, so no rule reorders packets
+or drops a packet type for timing. `KeepAlive` (1.2.5, 21-tick cadence, seeded id) and `UpdateTime`
+(exact world time) are kept.
 
 | Rule | Scope | Transformation |
 | --- | --- | --- |
-| **N1** | All | Full-duplex stream separation: `C2S` FIFO followed by `S2C` FIFO (per client `C1` then `C2` in `--multi`). |
-| **N2** | All | Process-local entity ID remapping (`@E(n)` -> `E1, E2, ...` by first appearance in `S2C`; shared table across `C1` and `C2` in `--multi`). |
-| **N3** | All | `0x00 KeepAlive` stripped (presence recorded); `0x04 UpdateTime` verified monotonic and collapsed to one `phase=<p> time=NORM` marker per dimension phase. |
-| **N5** | All | Consecutive identical `C2S 0x0A Flying(onGround=...)` heartbeats collapsed (active `0x0B`/`0x0C`/`0x0D` preserved verbatim). |
-| **N6** | Single (`0x1E`–`0x23`); Multi (non-player only) | Non-player autonomous tracker motion updates filtered; `0x15 PickupSpawn` sub-block `pos`/`vel`, `0x18 MobSpawn` `rot`, and `0x1C EntityVelocity` (deduped per entity/phase) normalized for crossplay. In `--multi`, consecutive peer-player movement packets (`0x1E`–`0x22`) are coalesced into exact cumulative displacement `d=(dx,dy,dz)` and final `rot=(yaw,pitch)` (both Protocol 14 and Protocol 29). |
-| **N7** | Protocol 29 | `0xC9 PlayerInfo` `ping` normalized (`ping=NORM`, derived from wall-clock RTT) and consecutive unchanged rows deduplicated. |
-| **N8** | Protocol 29 | `C2S 0x02 Handshake` ephemeral loopback port normalized (`;127.0.0.1:PORT`). |
-| **N9** | Protocol 29 | Consecutive identical `0x69 UpdateProgressbar` frames deduplicated per window/property. |
+| **N1** | All | Each direction as its own stream (`C2S`, then `S2C`; per client `C1`, `C2` in `--multi`), in wire order, every line with `t=`. |
+| **N2** | All | Process-local entity ids remapped (`@E(n)` -> `E1, E2, ...` by first appearance in `S2C`; one table for `C1` and `C2`). |
+| **N5** | All | Consecutive identical `C2S 0x0A Flying(onGround=...)` collapsed. |
+| **N6** | Single (`0x1E`–`0x23`); Multi (non-player only) | Non-player tracker motion dropped; `0x15 PickupSpawn` sub-block `pos`/`vel`, `0x18 MobSpawn` `rot` and `0x1C EntityVelocity` (deduplicated per entity and dimension) normalized. In `--multi`, consecutive peer-player movement is coalesced into the cumulative `d=(dx,dy,dz)` and last `rot`, at the tick of its last packet, with the held `0x23` head rotation after it; these lines keep their ticks but not their wire position. |
+| **N7** | Protocol 29 | `0xC9 PlayerInfo` `ping=NORM` (wall-clock round trip) and unchanged rows deduplicated. |
+| **N8** | Protocol 29 | `C2S 0x02 Handshake` loopback port normalized (`;127.0.0.1:PORT`). |
+| **N9** | Protocol 29 | Consecutive identical `0x69 UpdateProgressbar` frames deduplicated per window and property. |
+
+N3 (KeepAlive stripped, UpdateTime collapsed to `time=NORM`) and N4 (chunk-queue packets moved to the
+end of each dimension and MapChunks sorted by coordinates) are gone. N3 rested on a wall-clock
+KeepAlive that 1.2.5 does not have (`NetServerHandler` counts ticks). N4 produced an order no writer
+sends; the data and chunk queues interleave as `sendPacket` alternates them, and the model fixes which
+packets each drain holds.
+
+## Free-Running Check (C8)
+
+`record --free` runs the official server on its own run loop and the official clients on a 20 TPS clock
+with their real writer threads; `t=` is then the 50 ms slot of arrival at the proxy.
+`compare A B` reports, per stream, which packet types differ, the tick shift of matched packets, and
+where packets of different types change order. It masks the wall-clock fields: the `UpdateTime` world
+age and the C2S movement coordinates.
+
+Measured on 2026-12-01, two free-running sessions per mode against each other and against lockstep:
+
+| Mode | S2C types equal (free/free) | S2C types equal (free/lockstep) | S2C order differences (free/free, free/lockstep) |
+| --- | --- | --- | --- |
+| b1.7.3 single | 23/23 | 22/23 (UpdateTime count) | 25, 26 |
+| b1.7.3 --multi | C1 21/23, C2 23/24 | C1 20/23, C2 22/24 | C1 19, 17; C2 9, 15 |
+| 1.2.5 single | 30/33 | 30/33 | 55, 65 |
+| 1.2.5 --multi | C1 24/28, C2 25/29 | C1 24/28, C2 25/28 | C1 29, 40; C2 21, 29 |
+
+What differs, and why:
+
+- **Real-time phase.** UpdateTime values and counts, KeepAlive counts, peer movement bursts, the S2C
+  `PlayerLookMove` corrections and the C2S movement coordinates follow how long the server ran before
+  the login, the length of the session and the client's real tick lengths. Two free-running sessions
+  differ in the same fields.
+- **Server uptime before login.** The 1.2.5 XP orb is tracked one 1/32 block higher in lockstep
+  (`pos=(48,2245,144)` against `2244`): the lockstep server has ticked only for the session, while the
+  orb settles during the free server's idle ticks. The 1.2.5 multi KeepAlive ids diverge from the
+  fourth on, since `NetServerHandler.rndmObj` is static and C2 joins at a different tick.
+- **Batch boundaries.** Real tick jitter now and then puts two client ticks in one 50 ms slot (both
+  `BlockDig` packets of the dig in one batch). The cross-type order differences of lockstep against a
+  free run are of the same kind and number as those of two free runs.
+- **Delivery delay.** A b1.7.3 request reaches its reply 76-77 ms later at the proxy (chat echo, dig
+  BlockChange): the next server tick plus the one-tick flush delay of the writer.
+- **Flint and steel on 1.2.5.** The free 1.2.5 client sends `Place item=259:1:0` and the server answers
+  with `SetSlot slot=40 item=259:1:1`. Its 2 ms writer serializes `Packet15Place` while
+  `ItemFlintAndSteel.onItemUse` is still building the portal, before `damageItem`. Cobblestone is quick
+  enough to go out after the decrement (`4:7:0` in every run). Lockstep drains after the click and sends
+  `259:1:1`. This is the one race the model resolves the other way; see the open problems.
 
 ## Frozen Evidence & Dedicated Wire PINs
 
@@ -234,21 +298,26 @@ Wire baselines are bound under their own `wire` domain PINs in `evidence/manifes
 leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 
 - **`evidence/b1.7.3/vanilla/wire/PIN`** (`schema=2`, `game=b1.7.3`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=6f6698e995ea38b283ed5bbfba58c662ebcbc07f8e1709452bc44d46a2c2274f`)
+  `evidence.sha256=278ee4a11e832cd575a9803b7c820b4aa89fcc9ff321e441ebfda6f26c3a7feb`)
 - **`evidence/1.2.5/vanilla/wire/PIN`** (`schema=2`, `game=1.2.5`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=0e1357e1fc785db84315bd0330af37657d5232cb85f4fa3c973338be4583c828`)
+  `evidence.sha256=f8361fb7612b200f5d5d554e0dfc9d0d9b008ba83a08bd43788c1657b6940722`)
 
 | Mode | Evidence path | Packets | Entities | Chunks | `session.sha256` | `client-state.sha256` |
 | --- | --- | ---: | ---: | ---: | --- | --- |
-| `b1.7.3` single | `tools/harness/wire/evidence/` | 895 | 11 | 150 | `43e4640d3ed8b4fa5d446a775655f98c7abad3245c17285b6ea2b6252ddfb58a` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
-| `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | 563 | 3 | 98 | `7636acec5a361c285dbc1cf01e586ed952f4c79f4dc5038c64b645924114caa4` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
-| `1.2.5` single | `tools/harness/wire/evidence/1.2.5/` | 1130 | 15 | 147 | `4add34098eef83df0e29bffd35555456801b187711fa39c2eb5a7347fef27aec` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
-| `1.2.5 --multi` | `tools/harness/wire/evidence/1.2.5-multi/` | 573 | 3 | 98 | `6ff4ffa1880d50db8981f4227770ab9aad6fe2b4433b9b20f00b3c6102d9eb5f` | `d5a8ff8694d5bf8d7887a62d0b99036696718e3e72d5cd001b115b2e7738b5e4` |
+| `b1.7.3` single | `tools/harness/wire/evidence/` | 957 | 11 | 150 | `3f2da068b488f6e83c4c7be97d2d34e4e31c8370abf486c3d84ebf8974bdb1f3` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
+| `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | 627 | 3 | 98 | `b350019f3e09c11b325b69bc606df1910b58650a8c60f018cee64a0392210ede` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
+| `1.2.5` single | `tools/harness/wire/evidence/1.2.5/` | 1275 | 15 | 147 | `65a89dbbcb8b3c32287b39cfb3561f6c952b1f6fb6cf4ce6c954a5f0ae0b44ab` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
+| `1.2.5 --multi` | `tools/harness/wire/evidence/1.2.5-multi/` | 691 | 3 | 98 | `64fe416bfd236ad485b4c30de171ca2c800cde07fed95483e2f6a8ee1ac283a1` | `1d046421e69d660edd0648945c7f58ffc9162809d81e43a0f04a0e2f8bda479c` |
 
-Every mode is verified across 3 consecutive cold runs (`rm -rf .worldline/wire`, 2 fresh sessions
-per `verify` invocation = 6 cold sessions per mode) with identical trace and state hashes.
+Every mode was frozen from 2 identical sessions and then verified across 3 consecutive cold runs
+(`rm -rf .worldline/wire`, 2 fresh sessions per `verify`): 8 sessions per mode with identical trace
+and state hashes. The 1.2.5 single-client trace was committed in two parts (C2S, then S2C), since
+it is longer than one commit may add.
 
 ## Two-Way Crossplay Modes
+
+Both crossplay modes run the candidate free (no step port), so the diff drops the `t=` ticks of both
+traces; `compare` reports the timing.
 
 - **`--server <exe>`**: launches an external server binary in a clean working directory populated
   with a fresh copy of the fixture world, pinned `server.properties`, and `ops.txt`, runs the
@@ -283,3 +352,11 @@ per `verify` invocation = 6 cold sessions per mode) with identical trace and sta
    sessions (`WireRunner`); external 2-client `--multi` orchestration is future work.
 4. **Modded wire traffic (`0xE6` / `0xFA`)**: codec framing is self-tested, while frozen live wire
    baselines currently cover vanilla Beta 1.7.3 and vanilla Minecraft 1.2.5 only.
+5. **One writer race resolved the other way**: on 1.2.5 the real 2 ms client writer serializes the
+   flint-and-steel `Packet15Place` before `damageItem` (the portal is built in between), so free-running
+   sessions send `259:1:0` and get a corrective `SetSlot`. The model runs the writer after the click and
+   sends `259:1:1`. How long a use action takes decides this race; no code fact does, so it is recorded,
+   not normalized.
+6. **Phase choices**: the lockstep server ticks only for the session (no idle ticks before the login),
+   each round runs the client tick just before the server tick, and the clients start their quit's 2 s
+   close timer at once. These are one schedule the real game can have; C8 shows the fields they move.
