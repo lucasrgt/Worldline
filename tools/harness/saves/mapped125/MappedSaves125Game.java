@@ -290,14 +290,14 @@ final class MappedSaves125Game implements SavesGame {
   @Override
   public void runSaveAll() {
     server.addCommand("save-all", server);
-    server.commandLineParser();
+    tickServer(); // the console command runs in doTick's commandLineParser
     drainIo();
   }
 
   @Override
   public void stopServer() {
     server.addCommand("stop", server);
-    server.commandLineParser();
+    tickServer(); // the console command runs in doTick's commandLineParser
     SavesSeeds.invokeNoArg(server, MinecraftServer.class, "stopServer");
     drainIo();
   }

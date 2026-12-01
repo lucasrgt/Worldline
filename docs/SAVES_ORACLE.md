@@ -89,15 +89,13 @@ classes (never via a manual harness `saveWorld` loop) and records `save-path=<pa
    In-tick autosave does not write `players/*.dat`; player files are only written by
    `savePlayerStates()` (`save-all` / `stop`) or `ServerConfigurationManager.playerLoggedOut()`.
 
-Only `autosave-unload-reload` ticks. The other cases build their world and save it without a
-`doTick`, which no real server does: both servers read console commands only in
-`commandLineParser` at the end of `doTick`, and neither has a shutdown hook, so a real `save-all`
-or `stop` always follows at least one tick (world tick, entity updates, pending block ticks).
-Their digests are evidence of the serializer (what `ChunkLoader`, `AnvilChunkLoader`,
-`WorldInfo` and `PlayerNBTManager` write for that state), never of game dynamics. Running the
-save inside a tick was tried: the 1.2.5 round-trip diffs then list every one of about 18,700
-pending block ticks with its time one lower, too large for one commit, so the cases keep the
-serializer snapshot.
+A real server reads console commands only in `commandLineParser` at the end of `doTick`, and
+neither version has a shutdown hook, so a real `save-all` or `stop` always follows at least one tick
+(world tick, entity updates, pending block ticks, the network and tracker tail). The oracle does the
+same: `save-all` and `stop` are queued with `addCommand` and run by the `doTick` that follows, and
+`stop` then calls `stopServer` as `run()` does once the loop ends. So every `save-all` and `stop`
+case saves the state one tick after its fixture was built, and a round-trip reload ticks once more
+before its own save.
 
 ### Large round-trip diffs
 
@@ -374,6 +372,13 @@ Every source of nondeterminism in the Beta 1.7.3 server was audited directly in 
 
 ## Round-trip stability findings (`save-all` and real `stop`)
 
+Each save now follows one tick, and the reload ticks once more before its own save, so the diffs
+also carry one tick of game dynamics: `Level.LastUpdate` and `Data.Time` one higher, moved and
+aged entities, furnace and spawner timers, and in 1.2.5 every pending block tick's `t` one lower
+(about 18,700 `Level.TileTicks[].t` lines, which is why the 1.2.5 diffs are committed as
+summaries). The findings below were recorded before that change and name only what the
+serializer adds.
+
 Comparing `scripted-world` vs `roundtrip-reload` (`roundtrip-diff.txt`, `save-path=save-all`) and
 `scripted-world-stop` vs `roundtrip-reload-stop` (`roundtrip-diff-stop.txt`, `save-path=stop`)
 shows that in **both** save paths **7 of 12 files are 100% identical** and confirms **two genuine
@@ -460,7 +465,7 @@ does not alter the saved format or bytes under test:
 | RNG (`new Random()` & `Math.random()`) | Unseeded `java.util.Random` and `Math.random()`. | ASM `SavesRewriter` -> `SavesRandom` deterministic seeds per site; `Math.random()` reseeded via reflection. | Identical `java.util.Random` algorithm and data structures; only fixes RNG outputs deterministically so 4 isolated JVMs produce identical worlds. |
 | Tick scheduling (`run()` loop) | Wall-clock 50 ms accumulator (`System.currentTimeMillis()`, `Thread.sleep(1)`), invoking `doTick()`. | Invokes real private `MinecraftServer.doTick()` directly for an exact tick count (200 ticks in `autosave-unload-reload`). | World simulation and `World.tick()` autosave depend solely on tick count (`worldTime`), not wall-clock sleep timing; the 3 wall-clock timestamps that reach disk (`session.lock`, `Data.LastPlayed`, `.mcr` Sector 1) are verified and normalized in `saves-digest 1`. |
 | Networking (`NetworkListenThread` / `NetServerHandler`) | Opens a TCP `ServerSocket`, spawns `NetworkAcceptThread`, and reads/writes player packets. | Allocates `NetworkListenThread` via `Unsafe` with empty `pendingConnections`/`playerList` (so `doTick()` runs real `handleNetworkListenThread()` with zero sockets) and uses socketless packet-sink `NetServerHandler` subclasses. | Outbound packets and socket threads never mutate `level.dat`, `players/*.dat`, or `.mcr` serialization. |
-| `save-all` command | `ThreadCommandReader` calls `server.addCommand("save-all", server)`; `doTick()` drains `commandLineParser()`. | Calls `server.addCommand("save-all", server)` and `server.commandLineParser()` directly. | Executes the exact `ConsoleCommandHandler.handleCommand` `"save-all"` bytecode with zero shim; `RegionFile.write` uses unbuffered `RandomAccessFile` and `RegionFile.close()` only closes the FD, so exiting after `save-all` matches a live post-`save-all` disk snapshot. |
+| `save-all` command | `ThreadCommandReader` calls `server.addCommand("save-all", server)`; `doTick()` drains `commandLineParser()`. | Calls `server.addCommand("save-all", server)` (or `"stop"`) and runs one real `doTick()`, whose `commandLineParser()` runs it; `stop` then calls `stopServer()`. | Runs the `ConsoleCommandHandler.handleCommand` `"save-all"` bytecode after the tick's world and entity updates, as a live server does; `RegionFile.write` uses unbuffered `RandomAccessFile` and `RegionFile.close()` only closes the FD, so exiting after `save-all` matches a live post-`save-all` disk snapshot. |
 | `stop` shutdown | Console `"stop"` sets `serverRunning = false`; `run()` exits its loop and calls private `stopServer()`, `serverStopped = true`, `System.exit(0)`. | Queues `"stop"` via `addCommand` + `commandLineParser()`, then invokes private `MinecraftServer.stopServer()` via reflection and exits with `System.exit(0)`. | Executes 100% of `ConsoleCommandHandler` `"stop"` and `MinecraftServer.stopServer()` (including the double `saveServerWorld()` and per-world `func_30006_w()` calls). |
 | `autosave-unload-reload` termination | Live server continues running after tick-200 autosave and player disconnect. | Exits after tick 200 and `ServerConfigurationManager.playerLoggedOut("anchor")` without calling `RegionFileCache.func_22122_a()`. | Matches a live disk snapshot right after tick 200 + disconnect; `RegionFile.write` writes directly to unbuffered `RandomAccessFile`, and `RegionFile.close()` writes zero bytes. |
 | `roundtrip-reload*` chunk dirtying | Unmodified loaded chunks are skipped by `Chunk.needsSaving(true)` on re-save. | Calls `Chunk.setChunkModified()` on each reloaded chunk before saving. | Deliberate test-case action so every loaded chunk is actually re-serialized through `ChunkLoader.storeChunkInCompound` and `RegionFile.write` to verify round-trip stability. |

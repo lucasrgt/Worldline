@@ -273,14 +273,14 @@ final class OfficialSaves125Game implements SavesGame {
   @Override
   public void runSaveAll() {
     server.a("save-all", server); // addCommand
-    server.b(); // commandLineParser
+    tickServer(); // the console command runs in doTick's commandLineParser
     drainIo();
   }
 
   @Override
   public void stopServer() {
     server.a("stop", server);
-    server.b();
+    tickServer(); // the console command runs in doTick's commandLineParser
     SavesSeeds.invokeNoArg(server, MinecraftServer.class, "v"); // stopServer
     drainIo();
   }
