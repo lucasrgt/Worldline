@@ -17,606 +17,606 @@ spawn 26 64 53
 time 22800
 rain 111 0
 thunder 27 1
-ticks 260
+ticks 453
 digest-every 50
-@ 1 break -11 ~-2 1
-@ 2 login 1 alice 1
-@ 3 login 2 bob 0
-@ 3 item -4 ~-1 0 317 3 1
-@ 4 login 3 carol 1
-@ 5 pitem 1 0 0 0 278 1 0
-@ 5 pitem 1 0 0 0 277 1 0
-@ 5 set -1 ~0 -10 76 2
-@ 6 pitem 1 0 0 0 279 1 0
-@ 6 pitem 1 0 0 0 276 1 0
-@ 6 pitem 2 0 0 0 278 1 0
-@ 6 pitem 2 0 0 0 277 1 0
-@ 6 fluid -12 ~0 11 water
-@ 7 pitem 1 0 0 0 259 1 0
-@ 7 pitem 1 0 0 0 351 64 15
-@ 7 pitem 2 0 0 0 279 1 0
-@ 7 pitem 2 0 0 0 276 1 0
-@ 7 pitem 3 0 0 0 278 1 0
-@ 7 pitem 3 0 0 0 277 1 0
-@ 8 pitem 1 0 0 0 3 64 0
-@ 8 pitem 1 0 0 0 4 64 0
-@ 8 pitem 2 0 0 0 259 1 0
-@ 8 pitem 2 0 0 0 351 64 15
-@ 8 pitem 3 0 0 0 279 1 0
-@ 8 pitem 3 0 0 0 276 1 0
-@ 9 pitem 1 0 0 0 290 1 0
-@ 9 pitem 1 0 0 0 295 64 0
-@ 9 pitem 2 0 0 0 3 64 0
-@ 9 pitem 2 0 0 0 4 64 0
-@ 9 pitem 3 0 0 0 259 1 0
-@ 9 pitem 3 0 0 0 351 64 15
-@ 10 pitem 1 0 0 0 5 64 0
-@ 10 pitem 1 0 0 0 17 64 0
-@ 10 pitem 2 0 0 0 290 1 0
-@ 10 pitem 2 0 0 0 295 64 0
-@ 10 pitem 3 0 0 0 3 64 0
-@ 10 pitem 3 0 0 0 4 64 0
-@ 10 set 9 ~-2 -2 13 0
-@ 11 pitem 1 0 0 0 331 64 0
-@ 11 pitem 1 0 0 0 69 64 0
-@ 11 pitem 2 0 0 0 5 64 0
-@ 11 pitem 2 0 0 0 17 64 0
-@ 11 pitem 3 0 0 0 290 1 0
-@ 11 pitem 3 0 0 0 295 64 0
-@ 12 pitem 1 0 0 0 76 64 0
-@ 12 pitem 1 0 0 0 356 64 0
-@ 12 pitem 2 0 0 0 331 64 0
-@ 12 pitem 2 0 0 0 69 64 0
-@ 12 pitem 3 0 0 0 5 64 0
-@ 12 pitem 3 0 0 0 17 64 0
-@ 12 set -9 ~1 -5 12 0
-@ 13 pitem 1 0 0 0 33 64 0
-@ 13 pitem 1 0 0 0 29 64 0
-@ 13 pitem 2 0 0 0 76 64 0
-@ 13 pitem 2 0 0 0 356 64 0
-@ 13 pitem 3 0 0 0 331 64 0
-@ 13 pitem 3 0 0 0 69 64 0
-@ 13 use 5 ~1 -9 1 284 4 8
-@ 13 set -3 ~-2 7 42 0
-@ 14 pitem 1 0 0 0 46 64 0
-@ 14 pitem 1 0 0 0 326 1 0
-@ 14 pitem 2 0 0 0 33 64 0
-@ 14 pitem 2 0 0 0 29 64 0
-@ 14 pitem 3 0 0 0 76 64 0
-@ 14 pitem 3 0 0 0 356 64 0
-@ 15 pitem 1 0 0 0 327 1 0
-@ 15 pitem 1 0 0 0 325 1 0
-@ 15 pitem 2 0 0 0 46 64 0
-@ 15 pitem 2 0 0 0 326 1 0
-@ 15 pitem 3 0 0 0 33 64 0
-@ 15 pitem 3 0 0 0 29 64 0
-@ 16 pitem 1 0 0 0 324 1 0
-@ 16 pitem 1 0 0 0 323 1 0
-@ 16 pitem 2 0 0 0 327 1 0
-@ 16 pitem 2 0 0 0 325 1 0
-@ 16 pitem 3 0 0 0 46 64 0
-@ 16 pitem 3 0 0 0 326 1 0
-@ 16 set -11 ~-1 -8 64 14
-@ 17 pitem 1 0 0 0 355 1 0
-@ 17 pitem 1 0 0 0 328 1 0
-@ 17 pitem 2 0 0 0 324 1 0
-@ 17 pitem 2 0 0 0 323 1 0
-@ 17 pitem 3 0 0 0 327 1 0
-@ 17 pitem 3 0 0 0 325 1 0
-@ 17 spawn 2 ~1 8 Chicken 221
-@ 18 pitem 1 0 0 0 66 64 0
-@ 18 pitem 1 0 0 0 333 1 0
-@ 18 pitem 2 0 0 0 355 1 0
-@ 18 pitem 2 0 0 0 328 1 0
-@ 18 pitem 3 0 0 0 324 1 0
-@ 18 pitem 3 0 0 0 323 1 0
-@ 19 pitem 1 0 0 0 261 1 0
-@ 19 pitem 1 0 0 0 262 64 0
-@ 19 pitem 2 0 0 0 66 64 0
-@ 19 pitem 2 0 0 0 333 1 0
-@ 19 pitem 3 0 0 0 355 1 0
-@ 19 pitem 3 0 0 0 328 1 0
-@ 20 pitem 1 0 0 0 332 16 0
-@ 20 pitem 1 0 0 0 344 16 0
-@ 20 pitem 2 0 0 0 261 1 0
-@ 20 pitem 2 0 0 0 262 64 0
-@ 20 pitem 3 0 0 0 66 64 0
-@ 20 pitem 3 0 0 0 333 1 0
-@ 21 pitem 1 0 0 0 346 1 0
-@ 21 pitem 1 0 0 0 297 1 0
-@ 21 pitem 2 0 0 0 332 16 0
-@ 21 pitem 2 0 0 0 344 16 0
-@ 21 pitem 3 0 0 0 261 1 0
-@ 21 pitem 3 0 0 0 262 64 0
-@ 22 pitem 1 0 0 0 359 1 0
-@ 22 pitem 1 0 0 0 352 64 0
-@ 22 pitem 2 0 0 0 346 1 0
-@ 22 pitem 2 0 0 0 297 1 0
-@ 22 pitem 3 0 0 0 332 16 0
-@ 22 pitem 3 0 0 0 344 16 0
-@ 23 pitem 2 0 0 0 359 1 0
-@ 23 pitem 2 0 0 0 352 64 0
-@ 23 pitem 3 0 0 0 346 1 0
-@ 23 pitem 3 0 0 0 297 1 0
-@ 24 pitem 3 0 0 0 359 1 0
-@ 24 pitem 3 0 0 0 352 64 0
-@ 24 spawn 9 ~-2 3 Snowball 3
-@ 25 ignite -8 ~0 9 4
-@ 25 respawn 1
-@ 25 respawn 2
-@ 25 respawn 3
-@ 27 ignite -10 ~1 -1 0
-@ 28 fluid 5 ~0 -3 water
-@ 30 set -8 ~-1 -12 69 14
-@ 35 fluid 2 ~1 -12 water
-@ 36 set -11 ~1 -5 74 0
-@ 37 slot 1 3
-@ 38 drop 1
-@ 38 slot 2 3
-@ 39 drop 2
-@ 39 click 3 26 0 0
-@ 40 slot 1 3
-@ 40 click 3 44 0 0
-@ 41 swing 1
-@ 41 attack 1 Player
-@ 41 slot 2 3
-@ 41 click 3 26 0 0
-@ 41 set -10 ~-2 4 54 3
-@ 42 swing 2
-@ 42 attack 2 Player
-@ 42 slot 3 8
-@ 43 place 3 1 -1 0 1
-@ 43 place 3 2 -1 0 1
-@ 44 click 3 25 0 0
-@ 45 click 3 44 0 0
-@ 46 click 3 25 0 0
-@ 47 slot 3 8
-@ 47 use -2 ~-1 4 2 39 3 9
-@ 48 place 3 1 0 0 1
-@ 50 interact 3 Minecart
-@ 50 set 2 ~0 5 56 0
-@ 50 respawn 1
-@ 50 respawn 2
-@ 50 respawn 3
-@ 51 steer 3 -0.1 0.1 310 0
-@ 52 steer 3 0.0 -0.1 188 0
-@ 52 set 0 ~0 -7 5 0
-@ 53 attack 1 Player
-@ 53 steer 3 -0.1 -0.1 8 0
-@ 54 attack 2 Player
-@ 54 steer 3 0.1 0.0 84 0
-@ 56 set 11 ~-1 12 26 4
-@ 58 item -1 ~-1 -4 21 5 1
-@ 59 set -12 ~-1 -8 19 0
-@ 60 slot 1 3
-@ 60 pset 2 0 0 0 9 0
-@ 60 pset 2 0 1 0 9 0
-@ 61 pspawn 1 1 0 1 Slime 173
-@ 61 set 12 ~-2 -5 86 1
-@ 62 interact 3 Minecart
-@ 63 interact 1 Slime
-@ 63 set 2 ~-1 -5 34 1
-@ 64 attack 3 Minecart
-@ 66 fluid 5 ~-1 -12 lava
-@ 67 set 0 ~1 -8 82 15
-@ 67 set 9 ~-1 2 83 0
-@ 69 use 12 ~-1 2 4 48 1 3
-@ 69 break -10 ~1 7
-@ 69 look 3 270 0 1
-@ 70 click 3 16 0 0
-@ 71 click 3 44 0 0
-@ 72 click 3 16 0 0
-@ 73 slot 3 8
-@ 73 set 11 ~0 -10 63 5
-@ 74 pset 3 2 -1 0 1 0
-@ 74 pset 3 2 0 0 0 0
-@ 75 place 3 2 -1 0 1
-@ 75 set 2 ~1 -1 65 2
-@ 75 respawn 1
-@ 75 respawn 2
-@ 75 respawn 3
-@ 76 pset 3 1 0 0 54 0
-@ 76 pset 3 3 0 0 69 5
-@ 77 place 3 3 0 0 1
-@ 78 place 3 3 0 0 1
-@ 78 set 11 ~0 5 47 0
-@ 80 use 0 ~1 -11 4 314 1 7
-@ 80 fluid 3 ~-2 -4 lava
-@ 82 place 3 3 0 0 1
-@ 85 break 12 ~-2 -3
-@ 87 break -7 ~1 -10
-@ 87 pset 1 1 -1 -2 9 0
-@ 87 pset 1 1 0 -2 0 0
-@ 87 pset 1 1 -1 -1 9 0
-@ 87 pset 1 1 0 -1 0 0
-@ 87 pset 1 1 -1 0 9 0
-@ 87 pset 1 1 0 0 0 0
-@ 87 pset 1 1 -1 1 9 0
-@ 87 pset 1 1 0 1 0 0
-@ 87 pset 1 1 -1 2 9 0
-@ 87 pset 1 1 0 2 0 0
-@ 87 pset 1 2 -1 -2 9 0
-@ 87 pset 1 2 0 -2 0 0
-@ 87 pset 1 2 -1 -1 9 0
-@ 87 pset 1 2 0 -1 0 0
-@ 87 pset 1 2 -1 0 9 0
-@ 87 pset 1 2 0 0 0 0
-@ 87 pset 1 2 -1 1 9 0
-@ 87 pset 1 2 0 1 0 0
-@ 87 pset 1 2 -1 2 9 0
-@ 87 pset 1 2 0 2 0 0
-@ 87 pset 1 3 -1 -2 9 0
-@ 87 pset 1 3 0 -2 0 0
-@ 87 pset 1 3 -1 -1 9 0
-@ 87 pset 1 3 0 -1 0 0
-@ 87 pset 1 3 -1 0 9 0
-@ 87 pset 1 3 0 0 0 0
-@ 87 pset 1 3 -1 1 9 0
-@ 87 pset 1 3 0 1 0 0
-@ 87 pset 1 3 -1 2 9 0
-@ 87 pset 1 3 0 2 0 0
-@ 87 pset 1 4 -1 -2 9 0
-@ 87 pset 1 4 0 -2 0 0
-@ 87 pset 1 4 -1 -1 9 0
-@ 87 pset 1 4 0 -1 0 0
-@ 87 pset 1 4 -1 0 9 0
-@ 87 pset 1 4 0 0 0 0
-@ 87 pset 1 4 -1 1 9 0
-@ 87 pset 1 4 0 1 0 0
-@ 87 pset 1 4 -1 2 9 0
-@ 87 pset 1 4 0 2 0 0
-@ 87 pset 1 5 -1 -2 9 0
-@ 87 pset 1 5 0 -2 0 0
-@ 87 pset 1 5 -1 -1 9 0
-@ 87 pset 1 5 0 -1 0 0
-@ 87 pset 1 5 -1 0 9 0
-@ 87 pset 1 5 0 0 0 0
-@ 87 pset 1 5 -1 1 9 0
-@ 87 pset 1 5 0 1 0 0
-@ 87 pset 1 5 -1 2 9 0
-@ 87 pset 1 5 0 2 0 0
-@ 87 pset 1 6 0 0 1 0
-@ 87 pset 1 4 0 1 78 0
-@ 88 place 3 3 0 0 1
-@ 88 click 1 27 0 0
-@ 89 click 1 44 0 0
-@ 90 click 1 27 0 0
-@ 91 slot 1 8
-@ 91 slot 2 2
-@ 92 look 1 270 55 1
-@ 92 swing 2
-@ 92 dig-start 2 0 1 -1 4
-@ 92 set -8 ~0 -4 35 5
-@ 93 use-air 1
-@ 93 look 3 270 18 1
-@ 94 click 3 11 0 0
-@ 94 set 12 ~-1 -4 96 1
-@ 95 interact 1 Boat
-@ 95 click 3 44 0 0
-@ 95 set -8 ~1 -2 0 0
-@ 96 steer 1 0.35 0 270 0
-@ 96 click 3 11 0 0
-@ 96 break -3 ~0 9
-@ 97 steer 1 0.35 0 270 0
-@ 97 slot 3 8
-@ 97 set 10 ~0 11 35 6
-@ 98 steer 1 0.35 0 270 0
-@ 98 place 3 2 -1 0 0
-@ 98 fluid 12 ~1 -2 water
-@ 99 steer 1 0.35 0 270 0
-@ 100 steer 1 0.35 0 270 0
-@ 100 place 3 1 0 1 3
-@ 100 respawn 1
-@ 100 respawn 2
-@ 100 respawn 3
-@ 101 steer 1 0.35 0 270 0
-@ 102 steer 1 0.35 0 270 0
-@ 103 steer 1 0.35 0 270 0
-@ 104 steer 1 0.35 0 270 0
-@ 104 pset 3 1 -1 -2 9 0
-@ 104 pset 3 1 0 -2 0 0
-@ 104 pset 3 1 -1 -1 9 0
-@ 104 pset 3 1 0 -1 0 0
-@ 104 pset 3 1 -1 0 9 0
-@ 104 pset 3 1 0 0 0 0
-@ 104 pset 3 1 -1 1 9 0
-@ 104 pset 3 1 0 1 0 0
-@ 104 pset 3 1 -1 2 9 0
-@ 104 pset 3 1 0 2 0 0
-@ 104 pset 3 2 -1 -2 9 0
-@ 104 pset 3 2 0 -2 0 0
-@ 104 pset 3 2 -1 -1 9 0
-@ 104 pset 3 2 0 -1 0 0
-@ 104 pset 3 2 -1 0 9 0
-@ 104 pset 3 2 0 0 0 0
-@ 104 pset 3 2 -1 1 9 0
-@ 104 pset 3 2 0 1 0 0
-@ 104 pset 3 2 -1 2 9 0
-@ 104 pset 3 2 0 2 0 0
-@ 104 pset 3 3 -1 -2 9 0
-@ 104 pset 3 3 0 -2 0 0
-@ 104 pset 3 3 -1 -1 9 0
-@ 104 pset 3 3 0 -1 0 0
-@ 104 pset 3 3 -1 0 9 0
-@ 104 pset 3 3 0 0 0 0
-@ 104 pset 3 3 -1 1 9 0
-@ 104 pset 3 3 0 1 0 0
-@ 104 pset 3 3 -1 2 9 0
-@ 104 pset 3 3 0 2 0 0
-@ 104 pset 3 4 -1 -2 9 0
-@ 104 pset 3 4 0 -2 0 0
-@ 104 pset 3 4 -1 -1 9 0
-@ 104 pset 3 4 0 -1 0 0
-@ 104 pset 3 4 -1 0 9 0
-@ 104 pset 3 4 0 0 0 0
-@ 104 pset 3 4 -1 1 9 0
-@ 104 pset 3 4 0 1 0 0
-@ 104 pset 3 4 -1 2 9 0
-@ 104 pset 3 4 0 2 0 0
-@ 104 pset 3 5 -1 -2 9 0
-@ 104 pset 3 5 0 -2 0 0
-@ 104 pset 3 5 -1 -1 9 0
-@ 104 pset 3 5 0 -1 0 0
-@ 104 pset 3 5 -1 0 9 0
-@ 104 pset 3 5 0 0 0 0
-@ 104 pset 3 5 -1 1 9 0
-@ 104 pset 3 5 0 1 0 0
-@ 104 pset 3 5 -1 2 9 0
-@ 104 pset 3 5 0 2 0 0
-@ 104 pset 3 6 0 0 1 0
-@ 104 pset 3 4 0 1 78 0
-@ 105 steer 1 0.35 0 270 0
-@ 105 click 3 27 0 0
-@ 106 click 3 44 0 0
-@ 107 click 3 27 0 0
-@ 107 set 11 ~1 7 28 5
-@ 108 click 1 32 0 0
-@ 108 slot 3 8
-@ 108 spawn -10 ~-1 -12 Arrow 259
-@ 109 click 1 44 0 0
-@ 109 look 3 270 55 1
-@ 109 use -3 ~-2 7 1 19 3 7
-@ 110 click 1 32 0 0
-@ 110 use-air 3
-@ 110 set 5 ~-1 4 35 14
-@ 111 slot 1 8
-@ 112 look 1 270 35 1
-@ 112 swing 2
-@ 112 dig-start 2 1 1 0 0
-@ 112 interact 3 Boat
-@ 113 use-air 1
-@ 113 steer 3 0.35 0 270 0
-@ 113 fluid 8 ~-1 12 water
-@ 114 steer 3 0.35 0 270 0
-@ 114 fluid -9 ~-1 11 water
-@ 115 steer 3 0.35 0 270 0
-@ 116 steer 3 0.35 0 270 0
-@ 116 fluid 0 ~-2 0 water
-@ 117 steer 3 0.35 0 270 0
-@ 117 set -2 ~0 11 65 3
-@ 118 steer 3 0.35 0 270 0
-@ 119 steer 3 0.35 0 270 0
-@ 119 use 5 ~0 9 1 13 3 5
-@ 120 steer 3 0.35 0 270 0
-@ 121 steer 3 0.35 0 270 0
-@ 122 steer 3 0.35 0 270 0
-@ 122 fluid 8 ~-1 7 water
-@ 125 click 3 32 0 0
-@ 125 respawn 1
-@ 125 respawn 2
-@ 125 respawn 3
+@ 3 break -11 ~-2 1
+@ 5 login 1 alice 1
+@ 8 login 2 bob 0
+@ 8 item -4 ~-1 0 317 3 1
+@ 11 login 3 carol 1
+@ 14 pitem 1 0 0 0 278 1 0
+@ 14 pitem 1 0 0 0 277 1 0
+@ 14 set -1 ~0 -10 76 2
+@ 16 pitem 1 0 0 0 279 1 0
+@ 16 pitem 1 0 0 0 276 1 0
+@ 16 pitem 2 0 0 0 278 1 0
+@ 16 pitem 2 0 0 0 277 1 0
+@ 16 fluid -12 ~0 11 water
+@ 18 pitem 1 0 0 0 259 1 0
+@ 18 pitem 1 0 0 0 351 64 15
+@ 18 pitem 2 0 0 0 279 1 0
+@ 18 pitem 2 0 0 0 276 1 0
+@ 18 pitem 3 0 0 0 278 1 0
+@ 18 pitem 3 0 0 0 277 1 0
+@ 20 pitem 1 0 0 0 3 64 0
+@ 20 pitem 1 0 0 0 4 64 0
+@ 20 pitem 2 0 0 0 259 1 0
+@ 20 pitem 2 0 0 0 351 64 15
+@ 20 pitem 3 0 0 0 279 1 0
+@ 20 pitem 3 0 0 0 276 1 0
+@ 22 pitem 1 0 0 0 290 1 0
+@ 22 pitem 1 0 0 0 295 64 0
+@ 22 pitem 2 0 0 0 3 64 0
+@ 22 pitem 2 0 0 0 4 64 0
+@ 22 pitem 3 0 0 0 259 1 0
+@ 22 pitem 3 0 0 0 351 64 15
+@ 24 pitem 1 0 0 0 5 64 0
+@ 24 pitem 1 0 0 0 17 64 0
+@ 24 pitem 2 0 0 0 290 1 0
+@ 24 pitem 2 0 0 0 295 64 0
+@ 24 pitem 3 0 0 0 3 64 0
+@ 24 pitem 3 0 0 0 4 64 0
+@ 24 set 9 ~-2 -2 13 0
+@ 26 pitem 1 0 0 0 331 64 0
+@ 26 pitem 1 0 0 0 69 64 0
+@ 26 pitem 2 0 0 0 5 64 0
+@ 26 pitem 2 0 0 0 17 64 0
+@ 26 pitem 3 0 0 0 290 1 0
+@ 26 pitem 3 0 0 0 295 64 0
+@ 28 pitem 1 0 0 0 76 64 0
+@ 28 pitem 1 0 0 0 356 64 0
+@ 28 pitem 2 0 0 0 331 64 0
+@ 28 pitem 2 0 0 0 69 64 0
+@ 28 pitem 3 0 0 0 5 64 0
+@ 28 pitem 3 0 0 0 17 64 0
+@ 28 set -9 ~1 -5 12 0
+@ 30 pitem 1 0 0 0 33 64 0
+@ 30 pitem 1 0 0 0 29 64 0
+@ 30 pitem 2 0 0 0 76 64 0
+@ 30 pitem 2 0 0 0 356 64 0
+@ 30 pitem 3 0 0 0 331 64 0
+@ 30 pitem 3 0 0 0 69 64 0
+@ 30 use 5 ~1 -9 1 284 4 8
+@ 30 set -3 ~-2 7 42 0
+@ 32 pitem 1 0 0 0 46 64 0
+@ 32 pitem 1 0 0 0 326 1 0
+@ 32 pitem 2 0 0 0 33 64 0
+@ 32 pitem 2 0 0 0 29 64 0
+@ 32 pitem 3 0 0 0 76 64 0
+@ 32 pitem 3 0 0 0 356 64 0
+@ 34 pitem 1 0 0 0 327 1 0
+@ 34 pitem 1 0 0 0 325 1 0
+@ 34 pitem 2 0 0 0 46 64 0
+@ 34 pitem 2 0 0 0 326 1 0
+@ 34 pitem 3 0 0 0 33 64 0
+@ 34 pitem 3 0 0 0 29 64 0
+@ 36 pitem 1 0 0 0 324 1 0
+@ 36 pitem 1 0 0 0 323 1 0
+@ 36 pitem 2 0 0 0 327 1 0
+@ 36 pitem 2 0 0 0 325 1 0
+@ 36 pitem 3 0 0 0 46 64 0
+@ 36 pitem 3 0 0 0 326 1 0
+@ 36 set -11 ~-1 -8 64 14
+@ 38 pitem 1 0 0 0 355 1 0
+@ 38 pitem 1 0 0 0 328 1 0
+@ 38 pitem 2 0 0 0 324 1 0
+@ 38 pitem 2 0 0 0 323 1 0
+@ 38 pitem 3 0 0 0 327 1 0
+@ 38 pitem 3 0 0 0 325 1 0
+@ 38 spawn 2 ~1 8 Chicken 221
+@ 40 pitem 1 0 0 0 66 64 0
+@ 40 pitem 1 0 0 0 333 1 0
+@ 40 pitem 2 0 0 0 355 1 0
+@ 40 pitem 2 0 0 0 328 1 0
+@ 40 pitem 3 0 0 0 324 1 0
+@ 40 pitem 3 0 0 0 323 1 0
+@ 42 pitem 1 0 0 0 261 1 0
+@ 42 pitem 1 0 0 0 262 64 0
+@ 42 pitem 2 0 0 0 66 64 0
+@ 42 pitem 2 0 0 0 333 1 0
+@ 42 pitem 3 0 0 0 355 1 0
+@ 42 pitem 3 0 0 0 328 1 0
+@ 44 pitem 1 0 0 0 332 16 0
+@ 44 pitem 1 0 0 0 344 16 0
+@ 44 pitem 2 0 0 0 261 1 0
+@ 44 pitem 2 0 0 0 262 64 0
+@ 44 pitem 3 0 0 0 66 64 0
+@ 44 pitem 3 0 0 0 333 1 0
+@ 46 pitem 1 0 0 0 346 1 0
+@ 46 pitem 1 0 0 0 297 1 0
+@ 46 pitem 2 0 0 0 332 16 0
+@ 46 pitem 2 0 0 0 344 16 0
+@ 46 pitem 3 0 0 0 261 1 0
+@ 46 pitem 3 0 0 0 262 64 0
+@ 48 pitem 1 0 0 0 359 1 0
+@ 48 pitem 1 0 0 0 352 64 0
+@ 48 pitem 2 0 0 0 346 1 0
+@ 48 pitem 2 0 0 0 297 1 0
+@ 48 pitem 3 0 0 0 332 16 0
+@ 48 pitem 3 0 0 0 344 16 0
+@ 50 pitem 2 0 0 0 359 1 0
+@ 50 pitem 2 0 0 0 352 64 0
+@ 50 pitem 3 0 0 0 346 1 0
+@ 50 pitem 3 0 0 0 297 1 0
+@ 52 pitem 3 0 0 0 359 1 0
+@ 52 pitem 3 0 0 0 352 64 0
+@ 52 spawn 9 ~-2 3 Snowball 3
+@ 54 ignite -8 ~0 9 4
+@ 54 respawn 1
+@ 54 respawn 2
+@ 54 respawn 3
+@ 57 ignite -10 ~1 -1 0
+@ 59 fluid 5 ~0 -3 water
+@ 61 set -8 ~-1 -12 69 14
+@ 66 fluid 2 ~1 -12 water
+@ 67 set -11 ~1 -5 74 0
+@ 68 slot 1 3
+@ 70 drop 1
+@ 70 slot 2 3
+@ 72 drop 2
+@ 72 click 3 26 0 0
+@ 74 slot 1 3
+@ 74 click 3 44 0 0
+@ 76 swing 1
+@ 76 attack 1 Player
+@ 76 slot 2 3
+@ 76 click 3 26 0 0
+@ 76 set -10 ~-2 4 54 3
+@ 78 swing 2
+@ 78 attack 2 Player
+@ 78 slot 3 8
+@ 80 place 3 1 -1 0 1
+@ 80 place 3 2 -1 0 1
+@ 82 click 3 25 0 0
+@ 84 click 3 44 0 0
+@ 86 click 3 25 0 0
+@ 88 slot 3 8
+@ 88 use -2 ~-1 4 2 39 3 9
+@ 90 place 3 1 0 0 1
+@ 93 interact 3 Minecart
+@ 93 set 2 ~0 5 56 0
+@ 93 respawn 1
+@ 93 respawn 2
+@ 93 respawn 3
+@ 95 steer 3 -0.1 0.1 310 0
+@ 97 steer 3 0.0 -0.1 188 0
+@ 97 set 0 ~0 -7 5 0
+@ 99 attack 1 Player
+@ 99 steer 3 -0.1 -0.1 8 0
+@ 101 attack 2 Player
+@ 101 steer 3 0.1 0.0 84 0
+@ 104 set 11 ~-1 12 26 4
+@ 106 item -1 ~-1 -4 21 5 1
+@ 107 set -12 ~-1 -8 19 0
+@ 108 slot 1 3
+@ 108 pset 2 0 0 0 9 0
+@ 108 pset 2 0 1 0 9 0
+@ 110 pspawn 1 1 0 1 Slime 173
+@ 110 set 12 ~-2 -5 86 1
+@ 112 interact 3 Minecart
+@ 114 interact 1 Slime
+@ 114 set 2 ~-1 -5 34 1
+@ 116 attack 3 Minecart
+@ 119 fluid 5 ~-1 -12 lava
+@ 120 set 0 ~1 -8 82 15
+@ 120 set 9 ~-1 2 83 0
+@ 122 use 12 ~-1 2 4 48 1 3
+@ 122 break -10 ~1 7
+@ 122 look 3 270 0 1
+@ 124 click 3 16 0 0
 @ 126 click 3 44 0 0
-@ 126 set 11 ~-1 4 54 5
-@ 127 click 3 32 0 0
-@ 127 set 1 ~-2 5 59 1
-@ 127 spawn 12 ~1 4 Arrow 197
-@ 128 slot 3 8
-@ 128 break 5 ~0 0
-@ 129 look 3 270 35 1
-@ 130 use-air 3
-@ 132 break 10 ~0 -6
-@ 133 set -5 ~-1 -4 78 6
-@ 136 set 4 ~-1 6 28 0
-@ 137 set -5 ~-2 0 7 0
-@ 138 use-air 1
-@ 138 use 2 ~-1 -12 5 349 2 12
-@ 140 fluid 2 ~1 -3 lava
-@ 142 break 2 ~1 -11
-@ 143 look 1 0 45 1
-@ 144 click 1 17 0 0
-@ 144 slot 2 3
-@ 145 click 1 44 0 0
-@ 145 pspawn 2 3 0 0 Squid 42
-@ 145 spawn 0 ~-1 -2 Spider 202
-@ 146 click 1 17 0 0
-@ 147 slot 1 8
-@ 148 pset 1 2 -1 0 1 0
-@ 148 pset 1 2 0 0 0 0
-@ 149 place 1 2 -1 0 1
-@ 149 set -8 ~-2 -2 71 1
-@ 150 pset 1 1 0 0 49 0
-@ 150 pset 1 3 0 0 69 5
-@ 150 respawn 1
-@ 150 respawn 2
-@ 150 respawn 3
-@ 151 place 1 3 0 0 1
-@ 151 fluid -9 ~-1 5 water
-@ 152 place 1 3 0 0 1
-@ 153 item -1 ~0 -4 22 1 3
-@ 154 set 2 ~-1 -11 30 0
-@ 155 use-air 3
-@ 156 place 1 3 0 0 1
-@ 157 swing 2
-@ 157 attack 2 Player
-@ 157 set 5 ~-1 12 82 6
-@ 159 movelook 2 0.0 0 -0.2 180 19 1
-@ 159 move 3 0 1.2 0 0
-@ 160 movelook 2 0.0 0 -0.2 180 16 1
-@ 160 move 3 0 1.2 0 0
-@ 161 move 2 0.0 0 -0.2 1
-@ 162 place 1 3 0 0 1
-@ 162 move 2 0.0 0 -0.2 1
-@ 163 movelook 2 0.0 0 -0.2 180 29 1
-@ 164 move 2 0.0 0 -0.2 1
-@ 164 fluid 12 ~-2 9 lava
-@ 165 movelook 2 0.0 0 -0.2 180 54 1
-@ 166 move 2 0.0 0 -0.2 1
-@ 166 item -5 ~1 9 358 1 3
-@ 167 movelook 2 0.0 0 -0.2 180 29 1
-@ 168 move 2 0 0.42 0 0
-@ 168 pset 1 1 0 1 26 0
-@ 169 move 2 0.0 0 -0.2 1
-@ 170 move 2 0.0 0 -0.2 1
-@ 170 place 1 1 0 1 0
-@ 171 move 2 0.0 0 -0.2 1
-@ 171 dig-start 1 1 0 1 1
-@ 173 set 11 ~-1 12 61 2
-@ 173 fluid 12 ~0 -12 water
-@ 173 slot 3 3
-@ 174 pspawn 3 3 0 1 Slime 6
-@ 174 slot 2 6
-@ 175 swing 2
-@ 175 dig-start 2 2 -2 2 1
-@ 175 spawn 9 ~-1 12 Boat 279
-@ 175 item -10 ~-2 -12 293 7 1
-@ 175 respawn 1
-@ 175 respawn 2
-@ 175 respawn 3
-@ 176 fluid 12 ~1 11 lava
-@ 176 spawn 10 ~0 -12 Zombie 138
-@ 177 set 7 ~-1 2 21 0
-@ 178 swing 3
-@ 178 attack 3 Slime
-@ 178 set 0 ~-1 -10 51 10
-@ 179 set 1 ~1 -7 58 0
-@ 179 set -4 ~-1 10 33 9
-@ 180 set -2 ~-1 6 73 0
-@ 181 set -12 ~1 -11 9 9
-@ 182 item 12 ~-1 3 294 4 2
-@ 188 swing 3
-@ 188 attack 3 Slime
-@ 189 set 2 ~-2 -3 34 0
-@ 190 set -3 ~1 8 5 0
-@ 191 break -2 ~0 8
-@ 194 set -8 ~0 5 70 0
-@ 195 swing 2
-@ 195 dig-start 2 1 -1 -1 0
-@ 196 swing 3
-@ 196 attack 3 Slime
-@ 199 set 4 ~-1 -11 54 2
-@ 199 set 8 ~1 -9 32 0
-@ 200 respawn 1
-@ 200 pset 1 1 -1 -1 9 0
-@ 200 pset 1 1 -1 0 9 0
-@ 200 pset 1 1 -1 1 9 0
-@ 200 pset 1 2 -1 -1 9 0
-@ 200 pset 1 2 -1 0 9 0
-@ 200 pset 1 2 -1 1 9 0
-@ 200 pset 1 3 -1 -1 9 0
-@ 200 pset 1 3 -1 0 9 0
-@ 200 pset 1 3 -1 1 9 0
-@ 200 respawn 2
-@ 200 respawn 3
+@ 128 click 3 16 0 0
+@ 130 slot 3 8
+@ 130 set 11 ~0 -10 63 5
+@ 132 pset 3 2 -1 0 1 0
+@ 132 pset 3 2 0 0 0 0
+@ 134 place 3 2 -1 0 1
+@ 134 set 2 ~1 -1 65 2
+@ 134 respawn 1
+@ 134 respawn 2
+@ 134 respawn 3
+@ 136 pset 3 1 0 0 54 0
+@ 136 pset 3 3 0 0 69 5
+@ 138 place 3 3 0 0 1
+@ 140 place 3 3 0 0 1
+@ 140 set 11 ~0 5 47 0
+@ 143 use 0 ~1 -11 4 314 1 7
+@ 143 fluid 3 ~-2 -4 lava
+@ 146 place 3 3 0 0 1
+@ 150 break 12 ~-2 -3
+@ 153 break -7 ~1 -10
+@ 153 pset 1 1 -1 -2 9 0
+@ 153 pset 1 1 0 -2 0 0
+@ 153 pset 1 1 -1 -1 9 0
+@ 153 pset 1 1 0 -1 0 0
+@ 153 pset 1 1 -1 0 9 0
+@ 153 pset 1 1 0 0 0 0
+@ 153 pset 1 1 -1 1 9 0
+@ 153 pset 1 1 0 1 0 0
+@ 153 pset 1 1 -1 2 9 0
+@ 153 pset 1 1 0 2 0 0
+@ 153 pset 1 2 -1 -2 9 0
+@ 153 pset 1 2 0 -2 0 0
+@ 153 pset 1 2 -1 -1 9 0
+@ 153 pset 1 2 0 -1 0 0
+@ 153 pset 1 2 -1 0 9 0
+@ 153 pset 1 2 0 0 0 0
+@ 153 pset 1 2 -1 1 9 0
+@ 153 pset 1 2 0 1 0 0
+@ 153 pset 1 2 -1 2 9 0
+@ 153 pset 1 2 0 2 0 0
+@ 153 pset 1 3 -1 -2 9 0
+@ 153 pset 1 3 0 -2 0 0
+@ 153 pset 1 3 -1 -1 9 0
+@ 153 pset 1 3 0 -1 0 0
+@ 153 pset 1 3 -1 0 9 0
+@ 153 pset 1 3 0 0 0 0
+@ 153 pset 1 3 -1 1 9 0
+@ 153 pset 1 3 0 1 0 0
+@ 153 pset 1 3 -1 2 9 0
+@ 153 pset 1 3 0 2 0 0
+@ 153 pset 1 4 -1 -2 9 0
+@ 153 pset 1 4 0 -2 0 0
+@ 153 pset 1 4 -1 -1 9 0
+@ 153 pset 1 4 0 -1 0 0
+@ 153 pset 1 4 -1 0 9 0
+@ 153 pset 1 4 0 0 0 0
+@ 153 pset 1 4 -1 1 9 0
+@ 153 pset 1 4 0 1 0 0
+@ 153 pset 1 4 -1 2 9 0
+@ 153 pset 1 4 0 2 0 0
+@ 153 pset 1 5 -1 -2 9 0
+@ 153 pset 1 5 0 -2 0 0
+@ 153 pset 1 5 -1 -1 9 0
+@ 153 pset 1 5 0 -1 0 0
+@ 153 pset 1 5 -1 0 9 0
+@ 153 pset 1 5 0 0 0 0
+@ 153 pset 1 5 -1 1 9 0
+@ 153 pset 1 5 0 1 0 0
+@ 153 pset 1 5 -1 2 9 0
+@ 153 pset 1 5 0 2 0 0
+@ 153 pset 1 6 0 0 1 0
+@ 153 pset 1 4 0 1 78 0
+@ 155 place 3 3 0 0 1
+@ 155 click 1 27 0 0
+@ 157 click 1 44 0 0
+@ 159 click 1 27 0 0
+@ 161 slot 1 8
+@ 161 slot 2 2
+@ 163 look 1 270 55 1
+@ 163 swing 2
+@ 163 dig-start 2 0 1 -1 4
+@ 163 set -8 ~0 -4 35 5
+@ 165 use-air 1
+@ 165 look 3 270 18 1
+@ 167 click 3 11 0 0
+@ 167 set 12 ~-1 -4 96 1
+@ 169 interact 1 Boat
+@ 169 click 3 44 0 0
+@ 169 set -8 ~1 -2 0 0
+@ 171 steer 1 0.35 0 270 0
+@ 171 click 3 11 0 0
+@ 171 break -3 ~0 9
+@ 173 steer 1 0.35 0 270 0
+@ 173 slot 3 8
+@ 173 set 10 ~0 11 35 6
+@ 175 steer 1 0.35 0 270 0
+@ 175 place 3 2 -1 0 0
+@ 175 fluid 12 ~1 -2 water
+@ 177 steer 1 0.35 0 270 0
+@ 179 steer 1 0.35 0 270 0
+@ 179 place 3 1 0 1 3
+@ 179 respawn 1
+@ 179 respawn 2
+@ 179 respawn 3
+@ 181 steer 1 0.35 0 270 0
+@ 183 steer 1 0.35 0 270 0
+@ 185 steer 1 0.35 0 270 0
+@ 187 steer 1 0.35 0 270 0
+@ 187 pset 3 1 -1 -2 9 0
+@ 187 pset 3 1 0 -2 0 0
+@ 187 pset 3 1 -1 -1 9 0
+@ 187 pset 3 1 0 -1 0 0
+@ 187 pset 3 1 -1 0 9 0
+@ 187 pset 3 1 0 0 0 0
+@ 187 pset 3 1 -1 1 9 0
+@ 187 pset 3 1 0 1 0 0
+@ 187 pset 3 1 -1 2 9 0
+@ 187 pset 3 1 0 2 0 0
+@ 187 pset 3 2 -1 -2 9 0
+@ 187 pset 3 2 0 -2 0 0
+@ 187 pset 3 2 -1 -1 9 0
+@ 187 pset 3 2 0 -1 0 0
+@ 187 pset 3 2 -1 0 9 0
+@ 187 pset 3 2 0 0 0 0
+@ 187 pset 3 2 -1 1 9 0
+@ 187 pset 3 2 0 1 0 0
+@ 187 pset 3 2 -1 2 9 0
+@ 187 pset 3 2 0 2 0 0
+@ 187 pset 3 3 -1 -2 9 0
+@ 187 pset 3 3 0 -2 0 0
+@ 187 pset 3 3 -1 -1 9 0
+@ 187 pset 3 3 0 -1 0 0
+@ 187 pset 3 3 -1 0 9 0
+@ 187 pset 3 3 0 0 0 0
+@ 187 pset 3 3 -1 1 9 0
+@ 187 pset 3 3 0 1 0 0
+@ 187 pset 3 3 -1 2 9 0
+@ 187 pset 3 3 0 2 0 0
+@ 187 pset 3 4 -1 -2 9 0
+@ 187 pset 3 4 0 -2 0 0
+@ 187 pset 3 4 -1 -1 9 0
+@ 187 pset 3 4 0 -1 0 0
+@ 187 pset 3 4 -1 0 9 0
+@ 187 pset 3 4 0 0 0 0
+@ 187 pset 3 4 -1 1 9 0
+@ 187 pset 3 4 0 1 0 0
+@ 187 pset 3 4 -1 2 9 0
+@ 187 pset 3 4 0 2 0 0
+@ 187 pset 3 5 -1 -2 9 0
+@ 187 pset 3 5 0 -2 0 0
+@ 187 pset 3 5 -1 -1 9 0
+@ 187 pset 3 5 0 -1 0 0
+@ 187 pset 3 5 -1 0 9 0
+@ 187 pset 3 5 0 0 0 0
+@ 187 pset 3 5 -1 1 9 0
+@ 187 pset 3 5 0 1 0 0
+@ 187 pset 3 5 -1 2 9 0
+@ 187 pset 3 5 0 2 0 0
+@ 187 pset 3 6 0 0 1 0
+@ 187 pset 3 4 0 1 78 0
+@ 189 steer 1 0.35 0 270 0
+@ 189 click 3 27 0 0
+@ 191 click 3 44 0 0
+@ 193 click 3 27 0 0
+@ 193 set 11 ~1 7 28 5
+@ 195 click 1 32 0 0
+@ 195 slot 3 8
+@ 195 spawn -10 ~-1 -12 Arrow 259
+@ 197 click 1 44 0 0
+@ 197 look 3 270 55 1
+@ 197 use -3 ~-2 7 1 19 3 7
+@ 199 click 1 32 0 0
+@ 199 use-air 3
+@ 199 set 5 ~-1 4 35 14
 @ 201 slot 1 8
-@ 202 look 1 270 60 1
-@ 203 use-air 1
-@ 203 use 4 ~0 -10 2 17 2 3
-@ 204 set 12 ~-2 -3 86 0
-@ 205 interact 1 Minecart
-@ 205 use 5 ~1 -11 0 275 1 1
-@ 206 steer 1 0.0 -0.1 235 0
-@ 206 ignite -11 ~-2 9 5
-@ 206 item -12 ~1 2 303 7 3
-@ 207 steer 1 0.0 -0.1 120 0
-@ 207 set -3 ~-2 3 82 7
-@ 208 swing 3
-@ 208 attack 3 Slime
-@ 208 steer 1 0.1 0.0 356 0
-@ 208 ignite -6 ~-2 6 5
-@ 209 steer 1 0.0 0.1 336 0
-@ 209 set 10 ~1 11 31 1
-@ 209 set -10 ~0 -8 45 0
-@ 210 steer 1 -0.1 0.1 329 0
-@ 210 item -12 ~-2 12 335 3 0
-@ 212 use 7 ~0 6 2 278 2 5
-@ 214 set 0 ~-2 12 1 0
-@ 217 interact 1 Minecart
-@ 218 set -4 ~1 11 70 1
-@ 218 slot 2 6
-@ 219 swing 3
-@ 219 attack 3 Slime
-@ 219 attack 1 Minecart
-@ 219 dig-start 2 -1 0 -1 5
-@ 219 spawn 8 ~0 -3 Pig 178
-@ 220 dig-finish 2 -1 0 -1 5
-@ 220 set 3 ~-1 8 91 3
-@ 222 set 3 ~1 -5 49 0
-@ 222 pset 3 2 0 -1 58 0
-@ 223 place 3 2 0 -1 0
-@ 223 item -4 ~-1 -9 346 1 1
-@ 224 use 1 ~-2 5 2 343 4 13
-@ 224 pset 1 0 -1 2 1 0
-@ 224 pset 1 0 0 2 69 6
-@ 224 pset 1 -1 -1 2 1 0
-@ 224 pset 1 -1 0 2 55 0
-@ 224 pset 1 -2 -1 2 1 0
-@ 224 pset 1 -2 0 2 55 0
-@ 224 pset 1 -3 -1 2 1 0
-@ 224 pset 1 -3 0 2 33 4
-@ 224 pset 1 -4 -1 2 1 0
-@ 224 pset 1 -4 0 2 33 4
-@ 225 click 3 11 0 0
-@ 225 set -2 ~1 -2 54 4
-@ 225 respawn 1
-@ 225 respawn 2
-@ 225 respawn 3
-@ 226 click 3 1 1 0
-@ 226 place 1 0 0 2 1
-@ 227 click 3 4 1 0
-@ 228 click 3 11 0 0
-@ 229 click 3 0 0 0
-@ 229 spawn 10 ~-1 0 Arrow 78
-@ 230 click 3 0 0 1
-@ 231 close 3
-@ 234 place 1 0 0 2 1
-@ 235 item 12 ~0 -6 79 5 2
-@ 235 click 3 26 0 0
-@ 236 click 3 44 0 0
-@ 237 click 3 26 0 0
-@ 238 slot 3 8
-@ 238 item 0 ~-1 -9 318 3 0
-@ 239 pset 3 2 -1 -1 3 0
-@ 240 place 3 2 -1 -1 1
-@ 240 spawn -6 ~0 -2 Chicken 151
-@ 241 click 3 9 0 0
-@ 241 set -3 ~0 8 19 0
-@ 242 swing 2
-@ 242 dig-start 2 0 1 0 5
-@ 242 click 3 44 0 0
-@ 243 click 3 9 0 0
-@ 244 slot 3 8
-@ 245 place 3 2 -1 -1 1
-@ 246 slot 3 5
-@ 246 set 3 ~1 11 72 1
-@ 247 place 3 2 0 -1 1
-@ 248 place 3 2 0 -1 1
-@ 249 place 3 2 0 -1 1
-@ 250 place 1 0 0 2 1
-@ 250 respawn 1
-@ 250 respawn 2
-@ 250 respawn 3
-@ 251 pset 3 3 -1 -1 2 0
-@ 251 spawn -6 ~-1 -3 Chicken 164
-@ 252 pset 3 3 0 -1 37 0
-@ 253 place 3 3 0 -1 1
-@ 254 fluid -7 ~-2 3 water
-@ 255 set -7 ~1 -10 45 0
-@ 256 set 12 ~1 2 21 0
+@ 203 look 1 270 35 1
+@ 203 swing 2
+@ 203 dig-start 2 1 1 0 0
+@ 203 interact 3 Boat
+@ 205 use-air 1
+@ 205 steer 3 0.35 0 270 0
+@ 205 fluid 8 ~-1 12 water
+@ 207 steer 3 0.35 0 270 0
+@ 207 fluid -9 ~-1 11 water
+@ 209 steer 3 0.35 0 270 0
+@ 211 steer 3 0.35 0 270 0
+@ 211 fluid 0 ~-2 0 water
+@ 213 steer 3 0.35 0 270 0
+@ 213 set -2 ~0 11 65 3
+@ 215 steer 3 0.35 0 270 0
+@ 217 steer 3 0.35 0 270 0
+@ 217 use 5 ~0 9 1 13 3 5
+@ 219 steer 3 0.35 0 270 0
+@ 221 steer 3 0.35 0 270 0
+@ 223 steer 3 0.35 0 270 0
+@ 223 fluid 8 ~-1 7 water
+@ 227 click 3 32 0 0
+@ 227 respawn 1
+@ 227 respawn 2
+@ 227 respawn 3
+@ 229 click 3 44 0 0
+@ 229 set 11 ~-1 4 54 5
+@ 231 click 3 32 0 0
+@ 231 set 1 ~-2 5 59 1
+@ 231 spawn 12 ~1 4 Arrow 197
+@ 233 slot 3 8
+@ 233 break 5 ~0 0
+@ 235 look 3 270 35 1
+@ 237 use-air 3
+@ 240 break 10 ~0 -6
+@ 242 set -5 ~-1 -4 78 6
+@ 245 set 4 ~-1 6 28 0
+@ 246 set -5 ~-2 0 7 0
+@ 247 use-air 1
+@ 247 use 2 ~-1 -12 5 349 2 12
+@ 250 fluid 2 ~1 -3 lava
+@ 252 break 2 ~1 -11
+@ 254 look 1 0 45 1
+@ 256 click 1 17 0 0
 @ 256 slot 2 3
-@ 256 pset 3 2 0 0 23 4
-@ 257 pspawn 2 3 0 1 Slime 25
-@ 257 place 3 2 0 0 4
-@ 259 click 3 29 0 0
-@ 260 swing 2
-@ 260 attack 2 Slime
-@ 260 click 3 4 1 0
+@ 258 click 1 44 0 0
+@ 258 pspawn 2 3 0 0 Squid 42
+@ 258 spawn 0 ~-1 -2 Spider 202
+@ 260 click 1 17 0 0
+@ 262 slot 1 8
+@ 264 pset 1 2 -1 0 1 0
+@ 264 pset 1 2 0 0 0 0
+@ 266 place 1 2 -1 0 1
+@ 266 set -8 ~-2 -2 71 1
+@ 268 pset 1 1 0 0 49 0
+@ 268 pset 1 3 0 0 69 5
+@ 268 respawn 1
+@ 268 respawn 2
+@ 268 respawn 3
+@ 270 place 1 3 0 0 1
+@ 270 fluid -9 ~-1 5 water
+@ 272 place 1 3 0 0 1
+@ 274 item -1 ~0 -4 22 1 3
+@ 275 set 2 ~-1 -11 30 0
+@ 276 use-air 3
+@ 278 place 1 3 0 0 1
+@ 280 swing 2
+@ 280 attack 2 Player
+@ 280 set 5 ~-1 12 82 6
+@ 283 movelook 2 0.0 0 -0.2 180 19 1
+@ 283 move 3 0 1.2 0 0
+@ 285 movelook 2 0.0 0 -0.2 180 16 1
+@ 285 move 3 0 1.2 0 0
+@ 287 move 2 0.0 0 -0.2 1
+@ 289 place 1 3 0 0 1
+@ 289 move 2 0.0 0 -0.2 1
+@ 291 movelook 2 0.0 0 -0.2 180 29 1
+@ 293 move 2 0.0 0 -0.2 1
+@ 293 fluid 12 ~-2 9 lava
+@ 295 movelook 2 0.0 0 -0.2 180 54 1
+@ 297 move 2 0.0 0 -0.2 1
+@ 297 item -5 ~1 9 358 1 3
+@ 299 movelook 2 0.0 0 -0.2 180 29 1
+@ 301 move 2 0 0.42 0 0
+@ 301 pset 1 1 0 1 26 0
+@ 303 move 2 0.0 0 -0.2 1
+@ 305 move 2 0.0 0 -0.2 1
+@ 305 place 1 1 0 1 0
+@ 307 move 2 0.0 0 -0.2 1
+@ 307 dig-start 1 1 0 1 1
+@ 310 set 11 ~-1 12 61 2
+@ 310 fluid 12 ~0 -12 water
+@ 310 slot 3 3
+@ 312 pspawn 3 3 0 1 Slime 6
+@ 312 slot 2 6
+@ 314 swing 2
+@ 314 dig-start 2 2 -2 2 1
+@ 314 spawn 9 ~-1 12 Boat 279
+@ 314 item -10 ~-2 -12 293 7 1
+@ 314 respawn 1
+@ 314 respawn 2
+@ 314 respawn 3
+@ 316 fluid 12 ~1 11 lava
+@ 316 spawn 10 ~0 -12 Zombie 138
+@ 317 set 7 ~-1 2 21 0
+@ 318 swing 3
+@ 318 attack 3 Slime
+@ 318 set 0 ~-1 -10 51 10
+@ 320 set 1 ~1 -7 58 0
+@ 320 set -4 ~-1 10 33 9
+@ 321 set -2 ~-1 6 73 0
+@ 322 set -12 ~1 -11 9 9
+@ 323 item 12 ~-1 3 294 4 2
+@ 329 swing 3
+@ 329 attack 3 Slime
+@ 331 set 2 ~-2 -3 34 0
+@ 332 set -3 ~1 8 5 0
+@ 333 break -2 ~0 8
+@ 337 set -8 ~0 5 70 0
+@ 338 swing 2
+@ 338 dig-start 2 1 -1 -1 0
+@ 340 swing 3
+@ 340 attack 3 Slime
+@ 344 set 4 ~-1 -11 54 2
+@ 344 set 8 ~1 -9 32 0
+@ 345 respawn 1
+@ 345 pset 1 1 -1 -1 9 0
+@ 345 pset 1 1 -1 0 9 0
+@ 345 pset 1 1 -1 1 9 0
+@ 345 pset 1 2 -1 -1 9 0
+@ 345 pset 1 2 -1 0 9 0
+@ 345 pset 1 2 -1 1 9 0
+@ 345 pset 1 3 -1 -1 9 0
+@ 345 pset 1 3 -1 0 9 0
+@ 345 pset 1 3 -1 1 9 0
+@ 345 respawn 2
+@ 345 respawn 3
+@ 347 slot 1 8
+@ 349 look 1 270 60 1
+@ 351 use-air 1
+@ 351 use 4 ~0 -10 2 17 2 3
+@ 353 set 12 ~-2 -3 86 0
+@ 354 interact 1 Minecart
+@ 354 use 5 ~1 -11 0 275 1 1
+@ 356 steer 1 0.0 -0.1 235 0
+@ 356 ignite -11 ~-2 9 5
+@ 356 item -12 ~1 2 303 7 3
+@ 358 steer 1 0.0 -0.1 120 0
+@ 358 set -3 ~-2 3 82 7
+@ 360 swing 3
+@ 360 attack 3 Slime
+@ 360 steer 1 0.1 0.0 356 0
+@ 360 ignite -6 ~-2 6 5
+@ 362 steer 1 0.0 0.1 336 0
+@ 362 set 10 ~1 11 31 1
+@ 362 set -10 ~0 -8 45 0
+@ 364 steer 1 -0.1 0.1 329 0
+@ 364 item -12 ~-2 12 335 3 0
+@ 367 use 7 ~0 6 2 278 2 5
+@ 370 set 0 ~-2 12 1 0
+@ 373 interact 1 Minecart
+@ 375 set -4 ~1 11 70 1
+@ 375 slot 2 6
+@ 377 swing 3
+@ 377 attack 3 Slime
+@ 377 attack 1 Minecart
+@ 377 dig-start 2 -1 0 -1 5
+@ 377 spawn 8 ~0 -3 Pig 178
+@ 379 dig-finish 2 -1 0 -1 5
+@ 379 set 3 ~-1 8 91 3
+@ 382 set 3 ~1 -5 49 0
+@ 382 pset 3 2 0 -1 58 0
+@ 384 place 3 2 0 -1 0
+@ 384 item -4 ~-1 -9 346 1 1
+@ 386 use 1 ~-2 5 2 343 4 13
+@ 386 pset 1 0 -1 2 1 0
+@ 386 pset 1 0 0 2 69 6
+@ 386 pset 1 -1 -1 2 1 0
+@ 386 pset 1 -1 0 2 55 0
+@ 386 pset 1 -2 -1 2 1 0
+@ 386 pset 1 -2 0 2 55 0
+@ 386 pset 1 -3 -1 2 1 0
+@ 386 pset 1 -3 0 2 33 4
+@ 386 pset 1 -4 -1 2 1 0
+@ 386 pset 1 -4 0 2 33 4
+@ 388 click 3 11 0 0
+@ 388 set -2 ~1 -2 54 4
+@ 388 respawn 1
+@ 388 respawn 2
+@ 388 respawn 3
+@ 390 click 3 1 1 0
+@ 390 place 1 0 0 2 1
+@ 392 click 3 4 1 0
+@ 394 click 3 11 0 0
+@ 396 click 3 0 0 0
+@ 396 spawn 10 ~-1 0 Arrow 78
+@ 398 click 3 0 0 1
+@ 400 close 3
+@ 404 place 1 0 0 2 1
+@ 406 item 12 ~0 -6 79 5 2
+@ 406 click 3 26 0 0
+@ 408 click 3 44 0 0
+@ 410 click 3 26 0 0
+@ 412 slot 3 8
+@ 412 item 0 ~-1 -9 318 3 0
+@ 414 pset 3 2 -1 -1 3 0
+@ 416 place 3 2 -1 -1 1
+@ 416 spawn -6 ~0 -2 Chicken 151
+@ 418 click 3 9 0 0
+@ 418 set -3 ~0 8 19 0
+@ 420 swing 2
+@ 420 dig-start 2 0 1 0 5
+@ 420 click 3 44 0 0
+@ 422 click 3 9 0 0
+@ 424 slot 3 8
+@ 426 place 3 2 -1 -1 1
+@ 428 slot 3 5
+@ 428 set 3 ~1 11 72 1
+@ 430 place 3 2 0 -1 1
+@ 432 place 3 2 0 -1 1
+@ 434 place 3 2 0 -1 1
+@ 436 place 1 0 0 2 1
+@ 436 respawn 1
+@ 436 respawn 2
+@ 436 respawn 3
+@ 438 pset 3 3 -1 -1 2 0
+@ 438 spawn -6 ~-1 -3 Chicken 164
+@ 440 pset 3 3 0 -1 37 0
+@ 442 place 3 3 0 -1 1
+@ 444 fluid -7 ~-2 3 water
+@ 445 set -7 ~1 -10 45 0
+@ 446 set 12 ~1 2 21 0
+@ 446 slot 2 3
+@ 446 pset 3 2 0 0 23 4
+@ 448 pspawn 2 3 0 1 Slime 25
+@ 448 place 3 2 0 0 4
+@ 451 click 3 29 0 0
+@ 453 swing 2
+@ 453 attack 2 Slime
+@ 453 click 3 4 1 0
