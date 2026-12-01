@@ -16,11 +16,11 @@ Run every command from the repository root on JDK 21.
 | `java tools/harness/Gate.java --runtime` | Static gate plus local JAR, mapping and toolchain verification | Yes |
 | `java tools/harness/Gate.java --qualify DOMAIN [--variant ID]` | Replays a domain's evidence against the official JAR and writes a receipt; `protocol` on `vanilla` today | Yes |
 | `java tools/harness/Gate.java --qualify-changed` | Runs the `qualify` command of each domain whose `producers` changed since its PIN's `qualified.commit`; see below | Yes |
-| `java tools/harness/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](../SERVER_LOCKSTEP.md); `verify[-VARIANT] --fast` runs the official JAR once per case | Yes |
+| `java tools/harness/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](server-simulation.md); `verify[-VARIANT] --fast` runs the official JAR once per case | Yes |
 | `java tools/harness/Gate.java --external-conformance SELECTOR` | Replays server scenarios against `WORLDLINE_EXTERNAL_SERVER`; see [external conformance](external-conformance.md) | Yes |
 | `java tools/harness/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
-| `java tools/harness/terrain/TerrainOracle.java verify` | World generation twins; see [terrain oracle](../TERRAIN_ORACLE.md) | Yes |
-| `java tools/harness/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](../SAVES_ORACLE.md) | Yes |
+| `java tools/harness/terrain/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
+| `java tools/harness/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |
 
 Every oracle's `verify` takes `--fast` (or `WORLDLINE_VERIFY=fast`): the official JAR once per
 case, compared with the frozen hash, results marked `mode=fast`. Freeze, seal, qualify, coverage

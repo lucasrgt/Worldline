@@ -111,4 +111,4 @@ oracle's frozen evidence:
 
 The StationAPI block-physics finding C16 and the wire findings WR-14, WR-15, WR-22/23/24, C5 and
 SV-15/TR-06 were fixed and refrozen; their checks now report `AGREE`, and the free-running check C8
-is in `docs/WIRE_ORACLE.md`.
+is in `docs/reference/wire.md`.

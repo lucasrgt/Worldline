@@ -68,7 +68,7 @@ final class ClientstepWorkspace {
         + (part.equals("agent") ? "org.jacoco.agent-0.8.12-runtime.jar"
             : "org.jacoco.cli-0.8.12-nodeps.jar"));
     require(Files.isRegularFile(jar),
-        "JaCoCo 0.8.12 is missing: " + jar + " (see docs/SERVER_LOCKSTEP.md)");
+        "JaCoCo 0.8.12 is missing: " + jar + " (see docs/reference/server-simulation.md)");
     return jar;
   }
 

@@ -25,7 +25,8 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
  * <p>In loader and mod classes {@link #reflection} also routes {@code Class.getPackage},
  * {@code Class.getDeclaredField}, {@code Field.getInt}, {@code Field.setInt} and {@code Field.set}
  * through LockstepReflection, which restores the Java 8 behavior Java 8 loaders rely on (a harness
- * deviation, see docs/SERVER_LOCKSTEP.md). The receiver becomes the first argument, so the stack is unchanged.
+ * deviation, see docs/reference/server-simulation.md). The receiver becomes the first argument, so
+ * the stack is unchanged.
  */
 final class LockstepRewriter {
   private static final String RANDOM = "java/util/Random", FIELD = "java/lang/reflect/Field";

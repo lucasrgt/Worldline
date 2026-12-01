@@ -1,4 +1,13 @@
-# Save-format oracle (Milestone M5)
+---
+title: Saves
+description: The save-format recorder: how the official servers write region, level and player files, the saves-digest and saves-schema formats, and the save cases.
+status: stable
+since: 2.0
+---
+
+# Saves
+
+This page was `docs/SAVES_ORACLE.md`; PIN comments still cite that path.
 
 The save-format oracle drives the official Minecraft Beta 1.7.3 dedicated server world and
 persistence classes headlessly through the server's **real** save paths (`ConsoleCommandHandler`
@@ -679,7 +688,7 @@ round-trip byte idempotency, and checks against the frozen evidence under
   (`hideGUI`, `thirdPersonView`, `showDebugInfo`, `smoothCamera`).
 - `client-options.evidence`: 4/4 twin match digest (`reloaded_state_sha256=cfe96d79052482c9570e4b791799d9bf6fd59e506adc25976f12a6664222566f`).
 
-See [RENDER_ORACLE.md](RENDER_ORACLE.md) for the full schema breakdown and JaCoCo coverage
+See [rendering](rendering.md) for the full schema breakdown and JaCoCo coverage
 (`GameSettings` `93.8%` lines, `88.5%` branches).
 
 ---

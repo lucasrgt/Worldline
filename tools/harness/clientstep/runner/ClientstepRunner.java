@@ -13,7 +13,7 @@ import java.util.stream.Stream;
  * Client lockstep runner, started by ClientLockstep.java: checks the pinned inputs, builds the
  * twins, then verifies, freezes or runs the selected scripts. {@code --game b1.7.3} (the default)
  * or {@code --game 1.2.5} picks the client, its workspace, driver and evidence directory; connect
- * and window modes are b1.7.3 only. See docs/CLIENT_LOCKSTEP.md.
+ * and window modes are b1.7.3 only. See docs/reference/client-simulation.md.
  */
 public final class ClientstepRunner {
   private final ClientstepWorkspace w;

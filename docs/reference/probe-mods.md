@@ -1,9 +1,15 @@
-# First-Party Probe Mods & Loader Artifact Descriptors (M7 Part 1)
+---
+title: Probe mods
+description: First-party ModLoader, StationAPI and Ornithe probe mods for Beta 1.7.3: build recipes, verified hashes, loader and mod descriptors, and headless load checks.
+status: stable
+since: 2.0
+---
 
-This document specifies Worldline's first-party Beta 1.7.3 probe mods, their
+# Probe mods
+
+This page specifies Worldline's first-party Beta 1.7.3 probe mods, their
 reproducible build recipes, the hash-pinned loader and mod descriptor catalog,
-fail-closed local verification, headless load-check results, and the exact
-follow-up changes required in Worldline adapters for Milestone M7.
+fail-closed local verification and the headless load-check results.
 
 No official Mojang binaries, loader archives, compiled `.jar`/`.class` files,
 assets, or decompiled sources are committed to this repository.
@@ -216,43 +222,20 @@ Using JDK `21.0.13+9` (`-Xmx1g`, `--no-daemon`, `--max-workers=1`, server JVM
 
 ### Scope Boundaries & StationAPI Headless Client
 
-- Live multi-process TCP login between ModLoaderMP client and server was not
-  automated in this milestone part; server and client loaders were verified
-  independently in headless mode and `0xE6` client dispatch was exercised via
+- Live multi-process TCP login between ModLoaderMP client and server is not
+  automated; server and client loaders were verified independently in headless mode and `0xE6` client dispatch was exercised via
   `ModLoaderMp.HandleAllPackets`.
 - StationAPI client headless boot (Fabric Loader `0.19.3`, StationAPI
   `2.0.0-alpha.6.5`, and `worldline 1.0.0`) runs windowlessly on Mesa EGL
   surfaceless llvmpipe with inline resource/tag reloads via
-  `tools/harness/stationapi/` (see [STATIONAPI_HEADLESS.md](STATIONAPI_HEADLESS.md)).
+  `tools/harness/stationapi/` (see [StationAPI headless](stationapi-headless.md)).
 - Forge `1.0.6` client archive is hash-pinned and verified via
   `VerifyArtifacts.java`, while Forge runtime execution remains owned by
   `adapters/modloader-forge/`.
 
-## 6. Adapter & Harness Integration Status
+## 6. Where the probes are recorded
 
-1. **`adapters/modloader-forge/`**:
-   - Update `qualification.properties` and `tools/integration/LegacyLoaderWorkspace.java`
-     to resolve loader archives from `artifacts/loaders/*.properties` +
-     `local/mods/<sha256>/` instead of ad hoc directory paths, and add
-     `modloadermp-client-b1.7.3` + `modloadermp-server-b1.7.3` overlay support.
-   - Add a `modloadermp-b1.7.3` server+client fixture that installs
-     `worldline-probe-modloader-{server,client}.jar` and
-     `mods/probes/modloader/config/mod_WorldlineProbe.cfg`, drives deterministic
-     ticks across block random/scheduled ticks, TE NBT round-trips, walker
-     entity steps, ore placement, recipe crafting, and `0xE6` server->client
-     packets, and exports observations to `tools/harness/lockstep/**`.
-2. **`adapters/stationapi/`**:
-   - Repointed `StationApiSettings`, `StationApiProcesses`, and `StationApiProcess`
-     to the in-repo first-party probe project (`mods/probes/stationapi/`) using
-     pinned Gradle `9.5.1`, windowless Mesa EGL surfaceless OpenGL, and the
-     harness-side inline resource/tag reload agent (`tools/harness/stationapi/`).
-   - Follow-up: add a dedicated-server lockstep profile (`runServer`) recording
-     namespaced `worldline:probe_*` registry IDs, `ProbeBlockEntity` NBT
-     snapshots, `ProbeWalkerEntity` trajectories, and `0xFE` `MessagePacket`
-     frames in the lockstep digest.
-3. **`tools/harness/Gate.java` and `tools/harness/ReleaseCheck.java`**:
-   - Keep `ReleaseCheck.verifyPublicTree()` strict (no `.jar`, `.class`, or
-     `minecraft/src/` leaks under `mods/` or `artifacts/`).
-   - Add an opt-in `--mods` / M7 smoke verification step that invokes
-     `mods/probes/VerifyArtifacts.java`, verifies probe build reproducibility,
-     and runs the headless ModLoaderMP and StationAPI lockstep scenarios.
+The probes run in the `modloadermp+probe`, `stationapi+probe` and `ornithe+probe`
+`server-simulation` variants, and the StationAPI probe also drives
+`m620-stationapi-testkit-driver` and `b173-stationapi-world-controls-cycle`. Each
+variant PIN binds the probe JAR hash; [status](../STATUS.md) says what each covers.

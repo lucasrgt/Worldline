@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Parsed {@code client-script 1} (docs/CLIENT_LOCKSTEP.md). Header lines are {@code key value};
+ * Parsed {@code client-script 1} (docs/reference/client-simulation.md). Header lines are {@code key value};
  * input lines are {@code @ TICK OP ARGS...}; {@code #} starts a comment. Tick 0 inputs are world
  * setup applied after the world is loaded and before the first tick.
  */

@@ -1,7 +1,7 @@
 ---
 title: Entity and Item Behavioral Census (Beta 1.7.3)
 description: Observed behavioral census for every Minecraft Beta 1.7.3 EntityList entry, the player, and every block/non-block item, frozen via the dual-twin execution method.
-status: active
+status: stable
 since: 2.0
 ---
 

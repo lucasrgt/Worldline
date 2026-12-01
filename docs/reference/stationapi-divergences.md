@@ -207,7 +207,7 @@ declare it.
 ## 5. Resolution
 
 The oracle twins now call `StatList.func_27092_a()` first, as the official `main` does (see
-[Main prefix](../SERVER_LOCKSTEP.md#main-prefix)). The `stationapi` variant was refrozen:
+[Main prefix](server-simulation.md#main-prefix)). The `stationapi` variant was refrozen:
 
 | Case | Old `traces.sha256` | New | First divergence from vanilla |
 | --- | --- | --- | --- |

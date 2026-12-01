@@ -6,7 +6,7 @@ import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodNode;
 
 /**
- * Nondeterminism hazards in a loader or mod class, in the categories of docs/MOD_SCAN.md that the
+ * Nondeterminism hazards in a loader or mod class, in the categories of docs/reference/mod-scan.md that the
  * lockstep does not neutralize itself: wall clock, threads, identity hashing and hash-ordered
  * iteration, ThreadLocalRandom, SecureRandom and SplittableRandom. {@code new Random()} and
  * {@code Math.random()} are not hazards: the rewriter and the math seed neutralize them.

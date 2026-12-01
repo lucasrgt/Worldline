@@ -1,11 +1,13 @@
 ---
-title: Client simulation evidence
+title: Client simulation
 description: Tick-by-tick traces of the official Beta 1.7.3 client's singleplayer simulation, driven by scripted input, run headless and checked against a mapped twin.
-status: active
+status: stable
 since: 2.0
 ---
 
-# Client simulation evidence
+# Client simulation
+
+This page was `docs/CLIENT_LOCKSTEP.md`; PIN comments still cite that path.
 
 Evidence domain `client-simulation`, variant `vanilla`. The oracle runs the official Beta 1.7.3
 client's singleplayer simulation tick by tick with no window, no wall clock and no audio, drives
@@ -232,7 +234,7 @@ sites, and every vanilla method a client lockstep boundary overrides. Each row s
 client lockstep and for the render oracle twin, whether the call is `replayed` (called from the
 driver or twin sources), `replayed(via CALL)` (reached inside another replayed call),
 `skipped(reason)` or `reimplemented(PATH: proof)`. The render twin's frame and tick are described
-in [the render oracle](RENDER_ORACLE.md#run-loop).
+in [the render oracle](rendering.md#run-loop).
 
 `tools/harness/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`), over this
 census and the 1.2.5 one (section Minecraft 1.2.5). With
@@ -1393,7 +1395,7 @@ Passing `--game 1.2.5` runs the mod-surface-scoped Minecraft 1.2.5 client lockst
 (`c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1`) and the RetroMCP-recompiled
 1.2.5 mapped client (`local/workspaces/1.2.5/minecraft/bin`), with `b1.7.3` remaining the default.
 Scope is governed strictly by the bytecode mod-surface census in
-[`docs/reference/mod-surface-1.2.5.md`](reference/mod-surface-1.2.5.md) and
+[`docs/reference/mod-surface-1.2.5.md`](mod-surface-1.2.5.md) and
 `tools/harness/subsystems/mod-surface-1.2.5.tsv`: vanilla-only audio, music/ambient perception,
 standalone menus, and achievement/stats sync (`calling_mods = 0`) are excluded.
 
@@ -1504,7 +1506,7 @@ Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all 6 scripts 
 - **FP NaN-flip sites, fixed:** the unpatched RetroMCP decompile flipped NaN behaviour at 106 1.2.5
   client sites (46 classes, 56 methods; 197 sites with the server). The 1.2.5 workspaces are
   rebuilt with the patched decompiler, and the `Mc125Smoke.java audit` count is 0
-  ([recompile defects](concepts/recompile-defects.md)), so NaN operands no longer split the twins.
+  ([recompile defects](../concepts/recompile-defects.md)), so NaN operands no longer split the twins.
 - **`TextureFlamesFX.onTick()` float reassociation, fixed:** official `nh.a()` divides by
   `(float)var3 * 1.0600001F`. The unpatched RetroMCP 1.2.5 decompile wrote
   `(float)var3 * 0.1F * 0.1F * 106.0F` (three left-associative `fmul`s, a 1-ULP difference that

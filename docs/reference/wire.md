@@ -1,4 +1,11 @@
-# Wire-Transcript Oracle (`wire-trace 2`)
+---
+title: Wire
+description: The wire-transcript recorder: full packet transcripts of official Beta 1.7.3 (Protocol 14) and 1.2.5 (Protocol 29) client and server sessions, the wire-trace format and the crossplay modes.
+status: stable
+since: 2.0
+---
+
+# Wire
 
 The Wire-Transcript Oracle is Worldline's network-level crossplay oracle for **Minecraft Beta 1.7.3**
 (Protocol 14) and **Minecraft 1.2.5** (Protocol 29), supporting both single-client and 2-client

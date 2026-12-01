@@ -155,7 +155,7 @@ controls, audio, and client-only persistence.
   mixed on wall time and are summarised, not frozen. The `footstep`
   and `snowshovel` particle rows stay `PARTIAL` because no Beta 1.7.3 code spawns them; the
   `perc-music-items` script reaches them through the `particle` input op and vanilla
-  `World.spawnParticle`. See [Client simulation evidence](../CLIENT_LOCKSTEP.md).
+  `World.spawnParticle`. See [Client simulation evidence](client-simulation.md).
 - **Statistics boundary:** `client-trace 5` records every counter change, achievement unlock and
   refused achievement trigger of the client, and the stats files the vanilla `StatsSyncher` writes.
   `stat:joinMultiplayerStat` is counted by `NetClientHandler.handleLogin` in the connect-mode
@@ -172,7 +172,7 @@ controls, audio, and client-only persistence.
   without a sound system, `MapItemRenderer` with explored pixels, single frames of `RenderFish`
   and `RenderLightningBolt`, the network half of
   `resources/`, and `level.dat_new`, which only exists between two renames inside
-  `SaveHandler.saveWorldInfo`. See [Rendering and GUI oracle](../RENDER_ORACLE.md).
+  `SaveHandler.saveWorldInfo`. See [Rendering and GUI oracle](rendering.md).
 - **Unreachable rows (3 `UNCOVERED`):** `gui:GuiUnused` has no constructor and no construction
   site in the client JAR. `renderer:RenderEntity` is the `Entity.class` fallback of
   `RenderManager`; every entity class that enters a world has a more specific renderer (only

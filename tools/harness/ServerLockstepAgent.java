@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 /**
  * Packages LockstepAgent (tools/harness/lockstep/agent) as a {@code -javaagent} JAR and writes the
- * per-process class-source policy it enforces. See docs/SERVER_LOCKSTEP.md.
+ * per-process class-source policy it enforces. See docs/reference/server-simulation.md.
  */
 final class ServerLockstepAgent {
   private ServerLockstepAgent() {

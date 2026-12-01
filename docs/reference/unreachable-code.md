@@ -38,7 +38,7 @@ official bytecode without trusting RetroMCP source or mappings.
 - Third-party audio libraries bundled in client JARs (`paulscode/`, `com/jcraft/`) are loaded
   reflectively via `SoundSystemConfig` and are excluded from static dead-code claims.
 - Floating-point nonlinear inequalities such as Beta 1.7.3 `BiomeGenBase` `Ice Desert`
-  (mathematically unreachable over the `64x64` lookup table, documented in `TERRAIN_ORACLE.md`)
+  (mathematically unreachable over the `64x64` lookup table, documented in [worldgen](worldgen.md))
   require float interval reasoning outside the discrete bytecode proof rules below and are not
   claimed in `unreachable.tsv`.
 - Buffers shared across callers with different requested sizes are left out. For example,
@@ -232,15 +232,15 @@ produces **0 conflicts** (no covered method or branch in any class is ever marke
 | --- | --- | --- | ---: | --- | ---: | --- | ---: | --- | ---: |
 | `b1.7.3` | `server-simulation` (all server, `coverage.tsv`) | `9,586 / 12,653` (75.8%) | 573 | `9,586 / 12,080` (79.4%) | +3.6pp | `2,603 / 3,288` (79.2%) | 106 | `2,603 / 3,182` (81.8%) | +2.6pp |
 | `b1.7.3` | `server-simulation` (simulation subset, `coverage.tsv`) | `7,258 / 8,879` (81.7%) | 295 | `7,258 / 8,584` (84.6%) | +2.9pp | `1,592 / 1,833` (86.9%) | 52 | `1,592 / 1,781` (89.4%) | +2.5pp |
-| `b1.7.3` | `worldgen` (42 classes, standalone, `TERRAIN_ORACLE.md`) | `1,400 / 1,614` (86.7%) | 182 | `1,400 / 1,432` (97.8%) | +11.1pp | n/a | 14 | n/a | n/a |
-| `b1.7.3` | `worldgen` (42 classes, union w/ server-sim, `TERRAIN_ORACLE.md`) | `1,407 / 1,614` (87.2%) | 182 | `1,407 / 1,432` (98.3%) | +11.1pp | n/a | 14 | n/a | n/a |
-| `b1.7.3` | `rendering` (143 classes, `RENDER_ORACLE.md`) | `2,438 / 4,150` (58.7%) | 63 | `2,438 / 4,087` (59.7%) | +1.0pp | n/a | 18 | n/a | n/a |
-| `b1.7.3` | `client-simulation` (`logic` 406 cls, `CLIENT_LOCKSTEP.md`) | `9,146 / 14,138` (64.7%) | 191 | `9,146 / 13,947` (65.6%) | +0.9pp | `2,364 / 3,370` (70.1%) | 59 | `2,364 / 3,311` (71.4%) | +1.3pp |
-| `b1.7.3` | `client-simulation` (all 717 cls, `CLIENT_LOCKSTEP.md`) | `10,846 / 21,493` (50.5%) | 260 | `10,846 / 21,233` (51.1%) | +0.6pp | `2,729 / 5,518` (49.5%) | 127 | `2,729 / 5,391` (50.6%) | +1.1pp |
+| `b1.7.3` | `worldgen` (42 classes, standalone, [worldgen](worldgen.md)) | `1,400 / 1,614` (86.7%) | 182 | `1,400 / 1,432` (97.8%) | +11.1pp | n/a | 14 | n/a | n/a |
+| `b1.7.3` | `worldgen` (42 classes, union w/ server-sim, [worldgen](worldgen.md)) | `1,407 / 1,614` (87.2%) | 182 | `1,407 / 1,432` (98.3%) | +11.1pp | n/a | 14 | n/a | n/a |
+| `b1.7.3` | `rendering` (143 classes, [rendering](rendering.md)) | `2,438 / 4,150` (58.7%) | 63 | `2,438 / 4,087` (59.7%) | +1.0pp | n/a | 18 | n/a | n/a |
+| `b1.7.3` | `client-simulation` (`logic` 406 cls, [client simulation](client-simulation.md)) | `9,146 / 14,138` (64.7%) | 191 | `9,146 / 13,947` (65.6%) | +0.9pp | `2,364 / 3,370` (70.1%) | 59 | `2,364 / 3,311` (71.4%) | +1.3pp |
+| `b1.7.3` | `client-simulation` (all 717 cls, [client simulation](client-simulation.md)) | `10,846 / 21,493` (50.5%) | 260 | `10,846 / 21,233` (51.1%) | +0.6pp | `2,729 / 5,518` (49.5%) | 127 | `2,729 / 5,391` (50.6%) | +1.1pp |
 | `1.2.5` | `server-simulation` (all server, `coverage.tsv`) | `12,365 / 21,043` (58.8%) | 371 | `12,365 / 20,672` (59.8%) | +1.0pp | `3,985 / 5,639` (70.7%) | 115 | `3,985 / 5,524` (72.1%) | +1.4pp |
 | `1.2.5` | `server-simulation` (simulation subset, `coverage.tsv`) | `9,626 / 15,313` (62.9%) | 255 | `9,626 / 15,058` (63.9%) | +1.0pp | `2,678 / 3,478` (77.0%) | 68 | `2,678 / 3,410` (78.5%) | +1.5pp |
-| `1.2.5` | `worldgen` (153 classes, `TERRAIN_ORACLE.md`) | `3,753 / 4,173` (89.9%) | 41 | `3,753 / 4,132` (90.8%) | +0.9pp | n/a | 13 | n/a | n/a |
-| `1.2.5` | `saves` (34 classes, `SAVES_ORACLE.md`) | `282 / 562` (50.2%) | 0 | `282 / 562` (50.2%) | +0.0pp | n/a | 9 | n/a | n/a |
+| `1.2.5` | `worldgen` (153 classes, [worldgen](worldgen.md)) | `3,753 / 4,173` (89.9%) | 41 | `3,753 / 4,132` (90.8%) | +0.9pp | n/a | 13 | n/a | n/a |
+| `1.2.5` | `saves` (34 classes, [saves](saves.md)) | `282 / 562` (50.2%) | 0 | `282 / 562` (50.2%) | +0.0pp | n/a | 9 | n/a | n/a |
 
 Domains without committed JaCoCo totals (`b1.7.3` saves, `1.2.5` client-simulation/rendering,
 `protocol`, and `wire`) have no raw denominator committed yet; their dead methods and branches are
@@ -278,7 +278,7 @@ already indexed in `unreachable.tsv` for future coverage runs.
 | `excluded` | `488 / 1,038` (47.0%) | 32 | `488 / 1,006` (48.5%) | `498 / 1,442` (34.5%) | 81 | `498 / 1,361` (36.6%) |
 | **ALL** | **`3,985 / 5,639` (70.7%)** | **115** | **`3,985 / 5,524` (72.1%)** | **`12,365 / 21,043` (58.8%)** | **371** | **`12,365 / 20,672` (59.8%)** |
 
-### Beta 1.7.3 `rendering` per-category breakdown (`RENDER_ORACLE.md`)
+### Beta 1.7.3 `rendering` per-category breakdown ([rendering](rendering.md))
 
 | Category | Classes | Raw branches | Dead B | Reachable branches | Dead M |
 | --- | ---: | --- | ---: | --- | ---: |
@@ -292,7 +292,7 @@ already indexed in `unreachable.tsv` for future coverage runs.
 | `settings` | 4 | `108 / 126` (85.7%) | 0 | `108 / 126` (85.7%) | 1 |
 | **TOTAL** | **143** | **`2,438 / 4,150` (58.7%)** | **63** | **`2,438 / 4,087` (59.7%)** | **18** |
 
-### Beta 1.7.3 `client-simulation` per-category breakdown (`CLIENT_LOCKSTEP.md`)
+### Beta 1.7.3 `client-simulation` per-category breakdown ([client simulation](client-simulation.md))
 
 | Category | Classes | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Reachable branches |
 | --- | ---: | --- | ---: | --- | --- | ---: | --- |
@@ -307,7 +307,7 @@ already indexed in `unreachable.tsv` for future coverage runs.
 Over the full JaCoCo `report.xml` (`417` `logic` classes), `logic` branch coverage moves from
 `9,225 / 14,220` (64.9%) to `9,225 / 14,029` (65.8%, `+0.9pp`).
 
-### Worldgen (`b1.7.3` & `1.2.5`, `TERRAIN_ORACLE.md`) and `1.2.5` saves (`SAVES_ORACLE.md`)
+### Worldgen (`b1.7.3` & `1.2.5`, [worldgen](worldgen.md)) and `1.2.5` saves ([saves](saves.md))
 
 - **Beta 1.7.3 `worldgen` (42 classes):** `182` dead branches (`ChunkProviderSky` 144,
   `WorldGenBigTree` 8 via `const-field-init`, `const-call-arg`, `double-bound`, `call-arg-range`,

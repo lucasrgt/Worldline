@@ -1,11 +1,13 @@
 ---
-title: Worldgen Oracle (Evidence Domain Worldgen)
+title: Worldgen
 description: Deterministic Minecraft Beta 1.7.3 Overworld and Nether worldgen oracle covering declared origin-halo grids, full MinecraftServer.initWorld real starts, 20-seed biome completeness, and JaCoCo 0.8.12 coverage.
-status: active
+status: stable
 since: 2.0
 ---
 
-# Worldgen Oracle (Evidence Domain Worldgen)
+# Worldgen
+
+This page was `docs/TERRAIN_ORACLE.md`; PIN comments still cite that path.
 
 The worldgen oracle runs the official Minecraft Beta 1.7.3 dedicated-server chunk generators and
 populators headlessly with no network, no wall clock, no worker threads, and every no-arg

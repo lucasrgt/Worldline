@@ -1,9 +1,16 @@
-# Mod Nondeterminism Scanner, Inventory, and Conflict Matrix
+---
+title: Mod scan
+description: The static mod scanner: nondeterminism report, mod inventory and conflict matrix for Beta 1.7.3 and 1.2.5 mod archives.
+status: stable
+since: 2.0
+---
+
+# Mod scan
 
 `tools/harness/modscan/ModScan.java` is a standalone JDK 21 static bytecode analyzer for
 Minecraft Beta 1.7.3 (ModLoader, ModLoaderMp, Forge 1.0.6, jar-mods, Fabric/Babric + StationAPI)
 and Minecraft 1.2.5 (ModLoader + Forge) mod archives. It answers three questions before a mod is
-admitted to a deterministic Worldline lockstep oracle (see `docs/SERVER_LOCKSTEP.md`):
+admitted to a deterministic Worldline lockstep oracle (see `docs/reference/server-simulation.md`):
 
 1. **What nondeterminism sources does the bytecode call?** (`scan` -> `modscan-report 1`)
 2. **What does the archive contain, override, register, and depend on?** (`inventory` -> `mod-inventory 1`)
@@ -40,7 +47,7 @@ java tools/harness/modscan/ModScan.java all --out-dir DIR [--prefix NAME] [--ski
 
 ## Nondeterminism Categories and Severities
 
-Worldline's server lockstep (`docs/SERVER_LOCKSTEP.md`) achieves byte-identical traces by running
+Worldline's server lockstep (`docs/reference/server-simulation.md`) achieves byte-identical traces by running
 with no wall clock, no worker threads, no network sockets, pinned JDK 21 hash-table behavior, and
 ASM bytecode rewriting (`LockstepRewriter`) for `new java.util.Random()` plus reseeding of
 `Math.random()`. Each bytecode call site (`class#method:descriptor`) is classified into one of

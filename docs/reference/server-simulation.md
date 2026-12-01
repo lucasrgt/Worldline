@@ -1,4 +1,13 @@
-# Server lockstep oracle (evidence domain `server-simulation`)
+---
+title: Server simulation
+description: The server lockstep recorder: how the official Beta 1.7.3 and 1.2.5 dedicated servers are run tick by tick, the lockstep-script and lockstep-trace formats, the cases and the loader variants.
+status: stable
+since: 2.0
+---
+
+# Server simulation
+
+This page was `docs/SERVER_LOCKSTEP.md`; frozen evidence and PIN comments still cite that path.
 
 The lockstep oracle runs the official Beta 1.7.3 dedicated-server simulation tick by tick with no
 socket, no wall clock in simulation state and no worker threads, and writes the observable world
@@ -360,7 +369,7 @@ schema-3 PIN at `evidence/b1.7.3/<variant>/server-simulation/PIN` that is both t
 input of the run: `loader.N`, `library.N` and `mod.N` (`id@sha256` of a descriptor; the file
 must sit in `local/mods/<sha256>/`), `loader.launch` (`jar-mod` or `knot`), `loader.hooks`, `mod.config.dir` (a
 first-party directory copied into the run's `config/`, or `-`) or `mod.config.pins` (a first-party
-`key=value` file the `.cfg` files are generated from, see [MODS_1.2.5.md](MODS_1.2.5.md)) and
+`key=value` file the `.cfg` files are generated from, see [1.2.5 mod variants](mods-1.2.5.md)) and
 `mod.config.sha256`, `claim`, and every hazard the agent may meet (`hazard.N`, with
 `hazard.N.reason`). The frozen hashes are `traces.sha256` next to the PIN, one `case sha256` line
 each.
@@ -383,7 +392,7 @@ WORLDLINE_LOCKSTEP_CASE=NAME ... verify-VARIANT                           # one 
 Third-party mod archives, descriptors, scripts, PINs, traces and coverage reports stay strictly
 under gitignored `local/` and are never committed:
 
-- Copy [artifacts/mods/TEMPLATE.properties.example](../artifacts/mods/TEMPLATE.properties.example)
+- Copy [artifacts/mods/TEMPLATE.properties.example](../../artifacts/mods/TEMPLATE.properties.example)
   to `local/artifacts/mods/<id>.properties` (or a directory named by `mod.descriptors.dir` in the
   local PIN or `WORLDLINE_LOCKSTEP_DESCRIPTORS`), and place the archive in
   `local/mods/<expected.sha256>/<filename>`.
@@ -470,7 +479,7 @@ two hooked mods would need those maps neutralized first. ModLoader also lists `m
 ### ModLoaderMP probe
 
 Variant `modloadermp+probe` adds the first-party probe `worldline-probe-modloader-server`
-(`mods/probes/modloader`, see [probe mods](PROBE_MODS.md)) and its fixed configuration
+(`mods/probes/modloader`, see [probe mods](probe-mods.md)) and its fixed configuration
 (`mods/probes/modloader/config`). Its case `probe-surfaces` (version 3, 200 ticks) covers:
 
 | Surface | What the trace shows |
@@ -527,7 +536,7 @@ checked or frozen. The agent's scan sees `java.util` hash containers only; fastu
 maps, which StationAPI's registries use, are not scanned, so two processes per case and the
 vanilla comparison are the check there.
 
-The StationAPI headless agent (see [StationAPI headless](STATIONAPI_HEADLESS.md)) runs first, so
+The StationAPI headless agent (see [StationAPI headless](stationapi-headless.md)) runs first, so
 `Util.createWorker` returns its inline executor and the data and tag reload runs on `main`; every
 log line of a run comes from `main`.
 
@@ -584,7 +593,7 @@ Differences the loader introduces, as listed in its PIN:
   vanilla's 27:2:1, draws from `World.rand` instead of `Item.itemRand`, samples a uniform 7x5x7 box
   and starts at the clicked face, so tall grass (`31:1`) grows where vanilla grows a dandelion
   (`37:0`).
-  See [StationAPI divergence root causes](reference/stationapi-divergences.md) for bytecode and
+  See [StationAPI divergence root causes](stationapi-divergences.md) for bytecode and
   runtime proof.
 
 Neutralized rather than listed: StationAPI's reload executors (the headless agent), its world
@@ -597,7 +606,7 @@ so identity-keyed containers iterate in insertion order). Vanilla runs never pas
 ### StationAPI probe
 
 Variant `stationapi+probe` adds the first-party probe `worldline-probe-stationapi`
-(`mods/probes/stationapi`, see [probe mods](PROBE_MODS.md)), which has no configuration. Its case
+(`mods/probes/stationapi`, see [probe mods](probe-mods.md)), which has no configuration. Its case
 `probe-surfaces` (version 3, 200 ticks, about 10 MB, frozen by hash only) covers:
 
 | Surface | What the trace shows |
@@ -629,12 +638,12 @@ All nineteen current vanilla `server-simulation` cases run two matching intermed
 equal the frozen vanilla traces byte-for-byte with zero neutral differences or divergences. Only
 six bootstrap hazards from `mixinextras-fabric-0.5.4.jar` (nested in `fabric-loader-0.19.3`) are
 met and listed in the PIN. For the full comparison with `stationapi` (Babric/Knot), see
-[Babric and Ornithe server lockstep comparison](reference/babric-vs-ornithe.md).
+[Babric and Ornithe server lockstep comparison](babric-vs-ornithe.md).
 
 ### Ornithe probe
 
 Variant `ornithe+probe` adds the first-party Ornithe probe `worldline-probe-ornithe`
-(`mods/probes/ornithe`, see [probe mods](PROBE_MODS.md)) plus Sponge Mixin's runtime libraries
+(`mods/probes/ornithe`, see [probe mods](probe-mods.md)) plus Sponge Mixin's runtime libraries
 (`guava-33.2.1`, `failureaccess-1.0.2`, `gson-2.10.1`). Its case `probe-surfaces` (version 3, 200
 ticks, about 8.8 MB, frozen by hash only) exercises Fabric `main` and `server` entrypoints and
 eight Sponge Mixins directly targeting Calamus gen2:
@@ -766,7 +775,7 @@ each class's code source:
 every role). A mod generator therefore depends on where it is created, not on load order. A script
 without `mod-seed` refuses to create one.
 
-The hazard scan (`LockstepHazards`) covers the categories of [the mod scanner](MOD_SCAN.md) that the
+The hazard scan (`LockstepHazards`) covers the categories of [the mod scanner](mod-scan.md) that the
 oracle does not neutralize itself: `clock` (`System.currentTimeMillis`, `nanoTime`, `new Date()`,
 `Calendar`, `java.time` `now`), `thread` (`Thread` construction, start or subclassing, `Timer`,
 executors, async futures, parallel streams), `identity-hash` (`System.identityHashCode`,
@@ -1212,7 +1221,7 @@ the trace includes the version-3 `r` registry snapshot, `te`/`te-` tile-entity l
 entity `nbt=` hashes, and Protocol 29 `k` lines decoding `0xFA` `Packet250CustomPayload` as
 `custom:<channel>`. `ServerLockstepVariant` resolves schema-3 PINs under
 `evidence/1.2.5/<variant>/server-simulation/PIN` or, for local-only third-party mods,
-`local/evidence/1.2.5/<variant>/server-simulation/PIN`. See [Minecraft 1.2.5 mod variants](MODS_1.2.5.md)
+`local/evidence/1.2.5/<variant>/server-simulation/PIN`. See [Minecraft 1.2.5 mod variants](mods-1.2.5.md)
 for the Forge 3.3.8.152 lifecycle bridge, `LockstepForgeClient` handshake/GUI support, local-only
 privacy boundary, and per-mod JaCoCo 0.8.12 coverage (`ServerLockstepModCoverage`).
 
@@ -1251,14 +1260,14 @@ draws and login handshake):
 - Beta 1.7.3: the earlier mapped-vs-official divergence on a bare `EntityArrow` hit by an
   explosion (`AxisAlignedBB.intersectsWith` / `cz.a` floating-point NaN-bias inversion) is resolved
   by Worldline's hash-pinned patched Fernflower build (`artifacts/toolchains/fernflower.properties`;
-  see [recompile defects](concepts/recompile-defects.md)). Bare `Arrow` spawns are re-enabled in
+  see [recompile defects](../concepts/recompile-defects.md)). Bare `Arrow` spawns are re-enabled in
   `GeneratedWorldInputs`, and `arrow-explosion` freezes the regression in the lockstep suite.
 - Minecraft 1.2.5: the bare-arrow explosion divergence (`fp.a`, the same NaN-bias inversion) is
   gone since the 1.2.5 workspace is recompiled with the patched Fernflower. A version-4 script
   with `@ 1 spawn 2 ~0 0 Arrow 0` and `@ 2 spawn 1 ~0 0 PrimedTnt 0` (the `world-only` header with
   `anchor none`) now matches in all 4 processes, the arrow taking `motionX=3fe8bc5631d6cd01` in
   both twins (trace `2669eced58903774441fe7aac7d8093fd04b743b3f0e654f1d8fd36bb29d0b7b`). It is not
-  frozen as 1.2.5 evidence yet. See the [Minecraft 1.2.5 reference](reference/mc-1.2.5.md).
+  frozen as 1.2.5 evidence yet. See the [Minecraft 1.2.5 reference](mc-1.2.5.md).
 - Minecraft 1.2.5 End boss fights (`EntityDragon` / Ender Crystal destruction and End portal exit
   generation) are not yet scripted beyond End dimension initialization, preloading and Enderman
   activity in `nether`.
