@@ -22,6 +22,9 @@ java tools/harness/clientstep/ClientLockstep.java basics                # one ev
 java tools/harness/clientstep/ClientLockstep.java generate-SEED[-TICKS] # seeded mixed inputs (1500 ticks)
 CLIENTSTEP_SCRIPT=path java tools/harness/clientstep/ClientLockstep.java run
 CLIENTSTEP_COVERAGE=1 java tools/harness/clientstep/ClientLockstep.java verify   # plus JaCoCo
+java tools/harness/clientstep/ClientLockstep.java verify-VARIANT               # pinned loader/mod variant
+java tools/harness/clientstep/ClientLockstep.java freeze-VARIANT               # freeze a variant
+CLIENTSTEP_CASE=basics java tools/harness/clientstep/ClientLockstep.java verify-VARIANT
 ```
 
 JDK 21 is required (the runner refuses another feature release because `HashMap` iteration
@@ -65,12 +68,15 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `tools/harness/clientstep/ClientLockstep.java` | Single-file entry point: compiles `runner/` and starts `ClientstepRunner` |
 | `runner/ClientstepRunner.java` | Selectors, input pins, evidence verify and freeze |
 | `runner/ClientstepBuild.java` | Compiles the stand-ins, launcher and driver; remaps; extracts JAR resources |
-| `runner/ClientstepTwins.java` | Runs 4 processes and compares their traces |
+| `runner/ClientstepTwins.java` | Runs 4 processes (or 2 variant processes) and compares their traces |
+| `runner/ClientstepVariant.java`, `ClientstepVariants.java`, `ClientstepKnot.java` | Schema-3 client variant PINs, Knot launch and `verify-VARIANT` / `freeze-VARIANT` |
 | `runner/ClientstepCoverage.java`, `ClientstepCategory.java` | JaCoCo report and class categories |
 | `runner/ClientstepWorkspace.java` | Shared paths and process helpers |
-| `launcher/ClientstepLauncher.java` | Class loader whose parent is the platform loader; rewrites game classes |
+| `agent/ClientstepAgent.java`, `ClientstepAgentRewriter.java`, `ClientstepHazards.java`, `ClientstepPolicy.java` | Instrumentation agent for loader variants: clock/Date/Random rewrites and hazard enforcement |
+| `launcher/ClientstepLauncher.java` | Class loader whose parent is the platform loader; rewrites game classes (`@agent` mode skips rewrites for instrumented runs) |
 | `launcher/ClientstepRewriter.java` | Seeds every `new Random()`, replaces `System.currentTimeMillis()`/`nanoTime()` and `new Date()` |
 | `launcher/ClientstepRemap.java` | Builds the official twin from the mapped driver bytecode |
+| `launcher/ClientstepIntermediaryRemap.java` | Translates the official driver bytecode to Babric intermediary (`net/minecraft/Clientstep*`) |
 | `launcher/ClientstepScripts.java` | Seeded script generator (themes below) |
 | `launcher/ClientstepTimeline.java` | The generator's tick cursor and input primitives |
 | `launcher/ClientstepBlockEpisodes.java`, `ClientstepPlayerEpisodes.java` | World and player episodes |
@@ -82,6 +88,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepFrame.java` | The frame: `setPartialTime` and the vanilla `EntityRenderer.updateCameraAndRender` |
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
 | `driver/ClientstepFlatWorld.java` | Flat-surface `ISaveHandler`/`IChunkLoader` boundary for `world flat` |
+| `driver/ClientstepLoaderHooks.java`, `ClientstepModTrace.java`, `ClientstepJava8Reflect.java` | Loader lifecycle hooks, `FlattenedChunk` readers and `client-script 2` mod surface trace writer |
 | `driver/ClientstepFeel.java` | `client-trace 2` feel observations and `EffectRenderer` spy |
 | `driver/ClientstepAnim.java` | `client-trace 3` per-entity animation state writer |
 | `driver/ClientstepPerception.java` | `client-trace 4` sound, particle and note-block events with their sources |
@@ -899,6 +906,106 @@ all 22 scripts including the four `feel-*` scripts (AFTER):
 `"footstep"` or `"snowshovel"`. `SoundManager` stays at 6.7% because headless runs never load
 `paulscode.sound.SoundSystem` / OpenAL; sound event parameters and `ticksBeforeMusic` are tracked
 through `ClientstepBoundaries.Sound` and `ClientstepFeel.tickMusic`.
+
+## Loader variants
+
+Client loader and mod variants live under `evidence/b1.7.3/<variant>/client-simulation/` with
+schema-3 PINs and are verified by `java tools/harness/clientstep/ClientLockstep.java verify-VARIANT`
+(or `freeze-VARIANT`, with optional `CLIENTSTEP_CASE=<name>` and `CLIENTSTEP_COLLECT=1` for
+collecting new hazard call sites).
+
+### Mechanics
+
+- **Instrumentation (`agent/`):** Variant runs attach `ClientstepAgent` (`-javaagent`), which
+  intercepts loaded classes across both jar-mod overlays and Fabric Knot classloaders. It rewrites
+  `System.currentTimeMillis()`, `System.nanoTime()`, `new Date()`, and `new Random()` sites
+  (tracking per-method vanilla site counts so Mixin-injected `new Random()` sites inside existing
+  constructors draw from `ClientstepRandom.createMod` without perturbing vanilla seeds), and
+  refuses any unreviewed nondeterminism hazard (`ClientstepHazards`) not listed in the variant PIN.
+- **Jar-mod overlays (`loader.launch=jar-mod`):** `ClientstepVariant` places overlays in reverse
+  PIN order (`loader.N` before `loader.1` before `minecraft.jar`) so layered loaders such as
+  Forge 1.0.6 shadow ModLoaderMP and ModLoader cleanly, stages pinned mods into `.minecraft/mods`,
+  and boots `ModLoader.OnTick` / `ModLoaderMp.initialize` through `ClientstepLoaderHooks`. Once
+  `ModLoader.init()` replaces `mc.entityRenderer` with `EntityRendererProxy`, the vanilla
+  `updateCameraAndRender` frame call invokes `ModLoader.OnTick` directly each frame without double
+  ticking.
+- **Knot and intermediary twin (`loader.launch=knot`):** `ClientstepIntermediaryRemap` builds the
+  intermediary driver twin programmatically from `babric-intermediary-b1.7.3` (`client -> intermediary`),
+  relocating `Clientstep*` into `net/minecraft/Clientstep*` so package-private and protected game
+  members remain accessible. `ClientstepKnot` launches `net.fabricmc.loader.impl.launch.knot.KnotClient`
+  with `-Dfabric.dli.main=net.minecraft.ClientstepMain` and
+  `-Djava.util.concurrent.ForkJoinPool.common.parallelism=0` (keeping Caffeine maintenance inline
+  and the thread set identical to vanilla), driving StationAPI's inline resource reload and freeze
+  mixins inside `ClientstepBoot` without opening a window. `ClientstepAgentRewriter` wraps the
+  `ISaveHandler` returned by `FlattenedWorldStorage.method_1009` for `world flat` scripts so
+  `Minecraft.saveLoader` stays a concrete `FlattenedWorldStorage` (preserving `WorldConversionWarning`
+  during `rejoin`). `GL11` texture/max-size stand-ins and `Drawable`/`SharedDrawable` under
+  `headless/org/lwjgl/opengl/` satisfy StationAPI Arsenic's startup queries without native LWJGL.
+- **Modded scripts (`client-script 2`):** Native-era cases declare `client-script 2` with pinned
+  `loader`, `mod`, `mod-seed` and `mod-trace 1` header lines. `ClientstepModTrace` records the
+  pinned loader/mod header, a setup registry snapshot (`r` lines for blocks, items, entities and
+  tile entities), per-tick tile-entity additions/updates/removals (`te`/`te-` with canonical NBT
+  SHA-256) and mod entity NBT hashes (`nbt=`) on `e` lines. `ClientstepChunks` caches StationAPI
+  `FlattenedChunk` sections per `ChunkSection` palette/storage/metadata fingerprint so extended
+  block IDs (`>= 256`) and vanilla IDs trace cleanly at full speed.
+
+### Beta 1.7.3 client loader-neutrality results
+
+Every loader-neutral variant executes all 35 vanilla client-simulation cases in two isolated
+processes (2 official for `jar-mod`, 2 intermediary for `knot`) and diffs the agreed trace against
+the frozen vanilla reference.
+
+| Variant | Launch / Twins | 2-Proc MATCH | Byte-identical to vanilla | Divergent cases | Audited hazards |
+| --- | --- | --- | --- | --- | --- |
+| `modloadermp` | `jar-mod` (`official,official`) | 35/35 | 7/35 (`beds`, `exploring`, `feel-hazards`, `feel-weather-portal`, `fluids`, `portal`, `settings-keys`) | 28/35 | 10 sites |
+| `stationapi` | `knot` (`intermediary,intermediary`) | 35/35 | 4/35 (`basics`, `basics-logic-only`, `exploring`, `settings-keys`) | 31/35 | 198 sites + 8 archives |
+| `forge-1.0.6` | `jar-mod` (`official,official`) | 35/35 | 1/35 (`settings-keys`) | 34/35 | 24 sites |
+
+Exact bytecode-verified divergence causes (each case's exact first tick is recorded in its PIN):
+
+- **`modloadermp` (`modloader-b1.7.3` + `modloadermp-client-b1.7.3`):** All 28 divergences have
+  the same root cause. `ModLoader-B1.7.3.zip` replaces `EntityItem` (`hl.class`) with a 2011
+  recompiled class whose constructor stores `(double) 0.2F` as `0.2000000029802322d`
+  (`0x3fc999999fffffff`) instead of Notch's `0.20000000298023224d` (`0x3fc99999a0000000`),
+  lowering `motionY` by 1 ULP on the first spawned `EntityItem` (including dispenser-spawned items
+  in `gui`). The seven scripts that never spawn an `EntityItem` are byte-identical to vanilla.
+- **`stationapi` (`fabric-loader-0.19.3` + `babric-intermediary-b1.7.3` + `stationapi-2.0.0-alpha.6.5`):**
+  The 31 divergences split cleanly into two causes, while `basics`, `basics-logic-only`,
+  `settings-keys` and the 3,980-tick generated-world walk `exploring` match vanilla byte-for-byte:
+  1. **Arsenic texture binders (16 cases, tick 0):** Every `trace 2..5` script diverges at setup on
+     `tfx` lines because `station-renderer-arsenic` (`MinecraftMixin#stationapi_stopVanillaTextureBinders`)
+     replaces the nine vanilla `TextureFX` binders with Arsenic atlas binders.
+  2. **`FlattenedChunk` null-section skylight under elevated roofs (15 cases, ticks 4..7):** Every
+     `trace 1` `world flat` script that builds the tick-4 elevated stone platform (`y=82..87`,
+     chunk section 5) above the flat ground (`y=0..63`, sections 0..3) leaves section 4 (`y=64..79`)
+     unallocated (`null`). `FlattenedChunk.updateHeightMap` only clears skylight on already-allocated
+     sections (`if (section != null)`), and `FlattenedChunk.getSavedLightValue` returns
+     `Sky.defaultLightValue` (`15`) for `null` sections, altering shaded `World.rand` draws
+     (`BlockGrass.updateTick` and mob spawn checks, 4 cases at tick 4) and frame-end lighting-queue
+     dirty renderer rebuilds (`renders=`, 11 cases at ticks 6..7).
+- **`forge-1.0.6` (`forge-1.0.6-client-b1.7.3` over `modloader-b1.7.3` + `modloadermp-client-b1.7.3`):**
+  **Headless boot verdict: succeeds cleanly headless**
+  (`CLIENTSTEP_HEADLESS=awt:true,display:false,lwjgl-natives:false`, 35/35 2-process official
+  MATCH, zero native LWJGL calls reached). `settings-keys` matches vanilla byte-for-byte; the
+  remaining 34 cases diverge due to 2011 MCP/Jad 7-digit float constant truncation in Forge's
+  recompiled base classes plus ModLoader's `hl.class`:
+  1. `EntityLiving` (`ls.class`) `moveEntityWithHeading`: `0.54600006f -> 0.5460001f` (+1 ULP) and
+     `0.16277136f -> 0.1627714f` (+3 ULPs) shifts horizontal ground movement (13 cases).
+  2. `EntityLiving` (`ls.class`) `getLook`: `0.017453292f -> 0.01745329f` and
+     `3.1415927f -> 3.141593f` shifts angled `getMouseOver` ray-trace hit vectors (4 cases:
+     `cov-world-interactions`, `feel-weather-portal`, `gui`, `portal`).
+  3. `EntityLiving` (`ls.class`) `onUpdate`: `3.1415927f -> 3.141593f` shifts
+     `EntityLiving.renderYawOffset` by 1 ULP on Ghast motion (1 case: `cov-nether-combat`).
+  4. `EntityPlayer` (`gs.class`) `dropPlayerItemWithRandomChoice`: `3.1415927f -> 3.141593f` shifts
+     dropped `EntityItem` horizontal launch velocity (1 case: `stat-counters`).
+  5. Inherited `ModLoader-B1.7.3` `EntityItem` (`hl.class`): 1-ULP `motionY` truncation (15 cases).
+
+### First-party client probe variants
+
+| Variant | Case | Twins | Frozen SHA-256 | Surfaces exercised |
+| --- | --- | --- | --- | --- |
+| `modloadermp+probe` | `probe-surfaces` | `official,official` | `100b8c196d72b006b3739348f0ba5ab1831e83c4dab731daba7d0b834d9df3c1` | Block 210, item 12010, entity 110 (`WorldlineProbeWalker`), tile entity `WorldlineProbeTE` (`GenerateSurface` + placement), block metadata pulses, item damage `0->1->2`, workbench crafting, `EntityRendererProxy` -> `ModLoader.OnTick` -> `OnTickInGame`, mod entity `nbt=` |
+| `stationapi+probe` | `probe-surfaces` | `intermediary,intermediary` | `6f427f2465d89740768e7516b9a38ac6d1b4d017127229ee833096f754fbb650` | Extended block 256 in `FlattenedChunk`, item 2258, entity `worldline:probe_walker`, tile entity `worldline:probe_block_entity` (`WorldGenEvent.ChunkDecoration` + placement), block metadata pulses, item damage `0->1->2` (with singleplayer `0xFE` loopback), workbench crafting, mod entity `nbt=` |
 
 ## Limits
 
