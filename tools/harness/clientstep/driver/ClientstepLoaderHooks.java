@@ -4,10 +4,8 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.lang.reflect.Proxy;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -25,9 +23,10 @@ import java.util.Map;
  * {@code clientstep.policy} from the run directory; vanilla runs have no policy file, so every
  * hook is a no-op and every class owner is {@code minecraft}.
  */
-final class ClientstepLoaderHooks {
+public final class ClientstepLoaderHooks {
   private static String hooks = "none";
   private static Long modSeed;
+  private static boolean flatWorld;
   private static Field flattenedSectionsField;
   private static Method sectionContainerMethod;
   private static Method sectionMetaMethod;
@@ -101,24 +100,15 @@ final class ClientstepLoaderHooks {
   }
 
   static ISaveFormat saveLoader(net.minecraft.client.Minecraft mc, File savesDir, boolean flat) {
-    if (!isStationApi())
-      return flat ? new ClientstepFlatWorld.Saves(savesDir) : new SaveConverterMcRegion(savesDir);
-    final ISaveFormat base = (ISaveFormat) mixin(mc, "stationapi_injectCustomWorldStorage", savesDir);
-    if (!flat)
-      return base;
-    return (ISaveFormat) Proxy.newProxyInstance(ISaveFormat.class.getClassLoader(),
-        new Class<?>[] {ISaveFormat.class}, new InvocationHandler() {
-          public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-            try {
-              Object result = method.invoke(base, args);
-              if (method.getReturnType() == ISaveHandler.class && result instanceof ISaveHandler)
-                return new ClientstepFlatWorld((ISaveHandler) result);
-              return result;
-            } catch (InvocationTargetException error) {
-              throw error.getCause();
-            }
-          }
-        });
+    flatWorld = flat;
+    if (isStationApi())
+      return (ISaveFormat) mixin(mc, "stationapi_injectCustomWorldStorage", savesDir);
+    return flat ? new ClientstepFlatWorld.Saves(savesDir) : new SaveConverterMcRegion(savesDir);
+  }
+
+  public static ISaveHandler wrapSaveHandler(ISaveHandler handler) {
+    return flatWorld && handler != null && !(handler instanceof ClientstepFlatWorld)
+        ? new ClientstepFlatWorld(handler) : handler;
   }
 
   static void afterTextures(net.minecraft.client.Minecraft mc) {

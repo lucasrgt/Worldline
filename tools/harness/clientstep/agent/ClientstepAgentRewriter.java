@@ -21,6 +21,8 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
 final class ClientstepAgentRewriter {
   private static final String RANDOM = "java/util/Random";
   private static final String FIELD = "java/lang/reflect/Field";
+  private static final String FLATTENED_STORAGE =
+      "net/modificationstation/stationapi/impl/world/storage/FlattenedWorldStorage";
 
   private ClientstepAgentRewriter() {
   }
@@ -81,6 +83,10 @@ final class ClientstepAgentRewriter {
       replaced += rewriteMethod(node.name, method, prefix, factory, vanillaLimit, rewriteClock);
       if (reflection)
         replaced += reflection(method, prefix);
+      if (node.name.equals(FLATTENED_STORAGE)
+          && method.name.equals("method_1009")
+          && method.desc.equals("(Ljava/lang/String;Z)Lnet/minecraft/class_52;"))
+        replaced += wrapSaveHandler(method, prefix);
     }
     if (replaced == 0)
       return null;
@@ -167,6 +173,20 @@ final class ClientstepAgentRewriter {
       method.instructions.set(call, shim);
       insn = shim;
       replaced++;
+    }
+    return replaced;
+  }
+
+  private static int wrapSaveHandler(MethodNode method, String prefix) {
+    int replaced = 0;
+    for (AbstractInsnNode insn = method.instructions.getFirst();
+        insn != null; insn = insn.getNext()) {
+      if (insn.getOpcode() == Opcodes.ARETURN) {
+        method.instructions.insertBefore(insn, new MethodInsnNode(Opcodes.INVOKESTATIC,
+            prefix + "ClientstepLoaderHooks", "wrapSaveHandler",
+            "(Lnet/minecraft/class_52;)Lnet/minecraft/class_52;", false));
+        replaced++;
+      }
     }
     return replaced;
   }
