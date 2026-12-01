@@ -97,6 +97,10 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `runner/ClientstepWindowDisplay.java`, `ClientstepWindowResources.java` | The private X display; natives, sound files and the OpenAL configuration |
 | `runner/ClientstepWindowAudit.java`, `ClientstepWindowPixels.java`, `ClientstepWindowWav.java` | Headless against window comparison, framebuffer statistics, mixed audio summary |
 | `evidence/window/` | Frozen real-window hashes and the sound manifest |
+| `driver/ClientstepConnect.java`, `ClientstepNet.java` | Connect mode: the connection, the barrier and the `ei`/`mp`/`net` lines (Connect mode) |
+| `driver/ClientstepPeer.java`, `ClientstepWire.java` | Connect mode: the second client, the calls into the wire oracle's barrier classes |
+| `runner/ClientstepConnectRun.java`, `server/ClientstepServer.java` | Connect mode: the official server process of each run and its main (level.dat, server ops) |
+| `evidence/connect/` | Frozen connect-mode scripts and hashes, the published `mp-wire-login.net` |
 | `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
 | `quality/run-loop-census.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop census and its gate check (Run loop) |
 
@@ -1163,12 +1167,205 @@ seeded by role as headless (`SoundPool` and `SoundManager` get 0), so the first 
 always the same track; a player's client seeds them from the time. One track per run is chosen,
 since a playing track holds the countdown for minutes.
 
+## Connect mode
+
+A script with `world connect` joins the official Beta 1.7.3 dedicated server instead of loading a
+save. Everything a client does only while connected runs: `GuiConnecting` with its
+`ThreadConnectToServer`, `NetClientHandler` and every S2C handler the server's packets reach,
+`WorldClient` and its entity interpolation, `EntityClientPlayerMP` movement packets,
+`PlayerControllerMP` with its block-break and place prediction, `GuiDownloadTerrain`, `GuiChat` and
+the chat key, `GuiEditSign`'s `Packet130`, `GuiSleepMP` and Leave Bed, the multiplayer branch of
+`GuiIngameMenu`, and `stat.joinMultiplayer`.
+
+```text
+java tools/harness/clientstep/ClientLockstep.java connect-verify            # evidence/connect, 4 pairs each
+java tools/harness/clientstep/ClientLockstep.java connect-freeze[:NAME]
+java tools/harness/clientstep/ClientLockstep.java connect-verify:NAME
+java tools/harness/clientstep/ClientLockstep.java connect:NAME              # one script, unchecked
+CLIENTSTEP_KEEP=1 ...                                                       # keep the run directories (server.log)
+```
+
+### Connection
+
+Each run is one server process and one client process on loopback, so a pair is two game
+processes, and the four runs of a script go one pair at a time.
+
+- **Server** (`server/ClientstepServer.java`): the untouched official server JAR inside the wire
+  oracle's `WireLauncher`, whose rewriter seeds every game `new Random()` by role through the wire
+  server's `WireRandom`; `-Dwire.seeds` passes the script's `seed`, `rand-seed`, `dist-seed`,
+  `math-seed` (also `Math.random()`), `entity-seed` and `container-seed`. The runner writes
+  `server.properties` (`online-mode=false`, `view-distance=3`, `allow-nether=false`, no monsters,
+  animals on, `pvp=true`) and an empty `ops.txt`: the recorded player is not an op, so the spawn
+  protection (16 blocks around the world spawn) applies to it. As in the server lockstep's
+  version-2 setup, `spawn X,Y,Z` (and `time T`) is a `level.dat` written through the save handler
+  before `startServer` builds the worlds. `WireTickServer` then runs `startServer` (the real
+  `NetworkListenThread` and accept thread) and ticks the server only on the client's `STEP`.
+- **Client**: the headless boot, then `displayGuiScreen(new GuiConnecting(mc, "127.0.0.1", port))`,
+  as `Minecraft.startGame` does when it is started with a server address. In connect mode the
+  rewriter makes three more changes, all at call sites: the `Thread.start()` of
+  `GuiConnecting.<init>` becomes `run()`, so `ThreadConnectToServer` opens the socket and queues
+  `Packet2Handshake` on the main thread before tick 1 (a loopback connect finishes before the next
+  frame); every return of `NetworkManager.<init>` first calls `ClientstepConnect.created`, which
+  attaches the wire oracle's `WireNetCounter` (and with it `WireWriterModel`) before anything is
+  queued, and asks the server to attach its own (`ACCEPT`); and the two timer threads
+  `NetworkManager` starts later are not started. `ThreadCloseConnection` (the quit) becomes a
+  40-tick countdown after which `WireNetCounter.closeTimer` does what its `run()` does (wake the
+  writer, `networkShutdown`), as the wire oracle's quit does; `NetworkMasterThread` (5 s after a
+  shutdown it stops the reader and writer threads if they are still alive) is dropped, because both
+  have ended by then. The reader and writer threads are the only extra threads; the trace's
+  `threads` line lists them while the connection is open.
+
+`WireNetNames` gives the barrier the member names of each `NetworkManager`: the official ones, and
+the RetroMCP names the mapped twin's client uses.
+
+### Timing
+
+Every tick ends at the wire oracle's barrier: after tick N's observation the client's writer
+reports how many packets reached the socket, the peer client (below) ticks, the server runs tick N
+once it has read them (`STEP`), and the client waits until its reader thread has read every packet
+the server's writer delivered. Tick N + 1's `processReadPackets` (in `WorldClient.tick`, or
+`GuiConnecting.updateScreen` before the login) handles them. Both writers follow
+`WireWriterModel`, the schedule of the game's `NetworkWriterThread`: a packet the client queues
+before a wake is taken at that wake and reaches the socket at the next one, and the server's
+replies reach the socket at the end of the tick after the one that handled the request. Input is
+the same LWJGL event queue as in singleplayer, read by `runTick` where the real client reads it,
+so a click's packet is queued before the tick's wake.
+
+### Twins
+
+The mapped twin and the official twin both play against the official server JAR. The subject is
+the client: with the server fixed, the four traces can only differ through the client, and the
+mapped twin proves the driver's names map to the same official members. The mapped server is the
+server lockstep's twin.
+
+### Peer
+
+`peer connect NAME` adds a second client: the wire oracle's 2-client peer
+(`OfficialClientMultiSession`, the official JAR with the wire headless boundaries) in its own
+`WireLauncher` class loader inside the twin's JVM, on slot 1 of the same barrier. It is the same
+official client in both twins; opening it reseeds `Math.random()` with the wire client's seed, as
+the wire oracle does. It plays to the end of the script (its own quit would start a real 2 s timer
+thread).
+
+### Script
+
+Connect scripts use the `client-script 1` header with `world connect` and these keys:
+`spawn X,Y,Z` and `time T` (the server's level.dat), `player NAME` (the session name, default
+`Worldline`) and `fixture wire` (the wire oracle's fixture world with the wire's
+`server.properties` and op instead of a new world). Coordinates are absolute (`origin 0 0 0`).
+Additional ops:
+
+| Op | Effect |
+| --- | --- |
+| `server set x y z ID META` / `server fill x1 y1 z1 x2 y2 z2 ID META` | `setBlockAndMetadataWithNotify` in the server's overworld |
+| `server give NAME SLOT ID COUNT DAMAGE` | the player's main inventory slot; the container sync sends the SetSlot |
+| `server spawn NAME x y z` | `EntityList.createEntityInWorld` at the cell centre |
+| `server tp NAME x y z` | `NetServerHandler.teleportTo` (a Packet13 the client echoes) |
+| `server time T` | `World.setWorldTime` |
+| `type TEXT...` | each character as the key press and release that types it on a US layout, inside Shift when shifted |
+| `peer connect NAME` / `peer walk YAW on\|off` / `peer aim YAW PITCH` / `peer dig on\|off` / `peer slot N` / `peer hit NAME` / `peer place x y z FACE` | the second client |
+
+Server ops of tick N run before the server's tick N, which follows the client's tick N; tick 0 and
+1 ops run once `startServer` has returned. `set`, `give`, `tp`, `spawn` and the other singleplayer
+world ops act on the client's copy of the world only and are not used.
+
+### Trace
+
+The `client-trace` format is unchanged, plus:
+
+- ticks before the login and after a disconnect are written as for `rejoin` (`-` world fields);
+  the screens `connecting`, `terrain` and `connectfailed` and the entity name `OtherPlayerMP` are
+  new;
+- `c= cx cz <hash>`: a loaded chunk that a `Packet51MapChunk` handled this tick wrote, instead of
+  one `b` line per cell;
+- `ei id serverX serverY serverZ inc=N` for every traced entity: its last server position (1/32
+  block) and the interpolation steps left (`newPosRotationIncrements`, the minecart's and boat's
+  own counters);
+- `mp x y z damage=.. prev=.. step=.. delay=.. hitting=.. item=..`: the `PlayerControllerMP` dig
+  state, when it changes;
+- `peer x=.. z=.. hp=..`: the peer's own position and health;
+- `net < 0xID SIZE` for every packet `processReadPackets` takes from the read queue, and
+  `net > 0xID SIZE` for every packet the writer takes from the send queues, in that order
+  (`SIZE` is `Packet.getPacketSize`). A script with `# clientstep: publish-net` also publishes
+  these lines as `NAME.net` (`TICK DIR ID SIZE`), checked on every verify.
+
+The generated terrain under the scripts' stone platform is a new world: its lava and gravel settle
+for the whole session, and those `Packet53`/`Packet52` changes reach the client as `b` lines.
+
+### Frozen connect evidence
+
+`tools/harness/clientstep/evidence/connect/`. Every script shares the seeds, the spawn `0,100,0`,
+time 1000 (14000 for the bed) and a stone platform at y 99 from x -12 to 44 and z -12 to 12; the
+player spawns at (-3.5, 100, 8.5) and works east of x 16, outside the spawn protection, unless a
+step is about the protection.
+
+| Script | Ticks | Content | Trace SHA-256 |
+| --- | --- | --- | --- |
+| `mp-bed` | 200 | bed at night: Packet17, GuiSleepMP, chat from bed, Leave Bed (Packet19 action 3, Packet18 animation 3) | `b6e7ef308bcaaa3467bf0fd0de20b645a19a5d867867e116533c0192ae8cbc08` |
+| `mp-chat` | 120 | the chat key opens GuiChat; a typed line and `/me` sent and echoed; Escape without sending | `86614478d21bd940c5524b999d7de9ebaca67ea8a23a74e092c7faa03d3e0c2a` |
+| `mp-death` | 240 | `/kill` after the login invulnerability, GuiGameOver, Respawn (Packet9 both ways), the dropped stack | `2ee6a064c17ca3727a534e31bafbce91b8dabdda0b22d90005b6870a40dac803` |
+| `mp-dig` | 230 | predicted hand dig of dirt and the drop picked up; a protected block the server puts back (Packet53); bedrock that never breaks | `19172d71ac1041e39c521c29d904af74c9d3b374f65ade2c9c722adf11666e05` |
+| `mp-inventory` | 170 | 2x2 crafting in window 0 with Packet102/106; a click the server rejects (Transaction false, WindowItems, the client's ack); a chest window | `e02b3b4fbc789105f0d695178942649f074698bc2fe5efbd7de5073c96d70f97` |
+| `mp-login` | 240 | GuiConnecting, handshake, login (`stat.joinMultiplayer`), terrain, idle, Disconnect from the pause menu (`leaveGame`, Packet255, the 40-tick close timer) | `cc66eef943344d661e257dcd842db9d39444d30736b3b5c840f85fca51160938` |
+| `mp-mob` | 300 | a fenced pig: tracker moves and EntityLiving interpolation (`ei`), a hit (Packet7, Packet38, velocity) | `56ab2815595d538ce2389d97ef7040a9dc41a8bea0d7e156d5bb78adab8d7334` |
+| `mp-move` | 320 | walking and jumping, a server teleport, a rubber band (a wall built ahead of the client; "moved wrongly" and its Packet13), a 4-block fall with server fall damage | `653e5093e4ecd4d5508919095a24f401b047a77a7d944b8f4eeab5a75990bf36` |
+| `mp-peer` | 260 | the wire peer as a second client: Packet20, its walk interpolated, PvP both ways | `4c32e8db9c613d2427ca087ec4a8911401c7cb0e2ffd9565bb315965e463d8ad` |
+| `mp-place` | 160 | two predicted placements; a protected placement the server reverts with Packet53 and a SetSlot | `0a2769c3c9108d9f20fd18f3f61f08513ac207cd06bb05f9a9f236e0c27183fc` |
+| `mp-sign` | 160 | sign placed (client prediction opens GuiEditSign), three lines typed, Done sends Packet130, the server echoes it | `ea3a6ae082c556936ae0aad0153306fa5f6d5eba634579cae12ba7a12385dee3` |
+| `mp-vehicles` | 340 | minecart: use, Packet39, steering Packet13s, dismount; boat on a pool: ride, steer, dismount | `106d6b01361cf6b37906ad3a761846a037973f6087f3f2be6046a664bf372930` |
+| `mp-wire-login` | 60 | the start of the wire single-client session (wire fixture and seeds, `WirePlayer`); packet sequence published | `56969b73b41d885ee2b088adf1748332ca28da6788703e2ce79f7d8f1763a3a1` |
+
+Every hash was frozen from four matching runs (two pairs per twin) and verified again by a second
+`connect-verify` run.
+
+### Connect-mode coverage
+
+Official client JAR, JaCoCo 0.8.12 (first official run of each script; the peer's class loader is
+excluded), the 35 singleplayer scripts (BEFORE) against the same 35 plus the 13 connect scripts
+(AFTER), measured on this branch:
+
+| Category | Classes | Instructions BEFORE -> AFTER | Branches BEFORE -> AFTER | Methods BEFORE -> AFTER |
+| --- | --- | --- | --- | --- |
+| logic | 406 | 108383 -> 110705 / 142134 (76.3% -> 77.9%) | 9690 -> 9893 / 14138 (68.5% -> 70.0%) | 2636 -> 2716 / 3370 |
+| network | 75 | 140 -> 5677 / 9870 (1.4% -> 57.5%) | 15 -> 273 / 550 (2.7% -> 49.6%) | 8 -> 298 / 518 |
+| render | 104 | 48924 -> 49398 / 58309 (83.9% -> 84.7%) | 2061 -> 2093 / 2896 (71.2% -> 72.3%) | 440 -> 443 / 509 |
+| library | 44 | 2107 -> 2591 / 4745 (44.4% -> 54.6%) | 161 -> 209 / 440 (36.6% -> 47.5%) | 136 -> 159 / 259 |
+
+Network classes, instructions and branches AFTER (all 0 BEFORE): `NetClientHandler` 1509/2174, 83/162;
+`EntityClientPlayerMP` 396/435, 41/50; `EntityOtherPlayerMP` 320/347, 16/26; `PlayerControllerMP`
+477/540, 29/44; `NetworkManager` 425/520, 23/40; `GuiChat` 151/215, 14/28; `GuiSleepMP` 96/102,
+6/10; `GuiConnecting` 118/173, 2/8; `GuiDownloadTerrain` 13/68, 0/4 (its `updateScreen` never runs).
+The singleplayer numbers are above the earlier table because the scripts added since (stats,
+perception, `cov-*`) are included. The 35 singleplayer scripts kept their frozen hashes with the
+connect-mode driver in the same run.
+
+### Crosscheck with the wire oracle
+
+`mp-wire-login` replays the start of the wire oracle's b1.7.3 single-client session with this
+client: the wire fixture world, the wire's seeds and `server.properties`, the player `WirePlayer`,
+and no input for 60 ticks (the wire client's first walk is its tick 62). `CrossCheckClientWire`
+(default gate, cross-oracle step) compares its published packet sequence with the frozen wire
+transcript `tools/harness/wire/evidence/session.trace`: a server-to-client packet of wire tick T is
+handled in client tick T + 1, a client-to-server packet taken in client tick K is covered by wire
+tick K + 1, and the wire's N5 and N6 normalizations (consecutive Flying packets, non-player tracker
+motion) are applied to the client side. All 115 server-to-client and 11 client-to-server packets
+agree in id and tick.
+
+The wire client's scripted actions (`OfficialClientOps.input`: slot clicks, place and attack
+clicks) run at the writer wake inside `WorldClient.tick`, after `runTick` has handled its input and
+after `updateEntities`; a real client's click is handled before both, so its packet is taken at the
+same tick's wake. The wire client's clicks therefore reach the socket one tick later than a real
+client's, and its player has already moved for that tick. Key-driven inputs (walking, the dig
+button) are polled at the real point in both. The crosscheck window ends before the first wire
+action; this is recorded here, not normalized.
+
 ## Limits
 
 - One frame per tick at partial tick 0; a real client renders a variable number of frames per tick
   at varying partial ticks, and so rebuilds renderers at a rate that depends on its speed.
 - Mouse look happens once per frame, after the tick, through `turn`; a real client also turns between the ticks of a multi-tick frame.
-- No multiplayer: `WorldClient`, packets and `PlayerControllerMP` are never constructed.
+- Multiplayer runs only in connect mode, against the official server; the singleplayer scripts never
+  construct `WorldClient`, packets or `PlayerControllerMP`.
 - Audio is observed as names in `client-trace 1`, full call parameters plus the `ticksBeforeMusic`
   countdown in `client-trace 2`, and with the call source in `client-trace 4`; OpenAL is never
   loaded headless. The file variant `SoundPool` picks (`step.grass1`..`4`), the music track and a
@@ -1177,7 +1374,7 @@ since a playing track holds the countdown for minutes.
   time there, so only the call parameters (`s` lines) and the playing states (`wp`) are exact.
 - Block changes are per-tick differences; a cell changed and restored inside one tick is not
   shown.
-- Statistics are singleplayer: `stat.joinMultiplayer` (`NetClientHandler`) and the stats server
-  exchange (`stats_<name>.dat`) are never reached. The stats file is recorded in stat id order,
+- The stats server exchange (`stats_<name>.dat`) is never reached; `stat.joinMultiplayer`
+  (`NetClientHandler.handleLogin`) counts in the connect scripts. The stats file is recorded in stat id order,
   not in the identity-hash order the client writes.
 - `world flat` replaces only the surface generator; the Nether is generated by vanilla code.
