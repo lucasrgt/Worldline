@@ -17,7 +17,7 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 | `protocol` | 577 frozen server scenarios; 481 replayable by `--qualify protocol` | 481/577 rows replayable | official only | Last receipt (full replayable set, one job): 461/481 match. m643's frozen persisted-morning check is wrong for vanilla; m555 and m457 fail in every replay with the merged Packet51 sub-volumes; m599 needs a second replay to refreeze; m131 and m634 hash live chunk content; the other 14 are mob, random-drop or timing flakes. See the resume notes | Lazuli server tests, external conformance, functional census |
 | `worldgen` | 9x9 chunks for six seeds, Overworld and Nether, generation, population and lighting | JaCoCo optional, not pinned | official and mapped match | Other dimensions' edge cases, structure variety beyond the seeds | Lazuli worldgen tests (`m111`, `m121` cross-check) |
 | `saves` | Fresh, scripted, round-trip and autosave/unload/reload worlds; 17 NBT schemas | Not pinned | official and mapped match | Player inventory variety, more tile entities | Lazuli persistence |
-| `rendering` | 163 render-oracle scenes, 822 frames (world, entities, HUD, screens, settings, overlays, renderers), and the `options.txt` round trip | Census renderer items 53/65 covered | official and mapped match, 2 runs each | Pixel-level consumers | None |
+| `rendering` | 172 render-oracle scenes, 831 frames (world, entities, HUD, screens, settings, overlays, renderers, pixel noise), and the `options.txt` round trip | Census renderer items 53/65 covered | official and mapped match, 2 runs each | Pixel-level consumers | None |
 
 ## Variants
 

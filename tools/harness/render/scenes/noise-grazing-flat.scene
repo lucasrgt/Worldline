@@ -1,0 +1,20 @@
+render-scene 1
+name noise-grazing-flat
+world flat
+seed 17320110707
+preload 8
+camera 0.5 64.0 0.5 0.0 1.0
+graphics fancy
+render-distance 0
+gui-scale 2
+time 1500
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Render noise: 144 m of flat grass seen from the eye height at a 1 degree pitch, natural terrain
+# behind it: texel aliasing on the ground plane up to the fog line.

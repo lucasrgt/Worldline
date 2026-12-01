@@ -1,0 +1,22 @@
+render-scene 1
+name noise-water-horizon
+world flat
+seed 17320110707
+preload 8
+camera 0.5 64.0 0.5 0.0 -1.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Render noise: a still-water plane to the horizon against the sky. Translucent water, its
+# animated texture, the fog and the sky meet in one band at the eye line.
+fill -40 62 2 40 62 120 3 0
+fill -40 63 2 40 63 120 9 0

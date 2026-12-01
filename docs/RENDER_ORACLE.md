@@ -11,13 +11,14 @@ The render & GUI oracle executes the real Minecraft Beta 1.7.3 client renderer a
 strictly offscreen on software Mesa `llvmpipe` with no visible window, no X11 or Wayland display
 connection, no wall clock, no background network or audio threads, and deterministically seeded
 randomness. It freezes raw framebuffer SHA-256 digests and perceptual-tolerant image statistics
-across **163 canonical scenes** and **822 frames**: **144 still scenes** (`render-scene 1` /
-`render-evidence 1`; 19 baseline scenes, 49 coverage scenes and 76 probe scenes) covering Overworld
+across **172 canonical scenes** and **831 frames**: **153 still scenes** (`render-scene 1` /
+`render-evidence 1`; 19 baseline scenes, 49 coverage scenes, 76 probe scenes and 9 render noise
+scenes) covering Overworld
 & Nether terrain, the Beta 1.7.3 video options matrix, entity angle and hurt-effect closeups,
 first-person arm/item and F5 third-person views, block render-type closeups, every reachable
 `GuiScreen` subclass, container hover tooltips, a first-party procedural texture pack, GUI flows
 driven through real button, slot and key input, a frame per visible settings value, HUD and
-first-person overlays, and client file paths, plus **19 multi-tick animation sequences**
+first-person overlays, client file paths and the vanilla pixel noise, plus **19 multi-tick animation sequences**
 (`render-scene 2` / `render-evidence 2`, 678 frames) covering Beta 1.7.3 mob, player, damage and
 death animations, block cracks, the first-person swing and the portal texture, with per-frame
 luminance delta grids. The `probe` scenes also write widget, field, slot and file dumps (see Scene
@@ -122,8 +123,8 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
 | `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate` |
-| `tools/harness/render/scenes/` | Committed scene scripts: 144 `render-scene 1` stills + 19 `render-scene 2` animation sequences (163 files) |
-| `tools/harness/render/evidence/` | Committed evidence: 144 `render-evidence 1` stills + 19 `render-evidence 2` sequences (163 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `tools/harness/render/scenes/` | Committed scene scripts: 153 `render-scene 1` stills + 19 `render-scene 2` animation sequences (172 files) |
+| `tools/harness/render/evidence/` | Committed evidence: 153 `render-evidence 1` stills + 19 `render-evidence 2` sequences (172 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
@@ -660,6 +661,28 @@ Every scene was refrozen with the settled run loop (Run loop) and matches 4/4 ac
 | `pack-terrain-day` | Texture pack (procedural Overworld day) | `406208` | `eefb95e5306918ec835953a036c5e7b0680c61ce15ae18f16a4b194987373568` |
 | `pack-blocks-closeup` | Texture pack (procedural slabs/stairs/fences) | `408440` | `e4227c5b750d276485c423c739aaae4e15f2c5205c5f9a235a41ed6e5738bc55` |
 | `pack-cave-ao` | Texture pack (procedural cave + AO + vignette) | `406136` | `5088c9f87ad28e4ed873a8285c0bdf6fce14d7d2b73ded7f00c1ebc894ba802a` |
+
+## Render noise scenes
+
+The vanilla image has pixel noise of its own: texel aliasing (Beta 1.7.3 has no mipmaps), edge
+sparkles where adjacent faces meet, seams between coplanar faces, float rounding far from the
+origin, and blend and alpha-test edges of water and glass. A reimplementation must reproduce it,
+so these scenes freeze it. `noise-precision-*` differ only in x and avoid biome tints: grass,
+leaves and the sky colour follow the biome at each x, and Tiny render distance keeps the biome sky
+colour out of the fog. x=10000 and x=100000 give the same frame, which differs from x=0 in a few
+pixels.
+
+| Scene | Subject | Non-black px | Frozen `rgba_sha256` |
+| --- | --- | ---: | --- |
+| `noise-grazing-far` | Far natural terrain and water at a 2-degree pitch, Far render distance | `408440` | `543df4900579dc943618957e1488024b3023333b7c0249e090414c24a1123e7b` |
+| `noise-grazing-flat` | 144 m of flat grass at a 1-degree pitch up to the fog line | `408440` | `51fffc98f8afa995a51db75af63666635e18037e72294d5fcf92bc048cff075f` |
+| `noise-block-edges-sky` | Outer block edges and corners close up against the sky (edge sparkles) | `408440` | `571cb71fb3ee2f6ab4d8332a4e6dab8d9c18b7f05bb970f703bf3fbefa616707` |
+| `noise-block-edges-seams` | Checkerboard floor and an inside corner with smooth lighting (face seams) | `408440` | `d565bbff7e9cf942dc40ec5ba577a99ff71827eee81f63c130d5b6294fcb2308` |
+| `noise-precision-x0` | One untinted build at x=0, Tiny render distance | `408440` | `eb086aaf216d4601848d49fe497d605b330a5de79b7154a0210a360066326b28` |
+| `noise-precision-x10000` | The same build at x=10000 | `408440` | `b33e1da36706ad6fda9d74207b718ab951719faa5372f966f4901cdecf9aa683` |
+| `noise-precision-x100000` | The same build at x=100000 | `408440` | `b33e1da36706ad6fda9d74207b718ab951719faa5372f966f4901cdecf9aa683` |
+| `noise-water-horizon` | Still water to the horizon against the sky | `408440` | `ed2447430c19399ede4a0d4fc55d77ca2cebafa54822d987d7e5858ca1b2be21` |
+| `noise-glass-sky` | Glass blocks and a water tank from below against the sky | `408440` | `b244489d8baf12e590d47c28b603e96bcbb94d2303d9283176cc3edd4591bd89` |
 
 ## Animation sequence suite and frozen digests (16 scenes, 640 frames)
 

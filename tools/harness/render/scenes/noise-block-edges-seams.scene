@@ -1,0 +1,42 @@
+render-scene 1
+name noise-block-edges-seams
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 30.0 38.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 1500
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Render noise: a checkerboard floor and an inside corner close up at a shallow angle with smooth
+# lighting: seams between coplanar faces of different blocks and between the wall and the floor.
+fill -3 63 1 3 63 6 1 0
+block -3 63 1 4 0
+block -1 63 1 4 0
+block 1 63 1 4 0
+block 3 63 1 4 0
+block -2 63 2 4 0
+block 0 63 2 4 0
+block 2 63 2 4 0
+block -3 63 3 4 0
+block -1 63 3 4 0
+block 1 63 3 4 0
+block 3 63 3 4 0
+block -2 63 4 4 0
+block 0 63 4 4 0
+block 2 63 4 4 0
+block -3 63 5 4 0
+block -1 63 5 4 0
+block 1 63 5 4 0
+block 3 63 5 4 0
+fill -4 64 4 -4 66 6 24 0
+fill -3 64 6 3 66 6 45 0
+block -3 64 5 44 0
