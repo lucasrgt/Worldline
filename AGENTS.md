@@ -39,8 +39,8 @@ All repository artifacts (code, docs, commit messages) are written in English.
    - Subject `type(scope): summary`, at most 72 characters, one topic (no `,` `;` `&` `+` lists),
      no claims such as `complete`, `full`, `all`, `exact`, `identical` or `parity`.
    - At most 30 files with five or more new lines and 1,200 new lines; moves and deletions are free.
-   - Changes under `docs/architecture/`, `tools/harness/`, `.githooks/`, `.github/`, `skills/` or to
-     this file need an `Architecture-Change: <why>` trailer.
+   - Changes under `docs/architecture/`, `tools/harness/`, `.githooks/`, `.github/` or to this
+     file need an `Architecture-Change: <why>` trailer.
    - Changes under `evidence/` or `smokes/` need an `Evidence-Change: <why>` trailer.
    - The gate audits every commit after the baseline in `docs/architecture/commit-policy.properties`.
 7. **Plain words.** Docs say what the code does in short sentences. No hype and no process jargon.
@@ -65,7 +65,3 @@ release artifacts, Atlas and TestKit surfaces, and the host test suite.
 Work that runs the game uses the commands in the [Gate CLI](docs/reference/gate.md). On a shared
 workstation give every game JVM an explicit `-Xmx`, run at most two game processes at once, and
 keep `WORLDLINE_EXTERNAL_JOBS` at 2 or lower.
-
-## Skills
-
-- `skills/b1-7-3-anti-slop/SKILL.md`: writing rules for Beta 1.7.3 work.
