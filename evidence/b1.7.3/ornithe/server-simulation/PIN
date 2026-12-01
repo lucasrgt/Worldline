@@ -44,6 +44,6 @@ hazard.5=com/llamalad7/mixinextras/injector/wrapoperation/WrapOperationInjection
 hazard.5.reason=MixinExtras extension nested in fabric-loader-0.19.3; runs only during mixin transformation with no mixins installed and never reaches simulation state
 hazard.6=com/llamalad7/mixinextras/utils/MixinInternals#bakeInjectionInfoArray(Ljava/util/Map;)V hash-iteration:java/util/Map.values
 hazard.6.reason=MixinExtras extension nested in fabric-loader-0.19.3; runs only during mixin transformation with no mixins installed and never reaches simulation state
-evidence.sha256=c8521caffc118dd75cb0a381cb6a8e348a738dac5096be40ad385e9eafcf2de2
+evidence.sha256=ddd956a70ba5a99e4d30094c8d3d7f7e4de219e4e23781dd7cdce903bdeb3173
 divergence=0
 qualified.commit=000d74b5c
