@@ -114,12 +114,20 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
   `modloadermp+betatweaks` variant gives `18b31d8c`.
 - `claude/client-perception-screens` is merged: `RenderOracle verify` 163 scenes and 822 frames at
   4/4, `options-verify` passes, `ClientLockstep verify` 35/35 at 4/4, census 4 uncovered.
-- `gemini/1.2.5-world` is not merged and is left to a separate fix: it copies the 1.2.5
-  `World.scheduledTickSet` `LinkedHashSet` swap into the saves twins. The same swap is still live in
-  the 1.2.5 server lockstep (`OfficialLockstepWorlds`, `MappedLockstepWorlds`,
-  `OfficialLockstepForge125`); `NextTickListEntry` hashes position and block, so plain `HashSet`
-  order is already deterministic apart from treeified-bin tie-breaks. The 1.2.5 server-simulation
-  hashes need a refreeze once it is removed.
+- `gemini/1.2.5-world` is merged without its `World.scheduledTickSet` swap. No 1.2.5 process
+  replaces that set any more: it is the game's `HashSet`, its bins do turn into trees
+  (`LockstepTickProbe` prints `LOCKSTEP_TICKSET` per twin log; about a third of all adds land in
+  a tree bin), and every 1.2.5 lockstep and saves twin runs with `-XX:hashCode=2` so tree-bin ties
+  fall the same way in every process. The 1.2.5 lockstep preloads only the overworld, as
+  `initWorld` does; the Forge runner follows `DimensionManager.getIDs()` and keeps FML's own
+  collections. Refrozen and cold-verified 4/4: 1.2.5 server-simulation 7/7, `forge-1.2.5` 7/7,
+  the three local Forge mod variants, saves 8/8 with 28 schemas; terrain 56/56 and 43/43 and Beta
+  1.7.3 saves 7/7, server-simulation 20/20 and the StationAPI `nether` and `mp-nether-edges`
+  cases (the extra-dimension preload) are unchanged. `CollectionSwapCheck` now rejects
+  any harness write that hands a game field another collection type
+  (`quality/collection-swaps.properties`, empty).
+- The 1.2.5 wire oracle runs without `-XX:hashCode=2`; its frozen hashes match, but a session
+  that saves chunks with tree-bin ties would depend on identity hashes.
 - `gemini/cross-jdk` is not merged: it compiles the oracle drivers with `--release 8`, and the
   merged render code (records, pattern `instanceof`, switch arrows) does not compile for Java 8.
   It needs a rebase onto this branch with a Java 8 port of the render twins.
