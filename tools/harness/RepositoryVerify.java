@@ -46,8 +46,8 @@ final class RepositoryVerify {
         report.step("commit-policy", () -> CommitPolicy.execute(root));
         report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
-            for (String test : List.of("AdapterKindCheckTest", "EvidencePinTest", "MiniJsonTest",
-                    "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest",
+            for (String test : List.of("AdapterKindCheckTest", "CollectionSwapCheckTest", "EvidencePinTest",
+                    "MiniJsonTest", "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest",
                     "TestReceiptCacheTest")) harness(test); });
         report.step("optimization", () -> {
             harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });
@@ -64,6 +64,7 @@ final class RepositoryVerify {
         }
         report.step("runtime-inputs", this::verifyRuntimeInputs);
         report.step("recompile-defects", () -> harness("RecompileDefectCheck"));
+        report.step("collection-swaps", () -> harness("CollectionSwapCheck"));
         List<String> modules = config.modules();
         report.step("source-policy", () -> new RepositorySourcePolicy(root, config, modules).execute());
         prepareBuildDirectory();

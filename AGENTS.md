@@ -58,6 +58,7 @@ java tools/harness/Gate.java
 The default gate never starts Minecraft. In order it checks: the consumer contract, evidence PINs,
 docs index, responsibilities, commit history, ratchets, harness self-tests, the optimization
 catalog, behavior contracts and the functional census, adapter kinds, runtime input descriptors,
+recompile defects, game collection type swaps in harness code (`quality/collection-swaps.properties`),
 source budgets and quality, smoke runner compilation, module builds, portable adapters, TestKit
 release artifacts, Atlas and TestKit surfaces, and the host test suite.
 
