@@ -418,12 +418,12 @@ denominators equal `Raw B total - Dead B`.
 - **Standalone Terrain (`61` traces / `55` runs):** `1,400 / 1,432` (**`97.8%`** reachable; raw
   `1,400 / 1,470` = `95.2%` vanilla-41, `1,400 / 1,614` = `86.7%` all-42; `1,995 / 2,046` = `97.5%`
   vanilla-41 lines).
-- **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, `61` terrain + `26` lockstep
-  traces):** `1,406 / 1,432` (**`98.2%`** reachable; raw `1,406 / 1,470` = `95.6%` vanilla-41,
-  `1,406 / 1,614` = `87.1%` all-42; `2,003 / 2,046` = `97.9%` vanilla-41 lines). Mapped-twin
-  lockstep coverage across all 42 worldgen classes (`1,386 / 1,614` branches) matches committed
-  official-JAR `tools/harness/lockstep/evidence/coverage.tsv` on 42 / 42 classes (both branches and
-  methods), and probe arrays merge 1:1 across all 41 loaded classes (`0` length mismatches).
+- **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, `61` terrain + `27` lockstep
+  traces, including frozen `bigtree-ceiling`):** `1,407 / 1,432` (**`98.3%`** reachable; raw
+  `1,407 / 1,470` = `95.7%` vanilla-41, `1,407 / 1,614` = `87.2%` all-42; `2,005 / 2,046` = `98.0%`
+  vanilla-41 lines). Official-JAR 27-script `tools/harness/lockstep/evidence/coverage.tsv` matches
+  mapped lockstep across all 42 worldgen classes (`1,388 / 1,614` branches in lockstep alone), and
+  probe arrays merge 1:1 across all 41 loaded classes (`0` length mismatches).
 
 | Class | Lines (T -> U) | Raw B (Terrain) | Raw B (Union) | Dead B | Reach B (Terrain) | Reach B (Union) | Rem (U) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -431,7 +431,7 @@ denominators equal `Raw B total - Dead B`.
 | `ChunkProviderHell` | 215 -> 216 / 226 | 99 / 106 (93.4%) | 99 / 106 (93.4%) | 7 | 99 / 99 (100.0%) | 99 / 99 (100.0%) | 0 |
 | `ChunkProviderSky` | 0 / 329 | 0 / 144 (0.0%) | 0 / 144 (0.0%) | 144 | n/a | n/a | 0 |
 | `WorldGenerator` | 2 / 2 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
-| `WorldGenBigTree` | 203 / 217 | 83 / 92 (90.2%) | 83 / 92 (90.2%) | 8 | 83 / 84 (98.8%) | 83 / 84 (98.8%) | 1 |
+| `WorldGenBigTree` | 203 -> 205 / 217 | 83 / 92 (90.2%) | 84 / 92 (91.3%) | 8 | 83 / 84 (98.8%) | 84 / 84 (100.0%) | 0 |
 | `WorldGenCactus` | 11 / 11 | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 0 | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 0 |
 | `WorldGenClay` | 37 / 37 | 14 / 14 (100.0%) | 14 / 14 (100.0%) | 0 | 14 / 14 (100.0%) | 14 / 14 (100.0%) | 0 |
 | `WorldGenDeadBush` | 15 / 15 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 0 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 1 |
@@ -469,8 +469,8 @@ denominators equal `Raw B total - Dead B`.
 | `BiomeGenSky` | 6 / 6 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
 | `BiomeGenSwamp` | 1 / 1 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
 | `BiomeGenTaiga` | 4 / 4 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 |
-| **TOTAL (vanilla 41)** | **1,995 -> 2,003 / 2,046 (97.9%)** | **1,400 / 1,470 (95.2%)** | **1,406 / 1,470 (95.6%)** | **38** | **1,400 / 1,432 (97.8%)** | **1,406 / 1,432 (98.2%)** | **26** |
-| **TOTAL (all 42)** | **1,995 -> 2,003 / 2,375 (84.3%)** | **1,400 / 1,614 (86.7%)** | **1,406 / 1,614 (87.1%)** | **182** | **1,400 / 1,432 (97.8%)** | **1,406 / 1,432 (98.2%)** | **26** |
+| **TOTAL (vanilla 41)** | **1,995 -> 2,005 / 2,046 (98.0%)** | **1,400 / 1,470 (95.2%)** | **1,407 / 1,470 (95.7%)** | **38** | **1,400 / 1,432 (97.8%)** | **1,407 / 1,432 (98.3%)** | **25** |
+| **TOTAL (all 42)** | **1,995 -> 2,005 / 2,375 (84.4%)** | **1,400 / 1,614 (86.7%)** | **1,407 / 1,614 (87.2%)** | **182** | **1,400 / 1,432 (97.8%)** | **1,407 / 1,432 (98.3%)** | **25** |
 
 ### Exhaustive reachability audit of all 214 raw missed branches (standalone & union)
 
@@ -525,21 +525,22 @@ standalone terrain suite (`1,400 / 1,614`) is classified below with zero hand-as
        `TerrainDriver` calls it with `var1 == null`), and L43 `temperature.length < w * h` (`1`
        branch, only `16 x 16` calls occur).
 
-3. **`1` player/sapling ceiling-truncation branch — `WorldGenBigTree#func_422_e` L308 (`var4 >= 6`) — dry-run proved, parked unfrozen:**
+3. **`1` player/sapling ceiling-truncation branch — `WorldGenBigTree#func_422_e` L308 (`var4 >= 6`) — CLOSED & FROZEN in `server-simulation` (`bigtree-ceiling`):**
    - In 0-tick natural worldgen, hitting `var4 >= 6` requires a `lightOpacity == 0` non-air
      non-leaves block floating `6..15` blocks above grass below `heightMap`; probing `80,218,335`
      RNG-screened chunks + `131,792` Far Lands `provideChunk`s + `66,095` populated chunks observed
      `0` natural hits.
    - In server simulation, planting an oak sapling on dirt under a ceiling at 6-block clearance
      deterministically hits L308 (`var4 = 6 >= 6`, `this.field_756_e = var4; return true`).
-   - Verified dry-run script parked unfrozen at
-     `local/reports/worldgen-b173-36b/bigtree-ceiling-draft.script` (49 oak saplings at `y = 101`
-     on dirt at `y = 100` under stone ceilings at `y = 107`, bonemeal `351:15` on tick 2, 10 ticks):
+   - Frozen as `tools/harness/lockstep/evidence/bigtree-ceiling.{script,sha256}` (49 oak saplings
+     at `y = 101` on dirt at `y = 100` under stone ceilings at `y = 107`, bonemeal `351:15` on tick
+     2, 10 ticks; bound in `evidence/manifest.properties` and `evidence/b1.7.3/vanilla/server-simulation/PIN`):
      - **4 / 4 sequential twin match** (2 mapped + 2 official, `WORLDLINE_LOCKSTEP_PROCESSES=1`):
-       `bd7226a4219b226e4c5ba15468cc5039c15a1986cde56d5b992bcf11c6eeae06`.
+       `08c033059b6834a4ac660f937e2e250a3d12119a06d4b5f4049be784cf587682`.
      - **Official-JAR JaCoCo 0.8.12 proof:** `fn#e()Z` (`WorldGenBigTree#func_422_e`) = **`99 / 99`
        instructions, `8 / 8` branches (100.0%)**, closing `WorldGenBigTree` to **`84 / 84` (100.0%
-       reachable)** and lifting the union to **`1,407 / 1,432` (`98.3%`)** once frozen.
+       reachable, `205 / 217` lines)** and lifting the frozen union to **`1,407 / 1,432`
+       (`98.3%`)** (`2,005 / 2,046` = `98.0%` vanilla-41 lines).
 
 4. **`6` branches behind the `±32M` vanilla lighting deadlock — Native Fidelity Fact (NOT in `unreachable.tsv`):**
    - `WorldGenTrees` L9 (`var4 < 1`), `WorldGenForest` L9 (`var4 < 1`), `WorldGenTaiga1` L12
@@ -572,8 +573,8 @@ standalone terrain suite (`1,400 / 1,614`) is classified below with zero hand-as
      (`1,611s` total single-JVM search).
 
 6. **`1` shared-buffer resize branch (`NoiseGeneratorOctaves2` L26):** honestly left reachable (see
-   item 1 above). Together with items 2–5 (`8 + 1 + 6 + 10 + 1 = 26`), all `26` remaining reachable
-   branches in the frozen union (`1,406 / 1,432`) and all `32` in standalone terrain
+   item 1 above). Together with items 2, 4, and 5 (`8 + 6 + 10 + 1 = 25`), all `25` remaining
+   reachable branches in the frozen union (`1,407 / 1,432`) and all `32` in standalone terrain
    (`1,400 / 1,432`) are completely accounted for.
 
 ## Fidelity to a real server
