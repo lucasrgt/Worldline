@@ -1,6 +1,8 @@
 lockstep-script 2
-# Difficulty 0 (Peaceful) with mobs=1: hostile/ghast despawn, peaceful mob attack zeroing, non-mob
-# TNT/cactus damage + peaceful health regen, passive survival, sleep without mob spawn.
+# Difficulty 0 (Peaceful): a Beta 1.7.3 server is at difficulty 0 exactly when spawn-monsters is
+# off (MinecraftServer.initWorld). With mobs 0 (spawn-monsters and spawn-animals off): hostile and
+# ghast despawn, peaceful mob attack zeroing, non-mob TNT/cactus damage and peaceful health regen,
+# passive mobs removed (spawn-animals off), sleep without mob spawn.
 seed 17320110707
 rand-seed 17320112001
 dist-seed 17320112002
@@ -9,12 +11,12 @@ entity-seed 17320112004
 container-seed 17320112005
 nether-rand-seed 17320112011
 nether-dist-seed 17320112012
-mobs 1
-difficulty 0
+mobs 0
 preload 196
 anchor none
 nether 1
 pvp 1
+spawn 40 64 -8
 time 18000
 ticks 270
 digest-every 65

@@ -1,9 +1,12 @@
 lockstep-script 2
-# Mid-script chunk save, unload (ChunkProviderServer), and disk reload (McRegionChunkLoader)
-# of chunk (12, 4) after worldgen pending ticks drain (~tick 295): covers all 8 TileEntity
-# readFromNBT, all savable Entity readEntityFromNBT (including all 3 Minecart types, Painting,
-# tamed & untamed Wolf, stuck & flying Arrow, Snowball, Boat, TNT, FallingSand, Item, and
-# mobs) and proves pending scheduled ticks (button, repeater, water) survive reload and fire.
+# Chunk save and reload the way a server does it: after the worldgen fluid ticks drain (about
+# tick 295) both players build in chunk (12, 4), outside spawn protection, then fly 240 blocks
+# east and back (ticks 311-376). Once no player watches the chunk, PlayerManager hands it to
+# ChunkProviderServer, which saves and unloads it in the next World.tick; the return trip loads it
+# from the region file. Covers TileEntity readFromNBT for every saved tile entity and
+# Entity.readEntityFromNBT for every saved entity (all 3 minecart types, painting, tamed and
+# untamed wolf, arrow, snowball, boat, TNT, falling sand, item and mobs). Beta 1.7.3 chunks do
+# not save pending block ticks: ticks that fall due while the chunk is unloaded are dropped.
 seed 17320110707
 rand-seed 17320110701
 dist-seed 17320110702
@@ -13,13 +16,13 @@ container-seed 17320112405
 nether-rand-seed 17320112411
 nether-dist-seed 17320112412
 mobs 1
-difficulty 2
 preload 196
 anchor none
 nether 0
 pvp 1
+spawn 60 64 66
 time 6000
-ticks 395
+ticks 440
 digest-every 80
 @ 1 login 0 alice 1
 @ 1 login 1 bob 1
@@ -960,24 +963,153 @@ digest-every 80
 @ 304 set 140 122 6 12 0
 @ 309 spawn 138 100 4 Arrow 0
 @ 309 spawn 138 100 5 Snowball 0
-@ 307 chunk-unload 0 0
 @ 308 slot 0 8
 @ 308 place 0 1 1 3 4
 @ 309 set 134 96 9 0 0
 @ 310 fluid 137 96 10 water
 @ 310 set 137 96 9 76 5
 @ 310 set 133 98 4 76 5
-@ 310 chunk-save
-@ 310 chunk-unload 140 6
-@ 314 chunk-load 140 6
-@ 335 place 0 1 0 -2 4
-@ 337 close 0
-@ 340 place 0 1 0 -1 4
-@ 342 close 0
-@ 345 place 0 1 0 0 4
-@ 347 close 0
-@ 350 place 0 1 0 1 4
-@ 355 place 0 1 0 2 4
-@ 360 interact 0 Wolf
-@ 365 interact 1 Minecart
-@ 367 close 1
+# fly up, 240 blocks east, back and down: chunk (12, 4) unloads and reloads
+@ 311 move 0 0 8 0 1
+@ 312 move 0 0 8 0 1
+@ 313 move 0 0 8 0 1
+@ 314 move 0 8 0 0 1
+@ 315 move 0 8 0 0 1
+@ 316 move 0 8 0 0 1
+@ 317 move 0 8 0 0 1
+@ 318 move 0 8 0 0 1
+@ 319 move 0 8 0 0 1
+@ 320 move 0 8 0 0 1
+@ 321 move 0 8 0 0 1
+@ 322 move 0 8 0 0 1
+@ 323 move 0 8 0 0 1
+@ 324 move 0 8 0 0 1
+@ 325 move 0 8 0 0 1
+@ 326 move 0 8 0 0 1
+@ 327 move 0 8 0 0 1
+@ 328 move 0 8 0 0 1
+@ 329 move 0 8 0 0 1
+@ 330 move 0 8 0 0 1
+@ 331 move 0 8 0 0 1
+@ 332 move 0 8 0 0 1
+@ 333 move 0 8 0 0 1
+@ 334 move 0 8 0 0 1
+@ 335 move 0 8 0 0 1
+@ 336 move 0 8 0 0 1
+@ 337 move 0 8 0 0 1
+@ 338 move 0 8 0 0 1
+@ 339 move 0 8 0 0 1
+@ 340 move 0 8 0 0 1
+@ 341 move 0 8 0 0 1
+@ 342 move 0 8 0 0 1
+@ 343 move 0 8 0 0 1
+@ 344 move 0 -8 0 0 1
+@ 345 move 0 -8 0 0 1
+@ 346 move 0 -8 0 0 1
+@ 347 move 0 -8 0 0 1
+@ 348 move 0 -8 0 0 1
+@ 349 move 0 -8 0 0 1
+@ 350 move 0 -8 0 0 1
+@ 351 move 0 -8 0 0 1
+@ 352 move 0 -8 0 0 1
+@ 353 move 0 -8 0 0 1
+@ 354 move 0 -8 0 0 1
+@ 355 move 0 -8 0 0 1
+@ 356 move 0 -8 0 0 1
+@ 357 move 0 -8 0 0 1
+@ 358 move 0 -8 0 0 1
+@ 359 move 0 -8 0 0 1
+@ 360 move 0 -8 0 0 1
+@ 361 move 0 -8 0 0 1
+@ 362 move 0 -8 0 0 1
+@ 363 move 0 -8 0 0 1
+@ 364 move 0 -8 0 0 1
+@ 365 move 0 -8 0 0 1
+@ 366 move 0 -8 0 0 1
+@ 367 move 0 -8 0 0 1
+@ 368 move 0 -8 0 0 1
+@ 369 move 0 -8 0 0 1
+@ 370 move 0 -8 0 0 1
+@ 371 move 0 -8 0 0 1
+@ 372 move 0 -8 0 0 1
+@ 373 move 0 -8 0 0 1
+@ 374 move 0 0 -8 0 1
+@ 375 move 0 0 -8 0 1
+@ 376 move 0 0 -8 0 1
+@ 311 move 1 0 8 0 1
+@ 312 move 1 0 8 0 1
+@ 313 move 1 0 8 0 1
+@ 314 move 1 8 0 0 1
+@ 315 move 1 8 0 0 1
+@ 316 move 1 8 0 0 1
+@ 317 move 1 8 0 0 1
+@ 318 move 1 8 0 0 1
+@ 319 move 1 8 0 0 1
+@ 320 move 1 8 0 0 1
+@ 321 move 1 8 0 0 1
+@ 322 move 1 8 0 0 1
+@ 323 move 1 8 0 0 1
+@ 324 move 1 8 0 0 1
+@ 325 move 1 8 0 0 1
+@ 326 move 1 8 0 0 1
+@ 327 move 1 8 0 0 1
+@ 328 move 1 8 0 0 1
+@ 329 move 1 8 0 0 1
+@ 330 move 1 8 0 0 1
+@ 331 move 1 8 0 0 1
+@ 332 move 1 8 0 0 1
+@ 333 move 1 8 0 0 1
+@ 334 move 1 8 0 0 1
+@ 335 move 1 8 0 0 1
+@ 336 move 1 8 0 0 1
+@ 337 move 1 8 0 0 1
+@ 338 move 1 8 0 0 1
+@ 339 move 1 8 0 0 1
+@ 340 move 1 8 0 0 1
+@ 341 move 1 8 0 0 1
+@ 342 move 1 8 0 0 1
+@ 343 move 1 8 0 0 1
+@ 344 move 1 -8 0 0 1
+@ 345 move 1 -8 0 0 1
+@ 346 move 1 -8 0 0 1
+@ 347 move 1 -8 0 0 1
+@ 348 move 1 -8 0 0 1
+@ 349 move 1 -8 0 0 1
+@ 350 move 1 -8 0 0 1
+@ 351 move 1 -8 0 0 1
+@ 352 move 1 -8 0 0 1
+@ 353 move 1 -8 0 0 1
+@ 354 move 1 -8 0 0 1
+@ 355 move 1 -8 0 0 1
+@ 356 move 1 -8 0 0 1
+@ 357 move 1 -8 0 0 1
+@ 358 move 1 -8 0 0 1
+@ 359 move 1 -8 0 0 1
+@ 360 move 1 -8 0 0 1
+@ 361 move 1 -8 0 0 1
+@ 362 move 1 -8 0 0 1
+@ 363 move 1 -8 0 0 1
+@ 364 move 1 -8 0 0 1
+@ 365 move 1 -8 0 0 1
+@ 366 move 1 -8 0 0 1
+@ 367 move 1 -8 0 0 1
+@ 368 move 1 -8 0 0 1
+@ 369 move 1 -8 0 0 1
+@ 370 move 1 -8 0 0 1
+@ 371 move 1 -8 0 0 1
+@ 372 move 1 -8 0 0 1
+@ 373 move 1 -8 0 0 1
+@ 374 move 1 0 -8 0 1
+@ 375 move 1 0 -8 0 1
+@ 376 move 1 0 -8 0 1
+@ 380 place 0 1 0 -2 4
+@ 382 close 0
+@ 385 place 0 1 0 -1 4
+@ 387 close 0
+@ 390 place 0 1 0 0 4
+@ 392 close 0
+@ 395 place 0 1 0 1 4
+@ 400 place 0 1 0 2 4
+@ 405 interact 0 Wolf
+@ 410 interact 1 Minecart
+@ 412 close 1

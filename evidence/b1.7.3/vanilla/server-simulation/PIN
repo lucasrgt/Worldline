@@ -4,17 +4,17 @@ domain=server-simulation
 official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
 official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 mapped.twin=retromcp-b1.7.3
-jdk=temurin-21.0.12+8
+jdk=temurin-21.0.13+9
 variant=vanilla
-evidence.sha256=b2789332a3af0fee592b9d0076da2ebd6163bccbd3954be580122ca2d1371c40
-inputs=27 lockstep cases (20 prior vanilla cases plus 7 targeted server-gap cases)
+evidence.sha256=7ff02a4c9ad5f3949d07d387a6f5e353045a379635a06e1b0d0345163c25017c
+inputs=26 lockstep cases (20 earlier vanilla cases plus 6 server-gap cases)
 twins=official,mapped
 divergence=0
-# JaCoCo 0.8.12 aggregate over the official server JAR across the 26 scripts other than mp-minecart-collisions; see docs/SERVER_LOCKSTEP.md.
-coverage.official.methods=2597/3288
-coverage.official.instructions=104551/125680
-coverage.official.branches=9657/12653
+# JaCoCo 0.8.12 aggregate over the official server JAR across all 26 frozen scripts; see docs/SERVER_LOCKSTEP.md.
+coverage.official.methods=2592/3288
+coverage.official.instructions=104443/125680
+coverage.official.branches=9633/12653
 coverage.floor.official.methods=78
 coverage.floor.official.instructions=82
 coverage.floor.official.branches=75
-qualified.commit=00378786a
+qualified.commit=000d74b5c

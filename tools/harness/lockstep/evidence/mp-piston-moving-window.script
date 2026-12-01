@@ -10,11 +10,11 @@ container-seed 17320112505
 nether-rand-seed 17320112511
 nether-dist-seed 17320112512
 mobs 0
-difficulty 1
 preload 196
 anchor none
 nether 0
 pvp 1
+spawn -165 64 151
 time 6000
 ticks 225
 digest-every 55

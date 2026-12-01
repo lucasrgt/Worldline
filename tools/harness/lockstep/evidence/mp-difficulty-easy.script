@@ -1,6 +1,7 @@
 lockstep-script 2
-# Difficulty 1 (Easy) combat and mob scaling: zombie/spider/skeleton damage, creeper vs TNT
-# explosion scaling, night vs daylight spider and zombie behavior.
+# Difficulty 1 (Easy), the only difficulty a Beta 1.7.3 server with spawn-monsters on has: combat
+# and mob scaling: zombie/spider/skeleton damage, creeper vs TNT explosion scaling, night vs
+# daylight spider and zombie behavior.
 seed 17320110707
 rand-seed 17320112101
 dist-seed 17320112102
@@ -10,11 +11,11 @@ container-seed 17320112105
 nether-rand-seed 17320112111
 nether-dist-seed 17320112112
 mobs 1
-difficulty 1
 preload 196
 anchor none
 nether 0
 pvp 1
+spawn -4 64 -30
 time 18000
 ticks 260
 digest-every 65

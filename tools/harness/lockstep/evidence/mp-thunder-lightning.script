@@ -1,144 +1,137 @@
 lockstep-script 2
-# Weather: real thunder + vanilla World.doRandomUpdateTicks lightning strike (difficulty 2).
-# Offline seed search (seed 17320110707, rand-seed 17320111630, dist-seed 17320111632) hits
-# rand.nextInt(100000) == 0 in Savanna chunk (-1, 4) at tick 218, world (-9, 64, 66) = rel (-79,
-# 64, 2):
-# ignites Block.fire (difficulty >= 2), charges EntityCreeper (6.0F blast), transforms EntityPig
-# -> EntityPigZombie.
+# Weather: a real thunderstorm from level.dat (raining and thundering, strengths 1 from the
+# World constructor) and the lightning strike World.doRandomUpdateTicks makes on its own: with
+# rand-seed 17320111650 the bolt falls at tick 211 on (21, 64, 97), rel (-49, 64, 33) (see
+# docs/SERVER_LOCKSTEP.md, offline lightning seed search). A stone-walled pen built around that
+# column at ticks 203-205 holds two creepers, a pig and a zombie (tick 208): the bolt turns the
+# pig into a PigZombie and charges both creepers. A Beta 1.7.3 server is at difficulty 1 with
+# monsters on, so the bolt lights no fire (EntityLightningBolt needs difficulty 2). alice then
+# flies over and lands in the pen, and a charged creeper blows up next to her.
 seed 17320110707
-rand-seed 17320111630
-dist-seed 17320111632
+rand-seed 17320111650
+dist-seed 17320111652
 math-seed 17320111503
 entity-seed 17320111504
 container-seed 17320111505
 nether-rand-seed 17320111511
 nether-dist-seed 17320111512
 mobs 1
-difficulty 2
 preload 196
 anchor none
 nether 0
 pvp 1
+spawn 70 64 64
 time 6000
 rain 10000 1
 thunder 10000 1
-ticks 305
+ticks 300
 digest-every 75
 @ 1 login 0 alice 1
-# Build open-sky planks floor at y=63 around rel (-79, 64, 2) = world (-9, 64, 66) just before
-# tick 218
-# so getTopSolidOrLiquidBlock(-9, 66) == 64 and canLightningStrikeAt(-9, 64, 66) == true.
-@ 210 set -81 63 0 5 0
-@ 210 set -80 63 0 5 0
-@ 210 set -79 63 0 5 0
-@ 210 set -78 63 0 5 0
-@ 210 set -77 63 0 5 0
-@ 210 set -81 63 1 5 0
-@ 210 set -80 63 1 5 0
-@ 210 set -79 63 1 5 0
-@ 210 set -78 63 1 5 0
-@ 210 set -77 63 1 5 0
-@ 210 set -81 63 2 5 0
-@ 210 set -80 63 2 5 0
-@ 210 set -79 63 2 5 0
-@ 210 set -78 63 2 5 0
-@ 210 set -77 63 2 5 0
-@ 210 set -81 63 3 5 0
-@ 210 set -80 63 3 5 0
-@ 210 set -79 63 3 5 0
-@ 210 set -78 63 3 5 0
-@ 210 set -77 63 3 5 0
-@ 210 set -81 63 4 5 0
-@ 210 set -80 63 4 5 0
-@ 210 set -79 63 4 5 0
-@ 210 set -78 63 4 5 0
-@ 210 set -77 63 4 5 0
-# Clear sky above the pen (y=64..67) and enclose perimeter walls at y=64..65
-@ 211 set -80 64 1 0 0
-@ 211 set -79 64 1 0 0
-@ 211 set -78 64 1 0 0
-@ 211 set -80 64 2 0 0
-@ 211 set -79 64 2 0 0
-@ 211 set -78 64 2 0 0
-@ 211 set -80 64 3 0 0
-@ 211 set -79 64 3 0 0
-@ 211 set -78 64 3 0 0
-@ 211 set -80 65 1 0 0
-@ 211 set -79 65 1 0 0
-@ 211 set -78 65 1 0 0
-@ 211 set -80 65 2 0 0
-@ 211 set -79 65 2 0 0
-@ 211 set -78 65 2 0 0
-@ 211 set -80 65 3 0 0
-@ 211 set -79 65 3 0 0
-@ 211 set -78 65 3 0 0
-@ 211 set -80 66 2 0 0
-@ 211 set -79 66 2 0 0
-@ 211 set -78 66 2 0 0
-@ 212 set -81 64 0 1 0
-@ 212 set -80 64 0 1 0
-@ 212 set -79 64 0 1 0
-@ 212 set -78 64 0 1 0
-@ 212 set -77 64 0 1 0
-@ 212 set -81 64 1 1 0
-@ 212 set -77 64 1 1 0
-@ 212 set -81 64 2 1 0
-@ 212 set -77 64 2 1 0
-@ 212 set -81 64 3 1 0
-@ 212 set -77 64 3 1 0
-@ 212 set -81 64 4 1 0
-@ 212 set -80 64 4 1 0
-@ 212 set -79 64 4 1 0
-@ 212 set -78 64 4 1 0
-@ 212 set -77 64 4 1 0
-@ 212 set -81 65 0 1 0
-@ 212 set -80 65 0 1 0
-@ 212 set -79 65 0 1 0
-@ 212 set -78 65 0 1 0
-@ 212 set -77 65 0 1 0
-@ 212 set -81 65 1 1 0
-@ 212 set -77 65 1 1 0
-@ 212 set -81 65 2 1 0
-@ 212 set -77 65 2 1 0
-@ 212 set -81 65 3 1 0
-@ 212 set -77 65 3 1 0
-@ 212 set -81 65 4 1 0
-@ 212 set -80 65 4 1 0
-@ 212 set -79 65 4 1 0
-@ 212 set -78 65 4 1 0
-@ 212 set -77 65 4 1 0
-# Spawn Creeper (x2), Pig, and Zombie inside the strike pen 3 ticks before the real strike at tick
-# 218
-@ 215 spawn -78 64 2 Creeper 0
-@ 215 spawn -80 64 2 Creeper 0
-@ 215 spawn -79 64 1 Pig 0
-@ 215 spawn -78 64 3 Zombie 0
-# Tick 218: World.doRandomUpdateTicks strikes (-9, 64, 66)!
-# After strike, fly alice over the hill (from 60.5,65,62.5 up to y=97, west to -6.5,66, then down
-# to 64)
-# so the charged creeper detects alice and detonates its 6.0F charged explosion!
-@ 220 set -76 63 2 1 0
-@ 220 set -76 64 2 0 0
-@ 220 set -76 65 2 0 0
-@ 220 set -77 64 2 0 0
-@ 220 set -77 65 2 0 0
-@ 221 move 0 0 8 0 0
-@ 222 move 0 0 8 0 0
-@ 223 move 0 0 8 0 0
-@ 224 move 0 0 8 0 0
-@ 225 move 0 -8 0 0 0
-@ 226 move 0 -8 0 0 0
-@ 227 move 0 -8 0 0 0
-@ 228 move 0 -8 0 0 0
-@ 229 move 0 -8 0 0 0
-@ 230 move 0 -8 0 0 0
-@ 231 move 0 -8 0 0 0
-@ 232 move 0 -8 0 3.5 0
-@ 233 move 0 -3 0 0 0
-@ 234 move 0 0 -8 0 1
-@ 235 move 0 0 -8 0 1
-@ 236 move 0 0 -8 0 1
-@ 237 move 0 0 -8 0 1
-@ 238 move 0 -1.0 -1.0 0 1
-@ 239 move 0 0 0 0 1
-@ 295 respawn 0
+# the pen: plank floor at y 63 around the strike column, air above, cobblestone walls
+@ 203 set -51 63 31 5 0
+@ 203 set -50 63 31 5 0
+@ 203 set -49 63 31 5 0
+@ 203 set -48 63 31 5 0
+@ 203 set -47 63 31 5 0
+@ 203 set -51 63 32 5 0
+@ 203 set -50 63 32 5 0
+@ 203 set -49 63 32 5 0
+@ 203 set -48 63 32 5 0
+@ 203 set -47 63 32 5 0
+@ 203 set -51 63 33 5 0
+@ 203 set -50 63 33 5 0
+@ 203 set -49 63 33 5 0
+@ 203 set -48 63 33 5 0
+@ 203 set -47 63 33 5 0
+@ 203 set -51 63 34 5 0
+@ 203 set -50 63 34 5 0
+@ 203 set -49 63 34 5 0
+@ 203 set -48 63 34 5 0
+@ 203 set -47 63 34 5 0
+@ 203 set -51 63 35 5 0
+@ 203 set -50 63 35 5 0
+@ 203 set -49 63 35 5 0
+@ 203 set -48 63 35 5 0
+@ 203 set -47 63 35 5 0
+@ 204 set -50 64 32 0 0
+@ 204 set -49 64 32 0 0
+@ 204 set -48 64 32 0 0
+@ 204 set -50 64 33 0 0
+@ 204 set -49 64 33 0 0
+@ 204 set -48 64 33 0 0
+@ 204 set -50 64 34 0 0
+@ 204 set -49 64 34 0 0
+@ 204 set -48 64 34 0 0
+@ 204 set -50 65 32 0 0
+@ 204 set -49 65 32 0 0
+@ 204 set -48 65 32 0 0
+@ 204 set -50 65 33 0 0
+@ 204 set -49 65 33 0 0
+@ 204 set -48 65 33 0 0
+@ 204 set -50 65 34 0 0
+@ 204 set -49 65 34 0 0
+@ 204 set -48 65 34 0 0
+@ 204 set -50 66 33 0 0
+@ 204 set -49 66 33 0 0
+@ 204 set -48 66 33 0 0
+@ 205 set -51 64 31 1 0
+@ 205 set -50 64 31 1 0
+@ 205 set -49 64 31 1 0
+@ 205 set -48 64 31 1 0
+@ 205 set -47 64 31 1 0
+@ 205 set -51 64 32 1 0
+@ 205 set -47 64 32 1 0
+@ 205 set -51 64 33 1 0
+@ 205 set -47 64 33 1 0
+@ 205 set -51 64 34 1 0
+@ 205 set -47 64 34 1 0
+@ 205 set -51 64 35 1 0
+@ 205 set -50 64 35 1 0
+@ 205 set -49 64 35 1 0
+@ 205 set -48 64 35 1 0
+@ 205 set -47 64 35 1 0
+@ 205 set -51 65 31 1 0
+@ 205 set -50 65 31 1 0
+@ 205 set -49 65 31 1 0
+@ 205 set -48 65 31 1 0
+@ 205 set -47 65 31 1 0
+@ 205 set -51 65 32 1 0
+@ 205 set -47 65 32 1 0
+@ 205 set -51 65 33 1 0
+@ 205 set -47 65 33 1 0
+@ 205 set -51 65 34 1 0
+@ 205 set -47 65 34 1 0
+@ 205 set -51 65 35 1 0
+@ 205 set -50 65 35 1 0
+@ 205 set -49 65 35 1 0
+@ 205 set -48 65 35 1 0
+@ 205 set -47 65 35 1 0
+# two creepers, a pig and a zombie in the pen, 3 ticks before the strike
+@ 208 spawn -48 64 33 Creeper 0
+@ 208 spawn -50 64 33 Creeper 0
+@ 208 spawn -49 64 32 Pig 0
+@ 208 spawn -48 64 34 Zombie 0
+# after the strike: open the east wall
+@ 213 set -46 63 33 1 0
+@ 213 set -46 64 33 0 0
+@ 213 set -46 65 33 0 0
+@ 213 set -47 64 33 0 0
+@ 213 set -47 65 33 0 0
+# alice flies from her spawn over the pen and drops in
+@ 214 move 0 0 8 0 1
+@ 215 move 0 0 8 0 1
+@ 216 move 0 0 8 0 1
+@ 217 move 0 0 8 0 1
+@ 218 move 0 -6 0 6 1
+@ 219 move 0 -6 0 6 1
+@ 220 move 0 -6 0 6 1
+@ 221 move 0 -6 0 6 1
+@ 222 move 0 -6 0 6 1
+@ 223 move 0 -6 0 6 1
+@ 224 move 0 -2 0 -1 1
+@ 225 move 0 0 -8 0 1
+@ 226 move 0 0 -8 0 1
+@ 227 move 0 0 -8 0 1
+@ 228 move 0 0 -8 0 1
+@ 229 move 0 0 -1 0 1
+@ 288 respawn 0
