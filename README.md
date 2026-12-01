@@ -1,48 +1,46 @@
 # Worldline
 
-Worldline runs the official Minecraft Beta 1.7.3 client and dedicated-server JARs headless,
-records what they do, and freezes that behavior as evidence. Reimplementations such as
-[Lazuli](https://github.com/lucasrgt/lazuli-mc) test themselves against it.
+Worldline runs the official Minecraft and records exactly what happens, so you can compare
+anything against it.
 
-Every recorder runs two twins of the game: the untouched official JAR and a RetroMCP-mapped build.
-Evidence is frozen only when they match, and each (variant, domain) entry is pinned to the content
-hash of its evidence and to the official JAR hashes.
+It starts the untouched client and server of Minecraft Beta 1.7.3 and 1.2.5 without a window,
+plays scripted players and inputs, and keeps what the game did: the world after every tick, the
+packets of a session, generated chunks, saved files. A reimplementation such as
+[Lazuli](https://github.com/lucasrgt/lazuli-mc), or a mod's own tests, runs the same script and
+compares its output with that record.
 
-## Domains
+## What it records
 
-| Domain | Evidence |
-| --- | --- |
-| `server-simulation` | Tick-by-tick lockstep traces of the dedicated server |
-| `client-simulation` | Controlled client ticks and movement traces |
-| `protocol` | 587 frozen dedicated-server scenarios over Protocol 14 |
-| `worldgen` | Per-chunk generation, population and lighting digests |
-| `saves` | Region, level and player file digests and NBT schemas |
-| `rendering` | Not yet evidenced |
+| Domain | What is recorded | Beta 1.7.3 | 1.2.5 |
+| --- | --- | --- | --- |
+| `server-simulation` | The server's world, tick by tick | [27 cases](evidence/b1.7.3/vanilla/server-simulation/PIN) | [7 cases](evidence/1.2.5/vanilla/server-simulation/PIN) |
+| `client-simulation` | The client's ticks, movement and events | [35 scripts](evidence/b1.7.3/vanilla/client-simulation/PIN) | [6 cases](evidence/1.2.5/vanilla/client-simulation/PIN) |
+| `protocol` | Server scenarios played by a client, one result line each | [577 scenarios](evidence/b1.7.3/vanilla/protocol/suite.tsv) | none |
+| `wire` | Full packet transcripts of a session | [one and two clients](evidence/b1.7.3/vanilla/wire/PIN) | [one and two clients](evidence/1.2.5/vanilla/wire/PIN) |
+| `worldgen` | Chunk generation, population and lighting | [61 traces](evidence/b1.7.3/vanilla/worldgen/PIN) | [seed suites](evidence/1.2.5/vanilla/worldgen/PIN) |
+| `saves` | Region, level and player files | [save cases](evidence/b1.7.3/vanilla/saves/PIN) | [save cases](evidence/1.2.5/vanilla/saves/PIN) |
+| `rendering` | What the client draws | [recorded, not pinned yet](docs/STATUS.md) | none |
 
-Mods are a variant of each domain, recorded on their real loader. See [status](docs/STATUS.md)
-for what each entry covers today.
+`protocol` keeps one result line per scenario; `wire` keeps every packet. Mods are recorded the
+same way, on their real loader. What each domain covers today and what is missing is in
+[status](docs/STATUS.md); how a record is made and checked is in
+[evidence domains](docs/reference/domains.md).
 
 ## Quick start
 
 ```text
-java tools/harness/Gate.java                 # static gate, no game needed
+java tools/harness/Gate.java                 # checks the repository, no game needed
 java tools/harness/Gate.java install-hooks   # versioned git hooks
 ```
 
 Running the game needs the official JARs in the ignored `local/` tree; see
-[running the oracle](docs/guides/running-the-oracle.md).
-
-## Layout
-
-`evidence/` holds the manifest and PINs, `smokes/` the frozen scenarios, `tools/harness/` the gate
-and recorders, `adapters/` the game drivers, `modules/` Worldline's libraries and `testkit/` the
-TestKit product. The [architecture](docs/concepts/architecture.md) page has the full map and the
-[docs index](docs/README.md) lists every page.
+[running the oracle](docs/guides/running-the-oracle.md). The [docs index](docs/README.md) lists
+every page.
 
 ## Legal
 
 Worldline never distributes Mojang JARs, assets or decompiled sources. It commits only its own
-code, mappings and evidence. See [LICENSE](LICENSE).
+code, mappings and records. See [LICENSE](LICENSE) and [security](SECURITY.md).
 
 ## Credits and licenses
 
