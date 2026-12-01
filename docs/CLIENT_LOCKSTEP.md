@@ -1310,14 +1310,17 @@ step is about the protection.
 | `mp-login` | 240 | GuiConnecting, handshake, login (`stat.joinMultiplayer`), terrain, idle, Disconnect from the pause menu (`leaveGame`, Packet255, the 40-tick close timer) | `cc66eef943344d661e257dcd842db9d39444d30736b3b5c840f85fca51160938` |
 | `mp-mob` | 300 | a fenced pig: tracker moves and EntityLiving interpolation (`ei`), a hit (Packet7, Packet38, velocity) | `56ab2815595d538ce2389d97ef7040a9dc41a8bea0d7e156d5bb78adab8d7334` |
 | `mp-move` | 320 | walking and jumping, a server teleport, a rubber band (a wall built ahead of the client; "moved wrongly" and its Packet13), a 4-block fall with server fall damage | `653e5093e4ecd4d5508919095a24f401b047a77a7d944b8f4eeab5a75990bf36` |
-| `mp-peer` | 260 | the wire peer as a second client: Packet20, its walk interpolated, PvP both ways | `4c32e8db9c613d2427ca087ec4a8911401c7cb0e2ffd9565bb315965e463d8ad` |
+| `mp-peer` | 260 | the wire peer as a second client: Packet20, its walk interpolated, PvP both ways | `97914efd38505ff0677e793766bbfad18c1671ed69e7fc90d2d35260a0f3d6d0` |
 | `mp-place` | 160 | two predicted placements; a protected placement the server reverts with Packet53 and a SetSlot | `0a2769c3c9108d9f20fd18f3f61f08513ac207cd06bb05f9a9f236e0c27183fc` |
 | `mp-sign` | 160 | sign placed (client prediction opens GuiEditSign), three lines typed, Done sends Packet130, the server echoes it | `ea3a6ae082c556936ae0aad0153306fa5f6d5eba634579cae12ba7a12385dee3` |
 | `mp-vehicles` | 340 | minecart: use, Packet39, steering Packet13s, dismount; boat on a pool: ride, steer, dismount | `106d6b01361cf6b37906ad3a761846a037973f6087f3f2be6046a664bf372930` |
-| `mp-wire-login` | 60 | the start of the wire single-client session (wire fixture and seeds, `WirePlayer`); packet sequence published | `56969b73b41d885ee2b088adf1748332ca28da6788703e2ce79f7d8f1763a3a1` |
+| `mp-wire-login` | 111 | the start of the wire single-client session (wire fixture and seeds, `WirePlayer`) through its walk, dig, place and 2x2 craft clicks; packet sequence published | `9f89c8d99ffcd68cf8bd3fe0fb86c3ef1dd5853b9d8f91105237af357d44ff65` |
 
 Every hash was frozen from four matching runs (two pairs per twin) and verified again by a second
-`connect-verify` run.
+`connect-verify` run. `mp-peer` and `mp-wire-login` were refrozen when the wire
+client's scripted clicks moved to the vanilla input point: the peer's hit at tick 200 reaches this
+client one tick earlier (`4c32e8db` -> `97914efd`), and `mp-wire-login` now replays the wire
+client's first actions (`56969b73` -> `9f89c8d9`).
 
 ### Connect-mode coverage
 
@@ -1344,21 +1347,24 @@ connect-mode driver in the same run.
 
 `mp-wire-login` replays the start of the wire oracle's b1.7.3 single-client session with this
 client: the wire fixture world, the wire's seeds and `server.properties`, the player `WirePlayer`,
-and no input for 60 ticks (the wire client's first walk is its tick 62). `CrossCheckClientWire`
-(default gate, cross-oracle step) compares its published packet sequence with the frozen wire
-transcript `tools/harness/wire/evidence/session.trace`: a server-to-client packet of wire tick T is
-handled in client tick T + 1, a client-to-server packet taken in client tick K is covered by wire
-tick K + 1, and the wire's N5 and N6 normalizations (consecutive Flying packets, non-player tracker
-motion) are applied to the client side. All 115 server-to-client and 11 client-to-server packets
-agree in id and tick.
+and for 111 ticks the wire client's inputs through the LWJGL queue: the walk east (its tick 62),
+the dig (pitch 62, the attack button held), the walk over the drop, hotbar slot 2, the Cobblestone
+placed on top of (12, 69, 8) (pitch 36, one use click) and, in the inventory screen, the five clicks
+of the 2x2 craft. `CrossCheckClientWire` (default gate, cross-oracle step) compares its published
+packet sequence with the frozen wire transcript `tools/harness/wire/evidence/session.trace`: a
+server-to-client packet of wire tick T is handled in client tick T + 1, a client-to-server packet
+taken in client tick K is covered by wire tick K + 1, and the wire's N5 and N6 normalizations
+(consecutive Flying packets, non-player tracker motion) are applied to the client side. All 138
+server-to-client and 72 client-to-server packets agree in id and tick, the Place, the Animation
+and the five WindowClicks among them.
 
 The wire client's scripted actions (`OfficialClientOps.input`: slot clicks, place and attack
-clicks) run at the writer wake inside `WorldClient.tick`, after `runTick` has handled its input and
-after `updateEntities`; a real client's click is handled before both, so its packet is taken at the
-same tick's wake. The wire client's clicks therefore reach the socket one tick later than a real
-client's, and its player has already moved for that tick. Key-driven inputs (walking, the dig
-button) are polled at the real point in both. The crosscheck window ends before the first wire
-action; this is recorded here, not normalized.
+clicks) run where `PlayerControllerMP.updateController` ends, the point after which a real
+client's `runTick` handles screen, mouse and keyboard input, before `updateEntities` and the
+writer wake in `WorldClient.tick`. Its clicks are taken at the wake of their own tick, as a real
+client's are. The window ends before the wire client's walk to the workbench: the wire clicks
+window 0 without opening `GuiInventory`, so it never sends the `Packet101` that a real client sends
+when it closes that screen (`EntityClientPlayerMP.closeScreen`).
 
 ## Limits
 

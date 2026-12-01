@@ -1,7 +1,8 @@
 client-script 1
 # connect mode: the start of the wire oracle's b1.7.3 single-client session, replayed by the client
-# lockstep's client: the wire fixture world, server seeds and player, then idle until just before
-# the wire client's first walk. The packet sequence is published for the cross-oracle check.
+# lockstep's client: the wire fixture world, server seeds and player, then the wire client's inputs
+# through its 2x2 craft: walk east, dig the Dirt, walk over the drop, place Cobblestone, and the five
+# inventory clicks. The packet sequence is published for the cross-oracle check.
 # clientstep: publish-net
 seed 17320110707
 world connect
@@ -15,7 +16,33 @@ entity-seed 17320110704
 container-seed 17320110705
 display-seed 17320110706
 difficulty 2
-ticks 60
+ticks 111
 digest-every 30
 entity-radius 16
 trace 1
+# walkCardinal(-90, 5)
+@ 62 look -90 0
+@ 62 key forward down
+@ 67 key forward up
+# the dig: pitch 62, then the attack button held until the Dirt breaks
+@ 79 look -90 62
+@ 80 mouse 0 down
+@ 82 mouse 0 up
+# walkCardinal(-90, 3) over the drop
+@ 85 look -90 0
+@ 85 key forward down
+@ 88 key forward up
+# hotbar slot 2 (the wire sets currentItem before tick 100's updateController sends Packet16)
+@ 99 key h2 down
+@ 99 key h2 up
+# aim at the top of (12, 69, 8), place, and open the inventory for the 2x2 craft
+@ 100 look -90 36
+@ 101 mouse 1 down
+@ 101 mouse 1 up
+@ 101 key inventory down
+@ 101 key inventory up
+@ 102 slot 38 0
+@ 104 slot 1 1
+@ 106 slot 38 0
+@ 108 slot 0 0
+@ 110 slot 42 0

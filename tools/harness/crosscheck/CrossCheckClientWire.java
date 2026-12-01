@@ -8,8 +8,10 @@ import java.util.regex.Pattern;
 /**
  * Axis 3 (packets): the packet sequence the client lockstep's connect-mode client saw against the
  * wire oracle's b1.7.3 single-client transcript, over the start both sessions share (the wire
- * fixture, the wire seeds, the player WirePlayer, no input). The client side is the published
- * {@code mp-wire-login.net}; both runs use the wire barrier, so the ticks must agree too.
+ * fixture, the wire seeds, the player WirePlayer, and the wire client's inputs through its walk,
+ * dig, place and 2x2 craft clicks). The client side is the published {@code mp-wire-login.net};
+ * both runs use the wire barrier and click at the vanilla input point, so the ticks must agree
+ * too.
  *
  * <p>Tick axes: the wire's {@code t=} is the server tick whose STEP (client to server) or reply
  * (server to client) covers the packet. A server-to-client packet of wire tick T is handled in
