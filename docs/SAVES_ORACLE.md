@@ -478,16 +478,16 @@ start against 4 fresh JVM processes (2 mapped + 2 official) by
 
 | Evidence file | Save path | Contents | Frozen SHA-256 |
 | --- | --- | --- | --- |
-| `fresh-world.digest` | `save-all` | Case 1 (5 files, 28 OW chunks + empty `DIM-1` header) | `4555035bd1435828f249884ef0fb3970c43ea26b5c4de9458e87b3eb38e8ba57` |
-| `fresh-world-stop.digest` | `stop` | Case 1-stop (5 files, 28 OW chunks, OW `SizeOnDisk=122880` in `level.dat_old`) | `f3f6715436d248a755741dd14e2916b151018c143a6ae6a6bd426597b2320d0d` |
-| `scripted-world.digest` | `save-all` | Case 2 (12 files, 55 chunks, Overworld + `DIM-1`, `SizeOnDisk=0`) | `c6ffea1a34bae4ebf5e763df5baa0ca191e7c0890550d5e91ba05f22cec84197` |
-| `scripted-world-stop.digest` | `stop` | Case 2-stop (12 files, 55 chunks, `SizeOnDisk=16384` / `241664`) | `40803e33e5c2d5d9060eee196a5953a644118daa7adccc97b08170c42671f48f` |
-| `roundtrip-reload.digest` | `save-all` | Case 3 (12 files, 55 chunks, cold reload + `save-all`) | `6db5e8579da7a48a96daae340db4949e15431f00f1a0123a6899e429c32fec63` |
-| `roundtrip-reload-stop.digest` | `stop` | Case 3-stop (12 files, 55 chunks, cold reload + `stopServer`) | `b1ad89e74c488b0d7e1b3df72df0f42e4c721151afe4237bcba5092fdae27ddc` |
-| `autosave-unload-reload.digest` | `autosave` | Case 4 (6 files, 55 chunks, 200 ticks, tick-40..200 autosaves + unload/reload + `playerLoggedOut`) | `41cba62aad3c943a36ffbe8aa5b0e16ef1edc0768df697cf222d7037c6c90e91` |
-| `roundtrip-diff.txt` | `save-all` | Case 2 vs Case 3 field-level diff (7 identical, 5 diff) | `607d6cc1253c663b0486b39fd9273e80211a41478fe00287cf78da25a0217192` |
-| `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (7 identical, 5 diff, incl. `SizeOnDisk 241664 -> 16384`) | `dc25208f146a5572419754962daee676dd8a98a3f396bb25120eefea24281e29` |
-| `index.txt` | all | `saves-index 1` manifest of all cases, `save-path=` tags, and SHA-256 hashes | `0f73ed1528d9daaa8575d000cb93e12298f412ad5471843829046bb51c643589` |
+| `fresh-world.digest` | `save-all` | Case 1 (5 files, 28 OW chunks + empty `DIM-1` header) | `17149332f898957b58eaf0c3d8e0ed334d5a4f592776f1a973d1f8af98e85441` |
+| `fresh-world-stop.digest` | `stop` | Case 1-stop (5 files, 28 OW chunks, OW `SizeOnDisk=122880` in `level.dat_old`) | `9841e3b80959846c3f84f50b360487ff9bfa69852824ec11f3653a7248afc0f1` |
+| `scripted-world.digest` | `save-all` | Case 2 (12 files, 55 chunks, Overworld + `DIM-1`, `SizeOnDisk=0`) | `dc7f03e2749468996c70f4b66075353537dc5d7864d7976ca9bd987bfac80c5d` |
+| `scripted-world-stop.digest` | `stop` | Case 2-stop (12 files, 55 chunks, `SizeOnDisk=16384` / `241664`) | `4493fb6b3f8b2bdb1d7a20a0fe9d53e2d08ef13eafa168c39e77ade528329bc9` |
+| `roundtrip-reload.digest` | `save-all` | Case 3 (12 files, 55 chunks, cold reload + `save-all`) | `839cbb9be6151b6c1916231df63d2ed637d5405988acbde76392b5c9014c2050` |
+| `roundtrip-reload-stop.digest` | `stop` | Case 3-stop (12 files, 55 chunks, cold reload + `stopServer`) | `1533d5c9acede55be2dba827632bc22668590a2ec81e9fc4a03318e265e38201` |
+| `autosave-unload-reload.digest` | `autosave` | Case 4 (6 files, 55 chunks, 200 ticks, tick-40..200 autosaves + unload/reload + `playerLoggedOut`) | `9fce6a075271c6722a044a0b876369ba1ef860ea02e23aea3c6acf783e93b4aa` |
+| `roundtrip-diff.txt` | `save-all` | Case 2 vs Case 3 field-level diff (2 identical, 10 diff) | `2da99d7606e95c34489d10b3b0520c83f6a7f7513a3d1ac00ca36f60f4b00620` |
+| `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (2 identical, 10 diff) | `05015e5af79a270afadb5e6e1e6dee71b1931e738eb3342b10f039ba290ef138` |
+| `index.txt` | all | `saves-index 1` manifest of all cases, `save-path=` tags, and SHA-256 hashes | `a60340eff31679b27b326148775e56310cdc249362927069fdc5da67dbb7e0ac` |
 | `schemas/*.schema` | all | 21 value-free `saves-schema 1` specifications (the creeper, sheep, spider and squid schemas come from the natural spawns of `autosave-unload-reload`) | Verified byte-for-byte across 4 processes |
 
 ## Client `options.txt` persistence
