@@ -31,10 +31,7 @@ final class ClientstepGuiInputs {
     int gx = left + target.xDisplayPosition + 8;
     int gy = top + target.yDisplayPosition + 8;
     if (!doClick) {
-      guiMouseX = gx;
-      guiMouseY = gy;
-      pointerX = gx;
-      pointerY = screen.height - 1 - gy;
+      aim(gx, gy);
       return gx + "," + gy;
     }
     return click(gx, gy, button);
@@ -67,16 +64,33 @@ final class ClientstepGuiInputs {
 
   String click(int gx, int gy, int button) {
     ClientstepScript.require(mc.currentScreen != null, "GUI click without a screen");
-    GuiScreen screen = mc.currentScreen;
-    ClientstepScript.require(screen.width == mc.displayWidth && screen.height == mc.displayHeight,
-        "GUI scale must be 1");
-    guiMouseX = gx;
-    guiMouseY = gy;
-    pointerX = gx;
-    pointerY = screen.height - 1 - gy;
+    aim(gx, gy);
     Mouse.worldlinePush(button, true, 0, pointerX, pointerY);
     Mouse.worldlinePush(button, false, 0, pointerX, pointerY);
     return gx + "," + gy;
+  }
+
+  /**
+   * GuiScreen.handleMouseInput inverted: GUI coordinates to LWJGL event coordinates. Vanilla maps
+   * an event at (ex, ey) to (ex * width / displayWidth, height - ey * height / displayHeight - 1)
+   * in integer arithmetic; the pointer is the smallest window pixel that maps to (gx, gy).
+   */
+  private void aim(int gx, int gy) {
+    GuiScreen screen = mc.currentScreen;
+    guiMouseX = gx;
+    guiMouseY = gy;
+    pointerX = pixel(gx, screen.width, mc.displayWidth);
+    pointerY = pixel(screen.height - 1 - gy, screen.height, mc.displayHeight);
+  }
+
+  /** The smallest window coordinate e in [0, window) with e * gui / window == scaled. */
+  private static int pixel(int scaled, int gui, int window) {
+    for (int e = 0; e < window; e++) {
+      if (e * gui / window == scaled) {
+        return e;
+      }
+    }
+    throw new IllegalStateException("GUI coordinate " + scaled + " is outside the " + gui + "-wide screen");
   }
 
   String respawn() {
