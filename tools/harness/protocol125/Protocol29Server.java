@@ -1,0 +1,206 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Manages a single untouched official Minecraft 1.2.5 dedicated-server JVM in an isolated temp
+ * directory on an ephemeral loopback port. Never runs more than one server process at once.
+ */
+final class Protocol29Server implements AutoCloseable {
+  static final String SEED = "125290040";
+  static final String MOTD = "Worldline Protocol 29 Smoke";
+  static final int MAX_PLAYERS = 8;
+
+  private final Path runDir;
+  private final int port;
+  private final List<String> logLines = Collections.synchronizedList(new ArrayList<String>());
+  private Process process;
+  private Writer console;
+
+  private Protocol29Server(Path runDir, int port) {
+    this.runDir = runDir;
+    this.port = port;
+  }
+
+  static Protocol29Server start(Path baseWorkDir, String tag, Path serverJar, String levelType,
+      int gameMode, String[] ops) throws Exception {
+    return start(baseWorkDir, tag, serverJar, levelType, gameMode, false, ops);
+  }
+
+  static Protocol29Server start(Path baseWorkDir, String tag, Path serverJar, String levelType,
+      int gameMode, boolean spawnAnimals, String[] ops) throws Exception {
+    int port = findFreePort();
+    Path runDir = Files.createTempDirectory(baseWorkDir, "srv-" + tag + "-");
+    Protocol29Server srv = new Protocol29Server(runDir, port);
+    srv.writeConfig(levelType, gameMode, spawnAnimals, ops);
+    srv.launch(serverJar);
+    return srv;
+  }
+
+  int port() {
+    return port;
+  }
+
+  void command(String line) throws IOException {
+    synchronized (this) {
+      console.write(line);
+      console.write('\n');
+      console.flush();
+    }
+  }
+
+  int logCount() {
+    synchronized (logLines) {
+      return logLines.size();
+    }
+  }
+
+  String awaitLogSince(int fromIndex, String needle, int timeoutSeconds) throws Exception {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds);
+    while (System.nanoTime() < deadline) {
+      synchronized (logLines) {
+        for (int i = fromIndex; i < logLines.size(); i++) {
+          String line = logLines.get(i);
+          if (line.contains(needle)) {
+            return line;
+          }
+        }
+      }
+      if (!process.isAlive()) {
+        throw new IllegalStateException(
+            "official 1.2.5 server exited early (" + process.exitValue() + ")\n" + tail());
+      }
+      BoundedSleep.millis(15L);
+    }
+    throw new IllegalStateException(
+        "server log did not emit '" + needle + "' in " + timeoutSeconds + "s\n" + tail());
+  }
+
+  String tail() {
+    synchronized (logLines) {
+      int start = Math.max(0, logLines.size() - 30);
+      StringBuilder sb = new StringBuilder();
+      for (int i = start; i < logLines.size(); i++) {
+        sb.append(logLines.get(i)).append('\n');
+      }
+      return sb.toString();
+    }
+  }
+
+  private void writeConfig(String levelType, int gameMode, boolean spawnAnimals, String[] ops)
+      throws IOException {
+    StringBuilder props = new StringBuilder();
+    props.append("level-name=world\n")
+        .append("level-seed=").append(SEED).append('\n')
+        .append("level-type=").append(levelType).append('\n')
+        .append("server-ip=127.0.0.1\n")
+        .append("server-port=").append(port).append('\n')
+        .append("online-mode=false\n")
+        .append("view-distance=3\n")
+        .append("allow-nether=false\n")
+        .append("spawn-monsters=false\n")
+        .append("spawn-animals=").append(spawnAnimals).append('\n')
+        .append("spawn-npcs=false\n")
+        .append("generate-structures=false\n")
+        .append("pvp=true\n")
+        .append("allow-flight=true\n")
+        .append("gamemode=").append(gameMode).append('\n')
+        .append("difficulty=1\n")
+        .append("max-players=").append(MAX_PLAYERS).append('\n')
+        .append("white-list=false\n")
+        .append("motd=").append(MOTD).append('\n');
+    Files.write(runDir.resolve("server.properties"),
+        props.toString().getBytes(StandardCharsets.UTF_8));
+    StringBuilder opBuf = new StringBuilder();
+    for (String op : ops) {
+      opBuf.append(op).append('\n');
+    }
+    Files.write(runDir.resolve("ops.txt"), opBuf.toString().getBytes(StandardCharsets.UTF_8));
+  }
+
+  private void launch(Path serverJar) throws Exception {
+    List<String> cmd = new ArrayList<String>();
+    cmd.add(javaBin());
+    cmd.add("-Djava.awt.headless=true");
+    cmd.add("-XX:+UnlockExperimentalVMOptions");
+    cmd.add("-XX:hashCode=2");
+    cmd.add("-Xms64m");
+    cmd.add("-Xmx1g");
+    cmd.add("-jar");
+    cmd.add(serverJar.toString());
+    cmd.add("nogui");
+    ProcessBuilder pb = new ProcessBuilder(cmd)
+        .directory(runDir.toFile())
+        .redirectErrorStream(true);
+    pb.environment().remove("DISPLAY");
+    pb.environment().remove("WAYLAND_DISPLAY");
+    pb.environment().remove("XAUTHORITY");
+    process = pb.start();
+    console = new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8);
+    Thread pump = new Thread(this::pumpOutput, "p29-server-log");
+    pump.setDaemon(true);
+    pump.start();
+    awaitLogSince(0, "Done (", 60);
+  }
+
+  private void pumpOutput() {
+    try (BufferedReader br = new BufferedReader(
+        new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+      String line;
+      while ((line = br.readLine()) != null) {
+        logLines.add(line);
+      }
+    } catch (IOException ignored) {
+    }
+  }
+
+  @Override
+  public void close() {
+    if (process != null) {
+      try {
+        if (process.isAlive()) {
+          command("stop");
+          process.waitFor(20, TimeUnit.SECONDS);
+        }
+      } catch (Exception ignored) {
+      } finally {
+        if (process.isAlive()) {
+          process.destroyForcibly();
+          try {
+            process.waitFor(5, TimeUnit.SECONDS);
+          } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+          }
+        }
+      }
+    }
+    try {
+      Protocol29Digest.deleteTree(runDir);
+    } catch (IOException ignored) {
+    }
+  }
+
+  private static int findFreePort() throws IOException {
+    try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+      return socket.getLocalPort();
+    }
+  }
+
+  private static String javaBin() {
+    boolean win = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+    return Paths.get(System.getProperty("java.home"), "bin", "java" + (win ? ".exe" : "")).toString();
+  }
+}
