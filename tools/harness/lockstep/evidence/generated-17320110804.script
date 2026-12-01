@@ -17,522 +17,522 @@ spawn -118 64 -22
 time 5800
 rain 198 0
 thunder 105 0
-ticks 400
+ticks 607
 digest-every 50
-@ 2 login 1 alice 1
-@ 2 use -11 ~-1 12 1 42 4 4
-@ 3 login 2 bob 0
-@ 5 pitem 1 0 0 0 278 1 0
-@ 5 pitem 1 0 0 0 277 1 0
-@ 5 break -2 ~-2 -3
-@ 5 set 11 ~-1 5 61 3
-@ 6 pitem 1 0 0 0 279 1 0
-@ 6 pitem 1 0 0 0 276 1 0
-@ 6 pitem 2 0 0 0 278 1 0
-@ 6 pitem 2 0 0 0 277 1 0
-@ 7 pitem 1 0 0 0 259 1 0
-@ 7 pitem 1 0 0 0 351 64 15
-@ 7 pitem 2 0 0 0 279 1 0
-@ 7 pitem 2 0 0 0 276 1 0
-@ 8 pitem 1 0 0 0 3 64 0
-@ 8 pitem 1 0 0 0 4 64 0
-@ 8 pitem 2 0 0 0 259 1 0
-@ 8 pitem 2 0 0 0 351 64 15
-@ 8 set -10 ~1 5 58 0
-@ 9 pitem 1 0 0 0 290 1 0
-@ 9 pitem 1 0 0 0 295 64 0
-@ 9 pitem 2 0 0 0 3 64 0
-@ 9 pitem 2 0 0 0 4 64 0
-@ 10 pitem 1 0 0 0 5 64 0
-@ 10 pitem 1 0 0 0 17 64 0
-@ 10 pitem 2 0 0 0 290 1 0
-@ 10 pitem 2 0 0 0 295 64 0
-@ 10 set 3 ~0 -4 84 0
-@ 10 fluid 1 ~1 2 water
-@ 11 pitem 1 0 0 0 331 64 0
-@ 11 pitem 1 0 0 0 69 64 0
-@ 11 pitem 2 0 0 0 5 64 0
-@ 11 pitem 2 0 0 0 17 64 0
-@ 11 spawn -5 35 12 Squid 185 dim=-1
-@ 12 pitem 1 0 0 0 76 64 0
-@ 12 pitem 1 0 0 0 356 64 0
-@ 12 pitem 2 0 0 0 331 64 0
-@ 12 pitem 2 0 0 0 69 64 0
-@ 13 pitem 1 0 0 0 33 64 0
-@ 13 pitem 1 0 0 0 29 64 0
-@ 13 pitem 2 0 0 0 76 64 0
-@ 13 pitem 2 0 0 0 356 64 0
-@ 13 set -5 64 -7 44 0 dim=-1
-@ 14 pitem 1 0 0 0 46 64 0
-@ 14 pitem 1 0 0 0 326 1 0
-@ 14 pitem 2 0 0 0 33 64 0
-@ 14 pitem 2 0 0 0 29 64 0
-@ 15 pitem 1 0 0 0 327 1 0
-@ 15 pitem 1 0 0 0 325 1 0
-@ 15 pitem 2 0 0 0 46 64 0
-@ 15 pitem 2 0 0 0 326 1 0
-@ 15 set 0 59 -9 96 3 dim=-1
-@ 16 pitem 1 0 0 0 324 1 0
-@ 16 pitem 1 0 0 0 323 1 0
-@ 16 pitem 2 0 0 0 327 1 0
-@ 16 pitem 2 0 0 0 325 1 0
-@ 17 pitem 1 0 0 0 355 1 0
-@ 17 pitem 1 0 0 0 328 1 0
-@ 17 pitem 2 0 0 0 324 1 0
-@ 17 pitem 2 0 0 0 323 1 0
-@ 17 use -1 ~-1 5 1 85 4 4
-@ 18 pitem 1 0 0 0 66 64 0
-@ 18 pitem 1 0 0 0 333 1 0
-@ 18 pitem 2 0 0 0 355 1 0
-@ 18 pitem 2 0 0 0 328 1 0
-@ 19 pitem 1 0 0 0 261 1 0
-@ 19 pitem 1 0 0 0 262 64 0
-@ 19 pitem 2 0 0 0 66 64 0
-@ 19 pitem 2 0 0 0 333 1 0
-@ 20 pitem 1 0 0 0 332 16 0
-@ 20 pitem 1 0 0 0 344 16 0
-@ 20 pitem 2 0 0 0 261 1 0
-@ 20 pitem 2 0 0 0 262 64 0
-@ 21 pitem 1 0 0 0 346 1 0
-@ 21 pitem 1 0 0 0 297 1 0
-@ 21 pitem 2 0 0 0 332 16 0
-@ 21 pitem 2 0 0 0 344 16 0
-@ 22 pitem 1 0 0 0 359 1 0
-@ 22 pitem 1 0 0 0 352 64 0
-@ 22 pitem 2 0 0 0 346 1 0
-@ 22 pitem 2 0 0 0 297 1 0
-@ 22 spawn 9 ~-2 7 Mob 93
-@ 23 pitem 2 0 0 0 359 1 0
-@ 23 pitem 2 0 0 0 352 64 0
-@ 25 respawn 1
-@ 25 respawn 2
-@ 34 spawn 9 ~-2 -6 Sheep 221
-@ 34 set 1 ~-2 8 24 0
-@ 36 set -12 ~-2 9 94 11
-@ 37 slot 1 3
-@ 38 movelook 2 -0.2 0 0.0 90 9 1
-@ 39 move 2 -0.2 0 0.0 1
-@ 40 move 2 -0.2 0 0.0 1
-@ 41 swing 1
-@ 41 attack 1 any
-@ 41 move 2 -0.2 0 0.0 1
-@ 41 set 9 56 7 0 0 dim=-1
-@ 42 move 2 -0.2 0 0.0 1
-@ 42 item -5 ~-2 9 74 8 0
-@ 43 move 2 -0.2 0 0.0 1
-@ 43 click 1 28 0 0
-@ 44 move 2 -0.2 0 0.0 1
-@ 44 click 1 44 0 0
-@ 44 fluid 0 ~-1 -6 water
-@ 45 move 2 -0.2 0 0.0 1
-@ 45 click 1 28 0 0
-@ 45 spawn 0 ~-2 8 Sheep 196
-@ 46 move 2 -0.2 0 0.0 1
-@ 46 slot 1 8
-@ 47 move 2 -0.2 0 0.0 1
-@ 47 look 1 349 -11 1
-@ 47 set -11 ~-1 -1 77 4
-@ 48 move 2 -0.2 0 0.0 1
-@ 48 use-air 1
-@ 49 move 2 -0.2 0 0.0 1
-@ 50 move 2 0 0.42 0 0
-@ 50 fluid -6 ~0 -5 water
-@ 50 set -12 ~0 5 67 2
+@ 4 login 1 alice 1
+@ 4 use -11 ~-1 12 1 42 4 4
+@ 7 login 2 bob 0
+@ 11 pitem 1 0 0 0 278 1 0
+@ 11 pitem 1 0 0 0 277 1 0
+@ 11 break -2 ~-2 -3
+@ 11 set 11 ~-1 5 61 3
+@ 13 pitem 1 0 0 0 279 1 0
+@ 13 pitem 1 0 0 0 276 1 0
+@ 13 pitem 2 0 0 0 278 1 0
+@ 13 pitem 2 0 0 0 277 1 0
+@ 15 pitem 1 0 0 0 259 1 0
+@ 15 pitem 1 0 0 0 351 64 15
+@ 15 pitem 2 0 0 0 279 1 0
+@ 15 pitem 2 0 0 0 276 1 0
+@ 17 pitem 1 0 0 0 3 64 0
+@ 17 pitem 1 0 0 0 4 64 0
+@ 17 pitem 2 0 0 0 259 1 0
+@ 17 pitem 2 0 0 0 351 64 15
+@ 17 set -10 ~1 5 58 0
+@ 19 pitem 1 0 0 0 290 1 0
+@ 19 pitem 1 0 0 0 295 64 0
+@ 19 pitem 2 0 0 0 3 64 0
+@ 19 pitem 2 0 0 0 4 64 0
+@ 21 pitem 1 0 0 0 5 64 0
+@ 21 pitem 1 0 0 0 17 64 0
+@ 21 pitem 2 0 0 0 290 1 0
+@ 21 pitem 2 0 0 0 295 64 0
+@ 21 set 3 ~0 -4 84 0
+@ 21 fluid 1 ~1 2 water
+@ 23 pitem 1 0 0 0 331 64 0
+@ 23 pitem 1 0 0 0 69 64 0
+@ 23 pitem 2 0 0 0 5 64 0
+@ 23 pitem 2 0 0 0 17 64 0
+@ 23 spawn -5 35 12 Squid 185 dim=-1
+@ 25 pitem 1 0 0 0 76 64 0
+@ 25 pitem 1 0 0 0 356 64 0
+@ 25 pitem 2 0 0 0 331 64 0
+@ 25 pitem 2 0 0 0 69 64 0
+@ 27 pitem 1 0 0 0 33 64 0
+@ 27 pitem 1 0 0 0 29 64 0
+@ 27 pitem 2 0 0 0 76 64 0
+@ 27 pitem 2 0 0 0 356 64 0
+@ 27 set -5 64 -7 44 0 dim=-1
+@ 29 pitem 1 0 0 0 46 64 0
+@ 29 pitem 1 0 0 0 326 1 0
+@ 29 pitem 2 0 0 0 33 64 0
+@ 29 pitem 2 0 0 0 29 64 0
+@ 31 pitem 1 0 0 0 327 1 0
+@ 31 pitem 1 0 0 0 325 1 0
+@ 31 pitem 2 0 0 0 46 64 0
+@ 31 pitem 2 0 0 0 326 1 0
+@ 31 set 0 59 -9 96 3 dim=-1
+@ 33 pitem 1 0 0 0 324 1 0
+@ 33 pitem 1 0 0 0 323 1 0
+@ 33 pitem 2 0 0 0 327 1 0
+@ 33 pitem 2 0 0 0 325 1 0
+@ 35 pitem 1 0 0 0 355 1 0
+@ 35 pitem 1 0 0 0 328 1 0
+@ 35 pitem 2 0 0 0 324 1 0
+@ 35 pitem 2 0 0 0 323 1 0
+@ 35 use -1 ~-1 5 1 85 4 4
+@ 37 pitem 1 0 0 0 66 64 0
+@ 37 pitem 1 0 0 0 333 1 0
+@ 37 pitem 2 0 0 0 355 1 0
+@ 37 pitem 2 0 0 0 328 1 0
+@ 39 pitem 1 0 0 0 261 1 0
+@ 39 pitem 1 0 0 0 262 64 0
+@ 39 pitem 2 0 0 0 66 64 0
+@ 39 pitem 2 0 0 0 333 1 0
+@ 41 pitem 1 0 0 0 332 16 0
+@ 41 pitem 1 0 0 0 344 16 0
+@ 41 pitem 2 0 0 0 261 1 0
+@ 41 pitem 2 0 0 0 262 64 0
+@ 43 pitem 1 0 0 0 346 1 0
+@ 43 pitem 1 0 0 0 297 1 0
+@ 43 pitem 2 0 0 0 332 16 0
+@ 43 pitem 2 0 0 0 344 16 0
+@ 45 pitem 1 0 0 0 359 1 0
+@ 45 pitem 1 0 0 0 352 64 0
+@ 45 pitem 2 0 0 0 346 1 0
+@ 45 pitem 2 0 0 0 297 1 0
+@ 45 spawn 9 ~-2 7 Mob 93
+@ 47 pitem 2 0 0 0 359 1 0
+@ 47 pitem 2 0 0 0 352 64 0
 @ 50 respawn 1
 @ 50 respawn 2
-@ 51 move 2 -0.2 0 0.0 1
-@ 51 use-air 1
-@ 51 set -6 67 1 55 11 dim=-1
-@ 52 movelook 2 -0.2 0 0.0 90 51 1
-@ 52 set 0 ~-2 1 4 0
-@ 53 move 2 -0.2 0 0.0 1
-@ 53 ignite -9 ~0 -5 4
-@ 54 move 2 -0.2 0 0.0 1
-@ 55 move 2 -0.2 0 0.0 1
-@ 55 use -11 ~-2 9 0 72 4 13
-@ 55 click 1 28 0 0
-@ 56 move 2 -0.2 0 0.0 1
-@ 56 click 1 44 0 0
-@ 57 move 2 -0.2 0 0.0 1
-@ 57 click 1 28 0 0
-@ 58 move 2 0 0.42 0 0
-@ 58 slot 1 8
-@ 58 ignite 12 ~0 -8 4
-@ 59 move 2 -0.2 0 0.0 1
-@ 59 pset 1 2 -1 -1 2 0
-@ 60 move 2 -0.2 0 0.0 1
-@ 60 place 1 2 -1 -1 1
-@ 60 item -9 ~-2 -8 281 5 2
-@ 61 click 1 9 0 0
-@ 61 set -2 38 -4 17 0 dim=-1
-@ 62 click 1 44 0 0
-@ 63 click 1 9 0 0
-@ 63 movelook 2 -0.2 0 0.0 90 27 1
-@ 64 slot 1 8
-@ 64 move 2 -0.2 0 0.0 1
-@ 65 place 1 2 -1 -1 1
-@ 65 move 2 -0.2 0 0.0 1
-@ 65 set -9 ~1 1 93 4
-@ 66 slot 1 5
-@ 66 move 2 -0.2 0 0.0 1
-@ 66 set -5 34 6 86 0 dim=-1
-@ 67 place 1 2 0 -1 1
+@ 60 spawn 9 ~-2 -6 Sheep 221
+@ 60 set 1 ~-2 8 24 0
+@ 62 set -12 ~-2 9 94 11
+@ 63 slot 1 3
+@ 65 movelook 2 -0.2 0 0.0 90 9 1
 @ 67 move 2 -0.2 0 0.0 1
-@ 67 spawn -3 ~-1 5 Giant 122
-@ 68 move 2 -0.2 0 0.0 1
 @ 69 move 2 -0.2 0 0.0 1
-@ 70 move 2 -0.2 0 0.0 1
-@ 71 pset 1 3 -1 -1 60 0
+@ 71 swing 1
+@ 71 attack 1 any
 @ 71 move 2 -0.2 0 0.0 1
-@ 71 set -6 ~0 2 63 13
-@ 72 pset 1 3 0 -1 59 0
-@ 72 move 2 0 0.42 0 0
-@ 73 place 1 3 0 -1 1
+@ 71 set 9 56 7 0 0 dim=-1
 @ 73 move 2 -0.2 0 0.0 1
-@ 74 move 2 -0.2 0 0.0 1
+@ 73 item -5 ~-2 9 74 8 0
 @ 75 move 2 -0.2 0 0.0 1
-@ 75 respawn 1
-@ 75 respawn 2
-@ 76 move 2 0 0.42 0 0
+@ 75 click 1 28 0 0
 @ 77 move 2 -0.2 0 0.0 1
-@ 78 move 2 -0.2 0 0.0 1
-@ 78 pset 1 0 -1 0 49 0
-@ 78 pset 1 0 -1 1 49 0
-@ 78 pset 1 0 3 0 49 0
-@ 78 pset 1 0 3 1 49 0
-@ 78 pset 1 0 0 -1 49 0
-@ 78 pset 1 0 1 -1 49 0
-@ 78 pset 1 0 2 -1 49 0
-@ 78 pset 1 0 0 2 49 0
-@ 78 pset 1 0 1 2 49 0
-@ 78 pset 1 0 2 2 49 0
-@ 78 pset 1 0 0 1 0 0
-@ 78 pset 1 0 1 1 0 0
-@ 78 pset 1 0 2 1 0 0
-@ 78 pset 1 0 1 0 0 0
-@ 78 pset 1 0 2 0 0 0
-@ 79 item -5 46 -8 353 3 0 dim=-1
-@ 80 pset 1 0 0 0 51 0
-@ 80 slot 2 5
-@ 81 pspawn 2 1 0 1 Sheep 168
-@ 83 interact 2 Sheep
-@ 83 set 6 ~1 -2 95 0
-@ 86 interact 2 Sheep
-@ 87 break 7 ~-2 -10
-@ 88 set -3 ~-2 -3 89 0
-@ 89 interact 2 Sheep
-@ 94 set 7 ~0 -5 4 0
-@ 94 item -11 ~0 5 51 3 3
-@ 95 fluid 8 ~1 4 lava
-@ 97 set 8 ~1 6 11 6
-@ 97 item 12 30 8 48 4 0 dim=-1
-@ 99 set -11 ~-1 -4 77 12
-@ 100 respawn 1
-@ 100 respawn 2
-@ 101 set -5 ~0 -10 41 0
-@ 102 set 8 ~-2 -10 59 1
-@ 104 item -5 ~0 9 66 1 0
-@ 107 set 9 ~-1 7 28 1
-@ 108 item 3 ~1 -9 340 5 0
-@ 108 click 2 22 1 0
-@ 109 click 2 24 1 0
-@ 109 set 7 ~-2 -3 96 0
-@ 110 click 2 21 1 0 0 bad
-@ 111 close 2
-@ 111 set 5 ~0 -3 91 1
-@ 113 set 11 ~-1 11 30 0
-@ 114 set 7 62 12 17 2 dim=-1
-@ 114 slot 2 3
-@ 115 pspawn 2 1 0 1 Slime 280
-@ 117 interact 2 Slime
-@ 117 break 5 ~-2 0
-@ 118 set -8 93 -3 0 0 dim=-1
-@ 119 spawn -10 31 10 Mob 324 dim=-1
-@ 122 set 4 ~-2 7 18 3
-@ 123 set 7 ~1 9 34 8
-@ 125 respawn 1
-@ 125 respawn 2
-@ 126 set 3 ~1 5 73 0
-@ 128 spawn -8 ~0 -11 Snowball 56
-@ 129 set -10 ~-2 1 51 9
-@ 129 set -12 ~1 7 25 0
-@ 130 set 3 ~1 2 46 0
-@ 132 break 7 ~-2 -2
-@ 133 fluid 11 ~-1 -4 lava
-@ 134 set -5 ~-1 -4 70 1
-@ 136 ignite 3 ~0 7 4
-@ 140 fluid 0 ~-1 12 lava
-@ 141 set 7 ~0 7 63 13
-@ 143 slot 2 3
-@ 144 pspawn 2 3 0 -1 PigZombie 153
-@ 144 set -7 ~-1 8 67 3
-@ 145 fluid 9 ~0 12 lava
-@ 146 set 4 ~-2 10 5 0
-@ 149 item -8 59 -7 291 6 3 dim=-1
-@ 150 set 8 86 -9 31 1 dim=-1
-@ 150 respawn 1
-@ 150 respawn 2
-@ 153 swing 2
-@ 153 attack 2 PigZombie
-@ 155 set -6 43 -11 45 0 dim=-1
-@ 155 fluid -1 ~1 -5 lava
-@ 156 set 6 ~-2 7 51 8
-@ 158 set -6 ~1 4 62 3
-@ 159 fluid 5 ~-1 -3 water
-@ 161 swing 2
-@ 161 attack 2 PigZombie
-@ 161 fluid 2 ~-2 -5 water
-@ 164 click 2 28 0 0
-@ 165 click 2 44 0 0
-@ 166 click 2 28 0 0
-@ 167 slot 2 8
-@ 168 look 2 178 -49 1
-@ 169 use-air 2
-@ 170 fluid -10 ~1 4 lava
-@ 172 spawn 0 ~1 -10 Ghast 219
-@ 174 use-air 2
-@ 174 movelook 1 0.0 0 -0.2 180 55 1
-@ 175 move 1 0.0 0 -0.2 1
-@ 175 item -10 51 -8 303 4 2 dim=-1
-@ 175 respawn 1
-@ 175 respawn 2
-@ 176 move 1 0.0 0 -0.2 1
-@ 177 move 1 0.0 0 -0.2 1
-@ 178 move 1 0.0 0 -0.2 1
-@ 179 use-air 2
-@ 179 move 1 0.0 0 -0.2 1
-@ 179 ignite -7 ~-1 -7 0
-@ 180 move 1 0.0 0 -0.2 1
-@ 183 slot 1 1
-@ 184 swing 1
-@ 184 dig-start 1 2 0 -1 4
-@ 184 fluid -3 ~1 3 water
-@ 185 set 5 ~-1 11 89 0
-@ 185 slot 2 3
-@ 186 swing 2
-@ 186 dig-start 2 1 0 -1 2
-@ 190 use -2 ~0 -10 5 32 1 15
-@ 192 set -7 ~-1 8 64 13
-@ 195 fluid -7 ~-1 -12 lava
-@ 197 use 4 ~1 11 3 272 1 13
-@ 197 set -5 ~0 -10 95 0
-@ 199 swing 2
-@ 199 dig-start 2 2 1 -2 1
-@ 200 respawn 1
-@ 200 respawn 2
-@ 201 spawn -3 44 11 Zombie 277 dim=-1
-@ 206 spawn -1 77 4 Monster 263 dim=-1
-@ 210 swing 1
-@ 210 dig-start 1 2 -1 0 5
-@ 212 break -4 ~1 3
-@ 214 set 0 ~1 -1 68 5
-@ 217 ignite 10 ~1 -7 4
-@ 219 swing 2
-@ 219 dig-start 2 -1 -1 2 3
-@ 220 set -8 ~1 3 84 0
-@ 223 fluid -4 ~0 5 water
-@ 225 spawn -11 ~-1 -5 Slime 96
-@ 225 respawn 1
-@ 225 respawn 2
-@ 226 set 3 ~-2 5 72 1
-@ 228 spawn 12 ~-2 -6 PrimedTnt 209
-@ 231 set 4 ~0 -9 51 8
-@ 233 item -12 85 -7 266 7 1 dim=-1
-@ 235 set -8 ~-1 5 24 0
-@ 240 spawn -6 ~-2 6 Squid 125
-@ 241 set 10 ~1 5 54 3
-@ 241 pset 1 0 -1 2 1 0
-@ 241 pset 1 0 0 2 69 5
-@ 241 pset 1 1 -1 2 1 0
-@ 241 pset 1 1 0 2 76 5
-@ 241 pset 1 2 -1 2 1 0
-@ 241 pset 1 2 0 2 55 0
-@ 241 pset 1 3 -1 2 1 0
-@ 241 pset 1 3 0 2 13 0
-@ 241 pset 1 4 -1 2 1 0
-@ 241 pset 1 4 0 2 25 0
-@ 241 pset 1 5 -1 2 1 0
-@ 241 pset 1 5 0 2 25 0
-@ 242 set -6 ~-2 2 91 0
-@ 243 place 1 0 0 2 1
-@ 245 set -8 ~-2 -8 51 13
-@ 248 place 1 0 0 2 1
-@ 249 set 12 58 11 71 10 dim=-1
-@ 250 spawn -4 ~-1 -7 Zombie 217
-@ 250 respawn 1
-@ 250 respawn 2
-@ 251 chat 2 /tp bob alice
-@ 255 set 9 ~-2 6 30 0
-@ 255 click 2 30 0 0
+@ 77 click 1 44 0 0
+@ 77 fluid 0 ~-1 -6 water
+@ 79 move 2 -0.2 0 0.0 1
+@ 79 click 1 28 0 0
+@ 79 spawn 0 ~-2 8 Sheep 196
+@ 81 move 2 -0.2 0 0.0 1
+@ 81 slot 1 8
+@ 83 move 2 -0.2 0 0.0 1
+@ 83 look 1 349 -11 1
+@ 83 set -11 ~-1 -1 77 4
+@ 85 move 2 -0.2 0 0.0 1
+@ 85 use-air 1
+@ 87 move 2 -0.2 0 0.0 1
+@ 89 move 2 0 0.42 0 0
+@ 89 fluid -6 ~0 -5 water
+@ 89 set -12 ~0 5 67 2
+@ 89 respawn 1
+@ 89 respawn 2
+@ 91 move 2 -0.2 0 0.0 1
+@ 91 use-air 1
+@ 91 set -6 67 1 55 11 dim=-1
+@ 93 movelook 2 -0.2 0 0.0 90 51 1
+@ 93 set 0 ~-2 1 4 0
+@ 95 move 2 -0.2 0 0.0 1
+@ 95 ignite -9 ~0 -5 4
+@ 97 move 2 -0.2 0 0.0 1
+@ 99 move 2 -0.2 0 0.0 1
+@ 99 use -11 ~-2 9 0 72 4 13
+@ 99 click 1 28 0 0
+@ 101 move 2 -0.2 0 0.0 1
+@ 101 click 1 44 0 0
+@ 103 move 2 -0.2 0 0.0 1
+@ 103 click 1 28 0 0
+@ 105 move 2 0 0.42 0 0
+@ 105 slot 1 8
+@ 105 ignite 12 ~0 -8 4
+@ 107 move 2 -0.2 0 0.0 1
+@ 107 pset 1 2 -1 -1 2 0
+@ 109 move 2 -0.2 0 0.0 1
+@ 109 place 1 2 -1 -1 1
+@ 109 item -9 ~-2 -8 281 5 2
+@ 111 click 1 9 0 0
+@ 111 set -2 38 -4 17 0 dim=-1
+@ 113 click 1 44 0 0
+@ 115 click 1 9 0 0
+@ 115 movelook 2 -0.2 0 0.0 90 27 1
+@ 117 slot 1 8
+@ 117 move 2 -0.2 0 0.0 1
+@ 119 place 1 2 -1 -1 1
+@ 119 move 2 -0.2 0 0.0 1
+@ 119 set -9 ~1 1 93 4
+@ 121 slot 1 5
+@ 121 move 2 -0.2 0 0.0 1
+@ 121 set -5 34 6 86 0 dim=-1
+@ 123 place 1 2 0 -1 1
+@ 123 move 2 -0.2 0 0.0 1
+@ 123 spawn -3 ~-1 5 Giant 122
+@ 125 move 2 -0.2 0 0.0 1
+@ 127 move 2 -0.2 0 0.0 1
+@ 129 move 2 -0.2 0 0.0 1
+@ 131 pset 1 3 -1 -1 60 0
+@ 131 move 2 -0.2 0 0.0 1
+@ 131 set -6 ~0 2 63 13
+@ 133 pset 1 3 0 -1 59 0
+@ 133 move 2 0 0.42 0 0
+@ 135 place 1 3 0 -1 1
+@ 135 move 2 -0.2 0 0.0 1
+@ 137 move 2 -0.2 0 0.0 1
+@ 139 move 2 -0.2 0 0.0 1
+@ 139 respawn 1
+@ 139 respawn 2
+@ 141 move 2 0 0.42 0 0
+@ 143 move 2 -0.2 0 0.0 1
+@ 145 move 2 -0.2 0 0.0 1
+@ 145 pset 1 0 -1 0 49 0
+@ 145 pset 1 0 -1 1 49 0
+@ 145 pset 1 0 3 0 49 0
+@ 145 pset 1 0 3 1 49 0
+@ 145 pset 1 0 0 -1 49 0
+@ 145 pset 1 0 1 -1 49 0
+@ 145 pset 1 0 2 -1 49 0
+@ 145 pset 1 0 0 2 49 0
+@ 145 pset 1 0 1 2 49 0
+@ 145 pset 1 0 2 2 49 0
+@ 145 pset 1 0 0 1 0 0
+@ 145 pset 1 0 1 1 0 0
+@ 145 pset 1 0 2 1 0 0
+@ 145 pset 1 0 1 0 0 0
+@ 145 pset 1 0 2 0 0 0
+@ 147 item -5 46 -8 353 3 0 dim=-1
+@ 148 pset 1 0 0 0 51 0
+@ 148 slot 2 5
+@ 150 pspawn 2 1 0 1 Sheep 168
+@ 153 interact 2 Sheep
+@ 153 set 6 ~1 -2 95 0
+@ 157 interact 2 Sheep
+@ 159 break 7 ~-2 -10
+@ 161 set -3 ~-2 -3 89 0
+@ 162 interact 2 Sheep
+@ 168 set 7 ~0 -5 4 0
+@ 168 item -11 ~0 5 51 3 3
+@ 169 fluid 8 ~1 4 lava
+@ 171 set 8 ~1 6 11 6
+@ 171 item 12 30 8 48 4 0 dim=-1
+@ 173 set -11 ~-1 -4 77 12
+@ 174 respawn 1
+@ 174 respawn 2
+@ 176 set -5 ~0 -10 41 0
+@ 177 set 8 ~-2 -10 59 1
+@ 179 item -5 ~0 9 66 1 0
+@ 182 set 9 ~-1 7 28 1
+@ 183 item 3 ~1 -9 340 5 0
+@ 183 click 2 22 1 0
+@ 185 click 2 24 1 0
+@ 185 set 7 ~-2 -3 96 0
+@ 187 click 2 21 1 0 0 bad
+@ 189 close 2
+@ 189 set 5 ~0 -3 91 1
+@ 192 set 11 ~-1 11 30 0
+@ 193 set 7 62 12 17 2 dim=-1
+@ 193 slot 2 3
+@ 195 pspawn 2 1 0 1 Slime 280
+@ 198 interact 2 Slime
+@ 198 break 5 ~-2 0
+@ 200 set -8 93 -3 0 0 dim=-1
+@ 201 spawn -10 31 10 Mob 324 dim=-1
+@ 204 set 4 ~-2 7 18 3
+@ 205 set 7 ~1 9 34 8
+@ 207 respawn 1
+@ 207 respawn 2
+@ 209 set 3 ~1 5 73 0
+@ 211 spawn -8 ~0 -11 Snowball 56
+@ 212 set -10 ~-2 1 51 9
+@ 212 set -12 ~1 7 25 0
+@ 213 set 3 ~1 2 46 0
+@ 215 break 7 ~-2 -2
+@ 217 fluid 11 ~-1 -4 lava
+@ 218 set -5 ~-1 -4 70 1
+@ 220 ignite 3 ~0 7 4
+@ 225 fluid 0 ~-1 12 lava
+@ 226 set 7 ~0 7 63 13
+@ 228 slot 2 3
+@ 230 pspawn 2 3 0 -1 PigZombie 153
+@ 230 set -7 ~-1 8 67 3
+@ 232 fluid 9 ~0 12 lava
+@ 233 set 4 ~-2 10 5 0
+@ 236 item -8 59 -7 291 6 3 dim=-1
+@ 237 set 8 86 -9 31 1 dim=-1
+@ 237 respawn 1
+@ 237 respawn 2
+@ 241 swing 2
+@ 241 attack 2 PigZombie
+@ 244 set -6 43 -11 45 0 dim=-1
+@ 244 fluid -1 ~1 -5 lava
+@ 245 set 6 ~-2 7 51 8
+@ 247 set -6 ~1 4 62 3
+@ 248 fluid 5 ~-1 -3 water
+@ 250 swing 2
+@ 250 attack 2 PigZombie
+@ 250 fluid 2 ~-2 -5 water
+@ 254 click 2 28 0 0
 @ 256 click 2 44 0 0
-@ 257 click 2 30 0 0
-@ 258 slot 2 8
-@ 259 look 2 121 0 1
-@ 259 set -9 ~-2 6 91 3
-@ 259 set -1 ~-1 2 12 0
-@ 260 use-air 2
-@ 261 place 1 0 0 2 1
-@ 262 item -8 ~-1 -4 23 2 2
-@ 264 set 0 ~1 0 38 0
-@ 264 set -12 ~-1 7 81 1
-@ 266 use-air 2
+@ 258 click 2 28 0 0
+@ 260 slot 2 8
+@ 262 look 2 178 -49 1
+@ 264 use-air 2
+@ 266 fluid -10 ~1 4 lava
+@ 268 spawn 0 ~1 -10 Ghast 219
 @ 270 use-air 2
-@ 270 ignite -9 ~-2 -12 2
-@ 271 set -7 ~-1 5 40 0
-@ 272 fluid 7 ~0 -7 water
-@ 274 use -6 ~-1 -6 5 318 4 15
-@ 275 set 12 ~0 3 83 0
-@ 275 respawn 1
-@ 275 respawn 2
-@ 277 place 1 3 0 2 1
-@ 278 set 0 ~-2 -6 58 0
-@ 279 click 2 32 1 0
-@ 281 click 2 39 0 0
-@ 281 set 5 36 2 93 3 dim=-1
-@ 281 logout 1
-@ 282 set -2 ~-2 -9 33 3
-@ 282 break -5 ~1 11
-@ 283 set 4 ~-2 10 41 0
-@ 284 click 2 33 0 0
-@ 285 click 2 44 0 0
-@ 286 click 2 33 0 0
-@ 287 slot 2 8
-@ 288 look 2 200 -57 1
-@ 288 item -8 ~1 -9 65 5 0
-@ 288 set 4 ~1 5 24 0
-@ 289 use-air 2
-@ 292 use-air 2
-@ 296 use-air 2
-@ 297 fluid -8 ~-2 -7 lava
-@ 298 login 3 alice 1
-@ 298 set 10 ~-1 10 10 14
-@ 300 respawn 1
-@ 300 respawn 2
-@ 300 respawn 3
-@ 301 click 2 30 0 0
-@ 302 click 2 44 0 0
-@ 302 fluid 4 76 -6 water dim=-1
-@ 303 click 2 30 0 0
-@ 304 slot 2 8
-@ 304 set 8 ~-2 -11 4 0
-@ 304 click 3 30 1 0
-@ 305 look 2 37 12 1
-@ 306 use-air 2
-@ 306 click 3 41 0 0
-@ 307 click 3 19 0 0
-@ 307 spawn -6 ~-2 -3 Mob 7
-@ 308 click 3 39 1 0
-@ 308 fluid -8 ~0 -10 water
-@ 309 drop 3
-@ 311 use -1 ~1 -2 0 307 1 3
-@ 313 pset 2 1 0 0 81 0
-@ 313 pspawn 2 -2 0 0 Creeper 0
-@ 313 slot 3 7
-@ 314 pspawn 3 1 0 1 Pig 350
-@ 314 ignite -4 ~-1 -3 4
-@ 316 interact 3 Pig
-@ 316 item 3 ~-2 12 77 2 1
-@ 316 set 12 65 -12 25 0 dim=-1
-@ 317 set -2 ~1 10 19 0
-@ 317 break 3 ~1 -1
-@ 318 set -6 88 -7 91 2 dim=-1
-@ 320 set -10 ~-2 6 56 0
-@ 322 set 0 ~-1 -12 18 3
-@ 323 spawn -12 ~1 -5 Boat 328
-@ 325 respawn 1
-@ 325 respawn 2
-@ 325 respawn 3
-@ 326 set -3 ~0 0 35 11
-@ 331 set 11 82 9 40 0 dim=-1
-@ 332 item -4 ~0 5 348 2 3
-@ 333 use -2 ~0 -5 0 331 3 14
-@ 334 steer 3 0.1 0 0 0
-@ 334 set -12 ~1 2 40 0
-@ 336 interact 3 Pig
-@ 336 set 6 98 5 74 0 dim=-1
-@ 340 spawn 9 ~0 8 Creeper 164
-@ 340 move 3 0 0.42 0 0
-@ 341 movelook 3 0.0 0 0.2 0 22 1
-@ 342 move 3 0.0 0 0.2 1
-@ 343 movelook 3 0.0 0 0.2 0 27 1
-@ 343 item 7 ~1 1 10 1 1
-@ 344 move 3 0.0 0 0.2 1
-@ 345 movelook 3 0.0 0 0.2 0 5 1
-@ 346 move 3 0.0 0 0.2 1
-@ 346 spawn -9 ~-2 -10 Sheep 81
-@ 347 move 3 0.0 0 0.2 1
-@ 348 move 3 0.0 0 0.2 1
-@ 349 move 3 0 0.42 0 0
-@ 349 fluid 9 ~-1 -12 lava
-@ 350 move 3 0.0 0 0.2 1
-@ 350 respawn 1
-@ 350 respawn 2
-@ 350 respawn 3
-@ 351 move 3 0.0 0 0.2 1
-@ 352 move 3 0.0 0 0.2 1
-@ 352 use -6 ~-1 8 0 78 3 11
-@ 352 break 7 ~1 -2
-@ 353 set 11 87 6 26 10 dim=-1
-@ 354 spawn 12 ~-1 -10 Boat 345
-@ 355 break 8 ~0 -6
-@ 355 movelook 2 0.0 0 0.2 0 45 1
-@ 355 slot 3 3
-@ 356 move 2 0.0 0 0.2 1
-@ 356 pspawn 3 3 0 0 Spider 272
-@ 357 move 2 0 0.42 0 0
-@ 358 move 2 0.0 0 0.2 1
-@ 358 spawn 2 94 4 Slime 347 dim=-1
-@ 359 set 0 85 2 60 2 dim=-1
-@ 360 slot 2 3
-@ 361 pspawn 2 2 0 -1 Wolf 107
-@ 365 swing 2
-@ 365 attack 2 Wolf
-@ 365 spawn 11 76 -12 Cow 36 dim=-1
-@ 368 swing 3
-@ 368 attack 3 Spider
-@ 368 set -12 92 -8 92 0 dim=-1
-@ 368 spawn 3 ~1 11 Snowball 130
-@ 371 swing 2
-@ 371 attack 2 Wolf
-@ 371 fluid 5 ~0 9 lava
-@ 371 set -10 70 12 32 0 dim=-1
-@ 373 swing 3
-@ 373 attack 3 Spider
-@ 373 fluid 8 ~-1 12 water
-@ 375 respawn 1
-@ 375 respawn 2
-@ 375 respawn 3
-@ 376 drop 3
-@ 377 swing 2
-@ 377 attack 2 Wolf
-@ 377 pitem 3 0 0 0 318 4 0
-@ 377 item 8 ~0 -2 357 4 1
-@ 379 movelook 2 -0.2 0 0.0 90 15 1
-@ 380 move 2 -0.2 0 0.0 1
-@ 381 move 2 -0.2 0 0.0 1
-@ 382 move 2 -0.2 0 0.0 1
-@ 383 movelook 2 -0.2 0 0.0 90 56 1
-@ 384 movelook 2 -0.2 0 0.0 90 54 1
-@ 385 move 2 -0.2 0 0.0 1
-@ 387 slot 2 3
-@ 388 pspawn 2 2 0 0 Slime 239
-@ 389 break 0 ~-1 3
-@ 389 set -9 ~-2 -5 69 4
-@ 390 use-air 3
-@ 391 set -2 ~-1 -5 89 0
-@ 392 set 3 ~-2 -12 21 0
-@ 393 set 5 93 -12 51 14 dim=-1
-@ 394 ignite -11 ~0 -5 3
-@ 394 look 3 180 71 1
-@ 395 swing 2
-@ 395 attack 2 Slime
-@ 395 slot 3 7
-@ 396 place 3 -1 -2 -2 0
-@ 397 swing 2
-@ 397 attack 2 Slime
-@ 398 place 3 1 -2 0 3
-@ 399 spawn -1 54 11 Giant 69 dim=-1
-@ 400 respawn 1
-@ 400 respawn 2
-@ 400 movelook 2 0.0 0 -0.2 180 8 1
-@ 400 respawn 3
+@ 270 movelook 1 0.0 0 -0.2 180 55 1
+@ 272 move 1 0.0 0 -0.2 1
+@ 272 item -10 51 -8 303 4 2 dim=-1
+@ 272 respawn 1
+@ 272 respawn 2
+@ 274 move 1 0.0 0 -0.2 1
+@ 276 move 1 0.0 0 -0.2 1
+@ 278 move 1 0.0 0 -0.2 1
+@ 280 use-air 2
+@ 280 move 1 0.0 0 -0.2 1
+@ 280 ignite -7 ~-1 -7 0
+@ 282 move 1 0.0 0 -0.2 1
+@ 286 slot 1 1
+@ 288 swing 1
+@ 288 dig-start 1 2 0 -1 4
+@ 288 fluid -3 ~1 3 water
+@ 290 set 5 ~-1 11 89 0
+@ 290 slot 2 3
+@ 292 swing 2
+@ 292 dig-start 2 1 0 -1 2
+@ 297 use -2 ~0 -10 5 32 1 15
+@ 300 set -7 ~-1 8 64 13
+@ 303 fluid -7 ~-1 -12 lava
+@ 305 use 4 ~1 11 3 272 1 13
+@ 305 set -5 ~0 -10 95 0
+@ 308 swing 2
+@ 308 dig-start 2 2 1 -2 1
+@ 310 respawn 1
+@ 310 respawn 2
+@ 312 spawn -3 44 11 Zombie 277 dim=-1
+@ 317 spawn -1 77 4 Monster 263 dim=-1
+@ 321 swing 1
+@ 321 dig-start 1 2 -1 0 5
+@ 324 break -4 ~1 3
+@ 327 set 0 ~1 -1 68 5
+@ 330 ignite 10 ~1 -7 4
+@ 333 swing 2
+@ 333 dig-start 2 -1 -1 2 3
+@ 335 set -8 ~1 3 84 0
+@ 338 fluid -4 ~0 5 water
+@ 340 spawn -11 ~-1 -5 Slime 96
+@ 340 respawn 1
+@ 340 respawn 2
+@ 342 set 3 ~-2 5 72 1
+@ 344 spawn 12 ~-2 -6 PrimedTnt 209
+@ 347 set 4 ~0 -9 51 8
+@ 349 item -12 85 -7 266 7 1 dim=-1
+@ 351 set -8 ~-1 5 24 0
+@ 356 spawn -6 ~-2 6 Squid 125
+@ 357 set 10 ~1 5 54 3
+@ 357 pset 1 0 -1 2 1 0
+@ 357 pset 1 0 0 2 69 5
+@ 357 pset 1 1 -1 2 1 0
+@ 357 pset 1 1 0 2 76 5
+@ 357 pset 1 2 -1 2 1 0
+@ 357 pset 1 2 0 2 55 0
+@ 357 pset 1 3 -1 2 1 0
+@ 357 pset 1 3 0 2 13 0
+@ 357 pset 1 4 -1 2 1 0
+@ 357 pset 1 4 0 2 25 0
+@ 357 pset 1 5 -1 2 1 0
+@ 357 pset 1 5 0 2 25 0
+@ 359 set -6 ~-2 2 91 0
+@ 360 place 1 0 0 2 1
+@ 363 set -8 ~-2 -8 51 13
+@ 366 place 1 0 0 2 1
+@ 368 set 12 58 11 71 10 dim=-1
+@ 369 spawn -4 ~-1 -7 Zombie 217
+@ 369 respawn 1
+@ 369 respawn 2
+@ 371 chat 2 /tp bob alice
+@ 376 set 9 ~-2 6 30 0
+@ 376 click 2 30 0 0
+@ 378 click 2 44 0 0
+@ 380 click 2 30 0 0
+@ 382 slot 2 8
+@ 384 look 2 121 0 1
+@ 384 set -9 ~-2 6 91 3
+@ 384 set -1 ~-1 2 12 0
+@ 386 use-air 2
+@ 388 place 1 0 0 2 1
+@ 390 item -8 ~-1 -4 23 2 2
+@ 392 set 0 ~1 0 38 0
+@ 392 set -12 ~-1 7 81 1
+@ 394 use-air 2
+@ 399 use-air 2
+@ 399 ignite -9 ~-2 -12 2
+@ 401 set -7 ~-1 5 40 0
+@ 402 fluid 7 ~0 -7 water
+@ 404 use -6 ~-1 -6 5 318 4 15
+@ 406 set 12 ~0 3 83 0
+@ 406 respawn 1
+@ 406 respawn 2
+@ 409 place 1 3 0 2 1
+@ 411 set 0 ~-2 -6 58 0
+@ 412 click 2 32 1 0
+@ 415 click 2 39 0 0
+@ 415 set 5 36 2 93 3 dim=-1
+@ 415 logout 1
+@ 417 set -2 ~-2 -9 33 3
+@ 417 break -5 ~1 11
+@ 419 set 4 ~-2 10 41 0
+@ 420 click 2 33 0 0
+@ 422 click 2 44 0 0
+@ 424 click 2 33 0 0
+@ 426 slot 2 8
+@ 428 look 2 200 -57 1
+@ 428 item -8 ~1 -9 65 5 0
+@ 428 set 4 ~1 5 24 0
+@ 430 use-air 2
+@ 434 use-air 2
+@ 439 use-air 2
+@ 441 fluid -8 ~-2 -7 lava
+@ 442 login 3 alice 1
+@ 442 set 10 ~-1 10 10 14
+@ 446 respawn 1
+@ 446 respawn 2
+@ 446 respawn 3
+@ 448 click 2 30 0 0
+@ 450 click 2 44 0 0
+@ 450 fluid 4 76 -6 water dim=-1
+@ 452 click 2 30 0 0
+@ 454 slot 2 8
+@ 454 set 8 ~-2 -11 4 0
+@ 454 click 3 30 1 0
+@ 456 look 2 37 12 1
+@ 458 use-air 2
+@ 458 click 3 41 0 0
+@ 460 click 3 19 0 0
+@ 460 spawn -6 ~-2 -3 Mob 7
+@ 462 click 3 39 1 0
+@ 462 fluid -8 ~0 -10 water
+@ 464 drop 3
+@ 467 use -1 ~1 -2 0 307 1 3
+@ 470 pset 2 1 0 0 81 0
+@ 470 pspawn 2 -2 0 0 Creeper 0
+@ 470 slot 3 7
+@ 472 pspawn 3 1 0 1 Pig 350
+@ 472 ignite -4 ~-1 -3 4
+@ 475 interact 3 Pig
+@ 475 item 3 ~-2 12 77 2 1
+@ 475 set 12 65 -12 25 0 dim=-1
+@ 477 set -2 ~1 10 19 0
+@ 477 break 3 ~1 -1
+@ 479 set -6 88 -7 91 2 dim=-1
+@ 481 set -10 ~-2 6 56 0
+@ 483 set 0 ~-1 -12 18 3
+@ 484 spawn -12 ~1 -5 Boat 328
+@ 486 respawn 1
+@ 486 respawn 2
+@ 486 respawn 3
+@ 488 set -3 ~0 0 35 11
+@ 493 set 11 82 9 40 0 dim=-1
+@ 494 item -4 ~0 5 348 2 3
+@ 495 use -2 ~0 -5 0 331 3 14
+@ 497 steer 3 0.1 0 0 0
+@ 497 set -12 ~1 2 40 0
+@ 500 interact 3 Pig
+@ 500 set 6 98 5 74 0 dim=-1
+@ 505 spawn 9 ~0 8 Creeper 164
+@ 505 move 3 0 0.42 0 0
+@ 507 movelook 3 0.0 0 0.2 0 22 1
+@ 509 move 3 0.0 0 0.2 1
+@ 511 movelook 3 0.0 0 0.2 0 27 1
+@ 511 item 7 ~1 1 10 1 1
+@ 513 move 3 0.0 0 0.2 1
+@ 515 movelook 3 0.0 0 0.2 0 5 1
+@ 517 move 3 0.0 0 0.2 1
+@ 517 spawn -9 ~-2 -10 Sheep 81
+@ 519 move 3 0.0 0 0.2 1
+@ 521 move 3 0.0 0 0.2 1
+@ 523 move 3 0 0.42 0 0
+@ 523 fluid 9 ~-1 -12 lava
+@ 525 move 3 0.0 0 0.2 1
+@ 525 respawn 1
+@ 525 respawn 2
+@ 525 respawn 3
+@ 527 move 3 0.0 0 0.2 1
+@ 529 move 3 0.0 0 0.2 1
+@ 529 use -6 ~-1 8 0 78 3 11
+@ 529 break 7 ~1 -2
+@ 531 set 11 87 6 26 10 dim=-1
+@ 532 spawn 12 ~-1 -10 Boat 345
+@ 533 break 8 ~0 -6
+@ 533 movelook 2 0.0 0 0.2 0 45 1
+@ 533 slot 3 3
+@ 535 move 2 0.0 0 0.2 1
+@ 535 pspawn 3 3 0 0 Spider 272
+@ 537 move 2 0 0.42 0 0
+@ 539 move 2 0.0 0 0.2 1
+@ 539 spawn 2 94 4 Slime 347 dim=-1
+@ 541 set 0 85 2 60 2 dim=-1
+@ 542 slot 2 3
+@ 544 pspawn 2 2 0 -1 Wolf 107
+@ 549 swing 2
+@ 549 attack 2 Wolf
+@ 549 spawn 11 76 -12 Cow 36 dim=-1
+@ 553 swing 3
+@ 553 attack 3 Spider
+@ 553 set -12 92 -8 92 0 dim=-1
+@ 553 spawn 3 ~1 11 Snowball 130
+@ 557 swing 2
+@ 557 attack 2 Wolf
+@ 557 fluid 5 ~0 9 lava
+@ 557 set -10 70 12 32 0 dim=-1
+@ 560 swing 3
+@ 560 attack 3 Spider
+@ 560 fluid 8 ~-1 12 water
+@ 563 respawn 1
+@ 563 respawn 2
+@ 563 respawn 3
+@ 565 drop 3
+@ 567 swing 2
+@ 567 attack 2 Wolf
+@ 567 pitem 3 0 0 0 318 4 0
+@ 567 item 8 ~0 -2 357 4 1
+@ 570 movelook 2 -0.2 0 0.0 90 15 1
+@ 572 move 2 -0.2 0 0.0 1
+@ 574 move 2 -0.2 0 0.0 1
+@ 576 move 2 -0.2 0 0.0 1
+@ 578 movelook 2 -0.2 0 0.0 90 56 1
+@ 580 movelook 2 -0.2 0 0.0 90 54 1
+@ 582 move 2 -0.2 0 0.0 1
+@ 585 slot 2 3
+@ 587 pspawn 2 2 0 0 Slime 239
+@ 589 break 0 ~-1 3
+@ 589 set -9 ~-2 -5 69 4
+@ 591 use-air 3
+@ 593 set -2 ~-1 -5 89 0
+@ 594 set 3 ~-2 -12 21 0
+@ 595 set 5 93 -12 51 14 dim=-1
+@ 596 ignite -11 ~0 -5 3
+@ 596 look 3 180 71 1
+@ 598 swing 2
+@ 598 attack 2 Slime
+@ 598 slot 3 7
+@ 600 place 3 -1 -2 -2 0
+@ 602 swing 2
+@ 602 attack 2 Slime
+@ 604 place 3 1 -2 0 3
+@ 606 spawn -1 54 11 Giant 69 dim=-1
+@ 607 respawn 1
+@ 607 respawn 2
+@ 607 movelook 2 0.0 0 -0.2 180 8 1
+@ 607 respawn 3
