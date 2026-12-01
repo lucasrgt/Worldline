@@ -1,9 +1,7 @@
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -14,9 +12,9 @@ import java.util.List;
  * Official twin of MappedLockstepConnection (NetworkManager jl, NetHandler me, Packet gt).
  * NetworkManager without a socket or threads, allocated without its constructor. The reader
  * thread's work (Packet.readPacket on the bytes the client sent) happens at the start of
- * processReadPackets, whose remaining body is NetworkManager's own; queued packets are written
- * with Packet.writePacket straight to the client instead of a writer thread, so no chunk data is
- * ever pending (getNumChunkDataPackets is 0) and the 1 MB send-queue overflow cannot occur.
+ * processReadPackets, whose remaining body is NetworkManager's own. addToSendQueue, sendPacket,
+ * getNumChunkDataPackets, the wake and serverShutdown are NetworkManager's over the send queues of
+ * LockstepConnection, which runs the writer thread's loop on NetworkWriterSchedule.
  */
 final class OfficialLockstepConnection extends jl {
   private LockstepConnection connection;
@@ -32,6 +30,17 @@ final class OfficialLockstepConnection extends jl {
     OfficialLockstepConnection manager = LockstepSeeds.allocate(OfficialLockstepConnection.class);
     manager.connection = connection;
     manager.readPackets = new ArrayList<>();
+    connection.attach(new LockstepConnection.Codec() {
+      @Override
+      public int size(Object packet) {
+        return ((gt) packet).a();
+      }
+
+      @Override
+      public void write(Object packet, DataOutputStream out) throws IOException {
+        gt.a((gt) packet, out);
+      }
+    }, true);
     try {
       manager.address = new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}),
           50000 + connection.index);
@@ -52,21 +61,13 @@ final class OfficialLockstepConnection extends jl {
 
   @Override
   public void a(gt packet) { // addToSendQueue
-    // queued after networkShutdown: the writer thread has stopped (isRunning) and the socket is
-    // closed, so the packet never reaches the client
-    if (connection.serverTerminating || !connection.running)
-      return;
-    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    try (DataOutputStream out = new DataOutputStream(bytes)) {
-      gt.a(packet, out); // writePacket
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
-    connection.outbox.add(bytes.toByteArray());
+    connection.queue(packet, packet.k);
   }
 
   @Override
   public void b() { // processReadPackets
+    if (connection.overflowing())
+      a("disconnect.overflow", new Object[0]);
     for (byte[] wire : connection.inbox) // the official JAR's readPacket declares no IOException
       readPackets.add(gt.a(new DataInputStream(new ByteArrayInputStream(wire)), true)); // readPacket
     connection.inbox.clear();
@@ -79,6 +80,7 @@ final class OfficialLockstepConnection extends jl {
     int budget = 100;
     while (!readPackets.isEmpty() && budget-- >= 0)
       readPackets.remove(0).a(handler); // processPacket
+    a(); // func_28138_a
     if (connection.terminating && readPackets.isEmpty())
       handler.a(connection.reason, connection.reasonArguments); // handleErrorMessage
   }
@@ -90,16 +92,17 @@ final class OfficialLockstepConnection extends jl {
 
   @Override
   public void d() { // serverShutdown
-    connection.serverTerminating = true;
+    connection.serverShutdown(false);
   }
 
   @Override
   public int e() { // getNumChunkDataPackets
-    return 0;
+    return connection.chunkPackets();
   }
 
   @Override
   public void a() { // func_28138_a
+    connection.wake();
   }
 
   @Override

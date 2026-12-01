@@ -1,5 +1,4 @@
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -16,9 +15,9 @@ import net.minecraft.src.Packet;
 /**
  * NetworkManager without a socket or threads, allocated without its constructor. The reader
  * thread's work (Packet.readPacket on the bytes the client sent) happens at the start of
- * processReadPackets, whose remaining body is NetworkManager's own; queued packets are written
- * with Packet.writePacket straight to the client instead of a writer thread, so no chunk data is
- * ever pending (getNumChunkDataPackets is 0) and the 1 MB send-queue overflow cannot occur.
+ * processReadPackets, whose remaining body is NetworkManager's own. addToSendQueue, sendPacket,
+ * getNumChunkDataPackets, the wake and serverShutdown are NetworkManager's over the send queues of
+ * LockstepConnection, which runs the writer thread's loop on NetworkWriterSchedule.
  */
 final class MappedLockstepConnection extends NetworkManager {
   private LockstepConnection connection;
@@ -34,6 +33,17 @@ final class MappedLockstepConnection extends NetworkManager {
     MappedLockstepConnection manager = LockstepSeeds.allocate(MappedLockstepConnection.class);
     manager.connection = connection;
     manager.readPackets = new ArrayList<>();
+    connection.attach(new LockstepConnection.Codec() {
+      @Override
+      public int size(Object packet) {
+        return ((Packet) packet).getPacketSize();
+      }
+
+      @Override
+      public void write(Object packet, DataOutputStream out) throws IOException {
+        Packet.writePacket((Packet) packet, out);
+      }
+    }, true);
     try {
       manager.address = new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}),
           50000 + connection.index);
@@ -54,21 +64,13 @@ final class MappedLockstepConnection extends NetworkManager {
 
   @Override
   public void addToSendQueue(Packet packet) {
-    // queued after networkShutdown: the writer thread has stopped (isRunning) and the socket is
-    // closed, so the packet never reaches the client
-    if (connection.serverTerminating || !connection.running)
-      return;
-    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    try (DataOutputStream out = new DataOutputStream(bytes)) {
-      Packet.writePacket(packet, out);
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
-    connection.outbox.add(bytes.toByteArray());
+    connection.queue(packet, packet.isChunkDataPacket);
   }
 
   @Override
   public void processReadPackets() {
+    if (connection.overflowing())
+      networkShutdown("disconnect.overflow", new Object[0]);
     try {
       for (byte[] wire : connection.inbox)
         readPackets.add(Packet.readPacket(new DataInputStream(new ByteArrayInputStream(wire)), true));
@@ -85,6 +87,7 @@ final class MappedLockstepConnection extends NetworkManager {
     int budget = 100;
     while (!readPackets.isEmpty() && budget-- >= 0)
       readPackets.remove(0).processPacket(handler);
+    func_28138_a();
     if (connection.terminating && readPackets.isEmpty())
       handler.handleErrorMessage(connection.reason, connection.reasonArguments);
   }
@@ -96,16 +99,17 @@ final class MappedLockstepConnection extends NetworkManager {
 
   @Override
   public void serverShutdown() {
-    connection.serverTerminating = true;
+    connection.serverShutdown(false);
   }
 
   @Override
   public int getNumChunkDataPackets() {
-    return 0;
+    return connection.chunkPackets();
   }
 
   @Override
   public void func_28138_a() {
+    connection.wake();
   }
 
   @Override

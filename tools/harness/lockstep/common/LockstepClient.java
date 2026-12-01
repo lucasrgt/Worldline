@@ -93,18 +93,17 @@ final class LockstepClient {
   }
 
   /**
-   * Reads every packet the server queued for this client since the last call, hashing the bytes
-   * for the trace and queueing the client's replies for the next network phase.
+   * Reads every packet that has reached the client's end of the socket since the last call,
+   * hashing the bytes for the trace and queueing the client's replies for the next network phase.
    */
   void read() {
-    for (byte[] wire : connection.outbox) {
+    for (byte[] wire : connection.receive()) {
       received.update(wire);
       receivedCount++;
       if (modPackets != null)
         LockstepModPackets.record(connection.index, wire, protocol, modPackets);
       react(wire);
     }
-    connection.outbox.clear();
   }
 
   /** Count and first 16 hex digits of SHA-256 over the server-to-client bytes since the last call. */

@@ -1,16 +1,17 @@
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Socketless 1.2.5 official NetworkManager (qq) stand-in with 1000-packet tick budget. */
+/**
+ * Socketless 1.2.5 official NetworkManager (qq) stand-in with the 1000-packet tick budget. Sending
+ * is NetworkManager's over the send queues of LockstepConnection, on the 1.2.5 writer loop.
+ */
 final class OfficialLockstepConnection extends qq {
   private LockstepConnection connection;
   private uq handler;
@@ -25,6 +26,17 @@ final class OfficialLockstepConnection extends qq {
     OfficialLockstepConnection manager = LockstepSeeds.allocate(OfficialLockstepConnection.class);
     manager.connection = connection;
     manager.readPackets = new ArrayList<>();
+    connection.attach(new LockstepConnection.Codec() {
+      @Override
+      public int size(Object packet) {
+        return ((lx) packet).a();
+      }
+
+      @Override
+      public void write(Object packet, DataOutputStream out) throws IOException {
+        lx.a((lx) packet, out);
+      }
+    }, false);
     try {
       manager.address = new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}),
           50000 + connection.index);
@@ -46,21 +58,13 @@ final class OfficialLockstepConnection extends qq {
 
   @Override
   public void a(lx packet) {
-    // queued after networkShutdown: the writer thread has stopped (isRunning) and the socket is
-    // closed, so the packet never reaches the client
-    if (connection.serverTerminating || !connection.running)
-      return;
-    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    try (DataOutputStream out = new DataOutputStream(bytes)) {
-      lx.a(packet, out);
-    } catch (IOException error) {
-      throw new UncheckedIOException(error);
-    }
-    connection.outbox.add(bytes.toByteArray());
+    connection.queue(packet, packet.p);
   }
 
   @Override
   public void b() {
+    if (connection.overflowing())
+      a("disconnect.overflow", new Object[0]);
     for (byte[] wire : connection.inbox)
       readPackets.add(lx.a(new DataInputStream(new ByteArrayInputStream(wire)), true));
     connection.inbox.clear();
@@ -73,6 +77,7 @@ final class OfficialLockstepConnection extends qq {
     int budget = 1000;
     while (!readPackets.isEmpty() && budget-- >= 0)
       readPackets.remove(0).a(handler);
+    a(); // wakeThreads
     if (connection.terminating && readPackets.isEmpty())
       handler.a(connection.reason, connection.reasonArguments);
   }
@@ -84,16 +89,17 @@ final class OfficialLockstepConnection extends qq {
 
   @Override
   public void d() {
-    connection.serverTerminating = true;
+    connection.serverShutdown(true);
   }
 
   @Override
   public int e() {
-    return 0;
+    return connection.chunkPackets();
   }
 
   @Override
   public void a() {
+    connection.wake();
   }
 
   @Override

@@ -136,6 +136,8 @@ final class LockstepDriver {
     observeDim(endObs, 1, true, 0);
     LockstepLoaderHooks.worldLoadTick(game.getClass().getClassLoader());
     for (int tick = 1; tick <= script.ticks; tick++) {
+      for (LockstepClient client : clients)
+        client.connection.newTick();
       game.tickWorld();
       List<String> applied = new ArrayList<>();
       for (String[] input : script.inputs(tick))
@@ -148,6 +150,8 @@ final class LockstepDriver {
         game.network();
       }
       game.tickTail();
+      for (LockstepClient client : clients)
+        client.connection.endTick(); // the writer threads after the tick (NetworkWriterSchedule)
       for (LockstepClient client : clients) {
         if (modTrace && client.modPackets == null)
           client.modPackets = new ArrayList<>();

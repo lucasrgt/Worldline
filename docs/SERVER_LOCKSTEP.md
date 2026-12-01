@@ -191,7 +191,9 @@ client's queued packets and its idle movement packet; then the real
 `LockstepConnection` replaces a socket. The twin's `NetworkManager` subclass is allocated without
 its constructor; its `processReadPackets` decodes the client's wire bytes with the game's own
 `Packet.readPacket` (the reader thread's work) and then runs `NetworkManager.processReadPackets`'
-body, and `addToSendQueue` serializes each packet with `Packet.writePacket` straight to the client.
+body. `addToSendQueue` queues each packet the way NetworkManager does, and the writer's loop
+(see [Fidelity to a real server](#fidelity-to-a-real-server)) serializes it with
+`Packet.writePacket` when the real writer thread would.
 A connection is accepted as `NetworkAcceptThread` would: a `NetLoginHandler` (allocated, with its
 constructor's fields set) joins the listener's pending list. Login is the real handshake:
 `Packet2Handshake`, the server's `-` reply, `Packet1Login` (protocol 14), `doLogin`. Logout is
@@ -272,7 +274,8 @@ p <index> <name> <handshake|login|play|closed> cdim=<client dim> cwin=<client wi
 (one line in the file; `eid=`..`closed=` is `-` before login). Stacks are `id:count:damage` or
 `-`. `inv` is the first 16 hex of SHA-256 over `stack;` for `mainInventory` 0..35 then
 `armorInventory` 0..3; `win` hashes every slot of the open container the same way; `pk` counts the
-server-to-client packets of this tick and hashes their exact wire bytes. Player op echoes are
+server-to-client packets whose last byte reached the client's socket in this tick (on the writer
+schedule) and hashes their exact wire bytes. Player op echoes are
 `i <op> <P> <resolved args> <1|0>` (0 when the client is not playing).
 
 ## Version 3: loaders and mods
@@ -629,9 +632,9 @@ eight Sponge Mixins directly targeting Calamus gen2:
 | --- | --- |
 | `startServer` reads `server.properties` | same keys and reads; online mode is off, so no session server is contacted and `NetLoginHandler.rand` is never used |
 | TCP sockets, reader and writer threads | `LockstepConnection`; packets are decoded with `Packet.readPacket` and encoded with `Packet.writePacket`, so every handler runs on real packet objects |
-| Writer thread drains the send queue over time | sent at once: `getNumChunkDataPackets` is 0 and the 1 MB overflow check cannot fire, so a player receives one chunk per handled `Packet10`. In 1.2.5 the writer loops every 2 ms, so this is a schedule the real server has. The Beta 1.7.3 writer sleeps 100 ms and wakes when `processReadPackets` ends (`func_28138_a`), flushing its 5120-byte buffer only then: chunk-data packets (`Packet51`, `52`, `53`, `130`, `131`) queued since the last wake count against the `< 4` MapChunk and `<= 2` map-data limits, the first 50 send calls hold chunk data back, data and chunk packets interleave on the wire, and packets queued after the network phase reach the client a tick later. None of that is modelled yet |
-| Packets queued after `networkShutdown` | dropped: the writer thread stops once `isRunning` is false and the socket is closed, so they never reach the client (the "left the game" line a leaving player is sent, for example) |
-| Network timing | a client's reply arrives in the next tick's network phase |
+| Writer thread drains the send queue over time | `LockstepConnection` keeps NetworkManager's data and chunk-data queues, its `sendPacket` (one data and one chunk packet per call, the 50-call warm-up), its send-queue byte count and the 5120-byte buffer, and runs the writer's loop on `NetworkWriterSchedule`, the class the wire oracle's `WireWriterModel` runs. A Beta 1.7.3 writer is woken by `processReadPackets` and `NetworkListenThread`, flushes what it drained at the previous wake and drains again after the tick; one that nothing wakes (a kicked player) loops when its 100 ms sleep ends, two ticks later. A 1.2.5 writer loops 25 times after each tick. So `getNumChunkDataPackets` counts the queued chunk packets (the `< 4` MapChunk and `<= 2` map-data limits act), the first MapChunks wait for the warm-up, and on Beta 1.7.3 a packet reaches the client one tick after it was queued unless a buffer overflow flushes it sooner |
+| Packets queued after `networkShutdown` | never sent: the writer thread stops once `isRunning` is false. Closing the stream flushes what the writer already drained, so a Beta 1.7.3 client still receives the previous tick's packets. `serverShutdown` refuses new packets, and its 2 s `ThreadMonitorConnection` shuts the connection down 40 ticks later |
+| Network timing | the client reads what reached its socket at the end of the tick; its reply arrives in the next tick's network phase |
 | `NetworkAcceptThread` creates `NetLoginHandler` and `NetworkManager` | both allocated without constructors, with the constructors' field values; every later call is the game's |
 | `initWorld` | same order, both worlds always constructed, preload 196 around each ticked world's spawn |
 | `doTick` | same order; the GUI `IUpdatePlayerListBox` list and the login throttle map are empty |
@@ -1161,8 +1164,12 @@ draws and login handshake):
   aiming client would see it; the client does not track entity spawn packets.
 - Block changes are per-tick differences: a cell changed and restored inside one tick is invisible
   except through its consequences. Light is covered only by the periodic digests.
-- Online mode, `NetworkMasterThread`/`ThreadMonitorConnection` timeouts, the send-queue overflow
-  and the 1200-tick read timeout (every playing client sends a packet each tick) are not exercised.
+- Online mode, the `NetworkMasterThread` timeout, the send-queue overflow and the 1200-tick read
+  timeout (every playing client sends a packet each tick) are not exercised.
+- The writer schedule is one schedule the real server can have, not the only one: a 1.2.5
+  writer's loops of a tick all run after the tick, so the tick's packets leave in `sendPacket`'s
+  data and chunk alternation rather than interleaved with the tick, and the timer wakes of a Beta
+  1.7.3 writer fall at the end of a tick.
 
 ## Open problems
 
