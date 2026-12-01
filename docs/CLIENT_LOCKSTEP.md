@@ -102,7 +102,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `runner/ClientstepConnectRun.java`, `server/ClientstepServer.java` | Connect mode: the official server process of each run and its main (level.dat, server ops) |
 | `evidence/connect/` | Frozen connect-mode scripts and hashes, the published `mp-wire-login.net` |
 | `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
-| `quality/run-loop-census.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop census and its gate check (Run loop) |
+| `quality/run-loop-census.tsv`, `quality/run-loop-census-1.2.5.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop censuses (b1.7.3, 1.2.5) and their gate check (Run loop) |
 
 ## Headless
 
@@ -234,7 +234,8 @@ driver or twin sources), `replayed(via CALL)` (reached inside another replayed c
 `skipped(reason)` or `reimplemented(PATH: proof)`. The render twin's frame and tick are described
 in [the render oracle](RENDER_ORACLE.md#run-loop).
 
-`tools/harness/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`). With
+`tools/harness/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`), over this
+census and the 1.2.5 one (section Minecraft 1.2.5). With
 the official JAR and the RetroMCP mappings present it fails when a vanilla call site is missing
 from the census, when a site count changed, or when a row names a call the JAR does not make.
 It always fails when a boundary override is not listed, when a `replayed` call is never made in
@@ -1413,6 +1414,58 @@ Each is declared as a `hazard.N` (or `jvm.options`) line in
   so the wait only fixes the thread timing.
 - `ClientstepBuild` extracts `argo/**/*.class` from RetroMCP's `deobfuscated.jar` beside mapped
   resources because RetroMCP omits `argo` from `minecraft/bin`.
+
+### 1.2.5 run loop
+
+One driver iteration is one 1.2.5 frame with exactly one tick. In 1.2.5 `Minecraft.run` only wraps
+the loop; each frame is `Minecraft.runGameLoop`. The driver makes the same calls in the same order
+as the b1.7.3 driver (section Run loop), checked against the 1.2.5 RetroMCP sources and the official
+1.2.5 client JAR:
+
+- before the tick: `AxisAlignedBB.clearBoundingBoxPool`, `Vec3D.initialize`, the queued inputs,
+  `isGamePaused`, `ticksRan + 1`, `Minecraft.runTick`;
+- after it (`ClientstepMain.frameEnd`, `Minecraft.java:589-651`): `RenderBlocks.fancyGrass`,
+  `SoundManager.setListener`, one `World.updatingLighting` drain, `Display.update` (the input poll;
+  with F7 held vanilla moves it after the toast, and the driver does too), third person off inside
+  an opaque block (`thirdPersonView = 0`, an int in 1.2.5), `PlayerController.setPartialTime(0)`
+  and the vanilla `EntityRenderer.updateCameraAndRender(0)`, `GuiAchievement.updateAchievementWindow`
+  and `screenshotListener`.
+
+The window is 854 x 480 (`Minecraft.startMainThread`, `Minecraft.java:1743-1746`), so the GUI scale
+is 2 and GUI clicks invert `GuiScreen.handleMouseInput` to window pixels. The frame is the whole
+vanilla `updateCameraAndRender`: the lightmap, the mouse look, `renderWorld` (`ActiveRenderInfo`,
+`setCurrentChunkOver` at the camera, `EntityRenderer.java:714`, the frustum, renderer updates,
+sky, clouds, `renderEntities` with the tile-entity renderers, whose mob spawner renderer creates its
+display entity, `TileEntityMobSpawnerRenderer.java:15`, particles, `drawSelectionBox`, which sets
+the targeted block's bounds, `RenderGlobal.java:1269`, weather and the hand), the overlay and the
+open screen's `drawScreen` at the polled pointer (`GuiIngameMenu.drawScreen` quick-saves the level).
+`turn` is mouse motion handed over by the poll and applied by the frame's mouse look (at the
+default sensitivity the factor is exactly 1); `hover` moves the pointer with an LWJGL motion event.
+`rejoin` clicks through the pause menu, the title screen and the world list over four ticks
+(`GuiIngameMenu`, `GuiMainMenu`, `GuiSelectWorld`, `GuiSlot.drawScreen`), and flat worlds load
+through `Minecraft.startWorld` with the flat save format, as generated ones do; the client's
+spawn preload is vanilla (`Minecraft.preloadWorld` inside `changeWorld`). A 1.2.5 script may not
+use seed 0: `GuiCreateWorld` keeps its random seed when the seed parses to 0.
+
+1.2.5 differences the census records:
+
+- `Minecraft.runTick` calls `World.tick` on the singleplayer world; packets are processed in
+  `WorldClient.tick`, which a singleplayer client never has;
+- hunger and sprint run inside `runTick` (`FoodStats` in the player update; sprint from the
+  double-tapped forward key, `KeyBinding` state set from the polled key events), and the held
+  right button (`Mouse.isButtonDown(1)`, eating and bows, `Minecraft.java:1211-1240`) reads the
+  polled button state;
+- `Profiler` sections wrap the loop; they time only the F3 profiler chart, off unless F3 and the
+  chart are both on, and the driver skips them;
+- the 1.2.5 sound boundary never loads a sound library (`SoundManager.loaded` stays false), so the
+  vanilla music countdown and listener return at once; sounds are recorded by name.
+
+`quality/run-loop-census-1.2.5.tsv` is the 1.2.5 census: every call and field write of
+`Minecraft.run`, `Minecraft.runGameLoop`, `Minecraft.runTick`, `EntityRenderer.updateCameraAndRender`
+and `EntityRenderer.renderWorld` in the official 1.2.5 client JAR, in RetroMCP 1.2.5 names, plus
+every vanilla method a `driver125` boundary overrides, with one status column (`clientstep`).
+`RunLoopCensusCheck` checks it in the default gate as it checks the b1.7.3 census, against the
+1.2.5 JAR and `local/workspaces/1.2.5/conf/mappings.tiny` when they are present.
 
 ### Frozen 1.2.5 scripts (`evidence/1.2.5/vanilla/client-simulation/`)
 

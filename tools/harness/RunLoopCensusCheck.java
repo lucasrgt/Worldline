@@ -12,7 +12,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Gate check for the client run-loop census ({@code quality/run-loop-census.tsv}).
+ * Gate check for the client run-loop censuses ({@code quality/run-loop-census.tsv} for Beta 1.7.3,
+ * {@code quality/run-loop-census-1.2.5.tsv} for 1.2.5).
  *
  * <p>The census lists every call and field write the vanilla Beta 1.7.3 client makes per frame
  * ({@code Minecraft.run}, {@code EntityRenderer.updateCameraAndRender}, {@code
@@ -27,33 +28,60 @@ import java.util.stream.Stream;
  * checked); the boundary rows equal the overrides in the driver sources; every {@code replayed}
  * row is called from the driver or twin sources (or reached through a replayed {@code via} row);
  * every {@code reimplemented} proof names a file that exists.
+ *
+ * <p>The 1.2.5 census has one status column, the 1.2.5 client lockstep driver ({@code driver125}).
+ * Its loops are the 1.2.5 frame, which {@code Minecraft.run} hands to {@code Minecraft.runGameLoop},
+ * the tick and the same two EntityRenderer methods, read from the official 1.2.5 client JAR with the
+ * 1.2.5 RetroMCP mappings.
  */
 public final class RunLoopCensusCheck {
-    static final String CENSUS = "quality/run-loop-census.tsv";
-    static final String HEADER = "loop\tcall\tcount\tclientstep\trender\twindow";
-    static final List<String> LOOPS = List.of("Minecraft.run", "Minecraft.runTick",
-            "EntityRenderer.updateCameraAndRender", "EntityRenderer.renderWorld");
     static final String BOUNDARY = "boundary";
-    private static final Map<String, String[]> METHODS = Map.of(
+    /** The window driver runs the vanilla loop itself: its rows may hang off this root. */
+    static final String WINDOW_ROOT = "Minecraft.run()V";
+    private static final Pattern STATUS = Pattern.compile(
+            "replayed|replayed\\(via \\S+\\)|skipped\\(.+\\)|reimplemented\\(([^ :()]+): .+\\)|-");
+
+    /** One game's census: its file, loops, status columns, driver sources and official inputs. */
+    record Game(String id, String census, List<String> columns, Map<String, String[]> methods,
+            Map<String, List<String>> sources, List<String> boundarySources, String clientDesc, String tiny) {
+        List<String> loops() { return List.copyOf(methods.keySet()); }
+        String header() { return "loop\tcall\tcount\t" + String.join("\t", columns); }
+    }
+
+    static final Game B173 = new Game("b1.7.3", "quality/run-loop-census.tsv",
+            List.of("clientstep", "render", "window"), ordered(
             "Minecraft.run", new String[] {"net/minecraft/client/Minecraft", "run", "()V"},
             "Minecraft.runTick", new String[] {"net/minecraft/client/Minecraft", "runTick", "()V"},
             "EntityRenderer.updateCameraAndRender",
             new String[] {"net/minecraft/src/EntityRenderer", "updateCameraAndRender", "(F)V"},
-            "EntityRenderer.renderWorld",
-            new String[] {"net/minecraft/src/EntityRenderer", "renderWorld", "(FJ)V"});
-    static final Map<String, List<String>> SOURCES = Map.of(
-            "clientstep", List.of("tools/harness/clientstep/driver"),
-            "render", List.of("tools/harness/render/mapped", "tools/harness/render/common"),
-            "window", List.of("tools/harness/clientstep/driver"));
-    /** The window driver runs the vanilla loop itself: its rows may hang off this root. */
-    static final String WINDOW_ROOT = "Minecraft.run()V";
-    static final List<String> BOUNDARY_SOURCES = List.of(
-            "tools/harness/clientstep/driver/ClientstepBoundaries.java",
-            "tools/harness/clientstep/driver/ClientstepFeel.java",
-            "tools/harness/clientstep/driver/ClientstepFlatWorld.java",
-            "tools/harness/clientstep/driver/ClientstepWindowMain.java");
-    private static final Pattern STATUS = Pattern.compile(
-            "replayed|replayed\\(via \\S+\\)|skipped\\(.+\\)|reimplemented\\(([^ :()]+): .+\\)|-");
+            "EntityRenderer.renderWorld", new String[] {"net/minecraft/src/EntityRenderer", "renderWorld", "(FJ)V"}),
+            Map.of("clientstep", List.of("tools/harness/clientstep/driver"),
+                    "render", List.of("tools/harness/render/mapped", "tools/harness/render/common"),
+                    "window", List.of("tools/harness/clientstep/driver")),
+            List.of("tools/harness/clientstep/driver/ClientstepBoundaries.java",
+                    "tools/harness/clientstep/driver/ClientstepFeel.java",
+                    "tools/harness/clientstep/driver/ClientstepFlatWorld.java",
+                    "tools/harness/clientstep/driver/ClientstepWindowMain.java"),
+            SubsystemExtractor.CLIENT_DESC, SubsystemMappings.TINY_PATH);
+    static final Game MC125 = new Game("1.2.5", "quality/run-loop-census-1.2.5.tsv", List.of("clientstep"), ordered(
+            "Minecraft.run", new String[] {"net/minecraft/client/Minecraft", "run", "()V"},
+            "Minecraft.runGameLoop", new String[] {"net/minecraft/client/Minecraft", "runGameLoop", "()V"},
+            "Minecraft.runTick", new String[] {"net/minecraft/client/Minecraft", "runTick", "()V"},
+            "EntityRenderer.updateCameraAndRender",
+            new String[] {"net/minecraft/src/EntityRenderer", "updateCameraAndRender", "(F)V"},
+            "EntityRenderer.renderWorld", new String[] {"net/minecraft/src/EntityRenderer", "renderWorld", "(FJ)V"}),
+            Map.of("clientstep", List.of("tools/harness/clientstep/driver125")),
+            List.of("tools/harness/clientstep/driver125/ClientstepBoundaries.java",
+                    "tools/harness/clientstep/driver125/ClientstepFlatWorld.java"),
+            "artifacts/minecraft-1.2.5-client.properties", "local/workspaces/1.2.5/conf/mappings.tiny");
+    static final List<Game> GAMES = List.of(B173, MC125);
+
+    private static Map<String, String[]> ordered(Object... pairs) {
+        Map<String, String[]> out = new LinkedHashMap<>();
+        for (int index = 0; index < pairs.length; index += 2)
+            out.put((String) pairs[index], (String[]) pairs[index + 1]);
+        return out;
+    }
 
     private RunLoopCensusCheck() { }
 
@@ -62,26 +90,33 @@ public final class RunLoopCensusCheck {
         boolean strict = arguments.length == 1 && "--strict".equals(arguments[0]);
         try {
             Path root = Path.of("").toAbsolutePath().normalize();
-            if (print) {
-                for (Map.Entry<String, Integer> entry : extract(root).entrySet())
+            if (print || arguments.length == 2 && "--print".equals(arguments[0])) {
+                Game game = arguments.length == 2 ? game(arguments[1]) : B173;
+                for (Map.Entry<String, Integer> entry : extract(root, game).entrySet())
                     System.out.println(entry.getKey() + "\t" + entry.getValue());
                 return;
             }
             if (arguments.length > 0 && !strict)
-                throw new IllegalArgumentException("usage: RunLoopCensusCheck [--strict|--print]");
-            execute(root, strict);
+                throw new IllegalArgumentException("usage: RunLoopCensusCheck [--strict|--print [GAME]]");
+            for (Game game : GAMES) execute(root, game, strict);
         } catch (Exception error) {
             System.err.println("run-loop census check failed: " + error.getMessage());
             System.exit(1);
         }
     }
 
-    static void execute(Path root, boolean strict) throws IOException {
-        Map<String, Row> rows = read(root.resolve(CENSUS));
+    static Game game(String id) {
+        for (Game game : GAMES) if (game.id.equals(id)) return game;
+        throw new IllegalArgumentException("unknown game " + id);
+    }
+
+    static void execute(Path root, Game game, boolean strict) throws IOException {
+        Map<String, Row> rows = read(root.resolve(game.census), game);
         List<String> problems = new ArrayList<>();
         Map<String, Integer> sites = null;
-        if (SubsystemExtractor.localInputsPresent(root)) sites = extract(root);
-        else if (strict) throw new IllegalStateException("official client JAR or RetroMCP mappings absent");
+        if (inputsPresent(root, game)) sites = extract(root, game);
+        else if (strict)
+            throw new IllegalStateException(game.id + " official client JAR or RetroMCP mappings absent");
         if (sites != null) {
             for (Map.Entry<String, Integer> site : sites.entrySet()) {
                 Row row = rows.get(site.getKey());
@@ -93,7 +128,7 @@ public final class RunLoopCensusCheck {
                 if (!row.loop.equals(BOUNDARY) && !sites.containsKey(row.key()))
                     problems.add("census row is not a vanilla call site: " + row.key());
         }
-        Map<String, Integer> overrides = overrides(root);
+        Map<String, Integer> overrides = overrides(root, game);
         for (String key : overrides.keySet())
             if (!rows.containsKey(key)) problems.add("boundary override not in the census: " + key);
         for (Row row : rows.values())
@@ -101,16 +136,16 @@ public final class RunLoopCensusCheck {
                 problems.add("census boundary row has no override: " + row.key());
             else if (row.loop.equals(BOUNDARY) && overrides.get(row.key()) != row.count)
                 problems.add(row.key() + " has " + overrides.get(row.key()) + " overrides, census says " + row.count);
-        for (String column : List.of("clientstep", "render", "window")) {
-            String sources = sources(root, column);
+        for (String column : game.columns) {
+            String sources = sources(root, game, column);
             for (Row row : rows.values())
                 check(root, rows, row, column, row.status(column), sources, problems);
         }
-        if (!problems.isEmpty()) throw new IllegalStateException(problems.size() + " problems:\n  "
+        if (!problems.isEmpty()) throw new IllegalStateException(game.id + " " + problems.size() + " problems:\n  "
                 + String.join("\n  ", problems));
-        long replayed = rows.values().stream().filter(r -> r.clientstep.startsWith("replayed")).count();
-        System.out.println("  run-loop census (" + (sites != null ? "bytecode-verified" : "rows-only") + "): "
-                + rows.size() + " rows, " + replayed + " replayed by the client lockstep");
+        long replayed = rows.values().stream().filter(r -> r.status("clientstep").startsWith("replayed")).count();
+        System.out.println("  run-loop census " + game.id + " (" + (sites != null ? "bytecode-verified" : "rows-only")
+                + "): " + rows.size() + " rows, " + replayed + " replayed by the client lockstep");
     }
 
     private static void check(Path root, Map<String, Row> rows, Row row, String column, String status,
@@ -178,9 +213,9 @@ public final class RunLoopCensusCheck {
         return pattern.matcher(sources).find();
     }
 
-    static String sources(Path root, String column) throws IOException {
+    static String sources(Path root, Game game, String column) throws IOException {
         StringBuilder text = new StringBuilder();
-        for (String directory : SOURCES.get(column))
+        for (String directory : game.sources.get(column))
             try (Stream<Path> files = Files.list(root.resolve(directory))) {
                 for (Path file : files.filter(f -> f.toString().endsWith(".java")).sorted().toList())
                     text.append(Files.readString(file, StandardCharsets.UTF_8)).append('\n');
@@ -189,12 +224,12 @@ public final class RunLoopCensusCheck {
     }
 
     /** Every vanilla method a boundary class overrides, as {@code boundary\tOwner.name}. */
-    static Map<String, Integer> overrides(Path root) throws IOException {
+    static Map<String, Integer> overrides(Path root, Game game) throws IOException {
         Pattern type = Pattern.compile(
                 "class\\s+(\\w+)(?:\\s+extends\\s+([\\w.]+))?(?:\\s+implements\\s+([\\w.]+))?");
         Pattern method = Pattern.compile("@Override\\s+public\\s+[\\w.<>\\[\\]]+\\s+(\\w+)\\s*\\(([^)]*)\\)");
         Map<String, Integer> out = new TreeMap<>();
-        for (String file : BOUNDARY_SOURCES) {
+        for (String file : game.boundarySources) {
             String text = Files.readString(root.resolve(file), StandardCharsets.UTF_8);
             Matcher classes = type.matcher(text);
             List<int[]> spans = new ArrayList<>();
@@ -218,15 +253,22 @@ public final class RunLoopCensusCheck {
         return out;
     }
 
-    /** The call sites and field writes of the four loop methods in the official client JAR. */
-    static Map<String, Integer> extract(Path root) throws IOException {
-        Path jar = SubsystemExtractor.officialJar(root, SubsystemExtractor.CLIENT_DESC);
+    /** True when the game's official client JAR and its RetroMCP mappings are present locally. */
+    static boolean inputsPresent(Path root, Game game) throws IOException {
+        Path jar = SubsystemExtractor.officialJar(root, game.clientDesc);
+        if (game == B173 && !SubsystemExtractor.localInputsPresent(root)) return false;
+        return jar != null && Files.isRegularFile(jar) && Files.isRegularFile(root.resolve(game.tiny));
+    }
+
+    /** The call sites and field writes of the loop methods in the game's official client JAR. */
+    static Map<String, Integer> extract(Path root, Game game) throws IOException {
+        Path jar = SubsystemExtractor.officialJar(root, game.clientDesc);
         if (jar == null || !Files.isRegularFile(jar)) throw new IllegalStateException("missing official client JAR");
         Map<String, SubsystemClassFile.ClassInfo> classes = SubsystemClassFile.readJar(jar);
-        SubsystemMappings map = SubsystemMappings.loadClient(root.resolve(SubsystemMappings.TINY_PATH));
+        SubsystemMappings map = SubsystemMappings.loadClient(root.resolve(game.tiny));
         Map<String, Integer> out = new TreeMap<>();
-        for (String loop : LOOPS) {
-            String[] target = METHODS.get(loop);
+        for (String loop : game.loops()) {
+            String[] target = game.methods.get(loop);
             SubsystemClassFile.ClassInfo owner = classes.get(map.obfClass(target[0]));
             if (owner == null) throw new IllegalStateException("official JAR has no " + target[0]);
             SubsystemClassFile.MethodInfo found = null;
@@ -261,7 +303,7 @@ public final class RunLoopCensusCheck {
         return desc.replace("Lnet/minecraft/src/", "L").replace("Lnet/minecraft/client/", "L");
     }
 
-    static Map<String, Row> read(Path file) throws IOException {
+    static Map<String, Row> read(Path file, Game game) throws IOException {
         List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         Map<String, Row> rows = new LinkedHashMap<>();
         boolean header = false;
@@ -269,27 +311,31 @@ public final class RunLoopCensusCheck {
             String line = lines.get(index);
             if (line.isBlank() || line.startsWith("#")) continue;
             if (!header) {
-                if (!line.equals(HEADER)) throw new IllegalStateException(CENSUS + " header must be: " + HEADER);
+                if (!line.equals(game.header()))
+                    throw new IllegalStateException(game.census + " header must be: " + game.header());
                 header = true;
                 continue;
             }
             String[] cells = line.split("\t", -1);
-            if (cells.length != 6)
-                throw new IllegalStateException(CENSUS + ":" + (index + 1) + " needs 6 tab-separated cells");
-            if (!LOOPS.contains(cells[0]) && !cells[0].equals(BOUNDARY))
-                throw new IllegalStateException(CENSUS + ":" + (index + 1) + " unknown loop " + cells[0]);
-            Row row = new Row(cells[0], cells[1], Integer.parseInt(cells[2]), cells[3], cells[4], cells[5]);
+            int width = 3 + game.columns.size();
+            if (cells.length != width)
+                throw new IllegalStateException(game.census + ":" + (index + 1) + " needs " + width
+                        + " tab-separated cells");
+            if (!game.methods.containsKey(cells[0]) && !cells[0].equals(BOUNDARY))
+                throw new IllegalStateException(game.census + ":" + (index + 1) + " unknown loop " + cells[0]);
+            Map<String, String> statuses = new LinkedHashMap<>();
+            for (int column = 0; column < game.columns.size(); column++)
+                statuses.put(game.columns.get(column), cells[3 + column]);
+            Row row = new Row(cells[0], cells[1], Integer.parseInt(cells[2]), statuses);
             if (rows.put(row.key(), row) != null)
-                throw new IllegalStateException(CENSUS + ":" + (index + 1) + " duplicates " + row.key());
+                throw new IllegalStateException(game.census + ":" + (index + 1) + " duplicates " + row.key());
         }
-        if (rows.isEmpty()) throw new IllegalStateException(CENSUS + " has no rows");
+        if (rows.isEmpty()) throw new IllegalStateException(game.census + " has no rows");
         return rows;
     }
 
-    record Row(String loop, String call, int count, String clientstep, String render, String window) {
+    record Row(String loop, String call, int count, Map<String, String> statuses) {
         String key() { return loop + "\t" + call; }
-        String status(String column) {
-            return column.equals("clientstep") ? clientstep : column.equals("render") ? render : window;
-        }
+        String status(String column) { return statuses.get(column); }
     }
 }
