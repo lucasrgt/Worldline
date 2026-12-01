@@ -78,12 +78,17 @@ def run(mutant, case, folder):
         return result
     candidate = (folder / "candidate/observation").read_bytes()
     result["candidate"] = digest(candidate)
-    logs = [line for p in sorted((folder / "candidate").glob("*.log"))
-            for line in p.read_text(errors="replace").splitlines()]
+    logs = []
+    for path in sorted((folder / "candidate").glob("*.log")):
+        with path.open(errors="replace") as log:
+            logs.extend(line.rstrip() for line in log if line.startswith("SENSITIVITY_"))
     sites = [s for s in logs if s.startswith("SENSITIVITY_INSTALLED ")]
     witness = next((s for s in logs if s.startswith("SENSITIVITY_EXERCISED ")), None)
-    result.update(installed=sites, activation=witness)
-    if not witness:
+    armed = ("SENSITIVITY_ARMED " + mutant) in logs
+    result.update(armed=armed, installed=sites, activation=witness)
+    if not armed:
+        result["reason"] = "candidate agent startup was not observed"
+    elif not witness:
         result["status"] = "not-exercised" if candidate == control else "inconclusive"
         if candidate != control:
             result["reason"] = "changed without an activation witness"
