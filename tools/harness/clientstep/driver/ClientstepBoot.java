@@ -12,7 +12,7 @@ final class ClientstepBoot {
   static ClientstepFeel.Effects boot(net.minecraft.client.Minecraft mc, ClientstepScript script,
       File directory, ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder,
       ClientstepStats stats) {
-    mc.session = new Session("Worldline", "-");
+    mc.session = new Session(script.player, "-");
     ClientstepReflect.set(mc, net.minecraft.client.Minecraft.class, "@f:net/minecraft/client/Minecraft:mcDataDir",
         directory);
     File saves = new File(directory, "saves");

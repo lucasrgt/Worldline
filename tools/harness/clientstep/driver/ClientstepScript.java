@@ -15,6 +15,8 @@ final class ClientstepScript {
   static final int MAX_TICKS = 5999; // Minecraft.runTick starts ThreadCheckHasPaid at ticksRan 6000
   long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed, displaySeed;
   String world, render;
+  /** Connect mode: the session name; spawn and time are the server's level.dat (ClientstepServer). */
+  String player = "Worldline";
   int difficulty, ticks, digestEvery, radius;
   int trace = 1;
   private final Map<Integer, List<String[]>> inputs = new TreeMap<>();
@@ -48,7 +50,18 @@ final class ClientstepScript {
     require(!first, "empty script");
     script.seed = number(header, "seed");
     script.world = text(header, "world");
-    require(script.world.equals("flat") || script.world.equals("generated"), "world is flat or generated");
+    require(script.world.equals("flat") || script.world.equals("generated") || script.world.equals("connect"),
+        "world is flat, generated or connect");
+    if (script.connect()) {
+      String name = header.remove("player");
+      if (name != null)
+        script.player = name;
+      String fixture = header.remove("fixture");
+      require(fixture == null || fixture.equals("wire"), "fixture is wire");
+      String spawn = header.remove("spawn"), time = header.remove("time");
+      require(spawn == null || spawn.matches("-?\\d+,-?\\d+,-?\\d+"), "spawn is X,Y,Z");
+      require(time == null || spawn != null && time.matches("\\d+"), "time needs a spawn (a level.dat)");
+    }
     script.render = text(header, "render");
     require(script.render.equals("frames") || script.render.equals("none"), "render is frames or none");
     script.randSeed = number(header, "rand-seed");
@@ -73,6 +86,11 @@ final class ClientstepScript {
     for (int tick : script.inputs.keySet())
       require(tick >= 0 && tick <= script.ticks, "input tick out of range: " + tick);
     return script;
+  }
+
+  /** {@code world connect}: the client joins the official dedicated server instead of a save. */
+  boolean connect() {
+    return world.equals("connect");
   }
 
   List<String[]> inputs(int tick) {

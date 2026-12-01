@@ -26,11 +26,14 @@ public final class ClientstepMain {
   private static final Set<String> ALLOWED_THREADS = Set.of("main", "Timer hack thread",
       "Reference Handler", "Finalizer", "Signal Dispatcher", "Common-Cleaner", "Notification Thread",
       "Attach Listener");
+  /** Connect mode: the NetworkManager reader and writer threads (the writer is parked by the model). */
+  private static final Set<String> NETWORK_THREADS = Set.of("Client read thread", "Client write thread");
   private final ClientstepScript script;
   private final net.minecraft.client.Minecraft mc;
   private final ClientstepBoundaries.Sound sound = new ClientstepBoundaries.Sound();
   private final ClientstepBoundaries.Recorder recorder = new ClientstepBoundaries.Recorder();
   private final ClientstepFrame frame;
+  private ClientstepConnect connect;
 
   private ClientstepMain(ClientstepScript script) {
     this.script = script;
@@ -39,7 +42,8 @@ public final class ClientstepMain {
   }
 
   public static void main(String[] arguments) throws Exception {
-    ClientstepScript.require(arguments.length == 3, "usage: SCRIPT TRACE RUN_DIR");
+    ClientstepScript.require(arguments.length == 3 || arguments.length == 5,
+        "usage: SCRIPT TRACE RUN_DIR [PORT STEP_PORT]");
     ClientstepScript.require(Runtime.version().feature() == 21, "the client lockstep is pinned to JDK 21");
     ClientstepScript.require(java.awt.GraphicsEnvironment.isHeadless(), "AWT must be headless");
     ClientstepScript.require(!Display.isCreated(), "a display exists before boot");
@@ -49,7 +53,12 @@ public final class ClientstepMain {
     java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
     ClientstepReflect.math().setSeed(script.mathSeed);
     ClientstepRandom.configure(script);
-    new ClientstepMain(script).run(bytes, Path.of(arguments[1]), new File(arguments[2]).getAbsoluteFile());
+    ClientstepScript.require(script.connect() == (arguments.length == 5), "world connect needs PORT STEP_PORT");
+    ClientstepMain driver = new ClientstepMain(script);
+    if (script.connect())
+      driver.connect = new ClientstepConnect(driver.mc, Integer.parseInt(arguments[3]),
+          Integer.parseInt(arguments[4]));
+    driver.run(bytes, Path.of(arguments[1]), new File(arguments[2]).getAbsoluteFile());
   }
 
   private void run(byte[] bytes, Path trace, File directory) throws Exception {
@@ -68,15 +77,20 @@ public final class ClientstepMain {
       observer.line("config world=" + script.world + " render=" + script.render + " difficulty="
           + script.difficulty + " ticks=" + script.ticks + " digest-every=" + script.digestEvery
           + " entity-radius=" + script.radius + (script.trace > 1 ? " trace=" + script.trace : ""));
-      ClientstepBoot.load(mc, script);
-      EntityPlayerSP player = mc.thePlayer;
-      ChunkCoordinates spawn = mc.theWorld.getSpawnPoint();
-      int[] origin = new int[] {spawn.x, spawn.y, spawn.z};
+      int[] origin = new int[3];
+      if (connect == null) {
+        ClientstepBoot.load(mc, script);
+        ChunkCoordinates spawn = mc.theWorld.getSpawnPoint();
+        origin = new int[] {spawn.x, spawn.y, spawn.z};
+      } else {
+        connect.open(); // the server's world arrives by packets; coordinates are absolute
+      }
       ClientstepInputs inputs = new ClientstepInputs(mc, origin, script, stats);
+      observer.connect = connect;
       observer.line("origin " + origin[0] + " " + origin[1] + " " + origin[2] + " player="
-          + player.entityId);
+          + (mc.thePlayer == null ? "-" : Integer.toString(mc.thePlayer.entityId)));
       for (String[] op : script.inputs(0))
-        observer.line(inputs.apply(op));
+        observer.line(apply(inputs, op));
       observer.observe("setup", 0);
       for (int tick = 1; tick <= script.ticks; tick++) {
         if (perception != null)
@@ -92,11 +106,13 @@ public final class ClientstepMain {
         if (rejoin != null)
           applied.add(rejoin);
         for (String[] op : script.inputs(tick))
-          applied.add(inputs.apply(op));
+          applied.add(apply(inputs, op));
         // Minecraft.run recomputes isGamePaused once per frame, after that frame's ticks.
         mc.isGamePaused = !mc.isMultiplayerWorld() && mc.currentScreen != null
             && mc.currentScreen.doesGuiPauseGame();
         setTicksRan(ticksRan() + 1);
+        if (connect != null)
+          connect.before();
         mc.runTick();
         observer.captureRay();
         frameEnd(script.render.equals("frames"));
@@ -104,7 +120,11 @@ public final class ClientstepMain {
         observer.observe("t " + tick, tick);
         for (String line : applied)
           observer.line(line);
+        if (connect != null)
+          connect.after();
       }
+      if (connect != null)
+        connect.close();
       if (stats != null)
         stats.file.shutdown(mc, observer, script.ticks);
       threads(observer);
@@ -144,6 +164,12 @@ public final class ClientstepMain {
         "@m:net/minecraft/client/Minecraft:screenshotListener:()V");
   }
 
+  /** A connect-mode op (server, peer, type), else an input op. */
+  private String apply(ClientstepInputs inputs, String[] op) {
+    String line = connect == null ? null : connect.apply(op);
+    return line != null ? line : inputs.apply(op);
+  }
+
   private int ticksRan() {
     return (Integer) ClientstepReflect.get(mc, net.minecraft.client.Minecraft.class,
         "@f:net/minecraft/client/Minecraft:ticksRan");
@@ -155,13 +181,14 @@ public final class ClientstepMain {
   }
 
   /** Fails closed when the game started any thread beyond the vanilla timer-hack sleeper. */
-  private static void threads(ClientstepObserver observer) throws Exception {
+  private void threads(ClientstepObserver observer) throws Exception {
     Set<String> names = new TreeSet<>();
     for (Map.Entry<Thread, StackTraceElement[]> entry : Thread.getAllStackTraces().entrySet())
       if (entry.getKey().getThreadGroup() != null && !entry.getKey().getThreadGroup().getName().equals("system"))
         names.add(entry.getKey().getName());
     for (String name : names)
-      ClientstepScript.require(ALLOWED_THREADS.contains(name), "unexpected thread: " + name);
+      ClientstepScript.require(ALLOWED_THREADS.contains(name) || connect != null && NETWORK_THREADS.contains(name),
+          "unexpected thread: " + name);
     observer.line("threads " + String.join(",", names).replace(' ', '_'));
   }
 

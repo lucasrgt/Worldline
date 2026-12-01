@@ -65,6 +65,24 @@ public final class Keyboard {
         EVENTS.addLast(new Event(key, pressed, character));
     }
 
+    /**
+     * Types one character as a US layout types it: the key's press and release, inside Shift when
+     * the character is shifted. False when no key types it.
+     */
+    public static boolean worldlineType(char typed) {
+        int plain = PLAIN.indexOf(typed), shifted = SHIFTED.indexOf(typed);
+        if (typed == 0 || plain < 0 && shifted < 0)
+            return false;
+        boolean shift = plain < 0;
+        if (shift)
+            worldlinePush(KEY_LSHIFT, true);
+        worldlinePush(shift ? shifted : plain, true);
+        worldlinePush(shift ? shifted : plain, false);
+        if (shift)
+            worldlinePush(KEY_LSHIFT, false);
+        return true;
+    }
+
     public static void worldlineReset() {
         EVENTS.clear();
         current = null;

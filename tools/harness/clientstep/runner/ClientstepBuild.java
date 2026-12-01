@@ -10,7 +10,10 @@ import java.util.zip.ZipInputStream;
 /**
  * Builds the twins' class trees under {@code .worldline/clientstep/classes}: the LWJGL stand-ins
  * ({@code headless}), the launcher, the driver compiled against the mapped client ({@code mapped}),
- * its remapped official copy ({@code official}) and the JAR's non-class resources.
+ * its remapped official copy ({@code official}) and the JAR's non-class resources. Connect mode adds
+ * the wire oracle's barrier ({@code wire-sync}), its class loader ({@code wire-launcher}), its
+ * headless boundaries and 2-client peer ({@code wire-headless}, {@code wire-client}) and the
+ * dedicated-server main ({@code server}, with the wire server's WireRandom).
  */
 final class ClientstepBuild {
   private final ClientstepWorkspace w;
@@ -38,7 +41,31 @@ final class ClientstepBuild {
         w.workspace.resolve("minecraft/bin").toString(), classes.resolve("mapped").toString(),
         classes.resolve("official").toString()), 120);
     extractResources(w.workspace.resolve("jars/minecraft.jar"), classes.resolve("resources"));
+    wire(classes, home);
     return classes;
+  }
+
+  /** The wire oracle pieces connect mode runs: compiled from tools/harness/wire as WireOracle does. */
+  private void wire(Path classes, Path home) throws Exception {
+    Path wire = w.root.resolve("tools/harness/wire");
+    String sep = File.pathSeparator, asm = ClientstepWorkspace.ASM;
+    List<Path> sync = sources(wire.resolve("sync"));
+    sync.add(w.root.resolve("tools/harness/BoundedSleep.java"));
+    javac(classes.resolve("wire-sync"), null, sync, List.of("--release", "21"));
+    javac(classes.resolve("wire-launcher"), classes.resolve("wire-sync").toString(),
+        sources(wire.resolve("launcher")),
+        List.of("--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED"));
+    Path stubs = w.root.resolve("adapters/b173-client/headless-src/org/lwjgl");
+    List<Path> headless = sources(stubs.resolve("input"));
+    headless.addAll(sources(stubs.resolve("opengl")));
+    headless.addAll(sources(wire.resolve("headless")));
+    javac(classes.resolve("wire-headless"), null, headless, List.of("--release", "21"));
+    javac(classes.resolve("wire-client"), classes.resolve("wire-sync") + sep + classes.resolve("wire-headless") + sep
+        + w.workspace.resolve("jars/minecraft.jar"), sources(wire.resolve("client")), List.of("--release", "21"));
+    List<Path> server = sources(wire.resolve("server"));
+    server.addAll(sources(home.resolve("server")));
+    javac(classes.resolve("server"), classes.resolve("wire-sync") + sep + w.serverJar(), server,
+        List.of("--release", "21"));
   }
 
   private void javac(Path output, String classpath, List<Path> sources, List<String> options) throws Exception {

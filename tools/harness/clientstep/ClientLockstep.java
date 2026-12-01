@@ -29,6 +29,7 @@ import java.util.stream.Stream;
  * CLIENTSTEP_SCRIPT=PATH java tools/harness/clientstep/ClientLockstep.java run
  * CLIENTSTEP_COVERAGE=1 ...                                             # plus JaCoCo of the client JAR
  * java tools/harness/clientstep/ClientLockstep.java window:NAME         # real window in a private X display
+ * java tools/harness/clientstep/ClientLockstep.java connect-verify       # evidence/connect, official server
  * </pre>
  */
 public final class ClientLockstep {

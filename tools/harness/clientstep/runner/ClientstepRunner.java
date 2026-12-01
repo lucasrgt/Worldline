@@ -20,7 +20,7 @@ public final class ClientstepRunner {
     try {
       if (arguments.length != 1)
         throw new IllegalArgumentException(
-            "usage: ClientLockstep verify|freeze|run|NAME|generate-SEED[-TICKS]|window...");
+            "usage: ClientLockstep verify|freeze|run|NAME|generate-SEED[-TICKS]|connect...|window...");
       if (arguments[0].startsWith("window"))
         ClientstepWindowDisplay.snapshot(); // the X sockets that exist before any private display starts
       new ClientstepRunner().execute(arguments[0]);
@@ -42,9 +42,17 @@ public final class ClientstepRunner {
     }
     ClientstepTwins twins = new ClientstepTwins(w, classes);
     Path evidence = w.root.resolve(ClientstepWorkspace.EVIDENCE);
+    Path connect = evidence.resolve("connect");
     if (selector.equals("verify") || selector.equals("freeze")) {
-      for (Path script : evidenceScripts())
+      for (Path script : evidenceScripts(evidence))
         evidence(twins, script, selector.equals("freeze"));
+    } else if (selector.equals("connect-verify") || selector.equals("connect-freeze")) {
+      for (Path script : evidenceScripts(connect)) // connect mode: each run is a server and client pair
+        evidence(twins, script, selector.equals("connect-freeze"));
+    } else if (selector.startsWith("connect-verify:") || selector.startsWith("connect-freeze:")) {
+      Path script = connect.resolve(selector.substring(selector.indexOf(':') + 1) + ".script");
+      require(Files.isRegularFile(script), "connect evidence script not found: " + script);
+      evidence(twins, script, selector.startsWith("connect-freeze:"));
     } else if (selector.startsWith("verify:") || selector.startsWith("freeze:")) {
       Path script = evidence.resolve(selector.substring(7) + ".script");
       require(Files.isRegularFile(script), "evidence script not found: " + script);
@@ -63,6 +71,8 @@ public final class ClientstepRunner {
         String path = System.getenv("CLIENTSTEP_SCRIPT");
         require(path != null && !path.isBlank(), "run needs CLIENTSTEP_SCRIPT=PATH");
         script = w.root.resolve(path).normalize();
+      } else if (selector.startsWith("connect:")) {
+        script = connect.resolve(selector.substring(8) + ".script");
       } else {
         script = evidence.resolve(selector + ".script");
       }
@@ -93,9 +103,13 @@ public final class ClientstepRunner {
     Path produced = w.out.resolve(name + ".trace");
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
     boolean publish = Files.readAllLines(script).contains("# clientstep: publish-trace");
+    boolean net = Files.readAllLines(script).contains("# clientstep: publish-net");
+    Path packets = script.resolveSibling(name + ".net");
     if (freeze) {
       if (publish)
         Files.copy(produced, trace, StandardCopyOption.REPLACE_EXISTING);
+      if (net)
+        Files.writeString(packets, packets(produced), StandardCharsets.UTF_8);
       Files.writeString(frozen, sha + "\n", StandardCharsets.UTF_8);
       System.out.println("  froze " + name + ": " + sha);
       return;
@@ -105,8 +119,26 @@ public final class ClientstepRunner {
     require(expected.equals(sha), name + " diverged from its frozen sha256 " + expected + ": " + sha);
     require(!publish || Files.isRegularFile(trace) && Files.mismatch(trace, produced) == -1,
         "published " + w.root.relativize(trace) + " differs from the run");
+    require(!net || Files.isRegularFile(packets) && Files.readString(packets, StandardCharsets.UTF_8)
+        .equals(packets(produced)), "published " + w.root.relativize(packets) + " differs from the run");
     System.out.println("  " + name + ": 4 processes, twins MATCH, frozen sha256 " + sha + " ("
         + Files.readAllLines(produced).size() + " lines)");
+  }
+
+  /**
+   * "# clientstep: publish-net": the packet sequence of a connect-mode trace, one {@code TICK DIR ID
+   * SIZE} line per {@code net} line (DIR {@code <} server to client, {@code >} client to server).
+   */
+  private static String packets(Path trace) throws IOException {
+    StringBuilder text = new StringBuilder("client-net 1\n");
+    String tick = "0";
+    for (String line : Files.readAllLines(trace, StandardCharsets.UTF_8)) {
+      if (line.startsWith("t "))
+        tick = line.substring(2, line.indexOf(' ', 2));
+      else if (line.startsWith("net "))
+        text.append(tick).append(' ').append(line.substring(4)).append('\n');
+    }
+    return text.toString();
   }
 
   private void pin(Path file, String expected) throws Exception {
@@ -115,11 +147,11 @@ public final class ClientstepRunner {
     require(sha.equals(expected), "pinned input drifted: " + file + " " + sha);
   }
 
-  private List<Path> evidenceScripts() throws IOException {
-    try (Stream<Path> files = Files.list(w.root.resolve(ClientstepWorkspace.EVIDENCE))) {
+  private List<Path> evidenceScripts(Path directory) throws IOException {
+    try (Stream<Path> files = Files.list(directory)) {
       List<Path> scripts = new ArrayList<>(files.filter(path -> path.toString().endsWith(".script"))
           .sorted().toList());
-      require(!scripts.isEmpty(), "no evidence scripts under " + ClientstepWorkspace.EVIDENCE);
+      require(!scripts.isEmpty(), "no evidence scripts under " + w.root.relativize(directory));
       return scripts;
     }
   }

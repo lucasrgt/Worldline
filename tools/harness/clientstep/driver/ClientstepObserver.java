@@ -22,9 +22,11 @@ final class ClientstepObserver implements AutoCloseable {
       {GuiDispenser.class, "dispenser"}, {GuiGameOver.class, "gameover"},
       {GuiIngameMenu.class, "menu"}, {GuiEditSign.class, "sign"}, {GuiChat.class, "chat"},
       {GuiSleepMP.class, "sleep"}, {GuiMainMenu.class, "mainmenu"},
-      {GuiSelectWorld.class, "selectworld"}};
+      {GuiSelectWorld.class, "selectworld"}, {GuiConnecting.class, "connecting"},
+      {GuiDownloadTerrain.class, "terrain"}, {GuiConnectFailed.class, "connectfailed"}};
   private static final Object[][] ENTITIES = {{EntityPlayerSP.class, "PlayerSP"},
-      {EntityLightningBolt.class, "LightningBolt"}, {EntityFish.class, "FishHook"}};
+      {EntityLightningBolt.class, "LightningBolt"}, {EntityFish.class, "FishHook"},
+      {EntityOtherPlayerMP.class, "OtherPlayerMP"}};
   private final net.minecraft.client.Minecraft mc;
   private final ClientstepScript script;
   private final ClientstepBoundaries.Sound sound;
@@ -37,6 +39,8 @@ final class ClientstepObserver implements AutoCloseable {
   private String inventory = "";
   private String dig = "";
   private long lines;
+  /** Connect mode: its ei, mp, peer and net lines end every observation. */
+  ClientstepConnect connect;
 
   ClientstepObserver(net.minecraft.client.Minecraft mc, ClientstepScript script, Path trace,
       ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder,
@@ -71,6 +75,8 @@ final class ClientstepObserver implements AutoCloseable {
         perception.observe(this);
       if (stats != null)
         stats.observe(this);
+      if (connect != null)
+        connect.observe(this, null, null, script.radius);
       return;
     }
     line(head + " time=" + world.getWorldTime() + " rng=" + hex(ClientstepReflect.state(world.rand))
@@ -103,6 +109,8 @@ final class ClientstepObserver implements AutoCloseable {
       stats.observe(this);
     if (tick >= 0 && (tick % script.digestEvery == 0 || tick == script.ticks))
       chunks.digest(tick, this);
+    if (connect != null)
+      connect.observe(this, world, player, script.radius);
   }
 
   private void inventory(EntityPlayerSP player) throws IOException {

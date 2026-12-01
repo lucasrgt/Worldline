@@ -32,6 +32,8 @@ final class ClientstepTwins {
    */
   String agree(Path script) throws Exception {
     String name = ClientstepWorkspace.stem(script);
+    boolean connect = ClientstepConnectRun.connect(script);
+    ClientstepConnectRun server = new ClientstepConnectRun(w, classes);
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
     for (String twin : TWINS) {
       List<Process> pair = new ArrayList<>();
@@ -44,8 +46,12 @@ final class ClientstepTwins {
         Path trace = w.out.resolve(name + "-" + twin + "-" + run + ".trace");
         Files.deleteIfExists(trace);
         traces.add(trace);
-        boolean agent = w.coverage && twin.equals("official") && run == 1;
-        pair.add(launch(twin, script, trace, directory, agent ? name : null));
+        String agent = w.coverage && twin.equals("official") && run == 1 ? name : null;
+        if (connect) // server and client to completion, one pair at a time
+          pair.add(server.run(twin, script, directory,
+              (properties, arguments) -> launch(twin, script, trace, directory, agent, properties, arguments)));
+        else
+          pair.add(launch(twin, script, trace, directory, agent, List.of(), List.of()));
       }
       for (int index = 0; index < 2; index++) {
         Process process = pair.get(index);
@@ -72,8 +78,9 @@ final class ClientstepTwins {
       Files.deleteIfExists(trace);
       Files.deleteIfExists(log(trace));
     }
-    for (Path directory : directories)
-      w.delete(directory);
+    if (!"1".equals(System.getenv("CLIENTSTEP_KEEP"))) // CLIENTSTEP_KEEP=1 keeps the run directories
+      for (Path directory : directories)
+        w.delete(directory);
     return sha;
   }
 
@@ -82,7 +89,8 @@ final class ClientstepTwins {
    * environment, and a class path that holds no LWJGL, JInput or audio library, only the
    * driver, the Worldline LWJGL stand-ins and the client classes.
    */
-  private Process launch(String twin, Path script, Path trace, Path directory, String agent) throws IOException {
+  private Process launch(String twin, Path script, Path trace, Path directory, String agent,
+      List<String> properties, List<String> arguments) throws IOException {
     String sep = File.pathSeparator;
     boolean mapped = twin.equals("mapped");
     String game = mapped
@@ -90,6 +98,8 @@ final class ClientstepTwins {
             + w.workspace.resolve("minecraft/bin") + sep + classes.resolve("resources")
         : classes.resolve("official") + sep + classes.resolve("headless") + sep
             + w.workspace.resolve("jars/minecraft.jar");
+    if (!arguments.isEmpty()) // connect mode: the wire barrier classes beside the driver
+      game += sep + classes.resolve("wire-sync");
     String asm = ClientstepWorkspace.ASM;
     List<String> command = new ArrayList<>(List.of(ClientstepWorkspace.java("java"), "--add-exports",
         asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-opens",
@@ -99,13 +109,16 @@ final class ClientstepTwins {
       Path dump = w.out.resolve("coverage/classes");
       Files.createDirectories(dump);
       command.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + w.out.resolve("coverage/" + agent + ".exec")
-          + ",append=false,inclnolocationclasses=true,includes=*,excludes=Clientstep*:org.lwjgl.*");
+          + ",append=false,inclnolocationclasses=true,includes=*,excludes=Clientstep*:org.lwjgl.*:Wire*:BoundedSleep"
+          + ",exclclassloader=WireLauncher"); // the peer's loader: its client is the wire's, not this one
       command.add("-Dclientstep.dump=" + dump);
     }
+    command.addAll(properties);
     command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "ClientstepLauncher",
         mapped ? "net/minecraft/src/" : "-", game,
         mapped ? "net.minecraft.src.ClientstepMain" : "ClientstepMain", script.toString(),
         trace.toString(), directory.toString()));
+    command.addAll(arguments);
     ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile())
         .redirectErrorStream(true).redirectOutput(log(trace).toFile());
     Map<String, String> environment = builder.environment();

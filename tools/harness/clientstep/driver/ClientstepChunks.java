@@ -45,6 +45,9 @@ final class ClientstepChunks {
       } else if (Arrays.mismatch(before[0], chunk.blocks) < 0
           && Arrays.mismatch(before[1], chunk.data.data) < 0) {
         continue;
+      } else if (out.connect != null && out.connect.mapped(entry.getKey())) { // written whole by a MapChunk
+        out.line("c= " + chunk.xPosition + " " + chunk.zPosition + " "
+            + ClientstepObserver.sha(chunk.blocks, chunk.data.data).substring(0, 16));
       } else {
         for (int index = 0; index < 32768; index++) {
           int meta = (chunk.data.data[index >> 1] >> ((index & 1) << 2)) & 15;
@@ -77,6 +80,15 @@ final class ClientstepChunks {
   private Map<Long, Chunk> loaded(World world) {
     Map<Long, Chunk> result = new TreeMap<>();
     IChunkProvider provider = world.getIChunkProvider();
+    if (provider instanceof ChunkProviderClient) { // connect mode: the chunks the server has sent
+      Map<?, ?> sent = (Map<?, ?>) ClientstepReflect.get(provider, ChunkProviderClient.class,
+          "@f:net/minecraft/src/ChunkProviderClient:chunkMapping");
+      for (Object value : sent.values()) {
+        Chunk chunk = (Chunk) value;
+        result.put(((long) chunk.xPosition << 32) | (chunk.zPosition & 0xffffffffL), chunk);
+      }
+      return result;
+    }
     if (!(provider instanceof ChunkProvider))
       throw new IllegalStateException("client world has no ChunkProvider");
     Class<?> type = ChunkProvider.class;

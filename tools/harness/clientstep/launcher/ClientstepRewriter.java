@@ -22,7 +22,14 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
  * {@code new Date(ClientstepClock.millis())} (screenshot names);
  * <li>with {@code -Dclientstep.window=1} (the real-window driver), in {@code Minecraft.run()} the
  * first {@code Display.update()} and the {@code Thread.yield()} become
- * {@code ClientstepWindowHooks.poll()} and {@code frameYield()}, which make those calls themselves.
+ * {@code ClientstepWindowHooks.poll()} and {@code frameYield()}, which make those calls themselves;
+ * <li>with {@code -Dclientstep.connect=GUICONNECTING,NETWORKMANAGER} (connect mode, the classes'
+ * internal names in the twin), the {@code Thread.start()} of {@code GuiConnecting.<init>} becomes
+ * {@code run()}, so ThreadConnectToServer connects on the main thread before the next tick, and
+ * every return of {@code NetworkManager.<init>} first calls {@code ClientstepConnect.created(this)};
+ * the two timer threads NetworkManager starts later, ThreadCloseConnection (quit) and
+ * NetworkMasterThread (shutdown), go to {@code ClientstepConnect.closeTimer} and {@code masterTimer}
+ * instead of {@code start()}.
  * </ul>
  * Stack shapes at every boundary outside the replaced instructions are unchanged, so existing
  * stack map frames stay valid.
@@ -30,6 +37,7 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
 final class ClientstepRewriter {
   private static final String RANDOM = "java/util/Random";
   private static final boolean WINDOW = "1".equals(System.getProperty("clientstep.window"));
+  private static final String[] CONNECT = System.getProperty("clientstep.connect", ",").split(",", -1);
 
   private ClientstepRewriter() {
   }
@@ -42,6 +50,10 @@ final class ClientstepRewriter {
       replaced += rewrite(node.name, method, prefix);
     if (WINDOW && node.name.equals("net/minecraft/client/Minecraft"))
       replaced += windowHooks(node, prefix);
+    if (node.name.equals(CONNECT[0]))
+      replaced += connectInline(node);
+    if (node.name.equals(CONNECT[1]))
+      replaced += connectHook(node, prefix);
     if (replaced == 0)
       return bytes;
     ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
@@ -120,6 +132,57 @@ final class ClientstepRewriter {
       throw new IllegalStateException("Minecraft.run has " + poll + " Display.update and " + yield
           + " Thread.yield sites");
     return 2;
+  }
+
+  /** GuiConnecting.<init>: the ThreadConnectToServer start becomes a call of its run(). */
+  private static int connectInline(ClassNode node) {
+    int starts = 0;
+    for (MethodNode method : node.methods)
+      if (method.name.equals("<init>"))
+        for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
+          if (insn.getOpcode() == Opcodes.INVOKEVIRTUAL && ((MethodInsnNode) insn).name.equals("start")
+              && ((MethodInsnNode) insn).desc.equals("()V")) {
+            ((MethodInsnNode) insn).name = "run";
+            starts++;
+          }
+    if (starts != 1)
+      throw new IllegalStateException("GuiConnecting.<init> has " + starts + " Thread.start sites");
+    return 1;
+  }
+
+  /** NetworkManager.<init>: ClientstepConnect.created(this) before every return. */
+  private static int connectHook(ClassNode node, String prefix) {
+    int returns = 0;
+    for (MethodNode method : node.methods)
+      if (method.name.equals("<init>"))
+        for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
+          if (insn.getOpcode() == Opcodes.RETURN) {
+            InsnList call = new InsnList();
+            call.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, prefix + "ClientstepConnect", "created",
+                "(Ljava/lang/Object;)V", false));
+            method.instructions.insertBefore(insn, call);
+            returns++;
+          }
+    if (returns == 0)
+      throw new IllegalStateException("NetworkManager.<init> has no return");
+    int timers = 0;
+    for (MethodNode method : node.methods) {
+      boolean quit = method.desc.equals("()V");
+      boolean shutdown = method.desc.equals("(Ljava/lang/String;[Ljava/lang/Object;)V");
+      if (method.name.equals("<init>") || !quit && !shutdown)
+        continue;
+      for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext())
+        if (insn.getOpcode() == Opcodes.INVOKEVIRTUAL && ((MethodInsnNode) insn).name.equals("start")
+            && ((MethodInsnNode) insn).desc.equals("()V")) {
+          method.instructions.set(insn, insn = new MethodInsnNode(Opcodes.INVOKESTATIC, prefix + "ClientstepConnect",
+              quit ? "closeTimer" : "masterTimer", "(Ljava/lang/Thread;)V", false));
+          timers++;
+        }
+    }
+    if (timers != 2)
+      throw new IllegalStateException("NetworkManager starts " + timers + " timer threads, not 2");
+    return returns + timers;
   }
 
   private static boolean clock(AbstractInsnNode insn) {

@@ -1,0 +1,172 @@
+import java.io.File;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * One connect-mode run: the official dedicated server (ClientstepServer inside WireLauncher, in
+ * {@code RUN_DIR/server}) is started with the script's level seed and Random seeds, then the client
+ * twin joins it on loopback. The pair is two game processes and pairs run one at a time. Both twins
+ * play against the same official server JAR: the subject is the client, the server is the oracle.
+ * With {@code fixture wire} the server runs the wire oracle's fixture world (OfficialWireFixture,
+ * built once with the wire's own seeds) with the wire's server.properties and op, so a script can
+ * replay the start of a wire session with the client lockstep's client.
+ */
+final class ClientstepConnectRun {
+  /** Starts the client twin once the server listens: its extra system properties and arguments. */
+  interface Client {
+    Process start(List<String> properties, List<String> arguments) throws IOException;
+  }
+
+  private final ClientstepWorkspace w;
+  private final Path classes;
+
+  ClientstepConnectRun(ClientstepWorkspace workspace, Path classes) {
+    w = workspace;
+    this.classes = classes;
+  }
+
+  static boolean connect(Path script) throws IOException {
+    return header(script).getOrDefault("world", "").equals("connect");
+  }
+
+  /** Runs the server and the client to completion; the returned client process has exited. */
+  Process run(String twin, Path script, Path directory, Client client) throws Exception {
+    Map<String, String> header = header(script);
+    Path dir = directory.resolve("server");
+    Files.createDirectories(dir);
+    int port = freePort(), step = freePort();
+    boolean wire = header.getOrDefault("fixture", "").equals("wire");
+    if (wire)
+      copy(wireFixture(), dir.resolve("world"));
+    Files.writeString(dir.resolve("server.properties"), "level-name=world\nlevel-seed=" + header.get("seed")
+        + "\nserver-ip=127.0.0.1\nserver-port=" + port + "\nonline-mode=false\nview-distance=3\n"
+        + "allow-nether=" + wire + "\nspawn-monsters=false\nspawn-animals=true\npvp=true\nallow-flight=false\n"
+        + "max-players=20\nwhite-list=false\n", StandardCharsets.UTF_8);
+    Files.writeString(dir.resolve("ops.txt"), wire ? "WirePlayer\n" : "", StandardCharsets.UTF_8);
+    String sep = File.pathSeparator, asm = ClientstepWorkspace.ASM;
+    String seeds = String.join(",", header.get("seed"), header.get("rand-seed"), header.get("dist-seed"),
+        header.get("math-seed"), header.get("entity-seed"), header.get("container-seed"));
+    List<String> command = new ArrayList<>(List.of(ClientstepWorkspace.java("java"), "-Xmx1g",
+        "-Djava.awt.headless=true", "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Dwire.seeds=" + seeds, "-cp",
+        classes.resolve("wire-launcher").toString(), "WireLauncher", classes.resolve("server") + sep
+            + classes.resolve("wire-sync") + sep + w.serverJar(), "ClientstepServer", script.toString(),
+        Integer.toString(step)));
+    Path log = dir.resolve("server.log");
+    ProcessBuilder builder = new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true)
+        .redirectOutput(log.toFile());
+    builder.environment().remove("DISPLAY");
+    builder.environment().remove("WAYLAND_DISPLAY");
+    builder.environment().remove("XAUTHORITY");
+    Process server = builder.start();
+    try {
+      awaitListening(server, log);
+      String peer = classes.resolve("wire-launcher") + "|" + classes.resolve("wire-client") + sep
+          + classes.resolve("wire-sync") + sep + classes.resolve("wire-headless") + sep
+          + w.workspace.resolve("jars/minecraft.jar");
+      Process process = client.start(List.of("-Dclientstep.connect=" + names(twin), "-Dclientstep.peer=" + peer),
+          List.of(Integer.toString(port), Integer.toString(step)));
+      if (!process.waitFor(3600, TimeUnit.SECONDS)) {
+        process.destroyForcibly();
+        throw new IllegalStateException("connect client timed out (" + twin + ")");
+      }
+      if (process.exitValue() == 0) // the client's QUIT stops the server
+        ClientstepWorkspace.require(server.waitFor(120, TimeUnit.SECONDS) && server.exitValue() == 0,
+            "the server did not stop cleanly: " + tail(log));
+      return process;
+    } finally {
+      if (server.isAlive())
+        server.destroyForcibly();
+    }
+  }
+
+  /** The wire oracle's single-client fixture world, built on first use (one game process). */
+  private Path wireFixture() throws Exception {
+    Path fixture = w.out.resolve("fixture-wire"), world = fixture.resolve("world");
+    if (Files.isRegularFile(world.resolve("level.dat")))
+      return world;
+    if (Files.exists(fixture))
+      w.delete(fixture);
+    Files.createDirectories(fixture);
+    String asm = ClientstepWorkspace.ASM;
+    Process process = new ProcessBuilder(ClientstepWorkspace.java("java"), "-Xmx1g", "-Djava.awt.headless=true",
+        "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-opens",
+        "java.base/java.lang=ALL-UNNAMED", "-cp", classes.resolve("wire-launcher").toString(), "WireLauncher",
+        classes.resolve("server") + File.pathSeparator + w.serverJar(), "OfficialWireFixture", fixture.toString())
+        .directory(fixture.toFile()).redirectErrorStream(true).redirectOutput(fixture.resolve("fixture.log").toFile())
+        .start();
+    ClientstepWorkspace.require(process.waitFor(300, TimeUnit.SECONDS) && process.exitValue() == 0,
+        "the wire fixture world was not built: " + tail(fixture.resolve("fixture.log")));
+    return world;
+  }
+
+  private static void copy(Path from, Path to) throws IOException {
+    for (Path source : SafeTreeDelete.paths(from)) {
+      Path target = to.resolve(from.relativize(source).toString());
+      if (Files.isDirectory(source))
+        Files.createDirectories(target);
+      else {
+        Files.createDirectories(target.getParent());
+        Files.copy(source, target);
+      }
+    }
+  }
+
+  /** GuiConnecting and NetworkManager in the twin's names, for ClientstepRewriter. */
+  private String names(String twin) throws IOException {
+    if (twin.equals("mapped"))
+      return "net/minecraft/src/GuiConnecting,net/minecraft/src/NetworkManager";
+    Map<String, String> official = new TreeMap<>();
+    for (String line : Files.readAllLines(w.workspace.resolve("conf/mappings.tiny"))) {
+      String[] column = line.split("\t", -1);
+      if (column[0].equals("c") && column.length >= 3)
+        official.put(column[1], column[2]);
+    }
+    return official.get("net/minecraft/src/GuiConnecting") + "," + official.get("net/minecraft/src/NetworkManager");
+  }
+
+  private static void awaitListening(Process server, Path log) throws Exception {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(180);
+    while (System.nanoTime() < deadline) {
+      if (Files.isRegularFile(log) && Files.readString(log, StandardCharsets.UTF_8).contains("Done ("))
+        return;
+      ClientstepWorkspace.require(server.isAlive(), "the server exited before listening: " + tail(log));
+      BoundedSleep.millis(50);
+    }
+    throw new IllegalStateException("the server did not start: " + tail(log));
+  }
+
+  private static int freePort() throws IOException {
+    try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+      return socket.getLocalPort();
+    }
+  }
+
+  /** The script's {@code key value} header lines. */
+  private static Map<String, String> header(Path script) throws IOException {
+    Map<String, String> header = new TreeMap<>();
+    for (String raw : Files.readAllLines(script, StandardCharsets.UTF_8)) {
+      int hash = raw.indexOf('#');
+      String[] part = (hash >= 0 ? raw.substring(0, hash) : raw).trim().split("\\s+");
+      if (part.length == 2 && !part[0].equals("@"))
+        header.put(part[0], part[1]);
+    }
+    return header;
+  }
+
+  static String tail(Path log) throws IOException {
+    if (!Files.isRegularFile(log))
+      return log + " (absent)";
+    List<String> lines = Files.readAllLines(log);
+    return log + "\n" + String.join("\n", lines.subList(Math.max(0, lines.size() - 20), lines.size()));
+  }
+}

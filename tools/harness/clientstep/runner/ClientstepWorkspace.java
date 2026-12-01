@@ -32,6 +32,20 @@ final class ClientstepWorkspace {
     SafeTreeDelete.delete(target);
   }
 
+  /** The official server JAR of artifacts/minecraft-b1.7.3-server.properties, its SHA-256 checked. */
+  Path serverJar() throws Exception {
+    java.util.Properties artifact = new java.util.Properties();
+    Path properties = root.resolve("artifacts/minecraft-b1.7.3-server.properties");
+    try (java.io.InputStream in = Files.newInputStream(properties)) {
+      artifact.load(in);
+    }
+    Path jar = root.resolve(artifact.getProperty("local.path"));
+    require(Files.isRegularFile(jar), "the official server JAR is missing: " + jar);
+    require(HexDigest.sha256Hex(Files.readAllBytes(jar)).equals(artifact.getProperty("expected.sha256")),
+        "the official server JAR drifted: " + jar);
+    return jar;
+  }
+
   Path jacoco(String part) {
     Path jar = root.resolve("local/jacoco/" + (part.equals("agent") ? "org.jacoco.agent-0.8.12-runtime.jar"
         : "org.jacoco.cli-0.8.12-nodeps.jar"));
