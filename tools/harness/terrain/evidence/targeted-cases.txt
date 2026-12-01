@@ -6,3 +6,18 @@
 # WorldGenForest y + height + 1 > 128 early return for 100% line coverage on WorldGenForest.
 high-alpine-trees 653418597723452417 0 7 15 -14 -6 5 17 -16 -4
 high-forest-ceiling -1623774494 0 -2 6 -7 1 -4 8 -9 3
+# desert-overhang-deadbush: MASTER_SEED draw #18 around (-22, -22), Desert bordering tree-bearing
+# terrain where overhanging leaves enter WorldGenDeadBush's downward scan (L17 leaves branch).
+desert-overhang-deadbush 643624197790184391 0 -26 -18 -26 -18 -28 -16 -28 -16
+# bigtree-zero-branch: MASTER_SEED draw #30 around (-2, 24), where a WorldGenBigTree branch rounds
+# onto its trunk attachment point (func_427_a var3[var5] == 0, L266-267).
+bigtree-zero-branch -6170804135334894657 0 -6 2 20 28 -8 4 18 30
+# taiga1-ceiling-dirt: MASTER_SEED draw #336 around (4, 8), exercising both WorldGenTaiga1 exact
+# ceiling boundary (y + height + 1 == 128, L28/L34) and exposed dirt placement (L44).
+taiga1-ceiling-dirt 2468596843302926430 0 0 8 4 12 -2 10 2 14
+# taiga2-dirt-surface: MASTER_SEED draw #84 around (20, -16), exercising WorldGenTaiga2 exposed dirt
+# placement (L43).
+taiga2-dirt-surface -1049647633899374232 0 16 24 -20 -12 14 26 -22 -10
+# taiga2-ceiling: MASTER_SEED draw #128 around (-18, -10), exercising WorldGenTaiga2 exact ceiling
+# boundary (y + height + 1 == 128, L27/L33).
+taiga2-ceiling -5461046918496221342 0 -22 -14 -14 -6 -24 -12 -16 -4
