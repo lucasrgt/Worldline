@@ -1,15 +1,15 @@
 lockstep-script 2
 # Weather: a real thunderstorm from level.dat (raining and thundering, strengths 1 from the
 # World constructor) and the lightning strike World.doRandomUpdateTicks makes on its own: with
-# rand-seed 17320111650 the bolt falls at tick 211 on (21, 64, 97), rel (-49, 64, 33) (see
+# rand-seed 17320111690 the bolt falls at tick 86 on (16, 64, -47), rel (-54, 64, -111) (see
 # docs/SERVER_LOCKSTEP.md, offline lightning seed search). A stone-walled pen built around that
-# column at ticks 203-205 holds two creepers, a pig and a zombie (tick 208): the bolt turns the
+# column at ticks 78-80 holds two creepers, a pig and a zombie (tick 83): the bolt turns the
 # pig into a PigZombie and charges both creepers. A Beta 1.7.3 server is at difficulty 1 with
 # monsters on, so the bolt lights no fire (EntityLightningBolt needs difficulty 2). alice then
 # flies over and lands in the pen, and a charged creeper blows up next to her.
 seed 17320110707
-rand-seed 17320111650
-dist-seed 17320111652
+rand-seed 17320111690
+dist-seed 17320111692
 math-seed 17320111503
 entity-seed 17320111504
 container-seed 17320111505
@@ -24,114 +24,121 @@ spawn 70 64 64
 time 6000
 rain 10000 1
 thunder 10000 1
-ticks 300
+ticks 326
 digest-every 75
 @ 1 login 0 alice 1
 # the pen: plank floor at y 63 around the strike column, air above, cobblestone walls
-@ 203 set -51 63 31 5 0
-@ 203 set -50 63 31 5 0
-@ 203 set -49 63 31 5 0
-@ 203 set -48 63 31 5 0
-@ 203 set -47 63 31 5 0
-@ 203 set -51 63 32 5 0
-@ 203 set -50 63 32 5 0
-@ 203 set -49 63 32 5 0
-@ 203 set -48 63 32 5 0
-@ 203 set -47 63 32 5 0
-@ 203 set -51 63 33 5 0
-@ 203 set -50 63 33 5 0
-@ 203 set -49 63 33 5 0
-@ 203 set -48 63 33 5 0
-@ 203 set -47 63 33 5 0
-@ 203 set -51 63 34 5 0
-@ 203 set -50 63 34 5 0
-@ 203 set -49 63 34 5 0
-@ 203 set -48 63 34 5 0
-@ 203 set -47 63 34 5 0
-@ 203 set -51 63 35 5 0
-@ 203 set -50 63 35 5 0
-@ 203 set -49 63 35 5 0
-@ 203 set -48 63 35 5 0
-@ 203 set -47 63 35 5 0
-@ 204 set -50 64 32 0 0
-@ 204 set -49 64 32 0 0
-@ 204 set -48 64 32 0 0
-@ 204 set -50 64 33 0 0
-@ 204 set -49 64 33 0 0
-@ 204 set -48 64 33 0 0
-@ 204 set -50 64 34 0 0
-@ 204 set -49 64 34 0 0
-@ 204 set -48 64 34 0 0
-@ 204 set -50 65 32 0 0
-@ 204 set -49 65 32 0 0
-@ 204 set -48 65 32 0 0
-@ 204 set -50 65 33 0 0
-@ 204 set -49 65 33 0 0
-@ 204 set -48 65 33 0 0
-@ 204 set -50 65 34 0 0
-@ 204 set -49 65 34 0 0
-@ 204 set -48 65 34 0 0
-@ 204 set -50 66 33 0 0
-@ 204 set -49 66 33 0 0
-@ 204 set -48 66 33 0 0
-@ 205 set -51 64 31 1 0
-@ 205 set -50 64 31 1 0
-@ 205 set -49 64 31 1 0
-@ 205 set -48 64 31 1 0
-@ 205 set -47 64 31 1 0
-@ 205 set -51 64 32 1 0
-@ 205 set -47 64 32 1 0
-@ 205 set -51 64 33 1 0
-@ 205 set -47 64 33 1 0
-@ 205 set -51 64 34 1 0
-@ 205 set -47 64 34 1 0
-@ 205 set -51 64 35 1 0
-@ 205 set -50 64 35 1 0
-@ 205 set -49 64 35 1 0
-@ 205 set -48 64 35 1 0
-@ 205 set -47 64 35 1 0
-@ 205 set -51 65 31 1 0
-@ 205 set -50 65 31 1 0
-@ 205 set -49 65 31 1 0
-@ 205 set -48 65 31 1 0
-@ 205 set -47 65 31 1 0
-@ 205 set -51 65 32 1 0
-@ 205 set -47 65 32 1 0
-@ 205 set -51 65 33 1 0
-@ 205 set -47 65 33 1 0
-@ 205 set -51 65 34 1 0
-@ 205 set -47 65 34 1 0
-@ 205 set -51 65 35 1 0
-@ 205 set -50 65 35 1 0
-@ 205 set -49 65 35 1 0
-@ 205 set -48 65 35 1 0
-@ 205 set -47 65 35 1 0
+@ 78 set -56 63 -113 5 0
+@ 78 set -55 63 -113 5 0
+@ 78 set -54 63 -113 5 0
+@ 78 set -53 63 -113 5 0
+@ 78 set -52 63 -113 5 0
+@ 78 set -56 63 -112 5 0
+@ 78 set -55 63 -112 5 0
+@ 78 set -54 63 -112 5 0
+@ 78 set -53 63 -112 5 0
+@ 78 set -52 63 -112 5 0
+@ 78 set -56 63 -111 5 0
+@ 78 set -55 63 -111 5 0
+@ 78 set -54 63 -111 5 0
+@ 78 set -53 63 -111 5 0
+@ 78 set -52 63 -111 5 0
+@ 78 set -56 63 -110 5 0
+@ 78 set -55 63 -110 5 0
+@ 78 set -54 63 -110 5 0
+@ 78 set -53 63 -110 5 0
+@ 78 set -52 63 -110 5 0
+@ 78 set -56 63 -109 5 0
+@ 78 set -55 63 -109 5 0
+@ 78 set -54 63 -109 5 0
+@ 78 set -53 63 -109 5 0
+@ 78 set -52 63 -109 5 0
+@ 79 set -55 64 -112 0 0
+@ 79 set -54 64 -112 0 0
+@ 79 set -53 64 -112 0 0
+@ 79 set -55 64 -111 0 0
+@ 79 set -54 64 -111 0 0
+@ 79 set -53 64 -111 0 0
+@ 79 set -55 64 -110 0 0
+@ 79 set -54 64 -110 0 0
+@ 79 set -53 64 -110 0 0
+@ 79 set -55 65 -112 0 0
+@ 79 set -54 65 -112 0 0
+@ 79 set -53 65 -112 0 0
+@ 79 set -55 65 -111 0 0
+@ 79 set -54 65 -111 0 0
+@ 79 set -53 65 -111 0 0
+@ 79 set -55 65 -110 0 0
+@ 79 set -54 65 -110 0 0
+@ 79 set -53 65 -110 0 0
+@ 79 set -55 66 -111 0 0
+@ 79 set -54 66 -111 0 0
+@ 79 set -53 66 -111 0 0
+@ 80 set -56 64 -113 1 0
+@ 80 set -55 64 -113 1 0
+@ 80 set -54 64 -113 1 0
+@ 80 set -53 64 -113 1 0
+@ 80 set -52 64 -113 1 0
+@ 80 set -56 64 -112 1 0
+@ 80 set -52 64 -112 1 0
+@ 80 set -56 64 -111 1 0
+@ 80 set -52 64 -111 1 0
+@ 80 set -56 64 -110 1 0
+@ 80 set -52 64 -110 1 0
+@ 80 set -56 64 -109 1 0
+@ 80 set -55 64 -109 1 0
+@ 80 set -54 64 -109 1 0
+@ 80 set -53 64 -109 1 0
+@ 80 set -52 64 -109 1 0
+@ 80 set -56 65 -113 1 0
+@ 80 set -55 65 -113 1 0
+@ 80 set -54 65 -113 1 0
+@ 80 set -53 65 -113 1 0
+@ 80 set -52 65 -113 1 0
+@ 80 set -56 65 -112 1 0
+@ 80 set -52 65 -112 1 0
+@ 80 set -56 65 -111 1 0
+@ 80 set -52 65 -111 1 0
+@ 80 set -56 65 -110 1 0
+@ 80 set -52 65 -110 1 0
+@ 80 set -56 65 -109 1 0
+@ 80 set -55 65 -109 1 0
+@ 80 set -54 65 -109 1 0
+@ 80 set -53 65 -109 1 0
+@ 80 set -52 65 -109 1 0
 # two creepers, a pig and a zombie in the pen, 3 ticks before the strike
-@ 208 spawn -48 64 33 Creeper 0
-@ 208 spawn -50 64 33 Creeper 0
-@ 208 spawn -49 64 32 Pig 0
-@ 208 spawn -48 64 34 Zombie 0
+@ 83 spawn -53 64 -111 Creeper 0
+@ 83 spawn -55 64 -111 Creeper 0
+@ 83 spawn -54 64 -112 Pig 0
+@ 83 spawn -53 64 -110 Zombie 0
 # after the strike: open the east wall
-@ 213 set -46 63 33 1 0
-@ 213 set -46 64 33 0 0
-@ 213 set -46 65 33 0 0
-@ 213 set -47 64 33 0 0
-@ 213 set -47 65 33 0 0
+@ 88 set -51 63 -111 1 0
+@ 88 set -51 64 -111 0 0
+@ 88 set -51 65 -111 0 0
+@ 88 set -52 64 -111 0 0
+@ 88 set -52 65 -111 0 0
 # alice flies from her spawn over the pen and drops in
-@ 214 move 0 0 8 0 1
-@ 215 move 0 0 8 0 1
-@ 216 move 0 0 8 0 1
-@ 217 move 0 0 8 0 1
-@ 218 move 0 -6 0 6 1
-@ 219 move 0 -6 0 6 1
-@ 220 move 0 -6 0 6 1
-@ 221 move 0 -6 0 6 1
-@ 222 move 0 -6 0 6 1
-@ 223 move 0 -6 0 6 1
-@ 224 move 0 -2 0 -1 1
-@ 225 move 0 0 -8 0 1
-@ 226 move 0 0 -8 0 1
-@ 227 move 0 0 -8 0 1
-@ 228 move 0 0 -8 0 1
-@ 229 move 0 0 -1 0 1
-@ 288 respawn 0
+@ 89 move 0 0 8 0 1
+@ 91 move 0 0 8 0 1
+@ 93 move 0 0 8 0 1
+@ 95 move 0 0 8 0 1
+@ 97 move 0 -3 0 -8 1
+@ 99 move 0 -3 0 -8 1
+@ 101 move 0 -3 0 -8 1
+@ 103 move 0 -3 0 -8 1
+@ 105 move 0 -3 0 -8 1
+@ 107 move 0 -3 0 -8 1
+@ 109 move 0 -3 0 -8 1
+@ 111 move 0 -3 0 -8 1
+@ 113 move 0 -3 0 -8 1
+@ 115 move 0 -3 0 -8 1
+@ 117 move 0 -3 0 -8 1
+@ 119 move 0 -3 0 -8 1
+@ 121 move 0 -3 0 -8 1
+@ 123 move 0 -4 0 -5 1
+@ 125 move 0 0 -8 0 1
+@ 127 move 0 0 -8 0 1
+@ 129 move 0 0 -8 0 1
+@ 131 move 0 0 -8 0 1
+@ 133 move 0 0 -1 0 1
+@ 313 respawn 0

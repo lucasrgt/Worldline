@@ -216,10 +216,12 @@ in through the same path; the world inputs `use`, `ignite` and `break` act throu
 
 On the Beta 1.7.3 writer schedule a client sees the answer to what it did in tick T at the end of
 tick T + 1, and a login (two round trips) ends at the end of tick 4. The Beta 1.7.3 scripts with
-clients leave that slack: after every tick with a client input (or `use`, `ignite`, `break`) the
-next input comes at least one tick later, two after a login, and two more at the start when the
-anchor logs in before tick 1 (`LockstepRetime`, which the `world-`, `suite-` and `modgen-`
-generators apply to every Beta 1.7.3 script they write). Ticks without such inputs keep their
+clients were retimed for that by `LockstepRetime`: after every tick with a client input (or `use`,
+`ignite`, `break`) the next input comes at least one tick later, two after a login, and two more
+at the start when the anchor logs in before tick 1. The `world-`, `suite-` and `modgen-`
+generators apply it to every Beta 1.7.3 script they write. `mp-difficulty-peaceful` keeps its
+ticks: none of its inputs waits on an answer from the server, and its first comes after the login
+has ended. Ticks without such inputs keep their
 spacing, so world-only sequences such as the piston window keep their timing. The 1.2.5 writer
 sends within the tick, so 1.2.5 scripts need no slack.
 
@@ -787,20 +789,26 @@ ran the case header (`seed 17320110707`, `mobs 1`, `preload 196`, level.dat `spa
 `time 6000`, `rain 10000 1`, `thunder 10000 1`, so both strengths start at 1) with one idle player
 (`alice`, logged in at tick 1) for 300 ticks, for `rand-seed 17320111630 + 10k` and
 `dist-seed = rand-seed + 2`, and listed every `EntityLightningBolt` that entered
-`World.weatherEffects` (a throwaway print in the official twin, not committed):
+`World.lightningEntities` (a throwaway print in the official twin, not committed). The search was
+run again when the lockstep moved to the real network writer schedule: the player's chunks now
+become active a tick later, which moves every strike.
 
 | `rand-seed` | Strikes (tick: world `(x, y, z)`) |
 | --- | --- |
 | `17320111630` | none |
-| `17320111640` | 87: `(-28, 67, -21)` |
-| `17320111650` | **211: `(21, 64, 97)`, rel `(-49, 64, 33)`** |
-| `17320111660` | none |
+| `17320111640` | 54: `(-8, 67, -54)` |
+| `17320111650` | none |
+| `17320111660` | 114: `(182, 65, 146)`; 132: `(168, 64, 191)` |
 | `17320111670` | none |
-| `17320111680` | 157: `(146, 64, 168)`; 201: `(-90, 68, -23)`; 258: `(108, 67, 133)` |
+| `17320111680` | none |
+| `17320111690` | **86: `(16, 64, -47)`, rel `(-54, 64, -111)`** |
+| `17320111700` | none |
+| `17320111710` | none |
+| `17320111720` | none |
 
-`mp-thunder-lightning.script` freezes `rand-seed 17320111650`: a plank-floored, cobblestone-walled
-pen is built around `(21, 64, 97)` at ticks 203-205 and two `Creeper`s, a `Pig` and a `Zombie` are
-spawned in it at tick 208. The bolt still falls on `(21, 64, 97)` at tick 211: the pig becomes an
+`mp-thunder-lightning.script` freezes `rand-seed 17320111690`: a plank-floored, cobblestone-walled
+pen is built around `(16, 64, -47)` at ticks 78-80 and two `Creeper`s, a `Pig` and a `Zombie` are
+spawned in it at tick 83. The bolt still falls on `(16, 64, -47)` at tick 86: the pig becomes an
 `EntityPigZombie` and both creepers are charged. No fire is lit: `EntityLightningBolt` places fire
 only at difficulty 2 or more, and a Beta 1.7.3 server with monsters is at difficulty 1. alice then
 flies over and drops into the pen, where a charged creeper explodes next to her.
