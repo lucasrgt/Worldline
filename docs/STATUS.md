@@ -131,6 +131,14 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 - `gemini/cross-jdk` is not merged: it compiles the oracle drivers with `--release 8`, and the
   merged render code (records, pattern `instanceof`, switch arrows) does not compile for Java 8.
   It needs a rebase onto this branch with a Java 8 port of the render twins.
+- `claude/fix-fp-assoc`: the patched Fernflower also keeps the parentheses of float and double
+  `a + (b + c)` and `a * (b * c)` (`tools/toolchains/fernflower-fp-assoc.patch`). All four
+  workspaces were rebuilt with it on 2026-12-01; the old ones are
+  `local/workspaces/b1.7.3.fernflower-fp-nan-20261201` and
+  `local/workspaces/1.2.5.fernflower-1.0.0-20261201`. FP arithmetic sites 13 to 0, 1.2.5 NaN
+  flips 197 to 0, b1.7.3 NaN flips still 0. Frozen hashes unchanged at 4/4: server-simulation
+  26/26 and 1.2.5 7/7, client-simulation 35/35, worldgen 56/56 and 1.2.5 43/43, saves 7/7 and
+  1.2.5 8/8, rendering 172 scenes and 831 frames.
 - `verify-modloadermp` and `verify-stationapi` run the nineteen cases their manifest
   `server-simulation.cases` list names. ModLoaderMP adds no new kind of difference on the seven
   server-coverage cases (six `pk`-only, `mp-boats-fishing-sleep` at its `/time set`, tick 314).

@@ -51,7 +51,7 @@ public final class FernflowerBuild {
         try (Reader reader = Files.newBufferedReader(root.resolve(DESCRIPTOR), StandardCharsets.UTF_8)) {
             config.load(reader);
         }
-        Path patch = verifyPatch();
+        List<Path> patches = verifyPatches();
         Path base = localPath("local.path");
         Path artifact = resolveInside(base, required("artifact.path"));
         if ("--verify".equals(mode)) {
@@ -71,8 +71,8 @@ public final class FernflowerBuild {
         if ("--verify-reproducible".equals(mode)) {
             Path one = base.resolve("build/repro-1.jar"), two = base.resolve("build/repro-2.jar");
             try {
-                buildJar(repo, patch, base.resolve("build/work-1"), one, base);
-                buildJar(repo, patch, base.resolve("build/work-2"), two, base);
+                buildJar(repo, patches, base.resolve("build/work-1"), one, base);
+                buildJar(repo, patches, base.resolve("build/work-2"), two, base);
                 String sha1 = sha256(one), sha2 = sha256(two);
                 require(sha1.equals(sha2) && Files.size(one) == Files.size(two),
                         "non-reproducible build: " + sha1 + " != " + sha2);
@@ -85,18 +85,20 @@ public final class FernflowerBuild {
             ready(artifact);
             return;
         }
-        buildJar(repo, patch, base.resolve("build/work"), artifact, base);
+        buildJar(repo, patches, base.resolve("build/work"), artifact, base);
         verifyArtifact(artifact);
         ready(artifact);
     }
 
-    private void buildJar(Path repo, Path patch, Path work, Path target, Path base) throws Exception {
+    private void buildJar(Path repo, List<Path> patches, Path work, Path target, Path base) throws Exception {
         deleteTree(work, base);
         Path srcCopy = work.resolve("src"), classes = work.resolve("classes");
         Files.createDirectories(classes);
         copyTree(repo.resolve("src"), srcCopy);
         capture(work, "git", "init", "--quiet");
-        capture(work, "git", "apply", "--whitespace=nowarn", patch.toAbsolutePath().toString());
+        for (Path patch : patches) {
+            capture(work, "git", "apply", "--whitespace=nowarn", patch.toAbsolutePath().toString());
+        }
         verifySourceTree(srcCopy, "patched.source.sha256");
         List<Path> sources = sortedFiles(srcCopy, ".java");
         require(!sources.isEmpty(), "no Fernflower sources found");
@@ -155,12 +157,20 @@ public final class FernflowerBuild {
         return repo;
     }
 
-    private Path verifyPatch() throws Exception {
-        Path patch = root.resolve(required("patch.path")).normalize();
-        require(patch.startsWith(root) && Files.isRegularFile(patch), "missing patch file: " + patch);
-        String expected = required("patch.sha256"), actual = sha256(patch);
-        require(actual.equals(expected), "patch SHA-256 mismatch: expected " + expected + ", got " + actual);
-        return patch;
+    /** Verifies the ordered, comma-separated {@code patch.path} list against {@code patch.sha256}. */
+    private List<Path> verifyPatches() throws Exception {
+        String[] paths = required("patch.path").split(","), hashes = required("patch.sha256").split(",");
+        require(paths.length == hashes.length, "patch.path and patch.sha256 differ in length");
+        List<Path> patches = new ArrayList<>();
+        for (int i = 0; i < paths.length; i++) {
+            Path patch = root.resolve(paths[i].trim()).normalize();
+            require(patch.startsWith(root) && Files.isRegularFile(patch), "missing patch file: " + patch);
+            String expected = hashes[i].trim(), actual = sha256(patch);
+            require(actual.equals(expected), "patch SHA-256 mismatch for " + paths[i].trim()
+                    + ": expected " + expected + ", got " + actual);
+            patches.add(patch);
+        }
+        return patches;
     }
 
     private void verifySourceTree(Path srcDir, String key) throws Exception {

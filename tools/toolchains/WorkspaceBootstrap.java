@@ -67,10 +67,14 @@ public final class WorkspaceBootstrap {
 
     private Path verifyPatchedFernflower() throws Exception {
         Properties ff = load("artifacts/toolchains/fernflower.properties");
-        Path patch = root.resolve(required(ff, "patch.path")).normalize();
-        require(patch.startsWith(root) && Files.isRegularFile(patch), "missing patch: " + patch);
-        require(digestFile(patch, "SHA-256").equals(required(ff, "patch.sha256")),
-                "Fernflower patch SHA-256 mismatch");
+        String[] paths = required(ff, "patch.path").split(","), hashes = required(ff, "patch.sha256").split(",");
+        require(paths.length == hashes.length, "patch.path and patch.sha256 differ in length");
+        for (int i = 0; i < paths.length; i++) {
+            Path patch = root.resolve(paths[i].trim()).normalize();
+            require(patch.startsWith(root) && Files.isRegularFile(patch), "missing patch: " + patch);
+            require(digestFile(patch, "SHA-256").equals(hashes[i].trim()),
+                    "Fernflower patch SHA-256 mismatch: " + paths[i].trim());
+        }
         Path base = localPath(ff, "local.path");
         Path jar = base.resolve(required(ff, "artifact.path")).normalize();
         require(jar.startsWith(base) && Files.isRegularFile(jar),

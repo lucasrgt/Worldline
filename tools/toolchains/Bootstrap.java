@@ -34,18 +34,22 @@ public final class Bootstrap {
         switch (arguments[0]) {
             case "retromcp" -> {
                 executeRetroMcp();
-                runTool("tools/toolchains/FernflowerBuild.java", List.of());
+                buildFernflower(List.of());
             }
-            case "fernflower" -> runTool("tools/toolchains/FernflowerBuild.java",
-                    arguments.length == 2 ? List.of(arguments[1]) : List.of());
+            case "fernflower" -> buildFernflower(arguments.length == 2 ? List.of(arguments[1]) : List.of());
             case "workspace" -> {
                 executeRetroMcp();
-                runTool("tools/toolchains/FernflowerBuild.java", List.of());
+                buildFernflower(List.of());
                 runTool("tools/toolchains/WorkspaceBootstrap.java",
                         arguments.length == 2 ? List.of(arguments[1]) : List.of("all"));
             }
             default -> throw new IllegalArgumentException("unknown bootstrap target: " + arguments[0]);
         }
+    }
+
+    private void buildFernflower(List<String> flags) throws Exception {
+        runTool("tools/toolchains/FernflowerBuild.java", flags);
+        runTool("tools/toolchains/FernflowerOutputCheck.java", List.of());
     }
 
     private void executeRetroMcp() throws Exception {

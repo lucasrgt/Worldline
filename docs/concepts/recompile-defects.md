@@ -292,8 +292,9 @@ internal ASM) and compare official JARs against RetroMCP's recompiled `bin/` dir
 - Ordered floating-point comparison NaN-bias inversions are enforced by the shrink-only ratchet
   in `quality/recompile-fp-nan-defects.properties` (cleared to **0** entries for Beta 1.7.3).
 - Float/double constant-unfolding, reassociation, and literal-precision divergences across both
-  Beta 1.7.3 and 1.2.5 (13 recorded sites across 21,905 methods) are tracked in
-  `quality/recompile-fp-arith-defects.tsv` and documented in
+  Beta 1.7.3 and 1.2.5 are enforced by the strict baseline in
+  `quality/recompile-fp-arith-defects.tsv` (cleared from 13 sites to **0** across 21,905 methods by
+  the reassociation patch below) and documented in
   [Float and double arithmetic recompile defects](../reference/recompile-fp-arithmetic.md).
 
 - `java tools/harness/Gate.java` runs `RecompileDefectCheckTest` in `harness-self-tests` and runs
@@ -323,7 +324,15 @@ Two approaches were evaluated empirically against Beta 1.7.3:
 Patched `io.github.lassebq:fernflower:1.0.0` achieves 0 inverted sites with the smallest change to
 the decompiled sources and keeps RetroMCP unmodified.
 
-### Minimal patch
+### Minimal patches
+
+`artifacts/toolchains/fernflower.properties` lists the patches in `patch.path` and their SHA-256
+values in `patch.sha256`, comma-separated and applied in order:
+
+| Order | Patch | SHA-256 | Fixes |
+| ---: | --- | --- | --- |
+| 1 | `tools/toolchains/fernflower-fp-nan.patch` | `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e` | FP comparison NaN-bias inversion |
+| 2 | `tools/toolchains/fernflower-fp-assoc.patch` | `2e4173c30615869e6ebe8cf2f9da221557e194fd7b39ce437417c7e069d39415` | FP `+`/`*` reassociation |
 
 `tools/toolchains/fernflower-fp-nan.patch` (SHA-256
 `3668693eee4ae94a69085f5b98fedcb28e04519d4abb41dfc04066683762652e`) backports upstream JetBrains
@@ -338,6 +347,15 @@ Fernflower's NaN handling into `src/de/fernflower/modules/decompiler/SecondaryFu
    `VarType.getCommonSupertype(left, right)` and allow simplification only when the common supertype
    is non-null and neither `TYPE_FLOAT` nor `TYPE_DOUBLE`.
 
+`tools/toolchains/fernflower-fp-assoc.patch` changes `FunctionExprent.wrapOperandString` in
+`src/de/fernflower/modules/decompiler/exps/FunctionExprent.java`. Fernflower dropped the
+parentheses of a right operand that is the same associative operator, so `a + (b + c)` came out
+as `a + b + c`. It now keeps them when the expression type is `float` or `double`, the way it
+already keeps them for `-` and `/`. Integer nesting still prints without parentheses. The
+upstream equivalent of the NaN patch is `MCPHackers/Fernflower@1178fac`; that revision still
+drops these parentheses. See
+[Float and double arithmetic recompile defects](../reference/recompile-fp-arithmetic.md).
+
 ### Reproducible build and SHA-256 pin
 
 `artifacts/toolchains/fernflower.properties` and `tools/toolchains/FernflowerBuild.java` build the
@@ -347,14 +365,20 @@ patched decompiler deterministically into
 - Upstream checkout: `https://github.com/lassebq/fernflower.git` at
   `34881414f593a28d7e3f952540c16f149cbb4155` (clean `src/` SHA-256
   `c5d17f9ad9cdb07aa0ab5225508cdbb7291ea22d10c17e7f83216bb17a7f8fae`).
-- Patch applied in an isolated `git init` staging copy and checked against `patched.source.sha256`
-  (`9acf4772cf0982597662b078fb07e57379d86badf15ea4dadea2e329bc601013`).
+- Patches applied in order in an isolated `git init` staging copy and checked against
+  `patched.source.sha256` (`f255ac730f8ad0a72c4bc0031b1742b44f66c9d430f9b770589e47b1a0e91f03`).
 - Compiled with pinned JDK 21 (`--release 8`) and packaged with sorted ZIP entries, fixed manifest
   bytes, default compression, and fixed UTC timestamp `1980-01-01T00:00:00`.
-- Pinned artifact: **551,096 bytes**, SHA-256
-  `3c6149e914b7f81a53fd577944142d91a2b0c945d969a6d159c55f8423be557a` (verified byte-identical across
-  clean rebuilds in `TZ=UTC` and `TZ=America/Sao_Paulo` via
-  `java tools/toolchains/FernflowerBuild.java --verify-reproducible`).
+- Pinned artifact: `local/toolchains/fernflower-patched/build/fernflower-patched-fp-assoc.jar`,
+  **551,117 bytes**, SHA-256 `cdd4e91db7017abdfc9a46507c16c1c727ade4baf70b35b6e7654f1efcbe3e41`
+  (verified byte-identical across clean rebuilds in `TZ=UTC` and `TZ=America/Sao_Paulo` via
+  `java tools/toolchains/FernflowerBuild.java --verify-reproducible`). The NaN-only JAR
+  (`build/fernflower-patched.jar`, 551,096 bytes, SHA-256
+  `3c6149e914b7f81a53fd577944142d91a2b0c945d969a6d159c55f8423be557a`) keeps its own name, so
+  checkouts that still pin it keep verifying.
+- `java tools/toolchains/FernflowerOutputCheck.java` decompiles a small fixture with the pinned
+  JAR and fails unless float and double nesting keeps its parentheses, int nesting does not, and
+  `!(a <= b)` survives. `Bootstrap.java` runs it after every Fernflower build.
 
 ### Fail-closed bootstrap enforcement
 
@@ -366,8 +390,36 @@ patched decompiler deterministically into
   Beta 1.7.3 JARs, pins `workingDir` inside the current worktree's `local/workspaces/b1.7.3`, and
   invokes `org.mcphackers.mcp.main.MainCLI decompile <side>` with `fernflower-patched.jar` ahead of
   `RetroMCP-CLI-all.jar` on `-cp`. Any hash mismatch fails closed before decompilation starts.
+- `WorkspaceBootstrap.java` handles only `local/workspaces/b1.7.3`. `local/workspaces/1.2.5` is
+  rebuilt the same way by hand: run `org.mcphackers.mcp.main.MainCLI decompile client` and
+  `decompile server` inside the workspace with the pinned JAR ahead of `RetroMCP-CLI-all.jar`.
 - `tools/harness/RuntimeCheck.java` verifies `patch.sha256` on every gate run and verifies the built
   JAR's `expected.bytes` and `expected.sha256` whenever present or under `--required`.
+
+### Workspace rebuild
+
+On 2026-12-01 all four workspaces (`b1.7.3` and `1.2.5`, client and server) were re-decompiled
+with the two-patch JAR in staging copies, audited there, and swapped in with an atomic directory
+exchange. The previous workspaces are kept as `local/workspaces/b1.7.3.fernflower-fp-nan-20261201`
+(NaN patch only) and `local/workspaces/1.2.5.fernflower-1.0.0-20261201` (unpatched Fernflower; the
+1.2.5 workspace had never been rebuilt). The earlier unpatched b1.7.3 workspace is still
+`local/workspaces/b1.7.3.fernflower-1.0.0-20261130`.
+
+| Audit | Before | After |
+| --- | ---: | ---: |
+| `RecompileDefectCheck` FP NaN flips, b1.7.3 (8,472 methods) | 0 | 0 |
+| `Mc125Smoke.java audit` FP NaN flips, 1.2.5 (13,433 methods) | 197 sites (91 server, 106 client) | 0 |
+| `RecompileFpArithAudit` FP arithmetic, all 4 targets (21,905 methods) | 13 | 0 |
+
+Source changes from the rebuild: 3 files per b1.7.3 side (`Entity`, `WorldGenBigTree`, and the
+known `World` `try/finally` layout), 41 server and 47 client files for 1.2.5 (mostly the NaN
+patch, which 1.2.5 had not received).
+
+After the swap every twin verify still matched 4/4 with unchanged frozen hashes: server-simulation
+(26 b1.7.3 and 7 1.2.5 scripts), client-simulation (35 scripts), worldgen (56 b1.7.3 and 43 1.2.5
+traces), saves (7 b1.7.3 and 8 1.2.5 cases with 21 and 30 schemas) and render (172 scenes, 831
+frames). The 1.2.5 bare-arrow explosion now matches as well (see
+[server lockstep](../SERVER_LOCKSTEP.md)).
 
 ### Verification results
 
