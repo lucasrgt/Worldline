@@ -7,8 +7,6 @@ import org.lwjgl.input.Mouse;
 /** GUI pointer, slot, hover, enchant-option, button, and key-binding helpers for 1.2.5 scripts. */
 final class ClientstepGuiInputs {
   private final net.minecraft.client.Minecraft mc;
-  int guiMouseX;
-  int guiMouseY;
   int pointerX;
   int pointerY;
 
@@ -16,6 +14,11 @@ final class ClientstepGuiInputs {
     this.mc = mc;
   }
 
+  /**
+   * A container slot's centre: clicked with {@code button}, or with {@code doClick} false the
+   * pointer only moves there (an LWJGL motion event, button -1), so the frame's drawScreen draws
+   * that slot's tooltip.
+   */
   String slot(int index, int button, boolean doClick) {
     if (!(mc.currentScreen instanceof GuiContainer)) {
       return "no-screen";
@@ -32,6 +35,7 @@ final class ClientstepGuiInputs {
     int gy = top + target.yDisplayPosition + 8;
     if (!doClick) {
       aim(gx, gy);
+      Mouse.worldlinePush(-1, false, 0, pointerX, pointerY);
       return gx + "," + gy;
     }
     return click(gx, gy, button);
@@ -77,8 +81,6 @@ final class ClientstepGuiInputs {
    */
   private void aim(int gx, int gy) {
     GuiScreen screen = mc.currentScreen;
-    guiMouseX = gx;
-    guiMouseY = gy;
     pointerX = pixel(gx, screen.width, mc.displayWidth);
     pointerY = pixel(screen.height - 1 - gy, screen.height, mc.displayHeight);
   }

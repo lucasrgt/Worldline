@@ -9,7 +9,7 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees and equal hashes in a tree bin are ordered by identity hash, as in the 1.2.5 server lockstep.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=e4734d5eb1e11ebda448dba8b17743dbf8727df6fc980a78c573b83b5b25f517
+evidence.sha256=da182c6dd240a077ea93e17e2b66689c0db2434a9a5e4a7de32b8e0d5ea5cdfb
 inputs=mod-surface-scoped 1.2.5 client lockstep cases basics-125, blocks-tesr-fx-125, containers-gui-125, entities-anim-render-125, generated-world-125, minecarts-rails-125
 twins=official,mapped
 divergence=0
@@ -19,7 +19,7 @@ coverage.official.render.instructions=48982/79540
 coverage.official.mod-used.instructions=91551/150499
 coverage.official.mod-used.branches=6069/12595
 coverage.official.mod-used.methods=2056/2903
-qualified.commit=bb30e03a2
+qualified.commit=26e83a31a
 # JVM hooks of ClientstepRewriter and the 1.2.5 driver, each with why it only removes JVM
 # nondeterminism; the ChunkCoordIntPair lines match the 1.2.5 LockstepAgent policy and wire PIN.
 hazard.1=sj comparable a b

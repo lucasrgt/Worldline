@@ -11,13 +11,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.Display;
 
 /**
  * Minecraft 1.2.5 client lockstep driver: boots the headless 1.2.5 client, loads a singleplayer
- * Anvil world, drives scripted inputs tick-by-tick through {@code Minecraft.runTick()}, runs
- * mod-called render/TESR/GUI hooks when {@code render frames} is enabled, and writes
- * {@code client-trace 1..3}. Remapped to official names by ClientstepRemap for the official twin.
+ * Anvil world, then for every tick advances the virtual clock,
+ * queues the script's keyboard and mouse events (or applies direct setup ops), increments
+ * Minecraft.ticksRan exactly as runGameLoop does, calls Minecraft.runTick() and finishes the
+ * runGameLoop iteration in vanilla order (frameEnd), and writes {@code client-trace 1..3}.
+ * Remapped to official names by ClientstepRemap for the official twin.
  */
 public final class ClientstepMain {
   private static final Set<String> ALLOWED_THREADS = new HashSet<String>(Arrays.asList(
@@ -54,6 +57,8 @@ public final class ClientstepMain {
     ClientstepScript script = ClientstepScript.parse(new String(bytes, StandardCharsets.UTF_8));
     ClientstepScript.require(script.trace <= 3,
         "1.2.5 client lockstep supports trace 1..3 (mod-surface scoped)");
+    // the zone the date in a screenshot name is written in; nothing else formats a date
+    java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
     ClientstepReflect.math().setSeed(script.mathSeed);
     ClientstepRandom.configure(script);
     new ClientstepMain(script).run(
@@ -93,19 +98,13 @@ public final class ClientstepMain {
         for (String[] op : script.inputs(tick)) {
           applied.add(inputs.apply(op));
         }
+        // runGameLoop recomputes isGamePaused once per frame, after that frame's ticks.
         mc.isGamePaused = !mc.isMultiplayerWorld() && mc.currentScreen != null
             && mc.currentScreen.doesGuiPauseGame();
         setTicksRan(ticksRan() + 1);
         mc.runTick();
         observer.captureRay();
-        // runGameLoop drains the light queue once per frame, after the frame's ticks
-        // (Minecraft.java:597-599), before Display.update and the rendered frame.
-        if (mc.theWorld != null) {
-          mc.theWorld.updatingLighting();
-        }
-        if (script.render.equals("frames")) {
-          frame.run(script.trace >= 2, inputs.gui.guiMouseX, inputs.gui.guiMouseY);
-        }
+        frameEnd(script.render.equals("frames"));
         ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
         observer.observe("t " + tick, tick);
         for (String line : applied) {
@@ -121,6 +120,34 @@ public final class ClientstepMain {
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepMain.class.getClassLoader()
         .getResource("net/minecraft/client/Minecraft.class"));
     System.exit(0);
+  }
+
+  /**
+   * The rest of one Minecraft.runGameLoop iteration after its ticks, in vanilla order: the grass
+   * overlay flag, the sound listener, one light-queue drain, Display.update (the input poll; with
+   * F7 held it moves after the achievement toast), third person off inside an opaque block, the
+   * frame, the achievement toast and the F2 screenshot key.
+   */
+  private void frameEnd(boolean frames) {
+    RenderBlocks.fancyGrass = mc.gameSettings.fancyGraphics;
+    mc.sndManager.setListener(mc.thePlayer, 0F);
+    if (mc.theWorld != null) {
+      mc.theWorld.updatingLighting();
+    }
+    boolean f7 = Keyboard.isKeyDown(65); // Keyboard.KEY_F7
+    if (!f7) {
+      Display.update();
+    }
+    if (mc.thePlayer != null && mc.thePlayer.isEntityInsideOpaqueBlock()) {
+      mc.gameSettings.thirdPersonView = 0;
+    }
+    frame.run(frames);
+    mc.guiAchievement.updateAchievementWindow();
+    if (f7) {
+      Display.update();
+    }
+    ClientstepReflect.call(mc, net.minecraft.client.Minecraft.class,
+        "@m:net/minecraft/client/Minecraft:screenshotListener:()V");
   }
 
   private int ticksRan() {

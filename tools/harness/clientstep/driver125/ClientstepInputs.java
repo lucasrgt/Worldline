@@ -38,8 +38,8 @@ final class ClientstepInputs {
       Mouse.worldlinePush(-1, false, Integer.parseInt(op[1]), gui.pointerX, gui.pointerY);
       return echo;
     }
-    if ("turn".equals(cmd)) {
-      player.setAngles(Float.parseFloat(op[1]), Float.parseFloat(op[2]));
+    if ("turn".equals(cmd)) { // mouse motion; the next poll hands it to the frame's mouse look
+      Mouse.worldlineMove(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
       return echo;
     }
     if ("look".equals(cmd)) {
