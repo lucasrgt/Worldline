@@ -20,7 +20,7 @@ final class CensusProcess {
         .redirectOutput(log.toFile());
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");
-    return builder.start();
+    return GameSlots.start(builder, "census " + log.getFileName());
   }
 
   static String runCapture(Path directory, List<String> command, int timeoutSeconds)

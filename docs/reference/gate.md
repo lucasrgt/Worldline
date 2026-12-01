@@ -30,3 +30,32 @@ The default gate never starts Minecraft. It writes `reports/verify.json`.
 from `evidence/manifest.properties`. A change under a scoped prefix such as `smokes/<id>/` replays
 only scenario `<id>`; a change to any other producer replays the whole domain. A PIN commit git cannot
 resolve replays the whole domain. `WORLDLINE_QUALIFY_CHANGED_PLAN=1` prints the plan without running it.
+
+## Game JVM slots
+
+Every game JVM the oracles start takes a host-wide slot first, whichever agent, worktree or oracle
+starts it (`tools/harness/GameSlots.java`). A slot is an OS file lock on
+`~/.cache/worldline/slots/slot-K.lock`; the kernel drops it when the holding process exits, so a
+crash or a kill frees it. A JVM waiting for a slot blocks and logs one `worldline slots: ... waits`
+line.
+
+- `WORLDLINE_SLOTS=N` sets the number of slots; the default is 8. A game JVM uses about 1.4 to
+  1.7 of the host's 16 threads (measured with the one-core runtime flags: client lockstep
+  4235 CPU-s over 1492 s with two JVMs, server lockstep 2940 over 1038 s, terrain 1108 over 348 s).
+  Eight JVMs keep 11 to 14 threads busy and leave the rest for runners, javac and the desktop; at
+  about 1.3 GB each they hold about 11 GB of memory.
+- The per-oracle settings (`WORLDLINE_SAVES_JOBS`, `WORLDLINE_EXTERNAL_JOBS`,
+  `WORLDLINE_LOCKSTEP_PROCESSES`, `WORLDLINE_LOCKSTEP_PARALLEL`) stay as
+  caps inside one oracle, under the host-wide slots.
+- A run that needs several JVMs at once reserves them in one step: a connect-mode server and
+  client, a wire server and its client or two-client host, and a protocol smoke and the server its
+  adapter starts each take two slots. Reservations are taken whole while holding
+  `~/.cache/worldline/slots/alloc.lock`. The holder of that lock waits only for slots to come free,
+  and a slot comes free when its JVM exits, which never needs the lock. No run holds part of its
+  slots while it waits, so no two runs can each hold a slot the other needs: there is no deadlock.
+  `GameSlotsTest` (default gate) starts six runs of weight 1 and 2 at once on two slots, checks
+  that all finish and that at most two slots are ever in use, and kills a run that holds both
+  slots to show that they come back.
+- Runner JVMs (the oracle entry points and their orchestrators) take no slot: they only start and
+  hash game JVMs. If a runner is killed, the game JVMs it started can outlive it without a slot
+  until they end.

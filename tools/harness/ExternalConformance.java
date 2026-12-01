@@ -195,8 +195,10 @@ public final class ExternalConformance {
     ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
         .redirectErrorStream(true).redirectOutput(log.toFile());
     JvmThroughput.environment(builder.environment());
-    Process process = builder.start();
+    // the smoke JVM and the official server the adapter starts from it
+    GameSlots.Reservation slots = GameSlots.reserve(2, "protocol smoke");
     try {
+      Process process = GameSlots.start(builder, "protocol smoke");
       if (!process.waitFor(timeout, TimeUnit.SECONDS)) {
         String stuck = stuckAt(process.pid());
         List<ProcessHandle> tree = process.descendants().toList();
@@ -209,6 +211,7 @@ public final class ExternalConformance {
       if (process.exitValue() != 0) throw new IllegalStateException("smoke failed: " + tail(output));
       return output;
     } finally {
+      slots.close();
       Files.deleteIfExists(log);
     }
   }

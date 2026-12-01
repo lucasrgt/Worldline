@@ -24,6 +24,6 @@ final class ServerLockstepProcesses {
         .redirectErrorStream(true).redirectOutput(log.toFile());
     for (String name : List.of("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"))
       builder.environment().remove(name);
-    return builder.start();
+    return GameSlots.start(builder, "server lockstep " + trace.getFileName());
   }
 }

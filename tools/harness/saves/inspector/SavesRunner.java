@@ -239,7 +239,7 @@ public final class SavesRunner {
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");
     builder.environment().remove("XAUTHORITY");
-    return builder.start();
+    return GameSlots.start(builder, "saves " + log.getFileName());
   }
 
   private static int savesJobs() {

@@ -110,6 +110,7 @@ public final class WireOracle {
     proxySrc.add(root.resolve("tools/harness/BoundedSleep.java"));
     proxySrc.add(root.resolve("tools/harness/JvmThroughput.java"));
     proxySrc.add(root.resolve("tools/harness/VerifyMode.java"));
+    proxySrc.add(root.resolve("tools/harness/GameSlots.java"));
     List<Path> syncSrc = new ArrayList<>(sources(wireDir.resolve("sync")));
     syncSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
     List<Path> launcherSrc = sources(wireDir.resolve("launcher"));

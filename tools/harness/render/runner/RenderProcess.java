@@ -109,7 +109,7 @@ final class RenderProcess {
     if (offscreenGl) {
       configureOffscreenEnv(pb.environment());
     }
-    Process process = pb.start();
+    Process process = offscreenGl ? GameSlots.start(pb, "render " + label) : pb.start();
     if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
       process.descendants().sorted(Comparator.comparingLong(ProcessHandle::pid).reversed())
           .forEach(ProcessHandle::destroyForcibly);

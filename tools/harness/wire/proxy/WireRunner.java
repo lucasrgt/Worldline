@@ -172,6 +172,7 @@ public final class WireRunner {
     List<WirePacket> captured;
     List<String> proxyErrors;
     boolean lockstep = serverSpec == null && clientSpec == null && !freeRunning;
+    GameSlots.Reservation slots = GameSlots.reserve(2, "wire session " + tag); // server and client
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld, game,
             false, lockstep)
@@ -195,6 +196,8 @@ public final class WireRunner {
           throw new IllegalStateException(clientErr + "\nserver tail:\n" + server.tail());
         }
       }
+    } finally {
+      slots.close();
     }
     String stateText = Files.isRegularFile(stateOut)
         ? Files.readString(stateOut, StandardCharsets.UTF_8) : "client_error=" + clientErr + "\n";
@@ -244,7 +247,7 @@ public final class WireRunner {
     pb.environment().put("WORLDLINE_WIRE_USERNAME", "WirePlayer");
     pb.environment().put("WORLDLINE_WIRE_GAME", game);
     pb.environment().put("WORLDLINE_WIRE_STATE_OUT", stateOut.toString());
-    Process proc = pb.start();
+    Process proc = GameSlots.start(pb, "wire client");
     if (!proc.waitFor(120, TimeUnit.SECONDS)) {
       proc.destroyForcibly();
       return 124;

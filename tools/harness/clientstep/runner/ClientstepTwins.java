@@ -129,7 +129,7 @@ final class ClientstepTwins {
     environment.remove("DISPLAY");
     environment.remove("WAYLAND_DISPLAY");
     environment.remove("XAUTHORITY");
-    return builder.start();
+    return GameSlots.start(builder, "client " + trace.getFileName());
   }
 
   private static Path log(Path trace) {

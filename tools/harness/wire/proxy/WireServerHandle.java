@@ -119,7 +119,7 @@ final class WireServerHandle implements AutoCloseable {
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
     pb.environment().remove("XAUTHORITY");
-    process = pb.start();
+    process = GameSlots.start(pb, "wire server");
     Thread reader = new Thread(this::pumpLog, "wire-server-log");
     reader.setDaemon(true);
     reader.start();
@@ -275,7 +275,7 @@ final class WireServerHandle implements AutoCloseable {
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
     pb.environment().remove("XAUTHORITY");
-    Process p = pb.start();
+    Process p = GameSlots.start(pb, "wire fixture");
     if (!p.waitFor(120, TimeUnit.SECONDS) || p.exitValue() != 0) {
       throw new IllegalStateException("fixture world generation failed for " + name);
     }

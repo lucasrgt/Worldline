@@ -143,7 +143,7 @@ final class ClientstepWindowTwins {
     environment.clear();
     environment.putAll(display.childEnvironment(directory, alsoft));
     display.guard(environment);
-    return builder.start();
+    return GameSlots.start(builder, "window client " + trace.getFileName());
   }
 
   private static Path log(Path trace) {

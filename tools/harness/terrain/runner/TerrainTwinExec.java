@@ -165,8 +165,8 @@ final class TerrainTwinExec {
         classes.resolve(twin) + sep + gameCp, main));
     cmd.addAll(appArgs);
     Files.createDirectories(log.toAbsolutePath().getParent());
-    return TerrainProcess.headless(JvmThroughput.command(cmd), world).redirectErrorStream(true)
-        .redirectOutput(log.toFile()).start();
+    return GameSlots.start(TerrainProcess.headless(JvmThroughput.command(cmd), world).redirectErrorStream(true)
+        .redirectOutput(log.toFile()), "terrain " + log.getFileName());
   }
 
   private static void requireIdentical(List<Path> traces) throws IOException {
