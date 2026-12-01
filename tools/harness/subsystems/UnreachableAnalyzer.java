@@ -26,7 +26,8 @@ final class UnreachableAnalyzer {
         Map<String, Integer> constFields = new HashMap<>();
         Map<String, String> fieldProofs = new HashMap<>();
         Set<String> deadTypes = new HashSet<>();
-        State state = runRta(classes, thirdParty, constFields, deadTypes, allGuards);
+        UnreachableEscapeProofs.EscapeResult escape = UnreachableEscapeProofs.EscapeResult.EMPTY;
+        State state = runRta(classes, thirdParty, constFields, deadTypes, allGuards, escape);
         for (int iter = 0; iter < 6; iter++) {
             Map<String, Integer> nextConst = new HashMap<>();
             Map<String, String> nextProofs = new HashMap<>();
@@ -46,11 +47,14 @@ final class UnreachableAnalyzer {
             UnreachableMathProofs.mergeGuards(nextGuards, UnreachableMathProofs.findAllInterproc(
                     classes, state.reachable, state.instantiated, state.ldcClasses,
                     state.unboundedReflection, state.cfgs, nextConst, nextDead, allGuards));
+            UnreachableEscapeProofs.EscapeResult nextEsc = UnreachableEscapeProofs.analyze(
+                    classes, state.reachable, state.instantiated, state.ldcClasses,
+                    state.unboundedReflection);
             if (nextConst.equals(constFields) && nextDead.equals(deadTypes)
-                    && nextGuards.equals(allGuards)) break;
+                    && nextGuards.equals(allGuards) && nextEsc.equals(escape)) break;
             constFields = nextConst; fieldProofs = nextProofs; deadTypes = nextDead;
-            allGuards = nextGuards;
-            state = runRta(classes, thirdParty, constFields, deadTypes, allGuards);
+            allGuards = nextGuards; escape = nextEsc;
+            state = runRta(classes, thirdParty, constFields, deadTypes, allGuards, escape);
         }
         return collectFindings(classes, thirdParty, state, constFields, fieldProofs,
                 deadTypes, allGuards);
@@ -124,8 +128,9 @@ final class UnreachableAnalyzer {
 
     private static State runRta(Map<String, UnreachableClassFile.Cls> classes, Set<String> thirdParty,
             Map<String, Integer> constFields, Set<String> deadTypes,
-            Map<String, Map<Integer, UnreachableCfg.GuardReason>> factoryGuards) {
-        State s = new State();
+            Map<String, Map<Integer, UnreachableCfg.GuardReason>> factoryGuards,
+            UnreachableEscapeProofs.EscapeResult escape) {
+        State s = new State(escape);
         for (UnreachableClassFile.Cls c : classes.values()) {
             if (thirdParty.contains(c.name())) continue;
             for (UnreachableClassFile.Mth m : c.methods()) {
@@ -183,7 +188,8 @@ final class UnreachableAnalyzer {
                 if (s.virtualCalls.add(vkey)) {
                     String sig = ins.name() + ins.desc();
                     for (String ic : List.copyOf(s.instantiated)) {
-                        if (UnreachableHierarchy.isSubtype(ic, ins.owner(), classes)) {
+                        if (UnreachableHierarchy.isSubtype(ic, ins.owner(), classes)
+                                && s.escape.allowVirtual(ic, ins.owner(), sig)) {
                             String res = UnreachableHierarchy.resolveMethod(ic, sig, classes);
                             if (res != null) s.addMethod(res);
                         }
@@ -226,6 +232,7 @@ final class UnreachableAnalyzer {
     }
 
     private static final class State {
+        final UnreachableEscapeProofs.EscapeResult escape;
         final Set<String> reachable = new HashSet<>(), instantiated = new HashSet<>();
         final Set<String> initialized = new HashSet<>(), virtualCalls = new HashSet<>();
         final Set<String> ldcClasses = new HashSet<>();
@@ -233,6 +240,8 @@ final class UnreachableAnalyzer {
         final Map<String, UnreachableCfg.CfgResult> cfgs = new HashMap<>();
         final Deque<String> worklist = new ArrayDeque<>();
         boolean unboundedReflection;
+
+        State(UnreachableEscapeProofs.EscapeResult escape) { this.escape = escape; }
 
         void addMethod(String mkey) { if (reachable.add(mkey)) worklist.add(mkey); }
 
@@ -252,7 +261,8 @@ final class UnreachableAnalyzer {
             for (String vc : virtualCalls) {
                 int hash = vc.indexOf('#');
                 String callOwner = vc.substring(0, hash), sig = vc.substring(hash + 1);
-                if (UnreachableHierarchy.isSubtype(name, callOwner, classes)) {
+                if (UnreachableHierarchy.isSubtype(name, callOwner, classes)
+                        && escape.allowVirtual(name, callOwner, sig)) {
                     String res = UnreachableHierarchy.resolveMethod(name, sig, classes);
                     if (res != null) addMethod(res);
                 }
@@ -264,6 +274,7 @@ final class UnreachableAnalyzer {
                 for (UnreachableClassFile.Mth m : cc.methods()) {
                     if ((m.access() & (UnreachableClassFile.ACC_ABSTRACT | UnreachableClassFile.ACC_STATIC)) == 0
                             && !"<init>".equals(m.name()) && !"<clinit>".equals(m.name())
+                            && escape.allowExternal(name, m.name(), m.desc())
                             && UnreachableHierarchy.isExternalOverride(cur, m.name(), m.desc(), classes)) {
                         String res = UnreachableHierarchy.resolveMethod(name, m.sig(), classes);
                         if (res != null) addMethod(res);
