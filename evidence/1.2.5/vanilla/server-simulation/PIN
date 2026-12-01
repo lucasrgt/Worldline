@@ -9,20 +9,20 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees (LockstepTickProbe) and equal hashes in a tree bin are ordered by identity hash.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=9569f197deaf41fb4182fba58678256fee66246fe7a7549213e797d5939ea9da
+evidence.sha256=86f5933045824e4356c9e86545969cefa6c6e454ae90a74ed4afd2e329b0f1c5
 inputs=lockstep cases world-only, players-actions, nether, generated-12500001..12500004
 twins=official,mapped
 divergence=0
 # JaCoCo 0.8.12 over the mapped 1.2.5 twin, aggregate of the 7 frozen runs; see docs/SERVER_LOCKSTEP.md.
-coverage.mapped.methods=3975/5639
-coverage.mapped.lines=24478/35568
-coverage.mapped.branches=12320/21043
-coverage.mapped.simulation.methods=2665/3478
-coverage.mapped.simulation.lines=17398/23476
-coverage.mapped.simulation.branches=9597/15313
+coverage.mapped.methods=3985/5639
+coverage.mapped.lines=24479/35568
+coverage.mapped.branches=12365/21043
+coverage.mapped.simulation.methods=2678/3478
+coverage.mapped.simulation.lines=17400/23476
+coverage.mapped.simulation.branches=9626/15313
 coverage.floor.mapped.methods=70
 coverage.floor.mapped.lines=68
 coverage.floor.mapped.branches=57
 coverage.floor.mapped.simulation.lines=73
 coverage.floor.mapped.simulation.branches=61
-qualified.commit=9aede24ef
+qualified.commit=000d74b5c
