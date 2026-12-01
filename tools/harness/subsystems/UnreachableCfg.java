@@ -202,6 +202,11 @@ final class UnreachableCfg {
                 case "int-range" -> "dead-branch:int-range:" + detail + ":" + side;
                 case "double-bound" -> "dead-branch:double-bound:" + detail + ":" + side;
                 case "call-arg" -> "dead-branch:const-call-arg:" + detail + ":" + side;
+                case "call-arg-range" -> "dead-branch:call-arg-range:" + detail + ":" + side;
+                case "fresh-zero" -> "dead-branch:fresh-single-use-zero:" + detail + ":" + side;
+                case "const-size-buffer" -> "dead-branch:const-size-buffer:" + detail + ":" + side;
+                case "implied-can-place" -> "dead-branch:implied-can-place:" + detail + ":" + side;
+                case "byte-array-value-set" -> "dead-branch:byte-array-value-set:" + detail + ":" + side;
                 case "factory" -> "dead-branch:const-factory-arg:" + detail + ":" + side;
                 default -> "dead-branch:const-literal:" + detail + ":" + side;
             };

@@ -22,6 +22,7 @@ public final class UnreachableLedgerCheckTest {
             UnreachableAnalyzer.Result result = UnreachableAnalyzer.analyze(classes);
             verifyPositiveDetections(result);
             verifyFailClosedRejections(result);
+            UnreachableExtraProofsTest.run(temp);
             System.out.println("  unreachable ledger self-test: passed");
         } finally {
             SafeTreeDelete.delete(temp);

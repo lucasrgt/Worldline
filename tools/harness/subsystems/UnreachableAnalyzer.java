@@ -41,12 +41,10 @@ final class UnreachableAnalyzer {
                 }
             }
             Map<String, Map<Integer, UnreachableCfg.GuardReason>> nextGuards = new HashMap<>(factoryGuards);
-            UnreachableDoubleBounds.findConstDoubleArgGuards(classes, state.reachable, state.cfgs)
-                    .forEach((k, v) -> nextGuards.merge(k, v, (a, b) -> {
-                        Map<Integer, UnreachableCfg.GuardReason> m = new HashMap<>(b);
-                        m.putAll(a);
-                        return m;
-                    }));
+            UnreachableMathProofs.mergeGuards(nextGuards,
+                    UnreachableDoubleBounds.findConstDoubleArgGuards(classes, state.reachable, state.cfgs));
+            UnreachableMathProofs.mergeGuards(nextGuards, UnreachableMathProofs.findAllInterproc(
+                    classes, state.reachable, state.instantiated, state.cfgs));
             if (nextConst.equals(constFields) && nextDead.equals(deadTypes)
                     && nextGuards.equals(allGuards)) break;
             constFields = nextConst;

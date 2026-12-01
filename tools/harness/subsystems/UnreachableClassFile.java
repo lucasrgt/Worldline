@@ -200,7 +200,7 @@ final class UnreachableClassFile {
         int[] targets = null;
         if (op == 16) val = code[pc + 1];
         else if (op == 17) val = (short) u16(code, pc + 1);
-        else if ((op >= 21 && op <= 25) || (op >= 54 && op <= 58)) val = code[pc + 1] & 0xFF;
+        else if ((op >= 21 && op <= 25) || (op >= 54 && op <= 58) || op == 188) val = code[pc + 1] & 0xFF;
         else if (op == 132) { val = code[pc + 1] & 0xFF; aux = code[pc + 2]; }
         else if (op == 20) {
             int idx = u16(code, pc + 1);
