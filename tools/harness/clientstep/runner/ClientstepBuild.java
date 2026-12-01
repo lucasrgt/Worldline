@@ -4,6 +4,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.jar.Attributes;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -39,6 +43,40 @@ final class ClientstepBuild {
         classes.resolve("official").toString()), 120);
     extractResources(w.workspace.resolve("jars/minecraft.jar"), classes.resolve("resources"));
     return classes;
+  }
+
+  Path buildAgent(Path classes) throws Exception {
+    Path jar = classes.resolve("clientstep-agent.jar");
+    if (Files.isRegularFile(jar))
+      return jar;
+    Path home = w.root.resolve(ClientstepWorkspace.HOME);
+    String asm = ClientstepWorkspace.ASM;
+    Path outDir = classes.resolve("agent");
+    List<Path> files = sources(home.resolve("agent"));
+    files.add(w.root.resolve("tools/harness/HexDigest.java"));
+    List<String> opts = new ArrayList<String>();
+    opts.add("--add-exports");
+    opts.add(asm + "=ALL-UNNAMED");
+    opts.add("--add-exports");
+    opts.add(asm + ".tree=ALL-UNNAMED");
+    javac(outDir, null, files, opts);
+    Manifest manifest = new Manifest();
+    manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
+    manifest.getMainAttributes().putValue("Premain-Class", "ClientstepAgent");
+    JarOutputStream out = new JarOutputStream(Files.newOutputStream(jar), manifest);
+    try {
+      for (Path path : SafeTreeDelete.paths(outDir)) {
+        if (Files.isRegularFile(path)) {
+          String rel = outDir.relativize(path).toString().replace('\\', '/');
+          out.putNextEntry(new JarEntry(rel));
+          out.write(Files.readAllBytes(path));
+          out.closeEntry();
+        }
+      }
+    } finally {
+      out.close();
+    }
+    return jar;
   }
 
   private void javac(Path output, String classpath, List<Path> sources, List<String> options) throws Exception {
