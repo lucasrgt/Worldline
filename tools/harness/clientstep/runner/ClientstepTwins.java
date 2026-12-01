@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -37,8 +38,9 @@ final class ClientstepTwins {
     boolean connect = ClientstepConnectRun.connect(script);
     ClientstepConnectRun server = new ClientstepConnectRun(w, classes);
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
+    boolean sequential = "1".equals(System.getenv("CLIENTSTEP_SEQUENTIAL"));
     for (String twin : TWINS) {
-      List<Process> pair = new ArrayList<>();
+      List<Process> pair = new ArrayList<Process>();
       for (int run = 1; run <= 2; run++) {
         Path directory = w.out.resolve("runs/" + name + "-" + twin + "-" + run);
         if (Files.exists(directory))
@@ -49,26 +51,22 @@ final class ClientstepTwins {
         Files.deleteIfExists(trace);
         traces.add(trace);
         String agent = w.coverage && twin.equals("official") && run == 1 ? name : null;
+        Process proc;
         if (connect) // server and client to completion, one pair at a time
-          pair.add(server.run(twin, script, directory,
-              (properties, arguments) -> launch(twin, script, trace, directory, agent, properties, arguments)));
+          proc = server.run(twin, script, directory,
+              (properties, arguments) -> launch(twin, script, trace, directory, agent, properties, arguments));
         else
-          pair.add(launch(twin, script, trace, directory, agent, List.of(), List.of()));
-      }
-      for (int index = 0; index < 2; index++) {
-        Process process = pair.get(index);
-        Path log = log(traces.get(traces.size() - 2 + index));
-        if (!process.waitFor(3600, TimeUnit.SECONDS)) {
-          pair.forEach(Process::destroyForcibly);
-          throw new IllegalStateException("client twin timed out: " + log);
+          proc = launch(twin, script, trace, directory, agent,
+              Collections.<String>emptyList(), Collections.<String>emptyList());
+        pair.add(proc);
+        if (sequential) {
+          awaitChecked(proc, trace, twin, pair);
         }
-        ClientstepWorkspace.require(process.exitValue() == 0, "client twin failed: " + tail(log));
-        String output = Files.readString(log, StandardCharsets.UTF_8);
-        ClientstepWorkspace.require(output.contains(HEADLESS), "headless proof is absent from " + log);
-        String source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
-            : w.game.officialSourceMarker;
-        ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
-            && output.replace('\\', '/').contains(source), "wrong Minecraft class source in " + log);
+      }
+      if (!sequential) {
+        for (int index = 0; index < 2; index++) {
+          awaitChecked(pair.get(index), traces.get(traces.size() - 2 + index), twin, pair);
+        }
       }
     }
     for (Path trace : traces)
@@ -84,6 +82,52 @@ final class ClientstepTwins {
       for (Path directory : directories)
         w.delete(directory);
     return sha;
+  }
+
+  /**
+   * Runs one headless official client JVM instrumented with JaCoCo (strictly one game process at a
+   * time) and returns its trace SHA-256 so the caller can verify it against frozen evidence.
+   */
+  String officialCoverageOnce(Path script) throws Exception {
+    String name = ClientstepWorkspace.stem(script);
+    official = w.officialJar();
+    ClientstepWorkspace.require(!ClientstepConnectRun.connect(script),
+        "officialCoverageOnce is for singleplayer scripts only: " + name);
+    Path directory = w.out.resolve("runs/" + name + "-official-cov");
+    if (Files.exists(directory)) {
+      w.delete(directory);
+    }
+    Files.createDirectories(directory);
+    Path trace = w.out.resolve(name + "-official-cov.trace");
+    Files.deleteIfExists(trace);
+    Process process = launch("official", script, trace, directory, name,
+        Collections.<String>emptyList(), Collections.<String>emptyList());
+    awaitChecked(process, trace, "official", Collections.singletonList(process));
+    String sha = HexDigest.sha256Hex(Files.readAllBytes(trace));
+    Files.move(trace, w.out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
+    Files.deleteIfExists(log(trace));
+    if (!"1".equals(System.getenv("CLIENTSTEP_KEEP"))) {
+      w.delete(directory);
+    }
+    return sha;
+  }
+
+  private void awaitChecked(Process process, Path trace, String twin, List<Process> group)
+      throws Exception {
+    Path log = log(trace);
+    if (!process.waitFor(3600, TimeUnit.SECONDS)) {
+      for (Process p : group) {
+        p.destroyForcibly();
+      }
+      throw new IllegalStateException("client twin timed out: " + log);
+    }
+    ClientstepWorkspace.require(process.exitValue() == 0, "client twin failed: " + tail(log));
+    String output = ClientstepWorkspace.readUtf8(log);
+    ClientstepWorkspace.require(output.contains(HEADLESS), "headless proof is absent from " + log);
+    String source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
+        : w.game.officialSourceMarker;
+    ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
+        && output.replace('\\', '/').contains(source), "wrong Minecraft class source in " + log);
   }
 
   /**
@@ -108,6 +152,10 @@ final class ClientstepTwins {
         "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED",
         "-Djava.awt.headless=true", "-Dclientstep.game=" + w.game.id, "-Duser.home=" + directory, "-Xmx1g"));
     command.addAll(w.game.jvmOptions());
+    String tmpDir = System.getenv("TMPDIR");
+    if (tmpDir != null && !tmpDir.isEmpty()) {
+      command.add("-Djava.io.tmpdir=" + tmpDir);
+    }
     if (agent != null) {
       Path dump = w.out.resolve("coverage/classes");
       Files.createDirectories(dump);

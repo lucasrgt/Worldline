@@ -31,8 +31,8 @@ public final class RenderOracle {
       }
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
-            "usage: java tools/harness/render/RenderOracle.java"
-                + " verify|freeze|scenes|dump|coverage|options-verify|options-freeze|calibrate");
+            "usage: java tools/harness/render/RenderOracle.java verify|freeze|scenes|dump"
+                + "|coverage|coverage-official|options-verify|options-freeze|calibrate");
       }
       Path root = Path.of("").toAbsolutePath().normalize();
       Path classes = compileRunner(root);
