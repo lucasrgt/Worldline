@@ -586,627 +586,699 @@ C2S 577 0x0A Flying onGround=true t=717 raw_sha256=426e75c2b5c719ae46005abc57144
 C2S 578 0x00 KeepAlive id=834483795 t=737 raw_sha256=b6abc21e98335da60d774fae224d709f5db3898590c1bde68c151bcf072e0463
 C2S 579 0x0A Flying onGround=true t=738 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
 C2S 580 0xFF KickDisconnect reason="Quitting" t=746 raw_sha256=9f5b60d7710b5c85dc288890ed0973372a6dfee44d03c6f0e8c9f9c27ee7fc98
-S2C 1 0x02 Handshake str="-" raw_sha256=c96e3a714b555fab4ccd4e6f381b56b4d86420a107b70f62a5482decd7c798c6
-S2C 2 0x01 Login entity=E1 user="" levelType="default" mode=0 dim=0 diff=1 height=0 maxPlayers=20 raw_sha256=normalized(entity-id)
-S2C 3 0x06 SpawnPosition x=8 y=70 z=8 raw_sha256=2e380281160db6e0988c73c8ccac23ffdc50541a4ceb71e88668a848013935ff
-S2C 4 0xCA PlayerAbilities invuln=false flying=false allowFly=false creative=false raw_sha256=4d26344c6f1a18b03570243a1b2a0f817fd22697f48e665c5612c6f4a6a9dac3
-S2C 5 0x04 UpdateTime phase=0 time=NORM raw_sha256=normalized(time)
-S2C 6 0x18 MobSpawn entity=E2 type=90 pos=(272,2176,368) rot=(NORM) meta=[0:0=0,16:0=0,1:1=300,8:2=0,12:2=0] raw_sha256=normalized(mob-yaw)
-S2C 7 0x1C EntityVelocity entity=E2 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 8 0x18 MobSpawn entity=E3 type=120 pos=(208,2176,368) rot=(NORM) meta=[0:0=0,16:2=0,1:1=300,8:2=0,12:2=0] raw_sha256=normalized(mob-yaw)
-S2C 9 0x1C EntityVelocity entity=E3 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 10 0x1A EntityExpOrb entity=E4 pos=(48,2245,144) xp=60 raw_sha256=normalized(entity-id)
-S2C 11 0x1C EntityVelocity entity=E4 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 12 0x32 PreChunk cx=0 cz=0 load=true raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
-S2C 13 0x32 PreChunk cx=1 cz=0 load=true raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
-S2C 14 0x32 PreChunk cx=1 cz=1 load=true raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
-S2C 15 0x32 PreChunk cx=0 cz=1 load=true raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
-S2C 16 0x32 PreChunk cx=-1 cz=1 load=true raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
-S2C 17 0x32 PreChunk cx=-1 cz=0 load=true raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
-S2C 18 0x32 PreChunk cx=-1 cz=-1 load=true raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
-S2C 19 0x32 PreChunk cx=0 cz=-1 load=true raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
-S2C 20 0x32 PreChunk cx=1 cz=-1 load=true raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
-S2C 21 0x32 PreChunk cx=2 cz=-1 load=true raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
-S2C 22 0x32 PreChunk cx=2 cz=0 load=true raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
-S2C 23 0x32 PreChunk cx=2 cz=1 load=true raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
-S2C 24 0x32 PreChunk cx=2 cz=2 load=true raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
-S2C 25 0x32 PreChunk cx=1 cz=2 load=true raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
-S2C 26 0x32 PreChunk cx=0 cz=2 load=true raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
-S2C 27 0x32 PreChunk cx=-1 cz=2 load=true raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
-S2C 28 0x32 PreChunk cx=-2 cz=2 load=true raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
-S2C 29 0x32 PreChunk cx=-2 cz=1 load=true raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
-S2C 30 0x32 PreChunk cx=-2 cz=0 load=true raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
-S2C 31 0x32 PreChunk cx=-2 cz=-1 load=true raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
-S2C 32 0x32 PreChunk cx=-2 cz=-2 load=true raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
-S2C 33 0x32 PreChunk cx=-1 cz=-2 load=true raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
-S2C 34 0x32 PreChunk cx=0 cz=-2 load=true raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
-S2C 35 0x32 PreChunk cx=1 cz=-2 load=true raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
-S2C 36 0x32 PreChunk cx=2 cz=-2 load=true raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
-S2C 37 0x32 PreChunk cx=3 cz=-2 load=true raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
-S2C 38 0x32 PreChunk cx=3 cz=-1 load=true raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
-S2C 39 0x32 PreChunk cx=3 cz=0 load=true raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
-S2C 40 0x32 PreChunk cx=3 cz=1 load=true raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
-S2C 41 0x32 PreChunk cx=3 cz=2 load=true raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
-S2C 42 0x32 PreChunk cx=3 cz=3 load=true raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
-S2C 43 0x32 PreChunk cx=2 cz=3 load=true raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
-S2C 44 0x32 PreChunk cx=1 cz=3 load=true raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
-S2C 45 0x32 PreChunk cx=0 cz=3 load=true raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
-S2C 46 0x32 PreChunk cx=-1 cz=3 load=true raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
-S2C 47 0x32 PreChunk cx=-2 cz=3 load=true raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
-S2C 48 0x32 PreChunk cx=-3 cz=3 load=true raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
-S2C 49 0x32 PreChunk cx=-3 cz=2 load=true raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
-S2C 50 0x32 PreChunk cx=-3 cz=1 load=true raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
-S2C 51 0x32 PreChunk cx=-3 cz=0 load=true raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
-S2C 52 0x32 PreChunk cx=-3 cz=-1 load=true raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
-S2C 53 0x32 PreChunk cx=-3 cz=-2 load=true raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
-S2C 54 0x32 PreChunk cx=-3 cz=-3 load=true raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
-S2C 55 0x32 PreChunk cx=-2 cz=-3 load=true raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
-S2C 56 0x32 PreChunk cx=-1 cz=-3 load=true raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
-S2C 57 0x32 PreChunk cx=0 cz=-3 load=true raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
-S2C 58 0x32 PreChunk cx=1 cz=-3 load=true raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
-S2C 59 0x32 PreChunk cx=2 cz=-3 load=true raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
-S2C 60 0x32 PreChunk cx=3 cz=-3 load=true raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
-S2C 61 0xC9 PlayerInfo name="WirePlayer" online=true ping=NORM raw_sha256=normalized(player-ping)
-S2C 62 0x0D PlayerLookMove x=8.5 stance=71.62000000476837 y=70.0 z=8.5 yaw=0.0 pitch=0.0 onGround=false raw_sha256=e3ff161edaeb67381c04c016531661ac38f5a02aa57be8b0e7f5a60f95a169fc
-S2C 63 0x68 WindowItems win=0 count=45 nonEmpty=[36=284:1:0,37=4:8:0,38=17:4:0,39=272:1:0,40=259:1:0,41=297:1:0,42=373:1:8194,43=335:1:0] raw_sha256=85cd9a7e41b88ddcf92a6fb93db68bd2e87e930afe206f7c9bb285118d64da3e
-S2C 64 0x67 SetSlot win=-1 slot=-1 item=empty raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
-S2C 65 0x67 SetSlot win=0 slot=36 item=284:1:0 raw_sha256=ace60df290bc9f7198c0f6f6570ed0929e387c6d0fe944cdc8990d0c0ebccd37
-S2C 66 0x67 SetSlot win=0 slot=37 item=4:8:0 raw_sha256=7fee5190ef760a7712f741ce30e83680e95413bbcad2e6cc353fa98ee16c98b1
-S2C 67 0x67 SetSlot win=0 slot=38 item=17:4:0 raw_sha256=1a764944c98a15d2d85cc14d61ace55d56e2f91891521e62a061ae0e7c00dce1
-S2C 68 0x67 SetSlot win=0 slot=39 item=272:1:0 raw_sha256=e6b28fc6684a44550c749024397b5fedeb59c09355e804d870b59d1f618e2bea
-S2C 69 0x67 SetSlot win=0 slot=40 item=259:1:0 raw_sha256=aa36c6632f2c247f13c31c7526bafbf3d1e3884f1374524d5329127aa9f06c22
-S2C 70 0x67 SetSlot win=0 slot=41 item=297:1:0 raw_sha256=99ae8064645c5534771ca91d57b329168d960237ce3ac84273c149897c8e5812
-S2C 71 0x67 SetSlot win=0 slot=42 item=373:1:8194 raw_sha256=3a83fcb0b1d81ebba645462ab623c4e8eb81fca86019138afde09c2a138cdad6
-S2C 72 0x67 SetSlot win=0 slot=43 item=335:1:0 raw_sha256=ed2191103a4fd5c6702328bbbc829232554c690f911231ddc8aa041d7fd0785d
-S2C 73 0x08 UpdateHealth health=20 food=14 sat=0.0 raw_sha256=d7b71d571299bde1df51c591816870536f23e9e376a6698c33bd0a0eafa48129
-S2C 74 0x2B Experience bar=0.0 level=0 total=0 raw_sha256=eec855297bb026a7a3053234f2f1a71bffcd51a7d5e04a14eef5529a0b655f72
-S2C 75 0xC8 Statistic stat=16908572 delta=1 raw_sha256=0de9f3913d74123d6364e4159d5237cbb9cdb5fe047b18f384f7b2b5a3c50189
-S2C 76 0xC8 Statistic stat=16777219 delta=1 raw_sha256=954252f8edab585055d5be3ddb5686cca672eaecc6e56d62a04b001b2444f0a1
-S2C 77 0x15 PickupSpawn entity=E5 item=3:1:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 78 0x1C EntityVelocity entity=E5 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 79 0x67 SetSlot win=0 slot=36 item=284:1:1 raw_sha256=a213d8800ef79ff69ca451d73df67a88686dbdea8f161aff2e9930fd8f8fe83f
-S2C 80 0x16 Collect collected=E5 collector=E1 raw_sha256=normalized(entity-id)
-S2C 81 0x67 SetSlot win=0 slot=44 item=3:1:0 raw_sha256=ba790ba267317f563dd489233c077152ca8863c994a7955ba2428f7bfc23b1bd
-S2C 82 0x1D DestroyEntity entity=E5 raw_sha256=normalized(entity-id)
-S2C 83 0xC8 Statistic stat=16908292 delta=1 raw_sha256=683980836bbc6dbea2406c69f4a5d765a528fffe32d82b2571b705ddc0d28f1e
-S2C 84 0x67 SetSlot win=0 slot=37 item=4:7:0 raw_sha256=cb587c14972d20ec444d5bb436e700872d85057733cca941f5387072bade4b7b
-S2C 85 0x6A Transaction win=0 action=1 accepted=true raw_sha256=c2d50f01724567a99497bce4c9e79669e2c5b32a63705ba82a935681b8827ab3
-S2C 86 0x6A Transaction win=0 action=2 accepted=true raw_sha256=22fbf084c0617ea5a421fae77c92320c57691fd3438b06ad7d6636460b7af557
-S2C 87 0x6A Transaction win=0 action=3 accepted=true raw_sha256=839568853ed5546a301b2524e9799db955f6b2f55ffc580a6ae5d3aaa41d7456
-S2C 88 0xC8 Statistic stat=16842757 delta=4 raw_sha256=a37a76de13e7b44399886bbbeacd76a0e209416388270e9cc81a7ef0542050d7
-S2C 89 0x6A Transaction win=0 action=4 accepted=true raw_sha256=ba9c0d95c84e01e62d44c071fd2ec5f50bee278d6a601657982ca2658e298c1f
-S2C 90 0x6A Transaction win=0 action=5 accepted=true raw_sha256=01128919b397f9fe9d8e39f17d91899ef22491f01d09c0bc0788dbe9fc6a3717
-S2C 91 0x64 OpenWindow win=1 type=1 title="Crafting" slots=9 raw_sha256=bdc3e0cad14394b1289bfc5b900ff55f385c87d179b37feed6f5ab3f887f3b1a
-S2C 92 0x68 WindowItems win=1 count=46 nonEmpty=[10=5:4:0,37=284:1:1,38=4:7:0,39=17:3:0,40=272:1:0,41=259:1:0,42=297:1:0,43=373:1:8194,44=335:1:0,45=3:1:0] raw_sha256=3b0f997ab31b6ea5922957cae149c3db6a1ba9b4f55a8595f45985c52692f732
-S2C 93 0x67 SetSlot win=-1 slot=-1 item=empty raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
-S2C 94 0x67 SetSlot win=1 slot=10 item=5:4:0 raw_sha256=00a4c8027651807708620d3fa81accffd8e1a5d9e0b03dd36ffea2c120bfcba3
-S2C 95 0x67 SetSlot win=1 slot=37 item=284:1:1 raw_sha256=8e745980a56ae3890c1d5756c9b2a7062cbaa1f5bb17752033d0f75c8b1245f0
-S2C 96 0x67 SetSlot win=1 slot=38 item=4:7:0 raw_sha256=525f28cbfdea7cf7921306dc1d16e65684c5635d4b8b39932b324f0c9eac8f5a
-S2C 97 0x67 SetSlot win=1 slot=39 item=17:3:0 raw_sha256=3ae181e9233c6553897b6be4a4a2323b0f85810775f3afc579d7cbf75e206882
-S2C 98 0x67 SetSlot win=1 slot=40 item=272:1:0 raw_sha256=6de016349449ae11291305ad006823b271d1df1a0fe07f88e6a676642e827086
-S2C 99 0x67 SetSlot win=1 slot=41 item=259:1:0 raw_sha256=1a85d4aeb8ddc4816acb51467445c93eedd00adf2945ec23fa8c67308a73baeb
-S2C 100 0x67 SetSlot win=1 slot=42 item=297:1:0 raw_sha256=41e90d3db84bca175ba0d433d6aeac98dafe5d34aa28b5ddc1712ec65ecc4ff0
-S2C 101 0x67 SetSlot win=1 slot=43 item=373:1:8194 raw_sha256=208e1df43904d07f7c2398eb3c8efa717722c3a7666f6ba81c4cf9d5b54663d1
-S2C 102 0x67 SetSlot win=1 slot=44 item=335:1:0 raw_sha256=762542f1f2532d5ca791ee6607446eca80a26ab34c00c0de88fdb9172bf57216
-S2C 103 0x67 SetSlot win=1 slot=45 item=3:1:0 raw_sha256=426e530e537891e2294e52f9b1b0e1aefe850a484731718467ffd0e583d26625
-S2C 104 0x6A Transaction win=1 action=1 accepted=true raw_sha256=755932c4daf9e76d710f61c7d9e2097c30157658308099f1ac7fe3e4a1bf7bc7
-S2C 105 0x6A Transaction win=1 action=2 accepted=true raw_sha256=e70e545edede0a96ff03c5cbbec099cc7ddd7ae94102412129c793dbb81fe7a2
-S2C 106 0x6A Transaction win=1 action=3 accepted=true raw_sha256=a846f53bb7845aec515fa6ccd343dc8959f24fc42ad8ec338f824b40cc450db5
-S2C 107 0x6A Transaction win=1 action=4 accepted=true raw_sha256=a5f7af83899691250295ebafd7ee188c67c71d2bfba4e71f57798aa48e66a4fb
-S2C 108 0xC8 Statistic stat=16843032 delta=4 raw_sha256=9dd4e4b09467b3d84f397cf919e37bbfb72207adfb5def8d2d8dc78e8557e870
-S2C 109 0x6A Transaction win=1 action=5 accepted=true raw_sha256=245368fb9f928a0c4796127fc7a276bf35a7fb68e15fee55a4838eea6709bcec
-S2C 110 0x6A Transaction win=1 action=6 accepted=true raw_sha256=2d7f2850e972a050c84fe6af1916f3cd42caeef5c9b7038138b77b50b054e659
-S2C 111 0x67 SetSlot win=0 slot=9 item=5:2:0 raw_sha256=5e8896ee6cf578124e8d70c473cd25ceb8b3462fca7820b956d36360b30cc65b
-S2C 112 0x67 SetSlot win=0 slot=10 item=280:4:0 raw_sha256=e0f4585b9479b579afaee716e54e4c433ec4ebe4f0f093f071a1be00efcb1690
-S2C 113 0x03 Chat msg="<WirePlayer> hello worldline wire" raw_sha256=6fb3396982320577116c308f49d8dd6021814a5bba6cd7cd64f2d29a8435acc4
-S2C 114 0x26 EntityStatus entity=E2 status=2 raw_sha256=normalized(entity-id)
-S2C 115 0xC8 Statistic stat=16908560 delta=1 raw_sha256=070ee7d9bbddbfa8cf9ef30ee865dda122adf663b4affcbe58fbf73d204eeded
-S2C 116 0xC8 Statistic stat=2020 delta=5 raw_sha256=0de2cdc7bc06597fe0954defd15767378c78ae300d11e9d1e107a71ab6bd21dc
-S2C 117 0x67 SetSlot win=0 slot=39 item=272:1:1 raw_sha256=991f3f5fc3416771ef6efe96c018c710ce8ec8b2170bf5376753aedce1124b2e
-S2C 118 0x16 Collect collected=E4 collector=E1 raw_sha256=normalized(entity-id)
-S2C 119 0x2B Experience bar=0.57142854 level=4 total=60 raw_sha256=fb29e50837d452b5d986d50f4d1a5088a3c2cc22a04cf769f0d9ede8c2e9507b
-S2C 120 0x1D DestroyEntity entity=E4 raw_sha256=normalized(entity-id)
-S2C 121 0x64 OpenWindow win=2 type=4 title="Enchanting" slots=9 raw_sha256=68daceadd38bbb9cb663efb0b0500b255c7704905f2e3094a17100441b9d37fa
-S2C 122 0x68 WindowItems win=2 count=37 nonEmpty=[1=5:2:0,2=280:4:0,28=284:1:1,29=4:7:0,30=17:3:0,31=272:1:1,32=259:1:0,33=297:1:0,34=373:1:8194,35=335:1:0,36=3:1:0] raw_sha256=a49635bfcc191bf6c155f7ff95c159556488066f249fa7cbf0307851af68c501
-S2C 123 0x67 SetSlot win=-1 slot=-1 item=empty raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
-S2C 124 0x67 SetSlot win=2 slot=1 item=5:2:0 raw_sha256=db16b29191c9e2090ff0e476aa28721802ff0b7ddfb9fb6d4945e61df4998f35
-S2C 125 0x67 SetSlot win=2 slot=2 item=280:4:0 raw_sha256=125d9fce5279b2c4cc65ee5a2147587674fe38f042dbc10c1eb05ac00cca6df5
-S2C 126 0x67 SetSlot win=2 slot=28 item=284:1:1 raw_sha256=75f01ed44a68e8dc3b6755a975bae491774373558a3868a4e062cf078418baa0
-S2C 127 0x67 SetSlot win=2 slot=29 item=4:7:0 raw_sha256=fccf395861bf302bf2eaedf25e946020cba8a22ad9c8ee32ab01a500567827f5
-S2C 128 0x67 SetSlot win=2 slot=30 item=17:3:0 raw_sha256=3e2ad2a96c238706b77f43d0b7e34f59e15abdb2ed049be4c87d456300b0b463
-S2C 129 0x67 SetSlot win=2 slot=31 item=272:1:1 raw_sha256=e680b968ab8158a2c1e9dcf0f92aa4166d9a350f199d0f1004d8ccbcfced4787
-S2C 130 0x67 SetSlot win=2 slot=32 item=259:1:0 raw_sha256=e14056b3cc2030f4bfa9b02ca7d4856097d1a781171f8fd5405a49be89667818
-S2C 131 0x67 SetSlot win=2 slot=33 item=297:1:0 raw_sha256=c1ed49cfae3b49873375533e761dfc9d119fd3c6ca02ea3d88a5c46c0583acac
-S2C 132 0x67 SetSlot win=2 slot=34 item=373:1:8194 raw_sha256=ec669829ffe6bd030ce8f256fb51f988da02c86cdbd0e448dc6a1468f5a7326a
-S2C 133 0x67 SetSlot win=2 slot=35 item=335:1:0 raw_sha256=a2f90a0825e7ef27e913ebf0e432996334b771752317b0e740f95a5902f01f21
-S2C 134 0x67 SetSlot win=2 slot=36 item=3:1:0 raw_sha256=1ec63fbbdbc5cb34d3d2041bdab498729355ffd3c3e7669f89f463b76c94ab52
-S2C 135 0x69 UpdateProgressbar win=2 bar=0 val=0 raw_sha256=56f435c4c67a381b1c44d40d7b46dec61d8dae2ab06151d8f7a7b7ca2ea4bc4d
-S2C 136 0x69 UpdateProgressbar win=2 bar=1 val=0 raw_sha256=e47f1b4f880521c2239325e1005aecf7faab3533408541ef55d68dd15f8c9c36
-S2C 137 0x69 UpdateProgressbar win=2 bar=2 val=0 raw_sha256=ee00724c55a9d8f68f03d968660e4dd7d126cdf0d53bb97e95bf69a65710a101
-S2C 138 0x6A Transaction win=2 action=1 accepted=true raw_sha256=230f28487119daf07a86a986da397fd4680421d4f4e85d6c63e76893dda747d8
-S2C 139 0x67 SetSlot win=2 slot=0 item=272:1:1 raw_sha256=b0c088f0dccb90e4709c5187b741da1a2146c558d7133fa1db6e0b0f91f46a83
-S2C 140 0x69 UpdateProgressbar win=2 bar=0 val=2 raw_sha256=4c069110f57e8238cd4fa63b88832ffcc3d4b64673bde041445f32adf0e8978c
-S2C 141 0x69 UpdateProgressbar win=2 bar=1 val=3 raw_sha256=308e1d3372097cf40aa0b946d2d50532ad18eeef89e8277515535dfb30223978
-S2C 142 0x69 UpdateProgressbar win=2 bar=2 val=1 raw_sha256=d643632a3427fdc62d5c29b5bb537df1e8c2c949f1d7621e8a456f0de79e5c8b
-S2C 143 0x69 UpdateProgressbar win=2 bar=1 val=2 raw_sha256=ec9971ddf5ade04e224026df853e9f46a0a482cfa0643ad65f82a0d7882078f6
-S2C 144 0x69 UpdateProgressbar win=2 bar=2 val=5 raw_sha256=062eaa3633d9b70b18faf2dca220f0656c895eae8514de55345e8347ba8dd12b
-S2C 145 0x6A Transaction win=2 action=2 accepted=true raw_sha256=6dbbb5fb2ae168a1c467cf5417e9cc3c3978568858eab8aae177962fe09624db
-S2C 146 0x67 SetSlot win=2 slot=0 item=272:1:1:nbt(len=32,sha256=f3019969064ee3a41a4cf63ef2ac570f7dffa3aa2e01576a10b9ac025aaea4ab) raw_sha256=e38ea9b04f481e0e80f58f9464d6e4b1fa4625c524cd5f20ca30948e14f605ea
-S2C 147 0x69 UpdateProgressbar win=2 bar=0 val=0 raw_sha256=56f435c4c67a381b1c44d40d7b46dec61d8dae2ab06151d8f7a7b7ca2ea4bc4d
-S2C 148 0x69 UpdateProgressbar win=2 bar=1 val=0 raw_sha256=e47f1b4f880521c2239325e1005aecf7faab3533408541ef55d68dd15f8c9c36
-S2C 149 0x69 UpdateProgressbar win=2 bar=2 val=0 raw_sha256=ee00724c55a9d8f68f03d968660e4dd7d126cdf0d53bb97e95bf69a65710a101
-S2C 150 0x2B Experience bar=0.57142854 level=2 total=60 raw_sha256=0e70bc3251b4e97d0084f699820d74dcbd4f6e705c1910f8ef0010f613aa5224
-S2C 151 0x6A Transaction win=2 action=3 accepted=true raw_sha256=5762c94fac94872c4bf96f0e92b034bab98dab036f7e120273869db592f9c475
-S2C 152 0x6A Transaction win=2 action=4 accepted=true raw_sha256=0477d656dd7a53df6ae86171a82fec32bb7482835a5cfe2d21a7cd70c04a3824
-S2C 153 0x67 SetSlot win=2 slot=31 item=272:1:1:nbt(len=35,sha256=1d8dd90359ef9b6fe6d2c6ec67940e647ecef724983977ceeb9e98189ce40ce9) raw_sha256=5e450da494a9e631c67ecd67ad25682f1a9a3c22c99f103b3ef521002dd8a676
-S2C 154 0x67 SetSlot win=0 slot=39 item=272:1:1:nbt(len=35,sha256=1d8dd90359ef9b6fe6d2c6ec67940e647ecef724983977ceeb9e98189ce40ce9) raw_sha256=d9f921d67733c17e73d0843768eebf45da711f8018f44a948620eb17a2fd882d
-S2C 155 0x12 Animation entity=E1 anim=5 raw_sha256=normalized(entity-id)
-S2C 156 0x28 EntityMetadata entity=E1 meta=[0:0=16,16:0=0,1:1=300,17:0=0,8:2=0] raw_sha256=normalized(entity-id)
-S2C 157 0x26 EntityStatus entity=E1 status=9 raw_sha256=normalized(entity-id)
-S2C 158 0x08 UpdateHealth health=20 food=19 sat=6.0 raw_sha256=4da5d062012fa245bb2ac9857c834c027cf7a36835e401bc8db3824a3694aebc
-S2C 159 0x28 EntityMetadata entity=E1 meta=[0:0=0] raw_sha256=normalized(entity-id)
-S2C 160 0x67 SetSlot win=0 slot=41 item=empty raw_sha256=1e3a58974c33096efd05b04e353cf481b5236aebfc3cace55c063393520a1dbc
-S2C 161 0x28 EntityMetadata entity=E1 meta=[0:0=16] raw_sha256=normalized(entity-id)
-S2C 162 0x26 EntityStatus entity=E1 status=9 raw_sha256=normalized(entity-id)
-S2C 163 0x29 EntityEffect entity=E1 effect=1 amp=0 dur=3600 raw_sha256=normalized(entity-id)
-S2C 164 0x28 EntityMetadata entity=E1 meta=[0:0=0,8:2=8171462] raw_sha256=normalized(entity-id)
-S2C 165 0x67 SetSlot win=0 slot=42 item=374:1:0 raw_sha256=be82fbbfeaee77fdb74ac4348c57c34e0297c59c7be89b6f1dc15ec7d60afe8d
-S2C 166 0x28 EntityMetadata entity=E1 meta=[0:0=16] raw_sha256=normalized(entity-id)
-S2C 167 0x26 EntityStatus entity=E1 status=9 raw_sha256=normalized(entity-id)
-S2C 168 0x2A RemoveEntityEffect entity=E1 effect=1 raw_sha256=normalized(entity-id)
-S2C 169 0x28 EntityMetadata entity=E1 meta=[0:0=0,8:2=0] raw_sha256=normalized(entity-id)
-S2C 170 0x67 SetSlot win=0 slot=43 item=325:1:0 raw_sha256=0d796ba8d56fc5e47244f5e4c315f21fdda39b795f8a9e4b5965b1613d967956
-S2C 171 0xC8 Statistic stat=16908547 delta=1 raw_sha256=c8ec9f8f597ffd0cc7549406a2a0b7d56bf58f8cadab32d5650b121f6181b987
-S2C 172 0x67 SetSlot win=0 slot=40 item=259:1:1 raw_sha256=83f0ce7ae6a84ca530ee14d0bf4e93bd3bd1e8fb9508396b3ec7c6fbf1cf4d3f
-S2C 173 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 174 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 175 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 176 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 177 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 178 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 179 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 180 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 181 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 182 0xC8 Statistic stat=2021 delta=100 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
-S2C 183 0x26 EntityStatus entity=E1 status=2 raw_sha256=normalized(entity-id)
-S2C 184 0x03 Chat msg="WirePlayer died" raw_sha256=ca747578ddbf5acaff91f27204a522675d6ff98b8dead6dd578c1daabf7951f5
-S2C 185 0x15 PickupSpawn entity=E6 item=284:1:1 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 186 0x1C EntityVelocity entity=E6 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 187 0x15 PickupSpawn entity=E7 item=4:7:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 188 0x1C EntityVelocity entity=E7 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 189 0x15 PickupSpawn entity=E8 item=17:3:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 190 0x1C EntityVelocity entity=E8 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 191 0x15 PickupSpawn entity=E9 item=272:1:1 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 192 0x1C EntityVelocity entity=E9 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 193 0x15 PickupSpawn entity=E10 item=259:1:1 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 194 0x1C EntityVelocity entity=E10 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 195 0x15 PickupSpawn entity=E11 item=374:1:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 196 0x1C EntityVelocity entity=E11 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 197 0x15 PickupSpawn entity=E12 item=325:1:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 198 0x1C EntityVelocity entity=E12 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 199 0x15 PickupSpawn entity=E13 item=3:1:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 200 0x1C EntityVelocity entity=E13 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 201 0x15 PickupSpawn entity=E14 item=5:2:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 202 0x1C EntityVelocity entity=E14 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 203 0x15 PickupSpawn entity=E15 item=280:4:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 204 0x1C EntityVelocity entity=E15 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 205 0x08 UpdateHealth health=-980 food=19 sat=6.0 raw_sha256=1a84eefcb35009b5f7e531d0e81eeac5352ceddcce931f2a73b99200564e110e
-S2C 206 0x1C EntityVelocity entity=E1 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 207 0x67 SetSlot win=0 slot=9 item=empty raw_sha256=07f2bb4deea9198c83b712b32dc912e6c1bc4f49c7ce123b3a3623f9870a2856
-S2C 208 0x67 SetSlot win=0 slot=10 item=empty raw_sha256=2860af088c655c073093a3ac53880b369c16ed13ce3f5adcf06943ec0be18a54
-S2C 209 0x67 SetSlot win=0 slot=36 item=empty raw_sha256=dc2f4f5b9fb465857d5ca0eb6918f18a3ea822d2170bc8f9c1b0da9e77c33fe6
-S2C 210 0x67 SetSlot win=0 slot=37 item=empty raw_sha256=36df0426a44daec0861c361167ba8ba97302cca4c50411db047d479e384fb388
-S2C 211 0x67 SetSlot win=0 slot=38 item=empty raw_sha256=017ecc6416bb4e7110f1c8817d5d77fe29421eca51fb64ece7188e28ad13a70d
-S2C 212 0x67 SetSlot win=0 slot=39 item=empty raw_sha256=a274cec66338ddd601885286846d55236168c131553b28d880fbdb8a51417536
-S2C 213 0x67 SetSlot win=0 slot=40 item=empty raw_sha256=5059638f378708c16214fce22bd23a69f15d9c412dad88abc39095af6ae73df8
-S2C 214 0x67 SetSlot win=0 slot=42 item=empty raw_sha256=c681f588043fcb629c903f844fb4143d3269fee160053207eebcb39a49f0f0c7
-S2C 215 0x67 SetSlot win=0 slot=43 item=empty raw_sha256=eacb5e32fafb5e829c2f85f55a8e35dacff5c88518f57bb8078ac8662bdaf883
-S2C 216 0x67 SetSlot win=0 slot=44 item=empty raw_sha256=d31136ab4674c8e35a0f38085e9360c2bc7c8a823f564131f4a9644cb8b03931
-S2C 217 0x1D DestroyEntity entity=E2 raw_sha256=normalized(entity-id)
-S2C 218 0x1D DestroyEntity entity=E3 raw_sha256=normalized(entity-id)
-S2C 219 0x1D DestroyEntity entity=E6 raw_sha256=normalized(entity-id)
-S2C 220 0x1D DestroyEntity entity=E7 raw_sha256=normalized(entity-id)
-S2C 221 0x1D DestroyEntity entity=E8 raw_sha256=normalized(entity-id)
-S2C 222 0x1D DestroyEntity entity=E9 raw_sha256=normalized(entity-id)
-S2C 223 0x1D DestroyEntity entity=E10 raw_sha256=normalized(entity-id)
-S2C 224 0x1D DestroyEntity entity=E11 raw_sha256=normalized(entity-id)
-S2C 225 0x1D DestroyEntity entity=E12 raw_sha256=normalized(entity-id)
-S2C 226 0x1D DestroyEntity entity=E13 raw_sha256=normalized(entity-id)
-S2C 227 0x1D DestroyEntity entity=E14 raw_sha256=normalized(entity-id)
-S2C 228 0x1D DestroyEntity entity=E15 raw_sha256=normalized(entity-id)
-S2C 229 0x32 PreChunk cx=-3 cz=-3 load=false raw_sha256=b32987f34b48688bda37f19721df7bbaa81cd007431579100fcb53a985654b4a
-S2C 230 0x32 PreChunk cx=-3 cz=-2 load=false raw_sha256=43c5b1271b542e7e6167643c19f762f297d768775ca74afadf6e999da35756d3
-S2C 231 0x32 PreChunk cx=-3 cz=-1 load=false raw_sha256=85765a0506873ae79f35f2d729573e1c345e072eee512594f90090f945da31e5
-S2C 232 0x32 PreChunk cx=-3 cz=0 load=false raw_sha256=39b6c7ee87c767c0a4c82521d7e1dcb7628e290639a8edd657cc59505b95c85b
-S2C 233 0x32 PreChunk cx=-3 cz=1 load=false raw_sha256=2b23ed4e1eece683d0e7fb84f4a379fe09ee75face3504761cbaae6a7730c4d2
-S2C 234 0x32 PreChunk cx=-3 cz=2 load=false raw_sha256=ad3f091d562215933ef45d86a9ad79ffb03e7c297b4ec917b3a436dabba25992
-S2C 235 0x32 PreChunk cx=-3 cz=3 load=false raw_sha256=26cf25edaaf8f2a19debebf54fc283dbe000fc608a0b5dfea4228f73d3818272
-S2C 236 0x32 PreChunk cx=-2 cz=-3 load=false raw_sha256=e815a605f47b8f72e9e95d23fda24ccf02981d15ca0241e1a70f51cda7fbad12
-S2C 237 0x32 PreChunk cx=-2 cz=-2 load=false raw_sha256=6ce8f3902fe61b422c3a975bf84a3dd271d122dfa36f2779d00ffc43a1aec85c
-S2C 238 0x32 PreChunk cx=-2 cz=-1 load=false raw_sha256=bf8152fa9a38a7d8d6833053a6415b18bd3c42604fff6044c347bf080f70d43c
-S2C 239 0x32 PreChunk cx=-2 cz=0 load=false raw_sha256=b5f5ad7b62b7bb2f3f5db57c425e1cebbe834aaaff16aaa739b38f7c09b7e678
-S2C 240 0x32 PreChunk cx=-2 cz=1 load=false raw_sha256=b6b9ebf6d7dfcb347c3ed2905f5740a6865debf22f1613269e35a93abaa32bb6
-S2C 241 0x32 PreChunk cx=-2 cz=2 load=false raw_sha256=56b582b35f75494a6a81bdc06b4ec06482534c5d3633f962d375e41803e4b139
-S2C 242 0x32 PreChunk cx=-2 cz=3 load=false raw_sha256=7d592290f09863835cf029396def27807470e02d38831eb2c52c5ab6e881c078
-S2C 243 0x32 PreChunk cx=-1 cz=-3 load=false raw_sha256=962180899961793d6099a2d3864c3590f7764232c84ff0bd4cec66a72dbd8fd9
-S2C 244 0x32 PreChunk cx=-1 cz=-2 load=false raw_sha256=50737765648809dea51e738455b2f58f8f3cd6162dff2a0d40884c98c6bc7e11
-S2C 245 0x32 PreChunk cx=-1 cz=-1 load=false raw_sha256=171fc30b1fbdedb99dda3317ee3825236b4366170ca156bd2623d5fe5793d12f
-S2C 246 0x32 PreChunk cx=-1 cz=0 load=false raw_sha256=b01d0c0ae4aea5344b7ac27d33338ff4cdc885da7f70ab627a4ef271987b39a7
-S2C 247 0x32 PreChunk cx=-1 cz=1 load=false raw_sha256=e1f4dbd7c2c89efb6616e5a9c5e7230cde6cd9551ff1cd81e5a2723f8454dd67
-S2C 248 0x32 PreChunk cx=-1 cz=2 load=false raw_sha256=036744af571dc6fc71baad3f783e8e8decfbe113953c6bf20f7ba30bf022c242
-S2C 249 0x32 PreChunk cx=-1 cz=3 load=false raw_sha256=23c5914b91c3c58eaa6e4d00bd0e5c90361a552934bf4247310c6daa63d81ada
-S2C 250 0x32 PreChunk cx=0 cz=-3 load=false raw_sha256=9b76edfb58dc45db889dbb66863eeb86d1a8453a13bf0642d80cd8ee2bcaf477
-S2C 251 0x32 PreChunk cx=0 cz=-2 load=false raw_sha256=0ebcf91bdf178fdc49cd6cf28fc08184328f89752367698f4925031063b2d313
-S2C 252 0x32 PreChunk cx=0 cz=-1 load=false raw_sha256=50163711d7d4378253510c17c67e427f048ab7afc2124e69758656eb020e04da
-S2C 253 0x32 PreChunk cx=0 cz=0 load=false raw_sha256=fdab204ec3419aaec2a6e736abf29529dc098dbcec4b002a6c690e2f29b4fc81
-S2C 254 0x32 PreChunk cx=0 cz=1 load=false raw_sha256=d99654b258a89f22eaff000f38acb6271898a517d3807b2a206839c2f0d38d07
-S2C 255 0x32 PreChunk cx=0 cz=2 load=false raw_sha256=28aa072afba9a06ff4af794e517ea33415d96a952d439d8f6970beeb0568062e
-S2C 256 0x32 PreChunk cx=0 cz=3 load=false raw_sha256=82edf0c5bdfa9e4e6e54421b2e0c74d525993b20923b718cd8ea56e492a4ef06
-S2C 257 0x32 PreChunk cx=1 cz=-3 load=false raw_sha256=0603242d3e98d3e897776480edf6cd2f5c5e5659b9bdb08563ebe427088eb2c9
-S2C 258 0x32 PreChunk cx=1 cz=-2 load=false raw_sha256=9754f94e05282fc842647e5123c28c5c51ab67cf0b1a1bf9d53f202c8e0f888a
-S2C 259 0x32 PreChunk cx=1 cz=-1 load=false raw_sha256=b5594b0aa3ea6b9d4447b72de3710e04021b990e53843d0598394e15526d17cf
-S2C 260 0x32 PreChunk cx=1 cz=0 load=false raw_sha256=cbd389e3821e93441c64b4520ead43122b76d2042a25a3796f68b8f307373e11
-S2C 261 0x32 PreChunk cx=1 cz=1 load=false raw_sha256=b92fb269412a763b8e04317689f9b2b9ce7e4a77fa0f84907ff7184926cd8e66
-S2C 262 0x32 PreChunk cx=1 cz=2 load=false raw_sha256=a88f3b9950dd3d7393bb53b894bfc6d588c99427b742d4dad312fd65e748ac57
-S2C 263 0x32 PreChunk cx=1 cz=3 load=false raw_sha256=892c12cdeec5a216e73e317fb160e2bca79a5f7c7c932f5047e2fc500c35eee5
-S2C 264 0x32 PreChunk cx=2 cz=-3 load=false raw_sha256=60c5b47b124c0f9d5d77b226cb162b062be99ae6febea0dc51a69caa0f41207f
-S2C 265 0x32 PreChunk cx=2 cz=-2 load=false raw_sha256=d8546db66e403271e1cf56e9db7b516504340f3f22a6db6f0b95b9237442d1e6
-S2C 266 0x32 PreChunk cx=2 cz=-1 load=false raw_sha256=29bd98b8bb55b268202c7aa000f488e37b12d5079ca22a6eb0d11fcd4991bad1
-S2C 267 0x32 PreChunk cx=2 cz=0 load=false raw_sha256=af9e201286a69c118d8b356dbab33662505a928f080edc1bda28704f357afbef
-S2C 268 0x32 PreChunk cx=2 cz=1 load=false raw_sha256=4326f1ce4144aa1998afdfbafe713f8ea4faa22b32567ff85691f6382359f123
-S2C 269 0x32 PreChunk cx=2 cz=2 load=false raw_sha256=2d17decc1eacf5c7ac308b3111cb5db2ce87579aa91ea061cafe13a35a04965f
-S2C 270 0x32 PreChunk cx=2 cz=3 load=false raw_sha256=21fd342a971252ed11cb61c93bd55e3273c342b3e56925e0eaa78d9be11db91e
-S2C 271 0x32 PreChunk cx=3 cz=-3 load=false raw_sha256=a473264e3c28af041a7271780f48d41571fb01877189683f89a1754708f09b9b
-S2C 272 0x32 PreChunk cx=3 cz=-2 load=false raw_sha256=4cc012b8364aa99195ef629bce67a965f1394dc24442c2de322dbd85c807dd87
-S2C 273 0x32 PreChunk cx=3 cz=-1 load=false raw_sha256=6fa826ad794c5fbf5f946da63d114bec168442174a6de95334dfc0588f0cac8a
-S2C 274 0x32 PreChunk cx=3 cz=0 load=false raw_sha256=6d65ff858ae7e952490dd4904bf0c5103abb8e6518037158b9471d1650bdb75c
-S2C 275 0x32 PreChunk cx=3 cz=1 load=false raw_sha256=4ec570c4b2f292949faef67858bac37f65242375c8cf917555a0c23e46a23991
-S2C 276 0x32 PreChunk cx=3 cz=2 load=false raw_sha256=810d01c425ecd4d4fd234ea5245a44e9b0c0ba0fd3332d8f13896cdb6f574a5a
-S2C 277 0x32 PreChunk cx=3 cz=3 load=false raw_sha256=bb3373d3ba06c1c7a777b606b1869d77ed4692403e73595c03b79c2e78e49749
-S2C 278 0xCA PlayerAbilities invuln=false flying=false allowFly=false creative=false raw_sha256=4d26344c6f1a18b03570243a1b2a0f817fd22697f48e665c5612c6f4a6a9dac3
-S2C 279 0xCA PlayerAbilities invuln=false flying=false allowFly=false creative=false raw_sha256=4d26344c6f1a18b03570243a1b2a0f817fd22697f48e665c5612c6f4a6a9dac3
-S2C 280 0x33 MapChunk cx=-3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b7c0a84fa7e8691a3d4cab8e31bc93a57c2851d69e89a043968306f84bdaca2f raw_sha256=576fc567dd5ffe15c1faa0833708b818d848498dd472cfb100aa6681870f442b
-S2C 281 0x33 MapChunk cx=-3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=86b5e425d45d1ca0b58250f23fa67727c83e3ae2afe696683a8707dadef1b949 raw_sha256=f9a5ba8c6e46a64a8b189ff3ad815b14c5192a8fd821645d3146e8dfadb90041
-S2C 282 0x33 MapChunk cx=-3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1cc625686a064587b501e959983855f74b8a06340600098b97cf1b69c6b71b7f raw_sha256=cf354736fe1144f06e99a0144929e5723c46bcaa8f95414319b094f60809556f
-S2C 283 0x33 MapChunk cx=-3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=087519018b65841afb1ad6caa462a6f48ce615561f9aca95a258b168d27b8bbf raw_sha256=1e10409e5810210eb9d51fce00ddf1c99aa69de826e74d4f06e053a283813d6d
-S2C 284 0x33 MapChunk cx=-3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0e70d6a4ecd97f64fef52c48c73f065a2fdffa6200cbfc84823e0f2ec4423499 raw_sha256=f8b148fb8d1a8ddb0d0d2c0b81446d1b6e5ca3202286fd7411bfeff0817f9594
-S2C 285 0x33 MapChunk cx=-3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=c990c4a2e9b02ccb5eea0c02814f9fd50c7f605209dde7802a65389791e06d92 raw_sha256=8a23c5b5e5f81df535561bc1d1d06d56ffc2f80226455d18b66b0bc40f5411b1
-S2C 286 0x33 MapChunk cx=-3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=32e3c617f5eb9ec5e62ecec0a42c5a6fb8fb5bb0082217fb73d68093c923685f raw_sha256=9e7dccf8d7326286b5cd72b3921da4f4e8dca66bcded4ba00fcd4c8537b3a22d
-S2C 287 0x33 MapChunk cx=-2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e219186b23bcdf4af89376fb4b50c4cf001ccb5e06f0d34aad86dc3395334475 raw_sha256=9c1e8bc5e55c874bbe82a0791c4bcb6435b10d23192b6b9a24e7eeab9bf17719
-S2C 288 0x33 MapChunk cx=-2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=9bdbf93164add2438e4bc9095ca88cc74007f03dbdd38a77d5bc9d57fc4c3911 raw_sha256=c0d7c3d040f6a953e1a9886148db905a4fef78272722b869d76ea248591c8d89
-S2C 289 0x33 MapChunk cx=-2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=872d33134108cc0e8da05526cf7bf6453665d600e829f50a8c123f5e91bfa375 raw_sha256=084374990c0d0753f8b6fd75837600bc434140cd187b7ffff3acfc3f477805c9
-S2C 290 0x33 MapChunk cx=-2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=47b15fae6782baf4cabb25a0fe1f77236a767579489e02cfefb519f94af4e8a4 raw_sha256=1e2d57ba3071a51824d80548509758162ee40ab2f1e80299695103aea8849581
-S2C 291 0x33 MapChunk cx=-2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7ef9aec4d0db13708c7138ca5ffd24907febe01b7fc21521ef45631da4d7e622 raw_sha256=62d289d09b8f6b1e923946aa9b2c47c5f7f6d1315e8892c725e1e182165ea6b1
-S2C 292 0x33 MapChunk cx=-2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=3f51080d4ba53688f5fbad7536f5d9c4d8b0597d23f788adf53defe9773aeca0 raw_sha256=157bc1a381e5c978d99fa36fd5d68477143ae9d73273176ba56050ffc52515a2
-S2C 293 0x33 MapChunk cx=-2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1a03f7847352524a1476deb83c22e054e558a50e2bc0df1f1f6be0353fdf69f6 raw_sha256=62636a75b13f3f040cfd2e06fe7bedfb82043f79fa0701f82439b65a8a7b55a3
-S2C 294 0x33 MapChunk cx=-1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=59bda16cf271dd29eeedecce496e92efd809bfed45ac593c43ad0c796bf6689c raw_sha256=c1b4a51af1126c4c62acfb9cd0b25d45528f42686ed7512e6148f4089c8c8602
-S2C 295 0x33 MapChunk cx=-1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=ad75460fd8ab31b280f44f11e91de2ed7aedc83b49f4fc0e7cba9c127ad7f2b7 raw_sha256=f59f35e1c8c46f3c8224e75fc593f74abd5c969612f88aca0cd471ef0a66f3d5
-S2C 296 0x33 MapChunk cx=-1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=329924d7fc9584db5a426e71b9cd09343a9ffb07863d0be9632fddd1ae3bbc8d raw_sha256=89e6c1c5ea1753ec1319f64eab02cc07fa10e518031f9fadc271f85f494e81d2
-S2C 297 0x33 MapChunk cx=-1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=5d61e38dfed4926667b477a0e96d661a843ccc20f6fe3e7e0dff89b2317ed18e raw_sha256=18d4102b9f059d1a10790e98b238747a2600c7eb5203fd0a3f3e674c3c75229f
-S2C 298 0x33 MapChunk cx=-1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a3fb1ec390aa104474f1f2d16f62f42621de5c76b612dc16c6dd3c5d724dd1f4 raw_sha256=75c6e09332b2805caef3f5d8b8c6cfac00e1e08c84debca1ac0fc319bf77cf61
-S2C 299 0x33 MapChunk cx=-1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7f464e806b82c526f5258974ed782207d46e45deb781081bda195d4ee3f3600a raw_sha256=38a2116750ac160d0410913a7957aaf5024823de681c409d64be7ea9d9098eca
-S2C 300 0x33 MapChunk cx=-1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=41fab5e91fc02fc958efe74e782a148d03a0ea910f9607187f6b4c4d1ff79665 raw_sha256=7e02d36b7804fec669f20206c496218046b4c8550c34503982a68a9b4c930c38
-S2C 301 0x33 MapChunk cx=0 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e2f77f47dd20ae2da002f823ae86ed2cc0d00c8a79aa148f9baf9896a1f27f80 raw_sha256=0d0ac28c58ef23edfc3f81c5d5838d9548e9324fdc515f28ac38f36ee61337ff
-S2C 302 0x33 MapChunk cx=0 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b311bd8caf1ae3372d788ee9c3c1f2429d3ee5f86ff02cf3c475530f72e25d03 raw_sha256=a8daaffcc906854f0d262eae02ad4d5cfa2ed13e104a5a72f3e3182f25537e54
-S2C 303 0x33 MapChunk cx=0 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=476fd4874fec44310eb4dd5d22f1d63d25aa85e0f9613afb97ae56d830070ccb raw_sha256=366120d408b7be1912a21b2d570338c0a4ecb010185a376abbad069889c25e43
-S2C 304 0x33 MapChunk cx=0 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=213612ab5434beaf89d9b435ee29d38c90365a18be46162015e04f6cd2a8798c raw_sha256=ddebf4ddee37857e691966e3b55636f84abeac3d55097b0d2b008060da9bc96e
-S2C 305 0x33 MapChunk cx=0 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=7cf7b903a89a28c11b6805f61223eebe425bb782486138afefb4a363377450c5 raw_sha256=4537c4dc9b0eb38a7e76b21edaff5f86acae5f15cbb8a019d0e0f3e7da4fb399
-S2C 306 0x33 MapChunk cx=0 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=6fae83fdaa4296d49100fd936dbb2bcced0ad07347db12fa3fbbc9f2624abf84 raw_sha256=d8ac61e9aaffea5d82582e907bb3af3412f36ce015c611abaa975f350d2f9b3b
-S2C 307 0x33 MapChunk cx=0 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=bd31b23f9a3cd6010933be0987e972d52145a72fcc2cc6073f45a0f99cc8bcf2 raw_sha256=75177e2abb05ebd60e051c35ebed6f74c131e89e303d33a88b3a3f32caf0457f
-S2C 308 0x33 MapChunk cx=1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=2efe7270df7beda48aee6c6dcba04e64a84b4b2bc8e1d6bb75dc248a699e8114 raw_sha256=548ae1654fed558d2ac60e321189a92e7661ba1d38b5c7ae9298f5d01077a8e3
-S2C 309 0x33 MapChunk cx=1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=19c73aed9ca4e0273f9b3472bb9d34a5f68ea7d48507c8c149f1b36cc66fe58d raw_sha256=23f5c98a788b8f85eed6585b3bf395d5ddb475b94c7c86b0663464a927f7d6bb
-S2C 310 0x33 MapChunk cx=1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=231d1b75f02cefc9c553cc3880fa19c7f7683e9fdddae009c42681e13dec1fe9 raw_sha256=5cc49a4816eb3257f143a139e6c972013a41f5296f82e228f14dfc1cf926f2ec
-S2C 311 0x33 MapChunk cx=1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a81812d2b6e1390f1e0b57fa2fc86ec6563b66835921970af9da79803583117e raw_sha256=856b4594ccc9c9c7b73b9a86823dd138e64dcbf4c1da79099ff14c7f36369c0d
-S2C 312 0x33 MapChunk cx=1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=adcc72a5ac10f5d1e582ea531ce44d5242876a6a0954c6c08a63dde5babdf16a raw_sha256=9eef3962b98686212879f6f70e7cd3a808743bac0911b5edce48e83a9d5bd282
-S2C 313 0x33 MapChunk cx=1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=84da39a757468adec4384f6ab023840b2bc988f5150f5c6d0bfa3719cf7fa6c5 raw_sha256=ff79bf045fb8c5f21f800211356d236a5321429904675471258b11f69d68a9e9
-S2C 314 0x33 MapChunk cx=1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=67446b7486462a9bc0aa63c3bfb2eb641f7f12231a13b9951e2d10dd28aa97dc raw_sha256=16b068fcf096b5e95c9049da37920af6b703126bd0cba8dfeecfdd4f97eff723
-S2C 315 0x33 MapChunk cx=2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e6b47d42cb52b8b36644f41228e18de74501ce04f1f89120eb2adda01a5fa868 raw_sha256=00b19cfbce9706170652e12c76d1f7d200fd41854887b76b0d1a9967cad3529f
-S2C 316 0x33 MapChunk cx=2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7fd8978b3c6d0a0abc74ac98272b0cca7f64caa3984eaf3456303a0cf6e17899 raw_sha256=f02d1b27498144ecd010a9bb7313c910db807ae20b17832825dec85dca0e703b
-S2C 317 0x33 MapChunk cx=2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=de2de3fce436150f211e4d14f8f82ecc6aa7221aa619827cb8fcab7e0939b703 raw_sha256=44fbfa4be8d0b889bfb198360c1912f69a5d427027ff24afa29f1baaf0c628bb
-S2C 318 0x33 MapChunk cx=2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0ad2f0ca8b2a711f7cc7ff4096a88ff97c4c83246d6d87574809dee8bb9af1b7 raw_sha256=ba8a0644597b27d59264e1e861956917229afa6acadcd7ab31b854971f9dae3d
-S2C 319 0x33 MapChunk cx=2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=651a443477fe448ca2bc1b65ecdbba180154cc1aaf8b58fddaac9bbcc24c75f8 raw_sha256=e667f321b450584f3b13be401f4622aabffa000f31e08c410e9b91ebc835949f
-S2C 320 0x33 MapChunk cx=2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e3138a039821c43fae338e764bc7a3da2580f1b4d21e4810d1460ea49ef57b18 raw_sha256=1b96b312221be2d68dbc0cc328131597b7bb37dacfd04f2e691f4402bd0a1329
-S2C 321 0x33 MapChunk cx=2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=686d36f1639d51675392143f4cdbb550503430fc99e040a93827bddca2717cf3 raw_sha256=c7e10ad96e56ae5b2680d0093828a42947e1bc72c60c442ca90d0ed0991c80c0
-S2C 322 0x33 MapChunk cx=3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=060d884d04aed8489827818d0ffc5fb1e1b912fa6dd51bab867cb23dd912ef73 raw_sha256=2fe5c358ffd140c2dbe5e6770cbe203781d0af22e5ae52f7607679fe4bba7178
-S2C 323 0x33 MapChunk cx=3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=34ae5312ad39bb3625e1d4385ac75556ff04d2157f8e42b4006a26766f0e86d7 raw_sha256=75a226340b20ba129d9c3a7ab3919c8e22cad959cc6a68d34a28b821279b706a
-S2C 324 0x33 MapChunk cx=3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=f98735c6da6d1d942982de186a45a7d533ca98a22f0da68cb80bd027712fcc04 raw_sha256=28f5ede977a173844ffa60f2a87c80f7a6eadb771d2eee7e9e12c2e08b521cf4
-S2C 325 0x33 MapChunk cx=3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0064319c097e3632564621103dcd4fba45bc829b09378a58c499009631a61a99 raw_sha256=1d28afa9f0a0c01b5a1a0bc78af0f8d6304a499467deff6264877592260f3431
-S2C 326 0x33 MapChunk cx=3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=78f294a2148855774da99b4fb13de34837351d73cdc7f6f7fc42d25fc590c086 raw_sha256=24ac40ae67495cd7de48566ddcd5043c122f28b149ca5b50807f9feed6985afa
-S2C 327 0x33 MapChunk cx=3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=20193ab258a6f95338d1003d354328a645bb3f1830c4420be006c782f4e8675d raw_sha256=eb0d477903b761fd94f96e8b0e9718515f2ed07699a2dee47e7cf6e048a34fcb
-S2C 328 0x33 MapChunk cx=3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=542e295b78a430d61e17e22c14ca2a79176b088bd5a845aa1a27defdf0413123 raw_sha256=10308c09f8abd42033400c023e7535e571573a52f31e7d76034d554f791ae741
-S2C 329 0x35 BlockChange pos=(10,70,8) block=0:0 raw_sha256=92cd46357db8a7bd1cfe27fcef75644eb3e9630b5d0b8e55a6a062f671cb0bd8
-S2C 330 0x35 BlockChange pos=(12,69,8) block=1:0 raw_sha256=74010ca8d9d6bf96683f3b5822853ce516ecaa9e5ecf3b86b300c1f7bdca9041
-S2C 331 0x35 BlockChange pos=(12,70,8) block=4:0 raw_sha256=493820fc8db0a213564a49de6624395d5966e741a01217582393d130b73884b7
-S2C 332 0x35 BlockChange pos=(12,70,8) block=4:0 raw_sha256=493820fc8db0a213564a49de6624395d5966e741a01217582393d130b73884b7
-S2C 333 0x35 BlockChange pos=(8,70,6) block=58:0 raw_sha256=3274b0a30d4b1e5ac1d5e63175ea19ad9b58961a70947dca101ce99a22b9c67b
-S2C 334 0x35 BlockChange pos=(8,71,6) block=0:0 raw_sha256=097af7b1b0fb55a61936d99253463b3469c2e5c5e2b593df57bfbf326e0dfa02
-S2C 335 0x35 BlockChange pos=(7,70,6) block=116:0 raw_sha256=0afc551eee2a2c5557f083e16d2f622af8591d4dad9aa3940cea754532f4e9b7
-S2C 336 0x35 BlockChange pos=(7,71,6) block=0:0 raw_sha256=84f64167aefe35be05f81356e020c109d4f9fb65dfc84785004d69c8d213217f
-S2C 337 0x35 BlockChange pos=(4,69,8) block=49:0 raw_sha256=313dc1a864a455c0903d388a89fc9169ab1c66c6dcf289f9714c6bb0b85038dd
-S2C 338 0x35 BlockChange pos=(4,70,8) block=90:0 raw_sha256=ec2f6b60836f60e0334f44513950717f1f3db2879c8cea68156445995a4c68cc
-S2C 339 0x34 MultiBlockChange cx=0 cz=0 count=6 changes=[4:70:8=90:0,4:71:8=90:0,4:72:8=90:0,4:70:9=90:0,4:71:9=90:0,4:72:9=90:0] raw_sha256=ac74d022c16a704ab05e53d03d5fe992b29ba5ec23d9b86edba6754a1aef38ee
-S2C 340 0x09 Respawn dim=0 diff=1 mode=0 height=256 levelType="default" raw_sha256=aad1a1261595a27ae023829c4833163b2f4e8984d3d7ed27cd93534ac9c8b81f
-S2C 341 0x0D PlayerLookMove x=6.5 stance=71.71999847888947 y=70.0999984741211 z=3.5 yaw=0.0 pitch=0.0 onGround=false raw_sha256=852933ad336cb6946a414a0820a3b6e94c8e4366f721a758a413ffc4a23531c9
-S2C 342 0x04 UpdateTime phase=1 time=NORM raw_sha256=normalized(time)
-S2C 343 0x32 PreChunk cx=0 cz=0 load=true raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
-S2C 344 0x32 PreChunk cx=1 cz=0 load=true raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
-S2C 345 0x32 PreChunk cx=1 cz=1 load=true raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
-S2C 346 0x32 PreChunk cx=0 cz=1 load=true raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
-S2C 347 0x32 PreChunk cx=-1 cz=1 load=true raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
-S2C 348 0x32 PreChunk cx=-1 cz=0 load=true raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
-S2C 349 0x32 PreChunk cx=-1 cz=-1 load=true raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
-S2C 350 0x32 PreChunk cx=0 cz=-1 load=true raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
-S2C 351 0x32 PreChunk cx=1 cz=-1 load=true raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
-S2C 352 0x32 PreChunk cx=2 cz=-1 load=true raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
-S2C 353 0x32 PreChunk cx=2 cz=0 load=true raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
-S2C 354 0x32 PreChunk cx=2 cz=1 load=true raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
-S2C 355 0x32 PreChunk cx=2 cz=2 load=true raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
-S2C 356 0x32 PreChunk cx=1 cz=2 load=true raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
-S2C 357 0x32 PreChunk cx=0 cz=2 load=true raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
-S2C 358 0x32 PreChunk cx=-1 cz=2 load=true raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
-S2C 359 0x32 PreChunk cx=-2 cz=2 load=true raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
-S2C 360 0x32 PreChunk cx=-2 cz=1 load=true raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
-S2C 361 0x32 PreChunk cx=-2 cz=0 load=true raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
-S2C 362 0x32 PreChunk cx=-2 cz=-1 load=true raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
-S2C 363 0x32 PreChunk cx=-2 cz=-2 load=true raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
-S2C 364 0x32 PreChunk cx=-1 cz=-2 load=true raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
-S2C 365 0x32 PreChunk cx=0 cz=-2 load=true raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
-S2C 366 0x32 PreChunk cx=1 cz=-2 load=true raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
-S2C 367 0x32 PreChunk cx=2 cz=-2 load=true raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
-S2C 368 0x32 PreChunk cx=3 cz=-2 load=true raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
-S2C 369 0x32 PreChunk cx=3 cz=-1 load=true raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
-S2C 370 0x32 PreChunk cx=3 cz=0 load=true raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
-S2C 371 0x32 PreChunk cx=3 cz=1 load=true raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
-S2C 372 0x32 PreChunk cx=3 cz=2 load=true raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
-S2C 373 0x32 PreChunk cx=3 cz=3 load=true raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
-S2C 374 0x32 PreChunk cx=2 cz=3 load=true raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
-S2C 375 0x32 PreChunk cx=1 cz=3 load=true raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
-S2C 376 0x32 PreChunk cx=0 cz=3 load=true raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
-S2C 377 0x32 PreChunk cx=-1 cz=3 load=true raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
-S2C 378 0x32 PreChunk cx=-2 cz=3 load=true raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
-S2C 379 0x32 PreChunk cx=-3 cz=3 load=true raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
-S2C 380 0x32 PreChunk cx=-3 cz=2 load=true raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
-S2C 381 0x32 PreChunk cx=-3 cz=1 load=true raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
-S2C 382 0x32 PreChunk cx=-3 cz=0 load=true raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
-S2C 383 0x32 PreChunk cx=-3 cz=-1 load=true raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
-S2C 384 0x32 PreChunk cx=-3 cz=-2 load=true raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
-S2C 385 0x32 PreChunk cx=-3 cz=-3 load=true raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
-S2C 386 0x32 PreChunk cx=-2 cz=-3 load=true raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
-S2C 387 0x32 PreChunk cx=-1 cz=-3 load=true raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
-S2C 388 0x32 PreChunk cx=0 cz=-3 load=true raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
-S2C 389 0x32 PreChunk cx=1 cz=-3 load=true raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
-S2C 390 0x32 PreChunk cx=2 cz=-3 load=true raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
-S2C 391 0x32 PreChunk cx=3 cz=-3 load=true raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
-S2C 392 0x18 MobSpawn entity=E2 type=90 pos=(270,2176,369) rot=(NORM) meta=[0:0=0,16:0=0,1:1=300,8:2=0,12:2=0] raw_sha256=normalized(mob-yaw)
-S2C 393 0x1C EntityVelocity entity=E2 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 394 0x18 MobSpawn entity=E3 type=120 pos=(208,2176,368) rot=(NORM) meta=[0:0=0,16:2=0,1:1=300,8:2=0,12:2=0] raw_sha256=normalized(mob-yaw)
-S2C 395 0x1C EntityVelocity entity=E3 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 396 0x15 PickupSpawn entity=E6 item=284:1:1 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 397 0x1C EntityVelocity entity=E6 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 398 0x15 PickupSpawn entity=E7 item=4:7:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 399 0x1C EntityVelocity entity=E7 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 400 0x15 PickupSpawn entity=E8 item=17:3:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 401 0x1C EntityVelocity entity=E8 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 402 0x15 PickupSpawn entity=E9 item=272:1:1 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 403 0x1C EntityVelocity entity=E9 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 404 0x15 PickupSpawn entity=E10 item=259:1:1 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 405 0x1C EntityVelocity entity=E10 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 406 0x15 PickupSpawn entity=E11 item=374:1:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 407 0x1C EntityVelocity entity=E11 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 408 0x15 PickupSpawn entity=E12 item=325:1:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 409 0x1C EntityVelocity entity=E12 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 410 0x15 PickupSpawn entity=E13 item=3:1:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 411 0x1C EntityVelocity entity=E13 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 412 0x15 PickupSpawn entity=E14 item=5:2:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 413 0x1C EntityVelocity entity=E14 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 414 0x15 PickupSpawn entity=E15 item=280:4:0 pos=(NORM) vel=(NORM) raw_sha256=normalized(pickup-scatter)
-S2C 415 0x1C EntityVelocity entity=E15 vel=(NORM) raw_sha256=normalized(entity-vel)
-S2C 416 0x68 WindowItems win=0 count=45 nonEmpty=[] raw_sha256=11916177dcc397f30620232881ad74ac0b30599e86873f6e563021b8f3963af9
-S2C 417 0x67 SetSlot win=-1 slot=-1 item=empty raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
-S2C 418 0x08 UpdateHealth health=20 food=20 sat=5.0 raw_sha256=3a54df1d3fe2a7d16f23f84788dfcb0d19e0f2e202299a5d75dcbea310e61cbb
-S2C 419 0x2B Experience bar=0.0 level=0 total=0 raw_sha256=eec855297bb026a7a3053234f2f1a71bffcd51a7d5e04a14eef5529a0b655f72
-S2C 420 0x33 MapChunk cx=-3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b7c0a84fa7e8691a3d4cab8e31bc93a57c2851d69e89a043968306f84bdaca2f raw_sha256=576fc567dd5ffe15c1faa0833708b818d848498dd472cfb100aa6681870f442b
-S2C 421 0x33 MapChunk cx=-3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=86b5e425d45d1ca0b58250f23fa67727c83e3ae2afe696683a8707dadef1b949 raw_sha256=f9a5ba8c6e46a64a8b189ff3ad815b14c5192a8fd821645d3146e8dfadb90041
-S2C 422 0x33 MapChunk cx=-3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1cc625686a064587b501e959983855f74b8a06340600098b97cf1b69c6b71b7f raw_sha256=cf354736fe1144f06e99a0144929e5723c46bcaa8f95414319b094f60809556f
-S2C 423 0x33 MapChunk cx=-3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=087519018b65841afb1ad6caa462a6f48ce615561f9aca95a258b168d27b8bbf raw_sha256=1e10409e5810210eb9d51fce00ddf1c99aa69de826e74d4f06e053a283813d6d
-S2C 424 0x33 MapChunk cx=-3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0e70d6a4ecd97f64fef52c48c73f065a2fdffa6200cbfc84823e0f2ec4423499 raw_sha256=f8b148fb8d1a8ddb0d0d2c0b81446d1b6e5ca3202286fd7411bfeff0817f9594
-S2C 425 0x33 MapChunk cx=-3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=c990c4a2e9b02ccb5eea0c02814f9fd50c7f605209dde7802a65389791e06d92 raw_sha256=8a23c5b5e5f81df535561bc1d1d06d56ffc2f80226455d18b66b0bc40f5411b1
-S2C 426 0x33 MapChunk cx=-3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=32e3c617f5eb9ec5e62ecec0a42c5a6fb8fb5bb0082217fb73d68093c923685f raw_sha256=9e7dccf8d7326286b5cd72b3921da4f4e8dca66bcded4ba00fcd4c8537b3a22d
-S2C 427 0x33 MapChunk cx=-2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e219186b23bcdf4af89376fb4b50c4cf001ccb5e06f0d34aad86dc3395334475 raw_sha256=9c1e8bc5e55c874bbe82a0791c4bcb6435b10d23192b6b9a24e7eeab9bf17719
-S2C 428 0x33 MapChunk cx=-2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=9bdbf93164add2438e4bc9095ca88cc74007f03dbdd38a77d5bc9d57fc4c3911 raw_sha256=c0d7c3d040f6a953e1a9886148db905a4fef78272722b869d76ea248591c8d89
-S2C 429 0x33 MapChunk cx=-2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=872d33134108cc0e8da05526cf7bf6453665d600e829f50a8c123f5e91bfa375 raw_sha256=084374990c0d0753f8b6fd75837600bc434140cd187b7ffff3acfc3f477805c9
-S2C 430 0x33 MapChunk cx=-2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=47b15fae6782baf4cabb25a0fe1f77236a767579489e02cfefb519f94af4e8a4 raw_sha256=1e2d57ba3071a51824d80548509758162ee40ab2f1e80299695103aea8849581
-S2C 431 0x33 MapChunk cx=-2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7ef9aec4d0db13708c7138ca5ffd24907febe01b7fc21521ef45631da4d7e622 raw_sha256=62d289d09b8f6b1e923946aa9b2c47c5f7f6d1315e8892c725e1e182165ea6b1
-S2C 432 0x33 MapChunk cx=-2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=3f51080d4ba53688f5fbad7536f5d9c4d8b0597d23f788adf53defe9773aeca0 raw_sha256=157bc1a381e5c978d99fa36fd5d68477143ae9d73273176ba56050ffc52515a2
-S2C 433 0x33 MapChunk cx=-2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1a03f7847352524a1476deb83c22e054e558a50e2bc0df1f1f6be0353fdf69f6 raw_sha256=62636a75b13f3f040cfd2e06fe7bedfb82043f79fa0701f82439b65a8a7b55a3
-S2C 434 0x33 MapChunk cx=-1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=59bda16cf271dd29eeedecce496e92efd809bfed45ac593c43ad0c796bf6689c raw_sha256=c1b4a51af1126c4c62acfb9cd0b25d45528f42686ed7512e6148f4089c8c8602
-S2C 435 0x33 MapChunk cx=-1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=ad75460fd8ab31b280f44f11e91de2ed7aedc83b49f4fc0e7cba9c127ad7f2b7 raw_sha256=f59f35e1c8c46f3c8224e75fc593f74abd5c969612f88aca0cd471ef0a66f3d5
-S2C 436 0x33 MapChunk cx=-1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=329924d7fc9584db5a426e71b9cd09343a9ffb07863d0be9632fddd1ae3bbc8d raw_sha256=89e6c1c5ea1753ec1319f64eab02cc07fa10e518031f9fadc271f85f494e81d2
-S2C 437 0x33 MapChunk cx=-1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=e89e31255167f9deec7625e6aeecd10e77732cb2acecab878347e241ce7c2ed8 raw_sha256=30284765fd92b140a6144af5ea8b02d8d3ecd85cb7dfea268c5d37a86db3bd92
-S2C 438 0x33 MapChunk cx=-1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a3fb1ec390aa104474f1f2d16f62f42621de5c76b612dc16c6dd3c5d724dd1f4 raw_sha256=75c6e09332b2805caef3f5d8b8c6cfac00e1e08c84debca1ac0fc319bf77cf61
-S2C 439 0x33 MapChunk cx=-1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7f464e806b82c526f5258974ed782207d46e45deb781081bda195d4ee3f3600a raw_sha256=38a2116750ac160d0410913a7957aaf5024823de681c409d64be7ea9d9098eca
-S2C 440 0x33 MapChunk cx=-1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=41fab5e91fc02fc958efe74e782a148d03a0ea910f9607187f6b4c4d1ff79665 raw_sha256=7e02d36b7804fec669f20206c496218046b4c8550c34503982a68a9b4c930c38
-S2C 441 0x33 MapChunk cx=0 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e2f77f47dd20ae2da002f823ae86ed2cc0d00c8a79aa148f9baf9896a1f27f80 raw_sha256=0d0ac28c58ef23edfc3f81c5d5838d9548e9324fdc515f28ac38f36ee61337ff
-S2C 442 0x33 MapChunk cx=0 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b311bd8caf1ae3372d788ee9c3c1f2429d3ee5f86ff02cf3c475530f72e25d03 raw_sha256=a8daaffcc906854f0d262eae02ad4d5cfa2ed13e104a5a72f3e3182f25537e54
-S2C 443 0x33 MapChunk cx=0 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=aef388c93c4f35b0d24ba2d8ab2b47c48b226bd290300404794a82eca764c47a raw_sha256=f906aa9e421b84bf9dc13d8011365358093f57d4b364b9f623750b5fb62e9455
-S2C 444 0x33 MapChunk cx=0 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=4f41ffb10c278275570c09ca7c40d5e1e64f0d459febdbf4d19ce7b7851ff20d raw_sha256=3af0e121b51964f598767630e5460518e82311f082c68086f1df80f7fed4ba9d
-S2C 445 0x33 MapChunk cx=0 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=ad8690a8f940ec01eec034f5d452fc63cad0ce87994edbf2683bd8cfe45ce3b3 raw_sha256=061e08b7148fe976c38672616779052d0db22daf4e79963b32e497a95731e8da
-S2C 446 0x33 MapChunk cx=0 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=6fae83fdaa4296d49100fd936dbb2bcced0ad07347db12fa3fbbc9f2624abf84 raw_sha256=d8ac61e9aaffea5d82582e907bb3af3412f36ce015c611abaa975f350d2f9b3b
-S2C 447 0x33 MapChunk cx=0 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=bd31b23f9a3cd6010933be0987e972d52145a72fcc2cc6073f45a0f99cc8bcf2 raw_sha256=75177e2abb05ebd60e051c35ebed6f74c131e89e303d33a88b3a3f32caf0457f
-S2C 448 0x33 MapChunk cx=1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=2efe7270df7beda48aee6c6dcba04e64a84b4b2bc8e1d6bb75dc248a699e8114 raw_sha256=548ae1654fed558d2ac60e321189a92e7661ba1d38b5c7ae9298f5d01077a8e3
-S2C 449 0x33 MapChunk cx=1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=19c73aed9ca4e0273f9b3472bb9d34a5f68ea7d48507c8c149f1b36cc66fe58d raw_sha256=23f5c98a788b8f85eed6585b3bf395d5ddb475b94c7c86b0663464a927f7d6bb
-S2C 450 0x33 MapChunk cx=1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=231d1b75f02cefc9c553cc3880fa19c7f7683e9fdddae009c42681e13dec1fe9 raw_sha256=5cc49a4816eb3257f143a139e6c972013a41f5296f82e228f14dfc1cf926f2ec
-S2C 451 0x33 MapChunk cx=1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a81812d2b6e1390f1e0b57fa2fc86ec6563b66835921970af9da79803583117e raw_sha256=856b4594ccc9c9c7b73b9a86823dd138e64dcbf4c1da79099ff14c7f36369c0d
-S2C 452 0x33 MapChunk cx=1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=adcc72a5ac10f5d1e582ea531ce44d5242876a6a0954c6c08a63dde5babdf16a raw_sha256=9eef3962b98686212879f6f70e7cd3a808743bac0911b5edce48e83a9d5bd282
-S2C 453 0x33 MapChunk cx=1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=84da39a757468adec4384f6ab023840b2bc988f5150f5c6d0bfa3719cf7fa6c5 raw_sha256=ff79bf045fb8c5f21f800211356d236a5321429904675471258b11f69d68a9e9
-S2C 454 0x33 MapChunk cx=1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=67446b7486462a9bc0aa63c3bfb2eb641f7f12231a13b9951e2d10dd28aa97dc raw_sha256=16b068fcf096b5e95c9049da37920af6b703126bd0cba8dfeecfdd4f97eff723
-S2C 455 0x33 MapChunk cx=2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e6b47d42cb52b8b36644f41228e18de74501ce04f1f89120eb2adda01a5fa868 raw_sha256=00b19cfbce9706170652e12c76d1f7d200fd41854887b76b0d1a9967cad3529f
-S2C 456 0x33 MapChunk cx=2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7fd8978b3c6d0a0abc74ac98272b0cca7f64caa3984eaf3456303a0cf6e17899 raw_sha256=f02d1b27498144ecd010a9bb7313c910db807ae20b17832825dec85dca0e703b
-S2C 457 0x33 MapChunk cx=2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=de2de3fce436150f211e4d14f8f82ecc6aa7221aa619827cb8fcab7e0939b703 raw_sha256=44fbfa4be8d0b889bfb198360c1912f69a5d427027ff24afa29f1baaf0c628bb
-S2C 458 0x33 MapChunk cx=2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0ad2f0ca8b2a711f7cc7ff4096a88ff97c4c83246d6d87574809dee8bb9af1b7 raw_sha256=ba8a0644597b27d59264e1e861956917229afa6acadcd7ab31b854971f9dae3d
-S2C 459 0x33 MapChunk cx=2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=651a443477fe448ca2bc1b65ecdbba180154cc1aaf8b58fddaac9bbcc24c75f8 raw_sha256=e667f321b450584f3b13be401f4622aabffa000f31e08c410e9b91ebc835949f
-S2C 460 0x33 MapChunk cx=2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e3138a039821c43fae338e764bc7a3da2580f1b4d21e4810d1460ea49ef57b18 raw_sha256=1b96b312221be2d68dbc0cc328131597b7bb37dacfd04f2e691f4402bd0a1329
-S2C 461 0x33 MapChunk cx=2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=686d36f1639d51675392143f4cdbb550503430fc99e040a93827bddca2717cf3 raw_sha256=c7e10ad96e56ae5b2680d0093828a42947e1bc72c60c442ca90d0ed0991c80c0
-S2C 462 0x33 MapChunk cx=3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=060d884d04aed8489827818d0ffc5fb1e1b912fa6dd51bab867cb23dd912ef73 raw_sha256=2fe5c358ffd140c2dbe5e6770cbe203781d0af22e5ae52f7607679fe4bba7178
-S2C 463 0x33 MapChunk cx=3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=34ae5312ad39bb3625e1d4385ac75556ff04d2157f8e42b4006a26766f0e86d7 raw_sha256=75a226340b20ba129d9c3a7ab3919c8e22cad959cc6a68d34a28b821279b706a
-S2C 464 0x33 MapChunk cx=3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=f98735c6da6d1d942982de186a45a7d533ca98a22f0da68cb80bd027712fcc04 raw_sha256=28f5ede977a173844ffa60f2a87c80f7a6eadb771d2eee7e9e12c2e08b521cf4
-S2C 465 0x33 MapChunk cx=3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0064319c097e3632564621103dcd4fba45bc829b09378a58c499009631a61a99 raw_sha256=1d28afa9f0a0c01b5a1a0bc78af0f8d6304a499467deff6264877592260f3431
-S2C 466 0x33 MapChunk cx=3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=78f294a2148855774da99b4fb13de34837351d73cdc7f6f7fc42d25fc590c086 raw_sha256=24ac40ae67495cd7de48566ddcd5043c122f28b149ca5b50807f9feed6985afa
-S2C 467 0x33 MapChunk cx=3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=20193ab258a6f95338d1003d354328a645bb3f1830c4420be006c782f4e8675d raw_sha256=eb0d477903b761fd94f96e8b0e9718515f2ed07699a2dee47e7cf6e048a34fcb
-S2C 468 0x33 MapChunk cx=3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=542e295b78a430d61e17e22c14ca2a79176b088bd5a845aa1a27defdf0413123 raw_sha256=10308c09f8abd42033400c023e7535e571573a52f31e7d76034d554f791ae741
-S2C 469 0x09 Respawn dim=-1 diff=1 mode=0 height=256 levelType="default" raw_sha256=703d47e54d287ef151bc2b426a1cd1b6c1a5e4851b90869f4255bcd1e0fad24b
-S2C 470 0x32 PreChunk cx=-3 cz=-3 load=false raw_sha256=b32987f34b48688bda37f19721df7bbaa81cd007431579100fcb53a985654b4a
-S2C 471 0x32 PreChunk cx=-3 cz=-2 load=false raw_sha256=43c5b1271b542e7e6167643c19f762f297d768775ca74afadf6e999da35756d3
-S2C 472 0x32 PreChunk cx=-3 cz=-1 load=false raw_sha256=85765a0506873ae79f35f2d729573e1c345e072eee512594f90090f945da31e5
-S2C 473 0x32 PreChunk cx=-3 cz=0 load=false raw_sha256=39b6c7ee87c767c0a4c82521d7e1dcb7628e290639a8edd657cc59505b95c85b
-S2C 474 0x32 PreChunk cx=-3 cz=1 load=false raw_sha256=2b23ed4e1eece683d0e7fb84f4a379fe09ee75face3504761cbaae6a7730c4d2
-S2C 475 0x32 PreChunk cx=-3 cz=2 load=false raw_sha256=ad3f091d562215933ef45d86a9ad79ffb03e7c297b4ec917b3a436dabba25992
-S2C 476 0x32 PreChunk cx=-3 cz=3 load=false raw_sha256=26cf25edaaf8f2a19debebf54fc283dbe000fc608a0b5dfea4228f73d3818272
-S2C 477 0x32 PreChunk cx=-2 cz=-3 load=false raw_sha256=e815a605f47b8f72e9e95d23fda24ccf02981d15ca0241e1a70f51cda7fbad12
-S2C 478 0x32 PreChunk cx=-2 cz=-2 load=false raw_sha256=6ce8f3902fe61b422c3a975bf84a3dd271d122dfa36f2779d00ffc43a1aec85c
-S2C 479 0x32 PreChunk cx=-2 cz=-1 load=false raw_sha256=bf8152fa9a38a7d8d6833053a6415b18bd3c42604fff6044c347bf080f70d43c
-S2C 480 0x32 PreChunk cx=-2 cz=0 load=false raw_sha256=b5f5ad7b62b7bb2f3f5db57c425e1cebbe834aaaff16aaa739b38f7c09b7e678
-S2C 481 0x32 PreChunk cx=-2 cz=1 load=false raw_sha256=b6b9ebf6d7dfcb347c3ed2905f5740a6865debf22f1613269e35a93abaa32bb6
-S2C 482 0x32 PreChunk cx=-2 cz=2 load=false raw_sha256=56b582b35f75494a6a81bdc06b4ec06482534c5d3633f962d375e41803e4b139
-S2C 483 0x32 PreChunk cx=-2 cz=3 load=false raw_sha256=7d592290f09863835cf029396def27807470e02d38831eb2c52c5ab6e881c078
-S2C 484 0x32 PreChunk cx=-1 cz=-3 load=false raw_sha256=962180899961793d6099a2d3864c3590f7764232c84ff0bd4cec66a72dbd8fd9
-S2C 485 0x32 PreChunk cx=-1 cz=-2 load=false raw_sha256=50737765648809dea51e738455b2f58f8f3cd6162dff2a0d40884c98c6bc7e11
-S2C 486 0x32 PreChunk cx=-1 cz=-1 load=false raw_sha256=171fc30b1fbdedb99dda3317ee3825236b4366170ca156bd2623d5fe5793d12f
-S2C 487 0x32 PreChunk cx=-1 cz=0 load=false raw_sha256=b01d0c0ae4aea5344b7ac27d33338ff4cdc885da7f70ab627a4ef271987b39a7
-S2C 488 0x32 PreChunk cx=-1 cz=1 load=false raw_sha256=e1f4dbd7c2c89efb6616e5a9c5e7230cde6cd9551ff1cd81e5a2723f8454dd67
-S2C 489 0x32 PreChunk cx=-1 cz=2 load=false raw_sha256=036744af571dc6fc71baad3f783e8e8decfbe113953c6bf20f7ba30bf022c242
-S2C 490 0x32 PreChunk cx=-1 cz=3 load=false raw_sha256=23c5914b91c3c58eaa6e4d00bd0e5c90361a552934bf4247310c6daa63d81ada
-S2C 491 0x32 PreChunk cx=0 cz=-3 load=false raw_sha256=9b76edfb58dc45db889dbb66863eeb86d1a8453a13bf0642d80cd8ee2bcaf477
-S2C 492 0x32 PreChunk cx=0 cz=-2 load=false raw_sha256=0ebcf91bdf178fdc49cd6cf28fc08184328f89752367698f4925031063b2d313
-S2C 493 0x32 PreChunk cx=0 cz=-1 load=false raw_sha256=50163711d7d4378253510c17c67e427f048ab7afc2124e69758656eb020e04da
-S2C 494 0x32 PreChunk cx=0 cz=0 load=false raw_sha256=fdab204ec3419aaec2a6e736abf29529dc098dbcec4b002a6c690e2f29b4fc81
-S2C 495 0x32 PreChunk cx=0 cz=1 load=false raw_sha256=d99654b258a89f22eaff000f38acb6271898a517d3807b2a206839c2f0d38d07
-S2C 496 0x32 PreChunk cx=0 cz=2 load=false raw_sha256=28aa072afba9a06ff4af794e517ea33415d96a952d439d8f6970beeb0568062e
-S2C 497 0x32 PreChunk cx=0 cz=3 load=false raw_sha256=82edf0c5bdfa9e4e6e54421b2e0c74d525993b20923b718cd8ea56e492a4ef06
-S2C 498 0x32 PreChunk cx=1 cz=-3 load=false raw_sha256=0603242d3e98d3e897776480edf6cd2f5c5e5659b9bdb08563ebe427088eb2c9
-S2C 499 0x32 PreChunk cx=1 cz=-2 load=false raw_sha256=9754f94e05282fc842647e5123c28c5c51ab67cf0b1a1bf9d53f202c8e0f888a
-S2C 500 0x32 PreChunk cx=1 cz=-1 load=false raw_sha256=b5594b0aa3ea6b9d4447b72de3710e04021b990e53843d0598394e15526d17cf
-S2C 501 0x32 PreChunk cx=1 cz=0 load=false raw_sha256=cbd389e3821e93441c64b4520ead43122b76d2042a25a3796f68b8f307373e11
-S2C 502 0x32 PreChunk cx=1 cz=1 load=false raw_sha256=b92fb269412a763b8e04317689f9b2b9ce7e4a77fa0f84907ff7184926cd8e66
-S2C 503 0x32 PreChunk cx=1 cz=2 load=false raw_sha256=a88f3b9950dd3d7393bb53b894bfc6d588c99427b742d4dad312fd65e748ac57
-S2C 504 0x32 PreChunk cx=1 cz=3 load=false raw_sha256=892c12cdeec5a216e73e317fb160e2bca79a5f7c7c932f5047e2fc500c35eee5
-S2C 505 0x32 PreChunk cx=2 cz=-3 load=false raw_sha256=60c5b47b124c0f9d5d77b226cb162b062be99ae6febea0dc51a69caa0f41207f
-S2C 506 0x32 PreChunk cx=2 cz=-2 load=false raw_sha256=d8546db66e403271e1cf56e9db7b516504340f3f22a6db6f0b95b9237442d1e6
-S2C 507 0x32 PreChunk cx=2 cz=-1 load=false raw_sha256=29bd98b8bb55b268202c7aa000f488e37b12d5079ca22a6eb0d11fcd4991bad1
-S2C 508 0x32 PreChunk cx=2 cz=0 load=false raw_sha256=af9e201286a69c118d8b356dbab33662505a928f080edc1bda28704f357afbef
-S2C 509 0x32 PreChunk cx=2 cz=1 load=false raw_sha256=4326f1ce4144aa1998afdfbafe713f8ea4faa22b32567ff85691f6382359f123
-S2C 510 0x32 PreChunk cx=2 cz=2 load=false raw_sha256=2d17decc1eacf5c7ac308b3111cb5db2ce87579aa91ea061cafe13a35a04965f
-S2C 511 0x32 PreChunk cx=2 cz=3 load=false raw_sha256=21fd342a971252ed11cb61c93bd55e3273c342b3e56925e0eaa78d9be11db91e
-S2C 512 0x32 PreChunk cx=3 cz=-3 load=false raw_sha256=a473264e3c28af041a7271780f48d41571fb01877189683f89a1754708f09b9b
-S2C 513 0x32 PreChunk cx=3 cz=-2 load=false raw_sha256=4cc012b8364aa99195ef629bce67a965f1394dc24442c2de322dbd85c807dd87
-S2C 514 0x32 PreChunk cx=3 cz=-1 load=false raw_sha256=6fa826ad794c5fbf5f946da63d114bec168442174a6de95334dfc0588f0cac8a
-S2C 515 0x32 PreChunk cx=3 cz=0 load=false raw_sha256=6d65ff858ae7e952490dd4904bf0c5103abb8e6518037158b9471d1650bdb75c
-S2C 516 0x32 PreChunk cx=3 cz=1 load=false raw_sha256=4ec570c4b2f292949faef67858bac37f65242375c8cf917555a0c23e46a23991
-S2C 517 0x32 PreChunk cx=3 cz=2 load=false raw_sha256=810d01c425ecd4d4fd234ea5245a44e9b0c0ba0fd3332d8f13896cdb6f574a5a
-S2C 518 0x32 PreChunk cx=3 cz=3 load=false raw_sha256=bb3373d3ba06c1c7a777b606b1869d77ed4692403e73595c03b79c2e78e49749
-S2C 519 0x32 PreChunk cx=0 cz=0 load=true raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
-S2C 520 0x32 PreChunk cx=1 cz=0 load=true raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
-S2C 521 0x32 PreChunk cx=1 cz=1 load=true raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
-S2C 522 0x32 PreChunk cx=0 cz=1 load=true raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
-S2C 523 0x32 PreChunk cx=-1 cz=1 load=true raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
-S2C 524 0x32 PreChunk cx=-1 cz=0 load=true raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
-S2C 525 0x32 PreChunk cx=-1 cz=-1 load=true raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
-S2C 526 0x32 PreChunk cx=0 cz=-1 load=true raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
-S2C 527 0x32 PreChunk cx=1 cz=-1 load=true raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
-S2C 528 0x32 PreChunk cx=2 cz=-1 load=true raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
-S2C 529 0x32 PreChunk cx=2 cz=0 load=true raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
-S2C 530 0x32 PreChunk cx=2 cz=1 load=true raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
-S2C 531 0x32 PreChunk cx=2 cz=2 load=true raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
-S2C 532 0x32 PreChunk cx=1 cz=2 load=true raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
-S2C 533 0x32 PreChunk cx=0 cz=2 load=true raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
-S2C 534 0x32 PreChunk cx=-1 cz=2 load=true raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
-S2C 535 0x32 PreChunk cx=-2 cz=2 load=true raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
-S2C 536 0x32 PreChunk cx=-2 cz=1 load=true raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
-S2C 537 0x32 PreChunk cx=-2 cz=0 load=true raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
-S2C 538 0x32 PreChunk cx=-2 cz=-1 load=true raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
-S2C 539 0x32 PreChunk cx=-2 cz=-2 load=true raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
-S2C 540 0x32 PreChunk cx=-1 cz=-2 load=true raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
-S2C 541 0x32 PreChunk cx=0 cz=-2 load=true raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
-S2C 542 0x32 PreChunk cx=1 cz=-2 load=true raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
-S2C 543 0x32 PreChunk cx=2 cz=-2 load=true raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
-S2C 544 0x32 PreChunk cx=3 cz=-2 load=true raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
-S2C 545 0x32 PreChunk cx=3 cz=-1 load=true raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
-S2C 546 0x32 PreChunk cx=3 cz=0 load=true raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
-S2C 547 0x32 PreChunk cx=3 cz=1 load=true raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
-S2C 548 0x32 PreChunk cx=3 cz=2 load=true raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
-S2C 549 0x32 PreChunk cx=3 cz=3 load=true raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
-S2C 550 0x32 PreChunk cx=2 cz=3 load=true raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
-S2C 551 0x32 PreChunk cx=1 cz=3 load=true raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
-S2C 552 0x32 PreChunk cx=0 cz=3 load=true raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
-S2C 553 0x32 PreChunk cx=-1 cz=3 load=true raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
-S2C 554 0x32 PreChunk cx=-2 cz=3 load=true raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
-S2C 555 0x32 PreChunk cx=-3 cz=3 load=true raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
-S2C 556 0x32 PreChunk cx=-3 cz=2 load=true raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
-S2C 557 0x32 PreChunk cx=-3 cz=1 load=true raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
-S2C 558 0x32 PreChunk cx=-3 cz=0 load=true raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
-S2C 559 0x32 PreChunk cx=-3 cz=-1 load=true raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
-S2C 560 0x32 PreChunk cx=-3 cz=-2 load=true raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
-S2C 561 0x32 PreChunk cx=-3 cz=-3 load=true raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
-S2C 562 0x32 PreChunk cx=-2 cz=-3 load=true raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
-S2C 563 0x32 PreChunk cx=-1 cz=-3 load=true raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
-S2C 564 0x32 PreChunk cx=0 cz=-3 load=true raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
-S2C 565 0x32 PreChunk cx=1 cz=-3 load=true raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
-S2C 566 0x32 PreChunk cx=2 cz=-3 load=true raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
-S2C 567 0x32 PreChunk cx=3 cz=-3 load=true raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
-S2C 568 0x0D PlayerLookMove x=0.5 stance=66.12000000476837 y=64.5 z=1.0 yaw=90.0 pitch=0.0 onGround=false raw_sha256=3f363227cfae514d2b40c1ece9b013686d505ee5ccc2099441c7a2557f312d01
-S2C 569 0x04 UpdateTime phase=2 time=NORM raw_sha256=normalized(time)
-S2C 570 0x68 WindowItems win=0 count=45 nonEmpty=[] raw_sha256=11916177dcc397f30620232881ad74ac0b30599e86873f6e563021b8f3963af9
-S2C 571 0x67 SetSlot win=-1 slot=-1 item=empty raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
-S2C 572 0xC8 Statistic stat=5242898 delta=1 raw_sha256=d033bed310bc86b88a0a4a2308e1f7ee6bef56fcb095b6b862ddcb7ab8f9b04d
-S2C 573 0x08 UpdateHealth health=20 food=20 sat=5.0 raw_sha256=3a54df1d3fe2a7d16f23f84788dfcb0d19e0f2e202299a5d75dcbea310e61cbb
-S2C 574 0x2B Experience bar=0.0 level=0 total=0 raw_sha256=eec855297bb026a7a3053234f2f1a71bffcd51a7d5e04a14eef5529a0b655f72
-S2C 575 0x33 MapChunk cx=-3 cz=-3 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=b028a4f1c5e61bdbcd7cc6d379b422579053e4f871e111f4663318cdabb8baab raw_sha256=1b72e20b91ed673adcbebb20163fea2c5df05aead295a09d848cc338ed27a14d
-S2C 576 0x33 MapChunk cx=-3 cz=-2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=dcc65e96b5e12137e8c25b83f4152aed78c82397def8748988feb22f929dbed9 raw_sha256=6861fbd20b7add172f5af14e670cee16721735532ebb888a82682ca6d4d4531c
-S2C 577 0x33 MapChunk cx=-3 cz=-1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=2d40b7fb5286716f68857ba16db1f92d931832e288622a8ece5744732020895e raw_sha256=261231205a766a63016000ef0980130bbff685722b69d52160ffdfb62fbc9dff
-S2C 578 0x33 MapChunk cx=-3 cz=0 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=0ddaf8cc8d2def56c6c4584a6fa7f42831ab08d084a43bc23819cd993ea546b0 raw_sha256=c521b2b726bbaf975129ac1d9dd53a09ba41e1cebf56a491358a88633f45aed4
-S2C 579 0x33 MapChunk cx=-3 cz=1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=c49a74662945d0bb8a1181ca16e8e97e8f6889622fc7ea5407e586d7bfdf2a26 raw_sha256=ada8bf77ecf1013b13eabce90e96fc39c29011044a2fac897dc6c67dc32108e0
-S2C 580 0x33 MapChunk cx=-3 cz=2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=851bf9573c8fed778a0c37ede761f2970f3be4159e6d4e11dcfcec6f9fd4fc03 raw_sha256=484664813ee7de72a07f88a6f01918b274b6da0cedfa1e9753464e4c93869c16
-S2C 581 0x33 MapChunk cx=-3 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=3d4ba855f014c3fc2b883a89641f264bfd9df53cc8dc7bdb2c2b89707899fab9 raw_sha256=d02db4f38aab9af3c5b4b73292571f4999d76bd5113d47e890ad83f6945826f0
-S2C 582 0x33 MapChunk cx=-2 cz=-3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=c883298d222469f274fa0c66c48782b44a4bc1c5fb659d8730ace7c3979d2ddb raw_sha256=1ec9deb14b6cf5cfe26be290425f753ee33e342bffa85b9f6b0ab9bc3b18f03d
-S2C 583 0x33 MapChunk cx=-2 cz=-2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=949cb672db3b303e39680ec657ab7993b96abb6c2abbc41f2e4fdb9b661207a1 raw_sha256=fd2f439218a5c3a76b622f873bc701044640e3cf5a5213d32e13364cd9cbc26d
-S2C 584 0x33 MapChunk cx=-2 cz=-1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=fee772670443083f42765e7a874fe090ba05f1b9362ca746f081db13d779e985 raw_sha256=2855a67e685bb467eb6ce2997bd06fd895d79ce00e7c9954074c60d83f7d8adb
-S2C 585 0x33 MapChunk cx=-2 cz=0 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=f5ea6ac95acf940f4a1c6e383dfef755d01e6eb8a4564d760a574417d24810d5 raw_sha256=eb9f87bd9962ccbdb80455e87db0028a176962acd353bc8b169d7f9c03042430
-S2C 586 0x33 MapChunk cx=-2 cz=1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=e8696d8dd149188ae7d6582a05c1b127c0bcf8399aa83bc243e4b1576b323856 raw_sha256=1d1a774a8f0a5b99e3e4a4c95d8a8019184290a57a2c8007ea8b25c5cf0bd7b3
-S2C 587 0x33 MapChunk cx=-2 cz=2 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=c8d1bba5501eb0dbc6c67549eadd371feb7725ab997f30fa89c53223e1934c36 raw_sha256=ab1264341d8fbc206eac644beda8448f62579c0ddc96a8c6db88c5d194e309c6
-S2C 588 0x33 MapChunk cx=-2 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=df87ed6eaa63875dafd435b7420baa587599b680f6578c89e20b739c11230ef3 raw_sha256=8ceb1698a5cf964c40851db952d336647ed15ff0fdfc0f3dc2f3e626e9c0cd35
-S2C 589 0x33 MapChunk cx=-1 cz=-3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=a6107804cf28404f3b0dc795c26fcae07b98952b2b6ce964e6ee55670f611d42 raw_sha256=622fa4cf6b5f5f0686d60c61145b90eded4b9b9947539194c8549ec2b6b8230a
-S2C 590 0x33 MapChunk cx=-1 cz=-2 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=50e2964013fc263bada67c3843d7daf0369b6f28e449025a626e723fd7be1d17 raw_sha256=f8b027488b3fea92a0a9580bda2ec278a76f8c293c445b8addd107d775b99c59
-S2C 591 0x33 MapChunk cx=-1 cz=-1 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=425ccba65998d333df74989b91f5f0e973b13ffa1670e1a5947426904cd58407 raw_sha256=5004fff7afa0ed320e2a74a1f1bc2006a7297723c64655d03e04eeab5054dc74
-S2C 592 0x33 MapChunk cx=-1 cz=0 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=a77b64573de259dff4484499902e38ec3a81680cf2765064ac61d67c7a6bb963 raw_sha256=23e5fe5cbdd85d68303e855b2463789f901c8db2f1f6f5a8580919688b77dcd9
-S2C 593 0x33 MapChunk cx=-1 cz=1 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=300d30f9fd4b9d9ace6712134761acb06182ea355c51f486d25ea230cbcdd085 raw_sha256=a5f5c50a2b3c4ded1a9fb8b46d47a1984f07b60e281ff6e6e60d7ab080104260
-S2C 594 0x33 MapChunk cx=-1 cz=2 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=30551924b523714bedb6ea54539b6479d29c24762fada3b8cbea6c8ab35705ff raw_sha256=6d0898781a05b789810133ef0fa8998ca1cad74c9e627e7f7e3ba78f56c94cf1
-S2C 595 0x33 MapChunk cx=-1 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=705977e22faaa94b41635700866430cec78f5ebe6df3f17d203f780af82a59cc raw_sha256=854b5985e37d080c7821cf12f83496cfb0bf70eb0598b867075fa1a2d9381c54
-S2C 596 0x33 MapChunk cx=0 cz=-3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=4c713757ba5441eeb11597d23f8d133e403684e9877c192aecbfd0ade47368b9 raw_sha256=4d5972d8b3c7c84122bef56885f05b6ba5656176be92dcaf0c9c72e9e938c369
-S2C 597 0x33 MapChunk cx=0 cz=-2 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=e3c96537a902633c80dc671cb3a67b4e51f72b72b1b7d17790c37b3303e2a3d4 raw_sha256=c255d5453ed5e8484718805aad8ebd809b138924640590761f2a33f86d9985eb
-S2C 598 0x33 MapChunk cx=0 cz=-1 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=7850c160809eda936974bfcc01f3bbcddbadf5a4f9564cb99673364be8d004fa raw_sha256=21f568a07c59cb158d8ce2d2569f7812bd88da5dde2dd62e650c23637c2619dd
-S2C 599 0x33 MapChunk cx=0 cz=0 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=146f04093890519c79d3cd04cd9264f012044e8514c86b4651997fb8a432a485 raw_sha256=0a4365e3bd85a072e2c69ece6abd1ba295fbaa05ff74c405e591d85ad3eec275
-S2C 600 0x33 MapChunk cx=0 cz=1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=2f807571cd0bf59218f33b6db660d40dbc7991f65d5131c3cd07e72ccfa06378 raw_sha256=94bc7728ea195b25ea5548b21dbf974c5f5ca54b0906c1245caaa19115478fb8
-S2C 601 0x33 MapChunk cx=0 cz=2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=47952878016183db819bc98e0d8e4baace30e7e0b1a410b6bb2c7b4b813a8061 raw_sha256=39f846bdae1a75136b5721868f27615062cc77de8378ac7be6d4d6e8fd4a65d0
-S2C 602 0x33 MapChunk cx=0 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=39b1bf25998a6a2516c06b1cdf82d4963fb3df99928b3ab2e6a2d6901e02b790 raw_sha256=51ead35c64b06351b3ae25c5c6059f527bc04665bdc4506e3ffad5359b7a5674
-S2C 603 0x33 MapChunk cx=1 cz=-3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=50fa809092d359975e9bf39cc5ee00d11d5a0fd2ce4a61105cecd3170d215e2f raw_sha256=c950416c3ecfd2cd10be7ebf5bfbde298a955b862a6fdcf3624e4d8c7e8bc49c
-S2C 604 0x33 MapChunk cx=1 cz=-2 init=true pmask=0x00F7 amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=68ded988331ae8fe2a4872383023d466166d966cee4935a20769d8b78cf2d38c raw_sha256=ca479b0f58ef7c27118381ccd46e3b2829da374cc1d4d3c04523b2c6509f8824
-S2C 605 0x33 MapChunk cx=1 cz=-1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=b9f1f7cd35934f1b3376f2a1ddc8bb48c58cb44ee5309f5aaf2b0aba0469121c raw_sha256=488f49989cac46ef1a3194d36890b32be2923b4eae8d4a5f309a21a6e236c794
-S2C 606 0x33 MapChunk cx=1 cz=0 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=351e9ca53462cbfde6b3534e0067239c5518e8915e5388b49f89448305945793 raw_sha256=7dc4190cec499f827f2432d099d7a63528bc6c472548463bacb92828498bca43
-S2C 607 0x33 MapChunk cx=1 cz=1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=78af1e11fd918d7353c3307151ed6aa9faffe2289a6cd679285e0ee6b0662266 raw_sha256=93ebd4d9066a4ea90675865cb56b9661a46dbe58cb12a4e4ee1b9ee5eaff68d7
-S2C 608 0x33 MapChunk cx=1 cz=2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=0480e8e942e05ceab5eeb85d8765e3a67d705bc06333be815299ab73e3619b8e raw_sha256=87e5333625a44316b42b735e74cba2f04b6b7ec9ff5f5c155c8cb61e546616ea
-S2C 609 0x33 MapChunk cx=1 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=849d1b3d74586b2777c02104f9e54f2609526a29a061f8a3a48039b7bbb7b331 raw_sha256=030e9f0862c3bcad66aea59e581438f822c7a336adf583fe97d443212e7f99e2
-S2C 610 0x33 MapChunk cx=2 cz=-3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=743ac731b51e63606528b8ec9c82a45509d14aadf164c742a8d70c429356a835 raw_sha256=3820dbb023a928b404f635b104c734899bf9db885c9ef703f3d2bcb6a6c33aa3
-S2C 611 0x33 MapChunk cx=2 cz=-2 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=cf6f1eda40fee479f0f045a53e70ad1bfda4c7eecf549e242c7e71d69de357b5 raw_sha256=4991bd666473af2bf885f513f946ef7e46090311a1ee1a7c40fd89d480962339
-S2C 612 0x33 MapChunk cx=2 cz=-1 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=98f7d5d25687ffb8ad68d8a3b938ac471dfe36f00921e7bfa5dda3877d9daafb raw_sha256=e6c395b4d579630f8729dd19adaf9dcc78dd073be72cd1bcf7709c4329c99233
-S2C 613 0x33 MapChunk cx=2 cz=0 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=143738e5047cd082f036ea3a06bf079c4805d41859ef71d9a893b63d80e91941 raw_sha256=5f7f844a36f3c4ac334de38dc874ab66d6e21bab07c61bf6c9a55a5537bf5c7c
-S2C 614 0x33 MapChunk cx=2 cz=1 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=755cd1d49f4040bb88d182276d80135225da32575204186fbc2c43467e854300 raw_sha256=72d432325fb60f1855fff1b3e243270e84d7a6861aa4d4e7cc86fdcdc16668f5
-S2C 615 0x33 MapChunk cx=2 cz=2 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=c66d8b241e3735edb99897fbdcbca9b53c637831ff679050fba9c70e98c2eb71 raw_sha256=0c64719c91f376298994464842acd218b8e95df775147dcd9c3a31834ba51a9f
-S2C 616 0x33 MapChunk cx=2 cz=3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=95773b4318806a11d16306a9b1aa94c7d482393f6cdb05735504a1816b0a2cf3 raw_sha256=94e842398e748fb5b64608ddbf93a17eecd6cf7e7f7003bb4b45a29a5da5dbc3
-S2C 617 0x33 MapChunk cx=3 cz=-3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=8698ddf9adf414d508e9abbb0d578a10e531ca1fa24f3a090fde4ddd362d5fe7 raw_sha256=f5cd07e0a88e531e52fc09ad91972f5474500d734737937ee1810bbfd3b9f981
-S2C 618 0x33 MapChunk cx=3 cz=-2 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=d070acb08c6b24529a8b7745d721263219768394495091aaf5dab11d7647e801 raw_sha256=e01a48d80befb0e365bb1ac0206be0dac3f87ec34857678fb85817ae7db6ff26
-S2C 619 0x33 MapChunk cx=3 cz=-1 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=7388ae13357136d483a51d51352777c99575d45c7254ffbbb4e53af181f75663 raw_sha256=c7100fe7ecc194223971385313933b61209cf315d1db695e97937af62afad97e
-S2C 620 0x33 MapChunk cx=3 cz=0 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=ba095c75e940e28d8fc6c97edff9af02e414d220c74cb7e5f6f51fe4144096c3 raw_sha256=da7f3a3f25556c7069d2167fbe58994e4c1362db4a77c483ec284d25ec34c139
-S2C 621 0x33 MapChunk cx=3 cz=1 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=e3db5e8f8aac1e587bf64a854002fcdf3b183a27f6babd8122d260846d488a3b raw_sha256=4776951a99ea27a0e748e0223634fb523259f68e1014b0ddbd4f3c46a3183ae2
-S2C 622 0x33 MapChunk cx=3 cz=2 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=b53a35c93b470e26c9311fd567417299b59eacd5a66dd95205d4dfb820a871bc raw_sha256=dbce2f183052b46b3400af1f512f359591ab2af08177cef4e29c85ed9dee3470
-S2C 623 0x33 MapChunk cx=3 cz=3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=60bdd1d6acbde140988ef79370c0769d9e18cc3104ee70ab2ec23f0c16756788 raw_sha256=78c70ab85a6de9b08e6177194bb914f9edb3c487cdfd2748bf9f0106337c0647
-end 1140
+S2C 1 0x02 Handshake str="-" t=1 raw_sha256=c96e3a714b555fab4ccd4e6f381b56b4d86420a107b70f62a5482decd7c798c6
+S2C 2 0x01 Login entity=E1 user="" levelType="default" mode=0 dim=0 diff=1 height=0 maxPlayers=20 t=2 raw_sha256=normalized(entity-id)
+S2C 3 0x06 SpawnPosition x=8 y=70 z=8 t=2 raw_sha256=2e380281160db6e0988c73c8ccac23ffdc50541a4ceb71e88668a848013935ff
+S2C 4 0xCA PlayerAbilities invuln=false flying=false allowFly=false creative=false t=2 raw_sha256=4d26344c6f1a18b03570243a1b2a0f817fd22697f48e665c5612c6f4a6a9dac3
+S2C 5 0x04 UpdateTime time=6002 t=2 raw_sha256=a18ee71a8d5b2b47558bd15a0966daed53deba148441d4381b7e5491663f8a43
+S2C 6 0x18 MobSpawn entity=E2 type=90 pos=(272,2176,368) rot=(NORM) meta=[0:0=0,16:0=0,1:1=300,8:2=0,12:2=0] t=2 raw_sha256=normalized(mob-yaw)
+S2C 7 0x1C EntityVelocity entity=E2 vel=(NORM) t=2 raw_sha256=normalized(entity-vel)
+S2C 8 0x18 MobSpawn entity=E3 type=120 pos=(208,2176,368) rot=(NORM) meta=[0:0=0,16:2=0,1:1=300,8:2=0,12:2=0] t=2 raw_sha256=normalized(mob-yaw)
+S2C 9 0x1C EntityVelocity entity=E3 vel=(NORM) t=2 raw_sha256=normalized(entity-vel)
+S2C 10 0x1A EntityExpOrb entity=E4 pos=(48,2245,144) xp=60 t=2 raw_sha256=normalized(entity-id)
+S2C 11 0x1C EntityVelocity entity=E4 vel=(NORM) t=2 raw_sha256=normalized(entity-vel)
+S2C 12 0x32 PreChunk cx=0 cz=0 load=true t=2 raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
+S2C 13 0x32 PreChunk cx=1 cz=0 load=true t=2 raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
+S2C 14 0x32 PreChunk cx=1 cz=1 load=true t=2 raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
+S2C 15 0x32 PreChunk cx=0 cz=1 load=true t=2 raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
+S2C 16 0x32 PreChunk cx=-1 cz=1 load=true t=2 raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
+S2C 17 0x32 PreChunk cx=-1 cz=0 load=true t=2 raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
+S2C 18 0x32 PreChunk cx=-1 cz=-1 load=true t=2 raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
+S2C 19 0x32 PreChunk cx=0 cz=-1 load=true t=2 raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
+S2C 20 0x32 PreChunk cx=1 cz=-1 load=true t=2 raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
+S2C 21 0x32 PreChunk cx=2 cz=-1 load=true t=2 raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
+S2C 22 0x32 PreChunk cx=2 cz=0 load=true t=2 raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
+S2C 23 0x32 PreChunk cx=2 cz=1 load=true t=2 raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
+S2C 24 0x32 PreChunk cx=2 cz=2 load=true t=2 raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
+S2C 25 0x32 PreChunk cx=1 cz=2 load=true t=2 raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
+S2C 26 0x32 PreChunk cx=0 cz=2 load=true t=2 raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
+S2C 27 0x32 PreChunk cx=-1 cz=2 load=true t=2 raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
+S2C 28 0x32 PreChunk cx=-2 cz=2 load=true t=2 raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
+S2C 29 0x32 PreChunk cx=-2 cz=1 load=true t=2 raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
+S2C 30 0x32 PreChunk cx=-2 cz=0 load=true t=2 raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
+S2C 31 0x32 PreChunk cx=-2 cz=-1 load=true t=2 raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
+S2C 32 0x32 PreChunk cx=-2 cz=-2 load=true t=2 raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
+S2C 33 0x32 PreChunk cx=-1 cz=-2 load=true t=2 raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
+S2C 34 0x32 PreChunk cx=0 cz=-2 load=true t=2 raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
+S2C 35 0x32 PreChunk cx=1 cz=-2 load=true t=2 raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
+S2C 36 0x32 PreChunk cx=2 cz=-2 load=true t=2 raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
+S2C 37 0x32 PreChunk cx=3 cz=-2 load=true t=2 raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
+S2C 38 0x32 PreChunk cx=3 cz=-1 load=true t=2 raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
+S2C 39 0x32 PreChunk cx=3 cz=0 load=true t=2 raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
+S2C 40 0x32 PreChunk cx=3 cz=1 load=true t=2 raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
+S2C 41 0x32 PreChunk cx=3 cz=2 load=true t=2 raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
+S2C 42 0x32 PreChunk cx=3 cz=3 load=true t=2 raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
+S2C 43 0x32 PreChunk cx=2 cz=3 load=true t=2 raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
+S2C 44 0x32 PreChunk cx=1 cz=3 load=true t=2 raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
+S2C 45 0x32 PreChunk cx=0 cz=3 load=true t=2 raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
+S2C 46 0x32 PreChunk cx=-1 cz=3 load=true t=2 raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
+S2C 47 0x32 PreChunk cx=-2 cz=3 load=true t=2 raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
+S2C 48 0x32 PreChunk cx=-3 cz=3 load=true t=2 raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
+S2C 49 0x32 PreChunk cx=-3 cz=2 load=true t=2 raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
+S2C 50 0x32 PreChunk cx=-3 cz=1 load=true t=2 raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
+S2C 51 0x32 PreChunk cx=-3 cz=0 load=true t=2 raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
+S2C 52 0x32 PreChunk cx=-3 cz=-1 load=true t=2 raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
+S2C 53 0x32 PreChunk cx=-3 cz=-2 load=true t=2 raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
+S2C 54 0x32 PreChunk cx=-3 cz=-3 load=true t=2 raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
+S2C 55 0x32 PreChunk cx=-2 cz=-3 load=true t=2 raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
+S2C 56 0x32 PreChunk cx=-1 cz=-3 load=true t=2 raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
+S2C 57 0x32 PreChunk cx=0 cz=-3 load=true t=2 raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
+S2C 58 0x32 PreChunk cx=1 cz=-3 load=true t=2 raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
+S2C 59 0x32 PreChunk cx=2 cz=-3 load=true t=2 raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
+S2C 60 0x32 PreChunk cx=3 cz=-3 load=true t=2 raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
+S2C 61 0xC9 PlayerInfo name="WirePlayer" online=true ping=NORM t=2 raw_sha256=normalized(player-ping)
+S2C 62 0x0D PlayerLookMove x=8.5 stance=71.62000000476837 y=70.0 z=8.5 yaw=0.0 pitch=0.0 onGround=false t=2 raw_sha256=e3ff161edaeb67381c04c016531661ac38f5a02aa57be8b0e7f5a60f95a169fc
+S2C 63 0x04 UpdateTime time=6002 t=2 raw_sha256=a18ee71a8d5b2b47558bd15a0966daed53deba148441d4381b7e5491663f8a43
+S2C 64 0x68 WindowItems win=0 count=45 nonEmpty=[36=284:1:0,37=4:8:0,38=17:4:0,39=272:1:0,40=259:1:0,41=297:1:0,42=373:1:8194,43=335:1:0] t=2 raw_sha256=85cd9a7e41b88ddcf92a6fb93db68bd2e87e930afe206f7c9bb285118d64da3e
+S2C 65 0x67 SetSlot win=-1 slot=-1 item=empty t=2 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+S2C 66 0x67 SetSlot win=0 slot=36 item=284:1:0 t=2 raw_sha256=ace60df290bc9f7198c0f6f6570ed0929e387c6d0fe944cdc8990d0c0ebccd37
+S2C 67 0x67 SetSlot win=0 slot=37 item=4:8:0 t=2 raw_sha256=7fee5190ef760a7712f741ce30e83680e95413bbcad2e6cc353fa98ee16c98b1
+S2C 68 0x67 SetSlot win=0 slot=38 item=17:4:0 t=2 raw_sha256=1a764944c98a15d2d85cc14d61ace55d56e2f91891521e62a061ae0e7c00dce1
+S2C 69 0x67 SetSlot win=0 slot=39 item=272:1:0 t=2 raw_sha256=e6b28fc6684a44550c749024397b5fedeb59c09355e804d870b59d1f618e2bea
+S2C 70 0x67 SetSlot win=0 slot=40 item=259:1:0 t=2 raw_sha256=aa36c6632f2c247f13c31c7526bafbf3d1e3884f1374524d5329127aa9f06c22
+S2C 71 0x67 SetSlot win=0 slot=41 item=297:1:0 t=2 raw_sha256=99ae8064645c5534771ca91d57b329168d960237ce3ac84273c149897c8e5812
+S2C 72 0x67 SetSlot win=0 slot=42 item=373:1:8194 t=2 raw_sha256=3a83fcb0b1d81ebba645462ab623c4e8eb81fca86019138afde09c2a138cdad6
+S2C 73 0x67 SetSlot win=0 slot=43 item=335:1:0 t=2 raw_sha256=ed2191103a4fd5c6702328bbbc829232554c690f911231ddc8aa041d7fd0785d
+S2C 74 0x08 UpdateHealth health=20 food=14 sat=0.0 t=3 raw_sha256=d7b71d571299bde1df51c591816870536f23e9e376a6698c33bd0a0eafa48129
+S2C 75 0x33 MapChunk cx=0 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=213612ab5434beaf89d9b435ee29d38c90365a18be46162015e04f6cd2a8798c t=3 raw_sha256=ddebf4ddee37857e691966e3b55636f84abeac3d55097b0d2b008060da9bc96e
+S2C 76 0x2B Experience bar=0.0 level=0 total=0 t=3 raw_sha256=eec855297bb026a7a3053234f2f1a71bffcd51a7d5e04a14eef5529a0b655f72
+S2C 77 0x33 MapChunk cx=1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a81812d2b6e1390f1e0b57fa2fc86ec6563b66835921970af9da79803583117e t=5 raw_sha256=856b4594ccc9c9c7b73b9a86823dd138e64dcbf4c1da79099ff14c7f36369c0d
+S2C 78 0x33 MapChunk cx=0 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=7cf7b903a89a28c11b6805f61223eebe425bb782486138afefb4a363377450c5 t=6 raw_sha256=4537c4dc9b0eb38a7e76b21edaff5f86acae5f15cbb8a019d0e0f3e7da4fb399
+S2C 79 0x33 MapChunk cx=-1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=5d61e38dfed4926667b477a0e96d661a843ccc20f6fe3e7e0dff89b2317ed18e t=7 raw_sha256=18d4102b9f059d1a10790e98b238747a2600c7eb5203fd0a3f3e674c3c75229f
+S2C 80 0x33 MapChunk cx=0 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=476fd4874fec44310eb4dd5d22f1d63d25aa85e0f9613afb97ae56d830070ccb t=8 raw_sha256=366120d408b7be1912a21b2d570338c0a4ecb010185a376abbad069889c25e43
+S2C 81 0x33 MapChunk cx=1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=adcc72a5ac10f5d1e582ea531ce44d5242876a6a0954c6c08a63dde5babdf16a t=9 raw_sha256=9eef3962b98686212879f6f70e7cd3a808743bac0911b5edce48e83a9d5bd282
+S2C 82 0x33 MapChunk cx=-1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a3fb1ec390aa104474f1f2d16f62f42621de5c76b612dc16c6dd3c5d724dd1f4 t=10 raw_sha256=75c6e09332b2805caef3f5d8b8c6cfac00e1e08c84debca1ac0fc319bf77cf61
+S2C 83 0x33 MapChunk cx=1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=231d1b75f02cefc9c553cc3880fa19c7f7683e9fdddae009c42681e13dec1fe9 t=11 raw_sha256=5cc49a4816eb3257f143a139e6c972013a41f5296f82e228f14dfc1cf926f2ec
+S2C 84 0x33 MapChunk cx=-1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=329924d7fc9584db5a426e71b9cd09343a9ffb07863d0be9632fddd1ae3bbc8d t=12 raw_sha256=89e6c1c5ea1753ec1319f64eab02cc07fa10e518031f9fadc271f85f494e81d2
+S2C 85 0x33 MapChunk cx=2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0ad2f0ca8b2a711f7cc7ff4096a88ff97c4c83246d6d87574809dee8bb9af1b7 t=13 raw_sha256=ba8a0644597b27d59264e1e861956917229afa6acadcd7ab31b854971f9dae3d
+S2C 86 0x33 MapChunk cx=0 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=6fae83fdaa4296d49100fd936dbb2bcced0ad07347db12fa3fbbc9f2624abf84 t=14 raw_sha256=d8ac61e9aaffea5d82582e907bb3af3412f36ce015c611abaa975f350d2f9b3b
+S2C 87 0x33 MapChunk cx=-2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=47b15fae6782baf4cabb25a0fe1f77236a767579489e02cfefb519f94af4e8a4 t=15 raw_sha256=1e2d57ba3071a51824d80548509758162ee40ab2f1e80299695103aea8849581
+S2C 88 0x33 MapChunk cx=0 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b311bd8caf1ae3372d788ee9c3c1f2429d3ee5f86ff02cf3c475530f72e25d03 t=16 raw_sha256=a8daaffcc906854f0d262eae02ad4d5cfa2ed13e104a5a72f3e3182f25537e54
+S2C 89 0x33 MapChunk cx=2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=651a443477fe448ca2bc1b65ecdbba180154cc1aaf8b58fddaac9bbcc24c75f8 t=17 raw_sha256=e667f321b450584f3b13be401f4622aabffa000f31e08c410e9b91ebc835949f
+S2C 90 0x33 MapChunk cx=1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=84da39a757468adec4384f6ab023840b2bc988f5150f5c6d0bfa3719cf7fa6c5 t=18 raw_sha256=ff79bf045fb8c5f21f800211356d236a5321429904675471258b11f69d68a9e9
+S2C 91 0x33 MapChunk cx=2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=de2de3fce436150f211e4d14f8f82ecc6aa7221aa619827cb8fcab7e0939b703 t=19 raw_sha256=44fbfa4be8d0b889bfb198360c1912f69a5d427027ff24afa29f1baaf0c628bb
+S2C 92 0x04 UpdateTime time=6019 t=20 raw_sha256=57e72e4f42940a2bb30d84bde036fe3c669fce0ba3b4ba9775f6b9f2f7edb6fe
+S2C 93 0x33 MapChunk cx=-1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7f464e806b82c526f5258974ed782207d46e45deb781081bda195d4ee3f3600a t=20 raw_sha256=38a2116750ac160d0410913a7957aaf5024823de681c409d64be7ea9d9098eca
+S2C 94 0x33 MapChunk cx=-2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7ef9aec4d0db13708c7138ca5ffd24907febe01b7fc21521ef45631da4d7e622 t=21 raw_sha256=62d289d09b8f6b1e923946aa9b2c47c5f7f6d1315e8892c725e1e182165ea6b1
+S2C 95 0x00 KeepAlive id=-1852969112 t=22 raw_sha256=65f42c28d8ac2febcfd80cc197f25833196ddeda8b63695fbae59cc5caa55e57
+S2C 96 0x33 MapChunk cx=1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=19c73aed9ca4e0273f9b3472bb9d34a5f68ea7d48507c8c149f1b36cc66fe58d t=22 raw_sha256=23f5c98a788b8f85eed6585b3bf395d5ddb475b94c7c86b0663464a927f7d6bb
+S2C 97 0x33 MapChunk cx=-2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=872d33134108cc0e8da05526cf7bf6453665d600e829f50a8c123f5e91bfa375 t=23 raw_sha256=084374990c0d0753f8b6fd75837600bc434140cd187b7ffff3acfc3f477805c9
+S2C 98 0x33 MapChunk cx=-1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=ad75460fd8ab31b280f44f11e91de2ed7aedc83b49f4fc0e7cba9c127ad7f2b7 t=24 raw_sha256=f59f35e1c8c46f3c8224e75fc593f74abd5c969612f88aca0cd471ef0a66f3d5
+S2C 99 0x33 MapChunk cx=2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e3138a039821c43fae338e764bc7a3da2580f1b4d21e4810d1460ea49ef57b18 t=25 raw_sha256=1b96b312221be2d68dbc0cc328131597b7bb37dacfd04f2e691f4402bd0a1329
+S2C 100 0x33 MapChunk cx=-2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=3f51080d4ba53688f5fbad7536f5d9c4d8b0597d23f788adf53defe9773aeca0 t=26 raw_sha256=157bc1a381e5c978d99fa36fd5d68477143ae9d73273176ba56050ffc52515a2
+S2C 101 0x33 MapChunk cx=2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7fd8978b3c6d0a0abc74ac98272b0cca7f64caa3984eaf3456303a0cf6e17899 t=27 raw_sha256=f02d1b27498144ecd010a9bb7313c910db807ae20b17832825dec85dca0e703b
+S2C 102 0x33 MapChunk cx=-2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=9bdbf93164add2438e4bc9095ca88cc74007f03dbdd38a77d5bc9d57fc4c3911 t=28 raw_sha256=c0d7c3d040f6a953e1a9886148db905a4fef78272722b869d76ea248591c8d89
+S2C 103 0x33 MapChunk cx=3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0064319c097e3632564621103dcd4fba45bc829b09378a58c499009631a61a99 t=29 raw_sha256=1d28afa9f0a0c01b5a1a0bc78af0f8d6304a499467deff6264877592260f3431
+S2C 104 0x33 MapChunk cx=0 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=bd31b23f9a3cd6010933be0987e972d52145a72fcc2cc6073f45a0f99cc8bcf2 t=30 raw_sha256=75177e2abb05ebd60e051c35ebed6f74c131e89e303d33a88b3a3f32caf0457f
+S2C 105 0x33 MapChunk cx=-3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=087519018b65841afb1ad6caa462a6f48ce615561f9aca95a258b168d27b8bbf t=31 raw_sha256=1e10409e5810210eb9d51fce00ddf1c99aa69de826e74d4f06e053a283813d6d
+S2C 106 0x33 MapChunk cx=0 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e2f77f47dd20ae2da002f823ae86ed2cc0d00c8a79aa148f9baf9896a1f27f80 t=32 raw_sha256=0d0ac28c58ef23edfc3f81c5d5838d9548e9324fdc515f28ac38f36ee61337ff
+S2C 107 0x33 MapChunk cx=3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=78f294a2148855774da99b4fb13de34837351d73cdc7f6f7fc42d25fc590c086 t=33 raw_sha256=24ac40ae67495cd7de48566ddcd5043c122f28b149ca5b50807f9feed6985afa
+S2C 108 0x33 MapChunk cx=1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=67446b7486462a9bc0aa63c3bfb2eb641f7f12231a13b9951e2d10dd28aa97dc t=34 raw_sha256=16b068fcf096b5e95c9049da37920af6b703126bd0cba8dfeecfdd4f97eff723
+S2C 109 0x33 MapChunk cx=3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=f98735c6da6d1d942982de186a45a7d533ca98a22f0da68cb80bd027712fcc04 t=35 raw_sha256=28f5ede977a173844ffa60f2a87c80f7a6eadb771d2eee7e9e12c2e08b521cf4
+S2C 110 0x33 MapChunk cx=-1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=41fab5e91fc02fc958efe74e782a148d03a0ea910f9607187f6b4c4d1ff79665 t=36 raw_sha256=7e02d36b7804fec669f20206c496218046b4c8550c34503982a68a9b4c930c38
+S2C 111 0x33 MapChunk cx=-3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0e70d6a4ecd97f64fef52c48c73f065a2fdffa6200cbfc84823e0f2ec4423499 t=37 raw_sha256=f8b148fb8d1a8ddb0d0d2c0b81446d1b6e5ca3202286fd7411bfeff0817f9594
+S2C 112 0x33 MapChunk cx=1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=2efe7270df7beda48aee6c6dcba04e64a84b4b2bc8e1d6bb75dc248a699e8114 t=38 raw_sha256=548ae1654fed558d2ac60e321189a92e7661ba1d38b5c7ae9298f5d01077a8e3
+S2C 113 0x33 MapChunk cx=-3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1cc625686a064587b501e959983855f74b8a06340600098b97cf1b69c6b71b7f t=39 raw_sha256=cf354736fe1144f06e99a0144929e5723c46bcaa8f95414319b094f60809556f
+S2C 114 0x04 UpdateTime time=6039 t=40 raw_sha256=0c751ae1a1d59d5fe57f7e96eec0edce4463cd32d721ba6404c19f8e7eca0a81
+S2C 115 0x33 MapChunk cx=-1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=59bda16cf271dd29eeedecce496e92efd809bfed45ac593c43ad0c796bf6689c t=40 raw_sha256=c1b4a51af1126c4c62acfb9cd0b25d45528f42686ed7512e6148f4089c8c8602
+S2C 116 0x33 MapChunk cx=3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=20193ab258a6f95338d1003d354328a645bb3f1830c4420be006c782f4e8675d t=41 raw_sha256=eb0d477903b761fd94f96e8b0e9718515f2ed07699a2dee47e7cf6e048a34fcb
+S2C 117 0x33 MapChunk cx=2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=686d36f1639d51675392143f4cdbb550503430fc99e040a93827bddca2717cf3 t=42 raw_sha256=c7e10ad96e56ae5b2680d0093828a42947e1bc72c60c442ca90d0ed0991c80c0
+S2C 118 0x00 KeepAlive id=1970217819 t=43 raw_sha256=5bcc5330560cff8dea31c04019e602765bf5461e85b99098793e45d2a131ca83
+S2C 119 0x33 MapChunk cx=3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=34ae5312ad39bb3625e1d4385ac75556ff04d2157f8e42b4006a26766f0e86d7 t=43 raw_sha256=75a226340b20ba129d9c3a7ab3919c8e22cad959cc6a68d34a28b821279b706a
+S2C 120 0x33 MapChunk cx=-2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1a03f7847352524a1476deb83c22e054e558a50e2bc0df1f1f6be0353fdf69f6 t=44 raw_sha256=62636a75b13f3f040cfd2e06fe7bedfb82043f79fa0701f82439b65a8a7b55a3
+S2C 121 0x33 MapChunk cx=-3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=c990c4a2e9b02ccb5eea0c02814f9fd50c7f605209dde7802a65389791e06d92 t=45 raw_sha256=8a23c5b5e5f81df535561bc1d1d06d56ffc2f80226455d18b66b0bc40f5411b1
+S2C 122 0x33 MapChunk cx=2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e6b47d42cb52b8b36644f41228e18de74501ce04f1f89120eb2adda01a5fa868 t=46 raw_sha256=00b19cfbce9706170652e12c76d1f7d200fd41854887b76b0d1a9967cad3529f
+S2C 123 0x33 MapChunk cx=-3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=86b5e425d45d1ca0b58250f23fa67727c83e3ae2afe696683a8707dadef1b949 t=47 raw_sha256=f9a5ba8c6e46a64a8b189ff3ad815b14c5192a8fd821645d3146e8dfadb90041
+S2C 124 0x33 MapChunk cx=-2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e219186b23bcdf4af89376fb4b50c4cf001ccb5e06f0d34aad86dc3395334475 t=48 raw_sha256=9c1e8bc5e55c874bbe82a0791c4bcb6435b10d23192b6b9a24e7eeab9bf17719
+S2C 125 0x33 MapChunk cx=3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=542e295b78a430d61e17e22c14ca2a79176b088bd5a845aa1a27defdf0413123 t=49 raw_sha256=10308c09f8abd42033400c023e7535e571573a52f31e7d76034d554f791ae741
+S2C 126 0x33 MapChunk cx=-3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=32e3c617f5eb9ec5e62ecec0a42c5a6fb8fb5bb0082217fb73d68093c923685f t=50 raw_sha256=9e7dccf8d7326286b5cd72b3921da4f4e8dca66bcded4ba00fcd4c8537b3a22d
+S2C 127 0x33 MapChunk cx=3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=060d884d04aed8489827818d0ffc5fb1e1b912fa6dd51bab867cb23dd912ef73 t=51 raw_sha256=2fe5c358ffd140c2dbe5e6770cbe203781d0af22e5ae52f7607679fe4bba7178
+S2C 128 0x33 MapChunk cx=-3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b7c0a84fa7e8691a3d4cab8e31bc93a57c2851d69e89a043968306f84bdaca2f t=52 raw_sha256=576fc567dd5ffe15c1faa0833708b818d848498dd472cfb100aa6681870f442b
+S2C 129 0x04 UpdateTime time=6059 t=60 raw_sha256=94eebf3e9d2fcfbcb84a6046166012d70c68edd07e7f150c9da8c4d631408f49
+S2C 130 0x00 KeepAlive id=-639982281 t=64 raw_sha256=c9b0542cd5e967f17f8a519e2c746ac31b08e7a959c83e868dfe08a1bbbfe7cd
+S2C 131 0xC8 Statistic stat=16908572 delta=1 t=67 raw_sha256=0de9f3913d74123d6364e4159d5237cbb9cdb5fe047b18f384f7b2b5a3c50189
+S2C 132 0x35 BlockChange pos=(10,70,8) block=0:0 t=67 raw_sha256=92cd46357db8a7bd1cfe27fcef75644eb3e9630b5d0b8e55a6a062f671cb0bd8
+S2C 133 0xC8 Statistic stat=16777219 delta=1 t=67 raw_sha256=954252f8edab585055d5be3ddb5686cca672eaecc6e56d62a04b001b2444f0a1
+S2C 134 0x15 PickupSpawn entity=E5 item=3:1:0 pos=(NORM) vel=(NORM) t=67 raw_sha256=normalized(pickup-scatter)
+S2C 135 0x1C EntityVelocity entity=E5 vel=(NORM) t=67 raw_sha256=normalized(entity-vel)
+S2C 136 0x67 SetSlot win=0 slot=36 item=284:1:1 t=68 raw_sha256=a213d8800ef79ff69ca451d73df67a88686dbdea8f161aff2e9930fd8f8fe83f
+S2C 137 0x16 Collect collected=E5 collector=E1 t=77 raw_sha256=normalized(entity-id)
+S2C 138 0x67 SetSlot win=0 slot=44 item=3:1:0 t=77 raw_sha256=ba790ba267317f563dd489233c077152ca8863c994a7955ba2428f7bfc23b1bd
+S2C 139 0x1D DestroyEntity entity=E5 t=78 raw_sha256=normalized(entity-id)
+S2C 140 0x04 UpdateTime time=6079 t=80 raw_sha256=1883ddd9e8cdd9c640fdf07a720bff103ae8a4edf78274f1cd49693ed64017f3
+S2C 141 0x00 KeepAlive id=143860160 t=85 raw_sha256=c53b9270d7fa9eaa103da962da4910b3dfa4c62a2095c039815de5cdd9292804
+S2C 142 0xC8 Statistic stat=16908292 delta=1 t=96 raw_sha256=683980836bbc6dbea2406c69f4a5d765a528fffe32d82b2571b705ddc0d28f1e
+S2C 143 0x35 BlockChange pos=(12,69,8) block=1:0 t=96 raw_sha256=74010ca8d9d6bf96683f3b5822853ce516ecaa9e5ecf3b86b300c1f7bdca9041
+S2C 144 0x35 BlockChange pos=(12,70,8) block=4:0 t=96 raw_sha256=493820fc8db0a213564a49de6624395d5966e741a01217582393d130b73884b7
+S2C 145 0x35 BlockChange pos=(12,70,8) block=4:0 t=96 raw_sha256=493820fc8db0a213564a49de6624395d5966e741a01217582393d130b73884b7
+S2C 146 0x6A Transaction win=0 action=1 accepted=true t=97 raw_sha256=c2d50f01724567a99497bce4c9e79669e2c5b32a63705ba82a935681b8827ab3
+S2C 147 0x6A Transaction win=0 action=2 accepted=true t=99 raw_sha256=22fbf084c0617ea5a421fae77c92320c57691fd3438b06ad7d6636460b7af557
+S2C 148 0x04 UpdateTime time=6099 t=100 raw_sha256=34d6f5b7e476c49f96c2ba9897f19875647802f34e600ebb8098ddef8e7d1983
+S2C 149 0x6A Transaction win=0 action=3 accepted=true t=101 raw_sha256=839568853ed5546a301b2524e9799db955f6b2f55ffc580a6ae5d3aaa41d7456
+S2C 150 0xC8 Statistic stat=16842757 delta=4 t=103 raw_sha256=a37a76de13e7b44399886bbbeacd76a0e209416388270e9cc81a7ef0542050d7
+S2C 151 0x6A Transaction win=0 action=4 accepted=true t=103 raw_sha256=ba9c0d95c84e01e62d44c071fd2ec5f50bee278d6a601657982ca2658e298c1f
+S2C 152 0x6A Transaction win=0 action=5 accepted=true t=105 raw_sha256=01128919b397f9fe9d8e39f17d91899ef22491f01d09c0bc0788dbe9fc6a3717
+S2C 153 0x00 KeepAlive id=415847305 t=106 raw_sha256=1ebbf9fa4f7e9408cef654f1be13ae1198f46b5476c8ad5b88f4089945611b05
+S2C 154 0x04 UpdateTime time=6119 t=120 raw_sha256=b8139c6f4e2825e5207560a27cd02ffcc79bf7fa2e7df55dcbb5ce92378334cc
+S2C 155 0x64 OpenWindow win=1 type=1 title="Crafting" slots=9 t=122 raw_sha256=bdc3e0cad14394b1289bfc5b900ff55f385c87d179b37feed6f5ab3f887f3b1a
+S2C 156 0x35 BlockChange pos=(8,70,6) block=58:0 t=122 raw_sha256=3274b0a30d4b1e5ac1d5e63175ea19ad9b58961a70947dca101ce99a22b9c67b
+S2C 157 0x68 WindowItems win=1 count=46 nonEmpty=[10=5:4:0,37=284:1:1,38=4:7:0,39=17:3:0,40=272:1:0,41=259:1:0,42=297:1:0,43=373:1:8194,44=335:1:0,45=3:1:0] t=122 raw_sha256=3b0f997ab31b6ea5922957cae149c3db6a1ba9b4f55a8595f45985c52692f732
+S2C 158 0x35 BlockChange pos=(8,71,6) block=0:0 t=122 raw_sha256=097af7b1b0fb55a61936d99253463b3469c2e5c5e2b593df57bfbf326e0dfa02
+S2C 159 0x67 SetSlot win=-1 slot=-1 item=empty t=122 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+S2C 160 0x67 SetSlot win=1 slot=10 item=5:4:0 t=122 raw_sha256=00a4c8027651807708620d3fa81accffd8e1a5d9e0b03dd36ffea2c120bfcba3
+S2C 161 0x67 SetSlot win=1 slot=37 item=284:1:1 t=122 raw_sha256=8e745980a56ae3890c1d5756c9b2a7062cbaa1f5bb17752033d0f75c8b1245f0
+S2C 162 0x67 SetSlot win=1 slot=38 item=4:7:0 t=122 raw_sha256=525f28cbfdea7cf7921306dc1d16e65684c5635d4b8b39932b324f0c9eac8f5a
+S2C 163 0x67 SetSlot win=1 slot=39 item=17:3:0 t=122 raw_sha256=3ae181e9233c6553897b6be4a4a2323b0f85810775f3afc579d7cbf75e206882
+S2C 164 0x67 SetSlot win=1 slot=40 item=272:1:0 t=122 raw_sha256=6de016349449ae11291305ad006823b271d1df1a0fe07f88e6a676642e827086
+S2C 165 0x67 SetSlot win=1 slot=41 item=259:1:0 t=122 raw_sha256=1a85d4aeb8ddc4816acb51467445c93eedd00adf2945ec23fa8c67308a73baeb
+S2C 166 0x67 SetSlot win=1 slot=42 item=297:1:0 t=122 raw_sha256=41e90d3db84bca175ba0d433d6aeac98dafe5d34aa28b5ddc1712ec65ecc4ff0
+S2C 167 0x67 SetSlot win=1 slot=43 item=373:1:8194 t=122 raw_sha256=208e1df43904d07f7c2398eb3c8efa717722c3a7666f6ba81c4cf9d5b54663d1
+S2C 168 0x67 SetSlot win=1 slot=44 item=335:1:0 t=122 raw_sha256=762542f1f2532d5ca791ee6607446eca80a26ab34c00c0de88fdb9172bf57216
+S2C 169 0x67 SetSlot win=1 slot=45 item=3:1:0 t=122 raw_sha256=426e530e537891e2294e52f9b1b0e1aefe850a484731718467ffd0e583d26625
+S2C 170 0x6A Transaction win=1 action=1 accepted=true t=126 raw_sha256=755932c4daf9e76d710f61c7d9e2097c30157658308099f1ac7fe3e4a1bf7bc7
+S2C 171 0x00 KeepAlive id=1662177330 t=127 raw_sha256=d0ad8bf365e40ea9101c26a8531c3ae4e922cdc839af58317fa9ed69c3fcbe16
+S2C 172 0x6A Transaction win=1 action=2 accepted=true t=128 raw_sha256=e70e545edede0a96ff03c5cbbec099cc7ddd7ae94102412129c793dbb81fe7a2
+S2C 173 0x6A Transaction win=1 action=3 accepted=true t=130 raw_sha256=a846f53bb7845aec515fa6ccd343dc8959f24fc42ad8ec338f824b40cc450db5
+S2C 174 0x6A Transaction win=1 action=4 accepted=true t=132 raw_sha256=a5f7af83899691250295ebafd7ee188c67c71d2bfba4e71f57798aa48e66a4fb
+S2C 175 0xC8 Statistic stat=16843032 delta=4 t=134 raw_sha256=9dd4e4b09467b3d84f397cf919e37bbfb72207adfb5def8d2d8dc78e8557e870
+S2C 176 0x6A Transaction win=1 action=5 accepted=true t=134 raw_sha256=245368fb9f928a0c4796127fc7a276bf35a7fb68e15fee55a4838eea6709bcec
+S2C 177 0x6A Transaction win=1 action=6 accepted=true t=136 raw_sha256=2d7f2850e972a050c84fe6af1916f3cd42caeef5c9b7038138b77b50b054e659
+S2C 178 0x67 SetSlot win=0 slot=9 item=5:2:0 t=139 raw_sha256=5e8896ee6cf578124e8d70c473cd25ceb8b3462fca7820b956d36360b30cc65b
+S2C 179 0x67 SetSlot win=0 slot=10 item=280:4:0 t=139 raw_sha256=e0f4585b9479b579afaee716e54e4c433ec4ebe4f0f093f071a1be00efcb1690
+S2C 180 0x04 UpdateTime time=6139 t=140 raw_sha256=42ec400ccacfdfe8c6caa6887dbcc8a420404f111f8ed714f4286b1cbb22a7c0
+S2C 181 0x03 Chat msg="<WirePlayer> hello worldline wire" t=144 raw_sha256=6fb3396982320577116c308f49d8dd6021814a5bba6cd7cd64f2d29a8435acc4
+S2C 182 0x00 KeepAlive id=1309238878 t=148 raw_sha256=97466297e93089d507ec302cda9a4589e89dd8db0f66f30c05bca18ff82fb805
+S2C 183 0x26 EntityStatus entity=E2 status=2 t=159 raw_sha256=normalized(entity-id)
+S2C 184 0xC8 Statistic stat=16908560 delta=1 t=159 raw_sha256=070ee7d9bbddbfa8cf9ef30ee865dda122adf663b4affcbe58fbf73d204eeded
+S2C 185 0xC8 Statistic stat=2020 delta=5 t=159 raw_sha256=0de2cdc7bc06597fe0954defd15767378c78ae300d11e9d1e107a71ab6bd21dc
+S2C 186 0x04 UpdateTime time=6159 t=160 raw_sha256=a778475f2910f0cb9e62dd65e4a47efcf0504d8bccee398d053d718f04563c70
+S2C 187 0x67 SetSlot win=0 slot=39 item=272:1:1 t=160 raw_sha256=991f3f5fc3416771ef6efe96c018c710ce8ec8b2170bf5376753aedce1124b2e
+S2C 188 0x00 KeepAlive id=-301554635 t=169 raw_sha256=3d46fc70d145c7f0ebce58a0baf29cb5ee2fa35eb5871200a0a76c77d3f31950
+S2C 189 0x04 UpdateTime time=6179 t=180 raw_sha256=e18b2824aae7bc1da8f050bf7636b66d64e9c83ab756489447725cc309c6e2d7
+S2C 190 0x28 EntityMetadata entity=E1 meta=[0:0=0,16:0=0,1:1=300,17:0=0,8:2=0] t=184 raw_sha256=normalized(entity-id)
+S2C 191 0x00 KeepAlive id=-617368324 t=190 raw_sha256=11c85ba14abb093ac2c73c14681dddc1c3c805f6b73ee56298b93075ac9669cb
+S2C 192 0x04 UpdateTime time=6199 t=200 raw_sha256=135f3094745f76b1a3c7a14bfe16571b4d803a371ad530f645e9553d9026e041
+S2C 193 0x00 KeepAlive id=38186494 t=211 raw_sha256=f25bcea642b75403177a7ebf33a0602dd9e689e2ee17fe80744e6a3d1a032c1f
+S2C 194 0x04 UpdateTime time=6219 t=220 raw_sha256=b4a0ae769dae68730df2fb56da919a12d5442fd238ab86c7010cbbdd3ae65124
+S2C 195 0x16 Collect collected=E4 collector=E1 t=227 raw_sha256=normalized(entity-id)
+S2C 196 0x2B Experience bar=0.57142854 level=4 total=60 t=227 raw_sha256=fb29e50837d452b5d986d50f4d1a5088a3c2cc22a04cf769f0d9ede8c2e9507b
+S2C 197 0x1D DestroyEntity entity=E4 t=228 raw_sha256=normalized(entity-id)
+S2C 198 0x00 KeepAlive id=463741537 t=232 raw_sha256=caaaec7ebb135a7e445ae7cc4da3dc8814bb4c447efa505b880267744e7f72e9
+S2C 199 0x04 UpdateTime time=6239 t=240 raw_sha256=e71d1c8ec89533031992723330204af942aa62606c1d917db36ee8c82f18cfa8
+S2C 200 0x00 KeepAlive id=-1070347379 t=253 raw_sha256=5a4377f5d363c6ff2d96d9bdb36332629f932473b45ca40a7024309ff7c14145
+S2C 201 0x04 UpdateTime time=6259 t=260 raw_sha256=778d59f73ba7ecb4c35d551e9f17ec13711b40c1bf9454c2744eebd77b71035a
+S2C 202 0x00 KeepAlive id=717038845 t=274 raw_sha256=9d36b852add471cb58f8ac4658c9140b476c820a24d8eda5fe46f64b67847528
+S2C 203 0x04 UpdateTime time=6279 t=280 raw_sha256=e10c85c470748564ed44e82baf02725615a82d2896822cddb1493eabe000ecf4
+S2C 204 0x64 OpenWindow win=2 type=4 title="Enchanting" slots=9 t=292 raw_sha256=68daceadd38bbb9cb663efb0b0500b255c7704905f2e3094a17100441b9d37fa
+S2C 205 0x35 BlockChange pos=(7,70,6) block=116:0 t=292 raw_sha256=0afc551eee2a2c5557f083e16d2f622af8591d4dad9aa3940cea754532f4e9b7
+S2C 206 0x68 WindowItems win=2 count=37 nonEmpty=[1=5:2:0,2=280:4:0,28=284:1:1,29=4:7:0,30=17:3:0,31=272:1:1,32=259:1:0,33=297:1:0,34=373:1:8194,35=335:1:0,36=3:1:0] t=292 raw_sha256=a49635bfcc191bf6c155f7ff95c159556488066f249fa7cbf0307851af68c501
+S2C 207 0x35 BlockChange pos=(7,71,6) block=0:0 t=292 raw_sha256=84f64167aefe35be05f81356e020c109d4f9fb65dfc84785004d69c8d213217f
+S2C 208 0x67 SetSlot win=-1 slot=-1 item=empty t=292 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+S2C 209 0x67 SetSlot win=2 slot=1 item=5:2:0 t=292 raw_sha256=db16b29191c9e2090ff0e476aa28721802ff0b7ddfb9fb6d4945e61df4998f35
+S2C 210 0x67 SetSlot win=2 slot=2 item=280:4:0 t=292 raw_sha256=125d9fce5279b2c4cc65ee5a2147587674fe38f042dbc10c1eb05ac00cca6df5
+S2C 211 0x67 SetSlot win=2 slot=28 item=284:1:1 t=292 raw_sha256=75f01ed44a68e8dc3b6755a975bae491774373558a3868a4e062cf078418baa0
+S2C 212 0x67 SetSlot win=2 slot=29 item=4:7:0 t=292 raw_sha256=fccf395861bf302bf2eaedf25e946020cba8a22ad9c8ee32ab01a500567827f5
+S2C 213 0x67 SetSlot win=2 slot=30 item=17:3:0 t=292 raw_sha256=3e2ad2a96c238706b77f43d0b7e34f59e15abdb2ed049be4c87d456300b0b463
+S2C 214 0x67 SetSlot win=2 slot=31 item=272:1:1 t=292 raw_sha256=e680b968ab8158a2c1e9dcf0f92aa4166d9a350f199d0f1004d8ccbcfced4787
+S2C 215 0x67 SetSlot win=2 slot=32 item=259:1:0 t=292 raw_sha256=e14056b3cc2030f4bfa9b02ca7d4856097d1a781171f8fd5405a49be89667818
+S2C 216 0x67 SetSlot win=2 slot=33 item=297:1:0 t=292 raw_sha256=c1ed49cfae3b49873375533e761dfc9d119fd3c6ca02ea3d88a5c46c0583acac
+S2C 217 0x67 SetSlot win=2 slot=34 item=373:1:8194 t=292 raw_sha256=ec669829ffe6bd030ce8f256fb51f988da02c86cdbd0e448dc6a1468f5a7326a
+S2C 218 0x67 SetSlot win=2 slot=35 item=335:1:0 t=292 raw_sha256=a2f90a0825e7ef27e913ebf0e432996334b771752317b0e740f95a5902f01f21
+S2C 219 0x67 SetSlot win=2 slot=36 item=3:1:0 t=292 raw_sha256=1ec63fbbdbc5cb34d3d2041bdab498729355ffd3c3e7669f89f463b76c94ab52
+S2C 220 0x69 UpdateProgressbar win=2 bar=0 val=0 t=292 raw_sha256=56f435c4c67a381b1c44d40d7b46dec61d8dae2ab06151d8f7a7b7ca2ea4bc4d
+S2C 221 0x69 UpdateProgressbar win=2 bar=1 val=0 t=292 raw_sha256=e47f1b4f880521c2239325e1005aecf7faab3533408541ef55d68dd15f8c9c36
+S2C 222 0x69 UpdateProgressbar win=2 bar=2 val=0 t=292 raw_sha256=ee00724c55a9d8f68f03d968660e4dd7d126cdf0d53bb97e95bf69a65710a101
+S2C 223 0x00 KeepAlive id=1581824117 t=295 raw_sha256=8fd7a6c8e2b6e229cb1ff0b6bf86dfaa1ebeac2bc836bdfc21e30aeafc11a5f5
+S2C 224 0x6A Transaction win=2 action=1 accepted=true t=296 raw_sha256=230f28487119daf07a86a986da397fd4680421d4f4e85d6c63e76893dda747d8
+S2C 225 0x67 SetSlot win=2 slot=0 item=272:1:1 t=298 raw_sha256=b0c088f0dccb90e4709c5187b741da1a2146c558d7133fa1db6e0b0f91f46a83
+S2C 226 0x69 UpdateProgressbar win=2 bar=0 val=2 t=298 raw_sha256=4c069110f57e8238cd4fa63b88832ffcc3d4b64673bde041445f32adf0e8978c
+S2C 227 0x69 UpdateProgressbar win=2 bar=1 val=3 t=298 raw_sha256=308e1d3372097cf40aa0b946d2d50532ad18eeef89e8277515535dfb30223978
+S2C 228 0x69 UpdateProgressbar win=2 bar=2 val=1 t=298 raw_sha256=d643632a3427fdc62d5c29b5bb537df1e8c2c949f1d7621e8a456f0de79e5c8b
+S2C 229 0x69 UpdateProgressbar win=2 bar=1 val=2 t=298 raw_sha256=ec9971ddf5ade04e224026df853e9f46a0a482cfa0643ad65f82a0d7882078f6
+S2C 230 0x69 UpdateProgressbar win=2 bar=2 val=5 t=298 raw_sha256=062eaa3633d9b70b18faf2dca220f0656c895eae8514de55345e8347ba8dd12b
+S2C 231 0x6A Transaction win=2 action=2 accepted=true t=298 raw_sha256=6dbbb5fb2ae168a1c467cf5417e9cc3c3978568858eab8aae177962fe09624db
+S2C 232 0x04 UpdateTime time=6299 t=300 raw_sha256=140d9b322d54eb35237796650aefe580c96b31899c2ebe95f201c6882127fd5e
+S2C 233 0x67 SetSlot win=2 slot=0 item=272:1:1:nbt(len=32,sha256=f3019969064ee3a41a4cf63ef2ac570f7dffa3aa2e01576a10b9ac025aaea4ab) t=300 raw_sha256=e38ea9b04f481e0e80f58f9464d6e4b1fa4625c524cd5f20ca30948e14f605ea
+S2C 234 0x69 UpdateProgressbar win=2 bar=0 val=0 t=300 raw_sha256=56f435c4c67a381b1c44d40d7b46dec61d8dae2ab06151d8f7a7b7ca2ea4bc4d
+S2C 235 0x69 UpdateProgressbar win=2 bar=1 val=0 t=300 raw_sha256=e47f1b4f880521c2239325e1005aecf7faab3533408541ef55d68dd15f8c9c36
+S2C 236 0x69 UpdateProgressbar win=2 bar=2 val=0 t=300 raw_sha256=ee00724c55a9d8f68f03d968660e4dd7d126cdf0d53bb97e95bf69a65710a101
+S2C 237 0x2B Experience bar=0.57142854 level=2 total=60 t=300 raw_sha256=0e70bc3251b4e97d0084f699820d74dcbd4f6e705c1910f8ef0010f613aa5224
+S2C 238 0x6A Transaction win=2 action=3 accepted=true t=303 raw_sha256=5762c94fac94872c4bf96f0e92b034bab98dab036f7e120273869db592f9c475
+S2C 239 0x6A Transaction win=2 action=4 accepted=true t=305 raw_sha256=0477d656dd7a53df6ae86171a82fec32bb7482835a5cfe2d21a7cd70c04a3824
+S2C 240 0x00 KeepAlive id=1124315674 t=316 raw_sha256=d4d0946b16d7c4feaa43bf07ee5f35511e58e466190d98c53289596133dd5767
+S2C 241 0x04 UpdateTime time=6319 t=320 raw_sha256=4798fc3c1240f57dc1584db7f1fc1403c51e54f0113cbf2ef6dcaa905bda6e05
+S2C 242 0x67 SetSlot win=2 slot=31 item=272:1:1:nbt(len=35,sha256=1d8dd90359ef9b6fe6d2c6ec67940e647ecef724983977ceeb9e98189ce40ce9) t=320 raw_sha256=5e450da494a9e631c67ecd67ad25682f1a9a3c22c99f103b3ef521002dd8a676
+S2C 243 0x67 SetSlot win=0 slot=39 item=272:1:1:nbt(len=35,sha256=1d8dd90359ef9b6fe6d2c6ec67940e647ecef724983977ceeb9e98189ce40ce9) t=323 raw_sha256=d9f921d67733c17e73d0843768eebf45da711f8018f44a948620eb17a2fd882d
+S2C 244 0x12 Animation entity=E1 anim=5 t=330 raw_sha256=normalized(entity-id)
+S2C 245 0x28 EntityMetadata entity=E1 meta=[0:0=16] t=330 raw_sha256=normalized(entity-id)
+S2C 246 0x00 KeepAlive id=1663263391 t=337 raw_sha256=f7d8ffcc8dab0e405db43bcb6aa22792004eb0f87b02eeab86d31b1a8e47e07c
+S2C 247 0x04 UpdateTime time=6339 t=340 raw_sha256=f3929dae0afa8d1b697b34c623837c584ce40c006660cd3b8bc94bbffb852df0
+S2C 248 0x00 KeepAlive id=1967170440 t=358 raw_sha256=bb5e0297ccbec1768d1d4e064849b8d32288ac254bcabac19e4c697f22ec531e
+S2C 249 0x04 UpdateTime time=6359 t=360 raw_sha256=6f7f754e4b6eff0a301b264c9b753ddb7dcad49004c73e1a241e9008e3f2d765
+S2C 250 0x26 EntityStatus entity=E1 status=9 t=361 raw_sha256=normalized(entity-id)
+S2C 251 0x08 UpdateHealth health=20 food=19 sat=6.0 t=361 raw_sha256=4da5d062012fa245bb2ac9857c834c027cf7a36835e401bc8db3824a3694aebc
+S2C 252 0x67 SetSlot win=0 slot=41 item=empty t=362 raw_sha256=1e3a58974c33096efd05b04e353cf481b5236aebfc3cace55c063393520a1dbc
+S2C 253 0x28 EntityMetadata entity=E1 meta=[0:0=0] t=362 raw_sha256=normalized(entity-id)
+S2C 254 0x28 EntityMetadata entity=E1 meta=[0:0=16] t=370 raw_sha256=normalized(entity-id)
+S2C 255 0x00 KeepAlive id=1182013824 t=379 raw_sha256=efc20101f754bccc340a0531a50c3f6538b6fa6e3d75c41799e3ff6b81d967d5
+S2C 256 0x04 UpdateTime time=6379 t=380 raw_sha256=b98064fdc2451b8821ac0aa6f055aa853f6480164f4f13db5abddc17c0144c0b
+S2C 257 0x04 UpdateTime time=6399 t=400 raw_sha256=35ff0fa395ee2968118df46665e565d367e7d7acf4fba439ba25f2dff5b3c9a6
+S2C 258 0x00 KeepAlive id=-2096598383 t=400 raw_sha256=56a7aeda3322148eb1a73678b58d47a05a8896358fcb7ff99652489c0b33b4c8
+S2C 259 0x26 EntityStatus entity=E1 status=9 t=401 raw_sha256=normalized(entity-id)
+S2C 260 0x29 EntityEffect entity=E1 effect=1 amp=0 dur=3600 t=401 raw_sha256=normalized(entity-id)
+S2C 261 0x67 SetSlot win=0 slot=42 item=374:1:0 t=402 raw_sha256=be82fbbfeaee77fdb74ac4348c57c34e0297c59c7be89b6f1dc15ec7d60afe8d
+S2C 262 0x28 EntityMetadata entity=E1 meta=[0:0=0,8:2=8171462] t=402 raw_sha256=normalized(entity-id)
+S2C 263 0x28 EntityMetadata entity=E1 meta=[0:0=16] t=410 raw_sha256=normalized(entity-id)
+S2C 264 0x04 UpdateTime time=6419 t=420 raw_sha256=f5cb2712a156ffa47c73c6c7c6ed5d1b8100759540e17393c59fca030f0ca7f3
+S2C 265 0x00 KeepAlive id=329006236 t=421 raw_sha256=2ff085700857538a906e6bd644cedf3c6c25b6cebd618767667f5ccdd483fe53
+S2C 266 0x04 UpdateTime time=6439 t=440 raw_sha256=529a04489d873fbb01893bbe450f5f20d8e8f1be05912a9683d405d3cf591d67
+S2C 267 0x26 EntityStatus entity=E1 status=9 t=441 raw_sha256=normalized(entity-id)
+S2C 268 0x2A RemoveEntityEffect entity=E1 effect=1 t=441 raw_sha256=normalized(entity-id)
+S2C 269 0x67 SetSlot win=0 slot=43 item=325:1:0 t=442 raw_sha256=0d796ba8d56fc5e47244f5e4c315f21fdda39b795f8a9e4b5965b1613d967956
+S2C 270 0x00 KeepAlive id=1190142272 t=442 raw_sha256=65b663f9212cfe7b1828ea92b60d64f75dcd0dcece5d176e90901a3d68325c04
+S2C 271 0x28 EntityMetadata entity=E1 meta=[0:0=0,8:2=0] t=442 raw_sha256=normalized(entity-id)
+S2C 272 0xC8 Statistic stat=16908547 delta=1 t=459 raw_sha256=c8ec9f8f597ffd0cc7549406a2a0b7d56bf58f8cadab32d5650b121f6181b987
+S2C 273 0x35 BlockChange pos=(4,69,8) block=49:0 t=459 raw_sha256=313dc1a864a455c0903d388a89fc9169ab1c66c6dcf289f9714c6bb0b85038dd
+S2C 274 0x35 BlockChange pos=(4,70,8) block=90:0 t=459 raw_sha256=ec2f6b60836f60e0334f44513950717f1f3db2879c8cea68156445995a4c68cc
+S2C 275 0x34 MultiBlockChange cx=0 cz=0 count=6 changes=[4:70:8=90:0,4:71:8=90:0,4:72:8=90:0,4:70:9=90:0,4:71:9=90:0,4:72:9=90:0] t=459 raw_sha256=ac74d022c16a704ab05e53d03d5fe992b29ba5ec23d9b86edba6754a1aef38ee
+S2C 276 0x04 UpdateTime time=6459 t=460 raw_sha256=547f526be1ff56b51ca6d56f648449199eefc3b41e5c5b215196345503716da2
+S2C 277 0x00 KeepAlive id=-702492846 t=463 raw_sha256=873afe2aa90622c826605c7a14b457a0097d55478efbc412c943768d1d90a85a
+S2C 278 0x04 UpdateTime time=6479 t=480 raw_sha256=ce98365f103dd8d904ce826abd4956099c32aa719af3f6974ff4e9a6cc88ba61
+S2C 279 0x00 KeepAlive id=-1795558531 t=484 raw_sha256=bece9811033e2a7c95a33fc44d2741f89c4c3ea8f19bd4b2153ac95fe3c06433
+S2C 280 0x04 UpdateTime time=6499 t=500 raw_sha256=f0a618ac5b77ba6c7164fe0cfce6ac26f7489924af4c49eb90419d0996bba887
+S2C 281 0x00 KeepAlive id=903551807 t=505 raw_sha256=ba16681a62580f2d3f6fcfb2028aa5c4e8c6d07cdb0a9ded89af24aa2ed5735c
+S2C 282 0x04 UpdateTime time=6519 t=520 raw_sha256=61d95511fab31176daa5a07425923e89bd2db62182e3116b6baf22e4b0758cb6
+S2C 283 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 284 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 285 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 286 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 287 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 288 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 289 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 290 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 291 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 292 0xC8 Statistic stat=2021 delta=100 t=522 raw_sha256=2923c12a5043571048431521db460368c8372fdb81ccf5851610fc2942c1ba10
+S2C 293 0x26 EntityStatus entity=E1 status=2 t=522 raw_sha256=normalized(entity-id)
+S2C 294 0x03 Chat msg="WirePlayer died" t=522 raw_sha256=ca747578ddbf5acaff91f27204a522675d6ff98b8dead6dd578c1daabf7951f5
+S2C 295 0x15 PickupSpawn entity=E6 item=284:1:1 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 296 0x1C EntityVelocity entity=E6 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 297 0x15 PickupSpawn entity=E7 item=4:7:0 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 298 0x1C EntityVelocity entity=E7 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 299 0x15 PickupSpawn entity=E8 item=17:3:0 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 300 0x1C EntityVelocity entity=E8 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 301 0x15 PickupSpawn entity=E9 item=272:1:1 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 302 0x1C EntityVelocity entity=E9 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 303 0x15 PickupSpawn entity=E10 item=259:1:1 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 304 0x1C EntityVelocity entity=E10 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 305 0x15 PickupSpawn entity=E11 item=374:1:0 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 306 0x1C EntityVelocity entity=E11 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 307 0x15 PickupSpawn entity=E12 item=325:1:0 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 308 0x1C EntityVelocity entity=E12 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 309 0x15 PickupSpawn entity=E13 item=3:1:0 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 310 0x1C EntityVelocity entity=E13 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 311 0x15 PickupSpawn entity=E14 item=5:2:0 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 312 0x1C EntityVelocity entity=E14 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 313 0x15 PickupSpawn entity=E15 item=280:4:0 pos=(NORM) vel=(NORM) t=522 raw_sha256=normalized(pickup-scatter)
+S2C 314 0x1C EntityVelocity entity=E15 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 315 0x08 UpdateHealth health=-980 food=19 sat=6.0 t=522 raw_sha256=1a84eefcb35009b5f7e531d0e81eeac5352ceddcce931f2a73b99200564e110e
+S2C 316 0x1C EntityVelocity entity=E1 vel=(NORM) t=522 raw_sha256=normalized(entity-vel)
+S2C 317 0x67 SetSlot win=0 slot=9 item=empty t=523 raw_sha256=07f2bb4deea9198c83b712b32dc912e6c1bc4f49c7ce123b3a3623f9870a2856
+S2C 318 0x67 SetSlot win=0 slot=10 item=empty t=523 raw_sha256=2860af088c655c073093a3ac53880b369c16ed13ce3f5adcf06943ec0be18a54
+S2C 319 0x67 SetSlot win=0 slot=36 item=empty t=523 raw_sha256=dc2f4f5b9fb465857d5ca0eb6918f18a3ea822d2170bc8f9c1b0da9e77c33fe6
+S2C 320 0x67 SetSlot win=0 slot=37 item=empty t=523 raw_sha256=36df0426a44daec0861c361167ba8ba97302cca4c50411db047d479e384fb388
+S2C 321 0x67 SetSlot win=0 slot=38 item=empty t=523 raw_sha256=017ecc6416bb4e7110f1c8817d5d77fe29421eca51fb64ece7188e28ad13a70d
+S2C 322 0x67 SetSlot win=0 slot=39 item=empty t=523 raw_sha256=a274cec66338ddd601885286846d55236168c131553b28d880fbdb8a51417536
+S2C 323 0x67 SetSlot win=0 slot=40 item=empty t=523 raw_sha256=5059638f378708c16214fce22bd23a69f15d9c412dad88abc39095af6ae73df8
+S2C 324 0x67 SetSlot win=0 slot=42 item=empty t=523 raw_sha256=c681f588043fcb629c903f844fb4143d3269fee160053207eebcb39a49f0f0c7
+S2C 325 0x67 SetSlot win=0 slot=43 item=empty t=523 raw_sha256=eacb5e32fafb5e829c2f85f55a8e35dacff5c88518f57bb8078ac8662bdaf883
+S2C 326 0x67 SetSlot win=0 slot=44 item=empty t=523 raw_sha256=d31136ab4674c8e35a0f38085e9360c2bc7c8a823f564131f4a9644cb8b03931
+S2C 327 0x1D DestroyEntity entity=E2 t=526 raw_sha256=normalized(entity-id)
+S2C 328 0x1D DestroyEntity entity=E3 t=526 raw_sha256=normalized(entity-id)
+S2C 329 0x1D DestroyEntity entity=E6 t=526 raw_sha256=normalized(entity-id)
+S2C 330 0x1D DestroyEntity entity=E7 t=526 raw_sha256=normalized(entity-id)
+S2C 331 0x1D DestroyEntity entity=E8 t=526 raw_sha256=normalized(entity-id)
+S2C 332 0x1D DestroyEntity entity=E9 t=526 raw_sha256=normalized(entity-id)
+S2C 333 0x1D DestroyEntity entity=E10 t=526 raw_sha256=normalized(entity-id)
+S2C 334 0x1D DestroyEntity entity=E11 t=526 raw_sha256=normalized(entity-id)
+S2C 335 0x1D DestroyEntity entity=E12 t=526 raw_sha256=normalized(entity-id)
+S2C 336 0x1D DestroyEntity entity=E13 t=526 raw_sha256=normalized(entity-id)
+S2C 337 0x1D DestroyEntity entity=E14 t=526 raw_sha256=normalized(entity-id)
+S2C 338 0x1D DestroyEntity entity=E15 t=526 raw_sha256=normalized(entity-id)
+S2C 339 0x32 PreChunk cx=-3 cz=-3 load=false t=526 raw_sha256=b32987f34b48688bda37f19721df7bbaa81cd007431579100fcb53a985654b4a
+S2C 340 0x32 PreChunk cx=-3 cz=-2 load=false t=526 raw_sha256=43c5b1271b542e7e6167643c19f762f297d768775ca74afadf6e999da35756d3
+S2C 341 0x32 PreChunk cx=-3 cz=-1 load=false t=526 raw_sha256=85765a0506873ae79f35f2d729573e1c345e072eee512594f90090f945da31e5
+S2C 342 0x32 PreChunk cx=-3 cz=0 load=false t=526 raw_sha256=39b6c7ee87c767c0a4c82521d7e1dcb7628e290639a8edd657cc59505b95c85b
+S2C 343 0x32 PreChunk cx=-3 cz=1 load=false t=526 raw_sha256=2b23ed4e1eece683d0e7fb84f4a379fe09ee75face3504761cbaae6a7730c4d2
+S2C 344 0x32 PreChunk cx=-3 cz=2 load=false t=526 raw_sha256=ad3f091d562215933ef45d86a9ad79ffb03e7c297b4ec917b3a436dabba25992
+S2C 345 0x32 PreChunk cx=-3 cz=3 load=false t=526 raw_sha256=26cf25edaaf8f2a19debebf54fc283dbe000fc608a0b5dfea4228f73d3818272
+S2C 346 0x32 PreChunk cx=-2 cz=-3 load=false t=526 raw_sha256=e815a605f47b8f72e9e95d23fda24ccf02981d15ca0241e1a70f51cda7fbad12
+S2C 347 0x32 PreChunk cx=-2 cz=-2 load=false t=526 raw_sha256=6ce8f3902fe61b422c3a975bf84a3dd271d122dfa36f2779d00ffc43a1aec85c
+S2C 348 0x32 PreChunk cx=-2 cz=-1 load=false t=526 raw_sha256=bf8152fa9a38a7d8d6833053a6415b18bd3c42604fff6044c347bf080f70d43c
+S2C 349 0x32 PreChunk cx=-2 cz=0 load=false t=526 raw_sha256=b5f5ad7b62b7bb2f3f5db57c425e1cebbe834aaaff16aaa739b38f7c09b7e678
+S2C 350 0x32 PreChunk cx=-2 cz=1 load=false t=526 raw_sha256=b6b9ebf6d7dfcb347c3ed2905f5740a6865debf22f1613269e35a93abaa32bb6
+S2C 351 0x32 PreChunk cx=-2 cz=2 load=false t=526 raw_sha256=56b582b35f75494a6a81bdc06b4ec06482534c5d3633f962d375e41803e4b139
+S2C 352 0x32 PreChunk cx=-2 cz=3 load=false t=526 raw_sha256=7d592290f09863835cf029396def27807470e02d38831eb2c52c5ab6e881c078
+S2C 353 0x32 PreChunk cx=-1 cz=-3 load=false t=526 raw_sha256=962180899961793d6099a2d3864c3590f7764232c84ff0bd4cec66a72dbd8fd9
+S2C 354 0x32 PreChunk cx=-1 cz=-2 load=false t=526 raw_sha256=50737765648809dea51e738455b2f58f8f3cd6162dff2a0d40884c98c6bc7e11
+S2C 355 0x32 PreChunk cx=-1 cz=-1 load=false t=526 raw_sha256=171fc30b1fbdedb99dda3317ee3825236b4366170ca156bd2623d5fe5793d12f
+S2C 356 0x32 PreChunk cx=-1 cz=0 load=false t=526 raw_sha256=b01d0c0ae4aea5344b7ac27d33338ff4cdc885da7f70ab627a4ef271987b39a7
+S2C 357 0x32 PreChunk cx=-1 cz=1 load=false t=526 raw_sha256=e1f4dbd7c2c89efb6616e5a9c5e7230cde6cd9551ff1cd81e5a2723f8454dd67
+S2C 358 0x32 PreChunk cx=-1 cz=2 load=false t=526 raw_sha256=036744af571dc6fc71baad3f783e8e8decfbe113953c6bf20f7ba30bf022c242
+S2C 359 0x32 PreChunk cx=-1 cz=3 load=false t=526 raw_sha256=23c5914b91c3c58eaa6e4d00bd0e5c90361a552934bf4247310c6daa63d81ada
+S2C 360 0x32 PreChunk cx=0 cz=-3 load=false t=526 raw_sha256=9b76edfb58dc45db889dbb66863eeb86d1a8453a13bf0642d80cd8ee2bcaf477
+S2C 361 0x32 PreChunk cx=0 cz=-2 load=false t=526 raw_sha256=0ebcf91bdf178fdc49cd6cf28fc08184328f89752367698f4925031063b2d313
+S2C 362 0x32 PreChunk cx=0 cz=-1 load=false t=526 raw_sha256=50163711d7d4378253510c17c67e427f048ab7afc2124e69758656eb020e04da
+S2C 363 0x32 PreChunk cx=0 cz=0 load=false t=526 raw_sha256=fdab204ec3419aaec2a6e736abf29529dc098dbcec4b002a6c690e2f29b4fc81
+S2C 364 0x32 PreChunk cx=0 cz=1 load=false t=526 raw_sha256=d99654b258a89f22eaff000f38acb6271898a517d3807b2a206839c2f0d38d07
+S2C 365 0x32 PreChunk cx=0 cz=2 load=false t=526 raw_sha256=28aa072afba9a06ff4af794e517ea33415d96a952d439d8f6970beeb0568062e
+S2C 366 0x32 PreChunk cx=0 cz=3 load=false t=526 raw_sha256=82edf0c5bdfa9e4e6e54421b2e0c74d525993b20923b718cd8ea56e492a4ef06
+S2C 367 0x32 PreChunk cx=1 cz=-3 load=false t=526 raw_sha256=0603242d3e98d3e897776480edf6cd2f5c5e5659b9bdb08563ebe427088eb2c9
+S2C 368 0x32 PreChunk cx=1 cz=-2 load=false t=526 raw_sha256=9754f94e05282fc842647e5123c28c5c51ab67cf0b1a1bf9d53f202c8e0f888a
+S2C 369 0x32 PreChunk cx=1 cz=-1 load=false t=526 raw_sha256=b5594b0aa3ea6b9d4447b72de3710e04021b990e53843d0598394e15526d17cf
+S2C 370 0x32 PreChunk cx=1 cz=0 load=false t=526 raw_sha256=cbd389e3821e93441c64b4520ead43122b76d2042a25a3796f68b8f307373e11
+S2C 371 0x32 PreChunk cx=1 cz=1 load=false t=526 raw_sha256=b92fb269412a763b8e04317689f9b2b9ce7e4a77fa0f84907ff7184926cd8e66
+S2C 372 0x32 PreChunk cx=1 cz=2 load=false t=526 raw_sha256=a88f3b9950dd3d7393bb53b894bfc6d588c99427b742d4dad312fd65e748ac57
+S2C 373 0x32 PreChunk cx=1 cz=3 load=false t=526 raw_sha256=892c12cdeec5a216e73e317fb160e2bca79a5f7c7c932f5047e2fc500c35eee5
+S2C 374 0x32 PreChunk cx=2 cz=-3 load=false t=526 raw_sha256=60c5b47b124c0f9d5d77b226cb162b062be99ae6febea0dc51a69caa0f41207f
+S2C 375 0x32 PreChunk cx=2 cz=-2 load=false t=526 raw_sha256=d8546db66e403271e1cf56e9db7b516504340f3f22a6db6f0b95b9237442d1e6
+S2C 376 0x32 PreChunk cx=2 cz=-1 load=false t=526 raw_sha256=29bd98b8bb55b268202c7aa000f488e37b12d5079ca22a6eb0d11fcd4991bad1
+S2C 377 0x32 PreChunk cx=2 cz=0 load=false t=526 raw_sha256=af9e201286a69c118d8b356dbab33662505a928f080edc1bda28704f357afbef
+S2C 378 0x32 PreChunk cx=2 cz=1 load=false t=526 raw_sha256=4326f1ce4144aa1998afdfbafe713f8ea4faa22b32567ff85691f6382359f123
+S2C 379 0x32 PreChunk cx=2 cz=2 load=false t=526 raw_sha256=2d17decc1eacf5c7ac308b3111cb5db2ce87579aa91ea061cafe13a35a04965f
+S2C 380 0x32 PreChunk cx=2 cz=3 load=false t=526 raw_sha256=21fd342a971252ed11cb61c93bd55e3273c342b3e56925e0eaa78d9be11db91e
+S2C 381 0x32 PreChunk cx=3 cz=-3 load=false t=526 raw_sha256=a473264e3c28af041a7271780f48d41571fb01877189683f89a1754708f09b9b
+S2C 382 0x32 PreChunk cx=3 cz=-2 load=false t=526 raw_sha256=4cc012b8364aa99195ef629bce67a965f1394dc24442c2de322dbd85c807dd87
+S2C 383 0x32 PreChunk cx=3 cz=-1 load=false t=526 raw_sha256=6fa826ad794c5fbf5f946da63d114bec168442174a6de95334dfc0588f0cac8a
+S2C 384 0x32 PreChunk cx=3 cz=0 load=false t=526 raw_sha256=6d65ff858ae7e952490dd4904bf0c5103abb8e6518037158b9471d1650bdb75c
+S2C 385 0x32 PreChunk cx=3 cz=1 load=false t=526 raw_sha256=4ec570c4b2f292949faef67858bac37f65242375c8cf917555a0c23e46a23991
+S2C 386 0x32 PreChunk cx=3 cz=2 load=false t=526 raw_sha256=810d01c425ecd4d4fd234ea5245a44e9b0c0ba0fd3332d8f13896cdb6f574a5a
+S2C 387 0x32 PreChunk cx=3 cz=3 load=false t=526 raw_sha256=bb3373d3ba06c1c7a777b606b1869d77ed4692403e73595c03b79c2e78e49749
+S2C 388 0xCA PlayerAbilities invuln=false flying=false allowFly=false creative=false t=526 raw_sha256=4d26344c6f1a18b03570243a1b2a0f817fd22697f48e665c5612c6f4a6a9dac3
+S2C 389 0xCA PlayerAbilities invuln=false flying=false allowFly=false creative=false t=526 raw_sha256=4d26344c6f1a18b03570243a1b2a0f817fd22697f48e665c5612c6f4a6a9dac3
+S2C 390 0x09 Respawn dim=0 diff=1 mode=0 height=256 levelType="default" t=526 raw_sha256=aad1a1261595a27ae023829c4833163b2f4e8984d3d7ed27cd93534ac9c8b81f
+S2C 391 0x0D PlayerLookMove x=6.5 stance=71.71999847888947 y=70.0999984741211 z=3.5 yaw=0.0 pitch=0.0 onGround=false t=526 raw_sha256=852933ad336cb6946a414a0820a3b6e94c8e4366f721a758a413ffc4a23531c9
+S2C 392 0x04 UpdateTime time=6526 t=526 raw_sha256=b9cb98f45ac212965241d5cbfe187377a387f2d850161b57a1d1380c3d304839
+S2C 393 0x32 PreChunk cx=0 cz=0 load=true t=526 raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
+S2C 394 0x32 PreChunk cx=1 cz=0 load=true t=526 raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
+S2C 395 0x32 PreChunk cx=1 cz=1 load=true t=526 raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
+S2C 396 0x32 PreChunk cx=0 cz=1 load=true t=526 raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
+S2C 397 0x32 PreChunk cx=-1 cz=1 load=true t=526 raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
+S2C 398 0x32 PreChunk cx=-1 cz=0 load=true t=526 raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
+S2C 399 0x32 PreChunk cx=-1 cz=-1 load=true t=526 raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
+S2C 400 0x32 PreChunk cx=0 cz=-1 load=true t=526 raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
+S2C 401 0x32 PreChunk cx=1 cz=-1 load=true t=526 raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
+S2C 402 0x32 PreChunk cx=2 cz=-1 load=true t=526 raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
+S2C 403 0x32 PreChunk cx=2 cz=0 load=true t=526 raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
+S2C 404 0x32 PreChunk cx=2 cz=1 load=true t=526 raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
+S2C 405 0x32 PreChunk cx=2 cz=2 load=true t=526 raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
+S2C 406 0x32 PreChunk cx=1 cz=2 load=true t=526 raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
+S2C 407 0x32 PreChunk cx=0 cz=2 load=true t=526 raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
+S2C 408 0x32 PreChunk cx=-1 cz=2 load=true t=526 raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
+S2C 409 0x32 PreChunk cx=-2 cz=2 load=true t=526 raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
+S2C 410 0x32 PreChunk cx=-2 cz=1 load=true t=526 raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
+S2C 411 0x32 PreChunk cx=-2 cz=0 load=true t=526 raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
+S2C 412 0x32 PreChunk cx=-2 cz=-1 load=true t=526 raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
+S2C 413 0x32 PreChunk cx=-2 cz=-2 load=true t=526 raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
+S2C 414 0x32 PreChunk cx=-1 cz=-2 load=true t=526 raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
+S2C 415 0x32 PreChunk cx=0 cz=-2 load=true t=526 raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
+S2C 416 0x32 PreChunk cx=1 cz=-2 load=true t=526 raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
+S2C 417 0x32 PreChunk cx=2 cz=-2 load=true t=526 raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
+S2C 418 0x32 PreChunk cx=3 cz=-2 load=true t=526 raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
+S2C 419 0x32 PreChunk cx=3 cz=-1 load=true t=526 raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
+S2C 420 0x32 PreChunk cx=3 cz=0 load=true t=526 raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
+S2C 421 0x32 PreChunk cx=3 cz=1 load=true t=526 raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
+S2C 422 0x32 PreChunk cx=3 cz=2 load=true t=526 raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
+S2C 423 0x32 PreChunk cx=3 cz=3 load=true t=526 raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
+S2C 424 0x32 PreChunk cx=2 cz=3 load=true t=526 raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
+S2C 425 0x32 PreChunk cx=1 cz=3 load=true t=526 raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
+S2C 426 0x32 PreChunk cx=0 cz=3 load=true t=526 raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
+S2C 427 0x32 PreChunk cx=-1 cz=3 load=true t=526 raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
+S2C 428 0x32 PreChunk cx=-2 cz=3 load=true t=526 raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
+S2C 429 0x32 PreChunk cx=-3 cz=3 load=true t=526 raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
+S2C 430 0x32 PreChunk cx=-3 cz=2 load=true t=526 raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
+S2C 431 0x32 PreChunk cx=-3 cz=1 load=true t=526 raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
+S2C 432 0x32 PreChunk cx=-3 cz=0 load=true t=526 raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
+S2C 433 0x32 PreChunk cx=-3 cz=-1 load=true t=526 raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
+S2C 434 0x32 PreChunk cx=-3 cz=-2 load=true t=526 raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
+S2C 435 0x32 PreChunk cx=-3 cz=-3 load=true t=526 raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
+S2C 436 0x32 PreChunk cx=-2 cz=-3 load=true t=526 raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
+S2C 437 0x32 PreChunk cx=-1 cz=-3 load=true t=526 raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
+S2C 438 0x32 PreChunk cx=0 cz=-3 load=true t=526 raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
+S2C 439 0x32 PreChunk cx=1 cz=-3 load=true t=526 raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
+S2C 440 0x32 PreChunk cx=2 cz=-3 load=true t=526 raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
+S2C 441 0x32 PreChunk cx=3 cz=-3 load=true t=526 raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
+S2C 442 0x18 MobSpawn entity=E2 type=90 pos=(270,2176,369) rot=(NORM) meta=[0:0=0,16:0=0,1:1=300,8:2=0,12:2=0] t=526 raw_sha256=normalized(mob-yaw)
+S2C 443 0x1C EntityVelocity entity=E2 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 444 0x18 MobSpawn entity=E3 type=120 pos=(208,2176,368) rot=(NORM) meta=[0:0=0,16:2=0,1:1=300,8:2=0,12:2=0] t=526 raw_sha256=normalized(mob-yaw)
+S2C 445 0x1C EntityVelocity entity=E3 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 446 0x15 PickupSpawn entity=E6 item=284:1:1 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 447 0x1C EntityVelocity entity=E6 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 448 0x15 PickupSpawn entity=E7 item=4:7:0 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 449 0x1C EntityVelocity entity=E7 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 450 0x15 PickupSpawn entity=E8 item=17:3:0 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 451 0x1C EntityVelocity entity=E8 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 452 0x15 PickupSpawn entity=E9 item=272:1:1 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 453 0x1C EntityVelocity entity=E9 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 454 0x15 PickupSpawn entity=E10 item=259:1:1 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 455 0x1C EntityVelocity entity=E10 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 456 0x15 PickupSpawn entity=E11 item=374:1:0 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 457 0x1C EntityVelocity entity=E11 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 458 0x15 PickupSpawn entity=E12 item=325:1:0 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 459 0x1C EntityVelocity entity=E12 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 460 0x15 PickupSpawn entity=E13 item=3:1:0 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 461 0x1C EntityVelocity entity=E13 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 462 0x15 PickupSpawn entity=E14 item=5:2:0 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 463 0x1C EntityVelocity entity=E14 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 464 0x15 PickupSpawn entity=E15 item=280:4:0 pos=(NORM) vel=(NORM) t=526 raw_sha256=normalized(pickup-scatter)
+S2C 465 0x1C EntityVelocity entity=E15 vel=(NORM) t=526 raw_sha256=normalized(entity-vel)
+S2C 466 0x68 WindowItems win=0 count=45 nonEmpty=[] t=526 raw_sha256=11916177dcc397f30620232881ad74ac0b30599e86873f6e563021b8f3963af9
+S2C 467 0x67 SetSlot win=-1 slot=-1 item=empty t=526 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+S2C 468 0x00 KeepAlive id=-681297007 t=526 raw_sha256=68c9d3b1af8ffae5c18672da15134ad6f53467eb2d1d39be6ff54d8a72241486
+S2C 469 0x08 UpdateHealth health=20 food=20 sat=5.0 t=527 raw_sha256=3a54df1d3fe2a7d16f23f84788dfcb0d19e0f2e202299a5d75dcbea310e61cbb
+S2C 470 0x33 MapChunk cx=0 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=4f41ffb10c278275570c09ca7c40d5e1e64f0d459febdbf4d19ce7b7851ff20d t=527 raw_sha256=3af0e121b51964f598767630e5460518e82311f082c68086f1df80f7fed4ba9d
+S2C 471 0x2B Experience bar=0.0 level=0 total=0 t=527 raw_sha256=eec855297bb026a7a3053234f2f1a71bffcd51a7d5e04a14eef5529a0b655f72
+S2C 472 0x33 MapChunk cx=0 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=aef388c93c4f35b0d24ba2d8ab2b47c48b226bd290300404794a82eca764c47a t=529 raw_sha256=f906aa9e421b84bf9dc13d8011365358093f57d4b364b9f623750b5fb62e9455
+S2C 473 0x33 MapChunk cx=-1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=e89e31255167f9deec7625e6aeecd10e77732cb2acecab878347e241ce7c2ed8 t=530 raw_sha256=30284765fd92b140a6144af5ea8b02d8d3ecd85cb7dfea268c5d37a86db3bd92
+S2C 474 0x33 MapChunk cx=1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a81812d2b6e1390f1e0b57fa2fc86ec6563b66835921970af9da79803583117e t=531 raw_sha256=856b4594ccc9c9c7b73b9a86823dd138e64dcbf4c1da79099ff14c7f36369c0d
+S2C 475 0x33 MapChunk cx=-1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=329924d7fc9584db5a426e71b9cd09343a9ffb07863d0be9632fddd1ae3bbc8d t=532 raw_sha256=89e6c1c5ea1753ec1319f64eab02cc07fa10e518031f9fadc271f85f494e81d2
+S2C 476 0x33 MapChunk cx=0 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=ad8690a8f940ec01eec034f5d452fc63cad0ce87994edbf2683bd8cfe45ce3b3 t=533 raw_sha256=061e08b7148fe976c38672616779052d0db22daf4e79963b32e497a95731e8da
+S2C 477 0x33 MapChunk cx=1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=231d1b75f02cefc9c553cc3880fa19c7f7683e9fdddae009c42681e13dec1fe9 t=534 raw_sha256=5cc49a4816eb3257f143a139e6c972013a41f5296f82e228f14dfc1cf926f2ec
+S2C 478 0x33 MapChunk cx=-1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a3fb1ec390aa104474f1f2d16f62f42621de5c76b612dc16c6dd3c5d724dd1f4 t=535 raw_sha256=75c6e09332b2805caef3f5d8b8c6cfac00e1e08c84debca1ac0fc319bf77cf61
+S2C 479 0x33 MapChunk cx=1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=adcc72a5ac10f5d1e582ea531ce44d5242876a6a0954c6c08a63dde5babdf16a t=536 raw_sha256=9eef3962b98686212879f6f70e7cd3a808743bac0911b5edce48e83a9d5bd282
+S2C 480 0x33 MapChunk cx=0 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b311bd8caf1ae3372d788ee9c3c1f2429d3ee5f86ff02cf3c475530f72e25d03 t=537 raw_sha256=a8daaffcc906854f0d262eae02ad4d5cfa2ed13e104a5a72f3e3182f25537e54
+S2C 481 0x33 MapChunk cx=-2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=47b15fae6782baf4cabb25a0fe1f77236a767579489e02cfefb519f94af4e8a4 t=538 raw_sha256=1e2d57ba3071a51824d80548509758162ee40ab2f1e80299695103aea8849581
+S2C 482 0x33 MapChunk cx=-1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=ad75460fd8ab31b280f44f11e91de2ed7aedc83b49f4fc0e7cba9c127ad7f2b7 t=539 raw_sha256=f59f35e1c8c46f3c8224e75fc593f74abd5c969612f88aca0cd471ef0a66f3d5
+S2C 483 0x04 UpdateTime time=6539 t=540 raw_sha256=8668928ada4d6b3a666c9db16a1f9b266ddf5843eed9c8a4d1fd49f5deba8472
+S2C 484 0x33 MapChunk cx=-2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=872d33134108cc0e8da05526cf7bf6453665d600e829f50a8c123f5e91bfa375 t=540 raw_sha256=084374990c0d0753f8b6fd75837600bc434140cd187b7ffff3acfc3f477805c9
+S2C 485 0x33 MapChunk cx=1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=19c73aed9ca4e0273f9b3472bb9d34a5f68ea7d48507c8c149f1b36cc66fe58d t=541 raw_sha256=23f5c98a788b8f85eed6585b3bf395d5ddb475b94c7c86b0663464a927f7d6bb
+S2C 486 0x33 MapChunk cx=2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0ad2f0ca8b2a711f7cc7ff4096a88ff97c4c83246d6d87574809dee8bb9af1b7 t=542 raw_sha256=ba8a0644597b27d59264e1e861956917229afa6acadcd7ab31b854971f9dae3d
+S2C 487 0x33 MapChunk cx=2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=de2de3fce436150f211e4d14f8f82ecc6aa7221aa619827cb8fcab7e0939b703 t=543 raw_sha256=44fbfa4be8d0b889bfb198360c1912f69a5d427027ff24afa29f1baaf0c628bb
+S2C 488 0x33 MapChunk cx=0 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=6fae83fdaa4296d49100fd936dbb2bcced0ad07347db12fa3fbbc9f2624abf84 t=544 raw_sha256=d8ac61e9aaffea5d82582e907bb3af3412f36ce015c611abaa975f350d2f9b3b
+S2C 489 0x33 MapChunk cx=-2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7ef9aec4d0db13708c7138ca5ffd24907febe01b7fc21521ef45631da4d7e622 t=545 raw_sha256=62d289d09b8f6b1e923946aa9b2c47c5f7f6d1315e8892c725e1e182165ea6b1
+S2C 490 0x33 MapChunk cx=2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=651a443477fe448ca2bc1b65ecdbba180154cc1aaf8b58fddaac9bbcc24c75f8 t=546 raw_sha256=e667f321b450584f3b13be401f4622aabffa000f31e08c410e9b91ebc835949f
+S2C 491 0x00 KeepAlive id=1351557052 t=547 raw_sha256=e9d7ee09f1cda9e68979fca662d650d518bafff562d9d49397a6661c7b519686
+S2C 492 0x33 MapChunk cx=-1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7f464e806b82c526f5258974ed782207d46e45deb781081bda195d4ee3f3600a t=547 raw_sha256=38a2116750ac160d0410913a7957aaf5024823de681c409d64be7ea9d9098eca
+S2C 493 0x33 MapChunk cx=1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=84da39a757468adec4384f6ab023840b2bc988f5150f5c6d0bfa3719cf7fa6c5 t=548 raw_sha256=ff79bf045fb8c5f21f800211356d236a5321429904675471258b11f69d68a9e9
+S2C 494 0x33 MapChunk cx=-2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=9bdbf93164add2438e4bc9095ca88cc74007f03dbdd38a77d5bc9d57fc4c3911 t=549 raw_sha256=c0d7c3d040f6a953e1a9886148db905a4fef78272722b869d76ea248591c8d89
+S2C 495 0x33 MapChunk cx=2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7fd8978b3c6d0a0abc74ac98272b0cca7f64caa3984eaf3456303a0cf6e17899 t=550 raw_sha256=f02d1b27498144ecd010a9bb7313c910db807ae20b17832825dec85dca0e703b
+S2C 496 0x33 MapChunk cx=0 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e2f77f47dd20ae2da002f823ae86ed2cc0d00c8a79aa148f9baf9896a1f27f80 t=551 raw_sha256=0d0ac28c58ef23edfc3f81c5d5838d9548e9324fdc515f28ac38f36ee61337ff
+S2C 497 0x33 MapChunk cx=-1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=59bda16cf271dd29eeedecce496e92efd809bfed45ac593c43ad0c796bf6689c t=552 raw_sha256=c1b4a51af1126c4c62acfb9cd0b25d45528f42686ed7512e6148f4089c8c8602
+S2C 498 0x33 MapChunk cx=-3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=087519018b65841afb1ad6caa462a6f48ce615561f9aca95a258b168d27b8bbf t=553 raw_sha256=1e10409e5810210eb9d51fce00ddf1c99aa69de826e74d4f06e053a283813d6d
+S2C 499 0x33 MapChunk cx=1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=2efe7270df7beda48aee6c6dcba04e64a84b4b2bc8e1d6bb75dc248a699e8114 t=554 raw_sha256=548ae1654fed558d2ac60e321189a92e7661ba1d38b5c7ae9298f5d01077a8e3
+S2C 500 0x33 MapChunk cx=-2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=3f51080d4ba53688f5fbad7536f5d9c4d8b0597d23f788adf53defe9773aeca0 t=555 raw_sha256=157bc1a381e5c978d99fa36fd5d68477143ae9d73273176ba56050ffc52515a2
+S2C 501 0x33 MapChunk cx=-3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1cc625686a064587b501e959983855f74b8a06340600098b97cf1b69c6b71b7f t=556 raw_sha256=cf354736fe1144f06e99a0144929e5723c46bcaa8f95414319b094f60809556f
+S2C 502 0x33 MapChunk cx=2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e3138a039821c43fae338e764bc7a3da2580f1b4d21e4810d1460ea49ef57b18 t=557 raw_sha256=1b96b312221be2d68dbc0cc328131597b7bb37dacfd04f2e691f4402bd0a1329
+S2C 503 0x33 MapChunk cx=3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0064319c097e3632564621103dcd4fba45bc829b09378a58c499009631a61a99 t=558 raw_sha256=1d28afa9f0a0c01b5a1a0bc78af0f8d6304a499467deff6264877592260f3431
+S2C 504 0x33 MapChunk cx=3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=f98735c6da6d1d942982de186a45a7d533ca98a22f0da68cb80bd027712fcc04 t=559 raw_sha256=28f5ede977a173844ffa60f2a87c80f7a6eadb771d2eee7e9e12c2e08b521cf4
+S2C 505 0x04 UpdateTime time=6559 t=560 raw_sha256=6844a870e6069af8ec0ddf3683210d5d5b13f5383ec5c44b1f838d132817465a
+S2C 506 0x33 MapChunk cx=-3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0e70d6a4ecd97f64fef52c48c73f065a2fdffa6200cbfc84823e0f2ec4423499 t=560 raw_sha256=f8b148fb8d1a8ddb0d0d2c0b81446d1b6e5ca3202286fd7411bfeff0817f9594
+S2C 507 0x33 MapChunk cx=0 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=bd31b23f9a3cd6010933be0987e972d52145a72fcc2cc6073f45a0f99cc8bcf2 t=561 raw_sha256=75177e2abb05ebd60e051c35ebed6f74c131e89e303d33a88b3a3f32caf0457f
+S2C 508 0x33 MapChunk cx=-2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e219186b23bcdf4af89376fb4b50c4cf001ccb5e06f0d34aad86dc3395334475 t=562 raw_sha256=9c1e8bc5e55c874bbe82a0791c4bcb6435b10d23192b6b9a24e7eeab9bf17719
+S2C 509 0x33 MapChunk cx=3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=78f294a2148855774da99b4fb13de34837351d73cdc7f6f7fc42d25fc590c086 t=563 raw_sha256=24ac40ae67495cd7de48566ddcd5043c122f28b149ca5b50807f9feed6985afa
+S2C 510 0x33 MapChunk cx=-3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=86b5e425d45d1ca0b58250f23fa67727c83e3ae2afe696683a8707dadef1b949 t=564 raw_sha256=f9a5ba8c6e46a64a8b189ff3ad815b14c5192a8fd821645d3146e8dfadb90041
+S2C 511 0x33 MapChunk cx=-1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=41fab5e91fc02fc958efe74e782a148d03a0ea910f9607187f6b4c4d1ff79665 t=565 raw_sha256=7e02d36b7804fec669f20206c496218046b4c8550c34503982a68a9b4c930c38
+S2C 512 0x33 MapChunk cx=2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e6b47d42cb52b8b36644f41228e18de74501ce04f1f89120eb2adda01a5fa868 t=566 raw_sha256=00b19cfbce9706170652e12c76d1f7d200fd41854887b76b0d1a9967cad3529f
+S2C 513 0x33 MapChunk cx=1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=67446b7486462a9bc0aa63c3bfb2eb641f7f12231a13b9951e2d10dd28aa97dc t=567 raw_sha256=16b068fcf096b5e95c9049da37920af6b703126bd0cba8dfeecfdd4f97eff723
+S2C 514 0x00 KeepAlive id=-2100000246 t=568 raw_sha256=1cb611a0a3f267918b4f428fee6538f78dce582aa00570beebc23e5e44db09cc
+S2C 515 0x33 MapChunk cx=3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=34ae5312ad39bb3625e1d4385ac75556ff04d2157f8e42b4006a26766f0e86d7 t=568 raw_sha256=75a226340b20ba129d9c3a7ab3919c8e22cad959cc6a68d34a28b821279b706a
+S2C 516 0x33 MapChunk cx=-3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=c990c4a2e9b02ccb5eea0c02814f9fd50c7f605209dde7802a65389791e06d92 t=569 raw_sha256=8a23c5b5e5f81df535561bc1d1d06d56ffc2f80226455d18b66b0bc40f5411b1
+S2C 517 0x33 MapChunk cx=-2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1a03f7847352524a1476deb83c22e054e558a50e2bc0df1f1f6be0353fdf69f6 t=570 raw_sha256=62636a75b13f3f040cfd2e06fe7bedfb82043f79fa0701f82439b65a8a7b55a3
+S2C 518 0x33 MapChunk cx=3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=20193ab258a6f95338d1003d354328a645bb3f1830c4420be006c782f4e8675d t=571 raw_sha256=eb0d477903b761fd94f96e8b0e9718515f2ed07699a2dee47e7cf6e048a34fcb
+S2C 519 0x33 MapChunk cx=2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=686d36f1639d51675392143f4cdbb550503430fc99e040a93827bddca2717cf3 t=572 raw_sha256=c7e10ad96e56ae5b2680d0093828a42947e1bc72c60c442ca90d0ed0991c80c0
+S2C 520 0x33 MapChunk cx=-3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b7c0a84fa7e8691a3d4cab8e31bc93a57c2851d69e89a043968306f84bdaca2f t=573 raw_sha256=576fc567dd5ffe15c1faa0833708b818d848498dd472cfb100aa6681870f442b
+S2C 521 0x33 MapChunk cx=3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=060d884d04aed8489827818d0ffc5fb1e1b912fa6dd51bab867cb23dd912ef73 t=574 raw_sha256=2fe5c358ffd140c2dbe5e6770cbe203781d0af22e5ae52f7607679fe4bba7178
+S2C 522 0x33 MapChunk cx=-3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=32e3c617f5eb9ec5e62ecec0a42c5a6fb8fb5bb0082217fb73d68093c923685f t=575 raw_sha256=9e7dccf8d7326286b5cd72b3921da4f4e8dca66bcded4ba00fcd4c8537b3a22d
+S2C 523 0x33 MapChunk cx=3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=542e295b78a430d61e17e22c14ca2a79176b088bd5a845aa1a27defdf0413123 t=576 raw_sha256=10308c09f8abd42033400c023e7535e571573a52f31e7d76034d554f791ae741
+S2C 524 0x04 UpdateTime time=6579 t=580 raw_sha256=6cf371d72339f3e194d6e12a0c21371b08e883d9692c82563ae3b82d2d5899fa
+S2C 525 0x00 KeepAlive id=187057218 t=589 raw_sha256=036d9bee64263ef0a2da33ce8f7032ec0df6d5fed7ad370b610ddefb37262ac7
+S2C 526 0x04 UpdateTime time=6599 t=600 raw_sha256=f27e208f3adb417da067b20fbd3736465d642617733f62b4d6d48e7a99c5d4bc
+S2C 527 0x00 KeepAlive id=1353258776 t=610 raw_sha256=017493c5d3ffb8566af248c815bc80d1048e054e7881cedf26062247a8242207
+S2C 528 0x04 UpdateTime time=6619 t=620 raw_sha256=0304427dec76f37952270d97344db76c6c7a88cbfe16d77c51ce43a601dd95b2
+S2C 529 0x00 KeepAlive id=-104436546 t=631 raw_sha256=be0bc605dea4f526e232773530fa113af77a251c350c637b6cee66ef76055f8d
+S2C 530 0x04 UpdateTime time=6639 t=640 raw_sha256=d681b846853131d952f4d42a971f1751a969b539fa3fa2a8d92cab97acdcf145
+S2C 531 0x00 KeepAlive id=-2120823844 t=652 raw_sha256=1128c258446602da717ff9b0de54f1008b265694726b39250806c9ed98230f23
+S2C 532 0x04 UpdateTime time=6659 t=660 raw_sha256=187f210ca07811d952325894c8dd5497c549675b4912906155dda9fd2934a2be
+S2C 533 0x00 KeepAlive id=553679379 t=673 raw_sha256=44f06f4b3dc621aae9c3eafcf6066ea7551ba15c6b4d3d6f0a1236fe357be2c1
+S2C 534 0x04 UpdateTime time=6679 t=680 raw_sha256=a6bab360d82fc171e8fce1fb297e973a443e39f989c63120cf8ef971a69389fe
+S2C 535 0x09 Respawn dim=-1 diff=1 mode=0 height=256 levelType="default" t=694 raw_sha256=703d47e54d287ef151bc2b426a1cd1b6c1a5e4851b90869f4255bcd1e0fad24b
+S2C 536 0x32 PreChunk cx=-3 cz=-3 load=false t=694 raw_sha256=b32987f34b48688bda37f19721df7bbaa81cd007431579100fcb53a985654b4a
+S2C 537 0x32 PreChunk cx=-3 cz=-2 load=false t=694 raw_sha256=43c5b1271b542e7e6167643c19f762f297d768775ca74afadf6e999da35756d3
+S2C 538 0x32 PreChunk cx=-3 cz=-1 load=false t=694 raw_sha256=85765a0506873ae79f35f2d729573e1c345e072eee512594f90090f945da31e5
+S2C 539 0x32 PreChunk cx=-3 cz=0 load=false t=694 raw_sha256=39b6c7ee87c767c0a4c82521d7e1dcb7628e290639a8edd657cc59505b95c85b
+S2C 540 0x32 PreChunk cx=-3 cz=1 load=false t=694 raw_sha256=2b23ed4e1eece683d0e7fb84f4a379fe09ee75face3504761cbaae6a7730c4d2
+S2C 541 0x32 PreChunk cx=-3 cz=2 load=false t=694 raw_sha256=ad3f091d562215933ef45d86a9ad79ffb03e7c297b4ec917b3a436dabba25992
+S2C 542 0x32 PreChunk cx=-3 cz=3 load=false t=694 raw_sha256=26cf25edaaf8f2a19debebf54fc283dbe000fc608a0b5dfea4228f73d3818272
+S2C 543 0x32 PreChunk cx=-2 cz=-3 load=false t=694 raw_sha256=e815a605f47b8f72e9e95d23fda24ccf02981d15ca0241e1a70f51cda7fbad12
+S2C 544 0x32 PreChunk cx=-2 cz=-2 load=false t=694 raw_sha256=6ce8f3902fe61b422c3a975bf84a3dd271d122dfa36f2779d00ffc43a1aec85c
+S2C 545 0x32 PreChunk cx=-2 cz=-1 load=false t=694 raw_sha256=bf8152fa9a38a7d8d6833053a6415b18bd3c42604fff6044c347bf080f70d43c
+S2C 546 0x32 PreChunk cx=-2 cz=0 load=false t=694 raw_sha256=b5f5ad7b62b7bb2f3f5db57c425e1cebbe834aaaff16aaa739b38f7c09b7e678
+S2C 547 0x32 PreChunk cx=-2 cz=1 load=false t=694 raw_sha256=b6b9ebf6d7dfcb347c3ed2905f5740a6865debf22f1613269e35a93abaa32bb6
+S2C 548 0x32 PreChunk cx=-2 cz=2 load=false t=694 raw_sha256=56b582b35f75494a6a81bdc06b4ec06482534c5d3633f962d375e41803e4b139
+S2C 549 0x32 PreChunk cx=-2 cz=3 load=false t=694 raw_sha256=7d592290f09863835cf029396def27807470e02d38831eb2c52c5ab6e881c078
+S2C 550 0x32 PreChunk cx=-1 cz=-3 load=false t=694 raw_sha256=962180899961793d6099a2d3864c3590f7764232c84ff0bd4cec66a72dbd8fd9
+S2C 551 0x32 PreChunk cx=-1 cz=-2 load=false t=694 raw_sha256=50737765648809dea51e738455b2f58f8f3cd6162dff2a0d40884c98c6bc7e11
+S2C 552 0x32 PreChunk cx=-1 cz=-1 load=false t=694 raw_sha256=171fc30b1fbdedb99dda3317ee3825236b4366170ca156bd2623d5fe5793d12f
+S2C 553 0x32 PreChunk cx=-1 cz=0 load=false t=694 raw_sha256=b01d0c0ae4aea5344b7ac27d33338ff4cdc885da7f70ab627a4ef271987b39a7
+S2C 554 0x32 PreChunk cx=-1 cz=1 load=false t=694 raw_sha256=e1f4dbd7c2c89efb6616e5a9c5e7230cde6cd9551ff1cd81e5a2723f8454dd67
+S2C 555 0x32 PreChunk cx=-1 cz=2 load=false t=694 raw_sha256=036744af571dc6fc71baad3f783e8e8decfbe113953c6bf20f7ba30bf022c242
+S2C 556 0x32 PreChunk cx=-1 cz=3 load=false t=694 raw_sha256=23c5914b91c3c58eaa6e4d00bd0e5c90361a552934bf4247310c6daa63d81ada
+S2C 557 0x32 PreChunk cx=0 cz=-3 load=false t=694 raw_sha256=9b76edfb58dc45db889dbb66863eeb86d1a8453a13bf0642d80cd8ee2bcaf477
+S2C 558 0x32 PreChunk cx=0 cz=-2 load=false t=694 raw_sha256=0ebcf91bdf178fdc49cd6cf28fc08184328f89752367698f4925031063b2d313
+S2C 559 0x32 PreChunk cx=0 cz=-1 load=false t=694 raw_sha256=50163711d7d4378253510c17c67e427f048ab7afc2124e69758656eb020e04da
+S2C 560 0x32 PreChunk cx=0 cz=0 load=false t=694 raw_sha256=fdab204ec3419aaec2a6e736abf29529dc098dbcec4b002a6c690e2f29b4fc81
+S2C 561 0x32 PreChunk cx=0 cz=1 load=false t=694 raw_sha256=d99654b258a89f22eaff000f38acb6271898a517d3807b2a206839c2f0d38d07
+S2C 562 0x32 PreChunk cx=0 cz=2 load=false t=694 raw_sha256=28aa072afba9a06ff4af794e517ea33415d96a952d439d8f6970beeb0568062e
+S2C 563 0x32 PreChunk cx=0 cz=3 load=false t=694 raw_sha256=82edf0c5bdfa9e4e6e54421b2e0c74d525993b20923b718cd8ea56e492a4ef06
+S2C 564 0x32 PreChunk cx=1 cz=-3 load=false t=694 raw_sha256=0603242d3e98d3e897776480edf6cd2f5c5e5659b9bdb08563ebe427088eb2c9
+S2C 565 0x32 PreChunk cx=1 cz=-2 load=false t=694 raw_sha256=9754f94e05282fc842647e5123c28c5c51ab67cf0b1a1bf9d53f202c8e0f888a
+S2C 566 0x32 PreChunk cx=1 cz=-1 load=false t=694 raw_sha256=b5594b0aa3ea6b9d4447b72de3710e04021b990e53843d0598394e15526d17cf
+S2C 567 0x32 PreChunk cx=1 cz=0 load=false t=694 raw_sha256=cbd389e3821e93441c64b4520ead43122b76d2042a25a3796f68b8f307373e11
+S2C 568 0x32 PreChunk cx=1 cz=1 load=false t=694 raw_sha256=b92fb269412a763b8e04317689f9b2b9ce7e4a77fa0f84907ff7184926cd8e66
+S2C 569 0x32 PreChunk cx=1 cz=2 load=false t=694 raw_sha256=a88f3b9950dd3d7393bb53b894bfc6d588c99427b742d4dad312fd65e748ac57
+S2C 570 0x32 PreChunk cx=1 cz=3 load=false t=694 raw_sha256=892c12cdeec5a216e73e317fb160e2bca79a5f7c7c932f5047e2fc500c35eee5
+S2C 571 0x32 PreChunk cx=2 cz=-3 load=false t=694 raw_sha256=60c5b47b124c0f9d5d77b226cb162b062be99ae6febea0dc51a69caa0f41207f
+S2C 572 0x32 PreChunk cx=2 cz=-2 load=false t=694 raw_sha256=d8546db66e403271e1cf56e9db7b516504340f3f22a6db6f0b95b9237442d1e6
+S2C 573 0x32 PreChunk cx=2 cz=-1 load=false t=694 raw_sha256=29bd98b8bb55b268202c7aa000f488e37b12d5079ca22a6eb0d11fcd4991bad1
+S2C 574 0x32 PreChunk cx=2 cz=0 load=false t=694 raw_sha256=af9e201286a69c118d8b356dbab33662505a928f080edc1bda28704f357afbef
+S2C 575 0x32 PreChunk cx=2 cz=1 load=false t=694 raw_sha256=4326f1ce4144aa1998afdfbafe713f8ea4faa22b32567ff85691f6382359f123
+S2C 576 0x32 PreChunk cx=2 cz=2 load=false t=694 raw_sha256=2d17decc1eacf5c7ac308b3111cb5db2ce87579aa91ea061cafe13a35a04965f
+S2C 577 0x32 PreChunk cx=2 cz=3 load=false t=694 raw_sha256=21fd342a971252ed11cb61c93bd55e3273c342b3e56925e0eaa78d9be11db91e
+S2C 578 0x32 PreChunk cx=3 cz=-3 load=false t=694 raw_sha256=a473264e3c28af041a7271780f48d41571fb01877189683f89a1754708f09b9b
+S2C 579 0x32 PreChunk cx=3 cz=-2 load=false t=694 raw_sha256=4cc012b8364aa99195ef629bce67a965f1394dc24442c2de322dbd85c807dd87
+S2C 580 0x32 PreChunk cx=3 cz=-1 load=false t=694 raw_sha256=6fa826ad794c5fbf5f946da63d114bec168442174a6de95334dfc0588f0cac8a
+S2C 581 0x32 PreChunk cx=3 cz=0 load=false t=694 raw_sha256=6d65ff858ae7e952490dd4904bf0c5103abb8e6518037158b9471d1650bdb75c
+S2C 582 0x32 PreChunk cx=3 cz=1 load=false t=694 raw_sha256=4ec570c4b2f292949faef67858bac37f65242375c8cf917555a0c23e46a23991
+S2C 583 0x32 PreChunk cx=3 cz=2 load=false t=694 raw_sha256=810d01c425ecd4d4fd234ea5245a44e9b0c0ba0fd3332d8f13896cdb6f574a5a
+S2C 584 0x32 PreChunk cx=3 cz=3 load=false t=694 raw_sha256=bb3373d3ba06c1c7a777b606b1869d77ed4692403e73595c03b79c2e78e49749
+S2C 585 0x32 PreChunk cx=0 cz=0 load=true t=694 raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
+S2C 586 0x32 PreChunk cx=1 cz=0 load=true t=694 raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
+S2C 587 0x32 PreChunk cx=1 cz=1 load=true t=694 raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
+S2C 588 0x32 PreChunk cx=0 cz=1 load=true t=694 raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
+S2C 589 0x32 PreChunk cx=-1 cz=1 load=true t=694 raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
+S2C 590 0x32 PreChunk cx=-1 cz=0 load=true t=694 raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
+S2C 591 0x32 PreChunk cx=-1 cz=-1 load=true t=694 raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
+S2C 592 0x32 PreChunk cx=0 cz=-1 load=true t=694 raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
+S2C 593 0x32 PreChunk cx=1 cz=-1 load=true t=694 raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
+S2C 594 0x32 PreChunk cx=2 cz=-1 load=true t=694 raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
+S2C 595 0x32 PreChunk cx=2 cz=0 load=true t=694 raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
+S2C 596 0x32 PreChunk cx=2 cz=1 load=true t=694 raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
+S2C 597 0x32 PreChunk cx=2 cz=2 load=true t=694 raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
+S2C 598 0x32 PreChunk cx=1 cz=2 load=true t=694 raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
+S2C 599 0x32 PreChunk cx=0 cz=2 load=true t=694 raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
+S2C 600 0x32 PreChunk cx=-1 cz=2 load=true t=694 raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
+S2C 601 0x32 PreChunk cx=-2 cz=2 load=true t=694 raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
+S2C 602 0x32 PreChunk cx=-2 cz=1 load=true t=694 raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
+S2C 603 0x32 PreChunk cx=-2 cz=0 load=true t=694 raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
+S2C 604 0x32 PreChunk cx=-2 cz=-1 load=true t=694 raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
+S2C 605 0x32 PreChunk cx=-2 cz=-2 load=true t=694 raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
+S2C 606 0x32 PreChunk cx=-1 cz=-2 load=true t=694 raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
+S2C 607 0x32 PreChunk cx=0 cz=-2 load=true t=694 raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
+S2C 608 0x32 PreChunk cx=1 cz=-2 load=true t=694 raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
+S2C 609 0x32 PreChunk cx=2 cz=-2 load=true t=694 raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
+S2C 610 0x32 PreChunk cx=3 cz=-2 load=true t=694 raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
+S2C 611 0x32 PreChunk cx=3 cz=-1 load=true t=694 raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
+S2C 612 0x32 PreChunk cx=3 cz=0 load=true t=694 raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
+S2C 613 0x32 PreChunk cx=3 cz=1 load=true t=694 raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
+S2C 614 0x32 PreChunk cx=3 cz=2 load=true t=694 raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
+S2C 615 0x32 PreChunk cx=3 cz=3 load=true t=694 raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
+S2C 616 0x32 PreChunk cx=2 cz=3 load=true t=694 raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
+S2C 617 0x32 PreChunk cx=1 cz=3 load=true t=694 raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
+S2C 618 0x32 PreChunk cx=0 cz=3 load=true t=694 raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
+S2C 619 0x32 PreChunk cx=-1 cz=3 load=true t=694 raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
+S2C 620 0x32 PreChunk cx=-2 cz=3 load=true t=694 raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
+S2C 621 0x32 PreChunk cx=-3 cz=3 load=true t=694 raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
+S2C 622 0x32 PreChunk cx=-3 cz=2 load=true t=694 raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
+S2C 623 0x32 PreChunk cx=-3 cz=1 load=true t=694 raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
+S2C 624 0x32 PreChunk cx=-3 cz=0 load=true t=694 raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
+S2C 625 0x32 PreChunk cx=-3 cz=-1 load=true t=694 raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
+S2C 626 0x32 PreChunk cx=-3 cz=-2 load=true t=694 raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
+S2C 627 0x32 PreChunk cx=-3 cz=-3 load=true t=694 raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
+S2C 628 0x32 PreChunk cx=-2 cz=-3 load=true t=694 raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
+S2C 629 0x32 PreChunk cx=-1 cz=-3 load=true t=694 raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
+S2C 630 0x32 PreChunk cx=0 cz=-3 load=true t=694 raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
+S2C 631 0x32 PreChunk cx=1 cz=-3 load=true t=694 raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
+S2C 632 0x32 PreChunk cx=2 cz=-3 load=true t=694 raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
+S2C 633 0x32 PreChunk cx=3 cz=-3 load=true t=694 raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
+S2C 634 0x0D PlayerLookMove x=0.5 stance=66.12000000476837 y=64.5 z=1.0 yaw=90.0 pitch=0.0 onGround=false t=694 raw_sha256=3f363227cfae514d2b40c1ece9b013686d505ee5ccc2099441c7a2557f312d01
+S2C 635 0x04 UpdateTime time=6694 t=694 raw_sha256=da55741ccf333360e8eda4a175cac68f11439c8649925a88bc3275a69ab441d2
+S2C 636 0x68 WindowItems win=0 count=45 nonEmpty=[] t=694 raw_sha256=11916177dcc397f30620232881ad74ac0b30599e86873f6e563021b8f3963af9
+S2C 637 0x67 SetSlot win=-1 slot=-1 item=empty t=694 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+S2C 638 0xC8 Statistic stat=5242898 delta=1 t=694 raw_sha256=d033bed310bc86b88a0a4a2308e1f7ee6bef56fcb095b6b862ddcb7ab8f9b04d
+S2C 639 0x08 UpdateHealth health=20 food=20 sat=5.0 t=694 raw_sha256=3a54df1d3fe2a7d16f23f84788dfcb0d19e0f2e202299a5d75dcbea310e61cbb
+S2C 640 0x2B Experience bar=0.0 level=0 total=0 t=694 raw_sha256=eec855297bb026a7a3053234f2f1a71bffcd51a7d5e04a14eef5529a0b655f72
+S2C 641 0x00 KeepAlive id=1364458561 t=694 raw_sha256=c16e7236f33c25501e1f0884cc067e36558daa202226c48699d50e304041745f
+S2C 642 0x33 MapChunk cx=0 cz=0 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=146f04093890519c79d3cd04cd9264f012044e8514c86b4651997fb8a432a485 t=695 raw_sha256=0a4365e3bd85a072e2c69ece6abd1ba295fbaa05ff74c405e591d85ad3eec275
+S2C 643 0x33 MapChunk cx=-1 cz=0 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=a77b64573de259dff4484499902e38ec3a81680cf2765064ac61d67c7a6bb963 t=697 raw_sha256=23e5fe5cbdd85d68303e855b2463789f901c8db2f1f6f5a8580919688b77dcd9
+S2C 644 0x33 MapChunk cx=0 cz=-1 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=7850c160809eda936974bfcc01f3bbcddbadf5a4f9564cb99673364be8d004fa t=698 raw_sha256=21f568a07c59cb158d8ce2d2569f7812bd88da5dde2dd62e650c23637c2619dd
+S2C 645 0x33 MapChunk cx=-1 cz=-1 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=425ccba65998d333df74989b91f5f0e973b13ffa1670e1a5947426904cd58407 t=699 raw_sha256=5004fff7afa0ed320e2a74a1f1bc2006a7297723c64655d03e04eeab5054dc74
+S2C 646 0x04 UpdateTime time=6699 t=700 raw_sha256=e32e8c87b7ddb22409cfe4d42bcf217317edd464fbdf9eb28842ac666e6d81fa
+S2C 647 0x33 MapChunk cx=0 cz=1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=2f807571cd0bf59218f33b6db660d40dbc7991f65d5131c3cd07e72ccfa06378 t=700 raw_sha256=94bc7728ea195b25ea5548b21dbf974c5f5ca54b0906c1245caaa19115478fb8
+S2C 648 0x33 MapChunk cx=1 cz=0 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=351e9ca53462cbfde6b3534e0067239c5518e8915e5388b49f89448305945793 t=701 raw_sha256=7dc4190cec499f827f2432d099d7a63528bc6c472548463bacb92828498bca43
+S2C 649 0x33 MapChunk cx=-1 cz=1 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=300d30f9fd4b9d9ace6712134761acb06182ea355c51f486d25ea230cbcdd085 t=702 raw_sha256=a5f5c50a2b3c4ded1a9fb8b46d47a1984f07b60e281ff6e6e60d7ab080104260
+S2C 650 0x33 MapChunk cx=1 cz=-1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=b9f1f7cd35934f1b3376f2a1ddc8bb48c58cb44ee5309f5aaf2b0aba0469121c t=703 raw_sha256=488f49989cac46ef1a3194d36890b32be2923b4eae8d4a5f309a21a6e236c794
+S2C 651 0x33 MapChunk cx=-2 cz=0 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=f5ea6ac95acf940f4a1c6e383dfef755d01e6eb8a4564d760a574417d24810d5 t=704 raw_sha256=eb9f87bd9962ccbdb80455e87db0028a176962acd353bc8b169d7f9c03042430
+S2C 652 0x33 MapChunk cx=-2 cz=-1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=fee772670443083f42765e7a874fe090ba05f1b9362ca746f081db13d779e985 t=705 raw_sha256=2855a67e685bb467eb6ce2997bd06fd895d79ce00e7c9954074c60d83f7d8adb
+S2C 653 0x33 MapChunk cx=0 cz=-2 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=e3c96537a902633c80dc671cb3a67b4e51f72b72b1b7d17790c37b3303e2a3d4 t=706 raw_sha256=c255d5453ed5e8484718805aad8ebd809b138924640590761f2a33f86d9985eb
+S2C 654 0x33 MapChunk cx=-1 cz=-2 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=50e2964013fc263bada67c3843d7daf0369b6f28e449025a626e723fd7be1d17 t=707 raw_sha256=f8b027488b3fea92a0a9580bda2ec278a76f8c293c445b8addd107d775b99c59
+S2C 655 0x33 MapChunk cx=1 cz=1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=78af1e11fd918d7353c3307151ed6aa9faffe2289a6cd679285e0ee6b0662266 t=708 raw_sha256=93ebd4d9066a4ea90675865cb56b9661a46dbe58cb12a4e4ee1b9ee5eaff68d7
+S2C 656 0x33 MapChunk cx=-2 cz=1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=e8696d8dd149188ae7d6582a05c1b127c0bcf8399aa83bc243e4b1576b323856 t=709 raw_sha256=1d1a774a8f0a5b99e3e4a4c95d8a8019184290a57a2c8007ea8b25c5cf0bd7b3
+S2C 657 0x33 MapChunk cx=1 cz=-2 init=true pmask=0x00F7 amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=68ded988331ae8fe2a4872383023d466166d966cee4935a20769d8b78cf2d38c t=710 raw_sha256=ca479b0f58ef7c27118381ccd46e3b2829da374cc1d4d3c04523b2c6509f8824
+S2C 658 0x33 MapChunk cx=-2 cz=-2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=949cb672db3b303e39680ec657ab7993b96abb6c2abbc41f2e4fdb9b661207a1 t=711 raw_sha256=fd2f439218a5c3a76b622f873bc701044640e3cf5a5213d32e13364cd9cbc26d
+S2C 659 0x33 MapChunk cx=0 cz=2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=47952878016183db819bc98e0d8e4baace30e7e0b1a410b6bb2c7b4b813a8061 t=712 raw_sha256=39f846bdae1a75136b5721868f27615062cc77de8378ac7be6d4d6e8fd4a65d0
+S2C 660 0x33 MapChunk cx=-1 cz=2 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=30551924b523714bedb6ea54539b6479d29c24762fada3b8cbea6c8ab35705ff t=713 raw_sha256=6d0898781a05b789810133ef0fa8998ca1cad74c9e627e7f7e3ba78f56c94cf1
+S2C 661 0x33 MapChunk cx=2 cz=0 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=143738e5047cd082f036ea3a06bf079c4805d41859ef71d9a893b63d80e91941 t=714 raw_sha256=5f7f844a36f3c4ac334de38dc874ab66d6e21bab07c61bf6c9a55a5537bf5c7c
+S2C 662 0x00 KeepAlive id=-2085339552 t=715 raw_sha256=d120d015f8e2fb3b044d76e0a0d6dfd904860ba70ae5d29ace918acf7f87d1da
+S2C 663 0x33 MapChunk cx=2 cz=-1 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=98f7d5d25687ffb8ad68d8a3b938ac471dfe36f00921e7bfa5dda3877d9daafb t=715 raw_sha256=e6c395b4d579630f8729dd19adaf9dcc78dd073be72cd1bcf7709c4329c99233
+S2C 664 0x33 MapChunk cx=-3 cz=0 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=0ddaf8cc8d2def56c6c4584a6fa7f42831ab08d084a43bc23819cd993ea546b0 t=716 raw_sha256=c521b2b726bbaf975129ac1d9dd53a09ba41e1cebf56a491358a88633f45aed4
+S2C 665 0x33 MapChunk cx=-3 cz=-1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=2d40b7fb5286716f68857ba16db1f92d931832e288622a8ece5744732020895e t=717 raw_sha256=261231205a766a63016000ef0980130bbff685722b69d52160ffdfb62fbc9dff
+S2C 666 0x33 MapChunk cx=0 cz=-3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=4c713757ba5441eeb11597d23f8d133e403684e9877c192aecbfd0ade47368b9 t=718 raw_sha256=4d5972d8b3c7c84122bef56885f05b6ba5656176be92dcaf0c9c72e9e938c369
+S2C 667 0x33 MapChunk cx=-1 cz=-3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=a6107804cf28404f3b0dc795c26fcae07b98952b2b6ce964e6ee55670f611d42 t=719 raw_sha256=622fa4cf6b5f5f0686d60c61145b90eded4b9b9947539194c8549ec2b6b8230a
+S2C 668 0x04 UpdateTime time=6719 t=720 raw_sha256=54819a823b2d4004c4a94b21afe277342555afd69c07be6900291161308d6688
+S2C 669 0x33 MapChunk cx=1 cz=2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=0480e8e942e05ceab5eeb85d8765e3a67d705bc06333be815299ab73e3619b8e t=720 raw_sha256=87e5333625a44316b42b735e74cba2f04b6b7ec9ff5f5c155c8cb61e546616ea
+S2C 670 0x33 MapChunk cx=2 cz=1 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=755cd1d49f4040bb88d182276d80135225da32575204186fbc2c43467e854300 t=721 raw_sha256=72d432325fb60f1855fff1b3e243270e84d7a6861aa4d4e7cc86fdcdc16668f5
+S2C 671 0x33 MapChunk cx=-2 cz=2 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=c8d1bba5501eb0dbc6c67549eadd371feb7725ab997f30fa89c53223e1934c36 t=722 raw_sha256=ab1264341d8fbc206eac644beda8448f62579c0ddc96a8c6db88c5d194e309c6
+S2C 672 0x33 MapChunk cx=-3 cz=1 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=c49a74662945d0bb8a1181ca16e8e97e8f6889622fc7ea5407e586d7bfdf2a26 t=723 raw_sha256=ada8bf77ecf1013b13eabce90e96fc39c29011044a2fac897dc6c67dc32108e0
+S2C 673 0x33 MapChunk cx=2 cz=-2 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=cf6f1eda40fee479f0f045a53e70ad1bfda4c7eecf549e242c7e71d69de357b5 t=724 raw_sha256=4991bd666473af2bf885f513f946ef7e46090311a1ee1a7c40fd89d480962339
+S2C 674 0x33 MapChunk cx=1 cz=-3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=50fa809092d359975e9bf39cc5ee00d11d5a0fd2ce4a61105cecd3170d215e2f t=725 raw_sha256=c950416c3ecfd2cd10be7ebf5bfbde298a955b862a6fdcf3624e4d8c7e8bc49c
+S2C 675 0x33 MapChunk cx=-3 cz=-2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=dcc65e96b5e12137e8c25b83f4152aed78c82397def8748988feb22f929dbed9 t=726 raw_sha256=6861fbd20b7add172f5af14e670cee16721735532ebb888a82682ca6d4d4531c
+S2C 676 0x33 MapChunk cx=-2 cz=-3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=c883298d222469f274fa0c66c48782b44a4bc1c5fb659d8730ace7c3979d2ddb t=727 raw_sha256=1ec9deb14b6cf5cfe26be290425f753ee33e342bffa85b9f6b0ab9bc3b18f03d
+S2C 677 0x33 MapChunk cx=2 cz=2 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=c66d8b241e3735edb99897fbdcbca9b53c637831ff679050fba9c70e98c2eb71 t=728 raw_sha256=0c64719c91f376298994464842acd218b8e95df775147dcd9c3a31834ba51a9f
+S2C 678 0x33 MapChunk cx=0 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=39b1bf25998a6a2516c06b1cdf82d4963fb3df99928b3ab2e6a2d6901e02b790 t=729 raw_sha256=51ead35c64b06351b3ae25c5c6059f527bc04665bdc4506e3ffad5359b7a5674
+S2C 679 0x33 MapChunk cx=-1 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=705977e22faaa94b41635700866430cec78f5ebe6df3f17d203f780af82a59cc t=730 raw_sha256=854b5985e37d080c7821cf12f83496cfb0bf70eb0598b867075fa1a2d9381c54
+S2C 680 0x33 MapChunk cx=3 cz=0 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=ba095c75e940e28d8fc6c97edff9af02e414d220c74cb7e5f6f51fe4144096c3 t=731 raw_sha256=da7f3a3f25556c7069d2167fbe58994e4c1362db4a77c483ec284d25ec34c139
+S2C 681 0x33 MapChunk cx=3 cz=-1 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=7388ae13357136d483a51d51352777c99575d45c7254ffbbb4e53af181f75663 t=732 raw_sha256=c7100fe7ecc194223971385313933b61209cf315d1db695e97937af62afad97e
+S2C 682 0x33 MapChunk cx=-3 cz=2 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=851bf9573c8fed778a0c37ede761f2970f3be4159e6d4e11dcfcec6f9fd4fc03 t=733 raw_sha256=484664813ee7de72a07f88a6f01918b274b6da0cedfa1e9753464e4c93869c16
+S2C 683 0x33 MapChunk cx=2 cz=-3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=743ac731b51e63606528b8ec9c82a45509d14aadf164c742a8d70c429356a835 t=734 raw_sha256=3820dbb023a928b404f635b104c734899bf9db885c9ef703f3d2bcb6a6c33aa3
+S2C 684 0x33 MapChunk cx=-3 cz=-3 init=true pmask=0x00F3 amask=0x0000 unused=0 decomp_len=61696 decomp_sha256=b028a4f1c5e61bdbcd7cc6d379b422579053e4f871e111f4663318cdabb8baab t=735 raw_sha256=1b72e20b91ed673adcbebb20163fea2c5df05aead295a09d848cc338ed27a14d
+S2C 685 0x00 KeepAlive id=834483795 t=736 raw_sha256=b6abc21e98335da60d774fae224d709f5db3898590c1bde68c151bcf072e0463
+S2C 686 0x33 MapChunk cx=1 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=849d1b3d74586b2777c02104f9e54f2609526a29a061f8a3a48039b7bbb7b331 t=736 raw_sha256=030e9f0862c3bcad66aea59e581438f822c7a336adf583fe97d443212e7f99e2
+S2C 687 0x33 MapChunk cx=3 cz=1 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=e3db5e8f8aac1e587bf64a854002fcdf3b183a27f6babd8122d260846d488a3b t=737 raw_sha256=4776951a99ea27a0e748e0223634fb523259f68e1014b0ddbd4f3c46a3183ae2
+S2C 688 0x33 MapChunk cx=-2 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=df87ed6eaa63875dafd435b7420baa587599b680f6578c89e20b739c11230ef3 t=738 raw_sha256=8ceb1698a5cf964c40851db952d336647ed15ff0fdfc0f3dc2f3e626e9c0cd35
+S2C 689 0x33 MapChunk cx=3 cz=-2 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=d070acb08c6b24529a8b7745d721263219768394495091aaf5dab11d7647e801 t=739 raw_sha256=e01a48d80befb0e365bb1ac0206be0dac3f87ec34857678fb85817ae7db6ff26
+S2C 690 0x04 UpdateTime time=6739 t=740 raw_sha256=acf2944ddc3484b1aab75fdc20cde07dc10d8b719cb2600ebfe549a5d307e045
+S2C 691 0x33 MapChunk cx=2 cz=3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=95773b4318806a11d16306a9b1aa94c7d482393f6cdb05735504a1816b0a2cf3 t=740 raw_sha256=94e842398e748fb5b64608ddbf93a17eecd6cf7e7f7003bb4b45a29a5da5dbc3
+S2C 692 0x33 MapChunk cx=3 cz=2 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=b53a35c93b470e26c9311fd567417299b59eacd5a66dd95205d4dfb820a871bc t=741 raw_sha256=dbce2f183052b46b3400af1f512f359591ab2af08177cef4e29c85ed9dee3470
+S2C 693 0x33 MapChunk cx=-3 cz=3 init=true pmask=0x00FB amask=0x0000 unused=0 decomp_len=71936 decomp_sha256=3d4ba855f014c3fc2b883a89641f264bfd9df53cc8dc7bdb2c2b89707899fab9 t=742 raw_sha256=d02db4f38aab9af3c5b4b73292571f4999d76bd5113d47e890ad83f6945826f0
+S2C 694 0x33 MapChunk cx=3 cz=-3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=8698ddf9adf414d508e9abbb0d578a10e531ca1fa24f3a090fde4ddd362d5fe7 t=743 raw_sha256=f5cd07e0a88e531e52fc09ad91972f5474500d734737937ee1810bbfd3b9f981
+S2C 695 0x33 MapChunk cx=3 cz=3 init=true pmask=0x00FF amask=0x0000 unused=0 decomp_len=82176 decomp_sha256=60bdd1d6acbde140988ef79370c0769d9e18cc3104ee70ab2ec23f0c16756788 t=744 raw_sha256=78c70ab85a6de9b08e6177194bb914f9edb3c487cdfd2748bf9f0106337c0647
+end 1284

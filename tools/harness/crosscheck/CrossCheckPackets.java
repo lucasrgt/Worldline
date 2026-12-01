@@ -179,8 +179,12 @@ final class CrossCheckPackets {
                 }
                 String stream = m.group(1);
                 int tick = Integer.parseInt(m.group(2));
-                Integer prev = lastTick.put(stream, tick);
-                if (prev != null && tick < prev) {
+                // N6 in --multi coalesces peer movement and holds its head rotation: those lines
+                // keep their own ticks but not the wire position
+                boolean coalesced = line.contains("normalized(peer-move)")
+                        || line.contains("0x23 EntityHeadRotation");
+                Integer prev = coalesced ? lastTick.get(stream) : lastTick.put(stream, tick);
+                if (!coalesced && prev != null && tick < prev) {
                     issues.add("WR-24: " + rel + " " + stream + " goes back from t=" + prev + " to t=" + tick);
                 }
                 if (line.contains("time=NORM")) {
