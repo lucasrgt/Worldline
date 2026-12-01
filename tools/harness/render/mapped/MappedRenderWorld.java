@@ -1,6 +1,7 @@
 import java.nio.file.Path;
 import java.util.Arrays;
 import net.minecraft.src.Chunk;
+import net.minecraft.src.ChunkProviderLoadOrGenerate;
 import net.minecraft.src.SaveHandler;
 import net.minecraft.src.TileEntityMobSpawner;
 import net.minecraft.src.TileEntitySign;
@@ -21,6 +22,10 @@ final class MappedRenderWorld {
     world.difficultySetting = 2;
     world.setAllowedMobSpawns(false, false);
     world.getWorldInfo().setSpawn(0, 64, 0);
+    if (world.getIChunkProvider() instanceof ChunkProviderLoadOrGenerate loader) {
+      // changeWorld:1304-1309 centres it on the player
+      loader.setCurrentChunkOver((int) scene.camX >> 4, (int) scene.camZ >> 4);
+    }
     int centerCx = (int) Math.floor(scene.camX) >> 4;
     int centerCz = (int) Math.floor(scene.camZ) >> 4;
     int halo = scene.preload + 1;

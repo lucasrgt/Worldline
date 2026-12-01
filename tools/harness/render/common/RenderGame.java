@@ -32,6 +32,9 @@ public interface RenderGame {
 
   void openScreen(RenderScene scene) throws Exception;
 
+  /** The settle ticks before the scene's probes act (RenderRunLoop); no-op without a world. */
+  void settle(RenderScene scene) throws Exception;
+
   void renderFrame(RenderScene scene) throws Exception;
 
   void prepareRender(RenderScene scene) throws Exception;

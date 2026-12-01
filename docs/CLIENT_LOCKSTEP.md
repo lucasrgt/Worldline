@@ -221,8 +221,8 @@ One driver iteration is one `Minecraft.run` frame with exactly one tick (steps 1
 sites, and every vanilla method a client lockstep boundary overrides. Each row says, for the
 client lockstep and for the render oracle twin, whether the call is `replayed` (called from the
 driver or twin sources), `replayed(via CALL)` (reached inside another replayed call),
-`skipped(reason)` or `reimplemented(PATH: proof)`. Render-only calls the render twin does not
-replay yet are `skipped(pending render fix)`.
+`skipped(reason)` or `reimplemented(PATH: proof)`. The render twin's frame and tick are described
+in [the render oracle](RENDER_ORACLE.md#run-loop).
 
 `tools/harness/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`). With
 the official JAR and the RetroMCP mappings present it fails when a vanilla call site is missing

@@ -45,6 +45,7 @@ public final class RenderDriver {
         probe.applyLine(line);
       }
       game.openScreen(scene);
+      game.settle(scene);
       for (String line : scene.probes) {
         probe.applyLine(line);
       }

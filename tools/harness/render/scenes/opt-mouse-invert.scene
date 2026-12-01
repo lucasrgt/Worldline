@@ -11,7 +11,7 @@ gui-scale 2
 time 3000
 weather clear
 partial-ticks 0.0
-ticks 40
+ticks 200
 screen none
 hide-gui 0
 health 13

@@ -1,0 +1,33 @@
+render-scene 1
+name noise-precision-x10000
+world flat
+seed 17320110707
+preload 3
+camera 10000.5 64.0 0.5 0.0 14.0
+graphics fancy
+render-distance 3
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Render noise: the same flat build at x=10000. Positions are doubles but the renderer works in
+# floats, so vertex and texel jitter grows with the distance from the origin. Biome tints (grass,
+# leaves, sky) change with x, so the view holds only untinted blocks and Tiny render distance,
+# whose fog and clear colour do not mix in the biome sky colour: noise-precision-x0, -x10000 and
+# -x100000 differ only in x.
+fill 9966 63 -12 10034 63 40 1 0
+fill 10000 64 4 10002 66 6 4 0
+fill 9997 64 5 9997 65 5 20 0
+fill 9998 64 8 10002 64 8 85 0
+fill 10003 64 4 10003 64 6 45 0
+block 10000 67 5 44 0
+block 10001 67 5 53 2
+block 9999 64 3 67 0
+block 9997 66 5 20 0
+block 10001 64 2 85 0

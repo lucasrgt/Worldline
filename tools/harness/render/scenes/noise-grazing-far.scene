@@ -1,0 +1,20 @@
+render-scene 1
+name noise-grazing-far
+world overworld
+seed 17320110707
+preload 8
+camera -64.5 ~0.0 128.5 -140.0 2.0
+graphics fancy
+render-distance 0
+gui-scale 2
+time 1500
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Render noise: far natural terrain at a grazing angle. Beta 1.7.3 has no mipmaps, so distant
+# terrain texels alias into moire and shimmer; a reimplementation that filters them looks wrong.

@@ -1,0 +1,28 @@
+render-scene 1
+name noise-block-edges-sky
+world flat
+seed 17320110707
+preload 3
+camera 0.3 64.0 0.3 -35.0 -32.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 1500
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Render noise: outer block edges and corners close up against a bright sky. Pixels on the shared
+# edges of adjacent faces (T-junction sparkles) let the sky through in vanilla rasterization.
+fill 0 64 2 3 64 5 1 0
+fill 0 65 2 2 65 4 4 0
+fill 0 66 2 1 66 3 1 0
+block 0 67 2 4 0
+block 2 66 4 3 0
+block 3 65 5 5 0
+block -1 66 2 1 0
+block 1 67 3 45 0

@@ -51,7 +51,7 @@ public final class RenderScene {
   public long time = 1000L;
   public String weather = "clear";
   public float partialTicks = 0.0F;
-  public int warmupTicks = 40;
+  public int warmupTicks = 200;
   public String screen = "none";
   public boolean hideGui = false;
   public int health = 20;
