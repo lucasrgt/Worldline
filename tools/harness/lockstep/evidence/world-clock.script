@@ -1,0 +1,180 @@
+lockstep-script 2
+# Long-duration world clock (32,000 ticks): full natural 24,000-tick day/night cycle,
+# natural clear -> rain+thunder -> clear weather cycle (starts clear with rain/thunder
+# timers counting down at ticks 2000 and 2500, completing natural storm start and end),
+# two all-players-sleeping night skips (standard time and >6.44e9 long time), and /time
+# set/add jumps across Integer.MAX_VALUE (2147483647), >2^32 long values, negative
+# rollover, and ConsoleCommandHandler Integer.parseInt overflow rejection.
+seed 17320110707
+rand-seed 17320159783
+dist-seed 17320112002
+math-seed 17320112003
+entity-seed 17320112004
+container-seed 17320112005
+nether-rand-seed 17320112011
+nether-dist-seed 17320112012
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -31 64 -53
+rain 2000 0
+thunder 2500 0
+ticks 32000
+digest-every 2000
+observe-every 100
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 5 pitem 0 0 0 0 355 1 0
+@ 7 pitem 0 0 0 0 355 1 0
+@ 8 chat 0 /tp bob alice
+@ 10 pset 0 -2 -1 -2 1 0
+@ 10 pset 0 -2 0 -2 1 0
+@ 10 pset 0 -2 1 -2 1 0
+@ 10 pset 0 -2 2 -2 1 0
+@ 10 pset 0 -2 3 -2 1 0
+@ 10 pset 0 -2 -1 -1 1 0
+@ 10 pset 0 -2 0 -1 1 0
+@ 10 pset 0 -2 1 -1 1 0
+@ 10 pset 0 -2 2 -1 1 0
+@ 10 pset 0 -2 3 -1 1 0
+@ 10 pset 0 -2 -1 0 1 0
+@ 10 pset 0 -2 0 0 1 0
+@ 10 pset 0 -2 1 0 1 0
+@ 10 pset 0 -2 2 0 1 0
+@ 10 pset 0 -2 3 0 1 0
+@ 10 pset 0 -2 -1 1 1 0
+@ 10 pset 0 -2 0 1 1 0
+@ 10 pset 0 -2 1 1 1 0
+@ 10 pset 0 -2 2 1 1 0
+@ 10 pset 0 -2 3 1 1 0
+@ 10 pset 0 -2 -1 2 1 0
+@ 10 pset 0 -2 0 2 1 0
+@ 10 pset 0 -2 1 2 1 0
+@ 10 pset 0 -2 2 2 1 0
+@ 10 pset 0 -2 3 2 1 0
+@ 10 pset 0 -1 -1 -2 1 0
+@ 10 pset 0 -1 0 -2 1 0
+@ 10 pset 0 -1 1 -2 1 0
+@ 10 pset 0 -1 2 -2 1 0
+@ 10 pset 0 -1 3 -2 1 0
+@ 10 pset 0 -1 -1 -1 1 0
+@ 10 pset 0 -1 0 -1 0 0
+@ 10 pset 0 -1 1 -1 0 0
+@ 10 pset 0 -1 2 -1 0 0
+@ 10 pset 0 -1 3 -1 1 0
+@ 10 pset 0 -1 -1 0 1 0
+@ 10 pset 0 -1 0 0 0 0
+@ 10 pset 0 -1 1 0 0 0
+@ 10 pset 0 -1 2 0 0 0
+@ 10 pset 0 -1 3 0 1 0
+@ 10 pset 0 -1 -1 1 1 0
+@ 10 pset 0 -1 0 1 0 0
+@ 10 pset 0 -1 1 1 0 0
+@ 10 pset 0 -1 2 1 0 0
+@ 10 pset 0 -1 3 1 1 0
+@ 10 pset 0 -1 -1 2 1 0
+@ 10 pset 0 -1 0 2 1 0
+@ 10 pset 0 -1 1 2 1 0
+@ 10 pset 0 -1 2 2 1 0
+@ 10 pset 0 -1 3 2 1 0
+@ 10 pset 0 0 -1 -2 1 0
+@ 10 pset 0 0 0 -2 1 0
+@ 10 pset 0 0 1 -2 1 0
+@ 10 pset 0 0 2 -2 1 0
+@ 10 pset 0 0 3 -2 1 0
+@ 10 pset 0 0 -1 -1 1 0
+@ 10 pset 0 0 0 -1 0 0
+@ 10 pset 0 0 1 -1 0 0
+@ 10 pset 0 0 2 -1 0 0
+@ 10 pset 0 0 3 -1 1 0
+@ 10 pset 0 0 -1 0 1 0
+@ 10 pset 0 0 0 0 0 0
+@ 10 pset 0 0 1 0 0 0
+@ 10 pset 0 0 2 0 0 0
+@ 10 pset 0 0 3 0 1 0
+@ 10 pset 0 0 -1 1 1 0
+@ 10 pset 0 0 0 1 0 0
+@ 10 pset 0 0 1 1 0 0
+@ 10 pset 0 0 2 1 0 0
+@ 10 pset 0 0 3 1 1 0
+@ 10 pset 0 0 -1 2 1 0
+@ 10 pset 0 0 0 2 1 0
+@ 10 pset 0 0 1 2 1 0
+@ 10 pset 0 0 2 2 1 0
+@ 10 pset 0 0 3 2 1 0
+@ 10 pset 0 1 -1 -2 1 0
+@ 10 pset 0 1 0 -2 1 0
+@ 10 pset 0 1 1 -2 1 0
+@ 10 pset 0 1 2 -2 1 0
+@ 10 pset 0 1 3 -2 1 0
+@ 10 pset 0 1 -1 -1 1 0
+@ 10 pset 0 1 0 -1 0 0
+@ 10 pset 0 1 1 -1 0 0
+@ 10 pset 0 1 2 -1 0 0
+@ 10 pset 0 1 3 -1 1 0
+@ 10 pset 0 1 -1 0 1 0
+@ 10 pset 0 1 0 0 0 0
+@ 10 pset 0 1 1 0 0 0
+@ 10 pset 0 1 2 0 0 0
+@ 10 pset 0 1 3 0 1 0
+@ 10 pset 0 1 -1 1 1 0
+@ 10 pset 0 1 0 1 0 0
+@ 10 pset 0 1 1 1 0 0
+@ 10 pset 0 1 2 1 0 0
+@ 10 pset 0 1 3 1 1 0
+@ 10 pset 0 1 -1 2 1 0
+@ 10 pset 0 1 0 2 1 0
+@ 10 pset 0 1 1 2 1 0
+@ 10 pset 0 1 2 2 1 0
+@ 10 pset 0 1 3 2 1 0
+@ 10 pset 0 2 -1 -2 1 0
+@ 10 pset 0 2 0 -2 1 0
+@ 10 pset 0 2 1 -2 1 0
+@ 10 pset 0 2 2 -2 1 0
+@ 10 pset 0 2 3 -2 1 0
+@ 10 pset 0 2 -1 -1 1 0
+@ 10 pset 0 2 0 -1 1 0
+@ 10 pset 0 2 1 -1 1 0
+@ 10 pset 0 2 2 -1 1 0
+@ 10 pset 0 2 3 -1 1 0
+@ 10 pset 0 2 -1 0 1 0
+@ 10 pset 0 2 0 0 1 0
+@ 10 pset 0 2 1 0 1 0
+@ 10 pset 0 2 2 0 1 0
+@ 10 pset 0 2 3 0 1 0
+@ 10 pset 0 2 -1 1 1 0
+@ 10 pset 0 2 0 1 1 0
+@ 10 pset 0 2 1 1 1 0
+@ 10 pset 0 2 2 1 1 0
+@ 10 pset 0 2 3 1 1 0
+@ 10 pset 0 2 -1 2 1 0
+@ 10 pset 0 2 0 2 1 0
+@ 10 pset 0 2 1 2 1 0
+@ 10 pset 0 2 2 2 1 0
+@ 10 pset 0 2 3 2 1 0
+@ 11 pset 0 -1 0 1 50 5
+@ 11 pset 0 1 0 1 50 5
+@ 25 slot 0 0
+@ 25 look 0 0 40 1
+@ 26 place 0 -1 -1 -1 1
+@ 27 slot 0 1
+@ 27 look 0 0 40 1
+@ 28 place 0 1 -1 -1 1
+@ 28000 chat 0 /time set 14000
+@ 28005 place 0 -1 0 0 1
+@ 28005 place 1 1 0 0 1
+@ 28598 pset 0 0 4 0 76 5
+@ 28598 pset 0 1 4 0 93 13
+@ 28600 chat 0 /time set 2147483600
+@ 28800 chat 0 /time set 2147483648
+@ 28850 chat 0 /time set 9223372036854775807
+@ 28900 chat 0 /time bad 100
+@ 29000 chat 0 /time add 2147483647
+@ 29200 chat 0 /time add 2147483647
+@ 29300 chat 0 /time add 2600
+@ 29310 place 0 -1 0 0 1
+@ 29310 place 1 1 0 0 1
+@ 29600 chat 0 /time set -50
+@ 29800 chat 0 /time set 2147483647
