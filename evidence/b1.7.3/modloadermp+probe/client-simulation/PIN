@@ -1,0 +1,45 @@
+schema=3
+game=b1.7.3
+domain=client-simulation
+variant=modloadermp+probe
+claim=native-era
+official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
+official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+# The overlays and probe use official obfuscated names, so the mapped twin cannot load them;
+# each case runs twice on the official twin and both traces must be byte-identical.
+mapped.twin=none
+twins=official,official
+jdk=temurin-21.0.13+9
+loader.launch=jar-mod
+loader.hooks=modloadermp
+loader.1=modloader-b1.7.3@78bc1107a2ae78334d1086c7f372601c141b53345f23ce73931ef318df5cf83e
+loader.2=modloadermp-client-b1.7.3@69dc20ce6cb578e0101471ea9a4e270a45f7f771cc46fcbab993bef7e9da4e23
+mod.1=worldline-probe-modloader-client@41a718f5427d77bdddf87647b7ac35780da096708be05f352ac3bf63719b0010
+mod.config.dir=mods/probes/modloader/config
+mod.config.sha256=a2e7a2e5b2f825f757018e41a698f4cff63465189030b89543296c16d07bf64c
+build.reproducible=mods/probes/modloader/BuildModLoaderProbe.java --side client --verify-reproducible
+inputs=version-2 probe script in this directory
+# Hazards in the overlay classes (ClientstepHazards), each with why it cannot change a trace.
+hazard.1=ModLoader#OnTick(Lnet/minecraft/client/Minecraft;)V hash-iteration:java/util/Map.entrySet
+hazard.1.reason=inGameHooks and inGUIHooks are keyed by BaseMod (identity hash); deterministic with at most one hooked mod, which every variant here has
+hazard.2=ModLoader#OnTick(Lnet/minecraft/client/Minecraft;)V hash-iteration:java/util/Set.iterator
+hazard.2.reason=inGameHooks and inGUIHooks are keyed by BaseMod (identity hash); deterministic with at most one hooked mod, which every variant here has
+hazard.3=ModLoader#RegisterAllKeys([Lqb;)[Lqb; hash-iteration:java/util/Map.keySet
+hazard.3.reason=keyList is keyed by BaseMod; holds at most one mod in probe runs
+hazard.4=ModLoader#RegisterAllKeys([Lqb;)[Lqb; hash-iteration:java/util/Map.values
+hazard.4.reason=keyList is keyed by BaseMod; holds at most one mod in probe runs
+hazard.5=ModLoader#RegisterAllTextureOverrides(Lji;)V hash-iteration:java/util/Map.entrySet
+hazard.5.reason=overrides maps texture path integers to override maps; empty when no texture overrides are registered and texture uploads are no-ops
+hazard.6=ModLoader#RegisterAllTextureOverrides(Lji;)V hash-iteration:java/util/Set.iterator
+hazard.6.reason=overrides maps texture path integers to override maps; empty when no texture overrides are registered and texture uploads are no-ops
+hazard.7=ModLoader#initStats()V hash-iteration:java/util/HashSet.iterator
+hazard.7.reason=registers StatList entries for mod blocks and items by Integer id; only adds deterministic probe ids
+hazard.8=ModLoader#initStats()V hash-iteration:java/util/Map.values
+hazard.8.reason=registers StatList entries for mod blocks and items by Integer id; only adds deterministic probe ids
+hazard.9=ok#a()Z hash-iteration:java/util/Set.iterator
+hazard.9.reason=ChunkProvider.unload100OldestChunks, as in the official class: droppedChunksSet holds Integer chunk hashes
+hazard.10=th#<init>()V hash-iteration:java/util/Map.values
+hazard.10.reason=RenderManager constructor, as in the official class: sets the renderManager back-reference on each registered Render instance
+evidence.sha256=1da1254bb881c85df38630af36a6e78340526b6d4d18dddac40f6772238a950d
+divergence=0
+qualified.commit=55dc39685
