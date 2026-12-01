@@ -214,6 +214,15 @@ With `anchor client` the anchor is an op client named `anchor`, connected before
 in through the same path; the world inputs `use`, `ignite` and `break` act through its
 `EntityPlayerMP` and `ItemInWorldManager` (they return 0 until it is logged in).
 
+On the Beta 1.7.3 writer schedule a client sees the answer to what it did in tick T at the end of
+tick T + 1, and a login (two round trips) ends at the end of tick 4. The Beta 1.7.3 scripts with
+clients leave that slack: after every tick with a client input (or `use`, `ignite`, `break`) the
+next input comes at least one tick later, two after a login, and two more at the start when the
+anchor logs in before tick 1 (`LockstepRetime`, which the `world-`, `suite-` and `modgen-`
+generators apply to every Beta 1.7.3 script they write). Ticks without such inputs keep their
+spacing, so world-only sequences such as the piston window keep their timing. The 1.2.5 writer
+sends within the tick, so 1.2.5 scripts need no slack.
+
 ### Script format (`lockstep-script 2`)
 
 Additional header keys: `nether-rand-seed`, `nether-dist-seed` (required), `nether 0|1`, `pvp 0|1`

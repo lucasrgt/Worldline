@@ -59,8 +59,9 @@ public final class LockstepGenerator {
     extra125 = mc125 ? new Generated125(plan) : null;
   }
 
+  /** A Beta 1.7.3 script, with the slack its clients need on the b1.7.3 writer schedule (LockstepRetime). */
   public static String generate(long seed, int ticks) {
-    return new LockstepGenerator(seed, ticks, false).script(seed);
+    return LockstepRetime.writerLatency(new LockstepGenerator(seed, ticks, false).script(seed));
   }
 
   public static String generate(long seed, int ticks, String game) {
