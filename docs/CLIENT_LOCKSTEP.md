@@ -92,6 +92,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepRandom.java`, `ClientstepClock.java` | Seeded generators and the virtual clock |
 | `headless/org/lwjgl/**` | Worldline's LWJGL stand-ins (no natives, no window) |
 | `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
+| `quality/run-loop-census.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop census and its gate check (Run loop) |
 
 ## Headless
 
@@ -210,6 +211,42 @@ ticks are 0, the vanilla `Timer` remainder when frames are exactly 50 ms apart.
 
 On a 1500-tick walk across a generated world the renderer rebuilt 1514 renderers, and the two
 modes loaded 455 and 445 chunks.
+
+## Run loop
+
+One driver iteration is one `Minecraft.run` frame with exactly one tick (steps 1 to 6 of Tick).
+`quality/run-loop-census.tsv` is the census of that loop: every call and field write of
+`Minecraft.run`, `Minecraft.runTick`, `EntityRenderer.updateCameraAndRender` and
+`EntityRenderer.renderWorld`, read from the official JAR in RetroMCP names with its number of call
+sites, and every vanilla method a client lockstep boundary overrides. Each row says, for the
+client lockstep and for the render oracle twin, whether the call is `replayed` (called from the
+driver or twin sources), `replayed(via CALL)` (reached inside another replayed call),
+`skipped(reason)` or `reimplemented(PATH: proof)`. Render-only calls the render twin does not
+replay yet are `skipped(pending render fix)`.
+
+`tools/harness/RunLoopCensusCheck.java` runs in the default gate (step `run-loop-census`). With
+the official JAR and the RetroMCP mappings present it fails when a vanilla call site is missing
+from the census, when a site count changed, or when a row names a call the JAR does not make.
+It always fails when a boundary override is not listed, when a `replayed` call is never made in
+the driver or twin sources (a `replayed` boundary row must call the vanilla body through
+`super`), when a `replayed(via ...)` row hangs off a call that is not replayed, or when a proof
+file or heading is missing. Alone, after a gate run:
+`java -cp .worldline/gate/classes RunLoopCensusCheck --strict`.
+
+What the client lockstep skips, by census row:
+
+- the crash and shutdown handlers (a failure ends the run) and the applet check;
+- the window paths: close request, inactive window (`Display.isActive` is always true),
+  fullscreen, canvas resize; the F7 key, which only moves `Display.update` within the frame;
+- the once-a-second F3 text (`Minecraft.debug`) and its reset of `WorldRenderer.chunksUpdated`:
+  `renders=` is the counter without that reset, an observation only;
+- the F3 frame-time chart (`displayDebugInfo`, `prevFrameTime`), drawing only;
+- `checkGLError`, `Thread.yield` and the `GL_TEXTURE_2D` enable before the frame.
+
+Reimplemented: `startGame` (`ClientstepBoot`, see Headless), `Timer.updateTimer` (one tick per
+frame at partial tick 0, the `Timer` result for 50 ms frames), the clock calls (the virtual clock)
+and, among the boundary overrides, the music countdown (Music countdown, below) and the stats
+syncher (`ClientstepStatsFile`).
 
 ## Script format (`client-script 1`)
 
