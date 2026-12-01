@@ -194,7 +194,7 @@ sound:mob.zombiepig.zpig	sound	net/minecraft/src/EntityPigZombie#getLivingSound	
 sound:mob.zombiepig.zpigangry	sound	net/minecraft/src/EntityPigZombie#onUpdate	client-simulation	COVERED	tools/harness/clientstep/evidence/perc-mobs.script
 sound:mob.zombiepig.zpigdeath	sound	net/minecraft/src/EntityPigZombie#getDeathSound	client-simulation	COVERED	tools/harness/clientstep/evidence/perc-mobs.script
 sound:mob.zombiepig.zpighurt	sound	net/minecraft/src/EntityPigZombie#getHurtSound	client-simulation	COVERED	tools/harness/clientstep/evidence/perc-mobs.script
-sound:music.background	sound	net/minecraft/src/SoundManager#playRandomMusicIfReady	client-simulation	PARTIAL	tools/harness/clientstep/evidence/perc-music-items.script
+sound:music.background	sound	net/minecraft/src/SoundManager#playRandomMusicIfReady	client-simulation	COVERED	tools/harness/clientstep/evidence/perc-music-items.script;tools/harness/clientstep/evidence/window/music-f3.script
 sound:note.bassattack	sound	net/minecraft/src/BlockNote#playBlock	protocol	COVERED	smokes/m313-note-instruments;tools/harness/clientstep/evidence/perc-music-items.script
 sound:note.bd	sound	net/minecraft/src/BlockNote#playBlock	protocol	COVERED	smokes/m313-note-instruments;tools/harness/clientstep/evidence/perc-music-items.script
 sound:note.harp	sound	net/minecraft/src/BlockNote#playBlock	protocol	COVERED	smokes/m355-note-rest-instruments;smokes/m645-note-pitch-ladder;tools/harness/clientstep/evidence/perc-music-items.script
@@ -310,7 +310,7 @@ file:map-data-dat	client-file	net/minecraft/src/MapStorage[idcounts]	saves	PARTI
 file:options.txt	client-file	net/minecraft/src/GameSettings[options.txt]	client-simulation	COVERED	tools/harness/render/evidence/flow-options-general.evidence;tools/harness/render/evidence/flow-options-video.evidence;tools/harness/render/evidence/flow-options-controls.evidence;tools/harness/render/evidence/client-options.evidence;tools/harness/render/evidence/client-options.txt
 file:players-dir	client-file	net/minecraft/src/SaveHandler[players]	saves	PARTIAL	tools/harness/saves/evidence/schemas/player.dat.schema;tools/harness/saves/evidence/scripted-world.digest
 file:region-mcr	client-file	net/minecraft/src/RegionFileCache[.mcr]	saves	PARTIAL	tools/harness/saves/evidence/schemas/chunk.schema;tools/harness/saves/evidence/autosave-unload-reload.digest
-file:resources-dir	client-file	net/minecraft/src/ThreadDownloadResources[resources/]	client-simulation	PARTIAL	tools/harness/render/evidence/file-resources.evidence
+file:resources-dir	client-file	net/minecraft/src/ThreadDownloadResources[resources/]	client-simulation	PARTIAL	tools/harness/render/evidence/file-resources.evidence;tools/harness/clientstep/evidence/window/sound-variants.script
 file:saves-dir	client-file	net/minecraft/client/Minecraft[saves]	saves	COVERED	tools/harness/render/evidence/flow-world-rename.evidence;tools/harness/render/evidence/flow-world-delete.evidence;tools/harness/render/evidence/flow-world-create-play.evidence;tools/harness/render/evidence/flow-world-play.evidence
 file:screenshots-dir	client-file	net/minecraft/src/ScreenShotHelper[screenshots]	client-simulation	COVERED	tools/harness/render/evidence/file-screenshot.evidence
 file:session.lock	client-file	net/minecraft/src/SaveHandler[session.lock]	saves	PARTIAL	tools/harness/saves/evidence/fresh-world.digest

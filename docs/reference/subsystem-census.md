@@ -66,7 +66,7 @@ java -Xmx1g -cp .worldline/gate/classes SubsystemCensus --dump
 ## Coverage summary
 
 Snapshot verified against official Beta 1.7.3 client and server JARs: **391 items total**
-(**346 COVERED**, **41 PARTIAL**, **4 UNCOVERED**).
+(**347 COVERED**, **40 PARTIAL**, **4 UNCOVERED**).
 
 | Kind | Total | COVERED | PARTIAL | UNCOVERED | Primary evidence today |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -74,13 +74,13 @@ Snapshot verified against official Beta 1.7.3 client and server JARs: **391 item
 | `game-setting` | 29 | 26 | 3 | 0 | `flow-options-*` cycles and `options.txt`, `opt-*` frames, `client-options.evidence`, `clientstep/evidence/settings-keys.script` |
 | `renderer` | 65 | 53 | 11 | 1 | `render/evidence/*.evidence`, `b173-native-{entity,special-world,tile-entity}-render-cycle`, `m703` |
 | `particle` | 31 | 27 | 4 | 0 | `client-trace 4` `x` lines in `clientstep/evidence/perc-*.script`; `footstep`/`snowshovel` only through the `particle` op |
-| `sound` | 72 | 71 | 1 | 0 | `client-trace 4` `s` and `n` lines in `clientstep/evidence/perc-*.script`, plus the server wire smokes; `music.background` is the mirrored timer |
+| `sound` | 72 | 72 | 0 | 0 | `client-trace 4` `s` and `n` lines in `clientstep/evidence/perc-*.script`, plus the server wire smokes; `music.background` runs with the real sound system in `clientstep/evidence/window/music-f3` |
 | `texture-fx` | 8 | 8 | 0 | 0 | `render/evidence/*.evidence` frames, `anim-portal-fx`, per-tick `tfx` hashes in `clientstep/evidence/feel-weather-portal.script` |
 | `overlay` | 24 | 22 | 2 | 0 | `render/evidence/{hud-*,opt-*,view-*,anim-block-break,anim-first-person-swing}.evidence` |
 | `achievement-stat` | 43 | 42 | 0 | 1 | `client-trace 5` `st`, `au` and `ar` lines in `clientstep/evidence/stat-*.script`; `stat.joinMultiplayer` needs a server |
 | `client-file` | 18 | 8 | 9 | 1 | `flow-world-*`, `flow-texture-packs`, `file-*` probe dumps; stats files in `clientstep/evidence/stat-*.script`; save schemas in `saves/evidence/` |
 | `server-periodic` | 72 | 68 | 4 | 0 | `lockstep/evidence/coverage.tsv`, `lockstep/evidence/mp-*.script`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
-| **Total** | **391** | **346** | **41** | **4** | |
+| **Total** | **391** | **347** | **40** | **4** | |
 
 ### Beta 1.7.3 server audio and particle boundary
 
@@ -131,7 +131,7 @@ controls, audio, and client-only persistence.
 | 23 | `overlay:sleep-fade`, `chat-hud`, `achievement-toast` | `COVERED` | Bed sleep dim ramp, 200-tick fading chat overlay, and sliding achievement toast (one fully shown frame in `hud-achievement-toast`; the slide is only in the `client-trace 2` `ach` timer). |
 | 24 | `overlay:block-break-cracks`, `block-selection-outline` | `COVERED` | Mining progress crack stages on blocks and targeted block wireframe outline. |
 | 25 | `particle:name.*` (all 15) + 16 `particle:fx.Entity*FX` | `COVERED`/`PARTIAL` | `RenderGlobal.spawnParticle` 16m distance cull, dispatch table, and block-break/portal/explosion FX. |
-| 26 | Local audio (`music.background`, `ambient.cave.cave`, `ambient.weather.rain`, 36 `mob.*`, 6 `step.*`, `random.glass`, etc.) | `COVERED`/`PARTIAL` | `SoundManager` sound pools, OpenAL attenuation, random music timer, and cave mood checks. |
+| 26 | Local audio (`music.background`, `ambient.cave.cave`, `ambient.weather.rain`, 36 `mob.*`, 6 `step.*`, `random.glass`, etc.) | `COVERED` | `SoundManager` sound pools, OpenAL attenuation, random music timer, and cave mood checks. |
 | 27 | `texture-fx:TexturePortalFX` + multi-frame `Texture*FX` | `COVERED` | Portal block animated atlas plus tick-by-tick texel/compass/watch progression. |
 | 28 | `file:options.txt`, `setting:key.*`, `setting:option.*`/`toggle.*`, `gui:GuiControls`, `gui:GuiVideoSettings` | `COVERED` (music and sound volume, chat key `PARTIAL`) | Options file roundtrip, key rebinding, F5 third-person, F8 smooth camera, sensitivity, anaglyph, bobbing. |
 | 29 | `file:stats-user-dat`, `file:stats-dir`, `gui:GuiStats`, `gui:GuiAchievements` | `COVERED`/`PARTIAL` | Client stats file JSON + MD5 checksum atomic swap (`_unsent.dat`/`.old`/`.tmp`, `client-trace 5`) and stats/achievement screens. |
@@ -147,11 +147,12 @@ controls, audio, and client-only persistence.
   protocol re-qualification repairs for older 1.x smoke sources are tracked separately.
 - **Audio verification boundary:** `client-trace 4` records every call that reaches the client
   `SoundManager` (name, position, volume, pitch, and whether it came from an entity, the world,
-  the UI or the music timer) and every particle the client spawns, in both twins. It does not
-  record what the call would sound like: headless runs install no sound files, so the file
-  variant a sound pool would pick, the music track, OpenAL attenuation and stream overlap are not
-  observed. `sound:music.background` stays `PARTIAL` because the driver mirrors the
-  `ticksBeforeMusic` countdown that vanilla only runs with a loaded sound system. The `footstep`
+  the UI or the music timer) and every particle the client spawns, in both twins. Headless runs
+  install no sound files; the real-window driver (Client simulation evidence, Real window) runs
+  the vanilla sound system on OpenAL with the user's sound files and records the file variant
+  each pool picks, the music track and the playing states, so `sound:music.background` is
+  `COVERED` by `clientstep/evidence/window/music-f3`. OpenAL attenuation and stream overlap are
+  mixed on wall time and are summarised, not frozen. The `footstep`
   and `snowshovel` particle rows stay `PARTIAL` because no Beta 1.7.3 code spawns them; the
   `perc-music-items` script reaches them through the `particle` input op and vanilla
   `World.spawnParticle`. See [Client simulation evidence](../CLIENT_LOCKSTEP.md).

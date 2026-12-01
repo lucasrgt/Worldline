@@ -1,0 +1,104 @@
+client-script 1
+# Real window (trace 4): the file variant SoundPool picks for steps on nine materials walked
+# twice, digging and breaking, a door, the pause-menu click, fall damage and five mob voices.
+seed 17320110709
+world flat
+render frames
+trace 4
+rand-seed 301
+dist-seed 302
+math-seed 303
+entity-seed 304
+container-seed 305
+display-seed 306
+difficulty 1
+ticks 640
+digest-every 160
+entity-radius 16
+# Walkway at y=23 along +Z, three blocks of each step material.
+@ 0 fill -2 22 -1 2 23 31 1 0
+@ 0 fill -2 24 -1 2 30 31 0 0
+@ 0 fill -1 23 0 1 23 2 5 0          # planks: step.wood
+@ 0 fill -1 23 3 1 23 5 13 0         # gravel: step.gravel
+@ 0 fill -1 23 6 1 23 8 2 0          # grass: step.grass
+@ 0 fill -1 23 9 1 23 11 1 0         # stone: step.stone
+@ 0 fill -1 23 12 1 23 14 42 0       # iron block: step.stone at pitch 1.5
+@ 0 fill -1 23 15 1 23 17 20 0       # glass: step.stone
+@ 0 fill -1 23 18 1 23 20 35 0       # wool: step.cloth
+@ 0 fill -1 23 21 1 23 23 12 0       # sand: step.sand
+@ 0 fill -1 23 24 1 23 29 80 0       # snow block: step.cloth
+# Targets beside the walkway: three glass blocks, a sand block and a stone block.
+@ 0 set 2 24 16 20 0
+@ 0 set 2 25 16 20 0
+@ 0 set 2 26 16 20 0
+@ 0 set 2 24 22 12 0
+@ 0 set 2 24 10 1 0
+@ 0 give 0 278 1 0                   # diamond pickaxe
+@ 0 give 1 277 1 0                   # diamond shovel
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 10
+@ 2 key forward down
+@ 132 key forward up
+@ 134 look 180 10
+@ 136 key forward down
+@ 266 key forward up
+# Dig the stone with the pickaxe, then the three glass blocks by hand-held pickaxe.
+@ 270 tp 0.5 24 10.5
+@ 270 look -90 30
+@ 272 mouse 0 down
+@ 300 mouse 0 up
+@ 302 tp 0.5 24 16.5
+@ 302 look -90 35
+@ 304 mouse 0 down
+@ 318 mouse 0 up
+@ 320 look -90 0
+@ 322 mouse 0 down
+@ 336 mouse 0 up
+@ 338 look -90 -35
+@ 340 mouse 0 down
+@ 354 mouse 0 up
+# The sand block with the shovel.
+@ 356 tp 0.5 24 22.5
+@ 356 key h2 down
+@ 357 key h2 up
+@ 358 look -90 30
+@ 360 mouse 0 down
+@ 376 mouse 0 up
+# A wooden door on the walkway, opened and closed twice.
+@ 380 set 0 24 5 64 1
+@ 380 set 0 25 5 64 9
+@ 380 tp 0.5 24 3.5
+@ 380 look 0 20
+@ 382 mouse 1 down
+@ 383 mouse 1 up
+@ 388 mouse 1 down
+@ 389 mouse 1 up
+@ 394 mouse 1 down
+@ 395 mouse 1 up
+@ 400 mouse 1 down
+@ 401 mouse 1 up
+# Pause menu: Escape, then Back to Game (random.click through playSoundFX).
+@ 404 key escape down
+@ 405 key escape up
+@ 408 button 4
+# Fall damage from 6 blocks.
+@ 412 tp 0.5 30 12.5
+# Mobs shut in closed cells beside the walkway: idle voices over 200 ticks.
+@ 420 fill 5 23 -1 7 27 13 1 0
+@ 420 set 6 24 0 0 0
+@ 420 set 6 25 0 0 0
+@ 420 set 6 24 3 0 0
+@ 420 set 6 25 3 0 0
+@ 420 set 6 24 6 0 0
+@ 420 set 6 25 6 0 0
+@ 420 set 6 24 9 0 0
+@ 420 set 6 25 9 0 0
+@ 420 set 6 24 12 0 0
+@ 420 set 6 25 12 0 0
+@ 421 spawn Pig 6 24 0
+@ 421 spawn Cow 6 24 3
+@ 421 spawn Chicken 6 24 6
+@ 421 spawn Sheep 6 24 9
+@ 421 spawn Zombie 6 24 12
+@ 421 time 6000
+@ 422 tp 0.5 24 6.5

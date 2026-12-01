@@ -1,0 +1,36 @@
+client-script 1
+# Real window (trace 2): the music track the vanilla countdown picks and its OpenAL stream holding
+# the countdown while it plays, and the once-a-second F3 text (frames and chunk updates per second).
+seed 17320110709
+world flat
+render frames
+trace 2
+rand-seed 401
+dist-seed 402
+math-seed 403
+entity-seed 404
+container-seed 405
+display-seed 406
+difficulty 1
+ticks 400
+digest-every 100
+entity-radius 12
+@ 0 fill -24 -1 -24 24 -1 60 2 0     # a grass field at the surface, room to walk 60 blocks
+@ 0 fill -24 0 -24 24 6 60 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 0
+@ 0 music 6                          # the countdown reaches 0 on tick 7 and picks a track
+@ 10 key 61 down                     # F3 on
+@ 11 key 61 up
+@ 20 key forward down
+@ 60 turn 300 0
+@ 100 turn -600 40
+@ 140 turn 300 -40
+@ 180 key forward up
+@ 200 key 61 down                    # F3 off
+@ 201 key 61 up
+@ 220 key forward down
+@ 260 turn 900 0
+@ 300 key forward up
+@ 320 key 61 down                    # F3 on again
+@ 321 key 61 up
