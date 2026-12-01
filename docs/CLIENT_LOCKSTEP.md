@@ -78,7 +78,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepMain.java` | Tick loop |
 | `driver/ClientstepBoot.java` | Headless boot and world load |
 | `driver/ClientstepInputs.java` | Input and setup op application |
-| `driver/ClientstepFrame.java` | The chunk-relevant part of a rendered frame |
+| `driver/ClientstepFrame.java` | The frame: `setPartialTime` and the vanilla `EntityRenderer.updateCameraAndRender` |
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
 | `driver/ClientstepFlatWorld.java` | Flat-surface `ISaveHandler`/`IChunkLoader` boundary for `world flat` |
 | `driver/ClientstepFeel.java` | `client-trace 2` feel observations and `EffectRenderer` spy |
@@ -167,16 +167,24 @@ The real client loads and populates chunks from two places: game logic, and the 
 `ChunkCache` calls `World.getChunkFromChunkCoords`, which loads or generates the chunk. Which
 renderers are rebuilt in a frame depends on the camera, so the script header chooses:
 
-- `render frames`: after each tick the driver runs, in `EntityRenderer.renderWorld` order,
-  `getMouseOver`, `setupCameraTransform`, `ClippingHelperImpl.getInstance`, a `Frustrum` at the
-  camera, `RenderGlobal.clipRenderersByFrustrum`, the `updateRenderers` loop against the frame
-  deadline, and `sortAndRender` for both passes (renderer repositioning when the camera moved,
-  the distance sort, display lists). `RenderGlobal` is built by its own constructor and
-  `changeWorld` runs `loadRenderers` at the default render distance (far: 26 x 8 x 26 = 5408 renderers over 400 blocks).
-  The LWJGL stand-in keeps real single-precision modelview and projection stacks, and
+- `render frames`: after each tick the driver runs the frame half of `Minecraft.run`:
+  `PlayerController.setPartialTime` and the vanilla `EntityRenderer.updateCameraAndRender`. That
+  is the mouse look, then `renderWorld` (`getMouseOver`, `setCurrentChunkOver` at the camera,
+  `setupCameraTransform`, a `Frustrum` at the camera, `RenderGlobal.clipRenderersByFrustrum`, the
+  `updateRenderers` loop against the frame deadline, `sortAndRender` for both passes (renderer
+  repositioning when the camera moved, the distance sort, display lists), sky, `renderEntities`
+  with every entity and tile-entity renderer, particles, block breaking and selection, weather,
+  clouds and the hand), then `GuiIngame.renderGameOverlay` and the open screen's `drawScreen`.
+  `RenderGlobal` is built by its own constructor and `changeWorld` runs `loadRenderers` at the
+  default render distance (far: 26 x 8 x 26 = 5408 renderers over 400 blocks). Every GL call goes
+  to the stand-in, which keeps real single-precision modelview and projection stacks; its
   `GLU.gluPerspective` builds the reference GLU matrix, because the frustum test reads them
-  through `glGetFloat`. Entity, particle, sky, cloud, weather and GUI drawing are not run; none
-  of them loads chunks. The summary line carries `renders=<WorldRenderer.chunksUpdated>`.
+  through `glGetFloat`. Drawing changes simulation state in a few places, and they are why the
+  whole frame runs: the first render of a mob spawner creates its display Pig
+  (`TileEntityMobSpawnerRenderer`, one entity id, the Pig's Random and its `Math.random` draws);
+  the pause menu's `drawScreen` saves the level and two chunks per frame
+  (`World.func_650_a`); `GuiSlot.drawScreen` handles list clicks from the polled mouse. The
+  summary line carries `renders=<WorldRenderer.chunksUpdated>`.
 - `render none`: no frame; chunks load only through game logic. This was the only mode before
   `render` existed and stays available for comparisons and faster runs.
 
@@ -300,11 +308,9 @@ The trace hash is the SHA-256 of the whole file.
 Scripts with `trace 2` in their header emit `client-trace 2` (and append `trace=2` to `config`).
 Existing `client-trace 1` scripts and their frozen hashes are unchanged.
 
-In `trace 2` mode, `render frames` also executes the deterministic HUD, overlay, particle, weather
-and achievement-toast frame calls after the chunk pass (`RenderManager.cacheActiveRenderInfo`,
-`EffectRenderer.func_1187_b` and `renderParticles`, `EntityRenderer.renderRainSnow` and
-`func_4135_b`, `GuiIngame.renderGameOverlay`, and `GuiAchievement.updateAchievementWindow`;
-`render none` still ticks `updateAchievementWindow` so toasts expire after 3000 virtual ms).
+With `render frames` the HUD, overlay, particle, weather and hand calls run in every frame at
+every trace level, inside the vanilla `updateCameraAndRender`; in `trace 2` mode
+`render none` still ticks `updateAchievementWindow` so toasts expire after 3000 virtual ms.
 `SoundManager.playRandomMusicIfReady` runs its deterministic `ticksBeforeMusic` countdown and
 reset without opening OpenAL.
 
@@ -576,20 +582,20 @@ health, inventory and position, and then plays seeded or systematic input:
 | `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `3fb98fcaef5a4befc97279d6053d8b18e44ade869d73d48f75e41dadc83684c9` |
 | `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `21934fd82efb9d82d631255e98f6c0f3b42ab3d7bd434f4752a7b04682d2b533` |
 | `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `f87e713117a16ccc9ebeca52a025b48b3e3e7b6dc683e79f72684e687610ea92` |
-| `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `ed6a2fabbff868cee10939618a4928c221deb6739d9b86f9f08cd6c803579441` |
-| `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `869d6d57a297f2bab6ad7d819940b919057f926e4c2058e7ac817250e95e892c` |
-| `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `d6c5b50e376e44e220238e209d00e912d9dbb6efcb3a49414c91b1f2e3ecddfa` |
-| `mining-iron-tools` | flat, frames, 5331 ticks | 70 blocks, iron tools | `5c5d386526072b55a7850d69d053766e0d8eff11dacad9199a2cc1cef94f2da0` |
-| `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `ba0e4bc83d8fe193dee21827923de5bc65704d4b62c85ed63ec3f0f0b31ffe67` |
-| `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `96535a3f5e23c3567dbbb2d6d19c341eb490ab5c60ba894e0f2f34dd8c6693fa` |
-| `placing` | flat, frames, 4087 ticks | 93 placeable items | `afe6225ff8816f22208c53b6ecc611b5d1425701f1f282e796690d123b943d4f` |
+| `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `470839b145e25d9c729911339f26bb057c47f879f3c0413e3ef68a154d7bad7a` |
+| `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `5f5680b1dc7b51c985657ebe2a3973236ca6226212cdc0be55f71c386f96e9e7` |
+| `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `988ece6508bcb6f09d2e1d1de1ba748fdf27ddd0304c4d983fa917fd23fb9eab` |
+| `mining-iron-tools` | flat, frames, 5331 ticks | 70 blocks, iron tools | `8fcccbf108b0462da5fae964ee413219a8d6b6d5a73dd51317b12a22cb5c0c0b` |
+| `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `f412ee6db49c9f4142b77cbcfcfc3e12430ec86bf367df1673416b047144cf80` |
+| `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `723fd30c8a6b6d89c52348f42f3749ac1f0e78428e47c40ff2489fe80eea5b64` |
+| `placing` | flat, frames, 4087 ticks | 93 placeable items | `e1d421e5cb76139089b1fe8a27dcbba6c113c3d5629e3bc49babc05cfe7df545` |
 | `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `415982320f32d9b46ef9259c40bf6323e364f5b11868a12b20d2794fc27f3394` |
 | `gui` | flat, frames, 5675 ticks | inventory, workbench, chest, furnace, dispenser | `0236a9952a1a427bd0f7a423819831b3093d1d74b8de49d544581bd33df7d244` |
 | `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `cd2625d1422f34ee3bac8586e52ef91dbd2e9190e4c430eca1c9a9c8dc3f8338` |
 | `beds` | flat, frames, 5765 ticks | sleeping at night and by day | `de600719d5025b8d463d035ee5484709d840ed6b6468982c9bf6de677679ee8d` |
 | `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `a561bd812578219faa3a0a06db50a1a2666320427a51833774503044c4375ea0` |
-| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `8b0ce62e7ca3657e9ff8a64447fb63ca199887fafbe540934fdbcf6788f00641` |
-| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `c40cbdb38c31758d8ecd286d67e1b644db0abb22b48765beeefb997142c7a4a7` |
+| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `0f8391d1e09818af35f818ef031fe845138984ece39f8a70e1081b7b2043a8c6` |
+| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `f0068bae88336e9c3275e6a31f4c1313e0c27608214e4da6c8e5d6ffd49a5034` |
 | `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `8e1a6fc23187fc87004665e0e0a6a2c55707b34bf9e257258bc3ab1284e0ac3b` |
 | `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `333ad447e82816d0f0af44a64d3857e9d3984264537b9a77d76a73a8fe409070` |
 | `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `e10f7b5885833dcf5aae4ecd4c4e4b3c5db8f26599f2e902b0d7e4dbc9a2dd82` |
@@ -599,13 +605,13 @@ health, inventory and position, and then plays seeded or systematic input:
 | `cov-nether-combat` | flat, frames, trace 3, 640 ticks | Ghast targeting/attackCounter/face/fireball deflection & explosion, PigZombie pack provocation, Slime squish & splitting, lightning-charged Creeper & Pig conversion | `3385d97c76d9ad56b5c798502551083605d5abb87fc48fbe14576c35e029babf` |
 | `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `2160015f6be1937b3eb9116742c9b7bb88e71b3310ca22c7bc12503c8d273c1e` |
 | `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `4029f6d40f05555a939b23c81824f714df05a255c0b05883d3a7e1bce75bed43` |
-| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `c60c9fb7d602a6e53c375031418a90ddec3dce7adcdbc579b3478029f854cf81` |
+| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `b5b8cc7a13619d88552de212ab693733aa5d320b9bd750c004849c4dc9282669` |
 | `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `0b796009a4b3101eebe89821bb1a76ad51db9ff3ac0115af19d1ef907164eb1d` |
 | `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `796d06d9889eda6a453dd4f2e6549a556bc216228800c0fb449dbb19863c4d34` |
 | `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `a44e3bfd699ae2503767451e0aa89795ae49337bef877b6547fbb14b5835ac14` |
 | `settings-keys` | flat, none, 60 ticks | F1, F3, F5 and F8 toggles, the fog key (+1, Shift -1), the chat key (no screen in singleplayer), the same keys ignored with the inventory open, each read back by the `settings` op | `7ab8f885994f23d601d245e1305fbd887b41cfaacc2e3b8ce3ff7096a32631ad` |
 | `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `c564359d7274b7c4eb8f09c11eced699cc2660bf4cec40d99194128abe4ea5ce` |
-| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `75c665407561387695d7ce4e52db94646210c301959dcc292f2e8d3647114b3b` |
+| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `23d9cf368143d775ec2f5caafcb891033fa7f67749f8d6df43c60136e5a570bb` |
 | `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `5ebfd764253bfa713c3f5fc94e7ad5cd9adb49c558d2b5e59356b975e9ff8c2c` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`

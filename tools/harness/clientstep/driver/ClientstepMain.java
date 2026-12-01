@@ -98,8 +98,8 @@ public final class ClientstepMain {
         if (mc.theWorld != null)
           mc.theWorld.updatingLighting();
         if (script.render.equals("frames"))
-          frame.run(script.trace >= 2);
-        else if (script.trace >= 2)
+          frame.run();
+        if (script.trace >= 2)
           mc.guiAchievement.updateAchievementWindow();
         ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
         observer.observe("t " + tick, tick);
