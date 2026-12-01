@@ -35,4 +35,6 @@ entity-radius 24
 @ 95 key h2 down
 @ 96 key h2 up
 @ 105 weather clear 1000
-@ 115 rejoin
+@ 112 key escape down                 # pause menu
+@ 113 key escape up
+@ 115 rejoin                          # Save and quit to title, then the world again through the world list

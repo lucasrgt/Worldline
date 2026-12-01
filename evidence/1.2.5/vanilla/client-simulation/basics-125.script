@@ -86,4 +86,6 @@ entity-radius 24
 @ 164 xp 45
 @ 165 gamemode 1
 @ 170 gamemode 0
-@ 172 rejoin
+@ 170 key escape down                 # pause menu
+@ 171 key escape up
+@ 172 rejoin                          # Save and quit to title, then the world again through the world list

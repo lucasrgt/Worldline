@@ -20,7 +20,8 @@ final class ClientstepObserver implements AutoCloseable {
       {GuiDispenser.class, "dispenser"}, {GuiEnchantment.class, "enchant"},
       {GuiBrewingStand.class, "brewing"}, {GuiGameOver.class, "gameover"},
       {GuiIngameMenu.class, "menu"}, {GuiEditSign.class, "sign"},
-      {GuiChat.class, "chat"}, {GuiMainMenu.class, "mainmenu"}};
+      {GuiChat.class, "chat"}, {GuiMainMenu.class, "mainmenu"},
+      {GuiSelectWorld.class, "selectworld"}};
   private static final Object[][] ENTITIES = {
       {EntityPlayerSP.class, "PlayerSP"}, {EntityLightningBolt.class, "LightningBolt"},
       {EntityFishHook.class, "FishHook"}, {EntityPotion.class, "ThrownPotion"}};
@@ -71,6 +72,15 @@ final class ClientstepObserver implements AutoCloseable {
   void observe(String head, int tick) throws IOException {
     World world = mc.theWorld;
     EntityPlayerSP player = mc.thePlayer;
+    if (world == null) { // a menu tick of a rejoin: no world, no player
+      line(head + " time=- rng=- math=" + Long.toHexString(ClientstepReflect.state(ClientstepReflect.math()))
+          + " display=" + ClientstepRandom.displayCalls() + " next-id=" + nextEntityId()
+          + " entities=- tiles=- screen=" + screen() + " focus=" + (mc.inGameHasFocus ? 1 : 0) + " dim=-"
+          + (script.render.equals("frames") ? " renders=" + WorldRenderer.chunksUpdated : ""));
+      ray = null;
+      events();
+      return;
+    }
     line(head + " time=" + world.getWorldTime()
         + " rng=" + Long.toHexString(ClientstepReflect.state(world.rand))
         + " math=" + Long.toHexString(ClientstepReflect.state(ClientstepReflect.math()))

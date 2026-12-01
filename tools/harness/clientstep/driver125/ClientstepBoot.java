@@ -19,8 +19,9 @@ final class ClientstepBoot {
     mc.session = new Session("Worldline", "-");
     mc.mcDataDir = directory;
     Class<?> mcType = net.minecraft.client.Minecraft.class;
+    File saves = new File(directory, "saves");
     ClientstepReflect.set(mc, mcType, "@f:net/minecraft/client/Minecraft:saveLoader",
-        new AnvilSaveConverter(new File(directory, "saves")));
+        script.world.equals("flat") ? new ClientstepFlatWorld.Saves(saves) : new AnvilSaveConverter(saves));
     mc.gameSettings = new GameSettings(mc, directory);
     mc.gameSettings.difficulty = script.difficulty;
     mc.texturePackList = new TexturePackList(mc, directory);
@@ -67,25 +68,24 @@ final class ClientstepBoot {
     ClientstepScript.require(!Display.isCreated(), "headless 1.2.5 boot created a display");
   }
 
+  /**
+   * GuiSelectWorld.selectWorld for a new world: a PlayerControllerSP, Minecraft.startWorld with the
+   * script's WorldSettings, then in-game focus. A flat world loads through the same call: its save
+   * format builds the surface flat. The file IO thread is drained once the world is loaded.
+   */
   static void load(net.minecraft.client.Minecraft mc, ClientstepScript script) {
     mc.playerController = new PlayerControllerSP(mc);
-    WorldSettings settings = new WorldSettings(script.seed, 0, true, false, WorldType.DEFAULT);
-    if (script.world.equals("generated")) {
-      mc.startWorld("world", "world", settings);
-    } else {
-      mc.changeWorld1(null);
-      ISaveHandler save = new ClientstepFlatWorld(new File(mc.mcDataDir, "saves"), "world", false);
-      World world = new World(save, "world", settings);
-      mc.statFileWriter.readStat(
-          world.isNewWorld ? StatList.createWorldStat : StatList.loadWorldStat, 1);
-      mc.statFileWriter.readStat(StatList.startGameStat, 1);
-      mc.changeWorld2(world, world.isNewWorld ? "Generating level" : "Loading level");
-    }
+    mc.startWorld("world", "world", new WorldSettings(script.seed, 0, true, false, WorldType.DEFAULT));
     drainIo();
     mc.displayGuiScreen(null);
     ClientstepScript.require(mc.inGameHasFocus, "the 1.2.5 client did not take in-game focus");
   }
 
+  /**
+   * Waits until ThreadedFileIOBase has written every queued chunk. AnvilChunkLoader serves a chunk
+   * that is still queued from memory, so the wait only fixes the thread timing to one the real
+   * client can have.
+   */
   static void drainIo() {
     try {
       ThreadedFileIOBase.threadedIOInstance.waitForFinish();

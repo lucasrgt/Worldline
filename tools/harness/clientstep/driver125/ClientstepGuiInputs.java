@@ -66,12 +66,26 @@ final class ClientstepGuiInputs {
     return "missing";
   }
 
+  /** A press and release of {@code button} at GUI point (gx, gy). */
   String click(int gx, int gy, int button) {
     ClientstepScript.require(mc.currentScreen != null, "GUI click without a screen");
     aim(gx, gy);
     Mouse.worldlinePush(button, true, 0, pointerX, pointerY);
     Mouse.worldlinePush(button, false, 0, pointerX, pointerY);
     return gx + "," + gy;
+  }
+
+  /** A press of the left button at GUI point (gx, gy), held: the polled state stays down. */
+  String press(int gx, int gy) {
+    ClientstepScript.require(mc.currentScreen != null, "GUI press without a screen");
+    aim(gx, gy);
+    Mouse.worldlinePush(0, true, 0, pointerX, pointerY);
+    return gx + "," + gy;
+  }
+
+  /** Releases the left button at the pointer. */
+  void release() {
+    Mouse.worldlinePush(0, false, 0, pointerX, pointerY);
   }
 
   /**

@@ -1421,11 +1421,11 @@ Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all 6 scripts 
 
 | Script | Mod-used 1.2.5 surfaces exercised | Frozen SHA-256 |
 | --- | --- | --- |
-| `basics-125` | Movement, sprinting, digging, Anvil `y > 128`, `FoodStats`, XP orbs/levels, `PotionEffect`, `PlayerCapabilities`, `ItemMap`/`MapData`/`WorldSavedData`, multi-pass/3D items, `GuiIngame`, Anvil rejoin | `6415a10fc1a7244a0a8c66d68dc1122c874438d7f07f87b231bef07780764850` |
+| `basics-125` | Movement, sprinting, digging, Anvil `y > 128`, `FoodStats`, XP orbs/levels, `PotionEffect`, `PlayerCapabilities`, `ItemMap`/`MapData`/`WorldSavedData`, multi-pass/3D items, `GuiIngame`, Anvil rejoin | `78a0a2c604b8335b7f7b1e7e182f45319ec860f4ce4aa4ec8508e6fd3e463f7a` |
 | `blocks-tesr-fx-125` | `RenderBlocks`, `ColorizerFoliage`, TESRs (chest, enchanting table, sign, mob spawner, moving piston), redstone/pistons, `RenderGlobal.playRecord`, `Explosion`, `EffectRenderer` (`EntityFlameFX`, `EntityReddustFX`, `EntitySpellParticleFX`) | `9fae90ceea9dfb794ddbc977c4b3d72a8784eca21e2ecab4952ab92690ef83b1` |
 | `containers-gui-125` | `GuiInventory` 2x2 craft + tooltips (`EnumRarity`, `Item.addInformation`, `ChestItemRenderHelper`, `RenderItem`), `GuiCrafting`, `GuiChest` + `InventoryLargeChest` + `ModelChest`, `GuiFurnace` + `SlotFurnace`, `GuiDispenser`, `GuiEnchantment` + `EnchantmentNameParts` + `ModelBook` + NBT, `GuiBrewingStand` | `dd17e07604b9b0b167696a24ce73e7bb2363f957a4b2272414ab46216c1b9e91` |
 | `entities-anim-render-125` | Mod-referenced 1.2.5 models, renderers, `RenderBiped`, `PathNavigate`/AI, `EntitySheep` grazing/dye/shear, projectiles (`EntityArrow`, `EntityThrowable`, `EntityPotion`), `GuiButton`/`GuiGameOver` respawn | `3b569788d726fdf49356103995ce15ba4be77294b3850aef914ee43a4135706a` |
-| `generated-world-125` | Generated Anvil world (`WorldChunkManager`, `BiomeGenBase`, `GenLayer`, `ChunkProviderGenerate`), sky/clouds/moon phase, rain/thunder/lightning, real Anvil region save/rejoin | `1b37befcd78450f1fabc8a0a29016f7d2e662da88b88fe1b68f076d44963930b` |
+| `generated-world-125` | Generated Anvil world (`WorldChunkManager`, `BiomeGenBase`, `GenLayer`, `ChunkProviderGenerate`), sky/clouds/moon phase, rain/thunder/lightning, real Anvil region save/rejoin | `aea3ddb12f447abbed20f54d34fb0c771631346a20eef6ab7273d65014377bf2` |
 | `minecarts-rails-125` | `BlockRail`, `RailLogic`, normal/chest/furnace `EntityMinecart`, `ModelMinecart`, `RenderMinecart`, powered/detector/curved/sloped rails, riding | `89b56ea21cd46fa3989b4b8cfbaf23a4aed48b418ddeaeda8e2214b894285975` |
 
 ### Official 1.2.5 client JAR coverage (JaCoCo 0.8.12, merged across the 6 runs)

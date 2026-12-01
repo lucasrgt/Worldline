@@ -16,7 +16,7 @@ import org.lwjgl.opengl.Display;
 
 /**
  * Minecraft 1.2.5 client lockstep driver: boots the headless 1.2.5 client, loads a singleplayer
- * Anvil world, then for every tick advances the virtual clock,
+ * Anvil world through the vanilla startWorld path, then for every tick advances the virtual clock,
  * queues the script's keyboard and mouse events (or applies direct setup ops), increments
  * Minecraft.ticksRan exactly as runGameLoop does, calls Minecraft.runTick() and finishes the
  * runGameLoop iteration in vanilla order (frameEnd), and writes {@code client-trace 1..3}.
@@ -55,6 +55,8 @@ public final class ClientstepMain {
     ClientstepScript.require(!Display.isCreated(), "a display exists before boot");
     byte[] bytes = Files.readAllBytes(Paths.get(arguments[0]));
     ClientstepScript script = ClientstepScript.parse(new String(bytes, StandardCharsets.UTF_8));
+    ClientstepScript.require(script.seed != 0L, "a 1.2.5 world cannot have seed 0: GuiCreateWorld keeps"
+        + " its random seed when the seed parses to 0");
     ClientstepScript.require(script.trace <= 3,
         "1.2.5 client lockstep supports trace 1..3 (mod-surface scoped)");
     // the zone the date in a screenshot name is written in; nothing else formats a date
@@ -95,6 +97,10 @@ public final class ClientstepMain {
         AxisAlignedBB.clearBoundingBoxPool();
         Vec3D.initialize();
         List<String> applied = new ArrayList<String>();
+        String rejoin = inputs.rejoinStep();
+        if (rejoin != null) {
+          applied.add(rejoin);
+        }
         for (String[] op : script.inputs(tick)) {
           applied.add(inputs.apply(op));
         }

@@ -181,6 +181,8 @@ public final class GL11 {
     public static void glAlphaFunc(int function, float reference) {}
     public static void glBlendFunc(int source, int destination) {}
     public static void glColorMask(boolean red, boolean green, boolean blue, boolean alpha) {}
+    public static void glCopyTexSubImage2D(int target, int level, int xOffset, int yOffset, int x, int y,
+            int width, int height) {}
     public static void glColorMaterial(int face, int mode) {}
     public static void glFog(int name, java.nio.FloatBuffer value) {}
     public static void glFogf(int name, float value) {}

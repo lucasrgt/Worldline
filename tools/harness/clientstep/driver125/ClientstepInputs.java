@@ -13,12 +13,14 @@ final class ClientstepInputs {
   private final int[] origin;
   private final ClientstepScript script;
   final ClientstepGuiInputs gui;
+  private final ClientstepRejoin rejoin;
 
   ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin, ClientstepScript script) {
     this.mc = mc;
     this.origin = origin;
     this.script = script;
     this.gui = new ClientstepGuiInputs(mc);
+    this.rejoin = new ClientstepRejoin(mc, script, gui);
   }
 
   String apply(String[] op) {
@@ -225,10 +227,14 @@ final class ClientstepInputs {
       return echo + " " + eggs;
     }
     if ("rejoin".equals(cmd)) {
-      ClientstepBoot.load(mc, script);
-      return echo + " loaded";
+      return echo + " " + rejoin.quit();
     }
     throw new IllegalArgumentException("unknown 1.2.5 input op: " + cmd);
+  }
+
+  /** The rejoin click due this tick (ClientstepRejoin.step), or null. */
+  String rejoinStep() {
+    return rejoin.step();
   }
 
   private static String weather(World world, String[] op) {

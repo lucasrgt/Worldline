@@ -21,6 +21,25 @@ final class ClientstepFlatWorld extends AnvilSaveHandler {
     return provider.worldType == 0 ? new FlatLoader(loader) : loader;
   }
 
+  /**
+   * The save format of a {@code world flat} script: the vanilla Anvil format, whose save handlers
+   * build missing surface chunks flat. Minecraft.startWorld and GuiSelectWorld load the world
+   * through it exactly as through the vanilla converter (AnvilSaveConverter.getSaveLoader).
+   */
+  static final class Saves extends AnvilSaveConverter {
+    private final File directory;
+
+    Saves(File directory) {
+      super(directory);
+      this.directory = directory;
+    }
+
+    @Override
+    public ISaveHandler getSaveLoader(String name, boolean players) {
+      return new ClientstepFlatWorld(directory, name, players);
+    }
+  }
+
   private static final class FlatLoader implements IChunkLoader {
     private final IChunkLoader loader;
 
