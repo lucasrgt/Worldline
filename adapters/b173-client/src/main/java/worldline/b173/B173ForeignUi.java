@@ -13,22 +13,19 @@ import worldline.api.GameUiInput;
 import worldline.api.GameUiKey;
 import worldline.api.GameUiNode;
 
-/** Reflective GameUi over Butter HostUi. Worldline product modules do not import Butter. */
+/**
+ * Reflective GameUi over a mod's own UI test surface, bound by method name. Which host types
+ * qualify is decided by {@link B173ForeignUiHosts}. Worldline product modules import no foreign
+ * UI library.
+ */
 final class B173ForeignUi implements GameUiInput {
-    private static final Class<?> HOST = load();
     private final Object host;
 
     private B173ForeignUi(Object host) { this.host = host; }
 
-    private static Class<?> load() {
-        try { return Class.forName("butter.testing.HostUi"); }
-        catch (ClassNotFoundException ignored) { return null; }
-    }
-
     static GameUi bind(Object screen) {
         if (screen instanceof GameUi) return (GameUi) screen;
-        if (screen == null || HOST == null || !HOST.isInstance(screen)) return null;
-        return new B173ForeignUi(screen);
+        return B173ForeignUiHosts.listed(screen) ? new B173ForeignUi(screen) : null;
     }
 
     @Override public String screen() { return (String) invoke("screen"); }
@@ -63,10 +60,10 @@ final class B173ForeignUi implements GameUiInput {
     }
 
     @Override public void openInventory() { throw new IllegalStateException(
-            "Butter screens do not open vanilla inventory"); }
+            "foreign UI screens do not open vanilla inventory"); }
 
     @Override public void close() { throw new IllegalStateException(
-            "close Butter screens through the client"); }
+            "close foreign UI screens through the client"); }
 
     @Override public void click(GameUiNode node) {
         if (node == null) throw new NullPointerException("node");
@@ -75,13 +72,13 @@ final class B173ForeignUi implements GameUiInput {
 
     @Override public void focus(GameUiNode node) {
         requireForeign(GameUiCapability.FOCUS); invoke("click", node.name());
-        if (!node.name().equals(focused().name())) throw new IllegalStateException("Butter node did not focus");
+        if (!node.name().equals(focused().name())) throw new IllegalStateException("foreign UI node did not focus");
     }
 
     @Override public GameUiNode focused() {
         requireForeign(GameUiCapability.FOCUS);
         for (GameUiNode node : nodes()) if (node.focused()) return node;
-        throw new IllegalStateException("Butter UI has no focused node");
+        throw new IllegalStateException("foreign UI has no focused node");
     }
 
     @Override public void type(GameUiNode node, String text) {
@@ -123,29 +120,29 @@ final class B173ForeignUi implements GameUiInput {
                     ((Integer) type.getMethod("itemId").invoke(value)).intValue(),
                     ((Integer) type.getMethod("count").invoke(value)).intValue(), attributes);
         } catch (Exception error) {
-            throw new IllegalStateException("Butter HostUiNode getters failed", error);
+            throw new IllegalStateException("foreign UI node getters failed", error);
         }
     }
 
     private Object invoke(String name) {
         try { return host.getClass().getMethod(name).invoke(host); }
-        catch (Exception error) { throw new IllegalStateException("Butter HostUi." + name + " failed", error); }
+        catch (Exception error) { throw new IllegalStateException("foreign UI host." + name + " failed", error); }
     }
 
     private Object invoke(String name, String argument) {
         try { Method method = host.getClass().getMethod(name, String.class); return method.invoke(host, argument); }
-        catch (Exception error) { throw new IllegalStateException("Butter HostUi." + name + " failed", error); }
+        catch (Exception error) { throw new IllegalStateException("foreign UI host." + name + " failed", error); }
     }
 
     private void invokeChar(String name, char argument) {
         try { host.getClass().getMethod(name, Character.TYPE).invoke(host, Character.valueOf(argument)); }
-        catch (Exception error) { throw new IllegalStateException("Butter HostUi." + name + " failed", error); }
+        catch (Exception error) { throw new IllegalStateException("foreign UI host." + name + " failed", error); }
     }
 
     private void invokeInt(String name, String node, int value) {
         try { host.getClass().getMethod(name, String.class, Integer.TYPE)
                 .invoke(host, node, Integer.valueOf(value)); }
-        catch (Exception error) { throw new IllegalStateException("Butter HostUi." + name + " failed", error); }
+        catch (Exception error) { throw new IllegalStateException("foreign UI host." + name + " failed", error); }
     }
 
     private boolean has(String name, Class<?>... parameters) {

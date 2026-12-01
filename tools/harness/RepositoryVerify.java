@@ -77,10 +77,9 @@ final class RepositoryVerify {
         report.step("smoke-runners", () -> new SmokeRunnerBuild(root, build).compile());
         List<Path> outputs = report.value("modules",
                 () -> new ModuleBuild(root, build, config.values(), modules).compileAll());
-        report.step("portable-adapters", () -> {
-            new PortableAdapterCheck(root, build, config.required("java.release")).execute();
-            harness("ForeignUiContractCheck");
-        });
+        report.step("portable-adapters",
+                () -> new PortableAdapterCheck(root, build, config.required("java.release")).execute());
+        report.step("foreign-ui-contract", () -> harness("ForeignUiContractCheck"));
         report.step("release-artifacts", () -> {
             Path distribution = root.resolve(".worldline/dist/testkit");
             if (Files.exists(distribution, java.nio.file.LinkOption.NOFOLLOW_LINKS))

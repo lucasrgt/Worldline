@@ -1,8 +1,8 @@
-package butter.testing;
+package foreignui.testing;
 
 import java.util.List;
 
-/** Test-only shape of the external Butter contract bound by method name. */
+/** Test-only foreign UI host; the bridge binds it by method name, like Butter's HostUi. */
 public interface HostUi {
     String screen();
     List<HostUiNode> nodes();

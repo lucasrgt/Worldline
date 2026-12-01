@@ -1,6 +1,6 @@
-package butter.testing;
+package foreignui.testing;
 
-/** Test-only immutable node matching Butter's reflective getter surface. */
+/** Test-only immutable node with the getters the foreign UI bridge reads. */
 public final class HostUiNode {
     private final String role, name, label;
     private final int index, itemId, count;

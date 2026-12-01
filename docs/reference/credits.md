@@ -113,8 +113,9 @@ JARs, which Worldline checks by hash. Use of the game is governed by the
 
 ## Sibling projects
 
-- **[Butter](https://github.com/lucasrgt/Butter)**: declarative UI for Beta 1.7.3. The client
-  adapter can drive Butter screens through its test surface.
+- **[Butter](https://github.com/lucasrgt/Butter)**: declarative UI for Beta 1.7.3 and the reference
+  consumer of the [foreign UI contract](../guides/foreign-ui.md): the client adapter drives Butter
+  screens through its test surface.
 - **[BetaVault](https://github.com/lucasrgt/BetaVault)** (MIT): persistent object infrastructure for
   Beta mods, which shaped Worldline's item-reference work.
 - **[Lazuli](https://github.com/lucasrgt/lazuli-mc)**: the reimplementation that tests itself
