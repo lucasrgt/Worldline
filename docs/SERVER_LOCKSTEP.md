@@ -551,8 +551,8 @@ that differs only under a loader:
 
 Differences the loader introduces, as listed in its PIN:
 
-- `world-only`, `generated-inputs`, `arrow-explosion` and `mushroom-spread` equal the vanilla
-  traces.
+- `world-only`, `generated-inputs`, `arrow-explosion`, `mushroom-spread` and `block-physics` equal
+  the vanilla traces.
 - At login StationAPI sends each player one more server-to-client packet (a 0xFE managed packet;
   the `stationapi+probe` `k` lines show the login set). On the Beta 1.7.3 writer schedule it pushes
   the drain of the login tick past the 5120-byte socket buffer, which flushes `Packet1Login` and
@@ -569,39 +569,21 @@ Differences the loader introduces, as listed in its PIN:
   `generated-17320110803` diverge in the setup state (the `Math.random()` state after the sky
   world's preload). In `generated-17320110804` and `mp-nether-edges` the sky world showed in
   ticks 4 and 7 before the writer schedule; the login divergence now comes first.
-- The four non-sky simulation divergences (`block-physics` tick 202, plus the post-login crafting
-  and furnace divergences of `players-actions`, `generated-17320110900` and
-  `mp-blocks-containers-world` that now follow the tick-3 login shift) share one startup-order
-  cause. Official `MinecraftServer.main` calls `StatList.init()` (`gg.a` / `class_217.method_748`)
-  at bytecode offset 0, which touches `Block.blocksList` and triggers `Block.<clinit>()` and
-  `Item.<clinit>()`, registering `stationapi:blocks` and `stationapi:items` in
-  `Registries.REGISTRIES`. `LockstepAgent` replaces `MinecraftServer.main` without calling
-  `StatList.init()`, so `station-resource-loader-v0` `MinecraftServerMixin#stationapi_loadData`
-  runs `station-registry-api-v0` `TagManagerLoader#reload` when only four registries exist
-  (`message_listeners`, `packet_types`, `dimensions`, `json_recipe_parsers`) and leaves all
-  `BlockTags` and `ItemTags` empty with no warning:
-  - In `block-physics` (tick 202), `station-blocks-v0` `FireBlockMixin#stationapi_allowInfiniburnBlocks`
-    on `BlockFire.updateTick` (`pt.a` / `class_474.method_1602`) checks `BlockTags.INFINIBURN` with
-    no vanilla fallback; once wool beside netherrack `(68, 90, 70)` burns away, fire returns early
-    before its spread `World.rand` draws, shifting `World.updateLCG` and the pending-tick queue
-    (440 against 443).
-  - In `mp-blocks-containers-world` (pre-retime tick 44->144; post-retime tick 65->165),
-    `station-recipes-v0` `FurnaceBlockEntityMixin#stationapi_getCustomBurnTime` cancels
-    `TileEntityFurnace.getItemBurnTime` and delegates to `FuelRegistry#getFuelTime`, where
-    `station-vanilla-fix-v0` `VanillaFuelItemFixImpl#registerFuel` registers sticks, coals and
-    saplings only by tag (`ItemTags.WOODEN_STICKS`, `COALS`, `SAPLINGS`); the stick returns burn
-    time 0 so the furnace stays id 61. Restoring `StatList.init()` restores ignition (`id 62`) and
-    also exposes a genuine StationAPI gameplay bug on grass bonemeal (pre-retime tick 182;
-    post-retime tick 290): `station-items-v0` `DyeItemMixin#stationapi_onBonemealUse` delegates to
-    `BonemealAPI#generate`, which uses 10:1:1 weights instead of vanilla 90% / 6.67% / 3.33%,
-    draws from `World.rand` instead of `Item.itemRand`, and samples a uniform 7x5x7 box.
-  - In `players-actions` (pre-retime ticks 84/85; post-retime ticks 112/114/120) and
-    `generated-17320110900` (pre-retime tick 227; under the writer schedule the tick-3 early login
-    shifts `carol` before the workbench opens), `station-vanilla-fix-v0`
-    `CraftingRecipeManagerMixin` and `BasicBlockRecipesMixin#stationapi_tagifyShapedRecipes` (via
-    `VanillaTagRecipeFixImpl#tagifyIngredients`) replace `Block.PLANKS` with `ItemTags.PLANKS` in
-    `station-recipes-v0` `StationShapedRecipe`; `StationShapedRecipe#matches` fails on the
-    two-plank pressure plate, 2x2 workbench and two-plank sticks recipes.
+- StationAPI binds its block and item tags in `MinecraftServerMixin#stationapi_loadData`, inside
+  `startServer`, and only registries that exist then get tags. The official `main` runs
+  `StatList.func_27092_a` first (offset 0, see [Main prefix](#main-prefix)), so `Block` and `Item`
+  have registered `stationapi:blocks` and `stationapi:items` by then. Before the twins made that
+  call, every tag stayed empty, which caused four divergences: fire on netherrack in
+  `block-physics` (tick 202, `BlockTags.INFINIBURN`), the stick that never lit the furnace in
+  `mp-blocks-containers-world` (`ItemTags.WOODEN_STICKS`) and the plank recipes in
+  `players-actions` and `generated-17320110900` (`ItemTags.PLANKS`). With the call,
+  `block-physics` equals vanilla and the furnace and the recipes behave as in vanilla.
+- One real StationAPI difference remains in `mp-blocks-containers-world`, after its tick-3 login
+  shift: bone meal on grass in tick 290. `station-items-v0` `DyeItemMixin#stationapi_onBonemealUse`
+  cancels `ItemDye.onItemUse` and runs `BonemealAPI#generate`, which uses 10:1:1 weights instead of
+  vanilla's 27:2:1, draws from `World.rand` instead of `Item.itemRand`, samples a uniform 7x5x7 box
+  and starts at the clicked face, so tall grass (`31:1`) grows where vanilla grows a dandelion
+  (`37:0`).
   See [StationAPI divergence root causes](reference/stationapi-divergences.md) for bytecode and
   runtime proof.
 
@@ -684,6 +666,47 @@ eight Sponge Mixins directly targeting Calamus gen2:
 | Clients | scripted protocol-14 clients with the reactions listed above; no client physics beyond gravity, no client-side prediction of block changes |
 | Console | only commands ops send by chat (`commandLineParser`); no stdin reader |
 | Version 1 | the idle anchor is logged in with `playerLoggedIn` directly and never sends packets; kept for `m1-world` and `m2-inputs` |
+
+### Main prefix
+
+`MinecraftServer.main` calls `StatList.func_27092_a()` at bytecode offset 0, before
+`new MinecraftServer()` at offset 3: `gg.a()` in Beta 1.7.3, `ky.a()` in 1.2.5 and
+`class_217.method_748()` in the Babric intermediary (`C_95106612.m_06653079()` in Ornithe's Calamus
+gen2). The method is empty, but the call
+class-initializes `StatList`, whose `<clinit>` reads `Block.blocksList`, so `Block` and `Item`
+finish their static initialization before the server exists. Each oracle that builds the server
+itself (the lockstep twins, the saves, terrain and census twins, and the wire fixture builders)
+calls it first and then follows `startServer` in its order. The wire oracle's server runs the real
+`startServer` after the same call (`WireTickServer`).
+
+| Offset b1.7.3 / 1.2.5 | Real server | Oracle |
+| --- | --- | --- |
+| `main` 0 / 0 | `StatList.func_27092_a()` | called first |
+| `main` 3 / 3 | `new MinecraftServer()` | called |
+| `main` 11-37 / 11-37 | `isHeadless`, `ServerGUI.initGui` | skipped: headless |
+| `main` 40-50 / 40-50 | `ThreadServerApplication` runs `startServer` and the loop | the twin's own thread |
+| `startServer` 1 / 1 | `ConsoleCommandHandler` | called |
+| 12-27 / 12-27 | `ThreadCommandReader` | skipped: no stdin reader |
+| 30 / 30 | `ConsoleLogManager.init` | skipped: log handlers only |
+| 87 / 79 | `new PropertyManager("server.properties")` | called |
+| 110-168 / 103-195 | `server-ip`, `online-mode`, `spawn-animals`, (`spawn-npcs`), `pvp`, `allow-flight`, (`motd`) | read in this order |
+| 192 / 236 | `server-port` | read; nothing binds it |
+| 250 / 303 | `NetworkListenThread` | allocated without its constructor |
+| 359 / 412 | `ServerConfigurationManager` | called |
+| 375-399 / 428-464 | `EntityTracker` for 2 / 3 dimensions | called |
+| 409-426 / 476-641 | `level-name`, `level-seed` (and `level-type`, `max-build-height`) | read |
+| 431 / 511 | `new Random().nextLong()` for an empty seed | skipped: `level-seed` is always set |
+| 523 / 698 | `initWorld` | reimplemented (above) |
+
+Loaders keep this order. The ModLoaderMP overlay's `main` also starts with `gg.a()` and its
+`startServer` calls `ModLoader.Init` at offset 34, after `ConsoleLogManager.init`
+(`LockstepLoaderHooks.init`). Forge 3.3.8's `main` starts with `ky.a()`. Under Knot the game runs
+the official `main` remapped, and no StationAPI or Ornithe mixin targets it, so the intermediary
+twin, which LockstepRemap generates from the official twin, makes the same call first.
+`quality/server-main-census.tsv` and `quality/server-main-census-1.2.5.tsv` list every call and
+field write of the official `main` and `startServer` with what each mapped twin does with it;
+`tools/harness/ServerMainCensusCheck.java` (gate step `server-main-census`) checks them against
+the server JARs and fails when a harness source constructs `MinecraftServer` before StatList init.
 
 ## Determinism
 

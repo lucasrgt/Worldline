@@ -16,6 +16,7 @@ final class OfficialLockstepWorlds {
 
   void create(LockstepScript script, File directory) {
     this.script = script;
+    gg.a(); // StatList.func_27092_a: MinecraftServer.main offset 0, which runs Block and Item <clinit>
     if (script.version >= 2) {
       createServer(script, directory);
       return;
@@ -45,10 +46,12 @@ final class OfficialLockstepWorlds {
     LockstepSeeds.write(server, MinecraftServer.class, "p", new mc(server)); // commandHandler
     LockstepLoaderHooks.init(server); // where a loader's patched startServer initializes it
     server.d = new ky(new File(directory, "server.properties")); // propertyManagerObj
+    server.d.a("server-ip", ""); // startServer offset 110, read before online-mode
     server.l = server.d.a("online-mode", true); // onlineMode, getBooleanProperty
     server.m = server.d.a("spawn-animals", true); // spawnPeacefulMobs
     server.n = server.d.a("pvp", true); // pvpOn
     server.o = server.d.a("allow-flight", false); // allowFlight
+    server.d.a("server-port", 25565); // startServer offset 192, the port NetworkListenThread would bind
     cu listener = LockstepSeeds.allocate(cu.class); // NetworkListenThread
     listener.c = server; // mcServer
     listener.b = true; // field_973_b

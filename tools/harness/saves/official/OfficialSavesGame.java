@@ -14,12 +14,18 @@ final class OfficialSavesGame implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
+    gg.a(); // StatList.func_27092_a: MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
     SavesSeeds.writeObject(server, MinecraftServer.class, "p", new mc(server)); // commandHandler
     server.d = new ky(new File(runDirectory, "server.properties")); // propertyManagerObj
-    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
-    // set neither, so both default to true)
-    server.m = server.d.a("spawn-animals", true); // spawnPeacefulMobs, getBooleanProperty
+    // MinecraftServer.startServer (offsets 106-200) and initWorld read these from server.properties
+    // (the cases set none of them, so they keep their defaults)
+    server.d.a("server-ip", ""); // getStringProperty
+    server.l = server.d.a("online-mode", true); // onlineMode, getBooleanProperty
+    server.m = server.d.a("spawn-animals", true); // spawnPeacefulMobs
+    server.n = server.d.a("pvp", true); // pvpOn
+    server.o = server.d.a("allow-flight", false); // allowFlight
+    server.d.a("server-port", 25565); // getIntProperty
     boolean monsters = server.d.a("spawn-monsters", true);
     server.c = OfficialSavesNet.createListenSink(server); // networkServer
     server.f = new fc(server); // configManager
@@ -157,42 +163,18 @@ final class OfficialSavesGame implements SavesGame {
   public void createAndLoginPlayer(String username, double x, double y, double z, float yaw,
       float pitch, double mx, double my, double mz, int health, float fallDistance, int[] bedSpawn,
       int[][] mainSlots, int[][] armorSlots) {
-    dl player = new dl(server, overworld, username, new pu(overworld)); // EntityPlayerMP
-    player.a = OfficialSavesNet.create(); // playerNetServerHandler
-    player.c(x, y, z, yaw, pitch); // setLocationAndAngles
-    player.aS = mx;
-    player.aT = my;
-    player.aU = mz;
-    player.ab = health;
-    player.ba = true; // onGround
-    SavesSeeds.writeFloat(player, lq.class, "bn", fallDistance); // fallDistance
-    if (bedSpawn != null) {
-      player.a(new ay(bedSpawn[0], bedSpawn[1], bedSpawn[2])); // setSpawnChunk
-    }
-    for (int[] s : mainSlots) {
-      player.i.a[s[0]] = new fy(s[1], s[2], s[3]); // inventory.mainInventory
-    }
-    for (int[] s : armorSlots) {
-      player.i.b[s[0]] = new fy(s[1], s[2], s[3]); // inventory.armorInventory
-    }
-    server.f.c(player); // playerLoggedIn
+    OfficialSavesWorldOps.createAndLoginPlayer(server, overworld, username, x, y, z, yaw, pitch,
+        mx, my, mz, health, fallDistance, bedSpawn, mainSlots, armorSlots);
   }
 
   @Override
   public void reloadAndLoginPlayer(String username) {
-    dl player = new dl(server, overworld, username, new pu(overworld));
-    player.a = OfficialSavesNet.create();
-    server.f.b(player); // readPlayerDataFromFile
-    server.f.c(player); // playerLoggedIn
+    OfficialSavesWorldOps.reloadAndLoginPlayer(server, overworld, username);
   }
 
   @Override
   public void logoutPlayer(String username) {
-    dl player = server.f.i(username); // getPlayerEntity
-    if (player == null) {
-      throw new IllegalStateException("player not logged in: " + username);
-    }
-    server.f.e(player); // playerLoggedOut
+    OfficialSavesWorldOps.logoutPlayer(server, username);
   }
 
   @Override
@@ -250,5 +232,58 @@ final class OfficialSavesGame implements SavesGame {
   @Override
   public int blockId(Object block) {
     return ((na) block).bn; // Block.blockID
+  }
+
+  @Override public int blockIdAt(int dim, int x, int y, int z) {
+    return world(dim).a(x, y, z);
+  }
+  @Override public void configureNoteBlockEx(int dim, int x, int y, int z, byte n, boolean pr) {
+    OfficialSavesGapOps.configureNoteBlockEx(world(dim), x, y, z, n, pr);
+  }
+  @Override public void placeMovingPistonB173(int dim, int x, int y, int z, int bid, int meta,
+      int facing, boolean ext, boolean head, float prog) {
+    OfficialSavesGapOps.placeMovingPiston(world(dim), x, y, z, bid, meta, facing, ext, head, prog);
+  }
+  @Override public void createAndLoginPlayerEx(int dim, String user, double x, double y, double z,
+      float yaw, float pitch, int hp, int fire, int air, float fall, boolean sleep, int timer,
+      int[] bed, int[][] main, int[][] armor) {
+    OfficialSavesGapOps.createAndLoginPlayerEx(server, world(dim), dim, user, x, y, z, yaw, pitch,
+        hp, fire, air, fall, sleep, timer, bed, main, armor);
+  }
+  @Override public void reloadAndLoginPlayerEx(String user) {
+    OfficialSavesGapOps.reloadAndLoginPlayerEx(server, overworld, user);
+  }
+  @Override public void updatePlayerHealthAndFire(String user, int hp, int fire) {
+    OfficialSavesGapOps.updatePlayerHealthAndFire(server, user, hp, fire);
+  }
+  @Override public String inspectPlayer(String user) {
+    return OfficialSavesInspectOps.inspectPlayer(server, user);
+  }
+  @Override public String inspectTileEntity(int dim, int x, int y, int z) {
+    return OfficialSavesInspectOps.inspectTileEntity(world(dim), x, y, z);
+  }
+  @Override public long probeSaveFormatWorldTime(File runDir, String worldName) {
+    return OfficialSavesGapOps.probeSaveFormatWorldTime(runDir, worldName);
+  }
+  @Override public void convertAlphaToMcRegion(File runDir) {
+    OfficialSavesGapOps.convertAlphaToMcRegion(runDir);
+  }
+  @Override public String checkSessionLockGuard(boolean saveAll, boolean unload, int dim,
+      int cx, int cz) {
+    return OfficialSavesGapOps.checkSessionLockGuard(this, world(dim), saveAll, unload,
+        dim, cx, cz);
+  }
+  @Override public int allocateMapId(int dim) {
+    return world(dim).b("map");
+  }
+  @Override public void createAndUseMap(int dim, int id, int xc, int zc, byte md, byte sc,
+      byte[] colors, String holder) {
+    OfficialSavesGapOps.createAndUseMap(server, world(dim), id, xc, zc, md, sc, colors, holder);
+  }
+  @Override public String inspectMap(int dim, String mapName) {
+    return OfficialSavesInspectOps.inspectMap(world(dim), mapName);
+  }
+  @Override public void markMapDirty(int dim, String mapName) {
+    OfficialSavesGapOps.markMapDirty(world(dim), mapName);
   }
 }

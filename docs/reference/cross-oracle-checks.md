@@ -48,7 +48,7 @@ rather than approximated.
 | `spawn.wire.mapchunk-inflated-consistency` | `wire` single vs `wire` multi (b1.7.3 & 1.2.5) | `wire/evidence/{session,b1.7.3-multi/session,1.2.5/session,1.2.5-multi/session}.trace` | Multi-client peers observe identical inflated `0x33 MapChunk` payloads (49/49 in b1.7.3; 48/48 non-origin in 1.2.5); all 40 chunks outside the `[-1..1]` arena match single-client per version. | `AGREE` |
 | `spawn.b173.ornithe-vs-vanilla` | `server-simulation` vanilla vs `ornithe` | `lockstep/evidence/*.sha256`, `ornithe/server-simulation/traces.sha256` | Loader-neutral Ornithe (Calamus gen2) must match all 19 vanilla traces byte-for-byte. | `AGREE` |
 | `spawn.b173.modloadermp-nonplayer-vs-vanilla` | `server-simulation` vanilla vs `modloadermp` | `lockstep/evidence/*.sha256`, `modloadermp/server-simulation/traces.sha256` | The 5 non-player, non-`/time set` cases have no ModLoaderMP 0xE6 packet and must equal vanilla. | `AGREE` |
-| `stationapi-block-physics-divergence` | `server-simulation` vanilla vs `stationapi` | `lockstep/evidence/block-physics.sha256`, `stationapi/server-simulation/traces.sha256` | Loader-neutral StationAPI matches the 4 pure cases (`arrow-explosion`, `generated-inputs`, `mushroom-spread`, `world-only`), but diverges from vanilla on `block-physics` (tick 202, unbound `BlockTags.INFINIBURN` in `FireBlockMixin#stationapi_allowInfiniburnBlocks`). | `FINDING` |
+| `stationapi-block-physics-divergence` | `server-simulation` vanilla vs `stationapi` | `lockstep/evidence/block-physics.sha256`, `stationapi/server-simulation/traces.sha256` | Loader-neutral StationAPI must match the 4 pure cases (`arrow-explosion`, `generated-inputs`, `mushroom-spread`, `world-only`) and `block-physics`, whose fire on netherrack reads `BlockTags.INFINIBURN` through `FireBlockMixin#stationapi_allowInfiniburnBlocks` (bound since the twins run StatList init first). | `AGREE` |
 | `spawn.terrain-vs-lockstep-trace-gap` | `worldgen` vs `server-simulation` | `real-start-digests.sha256`, `m1-world.trace` | `terrain` commits only whole-trace SHA-256 digests, uses `aux_seeds 1..5` (versus lockstep `17320110701..5`), hashes `blocks`/`meta` separately (versus lockstep `SHA-256(blocks||meta)[0..16]`), and 1.2.5 `world-only` seed `12520120404` is not in `1.2.5/worldgen/real-start-seeds.txt`. | `HASH_ONLY_GAP` |
 
 ### 2. Block states after edits (`CrossCheckBlocks`)
@@ -74,9 +74,9 @@ rather than approximated.
 
 | Check ID | Oracles compared | Frozen inputs | Why they must agree | Status |
 | --- | --- | --- | --- | --- |
-| `nbt.saves.index-digests-and-continuity` | `saves` b1.7.3 vs `saves` 1.2.5 | `saves/evidence/{index.txt,schemas/*}`, `1.2.5/saves/{index.txt,schemas/*}` | All 9 b1.7.3 and 10 1.2.5 `index.txt` hashes match their files; all 17 shared schemas keep identical NBT tag types across versions except the expected McRegion-to-Anvil `chunk.schema` `Level.HeightMap` change (`TAG_Byte_Array -> TAG_Int_Array`). A round-trip diff committed as a summary is checked by the whole diff's SHA-256 the summary carries. | `AGREE` |
+| `nbt.saves.index-digests-and-continuity` | `saves` b1.7.3 vs `saves` 1.2.5 | `saves/evidence/{index.txt,schemas/*}`, `1.2.5/saves/{index.txt,schemas/*}` | All 22 b1.7.3 and 10 1.2.5 `index.txt` hashes match their files; all 24 shared schemas keep identical NBT tag types across versions except the expected McRegion-to-Anvil `chunk.schema` `Level.HeightMap` change (`TAG_Byte_Array -> TAG_Int_Array`). A round-trip diff committed as a summary is checked by the whole diff's SHA-256 the summary carries. | `AGREE` |
 | `nbt.b173.saves-entities-vs-census-and-protocol` | `saves` vs `census` vs `protocol` persistence (b1.7.3) | `saves/evidence/schemas/entity-*.schema`, `census/entities/attributes.tsv`, `b173-entity-persistence-envelope-cycle/smoke.properties` | Every saved entity exists as an instantiable entity in census, carries base `Entity` NBT keys/types, and living mobs carry `Health`/`HurtTime`/`AttackTime`/`DeathTime` while object entities omit living-only combat timers. | `AGREE` |
-| `nbt.b173.saves-tiles-vs-protocol` | `saves` tile schemas vs `protocol` smokes (b1.7.3) | `saves/evidence/schemas/tile-*.schema`, `roundtrip-diff.txt`, `protocol/suite.tsv` | All 7 b1.7.3 tile-entity schemas (`Chest`, `Furnace`, `MobSpawner`, `Music`, `RecordPlayer`, `Sign`, `Trap`) match base `TileEntity` tags and protocol persistence contracts (including Sign `Text1` 15-char truncation). | `AGREE` |
+| `nbt.b173.saves-tiles-vs-protocol` | `saves` tile schemas vs `protocol` smokes (b1.7.3) | `saves/evidence/schemas/tile-*.schema`, `roundtrip-diff.txt`, `protocol/suite.tsv` | All 8 b1.7.3 tile-entity schemas (`Chest`, `Furnace`, `MobSpawner`, `Music`, `Piston`, `RecordPlayer`, `Sign`, `Trap`) match base `TileEntity` tags and protocol persistence contracts (including Sign `Text1` 15-char truncation). | `AGREE` |
 | `nbt.saves-vs-lockstep-nbt-gap` | `saves` vs `server-simulation` | `saves/schemas/*`, `LockstepNbt.java`, `NbtModel.java` | Lockstep v3/v4 `te`/`nbt=` traces are hash-only, and `LockstepNbt` writes `(key, type, value)` without a root name (16 hex) whereas `saves/NbtModel` writes standard `(type, key, value)` with a root name (64 hex). | `HASH_ONLY_GAP` |
 
 ### 5. Light after edits (`CrossCheckLight`)
@@ -107,12 +107,8 @@ oracle's frozen evidence:
 1. **`pr03-difficulty-labels` (PR-03):** Beta 1.7.3 dedicated server ignores `difficulty=N` in
    `server.properties`, so `m467` Hard (`2` vs census `7`) and `m451`/`m585` Normal (`2` vs census
    `5`) ran at Easy (`difficulty=1`).
-2. **`stationapi-block-physics-divergence` (C16):** Loader-neutral StationAPI diverges from frozen
-   vanilla `block-physics` in tick 202 because `LockstepAgent` omits `StatList.init()` before
-   `MinecraftServerMixin#stationapi_loadData`, leaving `BlockTags.INFINIBURN` empty when
-   `FireBlockMixin#stationapi_allowInfiniburnBlocks` runs on netherrack fire (see
-   [StationAPI divergence root causes](stationapi-divergences.md)).
-3. **`x01-b173-jdk-patch-split` (X-01):** b1.7.3 PINs mix `temurin-21.0.12+8` and `temurin-21.0.13+9`.
+2. **`x01-b173-jdk-patch-split` (X-01):** b1.7.3 PINs mix `temurin-21.0.12+8` and `temurin-21.0.13+9`.
 
-The wire findings WR-14, WR-15, WR-22/23/24, C5 and SV-15/TR-06 were fixed and refrozen; their checks
-now report `AGREE`, and the free-running check C8 is in `docs/WIRE_ORACLE.md`.
+The StationAPI block-physics finding C16 and the wire findings WR-14, WR-15, WR-22/23/24, C5 and
+SV-15/TR-06 were fixed and refrozen; their checks now report `AGREE`, and the free-running check C8
+is in `docs/WIRE_ORACLE.md`.

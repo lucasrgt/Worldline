@@ -1,6 +1,6 @@
 ---
 title: StationAPI divergence root causes
-description: Bytecode and runtime bisection of the four unexplained StationAPI server-simulation divergences.
+description: Bytecode and runtime bisection of the four StationAPI server-simulation divergences once left unexplained, and their resolution.
 status: stable
 since: 2.0
 ---
@@ -196,10 +196,39 @@ behavioral differences on real dedicated servers with zero extra mods:
 4. **Clicked-face offset:** `BonemealAPI#generate` attempts the initial plant at
    `(x + side.offsetX, y + side.offsetY, z + side.offsetZ)` rather than vanilla's `(x, y + 1, z)`.
 
-## 4. Note on newly reached hazard when tags bind
+## 4. Hazard reached when tags bind
 
-In counterfactual runs where `StatList.init()` runs before `stationapi_loadData`, one additional
-StationAPI map-iteration site executes that is skipped while tags are empty:
+With `StatList.init()` before `stationapi_loadData`, one more StationAPI map-iteration site runs:
 `net/modificationstation/stationapi/api/registry/RegistryEntryList$Named#copyOf(Ljava/util/Map;)V`
-(`hash-iteration:java/util/Map.keySet`, in `station-registry-api-v0`). Frozen StationAPI PIN
-hazards and trace hashes are kept unchanged until any future harness startup update is refrozen.
+(`hash-iteration:java/util/Map.keySet`, in `station-registry-api-v0`). A bound tag copies its
+membership map and lists its keys. The `stationapi`, `stationapi+probe` and local StationAPI PINs
+declare it.
+
+## 5. Resolution
+
+The oracle twins now call `StatList.func_27092_a()` first, as the official `main` does (see
+[Main prefix](../SERVER_LOCKSTEP.md#main-prefix)). The `stationapi` variant was refrozen:
+
+| Case | Old `traces.sha256` | New | First divergence from vanilla |
+| --- | --- | --- | --- |
+| `block-physics` | `9c4299208f8e` | `8ad7a807c360` | none: equals frozen vanilla |
+| `players-actions` | `64fcd7d2d34b` | `71ab7b2f7d94` | tick 3 (login); the plank recipes craft as in vanilla |
+| `mp-blocks-containers-world` | `1bdfcce72123` | `102fcace8b5c` | tick 3 (login); the furnace lights from a stick as in vanilla; bone meal on grass still differs in tick 290 |
+| `generated-17320110900` | `b24377288031` | unchanged | tick 3 (login); `carol` never opens the workbench under the shift |
+| `nether` | `c759cea42056` | `d7d132893b2e` | setup (sky world) |
+| `generated-17320110802` | `c287f98a4802` | `3c5926e97beb` | setup (sky world) |
+| `generated-17320110803` | `3c34fba1ffc6` | `be988e2b281d` | setup (sky world) |
+| `generated-17320110804` | `8780932dda1a` | `9ee1b968491f` | tick 3 (login), then the sky world |
+| `mp-nether-edges` | `7651d8ff6b53` | `560d2c9db821` | tick 3 (login), then the sky world |
+
+The other ten cases keep their hashes: `arrow-explosion`, `generated-inputs`, `mushroom-spread`
+and `world-only` equal vanilla, and `generated-17320110800`, `generated-17320110801`,
+`mp-boats-fishing-sleep`, `mp-minecarts-rails`, `mp-pvp-wolves-handoff` and `mp-redstone-pistons`
+first diverge in tick 3. `stationapi+probe` `probe-surfaces` moved from `746d503e5fa7` to
+`36aa75821e67`. Five of the nineteen cases now equal vanilla and fourteen diverge.
+
+What remains are real StationAPI differences: the sky dimension it registers, its extra `0xFE`
+login packet and the `BonemealAPI` grass-bonemeal path (section 3). The empty-tag divergences of
+section 2 are gone. The vanilla traces did not move: Beta 1.7.3 26/26 and 1.2.5 7/7 match their
+frozen hashes with the call, as do `modloadermp` 19/19, `modloadermp+probe`, `ornithe` 19/19,
+`ornithe+probe` and `forge-1.2.5` 7/7.

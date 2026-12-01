@@ -17,6 +17,7 @@ import net.minecraft.src.ExtendedBlockStorage;
 import net.minecraft.src.NibbleArray;
 import net.minecraft.src.PropertyManager;
 import net.minecraft.src.ServerConfigurationManager;
+import net.minecraft.src.StatList;
 import net.minecraft.src.ThreadedFileIOBase;
 import net.minecraft.src.WorldInfo;
 import net.minecraft.src.WorldManager;
@@ -37,6 +38,7 @@ final class MappedTerrain125Game implements TerrainGame {
 
   @Override
   public void create(long seed, int dimension, String worldType, File directory) {
+    StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
     MinecraftServer server = new MinecraftServer();
     server.propertyManagerObj = new PropertyManager(new File(directory, "server.properties"));
     server.spawnPeacefulMobs = false;
@@ -68,6 +70,7 @@ final class MappedTerrain125Game implements TerrainGame {
 
   @Override
   public void createRealStart(long seed, File directory) {
+    StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
     MinecraftServer server = new MinecraftServer();
     server.propertyManagerObj = new PropertyManager(new File(directory, "server.properties"));
     server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);

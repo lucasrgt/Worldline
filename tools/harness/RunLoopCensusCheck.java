@@ -43,7 +43,7 @@ public final class RunLoopCensusCheck {
 
     /** One game's census: its file, loops, status columns, driver sources and official inputs. */
     record Game(String id, String census, List<String> columns, Map<String, String[]> methods,
-            Map<String, List<String>> sources, List<String> boundarySources, String clientDesc, String tiny) {
+            Map<String, List<String>> sources, List<String> boundarySources, String jarDesc, String tiny) {
         List<String> loops() { return List.copyOf(methods.keySet()); }
         String header() { return "loop\tcall\tcount\t" + String.join("\t", columns); }
     }
@@ -76,7 +76,7 @@ public final class RunLoopCensusCheck {
             "artifacts/minecraft-1.2.5-client.properties", "local/workspaces/1.2.5/conf/mappings.tiny");
     static final List<Game> GAMES = List.of(B173, MC125);
 
-    private static Map<String, String[]> ordered(Object... pairs) {
+    static Map<String, String[]> ordered(Object... pairs) {
         Map<String, String[]> out = new LinkedHashMap<>();
         for (int index = 0; index < pairs.length; index += 2)
             out.put((String) pairs[index], (String[]) pairs[index + 1]);
@@ -148,7 +148,7 @@ public final class RunLoopCensusCheck {
                 + "): " + rows.size() + " rows, " + replayed + " replayed by the client lockstep");
     }
 
-    private static void check(Path root, Map<String, Row> rows, Row row, String column, String status,
+    static void check(Path root, Map<String, Row> rows, Row row, String column, String status,
             String sources, List<String> problems) {
         Matcher matcher = STATUS.matcher(status);
         if (!matcher.matches()) {
@@ -255,17 +255,21 @@ public final class RunLoopCensusCheck {
 
     /** True when the game's official client JAR and its RetroMCP mappings are present locally. */
     static boolean inputsPresent(Path root, Game game) throws IOException {
-        Path jar = SubsystemExtractor.officialJar(root, game.clientDesc);
+        Path jar = SubsystemExtractor.officialJar(root, game.jarDesc);
         if (game == B173 && !SubsystemExtractor.localInputsPresent(root)) return false;
         return jar != null && Files.isRegularFile(jar) && Files.isRegularFile(root.resolve(game.tiny));
     }
 
     /** The call sites and field writes of the loop methods in the game's official client JAR. */
     static Map<String, Integer> extract(Path root, Game game) throws IOException {
-        Path jar = SubsystemExtractor.officialJar(root, game.clientDesc);
+        Path jar = SubsystemExtractor.officialJar(root, game.jarDesc);
         if (jar == null || !Files.isRegularFile(jar)) throw new IllegalStateException("missing official client JAR");
-        Map<String, SubsystemClassFile.ClassInfo> classes = SubsystemClassFile.readJar(jar);
-        SubsystemMappings map = SubsystemMappings.loadClient(root.resolve(game.tiny));
+        return extract(SubsystemClassFile.readJar(jar), SubsystemMappings.loadClient(root.resolve(game.tiny)), game);
+    }
+
+    /** The call sites and field writes of the game's loop methods in one official JAR's classes. */
+    static Map<String, Integer> extract(Map<String, SubsystemClassFile.ClassInfo> classes, SubsystemMappings map,
+            Game game) {
         Map<String, Integer> out = new TreeMap<>();
         for (String loop : game.loops()) {
             String[] target = game.methods.get(loop);
@@ -296,11 +300,13 @@ public final class RunLoopCensusCheck {
     }
 
     static String shortName(String named) {
-        return named.replace("net/minecraft/src/", "").replace("net/minecraft/client/", "");
+        return named.replace("net/minecraft/src/", "").replace("net/minecraft/client/", "")
+                .replace("net/minecraft/server/", "");
     }
 
     static String shortDesc(String desc) {
-        return desc.replace("Lnet/minecraft/src/", "L").replace("Lnet/minecraft/client/", "L");
+        return desc.replace("Lnet/minecraft/src/", "L").replace("Lnet/minecraft/client/", "L")
+                .replace("Lnet/minecraft/server/", "L");
     }
 
     static Map<String, Row> read(Path file, Game game) throws IOException {

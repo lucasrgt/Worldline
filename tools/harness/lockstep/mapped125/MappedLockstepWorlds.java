@@ -15,6 +15,7 @@ import net.minecraft.src.NetworkListenThread;
 import net.minecraft.src.Packet4UpdateTime;
 import net.minecraft.src.PropertyManager;
 import net.minecraft.src.ServerConfigurationManager;
+import net.minecraft.src.StatList;
 import net.minecraft.src.ThreadedFileIOBase;
 import net.minecraft.src.Vec3D;
 import net.minecraft.src.World;
@@ -37,15 +38,20 @@ final class MappedLockstepWorlds {
 
   void create(LockstepScript script, File directory) {
     this.script = script;
+    StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
     LockstepSeeds.write(server, MinecraftServer.class, "commandHandler", new ConsoleCommandHandler(server));
     server.propertyManagerObj = new PropertyManager(new File(directory, "server.properties"));
+    LockstepSeeds.write(server, MinecraftServer.class, "hostname",
+        server.propertyManagerObj.getStringProperty("server-ip", "")); // startServer offset 110
     server.onlineMode = server.propertyManagerObj.getBooleanProperty("online-mode", true);
     server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);
     server.field_44002_p = server.propertyManagerObj.getBooleanProperty("spawn-npcs", true);
     server.pvpOn = server.propertyManagerObj.getBooleanProperty("pvp", true);
     server.allowFlight = server.propertyManagerObj.getBooleanProperty("allow-flight", false);
     server.motd = server.propertyManagerObj.getStringProperty("motd", "A Minecraft Server");
+    LockstepSeeds.writeInt(server, MinecraftServer.class, "serverPort",
+        server.propertyManagerObj.getIntProperty("server-port", 25565)); // startServer offset 244
     NetworkListenThread listener = LockstepSeeds.allocate(NetworkListenThread.class);
     listener.mcServer = server;
     listener.isListening = true;

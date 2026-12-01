@@ -12,6 +12,7 @@ final class OfficialCensusWorld {
   int nonSlimeChunkX;
 
   void create(long seed, File workDir) {
+    gg.a(); // StatList.func_27092_a: MinecraftServer.main offset 0 (Block, Item <clinit>)
     server = new MinecraftServer();
     server.d = new ky(new File(workDir, "server.properties")); // propertyManagerObj
     server.m = false; // spawnPeacefulMobs

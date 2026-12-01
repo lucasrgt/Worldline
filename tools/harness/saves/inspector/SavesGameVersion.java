@@ -31,7 +31,20 @@ final class SavesGameVersion {
       new CaseSpec("scripted-world-stop", "stop", null),
       new CaseSpec("roundtrip-reload", "save-all", "scripted-world"),
       new CaseSpec("roundtrip-reload-stop", "stop", "scripted-world-stop"),
-      new CaseSpec("autosave-unload-reload", "autosave", null)));
+      new CaseSpec("autosave-unload-reload", "autosave", null),
+      new CaseSpec("level-dat-old-missing", "save-all", "autosave-unload-reload"),
+      new CaseSpec("level-dat-old-corrupt", "save-all", "scripted-world-stop"),
+      new CaseSpec("corrupt-region-recovery", "save-all", null),
+      new CaseSpec("chunk-unload-save-reload", "unload", null),
+      new CaseSpec("nether-regions", "stop", null),
+      new CaseSpec("nether-regions-reload", "stop", "nether-regions"),
+      new CaseSpec("multi-player-sessions", "save-all", null),
+      new CaseSpec("session-lock-contention", "lock-guard", null),
+      new CaseSpec("alpha-to-mcregion-convert", "convert", null),
+      new CaseSpec("maps-worldsaveddata", "save-all", null),
+      new CaseSpec("maps-worldsaveddata-reload", "save-all", "maps-worldsaveddata"),
+      new CaseSpec("tile-entities-edge-values", "stop", null),
+      new CaseSpec("tile-entities-edge-reload", "stop", "tile-entities-edge-values")));
 
   private static final List<CaseSpec> MC125_CASES = Collections.unmodifiableList(Arrays.asList(
       new CaseSpec("fresh-world", "save-all", null),

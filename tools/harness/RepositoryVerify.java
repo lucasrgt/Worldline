@@ -58,6 +58,7 @@ final class RepositoryVerify {
             harness("BehaviorCompletenessCheck"); harness("FunctionalCensusCheck"); });
         report.step("subsystem-census", () -> harness("SubsystemCensusCheck"));
         report.step("run-loop-census", () -> harness("RunLoopCensusCheck"));
+        report.step("server-main-census", () -> harness("ServerMainCensusCheck"));
         report.step("unreachable-ledger", () -> harness("UnreachableLedgerCheck"));
         report.step("adapter-kinds", () -> harness("AdapterKindCheck"));
         if (runtime) {

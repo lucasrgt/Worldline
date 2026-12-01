@@ -27,7 +27,7 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 | StationAPI | `m620-stationapi-testkit-driver` and `b173-stationapi-world-controls-cycle` refrozen on the first-party probe mod (`mods/probes/stationapi`), running headless on Mesa EGL surfaceless with inline resource/tag reloads |
 | `modloadermp` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the ModLoaderMP server overlay, official twin twice (JDK 21, ModLoader's Java 8 reflection emulated in the agent). Five cases equal vanilla; ten differ only by ModLoaderMP's 0xE6 mod-check packet at login; four diverge in the tick of `/time set` (the overlay's `ConsoleCommandHandler` does not shift scheduled ticks). All listed in the PIN |
 | `modloadermp+probe` | `server-simulation`, native era: the first-party ModLoaderMP probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, tile entity, entity, item, recipe and 0xE6 packets; official twin twice. Mod-class coverage is not measured |
-| `stationapi` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Four cases equal vanilla, the others diverge as its PIN lists: the sky world StationAPI adds (at setup), its extra login packet, which overflows the 5120-byte writer buffer and lets every other client play a tick early (tick 3), and a block-physics divergence in tick 202 |
+| `stationapi` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Five cases equal vanilla, the others diverge as its PIN lists: the sky world StationAPI adds (at setup), its extra login packet, which overflows the 5120-byte writer buffer and lets every other client play a tick early (tick 3), and its bone meal on grass (`BonemealAPI`, tick 290 of `mp-blocks-containers-world`) |
 | `stationapi+probe` | `server-simulation`, native era: the first-party StationAPI probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, block entity, entity, item and 0xFE messages |
 | `ornithe` | `server-simulation`, loader-neutral: all nineteen vanilla cases on the official server under Knot with Fabric Loader 0.19.3 and Calamus intermediary gen2, intermediary twin twice. Every case equals frozen vanilla byte-for-byte with no neutral differences or divergences |
 | `ornithe+probe` | `server-simulation`, native era: the first-party Ornithe probe (`mods/probes/ornithe`) in one version-3 case (`probe-surfaces`): registry, Mixin worldgen hook, block, block entity, entity tracking, item, workbench recipe crafting and 0xE7 packets |
@@ -145,10 +145,11 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
   Under StationAPI, `generated-17320110900` diverges at a workbench grid click (tick 227, like
   `players-actions`), `mp-blocks-containers-world` at a furnace that never lights (tick 44) and
   `mp-nether-edges` at setup (the sky world; since the level.dat start, in tick 7);
-  `block-physics` diverges in tick 202. All four non-sky divergences trace to `LockstepAgent`
-  omitting `StatList.init()` before `stationapi_loadData`, leaving `BlockTags`/`ItemTags` empty;
-  restoring it also exposes a genuine StationAPI `BonemealAPI` grass-bonemeal bug (see
-  `docs/reference/stationapi-divergences.md`).
+  `block-physics` diverged in tick 202. All four non-sky divergences traced to the oracle twins
+  skipping `StatList.init()` (`MinecraftServer.main` offset 0) before `stationapi_loadData`,
+  leaving `BlockTags`/`ItemTags` empty. The twins now make the call: those
+  four are gone, `block-physics` equals vanilla, and the genuine StationAPI `BonemealAPI`
+  grass-bonemeal difference remains (see `docs/reference/stationapi-divergences.md`).
 
 ## Server setup fixes: resume notes
 

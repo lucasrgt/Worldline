@@ -21,6 +21,7 @@ final class OfficialTerrain125Game implements TerrainGame {
 
   @Override
   public void create(long seed, int dimension, String worldType, File directory) {
+    ky.a(); // StatList.func_27092_a: MinecraftServer.main offset 0 (Block, Item <clinit>)
     MinecraftServer server = new MinecraftServer();
     server.d = new sv(new File(directory, "server.properties")); // propertyManagerObj
     server.o = false; // spawnPeacefulMobs
@@ -52,6 +53,7 @@ final class OfficialTerrain125Game implements TerrainGame {
 
   @Override
   public void createRealStart(long seed, File directory) {
+    ky.a(); // StatList.func_27092_a: MinecraftServer.main offset 0 (Block, Item <clinit>)
     MinecraftServer server = new MinecraftServer();
     server.d = new sv(new File(directory, "server.properties"));
     server.o = server.d.a("spawn-animals", true);

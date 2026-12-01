@@ -1,3 +1,5 @@
+import net.minecraft.server.MinecraftServer;
+
 /** TileEntity and Entity scripting helpers for the official obfuscated server JAR twin. */
 final class OfficialSavesWorldOps {
   private OfficialSavesWorldOps() {
@@ -104,5 +106,44 @@ final class OfficialSavesWorldOps {
     if (!w.b(mob)) {
       throw new IllegalStateException("failed to spawn " + entityName);
     }
+  }
+
+  static void createAndLoginPlayer(MinecraftServer server, dp overworld, String username,
+      double x, double y, double z, float yaw, float pitch, double mx, double my, double mz,
+      int health, float fallDistance, int[] bedSpawn, int[][] mainSlots, int[][] armorSlots) {
+    dl player = new dl(server, overworld, username, new pu(overworld)); // EntityPlayerMP
+    player.a = OfficialSavesNet.create(); // playerNetServerHandler
+    player.c(x, y, z, yaw, pitch); // setLocationAndAngles
+    player.aS = mx;
+    player.aT = my;
+    player.aU = mz;
+    player.ab = health;
+    player.ba = true; // onGround
+    SavesSeeds.writeFloat(player, lq.class, "bn", fallDistance); // fallDistance
+    if (bedSpawn != null) {
+      player.a(new ay(bedSpawn[0], bedSpawn[1], bedSpawn[2])); // setSpawnChunk
+    }
+    for (int[] s : mainSlots) {
+      player.i.a[s[0]] = new fy(s[1], s[2], s[3]); // inventory.mainInventory
+    }
+    for (int[] s : armorSlots) {
+      player.i.b[s[0]] = new fy(s[1], s[2], s[3]); // inventory.armorInventory
+    }
+    server.f.c(player); // playerLoggedIn
+  }
+
+  static void reloadAndLoginPlayer(MinecraftServer server, dp overworld, String username) {
+    dl player = new dl(server, overworld, username, new pu(overworld));
+    player.a = OfficialSavesNet.create();
+    server.f.b(player); // readPlayerDataFromFile
+    server.f.c(player); // playerLoggedIn
+  }
+
+  static void logoutPlayer(MinecraftServer server, String username) {
+    dl player = server.f.i(username); // getPlayerEntity
+    if (player == null) {
+      throw new IllegalStateException("player not logged in: " + username);
+    }
+    server.f.e(player); // playerLoggedOut
   }
 }

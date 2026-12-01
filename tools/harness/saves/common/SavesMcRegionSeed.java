@@ -32,7 +32,7 @@ final class SavesMcRegionSeed {
     writeRegionFile(new File(endRegion, "r.0.0.mcr"), new int[][] {{0, 0}}, 121, false);
   }
 
-  private static void mkdirs(File dir) throws IOException {
+  static void mkdirs(File dir) throws IOException {
     if (!dir.isDirectory() && !dir.mkdirs()) {
       throw new IOException("failed to create directory: " + dir);
     }
@@ -174,7 +174,7 @@ final class SavesMcRegionSeed {
     return raw.toByteArray();
   }
 
-  private static void writeSampleTileEntities(DataOutputStream out, int x, int y, int z)
+  static void writeSampleTileEntities(DataOutputStream out, int x, int y, int z)
       throws IOException {
     out.writeByte(9);
     writeUtf(out, "TileEntities");
@@ -210,7 +210,7 @@ final class SavesMcRegionSeed {
     out.writeByte(0);
   }
 
-  private static void setNibble(byte[] arr, int idx, int value) {
+  static void setNibble(byte[] arr, int idx, int value) {
     int byteIdx = idx >> 1;
     if ((idx & 1) == 0) {
       arr[byteIdx] = (byte) ((arr[byteIdx] & 0xF0) | (value & 0x0F));
@@ -219,7 +219,7 @@ final class SavesMcRegionSeed {
     }
   }
 
-  private static byte[] zlib(byte[] input) throws IOException {
+  static byte[] zlib(byte[] input) throws IOException {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     try (DeflaterOutputStream def = new DeflaterOutputStream(out)) {
       def.write(input);
@@ -227,37 +227,45 @@ final class SavesMcRegionSeed {
     return out.toByteArray();
   }
 
-  private static void writeUtf(DataOutputStream out, String text) throws IOException {
+  static byte[] gzip(byte[] input) throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    try (GZIPOutputStream gz = new GZIPOutputStream(out)) {
+      gz.write(input);
+    }
+    return out.toByteArray();
+  }
+
+  static void writeUtf(DataOutputStream out, String text) throws IOException {
     byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
     out.writeShort(bytes.length);
     out.write(bytes);
   }
 
-  private static void writeByte(DataOutputStream out, String name, int v) throws IOException {
+  static void writeByte(DataOutputStream out, String name, int v) throws IOException {
     out.writeByte(1);
     writeUtf(out, name);
     out.writeByte(v);
   }
 
-  private static void writeShort(DataOutputStream out, String name, int v) throws IOException {
+  static void writeShort(DataOutputStream out, String name, int v) throws IOException {
     out.writeByte(2);
     writeUtf(out, name);
     out.writeShort(v);
   }
 
-  private static void writeInt(DataOutputStream out, String name, int v) throws IOException {
+  static void writeInt(DataOutputStream out, String name, int v) throws IOException {
     out.writeByte(3);
     writeUtf(out, name);
     out.writeInt(v);
   }
 
-  private static void writeLong(DataOutputStream out, String name, long v) throws IOException {
+  static void writeLong(DataOutputStream out, String name, long v) throws IOException {
     out.writeByte(4);
     writeUtf(out, name);
     out.writeLong(v);
   }
 
-  private static void writeByteArray(DataOutputStream out, String name, byte[] v)
+  static void writeByteArray(DataOutputStream out, String name, byte[] v)
       throws IOException {
     out.writeByte(7);
     writeUtf(out, name);
@@ -265,13 +273,13 @@ final class SavesMcRegionSeed {
     out.write(v);
   }
 
-  private static void writeString(DataOutputStream out, String name, String v) throws IOException {
+  static void writeString(DataOutputStream out, String name, String v) throws IOException {
     out.writeByte(8);
     writeUtf(out, name);
     writeUtf(out, v);
   }
 
-  private static void writeEmptyList(DataOutputStream out, String name, int elemType)
+  static void writeEmptyList(DataOutputStream out, String name, int elemType)
       throws IOException {
     out.writeByte(9);
     writeUtf(out, name);

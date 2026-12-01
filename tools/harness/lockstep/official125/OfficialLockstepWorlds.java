@@ -21,15 +21,18 @@ final class OfficialLockstepWorlds {
       forge.create(this, script, directory);
       return;
     }
+    ky.a(); // StatList.func_27092_a: MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
     LockstepSeeds.write(server, MinecraftServer.class, "A", new un(server));
     server.d = new sv(new File(directory, "server.properties"));
+    LockstepSeeds.write(server, MinecraftServer.class, "y", server.d.a("server-ip", "")); // offset 110
     server.n = server.d.a("online-mode", true);
     server.o = server.d.a("spawn-animals", true);
     server.p = server.d.a("spawn-npcs", true);
     server.q = server.d.a("pvp", true);
     server.r = server.d.a("allow-flight", false);
     server.s = server.d.a("motd", "A Minecraft Server");
+    LockstepSeeds.writeInt(server, MinecraftServer.class, "z", server.d.a("server-port", 25565)); // offset 244
     fk listener = LockstepSeeds.allocate(fk.class);
     listener.c = server;
     listener.b = true;

@@ -16,6 +16,7 @@ import net.minecraft.src.ItemStack;
 import net.minecraft.src.PropertyManager;
 import net.minecraft.src.SaveOldDir;
 import net.minecraft.src.ServerConfigurationManager;
+import net.minecraft.src.StatList;
 import net.minecraft.src.Vec3D;
 import net.minecraft.src.World;
 import net.minecraft.src.WorldInfo;
@@ -30,6 +31,7 @@ final class MappedCensusWorld {
   int nonSlimeChunkX;
 
   void create(long seed, File workDir) {
+    StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
     server.propertyManagerObj = new PropertyManager(new File(workDir, "server.properties"));
     server.spawnPeacefulMobs = false;

@@ -6,13 +6,11 @@ import net.minecraft.src.Block;
 import net.minecraft.src.ChunkCoordinates;
 import net.minecraft.src.ConsoleCommandHandler;
 import net.minecraft.src.Entity;
-import net.minecraft.src.EntityPlayerMP;
 import net.minecraft.src.EntityTracker;
-import net.minecraft.src.ItemInWorldManager;
-import net.minecraft.src.ItemStack;
 import net.minecraft.src.PropertyManager;
 import net.minecraft.src.SaveOldDir;
 import net.minecraft.src.ServerConfigurationManager;
+import net.minecraft.src.StatList;
 import net.minecraft.src.WorldManager;
 import net.minecraft.src.WorldServer;
 import net.minecraft.src.WorldServerMulti;
@@ -25,13 +23,20 @@ final class MappedSavesGame implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
+    StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
     SavesSeeds.writeObject(server, MinecraftServer.class, "commandHandler",
         new ConsoleCommandHandler(server));
-    server.propertyManagerObj = new PropertyManager(new File(runDirectory, "server.properties"));
-    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
-    // set neither, so both default to true)
-    server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);
+    PropertyManager properties = new PropertyManager(new File(runDirectory, "server.properties"));
+    server.propertyManagerObj = properties;
+    // MinecraftServer.startServer (offsets 106-200) and initWorld read these from server.properties
+    // (the cases set none of them, so they keep their defaults)
+    properties.getStringProperty("server-ip", "");
+    server.onlineMode = properties.getBooleanProperty("online-mode", true);
+    server.spawnPeacefulMobs = properties.getBooleanProperty("spawn-animals", true);
+    server.pvpOn = properties.getBooleanProperty("pvp", true);
+    server.allowFlight = properties.getBooleanProperty("allow-flight", false);
+    properties.getIntProperty("server-port", 25565);
     boolean monsters = server.propertyManagerObj.getBooleanProperty("spawn-monsters", true);
     server.networkServer = MappedSavesNet.createListenSink(server);
     server.configManager = new ServerConfigurationManager(server);
@@ -168,44 +173,18 @@ final class MappedSavesGame implements SavesGame {
   public void createAndLoginPlayer(String username, double x, double y, double z, float yaw,
       float pitch, double mx, double my, double mz, int health, float fallDistance, int[] bedSpawn,
       int[][] mainSlots, int[][] armorSlots) {
-    EntityPlayerMP player =
-        new EntityPlayerMP(server, overworld, username, new ItemInWorldManager(overworld));
-    player.playerNetServerHandler = MappedSavesNet.create();
-    player.setLocationAndAngles(x, y, z, yaw, pitch);
-    player.motionX = mx;
-    player.motionY = my;
-    player.motionZ = mz;
-    player.health = health;
-    player.onGround = true;
-    SavesSeeds.writeFloat(player, Entity.class, "fallDistance", fallDistance);
-    if (bedSpawn != null) {
-      player.setSpawnChunk(new ChunkCoordinates(bedSpawn[0], bedSpawn[1], bedSpawn[2]));
-    }
-    for (int[] s : mainSlots) {
-      player.inventory.mainInventory[s[0]] = new ItemStack(s[1], s[2], s[3]);
-    }
-    for (int[] s : armorSlots) {
-      player.inventory.armorInventory[s[0]] = new ItemStack(s[1], s[2], s[3]);
-    }
-    server.configManager.playerLoggedIn(player);
+    MappedSavesWorldOps.createAndLoginPlayer(server, overworld, username, x, y, z, yaw, pitch,
+        mx, my, mz, health, fallDistance, bedSpawn, mainSlots, armorSlots);
   }
 
   @Override
   public void reloadAndLoginPlayer(String username) {
-    EntityPlayerMP player =
-        new EntityPlayerMP(server, overworld, username, new ItemInWorldManager(overworld));
-    player.playerNetServerHandler = MappedSavesNet.create();
-    server.configManager.readPlayerDataFromFile(player);
-    server.configManager.playerLoggedIn(player);
+    MappedSavesWorldOps.reloadAndLoginPlayer(server, overworld, username);
   }
 
   @Override
   public void logoutPlayer(String username) {
-    EntityPlayerMP player = server.configManager.getPlayerEntity(username);
-    if (player == null) {
-      throw new IllegalStateException("player not logged in: " + username);
-    }
-    server.configManager.playerLoggedOut(player);
+    MappedSavesWorldOps.logoutPlayer(server, username);
   }
 
   @Override
@@ -263,5 +242,57 @@ final class MappedSavesGame implements SavesGame {
   @Override
   public int blockId(Object block) {
     return ((Block) block).blockID;
+  }
+
+  @Override public int blockIdAt(int dim, int x, int y, int z) {
+    return world(dim).getBlockId(x, y, z);
+  }
+  @Override public void configureNoteBlockEx(int dim, int x, int y, int z, byte n, boolean pr) {
+    MappedSavesGapOps.configureNoteBlockEx(world(dim), x, y, z, n, pr);
+  }
+  @Override public void placeMovingPistonB173(int dim, int x, int y, int z, int bid, int meta,
+      int facing, boolean ext, boolean head, float prog) {
+    MappedSavesGapOps.placeMovingPiston(world(dim), x, y, z, bid, meta, facing, ext, head, prog);
+  }
+  @Override public void createAndLoginPlayerEx(int dim, String user, double x, double y, double z,
+      float yaw, float pitch, int hp, int fire, int air, float fall, boolean sleep, int timer,
+      int[] bed, int[][] main, int[][] armor) {
+    MappedSavesGapOps.createAndLoginPlayerEx(server, world(dim), dim, user, x, y, z, yaw, pitch,
+        hp, fire, air, fall, sleep, timer, bed, main, armor);
+  }
+  @Override public void reloadAndLoginPlayerEx(String user) {
+    MappedSavesGapOps.reloadAndLoginPlayerEx(server, overworld, user);
+  }
+  @Override public void updatePlayerHealthAndFire(String user, int hp, int fire) {
+    MappedSavesGapOps.updatePlayerHealthAndFire(server, user, hp, fire);
+  }
+  @Override public String inspectPlayer(String user) {
+    return MappedSavesInspectOps.inspectPlayer(server, user);
+  }
+  @Override public String inspectTileEntity(int dim, int x, int y, int z) {
+    return MappedSavesInspectOps.inspectTileEntity(world(dim), x, y, z);
+  }
+  @Override public long probeSaveFormatWorldTime(File runDir, String worldName) {
+    return MappedSavesGapOps.probeSaveFormatWorldTime(runDir, worldName);
+  }
+  @Override public void convertAlphaToMcRegion(File runDir) {
+    MappedSavesGapOps.convertAlphaToMcRegion(runDir);
+  }
+  @Override public String checkSessionLockGuard(boolean saveAll, boolean unload, int dim,
+      int cx, int cz) {
+    return MappedSavesGapOps.checkSessionLockGuard(this, world(dim), saveAll, unload, dim, cx, cz);
+  }
+  @Override public int allocateMapId(int dim) {
+    return world(dim).func_28104_b("map");
+  }
+  @Override public void createAndUseMap(int dim, int id, int xc, int zc, byte md, byte sc,
+      byte[] colors, String holder) {
+    MappedSavesGapOps.createAndUseMap(server, world(dim), id, xc, zc, md, sc, colors, holder);
+  }
+  @Override public String inspectMap(int dim, String mapName) {
+    return MappedSavesInspectOps.inspectMap(world(dim), mapName);
+  }
+  @Override public void markMapDirty(int dim, String mapName) {
+    MappedSavesGapOps.markMapDirty(world(dim), mapName);
   }
 }
