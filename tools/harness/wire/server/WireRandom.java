@@ -9,17 +9,38 @@ import java.util.Random;
  * Rewritten game {@code new Random()} sites invoke {@link #create(Object, String, int)}.
  */
 public final class WireRandom {
-  static final long WORLD_SEED = 17320110707L;
-  static final long RAND_SEED = 17320110701L;
-  static final long DIST_SEED = 17320110702L;
-  static final long MATH_SEED = 17320110703L;
-  static final long ENTITY_SEED = 17320110704L;
-  static final long CONTAINER_SEED = 17320110705L;
+  /**
+   * The wire fixture's seeds; {@code -Dwire.seeds=WORLD,RAND,DIST,MATH,ENTITY,CONTAINER} replaces
+   * them (the client lockstep's connect mode passes its script's seeds).
+   */
+  private static final long[] SEEDS = seeds(System.getProperty("wire.seeds"));
+  static final long WORLD_SEED = SEEDS[0];
+  static final long RAND_SEED = SEEDS[1];
+  static final long DIST_SEED = SEEDS[2];
+  static final long MATH_SEED = SEEDS[3];
+  static final long ENTITY_SEED = SEEDS[4];
+  static final long CONTAINER_SEED = SEEDS[5];
 
   private static final Map<Object, Integer> WORLDS = new IdentityHashMap<>();
   private static int nextWorld;
 
   private WireRandom() {
+  }
+
+  private static long[] seeds(String text) {
+    if (text == null) {
+      return new long[] {17320110707L, 17320110701L, 17320110702L, 17320110703L, 17320110704L,
+          17320110705L};
+    }
+    String[] part = text.split(",");
+    if (part.length != 6) {
+      throw new IllegalArgumentException("wire.seeds needs six values: " + text);
+    }
+    long[] values = new long[6];
+    for (int i = 0; i < 6; i++) {
+      values[i] = Long.parseLong(part[i].trim());
+    }
+    return values;
   }
 
   public static synchronized Random create(Object owner, String type, int ordinal) {

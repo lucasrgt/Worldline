@@ -39,6 +39,7 @@ public final class WireWriterModel {
   private final DataOutputStream out;
   private final boolean sleepWriter;
   private final boolean server;
+  private final WireNetNames names;
   private final List<Long> starts = new ArrayList<>();
   private Thread driver;
   private int epoch;
@@ -49,43 +50,37 @@ public final class WireWriterModel {
   boolean inputAtWake = true;
 
   private WireWriterModel(Object manager, Method sendPacket, Gate gate, Wire wire,
-      DataOutputStream out, boolean sleepWriter, boolean server) {
-    this.server = server;
+      DataOutputStream out, WireNetNames names) {
+    this.names = names;
+    this.server = names.server();
     this.manager = manager;
     this.sendPacket = sendPacket;
     this.gate = gate;
     this.wire = wire;
     this.out = out;
-    this.sleepWriter = sleepWriter;
+    this.sleepWriter = names.sleepWriter();
   }
 
-  /** NetworkManager fields k (socketOutputStream), r (writeThread), h (socket), y (warm-up). */
+  /** NetworkManager socketOutputStream, writeThread, networkSocket and the warm-up counter. */
   static WireWriterModel attach(Object manager) throws Exception {
     Class<?> type = manager.getClass();
-    boolean sleepWriter = "jl".equals(type.getName()) || "pf".equals(type.getName());
-    String send = switch (type.getName()) {
-      case "jl" -> "f";
-      case "qq" -> "g";
-      case "pf", "lg" -> "d";
-      default -> throw new IllegalStateException("unknown NetworkManager " + type.getName());
-    };
-    Method sendPacket = type.getDeclaredMethod(send);
+    WireNetNames names = WireNetNames.of(type);
+    boolean sleepWriter = names.sleepWriter();
+    Method sendPacket = type.getDeclaredMethod(names.sendPacket());
     sendPacket.setAccessible(true);
-    Field streamField = field(type, "k");
-    Field writerField = field(type, "r");
+    Field streamField = field(type, names.stream());
+    Field writerField = field(type, names.writer());
     Thread realWriter = (Thread) writerField.get(manager);
-    Socket socket = (Socket) field(type, "h").get(manager);
+    Socket socket = (Socket) field(type, names.socket()).get(manager);
     Wire wire = new Wire(socket.getOutputStream());
     Gate gate = new Gate(wire, realWriter);
     DataOutputStream out = new DataOutputStream(gate);
     streamField.set(manager, out);
-    boolean server = "jl".equals(type.getName()) || "qq".equals(type.getName());
-    WireWriterModel model = new WireWriterModel(manager, sendPacket, gate, wire, out,
-        sleepWriter, server);
+    WireWriterModel model = new WireWriterModel(manager, sendPacket, gate, wire, out, names);
     writerField.set(manager, model.new WakeHook());
     gate.awaitParked(sleepWriter ? 4L * B173_SLEEP : 200L);
     // the real thread ran its first loop at start; from here on only the model calls sendPacket
-    field(type, "y").setInt(manager, 49);
+    field(type, names.warmUp()).setInt(manager, 49);
     return model;
   }
 
@@ -184,9 +179,9 @@ public final class WireWriterModel {
       gate.realFlush();
     } catch (IOException error) {
       try {
-        Field terminating = field(manager.getClass(), "t");
+        Field terminating = field(manager.getClass(), names.terminating());
         if (!terminating.getBoolean(manager)) {
-          Method onError = manager.getClass().getDeclaredMethod("a", Exception.class);
+          Method onError = manager.getClass().getDeclaredMethod(names.onError(), Exception.class);
           onError.setAccessible(true);
           onError.invoke(manager, error);
         }

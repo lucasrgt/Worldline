@@ -22,11 +22,13 @@ public final class WireNetCounter {
   private final Field runningField;
   private final Field serverTermField;
   private final Field termField;
+  private final WireNetNames names;
   private WireWriterModel model;
 
   private WireNetCounter(Object networkManager, List<Object> readQueue, AtomicLong readCount,
-      Field runningField, Field serverTermField, Field termField) {
+      Field runningField, Field serverTermField, Field termField, WireNetNames names) {
     this.networkManager = networkManager;
+    this.names = names;
     this.readQueue = readQueue;
     this.readCount = readCount;
     this.runningField = runningField;
@@ -46,10 +48,11 @@ public final class WireNetCounter {
 
   private static WireNetCounter attach(Object networkManager, boolean modeled) throws Exception {
     Class<?> type = networkManager.getClass();
-    Field lockField = field(type, "g");
-    Field readField = field(type, "m");
-    Field dataField = field(type, "n");
-    Field chunkField = field(type, "o");
+    WireNetNames names = WireNetNames.of(type);
+    Field lockField = field(type, names.sendLock());
+    Field readField = field(type, names.readQueue());
+    Field dataField = field(type, names.dataQueue());
+    Field chunkField = field(type, names.chunkQueue());
     Object sendLock = lockField.get(networkManager);
     AtomicLong readCounter = new AtomicLong();
     WireNetCounter counter;
@@ -64,7 +67,8 @@ public final class WireNetCounter {
       List<Object> wrappedRead = Collections.synchronizedList(
           new CountingList(new ArrayList<>(curRead), readCounter, null));
       counter = new WireNetCounter(networkManager, wrappedRead, readCounter,
-          field(type, "l"), field(type, "q"), field(type, "t"));
+          field(type, names.running()), field(type, names.serverTerminating()),
+          field(type, names.terminating()), names);
       readField.set(networkManager, wrappedRead);
       dataField.set(networkManager, Collections.synchronizedList(
           new CountingList(new ArrayList<>(), new AtomicLong(), counter)));
@@ -113,7 +117,7 @@ public final class WireNetCounter {
     }
     try {
       java.lang.reflect.Method shutdown =
-          networkManager.getClass().getMethod("a", String.class, Object[].class);
+          networkManager.getClass().getMethod(names.shutdown(), String.class, Object[].class);
       model.closeTimer(() -> {
         try {
           shutdown.invoke(networkManager, "disconnect.closed", new Object[0]);
@@ -178,7 +182,7 @@ public final class WireNetCounter {
 
   private String terminationReason() {
     try {
-      Field reason = networkManager.getClass().getDeclaredField("u");
+      Field reason = networkManager.getClass().getDeclaredField(names.reason());
       reason.setAccessible(true);
       return (String) reason.get(networkManager);
     } catch (ReflectiveOperationException error) {
