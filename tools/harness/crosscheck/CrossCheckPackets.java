@@ -41,9 +41,10 @@ final class CrossCheckPackets {
                 "tools/harness/wire/evidence/*/session.trace; "
                         + "tools/harness/lockstep/evidence/{m1-world.trace,players-actions.sha256}",
                 CrossCheckModel.Status.HASH_ONLY_GAP,
-                "lockstep v2/v4 traces commit only SHA-256 digests, m1-world.trace is v1 (no network "
-                        + "handler / zero pk= lines), and LockstepClient.read hashes raw zlib bytes (SL-31) "
-                        + "on different scripts; pass --traces-dir to audit local pk= lines"));
+                "both oracles send on NetworkWriterSchedule, but no lockstep script replays a wire "
+                        + "session (other fixture world, view distance and scripted client), lockstep "
+                        + "v2/v4 traces commit only SHA-256 digests, pk= lines carry a count and a hash, "
+                        + "not packet ids, and m1-world.trace is v1 (no network handler)"));
         return results;
     }
 
