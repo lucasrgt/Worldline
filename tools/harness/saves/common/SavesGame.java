@@ -138,4 +138,69 @@ interface SavesGame {
 
   default void drainIo() {
   }
+
+  default int blockIdAt(int dim, int x, int y, int z) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default void configureNoteBlockEx(int dim, int x, int y, int z, byte note, boolean prevRed) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default void placeMovingPistonB173(int dim, int x, int y, int z, int blockId, int meta,
+      int facing, boolean extending, boolean renderHead, float progress) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default void createAndLoginPlayerEx(int dim, String username, double x, double y, double z,
+      float yaw, float pitch, int health, int fire, int air, float fallDistance,
+      boolean sleeping, int sleepTimer, int[] bedSpawn, int[][] mainSlots, int[][] armorSlots) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default void reloadAndLoginPlayerEx(String username) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default void updatePlayerHealthAndFire(String username, int health, int fire) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default String inspectPlayer(String username) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default String inspectTileEntity(int dim, int x, int y, int z) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default long probeSaveFormatWorldTime(File runDir, String worldName) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default void convertAlphaToMcRegion(File runDir) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default String checkSessionLockGuard(boolean viaSaveAll, boolean viaUnload, int dim,
+      int cx, int cz) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default int allocateMapId(int dim) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default void createAndUseMap(int dim, int mapId, int xCenter, int zCenter, byte mapDim,
+      byte scale, byte[] colors, String holderUsername) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default String inspectMap(int dim, String mapName) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
+
+  default void markMapDirty(int dim, String mapName) {
+    throw new UnsupportedOperationException("b1.7.3 gap op");
+  }
 }

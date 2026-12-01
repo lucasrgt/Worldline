@@ -1,6 +1,9 @@
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Random;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 /**
  * Reflection helpers for the save-oracle driver: reseeds {@code Math.random()}, allocates
@@ -30,6 +33,16 @@ final class SavesSeeds {
     }
   }
 
+  static int readInt(Object target, Class<?> owner, String name) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      return field.getInt(target);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot read int field " + name, error);
+    }
+  }
+
   static void writeInt(Object target, Class<?> owner, String name, int value) {
     try {
       Field field = owner.getDeclaredField(name);
@@ -37,6 +50,36 @@ final class SavesSeeds {
       field.setInt(target, value);
     } catch (ReflectiveOperationException error) {
       throw new IllegalStateException("cannot write int field " + name, error);
+    }
+  }
+
+  static boolean readBoolean(Object target, Class<?> owner, String name) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      return field.getBoolean(target);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot read boolean field " + name, error);
+    }
+  }
+
+  static void writeBoolean(Object target, Class<?> owner, String name, boolean value) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      field.setBoolean(target, value);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot write boolean field " + name, error);
+    }
+  }
+
+  static float readFloat(Object target, Class<?> owner, String name) {
+    try {
+      Field field = owner.getDeclaredField(name);
+      field.setAccessible(true);
+      return field.getFloat(target);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("cannot read float field " + name, error);
     }
   }
 
@@ -78,5 +121,50 @@ final class SavesSeeds {
     } catch (ReflectiveOperationException error) {
       throw new IllegalStateException("cannot invoke " + owner.getName() + "." + name, error);
     }
+  }
+
+  static Throwable unwrap(Throwable error) {
+    Throwable cur = error;
+    while (cur.getCause() != null && cur.getCause() != cur) {
+      cur = cur.getCause();
+    }
+    return cur;
+  }
+
+  static Throwable captureSaveAllError(final SavesGame game) {
+    final Throwable[] seen = new Throwable[1];
+    Logger logger = Logger.getLogger("Minecraft");
+    Handler handler = new Handler() {
+      @Override
+      public void publish(LogRecord record) {
+        if (seen[0] == null && record != null && record.getThrown() != null) {
+          seen[0] = record.getThrown();
+        }
+      }
+
+      @Override
+      public void flush() {
+      }
+
+      @Override
+      public void close() {
+      }
+    };
+    logger.addHandler(handler);
+    try {
+      game.runSaveAll();
+    } finally {
+      logger.removeHandler(handler);
+    }
+    return seen[0];
+  }
+
+  static int fnv32(byte[] data) {
+    int hash = 0x811C9DC5;
+    for (int i = 0; i < data.length; i++) {
+      hash ^= (data[i] & 0xFF);
+      hash *= 0x01000193;
+    }
+    return hash;
   }
 }
