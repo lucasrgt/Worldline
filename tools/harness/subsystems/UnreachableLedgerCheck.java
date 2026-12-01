@@ -155,6 +155,15 @@ public final class UnreachableLedgerCheck {
                     || proof.startsWith("dead-branch:const-field-init:")
                     || proof.startsWith("dead-branch:dead-instanceof:")
                     || proof.startsWith("dead-branch:const-nextint1:")
+                    || proof.startsWith("dead-branch:const-nextint-range:")
+                    || proof.startsWith("dead-branch:int-range:")
+                    || proof.startsWith("dead-branch:double-bound:")
+                    || proof.startsWith("dead-branch:const-call-arg:")
+                    || proof.startsWith("dead-branch:call-arg-range:")
+                    || proof.startsWith("dead-branch:fresh-single-use-zero:")
+                    || proof.startsWith("dead-branch:const-size-buffer:")
+                    || proof.startsWith("dead-branch:implied-can-place:")
+                    || proof.startsWith("dead-branch:byte-array-value-set:")
                     || proof.startsWith("dead-branch:const-literal:")
                     || proof.startsWith("dead-branch:const-factory-arg:");
             default -> false;

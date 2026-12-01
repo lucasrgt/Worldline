@@ -30,7 +30,7 @@ processes (`OfficialLockstepMain`, compiled against the untouched server JAR nam
 byte-identical. Two runs per twin prove run-to-run determinism; mapped against official proves the
 driver does not depend on decompiler artifacts. After agreement one copy is kept at
 `.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.
-`verify` of the 26 vanilla evidence scripts takes about 20 minutes under the default two twin
+`verify` of the 27 vanilla evidence scripts takes about 20 minutes under the default two twin
 processes at a time (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1`, measured
 with JaCoCo coverage).
 
@@ -818,6 +818,7 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `mp-world-edges-void` | Three concurrent clients, 352 ticks (`mobs=0`, difficulty 0): out-of-world `y=-1` and `y=128` guards in `World`, player fall past `y < -64` void damage/death (`EntityLiving.kill`) and respawn, void entity drops (`Entity.kill`), water/lava/sand/gravel/glowstone/torch/piston behavior at `y=0` and `y=127`, player digging at `y=0`/`y=127`, placement attempts at `y=-1`/`y=128`, and upward projectiles above `y=128` | `23c68262646ad90e32b433fe45bd3b746938d0ad21a840070230c6b6f43527d9` |
 | `mp-thunder-lightning` | One client, 326 ticks (`mobs=1`, level.dat `rain 10000 1`, `thunder 10000 1`, so both strengths start at 1): the lightning bolt `World.doRandomUpdateTicks` makes at tick 86 on `(16, 64, -47)` turns an `EntityPig` into an `EntityPigZombie` and charges two `EntityCreeper`s in a pen built around that column; at difficulty 1 the bolt lights no fire; a charged creeper then explodes next to alice | `cde1e6906a9c68b518f9f0e3ccd98400eb511ea6c058fefc558fe1e4b3de8089` |
 | `mp-piston-moving-window` | Two clients, 323 ticks (`mobs=0`, difficulty 0): all 6 piston orientations (`0..5`) during the 2-tick extending and retracting `BlockPistonMoving` (36) windows and extended `BlockPistonExtension` (34) state — entity pushing (`TileEntityPiston.func_31009_a`), `getCollisionBoundingBoxFromPool`, projectile raytrace (`setBlockBoundsBasedOnState`), `blockActivated`, null-TE fallback, orphan extension removal, 1-tick mid-motion retraction, mobility checks, and TNT exploding live block 36 (`dropBlockAsItemWithChance`) | `f3c246c89fb9db5d0680d609efa4f17d8fe4ae4a9827bff72931cd3ea567b21e` |
+| `bigtree-ceiling` | Version 1. Mobs off, 36-block preload, idle anchor, 10 ticks: 49 oak saplings on dirt at y=101 spaced 7 blocks apart beneath 1x1 stone ceilings at y=107 (6-block clearance), bonemealed (`351:15`) on tick 2; deterministically exercises `WorldGenBigTree.func_422_e` (`fn#e()Z` `8/8` branches, `99/99` instructions) ceiling truncation (`var4 >= 6`), closing `WorldGenBigTree` to `84/84` (100.0%) reachable branches in the worldgen ∪ server-simulation union | `08c033059b6834a4ac660f937e2e250a3d12119a06d4b5f4049be784cf587682` |
 
 `m1-world.trace` (about 1.5 MB) is published next to its script; the others are frozen by hash.
 `m1-world` exercises worldgen scheduled ticks (about 235,000 pending at setup), lava and water
@@ -909,8 +910,9 @@ no client-only classes.
 
 | Run | Methods run | Branches | Simulation branches |
 | --- | --- | --- | --- |
-| `arrow-explosion` | 999 / 3288 | 2786 / 12653 | 2380 / 8879 (26.8%) |
-| `block-physics` | 1060 / 3288 | 2964 / 12653 | 2401 / 8879 (27.0%) |
+| `arrow-explosion` | 1000 / 3288 | 2786 / 12653 | 2380 / 8879 (26.8%) |
+| `bigtree-ceiling` | 895 / 3288 | 2545 / 12653 | 2102 / 8879 (23.7%) |
+| `block-physics` | 1061 / 3288 | 2964 / 12653 | 2401 / 8879 (27.0%) |
 | `generated-17320110800` | 2035 / 3288 | 5941 / 12653 | 4554 / 8879 (51.3%) |
 | `generated-17320110801` | 2037 / 3288 | 5732 / 12653 | 4374 / 8879 (49.3%) |
 | `generated-17320110802` | 1860 / 3288 | 5432 / 12653 | 4291 / 8879 (48.3%) |
@@ -935,7 +937,7 @@ no client-only classes.
 | `mushroom-spread` | 1026 / 3288 | 2816 / 12653 | 2272 / 8879 (25.6%) |
 | `nether` | 1629 / 3288 | 4701 / 12653 | 3720 / 8879 (41.9%) |
 | `players-actions` | 1760 / 3288 | 4942 / 12653 | 3657 / 8879 (41.2%) |
-| **aggregate (26 runs, clean merge)** | **2602 / 3288 (79.1%)** | **9583 / 12653 (75.7%)** | **7255 / 8879 (81.7%)** |
+| **aggregate (27 runs, clean merge)** | **2603 / 3288 (79.2%)** | **9586 / 12653 (75.8%)** | **7258 / 8879 (81.7%)** |
 
 The tables and deltas that follow were measured on the server-gaps branch before the setup fixes
 (level.dat start, Beta 1.7.3 difficulty, the walk-away `mp-chunk-reload`, the new

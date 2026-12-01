@@ -22,10 +22,11 @@ final class UnreachableAnalyzer {
         for (String name : classes.keySet()) if (isThirdParty(name)) thirdParty.add(name);
         Map<String, Map<Integer, UnreachableCfg.GuardReason>> factoryGuards =
                 UnreachableProofs.findConstFactoryGuards(classes);
+        Map<String, Map<Integer, UnreachableCfg.GuardReason>> allGuards = factoryGuards;
         Map<String, Integer> constFields = new HashMap<>();
         Map<String, String> fieldProofs = new HashMap<>();
         Set<String> deadTypes = new HashSet<>();
-        State state = runRta(classes, thirdParty, constFields, deadTypes, factoryGuards);
+        State state = runRta(classes, thirdParty, constFields, deadTypes, allGuards);
         for (int iter = 0; iter < 5; iter++) {
             Map<String, Integer> nextConst = new HashMap<>();
             Map<String, String> nextProofs = new HashMap<>();
@@ -39,14 +40,21 @@ final class UnreachableAnalyzer {
                     nextDead.add(c.name());
                 }
             }
-            if (nextConst.equals(constFields) && nextDead.equals(deadTypes)) break;
+            Map<String, Map<Integer, UnreachableCfg.GuardReason>> nextGuards = new HashMap<>(factoryGuards);
+            UnreachableMathProofs.mergeGuards(nextGuards,
+                    UnreachableDoubleBounds.findConstDoubleArgGuards(classes, state.reachable, state.cfgs));
+            UnreachableMathProofs.mergeGuards(nextGuards, UnreachableMathProofs.findAllInterproc(
+                    classes, state.reachable, state.instantiated, state.cfgs));
+            if (nextConst.equals(constFields) && nextDead.equals(deadTypes)
+                    && nextGuards.equals(allGuards)) break;
             constFields = nextConst;
             fieldProofs = nextProofs;
             deadTypes = nextDead;
-            state = runRta(classes, thirdParty, constFields, deadTypes, factoryGuards);
+            allGuards = nextGuards;
+            state = runRta(classes, thirdParty, constFields, deadTypes, allGuards);
         }
         return collectFindings(classes, thirdParty, state, constFields, fieldProofs,
-                deadTypes, factoryGuards);
+                deadTypes, allGuards);
     }
 
     static boolean isThirdParty(String internalName) {

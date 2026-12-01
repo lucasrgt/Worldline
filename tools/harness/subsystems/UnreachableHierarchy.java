@@ -110,6 +110,37 @@ final class UnreachableHierarchy {
         return null;
     }
 
+    static Double doubleConstOf(UnreachableClassFile.Insn ins) {
+        if (ins.op() == 14) return 0.0;
+        if (ins.op() == 15) return 1.0;
+        if (ins.op() == 20 && ins.dblLdc()) return ins.dblVal();
+        return null;
+    }
+
+    static Integer intLoadSlot(UnreachableClassFile.Insn ins) {
+        if (ins.op() == 21) return ins.intVal();
+        if (ins.op() >= 26 && ins.op() <= 29) return ins.op() - 26;
+        return null;
+    }
+
+    static Integer intStoreSlot(UnreachableClassFile.Insn ins) {
+        if (ins.op() == 54) return ins.intVal();
+        if (ins.op() >= 59 && ins.op() <= 62) return ins.op() - 59;
+        return null;
+    }
+
+    static Integer doubleLoadSlot(UnreachableClassFile.Insn ins) {
+        if (ins.op() == 24) return ins.intVal();
+        if (ins.op() >= 38 && ins.op() <= 41) return ins.op() - 38;
+        return null;
+    }
+
+    static Integer doubleStoreSlot(UnreachableClassFile.Insn ins) {
+        if (ins.op() == 57) return ins.intVal();
+        if (ins.op() >= 71 && ins.op() <= 74) return ins.op() - 71;
+        return null;
+    }
+
     static int countArgs(String desc) {
         int n = 0;
         for (int i = 1; desc.charAt(i) != ')'; i++) {

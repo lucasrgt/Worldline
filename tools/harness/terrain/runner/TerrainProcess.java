@@ -89,6 +89,18 @@ final class TerrainProcess {
     return Integer.parseInt(spec);
   }
 
+  static int maxJobs() {
+    String raw = System.getenv("WORLDLINE_EXTERNAL_JOBS");
+    if (raw == null || raw.trim().isEmpty())
+      return 2;
+    try {
+      int parsed = Integer.parseInt(raw.trim());
+      return Math.max(1, Math.min(2, parsed));
+    } catch (NumberFormatException ignored) {
+      return 2;
+    }
+  }
+
   static void require(boolean condition, String message) {
     if (!condition)
       throw new IllegalStateException(message);

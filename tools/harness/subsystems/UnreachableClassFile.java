@@ -103,13 +103,15 @@ final class UnreachableClassFile {
         String[] utf8 = new String[count];
         int[] first = new int[count];
         int[] second = new int[count];
+        double[] doubles = new double[count];
         for (int i = 1; i < count; i++) {
             int tag = in.readUnsignedByte();
             tags[i] = tag;
             switch (tag) {
                 case 1 -> utf8[i] = in.readUTF();
                 case 3, 4 -> first[i] = in.readInt();
-                case 5, 6 -> { in.readLong(); i++; }
+                case 5 -> { in.readLong(); i++; }
+                case 6 -> { doubles[i] = Double.longBitsToDouble(in.readLong()); i++; }
                 case 7, 8, 16, 19, 20 -> first[i] = in.readUnsignedShort();
                 case 9, 10, 11, 12, 17, 18 -> {
                     first[i] = in.readUnsignedShort();
@@ -119,7 +121,7 @@ final class UnreachableClassFile {
                 default -> throw new IllegalArgumentException("unsupported constant-pool tag: " + tag);
             }
         }
-        return new ConstPool(tags, utf8, first, second);
+        return new ConstPool(tags, utf8, first, second, doubles);
     }
 
     private static List<Fld> readFields(DataInputStream in, ConstPool pool) throws IOException {
@@ -190,15 +192,20 @@ final class UnreachableClassFile {
     }
 
     private static Insn decodeInsn(byte[] code, int pc, int op, ConstPool pool) {
-        int val = 0;
-        boolean intLdc = false;
+        int val = 0, aux = 0;
+        boolean intLdc = false, dblLdc = false;
+        double dblVal = 0.0;
         String classConst = null, strConst = null, owner = null, name = null, desc = null;
         int swCases = 0;
         int[] targets = null;
         if (op == 16) val = code[pc + 1];
         else if (op == 17) val = (short) u16(code, pc + 1);
-        else if (op >= 21 && op <= 25) val = code[pc + 1] & 0xFF;
-        else if (op == 18 || op == 19) {
+        else if ((op >= 21 && op <= 25) || (op >= 54 && op <= 58) || op == 188) val = code[pc + 1] & 0xFF;
+        else if (op == 132) { val = code[pc + 1] & 0xFF; aux = code[pc + 2]; }
+        else if (op == 20) {
+            int idx = u16(code, pc + 1);
+            if (pool.tag(idx) == 6) { dblVal = pool.dblVal(idx); dblLdc = true; }
+        } else if (op == 18 || op == 19) {
             int idx = op == 18 ? (code[pc + 1] & 0xFF) : u16(code, pc + 1);
             if (pool.tag(idx) == 7) classConst = pool.className(idx);
             else if (pool.tag(idx) == 8) strConst = pool.className(idx);
@@ -230,7 +237,8 @@ final class UnreachableClassFile {
             targets[0] = pc + i32(code, al);
             for (int k = 0; k < pairs; k++) targets[k + 1] = pc + i32(code, al + 8 + k * 8 + 4);
         }
-        return new Insn(pc, op, val, intLdc, classConst, strConst, owner, name, desc, swCases, targets);
+        return new Insn(pc, op, val, aux, intLdc, dblVal, dblLdc, classConst, strConst,
+                owner, name, desc, swCases, targets);
     }
 
     private static int stepWidth(byte[] code, int pc, int op) {
@@ -289,9 +297,10 @@ final class UnreachableClassFile {
 
     private record Decoded(List<Insn> insns, List<ExEntry> handlers) { }
 
-    private record ConstPool(int[] tags, String[] utf8, int[] first, int[] second) {
+    private record ConstPool(int[] tags, String[] utf8, int[] first, int[] second, double[] doubles) {
         int tag(int index) { return tags[index]; }
         int intVal(int index) { return first[index]; }
+        double dblVal(int index) { return doubles[index]; }
         String utf8(int index) { return utf8[index]; }
         String className(int index) { return utf8[first[index]]; }
         String memberOwner(int index) { return className(first[index]); }
@@ -306,8 +315,9 @@ final class UnreachableClassFile {
         String sig() { return name + desc; }
     }
 
-    record Insn(int pc, int op, int intVal, boolean intLdc, String classConst, String strConst,
-            String owner, String name, String desc, int switchCases, int[] branchTargets) { }
+    record Insn(int pc, int op, int intVal, int aux, boolean intLdc, double dblVal, boolean dblLdc,
+            String classConst, String strConst, String owner, String name, String desc,
+            int switchCases, int[] branchTargets) { }
 
     record Cls(int access, String name, String superName, List<String> interfaces,
             List<Fld> fields, List<Mth> methods, Map<String, Mth> bySig) { }
