@@ -15,7 +15,10 @@ final class UnreachableMathProofs {
 
     static Map<String, Map<Integer, UnreachableCfg.GuardReason>> findAllInterproc(
             Map<String, UnreachableClassFile.Cls> classes, Set<String> reachable,
-            Set<String> instantiated, Map<String, UnreachableCfg.CfgResult> cfgs) {
+            Set<String> instantiated, Set<String> ldcClasses, boolean unboundedReflection,
+            Map<String, UnreachableCfg.CfgResult> cfgs,
+            Map<String, Integer> constFields, Set<String> deadTypes,
+            Map<String, Map<Integer, UnreachableCfg.GuardReason>> baseGuards) {
         Map<String, Map<Integer, UnreachableCfg.GuardReason>> out = new HashMap<>();
         Map<String, Double> constDoubles = new HashMap<>();
         Map<String, Double> nonNegBounds = new HashMap<>();
@@ -32,6 +35,12 @@ final class UnreachableMathProofs {
         UnreachableBufferProofs.findAll(classes, reachable, cfgs, out);
         UnreachablePlaceProofs.findAll(classes, reachable, out);
         UnreachableByteArrayProofs.findAll(classes, reachable, cfgs, out);
+        UnreachableFieldRangeProofs.findIntFieldRangeGuards(
+                classes, reachable, cfgs, constFields, out);
+        UnreachableIntArgProofs.findAll(
+                classes, reachable, instantiated, constFields, deadTypes, baseGuards, out);
+        UnreachableRefFieldProofs.findAll(
+                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, out);
         return out;
     }
 

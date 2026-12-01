@@ -207,6 +207,8 @@ final class UnreachableCfg {
                 case "const-size-buffer" -> "dead-branch:const-size-buffer:" + detail + ":" + side;
                 case "implied-can-place" -> "dead-branch:implied-can-place:" + detail + ":" + side;
                 case "byte-array-value-set" -> "dead-branch:byte-array-value-set:" + detail + ":" + side;
+                case "int-field-range" -> "dead-branch:int-field-range:" + detail + ":" + side;
+                case "const-ref-field" -> "dead-branch:const-ref-field:" + detail + ":" + side;
                 case "factory" -> "dead-branch:const-factory-arg:" + detail + ":" + side;
                 default -> "dead-branch:const-literal:" + detail + ":" + side;
             };

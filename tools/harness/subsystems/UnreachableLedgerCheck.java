@@ -164,6 +164,8 @@ public final class UnreachableLedgerCheck {
                     || proof.startsWith("dead-branch:const-size-buffer:")
                     || proof.startsWith("dead-branch:implied-can-place:")
                     || proof.startsWith("dead-branch:byte-array-value-set:")
+                    || proof.startsWith("dead-branch:int-field-range:")
+                    || proof.startsWith("dead-branch:const-ref-field:")
                     || proof.startsWith("dead-branch:const-literal:")
                     || proof.startsWith("dead-branch:const-factory-arg:");
             default -> false;

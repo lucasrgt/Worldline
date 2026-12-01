@@ -25,6 +25,7 @@ final class UnreachableBounds {
         for (int i = 0; i < insns.size(); i++) pcToIdx.put(insns.get(i).pc(), i);
         findNextIntRanges(m, insns, targets, pcToIdx, out);
         findNonNegLoopVsConstDouble(m, insns, targets, pcToIdx, out);
+        UnreachableFieldRangeProofs.findClampedIntGuards(m, insns, targets, pcToIdx, out);
         UnreachableLoopBounds.findAll(m, insns, targets, pcToIdx, out);
         UnreachableDoubleBounds.findLocalBounds(m, insns, targets, pcToIdx, out);
         return out;
