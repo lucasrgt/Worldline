@@ -1,9 +1,14 @@
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.src.ChunkCoordinates;
+import net.minecraft.src.Entity;
 import net.minecraft.src.EntityArrow;
 import net.minecraft.src.EntityItem;
 import net.minecraft.src.EntityList;
 import net.minecraft.src.EntityLiving;
 import net.minecraft.src.EntityMinecart;
 import net.minecraft.src.EntityPig;
+import net.minecraft.src.EntityPlayerMP;
+import net.minecraft.src.ItemInWorldManager;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.TileEntityChest;
 import net.minecraft.src.TileEntityDispenser;
@@ -122,5 +127,46 @@ final class MappedSavesWorldOps {
     if (!w.entityJoinedWorld(mob)) {
       throw new IllegalStateException("failed to spawn " + entityName);
     }
+  }
+
+  static void createAndLoginPlayer(MinecraftServer server, WorldServer overworld, String username,
+      double x, double y, double z, float yaw, float pitch, double mx, double my, double mz,
+      int health, float fallDistance, int[] bedSpawn, int[][] mainSlots, int[][] armorSlots) {
+    EntityPlayerMP player =
+        new EntityPlayerMP(server, overworld, username, new ItemInWorldManager(overworld));
+    player.playerNetServerHandler = MappedSavesNet.create();
+    player.setLocationAndAngles(x, y, z, yaw, pitch);
+    player.motionX = mx;
+    player.motionY = my;
+    player.motionZ = mz;
+    player.health = health;
+    player.onGround = true;
+    SavesSeeds.writeFloat(player, Entity.class, "fallDistance", fallDistance);
+    if (bedSpawn != null) {
+      player.setSpawnChunk(new ChunkCoordinates(bedSpawn[0], bedSpawn[1], bedSpawn[2]));
+    }
+    for (int[] s : mainSlots) {
+      player.inventory.mainInventory[s[0]] = new ItemStack(s[1], s[2], s[3]);
+    }
+    for (int[] s : armorSlots) {
+      player.inventory.armorInventory[s[0]] = new ItemStack(s[1], s[2], s[3]);
+    }
+    server.configManager.playerLoggedIn(player);
+  }
+
+  static void reloadAndLoginPlayer(MinecraftServer server, WorldServer overworld, String username) {
+    EntityPlayerMP player =
+        new EntityPlayerMP(server, overworld, username, new ItemInWorldManager(overworld));
+    player.playerNetServerHandler = MappedSavesNet.create();
+    server.configManager.readPlayerDataFromFile(player);
+    server.configManager.playerLoggedIn(player);
+  }
+
+  static void logoutPlayer(MinecraftServer server, String username) {
+    EntityPlayerMP player = server.configManager.getPlayerEntity(username);
+    if (player == null) {
+      throw new IllegalStateException("player not logged in: " + username);
+    }
+    server.configManager.playerLoggedOut(player);
   }
 }
