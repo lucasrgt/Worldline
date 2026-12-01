@@ -12,6 +12,7 @@ import net.minecraft.src.EntityTracker;
 import net.minecraft.src.ItemInWorldManager;
 import net.minecraft.src.PropertyManager;
 import net.minecraft.src.ServerConfigurationManager;
+import net.minecraft.src.StatList;
 import net.minecraft.src.ThreadedFileIOBase;
 import net.minecraft.src.World;
 import net.minecraft.src.WorldManager;
@@ -34,15 +35,23 @@ final class MappedSaves125Game implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
+    StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
     SavesSeeds.writeObject(server, MinecraftServer.class, "commandHandler",
         new ConsoleCommandHandler(server));
-    server.propertyManagerObj = new PropertyManager(new File(runDirectory, "server.properties"));
-    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
-    // set none of them, so they keep their defaults)
-    server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);
-    server.field_44002_p = true;
-    server.buildLimit = 256;
+    PropertyManager props = new PropertyManager(new File(runDirectory, "server.properties"));
+    server.propertyManagerObj = props;
+    // MinecraftServer.startServer (offsets 99-244) and initWorld read these from server.properties
+    // (the cases set none of them, so they keep their defaults)
+    SavesSeeds.writeObject(server, MinecraftServer.class, "hostname", props.getStringProperty("server-ip", ""));
+    server.onlineMode = props.getBooleanProperty("online-mode", true);
+    server.spawnPeacefulMobs = props.getBooleanProperty("spawn-animals", true);
+    server.field_44002_p = props.getBooleanProperty("spawn-npcs", true);
+    server.pvpOn = props.getBooleanProperty("pvp", true);
+    server.allowFlight = props.getBooleanProperty("allow-flight", false);
+    server.motd = props.getStringProperty("motd", "A Minecraft Server");
+    SavesSeeds.writeObject(server, MinecraftServer.class, "serverPort", props.getIntProperty("server-port", 25565));
+    server.buildLimit = 256; // max-build-height, read after level-type (offset 584)
     server.networkServer = MappedSaves125Net.createListenSink(server);
     server.configManager = new ServerConfigurationManager(server);
     server.entityTracker[0] = new EntityTracker(server, 0);

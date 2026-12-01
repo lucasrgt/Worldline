@@ -22,6 +22,7 @@ final class OfficialTerrainGame implements TerrainGame {
   public void create(long seed, int dimension, String worldType, File directory) {
     TerrainConfig.require("DEFAULT".equalsIgnoreCase(worldType),
         "Beta 1.7.3 supports only DEFAULT world type: " + worldType);
+    gg.a(); // StatList.func_27092_a: MinecraftServer.main offset 0 (Block, Item <clinit>)
     MinecraftServer server = new MinecraftServer();
     server.d = new ky(new File(directory, "server.properties")); // propertyManagerObj
     server.m = false; // spawnPeacefulMobs
@@ -45,6 +46,7 @@ final class OfficialTerrainGame implements TerrainGame {
 
   @Override
   public void createRealStart(long seed, File directory) {
+    gg.a(); // StatList.func_27092_a: MinecraftServer.main offset 0 (Block, Item <clinit>)
     MinecraftServer server = new MinecraftServer();
     server.d = new ky(new File(directory, "server.properties")); // propertyManagerObj
     server.m = server.d.a("spawn-animals", true); // spawnPeacefulMobs

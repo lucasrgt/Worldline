@@ -13,6 +13,7 @@ import net.minecraft.src.ItemStack;
 import net.minecraft.src.PropertyManager;
 import net.minecraft.src.SaveOldDir;
 import net.minecraft.src.ServerConfigurationManager;
+import net.minecraft.src.StatList;
 import net.minecraft.src.WorldManager;
 import net.minecraft.src.WorldServer;
 import net.minecraft.src.WorldServerMulti;
@@ -25,13 +26,20 @@ final class MappedSavesGame implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
+    StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
     SavesSeeds.writeObject(server, MinecraftServer.class, "commandHandler",
         new ConsoleCommandHandler(server));
-    server.propertyManagerObj = new PropertyManager(new File(runDirectory, "server.properties"));
-    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
-    // set neither, so both default to true)
-    server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);
+    PropertyManager properties = new PropertyManager(new File(runDirectory, "server.properties"));
+    server.propertyManagerObj = properties;
+    // MinecraftServer.startServer (offsets 106-200) and initWorld read these from server.properties
+    // (the cases set none of them, so they keep their defaults)
+    properties.getStringProperty("server-ip", "");
+    server.onlineMode = properties.getBooleanProperty("online-mode", true);
+    server.spawnPeacefulMobs = properties.getBooleanProperty("spawn-animals", true);
+    server.pvpOn = properties.getBooleanProperty("pvp", true);
+    server.allowFlight = properties.getBooleanProperty("allow-flight", false);
+    properties.getIntProperty("server-port", 25565);
     boolean monsters = server.propertyManagerObj.getBooleanProperty("spawn-monsters", true);
     server.networkServer = MappedSavesNet.createListenSink(server);
     server.configManager = new ServerConfigurationManager(server);

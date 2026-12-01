@@ -18,13 +18,14 @@ import net.minecraft.server.MinecraftServer;
 final class OfficialLockstepForge125 {
 
   void create(OfficialLockstepWorlds worlds, LockstepScript script, File directory) {
-    ky.a();
+    ky.a(); // StatList.func_27092_a: Forge's MinecraftServer.main offset 0, as in the official main
     MinecraftServer server = new MinecraftServer();
     worlds.server = server;
     ClassLoader loader = server.getClass().getClassLoader();
     LockstepSeeds.write(server, MinecraftServer.class, "A", new un(server));
     LockstepLoaderHooks.preLoad(server);
     server.d = new sv(new File(directory, "server.properties"));
+    LockstepSeeds.write(server, MinecraftServer.class, "y", server.d.a("server-ip", ""));
     server.n = server.d.a("online-mode", true);
     server.o = server.d.a("spawn-animals", true);
     server.p = server.d.a("spawn-npcs", true);
@@ -33,6 +34,7 @@ final class OfficialLockstepForge125 {
     server.s = server.d.a("motd", "A Minecraft Server");
     LockstepSeeds.write(server, MinecraftServer.class, "spawnProtectionSize",
         Integer.valueOf(server.d.a("spawn-protection-size", 16)));
+    LockstepSeeds.writeInt(server, MinecraftServer.class, "z", server.d.a("server-port", 25565));
     fk listener = LockstepSeeds.allocate(fk.class);
     listener.c = server;
     listener.b = true;

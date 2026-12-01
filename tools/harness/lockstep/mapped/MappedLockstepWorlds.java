@@ -11,6 +11,7 @@ import net.minecraft.src.Packet4UpdateTime;
 import net.minecraft.src.PropertyManager;
 import net.minecraft.src.SaveOldDir;
 import net.minecraft.src.ServerConfigurationManager;
+import net.minecraft.src.StatList;
 import net.minecraft.src.Vec3D;
 import net.minecraft.src.World;
 import net.minecraft.src.WorldInfo;
@@ -30,6 +31,7 @@ final class MappedLockstepWorlds {
 
   void create(LockstepScript script, File directory) {
     this.script = script;
+    StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
     if (script.version >= 2) {
       createServer(script, directory);
       return;
@@ -58,10 +60,12 @@ final class MappedLockstepWorlds {
     server = new MinecraftServer();
     LockstepSeeds.write(server, MinecraftServer.class, "commandHandler", new ConsoleCommandHandler(server));
     server.propertyManagerObj = new PropertyManager(new File(directory, "server.properties"));
+    server.propertyManagerObj.getStringProperty("server-ip", ""); // startServer offset 110
     server.onlineMode = server.propertyManagerObj.getBooleanProperty("online-mode", true);
     server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);
     server.pvpOn = server.propertyManagerObj.getBooleanProperty("pvp", true);
     server.allowFlight = server.propertyManagerObj.getBooleanProperty("allow-flight", false);
+    server.propertyManagerObj.getIntProperty("server-port", 25565); // startServer offset 192
     NetworkListenThread listener = LockstepSeeds.allocate(NetworkListenThread.class);
     listener.mcServer = server;
     listener.field_973_b = true;

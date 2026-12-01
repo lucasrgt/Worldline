@@ -31,6 +31,7 @@ public final class OfficialWireFixture {
   }
 
   private static void buildWorld(Path dir, boolean multi) throws Exception {
+    gg.a(); // StatList.func_27092_a: MinecraftServer.main offset 0 (Block, Item <clinit>)
     MinecraftServer server = new MinecraftServer();
     server.d = new ky(dir.resolve("server.properties").toFile());
     server.m = false;

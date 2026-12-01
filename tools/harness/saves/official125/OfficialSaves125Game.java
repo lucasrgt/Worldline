@@ -20,14 +20,21 @@ final class OfficialSaves125Game implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
+    ky.a(); // StatList.func_27092_a: MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
     SavesSeeds.writeObject(server, MinecraftServer.class, "A", new un(server)); // commandHandler
     server.d = new sv(new File(runDirectory, "server.properties")); // propertyManagerObj
-    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
-    // set none of them, so they keep their defaults)
-    server.o = server.d.a("spawn-animals", true); // spawnPeacefulMobs, getBooleanProperty
-    server.p = true; // field_44002_p
-    server.t = 256; // buildLimit
+    // MinecraftServer.startServer (offsets 99-244) and initWorld read these from server.properties
+    // (the cases set none of them, so they keep their defaults)
+    SavesSeeds.writeObject(server, MinecraftServer.class, "y", server.d.a("server-ip", "")); // hostname
+    server.n = server.d.a("online-mode", true); // onlineMode, getBooleanProperty
+    server.o = server.d.a("spawn-animals", true); // spawnPeacefulMobs
+    server.p = server.d.a("spawn-npcs", true); // field_44002_p
+    server.q = server.d.a("pvp", true); // pvpOn
+    server.r = server.d.a("allow-flight", false); // allowFlight
+    server.s = server.d.a("motd", "A Minecraft Server"); // motd
+    SavesSeeds.writeObject(server, MinecraftServer.class, "z", server.d.a("server-port", 25565)); // serverPort
+    server.t = 256; // buildLimit: max-build-height, read after level-type (offset 584)
     server.c = OfficialSaves125Net.createListenSink(server); // networkServer
     server.h = new jg(server); // configManager
     server.m[0] = new xa(server, 0); // entityTracker

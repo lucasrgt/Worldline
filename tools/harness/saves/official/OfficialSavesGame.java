@@ -14,12 +14,18 @@ final class OfficialSavesGame implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
+    gg.a(); // StatList.func_27092_a: MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
     SavesSeeds.writeObject(server, MinecraftServer.class, "p", new mc(server)); // commandHandler
     server.d = new ky(new File(runDirectory, "server.properties")); // propertyManagerObj
-    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
-    // set neither, so both default to true)
-    server.m = server.d.a("spawn-animals", true); // spawnPeacefulMobs, getBooleanProperty
+    // MinecraftServer.startServer (offsets 106-200) and initWorld read these from server.properties
+    // (the cases set none of them, so they keep their defaults)
+    server.d.a("server-ip", ""); // getStringProperty
+    server.l = server.d.a("online-mode", true); // onlineMode, getBooleanProperty
+    server.m = server.d.a("spawn-animals", true); // spawnPeacefulMobs
+    server.n = server.d.a("pvp", true); // pvpOn
+    server.o = server.d.a("allow-flight", false); // allowFlight
+    server.d.a("server-port", 25565); // getIntProperty
     boolean monsters = server.d.a("spawn-monsters", true);
     server.c = OfficialSavesNet.createListenSink(server); // networkServer
     server.f = new fc(server); // configManager
