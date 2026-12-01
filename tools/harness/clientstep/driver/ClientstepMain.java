@@ -4,6 +4,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,40 +40,66 @@ public final class ClientstepMain {
   }
 
   public static void main(String[] arguments) throws Exception {
-    ClientstepScript.require(arguments.length == 3, "usage: SCRIPT TRACE RUN_DIR");
+    String scriptArg, traceArg, dirArg;
+    if (arguments.length == 3) {
+      scriptArg = arguments[0];
+      traceArg = arguments[1];
+      dirArg = arguments[2];
+    } else {
+      scriptArg = System.getProperty("clientstep.script");
+      traceArg = System.getProperty("clientstep.trace");
+      dirArg = System.getProperty("clientstep.dir");
+      ClientstepScript.require(scriptArg != null && traceArg != null && dirArg != null,
+          "usage: SCRIPT TRACE RUN_DIR");
+    }
     ClientstepScript.require(Runtime.version().feature() == 21, "the client lockstep is pinned to JDK 21");
     ClientstepScript.require(java.awt.GraphicsEnvironment.isHeadless(), "AWT must be headless");
     ClientstepScript.require(!Display.isCreated(), "a display exists before boot");
-    byte[] bytes = Files.readAllBytes(Path.of(arguments[0]));
+    byte[] bytes = Files.readAllBytes(Paths.get(scriptArg));
     ClientstepScript script = ClientstepScript.parse(new String(bytes, StandardCharsets.UTF_8));
     // the zone the date in a screenshot name is written in; nothing else formats a date
     java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
+    File runDir = new File(dirArg).getAbsoluteFile();
+    ClientstepLoaderHooks.beforeClient(runDir);
     ClientstepReflect.math().setSeed(script.mathSeed);
     ClientstepRandom.configure(script);
-    new ClientstepMain(script).run(bytes, Path.of(arguments[1]), new File(arguments[2]).getAbsoluteFile());
+    new ClientstepMain(script).run(bytes, Paths.get(traceArg), runDir);
   }
 
   private void run(byte[] bytes, Path trace, File directory) throws Exception {
     ClientstepStats stats = script.trace >= 5 ? new ClientstepStats(directory) : null;
+    ClientstepModTrace modTrace = script.modded ? new ClientstepModTrace() : null;
+    if (script.modded)
+      ClientstepScript.require(ClientstepLoaderHooks.pinned().equals(
+          ClientstepLoaderHooks.pinned(script)),
+          "script loaders/mods do not match variant policy");
     ClientstepFeel.Effects effects = ClientstepBoot.boot(mc, script, directory, sound, recorder, stats);
     ClientstepFeel feel = script.trace >= 2 ? new ClientstepFeel(mc, sound, effects) : null;
     ClientstepPerception perception = script.trace >= 4 ? new ClientstepPerception() : null;
     sound.perception = recorder.perception = effects.perception = perception;
     try (ClientstepObserver observer = new ClientstepObserver(mc, script, trace, sound, recorder, feel,
-        perception, stats)) {
+        perception, stats, modTrace)) {
       observer.line("client-trace " + script.trace);
       observer.line("script " + ClientstepObserver.hex(ClientstepObserver.digest().digest(bytes)));
       observer.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
           + script.distSeed + " math=" + script.mathSeed + " entity=" + script.entitySeed
-          + " container=" + script.containerSeed + " display=" + script.displaySeed);
+          + " container=" + script.containerSeed + " display=" + script.displaySeed
+          + (script.modded ? " mod=" + script.modSeed : ""));
       observer.line("config world=" + script.world + " render=" + script.render + " difficulty="
           + script.difficulty + " ticks=" + script.ticks + " digest-every=" + script.digestEvery
           + " entity-radius=" + script.radius + (script.trace > 1 ? " trace=" + script.trace : ""));
+      if (script.modded) {
+        List<String> pinned = ClientstepLoaderHooks.pinned(script);
+        for (int i = 0; i < pinned.size(); i++)
+          observer.line(pinned.get(i));
+        observer.line("mod-config " + script.modConfig);
+        modTrace.snapshot(observer);
+      }
       ClientstepBoot.load(mc, script);
       EntityPlayerSP player = mc.thePlayer;
       ChunkCoordinates spawn = mc.theWorld.getSpawnPoint();
       int[] origin = new int[] {spawn.x, spawn.y, spawn.z};
-      ClientstepInputs inputs = new ClientstepInputs(mc, origin, script, stats);
+      ClientstepInputs inputs = new ClientstepInputs(mc, origin, script, stats, modTrace);
       observer.line("origin " + origin[0] + " " + origin[1] + " " + origin[2] + " player="
           + player.entityId);
       for (String[] op : script.inputs(0))
@@ -98,6 +125,7 @@ public final class ClientstepMain {
             && mc.currentScreen.doesGuiPauseGame();
         setTicksRan(ticksRan() + 1);
         mc.runTick();
+        ClientstepLoaderHooks.afterTick(mc);
         observer.captureRay();
         frameEnd(script.render.equals("frames"));
         ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);

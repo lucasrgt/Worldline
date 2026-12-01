@@ -32,6 +32,7 @@ final class ClientstepObserver implements AutoCloseable {
   private final ClientstepFeel feel;
   private final ClientstepPerception perception;
   private final ClientstepStats stats;
+  private final ClientstepModTrace modTrace;
   private final BufferedWriter out;
   private final ClientstepChunks chunks;
   private String inventory = "";
@@ -40,9 +41,11 @@ final class ClientstepObserver implements AutoCloseable {
 
   ClientstepObserver(net.minecraft.client.Minecraft mc, ClientstepScript script, Path trace,
       ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder,
-      ClientstepFeel feel, ClientstepPerception perception, ClientstepStats stats) throws IOException {
+      ClientstepFeel feel, ClientstepPerception perception, ClientstepStats stats,
+      ClientstepModTrace modTrace) throws IOException {
     this.mc = mc;
     this.stats = stats;
+    this.modTrace = modTrace;
     this.perception = perception;
     this.script = script;
     this.sound = sound;
@@ -92,6 +95,8 @@ final class ClientstepObserver implements AutoCloseable {
     dig();
     entities(world, player);
     chunks.blocks(world, this);
+    if (modTrace != null)
+      modTrace.observeTiles(world, this);
     events();
     if (feel != null)
       feel.observe(this);
@@ -181,7 +186,8 @@ final class ClientstepObserver implements AutoCloseable {
       line("e " + entity.entityId + " " + name(entity) + " " + bits(entity.posX) + " "
           + bits(entity.posY) + " " + bits(entity.posZ) + " " + bits(entity.motionX) + " "
           + bits(entity.motionY) + " " + bits(entity.motionZ) + extra
-          + (entity.riddenByEntity != null ? " rider=" + entity.riddenByEntity.entityId : ""));
+          + (entity.riddenByEntity != null ? " rider=" + entity.riddenByEntity.entityId : "")
+          + (modTrace != null ? ClientstepModTrace.entityNbtSuffix(entity) : ""));
     }
   }
 

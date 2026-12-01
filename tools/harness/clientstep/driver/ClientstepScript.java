@@ -13,15 +13,18 @@ import java.util.TreeMap;
  */
 final class ClientstepScript {
   static final int MAX_TICKS = 5999; // Minecraft.runTick starts ThreadCheckHasPaid at ticksRan 6000
-  long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed, displaySeed;
-  String world, render;
+  long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed, displaySeed, modSeed;
+  String world, render, modConfig;
   int difficulty, ticks, digestEvery, radius;
   int trace = 1;
-  private final Map<Integer, List<String[]>> inputs = new TreeMap<>();
+  boolean modded;
+  final List<String> loaders = new ArrayList<String>();
+  final List<String> mods = new ArrayList<String>();
+  private final Map<Integer, List<String[]>> inputs = new TreeMap<Integer, List<String[]>>();
 
   static ClientstepScript parse(String text) {
     ClientstepScript script = new ClientstepScript();
-    Map<String, String> header = new TreeMap<>();
+    Map<String, String> header = new TreeMap<String, String>();
     boolean first = true;
     for (String raw : text.split("\n")) {
       int hash = raw.indexOf('#');
@@ -29,7 +32,9 @@ final class ClientstepScript {
       if (line.isEmpty())
         continue;
       if (first) {
-        require(line.equals("client-script 1"), "first line must be 'client-script 1'");
+        require(line.equals("client-script 1") || line.equals("client-script 2"),
+            "first line must be 'client-script 1' or 'client-script 2'");
+        script.modded = line.equals("client-script 2");
         first = false;
         continue;
       }
@@ -39,7 +44,17 @@ final class ClientstepScript {
         int tick = Integer.parseInt(part[1]);
         String[] op = new String[part.length - 2];
         System.arraycopy(part, 2, op, 0, op.length);
-        script.inputs.computeIfAbsent(tick, key -> new ArrayList<>()).add(op);
+        List<String[]> list = script.inputs.get(Integer.valueOf(tick));
+        if (list == null) {
+          list = new ArrayList<String[]>();
+          script.inputs.put(Integer.valueOf(tick), list);
+        }
+        list.add(op);
+      } else if (part[0].equals("loader") || part[0].equals("mod")) {
+        require(script.modded, part[0] + " header needs client-script 2");
+        require(part.length == 3 && part[2].matches("[0-9a-f]{64}"),
+            part[0] + " header must be '" + part[0] + " id sha256': " + line);
+        (part[0].equals("loader") ? script.loaders : script.mods).add(part[1] + " " + part[2]);
       } else {
         require(part.length == 2, "header line must be 'key value': " + line);
         require(header.put(part[0], part[1]) == null, "duplicate header key " + part[0]);
@@ -65,6 +80,12 @@ final class ClientstepScript {
     if (traceVersion != null) {
       script.trace = Integer.parseInt(traceVersion);
       require(script.trace >= 1 && script.trace <= 5, "trace is 1 to 5");
+    }
+    if (script.modded) {
+      require(!script.loaders.isEmpty(), "client-script 2 needs at least one loader line");
+      script.modConfig = text(header, "mod-config");
+      require(script.modConfig.matches("[0-9a-f]{64}"), "mod-config must be a sha256 hex digest");
+      script.modSeed = number(header, "mod-seed");
     }
     require(script.difficulty >= 0 && script.difficulty <= 3, "difficulty is 0..3");
     require(script.ticks >= 1 && script.ticks <= MAX_TICKS, "ticks is 1.." + MAX_TICKS);
