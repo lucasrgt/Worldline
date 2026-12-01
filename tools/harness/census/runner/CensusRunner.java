@@ -40,6 +40,7 @@ public final class CensusRunner {
         && ("verify".equals(args[0]) || "freeze".equals(args[0])),
         "usage: CensusRunner verify|freeze");
     boolean freeze = "freeze".equals(args[0]);
+    VerifyMode.require(!freeze, args[0]);
     Files.createDirectories(out);
     JarInfo jar = verifyOfficialJar();
     Path classes = buildTwins(jar.path());
@@ -54,16 +55,16 @@ public final class CensusRunner {
       CensusEvidence.verify(censusRoot, runOutputs.get(0));
       System.out.println("entity/item census: verified "
           + CensusEvidence.RELATIVE_FILES.size()
-          + " TSV files (4 processes MATCH, max 2 concurrent JVMs), ALL MATCH");
+          + " TSV files (" + VerifyMode.agreement("4 processes MATCH, max 2 concurrent JVMs") + "), ALL MATCH");
     }
   }
 
   private List<Path> runFourProcesses(Path classes, JarInfo jar) throws Exception {
     List<Path> outputs = new ArrayList<>(4);
-    for (String twin : TWINS) {
+    for (String twin : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<>(2);
       List<Path> logs = new ArrayList<>(2);
-      for (int run = 1; run <= 2; run++) {
+      for (int run = 1; run <= VerifyMode.runs(); run++) {
         String tag = twin + "-" + run;
         Path runDir = out.resolve("runs").resolve(tag);
         CensusProcess.deleteTree(runDir);

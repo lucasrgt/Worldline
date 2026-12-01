@@ -31,6 +31,7 @@ public final class ExternalConformance {
   public static void main(String[] arguments) {
     try {
       if (arguments.length == 1 && arguments[0].startsWith("--qualify=")) {
+        VerifyMode.require(false, "--qualify");
         if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null)
           throw new IllegalStateException("--qualify runs the official JAR; unset WORLDLINE_EXTERNAL_SERVER");
         if (!arguments[0].equals("--qualify=vanilla/protocol"))
@@ -191,9 +192,13 @@ public final class ExternalConformance {
    */
   private String run(List<String> command, int timeout) throws Exception {
     Path log = Files.createTempFile("worldline-external-", ".log");
-    Process process = new ProcessBuilder(command).directory(root.toFile())
-        .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+    ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
+        .redirectErrorStream(true).redirectOutput(log.toFile());
+    JvmThroughput.environment(builder.environment());
+    // the smoke JVM and the official server the adapter starts from it
+    GameSlots.Reservation slots = GameSlots.reserve(2, "protocol smoke");
     try {
+      Process process = GameSlots.start(builder, "protocol smoke");
       if (!process.waitFor(timeout, TimeUnit.SECONDS)) {
         String stuck = stuckAt(process.pid());
         List<ProcessHandle> tree = process.descendants().toList();
@@ -206,6 +211,7 @@ public final class ExternalConformance {
       if (process.exitValue() != 0) throw new IllegalStateException("smoke failed: " + tail(output));
       return output;
     } finally {
+      slots.close();
       Files.deleteIfExists(log);
     }
   }

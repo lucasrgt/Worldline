@@ -70,6 +70,7 @@ public final class WireRunner {
     if (free && !"record".equals(mode)) {
       throw new IllegalArgumentException("--free records a free-running session only");
     }
+    VerifyMode.require("verify".equals(mode) && serverSpec == null && clientSpec == null, mode);
     runner.freeRunning = free;
     runner.run(mode, multi, serverSpec, clientSpec, recordOut);
   }
@@ -94,6 +95,7 @@ public final class WireRunner {
       SessionRun r2 = execute("freeze-2", multi, null, null, fixtureWorld);
       requireIdenticalPair(r1, r2);
       new WireEvidence(root, game, multi).write(r1.norm.traceText, r1.clientState);
+      receipt("freeze", multi, r1);
       String sha = HexDigest.sha256Hex(r1.norm.traceText.getBytes(StandardCharsets.UTF_8));
       String stSha = HexDigest.sha256Hex(r1.clientState.getBytes(StandardCharsets.UTF_8));
       System.out.println("WIRE_FREEZE=PASS game=" + game + " mode=" + (multi ? "multi" : "single")
@@ -136,18 +138,29 @@ public final class WireRunner {
       return;
     }
     SessionRun r1 = execute("verify-1", multi, null, null, fixtureWorld);
-    SessionRun r2 = execute("verify-2", multi, null, null, fixtureWorld);
-    requireIdenticalPair(r1, r2);
+    // fast mode: one official session; WireDiff still fails on its proxy errors
+    requireIdenticalPair(r1, VerifyMode.fast() ? r1 : execute("verify-2", multi, null, null, fixtureWorld));
     WireDiff.Report report = WireDiff.compare("official-verify", frozen.trace(),
         r1.norm.traceText, frozen.state(), r1.clientState, r1.proxyErrors);
     if (!report.passed) {
       System.err.print(report.text);
       throw new IllegalStateException("official run diverged from frozen evidence");
     }
+    receipt("verify", multi, r1);
+    if (VerifyMode.fast()) { // its own line: the PASS line already has a mode= key
+      System.out.println("wire oracle: " + VerifyMode.MARK + ", 1 official session, frozen evidence MATCH");
+    }
     System.out.println("WIRE_VERIFY=PASS game=" + game + " mode=" + (multi ? "multi" : "single")
-        + " runs=2 packets=" + r1.norm.normalizedCount + " entities=" + r1.norm.entityCount
+        + " runs=" + VerifyMode.runs() + " packets=" + r1.norm.normalizedCount + " entities=" + r1.norm.entityCount
         + " chunks=" + r1.norm.chunkCount + " trace_sha256=" + frozen.traceSha()
         + " state_sha256=" + frozen.stateSha());
+  }
+
+  private void receipt(String command, boolean multi, SessionRun run) throws Exception {
+    VerifyReceipt.write(root, ("1.2.5".equals(game) ? "1.2.5/" : "") + "vanilla/wire", command
+        + (multi ? "-multi" : ""), "2/2 official MATCH", java.util.Map.of("session.trace", HexDigest.sha256Hex(
+        run.norm.traceText.getBytes(StandardCharsets.UTF_8)), "client-state.txt", HexDigest.sha256Hex(
+        run.clientState.getBytes(StandardCharsets.UTF_8))));
   }
 
   private SessionRun execute(String tag, boolean multi, String serverSpec, String clientSpec,
@@ -168,6 +181,7 @@ public final class WireRunner {
     List<WirePacket> captured;
     List<String> proxyErrors;
     boolean lockstep = serverSpec == null && clientSpec == null && !freeRunning;
+    GameSlots.Reservation slots = GameSlots.reserve(2, "wire session " + tag); // server and client
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld, game,
             false, lockstep)
@@ -191,6 +205,8 @@ public final class WireRunner {
           throw new IllegalStateException(clientErr + "\nserver tail:\n" + server.tail());
         }
       }
+    } finally {
+      slots.close();
     }
     String stateText = Files.isRegularFile(stateOut)
         ? Files.readString(stateOut, StandardCharsets.UTF_8) : "client_error=" + clientErr + "\n";
@@ -227,7 +243,7 @@ public final class WireRunner {
       if (stepPort > 0) {
         built.add(Integer.toString(stepPort));
       }
-      cmd = built;
+      cmd = JvmThroughput.command(built);
     } else {
       cmd = expandClientCommand(root, clientSpec, host, port, stateOut);
     }
@@ -240,7 +256,7 @@ public final class WireRunner {
     pb.environment().put("WORLDLINE_WIRE_USERNAME", "WirePlayer");
     pb.environment().put("WORLDLINE_WIRE_GAME", game);
     pb.environment().put("WORLDLINE_WIRE_STATE_OUT", stateOut.toString());
-    Process proc = pb.start();
+    Process proc = GameSlots.start(pb, "wire client");
     if (!proc.waitFor(120, TimeUnit.SECONDS)) {
       proc.destroyForcibly();
       return 124;

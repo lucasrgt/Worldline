@@ -106,6 +106,23 @@ final class EvidencePin {
         require(actual.equals(pin.getProperty("evidence.sha256")),
                 entry.keyPrefix + " evidence drifted from its PIN: " + actual);
         coverage(path, pin);
+        receipts(path, pin);
+    }
+
+    /** Every receipt beside a PIN (VerifyReceipt) must describe the sealed evidence of that PIN. */
+    static void receipts(Path path, Properties pin) throws IOException {
+        Path directory = path.resolveSibling("receipts");
+        if (!Files.isDirectory(directory)) return;
+        try (var files = Files.list(directory)) {
+            for (Path file : files.sorted().toList()) {
+                require(file.toString().endsWith(".properties"), "not a receipt: " + file);
+                Properties receipt = load(file);
+                for (String key : List.of("game", "variant", "domain", "evidence.sha256"))
+                    require(pin.getProperty(key, "").equals(receipt.getProperty(key)), file + " " + key + "="
+                            + receipt.getProperty(key) + " does not match its PIN; rerun the full verify");
+                require(List.of("full", "seal").contains(receipt.getProperty("mode")), file + " is no full receipt");
+            }
+        }
     }
 
     /**
@@ -146,6 +163,7 @@ final class EvidencePin {
     }
 
     static void seal(Path root, String selector) throws Exception {
+        VerifyMode.require(false, "EvidencePin seal");
         Properties manifest = load(root.resolve(MANIFEST));
         String schema = value(manifest, "schema");
         String defaultGame = value(manifest, "game");
@@ -165,6 +183,16 @@ final class EvidencePin {
         lines.replaceAll(line -> line.startsWith("evidence.sha256=") ? "evidence.sha256=" + hash : line);
         Files.write(path, lines, StandardCharsets.UTF_8);
         System.out.println(match.keyPrefix + " evidence.sha256=" + hash);
+        Path receipts = path.resolveSibling("receipts"); // receipts of the old evidence no longer apply
+        if (Files.isDirectory(receipts))
+            try (var files = Files.list(receipts)) {
+                for (Path file : files.sorted().toList())
+                    if (!hash.equals(load(file).getProperty("evidence.sha256"))) {
+                        Files.delete(file);
+                        System.out.println("  dropped the stale receipt " + root.relativize(file));
+                    }
+            }
+        VerifyReceipt.write(root, match.keyPrefix, "seal", "resealed", Map.of());
     }
 
     static String evidenceHash(Path root, List<String> files) throws Exception {

@@ -47,8 +47,9 @@ final class RepositoryVerify {
         report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
             for (String test : List.of("AdapterKindCheckTest", "CollectionSwapCheckTest", "CrossCheckTest",
-                    "EvidencePinTest", "MiniJsonTest", "RecompileDefectCheckTest", "SmokeRetryTest",
-                    "SubsystemCensusCheckTest", "TestReceiptCacheTest", "UnreachableLedgerCheckTest"))
+                    "EvidencePinTest", "GameSlotsTest", "MiniJsonTest", "OracleConsumerCheckTest",
+                    "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest", "TestReceiptCacheTest",
+                    "UnreachableLedgerCheckTest", "VerifyFastTest"))
                 harness(test); });
         report.step("cross-oracle", () -> harness("CrossCheck"));
         report.step("optimization", () -> {

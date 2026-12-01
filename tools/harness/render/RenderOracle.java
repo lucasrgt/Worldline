@@ -34,13 +34,22 @@ public final class RenderOracle {
             "usage: java tools/harness/render/RenderOracle.java"
                 + " verify|freeze|scenes|dump|coverage|options-verify|options-freeze|calibrate");
       }
+      List<String> rest = new ArrayList<>(Arrays.asList(arguments));
+      boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
+      if (fast && !"verify".equals(rest.get(0)) && !"options-verify".equals(rest.get(0))) {
+        throw new IllegalArgumentException(rest.get(0) + " refuses WORLDLINE_VERIFY=fast (verify only)");
+      }
       Path root = Path.of("").toAbsolutePath().normalize();
       Path classes = compileRunner(root);
       List<String> command = new ArrayList<>(List.of(
           javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true",
           "-cp", classes.toString(), "RenderRunner"));
-      command.addAll(Arrays.asList(arguments));
-      Process process = new ProcessBuilder(command).directory(root.toFile()).inheritIO().start();
+      command.addAll(rest);
+      ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
+      if (fast) {
+        builder.environment().put("WORLDLINE_VERIFY", "fast");
+      }
+      Process process = builder.start();
       int exit = waitFor(process, 3600);
       if (exit != 0) {
         System.exit(exit);
@@ -58,6 +67,11 @@ public final class RenderOracle {
       files.filter(p -> p.toString().endsWith(".java")).sorted().forEach(sources::add);
     }
     sources.add(root.resolve("tools/harness/HexDigest.java"));
+    sources.add(root.resolve("tools/harness/JvmThroughput.java"));
+    sources.add(root.resolve("tools/harness/CompileStamp.java"));
+    sources.add(root.resolve("tools/harness/VerifyMode.java"));
+    sources.add(root.resolve("tools/harness/GameSlots.java"));
+    sources.add(root.resolve("tools/harness/BoundedSleep.java"));
     Path out = root.resolve(".worldline/render/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

@@ -35,17 +35,17 @@ final class TerrainTwinExec {
     String tag = name + "-dim" + dim;
     int jobs = TerrainProcess.maxJobs();
     List<Path> traces = new ArrayList<Path>(4);
-    for (String twin : TWINS) {
+    for (String twin : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<Process>(jobs);
       List<Path> pairTraces = new ArrayList<Path>(jobs);
-      for (int run = 1; run <= 2; run++) {
+      for (int run = 1; run <= VerifyMode.runs(); run++) {
         Path world = cleanWorld(tag + "-" + twin + "-" + run);
         Path trace = out.resolve(tag + "-" + twin + "-" + run + ".trace");
         pairTraces.add(trace);
         traces.add(trace);
         pair.add(launchRegion(twin, seed, worldType, dim, region, load, trace, world,
             Collections.<String>emptyList(), metrics, biomeSummary));
-        if (pair.size() >= jobs || run == 2) {
+        if (pair.size() >= jobs || run == VerifyMode.runs()) {
           waitPair(pair, pairTraces);
           pair.clear();
           pairTraces.clear();
@@ -63,10 +63,10 @@ final class TerrainTwinExec {
     boolean hasNether = game.realStartDimensions.length > 1;
     List<Path> owTraces = new ArrayList<Path>(4);
     List<Path> netherTraces = new ArrayList<Path>(4);
-    for (String twin : TWINS) {
+    for (String twin : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<Process>(jobs);
       List<Path> pairLogs = new ArrayList<Path>(jobs);
-      for (int run = 1; run <= 2; run++) {
+      for (int run = 1; run <= VerifyMode.runs(); run++) {
         Path world = cleanWorld(tag + "-" + twin + "-" + run);
         Path owTrace = out.resolve(tag + "-dim0-" + twin + "-" + run + ".trace");
         Path neTrace = hasNether
@@ -78,7 +78,7 @@ final class TerrainTwinExec {
         pairLogs.add(log);
         pair.add(launchRealStart(twin, seed, owTrace, neTrace, world, log,
             Collections.<String>emptyList()));
-        if (pair.size() >= jobs || run == 2) {
+        if (pair.size() >= jobs || run == VerifyMode.runs()) {
           waitPair(pair, pairLogs);
           pair.clear();
           pairLogs.clear();
@@ -175,8 +175,8 @@ final class TerrainTwinExec {
         classes.resolve(twin) + sep + gameCp, main));
     cmd.addAll(appArgs);
     Files.createDirectories(log.toAbsolutePath().getParent());
-    return TerrainProcess.headless(cmd, world).redirectErrorStream(true)
-        .redirectOutput(log.toFile()).start();
+    return GameSlots.start(TerrainProcess.headless(JvmThroughput.command(cmd), world).redirectErrorStream(true)
+        .redirectOutput(log.toFile()), "terrain " + log.getFileName());
   }
 
   private static void requireIdentical(List<Path> traces) throws IOException {

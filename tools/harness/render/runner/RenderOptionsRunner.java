@@ -52,16 +52,19 @@ final class RenderOptionsRunner {
     Path offRun = optWork.resolve("official-game");
     Path offOut = optWork.resolve("official-out");
     Path mapRun = optWork.resolve("mapped-game");
-    Path mapOut = optWork.resolve("mapped-out");
+    // fast mode runs only the official save and reload; the mapped reads then see the official output
+    Path mapOut = VerifyMode.fast() ? offOut : optWork.resolve("mapped-out");
 
     RenderProcess.runOptions(root, build, true, "save", offRun, offOut, "official-opt-save",
         List.of());
     RenderProcess.runOptions(root, build, true, "reload", offRun, offOut, "official-opt-reload",
         List.of());
-    RenderProcess.runOptions(root, build, false, "save", mapRun, mapOut, "mapped-opt-save",
-        List.of());
-    RenderProcess.runOptions(root, build, false, "reload", mapRun, mapOut, "mapped-opt-reload",
-        List.of());
+    if (!VerifyMode.fast()) {
+      RenderProcess.runOptions(root, build, false, "save", mapRun, mapOut, "mapped-opt-save",
+          List.of());
+      RenderProcess.runOptions(root, build, false, "reload", mapRun, mapOut, "mapped-opt-reload",
+          List.of());
+    }
 
     String offTxt = read(offOut.resolve("options.txt"));
     String offRe = read(offOut.resolve("options-reloaded.txt"));
@@ -107,7 +110,8 @@ final class RenderOptionsRunner {
       requireEq("frozen options.txt", "frozen", read(frozenTxt), "live-4x", offTxt);
       requireEq("frozen schema", "frozen", read(frozenSchema), "live", SCHEMA);
       requireEq("frozen evidence", "frozen", read(frozenEv), "live-4x", evidence);
-      System.out.println("PASS    client-options  4/4 MATCH  options_sha256=" + optSha
+      System.out.println("PASS    client-options  " + (VerifyMode.fast() ? "official save+reload "
+          + VerifyMode.MARK : "4/4") + " MATCH  options_sha256=" + optSha
           + "  state_sha256=" + stateSha);
     }
   }

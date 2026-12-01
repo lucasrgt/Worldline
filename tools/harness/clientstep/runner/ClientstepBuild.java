@@ -28,9 +28,13 @@ final class ClientstepBuild {
 
   Path build() throws Exception {
     Path classes = w.out.resolve("classes");
+    Path home = w.root.resolve(ClientstepWorkspace.HOME);
+    CompileStamp stamp = new CompileStamp(classes, inputs(home));
+    if (stamp.current())
+      return classes;
+    stamp.invalidate();
     if (Files.exists(classes))
       w.delete(classes);
-    Path home = w.root.resolve(ClientstepWorkspace.HOME);
     String asm = ClientstepWorkspace.ASM;
     javac(classes.resolve("headless"), null, sources(home.resolve("headless")), List.of("--release", "8"));
     List<Path> launcher = sources(home.resolve("launcher"));
@@ -54,7 +58,27 @@ final class ClientstepBuild {
       extractResources(w.workspace.resolve("minecraft/jars/deobfuscated.jar"), classes.resolve("resources"), true);
     else
       wire(classes, home);
+    stamp.write();
     return classes;
+  }
+
+  /** Everything build() reads: harness sources, the client workspace and the official JARs. */
+  private List<Path> inputs(Path home) throws Exception {
+    Path wire = w.root.resolve("tools/harness/wire");
+    List<Path> inputs = new ArrayList<>(List.of(home.resolve("runner/ClientstepBuild.java"),
+        home.resolve("headless"), home.resolve("launcher"), home.resolve("driver"), w.game.driver(w.root),
+        w.root.resolve("tools/harness/SafeTreeDelete.java"), w.workspace.resolve("minecraft/bin"),
+        w.workspace.resolve("conf/mappings.tiny"), w.officialJar()));
+    if (w.game.is125()) {
+      inputs.add(w.workspace.resolve("minecraft/jars/deobfuscated.jar"));
+    } else {
+      inputs.addAll(List.of(home.resolve("server"), w.root.resolve("tools/harness/BoundedSleep.java"),
+          w.root.resolve("adapters/b173-client/headless-src/org/lwjgl"), w.workspace.resolve("jars/minecraft.jar"),
+          w.serverJar()));
+      for (String part : List.of("sync", "launcher", "headless", "client", "server"))
+        inputs.add(wire.resolve(part));
+    }
+    return inputs;
   }
 
   /** The wire oracle pieces connect mode runs: compiled from tools/harness/wire as WireOracle does. */

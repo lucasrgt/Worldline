@@ -39,6 +39,7 @@ public final class RenderRunner {
           + "|options-verify|options-freeze|calibrate [scene...]");
     }
     String command = arguments[0];
+    VerifyMode.require(command.equals("verify") || command.equals("options-verify"), command);
     if ("options-verify".equals(command)) {
       RenderOptionsRunner.run(root, workDir, evidenceDir, false);
       return;
@@ -116,9 +117,13 @@ public final class RenderRunner {
     Path map1 = runsDir.resolve("mapped-1");
     Path map2 = runsDir.resolve("mapped-2");
     RenderProcess.runTwin(root, build, true, off1, null, scenes, "official-1");
-    RenderProcess.runTwin(root, build, true, off2, null, scenes, "official-2");
-    RenderProcess.runTwin(root, build, false, map1, null, scenes, "mapped-1");
-    RenderProcess.runTwin(root, build, false, map2, null, scenes, "mapped-2");
+    if (VerifyMode.fast()) { // one official process; the other three reads see its output
+      off2 = map1 = map2 = off1;
+    } else {
+      RenderProcess.runTwin(root, build, true, off2, null, scenes, "official-2");
+      RenderProcess.runTwin(root, build, false, map1, null, scenes, "mapped-1");
+      RenderProcess.runTwin(root, build, false, map2, null, scenes, "mapped-2");
+    }
     if (freeze) {
       Files.createDirectories(evidenceDir);
     }
@@ -155,8 +160,9 @@ public final class RenderRunner {
       }
     }
     System.out.println((freeze ? "FROZE " : "VERIFIED ") + scenes.size()
-        + " scene(s), " + totalFrames
-        + " frame(s): official#1 == official#2 == mapped#1 == mapped#2 (4/4 MATCH)");
+        + " scene(s), " + totalFrames + " frame(s): " + (VerifyMode.fast()
+        ? "official#1 == frozen (" + VerifyMode.MARK + ")"
+        : "official#1 == official#2 == mapped#1 == mapped#2 (4/4 MATCH)"));
   }
 
   private static int validateEvidence(String name, String ev) {
@@ -188,10 +194,12 @@ public final class RenderRunner {
 
   private static String formatRow(String tag, String name, String ev) {
     if (isSequenceEvidence(ev)) {
-      return tag + " " + name + "  4/4 MATCH  " + field(ev, "sequence ")
+      return tag + " " + name + "  " + (VerifyMode.fast() ? VerifyMode.MARK : "4/4") + " MATCH  "
+          + field(ev, "sequence ")
           + "  " + field(ev, "motion_summary ") + "  seq=" + field(ev, "sequence_sha256 ");
     }
-    return tag + " " + name + "  4/4 MATCH  rgba=" + field(ev, "rgba_sha256 ")
+    return tag + " " + name + "  " + (VerifyMode.fast() ? VerifyMode.MARK : "4/4") + " MATCH  rgba="
+        + field(ev, "rgba_sha256 ")
         + "  non_black=" + field(ev, "non_black_pixels ");
   }
 

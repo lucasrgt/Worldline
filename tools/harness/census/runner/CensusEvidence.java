@@ -27,7 +27,8 @@ final class CensusEvidence {
   }
 
   static void agreeAll(List<Path> runOutputs) throws Exception {
-    CensusProcess.require(runOutputs.size() == 4, "expected 4 twin output directories");
+    CensusProcess.require(runOutputs.size() == VerifyMode.count(4), "expected " + VerifyMode.count(4)
+        + " twin output directories");
     Path baseline = runOutputs.get(0);
     for (String rel : RELATIVE_FILES) {
       Path baseFile = baseline.resolve(rel);

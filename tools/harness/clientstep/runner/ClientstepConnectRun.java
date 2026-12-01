@@ -62,12 +62,20 @@ final class ClientstepConnectRun {
             + classes.resolve("wire-sync") + sep + w.serverJar(), "ClientstepServer", script.toString(),
         Integer.toString(step)));
     Path log = dir.resolve("server.log");
-    ProcessBuilder builder = new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true)
-        .redirectOutput(log.toFile());
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(dir.toFile())
+        .redirectErrorStream(true).redirectOutput(log.toFile());
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");
     builder.environment().remove("XAUTHORITY");
-    Process server = builder.start();
+    // the server and the client run together: one two-slot reservation that both draw on
+    GameSlots.Reservation slots = GameSlots.reserve(2, "connect " + twin + " " + directory.getFileName());
+    Process server;
+    try {
+      server = GameSlots.start(builder, "connect server");
+    } catch (IOException | RuntimeException error) {
+      slots.close();
+      throw error;
+    }
     try {
       awaitListening(server, log);
       String peer = classes.resolve("wire-launcher") + "|" + classes.resolve("wire-client") + sep
@@ -86,6 +94,7 @@ final class ClientstepConnectRun {
     } finally {
       if (server.isAlive())
         server.destroyForcibly();
+      slots.close();
     }
   }
 
@@ -98,12 +107,14 @@ final class ClientstepConnectRun {
       w.delete(fixture);
     Files.createDirectories(fixture);
     String asm = ClientstepWorkspace.ASM;
-    Process process = new ProcessBuilder(ClientstepWorkspace.java("java"), "-Xmx1g", "-Djava.awt.headless=true",
-        "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-opens",
-        "java.base/java.lang=ALL-UNNAMED", "-cp", classes.resolve("wire-launcher").toString(), "WireLauncher",
-        classes.resolve("server") + File.pathSeparator + w.serverJar(), "OfficialWireFixture", fixture.toString())
-        .directory(fixture.toFile()).redirectErrorStream(true).redirectOutput(fixture.resolve("fixture.log").toFile())
-        .start();
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(List.of(ClientstepWorkspace.java("java"),
+        "-Xmx1g", "-Djava.awt.headless=true", "--add-exports", asm + "=ALL-UNNAMED", "--add-exports",
+        asm + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-cp",
+        classes.resolve("wire-launcher").toString(), "WireLauncher", classes.resolve("server") + File.pathSeparator
+            + w.serverJar(), "OfficialWireFixture", fixture.toString())))
+        .directory(fixture.toFile()).redirectErrorStream(true)
+        .redirectOutput(fixture.resolve("fixture.log").toFile());
+    Process process = GameSlots.start(builder, "connect wire fixture");
     ClientstepWorkspace.require(process.waitFor(300, TimeUnit.SECONDS) && process.exitValue() == 0,
         "the wire fixture world was not built: " + tail(fixture.resolve("fixture.log")));
     return world;

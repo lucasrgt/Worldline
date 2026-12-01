@@ -17,6 +17,7 @@ import java.util.stream.Stream;
  */
 public final class ClientstepRunner {
   private final ClientstepWorkspace w;
+  private final java.util.Map<String, String> checked = new java.util.TreeMap<>(); // the receipt's cases
 
   private ClientstepRunner(ClientstepGame game) {
     w = new ClientstepWorkspace(game);
@@ -49,6 +50,7 @@ public final class ClientstepRunner {
 
   private void execute(String selector) throws Exception {
     require(Runtime.version().feature() == 21, "the client lockstep is pinned to JDK 21 (HashMap order)");
+    VerifyMode.require(selector.matches("(connect-|window-)?verify(:.+)?") && !w.coverage, selector);
     require(Files.isDirectory(w.root.resolve(ClientstepWorkspace.HOME)), "run from the Worldline repository root");
     Files.createDirectories(w.out);
     inputs();
@@ -98,6 +100,9 @@ public final class ClientstepRunner {
       System.out.println("client lockstep (" + w.game.id + "): 4 processes (2 mapped, 2 official), twins MATCH,"
           + " trace sha256 " + sha);
     }
+    if (List.of("verify", "freeze", "connect-verify", "connect-freeze").contains(selector))
+      VerifyReceipt.write(w.root, (w.game.is125() ? "1.2.5/" : "") + "vanilla/client-simulation", selector,
+          "4/4 MATCH", checked);
     if (w.coverage)
       new ClientstepCoverage(w).report();
   }
@@ -128,6 +133,7 @@ public final class ClientstepRunner {
   private void evidence(ClientstepTwins twins, Path script, boolean freeze) throws Exception {
     String name = ClientstepWorkspace.stem(script);
     String sha = twins.agree(script);
+    checked.put(name, sha);
     Path produced = w.out.resolve(name + ".trace");
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
     boolean publish = Files.readAllLines(script).contains("# clientstep: publish-trace");
@@ -149,7 +155,8 @@ public final class ClientstepRunner {
         "published " + w.root.relativize(trace) + " differs from the run");
     require(!net || Files.isRegularFile(packets) && Files.readString(packets, StandardCharsets.UTF_8)
         .equals(packets(produced)), "published " + w.root.relativize(packets) + " differs from the run");
-    System.out.println("  " + name + ": 4 processes, twins MATCH, frozen sha256 " + sha + " ("
+    System.out.println("  " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH") + ", frozen sha256 "
+        + sha + " ("
         + Files.readAllLines(produced).size() + " lines)");
   }
 

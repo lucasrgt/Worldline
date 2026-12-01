@@ -58,6 +58,7 @@ The last three move into `reference/` once their owners' open branches land.
 ## Guides
 
 - [Running the oracle](guides/running-the-oracle.md)
+- [Verifying changes quickly](guides/verifying-changes-quickly.md): verify-fast, the incremental gate and receipts
 - [How Lazuli consumes the evidence](guides/lazuli.md)
 - [Testing a mod with TestKit](guides/testing-a-mod.md)
 - [Protocol determinism audit](guides/protocol-determinism.md)

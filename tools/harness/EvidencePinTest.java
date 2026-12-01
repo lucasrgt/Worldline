@@ -30,6 +30,18 @@ public final class EvidencePinTest {
             expectFail(() -> EvidencePin.verify(root), "drifted from its PIN");
             EvidencePin.seal(root, "1.2.5/vanilla/protocol");
             EvidencePin.verify(root);
+            Path receipt = root.resolve("evidence/1.2.5/vanilla/protocol/receipts/seal.properties");
+            String sealed = Files.readString(receipt, StandardCharsets.UTF_8);
+            Files.writeString(receipt, sealed.replaceAll("evidence.sha256=[0-9a-f]{64}",
+                    "evidence.sha256=" + "0".repeat(64)), StandardCharsets.UTF_8);
+            expectFail(() -> EvidencePin.verify(root), "does not match its PIN");
+            Files.writeString(receipt, sealed.replace("mode=seal", "mode=fast"), StandardCharsets.UTF_8);
+            expectFail(() -> EvidencePin.verify(root), "is no full receipt");
+            Files.writeString(receipt, sealed, StandardCharsets.UTF_8);
+            Files.writeString(root.resolve("evidence/1.2.5/vanilla/protocol/suite.tsv"), "resealed\n",
+                    StandardCharsets.UTF_8);
+            EvidencePin.seal(root, "1.2.5/vanilla/protocol"); // drops the stale receipt, writes a new one
+            EvidencePin.verify(root);
         } finally {
             SafeTreeDelete.delete(root);
         }

@@ -1,0 +1,164 @@
+import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
+
+/**
+ * Host-wide slots for game JVMs, shared by every agent, worktree and oracle on the machine.
+ *
+ * <p>Each slot is a file {@code slot-K.lock} (K below N) under {@code ~/.cache/worldline/slots/}; a
+ * holder keeps an OS file lock on it. The kernel drops the lock when the holding process exits, so a
+ * crash or a kill frees its slots. N is {@code WORLDLINE_SLOTS} (default {@link #DEFAULT});
+ * {@code WORLDLINE_SLOTS_DIR} moves the directory (self-tests).
+ *
+ * <p>A run that needs several JVMs at once (a connect-mode server and client, a wire server and its
+ * clients) reserves its weight in one call ({@link #reserve}); the JVMs it then starts in the same
+ * thread draw on that reservation. Reservations are taken whole under the host-wide {@code alloc.lock}:
+ * the holder of {@code alloc.lock} waits only for slots to come free, and a slot is freed by its
+ * process exiting, which never needs {@code alloc.lock}. No run holds part of its weight while it
+ * waits, so two runs can never each hold a slot the other needs: there is no deadlock. A waiting
+ * caller blocks and logs once. Per-oracle job settings (WORLDLINE_SAVES_JOBS, WORLDLINE_EXTERNAL_JOBS,
+ * WORLDLINE_LOCKSTEP_PROCESSES, ...) stay as caps inside an oracle, under these slots.
+ */
+final class GameSlots {
+  static final String ENV = "WORLDLINE_SLOTS", DIR_ENV = "WORLDLINE_SLOTS_DIR";
+  /** Eight 1 GB game JVMs, each about 1.5 of the 16 host threads; see docs/reference/gate.md. */
+  static final int DEFAULT = 8;
+  private static final ReentrantLock LOCAL = new ReentrantLock(); // one allocator per JVM
+  private static final boolean[] HELD = new boolean[64];
+  private static final ThreadLocal<Reservation> CURRENT = new ThreadLocal<>();
+
+  private GameSlots() {
+  }
+
+  /** Held slots; closing releases them. */
+  static final class Reservation implements AutoCloseable {
+    private final List<FileLock> locks;
+    private final List<Integer> indices;
+    private int unused;
+
+    private Reservation(List<FileLock> locks, List<Integer> indices) {
+      this.locks = locks;
+      this.indices = indices;
+      unused = indices.size();
+    }
+
+    @Override
+    public void close() throws IOException {
+      if (CURRENT.get() == this)
+        CURRENT.remove();
+      synchronized (HELD) {
+        for (int index = 0; index < locks.size(); index++) {
+          if (locks.get(index).isValid())
+            locks.get(index).release();
+          locks.get(index).channel().close();
+          HELD[indices.get(index)] = false;
+        }
+        locks.clear();
+      }
+    }
+  }
+
+  static int slots() {
+    String value = System.getenv(ENV);
+    int slots = value == null || value.isBlank() ? DEFAULT : Integer.parseInt(value.trim());
+    if (slots < 1 || slots > HELD.length)
+      throw new IllegalArgumentException(ENV + " must be between 1 and " + HELD.length);
+    return slots;
+  }
+
+  static Path directory() {
+    String value = System.getenv(DIR_ENV);
+    return value != null && !value.isBlank() ? Path.of(value).toAbsolutePath().normalize()
+        : Path.of(System.getProperty("user.home"), ".cache", "worldline", "slots");
+  }
+
+  /** Reserves {@code weight} slots for the JVMs this thread starts next and holds them until close. */
+  static Reservation reserve(int weight, String label) throws IOException {
+    Reservation reservation = acquire(weight, label);
+    CURRENT.set(reservation);
+    return reservation;
+  }
+
+  /** Starts a game JVM on a slot: the thread's reservation if it has room, else a new slot until exit. */
+  static Process start(ProcessBuilder builder, String label) throws IOException {
+    Reservation reservation = CURRENT.get();
+    if (reservation != null && reservation.unused > 0) {
+      reservation.unused--;
+      return builder.start();
+    }
+    Reservation own = acquire(1, label);
+    try {
+      Process process = builder.start();
+      process.onExit().whenComplete((ended, error) -> {
+        try {
+          own.close();
+        } catch (IOException ignored) { // the channel closes with this JVM at the latest
+        }
+      });
+      return process;
+    } catch (IOException | RuntimeException error) { // builder.start throws no InterruptedException
+      own.close();
+      throw error;
+    }
+  }
+
+  /** Blocks until {@code weight} slots are free; an interrupt ends the wait as an InterruptedIOException. */
+  private static Reservation acquire(int weight, String label) throws IOException {
+    try {
+      return take(weight, label);
+    } catch (InterruptedException error) {
+      Thread.currentThread().interrupt();
+      throw new java.io.InterruptedIOException(label + " was interrupted while waiting for a game JVM slot");
+    }
+  }
+
+  private static Reservation take(int weight, String label) throws IOException, InterruptedException {
+    int slots = slots();
+    if (weight < 1 || weight > slots)
+      throw new IllegalArgumentException(label + " needs " + weight + " game JVMs, more than " + ENV + "="
+          + slots);
+    Path directory = Files.createDirectories(directory());
+    LOCAL.lockInterruptibly();
+    try (FileChannel alloc = FileChannel.open(directory.resolve("alloc.lock"), StandardOpenOption.CREATE,
+        StandardOpenOption.WRITE)) {
+      alloc.lock(); // released when the channel closes
+      List<FileLock> locks = new ArrayList<>();
+      List<Integer> indices = new ArrayList<>();
+      boolean logged = false;
+      while (true) {
+        for (int index = 0; index < slots && locks.size() < weight; index++) {
+          synchronized (HELD) {
+            if (HELD[index])
+              continue;
+            FileChannel channel = FileChannel.open(directory.resolve("slot-" + index + ".lock"),
+                StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+            FileLock lock = channel.tryLock();
+            if (lock == null) {
+              channel.close();
+              continue;
+            }
+            HELD[index] = true;
+            locks.add(lock);
+            indices.add(index);
+          }
+        }
+        if (locks.size() == weight)
+          return new Reservation(locks, indices);
+        if (!logged) {
+          System.err.println("worldline slots: " + label + " waits for " + weight + " of " + slots
+              + " game JVM slots in " + directory);
+          logged = true;
+        }
+        BoundedSleep.millis(100);
+      }
+    } finally {
+      LOCAL.unlock();
+    }
+  }
+}

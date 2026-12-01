@@ -27,6 +27,7 @@ final class WireMultiRunner {
     Path stateC2 = runDir.resolve("client-c2-state.txt");
     List<WirePacket> captured;
     List<String> proxyErrors;
+    GameSlots.Reservation slots = GameSlots.reserve(2, "wire two-client session " + tag); // server, host
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld,
             game, true, !freeRunning)
@@ -47,6 +48,8 @@ final class WireMultiRunner {
           throw new IllegalStateException(err + "\nserver tail:\n" + server.tail());
         }
       }
+    } finally {
+      slots.close();
     }
     String combinedState = "[C1]\n" + readState(stateC1) + "[C2]\n" + readState(stateC2);
     WireEvidence.deleteTree(runDir);
@@ -77,11 +80,11 @@ final class WireMultiRunner {
         "-cp", hostCp,
         "WireMultiHost", peerCp, sessionClass, host, Integer.toString(port),
         Integer.toString(stepPort), stateC1.toString(), stateC2.toString()));
-    ProcessBuilder pb = new ProcessBuilder(cmd).directory(runDir.toFile()).inheritIO();
+    ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(runDir.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
     pb.environment().remove("XAUTHORITY");
-    Process proc = pb.start();
+    Process proc = GameSlots.start(pb, "wire two-client host");
     if (!proc.waitFor(120, TimeUnit.SECONDS)) {
       proc.destroyForcibly();
       return 124;

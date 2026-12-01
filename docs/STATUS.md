@@ -7,6 +7,11 @@ since: 2.0
 
 # Status
 
+**Fast confirms, full freezes.** Day-to-day checks run verify-fast (the official JAR once per case
+against the frozen hash, `Gate.java --changed` or `--fast`); every freeze, reseal and release seal
+needs the full 4/4 verify, which stays the default. Fast mode cannot write evidence. See
+[Verifying changes quickly](guides/verifying-changes-quickly.md).
+
 Game `b1.7.3`. The `vanilla` variant has evidence in every domain below; two ModLoaderMP
 variants, two StationAPI variants, and two Ornithe variants have `server-simulation` evidence.
 

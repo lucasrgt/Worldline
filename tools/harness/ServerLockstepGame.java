@@ -2,6 +2,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
@@ -62,6 +63,18 @@ final class ServerLockstepGame {
 
   Path mappedBin(Path root) {
     return root.resolve(mappedClasses);
+  }
+
+  /** Every file ServerLockstep's build reads for this game: the stamp that lets a run reuse it. */
+  List<Path> buildInputs(Path root) throws IOException {
+    Path harness = root.resolve("tools/harness"), lockstep = harness.resolve("lockstep");
+    List<Path> inputs = new ArrayList<>(List.of(harness.resolve("ServerLockstep.java"),
+        harness.resolve("ServerLockstepBuild.java"),
+        harness.resolve("ServerLockstepAgent.java"), harness.resolve("HexDigest.java"),
+        harness.resolve("wire/sync/NetworkWriterSchedule.java"), mappedBin(root), officialJar(root)));
+    for (String part : List.of("common", "launcher", "agent", "generator", mappedSources, officialSources))
+      inputs.add(lockstep.resolve(part));
+    return inputs;
   }
 
   Path mappings(Path root) {

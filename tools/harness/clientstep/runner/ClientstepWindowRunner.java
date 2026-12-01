@@ -40,8 +40,10 @@ final class ClientstepWindowRunner {
     Path evidence = w.root.resolve(EVIDENCE);
     if (selector.equals("window-verify") || selector.equals("window-freeze")) {
       resources(twins, evidence, selector.endsWith("freeze"));
+      java.util.Map<String, String> checked = new java.util.TreeMap<>();
       for (String name : names(evidence))
-        evidence(twins, evidence, name, selector.endsWith("freeze"));
+        checked.put(name, evidence(twins, evidence, name, selector.endsWith("freeze")));
+      VerifyReceipt.write(w.root, "vanilla/client-simulation", selector, "4/4 MATCH", checked);
     } else if (selector.startsWith("window-verify:") || selector.startsWith("window-freeze:")) {
       resources(twins, evidence, selector.startsWith("window-freeze:"));
       evidence(twins, evidence, selector.substring(14), selector.startsWith("window-freeze:"));
@@ -112,7 +114,7 @@ final class ClientstepWindowRunner {
   }
 
   /** Checks (or rewrites) evidence/window/NAME.sha256 for NAME.script there or in the headless evidence. */
-  private void evidence(ClientstepWindowTwins twins, Path evidence, String name, boolean freeze) throws Exception {
+  private String evidence(ClientstepWindowTwins twins, Path evidence, String name, boolean freeze) throws Exception {
     Path script = evidence.resolve(name + ".script");
     if (!Files.isRegularFile(script))
       script = w.root.resolve(ClientstepWorkspace.EVIDENCE).resolve(name + ".script");
@@ -122,13 +124,15 @@ final class ClientstepWindowRunner {
     if (freeze) {
       Files.writeString(frozen, sha + "\n", StandardCharsets.UTF_8);
       System.out.println("  froze window " + name + ": " + sha);
-      return;
+      return sha;
     }
     ClientstepWorkspace.require(Files.isRegularFile(frozen), "frozen hash is missing: " + w.root.relativize(frozen));
     String expected = Files.readString(frozen, StandardCharsets.UTF_8).trim();
     ClientstepWorkspace.require(expected.equals(sha), name + " diverged from its frozen sha256 " + expected + ": "
         + sha);
-    System.out.println("  window " + name + ": 4 processes, twins MATCH, frozen sha256 " + sha);
+    System.out.println("  window " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH")
+        + ", frozen sha256 " + sha);
+    return sha;
   }
 
   /** The frozen real-window cases: every NAME.sha256 except the resource manifest. */

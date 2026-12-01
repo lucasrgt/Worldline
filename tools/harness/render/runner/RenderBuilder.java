@@ -45,7 +45,6 @@ final class RenderBuilder {
         "mapped client classes missing under " + mappedBin);
     ClientJarInfo jarInfo = verifyOfficialClientJar();
     List<Path> soundJars = findSoundJars();
-    Path nativeLib = buildNativeShim();
     Path classes = outDir.resolve("classes");
     Path bridge = classes.resolve("bridge");
     Path launcher = classes.resolve("launcher");
@@ -53,36 +52,49 @@ final class RenderBuilder {
     Path mapped = classes.resolve("mapped");
     Path official = classes.resolve("official");
     Path resources = classes.resolve("resources");
-    cleanDir(bridge);
-    cleanDir(launcher);
-    cleanDir(gl);
-    cleanDir(mapped);
-    cleanDir(official);
-    javac(bridge, null, javaSources(renderDir.resolve("bridge")), false);
-    javac(launcher, bridge.toString(), javaSources(renderDir.resolve("launcher")), true);
-    javac(gl, bridge.toString(), javaSources(renderDir.resolve("gl")), false);
-    List<Path> common = javaSources(renderDir.resolve("common"));
-    common.add(root.resolve("tools/harness/HexDigest.java"));
-    List<Path> mappedSrc = new ArrayList<>(common);
-    mappedSrc.addAll(javaSources(renderDir.resolve("mapped")));
-    javac(mapped, joinCp(bridge, gl, mappedBin, soundJars), mappedSrc, false);
-    List<Path> officialSrc = new ArrayList<>(common);
-    officialSrc.addAll(javaSources(renderDir.resolve("official")));
-    javac(official, joinCp(bridge, gl, jarInfo.jar(), soundJars), officialSrc, false);
-    // RenderNames resolves RetroMCP names in the official twin through this copy.
-    Files.copy(root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny"),
-        official.resolve("worldline-names.tiny"), StandardCopyOption.REPLACE_EXISTING);
+    Path tiny = root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny");
+    List<Path> inputs = new ArrayList<>(List.of(renderDir.resolve("runner/RenderBuilder.java"),
+        renderDir.resolve("native"), root.resolve("tools/harness/HexDigest.java"), mappedBin, jarInfo.jar(), tiny));
+    for (String part : List.of("bridge", "launcher", "gl", "common", "mapped", "official"))
+      inputs.add(renderDir.resolve(part));
+    inputs.addAll(soundJars);
+    Path nativeLib = outDir.resolve("native/libworldline_render_gl.so");
+    CompileStamp stamp = new CompileStamp(classes.resolve("twins"), inputs);
+    boolean fresh = stamp.current() && Files.isRegularFile(nativeLib);
+    if (!fresh) {
+      stamp.invalidate();
+      buildNativeShim(nativeLib);
+      cleanDir(bridge);
+      cleanDir(launcher);
+      cleanDir(gl);
+      cleanDir(mapped);
+      cleanDir(official);
+      javac(bridge, null, javaSources(renderDir.resolve("bridge")), false);
+      javac(launcher, bridge.toString(), javaSources(renderDir.resolve("launcher")), true);
+      javac(gl, bridge.toString(), javaSources(renderDir.resolve("gl")), false);
+      List<Path> common = javaSources(renderDir.resolve("common"));
+      common.add(root.resolve("tools/harness/HexDigest.java"));
+      List<Path> mappedSrc = new ArrayList<>(common);
+      mappedSrc.addAll(javaSources(renderDir.resolve("mapped")));
+      javac(mapped, joinCp(bridge, gl, mappedBin, soundJars), mappedSrc, false);
+      List<Path> officialSrc = new ArrayList<>(common);
+      officialSrc.addAll(javaSources(renderDir.resolve("official")));
+      javac(official, joinCp(bridge, gl, jarInfo.jar(), soundJars), officialSrc, false);
+      // RenderNames resolves RetroMCP names in the official twin through this copy.
+      Files.copy(tiny, official.resolve("worldline-names.tiny"), StandardCopyOption.REPLACE_EXISTING);
+    }
     if (!Files.isRegularFile(resources.resolve("terrain.png"))) {
       cleanDir(resources);
       extractResources(jarInfo.jar(), resources);
     }
+    if (!fresh)
+      stamp.write();
     return new BuildOutput(nativeLib, bridge, launcher, gl, mapped, official, resources,
         mappedBin, jarInfo.jar(), jarInfo.sha256(), soundJars);
   }
 
-  private Path buildNativeShim() throws Exception {
+  private void buildNativeShim(Path target) throws Exception {
     Path source = renderDir.resolve("native/worldline_render_gl.c");
-    Path target = outDir.resolve("native/libworldline_render_gl.so");
     Files.createDirectories(target.getParent());
     Path javaHome = Path.of(System.getProperty("java.home"));
     List<String> cmd = List.of(
@@ -91,7 +103,6 @@ final class RenderBuilder {
         "-I" + javaHome.resolve("include/linux"),
         source.toString(), "-o", target.toString(), "-lEGL", "-lOpenGL");
     RenderProcess.runChecked(root, cmd, false, 120, "gcc native shim");
-    return target;
   }
 
   private void javac(Path output, String classpath, List<Path> sources, boolean internalAsm)

@@ -52,6 +52,7 @@ public final class SavesRunner {
   }
 
   private void execute(String command) throws Exception {
+    VerifyMode.require(command.equals("verify"), command);
     if (command.equals("verify") || command.equals("freeze")) {
       runAllAndCheck(command.equals("freeze"));
       return;
@@ -97,15 +98,16 @@ public final class SavesRunner {
   private void runAllAndCheck(boolean freeze) throws Exception {
     Map<String, CaseOutcome> outcomes = new TreeMap<String, CaseOutcome>();
     Map<String, String> digests = new TreeMap<String, String>();
-    SchemaCollector[] mergedSchemas = new SchemaCollector[4];
-    for (int index = 0; index < 4; index++) {
+    int processes = VerifyMode.count(4);
+    SchemaCollector[] mergedSchemas = new SchemaCollector[processes];
+    for (int index = 0; index < processes; index++) {
       mergedSchemas[index] = new SchemaCollector(game.is125());
     }
     for (SavesGameVersion.CaseSpec spec : game.cases) {
       CaseOutcome outcome = runCase(spec);
       outcomes.put(spec.name(), outcome);
       digests.put(spec.name(), outcome.digestText);
-      for (int index = 0; index < 4; index++) {
+      for (int index = 0; index < processes; index++) {
         mergedSchemas[index].mergeFrom(outcome.snapshots.get(index).schemas());
       }
     }
@@ -123,6 +125,14 @@ public final class SavesRunner {
     } else {
       SavesEvidence.verify(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas);
     }
+    Map<String, String> cases = new TreeMap<String, String>();
+    for (Map<String, String> group : Arrays.asList(digests, diffs, agreedSchemas)) {
+      for (Map.Entry<String, String> entry : group.entrySet()) {
+        cases.put(entry.getKey(), SavesEvidence.sha256(entry.getValue()));
+      }
+    }
+    VerifyReceipt.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/saves", freeze ? "freeze" : "verify",
+        "4/4 MATCH", cases);
   }
 
   private static final class CaseOutcome {
@@ -138,10 +148,10 @@ public final class SavesRunner {
   private CaseOutcome runCase(SavesGameVersion.CaseSpec spec) throws Exception {
     int maxJobs = savesJobs();
     List<Path> runDirs = new ArrayList<Path>(4);
-    for (String twin : TWINS) {
+    for (String twin : VerifyMode.twins(TWINS)) {
       List<Process> batch = new ArrayList<Process>(maxJobs);
       List<Path> batchLogs = new ArrayList<Path>(maxJobs);
-      for (int run = 1; run <= 2; run++) {
+      for (int run = 1; run <= VerifyMode.runs(); run++) {
         String tag = spec.name() + "-" + twin + "-" + run;
         Path runDir = out.resolve("runs").resolve(tag);
         SavesEvidence.deleteTree(runDir);
@@ -167,15 +177,15 @@ public final class SavesRunner {
       }
     }
     List<WorldDigest.WorldSnapshot> snapshots = new ArrayList<WorldDigest.WorldSnapshot>(4);
-    SchemaCollector[] perRunSchemas = new SchemaCollector[4];
-    for (int index = 0; index < 4; index++) {
+    SchemaCollector[] perRunSchemas = new SchemaCollector[runDirs.size()];
+    for (int index = 0; index < runDirs.size(); index++) {
       WorldDigest.WorldSnapshot snap = WorldDigest.inspect(spec.name(), spec.savePath(),
           runDirs.get(index).resolve("world"), game.is125());
       snapshots.add(snap);
       perRunSchemas[index] = snap.schemas();
     }
     String baseline = snapshots.get(0).digestText();
-    for (int index = 1; index < 4; index++) {
+    for (int index = 1; index < runDirs.size(); index++) {
       String other = snapshots.get(index).digestText();
       if (!baseline.equals(other)) {
         throw new IllegalStateException(spec.name() + " digest mismatch between run 0 and run "
@@ -232,12 +242,12 @@ public final class SavesRunner {
         "SavesLauncher",
         classes.resolve(twin) + File.pathSeparator + gameCp,
         main, caseName, runDir.toString()));
-    ProcessBuilder builder = new ProcessBuilder(command).directory(runDir.toFile())
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(runDir.toFile())
         .redirectErrorStream(true).redirectOutput(log.toFile());
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");
     builder.environment().remove("XAUTHORITY");
-    return builder.start();
+    return GameSlots.start(builder, "saves " + log.getFileName());
   }
 
   private static int savesJobs() {

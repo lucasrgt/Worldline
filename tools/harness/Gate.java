@@ -40,9 +40,19 @@ public final class Gate {
         }
     }
 
-    private void execute(String[] arguments) throws Exception {
-        if (hook(arguments)) return;
+    private void execute(String[] given) throws Exception {
+        if (hook(given)) return;
+        List<String> list = new ArrayList<>(Arrays.asList(given));
+        boolean flag = list.remove("--fast");
+        boolean fast = flag || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
+        String[] arguments = list.toArray(String[]::new);
+        if (arguments.length > 0 && "--changed".equals(arguments[0]) && !flag) { changed(arguments); return; }
         validate(arguments);
+        boolean verifies = arguments.length > 1 && "--server-lockstep".equals(arguments[0])
+                && arguments[1].startsWith("verify");
+        if (fast && (flag || arguments.length > 0) && !verifies)
+            throw new IllegalArgumentException(String.join(" ", given) + " refuses WORLDLINE_VERIFY=fast:"
+                    + " fast mode only confirms frozen evidence and never writes it; run it in full mode");
         boolean external = arguments.length == 2 && "--external-conformance".equals(arguments[0]);
         if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null && !external)
             throw new IllegalStateException("WORLDLINE_EXTERNAL_SERVER is only allowed for --external-conformance");
@@ -52,11 +62,25 @@ public final class Gate {
             command.addAll(tool.args());
             ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
             builder.environment().put("WORLDLINE_GATE_CONTROL", control.toString());
+            if (fast) builder.environment().put("WORLDLINE_VERIFY", "fast");
             Process process = builder.start();
             process.getOutputStream().close(); int exit = waitFor(process, tool.timeout());
             if (exit != 0) System.exit(exit); return; }
         Files.createDirectories(control);
         executePhase(arguments, Arrays.equals(arguments, new String[] {"--runtime"}), true, false);
+    }
+
+    /** {@code --changed [BASE]}: the default gate, then verify-fast of the oracles whose inputs changed. */
+    private void changed(String[] arguments) throws Exception {
+        if (arguments.length > 2 || arguments.length == 2 && !arguments[1].matches("[A-Za-z0-9._/~^@-]+"))
+            throw new IllegalArgumentException("usage: java tools/harness/Gate.java --changed [BASE-REF]");
+        Files.createDirectories(control);
+        executePhase(new String[0], false, true, false);
+        List<String> command = new ArrayList<>(List.of(javaTool("java"), "-Xmx1g", "-cp",
+                compileHarness().toString(), "ChangedOracles", "run"));
+        command.addAll(Arrays.asList(arguments).subList(1, arguments.length));
+        int exit = waitFor(new ProcessBuilder(command).directory(root.toFile()).inheritIO().start(), 0);
+        if (exit != 0) System.exit(exit);
     }
 
     private void executePhase(String[] arguments, boolean runtime, boolean useSlot, boolean runtimeLease)
@@ -100,7 +124,8 @@ public final class Gate {
         boolean valid = arguments.length == 0 || Arrays.equals(arguments, new String[] {"--runtime"})
                 || directTool(arguments) != null;
         if (!valid) throw new IllegalArgumentException("usage: java tools/harness/Gate.java [--runtime"
-                + " | --qualify DOMAIN [--variant ID] | --qualify-changed | --server-lockstep NAME [--game ID]"
+                + " | --qualify DOMAIN [--variant ID] | --qualify-changed"
+                + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF]"
                 + " | --external-conformance SELECTOR]");
         for (int index = 1; index < arguments.length; index += 2)
             if (!arguments[index].matches("[a-z0-9.]+(?:[-+][a-z0-9.]+)*"))
