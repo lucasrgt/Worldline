@@ -1,0 +1,17 @@
+# saves-schema 1
+# target: entity-Pig
+Age TAG_Int
+Air TAG_Short
+AttackTime TAG_Short
+DeathTime TAG_Short
+FallDistance TAG_Float
+Fire TAG_Short
+Health TAG_Short
+HurtTime TAG_Short
+InLove TAG_Int
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+Saddle TAG_Byte
+id TAG_String

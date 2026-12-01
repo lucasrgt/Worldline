@@ -1,4 +1,7 @@
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Parsed configuration for a single terrain oracle twin process. */
 final class TerrainConfig {
@@ -11,6 +14,7 @@ final class TerrainConfig {
   final boolean realStart;
   final long seed;
   final int dimension;
+  final String worldType;
   final int minCx;
   final int maxCx;
   final int minCz;
@@ -24,13 +28,15 @@ final class TerrainConfig {
   final Path netherTracePath;
   final Path worldDir;
   final boolean emitM111Metrics;
+  final boolean biomeSummary;
 
-  private TerrainConfig(boolean realStart, long seed, int dimension, int[] region, int[] load,
-      String jarSha256, Path tracePath, Path netherTracePath, Path worldDir,
-      boolean emitM111Metrics) {
+  private TerrainConfig(boolean realStart, long seed, int dimension, String worldType,
+      int[] region, int[] load, String jarSha256, Path tracePath, Path netherTracePath,
+      Path worldDir, boolean emitM111Metrics, boolean biomeSummary) {
     this.realStart = realStart;
     this.seed = seed;
     this.dimension = dimension;
+    this.worldType = worldType;
     this.minCx = region[0];
     this.maxCx = region[1];
     this.minCz = region[2];
@@ -44,34 +50,56 @@ final class TerrainConfig {
     this.netherTracePath = netherTracePath;
     this.worldDir = worldDir;
     this.emitM111Metrics = emitM111Metrics;
+    this.biomeSummary = biomeSummary;
   }
 
   static TerrainConfig parse(String[] args) {
-    if (args.length == 6 && "--real-start".equals(args[0])) {
-      long seed = Long.parseLong(args[1]);
-      int[] zero = {0, 0, 0, 0};
-      return new TerrainConfig(true, seed, 0, zero, zero, args[2],
-          Path.of(args[3]), Path.of(args[4]), Path.of(args[5]), false);
+    String worldType = "DEFAULT";
+    boolean metrics = false;
+    boolean summary = false;
+    List<String> pos = new ArrayList<String>();
+    for (int i = 0; i < args.length; i++) {
+      if ("--type".equals(args[i]) && i + 1 < args.length) {
+        worldType = args[++i];
+      } else if ("--m111-metrics".equals(args[i])) {
+        metrics = true;
+      } else if ("--biome-summary".equals(args[i])) {
+        summary = true;
+      } else {
+        pos.add(args[i]);
+      }
     }
-    require(args.length == 13 || args.length == 14,
+    if (!pos.isEmpty() && "--real-start".equals(pos.get(0))) {
+      require(pos.size() == 5 || pos.size() == 6,
+          "usage: --real-start SEED JAR_SHA OW_TRACE [NETHER_TRACE] WORLD");
+      long seed = Long.parseLong(pos.get(1));
+      int[] zero = {0, 0, 0, 0};
+      boolean hasNether = pos.size() == 6;
+      Path ow = Paths.get(pos.get(3));
+      Path nether = hasNether ? Paths.get(pos.get(4)) : null;
+      Path world = Paths.get(pos.get(hasNether ? 5 : 4));
+      return new TerrainConfig(true, seed, 0, worldType, zero, zero, pos.get(2),
+          ow, nether, world, false, summary);
+    }
+    require(pos.size() == 13,
         "usage: SEED DIM MINX MAXX MINZ MAXZ LMINX LMAXX LMINZ LMAXZ JAR_SHA TRACE WORLD");
-    long seed = Long.parseLong(args[0]);
-    int dim = Integer.parseInt(args[1]);
-    require(dim == 0 || dim == -1, "dimension must be 0 (overworld) or -1 (nether): " + dim);
+    long seed = Long.parseLong(pos.get(0));
+    int dim = Integer.parseInt(pos.get(1));
+    require(dim == 0 || dim == -1 || dim == 1,
+        "dimension must be 0 (overworld), -1 (nether), or 1 (end): " + dim);
     int[] region = {
-        Integer.parseInt(args[2]), Integer.parseInt(args[3]),
-        Integer.parseInt(args[4]), Integer.parseInt(args[5])
+        Integer.parseInt(pos.get(2)), Integer.parseInt(pos.get(3)),
+        Integer.parseInt(pos.get(4)), Integer.parseInt(pos.get(5))
     };
     int[] load = {
-        Integer.parseInt(args[6]), Integer.parseInt(args[7]),
-        Integer.parseInt(args[8]), Integer.parseInt(args[9])
+        Integer.parseInt(pos.get(6)), Integer.parseInt(pos.get(7)),
+        Integer.parseInt(pos.get(8)), Integer.parseInt(pos.get(9))
     };
     require(region[0] <= region[1] && region[2] <= region[3], "invalid target region bounds");
     require(load[0] <= region[0] && load[1] >= region[1]
         && load[2] <= region[2] && load[3] >= region[3], "load region must contain target region");
-    boolean metrics = args.length == 14 && "--m111-metrics".equals(args[13]);
-    return new TerrainConfig(false, seed, dim, region, load, args[10],
-        Path.of(args[11]), null, Path.of(args[12]), metrics);
+    return new TerrainConfig(false, seed, dim, worldType, region, load, pos.get(10),
+        Paths.get(pos.get(11)), null, Paths.get(pos.get(12)), metrics, summary);
   }
 
   static void require(boolean condition, String message) {

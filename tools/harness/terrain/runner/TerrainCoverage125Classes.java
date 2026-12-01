@@ -1,0 +1,65 @@
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/** Complete list of Minecraft 1.2.5 server worldgen classes measured by JaCoCo 0.8.12. */
+final class TerrainCoverage125Classes {
+  static final List<String> CLASSES = Collections.unmodifiableList(Arrays.asList(
+      "ChunkProviderGenerate", "ChunkProviderFlat", "ChunkProviderHell", "ChunkProviderEnd",
+      "WorldType", "IntCache",
+      "WorldChunkManager", "WorldChunkManagerHell", "BiomeCache", "BiomeCacheBlock",
+      "BiomeDecorator", "BiomeEndDecorator",
+      "BiomeGenBase", "BiomeGenBeach", "BiomeGenDesert", "BiomeGenEnd", "BiomeGenForest",
+      "BiomeGenHell", "BiomeGenHills", "BiomeGenJungle", "BiomeGenMushroomIsland",
+      "BiomeGenOcean", "BiomeGenPlains", "BiomeGenRiver", "BiomeGenSnow",
+      "BiomeGenSwamp", "BiomeGenTaiga",
+      "GenLayer", "GenLayerAddIsland", "GenLayerAddMushroomIsland", "GenLayerAddSnow",
+      "GenLayerBiome", "GenLayerFuzzyZoom", "GenLayerHills", "GenLayerIsland",
+      "GenLayerRiver", "GenLayerRiverInit", "GenLayerRiverMix", "GenLayerShore",
+      "GenLayerSmooth", "GenLayerSwampRivers", "GenLayerVoronoiZoom", "GenLayerZoom",
+      "NoiseGenerator", "NoiseGeneratorOctaves", "NoiseGeneratorPerlin",
+      "MapGenBase", "MapGenCaves", "MapGenCavesHell", "MapGenRavine", "MapGenStructure",
+      "MapGenMineshaft", "MapGenNetherBridge", "MapGenStronghold", "MapGenVillage",
+      "StructureBoundingBox", "StructureComponent", "StructurePieceBlockSelector",
+      "StructurePieceTreasure", "StructureStart",
+      "StructureMineshaftPieces", "StructureMineshaftStart",
+      "ComponentMineshaftCorridor", "ComponentMineshaftCross",
+      "ComponentMineshaftRoom", "ComponentMineshaftStairs",
+      "StructureNetherBridgePieces", "StructureNetherBridgePieceWeight",
+      "StructureNetherBridgeStart",
+      "ComponentNetherBridgeCorridor", "ComponentNetherBridgeCorridor2",
+      "ComponentNetherBridgeCorridor3", "ComponentNetherBridgeCorridor4",
+      "ComponentNetherBridgeCorridor5", "ComponentNetherBridgeCrossing",
+      "ComponentNetherBridgeCrossing2", "ComponentNetherBridgeCrossing3",
+      "ComponentNetherBridgeEnd", "ComponentNetherBridgeEntrance",
+      "ComponentNetherBridgeNetherStalkRoom", "ComponentNetherBridgePiece",
+      "ComponentNetherBridgeStairs", "ComponentNetherBridgeStartPiece",
+      "ComponentNetherBridgeStraight", "ComponentNetherBridgeThrone",
+      "StructureStrongholdPieces", "StructureStrongholdPieceWeight",
+      "StructureStrongholdPieceWeight2", "StructureStrongholdPieceWeight3",
+      "StructureStrongholdStart", "StructureStrongholdStones",
+      "ComponentStronghold", "ComponentStrongholdChestCorridor",
+      "ComponentStrongholdCorridor", "ComponentStrongholdCrossing",
+      "ComponentStrongholdLeftTurn", "ComponentStrongholdLibrary",
+      "ComponentStrongholdPortalRoom", "ComponentStrongholdPrison",
+      "ComponentStrongholdRightTurn", "ComponentStrongholdRoomCrossing",
+      "ComponentStrongholdStairs", "ComponentStrongholdStairs2",
+      "ComponentStrongholdStairsStraight", "ComponentStrongholdStraight",
+      "StructureVillagePieces", "StructureVillagePieceWeight", "StructureVillageStart",
+      "ComponentVillage", "ComponentVillageChurch", "ComponentVillageField",
+      "ComponentVillageField2", "ComponentVillageHall", "ComponentVillageHouse1",
+      "ComponentVillageHouse2", "ComponentVillageHouse3", "ComponentVillageHouse4_Garden",
+      "ComponentVillagePathGen", "ComponentVillageRoadPiece", "ComponentVillageStartPiece",
+      "ComponentVillageTorch", "ComponentVillageWell", "ComponentVillageWoodHut",
+      "WorldGenerator", "WorldGenBigMushroom", "WorldGenBigTree", "WorldGenCactus",
+      "WorldGenClay", "WorldGenDeadBush", "WorldGenDesertWells", "WorldGenDungeons",
+      "WorldGenFire", "WorldGenFlowers", "WorldGenForest", "WorldGenGlowStone1",
+      "WorldGenGlowStone2", "WorldGenHellLava", "WorldGenHugeTrees", "WorldGenLakes",
+      "WorldGenLiquids", "WorldGenMinable", "WorldGenPumpkin", "WorldGenReed",
+      "WorldGenSand", "WorldGenShrub", "WorldGenSpikes", "WorldGenSwamp",
+      "WorldGenTaiga1", "WorldGenTaiga2", "WorldGenTallGrass", "WorldGenTrees",
+      "WorldGenVines", "WorldGenWaterlily"));
+
+  private TerrainCoverage125Classes() {
+  }
+}

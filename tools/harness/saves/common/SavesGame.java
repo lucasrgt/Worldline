@@ -2,12 +2,13 @@ import java.io.File;
 import java.util.Map;
 
 /**
- * Name-independent boundary between the save-oracle cases and either Beta 1.7.3 server twin
- * (RetroMCP-mapped classes or the untouched official obfuscated server JAR).
+ * Name-independent boundary between the save-oracle cases and either server twin (RetroMCP-mapped
+ * classes or the untouched official obfuscated server JAR) for Beta 1.7.3 and Minecraft 1.2.5.
  */
 interface SavesGame {
   int OVERWORLD = 0;
   int NETHER = -1;
+  int END = 1;
 
   void create(File runDirectory, long worldSeed);
 
@@ -78,4 +79,63 @@ interface SavesGame {
   int entityId(Object entity);
 
   int blockId(Object block);
+
+  default boolean is125() {
+    return false;
+  }
+
+  default void configureBrewingStand(int dim, int x, int y, int z, int brewTime) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void setBrewingSlot(int dim, int x, int y, int z, int slot, int itemId, int count,
+      int dmg) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void placeMovingPiston(int dim, int x, int y, int z, int storedBlockId, int storedMeta,
+      int facing, boolean extending, boolean renderHead, float progress) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void scheduleBlockTick(int dim, int x, int y, int z, int blockId, int delay) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void setChestSlotEnchanted(int dim, int x, int y, int z, int slot, int itemId,
+      int count, int dmg, int[][] enchants) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void spawnDroppedItemEnchanted(int dim, double x, double y, double z, int itemId,
+      int count, int dmg, int age, int pickupDelay, int[][] enchants) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void spawn125Entity(int dim, String entityName, double x, double y, double z, float yaw,
+      int health, int variant, String owner) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void configure125Player(String username, int foodLevel, float saturation,
+      float exhaustion, int foodTimer, int xpLevel, int xpTotal, float xpProgress, int gameType,
+      boolean allowFly, boolean flying, int[][] mainEnchants, int[][] potions) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void createMapData(int dim, int xCenter, int zCenter, byte mapDim, byte scale,
+      byte[] colors) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void reloadMapData(int dim, String mapName) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void convertMcRegionToAnvil(File runDirectory) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
+
+  default void drainIo() {
+  }
 }

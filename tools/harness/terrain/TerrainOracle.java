@@ -2,27 +2,28 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Single-file JDK 21 entry point for the Worldline worldgen oracle.
- *
- * <p>Compiles {@code tools/harness/terrain/runner/*.java} (plus {@code tools/harness/HexDigest})
- * into {@code .worldline/terrain/classes/runner} and dispatches to {@code TerrainRunner}.
+ * Single-file JDK 21 entry point for the Worldline worldgen oracle (Beta 1.7.3 and Minecraft
+ * 1.2.5).
  *
  * <pre>
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java verify
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java generate-20
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java run SEED DIM
- * java -Xmx1g tools/harness/terrain/TerrainOracle.java real-start SEED
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java verify [--game b1.7.3|1.2.5]
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze [--game b1.7.3|1.2.5]
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage [--game b1.7.3|1.2.5]
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java generate-20 [--game b1.7.3|1.2.5]
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java run SEED DIM [--game b1.7.3|1.2.5]
+ * java -Xmx1g tools/harness/terrain/TerrainOracle.java real-start SEED [--game b1.7.3|1.2.5]
  * java -Xmx1g tools/harness/terrain/TerrainOracle.java check-m111
  * </pre>
  */
@@ -32,16 +33,17 @@ public final class TerrainOracle {
 
   public static void main(String[] arguments) {
     try {
-      if (Runtime.version().feature() != 21)
+      if (javaFeature() != 21)
         throw new IllegalStateException(
-            "terrain oracle is pinned to JDK 21 (found JDK " + Runtime.version().feature() + ")");
+            "terrain oracle is pinned to JDK 21 (found JDK " + javaFeature() + ")");
       if (arguments.length == 0)
         throw new IllegalArgumentException(
             "usage: java -Xmx1g tools/harness/terrain/TerrainOracle.java "
-                + "verify|freeze|coverage|generate-N|run SEED DIM|real-start SEED|check-m111");
-      Path root = Path.of("").toAbsolutePath().normalize();
+                + "verify|freeze|coverage|generate-N|run SEED DIM|real-start SEED|check-m111"
+                + " [--game b1.7.3|1.2.5]");
+      Path root = Paths.get("").toAbsolutePath().normalize();
       Path classes = compileRunner(root);
-      List<String> command = new ArrayList<>(List.of(
+      List<String> command = new ArrayList<String>(Arrays.asList(
           javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true",
           "-cp", classes.toString(), "TerrainRunner"));
       command.addAll(Arrays.asList(arguments));
@@ -57,28 +59,32 @@ public final class TerrainOracle {
 
   private static Path compileRunner(Path root) throws Exception {
     Path runnerDir = root.resolve("tools/harness/terrain/runner");
-    List<Path> sources = new ArrayList<>();
+    List<Path> sources = new ArrayList<Path>();
     try (Stream<Path> files = Files.list(runnerDir)) {
-      files.filter(p -> p.toString().endsWith(".java")).sorted().forEach(sources::add);
+      for (Path p : files.collect(Collectors.toList()))
+        if (p.toString().endsWith(".java"))
+          sources.add(p);
     }
+    Collections.sort(sources);
     sources.add(root.resolve("tools/harness/HexDigest.java"));
     Path out = root.resolve(".worldline/terrain/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);
     if (Files.isRegularFile(out.resolve("TerrainRunner.class")) && Files.isRegularFile(stamp)
-        && Files.readString(stamp, StandardCharsets.UTF_8).equals(key))
+        && new String(Files.readAllBytes(stamp), StandardCharsets.UTF_8).equals(key))
       return out;
     cleanDir(out);
     Files.createDirectories(out);
-    List<String> javac = new ArrayList<>(List.of(javaTool("javac"), "-J-Xmx1g", "-encoding",
-        "UTF-8", "--release", "21", "-Xlint:all", "-Werror", "-d", out.toString()));
+    List<String> javac = new ArrayList<String>(Arrays.asList(javaTool("javac"), "-J-Xmx1g",
+        "-encoding", "UTF-8", "--release", "21", "-Xlint:all,-options", "-Werror",
+        "-d", out.toString()));
     for (Path source : sources)
       javac.add(source.toString());
     Process process = headless(javac, root).inheritIO().start();
     int exit = waitFor(process, 180);
     if (exit != 0)
       throw new IllegalStateException("javac runner exited " + exit);
-    Files.writeString(stamp, key, StandardCharsets.UTF_8);
+    Files.write(stamp, key.getBytes(StandardCharsets.UTF_8));
     return out;
   }
 
@@ -87,6 +93,7 @@ public final class TerrainOracle {
     Map<String, String> env = builder.environment();
     env.remove("DISPLAY");
     env.remove("WAYLAND_DISPLAY");
+    env.remove("XAUTHORITY");
     return builder;
   }
 
@@ -103,7 +110,8 @@ public final class TerrainOracle {
     if (!Files.exists(dir))
       return;
     try (Stream<Path> walk = Files.walk(dir)) {
-      for (Path path : walk.sorted(Comparator.reverseOrder()).toList())
+      List<Path> paths = walk.sorted(Comparator.reverseOrder()).collect(Collectors.toList());
+      for (Path path : paths)
         Files.deleteIfExists(path);
     }
   }
@@ -111,13 +119,18 @@ public final class TerrainOracle {
   private static int waitFor(Process process, int seconds) throws Exception {
     if (process.waitFor(seconds, TimeUnit.SECONDS))
       return process.exitValue();
-    process.descendants().sorted(Comparator.comparingLong(ProcessHandle::pid).reversed())
-        .forEach(ProcessHandle::destroyForcibly);
     process.destroyForcibly();
     throw new IllegalStateException("process timed out after " + seconds + "s");
   }
 
+  private static int javaFeature() {
+    String spec = System.getProperty("java.specification.version", "0");
+    if (spec.startsWith("1."))
+      return Integer.parseInt(spec.substring(2));
+    return Integer.parseInt(spec);
+  }
+
   private static String javaTool(String name) {
-    return Path.of(System.getProperty("java.home"), "bin", name).toString();
+    return Paths.get(System.getProperty("java.home"), "bin", name).toString();
   }
 }

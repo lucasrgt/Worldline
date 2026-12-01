@@ -23,7 +23,7 @@ final class TerrainSeeds {
   static List<SeedEntry> generate(int count) {
     TerrainProcess.require(count >= 1 && count <= 1000, "generate-N requires 1 <= N <= 1000");
     Random random = new Random(MASTER_SEED);
-    List<SeedEntry> entries = new ArrayList<>(count);
+    List<SeedEntry> entries = new ArrayList<SeedEntry>(count);
     for (int index = 1; index <= count; index++)
       entries.add(new SeedEntry("gen-" + index, random.nextLong()));
     return entries;
@@ -33,7 +33,7 @@ final class TerrainSeeds {
     TerrainProcess.require(Files.isRegularFile(path), "seeds file missing: " + path);
     int[] region = DEFAULT_REGION.clone();
     int[] load = DEFAULT_LOAD.clone();
-    List<SeedEntry> entries = new ArrayList<>();
+    List<SeedEntry> entries = new ArrayList<SeedEntry>();
     for (String raw : Files.readAllLines(path, StandardCharsets.UTF_8)) {
       String line = raw.trim();
       if (line.isEmpty() || line.startsWith("#"))
@@ -56,7 +56,7 @@ final class TerrainSeeds {
   }
 
   static List<TargetedCase> readTargetedCases(Path path) throws IOException {
-    List<TargetedCase> cases = new ArrayList<>();
+    List<TargetedCase> cases = new ArrayList<TargetedCase>();
     if (!Files.isRegularFile(path))
       return cases;
     for (String raw : Files.readAllLines(path, StandardCharsets.UTF_8)) {
@@ -64,25 +64,35 @@ final class TerrainSeeds {
       if (line.isEmpty() || line.startsWith("#"))
         continue;
       String[] p = line.split("\\s+");
-      TerrainProcess.require(p.length == 11, "invalid targeted case line: " + line);
-      int[] dims = "both".equals(p[2]) ? new int[] {0, -1}
-          : new int[] {Integer.parseInt(p[2])};
+      TerrainProcess.require(p.length == 11 || p.length == 12,
+          "invalid targeted case line: " + line);
+      String worldType = p.length == 12 ? p[2] : "DEFAULT";
+      int off = p.length == 12 ? 3 : 2;
+      int[] dims = parseDims(p[off]);
       int[] region = {
-          Integer.parseInt(p[3]), Integer.parseInt(p[4]),
-          Integer.parseInt(p[5]), Integer.parseInt(p[6])
+          Integer.parseInt(p[off + 1]), Integer.parseInt(p[off + 2]),
+          Integer.parseInt(p[off + 3]), Integer.parseInt(p[off + 4])
       };
       int[] load = {
-          Integer.parseInt(p[7]), Integer.parseInt(p[8]),
-          Integer.parseInt(p[9]), Integer.parseInt(p[10])
+          Integer.parseInt(p[off + 5]), Integer.parseInt(p[off + 6]),
+          Integer.parseInt(p[off + 7]), Integer.parseInt(p[off + 8])
       };
-      cases.add(new TargetedCase(p[0], Long.parseLong(p[1]), dims, region, load));
+      cases.add(new TargetedCase(p[0], Long.parseLong(p[1]), worldType, dims, region, load));
     }
     return cases;
   }
 
+  private static int[] parseDims(String token) {
+    if ("both".equals(token))
+      return new int[] {0, -1};
+    if ("all".equals(token))
+      return new int[] {0, -1, 1};
+    return new int[] {Integer.parseInt(token)};
+  }
+
   static Map<String, String> readDigests(Path path) throws IOException {
     TerrainProcess.require(Files.isRegularFile(path), "frozen digests missing: " + path);
-    Map<String, String> digests = new LinkedHashMap<>();
+    Map<String, String> digests = new LinkedHashMap<String, String>();
     for (String raw : Files.readAllLines(path, StandardCharsets.UTF_8)) {
       String line = raw.trim();
       if (line.isEmpty() || line.startsWith("#"))
@@ -104,15 +114,46 @@ final class TerrainSeeds {
           .append(entry.getValue()).append('\n');
     }
     Files.createDirectories(path.getParent());
-    Files.writeString(path, out.toString(), StandardCharsets.UTF_8);
+    Files.write(path, out.toString().getBytes(StandardCharsets.UTF_8));
   }
 
-  record SeedEntry(String name, long seed) {
+  static final class SeedEntry {
+    final String name;
+    final long seed;
+
+    SeedEntry(String name, long seed) {
+      this.name = name;
+      this.seed = seed;
+    }
   }
 
-  record SeedPlan(int[] region, int[] load, List<SeedEntry> seeds) {
+  static final class SeedPlan {
+    final int[] region;
+    final int[] load;
+    final List<SeedEntry> seeds;
+
+    SeedPlan(int[] region, int[] load, List<SeedEntry> seeds) {
+      this.region = region;
+      this.load = load;
+      this.seeds = seeds;
+    }
   }
 
-  record TargetedCase(String name, long seed, int[] dims, int[] region, int[] load) {
+  static final class TargetedCase {
+    final String name;
+    final long seed;
+    final String worldType;
+    final int[] dims;
+    final int[] region;
+    final int[] load;
+
+    TargetedCase(String name, long seed, String worldType, int[] dims, int[] region, int[] load) {
+      this.name = name;
+      this.seed = seed;
+      this.worldType = worldType;
+      this.dims = dims;
+      this.region = region;
+      this.load = load;
+    }
   }
 }

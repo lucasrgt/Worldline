@@ -1,0 +1,506 @@
+saves-roundtrip-diff 1
+before scripted-world-stop save-path=stop
+after roundtrip-reload-stop save-path=stop
+file-identical DIM-1/region/r.-1.-1.mca category=region
+file-identical DIM-1/region/r.-1.0.mca category=region
+file-identical DIM-1/region/r.0.-1.mca category=region
+file-identical DIM-1/region/r.0.0.mca category=region
+file-identical DIM1/region/r.-1.-1.mca category=region
+file-identical DIM1/region/r.-1.0.mca category=region
+file-identical DIM1/region/r.0.-1.mca category=region
+file-identical DIM1/region/r.0.0.mca category=region
+file-identical data/idcounts.dat category=data
+file-identical data/map_0.dat category=data
+file-identical level.dat category=level.dat
+file-diff level.dat_old category=level.dat size=225->225 raw_same=false nbt_same=false
+  tag-value-diff Data.SpawnY TAG_Int 64 -> 50
+file-identical players/tester.dat category=player.dat
+file-diff region/r.-1.-1.mca category=region size=65536->65536 raw_same=false chunks_nbt_same=false
+  chunk-diff -1 -1 sector=5+2->5+2 comp_len=4267->4263 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[96].x TAG_Int -4 -> -12
+    tag-value-diff Level.TileTicks[97].x TAG_Int -12 -> -4
+    tag-value-diff Level.TileTicks[599].x TAG_Int -2 -> -10
+    tag-value-diff Level.TileTicks[600].x TAG_Int -10 -> -2
+    tag-value-diff Level.TileTicks[604].x TAG_Int -2 -> -10
+    tag-value-diff Level.TileTicks[605].x TAG_Int -10 -> -2
+  chunk-diff -1 -2 sector=4+1->4+1 comp_len=2853->2846 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[31].x TAG_Int -13 -> -5
+    tag-value-diff Level.TileTicks[32].x TAG_Int -5 -> -13
+    tag-value-diff Level.TileTicks[233].x TAG_Int -1 -> -9
+    tag-value-diff Level.TileTicks[234].x TAG_Int -9 -> -1
+    tag-value-diff Level.TileTicks[235].x TAG_Int -1 -> -9
+    tag-value-diff Level.TileTicks[236].x TAG_Int -9 -> -1
+    tag-value-diff Level.TileTicks[237].x TAG_Int -1 -> -9
+    tag-value-diff Level.TileTicks[238].x TAG_Int -9 -> -1
+    tag-value-diff Level.TileTicks[347].x TAG_Int -2 -> -10
+    tag-value-diff Level.TileTicks[348].x TAG_Int -10 -> -2
+    tag-value-diff Level.TileTicks[351].x TAG_Int -2 -> -10
+    tag-value-diff Level.TileTicks[352].x TAG_Int -10 -> -2
+  chunk-diff -1 -3 sector=15+1->15+1 comp_len=2406->2403 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -2 -1 sector=3+1->3+1 comp_len=3677->3677 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[33].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[33].x TAG_Int -21 -> -29
+    tag-value-diff Level.TileTicks[34].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[34].x TAG_Int -29 -> -21
+    tag-value-diff Level.TileTicks[35].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[35].x TAG_Int -21 -> -29
+    tag-value-diff Level.TileTicks[36].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[36].x TAG_Int -29 -> -21
+    tag-value-diff Level.TileTicks[107].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[107].x TAG_Int -20 -> -28
+    tag-value-diff Level.TileTicks[108].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[108].x TAG_Int -28 -> -20
+    tag-value-diff Level.TileTicks[111].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[111].x TAG_Int -20 -> -28
+    tag-value-diff Level.TileTicks[112].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[112].x TAG_Int -28 -> -20
+    tag-value-diff Level.TileTicks[113].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[113].x TAG_Int -20 -> -28
+    tag-value-diff Level.TileTicks[114].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[114].x TAG_Int -28 -> -20
+    tag-value-diff Level.TileTicks[115].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[115].x TAG_Int -20 -> -28
+    tag-value-diff Level.TileTicks[116].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[116].x TAG_Int -28 -> -20
+    tag-value-diff Level.TileTicks[185].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[185].x TAG_Int -22 -> -30
+    tag-value-diff Level.TileTicks[186].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[186].x TAG_Int -30 -> -22
+    tag-value-diff Level.TileTicks[344].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[344].x TAG_Int -19 -> -27
+    tag-value-diff Level.TileTicks[345].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[345].x TAG_Int -27 -> -19
+  chunk-diff -2 -2 sector=2+1->2+1 comp_len=3921->3920 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[25].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[25].x TAG_Int -21 -> -29
+    tag-value-diff Level.TileTicks[26].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[26].x TAG_Int -29 -> -21
+    tag-value-diff Level.TileTicks[31].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[31].x TAG_Int -29 -> -21
+    tag-value-diff Level.TileTicks[32].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[32].x TAG_Int -21 -> -29
+    tag-value-diff Level.TileTicks[33].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[33].x TAG_Int -29 -> -21
+    tag-value-diff Level.TileTicks[34].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[34].x TAG_Int -21 -> -29
+    tag-value-diff Level.TileTicks[98].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[98].x TAG_Int -20 -> -28
+    tag-value-diff Level.TileTicks[99].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[99].x TAG_Int -28 -> -20
+    tag-value-diff Level.TileTicks[100].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[100].x TAG_Int -20 -> -28
+    tag-value-diff Level.TileTicks[101].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[101].x TAG_Int -28 -> -20
+    tag-value-diff Level.TileTicks[102].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[102].x TAG_Int -20 -> -28
+    tag-value-diff Level.TileTicks[103].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[103].x TAG_Int -28 -> -20
+    tag-value-diff Level.TileTicks[156].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[156].x TAG_Int -23 -> -31
+    tag-value-diff Level.TileTicks[157].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[157].x TAG_Int -31 -> -23
+    tag-value-diff Level.TileTicks[165].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[165].x TAG_Int -23 -> -31
+    tag-value-diff Level.TileTicks[166].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[166].x TAG_Int -31 -> -23
+    tag-value-diff Level.TileTicks[169].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[169].x TAG_Int -23 -> -31
+    tag-value-diff Level.TileTicks[170].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[170].x TAG_Int -31 -> -23
+    tag-value-diff Level.TileTicks[177].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[177].x TAG_Int -23 -> -31
+    tag-value-diff Level.TileTicks[178].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[178].x TAG_Int -31 -> -23
+    tag-value-diff Level.TileTicks[241].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[241].x TAG_Int -22 -> -30
+    tag-value-diff Level.TileTicks[242].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[242].x TAG_Int -30 -> -22
+    tag-value-diff Level.TileTicks[245].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[245].x TAG_Int -22 -> -30
+    tag-value-diff Level.TileTicks[246].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[246].x TAG_Int -30 -> -22
+    tag-value-diff Level.TileTicks[247].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[247].x TAG_Int -22 -> -30
+    tag-value-diff Level.TileTicks[248].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[248].x TAG_Int -30 -> -22
+    tag-value-diff Level.TileTicks[251].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[251].x TAG_Int -22 -> -30
+    tag-value-diff Level.TileTicks[252].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[252].x TAG_Int -30 -> -22
+    tag-value-diff Level.TileTicks[253].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[253].x TAG_Int -22 -> -30
+    tag-value-diff Level.TileTicks[254].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[254].x TAG_Int -30 -> -22
+    tag-value-diff Level.TileTicks[255].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[255].x TAG_Int -22 -> -30
+    tag-value-diff Level.TileTicks[256].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[256].x TAG_Int -30 -> -22
+    tag-value-diff Level.TileTicks[364].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[364].x TAG_Int -24 -> -32
+    tag-value-diff Level.TileTicks[365].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[365].x TAG_Int -32 -> -24
+    tag-value-diff Level.TileTicks[366].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[366].x TAG_Int -24 -> -32
+    tag-value-diff Level.TileTicks[367].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[367].x TAG_Int -32 -> -24
+    tag-value-diff Level.TileTicks[381].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[381].x TAG_Int -24 -> -32
+    tag-value-diff Level.TileTicks[382].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[382].x TAG_Int -32 -> -24
+    tag-value-diff Level.TileTicks[383].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[383].x TAG_Int -24 -> -32
+    tag-value-diff Level.TileTicks[384].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[384].x TAG_Int -32 -> -24
+    tag-value-diff Level.TileTicks[387].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[387].x TAG_Int -24 -> -32
+    tag-value-diff Level.TileTicks[388].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[388].x TAG_Int -32 -> -24
+    tag-value-diff Level.TileTicks[434].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[434].x TAG_Int -19 -> -27
+    tag-value-diff Level.TileTicks[435].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[435].x TAG_Int -27 -> -19
+    tag-value-diff Level.TileTicks[451].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[451].x TAG_Int -19 -> -27
+    tag-value-diff Level.TileTicks[452].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[452].x TAG_Int -27 -> -19
+    tag-value-diff Level.TileTicks[453].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[453].x TAG_Int -19 -> -27
+    tag-value-diff Level.TileTicks[454].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[454].x TAG_Int -27 -> -19
+    tag-value-diff Level.TileTicks[526].t TAG_Int -17997 -> 3
+    tag-value-diff Level.TileTicks[526].x TAG_Int -18 -> -26
+    tag-value-diff Level.TileTicks[527].t TAG_Int 3 -> -17997
+    tag-value-diff Level.TileTicks[527].x TAG_Int -26 -> -18
+  chunk-diff -2 -3 sector=14+1->14+1 comp_len=2946->2943 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -3 -1 sector=7+2->7+2 comp_len=4772->4768 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[0].x TAG_Int -37 -> -45
+    tag-value-diff Level.TileTicks[1].x TAG_Int -45 -> -37
+    tag-value-diff Level.TileTicks[2].x TAG_Int -37 -> -45
+    tag-value-diff Level.TileTicks[3].x TAG_Int -45 -> -37
+    tag-value-diff Level.TileTicks[4].x TAG_Int -45 -> -37
+    tag-value-diff Level.TileTicks[5].x TAG_Int -37 -> -45
+    tag-value-diff Level.TileTicks[10].x TAG_Int -37 -> -45
+    tag-value-diff Level.TileTicks[11].x TAG_Int -45 -> -37
+    tag-value-diff Level.TileTicks[30].x TAG_Int -37 -> -45
+    tag-value-diff Level.TileTicks[31].x TAG_Int -45 -> -37
+    tag-value-diff Level.TileTicks[34].x TAG_Int -37 -> -45
+    tag-value-diff Level.TileTicks[35].x TAG_Int -45 -> -37
+    tag-value-diff Level.TileTicks[107].x TAG_Int -39 -> -37
+    tag-value-diff Level.TileTicks[107].y TAG_Int 3 -> 35
+    tag-value-diff Level.TileTicks[108].x TAG_Int -37 -> -39
+    tag-value-diff Level.TileTicks[108].y TAG_Int 35 -> 3
+    tag-value-diff Level.TileTicks[116].x TAG_Int -44 -> -36
+    tag-value-diff Level.TileTicks[117].x TAG_Int -36 -> -44
+    tag-value-diff Level.TileTicks[144].x TAG_Int -36 -> -44
+    tag-value-diff Level.TileTicks[145].x TAG_Int -44 -> -36
+    tag-value-diff Level.TileTicks[146].x TAG_Int -36 -> -44
+    tag-value-diff Level.TileTicks[147].x TAG_Int -44 -> -36
+    tag-value-diff Level.TileTicks[148].x TAG_Int -36 -> -44
+    tag-value-diff Level.TileTicks[149].x TAG_Int -44 -> -36
+    tag-value-diff Level.TileTicks[157].x TAG_Int -36 -> -44
+    tag-value-diff Level.TileTicks[158].x TAG_Int -44 -> -36
+    tag-value-diff Level.TileTicks[244].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[245].x TAG_Int -47 -> -39
+    tag-value-diff Level.TileTicks[257].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[258].x TAG_Int -47 -> -39
+    tag-value-diff Level.TileTicks[259].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[260].x TAG_Int -47 -> -39
+    tag-value-diff Level.TileTicks[261].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[262].x TAG_Int -47 -> -39
+    tag-value-diff Level.TileTicks[365].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[366].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[371].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[372].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[373].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[374].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[375].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[376].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[380].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[381].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[385].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[386].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[387].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[388].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[389].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[390].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[565].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[566].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[572].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[573].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[574].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[575].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[580].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[581].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[584].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[585].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[586].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[587].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[588].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[589].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[590].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[591].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[621].x TAG_Int -35 -> -40
+    tag-value-diff Level.TileTicks[621].y TAG_Int 22 -> 38
+    tag-value-diff Level.TileTicks[622].x TAG_Int -40 -> -35
+    tag-value-diff Level.TileTicks[622].y TAG_Int 38 -> 22
+    tag-value-diff Level.TileTicks[623].x TAG_Int -35 -> -40
+    tag-value-diff Level.TileTicks[623].y TAG_Int 21 -> 37
+    tag-value-diff Level.TileTicks[624].x TAG_Int -40 -> -35
+    tag-value-diff Level.TileTicks[624].y TAG_Int 37 -> 21
+    tag-value-diff Level.TileTicks[630].x TAG_Int -35 -> -40
+    tag-value-diff Level.TileTicks[630].y TAG_Int 21 -> 37
+    tag-value-diff Level.TileTicks[631].x TAG_Int -40 -> -35
+    tag-value-diff Level.TileTicks[631].y TAG_Int 37 -> 21
+    tag-value-diff Level.TileTicks[643].x TAG_Int -35 -> -40
+    tag-value-diff Level.TileTicks[643].y TAG_Int 20 -> 36
+    tag-value-diff Level.TileTicks[644].x TAG_Int -40 -> -35
+    tag-value-diff Level.TileTicks[644].y TAG_Int 36 -> 20
+    tag-value-diff Level.TileTicks[661].x TAG_Int -43 -> -35
+    tag-value-diff Level.TileTicks[662].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[764].x TAG_Int -40 -> -41
+    tag-value-diff Level.TileTicks[764].y TAG_Int 9 -> 25
+    tag-value-diff Level.TileTicks[765].x TAG_Int -41 -> -40
+    tag-value-diff Level.TileTicks[765].y TAG_Int 25 -> 9
+    tag-value-diff Level.TileTicks[781].x TAG_Int -40 -> -41
+    tag-value-diff Level.TileTicks[781].y TAG_Int 8 -> 24
+    tag-value-diff Level.TileTicks[782].x TAG_Int -41 -> -40
+    tag-value-diff Level.TileTicks[782].y TAG_Int 24 -> 8
+    tag-value-diff Level.TileTicks[791].x TAG_Int -40 -> -41
+    tag-value-diff Level.TileTicks[791].y TAG_Int 7 -> 23
+    tag-value-diff Level.TileTicks[793].x TAG_Int -41 -> -40
+    tag-value-diff Level.TileTicks[793].y TAG_Int 23 -> 7
+    tag-value-diff Level.TileTicks[802].x TAG_Int -33 -> -41
+    tag-value-diff Level.TileTicks[803].x TAG_Int -41 -> -33
+    tag-value-diff Level.TileTicks[823].x TAG_Int -40 -> -33
+    tag-value-diff Level.TileTicks[823].y TAG_Int 3 -> 19
+    tag-value-diff Level.TileTicks[824].x TAG_Int -33 -> -40
+    tag-value-diff Level.TileTicks[824].y TAG_Int 19 -> 3
+  chunk-diff -3 -2 sector=9+1->9+1 comp_len=3680->3670 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[36].x TAG_Int -45 -> -37
+    tag-value-diff Level.TileTicks[37].x TAG_Int -37 -> -45
+    tag-value-diff Level.TileTicks[155].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[156].x TAG_Int -47 -> -39
+    tag-value-diff Level.TileTicks[159].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[160].x TAG_Int -47 -> -39
+    tag-value-diff Level.TileTicks[169].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[170].x TAG_Int -47 -> -39
+    tag-value-diff Level.TileTicks[176].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[177].x TAG_Int -47 -> -39
+    tag-value-diff Level.TileTicks[186].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[187].x TAG_Int -47 -> -39
+    tag-value-diff Level.TileTicks[221].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[222].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[232].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[233].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[234].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[235].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[241].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[242].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[250].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[251].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[253].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[254].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[256].x TAG_Int -38 -> -46
+    tag-value-diff Level.TileTicks[257].x TAG_Int -46 -> -38
+    tag-value-diff Level.TileTicks[289].x TAG_Int -33 -> -41
+    tag-value-diff Level.TileTicks[290].x TAG_Int -41 -> -33
+    tag-value-diff Level.TileTicks[291].x TAG_Int -41 -> -33
+    tag-value-diff Level.TileTicks[292].x TAG_Int -33 -> -41
+    tag-value-diff Level.TileTicks[293].x TAG_Int -41 -> -33
+    tag-value-diff Level.TileTicks[294].x TAG_Int -33 -> -41
+    tag-value-diff Level.TileTicks[308].x TAG_Int -33 -> -41
+    tag-value-diff Level.TileTicks[309].x TAG_Int -41 -> -33
+    tag-value-diff Level.TileTicks[310].x TAG_Int -41 -> -33
+    tag-value-diff Level.TileTicks[311].x TAG_Int -33 -> -41
+    tag-value-diff Level.TileTicks[312].x TAG_Int -41 -> -33
+    tag-value-diff Level.TileTicks[313].x TAG_Int -33 -> -41
+    tag-value-diff Level.TileTicks[347].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[348].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[349].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[350].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[352].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[353].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[354].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[355].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[360].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[361].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[362].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[363].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[364].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[365].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[367].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[368].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[369].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[370].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[371].x TAG_Int -40 -> -48
+    tag-value-diff Level.TileTicks[372].x TAG_Int -48 -> -40
+    tag-value-diff Level.TileTicks[432].x TAG_Int -43 -> -35
+    tag-value-diff Level.TileTicks[433].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[458].x TAG_Int -34 -> -42
+    tag-value-diff Level.TileTicks[459].x TAG_Int -42 -> -34
+    tag-value-diff Level.TileTicks[462].x TAG_Int -42 -> -34
+    tag-value-diff Level.TileTicks[463].x TAG_Int -34 -> -42
+    tag-value-diff Level.TileTicks[480].x TAG_Int -42 -> -34
+    tag-value-diff Level.TileTicks[481].x TAG_Int -34 -> -42
+    tag-value-diff Level.TileTicks[482].x TAG_Int -42 -> -34
+    tag-value-diff Level.TileTicks[483].x TAG_Int -34 -> -42
+  chunk-diff -3 -3 sector=13+1->13+1 comp_len=2553->2538 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[13].x TAG_Int -45 -> -37
+    tag-value-diff Level.TileTicks[14].x TAG_Int -37 -> -45
+    tag-value-diff Level.TileTicks[48].x TAG_Int -44 -> -36
+    tag-value-diff Level.TileTicks[49].x TAG_Int -36 -> -44
+    tag-value-diff Level.TileTicks[50].x TAG_Int -44 -> -36
+    tag-value-diff Level.TileTicks[51].x TAG_Int -36 -> -44
+    tag-value-diff Level.TileTicks[60].x TAG_Int -44 -> -36
+    tag-value-diff Level.TileTicks[61].x TAG_Int -36 -> -44
+    tag-value-diff Level.TileTicks[62].x TAG_Int -44 -> -36
+    tag-value-diff Level.TileTicks[63].x TAG_Int -36 -> -44
+    tag-value-diff Level.TileTicks[190].x TAG_Int -43 -> -35
+    tag-value-diff Level.TileTicks[191].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[193].x TAG_Int -43 -> -35
+    tag-value-diff Level.TileTicks[194].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[204].x TAG_Int -43 -> -35
+    tag-value-diff Level.TileTicks[205].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[214].x TAG_Int -43 -> -35
+    tag-value-diff Level.TileTicks[215].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[235].x TAG_Int -42 -> -34
+    tag-value-diff Level.TileTicks[236].x TAG_Int -34 -> -42
+    tag-value-diff Level.TileTicks[237].x TAG_Int -42 -> -34
+    tag-value-diff Level.TileTicks[238].x TAG_Int -34 -> -42
+    tag-value-diff Level.TileTicks[242].x TAG_Int -42 -> -34
+    tag-value-diff Level.TileTicks[243].x TAG_Int -34 -> -42
+    tag-value-diff Level.TileTicks[252].x TAG_Int -42 -> -34
+    tag-value-diff Level.TileTicks[253].x TAG_Int -34 -> -42
+    tag-value-diff Level.TileTicks[254].x TAG_Int -42 -> -34
+    tag-value-diff Level.TileTicks[255].x TAG_Int -34 -> -42
+  chunk-diff -4 -1 sector=10+1->10+1 comp_len=2325->2322 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -4 -2 sector=11+1->11+1 comp_len=2108->2106 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -4 -3 sector=12+1->12+1 comp_len=1782->1779 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+file-diff region/r.-1.0.mca category=region size=77824->77824 raw_same=false chunks_nbt_same=false
+  chunk-diff -1 0 sector=4+1->4+1 comp_len=3635->3632 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -1 1 sector=5+1->5+1 comp_len=3527->3525 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -1 2 sector=6+1->6+1 comp_len=3466->3463 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[194].x TAG_Int -7 -> -15
+    tag-value-diff Level.TileTicks[195].x TAG_Int -15 -> -7
+  chunk-diff -1 3 sector=12+1->12+1 comp_len=2283->2277 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[62].x TAG_Int -5 -> -13
+    tag-value-diff Level.TileTicks[63].x TAG_Int -13 -> -5
+    tag-value-diff Level.TileTicks[64].x TAG_Int -5 -> -13
+    tag-value-diff Level.TileTicks[65].x TAG_Int -13 -> -5
+    tag-value-diff Level.TileTicks[66].x TAG_Int -5 -> -13
+    tag-value-diff Level.TileTicks[67].x TAG_Int -13 -> -5
+    tag-value-diff Level.TileTicks[110].x TAG_Int -7 -> -15
+    tag-value-diff Level.TileTicks[111].x TAG_Int -15 -> -7
+    tag-value-diff Level.TileTicks[142].x TAG_Int -4 -> -12
+    tag-value-diff Level.TileTicks[143].x TAG_Int -12 -> -4
+    tag-value-diff Level.TileTicks[144].x TAG_Int -4 -> -12
+    tag-value-diff Level.TileTicks[145].x TAG_Int -12 -> -4
+  chunk-diff -2 0 sector=2+1->2+1 comp_len=3354->3351 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -2 1 sector=3+1->3+1 comp_len=3286->3284 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -2 2 sector=7+1->7+1 comp_len=2712->2710 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -2 3 sector=13+1->13+1 comp_len=3058->3055 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -3 0 sector=11+1->11+1 comp_len=3364->3362 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -3 1 sector=9+2->9+2 comp_len=4560->4552 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[747].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[748].x TAG_Int -43 -> -35
+    tag-value-diff Level.TileTicks[749].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[750].x TAG_Int -43 -> -35
+    tag-value-diff Level.TileTicks[776].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[777].x TAG_Int -43 -> -35
+    tag-value-diff Level.TileTicks[778].x TAG_Int -35 -> -43
+    tag-value-diff Level.TileTicks[779].x TAG_Int -43 -> -35
+  chunk-diff -3 2 sector=8+1->8+1 comp_len=3021->3019 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -3 3 sector=14+1->14+1 comp_len=2268->2261 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[148].x TAG_Int -39 -> -47
+    tag-value-diff Level.TileTicks[149].x TAG_Int -47 -> -39
+  chunk-diff -4 0 sector=18+1->18+1 comp_len=2581->2579 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -4 1 sector=17+1->17+1 comp_len=1917->1915 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -4 2 sector=16+1->16+1 comp_len=2637->2635 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff -4 3 sector=15+1->15+1 comp_len=1902->1899 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+file-diff region/r.0.-1.mca category=region size=49152->49152 raw_same=false chunks_nbt_same=false
+  chunk-diff 0 -1 sector=3+1->3+1 comp_len=3777->3772 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileTicks[94].x TAG_Int 12 -> 4
+    tag-value-diff Level.TileTicks[95].x TAG_Int 4 -> 12
+    tag-value-diff Level.TileTicks[272].x TAG_Int 15 -> 7
+    tag-value-diff Level.TileTicks[273].x TAG_Int 7 -> 15
+    tag-value-diff Level.TileTicks[335].x TAG_Int 0 -> 8
+    tag-value-diff Level.TileTicks[336].x TAG_Int 8 -> 0
+    tag-value-diff Level.TileTicks[409].x TAG_Int 13 -> 5
+    tag-value-diff Level.TileTicks[410].x TAG_Int 5 -> 13
+    tag-value-diff Level.TileTicks[416].x TAG_Int 13 -> 5
+    tag-value-diff Level.TileTicks[417].x TAG_Int 5 -> 13
+  chunk-diff 0 -2 sector=2+1->2+1 comp_len=2750->2748 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 0 -3 sector=9+1->9+1 comp_len=1884->1881 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 1 -1 sector=6+1->6+1 comp_len=2914->2911 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 1 -2 sector=4+2->4+2 comp_len=4872->4869 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 1 -3 sector=10+1->10+1 comp_len=2242->2239 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 2 -1 sector=8+1->8+1 comp_len=1741->1739 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 2 -2 sector=7+1->7+1 comp_len=2683->2681 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 2 -3 sector=11+1->11+1 comp_len=1761->1758 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+file-diff region/r.0.0.mca category=region size=69632->69632 raw_same=false chunks_nbt_same=false
+  chunk-diff 0 0 sector=3+2->3+2 comp_len=6620->6612 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+    tag-value-diff Level.TileEntities[2].Text1 TAG_String "ABCDEFGHIJKLMNOPQRST" -> "ABCDEFGHIJKLMNO"
+  chunk-diff 0 1 sector=5+1->5+1 comp_len=3564->3561 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 0 2 sector=9+2->9+2 comp_len=4216->4213 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 0 3 sector=16+1->16+1 comp_len=2172->2169 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 1 0 sector=6+1->6+1 comp_len=3274->3272 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 1 1 sector=7+1->7+1 comp_len=2111->2108 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 1 2 sector=8+1->8+1 comp_len=2418->2417 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 1 3 sector=15+1->15+1 comp_len=1350->1348 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 15 9 sector=2+1->2+1 comp_len=1038->1035 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 2 0 sector=11+1->11+1 comp_len=2108->2105 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 2 1 sector=12+1->12+1 comp_len=2128->2126 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 2 2 sector=13+1->13+1 comp_len=2187->2185 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+  chunk-diff 2 3 sector=14+1->14+1 comp_len=995->993 comp_same=false nbt_same=false
+    tag-value-diff Level.LastUpdate TAG_Long 18000 -> 0
+file-identical session.lock category=session.lock
+summary unchanged_files=13 changed_files=5

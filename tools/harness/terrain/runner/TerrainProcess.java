@@ -1,12 +1,17 @@
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Subprocess and filesystem utilities for the worldgen oracle runner. */
@@ -19,13 +24,14 @@ final class TerrainProcess {
     Map<String, String> env = builder.environment();
     env.remove("DISPLAY");
     env.remove("WAYLAND_DISPLAY");
+    env.remove("XAUTHORITY");
     return builder;
   }
 
   static String runCapture(Path directory, List<String> command, int timeoutSeconds)
       throws Exception {
     Process process = headless(command, directory).redirectErrorStream(true).start();
-    byte[] raw = process.getInputStream().readAllBytes();
+    byte[] raw = readAll(process.getInputStream());
     if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
       destroyTree(process);
       throw new IllegalStateException("command timed out: " + command.get(0));
@@ -37,9 +43,16 @@ final class TerrainProcess {
     return output;
   }
 
+  static byte[] readAll(InputStream in) throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    byte[] buf = new byte[8192];
+    int n;
+    while ((n = in.read(buf)) >= 0)
+      out.write(buf, 0, n);
+    return out.toByteArray();
+  }
+
   static void destroyTree(Process process) {
-    process.descendants().sorted(Comparator.comparingLong(ProcessHandle::pid).reversed())
-        .forEach(ProcessHandle::destroyForcibly);
     process.destroyForcibly();
   }
 
@@ -47,20 +60,33 @@ final class TerrainProcess {
     if (!Files.exists(target))
       return;
     try (Stream<Path> walk = Files.walk(target)) {
-      for (Path path : walk.sorted(Comparator.reverseOrder()).toList())
+      List<Path> paths = walk.sorted(Comparator.reverseOrder()).collect(Collectors.toList());
+      for (Path path : paths)
         Files.deleteIfExists(path);
     }
   }
 
   static List<Path> javaSources(Path directory) throws IOException {
+    List<Path> result = new ArrayList<Path>();
     try (Stream<Path> files = Files.list(directory)) {
-      return new ArrayList<>(
-          files.filter(p -> p.toString().endsWith(".java")).sorted().toList());
+      List<Path> items = files.collect(Collectors.toList());
+      for (Path p : items)
+        if (p.toString().endsWith(".java"))
+          result.add(p);
     }
+    Collections.sort(result);
+    return result;
   }
 
   static String javaTool(String name) {
-    return Path.of(System.getProperty("java.home"), "bin", name).toString();
+    return Paths.get(System.getProperty("java.home"), "bin", name).toString();
+  }
+
+  static int javaFeature() {
+    String spec = System.getProperty("java.specification.version", "0");
+    if (spec.startsWith("1."))
+      return Integer.parseInt(spec.substring(2));
+    return Integer.parseInt(spec);
   }
 
   static void require(boolean condition, String message) {

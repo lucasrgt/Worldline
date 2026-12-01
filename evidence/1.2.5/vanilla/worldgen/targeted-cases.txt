@@ -1,0 +1,12 @@
+# Targeted Minecraft 1.2.5 worldgen structure and WorldType cases.
+# Format: name seed worldType dim minCx maxCx minCz maxCz loadMinCx loadMaxCx loadMinCz loadMaxCz
+flat-village 8787651006512074765 FLAT 0 -4 4 -4 4 -6 6 -6 6
+mushroom-island 17320110707 DEFAULT 0 220 228 108 116 218 230 106 118
+stronghold-0 17320110707 DEFAULT 0 -42 -34 -14 -6 -44 -32 -16 -4
+stronghold-1 17320110707 DEFAULT 0 41 49 -26 -18 39 51 -28 -16
+village-plains -3924399599557599251 DEFAULT 0 -18 -10 -26 -18 -20 -8 -28 -16
+village-desert -5013979970455139033 DEFAULT 0 0 8 -30 -22 -2 10 -32 -20
+nether-fortress-0 17320110707 DEFAULT -1 -15 -7 -15 -7 -17 -5 -17 -5
+nether-fortress-1 17320110707 DEFAULT -1 0 8 6 14 -2 10 4 16
+flat-blacksmith 17320110707 FLAT 0 -114 -106 -64 -56 -116 -104 -66 -54
+desert-well 17320110707 DEFAULT 0 -99 -91 -87 -79 -101 -89 -89 -77

@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -16,12 +17,12 @@ final class RoundTripDiff {
 
   static String compare(WorldDigest.WorldSnapshot before, WorldDigest.WorldSnapshot after)
       throws IOException {
-    List<String> lines = new ArrayList<>();
+    List<String> lines = new ArrayList<String>();
     lines.add("saves-roundtrip-diff 1");
     lines.add("before " + before.caseName() + " save-path=" + before.savePath());
     lines.add("after " + after.caseName() + " save-path=" + after.savePath());
 
-    Set<String> allPaths = new TreeSet<>();
+    Set<String> allPaths = new TreeSet<String>();
     allPaths.addAll(before.files().keySet());
     allPaths.addAll(after.files().keySet());
 
@@ -83,16 +84,18 @@ final class RoundTripDiff {
   }
 
   private static void diffRegions(RegionInspector.RegionReport before,
-      RegionInspector.RegionReport after, List<String> lines) throws IOException {
-    Map<String, RegionInspector.ChunkRecord> mapA = new TreeMap<>();
-    Map<String, RegionInspector.ChunkRecord> mapB = new TreeMap<>();
+      RegionInspector.RegionReport after, List<String> lines) {
+    Map<String, RegionInspector.ChunkRecord> mapA =
+        new TreeMap<String, RegionInspector.ChunkRecord>();
+    Map<String, RegionInspector.ChunkRecord> mapB =
+        new TreeMap<String, RegionInspector.ChunkRecord>();
     for (RegionInspector.ChunkRecord c : before.chunks()) {
       mapA.put(c.cx() + "," + c.cz(), c);
     }
     for (RegionInspector.ChunkRecord c : after.chunks()) {
       mapB.put(c.cx() + "," + c.cz(), c);
     }
-    Set<String> keys = new TreeSet<>();
+    Set<String> keys = new TreeSet<String>();
     keys.addAll(mapA.keySet());
     keys.addAll(mapB.keySet());
     for (String key : keys) {
@@ -131,8 +134,10 @@ final class RoundTripDiff {
           + NbtModel.tagTypeName(a.type()) + "->" + NbtModel.tagTypeName(b.type()));
       return;
     }
-    if (a instanceof NbtModel.CompoundTag ca && b instanceof NbtModel.CompoundTag cb) {
-      Set<String> keys = new TreeSet<>();
+    if (a instanceof NbtModel.CompoundTag && b instanceof NbtModel.CompoundTag) {
+      NbtModel.CompoundTag ca = (NbtModel.CompoundTag) a;
+      NbtModel.CompoundTag cb = (NbtModel.CompoundTag) b;
+      Set<String> keys = new TreeSet<String>();
       keys.addAll(ca.entries().keySet());
       keys.addAll(cb.entries().keySet());
       for (String key : keys) {
@@ -149,7 +154,9 @@ final class RoundTripDiff {
       }
       return;
     }
-    if (a instanceof NbtModel.ListTag la && b instanceof NbtModel.ListTag lb) {
+    if (a instanceof NbtModel.ListTag && b instanceof NbtModel.ListTag) {
+      NbtModel.ListTag la = (NbtModel.ListTag) a;
+      NbtModel.ListTag lb = (NbtModel.ListTag) b;
       if (la.elementType() != lb.elementType() || la.elements().size() != lb.elements().size()) {
         lines.add(indent + "  list-diff " + path
             + " elem=" + NbtModel.tagTypeName(la.elementType())
@@ -170,30 +177,40 @@ final class RoundTripDiff {
   }
 
   private static String summarize(NbtModel.Tag tag) {
-    if (tag instanceof NbtModel.ByteArrayTag ba) {
-      return "bytes(" + ba.value().length + ","
-          + NbtModel.sha256Hex(ba.value()).substring(0, 12) + ")";
+    if (tag instanceof NbtModel.ByteArrayTag) {
+      byte[] v = ((NbtModel.ByteArrayTag) tag).value();
+      return "bytes(" + v.length + "," + NbtModel.sha256Hex(v).substring(0, 12) + ")";
     }
-    if (tag instanceof NbtModel.StringTag s) {
-      return "\"" + s.value() + "\"";
+    if (tag instanceof NbtModel.IntArrayTag) {
+      int[] v = ((NbtModel.IntArrayTag) tag).value();
+      ByteBuffer buf = ByteBuffer.allocate(v.length * 4);
+      for (int x : v) {
+        buf.putInt(x);
+      }
+      return "ints(" + v.length + "," + NbtModel.sha256Hex(buf.array()).substring(0, 12) + ")";
     }
-    if (tag instanceof NbtModel.FloatTag f) {
-      return Float.intBitsToFloat(f.rawBits()) + "(0x" + Integer.toHexString(f.rawBits()) + ")";
+    if (tag instanceof NbtModel.StringTag) {
+      return "\"" + ((NbtModel.StringTag) tag).value() + "\"";
     }
-    if (tag instanceof NbtModel.DoubleTag d) {
-      return Double.longBitsToDouble(d.rawBits()) + "(0x" + Long.toHexString(d.rawBits()) + ")";
+    if (tag instanceof NbtModel.FloatTag) {
+      int bits = ((NbtModel.FloatTag) tag).rawBits();
+      return Float.intBitsToFloat(bits) + "(0x" + Integer.toHexString(bits) + ")";
     }
-    if (tag instanceof NbtModel.ByteTag x) {
-      return Byte.toString(x.value());
+    if (tag instanceof NbtModel.DoubleTag) {
+      long bits = ((NbtModel.DoubleTag) tag).rawBits();
+      return Double.longBitsToDouble(bits) + "(0x" + Long.toHexString(bits) + ")";
     }
-    if (tag instanceof NbtModel.ShortTag x) {
-      return Short.toString(x.value());
+    if (tag instanceof NbtModel.ByteTag) {
+      return Byte.toString(((NbtModel.ByteTag) tag).value());
     }
-    if (tag instanceof NbtModel.IntTag x) {
-      return Integer.toString(x.value());
+    if (tag instanceof NbtModel.ShortTag) {
+      return Short.toString(((NbtModel.ShortTag) tag).value());
     }
-    if (tag instanceof NbtModel.LongTag x) {
-      return Long.toString(x.value());
+    if (tag instanceof NbtModel.IntTag) {
+      return Integer.toString(((NbtModel.IntTag) tag).value());
+    }
+    if (tag instanceof NbtModel.LongTag) {
+      return Long.toString(((NbtModel.LongTag) tag).value());
     }
     return tag.toString();
   }

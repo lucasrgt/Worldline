@@ -1,24 +1,39 @@
 import java.io.File;
+import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/** Scans Beta 1.7.3 McRegion (*.mcr) location headers for all present (cx, cz) coordinates. */
+/** Scans McRegion (*.mcr) or Anvil (*.mca) location headers for all present (cx, cz) coords. */
 final class SavesRegionScan {
   private SavesRegionScan() {
   }
 
   static List<int[]> presentChunks(File regionDir) throws IOException {
-    List<int[]> chunks = new ArrayList<>();
-    File[] files = regionDir.listFiles(
-        (dir, name) -> name.startsWith("r.") && name.endsWith(".mcr"));
+    return presentChunks(regionDir, ".mcr");
+  }
+
+  static List<int[]> presentChunks(File regionDir, final String extension) throws IOException {
+    List<int[]> chunks = new ArrayList<int[]>();
+    File[] files = regionDir.listFiles(new FilenameFilter() {
+      @Override
+      public boolean accept(File dir, String name) {
+        return name.startsWith("r.") && name.endsWith(extension);
+      }
+    });
     if (files == null) {
       return chunks;
     }
-    Arrays.sort(files, Comparator.comparing(File::getName));
+    Arrays.sort(files, new Comparator<File>() {
+      @Override
+      public int compare(File a, File b) {
+        return a.getName().compareTo(b.getName());
+      }
+    });
     for (File file : files) {
       String[] parts = file.getName().split("\\.");
       int rx = Integer.parseInt(parts[1]);
@@ -33,7 +48,13 @@ final class SavesRegionScan {
         }
       }
     }
-    chunks.sort(Comparator.comparingInt((int[] c) -> c[0]).thenComparingInt(c -> c[1]));
+    Collections.sort(chunks, new Comparator<int[]>() {
+      @Override
+      public int compare(int[] a, int[] b) {
+        int c = Integer.compare(a[0], b[0]);
+        return c != 0 ? c : Integer.compare(a[1], b[1]);
+      }
+    });
     return chunks;
   }
 }

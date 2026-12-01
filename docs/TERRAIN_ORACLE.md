@@ -521,3 +521,138 @@ This oracle now covers **both** worldgen perspectives explicitly:
   with deterministic `World.rand`) and the exact 196-block (`dx, dz = -196..+188` step `16`,
   `25 x 25` chunk) preload loop for Overworld and then Nether, recording every loaded chunk in both
   dimensions.
+
+---
+
+## Minecraft 1.2.5 Worldgen Oracle (`--game 1.2.5`)
+
+Passing `--game 1.2.5` switches `TerrainOracle` onto the **Minecraft 1.2.5** dedicated server
+(`artifacts/minecraft-1.2.5-server.properties`, SHA-256
+`19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1`) and RetroMCP-recompiled
+1.2.5 mapped server classes (`local/workspaces/1.2.5/minecraft_server/bin`), while keeping every
+Beta 1.7.3 trace and digest unchanged (default `--game b1.7.3`).
+
+### Commands (`--game 1.2.5`)
+
+```text
+java -Xmx1g tools/harness/terrain/TerrainOracle.java verify --game 1.2.5            # all 43 traces x 4 procs
+java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze --game 1.2.5            # refreeze all 1.2.5 suites
+java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze targeted --game 1.2.5   # refreeze one suite
+java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage --game 1.2.5          # JaCoCo 0.8.12 (153 classes)
+java -Xmx1g tools/harness/terrain/TerrainOracle.java run SEED DIM --game 1.2.5      # single origin-halo trace
+java -Xmx1g tools/harness/terrain/TerrainOracle.java real-start SEED --game 1.2.5   # single real-start trace
+```
+
+### Trace format (`terrain-trace 2` — Anvil 256-block height + `GenLayer` biomes)
+
+```text
+terrain-trace 2
+game 1.2.5
+world_type <DEFAULT|FLAT>
+seed <signed-64-bit-decimal>
+dimension <0|-1|1>
+region <minCx> <maxCx> <minCz> <maxCz> load <loadMinCx> <loadMaxCx> <loadMinCz> <loadMaxCz>
+aux_seeds rand=1 dist=2 math=3 entity=4 container=5
+jdk 21
+jar_sha256 19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
+<cx> <cz> sections=<16-bit-hex-mask> blocks=<sha256> add=<sha256|none> meta=<sha256> skylight=<sha256> blocklight=<sha256> height=<sha256> biomes=<sha256> populated=<0|1>
+...
+end <chunk_count>
+```
+
+| Field | Exact 1.2.5 Anvil byte layout hashed |
+| --- | --- |
+| `sections` | 4-digit hex bitmask of non-null `ExtendedBlockStorage` sections (`Y = 0..15`) |
+| `blocks` | 65,536 bytes: 16 sections x 4,096 bytes (`getBlockLSBArray()`, zero-filled for null sections) |
+| `add` | Optional 32,768 bytes (`getBlockMSBArray()` across 16 sections), or `none` when all sections have null MSB |
+| `meta` | 32,768 bytes: 16 sections x 2,048 bytes (`getMetadataArray().data`, zero-filled for null sections) |
+| `skylight` | 32,768 bytes: 16 sections x 2,048 bytes (`getSkylightArray().data`, zero-filled for null sections) |
+| `blocklight` | 32,768 bytes: 16 sections x 2,048 bytes (`getBlocklightArray().data`, zero-filled for null sections) |
+| `height` | 1,024 bytes: 256 big-endian 32-bit ints from `Chunk.heightMap` (`int[256]`) |
+| `biomes` | 256 bytes from `Chunk.getBiomeArray()` (index `(lz << 4) \| lx`), cross-checked per chunk against `WorldChunkManager.loadBlockGeneratorData` |
+| `populated` | `1` if `Chunk.isTerrainPopulated` is true, `0` otherwise |
+
+### Additional 1.2.5 determinism patches and observations
+
+- **`ChunkCoordIntPair` `Comparable` (`TerrainRewriter`):** `ChunkCoordIntPair` (`abl`) has
+  `hashCode() == x ^ z`, which triggers Java 8+ `HashMap` bucket treeification and
+  `System.identityHashCode` fallback. `TerrainRewriter` attaches synthetic `Comparable<Self>`
+  comparing `(chunkXPos, chunkZPos)` identically to `ServerLockstep`.
+- **`PlayerUsageSnooper` no-op (`TerrainRewriter`):** `PlayerUsageSnooper.func_52012_a()`
+  (`abn#a()V`) is no-opped so no outbound HTTP thread starts.
+- **`ThreadedFileIOBase` drain:** `AnvilChunkLoader` queues writes onto `"File IO Thread"`; both
+  1.2.5 twins call `waitForFinish()` before closing.
+- **1.2.5 `MinecraftServer.initWorld` preload:** Unlike Beta 1.7.3 (which preloads both Overworld
+  and Nether), Minecraft 1.2.5 constructs all 3 worlds (`0`, `-1`, `1`) but runs the 196-block
+  `25 x 25` spawn preload loop **only** for Overworld (`dim 0`). `WorldServerMulti` Nether and The
+  End set `(0, averageGroundLevel, 0)` without loading chunks.
+- **RetroMCP 1.2.5 FP NaN-flip audit:** `Mc125Smoke audit` records 91 FP NaN-bias comparison
+  inversions across 40 server classes (including `WorldGenBigTree#leafNodeNeedsBase`,
+  `StructureComponent#randomlyFillWithBlocks`, and `MapGenRavine#generateRavine`). Across all 43
+  1.2.5 traces (172 JVM checks: 2 mapped + 2 official per trace), **0 divergences** occur because
+  no worldgen operand produces `NaN`.
+
+### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/worldgen/`, 43 traces, 23/23 biomes)
+
+Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
+(`evidence.sha256=33ff01532966283c7ae21362c43de1d9192b07ea4b3d26727cad53c261f98e72`, bound in
+`evidence/manifest.properties`).
+
+#### Origin-halo suite (`seeds.txt` / `digests.sha256` — 10 seeds x 3 dims = 30 traces)
+
+| Name | Seed | Dim 0 (`Overworld`) SHA-256 | Dim -1 (`Nether`) SHA-256 | Dim 1 (`The End`) SHA-256 |
+| --- | ---: | --- | --- | --- |
+| `m111` | `17320110707` | `9f095379d2b9e1cc22cd32a9ebf03f5e7201c262a49ac35b599febd27a9ddc75` | `77a9f9f82003160b9987ebbd3154192e2d17867ee59e06a3160cbafed35ea285` | `741e7aa0d9ea4b432ed874d165537693b1878312c09450f8fe567cec63e0e849` |
+| `gen-3` | `-3924399599557599251` | `2e44bd1dcdcfa30c96960e84a2316c64f7c9c54dbf1b61b564029e305cb47a2f` | `d8f8f9460609b1d49c52ab25e82a3c2d5e96c11f7099239974173326561a4b40` | `0fecbe076c98e45a340c213bbdd7a4238eda1eb7b88e3ce13e6ad8a05c109316` |
+| `gen-5` | `-4747530612147631737` | `6cb542b5573ef9edf5bbb1d95870bc6462d89d7a4fa15e80cb454a2fcfe609b7` | `2b2cfdaf6d1b8974842cd3f75ad0db587b1346d5307119f3e517cfda103b8f1b` | `3608bbd4db5b77f2553a535c62dcadfa8694727ae8aafba87cd7ad29dc4fc470` |
+| `gen-8` | `-2495845776208735736` | `65863711627ba3624d7d65ae6dc16e699090bc7d0dc4a586f18da4465e08e836` | `ad8a682e920454a933805024af31d66044ffe26aefbbbdec08ecc773c651145c` | `7872e4454ff1eb73c695f64916b4129d14aa2a9520e569b7c48a071873c9e1b2` |
+| `gen-10` | `8566926487453650769` | `4d4e5fce2d317968b1a004740a05e9bb75343ecbef6ba35e8512fa4581f37279` | `5514c68e87ac38f0c976eed1b5667749bba17733f8ee74532dd5348838bb7c30` | `0cb5107bd5df015c9e182bd1feeea4ecbc2bd08d0ea09cf3277da44334dfdd62` |
+| `gen-14` | `-6712885583999897630` | `d0bfa39df95594c8230297ebd39e2d3bc86b87df70c3a5c324cd34feee4c0986` | `62586fed66cd98a4283f4658540b892c71a68f26ea28a27e3b861af2f3851f34` | `2cd3711005de9e8bfd74b82cc3ac9bb049f65ddfe5de753bab5b3286cb3fcda2` |
+| `gen-15` | `-4734526104465757674` | `41d82755305bdb8c1873cd0ebe2cfd36b28217f9d7dc4e9d47be2c1f75705053` | `708aab900856996e3ec623d51af82d6ae418628ad075297394fab7a0b4773f36` | `96f60b7eddb92eacfb3f790b52cb5d8fa25106dfaa8ce9b1b06617d7a5efe07f` |
+| `gen-16` | `-2638536691077511617` | `d08332652a147edde8ad9ee115a8cc4b60bddf1e83edb5e8091ecf4b55ca965e` | `42125c708712300e401c85188e62bf02ce40ffa33569124b0bbedb60492bd7ab` | `36a2c711e08c5ffa5fc63c5315a396c09abda6b7607c2885c795e3ee6a40ee51` |
+| `gen-20` | `911904334172579114` | `4b64a4a23e046ca9c5997ae9b85e055c1551d9d1f58fada22face99ba8873629` | `b7250f145e6a5dd761408ed13f160116280df79f03658d4c5a3f7c028c13df04` | `d4e6cf933761b3793e4ebcebc286552f1f8f1ee86ac8a5bfa3d103d0b4445fbb` |
+| `gen-30` | `-6170804135334894657` | `db0f6beb28b0cf7a3b4f5f342a39436b507e0454ae3065481256b96a597e6eec` | `75fb2bef69fc8f9f0a98f1474152e461d3ba79799ee976842365ce1a9b6d587f` | `962c4d997eb2691c9418c8fc5647eb08436b011a6d5a622fb46db725e1fee339` |
+
+#### Real-start suite (`real-start-seeds.txt` / `real-start-digests.sha256` — 3 traces)
+
+| Name | Seed | Dim | Frozen `terrain-trace 2` SHA-256 |
+| --- | ---: | ---: | --- |
+| `real-start-m111` | `17320110707` | `0` | `d0d97404c9ccabb1d05ddd78e8913e7a17cf2c9b9450ef8a38a3d9285f969294` |
+| `real-start-gen-1` | `8787651006512074765` | `0` | `884592fe9df5ea980d1d065afb3f0c95a6f5f9e1919471d1c392e7bcb2a60b61` |
+| `real-start-gen-5` | `-4747530612147631737` | `0` | `b517154108a3e8705f68616873840ef5e0f52b316f1fe06ba38d0028325be4a8` |
+
+#### Targeted `WorldType` & structure suite (`targeted-cases.txt` / `targeted-digests.sha256` — 10 traces)
+
+| Name | Seed | `WorldType` | Dim | Target / Load region | Frozen `terrain-trace 2` SHA-256 |
+| --- | ---: | --- | ---: | --- | --- |
+| `flat-village` | `8787651006512074765` | `FLAT` | `0` | `[-4..4] x [-4..4]` / `[-6..6] x [-6..6]` | `e0d06c8020851af7158c54420ca3d1b7eeaf4cf6fc431fdd832f4694ec3837ae` |
+| `mushroom-island` | `17320110707` | `DEFAULT` | `0` | `[220..228] x [108..116]` / `[218..230] x [106..118]` | `6a97607b59150922da06fdc1b52cd9f061cabdbb3754099eaecb9ecfd3824cf7` |
+| `stronghold-0` | `17320110707` | `DEFAULT` | `0` | `[-42..-34] x [-14..-6]` / `[-44..-32] x [-16..-4]` | `5f6c633f473dadc82b4d8d6cdec8130a86ce68432f21f9216490ff2a060c37ef` |
+| `stronghold-1` | `17320110707` | `DEFAULT` | `0` | `[41..49] x [-26..-18]` / `[39..51] x [-28..-16]` | `0e098b8e57c86ba55b12c76e0e108ed61c6bc50125e930f7a07a2709d8144fe9` |
+| `village-plains` | `-3924399599557599251` | `DEFAULT` | `0` | `[-18..-10] x [-26..-18]` / `[-20..-8] x [-28..-16]` | `a700e3c1aae9fab2898701a870c597c4ddc57c4efb3295fe85d8d74b566c3dfe` |
+| `village-desert` | `-5013979970455139033` | `DEFAULT` | `0` | `[0..8] x [-30..-22]` / `[-2..10] x [-32..-20]` | `c8934ff5ea71d111412143a05f01167397fc0bf50374144e21c390ee87937ec8` |
+| `nether-fortress-0` | `17320110707` | `DEFAULT` | `-1` | `[-15..-7] x [-15..-7]` / `[-17..-5] x [-17..-5]` | `70c769354df2ad9b15428f1e0c236d47bd808d7ddd3c9d1c6ff47ab30cb82384` |
+| `nether-fortress-1` | `17320110707` | `DEFAULT` | `-1` | `[0..8] x [6..14]` / `[-2..10] x [4..16]` | `8d3d70d7141cc91758cac4f19e356a25841b2738ea6bf4381df3e5ac92551501` |
+| `flat-blacksmith` | `17320110707` | `FLAT` | `0` | `[-114..-106] x [-64..-56]` / `[-116..-104] x [-66..-54]` | `e431bd98bf4a11f72a415f020b8808705ae71358bfed653e6d492839a1d36168` |
+| `desert-well` | `17320110707` | `DEFAULT` | `0` | `[-99..-91] x [-87..-79]` / `[-101..-89] x [-89..-77]` | `2f24a9725207fd739e2eed93c53324315ceb1594bc401cf37e1c700efe7e2af8` |
+
+### JaCoCo 0.8.12 worldgen coverage (Minecraft 1.2.5 mapped twin, 153 classes)
+
+Measured by `java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage --game 1.2.5` across
+all 43 mapped-twin runs (152 of 153 classes executed):
+
+| Subsystem | Classes | Lines | Branches | Instructions |
+| --- | ---: | ---: | ---: | ---: |
+| Chunk providers & `WorldType` | 5 | 675 / 733 (92.1%) | 290 / 336 (86.3%) | 4,411 / 4,633 (95.2%) |
+| `GenLayer` biome pipeline & `IntCache` | 17 | 533 / 541 (98.5%) | 367 / 380 (96.6%) | 3,638 / 3,681 (98.8%) |
+| Biome definitions & decorators | 21 | 503 / 540 (93.1%) | 132 / 178 (74.2%) | 3,242 / 3,484 (93.1%) |
+| Noise, caves & ravines | 12 | 576 / 647 (89.0%) | 407 / 454 (89.6%) | 3,984 / 4,274 (93.2%) |
+| Structures (Mineshaft / Stronghold / Village / Nether Fortress) | 68 | 2,813 / 2,915 (96.5%) | 1,333 / 1,521 (87.6%) | 25,069 / 25,537 (98.2%) |
+| `WorldGenerator` features | 30 | 1,147 / 1,187 (96.6%) | 1,224 / 1,304 (93.9%) | 8,498 / 8,664 (98.1%) |
+| **TOTAL (all 153 classes)** | **153** | **6,247 / 6,563 (95.2%)** | **3,753 / 4,173 (89.9%)** | **48,842 / 50,273 (97.2%)** |
+
+- **Dead-class audit:** The sole class at `0%` is `ComponentStrongholdRightTurn`. In vanilla
+  Minecraft 1.2.5, `ComponentStrongholdRightTurn extends ComponentStrongholdLeftTurn` without
+  overriding static `findValidPlacement(...)`, so `StructureStrongholdPieces` always constructs
+  `ComponentStrongholdLeftTurn` instead; `ComponentStrongholdRightTurn` is mathematically
+  unreachable in vanilla 1.2.5.

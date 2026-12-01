@@ -1,0 +1,4 @@
+# Real MinecraftServer.initWorld startup seeds for Minecraft 1.2.5 (Overworld 25x25 preload + walk).
+m111 17320110707
+gen-1 8787651006512074765
+gen-5 -4747530612147631737

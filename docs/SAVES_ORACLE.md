@@ -478,3 +478,151 @@ round-trip byte idempotency, and checks against the frozen evidence under
 
 See [RENDER_ORACLE.md](RENDER_ORACLE.md) for the full schema breakdown and JaCoCo coverage
 (`GameSettings` `93.8%` lines, `88.5%` branches).
+
+---
+
+## Minecraft 1.2.5 Anvil Saves Oracle (`--game 1.2.5`)
+
+Passing `--game 1.2.5` switches `SavesOracle` onto **Minecraft 1.2.5** Anvil persistence
+(`artifacts/minecraft-1.2.5-server.properties`, SHA-256
+`19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1`; mapped twin
+`local/workspaces/1.2.5/minecraft_server/bin`), while keeping every Beta 1.7.3 digest and schema
+byte-identical (default `--game b1.7.3`).
+
+### Commands (`--game 1.2.5`)
+
+```text
+java -Xmx1g tools/harness/saves/SavesOracle.java verify --game 1.2.5
+java -Xmx1g tools/harness/saves/SavesOracle.java freeze --game 1.2.5
+java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5
+java -Xmx1g tools/harness/saves/SavesOracle.java mcregion-upgrade --game 1.2.5
+```
+
+### Anvil format extensions and 1.2.5 cases (8 cases)
+
+- **Anvil `.mca` & NBT extensions:** `NbtModel`/`NbtCodec` add `TAG_Int_Array (11)` for
+  `Level.HeightMap`. `RegionInspector` validates `Level.Sections` (`Y`, `Blocks`, optional `Add`,
+  `Data`, `BlockLight`, `SkyLight`) and `Level.Biomes` (`byte[256]`) across `region/*.mca`,
+  `DIM-1/region/*.mca`, and `DIM1/region/*.mca`. `WorldDigest` also inspects `level.dat_mcr`
+  backups (without polluting `level.dat.schema`) and `data/*.dat` (`idcounts.dat` uncompressed,
+  `map_*.dat` GZIP).
+- **1.2.5 scripted world coverage (`scripted-world`, `scripted-world-stop`, `roundtrip-reload`,
+  `roundtrip-reload-stop`):**
+  - **256-block height:** blocks placed at `Y=0, 127, 140, 200, 255` in Overworld and `Y=250` in
+    The End, exercising `ExtendedBlockStorage` section sparsity (`Y=0..15`).
+  - **All 11 vanilla 1.2.5 TileEntities:** `Chest` (with enchanted Diamond Sword + empty chest),
+    `Furnace` (active & idle), `Sign` (15-char and 20-char over-limit truncation), `MobSpawner`,
+    `Trap` (Dispenser), `Music` (Note Block), `RecordPlayer` (Jukebox), `EnchantTable`, `Cauldron`
+    (Brewing Stand with `BrewTime` + potions), `Piston` (moving piston with `blockId`, `blockData`,
+    `facing`, `extending`, `progress`), and `Airportal` (End Portal).
+  - **Scheduled ticks (`Level.TileTicks`):** pending repeater and sand ticks in Overworld and
+    Nether, round-tripped through `AnvilChunkLoader`.
+  - **12 Entities:** `Item` (plain & enchanted), `Arrow` (with 1.2.5 `damage`), `Minecart` (types
+    0/1/2), `Pig`, `Skeleton`, `Zombie`, `PigZombie`, `Villager` (`Profession`), tamed `Wolf`
+    (`Owner`, `Sitting`, `Angry`), `Enderman` (`carried`, `carriedData`), `Blaze`, and
+    `EnderCrystal`.
+  - **1.2.5 Player (`players/tester.dat`):** `foodLevel`, `foodSaturationLevel`,
+    `foodExhaustionLevel`, `foodTickTimer`, `XpLevel`, `XpTotal`, `XpP`, `playerGameType`,
+    `abilities` (`flying`, `mayfly`, `instabuild`, `invulnerable`), `Inventory[].tag.ench[]`, and
+    `ActiveEffects[]` (`Id`, `Amplifier`, `Duration`).
+  - **`WorldSavedData` (`data/idcounts.dat`, `data/map_0.dat`):** `MapData` is the **only**
+    `WorldSavedData` subclass in vanilla Minecraft 1.2.5 (`VillageCollection` does **not** extend
+    `WorldSavedData` and no `data/villages.dat` exists in 1.2.5).
+- **McRegion -> Anvil upgrade (`mcregion-upgrade`, `save-path=convert`):** Writes a deterministic
+  McRegion (`version=19132`, `generatorName=default_1_1`) multi-dimension seed world
+  (`region/r.0.0.mcr`, `region/r.-1.-1.mcr`, `DIM-1/region/r.0.0.mcr`, `DIM1/region/r.0.0.mcr`,
+  including TileEntities and TileTicks), runs Minecraft 1.2.5's real `AnvilSaveConverter`
+  (`isOldMapFormat` + `convertMapFormat` -> `level.dat` v19133 `generatorName=default`,
+  `level.dat_mcr` backup, `.mca` files with `WorldChunkManager`/`WorldChunkManagerHell` biomes),
+  then boots the 1.2.5 server against the upgraded world, loads all converted chunks, places a
+  block at `Y=200`, and runs `save-all`.
+
+### Additional 1.2.5 determinism findings
+
+- **`World.scheduledTickSet` Java 8+ `HashSet` treeification:** `World.getPendingBlockUpdates`
+  iterates `World.scheduledTickSet` (`HashSet<NextTickListEntry>`) to write `Level.TileTicks`.
+  `NextTickListEntry.hashCode` is computed from position and block id, but it keeps only `x` mod 16
+  and `z` mod 16384, so bins grow past eight entries and turn into trees (the server lockstep's
+  `LockstepTickProbe` counts them), and `NextTickListEntry` (`sc`) declares raw
+  `implements Comparable`, so equal hashes in a tree bin are ordered by `System.identityHashCode`.
+  Both 1.2.5 twins keep the game's `HashSet` and run with
+  `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2` (`SavesGameVersion.jvmOptions`, declared as
+  `jvm.options` in the PIN), which makes every identity hash 1, so `TileTicks` come out in the same
+  order in every process.
+- **`ThreadedFileIOBase` drain:** Both 1.2.5 twins call `waitForFinish()` after every `doTick()`,
+  `save-all`, and `stopServer()` so queued `AnvilChunkLoader` writes flush deterministically to
+  `.mca` before exit (`System.exit(0)` terminates the non-daemon `"File IO Thread"`).
+- **`ChunkCoordIntPair` `Comparable` and `PlayerUsageSnooper` no-op:** Applied via `SavesRewriter`
+  identically to `TerrainOracle` and `ServerLockstep`.
+
+### Vanilla 1.2.5 round-trip persistence findings
+
+Comparing `scripted-world` vs `roundtrip-reload` (`roundtrip-diff.txt`) and `scripted-world-stop`
+vs `roundtrip-reload-stop` (`roundtrip-diff-stop.txt`) shows **13 of 18 files are 100%
+byte-identical** (all 4 Nether `.mca`, all 4 End `.mca`, `data/idcounts.dat`, `data/map_0.dat`,
+`players/tester.dat`, `level.dat`, `session.lock`) and documents two genuine vanilla 1.2.5
+behaviors:
+
+1. **3-world `WorldServerMulti` cascade (`level.dat_old` + Overworld `Level.LastUpdate`):**
+   `worldMngr` saves `[0]=Overworld`, `[1]=Nether`, `[2]=The End` in order (and `stopServer()`
+   loops `saveServerWorld()` 3 times). Because neither Nether nor The End shares Overworld's
+   `WorldInfo`, **The End** (`Time=0`, `SpawnY=50` from `WorldProviderEnd.getAverageGroundLevel`)
+   overwrites `level.dat` last, rotating Nether (`SpawnY=64`) into `level.dat_old`. On cold reload,
+   all three worlds read The End's `level.dat`, changing `level.dat_old` `Data.SpawnY: 64 -> 50`
+   and rewriting Overworld chunks' `Level.LastUpdate: 18000 -> 0`. Unlike Beta 1.7.3,
+   `Data.SizeOnDisk` remains `0` even across `stopServer()` because `AnvilChunkLoader` never adds
+   `RegionFile.getSizeDelta()` to `WorldInfo`.
+2. **`TileEntitySign.readFromNBT` 15-character truncation:** Sign 2's `Text1` truncates
+   `"ABCDEFGHIJKLMNOPQRST" -> "ABCDEFGHIJKLMNO"` on reload in chunk `(0, 0)`.
+
+### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/saves/`)
+
+Schema-2 PIN: `evidence/1.2.5/vanilla/saves/PIN`
+(`evidence.sha256=dd464ba833560f6c0c5db46f76bf312c9b52df90ba3692d77409e646c563cef7`, bound in
+`evidence/manifest.properties`, 28 `saves-schema 1` files under `schemas/`).
+
+| Evidence file | Save path | Frozen SHA-256 |
+| --- | --- | --- |
+| `fresh-world.digest` | `save-all` | `3ef07c1387c7d2b55bfc3907774d78d3dd25cd8019d5ef02585a9952f8f7d5d4` |
+| `fresh-world-stop.digest` | `stop` | `e304c5c5d3facab718656d717ce5dc4f375d87cac59b25ada5cfb6064652e8a6` |
+| `scripted-world.digest` | `save-all` | `82460a52e9e3a86444e47d0a1f15189895f49ff99d0987bc5e5727b0b89572a1` |
+| `scripted-world-stop.digest` | `stop` | `ac3c350cdc25568ef048d4675d3166bad9c4897b6a069ec528cf172c4201fd36` |
+| `roundtrip-reload.digest` | `save-all` | `5c7e5a8e6984303646311586abfb491675f5968c7f13044fddfff1dbaa8a9995` |
+| `roundtrip-reload-stop.digest` | `stop` | `3965cf1c6c70e82bdde9be804c316be8cf9811d06e8baebcc3ae183bad564144` |
+| `autosave-unload-reload.digest` | `autosave` | `9d9ed939ec600c5edff8d32b5f0329c020924f3ebb660138a31539edd2c94367` |
+| `mcregion-upgrade.digest` | `convert` | `300816d7741fa1eb5991567970ccd21b05fa6837e1a21dd2e3d395a7724780db` |
+| `roundtrip-diff.txt` | `save-all` | `11e81f5df570851cbf12279dd77b4c21d4946f0195785c2ecad36111840f54d5` |
+| `roundtrip-diff-stop.txt` | `stop` | `cf4dc345ef26ca96c5b7c597e6f091a15facaea019caba590e71fd023beaf2ba` |
+| `index.txt` | all | `f2f6fb12e02fd1348f7288f4a6e83eecdf945c79756869374153c592488908f5` |
+
+### JaCoCo 0.8.12 saves coverage (Minecraft 1.2.5 mapped twin, 34 classes)
+
+Measured by `java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5` across all 8
+mapped-twin cases:
+
+| Class | Lines | Branches | Instructions |
+| --- | ---: | ---: | ---: |
+| `AnvilChunkLoader` | 164 / 186 (88.2%) | 47 / 70 (67.1%) | 675 / 793 (85.1%) |
+| `AnvilChunkLoaderPending` | 4 / 4 (100.0%) | 0 / 0 (n/a) | 9 / 9 (100.0%) |
+| `AnvilConverterData` | 4 / 4 (100.0%) | 0 / 0 (n/a) | 9 / 9 (100.0%) |
+| `AnvilSaveConverter` | 87 / 94 (92.6%) | 23 / 36 (63.9%) | 429 / 456 (94.1%) |
+| `AnvilSaveConverterFileFilter` | 4 / 4 (100.0%) | 0 / 0 (n/a) | 10 / 10 (100.0%) |
+| `AnvilSaveHandler` | 19 / 21 (90.5%) | 4 / 4 (100.0%) | 61 / 64 (95.3%) |
+| `ChunkLoader` | 66 / 69 (95.7%) | 29 / 30 (96.7%) | 415 / 425 (97.6%) |
+| `CompressedStreamTools` | 13 / 24 (54.2%) | 1 / 2 (50.0%) | 45 / 94 (47.9%) |
+| `NibbleArrayReader` | 9 / 9 (100.0%) | 2 / 2 (100.0%) | 52 / 52 (100.0%) |
+| `RegionFile` | 104 / 149 (69.8%) | 44 / 76 (57.9%) | 556 / 771 (72.1%) |
+| `RegionFileCache` | 28 / 32 (87.5%) | 9 / 12 (75.0%) | 115 / 122 (94.3%) |
+| `RegionFileChunkBuffer` | 7 / 7 (100.0%) | 0 / 0 (n/a) | 25 / 25 (100.0%) |
+| `SaveFormatOld` | 11 / 26 (42.3%) | 3 / 8 (37.5%) | 43 / 92 (46.7%) |
+| `SaveHandler` | 83 / 113 (73.5%) | 17 / 26 (65.4%) | 341 / 422 (80.8%) |
+| `ThreadedFileIOBase` | 34 / 38 (89.5%) | 12 / 12 (100.0%) | 119 / 125 (95.2%) |
+| `WorldInfo` | 104 / 135 (77.0%) | 13 / 18 (72.2%) | 382 / 499 (76.6%) |
+| `MapStorage` | 83 / 99 (83.8%) | 25 / 40 (62.5%) | 310 / 357 (86.8%) |
+| `WorldSavedData` | 8 / 8 (100.0%) | 0 / 0 (n/a) | 17 / 17 (100.0%) |
+| `MapData` / `MapCoord` / `MapInfo` (3 classes) | 25 / 130 (19.2%) | 4 / 74 (5.4%) | 105 / 713 (14.7%) |
+| `NBTBase` + 12 `NBTTag*` (13 classes) | 220 / 342 (64.3%) | 49 / 152 (32.2%) | 837 / 1,484 (56.4%) |
+| **TOTAL (34 classes)** | **1,077 / 1,494 (72.1%)** | **282 / 562 (50.2%)** | **4,555 / 6,539 (69.7%)** |
+
+(`MapCoord`/`MapInfo` handle live map-viewer player tracking rather than disk persistence;
+uncovered lines in `NBTTag*` are unused `equals`/`hashCode`/`toString`/`copy` methods.)

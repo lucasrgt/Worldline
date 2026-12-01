@@ -1,0 +1,45 @@
+# saves-schema 1
+# target: player.dat
+ActiveEffects TAG_List<TAG_Compound> (optional)
+ActiveEffects[].Amplifier TAG_Byte (optional)
+ActiveEffects[].Duration TAG_Int (optional)
+ActiveEffects[].Id TAG_Byte (optional)
+Air TAG_Short
+AttackTime TAG_Short
+DeathTime TAG_Short
+Dimension TAG_Int
+FallDistance TAG_Float
+Fire TAG_Short
+Health TAG_Short
+HurtTime TAG_Short
+Inventory TAG_List<TAG_Compound>
+Inventory[].Count TAG_Byte
+Inventory[].Damage TAG_Short
+Inventory[].Slot TAG_Byte
+Inventory[].id TAG_Short
+Inventory[].tag TAG_Compound (optional)
+Inventory[].tag.ench TAG_List<TAG_Compound> (optional)
+Inventory[].tag.ench[].id TAG_Short (optional)
+Inventory[].tag.ench[].lvl TAG_Short (optional)
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+SleepTimer TAG_Short
+Sleeping TAG_Byte
+SpawnX TAG_Int (optional)
+SpawnY TAG_Int (optional)
+SpawnZ TAG_Int (optional)
+XpLevel TAG_Int
+XpP TAG_Float
+XpTotal TAG_Int
+abilities TAG_Compound
+abilities.flying TAG_Byte
+abilities.instabuild TAG_Byte
+abilities.invulnerable TAG_Byte
+abilities.mayfly TAG_Byte
+foodExhaustionLevel TAG_Float
+foodLevel TAG_Int
+foodSaturationLevel TAG_Float
+foodTickTimer TAG_Int
+playerGameType TAG_Int
