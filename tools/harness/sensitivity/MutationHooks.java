@@ -2,7 +2,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.TreeSet;
+import java.util.SortedSet;
 
 /** Loaded only into the diagnostic candidate. Activation is independent of the oracle observation. */
 public final class MutationHooks {
@@ -37,8 +37,7 @@ public final class MutationHooks {
     return random.nextInt(bound);
   }
 
-  public static Object nextTick(TreeSet<?> ticks, long now) throws ReflectiveOperationException {
-    Object first = ticks.first();
+  public static Object nextTick(SortedSet<?> ticks, Object first, long now) throws ReflectiveOperationException {
     if (exercised || ticks.size() < 2)
       return first;
     var order = ticks.iterator();
@@ -46,10 +45,17 @@ public final class MutationHooks {
     Object second = order.next();
     var time = first.getClass().getField("scheduledTime");
     if (time.getLong(first) == time.getLong(second) && time.getLong(second) <= now) {
-      witness("exchanged the first two due ticks at world time " + now);
+      witness("exchanged " + entry(first) + " and " + entry(second) + " at world time " + now);
       return second;
     }
     return first;
+  }
+
+  private static String entry(Object tick) throws ReflectiveOperationException {
+    Class<?> type = tick.getClass();
+    return type.getField("blockID").getInt(tick) + "@"
+        + type.getField("xCoord").getInt(tick) + "," + type.getField("yCoord").getInt(tick)
+        + "," + type.getField("zCoord").getInt(tick);
   }
 
   public static void sound(Object listener, String name, double x, double y, double z, float volume, float pitch)
