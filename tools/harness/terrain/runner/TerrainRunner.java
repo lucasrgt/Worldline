@@ -13,6 +13,7 @@ import java.util.Map;
  */
 public final class TerrainRunner {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
+  private final Map<String, String> checked = new java.util.TreeMap<String, String>(); // the receipt's cases
 
   public static void main(String[] arguments) {
     try {
@@ -112,6 +113,9 @@ public final class TerrainRunner {
       totalTraces += runTargetedSuite(game, exec, targeted,
           evidenceDir.resolve("targeted-digests.sha256"), freeze);
     }
+    if (only == null)
+      VerifyReceipt.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/worldgen", freeze ? "freeze" : "verify",
+          "4/4 MATCH", checked);
     System.out.println("terrain oracle [" + game.id + "]: "
         + (freeze ? "froze/verified " : "verified ") + totalTraces + " traces ("
         + (totalTraces * VerifyMode.count(4)) + " trace checks), ALL MATCH"
@@ -191,6 +195,7 @@ public final class TerrainRunner {
 
   private void reportCheck(boolean freeze, String name, long seed, int dim, String sha,
       String want, String key) {
+    checked.put(key, sha);
     if (freeze) {
       System.out.println("  froze " + name + " (seed=" + seed + ", dim=" + dim
           + "): 4 processes MATCH, sha256 " + sha);

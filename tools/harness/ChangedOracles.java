@@ -187,6 +187,7 @@ public final class ChangedOracles {
     require(diff != null && untracked != null, "git could not list the changes since " + base);
     Set<String> all = new TreeSet<>(diff);
     all.addAll(untracked);
+    all.removeIf(file -> file.contains("/receipts/")); // a receipt records a verify, it feeds none
     return new ArrayList<>(all);
   }
 

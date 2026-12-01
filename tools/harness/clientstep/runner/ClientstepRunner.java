@@ -17,6 +17,7 @@ import java.util.stream.Stream;
  */
 public final class ClientstepRunner {
   private final ClientstepWorkspace w;
+  private final java.util.Map<String, String> checked = new java.util.TreeMap<>(); // the receipt's cases
 
   private ClientstepRunner(ClientstepGame game) {
     w = new ClientstepWorkspace(game);
@@ -99,6 +100,9 @@ public final class ClientstepRunner {
       System.out.println("client lockstep (" + w.game.id + "): 4 processes (2 mapped, 2 official), twins MATCH,"
           + " trace sha256 " + sha);
     }
+    if (List.of("verify", "freeze", "connect-verify", "connect-freeze").contains(selector))
+      VerifyReceipt.write(w.root, (w.game.is125() ? "1.2.5/" : "") + "vanilla/client-simulation", selector,
+          "4/4 MATCH", checked);
     if (w.coverage)
       new ClientstepCoverage(w).report();
   }
@@ -129,6 +133,7 @@ public final class ClientstepRunner {
   private void evidence(ClientstepTwins twins, Path script, boolean freeze) throws Exception {
     String name = ClientstepWorkspace.stem(script);
     String sha = twins.agree(script);
+    checked.put(name, sha);
     Path produced = w.out.resolve(name + ".trace");
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
     boolean publish = Files.readAllLines(script).contains("# clientstep: publish-trace");

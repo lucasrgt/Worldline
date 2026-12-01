@@ -32,6 +32,7 @@ public final class ServerLockstep {
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final ServerLockstepGame game;
   private final Path out;
+  private final Map<String, String> checked = new java.util.concurrent.ConcurrentHashMap<>(); // for the receipt
 
   ServerLockstep() {
     this("b1.7.3");
@@ -108,6 +109,8 @@ public final class ServerLockstep {
           failures.add(error.getCause().getMessage());
         }
       require(failures.isEmpty(), String.join("; ", failures));
+      VerifyReceipt.write(root, (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation",
+          selector, "4/4 MATCH", checked);
       if (ServerLockstepCoverage.enabled())
         ServerLockstepCoverage.aggregate(root, out, scripts.stream().map(ServerLockstep::stem).toList(),
             game, game.evidence(root).resolve("coverage.tsv"));
@@ -144,6 +147,7 @@ public final class ServerLockstep {
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
     String sha = agree(classes, script, null, freeze || !Files.isRegularFile(frozen) ? null
         : Files.readString(frozen, StandardCharsets.UTF_8).trim());
+    checked.put(name, sha);
     Path produced = out.resolve(name + ".trace");
     boolean publish = Files.readAllLines(script).contains("# lockstep: publish-trace");
     if (freeze) {

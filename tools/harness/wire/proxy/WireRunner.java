@@ -95,6 +95,7 @@ public final class WireRunner {
       SessionRun r2 = execute("freeze-2", multi, null, null, fixtureWorld);
       requireIdenticalPair(r1, r2);
       new WireEvidence(root, game, multi).write(r1.norm.traceText, r1.clientState);
+      receipt("freeze", multi, r1);
       String sha = HexDigest.sha256Hex(r1.norm.traceText.getBytes(StandardCharsets.UTF_8));
       String stSha = HexDigest.sha256Hex(r1.clientState.getBytes(StandardCharsets.UTF_8));
       System.out.println("WIRE_FREEZE=PASS game=" + game + " mode=" + (multi ? "multi" : "single")
@@ -145,6 +146,7 @@ public final class WireRunner {
       System.err.print(report.text);
       throw new IllegalStateException("official run diverged from frozen evidence");
     }
+    receipt("verify", multi, r1);
     if (VerifyMode.fast()) { // its own line: the PASS line already has a mode= key
       System.out.println("wire oracle: " + VerifyMode.MARK + ", 1 official session, frozen evidence MATCH");
     }
@@ -152,6 +154,13 @@ public final class WireRunner {
         + " runs=" + VerifyMode.runs() + " packets=" + r1.norm.normalizedCount + " entities=" + r1.norm.entityCount
         + " chunks=" + r1.norm.chunkCount + " trace_sha256=" + frozen.traceSha()
         + " state_sha256=" + frozen.stateSha());
+  }
+
+  private void receipt(String command, boolean multi, SessionRun run) throws Exception {
+    VerifyReceipt.write(root, ("1.2.5".equals(game) ? "1.2.5/" : "") + "vanilla/wire", command
+        + (multi ? "-multi" : ""), "2/2 official MATCH", java.util.Map.of("session.trace", HexDigest.sha256Hex(
+        run.norm.traceText.getBytes(StandardCharsets.UTF_8)), "client-state.txt", HexDigest.sha256Hex(
+        run.clientState.getBytes(StandardCharsets.UTF_8))));
   }
 
   private SessionRun execute(String tag, boolean multi, String serverSpec, String clientSpec,

@@ -125,6 +125,14 @@ public final class SavesRunner {
     } else {
       SavesEvidence.verify(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas);
     }
+    Map<String, String> cases = new TreeMap<String, String>();
+    for (Map<String, String> group : Arrays.asList(digests, diffs, agreedSchemas)) {
+      for (Map.Entry<String, String> entry : group.entrySet()) {
+        cases.put(entry.getKey(), SavesEvidence.sha256(entry.getValue()));
+      }
+    }
+    VerifyReceipt.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/saves", freeze ? "freeze" : "verify",
+        "4/4 MATCH", cases);
   }
 
   private static final class CaseOutcome {

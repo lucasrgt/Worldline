@@ -112,6 +112,8 @@ public final class SavesOracle {
     inspector.add(root.resolve("tools/harness/JvmThroughput.java"));
     inspector.add(root.resolve("tools/harness/VerifyMode.java"));
     inspector.add(root.resolve("tools/harness/GameSlots.java"));
+    inspector.add(root.resolve("tools/harness/VerifyReceipt.java"));
+    inspector.add(root.resolve("tools/harness/HexDigest.java"));
     inspector.add(root.resolve("tools/harness/BoundedSleep.java"));
     // the classes are reused while the JDK, this file, every source and the game inputs keep their
     // size and modification time; the mapped server classes sit in two flat package directories

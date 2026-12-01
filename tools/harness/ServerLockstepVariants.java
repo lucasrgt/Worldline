@@ -82,6 +82,9 @@ final class ServerLockstepVariants {
       if (variant.local)
         ServerLockstepBaseline.sealLocalPin(root, variant, traces, cases.values());
     }
+    if (only == null && !variant.local) // after a freeze has written traces.sha256
+      VerifyReceipt.write(root, (game.id.equals("b1.7.3") ? "" : game.id + "/") + id + "/server-simulation",
+          freeze ? "freeze" : "verify", "2/2 " + variant.twin() + " MATCH", produced);
   }
 
   private static void neutral(ServerLockstep lockstep, Path root, Path classes, ServerLockstepGame game,
