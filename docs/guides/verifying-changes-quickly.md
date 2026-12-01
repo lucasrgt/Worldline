@@ -1,0 +1,113 @@
+---
+title: Verifying changes quickly
+description: Day-to-day verify-fast, the incremental gate, and when a full verify is required.
+status: stable
+since: 2.0
+---
+
+# Verifying changes quickly
+
+Fast confirms, full freezes.
+
+A full verify runs every case on the official JAR and the RetroMCP recompile, twice each. A frozen
+hash already carries that agreement from its freeze, so a day-to-day check only has to show that
+the official JAR still produces the frozen hash. That is verify-fast: the official JAR, once per
+case.
+
+## Commands
+
+| Command | What it runs |
+| --- | --- |
+| `java tools/harness/Gate.java --changed [BASE]` | The default gate, then verify-fast for every oracle whose inputs changed since `BASE` |
+| `ORACLE verify --fast` | One oracle in fast mode, for example `java -Xmx1g tools/harness/terrain/TerrainOracle.java verify --fast` |
+| `java tools/harness/Gate.java --server-lockstep verify --fast` | Server lockstep in fast mode; `verify-VARIANT --fast` for a variant |
+| `WORLDLINE_VERIFY=fast` | The same as `--fast`, for every oracle started below it; `full` or unset is the default |
+
+`BASE` defaults to the merge base with the integration branch (`ChangedOracles.DEFAULT_BASE`).
+The changed files are the tracked edits, deletions, both sides of a rename and untracked files; receipts do not count.
+`WORLDLINE_CHANGED_PLAN=1` prints the selection and runs nothing.
+
+Fast mode accepts only verify commands: `verify` of terrain, saves, wire (with `--multi` or
+`--game`), render and census, `options-verify` of render, `verify`, `verify:NAME`,
+`connect-verify[:NAME]` and `window-verify[:NAME]` of the client lockstep, and `verify` or
+`verify-VARIANT` of the server lockstep. A fast variant verify with `WORLDLINE_LOCKSTEP_CASE`
+checks that one case against its frozen hash. Every fast result line says `mode=fast`.
+
+## What fast mode refuses
+
+Every freeze, `EvidencePin seal`, `--qualify`, `--qualify-changed`, coverage run, recording and
+ad-hoc case refuses fast mode with "refuses WORLDLINE_VERIFY=fast", at the entry point before any
+work and again in the runner. An unknown `WORLDLINE_VERIFY` value fails. Fast mode never writes
+evidence or receipts.
+
+Run the full verify (no flag) before every freeze or reseal, after a decompiler, mapping or
+toolchain change, and for the release seal.
+
+## How `--changed` picks oracles
+
+Each entry of `evidence/manifest.properties` is a target through its `qualify` command.
+`ChangedOracles.EXTRA` adds the targets the manifest has no entry for: connect and window client
+lockstep, the two-client wire, render, render options and the census. A target's inputs are
+derived, never listed by hand (`tools/harness/OracleInputs.java`):
+
+- the oracle's own directory, when its entry point has one (`tools/harness/terrain/`);
+- every repository path its Java sources name in a string literal, such as
+  `tools/harness/HexDigest.java`, `artifacts/minecraft-` or `behavior/functional-census`; a literal
+  naming another oracle's directory counts only through the subdirectories the same file names,
+  as in `wire.resolve("sync")`;
+- for code compiled into the gate (`ServerLockstep.java`), every top-level harness class it
+  references, transitively;
+- for a manifest entry, its `producers`, `evidence`, `scoped` prefix, case paths and PIN
+  directory.
+
+A render-only file selects the render targets, a lockstep file selects the vanilla and every
+variant server-simulation target, and a document selects none. `VerifyFastTest` checks these
+selections in the default gate. `protocol` is selected like the others but runs only in full
+mode, through `--qualify-changed`.
+
+Before the first selected oracle, a canary copies the `m1-world` lockstep case to
+`.worldline/verify-fast-canary/`, changes one digit of its frozen hash in the copy, and requires a
+fast verify of the copy to fail.
+
+## Cost
+
+Measured on the 16-thread workstation, fast against full for the same suite:
+
+| Suite | Full: wall, CPU | Fast: wall, CPU | CPU saved |
+| --- | --- | --- | --- |
+| Server lockstep b1.7.3, 26 cases | 1038 s, 2940 s | 522 s, 734 s (283 s, 795 s two at a time) | 75% |
+| Server lockstep 1.2.5, 7 cases | 227 s, 729 s | 111 s, 192 s | 74% |
+| Terrain b1.7.3, 56 traces | 348 s, 1108 s | 194 s, 330 s | 70% |
+| Terrain 1.2.5 | 104 s, 423 s | 60 s, 125 s | 70% |
+| Saves 1.2.5 | 18 s, 74 s | 9 s, 27 s | 64% |
+| Wire b1.7.3, single and two-client | 100 s, 126 s | 51 s, 70 s | 44% |
+| Wire 1.2.5, single and two-client | 54 s, 87 s | 28 s, 51 s | 41% |
+| Client lockstep, `basics` and connect `mp-login` | 43 s, 96 s | 14 s, 30 s | 68% |
+| Render, three animation scenes | 105 s, 163 s | 22 s, 36 s | 78% |
+| Entity and item census | 9 s, 56 s | 6 s, 22 s | 61% |
+
+Full times of terrain, wire and b1.7.3 server lockstep are the harness-throughput benchmark with
+the same JVM flags; the host had a load of 9 to 15 from other work throughout. Small suites save
+less: JVM start-up, the build check and the wire fixture are paid once either way.
+
+A one-file change to the saves inspector selected the two saves targets of 25. `--changed` took
+86 s and 216 CPU-seconds: the default gate (44 s, 125 CPU-s), the canary (about 10 s) and the two
+fast saves verifies (29 s). The full verify of the benchmarked suites alone (terrain, saves, wire,
+render, headless client lockstep, server lockstep and one variant) takes about 1.7 hours and
+4 CPU-hours on this host.
+
+## Receipts
+
+A full verify, a freeze and `EvidencePin seal` write `receipts/COMMAND.properties` beside the
+entry's PIN: the commit, whether the tree had other changes, the command, the result, the JDK, the
+game-JVM flags, the evidence hash and every case hash. The default gate requires each receipt's
+game, variant, domain and evidence hash to equal its PIN's; a seal drops the receipts of the
+evidence it replaces. After a merge that left an entry's inputs alone, that entry's receipt still
+describes its evidence, so verify-fast is enough for it.
+
+## Waiting for a batch
+
+Start each verification batch as one background command that reports once when it ends, for
+example `java tools/harness/Gate.java --changed > .worldline/changed.log 2>&1`. Do not poll its
+output or watch it case by case. Game JVMs queue for the host-wide slots (see the
+[Gate CLI](../reference/gate.md#game-jvm-slots)) and log one line when they wait.
