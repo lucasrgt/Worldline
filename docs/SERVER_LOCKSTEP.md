@@ -551,7 +551,8 @@ that differs only under a loader:
 
 Differences the loader introduces, as listed in its PIN:
 
-- `world-only` and `generated-inputs` (version 1, one world) equal the vanilla traces.
+- `world-only`, `generated-inputs`, `arrow-explosion` and `mushroom-spread` equal the vanilla
+  traces.
 - At login StationAPI sends each player one more server-to-client packet (a 0xFE managed packet;
   the `stationapi+probe` `k` lines show the login set). On the Beta 1.7.3 writer schedule it pushes
   the drain of the login tick past the 5120-byte socket buffer, which flushes `Packet1Login` and
@@ -568,13 +569,41 @@ Differences the loader introduces, as listed in its PIN:
   `generated-17320110803` diverge in the setup state (the `Math.random()` state after the sky
   world's preload). In `generated-17320110804` and `mp-nether-edges` the sky world showed in
   ticks 4 and 7 before the writer schedule; the login divergence now comes first.
-- Before the writer schedule two crafting divergences (the 2x2 grid of `players-actions` in tick
-  84, a placed workbench's grid in `generated-17320110900` in tick 227) and a furnace that never
-  lights (`mp-blocks-containers-world`, tick 44) were the first divergences. They now come after
-  the login divergence and the first-divergence check no longer sees them; their causes are not
-  isolated.
-- In `block-physics` the world Random and the pending-tick queue first differ in tick 202 while
-  the preloaded lava and water settle. The cause is not isolated.
+- The four non-sky simulation divergences (`block-physics` tick 202, plus the post-login crafting
+  and furnace divergences of `players-actions`, `generated-17320110900` and
+  `mp-blocks-containers-world` that now follow the tick-3 login shift) share one startup-order
+  cause. Official `MinecraftServer.main` calls `StatList.init()` (`gg.a` / `class_217.method_748`)
+  at bytecode offset 0, which touches `Block.blocksList` and triggers `Block.<clinit>()` and
+  `Item.<clinit>()`, registering `stationapi:blocks` and `stationapi:items` in
+  `Registries.REGISTRIES`. `LockstepAgent` replaces `MinecraftServer.main` without calling
+  `StatList.init()`, so `station-resource-loader-v0` `MinecraftServerMixin#stationapi_loadData`
+  runs `station-registry-api-v0` `TagManagerLoader#reload` when only four registries exist
+  (`message_listeners`, `packet_types`, `dimensions`, `json_recipe_parsers`) and leaves all
+  `BlockTags` and `ItemTags` empty with no warning:
+  - In `block-physics` (tick 202), `station-blocks-v0` `FireBlockMixin#stationapi_allowInfiniburnBlocks`
+    on `BlockFire.updateTick` (`pt.a` / `class_474.method_1602`) checks `BlockTags.INFINIBURN` with
+    no vanilla fallback; once wool beside netherrack `(68, 90, 70)` burns away, fire returns early
+    before its spread `World.rand` draws, shifting `World.updateLCG` and the pending-tick queue
+    (440 against 443).
+  - In `mp-blocks-containers-world` (pre-retime tick 44->144; post-retime tick 65->165),
+    `station-recipes-v0` `FurnaceBlockEntityMixin#stationapi_getCustomBurnTime` cancels
+    `TileEntityFurnace.getItemBurnTime` and delegates to `FuelRegistry#getFuelTime`, where
+    `station-vanilla-fix-v0` `VanillaFuelItemFixImpl#registerFuel` registers sticks, coals and
+    saplings only by tag (`ItemTags.WOODEN_STICKS`, `COALS`, `SAPLINGS`); the stick returns burn
+    time 0 so the furnace stays id 61. Restoring `StatList.init()` restores ignition (`id 62`) and
+    also exposes a genuine StationAPI gameplay bug on grass bonemeal (pre-retime tick 182;
+    post-retime tick 290): `station-items-v0` `DyeItemMixin#stationapi_onBonemealUse` delegates to
+    `BonemealAPI#generate`, which uses 10:1:1 weights instead of vanilla 90% / 6.67% / 3.33%,
+    draws from `World.rand` instead of `Item.itemRand`, and samples a uniform 7x5x7 box.
+  - In `players-actions` (pre-retime ticks 84/85; post-retime ticks 112/114/120) and
+    `generated-17320110900` (pre-retime tick 227; under the writer schedule the tick-3 early login
+    shifts `carol` before the workbench opens), `station-vanilla-fix-v0`
+    `CraftingRecipeManagerMixin` and `BasicBlockRecipesMixin#stationapi_tagifyShapedRecipes` (via
+    `VanillaTagRecipeFixImpl#tagifyIngredients`) replace `Block.PLANKS` with `ItemTags.PLANKS` in
+    `station-recipes-v0` `StationShapedRecipe`; `StationShapedRecipe#matches` fails on the
+    two-plank pressure plate, 2x2 workbench and two-plank sticks recipes.
+  See [StationAPI divergence root causes](reference/stationapi-divergences.md) for bytecode and
+  runtime proof.
 
 Neutralized rather than listed: StationAPI's reload executors (the headless agent), its world
 decorator's generator (`loader.mod-seed`; it is reseeded before each use), and identity hash
@@ -601,7 +630,7 @@ Variant `stationapi+probe` adds the first-party probe `worldline-probe-stationap
 
 The scripted vanilla client's workbench placement places no block under StationAPI, so no
 workbench window opens and the recipe clicks act on the player inventory: the probe recipe is
-not crafted (open item, with the `players-actions` crafting divergence).
+not crafted (open item, separate from the empty-`ItemTags` crafting divergence above).
 
 ### Ornithe server (Knot, Calamus gen2)
 
