@@ -25,8 +25,12 @@ final class ModSurfaceB173Evidence {
   private final Set<String> runLoopRenderMembers = new HashSet<String>();
   private final Set<String> runLoopClientClasses = new HashSet<String>();
   private final Set<String> runLoopRenderClasses = new HashSet<String>();
+  final ModSurfaceB173Jacoco renderJacoco;
+  final ModSurfaceB173Jacoco clientJacoco;
 
-  ModSurfaceB173Evidence(Path root, ModSurfaceB173Index index) throws IOException {
+  ModSurfaceB173Evidence(
+      Path root, ModSurfaceB173Index index, Path renderJacocoXml, Path clientJacocoXml)
+      throws IOException {
     this.index = index;
     ModSurfaceB173EvidenceLoaders.loadServerCoverage(
         root.resolve("tools/harness/lockstep/evidence/coverage.tsv"), index, serverCoveredClasses);
@@ -45,6 +49,8 @@ final class ModSurfaceB173Evidence {
         root.resolve("tools/harness/wire/evidence/b1.7.3-multi/session.trace"),
         index, wireCoveredClasses);
     wireCoveredClasses.addAll(ModSurfaceB173EvidenceSets.WIRE_CORE_CLASSES);
+    this.renderJacoco = ModSurfaceB173Jacoco.load(renderJacocoXml, index);
+    this.clientJacoco = ModSurfaceB173Jacoco.load(clientJacocoXml, index);
   }
 
   String classify(String surface, String kind) {
@@ -71,6 +77,10 @@ final class ModSurfaceB173Evidence {
     if (ModSurfaceB173EvidenceSets.SAVES_CLASSES.contains(cls) && !serverMethodDead) {
       return "covered-saves";
     }
+    String byJacoco = classifyByJacoco(cls, memberSpec, memberName, kind, inServer, inClient);
+    if (byJacoco != null) {
+      return byJacoco;
+    }
     if (memberSpec != null) {
       String byMember = classifyCoveredMember(surface, cls, memberName);
       if (byMember != null) {
@@ -83,6 +93,37 @@ final class ModSurfaceB173Evidence {
     }
     return classifyUncovered(surface, cls, memberName, inServer, inClient,
         memberInServer, serverMethodDead);
+  }
+
+  private String classifyByJacoco(
+      String cls, String memberSpec, String memberName, String kind,
+      boolean inServer, boolean inClient) {
+    if (!inClient) {
+      return null;
+    }
+    boolean renderHit = isCoveredByJacoco(renderJacoco, cls, memberSpec, kind);
+    boolean clientHit = isCoveredByJacoco(clientJacoco, cls, memberSpec, kind);
+    if (!renderHit && !clientHit) {
+      return null;
+    }
+    if (isRenderHook(cls, memberName, inServer)) {
+      return renderHit ? "covered-render" : "covered-client";
+    }
+    return clientHit ? "covered-client" : "covered-render";
+  }
+
+  private static boolean isCoveredByJacoco(
+      ModSurfaceB173Jacoco jacoco, String cls, String memberSpec, String kind) {
+    if (jacoco == null || !jacoco.coveredClasses.contains(cls)) {
+      return false;
+    }
+    if (memberSpec == null || "class".equals(kind) || "field".equals(kind)) {
+      return true;
+    }
+    if ("reflect".equals(kind) && memberSpec.indexOf('(') < 0) {
+      return true;
+    }
+    return jacoco.coveredMethods.contains(cls + "#" + memberSpec);
   }
 
   private String classifyCoveredMember(String surface, String cls, String memberName) {
@@ -151,17 +192,22 @@ final class ModSurfaceB173Evidence {
     String cls = hash >= 0 ? surface.substring(0, hash) : surface;
     String memberSpec = hash >= 0 ? surface.substring(hash + 1) : null;
     String status = classify(surface, kind);
+    StringBuilder out = new StringBuilder(status);
+    if (isCoveredByJacoco(renderJacoco, cls, memberSpec, kind)) {
+      out.append(";jacoco-render");
+    }
+    if (isCoveredByJacoco(clientJacoco, cls, memberSpec, kind)) {
+      out.append(";jacoco-client");
+    }
     if (serverDeadClasses.contains(cls) || clientDeadClasses.contains(cls)) {
-      return status + ";unreachable-class";
-    }
-    if (memberSpec != null
+      out.append(";unreachable-class");
+    } else if (memberSpec != null
         && (serverDeadMethods.contains(surface) || clientDeadMethods.contains(surface))) {
-      return status + ";unreachable-method-vanilla";
+      out.append(";unreachable-method-vanilla");
+    } else if (censusPartialOrUncoveredClasses.contains(cls)) {
+      out.append(";census-partial-or-uncovered");
     }
-    if (censusPartialOrUncoveredClasses.contains(cls)) {
-      return status + ";census-partial-or-uncovered";
-    }
-    return status;
+    return out.toString();
   }
 
   private boolean memberExistsOnServer(String cls, String fullSurface, String memberSpec) {

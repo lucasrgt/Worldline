@@ -20,6 +20,9 @@ final class ModSurfaceB173Runner {
   static void run(String[] args, Path root) throws Exception {
     Path outFile = null;
     Path localDir = null;
+    Path renderJacocoXml = null;
+    Path clientJacocoXml = null;
+    boolean autoJacoco = true;
     List<Path> modpackDirs = new ArrayList<Path>();
     List<Path> stationApiDirs = new ArrayList<Path>();
     List<Path> localModDirs = new ArrayList<Path>();
@@ -31,6 +34,12 @@ final class ModSurfaceB173Runner {
         outFile = Paths.get(args[++i]);
       } else if ("--local-dir".equals(arg) && i + 1 < args.length) {
         localDir = Paths.get(args[++i]);
+      } else if ("--render-jacoco-xml".equals(arg) && i + 1 < args.length) {
+        renderJacocoXml = Paths.get(args[++i]);
+      } else if ("--client-jacoco-xml".equals(arg) && i + 1 < args.length) {
+        clientJacocoXml = Paths.get(args[++i]);
+      } else if ("--no-auto-jacoco".equals(arg)) {
+        autoJacoco = false;
       } else if ("--modpack-dir".equals(arg) && i + 1 < args.length) {
         modpackDirs.add(Paths.get(args[++i]));
       } else if ("--stationapi-dir".equals(arg) && i + 1 < args.length) {
@@ -52,6 +61,21 @@ final class ModSurfaceB173Runner {
         && extraClient.isEmpty() && extraServer.isEmpty()) {
       throw new IllegalArgumentException("provide at least one mod input directory");
     }
+    if (autoJacoco) {
+      Path defaultDir = root.resolve("local/reports/mod-surface-b1.7.3");
+      if (renderJacocoXml == null) {
+        Path candidate = defaultDir.resolve("render-jacoco.xml");
+        if (Files.isRegularFile(candidate)) {
+          renderJacocoXml = candidate;
+        }
+      }
+      if (clientJacocoXml == null) {
+        Path candidate = defaultDir.resolve("client-jacoco.xml");
+        if (Files.isRegularFile(candidate)) {
+          clientJacocoXml = candidate;
+        }
+      }
+    }
 
     Path clientJar = requireFile(ModScanMain.discoverArtifact(
         root, "artifacts/minecraft-b1.7.3-client.properties"), "b1.7.3 client JAR");
@@ -66,7 +90,8 @@ final class ModSurfaceB173Runner {
     ModSurfaceB173Index index = new ModSurfaceB173Index(clientJar, serverJar, retroTiny, babricInter);
     index.addHierarchyBridge(corpus);
     ModSurfaceB173Scanner scanner = new ModSurfaceB173Scanner(index);
-    ModSurfaceB173Evidence evidence = new ModSurfaceB173Evidence(root, index);
+    ModSurfaceB173Evidence evidence = new ModSurfaceB173Evidence(
+        root, index, renderJacocoXml, clientJacocoXml);
 
     Map<String, Set<String>> surfaceToMods = new TreeMap<String, Set<String>>();
     Map<String, Set<String>> surfaceToDisplay = new TreeMap<String, Set<String>>();
@@ -111,6 +136,10 @@ final class ModSurfaceB173Runner {
     }
     System.out.println("mod-surface-b1.7.3: mods=" + corpus.mods.size()
         + " excluded=" + corpus.excluded.size() + " surfaces=" + surfaceToMods.size());
+    System.out.println("  jacoco: render(classes=" + evidence.renderJacoco.xmlClassesExecuted
+        + " methods=" + evidence.renderJacoco.xmlMethodsExecuted
+        + ") client(classes=" + evidence.clientJacoco.xmlClassesExecuted
+        + " methods=" + evidence.clientJacoco.xmlMethodsExecuted + ")");
     System.out.println("  byCategory=" + byCat + " bySide=" + bySide);
     System.out.println("  byKind=" + byKind);
     System.out.println("  byStatus=" + byStatus);
