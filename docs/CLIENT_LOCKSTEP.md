@@ -700,23 +700,23 @@ health, inventory and position, and then plays seeded or systematic input:
 | `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `cb38fde8eca1a4aa7e12f68db282c2f6ea93fc9d7521b08ffa756309be2c2609` |
 | `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `37b14df6d5d5cf59ff9df1c80738a7e9b31fcd04fc32eacbdf6b9dd81a930d77` |
 | `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `53914c8ea92b788ea1748740b67b50a50f71b6725de28c2944e08d9cb2620182` |
-| `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `8e1a6fc23187fc87004665e0e0a6a2c55707b34bf9e257258bc3ab1284e0ac3b` |
-| `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `333ad447e82816d0f0af44a64d3857e9d3984264537b9a77d76a73a8fe409070` |
-| `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `e10f7b5885833dcf5aae4ecd4c4e4b3c5db8f26599f2e902b0d7e4dbc9a2dd82` |
-| `feel-weather-portal` | flat, frames, trace 2, 360 ticks | cave ambient, rain/thunder/lightning, snowball/heart particles, Nether portal + TextureFX | `ec12d860b553779fed384bdadbc240746a4a26359944081c53deae13926c0f95` |
-| `cov-redstone-pistons` | flat, frames, trace 3, 780 ticks | redstone wire/torches/burnout, 4-delay repeaters, 4-wall buttons/levers/trapdoors, plates, doors, 5-instrument note blocks, dispenser, regular/sticky pistons, TNT chains | `2a6618fe6cc31a81c88799603fe417052036bd3a4ae14a14960b48580aa0f66e` |
-| `cov-wolves` | flat, frames, trace 3, 680 ticks | wolf begging head-tilt, bone taming, sit/stand, raw/cooked pork healing & tail angle, wet shaking, follow/teleport, owner defense, angry pack, hunting sheep | `d2beb98f00551d7f032a9134355e1f51f8335ca457744ca543c8055e68ebfb36` |
-| `cov-nether-combat` | flat, frames, trace 3, 640 ticks | Ghast targeting/attackCounter/face/fireball deflection & explosion, PigZombie pack provocation, Slime squish & splitting, lightning-charged Creeper & Pig conversion | `3385d97c76d9ad56b5c798502551083605d5abb87fc48fbe14576c35e029babf` |
-| `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `2160015f6be1937b3eb9116742c9b7bb88e71b3310ca22c7bc12503c8d273c1e` |
-| `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `4029f6d40f05555a939b23c81824f714df05a255c0b05883d3a7e1bce75bed43` |
-| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `b5b8cc7a13619d88552de212ab693733aa5d320b9bd750c004849c4dc9282669` |
-| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `0b796009a4b3101eebe89821bb1a76ad51db9ff3ac0115af19d1ef907164eb1d` |
-| `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `796d06d9889eda6a453dd4f2e6549a556bc216228800c0fb449dbb19863c4d34` |
-| `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `a44e3bfd699ae2503767451e0aa89795ae49337bef877b6547fbb14b5835ac14` |
+| `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `efb503e37776096a5c1f5374fc5c74ef8c7043563280f62ef78736c21414e847` |
+| `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `319b7af32fa5be3ee7f3a87e163c741a4b0fe5ba3cc51e71580e2bd753ab8cc5` |
+| `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `ccbbda83b76eb063d7b8884629b345c56212022d6f3a8351e4de5862a65f9765` |
+| `feel-weather-portal` | flat, frames, trace 2, 360 ticks | cave ambient, rain/thunder/lightning, snowball/heart particles, Nether portal + TextureFX | `212d0e8478220fdd7bea3e86d64d13aac2aa8ed57dbaceecd6fe3c0287c91798` |
+| `cov-redstone-pistons` | flat, frames, trace 3, 780 ticks | redstone wire/torches/burnout, 4-delay repeaters, 4-wall buttons/levers/trapdoors, plates, doors, 5-instrument note blocks, dispenser, regular/sticky pistons, TNT chains | `b30043db50847b4a9b9c72f9204adc999ecea85fb562b7cd5062e58e744a5aa1` |
+| `cov-wolves` | flat, frames, trace 3, 680 ticks | wolf begging head-tilt, bone taming, sit/stand, raw/cooked pork healing & tail angle, wet shaking, follow/teleport, owner defense, angry pack, hunting sheep | `e96f37802e9d241cd2ca2ad2cf80357de237dd6709ca9169948c3afbf9057d06` |
+| `cov-nether-combat` | flat, frames, trace 3, 640 ticks | Ghast targeting/attackCounter/face/fireball deflection & explosion, PigZombie pack provocation, Slime squish & splitting, lightning-charged Creeper & Pig conversion | `0e80d4eb350b420870294fee8ebc0722ec048d70a4c0760c8d3fb68d2aeef112` |
+| `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `a56b8a752015601df3dda6c194682ae4e68152d3b1d538782eaced237358c433` |
+| `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `e2cf3a65437459259a9f0d2bdf477ab86637ffe62f1c12a96066ffac31972007` |
+| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `ca902adffb18ab8cedf8a8cf0ec2851316434119e0957efc3b65ddc0351430b0` |
+| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `2442bcb5ff61bdee564d14a046e64951a3495e85d782deda1dfb57a2c37d85a0` |
+| `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `45485ba48b3011f3bebbffcb32f1edd5504dc1dcb0dfcb624fc3c87f0177634d` |
+| `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `3257b440a0c401288ff61ad57192519573c565c90f71669aadc5e6b698381fe1` |
 | `settings-keys` | flat, none, 60 ticks | F1, F3, F5 and F8 toggles, the fog key (+1, Shift -1), the chat key (no screen in singleplayer), the same keys ignored with the inventory open, each read back by the `settings` op | `7ab8f885994f23d601d245e1305fbd887b41cfaacc2e3b8ce3ff7096a32631ad` |
-| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `c564359d7274b7c4eb8f09c11eced699cc2660bf4cec40d99194128abe4ea5ce` |
-| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `ca3bf1417ea6dea7dd3bd7c8460a69b2efa26daf67ff6d2680260429840c123d` |
-| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `5ebfd764253bfa713c3f5fc94e7ad5cd9adb49c558d2b5e59356b975e9ff8c2c` |
+| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `26192e573b8a0d608efbf813d6e7e64b645f2eef68ae3b626a7ef4ac2576f222` |
+| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `c34df28db379eb8f835bb18f7005384b991d6ff38433b641ba10ddb254adaca5` |
+| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `50f5e3cd889b09ce0bb904a8298eb2301c291a68dd8668290b66fe55cc679011` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`
 leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 35
@@ -1110,10 +1110,13 @@ Every difference is one of these:
   working sound system a playing track holds `ticksBeforeMusic`; headless the countdown runs on
   (the client of Music countdown, CL-03). `feel-steps` and `perc-music-items` start a track.
 - **Real-window fact, `threads`**: the real client has its AWT, sound, stream and timer threads.
-- **Headless divergence, `ach`** (row `Minecraft.startGame`, the headless boot): the stand-in
-  `Keyboard.getKeyName` returns the key number, so the inventory hint the achievement toast shows
-  reads `Press '18' to open your inventory.`; the real LWJGL names the key: `Press 'E' ...`. It
-  shows in the `ach` lines of `client-trace 2` and later; no simulation state depends on it.
+- **Headless divergence, `ach`** (row `Minecraft.startGame`, the headless boot), now fixed: the
+  stand-in `Keyboard.getKeyName` returned the key number, so the inventory hint the achievement
+  toast shows read `Press '18' to open your inventory.` where the real LWJGL names the key:
+  `Press 'E' ...`. The stand-in now holds the LWJGL 2.9.4 name table (every `KEY_` constant
+  without its prefix, the `*WIN` aliases left out, `null` for a code without a constant), and the
+  16 headless scripts whose `ach` lines show the hint were refrozen; only those lines changed. The
+  audit rows above were measured before the fix.
 
 Nothing else differs: positions, motion, inventory, entities, blocks, chunk loads, random states,
 sound and particle requests and their sources are the same, so the stand-in input queue, the
