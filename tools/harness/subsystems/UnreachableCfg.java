@@ -19,13 +19,15 @@ final class UnreachableCfg {
     static CfgResult analyzeMethod(String mkey, UnreachableClassFile.Mth m,
             Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
             Set<String> deadTypes, Map<String, Map<Integer, GuardReason>> factoryGuards) {
-        Map<Integer, GuardReason> extra = factoryGuards.getOrDefault(mkey, Map.of());
+        Map<Integer, GuardReason> extra = mergeGuards(
+                factoryGuards.getOrDefault(mkey, Map.of()), UnreachableBounds.analyzeMethod(m));
         return runCfg(m, classes, constFields, deadTypes, extra, -1);
     }
 
     static Map<Integer, Integer> attributeDeadBranches(UnreachableClassFile.Mth m, CfgResult full,
             Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
             Set<String> deadTypes, Map<Integer, GuardReason> extraFactory) {
+        Map<Integer, GuardReason> extra = mergeGuards(extraFactory, UnreachableBounds.analyzeMethod(m));
         Map<Integer, Integer> result = new LinkedHashMap<>();
         List<Integer> guards = new ArrayList<>(full.guardReasons().keySet());
         if (guards.isEmpty()) return result;
@@ -40,7 +42,7 @@ final class UnreachableCfg {
         }
         BitSet claimed = new BitSet(n);
         for (int g : guards) {
-            CfgResult without = runCfg(m, classes, constFields, deadTypes, extraFactory, g);
+            CfgResult without = runCfg(m, classes, constFields, deadTypes, extra, g);
             int owned = 0;
             for (int i = 0; i < n; i++) {
                 if (!full.live().get(i) && without.live().get(i) && !claimed.get(i)) {
@@ -180,6 +182,15 @@ final class UnreachableCfg {
         };
     }
 
+    private static Map<Integer, GuardReason> mergeGuards(
+            Map<Integer, GuardReason> primary, Map<Integer, GuardReason> secondary) {
+        if (secondary.isEmpty()) return primary;
+        if (primary.isEmpty()) return secondary;
+        Map<Integer, GuardReason> merged = new LinkedHashMap<>(secondary);
+        merged.putAll(primary);
+        return merged;
+    }
+
     record GuardReason(String kind, String detail, boolean taken) {
         String proof(Map<String, String> fieldProofs) {
             String side = taken ? "always-taken" : "never-taken";
@@ -187,6 +198,10 @@ final class UnreachableCfg {
                 case "field" -> "dead-branch:" + fieldProofs.get(detail) + ":" + side;
                 case "instanceof" -> "dead-branch:dead-instanceof:" + detail + ":" + side;
                 case "nextint1" -> "dead-branch:const-nextint1:" + side;
+                case "nextint-range" -> "dead-branch:const-nextint-range:" + detail + ":" + side;
+                case "int-range" -> "dead-branch:int-range:" + detail + ":" + side;
+                case "double-bound" -> "dead-branch:double-bound:" + detail + ":" + side;
+                case "call-arg" -> "dead-branch:const-call-arg:" + detail + ":" + side;
                 case "factory" -> "dead-branch:const-factory-arg:" + detail + ":" + side;
                 default -> "dead-branch:const-literal:" + detail + ":" + side;
             };

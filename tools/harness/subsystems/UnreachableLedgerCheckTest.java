@@ -59,6 +59,34 @@ public final class UnreachableLedgerCheckTest {
         require(f.values().stream().anyMatch(x -> "branch".equals(x.kind())
                 && x.proof().startsWith("dead-branch:const-nextint1:")),
                 "missed nextInt(1) guard: " + f);
+        require(f.values().stream().anyMatch(x -> "branch".equals(x.kind())
+                && x.proof().startsWith("dead-branch:const-nextint-range:nextInt(3):")),
+                "missed nextInt(3) exhaustive guard: " + f);
+        require(f.values().stream().anyMatch(x -> "branch".equals(x.kind())
+                && x.proof().contains("int-range:") && x.proof().contains(":vs:0.0:")),
+                "missed non-negative loop vs 0.0D guard: " + f);
+        require(f.values().stream().anyMatch(x -> "branch".equals(x.kind())
+                && x.proof().contains("int-range:") && x.proof().contains("[0,121]")),
+                "missed clamped downward loop guard: " + f);
+        require(f.values().stream().anyMatch(x -> "branch".equals(x.kind())
+                && x.proof().contains("int-range:") && x.proof().contains("[1,128]")),
+                "missed bounded upward loop guard: " + f);
+        require(f.values().stream().anyMatch(x -> "branch".equals(x.kind())
+                && x.proof().contains("int-range:") && x.proof().contains(":ne:+4:")),
+                "missed offset downward loop guard: " + f);
+        require(f.values().stream().anyMatch(x -> "branch".equals(x.kind())
+                && x.proof().startsWith("dead-branch:double-bound:square-upper<=1.0:")),
+                "missed square-upper double guard: " + f);
+        require(f.values().stream().anyMatch(x -> "branch".equals(x.kind())
+                && x.proof().startsWith("dead-branch:double-bound:nonneg-affine>=-1.0:")),
+                "missed nonneg-affine double guard: " + f);
+        require(f.values().stream().anyMatch(x -> "branch".equals(x.kind())
+                && x.proof().startsWith("dead-branch:const-call-arg:LiveWidget#scaled(DDD)V:arg0=1.0:")),
+                "missed const double call-arg guard: " + f);
+        require(f.values().stream().noneMatch(x -> x.obfTarget().startsWith("LiveWidget#varyingScale")),
+                "varying double arg falsely proved constant: " + f);
+        require(f.values().stream().noneMatch(x -> x.obfTarget().startsWith("LiveWidget#openRange")),
+                "unbounded nextInt falsely proved dead: " + f);
         require(f.values().stream().noneMatch(x -> x.proof().contains("LiveWidget#mutableFlag:Z")),
                 "mutable field falsely proved constant: " + f);
         require(f.values().stream().noneMatch(x -> x.proof().contains("LiveWidget#flippedLater:Z")),
@@ -130,6 +158,13 @@ public final class UnreachableLedgerCheckTest {
                     SubWidget sub = new SubWidget(args.length == 0 ? 0 : -1);
                     LiveWidget live = new LiveWidget();
                     live.run(sub, args.length > 1, new Random(1L));
+                    live.scaled(1.0D, 1.0D, 1.0D);
+                    live.varyingScale(args.length > 0 ? 1.0D : 0.25D);
+                    live.boundsFixture(args.length, args.length + 5, args.length * 0.5D, new Random(2L));
+                    live.boundedUpLoop(args.length, new Random(4L));
+                    live.offsetDownLoop(args.length);
+                    live.nonNegVsZero(args.length + 3, args.length * 0.5D);
+                    live.openRange(new Random(3L));
                     ReflectedEntity.class.getConstructor(new Class[] { String.class }).newInstance("ok");
                 }
             }
@@ -166,6 +201,7 @@ public final class UnreachableLedgerCheckTest {
                 boolean mutableFlag = false;
                 boolean flippedLater;
                 int alwaysOne = 1;
+                int scaleOut;
                 int run(BaseWidget w, boolean flag, Random rng) {
                     int acc = w.overridden() + w.calledViaSuper();
                     if (flag) mutableFlag = true;
@@ -179,6 +215,63 @@ public final class UnreachableLedgerCheckTest {
                     if (rng.nextInt(1) == 0) acc += 8;
                     if (rng.nextInt(2) == 0) acc += 9;
                     return acc;
+                }
+                void scaled(double a, double b, double c) {
+                    if (a > 0.5D) scaleOut = (int) (b + c);
+                }
+                int varyingScale(double a) {
+                    return a > 0.5D ? 1 : 0;
+                }
+                int openRange(Random rng) {
+                    int r = rng.nextInt(4);
+                    return r == 0 ? 1 : (r == 1 ? 2 : 3);
+                }
+                int nonNegVsZero(int n, double v) {
+                    int acc = 0;
+                    double zero = 0.0D;
+                    for (int k = 0; k < n; ++k) {
+                        if ((double) k < zero) acc += (v > 0.0D ? 1 : 2);
+                    }
+                    return acc;
+                }
+                int boundedUpLoop(int base, Random rng) {
+                    int h = rng.nextInt(3) + 4;
+                    int acc = 0;
+                    if (base < 1 || base + h + 1 > 128) return 0;
+                    for (int y = base; y <= base + 1 + h; ++y) {
+                        if (y >= 0 && y < 128) acc++;
+                    }
+                    return acc;
+                }
+                int offsetDownLoop(int base) {
+                    byte off = 3;
+                    int acc = 0;
+                    for (int y = base + off; y >= base - 1; --y) {
+                        if (y != base + off + 1) acc++;
+                    }
+                    return acc;
+                }
+                int boundsFixture(int base, int hi, double v, Random rng) {
+                    int acc = 0;
+                    int r = rng.nextInt(3);
+                    if (r == 0) acc += 1; else if (r == 1) acc += 2; else if (r == 2) acc += 3;
+                    int lo = base;
+                    if (lo < 1) lo = 1;
+                    if (hi > 120) hi = 120;
+                    for (int y = hi + 1; y >= lo - 1; --y) {
+                        if (y >= 0 && y < 128) acc++;
+                    }
+                    double sq = 1.0D - (1.0D - v) * (1.0D - v);
+                    if (sq < 0.0D) sq = 0.0D;
+                    if (sq > 1.0D) sq = 1.0D;
+                    double d = v;
+                    if (d < 0.0D) d = -d * 0.3D;
+                    d = d * 3.0D - 2.0D;
+                    if (d < 0.0D) {
+                        d /= 2.0D;
+                        if (d < -1.0D) d = -1.0D;
+                    }
+                    return acc + (int) (sq + d);
                 }
                 int unusedHelper(int x) { return x > 5 ? x : -x; }
             }
