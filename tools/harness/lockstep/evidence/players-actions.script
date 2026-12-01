@@ -16,98 +16,98 @@ nether-dist-seed 17320110712
 mobs 1
 preload 196
 anchor none
-ticks 200
+ticks 274
 digest-every 50
 @ 1 login 0 alice 1
 @ 1 login 1 bob 0
-@ 4 look 0 0 90 1
-@ 4 look 1 0 90 1
-@ 5 chat 0 /give alice 278 1
-@ 6 chat 0 /give alice 5 16
-@ 7 chat 0 /give alice 4 64
-@ 8 chat 0 /give alice 263 8
-@ 9 chat 0 /give alice 15 4
-@ 10 chat 0 /give alice 355 1
-@ 11 chat 0 /give alice 66 16
-@ 12 chat 0 /give alice 328 1
-@ 13 chat 0 /give alice 323 1
-@ 5 chat 0 /give bob 276 1
-@ 6 chat 0 /give bob 261 1
-@ 7 chat 0 /give bob 262 16
-@ 8 chat 0 /give bob 332 16
-@ 9 chat 0 /give bob 344 16
-@ 10 chat 0 /give bob 297 2
-@ 60 slot 0 0
-@ 61 dig-start 0 1 -1 0 1
-@ 70 dig-start 0 -1 -1 0 1
-@ 80 slot 0 2
-@ 81 place 0 1 -2 0 1
-@ 83 click 0 37 0 0
-@ 84 click 0 1 1 0
-@ 84 click 0 2 1 0
-@ 85 click 0 3 1 0
-@ 85 click 0 4 1 0
-@ 86 click 0 37 0 0
-@ 87 click 0 0 0 1
-@ 88 click 0 35 0 0
-@ 89 click 0 36 0 0
-@ 90 click 0 35 0 0
-@ 91 close 0
-@ 92 slot 0 0
-@ 93 look 0 90 30 1
-@ 94 place 0 2 -1 0 1
-@ 96 place 0 2 0 0 4
-@ 98 click 0 38 0 0
-@ 99 click 0 1 1 0
-@ 99 click 0 4 1 0
-@ 100 click 0 38 0 0
-@ 101 click 0 0 0 1
-@ 102 close 0
-@ 103 chat 0 /time set 18000
-@ 105 slot 0 5
-@ 106 place 0 0 -1 -2 1
-@ 108 place 0 0 0 -2 1
-@ 118 wake 0
-@ 120 slot 0 6
-@ 121 place 0 0 -1 2 1
-@ 123 slot 0 7
-@ 124 place 0 0 0 2 1
-@ 126 interact 0 Minecart
-@ 128 steer 0 0.1 0 0 0
-@ 129 steer 0 0.1 0 0 0
-@ 130 steer 0 0 0.1 0 0
-@ 134 interact 0 Minecart
-@ 140 slot 0 8
-@ 141 place 0 1 -1 -2 1
-@ 142 sign 0 1 0 -2 Hello World - -
-@ 150 drop 0
-@ 60 pspawn 1 2 0 0 Pig 0
-@ 62 attack 1 Pig
-@ 64 attack 1 Pig
-@ 72 attack 1 Pig
-@ 74 slot 1 1
-@ 75 look 1 0 0 1
-@ 76 use-air 1
-@ 77 slot 1 3
-@ 78 use-air 1
-@ 79 slot 1 4
-@ 80 use-air 1
-@ 81 pspawn 1 3 0 0 Zombie 0
-@ 82 slot 1 0
-@ 83 attack 1 Zombie
-@ 95 attack 1 Zombie
-@ 100 slot 1 5
-@ 101 use-air 1
-@ 104 chat 1 /kill
-@ 105 respawn 1
-@ 107 respawn 1
-@ 110 sneak 1 1
-@ 111 swing 1
-@ 112 sneak 1 0
-@ 113 dig-start 1 1 -1 0 1
-@ 114 click 1 9 0 0 bad
-@ 116 click 1 10 0 0
-@ 120 login 2 carol 0
-@ 140 move 1 30 0 0 1
-@ 150 movelook 2 0.2 0 0 45 0 1
-@ 160 logout 2
+@ 6 look 0 0 90 1
+@ 6 look 1 0 90 1
+@ 8 chat 0 /give alice 278 1
+@ 10 chat 0 /give alice 5 16
+@ 12 chat 0 /give alice 4 64
+@ 14 chat 0 /give alice 263 8
+@ 16 chat 0 /give alice 15 4
+@ 18 chat 0 /give alice 355 1
+@ 20 chat 0 /give alice 66 16
+@ 22 chat 0 /give alice 328 1
+@ 24 chat 0 /give alice 323 1
+@ 8 chat 0 /give bob 276 1
+@ 10 chat 0 /give bob 261 1
+@ 12 chat 0 /give bob 262 16
+@ 14 chat 0 /give bob 332 16
+@ 16 chat 0 /give bob 344 16
+@ 18 chat 0 /give bob 297 2
+@ 72 slot 0 0
+@ 74 dig-start 0 1 -1 0 1
+@ 86 dig-start 0 -1 -1 0 1
+@ 104 slot 0 2
+@ 106 place 0 1 -2 0 1
+@ 110 click 0 37 0 0
+@ 112 click 0 1 1 0
+@ 112 click 0 2 1 0
+@ 114 click 0 3 1 0
+@ 114 click 0 4 1 0
+@ 116 click 0 37 0 0
+@ 118 click 0 0 0 1
+@ 120 click 0 35 0 0
+@ 122 click 0 36 0 0
+@ 124 click 0 35 0 0
+@ 126 close 0
+@ 128 slot 0 0
+@ 130 look 0 90 30 1
+@ 132 place 0 2 -1 0 1
+@ 136 place 0 2 0 0 4
+@ 139 click 0 38 0 0
+@ 141 click 0 1 1 0
+@ 141 click 0 4 1 0
+@ 143 click 0 38 0 0
+@ 145 click 0 0 0 1
+@ 147 close 0
+@ 149 chat 0 /time set 18000
+@ 153 slot 0 5
+@ 155 place 0 0 -1 -2 1
+@ 159 place 0 0 0 -2 1
+@ 176 wake 0
+@ 179 slot 0 6
+@ 182 place 0 0 -1 2 1
+@ 185 slot 0 7
+@ 187 place 0 0 0 2 1
+@ 190 interact 0 Minecart
+@ 193 steer 0 0.1 0 0 0
+@ 195 steer 0 0.1 0 0 0
+@ 197 steer 0 0 0.1 0 0
+@ 202 interact 0 Minecart
+@ 209 slot 0 8
+@ 211 place 0 1 -1 -2 1
+@ 213 sign 0 1 0 -2 Hello World - -
+@ 222 drop 0
+@ 72 pspawn 1 2 0 0 Pig 0
+@ 76 attack 1 Pig
+@ 79 attack 1 Pig
+@ 89 attack 1 Pig
+@ 92 slot 1 1
+@ 94 look 1 0 0 1
+@ 96 use-air 1
+@ 98 slot 1 3
+@ 100 use-air 1
+@ 102 slot 1 4
+@ 104 use-air 1
+@ 106 pspawn 1 3 0 0 Zombie 0
+@ 108 slot 1 0
+@ 110 attack 1 Zombie
+@ 134 attack 1 Zombie
+@ 143 slot 1 5
+@ 145 use-air 1
+@ 151 chat 1 /kill
+@ 153 respawn 1
+@ 157 respawn 1
+@ 162 sneak 1 1
+@ 164 swing 1
+@ 166 sneak 1 0
+@ 168 dig-start 1 1 -1 0 1
+@ 170 click 1 9 0 0 bad
+@ 173 click 1 10 0 0
+@ 179 login 2 carol 0
+@ 209 move 1 30 0 0 1
+@ 222 movelook 2 0.2 0 0 45 0 1
+@ 233 logout 2
