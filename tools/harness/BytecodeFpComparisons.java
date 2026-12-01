@@ -142,7 +142,7 @@ final class BytecodeFpComparisons {
         return new Site(precision, cmpName(cmp), branchName(branch), cut, nanSide);
     }
 
-    private static int instructionLength(byte[] code, int pc, int opcode) {
+    static int instructionLength(byte[] code, int pc, int opcode) {
         if (opcode == WIDE) {
             if (pc + 1 >= code.length) throw new IllegalArgumentException("truncated wide at pc=" + pc);
             return (code[pc + 1] & 0xFF) == IINC ? 6 : 4;
@@ -178,7 +178,7 @@ final class BytecodeFpComparisons {
                 | ((code[offset + 2] & 0xFF) << 8) | (code[offset + 3] & 0xFF);
     }
 
-    private static void skipAttributes(DataInputStream data) throws IOException {
+    static void skipAttributes(DataInputStream data) throws IOException {
         int count = data.readUnsignedShort();
         for (int i = 0; i < count; i++) {
             data.readUnsignedShort();
@@ -187,7 +187,7 @@ final class BytecodeFpComparisons {
         }
     }
 
-    private static void skipFully(DataInputStream data, long length) throws IOException {
+    static void skipFully(DataInputStream data, long length) throws IOException {
         long remaining = length;
         while (remaining > 0) {
             long skipped = data.skip(remaining);

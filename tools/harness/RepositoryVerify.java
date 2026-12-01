@@ -48,13 +48,14 @@ final class RepositoryVerify {
         report.step("harness-self-tests", () -> {
             for (String test : List.of("AdapterKindCheckTest", "CollectionSwapCheckTest", "EvidencePinTest",
                     "MiniJsonTest", "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest",
-                    "TestReceiptCacheTest")) harness(test); });
+                    "TestReceiptCacheTest", "UnreachableLedgerCheckTest")) harness(test); });
         report.step("optimization", () -> {
             harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });
         report.step("behavior-contracts", () -> {
             harness("BehaviorCompletenessCheck"); harness("FunctionalCensusCheck"); });
         report.step("subsystem-census", () -> harness("SubsystemCensusCheck"));
         report.step("run-loop-census", () -> harness("RunLoopCensusCheck"));
+        report.step("unreachable-ledger", () -> harness("UnreachableLedgerCheck"));
         report.step("adapter-kinds", () -> harness("AdapterKindCheck"));
         if (runtime) {
             run(Arrays.asList("java", "tools/toolchains/Bootstrap.java", "retromcp"));

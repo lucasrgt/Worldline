@@ -47,9 +47,77 @@ public final class RecompileDefectCheckTest {
                     "expected 1 NaN flip after switches/wide, got: " + switched);
 
             verifyRatchetBehavior();
+            verifyFpArithmetic(temp);
+            verifyFpArithRatchet(temp);
         } finally {
             SafeTreeDelete.delete(temp);
         }
+    }
+
+    private static void verifyFpArithmetic(Path temp) throws Exception {
+        Path official = compile(temp, "arith-off", "ArithSample", ARITH_OFFICIAL);
+        Path recompiled = compile(temp, "arith-rec", "ArithSample", ARITH_RECOMPILED);
+        BytecodeFpArithmetic.ClassSummary left = BytecodeFpArithmetic.read(Files.readAllBytes(official));
+        BytecodeFpArithmetic.ClassSummary right = BytecodeFpArithmetic.read(Files.readAllBytes(recompiled));
+
+        require(BytecodeFpArithmetic.compareMethod(
+                left.methods().get("cleanMatch(ZFFDD)D"), right.methods().get("cleanMatch(ZFFDD)D")) == null,
+                "clean renumbered/commutative/branch-reordered method triggered false positive");
+        require(BytecodeFpArithmetic.compareMethod(
+                left.methods().get("growThreshold(I)I"), right.methods().get("growThreshold(I)I")) == null,
+                "final constant field inlining triggered false positive");
+
+        BytecodeFpArithmetic.MethodDiff flame = BytecodeFpArithmetic.compareMethod(
+                left.methods().get("flameDecay(FI)F"), right.methods().get("flameDecay(FI)F"));
+        require(flame != null && "constant-unfolding".equals(flame.kind())
+                && flame.officialExpr().contains("0x3f87ae15") && flame.recompiledExpr().contains("0x42d40000"),
+                "TextureFlamesFX constant-unfolding not caught: " + flame);
+
+        BytecodeFpArithmetic.MethodDiff addAssoc = BytecodeFpArithmetic.compareMethod(
+                left.methods().get("stepHeight(FD)F"), right.methods().get("stepHeight(FD)F"));
+        require(addAssoc != null && "fp-reassociation".equals(addAssoc.kind()),
+                "Entity.moveEntity add reassociation not caught: " + addAssoc);
+
+        BytecodeFpArithmetic.MethodDiff mulAssoc = BytecodeFpArithmetic.compareMethod(
+                left.methods().get("leafScale(DFF)D"), right.methods().get("leafScale(DFF)D"));
+        require(mulAssoc != null && "fp-reassociation".equals(mulAssoc.kind()),
+                "WorldGenBigTree mul reassociation not caught: " + mulAssoc);
+
+        BytecodeFpArithmetic.MethodDiff lit = BytecodeFpArithmetic.compareMethod(
+                left.methods().get("literalDrift(F)F"), right.methods().get("literalDrift(F)F"));
+        require(lit != null && "literal-precision".equals(lit.kind())
+                && lit.officialExpr().contains("0x3f87ae15") && lit.recompiledExpr().contains("0x3f87ae14"),
+                "literal-precision drift not caught: " + lit);
+
+        BytecodeFpArithmetic.MethodDiff fieldDiff = BytecodeFpArithmetic.compareFieldConstants(
+                left.finalFpConstants(), right.finalFpConstants());
+        require(fieldDiff != null && "literal-precision".equals(fieldDiff.kind()),
+                "static final constant field precision drift not caught: " + fieldDiff);
+    }
+
+    private static void verifyFpArithRatchet(Path temp) throws Exception {
+        RecompileFpArithAudit.Site site = new RecompileFpArithAudit.Site("1.2.5", "client", "nh",
+                "net/minecraft/src/TextureFlamesFX", "onTick()V", "constant-unfolding", "off", "rec");
+        RecompileFpArithAudit.Site extra = new RecompileFpArithAudit.Site("b1.7.3", "server", "lq",
+                "net/minecraft/src/Entity", "moveEntity(DDD)V", "fp-reassociation", "a", "b");
+        RecompileFpArithAudit.Site changed = new RecompileFpArithAudit.Site("1.2.5", "client", "nh",
+                "net/minecraft/src/TextureFlamesFX", "onTick()V", "op-sequence-diff", "off", "rec2");
+        require(RecompileFpArithAudit.verifyRatchet(List.of(site), List.of(site)).isEmpty(), "exact match failed");
+        require(RecompileFpArithAudit.verifyRatchet(List.of(site, extra), List.of(site)).size() == 1,
+                "new FP arithmetic site not caught");
+        require(RecompileFpArithAudit.verifyRatchet(List.of(changed), List.of(site)).size() == 1,
+                "changed FP arithmetic site not caught");
+        require(RecompileFpArithAudit.verifyRatchet(List.of(), List.of(site)).size() == 1,
+                "fixed FP arithmetic site not caught");
+        Path tsv = temp.resolve("arith.tsv");
+        Files.writeString(tsv, RecompileFpArithAudit.HEADER + "\n" + site.toTsvRow() + "\n" + extra.toTsvRow() + "\n",
+                StandardCharsets.UTF_8);
+        require(RecompileFpArithAudit.loadBaseline(tsv).size() == 2, "valid baseline failed to load");
+        Files.writeString(tsv, RecompileFpArithAudit.HEADER + "\n" + extra.toTsvRow() + "\n" + site.toTsvRow() + "\n",
+                StandardCharsets.UTF_8);
+        boolean rejected = false;
+        try { RecompileFpArithAudit.loadBaseline(tsv); } catch (IllegalStateException expected) { rejected = true; }
+        require(rejected, "unsorted baseline was not rejected");
     }
 
     private static void verifyRatchetBehavior() {
@@ -146,6 +214,53 @@ public final class RecompileDefectCheckTest {
                     }
                     return a + acc > b;
                 }
+            }
+            """;
+
+    private static final String ARITH_OFFICIAL = """
+            public final class ArithSample {
+                public static final double FIELD_K = 0.328D;
+                private final float growFactor;
+                public ArithSample() { this.growFactor = 0.75F; }
+                public int growThreshold(int cap) { return (int) ((float) cap * this.growFactor); }
+                public static double cleanMatch(boolean flag, float a, float b, double x, double y) {
+                    float s = a + b;
+                    if (flag) return (double) (s * 0.5F) + (x * y);
+                    return (double) (b * a) + (y + x);
+                }
+                public static float flameDecay(float sum, int count) {
+                    return sum / ((float) count * 1.0600001F);
+                }
+                public static float stepHeight(float ySize, double step) {
+                    return (float) ((double) ySize + (step + 0.01D));
+                }
+                public static double leafScale(double scale, float f, float r) {
+                    return scale * ((double) f * ((double) r + 0.328D));
+                }
+                public static float literalDrift(float x) { return x * 1.0600001F; }
+            }
+            """;
+
+    private static final String ARITH_RECOMPILED = """
+            public final class ArithSample {
+                public static final double FIELD_K = 0.32800000000000007D;
+                private final float growFactor = 0.75F;
+                public int growThreshold(int cap) { return (int) ((float) cap * this.growFactor); }
+                public static double cleanMatch(boolean flag, float a, float b, double x, double y) {
+                    float sum = b + a;
+                    if (!flag) return (double) (a * b) + (x + y);
+                    return (y * x) + (double) (0.5F * sum);
+                }
+                public static float flameDecay(float sum, int count) {
+                    return sum / ((float) count * 0.1F * 0.1F * 106.0F);
+                }
+                public static float stepHeight(float ySize, double step) {
+                    return (float) ((double) ySize + step + 0.01D);
+                }
+                public static double leafScale(double scale, float f, float r) {
+                    return scale * (double) f * ((double) r + 0.328D);
+                }
+                public static float literalDrift(float x) { return x * 1.06F; }
             }
             """;
 }

@@ -70,6 +70,9 @@ public final class Mc125Smoke {
     sources.add(root.resolve("tools/harness/SafeTreeDelete.java"));
     sources.add(root.resolve("tools/harness/StrictProperties.java"));
     sources.add(root.resolve("tools/harness/BytecodeFpComparisons.java"));
+    sources.add(root.resolve("tools/harness/BytecodeFpStack.java"));
+    sources.add(root.resolve("tools/harness/BytecodeFpArithmetic.java"));
+    sources.add(root.resolve("tools/harness/RecompileFpArithAudit.java"));
     sources.add(root.resolve("tools/harness/RecompileDefectCheck.java"));
     Path out = root.resolve(".worldline/mc125/classes/runner");
     Files.createDirectories(out);
