@@ -48,7 +48,7 @@ rather than approximated.
 | `spawn.wire.mapchunk-inflated-consistency` | `wire` single vs `wire` multi (b1.7.3 & 1.2.5) | `wire/evidence/{session,b1.7.3-multi/session,1.2.5/session,1.2.5-multi/session}.trace` | Multi-client peers observe identical inflated `0x33 MapChunk` payloads (49/49 in b1.7.3; 48/48 non-origin in 1.2.5); all 40 chunks outside the `[-1..1]` arena match single-client per version. | `AGREE` |
 | `spawn.b173.ornithe-vs-vanilla` | `server-simulation` vanilla vs `ornithe` | `lockstep/evidence/*.sha256`, `ornithe/server-simulation/traces.sha256` | Loader-neutral Ornithe (Calamus gen2) must match all 19 vanilla traces byte-for-byte. | `AGREE` |
 | `spawn.b173.modloadermp-nonplayer-vs-vanilla` | `server-simulation` vanilla vs `modloadermp` | `lockstep/evidence/*.sha256`, `modloadermp/server-simulation/traces.sha256` | The 5 non-player, non-`/time set` cases have no ModLoaderMP 0xE6 packet and must equal vanilla. | `AGREE` |
-| `stationapi-block-physics-divergence` | `server-simulation` vanilla vs `stationapi` | `lockstep/evidence/block-physics.sha256`, `stationapi/server-simulation/traces.sha256` | Loader-neutral StationAPI matches the 4 pure cases (`arrow-explosion`, `generated-inputs`, `mushroom-spread`, `world-only`), but diverges from vanilla on `block-physics` (tick 202, unbound `BlockTags.INFINIBURN` in `FireBlockMixin#stationapi_allowInfiniburnBlocks`). | `FINDING` |
+| `stationapi-block-physics-divergence` | `server-simulation` vanilla vs `stationapi` | `lockstep/evidence/block-physics.sha256`, `stationapi/server-simulation/traces.sha256` | Loader-neutral StationAPI must match the 4 pure cases (`arrow-explosion`, `generated-inputs`, `mushroom-spread`, `world-only`) and `block-physics`, whose fire on netherrack reads `BlockTags.INFINIBURN` through `FireBlockMixin#stationapi_allowInfiniburnBlocks` (bound since the twins run StatList init first). | `AGREE` |
 | `spawn.terrain-vs-lockstep-trace-gap` | `worldgen` vs `server-simulation` | `real-start-digests.sha256`, `m1-world.trace` | `terrain` commits only whole-trace SHA-256 digests, uses `aux_seeds 1..5` (versus lockstep `17320110701..5`), hashes `blocks`/`meta` separately (versus lockstep `SHA-256(blocks||meta)[0..16]`), and 1.2.5 `world-only` seed `12520120404` is not in `1.2.5/worldgen/real-start-seeds.txt`. | `HASH_ONLY_GAP` |
 
 ### 2. Block states after edits (`CrossCheckBlocks`)
@@ -107,12 +107,8 @@ oracle's frozen evidence:
 1. **`pr03-difficulty-labels` (PR-03):** Beta 1.7.3 dedicated server ignores `difficulty=N` in
    `server.properties`, so `m467` Hard (`2` vs census `7`) and `m451`/`m585` Normal (`2` vs census
    `5`) ran at Easy (`difficulty=1`).
-2. **`stationapi-block-physics-divergence` (C16):** Loader-neutral StationAPI diverges from frozen
-   vanilla `block-physics` in tick 202 because `LockstepAgent` omits `StatList.init()` before
-   `MinecraftServerMixin#stationapi_loadData`, leaving `BlockTags.INFINIBURN` empty when
-   `FireBlockMixin#stationapi_allowInfiniburnBlocks` runs on netherrack fire (see
-   [StationAPI divergence root causes](stationapi-divergences.md)).
-3. **`x01-b173-jdk-patch-split` (X-01):** b1.7.3 PINs mix `temurin-21.0.12+8` and `temurin-21.0.13+9`.
+2. **`x01-b173-jdk-patch-split` (X-01):** b1.7.3 PINs mix `temurin-21.0.12+8` and `temurin-21.0.13+9`.
 
-The wire findings WR-14, WR-15, WR-22/23/24, C5 and SV-15/TR-06 were fixed and refrozen; their checks
-now report `AGREE`, and the free-running check C8 is in `docs/WIRE_ORACLE.md`.
+The StationAPI block-physics finding C16 and the wire findings WR-14, WR-15, WR-22/23/24, C5 and
+SV-15/TR-06 were fixed and refrozen; their checks now report `AGREE`, and the free-running check C8
+is in `docs/WIRE_ORACLE.md`.
