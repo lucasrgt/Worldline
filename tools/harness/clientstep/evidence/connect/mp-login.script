@@ -1,0 +1,28 @@
+client-script 1
+# connect mode: login, terrain download, idle, then Disconnect from the pause menu
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 240
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# GuiConnecting at setup; Packet2Handshake, Packet1Login, the spawn chunks and the first Packet13
+# close GuiDownloadTerrain; stat.joinMultiplayer counts at the login
+@ 160 key escape down
+@ 160 key escape up
+# GuiIngameMenu in multiplayer: button 1 is Disconnect (leaveGame, Packet255, GuiMainMenu); the
+# close timer of the quit runs 40 ticks later
+@ 162 button 1

@@ -1,0 +1,38 @@
+client-script 1
+# connect mode: sleeping in a bed at night, GuiSleepMP, chat from bed, Leave Bed
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 200
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 14000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# a bed in chunk (2, 0): foot at x 36 facing east (meta 3), head at x 37 (meta 3 + 8)
+@ 0 server set 36 100 6 26 3
+@ 0 server set 37 100 6 26 11
+@ 20 server tp Worldline 34 100 6
+# the use click: BlockBed.blockActivated returns at once in a client world; the server sleeps the
+# player (night, no monster near) and sends Packet17, and the client's handleSleep lays it down;
+# Minecraft.runTick then opens GuiSleepMP
+@ 80 look -90 34
+@ 82 mouse 1 down
+@ 82 mouse 1 up
+# GuiSleepMP is a GuiChat: a line typed from bed goes out as Packet3
+@ 100 type zzz
+@ 102 key 28 down
+@ 102 key 28 up
+# Leave Bed (button 1): Packet19 action 3; the server wakes the player and the client follows
+# with Packet18 animation 3, which closes the screen
+@ 130 button 1

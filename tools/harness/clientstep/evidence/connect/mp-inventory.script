@@ -1,0 +1,49 @@
+client-script 1
+# connect mode: inventory and chest windows, slot clicks with transactions, a rejected transaction
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 170
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+@ 0 server set 22 100 0 54 0
+@ 20 server give Worldline 0 17 4 0
+@ 20 server give Worldline 9 4 20 0
+@ 25 server tp Worldline 20 100 2
+# the player inventory (window 0): logs to the 2x2 grid, planks from the result, into hotbar 1;
+# each click is a Packet102 with the client's predicted stack and a Packet106 from the server
+@ 40 key inventory down
+@ 40 key inventory up
+@ 44 slot 36 0
+@ 46 slot 1 0
+@ 48 slot 0 0
+@ 50 slot 37 0
+# the race that rejects a click: the client clicks hotbar 2, empty in its view, while the server
+# puts dirt there before it reads the click; slotClick disagrees with the prediction, the server
+# answers Packet106 false and the window's items, and the client acknowledges
+@ 60 slot 38 0
+@ 61 server give Worldline 2 3 5 0
+@ 80 key escape down
+@ 80 key escape up
+# the chest: Packet100 opens window 1, the cobblestone goes from the main inventory to the chest
+@ 90 look -135 22
+@ 92 mouse 1 down
+@ 92 mouse 1 up
+@ 100 slot 27 0
+@ 102 slot 0 0
+@ 104 slot 27 1
+@ 120 key escape down
+@ 120 key escape up

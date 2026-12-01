@@ -1,0 +1,42 @@
+client-script 1
+# connect mode: block breaking with client prediction; a protected block and bedrock that do not break
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 230
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+@ 0 server set 22 100 2 3 0
+@ 0 server set 10 100 2 3 0
+@ 0 server set 6 100 2 7 0
+# dirt by hand outside the protected area: PlayerControllerMP predicts the break (the block goes
+# at once on the client), Packet14 status 0 and 2, the server's harvest drops the item
+@ 20 server tp Worldline 20 100 2
+@ 30 look -90 29
+@ 32 mouse 0 down
+@ 62 mouse 0 up
+@ 70 key forward down
+@ 76 key forward up
+# dirt within 16 blocks of the spawn: the client breaks it, the server refuses (spawn
+# protection for a non-op) and its Packet53 puts the block back
+@ 100 server tp Worldline 8 100 2
+@ 110 look -90 29
+@ 112 mouse 0 down
+@ 142 mouse 0 up
+# bedrock: its strength is 0, the dig never completes
+@ 160 look 90 29
+@ 162 mouse 0 down
+@ 200 mouse 0 up

@@ -1,0 +1,21 @@
+client-script 1
+# connect mode: the start of the wire oracle's b1.7.3 single-client session, replayed by the client
+# lockstep's client: the wire fixture world, server seeds and player, then idle until just before
+# the wire client's first walk. The packet sequence is published for the cross-oracle check.
+# clientstep: publish-net
+seed 17320110707
+world connect
+fixture wire
+player WirePlayer
+render frames
+rand-seed 17320110701
+dist-seed 17320110702
+math-seed 17320110703
+entity-seed 17320110704
+container-seed 17320110705
+display-seed 17320110706
+difficulty 2
+ticks 60
+digest-every 30
+entity-radius 16
+trace 1

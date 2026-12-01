@@ -1,0 +1,36 @@
+client-script 1
+# connect mode: a pig seen moving (tracker packets, EntityLiving interpolation) and hit
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 300
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# fenced in by a stone wall so it stays within the traced radius
+@ 0 server fill 30 100 0 30 101 8 1 0
+@ 0 server fill 38 100 0 38 101 8 1 0
+@ 0 server fill 30 100 0 38 101 0 1 0
+@ 0 server fill 30 100 8 38 101 8 1 0
+@ 20 server spawn Pig 34 100 4
+@ 25 server tp Worldline 28 100 4
+# the pig wanders: Packet24 spawns it on the client; Packet31-33 relative moves and Packet34
+# teleports set its server position, and EntityLiving.setPositionAndRotation2 interpolates over
+# three ticks (the ei lines)
+# into the pen; a hit: Packet7 attack; the server's damage comes back as Packet38 status 2
+@ 150 server tp Worldline 33 100 6
+@ 200 look 180 29
+@ 202 mouse 0 down
+@ 202 mouse 0 up

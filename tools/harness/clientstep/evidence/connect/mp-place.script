@@ -1,0 +1,38 @@
+client-script 1
+# connect mode: block placing with client prediction, and a place the server refuses
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 160
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# eight cobblestone in hotbar slot 0: the server's container sync sends the SetSlot
+@ 20 server give Worldline 0 4 8 0
+# on the platform outside the protected area: PlayerControllerMP.sendPlaceBlock places the block
+# in the client world at once (ItemBlock.onItemUse) and sends Packet15; the server agrees
+@ 30 server tp Worldline 20 100 2
+@ 40 look -90 39
+@ 42 mouse 1 down
+@ 42 mouse 1 up
+@ 50 look -90 17
+@ 52 mouse 1 down
+@ 52 mouse 1 up
+# within 16 blocks of the spawn: the client places, the server refuses and sends Packet53 for the
+# block and the SetSlot that puts the stack back
+@ 80 server tp Worldline 8 100 2
+@ 90 look -90 39
+@ 92 mouse 1 down
+@ 92 mouse 1 up

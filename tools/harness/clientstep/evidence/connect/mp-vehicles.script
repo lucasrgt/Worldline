@@ -1,0 +1,55 @@
+client-script 1
+# connect mode: riding a minecart and a boat: Packet7 use, Packet39 attach, steering Packet13s, dismount
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 340
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# east-west rails along z 10 in chunk (2, 0); a pool of still water on a stone floor in (2, -1)
+@ 0 server fill 33 100 10 44 100 10 66 1
+@ 0 server fill 33 98 -11 43 98 -3 1 0
+@ 0 server fill 34 99 -10 42 99 -4 9 0
+# vehicles after the login, so the player's spawn offset (drawn from its entity id) stays the same
+@ 20 server spawn Minecart 36 100 10
+@ 20 server spawn Boat 38 100 -4
+@ 25 server tp Worldline 36 100 8
+# the cart, two blocks south: the use click is Packet7; the server mounts the player and sends
+# Packet39, which seats the client's player in its copy of the cart
+@ 80 look 0 33
+@ 82 mouse 1 down
+@ 82 mouse 1 up
+# seated: every tick EntityClientPlayerMP sends a Packet13 with y and stance -999 (the steer)
+@ 90 key forward down
+@ 110 key forward up
+# the use click again leaves the cart
+@ 120 look 0 60
+@ 122 mouse 1 down
+@ 122 mouse 1 up
+# the boat on the pool, north of the platform edge
+@ 140 server tp Worldline 38 100 -3
+@ 160 look 180 50
+@ 162 mouse 1 down
+@ 162 mouse 1 up
+# seated in the boat, forward: the boat takes 0.2 of the rider's motion
+@ 170 key forward down
+@ 220 key forward up
+@ 230 look 0 0
+@ 230 key forward down
+@ 260 key forward up
+@ 280 look 0 80
+@ 282 mouse 1 down
+@ 282 mouse 1 up

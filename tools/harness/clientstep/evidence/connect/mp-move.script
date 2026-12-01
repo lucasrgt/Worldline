@@ -1,0 +1,45 @@
+client-script 1
+# connect mode: walking, jumping, a fall, server teleports and a rubber-band correction
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 320
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# a 5 x 4 x 5 stone block to fall from, in the unprotected area
+@ 0 server fill 28 100 -2 32 103 2 1 0
+# walk east on the spawn platform, jump twice on the way
+@ 30 look -90 0
+@ 30 key forward down
+@ 45 key jump down
+@ 47 key jump up
+@ 60 key jump down
+@ 75 key jump up
+@ 80 key forward up
+# a server teleport (Packet13 from NetServerHandler.teleportTo, echoed by the client)
+@ 100 server tp Worldline 20 100 0
+@ 110 key forward down
+# rubber band: the server builds a wall just ahead of the walking client; the client walks into the
+# cell before the BlockChange reaches it, and the server answers "moved wrongly" with a teleport
+@ 128 server fill 25 100 -1 25 101 1 1 0
+@ 150 key forward up
+# onto the block, then walk off its east edge: a 4-block fall, fall damage from the server
+@ 170 server tp Worldline 30 104 0
+@ 180 key forward down
+@ 200 key forward up
+@ 230 look 90 0
+@ 230 key forward down
+@ 260 key forward up

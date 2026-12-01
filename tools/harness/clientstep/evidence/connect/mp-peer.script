@@ -1,0 +1,38 @@
+client-script 1
+# connect mode: a second client (the wire peer) seen walking, and a fight between the two
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 260
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# the second client, WirePlayer2: the wire oracle's official headless client in its own class
+# loader, on slot 1 of the same barrier; Packet20 spawns it as an EntityOtherPlayerMP here
+@ 20 peer connect WirePlayer2
+@ 60 server tp Worldline 34 100 8
+@ 60 server tp WirePlayer2 34 100 3
+# the peer walks east and back: Packet31-33 moves, EntityOtherPlayerMP interpolation (ei lines)
+@ 100 peer walk -90 on
+@ 110 peer walk -90 off
+@ 125 peer walk 90 on
+@ 135 peer walk 90 off
+# face to face, then the recorded client hits the peer (Packet18 swing, Packet7 attack)
+@ 160 server tp WirePlayer2 34 100 6
+@ 170 look 180 14
+@ 172 mouse 0 down
+@ 172 mouse 0 up
+# the peer hits back: Packet38 hurt, Packet8 health and the knockback velocity reach this client
+@ 200 peer hit Worldline

@@ -1,0 +1,40 @@
+client-script 1
+# connect mode: the chat key opens GuiChat; typed lines go out as Packet3 and come back from the server
+seed 17320110709
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 120
+digest-every 50
+entity-radius 16
+trace 5
+spawn 0,100,0
+time 1000
+# the spawn platform (protected for this non-op player: within 16 blocks of the spawn) and the
+# unprotected work area east of x = 16; both a stone layer at y 99 above the generated terrain
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# the chat key (T, 20) opens GuiChat only in a multiplayer world (Minecraft.runTick)
+@ 30 key 20 down
+@ 30 key 20 up
+@ 32 type Hello Worldline!
+# Enter: EntityClientPlayerMP.sendChatMessage, Packet3Chat; the server's broadcast comes back
+@ 34 key 28 down
+@ 34 key 28 up
+# a command the server answers: /me
+@ 50 key 20 down
+@ 50 key 20 up
+@ 52 type /me waves
+@ 54 key 28 down
+@ 54 key 28 up
+# Escape leaves GuiChat without sending
+@ 70 key 20 down
+@ 70 key 20 up
+@ 72 type unsent
+@ 74 key escape down
+@ 74 key escape up
