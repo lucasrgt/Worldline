@@ -10,13 +10,13 @@ evidence.sha256=2700764130973f61121a533bd8b9d0fbc23ae93a3539084f255c8c5a900db8c0
 inputs=61 terrain oracle traces (seeds.txt, origin-halo-seeds.txt, real-start-seeds.txt, targeted-cases.txt)
 twins=official,mapped
 divergence=0
-# JaCoCo 0.8.12 over the mapped b1.7.3 twin across 42 worldgen classes (55 runs; 166 dead branches in unreachable.tsv); see docs/TERRAIN_ORACLE.md.
+# JaCoCo 0.8.12 over the mapped b1.7.3 twin across 42 worldgen classes (55 runs; 182 dead branches in unreachable.tsv); see docs/TERRAIN_ORACLE.md.
 coverage.mapped.vanilla41.lines=1995/2046
 coverage.mapped.vanilla41.branches=1400/1470
-coverage.mapped.reachable.branches=1400/1448
+coverage.mapped.reachable.branches=1400/1432
 coverage.mapped.vanilla41.instructions=14353/14595
 coverage.floor.mapped.vanilla41.lines=97
 coverage.floor.mapped.vanilla41.branches=95
-coverage.floor.mapped.reachable.branches=96
+coverage.floor.mapped.reachable.branches=97
 coverage.floor.mapped.vanilla41.instructions=98
-qualified.commit=ad2b083c6
+qualified.commit=7214c17a7

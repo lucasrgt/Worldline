@@ -70,7 +70,7 @@ BlockRedstoneWire	lo	block	16/18	172/206	1254/1306
 BlockReed	ko	block	9/10	23/24	198/217
 BlockSand	ei	block	8/8	19/22	169/169
 BlockSandStone	kl	block	2/2	2/4	14/24
-BlockSapling	eu	block	4/5	11/20	112/162
+BlockSapling	eu	block	4/5	12/20	116/162
 BlockSign	mt	block	8/8	26/32	202/240
 BlockSnow	gj	block	9/12	9/10	151/280
 BlockSnowBlock	p	block	2/4	1/2	19/42
@@ -386,7 +386,7 @@ StatBase	ns	excluded	5/6	1/2	71/102
 StatBasic	pm	excluded	3/3	0/0	20/20
 StatCollector	ch	excluded	3/4	0/0	12/15
 StatCrafting	mm	excluded	1/1	0/0	8/8
-StatList	gg	excluded	9/11	36/38	643/647
+StatList	gg	excluded	10/11	36/38	644/647
 StatTypeDistance	at	excluded	1/1	0/0	3/3
 StatTypeSimple	ax	excluded	1/1	0/0	3/3
 StatTypeTime	av	excluded	1/1	0/0	3/3
@@ -414,7 +414,7 @@ WatchableObject	ht	other	7/7	0/0	35/35
 World	dj	world	130/135	780/940	6072/6341
 WorldChunkManager	ph	chunk	7/7	24/28	372/376
 WorldChunkManagerHell	et	chunk	3/6	0/12	18/117
-WorldGenBigTree	fn	chunk	16/16	82/92	1399/1476
+WorldGenBigTree	fn	chunk	16/16	83/92	1404/1476
 WorldGenCactus	ea	chunk	2/2	8/8	84/84
 WorldGenClay	ib	chunk	2/2	14/14	322/322
 WorldGenDeadBush	gw	chunk	2/2	10/12	88/88
@@ -433,7 +433,7 @@ WorldGenReed	fs	chunk	2/2	16/16	120/120
 WorldGenTaiga1	jt	chunk	2/2	53/60	274/278
 WorldGenTaiga2	on	chunk	2/2	51/58	284/288
 WorldGenTallGrass	ad	chunk	2/2	11/12	93/93
-WorldGenTrees	pn	chunk	2/2	49/56	254/258
+WorldGenTrees	pn	chunk	2/2	50/56	254/258
 WorldGenerator	jm	chunk	2/2	0/0	4/4
 WorldInfo	ct	world	23/27	7/8	255/346
 WorldManager	dm	world	11/11	0/0	80/80
