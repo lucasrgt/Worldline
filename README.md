@@ -43,3 +43,8 @@ TestKit product. The [architecture](docs/concepts/architecture.md) page has the 
 
 Worldline never distributes Mojang JARs, assets or decompiled sources. It commits only its own
 code, mappings and evidence. See [LICENSE](LICENSE).
+
+## Credits and licenses
+
+Worldline stands on many open projects: see [credits](docs/reference/credits.md) and
+[third-party notices](THIRD_PARTY_NOTICES.md).
