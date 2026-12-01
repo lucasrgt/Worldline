@@ -9,6 +9,7 @@ import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
 import jdk.internal.org.objectweb.asm.tree.ClassNode;
 import jdk.internal.org.objectweb.asm.tree.FieldInsnNode;
 import jdk.internal.org.objectweb.asm.tree.InsnList;
+import jdk.internal.org.objectweb.asm.tree.InsnNode;
 import jdk.internal.org.objectweb.asm.tree.LdcInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodNode;
@@ -93,12 +94,16 @@ public final class LockstepMutation implements ClassFileTransformer {
         method.instructions.set(op, hook("draw", "(Ljava/util/Random;I)I"));
         hits++;
       } else if (mutant.equals("scheduled-order") && method.name.equals("TickUpdates")
-          && call.owner.equals("java/util/TreeSet") && call.name.equals("first")) {
+          && call.name.equals("first") && call.desc.equals("()Ljava/lang/Object;")
+          && call.getPrevious() instanceof FieldInsnNode queue && queue.owner.equals(WORLD)
+          && queue.name.equals("scheduledTickTreeSet")) {
+        // Let the game's own queue select its first entry before the candidate chooses the second.
+        method.instructions.insertBefore(op, new InsnNode(Opcodes.DUP));
         InsnList args = new InsnList();
         args.add(new VarInsnNode(Opcodes.ALOAD, 0));
         args.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, WORLD, "getWorldTime", "()J", false));
-        method.instructions.insertBefore(op, args);
-        method.instructions.set(op, hook("nextTick", "(Ljava/util/TreeSet;J)Ljava/lang/Object;"));
+        args.add(hook("nextTick", "(Ljava/util/SortedSet;Ljava/lang/Object;J)Ljava/lang/Object;"));
+        method.instructions.insert(op, args);
         hits++;
       } else if (mutant.equals("late-sound") && method.name.equals("playSoundAtEntity")
           && call.owner.equals(MC + "IWorldAccess") && call.name.equals("playSound")
