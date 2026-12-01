@@ -68,13 +68,20 @@ public final class RuntimeCheck {
     }
 
     private void verifyPatch(Properties descriptor) throws Exception {
-        Path patch = root.resolve(required(descriptor, "patch.path")).normalize();
-        String expected = required(descriptor, "patch.sha256");
-        if (!patch.startsWith(root) || !Files.isRegularFile(patch) || !expected.matches("[0-9a-f]{64}")) {
-            throw new IllegalStateException("Fernflower patch descriptor is invalid: " + patch);
+        String[] paths = required(descriptor, "patch.path").split(",");
+        String[] hashes = required(descriptor, "patch.sha256").split(",");
+        if (paths.length != hashes.length) {
+            throw new IllegalStateException("Fernflower patch.path and patch.sha256 differ in length");
         }
-        if (!digest(patch, "SHA-256").equals(expected)) {
-            throw new IllegalStateException("Fernflower patch SHA-256 mismatch: " + patch);
+        for (int i = 0; i < paths.length; i++) {
+            Path patch = root.resolve(paths[i].trim()).normalize();
+            String expected = hashes[i].trim();
+            if (!patch.startsWith(root) || !Files.isRegularFile(patch) || !expected.matches("[0-9a-f]{64}")) {
+                throw new IllegalStateException("Fernflower patch descriptor is invalid: " + patch);
+            }
+            if (!digest(patch, "SHA-256").equals(expected)) {
+                throw new IllegalStateException("Fernflower patch SHA-256 mismatch: " + patch);
+            }
         }
     }
 

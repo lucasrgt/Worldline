@@ -1,0 +1,16 @@
+diff --git a/src/de/fernflower/modules/decompiler/exps/FunctionExprent.java b/src/de/fernflower/modules/decompiler/exps/FunctionExprent.java
+index cee8e54..b37f3a1 100644
+--- a/src/de/fernflower/modules/decompiler/exps/FunctionExprent.java
++++ b/src/de/fernflower/modules/decompiler/exps/FunctionExprent.java
+@@ -561,7 +561,10 @@ public class FunctionExprent extends Exprent {
+       if (parentheses) {
+         if (expr.type == Exprent.EXPRENT_FUNCTION &&
+             ((FunctionExprent)expr).getFuncType() == funcType) {
+-          parentheses = !ASSOCIATIVITY.contains(funcType);
++          // IEEE-754 + and * are not associative: keep a + (b + c) for float and double
++          int type = getExprType().type;
++          parentheses = !ASSOCIATIVITY.contains(funcType) ||
++                        type == CodeConstants.TYPE_FLOAT || type == CodeConstants.TYPE_DOUBLE;
+         }
+       }
+     }
