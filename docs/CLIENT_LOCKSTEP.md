@@ -1421,12 +1421,12 @@ Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all 6 scripts 
 
 | Script | Mod-used 1.2.5 surfaces exercised | Frozen SHA-256 |
 | --- | --- | --- |
-| `basics-125` | Movement, sprinting, digging, Anvil `y > 128`, `FoodStats`, XP orbs/levels, `PotionEffect`, `PlayerCapabilities`, `ItemMap`/`MapData`/`WorldSavedData`, multi-pass/3D items, `GuiIngame`, Anvil rejoin | `78a0a2c604b8335b7f7b1e7e182f45319ec860f4ce4aa4ec8508e6fd3e463f7a` |
-| `blocks-tesr-fx-125` | `RenderBlocks`, `ColorizerFoliage`, TESRs (chest, enchanting table, sign, mob spawner, moving piston), redstone/pistons, `RenderGlobal.playRecord`, `Explosion`, `EffectRenderer` (`EntityFlameFX`, `EntityReddustFX`, `EntitySpellParticleFX`) | `9fae90ceea9dfb794ddbc977c4b3d72a8784eca21e2ecab4952ab92690ef83b1` |
-| `containers-gui-125` | `GuiInventory` 2x2 craft + tooltips (`EnumRarity`, `Item.addInformation`, `ChestItemRenderHelper`, `RenderItem`), `GuiCrafting`, `GuiChest` + `InventoryLargeChest` + `ModelChest`, `GuiFurnace` + `SlotFurnace`, `GuiDispenser`, `GuiEnchantment` + `EnchantmentNameParts` + `ModelBook` + NBT, `GuiBrewingStand` | `dd17e07604b9b0b167696a24ce73e7bb2363f957a4b2272414ab46216c1b9e91` |
-| `entities-anim-render-125` | Mod-referenced 1.2.5 models, renderers, `RenderBiped`, `PathNavigate`/AI, `EntitySheep` grazing/dye/shear, projectiles (`EntityArrow`, `EntityThrowable`, `EntityPotion`), `GuiButton`/`GuiGameOver` respawn | `3b569788d726fdf49356103995ce15ba4be77294b3850aef914ee43a4135706a` |
-| `generated-world-125` | Generated Anvil world (`WorldChunkManager`, `BiomeGenBase`, `GenLayer`, `ChunkProviderGenerate`), sky/clouds/moon phase, rain/thunder/lightning, real Anvil region save/rejoin | `aea3ddb12f447abbed20f54d34fb0c771631346a20eef6ab7273d65014377bf2` |
-| `minecarts-rails-125` | `BlockRail`, `RailLogic`, normal/chest/furnace `EntityMinecart`, `ModelMinecart`, `RenderMinecart`, powered/detector/curved/sloped rails, riding | `89b56ea21cd46fa3989b4b8cfbaf23a4aed48b418ddeaeda8e2214b894285975` |
+| `basics-125` | Movement, sprinting, digging, Anvil `y > 128`, `FoodStats`, XP orbs/levels, `PotionEffect`, `PlayerCapabilities`, `ItemMap`/`MapData`/`WorldSavedData`, multi-pass/3D items, `GuiIngame`, Anvil rejoin | `c142df78556b1d6e54d6be1d562a8ac02228006decefc318f56b09d40a305f0e` |
+| `blocks-tesr-fx-125` | `RenderBlocks`, `ColorizerFoliage`, TESRs (chest, enchanting table, sign, mob spawner, moving piston), redstone/pistons, `RenderGlobal.playRecord`, `Explosion`, `EffectRenderer` (`EntityFlameFX`, `EntityReddustFX`, `EntitySpellParticleFX`) | `49148ad1f9a0dae6ed0411359cd438e41dbfc6a3a33803117d5ad14529e3399f` |
+| `containers-gui-125` | `GuiInventory` 2x2 craft + tooltips (`EnumRarity`, `Item.addInformation`, `ChestItemRenderHelper`, `RenderItem`), `GuiCrafting`, `GuiChest` + `InventoryLargeChest` + `ModelChest`, `GuiFurnace` + `SlotFurnace`, `GuiDispenser`, `GuiEnchantment` + `EnchantmentNameParts` + `ModelBook` + NBT, `GuiBrewingStand` | `0175b4342ac8bb77475d5024219fd36bbe13463a81c133932ca51796e9209ab4` |
+| `entities-anim-render-125` | Mod-referenced 1.2.5 models, renderers, `RenderBiped`, `PathNavigate`/AI, `EntitySheep` grazing/dye/shear, projectiles (`EntityArrow`, `EntityThrowable`, `EntityPotion`), `GuiButton`/`GuiGameOver` respawn | `4d5d683fe26ef2b7de64366ce9fb687bf1d495dd3b616b7faabf8a8a5290b3ac` |
+| `generated-world-125` | Generated Anvil world (`WorldChunkManager`, `BiomeGenBase`, `GenLayer`, `ChunkProviderGenerate`), sky/clouds/moon phase, rain/thunder/lightning, real Anvil region save/rejoin | `af4e2dc8a97597ba1fb8cf127c6371d78fc56f4d3f2f06580149b52c29593643` |
+| `minecarts-rails-125` | `BlockRail`, `RailLogic`, normal/chest/furnace `EntityMinecart`, `ModelMinecart`, `RenderMinecart`, powered/detector/curved/sloped rails, riding | `6ecec2825585b80cbaea552c6a63c97361f9aee50a10356f0814a8e005712274` |
 
 ### Official 1.2.5 client JAR coverage (JaCoCo 0.8.12, merged across the 6 runs)
 
@@ -1442,15 +1442,14 @@ Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all 6 scripts 
 
 ### RetroMCP 1.2.5 twin-comparison notes
 
-- **FP NaN-flip sites:** Of the 46 client classes (`56` methods, `106` sites) with RetroMCP 1.2.1
-  FP NaN-flip differences documented in [`docs/reference/mc-1.2.5.md`](reference/mc-1.2.5.md), 38
-  classes executed across both twins in the six frozen runs with `0` observed divergence because
-  finite operands do not trigger NaN-branch flips. Inputs introducing NaN coordinates or velocities
-  remain a known twin-divergence hazard.
-- **`TextureFlamesFX.onTick()` float-reassociation artifact:** Official `nh.a()` divides by
-  `(float)var3 * 1.0600001F` (single `fmul`), whereas RetroMCP 1.2.5 decompiled the literal as
-  `(float)var3 * 0.1F * 0.1F * 106.0F` (left-associative three `fmul`s), causing a 1-ULP rounding
-  difference that occasionally changes an `(int)` pixel byte in `TextureFlamesFX.imageData`. Both
-  `TextureFlamesFX` instances still register and tick so `Math.random()` stays aligned with
-  vanilla, while `ClientstepState` omits `TextureFlamesFX` (`calling_mods = 0`) from `tfx` image
-  digests (the other 7 `TextureFX` animations match 4/4 bit-identically).
+- **FP NaN-flip sites, fixed:** the unpatched RetroMCP decompile flipped NaN behaviour at 106 1.2.5
+  client sites (46 classes, 56 methods; 197 sites with the server). The 1.2.5 workspaces are
+  rebuilt with the patched decompiler, and the `Mc125Smoke.java audit` count is 0
+  ([recompile defects](concepts/recompile-defects.md)), so NaN operands no longer split the twins.
+- **`TextureFlamesFX.onTick()` float reassociation, fixed:** official `nh.a()` divides by
+  `(float)var3 * 1.0600001F`. The unpatched RetroMCP 1.2.5 decompile wrote
+  `(float)var3 * 0.1F * 0.1F * 106.0F` (three left-associative `fmul`s, a 1-ULP difference that
+  could change an `(int)` pixel byte). The patched decompiler keeps the parentheses,
+  `(float)var3 * (0.1F * 0.1F * 106.0F)`, which `javac` folds to the official constant, so both
+  `TextureFlamesFX` instances (`fire-0`, `fire-1`) are in the `tfx` digests and match 4/4 like the
+  other seven animations.

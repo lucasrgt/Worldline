@@ -139,9 +139,6 @@ final class ClientstepState {
         mc.renderEngine, RenderEngine.class, "@f:net/minecraft/src/RenderEngine:textureList");
     for (int i = 0; i < tfxList.size(); i++) {
       TextureFX fx = (TextureFX) tfxList.get(i);
-      if (fx instanceof TextureFlamesFX) {
-        continue; // RetroMCP decompiles (float)n * 1.0600001F as (float)n * 0.1F * 0.1F * 106.0F.
-      }
       String label = i < TFX_NAMES.length ? TFX_NAMES[i] : "fx-" + i;
       out.line("tfx " + label + " " + ClientstepNbt.sha(fx.imageData));
     }
