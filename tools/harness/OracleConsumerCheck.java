@@ -70,8 +70,12 @@ final class OracleConsumerCheck {
     }
 
     static List<String> trackedBinaries(Path root) throws Exception {
-        Process process = new ProcessBuilder("git", "ls-files", "-z").directory(root.toFile())
-                .redirectErrorStream(true).start();
+        return trackedBinaries(new ProcessBuilder("git", "ls-files", "-z").directory(root.toFile()));
+    }
+
+    /** {@code git}: a ProcessBuilder for {@code git ls-files -z}, so a self-test can isolate its environment. */
+    static List<String> trackedBinaries(ProcessBuilder git) throws Exception {
+        Process process = git.redirectErrorStream(true).start();
         process.getOutputStream().close();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         if (process.waitFor() != 0) throw new IllegalStateException("git ls-files failed: " + output.trim());
