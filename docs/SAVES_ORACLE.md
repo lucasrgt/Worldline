@@ -464,7 +464,7 @@ start against 4 fresh JVM processes (2 mapped + 2 official) by
 | `roundtrip-diff.txt` | `save-all` | Case 2 vs Case 3 field-level diff (7 identical, 5 diff) | `607d6cc1253c663b0486b39fd9273e80211a41478fe00287cf78da25a0217192` |
 | `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (7 identical, 5 diff, incl. `SizeOnDisk 241664 -> 16384`) | `dc25208f146a5572419754962daee676dd8a98a3f396bb25120eefea24281e29` |
 | `index.txt` | all | `saves-index 1` manifest of all cases, `save-path=` tags, and SHA-256 hashes | `0f73ed1528d9daaa8575d000cb93e12298f412ad5471843829046bb51c643589` |
-| `schemas/*.schema` | all | 17 value-free `saves-schema 1` specifications (unchanged from `625b903e7`) | Verified byte-for-byte across 4 processes |
+| `schemas/*.schema` | all | 21 value-free `saves-schema 1` specifications (the creeper, sheep, spider and squid schemas come from the natural spawns of `autosave-unload-reload`) | Verified byte-for-byte across 4 processes |
 
 ## Client `options.txt` persistence
 
@@ -591,7 +591,7 @@ behaviors:
 
 Schema-2 PIN: `evidence/1.2.5/vanilla/saves/PIN`
 (`evidence.sha256=dd464ba833560f6c0c5db46f76bf312c9b52df90ba3692d77409e646c563cef7`, bound in
-`evidence/manifest.properties`, 28 `saves-schema 1` files under `schemas/`).
+`evidence/manifest.properties`, 30 `saves-schema 1` files under `schemas/`).
 
 | Evidence file | Save path | Frozen SHA-256 |
 | --- | --- | --- |
