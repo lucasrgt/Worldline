@@ -16,6 +16,40 @@ final class ClientstepInputs {
   private final ClientstepStats stats;
   private int pointerX, pointerY;
   private final ClientstepRejoin rejoin;
+  private Sink sink = STAND_IN;
+
+  /**
+   * Where keyboard and mouse events go. Headless runs queue them in the LWJGL stand-ins; the
+   * real-window driver (ClientstepWindowInput) sends them through XTest to its private display.
+   * Pointer coordinates are LWJGL window pixels (origin bottom left).
+   */
+  interface Sink {
+    void key(int key, boolean pressed);
+
+    void button(int button, boolean pressed, int x, int y);
+
+    void wheel(int amount, int x, int y);
+
+    void move(int dx, int dy);
+  }
+
+  static final Sink STAND_IN = new Sink() {
+    public void key(int key, boolean pressed) {
+      Keyboard.worldlinePush(key, pressed);
+    }
+
+    public void button(int button, boolean pressed, int x, int y) {
+      Mouse.worldlinePush(button, pressed, 0, x, y);
+    }
+
+    public void wheel(int amount, int x, int y) {
+      Mouse.worldlinePush(-1, false, amount, x, y);
+    }
+
+    public void move(int dx, int dy) {
+      Mouse.worldlineMove(dx, dy);
+    }
+  };
 
   ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin, ClientstepScript script, ClientstepStats stats) {
     this.mc = mc;
@@ -25,22 +59,26 @@ final class ClientstepInputs {
     rejoin = new ClientstepRejoin(mc, script, this);
   }
 
+  void sink(Sink value) {
+    sink = value;
+  }
+
   String apply(String[] op) {
     String echo = "i " + String.join(" ", op);
     EntityPlayerSP player = mc.thePlayer;
     World world = mc.theWorld;
     switch (op[0]) {
       case "key":
-        Keyboard.worldlinePush(key(op[1]), down(op[2]));
+        sink.key(key(op[1]), down(op[2]));
         return echo;
       case "mouse":
-        Mouse.worldlinePush(Integer.parseInt(op[1]), down(op[2]), 0, pointerX, pointerY);
+        sink.button(Integer.parseInt(op[1]), down(op[2]), pointerX, pointerY);
         return echo;
       case "wheel":
-        Mouse.worldlinePush(-1, false, Integer.parseInt(op[1]), pointerX, pointerY);
+        sink.wheel(Integer.parseInt(op[1]), pointerX, pointerY);
         return echo;
       case "turn": // mouse motion; the next poll hands it to the frame's mouse look
-        Mouse.worldlineMove(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
+        sink.move(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
         return echo;
       case "look":
         player.rotationYaw = player.prevRotationYaw = Float.parseFloat(op[1]);
@@ -56,8 +94,8 @@ final class ClientstepInputs {
         if (mc.currentScreen instanceof GuiGameOver)
           return echo + " " + button(1);
         if (mc.currentScreen != null) {
-          Keyboard.worldlinePush(1, true);
-          Keyboard.worldlinePush(1, false);
+          sink.key(1, true);
+          sink.key(1, false);
           return echo + " escape";
         }
         return echo + " -";
@@ -216,7 +254,7 @@ final class ClientstepInputs {
   /** A press of the left button at GUI point (x, y), held: the polled state stays down. */
   /** Releases the left button at the pointer. */
   void release() {
-    Mouse.worldlinePush(0, false, 0, pointerX, pointerY);
+    sink.button(0, false, pointerX, pointerY);
   }
 
   /** The rejoin click due this tick (ClientstepRejoin.step), or null. */
@@ -228,7 +266,7 @@ final class ClientstepInputs {
     GuiScreen screen = mc.currentScreen;
     pointerX = pixel(x, screen.width, mc.displayWidth);
     pointerY = pixel(screen.height - 1 - y, screen.height, mc.displayHeight);
-    Mouse.worldlinePush(0, true, 0, pointerX, pointerY);
+    sink.button(0, true, pointerX, pointerY);
     return x + "," + y;
   }
 
@@ -237,8 +275,8 @@ final class ClientstepInputs {
     GuiScreen screen = mc.currentScreen;
     pointerX = pixel(x, screen.width, mc.displayWidth);
     pointerY = pixel(screen.height - 1 - y, screen.height, mc.displayHeight);
-    Mouse.worldlinePush(button, true, 0, pointerX, pointerY);
-    Mouse.worldlinePush(button, false, 0, pointerX, pointerY);
+    sink.button(button, true, pointerX, pointerY);
+    sink.button(button, false, pointerX, pointerY);
     return x + "," + y;
   }
 

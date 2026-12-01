@@ -195,7 +195,9 @@ final class ClientstepBoundaries {
   /**
    * SoundManager that records the name of every sound the client asks to play and never opens an
    * audio device. Vanilla never loads the sound system here either (loadSoundSettings is not
-   * called), so its play methods would return before touching any state.
+   * called), so its play methods would return before touching any state. In the real-window driver
+   * ({@code window} set) every method runs the vanilla body after the same recording, and the
+   * music countdown is the vanilla one.
    */
   static final class Sound extends SoundManager {
     final Map<String, Integer> events = new LinkedHashMap<>();
@@ -203,6 +205,7 @@ final class ClientstepBoundaries {
     private boolean feel;
     private GameSettings settings;
     ClientstepPerception perception;
+    ClientstepWindowAudio window;
 
     void enableFeel(GameSettings options) {
       feel = true;
@@ -211,19 +214,24 @@ final class ClientstepBoundaries {
 
     @Override
     public void loadSoundSettings(GameSettings settings) {
+      if (window != null) super.loadSoundSettings(settings);
     }
 
     @Override
     public void onSoundOptionsChanged() {
+      if (window != null) super.onSoundOptionsChanged();
     }
 
     @Override
     public void closeMinecraft() {
+      if (window != null) super.closeMinecraft();
     }
 
     @Override
     public void playRandomMusicIfReady() {
-      if (!feel || !ClientstepFeel.tickMusic(this, settings))
+      boolean chosen = window != null ? window.music(() -> super.playRandomMusicIfReady())
+          : feel && ClientstepFeel.tickMusic(this, settings);
+      if (!chosen || !feel)
         return;
       if (perception != null)
         perception.relative("music", "music:random", settings.musicVolume, 1.0F);
@@ -233,6 +241,7 @@ final class ClientstepBoundaries {
 
     @Override
     public void func_338_a(EntityLiving listener, float partial) {
+      if (window != null) super.func_338_a(listener, partial);
     }
 
     @Override
@@ -244,6 +253,8 @@ final class ClientstepBoundaries {
         if (feel && perception == null)
           detailed.add(ClientstepFeel.soundEvent("stream:" + name, x, y, z, volume, pitch));
       }
+      if (window != null && window.sound("stream", name, volume > 0.0F))
+        super.playStreaming(name, x, y, z, volume, pitch);
     }
 
     @Override
@@ -253,6 +264,8 @@ final class ClientstepBoundaries {
         perception.positional(name, x, y, z, volume, pitch);
       else if (feel)
         detailed.add(ClientstepFeel.soundEvent(name, x, y, z, volume, pitch));
+      if (window != null && window.sound("sound", name, volume > 0.0F))
+        super.playSound(name, x, y, z, volume, pitch);
     }
 
     @Override
@@ -262,6 +275,8 @@ final class ClientstepBoundaries {
         perception.relative("ui", name, volume, pitch);
       else if (feel)
         detailed.add(ClientstepFeel.soundEvent("fx:" + name, 0F, 0F, 0F, volume, pitch));
+      if (window != null && window.sound("fx", name, true))
+        super.playSoundFX(name, volume, pitch);
     }
 
     private void count(String name) {

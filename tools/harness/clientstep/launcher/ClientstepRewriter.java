@@ -20,12 +20,16 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
  * <li>{@code INVOKESTATIC java/lang/System.currentTimeMillis()J} and {@code nanoTime()J} become
  * {@code ClientstepClock.millis()J} and {@code nanos()J}, and {@code new Date()} becomes
  * {@code new Date(ClientstepClock.millis())} (screenshot names);
+ * <li>with {@code -Dclientstep.window=1} (the real-window driver), in {@code Minecraft.run()} the
+ * first {@code Display.update()} and the {@code Thread.yield()} become
+ * {@code ClientstepWindowHooks.poll()} and {@code frameYield()}, which make those calls themselves.
  * </ul>
  * Stack shapes at every boundary outside the replaced instructions are unchanged, so existing
  * stack map frames stay valid.
  */
 final class ClientstepRewriter {
   private static final String RANDOM = "java/util/Random";
+  private static final boolean WINDOW = "1".equals(System.getProperty("clientstep.window"));
 
   private ClientstepRewriter() {
   }
@@ -36,6 +40,8 @@ final class ClientstepRewriter {
     int replaced = 0;
     for (MethodNode method : node.methods)
       replaced += rewrite(node.name, method, prefix);
+    if (WINDOW && node.name.equals("net/minecraft/client/Minecraft"))
+      replaced += windowHooks(node, prefix);
     if (replaced == 0)
       return bytes;
     ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
@@ -90,6 +96,30 @@ final class ClientstepRewriter {
       }
     }
     return replaced;
+  }
+
+  /** Minecraft.run: the first Display.update and the Thread.yield go to ClientstepWindowHooks. */
+  private static int windowHooks(ClassNode node, String prefix) {
+    int poll = 0, yield = 0;
+    for (MethodNode method : node.methods) {
+      if (!method.name.equals("run") || !method.desc.equals("()V"))
+        continue;
+      for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+        if (insn.getOpcode() != Opcodes.INVOKESTATIC)
+          continue;
+        MethodInsnNode call = (MethodInsnNode) insn;
+        boolean update = call.owner.equals("org/lwjgl/opengl/Display") && call.name.equals("update");
+        boolean yielding = call.owner.equals("java/lang/Thread") && call.name.equals("yield");
+        if (update && poll++ == 0 || yielding && yield++ == 0) {
+          call.owner = prefix + "ClientstepWindowHooks";
+          call.name = update ? "poll" : "frameYield";
+        }
+      }
+    }
+    if (poll != 2 || yield != 1)
+      throw new IllegalStateException("Minecraft.run has " + poll + " Display.update and " + yield
+          + " Thread.yield sites");
+    return 2;
   }
 
   private static boolean clock(AbstractInsnNode insn) {
