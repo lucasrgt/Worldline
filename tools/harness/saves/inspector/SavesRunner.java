@@ -136,10 +136,11 @@ public final class SavesRunner {
   }
 
   private CaseOutcome runCase(SavesGameVersion.CaseSpec spec) throws Exception {
+    int maxJobs = savesJobs();
     List<Path> runDirs = new ArrayList<Path>(4);
     for (String twin : TWINS) {
-      List<Process> batch = new ArrayList<Process>(2);
-      List<Path> batchLogs = new ArrayList<Path>(2);
+      List<Process> batch = new ArrayList<Process>(maxJobs);
+      List<Path> batchLogs = new ArrayList<Path>(maxJobs);
       for (int run = 1; run <= 2; run++) {
         String tag = spec.name() + "-" + twin + "-" + run;
         Path runDir = out.resolve("runs").resolve(tag);
@@ -155,8 +156,15 @@ public final class SavesRunner {
         runDirs.add(runDir);
         batchLogs.add(log);
         batch.add(launch(twin, spec.name(), runDir, log, Collections.<String>emptyList()));
+        if (batch.size() >= maxJobs) {
+          awaitAll(batch, batchLogs);
+          batch.clear();
+          batchLogs.clear();
+        }
       }
-      awaitAll(batch, batchLogs);
+      if (!batch.isEmpty()) {
+        awaitAll(batch, batchLogs);
+      }
     }
     List<WorldDigest.WorldSnapshot> snapshots = new ArrayList<WorldDigest.WorldSnapshot>(4);
     SchemaCollector[] perRunSchemas = new SchemaCollector[4];
@@ -230,6 +238,15 @@ public final class SavesRunner {
     builder.environment().remove("WAYLAND_DISPLAY");
     builder.environment().remove("XAUTHORITY");
     return builder.start();
+  }
+
+  private static int savesJobs() {
+    String raw = System.getenv("WORLDLINE_SAVES_JOBS");
+    if (raw == null || raw.trim().isEmpty()) {
+      return 2;
+    }
+    int parsed = Integer.parseInt(raw.trim());
+    return parsed < 1 ? 1 : (parsed > 2 ? 2 : parsed);
   }
 
   private static String javaTool(String name) {

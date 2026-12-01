@@ -32,9 +32,11 @@ final class SavesCoverage {
       "NBTTagEnd", "NBTTagFloat", "NBTTagInt", "NBTTagIntArray", "NBTTagList",
       "NBTTagLong", "NBTTagShort", "NBTTagString"));
   private static final List<String> B173_CLASSES = Collections.unmodifiableList(Arrays.asList(
-      "ChunkLoader", "CompressedStreamTools", "McRegionChunkLoader", "PlayerNBTManager",
+      "ChunkFile", "ChunkFilePattern", "ChunkFolderPattern", "ChunkLoader",
+      "CompressedStreamTools", "McRegionChunkLoader", "MinecraftException", "PlayerNBTManager",
       "RegionFile", "RegionFileCache", "RegionFileChunkBuffer", "SaveConverterMcRegion",
-      "SaveFormatOld", "SaveOldDir", "WorldInfo", "MapData", "MapStorage", "WorldSavedData",
+      "SaveFormatOld", "SaveOldDir", "WorldInfo",
+      "MapCoord", "MapData", "MapDataBase", "MapInfo", "MapStorage",
       "NBTBase", "NBTTagByte", "NBTTagByteArray", "NBTTagCompound", "NBTTagDouble",
       "NBTTagEnd", "NBTTagFloat", "NBTTagInt", "NBTTagList", "NBTTagLong",
       "NBTTagShort", "NBTTagString"));

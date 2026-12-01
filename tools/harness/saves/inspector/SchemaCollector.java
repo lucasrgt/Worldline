@@ -5,7 +5,7 @@ import java.util.TreeSet;
 
 /**
  * Collects value-free NBT schemas (key paths + exact NBT tag types only) across level.dat,
- * player.dat, chunk NBT (Level.*), data/*.dat (1.2.5), every TileEntity id, and every Entity id.
+ * player.dat, chunk NBT (Level.*), data/*.dat, every TileEntity id, and every Entity id.
  */
 final class SchemaCollector {
   private final boolean anvilMode;
@@ -28,9 +28,6 @@ final class SchemaCollector {
   }
 
   void observeData(String relPath, NbtModel.NamedTag root) {
-    if (!anvilMode) {
-      return;
-    }
     String name = relPath.substring("data/".length(), relPath.length() - ".dat".length());
     String target = name.startsWith("map_") ? "data-map" : "data-" + name;
     observeCompound(target, (NbtModel.CompoundTag) root.value(), false);

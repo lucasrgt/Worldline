@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -126,6 +127,17 @@ final class WorldDigest {
       if (record.region() != null) {
         for (RegionInspector.ChunkRecord chunk : record.region().chunks()) {
           lines.add(chunk.digestLine());
+        }
+      }
+    }
+    Path guardFile = worldDir.getParent() == null
+        ? null : worldDir.getParent().resolve("guard.txt");
+    if (guardFile != null && Files.isRegularFile(guardFile)) {
+      String rawGuard = new String(Files.readAllBytes(guardFile), StandardCharsets.UTF_8);
+      for (String entry : rawGuard.split("\n")) {
+        String trimmed = entry.trim();
+        if (!trimmed.isEmpty()) {
+          lines.add("guard " + trimmed);
         }
       }
     }
