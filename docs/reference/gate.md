@@ -36,6 +36,27 @@ from `evidence/manifest.properties`. A change under a scoped prefix such as `smo
 only scenario `<id>`; a change to any other producer replays the whole domain. A PIN commit git cannot
 resolve replays the whole domain. `WORLDLINE_QUALIFY_CHANGED_PLAN=1` prints the plan without running it.
 
+## Default gate steps
+
+The default gate runs these steps in order and stops at the first failure; `--runtime` adds the
+JAR, mapping and toolchain checks and `mapping-batches`.
+
+1. `configuration`, `oracle-consumers`, `evidence-pins`, `docs`, `responsibilities`,
+   `commit-policy`, `ratchets`: configuration, the consumer contract, PIN hashes, the docs index,
+   package owners, commit history and one-way counts.
+2. `harness-self-tests`, `cross-oracle`, `optimization`: the harness's own tests, the cross-oracle
+   checks and the optimization catalog.
+3. `behavior-contracts`, `subsystem-census`, `run-loop-census`, `server-main-census`,
+   `unreachable-ledger`: the functional census and the bytecode-verified census tables.
+4. `adapter-kinds`, `runtime-inputs`, `recompile-defects`, `collection-swaps`, `source-policy`:
+   adapter manifests, runtime input descriptors, recompile defects, collection type swaps in
+   harness code, and file budgets and source quality.
+5. `smoke-runners`, `modules`, `portable-adapters`, `foreign-ui-contract`, `release-artifacts`:
+   builds of the smoke runners, modules and adapters, the [foreign UI
+   contract](../guides/foreign-ui.md) and the TestKit release lock.
+6. `atlas-synchronization`, then the Atlas and TestKit surface check of every smoke descriptor,
+   then `tests`, the host test suite.
+
 ## Game JVM slots
 
 Every game JVM the oracles start takes a host-wide slot first, whichever agent, worktree or oracle
