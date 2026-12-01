@@ -408,141 +408,173 @@ files via `jacococli merge`, stages all 42 rewritten/unloaded worldgen `.class` 
 XML, HTML, `worldgen-coverage.tsv`, and `worldgen-missed-lines.txt` under
 `.worldline/terrain/coverage/`.
 
-### Measured per-class line and branch coverage — BEFORE vs AFTER (all 42 Beta 1.7.3 worldgen classes)
+### Measured per-class line and branch coverage — Standalone vs Union (all 42 Beta 1.7.3 worldgen classes)
 
-Provably dead branches (`Dead B`) are mechanically verified from official `minecraft-b1.7.3-server.jar`
-bytecode in `tools/harness/subsystems/unreachable.tsv` (0 conflicts against JaCoCo coverage).
-Reachable denominators equal `Raw B total - Dead B`.
+Provably dead branches (`Dead B`) are mechanically verified directly from official
+`minecraft-b1.7.3-server.jar` bytecode in `tools/harness/subsystems/unreachable.tsv` (0 conflicts
+against standalone terrain, server-simulation lockstep, and union JaCoCo coverage). Reachable
+denominators equal `Raw B total - Dead B`.
 
-| Class | Lines (After) | Raw B (Before) | Raw B (After) | Dead B (B -> A) | Reachable B (Before) | Reachable B (After) | Rem |
+- **Standalone Terrain (`61` traces / `55` runs):** `1,400 / 1,432` (**`97.8%`** reachable; raw
+  `1,400 / 1,470` = `95.2%` vanilla-41, `1,400 / 1,614` = `86.7%` all-42; `1,995 / 2,046` = `97.5%`
+  vanilla-41 lines).
+- **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, `61` terrain + `26` lockstep
+  traces):** `1,406 / 1,432` (**`98.2%`** reachable; raw `1,406 / 1,470` = `95.6%` vanilla-41,
+  `1,406 / 1,614` = `87.1%` all-42; `2,003 / 2,046` = `97.9%` vanilla-41 lines). Mapped-twin
+  lockstep coverage across all 42 worldgen classes (`1,386 / 1,614` branches) matches committed
+  official-JAR `tools/harness/lockstep/evidence/coverage.tsv` on 42 / 42 classes (both branches and
+  methods), and probe arrays merge 1:1 across all 41 loaded classes (`0` length mismatches).
+
+| Class | Lines (T -> U) | Raw B (Terrain) | Raw B (Union) | Dead B | Reach B (Terrain) | Reach B (Union) | Rem (U) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `ChunkProviderGenerate` | 383 / 389 (98.5%) | 200 / 202 (99.0%) | 200 / 202 (99.0%) | 0 -> 1 | 200 / 202 (99.0%) | 200 / 201 (99.5%) | 1 |
-| `ChunkProviderHell` | 215 / 226 (95.1%) | 99 / 106 (93.4%) | 99 / 106 (93.4%) | 2 -> 7 | 99 / 104 (95.2%) | 99 / 99 (100.0%) | 0 |
-| `ChunkProviderSky` | 0 / 329 (0.0%) | 0 / 144 (0.0%) | 0 / 144 (0.0%) | 144 -> 144 | n/a | n/a | 0 |
-| `WorldGenerator` | 2 / 2 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 -> 0 | n/a | n/a | 0 |
-| `WorldGenBigTree` | 203 / 217 (93.5%) | 82 / 92 (89.1%) | 83 / 92 (90.2%) | 1 -> 2 | 82 / 91 (90.1%) | 83 / 90 (92.2%) | 7 |
-| `WorldGenCactus` | 11 / 11 (100.0%) | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 0 -> 0 | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 0 |
-| `WorldGenClay` | 37 / 37 (100.0%) | 14 / 14 (100.0%) | 14 / 14 (100.0%) | 0 -> 0 | 14 / 14 (100.0%) | 14 / 14 (100.0%) | 0 |
-| `WorldGenDeadBush` | 15 / 15 (100.0%) | 10 / 12 (83.3%) | 11 / 12 (91.7%) | 0 -> 0 | 10 / 12 (83.3%) | 11 / 12 (91.7%) | 1 |
-| `WorldGenDungeons` | 61 / 61 (100.0%) | 113 / 116 (97.4%) | 113 / 116 (97.4%) | 0 -> 2 | 113 / 116 (97.4%) | 113 / 114 (99.1%) | 1 |
-| `WorldGenFire` | 8 / 8 (100.0%) | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 -> 0 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 |
-| `WorldGenFlowers` | 10 / 10 (100.0%) | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 -> 0 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 |
-| `WorldGenForest` | 38 / 38 (100.0%) | 52 / 56 (92.9%) | 52 / 56 (92.9%) | 0 -> 1 | 52 / 56 (92.9%) | 52 / 55 (94.5%) | 3 |
-| `WorldGenGlowStone1` | 31 / 31 (100.0%) | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 -> 0 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 |
-| `WorldGenGlowStone2` | 31 / 31 (100.0%) | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 -> 0 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 |
-| `WorldGenHellLava` | 35 / 35 (100.0%) | 30 / 30 (100.0%) | 30 / 30 (100.0%) | 0 -> 0 | 30 / 30 (100.0%) | 30 / 30 (100.0%) | 0 |
-| `WorldGenLakes` | 52 / 52 (100.0%) | 122 / 122 (100.0%) | 122 / 122 (100.0%) | 0 -> 0 | 122 / 122 (100.0%) | 122 / 122 (100.0%) | 0 |
-| `WorldGenLiquids` | 33 / 33 (100.0%) | 28 / 28 (100.0%) | 28 / 28 (100.0%) | 0 -> 0 | 28 / 28 (100.0%) | 28 / 28 (100.0%) | 0 |
-| `WorldGenMinable` | 35 / 35 (100.0%) | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 -> 0 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 |
-| `WorldGenPumpkin` | 8 / 8 (100.0%) | 7 / 8 (87.5%) | 7 / 8 (87.5%) | 0 -> 0 | 7 / 8 (87.5%) | 7 / 8 (87.5%) | 1 |
-| `WorldGenReed` | 11 / 11 (100.0%) | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 -> 0 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 |
-| `WorldGenTaiga1` | 43 / 43 (100.0%) | 54 / 60 (90.0%) | 56 / 60 (93.3%) | 0 -> 1 | 54 / 60 (90.0%) | 56 / 59 (94.9%) | 3 |
-| `WorldGenTaiga2` | 50 / 50 (100.0%) | 52 / 58 (89.7%) | 54 / 58 (93.1%) | 0 -> 1 | 52 / 58 (89.7%) | 54 / 57 (94.7%) | 3 |
-| `WorldGenTallGrass` | 16 / 16 (100.0%) | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 0 -> 0 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 1 |
-| `WorldGenTrees` | 38 / 38 (100.0%) | 52 / 56 (92.9%) | 52 / 56 (92.9%) | 0 -> 1 | 52 / 56 (92.9%) | 52 / 55 (94.5%) | 3 |
-| `MapGenBase` | 12 / 13 (92.3%) | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 -> 0 | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 |
-| `MapGenCaves` | 114 / 114 (100.0%) | 107 / 110 (97.3%) | 107 / 110 (97.3%) | 0 -> 2 | 107 / 110 (97.3%) | 107 / 108 (99.1%) | 1 |
-| `MapGenCavesHell` | 106 / 106 (100.0%) | 95 / 100 (95.0%) | 95 / 100 (95.0%) | 0 -> 2 | 95 / 100 (95.0%) | 95 / 98 (96.9%) | 3 |
-| `NoiseGenerator` | 1 / 1 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 -> 0 | n/a | n/a | 0 |
-| `NoiseGenerator2` | 63 / 65 (96.9%) | 18 / 18 (100.0%) | 18 / 18 (100.0%) | 0 -> 0 | 18 / 18 (100.0%) | 18 / 18 (100.0%) | 0 |
-| `NoiseGeneratorOctaves` | 22 / 22 (100.0%) | 10 / 10 (100.0%) | 10 / 10 (100.0%) | 0 -> 0 | 10 / 10 (100.0%) | 10 / 10 (100.0%) | 0 |
-| `NoiseGeneratorOctaves2` | 20 / 20 (100.0%) | 9 / 10 (90.0%) | 9 / 10 (90.0%) | 0 -> 0 | 9 / 10 (90.0%) | 9 / 10 (90.0%) | 1 |
-| `NoiseGeneratorPerlin` | 140 / 143 (97.9%) | 57 / 58 (98.3%) | 57 / 58 (98.3%) | 0 -> 0 | 57 / 58 (98.3%) | 57 / 58 (98.3%) | 1 |
-| `WorldChunkManager` | 55 / 58 (94.8%) | 24 / 28 (85.7%) | 24 / 28 (85.7%) | 0 -> 2 | 24 / 28 (85.7%) | 24 / 26 (92.3%) | 2 |
-| `WorldChunkManagerHell` | 14 / 22 (63.6%) | 4 / 12 (33.3%) | 4 / 12 (33.3%) | 0 -> 0 | 4 / 12 (33.3%) | 4 / 12 (33.3%) | 8 |
-| `BiomeGenBase` | 57 / 60 (95.0%) | 28 / 36 (77.8%) | 28 / 36 (77.8%) | 0 -> 0 | 28 / 36 (77.8%) | 28 / 36 (77.8%) | 8 |
-| `BiomeGenDesert` | 1 / 1 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 -> 0 | n/a | n/a | 0 |
-| `BiomeGenForest` | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 -> 0 | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 |
-| `BiomeGenHell` | 7 / 7 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 -> 0 | n/a | n/a | 0 |
-| `BiomeGenRainforest` | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 -> 0 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 |
-| `BiomeGenSky` | 6 / 6 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 -> 0 | n/a | n/a | 0 |
-| `BiomeGenSwamp` | 1 / 1 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 -> 0 | n/a | n/a | 0 |
-| `BiomeGenTaiga` | 4 / 4 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 -> 0 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 |
-| **TOTAL (vanilla 41)** | **1,995 / 2,046 (97.5%)** | **1,394 / 1,470 (94.8%)** | **1,400 / 1,470 (95.2%)** | **3 -> 22** | **1,394 / 1,467 (95.0%)** | **1,400 / 1,448 (96.7%)** | **48** |
-| **TOTAL (all 42)** | **1,995 / 2,375 (84.0%)** | **1,394 / 1,614 (86.4%)** | **1,400 / 1,614 (86.7%)** | **147 -> 166** | **1,394 / 1,467 (95.0%)** | **1,400 / 1,448 (96.7%)** | **48** |
+| `ChunkProviderGenerate` | 383 -> 384 / 389 | 200 / 202 (99.0%) | 200 / 202 (99.0%) | 1 | 200 / 201 (99.5%) | 200 / 201 (99.5%) | 1 |
+| `ChunkProviderHell` | 215 -> 216 / 226 | 99 / 106 (93.4%) | 99 / 106 (93.4%) | 7 | 99 / 99 (100.0%) | 99 / 99 (100.0%) | 0 |
+| `ChunkProviderSky` | 0 / 329 | 0 / 144 (0.0%) | 0 / 144 (0.0%) | 144 | n/a | n/a | 0 |
+| `WorldGenerator` | 2 / 2 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
+| `WorldGenBigTree` | 203 / 217 | 83 / 92 (90.2%) | 83 / 92 (90.2%) | 8 | 83 / 84 (98.8%) | 83 / 84 (98.8%) | 1 |
+| `WorldGenCactus` | 11 / 11 | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 0 | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 0 |
+| `WorldGenClay` | 37 / 37 | 14 / 14 (100.0%) | 14 / 14 (100.0%) | 0 | 14 / 14 (100.0%) | 14 / 14 (100.0%) | 0 |
+| `WorldGenDeadBush` | 15 / 15 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 0 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 1 |
+| `WorldGenDungeons` | 61 / 61 | 113 / 116 (97.4%) | 113 / 116 (97.4%) | 2 | 113 / 114 (99.1%) | 113 / 114 (99.1%) | 1 |
+| `WorldGenFire` | 8 / 8 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 |
+| `WorldGenFlowers` | 10 / 10 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 |
+| `WorldGenForest` | 38 / 38 | 52 / 56 (92.9%) | 52 / 56 (92.9%) | 1 | 52 / 55 (94.5%) | 52 / 55 (94.5%) | 3 |
+| `WorldGenGlowStone1` | 31 / 31 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 |
+| `WorldGenGlowStone2` | 31 / 31 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 |
+| `WorldGenHellLava` | 35 / 35 | 30 / 30 (100.0%) | 30 / 30 (100.0%) | 0 | 30 / 30 (100.0%) | 30 / 30 (100.0%) | 0 |
+| `WorldGenLakes` | 52 / 52 | 122 / 122 (100.0%) | 122 / 122 (100.0%) | 0 | 122 / 122 (100.0%) | 122 / 122 (100.0%) | 0 |
+| `WorldGenLiquids` | 33 / 33 | 28 / 28 (100.0%) | 28 / 28 (100.0%) | 0 | 28 / 28 (100.0%) | 28 / 28 (100.0%) | 0 |
+| `WorldGenMinable` | 35 / 35 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 |
+| `WorldGenPumpkin` | 8 / 8 | 7 / 8 (87.5%) | 7 / 8 (87.5%) | 1 | 7 / 7 (100.0%) | 7 / 7 (100.0%) | 0 |
+| `WorldGenReed` | 11 / 11 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 |
+| `WorldGenTaiga1` | 43 / 43 | 56 / 60 (93.3%) | 56 / 60 (93.3%) | 1 | 56 / 59 (94.9%) | 56 / 59 (94.9%) | 3 |
+| `WorldGenTaiga2` | 50 / 50 | 54 / 58 (93.1%) | 54 / 58 (93.1%) | 1 | 54 / 57 (94.7%) | 54 / 57 (94.7%) | 3 |
+| `WorldGenTallGrass` | 16 / 16 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 0 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 1 |
+| `WorldGenTrees` | 38 / 38 | 52 / 56 (92.9%) | 52 / 56 (92.9%) | 1 | 52 / 55 (94.5%) | 52 / 55 (94.5%) | 3 |
+| `MapGenBase` | 12 / 13 | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 |
+| `MapGenCaves` | 114 / 114 | 107 / 110 (97.3%) | 107 / 110 (97.3%) | 3 | 107 / 107 (100.0%) | 107 / 107 (100.0%) | 0 |
+| `MapGenCavesHell` | 106 / 106 | 95 / 100 (95.0%) | 95 / 100 (95.0%) | 5 | 95 / 95 (100.0%) | 95 / 95 (100.0%) | 0 |
+| `NoiseGenerator` | 1 / 1 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
+| `NoiseGenerator2` | 63 / 65 | 18 / 18 (100.0%) | 18 / 18 (100.0%) | 0 | 18 / 18 (100.0%) | 18 / 18 (100.0%) | 0 |
+| `NoiseGeneratorOctaves` | 22 / 22 | 10 / 10 (100.0%) | 10 / 10 (100.0%) | 0 | 10 / 10 (100.0%) | 10 / 10 (100.0%) | 0 |
+| `NoiseGeneratorOctaves2` | 20 / 20 | 9 / 10 (90.0%) | 9 / 10 (90.0%) | 0 | 9 / 10 (90.0%) | 9 / 10 (90.0%) | 1 |
+| `NoiseGeneratorPerlin` | 140 / 143 | 57 / 58 (98.3%) | 57 / 58 (98.3%) | 1 | 57 / 57 (100.0%) | 57 / 57 (100.0%) | 0 |
+| `WorldChunkManager` | 55 -> 56 / 58 | 24 / 28 (85.7%) | 24 / 28 (85.7%) | 4 | 24 / 24 (100.0%) | 24 / 24 (100.0%) | 0 |
+| `WorldChunkManagerHell` | 14 -> 16 / 22 | 4 / 12 (33.3%) | 4 / 12 (33.3%) | 2 | 4 / 10 (40.0%) | 4 / 10 (40.0%) | 6 |
+| `BiomeGenBase` | 57 -> 60 / 60 | 28 / 36 (77.8%) | 34 / 36 (94.4%) | 0 | 28 / 36 (77.8%) | 34 / 36 (94.4%) | 2 |
+| `BiomeGenDesert` | 1 / 1 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
+| `BiomeGenForest` | 4 / 4 | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 |
+| `BiomeGenHell` | 7 / 7 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
+| `BiomeGenRainforest` | 2 / 2 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 |
+| `BiomeGenSky` | 6 / 6 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
+| `BiomeGenSwamp` | 1 / 1 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
+| `BiomeGenTaiga` | 4 / 4 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 |
+| **TOTAL (vanilla 41)** | **1,995 -> 2,003 / 2,046 (97.9%)** | **1,400 / 1,470 (95.2%)** | **1,406 / 1,470 (95.6%)** | **38** | **1,400 / 1,432 (97.8%)** | **1,406 / 1,432 (98.2%)** | **26** |
+| **TOTAL (all 42)** | **1,995 -> 2,003 / 2,375 (84.3%)** | **1,400 / 1,614 (86.7%)** | **1,406 / 1,614 (87.1%)** | **182** | **1,400 / 1,432 (97.8%)** | **1,406 / 1,432 (98.2%)** | **26** |
 
-### Concrete explanation of every remaining uncovered line and branch
+### Exhaustive reachability audit of all 214 raw missed branches (standalone & union)
 
-Of the `214` raw missed branches across all 42 classes, **`166`** are mechanically proved
-unreachable from official bytecode in `tools/harness/subsystems/unreachable.tsv`, leaving **`48`**
-uncovered branches in the reachable denominator (`1,400 / 1,448` = **`96.7%`**):
+Every single one of the `214` raw missed branches across all 42 Beta 1.7.3 worldgen classes in the
+standalone terrain suite (`1,400 / 1,614`) is classified below with zero hand-asserted exemptions:
 
-- **`ChunkProviderSky` (329 missed lines, 144 missed branches — all 144 in `unreachable.tsv`):**
-  Unused Sky dimension (`dim = 1`). `MinecraftServer.initWorld` only creates Overworld (`0`) and
-  Nether (`-1`). (`BiomeGenSky` is 6/6 lines covered only because `BiomeGenBase.<clinit>` constructs
-  `field_28054_m`.)
-- **`ChunkProviderGenerate` (6 missed lines, 2 raw missed branches — 1 in `unreachable.tsv`, 1 remaining):**
-  - Lines `190`, `307`, `606`, `610`, `614`: `IChunkProvider` interface stubs never invoked by
-    `ChunkProviderServer` at 0 ticks.
-  - Line `249-250` (`if (var29 < -1.0D) var29 = -1.0D`): proved dead in `unreachable.tsv`
-    (`double-bound:nonneg-affine>=-1.0`).
-  - Line `596` (`11/12` branches, 1 remaining): `var22 > 0` in snow placement is always true because
-    bedrock at `y = 0` keeps `getTopSolidOrLiquidBlock >= 1`.
-- **`ChunkProviderHell` (11 missed lines, 7 raw missed branches — all 7 in `unreachable.tsv`, 0 remaining -> 100.0% reachable):**
-  - Lines `177`, `299`, `362`, `366`, `370`: unused `IChunkProvider` stubs at 0 ticks.
-  - Lines `276-286` (5 branches: guard `if ((double)var23 < var19)` with `var19 = 0.0D` and
-    `var23 in 0..16`, plus 4 nested branches): proved dead in `unreachable.tsv`
-    (`int-range:slot23>=0:vs:0.0`).
-  - Lines `344`, `351` (2 branches: `if (hellRNG.nextInt(1) == 0)`): proved dead in `unreachable.tsv`
-    (`const-nextint1`).
-- **`WorldGenBigTree` (14 missed lines, 9 raw missed branches — 2 in `unreachable.tsv`, 7 remaining):**
-  - Line `266-267` (`var3[var5] == 0` in `func_427_a`) is **now covered** by `bigtree-zero-branch`
-    (`202 -> 203` lines, `82 -> 83` branches).
-  - Line `224-234` (`field_749_l == 2`, unused 2x2 trunk prototype) and line `319` (`var1 <= 0.5D`
-    in `func_420_a`, always called with `arg0 = 1.0D`): proved dead in `unreachable.tsv`
-    (`const-field-init` and `const-call-arg`).
-  - Remaining 7 branches outside `unreachable.tsv`: lines `24` (`height >= field_756_e`), `29`
-    (`var1 < 1`), `138` (`Math.abs(e/2 - var1) >= e/2`), `150` (2 branches, `-1.0F` guard in
-    `func_429_b`), `334` (`field_756_e != 0` on fresh instance), and `308` (`var4 >= 6` truncation
-    in `func_422_e` — reachable via player-grown saplings under ceilings; natural worldgen observed
-    floating `tallGrass` via `WorldGenLakes` at `var4 == 2`, never `>= 6`).
-- **`WorldGenTrees` / `WorldGenForest` / `WorldGenTaiga1` / `WorldGenTaiga2` (all 4 at 100.0% lines; 1 dead + 3 remaining branches each):**
-  - `WorldGenTaiga1` (`43/43` lines, `56/60` raw, `56/59` reachable) and `WorldGenTaiga2` (`50/50`
-    lines, `54/58` raw, `54/57` reachable) now cover both the exact `y + height + 1 == 128` ceiling
-    boundary (`L28/L34`, `L27/L33`) and exposed `dirt` placement (`L44`, `L43`) via
-    `taiga1-ceiling-dirt`, `taiga2-dirt-surface`, and `taiga2-ceiling`.
-  - In all 4 classes, the inner-loop `y >= 0` check (`L26`/`L28`/`L27`) is proved dead in
-    `unreachable.tsv` (`int-range:slotin[1,128]`), leaving 3 world-state-dependent branches per class
-    (`var4 < 1` above bedrock, `var4 < 128 - var6 - 1` after the loop rejected `y == 128`, and
-    `var10 != 0 && var10 != leaves` on already-verified trunk cells).
-- **`WorldGenDungeons` (0 missed lines, 3 raw missed branches — 2 in `unreachable.tsv`, 1 remaining):**
-  - Line `38` (`var11 != var4 + var6 + 1`, outside `[var4-1..var4+3]`) and line `114` (default `""`
-    after exhaustive `nextInt(4)` cases `0..3`): proved dead in `unreachable.tsv` (`int-range` and
-    `const-nextint-range`).
-  - Line `40` (`var11 < 0`, 1 remaining): requires non-solid floor check at `var4 - 1 = -1` to pass,
-    which world state rejects.
-- **`WorldGenPumpkin` (0 missed lines, 1 remaining branch):** Line `11` (`canPlaceBlockAt` false)
-  depends on `BlockPumpkin.canPlaceBlockAt` semantics already satisfied by `isAirBlock` + `grass`.
-- **`WorldGenTallGrass` / `WorldGenDeadBush` (0 missed lines, 1 remaining branch each):**
-  - `WorldGenDeadBush` line `17` (`var11 == leaves`) is **now covered** by
-    `desert-overhang-deadbush` (`10/12 -> 11/12`).
-  - The remaining 1 branch in each class is the `var4 <= 0` downward-scan guard, never reached
-    because `y = 0` is bedrock.
-- **`MapGenBase` / `MapGenCaves` / `MapGenCavesHell`:**
-  - `MapGenBase` line `25` is an empty base method always overridden by `MapGenCaves` /
-    `MapGenCavesHell` (marked `overridden-away` in `unreachable.tsv`).
-  - Line `103` (`var42 >= 0 && var42 < 128` after clamping to `[1..120]`) in both `MapGenCaves` and
-    `MapGenCavesHell` (2 branches each): proved dead in `unreachable.tsv`
-    (`int-range:slot42in[0,121]`).
-  - Remaining world-state branches outside `unreachable.tsv`: `MapGenCaves` line `104`
-    (`waterMoving`, 1), `MapGenCavesHell` line `104` (`lavaMoving`, 1) and line `128` (`dirt` /
-    `grass` in Nether terrain, 2).
-- **`NoiseGenerator2` / `NoiseGeneratorPerlin` / `NoiseGeneratorOctaves2`:**
-  - `NoiseGenerator2` lines `15-16` and `NoiseGeneratorPerlin` lines `12-13`: unused no-arg
-    constructors (marked `rta-zero-callers` in `unreachable.tsv`).
-  - `NoiseGeneratorPerlin` line `50` (`var11 < (double)var15`, 1 remaining): worldgen calls
-    `generateNoise` only from `func_642_a` with `var5 = 0.0D` and `zCoord >= 0.0D`.
-  - `NoiseGeneratorOctaves2` line `26` (`3/4` branches, 1 remaining): callers allocate `16 x 16`
-    (`256`) before any `1 x 1` call, never passing an undersized non-null array.
-- **`WorldChunkManager` / `WorldChunkManagerHell` / `BiomeGenBase`:**
-  - `WorldChunkManager` lines `56` and `96` (`if (var15 > 1.0D)`, 2 branches): proved dead in
-    `unreachable.tsv` (`double-bound:square-upper<=1.0`). Line `24` (`func_4066_a`) is tick-only
-    (`SpawnerAnimals`); lines `37`/`69` (2 remaining branches) never receive an undersized non-null
-    buffer.
-  - `WorldChunkManagerHell` (8 remaining branches) and `BiomeGenBase` (8 remaining branches):
-    tick-only methods (`SpawnerAnimals` `getSpawnableList`, `canSpawnLightningBolt`) or unused in
-    Nether worldgen (`ChunkProviderHell` never queries `WorldChunkManagerHell`; only trace biome
-    hashing calls `loadBlockGeneratorData(null, ...)`).
+1. **`182` mechanically proved dead in `tools/harness/subsystems/unreachable.tsv` (bytecode-verified across all 4 official JARs):**
+   - `166` prior proofs (`ChunkProviderSky` 144, `ChunkProviderHell` 7, `MapGenCaves` 2,
+     `MapGenCavesHell` 2, `WorldChunkManager` 2, `WorldGenBigTree` 2, `WorldGenDungeons` 2,
+     `ChunkProviderGenerate` 1, `WorldGenTrees`/`WorldGenForest`/`WorldGenTaiga1`/`WorldGenTaiga2`
+     1 each).
+   - `+12` newly proved pure-bytecode dead branches:
+     - `NoiseGeneratorPerlin#generateNoise` L50 (`ab#a@70`): `double-bound:nonneg-floor:arg2=0.0`
+       (sole caller `func_642_a` passes `z = 0.0D` and `zCoord = rand.nextDouble() * 256.0D >= 0.0`).
+     - `WorldGenBigTree` (6 branches): `func_424_a` L24 (`fn#a@23`, `frac-mul<0.618`) and L29
+       (`fn#a@64`, `pow2-add>=1`); `func_431_a` L138 (`fn#a(I)F@56`, `call-arg-range` in
+       `(0, field_756_e)`); `func_429_b` L150 (`fn#b(I)F@1,@9`, 2 branches, `call-arg-range` in
+       `[0, field_747_n)`); `generate` L334 (`fn#a@47`, `fresh-single-use-zero` — every b1.7.3
+       server allocation is a fresh non-escaping `new WorldGenBigTree()` invoked at most once).
+     - `WorldGenPumpkin#generate` L11 (`op#a@108`): `implied-can-place` (preceding `isAirBlock` +
+       `grass` below implies `BlockPumpkin.canPlaceBlockAt == true`).
+     - `MapGenCaves` L104 (`lt#a@819`, `byte-array-value-set:absent=8` — `waterMoving` never
+       written to the fresh `byte[32768]` chunk buffer) and `MapGenCavesHell` L104/L128
+       (`jo#a@819,@1072,@1083`, `absent=10,3,2` — `lavaMoving`/`dirt`/`grass` never written by
+       `ChunkProviderHell`).
+   - `+4` newly proved constant-size buffer checks (`const-size-buffer` whole-JAR call-graph proof):
+     - `WorldChunkManager#getTemperatures` L37 (`ph#a@11`) and `loadBlockGeneratorData` L69
+       (`ph#a@11`), plus the matching `WorldChunkManagerHell` overrides (`et#a@11` at L30 and L39).
+     - **`NoiseGeneratorOctaves2` L26 (`mq#a@27`) is honestly excluded from `unreachable.tsv`:**
+       `WorldChunkManager` shares its `temperature`, `humidity`, and `field_4257_c` arrays between
+       `1 x 1` lookups (`getBiomeGenAt`) and `16 x 16` chunk generation (`provideChunk`), so a
+       reloaded save that queries `getBiomeGenAt` before generating a new chunk genuinely passes an
+       undersized non-null array (`length == 1 < 256`).
+   - This brings standalone `MapGenCaves`, `MapGenCavesHell`, `NoiseGeneratorPerlin`,
+     `WorldChunkManager`, `WorldGenPumpkin`, and `ChunkProviderHell` to **100.0% reachable** and
+     standalone worldgen to **`1,400 / 1,432` (`97.8%`)**.
+
+2. **`14` tick-only / gameplay-only / Nether-unused branches (of the original 16, after 2 `WorldChunkManagerHell` buffer checks proved dead) — `6` closed in the union, `8` remaining:**
+   - **Closed in `Terrain ∪ Server-Simulation Lockstep` (`+6` branches, `+8` lines -> `1,406 / 1,432` = `98.2%`):**
+     - `BiomeGenBase` L98 (`getSpawnableList`, `0/6 -> 5/6`, **+5 branches**): `SpawnerAnimals`
+       exercises all 3 `EnumCreatureType` values (`monster`, `creature`, `waterCreature`).
+     - `BiomeGenBase` L106 (`canSpawnLightningBolt`, `0/2 -> 1/2`, **+1 branch**):
+       `mp-thunder-lightning.script` exercises `!enableSnow -> return enableRain`.
+     - Newly covered lines (`+8`): `BiomeGenBase` L98/L102/L106 (`60/60`), `WorldChunkManager` L24
+       (`func_4066_a`), `WorldChunkManagerHell` L17/L21 (`func_4066_a`, `getBiomeGenAt`),
+       `ChunkProviderGenerate` L610 (`canSave`), and `ChunkProviderHell` L366 (`canSave`).
+   - **Remaining `8` unhit in the frozen union:**
+     - `BiomeGenBase` (`2`): L98 `var1 == null` fallback (never passed by `EnumCreatureType.values()`
+       loop) and L106 `enableSnow == true` (thunderstorm in `Taiga`/`Tundra`).
+     - `WorldChunkManagerHell` (`6`): L30 `getTemperatures` (`3` live branches, never called in
+       Nether), L39 `loadBlockGeneratorData` `var1 != null` (`2` live branches, only
+       `TerrainDriver` calls it with `var1 == null`), and L43 `temperature.length < w * h` (`1`
+       branch, only `16 x 16` calls occur).
+
+3. **`1` player/sapling ceiling-truncation branch — `WorldGenBigTree#func_422_e` L308 (`var4 >= 6`) — dry-run proved, parked unfrozen:**
+   - In 0-tick natural worldgen, hitting `var4 >= 6` requires a `lightOpacity == 0` non-air
+     non-leaves block floating `6..15` blocks above grass below `heightMap`; probing `80,218,335`
+     RNG-screened chunks + `131,792` Far Lands `provideChunk`s + `66,095` populated chunks observed
+     `0` natural hits.
+   - In server simulation, planting an oak sapling on dirt under a ceiling at 6-block clearance
+     deterministically hits L308 (`var4 = 6 >= 6`, `this.field_756_e = var4; return true`).
+   - Verified dry-run script parked unfrozen at
+     `local/reports/worldgen-b173-36b/bigtree-ceiling-draft.script` (49 oak saplings at `y = 101`
+     on dirt at `y = 100` under stone ceilings at `y = 107`, bonemeal `351:15` on tick 2, 10 ticks):
+     - **4 / 4 sequential twin match** (2 mapped + 2 official, `WORLDLINE_LOCKSTEP_PROCESSES=1`):
+       `bd7226a4219b226e4c5ba15468cc5039c15a1986cde56d5b992bcf11c6eeae06`.
+     - **Official-JAR JaCoCo 0.8.12 proof:** `fn#e()Z` (`WorldGenBigTree#func_422_e`) = **`99 / 99`
+       instructions, `8 / 8` branches (100.0%)**, closing `WorldGenBigTree` to **`84 / 84` (100.0%
+       reachable)** and lifting the union to **`1,407 / 1,432` (`98.3%`)** once frozen.
+
+4. **`6` branches behind the `±32M` vanilla lighting deadlock — Native Fidelity Fact (NOT in `unreachable.tsv`):**
+   - `WorldGenTrees` L9 (`var4 < 1`), `WorldGenForest` L9 (`var4 < 1`), `WorldGenTaiga1` L12
+     (`var4 < 1`), `WorldGenTaiga2` L12 (`var4 < 1`), `WorldGenTallGrass` L19 (`var4 <= 0`), and
+     `WorldGenDeadBush` L17 (`var4 <= 0`).
+   - Inside `[-32,000,000 .. +32,000,000)`, `y = 0` is unconditionally solid bedrock (`id = 7`), so
+     `getHeightValue >= 1` and downward scans short-circuit before `y <= 0`. Past `±32,000,000`,
+     `World.getBlockId` returns `0` (`heightMap == 0`), which would enter these branches, **but
+     vanilla Beta 1.7.3 deadlocks infinitely in `World.func_6156_d()` /
+     `MetadataChunkBlock.func_4107_a()`** as a period-1 fixed-point loop:
+     - Measured at `cx = 2,000,000`: lighting queue size stays constant at **`q = 871`** across
+       `26,469` consecutive `func_6156_d()` calls.
+     - Measured at `cx = 2,000,008`: lighting queue size stays constant at **`q = 309`** across
+       `30,000` consecutive `func_6156_d()` calls (`15,000,000` queue pops).
+   - Recorded as a native Beta 1.7.3 fidelity fact rather than dead code (left out of
+     `unreachable.tsv`).
+
+5. **`10` multi-loop / world-state invariants — Honest Gaps (NOT in `unreachable.tsv`):**
+   - **8 tree-generator two-loop invariants:** `var4 < 128 - var6 - 1` after Loop 1 already
+     rejected `var4 + 1 + var6 >= 128` (`WorldGenTrees` L42, `WorldGenForest` L42, `WorldGenTaiga1`
+     L44, `WorldGenTaiga2` L43) and `trunk != 0 && trunk != leaves` on trunk cells already verified
+     by Loop 1 (`WorldGenTrees` L64, `WorldGenForest` L64, `WorldGenTaiga1` L69, `WorldGenTaiga2`
+     L81).
+   - **`ChunkProviderGenerate` L596 (`1`):** `var22 > 0` in snow placement (`getTopSolidOrLiquidBlock`
+     returns `>= 1` above `y = 0` bedrock inside `[-32M..32M)`).
+   - **`WorldGenDungeons` L40 (`1`):** `var11 < 0` in wall check (precondition L19–L21 requires a
+     solid floor at `var4 - 1`, rejecting `var4 <= 0` before L40).
+   - **Search budget tried (`0` hits):** `80,218,335` RNG-screened chunks + `131,792` `provideChunk`
+     evaluations (including Far Lands bands) + `66,095` full-populated chunks across `>2,000` seeds
+     (`1,611s` total single-JVM search).
+
+6. **`1` shared-buffer resize branch (`NoiseGeneratorOctaves2` L26):** honestly left reachable (see
+   item 1 above). Together with items 2–5 (`8 + 1 + 6 + 10 + 1 = 26`), all `26` remaining reachable
+   branches in the frozen union (`1,406 / 1,432`) and all `32` in standalone terrain
+   (`1,400 / 1,432`) are completely accounted for.
 
 ## Fidelity to a real server
 
