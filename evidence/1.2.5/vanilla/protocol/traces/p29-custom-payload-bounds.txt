@@ -1,0 +1,5 @@
+scenario=p29-custom-payload-bounds
+case_a=chan_len_17 rejected=StringTooLong(17>16) eof=true
+case_b=chan_len_-1 rejected=NegativeStringLen eof=true
+case_c=len_32767_quirk not_consumed=true next_byte=0xBB rejected=BadPacketId(187)
+server_survived=true fence=SERVER_HEALTHY

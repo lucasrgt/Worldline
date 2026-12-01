@@ -1,0 +1,18 @@
+schema=2
+game=1.2.5
+variant=vanilla
+domain=protocol
+official.server.sha256=19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
+official.client.sha256=c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1
+mapped.twin=none
+jdk=temurin-21.0.13+9
+# Every 1.2.5 server JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins
+# treeify under Java 8+ HashMap and order equal hashes by identity hash.
+jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
+evidence.sha256=7ebe3b672b6b526d454af612acc82ee33a26ea950296e6ec00f71d510810a98f
+inputs=13 mod-scoped Protocol 29 scenarios (evidence/1.2.5/vanilla/protocol/suite.tsv, 2 sequential untouched official-JAR runs each)
+twins=official
+divergence=0
+coverage.replayable=13/13
+coverage.floor.replayable=100
+qualified.commit=7a729ba64

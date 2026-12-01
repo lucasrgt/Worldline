@@ -1,0 +1,8 @@
+scenario=p29-window-chest-click-nbt
+creative_0x67=win:0 slot:38 item:276:1:0:nbt(35,73013734a419)
+open_0x64=win:1 type:0 title:container.chest slots:27
+init_0x68=count:63 items:[54=54:1:0,55=4:16:0,56=276:1:0:nbt(35,73013734a419)]
+normal_click=tx1:accepted tx2:accepted moved:4:16:0->slot0
+shift_click_nbt=tx3:accepted moved:slot56->chest_slot1
+reject_resync=tx4:rejected resync_slots:63 cursor:4:16:0 confirm_tx5:accepted
+reopen_0x64=win:2 items:[0=4:16:0,1=276:1:0:nbt(35,73013734a419),54=54:1:0]

@@ -1,0 +1,7 @@
+scenario=p29-entity-vehicle-pickup-named
+named_0x14=user:ProtoA eid_match:true item:0
+player_flags_0x28=0:0=2,16:0=0,1:1=300,17:0=0,8:2=0->0:0=0->0:0=8->0:0=0
+pickup_0x15=item:1:1:0
+vehicle_cart_0x17=type:10 thrower:0 has_vel:false
+vehicle_arrow_0x17=type:60 thrower:actor_eid has_vel:true vel_nonzero:true
+actor_destroy_0x1D=matched_eid:true

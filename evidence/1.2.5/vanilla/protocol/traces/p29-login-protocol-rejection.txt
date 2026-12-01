@@ -1,0 +1,4 @@
+scenario=p29-login-protocol-rejection
+proto_28_kick="Outdated client!"
+proto_30_kick="Outdated server!"
+prelogin_chat_kick="Protocol error"

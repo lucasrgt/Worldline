@@ -1,0 +1,3 @@
+scenario=p29-tile-entity-mob-spawner
+place_0x84=rel_pos:(+2,0,0) action:1 c1:90 c2:0 c3:0
+chunk_sync_0x84=rel_pos:(+2,0,0) action:1 c1:90 c2:0 c3:0

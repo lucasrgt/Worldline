@@ -1,0 +1,3 @@
+scenario=p29-custom-payload-fragmented
+fragmented_frame=WL:FRAG total_bytes=531 segments=8 fence=FRAG_SINGLE_OK
+multiframe_burst=frames:5 total_bytes=301 split_segments=4 fence=FRAG_BURST_OK

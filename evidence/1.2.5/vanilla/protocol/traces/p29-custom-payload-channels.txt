@@ -1,0 +1,8 @@
+scenario=p29-custom-payload-channels
+frame_1=REGISTER len=23 fence=CP_REG
+frame_2=WL:CHAN1 declared_len=0 wire_bytes=0 fence=CP_EMPTY
+frame_3=WL:CHAN1 declared_len=-1 wire_bytes=0 fence=CP_NEG1
+frame_4=WL:CHAN1 declared_len=1 wire_bytes=1 fence=CP_MIN1
+frame_5=0123456789ABCDEF chan_len=16 declared_len=256 sha=efc41eab1f9f fence=CP_TYP
+frame_6=0123456789ABCDEF declared_len=32766 sha=7254af771e62 fence=CP_MAX32766
+frame_7=UNREGISTER len=17 fence=CP_UNREG

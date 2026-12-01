@@ -1,0 +1,5 @@
+scenario=p29-tile-entity-update-sign
+c2s_0x82=lines:["Proto29","LineTwo","123456789012345","bad\u00a7char"]
+s2c_broadcast_0x82=lines:["Proto29","LineTwo","123456789012345","!?"]
+chunk_sync_0x82=lines:["Proto29","LineTwo","123456789012345","!?"]
+wire_bound_0x82=len_16 rejected=StringTooLong(16>15) eof=true

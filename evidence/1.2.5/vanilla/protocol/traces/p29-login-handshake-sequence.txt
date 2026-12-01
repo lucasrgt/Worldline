@@ -1,0 +1,7 @@
+scenario=p29-login-handshake-sequence
+handshake_reply="-"
+login_0x01=proto:29 levelType=default mode=0 dim=0 diff=1 height_byte=0 maxPlayers=8
+post_login=0x06,0xCA,0xC9,0x32,0x0D,0x04,0x68(slots=45),0x33,0x08,0x2B
+self_join_chat_0x03=false
+anvil_chunks=pre_before_map:true all_init:true amask_zero:true zlib_valid:true
+chat_fence=LOGIN_OK

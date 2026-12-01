@@ -1,0 +1,4 @@
+scenario=p29-server-list-ping
+c2s=0xFE(0-bytes)
+s2c=0xFF motd="Worldline Protocol 29 Smoke" online=0 max=8
+eof_after_reply=true

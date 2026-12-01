@@ -1,0 +1,10 @@
+scenario=p29-login-forge-handshake
+c2s_handshake_format=ForgeCli;127.0.0.1:<port>
+s2c_handshake="-"
+prelogin_0xFA_register=accepted_noop
+c2s_login_serverMode=68066119
+s2c_login_levelType=flat
+postlogin_0xFA_register=Forge\0WL:TEST\0WL:SYNC
+postlogin_0xFA_forge_probe=len:5
+flat_chunk=pmask:0x0001 decomp_len:10496 sha256:80cdec8ce1a50778825cb103ef55f59361137f4cf2b4fd83433943d656388d09
+chat_fence=FORGE_HANDSHAKE_OK

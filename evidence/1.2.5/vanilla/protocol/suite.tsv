@@ -1,0 +1,16 @@
+# Protocol 29 suite (1.2.5, vanilla, mod-scoped): frozen official signals and digests.
+# Every row ran twice sequentially against official minecraft-1.2.5-server.jar.
+scenario	pillar	signature	signal
+p29-server-list-ping	login-handshake	8020a40dc17a9b8fd57d4626f7db103dcf823249a9040d41b78006e1bf14bf08	ping=0xFE->0xFF,motd=matched,online=0,max=8,eof=true
+p29-login-protocol-rejection	login-handshake	50fb716173ac3f064a29b355aecc4ac5aa43e3fa7de4f01aa63959b1a3e4e5fb	proto28=Outdated-client,proto30=Outdated-server,prelogin_chat=Protocol-error
+p29-login-handshake-sequence	login-handshake	eec8747218dae1523cf8cff9135a7771b66f46808e84b99d6c88715b6a71df6f	proto=29,levelType=default,mode=0,dim=0,diff=1,heightByte=0,maxPlayers=8,invSlots=45,anvil=valid
+p29-login-forge-handshake	login-handshake	060c1aa96ddb4172069a4595232f92511a06b8d928f452c534e0478572ee942f	forgeMode=68066119,prelogin0xFA=noop,postloginRegister=accepted,flatChunkSha=80cdec8ce1a5
+p29-custom-payload-channels	custom-payload	d50fe91731783275b394a5ed668f09f34487002fd9f7cd32fe9e1ed461653e3f	register=ok,unregister=ok,chanMax=16,sizes=0|-1|1|256|32766,allFences=ok
+p29-custom-payload-fragmented	custom-payload	fa8f842cbb1dcd85d1e3213c22422f572ea353bdec19017f18910f4bbc41e3cd	fragmented=8-writes-512B,burst=5-frames-4-splits,fences=2/2
+p29-custom-payload-bounds	custom-payload	b9d13a8d479e37953555ded711298f7c7bb6c2644310135cad815dc47309b63f	chan17=rejected,chanNeg1=rejected,len32767=unconsumed-desync-BadPacketId187,healthy=true
+p29-entity-mob-spawn-metadata	entities	76df812e9330e77be16388208cd58cc11bd4a935388caa3911ef2b5eb50f59b9	wolf0x18=types0|1|2|4,wolfMeta0x28=18:2=8,pig0x18=headYaw+dw,pigMeta0x28=16:0=1,status0x26=2->3,exp0x1A=pos,destroy0x1D=true
+p29-entity-vehicle-pickup-named	entities	40baebd6ec1158449aceb372eeb47c1ee06b3f0468cdae6abeb0a0a76f7f06b8	named0x14=ProtoA,flags0x28=2->0->8->0,pickup0x15=1:1:0,veh0x17=cart(th0)+arrow(thActor+vel),destroy0x1D=true
+p29-window-chest-click-nbt	windows	65d9cf2fd3d7d1cdce818c4c031206e203bef4b78d4dbdbb91a0ac0eb2e002e7	open=chest27,normal=ok,shiftNbt=73013734a419,reject=tx4-false+resync+tx5-true,reopen=win2
+p29-window-furnace-progressbar	windows	36363c809b03ebfb1e6054e690016f15501a3c12494c5503a813c3f59f1b2675	open=furnace3,slots=39,init0x69=0|0|0,ignite0x69=fuel1600+burnPos+cookPos,close=ok
+p29-tile-entity-mob-spawner	tile-entities	5791cbcdceb00c3a7580902808c1a80f939e138bb2fc761fbf1a7140799f732d	block=52,place0x84=action1:c1=90:c2=0:c3=0,chunkSync0x84=action1:c1=90:c2=0:c3=0
+p29-tile-entity-update-sign	tile-entities	50cc26537b588c8287d6ea6bb0a73955b3ec8b7548e835eb8789c16eb23efb94	sign0x82=Proto29|LineTwo|15char|badChar->!?,broadcast=ok,chunkSync=ok,len16=rejected

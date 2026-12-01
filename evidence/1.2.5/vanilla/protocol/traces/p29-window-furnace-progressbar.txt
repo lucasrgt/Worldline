@@ -1,0 +1,6 @@
+scenario=p29-window-furnace-progressbar
+open_0x64=win:1 type:2 title:container.furnace slots:3
+init_0x68=count:39
+init_0x69=bar0:0,bar1:0,bar2:0
+ignite_0x69=bar2_fuelTotal:1600 bar1_burnPos:true bar0_cookPos:true
+close_0x65=win:1 fence:FURN_CLOSED
