@@ -17,7 +17,7 @@ bit 0 flag, not movement, anger, or assist.
 This map does not re-qualify M420 red-collar dye `351:4`, M449 wild pack
 anger, or M468 tamed assist on sheep `91`. It does not claim breeding,
 sitting persistence across login, XP, or later wolf armor. Headless
-`B173WireClient` protocol-14 only. No GUI. No Aero.
+`B173WireClient` protocol-14 only. No GUI.
 
 Frozen trace:
 

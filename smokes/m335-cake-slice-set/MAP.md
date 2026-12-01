@@ -22,4 +22,4 @@ v1|server=official-b1.7.3|seed=17320110707|fixture=raised-stone+blockcake92|caus
 
 Frozen semantic SHA-256:
 `3ef77cdef925e0457ef17467a33321cc83aaffe183eb51cc6fc7768273ff2f68`.
-Headless protocol-14 only. No GUI. No Aero.
+Headless protocol-14 only. No GUI.

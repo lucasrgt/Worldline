@@ -37,14 +37,14 @@ Two fresh lab JVMs must emit the same frozen signature:
 3d8f8d72d954019cc8b3c1e3b41740fa277202edeacdad53fc3720a03202967f
 ```
 
-## Aero seam
+## Mod seam
 
-`B173Mod` and `B173ModContext` are the initial compatibility seam for an Aero
-experiment. A candidate Aero adapter can be packaged independently and receive
-only controlled tick, block-read, and block-write capabilities. The probe does
-not claim Aero compatibility yet; it proves isolated JAR provenance, lifecycle
-installation, deterministic invocation, and observable branch comparison
-before Aero-specific code is introduced.
+`B173Mod` and `B173ModContext` are the compatibility seam for a mod experiment.
+A candidate adapter can be packaged independently and receive only controlled
+tick, block-read, and block-write capabilities. The probe does not claim
+compatibility with any specific mod; it proves isolated JAR provenance,
+lifecycle installation, deterministic invocation, and observable branch
+comparison.
 
 ## Non-claims
 

@@ -15,7 +15,7 @@ A second M382 frame is lit in that far Nether column. Returning through
 it makes the official server create a new Overworld portal: six portal
 `90` cells plus fourteen obsidian `49` frame cells. That created frame
 is not the M134-reused source interior. Headless `B173WireClient` only.
-No GUI. No Aero.
+No GUI.
 
 Frozen trace:
 

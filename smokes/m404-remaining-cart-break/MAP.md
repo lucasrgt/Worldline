@@ -14,7 +14,7 @@ minecart `328` plus chest `54`.
 
 This map does not re-qualify M155 type-`10` spawn, M311 chest-window /
 furnace-cart interact, or M326 vehicle crafts. Headless `B173WireClient`
-only. No GUI. No Aero.
+only. No GUI.
 
 Frozen trace:
 

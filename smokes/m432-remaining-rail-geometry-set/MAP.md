@@ -17,7 +17,7 @@ Official server symbols:
 
 This map does not re-run M183 north-south `66:0`, M309 powered-rail `27:8`
 or detector occupancy, M377 powered-rail motion, or M402 detector `28:0->8`.
-Headless `B173WireClient` protocol-14 only. No GUI. No Aero.
+Headless `B173WireClient` protocol-14 only. No GUI.
 
 Frozen trace:
 

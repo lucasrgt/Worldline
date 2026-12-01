@@ -24,7 +24,7 @@ dust quantity, or any probability or single random draw; the existing public
 harness cannot equate those aggregates. It also does not re-qualify M229
 unlit placement persistence, M571 click or step glow fade, M300 cobble, coal,
 or diamond pick breaks, fortune behavior, bare-hand rejection, or durability
-consumption. Headless `B173WireClient` only. No GUI. No Aero.
+consumption. Headless `B173WireClient` only. No GUI.
 
 Frozen trace:
 

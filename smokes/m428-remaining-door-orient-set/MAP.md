@@ -14,7 +14,7 @@ neighbor. All eight cells survive a clean save plus fresh login.
 
 This map does not re-qualify M162 one-facing place-and-toggle, M306 wooden
 door plus trapdoor close, or M379 iron door `71`. Headless `B173WireClient`
-protocol-14 only. No GUI. No Aero.
+protocol-14 only. No GUI.
 
 Frozen trace:
 

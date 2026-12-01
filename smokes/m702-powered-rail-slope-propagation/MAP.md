@@ -23,7 +23,7 @@ This map does not re-qualify flat-line power states (M309), powered launch
 (M377), unpowered braking (M595), detector occupancy on a slope (M572), or
 slope placement geometry alone (M432). It claims no minecart motion, riding,
 derail, furnace carts, or redstone wire. Headless `B173WireClient`
-protocol-14 only. No GUI. No Aero.
+protocol-14 only. No GUI.
 
 Frozen trace:
 

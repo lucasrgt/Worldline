@@ -12,7 +12,7 @@ slot is empty. An unused full-durability wooden pickaxe `270:0` remains.
 The empty hand persists across a clean save plus fresh login.
 
 This map does not re-qualify M352 remaining durability damage of `1`.
-Headless `B173WireClient` protocol-14 only. No GUI. No Aero.
+Headless `B173WireClient` protocol-14 only. No GUI.
 
 Frozen trace:
 

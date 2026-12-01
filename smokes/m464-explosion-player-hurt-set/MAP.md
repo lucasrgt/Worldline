@@ -17,7 +17,7 @@ This family is player-hurt-from-explosions, not a block crater. It does
 not re-qualify M137 TNT destroyed cells, M391 wool/dirt crater, or M359
 Nether-bed Packet60 strength `5`.
 
-Headless `B173WireClient` protocol-14 only. No GUI. No Aero.
+Headless `B173WireClient` protocol-14 only. No GUI.
 
 Frozen trace:
 

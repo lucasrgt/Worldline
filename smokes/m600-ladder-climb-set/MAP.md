@@ -13,7 +13,7 @@ versus the air fall. Both ladder cells survive a clean save plus fresh login.
 
 This map does not claim M174 east-face placement persistence alone, M361
 controlled-client ladder physics, or M447 spider Packet31/33/34 wall climb.
-Headless `B173WireClient` protocol-14 only. No GUI. No Aero.
+Headless `B173WireClient` protocol-14 only. No GUI.
 
 Frozen trace:
 

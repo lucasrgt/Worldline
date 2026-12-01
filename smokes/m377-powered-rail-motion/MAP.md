@@ -17,7 +17,7 @@ fresh login.
 This map does not re-qualify M309 rail-power place (`27:8` beside torch with
 the cart spawned on the detector) or M310 vehicle-rides spawn/attach. It
 reuses `awaitObjectSpawn(10)` and does not add a second Packet23 tracker.
-Headless `B173WireClient` only. No GUI. No Aero.
+Headless `B173WireClient` only. No GUI.
 
 Frozen trace:
 

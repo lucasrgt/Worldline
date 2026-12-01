@@ -38,4 +38,4 @@ fields. Official class names are not imported by Worldline product modules.
 
 This fixture covers the vanilla player inventory only. It does not claim
 continuous mouse motion, creative inventory, arbitrary container rules,
-keyboard focus, Butter widgets, native framebuffer capture, or Aero rendering.
+keyboard focus, Butter widgets, or native framebuffer capture.

@@ -13,7 +13,7 @@ item ids. Drop coordinates and velocities are not frozen.
 This map is the player-death plus multi-item-drop family. It does not claim
 M388 zombie feather `288` / skeleton arrow `262`, M444 pig pork `319` /
 sheep wool `35:0`, M135 Packet9 respawn, or XP (none in Beta 1.7.3).
-Headless `B173WireClient` only. No GUI. No Aero.
+Headless `B173WireClient` only. No GUI.
 
 Frozen trace:
 

@@ -18,7 +18,7 @@ and Packet38 status `3` plus Packet29 occur without a second player hit.
 
 This map does not re-qualify M420 red-collar dye `351:4`, M449 wild pack
 anger, M406 sheep dye wool, or breeding. Headless `B173WireClient` only.
-No GUI. No Aero.
+No GUI.
 
 Frozen trace:
 
