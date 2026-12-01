@@ -17,9 +17,10 @@ import java.util.stream.Stream;
  * <p>The census lists every call and field write the vanilla Beta 1.7.3 client makes per frame
  * ({@code Minecraft.run}, {@code EntityRenderer.updateCameraAndRender}, {@code
  * EntityRenderer.renderWorld}) and per tick ({@code Minecraft.runTick}), plus every vanilla method
- * the client lockstep boundaries override. Each row says, for the client lockstep driver and for
- * the render oracle's twin, whether the call is {@code replayed}, {@code skipped(reason)} or
- * {@code reimplemented(proof)}.
+ * the client lockstep boundaries override. Each row says, for the client lockstep driver, the
+ * render oracle's twin and the real-window driver, whether the call is {@code replayed},
+ * {@code skipped(reason)} or {@code reimplemented(proof)}. The real-window driver runs the vanilla
+ * {@code Minecraft.run} itself, so its rows may be {@code replayed(via Minecraft.run()V)}.
  *
  * <p>Checks: the rows of the four loops equal the call sites read from the official client JAR
  * (when it and the RetroMCP mappings are present locally; otherwise only the committed rows are
@@ -29,7 +30,7 @@ import java.util.stream.Stream;
  */
 public final class RunLoopCensusCheck {
     static final String CENSUS = "quality/run-loop-census.tsv";
-    static final String HEADER = "loop\tcall\tcount\tclientstep\trender";
+    static final String HEADER = "loop\tcall\tcount\tclientstep\trender\twindow";
     static final List<String> LOOPS = List.of("Minecraft.run", "Minecraft.runTick",
             "EntityRenderer.updateCameraAndRender", "EntityRenderer.renderWorld");
     static final String BOUNDARY = "boundary";
@@ -42,11 +43,15 @@ public final class RunLoopCensusCheck {
             new String[] {"net/minecraft/src/EntityRenderer", "renderWorld", "(FJ)V"});
     static final Map<String, List<String>> SOURCES = Map.of(
             "clientstep", List.of("tools/harness/clientstep/driver"),
-            "render", List.of("tools/harness/render/mapped", "tools/harness/render/common"));
+            "render", List.of("tools/harness/render/mapped", "tools/harness/render/common"),
+            "window", List.of("tools/harness/clientstep/driver"));
+    /** The window driver runs the vanilla loop itself: its rows may hang off this root. */
+    static final String WINDOW_ROOT = "Minecraft.run()V";
     static final List<String> BOUNDARY_SOURCES = List.of(
             "tools/harness/clientstep/driver/ClientstepBoundaries.java",
             "tools/harness/clientstep/driver/ClientstepFeel.java",
-            "tools/harness/clientstep/driver/ClientstepFlatWorld.java");
+            "tools/harness/clientstep/driver/ClientstepFlatWorld.java",
+            "tools/harness/clientstep/driver/ClientstepWindowMain.java");
     private static final Pattern STATUS = Pattern.compile(
             "replayed|replayed\\(via \\S+\\)|skipped\\(.+\\)|reimplemented\\(([^ :()]+): .+\\)|-");
 
@@ -96,7 +101,7 @@ public final class RunLoopCensusCheck {
                 problems.add("census boundary row has no override: " + row.key());
             else if (row.loop.equals(BOUNDARY) && overrides.get(row.key()) != row.count)
                 problems.add(row.key() + " has " + overrides.get(row.key()) + " overrides, census says " + row.count);
-        for (String column : List.of("clientstep", "render")) {
+        for (String column : List.of("clientstep", "render", "window")) {
             String sources = sources(root, column);
             for (Row row : rows.values())
                 check(root, rows, row, column, row.status(column), sources, problems);
@@ -116,7 +121,7 @@ public final class RunLoopCensusCheck {
             return;
         }
         if (status.equals("-")) {
-            if (!row.loop.equals(BOUNDARY) || !column.equals("render"))
+            if (!row.loop.equals(BOUNDARY) || column.equals("clientstep"))
                 problems.add(row.key() + " " + column + " needs a status");
         } else if (status.equals("replayed") && row.loop.equals(BOUNDARY)) {
             String name = row.call.substring(row.call.indexOf('.') + 1, row.call.indexOf('/'));
@@ -127,7 +132,9 @@ public final class RunLoopCensusCheck {
                 problems.add(row.key() + " is marked replayed but the " + column + " sources never make it");
         } else if (status.startsWith("replayed(via ")) {
             String via = status.substring("replayed(via ".length(), status.length() - 1);
-            boolean reached = rows.values().stream().anyMatch(other -> !other.loop.equals(BOUNDARY)
+            boolean reached = column.equals("window") && via.equals(WINDOW_ROOT)
+                    && called(sources, "Minecraft.startGame()V")
+                    || rows.values().stream().anyMatch(other -> !other.loop.equals(BOUNDARY)
                     && other.call.equals(via) && other.status(column).startsWith("replayed"));
             if (!reached)
                 problems.add(row.key() + " " + column + " is replayed via " + via + ", which is not replayed");
@@ -267,11 +274,11 @@ public final class RunLoopCensusCheck {
                 continue;
             }
             String[] cells = line.split("\t", -1);
-            if (cells.length != 5)
-                throw new IllegalStateException(CENSUS + ":" + (index + 1) + " needs 5 tab-separated cells");
+            if (cells.length != 6)
+                throw new IllegalStateException(CENSUS + ":" + (index + 1) + " needs 6 tab-separated cells");
             if (!LOOPS.contains(cells[0]) && !cells[0].equals(BOUNDARY))
                 throw new IllegalStateException(CENSUS + ":" + (index + 1) + " unknown loop " + cells[0]);
-            Row row = new Row(cells[0], cells[1], Integer.parseInt(cells[2]), cells[3], cells[4]);
+            Row row = new Row(cells[0], cells[1], Integer.parseInt(cells[2]), cells[3], cells[4], cells[5]);
             if (rows.put(row.key(), row) != null)
                 throw new IllegalStateException(CENSUS + ":" + (index + 1) + " duplicates " + row.key());
         }
@@ -279,8 +286,10 @@ public final class RunLoopCensusCheck {
         return rows;
     }
 
-    record Row(String loop, String call, int count, String clientstep, String render) {
+    record Row(String loop, String call, int count, String clientstep, String render, String window) {
         String key() { return loop + "\t" + call; }
-        String status(String column) { return column.equals("clientstep") ? clientstep : render; }
+        String status(String column) {
+            return column.equals("clientstep") ? clientstep : column.equals("render") ? render : window;
+        }
     }
 }
