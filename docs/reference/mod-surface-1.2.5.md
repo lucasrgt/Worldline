@@ -81,15 +81,18 @@ unique vanilla 1.2.5 classes** (out of 1,032 Mojang 1.2.5 classes):
 | --- | ---: | ---: | ---: |
 | `covered-server` | 1,380 | 1,380 | 0 |
 | `covered-wire` | 15 | 15 | 0 |
-| `covered-client-1.2.5` | 0 | 427 | +427 |
-| `uncovered-client` | 207 | 23 | -184 |
+| `covered-client-1.2.5` | 0 | 429 | +429 |
+| `uncovered-client` | 207 | 21 | -186 |
 | `uncovered-render-hook` | 244 | 1 | -243 |
 | `uncovered-other` | 5 | 5 | 0 |
 | **Total** | **1,851** | **1,851** | **0** |
 
-All 59 previously uncovered client and render-hook classes (`59/59`) transitioned to
+`EntityRenderer#renderWorld` (the frame runs the vanilla `updateCameraAndRender`) and
+`WorldInfo#getWorldName` (`rejoin` loads the world from the `GuiSelectWorld` list) moved to
+`covered-client-1.2.5` once the 1.2.5 driver replayed the vanilla run loop. All 59 previously
+uncovered client and render-hook classes (`59/59`) transitioned to
 `covered-client-1.2.5` via the six frozen scripts under `evidence/1.2.5/vanilla/client-simulation/`.
-The 29 remaining uncovered rows break down into:
+The 27 remaining uncovered rows break down into:
 
 - **Multiplayer-packet-only client hooks (14 rows):** `Minecraft#getSendQueue`,
   `Container#updateProgressBar` (call + override), `Entity#performHurtAnimation`,
@@ -99,9 +102,8 @@ The 29 remaining uncovered rows break down into:
   `Item#func_46056_k` (packet serialization).
 - **Custom payload packet (5 rows, `uncovered-other`):** `Packet250CustomPayload` and its 4
   members, which require a mod loader or custom-payload channel outside vanilla.
-- **Launcher, menu, or full-loop hooks (10 rows):** `Minecraft#getMinecraftDir`,
-  `Minecraft#installResource`, `EntityRenderer#renderWorld`, `EntityPlayer#func_6420_o`,
-  `ISaveHandler#getSaveDirectoryName`, `WorldInfo#getWorldName`,
+- **Launcher, menu, or full-loop hooks (8 rows):** `Minecraft#getMinecraftDir`,
+  `Minecraft#installResource`, `EntityPlayer#func_6420_o`, `ISaveHandler#getSaveDirectoryName`,
   `StringTranslate#getCurrentLanguage`, `EntityMinecart#func_41030_m`, `ItemTool#isFull3D`, and
   `Block#getBlockColor` (the single remaining `uncovered-render-hook` row).
 

@@ -854,7 +854,7 @@ net/minecraft/src/EntityRenderer#anaglyphEnable:Z	field	1	covered-client-1.2.5
 net/minecraft/src/EntityRenderer#fogColorBlue:F	field	1	covered-client-1.2.5
 net/minecraft/src/EntityRenderer#fogColorGreen:F	field	1	covered-client-1.2.5
 net/minecraft/src/EntityRenderer#fogColorRed:F	field	1	covered-client-1.2.5
-net/minecraft/src/EntityRenderer#renderWorld:(FJ)V	method	1	uncovered-client
+net/minecraft/src/EntityRenderer#renderWorld:(FJ)V	method	1	covered-client-1.2.5
 net/minecraft/src/EntityRenderer#setupOverlayRendering:()V	method	1	covered-client-1.2.5
 net/minecraft/src/EntitySheep	class	2	covered-server
 net/minecraft/src/EntitySheep#getFleeceColor:()I	method	1	covered-server
@@ -1837,7 +1837,7 @@ net/minecraft/src/WorldGenerator#generate:(Lnet/minecraft/src/World;Ljava/util/R
 net/minecraft/src/WorldGenerator#setBlockAndMetadata:(Lnet/minecraft/src/World;IIIII)V	method	1	covered-server
 net/minecraft/src/WorldInfo	class	2	covered-server
 net/minecraft/src/WorldInfo#getDimension:()I	method	1	covered-server
-net/minecraft/src/WorldInfo#getWorldName:()Ljava/lang/String;	method	1	uncovered-client
+net/minecraft/src/WorldInfo#getWorldName:()Ljava/lang/String;	method	1	covered-client-1.2.5
 net/minecraft/src/WorldInfo#getWorldTime:()J	method	1	covered-server
 net/minecraft/src/WorldProvider	class	3	covered-server
 net/minecraft/src/WorldProvider#func_48217_e:()Z	method	1	covered-client-1.2.5

@@ -14,12 +14,12 @@ inputs=mod-surface-scoped 1.2.5 client lockstep cases basics-125, blocks-tesr-fx
 twins=official,mapped
 divergence=0
 # JaCoCo 0.8.12 over the official 1.2.5 client JAR, merged across the 6 frozen runs; see docs/CLIENT_LOCKSTEP.md.
-coverage.official.logic.instructions=112685/241537
-coverage.official.render.instructions=48982/79540
-coverage.official.mod-used.instructions=91551/150499
-coverage.official.mod-used.branches=6069/12595
-coverage.official.mod-used.methods=2056/2903
-qualified.commit=d3e45d4e2
+coverage.official.logic.instructions=117621/241540
+coverage.official.render.instructions=49201/79540
+coverage.official.mod-used.instructions=93907/150501
+coverage.official.mod-used.branches=6224/12595
+coverage.official.mod-used.methods=2080/2903
+qualified.commit=59b2958bf
 # JVM hooks of ClientstepRewriter and the 1.2.5 driver, each with why it only removes JVM
 # nondeterminism; the ChunkCoordIntPair lines match the 1.2.5 LockstepAgent policy and wire PIN.
 hazard.1=sj comparable a b
