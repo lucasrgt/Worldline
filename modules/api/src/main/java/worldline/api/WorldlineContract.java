@@ -77,8 +77,6 @@ public final class WorldlineContract {
             "Window topology, acknowledged transactions, crafting, furnace, and storage session");
     public static final WorldlineContract COMBAT_SESSION = define("combat-session",
             "Peer attack, incoming health, equipment durability, and persisted damage session");
-    public static final WorldlineContract LOGICAL_ITEM_REFERENCE = define("logical-item-reference",
-            "Controlled logical item identity across copy, wire sync, save, and restart");
     public static final WorldlineContract STATE_WORLD_DIFFERENTIAL = define("state-world-differential",
             "Mapped and official state-world transitions agree for a frozen fixture");
     public static final WorldlineContract STATIONAPI_WORLD_CONTROLS = define("stationapi-world-controls",
@@ -104,7 +102,7 @@ public final class WorldlineContract {
                 SEED_ATLAS, UI_EXPORT, DEDICATED_SERVER_CONTROL, MULTIPLAYER_SESSION,
                 PLAYER_PERSISTENCE, PLAYER_POSE, REMOTE_WORLD_VIEW, MOVEMENT_ROUTE,
                 INVENTORY_SESSION, CONTAINER_TRANSACTION, COMBAT_SESSION,
-                LOGICAL_ITEM_REFERENCE, STATE_WORLD_DIFFERENTIAL,
+                STATE_WORLD_DIFFERENTIAL,
                 STATIONAPI_WORLD_CONTROLS, STATIONAPI_RUNTIME_PROVIDER, LEGACY_LOADER_RUNTIME_PROVIDER,
                 TESTKIT_RUNTIME, TESTKIT_EXTERNAL_MATURITY);
         ALL = Collections.unmodifiableMap(new LinkedHashMap<String, WorldlineContract>(DEFINITIONS));

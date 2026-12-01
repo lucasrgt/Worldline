@@ -4,15 +4,13 @@ final class WorldlineContractTest {
     private WorldlineContractTest() {}
 
     static void run() {
-        if (WorldlineContract.all().size() != 40
+        if (WorldlineContract.all().size() != 39
                 || WorldlineContract.require("trace-divergence") != WorldlineContract.TRACE_DIVERGENCE
                 || !WorldlineContract.MOD_LOADING.subject().contains("mod loading")
                 || WorldlineContract.require("scenario-coverage") != WorldlineContract.SCENARIO_COVERAGE
                 || WorldlineContract.require("runtime-census") != WorldlineContract.RUNTIME_CENSUS
                 || WorldlineContract.require("ui-action-equivalence")
                         != WorldlineContract.UI_ACTION_EQUIVALENCE
-                || WorldlineContract.require("logical-item-reference")
-                        != WorldlineContract.LOGICAL_ITEM_REFERENCE
                 || WorldlineContract.require("state-world-differential")
                         != WorldlineContract.STATE_WORLD_DIFFERENTIAL
                 || WorldlineContract.require("stationapi-world-controls")
