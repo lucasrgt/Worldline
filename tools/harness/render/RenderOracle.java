@@ -58,6 +58,7 @@ public final class RenderOracle {
       files.filter(p -> p.toString().endsWith(".java")).sorted().forEach(sources::add);
     }
     sources.add(root.resolve("tools/harness/HexDigest.java"));
+    sources.add(root.resolve("tools/harness/JvmThroughput.java"));
     Path out = root.resolve(".worldline/render/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

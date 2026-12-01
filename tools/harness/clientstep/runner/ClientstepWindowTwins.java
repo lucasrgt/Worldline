@@ -137,8 +137,8 @@ final class ClientstepWindowTwins {
         script.toString(), trace.toString(), directory.toString()));
     if (scene)
       command.add("scene");
-    ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile()).redirectErrorStream(true)
-        .redirectOutput(log(trace).toFile());
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(directory.toFile())
+        .redirectErrorStream(true).redirectOutput(log(trace).toFile());
     Map<String, String> environment = builder.environment();
     environment.clear();
     environment.putAll(display.childEnvironment(directory, alsoft));

@@ -20,8 +20,8 @@ final class ServerLockstepProcesses {
 
   static Process start(List<String> command, Path world, Path trace) throws IOException {
     Path log = trace.resolveSibling(trace.getFileName() + ".log");
-    ProcessBuilder builder = new ProcessBuilder(command).directory(world.toFile()).redirectErrorStream(true)
-        .redirectOutput(log.toFile());
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(world.toFile())
+        .redirectErrorStream(true).redirectOutput(log.toFile());
     for (String name : List.of("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"))
       builder.environment().remove(name);
     return builder.start();

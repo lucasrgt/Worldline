@@ -227,7 +227,7 @@ public final class WireRunner {
       if (stepPort > 0) {
         built.add(Integer.toString(stepPort));
       }
-      cmd = built;
+      cmd = JvmThroughput.command(built);
     } else {
       cmd = expandClientCommand(root, clientSpec, host, port, stateOut);
     }

@@ -99,7 +99,9 @@ public final class SavesOracle {
     List<Path> officialSources = new ArrayList<Path>(common);
     officialSources.addAll(sources(savesDir.resolve(officialDir)));
     javac(classes.resolve("official"), officialJar, officialSources, false);
-    javac(classes.resolve("inspector"), null, sources(savesDir.resolve("inspector")), false);
+    List<Path> inspector = sources(savesDir.resolve("inspector"));
+    inspector.add(root.resolve("tools/harness/JvmThroughput.java"));
+    javac(classes.resolve("inspector"), null, inspector, false);
     extractResources(officialJar, classes.resolve("resources"));
     return classes;
   }

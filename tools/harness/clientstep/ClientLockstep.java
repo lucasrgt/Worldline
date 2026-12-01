@@ -74,6 +74,7 @@ public final class ClientLockstep {
     sources.add(root.resolve("tools/harness/HexDigest.java"));
     sources.add(root.resolve("tools/harness/SafeTreeDelete.java"));
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
+    sources.add(root.resolve("tools/harness/JvmThroughput.java"));
     Path output = root.resolve(".worldline/clientstep/runner");
     clear(output);
     Files.createDirectories(output);

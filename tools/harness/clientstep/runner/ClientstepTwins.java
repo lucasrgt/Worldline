@@ -123,7 +123,7 @@ final class ClientstepTwins {
         mapped ? "net.minecraft.src.ClientstepMain" : "ClientstepMain", script.toString(),
         trace.toString(), directory.toString()));
     command.addAll(arguments);
-    ProcessBuilder builder = new ProcessBuilder(command).directory(directory.toFile())
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(directory.toFile())
         .redirectErrorStream(true).redirectOutput(log(trace).toFile());
     Map<String, String> environment = builder.environment();
     environment.remove("DISPLAY");

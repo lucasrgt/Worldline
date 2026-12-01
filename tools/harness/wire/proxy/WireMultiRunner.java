@@ -77,7 +77,7 @@ final class WireMultiRunner {
         "-cp", hostCp,
         "WireMultiHost", peerCp, sessionClass, host, Integer.toString(port),
         Integer.toString(stepPort), stateC1.toString(), stateC2.toString()));
-    ProcessBuilder pb = new ProcessBuilder(cmd).directory(runDir.toFile()).inheritIO();
+    ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(runDir.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
     pb.environment().remove("XAUTHORITY");

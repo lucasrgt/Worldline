@@ -62,8 +62,8 @@ final class ClientstepConnectRun {
             + classes.resolve("wire-sync") + sep + w.serverJar(), "ClientstepServer", script.toString(),
         Integer.toString(step)));
     Path log = dir.resolve("server.log");
-    ProcessBuilder builder = new ProcessBuilder(command).directory(dir.toFile()).redirectErrorStream(true)
-        .redirectOutput(log.toFile());
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(dir.toFile())
+        .redirectErrorStream(true).redirectOutput(log.toFile());
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");
     builder.environment().remove("XAUTHORITY");
@@ -98,10 +98,11 @@ final class ClientstepConnectRun {
       w.delete(fixture);
     Files.createDirectories(fixture);
     String asm = ClientstepWorkspace.ASM;
-    Process process = new ProcessBuilder(ClientstepWorkspace.java("java"), "-Xmx1g", "-Djava.awt.headless=true",
-        "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-opens",
-        "java.base/java.lang=ALL-UNNAMED", "-cp", classes.resolve("wire-launcher").toString(), "WireLauncher",
-        classes.resolve("server") + File.pathSeparator + w.serverJar(), "OfficialWireFixture", fixture.toString())
+    Process process = new ProcessBuilder(JvmThroughput.command(List.of(ClientstepWorkspace.java("java"), "-Xmx1g",
+        "-Djava.awt.headless=true", "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-cp", classes.resolve("wire-launcher").toString(),
+        "WireLauncher", classes.resolve("server") + File.pathSeparator + w.serverJar(), "OfficialWireFixture",
+        fixture.toString())))
         .directory(fixture.toFile()).redirectErrorStream(true).redirectOutput(fixture.resolve("fixture.log").toFile())
         .start();
     ClientstepWorkspace.require(process.waitFor(300, TimeUnit.SECONDS) && process.exitValue() == 0,

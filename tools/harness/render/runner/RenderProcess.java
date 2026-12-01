@@ -60,7 +60,7 @@ final class RenderProcess {
     for (Path scene : scenes) {
       cmd.add(scene.toString());
     }
-    runChecked(root, cmd, true, 900, label);
+    runChecked(root, JvmThroughput.command(cmd), true, 900, label);
   }
 
   static void runOptions(Path root, RenderBuilder.BuildOutput build, boolean official,
@@ -100,7 +100,7 @@ final class RenderProcess {
         mode,
         runDir.toString(),
         outDir.toString()));
-    runChecked(root, cmd, true, 300, label);
+    runChecked(root, JvmThroughput.command(cmd), true, 300, label);
   }
 
   static void runChecked(Path root, List<String> command, boolean offscreenGl,

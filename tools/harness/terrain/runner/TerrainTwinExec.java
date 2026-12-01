@@ -165,7 +165,7 @@ final class TerrainTwinExec {
         classes.resolve(twin) + sep + gameCp, main));
     cmd.addAll(appArgs);
     Files.createDirectories(log.toAbsolutePath().getParent());
-    return TerrainProcess.headless(cmd, world).redirectErrorStream(true)
+    return TerrainProcess.headless(JvmThroughput.command(cmd), world).redirectErrorStream(true)
         .redirectOutput(log.toFile()).start();
   }
 

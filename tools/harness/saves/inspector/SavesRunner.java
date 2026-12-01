@@ -224,7 +224,7 @@ public final class SavesRunner {
         "SavesLauncher",
         classes.resolve(twin) + File.pathSeparator + gameCp,
         main, caseName, runDir.toString()));
-    ProcessBuilder builder = new ProcessBuilder(command).directory(runDir.toFile())
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(runDir.toFile())
         .redirectErrorStream(true).redirectOutput(log.toFile());
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");

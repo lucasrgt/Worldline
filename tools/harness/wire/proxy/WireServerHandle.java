@@ -59,7 +59,7 @@ final class WireServerHandle implements AutoCloseable {
       cmd.add("--step-port");
       cmd.add(Integer.toString(stepPort));
     }
-    handle.launch(cmd);
+    handle.launch(JvmThroughput.command(cmd));
     return handle;
   }
 
@@ -271,7 +271,7 @@ final class WireServerHandle implements AutoCloseable {
     if (multi) {
       cmd.add("--multi");
     }
-    ProcessBuilder pb = new ProcessBuilder(cmd).directory(fixtureDir.toFile()).inheritIO();
+    ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(fixtureDir.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
     pb.environment().remove("XAUTHORITY");

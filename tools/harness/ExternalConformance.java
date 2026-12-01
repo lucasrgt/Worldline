@@ -191,8 +191,10 @@ public final class ExternalConformance {
    */
   private String run(List<String> command, int timeout) throws Exception {
     Path log = Files.createTempFile("worldline-external-", ".log");
-    Process process = new ProcessBuilder(command).directory(root.toFile())
-        .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+    ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
+        .redirectErrorStream(true).redirectOutput(log.toFile());
+    JvmThroughput.environment(builder.environment());
+    Process process = builder.start();
     try {
       if (!process.waitFor(timeout, TimeUnit.SECONDS)) {
         String stuck = stuckAt(process.pid());
