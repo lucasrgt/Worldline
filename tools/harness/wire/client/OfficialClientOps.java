@@ -1,4 +1,6 @@
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import net.minecraft.client.Minecraft;
 import java.util.List;
 import org.lwjgl.input.Keyboard;
 
@@ -26,9 +28,10 @@ final class OfficialClientOps {
     this.tick = tick;
   }
 
+  /** A slot click in the open container, as GuiContainer.mouseClicked sends it. */
   void click(int wid, int slotIdx, int button) throws Exception {
-    mc.c.a(wid, slotIdx, button, false, mc.h);
-    tick(2);
+    input(() -> mc.c.a(wid, slotIdx, button, false, mc.h));
+    tick(1);
   }
 
   void walkCardinal(float yaw, int holdTicks) throws Exception {
@@ -65,42 +68,65 @@ final class OfficialClientOps {
     tick(6);
   }
 
+  /**
+   * One tick as the real client runs it: Minecraft.runTick once the world exists, and before
+   * that GuiConnecting.updateScreen, whose only work is NetClientHandler.processReadPackets.
+   */
   void tick(int count) throws Exception {
     for (int i = 0; i < count; i++) {
-      if (mc.f == null) {
-        net.a();
-      } else if (mc.h != null && mc.r == null
-          && mc.f.a((int) Math.floor(mc.h.aM), 0, (int) Math.floor(mc.h.aO)) == 0) {
-        // Wait for the chunk under the player's feet before running client gravity ticks.
-        net.a();
-      } else {
-        mc.k();
+      tick.stepSingle(counter, this::gameTick, TICK_MS);
+      if (counter.inputPending()) {
+        throw new IllegalStateException("scripted input did not run in its tick");
       }
       totalTicks++;
-      tick.stepSingle(counter, net::a, TICK_MS);
     }
   }
 
-  void waitServerTicks(int count) throws Exception {
-    for (int i = 0; i < count; i++) {
-      tick.stepSingle(counter, net::a, TICK_MS);
-      if (!tick.isLockstep()) {
-        net.a();
-      }
-    }
-  }
-
-  void place(iz stack, int x, int y, int z, int face) {
-    Runnable send = () -> mc.c.a(mc.h, mc.f, stack, x, y, z, face);
-    if (counter != null) {
-      counter.withSendLock(send);
+  void gameTick() {
+    if (mc.f == null) {
+      net.a();
     } else {
-      send.run();
+      mc.k();
+    }
+  }
+
+  /** Runs a scripted input at runTick's input point of the next tick, then that tick. */
+  void input(Runnable action) throws Exception {
+    counter.onInput(action);
+    tick(1);
+  }
+
+  /** Right click (button 1) or left click (button 0) at a block face, through clickMouse. */
+  void clickBlock(int button, int x, int y, int z, int face) throws Exception {
+    input(() -> clickMouse(button, new vf(x, y, z, face, faceCenter(x, y, z, face))));
+  }
+
+  /** The middle of a block face (0 bottom, 1 top, 2 north, 3 south, 4 west, 5 east). */
+  static bt faceCenter(int x, int y, int z, int face) {
+    double[] d = {0.5, 0.5, 0.5};
+    d[face < 2 ? 1 : face < 4 ? 2 : 0] = face % 2 == 0 ? 0.0 : 1.0;
+    return bt.a(x + d[0], y + d[1], z + d[2]);
+  }
+
+  /** Click at an entity, through clickMouse: left attacks, right interacts. */
+  void clickEntity(int button, sn entity) throws Exception {
+    input(() -> clickMouse(button, new vf(entity)));
+  }
+
+  /** Minecraft.clickMouse with objectMouseOver aimed at the target, as the pick would be. */
+  void clickMouse(int button, vf target) {
+    try {
+      mc.y = target;
+      Method click = Minecraft.class.getDeclaredMethod("a", int.class);
+      click.setAccessible(true);
+      click.invoke(mc, button);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException(error);
     }
   }
 
   void logout() throws Exception {
-    tick.logoutSingle(counter, mc.f::q, net::b);
+    tick.logoutSingle(counter, mc.f::q);
   }
 
   void await(String label, int maxTicks, Condition condition) throws Exception {
@@ -112,20 +138,6 @@ final class OfficialClientOps {
     }
     if (!condition.ok()) {
       throw failTimeout(label, maxTicks);
-    }
-  }
-
-  void awaitNet(String label, int maxPolls, Condition condition) throws Exception {
-    for (int i = 0; i < maxPolls; i++) {
-      WireTickClient.drainAll(counter, net::a);
-      if (condition.ok()) {
-        return;
-      }
-      tick.stepSingle(counter, net::a, 10);
-    }
-    WireTickClient.drainAll(counter, net::a);
-    if (!condition.ok()) {
-      throw failTimeout(label, maxPolls);
     }
   }
 

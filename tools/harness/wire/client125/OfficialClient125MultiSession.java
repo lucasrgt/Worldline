@@ -21,21 +21,23 @@ public final class OfficialClient125MultiSession {
       WireNetCounter counter, String host, int port, boolean isC1) {
     this.mc = mc;
     this.net = net;
-    this.ops = new OfficialClient125Ops(mc, net);
+    this.ops = new OfficialClient125Ops(mc, net, counter, WireTickClient.realtime());
     this.counter = counter;
     this.host = host;
     this.port = port;
     this.isC1 = isC1;
   }
 
-  public static OfficialClient125MultiSession open(String username, String host, int port)
+  public static OfficialClient125MultiSession open(String username, String host, int port,
+      boolean lockstep)
       throws Exception {
     WireRandom.seedMathRandom();
     OfficialClient125Stubs.HeadlessMinecraft mc = OfficialClient125Stubs.createClient(username);
     adl net = new adl(mc, host, port);
     Field nmField = adl.class.getDeclaredField("g");
     nmField.setAccessible(true);
-    WireNetCounter counter = WireNetCounter.attach(nmField.get(net));
+    WireNetCounter counter = lockstep
+        ? WireNetCounter.attach(nmField.get(net)) : WireNetCounter.observe(nmField.get(net));
     return new OfficialClient125MultiSession(mc, net, counter, host, port,
         "WirePlayer1".equals(username));
   }
@@ -45,27 +47,22 @@ public final class OfficialClient125MultiSession {
   }
 
   public void tickOne() {
-    if (mc.f == null || (mc.h != null && mc.s == null
-        && mc.f.a((int) Math.floor(mc.h.o), 0, (int) Math.floor(mc.h.q)) == 0)) {
-      net.b();
-    } else {
-      mc.k();
+    counter.newTick();
+    ops.gameTick();
+    counter.endTick();
+    if (counter.inputPending()) {
+      throw new IllegalStateException("scripted input did not run in its tick");
     }
   }
 
-  public long flushSent() {
-    counter.awaitSendDrained(15_000);
-    return counter.sentCount();
+  /** Packets this client's writer has put on the socket (-1 when free-running). */
+  public long delivered() {
+    return counter.delivered();
   }
 
-  public void receiveAndDrain(long expectedS2c) {
-    if (expectedS2c >= 0) {
-      counter.awaitRead(expectedS2c, 30_000);
-    }
-    net.b();
-    for (int i = 0; i < 64 && counter.hasQueuedReads() && !counter.isTerminated(); i++) {
-      net.b();
-    }
+  /** Waits for the packets the server's writer has put on the socket. */
+  public void receive(long expectedS2c) {
+    counter.awaitRead(expectedS2c, 30_000);
   }
 
   public boolean ready() {
@@ -103,8 +100,7 @@ public final class OfficialClient125MultiSession {
     if (peer == null) {
       throw new IllegalStateException("peer missing before 1.2.5 PvP hit: " + peerName);
     }
-    mc.h.ax();
-    mc.c.b(mc.h, peer);
+    counter.onInput(() -> ops.clickMouse(0, new pl(peer)));
   }
 
   public int health() {
@@ -142,9 +138,8 @@ public final class OfficialClient125MultiSession {
   }
 
   public void placeCobble(int x, int y, int z, int face) {
-    mc.h.ax();
-    // Pass stack copy so Packet15Place serializes pre-place count (avoids vanilla live-ref race).
-    mc.c.a(mc.h, mc.f, ops.slot(1).k(), x, y, z, face);
+    pl target = new pl(x, y, z, face, OfficialClient125Ops.faceCenter(x, y, z, face));
+    counter.onInput(() -> ops.clickMouse(1, target));
   }
 
   public void assertHeadless() {
@@ -153,12 +148,15 @@ public final class OfficialClient125MultiSession {
     }
   }
 
+  /** GuiIngameMenu quit: Packet255 through quitWithPacket / func_28142_c. */
   public void sendQuit() {
+    counter.newTick();
     mc.f.g();
   }
 
-  public void closeNet() {
-    net.c();
+  /** The 2 s close timer of the quit, after the host ran 40 server ticks. */
+  public void closeTimer() {
+    counter.closeTimer();
   }
 
   public String summary(String stage, String peerName) {

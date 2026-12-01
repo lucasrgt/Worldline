@@ -29,7 +29,8 @@ public final class OfficialWireClientMain {
       nb net = new nb(mc, host, port);
       Field nmField = nb.class.getDeclaredField("e");
       nmField.setAccessible(true);
-      WireNetCounter counter = WireNetCounter.attach(nmField.get(net));
+      WireNetCounter counter = tick.isLockstep()
+          ? WireNetCounter.attach(nmField.get(net)) : WireNetCounter.observe(nmField.get(net));
       tick.accept(0);
       OfficialClientSession session = new OfficialClientSession(mc, net, counter, tick);
       Files.createDirectories(stateOut.getParent());

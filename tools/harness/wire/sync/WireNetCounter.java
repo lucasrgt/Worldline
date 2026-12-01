@@ -1,5 +1,4 @@
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -12,98 +11,177 @@ import java.util.concurrent.atomic.AtomicLong;
  * Reflection-based packet-count observer attached to a Mojang {@code NetworkManager} ({@code jl},
  * {@code qq}, {@code pf}, or {@code lg}) before the first wire byte is sent. Wraps {@code m}
  * (read queue), {@code n} (data send queue), and {@code o} (chunk send queue) without altering
- * wire bytes or game logic, enabling exact per-tick synchronization across TCP loopback.
+ * wire bytes or game logic. In lockstep runs it also installs {@link WireWriterModel}, which
+ * sends on the writer thread's real schedule; {@link #delivered()} counts the packets that have
+ * reached the socket.
  */
 public final class WireNetCounter {
   private final Object networkManager;
-  private final Object sendLock;
   private final List<Object> readQueue;
-  private final List<Object> dataQueue;
-  private final List<Object> chunkQueue;
   private final AtomicLong readCount;
-  private final AtomicLong sentCount;
   private final Field runningField;
   private final Field serverTermField;
   private final Field termField;
-  private final Method wakeMethod;
+  private WireWriterModel model;
 
-  private WireNetCounter(Object networkManager, Object sendLock, List<Object> readQueue,
-      List<Object> dataQueue, List<Object> chunkQueue, AtomicLong readCount, AtomicLong sentCount,
-      Field runningField, Field serverTermField, Field termField, Method wakeMethod) {
+  private WireNetCounter(Object networkManager, List<Object> readQueue, AtomicLong readCount,
+      Field runningField, Field serverTermField, Field termField) {
     this.networkManager = networkManager;
-    this.sendLock = sendLock;
     this.readQueue = readQueue;
-    this.dataQueue = dataQueue;
-    this.chunkQueue = chunkQueue;
     this.readCount = readCount;
-    this.sentCount = sentCount;
     this.runningField = runningField;
     this.serverTermField = serverTermField;
     this.termField = termField;
-    this.wakeMethod = wakeMethod;
   }
 
+  /** Counts packets only: the real writer thread keeps its own schedule (free-running runs). */
+  public static WireNetCounter observe(Object networkManager) throws Exception {
+    return attach(networkManager, false);
+  }
+
+  /** Counts packets and replaces the writer thread's schedule by {@link WireWriterModel}. */
   public static WireNetCounter attach(Object networkManager) throws Exception {
+    return attach(networkManager, true);
+  }
+
+  private static WireNetCounter attach(Object networkManager, boolean modeled) throws Exception {
     Class<?> type = networkManager.getClass();
     Field lockField = field(type, "g");
     Field readField = field(type, "m");
     Field dataField = field(type, "n");
     Field chunkField = field(type, "o");
-    Field running = field(type, "l");
-    Field serverTerm = field(type, "q");
-    Field term = field(type, "t");
-    Method wake = type.getDeclaredMethod("a");
-    wake.setAccessible(true);
-
     Object sendLock = lockField.get(networkManager);
     AtomicLong readCounter = new AtomicLong();
-    AtomicLong sentCounter = new AtomicLong();
-    List<Object> wrappedRead;
-    List<Object> wrappedData;
-    List<Object> wrappedChunk;
+    WireNetCounter counter;
     synchronized (sendLock) {
       Collection<?> curRead = (Collection<?>) readField.get(networkManager);
       Collection<?> curData = (Collection<?>) dataField.get(networkManager);
       Collection<?> curChunk = (Collection<?>) chunkField.get(networkManager);
+      if (!curData.isEmpty() || !curChunk.isEmpty()) {
+        throw new IllegalStateException("NetworkManager queued packets before attach");
+      }
       readCounter.set(curRead.size());
-      sentCounter.set(curData.size() + curChunk.size());
-      wrappedRead = Collections.synchronizedList(
-          new CountingList(new ArrayList<>(curRead), readCounter));
-      wrappedData = Collections.synchronizedList(
-          new CountingList(new ArrayList<>(curData), sentCounter));
-      wrappedChunk = Collections.synchronizedList(
-          new CountingList(new ArrayList<>(curChunk), sentCounter));
+      List<Object> wrappedRead = Collections.synchronizedList(
+          new CountingList(new ArrayList<>(curRead), readCounter, null));
+      counter = new WireNetCounter(networkManager, wrappedRead, readCounter,
+          field(type, "l"), field(type, "q"), field(type, "t"));
       readField.set(networkManager, wrappedRead);
-      dataField.set(networkManager, wrappedData);
-      chunkField.set(networkManager, wrappedChunk);
+      dataField.set(networkManager, Collections.synchronizedList(
+          new CountingList(new ArrayList<>(), new AtomicLong(), counter)));
+      chunkField.set(networkManager, Collections.synchronizedList(
+          new CountingList(new ArrayList<>(), new AtomicLong(), counter)));
     }
-    return new WireNetCounter(networkManager, sendLock, wrappedRead, wrappedData, wrappedChunk,
-        readCounter, sentCounter, running, serverTerm, term, wake);
+    if (modeled) {
+      counter.model = WireWriterModel.attach(networkManager);
+    }
+    return counter;
   }
 
-  public void withSendLock(Runnable action) {
-    synchronized (sendLock) {
-      action.run();
+  public boolean isModeled() {
+    return model != null;
+  }
+
+  /** Called before each tick of the driving thread. */
+  public void newTick() {
+    if (model != null) {
+      model.newTick();
     }
+  }
+
+  /** Called after each tick of the driving thread. */
+  public void endTick() {
+    if (model != null) {
+      try {
+        model.endTick();
+      } catch (java.io.IOException error) {
+        throw new IllegalStateException(error);
+      }
+    }
+  }
+
+  /** The close timer of serverShutdown: one more wake, then networkShutdown("disconnect.closed"). */
+  public void closeTimer() {
+    if (model == null) {
+      return;
+    }
+    if (!isRunning()) {
+      // the server closed first (1.2.5 flushes the quit at once): the reader saw end of stream
+      if ("disconnect.closed".equals(terminationReason())) {
+        throw new IllegalStateException("the game's 2 s close timer ran before the modeled ticks");
+      }
+      return;
+    }
+    try {
+      java.lang.reflect.Method shutdown =
+          networkManager.getClass().getMethod("a", String.class, Object[].class);
+      model.closeTimer(() -> {
+        try {
+          shutdown.invoke(networkManager, "disconnect.closed", new Object[0]);
+        } catch (ReflectiveOperationException error) {
+          throw new IllegalStateException(error);
+        }
+      });
+    } catch (ReflectiveOperationException | java.io.IOException error) {
+      throw new IllegalStateException(error);
+    }
+  }
+
+  /** Runs {@code action} at the input point of the next tick (now when free-running). */
+  public void onInput(Runnable action) {
+    if (model == null) {
+      action.run();
+    } else {
+      model.onInput(action);
+    }
+  }
+
+  /**
+   * The input point is not the wake: 1.2.5 processes packets in WorldClient.tick, after runTick's
+   * input; the caller runs {@link #runInput()} where updateController ends instead.
+   */
+  public void inputAtUpdateController() {
+    if (model != null) {
+      model.inputAtWake = false;
+    }
+  }
+
+  public void runInput() {
+    if (model != null) {
+      model.runInput();
+    }
+  }
+
+  public boolean inputPending() {
+    return model != null && model.inputPending();
+  }
+
+  /** Packets sent by this side that have reached the socket. */
+  public long delivered() {
+    return model == null ? -1L : model.delivered();
   }
 
   public long readCount() {
     return readCount.get();
   }
 
-  public long sentCount() {
-    return sentCount.get();
-  }
-
   public boolean hasQueuedReads() {
     return !readQueue.isEmpty();
   }
 
-  public boolean isSendClosed() {
+  public boolean isRunning() {
     try {
-      return !runningField.getBoolean(networkManager)
-          || termField.getBoolean(networkManager);
+      return runningField.getBoolean(networkManager);
     } catch (IllegalAccessException error) {
+      throw new IllegalStateException(error);
+    }
+  }
+
+  private String terminationReason() {
+    try {
+      Field reason = networkManager.getClass().getDeclaredField("u");
+      reason.setAccessible(true);
+      return (String) reason.get(networkManager);
+    } catch (ReflectiveOperationException error) {
       throw new IllegalStateException(error);
     }
   }
@@ -118,26 +196,14 @@ public final class WireNetCounter {
     }
   }
 
-  public void wake() {
-    try {
-      wakeMethod.invoke(networkManager);
-    } catch (ReflectiveOperationException error) {
-      throw new IllegalStateException(error);
-    }
+  private boolean hidden() {
+    return model != null && model.isRealWriter(Thread.currentThread());
   }
 
-  public void awaitSendDrained(long timeoutMillis) {
-    long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
-    while (System.nanoTime() < deadline) {
-      if ((dataQueue.isEmpty() && chunkQueue.isEmpty()) || isSendClosed()) {
-        wake();
-        return;
-      }
-      wake();
-      pause1ms();
+  private void dequeued() {
+    if (model != null) {
+      model.onDequeue();
     }
-    throw new IllegalStateException("timed out draining NetworkManager send queues"
-        + " (data=" + dataQueue.size() + ", chunk=" + chunkQueue.size() + ")");
   }
 
   public void awaitRead(long expectedCount, long timeoutMillis) {
@@ -179,13 +245,16 @@ public final class WireNetCounter {
     return f;
   }
 
+  /** A send queue hides its packets from the parked real writer thread. */
   private static final class CountingList extends AbstractList<Object> {
     private final List<Object> delegate;
     private final AtomicLong counter;
+    private final WireNetCounter owner;
 
-    CountingList(List<Object> delegate, AtomicLong counter) {
+    CountingList(List<Object> delegate, AtomicLong counter, WireNetCounter owner) {
       this.delegate = delegate;
       this.counter = counter;
+      this.owner = owner;
     }
 
     @Override
@@ -195,7 +264,7 @@ public final class WireNetCounter {
 
     @Override
     public int size() {
-      return delegate.size();
+      return owner != null && owner.hidden() ? 0 : delegate.size();
     }
 
     @Override
@@ -220,6 +289,9 @@ public final class WireNetCounter {
 
     @Override
     public Object remove(int index) {
+      if (owner != null) {
+        owner.dequeued();
+      }
       return delegate.remove(index);
     }
   }

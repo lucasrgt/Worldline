@@ -31,7 +31,8 @@ public final class OfficialWire125ClientMain {
       adl net = new adl(mc, host, port);
       Field nmField = adl.class.getDeclaredField("g");
       nmField.setAccessible(true);
-      WireNetCounter counter = WireNetCounter.attach(nmField.get(net));
+      WireNetCounter counter = tick.isLockstep()
+          ? WireNetCounter.attach(nmField.get(net)) : WireNetCounter.observe(nmField.get(net));
       tick.accept(0);
       OfficialClient125Session session =
           new OfficialClient125Session(mc, net, host, port, counter, tick);

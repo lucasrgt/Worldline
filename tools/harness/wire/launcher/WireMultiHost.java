@@ -18,6 +18,7 @@ public final class WireMultiHost {
   private final WireTickClient tick;
   private final List<String> c1State = new ArrayList<>();
   private final List<String> c2State = new ArrayList<>();
+  private boolean c2Connected;
 
   private WireMultiHost(Peer c1, Peer c2, WireTickClient tick) {
     this.c1 = c1;
@@ -63,12 +64,13 @@ public final class WireMultiHost {
 
   private void run(String host, int port) throws Exception {
     // Stage 1: Join C1, then join C2, wait for mutual spawn, tick out C2 60-tick join invuln.
-    c1.connect("WirePlayer1", host, port);
+    c1.connect("WirePlayer1", host, port, tick.isLockstep());
     tick.accept(0);
     c1.sendHandshake();
     await("c1-ready", 400, true, false, c1::ready);
 
-    c2.connect("WirePlayer2", host, port);
+    c2.connect("WirePlayer2", host, port, tick.isLockstep());
+    c2Connected = true;
     tick.accept(1);
     c2.sendHandshake();
     await("c2-ready+peers", 400, true, true,
@@ -145,25 +147,28 @@ public final class WireMultiHost {
     c1State.add(c1.summary("stage.04_block_coop", "WirePlayer2"));
     c2State.add(c2.summary("stage.04_block_coop", "WirePlayer1"));
 
-    // Stage 5: C2 disconnects cleanly, C1 observes peer despawn, then C1 disconnects cleanly.
+    // Stage 5: C2 quits as GuiIngameMenu does, its 2 s close timer runs while C1 keeps playing
+    // and observes the peer despawn; then C1 quits the same way.
     c1.assertHeadless();
     c2.assertHeadless();
     c2.sendQuit();
-    c1.tickOne();
-    long s1 = c1.flushSent();
-    long s2 = c2.flushSent();
-    long[] r = tick.step(s1, s2);
-    c2.closeNet();
-    tick.drop(1);
-    c1.receiveAndDrain(r[0]);
+    for (int i = 0; i < WireTickClient.CLOSE_TIMER_TICKS; i++) {
+      stepOnce(true, false);
+    }
+    c2.closeTimer();
     await("c2-despawned", 30, true, false, () -> c1.peerGone("WirePlayer2"));
+    tick.drop(1);
+    c2Connected = false;
     c2State.add("stage.05_logout clean=true headless=true");
     c1State.add("stage.05_logout peerDespawned=true clean=true headless=true");
 
     c1.sendQuit();
-    long finalS1 = c1.flushSent();
-    tick.step(finalS1, -1L);
-    c1.closeNet();
+    for (int i = 0; i < WireTickClient.CLOSE_TIMER_TICKS; i++) {
+      stepOnce(false, false);
+    }
+    c1.closeTimer();
+    stepOnce(false, false);
+    stepOnce(false, false);
     tick.drop(0);
   }
 
@@ -173,6 +178,11 @@ public final class WireMultiHost {
     }
   }
 
+  /**
+   * One round: the active clients tick (C1 then C2), every connected client reports what its
+   * writer has put on the socket, the server ticks, and the active clients wait for what the
+   * server's writers put on the socket. A client that has quit no longer ticks or reads.
+   */
   private void stepOnce(boolean c1Active, boolean c2Active) throws Exception {
     if (c1Active) {
       c1.tickOne();
@@ -180,14 +190,14 @@ public final class WireMultiHost {
     if (c2Active) {
       c2.tickOne();
     }
-    long s1 = c1Active ? c1.flushSent() : -1L;
-    long s2 = c2Active ? c2.flushSent() : -1L;
+    long s1 = c1.delivered();
+    long s2 = c2Connected ? c2.delivered() : -1L;
     long[] r = tick.step(s1, s2);
-    if (c1Active) {
-      c1.receiveAndDrain(r[0]);
+    if (tick.isLockstep() && c1Active) {
+      c1.receive(r[0]);
     }
-    if (c2Active) {
-      c2.receiveAndDrain(r[1]);
+    if (tick.isLockstep() && c2Active) {
+      c2.receive(r[1]);
     }
   }
 
@@ -221,9 +231,9 @@ public final class WireMultiHost {
       this.type = loader.loadClass(className);
     }
 
-    void connect(String username, String host, int port) throws Exception {
-      Method m = type.getMethod("open", String.class, String.class, int.class);
-      this.instance = m.invoke(null, username, host, port);
+    void connect(String username, String host, int port, boolean lockstep) throws Exception {
+      Method m = type.getMethod("open", String.class, String.class, int.class, boolean.class);
+      this.instance = m.invoke(null, username, host, port, lockstep);
     }
 
     void sendHandshake() throws Exception {
@@ -234,12 +244,12 @@ public final class WireMultiHost {
       call("tickOne");
     }
 
-    long flushSent() throws Exception {
-      return (Long) call("flushSent");
+    long delivered() throws Exception {
+      return (Long) call("delivered");
     }
 
-    void receiveAndDrain(long expectedS2c) throws Exception {
-      type.getMethod("receiveAndDrain", long.class).invoke(instance, expectedS2c);
+    void receive(long expectedS2c) throws Exception {
+      type.getMethod("receive", long.class).invoke(instance, expectedS2c);
     }
 
     boolean ready() throws Exception {
@@ -316,8 +326,8 @@ public final class WireMultiHost {
       call("sendQuit");
     }
 
-    void closeNet() throws Exception {
-      call("closeNet");
+    void closeTimer() throws Exception {
+      call("closeTimer");
     }
 
     String summary(String stage, String peerName) throws Exception {

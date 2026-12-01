@@ -14,6 +14,8 @@ import java.nio.charset.StandardCharsets;
  * for external {@code --server} crossplay binaries.
  */
 public final class WireTickClient implements AutoCloseable {
+  /** ThreadCloseConnection and ThreadMonitorConnection sleep 2000 ms: 40 ticks. */
+  public static final int CLOSE_TIMER_TICKS = 40;
   private final Socket socket;
   private final BufferedReader in;
   private final PrintWriter out;
@@ -59,7 +61,7 @@ public final class WireTickClient implements AutoCloseable {
 
   public long[] step(long... expectedC2sCounts) throws IOException {
     if (socket == null) {
-      sleepMillis(50);
+      pace();
       long[] none = new long[expectedC2sCounts.length];
       for (int i = 0; i < none.length; i++) {
         none[i] = -1L;
@@ -86,38 +88,65 @@ public final class WireTickClient implements AutoCloseable {
     return s2cCounts;
   }
 
-  public void stepSingle(WireNetCounter counter, Runnable drainOnce, int realTimeMs)
+  /**
+   * One client tick: the game tick itself ({@code runTick} or, before the world exists, the
+   * {@code GuiConnecting.updateScreen} packet pump), then the server tick, then the wait for the
+   * packets the server's writer has put on the socket. The client processes them in its next
+   * tick, as the real client does.
+   */
+  public void stepSingle(WireNetCounter counter, Runnable gameTick, int realTimeMs)
       throws IOException {
-    if (socket != null && counter != null) {
-      counter.awaitSendDrained(15_000);
-      long[] r = step(counter.sentCount());
+    counter.newTick();
+    gameTick.run();
+    counter.endTick();
+    if (socket != null && counter.isModeled()) {
+      long[] r = step(counter.delivered());
       counter.awaitRead(r[0], 30_000);
-      drainAll(counter, drainOnce);
     } else {
-      sleepMillis(realTimeMs);
+      pace();
     }
   }
 
-  public static void drainAll(WireNetCounter counter, Runnable drainOnce) {
-    drainOnce.run();
-    if (counter != null) {
-      for (int i = 0; i < 64 && counter.hasQueuedReads() && !counter.isTerminated(); i++) {
-        drainOnce.run();
-      }
-    }
-  }
-
-  public void logoutSingle(WireNetCounter counter, Runnable sendQuit, Runnable closeNet)
+  /**
+   * Quit as GuiIngameMenu does: Packet255 through quitWithPacket / func_28142_c, then no more
+   * client ticks. The game's close timer (ThreadCloseConnection / ThreadMonitorConnection) wakes
+   * the writer and shuts the connection down 2 s later; the server ticks 40 times meanwhile.
+   */
+  public void logoutSingle(WireNetCounter counter, Runnable sendQuit)
       throws IOException {
+    counter.newTick();
     sendQuit.run();
-    if (socket != null && counter != null) {
-      counter.awaitSendDrained(5_000);
-      step(counter.sentCount());
-      closeNet.run();
+    if (socket != null && counter.isModeled()) {
+      for (int i = 0; i < CLOSE_TIMER_TICKS; i++) {
+        step(counter.delivered());
+      }
+      counter.closeTimer();
+      step(counter.delivered());
+      step(counter.delivered());
       drop(0);
     } else {
-      sleepMillis(120);
-      closeNet.run();
+      sleepMillis(CLOSE_TIMER_TICKS * 50 + 200);
+    }
+  }
+
+  private long nextTick;
+  /** -Dwire.tickLog=FILE: free-running client tick ends (System.nanoTime), for latency checks. */
+  private static final java.util.List<Long> TICK_LOG =
+      System.getProperty("wire.tickLog") == null ? null : new java.util.ArrayList<>();
+
+  /** Free-running: the client Timer's 20 ticks per second, on an absolute schedule. */
+  private void pace() throws IOException {
+    long now = System.nanoTime();
+    if (TICK_LOG != null) {
+      TICK_LOG.add(now);
+    }
+    if (nextTick == 0L) {
+      nextTick = now;
+    }
+    nextTick += 50_000_000L;
+    long wait = (nextTick - now) / 1_000_000L;
+    if (wait > 0) {
+      sleepMillis((int) wait);
     }
   }
 
@@ -143,6 +172,17 @@ public final class WireTickClient implements AutoCloseable {
 
   @Override
   public void close() {
+    if (TICK_LOG != null) {
+      try {
+        StringBuilder sb = new StringBuilder();
+        for (long t : TICK_LOG) {
+          sb.append(t).append('\n');
+        }
+        java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("wire.tickLog")),
+            sb.toString());
+      } catch (IOException ignored) {
+      }
+    }
     if (socket == null) {
       return;
     }

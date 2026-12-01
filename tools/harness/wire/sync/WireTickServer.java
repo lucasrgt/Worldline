@@ -109,6 +109,7 @@ public final class WireTickServer {
         } else if ("DROP".equals(cmd) && parts.length == 2) {
           int slot = Integer.parseInt(parts[1]);
           slots[slot] = null;
+          // a dropped connection's writer is the game's again only through networkShutdown
           out.println("OK");
         } else if ("QUIT".equals(cmd)) {
           out.println("OK");
@@ -153,11 +154,15 @@ public final class WireTickServer {
 
   private String handleStep(String[] parts) throws Exception {
     int count = parts.length - 1;
-    long[] expected = new long[count];
     for (int i = 0; i < count; i++) {
-      expected[i] = Long.parseLong(parts[i + 1]);
-      if (expected[i] >= 0 && slots[i] != null) {
-        slots[i].awaitRead(expected[i], 30_000);
+      long expected = Long.parseLong(parts[i + 1]);
+      if (expected >= 0 && slots[i] != null) {
+        slots[i].awaitRead(expected, 30_000);
+      }
+    }
+    for (WireNetCounter slot : slots) {
+      if (slot != null) {
+        slot.newTick();
       }
     }
     doTick.invoke(server);
@@ -166,11 +171,16 @@ public final class WireTickServer {
     }
     StringBuilder reply = new StringBuilder("OK");
     for (int i = 0; i < count; i++) {
-      if (expected[i] >= 0 && slots[i] != null) {
-        slots[i].awaitSendDrained(30_000);
-        reply.append(' ').append(slots[i].sentCount());
+      if (slots[i] != null) {
+        slots[i].endTick();
+        reply.append(' ').append(slots[i].delivered());
       } else {
         reply.append(" -1");
+      }
+    }
+    for (int i = count; i < MAX_SLOTS; i++) {
+      if (slots[i] != null) {
+        slots[i].endTick();
       }
     }
     return reply.toString();

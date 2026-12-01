@@ -1,4 +1,6 @@
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import net.minecraft.client.Minecraft;
 import java.util.List;
 import java.util.Locale;
 import org.lwjgl.input.Keyboard;
@@ -25,23 +27,29 @@ final class OfficialClient125Ops {
     this.net = net;
     this.counter = counter;
     this.tick = tick;
-  }
-
-  void click(int wid, int slotIdx, int button) throws Exception {
-    mc.c.a(wid, slotIdx, button, false, mc.h);
-    tick(2);
-    if (!tick.isLockstep()) {
-      BoundedSleep.millis(60);
-      net.b();
+    if (counter != null) {
+      counter.inputAtUpdateController();
+      try {
+        OfficialClient125Stubs.hookUpdateController(mc, counter::runInput);
+      } catch (Exception error) {
+        throw new IllegalStateException(error);
+      }
     }
   }
 
+  /** A slot click in the open container, as GuiContainer.mouseClicked sends it. */
+  void click(int wid, int slotIdx, int button) throws Exception {
+    input(() -> mc.c.a(wid, slotIdx, button, false, mc.h));
+    tick(1);
+  }
+
+  /** Right click at the sky with the item held, the use key kept down until it is used up. */
   void consumeHeld(int hotbarSlot) throws Exception {
     mc.h.ap.c = hotbarSlot;
     tick(2);
     mc.A.x.e = true;
-    mc.c.a(mc.h, mc.f, slot(hotbarSlot));
-    for (int i = 0; i < 36; i++) {
+    input(() -> clickMouse(1, null));
+    for (int i = 0; i < 35; i++) {
       if (!mc.h.aj()) {
         mc.A.x.e = false;
       }
@@ -73,34 +81,65 @@ final class OfficialClient125Ops {
     tick(4);
   }
 
+  /**
+   * One tick as the real client runs it: Minecraft.runTick once the world exists, and before
+   * that GuiConnecting.updateScreen, whose only work is NetClientHandler.processReadPackets.
+   */
   void tick(int count) throws Exception {
     for (int i = 0; i < count; i++) {
-      if (mc.f == null) {
-        net.b();
-      } else if (mc.h != null
-          && ((mc.h.ar.f == 0 && mc.s != null)
-              || mc.f.a((int) Math.floor(mc.h.o), 0, (int) Math.floor(mc.h.q)) == 0
-              || (mc.h.aB == -1 && mc.h.o > 2.0D))) {
-        net.b();
-      } else {
-        mc.k();
+      tick.stepSingle(counter, this::gameTick, TICK_MS);
+      if (counter.inputPending()) {
+        throw new IllegalStateException("scripted input did not run in its tick");
       }
       totalTicks++;
-      tick.stepSingle(counter, net::b, TICK_MS);
     }
   }
 
-  void waitServerTicks(int count) throws Exception {
-    for (int i = 0; i < count; i++) {
-      tick.stepSingle(counter, net::b, TICK_MS);
-      if (!tick.isLockstep()) {
-        net.b();
-      }
+  void gameTick() {
+    if (mc.f == null) {
+      net.b();
+    } else {
+      mc.k();
+    }
+  }
+
+  /** Runs a scripted input at runTick's input point of the next tick, then that tick. */
+  void input(Runnable action) throws Exception {
+    counter.onInput(action);
+    tick(1);
+  }
+
+  /** Right click (button 1) or left click (button 0) at a block face, through clickMouse. */
+  void clickBlock(int button, int x, int y, int z, int face) throws Exception {
+    input(() -> clickMouse(button, new pl(x, y, z, face, faceCenter(x, y, z, face))));
+  }
+
+  /** The middle of a block face (0 bottom, 1 top, 2 north, 3 south, 4 west, 5 east). */
+  static bo faceCenter(int x, int y, int z, int face) {
+    double[] d = {0.5, 0.5, 0.5};
+    d[face < 2 ? 1 : face < 4 ? 2 : 0] = face % 2 == 0 ? 0.0 : 1.0;
+    return bo.a(x + d[0], y + d[1], z + d[2]);
+  }
+
+  /** Click at an entity, through clickMouse: left attacks, right interacts. */
+  void clickEntity(int button, nn entity) throws Exception {
+    input(() -> clickMouse(button, new pl(entity)));
+  }
+
+  /** Minecraft.clickMouse with objectMouseOver aimed at the target (null: the sky). */
+  void clickMouse(int button, pl target) {
+    try {
+      mc.z = target;
+      Method click = Minecraft.class.getDeclaredMethod("c", int.class);
+      click.setAccessible(true);
+      click.invoke(mc, button);
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException(error);
     }
   }
 
   void logout() throws Exception {
-    tick.logoutSingle(counter, mc.f::g, net::c);
+    tick.logoutSingle(counter, mc.f::g);
   }
 
   void await(String label, int maxTicks, Condition condition) throws Exception {
@@ -112,20 +151,6 @@ final class OfficialClient125Ops {
     }
     if (!condition.ok()) {
       throw failTimeout(label, maxTicks);
-    }
-  }
-
-  void awaitNet(String label, int maxPolls, Condition condition) throws Exception {
-    for (int i = 0; i < maxPolls; i++) {
-      WireTickClient.drainAll(counter, net::b);
-      if (condition.ok()) {
-        return;
-      }
-      tick.stepSingle(counter, net::b, 10);
-    }
-    WireTickClient.drainAll(counter, net::b);
-    if (!condition.ok()) {
-      throw failTimeout(label, maxPolls);
     }
   }
 
