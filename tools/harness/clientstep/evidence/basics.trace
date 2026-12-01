@@ -1122,7 +1122,7 @@ inv slot=2 hash=4a59d825900d331f
 I 278:1:1 3:16:0 297:1:0 50:7:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor 4:20:0 | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:16:0 297:1:0 50:7:0 - - - - -
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 4 0 0 0
-i slot 9 0 88,129
+i slot 9 0 141,129
 t 115 time=115 rng=5130f38b2f18 math=3803213368de display=115 next-id=3050 entities=24 screen=inventory focus=0 dim=0 renders=136
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=4a59d825900d331f
@@ -1142,7 +1142,7 @@ inv slot=2 hash=43438e2ad4d7c90e
 I 278:1:1 3:16:0 297:1:0 50:7:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor 4:19:0 | window 0 - 4:1:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:16:0 297:1:0 50:7:0 - - - - -
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 6 0 0 0
-i slot 1 1 168,71
+i slot 1 1 221,71
 t 118 time=118 rng=2d3d43eaf112 math=c3d94606ac60 display=118 next-id=3076 entities=24 screen=inventory focus=0 dim=0 renders=139
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=43438e2ad4d7c90e
@@ -1161,7 +1161,7 @@ inv slot=2 hash=144268a4497c06fd
 I 278:1:1 3:16:0 297:1:0 50:7:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - 4:1:0 4:19:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 3:16:0 297:1:0 50:7:0 - - - - -
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 6 0 0 0
-i slot 2 0 186,71
+i slot 2 0 239,71
 t 121 time=121 rng=247cb26895a7 math=3921a775cfa0 display=121 next-id=3148 entities=24 screen=inventory focus=0 dim=0 renders=142
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd
@@ -1178,7 +1178,7 @@ p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b400
 inv slot=2 hash=144268a4497c06fd
 r b -1 63 4 5 0 404fe081b739491e 4012cccccc000003
 fx 4 0 0 0
-i slot 0 0 224,81
+i slot 0 0 277,81
 t 124 time=124 rng=9f3458b987a0 math=7e74f6b19040 display=124 next-id=3232 entities=24 screen=inventory focus=0 dim=0 renders=145
 p 3fe0000000000000 405027ae14800000 4012cccccc000003 0 bfb41205c28f5c29 0 42b40000 42700000 g=1 fall=0 hp=17 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=2 hash=144268a4497c06fd

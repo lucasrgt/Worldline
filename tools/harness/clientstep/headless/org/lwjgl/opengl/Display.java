@@ -11,6 +11,6 @@ public final class Display {
     public static boolean isCreated() { return false; }
     public static boolean isActive() { return true; }
     public static boolean isCloseRequested() { return false; }
-    public static int getWidth() { return 320; }
-    public static int getHeight() { return 240; }
+    public static int getWidth() { return 854; }
+    public static int getHeight() { return 480; }
 }

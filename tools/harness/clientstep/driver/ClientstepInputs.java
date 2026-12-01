@@ -227,17 +227,27 @@ final class ClientstepInputs {
     return "missing";
   }
 
-  /** GuiScreen.handleMouseInput inverted: GUI coordinates to LWJGL event coordinates. */
+  /**
+   * GuiScreen.handleMouseInput inverted: GUI coordinates to LWJGL event coordinates. Vanilla maps
+   * an event at (ex, ey) to (ex * width / displayWidth, height - ey * height / displayHeight - 1)
+   * in integer arithmetic; the pointer is the smallest window pixel that maps to (x, y).
+   */
   private String click(int x, int y, int button) {
     ClientstepScript.require(mc.currentScreen != null, "GUI click without a screen");
     GuiScreen screen = mc.currentScreen;
-    ClientstepScript.require(screen.width == mc.displayWidth && screen.height == mc.displayHeight,
-        "GUI scale must be 1");
-    pointerX = x;
-    pointerY = screen.height - 1 - y;
+    pointerX = pixel(x, screen.width, mc.displayWidth);
+    pointerY = pixel(screen.height - 1 - y, screen.height, mc.displayHeight);
     Mouse.worldlinePush(button, true, 0, pointerX, pointerY);
     Mouse.worldlinePush(button, false, 0, pointerX, pointerY);
     return x + "," + y;
+  }
+
+  /** The smallest window coordinate e in [0, window) with e * gui / window == scaled. */
+  private static int pixel(int scaled, int gui, int window) {
+    for (int e = 0; e < window; e++)
+      if (e * gui / window == scaled)
+        return e;
+    throw new IllegalStateException("GUI coordinate " + scaled + " is outside the " + gui + "-wide screen");
   }
 
   private int key(String name) {

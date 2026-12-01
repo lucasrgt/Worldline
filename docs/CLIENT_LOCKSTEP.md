@@ -123,7 +123,7 @@ It skips the display, GL state, `Keyboard/Mouse/Controllers.create`, `loadSoundS
 
 | Vanilla object | Substitute | Why it is safe |
 | --- | --- | --- |
-| `Minecraft` | subclass without an applet; a crash report fails the run | `displayUnexpectedThrowable` is abstract |
+| `Minecraft` | subclass without an applet, built with the vanilla default window of 854 x 480 (`Minecraft.startMainThread`); a crash report fails the run | `displayUnexpectedThrowable` is abstract; the window size sets the projection aspect, the frustum and the automatic GUI scale (2, a 427 x 240 GUI) as for a default client |
 | `RenderEngine` | texture ids are 0, uploads and skin downloads are no-ops | `updateDynamicTextures` and every `TextureFX.onTick` still run (they draw `Math.random()`) |
 | `RenderGlobal` | `render frames`: the vanilla object from its own constructor, GL calls go to the stand-in. `render none`: allocated without its constructor, re-render marks are no-ops | `playSound`, `spawnParticle`, `func_28136_a` (aux events), `playRecord`, `obtainEntitySkin`, `updateClouds` are vanilla in both modes; `render none` keeps `Block.leaves.setGraphicsLevel(fancyGraphics)` from `loadRenderers` |
 | `LoadingScreenRenderer` | draws nothing | only draws |
@@ -210,7 +210,7 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `wheel N` | mouse wheel event |
 | `turn DX DY` | `Entity.func_346_d(DX, DY)`, the mouse-look path (yaw += DX * 0.15, pitch -= DY * 0.15 clamped) |
 | `look YAW PITCH` | sets rotation and previous rotation directly |
-| `slot I B` | moves the pointer to the centre of container slot I of the open `GuiContainer` and queues press and release of button B (shift-click = `key sneak down` on an earlier tick) |
+| `slot I B` | moves the pointer to the centre of container slot I of the open `GuiContainer` and queues press and release of button B (shift-click = `key sneak down` on an earlier tick); GUI coordinates become window pixels by inverting `GuiScreen.handleMouseInput` (the smallest pixel that maps back) |
 | `outside B` | press and release at GUI (0, 0), outside every window: drops the held stack |
 | `button ID` | press and release on the open screen's `GuiButton` ID |
 | `respawn` | the death screen's Respawn button, or Escape when another screen is open |
@@ -572,41 +572,41 @@ health, inventory and position, and then plays seeded or systematic input:
 
 | Script | World, render, ticks | Content | Trace SHA-256 |
 | --- | --- | --- | --- |
-| `basics` | flat, frames, 220 ticks | hand-written: every input kind once; trace published (`basics.trace`) | `2e66e5496a912cb97f03dd0147e6958539deef09e8788810adde7b58fa2f5c8d` |
-| `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `dcda9519d532938df7b9643035459c57f1ecb0eba3a6d8cc3500afd6c8ee4345` |
-| `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `f7a106fd9e52dfb9d46fbc26e6f192ba3b0a831192a076a52a9c6dc0c2cf1bf0` |
-| `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `ba40538bb476d0e2b5c9576b860785f226ce73c45fb8f5d0b5119bdff9b25f73` |
-| `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `f5747f98f6ea641c5166f9063c751e5d22f8fa358d8d7db571c40579062382e9` |
-| `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `ee5ca93c6e23f1ced071bb676101cf4ecb8ee7927c8f8e0bc496824d5922de44` |
-| `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `857bd55c4905531ff5ad6f5b1114b8696b78a42e25cf97068de4aa9f5b4abc43` |
-| `mining-iron-tools` | flat, frames, 5331 ticks | 70 blocks, iron tools | `f3c572aef85f7f1d199ae7dc033ca0c2b085faf46b04fdd9b9b81fade3168c57` |
-| `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `6c562caa03da1e8c8b54dc20a558431f053d42c5617285d1bf32a59c10236a23` |
-| `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `f8abc7ce8053fc63f1cb68f2c9179ce4e4a8b6f5930652187967425f47f3c77f` |
-| `placing` | flat, frames, 4087 ticks | 93 placeable items | `7e340c3490b564e8adf7e1e8241063c6702387edfd83ece53227c7eb27d1791d` |
-| `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `07a39d77d270b43172fb632ed99f1104f3f956ae3eeff302c73fa6680f4c5f95` |
-| `gui` | flat, frames, 5675 ticks | inventory, workbench, chest, furnace, dispenser | `3013cc09ba23353a7056d8433574533e998d343e74e06709af285b6cb356f404` |
-| `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `bff93caade2f2ccccaaae74198335d7793cea646013ef7b698700ce8d2ef4685` |
+| `basics` | flat, frames, 220 ticks | hand-written: every input kind once; trace published (`basics.trace`) | `cda92403df9474dc5d08032ecfb0af10d0222c15ffa4a80e50b52477140912f8` |
+| `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `3fb98fcaef5a4befc97279d6053d8b18e44ade869d73d48f75e41dadc83684c9` |
+| `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `21934fd82efb9d82d631255e98f6c0f3b42ab3d7bd434f4752a7b04682d2b533` |
+| `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `f87e713117a16ccc9ebeca52a025b48b3e3e7b6dc683e79f72684e687610ea92` |
+| `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `ed6a2fabbff868cee10939618a4928c221deb6739d9b86f9f08cd6c803579441` |
+| `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `869d6d57a297f2bab6ad7d819940b919057f926e4c2058e7ac817250e95e892c` |
+| `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `d6c5b50e376e44e220238e209d00e912d9dbb6efcb3a49414c91b1f2e3ecddfa` |
+| `mining-iron-tools` | flat, frames, 5331 ticks | 70 blocks, iron tools | `5c5d386526072b55a7850d69d053766e0d8eff11dacad9199a2cc1cef94f2da0` |
+| `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `ba0e4bc83d8fe193dee21827923de5bc65704d4b62c85ed63ec3f0f0b31ffe67` |
+| `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `96535a3f5e23c3567dbbb2d6d19c341eb490ab5c60ba894e0f2f34dd8c6693fa` |
+| `placing` | flat, frames, 4087 ticks | 93 placeable items | `afe6225ff8816f22208c53b6ecc611b5d1425701f1f282e796690d123b943d4f` |
+| `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `415982320f32d9b46ef9259c40bf6323e364f5b11868a12b20d2794fc27f3394` |
+| `gui` | flat, frames, 5675 ticks | inventory, workbench, chest, furnace, dispenser | `0236a9952a1a427bd0f7a423819831b3093d1d74b8de49d544581bd33df7d244` |
+| `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `cd2625d1422f34ee3bac8586e52ef91dbd2e9190e4c430eca1c9a9c8dc3f8338` |
 | `beds` | flat, frames, 5765 ticks | sleeping at night and by day | `de600719d5025b8d463d035ee5484709d840ed6b6468982c9bf6de677679ee8d` |
-| `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `3abcb3ca60c403a7f32cad717a61fac44cdb355f4294378a916430b01eae5a61` |
-| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `f8097a3d98226d11f87821feead5b543eb798b4fdc875b35700071452b8c8170` |
-| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `a39b615f87f309f86fc85e3fade6b73fc74995a5ba0f331492bf4c5b4b2d0c5b` |
+| `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `a561bd812578219faa3a0a06db50a1a2666320427a51833774503044c4375ea0` |
+| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `8b0ce62e7ca3657e9ff8a64447fb63ca199887fafbe540934fdbcf6788f00641` |
+| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `c40cbdb38c31758d8ecd286d67e1b644db0abb22b48765beeefb997142c7a4a7` |
 | `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `8e1a6fc23187fc87004665e0e0a6a2c55707b34bf9e257258bc3ab1284e0ac3b` |
 | `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `333ad447e82816d0f0af44a64d3857e9d3984264537b9a77d76a73a8fe409070` |
 | `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `e10f7b5885833dcf5aae4ecd4c4e4b3c5db8f26599f2e902b0d7e4dbc9a2dd82` |
 | `feel-weather-portal` | flat, frames, trace 2, 360 ticks | cave ambient, rain/thunder/lightning, snowball/heart particles, Nether portal + TextureFX | `ec12d860b553779fed384bdadbc240746a4a26359944081c53deae13926c0f95` |
-| `cov-redstone-pistons` | flat, frames, trace 3, 780 ticks | redstone wire/torches/burnout, 4-delay repeaters, 4-wall buttons/levers/trapdoors, plates, doors, 5-instrument note blocks, dispenser, regular/sticky pistons, TNT chains | `5ebf32f4ef836a1fc8972c0af0cb2079dd0f66a675dfc6df069b434cf7869d4e` |
+| `cov-redstone-pistons` | flat, frames, trace 3, 780 ticks | redstone wire/torches/burnout, 4-delay repeaters, 4-wall buttons/levers/trapdoors, plates, doors, 5-instrument note blocks, dispenser, regular/sticky pistons, TNT chains | `2a6618fe6cc31a81c88799603fe417052036bd3a4ae14a14960b48580aa0f66e` |
 | `cov-wolves` | flat, frames, trace 3, 680 ticks | wolf begging head-tilt, bone taming, sit/stand, raw/cooked pork healing & tail angle, wet shaking, follow/teleport, owner defense, angry pack, hunting sheep | `d2beb98f00551d7f032a9134355e1f51f8335ca457744ca543c8055e68ebfb36` |
 | `cov-nether-combat` | flat, frames, trace 3, 640 ticks | Ghast targeting/attackCounter/face/fireball deflection & explosion, PigZombie pack provocation, Slime squish & splitting, lightning-charged Creeper & Pig conversion | `3385d97c76d9ad56b5c798502551083605d5abb87fc48fbe14576c35e029babf` |
-| `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `4103a7f73631f8effd229a7125be8f8343f37dfceb1dbf5bbdcf1311eb1ccc79` |
+| `cov-vehicles-rails` | flat, frames, trace 3, 680 ticks | straight/curved/sloped/powered/detector rails, RailLogic T-junction, rideable/chest/furnace minecarts, cart collisions, saddled pig + fall, boat break & wall crash | `2160015f6be1937b3eb9116742c9b7bb88e71b3310ca22c7bc12503c8d273c1e` |
 | `cov-mobs-anim` | flat, frames, trace 3, 680 ticks | Chicken gliding/wings/egg, Cow milking, Sheep dye/shear, Squid swim/suffocate, Spider wall climb/pounce, Creeper fuse/block-cancel/explode, Skeleton/Zombie shade & sunburn | `4029f6d40f05555a939b23c81824f714df05a255c0b05883d3a7e1bce75bed43` |
-| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `3b718a3c815c898f150a6347abb7e66b8b3ca0a74c68c7b3ce1f1fde93f2a52b` |
-| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `68e1e0e5af06957f8a764baaa08d19d524467003dcfd0080332936d82540c458` |
+| `cov-world-interactions` | flat, frames, trace 3, 640 ticks | double chest (`InventoryLargeChest`), 4-wall ladders, fishing rod water & mob hook, eggs/snowballs, fire spread & rain extinguish, wheat growth/bonemeal/trample, 4-wall paintings | `c60c9fb7d602a6e53c375031418a90ddec3dce7adcdbc579b3478029f854cf81` |
+| `perc-music-items` | flat, frames, trace 4, 580 ticks | note blocks (5 instruments, 25 pitches), pistons, jukebox records, TNT, menu click, music timer, bow, snowball, egg, pickup, eating, `footstep`/`snowshovel` op | `0b796009a4b3101eebe89821bb1a76ad51db9ff3ac0115af19d1ef907164eb1d` |
 | `perc-mobs` | flat, frames, trace 4, 1000 ticks | every mob's idle, hurt and death voice, egg, wolf shake/whine/growl/hearts, provoked PigZombie, ghast attack, slime attack | `796d06d9889eda6a453dd4f2e6549a556bc216228800c0fb449dbb19863c4d34` |
 | `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `a44e3bfd699ae2503767451e0aa89795ae49337bef877b6547fbb14b5835ac14` |
 | `settings-keys` | flat, none, 60 ticks | F1, F3, F5 and F8 toggles, the fog key (+1, Shift -1), the chat key (no screen in singleplayer), the same keys ignored with the inventory open, each read back by the `settings` op | `7ab8f885994f23d601d245e1305fbd887b41cfaacc2e3b8ce3ff7096a32631ad` |
-| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `67b77bc42567e0bcfa769cd33da2c3791cd481bd52239d33d459e50b3ff5db9f` |
-| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `e09de36988187c5142a1935e33509d6168857eb20c26570302eb540f3827db06` |
-| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `ad445810a048f59798cb61d9238b478b7ef83eef2e7af0d049722dc8df9cc7f1` |
+| `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `c564359d7274b7c4eb8f09c11eced699cc2660bf4cec40d99194128abe4ea5ce` |
+| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `75c665407561387695d7ce4e52db94646210c301959dcc292f2e8d3647114b3b` |
+| `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `5ebfd764253bfa713c3f5fc94e7ad5cd9adb49c558d2b5e59356b975e9ff8c2c` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`
 leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 35
