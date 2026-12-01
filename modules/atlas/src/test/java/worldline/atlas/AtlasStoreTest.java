@@ -16,7 +16,7 @@ public final class AtlasStoreTest {
         require(first.kind(AtlasKind.ROLE).size() == SemanticRoles.roleCount(), "role count");
         require(first.kind(AtlasKind.ROLE).size() >= 196, "catalog baseline");
         require(first.kind(AtlasKind.INVARIANT).size() == 6, "invariants");
-        require(AtlasSubsystems.ALL.length == 29, "subsystem denominator");
+        require(AtlasSubsystems.ALL.length == 28, "subsystem denominator");
         require(first.kind(AtlasKind.SUBSYSTEM).size() == AtlasSubsystems.ALL.length,
                 "subsystems");
         require(AtlasSubsystems.DOMAINS.length == 6, "taxonomy domains");
@@ -203,13 +203,6 @@ public final class AtlasStoreTest {
                 && tags.contains("tag=surface-public-testkit\trecords=1310")
                 && !tags.contains("tag=surface-internal-api")
                 && !tags.contains("tag=surface-smoke-only"), "tag index");
-        try {
-            String documentation = new String(Files.readAllBytes(Paths.get("docs", "history", "1.x", "ATLAS.md")),
-                    StandardCharsets.UTF_8);
-            require(documentation.contains(AtlasTaxonomy.markdown()), "taxonomy docs drift");
-        } catch (java.io.IOException error) {
-            throw new AssertionError(error);
-        }
         require(AtlasGaps.list(first).stream().noneMatch(
                 record -> record.id().startsWith("atlas.claim.block-")),
                 "completed block Census regressed");

@@ -38,7 +38,6 @@ public final class SemanticCatalog {
         all.addAll(DedicatedServerSemantics.mappings());
         all.addAll(MappingSemantics.mappings());
         all.addAll(StationApiSemantics.mappings());
-        all.addAll(AeroSemantics.mappings());
         all.addAll(ModEcosystemSemantics.mappings());
         all.addAll(SchedulerSemantics.mappings());
         all.addAll(ProfilingSemantics.mappings());

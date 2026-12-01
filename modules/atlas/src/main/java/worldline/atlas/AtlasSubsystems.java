@@ -17,7 +17,7 @@ public final class AtlasSubsystems {
             "weather", "block-ticks", "fluids", "entities", "tile-entities", "mob-ai",
             "player", "inventory", "crafting", "redstone", "saves", "dimensions", "protocol",
             "dedicated-server", "profiling", "rendering", "animation", "lifecycle", "scheduling",
-            "gui", "resources", "mod-ecosystem", "mappings", "stationapi", "aero" };
+            "gui", "resources", "mod-ecosystem", "mappings", "stationapi" };
     public static final String[] DOMAINS = { "simulation", "world", "actors", "gameplay",
             "runtime", "ecosystem" };
     public static final String[] DIMENSIONS = { "TESTABILITY", "CONTROL", "OBSERVABILITY",
@@ -68,7 +68,7 @@ public final class AtlasSubsystems {
         assign(mapped, "gameplay", "inventory", "crafting");
         assign(mapped, "runtime", "protocol", "dedicated-server", "profiling", "rendering",
                 "animation", "gui", "resources");
-        assign(mapped, "ecosystem", "mod-ecosystem", "mappings", "stationapi", "aero");
+        assign(mapped, "ecosystem", "mod-ecosystem", "mappings", "stationapi");
         if (mapped.size() != ALL.length) throw new IllegalStateException("subsystem taxonomy drift");
         return Collections.unmodifiableMap(mapped);
     }
@@ -120,7 +120,6 @@ public final class AtlasSubsystems {
         mapped.put("dedicated_server", "dedicated-server");
         mapped.put("mappings", "mappings");
         mapped.put("stationapi", "stationapi");
-        mapped.put("aero", "aero");
         mapped.put("mod-ecosystem", "mod-ecosystem");
         mapped.put("mod_ecosystem", "mod-ecosystem");
         mapped.put("render", "rendering");

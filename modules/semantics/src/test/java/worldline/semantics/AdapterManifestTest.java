@@ -78,18 +78,14 @@ public final class AdapterManifestTest {
         try {
             Path manifest = temp.resolve("rogue").resolve("semantics").resolve("manifest.properties");
             Files.createDirectories(manifest.getParent());
-            Files.write(manifest, body("rogue", "extension", "aero/modellib/",
+            Files.write(manifest, body("rogue", "extension", "othermod/",
                     "worldline/b173/B173MemoryWorld#saveWorldInfo", "WORLD_SAVE", "").getBytes(
                     StandardCharsets.UTF_8));
-            failure(() -> AdapterManifest.load(manifest, catalog), "Aero prefix");
-            Files.write(manifest, body("rogue", "extension", "worldline/aero/modellib/",
-                    "worldline/aero/modellib/SaveBudget#cap", "SAVE_CHUNKS", "").getBytes(
-                    StandardCharsets.UTF_8));
-            failure(() -> AdapterManifest.load(manifest, catalog), "Aero nested prefix");
+            failure(() -> AdapterManifest.load(manifest, catalog), "foreign prefix");
             Files.write(manifest, body("rogue", "extension", "worldline/rogue/",
                     "worldline/rogue/SaveBudget#cap", "SAVE_CHUNKS",
-                    "aero/modellib/Aero_BECellIndex.markDirty").getBytes(StandardCharsets.UTF_8));
-            failure(() -> AdapterManifest.load(manifest, catalog), "Aero subject");
+                    "othermod/render/CellIndex.markDirty").getBytes(StandardCharsets.UTF_8));
+            failure(() -> AdapterManifest.load(manifest, catalog), "foreign subject");
             Files.write(manifest, body("rogue", "driver", "worldline/rogue/",
                     "worldline/rogue/SaveBudget#cap", "SAVE_CHUNKS", "").getBytes(
                     StandardCharsets.UTF_8));

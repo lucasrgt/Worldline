@@ -16,7 +16,6 @@ public final class SemanticRoles {
     public static final String DEDICATED_SERVER = "dedicated-server";
     public static final String MAPPINGS = "mappings";
     public static final String STATIONAPI = "stationapi";
-    public static final String AERO = "aero";
     public static final String MOD_ECOSYSTEM = "mod-ecosystem";
     public static final String SCHEDULER = "scheduler", WORLD = "world", WORLDGEN = "worldgen";
     public static final String BLOCK = "block";
@@ -84,11 +83,6 @@ public final class SemanticRoles {
                 "STATIONAPI_RUNTIME_TICK", "STATIONAPI_RUNTIME_CLOSE",
                 "STATIONAPI_WORLD_TIME", "STATIONAPI_PLAYER_NAME",
                 "STATIONAPI_PLAYER_HEALTH"));
-        roles.put(AERO, list("AERO_SAVE_BATCH_INTERCEPT",
-                "AERO_COMPILE_BEGIN_INTERCEPT", "AERO_SCHEDULE_INTERCEPT",
-                "AERO_CAPTURE_INTERCEPT", "AERO_SAVE_FORCE",
-                "AERO_RELOAD_INTERCEPT", "AERO_FRAME_BEGIN_INTERCEPT",
-                "AERO_VERTEX_INTERCEPT", "AERO_REBUILD_INTERCEPT"));
         roles.put(MOD_ECOSYSTEM, list("MOD_DESCRIPTOR_READ",
                 "MOD_ARTIFACT_INSPECT", "MOD_ENTRYPOINT_LOAD",
                 "MOD_DEPENDENCY_ORDER", "MOD_TEST_RUN",
