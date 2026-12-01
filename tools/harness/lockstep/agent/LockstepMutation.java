@@ -30,6 +30,7 @@ public final class LockstepMutation implements ClassFileTransformer {
     if (!Set.of("wool-metadata", "extra-rng", "scheduled-order", "late-sound").contains(mutant))
       throw new IllegalArgumentException("unknown mutant: " + mutant);
     instrumentation.addTransformer(new LockstepMutation(mutant));
+    System.out.println("SENSITIVITY_ARMED " + mutant);
   }
 
   @Override
