@@ -89,14 +89,25 @@ classes (never via a manual harness `saveWorld` loop) and records `save-path=<pa
    In-tick autosave does not write `players/*.dat`; player files are only written by
    `savePlayerStates()` (`save-all` / `stop`) or `ServerConfigurationManager.playerLoggedOut()`.
 
+Only `autosave-unload-reload` ticks. The other cases build their world and save it without a
+`doTick`, which no real server does: both servers read console commands only in
+`commandLineParser` at the end of `doTick`, and neither has a shutdown hook, so a real `save-all`
+or `stop` always follows at least one tick (world tick, entity updates, pending block ticks).
+Their digests are evidence of the serializer (what `ChunkLoader`, `AnvilChunkLoader`,
+`WorldInfo` and `PlayerNBTManager` write for that state), never of game dynamics. Running the
+save inside a tick was tried: the 1.2.5 round-trip diffs then list every one of about 18,700
+pending block ticks with its time one lower, too large for one commit, so the cases keep the
+serializer snapshot.
+
 ## Deterministic configuration and cases
 
 All cases share fixed seeds (`WORLD_SEED=17320110707`, `RAND_SEED=17320110701`,
 `DIST_SEED=17320110702`, `MATH_SEED=17320110703`, `ENTITY_SEED=17320110704`,
 `CONTAINER_SEED=17320110705`), `server.properties` with `view-distance=3` (the minimum vanilla
-`PlayerManager` radius, giving a 7x7 player chunk window), `difficultySetting=1`,
-`spawnPeacefulMobs=true`, `setAllowedSpawnTypes(false, false)` (keeping scripted mobs alive
-without uncontrolled natural spawns), and the standard 2-slot `server.worldMngr` array
+`PlayerManager` radius, giving a 7x7 player chunk window), the spawn settings `startServer` and
+`initWorld` read from it (`spawn-monsters` and `spawn-animals` are unset, so both are true:
+`difficultySetting=1` (1.2.5: the `difficulty` default, 1), `spawnPeacefulMobs=true`,
+`setAllowedSpawnTypes(true, true)`; natural spawning runs in the ticks a case runs), and the standard 2-slot `server.worldMngr` array
 (`worldMngr[0]` = `WorldServer` dim `0`, `worldMngr[1]` = `WorldServerMulti` dim `-1` sharing one
 `SaveOldDir`), matching `MinecraftServer.initWorld()` even when `allow-nether=false`.
 
@@ -126,8 +137,9 @@ under `stopServer()` Pass 2).
 
 Initializes Overworld and Nether (`allow-nether=true`), preloads Overworld chunks
 `[-2..1] x [-2..1]` and Nether chunks `[-1..0] x [-1..0]` (covering all 4 region quadrants
-`r.-1.-1.mcr`, `r.-1.0.mcr`, `r.0.-1.mcr`, `r.0.0.mcr` in both dimensions), sets Overworld time
-to `18000`, builds flat platforms, places scripted blocks, TileEntities, Entities, and logged-in
+`r.-1.-1.mcr`, `r.-1.0.mcr`, `r.0.-1.mcr`, `r.0.0.mcr` in both dimensions), sets the time to
+`18000` the way the console `time set 18000` does (every world, through `World.func_32005_b` /
+1.2.5 `advanceTime`, which shifts the pending block ticks with it), builds flat platforms, places scripted blocks, TileEntities, Entities, and logged-in
 player `"tester"`, drains lighting in both dimensions, and saves via `save-all` (`scripted-world`)
 or `stopServer()` (`scripted-world-stop`).
 

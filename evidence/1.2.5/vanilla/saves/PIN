@@ -9,7 +9,7 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees and equal hashes in a tree bin are ordered by identity hash.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=0d5fb1362bc214d0497780fe759cbd5b8f6a7539dd8b5a1c6e6de60e4f7c6a35
+evidence.sha256=3f4dd8903d4fb44ebb02788999a2a836231216ad82e1c4429a675fd415b7a3a7
 inputs=1.2.5 saves scenarios (evidence/1.2.5/vanilla/saves)
 twins=official,mapped
 divergence=0
@@ -20,4 +20,4 @@ coverage.mapped.instructions=4555/6539
 coverage.floor.mapped.lines=70
 coverage.floor.mapped.branches=48
 coverage.floor.mapped.instructions=68
-qualified.commit=da8534af1
+qualified.commit=6c0fbaf3d

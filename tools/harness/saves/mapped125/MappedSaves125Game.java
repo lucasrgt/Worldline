@@ -38,7 +38,9 @@ final class MappedSaves125Game implements SavesGame {
     SavesSeeds.writeObject(server, MinecraftServer.class, "commandHandler",
         new ConsoleCommandHandler(server));
     server.propertyManagerObj = new PropertyManager(new File(runDirectory, "server.properties"));
-    server.spawnPeacefulMobs = true;
+    // MinecraftServer.startServer and initWorld read these from server.properties (the cases
+    // set none of them, so they keep their defaults)
+    server.spawnPeacefulMobs = server.propertyManagerObj.getBooleanProperty("spawn-animals", true);
     server.field_44002_p = true;
     server.buildLimit = 256;
     server.networkServer = MappedSaves125Net.createListenSink(server);
@@ -61,8 +63,9 @@ final class MappedSaves125Game implements SavesGame {
   private void initDim(int index, WorldServer world) {
     server.worldMngr[index] = world;
     world.addWorldAccess(new WorldManager(server, world));
-    world.difficultySetting = 1;
-    world.setAllowedSpawnTypes(false, false);
+    world.difficultySetting = server.propertyManagerObj.getIntProperty("difficulty", 1);
+    world.setAllowedSpawnTypes(server.propertyManagerObj.getBooleanProperty("spawn-monsters", true),
+        server.spawnPeacefulMobs);
     world.getWorldInfo().setGameType(0);
     server.configManager.setPlayerManager(server.worldMngr);
   }
@@ -96,7 +99,8 @@ final class MappedSaves125Game implements SavesGame {
 
   @Override
   public void setWorldTime(int dimension, long time) {
-    world(dimension).setWorldTime(time);
+    for (WorldServer value : server.worldMngr) // the console "time set": every world, pending ticks shifted
+      value.advanceTime(time);
   }
 
   @Override
