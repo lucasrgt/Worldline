@@ -12,7 +12,7 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 
 | Domain | Covered | Coverage | Twins | Missing | Consumers |
 | --- | --- | --- | --- | --- | --- |
-| `server-simulation` | 26 lockstep cases: idle world, generated inputs, scripted players, Nether, explosions, block physics, mushroom spread, six generated suites, seven multi-player cases (rails, minecart collisions, redstone and pistons, PvP and wolves, boats, fishing and sleep, blocks and containers, Nether edges) and six server-gap cases (difficulty 0 and 1, chunk unload and reload, world edges, a real lightning strike, the BlockPistonMoving window). Cases with an initial time or weather start from a level.dat | Official server JAR, aggregate over the 26 scripts: 2592/3288 methods, 104443/125680 instructions, 9633/12653 branches (simulation branches 7255/8879) | official and mapped match, 2 runs each | Light beyond periodic digests; the Beta 1.7.3 writer thread's wake and flush schedule (MapChunk throttle, packet interleave); World 166, Entity 58, BlockPistonBase 57 missed simulation branches lead | Lazuli `lockstep.rs` |
+| `server-simulation` | 26 lockstep cases: idle world, generated inputs, scripted players, Nether, explosions, block physics, mushroom spread, six generated suites, seven multi-player cases (rails, minecart collisions, redstone and pistons, PvP and wolves, boats, fishing and sleep, blocks and containers, Nether edges) and six server-gap cases (difficulty 0 and 1, chunk unload and reload, world edges, a real lightning strike, the BlockPistonMoving window). Cases with an initial time or weather start from a level.dat | Official server JAR, aggregate over the 26 scripts: 2602/3288 methods, 103910/125680 instructions, 9583/12653 branches (simulation branches 7255/8879) | official and mapped match, 2 runs each | Light beyond periodic digests; World 160, BlockPistonBase 59, BlockButton 58 missed simulation branches lead | Lazuli `lockstep.rs` |
 | `client-simulation` | 35 client lockstep scripts (client-trace 5: movement, animation, sound, particle and note events, statistics, achievements and settings keys) | Subsystem census: 345 of 391 client and periodic items covered, 42 partial, 4 uncovered | official and mapped match, 2 runs each | The 4 uncovered and 42 partial census items | Lazuli movement oracle |
 | `protocol` | 577 frozen server scenarios; 481 replayable by `--qualify protocol` | 481/577 rows replayable | official only | Last receipt (full replayable set, one job): 461/481 match. m643's frozen persisted-morning check is wrong for vanilla; m555 and m457 fail in every replay with the merged Packet51 sub-volumes; m599 needs a second replay to refreeze; m131 and m634 hash live chunk content; the other 14 are mob, random-drop or timing flakes. See the resume notes | Lazuli server tests, external conformance, functional census |
 | `worldgen` | 9x9 chunks for six seeds, Overworld and Nether, generation, population and lighting | JaCoCo optional, not pinned | official and mapped match | Other dimensions' edge cases, structure variety beyond the seeds | Lazuli worldgen tests (`m111`, `m121` cross-check) |
@@ -27,7 +27,7 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
 | StationAPI | `m620-stationapi-testkit-driver` and `b173-stationapi-world-controls-cycle` refrozen on the first-party probe mod (`mods/probes/stationapi`), running headless on Mesa EGL surfaceless with inline resource/tag reloads |
 | `modloadermp` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the ModLoaderMP server overlay, official twin twice (JDK 21, ModLoader's Java 8 reflection emulated in the agent). Five cases equal vanilla; ten differ only by ModLoaderMP's 0xE6 mod-check packet at login; four diverge in the tick of `/time set` (the overlay's `ConsoleCommandHandler` does not shift scheduled ticks). All listed in the PIN |
 | `modloadermp+probe` | `server-simulation`, native era: the first-party ModLoaderMP probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, tile entity, entity, item, recipe and 0xE6 packets; official twin twice. Mod-class coverage is not measured |
-| `stationapi` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Four cases equal vanilla, the others differ as its PIN lists (one more login packet, the sky world StationAPI adds, two crafting divergences, a furnace that never lights, a block-physics divergence in tick 202) |
+| `stationapi` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Four cases equal vanilla, the others diverge as its PIN lists: the sky world StationAPI adds (at setup), its extra login packet, which overflows the 5120-byte writer buffer and lets every other client play a tick early (tick 3), and a block-physics divergence in tick 202 |
 | `stationapi+probe` | `server-simulation`, native era: the first-party StationAPI probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, block entity, entity, item and 0xFE messages |
 | `ornithe` | `server-simulation`, loader-neutral: all nineteen vanilla cases on the official server under Knot with Fabric Loader 0.19.3 and Calamus intermediary gen2, intermediary twin twice. Every case equals frozen vanilla byte-for-byte with no neutral differences or divergences |
 | `ornithe+probe` | `server-simulation`, native era: the first-party Ornithe probe (`mods/probes/ornithe`) in one version-3 case (`probe-surfaces`): registry, Mixin worldgen hook, block, block entity, entity tracking, item, workbench recipe crafting and 0xE7 packets |
@@ -169,10 +169,43 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
   ModLoaderMP, Ornithe and Forge findings do not move; under StationAPI
   `generated-17320110804` now diverges in tick 4 and `mp-nether-edges` in tick 7 instead of
   at setup.
-- The Beta 1.7.3 writer thread is still modelled as always awake: its 100 ms sleep, the wake at
-  the end of `processReadPackets` and the 5120-byte buffer flush (MapChunk throttle, packet
-  interleave, one tick of delivery delay) are not. The 1.2.5 writer loops every 2 ms, so there
-  the model is a real schedule.
+- The Beta 1.7.3 writer thread was still modelled as always awake here; see the writer schedule
+  notes below.
 - Saves: `server.properties` spawn settings are read as `initWorld` reads them, the scripted
   `time set` shifts pending ticks in every world as the console command does, and `save-all` and
   `stop` run inside a `doTick`.
+
+## Network writer schedule and saves tick: resume notes
+
+- `claude/fix-lockstep-writer`: the server lockstep's socketless `NetworkManager` keeps the data
+  and chunk-data queues, `sendPacket` with its 50-call warm-up, the send-queue byte count and the
+  5120-byte buffer, and runs the writer loop on `NetworkWriterSchedule`, the class the wire
+  oracle's `WireWriterModel` now runs too (audit SL-04). A Beta 1.7.3 packet reaches the client
+  one tick after it was queued unless the buffer overflows, `getNumChunkDataPackets` counts the
+  queued chunk packets, and a 1.2.5 writer loops 25 times after each tick. Wire verify is
+  unchanged in all four modes.
+- Beta 1.7.3 scripts with clients were retimed by `LockstepRetime` (the generators apply it),
+  since scripts written for the immediate send ran inputs before their client was playing or
+  knew its window: coverage over the 26 scripts went from 2559 methods and 9142 branches without
+  the retime to 2602/3288 methods, 103910/125680 instructions and 9583/12653 branches with it
+  (2592, 104443 and 9633 before the schedule). `mp-thunder-lightning` needed a new seed search
+  (`rand-seed 17320111690`, bolt at tick 86). 1.2.5 coverage is unchanged.
+- Loader findings after the refreeze: ModLoaderMP keeps its five equal, ten `pk`-only and four
+  `/time set` cases, the four ticks moving with the retime (216 -> 382, 133 -> 197, 103 -> 149,
+  314 -> 438). Ornithe equals vanilla on all nineteen. Under StationAPI the extra login packet
+  pushes the login drain past the 5120-byte buffer, which delivers `Packet1Login` a tick early:
+  the six `pk`-only cases and the crafting, furnace and late sky-world divergences now all first
+  diverge in tick 3, so the first-divergence check no longer sees those three causes. The sky
+  world at setup and block-physics in tick 202 do not move. Forge 1.2.5 still diverges at setup
+  in all seven cases.
+- Saves (audit SV-04): `save-all` and `stop` are queued with `addCommand` and run by the next
+  `doTick`, as on a dedicated server. The 1.2.5 round-trip diffs then hold 19,190 lines (18,684 of
+  them `TileTicks[].t`), so the commit holds a `saves-roundtrip-diff-summary 1` with the whole
+  diff's SHA-256 and the whole diff stays in `local/evidence/1.2.5/vanilla/saves/`.
+- Local variants refrozen under `local/evidence/`: `modloadermp+betatweaks` `54802d07` (its script
+  rebuilt from the retimed vanilla `mp-minecart-collisions` with its loader and mod lines), and
+  the six Forge mod cases, `*-surfaces` included (1.2.5 order inside a tick). The
+  `stationapi+stonewall` and `stationapi+netherstorage` PINs name scripts and descriptors under
+  `local/mods-wave-1/`, which this tree does not have, so they were not run.
+- `packets.wire-vs-lockstep-pk-gap` stays a gap: no lockstep script replays a wire session, and
+  `pk` carries counts and hashes, not packet ids.

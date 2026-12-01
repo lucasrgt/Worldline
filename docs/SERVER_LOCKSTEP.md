@@ -456,10 +456,9 @@ Differences the loader introduces, as listed in its PIN:
   `generated-*` cases and the six `mp-*` cases other than `mp-boats-fishing-sleep`).
 - The recompiled `ConsoleCommandHandler` runs `/time set` through `World.setWorldTime` (`dp.a(J)`)
   where the official class calls the variant that also shifts scheduled ticks (`dp.b(J)`). Cases
-  whose scripts set the time (`generated-17320110801`, `generated-17320110803`, `players-actions`,
-  `mp-boats-fishing-sleep`)
-  diverge in that tick: the pending tick times stay where they were, so
-  scheduled ticks fire at other times.
+  whose scripts set the time (`generated-17320110801` in tick 382, `generated-17320110803` in 197,
+  `players-actions` in 149, `mp-boats-fishing-sleep` in 438) diverge in that tick: the pending
+  tick times stay where they were, so scheduled ticks fire at other times.
 
 Hazards the overlay carries are listed with reasons in its PIN: hash iteration the official classes
 already do over value-hashed keys, clock reads in `MinecraftServer` methods the driver replaces,
@@ -554,23 +553,26 @@ Differences the loader introduces, as listed in its PIN:
 
 - `world-only` and `generated-inputs` (version 1, one world) equal the vanilla traces.
 - At login StationAPI sends each player one more server-to-client packet (a 0xFE managed packet;
-  the `stationapi+probe` `k` lines show the login set). `generated-17320110800` and
-  `generated-17320110801`, `mp-boats-fishing-sleep`, `mp-minecarts-rails`, `mp-pvp-wolves-handoff`
-  and `mp-redstone-pistons` differ only in the `pk` summaries of `p` lines.
+  the `stationapi+probe` `k` lines show the login set). On the Beta 1.7.3 writer schedule it pushes
+  the drain of the login tick past the 5120-byte socket buffer, which flushes `Packet1Login` and
+  the packets before the overflow a tick early: the client plays from tick 3 instead of tick 4,
+  and what it sends from then on differs. Every case with a client that does not already differ
+  at setup first diverges in tick 3: `generated-17320110800`, `generated-17320110801`,
+  `generated-17320110804`, `generated-17320110900`, `players-actions`,
+  `mp-blocks-containers-world`, `mp-boats-fishing-sleep`, `mp-minecarts-rails`,
+  `mp-nether-edges`, `mp-pvp-wolves-handoff` and `mp-redstone-pistons`. With the old immediate
+  send six of them differed only in `pk`.
 - StationAPI registers dimension 1 (the sky), so its initWorld builds a third world; with
   allow-nether on it is preloaded after the nether and ticked, and its generation and mobs draw
   from the shared `Math.random()` generator and entity ids. `nether`, `generated-17320110802` and
   `generated-17320110803` diverge in the setup state (the `Math.random()` state after the sky
-  world's preload), `generated-17320110804` in tick 4 and `mp-nether-edges` in tick 7. Before the
-  level.dat start `mp-nether-edges` already differed at setup and `generated-17320110804` in
-  tick 3.
-- In `players-actions` the scripted vanilla client's 2x2 crafting diverges in tick 84: after four
-  planks are clicked into the grid the open window's slots differ and no workbench reaches the
-  cursor. In `generated-17320110900` a player clicks stacks into a placed workbench's grid and the
-  window and packets differ from tick 227. The cause is not isolated.
-- In `mp-blocks-containers-world` a furnace a player fills through its window never starts
-  burning: vanilla turns it into the lit furnace (id 62) in tick 44, StationAPI keeps id 61 while
-  the window contents matched up to that tick. The cause (fuel or smelting lookup) is not isolated.
+  world's preload). In `generated-17320110804` and `mp-nether-edges` the sky world showed in
+  ticks 4 and 7 before the writer schedule; the login divergence now comes first.
+- Before the writer schedule two crafting divergences (the 2x2 grid of `players-actions` in tick
+  84, a placed workbench's grid in `generated-17320110900` in tick 227) and a furnace that never
+  lights (`mp-blocks-containers-world`, tick 44) were the first divergences. They now come after
+  the login divergence and the first-divergence check no longer sees them; their causes are not
+  isolated.
 - In `block-physics` the world Random and the pending-tick queue first differ in tick 202 while
   the preloaded lava and water settle. The cause is not isolated.
 
@@ -740,30 +742,30 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | --- | --- | --- |
 | `m1-world` | Version 1. World only, mobs off, 196-block preload (625 chunks), idle anchor, 100 ticks; trace published | `5849ca85b468b81894396c57cc6d514a83c63fd7cac7b7cb50f18b81e2eef0d1` |
 | `m2-inputs` | Version 1. The `m1-world` world, mobs on, 36-block preload, 45 generated inputs (seed 17320110708), 100 ticks | `6234f8195a903652af9c9cce05b8a94d1eff86eb6f100b0bced7c712e72b2c0f` |
-| `players-actions` | Three clients for 200 ticks: break time, placing, 2x2 and workbench crafting, sleeping, minecart riding, a sign, combat, bow, snowball, egg, food, `/kill` and respawn, a rejected click, a kick for moving too quickly, a logout | `e790eca36eef996b0321e8eaa1374ff5c43db51492333cf7936407e407d2b961` |
-| `nether` | Both worlds ticked, 220 ticks: nether world inputs, a lit obsidian frame, portal travel through the `Teleporter`, digging there, `/kill` and respawn in the overworld | `15367fd8c83fc582690f8c32559654a6ffb27c1066c88158fe62c81afebbe66f` |
+| `players-actions` | Three clients for 274 ticks: break time, placing, 2x2 and workbench crafting, sleeping, minecart riding, a sign, combat, bow, snowball, egg, food, `/kill` and respawn, a rejected click, a kick for moving too quickly, a logout | `9d809587ef921d2fcb98524c491e921b012c0f3e9db751aa3241ee339c700c8e` |
+| `nether` | Both worlds ticked, 236 ticks: nether world inputs, a lit obsidian frame, portal travel through the `Teleporter`, digging there, `/kill` and respawn in the overworld | `eb091ea32a79250d088dfbe3cbc64d9fe6f3db9db5123bae3b6426a72792f7d2` |
 | `arrow-explosion` | Version 2, 90 ticks: bare `EntityArrow` resting on a block face hit by `PrimedTnt` explosion (`AxisAlignedBB.intersectsWith` NaN-AABB knockback regression) | `2151344762d9ac0d50b2aea7f2d751c3bfe696b338325a70994f9bce31ef63c0` |
-| `generated-17320110800` | Generated, 400 ticks | `64680d5f632a77a53fe499659b46ffdec3ccc340a419cb6b0d40057ca8850230` |
-| `generated-17320110801` | Generated, 400 ticks | `4e0c775b314c7fdab8db8de8b5c114716e724952d5b170bae4db2d208e4d3d87` |
-| `generated-17320110802` | Generated, 400 ticks | `be0f45ec14d707519427bea19a529eb28298bebbfbdb7841b4f05d8d30fdeebc` |
-| `generated-17320110803` | Generated, 400 ticks | `7316dddb6142d3dbf2ed6e567e5b7682c8ad4ae9d6221adbb51292871a176b7b` |
-| `generated-17320110804` | Generated, 400 ticks | `8a5afc5fe89c8feb004b637816725c9ad1f44a48726eaeeaa29c9af01e165394` |
+| `generated-17320110800` | Generated, 718 ticks | `5e74603cd0f780937a1a07b45263e9b23e9bce0da0bb00816286db90d4398f06` |
+| `generated-17320110801` | Generated, 694 ticks | `3beea4696cf4ab8981b12382d31a813d14334d0d4ad98a50bd2ee354a77e2ba7` |
+| `generated-17320110802` | Generated, 640 ticks | `a2fb79fa369a81daed05d49cfa42193f62f5aec28192c88842421aa0a424adbb` |
+| `generated-17320110803` | Generated, 632 ticks | `19aef967092c376cadb0ab545309758a2425c9782834259c51fd80cdb86aade1` |
+| `generated-17320110804` | Generated, 607 ticks | `42db64f006c198b903958416f8eeed64ff0c7eaea57425b252840ca35d6958ce` |
 | `block-physics` | Version 1. Mobs off, 36-block preload, idle anchor, 1600 ticks; 329 inputs build fixtures on a stone floor at y=89: hoe and seeds, farmland hydration beside a crop-held dry plot, fire over planks, wool and leaves, netherrack fire, falling sand and gravel, lava meeting water, sapling, sugar cane, cactus and grass random ticks. Replaces nine protocol scenarios (see `docs/history/1.x/REMOVED.md`) | `8ad7a807c36051ba1b75b88f58adafa10f7bb39b8b9eee64344ce78e86d271a1` |
 | `mushroom-spread` | Version 1. Mobs off, 36-block preload, idle anchor, 6000 ticks; a roofed and walled stone room at y=100..102 with 113 brown and red mushrooms in a checkerboard and three glass floor cells. Five spreads in the trace, none onto glass. Replaces `m574-mushroom-spread-set` | `3bede5f7b01c72017a2849962193c1775915014990856ee35333cc9acbcd6549` |
-| `generated-17320110900` | Generated (seed 17320110900, 260 ticks) with expanded redstone/piston, rail/minecart, boat/fishing, wolf pack and PvP handoff generator themes | `87059920e60a19c99c9cd223466c089d353a6a0f3635d2d85cdc250025082350` |
-| `mp-minecarts-rails` | Three concurrent clients, 260 ticks: curved/sloped/powered/brake/detector/T-junction rails, chest cart cargo split/shift-click, furnace cart coal push and collisions, multi-player riding, occupied refusal, Pig derailment, `/save-all` NBT save | `ba8148941e9ca1915f084d06e5132be48069d7f26ed6de99f9ab0a1cdfb12f87` |
-| `mp-minecart-collisions` | Two concurrent clients, 430 ticks: isolated sections for empty/Pig/player touching carts, 4-cart chain, E-W/N-S slope and curved-rail contact, powered/brake rail entry, head-on and fast-into-stopped collisions, 200+-tick straight runs with side-by-side non-boosting lanes, and 4-way derailments | `65d457fa6559f0063499bdf68e72dda4796b31a3135334833b238683935b75e0` |
-| `mp-redstone-pistons` | Three concurrent clients, 265 ticks: shared 4-face buttons and 6-orientation levers (indirect power, expiry, raytrace, detach), normal/sticky pistons in all 6 orientations (BUD, 1-tick spit, immovable/13-block checks), wire staircases, torch burnout clock, 4-way repeaters, wood/iron/double doors, trapdoors, plates, 4-way loaded dispensers and note blocks | `fcaf45e9606f99647de1982a69216d128968cd353c9e206db9c1318f9d4817cd` |
-| `mp-pvp-wolves-handoff` | Four concurrent clients (`alice`, `bob`, `carol`, `Notch`), 260 ticks: item handoff (`drop` and window `-999`) with armor equip, shared `ItemMap`/`MapData`/`MapInfo`, jukebox records, full `EntityWolf` lifecycle (head tilt, taming, sit/stand, hurt+porkchop heal, wet shake, >12-block sealed-wall teleport, PvP defense, wild pack aggro, owner logout), PvP bow/water-arrow/crit/kill/respawn, cake, soup, sheep/cow/pig | `4083afb97427e2a098353897069b23a1958afddf19bf345ca6c7e05295e69aba` |
-| `mp-boats-fishing-sleep` | Three concurrent clients, 465 ticks, night + rain + thunder: multi-player boat launch, high-speed steering, collisions, snow breaking, occupied refusal and breaking; fishing in rain/roofed water, Pig hook/yank and ground hook; 4-orientation beds, `TOO_FAR_AWAY`, `NOT_SAFE`, occupied, minecart dismount, unlit outdoor `SpawnerAnimals.performSleepSpawning`, lit enclosed all-players-sleeping night skip (`wakeUpAllPlayers` + `clearWeather`), daytime refusal, logout/re-login `SpawnX/Y/Z` NBT, bed respawn and bed break under sleeper | `1e7e8cefb8c991702093f57ba6ab20bfd8734721d3c2b1dfc7e11ed86514fb05` |
-| `mp-blocks-containers-world` | Three concurrent clients, 270 ticks (`pvp=0`): E-W/N-S double chests (`InventoryLargeChest`, all blocked-above and 3rd-chest refusals, bad-click), 4-face ladders, torches (floor/fence/4-wall/meta-0/raytrace), paintings (4 faces, overlap, >100t check, TNT blast, attack, `/save-all`), furnaces (stick 100t burnout, coal 200t smelt, `SlotFurnace`), farmland/crops/saplings/bonemeal, signs, stairs, slabs, ledge sneaking, cobweb, creeper fuse-abort, eggs, PvP-off arrow bounce, water/lava buckets, 5 pickaxe tiers | `157d9e8c03aa53225fe43de803465591489e433db2f489d23a9bb41f6b90e14b` |
-| `mp-nether-edges` | Two concurrent clients, 220 ticks (`nether=1`): X-axis and Z-axis Nether portals, frame break collapse, both clients travelling through `Teleporter`, Nether water bucket fizz, Nether bed 5.0F flaming explosion, netherrack fire, soul sand, glowstone, Ghast fireball deflection, PigZombie pack aggro, `/save-all` | `50874abc2a5e896ea7b39604d160c1bb7af81455e10e6e00e050a67810e528cf` |
-| `mp-difficulty-peaceful` | Two concurrent clients, 270 ticks (`mobs=0`, so `spawn-monsters` and `spawn-animals` are off and `initWorld` sets difficulty 0; `nether=1`, `time=18000`): hostile `EntityMob` and Nether `EntityGhast` despawn, a `Zombie` aggroed on spawn hitting `EntityPlayer.attackEntityFrom` `difficulty==0 -> 0` before it despawns, non-mob TNT and cactus damage followed by 20-tick peaceful regeneration, passive mobs removed by `WorldServer.updateEntityWithOptionalForce` (`spawn-animals` off), outdoor night sleep without `performSleepSpawning` | `278fd31078fdec5ee6d9ff2fa46e0d640a7a99834bc32143d6622626d1791104` |
-| `mp-difficulty-easy` | Three concurrent clients, 260 ticks (`mobs=1`, so difficulty 1, the only difficulty of a Beta 1.7.3 server with monsters; `time=18000`): Easy (`d/3 + 1`) damage scaling across Zombie (2), Spider (1), Skeleton arrow (2), and Creeper blast (11) vs unscaled TNT, plus night vs daylight Spider neutrality and undead burning | `4512b9c573de402ef877287c1ea14f335470879a33497ac96e5cc1935495678e` |
-| `mp-chunk-reload` | Two concurrent clients, 440 ticks (`mobs=1`): after the worldgen fluid ticks drain (about tick 295) both players build in chunk `(12, 4)`, outside spawn protection, then fly 240 blocks east and back (ticks 311-376); once no player watches the chunk, `PlayerManager` hands it to `ChunkProviderServer.func_374_c`, the next `World.tick` saves and unloads it, and the return trip loads it from the region file. Covers `TileEntity.readFromNBT` and `Entity.readEntityFromNBT` for the saved tile entities and entities (all 3 minecart types, painting, tamed and untamed wolf, arrow, snowball, falling sand, boat, item, TNT and mobs). Beta 1.7.3 chunks do not save pending block ticks: ticks that fall due while the chunk is unloaded are dropped | `ff3375504c731694a30cb622502faa8ca1123ee3eeca08cbeb4cda7f478a0526` |
-| `mp-world-edges-void` | Three concurrent clients, 300 ticks (`mobs=0`, difficulty 0): out-of-world `y=-1` and `y=128` guards in `World`, player fall past `y < -64` void damage/death (`EntityLiving.kill`) and respawn, void entity drops (`Entity.kill`), water/lava/sand/gravel/glowstone/torch/piston behavior at `y=0` and `y=127`, player digging at `y=0`/`y=127`, placement attempts at `y=-1`/`y=128`, and upward projectiles above `y=128` | `83e45a06114ebdb5b4a11da4275c664d570098d40da0dcec2718e76be28b8c8c` |
-| `mp-thunder-lightning` | One client, 300 ticks (`mobs=1`, level.dat `rain 10000 1`, `thunder 10000 1`, so both strengths start at 1): the lightning bolt `World.doRandomUpdateTicks` makes at tick 211 on `(21, 64, 97)` turns an `EntityPig` into an `EntityPigZombie` and charges two `EntityCreeper`s in a pen built around that column; at difficulty 1 the bolt lights no fire; a charged creeper then explodes next to alice | `95c741ed537e4f43ee2284880dc2fe7b48356788001894559b345c96a7c115ca` |
-| `mp-piston-moving-window` | Two clients, 225 ticks (`mobs=0`, difficulty 0): all 6 piston orientations (`0..5`) during the 2-tick extending and retracting `BlockPistonMoving` (36) windows and extended `BlockPistonExtension` (34) state — entity pushing (`TileEntityPiston.func_31009_a`), `getCollisionBoundingBoxFromPool`, projectile raytrace (`setBlockBoundsBasedOnState`), `blockActivated`, null-TE fallback, orphan extension removal, 1-tick mid-motion retraction, mobility checks, and TNT exploding live block 36 (`dropBlockAsItemWithChance`) | `b3bd8bc41e1bd0ef77d65e2acd6307601c50d7f8262002717678ce1b16337882` |
+| `generated-17320110900` | Generated (seed 17320110900, 453 ticks) with expanded redstone/piston, rail/minecart, boat/fishing, wolf pack and PvP handoff generator themes | `4675e6234662881dcdb3e6f5b3f445efeac9498c3cefd4adb1452354b06847c0` |
+| `mp-minecarts-rails` | Three concurrent clients, 402 ticks: curved/sloped/powered/brake/detector/T-junction rails, chest cart cargo split/shift-click, furnace cart coal push and collisions, multi-player riding, occupied refusal, Pig derailment, `/save-all` NBT save | `75aa1056fbff3e8b1eda484b8db88f41ab0cbee84a7d6e696cb1f629a9c6b5e3` |
+| `mp-minecart-collisions` | Two concurrent clients, 449 ticks: isolated sections for empty/Pig/player touching carts, 4-cart chain, E-W/N-S slope and curved-rail contact, powered/brake rail entry, head-on and fast-into-stopped collisions, 200+-tick straight runs with side-by-side non-boosting lanes, and 4-way derailments | `02d3e613c8321b943f8248268b06f925968acee6add22696008220dea3c832a0` |
+| `mp-redstone-pistons` | Three concurrent clients, 453 ticks: shared 4-face buttons and 6-orientation levers (indirect power, expiry, raytrace, detach), normal/sticky pistons in all 6 orientations (BUD, 1-tick spit, immovable/13-block checks), wire staircases, torch burnout clock, 4-way repeaters, wood/iron/double doors, trapdoors, plates, 4-way loaded dispensers and note blocks | `46161ddf7055276fb2ee1972d6dbe804e1d0ebdd11ae0a33d85a254d0e7850e9` |
+| `mp-pvp-wolves-handoff` | Four concurrent clients (`alice`, `bob`, `carol`, `Notch`), 407 ticks: item handoff (`drop` and window `-999`) with armor equip, shared `ItemMap`/`MapData`/`MapInfo`, jukebox records, full `EntityWolf` lifecycle (head tilt, taming, sit/stand, hurt+porkchop heal, wet shake, >12-block sealed-wall teleport, PvP defense, wild pack aggro, owner logout), PvP bow/water-arrow/crit/kill/respawn, cake, soup, sheep/cow/pig | `33eebee573d7f80a2994145a2ef5161a12f01b235ae8e81c547992fc84f173aa` |
+| `mp-boats-fishing-sleep` | Three concurrent clients, 611 ticks, night + rain + thunder: multi-player boat launch, high-speed steering, collisions, snow breaking, occupied refusal and breaking; fishing in rain/roofed water, Pig hook/yank and ground hook; 4-orientation beds, `TOO_FAR_AWAY`, `NOT_SAFE`, occupied, minecart dismount, unlit outdoor `SpawnerAnimals.performSleepSpawning`, lit enclosed all-players-sleeping night skip (`wakeUpAllPlayers` + `clearWeather`), daytime refusal, logout/re-login `SpawnX/Y/Z` NBT, bed respawn and bed break under sleeper | `4871433c4c928c22d9566cfe98a3395d1a8dc906467f1689100fc52fb5b0f650` |
+| `mp-blocks-containers-world` | Three concurrent clients, 445 ticks (`pvp=0`): E-W/N-S double chests (`InventoryLargeChest`, all blocked-above and 3rd-chest refusals, bad-click), 4-face ladders, torches (floor/fence/4-wall/meta-0/raytrace), paintings (4 faces, overlap, >100t check, TNT blast, attack, `/save-all`), furnaces (stick 100t burnout, coal 200t smelt, `SlotFurnace`), farmland/crops/saplings/bonemeal, signs, stairs, slabs, ledge sneaking, cobweb, creeper fuse-abort, eggs, PvP-off arrow bounce, water/lava buckets, 5 pickaxe tiers | `273acdc5a5e0c5b764f46fa1500ddd5a4e518ddada9cd53e2ebbdf1b12f52fe2` |
+| `mp-nether-edges` | Two concurrent clients, 276 ticks (`nether=1`): X-axis and Z-axis Nether portals, frame break collapse, both clients travelling through `Teleporter`, Nether water bucket fizz, Nether bed 5.0F flaming explosion, netherrack fire, soul sand, glowstone, Ghast fireball deflection, PigZombie pack aggro, `/save-all` | `abaa325cdca474543df6e0ccf5416bc54e0dd6099148194f3c077538f489e987` |
+| `mp-difficulty-peaceful` | Two concurrent clients, 270 ticks (`mobs=0`, so `spawn-monsters` and `spawn-animals` are off and `initWorld` sets difficulty 0; `nether=1`, `time=18000`): hostile `EntityMob` and Nether `EntityGhast` despawn, a `Zombie` aggroed on spawn hitting `EntityPlayer.attackEntityFrom` `difficulty==0 -> 0` before it despawns, non-mob TNT and cactus damage followed by 20-tick peaceful regeneration, passive mobs removed by `WorldServer.updateEntityWithOptionalForce` (`spawn-animals` off), outdoor night sleep without `performSleepSpawning` | `030a796620c3ab859eb618242417d9385409980fdfc35aaa0c314984898e687b` |
+| `mp-difficulty-easy` | Three concurrent clients, 298 ticks (`mobs=1`, so difficulty 1, the only difficulty of a Beta 1.7.3 server with monsters; `time=18000`): Easy (`d/3 + 1`) damage scaling across Zombie (2), Spider (1), Skeleton arrow (2), and Creeper blast (11) vs unscaled TNT, plus night vs daylight Spider neutrality and undead burning | `785c64abfed3aef9eb8386be7fef1128b79a1f19493b97aef2cf2fbcabb487db` |
+| `mp-chunk-reload` | Two concurrent clients, 589 ticks (`mobs=1`): after the worldgen fluid ticks drain (about tick 366) both players build in chunk `(12, 4)`, outside spawn protection, then fly 240 blocks east and back (ticks 311-376); once no player watches the chunk, `PlayerManager` hands it to `ChunkProviderServer.func_374_c`, the next `World.tick` saves and unloads it, and the return trip loads it from the region file. Covers `TileEntity.readFromNBT` and `Entity.readEntityFromNBT` for the saved tile entities and entities (all 3 minecart types, painting, tamed and untamed wolf, arrow, snowball, falling sand, boat, item, TNT and mobs). Beta 1.7.3 chunks do not save pending block ticks: ticks that fall due while the chunk is unloaded are dropped | `146b091fc99b11da626f7a8f532e5e536e886b0a5e75f38f906a64d34ef2e883` |
+| `mp-world-edges-void` | Three concurrent clients, 352 ticks (`mobs=0`, difficulty 0): out-of-world `y=-1` and `y=128` guards in `World`, player fall past `y < -64` void damage/death (`EntityLiving.kill`) and respawn, void entity drops (`Entity.kill`), water/lava/sand/gravel/glowstone/torch/piston behavior at `y=0` and `y=127`, player digging at `y=0`/`y=127`, placement attempts at `y=-1`/`y=128`, and upward projectiles above `y=128` | `23c68262646ad90e32b433fe45bd3b746938d0ad21a840070230c6b6f43527d9` |
+| `mp-thunder-lightning` | One client, 326 ticks (`mobs=1`, level.dat `rain 10000 1`, `thunder 10000 1`, so both strengths start at 1): the lightning bolt `World.doRandomUpdateTicks` makes at tick 86 on `(16, 64, -47)` turns an `EntityPig` into an `EntityPigZombie` and charges two `EntityCreeper`s in a pen built around that column; at difficulty 1 the bolt lights no fire; a charged creeper then explodes next to alice | `cde1e6906a9c68b518f9f0e3ccd98400eb511ea6c058fefc558fe1e4b3de8089` |
+| `mp-piston-moving-window` | Two clients, 323 ticks (`mobs=0`, difficulty 0): all 6 piston orientations (`0..5`) during the 2-tick extending and retracting `BlockPistonMoving` (36) windows and extended `BlockPistonExtension` (34) state — entity pushing (`TileEntityPiston.func_31009_a`), `getCollisionBoundingBoxFromPool`, projectile raytrace (`setBlockBoundsBasedOnState`), `blockActivated`, null-TE fallback, orphan extension removal, 1-tick mid-motion retraction, mobility checks, and TNT exploding live block 36 (`dropBlockAsItemWithChance`) | `f3c246c89fb9db5d0680d609efa4f17d8fe4ae4a9827bff72931cd3ea567b21e` |
 
 `m1-world.trace` (about 1.5 MB) is published next to its script; the others are frozen by hash.
 `m1-world` exercises worldgen scheduled ticks (about 235,000 pending at setup), lava and water
@@ -772,8 +774,10 @@ growth.
 
 The `generated-17320110800..04` scripts come from `suite-17320110800-5-400` and
 `generated-17320110900` comes from `suite-17320110900-1-260` (`LockstepGenerator`, see its
-javadoc for the activity list). They are committed as text, so changing the generator never
-changes frozen evidence; regenerate and refreeze deliberately.
+javadoc for the activity list), all retimed by `LockstepRetime` for the writer schedule. They are
+committed as text, so changing the generator never changes frozen evidence; regenerate and
+refreeze deliberately. Today's generator writes `generated-17320110900` again for its seed (apart
+from the spawn line); the five older suites came from an earlier generator.
 
 ### Offline lightning seed search (`mp-thunder-lightning`)
 
@@ -855,31 +859,31 @@ no client-only classes.
 | --- | --- | --- | --- |
 | `arrow-explosion` | 999 / 3288 | 2786 / 12653 | 2380 / 8879 (26.8%) |
 | `block-physics` | 1060 / 3288 | 2964 / 12653 | 2401 / 8879 (27.0%) |
-| `generated-17320110800` | 1968 / 3288 | 5886 / 12653 | 4542 / 8879 (51.2%) |
-| `generated-17320110801` | 2001 / 3288 | 5726 / 12653 | 4362 / 8879 (49.1%) |
-| `generated-17320110802` | 1892 / 3288 | 5644 / 12653 | 4480 / 8879 (50.5%) |
-| `generated-17320110803` | 1872 / 3288 | 5653 / 12653 | 4400 / 8879 (49.6%) |
-| `generated-17320110804` | 1964 / 3288 | 6015 / 12653 | 4753 / 8879 (53.5%) |
-| `generated-17320110900` | 1811 / 3288 | 5359 / 12653 | 4125 / 8879 (46.5%) |
+| `generated-17320110800` | 2035 / 3288 | 5941 / 12653 | 4554 / 8879 (51.3%) |
+| `generated-17320110801` | 2037 / 3288 | 5732 / 12653 | 4374 / 8879 (49.3%) |
+| `generated-17320110802` | 1860 / 3288 | 5432 / 12653 | 4291 / 8879 (48.3%) |
+| `generated-17320110803` | 1979 / 3288 | 5927 / 12653 | 4684 / 8879 (52.8%) |
+| `generated-17320110804` | 1998 / 3288 | 6081 / 12653 | 4793 / 8879 (54.0%) |
+| `generated-17320110900` | 1817 / 3288 | 5307 / 12653 | 4120 / 8879 (46.4%) |
 | `m1-world` | 980 / 3288 | 2635 / 12653 | 2149 / 8879 (24.2%) |
 | `m2-inputs` | 1298 / 3288 | 3677 / 12653 | 3011 / 8879 (33.9%) |
-| `mp-blocks-containers-world` | 1796 / 3288 | 5408 / 12653 | 4054 / 8879 (45.7%) |
-| `mp-boats-fishing-sleep` | 1688 / 3288 | 4870 / 12653 | 3731 / 8879 (42.0%) |
-| `mp-chunk-reload` | 1928 / 3288 | 5496 / 12653 | 4105 / 8879 (46.2%) |
-| `mp-difficulty-easy` | 1555 / 3288 | 4472 / 12653 | 3499 / 8879 (39.4%) |
-| `mp-difficulty-peaceful` | 1476 / 3288 | 4125 / 12653 | 3303 / 8879 (37.2%) |
-| `mp-minecart-collisions` | 1476 / 3288 | 4430 / 12653 | 3413 / 8879 (38.4%) |
-| `mp-minecarts-rails` | 1644 / 3288 | 4954 / 12653 | 3736 / 8879 (42.1%) |
-| `mp-nether-edges` | 1639 / 3288 | 4993 / 12653 | 3996 / 8879 (45.0%) |
-| `mp-piston-moving-window` | 1453 / 3288 | 4110 / 12653 | 3205 / 8879 (36.1%) |
-| `mp-pvp-wolves-handoff` | 1752 / 3288 | 5019 / 12653 | 3714 / 8879 (41.8%) |
-| `mp-redstone-pistons` | 1607 / 3288 | 4782 / 12653 | 3616 / 8879 (40.7%) |
-| `mp-thunder-lightning` | 1536 / 3288 | 4215 / 12653 | 3345 / 8879 (37.7%) |
-| `mp-world-edges-void` | 1490 / 3288 | 4068 / 12653 | 3083 / 8879 (34.7%) |
+| `mp-blocks-containers-world` | 1846 / 3288 | 5451 / 12653 | 4087 / 8879 (46.0%) |
+| `mp-boats-fishing-sleep` | 1732 / 3288 | 4933 / 12653 | 3794 / 8879 (42.7%) |
+| `mp-chunk-reload` | 1584 / 3288 | 4236 / 12653 | 3186 / 8879 (35.9%) |
+| `mp-difficulty-easy` | 1581 / 3288 | 4466 / 12653 | 3497 / 8879 (39.4%) |
+| `mp-difficulty-peaceful` | 1503 / 3288 | 4091 / 12653 | 3276 / 8879 (36.9%) |
+| `mp-minecart-collisions` | 1513 / 3288 | 4468 / 12653 | 3418 / 8879 (38.5%) |
+| `mp-minecarts-rails` | 1676 / 3288 | 5010 / 12653 | 3774 / 8879 (42.5%) |
+| `mp-nether-edges` | 1682 / 3288 | 5096 / 12653 | 4071 / 8879 (45.8%) |
+| `mp-piston-moving-window` | 1445 / 3288 | 3989 / 12653 | 3066 / 8879 (34.5%) |
+| `mp-pvp-wolves-handoff` | 1781 / 3288 | 5083 / 12653 | 3774 / 8879 (42.5%) |
+| `mp-redstone-pistons` | 1635 / 3288 | 4829 / 12653 | 3655 / 8879 (41.2%) |
+| `mp-thunder-lightning` | 1585 / 3288 | 4351 / 12653 | 3477 / 8879 (39.2%) |
+| `mp-world-edges-void` | 1510 / 3288 | 4068 / 12653 | 3100 / 8879 (34.9%) |
 | `mushroom-spread` | 1026 / 3288 | 2816 / 12653 | 2272 / 8879 (25.6%) |
-| `nether` | 1609 / 3288 | 4626 / 12653 | 3647 / 8879 (41.1%) |
-| `players-actions` | 1734 / 3288 | 4921 / 12653 | 3647 / 8879 (41.1%) |
-| **aggregate (26 runs, clean merge)** | **2592 / 3288 (78.8%)** | **9633 / 12653 (76.1%)** | **7255 / 8879 (81.7%)** |
+| `nether` | 1629 / 3288 | 4701 / 12653 | 3720 / 8879 (41.9%) |
+| `players-actions` | 1760 / 3288 | 4942 / 12653 | 3657 / 8879 (41.2%) |
+| **aggregate (26 runs, clean merge)** | **2602 / 3288 (79.1%)** | **9583 / 12653 (75.7%)** | **7255 / 8879 (81.7%)** |
 
 The tables and deltas that follow were measured on the server-gaps branch before the setup fixes
 (level.dat start, Beta 1.7.3 difficulty, the walk-away `mp-chunk-reload`, the new
@@ -1095,19 +1099,19 @@ Auditing all 744 classes of `minecraft-1.2.5-server.jar` found 22 no-arg `new Ra
 ### Frozen 1.2.5 vanilla evidence
 
 Bound under `evidence/1.2.5/vanilla/server-simulation/PIN` (`schema=2`,
-`evidence.sha256=9569f197deaf41fb4182fba58678256fee66246fe7a7549213e797d5939ea9da`) and registered
+`evidence.sha256=3523593c5ae4017d3c646d895d3d11ee795fcfc48fe5269b588c536174b3e656`) and registered
 as `1.2.5/vanilla/server-simulation` in `evidence/manifest.properties`. Every case matches across
 all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 
 | Script | Content | SHA-256 |
 | --- | --- | --- |
-| `world-only` | Version 4. Mobs off, default Anvil 256-height worldgen with structures, 196-block preload (625 chunks), client anchor, 100 ticks | `a2c6e94d9858fccf6ee1cc0e3cb16452cfa4aaf9ac13999d751b87755706f881` |
-| `players-actions` | Version 4. Three Protocol 29 clients for 240 ticks: Anvil y=160/161 stone brick and lit redstone lamp, digging, crafting, `/xp` and enchanting table (`Packet108EnchantItem` + wire GZIP NBT enchanted sword), Swiftness and Splash Harming potions, brewing stand, cauldron, fence gate, bed, minecart, sign, `/gamemode 1` + `creative-slot`, sprinting/hunger exhaustion, 1.2.5 mobs, charged bow (`stop-use`), ender pearl, XP bottle, golden apple regeneration, `/kill` and respawn, rejected click, speed kick, logout | `14124c6fdfbbce78276e4679e9fbd3a4ddf57d28bcf3fd87cebeade34df5fd72` |
-| `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) ticked for 220 ticks, only the Overworld preloaded: obsidian portal travel via `Teleporter` (tick 110), Nether world inputs once alice is there (Ghast, PigZombie, Blaze, LavaSlime, Nether brick/fence/wart), Nether digging/combat, `/kill` and Overworld respawn, End portal travel (tick 180, dragon and crystals spawn as the End loads) and End world inputs (Enderman, End stone) | `67bd372d1f84b01a0885a03e12797d2790ad54b7384d0b2a47209efab1cc1ec5` |
-| `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `f2804adfe7a16a65f71ce184c1d24b5e443baa2c889644ce1606ed92334028a6` |
-| `generated-12500002` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `24d67d13c7d57d17eeffba5ed5e30a8015f38f7cba8788d12651c609efa993db` |
-| `generated-12500003` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `2d41e9df4ddf6eec94529de869125d027fc56e8e22ea09498b8eb34e3c823794` |
-| `generated-12500004` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `80f548f23981c1ec39a2105874359f09205f5ab704c8dc42992ebf62af055d61` |
+| `world-only` | Version 4. Mobs off, default Anvil 256-height worldgen with structures, 196-block preload (625 chunks), client anchor, 100 ticks | `49fffdcc922bdb009c26b4e6d089ebba7304efea6136872b7c7fd663b4538b27` |
+| `players-actions` | Version 4. Three Protocol 29 clients for 240 ticks: Anvil y=160/161 stone brick and lit redstone lamp, digging, crafting, `/xp` and enchanting table (`Packet108EnchantItem` + wire GZIP NBT enchanted sword), Swiftness and Splash Harming potions, brewing stand, cauldron, fence gate, bed, minecart, sign, `/gamemode 1` + `creative-slot`, sprinting/hunger exhaustion, 1.2.5 mobs, charged bow (`stop-use`), ender pearl, XP bottle, golden apple regeneration, `/kill` and respawn, rejected click, speed kick, logout | `8b006f0a7da88e1b3e9be5c9d93073983f4bda80d4cd59c031d1d2490e0013e9` |
+| `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) ticked for 220 ticks, only the Overworld preloaded: obsidian portal travel via `Teleporter` (tick 110), Nether world inputs once alice is there (Ghast, PigZombie, Blaze, LavaSlime, Nether brick/fence/wart), Nether digging/combat, `/kill` and Overworld respawn, End portal travel (tick 180, dragon and crystals spawn as the End loads) and End world inputs (Enderman, End stone) | `8c44cc8b1c9ba5ff34b3ca58c15981683a1db2ea648960c87b7c29f3c88728f4` |
+| `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `9902440c92f5fbc3ad71dfa791fa2224ba79b57c8f6f9d03e2bedd44fb40ece4` |
+| `generated-12500002` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `d40acdd5978ec4725030f694d4a53aec0882e6e8ba88c43eda64da552c06b16f` |
+| `generated-12500003` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `dd48e12b75def177db67cf9be2c1f2cc5a104b540893b849531108bdac774eac` |
+| `generated-12500004` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `9a34dfe5ebe8faf4e7da87e17924978f020c4e3bd9fef2a2d9c0ba9c50173689` |
 
 ### Minecraft 1.2.5 coverage (JaCoCo 0.8.12, mapped twin)
 
@@ -1164,13 +1168,13 @@ draws and login handshake):
 
 | Case | Agreed trace SHA-256 (`forge-1.2.5`) |
 | --- | --- |
-| `world-only` | `effce5cc0d85bdfd4f9b975ec3af9764ea46e4d846b4db43dc83fefeea3e21a3` |
-| `players-actions` | `6b0689527d084b037bc99bfd19cad70a5c04e781fffd401157ab120d7dc691b1` |
-| `nether` | `cb0c3a3b22b12cb35e660e99cd643b12554fba4f306f260afac252fd6d50fc7d` |
-| `generated-12500001` | `6ebb5ccbf5f1f37e6bcdc4fff8417966204b7f05cc4d5773535143ca4ba1d699` |
-| `generated-12500002` | `241241440aec680c78575cd7c99a356f352015f0ab3c326129049cb2e20f7384` |
-| `generated-12500003` | `323e26e5b032c9f27aa36abf0d695a32a0254a17fec517285d5d8c7ead839388` |
-| `generated-12500004` | `8b02753fe0dda1974e4d1ed901d2ff99774b711cefe09ffa6a76fc1fb079928f` |
+| `world-only` | `41f53310fffac9fc5856389162f88d1d5fb3f20e07dd16860cb0846ba43137bf` |
+| `players-actions` | `c71137d66fcbe122ae0390791ba3d343a21c0363bc71b328caa0c939117b9bc5` |
+| `nether` | `133d18bb170eb9c75091e405a7dcc80ff6cb174087ecf1004e65573db56b4793` |
+| `generated-12500001` | `60b582551f75bd1aaf59f5552665b8c4ae16e54e6aeadd1ae1318d813c2e57a6` |
+| `generated-12500002` | `43ec6d0e80259ec3edb3f3e52f708a8b03ad5bc8e4263fb6682dac367fa1b6fa` |
+| `generated-12500003` | `30e3512a8a385d1d5329941485deaa8a57ce1f49b0e8e9c1d9d7612454471ebb` |
+| `generated-12500004` | `4f1e59da77f7ab5a323e08b7912159800aea2585bae20d1ca2ebb876c2f28090` |
 
 ## Limits
 
