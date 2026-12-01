@@ -151,8 +151,13 @@ for `add` arrays on every primary section.
 
 Running `java -Xmx1g tools/harness/mc125/Mc125Smoke.java audit --report` compares every ordered
 floating-point comparison site (`fcmpl`/`fcmpg`/`dcmpl`/`dcmpg` paired with `iflt`/`ifge`/`ifgt`/`ifle`)
-in the official 1.2.5 JARs against RetroMCP 1.2.1 (`io.github.lassebq:fernflower:1.0.0`) recompiled
-classes under `local/workspaces/1.2.5/`:
+in the official 1.2.5 JARs against the RetroMCP-recompiled classes under `local/workspaces/1.2.5/`.
+
+Since 2026-12-01 the 1.2.5 workspace is recompiled with Worldline's patched Fernflower
+(`artifacts/toolchains/fernflower.properties`, see [recompile defects](../concepts/recompile-defects.md))
+and the audit reports **0 flipped sites** on both sides (5,787 server and 7,646 client methods).
+The table and lists below record what RetroMCP 1.2.1's unpatched `io.github.lassebq:fernflower:1.0.0`
+produced before that rebuild (kept as `local/workspaces/1.2.5.fernflower-1.0.0-20261201`):
 
 | Side | Official classes | Matched classes | Skipped (third-party) | Matched methods | Flipped classes | Flipped methods | Flipped sites | Structural errors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -246,9 +251,9 @@ The client JAR shares 48 of the 49 server methods above (every server method exc
 ## Evidence domain porting plan for 1.2.5
 
 All 1.2.5 evidence binds into `evidence/manifest.properties` (`schema=2`, `games=b1.7.3,1.2.5`)
-under `evidence/1.2.5/vanilla/<domain>/PIN`. Because RetroMCP 1.2.1 introduces 91 server and 106
-client FP NaN-flip sites, twin recorders should consider either running the mapped twin against
-RetroMCP's remapped `deobfuscated.jar` or tracking a 1.2.5 baseline ratchet alongside b1.7.3.
+under `evidence/1.2.5/vanilla/<domain>/PIN`. Unpatched RetroMCP 1.2.1 introduced 91 server and 106
+client FP NaN-flip sites; the patched decompiler removes all of them, so the 1.2.5 mapped twin no
+longer carries that inversion.
 
 ### 1. `server-simulation`
 

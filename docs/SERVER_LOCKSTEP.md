@@ -1171,13 +1171,12 @@ draws and login handshake):
   by Worldline's hash-pinned patched Fernflower build (`artifacts/toolchains/fernflower.properties`;
   see [recompile defects](concepts/recompile-defects.md)). Bare `Arrow` spawns are re-enabled in
   `GeneratedWorldInputs`, and `arrow-explosion` freezes the regression in the lockstep suite.
-- Minecraft 1.2.5: the 1.2.5 workspace is still recompiled by RetroMCP 1.2.1's unpatched
-  Fernflower, so the same inversion (`fp.a` in 1.2.5) makes the mapped twin diverge when an
-  explosion reaches a bare `EntityArrow` resting on a block face. Repro: a version-4 script with
-  `@ 1 spawn 2 ~0 0 Arrow 0` and `@ 2 spawn 1 ~0 0 PrimedTnt 0` (diverges at tick 82: mapped
-  `motionX=0` vs official `3fe8bc5631d6cd01`). None of the 7 frozen 1.2.5 vanilla cases trigger any
-  of the 91 server FP NaN-flip sites; the version-4 generator never spawns bare arrows while fired
-  arrows via bows still occur. See the [Minecraft 1.2.5 reference](reference/mc-1.2.5.md).
+- Minecraft 1.2.5: the bare-arrow explosion divergence (`fp.a`, the same NaN-bias inversion) is
+  gone since the 1.2.5 workspace is recompiled with the patched Fernflower. A version-4 script
+  with `@ 1 spawn 2 ~0 0 Arrow 0` and `@ 2 spawn 1 ~0 0 PrimedTnt 0` (the `world-only` header with
+  `anchor none`) now matches in all 4 processes, the arrow taking `motionX=3fe8bc5631d6cd01` in
+  both twins (trace `2669eced58903774441fe7aac7d8093fd04b743b3f0e654f1d8fd36bb29d0b7b`). It is not
+  frozen as 1.2.5 evidence yet. See the [Minecraft 1.2.5 reference](reference/mc-1.2.5.md).
 - Minecraft 1.2.5 End boss fights (`EntityDragon` / Ender Crystal destruction and End portal exit
   generation) are not yet scripted beyond End dimension initialization, preloading and Enderman
   activity in `nether`.
