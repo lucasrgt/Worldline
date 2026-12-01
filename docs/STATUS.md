@@ -145,7 +145,10 @@ variants, two StationAPI variants, and two Ornithe variants have `server-simulat
   Under StationAPI, `generated-17320110900` diverges at a workbench grid click (tick 227, like
   `players-actions`), `mp-blocks-containers-world` at a furnace that never lights (tick 44) and
   `mp-nether-edges` at setup (the sky world; since the level.dat start, in tick 7);
-  `block-physics` diverges in tick 202. These causes are open.
+  `block-physics` diverges in tick 202. All four non-sky divergences trace to `LockstepAgent`
+  omitting `StatList.init()` before `stationapi_loadData`, leaving `BlockTags`/`ItemTags` empty;
+  restoring it also exposes a genuine StationAPI `BonemealAPI` grass-bonemeal bug (see
+  `docs/reference/stationapi-divergences.md`).
 
 ## Server setup fixes: resume notes
 

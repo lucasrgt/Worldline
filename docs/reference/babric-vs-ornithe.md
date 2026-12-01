@@ -94,12 +94,11 @@ from StationAPI and its nested dependencies, not from Fabric Loader, Knot, or by
 
 ## 5. Startup, registry, packet, and trace neutrality versus vanilla
 
-| Check | `stationapi` (9 frozen cases) | `ornithe` (12 frozen cases) | Root cause |
+| Check | `stationapi` (19 frozen cases) | `ornithe` (19 frozen cases) | Root cause |
 | --- | --- | --- | --- |
-| Exact vanilla trace match | 2 / 9 (`world-only`, `generated-inputs`) | **19 / 19** (all nineteen vanilla cases) | Pure Ornithe injects no extra worlds, packets, chunk formats, or gameplay mixins |
-| Masked packet-only differences (`neutral.difference`) | 2 / 9 (`generated-17320110800`, `generated-17320110801`, masked on `pk`) | **0 / 12** | StationAPI sends 0xFE managed packets at player login (`stationapi:0`, `:12`, `:15`) |
-| Simulation divergences (`neutral.divergence`) | 5 / 9: `nether`, `generated-17320110802`, `generated-17320110803` (tick 0), `generated-17320110804` (tick 3), `players-actions` (tick 84) | **0 / 12** | Four diverge because StationAPI registers dimension 1 (the sky), whose preload and ticking draw from shared `Math.random()` and `Entity.nextEntityID`; `players-actions` diverges on 2x2 crafting (cause open) |
-| Missing new vanilla cases | 3 (`arrow-explosion`, `block-physics`, `mushroom-spread` added after `stationapi` was frozen) | 0 | `ornithe` was frozen against the current 12-case vanilla suite |
+| Exact vanilla trace match | 4 / 19 (`arrow-explosion`, `generated-inputs`, `mushroom-spread`, `world-only`) | **19 / 19** (all nineteen vanilla cases) | Pure Ornithe injects no extra worlds, packets, chunk formats, or gameplay mixins |
+| Masked packet-only differences (`neutral.difference`) | 0 / 19 (6 before the writer schedule) | **0 / 19** | StationAPI sends an extra 0xFE managed packet at login; on the Beta 1.7.3 writer schedule that overflows the 5120-byte socket buffer and delivers `Packet1Login` a tick early, moving all post-login cases to tick-3 divergences |
+| Simulation divergences (`neutral.divergence`) | 15 / 19: three sky-world at setup (`nether`, `generated-17320110802`, `generated-17320110803`), eleven at tick 3 (extra 0xFE login overflow; two also hit sky-world and three also hit empty-tag crafting/furnace), and `block-physics` at tick 202 | **0 / 19** | Extra 0xFE login packet overflows the 5120-byte buffer; dimension 1 (sky) draws from `Math.random()` and entity IDs; `LockstepAgent` omits `StatList.init()` before `MinecraftServerMixin#stationapi_loadData`, leaving `BlockTags`/`ItemTags` empty in `FireBlockMixin`, `FurnaceBlockEntityMixin`/`FuelRegistry`, and `StationShapedRecipe` (restoring `StatList.init()` also exposes a genuine StationAPI grass-bonemeal bug in `DyeItemMixin`/`BonemealAPI`). See [StationAPI divergence root causes](stationapi-divergences.md) |
 
 ## 6. Probe lifecycle comparison (`stationapi+probe` versus `ornithe+probe`)
 
@@ -124,7 +123,9 @@ loader workarounds, it separates **loader/mapping neutrality** from **API-layer 
 2. Comparing `stationapi` (Babric) traces against `ornithe+stationapi` traces directly isolates
    behavioral drift introduced during the StationAPI port (first divergent tick and field), with
    Calamus gen2 remapping already proven neutral.
-3. The existing `stationapi` open items (sky-dimension `Math.random()` / entity-ID draw,
-   `players-actions` tick-84 crafting divergence, `stationapi+probe` workbench placement, and
-   Caffeine `ForkJoinPool.commonPool` / `ThreadLocalRandom` hazards) remain the exact checklist to
-   verify across the port.
+3. The isolated `stationapi` behavioral differences (extra 0xFE login packet buffer overflow,
+   sky-dimension `Math.random()` / entity-ID draw, implicit `StatList.init()` ordering for
+   `TagManagerLoader`, `DyeItemMixin` / `BonemealAPI` grass-bonemeal divergence, `stationapi+probe`
+   workbench placement, and Caffeine `ForkJoinPool.commonPool` / `ThreadLocalRandom` hazards)
+   remain the checklist to verify across the port (see
+   [StationAPI divergence root causes](stationapi-divergences.md)).
