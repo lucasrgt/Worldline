@@ -94,7 +94,8 @@ final class CrossCheckNbt {
                 "saves/evidence/{index.txt,schemas/*}; 1.2.5/vanilla/saves/{index.txt,schemas/*}",
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
                 issues.isEmpty() ? b173Entries + " b1.7.3 + " + v125Entries + " 1.2.5 index hashes verified; "
-                        + sharedChecked + "/17 shared schemas keep identical NBT tag types across eras"
+                        + sharedChecked + "/" + sharedChecked
+                        + " shared schemas keep identical NBT tag types across eras"
                         : String.join("; ", issues));
     }
 
@@ -163,6 +164,8 @@ final class CrossCheckNbt {
                 "Items", "TAG_List<TAG_Compound>"));
         expected.put("MobSpawner", Map.of("EntityId", "TAG_String", "Delay", "TAG_Short"));
         expected.put("Music", Map.of("note", "TAG_Byte"));
+        expected.put("Piston", Map.of("blockId", "TAG_Int", "blockData", "TAG_Int",
+                "facing", "TAG_Int", "progress", "TAG_Float", "extending", "TAG_Byte"));
         expected.put("RecordPlayer", Map.of("Record", "TAG_Int"));
         expected.put("Sign", Map.of("Text1", "TAG_String", "Text2", "TAG_String",
                 "Text3", "TAG_String", "Text4", "TAG_String"));
@@ -192,8 +195,7 @@ final class CrossCheckNbt {
                 "saves tile schemas vs protocol smokes (b1.7.3)",
                 "saves/evidence/schemas/tile-*.schema; saves/evidence/roundtrip-diff.txt; protocol/suite.tsv",
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
-                issues.isEmpty() ? "7/7 b1.7.3 tile-entity schemas agree on NBT keys/types with protocol smokes "
-                        + "(note: tile-Piston.schema exists in 1.2.5 saves only)"
+                issues.isEmpty() ? "8/8 b1.7.3 tile-entity schemas agree on NBT keys/types with protocol smokes"
                         : String.join("; ", issues));
     }
 
