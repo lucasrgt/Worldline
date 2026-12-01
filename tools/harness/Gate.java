@@ -46,6 +46,7 @@ public final class Gate {
         boolean flag = list.remove("--fast");
         boolean fast = flag || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
         String[] arguments = list.toArray(String[]::new);
+        if (arguments.length > 0 && "--changed".equals(arguments[0]) && !flag) { changed(arguments); return; }
         validate(arguments);
         boolean verifies = arguments.length > 1 && "--server-lockstep".equals(arguments[0])
                 && arguments[1].startsWith("verify");
@@ -67,6 +68,19 @@ public final class Gate {
             if (exit != 0) System.exit(exit); return; }
         Files.createDirectories(control);
         executePhase(arguments, Arrays.equals(arguments, new String[] {"--runtime"}), true, false);
+    }
+
+    /** {@code --changed [BASE]}: the default gate, then verify-fast of the oracles whose inputs changed. */
+    private void changed(String[] arguments) throws Exception {
+        if (arguments.length > 2 || arguments.length == 2 && !arguments[1].matches("[A-Za-z0-9._/~^@-]+"))
+            throw new IllegalArgumentException("usage: java tools/harness/Gate.java --changed [BASE-REF]");
+        Files.createDirectories(control);
+        executePhase(new String[0], false, true, false);
+        List<String> command = new ArrayList<>(List.of(javaTool("java"), "-Xmx1g", "-cp",
+                compileHarness().toString(), "ChangedOracles", "run"));
+        command.addAll(Arrays.asList(arguments).subList(1, arguments.length));
+        int exit = waitFor(new ProcessBuilder(command).directory(root.toFile()).inheritIO().start(), 0);
+        if (exit != 0) System.exit(exit);
     }
 
     private void executePhase(String[] arguments, boolean runtime, boolean useSlot, boolean runtimeLease)
@@ -111,7 +125,7 @@ public final class Gate {
                 || directTool(arguments) != null;
         if (!valid) throw new IllegalArgumentException("usage: java tools/harness/Gate.java [--runtime"
                 + " | --qualify DOMAIN [--variant ID] | --qualify-changed"
-                + " | --server-lockstep NAME [--game ID] [--fast]"
+                + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF]"
                 + " | --external-conformance SELECTOR]");
         for (int index = 1; index < arguments.length; index += 2)
             if (!arguments[index].matches("[a-z0-9.]+(?:[-+][a-z0-9.]+)*"))

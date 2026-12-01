@@ -49,7 +49,7 @@ final class RepositoryVerify {
             for (String test : List.of("AdapterKindCheckTest", "CollectionSwapCheckTest", "CrossCheckTest",
                     "EvidencePinTest", "MiniJsonTest", "OracleConsumerCheckTest", "RecompileDefectCheckTest",
                     "SmokeRetryTest", "SubsystemCensusCheckTest", "TestReceiptCacheTest",
-                    "UnreachableLedgerCheckTest"))
+                    "UnreachableLedgerCheckTest", "VerifyFastTest"))
                 harness(test); });
         report.step("cross-oracle", () -> harness("CrossCheck"));
         report.step("optimization", () -> {
