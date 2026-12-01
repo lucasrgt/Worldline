@@ -59,9 +59,9 @@ final class SavesEvidence {
     return String.join("\n", lines) + "\n";
   }
 
-  static void freeze(Path root, Path evidenceDir, List<SavesGameVersion.CaseSpec> cases,
-      Map<String, String> digests, Map<String, String> diffs, Map<String, String> schemas)
-      throws IOException {
+  static void freeze(Path root, Path evidenceDir, Path localDir,
+      List<SavesGameVersion.CaseSpec> cases, Map<String, String> digests,
+      Map<String, String> diffs, Map<String, String> schemas) throws IOException {
     Path schemasDir = evidenceDir.resolve("schemas");
     deleteTree(schemasDir);
     Files.createDirectories(schemasDir);
@@ -72,9 +72,19 @@ final class SavesEvidence {
           + "]: 4 processes MATCH, sha256 " + sha256(text));
     }
     for (Map.Entry<String, String> entry : diffs.entrySet()) {
-      writeUtf8(evidenceDir.resolve(entry.getKey()), entry.getValue());
+      String diff = entry.getValue();
+      String committed = diff;
+      if (RoundTripDiffSummary.large(diff)) {
+        Path local = localDir.resolve(entry.getKey());
+        Files.createDirectories(localDir);
+        writeUtf8(local, diff);
+        committed = RoundTripDiffSummary.render(diff, slashes(root.relativize(local)));
+        System.out.println("  kept the whole " + entry.getKey() + " at " + root.relativize(local)
+            + "; the evidence file is its summary");
+      }
+      writeUtf8(evidenceDir.resolve(entry.getKey()), committed);
       System.out.println("  froze " + entry.getKey() + ": 4 processes MATCH, sha256 "
-          + sha256(entry.getValue()));
+          + sha256(diff));
     }
     String indexText = renderIndex(cases, digests, diffs);
     writeUtf8(evidenceDir.resolve("index.txt"), indexText);
@@ -86,9 +96,9 @@ final class SavesEvidence {
         + root.relativize(schemasDir));
   }
 
-  static void verify(Path evidenceDir, List<SavesGameVersion.CaseSpec> cases,
-      Map<String, String> digests, Map<String, String> diffs, Map<String, String> schemas)
-      throws IOException {
+  static void verify(Path root, Path evidenceDir, Path localDir,
+      List<SavesGameVersion.CaseSpec> cases, Map<String, String> digests,
+      Map<String, String> diffs, Map<String, String> schemas) throws IOException {
     for (SavesGameVersion.CaseSpec spec : cases) {
       Path frozen = evidenceDir.resolve(spec.name() + ".digest");
       requireFile(frozen);
@@ -105,7 +115,9 @@ final class SavesEvidence {
       Path diffFile = evidenceDir.resolve(entry.getKey());
       requireFile(diffFile);
       String expectedDiff = readUtf8(diffFile);
-      if (!expectedDiff.equals(entry.getValue())) {
+      if (RoundTripDiffSummary.isSummary(expectedDiff)) {
+        verifyLarge(root, localDir.resolve(entry.getKey()), expectedDiff, entry.getValue());
+      } else if (!expectedDiff.equals(entry.getValue())) {
         throw new IllegalStateException(entry.getKey() + " diverged ("
             + firstDifference(expectedDiff, entry.getValue()) + ")");
       }
@@ -145,6 +157,40 @@ final class SavesEvidence {
       }
     }
     System.out.println("  schemas: 4 processes MATCH, " + schemas.size() + " frozen files PASS");
+  }
+
+  /**
+   * A diff committed as a summary: the whole local copy, when present, must carry the committed
+   * hash and equal the run line for line; the run's summary (which holds the hash) must equal the
+   * committed one either way.
+   */
+  private static void verifyLarge(Path root, Path local, String summary, String diff)
+      throws IOException {
+    String name = local.getFileName().toString();
+    if (Files.isRegularFile(local)) {
+      String whole = readUtf8(local);
+      if (!sha256(whole).equals(RoundTripDiffSummary.fullSha256(summary))) {
+        throw new IllegalStateException(root.relativize(local) + " does not have the committed "
+            + "sha256 " + RoundTripDiffSummary.fullSha256(summary));
+      }
+      if (!whole.equals(diff)) {
+        throw new IllegalStateException(name + " diverged (" + firstDifference(whole, diff) + ")");
+      }
+      System.out.println("  " + name + ": whole diff at " + root.relativize(local)
+          + " has the committed sha256");
+    } else {
+      System.out.println("  " + name + ": no whole diff at " + root.relativize(local)
+          + "; checking its summary and sha256");
+    }
+    String actual = RoundTripDiffSummary.render(diff, slashes(root.relativize(local)));
+    if (!summary.equals(actual)) {
+      throw new IllegalStateException(name + " summary diverged ("
+          + firstDifference(summary, actual) + ")");
+    }
+  }
+
+  private static String slashes(Path relative) {
+    return relative.toString().replace('\\', '/');
   }
 
   static String readUtf8(Path path) throws IOException {

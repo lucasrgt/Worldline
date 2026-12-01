@@ -99,6 +99,25 @@ save inside a tick was tried: the 1.2.5 round-trip diffs then list every one of 
 pending block ticks with its time one lower, too large for one commit, so the cases keep the
 serializer snapshot.
 
+### Large round-trip diffs
+
+A `roundtrip-diff*.txt` of more than 1,000 lines is not committed whole. `freeze` writes the whole
+diff to the gitignored `local/evidence/<game>/vanilla/saves/` and commits a summary in its place
+(`RoundTripDiffSummary`):
+
+```text
+saves-roundtrip-diff-summary 1
+full sha256=<SHA-256 of the whole diff> lines=<line count> local=<path of the whole diff>
+<every top-level line of the diff: before, after, file-identical, file-diff, summary>
+  count <kind> <tag path with list indices folded to []> [<tag type>] <lines>
+```
+
+The `count` lines follow the `file-diff` line they belong to, one per kind (`chunk-diff`,
+`tag-value-diff`, `tag-added`, ...) and tag path. `index.txt` keeps the SHA-256 of the whole diff.
+`verify` renders the run's diff into a summary and requires it to equal the committed one, which
+carries the hash. When the whole diff is present under `local/`, it must also have the committed
+hash and equal the run line for line, so a change is reported at its first differing line.
+
 ## Deterministic configuration and cases
 
 All cases share fixed seeds (`WORLD_SEED=17320110707`, `RAND_SEED=17320110701`,
