@@ -685,6 +685,47 @@ eight Sponge Mixins directly targeting Calamus gen2:
 | Console | only commands ops send by chat (`commandLineParser`); no stdin reader |
 | Version 1 | the idle anchor is logged in with `playerLoggedIn` directly and never sends packets; kept for `m1-world` and `m2-inputs` |
 
+### Main prefix
+
+`MinecraftServer.main` calls `StatList.func_27092_a()` at bytecode offset 0, before
+`new MinecraftServer()` at offset 3: `gg.a()` in Beta 1.7.3, `ky.a()` in 1.2.5 and
+`class_217.method_748()` in the Babric intermediary (`C_95106612.m_06653079()` in Ornithe's Calamus
+gen2). The method is empty, but the call
+class-initializes `StatList`, whose `<clinit>` reads `Block.blocksList`, so `Block` and `Item`
+finish their static initialization before the server exists. Each oracle that builds the server
+itself (the lockstep twins, the saves, terrain and census twins, and the wire fixture builders)
+calls it first and then follows `startServer` in its order. The wire oracle's server runs the real
+`startServer` after the same call (`WireTickServer`).
+
+| Offset b1.7.3 / 1.2.5 | Real server | Oracle |
+| --- | --- | --- |
+| `main` 0 / 0 | `StatList.func_27092_a()` | called first |
+| `main` 3 / 3 | `new MinecraftServer()` | called |
+| `main` 11-37 / 11-37 | `isHeadless`, `ServerGUI.initGui` | skipped: headless |
+| `main` 40-50 / 40-50 | `ThreadServerApplication` runs `startServer` and the loop | the twin's own thread |
+| `startServer` 1 / 1 | `ConsoleCommandHandler` | called |
+| 12-27 / 12-27 | `ThreadCommandReader` | skipped: no stdin reader |
+| 30 / 30 | `ConsoleLogManager.init` | skipped: log handlers only |
+| 87 / 79 | `new PropertyManager("server.properties")` | called |
+| 110-168 / 103-195 | `server-ip`, `online-mode`, `spawn-animals`, (`spawn-npcs`), `pvp`, `allow-flight`, (`motd`) | read in this order |
+| 192 / 236 | `server-port` | read; nothing binds it |
+| 250 / 303 | `NetworkListenThread` | allocated without its constructor |
+| 359 / 412 | `ServerConfigurationManager` | called |
+| 375-399 / 428-464 | `EntityTracker` for 2 / 3 dimensions | called |
+| 409-426 / 476-641 | `level-name`, `level-seed` (and `level-type`, `max-build-height`) | read |
+| 431 / 511 | `new Random().nextLong()` for an empty seed | skipped: `level-seed` is always set |
+| 523 / 698 | `initWorld` | reimplemented (above) |
+
+Loaders keep this order. The ModLoaderMP overlay's `main` also starts with `gg.a()` and its
+`startServer` calls `ModLoader.Init` at offset 34, after `ConsoleLogManager.init`
+(`LockstepLoaderHooks.init`). Forge 3.3.8's `main` starts with `ky.a()`. Under Knot the game runs
+the official `main` remapped, and no StationAPI or Ornithe mixin targets it, so the intermediary
+twin, which LockstepRemap generates from the official twin, makes the same call first.
+`quality/server-main-census.tsv` and `quality/server-main-census-1.2.5.tsv` list every call and
+field write of the official `main` and `startServer` with what each mapped twin does with it;
+`tools/harness/ServerMainCensusCheck.java` (gate step `server-main-census`) checks them against
+the server JARs and fails when a harness source constructs `MinecraftServer` before StatList init.
+
 ## Determinism
 
 Every point below was checked in the decompiled server and is enforced or recorded by the driver.
