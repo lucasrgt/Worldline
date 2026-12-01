@@ -110,6 +110,7 @@ public final class SavesOracle {
     officialSources.addAll(sources(savesDir.resolve(officialDir)));
     List<Path> inspector = sources(savesDir.resolve("inspector"));
     inspector.add(root.resolve("tools/harness/JvmThroughput.java"));
+    inspector.add(root.resolve("tools/harness/SensitivityRun.java"));
     inspector.add(root.resolve("tools/harness/VerifyMode.java"));
     inspector.add(root.resolve("tools/harness/GameSlots.java"));
     inspector.add(root.resolve("tools/harness/VerifyReceipt.java"));

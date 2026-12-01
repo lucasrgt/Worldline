@@ -91,7 +91,7 @@ final class ClientstepTwins {
    * environment, and a class path that holds no LWJGL, JInput or audio library, only the
    * driver, the Worldline LWJGL stand-ins and the client classes.
    */
-  private Process launch(String twin, Path script, Path trace, Path directory, String agent,
+  Process launch(String twin, Path script, Path trace, Path directory, String agent,
       List<String> properties, List<String> arguments) throws IOException {
     String sep = File.pathSeparator;
     boolean mapped = twin.equals("mapped");
