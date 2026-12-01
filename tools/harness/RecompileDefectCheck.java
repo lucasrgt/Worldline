@@ -55,6 +55,11 @@ public final class RecompileDefectCheck {
     }
 
     private void execute() throws Exception {
+        executeNanFlipAudit();
+        RecompileFpArithAudit.execute(root, strict, report);
+    }
+
+    private void executeNanFlipAudit() throws Exception {
         Map<String, Integer> baseline = loadBaseline(root.resolve(BASELINE));
         Path mappingsPath = root.resolve(MAPPINGS);
         if (!Files.isRegularFile(mappingsPath)) {
@@ -67,7 +72,7 @@ public final class RecompileDefectCheck {
         List<String> problems = new ArrayList<>();
         int scannedSides = 0, totalMethods = 0, totalFlips = 0;
         for (Side side : SIDES) {
-            Path jar = officialJarPath(side.descriptor), bin = root.resolve(side.binDir);
+            Path jar = officialJarPath(root, side.descriptor), bin = root.resolve(side.binDir);
             if (jar == null || !Files.isRegularFile(jar) || !Files.isDirectory(bin)) continue;
             scannedSides++;
             SideScan result = scanSide(side, jar, bin, mappingLines);
@@ -141,7 +146,7 @@ public final class RecompileDefectCheck {
         return result;
     }
 
-    private Path officialJarPath(String descriptorPath) throws IOException {
+    static Path officialJarPath(Path root, String descriptorPath) throws IOException {
         Path descriptor = root.resolve(descriptorPath);
         if (!Files.isRegularFile(descriptor)) return null;
         String localPath = StrictProperties.load(descriptor).getProperty("local.path");
@@ -151,7 +156,8 @@ public final class RecompileDefectCheck {
     private static SideScan scanSide(Side side, Path jarPath, Path binDir, List<String> mappingLines)
             throws IOException {
         TinyMappings mappings = TinyMappings.parse(mappingLines, side.classCol, side.memberCol);
-        Map<String, BytecodeFpComparisons.ClassSummary> officialClasses = readJarClasses(jarPath);
+        Map<String, BytecodeFpComparisons.ClassSummary> officialClasses = readJar(jarPath,
+                BytecodeFpComparisons::read, BytecodeFpComparisons.ClassSummary::name);
         Map<String, Integer> flips = new TreeMap<>();
         List<String> structural = new ArrayList<>(), details = new ArrayList<>();
         int matchedMethods = 0, totalFlips = 0;
@@ -161,7 +167,10 @@ public final class RecompileDefectCheck {
             if (!Files.isRegularFile(mappedFile)) continue;
             BytecodeFpComparisons.ClassSummary mapped = BytecodeFpComparisons.read(Files.readAllBytes(mappedFile));
             for (var method : official.methods().entrySet()) {
-                String mappedKey = resolveMethod(official.name(), method.getKey(), officialClasses, mappings);
+                String mappedKey = resolveMethod(official.name(), method.getKey(), owner -> {
+                    BytecodeFpComparisons.ClassSummary c = officialClasses.get(owner);
+                    return c == null ? List.of() : parentsOf(c.superName(), c.interfaces());
+                }, mappings);
                 List<BytecodeFpComparisons.Site> mappedSites = mapped.methods().get(mappedKey);
                 if (mappedSites == null) continue;
                 matchedMethods++;
@@ -179,22 +188,33 @@ public final class RecompileDefectCheck {
         return new SideScan(flips, structural, details, matchedMethods, totalFlips);
     }
 
-    private static Map<String, BytecodeFpComparisons.ClassSummary> readJarClasses(Path jarPath) throws IOException {
-        Map<String, BytecodeFpComparisons.ClassSummary> classes = new TreeMap<>();
+    @FunctionalInterface
+    interface ClassDecoder<T> { T decode(byte[] bytes) throws IOException; }
+
+    static <T> Map<String, T> readJar(Path jarPath, ClassDecoder<T> decoder,
+            java.util.function.Function<T, String> namer) throws IOException {
+        Map<String, T> classes = new TreeMap<>();
         try (JarFile jar = new JarFile(jarPath.toFile())) {
             for (Enumeration<JarEntry> entries = jar.entries(); entries.hasMoreElements(); ) {
                 JarEntry entry = entries.nextElement();
                 if (!entry.getName().endsWith(".class")) continue;
                 try (InputStream in = jar.getInputStream(entry)) {
-                    BytecodeFpComparisons.ClassSummary summary = BytecodeFpComparisons.read(in.readAllBytes());
-                    classes.put(summary.name(), summary);
+                    T summary = decoder.decode(in.readAllBytes());
+                    classes.put(namer.apply(summary), summary);
                 }
             }
         }
         return classes;
     }
 
-    private static String mappedClassName(String obf, TinyMappings mappings, Path binDir) {
+    static List<String> parentsOf(String superName, List<String> interfaces) {
+        List<String> parents = new ArrayList<>(interfaces.size() + 1);
+        if (superName != null) parents.add(superName);
+        parents.addAll(interfaces);
+        return parents;
+    }
+
+    static String mappedClassName(String obf, TinyMappings mappings, Path binDir) {
         String mapped = mappings.obfToNamed.get(obf);
         if (mapped != null) return mapped;
         if (obf.indexOf('/') < 0 && Files.isRegularFile(binDir.resolve("net/minecraft/src/" + obf + ".class")))
@@ -202,8 +222,8 @@ public final class RecompileDefectCheck {
         return obf;
     }
 
-    private static String resolveMethod(String obfOwner, String obfMethodKey,
-            Map<String, BytecodeFpComparisons.ClassSummary> classes, TinyMappings mappings) {
+    static String resolveMethod(String obfOwner, String obfMethodKey,
+            java.util.function.Function<String, List<String>> parentsLookup, TinyMappings mappings) {
         int paren = obfMethodKey.indexOf('(');
         String name = obfMethodKey.substring(0, paren), desc = obfMethodKey.substring(paren);
         if ("<init>".equals(name) || "<clinit>".equals(name))
@@ -216,16 +236,12 @@ public final class RecompileDefectCheck {
             if (!seen.add(owner)) continue;
             Map<String, String> ownerMethods = mappings.obfMethodToNamed.get(owner);
             if (ownerMethods != null && ownerMethods.containsKey(obfMethodKey)) return ownerMethods.get(obfMethodKey);
-            BytecodeFpComparisons.ClassSummary summary = classes.get(owner);
-            if (summary != null) {
-                if (summary.superName() != null) queue.add(summary.superName());
-                queue.addAll(summary.interfaces());
-            }
+            queue.addAll(parentsLookup.apply(owner));
         }
         return name + remapDescriptor(desc, mappings.obfToNamed);
     }
 
-    private static String remapDescriptor(String descriptor, Map<String, String> classMap) {
+    static String remapDescriptor(String descriptor, Map<String, String> classMap) {
         StringBuilder out = new StringBuilder(descriptor.length());
         for (int i = 0; i < descriptor.length(); i++) {
             char ch = descriptor.charAt(i);
@@ -244,7 +260,7 @@ public final class RecompileDefectCheck {
     private record SideScan(Map<String, Integer> flips, List<String> structuralProblems,
             List<String> details, int matchedMethods, int totalFlips) { }
 
-    private record TinyMappings(Map<String, String> obfToNamed, Map<String, Map<String, String>> obfMethodToNamed) {
+    record TinyMappings(Map<String, String> obfToNamed, Map<String, Map<String, String>> obfMethodToNamed) {
         static TinyMappings parse(List<String> lines, int classCol, int memberCol) {
             Map<String, String> obfToNamed = new HashMap<>(), namedToObf = new HashMap<>();
             for (String line : lines) {
