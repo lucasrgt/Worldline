@@ -12,7 +12,8 @@ import java.util.Properties;
 /** Fails when a path, smoke, key, or binary rule that an external oracle consumer relies on breaks. */
 final class OracleConsumerCheck {
     static final String CONTRACT = "docs/architecture/oracle-consumers.properties";
-    private static final List<String> BINARY = List.of(".jar", ".zip", ".class", ".litemod");
+    /** Official or mod archives, compiled classes, and AppCDS archives (they embed game classes). */
+    static final List<String> BINARY = List.of(".jar", ".zip", ".class", ".litemod", ".jsa");
 
     private OracleConsumerCheck() { }
 
@@ -75,11 +76,14 @@ final class OracleConsumerCheck {
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         if (process.waitFor() != 0) throw new IllegalStateException("git ls-files failed: " + output.trim());
         List<String> found = new ArrayList<>();
-        for (String path : output.split("\0")) {
-            String lower = path.toLowerCase(Locale.ROOT);
-            if (BINARY.stream().anyMatch(lower::endsWith)) found.add(path);
-        }
+        for (String path : output.split("\0"))
+            if (forbidden(path)) found.add(path);
         return found;
+    }
+
+    static boolean forbidden(String path) {
+        String lower = path.toLowerCase(Locale.ROOT);
+        return BINARY.stream().anyMatch(lower::endsWith);
     }
 
     private static String firstLine(Path path) throws IOException {
