@@ -35,6 +35,7 @@ public final class Protocol29Runner {
       String expectedSha = arguments[3];
       String mode = arguments[4];
       String only = parseScenarioFilter(arguments);
+      Protocol29Digest.requireVerifyMode("verify".equals(mode), mode);
 
       String actualSha = Protocol29Digest.sha256File(serverJar);
       if (!expectedSha.equals(actualSha)) {
@@ -49,7 +50,7 @@ public final class Protocol29Runner {
       if ("dry-run".equals(mode)) {
         runDryRun(workDir, serverJar, specs);
       } else if ("verify".equals(mode)) {
-        runVerify(root, workDir, serverJar, specs);
+        runVerify(root, workDir, serverJar, specs, only);
       } else if ("freeze".equals(mode)) {
         if (only != null) {
           throw new IllegalArgumentException("freeze requires the full suite (omit --scenario)");
@@ -101,27 +102,30 @@ public final class Protocol29Runner {
     return null;
   }
 
-  private static DualResult executeTwice(Path workDir, Path serverJar, Protocol29Scenario.Spec spec)
-      throws Exception {
+  private static DualResult executeRuns(Path workDir, Path serverJar,
+      Protocol29Scenario.Spec spec, int runs) throws Exception {
     long startMs = System.currentTimeMillis();
     Protocol29Scenario.Outcome run1 = spec.runner.run(workDir, serverJar);
     String sha1 = Protocol29Digest.sha256Text(run1.trace);
-    Protocol29Scenario.Outcome run2 = spec.runner.run(workDir, serverJar);
-    String sha2 = Protocol29Digest.sha256Text(run2.trace);
-    long elapsedMs = System.currentTimeMillis() - startMs;
-    if (!sha1.equals(sha2) || !run1.trace.equals(run2.trace) || !run1.signal.equals(run2.signal)) {
-      throw new IllegalStateException("nondeterminism in " + spec.id
-          + ": run1=" + sha1 + " != run2=" + sha2
-          + "\n--- RUN 1 ---\n" + run1.trace + "--- RUN 2 ---\n" + run2.trace);
+    if (runs >= 2) {
+      Protocol29Scenario.Outcome run2 = spec.runner.run(workDir, serverJar);
+      String sha2 = Protocol29Digest.sha256Text(run2.trace);
+      if (!sha1.equals(sha2) || !run1.trace.equals(run2.trace)
+          || !run1.signal.equals(run2.signal)) {
+        throw new IllegalStateException("nondeterminism in " + spec.id
+            + ": run1=" + sha1 + " != run2=" + sha2
+            + "\n--- RUN 1 ---\n" + run1.trace + "--- RUN 2 ---\n" + run2.trace);
+      }
     }
-    return new DualResult(spec, run1.trace, run1.signal, sha1, elapsedMs);
+    return new DualResult(spec, run1.trace, run1.signal, sha1,
+        System.currentTimeMillis() - startMs);
   }
 
   private static void runDryRun(Path workDir, Path serverJar, List<Protocol29Scenario.Spec> specs)
       throws Exception {
     System.out.println("Protocol 29 dry-run (" + specs.size() + " scenarios, 2 sequential runs each)");
     for (Protocol29Scenario.Spec spec : specs) {
-      DualResult res = executeTwice(workDir, serverJar, spec);
+      DualResult res = executeRuns(workDir, serverJar, spec, 2);
       System.out.println("  [2/2 MATCH] " + spec.id + " (" + spec.pillar + ") sha256="
           + res.sha256 + " (" + res.elapsedMs + "ms) " + res.signal);
     }
@@ -130,12 +134,17 @@ public final class Protocol29Runner {
   }
 
   private static void runVerify(Path root, Path workDir, Path serverJar,
-      List<Protocol29Scenario.Spec> specs) throws Exception {
+      List<Protocol29Scenario.Spec> specs, String only) throws Exception {
+    boolean fast = Protocol29Digest.fastMode();
+    int runs = fast ? 1 : 2;
     Path evDir = root.resolve(EVIDENCE_DIR);
     Map<String, String[]> frozen = loadSuiteTsv(evDir.resolve("suite.tsv"));
-    System.out.println("Protocol 29 verify (" + specs.size() + " scenarios, 2 sequential runs each)");
+    Map<String, String> digests = new LinkedHashMap<String, String>();
+    System.out.println("Protocol 29 verify (" + specs.size() + " scenarios, "
+        + runs + " sequential run" + (runs == 1 ? "" : "s") + " each"
+        + (fast ? ", mode=fast" : "") + ")");
     for (Protocol29Scenario.Spec spec : specs) {
-      DualResult res = executeTwice(workDir, serverJar, spec);
+      DualResult res = executeRuns(workDir, serverJar, spec, runs);
       String[] row = frozen.get(spec.id);
       if (row == null) {
         throw new IllegalStateException("missing frozen suite.tsv row for " + spec.id);
@@ -149,11 +158,17 @@ public final class Protocol29Runner {
       if (!res.trace.equals(frozenTrace)) {
         throw new IllegalStateException("frozen trace text drift for " + spec.id);
       }
-      System.out.println("  [VERIFIED 2/2] " + spec.id + " sha256=" + res.sha256
-          + " (" + res.elapsedMs + "ms)");
+      digests.put(spec.id, res.sha256);
+      System.out.println("  [VERIFIED " + runs + "/" + runs + "] " + spec.id
+          + " sha256=" + res.sha256 + " (" + res.elapsedMs + "ms)");
+    }
+    if (!fast && only == null) {
+      Protocol29Digest.writeReceipt(root, "1.2.5/vanilla/protocol", "verify",
+          specs.size() + "/" + specs.size() + " scenarios, 2/2 official MATCH", digests);
     }
     System.out.println("Protocol 29 verify passed: " + specs.size() + "/" + specs.size()
-        + " scenarios matched frozen evidence");
+        + " scenarios matched frozen evidence"
+        + (fast ? " (mode=fast, 1 official run each)" : ""));
   }
 
   private static void runFreeze(Path root, Path workDir, Path serverJar, String serverSha,
@@ -166,13 +181,15 @@ public final class Protocol29Runner {
     tsv.append("# Every row ran twice sequentially against official minecraft-1.2.5-server.jar.\n");
     tsv.append("scenario\tpillar\tsignature\tsignal\n");
 
+    Map<String, String> digests = new LinkedHashMap<String, String>();
     System.out.println("Protocol 29 freeze (" + specs.size() + " scenarios, 2 sequential runs each)");
     for (Protocol29Scenario.Spec spec : specs) {
-      DualResult res = executeTwice(workDir, serverJar, spec);
+      DualResult res = executeRuns(workDir, serverJar, spec, 2);
       Files.write(tracesDir.resolve(spec.id + ".txt"),
           res.trace.getBytes(StandardCharsets.UTF_8));
       tsv.append(spec.id).append('\t').append(spec.pillar).append('\t')
           .append(res.sha256).append('\t').append(res.signal).append('\n');
+      digests.put(spec.id, res.sha256);
       System.out.println("  [FROZEN 2/2] " + spec.id + " sha256=" + res.sha256
           + " (" + res.elapsedMs + "ms)");
     }
@@ -191,6 +208,8 @@ public final class Protocol29Runner {
         + "passed=" + specs.size() + "\n"
         + "failed=0\n";
     Files.write(evDir.resolve("receipt.properties"), receipt.getBytes(StandardCharsets.UTF_8));
+    Protocol29Digest.writeReceipt(root, "1.2.5/vanilla/protocol", "freeze",
+        specs.size() + "/" + specs.size() + " scenarios, 2/2 official MATCH", digests);
     System.out.println("Protocol 29 freeze wrote " + evDir + " (suite.sha256=" + suiteSha + ")");
   }
 

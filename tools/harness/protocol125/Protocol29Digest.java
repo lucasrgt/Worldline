@@ -1,27 +1,52 @@
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** Java-8-compatible digest and cleanup helpers backed by the repository HexDigest class. */
+/**
+ * Java-8-compatible bridge to repository JDK 21 harness utilities (HexDigest, GameSlots,
+ * JvmThroughput, VerifyMode, VerifyReceipt) plus tree cleanup and escaping helpers.
+ */
 final class Protocol29Digest {
-  private static final Method SHA256_HEX = resolveSha256();
+  private static final Method SHA256_HEX = resolve("HexDigest", "sha256Hex", byte[].class);
+  private static final Method JVM_COMMAND = resolve("JvmThroughput", "command", List.class);
+  private static final Method SLOTS_START = resolve("GameSlots", "start",
+      ProcessBuilder.class, String.class);
+  private static final Method VERIFY_FAST = resolve("VerifyMode", "fast");
+  private static final Method VERIFY_REQUIRE = resolve("VerifyMode", "require",
+      boolean.class, String.class);
+  private static final Method RECEIPT_WRITE = resolve("VerifyReceipt", "write",
+      Path.class, String.class, String.class, String.class, Map.class);
 
   private Protocol29Digest() {
   }
 
-  private static Method resolveSha256() {
+  private static Method resolve(String className, String methodName, Class<?>... params) {
     try {
-      Class<?> cls = Class.forName("HexDigest");
-      return cls.getMethod("sha256Hex", byte[].class);
+      Method method = Class.forName(className).getDeclaredMethod(methodName, params);
+      method.setAccessible(true);
+      return method;
     } catch (Exception error) {
-      throw new IllegalStateException("HexDigest must be on runtime classpath", error);
+      throw new IllegalStateException(className + "." + methodName
+          + " must be on runtime classpath", error);
     }
+  }
+
+  private static RuntimeException unwrap(InvocationTargetException error, String context) {
+    Throwable cause = error.getCause();
+    if (cause instanceof RuntimeException) {
+      return (RuntimeException) cause;
+    }
+    return new IllegalStateException(context + ": "
+        + (cause == null ? error.getMessage() : cause.getMessage()), cause);
   }
 
   static String sha256(byte[] payload) throws IOException {
@@ -29,6 +54,68 @@ final class Protocol29Digest {
       return (String) SHA256_HEX.invoke(null, new Object[] {payload});
     } catch (Exception error) {
       throw new IOException("SHA-256 digest failed", error);
+    }
+  }
+
+  static List<String> jvmCommand(List<String> command) {
+    try {
+      Object raw = JVM_COMMAND.invoke(null, command);
+      List<String> out = new ArrayList<String>();
+      for (Object item : (Iterable<?>) raw) {
+        out.add((String) item);
+      }
+      return out;
+    } catch (InvocationTargetException error) {
+      throw unwrap(error, "JvmThroughput.command failed");
+    } catch (Exception error) {
+      throw new IllegalStateException("JvmThroughput.command failed", error);
+    }
+  }
+
+  static Process startGameSlot(ProcessBuilder pb, String label) throws IOException {
+    try {
+      return (Process) SLOTS_START.invoke(null, pb, label);
+    } catch (InvocationTargetException error) {
+      Throwable cause = error.getCause();
+      if (cause instanceof IOException) {
+        throw (IOException) cause;
+      }
+      throw unwrap(error, "GameSlots.start failed");
+    } catch (Exception error) {
+      throw new IOException("GameSlots.start failed", error);
+    }
+  }
+
+  static boolean fastMode() {
+    try {
+      return ((Boolean) VERIFY_FAST.invoke(null)).booleanValue();
+    } catch (InvocationTargetException error) {
+      throw unwrap(error, "VerifyMode.fast failed");
+    } catch (Exception error) {
+      throw new IllegalStateException("VerifyMode.fast failed", error);
+    }
+  }
+
+  static void requireVerifyMode(boolean verifies, String command) {
+    try {
+      VERIFY_REQUIRE.invoke(null, Boolean.valueOf(verifies), command);
+    } catch (InvocationTargetException error) {
+      throw unwrap(error, "VerifyMode.require failed");
+    } catch (Exception error) {
+      throw new IllegalStateException("VerifyMode.require failed", error);
+    }
+  }
+
+  static void writeReceipt(Path root, String key, String command, String result,
+      Map<String, String> cases) throws Exception {
+    try {
+      RECEIPT_WRITE.invoke(null, root, key, command, result, cases);
+    } catch (InvocationTargetException error) {
+      Throwable cause = error.getCause();
+      if (cause instanceof Exception) {
+        throw (Exception) cause;
+      }
+      throw unwrap(error, "VerifyReceipt.write failed");
     }
   }
 

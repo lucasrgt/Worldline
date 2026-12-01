@@ -46,7 +46,7 @@ final class Protocol29Server implements AutoCloseable {
     Path runDir = Files.createTempDirectory(baseWorkDir, "srv-" + tag + "-");
     Protocol29Server srv = new Protocol29Server(runDir, port);
     srv.writeConfig(levelType, gameMode, spawnAnimals, ops);
-    srv.launch(serverJar);
+    srv.launch(serverJar, tag);
     return srv;
   }
 
@@ -131,7 +131,7 @@ final class Protocol29Server implements AutoCloseable {
     Files.write(runDir.resolve("ops.txt"), opBuf.toString().getBytes(StandardCharsets.UTF_8));
   }
 
-  private void launch(Path serverJar) throws Exception {
+  private void launch(Path serverJar, String tag) throws Exception {
     List<String> cmd = new ArrayList<String>();
     cmd.add(javaBin());
     cmd.add("-Djava.awt.headless=true");
@@ -142,13 +142,13 @@ final class Protocol29Server implements AutoCloseable {
     cmd.add("-jar");
     cmd.add(serverJar.toString());
     cmd.add("nogui");
-    ProcessBuilder pb = new ProcessBuilder(cmd)
+    ProcessBuilder pb = new ProcessBuilder(Protocol29Digest.jvmCommand(cmd))
         .directory(runDir.toFile())
         .redirectErrorStream(true);
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
     pb.environment().remove("XAUTHORITY");
-    process = pb.start();
+    process = Protocol29Digest.startGameSlot(pb, "protocol125 " + tag);
     console = new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8);
     Thread pump = new Thread(this::pumpOutput, "p29-server-log");
     pump.setDaemon(true);

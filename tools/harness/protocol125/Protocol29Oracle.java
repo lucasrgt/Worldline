@@ -19,8 +19,8 @@ import java.util.stream.Stream;
  *
  * <pre>
  * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java dry-run [--scenario &lt;id&gt;]
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--scenario &lt;id&gt;]
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze [--scenario &lt;id&gt;]
+ * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--fast] [--scenario &lt;id&gt;]
+ * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze
  * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java selftest
  * </pre>
  */
@@ -35,19 +35,36 @@ public final class Protocol29Oracle {
       if (!"21".equals(javaSpec)) {
         throw new IllegalStateException("Protocol 29 oracle requires JDK 21 (found " + javaSpec + ")");
       }
-      if (arguments.length == 0) {
+      List<String> rest = new ArrayList<String>(Arrays.asList(arguments));
+      boolean fastFlag = rest.remove("--fast");
+      String envMode = System.getenv("WORLDLINE_VERIFY");
+      boolean envFast = false;
+      if (envMode != null && !envMode.isEmpty() && !"full".equals(envMode)) {
+        if ("fast".equals(envMode)) {
+          envFast = true;
+        } else {
+          throw new IllegalStateException("WORLDLINE_VERIFY must be fast or full, not " + envMode);
+        }
+      }
+      boolean fast = fastFlag || envFast;
+      if (rest.isEmpty()) {
         throw new IllegalArgumentException(
             "usage: java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java "
-                + "<dry-run|verify|freeze|selftest> [--scenario <id>]");
+                + "<dry-run|verify|freeze|selftest> [--fast] [--scenario <id>]");
       }
-      new Protocol29Oracle().execute(arguments);
+      String mode = rest.get(0);
+      if (fast && !"verify".equals(mode)) {
+        throw new IllegalArgumentException(mode + " refuses WORLDLINE_VERIFY=fast: "
+            + "fast mode only confirms frozen evidence and never writes it; run it in full mode");
+      }
+      new Protocol29Oracle().execute(rest, fast);
     } catch (Exception error) {
       System.err.println("protocol29 oracle failed: " + error.getMessage());
       System.exit(1);
     }
   }
 
-  private void execute(String[] arguments) throws Exception {
+  private void execute(List<String> arguments, boolean fast) throws Exception {
     Files.createDirectories(workDir);
     Properties serverMeta = loadProps(root.resolve("artifacts/minecraft-1.2.5-server.properties"));
     Path serverJar = root.resolve(serverMeta.getProperty("local.path", "")).toAbsolutePath().normalize();
@@ -56,17 +73,21 @@ public final class Protocol29Oracle {
       throw new IllegalStateException("official 1.2.5 server JAR missing: " + serverJar);
     }
     Path classes = workDir.resolve("classes");
-    Path digestClasses = workDir.resolve("classes-digest");
+    Path harnessClasses = workDir.resolve("classes-harness");
     cleanDir(classes);
-    cleanDir(digestClasses);
+    cleanDir(harnessClasses);
 
-    javac(digestClasses, "21",
-        Arrays.asList(root.resolve("tools/harness/HexDigest.java")));
     List<Path> sources = listJava(srcDir);
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
-    javac(classes, "8", sources);
+    javac(classes, "8", null, sources);
+    javac(harnessClasses, "21", classes.toString(), Arrays.asList(
+        root.resolve("tools/harness/HexDigest.java"),
+        root.resolve("tools/harness/JvmThroughput.java"),
+        root.resolve("tools/harness/GameSlots.java"),
+        root.resolve("tools/harness/VerifyMode.java"),
+        root.resolve("tools/harness/VerifyReceipt.java")));
 
-    String cp = classes.toString() + File.pathSeparator + digestClasses.toString();
+    String cp = classes.toString() + File.pathSeparator + harnessClasses.toString();
     List<String> cmd = new ArrayList<String>();
     cmd.add(javaTool("java"));
     cmd.add("-Xms64m");
@@ -79,10 +100,13 @@ public final class Protocol29Oracle {
     cmd.add(workDir.toString());
     cmd.add(serverJar.toString());
     cmd.add(expectedSha);
-    cmd.addAll(Arrays.asList(arguments));
+    cmd.addAll(arguments);
 
     ProcessBuilder pb = new ProcessBuilder(cmd).directory(root.toFile()).inheritIO();
     stripDisplay(pb);
+    if (fast) {
+      pb.environment().put("WORLDLINE_VERIFY", "fast");
+    }
     Process process = pb.start();
     if (!process.waitFor(900, TimeUnit.SECONDS)) {
       process.destroyForcibly();
@@ -94,7 +118,8 @@ public final class Protocol29Oracle {
     }
   }
 
-  private void javac(Path output, String release, List<Path> sources) throws Exception {
+  private void javac(Path output, String release, String classpath, List<Path> sources)
+      throws Exception {
     Files.createDirectories(output);
     List<String> cmd = new ArrayList<String>();
     cmd.add(javaTool("javac"));
@@ -105,6 +130,10 @@ public final class Protocol29Oracle {
     cmd.add(release);
     cmd.add("-Xlint:all,-options");
     cmd.add("-Werror");
+    if (classpath != null) {
+      cmd.add("-cp");
+      cmd.add(classpath);
+    }
     cmd.add("-d");
     cmd.add(output.toString());
     for (Path source : sources) {

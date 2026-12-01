@@ -16,20 +16,23 @@ surfaces that Minecraft 1.2.5 mods rely on in
 [`tools/harness/subsystems/mod-surface-1.2.5.tsv`](../../tools/harness/subsystems/mod-surface-1.2.5.tsv).
 
 Every scenario launches the **untouched** official `minecraft-1.2.5-server.jar` (`-Xmx1g`,
-`-XX:+UnlockExperimentalVMOptions -XX:hashCode=2`, `nogui`, fixed `level-seed=125290040`, isolated
-temporary directory, ephemeral `127.0.0.1` port) **twice sequentially** (strictly one game JVM at a
-time), drives real TCP loopback sockets with bounded deadlines, and fails if Run 1 and Run 2
-diverge by a single byte.
+`-XX:+UnlockExperimentalVMOptions -XX:hashCode=2`, default `JvmThroughput` one-core flags,
+host-wide `GameSlots` slot acquisition, `nogui`, fixed `level-seed=125290040`, isolated temporary
+directory, ephemeral `127.0.0.1` port) **twice sequentially** (strictly one game JVM at a time),
+drives real TCP loopback sockets with bounded deadlines, and fails if Run 1 and Run 2 diverge by a
+single byte. Full `verify` and `freeze` write receipts beside the PIN via `VerifyReceipt`.
 
 ## Usage
 
 ```text
-java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify
-java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify --scenario <id>
+java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--fast] [--scenario <id>]
 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java dry-run [--scenario <id>]
 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze
 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java selftest
 ```
+
+Fast mode (`--fast` or `WORLDLINE_VERIFY=fast`) runs one official server pass per scenario against
+the frozen hashes without writing receipts; `freeze`, `dry-run`, and `selftest` refuse fast mode.
 
 ## Mod-surface scope (`mod-surface-1.2.5.tsv`)
 
