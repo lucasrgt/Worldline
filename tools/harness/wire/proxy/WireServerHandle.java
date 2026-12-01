@@ -51,7 +51,7 @@ final class WireServerHandle implements AutoCloseable {
         "--add-exports", ASM + ".tree=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
     if (is125) {
-      cmd.add("-Dwire.compat=1.2.5-server");
+      cmd.addAll(WireServerHandle.compat125("1.2.5-server"));
     }
     cmd.addAll(List.of("-cp", classesDir.resolve("launcher").toString(),
         "WireLauncher", cp, mainClass));
@@ -229,6 +229,57 @@ final class WireServerHandle implements AutoCloseable {
         }
       }
     }
+  }
+
+  /**
+   * JVM options of every 1.2.5 wire process. World.scheduledTickSet is the game's HashSet of
+   * NextTickListEntry; its bins turn into trees, where equal hashes are ordered by
+   * System.identityHashCode. -XX:hashCode=2, a HotSpot mode the real server could run with, makes
+   * every identity hash 1, as in the 1.2.5 server lockstep and saves oracles.
+   */
+  static List<String> compat125(String role) {
+    return List.of("-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2", "-Dwire.compat=" + role);
+  }
+
+  /** Generates the fixture world once per game and mode under {@code outDir}. */
+  static Path ensureFixtureWorld(Path outDir, Path classesDir, Path serverJar, String game,
+      boolean multi) throws Exception {
+    String name = "b1.7.3".equals(game) && !multi ? "fixture"
+        : "fixture-" + game + (multi ? "-multi" : "");
+    Path fixtureDir = outDir.resolve(name);
+    Path world = fixtureDir.resolve("world");
+    if (Files.isRegularFile(world.resolve("level.dat"))) {
+      return world;
+    }
+    WireEvidence.deleteTree(fixtureDir);
+    Files.createDirectories(fixtureDir);
+    boolean is125 = "1.2.5".equals(game);
+    String serverClasses = is125 ? "server125" : "server";
+    String fixtureMain = is125 ? "OfficialWire125Fixture" : "OfficialWireFixture";
+    String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator + serverJar;
+    List<String> cmd = new ArrayList<>(List.of(
+        javaBin(), "-Xms64m", "-Xmx1g", "-Djava.awt.headless=true",
+        "--add-exports", ASM + "=ALL-UNNAMED",
+        "--add-exports", ASM + ".tree=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+    if (is125) {
+      cmd.addAll(compat125("1.2.5-server"));
+    }
+    cmd.addAll(List.of(
+        "-cp", classesDir.resolve("launcher").toString(),
+        "WireLauncher", cp, fixtureMain, fixtureDir.toString()));
+    if (multi) {
+      cmd.add("--multi");
+    }
+    ProcessBuilder pb = new ProcessBuilder(cmd).directory(fixtureDir.toFile()).inheritIO();
+    pb.environment().remove("DISPLAY");
+    pb.environment().remove("WAYLAND_DISPLAY");
+    pb.environment().remove("XAUTHORITY");
+    Process p = pb.start();
+    if (!p.waitFor(120, TimeUnit.SECONDS) || p.exitValue() != 0) {
+      throw new IllegalStateException("fixture world generation failed for " + name);
+    }
+    return world;
   }
 
   static String javaBin() {

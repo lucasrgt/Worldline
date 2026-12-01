@@ -1,6 +1,7 @@
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,9 @@ final class CrossCheckPackets {
     private static final Pattern V125_SIZE = Pattern.compile(
             "0x33 MapChunk .*init=(true|false) pmask=0x([0-9A-Fa-f]+) amask=0x([0-9A-Fa-f]+)"
                     + " .*decomp_len=(\\d+)");
+    private static final Pattern TRACE_LINE = Pattern.compile(
+            "^((?:C\\d:)?(?:C2S|S2C)) \\d+ 0x[0-9A-F]{2} .* t=(\\d+) raw_sha256=");
+    private static final Pattern UPDATE_TIME = Pattern.compile("0x04 UpdateTime time=(\\d+)");
     private static final Pattern PLACE_ITEM = Pattern.compile(
             "0x0F Place pos=\\(([^)]+)\\) dir=(\\d+) item=([^ ]+)");
 
@@ -149,6 +153,12 @@ final class CrossCheckPackets {
                         : "WR-15: C2S 0x12 Animation sent before 0x0F Place at " + String.join(", ", hits));
     }
 
+    /**
+     * WR-22/23/24: the traces keep the tick-paced packets and the wire order. 1.2.5 S2C KeepAlive
+     * comes every 21 server ticks (NetServerHandler), UpdateTime values advance with the server
+     * ticks (within the one tick a 5120-byte buffer overflow can deliver a packet early), and every
+     * stream is in the order its writer sent it, so its t= ticks never go back.
+     */
     static CrossCheckModel.CheckResult checkWireNormalizationArtifacts(Path root) throws IOException {
         List<String> traces = List.of(
                 "tools/harness/wire/evidence/session.trace",
@@ -156,60 +166,57 @@ final class CrossCheckPackets {
                 "tools/harness/wire/evidence/1.2.5/session.trace",
                 "tools/harness/wire/evidence/1.2.5-multi/session.trace");
         List<String> issues = new ArrayList<>();
-        Set<String> keepAliveStripped = new LinkedHashSet<>();
-        int normTimeTraces = 0;
-        int relocatedChunkTraces = 0;
         for (String rel : traces) {
-            List<String> lines = CrossCheckModel.readLines(root.resolve(rel));
-            boolean kaObserved = false;
-            int kaPackets = 0;
-            boolean normTime = false;
-            int firstSetSlot = -1;
-            int firstMapChunk = -1;
-            for (int i = 0; i < lines.size(); i++) {
-                String line = lines.get(i);
-                if (line.startsWith("heartbeats ") && line.contains("=observed")) {
-                    kaObserved = true;
+            boolean is125 = rel.contains("1.2.5");
+            Map<String, Integer> lastTick = new LinkedHashMap<>();
+            Map<String, Integer> lastKeepAlive = new LinkedHashMap<>();
+            Map<String, long[]> lastTime = new LinkedHashMap<>();
+            int keepAlives = 0;
+            for (String line : CrossCheckModel.readLines(root.resolve(rel))) {
+                Matcher m = TRACE_LINE.matcher(line);
+                if (!m.find()) {
+                    continue;
                 }
-                if (line.contains("0x00 KeepAlive")) {
-                    kaPackets++;
+                String stream = m.group(1);
+                int tick = Integer.parseInt(m.group(2));
+                Integer prev = lastTick.put(stream, tick);
+                if (prev != null && tick < prev) {
+                    issues.add("WR-24: " + rel + " " + stream + " goes back from t=" + prev + " to t=" + tick);
                 }
-                if (line.contains("0x04 UpdateTime") && line.contains("time=NORM")) {
-                    normTime = true;
+                if (line.contains("time=NORM")) {
+                    issues.add("WR-23: " + rel + " collapses UpdateTime to time=NORM");
                 }
-                if (firstSetSlot < 0 && line.contains("0x67 SetSlot")) {
-                    firstSetSlot = i + 1;
+                if (stream.endsWith("S2C") && line.contains("0x00 KeepAlive")) {
+                    keepAlives++;
+                    Integer ka = lastKeepAlive.put(stream, tick);
+                    if (ka != null && tick - ka != 21) {
+                        issues.add("WR-22: " + rel + " " + stream + " KeepAlive at t=" + ka + " then t=" + tick);
+                    }
                 }
-                if (firstMapChunk < 0 && line.contains("0x33 MapChunk")) {
-                    firstMapChunk = i + 1;
+                Matcher time = UPDATE_TIME.matcher(line);
+                if (stream.endsWith("S2C") && time.find()) {
+                    long value = Long.parseLong(time.group(1));
+                    long[] prevTime = lastTime.put(stream, new long[] {value, tick});
+                    if (prevTime != null
+                            && Math.abs((value - prevTime[0]) - (tick - prevTime[1])) > 1) {
+                        issues.add("WR-23: " + rel + " " + stream + " UpdateTime " + prevTime[0]
+                                + "@t=" + prevTime[1] + " then " + value + "@t=" + tick);
+                    }
                 }
             }
-            if (kaObserved && kaPackets == 0) {
-                keepAliveStripped.add(rel);
+            if (lastTick.isEmpty()) {
+                issues.add("WR-24: " + rel + " has no t= tick axis");
             }
-            if (normTime) {
-                normTimeTraces++;
+            if (is125 && keepAlives == 0) {
+                issues.add("WR-22: " + rel + " has no S2C 0x00 KeepAlive");
             }
-            if (firstSetSlot > 0 && firstMapChunk > firstSetSlot) {
-                relocatedChunkTraces++;
-            }
-        }
-        if (!keepAliveStripped.isEmpty()) {
-            issues.add("WR-22: 1.2.5 KeepAlive observed in header but 0 packets in "
-                    + String.join(", ", keepAliveStripped));
-        }
-        if (normTimeTraces > 0) {
-            issues.add("WR-23: UpdateTime collapsed to time=NORM in " + normTimeTraces + "/4 wire traces");
-        }
-        if (relocatedChunkTraces > 0) {
-            issues.add("WR-24: MapChunk relocated after SetSlot in " + relocatedChunkTraces + "/4 wire traces");
         }
         return new CrossCheckModel.CheckResult("wr22-wr24-wire-normalization", AXIS,
-                "wire normalizer vs real Protocol 14/29 packet stream",
+                "wire traces vs the tick-paced Protocol 14/29 streams",
                 "wire/evidence/{session,b1.7.3-multi/session,1.2.5/session,1.2.5-multi/session}.trace",
                 issues.isEmpty() ? CrossCheckModel.Status.AGREE : CrossCheckModel.Status.FINDING,
-                issues.isEmpty() ? "wire traces preserve KeepAlive, UpdateTime and MapChunk order"
-                        : String.join("; ", issues));
+                issues.isEmpty() ? "wire traces keep 21-tick KeepAlive, tick-paced UpdateTime values and wire order"
+                        : String.join("; ", issues.subList(0, Math.min(6, issues.size()))));
     }
 
     private static int checkInflatedSizes(Path trace, boolean b173, List<String> issues) throws IOException {

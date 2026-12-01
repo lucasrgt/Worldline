@@ -26,6 +26,7 @@ public final class WireRecorder implements AutoCloseable {
   private final int expectedClients;
   private final ServerSocket listenSocket;
   private final List<WirePacket> captured = Collections.synchronizedList(new ArrayList<>());
+  private final java.util.Map<Integer, Long> arrival = new java.util.concurrent.ConcurrentHashMap<>();
   private final List<String> errors = Collections.synchronizedList(new ArrayList<>());
   private final List<Socket> openSockets = Collections.synchronizedList(new ArrayList<>());
   private final AtomicInteger globalSeq = new AtomicInteger(0);
@@ -131,6 +132,7 @@ public final class WireRecorder implements AutoCloseable {
         dirSeq++;
         int gSeq = globalSeq.incrementAndGet();
         WirePacket indexed = framed.packet.withMeta(tag, dirSeq, gSeq);
+        arrival.put(gSeq, System.nanoTime());
         captured.add(indexed);
         out.write(framed.rawBytes);
         out.flush();
@@ -176,6 +178,34 @@ public final class WireRecorder implements AutoCloseable {
     synchronized (captured) {
       return List.copyOf(captured);
     }
+  }
+
+  /**
+   * Free-running runs: each packet's 50 ms slot by its arrival at the proxy, counted from the
+   * first packet. Two runs agree on it only up to the phase of the server and client clocks.
+   */
+  public List<WirePacket> packetsWithArrivalTicks() {
+    List<WirePacket> packets = packets();
+    if (packets.isEmpty()) {
+      return packets;
+    }
+    long first = arrival.get(packets.get(0).globalSeq());
+    List<WirePacket> tagged = new ArrayList<>(packets.size());
+    for (WirePacket p : packets) {
+      tagged.add(p.withTick(1 + (int) ((arrival.get(p.globalSeq()) - first) / 50_000_000L)));
+    }
+    return tagged;
+  }
+
+  /** Free-running latency check: each packet's arrival (System.nanoTime) at the proxy. */
+  public void writeArrivals(java.nio.file.Path file) throws IOException {
+    StringBuilder sb = new StringBuilder();
+    for (WirePacket p : packets()) {
+      sb.append(p.globalSeq()).append('\t').append(p.direction()).append('\t')
+          .append(WirePacket.hexId(p.packetId())).append('\t').append(arrival.get(p.globalSeq()))
+          .append('\n');
+    }
+    java.nio.file.Files.writeString(file, sb.toString());
   }
 
   public List<String> errors() {

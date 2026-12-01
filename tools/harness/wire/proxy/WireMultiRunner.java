@@ -18,7 +18,7 @@ final class WireMultiRunner {
 
   static WireRunner.SessionRun execute(Path outDir, Path classesDir, Path clientJar,
       Path serverJar, String game, int protocol, String tag, String serverSpec,
-      Path fixtureWorld) throws Exception {
+      Path fixtureWorld, boolean freeRunning) throws Exception {
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
     Files.createDirectories(runDir);
@@ -29,14 +29,16 @@ final class WireMultiRunner {
     List<String> proxyErrors;
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld,
-            game, true, true)
+            game, true, !freeRunning)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, true);
-        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 2)) {
+        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 2);
+        WireStepRelay relay = server.stepPort() > 0 ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
       int exit = runDualClientHost(classesDir, clientJar, game, "127.0.0.1",
-          recorder.listenPort(), server.stepPort(), stateC1, stateC2, runDir);
+          recorder.listenPort(), relay == null ? 0 : relay.port(), stateC1, stateC2, runDir);
       recorder.awaitFinished(exit == 0 ? 15 : 2);
-      captured = recorder.packets();
+      captured = relay != null ? WireStepRelay.tag(recorder.packets(), relay)
+          : recorder.packetsWithArrivalTicks();
       proxyErrors = new ArrayList<>(recorder.errors());
       if (exit != 0) {
         String err = "multi-client host exited with status " + exit;
@@ -69,7 +71,7 @@ final class WireMultiRunner {
         "--add-exports", ASM + ".tree=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
     if (is125) {
-      cmd.add("-Dwire.compat=1.2.5-client");
+      cmd.addAll(WireServerHandle.compat125("1.2.5-client"));
     }
     cmd.addAll(List.of(
         "-cp", hostCp,

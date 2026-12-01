@@ -18,6 +18,8 @@ public final class WireRunner {
   private final Path serverJar;
   private final String game;
   private final int protocol;
+  /** record --free: the official server on its own run loop, the clients on a 20 TPS clock. */
+  private boolean freeRunning;
 
   private WireRunner(Path root, Path outDir, Path classesDir, Path clientJar, Path serverJar,
       String game) {
@@ -39,9 +41,14 @@ public final class WireRunner {
         Path.of(arguments[0]), Path.of(arguments[1]), Path.of(arguments[2]),
         Path.of(arguments[3]), Path.of(arguments[4]), game);
     String mode = arguments[6];
+    if ("compare".equals(mode) && arguments.length == 9) {
+      WireFreeCompare.run(Path.of(arguments[7]), Path.of(arguments[8]));
+      return;
+    }
     String serverSpec = null;
     String clientSpec = null;
     boolean multi = false;
+    boolean free = false;
     Path recordOut = runner.outDir.resolve("last-record");
     for (int i = 7; i < arguments.length; i++) {
       if ("--server".equals(arguments[i]) && i + 1 < arguments.length) {
@@ -52,12 +59,18 @@ public final class WireRunner {
         recordOut = Path.of(arguments[++i]).toAbsolutePath().normalize();
       } else if ("--multi".equals(arguments[i])) {
         multi = true;
+      } else if ("--free".equals(arguments[i])) {
+        free = true;
       } else if ("--game".equals(arguments[i]) && i + 1 < arguments.length) {
         i++;
       } else {
         throw new IllegalArgumentException("unrecognized argument: " + arguments[i]);
       }
     }
+    if (free && !"record".equals(mode)) {
+      throw new IllegalArgumentException("--free records a free-running session only");
+    }
+    runner.freeRunning = free;
     runner.run(mode, multi, serverSpec, clientSpec, recordOut);
   }
 
@@ -72,7 +85,7 @@ public final class WireRunner {
         clientJar);
     WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-server.properties",
         serverJar);
-    Path fixtureWorld = ensureFixtureWorld(multi);
+    Path fixtureWorld = WireServerHandle.ensureFixtureWorld(outDir, classesDir, serverJar, game, multi);
     if ("freeze".equals(mode)) {
       if (serverSpec != null || clientSpec != null) {
         throw new IllegalArgumentException("freeze refuses external --server or --client");
@@ -112,7 +125,8 @@ public final class WireRunner {
       String label = serverSpec != null ? "server:" + serverSpec : "client:" + clientSpec;
       SessionRun cand = execute("crossplay", multi, serverSpec, clientSpec, fixtureWorld);
       writeRecord(outDir.resolve("crossplay-record"), cand);
-      WireDiff.Report report = WireDiff.compare(label, frozen.trace(), cand.norm.traceText,
+      WireDiff.Report report = WireDiff.compare(label, WireDiff.withoutTicks(frozen.trace()),
+          WireDiff.withoutTicks(cand.norm.traceText),
           frozen.state(), cand.clientState, cand.proxyErrors);
       Files.writeString(outDir.resolve("diff-report.txt"), report.text, StandardCharsets.UTF_8);
       System.out.print(report.text);
@@ -143,7 +157,7 @@ public final class WireRunner {
         throw new IllegalArgumentException("--client is only supported in single-client mode");
       }
       return WireMultiRunner.execute(outDir, classesDir, clientJar, serverJar, game, protocol,
-          tag, serverSpec, fixtureWorld);
+          tag, serverSpec, fixtureWorld, freeRunning);
     }
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
@@ -153,17 +167,22 @@ public final class WireRunner {
     String clientErr = "";
     List<WirePacket> captured;
     List<String> proxyErrors;
-    boolean lockstep = serverSpec == null && clientSpec == null;
+    boolean lockstep = serverSpec == null && clientSpec == null && !freeRunning;
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld, game,
             false, lockstep)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, false);
-        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 1)) {
+        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 1);
+        WireStepRelay relay = lockstep ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
-      int exit = runClient(clientSpec, "127.0.0.1", recorder.listenPort(), server.stepPort(),
-          stateOut, runDir);
+      int exit = runClient(clientSpec, "127.0.0.1", recorder.listenPort(),
+          relay == null ? 0 : relay.port(), stateOut, runDir);
       recorder.awaitFinished(exit == 0 ? 15 : 1);
-      captured = recorder.packets();
+      captured = lockstep ? WireStepRelay.tag(recorder.packets(), relay)
+          : recorder.packetsWithArrivalTicks();
+      if (freeRunning) {
+        recorder.writeArrivals(outDir.resolve("free-arrivals.txt"));
+      }
       proxyErrors = new ArrayList<>(recorder.errors());
       if (exit != 0) {
         clientErr = "client exited with status " + exit;
@@ -197,7 +216,10 @@ public final class WireRunner {
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
       if (is125) {
-        built.add("-Dwire.compat=1.2.5-client");
+        built.addAll(WireServerHandle.compat125("1.2.5-client"));
+      }
+      if (freeRunning) {
+        built.add("-Dwire.tickLog=" + outDir.resolve("free-client-ticks.txt"));
       }
       built.addAll(List.of(
           "-cp", classesDir.resolve("launcher").toString(),
@@ -240,45 +262,6 @@ public final class WireRunner {
       out.set(0, root.resolve(out.get(0)).toAbsolutePath().normalize().toString());
     }
     return out;
-  }
-
-  private Path ensureFixtureWorld(boolean multi) throws Exception {
-    String name = "b1.7.3".equals(game) && !multi ? "fixture"
-        : "fixture-" + game + (multi ? "-multi" : "");
-    Path fixtureDir = outDir.resolve(name);
-    Path world = fixtureDir.resolve("world");
-    if (Files.isRegularFile(world.resolve("level.dat"))) {
-      return world;
-    }
-    WireEvidence.deleteTree(fixtureDir);
-    Files.createDirectories(fixtureDir);
-    boolean is125 = "1.2.5".equals(game);
-    String serverClasses = is125 ? "server125" : "server";
-    String fixtureMain = is125 ? "OfficialWire125Fixture" : "OfficialWireFixture";
-    String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator + serverJar;
-    List<String> cmd = new ArrayList<>(List.of(
-        WireServerHandle.javaBin(), "-Xms64m", "-Xmx1g", "-Djava.awt.headless=true",
-        "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
-    if (is125) {
-      cmd.add("-Dwire.compat=1.2.5-server");
-    }
-    cmd.addAll(List.of(
-        "-cp", classesDir.resolve("launcher").toString(),
-        "WireLauncher", cp, fixtureMain, fixtureDir.toString()));
-    if (multi) {
-      cmd.add("--multi");
-    }
-    ProcessBuilder pb = new ProcessBuilder(cmd).directory(fixtureDir.toFile()).inheritIO();
-    pb.environment().remove("DISPLAY");
-    pb.environment().remove("WAYLAND_DISPLAY");
-    pb.environment().remove("XAUTHORITY");
-    Process p = pb.start();
-    if (!p.waitFor(120, TimeUnit.SECONDS) || p.exitValue() != 0) {
-      throw new IllegalStateException("fixture world generation failed for " + name);
-    }
-    return world;
   }
 
   private void requireIdenticalPair(SessionRun r1, SessionRun r2) throws Exception {

@@ -2,7 +2,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Structured diff engine comparing a candidate run's normalized {@code wire-trace 1} transcript
+ * Structured diff engine comparing a candidate run's normalized {@code wire-trace 2} transcript
  * and client-observed state checkpoints against the frozen official Beta 1.7.3 baseline.
  */
 public final class WireDiff {
@@ -30,6 +30,14 @@ public final class WireDiff {
       this.stateDiffs = stateDiffs;
       this.text = text;
     }
+  }
+
+  /**
+   * A crossplay candidate runs free (no step port), so it has no lockstep tick axis: drop the
+   * t= ticks of both traces and compare content and order. WireFreeCompare reports the timing.
+   */
+  public static String withoutTicks(String trace) {
+    return trace.replaceAll(" t=\\d+ raw_sha256=", " raw_sha256=");
   }
 
   public static Report compare(String label, String expectedTrace, String actualTrace,

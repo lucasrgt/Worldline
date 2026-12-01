@@ -20,12 +20,20 @@ public record WirePacket(
     String chunkDecompSha,
     int chunkDecompLen,
     long timeValue,
-    boolean onGround) {
+    boolean onGround,
+    int tick) {
 
   WirePacket withMeta(String tag, int newDirSeq, int newGlobalSeq) {
     return new WirePacket(tag, direction, newDirSeq, newGlobalSeq, packetId, name, rawFields,
         rawSha256, rawLength, unknown, chunkKey, chunkDecompSha, chunkDecompLen, timeValue,
-        onGround);
+        onGround, tick);
+  }
+
+  /** The server tick that first sees the packet; 0 when the session has no tick axis. */
+  WirePacket withTick(int serverTick) {
+    return new WirePacket(clientTag, direction, dirSeq, globalSeq, packetId, name, rawFields,
+        rawSha256, rawLength, unknown, chunkKey, chunkDecompSha, chunkDecompLen, timeValue,
+        onGround, serverTick);
   }
 
   static String hexId(int id) {

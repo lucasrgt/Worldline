@@ -75,7 +75,7 @@ public final class WireDecoder {
       String detail = (isKnownId(id) ? "disallowed_direction" : "unknown_packet")
           + " id=" + WirePacket.hexId(id) + " dir=" + dir;
       WirePacket pkt = new WirePacket("", dir, dirSeq, globalSeq, id, kind, detail,
-          sha256(raw), raw.length, true, null, null, 0, 0L, false);
+          sha256(raw), raw.length, true, null, null, 0, 0L, false, 0);
       return new FramedPacket(pkt, raw);
     }
     Decoded decoded;
@@ -97,7 +97,7 @@ public final class WireDecoder {
     }
     WirePacket pkt = new WirePacket("", dir, dirSeq, globalSeq, id, decoded.name, fields,
         sha256(raw), raw.length, false, decoded.chunkKey, decoded.chunkDecompSha,
-        decoded.chunkDecompLen, decoded.timeValue, decoded.onGround);
+        decoded.chunkDecompLen, decoded.timeValue, decoded.onGround, 0);
     return new FramedPacket(pkt, raw);
   }
 

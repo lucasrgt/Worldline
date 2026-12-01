@@ -16,7 +16,8 @@ import java.util.stream.Stream;
  * <pre>
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi]
  * java tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi]
- * java tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--out DIR]
+ * java tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--free] [--out DIR]
+ * java tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --server &lt;exe&gt;
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --client &lt;cmd&gt;
  * java tools/harness/wire/WireOracle.java selftest
@@ -37,7 +38,7 @@ public final class WireOracle {
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
             "usage: java tools/harness/wire/WireOracle.java "
-                + "<verify|freeze|record|selftest> [--game b1.7.3|1.2.5] [--multi]"
+                + "<verify|freeze|record|selftest|compare> [--game b1.7.3|1.2.5] [--multi] [--free]"
                 + " [--server <exe>] [--client <cmd>] [--out DIR]");
       }
       new WireOracle().execute(arguments);
@@ -53,7 +54,8 @@ public final class WireOracle {
     String game = parseGame(arguments);
     Path clientJar = jarPath("artifacts/minecraft-" + game + "-client.properties");
     Path serverJar = jarPath("artifacts/minecraft-" + game + "-server.properties");
-    Path classes = build(clientJar, serverJar, game, "selftest".equals(mode));
+    Path classes = build(clientJar, serverJar, game,
+        "selftest".equals(mode) || "compare".equals(mode));
     List<String> cmd = new ArrayList<>(List.of(
         javaTool("java"),
         "-Xms64m", "-Xmx1g",

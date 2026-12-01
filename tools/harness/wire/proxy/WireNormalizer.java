@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -11,9 +10,10 @@ import java.util.regex.Pattern;
 
 /**
  * Normalizes a raw captured Protocol 14 or Protocol 29 single-client stream into canonical
- * {@code wire-trace 1} format. Rules N1-N6 apply to Protocol 14; Protocol 29 extends N4/N6 and
- * adds N7 ({@code 0xC9 PlayerInfo}), N8 ({@code 0x02 Handshake} port), and N9 ({@code 0x69}
- * progress dedup).
+ * {@code wire-trace 2} format: each direction in the order the game sent it, every line with the
+ * server tick that first sees it. Rules N1, N2, N5 and N6 apply to Protocol 14; Protocol 29
+ * extends N6 and adds N7 ({@code 0xC9 PlayerInfo}), N8 ({@code 0x02 Handshake} port), and N9
+ * ({@code 0x69} progress dedup).
  */
 public final class WireNormalizer {
   static final Pattern ENTITY_REF = Pattern.compile("@E\\((-?\\d+)\\)");
@@ -62,7 +62,7 @@ public final class WireNormalizer {
 
     int total = c2sOut.size() + s2cOut.size();
     StringBuilder sb = new StringBuilder();
-    sb.append("wire-trace 1\n");
+    sb.append("wire-trace 2\n");
     sb.append("protocol ").append(protocol).append('\n');
     sb.append("version ").append(version).append('\n');
     sb.append("seed 17320110707\n");
@@ -71,13 +71,9 @@ public final class WireNormalizer {
     sb.append("entities ").append(entityMap.size()).append('\n');
     sb.append("chunks ").append(stats.chunks).append('\n');
     sb.append("unknown ").append(stats.unknowns).append('\n');
-    sb.append("heartbeats keepalive_c2s=").append(stats.kaC2s > 0 ? "observed" : "none")
-        .append(" keepalive_s2c=").append(stats.kaS2c > 0 ? "observed" : "none")
-        .append(" time_updates=").append(stats.timeUpdates > 0 ? "monotonic" : "none")
-        .append('\n');
     appendStream(sb, null, c2sOut);
     appendStream(sb, null, s2cOut);
-    sb.append("end ").append(total + 10).append('\n');
+    sb.append("end ").append(total + 9).append('\n');
     return new Result(sb.toString(), rawDump, total, entityMap.size(),
         stats.chunks, stats.unknowns);
   }
@@ -85,10 +81,6 @@ public final class WireNormalizer {
   private static void normalizeS2C(List<WirePacket> rawPackets, int protocol,
       Map<Integer, String> entityMap, List<NormalizedEntry> out, Stats stats) {
     long lastTime = Long.MIN_VALUE;
-    int dimPhase = 0;
-    boolean timeEmitted = false;
-    List<WirePacket> phaseChunks = new ArrayList<>();
-    List<WirePacket> phaseChunkQueue = new ArrayList<>();
     Set<String> velSeenInPhase = new HashSet<>();
     Map<String, String> playerInfoState = new HashMap<>();
     Map<String, String> progressState = new HashMap<>();
@@ -99,45 +91,20 @@ public final class WireNormalizer {
       }
       if (pkt.unknown()) {
         stats.unknowns++;
-        flushChunkQueue(phaseChunks, phaseChunkQueue, entityMap, out);
         out.add(new NormalizedEntry(WireDecoder.S2C, pkt.packetId(), pkt.name(),
-            pkt.rawFields(), pkt.rawSha256()));
+            pkt.rawFields(), pkt.rawSha256(), pkt.tick()));
         continue;
       }
       int id = pkt.packetId();
-      if (id == 0x00) {
-        stats.kaS2c++;
-        continue;
-      }
       if (id == 0x04) {
-        if (pkt.timeValue() < 0 || (timeEmitted && pkt.timeValue() < lastTime)) {
-          throw new IllegalStateException("invalid UpdateTime sequence: " + pkt.timeValue());
-        }
-        lastTime = pkt.timeValue();
-        stats.timeUpdates++;
-        if (!timeEmitted) {
-          timeEmitted = true;
-          out.add(new NormalizedEntry(WireDecoder.S2C, id, pkt.name(),
-              "phase=" + dimPhase + " time=NORM", "normalized(time)"));
-        }
-        continue;
-      }
-      if (id == 0x33) {
+        lastTime = checkTime(pkt, lastTime);
+      } else if (id == 0x33) {
         stats.chunks++;
-        phaseChunks.add(pkt);
-        continue;
-      }
-      if (isChunkQueuePacket(id, protocol)) {
-        phaseChunkQueue.add(pkt);
-        continue;
       }
       if (id >= 0x1E && id <= (protocol == 29 ? 0x23 : 0x22)) {
         continue;
       }
       if (id == 0x09) {
-        flushChunkQueue(phaseChunks, phaseChunkQueue, entityMap, out);
-        dimPhase++;
-        timeEmitted = false;
         lastTime = Long.MIN_VALUE;
         velSeenInPhase.clear();
         progressState.clear();
@@ -173,9 +140,16 @@ public final class WireNormalizer {
           continue;
         }
       }
-      out.add(new NormalizedEntry(WireDecoder.S2C, id, pkt.name(), fields, rawHash));
+      out.add(new NormalizedEntry(WireDecoder.S2C, id, pkt.name(), fields, rawHash, pkt.tick()));
     }
-    flushChunkQueue(phaseChunks, phaseChunkQueue, entityMap, out);
+  }
+
+  /** The world time only grows within a dimension (Packet4UpdateTime every 20 ticks). */
+  static long checkTime(WirePacket pkt, long lastTime) {
+    if (pkt.timeValue() < 0 || pkt.timeValue() < lastTime) {
+      throw new IllegalStateException("invalid UpdateTime sequence: " + pkt.timeValue());
+    }
+    return pkt.timeValue();
   }
 
   static void normalizeC2SFiltered(List<WirePacket> rawPackets, String tagFilter, int protocol,
@@ -190,14 +164,10 @@ public final class WireNormalizer {
         kaAndUnknown[1]++;
         lastFlying = null;
         out.add(new NormalizedEntry(WireDecoder.C2S, pkt.packetId(), pkt.name(),
-            pkt.rawFields(), pkt.rawSha256()));
+            pkt.rawFields(), pkt.rawSha256(), pkt.tick()));
         continue;
       }
       int id = pkt.packetId();
-      if (id == 0x00) {
-        kaAndUnknown[0]++;
-        continue;
-      }
       if (id == 0x0A) {
         if (lastFlying != null && lastFlying.booleanValue() == pkt.onGround()) {
           continue;
@@ -213,7 +183,7 @@ public final class WireNormalizer {
         fields = HOST_PORT.matcher(fields).replaceFirst(";127.0.0.1:PORT");
         rawHash = "normalized(ephemeral-port)";
       }
-      out.add(new NormalizedEntry(WireDecoder.C2S, id, pkt.name(), fields, rawHash));
+      out.add(new NormalizedEntry(WireDecoder.C2S, id, pkt.name(), fields, rawHash, pkt.tick()));
     }
   }
 
@@ -221,35 +191,12 @@ public final class WireNormalizer {
       Map<Integer, String> entityMap, List<NormalizedEntry> out, Stats stats) {
     int[] counts = new int[2];
     normalizeC2SFiltered(rawPackets, null, protocol, entityMap, out, counts);
-    stats.kaC2s += counts[0];
     stats.unknowns += counts[1];
-  }
-
-  static boolean isChunkQueuePacket(int id, int protocol) {
-    return id == 0x34 || id == 0x35 || id == 0x82 || id == 0x83
-        || (protocol == 29 && id == 0x84);
   }
 
   static String playerInfoKey(String fields) {
     int idx = fields.indexOf(" online=");
     return idx > 0 ? fields.substring(0, idx) : fields;
-  }
-
-  static void flushChunkQueue(List<WirePacket> chunks, List<WirePacket> updates,
-      Map<Integer, String> entityMap, List<NormalizedEntry> out) {
-    if (!chunks.isEmpty()) {
-      chunks.sort(Comparator.comparing(WirePacket::chunkKey));
-      for (WirePacket c : chunks) {
-        out.add(new NormalizedEntry(WireDecoder.S2C, c.packetId(), c.name(),
-            remapEntities(c.rawFields(), entityMap), c.rawSha256()));
-      }
-      chunks.clear();
-    }
-    for (WirePacket u : updates) {
-      out.add(new NormalizedEntry(WireDecoder.S2C, u.packetId(), u.name(),
-          remapEntities(u.rawFields(), entityMap), u.rawSha256()));
-    }
-    updates.clear();
   }
 
   static void appendStream(StringBuilder sb, String dirOverride, List<NormalizedEntry> list) {
@@ -258,7 +205,11 @@ public final class WireNormalizer {
       seq++;
       sb.append(dirOverride == null ? e.dir : dirOverride).append(' ').append(seq).append(' ')
           .append(WirePacket.hexId(e.id)).append(' ').append(e.name).append(' ')
-          .append(e.fields).append(" raw_sha256=").append(e.rawSha256).append('\n');
+          .append(e.fields);
+      if (e.tick > 0) {
+        sb.append(" t=").append(e.tick);
+      }
+      sb.append(" raw_sha256=").append(e.rawSha256).append('\n');
     }
   }
 
@@ -281,6 +232,7 @@ public final class WireNormalizer {
       sb.append(p.globalSeq()).append('\t').append(dirCol).append('\t')
           .append(p.dirSeq()).append('\t').append(WirePacket.hexId(p.packetId())).append('\t')
           .append(p.name()).append('\t').append(p.rawFields())
+          .append("\tt=").append(p.tick())
           .append("\traw_len=").append(p.rawLength())
           .append("\traw_sha256=").append(p.rawSha256()).append('\n');
     }
@@ -290,11 +242,10 @@ public final class WireNormalizer {
   private static final class Stats {
     int chunks;
     int unknowns;
-    int kaC2s;
-    int kaS2c;
-    int timeUpdates;
   }
 
-  record NormalizedEntry(String dir, int id, String name, String fields, String rawSha256) {
+  /** One trace line; {@code tick} is the server tick that first sees the packet (0: none). */
+  record NormalizedEntry(String dir, int id, String name, String fields, String rawSha256,
+      int tick) {
   }
 }

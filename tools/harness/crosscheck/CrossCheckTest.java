@@ -119,13 +119,59 @@ public final class CrossCheckTest {
                     CrossCheckModel.sha256File(trace) + "\n", StandardCharsets.UTF_8);
             require(CrossCheckPackets.checkWireProtocolIdsAndInflatedSizes(tmp).status()
                     == CrossCheckModel.Status.FINDING, "injected MapChunk size drift was not caught");
-            require(CrossCheckPackets.checkWirePlaceStackCopy(tmp).status()
-                    == CrossCheckModel.Status.FINDING, "WR-14 place stack copy not caught");
-            require(CrossCheckPackets.checkWireSwingBeforePlace(tmp).status()
-                    == CrossCheckModel.Status.FINDING, "WR-15 swing-before-place not caught");
+            testWireStreamDefects();
         } finally {
             SafeTreeDelete.delete(tmp);
         }
+    }
+
+    /** WR-14, WR-15 and WR-22/23/24 on synthetic wire traces: agreeing first, then each defect. */
+    private static void testWireStreamDefects() throws Exception {
+        Path tmp = Files.createTempDirectory("worldline-xc-wire-");
+        try {
+            String place = "C2S 1 0x0F Place pos=(%s) dir=1 item=%s t=%d raw_sha256=x\n"
+                    + "C2S 2 0x12 Animation entity=E1 anim=1 t=%3$d raw_sha256=x\n"
+                    + "C2S 3 0x0A Flying onGround=true t=%3$d raw_sha256=x\n";
+            String single = place.formatted("12,69,8", "4:7:0", 5) + place.formatted("4,69,8", "259:1:1", 6);
+            String multi = place.formatted("8,69,6", "4:7:0", 5);
+            String heart = "S2C 1 0x00 KeepAlive id=1 t=10 raw_sha256=x\n"
+                    + "S2C 2 0x04 UpdateTime time=100 t=20 raw_sha256=x\n"
+                    + "S2C 3 0x00 KeepAlive id=2 t=31 raw_sha256=x\n"
+                    + "S2C 4 0x04 UpdateTime time=120 t=40 raw_sha256=x\n";
+            Path dir = tmp.resolve("tools/harness/wire/evidence");
+            writeWire(dir, "session.trace", single + heart);
+            writeWire(dir, "b1.7.3-multi/session.trace", multi.replace("C2S", "C1:C2S"));
+            writeWire(dir, "1.2.5/session.trace", single + heart);
+            writeWire(dir, "1.2.5-multi/session.trace",
+                    multi.replace("C2S", "C1:C2S") + heart.replace("S2C", "C1:S2C"));
+            require(CrossCheckPackets.checkWirePlaceStackCopy(tmp).status()
+                    == CrossCheckModel.Status.AGREE, "synthetic WR-14 baseline failed");
+            require(CrossCheckPackets.checkWireSwingBeforePlace(tmp).status()
+                    == CrossCheckModel.Status.AGREE, "synthetic WR-15 baseline failed");
+            require(CrossCheckPackets.checkWireNormalizationArtifacts(tmp).status()
+                    == CrossCheckModel.Status.AGREE, "synthetic WR-22/23/24 baseline failed");
+            writeWire(dir, "1.2.5/session.trace", single.replace("item=4:7:0", "item=4:8:0") + heart
+                    + "S2C 5 0x67 SetSlot win=0 slot=37 item=4:7:0 t=41 raw_sha256=x\n");
+            require(CrossCheckPackets.checkWirePlaceStackCopy(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "injected WR-14 place stack copy not caught");
+            writeWire(dir, "1.2.5/session.trace",
+                    "C2S 0 0x12 Animation entity=E1 anim=1 t=5 raw_sha256=x\n" + single + heart);
+            require(CrossCheckPackets.checkWireSwingBeforePlace(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "injected WR-15 swing-before-place not caught");
+            for (String defect : List.of(single, single + heart.replace("time=120", "time=NORM"),
+                    single + heart.replace("t=40", "t=4"))) {
+                writeWire(dir, "1.2.5/session.trace", defect);
+                require(CrossCheckPackets.checkWireNormalizationArtifacts(tmp).status()
+                        == CrossCheckModel.Status.FINDING, "injected WR-22/23/24 defect not caught");
+            }
+        } finally {
+            SafeTreeDelete.delete(tmp);
+        }
+    }
+
+    private static void writeWire(Path dir, String rel, String body) throws Exception {
+        Files.createDirectories(dir.resolve(rel).getParent());
+        Files.writeString(dir.resolve(rel), body, StandardCharsets.UTF_8);
     }
 
     private static void testNbtSchemaDisagreement(Path root) throws Exception {
