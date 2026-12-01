@@ -45,6 +45,8 @@ public final class ClientstepMain {
     ClientstepScript.require(!Display.isCreated(), "a display exists before boot");
     byte[] bytes = Files.readAllBytes(Path.of(arguments[0]));
     ClientstepScript script = ClientstepScript.parse(new String(bytes, StandardCharsets.UTF_8));
+    // the zone the date in a screenshot name is written in; nothing else formats a date
+    java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
     ClientstepReflect.math().setSeed(script.mathSeed);
     ClientstepRandom.configure(script);
     new ClientstepMain(script).run(bytes, Path.of(arguments[1]), new File(arguments[2]).getAbsoluteFile());
@@ -94,13 +96,7 @@ public final class ClientstepMain {
         setTicksRan(ticksRan() + 1);
         mc.runTick();
         observer.captureRay();
-        // Minecraft.run, after the frame's ticks and before Display.update: one light-queue drain
-        if (mc.theWorld != null)
-          mc.theWorld.updatingLighting();
-        if (script.render.equals("frames"))
-          frame.run();
-        if (script.trace >= 2)
-          mc.guiAchievement.updateAchievementWindow();
+        frameEnd(script.render.equals("frames"));
         ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
         observer.observe("t " + tick, tick);
         for (String line : applied)
@@ -116,6 +112,33 @@ public final class ClientstepMain {
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepMain.class.getClassLoader()
         .getResource("net/minecraft/client/Minecraft.class"));
     System.exit(0); // shutdown hooks run (coverage agent); the timer-hack sleeper is a daemon
+  }
+
+  /**
+   * The rest of one Minecraft.run iteration after its tick, in vanilla order: the grass overlay
+   * flag, the sound listener, one light-queue drain, Display.update (the input poll), third
+   * person off inside an opaque block, the frame, the achievement toast and the F2 screenshot
+   * key. With {@code render none} the frame is updateCameraAndRender with skipRenderWorld set,
+   * which runs only its mouse look.
+   */
+  private void frameEnd(boolean frames) {
+    RenderBlocks.fancyGrass = mc.gameSettings.fancyGraphics;
+    mc.sndManager.func_338_a(mc.thePlayer, 0F);
+    if (mc.theWorld != null)
+      mc.theWorld.updatingLighting();
+    Display.update();
+    if (mc.thePlayer != null && mc.thePlayer.isEntityInsideOpaqueBlock())
+      mc.gameSettings.thirdPersonView = false;
+    if (frames) {
+      frame.run();
+    } else {
+      mc.skipRenderWorld = true;
+      mc.entityRenderer.updateCameraAndRender(0F);
+      mc.skipRenderWorld = false;
+    }
+    mc.guiAchievement.updateAchievementWindow();
+    ClientstepReflect.call(mc, net.minecraft.client.Minecraft.class,
+        "@m:net/minecraft/client/Minecraft:screenshotListener:()V");
   }
 
   private int ticksRan() {

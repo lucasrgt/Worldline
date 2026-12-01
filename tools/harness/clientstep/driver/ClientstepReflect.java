@@ -65,6 +65,20 @@ final class ClientstepReflect {
     return MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findVarHandle(owner, name, type);
   }
 
+  /** Calls a declared no-argument method named by an @m:OWNER:NAME:()V marker. */
+  static void call(Object target, Class<?> owner, String marker) {
+    String[] parts = marker.split(":");
+    try {
+      java.lang.reflect.Method method = owner.getDeclaredMethod(parts[2]);
+      method.setAccessible(true);
+      method.invoke(target);
+    } catch (java.lang.reflect.InvocationTargetException error) {
+      throw new IllegalStateException(marker + " failed", error.getCause());
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("method is unreachable: " + marker, error);
+    }
+  }
+
   static <T> T allocate(Class<T> type) {
     try {
       Class<?> unsafeType = Class.forName("sun.misc.Unsafe");

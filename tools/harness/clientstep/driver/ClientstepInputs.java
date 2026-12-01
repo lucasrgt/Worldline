@@ -29,7 +29,7 @@ final class ClientstepInputs {
     World world = mc.theWorld;
     switch (op[0]) {
       case "key":
-        Keyboard.worldlinePush(key(op[1]), down(op[2]), (char) 0);
+        Keyboard.worldlinePush(key(op[1]), down(op[2]));
         return echo;
       case "mouse":
         Mouse.worldlinePush(Integer.parseInt(op[1]), down(op[2]), 0, pointerX, pointerY);
@@ -37,8 +37,8 @@ final class ClientstepInputs {
       case "wheel":
         Mouse.worldlinePush(-1, false, Integer.parseInt(op[1]), pointerX, pointerY);
         return echo;
-      case "turn":
-        player.func_346_d(Float.parseFloat(op[1]), Float.parseFloat(op[2]));
+      case "turn": // mouse motion; the next poll hands it to the frame's mouse look
+        Mouse.worldlineMove(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
         return echo;
       case "look":
         player.rotationYaw = player.prevRotationYaw = Float.parseFloat(op[1]);
@@ -54,8 +54,8 @@ final class ClientstepInputs {
         if (mc.currentScreen instanceof GuiGameOver)
           return echo + " " + button(1);
         if (mc.currentScreen != null) {
-          Keyboard.worldlinePush(1, true, (char) 0);
-          Keyboard.worldlinePush(1, false, (char) 0);
+          Keyboard.worldlinePush(1, true);
+          Keyboard.worldlinePush(1, false);
           return echo + " escape";
         }
         return echo + " -";

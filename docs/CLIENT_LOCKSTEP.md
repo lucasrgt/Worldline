@@ -69,7 +69,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `runner/ClientstepCoverage.java`, `ClientstepCategory.java` | JaCoCo report and class categories |
 | `runner/ClientstepWorkspace.java` | Shared paths and process helpers |
 | `launcher/ClientstepLauncher.java` | Class loader whose parent is the platform loader; rewrites game classes |
-| `launcher/ClientstepRewriter.java` | Seeds every `new Random()`, replaces `System.currentTimeMillis()`/`nanoTime()` |
+| `launcher/ClientstepRewriter.java` | Seeds every `new Random()`, replaces `System.currentTimeMillis()`/`nanoTime()` and `new Date()` |
 | `launcher/ClientstepRemap.java` | Builds the official twin from the mapped driver bytecode |
 | `launcher/ClientstepScripts.java` | Seeded script generator (themes below) |
 | `launcher/ClientstepTimeline.java` | The generator's tick cursor and input primitives |
@@ -154,11 +154,23 @@ For every tick the driver:
    animation, screen input, in-game mouse and keyboard events, `clickMouse`, block digging,
    `updateRenderer` (rain particles, item swing), `World.updateEntities`, `World.tick`,
    `randomDisplayUpdates`, `EffectRenderer.updateEffects`);
-5. drains the light queue once with `World.updatingLighting()`, where `Minecraft.run` does it
-   after every frame's ticks and before `Display.update`: up to 500 queued block-light and
-   sky-light updates per frame, in both render modes;
-6. with `render frames`, runs the chunk part of one rendered frame (below);
-7. writes the observation.
+5. finishes the `Minecraft.run` iteration in vanilla order: `RenderBlocks.fancyGrass =
+   fancyGraphics`; `SoundManager.func_338_a` (the listener; the boundary ignores it); one drain
+   of the light queue with `World.updatingLighting()` (up to 500 queued block-light and
+   sky-light updates); `Display.update()`, the stand-in's input poll, which hands the mouse
+   motion queued since the last poll to `Mouse.getDX`/`getDY`; third person off while the
+   player is inside an opaque block; the frame (below; with `render none` the same
+   `updateCameraAndRender` call with `skipRenderWorld` set, so only its mouse look runs);
+   `GuiAchievement.updateAchievementWindow()`; `Minecraft.screenshotListener()` (F2);
+6. writes the observation.
+
+Input timing follows LWJGL: key and button events, the key and button state `isKeyDown` and
+`isButtonDown` read and the pointer position are those of the poll, so they are set when the
+inputs are applied and stay so whatever the game consumes (a key pressed and released in one
+tick reads as up); mouse motion waits for the poll in step 5 and is applied by that frame's
+mouse look. A key event carries the character the key types on a US layout (Shift for capitals
+and symbols; 0 for releases and keys that type nothing). The virtual clock also stands behind
+`new Date()` in game classes, and the zone is UTC, so a screenshot gets a fixed name.
 
 ### Render modes
 
@@ -185,7 +197,8 @@ renderers are rebuilt in a frame depends on the camera, so the script header cho
   the pause menu's `drawScreen` saves the level and two chunks per frame
   (`World.func_650_a`); `GuiSlot.drawScreen` handles list clicks from the polled mouse. The
   summary line carries `renders=<WorldRenderer.chunksUpdated>`.
-- `render none`: no frame; chunks load only through game logic. This was the only mode before
+- `render none`: no rendered frame (only the mouse look of `updateCameraAndRender` runs); chunks
+  load only through game logic. This was the only mode before
   `render` existed and stays available for comparisons and faster runs.
 
 Frame timing under the virtual clock: `updateCameraAndRender` passes the deadline
@@ -213,10 +226,10 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 
 | Op | Effect |
 | --- | --- |
-| `key NAME down\|up` | keyboard event; NAME is `forward back left right jump sneak inventory drop escape`, `h1`..`h9` (hotbar keys) or an LWJGL key code |
+| `key NAME down\|up` | keyboard event (with its US-layout character); NAME is `forward back left right jump sneak inventory drop escape`, `h1`..`h9` (hotbar keys) or an LWJGL key code |
 | `mouse B down\|up` | mouse button event (0 attack/dig, 1 use/place/eat/ride/sleep, 2 pick) |
 | `wheel N` | mouse wheel event |
-| `turn DX DY` | `Entity.func_346_d(DX, DY)`, the mouse-look path (yaw += DX * 0.15, pitch -= DY * 0.15 clamped) |
+| `turn DX DY` | mouse motion of DX, DY window pixels (LWJGL axes, DY up), integers; the next `Display.update` poll hands it to the mouse look of `updateCameraAndRender` (sensitivity, invert, F8 smoothing, in-game focus), so the camera turns in this tick's frame, after its `runTick`; at the default sensitivity the factor is exactly 1: yaw += DX * 0.15, pitch -= DY * 0.15 clamped |
 | `look YAW PITCH` | sets rotation and previous rotation directly |
 | `slot I B` | moves the pointer to the centre of container slot I of the open `GuiContainer` and queues press and release of button B (shift-click = `key sneak down` on an earlier tick); GUI coordinates become window pixels by inverting `GuiScreen.handleMouseInput` (the smallest pixel that maps back) |
 | `outside B` | press and release at GUI (0, 0), outside every window: drops the held stack |
@@ -539,7 +552,7 @@ reimplementation must reproduce the same draws to match the trace.
 | Other generators: chests, furnaces, dispensers (container-seed + blockID), `Item.itemRand` (-1), `TileEntityDispenser` (-2), `Explosion` (-3), `EffectRenderer` (-4, block hit and break particles), `EntityRenderer` (-5, rain particles and sounds), `GuiIngame` (-6), `Teleporter` (-7) | seeded by role; audio, menu and render-only generators get 0; an unknown site stops the run |
 | `Minecraft.runTick` ignores mouse events when `currentTimeMillis() - systemTime > 200` (`systemTime` is set at the end of each tick and to 0 by `changeWorld`, so mouse events of the first tick after a world load are dropped) | virtual clock, 50 ms per tick; every clock call in every game class reads it |
 | `runTick` starts `ThreadCheckHasPaid` (network) at `ticksRan == 6000` | scripts are limited to 5999 ticks; the driver fails if any thread other than the vanilla timer-hack sleeper runs |
-| Frames versus ticks: the real loop runs 0..10 ticks per frame, recomputes `isGamePaused` per frame and applies mouse look in `updateCameraAndRender` between ticks | exactly one tick per frame; pause state recomputed before every tick; look is the `turn` op |
+| Frames versus ticks: the real loop runs 0..10 ticks per frame, recomputes `isGamePaused` per frame and applies mouse look in `updateCameraAndRender` between ticks | exactly one tick per frame; pause state recomputed before every tick; `turn` is mouse motion for the frame after the tick |
 | Rendering loads chunks: `WorldRenderer` builds `ChunkCache`s and so loads and populates chunks around the camera, in frustum and distance order | `render frames` runs the vanilla renderer update path once per tick; `render none` leaves only logic loading |
 | How many renderers a frame rebuilds depends on wall time (`renderWorld` loops until the frame deadline) | virtual clock: exactly one `updateRenderers` call per frame |
 | The frustum depends on GL matrix arithmetic | single-precision matrix stacks in the stand-in, following the OpenGL 1.1 definitions; a driver that rounds differently could flip a renderer on a frustum edge |
@@ -578,10 +591,10 @@ health, inventory and position, and then plays seeded or systematic input:
 
 | Script | World, render, ticks | Content | Trace SHA-256 |
 | --- | --- | --- | --- |
-| `basics` | flat, frames, 220 ticks | hand-written: every input kind once; trace published (`basics.trace`) | `cda92403df9474dc5d08032ecfb0af10d0222c15ffa4a80e50b52477140912f8` |
-| `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `3fb98fcaef5a4befc97279d6053d8b18e44ade869d73d48f75e41dadc83684c9` |
-| `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `21934fd82efb9d82d631255e98f6c0f3b42ab3d7bd434f4752a7b04682d2b533` |
-| `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `f87e713117a16ccc9ebeca52a025b48b3e3e7b6dc683e79f72684e687610ea92` |
+| `basics` | flat, frames, 220 ticks | hand-written: every input kind once; trace published (`basics.trace`) | `5e276fa36d5862dcfd94f83759af6cd2a82516b73ef64b2987dfca81a95b31fc` |
+| `basics-logic-only` | flat, none, 220 ticks | `basics` with `render none` | `fdc872f7c2e9c164522bff2d2fccb64ae0c19810647ebf3aa8daf880b2e0ad8b` |
+| `walking-surfaces` | flat, frames, 3048 ticks | 45 floors | `89c9d6ab87acab1e7f843f99201779ccfe6c24fad9e4d959b1708cf0319734a0` |
+| `fluids` | flat, frames, 5906 ticks | water, lava, flowing, deep, waterfall | `14b3d31a63cfab92a8584ffb6b9bd21ca20be65fa83d24692a272bd054646c5b` |
 | `mining-hand` | flat, frames, 5192 ticks | 70 blocks, empty hand | `470839b145e25d9c729911339f26bb057c47f879f3c0413e3ef68a154d7bad7a` |
 | `mining-wood-tools` | flat, frames, 5048 ticks | 70 blocks, wooden tools | `5f5680b1dc7b51c985657ebe2a3973236ca6226212cdc0be55f71c386f96e9e7` |
 | `mining-stone-tools` | flat, frames, 4897 ticks | 70 blocks, stone tools | `988ece6508bcb6f09d2e1d1de1ba748fdf27ddd0304c4d983fa917fd23fb9eab` |
@@ -589,13 +602,13 @@ health, inventory and position, and then plays seeded or systematic input:
 | `mining-gold-tools` | flat, frames, 5270 ticks | 70 blocks, gold tools | `f412ee6db49c9f4142b77cbcfcfc3e12430ec86bf367df1673416b047144cf80` |
 | `mining-diamond-tools` | flat, frames, 4958 ticks | 70 blocks, diamond tools | `723fd30c8a6b6d89c52348f42f3749ac1f0e78428e47c40ff2489fe80eea5b64` |
 | `placing` | flat, frames, 4087 ticks | 93 placeable items | `e1d421e5cb76139089b1fe8a27dcbba6c113c3d5629e3bc49babc05cfe7df545` |
-| `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `415982320f32d9b46ef9259c40bf6323e364f5b11868a12b20d2794fc27f3394` |
+| `combat` | flat, frames, 5800 ticks | 13 mob types, 12 held items | `8799ebf0430a7717dd901a21769f31e977ea1eee7481d5fbc5c36736efdb027d` |
 | `gui` | flat, frames, 5675 ticks | inventory, workbench, chest, furnace, dispenser | `0236a9952a1a427bd0f7a423819831b3093d1d74b8de49d544581bd33df7d244` |
-| `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `cd2625d1422f34ee3bac8586e52ef91dbd2e9190e4c430eca1c9a9c8dc3f8338` |
-| `beds` | flat, frames, 5765 ticks | sleeping at night and by day | `de600719d5025b8d463d035ee5484709d840ed6b6468982c9bf6de677679ee8d` |
-| `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `a561bd812578219faa3a0a06db50a1a2666320427a51833774503044c4375ea0` |
-| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `0f8391d1e09818af35f818ef031fe845138984ece39f8a70e1081b7b2043a8c6` |
-| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `f0068bae88336e9c3275e6a31f4c1313e0c27608214e4da6c8e5d6ffd49a5034` |
+| `vehicles` | flat, frames, 5713 ticks | minecarts and boats | `0c8355a308fe66d010d9b344bf6696dab7085413dfb8254270c857bcd4e0d3d7` |
+| `beds` | flat, frames, 5765 ticks | sleeping at night and by day | `aefca6e460b6cc77322f0252e9246a29bcce17fee8eb2e589fdcb5adde307e0c` |
+| `portal` | flat, frames, 5998 ticks | Nether portal built, lit and travelled | `cb38fde8eca1a4aa7e12f68db282c2f6ea93fc9d7521b08ffa756309be2c2609` |
+| `exploring` | generated, frames, 3980 ticks | generated world, walking across terrain | `37b14df6d5d5cf59ff9df1c80738a7e9b31fcd04fc32eacbdf6b9dd81a930d77` |
+| `generated-1732011015` | flat, frames, 5633 ticks | seeded mixed episodes | `53914c8ea92b788ea1748740b67b50a50f71b6725de28c2944e08d9cb2620182` |
 | `feel-steps` | flat, frames, trace 2, 280 ticks | all 9 step-sound materials, glass/sand break, view bobbing, music timer, equip/swing | `8e1a6fc23187fc87004665e0e0a6a2c55707b34bf9e257258bc3ab1284e0ac3b` |
 | `feel-hazards` | flat, frames, trace 2, 340 ticks | swimming, pumpkin, in-wall, fire/lava, zombie hurt camera, heart shake at `<= 4` HP | `333ad447e82816d0f0af44a64d3857e9d3984264537b9a77d76a73a8fe409070` |
 | `feel-hud-bed` | flat, frames, trace 2, 380 ticks | achievements + 3000 ms expiry, dropped item hover/pickup animations, chat ages, bed sleep | `e10f7b5885833dcf5aae4ecd4c4e4b3c5db8f26599f2e902b0d7e4dbc9a2dd82` |
@@ -813,7 +826,7 @@ through `ClientstepBoundaries.Sound` and `ClientstepFeel.tickMusic`.
 
 - One frame per tick at partial tick 0; a real client renders a variable number of frames per tick
   at varying partial ticks, and so rebuilds renderers at a rate that depends on its speed.
-- Mouse look happens between ticks through `turn`.
+- Mouse look happens once per frame, after the tick, through `turn`; a real client also turns between the ticks of a multi-tick frame.
 - No multiplayer: `WorldClient`, packets and `PlayerControllerMP` are never constructed.
 - Audio is observed as names in `client-trace 1`, full call parameters plus the `ticksBeforeMusic`
   countdown in `client-trace 2`, and with the call source in `client-trace 4`; OpenAL is never
