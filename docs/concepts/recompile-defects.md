@@ -285,11 +285,16 @@ The client JAR shares 24 of the 25 server methods above (every server method exc
 
 ## Automated gate check
 
-`tools/harness/BytecodeFpComparisons.java` and `tools/harness/RecompileDefectCheck.java` decode
-`Code` attributes directly (pure Java, no internal ASM) and compare every ordered floating-point
-comparison site in the official JARs against RetroMCP's recompiled `bin/` directories, enforced by
-the shrink-only ratchet in `quality/recompile-fp-nan-defects.properties` (now cleared to **0**
-entries):
+`tools/harness/BytecodeFpComparisons.java`, `tools/harness/BytecodeFpArithmetic.java`, and
+`tools/harness/RecompileDefectCheck.java` decode `Code` attributes directly (pure Java, no
+internal ASM) and compare official JARs against RetroMCP's recompiled `bin/` directories:
+
+- Ordered floating-point comparison NaN-bias inversions are enforced by the shrink-only ratchet
+  in `quality/recompile-fp-nan-defects.properties` (cleared to **0** entries for Beta 1.7.3).
+- Float/double constant-unfolding, reassociation, and literal-precision divergences across both
+  Beta 1.7.3 and 1.2.5 (13 recorded sites across 21,905 methods) are tracked in
+  `quality/recompile-fp-arith-defects.tsv` and documented in
+  [Float and double arithmetic recompile defects](../reference/recompile-fp-arithmetic.md).
 
 - `java tools/harness/Gate.java` runs `RecompileDefectCheckTest` in `harness-self-tests` and runs
   `RecompileDefectCheck` against local JARs when present.
