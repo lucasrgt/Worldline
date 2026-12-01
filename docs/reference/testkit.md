@@ -173,6 +173,14 @@ Three runnable examples live under `testkit/examples/`:
 3. `testkit/examples/probe-mod-scenario/scenario.wlscenario`: `modloadermp+worldline-probe` server
    probe verification using only the first-party probe in `mods/probes/modloader/`.
 
+## Project extensions
+
+A mod project declares Worldline extensions under `<project>/worldline/extensions/<id>/`, one
+directory per extension. `testkit/templates/extensions/TEMPLATE.properties` is the shape of an
+extension's `manifest.properties`, and `SEMANTICS_TEMPLATE.properties` the shape of its
+optional `semantics.properties`. Discovery skips the two template names if a project copies them
+into its `worldline/extensions/` folder.
+
 ## Gradle integration and 1.x compatibility
 
 The Gradle plugin in `testkit/gradle-plugin/` registers `worldlineScenarioValidate` and
