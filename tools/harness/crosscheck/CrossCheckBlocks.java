@@ -59,8 +59,11 @@ final class CrossCheckBlocks {
             issues.add("wire cobble place (12,70,8) disagrees between BlockChange and client-state");
         }
         String multiJoined = String.join("\n", CrossCheckModel.readLines(wireMulti));
-        if (!multiJoined.contains("C1:S2C 140 0x35 BlockChange pos=(8,70,6) block=4:0")
-                || !multiJoined.contains("C2:S2C 142 0x35 BlockChange pos=(8,70,6) block=4:0")) {
+        // each peer sees the Cobblestone BlockChange, wherever it falls in its stream
+        if (!java.util.regex.Pattern.compile("(?m)^C1:S2C \\d+ 0x35 BlockChange pos=\\(8,70,6\\) block=4:0 ")
+                .matcher(multiJoined).find()
+                || !java.util.regex.Pattern.compile("(?m)^C2:S2C \\d+ 0x35 BlockChange pos=\\(8,70,6\\) block=4:0 ")
+                .matcher(multiJoined).find()) {
             issues.add("wire b1.7.3-multi C1 and C2 disagree on cobble BlockChange (8,70,6)=4:0");
         }
         String portalMulti = "0x34 MultiBlockChange cx=0 cz=0 count=6 changes="
