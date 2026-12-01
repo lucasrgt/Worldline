@@ -1,0 +1,240 @@
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Fail-closed self-test for {@link CrossCheck}: proves that injected disagreements across all six
+ * consistency axes, new unregistered findings, stale audited findings, and strict mode all fail.
+ */
+public final class CrossCheckTest {
+    private CrossCheckTest() {
+    }
+
+    public static void main(String[] arguments) throws Exception {
+        Path root = Path.of("").toAbsolutePath().normalize();
+        testEvaluatorRatchet();
+        testSpawnDisagreement(root);
+        testBlocksAndCombatDisagreement(root);
+        testPacketsDisagreement(root);
+        testNbtSchemaDisagreement(root);
+        testLightTorchBfsAndZeroDetection(root);
+        testTileTicksNegativeDelayDetection(root);
+        testTraceOverlayInjection(root);
+        System.out.println("  cross-oracle self-test: passed (all 6 axes + ratchet fail-closed)");
+    }
+
+    private static void testEvaluatorRatchet() {
+        CrossCheckModel.CheckResult ok = new CrossCheckModel.CheckResult(
+                "ok-1", "spawn-chunks", "a vs b", "f", CrossCheckModel.Status.AGREE, "match");
+        CrossCheckModel.CheckResult finding = new CrossCheckModel.CheckResult(
+                "bug-1", "light", "a vs b", "f", CrossCheckModel.Status.FINDING, "mismatch");
+        CrossCheckModel.FindingSpec audited = new CrossCheckModel.FindingSpec(
+                "bug-1", "CL-01", "audited finding with five words");
+        require(CrossCheckModel.evaluate(List.of(ok), List.of(), false).isEmpty(), "clean pass failed");
+        require(!CrossCheckModel.evaluate(List.of(ok, finding), List.of(), false).isEmpty(),
+                "unregistered finding did not fail closed");
+        require(CrossCheckModel.evaluate(List.of(ok, finding), List.of(audited), false).isEmpty(),
+                "audited finding failed in non-strict mode");
+        require(!CrossCheckModel.evaluate(List.of(ok, finding), List.of(audited), true).isEmpty(),
+                "strict mode did not fail on audited finding");
+        require(!CrossCheckModel.evaluate(List.of(ok), List.of(audited), false).isEmpty(),
+                "stale audited finding did not fail closed");
+    }
+
+    private static void testSpawnDisagreement(Path root) throws Exception {
+        Path tmp = Files.createTempDirectory("worldline-xc-spawn-");
+        try {
+            copyFile(root, tmp, "tools/harness/lockstep/evidence/m1-world.trace");
+            copyFile(root, tmp, "tools/harness/lockstep/evidence/m1-world.sha256");
+            copyFile(root, tmp, "tools/harness/saves/evidence/fresh-world.digest");
+            copyFile(root, tmp, "tools/harness/saves/evidence/fresh-world-stop.digest");
+            require(CrossCheckSpawn.checkB173LockstepVsSavesFresh(tmp).status()
+                    == CrossCheckModel.Status.AGREE, "baseline spawn fresh check failed");
+            Path digest = tmp.resolve("tools/harness/saves/evidence/fresh-world.digest");
+            String broken = Files.readString(digest, StandardCharsets.UTF_8)
+                    .replace("chunk 2 0 sector=3", "chunk 99 99 sector=3");
+            Files.writeString(digest, broken, StandardCharsets.UTF_8);
+            require(CrossCheckSpawn.checkB173LockstepVsSavesFresh(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "injected spawn chunk drift was not caught");
+        } finally {
+            SafeTreeDelete.delete(tmp);
+        }
+    }
+
+    private static void testBlocksAndCombatDisagreement(Path root) throws Exception {
+        Path tmp = Files.createTempDirectory("worldline-xc-blocks-");
+        try {
+            copyFile(root, tmp, "evidence/b1.7.3/vanilla/protocol/suite.tsv");
+            copyFile(root, tmp, "behavior/functional-census/entities/drops.tsv");
+            copyFile(root, tmp, "behavior/functional-census/entities/combat.tsv");
+            copyFile(root, tmp, "smokes/m585-armor-durability-hit-set/smoke.properties");
+            require(CrossCheckBlocks.checkProtocolVsCensusMobDrops(tmp).status()
+                    == CrossCheckModel.Status.AGREE, "baseline mob drops failed");
+            Path drops = tmp.resolve("behavior/functional-census/entities/drops.tsv");
+            String brokenDrops = Files.readString(drops, StandardCharsets.UTF_8)
+                    .replace("\t289\t0\titem.sulphur\t43", "\t289\t0\titem.sulphur\t0");
+            Files.writeString(drops, brokenDrops, StandardCharsets.UTF_8);
+            require(CrossCheckBlocks.checkProtocolVsCensusMobDrops(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "injected mob drop mismatch was not caught");
+            require(CrossCheckBlocks.checkProtocolDifficultyVsCensusCombat(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "PR-03 difficulty finding not detected");
+        } finally {
+            SafeTreeDelete.delete(tmp);
+        }
+    }
+
+    private static void testPacketsDisagreement(Path root) throws Exception {
+        Path tmp = Files.createTempDirectory("worldline-xc-packets-");
+        try {
+            for (String rel : List.of(
+                    "tools/harness/wire/evidence/session.trace",
+                    "tools/harness/wire/evidence/session.sha256",
+                    "tools/harness/wire/evidence/client-state.txt",
+                    "tools/harness/wire/evidence/client-state.sha256",
+                    "tools/harness/wire/evidence/b1.7.3-multi/session.trace",
+                    "tools/harness/wire/evidence/b1.7.3-multi/session.sha256",
+                    "tools/harness/wire/evidence/b1.7.3-multi/client-state.txt",
+                    "tools/harness/wire/evidence/b1.7.3-multi/client-state.sha256",
+                    "tools/harness/wire/evidence/1.2.5/session.trace",
+                    "tools/harness/wire/evidence/1.2.5/session.sha256",
+                    "tools/harness/wire/evidence/1.2.5/client-state.txt",
+                    "tools/harness/wire/evidence/1.2.5/client-state.sha256",
+                    "tools/harness/wire/evidence/1.2.5-multi/session.trace",
+                    "tools/harness/wire/evidence/1.2.5-multi/session.sha256",
+                    "tools/harness/wire/evidence/1.2.5-multi/client-state.txt",
+                    "tools/harness/wire/evidence/1.2.5-multi/client-state.sha256",
+                    "evidence/b1.7.3/vanilla/protocol/suite.tsv")) {
+                copyFile(root, tmp, rel);
+            }
+            require(CrossCheckPackets.checkWireProtocolIdsAndInflatedSizes(tmp).status()
+                    == CrossCheckModel.Status.AGREE, "baseline packets check failed");
+            Path trace = tmp.resolve("tools/harness/wire/evidence/session.trace");
+            String mutated = Files.readString(trace, StandardCharsets.UTF_8)
+                    .replaceFirst("decomp_len=81920", "decomp_len=81921");
+            Files.writeString(trace, mutated, StandardCharsets.UTF_8);
+            Files.writeString(tmp.resolve("tools/harness/wire/evidence/session.sha256"),
+                    CrossCheckModel.sha256File(trace) + "\n", StandardCharsets.UTF_8);
+            require(CrossCheckPackets.checkWireProtocolIdsAndInflatedSizes(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "injected MapChunk size drift was not caught");
+            require(CrossCheckPackets.checkWirePlaceStackCopy(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "WR-14 place stack copy not caught");
+            require(CrossCheckPackets.checkWireSwingBeforePlace(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "WR-15 swing-before-place not caught");
+        } finally {
+            SafeTreeDelete.delete(tmp);
+        }
+    }
+
+    private static void testNbtSchemaDisagreement(Path root) throws Exception {
+        Path tmp = Files.createTempDirectory("worldline-xc-nbt-");
+        try {
+            copyDirFiles(root, tmp, "tools/harness/saves/evidence/schemas", ".schema");
+            copyFile(root, tmp, "behavior/functional-census/entities/attributes.tsv");
+            copyFile(root, tmp, "smokes/b173-entity-persistence-envelope-cycle/smoke.properties");
+            require(CrossCheckNbt.checkB173EntitySchemasVsCensusAndProtocol(tmp).status()
+                    == CrossCheckModel.Status.AGREE, "baseline entity schema check failed");
+            Path pig = tmp.resolve("tools/harness/saves/evidence/schemas/entity-Pig.schema");
+            String broken = Files.readString(pig, StandardCharsets.UTF_8)
+                    .replace("Health TAG_Short", "Health TAG_Int");
+            Files.writeString(pig, broken, StandardCharsets.UTF_8);
+            require(CrossCheckNbt.checkB173EntitySchemasVsCensusAndProtocol(tmp).status()
+                    == CrossCheckModel.Status.FINDING, "injected NBT tag type drift was not caught");
+        } finally {
+            SafeTreeDelete.delete(tmp);
+        }
+    }
+
+    private static void testLightTorchBfsAndZeroDetection(Path root) throws Exception {
+        Path tmp = Files.createTempDirectory("worldline-xc-light-");
+        try {
+            Map<Long, byte[][]> chunks = new TreeMap<>();
+            chunks.put(CrossCheckLight.chunkKey(0, 0), CrossCheckLight.flatChunk(0, 0));
+            CrossCheckLight.applyBlockEdit(chunks, 0, 63, 4, 50, 1);
+            String[] zero = CrossCheckLight.computeDigests(chunks, false);
+            String[] bfs = CrossCheckLight.computeDigests(chunks, true);
+            require(!zero[2].equals(bfs[2]), "BFS torch light did not differ from zero blocklight");
+            String c00Hash = HexDigest.sha256Hex(concat(chunks.get(CrossCheckLight.chunkKey(0, 0)))).substring(0, 16);
+            byte[][] fresh00 = CrossCheckLight.flatChunk(0, 0);
+            String freshHash = HexDigest.sha256Hex(concat(fresh00)).substring(0, 16);
+            require(!freshHash.equals(c00Hash), "torch edit hash invariant failed");
+            String fixedTrace = "client-trace 1\nc+ 0 0 " + freshHash + "\nt 96\nb 0 63 4 50 1\n"
+                    + "t 100\nd 100 blocks=" + bfs[0] + " meta=" + bfs[1] + " light=" + bfs[2] + "\n";
+            Path tr = tmp.resolve("tools/harness/clientstep/evidence/basics.trace");
+            Files.createDirectories(tr.getParent());
+            Files.writeString(tr, fixedTrace, StandardCharsets.UTF_8);
+            Files.writeString(tmp.resolve("tools/harness/clientstep/evidence/basics.sha256"),
+                    CrossCheckModel.sha256File(tr) + "\n", StandardCharsets.UTF_8);
+            require(CrossCheckLight.checkClientstepBasicsTorchLight(tmp).status()
+                    == CrossCheckModel.Status.AGREE, "BFS-propagated torch trace should AGREE");
+            require(CrossCheckLight.checkClientstepBasicsTorchLight(root).status()
+                    == CrossCheckModel.Status.FINDING, "CL-01 zero blocklight not detected on basics.trace");
+        } finally {
+            SafeTreeDelete.delete(tmp);
+        }
+    }
+
+    private static void testTileTicksNegativeDelayDetection(Path root) throws Exception {
+        Path tmp = Files.createTempDirectory("worldline-xc-ticks-");
+        try {
+            require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(root).status()
+                    == CrossCheckModel.Status.FINDING, "SV-05 negative TileTicks.t not detected");
+            for (String f : List.of("roundtrip-diff.txt", "roundtrip-diff-stop.txt")) {
+                Path p = tmp.resolve("evidence/1.2.5/vanilla/saves/" + f);
+                Files.createDirectories(p.getParent());
+                Files.writeString(p, "saves-roundtrip-diff 1\n  chunk-diff 0 0\n"
+                        + "    tag-value-diff Level.TileTicks[0].t TAG_Int 4 -> 3\n", StandardCharsets.UTF_8);
+            }
+            require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(tmp).status()
+                    == CrossCheckModel.Status.AGREE, "clean non-negative TileTicks diff should AGREE");
+        } finally {
+            SafeTreeDelete.delete(tmp);
+        }
+    }
+
+    private static void testTraceOverlayInjection(Path root) throws Exception {
+        Path tmp = Files.createTempDirectory("worldline-xc-overlay-");
+        try {
+            Path lock = Files.createDirectories(tmp.resolve("lockstep"));
+            Files.writeString(lock.resolve("block-physics.trace"),
+                    "lockstep-trace 1\nb 0 90 0 60 9\n", StandardCharsets.UTF_8);
+            Files.writeString(lock.resolve("players-actions.trace"),
+                    "lockstep-trace 2\ni logout 0\np 0 pk=1:deadbeefdeadbeef\n", StandardCharsets.UTF_8);
+            List<CrossCheckModel.CheckResult> res = CrossCheckTraceOverlay.run(root, tmp);
+            long findings = res.stream().filter(r -> r.status() == CrossCheckModel.Status.FINDING).count();
+            require(findings == 2, "trace overlay failed to catch injected block domain + SL-05 findings");
+        } finally {
+            SafeTreeDelete.delete(tmp);
+        }
+    }
+
+    private static byte[] concat(byte[][] chunk) {
+        byte[] out = new byte[chunk[0].length + chunk[1].length];
+        System.arraycopy(chunk[0], 0, out, 0, chunk[0].length);
+        System.arraycopy(chunk[1], 0, out, chunk[0].length, chunk[1].length);
+        return out;
+    }
+
+    private static void copyFile(Path srcRoot, Path dstRoot, String rel) throws Exception {
+        Path target = dstRoot.resolve(rel);
+        Files.createDirectories(target.getParent());
+        Files.copy(srcRoot.resolve(rel), target);
+    }
+
+    private static void copyDirFiles(Path srcRoot, Path dstRoot, String relDir, String suffix) throws Exception {
+        Path src = srcRoot.resolve(relDir);
+        Path dst = dstRoot.resolve(relDir);
+        Files.createDirectories(dst);
+        for (String name : CrossCheckModel.listSortedNames(src, suffix)) {
+            Files.copy(src.resolve(name), dst.resolve(name));
+        }
+    }
+
+    private static void require(boolean condition, String message) {
+        if (!condition) {
+            throw new IllegalStateException("CrossCheckTest failed: " + message);
+        }
+    }
+}
