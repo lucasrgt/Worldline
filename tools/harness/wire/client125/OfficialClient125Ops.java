@@ -28,7 +28,6 @@ final class OfficialClient125Ops {
     this.counter = counter;
     this.tick = tick;
     if (counter != null) {
-      counter.inputAtUpdateController();
       try {
         OfficialClient125Stubs.hookUpdateController(mc, counter::runInput);
       } catch (Exception error) {

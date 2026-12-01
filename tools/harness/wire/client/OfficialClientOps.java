@@ -26,6 +26,13 @@ final class OfficialClientOps {
     this.net = net;
     this.counter = counter;
     this.tick = tick;
+    if (counter != null) {
+      try {
+        OfficialClientStubs.hookUpdateController(mc, counter::runInput);
+      } catch (Exception error) {
+        throw new IllegalStateException(error);
+      }
+    }
   }
 
   /** A slot click in the open container, as GuiContainer.mouseClicked sends it. */

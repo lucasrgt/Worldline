@@ -207,4 +207,35 @@ final class OfficialClientStubs {
     public void a(gs player, int type, int x, int y, int z, int data) {
     }
   }
+
+  /**
+   * Runs {@code hook} where PlayerControllerMP.updateController ({@code xk.c}) ends (its last call
+   * is SoundManager.playRandomMusicIfReady, {@code yo.c}), the point where runTick then handles
+   * screen, mouse and keyboard input; packets are processed later, in WorldClient.tick
+   * ({@code mm.l}). The game's own SoundManager is copied field by field into the subclass, so no
+   * game object is added.
+   */
+  static void hookUpdateController(HeadlessMinecraft mc, Runnable hook) throws Exception {
+    InputPoint point = WireRandom.allocateWithoutConstructor(InputPoint.class);
+    for (Class<?> type = yo.class; type != Object.class; type = type.getSuperclass()) {
+      for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+        if (!java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+          field.setAccessible(true);
+          field.set(point, field.get(mc.B));
+        }
+      }
+    }
+    point.hook = hook;
+    mc.B = point;
+  }
+
+  static final class InputPoint extends yo {
+    private Runnable hook;
+
+    @Override
+    public void c() {
+      super.c();
+      hook.run();
+    }
+  }
 }

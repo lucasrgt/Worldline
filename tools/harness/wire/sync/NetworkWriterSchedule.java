@@ -65,11 +65,11 @@ final class NetworkWriterSchedule {
   }
 
   /**
-   * {@code wakeThreads()}. A client writer runs at the wake itself, before runTick queues the input
-   * and movement packets of the tick (a free-running b1.7.3 client puts the Packet13 echo of
-   * processReadPackets and the movement packet of the same tick on the wire 50 ms apart); a b1.7.3
-   * client then sleeps until the next wake, a 1.2.5 client loops on. A server writer runs at
-   * {@link #endTick()}.
+   * {@code wakeThreads()}. A client writer runs at the wake itself, in WorldClient.tick after
+   * runTick has handled the tick's input and updateEntities (a free-running b1.7.3 client puts the
+   * Packet13 echo of processReadPackets and the movement packet of the same tick on the wire 50 ms
+   * apart); a b1.7.3 client then sleeps until the next wake, a 1.2.5 client loops on. A server
+   * writer runs at {@link #endTick()}.
    */
   void wake() throws IOException {
     if (wokenEpoch != epoch) {

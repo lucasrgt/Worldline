@@ -33,7 +33,6 @@ public final class WireWriterModel {
   private Thread driver;
   private int complete;
   private Runnable input;
-  boolean inputAtWake = true;
 
   private WireWriterModel(Object manager, Method sendPacket, Gate gate, Wire wire,
       DataOutputStream out, WireNetNames names) {
@@ -97,21 +96,16 @@ public final class WireWriterModel {
     schedule.endTick();
   }
 
-  /**
-   * wakeThreads() from the driving thread: {@link NetworkWriterSchedule#wake()}, then the scripted
-   * input when it runs at the wake.
-   */
+  /** wakeThreads() from the driving thread: {@link NetworkWriterSchedule#wake()}. */
   synchronized void wake() throws IOException {
     if (Thread.currentThread() != driver) {
       // NetworkMasterThread / ThreadCloseConnection timers: the session models them itself
       return;
     }
     schedule.wake();
-    if (inputAtWake) {
-      runInput();
-    }
   }
 
+  /** The input point of the tick: the session's hook at the end of updateController calls it. */
   synchronized void runInput() {
     Runnable pending = input;
     input = null;
@@ -122,8 +116,8 @@ public final class WireWriterModel {
 
   /**
    * Runs a scripted input in the next tick right after PlayerControllerMP.updateController: where
-   * runTick handles mouse, keyboard and screen input. On b1.7.3 updateController ends with
-   * processReadPackets, whose wake runs it.
+   * runTick then handles screen, mouse and keyboard input, before updateEntities and before
+   * WorldClient.tick processes packets and wakes the writer (b1.7.3 and 1.2.5 alike).
    */
   synchronized void onInput(Runnable action) {
     if (input != null) {

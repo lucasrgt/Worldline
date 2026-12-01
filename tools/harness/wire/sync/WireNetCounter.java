@@ -140,15 +140,10 @@ public final class WireNetCounter {
   }
 
   /**
-   * The input point is not the wake: 1.2.5 processes packets in WorldClient.tick, after runTick's
-   * input; the caller runs {@link #runInput()} where updateController ends instead.
+   * The input point: where PlayerControllerMP.updateController ends, before runTick handles input.
+   * The session's hook calls it; packets are processed and the writer woken later, in
+   * WorldClient.tick.
    */
-  public void inputAtUpdateController() {
-    if (model != null) {
-      model.inputAtWake = false;
-    }
-  }
-
   public void runInput() {
     if (model != null) {
       model.runInput();

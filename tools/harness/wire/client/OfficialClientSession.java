@@ -66,6 +66,8 @@ final class OfficialClientSession {
         + " inv=" + ops.hotbarSummary());
 
     mc.h.c.c = 1;
+    // look at the top of (12, 69, 8), so the pick finds the block the click targets
+    mc.h.aT = 36.0F;
     ops.tick(1);
     ops.clickBlock(1, 12, 69, 8, 1);
     ops.await("cobble-placed", 300, () -> mc.f.a(12, 70, 8) == 4);
