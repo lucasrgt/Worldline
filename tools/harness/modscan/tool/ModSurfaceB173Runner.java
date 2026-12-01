@@ -1,0 +1,156 @@
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+/**
+ * CLI runner for {@code ModScan mod-surface-b1.7.3}: builds the privacy-clean Beta 1.7.3
+ * mod-surface census TSV (counts only, zero mod names) and local-only per-mod reports.
+ */
+final class ModSurfaceB173Runner {
+  private ModSurfaceB173Runner() {
+  }
+
+  static void run(String[] args, Path root) throws Exception {
+    Path outFile = null;
+    Path localDir = null;
+    List<Path> modpackDirs = new ArrayList<Path>();
+    List<Path> stationApiDirs = new ArrayList<Path>();
+    List<Path> localModDirs = new ArrayList<Path>();
+    List<Path> extraClient = new ArrayList<Path>();
+    List<Path> extraServer = new ArrayList<Path>();
+    for (int i = 1; i < args.length; i++) {
+      String arg = args[i];
+      if ("--out".equals(arg) && i + 1 < args.length) {
+        outFile = Paths.get(args[++i]);
+      } else if ("--local-dir".equals(arg) && i + 1 < args.length) {
+        localDir = Paths.get(args[++i]);
+      } else if ("--modpack-dir".equals(arg) && i + 1 < args.length) {
+        modpackDirs.add(Paths.get(args[++i]));
+      } else if ("--stationapi-dir".equals(arg) && i + 1 < args.length) {
+        stationApiDirs.add(Paths.get(args[++i]));
+      } else if ("--local-mods-dir".equals(arg) && i + 1 < args.length) {
+        localModDirs.add(Paths.get(args[++i]));
+      } else if ("--client-mods".equals(arg) && i + 1 < args.length) {
+        extraClient.add(Paths.get(args[++i]));
+      } else if ("--server-mods".equals(arg) && i + 1 < args.length) {
+        extraServer.add(Paths.get(args[++i]));
+      } else {
+        throw new IllegalArgumentException("unknown mod-surface-b1.7.3 option: " + arg);
+      }
+    }
+    if (outFile == null) {
+      throw new IllegalArgumentException("mod-surface-b1.7.3 requires --out FILE");
+    }
+    if (modpackDirs.isEmpty() && stationApiDirs.isEmpty() && localModDirs.isEmpty()
+        && extraClient.isEmpty() && extraServer.isEmpty()) {
+      throw new IllegalArgumentException("provide at least one mod input directory");
+    }
+
+    Path clientJar = requireFile(ModScanMain.discoverArtifact(
+        root, "artifacts/minecraft-b1.7.3-client.properties"), "b1.7.3 client JAR");
+    Path serverJar = requireFile(ModScanMain.discoverArtifact(
+        root, "artifacts/minecraft-b1.7.3-server.properties"), "b1.7.3 server JAR");
+    Path retroTiny = requireFile(
+        root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny"), "b1.7.3 mappings.tiny");
+    Path babricInter = requireFile(discoverBabricIntermediary(root), "babric intermediary JAR");
+
+    ModSurfaceB173Corpus.LoadedCorpus corpus = ModSurfaceB173Corpus.load(
+        root, modpackDirs, stationApiDirs, localModDirs, extraClient, extraServer);
+    ModSurfaceB173Index index = new ModSurfaceB173Index(clientJar, serverJar, retroTiny, babricInter);
+    index.addHierarchyBridge(corpus);
+    ModSurfaceB173Scanner scanner = new ModSurfaceB173Scanner(index);
+    ModSurfaceB173Evidence evidence = new ModSurfaceB173Evidence(root, index);
+
+    Map<String, Set<String>> surfaceToMods = new TreeMap<String, Set<String>>();
+    Map<String, Set<String>> surfaceToDisplay = new TreeMap<String, Set<String>>();
+    List<ModSurfaceB173Telemetry> telemetry = new ArrayList<ModSurfaceB173Telemetry>();
+    for (ModSurfaceB173Corpus.ArchiveEntry mod : corpus.mods) {
+      telemetry.add(scanner.scanArchive(mod, surfaceToMods, surfaceToDisplay));
+    }
+
+    writeUtf8(outFile, ModSurfaceB173Reports.formatPublicTsv(surfaceToMods, evidence));
+    if (localDir != null) {
+      writeUtf8(localDir.resolve("per-mod-surfaces.tsv"),
+          ModSurfaceB173Reports.formatPerModTsv(surfaceToMods, surfaceToDisplay, evidence));
+      writeUtf8(localDir.resolve("class-summary.tsv"),
+          ModSurfaceB173Reports.formatClassSummary(surfaceToMods, evidence));
+      writeUtf8(localDir.resolve("mod-side-classification.tsv"),
+          ModSurfaceB173Reports.formatModSideClassification(telemetry, evidence));
+      writeUtf8(localDir.resolve("top-uncovered.tsv"),
+          ModSurfaceB173Reports.formatTopUncovered(surfaceToMods, surfaceToDisplay, evidence));
+      writeUtf8(localDir.resolve("excluded-archives.tsv"),
+          ModSurfaceB173Reports.formatExcluded(corpus.excluded));
+    }
+    printSummary(corpus, telemetry, surfaceToMods, evidence);
+  }
+
+  private static void printSummary(
+      ModSurfaceB173Corpus.LoadedCorpus corpus,
+      List<ModSurfaceB173Telemetry> telemetry,
+      Map<String, Set<String>> surfaceToMods,
+      ModSurfaceB173Evidence evidence) {
+    Map<String, Integer> byKind = new TreeMap<String, Integer>();
+    Map<String, Integer> byStatus = new TreeMap<String, Integer>();
+    Map<String, Integer> bySide = new TreeMap<String, Integer>();
+    Map<String, Integer> byCat = new TreeMap<String, Integer>();
+    for (Map.Entry<String, Set<String>> e : surfaceToMods.entrySet()) {
+      String[] p = e.getKey().split("\t", -1);
+      inc(byKind, p[1]);
+      inc(byStatus, evidence.classify(p[0], p[1]));
+    }
+    for (ModSurfaceB173Telemetry t : telemetry) {
+      inc(bySide, t.sideClass());
+      inc(byCat, t.entry.category);
+    }
+    System.out.println("mod-surface-b1.7.3: mods=" + corpus.mods.size()
+        + " excluded=" + corpus.excluded.size() + " surfaces=" + surfaceToMods.size());
+    System.out.println("  byCategory=" + byCat + " bySide=" + bySide);
+    System.out.println("  byKind=" + byKind);
+    System.out.println("  byStatus=" + byStatus);
+  }
+
+  private static Path discoverBabricIntermediary(Path root) throws IOException {
+    Path prop = root.resolve("artifacts/loaders/babric-intermediary-b1.7.3.properties");
+    if (!Files.isRegularFile(prop)) {
+      return null;
+    }
+    for (String line : Files.readAllLines(prop, StandardCharsets.UTF_8)) {
+      if (line.startsWith("expected.sha256=")) {
+        String sha = line.substring("expected.sha256=".length()).trim();
+        Path jar = root.resolve("local/mods").resolve(sha)
+            .resolve("intermediary-upstream-b1.7.3-v2.jar");
+        if (Files.isRegularFile(jar)) {
+          return jar;
+        }
+      }
+    }
+    return null;
+  }
+
+  private static void writeUtf8(Path outPath, String text) throws IOException {
+    Path parent = outPath.toAbsolutePath().normalize().getParent();
+    if (parent != null) {
+      Files.createDirectories(parent);
+    }
+    Files.write(outPath, text.getBytes(StandardCharsets.UTF_8));
+  }
+
+  private static void inc(Map<String, Integer> map, String key) {
+    Integer prev = map.get(key);
+    map.put(key, Integer.valueOf(prev == null ? 1 : prev.intValue() + 1));
+  }
+
+  private static Path requireFile(Path path, String label) {
+    if (path == null || !Files.isRegularFile(path)) {
+      throw new IllegalStateException("missing " + label + ": " + path);
+    }
+    return path;
+  }
+}
