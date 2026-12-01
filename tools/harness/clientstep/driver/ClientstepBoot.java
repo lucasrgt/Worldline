@@ -15,8 +15,9 @@ final class ClientstepBoot {
     mc.session = new Session("Worldline", "-");
     ClientstepReflect.set(mc, net.minecraft.client.Minecraft.class, "@f:net/minecraft/client/Minecraft:mcDataDir",
         directory);
+    File saves = new File(directory, "saves");
     ClientstepReflect.set(mc, net.minecraft.client.Minecraft.class, "@f:net/minecraft/client/Minecraft:saveLoader",
-        new SaveConverterMcRegion(new File(directory, "saves")));
+        script.world.equals("flat") ? new ClientstepFlatWorld.Saves(saves) : new SaveConverterMcRegion(saves));
     mc.gameSettings = new GameSettings(mc, directory);
     mc.gameSettings.difficulty = script.difficulty;
     if (script.trace >= 2)
@@ -57,19 +58,13 @@ final class ClientstepBoot {
     return effects;
   }
 
-  /** GuiSelectWorld.selectWorld: a PlayerControllerSP, Minecraft.startWorld, then in-game focus. */
+  /**
+   * GuiSelectWorld.selectWorld: a PlayerControllerSP, Minecraft.startWorld, then in-game focus.
+   * A flat world loads through the same call: its save format builds the surface flat.
+   */
   static void load(net.minecraft.client.Minecraft mc, ClientstepScript script) {
     mc.playerController = new PlayerControllerSP(mc);
-    if (script.world.equals("generated")) {
-      mc.startWorld("world", "world", script.seed);
-    } else {
-      mc.changeWorld1(null);
-      ISaveHandler save = new ClientstepFlatWorld(mc.getSaveLoader().getSaveLoader("world", false));
-      World world = new World(save, "world", script.seed);
-      mc.statFileWriter.readStat(world.isNewWorld ? StatList.createWorldStat : StatList.loadWorldStat, 1);
-      mc.statFileWriter.readStat(StatList.startGameStat, 1);
-      mc.changeWorld2(world, world.isNewWorld ? "Generating level" : "Loading level");
-    }
+    mc.startWorld("world", "world", script.seed);
     mc.displayGuiScreen(null);
     ClientstepScript.require(mc.inGameHasFocus, "the client did not take in-game focus");
   }

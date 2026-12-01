@@ -78,6 +78,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepMain.java` | Tick loop |
 | `driver/ClientstepBoot.java` | Headless boot and world load |
 | `driver/ClientstepInputs.java` | Input and setup op application |
+| `driver/ClientstepRejoin.java` | The `rejoin` op: quit and reload through the menus, one click per tick |
 | `driver/ClientstepFrame.java` | The frame: `setPartialTime` and the vanilla `EntityRenderer.updateCameraAndRender` |
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
 | `driver/ClientstepFlatWorld.java` | Flat-surface `ISaveHandler`/`IChunkLoader` boundary for `world flat` |
@@ -129,12 +130,11 @@ It skips the display, GL state, `Keyboard/Mouse/Controllers.create`, `loadSoundS
 | `LoadingScreenRenderer` | draws nothing | only draws |
 | `SoundManager` | records the names it is asked to play (with `trace 4`, every call and its source) | vanilla never loads the sound system here, so its play methods return before touching state |
 | `StatFileWriter` | vanilla counters and achievements, no files or syncher thread; with `trace 5` the vanilla `StatsSyncher` writes the stats files, and its two threads run on the main thread | `readStat`/`hasAchievementUnlocked` are vanilla |
-| `ISaveHandler` (`world flat` only) | vanilla `SaveHandler`, except that missing surface chunks are built flat | dimension -1 is generated normally |
+| `ISaveHandler`, `SaveConverterMcRegion.getSaveLoader` (`world flat` only) | vanilla `SaveHandler`, except that missing surface chunks are built flat | dimension -1 is generated normally |
 
 The world is a real singleplayer world in `RUN_DIR/saves/world` (`SaveConverterMcRegion`,
-McRegion files, `level.dat`, autosaves). `world generated` goes through `Minecraft.startWorld`;
-`world flat` builds the `World` with the flat save handler and calls `changeWorld2` like
-`startWorld` does. Then `displayGuiScreen(null)` takes in-game focus exactly as `GuiSelectWorld`
+McRegion files, `level.dat`, autosaves). Both world kinds load through `Minecraft.startWorld`;
+for `world flat` the save format (`ClientstepFlatWorld.Saves`) hands out the flat save handler. Then `displayGuiScreen(null)` takes in-game focus exactly as `GuiSelectWorld`
 does after loading.
 
 ## Tick
@@ -252,7 +252,7 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `music N` | sets `SoundManager.ticksBeforeMusic` directly |
 | `egg N` | sets `EntityChicken.timeUntilNextEgg` on loaded chickens directly (initial timer is 6000..11999 ticks, above the 5999-tick script cap) |
 | `particle NAME x y z dx dy dz` | `World.spawnParticle` at doubles relative to the spawn point (for `footstep` and `snowshovel`, which no vanilla code spawns) |
-| `rejoin` | with the pause menu open: its "Save and quit to title" button through `GuiScreen.mouseClicked`, then the world selected again as `GuiSelectWorld` does, both before this tick's `runTick` |
+| `rejoin` | with the pause menu open and `render frames`: the clicks a player makes, one screen per tick, all through the mouse event queue: this tick the pause menu's "Save and quit to title" (click sound, `leaveGameStat`, `changeWorld1(null)`, `GuiMainMenu`); the next tick the title screen's Singleplayer; the next a held press on the first world of `GuiSelectWorld`'s list, which that tick's frame selects (`GuiSlot.drawScreen` reads the polled button); the next the release and "Play Selected World", whose `selectWorld` loads the world inside `runTick` (`Minecraft.startWorld`). Each later click is written as an `i rejoin title\|select\|play X,Y` line; the world must be loaded on the fifth tick. Ticks without a world write `t` with `-` for the world fields and only the `s`, `f`, `x`, `fx`, perception and statistics lines |
 | `statfile` | `trace 5` only: the canonical text of every stats file after this tick |
 | `settings` | writes, in its `i` line, the `GameSettings` values `runTick` keys change: `hideGUI` (F1), `showDebugInfo` (F3), `thirdPersonView` (F5), `smoothCamera` (F8), `renderDistance` and the chat and fog key codes |
 
@@ -624,7 +624,7 @@ health, inventory and position, and then plays seeded or systematic input:
 | `perc-world` | flat, frames, trace 4, 1480 ticks | ten step materials, ten broken materials, door, lever, button, plate, chest, fire, torches, redstone, lava, water, splash, rain, thunder, Nether portal | `a44e3bfd699ae2503767451e0aa89795ae49337bef877b6547fbb14b5835ac14` |
 | `settings-keys` | flat, none, 60 ticks | F1, F3, F5 and F8 toggles, the fog key (+1, Shift -1), the chat key (no screen in singleplayer), the same keys ignored with the inventory open, each read back by the `settings` op | `7ab8f885994f23d601d245e1305fbd887b41cfaacc2e3b8ce3ff7096a32631ad` |
 | `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `c564359d7274b7c4eb8f09c11eced699cc2660bf4cec40d99194128abe4ea5ce` |
-| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `23d9cf368143d775ec2f5caafcb891033fa7f67749f8d6df43c60136e5a570bb` |
+| `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `ca3bf1417ea6dea7dd3bd7c8460a69b2efa26daf67ff6d2680260429840c123d` |
 | `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `5ebfd764253bfa713c3f5fc94e7ad5cd9adb49c558d2b5e59356b975e9ff8c2c` |
 
 `basics.trace` is published next to its script; the others are frozen by hash, and `verify`

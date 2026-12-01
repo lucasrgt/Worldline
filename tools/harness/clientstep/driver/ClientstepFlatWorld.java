@@ -43,6 +43,22 @@ final class ClientstepFlatWorld implements ISaveHandler {
     return save.func_28113_a(name);
   }
 
+  /**
+   * The save format of a {@code world flat} script: the vanilla McRegion format, whose save
+   * handlers build missing surface chunks flat. Minecraft.startWorld and GuiSelectWorld load the
+   * world through it exactly as through the vanilla converter.
+   */
+  static final class Saves extends SaveConverterMcRegion {
+    Saves(File directory) {
+      super(directory);
+    }
+
+    @Override
+    public ISaveHandler getSaveLoader(String name, boolean flag) {
+      return new ClientstepFlatWorld(super.getSaveLoader(name, flag));
+    }
+  }
+
   private static final class FlatLoader implements IChunkLoader {
     private final IChunkLoader loader;
 

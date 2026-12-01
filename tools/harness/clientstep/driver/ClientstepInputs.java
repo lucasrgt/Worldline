@@ -15,12 +15,14 @@ final class ClientstepInputs {
   private final ClientstepScript script;
   private final ClientstepStats stats;
   private int pointerX, pointerY;
+  private final ClientstepRejoin rejoin;
 
   ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin, ClientstepScript script, ClientstepStats stats) {
     this.mc = mc;
     this.origin = origin;
     this.script = script;
     this.stats = stats;
+    rejoin = new ClientstepRejoin(mc, script, this);
   }
 
   String apply(String[] op) {
@@ -153,7 +155,7 @@ final class ClientstepInputs {
           }
         return echo + " " + eggs;
       case "rejoin":
-        return echo + " " + rejoin();
+        return echo + " " + rejoin.quit();
       case "settings": // the GameSettings toggles and keys Minecraft.runTick reads and changes
         GameSettings options = mc.gameSettings;
         return echo + " hide=" + flag(options.hideGUI) + " debug=" + flag(options.showDebugInfo)
@@ -195,28 +197,7 @@ final class ClientstepInputs {
     return click(left + slot.xDisplayPosition + 8, top + slot.yDisplayPosition + 8, button);
   }
 
-  /**
-   * The pause menu's "Save and quit to title" button, clicked through GuiScreen.mouseClicked (click
-   * sound, leaveGameStat, changeWorld1(null), GuiMainMenu), then the world selected again as
-   * GuiSelectWorld does. Both halves run before this tick's runTick, so no tick sees a null world.
-   */
-  private String rejoin() {
-    ClientstepScript.require(mc.currentScreen instanceof GuiIngameMenu, "rejoin needs the pause menu");
-    GuiScreen menu = mc.currentScreen;
-    for (Object value : menu.controlList) {
-      GuiButton button = (GuiButton) value;
-      if (button.id == 1) {
-        menu.mouseClicked(button.xPosition + button.width / 2, button.yPosition + button.height / 2, 0);
-        break;
-      }
-    }
-    ClientstepScript.require(mc.theWorld == null && mc.currentScreen instanceof GuiMainMenu,
-        "the pause menu did not quit to the title screen");
-    ClientstepBoot.load(mc, script);
-    return "loaded";
-  }
-
-  private String button(int id) {
+  String button(int id) {
     if (mc.currentScreen == null)
       return "no-screen";
     for (Object value : mc.currentScreen.controlList) {
@@ -232,6 +213,25 @@ final class ClientstepInputs {
    * an event at (ex, ey) to (ex * width / displayWidth, height - ey * height / displayHeight - 1)
    * in integer arithmetic; the pointer is the smallest window pixel that maps to (x, y).
    */
+  /** A press of the left button at GUI point (x, y), held: the polled state stays down. */
+  /** Releases the left button at the pointer. */
+  void release() {
+    Mouse.worldlinePush(0, false, 0, pointerX, pointerY);
+  }
+
+  /** The rejoin click due this tick (ClientstepRejoin.step), or null. */
+  String rejoinStep() {
+    return rejoin.step();
+  }
+
+  String press(int x, int y) {
+    GuiScreen screen = mc.currentScreen;
+    pointerX = pixel(x, screen.width, mc.displayWidth);
+    pointerY = pixel(screen.height - 1 - y, screen.height, mc.displayHeight);
+    Mouse.worldlinePush(0, true, 0, pointerX, pointerY);
+    return x + "," + y;
+  }
+
   private String click(int x, int y, int button) {
     ClientstepScript.require(mc.currentScreen != null, "GUI click without a screen");
     GuiScreen screen = mc.currentScreen;

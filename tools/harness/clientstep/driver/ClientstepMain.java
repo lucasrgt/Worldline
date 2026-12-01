@@ -88,6 +88,9 @@ public final class ClientstepMain {
         AxisAlignedBB.clearBoundingBoxPool();
         Vec3D.initialize();
         List<String> applied = new ArrayList<>();
+        String rejoin = inputs.rejoinStep();
+        if (rejoin != null)
+          applied.add(rejoin);
         for (String[] op : script.inputs(tick))
           applied.add(inputs.apply(op));
         // Minecraft.run recomputes isGamePaused once per frame, after that frame's ticks.
