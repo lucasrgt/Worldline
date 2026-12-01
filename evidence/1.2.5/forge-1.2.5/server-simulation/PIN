@@ -22,15 +22,15 @@ build.reproducible=-
 inputs=the seven vanilla 1.2.5 server-simulation cases, unchanged
 # Audited Forge 3.3.8.152 / FML overlay hazards (LockstepHazards), each with why it cannot vary a trace.
 hazard.1=cpw/mods/fml/common/FMLCommonHandler#getPacketRegistry()[B hash-iteration:java/util/Map.keySet
-hazard.1.reason=modChannels is replaced with LinkedHashMap in OfficialLockstepForge125; keys are String channel names
+hazard.1.reason=modChannels is FML's HashMap keyed by String channel names, so its order follows String.hashCode in every run
 hazard.2=cpw/mods/fml/common/FMLCommonHandler#getPacketRegistry()[B hash-iteration:java/util/Set.iterator
-hazard.2.reason=modChannels is replaced with LinkedHashMap in OfficialLockstepForge125; iterates in registration order
+hazard.2.reason=modChannels is FML's HashMap keyed by String channel names, so its order follows String.hashCode in every run
 hazard.3=cpw/mods/fml/common/FMLCommonHandler#handleWorldGeneration(IIJ[Ljava/lang/Object;)V hash-iteration:java/util/Set.iterator
-hazard.3.reason=worldGenerators is replaced with LinkedHashSet in OfficialLockstepForge125; iterates in deterministic load order
+hazard.3.reason=worldGenerators is FML's HashSet of identity-hashed generators; -XX:hashCode=2 gives every identity hash 1, so it iterates in registration order in every run
 hazard.4=cpw/mods/fml/common/FMLCommonHandler#tickEnd(Ljava/util/EnumSet;[Ljava/lang/Object;)V hash-iteration:java/util/Set.iterator
-hazard.4.reason=tickHandlers is replaced with LinkedHashSet in OfficialLockstepForge125; iterates in deterministic load order
+hazard.4.reason=tickHandlers is FML's HashSet of identity-hashed handlers; -XX:hashCode=2 gives every identity hash 1, so it iterates in registration order in every run
 hazard.5=cpw/mods/fml/common/FMLCommonHandler#tickStart(Ljava/util/EnumSet;[Ljava/lang/Object;)V hash-iteration:java/util/Set.iterator
-hazard.5.reason=tickHandlers is replaced with LinkedHashSet in OfficialLockstepForge125; iterates in deterministic load order
+hazard.5.reason=tickHandlers is FML's HashSet of identity-hashed handlers; -XX:hashCode=2 gives every identity hash 1, so it iterates in registration order in every run
 hazard.6=cpw/mods/fml/common/Loader#sortModList()V hash-iteration:java/util/Map.keySet
 hazard.6.reason=namedMods is keyed by String mod name; FML sorts mod files alphabetically before topological sort
 hazard.7=cpw/mods/fml/common/toposort/TopologicalSort#explore(Ljava/lang/Object;Lcpw/mods/fml/common/toposort/TopologicalSort$DirectedGraph;Ljava/util/List;Ljava/util/Set;Ljava/util/Set;)V hash-iteration:java/util/Set.iterator
@@ -58,19 +58,19 @@ hazard.17.reason=channelTable Hashtable is keyed by String channel name; determi
 hazard.18=forge/MessageManager$ConnectionInstance#getRegisteredChannels()[Ljava/lang/String; hash-iteration:java/util/Set.iterator
 hazard.18.reason=channelTable Hashtable is keyed by String channel name; deterministic on pinned JDK 21
 hazard.19=forge/MinecartKey#hashCode()I identity-hash:java/lang/Object.hashCode
-hazard.19.reason=itemForMinecart and minecartForItem are replaced with LinkedHashMap in OfficialLockstepForge125; iteration follows registration order
+hazard.19.reason=MinecartKey hashes its cart Class with Object.hashCode; -XX:hashCode=2 makes that 1 for every class, so only the cart type separates keys and the order is the same in every run
 hazard.20=forge/MinecraftForge#getAllCartItems()Ljava/util/Set; hash-iteration:java/util/Map.keySet
-hazard.20.reason=minecartForItem is replaced with LinkedHashMap in OfficialLockstepForge125; iteration follows registration order
+hazard.20.reason=minecartForItem is Forge's HashMap keyed by identity-hashed ItemStacks; -XX:hashCode=2 gives every identity hash 1, so it iterates in registration order in every run
 hazard.21=forge/MinecraftForge#getAllCartItems()Ljava/util/Set; hash-iteration:java/util/Set.iterator
-hazard.21.reason=minecartForItem is replaced with LinkedHashMap in OfficialLockstepForge125; iteration follows registration order
+hazard.21.reason=minecartForItem is Forge's HashMap keyed by identity-hashed ItemStacks; -XX:hashCode=2 gives every identity hash 1, so it iterates in registration order in every run
 hazard.22=forge/MinecraftForge#getCartClassForItem(Lkp;)Ljava/lang/Class; hash-iteration:java/util/Map.entrySet
-hazard.22.reason=minecartForItem is replaced with LinkedHashMap in OfficialLockstepForge125; unique match lookup
+hazard.22.reason=minecartForItem is Forge's HashMap keyed by identity-hashed ItemStacks; the lookup returns the single match
 hazard.23=forge/MinecraftForge#getCartClassForItem(Lkp;)Ljava/lang/Class; hash-iteration:java/util/Set.iterator
-hazard.23.reason=minecartForItem is replaced with LinkedHashMap in OfficialLockstepForge125; unique match lookup
+hazard.23.reason=minecartForItem is Forge's HashMap keyed by identity-hashed ItemStacks; the lookup returns the single match
 hazard.24=forge/MinecraftForge#getCartTypeForItem(Lkp;)I hash-iteration:java/util/Map.entrySet
-hazard.24.reason=minecartForItem is replaced with LinkedHashMap in OfficialLockstepForge125; unique match lookup
+hazard.24.reason=minecartForItem is Forge's HashMap keyed by identity-hashed ItemStacks; the lookup returns the single match
 hazard.25=forge/MinecraftForge#getCartTypeForItem(Lkp;)I hash-iteration:java/util/Set.iterator
-hazard.25.reason=minecartForItem is replaced with LinkedHashMap in OfficialLockstepForge125; unique match lookup
+hazard.25.reason=minecartForItem is Forge's HashMap keyed by identity-hashed ItemStacks; the lookup returns the single match
 hazard.26=forge/MinecraftForge#getEntityClass(II)Ljava/lang/Class; hash-iteration:java/util/HashMap.entrySet
 hazard.26.reason=lookup by unique (modId, entityId) pair; returns the single matching entity class
 hazard.27=forge/MinecraftForge#getEntityClass(II)Ljava/lang/Class; hash-iteration:java/util/Set.iterator
@@ -209,4 +209,4 @@ neutral.divergence.players-actions=Forge WorldGenDungeons (fq) uses weighted nex
 neutral.divergence.players-actions.tick=0
 neutral.divergence.world-only=Forge WorldGenDungeons (fq) uses weighted nextFloat() loot/mob draws during chunk population, shifting dungeon chunks and population RNG at setup (tick 0); Forge login handshake also adds REGISTER/PacketModList 0xFA packets and defers finishLogin by 1 tick
 neutral.divergence.world-only.tick=0
-qualified.commit=85f1444c6
+qualified.commit=c093078fe

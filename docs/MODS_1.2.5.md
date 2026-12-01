@@ -37,13 +37,14 @@ client and dedicated-server archives. Worldline records 1.2.5 mods in their nati
    to preload the spawn area of every world, allow-nether or not; `doTick` walks `getIDs()` each
    tick (non-zero ids only with allow-nether) and runs the entity trackers in
    `DimensionManager.getWorlds()` order.
-4. **Deterministic loader collections.** FML's `FMLCommonHandler` stores `tickHandlers`,
-   `worldGenerators`, `channelList`, `modChannels`, and `activeChannels` in identity- or
-   unordered-hashed `HashSet`/`HashMap` instances, and `MinecraftForge` stores `itemForMinecart`
-   and `minecartForItem` in unordered maps keyed by identity-hashed `MinecartKey`. Before
-   `onPreLoad` (and after `onPreLoad` for `MinecraftForge`), `OfficialLockstepForge125` replaces
-   those backing fields with `LinkedHashSet`/`LinkedHashMap` so multi-mod runs stay deterministic
-   across fresh processes.
+4. **Loader collections keep their own types.** FML's `FMLCommonHandler` stores `tickHandlers`,
+   `worldGenerators`, `channelList`, `modChannels`, and `activeChannels` in `HashSet`/`HashMap`
+   instances, and `MinecraftForge` stores `itemForMinecart` and `minecartForItem` in `HashMap`s.
+   `modChannels` is keyed by `String` channel names, so its order follows `String.hashCode`; the
+   others are keyed by identity-hashed objects (handlers, mod containers, connections,
+   `ItemStack`s, and `MinecartKey`, which hashes its cart `Class` with `Object.hashCode`). Every
+   1.2.5 twin JVM runs with `-XX:hashCode=2`, which gives every identity hash the value 1, so these
+   collections iterate in the same order in every process without being replaced.
 5. **Socketless Protocol 29 Forge client (`LockstepForgeClient`).** Forge's
    `ForgeHooksServer.handleLoginPacket` checks `Packet1Login.d == 68066119` (`0x040EA747`), sends
    `0xFA` `custom:REGISTER` and `custom:Forge` `PacketModList` (type 2), and defers `finishLogin`

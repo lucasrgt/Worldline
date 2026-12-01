@@ -2,7 +2,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
 import net.minecraft.server.MinecraftServer;
 
@@ -24,7 +23,6 @@ final class OfficialLockstepForge125 {
     worlds.server = server;
     ClassLoader loader = server.getClass().getClassLoader();
     LockstepSeeds.write(server, MinecraftServer.class, "A", new un(server));
-    stabilizeFmlCollections(loader);
     LockstepLoaderHooks.preLoad(server);
     server.d = new sv(new File(directory, "server.properties"));
     server.n = server.d.a("online-mode", true);
@@ -42,7 +40,6 @@ final class OfficialLockstepForge125 {
     LockstepSeeds.write(listener, fk.class, "h", new ArrayList<>());
     LockstepSeeds.write(listener, fk.class, "i", new HashMap<>());
     server.c = listener;
-    stabilizeForgeMaps(loader);
     LockstepLoaderHooks.loadComplete(loader);
     server.h = new jg(server);
     String level = server.d.a("level-name", "world");
@@ -123,37 +120,6 @@ final class OfficialLockstepForge125 {
       ((xa) LockstepSeeds.read(world, gp.class, "entityTracker")).a();
     worlds.server.b();
     LockstepLoaderHooks.postServerTick(worlds.server.getClass().getClassLoader());
-  }
-
-  /**
-   * Replaces FMLCommonHandler's identity-keyed HashSets/HashMaps (tickHandlers, worldGenerators,
-   * channelList, modChannels, activeChannels) and MinecraftForge's minecart maps with
-   * LinkedHashSet/LinkedHashMap so multi-mod iteration order follows deterministic load order.
-   */
-  private static void stabilizeFmlCollections(ClassLoader loader) {
-    try {
-      Class<?> fml = Class.forName("cpw.mods.fml.common.FMLCommonHandler", true, loader);
-      Object instance = fml.getMethod("instance").invoke(null);
-      for (String setField : new String[] {"tickHandlers", "worldGenerators"})
-        LockstepSeeds.write(instance, fml, setField, new LinkedHashSet<>());
-      for (String mapField : new String[] {"channelList", "modChannels", "activeChannels"})
-        LockstepSeeds.write(instance, fml, mapField, new java.util.LinkedHashMap<>());
-    } catch (ReflectiveOperationException error) {
-      throw new IllegalStateException("stabilizing FML collections failed", error);
-    }
-  }
-
-  private static void stabilizeForgeMaps(ClassLoader loader) {
-    try {
-      Class.forName("vz", true, loader);
-      Class<?> mf = Class.forName("forge.MinecraftForge", true, loader);
-      for (String mapField : new String[] {"itemForMinecart", "minecartForItem"}) {
-        Map<?, ?> current = (Map<?, ?>) LockstepSeeds.read(null, mf, mapField);
-        LockstepSeeds.write(null, mf, mapField, new java.util.LinkedHashMap<>(current));
-      }
-    } catch (ReflectiveOperationException error) {
-      throw new IllegalStateException("stabilizing Forge minecart maps failed", error);
-    }
   }
 
   private static void putEntry(Object map, Object key, Object value) {
