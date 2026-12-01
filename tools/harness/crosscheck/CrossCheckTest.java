@@ -19,11 +19,32 @@ public final class CrossCheckTest {
         testSpawnDisagreement(root);
         testBlocksAndCombatDisagreement(root);
         testPacketsDisagreement(root);
+        testClientWireDisagreement(root);
         testNbtSchemaDisagreement(root);
         testLightTorchBfsAndZeroDetection(root);
         testTileTicksNegativeDelayDetection(root);
         testTraceOverlayInjection(root);
         System.out.println("  cross-oracle self-test: passed (all 6 axes + ratchet fail-closed)");
+    }
+
+    /** The connect-mode packet sequence against the wire login: agreement, then a moved packet. */
+    private static void testClientWireDisagreement(Path root) throws Exception {
+        List<String> net = CrossCheckModel.readLines(root.resolve(CrossCheckClientWire.NET));
+        List<String> wire = CrossCheckModel.readLines(root.resolve(CrossCheckClientWire.WIRE));
+        require(CrossCheckClientWire.compare(net, wire).status() == CrossCheckModel.Status.AGREE,
+                "client connect packets do not agree with the wire login");
+        List<String> late = new java.util.ArrayList<>(net);
+        for (int i = 0; i < late.size(); i++)
+            if (late.get(i).startsWith("4 < 0x02")) {
+                late.set(i, late.get(i).replace("4 < 0x02", "5 < 0x02"));
+                break;
+            }
+        require(CrossCheckClientWire.compare(late, wire).status() == CrossCheckModel.Status.FINDING,
+                "a handshake reply one tick late was not detected");
+        List<String> missing = new java.util.ArrayList<>(net);
+        missing.removeIf(line -> line.contains(" > 0x01 "));
+        require(CrossCheckClientWire.compare(missing, wire).status() == CrossCheckModel.Status.FINDING,
+                "a missing login packet was not detected");
     }
 
     private static void testEvaluatorRatchet() {
