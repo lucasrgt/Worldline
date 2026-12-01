@@ -69,6 +69,7 @@ final class ServerLockstepGame {
   List<Path> buildInputs(Path root) throws IOException {
     Path harness = root.resolve("tools/harness"), lockstep = harness.resolve("lockstep");
     List<Path> inputs = new ArrayList<>(List.of(harness.resolve("ServerLockstep.java"),
+        harness.resolve("ServerLockstepBuild.java"),
         harness.resolve("ServerLockstepAgent.java"), harness.resolve("HexDigest.java"),
         harness.resolve("wire/sync/NetworkWriterSchedule.java"), mappedBin(root), officialJar(root)));
     for (String part : List.of("common", "launcher", "agent", "generator", mappedSources, officialSources))

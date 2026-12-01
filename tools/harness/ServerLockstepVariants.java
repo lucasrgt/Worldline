@@ -45,7 +45,8 @@ final class ServerLockstepVariants {
       require(!variant.claim.equals("native-era")
           || Files.readAllLines(entry.getValue()).contains("mod-config " + variant.configHash()),
           root.relativize(entry.getValue()) + " does not name mod-config " + variant.configHash());
-      String name = entry.getKey(), sha = lockstep.agree(classes, entry.getValue(), variant);
+      String name = entry.getKey(), sha = lockstep.agree(classes, entry.getValue(), variant,
+          check ? expected.get(name) : null);
       completed.add(id + "-" + stem(entry.getValue()));
       if (variant.claim.equals("loader-neutral"))
         try {
