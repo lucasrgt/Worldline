@@ -1,29 +1,46 @@
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Paths and process helpers shared by the client lockstep runner: the repository root, the
- * {@code .worldline/clientstep} output tree, the RetroMCP workspace and the pinned JaCoCo JARs.
+ * Paths and process helpers shared by the client lockstep runner: repository root, per-game
+ * output tree, RetroMCP workspace, official client JAR, and pinned JaCoCo JARs.
  */
 final class ClientstepWorkspace {
   static final String HOME = "tools/harness/clientstep";
-  static final String EVIDENCE = HOME + "/evidence";
   static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
-  final Path root = Path.of("").toAbsolutePath().normalize();
-  final Path out = root.resolve(".worldline/clientstep");
-  final Path workspace = root.resolve("local/workspaces/b1.7.3");
+  /** The b1.7.3 evidence directory, which window and connect modes (b1.7.3 only) read. */
+  static final String EVIDENCE = "tools/harness/clientstep/evidence";
+  final ClientstepGame game;
+  final Path root = Paths.get("").toAbsolutePath().normalize();
+  final Path out;
+  final Path workspace;
   final boolean coverage = "1".equals(System.getenv("CLIENTSTEP_COVERAGE"));
+
+  ClientstepWorkspace(ClientstepGame game) {
+    this.game = game;
+    this.out = game.out(root);
+    this.workspace = game.workspace(root);
+  }
+
+  Path officialJar() throws Exception {
+    return game.officialJar(root);
+  }
 
   /** Runs a tool to completion in the repository root; a non-zero exit fails with its output. */
   void run(List<String> command, int seconds) throws Exception {
-    Process process = new ProcessBuilder(command).directory(root.toFile()).redirectErrorStream(true).start();
-    String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-    if (!process.waitFor(seconds, TimeUnit.SECONDS) || process.exitValue() != 0)
+    Process process = new ProcessBuilder(command).directory(root.toFile())
+        .redirectErrorStream(true).start();
+    String output = new String(readAll(process.getInputStream()), StandardCharsets.UTF_8);
+    if (!process.waitFor(seconds, TimeUnit.SECONDS) || process.exitValue() != 0) {
       throw new IllegalStateException(command.get(0) + " failed:\n" + output);
+    }
   }
 
   /** Deletes a tree inside the output directory without following links. */
@@ -47,10 +64,34 @@ final class ClientstepWorkspace {
   }
 
   Path jacoco(String part) {
-    Path jar = root.resolve("local/jacoco/" + (part.equals("agent") ? "org.jacoco.agent-0.8.12-runtime.jar"
-        : "org.jacoco.cli-0.8.12-nodeps.jar"));
-    require(Files.isRegularFile(jar), "JaCoCo 0.8.12 is missing: " + jar + " (see docs/SERVER_LOCKSTEP.md)");
+    Path jar = root.resolve("local/jacoco/"
+        + (part.equals("agent") ? "org.jacoco.agent-0.8.12-runtime.jar"
+            : "org.jacoco.cli-0.8.12-nodeps.jar"));
+    require(Files.isRegularFile(jar),
+        "JaCoCo 0.8.12 is missing: " + jar + " (see docs/SERVER_LOCKSTEP.md)");
     return jar;
+  }
+
+  static byte[] readAll(InputStream in) throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    byte[] buffer = new byte[8192];
+    int n;
+    while ((n = in.read(buffer)) >= 0) {
+      out.write(buffer, 0, n);
+    }
+    return out.toByteArray();
+  }
+
+  static String readUtf8(Path path) throws IOException {
+    return new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+  }
+
+  static void writeUtf8(Path path, String text) throws IOException {
+    Files.write(path, text.getBytes(StandardCharsets.UTF_8));
+  }
+
+  static boolean sameBytes(Path left, Path right) throws IOException {
+    return java.util.Arrays.equals(Files.readAllBytes(left), Files.readAllBytes(right));
   }
 
   static String stem(Path script) {
@@ -59,11 +100,12 @@ final class ClientstepWorkspace {
   }
 
   static String java(String tool) {
-    return Path.of(System.getProperty("java.home")).resolve("bin").resolve(tool).toString();
+    return Paths.get(System.getProperty("java.home")).resolve("bin").resolve(tool).toString();
   }
 
   static void require(boolean condition, String message) {
-    if (!condition)
+    if (!condition) {
       throw new IllegalStateException(message);
+    }
   }
 }

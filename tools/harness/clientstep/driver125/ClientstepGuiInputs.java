@@ -1,0 +1,111 @@
+package net.minecraft.src;
+
+import java.util.List;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
+/** GUI pointer, slot, hover, enchant-option, button, and key-binding helpers for 1.2.5 scripts. */
+final class ClientstepGuiInputs {
+  private final net.minecraft.client.Minecraft mc;
+  int guiMouseX;
+  int guiMouseY;
+  int pointerX;
+  int pointerY;
+
+  ClientstepGuiInputs(net.minecraft.client.Minecraft mc) {
+    this.mc = mc;
+  }
+
+  String slot(int index, int button, boolean doClick) {
+    if (!(mc.currentScreen instanceof GuiContainer)) {
+      return "no-screen";
+    }
+    GuiContainer screen = (GuiContainer) mc.currentScreen;
+    List<?> slots = screen.inventorySlots.inventorySlots;
+    if (index < 0 || index >= slots.size()) {
+      return "missing";
+    }
+    Slot target = (Slot) slots.get(index);
+    int left = (screen.width - screen.xSize) / 2;
+    int top = (screen.height - screen.ySize) / 2;
+    int gx = left + target.xDisplayPosition + 8;
+    int gy = top + target.yDisplayPosition + 8;
+    if (!doClick) {
+      guiMouseX = gx;
+      guiMouseY = gy;
+      pointerX = gx;
+      pointerY = screen.height - 1 - gy;
+      return gx + "," + gy;
+    }
+    return click(gx, gy, button);
+  }
+
+  String enchantOption(int option) {
+    if (!(mc.currentScreen instanceof GuiEnchantment)) {
+      return "no-screen";
+    }
+    ClientstepScript.require(option >= 0 && option <= 2, "enchant option must be 0..2");
+    GuiEnchantment screen = (GuiEnchantment) mc.currentScreen;
+    int left = (screen.width - screen.xSize) / 2;
+    int top = (screen.height - screen.ySize) / 2;
+    return click(left + 70, top + 14 + 19 * option + 8, 0);
+  }
+
+  String button(int id) {
+    if (mc.currentScreen == null) {
+      return "no-screen";
+    }
+    for (Object value : mc.currentScreen.controlList) {
+      GuiButton btn = (GuiButton) value;
+      if (btn.id == id) {
+        return click(btn.xPosition + btn.field_52008_a / 2,
+            btn.yPosition + btn.field_52007_b / 2, 0);
+      }
+    }
+    return "missing";
+  }
+
+  String click(int gx, int gy, int button) {
+    ClientstepScript.require(mc.currentScreen != null, "GUI click without a screen");
+    GuiScreen screen = mc.currentScreen;
+    ClientstepScript.require(screen.width == mc.displayWidth && screen.height == mc.displayHeight,
+        "GUI scale must be 1");
+    guiMouseX = gx;
+    guiMouseY = gy;
+    pointerX = gx;
+    pointerY = screen.height - 1 - gy;
+    Mouse.worldlinePush(button, true, 0, pointerX, pointerY);
+    Mouse.worldlinePush(button, false, 0, pointerX, pointerY);
+    return gx + "," + gy;
+  }
+
+  String respawn() {
+    if (mc.currentScreen instanceof GuiGameOver) {
+      return button(1);
+    }
+    if (mc.currentScreen != null) {
+      Keyboard.worldlinePush(1, true);
+      Keyboard.worldlinePush(1, false);
+      return "escape";
+    }
+    return "-";
+  }
+
+  int key(String name) {
+    GameSettings options = mc.gameSettings;
+    if ("forward".equals(name)) { return options.keyBindForward.keyCode; }
+    if ("back".equals(name)) { return options.keyBindBack.keyCode; }
+    if ("left".equals(name)) { return options.keyBindLeft.keyCode; }
+    if ("right".equals(name)) { return options.keyBindRight.keyCode; }
+    if ("jump".equals(name)) { return options.keyBindJump.keyCode; }
+    if ("sneak".equals(name)) { return options.keyBindSneak.keyCode; }
+    if ("inventory".equals(name)) { return options.keyBindInventory.keyCode; }
+    if ("drop".equals(name)) { return options.keyBindDrop.keyCode; }
+    if ("escape".equals(name)) { return 1; }
+    if (name.length() == 2 && name.charAt(0) == 'h'
+        && name.charAt(1) >= '1' && name.charAt(1) <= '9') {
+      return 2 + name.charAt(1) - '1';
+    }
+    return Integer.parseInt(name);
+  }
+}

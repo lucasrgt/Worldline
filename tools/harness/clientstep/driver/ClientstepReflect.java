@@ -3,6 +3,8 @@ package net.minecraft.src;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.lang.reflect.Field;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -111,6 +113,15 @@ final class ClientstepReflect {
       return ((AtomicLong) field.get(random)).get();
     } catch (ReflectiveOperationException error) {
       throw new IllegalStateException("java.util.Random state is unreadable", error);
+    }
+  }
+
+  /** Shared SHA-256 digest instance for Beta 1.7.3 and 1.2.5 client lockstep drivers. */
+  static MessageDigest sha256() {
+    try {
+      return MessageDigest.getInstance("SHA-256");
+    } catch (NoSuchAlgorithmException error) {
+      throw new AssertionError(error);
     }
   }
 }

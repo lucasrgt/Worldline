@@ -20,5 +20,16 @@ public final class GLU {
         GL11.glMultMatrixf(m);
     }
 
+    public static boolean gluUnProject(
+            float winX, float winY, float winZ,
+            java.nio.FloatBuffer model, java.nio.FloatBuffer proj,
+            java.nio.IntBuffer viewport, java.nio.FloatBuffer objPos) {
+        int pos = objPos.position();
+        objPos.put(pos, 0F);
+        objPos.put(pos + 1, 0F);
+        objPos.put(pos + 2, 0F);
+        return true;
+    }
+
     public static String gluErrorString(int error) { return "headless"; }
 }

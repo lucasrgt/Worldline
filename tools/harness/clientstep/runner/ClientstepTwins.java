@@ -18,6 +18,7 @@ final class ClientstepTwins {
   private static final String HEADLESS = "CLIENTSTEP_HEADLESS=awt:true,display:false,lwjgl-natives:false";
   private final ClientstepWorkspace w;
   private final Path classes;
+  private Path official; // the untouched client JAR, SHA-256-checked once per agree
 
   ClientstepTwins(ClientstepWorkspace workspace, Path classes) {
     w = workspace;
@@ -32,6 +33,7 @@ final class ClientstepTwins {
    */
   String agree(Path script) throws Exception {
     String name = ClientstepWorkspace.stem(script);
+    official = w.officialJar();
     boolean connect = ClientstepConnectRun.connect(script);
     ClientstepConnectRun server = new ClientstepConnectRun(w, classes);
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
@@ -64,7 +66,7 @@ final class ClientstepTwins {
         String output = Files.readString(log, StandardCharsets.UTF_8);
         ClientstepWorkspace.require(output.contains(HEADLESS), "headless proof is absent from " + log);
         String source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
-            : "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class";
+            : w.game.officialSourceMarker;
         ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
             && output.replace('\\', '/').contains(source), "wrong Minecraft class source in " + log);
       }
@@ -97,14 +99,15 @@ final class ClientstepTwins {
         ? classes.resolve("mapped") + sep + classes.resolve("headless") + sep
             + w.workspace.resolve("minecraft/bin") + sep + classes.resolve("resources")
         : classes.resolve("official") + sep + classes.resolve("headless") + sep
-            + w.workspace.resolve("jars/minecraft.jar");
+            + official;
     if (!arguments.isEmpty()) // connect mode: the wire barrier classes beside the driver
       game += sep + classes.resolve("wire-sync");
     String asm = ClientstepWorkspace.ASM;
     List<String> command = new ArrayList<>(List.of(ClientstepWorkspace.java("java"), "--add-exports",
         asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-opens",
         "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED",
-        "-Djava.awt.headless=true", "-Duser.home=" + directory, "-Xmx1g"));
+        "-Djava.awt.headless=true", "-Dclientstep.game=" + w.game.id, "-Duser.home=" + directory, "-Xmx1g"));
+    command.addAll(w.game.jvmOptions());
     if (agent != null) {
       Path dump = w.out.resolve("coverage/classes");
       Files.createDirectories(dump);

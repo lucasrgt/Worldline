@@ -8,14 +8,18 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Builds the twins' class trees under {@code .worldline/clientstep/classes}: the LWJGL stand-ins
+ * Builds the twins' class trees under {@code .worldline/clientstep/[<game>/]classes}: the LWJGL stand-ins
  * ({@code headless}), the launcher, the driver compiled against the mapped client ({@code mapped}),
  * its remapped official copy ({@code official}) and the JAR's non-class resources. Connect mode adds
  * the wire oracle's barrier ({@code wire-sync}), its class loader ({@code wire-launcher}), its
  * headless boundaries and 2-client peer ({@code wire-headless}, {@code wire-client}) and the
- * dedicated-server main ({@code server}, with the wire server's WireRandom).
+ * dedicated-server main ({@code server}, with the wire server's WireRandom). The 1.2.5 driver
+ * ({@code driver125}) shares the clock, reflection and script classes of the b1.7.3 driver, and its
+ * mapped twin also gets the argo JSON classes RetroMCP leaves out of the 1.2.5 decompile.
  */
 final class ClientstepBuild {
+  private static final List<String> SHARED_DRIVER = List.of(
+      "ClientstepClock.java", "ClientstepReflect.java", "ClientstepScript.java");
   private final ClientstepWorkspace w;
 
   ClientstepBuild(ClientstepWorkspace workspace) {
@@ -33,15 +37,23 @@ final class ClientstepBuild {
     launcher.add(w.root.resolve("tools/harness/SafeTreeDelete.java"));
     javac(classes.resolve("launcher"), null, launcher, List.of("--add-exports", asm + "=ALL-UNNAMED",
         "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-exports", asm + ".commons=ALL-UNNAMED"));
+    List<Path> driver = sources(w.game.driver(w.root));
+    if (w.game.is125()) {
+      SHARED_DRIVER.forEach(name -> driver.add(home.resolve("driver").resolve(name)));
+      driver.sort(null);
+    }
     javac(classes.resolve("mapped"), w.workspace.resolve("minecraft/bin") + File.pathSeparator
-        + classes.resolve("headless"), sources(home.resolve("driver")), List.of("--release", "21"));
+        + classes.resolve("headless"), driver, List.of("--release", "21"));
     w.run(List.of(ClientstepWorkspace.java("java"), "-Xmx1g", "--add-exports", asm + "=ALL-UNNAMED",
         "--add-exports", asm + ".commons=ALL-UNNAMED", "-cp", classes.resolve("launcher").toString(),
         "ClientstepRemap", w.workspace.resolve("conf/mappings.tiny").toString(),
         w.workspace.resolve("minecraft/bin").toString(), classes.resolve("mapped").toString(),
         classes.resolve("official").toString()), 120);
-    extractResources(w.workspace.resolve("jars/minecraft.jar"), classes.resolve("resources"));
-    wire(classes, home);
+    extractResources(w.officialJar(), classes.resolve("resources"), false);
+    if (w.game.is125())
+      extractResources(w.workspace.resolve("minecraft/jars/deobfuscated.jar"), classes.resolve("resources"), true);
+    else
+      wire(classes, home);
     return classes;
   }
 
@@ -79,12 +91,16 @@ final class ClientstepBuild {
     w.run(command, 180);
   }
 
-  /** The official JAR's non-class resources (lang, font, achievements) for the mapped twin. */
-  private static void extractResources(Path jar, Path output) throws IOException {
+  /**
+   * The official JAR's non-class resources (lang, font, achievements) for the mapped twin, or with
+   * {@code argo} the argo/* JSON library classes RetroMCP's 1.2.5 decompile ignore list skips.
+   */
+  private static void extractResources(Path jar, Path output, boolean argo) throws IOException {
     try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(jar))) {
       for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
         String name = entry.getName();
-        if (entry.isDirectory() || name.endsWith(".class") || name.startsWith("META-INF/") || name.contains(".."))
+        if (entry.isDirectory() || name.startsWith("META-INF/") || name.contains("..")
+            || (argo ? !name.startsWith("argo/") || !name.endsWith(".class") : name.endsWith(".class")))
           continue;
         Path target = output.resolve(name);
         Files.createDirectories(target.getParent());

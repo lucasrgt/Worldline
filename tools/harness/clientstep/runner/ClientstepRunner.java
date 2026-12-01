@@ -11,19 +11,36 @@ import java.util.stream.Stream;
 
 /**
  * Client lockstep runner, started by ClientLockstep.java: checks the pinned inputs, builds the
- * twins, then verifies, freezes or runs the selected scripts. See docs/CLIENT_LOCKSTEP.md.
+ * twins, then verifies, freezes or runs the selected scripts. {@code --game b1.7.3} (the default)
+ * or {@code --game 1.2.5} picks the client, its workspace, driver and evidence directory; connect
+ * and window modes are b1.7.3 only. See docs/CLIENT_LOCKSTEP.md.
  */
 public final class ClientstepRunner {
-  private final ClientstepWorkspace w = new ClientstepWorkspace();
+  private final ClientstepWorkspace w;
+
+  private ClientstepRunner(ClientstepGame game) {
+    w = new ClientstepWorkspace(game);
+  }
 
   public static void main(String[] arguments) {
     try {
-      if (arguments.length != 1)
-        throw new IllegalArgumentException(
-            "usage: ClientLockstep verify|freeze|run|NAME|generate-SEED[-TICKS]|connect...|window...");
-      if (arguments[0].startsWith("window"))
+      List<String> rest = new ArrayList<>(List.of(arguments));
+      String game = "b1.7.3";
+      int flag = rest.indexOf("--game");
+      if (flag >= 0 && flag + 1 < rest.size()) {
+        game = rest.remove(flag + 1);
+        rest.remove(flag);
+      }
+      if (rest.size() != 1)
+        throw new IllegalArgumentException("usage: ClientLockstep [--game b1.7.3|1.2.5] "
+            + "verify|freeze|run|NAME|generate-SEED[-TICKS]|connect...|window...");
+      String selector = rest.get(0);
+      ClientstepGame client = ClientstepGame.of(game);
+      require(!client.is125() || !selector.startsWith("window") && !selector.startsWith("connect")
+          && !selector.startsWith("generate-"), "window, connect and generate modes are b1.7.3 only");
+      if (selector.startsWith("window"))
         ClientstepWindowDisplay.snapshot(); // the X sockets that exist before any private display starts
-      new ClientstepRunner().execute(arguments[0]);
+      new ClientstepRunner(client).execute(selector);
     } catch (Exception error) {
       System.err.println("client lockstep failed: " + error.getMessage());
       System.exit(1);
@@ -41,7 +58,7 @@ public final class ClientstepRunner {
       return;
     }
     ClientstepTwins twins = new ClientstepTwins(w, classes);
-    Path evidence = w.root.resolve(ClientstepWorkspace.EVIDENCE);
+    Path evidence = w.game.evidence(w.root);
     Path connect = evidence.resolve("connect");
     if (selector.equals("verify") || selector.equals("freeze")) {
       for (Path script : evidenceScripts(evidence))
@@ -78,14 +95,25 @@ public final class ClientstepRunner {
       }
       require(Files.isRegularFile(script), "script not found: " + script);
       String sha = twins.agree(script);
-      System.out.println("client lockstep: 4 processes (2 mapped, 2 official), twins MATCH, trace sha256 " + sha);
+      System.out.println("client lockstep (" + w.game.id + "): 4 processes (2 mapped, 2 official), twins MATCH,"
+          + " trace sha256 " + sha);
     }
     if (w.coverage)
       new ClientstepCoverage(w).report();
   }
 
-  /** Pinned inputs: the official client JAR and the RetroMCP mappings the remap is built from. */
+  /**
+   * Pinned inputs: the official client JAR and the RetroMCP mappings the remap is built from. For
+   * 1.2.5 the JAR is the SHA-256-checked artifact of artifacts/minecraft-1.2.5-client.properties.
+   */
   private void inputs() throws Exception {
+    if (w.game.is125()) {
+      w.officialJar();
+      require(Files.isRegularFile(w.workspace.resolve("conf/mappings.tiny")), "missing 1.2.5 RetroMCP mappings");
+      require(Files.isRegularFile(w.workspace.resolve("minecraft/bin/net/minecraft/client/Minecraft.class")),
+          "mapped 1.2.5 client classes are missing under " + w.workspace);
+      return;
+    }
     Properties pins = new Properties();
     try (InputStream in = Files.newInputStream(w.root.resolve("smokes/controlled-client-tick/smoke.properties"))) {
       pins.load(in);

@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.Map;
 
@@ -276,11 +275,7 @@ final class ClientstepObserver implements AutoCloseable {
   }
 
   static MessageDigest digest() {
-    try {
-      return MessageDigest.getInstance("SHA-256");
-    } catch (NoSuchAlgorithmException error) {
-      throw new AssertionError(error);
-    }
+    return ClientstepReflect.sha256();
   }
 
   static String hex(byte[] bytes) {

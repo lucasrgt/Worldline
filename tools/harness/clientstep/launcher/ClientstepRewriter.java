@@ -3,8 +3,10 @@ import jdk.internal.org.objectweb.asm.ClassWriter;
 import jdk.internal.org.objectweb.asm.Opcodes;
 import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
 import jdk.internal.org.objectweb.asm.tree.ClassNode;
+import jdk.internal.org.objectweb.asm.tree.FieldInsnNode;
 import jdk.internal.org.objectweb.asm.tree.InsnList;
 import jdk.internal.org.objectweb.asm.tree.InsnNode;
+import jdk.internal.org.objectweb.asm.tree.IntInsnNode;
 import jdk.internal.org.objectweb.asm.tree.LdcInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodNode;
@@ -29,7 +31,13 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
  * every return of {@code NetworkManager.<init>} first calls {@code ClientstepConnect.created(this)};
  * the two timer threads NetworkManager starts later, ThreadCloseConnection (quit) and
  * NetworkMasterThread (shutdown), go to {@code ClientstepConnect.closeTimer} and {@code masterTimer}
- * instead of {@code start()}.
+ * instead of {@code start()};
+ * <li>for Minecraft 1.2.5 ({@code -Dclientstep.game=1.2.5}) the hazard the 1.2.5 server, wire and
+ * saves twins declare: {@code ChunkCoordIntPair} ({@code sj}) gets a synthetic {@code Comparable}
+ * over {@code (x, z)} as {@code LockstepRewriter.addComparable} writes it, so its treeified HashMap
+ * bins never fall back to {@code System.identityHashCode}; {@code hashCode} and {@code equals} are
+ * untouched. (The client's PlayerUsageSnooper is only started by Minecraft.startGame's
+ * {@code func_52004_D}, which the headless boot does not make, so it needs no hook.)
  * </ul>
  * Stack shapes at every boundary outside the replaced instructions are unchanged, so existing
  * stack map frames stay valid.
@@ -43,9 +51,15 @@ final class ClientstepRewriter {
   }
 
   static byte[] rewrite(byte[] bytes, String prefix) {
+    return rewrite(bytes, prefix, false);
+  }
+
+  static byte[] rewrite(byte[] bytes, String prefix, boolean mc125) {
     ClassNode node = new ClassNode();
     new ClassReader(bytes).accept(node, 0);
     int replaced = 0;
+    if (mc125)
+      replaced += hazards125(node, prefix);
     for (MethodNode method : node.methods)
       replaced += rewrite(node.name, method, prefix);
     if (WINDOW && node.name.equals("net/minecraft/client/Minecraft"))
@@ -210,5 +224,48 @@ final class ClientstepRewriter {
     return init instanceof MethodInsnNode && init.getOpcode() == Opcodes.INVOKESPECIAL
         && RANDOM.equals(((MethodInsnNode) init).owner) && ((MethodInsnNode) init).name.equals("<init>")
         && ((MethodInsnNode) init).desc.equals("()V");
+  }
+
+  /** The 1.2.5 hazard: ChunkCoordIntPair is Comparable. */
+  private static int hazards125(ClassNode node, String prefix) {
+    boolean mapped = !prefix.isEmpty();
+    if (node.name.equals(mapped ? "net/minecraft/src/ChunkCoordIntPair" : "sj"))
+      return comparable(node, mapped ? "chunkXPos" : "a", mapped ? "chunkZPos" : "b");
+    return 0;
+  }
+
+  /** compareTo orders by the packed (x, z) pair as LockstepRewriter.addComparable does. */
+  private static int comparable(ClassNode node, String x, String z) {
+    if (!node.interfaces.contains("java/lang/Comparable"))
+      node.interfaces.add("java/lang/Comparable");
+    node.signature = "Ljava/lang/Object;Ljava/lang/Comparable<L" + node.name + ";>;";
+    MethodNode compare = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNTHETIC, "compareTo",
+        "(Ljava/lang/Object;)I", null, null);
+    InsnList code = compare.instructions;
+    code.add(new VarInsnNode(Opcodes.ALOAD, 1));
+    code.add(new TypeInsnNode(Opcodes.CHECKCAST, node.name));
+    code.add(new VarInsnNode(Opcodes.ASTORE, 2));
+    packed(code, node.name, 0, x, z);
+    packed(code, node.name, 2, x, z);
+    code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Long", "compare", "(JJ)I", false));
+    code.add(new InsnNode(Opcodes.IRETURN));
+    node.methods.add(compare);
+    return 1;
+  }
+
+  private static void packed(InsnList code, String owner, int slot, String x, String z) {
+    code.add(new VarInsnNode(Opcodes.ALOAD, slot));
+    code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, x, "I"));
+    code.add(new InsnNode(Opcodes.I2L));
+    code.add(new IntInsnNode(Opcodes.BIPUSH, 32));
+    code.add(new InsnNode(Opcodes.LSHL));
+    code.add(new VarInsnNode(Opcodes.ALOAD, slot));
+    code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, z, "I"));
+    code.add(new LdcInsnNode(Integer.valueOf(Integer.MIN_VALUE)));
+    code.add(new InsnNode(Opcodes.IXOR));
+    code.add(new InsnNode(Opcodes.I2L));
+    code.add(new LdcInsnNode(Long.valueOf(0xFFFFFFFFL)));
+    code.add(new InsnNode(Opcodes.LAND));
+    code.add(new InsnNode(Opcodes.LOR));
   }
 }

@@ -20,6 +20,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Evidence manifest and PIN format](reference/evidence.md)
 - [Minecraft 1.2.5 reference and porting plan](reference/mc-1.2.5.md)
 - [Minecraft 1.2.5 to Beta 1.7.3 era-delta census](reference/era-delta.md)
+- [Minecraft 1.2.5 mod-surface census](reference/mod-surface-1.2.5.md)
 - [Oracle interface](reference/oracle-interface.md)
 - [Gate CLI](reference/gate.md)
 - [TestKit 2.0](reference/testkit.md): scenario API, plain-text format, twin runner, and external diffing

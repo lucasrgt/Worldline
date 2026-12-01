@@ -1,0 +1,32 @@
+schema=2
+game=1.2.5
+variant=vanilla
+domain=client-simulation
+official.server.sha256=19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
+official.client.sha256=c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f177e468e1
+mapped.twin=retromcp-1.2.5
+jdk=temurin-21.0.13+9
+# Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
+# trees and equal hashes in a tree bin are ordered by identity hash, as in the 1.2.5 server lockstep.
+jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
+evidence.sha256=17a9b56752eb1e725d21309cb1845aba9ede4326977124312347cab7af302aab
+inputs=mod-surface-scoped 1.2.5 client lockstep cases basics-125, blocks-tesr-fx-125, containers-gui-125, entities-anim-render-125, generated-world-125, minecarts-rails-125
+twins=official,mapped
+divergence=0
+# JaCoCo 0.8.12 over the official 1.2.5 client JAR, merged across the 6 frozen runs; see docs/CLIENT_LOCKSTEP.md.
+coverage.official.logic.instructions=112685/241537
+coverage.official.render.instructions=48982/79540
+coverage.official.mod-used.instructions=91551/150499
+coverage.official.mod-used.branches=6069/12595
+coverage.official.mod-used.methods=2056/2903
+qualified.commit=3aa9a0fc9
+# JVM hooks of ClientstepRewriter and the 1.2.5 driver, each with why it only removes JVM
+# nondeterminism; the ChunkCoordIntPair lines match the 1.2.5 LockstepAgent policy and wire PIN.
+hazard.1=sj comparable a b
+hazard.1.reason=client ChunkCoordIntPair hashes x^z, so Java 8+ HashMap bins treeify and break ties by identity hash; a compareTo over (x, z), consistent with equals, picks one of the orders the JVM may produce (lockstep: comparable abl a b)
+hazard.2=net/minecraft/src/ChunkCoordIntPair comparable chunkXPos chunkZPos
+hazard.2.reason=the mapped twin's ChunkCoordIntPair, the same treeification tie-break as hazard.1
+hazard.3=ce#a()V drain
+hazard.3.reason=client ThreadedFileIOBase (mapped: ThreadedFileIOBase.waitForFinish) writes chunks on its own thread; waiting for it after each world load and before the trace ends fixes the thread timing to one the real client can have, and AnvilChunkLoader serves a still-queued chunk from memory
+hazard.4=java/util/Random#<init>()V seeded
+hazard.4.reason=every game new Random() site gets a fixed seed by owner class, method and ordinal (ClientstepRandom), Math.random() is seeded, and System.currentTimeMillis/nanoTime read the virtual clock

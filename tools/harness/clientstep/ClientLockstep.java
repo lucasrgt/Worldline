@@ -13,7 +13,8 @@ import java.util.stream.Stream;
  * Client lockstep oracle: runs a {@code client-script 1} through the mapped twin (RetroMCP
  * recompiled client) and the official twin (the same driver remapped onto the untouched client
  * JAR), each twice in fresh headless JVMs, and requires four byte-identical
- * {@code client-trace 1} files. See docs/CLIENT_LOCKSTEP.md.
+ * {@code client-trace 1} files. {@code --game b1.7.3} (the default) or {@code --game 1.2.5} picks
+ * the client; see docs/CLIENT_LOCKSTEP.md.
  *
  * <p>This single-file JDK 21 entry point compiles {@code tools/harness/clientstep/runner/*.java}
  * (plus {@code tools/harness/HexDigest} and {@code SafeTreeDelete}) into
@@ -30,6 +31,7 @@ import java.util.stream.Stream;
  * CLIENTSTEP_COVERAGE=1 ...                                             # plus JaCoCo of the client JAR
  * java tools/harness/clientstep/ClientLockstep.java window:NAME         # real window in a private X display
  * java tools/harness/clientstep/ClientLockstep.java connect-verify       # evidence/connect, official server
+ * java tools/harness/clientstep/ClientLockstep.java verify --game 1.2.5  # the 1.2.5 client evidence
  * </pre>
  */
 public final class ClientLockstep {

@@ -195,4 +195,33 @@ public final class GL11 {
     public static void glDepthFunc(int function) {}
     public static void glClearDepth(double depth) {}
     public static void glPixelStorei(int name, int value) {}
+    public static void glBegin(int mode) {}
+    public static void glEnd() {}
+    public static void glTexCoord2f(float s, float t) {}
+    public static void glVertex3f(float x, float y, float z) {}
+    public static void glVertex2f(float x, float y) {}
+    public static void glFlush() {}
+    public static void glPushAttrib(int mask) {}
+    public static void glPopAttrib() {}
+    public static void glColor4ub(byte red, byte green, byte blue, byte alpha) {}
+    public static void glTexGen(int coord, int name, java.nio.FloatBuffer params) {}
+    public static void glTexGeni(int coord, int name, int param) {}
+    public static void glTexCoordPointer(int size, int stride, java.nio.ShortBuffer pointer) {}
+    public static void glTexCoordPointer(int size, int type, int stride, long offset) {}
+    public static void glVertexPointer(int size, int type, int stride, long offset) {}
+    public static void glColorPointer(int size, int type, int stride, long offset) {}
+    public static void glNormalPointer(int type, int stride, long offset) {}
+
+    public static void glGetInteger(int name, IntBuffer out) {
+        int position = out.position();
+        if (name == 2978) {
+            out.put(0);
+            out.put(0);
+            out.put(Display.getWidth());
+            out.put(Display.getHeight());
+        } else {
+            out.put(0);
+        }
+        out.position(position);
+    }
 }
