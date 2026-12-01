@@ -1,0 +1,210 @@
+import java.util.Map;
+import java.util.Set;
+import jdk.internal.org.objectweb.asm.ClassReader;
+import jdk.internal.org.objectweb.asm.ClassWriter;
+import jdk.internal.org.objectweb.asm.Opcodes;
+import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
+import jdk.internal.org.objectweb.asm.tree.ClassNode;
+import jdk.internal.org.objectweb.asm.tree.InsnList;
+import jdk.internal.org.objectweb.asm.tree.InsnNode;
+import jdk.internal.org.objectweb.asm.tree.LdcInsnNode;
+import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
+import jdk.internal.org.objectweb.asm.tree.MethodNode;
+import jdk.internal.org.objectweb.asm.tree.TypeInsnNode;
+import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
+
+/**
+ * Bytecode rewriter used by ClientstepAgent: seeds no-arg {@code new Random()}, routes virtual
+ * clock calls to {@code ClientstepClock}, restores Java 8 reflection semantics in jar-mod loader
+ * and mod classes via {@code ClientstepJava8Reflect}, and redirects Knot's entry point.
+ */
+final class ClientstepAgentRewriter {
+  private static final String RANDOM = "java/util/Random";
+  private static final String FIELD = "java/lang/reflect/Field";
+
+  private ClientstepAgentRewriter() {
+  }
+
+  static ClassNode read(byte[] bytes) {
+    ClassNode node = new ClassNode();
+    new ClassReader(bytes).accept(node, 0);
+    return node;
+  }
+
+  static byte[] replaceMain(ClassNode node, String main) {
+    int replaced = 0;
+    for (int i = 0; i < node.methods.size(); i++) {
+      MethodNode method = node.methods.get(i);
+      if (method.name.equals("main") && method.desc.equals("([Ljava/lang/String;)V")) {
+        clearMethod(method);
+        method.instructions.add(new LdcInsnNode(main));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "ClientstepAgent",
+            "launchMain", "(Ljava/lang/String;[Ljava/lang/String;)V", false));
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        replaced++;
+      }
+    }
+    if (replaced == 0)
+      throw new IllegalStateException("entry class has no main: " + node.name);
+    ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+    node.accept(writer);
+    return writer.toByteArray();
+  }
+
+  static int countRandomSites(MethodNode method) {
+    int count = 0;
+    for (AbstractInsnNode insn = method.instructions.getFirst();
+        insn != null; insn = insn.getNext()) {
+      if (site(insn))
+        count++;
+    }
+    return count;
+  }
+
+  static byte[] rewrite(ClassNode node, String prefix, String factory, boolean rewriteClock,
+      boolean reflection, Map<String, Integer> vanillaSites, Set<String> noops) {
+    int replaced = 0;
+    for (int i = 0; i < node.methods.size(); i++) {
+      MethodNode method = node.methods.get(i);
+      if (noops.contains(method.name + method.desc)) {
+        clearMethod(method);
+        method.instructions.add(new InsnNode(Opcodes.RETURN));
+        replaced++;
+        continue;
+      }
+      int vanillaLimit = -1;
+      if (vanillaSites != null) {
+        Integer known = vanillaSites.get(method.name + method.desc);
+        vanillaLimit = known == null ? 0 : known.intValue();
+      }
+      replaced += rewriteMethod(node.name, method, prefix, factory, vanillaLimit, rewriteClock);
+      if (reflection)
+        replaced += reflection(method, prefix);
+    }
+    if (replaced == 0)
+      return null;
+    ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+    node.accept(writer);
+    return writer.toByteArray();
+  }
+
+  private static int rewriteMethod(String owner, MethodNode method, String prefix, String factory,
+      int vanillaLimit, boolean rewriteClock) {
+    boolean ready = (method.access & Opcodes.ACC_STATIC) == 0 && !method.name.equals("<init>");
+    int pendingNew = 0, ordinal = 0, replaced = 0;
+    InsnList code = method.instructions;
+    for (AbstractInsnNode insn = code.getFirst(); insn != null; insn = insn.getNext()) {
+      if (rewriteClock && clock(insn)) {
+        MethodInsnNode call = (MethodInsnNode) insn;
+        call.owner = prefix + "ClientstepClock";
+        call.name = call.name.equals("nanoTime") ? "nanos" : "millis";
+        replaced++;
+        continue;
+      }
+      if (rewriteClock && date(insn)) {
+        MethodInsnNode init = (MethodInsnNode) insn;
+        code.insertBefore(init, new MethodInsnNode(Opcodes.INVOKESTATIC, prefix + "ClientstepClock",
+            "millis", "()J", false));
+        init.desc = "(J)V";
+        replaced++;
+      }
+      if (site(insn)) {
+        AbstractInsnNode dup = insn.getNext(), init = dup.getNext();
+        int siteIndex = ordinal++;
+        String target = (vanillaLimit >= 0 && siteIndex >= vanillaLimit) ? "createMod" : factory;
+        InsnList call = new InsnList();
+        call.add(ready ? new VarInsnNode(Opcodes.ALOAD, 0) : new InsnNode(Opcodes.ACONST_NULL));
+        call.add(new LdcInsnNode(owner));
+        call.add(new LdcInsnNode(method.name));
+        call.add(new LdcInsnNode(Integer.valueOf(siteIndex)));
+        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, prefix + "ClientstepRandom", target,
+            "(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;I)Ljava/util/Random;", false));
+        AbstractInsnNode last = call.getLast();
+        code.insert(init, call);
+        code.remove(insn);
+        code.remove(dup);
+        code.remove(init);
+        insn = last;
+        replaced++;
+        continue;
+      }
+      if (insn.getOpcode() == Opcodes.NEW)
+        pendingNew++;
+      if (insn.getOpcode() == Opcodes.INVOKESPECIAL
+          && ((MethodInsnNode) insn).name.equals("<init>")) {
+        if (pendingNew > 0)
+          pendingNew--;
+        else
+          ready = (method.access & Opcodes.ACC_STATIC) == 0;
+      }
+    }
+    return replaced;
+  }
+
+  private static int reflection(MethodNode method, String prefix) {
+    int replaced = 0;
+    for (AbstractInsnNode insn = method.instructions.getFirst();
+        insn != null; insn = insn.getNext()) {
+      if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL)
+        continue;
+      MethodInsnNode call = (MethodInsnNode) insn;
+      String desc = null;
+      if (call.owner.equals("java/lang/Class") && call.name.equals("getPackage"))
+        desc = "(Ljava/lang/Class;)Ljava/lang/Package;";
+      else if (call.owner.equals("java/lang/Class") && call.name.equals("getDeclaredField"))
+        desc = "(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;";
+      else if (call.owner.equals(FIELD) && call.name.equals("getInt"))
+        desc = "(Ljava/lang/reflect/Field;Ljava/lang/Object;)I";
+      else if (call.owner.equals(FIELD) && call.name.equals("setInt"))
+        desc = "(Ljava/lang/reflect/Field;Ljava/lang/Object;I)V";
+      else if (call.owner.equals(FIELD) && call.name.equals("set"))
+        desc = "(Ljava/lang/reflect/Field;Ljava/lang/Object;Ljava/lang/Object;)V";
+      if (desc == null)
+        continue;
+      MethodInsnNode shim = new MethodInsnNode(Opcodes.INVOKESTATIC,
+          prefix + "ClientstepJava8Reflect", call.name, desc, false);
+      method.instructions.set(call, shim);
+      insn = shim;
+      replaced++;
+    }
+    return replaced;
+  }
+
+  private static void clearMethod(MethodNode method) {
+    method.instructions.clear();
+    if (method.tryCatchBlocks != null)
+      method.tryCatchBlocks.clear();
+    if (method.localVariables != null)
+      method.localVariables.clear();
+  }
+
+  private static boolean clock(AbstractInsnNode insn) {
+    if (insn.getOpcode() != Opcodes.INVOKESTATIC)
+      return false;
+    MethodInsnNode call = (MethodInsnNode) insn;
+    return call.owner.equals("java/lang/System") && call.desc.equals("()J")
+        && (call.name.equals("currentTimeMillis") || call.name.equals("nanoTime"));
+  }
+
+  private static boolean date(AbstractInsnNode insn) {
+    if (insn.getOpcode() != Opcodes.INVOKESPECIAL)
+      return false;
+    MethodInsnNode call = (MethodInsnNode) insn;
+    return call.owner.equals("java/util/Date") && call.name.equals("<init>")
+        && call.desc.equals("()V");
+  }
+
+  private static boolean site(AbstractInsnNode insn) {
+    if (insn.getOpcode() != Opcodes.NEW || !RANDOM.equals(((TypeInsnNode) insn).desc))
+      return false;
+    AbstractInsnNode dup = insn.getNext();
+    if (dup == null || dup.getOpcode() != Opcodes.DUP)
+      return false;
+    AbstractInsnNode init = dup.getNext();
+    return init instanceof MethodInsnNode && init.getOpcode() == Opcodes.INVOKESPECIAL
+        && RANDOM.equals(((MethodInsnNode) init).owner)
+        && ((MethodInsnNode) init).name.equals("<init>")
+        && ((MethodInsnNode) init).desc.equals("()V");
+  }
+}
