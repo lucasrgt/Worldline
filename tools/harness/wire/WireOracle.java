@@ -113,10 +113,10 @@ public final class WireOracle {
     proxySrc.add(root.resolve("tools/harness/VerifyMode.java"));
     proxySrc.add(root.resolve("tools/harness/GameSlots.java"));
     proxySrc.add(root.resolve("tools/harness/VerifyReceipt.java"));
-    Path inspector = root.resolve("tools/harness/saves/inspector");
-    for (String common : List.of("NbtModel", "NbtCodec", "RegionInspector", "SchemaCollector")) {
-      proxySrc.add(inspector.resolve(common + ".java"));
-    }
+    proxySrc.add(root.resolve("tools/harness/saves/inspector/NbtModel.java"));
+    proxySrc.add(root.resolve("tools/harness/saves/inspector/NbtCodec.java"));
+    proxySrc.add(root.resolve("tools/harness/saves/inspector/RegionInspector.java"));
+    proxySrc.add(root.resolve("tools/harness/saves/inspector/SchemaCollector.java"));
     List<Path> syncSrc = new ArrayList<>(sources(wireDir.resolve("sync")));
     syncSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
     List<Path> launcherSrc = sources(wireDir.resolve("launcher"));

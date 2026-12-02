@@ -55,6 +55,7 @@ public final class VerifyFastTest {
     expect(oracles, targets, "tools/harness/lockstep/evidence/m1-world.sha256", "server-simulation");
     expect(oracles, targets, "tools/harness/terrain/runner/TerrainRunner.java", "worldgen");
     expect(oracles, targets, "tools/harness/saves/inspector/SavesRunner.java", "saves");
+    expect(oracles, targets, "tools/harness/saves/inspector/RegionInspector.java", "saves", "wire");
     expect(oracles, targets, "tools/harness/wire/proxy/WireRunner.java", "wire");
     expect(oracles, targets, "tools/harness/census/runner/CensusRunner.java", "census");
     expect(oracles, targets, "tools/harness/clientstep/runner/ClientstepRunner.java", "client-simulation");
