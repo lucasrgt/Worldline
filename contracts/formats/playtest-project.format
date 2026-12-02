@@ -1,0 +1,36 @@
+# A Playtest project: one playtest.properties at the root of a mod repository. Draft: written from
+# ~/Projects/Worldline-archive/spec-playtest-projects-and-neutrality-2026-12-01.md section 3.1; no
+# code reads or writes it yet, so it names no writer, reader or evidence. Values are plain
+# .properties values; the spec's trailing "# ..." notes are explanations, not part of a value.
+format playtest-project
+status draft
+versions 1
+kind properties
+version-key schema worldline.playtest.project.v{version}
+doc docs/reference/contracts.md#playtest-project-and-contract
+
+type project-id /[a-z][a-z0-9-]*/
+type semver /[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?/
+type mod-ref /[a-z0-9][a-z0-9._-]*@[0-9a-f]{64}/
+type mod-refs /[a-z0-9][a-z0-9._-]*@[0-9a-f]{64}(?:,[a-z0-9][a-z0-9._-]*@[0-9a-f]{64})*/
+type relative-path /[^\s,]+/
+enum game b1.7.3 1.2.5
+enum loader vanilla modloader modloadermp stationapi ornithe forge
+# Open question in the spec: claim=cross-era-projection for 1.2.5 mods run through the Lazuli bridge.
+enum claim native-era loader-neutral behavior-neutral
+
+key schema token required
+# Lowercase token; also the variant suffix.
+key id project-id required
+key version semver required
+key game game required
+key loader loader required
+# Built by the project; hashed at run time.
+key mod.archive relative-path required
+# First-party key=value pins, the config.pins format.
+key mod.config.pins relative-path optional
+# Third-party dependencies by hash only, supplied locally by the user.
+key requires.mods mod-refs optional
+key scenarios relative-path required
+key contracts relative-path required
+key claim claim required
