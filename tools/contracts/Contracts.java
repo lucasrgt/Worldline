@@ -54,6 +54,7 @@ public final class Contracts {
                     .filter(path -> !path.getFileName().toString().equals("Contracts.java"))
                     .sorted().forEach(path -> arguments.add(path.toString()));
         }
+        arguments.add(root.resolve("tools/harness/HexDigest.java").toString());
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null || compiler.run(null, null, null, arguments.toArray(String[]::new)) != 0)
             throw new IllegalStateException("tools/contracts does not compile");
