@@ -12,6 +12,7 @@ import java.util.Arrays;
  * via {@link WireRewriter} so official client and server JVMs execute deterministically.
  */
 public final class WireLauncher extends URLClassLoader {
+  static final String SITE = "worldline.wire.closeSite";
   private WireLauncher(URL[] urls) {
     super(urls, ClassLoader.getPlatformClassLoader());
   }
@@ -46,8 +47,10 @@ public final class WireLauncher extends URLClassLoader {
       byte[] code = skipRewrite(name)
           ? bytes.toByteArray()
           : WireRewriter.rewrite(bytes.toByteArray());
-      if (name.equals("pf") && findResource("WireCloseClock.class") != null)
+      if (name.equals("pf") && findResource("WireCloseClock.class") != null) {
         code = WireCloseTimerSite.rewrite(code);
+        System.setProperty(SITE, "true"); // WireCloseClock enforces the close only where this site exists
+      }
       return defineClass(name, code, 0, code.length);
     } catch (IOException error) {
       throw new ClassNotFoundException(name, error);
