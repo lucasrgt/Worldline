@@ -266,7 +266,8 @@ public final class ServerLockstep {
     if (variant != null)
       policy.addAll(variant.prepare(world));
     if (variant != null && variant.launch.equals("knot")) {
-      List<String> options = ServerLockstepAgent.options(classes, classes.resolve(twin), List.of(), policy, world);
+      Path twinDir = ServerLockstepKnot.preparedTwin(variant);
+      List<String> options = ServerLockstepAgent.options(classes, twinDir, List.of(), policy, world);
       List<String> knot = ServerLockstepKnot.command(classes, variant, official, options, agent, script,
           trace, world);
       return ServerLockstepProcesses.start(knot, world, trace, mode);
