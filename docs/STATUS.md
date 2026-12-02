@@ -121,9 +121,11 @@ ordering instead.
 Findings of the contracts drift check whose fix changes hashed evidence. They wait for the
 restructure sync point, where the affected entries are resealed together.
 
-- Generated `bad` clicks are sent as normal clicks: `GeneratedItems.clicks` writes
-  `click P slot button shift 0 bad`, but `LockstepPlayerInputs` reads the flag only from the sixth
-  token (`op[5]`), which is the `0`. Fixing either side changes the generated scripts' traces.
+- Bad clicks are sent as normal clicks: `GeneratedItems.clicks` and two hand-written scripts
+  (`players-actions`, `mp-blocks-containers-world`) write `click P slot button shift 0 bad`, but
+  `LockstepPlayerInputs` reads the flag from the sixth token (`op[5]`), which is the stray `0`.
+  15 lines in 10 scripts (b1.7.3, 1.2.5 and two Forge mod variants). The fix drops the `0` in the
+  generator, the scripts and the contract's `stray` field, and reseals those entries.
 - PIN text inside the hashed PIN files: the b1.7.3 and 1.2.5 `worldgen` PINs cite
   `docs/TERRAIN_ORACLE.md`, which no longer exists (now `docs/reference/worldgen.md`), and the
   b1.7.3 `protocol` PIN still says `jdk=temurin-21.0.12+8` while the other PINs say
