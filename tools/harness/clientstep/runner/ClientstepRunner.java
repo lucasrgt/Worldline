@@ -18,6 +18,7 @@ import java.util.stream.Stream;
 public final class ClientstepRunner {
   private final ClientstepWorkspace w;
   private final java.util.Map<String, String> checked = new java.util.TreeMap<>(); // the receipt's cases
+  private final List<String> customDiffs = new ArrayList<>();
 
   private ClientstepRunner(ClientstepGame game) {
     w = new ClientstepWorkspace(game);
@@ -53,6 +54,9 @@ public final class ClientstepRunner {
     VerifyMode.require(selector.matches("(connect-|window-)?verify(:.+)?") && !w.coverage, selector);
     require(Files.isDirectory(w.root.resolve(ClientstepWorkspace.HOME)), "run from the Worldline repository root");
     Files.createDirectories(w.out);
+    w.resolveTwin();
+    if (w.twin.isCustom() && selector.contains("freeze"))
+      throw new IllegalStateException("freeze requires default JDK 21");
     inputs();
     Path classes = new ClientstepBuild(w).build();
     if (selector.startsWith("window")) {
@@ -114,7 +118,10 @@ public final class ClientstepRunner {
       System.out.println("client lockstep (" + w.game.id + "): 4 processes (2 mapped, 2 official), twins MATCH,"
           + " trace sha256 " + sha);
     }
-    if (List.of("verify", "freeze", "connect-verify", "connect-freeze").contains(selector))
+    if (!customDiffs.isEmpty())
+      throw new IllegalStateException("client lockstep (" + w.game.id + ") jdk" + w.twin.major()
+          + ": " + customDiffs.size() + " script(s) diverged from JDK 21 frozen hashes: " + customDiffs);
+    if (!w.twin.isCustom() && List.of("verify", "freeze", "connect-verify", "connect-freeze").contains(selector))
       VerifyReceipt.write(w.root, (w.game.is125() ? "1.2.5/" : "") + "vanilla/client-simulation", selector,
           "4/4 MATCH", checked);
     if (w.coverage)
@@ -164,7 +171,16 @@ public final class ClientstepRunner {
     }
     require(Files.isRegularFile(frozen), "frozen hash is missing: " + w.root.relativize(frozen));
     String expected = Files.readString(frozen, StandardCharsets.UTF_8).trim();
-    require(expected.equals(sha), name + " diverged from its frozen sha256 " + expected + ": " + sha);
+    if (!expected.equals(sha)) {
+      if (w.twin.isCustom()) {
+        System.out.println("  [DIFF jdk" + w.twin.major() + "] " + name + ": 4 processes, twins MATCH, jdk"
+            + w.twin.major() + " sha256 " + sha + ", frozen jdk21 " + expected + " ("
+            + Files.readAllLines(produced).size() + " lines)");
+        customDiffs.add(name);
+        return;
+      }
+      require(false, name + " diverged from its frozen sha256 " + expected + ": " + sha);
+    }
     require(!publish || Files.isRegularFile(trace) && Files.mismatch(trace, produced) == -1,
         "published " + w.root.relativize(trace) + " differs from the run");
     require(!net || Files.isRegularFile(packets) && Files.readString(packets, StandardCharsets.UTF_8)

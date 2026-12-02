@@ -111,6 +111,9 @@ public final class RenderRunner {
 
   private void runFourWay(List<Path> scenes, boolean freeze) throws Exception {
     RenderBuilder.BuildOutput build = new RenderBuilder(root, workDir).build();
+    if (freeze && build.twin().isCustom()) {
+      throw new IllegalStateException("freeze requires default JDK 21");
+    }
     Path runsDir = workDir.resolve("runs");
     Path off1 = runsDir.resolve("official-1");
     Path off2 = runsDir.resolve("official-2");
@@ -129,6 +132,7 @@ public final class RenderRunner {
     }
     String headerPrinted = null;
     int totalFrames = 0;
+    List<String> customDiffs = new ArrayList<>();
     for (Path scene : scenes) {
       String name = sceneName(scene);
       String eOff1 = readEvidence(off1, name);
@@ -155,9 +159,26 @@ public final class RenderRunner {
           throw new IllegalStateException("missing frozen evidence: " + frozen);
         }
         String expected = Files.readString(frozen, StandardCharsets.UTF_8);
-        requireEqual(name, "frozen", expected, "live-4x", eOff1);
-        System.out.println(formatRow("PASS   ", name, eOff1));
+        if (expected.equals(eOff1)) {
+          System.out.println(formatRow("PASS   ", name, eOff1));
+        } else if (build.twin().isCustom()) {
+          String kind = expected.equals(TwinJava.normalizeJdkHeader(eOff1))
+              ? "HEADER_ONLY" : "PAYLOAD_DIFF";
+          String key = isSequenceEvidence(eOff1) ? "sequence_sha256 " : "rgba_sha256 ";
+          String evSha = HexDigest.sha256Hex(eOff1.getBytes(StandardCharsets.UTF_8));
+          String expSha = HexDigest.sha256Hex(expected.getBytes(StandardCharsets.UTF_8));
+          System.out.println("DIFF   " + name + "  4/4 MATCH  [" + kind + "]  "
+              + key.trim() + "=" + field(eOff1, key) + " frozen=" + field(expected, key)
+              + "  ev_sha=" + evSha + " frozen_ev=" + expSha);
+          customDiffs.add(name + ":" + kind);
+        } else {
+          requireEqual(name, "frozen", expected, "live-4x", eOff1);
+        }
       }
+    }
+    if (!customDiffs.isEmpty()) {
+      throw new IllegalStateException("render oracle jdk" + build.twin().major() + ": "
+          + customDiffs.size() + " of " + scenes.size() + " scene(s) differ from JDK 21 frozen evidence");
     }
     System.out.println((freeze ? "FROZE " : "VERIFIED ") + scenes.size()
         + " scene(s), " + totalFrames + " frame(s): " + (VerifyMode.fast()

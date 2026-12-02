@@ -30,6 +30,7 @@ final class ClientstepWindowTwins {
   private final Path classes;
   final Path out;
   final ClientstepWindowResources resources;
+  private final Path[] preWindow;
 
   ClientstepWindowTwins(ClientstepWorkspace workspace, Path classes) throws Exception {
     w = workspace;
@@ -37,6 +38,9 @@ final class ClientstepWindowTwins {
     out = w.out.resolve("window");
     Files.createDirectories(out);
     resources = new ClientstepWindowResources(w, out);
+    preWindow = w.twin.isModular() ? null
+        : w.preRewritten(classes, "window", List.of("-Dclientstep.window=1"),
+            List.of("-Dclientstep.window=1"));
   }
 
   /** Runs the four processes and returns the agreed trace hash; NAME.trace and NAME.audio stay. */
@@ -76,8 +80,11 @@ final class ClientstepWindowTwins {
           String output = Files.readString(log, StandardCharsets.UTF_8);
           ClientstepWorkspace.require(output.contains("CLIENTSTEP_WINDOW=display:" + displays.get(index).display
               + ",created:true"), "no private-display proof in " + log);
-          String source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
-              : "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class";
+          String source = w.twin.isModular()
+              ? (twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
+                  : "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class")
+              : (twin.equals("mapped") ? "/pre-window-mapped/net/minecraft/client/Minecraft.class"
+                  : "/pre-window-official.jar!/net/minecraft/client/Minecraft.class");
           ClientstepWorkspace.require(output.replace('\\', '/').contains(source),
               "wrong Minecraft class source in " + log);
           Path wav = directories.get(directories.size() - pair.size() + index).resolve("mixed.wav");
@@ -110,31 +117,44 @@ final class ClientstepWindowTwins {
     return sha;
   }
 
-  Process launch(ClientstepWindowDisplay display, String twin, Path script, Path trace, Path directory,
+  Process launch(ClientstepWindowDisplay display, String side, Path script, Path trace, Path directory,
       String mode) throws IOException {
     String sep = File.pathSeparator;
-    boolean mapped = twin.equals("mapped");
+    boolean mapped = side.equals("mapped");
     StringBuilder game = new StringBuilder(classes.resolve(mapped ? "mapped" : "official").toString());
     for (String library : LIBRARIES)
       game.append(sep).append(w.workspace.resolve("libraries/" + library));
-    game.append(sep).append(mapped ? w.workspace.resolve("minecraft/bin") + sep + classes.resolve("resources")
-        : w.workspace.resolve("jars/minecraft.jar").toString());
+    if (w.twin.isModular()) {
+      game.append(sep).append(mapped ? w.workspace.resolve("minecraft/bin") + sep + classes.resolve("resources")
+          : w.workspace.resolve("jars/minecraft.jar").toString());
+    } else {
+      game.append(sep).append(mapped ? preWindow[0] + sep + classes.resolve("resources")
+          : preWindow[1].toString());
+    }
     Path natives = resources.natives(), alsoft = resources.alsoft(directory);
     resources.install(directory.resolve(".minecraft/resources"));
-    String asm = ClientstepWorkspace.ASM;
-    List<String> command = new ArrayList<>(List.of(ClientstepWorkspace.java("java"), "--add-exports",
-        asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-opens",
-        "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Xmx1g",
-        "-Dclientstep.window=1",
+    String mainClass = mapped ? "net.minecraft.src.ClientstepWindowMain" : "ClientstepWindowMain";
+    List<String> command = new ArrayList<>(List.of(w.twin.executable()));
+    if (w.twin.isModular()) {
+      String asm = ClientstepWorkspace.ASM;
+      command.addAll(List.of("--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED",
+          "--add-opens", "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+    }
+    command.addAll(List.of("-Xmx1g", "-Dclientstep.window=1",
         "-Dclientstep.window.pace=" + ("0".equals(System.getenv("CLIENTSTEP_WINDOW_PACE")) ? 0 : 1),
         "-Djava.awt.headless=false", "-Duser.home=" + directory,
         "-Djava.library.path=" + natives, "-Dorg.lwjgl.librarypath=" + natives,
         // the resource thread's S3 index request fails at once, as offline, and it installs the local files
         "-Dhttp.proxyHost=127.0.0.1", "-Dhttp.proxyPort=9", "-Dhttp.nonProxyHosts=",
-        "-Djinput.useDefaultPlugin=false", "-Dnet.java.games.input.useDefaultPlugin=false",
-        "-cp", classes.resolve("launcher").toString(), "ClientstepLauncher", mapped ? "net/minecraft/src/" : "-",
-        game.toString(), mapped ? "net.minecraft.src.ClientstepWindowMain" : "ClientstepWindowMain",
-        script.toString(), trace.toString(), directory.toString()));
+        "-Djinput.useDefaultPlugin=false", "-Dnet.java.games.input.useDefaultPlugin=false"));
+    if (w.twin.isModular()) {
+      command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "ClientstepLauncher",
+          mapped ? "net/minecraft/src/" : "-", game.toString(), mainClass,
+          script.toString(), trace.toString(), directory.toString()));
+    } else {
+      command.addAll(List.of("-cp", game.toString(), mainClass,
+          script.toString(), trace.toString(), directory.toString()));
+    }
     if (mode != null)
       command.add(mode);
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(directory.toFile())

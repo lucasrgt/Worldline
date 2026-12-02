@@ -47,7 +47,7 @@ final class ClientstepBuild {
       driver.sort(null);
     }
     javac(classes.resolve("mapped"), w.workspace.resolve("minecraft/bin") + File.pathSeparator
-        + classes.resolve("headless"), driver, List.of("--release", "21"));
+        + classes.resolve("headless"), driver, List.of("--release", "8"));
     w.run(List.of(ClientstepWorkspace.java("java"), "-Xmx1g", "--add-exports", asm + "=ALL-UNNAMED",
         "--add-exports", asm + ".commons=ALL-UNNAMED", "-cp", classes.resolve("launcher").toString(),
         "ClientstepRemap", w.workspace.resolve("conf/mappings.tiny").toString(),
@@ -87,7 +87,7 @@ final class ClientstepBuild {
     String sep = File.pathSeparator, asm = ClientstepWorkspace.ASM;
     List<Path> sync = sources(wire.resolve("sync"));
     sync.add(w.root.resolve("tools/harness/BoundedSleep.java"));
-    javac(classes.resolve("wire-sync"), null, sync, List.of("--release", "21"));
+    javac(classes.resolve("wire-sync"), null, sync, List.of("--release", "8"));
     javac(classes.resolve("wire-launcher"), classes.resolve("wire-sync").toString(),
         sources(wire.resolve("launcher")),
         List.of("--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED"));
@@ -95,13 +95,13 @@ final class ClientstepBuild {
     List<Path> headless = sources(stubs.resolve("input"));
     headless.addAll(sources(stubs.resolve("opengl")));
     headless.addAll(sources(wire.resolve("headless")));
-    javac(classes.resolve("wire-headless"), null, headless, List.of("--release", "21"));
+    javac(classes.resolve("wire-headless"), null, headless, List.of("--release", "8"));
     javac(classes.resolve("wire-client"), classes.resolve("wire-sync") + sep + classes.resolve("wire-headless") + sep
-        + w.workspace.resolve("jars/minecraft.jar"), sources(wire.resolve("client")), List.of("--release", "21"));
+        + w.workspace.resolve("jars/minecraft.jar"), sources(wire.resolve("client")), List.of("--release", "8"));
     List<Path> server = sources(wire.resolve("server"));
     server.addAll(sources(home.resolve("server")));
     javac(classes.resolve("server"), classes.resolve("wire-sync") + sep + w.serverJar(), server,
-        List.of("--release", "21"));
+        List.of("--release", "8"));
   }
 
   private void javac(Path output, String classpath, List<Path> sources, List<String> options) throws Exception {

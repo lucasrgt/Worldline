@@ -22,6 +22,7 @@ final class ClientstepWindowRunner {
   static final String EVIDENCE = ClientstepWorkspace.EVIDENCE + "/window";
   private final ClientstepWorkspace w;
   private final Path classes;
+  private final List<String> customDiffs = new ArrayList<>();
 
   ClientstepWindowRunner(ClientstepWorkspace workspace, Path classes) {
     w = workspace;
@@ -47,7 +48,11 @@ final class ClientstepWindowRunner {
       java.util.Map<String, String> checked = new java.util.TreeMap<>();
       for (String name : names(evidence))
         checked.put(name, evidence(twins, evidence, name, selector.endsWith("freeze")));
-      VerifyReceipt.write(w.root, "vanilla/client-simulation", selector, "4/4 MATCH", checked);
+      if (!customDiffs.isEmpty())
+        throw new IllegalStateException("window lockstep jdk" + w.twin.major() + ": "
+            + customDiffs.size() + " script(s) diverged from JDK 21 frozen hashes: " + customDiffs);
+      if (!w.twin.isCustom())
+        VerifyReceipt.write(w.root, "vanilla/client-simulation", selector, "4/4 MATCH", checked);
     } else if (selector.startsWith("window-verify:") || selector.startsWith("window-freeze:")) {
       resources(twins, evidence, selector.startsWith("window-freeze:"));
       evidence(twins, evidence, selector.substring(14), selector.startsWith("window-freeze:"));
@@ -132,8 +137,16 @@ final class ClientstepWindowRunner {
     }
     ClientstepWorkspace.require(Files.isRegularFile(frozen), "frozen hash is missing: " + w.root.relativize(frozen));
     String expected = Files.readString(frozen, StandardCharsets.UTF_8).trim();
-    ClientstepWorkspace.require(expected.equals(sha), name + " diverged from its frozen sha256 " + expected + ": "
-        + sha);
+    if (!expected.equals(sha)) {
+      if (w.twin.isCustom()) {
+        System.out.println("  [DIFF jdk" + w.twin.major() + "] window " + name
+            + ": 4 processes, twins MATCH, jdk" + w.twin.major() + " sha256 " + sha
+            + ", frozen jdk21 " + expected);
+        customDiffs.add(name);
+        return sha;
+      }
+      ClientstepWorkspace.require(false, name + " diverged from its frozen sha256 " + expected + ": " + sha);
+    }
     System.out.println("  window " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH")
         + ", frozen sha256 " + sha);
     return sha;

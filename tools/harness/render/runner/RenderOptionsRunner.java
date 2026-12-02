@@ -47,6 +47,9 @@ final class RenderOptionsRunner {
 
   static void run(Path root, Path workDir, Path evidenceDir, boolean freeze) throws Exception {
     RenderBuilder.BuildOutput build = new RenderBuilder(root, workDir).build();
+    if (freeze && build.twin().isCustom()) {
+      throw new IllegalStateException("options-freeze requires default JDK 21");
+    }
     Path optWork = workDir.resolve("options-roundtrip");
     RenderBuilder.cleanDir(optWork);
     Path offRun = optWork.resolve("official-game");

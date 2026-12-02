@@ -20,6 +20,7 @@ final class RenderBuilder {
       Path nativeLib,
       Path bridgeDir,
       Path launcherDir,
+      Path rewriterDir,
       Path glDir,
       Path mappedDir,
       Path officialDir,
@@ -27,7 +28,8 @@ final class RenderBuilder {
       Path mappedBin,
       Path officialJar,
       String officialJarSha,
-      List<Path> soundJars) {}
+      List<Path> soundJars,
+      TwinJava twin) {}
 
   private final Path root;
   private final Path renderDir;
@@ -48,6 +50,7 @@ final class RenderBuilder {
     Path classes = outDir.resolve("classes");
     Path bridge = classes.resolve("bridge");
     Path launcher = classes.resolve("launcher");
+    Path rewriter = classes.resolve("rewriter");
     Path gl = classes.resolve("gl");
     Path mapped = classes.resolve("mapped");
     Path official = classes.resolve("official");
@@ -60,17 +63,29 @@ final class RenderBuilder {
     inputs.addAll(soundJars);
     Path nativeLib = outDir.resolve("native/libworldline_render_gl.so");
     CompileStamp stamp = new CompileStamp(classes.resolve("twins"), inputs);
-    boolean fresh = stamp.current() && Files.isRegularFile(nativeLib);
+    boolean fresh = stamp.current() && Files.isRegularFile(nativeLib)
+        && Files.isDirectory(rewriter);
     if (!fresh) {
       stamp.invalidate();
       buildNativeShim(nativeLib);
       cleanDir(bridge);
       cleanDir(launcher);
+      cleanDir(rewriter);
       cleanDir(gl);
       cleanDir(mapped);
       cleanDir(official);
       javac(bridge, null, javaSources(renderDir.resolve("bridge")), false);
-      javac(launcher, bridge.toString(), javaSources(renderDir.resolve("launcher")), true);
+      List<Path> launcherSrc = new ArrayList<>();
+      List<Path> rewriterSrc = new ArrayList<>();
+      for (Path p : javaSources(renderDir.resolve("launcher"))) {
+        if ("RenderRewriter.java".equals(p.getFileName().toString())) {
+          rewriterSrc.add(p);
+        } else {
+          launcherSrc.add(p);
+        }
+      }
+      javac(launcher, bridge.toString(), launcherSrc, false);
+      javac(rewriter, null, rewriterSrc, true);
       javac(gl, bridge.toString(), javaSources(renderDir.resolve("gl")), false);
       List<Path> common = javaSources(renderDir.resolve("common"));
       common.add(root.resolve("tools/harness/HexDigest.java"));
@@ -89,8 +104,18 @@ final class RenderBuilder {
     }
     if (!fresh)
       stamp.write();
-    return new BuildOutput(nativeLib, bridge, launcher, gl, mapped, official, resources,
-        mappedBin, jarInfo.jar(), jarInfo.sha256(), soundJars);
+    TwinJava twin = TwinJava.resolve();
+    Path runMappedBin = mappedBin;
+    Path runOfficialJar = jarInfo.jar();
+    if (!twin.isModular()) {
+      Path mappedR8 = TwinJava.compileMappedRelease8(root, "b1.7.3", classes.resolve("mapped-r8"), true);
+      runMappedBin = TwinJava.runPreRewrite(root, rewriter, List.of(), "RenderRewriter", "client",
+          mappedR8, classes.resolve("prerewritten-mapped"));
+      runOfficialJar = TwinJava.runPreRewrite(root, rewriter, List.of(), "RenderRewriter", "client",
+          jarInfo.jar(), classes.resolve("prerewritten-official.jar"));
+    }
+    return new BuildOutput(nativeLib, bridge, launcher, rewriter, gl, mapped, official, resources,
+        runMappedBin, runOfficialJar, jarInfo.sha256(), soundJars, twin);
   }
 
   private void buildNativeShim(Path target) throws Exception {
@@ -110,13 +135,13 @@ final class RenderBuilder {
     Files.createDirectories(output);
     List<String> cmd = new ArrayList<>(List.of(
         RenderProcess.javaTool("javac"), "-encoding", "UTF-8",
-        "-Xlint:all", "-Werror", "-d", output.toString()));
+        "-Xlint:all,-options", "-Werror", "-d", output.toString()));
     if (internalAsm) {
       cmd.addAll(List.of(
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED"));
     } else {
-      cmd.addAll(List.of("--release", "21"));
+      cmd.addAll(List.of("--release", "8"));
     }
     if (classpath != null && !classpath.isEmpty()) {
       cmd.addAll(List.of("-cp", classpath));

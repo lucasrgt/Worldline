@@ -22,11 +22,31 @@ final class ClientstepWorkspace {
   final Path out;
   final Path workspace;
   final boolean coverage = "1".equals(System.getenv("CLIENTSTEP_COVERAGE"));
+  TwinJava twin;
 
   ClientstepWorkspace(ClientstepGame game) {
     this.game = game;
     this.out = game.out(root);
     this.workspace = game.workspace(root);
+  }
+
+  void resolveTwin() throws Exception {
+    twin = TwinJava.resolve();
+  }
+
+  Path[] preRewritten(Path classes, String mode, List<String> propsMapped,
+      List<String> propsOfficial) throws Exception {
+    List<Path> extraCp = game.is125() ? List.of(classes.resolve("resources")) : List.of();
+    Path mappedR8 = TwinJava.compileMappedRelease8(root, game.id, classes.resolve("mapped-r8"),
+        true, extraCp);
+    String is125 = Boolean.toString(game.is125());
+    Path preMapped = TwinJava.runPreRewrite(root, classes.resolve("launcher"), propsMapped,
+        "ClientstepRewriter", "clientstep", mappedR8, classes.resolve("pre-" + mode + "-mapped"),
+        "net/minecraft/src/", is125);
+    Path preOfficial = TwinJava.runPreRewrite(root, classes.resolve("launcher"), propsOfficial,
+        "ClientstepRewriter", "clientstep", officialJar(),
+        classes.resolve("pre-" + mode + "-official.jar"), "", is125);
+    return new Path[] {preMapped, preOfficial};
   }
 
   Path officialJar() throws Exception {

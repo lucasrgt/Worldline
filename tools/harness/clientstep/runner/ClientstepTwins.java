@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -19,10 +18,27 @@ final class ClientstepTwins {
   private final ClientstepWorkspace w;
   private final Path classes;
   private Path official; // the untouched client JAR, SHA-256-checked once per agree
+  private Path[] preHeadless;
+  private Path[] preConnect;
 
   ClientstepTwins(ClientstepWorkspace workspace, Path classes) {
     w = workspace;
     this.classes = classes;
+  }
+
+  private Path[] ensurePre(boolean connect, ClientstepConnectRun server) throws Exception {
+    if (connect) {
+      if (preConnect == null) {
+        preConnect = w.preRewritten(classes, "connect",
+            List.of("-Dclientstep.connect=" + server.names("mapped")),
+            List.of("-Dclientstep.connect=" + server.names("official")));
+      }
+      return preConnect;
+    }
+    if (preHeadless == null) {
+      preHeadless = w.preRewritten(classes, "headless", List.of(), List.of());
+    }
+    return preHeadless;
   }
 
   /**
@@ -36,6 +52,8 @@ final class ClientstepTwins {
     official = w.officialJar();
     boolean connect = ClientstepConnectRun.connect(script);
     ClientstepConnectRun server = new ClientstepConnectRun(w, classes);
+    if (!w.twin.isModular())
+      ensurePre(connect, server);
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
     for (String twin : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<>();
@@ -65,8 +83,16 @@ final class ClientstepTwins {
         ClientstepWorkspace.require(process.exitValue() == 0, "client twin failed: " + tail(log));
         String output = Files.readString(log, StandardCharsets.UTF_8);
         ClientstepWorkspace.require(output.contains(HEADLESS), "headless proof is absent from " + log);
-        String source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
-            : w.game.officialSourceMarker;
+        String source;
+        if (w.twin.isModular()) {
+          source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
+              : w.game.officialSourceMarker;
+        } else {
+          String tag = connect ? "connect" : "headless";
+          source = twin.equals("mapped")
+              ? "/pre-" + tag + "-mapped/net/minecraft/client/Minecraft.class"
+              : "/pre-" + tag + "-official.jar!/net/minecraft/client/Minecraft.class";
+        }
         ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
             && output.replace('\\', '/').contains(source), "wrong Minecraft class source in " + log);
       }
@@ -91,44 +117,58 @@ final class ClientstepTwins {
    * environment, and a class path that holds no LWJGL, JInput or audio library, only the
    * driver, the Worldline LWJGL stand-ins and the client classes.
    */
-  Process launch(String twin, Path script, Path trace, Path directory, String agent,
+  Process launch(String side, Path script, Path trace, Path directory, String agent,
       List<String> properties, List<String> arguments) throws IOException {
     String sep = File.pathSeparator;
-    boolean mapped = twin.equals("mapped");
-    String game = mapped
-        ? classes.resolve("mapped") + sep + classes.resolve("headless") + sep
-            + w.workspace.resolve("minecraft/bin") + sep + classes.resolve("resources")
-        : classes.resolve("official") + sep + classes.resolve("headless") + sep
-            + official;
-    if (!arguments.isEmpty()) // connect mode: the wire barrier classes beside the driver
-      game += sep + classes.resolve("wire-sync");
-    String asm = ClientstepWorkspace.ASM;
-    List<String> command = new ArrayList<>(List.of(ClientstepWorkspace.java("java"), "--add-exports",
-        asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-opens",
-        "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED",
-        "-Djava.awt.headless=true", "-Dclientstep.game=" + w.game.id, "-Duser.home=" + directory, "-Xmx1g"));
-    command.addAll(w.game.jvmOptions());
-    if (agent != null) {
-      Path dump = w.out.resolve("coverage/classes");
-      Files.createDirectories(dump);
-      command.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + w.out.resolve("coverage/" + agent + ".exec")
-          + ",append=false,inclnolocationclasses=true,includes=*"
-          + ",excludes=Clientstep*:org.lwjgl.*:Wire*:NetworkWriterSchedule*:BoundedSleep"
-          + ",exclclassloader=WireLauncher"); // the peer's loader: its client is the wire's, not this one
-      command.add("-Dclientstep.dump=" + dump);
+    boolean mapped = side.equals("mapped");
+    boolean connect = !arguments.isEmpty();
+    String mainClass = mapped ? "net.minecraft.src.ClientstepMain" : "ClientstepMain";
+    List<String> command;
+    if (w.twin.isModular()) {
+      String game = mapped
+          ? classes.resolve("mapped") + sep + classes.resolve("headless") + sep
+              + w.workspace.resolve("minecraft/bin") + sep + classes.resolve("resources")
+          : classes.resolve("official") + sep + classes.resolve("headless") + sep + official;
+      if (connect) // connect mode: the wire barrier classes beside the driver
+        game += sep + classes.resolve("wire-sync");
+      String asm = ClientstepWorkspace.ASM;
+      command = new ArrayList<>(List.of(w.twin.executable(), "--add-exports",
+          asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED", "--add-opens",
+          "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+          "-Djava.awt.headless=true", "-Dclientstep.game=" + w.game.id, "-Duser.home=" + directory, "-Xmx1g"));
+      command.addAll(w.game.jvmOptions());
+      if (agent != null) {
+        Path dump = w.out.resolve("coverage/classes");
+        Files.createDirectories(dump);
+        command.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + w.out.resolve("coverage/" + agent + ".exec")
+            + ",append=false,inclnolocationclasses=true,includes=*"
+            + ",excludes=Clientstep*:org.lwjgl.*:Wire*:NetworkWriterSchedule*:BoundedSleep"
+            + ",exclclassloader=WireLauncher"); // the peer's loader: its client is the wire's, not this one
+        command.add("-Dclientstep.dump=" + dump);
+      }
+      command.addAll(properties);
+      command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "ClientstepLauncher",
+          mapped ? "net/minecraft/src/" : "-", game, mainClass,
+          script.toString(), trace.toString(), directory.toString()));
+    } else {
+      Path[] pre = connect ? preConnect : preHeadless;
+      String game = mapped
+          ? classes.resolve("mapped") + sep + classes.resolve("headless") + sep
+              + pre[0] + sep + classes.resolve("resources")
+          : classes.resolve("official") + sep + classes.resolve("headless") + sep + pre[1];
+      if (connect)
+        game += sep + classes.resolve("wire-sync");
+      command = new ArrayList<>(List.of(w.twin.executable(), "-Djava.awt.headless=true",
+          "-Dclientstep.game=" + w.game.id, "-Duser.home=" + directory, "-Xmx1g"));
+      command.addAll(w.game.jvmOptions());
+      command.addAll(properties);
+      command.addAll(List.of("-cp", game, mainClass,
+          script.toString(), trace.toString(), directory.toString()));
     }
-    command.addAll(properties);
-    command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "ClientstepLauncher",
-        mapped ? "net/minecraft/src/" : "-", game,
-        mapped ? "net.minecraft.src.ClientstepMain" : "ClientstepMain", script.toString(),
-        trace.toString(), directory.toString()));
     command.addAll(arguments);
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(directory.toFile())
         .redirectErrorStream(true).redirectOutput(log(trace).toFile());
-    Map<String, String> environment = builder.environment();
-    environment.remove("DISPLAY");
-    environment.remove("WAYLAND_DISPLAY");
-    environment.remove("XAUTHORITY");
+    TwinJava.stripDisplay(builder);
     return GameSlots.start(builder, "client " + trace.getFileName());
   }
 
