@@ -29,7 +29,7 @@ final class ServerLockstepBuild {
     Path official = game.officialJar(root);
     CompileStamp stamp = new CompileStamp(classes, game.buildInputs(root));
     if (stamp.current() && Files.isRegularFile(classes.resolve("lockstep-agent.jar")))
-      return classes; // generated twins (classes/intermediary) are rebuilt by every process that needs them
+      return classes; // generated twins (classes/intermediary-<key>) are published once by ServerLockstepKnot
     stamp.invalidate();
     if (Files.exists(classes))
       SafeTreeDelete.delete(classes);

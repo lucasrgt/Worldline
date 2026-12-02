@@ -3,14 +3,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
-import java.util.HexFormat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Stream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -104,26 +101,18 @@ final class ServerLockstepKnot {
     return command;
   }
 
-  /** classes/intermediary-<key>, where the key hashes the mappings, the official JAR, the remapper and classes/official. */
+  /**
+   * classes/intermediary-<key>. The key hashes the mappings, the official JAR, the remapper and the
+   * compile stamp that records what classes/official was built from (a rebuild deletes classes/ whole).
+   */
   private static Path twinDir(Path root, Path classes, ServerLockstepVariant variant, Path official)
       throws IOException {
-    MessageDigest digest;
-    try {
-      digest = MessageDigest.getInstance("SHA-256");
-    } catch (java.security.NoSuchAlgorithmException e) {
-      throw new IllegalStateException(e);
-    }
+    MessageDigest digest = HexDigest.sha256();
     for (Path file : List.of(variant.mappings(), official,
-        root.resolve("tools/harness/lockstep/remap/LockstepRemap.java")))
+        root.resolve("tools/harness/lockstep/remap/LockstepRemap.java"),
+        classes.resolveSibling(classes.getFileName() + ".stamp")))
       digestFile(digest, file);
-    Path compiled = classes.resolve("official");
-    try (Stream<Path> files = Files.walk(compiled)) {
-      for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
-        digest.update(compiled.relativize(file).toString().getBytes(StandardCharsets.UTF_8));
-        digestFile(digest, file);
-      }
-    }
-    return classes.resolve(TWIN + "-" + HexFormat.of().formatHex(digest.digest(), 0, 8));
+    return classes.resolve(TWIN + "-" + HexDigest.hex(digest.digest()).substring(0, 16));
   }
 
   private static void digestFile(MessageDigest digest, Path file) throws IOException {
