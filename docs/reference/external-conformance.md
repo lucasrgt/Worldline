@@ -71,7 +71,9 @@ and the Nether exit-creation runner to their original smoke classes. They use ea
 server arguments, signal and signature. The plans for M318, M323 and M347 reuse the validated composite crafting
 descriptors. Each emits its frozen signal directly alongside the signature. M24, M25 and M48
 also report the observed saved rotation, displacement or inventory item in the candidate process
-log after their original connection, save and state assertions pass. Runners without a candidate plan and official-only Protocol 29 rows are
+log after their original connection, save and state assertions pass. M49 through M54 observe the
+two-player item and block interactions, including the held item, dropped stack, persistence and
+chest window dimensions. Runners without a candidate plan and official-only Protocol 29 rows are
 listed as `UNSUPPORTED`. A registered case can also run by ID through `--external-conformance`.
 
 The program prints its unique output directory under `.worldline/external-conformance/`. It

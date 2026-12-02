@@ -44,6 +44,7 @@ public final class DroppedItemSpawnSmoke {
     RemoteHeldItem empty;
     RemoteDroppedItem dropped;
     ServerPlayerState player;
+    List<String> connected;
     try {
       server.boot();
       B173PlayerSeed.writeHolding(workspace, actorName, 4.5D, 60D, 4.5D, 1, 1, 0);
@@ -57,7 +58,8 @@ public final class DroppedItemSpawnSmoke {
           "held seed drifted");
       observer.connect();
       observer.synchronizePose();
-      requirePlayers(server.players(), actorName, observerName);
+      connected = server.players();
+      requirePlayers(connected, actorName, observerName);
       observer.awaitPeerHeldItem(new RemoteHeldItem(actorName, 1, 0));
       actor.dropHeldItem();
       dropped = observer.awaitDroppedItem(stone);
@@ -84,6 +86,12 @@ public final class DroppedItemSpawnSmoke {
     System.out.println(
         "WORLDLINE_M51_EMPTY=local=" + after.slot(36).empty() + ";peer=" + empty.empty());
     System.out.println("WORLDLINE_M51_PERSISTED=items=" + player.inventoryItems());
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null) {
+      RemoteItemStack stack = dropped.item();
+      System.out.println("WORLDLINE_M51_OBSERVED=clients=" + connected.size()
+          + ",initial=stone,action=drop-current,spawn=packet21,stack=" + stack.legacyId() + "x" + stack.count()
+          + ":" + stack.damage() + ",position=near-actor,velocity=bounded-nonzero,held=empty");
+    }
     System.out.println("WORLDLINE_M51_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M51_SIGNATURE=" + sha256(TRACE));
   }

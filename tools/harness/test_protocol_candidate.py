@@ -12,7 +12,9 @@ class CandidateSignalsTest(unittest.TestCase):
         _, rows = replay.catalog()
         for case in ("m324-furnace-rest-smelts", "m338-furnace-fuel-set", "m370-remaining-furnace-smelts",
                      "m318-gold-diamond-tool-crafts", "m323-iron-tool-crafts", "m347-gold-diamond-hoes",
-                     "m563-nether-exit-create-set", "m24-play-pose", "m25-player-movement", "m48-inventory-observation"):
+                     "m563-nether-exit-create-set", "m24-play-pose", "m25-player-movement", "m48-inventory-observation",
+                     "m49-held-item-peer", "m50-drop-held-item", "m51-dropped-item-spawn", "m52-item-collection",
+                     "m53-held-block-placement", "m54-chest-window"):
             self.assertTrue(replay.runnable(rows[case]))
         for case in ("m20-server-bootstrap", "m121-fixed-seed-region", "m501-sw-entity-item-grounding", "p29-server-list-ping"):
             self.assertFalse(replay.runnable(rows[case]))
