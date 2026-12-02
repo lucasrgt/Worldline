@@ -33,6 +33,7 @@ vanilla/protocol.evidence=evidence/b1.7.3/vanilla/protocol/suite.tsv
 | `<entry>.title` | One-line name |
 | `<entry>.pin` | Path of the entry's PIN; must equal `evidence/<game>/<variant>/<domain>/PIN` |
 | `<entry>.evidence` | Comma-separated evidence files the PIN binds |
+| `<entry>.evidence.legacy-prefix` | Optional `NEW\|OLD` pairs for files moved since the seal (see [Moving evidence without a reseal](#moving-evidence-without-a-reseal)) |
 | `<entry>.cases`, `<entry>.case.<name>` | Named cases and the path stem of their files |
 
 Case names are semantic. Until Lazuli reads the manifest, `server-simulation` maps its cases to
@@ -60,6 +61,43 @@ A PIN is a `.properties` file, `schema=2`.
 `EvidencePin verify` runs in the default gate. After a reviewed evidence change, rewrite the hash
 with `java -cp .worldline/gate/classes EvidencePin seal [game/]<variant>/<domain>` and commit the
 PIN with an `Evidence-Change:` trailer.
+
+## Moving evidence without a reseal
+
+`evidence.sha256` hashes each file's path as well as its bytes, so moving a file changes the hash
+even when its bytes stay the same. To move files without a reseal, add a legacy-prefix to the
+entry in the manifest:
+
+```properties
+vanilla/wire.evidence=evidence/b1.7.3/vanilla/wire/session.trace,evidence/b1.7.3/vanilla/wire/multi/session.trace,...
+vanilla/wire.evidence.legacy-prefix=evidence/b1.7.3/vanilla/wire/|tools/harness/wire/evidence/,evidence/b1.7.3/vanilla/wire/multi/|tools/harness/wire/evidence/b1.7.3-multi/
+```
+
+| Rule | Meaning |
+| --- | --- |
+| `<entry>.evidence.legacy-prefix` | Comma-separated `NEW\|OLD` pairs. It says the PIN was sealed while these files lived under `OLD` |
+| Hashing | `<entry>.evidence` lists the real, current paths. When a listed path starts with `NEW` (the longest matching `NEW` wins), EvidencePin and VerifyReceipt hash it as `OLD` plus the rest of the path |
+| Pairs | Both prefixes are relative directories that end in `/`, differ from each other, and contain no `..` or `//`. A `NEW` appears at most once |
+| Fails | A pair that matches no listed file (a stale mapping), a key for an entry the manifest does not list, a wrong `OLD` (the hash drifts), a moved file without a pair (the hash drifts), and two files hashed under the same path |
+| Removal | `EvidencePin seal` hashes the real paths and deletes the entry's key from the manifest. Reseals and new PINs never carry one |
+
+Only a PIN sealed before the move gets a legacy-prefix. The key stays until that entry's next
+reseal. That reseal is the only way to remove it, because deleting the key alone makes the hash
+drift. The PIN file itself does not change in the move.
+
+The gate self-test `EvidencePinLegacyTest` copies the real b1.7.3 worldgen and wire entries into
+a temp tree. It moves their files, then checks two things: that both hashes and a new receipt
+still match, and that each failure case above fails.
+
+`java -cp .worldline/gate/classes EvidenceMoveDryRun [OUT_DIR]` rehearses the restructure's moves
+on a temp copy of the tracked tree and runs `EvidencePin verify` on it. The real tree is never
+written. It writes three files:
+
+- `phase2-moves.tsv`: every old and new path, and the entries that hash each one;
+- `phase2-manifest.properties`: the rewritten manifest;
+- `phase2-immovable.tsv`: every repository path that a hashed file names in its own bytes. Those
+  bytes cannot change, so a named path such as `tools/harness/Gate.java` or
+  `docs/history/1.x/REMOVED.md` has to keep existing.
 
 ## Protocol suite
 
