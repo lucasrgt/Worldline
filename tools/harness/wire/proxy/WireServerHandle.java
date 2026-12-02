@@ -36,6 +36,12 @@ final class WireServerHandle implements AutoCloseable {
 
   static WireServerHandle startGame(Path runDir, Path classesDir, Path serverJar,
       Path fixtureWorld, String game, boolean multi, boolean lockstep, WireMappedArm arm) throws Exception {
+    return startGame(runDir, classesDir, serverJar, fixtureWorld, game, multi, lockstep, arm, 60);
+  }
+
+  static WireServerHandle startGame(Path runDir, Path classesDir, Path serverJar,
+      Path fixtureWorld, String game, boolean multi, boolean lockstep, WireMappedArm arm,
+      int startupSeconds) throws Exception {
     int port = findFreePort();
     int stepPort = lockstep ? findFreePort() : 0;
     WireServerHandle handle = new WireServerHandle(runDir, port, stepPort);
@@ -68,7 +74,7 @@ final class WireServerHandle implements AutoCloseable {
       cmd.add("--step-port");
       cmd.add(Integer.toString(stepPort));
     }
-    handle.launch(JvmThroughput.command(cmd));
+    handle.launch(JvmThroughput.command(cmd), startupSeconds);
     return handle;
   }
 
@@ -85,7 +91,7 @@ final class WireServerHandle implements AutoCloseable {
     handle.prepareDir(fixtureWorld, game, multi);
     List<String> cmd = new ArrayList<>(WireExternalCommand.server(serverSpec));
     if (stepped) cmd.addAll(List.of("--step-port", Integer.toString(stepPort)));
-    handle.launch(cmd);
+    handle.launch(cmd, 60);
     return handle;
   }
 
@@ -128,7 +134,7 @@ final class WireServerHandle implements AutoCloseable {
     Files.writeString(runDir.resolve("ops.txt"), ops, StandardCharsets.UTF_8);
   }
 
-  private void launch(List<String> cmd) throws Exception {
+  private void launch(List<String> cmd, int startupSeconds) throws Exception {
     ProcessBuilder pb = new ProcessBuilder(cmd)
         .directory(runDir.toFile())
         .redirectErrorStream(true);
@@ -140,7 +146,7 @@ final class WireServerHandle implements AutoCloseable {
     reader.setDaemon(true);
     reader.start();
     try {
-      awaitMarker("Done (", 60);
+      awaitMarker("Done (", startupSeconds);
     } catch (Exception startup) {
       process.destroyForcibly();
       if (!process.waitFor(5, TimeUnit.SECONDS))

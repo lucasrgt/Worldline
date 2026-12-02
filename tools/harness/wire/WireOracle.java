@@ -85,7 +85,8 @@ public final class WireOracle {
       pb.environment().put("WORLDLINE_VERIFY", "fast");
     }
     Process process = pb.start();
-    int exit = waitFor(process, 600);
+    // Each furnace leg bounds its own startup, client and save after acquiring host slots.
+    int exit = "furnace-stepped".equals(mode) ? process.waitFor() : waitFor(process, 600);
     if (exit != 0) {
       System.exit(exit);
     }

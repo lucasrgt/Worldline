@@ -15,7 +15,7 @@ final class WireFurnaceHandoff {
     Path run = Files.createTempDirectory(out, "furnace-handoff-");
     if (stepped) {
       WireFurnaceStepTest.run(run.resolve("official-lifecycle"), fixture, (dir, world) ->
-          WireServerHandle.startGame(dir, classes, jar, world, "b1.7.3", false, true, null));
+          WireServerHandle.startGame(dir, classes, jar, world, "b1.7.3", false, true, null, 180));
       if (candidate != null)
         WireFurnaceStepTest.run(run.resolve("lifecycle"), fixture, (dir, world) ->
             WireServerHandle.startExternal(dir, candidate, world, "b1.7.3", false, true));
@@ -65,7 +65,7 @@ final class WireFurnaceHandoff {
     Path serverDir = dir.resolve("server");
     var reservation = GameSlots.reserve(2, "furnace handoff " + name);
     try (WireServerHandle server = candidate == null
-        ? WireServerHandle.startGame(serverDir, classes, jar, input, "b1.7.3", false, true, null)
+        ? WireServerHandle.startGame(serverDir, classes, jar, input, "b1.7.3", false, true, null, stepped ? 180 : 60)
         : WireServerHandle.startExternal(serverDir, candidate, input, "b1.7.3", false, stepped);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port())) {
       recorder.start();
