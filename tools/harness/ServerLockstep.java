@@ -75,12 +75,12 @@ public final class ServerLockstep {
     mappedR8 = r8 == null ? null : r8[0];
     agentJar = r8 == null ? classes.resolve("lockstep-agent.jar") : r8[1];
     if (selector.startsWith("sensitivity-") && !game.is125()) {
-      Path script = game.evidence(root).resolve(SensitivityRun.caseName(selector) + ".script");
-      SensitivityRun.pair(game.mappedBin(root), (directory, options) -> {
-        Path trace = directory.resolve("observation"), world = Files.createDirectory(directory.resolve("world"));
-        Process child = launch(classes, "mapped", script, trace, world, options, List.of(), null, Map.of());
-        ServerLockstepProcesses.finish(List.of(child), List.of(trace), 0);
-      });
+      ServerLockstepSensitivity.run(this, root, game, classes, selector);
+      return;
+    }
+    if (!game.is125() && (selector.equals("verify-lighting") || selector.equals("freeze-lighting"))) {
+      System.out.print(evidence(classes, ServerLockstepSensitivity.lightScript(root), selector.startsWith("freeze")));
+      if (!twin.isCustom()) VerifyReceipt.write(root, "vanilla/lighting", selector, "4/4 MATCH", checked);
       return;
     }
     ServerLockstepSpawn.Launcher spawn = (script, trace, world) -> launch(classes, "official", script, trace, world,
@@ -314,6 +314,7 @@ public final class ServerLockstep {
     }
     command.add("-Djava.awt.headless=true");
     command.addAll(game.jvmOptions());
+    if (ServerLockstepSensitivity.observesLight(script)) command.add("-Dlockstep.observeLight=true");
     List<Path> gamePaths = side.equals("mapped") ? List.of(workspace) : List.of(official);
     command.addAll(ServerLockstepAgent.options(agentJar, classes.resolve(side), gamePaths, policy, world));
     command.addAll(agent); // after LockstepAgent, so JaCoCo instruments the rewritten classes

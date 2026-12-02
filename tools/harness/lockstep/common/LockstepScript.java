@@ -24,7 +24,7 @@ final class LockstepScript {
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
   final long netherRandSeed, netherDistSeed, endRandSeed, endDistSeed;
   final int preload, ticks, digestEvery, gamemode, difficulty;
-  final boolean mobs, anchored, nether, end, pvp, structures, modded;
+  final boolean observeLight, mobs, anchored, nether, end, pvp, structures, modded;
   final String levelType;
   /**
    * Initial world info, read from a level.dat the driver writes before the worlds are built
@@ -53,6 +53,7 @@ final class LockstepScript {
     mathSeed = Long.parseLong(required(header, "math-seed"));
     entitySeed = Long.parseLong(required(header, "entity-seed"));
     containerSeed = Long.parseLong(required(header, "container-seed"));
+    observeLight = flag(header.getOrDefault("observe-light-updates", "0"));
     mobs = flag(required(header, "mobs"));
     preload = Integer.parseInt(required(header, "preload"));
     ticks = Integer.parseInt(required(header, "ticks"));
@@ -149,6 +150,8 @@ final class LockstepScript {
   /** Every single-valued header key of a version ({@code loader} and {@code mod} are repeatable lines). */
   static java.util.Set<String> keys(int version) {
     java.util.Set<String> keys = new java.util.HashSet<>(V1_KEYS);
+    if (version <= 2)
+      keys.add("observe-light-updates");
     if (version >= 2)
       keys.addAll(V2_KEYS);
     if (version >= 3)

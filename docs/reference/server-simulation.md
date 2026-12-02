@@ -1396,3 +1396,36 @@ draws and login handshake):
 - Minecraft 1.2.5 End boss fights (`EntityDragon` / Ender Crystal destruction and End portal exit
   generation) are not yet scripted beyond End dimension initialization, preloading and Enderman
   activity in `nether`.
+
+
+### Intermediate light values
+
+On a vanilla Beta version 1 or 2 script, `observe-light-updates 1` samples the first world-tick
+light queue with at least two pending regions. The recorder copies the bounds of those two entries
+before either is removed. Immediately after the first update returns, it reads sky and block light
+in their union from already loaded cells, in coordinate order. The `midlight` lines appear under
+the corresponding tick. Setup lighting, queue positions and Java object identities are outside
+this observation. Scripts that omit the key keep their original trace bytes.
+
+The `vanilla/lighting` entry runs through `--server-lockstep verify-lighting`. Its full freeze
+uses `--server-lockstep freeze-lighting`. The sensitivity view for a single frozen case is
+`python3 -B tools/harness/sensitivity/run.py light-order --case light-pair`. To measure the
+existing vanilla corpus, run `python3 -B tools/harness/sensitivity/light_campaign.py`. This
+runs each opt-in script on the official server, on its unmodified recompile, and on the recompile
+with the light-order intervention. It authenticates the official trace's legacy projection against
+the original frozen case. An optional `--before ATLAS.json` validates the earlier controls, and
+`--extra-script PATH` includes a separately frozen case with an adjacent SHA-256 file.
+
+The queue-order mutation ran in every one of the 45 legacy cases. Their original observations
+matched the official server in all 45. With intermediate light enabled, ten cases exposed the
+inversion. The first difference occurred at tick 1 in `bigtree-ceiling`, `block-physics`,
+`m2-inputs`, `mushroom-spread` and `repeater-piston-race`. It occurred at tick 3 in
+`generated-17320110803`, `generated-17320110804`, `mp-minecart-collisions`,
+`mp-piston-moving-window` and `mp-pvp-wolves-handoff`. The other 35 cases matched even with the
+mutation active. Across the 45 cases, 20 of the 214 intermediate readings differed in block light.
+Every unmodified recompile reproduced the complete official observation. Removing the intermediate
+readings and restoring the legacy headers reproduced the original frozen hash for every case.
+
+The separate two-tick `light-pair` case places one glowstone block. Of its 342 intermediate
+readings, 36 differ in sky light and one differs in block light. The first difference is sky light
+at (6, 64, -58), which changes from 0 to 14.

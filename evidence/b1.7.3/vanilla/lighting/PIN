@@ -1,0 +1,13 @@
+schema=2
+game=b1.7.3
+variant=vanilla
+official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d
+official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+mapped.twin=retromcp-b1.7.3
+jdk=temurin-21.0.13+9
+twins=official,mapped
+divergence=0
+domain=lighting
+inputs=1 mid-update lighting case
+evidence.sha256=54a7762a61fc1394f2e4d1b89f4d968097f45b172fb7a51787cdcbdbac163d76
+qualified.commit=c4bc393f49135b57842b26940d94513fadddea60

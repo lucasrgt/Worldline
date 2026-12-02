@@ -98,6 +98,8 @@ def difference(left, right):
 def run(mutant, case, folder):
     domain, _ = CASES[mutant]
     ev = ROOT / "tools/harness" / domain / "evidence"
+    if domain == "lockstep" and case == "light-pair":
+        ev = ROOT / "evidence/b1.7.3/vanilla/lighting"
     pinned = ev / (case + (".digest" if domain == "saves" else ".sha256"))
     if domain == "wire":
         if case not in ("single", "multi"):

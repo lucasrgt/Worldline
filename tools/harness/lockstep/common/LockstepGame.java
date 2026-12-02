@@ -43,6 +43,10 @@ interface LockstepGame {
 
   int[] spawn();
 
+  default LockstepLightSteps.Access lightAccess() {
+    throw new IllegalStateException("light queue observations require a vanilla Beta server");
+  }
+
   /**
    * Logs the anchor in as an idle EntityPlayerMP (ServerConfigurationManager.playerLoggedIn)
    * whose connection drops every packet, and returns its entity id.

@@ -43,6 +43,7 @@ final class LockstepDriver {
     String text = new String(Files.readAllBytes(java.nio.file.Paths.get(arguments[0])),
         StandardCharsets.UTF_8);
     LockstepScript script = LockstepScript.parse(text);
+    if (script.observeLight) LockstepLightSteps.enable(game.lightAccess());
     LockstepSeeds.configure(script);
     LockstepRandom.configure(script, game);
     try (LockstepTrace trace = new LockstepTrace(java.nio.file.Paths.get(arguments[1]),
@@ -161,6 +162,7 @@ final class LockstepDriver {
       }
       boolean digest = tick % script.digestEvery == 0 || tick == script.ticks;
       trace.line("t " + tick + " " + observer.summary());
+      if (script.observeLight) LockstepLightSteps.write(trace);
       applied.forEach(trace::line);
       observer.observe();
       if (digest)
