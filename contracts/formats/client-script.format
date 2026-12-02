@@ -7,6 +7,10 @@
 # input or header line is modelled by the optional `note` field, which takes the spaces before
 # the `#` with it.
 #
+# Directive: the exact comment line "# clientstep: publish-trace" makes an evidence run publish the
+# full trace as NAME.trace beside the script (ClientstepRunner), as "# lockstep: publish-trace" does
+# for lockstep-script. It is a comment, so it changes no script bytes.
+#
 # `client-script 1` is the only version. The trace level is not a script version: it is the
 # `trace` header key (1 to 5), which selects `client-trace 1..5`.
 format client-script

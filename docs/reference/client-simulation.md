@@ -725,7 +725,9 @@ health, inventory and position, and then plays seeded or systematic input:
 | `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `c34df28db379eb8f835bb18f7005384b991d6ff38433b641ba10ddb254adaca5` |
 | `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `50f5e3cd889b09ce0bb904a8298eb2301c291a68dd8668290b66fe55cc679011` |
 
-`basics.trace` is published next to its script; the others are frozen by hash, and `verify`
+`basics.trace` is published next to its script, because the script carries the comment line
+`# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
+bytes); the others are frozen by hash, and `verify`
 leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 35
 scripts takes about 35 minutes with two game processes at a time.
 

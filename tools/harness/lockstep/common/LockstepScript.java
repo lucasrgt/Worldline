@@ -14,7 +14,8 @@ import java.util.TreeMap;
  * namespaced ids in inputs. Version 4 is the Minecraft 1.2.5 script: the End seeds and world
  * options ({@code end}, {@code structures}, {@code level-type}, {@code gamemode}, {@code difficulty})
  * and its own input ops; it is modded when it names a loader. An unknown header key fails the parse in
- * every version.
+ * every version. The comment line {@code # lockstep: publish-trace} is a directive the harness reads
+ * itself ({@code ServerLockstep}): the evidence run also publishes the full trace beside the script.
  */
 final class LockstepScript {
   static final String MAGIC = "lockstep-script 1", MAGIC_2 = "lockstep-script 2",

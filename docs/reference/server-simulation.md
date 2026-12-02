@@ -103,7 +103,10 @@ spawn packet of an `EntityItem` snaps the item's position when a player starts t
 
 Header lines are `key value`; `#` starts a comment. Each version accepts only the keys this page
 lists for it and the versions before it; any other key fails the parse
-(`unknown version-N header key`). Required keys: `seed` (world seed), `rand-seed`,
+(`unknown version-N header key`). One comment is also a directive: an evidence script with the
+exact line `# lockstep: publish-trace` publishes its full trace as `NAME.trace` beside it when
+frozen, and verify then requires that file to equal the run's trace (`m1-world` is the one such
+script today). It stays a comment, so the frozen script's bytes and hash do not change. Required keys: `seed` (world seed), `rand-seed`,
 `dist-seed`, `math-seed`, `entity-seed`, `container-seed`, `mobs` (`0`/`1`), `preload` (0..196
 blocks), `anchor` (`dx y dz` relative to the spawn point, or `none`), `ticks`, `digest-every`.
 Inputs are `@ TICK OP ...`; `x`/`z` are relative to the spawn point and `y` is absolute or `~K`
