@@ -7,8 +7,6 @@ since: 2.0
 
 # Saves
 
-This page was `docs/SAVES_ORACLE.md`; PIN comments still cite that path.
-
 The save-format oracle drives the official Minecraft Beta 1.7.3 dedicated server world and
 persistence classes headlessly through the server's **real** save paths (`ConsoleCommandHandler`
 `save-all`, `MinecraftServer.stopServer()`, and `MinecraftServer.doTick()` -> `World.tick()`
@@ -19,7 +17,7 @@ the resulting world directory. Lazuli implements Beta 1.7.3 persistence against 
 produced here.
 
 ```text
-java tools/harness/saves/SavesOracle.java verify                      # run all 20 cases x 4 processes
+java tools/harness/saves/SavesOracle.java verify                      # run 22 cases x 4 processes
 java tools/harness/saves/SavesOracle.java freeze                      # regenerate frozen evidence
 java tools/harness/saves/SavesOracle.java coverage                    # JaCoCo 0.8.12 over 32 b1.7.3 classes
 java tools/harness/saves/SavesOracle.java fresh-world                 # save-path=save-all
@@ -40,8 +38,10 @@ java tools/harness/saves/SavesOracle.java session-lock-contention     # save-pat
 java tools/harness/saves/SavesOracle.java alpha-to-mcregion-convert   # save-path=convert (Alpha -> McRegion)
 java tools/harness/saves/SavesOracle.java maps-worldsaveddata         # data/idcounts.dat + data/map_*.dat
 java tools/harness/saves/SavesOracle.java maps-worldsaveddata-reload  # maps reload + scale clamp + 16x16 resize
-java tools/harness/saves/SavesOracle.java tile-entities-edge-values   # all 8 b1.7.3 TileEntities at edge values
-java tools/harness/saves/SavesOracle.java tile-entities-edge-reload   # cold reload & guard audit of all 8 TEs
+java tools/harness/saves/SavesOracle.java tile-entities-edge-values   # 8 b1.7.3 TileEntities at edge values
+java tools/harness/saves/SavesOracle.java tile-entities-edge-reload   # cold reload & guard audit of 8 TEs
+java tools/harness/saves/SavesOracle.java level-dat-atomic-swap       # mid-swap level.dat_new + error catches
+java tools/harness/saves/SavesOracle.java region-edge-limits          # sector grow/hole reuse + 255-sector limit
 ```
 
 Every command runs each case in **4 separate JVM processes**: two mapped processes
@@ -589,8 +589,8 @@ does not alter the saved format or bytes under test:
 
 All frozen evidence files live under `tools/harness/saves/evidence/` (bound in
 `evidence/b1.7.3/vanilla/saves/PIN`,
-`evidence.sha256=9b5119765c607c00737a76e450e68a063af6029da372eaff8915d25e0da63c9b`,
-`qualified.commit=f6a6627e3`, 48 files in `evidence/manifest.properties`) and are verified from a
+`evidence.sha256=b49ffbbc16e248c460dad859997c5aaf64ca8a3b56b0964c1d7d822e79fa9e3b`,
+`qualified.commit=3d253e6f4`, 51 files in `evidence/manifest.properties`) and are verified from a
 cold start against 4 fresh JVM processes (2 mapped + 2 official) by
 `java tools/harness/saves/SavesOracle.java verify`:
 
@@ -614,25 +614,27 @@ cold start against 4 fresh JVM processes (2 mapped + 2 official) by
 | `alpha-to-mcregion-convert.digest` | `convert` | Alpha/Beta-1.2 base-36 OW + `DIM-1` conversion to McRegion (`version=19132`) + post-conversion boot | `ebf5389264890344ead58f37807ad4f1bd1c2bde2e3d8419f62c3b4744315dbd` |
 | `maps-worldsaveddata.digest` | `save-all` | `data/idcounts.dat` + `data/map_0.dat` + `data/map_1.dat` across OW + Nether map holders | `c95f975856e8fdfc7586077010e3b07f47d45a28d1f7ac9bae24597dbc404bcf` |
 | `maps-worldsaveddata-reload.digest` | `save-all` | Cold reload of maps & `idcounts.dat` (`map_2`), scale clamping (`9->4`, `-2->0`), `16x16` resize | `7eeb82a0dd4e5fa12a2777aede526c90b0e68cd9eafa841eb572f09830535459` |
-| `tile-entities-edge-values.digest` | `stop` | All 8 vanilla b1.7.3 TileEntities at boundary values (including moving `Piston`) | `89f1187f6811871fa93ead53722c45326eba98991a6ee78803a6ff5ef67588e5` |
-| `tile-entities-edge-reload.digest` | `stop` | Cold reload & 24-fixture guard audit of all 8 vanilla b1.7.3 TileEntity types | `918982137055248e3fbc31cb40700bbbc32328fa169bdfdedd9da62bc94e1a26` |
+| `tile-entities-edge-values.digest` | `stop` | 8 vanilla b1.7.3 TileEntities at boundary values (including moving `Piston`) | `89f1187f6811871fa93ead53722c45326eba98991a6ee78803a6ff5ef67588e5` |
+| `tile-entities-edge-reload.digest` | `stop` | Cold reload & 24-fixture guard audit of 8 vanilla b1.7.3 TileEntity types | `918982137055248e3fbc31cb40700bbbc32328fa169bdfdedd9da62bc94e1a26` |
+| `level-dat-atomic-swap.digest` | `save-all` | Synchronous `level.dat_new` inspection mid-swap (with `level.dat` absent), rename cleanup, `RegionFile` unaligned quirk & wrong-location guard | `be6ba27951249d3ff3adf2365ef08bfbe328bffe5a1d744c11c30e07d233aeae` |
+| `region-edge-limits.digest` | `save-all` | 1->2/3->1 sector grow & hole reuse plus `RegionFile` 255-sector / 1 MB chunk overflow guard | `69bc6b17fa8a18546f7087077eb2fa61a5435907e0563d69d653c3227468addd` |
 | `roundtrip-diff.txt` | `save-all` | Case 2 vs Case 3 field-level diff (182 lines, 2 identical, 10 diff; committed whole) | `2da99d7606e95c34489d10b3b0520c83f6a7f7513a3d1ac00ca36f60f4b00620` |
 | `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (183 lines, 2 identical, 10 diff; committed whole) | `05015e5af79a270afadb5e6e1e6dee71b1931e738eb3342b10f039ba290ef138` |
-| `index.txt` | all | `saves-index 1` manifest of all 20 cases + 2 diffs, `save-path=` tags, and SHA-256 hashes | `c3d32f5947e4b493bc4b98325914ca44eac6262f572697c71e266ed56d0b3da2` |
-| `schemas/*.schema` | all | 25 value-free `saves-schema 1` specifications (all 8 TileEntities, `data-*`, 12 Entities) | Verified byte-for-byte across 4 processes |
+| `index.txt` | all | `saves-index 1` manifest of 22 cases + 2 diffs, `save-path=` tags, and SHA-256 hashes | `2308489007cb88e0c65d507e4c45356f22c84791252d5ee5b5805bfa3e43ff4f` |
+| `schemas/*.schema` | all | 26 value-free `saves-schema 1` specifications (8 TileEntities, `data-*`, 13 Entities including `FallingSand`) | Verified byte-for-byte across 4 processes |
 
 ### JaCoCo 0.8.12 saves coverage (Beta 1.7.3 mapped twin, 32 classes)
 
-Measured by `WORLDLINE_SAVES_JOBS=1 java -Xmx1g tools/harness/saves/SavesOracle.java coverage`
-across all 20 mapped-twin cases vs the 7-case baseline (`1142e53c1`). Reachable totals exclude the
+Measured by `WORLDLINE_SAVES_JOBS=2 java -Xmx1g tools/harness/saves/SavesOracle.java coverage`
+across 22 mapped-twin cases vs the 7-case baseline (`1142e53c1`). Reachable totals exclude the
 15 bytecode-verified unreachable server methods in `tools/harness/subsystems/unreachable.tsv`
 (`93` lines, `28` branches, `358` instructions across `ChunkLoader` 7M/26B, `PlayerNBTManager`
 2M/2B, `SaveFormatOld` 3M, `CompressedStreamTools` 1M, `RegionFileCache` 1M, `WorldInfo` 1M):
 
-| Scope (32 classes) | Lines (7 -> 20 cases) | Branches (7 -> 20 cases) | Instructions (7 -> 20 cases) |
+| Scope (32 classes) | Lines (7 -> 22 cases) | Branches (7 -> 22 cases) | Instructions (7 -> 22 cases) |
 | --- | ---: | ---: | ---: |
-| **Raw** | `598 -> 1,013 / 1,209` (`49.5% -> 83.8%`) | `142 -> 283 / 408` (`34.8% -> 69.4%`) | `2,400 -> 4,244 / 4,959` (`48.4% -> 85.6%`) |
-| **Reachable** (`-unreachable.tsv`) | `598 -> 1,013 / 1,116` (`53.6% -> 90.8%`) | `142 -> 283 / 380` (`37.4% -> 74.5%`) | `2,400 -> 4,244 / 4,601` (`52.2% -> 92.2%`) |
+| **Raw** | `598 -> 1,062 / 1,209` (`49.5% -> 87.8%`) | `142 -> 308 / 408` (`34.8% -> 75.5%`) | `2,400 -> 4,438 / 4,959` (`48.4% -> 89.5%`) |
+| **Reachable** (`-unreachable.tsv`) | `598 -> 1,062 / 1,116` (`53.6% -> 95.2%`) | `142 -> 308 / 380` (`37.4% -> 81.1%`) | `2,400 -> 4,438 / 4,601` (`52.2% -> 96.5%`) |
 
 | Class | Raw Lines | Reachable Lines | Raw Branches | Reachable Branches | Raw Instructions |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -641,30 +643,36 @@ across all 20 mapped-twin cases vs the 7-case baseline (`1142e53c1`). Reachable 
 | `ChunkFolderPattern` | 7 / 7 (100.0%) | 7 / 7 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 20 / 20 (100.0%) |
 | `ChunkLoader` | 60 / 131 (45.8%) | 60 / 66 (90.9%) | 20 / 54 (37.0%) | 20 / 28 (71.4%) | 259 / 541 (47.9%) |
 | `CompressedStreamTools` | 14 / 15 (93.3%) | 14 / 14 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 47 / 50 (94.0%) |
-| `McRegionChunkLoader` | 32 / 38 (84.2%) | 32 / 38 (84.2%) | 7 / 8 (87.5%) | 7 / 8 (87.5%) | 110 / 138 (79.7%) |
+| `McRegionChunkLoader` | 36 / 38 (94.7%) | 36 / 38 (94.7%) | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 135 / 138 (97.8%) |
 | `MinecraftException` | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 4 / 4 (100.0%) |
-| `PlayerNBTManager` | 93 / 115 (80.9%) | 93 / 109 (85.3%) | 21 / 28 (75.0%) | 21 / 26 (80.8%) | 371 / 436 (85.1%) |
-| `RegionFile` | 139 / 149 (93.3%) | 139 / 149 (93.3%) | 62 / 74 (83.8%) | 62 / 74 (83.8%) | 722 / 762 (94.8%) |
+| `PlayerNBTManager` | 103 / 115 (89.6%) | 103 / 109 (94.5%) | 26 / 28 (92.9%) | 26 / 26 (100.0%) | 400 / 436 (91.7%) |
+| `RegionFile` | 143 / 149 (96.0%) | 143 / 149 (96.0%) | 68 / 74 (91.9%) | 68 / 74 (91.9%) | 744 / 762 (97.6%) |
 | `RegionFileCache` | 30 / 34 (88.2%) | 30 / 33 (90.9%) | 9 / 12 (75.0%) | 9 / 12 (75.0%) | 123 / 130 (94.6%) |
 | `RegionFileChunkBuffer` | 7 / 7 (100.0%) | 7 / 7 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 25 / 25 (100.0%) |
-| `SaveConverterMcRegion` | 85 / 87 (97.7%) | 85 / 87 (97.7%) | 19 / 22 (86.4%) | 19 / 22 (86.4%) | 359 / 362 (99.2%) |
+| `SaveConverterMcRegion` | 87 / 87 (100.0%) | 87 / 87 (100.0%) | 22 / 22 (100.0%) | 22 / 22 (100.0%) | 362 / 362 (100.0%) |
 | `SaveFormatOld` | 27 / 31 (87.1%) | 27 / 28 (96.4%) | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 101 / 116 (87.1%) |
 | `SaveOldDir` | 13 / 13 (100.0%) | 13 / 13 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 41 / 41 (100.0%) |
-| `WorldInfo` | 78 / 100 (78.0%) | 78 / 83 (94.0%) | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 272 / 346 (78.6%) |
-| `MapCoord` / `MapData` / `MapDataBase` / `MapInfo` (4 classes) | 128 / 138 (92.8%) | 128 / 138 (92.8%) | 44 / 74 (59.5%) | 44 / 74 (59.5%) | 672 / 730 (92.1%) |
-| `MapStorage` | 86 / 99 (86.9%) | 86 / 99 (86.9%) | 30 / 40 (75.0%) | 30 / 40 (75.0%) | 327 / 357 (91.6%) |
-| `NBTBase` + 11 `NBTTag*` (12 classes) | 189 / 222 (85.1%) | 189 / 222 (85.1%) | 43 / 66 (65.2%) | 43 / 66 (65.2%) | 713 / 827 (86.2%) |
-| **TOTAL (32 classes)** | **1,013 / 1,209 (83.8%)** | **1,013 / 1,116 (90.8%)** | **283 / 408 (69.4%)** | **283 / 380 (74.5%)** | **4,244 / 4,959 (85.6%)** |
+| `WorldInfo` | 100 / 100 (100.0%) | 100 / 100 (100.0%) | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 346 / 346 (100.0%) |
+| `MapCoord` / `MapData` / `MapDataBase` / `MapInfo` (4 classes) | 132 / 138 (95.7%) | 132 / 138 (95.7%) | 52 / 74 (70.3%) | 52 / 74 (70.3%) | 705 / 730 (96.6%) |
+| `MapStorage` | 89 / 99 (89.9%) | 89 / 99 (89.9%) | 32 / 40 (80.0%) | 32 / 40 (80.0%) | 335 / 357 (93.8%) |
+| `NBTBase` + 11 `NBTTag*` (12 classes) | 189 / 218 (86.7%) | 189 / 218 (86.7%) | 43 / 66 (65.2%) | 43 / 66 (65.2%) | 703 / 807 (87.1%) |
+| **TOTAL (32 classes)** | **1,062 / 1,209 (87.8%)** | **1,062 / 1,116 (95.2%)** | **308 / 408 (75.5%)** | **308 / 380 (81.1%)** | **4,438 / 4,959 (89.5%)** |
 
-Remaining uncovered reachable lines/branches (`103` lines / `97` branches) fall into three audited
+Remaining uncovered reachable lines/branches (`54` lines / `72` branches) fall into three audited
 categories: (1) uninvoked debug/defensive code (`NBTBase.getTagName`, `NBTTag*.toString`,
 `NBTTagEnd.read/writeTagContents`, `NBTTagString(null)` guard, `RegionFile.outOfBounds` guarded by
 caller `& 31`, `RegionFileCache` `>= 256` open-region eviction); (2) OS `IOException` catch blocks
-in `PlayerNBTManager`, `McRegionChunkLoader`, `RegionFile`, `RegionFileCache`, `MapStorage`,
-`SaveConverterMcRegion`, and `SaveFormatOld`; and (3) non-persistence packet/runtime paths
-(`MapData`/`MapInfo` incremental `Packet131MapData` chunking, `WorldInfo.setIsRaining`/
-`setIsThundering`/`getDimension`, and `ChunkLoader`'s null-`NibbleArray.isValid()` fallback which
-`NBTTagCompound.getByteArray()` can never produce as `null`).
+in `PlayerNBTManager`, `McRegionChunkLoader`, `RegionFile`, `RegionFileCache`, `MapStorage`, and
+`SaveFormatOld`; and (3) non-persistence packet/runtime paths (`MapData.updateMPMapData` client wire
+handler and incremental `MapInfo` dirty-column loops), plus `ChunkLoader`'s null-`NibbleArray.isValid()`
+check (unreachable from `NBTTagCompound.getByteArray()`).
+
+## Vanilla quirks exposed
+
+- **`RegionFile.<init>` unaligned padding bug (b1.7.3 & 1.2.5):** When `(dataFile.length() & 4095L) != 0`, `RegionFile` loops `dataFile.write(0)` without calling `seek(dataFile.length())`, overwriting header bytes `0..remainder-1` instead of appending (`unaligned_len=8195`, `hdr0=120` in `level-dat-atomic-swap`).
+- **`McRegionChunkLoader` / `AnvilChunkLoader` wrong-location bug (b1.7.3 & 1.2.5):** Updating a mismatched chunk position calls `rootTag.setInteger("xPos", x)` on the outer root compound instead of `Level`, so reloaded chunks retain their stale `xPosition` (`wrong_loc_x=99`).
+- **`TileEntityBrewingStand` `ingredientID` reset (1.2.5):** `readFromNBT`/`writeToNBT` do not persist `ingredientID`; `BrewTime > 0` initialized or reloaded without matching `ingredientID` resets `BrewTime` to `0` on its first tick, whereas starting at `BrewTime=0` with a brewable potion (`373:16` Awkward Potion) transitions naturally to `BrewTime=400`.
+- **`BlockEndPortal.onBlockAdded` non-Overworld guard (1.2.5):** Placing block `119` in `worldType != 0` while `!BlockEndPortal.bossDefeated` removes the portal block immediately.
 
 ## Client `options.txt` persistence
 
@@ -710,7 +718,7 @@ java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5
 java -Xmx1g tools/harness/saves/SavesOracle.java mcregion-upgrade --game 1.2.5
 ```
 
-### Anvil format extensions and 1.2.5 cases (8 cases)
+### Anvil format extensions and 1.2.5 cases (23 cases)
 
 - **Anvil `.mca` & NBT extensions:** `NbtModel`/`NbtCodec` add `TAG_Int_Array (11)` for
   `Level.HeightMap`. `RegionInspector` validates `Level.Sections` (`Y`, `Blocks`, optional `Add`,
@@ -722,32 +730,41 @@ java -Xmx1g tools/harness/saves/SavesOracle.java mcregion-upgrade --game 1.2.5
   `roundtrip-reload-stop`):**
   - **256-block height:** blocks placed at `Y=0, 127, 140, 200, 255` in Overworld and `Y=250` in
     The End, exercising `ExtendedBlockStorage` section sparsity (`Y=0..15`).
-  - **All 11 vanilla 1.2.5 TileEntities:** `Chest` (with enchanted Diamond Sword + empty chest),
+  - **11 vanilla 1.2.5 TileEntities:** `Chest` (with enchanted Diamond Sword + empty chest),
     `Furnace` (active & idle), `Sign` (15-char and 20-char over-limit truncation), `MobSpawner`,
     `Trap` (Dispenser), `Music` (Note Block), `RecordPlayer` (Jukebox), `EnchantTable`, `Cauldron`
     (Brewing Stand with `BrewTime` + potions), `Piston` (moving piston with `blockId`, `blockData`,
     `facing`, `extending`, `progress`), and `Airportal` (End Portal).
   - **Scheduled ticks (`Level.TileTicks`):** pending repeater and sand ticks in Overworld and
     Nether, round-tripped through `AnvilChunkLoader`.
-  - **12 Entities:** `Item` (plain & enchanted), `Arrow` (with 1.2.5 `damage`), `Minecart` (types
+  - **14 Entity schemas (`entity-*.schema`):** `Item` (plain & enchanted), `Arrow` (with 1.2.5 `damage`), `Minecart` (types
     0/1/2), `Pig`, `Skeleton`, `Zombie`, `PigZombie`, `Villager` (`Profession`), tamed `Wolf`
-    (`Owner`, `Sitting`, `Angry`), `Enderman` (`carried`, `carriedData`), `Blaze`, and
-    `EnderCrystal`.
-  - **1.2.5 Player (`players/tester.dat`):** `foodLevel`, `foodSaturationLevel`,
+    (`Owner`, `Sitting`, `Angry`), `Enderman` (`carried`, `carriedData`), `Blaze`,
+    `EnderCrystal`, `EnderDragon`, and `FallingSand`.
+  - **1.2.5 Player (`players/*.dat`):** `foodLevel`, `foodSaturationLevel`,
     `foodExhaustionLevel`, `foodTickTimer`, `XpLevel`, `XpTotal`, `XpP`, `playerGameType`,
     `abilities` (`flying`, `mayfly`, `instabuild`, `invulnerable`), `Inventory[].tag.ench[]`, and
     `ActiveEffects[]` (`Id`, `Amplifier`, `Duration`).
-  - **`WorldSavedData` (`data/idcounts.dat`, `data/map_0.dat`):** `MapData` is the **only**
-    `WorldSavedData` subclass in vanilla Minecraft 1.2.5 (`VillageCollection` does **not** extend
+  - **`WorldSavedData` (`data/idcounts.dat`, `data/map_0.dat`):** `MapData` is the only
+    `WorldSavedData` subclass in vanilla Minecraft 1.2.5 (`VillageCollection` does not extend
     `WorldSavedData` and no `data/villages.dat` exists in 1.2.5).
-- **McRegion -> Anvil upgrade (`mcregion-upgrade`, `save-path=convert`):** Writes a deterministic
+- **McRegion -> Anvil upgrade (`mcregion-upgrade`, `mcregion-upgrade-flat`, `save-path=convert`):** Writes a deterministic
   McRegion (`version=19132`, `generatorName=default_1_1`) multi-dimension seed world
   (`region/r.0.0.mcr`, `region/r.-1.-1.mcr`, `DIM-1/region/r.0.0.mcr`, `DIM1/region/r.0.0.mcr`,
   including TileEntities and TileTicks), runs Minecraft 1.2.5's real `AnvilSaveConverter`
   (`isOldMapFormat` + `convertMapFormat` -> `level.dat` v19133 `generatorName=default`,
   `level.dat_mcr` backup, `.mca` files with `WorldChunkManager`/`WorldChunkManagerHell` biomes),
-  then boots the 1.2.5 server against the upgraded world, loads all converted chunks, places a
-  block at `Y=200`, and runs `save-all`.
+  then boots the 1.2.5 server against the upgraded world. `mcregion-upgrade-flat` exercises
+  `WorldType.FLAT` (`generatorName=flat`), `TAG_Int LastUpdate` legacy conversion, pre-existing
+  `.mca` file skip, and corrupt `.mcr` recovery.
+- **1.2.5 edge & gap cases (`level-dat-old-missing`, `level-dat-old-corrupt`,
+  `level-dat-atomic-swap`, `corrupt-region-recovery`, `region-edge-limits`,
+  `chunk-unload-save-reload`, `nether-end-regions`, `nether-end-regions-reload`,
+  `multi-player-sessions`, `session-lock-contention`, `maps-worldsaveddata`,
+  `maps-worldsaveddata-reload`, `tile-entities-edge-values`, `tile-entities-edge-reload`):**
+  Mirrors Beta 1.7.3 edge, lock contention, atomic swap, sector grow/hole reuse & 255-sector limit,
+  multi-player, maps, and 11-TileEntity reload suites on Anvil, plus `.mca` `GZIP` compression,
+  `Sections[].Add`, `DIM1` End dimension persistence, and `AnvilChunkLoader` queue overlap.
 
 ### Additional 1.2.5 determinism findings
 
@@ -790,8 +807,9 @@ behaviors:
 ### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/saves/`)
 
 Schema-2 PIN: `evidence/1.2.5/vanilla/saves/PIN`
-(`evidence.sha256=cd18c77379c7f0d964618a4c259066036d441c24e4410adbd31d415ceb1cd3d1`, bound in
-`evidence/manifest.properties`, 31 `saves-schema 1` files under `schemas/`).
+(`evidence.sha256=e3fe6a6870e2da048953bd6b849a4030e0e1e610cc7c5131da5646db4ac64f24`,
+`qualified.commit=3d253e6f4`, 58 files in `evidence/manifest.properties`, 33 `saves-schema 1`
+files under `schemas/`).
 
 | Evidence file | Save path | Frozen SHA-256 |
 | --- | --- | --- |
@@ -803,41 +821,58 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/saves/PIN`
 | `roundtrip-reload-stop.digest` | `stop` | `20472ba541dc84fb87e491e1e45f454b7142022f3b251693fd5491232cbb9dd5` |
 | `autosave-unload-reload.digest` | `autosave` | `b1511364ebfd75f8dd9255dcd2d3357360ba027cd4defe54201869a7f2cf4a9e` |
 | `mcregion-upgrade.digest` | `convert` | `5326bc42d4c90d6f59eab1d0068d9d825f38d08db932e4faa87b317667de150e` |
+| `level-dat-old-missing.digest` | `save-all` | `d6d4a51001f2fe813dee4ed697dc5cab381b138717010a4e6f1c1c61b7abfac3` |
+| `level-dat-old-corrupt.digest` | `save-all` | `6059471827d43b3cf1fd4161243a6e6abe59c3127732ac990e16b86f228babb2` |
+| `level-dat-atomic-swap.digest` | `save-all` | `b94d39e2f3746a4b62d7a8e7902a09302a85ee6a0b4d250c129c6c8ea6ea63e2` |
+| `corrupt-region-recovery.digest` | `save-all` | `daa3f9922274769ecb70f7036442f7741e25017d898345105de22229c94c0572` |
+| `region-edge-limits.digest` | `save-all` | `e4ae5e5392bdccc59902ac92f7ee99bb1c17883e0469cba7a062ca5c66a6a159` |
+| `chunk-unload-save-reload.digest` | `unload` | `24997080e1ba40204dea8edda1736836ac8fcaf6bed445ffc3f7523a43001f49` |
+| `nether-end-regions.digest` | `stop` | `4e74f2db5975501bf3ba96acb6175088604480eddba6b1ff49bef427fc972e3e` |
+| `nether-end-regions-reload.digest` | `stop` | `05647169354d619696c127c58e68594f30c1097400e8366494aa81e19e335324` |
+| `multi-player-sessions.digest` | `save-all` | `9f6a86f8e90065e3dea492143bd44865f771b84c8fbad9a945671cf2173e3cda` |
+| `session-lock-contention.digest` | `lock-guard` | `8a441d79b32b771eabac7caf32fed9701c8578b91d081de92904f07b5f093fe1` |
+| `maps-worldsaveddata.digest` | `save-all` | `a0584aed30e27cd1da584dace1eb2888953114be87a880e4680d8c4190976a06` |
+| `maps-worldsaveddata-reload.digest` | `save-all` | `bfdd231a443bee929fbacf324a3b6a8eec64129df8605aed2dc58559f1f0215d` |
+| `tile-entities-edge-values.digest` | `stop` | `91edc8f2671c3dddadbe682f8c997b9db3269a0269de5746b23aedc211c7ad29` |
+| `tile-entities-edge-reload.digest` | `stop` | `96f334ab41f759553a9e1d60850b6d0cab31dcf6df352a7c3c5f2e8f0647c1f6` |
+| `mcregion-upgrade-flat.digest` | `convert` | `e1205fdec522edf0c6302b96e5741596e9f115d56b0f1659dd48033ef92e4189` |
 | `roundtrip-diff.txt` | `save-all` | `d489c0c0085425399ad652802ccc3791ebd103dfec444db6a9489e80be7e6b4e` |
 | `roundtrip-diff-stop.txt` | `stop` | `7778b5fb61eba6b5159906e8e50426a7281b04b58f6c59700837fae64fdd5681` |
-| `index.txt` | all | `a2db8c87b7d25b6904ff747263574a9e1605091ffb6f7617be7507d2647fa8ae` |
+| `index.txt` | all | `812a8ada9b866a359286bc95e21c3ad08ae57af5562925d8c8859a76cc2d2e6a` |
 
 Both `roundtrip-diff*.txt` files are summaries (see [Large round-trip diffs](#large-round-trip-diffs));
 the SHA-256 above is the whole diff's, kept under `local/evidence/1.2.5/vanilla/saves/`.
 
 ### JaCoCo 0.8.12 saves coverage (Minecraft 1.2.5 mapped twin, 34 classes)
 
-Measured by `java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5` across all 8
-mapped-twin cases:
+Measured by `WORLDLINE_SAVES_JOBS=2 java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5`
+across 23 mapped-twin cases vs the 8-case baseline:
 
 | Class | Lines | Branches | Instructions |
 | --- | ---: | ---: | ---: |
-| `AnvilChunkLoader` | 164 / 186 (88.2%) | 47 / 70 (67.1%) | 675 / 793 (85.1%) |
+| `AnvilChunkLoader` | 182 / 186 (97.8%) | 64 / 70 (91.4%) | 787 / 793 (99.2%) |
 | `AnvilChunkLoaderPending` | 4 / 4 (100.0%) | 0 / 0 (n/a) | 9 / 9 (100.0%) |
 | `AnvilConverterData` | 4 / 4 (100.0%) | 0 / 0 (n/a) | 9 / 9 (100.0%) |
-| `AnvilSaveConverter` | 87 / 94 (92.6%) | 23 / 36 (63.9%) | 429 / 456 (94.1%) |
+| `AnvilSaveConverter` | 89 / 94 (94.7%) | 31 / 36 (86.1%) | 442 / 456 (96.9%) |
 | `AnvilSaveConverterFileFilter` | 4 / 4 (100.0%) | 0 / 0 (n/a) | 10 / 10 (100.0%) |
 | `AnvilSaveHandler` | 19 / 21 (90.5%) | 4 / 4 (100.0%) | 61 / 64 (95.3%) |
-| `ChunkLoader` | 66 / 69 (95.7%) | 29 / 30 (96.7%) | 415 / 425 (97.6%) |
-| `CompressedStreamTools` | 13 / 24 (54.2%) | 1 / 2 (50.0%) | 45 / 94 (47.9%) |
+| `ChunkLoader` | 68 / 69 (98.6%) | 29 / 30 (96.7%) | 422 / 425 (99.3%) |
+| `CompressedStreamTools` | 14 / 24 (58.3%) | 2 / 2 (100.0%) | 50 / 94 (53.2%) |
 | `NibbleArrayReader` | 9 / 9 (100.0%) | 2 / 2 (100.0%) | 52 / 52 (100.0%) |
-| `RegionFile` | 104 / 149 (69.8%) | 44 / 76 (57.9%) | 556 / 771 (72.1%) |
+| `RegionFile` | 143 / 149 (96.0%) | 70 / 76 (92.1%) | 753 / 771 (97.7%) |
 | `RegionFileCache` | 28 / 32 (87.5%) | 9 / 12 (75.0%) | 115 / 122 (94.3%) |
 | `RegionFileChunkBuffer` | 7 / 7 (100.0%) | 0 / 0 (n/a) | 25 / 25 (100.0%) |
-| `SaveFormatOld` | 11 / 26 (42.3%) | 3 / 8 (37.5%) | 43 / 92 (46.7%) |
-| `SaveHandler` | 83 / 113 (73.5%) | 17 / 26 (65.4%) | 341 / 422 (80.8%) |
+| `SaveFormatOld` | 22 / 26 (84.6%) | 7 / 8 (87.5%) | 77 / 92 (83.7%) |
+| `SaveHandler` | 105 / 113 (92.9%) | 26 / 26 (100.0%) | 407 / 422 (96.4%) |
 | `ThreadedFileIOBase` | 34 / 38 (89.5%) | 12 / 12 (100.0%) | 119 / 125 (95.2%) |
-| `WorldInfo` | 104 / 135 (77.0%) | 13 / 18 (72.2%) | 382 / 499 (76.6%) |
-| `MapStorage` | 83 / 99 (83.8%) | 25 / 40 (62.5%) | 310 / 357 (86.8%) |
+| `WorldInfo` | 134 / 135 (99.3%) | 16 / 18 (88.9%) | 496 / 499 (99.4%) |
+| `MapStorage` | 89 / 99 (89.9%) | 32 / 40 (80.0%) | 335 / 357 (93.8%) |
 | `WorldSavedData` | 8 / 8 (100.0%) | 0 / 0 (n/a) | 17 / 17 (100.0%) |
-| `MapData` / `MapCoord` / `MapInfo` (3 classes) | 25 / 130 (19.2%) | 4 / 74 (5.4%) | 105 / 713 (14.7%) |
-| `NBTBase` + 12 `NBTTag*` (13 classes) | 250 / 342 (73.1%) | 66 / 152 (43.4%) | 989 / 1,484 (66.6%) |
-| **TOTAL (34 classes)** | **1,107 / 1,494 (74.1%)** | **299 / 562 (53.2%)** | **4,707 / 6,539 (72.0%)** |
+| `MapCoord` / `MapData` / `MapInfo` (3 classes) | 124 / 130 (95.4%) | 52 / 74 (70.3%) | 688 / 713 (96.5%) |
+| `NBTBase` + 12 `NBTTag*` (13 classes) | 250 / 342 (73.1%) | 68 / 152 (44.7%) | 993 / 1,484 (66.9%) |
+| **TOTAL (34 classes)** | **1,337 / 1,494 (89.5%)** | **424 / 562 (75.4%)** | **5,867 / 6,539 (89.7%)** |
 
-(`MapCoord`/`MapInfo` handle live map-viewer player tracking rather than disk persistence;
-uncovered lines in `NBTTag*` are unused `equals`/`hashCode`/`toString`/`copy` methods.)
+(Remaining uncovered code: `NBTTag*` `equals`/`hashCode`/`toString`/`copy`, wire-only
+`CompressedStreamTools` byte-array helpers, live map canvas painting and `updateMPMapData` in
+`MapData`/`MapInfo`, `RegionFile.outOfBounds` guarded by `& 31`, `RegionFileCache` `>= 256`
+eviction, `WorldInfo.getGameType` client-only/unused setter paths, and `IOException` handlers.)
