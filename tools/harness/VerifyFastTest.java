@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit;
  */
 public final class VerifyFastTest {
   private static final Path ROOT = Path.of("").toAbsolutePath().normalize();
-  private static final List<String> FAST = List.of("server-simulation", "wire", "client-simulation", "worldgen",
+  private static final List<String> FAST = List.of("lighting", "server-simulation", "wire", "client-simulation", "worldgen",
       "saves", "render", "census");
 
   private VerifyFastTest() {
@@ -51,9 +51,9 @@ public final class VerifyFastTest {
     require(lockstep >= 9, "expected the vanilla and variant server-simulation targets, found " + lockstep);
     expect(oracles, targets, "tools/harness/render/runner/RenderRunner.java", "render");
     expect(oracles, targets, "tools/harness/render/scenes/new-scene.scene", "render");
-    expect(oracles, targets, "tools/harness/lockstep/common/LockstepClient.java", "server-simulation");
-    expect(oracles, targets, "tools/harness/ServerLockstepVariants.java", "server-simulation");
-    expect(oracles, targets, "tools/harness/lockstep/evidence/m1-world.sha256", "server-simulation");
+    expect(oracles, targets, "tools/harness/lockstep/common/LockstepClient.java", "lighting", "server-simulation");
+    expect(oracles, targets, "tools/harness/ServerLockstepVariants.java", "lighting", "server-simulation");
+    expect(oracles, targets, "tools/harness/lockstep/evidence/m1-world.sha256", "lighting", "server-simulation");
     expect(oracles, targets, "tools/harness/terrain/runner/TerrainRunner.java", "worldgen");
     expect(oracles, targets, "tools/harness/saves/inspector/SavesRunner.java", "saves");
     expect(oracles, targets, "tools/harness/wire/proxy/WireRunner.java", "wire");
@@ -66,7 +66,7 @@ public final class VerifyFastTest {
     expect(oracles, targets, "tools/harness/VerifyMode.java", every.toArray(String[]::new));
     Map<ChangedOracles.Target, String> all = oracles.select(targets,
         List.of("tools/harness/lockstep/common/LockstepClient.java"));
-    require(all.size() == lockstep, "a lockstep source selected " + all.size() + " of " + lockstep
+    require(all.keySet().stream().filter(target -> family(target.id()).equals("server-simulation")).count() == lockstep, "a lockstep source selected " + all.size() + " of " + lockstep
         + " server-simulation targets");
   }
 
