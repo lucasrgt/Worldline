@@ -50,7 +50,7 @@ final class RepositoryVerify {
                     "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest", "HarnessRelease8CheckTest",
                     "MiniJsonTest", "OracleConsumerCheckTest", "RecompileDefectCheckTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest", "TestReceiptCacheTest", "UnreachableLedgerCheckTest",
-                    "LockstepScriptTest", "VerifyFastTest"))
+                    "LockstepScriptTest", "VerifyFastTest", "FreezeProofTest"))
                 harness(test); });
         report.step("cross-oracle", () -> harness("CrossCheck"));
         report.step("contracts",

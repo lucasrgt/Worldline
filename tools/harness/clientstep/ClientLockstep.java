@@ -88,6 +88,7 @@ public final class ClientLockstep {
     sources.add(root.resolve("tools/harness/GameSlots.java"));
     sources.add(root.resolve("tools/harness/VerifyReceipt.java"));
     sources.add(root.resolve("tools/harness/TwinJava.java"));
+    sources.add(root.resolve("tools/harness/FreezeProof.java"));
     Path output = root.resolve(".worldline/clientstep/runner");
     Path stamp = output.resolveSibling("runner.stamp");
     List<String> javac = new ArrayList<>(List.of(javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8",

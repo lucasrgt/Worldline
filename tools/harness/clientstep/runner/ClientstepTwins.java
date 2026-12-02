@@ -48,6 +48,11 @@ final class ClientstepTwins {
    * once they have been compared.
    */
   String agree(Path script) throws Exception {
+    return agree(script, false);
+  }
+
+  /** As above; {@code confirm} runs the official twin once, for a case whose 4/4 proof holds (FreezeProof). */
+  String agree(Path script, boolean confirm) throws Exception {
     String name = ClientstepWorkspace.stem(script);
     official = w.officialJar();
     boolean connect = ClientstepConnectRun.connect(script);
@@ -55,9 +60,9 @@ final class ClientstepTwins {
     if (!w.twin.isModular())
       ensurePre(connect, server);
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
-    for (String twin : VerifyMode.twins(TWINS)) {
+    for (String twin : confirm ? new String[] {"official"} : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<>();
-      for (int run = 1; run <= VerifyMode.runs(); run++) {
+      for (int run = 1; run <= (confirm ? 1 : VerifyMode.runs()); run++) {
         Path directory = w.out.resolve("runs/" + name + "-" + twin + "-" + run);
         if (Files.exists(directory))
           w.delete(directory);

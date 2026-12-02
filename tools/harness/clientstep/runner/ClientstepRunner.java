@@ -19,6 +19,8 @@ public final class ClientstepRunner {
   private final ClientstepWorkspace w;
   private final java.util.Map<String, String> checked = new java.util.TreeMap<>(); // the receipt's cases
   private final List<String> customDiffs = new ArrayList<>();
+  private final java.util.Map<String, String> confirmed = new java.util.TreeMap<>(); // case -> its 4/4 commit
+  private final java.util.Map<String, FreezeProof> proofs = new java.util.HashMap<>();
 
   private ClientstepRunner(ClientstepGame game) {
     w = new ClientstepWorkspace(game);
@@ -122,8 +124,9 @@ public final class ClientstepRunner {
       throw new IllegalStateException("client lockstep (" + w.game.id + ") jdk" + w.twin.major()
           + ": " + customDiffs.size() + " script(s) diverged from JDK 21 frozen hashes: " + customDiffs);
     if (!w.twin.isCustom() && List.of("verify", "freeze", "connect-verify", "connect-freeze").contains(selector))
-      VerifyReceipt.write(w.root, (w.game.is125() ? "1.2.5/" : "") + "vanilla/client-simulation", selector,
-          "4/4 MATCH", checked);
+      VerifyReceipt.write(w.root, entry(), selector, "4/4 MATCH" + (confirmed.isEmpty() ? "" : " ("
+          + (checked.size() - confirmed.size()) + " run 4/4, " + confirmed.size() + " confirmed against their 4/4"
+          + " run)"), checked, confirmed);
     if (w.coverage)
       new ClientstepCoverage(w).report();
   }
@@ -150,11 +153,41 @@ public final class ClientstepRunner {
         "mapped client classes are missing; run the controlled-client-tick smoke once so RetroMCP recompiles them");
   }
 
+  private String entry() {
+    return (w.game.is125() ? "1.2.5/" : "") + "vanilla/client-simulation";
+  }
+
+  /**
+   * The 4/4 proofs a freeze may reuse (FreezeProof): headless and connect cases read their own receipts.
+   * The toolchain is the pinned artifacts and the b1.7.3 client and mappings pins.
+   */
+  private FreezeProof proof(Path script) throws Exception {
+    String prefix = ClientstepConnectRun.connect(script) ? "connect-" : "";
+    FreezeProof proof = proofs.get(prefix);
+    if (proof == null) {
+      proof = w.coverage || w.twin.isCustom() ? FreezeProof.NONE
+          : FreezeProof.load(w.root, VerifyReceipt.receipts(w.root, entry()),
+              List.of("artifacts", "smokes/controlled-client-tick/smoke.properties"), prefix, "4/4 MATCH");
+      proofs.put(prefix, proof);
+    }
+    return proof;
+  }
+
   /** Checks (or with freeze, rewrites) NAME.sha256; "# clientstep: publish-trace" also publishes NAME.trace. */
   private void evidence(ClientstepTwins twins, Path script, boolean freeze) throws Exception {
     String name = ClientstepWorkspace.stem(script);
-    String sha = twins.agree(script);
+    Path frozenFile = script.resolveSibling(name + ".sha256");
+    String before = Files.isRegularFile(frozenFile) ? Files.readString(frozenFile, StandardCharsets.UTF_8).trim()
+        : null;
+    String base = freeze ? proof(script).base(name, before, script) : null;
+    String sha = twins.agree(script, base != null);
     checked.put(name, sha);
+    if (base != null) {
+      require(sha.equals(before), name + " diverged from its frozen sha256 " + before + ": " + sha);
+      confirmed.put(name, base);
+      System.out.println("  confirmed " + name + ": 1 official process, MATCH, 4/4 at " + base.substring(0, 9));
+      return;
+    }
     Path produced = w.out.resolve(name + ".trace");
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
     boolean publish = Files.readAllLines(script).contains("# clientstep: publish-trace");

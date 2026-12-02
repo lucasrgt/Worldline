@@ -105,6 +105,26 @@ game, variant, domain and evidence hash to equal its PIN's; a seal drops the rec
 evidence it replaces. After a merge that left an entry's inputs alone, that entry's receipt still
 describes its evidence, so verify-fast is enough for it.
 
+## Freezing only what is new
+
+A freeze of the server lockstep (b1.7.3 and 1.2.5 vanilla) and of the client lockstep (headless,
+connect and real-window cases) runs the full 4/4 only for the cases that need it. A case whose
+proof still holds runs the official JAR once, and that run must reproduce its frozen hash. The
+proof holds when a full receipt of the entry lists the case with its current hash, was made on the
+running JDK at a commit in HEAD's history, and nothing has changed since that commit in:
+
+- the case's script;
+- `artifacts/` (the pinned game JARs, RetroMCP, patched Fernflower and mappings);
+- the mapped twin's sources (`tools/harness/lockstep/<mapped sources>`), or the client JAR and
+  mappings pins for the client;
+- for real-window cases, the sound resource manifest.
+
+Uncommitted edits count as changes. The receipt records each confirmed case as
+`confirmed.NAME=COMMIT`, the commit of the 4/4 run that proves it, so proofs chain across freezes.
+`WORLDLINE_FREEZE_FULL=1` runs every case 4/4. A JDK or toolchain change, and the final release
+seal, therefore run everything in full. The render oracle freezes single scenes with
+`RenderOracle.java freeze SCENE`. The other oracles still freeze every case.
+
 ## Waiting for a batch
 
 Start each verification batch as one background command that reports once when it ends, for

@@ -35,6 +35,8 @@ public final class ServerLockstep {
   private final Map<String, String> checked = new java.util.concurrent.ConcurrentHashMap<>(); // for the receipt
   private TwinJava twin;
   private Path mappedR8, agentJar;
+  private final Map<String, String> confirmed = new java.util.concurrent.ConcurrentHashMap<>(); // case -> 4/4 commit
+  private FreezeProof proof = FreezeProof.NONE;
 
   TwinJava twin() { return twin; }
   ServerLockstep() { this("b1.7.3"); }
@@ -97,6 +99,10 @@ public final class ServerLockstep {
     }
     if (selector.equals("verify") || selector.equals("freeze")) {
       List<Path> scripts = evidenceScripts();
+      String entry = (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation";
+      if (selector.equals("freeze") && !ServerLockstepCoverage.enabled() && !twin.isCustom()) // same JDK only
+        proof = FreezeProof.load(root, VerifyReceipt.receipts(root, entry), List.of("artifacts",
+            "tools/harness/lockstep/" + game.mappedSources));
       int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
       require(parallel >= 1 && parallel <= 4, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
       require(parallel == 1 || !ServerLockstepCoverage.enabled(), "coverage runs one script at a time");
@@ -104,7 +110,7 @@ public final class ServerLockstep {
       Map<Path, java.util.concurrent.Future<String>> results = new java.util.HashMap<>();
       CaseDurations durations = new CaseDurations(root, "server-lockstep-" + game.id
           + (VerifyMode.fast() ? "-fast" : ""));
-      for (Path script : durations.longestFirst(scripts, ServerLockstep::stem, ServerLockstep::estimate))
+      for (Path script : durations.longestFirst(scripts, ServerLockstep::stem, ServerLockstepProcesses::estimate))
         results.put(script, pool.submit(() -> { // longest first; the output stays in name order
           long started = System.nanoTime();
           String line = evidence(classes, script, selector.equals("freeze"));
@@ -120,9 +126,10 @@ public final class ServerLockstep {
           failures.add(error.getCause().getMessage());
         }
       require(failures.isEmpty(), String.join("; ", failures));
+      String proofs = confirmed.isEmpty() ? "" : " (" + (checked.size() - confirmed.size()) + " run 4/4, "
+          + confirmed.size() + " confirmed against their 4/4 run)";
       if (!twin.isCustom())
-        VerifyReceipt.write(root, (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation",
-            selector, "4/4 MATCH", checked);
+        VerifyReceipt.write(root, entry, selector, "4/4 MATCH" + proofs, checked, confirmed);
       if (ServerLockstepCoverage.enabled())
         ServerLockstepCoverage.aggregate(root, out, scripts.stream().map(ServerLockstep::stem).toList(),
             game, game.evidence(root).resolve("coverage.tsv"));
@@ -157,9 +164,15 @@ public final class ServerLockstep {
   private String evidence(Path classes, Path script, boolean freeze) throws Exception {
     String name = stem(script);
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
-    String sha = agree(classes, script, null, freeze || !Files.isRegularFile(frozen) ? null
-        : Files.readString(frozen, StandardCharsets.UTF_8).trim());
+    String before = Files.isRegularFile(frozen) ? Files.readString(frozen, StandardCharsets.UTF_8).trim() : null;
+    String base = freeze ? proof.base(name, before, script) : null;
+    String sha = agree(classes, script, null, freeze && base == null ? null : before, base != null);
     checked.put(name, sha);
+    if (base != null) {
+      require(sha.equals(before), name + " diverged from its frozen sha256 " + before + ": " + sha);
+      confirmed.put(name, base);
+      return "  confirmed " + name + ": 1 official process, MATCH, 4/4 at " + base.substring(0, 9) + "\n";
+    }
     Path produced = out.resolve(name + ".trace");
     boolean publish = Files.readAllLines(script).contains("# lockstep: publish-trace");
     if (freeze) {
@@ -195,8 +208,16 @@ public final class ServerLockstep {
    * and stops at its first differing line.
    */
   String agree(Path classes, Path script, ServerLockstepVariant variant, String frozen) throws Exception {
+    return agree(classes, script, variant, frozen, false);
+  }
+
+  /** As above; {@code confirm} runs the official twin once against {@code frozen} (FreezeProof). */
+  String agree(Path classes, Path script, ServerLockstepVariant variant, String frozen, boolean confirm)
+      throws Exception {
     String name = (variant == null ? "" : variant.id + "-") + stem(script);
-    String[] twins = variant == null ? VerifyMode.twins(TWINS) : new String[] {variant.twin()};
+    String[] twins = variant != null ? new String[] {variant.twin()}
+        : confirm ? new String[] {"official"} : VerifyMode.twins(TWINS);
+    int runs = confirm ? 1 : VerifyMode.runs();
     if (variant != null && variant.launch.equals("knot"))
       ServerLockstepKnot.prepare(root, classes, variant, game.officialJar(root));
     String covTwin = variant == null ? ServerLockstepCoverage.targetTwin() : variant.twin();
@@ -206,10 +227,10 @@ public final class ServerLockstep {
     List<Path> traces = new ArrayList<>();
     List<String> labels = new ArrayList<>();
     Path kept = out.resolve(name + ".trace");
-    boolean reference = VerifyMode.fast() && frozen != null && Files.isRegularFile(kept) && frozen.equals(
-        HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(kept))));
+    boolean reference = (VerifyMode.fast() || confirm) && frozen != null && Files.isRegularFile(kept)
+        && frozen.equals(HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(kept))));
     for (String twin : twins)
-      for (int run = 1; run <= VerifyMode.runs(); run++) {
+      for (int run = 1; run <= runs; run++) {
         if (processes.size() % batch == 0)
           for (int index = 0; index < processes.size(); index++)
             ServerLockstepProcesses.finish(processes, traces, index);
@@ -241,7 +262,7 @@ public final class ServerLockstep {
         ServerLockstepProcesses.finish(List.of(launch(classes, label[0], script, traces.get(index), world, List.of(),
             List.of(), variant, Map.of())), List.of(traces.get(index)), 0);
         throw new IllegalStateException("lockstep traces differ: " + traces.get(0) + " vs " + traces.get(index)
-            + " (first line " + firstDifference(traces.get(0), traces.get(index)) + ")");
+            + " (first line " + ServerLockstepProcesses.firstDifference(traces.get(0), traces.get(index)) + ")");
       }
     if (ServerLockstepCoverage.enabled())
       synchronized (ServerLockstep.class) {
@@ -309,24 +330,6 @@ public final class ServerLockstep {
           files.filter(path -> path.toString().endsWith(".script")).sorted().toList());
       require(!scripts.isEmpty(), "no evidence scripts under " + root.relativize(evidence));
       return scripts;
-    }
-  }
-
-  private static String firstDifference(Path left, Path right) throws IOException {
-    List<String> a = Files.readAllLines(left), b = Files.readAllLines(right);
-    for (int index = 0; index < Math.min(a.size(), b.size()); index++)
-      if (!a.get(index).equals(b.get(index)))
-        return (index + 1) + ": " + a.get(index) + " | " + b.get(index);
-    return Math.min(a.size(), b.size()) + 1 + ": length";
-  }
-
-  /** Static duration estimate of a case without a recorded time: about 20 ms per scripted tick. */
-  private static long estimate(Path script) {
-    try (Stream<String> lines = Files.lines(script)) {
-      return lines.filter(line -> line.startsWith("ticks ")).mapToLong(line -> 20 * Long.parseLong(line.substring(6)
-          .trim())).findFirst().orElse(10_000) + 2_000;
-    } catch (IOException | NumberFormatException error) {
-      return 10_000;
     }
   }
 
