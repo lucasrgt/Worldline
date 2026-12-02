@@ -1,0 +1,40 @@
+:root {color-scheme:light; color:#192e34; background:#f5f7f6; font:100%/1.5 system-ui,sans-serif}
+* {box-sizing:border-box}
+body {margin:0}
+.wrap {max-width:78rem; margin:auto; padding:0 clamp(1rem,4vw,3rem)}
+header {background:#142f37; color:#fff; border-bottom:4px solid #3d9684; padding:1.75rem 0 2rem}
+header span,.eyeline,small {font-size:.85rem; font-weight:600; letter-spacing:.02em}
+header span {color:#a8d9ce}
+h1,h2,h3,h4,p {margin:.35em 0}
+h1 {font-size:clamp(2.15rem,5vw,3rem); line-height:1.1}
+h2 {font-size:1.45rem; margin-bottom:.7rem}
+h3 {font-size:1.1rem}
+nav {display:flex; gap:.7rem 1.2rem; flex-wrap:wrap; padding:1rem 0; border-bottom:1px solid #bccac8}
+a,summary {color:#075e57}
+a:focus-visible,summary:focus-visible {outline:3px solid #a74617; outline-offset:3px}
+.skip {position:absolute; top:-6rem; background:#fff; padding:.8rem}
+.skip:focus {top:.4rem}
+section {margin:2rem 0 3rem; scroll-margin-top:1rem}
+.stats,.pair,.frames {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem}
+.stats {margin-bottom:1rem; max-width:38rem}
+.stat {display:flex; align-items:baseline; gap:.65rem; background:#e4eeeb; padding:.65rem .8rem; border-radius:3px}
+.stat strong {font-size:1.75rem; font-variant-numeric:tabular-nums}
+.scroll {overflow-x:auto; border:1px solid #c2cecb; border-radius:4px; margin:.4rem 0}
+table {width:100%; border-collapse:collapse; background:#fff; text-align:left; font-size:.93rem}
+td,th {vertical-align:top; padding:.55rem .75rem; border-bottom:1px solid #dfe5e3; overflow-wrap:anywhere}
+th {background:#e6ecea; color:#254339}
+tr:last-child td {border-bottom:0}
+article {margin:1rem 0; background:white; border:1px solid #c2cecb; padding:clamp(.65rem,2.5vw,1.5rem)}
+.eyeline,small,figcaption {color:#435c5a}
+.position {font-variant-numeric:tabular-nums}
+.pair {grid-template-columns:repeat(2,minmax(0,1fr)); margin:1rem 0}
+pre {white-space:pre; overflow:auto; background:#eef2f0; padding:.7rem; font-size:.88rem}
+figure {margin:0}
+img {display:block; width:100%; height:auto; background:#182431}
+figcaption {margin:.4rem 0}
+.hash {display:block; overflow-wrap:anywhere; font-size:.8rem}
+details {margin:.45rem 0} summary {cursor:pointer; font-weight:600}
+.badge {display:inline-block; padding:.1rem .5rem; border-radius:.2rem; font-weight:650}
+.passed {color:#17543a;background:#e0f1e7}.failed {color:#8b2024;background:#fbe3e4}.skipped {color:#574f38;background:#edeadd}
+@media(max-width:45rem){.frames,.pair{grid-template-columns:1fr}.stat{display:grid;gap:0}.scroll table{min-width:34rem}}
+@media print {nav,.skip{display:none}.wrap{max-width:100%}header{color:#142f37;background:white}.scroll,pre{overflow:visible}section{margin:1rem 0}figure{break-inside:avoid}}
