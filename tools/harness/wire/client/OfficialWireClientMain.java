@@ -33,13 +33,18 @@ public final class OfficialWireClientMain {
       WireNetCounter counter = tick.isLockstep()
           ? WireNetCounter.attach(nmField.get(net)) : WireNetCounter.observe(nmField.get(net));
       tick.accept(0);
-      OfficialClientSession session = new OfficialClientSession(mc, net, counter, tick);
+      boolean rare = "rare".equals(System.getProperty("wire.session"));
+      OfficialClientSession base = rare ? null
+          : new OfficialClientSession(mc, net, counter, tick);
+      OfficialClientRareSession rareSession = rare
+          ? new OfficialClientRareSession(mc, net, counter, tick) : null;
       Files.createDirectories(stateOut.getParent());
       try {
-        List<String> lines = session.execute();
+        List<String> lines = rare ? rareSession.execute() : base.execute();
         Files.write(stateOut, (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
       } catch (Exception error) {
-        List<String> partial = new java.util.ArrayList<>(session.snapshot());
+        List<String> partial = new java.util.ArrayList<>(
+            rare ? rareSession.snapshot() : base.snapshot());
         partial.add("stage.error " + error.getMessage());
         Files.write(stateOut,
             (String.join("\n", partial) + "\n").getBytes(StandardCharsets.UTF_8));

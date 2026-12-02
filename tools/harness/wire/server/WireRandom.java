@@ -13,7 +13,7 @@ public final class WireRandom {
    * The wire fixture's seeds; {@code -Dwire.seeds=WORLD,RAND,DIST,MATH,ENTITY,CONTAINER} replaces
    * them (the client lockstep's connect mode passes its script's seeds).
    */
-  private static final long[] SEEDS = seeds(System.getProperty("wire.seeds"));
+  private static final long[] SEEDS = WireTickServer.parseSeeds(System.getProperty("wire.seeds"));
   static final long WORLD_SEED = SEEDS[0];
   static final long RAND_SEED = SEEDS[1];
   static final long DIST_SEED = SEEDS[2];
@@ -25,22 +25,6 @@ public final class WireRandom {
   private static int nextWorld;
 
   private WireRandom() {
-  }
-
-  private static long[] seeds(String text) {
-    if (text == null) {
-      return new long[] {17320110707L, 17320110701L, 17320110702L, 17320110703L, 17320110704L,
-          17320110705L};
-    }
-    String[] part = text.split(",");
-    if (part.length != 6) {
-      throw new IllegalArgumentException("wire.seeds needs six values: " + text);
-    }
-    long[] values = new long[6];
-    for (int i = 0; i < 6; i++) {
-      values[i] = Long.parseLong(part[i].trim());
-    }
-    return values;
   }
 
   public static synchronized Random create(Object owner, String type, int ordinal) {
