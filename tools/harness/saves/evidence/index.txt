@@ -19,5 +19,7 @@ case maps-worldsaveddata save-path=save-all digest_sha256=c95f975856e8fdfc758607
 case maps-worldsaveddata-reload save-path=save-all digest_sha256=7eeb82a0dd4e5fa12a2777aede526c90b0e68cd9eafa841eb572f09830535459
 case tile-entities-edge-values save-path=stop digest_sha256=89f1187f6811871fa93ead53722c45326eba98991a6ee78803a6ff5ef67588e5
 case tile-entities-edge-reload save-path=stop digest_sha256=918982137055248e3fbc31cb40700bbbc32328fa169bdfdedd9da62bc94e1a26
+case level-dat-atomic-swap save-path=save-all digest_sha256=be6ba27951249d3ff3adf2365ef08bfbe328bffe5a1d744c11c30e07d233aeae
+case region-edge-limits save-path=save-all digest_sha256=69bc6b17fa8a18546f7087077eb2fa61a5435907e0563d69d653c3227468addd
 diff roundtrip-diff.txt save-path=save-all sha256=2da99d7606e95c34489d10b3b0520c83f6a7f7513a3d1ac00ca36f60f4b00620
 diff roundtrip-diff-stop.txt save-path=stop sha256=05015e5af79a270afadb5e6e1e6dee71b1931e738eb3342b10f039ba290ef138

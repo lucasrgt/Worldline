@@ -6,15 +6,15 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 mapped.twin=retromcp-b1.7.3
 jdk=temurin-21.0.13+9
 variant=vanilla
-evidence.sha256=9b5119765c607c00737a76e450e68a063af6029da372eaff8915d25e0da63c9b
+evidence.sha256=b49ffbbc16e248c460dad859997c5aaf64ca8a3b56b0964c1d7d822e79fa9e3b
 inputs=save scenarios (tools/harness/saves/evidence)
 twins=official,mapped
 divergence=0
-# JaCoCo 0.8.12 over the mapped b1.7.3 twin across 32 McRegion/Map/NBT/saves classes (20 runs); see docs/SAVES_ORACLE.md.
-coverage.mapped.lines=1013/1209
-coverage.mapped.branches=283/408
-coverage.mapped.instructions=4244/4959
-coverage.floor.mapped.lines=80
-coverage.floor.mapped.branches=65
-coverage.floor.mapped.instructions=82
-qualified.commit=f6a6627e3
+# JaCoCo 0.8.12 over the mapped b1.7.3 twin across 32 McRegion/Map/NBT/saves classes (22 runs); see docs/reference/saves.md.
+coverage.mapped.lines=1062/1209
+coverage.mapped.branches=308/408
+coverage.mapped.instructions=4438/4959
+coverage.floor.mapped.lines=85
+coverage.floor.mapped.branches=72
+coverage.floor.mapped.instructions=87
+qualified.commit=41ea8f600

@@ -66,7 +66,7 @@ java -Xmx1g -cp .worldline/gate/classes SubsystemCensus --dump
 ## Coverage summary
 
 Snapshot verified against official Beta 1.7.3 client and server JARs: **391 items total**
-(**353 COVERED**, **35 PARTIAL**, **3 UNCOVERED**).
+(**361 COVERED**, **27 PARTIAL**, **3 UNCOVERED**).
 
 | Kind | Total | COVERED | PARTIAL | UNCOVERED | Primary evidence today |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -78,9 +78,9 @@ Snapshot verified against official Beta 1.7.3 client and server JARs: **391 item
 | `texture-fx` | 8 | 8 | 0 | 0 | `render/evidence/*.evidence` frames, `anim-portal-fx`, per-tick `tfx` hashes in `clientstep/evidence/feel-weather-portal.script` |
 | `overlay` | 24 | 22 | 2 | 0 | `render/evidence/{hud-*,opt-*,view-*,anim-block-break,anim-first-person-swing}.evidence` |
 | `achievement-stat` | 43 | 43 | 0 | 0 | `client-trace 5` `st`, `au` and `ar` lines in `clientstep/evidence/stat-*.script`; `stat.joinMultiplayer` in `clientstep/evidence/connect/mp-login.script` |
-| `client-file` | 18 | 8 | 9 | 1 | `flow-world-*`, `flow-texture-packs`, `file-*` probe dumps; stats files in `clientstep/evidence/stat-*.script`; save schemas in `saves/evidence/` |
+| `client-file` | 18 | 16 | 1 | 1 | `flow-world-*`, `flow-texture-packs`, `file-*` probe dumps; stats files in `clientstep/evidence/stat-*.script`; saves, maps, Nether, players, and region digests in `saves/evidence/` |
 | `server-periodic` | 72 | 68 | 4 | 0 | `lockstep/evidence/coverage.tsv`, `lockstep/evidence/mp-*.script`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
-| **Total** | **391** | **353** | **35** | **3** | |
+| **Total** | **391** | **361** | **27** | **3** | |
 
 ### Beta 1.7.3 server audio and particle boundary
 
@@ -120,7 +120,7 @@ controls, audio, and client-only persistence.
 | 17 | `periodic:entity.EntityFish` | `PARTIAL` | Fishing bobber bite window, hooked-entity pull vector, and line snap distance. |
 | 18 | `periodic:loop.thunder-lightning-strike` | `COVERED` | Natural `1/100000` per-chunk thunderbolt selection and biome sky check in `doRandomUpdateTicks` (frozen in `mp-thunder-lightning.script`). |
 | 19 | `periodic:entity.EntityChicken` | `PARTIAL` | Periodic `6000..12000`-tick natural egg-laying timer in `onLivingUpdate`. |
-| 20 | `renderer:MapItemRenderer`, `file:map-data-dat` | `PARTIAL` | Held map rendering from `0x83 MapData` updates, player cursors, and `idcounts.dat` persistence. |
+| 20 | `renderer:MapItemRenderer`, `file:map-data-dat` | `PARTIAL`/`COVERED` | Held map rendering from `0x83 MapData` updates, player cursors, and `idcounts.dat` / `map_*.dat` persistence (`maps-worldsaveddata*`). |
 
 ### Priority 2: Local player perception and client persistence gaps (Top 21-30)
 
@@ -135,7 +135,7 @@ controls, audio, and client-only persistence.
 | 27 | `texture-fx:TexturePortalFX` + multi-frame `Texture*FX` | `COVERED` | Portal block animated atlas plus tick-by-tick texel/compass/watch progression. |
 | 28 | `file:options.txt`, `setting:key.*`, `setting:option.*`/`toggle.*`, `gui:GuiControls`, `gui:GuiVideoSettings` | `COVERED` (music and sound volume `PARTIAL`) | Options file roundtrip, key rebinding, F5 third-person, F8 smooth camera, sensitivity, anaglyph, bobbing. |
 | 29 | `file:stats-user-dat`, `file:stats-dir`, `gui:GuiStats`, `gui:GuiAchievements` | `COVERED`/`PARTIAL` | Client stats file JSON + MD5 checksum atomic swap (`_unsent.dat`/`.old`/`.tmp`, `client-trace 5`) and stats/achievement screens. |
-| 30 | `file:saves-dir`, `level.dat_new`/`level.dat_old`, `texturepacks-dir`, `screenshots-dir`, `resources-dir`, world/pack GUIs | `COVERED`/`PARTIAL` | Singleplayer world list/create/rename/delete, atomic `level.dat` recovery, `.zip` packs, F2 PNGs, `resources/`. |
+| 30 | `file:saves-dir`, `level.dat_new`/`level.dat_old`, `texturepacks-dir`, `screenshots-dir`, `resources-dir`, world/pack GUIs | `COVERED` (`resources-dir` `PARTIAL`) | Singleplayer world list/create/rename/delete, atomic `level.dat` swap & recovery, `.zip` packs, F2 PNGs, `resources/`. |
 
 ## Open limitations
 
@@ -170,9 +170,9 @@ controls, audio, and client-only persistence.
   client gets the first `Packet13` with its login, so the screen closes in its first tick),
   `GuiAchievements` and `GuiSlot` dragging, `GuiStats` tabs with counters, the volume values
   without a sound system, `MapItemRenderer` with explored pixels, single frames of `RenderFish`
-  and `RenderLightningBolt`, the network half of
-  `resources/`, and `level.dat_new`, which only exists between two renames inside
-  `SaveHandler.saveWorldInfo`. See [Rendering and GUI oracle](rendering.md).
+  and `RenderLightningBolt`, and the network half of `resources/`.
+  `level.dat_new` is observed synchronously mid-swap between renames in
+  `saves/evidence/level-dat-atomic-swap.digest`. See [Rendering and GUI oracle](rendering.md).
 - **Unreachable rows (3 `UNCOVERED`):** `gui:GuiUnused` has no constructor and no construction
   site in the client JAR. `renderer:RenderEntity` is the `Entity.class` fallback of
   `RenderManager`; every entity class that enters a world has a more specific renderer (only
