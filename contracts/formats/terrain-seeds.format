@@ -1,0 +1,39 @@
+# Terrain seed plans: an optional region line (target square and load halo, default
+# -4 4 -4 4 load -6 6 -6 6) and one "name seed" line per seed. Used by the origin-halo suites
+# (seeds.txt, origin-halo-seeds.txt) and the real-start suites (real-start-seeds.txt, which has
+# no region line). Hand-written evidence: no code writes these files. The targeted case lists
+# have their own parser and shape (terrain-cases.format).
+format terrain-seeds
+status stable
+versions 1
+kind lines
+hand-edited
+fixed-version 1
+comments
+doc docs/reference/worldgen.md#frozen-evidence-suites-and-digests-61-traces
+evidence tools/harness/terrain/evidence/seeds.txt
+evidence tools/harness/terrain/evidence/origin-halo-seeds.txt
+evidence tools/harness/terrain/evidence/real-start-seeds.txt
+evidence evidence/*/vanilla/worldgen/seeds.txt
+evidence evidence/*/vanilla/worldgen/real-start-seeds.txt
+# TerrainSeeds.readSeeds trims every line, skips blank and # lines, takes "region" as the only tag
+# and every other line as a seed.
+reader tools/harness/terrain/runner/TerrainSeeds.java subset "([a-z]+)"\.equals\(parts\[0\]\)
+# Also read: tools/harness/crosscheck/CrossCheckSpawn.java reads real-start-seeds.txt as bare
+# "name seed" lines and names no tag (a region line would be taken as a seed named "region").
+
+type case-name /[a-z0-9][a-z0-9-]*/
+
+line region once
+  min-cx int
+  max-cx int
+  min-cz int
+  max-cz int
+  'load'
+  load-min-cx int
+  load-max-cx int
+  load-min-cz int
+  load-max-cz int
+line - seed noscan
+  name case-name
+  seed long

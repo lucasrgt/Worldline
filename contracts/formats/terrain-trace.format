@@ -1,0 +1,99 @@
+# The terrain oracle trace: one file per (seed, dimension, region) run, compared byte for byte
+# across the four twin processes. Version 1 is Beta 1.7.3 (legacy 128-high chunks), version 2 is
+# Minecraft 1.2.5 (Anvil sections). The header picks the version from the game, not from the
+# chunk layout.
+#
+# No trace body is committed: the frozen evidence is the whole-trace SHA-256 in
+# tools/harness/terrain/evidence/*.sha256 and evidence/1.2.5/vanilla/worldgen/*.sha256, so this
+# schema has no evidence glob and the drift check validates the writer and readers only.
+format terrain-trace
+status stable
+versions 1 2
+kind lines
+header terrain-trace {version}
+doc docs/reference/worldgen.md#trace-format-terrain-trace-1
+writer tools/harness/terrain/common/TerrainDriver.java writeLine\(out, "([a-z_0-9]+)[ ]
+# Reads seed, aux_seeds and spawn of a local real-start trace (the t-prefixed variables; the
+# same loop shape for the lockstep trace assigns l-prefixed ones).
+reader tools/harness/crosscheck/CrossCheckTraceOverlay.java subset startsWith\("([a-z_]+) "\)\) \{\s*t[A-Z]
+# Also read, without naming any tag: modules/testkit/src/main/java/worldline/testkit/DomainTraceFields.java
+# (diffTerrainLine keys chunk lines by their two leading integers, every other line is a header
+# line) and DomainTraceDiff.java (dispatches on the header word).
+
+enum game-id 1.2.5
+enum mode real-start
+# TerrainConfig passes any --type value through to the game; these are the frozen ones.
+enum world-type DEFAULT FLAT
+enum dimension 0 -1 1
+type mask16 /[0-9a-f]{4}/
+
+line game v2 once
+  id game-id
+line mode once
+  value mode
+line world_type v2 once
+  type world-type
+line seed once
+  seed long
+line dimension once
+  dim dimension
+# Real-start only: the spawn the game chose and the 196-block preload square around it.
+line spawn once
+  x int
+  y int
+  z int
+line preload once
+  radius uint
+  'region'
+  min-cx int
+  max-cx int
+  min-cz int
+  max-cz int
+  'walk'
+  walk-chunks uint
+# Declared-region runs only: the recorded target square and the larger load halo.
+line region once
+  min-cx int
+  max-cx int
+  min-cz int
+  max-cz int
+  'load'
+  load-min-cx int
+  load-max-cx int
+  load-min-cz int
+  load-max-cz int
+line aux_seeds once
+  rand= long
+  dist= long
+  math= long
+  entity= long
+  container= long
+line jdk once
+  feature uint
+line jar_sha256 once
+  sha256 sha256
+# One line per chunk in (cx, cz) ascending order. Written by concatenation, so the scan skips it.
+line - chunk v1 noscan
+  cx int
+  cz int
+  blocks= sha256
+  meta= sha256
+  skylight= sha256
+  blocklight= sha256
+  height= sha256
+  biomes= sha256
+  populated= bool01
+line - chunk v2 noscan
+  cx int
+  cz int
+  sections= mask16
+  blocks= sha256
+  add= sha256 ?
+  meta= sha256
+  skylight= sha256
+  blocklight= sha256
+  height= sha256
+  biomes= sha256
+  populated= bool01
+line end last once
+  chunks uint

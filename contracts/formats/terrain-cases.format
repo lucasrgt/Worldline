@@ -1,0 +1,47 @@
+# Targeted terrain cases: one tagless line per case, with the region and load halo spelled out.
+# Beta 1.7.3 lists omit the world type (11 tokens, DEFAULT implied); Minecraft 1.2.5 lists carry
+# it (12 tokens). Hand-written evidence: no code writes these files.
+format terrain-cases
+status stable
+versions 1
+kind lines
+hand-edited
+fixed-version 1
+comments
+doc docs/reference/worldgen.md#targeted-coverage-cases-evidencetargeted-casestxt-evidencetargeted-digestssha256
+evidence tools/harness/terrain/evidence/targeted-cases.txt
+evidence evidence/*/vanilla/worldgen/targeted-cases.txt
+# Read by tools/harness/terrain/runner/TerrainSeeds.java (readTargetedCases: trims, skips blank
+# and # lines, splits on whitespace). It names no tag, so it is not a reader statement.
+
+type case-name /[a-z0-9][a-z0-9-]*/
+# A single dimension, "both" (0 and -1) or "all" (0, -1 and 1).
+type dims /-?[0-9]+|both|all/
+# TerrainSeeds passes the token through to the game; these are the frozen ones.
+enum world-type DEFAULT FLAT
+
+line - untyped noscan
+  name case-name
+  seed long
+  dims dims
+  min-cx int
+  max-cx int
+  min-cz int
+  max-cz int
+  load-min-cx int
+  load-max-cx int
+  load-min-cz int
+  load-max-cz int
+line - typed noscan
+  name case-name
+  seed long
+  world-type world-type
+  dims dims
+  min-cx int
+  max-cx int
+  min-cz int
+  max-cz int
+  load-min-cx int
+  load-max-cx int
+  load-min-cz int
+  load-max-cz int
