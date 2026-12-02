@@ -79,9 +79,10 @@ final class ClientstepInputs {
     }
     if ("fill".equals(cmd)) {
       int changed = 0;
-      for (int bx = x(op[1]); bx <= x(op[4]); bx++) {
-        for (int by = y(op[5]); by >= y(op[2]); by--) {
-          for (int bz = z(op[3]); bz <= z(op[6]); bz++) {
+      // corners in either order, like the server's fill (ClientstepServer)
+      for (int bx = Math.min(x(op[1]), x(op[4])); bx <= Math.max(x(op[1]), x(op[4])); bx++) {
+        for (int by = Math.max(y(op[2]), y(op[5])); by >= Math.min(y(op[2]), y(op[5])); by--) {
+          for (int bz = Math.min(z(op[3]), z(op[6])); bz <= Math.max(z(op[3]), z(op[6])); bz++) {
             if (world.setBlockAndMetadataWithNotify(
                 bx, by, bz, Integer.parseInt(op[7]), Integer.parseInt(op[8]))) {
               changed++;

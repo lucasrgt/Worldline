@@ -126,9 +126,6 @@ restructure sync point, where the affected entries are resealed together.
   token (`op[5]`), which is the `0`. Fixing either side changes the generated scripts' traces.
 - `WireNormalizer` and `WireMultiNormalizer` write the fixed line `seed 17320110707` instead of
   the session's seed; writing the real seed changes every frozen `session.trace`.
-- The client's `fill` (b1.7.3 and 1.2.5 `ClientstepInputs`) walks `x1..x2`, `y2..y1` and
-  `z1..z2`, so reversed corners silently change nothing and echo `0`. Failing instead changes
-  what a frozen script would do with them.
 - PIN text inside the hashed PIN files: the b1.7.3 and 1.2.5 `worldgen` PINs cite
   `docs/TERRAIN_ORACLE.md`, which no longer exists (now `docs/reference/worldgen.md`), and the
   b1.7.3 `protocol` PIN still says `jdk=temurin-21.0.12+8` while the other PINs say

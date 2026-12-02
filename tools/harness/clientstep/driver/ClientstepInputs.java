@@ -120,9 +120,10 @@ final class ClientstepInputs {
             Integer.parseInt(op[4]), Integer.parseInt(op[5])));
       case "fill":
         int changed = 0;
-        for (int x = x(op[1]); x <= x(op[4]); x++)
-          for (int y = y(op[5]); y >= y(op[2]); y--)
-            for (int z = z(op[3]); z <= z(op[6]); z++)
+        // corners in either order, like the server's fill (ClientstepServer)
+        for (int x = Math.min(x(op[1]), x(op[4])); x <= Math.max(x(op[1]), x(op[4])); x++)
+          for (int y = Math.max(y(op[2]), y(op[5])); y >= Math.min(y(op[2]), y(op[5])); y--)
+            for (int z = Math.min(z(op[3]), z(op[6])); z <= Math.max(z(op[3]), z(op[6])); z++)
               if (world.setBlockAndMetadataWithNotify(x, y, z, Integer.parseInt(op[7]), Integer.parseInt(op[8])))
                 changed++;
         return echo + " " + changed;

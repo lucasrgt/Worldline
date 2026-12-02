@@ -293,7 +293,7 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `button ID` | press and release on the open screen's `GuiButton` ID |
 | `respawn` | the death screen's Respawn button, or Escape when another screen is open |
 | `set x y z ID META` | `setBlockAndMetadataWithNotify` |
-| `fill x1 y1 z1 x2 y2 z2 ID META` | `set` over the box, top layer first |
+| `fill x1 y1 z1 x2 y2 z2 ID META` | `set` over the box, top layer first; corners in either order |
 | `give SLOT ID COUNT DAMAGE` | inventory slot (0..35 main, 36..39 armour); ID 0 empties it |
 | `clear` | empties main, armour and the cursor stack |
 | `tp x y z` | feet position (doubles, relative), motion and fall distance zeroed |
