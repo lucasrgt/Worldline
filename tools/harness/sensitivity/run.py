@@ -185,6 +185,9 @@ def classify(folder, result, exit_code):
 
 def write_atlas(directory, rows):
     # Publish only complete rows. An interrupted campaign retains its completed case reports.
+    names = {"detected": "detected", "survived": "exercised-equal",
+             "not-exercised": "not-activated", "inconclusive": "inconclusive"}
+    rows = [dict(row, classification=names[row["status"]]) for row in rows]
     gaps = []
     for mutant in dict.fromkeys(row["mutant"] for row in rows):
         counts = Counter(row["status"] for row in rows if row["mutant"] == mutant)
