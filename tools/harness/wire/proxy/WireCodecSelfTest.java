@@ -35,6 +35,9 @@ public final class WireCodecSelfTest {
   }
 
   private static void verifyCandidateTick() {
+    if (!WireServerHandle.externalCommand("candidate", 0).equals(List.of("candidate"))
+        || !WireServerHandle.externalCommand("candidate", 12001).equals(List.of("candidate", "--step-port", "12001")))
+      throw new IllegalStateException("external server command lost its control port");
     String packet = "S2C 0x00 t=1 raw_sha256=abc\n";
     var frozen = new WireEvidence.Frozen(packet, "", "state\n", "");
     var norm = new WireNormalizer.Result(packet.replace("t=1", "t=2"), "", 1, 0, 0, 0);

@@ -27,6 +27,7 @@ final class WireServerHandle implements AutoCloseable {
   private final int stepPort;
   private final List<String> logLines = Collections.synchronizedList(new ArrayList<>());
   private Process process;
+  private boolean reportExternalClock;
 
   private WireServerHandle(Path runDir, int port, int stepPort) {
     this.runDir = runDir;
@@ -75,9 +76,9 @@ final class WireServerHandle implements AutoCloseable {
     int port = findFreePort();
     int controlPort = stepped ? separatePort(port) : 0;
     WireServerHandle handle = new WireServerHandle(runDir, port, controlPort);
+    handle.reportExternalClock = stepped;
     handle.prepareDir(fixtureWorld, game, multi);
-    List<String> cmd = parseCommand(serverSpec);
-    handle.launch(cmd, 60);
+    handle.launch(externalCommand(serverSpec, controlPort), 60);
     return handle;
   }
 
@@ -202,6 +203,7 @@ final class WireServerHandle implements AutoCloseable {
   @Override
   public void close() {
     stopCleanly();
+    if (reportExternalClock) System.out.println("stepped server console:\n" + tail());
   }
 
   private static int findFreePort() throws IOException {
@@ -214,6 +216,12 @@ final class WireServerHandle implements AutoCloseable {
     int fresh;
     do { fresh = findFreePort(); } while (fresh == gamePort);
     return fresh;
+  }
+
+  static List<String> externalCommand(String spec, int controlPort) {
+    List<String> command = new ArrayList<>(parseCommand(spec));
+    if (controlPort > 0) command.addAll(List.of("--step-port", Integer.toString(controlPort)));
+    return command;
   }
 
   private static List<String> parseCommand(String spec) {
