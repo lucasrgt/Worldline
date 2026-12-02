@@ -14,6 +14,15 @@ import java.util.stream.Stream;
 final class WireEvidence {
   private final Path evidenceDir;
 
+  static void writeRecord(Path dir, WireRunner.SessionRun run) throws Exception {
+    Files.createDirectories(dir);
+    Files.writeString(dir.resolve("raw.trace"), run.norm().rawDumpText, StandardCharsets.UTF_8);
+    Files.writeString(dir.resolve("session.trace"), run.norm().traceText, StandardCharsets.UTF_8);
+    String sha = HexDigest.sha256Hex(run.norm().traceText.getBytes(StandardCharsets.UTF_8));
+    Files.writeString(dir.resolve("session.sha256"), sha + "\n", StandardCharsets.UTF_8);
+    Files.writeString(dir.resolve("client-state.txt"), run.clientState(), StandardCharsets.UTF_8);
+  }
+
   WireEvidence(Path root) {
     this(root, "b1.7.3", false);
   }

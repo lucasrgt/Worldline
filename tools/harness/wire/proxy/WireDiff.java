@@ -1,3 +1,6 @@
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,6 +41,23 @@ public final class WireDiff {
    */
   public static String withoutTicks(String trace) {
     return trace.replaceAll(" t=\\d+ raw_sha256=", " raw_sha256=");
+  }
+
+  static boolean candidate(String label, Path out, String tag, WireEvidence.Frozen frozen,
+      WireRunner.SessionRun run, boolean stepped) throws Exception {
+    Path record = out.resolve(tag + "-record");
+    WireEvidence.writeRecord(record, run);
+    Report report = candidateReport(label, frozen, run, stepped);
+    Files.writeString((stepped ? record : out).resolve("diff-report.txt"), report.text, StandardCharsets.UTF_8);
+    System.out.print(report.text);
+    return report.passed;
+  }
+
+  static Report candidateReport(String label, WireEvidence.Frozen frozen, WireRunner.SessionRun run,
+      boolean stepped) {
+    String trace = run.norm().traceText;
+    return compare(label, stepped ? frozen.trace() : withoutTicks(frozen.trace()),
+        stepped ? trace : withoutTicks(trace), frozen.state(), run.clientState(), run.proxyErrors());
   }
 
   public static Report compare(String label, String expectedTrace, String actualTrace,
@@ -140,4 +160,19 @@ public final class WireDiff {
     int idx = line.indexOf(" raw_sha256=");
     return idx >= 0 ? line.substring(idx + " raw_sha256=".length()) : "-";
   }
+  static void requireIdenticalPair(Path outDir, WireRunner.SessionRun r1, WireRunner.SessionRun r2) throws Exception {
+    if (!r1.proxyErrors().isEmpty() || !r2.proxyErrors().isEmpty()) {
+      throw new IllegalStateException("proxy errors: r1=" + r1.proxyErrors()
+          + " r2=" + r2.proxyErrors());
+    }
+    if (!r1.norm().traceText.equals(r2.norm().traceText) || !r1.clientState().equals(r2.clientState())) {
+      WireDiff.Report diff = WireDiff.compare("run1-vs-run2", r1.norm().traceText,
+          r2.norm().traceText, r1.clientState(), r2.clientState(), List.of());
+      Path diffFile = outDir.resolve("nondeterminism-diff.txt");
+      Files.writeString(diffFile, diff.text, StandardCharsets.UTF_8);
+      System.err.print(diff.text);
+      throw new IllegalStateException("repeated runs diverged; see " + diffFile);
+    }
+  }
+
 }

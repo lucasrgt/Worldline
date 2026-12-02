@@ -117,6 +117,25 @@ final class ClientstepTwins {
     return sha;
   }
 
+  /** Run the official headless client once against an explicitly selected external server. */
+  void candidate(Path script, Path binary) throws Exception {
+    official = w.officialJar();
+    String name = ClientstepWorkspace.stem(script);
+    String expected = Files.readString(script.resolveSibling(name + ".sha256")).trim();
+    Path directory = Files.createTempDirectory(w.out, "candidate-" + name + "-");
+    Path trace = directory.resolve("session.trace");
+    var server = new ClientstepConnectRun(w, classes);
+    Process process = server.run("official", script, directory,
+        (properties, arguments) -> launch("official", script, trace, directory, null, properties, arguments), binary);
+    String output = Files.readString(log(trace), StandardCharsets.UTF_8);
+    ClientstepWorkspace.require(process.exitValue() == 0 && output.contains(HEADLESS)
+        && output.replace('\\', '/').contains(w.game.officialSourceMarker), "candidate run failed: " + directory);
+    String actual = HexDigest.sha256Hex(Files.readAllBytes(trace));
+    System.out.println("CONNECT_CANDIDATE case=" + name + " expected=" + expected + " actual=" + actual
+        + " server=" + HexDigest.sha256Hex(Files.readAllBytes(binary)) + " trace=" + trace);
+    ClientstepWorkspace.require(actual.equals(expected), "candidate trace differs: " + directory);
+  }
+
   /**
    * One headless twin JVM: java.awt.headless, no DISPLAY/WAYLAND_DISPLAY/XAUTHORITY in its
    * environment, and a class path that holds no LWJGL, JInput or audio library, only the

@@ -46,6 +46,8 @@ public final class WireLauncher extends URLClassLoader {
       byte[] code = skipRewrite(name)
           ? bytes.toByteArray()
           : WireRewriter.rewrite(bytes.toByteArray());
+      if (name.equals("pf") && findResource("WireCloseClock.class") != null)
+        code = WireCloseTimerSite.rewrite(code);
       return defineClass(name, code, 0, code.length);
     } catch (IOException error) {
       throw new ClassNotFoundException(name, error);

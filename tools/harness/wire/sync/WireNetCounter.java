@@ -77,6 +77,7 @@ public final class WireNetCounter {
     }
     if (modeled) {
       counter.model = WireWriterModel.attach(networkManager);
+      if (type.getName().equals("pf")) WireCloseClock.attach(networkManager);
     }
     return counter;
   }
@@ -116,6 +117,7 @@ public final class WireNetCounter {
       return;
     }
     try {
+      if (networkManager.getClass().getName().equals("pf")) WireCloseClock.requireScheduled(networkManager);
       java.lang.reflect.Method shutdown =
           networkManager.getClass().getMethod(names.shutdown(), String.class, Object[].class);
       model.closeTimer(() -> {

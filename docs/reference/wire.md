@@ -333,7 +333,7 @@ verifies, since their clicks already ran there.
 
 ## Two-Way Crossplay Modes
 
-Both crossplay modes run the candidate free (no step port), so the diff drops the `t=` ticks of both
+The free-running crossplay modes run the candidate on its own clock, so the diff drops the `t=` ticks of both
 traces; `compare` reports the timing.
 
 - **`--server <exe>`**: launches an external server binary in a clean working directory populated
@@ -348,6 +348,20 @@ traces; `compare` reports the timing.
   `WORLDLINE_WIRE_USERNAME=WirePlayer`, `WORLDLINE_WIRE_GAME`, and `WORLDLINE_WIRE_STATE_OUT`
   (with `{host}`, `{port}`, `{state}` token expansion). Verified against an official Beta 1.7.3
   client wrapper (`status PASS`, 0 diffs across 905 lines).
+
+### Stepped Protocol 14 server
+
+```text
+java -Xmx1g tools/harness/wire/WireOracle.java verify --stepped-server /path/to/server
+java -Xmx1g tools/harness/wire/WireOracle.java verify --multi --stepped-server /path/to/server
+```
+
+The oracle starts the executable with `--step-port PORT`, the fixture world and the usual
+`server.properties`. The official client drives the same loopback control protocol as the
+official stepped server. Every normalized byte, packet tick and client-state byte must match
+the frozen evidence, and the proxy must finish without errors. The runner keeps the captured
+trace, state and first differences under `.worldline/wire/stepped-single-record/` or
+`.worldline/wire/stepped-multi-record/` in the game's wire output directory.
 
 ## Honest Open Problems & Scope Limits
 
@@ -377,3 +391,34 @@ traces; `compare` reports the timing.
 6. **Phase choices**: the lockstep server ticks only for the session (no idle ticks before the login),
    each round runs the client tick just before the server tick, and the clients start their quit's 2 s
    close timer at once. These are one schedule the real game can have; C8 shows the fields they move.
+
+### Furnace save handoff (Beta 1.7.3)
+
+Run `java -Xmx1g tools/harness/wire/WireOracle.java furnace-handoff` for the three-process
+official control. Add `--server /absolute/path/to/lazuli-server` to run both arms from the
+same partially cooked save. One official client places an iron ore and coal, the middle server
+finishes smelting, and an official server reopens the result for the official client to collect.
+Each server stops before the next one receives its own copy of the world. Every leg checks the
+saved furnace slots, item counts, damage and cook state. While the furnace burns, the sum of the saved world tick and remaining fuel must match the
+initial save on both arms. The client and the saved player inventory both verify the collected ingot. Local transcripts, client state and saved NBT summaries live in the reported
+`.worldline/wire/furnace-handoff-*` directory.
+
+Run `java -Xmx1g tools/harness/wire/WireOracle.java furnace-stepped --server /absolute/path/to/lazuli-server`
+to compare persisted state at the same world ticks. The candidate has to accept
+`--step-port PORT` and the existing loopback `WireTickClient` protocol. Both arms use the
+same official client script. The server receives one STEP for each active client tick.
+After disconnect the client requests the remaining server ticks up to a fixed end for
+that phase. The budgets come from the Java control with the same script and fixture.
+They are 112 ticks for loading, 170 for continued cooking and 75 for collection. A client that needs more ticks fails. The local `ticks` file reports both
+the tick when the script finished and the requested stop tick.
+
+Each leg checks saved `Time` against its input save and the number of requested ticks.
+At the copied initial handoff and both subsequent saves the two arms compare `Time`,
+`BurnTime`, `CookTime`, every furnace slot and the player's inventory by slot, item, count
+and damage. The lifecycle check reassigns a slot and sends a handshake on its new connection.
+The first STEP arrives across a fragmented control line and reports zero packets.
+The second reports one packet and the client reads the offline handshake. QUIT saves both ticks.
+The official server runs the same check first. Omit `--server` for the official control alone. A second startup closes
+standard input, keeps the control connection usable, then closes the control channel
+without issuing a tick. Both check the persisted time and that
+the game socket closes. The protocol transcripts, checkpoints and reports stay local.

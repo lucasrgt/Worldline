@@ -22,6 +22,8 @@ public final class WireRunner {
   private Path runServerJar;
   /** record --free: the official server on its own run loop, the clients on a 20 TPS clock. */
   private boolean freeRunning;
+  private boolean steppedServer;
+  private boolean steppedFurnace;
 
   private WireRunner(Path root, Path outDir, Path classesDir, Path clientJar, Path serverJar,
       String game) {
@@ -53,7 +55,10 @@ public final class WireRunner {
     boolean free = false;
     Path recordOut = runner.outDir.resolve("last-record");
     for (int i = 7; i < arguments.length; i++) {
-      if ("--server".equals(arguments[i]) && i + 1 < arguments.length) {
+      if (("--server".equals(arguments[i]) || "--stepped-server".equals(arguments[i]))
+          && i + 1 < arguments.length) {
+        if (serverSpec != null) throw new IllegalArgumentException("select one external server");
+        runner.steppedServer = "--stepped-server".equals(arguments[i]);
         serverSpec = arguments[++i];
       } else if ("--client".equals(arguments[i]) && i + 1 < arguments.length) {
         clientSpec = arguments[++i];
@@ -69,6 +74,8 @@ public final class WireRunner {
         throw new IllegalArgumentException("unrecognized argument: " + arguments[i]);
       }
     }
+    if (runner.steppedServer && (!"verify".equals(mode) || runner.protocol != 14 || clientSpec != null || free))
+      throw new IllegalArgumentException("--stepped-server requires verify with an official Protocol 14 client");
     if (free && !"record".equals(mode)) {
       throw new IllegalArgumentException("--free records a free-running session only");
     }
@@ -92,19 +99,34 @@ public final class WireRunner {
     if ("freeze".equals(mode) && twin.isCustom()) {
       throw new IllegalStateException("freeze requires default JDK 21");
     }
-    Path[] jars = WireServerHandle.prepareJars(
+    Path[] jars = WireFixture.prepareJars(
         root, outDir, classesDir, serverJar, clientJar, game, twin);
     runServerJar = jars[0];
     runClientJar = jars[1];
-    Path fixtureWorld = WireServerHandle.ensureFixtureWorld(
+    steppedFurnace = "furnace-stepped".equals(mode);
+    if (steppedFurnace || "furnace-handoff".equals(mode)) {
+      if (multi || clientSpec != null || !"b1.7.3".equals(game))
+        throw new IllegalArgumentException("furnace handoff requires one official Beta client");
+      WireFurnaceHandoff.run(outDir, classesDir, runServerJar, serverSpec, steppedFurnace, twin,
+          (phase, port, step, state, dir) -> runClient(null, "127.0.0.1", port, step, state, dir, phase));
+      return;
+    }
+    Path fixtureWorld = WireFixture.ensureFixtureWorld(
         outDir, classesDir, runServerJar, game, multi, twin);
+    if ("login-marker".equals(mode)) {
+      if (multi || protocol != 14 || serverSpec != null || clientSpec != null)
+        throw new IllegalArgumentException("login-marker uses the official single-client Beta session");
+      WireLoginMarker.prove(outDir.resolve("login-marker"), new WireEvidence(root, game, false).read(),
+          tag -> execute(tag, false, null, null, fixtureWorld));
+      return;
+    }
     if ("freeze".equals(mode)) {
       if (serverSpec != null || clientSpec != null) {
         throw new IllegalArgumentException("freeze refuses external --server or --client");
       }
       SessionRun r1 = execute("freeze-1", multi, null, null, fixtureWorld);
       SessionRun r2 = execute("freeze-2", multi, null, null, fixtureWorld);
-      requireIdenticalPair(r1, r2);
+      WireDiff.requireIdenticalPair(outDir, r1, r2);
       new WireEvidence(root, game, multi).write(r1.norm.traceText, r1.clientState);
       receipt("freeze", multi, r1);
       String sha = HexDigest.sha256Hex(r1.norm.traceText.getBytes(StandardCharsets.UTF_8));
@@ -116,7 +138,7 @@ public final class WireRunner {
     }
     if ("record".equals(mode)) {
       SessionRun run = execute("record", multi, serverSpec, clientSpec, fixtureWorld);
-      writeRecord(recordOut, run);
+      WireEvidence.writeRecord(recordOut, run);
       String sha = HexDigest.sha256Hex(run.norm.traceText.getBytes(StandardCharsets.UTF_8));
       System.out.println("WIRE_RECORD=OK game=" + game + " mode=" + (multi ? "multi" : "single")
           + " out=" + recordOut + " packets=" + run.norm.normalizedCount
@@ -136,21 +158,15 @@ public final class WireRunner {
     WireEvidence.Frozen frozen = new WireEvidence(root, game, multi).read();
     if (serverSpec != null || clientSpec != null) {
       String label = serverSpec != null ? "server:" + serverSpec : "client:" + clientSpec;
-      SessionRun cand = execute("crossplay", multi, serverSpec, clientSpec, fixtureWorld);
-      writeRecord(outDir.resolve("crossplay-record"), cand);
-      WireDiff.Report report = WireDiff.compare(label, WireDiff.withoutTicks(frozen.trace()),
-          WireDiff.withoutTicks(cand.norm.traceText),
-          frozen.state(), cand.clientState, cand.proxyErrors);
-      Files.writeString(outDir.resolve("diff-report.txt"), report.text, StandardCharsets.UTF_8);
-      System.out.print(report.text);
-      if (!report.passed) {
-        System.exit(1);
-      }
+      String tag = steppedServer ? "stepped-" + (multi ? "multi" : "single") : "crossplay";
+      SessionRun cand = execute(tag, multi, serverSpec, clientSpec, fixtureWorld);
+      if (!WireDiff.candidate(label, outDir, tag, frozen, cand, steppedServer)) System.exit(1);
       return;
     }
     SessionRun r1 = execute("verify-1", multi, null, null, fixtureWorld);
     // fast mode: one official session; WireDiff still fails on its proxy errors
-    requireIdenticalPair(r1, VerifyMode.fast() ? r1 : execute("verify-2", multi, null, null, fixtureWorld));
+    WireDiff.requireIdenticalPair(outDir, r1,
+        VerifyMode.fast() ? r1 : execute("verify-2", multi, null, null, fixtureWorld));
     WireDiff.Report report = WireDiff.compare("official-verify", frozen.trace(),
         r1.norm.traceText, frozen.state(), r1.clientState, r1.proxyErrors);
     if (!report.passed) {
@@ -159,7 +175,7 @@ public final class WireRunner {
       System.out.println("WIRE_VERIFY=DIFF game=" + game + " mode=" + (multi ? "multi" : "single")
           + " jdk=" + twin.major() + " trace_sha256=" + tSha + " frozen_trace=" + frozen.traceSha()
           + " state_sha256=" + sSha + " frozen_state=" + frozen.stateSha());
-      writeRecord(outDir.resolve("last-diff-" + game + (multi ? "-multi" : "")), r1);
+      WireEvidence.writeRecord(outDir.resolve("last-diff-" + game + (multi ? "-multi" : "")), r1);
       System.err.print(report.text);
       throw new IllegalStateException("official run diverged from frozen evidence");
     }
@@ -185,7 +201,7 @@ public final class WireRunner {
       if (clientSpec != null)
         throw new IllegalArgumentException("--client is only supported in single-client mode");
       return WireMultiRunner.execute(outDir, classesDir, runClientJar, runServerJar, game, protocol,
-          tag, serverSpec, fixtureWorld, freeRunning, twin);
+          tag, serverSpec, fixtureWorld, freeRunning, steppedServer, twin);
     }
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
@@ -195,17 +211,17 @@ public final class WireRunner {
     String clientErr = "";
     List<WirePacket> captured;
     List<String> proxyErrors;
-    boolean lockstep = serverSpec == null && clientSpec == null && !freeRunning;
+    boolean lockstep = steppedServer || serverSpec == null && clientSpec == null && !freeRunning;
     GameSlots.Reservation slots = GameSlots.reserve(2, "wire session " + tag); // server and client
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, runServerJar, fixtureWorld, game,
-            false, lockstep, twin)
-        : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, false);
-        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 1);
+            false, lockstep, tag.startsWith("login-") ? 300 : 60, twin)
+        : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, false, steppedServer);
+        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 1, tag.equals("login-marked"));
         WireStepRelay relay = lockstep ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
       int exit = runClient(clientSpec, "127.0.0.1", recorder.listenPort(),
-          relay == null ? 0 : relay.port(), stateOut, runDir);
+          relay == null ? 0 : relay.port(), stateOut, runDir, null);
       recorder.awaitFinished(exit == 0 ? 15 : 1);
       captured = lockstep ? WireStepRelay.tag(recorder.packets(), relay)
           : recorder.packetsWithArrivalTicks();
@@ -231,7 +247,7 @@ public final class WireRunner {
   }
 
   private int runClient(String clientSpec, String host, int port, int stepPort, Path stateOut,
-      Path runDir) throws Exception {
+      Path runDir, String furnacePhase) throws Exception {
     List<String> cmd;
     if (clientSpec == null) {
       boolean is125 = "1.2.5".equals(game);
@@ -240,8 +256,12 @@ public final class WireRunner {
       String cp = classesDir.resolve(clientClasses) + java.io.File.pathSeparator
           + classesDir.resolve("sync") + java.io.File.pathSeparator
           + classesDir.resolve("headless") + java.io.File.pathSeparator + runClientJar;
-      List<String> extra = freeRunning
-          ? List.of("-Dwire.tickLog=" + outDir.resolve("free-client-ticks.txt")) : List.of();
+      List<String> extra = new ArrayList<>();
+      if (freeRunning) extra.add("-Dwire.tickLog=" + outDir.resolve("free-client-ticks.txt"));
+      if (furnacePhase != null) {
+        extra.add("-Dwire.furnace=" + furnacePhase);
+        if (steppedFurnace) extra.add("-Dwire.furnaceStopTick=" + WireFurnaceHandoff.stopTick(furnacePhase));
+      }
       List<String> built = WireServerHandle.launchCmd(
           twin, classesDir, cp, mainClass, is125, "1.2.5-client", extra);
       built.addAll(List.of(host, Integer.toString(port), stateOut.toString()));
@@ -250,7 +270,7 @@ public final class WireRunner {
       }
       cmd = JvmThroughput.command(built);
     } else {
-      cmd = expandClientCommand(root, clientSpec, host, port, stateOut);
+      cmd = WireExternalCommand.client(root, clientSpec, host, port, stateOut);
     }
     ProcessBuilder pb = new ProcessBuilder(cmd).directory(runDir.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
@@ -267,46 +287,6 @@ public final class WireRunner {
       return 124;
     }
     return proc.exitValue();
-  }
-
-  private static List<String> expandClientCommand(Path root, String spec, String host, int port,
-      Path stateOut) {
-    List<String> out = new ArrayList<>();
-    for (String token : spec.trim().split("\\s+")) {
-      if (!token.isEmpty()) {
-        out.add(token.replace("{host}", host)
-            .replace("{port}", Integer.toString(port))
-            .replace("{state}", stateOut.toString()));
-      }
-    }
-    if (!out.isEmpty() && Files.isRegularFile(root.resolve(out.get(0)))) {
-      out.set(0, root.resolve(out.get(0)).toAbsolutePath().normalize().toString());
-    }
-    return out;
-  }
-
-  private void requireIdenticalPair(SessionRun r1, SessionRun r2) throws Exception {
-    if (!r1.proxyErrors.isEmpty() || !r2.proxyErrors.isEmpty()) {
-      throw new IllegalStateException("proxy errors: r1=" + r1.proxyErrors
-          + " r2=" + r2.proxyErrors);
-    }
-    if (!r1.norm.traceText.equals(r2.norm.traceText) || !r1.clientState.equals(r2.clientState)) {
-      WireDiff.Report diff = WireDiff.compare("run1-vs-run2", r1.norm.traceText,
-          r2.norm.traceText, r1.clientState, r2.clientState, List.of());
-      Path diffFile = outDir.resolve("nondeterminism-diff.txt");
-      Files.writeString(diffFile, diff.text, StandardCharsets.UTF_8);
-      System.err.print(diff.text);
-      throw new IllegalStateException("repeated runs diverged; see " + diffFile);
-    }
-  }
-
-  private void writeRecord(Path dir, SessionRun run) throws Exception {
-    Files.createDirectories(dir);
-    Files.writeString(dir.resolve("raw.trace"), run.norm.rawDumpText, StandardCharsets.UTF_8);
-    Files.writeString(dir.resolve("session.trace"), run.norm.traceText, StandardCharsets.UTF_8);
-    String sha = HexDigest.sha256Hex(run.norm.traceText.getBytes(StandardCharsets.UTF_8));
-    Files.writeString(dir.resolve("session.sha256"), sha + "\n", StandardCharsets.UTF_8);
-    Files.writeString(dir.resolve("client-state.txt"), run.clientState, StandardCharsets.UTF_8);
   }
 
   record SessionRun(List<WirePacket> rawPackets, WireNormalizer.Result norm,

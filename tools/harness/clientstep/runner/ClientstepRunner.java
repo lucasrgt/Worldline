@@ -82,6 +82,15 @@ public final class ClientstepRunner {
       return;
     }
     Path connect = evidence.resolve("connect");
+    if (selector.startsWith("connect-candidate:") && !w.game.is125()) {
+      String name = selector.substring("connect-candidate:".length());
+      require(name.matches("[a-z0-9-]+"), "invalid connect case");
+      String binary = System.getenv("WORLDLINE_CONNECT_CANDIDATE");
+      require(binary != null && Files.isExecutable(Path.of(binary)),
+          "set WORLDLINE_CONNECT_CANDIDATE to a server executable");
+      twins.candidate(connect.resolve(name + ".script"), Path.of(binary).toRealPath());
+      return;
+    }
     if (selector.equals("verify") || selector.equals("freeze")) {
       for (Path script : evidenceScripts(evidence))
         evidence(twins, script, selector.equals("freeze"));
