@@ -40,7 +40,7 @@ final class ProtocolCandidateRun {
   }
 
   DataDrivenCyclePlan plan(String id) throws Exception {
-    Path adapter = root.resolve("tools/harness/protocol-adapters").resolve(id + ".properties");
+    Path adapter = adapter(id);
     if (!enabled || !Files.isRegularFile(adapter)) return DataDrivenCyclePlan.load(root, id);
     Properties original = new Properties(), extra = new Properties();
     DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), original);
@@ -51,15 +51,26 @@ final class ProtocolCandidateRun {
     boolean composite = "tools/smoke/CompositeCycle.java".equals(original.getProperty("runner.source"));
     if (composite) {
       CompositeCyclePlan plan = CompositeCyclePlan.load(root, id);
-      if (!extra.isEmpty() || !plan.requireExpectedSignal || !plan.compareSignal || plan.signalPrefixes.size() != 1
-          || !plan.nestedSources.isEmpty() || !plan.outputContains.isEmpty()
-          || !plan.traceContains.isEmpty() || !plan.traceExcludes.isEmpty())
+      if (!plan.nestedSources.isEmpty() || !plan.traceContains.isEmpty() || !plan.traceExcludes.isEmpty())
         throw new IllegalArgumentException("composite requires a specialized candidate adapter: " + id);
+      if (extra.isEmpty() && plan.requireExpectedSignal && plan.compareSignal && plan.signalPrefixes.size() == 1)
+        extra.setProperty("cycle.signal.prefix", plan.signalPrefixes.get(0));
+      if (extra.size() != 1 || !extra.containsKey("cycle.signal.prefix"))
+        throw new IllegalArgumentException("missing composite candidate signal for " + id);
       extra.setProperty("cycle.schema", "1");
-      extra.setProperty("cycle.signal.prefix", plan.signalPrefixes.get(0));
     }
     original.putAll(extra);
     return new DataDrivenCyclePlan(original, composite);
+  }
+
+  private Path adapter(String id) {
+    return root.resolve("tools/harness/protocol-adapters").resolve(id + ".properties");
+  }
+
+  void checkOutput(DataDrivenCyclePlan plan, String output) {
+    if (!enabled || !Files.isRegularFile(adapter(plan.id))) return;
+    for (String marker : plan.outputContains)
+      if (!output.contains(marker)) throw new IllegalStateException("missing scenario output: " + marker);
   }
 
   Path log(Path build) throws IOException {

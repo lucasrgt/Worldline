@@ -178,6 +178,7 @@ public final class ExternalConformance {
         workspace.toString(), Integer.toString(DataDrivenSupport.freePort())));
     for (String key : plan.arguments) command.add(DataDrivenSupport.value(config, key));
     String output = run(command, timeout(config), build);
+    capture.checkOutput(plan, output);
     String signal = DataDrivenSupport.line(output, plan.signalPrefix);
     String signature = DataDrivenSupport.line(output, plan.signaturePrefix);
     List<String> diffs = new ArrayList<>();

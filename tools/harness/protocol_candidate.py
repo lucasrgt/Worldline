@@ -94,7 +94,7 @@ def result(row, out, raw_status, detail):
     if adapter(row).is_file():
         lines.extend(adapter(row).read_text().splitlines())
     definition = dict(line.split("=", 1) for line in lines if "=" in line)
-    signal_key = "cycle.signal.prefix.1" if row["runner"] == "CompositeCycle" else "cycle.signal.prefix"
+    signal_key = "cycle.signal.prefix" if "cycle.signal.prefix" in definition else "cycle.signal.prefix.1"
     observed = {"signal": (definition[signal_key], []), "signature": (definition["cycle.signature.prefix"], [])}
     if log.exists():
         with log.open(errors="replace") as stream:

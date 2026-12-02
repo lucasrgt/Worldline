@@ -69,7 +69,9 @@ An inconsistent adapter pass is an `ERROR`. Candidate plans under
 `tools/harness/protocol-adapters/` connect the specialized Beta furnace fuel and recipe runners
 and the Nether exit-creation runner to their original smoke classes. They use each legacy cycle’s
 server arguments, signal and signature. The plans for M318, M323 and M347 reuse the validated composite crafting
-descriptors. Each emits its frozen signal directly alongside the signature. Runners without a candidate plan and official-only Protocol 29 rows are
+descriptors. Each emits its frozen signal directly alongside the signature. M24, M25 and M48
+also report the observed saved rotation, displacement or inventory item in the candidate process
+log after their original connection, save and state assertions pass. Runners without a candidate plan and official-only Protocol 29 rows are
 listed as `UNSUPPORTED`.
 
 The program prints its unique output directory under `.worldline/external-conformance/`. It
