@@ -7,7 +7,8 @@ final class OfficialFurnaceSession {
   private final OfficialClientOps ops;
   private final nb net;
 
-  OfficialFurnaceSession(OfficialClientStubs.HeadlessMinecraft mc, nb net, WireNetCounter counter, WireTickClient tick) {
+  OfficialFurnaceSession(OfficialClientStubs.HeadlessMinecraft mc, nb net,
+      WireNetCounter counter, WireTickClient tick) {
     this.mc = mc;
     this.net = net;
     this.ops = new OfficialClientOps(mc, net, counter, tick);

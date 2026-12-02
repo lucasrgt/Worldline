@@ -50,7 +50,8 @@ final class WireFurnaceSave {
     return count;
   }
 
-  private static int check(NbtModel.CompoundTag tile, String phase, long time, int playerIngots, Path report) throws IOException {
+  private static int check(NbtModel.CompoundTag tile, String phase, long time,
+      int playerIngots, Path report) throws IOException {
     int cook = ((NbtModel.ShortTag) tile.get("CookTime")).value();
     int burn = ((NbtModel.ShortTag) tile.get("BurnTime")).value();
     var slots = new TreeMap<Integer, Stack>();
@@ -69,7 +70,8 @@ final class WireFurnaceSave {
       case "collect" -> cook == 0 && slots.isEmpty();
       default -> throw new IllegalArgumentException(phase);
     };
-    if (!valid || playerIngots != (phase.equals("collect") ? 1 : 0)) throw new IOException("unexpected persisted furnace for " + phase + ": " + report);
+    if (!valid || playerIngots != (phase.equals("collect") ? 1 : 0))
+      throw new IOException("unexpected persisted furnace for " + phase + ": " + report);
     return burn;
   }
 
