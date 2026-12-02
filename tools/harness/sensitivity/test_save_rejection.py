@@ -46,7 +46,8 @@ class SaveRejectionTest(unittest.TestCase):
 
     def test_unrelated_crash_or_unauthenticated_failure(self):
         for text in (HEADER + TRACE, HEADER + WITNESS * 2 + TRACE,
-                     HEADER + WITNESS + TRACE.replace("SavesB173Cases.require", "Other.require")):
+                     HEADER + WITNESS + TRACE.replace("SavesB173Cases.require", "Other.require"),
+                     HEADER + WITNESS + TRACE + 'Exception in thread "main" java.lang.OutOfMemoryError\n'):
             with self.subTest(text=text):
                 self.log.write_text(text)
                 self.assertEqual("inconclusive", self.outcome()["status"])
@@ -65,6 +66,11 @@ class SaveRejectionTest(unittest.TestCase):
         self.assertEqual("invalid-region-sector", row["rejection"]["kind"])
         self.assertIn("offset=2 sectors=1", row["first"]["control"])
         self.runner.write_text("saves oracle failed: invalid chunk sector 98+0\n")
+        self.assertEqual("inconclusive", self.outcome()["status"])
+        self.runner.write_text("saves oracle failed: invalid chunk sector 99+0\n")
+        for arm in ("control", "candidate"):
+            path = self.root / arm / "run/world/region/r.0.0.mcr"
+            path.with_name("r.1.0.mcr").write_bytes(path.read_bytes())
         self.assertEqual("inconclusive", self.outcome()["status"])
         self.runner.write_text("saves oracle failed: disk full\n")
         self.assertEqual("inconclusive", self.outcome()["status"])
