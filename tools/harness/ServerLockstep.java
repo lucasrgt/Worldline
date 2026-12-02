@@ -256,7 +256,7 @@ public final class ServerLockstep {
     return sha;
   }
 
-  private Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent,
+  Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent,
       List<String> extraPolicy, ServerLockstepVariant variant, Map<String, String> mode) throws IOException {
     Path workspace = game.mappedBin(root), official = game.officialJar(root);
     String gameCp = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
