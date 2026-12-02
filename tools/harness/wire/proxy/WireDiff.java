@@ -160,4 +160,19 @@ public final class WireDiff {
     int idx = line.indexOf(" raw_sha256=");
     return idx >= 0 ? line.substring(idx + " raw_sha256=".length()) : "-";
   }
+  static void requireIdenticalPair(Path outDir, WireRunner.SessionRun r1, WireRunner.SessionRun r2) throws Exception {
+    if (!r1.proxyErrors().isEmpty() || !r2.proxyErrors().isEmpty()) {
+      throw new IllegalStateException("proxy errors: r1=" + r1.proxyErrors()
+          + " r2=" + r2.proxyErrors());
+    }
+    if (!r1.norm().traceText.equals(r2.norm().traceText) || !r1.clientState().equals(r2.clientState())) {
+      WireDiff.Report diff = WireDiff.compare("run1-vs-run2", r1.norm().traceText,
+          r2.norm().traceText, r1.clientState(), r2.clientState(), List.of());
+      Path diffFile = outDir.resolve("nondeterminism-diff.txt");
+      Files.writeString(diffFile, diff.text, StandardCharsets.UTF_8);
+      System.err.print(diff.text);
+      throw new IllegalStateException("repeated runs diverged; see " + diffFile);
+    }
+  }
+
 }
