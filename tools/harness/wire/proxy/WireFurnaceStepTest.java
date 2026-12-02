@@ -17,8 +17,7 @@ final class WireFurnaceStepTest {
   private static Path check(Path dir, Path input, String candidate, boolean issueTick) throws Exception {
     Files.createDirectories(dir);
     long initial = WireFurnaceSave.levelTime(input);
-    try (var reservation = GameSlots.reserve(1, "furnace step lifecycle");
-         var server = WireServerHandle.startExternal(dir.resolve("server"), candidate, input, "b1.7.3", false, true);
+    try (var server = WireServerHandle.startExternal(dir.resolve("server"), candidate, input, "b1.7.3", false, true);
          var control = connect(server.stepPort());
          var peer = connect(server.port())) {
       var in = new BufferedReader(new InputStreamReader(control.getInputStream(), StandardCharsets.UTF_8));

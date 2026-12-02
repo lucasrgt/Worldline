@@ -139,7 +139,14 @@ final class WireServerHandle implements AutoCloseable {
     reader = new Thread(this::pumpLog, "wire-server-log");
     reader.setDaemon(true);
     reader.start();
-    awaitMarker("Done (", 60);
+    try {
+      awaitMarker("Done (", 60);
+    } catch (Exception startup) {
+      process.destroyForcibly();
+      if (!process.waitFor(5, TimeUnit.SECONDS))
+        startup.addSuppressed(new IOException("failed to reap incomplete server startup in " + runDir));
+      throw startup;
+    }
   }
 
   private void pumpLog() {
