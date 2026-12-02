@@ -33,7 +33,7 @@ final class B173FurnaceTracker {
         else totalBurn = Math.max(totalBurn, value);
     }
 
-    String observedState(B173WindowTracker windows) {
+    IOException missingSmelt(B173WindowTracker windows) {
         RemoteContainerWindow active = windows.activeWindow();
         StringBuilder slots = new StringBuilder();
         for (int index = 0; index < 3; index++) {
@@ -41,10 +41,11 @@ final class B173FurnaceTracker {
             worldline.api.RemoteInventorySlot slot = active.inventory().slot(index);
             slots.append(slot.empty() ? "empty" : slot.item().toString());
         }
-        return "slots=" + slots + ",activeProgress=" + (epoch == windows.activeEpoch())
+        return new IOException("expected furnace smelt absent from bounded inbound window: slots=" + slots
+                + ",activeProgress=" + (epoch == windows.activeEpoch())
                 + ",maximumCook=" + maximumCook + ",maximumBurn=" + maximumBurn
                 + ",totalBurn=" + totalBurn + ",completionReset=" + completionReset
-                + ",completionBurn=" + completionBurn;
+                + ",completionBurn=" + completionBurn);
     }
 
     RemoteFurnaceSmelt ready(B173WindowTracker windows) {
