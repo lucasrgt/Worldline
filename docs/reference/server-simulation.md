@@ -101,7 +101,9 @@ spawn packet of an `EntityItem` snaps the item's position when a player starts t
 
 ## Script format (`lockstep-script 1`)
 
-Header lines are `key value`; `#` starts a comment. Required keys: `seed` (world seed), `rand-seed`,
+Header lines are `key value`; `#` starts a comment. Each version accepts only the keys this page
+lists for it and the versions before it; any other key fails the parse
+(`unknown version-N header key`). Required keys: `seed` (world seed), `rand-seed`,
 `dist-seed`, `math-seed`, `entity-seed`, `container-seed`, `mobs` (`0`/`1`), `preload` (0..196
 blocks), `anchor` (`dx y dz` relative to the spawn point, or `none`), `ticks`, `digest-every`.
 Inputs are `@ TICK OP ...`; `x`/`z` are relative to the spawn point and `y` is absolute or `~K`

@@ -1,6 +1,8 @@
 # Server lockstep input script: header lines KEY VALUE, then inputs @ TICK OP ARGS.
 # World input x/z are offsets from the spawn of their dimension; y is absolute or ~K
 # (World.getHeightValue + K). Client input offsets are relative to the client's feet cell.
+#
+# LockstepScript rejects every header key that no block of the script's version describes.
 format lockstep-script
 status stable
 versions 1 2 3 4

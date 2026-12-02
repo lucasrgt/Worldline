@@ -5,13 +5,16 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Lockstep input script, version 1, 2 or 3. Header lines are {@code key value}; input lines are
+ * Lockstep input script, version 1, 2, 3 or 4. Header lines are {@code key value}; input lines are
  * {@code @ TICK OP ARGS...}. Input x/z are relative to the world spawn point; y is absolute or
  * {@code ~K} for World.getHeightValue(x, z) + K, resolved when the input is applied. Version 2
  * adds socketless client players, both dimensions and initial world-info keys; a version-1
  * script runs exactly as before and produces a version-1 trace. Version 3 is version 2 plus the
  * loader and mod set ({@code loader}, {@code mod}, {@code mod-config}, {@code mod-seed}) and
- * namespaced ids in inputs.
+ * namespaced ids in inputs. Version 4 is the Minecraft 1.2.5 script: the End seeds and world
+ * options ({@code end}, {@code structures}, {@code level-type}, {@code gamemode}, {@code difficulty})
+ * and its own input ops; it is modded when it names a loader. An unknown header key fails the parse in
+ * every version.
  */
 final class LockstepScript {
   static final String MAGIC = "lockstep-script 1", MAGIC_2 = "lockstep-script 2",
@@ -78,8 +81,6 @@ final class LockstepScript {
       require(spawn != null || rain == null && thunder == null && (time == null || time[0] == 0),
           "time, rain and thunder other than a new world's come from a level.dat: add spawn X Y Z");
     } else {
-      for (String key : header.keySet())
-        require(V1_KEYS.contains(key), "unknown version-1 header key: " + key);
       netherRandSeed = netherDistSeed = 0L;
       nether = pvp = false;
       time = rain = thunder = spawn = null;
@@ -122,6 +123,8 @@ final class LockstepScript {
         require(entry.matches("[a-z0-9.+-]+ [0-9a-f]{64}"), "loader and mod lines are ID SHA256: " + entry);
       require(mods.stream().sorted().toList().equals(mods), "mod lines are sorted by id");
     }
+    for (String key : header.keySet())
+      require(keys(version).contains(key), "unknown version-" + version + " header key: " + key);
     require(version == 1 || preload == 196, "a version-2 script preloads 196 blocks, as initWorld does");
     require(preload >= 0 && preload <= 196, "preload must be 0..196 blocks (the server uses 196)");
     require(ticks >= 0 && digestEvery > 0, "ticks and digest-every are out of range");
@@ -129,6 +132,24 @@ final class LockstepScript {
 
   private static final java.util.Set<String> V1_KEYS = java.util.Set.of("seed", "rand-seed", "dist-seed",
       "math-seed", "entity-seed", "container-seed", "mobs", "preload", "anchor", "ticks", "digest-every");
+  /** Keys each version adds; a header key no version up to the script's own adds fails the parse. */
+  private static final java.util.Set<String> V2_KEYS = java.util.Set.of("nether-rand-seed", "nether-dist-seed",
+      "nether", "pvp", "time", "rain", "thunder", "spawn"),
+      V3_KEYS = java.util.Set.of("mod-config", "mod-seed"),
+      V4_KEYS = java.util.Set.of("end-rand-seed", "end-dist-seed", "end", "structures", "level-type", "gamemode",
+          "difficulty");
+
+  /** Every single-valued header key of a version ({@code loader} and {@code mod} are repeatable lines). */
+  static java.util.Set<String> keys(int version) {
+    java.util.Set<String> keys = new java.util.HashSet<>(V1_KEYS);
+    if (version >= 2)
+      keys.addAll(V2_KEYS);
+    if (version >= 3)
+      keys.addAll(V3_KEYS);
+    if (version >= 4)
+      keys.addAll(V4_KEYS);
+    return keys;
+  }
 
   static LockstepScript parse(String text) {
     String[] lines = text.split("\n");
