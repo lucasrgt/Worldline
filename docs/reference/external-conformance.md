@@ -74,8 +74,9 @@ also report the observed saved rotation, displacement or inventory item in the c
 log after their original connection, save and state assertions pass. M49 through M54 observe the
 two-player item and block interactions, including the held item, dropped stack, persistence and
 chest window dimensions. M20 runs two fresh servers through startup, the stop command and a clean
-save. Its candidate result requires both process launches and the frozen lifecycle observations. Runners without a candidate plan and official-only Protocol 29 rows are
-listed as `UNSUPPORTED`. A registered case can also run by ID through `--external-conformance`.
+save. M121 observes nine generated chunks after a clean restart and reads the region census,
+surface and seam hashes from the client. Both cases require two witnessed candidate launches.
+Runners without a candidate plan and official-only Protocol 29 rows are listed as `UNSUPPORTED`. A registered case can also run by ID through `--external-conformance`.
 
 The program prints its unique output directory under `.worldline/external-conformance/`. It
 updates `protocol.tsv` after each case, retains `gate.log`, and returns 0 only when every selected

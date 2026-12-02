@@ -47,6 +47,9 @@ final class ProtocolCandidateRun {
     Properties original = new Properties(), extra = new Properties();
     DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), original);
     DataDrivenSupport.load(adapter, extra);
+    Object launches = extra.remove("candidate.launches");
+    if (launches != null && !launches.toString().matches("[1-9][0-9]*"))
+      throw new IllegalArgumentException("invalid candidate launch count for " + id);
     if (!id.equals(original.getProperty("id")) || !original.getProperty("runner.source").equals(
         extra.remove("runner.source")) || extra.stringPropertyNames().stream().anyMatch(k -> !k.startsWith("cycle.")))
       throw new IllegalArgumentException("invalid external adapter for " + id);
