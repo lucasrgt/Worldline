@@ -57,6 +57,24 @@ public final class SavesRunner {
       runAllAndCheck(command.equals("freeze"));
       return;
     }
+    if (command.startsWith("sensitivity-") && !game.is125()) {
+      SavesGameVersion.CaseSpec spec = findCase(SensitivityRun.caseName(command));
+      if (spec == null)
+        throw new IllegalArgumentException("unknown saves case: " + command);
+      SensitivityRun.pair(game.mappedBin(root), (dir, options) -> {
+        Path run = Files.createDirectory(dir.resolve("run"));
+        if (spec.seedFrom() != null) {
+          Path seed = Files.createDirectory(dir.resolve("seed"));
+          sensitivityLaunch(spec.seedFrom(), seed, dir.resolve("seed.log"), options);
+          SavesEvidence.copyTree(seed.resolve("world"), run.resolve("world"));
+        }
+        sensitivityLaunch(spec.name(), run, dir.resolve("observation.log"),
+            spec.seedFrom() == null ? options : List.of());
+        var snapshot = WorldDigest.inspect(spec.name(), spec.savePath(), run.resolve("world"), false);
+        Files.writeString(dir.resolve("observation"), snapshot.digestText());
+      });
+      return;
+    }
     if (command.equals("coverage")) {
       SavesCoverage.runAll(root, out, game, this);
       return;
@@ -195,6 +213,10 @@ public final class SavesRunner {
     SavesEvidence.agreeSchemas(spec.name(), perRunSchemas);
     SavesEvidence.writeUtf8(out.resolve(spec.name() + ".digest"), baseline);
     return new CaseOutcome(baseline, snapshots);
+  }
+
+  private void sensitivityLaunch(String name, Path world, Path log, List<String> options) throws Exception {
+    awaitAll(List.of(launch("mapped", name, world, log, options)), List.of(log));
   }
 
   static void awaitAll(List<Process> processes, List<Path> logs) throws Exception {

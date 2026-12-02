@@ -44,6 +44,8 @@ final class AtlasCommand {
             return taxonomy(output, error);
         if (arguments.length == 2 && "tags".equals(arguments[1])) return tags(output, error);
         if (arguments.length == 2 && "gaps".equals(arguments[1])) return gaps(output, error);
+        if (arguments.length == 3 && "sensitivity".equals(arguments[1]))
+            return AtlasSensitivityCommand.show(Paths.get(arguments[2]), output);
         if (arguments.length == 2 && "coverage".equals(arguments[1]))
             return coverage(output, error);
         if (arguments.length == 3 && "evidence".equals(arguments[1]))
@@ -63,6 +65,7 @@ final class AtlasCommand {
         error.println("   or: worldline atlas tags");
         error.println("   or: worldline atlas gaps");
         error.println("   or: worldline atlas coverage");
+        error.println("   or: worldline atlas sensitivity <run-directory>");
         error.println("   or: worldline atlas evidence <id>");
         error.println("   or: worldline atlas graph <id>");
         error.println("   or: worldline atlas export");

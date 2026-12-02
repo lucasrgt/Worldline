@@ -61,6 +61,20 @@ public final class ClientstepRunner {
     }
     ClientstepTwins twins = new ClientstepTwins(w, classes);
     Path evidence = w.game.evidence(w.root);
+    if (selector.startsWith("sensitivity-") && !w.game.is125()) {
+      Path script = evidence.resolve(SensitivityRun.caseName(selector) + ".script");
+      SensitivityRun.pair(w.workspace.resolve("minecraft/bin"), (directory, options) -> {
+        Path trace = directory.resolve("observation");
+        Path world = Files.createDirectory(directory.resolve("world"));
+        Process child = twins.launch("mapped", script, trace, world, null, options, List.of());
+        if (!child.waitFor(300, java.util.concurrent.TimeUnit.SECONDS)) {
+          child.destroyForcibly();
+          throw new IOException("client sensitivity timed out: " + trace);
+        }
+        require(child.exitValue() == 0, "client sensitivity failed: " + trace + ".log");
+      });
+      return;
+    }
     Path connect = evidence.resolve("connect");
     if (selector.equals("verify") || selector.equals("freeze")) {
       for (Path script : evidenceScripts(evidence))
