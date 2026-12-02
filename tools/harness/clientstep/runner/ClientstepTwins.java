@@ -120,6 +120,7 @@ final class ClientstepTwins {
   /** Runs one official vanilla process to produce a reference trace verified against its frozen hash. */
   Path referenceVanilla(Path script, String expectedSha) throws Exception {
     String name = ClientstepWorkspace.stem(script);
+    official = w.officialJar(); // launch puts it on the class path, as agree and candidate do
     Path target = w.out.resolve(name + ".trace");
     if (Files.isRegularFile(target)
         && HexDigest.sha256Hex(Files.readAllBytes(target)).equals(expectedSha))
