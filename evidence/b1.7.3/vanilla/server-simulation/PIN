@@ -6,15 +6,15 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 mapped.twin=retromcp-b1.7.3
 jdk=temurin-21.0.13+9
 variant=vanilla
-evidence.sha256=7e44a0c879f5f2e40627134e9df8b0d65c55649edf9558db0f50cbdf228a7df9
-inputs=27 lockstep cases (26 earlier vanilla cases plus bigtree-ceiling)
+evidence.sha256=36ff41a71ec3cf652f31882b015868f9289ab7ca7dbbcfba4ebb64162fa7c6ca
+inputs=28 vanilla lockstep cases, including repeater-piston-race
 twins=official,mapped
 divergence=0
-# JaCoCo 0.8.12 aggregate over the official server JAR across all 27 frozen scripts; see docs/SERVER_LOCKSTEP.md.
+# JaCoCo 0.8.12 aggregate over the official server JAR across the preceding 27 frozen scripts; see docs/SERVER_LOCKSTEP.md.
 coverage.official.methods=2603/3288
 coverage.official.instructions=103920/125680
 coverage.official.branches=9586/12653
 coverage.floor.official.methods=78
 coverage.floor.official.instructions=82
 coverage.floor.official.branches=75
-qualified.commit=7214c17a7
+qualified.commit=d6354c14e
