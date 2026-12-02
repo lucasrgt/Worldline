@@ -9,7 +9,6 @@ final class OfficialSaves125SetupOps {
   }
 
   static gp[] createWorlds(MinecraftServer server, File runDirectory, long worldSeed) {
-    ky.a();
     SavesSeeds.writeObject(server, MinecraftServer.class, "A", new un(server));
     server.d = new sv(new File(runDirectory, "server.properties"));
     SavesSeeds.writeObject(server, MinecraftServer.class, "y", server.d.a("server-ip", ""));

@@ -7,7 +7,6 @@ import net.minecraft.src.ConsoleCommandHandler;
 import net.minecraft.src.EntityTracker;
 import net.minecraft.src.PropertyManager;
 import net.minecraft.src.ServerConfigurationManager;
-import net.minecraft.src.StatList;
 import net.minecraft.src.WorldManager;
 import net.minecraft.src.WorldServer;
 import net.minecraft.src.WorldServerMulti;
@@ -20,7 +19,6 @@ final class MappedSaves125SetupOps {
   }
 
   static WorldServer[] createWorlds(MinecraftServer server, File runDirectory, long worldSeed) {
-    StatList.func_27092_a();
     SavesSeeds.writeObject(server, MinecraftServer.class, "commandHandler",
         new ConsoleCommandHandler(server));
     PropertyManager props = new PropertyManager(new File(runDirectory, "server.properties"));

@@ -19,6 +19,7 @@ final class OfficialSaves125Game implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
+    ky.a();
     server = new MinecraftServer();
     gp[] dims = OfficialSaves125SetupOps.createWorlds(server, runDirectory, worldSeed);
     overworld = dims[0];

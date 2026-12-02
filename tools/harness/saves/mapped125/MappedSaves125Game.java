@@ -6,6 +6,7 @@ import net.minecraft.src.ChunkCoordinates;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityPlayerMP;
 import net.minecraft.src.ItemInWorldManager;
+import net.minecraft.src.StatList;
 import net.minecraft.src.WorldServer;
 
 /** RetroMCP-mapped implementation of SavesGame over real Minecraft 1.2.5 server save paths. */
@@ -22,6 +23,7 @@ final class MappedSaves125Game implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
+    StatList.func_27092_a();
     server = new MinecraftServer();
     WorldServer[] dims = MappedSaves125SetupOps.createWorlds(server, runDirectory, worldSeed);
     overworld = dims[0];
