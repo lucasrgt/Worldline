@@ -168,6 +168,16 @@ public final class Gate {
         Path output = root.resolve(".worldline/gate/classes");
         Path marker = output.getParent().resolve("sources.sha256");
         String digest = digest(sources);
+        Files.createDirectories(output.getParent());
+        // Gates started together in one worktree compile one at a time; the later ones reuse the result.
+        try (FileChannel channel = FileChannel.open(output.getParent().resolve("compile.lock"),
+                StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+            FileLock lock = channel.lock();
+            try { return compileHarness(sources, output, marker, digest); } finally { lock.release(); }
+        }
+    }
+
+    private Path compileHarness(List<Path> sources, Path output, Path marker, String digest) throws Exception {
         if (Files.isRegularFile(output.resolve("RepositoryVerify.class")) && Files.isRegularFile(marker)
                 && Files.readString(marker, StandardCharsets.UTF_8).trim().equals(digest)) return output;
         recreate(output);
