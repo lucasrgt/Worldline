@@ -1,0 +1,24 @@
+saves-digest 1
+case region-edge-limits
+save-path=save-all
+dirs 5
+files 4
+chunks 6
+dir DIM-1
+dir DIM1
+dir data
+dir players
+dir region
+file level.dat category=level.dat size=231 raw_mode=normalized(Data.LastPlayed) raw_sha256=cb783246ef2124839bd11b60be5263bc9ac7c9b1d0f4932afb8d9f5b5da0f8e8 nbt_sha256=d4c31b6b709026ee7738b29e4dbe8ceb9c6a9a4dc5adbb9e0c2eb09958ff0454
+file level.dat_old category=level.dat size=231 raw_mode=normalized(Data.LastPlayed) raw_sha256=cb783246ef2124839bd11b60be5263bc9ac7c9b1d0f4932afb8d9f5b5da0f8e8 nbt_sha256=d4c31b6b709026ee7738b29e4dbe8ceb9c6a9a4dc5adbb9e0c2eb09958ff0454
+file region/r.0.0.mca category=region size=53248 raw_mode=normalized(region-timestamps) raw_sha256=4cbf3b09117440462100d3107d4ca302862929b029f785f0f877e1f5a5b1e432 nbt_sha256=-
+chunk 1 0 sector=10 count=3 ts=normalized comp=2 comp_len=8770 comp_sha256=90077b75728506bbf818163fb45996f52502272d2b0150db40c038d32171d20c nbt_sha256=4d8ee82b7a7d55b0ebfe54620e9034d19003ba73df44d8f4269dc5f0615fc302
+chunk 2 0 sector=2 count=1 ts=normalized comp=2 comp_len=265 comp_sha256=6b5fb1763af19f6c84b6e731e9ab286335a10e92ba9b67f2b96868b0ecee679b nbt_sha256=a7c9b94c8f28ea6965e1c8004516e9f04f2cc9a6ca91e64142c514eae661efc8
+chunk 3 0 sector=6 count=1 ts=normalized comp=2 comp_len=262 comp_sha256=c18cae8ca299b341237d60a89075f1e5d4d0f9006d2e9e054dddf2fcbc823ad1 nbt_sha256=969d593c72c4237ec7c1410095f2b1fd90a392cfd625168f0899c33139135b67
+chunk 4 0 sector=7 count=1 ts=normalized comp=2 comp_len=268 comp_sha256=384686f2fdfaa2af964662a1e20be8fec24015e95b8d5ab9e8833ad31995dea1 nbt_sha256=e83a62a80f3671fc58883c55cf8513e5ecb3e3bd22ec33793a462f4ae47efe26
+chunk 5 0 sector=3 count=3 ts=normalized comp=2 comp_len=9555 comp_sha256=94ea3474382ba31b99b065f9e04a610df5861fb14c0d6eb1284eb61d84a057cf nbt_sha256=98b480e5ce42dd2c95727085368c888b72ff5d1cf6d9f20d16d3ec0894a0ad72
+chunk 6 0 sector=8 count=1 ts=normalized comp=2 comp_len=268 comp_sha256=fcced24db4440cb9dadb31162a5bdee643111c29c9f7f0e16e253e8ca437ebc0 nbt_sha256=96e46b681825b49a8deac60043e3366c239fb204175f28929fb17e1d355994a9
+file session.lock category=session.lock size=8 raw_mode=normalized(session.lock) raw_sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc nbt_sha256=-
+guard grow_1_to_multi_and_reuse=true
+guard limit_1mb_255_sector_preserved=true
+end 24

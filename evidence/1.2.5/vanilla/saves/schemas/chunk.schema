@@ -2,17 +2,18 @@
 # target: chunk
 Level TAG_Compound
 Level.Biomes TAG_Byte_Array
-Level.Entities TAG_List<TAG_Compound> (empty:TAG_Byte)
+Level.Entities TAG_List<TAG_Compound> (empty:TAG_Byte|TAG_Compound)
 Level.HeightMap TAG_Int_Array
 Level.LastUpdate TAG_Long
 Level.Sections TAG_List<TAG_Compound>
+Level.Sections[].Add TAG_Byte_Array (optional)
 Level.Sections[].BlockLight TAG_Byte_Array
 Level.Sections[].Blocks TAG_Byte_Array
 Level.Sections[].Data TAG_Byte_Array
 Level.Sections[].SkyLight TAG_Byte_Array
 Level.Sections[].Y TAG_Byte
 Level.TerrainPopulated TAG_Byte
-Level.TileEntities TAG_List<TAG_Compound> (empty:TAG_Byte)
+Level.TileEntities TAG_List<TAG_Compound> (empty:TAG_Byte|TAG_Compound)
 Level.TileTicks TAG_List<TAG_Compound> (empty:TAG_Byte) (optional)
 Level.TileTicks[].i TAG_Int (optional)
 Level.TileTicks[].t TAG_Int (optional)
