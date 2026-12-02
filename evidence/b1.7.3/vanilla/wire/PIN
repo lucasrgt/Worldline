@@ -6,10 +6,14 @@ official.server.sha256=033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954
 official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
 mapped.twin=none
 jdk=temurin-21.0.13+9
-evidence.sha256=6c34017fec9d38e05cd9f9a41789e9de6171f3a829d2979a5fa65c6139fca66d
-inputs=Protocol 14 single-client 14-stage and 2-client multi-client 5-stage sessions
+evidence.sha256=6384e172f53191d1b42a7837cc98e465cc49dd38321cfd38e6006c8a55bfba8b
+inputs=Protocol 14 base (14-stage single, 5-stage multi) and rare (8-stage single, 5-stage multi) sessions
 twins=official
 divergence=0
+coverage.packet-dirs=64/71
+coverage.floor.packet-dirs=90
+coverage.reachable-packet-dirs=64/64
+coverage.floor.reachable-packet-dirs=100
 # Harness hooks of WireRewriter and the wire barrier, each with why it only removes JVM or
 # scheduler nondeterminism.
 hazard.1=java/util/Random#<init>()V seeded
