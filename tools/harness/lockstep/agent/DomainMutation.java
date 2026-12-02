@@ -28,7 +28,8 @@ final class DomainMutation {
       entry("client-swing", insn("EntityPlayer", "swingItem", "()V", "swingProgressInt", "integer")),
       entry("client-wheel", arg("InventoryPlayer", "changeCurrentItem", "(I)V", 1, "integer")),
       entry("client-jump", insn("EntityLiving", "jump", "()V", "motionY", "jump")),
-      entry("client-pitch", arg("World", "playSoundAtEntity", "(L" + MC + "Entity;Ljava/lang/String;FF)V", 4, "pitch")),
+      entry("client-pitch", arg("World", "playSoundAtEntity",
+          "(L" + MC + "Entity;Ljava/lang/String;FF)V", 4, "pitch")),
       entry("client-damage", arg("EntityPlayer", "damageEntity", "(I)V", 1, "integer")),
       entry("wire-time", insn("Packet4UpdateTime", "writePacketData", WRITE, "time", "wide")),
       entry("wire-spawn-y", insn("Packet6SpawnPosition", "writePacketData", WRITE, "yPosition", "integer")),
@@ -36,7 +37,8 @@ final class DomainMutation {
       entry("wire-prechunk-z", insn("Packet50PreChunk", "writePacketData", WRITE, "yPosition", "integer")),
       entry("save-stack-count", arg("NBTTagCompound", "setByte", "(Ljava/lang/String;B)V", 2, "stackCount")),
       entry("save-time", arg("NBTTagCompound", "setLong", "(Ljava/lang/String;J)V", 2, "timeTag")),
-      entry("save-key-order", insn("NBTTagCompound", "writeTagContents", "(Ljava/io/DataOutput;)V", "iterator", "keys")),
+      entry("save-key-order", insn("NBTTagCompound", "writeTagContents",
+          "(Ljava/io/DataOutput;)V", "iterator", "keys")),
       entry("terrain-ore-size", arg("WorldGenMinable", "<init>", "(II)V", 2, "integer")),
       entry("terrain-lake-material", arg("WorldGenLakes", "<init>", "(I)V", 1, "integer")),
       entry("terrain-tree-height", insn("WorldGenTrees", "generate", GEN, "nextInt", "integer")),
@@ -85,7 +87,8 @@ final class DomainMutation {
         return 1;
       }
       if (!(op instanceof MethodInsnNode call) || !call.name.equals(site.member())) continue;
-      if (site.hook().equals("keys") && call.owner.equals("java/util/Collection") && call.desc.equals("()Ljava/util/Iterator;")) {
+      if (site.hook().equals("keys") && call.owner.equals("java/util/Collection")
+          && call.desc.equals("()Ljava/util/Iterator;")) {
         method.instructions.insertBefore(op, new LdcInsnNode(mutant));
         method.instructions.set(op, hook("keys", "(Ljava/util/Collection;Ljava/lang/String;)Ljava/util/Iterator;"));
         return 1;

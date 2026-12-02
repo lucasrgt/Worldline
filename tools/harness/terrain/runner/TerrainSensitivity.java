@@ -14,7 +14,8 @@ final class TerrainSensitivity {
     boolean real = key.startsWith("real-start-") || key.startsWith("nether-real-start-");
     if (real && (dim == -1) != key.startsWith("nether-real-start-"))
       throw new IllegalArgumentException("real-start dimension does not match " + key);
-    String seeds = real ? "real-start-seeds.txt" : key.startsWith("origin-halo-") ? "origin-halo-seeds.txt" : "seeds.txt";
+    String seeds = real ? "real-start-seeds.txt"
+        : key.startsWith("origin-halo-") ? "origin-halo-seeds.txt" : "seeds.txt";
     String name = real ? key.substring(key.indexOf("real-start-") + "real-start-".length()) : key;
     TerrainSeeds.SeedPlan plan = TerrainSeeds.readSeeds(evidence.resolve(seeds));
     for (TerrainSeeds.SeedEntry entry : plan.seeds) {
