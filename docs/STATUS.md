@@ -115,3 +115,21 @@ ordering instead.
   `pk` carries counts and hashes, not packet ids.
 - The local `stationapi+stonewall` and `stationapi+netherstorage` PINs name scripts and
   descriptors under `local/mods-wave-1/`, which this tree does not have, so they are not rerun.
+
+## Deferred to the next reseal
+
+Findings of the contracts drift check whose fix changes hashed evidence. They wait for the
+restructure sync point, where the affected entries are resealed together.
+
+- Generated `bad` clicks are sent as normal clicks: `GeneratedItems.clicks` writes
+  `click P slot button shift 0 bad`, but `LockstepPlayerInputs` reads the flag only from the sixth
+  token (`op[5]`), which is the `0`. Fixing either side changes the generated scripts' traces.
+- `WireNormalizer` and `WireMultiNormalizer` write the fixed line `seed 17320110707` instead of
+  the session's seed; writing the real seed changes every frozen `session.trace`.
+- The client's `fill` (b1.7.3 and 1.2.5 `ClientstepInputs`) walks `x1..x2`, `y2..y1` and
+  `z1..z2`, so reversed corners silently change nothing and echo `0`. Failing instead changes
+  what a frozen script would do with them.
+- PIN text inside the hashed PIN files: the b1.7.3 and 1.2.5 `worldgen` PINs cite
+  `docs/TERRAIN_ORACLE.md`, which no longer exists (now `docs/reference/worldgen.md`), and the
+  b1.7.3 `protocol` PIN still says `jdk=temurin-21.0.12+8` while the other PINs say
+  `temurin-21.0.13+9`.
