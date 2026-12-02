@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -237,5 +238,64 @@ final class UnreachableFieldRangeProofs {
             }
         }
         return false;
+    }
+
+    record InitSite(String ck, int ci) { }
+
+    static Map<String, List<InitSite>> indexInitCalls(
+            Map<String, UnreachableClassFile.Cls> classes, Set<String> reachable,
+            Map<String, UnreachableCfg.CfgResult> cfgs) {
+        Map<String, List<InitSite>> out = new HashMap<>();
+        for (String ck : reachable) {
+            UnreachableClassFile.Mth cm = UnreachableFreshInstanceProofs.methodOf(ck, classes);
+            UnreachableCfg.CfgResult cCfg = cfgs.get(ck);
+            if (cm == null || cCfg == null) continue;
+            List<UnreachableClassFile.Insn> insns = cm.insns();
+            for (int ci = 0; ci < insns.size(); ci++) {
+                UnreachableClassFile.Insn ins = insns.get(ci);
+                if (cCfg.live().get(ci) && ins.op() == 183 && "<init>".equals(ins.name())) {
+                    out.computeIfAbsent(ins.owner() + "#" + ins.name() + ins.desc(),
+                            x -> new ArrayList<>()).add(new InitSite(ck, ci));
+                }
+            }
+        }
+        return out;
+    }
+
+    static int[] inferInitParamBound(Map<String, UnreachableClassFile.Cls> classes,
+            Map<String, UnreachableCfg.CfgResult> cfgs, String owner, UnreachableClassFile.Mth m,
+            List<UnreachableClassFile.Insn> insns, int i, UnreachableCfg.CfgResult cfg,
+            Map<String, List<InitSite>> initCalls) {
+        if (i < 2 || !cfg.live().get(i - 2) || !cfg.live().get(i - 1)
+                || cfg.liveTargets().contains(insns.get(i).pc())
+                || cfg.liveTargets().contains(insns.get(i - 1).pc())
+                || insns.get(i - 2).op() != 42) return null;
+        Integer ps = UnreachableHierarchy.intLoadSlot(insns.get(i - 1));
+        if (ps == null || UnreachableCallRangeProofs.writesIntSlot(insns, ps)) return null;
+        UnreachableWorldBounds.ParamSlot match = null;
+        for (UnreachableWorldBounds.ParamSlot p : UnreachableWorldBounds.intParams(m)) {
+            if (p.slot() == ps) { match = p; break; }
+        }
+        if (match == null) return null;
+        int minLo = Integer.MAX_VALUE, maxHi = Integer.MIN_VALUE;
+        List<InitSite> sites = initCalls.getOrDefault(owner + "#" + m.sig(), List.of());
+        if (sites.isEmpty()) return null;
+        for (InitSite s : sites) {
+            UnreachableClassFile.Mth cm = UnreachableFreshInstanceProofs.methodOf(s.ck(), classes);
+            UnreachableCfg.CfgResult cCfg = cfgs.get(s.ck());
+            List<UnreachableClassFile.Insn> cIns = cm.insns();
+            int ci = s.ci();
+            if (ci < match.tailLen() || cCfg.liveTargets().contains(cIns.get(ci).pc())) return null;
+            int afterArg = ci - match.tailLen() + 1;
+            for (int k = afterArg; k < ci; k++) {
+                int op = cIns.get(k).op();
+                if (op < 1 || op > 45 || cCfg.liveTargets().contains(cIns.get(k).pc())) return null;
+            }
+            int[] ab = UnreachableMathProofs.inferIntWriteBound(cIns, afterArg, cCfg);
+            if (ab == null) return null;
+            minLo = Math.min(minLo, ab[0]);
+            maxHi = Math.max(maxHi, ab[1]);
+        }
+        return new int[] { minLo, maxHi };
     }
 }

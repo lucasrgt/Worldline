@@ -77,11 +77,9 @@ final class UnreachableStaticIds {
                 String fk = UnreachableHierarchy.resolveField(insns.get(i).owner(),
                         insns.get(i).name(), insns.get(i).desc(), classes);
                 if (fk == null) continue;
-                if (i >= 3 && insns.get(i - 1).op() == 183
-                        && "<init>".equals(insns.get(i - 1).name())
-                        && insns.get(i - 2).op() == 89 && insns.get(i - 3).op() == 187
-                        && insns.get(i - 3).owner().equals(insns.get(i - 1).owner())) {
-                    types.computeIfAbsent(fk, k -> new HashSet<>()).add(insns.get(i - 3).owner());
+                String newCls = matchNewInitBeforePutfield(insns, i);
+                if (newCls != null) {
+                    types.computeIfAbsent(fk, k -> new HashSet<>()).add(newCls);
                 } else {
                     bad.add(fk);
                 }
@@ -94,6 +92,23 @@ final class UnreachableStaticIds {
             }
         }
         return out;
+    }
+
+    private static String matchNewInitBeforePutfield(List<UnreachableClassFile.Insn> insns, int putIdx) {
+        if (putIdx < 3) return null;
+        UnreachableClassFile.Insn initCall = insns.get(putIdx - 1);
+        if (initCall.op() != 183 || !"<init>".equals(initCall.name())) return null;
+        String owner = initCall.owner();
+        for (int k = putIdx - 2; k >= Math.max(1, putIdx - 10); k--) {
+            int op = insns.get(k).op();
+            if (op == 89 && insns.get(k - 1).op() == 187 && owner.equals(insns.get(k - 1).owner())) {
+                return owner;
+            }
+            if ((op >= 153 && op <= 177) || (op >= 179 && op <= 187) || op == 191 || op == 198 || op == 199) {
+                return null;
+            }
+        }
+        return null;
     }
 
     static Integer resolveStaticIdLoad(List<UnreachableClassFile.Insn> insns, int start,
@@ -243,5 +258,44 @@ final class UnreachableStaticIds {
             slot += (ch == 'J' || ch == 'D') ? 2 : 1;
         }
         return -1;
+    }
+
+    static boolean ctorNeverWritesOrEscapesByteArray(String owner, String desc,
+            Map<String, UnreachableClassFile.Cls> classes) {
+        UnreachableClassFile.Mth m = UnreachableFreshInstanceProofs.methodOf(owner + "#<init>" + desc, classes);
+        if (m == null || UnreachableBounds.hasWide(m.insns())) return false;
+        boolean simple = true;
+        for (UnreachableClassFile.Insn ins : m.insns()) {
+            int op = ins.op();
+            if (op == 84 || op == 182 || op == 184 || op == 185 || op == 186
+                    || (op == 183 && (!"<init>".equals(ins.name()) || couldAcceptByteArray(ins.desc())))) {
+                simple = false;
+                break;
+            }
+        }
+        if (simple) return true;
+        int arrSlot = byteArrayParamSlot(m);
+        if (arrSlot < 1) return false;
+        List<UnreachableClassFile.Insn> insns = m.insns();
+        for (int i = 0; i < insns.size(); i++) {
+            int op = insns.get(i).op();
+            if (op == 58 || (op >= 75 && op <= 78) || op == 186) return false;
+            if (!Integer.valueOf(arrSlot).equals(UnreachableFreshInstanceProofs.aloadSlot(insns.get(i)))) continue;
+            if (i + 1 < insns.size() && insns.get(i + 1).op() == 190) continue;
+            boolean ok = false;
+            for (int k = i + 1; k < insns.size() && k <= i + 16; k++) {
+                int kop = insns.get(k).op();
+                if (kop == 51) { ok = true; break; }
+                if (!((kop >= 2 && kop <= 8) || kop == 16 || kop == 17 || kop == 18
+                        || kop == 21 || (kop >= 26 && kop <= 29) || (kop >= 96 && kop <= 131))) break;
+            }
+            if (!ok) return false;
+        }
+        return true;
+    }
+
+    private static boolean couldAcceptByteArray(String desc) {
+        return desc.contains("[B") || desc.contains("Ljava/lang/Object;")
+                || desc.contains("Ljava/lang/Cloneable;") || desc.contains("Ljava/io/Serializable;");
     }
 }
