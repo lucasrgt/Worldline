@@ -32,13 +32,14 @@ public final class OfficialWireClientMain {
       WireNetCounter counter = tick.isLockstep()
           ? WireNetCounter.attach(nmField.get(net)) : WireNetCounter.observe(nmField.get(net));
       tick.accept(0);
-      OfficialClientSession session = new OfficialClientSession(mc, net, counter, tick);
+      String phase = System.getProperty("wire.furnace");
+      OfficialClientSession session = phase == null ? new OfficialClientSession(mc, net, counter, tick) : null;
       Files.createDirectories(stateOut.getParent());
       try {
-        List<String> lines = session.execute();
+        List<String> lines = phase == null ? session.execute() : new OfficialFurnaceSession(mc, net, counter, tick).execute(phase);
         Files.writeString(stateOut, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
       } catch (Exception error) {
-        List<String> partial = new java.util.ArrayList<>(session.snapshot());
+        List<String> partial = new java.util.ArrayList<>(session == null ? List.<String>of() : session.snapshot());
         partial.add("stage.error " + error.getMessage());
         Files.writeString(stateOut, String.join("\n", partial) + "\n", StandardCharsets.UTF_8);
         throw error;

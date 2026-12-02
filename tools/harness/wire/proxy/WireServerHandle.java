@@ -25,6 +25,7 @@ final class WireServerHandle implements AutoCloseable {
   private final int stepPort;
   private final List<String> logLines = Collections.synchronizedList(new ArrayList<>());
   private Process process;
+  private Thread reader;
 
   private WireServerHandle(Path runDir, int port, int stepPort) {
     this.runDir = runDir;
@@ -68,7 +69,7 @@ final class WireServerHandle implements AutoCloseable {
     int port = findFreePort();
     WireServerHandle handle = new WireServerHandle(runDir, port, 0);
     handle.prepareDir(fixtureWorld, game, multi);
-    List<String> cmd = parseCommand(serverSpec);
+    List<String> cmd = WireExternalCommand.server(serverSpec);
     handle.launch(cmd);
     return handle;
   }
@@ -120,7 +121,7 @@ final class WireServerHandle implements AutoCloseable {
     pb.environment().remove("WAYLAND_DISPLAY");
     pb.environment().remove("XAUTHORITY");
     process = GameSlots.start(pb, "wire server");
-    Thread reader = new Thread(this::pumpLog, "wire-server-log");
+    reader = new Thread(this::pumpLog, "wire-server-log");
     reader.setDaemon(true);
     reader.start();
     awaitMarker("Done (", 60);
@@ -157,24 +158,36 @@ final class WireServerHandle implements AutoCloseable {
         + timeoutSeconds + "s\n" + tail());
   }
 
-  void stopCleanly() {
-    if (process == null) {
-      return;
-    }
+  /** A saved world is eligible for handoff only after a successful server shutdown. */
+  void finishSave(Path log) throws Exception {
     try {
-      if (process.isAlive()) {
-        if (stepPort == 0) {
-          Writer w = new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8);
-          w.write("stop\n");
-          w.flush();
-        }
-        process.waitFor(20, TimeUnit.SECONDS);
+      requestStop();
+      if (!process.waitFor(90, TimeUnit.SECONDS)) throw new IOException("server timed out saving " + runDir);
+      reader.join(5_000);
+      if (process.exitValue() != 0) throw new IOException("server exit " + process.exitValue() + " in " + runDir);
+    } finally {
+      synchronized (logLines) {
+        Files.write(log, logLines, StandardCharsets.UTF_8);
       }
+    }
+  }
+
+  private void requestStop() throws IOException {
+    if (process.isAlive() && stepPort == 0) {
+      Writer w = new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8);
+      w.write("stop\n");
+      w.flush();
+    }
+  }
+
+  void stopCleanly() {
+    if (process == null || !process.isAlive()) return;
+    try {
+      requestStop();
+      process.waitFor(20, TimeUnit.SECONDS);
     } catch (Exception ignored) {
     } finally {
-      if (process.isAlive()) {
-        process.destroyForcibly();
-      }
+      if (process.isAlive()) process.destroyForcibly();
     }
   }
 
@@ -194,27 +207,6 @@ final class WireServerHandle implements AutoCloseable {
     try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
       return socket.getLocalPort();
     }
-  }
-
-  private static List<String> parseCommand(String spec) {
-    Path asPath = Path.of(spec);
-    if (Files.isRegularFile(asPath)) {
-      return List.of(asPath.toAbsolutePath().normalize().toString());
-    }
-    List<String> parts = new ArrayList<>();
-    for (String token : spec.trim().split("\\s+")) {
-      if (!token.isEmpty()) {
-        parts.add(token);
-      }
-    }
-    if (parts.isEmpty()) {
-      throw new IllegalArgumentException("empty server command");
-    }
-    Path exe = Path.of(parts.get(0));
-    if (Files.isRegularFile(exe)) {
-      parts.set(0, exe.toAbsolutePath().normalize().toString());
-    }
-    return parts;
   }
 
   static void copyTree(Path source, Path target) throws IOException {
@@ -244,7 +236,12 @@ final class WireServerHandle implements AutoCloseable {
   /** Generates the fixture world once per game and mode under {@code outDir}. */
   static Path ensureFixtureWorld(Path outDir, Path classesDir, Path serverJar, String game,
       boolean multi) throws Exception {
-    String name = "b1.7.3".equals(game) && !multi ? "fixture"
+    return ensureFixtureWorld(outDir, classesDir, serverJar, game, multi, false);
+  }
+
+  static Path ensureFixtureWorld(Path outDir, Path classesDir, Path serverJar, String game,
+      boolean multi, boolean furnace) throws Exception {
+    String name = furnace ? "fixture-furnace" : "b1.7.3".equals(game) && !multi ? "fixture"
         : "fixture-" + game + (multi ? "-multi" : "");
     Path fixtureDir = outDir.resolve(name);
     Path world = fixtureDir.resolve("world");
@@ -268,6 +265,7 @@ final class WireServerHandle implements AutoCloseable {
     cmd.addAll(List.of(
         "-cp", classesDir.resolve("launcher").toString(),
         "WireLauncher", cp, fixtureMain, fixtureDir.toString()));
+    if (furnace) cmd.add("--furnace");
     if (multi) {
       cmd.add("--multi");
     }

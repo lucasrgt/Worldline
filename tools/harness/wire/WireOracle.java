@@ -16,6 +16,7 @@ import java.util.stream.Stream;
  * <pre>
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi]
  * java tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi]
+ * java tools/harness/wire/WireOracle.java furnace-handoff [--server EXE]
  * java tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--free] [--out DIR]
  * java tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --server &lt;exe&gt;
@@ -38,7 +39,7 @@ public final class WireOracle {
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
             "usage: java tools/harness/wire/WireOracle.java "
-                + "<verify|freeze|record|selftest|compare> [--game b1.7.3|1.2.5] [--multi] [--free]"
+                + "<verify|freeze|record|selftest|compare|furnace-handoff> [--game b1.7.3|1.2.5] [--multi] [--free]"
                 + " [--server <exe>] [--client <cmd>] [--out DIR]");
       }
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));
@@ -112,6 +113,10 @@ public final class WireOracle {
     proxySrc.add(root.resolve("tools/harness/VerifyMode.java"));
     proxySrc.add(root.resolve("tools/harness/GameSlots.java"));
     proxySrc.add(root.resolve("tools/harness/VerifyReceipt.java"));
+    Path inspector = root.resolve("tools/harness/saves/inspector");
+    for (String common : List.of("NbtModel", "NbtCodec", "RegionInspector", "SchemaCollector")) {
+      proxySrc.add(inspector.resolve(common + ".java"));
+    }
     List<Path> syncSrc = new ArrayList<>(sources(wireDir.resolve("sync")));
     syncSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
     List<Path> launcherSrc = sources(wireDir.resolve("launcher"));
