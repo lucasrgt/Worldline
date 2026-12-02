@@ -1,0 +1,460 @@
+# The input script of the client lockstep (b1.7.3 and 1.2.5 drivers, headless, real window and
+# connect mode). Parsed by ClientstepScript: `#` starts a comment anywhere on a line, the rest is
+# trimmed and split on runs of whitespace; header lines are `KEY VALUE` (exactly two tokens, each
+# key at most once), input lines are `@ TICK OP ARGS...`.
+#
+# The schema matches the canonical spelling (single spaces). A trailing comment after an
+# input or header line is modelled by the optional `note` field, which takes the spaces before
+# the `#` with it.
+#
+# `client-script 1` is the only version. The trace level is not a script version: it is the
+# `trace` header key (1 to 5), which selects `client-trace 1..5`.
+format client-script
+status stable
+versions 1
+kind lines
+header client-script {version}
+comments
+doc docs/reference/client-simulation.md#script-format-client-script-1
+evidence tools/harness/clientstep/evidence/*.script
+evidence tools/harness/clientstep/evidence/**/*.script
+evidence evidence/1.2.5/vanilla/client-simulation/*.script
+
+type comment / *#.*/
+type number /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?/
+type integer /[-+]?[0-9]+/
+type key-name /forward|back|left|right|jump|sneak|inventory|drop|escape|h[1-9]|[0-9]+/
+type xyz /-?[0-9]+,-?[0-9]+,-?[0-9]+/
+enum world flat generated connect
+enum render frames none
+enum state down up
+enum switch on off
+enum weather clear rain thunder
+
+# Writers: the scenario compiler (its client section; the same file also writes lockstep
+# scripts), the generated-script launcher (header in ClientstepScripts,
+# input lines in ClientstepTimeline) and the real-window scene script. The connect-mode and
+# 1.2.5 keys (spawn, time, player, fixture, trace) appear only in hand-written evidence scripts,
+# so no code writes them: they are `noscan`.
+writer modules/testapi/src/main/java/worldline/testapi/ScenarioCompiler.java out\.append\("([a-z][a-z-]*) (?:1\\n"\)|"\)(?![\s\S]*client-script 1\\n))
+writer tools/harness/clientstep/launcher/ClientstepScripts.java (?:StringBuilder\(|append\(|\{|,\s+|\\n)"?([a-z][a-z-]*-seed|seed|world|render|difficulty|ticks|digest-every|entity-radius|client-script)(?:[ "]|\\n)
+writer tools/harness/clientstep/launcher/ClientstepTimeline.java out\.append\("(@) "\)
+writer tools/harness/clientstep/runner/ClientstepWindowRunner.java (?:"|\\n)([a-z][a-z-]*) [0-9a-z]+(?=\\n)
+reader tools/harness/clientstep/driver/ClientstepScript.java full (?:(?:number|text)\(header, |header\.remove\(|part\[0\]\.equals\(|line\.equals\()"([a-z@][a-z-]*)[ "]
+reader tools/harness/clientstep/server/ClientstepServer.java subset part\[0\]\.equals\("([^"]+)"\)
+reader tools/harness/clientstep/runner/ClientstepConnectRun.java subset header(?:\(script\))?\.(?:get|getOrDefault)\("([a-z-]+)"
+
+# ---- header keys --------------------------------------------------------------------------
+
+line seed once
+  value long
+  note comment ...
+line world once
+  value world
+  note comment ...
+line render once
+  value render
+  note comment ...
+line rand-seed once
+  value long
+  note comment ...
+line dist-seed once
+  value long
+  note comment ...
+line math-seed once
+  value long
+  note comment ...
+line entity-seed once
+  value long
+  note comment ...
+line container-seed once
+  value long
+  note comment ...
+line display-seed once
+  value long
+  note comment ...
+# 0..3
+line difficulty once
+  value /[0-3]/
+  note comment ...
+# 1..5999 (Minecraft.runTick starts ThreadCheckHasPaid at ticksRan 6000)
+line ticks once
+  value uint
+  note comment ...
+line digest-every once
+  value uint
+  note comment ...
+line entity-radius once
+  value uint
+  note comment ...
+# Optional, default 1: the client-trace version. The 1.2.5 driver accepts 1..3, the real-window
+# driver refuses 5.
+line trace once noscan
+  value /[1-5]/
+  note comment ...
+# world connect only: the server's level.dat spawn and time (time needs spawn)
+line spawn once noscan
+  value xyz
+  note comment ...
+line time once noscan
+  value uint
+  note comment ...
+# world connect only: the session name (default Worldline)
+line player once noscan
+  value token
+  note comment ...
+# world connect only: the wire oracle's fixture world
+line fixture once noscan
+  'wire'
+  note comment ...
+
+# ---- input ops (`@ TICK OP ARGS...`); tick 0 ops run after the world loads ------------------
+# Block coordinates are integers relative to the spawn point (absolute in connect mode); tp,
+# particle and look take doubles/floats as Java parses them.
+
+line @ key
+  tick uint
+  'key'
+  name key-name
+  state state
+  note comment ...
+line @ mouse
+  tick uint
+  'mouse'
+  button integer
+  state state
+  note comment ...
+line @ wheel
+  tick uint
+  'wheel'
+  amount integer
+  note comment ...
+line @ turn
+  tick uint
+  'turn'
+  dx integer
+  dy integer
+  note comment ...
+line @ look
+  tick uint
+  'look'
+  yaw number
+  pitch number
+  note comment ...
+line @ slot
+  tick uint
+  'slot'
+  index integer
+  button integer
+  note comment ...
+line @ outside
+  tick uint
+  'outside'
+  button integer
+  note comment ...
+line @ button
+  tick uint
+  'button'
+  id integer
+  note comment ...
+line @ respawn
+  tick uint
+  'respawn'
+  note comment ...
+line @ set
+  tick uint
+  'set'
+  x integer
+  y integer
+  z integer
+  id integer
+  meta integer
+  note comment ...
+line @ fill
+  tick uint
+  'fill'
+  x1 integer
+  y1 integer
+  z1 integer
+  x2 integer
+  y2 integer
+  z2 integer
+  id integer
+  meta integer
+  note comment ...
+# SLOT 0..35 main, 36..39 armour; ID 0 empties the slot and needs no COUNT DAMAGE
+line @ give
+  tick uint
+  'give'
+  slot integer
+  id integer
+  count integer
+  damage integer
+  note comment ...
+line @ give-empty
+  tick uint
+  'give'
+  slot integer
+  '0'
+  note comment ...
+line @ clear
+  tick uint
+  'clear'
+  note comment ...
+line @ tp
+  tick uint
+  'tp'
+  x number
+  y number
+  z number
+  note comment ...
+line @ time
+  tick uint
+  'time'
+  time integer
+  note comment ...
+line @ health
+  tick uint
+  'health'
+  health integer
+  note comment ...
+line @ spawn
+  tick uint
+  'spawn'
+  entity token
+  x integer
+  y integer
+  z integer
+  note comment ...
+line @ item
+  tick uint
+  'item'
+  x integer
+  y integer
+  z integer
+  id integer
+  count integer
+  damage integer
+  note comment ...
+line @ kill
+  tick uint
+  'kill'
+  radius number
+  note comment ...
+line @ chat
+  tick uint
+  'chat'
+  message text ...
+  note comment ...
+line @ weather
+  tick uint
+  'weather'
+  kind weather
+  ticks integer ?
+  note comment ...
+line @ lightning
+  tick uint
+  'lightning'
+  x integer
+  y integer
+  z integer
+  note comment ...
+# b1.7.3 only: World.soundCounter
+line @ ambient
+  tick uint
+  'ambient'
+  value integer
+  note comment ...
+# b1.7.3 only: SoundManager.ticksBeforeMusic
+line @ music
+  tick uint
+  'music'
+  value integer
+  note comment ...
+line @ egg
+  tick uint
+  'egg'
+  value integer
+  note comment ...
+line @ particle
+  tick uint
+  'particle'
+  name token
+  x number
+  y number
+  z number
+  dx number
+  dy number
+  dz number
+  note comment ...
+line @ rejoin
+  tick uint
+  'rejoin'
+  note comment ...
+# b1.7.3, trace 5 only
+line @ statfile
+  tick uint
+  'statfile'
+  note comment ...
+# b1.7.3 only
+line @ settings
+  tick uint
+  'settings'
+  note comment ...
+
+# ---- 1.2.5 driver only ------------------------------------------------------------------------
+line @ hover
+  tick uint
+  'hover'
+  index integer
+  note comment ...
+line @ enchant
+  tick uint
+  'enchant'
+  option /[0-2]/
+  note comment ...
+line @ food
+  tick uint
+  'food'
+  level integer
+  saturation number ?
+  note comment ...
+line @ xp
+  tick uint
+  'xp'
+  amount integer
+  note comment ...
+line @ potion
+  tick uint
+  'potion'
+  id integer
+  duration integer
+  amplifier integer
+  note comment ...
+line @ gamemode
+  tick uint
+  'gamemode'
+  mode integer
+  note comment ...
+line @ xporb
+  tick uint
+  'xporb'
+  x integer
+  y integer
+  z integer
+  value integer
+  note comment ...
+
+# ---- world connect only -----------------------------------------------------------------------
+# Server ops run in ClientstepServer before the server's tick of the same number; coordinates
+# are absolute.
+line @ server-set
+  tick uint
+  'server'
+  'set'
+  x integer
+  y integer
+  z integer
+  id integer
+  meta integer
+  note comment ...
+line @ server-fill
+  tick uint
+  'server'
+  'fill'
+  x1 integer
+  y1 integer
+  z1 integer
+  x2 integer
+  y2 integer
+  z2 integer
+  id integer
+  meta integer
+  note comment ...
+line @ server-give
+  tick uint
+  'server'
+  'give'
+  player token
+  slot integer
+  id integer
+  count integer
+  damage integer
+  note comment ...
+line @ server-spawn
+  tick uint
+  'server'
+  'spawn'
+  entity token
+  x integer
+  y integer
+  z integer
+  note comment ...
+line @ server-tp
+  tick uint
+  'server'
+  'tp'
+  player token
+  x integer
+  y integer
+  z integer
+  note comment ...
+line @ server-time
+  tick uint
+  'server'
+  'time'
+  time integer
+  note comment ...
+# each character as the US-layout key press that types it
+line @ type
+  tick uint
+  'type'
+  text text ...
+  note comment ...
+line @ peer-connect
+  tick uint
+  'peer'
+  'connect'
+  name token
+  note comment ...
+line @ peer-walk
+  tick uint
+  'peer'
+  'walk'
+  yaw number
+  state switch
+  note comment ...
+line @ peer-aim
+  tick uint
+  'peer'
+  'aim'
+  yaw number
+  pitch number
+  note comment ...
+line @ peer-dig
+  tick uint
+  'peer'
+  'dig'
+  state switch
+  note comment ...
+line @ peer-slot
+  tick uint
+  'peer'
+  'slot'
+  slot integer
+  note comment ...
+line @ peer-hit
+  tick uint
+  'peer'
+  'hit'
+  name token
+  note comment ...
+line @ peer-place
+  tick uint
+  'peer'
+  'place'
+  x integer
+  y integer
+  z integer
+  face integer
+  note comment ...

@@ -1,0 +1,26 @@
+# The packet sequence a connect-mode client trace published: one line per `net` line of the
+# trace, prefixed with the client tick it was written in (0 before tick 1). Written by
+# ClientstepRunner for scripts that carry the `# clientstep: publish-net` comment.
+format client-net
+status stable
+versions 1
+kind lines
+header client-net {version}
+doc docs/reference/client-simulation.md#trace
+evidence tools/harness/clientstep/evidence/connect/*.net
+
+type packet-id /0x[0-9A-F]{2}/
+enum direction < >
+
+writer tools/harness/clientstep/runner/ClientstepRunner.java StringBuilder\("(client-net) 1
+# The only other reader, CrossCheckClientWire, handles just the tagless lines (it splits each on
+# spaces and skips the header), so it has no tag to scan.
+
+# TICK DIR ID SIZE: `<` a packet processReadPackets took from the read queue (server to client),
+# `>` a packet the writer took from the send queues (client to server); SIZE is
+# Packet.getPacketSize.
+line - packet
+  tick uint
+  dir direction
+  id packet-id
+  size uint
