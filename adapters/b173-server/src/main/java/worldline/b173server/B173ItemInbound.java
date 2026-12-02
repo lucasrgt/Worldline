@@ -120,7 +120,7 @@ final class B173ItemInbound {
         worldline.api.RemoteFurnaceSmelt ready = furnace.ready(windows); if (ready != null) return ready;
         for (int count = 0; count < 8192; count++) { pump.one(); ready = furnace.ready(windows);
             if (ready != null) return ready; }
-        throw furnace.missingSmelt(windows);
+        throw new IOException("expected furnace smelt absent from bounded inbound window");
     }
 
     void beginWindow(worldline.api.RemoteWindowKind kind) { windows.begin(kind); }
