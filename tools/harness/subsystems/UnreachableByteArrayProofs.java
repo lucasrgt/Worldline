@@ -87,10 +87,12 @@ final class UnreachableByteArrayProofs {
                     ok = false;
                     break;
                 }
-                if ((ins.op() != 182 && ins.op() != 183) || !ins.desc().contains("[B")
+                if ((ins.op() != 182 && ins.op() != 183) || !paramHasByteArray(ins.desc())
                         || !UnreachableStaticIds.passesSlotInCall(insns, j, arrSlot)) continue;
                 if ("<init>".equals(ins.name())) {
-                    if (!ctorOnlyStoresByteArray(ins.owner(), ins.desc(), classes)) ok = false;
+                    if (!UnreachableStaticIds.ctorNeverWritesOrEscapesByteArray(ins.owner(), ins.desc(), classes)) {
+                        ok = false;
+                    }
                     continue;
                 }
                 String recvCls = resolveReceiver(owner, insns, j, ins, exactFieldTypes, classes);
@@ -150,9 +152,10 @@ final class UnreachableByteArrayProofs {
                 Set<Integer> wv = inferValSet(insns, i, classes, staticIds, byteFieldVals, locals, Set.of());
                 if (wv == null) return false;
                 writesOut.addAll(wv);
-            } else if ((ins.op() == 182 || ins.op() == 183) && ins.desc().contains("[B")) {
+            } else if ((ins.op() == 182 || ins.op() == 183) && paramHasByteArray(ins.desc())) {
                 if (!UnreachableStaticIds.passesSlotInCall(insns, i, arrSlot)) return false;
-                String next = UnreachableHierarchy.resolveMethod(recvCls, ins.name() + ins.desc(), classes);
+                String nextOwner = ins.op() == 183 ? ins.owner() : recvCls;
+                String next = UnreachableHierarchy.resolveMethod(nextOwner, ins.name() + ins.desc(), classes);
                 if (next == null || !collectTransitiveWrites(recvCls, next, classes, cfgs,
                         staticIds, byteFieldVals, visiting, reached, writesOut)) return false;
             }
@@ -264,14 +267,9 @@ final class UnreachableByteArrayProofs {
         return callers > 0;
     }
 
-    private static boolean ctorOnlyStoresByteArray(String owner, String desc,
-            Map<String, UnreachableClassFile.Cls> classes) {
-        UnreachableClassFile.Mth m = UnreachableFreshInstanceProofs.methodOf(owner + "#<init>" + desc, classes);
-        if (m == null) return false;
-        for (UnreachableClassFile.Insn ins : m.insns()) {
-            if (ins.op() == 84 || ins.op() == 182 || ins.op() == 184 || ins.op() == 185) return false;
-        }
-        return true;
+    private static boolean paramHasByteArray(String desc) {
+        int end = desc.indexOf(')');
+        return end > 0 && desc.substring(0, end).contains("[B");
     }
 
     private static String resolveReceiver(String callerOwner, List<UnreachableClassFile.Insn> insns,

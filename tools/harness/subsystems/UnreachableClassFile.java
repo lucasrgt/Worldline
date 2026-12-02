@@ -207,9 +207,11 @@ final class UnreachableClassFile {
             if (pool.tag(idx) == 6) { dblVal = pool.dblVal(idx); dblLdc = true; }
         } else if (op == 18 || op == 19) {
             int idx = op == 18 ? (code[pc + 1] & 0xFF) : u16(code, pc + 1);
-            if (pool.tag(idx) == 7) classConst = pool.className(idx);
-            else if (pool.tag(idx) == 8) strConst = pool.className(idx);
-            else if (pool.tag(idx) == 3) { val = pool.intVal(idx); intLdc = true; }
+            aux = pool.tag(idx);
+            if (aux == 7) classConst = pool.className(idx);
+            else if (aux == 8) strConst = pool.className(idx);
+            else if (aux == 3) { val = pool.intVal(idx); intLdc = true; }
+            else if (aux == 4) dblVal = Float.intBitsToFloat(pool.intVal(idx));
         } else if ((op >= 153 && op <= 168) || op == 198 || op == 199) {
             targets = new int[] { pc + (short) u16(code, pc + 1) };
         } else if (op == 200 || op == 201) {

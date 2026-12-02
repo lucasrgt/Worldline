@@ -35,10 +35,12 @@ final class UnreachableMathProofs {
         UnreachableBufferProofs.findAll(classes, reachable, cfgs, out);
         UnreachablePlaceProofs.findAll(classes, reachable, out);
         UnreachableByteArrayProofs.findAll(classes, reachable, cfgs, out);
+        UnreachableWorldLoopProofs.findAll(classes, reachable, intFieldRanges, out);
         UnreachableFieldRangeProofs.findIntFieldRangeGuards(
                 classes, reachable, cfgs, constFields, out);
+        UnreachableLocalConstProofs.findAll(classes, reachable, cfgs, out);
         UnreachableIntArgProofs.findAll(
-                classes, reachable, instantiated, constFields, deadTypes, baseGuards, out);
+                classes, reachable, instantiated, cfgs, constFields, deadTypes, baseGuards, out);
         UnreachableRefFieldProofs.findAll(
                 classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, out);
         UnreachableArgTypeProofs.findAll(
@@ -61,6 +63,7 @@ final class UnreachableMathProofs {
             Map<String, UnreachableCfg.CfgResult> cfgs) {
         Map<String, int[]> ranges = new HashMap<>();
         Set<String> unknown = new HashSet<>();
+        Map<String, List<UnreachableFieldRangeProofs.InitSite>> initCalls = null;
         for (String mkey : reachable) {
             int hash = mkey.indexOf('#');
             String owner = mkey.substring(0, hash);
@@ -77,6 +80,13 @@ final class UnreachableMathProofs {
                 boolean init = owner.equals(fk.substring(0, fk.indexOf('#')))
                         && "<init>".equals(m.name());
                 int[] b = inferIntWriteBound(insns, i, cfg);
+                if (b == null && init) {
+                    if (initCalls == null) {
+                        initCalls = UnreachableFieldRangeProofs.indexInitCalls(classes, reachable, cfgs);
+                    }
+                    b = UnreachableFieldRangeProofs.inferInitParamBound(
+                            classes, cfgs, owner, m, insns, i, cfg, initCalls);
+                }
                 if (b == null) { unknown.add(fk); continue; }
                 int[] cur = ranges.computeIfAbsent(fk, k -> new int[] {
                         Integer.MAX_VALUE, Integer.MIN_VALUE,
@@ -90,18 +100,27 @@ final class UnreachableMathProofs {
         return ranges;
     }
 
-    private static int[] inferIntWriteBound(List<UnreachableClassFile.Insn> insns, int i,
+    static int[] inferIntWriteBound(List<UnreachableClassFile.Insn> insns, int i,
             UnreachableCfg.CfgResult cfg) {
         if (i < 1 || !cfg.live().get(i - 1) || cfg.liveTargets().contains(insns.get(i).pc())) {
             return null;
         }
         Integer cv = UnreachableHierarchy.intConstOf(insns.get(i - 1));
         if (cv != null) return new int[] { cv, cv };
-        if (insns.get(i - 1).op() == 96 && i >= 6
+        if (insns.get(i - 1).op() == 96 && i >= 5
                 && !cfg.liveTargets().contains(insns.get(i - 1).pc())) {
             UnreachableClassFile.Insn call = insns.get(i - 2);
             if (call.op() == 182 && "java/util/Random".equals(call.owner())
                     && "nextInt".equals(call.name()) && "(I)I".equals(call.desc())) {
+                Integer b5 = UnreachableHierarchy.intConstOf(insns.get(i - 5));
+                Integer n3 = UnreachableHierarchy.intConstOf(insns.get(i - 3));
+                if (b5 != null && b5 >= 1 && n3 != null && n3 >= 1 && n3 <= 100
+                        && UnreachableFreshInstanceProofs.aloadSlot(insns.get(i - 4)) != null
+                        && !cfg.liveTargets().contains(insns.get(i - 4).pc())
+                        && !cfg.liveTargets().contains(insns.get(i - 3).pc())
+                        && !cfg.liveTargets().contains(insns.get(i - 2).pc())) {
+                    return new int[] { b5, Math.min(1000, b5 + n3 - 1) };
+                }
                 for (int k = i - 6; k >= Math.max(0, i - 10); k--) {
                     Integer base = UnreachableHierarchy.intConstOf(insns.get(k));
                     if (base != null && base >= 1 && k + 1 < i - 2

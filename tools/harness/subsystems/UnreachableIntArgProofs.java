@@ -16,18 +16,26 @@ final class UnreachableIntArgProofs {
     private UnreachableIntArgProofs() { }
 
     static void findAll(Map<String, UnreachableClassFile.Cls> classes, Set<String> reachable,
-            Set<String> instantiated, Map<String, Integer> constFields, Set<String> deadTypes,
+            Set<String> instantiated, Map<String, UnreachableCfg.CfgResult> baseCfgs,
+            Map<String, Integer> constFields, Set<String> deadTypes,
             Map<String, Map<Integer, UnreachableCfg.GuardReason>> baseGuards,
             Map<String, Map<Integer, UnreachableCfg.GuardReason>> out) {
         Map<String, ParamInfo> targets = collectTargets(classes, reachable);
         if (targets.isEmpty()) return;
+        Map<String, List<ParamInfo>> byMethod = groupByMethod(targets);
         Map<String, List<Site>> sites = collectCallSites(classes, reachable, instantiated, targets);
-        Map<String, Integer> cand = seedCandidates(classes, targets, sites);
+        Map<String, Integer> cand = seedCandidates(classes, targets, sites, byMethod);
         if (cand.isEmpty()) return;
 
         while (!cand.isEmpty()) {
-            Map<String, Map<Integer, UnreachableCfg.GuardReason>> guards = buildGuards(
-                    classes, targets, cand, baseGuards);
+            Map<String, Map<Integer, UnreachableCfg.GuardReason>> delta = deltaGuards(
+                    classes, targets, cand);
+            Map<String, Map<Integer, UnreachableCfg.GuardReason>> merged = new HashMap<>();
+            if (!delta.isEmpty()) {
+                UnreachableMathProofs.mergeGuards(merged, baseGuards);
+                UnreachableMathProofs.mergeGuards(merged, delta);
+            }
+            Map<String, Map<Integer, UnreachableCfg.GuardReason>> guards = delta.isEmpty() ? baseGuards : merged;
             Map<String, UnreachableCfg.CfgResult> cfgCache = new HashMap<>();
             Set<String> refuted = new HashSet<>();
             Set<String> rooted = new HashSet<>();
@@ -40,20 +48,23 @@ final class UnreachableIntArgProofs {
                 int liveSites = 0;
                 boolean ok = true;
                 for (Site s : list) {
-                    UnreachableCfg.CfgResult cfg = cfgCache.computeIfAbsent(s.callerKey(),
-                            ck -> UnreachableCfg.analyzeMethod(ck,
-                                    UnreachableFreshInstanceProofs.methodOf(ck, classes),
-                                    classes, constFields, deadTypes, guards));
-                    if (!cfg.live().get(s.callIdx())) continue;
+                    UnreachableCfg.CfgResult cfg = !delta.containsKey(s.callerKey())
+                            ? baseCfgs.get(s.callerKey())
+                            : cfgCache.computeIfAbsent(s.callerKey(),
+                                    ck -> UnreachableCfg.analyzeMethod(ck,
+                                            UnreachableFreshInstanceProofs.methodOf(ck, classes),
+                                            classes, constFields, deadTypes, guards));
+                    if (cfg == null || !cfg.live().get(s.callIdx())) continue;
                     liveSites++;
                     ArgVal av = extractArg(UnreachableFreshInstanceProofs.methodOf(s.callerKey(), classes),
-                            s.callIdx(), pi.arity(), pi.argIdx());
+                            s.callIdx(), pi.tailLen());
                     if (av == null) { ok = false; break; }
                     if (av.isConst()) {
                         if (av.val() != want) { ok = false; break; }
                         rooted.add(key);
                     } else {
-                        String callerParamKey = findParamKeyBySlot(s.callerKey(), av.val(), targets);
+                        String callerParamKey = findParamKeyBySlot(
+                                s.callerKey(), av.val(), s.callIdx(), byMethod);
                         if (callerParamKey == null || !Integer.valueOf(want).equals(cand.get(callerParamKey))) {
                             ok = false;
                             break;
@@ -97,19 +108,58 @@ final class UnreachableIntArgProofs {
             if (m == null || "<init>".equals(m.name()) || "<clinit>".equals(m.name())
                     || (m.access() & (UnreachableClassFile.ACC_ABSTRACT | UnreachableClassFile.ACC_NATIVE)) != 0
                     || UnreachableBounds.hasWide(m.insns())) continue;
-            int arity = m.desc().startsWith("(I)") ? 1 : m.desc().startsWith("(II)") ? 2 : 0;
-            if (arity == 0 || UnreachableHierarchy.isExternalOverride(owner, m.name(), m.desc(), classes)) {
-                continue;
-            }
-            int base = (m.access() & UnreachableClassFile.ACC_STATIC) != 0 ? 0 : 1;
-            for (int p = 0; p < arity; p++) {
-                int slot = base + p;
-                if (!UnreachableCallRangeProofs.writesIntSlot(m.insns(), slot)) {
-                    out.put(mkey + ":" + p, new ParamInfo(mkey, owner, m.sig(), arity, p, slot,
-                            (m.access() & UnreachableClassFile.ACC_STATIC) != 0));
+            if (UnreachableHierarchy.isExternalOverride(owner, m.name(), m.desc(), classes)) continue;
+            boolean small = m.desc().startsWith("(I)") || m.desc().startsWith("(II)");
+            boolean isStatic = (m.access() & UnreachableClassFile.ACC_STATIC) != 0;
+            for (UnreachableWorldBounds.ParamSlot ps : UnreachableWorldBounds.intParams(m)) {
+                int lim = safeParamPrefixLimit(m, ps.slot());
+                if (lim > 1 && (small || hasCmpInPrefix(m, ps.slot(), lim))) {
+                    out.put(mkey + ":" + ps.argIdx(), new ParamInfo(
+                            mkey, owner, m.sig(), ps.tailLen(), ps.argIdx(), ps.slot(), lim, isStatic));
                 }
             }
         }
+        return out;
+    }
+
+    private static boolean hasCmpInPrefix(UnreachableClassFile.Mth m, int slot, int lim) {
+        List<UnreachableClassFile.Insn> insns = m.insns();
+        Set<Integer> targets = UnreachableHierarchy.allBranchTargets(m);
+        for (int i = 1; i < lim; i++) {
+            int op = insns.get(i).op();
+            if (op >= 153 && op <= 164
+                    && UnreachableBounds.matchSlotCmpConst(insns, i, slot, targets) != null) return true;
+        }
+        return false;
+    }
+
+    private static int safeParamPrefixLimit(UnreachableClassFile.Mth m, int slot) {
+        if (!m.handlers().isEmpty()) return 0;
+        List<UnreachableClassFile.Insn> insns = m.insns();
+        int n = insns.size();
+        Map<Integer, Integer> pcToIdx = new HashMap<>(n * 2);
+        for (int i = 0; i < n; i++) pcToIdx.put(insns.get(i).pc(), i);
+        int lim = n;
+        for (int i = 0; i < n; i++) {
+            UnreachableClassFile.Insn ins = insns.get(i);
+            Integer st = UnreachableHierarchy.intStoreSlot(ins);
+            if ((st != null && st == slot) || (ins.op() == 132 && ins.intVal() == slot)) {
+                lim = Math.min(lim, i);
+            }
+            int[] bt = ins.branchTargets();
+            if (bt != null) {
+                for (int tpc : bt) {
+                    Integer ti = pcToIdx.get(tpc);
+                    if (ti != null && ti <= i) lim = Math.min(lim, ti);
+                }
+            }
+        }
+        return lim;
+    }
+
+    private static Map<String, List<ParamInfo>> groupByMethod(Map<String, ParamInfo> targets) {
+        Map<String, List<ParamInfo>> out = new HashMap<>();
+        for (ParamInfo pi : targets.values()) out.computeIfAbsent(pi.mkey(), x -> new ArrayList<>()).add(pi);
         return out;
     }
 
@@ -162,14 +212,15 @@ final class UnreachableIntArgProofs {
     }
 
     private static Map<String, Integer> seedCandidates(Map<String, UnreachableClassFile.Cls> classes,
-            Map<String, ParamInfo> targets, Map<String, List<Site>> sites) {
+            Map<String, ParamInfo> targets, Map<String, List<Site>> sites,
+            Map<String, List<ParamInfo>> byMethod) {
         Map<String, Integer> cand = new HashMap<>();
         for (Map.Entry<String, ParamInfo> e : targets.entrySet()) {
             ParamInfo pi = e.getValue();
             Integer fallback = null;
             for (Site s : sites.getOrDefault(pi.key(), List.of())) {
                 ArgVal av = extractArg(UnreachableFreshInstanceProofs.methodOf(s.callerKey(), classes),
-                        s.callIdx(), pi.arity(), pi.argIdx());
+                        s.callIdx(), pi.tailLen());
                 if (av != null && av.isConst()) {
                     if (!s.callerKey().endsWith("#" + pi.sig())) { cand.put(pi.key(), av.val()); break; }
                     if (fallback == null) fallback = av.val();
@@ -185,9 +236,9 @@ final class UnreachableIntArgProofs {
                 if (cand.containsKey(pi.key())) continue;
                 for (Site s : sites.getOrDefault(pi.key(), List.of())) {
                     ArgVal av = extractArg(UnreachableFreshInstanceProofs.methodOf(s.callerKey(), classes),
-                            s.callIdx(), pi.arity(), pi.argIdx());
+                            s.callIdx(), pi.tailLen());
                     if (av != null && !av.isConst()) {
-                        String ck = findParamKeyBySlot(s.callerKey(), av.val(), targets);
+                        String ck = findParamKeyBySlot(s.callerKey(), av.val(), s.callIdx(), byMethod);
                         if (ck != null && cand.containsKey(ck)) {
                             cand.put(pi.key(), cand.get(ck));
                             changed = true;
@@ -200,11 +251,10 @@ final class UnreachableIntArgProofs {
         return cand;
     }
 
-    private static Map<String, Map<Integer, UnreachableCfg.GuardReason>> buildGuards(
+    private static Map<String, Map<Integer, UnreachableCfg.GuardReason>> deltaGuards(
             Map<String, UnreachableClassFile.Cls> classes, Map<String, ParamInfo> targets,
-            Map<String, Integer> cand, Map<String, Map<Integer, UnreachableCfg.GuardReason>> base) {
+            Map<String, Integer> cand) {
         Map<String, Map<Integer, UnreachableCfg.GuardReason>> out = new HashMap<>();
-        base.forEach((k, v) -> out.put(k, new LinkedHashMap<>(v)));
         for (Map.Entry<String, Integer> e : cand.entrySet()) {
             ParamInfo pi = targets.get(e.getKey());
             UnreachableClassFile.Mth m = UnreachableFreshInstanceProofs.methodOf(pi.mkey(), classes);
@@ -219,7 +269,7 @@ final class UnreachableIntArgProofs {
         Map<Integer, UnreachableCfg.GuardReason> mg = new LinkedHashMap<>();
         List<UnreachableClassFile.Insn> insns = m.insns();
         Set<Integer> targets = UnreachableHierarchy.allBranchTargets(m);
-        for (int i = 1; i < insns.size(); i++) {
+        for (int i = 1; i < pi.safeLim(); i++) {
             int op = insns.get(i).op();
             if (op < 153 || op > 164) continue;
             Integer rhs = UnreachableBounds.matchSlotCmpConst(insns, i, pi.slot(), targets);
@@ -232,33 +282,33 @@ final class UnreachableIntArgProofs {
         return mg;
     }
 
-    private static ArgVal extractArg(UnreachableClassFile.Mth cm, int callIdx, int arity, int argIdx) {
-        if (cm == null || callIdx < arity) return null;
+    private static ArgVal extractArg(UnreachableClassFile.Mth cm, int callIdx, int tailLen) {
+        if (cm == null || callIdx < tailLen) return null;
         List<UnreachableClassFile.Insn> insns = cm.insns();
         Set<Integer> targets = UnreachableHierarchy.allBranchTargets(cm);
-        int start = callIdx - arity;
+        int start = callIdx - tailLen;
         if (UnreachableBounds.anyTarget(insns, targets, start + 1, callIdx)) return null;
-        for (int k = start; k < callIdx; k++) {
-            if (UnreachableHierarchy.intConstOf(insns.get(k)) == null
-                    && UnreachableHierarchy.intLoadSlot(insns.get(k)) == null) return null;
+        for (int k = start + 1; k < callIdx; k++) {
+            int op = insns.get(k).op();
+            if (op < 1 || op > 45) return null;
         }
-        UnreachableClassFile.Insn arg = insns.get(start + argIdx);
+        UnreachableClassFile.Insn arg = insns.get(start);
         Integer cv = UnreachableHierarchy.intConstOf(arg);
         if (cv != null) return new ArgVal(true, cv);
         Integer ls = UnreachableHierarchy.intLoadSlot(arg);
         return ls != null ? new ArgVal(false, ls) : null;
     }
 
-    private static String findParamKeyBySlot(String callerKey, int slot, Map<String, ParamInfo> targets) {
-        for (int p = 0; p < 2; p++) {
-            ParamInfo pi = targets.get(callerKey + ":" + p);
-            if (pi != null && pi.slot() == slot) return pi.key();
+    private static String findParamKeyBySlot(String callerKey, int slot, int callIdx,
+            Map<String, List<ParamInfo>> byMethod) {
+        for (ParamInfo pi : byMethod.getOrDefault(callerKey, List.of())) {
+            if (pi.slot() == slot && callIdx < pi.safeLim()) return pi.key();
         }
         return null;
     }
 
-    private record ParamInfo(String mkey, String owner, String sig, int arity, int argIdx, int slot,
-            boolean isStatic) {
+    private record ParamInfo(String mkey, String owner, String sig, int tailLen, int argIdx, int slot,
+            int safeLim, boolean isStatic) {
         String key() { return mkey + ":" + argIdx; }
     }
 
