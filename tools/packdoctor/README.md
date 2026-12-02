@@ -1,21 +1,32 @@
 # Pack Doctor
 
-Run a scripted action against two local mod sets and reduce the changes that reproduce its new observation. The default result proves minimum cardinality over the manifest edits. It first tries delta debugging, then checks smaller combinations. This search can be exponential. `--one-minimal` runs delta debugging alone.
+Pack Doctor finds the smallest set of changes between two local mod packs that reproduces a change you can see in a saved world. Give it the old pack, the new pack, a world, a scripted action and an observer.
+
+## Try the first-party pack
+
+Use JDK 21 and a local Beta 1.7.3 world containing `level.dat`. The example uses the Worldline ModLoaderMP probe variant and builds a second, dependent probe from source. Run from the repository root with the variant's local inputs installed.
+
+```sh
+java -Xmx1g tools/harness/Gate.java
+python3 tools/packdoctor/demo_probe.py /path/to/beta-world
+```
+
+The action places a marker. Its dependent mod places the base mod's block above it. Among three changed settings, `probeBlockId` changes the observed block from 210 to 211. Open `playtest/index.html` beside the printed `result.json` to see each trial. Each trial also has its own HTML, JUnit XML and JSON under `trial-*/playtest/`.
+
+## Compare your packs
 
 ```sh
 python3 tools/packdoctor/doctor.py old.json new.json WORLD ACTION \
-    --observer /absolute/path/to/observer
+  --observer /absolute/path/to/observer
 ```
 
-A pack lists its mods in load order. An explicit `order` array can override that order. Each mod has an `id`, `archive`, optional expected `sha256` and optional `requires` listing prerequisite IDs. Paths in each manifest are relative to that manifest. Configuration entries use a relative destination path and either `{"file":"archive-side/config.cfg"}` for a byte-exact replacement or `{"properties":{"key":"value"}}` to reduce individual settings. Source archive checksums bind the trial to its inputs. Changes include additions, removals, replacements, settings and inversions of individual mod pairs.
+Each manifest names the local archives, their load order and configuration. Archive paths are relative to the manifest. A mod can declare prerequisite IDs in `requires` and an expected `sha256`. The optional `order` array overrides the order of the `mods` array.
 
-The observer receives the path to a JSON trial descriptor as its final argument. The descriptor supplies the resolved pack, a private copy of the input world, the absolute path and SHA-256 of the scripted action, and the path for its JSON observation. Run the action and record its selected state there. A repeat compares JSON values to the new pack's observation. Exit 77 identifies a load order the loader could not realize, while other process failures stop the search and preserve the diagnostic. Each distinct selection runs once. Logs, traces, manifests and outputs remain under `local/pack-doctor`.
-
-The Beta official-server observer runs one JVM through the Worldline variant machinery. It inherits a chosen variant's loader, authenticates each candidate mod at its original local path and materializes the candidate configuration. With a legacy loader it checks the order of actual mod initializations recorded by ModLoader. It projects matching lines of the server trace, with capture groups selecting the observed fields. The JDK and slot configuration follow the Worldline harness. Run the repository gate once to compile the harness.
-
-```sh
-python3 tools/packdoctor/demo_probe.py /absolute/path/to/local/beta-world
-python3 -m unittest discover -s tools/packdoctor -p 'test_*.py'
+```json
+{
+  "mods": [{"id": "example", "archive": "mods/example.jar"}],
+  "config": {"example.cfg": {"properties": {"blockId": "210"}}}
+}
 ```
 
-The demo uses two first-party mods. The script places a marker from the dependent mod at height 102. That marker places the block registered by the base mod immediately above itself. The observer reads the resulting block ID at height 103. The old and new configurations also vary packet type and ore height. The output records which changes reproduce the observed placement.
+Use `{"file":"config/example.cfg"}` for settings that should be compared as a whole file. Pack Doctor tries dependency-valid combinations of archive, setting and order changes. It checks smaller combinations to prove minimum cardinality. For a large pack, put `--one-minimal` before `--observer` to stop when removing any single remaining change loses the result. Inputs, copies of the world, process logs and reports stay local. [Observer protocol](OBSERVER.md)

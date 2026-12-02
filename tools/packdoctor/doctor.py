@@ -4,13 +4,12 @@ import argparse
 from dataclasses import asdict
 from itertools import combinations
 import json
-import os
 from pathlib import Path
-import shutil
-import subprocess
 import tempfile
 
-from pack_model import InvalidPack, Model, file_hash, load_manifest
+from pack_model import InvalidPack, Model, load_manifest
+from observe import observe
+from trial_report import publish_summary, publish_trial
 
 
 def minimize(size, reproduces, prove_smallest=True):
@@ -53,6 +52,10 @@ def json_file(path, data):
     )
 
 
+def canonical(value):
+    return json.dumps(value, sort_keys=True, allow_nan=False)
+
+
 class Session:
     def __init__(self, model, directory, world, script, observer):
         self.model, self.directory, self.world, self.script, self.observer = (
@@ -63,77 +66,51 @@ class Session:
             observer,
         )
         self.trials = {}
+        self.new_observation = None
 
     def evaluate(self, indices):
         key = tuple(sorted(indices))
         if key in self.trials:
             return self.trials[key]
+        target = Path(tempfile.mkdtemp(prefix="trial-", dir=self.directory))
         try:
             pack = self.model.resolve(key)
+            result = observe(target, pack, self.world, self.script, self.observer)
         except InvalidPack as error:
             result = {"status": "invalid", "reason": str(error)}
-        else:
-            target = Path(tempfile.mkdtemp(prefix="trial-", dir=self.directory))
-            world = target / "world"
-            shutil.copytree(self.world, world, symlinks=False)
-            descriptor = target / "trial.json"
-            json_file(
-                descriptor,
-                {
-                    "version": 1,
-                    "pack": pack,
-                    "world": str(world),
-                    "script": str(self.script),
-                    "script_sha256": file_hash(self.script),
-                    "observation": str(target / "observation.json"),
-                },
-            )
-            env = {
-                k: v
-                for k, v in os.environ.items()
-                if k not in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY")
-            }
-            with (target / "process.log").open("wb") as log:
-                process = subprocess.run(
-                    [*self.observer, str(descriptor)],
-                    env=env,
-                    cwd=target,
-                    stdout=log,
-                    stderr=subprocess.STDOUT,
-                )
-            if process.returncode == 77:
-                result = {
-                    "status": "invalid",
-                    "reason": "the loader could not realize this candidate order",
-                    "directory": target.name,
-                }
-                self.trials[key] = result
-                return result
-            if process.returncode or not (target / "observation.json").is_file():
-                raise RuntimeError(f"observer failed; inspect {target}/process.log")
-            observation = json.loads(
-                (target / "observation.json").read_text(),
-                parse_constant=reject_nonfinite,
-            )
-            result = {
-                "status": "ran",
-                "observation": observation,
-                "directory": target.name,
-            }
+        except (OSError, ValueError) as error:
+            result = {"status": "failed", "reason": str(error)}
+        result["directory"] = target.name
+        if result["status"] == "ran" and self.new_observation is not None:
+            result["reproducesNew"] = self.new_observation == canonical(result["observation"])
         self.trials[key] = result
+        publish_trial(self.directory, key, result, self.model.changes)
+        if result["status"] == "failed":
+            raise RuntimeError(result["reason"])
         return result
 
     def analyze(self, exact=True):
+        try:
+            return self.reduce(exact)
+        finally:
+            if self.trials:
+                publish_summary(self.directory, self.trials, self.model.changes)
+
+    def reduce(self, exact):
         whole = tuple(range(len(self.model.changes)))
         endpoints = [self.evaluate(x) for x in ((), whole)]
         if any(result["status"] != "ran" for result in endpoints):
             raise RuntimeError(
-                f"an endpoint could not run with its declared dependencies and order: {self.directory}"
+                "Could not run the old or new pack: " + "; ".join(
+                    trial["reason"] for trial in endpoints if trial["status"] != "ran")
             )
         before, after = [result["observation"] for result in endpoints]
-        canonical = lambda value: json.dumps(value, sort_keys=True, allow_nan=False)
+        self.new_observation = canonical(after)
+        for key, trial in self.trials.items():
+            trial["reproducesNew"] = canonical(trial["observation"]) == self.new_observation
+            publish_trial(self.directory, key, trial, self.model.changes)
         if canonical(before) == canonical(after):
-            raise RuntimeError("endpoints give the same observation")
+            raise RuntimeError("The old and new packs produced the same observation. Choose an action or field that shows the change.")
 
         def reproduces(candidate):
             trial = self.evaluate(candidate)
@@ -153,10 +130,6 @@ class Session:
         }
         json_file(self.directory / "result.json", report)
         return report
-
-
-def reject_nonfinite(name):
-    raise ValueError("non-finite numeric observation: " + name)
 
 
 def main():
@@ -179,17 +152,17 @@ def main():
     local = root / "local/pack-doctor"
     local.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix="run-", dir=local))
-    model = Model(load_manifest(args.old), load_manifest(args.new))
-    observer = list(args.observer)
-    if "/" in observer[0]:
-        observer[0] = str(Path(observer[0]).resolve(strict=True))
-    result = Session(
-        model,
-        run,
-        args.world.resolve(strict=True),
-        args.script.resolve(strict=True),
-        observer,
-    ).analyze(not args.one_minimal)
+    try:
+        model = Model(load_manifest(args.old), load_manifest(args.new))
+        world, script = args.world.resolve(strict=True), args.script.resolve(strict=True)
+        if not world.is_dir() or not script.is_file():
+            raise ValueError("WORLD must be a world directory and ACTION must be a script file.")
+        observer = list(args.observer)
+        if "/" in observer[0]:
+            observer[0] = str(Path(observer[0]).resolve(strict=True))
+        result = Session(model, run, world, script, observer).analyze(not args.one_minimal)
+    except (OSError, ValueError, RuntimeError) as error:
+        cmd.exit(2, f"Pack Doctor: {error}\nRun directory: {run}\n")
     print(
         f"{len(result['solution'])}/{len(model.changes)} changes; {len(result['trials'])} trials; {run}/result.json"
     )

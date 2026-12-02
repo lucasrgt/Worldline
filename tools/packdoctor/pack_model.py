@@ -34,9 +34,20 @@ def relative(name):
 
 def load_manifest(path):
     path = Path(path).resolve()
-    body = json.loads(path.read_text())
+    try:
+        body = json.loads(path.read_text())
+        if not isinstance(body, dict) or not isinstance(body.get("mods"), list):
+            raise InvalidPack("expected a JSON object with a mods array")
+        return parse_manifest(path, body)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        raise InvalidPack(f"Cannot read pack manifest {path}: {error}") from error
+
+
+def parse_manifest(path, body):
     mods = {}
     for spec in body["mods"]:
+        if not isinstance(spec, dict) or not {"id", "archive"} <= spec.keys():
+            raise InvalidPack("each mod needs an id and archive path")
         spec = dict(spec)
         name = spec.pop("id")
         if (
@@ -49,7 +60,10 @@ def load_manifest(path):
         digest = file_hash(jar)
         if spec.pop("sha256", digest) != digest:
             raise InvalidPack(f"archive digest mismatch: {name}")
-        requires = sorted(set(spec.pop("requires", [])))
+        requires = spec.pop("requires", [])
+        if not isinstance(requires, list) or not all(isinstance(dep, str) for dep in requires):
+            raise InvalidPack(f"requires for {name} must be an array of mod IDs")
+        requires = sorted(set(requires))
         if spec:
             raise InvalidPack(f"unknown mod fields: {sorted(spec)}")
         mods[name] = {"archive": str(jar), "sha256": digest, "requires": requires}
