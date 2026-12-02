@@ -15,13 +15,21 @@ final class SensitivityRun {
     return name;
   }
 
-  static void pair(Path mapped, Arm launch) throws Exception {
+  static Path directory() throws Exception {
     Path base = Path.of(System.getenv("WORLDLINE_SENSITIVITY_DIR")).toRealPath();
     Path runs = Path.of(".worldline/sensitivity").toRealPath();
     if (!base.startsWith(runs) || base.equals(runs))
       throw new IllegalArgumentException("run sensitivity through tools/harness/sensitivity/run.py");
+    return base;
+  }
+
+  static void pair(Path mapped, Arm launch) throws Exception {
+    pair(mapped, launch, System.getenv("WORLDLINE_SENSITIVITY_SHA256"));
+  }
+
+  static void pair(Path mapped, Arm launch, String expected) throws Exception {
+    Path base = directory();
     String mutation = System.getenv("WORLDLINE_SENSITIVITY_MUTANT");
-    String expected = System.getenv("WORLDLINE_SENSITIVITY_SHA256");
     if (expected == null || !expected.matches("[a-f0-9]{64}"))
       throw new IllegalArgumentException("missing expected hash of frozen observation");
     for (String arm : List.of("control", "candidate")) {

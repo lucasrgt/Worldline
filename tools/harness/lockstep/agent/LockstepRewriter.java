@@ -56,7 +56,7 @@ final class LockstepRewriter {
    */
   static byte[] rewrite(ClassNode node, String factory, boolean reflection, Set<String> vanilla, String main,
       Set<String> noops, String[] comparable, String tickSet) {
-    int replaced = 0;
+    int replaced = Boolean.getBoolean("lockstep.observeLight") ? LockstepLightProbe.install(node) : 0;
     if (comparable != null) {
       addComparable(node, comparable[0], comparable[1]);
       replaced++;

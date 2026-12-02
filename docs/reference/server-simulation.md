@@ -1396,3 +1396,22 @@ draws and login handshake):
 - Minecraft 1.2.5 End boss fights (`EntityDragon` / Ender Crystal destruction and End portal exit
   generation) are not yet scripted beyond End dimension initialization, preloading and Enderman
   activity in `nether`.
+
+
+### Intermediate light values
+
+On a vanilla Beta version 1 or 2 script, `observe-light-updates 1` samples the first world-tick
+light queue with at least two pending regions. The recorder copies the bounds of those two entries
+before either is removed. Immediately after the first update returns, it reads sky and block light
+in their union from already loaded cells, in coordinate order. The `midlight` lines appear under
+the corresponding tick. Setup lighting, queue positions and Java object identities are outside
+this observation. Scripts that omit the key keep their original trace bytes.
+
+The `vanilla/lighting` entry runs through `--server-lockstep verify-lighting`. Its full freeze
+uses `--server-lockstep freeze-lighting`. The sensitivity view for a single frozen case is
+`python3 -B tools/harness/sensitivity/run.py light-order --case light-pair`. To measure the
+existing vanilla corpus, run `python3 -B tools/harness/sensitivity/light_campaign.py`. This
+runs each opt-in script on the official server, on its unmodified recompile, and on the recompile
+with the light-order intervention. It authenticates the official trace's legacy projection against
+the original frozen case. An optional `--before ATLAS.json` validates the earlier controls, and
+`--extra-script PATH` includes a separately frozen case with an adjacent SHA-256 file.

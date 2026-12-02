@@ -71,12 +71,16 @@ public final class ServerLockstep {
     Files.createDirectories(out);
     Path classes = new ServerLockstepBuild(root, out, game).build();
     if (selector.startsWith("sensitivity-") && !game.is125()) {
-      Path script = game.evidence(root).resolve(SensitivityRun.caseName(selector) + ".script");
-      SensitivityRun.pair(game.mappedBin(root), (directory, options) -> {
-        Path trace = directory.resolve("observation"), world = Files.createDirectory(directory.resolve("world"));
-        Process child = launch(classes, "mapped", script, trace, world, options, List.of(), null, Map.of());
+      ServerLockstepSensitivity.run(root, game, selector, (twin, script, dir, options) -> {
+        Path trace = dir.resolve("observation"), world = Files.createDirectory(dir.resolve("world"));
+        Process child = launch(classes, twin, script, trace, world, options, List.of(), null, Map.of());
         ServerLockstepProcesses.finish(List.of(child), List.of(trace), 0);
       });
+      return;
+    }
+    if (!game.is125() && (selector.equals("verify-lighting") || selector.equals("freeze-lighting"))) {
+      System.out.print(evidence(classes, ServerLockstepSensitivity.lightScript(root), selector.startsWith("freeze")));
+      VerifyReceipt.write(root, "vanilla/lighting", selector, "4/4 MATCH", checked);
       return;
     }
     ServerLockstepSpawn.Launcher spawn = (script, trace, world) -> launch(classes, "official", script, trace, world,
@@ -280,6 +284,8 @@ public final class ServerLockstep {
         "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
         "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
     command.addAll(game.jvmOptions());
+    if (Files.readAllLines(script).stream().map(String::trim).anyMatch(s -> s.matches("observe-light-updates +1")))
+      command.add("-Dlockstep.observeLight=true");
     List<Path> gamePaths = twin.equals("mapped") ? List.of(workspace) : List.of(official);
     if (variant != null) // ModLoader adds mod archives through URLClassLoader.addURL
       command.addAll(List.of("--add-opens", "java.base/java.net=ALL-UNNAMED"));
