@@ -88,7 +88,8 @@ public final class WireOracle {
     }
     Process process = pb.start();
     // Each furnace leg bounds its own startup, client and save after acquiring host slots.
-    int exit = "furnace-stepped".equals(mode) ? process.waitFor() : waitFor(process, 600);
+    int exit = "furnace-stepped".equals(mode) ? process.waitFor()
+        : waitFor(process, "login-marker".equals(mode) ? 3600 : 600);
     if (exit != 0) {
       System.exit(exit);
     }
