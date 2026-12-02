@@ -58,7 +58,7 @@ public final class LockstepMutation implements ClassFileTransformer {
       int hits = 0;
       for (MethodNode method : node.methods)
         hits += LockstepCatalog.supports(mutant) ? LockstepCatalog.change(mutant, method) : change(method, name);
-      int expected = mutant.equals("light-order") ? 2 : 1;
+      int expected = mutant.equals("light-order") ? 3 : 1;
       if (hits < 1 || (!mutant.equals("extra-rng") && hits != expected))
         throw new IllegalStateException("unexpected site count " + hits + " in " + name);
       ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);

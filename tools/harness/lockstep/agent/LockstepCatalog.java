@@ -25,10 +25,12 @@ final class LockstepCatalog {
   }
 
   static int change(String mutant, MethodNode method) {
-    if ("light-order".equals(mutant) && method.name.equals("tick") && method.desc.equals("()V")) {
+    if ("light-order".equals(mutant) && method.desc.equals("()V")
+        && (method.name.equals("tick") || method.name.equals("updateEntities"))) {
       InsnList start = new InsnList();
       start.add(new VarInsnNode(Opcodes.ALOAD, 0));
-      start.add(hook("beginTick", "(Ljava/lang/Object;)V"));
+      // The server runs World.tick, drains the lighting queue, then updates the entities.
+      start.add(hook(method.name.equals("tick") ? "beginTick" : "endLighting", "(Ljava/lang/Object;)V"));
       method.instructions.insert(start);
       return 1;
     }
