@@ -135,6 +135,13 @@ Save cases omit one chunk write or round an NBT float to binary16. Wire cases ex
 packets or flip a metadata nibble before chunk compression. Both wire modes run official clients
 and use the frozen transcript and final client state as their control.
 
+Some save checks catch the intervention before producing a candidate digest. After verifying the
+control and a single activation, the runner can authenticate a rejected first-party case assertion
+or an invalid sector allocation reported by the region inspector. For the latter it reads the
+same slot from the control and candidate region headers. The Atlas names the source log and line.
+The JSON carries a `rejection` record in place of a final candidate digest. Other process failures
+remain inconclusive.
+
 Each run writes `atlas-sensitivity.json`, `sensitivity.tsv`, raw observations and logs in a new
 directory under `.worldline/sensitivity/`. Open that directory with
 `worldline atlas sensitivity <run-directory>`. Use the JSON for both sides of the first difference.

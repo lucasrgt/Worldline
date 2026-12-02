@@ -9,6 +9,8 @@ import subprocess
 import re
 import tempfile
 
+import save_rejection
+
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 CASES = {
@@ -112,16 +114,20 @@ def run(mutant, case, folder):
                   expected=expected, reference=str(pinned.relative_to(ROOT)))
     with (folder / "runner.log").open("w") as log:
         proc = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
-    if proc.returncode:
-        result["reason"] = "oracle exited " + str(proc.returncode)
+    return classify(folder, result, proc.returncode)
+
+
+def classify(folder, result, exit_code):
+    result = dict(result)
+    control_path = folder / "control/observation"
+    if not control_path.is_file():
+        result["reason"] = f"oracle exited {exit_code} before a control observation"
         return result
-    control = (folder / "control/observation").read_bytes()
+    control = control_path.read_bytes()
     result["control"] = digest(control)
-    if result["control"] != expected:
+    if result["control"] != result["expected"]:
         result["reason"] = "unmodified mapped control diverged from pin"
         return result
-    candidate = (folder / "candidate/observation").read_bytes()
-    result["candidate"] = digest(candidate)
     logs = []
     for path in sorted((folder / "candidate").glob("*.log")):
         with path.open(errors="replace") as log:
@@ -129,13 +135,26 @@ def run(mutant, case, folder):
     sites = [s for s in logs if s.startswith("SENSITIVITY_INSTALLED ")]
     activations = [s for s in logs if s.startswith("SENSITIVITY_EXERCISED ")]
     witness = activations[0] if activations else None
-    armed = ("SENSITIVITY_ARMED " + mutant) in logs
+    armed = ("SENSITIVITY_ARMED " + result["mutant"]) in logs
     result.update(armed=armed, installed=sites, activation=witness)
     if not armed:
         result["reason"] = "candidate agent startup was not observed"
-    elif len(activations) > 1:
+        return result
+    if len(activations) > 1:
         result["reason"] = f"expected one intervention, saw {len(activations)}"
-    elif not witness:
+        return result
+    if exit_code:
+        if exit_code == 1 and result["domain"] == "saves" and witness and sites:
+            rejected = save_rejection.find(folder)
+            if rejected:
+                first, evidence = rejected
+                result.update(status="detected", first=first, rejection=evidence)
+                return result
+        result["reason"] = "oracle exited " + str(exit_code)
+        return result
+    candidate = (folder / "candidate/observation").read_bytes()
+    result["candidate"] = digest(candidate)
+    if not witness:
         result["status"] = "not-exercised" if candidate == control else "inconclusive"
         if candidate != control:
             result["reason"] = "changed without an activation witness"
@@ -175,6 +194,8 @@ def write_atlas(directory, rows):
         if first:
             sides = (first.get("control"), first.get("candidate"))
             observation = " -> ".join("<absent>" if side is None else side for side in sides)
+            if "source" in first:
+                observation = first["source"] + ": " + observation
         else:
             observation = row.get("reason") or row.get("activation") or "-"
         fields = [row["game"], row["domain"], row["mutant"], row["case"], row["status"],
