@@ -83,9 +83,9 @@ final class WireFurnaceHandoff {
 
   static int stopTick(String phase) {
     return switch (phase) {
-      case "load" -> 128;
-      case "continue" -> 192;
-      case "collect" -> 96;
+      case "load" -> 112;
+      case "continue" -> 170;
+      case "collect" -> 75;
       default -> throw new IllegalArgumentException("unknown furnace phase " + phase);
     };
   }

@@ -393,8 +393,8 @@ to compare persisted state at the same world ticks. The candidate has to accept
 `--step-port PORT` and the existing loopback `WireTickClient` protocol. Both arms use the
 same official client script. The server receives one STEP for each active client tick.
 After disconnect the client requests the remaining server ticks up to a fixed end for
-that phase. The budgets are 128 ticks for loading, 192 for continued cooking and 96 for
-collection. A client that needs more ticks fails. The local `ticks` file reports both
+that phase. The budgets come from the Java control with the same script and fixture.
+They are 112 ticks for loading, 170 for continued cooking and 75 for collection. A client that needs more ticks fails. The local `ticks` file reports both
 the tick when the script finished and the requested stop tick.
 
 Each leg checks saved `Time` against its input save and the number of requested ticks.
@@ -402,5 +402,6 @@ At the copied initial handoff and both subsequent saves the two arms compare `Ti
 `BurnTime`, `CookTime`, every furnace slot and the player's inventory by slot, item, count
 and damage. The lifecycle check first requests one tick across a fragmented control
 line, drops and reuses a player slot, and stops with QUIT. A second startup closes
-the control channel without issuing a tick. Both check the persisted time and that
+standard input, keeps the control connection usable, then closes the control channel
+without issuing a tick. Both check the persisted time and that
 the game socket closes. The protocol transcripts, checkpoints and reports stay local.
