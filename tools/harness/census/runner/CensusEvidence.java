@@ -57,21 +57,31 @@ final class CensusEvidence {
     }
   }
 
-  static void verify(Path censusRoot, Path agreedOutput) throws Exception {
+  static void verify(Path censusRoot, Path agreedOutput, boolean collectAll) throws Exception {
+    List<String> diffs = new java.util.ArrayList<>();
     for (String rel : RELATIVE_FILES) {
       Path actual = agreedOutput.resolve(rel);
       Path expected = censusRoot.resolve(rel);
       CensusProcess.require(Files.isRegularFile(expected),
           "missing frozen census file: behavior/functional-census/" + rel);
-      if (Files.mismatch(expected, actual) != -1L) {
-        throw new IllegalStateException(
-            "behavior/functional-census/" + rel + " diverged from frozen file: "
-                + firstDiff(expected, actual));
-      }
       String sha = HexDigest.sha256Hex(Files.readAllBytes(actual));
       long rows = countDataRows(actual);
+      if (Files.mismatch(expected, actual) != -1L) {
+        String expSha = HexDigest.sha256Hex(Files.readAllBytes(expected));
+        String msg = "behavior/functional-census/" + rel + " diverged: actual sha256 " + sha
+            + " vs frozen " + expSha + " (" + firstDiff(expected, actual) + ")";
+        if (!collectAll) {
+          throw new IllegalStateException(msg);
+        }
+        System.out.println("  [DIFF] " + msg);
+        diffs.add(rel);
+        continue;
+      }
       System.out.println("  behavior/functional-census/" + rel
           + ": 4 processes MATCH (rows=" + rows + ", sha256=" + sha + ")");
+    }
+    if (!diffs.isEmpty()) {
+      throw new IllegalStateException("census diverged on " + diffs.size() + " file(s): " + diffs);
     }
   }
 

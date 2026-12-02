@@ -72,7 +72,7 @@ final class TerrainBuilder {
       cmd.addAll(Arrays.asList("--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED"));
     } else {
-      cmd.addAll(Arrays.asList("--release", "21", "-cp", classpath.toString()));
+      cmd.addAll(Arrays.asList("--release", "8", "-cp", classpath.toString()));
     }
     for (Path s : sources)
       cmd.add(s.toString());
@@ -91,6 +91,22 @@ final class TerrainBuilder {
         Files.write(target, TerrainProcess.readAll(zip));
       }
     }
+  }
+
+  static Path[] prepareNonModular(Path root, Path classes, TerrainGameVersion game, Path officialJar)
+      throws Exception {
+    Path mappedR8 = TwinJava.compileMappedRelease8(root, game.id, classes.resolve("mapped-r8"), false);
+    Path preMapped = TwinJava.runPreRewrite(root, classes.resolve("launcher"), List.of(),
+        "TerrainRewriter", "all", mappedR8, classes.resolve("prerewritten-mapped"),
+        nonNull(game.comparableSpec("mapped")), nonNull(game.noopSpec("mapped")));
+    Path preOfficial = TwinJava.runPreRewrite(root, classes.resolve("launcher"), List.of(),
+        "TerrainRewriter", "all", officialJar, classes.resolve("prerewritten-official.jar"),
+        nonNull(game.comparableSpec("official")), nonNull(game.noopSpec("official")));
+    return new Path[] {preMapped, preOfficial};
+  }
+
+  private static String nonNull(String s) {
+    return s == null ? "" : s;
   }
 
   static final class JarInfo {

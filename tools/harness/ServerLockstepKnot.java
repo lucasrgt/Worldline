@@ -76,10 +76,13 @@ final class ServerLockstepKnot {
 
   /** The JVM options and main class of one knot twin process, after the lockstep agent options. */
   static List<String> command(Path classes, ServerLockstepVariant variant, Path official, List<String> lockstepAgent,
-      List<String> extraAgent, Path script, Path trace, Path world) {
-    List<String> command = new ArrayList<>(List.of(tool("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
+      List<String> extraAgent, Path script, Path trace, Path world, TwinJava twin) {
+    List<String> command = new ArrayList<>(List.of(twin.executable(), "-Xmx1g"));
+    if (twin.isModular()) {
+      command.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".tree=ALL-UNNAMED",
+          "--add-opens", "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+    }
+    command.add("-Djava.awt.headless=true");
     command.addAll(variant.jvmArgs);
     if (variant.hooks.equals("stationapi")) {
       Path bootstrap = stationApiAgent.resolveSibling("stationapi-bootstrap.jar");

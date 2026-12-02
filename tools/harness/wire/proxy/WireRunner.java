@@ -10,7 +10,6 @@ import java.util.concurrent.TimeUnit;
  * 1.2.5 (Protocol 29), supporting single-client, 2-client multi-client, and crossplay modes.
  */
 public final class WireRunner {
-  private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
   private final Path root;
   private final Path outDir;
   private final Path classesDir;
@@ -18,6 +17,9 @@ public final class WireRunner {
   private final Path serverJar;
   private final String game;
   private final int protocol;
+  private TwinJava twin;
+  private Path runClientJar;
+  private Path runServerJar;
   /** record --free: the official server on its own run loop, the clients on a 20 TPS clock. */
   private boolean freeRunning;
 
@@ -86,7 +88,16 @@ public final class WireRunner {
         clientJar);
     WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-server.properties",
         serverJar);
-    Path fixtureWorld = WireServerHandle.ensureFixtureWorld(outDir, classesDir, serverJar, game, multi);
+    twin = TwinJava.resolve();
+    if ("freeze".equals(mode) && twin.isCustom()) {
+      throw new IllegalStateException("freeze requires default JDK 21");
+    }
+    Path[] jars = WireServerHandle.prepareJars(
+        root, outDir, classesDir, serverJar, clientJar, game, twin);
+    runServerJar = jars[0];
+    runClientJar = jars[1];
+    Path fixtureWorld = WireServerHandle.ensureFixtureWorld(
+        outDir, classesDir, runServerJar, game, multi, twin);
     if ("freeze".equals(mode)) {
       if (serverSpec != null || clientSpec != null) {
         throw new IllegalArgumentException("freeze refuses external --server or --client");
@@ -143,13 +154,18 @@ public final class WireRunner {
     WireDiff.Report report = WireDiff.compare("official-verify", frozen.trace(),
         r1.norm.traceText, frozen.state(), r1.clientState, r1.proxyErrors);
     if (!report.passed) {
+      String tSha = HexDigest.sha256Hex(r1.norm.traceText.getBytes(StandardCharsets.UTF_8));
+      String sSha = HexDigest.sha256Hex(r1.clientState.getBytes(StandardCharsets.UTF_8));
+      System.out.println("WIRE_VERIFY=DIFF game=" + game + " mode=" + (multi ? "multi" : "single")
+          + " jdk=" + twin.major() + " trace_sha256=" + tSha + " frozen_trace=" + frozen.traceSha()
+          + " state_sha256=" + sSha + " frozen_state=" + frozen.stateSha());
+      writeRecord(outDir.resolve("last-diff-" + game + (multi ? "-multi" : "")), r1);
       System.err.print(report.text);
       throw new IllegalStateException("official run diverged from frozen evidence");
     }
-    receipt("verify", multi, r1);
-    if (VerifyMode.fast()) { // its own line: the PASS line already has a mode= key
-      System.out.println("wire oracle: " + VerifyMode.MARK + ", 1 official session, frozen evidence MATCH");
-    }
+    if (!twin.isCustom()) receipt("verify", multi, r1);
+    if (VerifyMode.fast()) System.out.println("wire oracle: " + VerifyMode.MARK
+        + ", 1 official session, frozen evidence MATCH");
     System.out.println("WIRE_VERIFY=PASS game=" + game + " mode=" + (multi ? "multi" : "single")
         + " runs=" + VerifyMode.runs() + " packets=" + r1.norm.normalizedCount + " entities=" + r1.norm.entityCount
         + " chunks=" + r1.norm.chunkCount + " trace_sha256=" + frozen.traceSha()
@@ -166,11 +182,10 @@ public final class WireRunner {
   private SessionRun execute(String tag, boolean multi, String serverSpec, String clientSpec,
       Path fixtureWorld) throws Exception {
     if (multi) {
-      if (clientSpec != null) {
+      if (clientSpec != null)
         throw new IllegalArgumentException("--client is only supported in single-client mode");
-      }
-      return WireMultiRunner.execute(outDir, classesDir, clientJar, serverJar, game, protocol,
-          tag, serverSpec, fixtureWorld, freeRunning);
+      return WireMultiRunner.execute(outDir, classesDir, runClientJar, runServerJar, game, protocol,
+          tag, serverSpec, fixtureWorld, freeRunning, twin);
     }
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
@@ -183,8 +198,8 @@ public final class WireRunner {
     boolean lockstep = serverSpec == null && clientSpec == null && !freeRunning;
     GameSlots.Reservation slots = GameSlots.reserve(2, "wire session " + tag); // server and client
     try (WireServerHandle server = serverSpec == null
-        ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld, game,
-            false, lockstep)
+        ? WireServerHandle.startOfficial(serverDir, classesDir, runServerJar, fixtureWorld, game,
+            false, lockstep, twin)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, false);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 1);
         WireStepRelay relay = lockstep ? new WireStepRelay(server.stepPort()) : null) {
@@ -224,22 +239,12 @@ public final class WireRunner {
       String mainClass = is125 ? "OfficialWire125ClientMain" : "OfficialWireClientMain";
       String cp = classesDir.resolve(clientClasses) + java.io.File.pathSeparator
           + classesDir.resolve("sync") + java.io.File.pathSeparator
-          + classesDir.resolve("headless") + java.io.File.pathSeparator + clientJar;
-      List<String> built = new ArrayList<>(List.of(
-          WireServerHandle.javaBin(), "-Djava.awt.headless=true",
-          "-Xms64m", "-Xmx1g",
-          "--add-exports", ASM + "=ALL-UNNAMED",
-          "--add-exports", ASM + ".tree=ALL-UNNAMED",
-          "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
-      if (is125) {
-        built.addAll(WireServerHandle.compat125("1.2.5-client"));
-      }
-      if (freeRunning) {
-        built.add("-Dwire.tickLog=" + outDir.resolve("free-client-ticks.txt"));
-      }
-      built.addAll(List.of(
-          "-cp", classesDir.resolve("launcher").toString(),
-          "WireLauncher", cp, mainClass, host, Integer.toString(port), stateOut.toString()));
+          + classesDir.resolve("headless") + java.io.File.pathSeparator + runClientJar;
+      List<String> extra = freeRunning
+          ? List.of("-Dwire.tickLog=" + outDir.resolve("free-client-ticks.txt")) : List.of();
+      List<String> built = WireServerHandle.launchCmd(
+          twin, classesDir, cp, mainClass, is125, "1.2.5-client", extra);
+      built.addAll(List.of(host, Integer.toString(port), stateOut.toString()));
       if (stepPort > 0) {
         built.add(Integer.toString(stepPort));
       }

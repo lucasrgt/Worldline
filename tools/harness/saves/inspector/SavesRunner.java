@@ -27,6 +27,8 @@ public final class SavesRunner {
   private final Path officialJar;
   private final SavesGameVersion game;
   private final Path evidenceDir;
+  private TwinJava twin;
+  private Path[] preRewritten;
 
   private SavesRunner(Path root, Path out, Path classes, Path officialJar, String gameId) {
     this.root = root;
@@ -53,6 +55,20 @@ public final class SavesRunner {
 
   private void execute(String command) throws Exception {
     VerifyMode.require(command.equals("verify"), command);
+    twin = TwinJava.resolve();
+    if (command.equals("freeze") && twin.isCustom()) {
+      throw new IllegalStateException("freeze requires default JDK 21");
+    }
+    if (!twin.isModular()) {
+      Path mappedR8 = TwinJava.compileMappedRelease8(root, game.id, classes.resolve("mapped-r8"), false);
+      Path preMapped = TwinJava.runPreRewrite(root, classes.resolve("launcher"), List.of(),
+          "SavesRewriter", "all", mappedR8, classes.resolve("prerewritten-mapped"),
+          nonNull(game.comparableSpec("mapped")), nonNull(game.noopSpec("mapped")));
+      Path preOfficial = TwinJava.runPreRewrite(root, classes.resolve("launcher"), List.of(),
+          "SavesRewriter", "all", officialJar, classes.resolve("prerewritten-official.jar"),
+          nonNull(game.comparableSpec("official")), nonNull(game.noopSpec("official")));
+      preRewritten = new Path[] {preMapped, preOfficial};
+    }
     if (command.equals("verify") || command.equals("freeze")) {
       runAllAndCheck(command.equals("freeze"));
       return;
@@ -141,7 +157,8 @@ public final class SavesRunner {
     if (freeze) {
       SavesEvidence.freeze(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas);
     } else {
-      SavesEvidence.verify(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas);
+      SavesEvidence.verify(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas,
+          twin.isCustom());
     }
     Map<String, String> cases = new TreeMap<String, String>();
     for (Map<String, String> group : Arrays.asList(digests, diffs, agreedSchemas)) {
@@ -149,8 +166,10 @@ public final class SavesRunner {
         cases.put(entry.getKey(), SavesEvidence.sha256(entry.getValue()));
       }
     }
-    VerifyReceipt.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/saves", freeze ? "freeze" : "verify",
-        "4/4 MATCH", cases);
+    if (!twin.isCustom()) {
+      VerifyReceipt.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/saves", freeze ? "freeze" : "verify",
+          "4/4 MATCH", cases);
+    }
   }
 
   private static final class CaseOutcome {
@@ -236,40 +255,56 @@ public final class SavesRunner {
     }
   }
 
-  Process launch(String twin, String caseName, Path runDir, Path log, List<String> extraJvmArgs)
+  Process launch(String side, String caseName, Path runDir, Path log, List<String> extraJvmArgs)
       throws IOException {
-    Path mappedBin = game.mappedBin(root);
-    String gameCp = twin.equals("mapped")
-        ? mappedBin + File.pathSeparator + classes.resolve("resources")
-        : officialJar.toString();
-    String main = game.mainClass(twin);
-    List<String> command = new ArrayList<String>(Arrays.asList(
-        javaTool("java"), "-Xmx1g",
-        "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED",
-        "-Djava.awt.headless=true"));
-    command.addAll(game.jvmOptions());
-    String cmp = game.comparableSpec(twin);
-    if (cmp != null) {
-      command.add("-Dsaves.comparable=" + cmp);
+    String main = game.mainClass(side);
+    List<String> command;
+    if (twin.isModular()) {
+      Path mappedBin = game.mappedBin(root);
+      String gameCp = side.equals("mapped")
+          ? mappedBin + File.pathSeparator + classes.resolve("resources")
+          : officialJar.toString();
+      command = new ArrayList<String>(Arrays.asList(
+          twin.executable(), "-Xmx1g",
+          "--add-exports", ASM + "=ALL-UNNAMED",
+          "--add-exports", ASM + ".tree=ALL-UNNAMED",
+          "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+          "-Djava.awt.headless=true"));
+      command.addAll(game.jvmOptions());
+      String cmp = game.comparableSpec(side);
+      if (cmp != null) {
+        command.add("-Dsaves.comparable=" + cmp);
+      }
+      String noop = game.noopSpec(side);
+      if (noop != null) {
+        command.add("-Dsaves.noop=" + noop);
+      }
+      command.addAll(extraJvmArgs);
+      command.addAll(Arrays.asList(
+          "-cp", classes.resolve("launcher").toString(),
+          "SavesLauncher",
+          classes.resolve(side) + File.pathSeparator + gameCp,
+          main, caseName, runDir.toString()));
+    } else {
+      String gameCp = side.equals("mapped")
+          ? preRewritten[0] + File.pathSeparator + classes.resolve("resources")
+          : preRewritten[1].toString();
+      command = new ArrayList<String>(Arrays.asList(
+          twin.executable(), "-Xmx1g", "-Djava.awt.headless=true"));
+      command.addAll(game.jvmOptions());
+      command.addAll(extraJvmArgs);
+      command.addAll(Arrays.asList(
+          "-cp", classes.resolve(side) + File.pathSeparator + gameCp,
+          main, caseName, runDir.toString()));
     }
-    String noop = game.noopSpec(twin);
-    if (noop != null) {
-      command.add("-Dsaves.noop=" + noop);
-    }
-    command.addAll(extraJvmArgs);
-    command.addAll(Arrays.asList(
-        "-cp", classes.resolve("launcher").toString(),
-        "SavesLauncher",
-        classes.resolve(twin) + File.pathSeparator + gameCp,
-        main, caseName, runDir.toString()));
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(runDir.toFile())
         .redirectErrorStream(true).redirectOutput(log.toFile());
-    builder.environment().remove("DISPLAY");
-    builder.environment().remove("WAYLAND_DISPLAY");
-    builder.environment().remove("XAUTHORITY");
+    TwinJava.stripDisplay(builder);
     return GameSlots.start(builder, "saves " + log.getFileName());
+  }
+
+  private static String nonNull(String s) {
+    return s == null ? "" : s;
   }
 
   private static int savesJobs() {
@@ -279,9 +314,5 @@ public final class SavesRunner {
     }
     int parsed = Integer.parseInt(raw.trim());
     return parsed < 1 ? 1 : (parsed > 2 ? 2 : parsed);
-  }
-
-  private static String javaTool(String name) {
-    return Paths.get(System.getProperty("java.home"), "bin", name).toString();
   }
 }

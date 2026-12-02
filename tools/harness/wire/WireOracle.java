@@ -112,9 +112,18 @@ public final class WireOracle {
     proxySrc.add(root.resolve("tools/harness/VerifyMode.java"));
     proxySrc.add(root.resolve("tools/harness/GameSlots.java"));
     proxySrc.add(root.resolve("tools/harness/VerifyReceipt.java"));
+    proxySrc.add(root.resolve("tools/harness/TwinJava.java"));
     List<Path> syncSrc = new ArrayList<>(sources(wireDir.resolve("sync")));
     syncSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
-    List<Path> launcherSrc = sources(wireDir.resolve("launcher"));
+    List<Path> launcherSrc = new ArrayList<>();
+    List<Path> multiHostSrc = new ArrayList<>();
+    for (Path p : sources(wireDir.resolve("launcher"))) {
+      if ("WireMultiHost.java".equals(p.getFileName().toString())) {
+        multiHostSrc.add(p);
+      } else {
+        launcherSrc.add(p);
+      }
+    }
     List<Path> headlessSrc = new ArrayList<>();
     headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/input")));
     headlessSrc.addAll(sources(root.resolve("adapters/b173-client/headless-src/org/lwjgl/opengl")));
@@ -128,7 +137,8 @@ public final class WireOracle {
     StringBuilder key = new StringBuilder(game).append(proxyOnly ? " proxy\n" : " full\n")
         .append(System.getProperty("java.home")).append(' ').append(System.getProperty("java.vm.version"));
     List<Path> inputs = new ArrayList<>(List.of(wireDir.resolve("WireOracle.java"), clientJar, serverJar));
-    for (List<Path> group : List.of(proxySrc, syncSrc, launcherSrc, headlessSrc, serverSrc, clientSrc)) {
+    for (List<Path> group : List.of(proxySrc, syncSrc, launcherSrc, multiHostSrc,
+        headlessSrc, serverSrc, clientSrc)) {
       inputs.addAll(group);
     }
     for (Path input : inputs) {
@@ -141,34 +151,35 @@ public final class WireOracle {
     }
     Files.deleteIfExists(stamp);
     deleteTree(classes);
-    javac(classes.resolve("proxy"), null, proxySrc, false);
+    javac(classes.resolve("proxy"), null, proxySrc, false, "21");
     if (!proxyOnly) {
-      javac(classes.resolve("sync"), null, syncSrc, false);
-      javac(classes.resolve("launcher"), classes.resolve("sync").toString(), launcherSrc, true);
-      javac(classes.resolve("headless"), null, headlessSrc, false);
+      javac(classes.resolve("sync"), null, syncSrc, false, "8");
+      javac(classes.resolve("launcher"), classes.resolve("sync").toString(), launcherSrc, true, "21");
+      javac(classes.resolve("multihost"), classes.resolve("sync").toString(), multiHostSrc, false, "8");
+      javac(classes.resolve("headless"), null, headlessSrc, false, "8");
       String syncCp = classes.resolve("sync").toString();
       String srvCp = syncCp + java.io.File.pathSeparator + serverJar;
-      javac(classes.resolve(srvDir), srvCp, serverSrc, false);
+      javac(classes.resolve(srvDir), srvCp, serverSrc, false, "8");
       String clientCp = syncCp + java.io.File.pathSeparator + classes.resolve("headless")
           + java.io.File.pathSeparator + clientJar;
-      javac(classes.resolve(cliDir), clientCp, clientSrc, false);
+      javac(classes.resolve(cliDir), clientCp, clientSrc, false, "8");
     }
     Files.writeString(stamp, key.toString());
     return classes;
   }
 
-  private void javac(Path output, String classpath, List<Path> sources, boolean internalAsm)
-      throws Exception {
+  private void javac(Path output, String classpath, List<Path> sources, boolean internalAsm,
+      String release) throws Exception {
     Files.createDirectories(output);
     List<String> cmd = new ArrayList<>(List.of(
-        javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8", "-Xlint:all", "-Werror",
+        javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8", "-Xlint:all,-options", "-Werror",
         "-d", output.toString()));
     if (internalAsm) {
       cmd.addAll(List.of(
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED"));
     } else {
-      cmd.addAll(List.of("--release", "21"));
+      cmd.addAll(List.of("--release", release));
     }
     if (classpath != null) {
       cmd.addAll(List.of("-cp", classpath));

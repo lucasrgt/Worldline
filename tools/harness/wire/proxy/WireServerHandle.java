@@ -35,7 +35,8 @@ final class WireServerHandle implements AutoCloseable {
   }
 
   static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
-      Path fixtureWorld, String game, boolean multi, boolean lockstep) throws Exception {
+      Path fixtureWorld, String game, boolean multi, boolean lockstep, TwinJava twin)
+      throws Exception {
     int port = findFreePort();
     int stepPort = lockstep ? findFreePort() : 0;
     WireServerHandle handle = new WireServerHandle(runDir, port, stepPort);
@@ -45,24 +46,33 @@ final class WireServerHandle implements AutoCloseable {
     String mainClass = is125 ? "OfficialWire125ServerMain" : "OfficialWireServerMain";
     String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator
         + classesDir.resolve("sync") + java.io.File.pathSeparator + serverJar;
-    List<String> cmd = new ArrayList<>(List.of(
-        javaBin(),
-        "-Djava.awt.headless=true",
-        "-Xms64m", "-Xmx1g",
-        "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
-    if (is125) {
-      cmd.addAll(WireServerHandle.compat125("1.2.5-server"));
-    }
-    cmd.addAll(List.of("-cp", classesDir.resolve("launcher").toString(),
-        "WireLauncher", cp, mainClass));
+    List<String> cmd = launchCmd(twin, classesDir, cp, mainClass, is125, "1.2.5-server", List.of());
     if (lockstep) {
       cmd.add("--step-port");
       cmd.add(Integer.toString(stepPort));
     }
     handle.launch(JvmThroughput.command(cmd));
     return handle;
+  }
+
+  static List<String> launchCmd(TwinJava twin, Path classesDir, String cp, String mainClass,
+      boolean is125, String compatRole, List<String> extraProps) {
+    List<String> cmd = new ArrayList<>(List.of(
+        twin.executable(), "-Djava.awt.headless=true", "-Xms64m", "-Xmx1g"));
+    if (twin.isModular()) {
+      cmd.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED",
+          "--add-exports", ASM + ".tree=ALL-UNNAMED",
+          "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+      if (is125) cmd.addAll(compat125(compatRole));
+      cmd.addAll(extraProps);
+      cmd.addAll(List.of("-cp", classesDir.resolve("launcher").toString(),
+          "WireLauncher", cp, mainClass));
+    } else {
+      if (is125) cmd.addAll(List.of("-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2"));
+      cmd.addAll(extraProps);
+      cmd.addAll(List.of("-cp", cp, mainClass));
+    }
+    return cmd;
   }
 
   static WireServerHandle startExternal(Path runDir, String serverSpec, Path fixtureWorld,
@@ -243,11 +253,28 @@ final class WireServerHandle implements AutoCloseable {
     return List.of("-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2", "-Dwire.compat=" + role);
   }
 
+  static Path[] prepareJars(Path root, Path outDir, Path classesDir, Path serverJar,
+      Path clientJar, String game, TwinJava twin) throws Exception {
+    if (twin.isModular()) {
+      return new Path[] {serverJar, clientJar};
+    }
+    boolean is125 = "1.2.5".equals(game);
+    Path preDir = outDir.resolve("prerewritten").resolve(game);
+    Path preSrv = TwinJava.runPreRewrite(root, classesDir.resolve("launcher"),
+        is125 ? List.of("-Dwire.compat=1.2.5-server") : List.of(),
+        "WireRewriter", "all", serverJar, preDir.resolve("server.jar"));
+    Path preCli = TwinJava.runPreRewrite(root, classesDir.resolve("launcher"),
+        is125 ? List.of("-Dwire.compat=1.2.5-client") : List.of(),
+        "WireRewriter", "client", clientJar, preDir.resolve("client.jar"));
+    return new Path[] {preSrv, preCli};
+  }
+
   /** Generates the fixture world once per game and mode under {@code outDir}. */
   static Path ensureFixtureWorld(Path outDir, Path classesDir, Path serverJar, String game,
-      boolean multi) throws Exception {
-    String name = "b1.7.3".equals(game) && !multi ? "fixture"
+      boolean multi, TwinJava twin) throws Exception {
+    String base = "b1.7.3".equals(game) && !multi ? "fixture"
         : "fixture-" + game + (multi ? "-multi" : "");
+    String name = twin.isCustom() ? base + "-jdk" + twin.major() : base;
     Path fixtureDir = outDir.resolve(name);
     Path world = fixtureDir.resolve("world");
     if (Files.isRegularFile(world.resolve("level.dat"))) {
@@ -259,32 +286,17 @@ final class WireServerHandle implements AutoCloseable {
     String serverClasses = is125 ? "server125" : "server";
     String fixtureMain = is125 ? "OfficialWire125Fixture" : "OfficialWireFixture";
     String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator + serverJar;
-    List<String> cmd = new ArrayList<>(List.of(
-        javaBin(), "-Xms64m", "-Xmx1g", "-Djava.awt.headless=true",
-        "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
-    if (is125) {
-      cmd.addAll(compat125("1.2.5-server"));
-    }
-    cmd.addAll(List.of(
-        "-cp", classesDir.resolve("launcher").toString(),
-        "WireLauncher", cp, fixtureMain, fixtureDir.toString()));
+    List<String> cmd = launchCmd(twin, classesDir, cp, fixtureMain, is125, "1.2.5-server", List.of());
+    cmd.add(fixtureDir.toString());
     if (multi) {
       cmd.add("--multi");
     }
     ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(fixtureDir.toFile()).inheritIO();
-    pb.environment().remove("DISPLAY");
-    pb.environment().remove("WAYLAND_DISPLAY");
-    pb.environment().remove("XAUTHORITY");
+    TwinJava.stripDisplay(pb);
     Process p = GameSlots.start(pb, "wire fixture");
     if (!p.waitFor(120, TimeUnit.SECONDS) || p.exitValue() != 0) {
       throw new IllegalStateException("fixture world generation failed for " + name);
     }
     return world;
-  }
-
-  static String javaBin() {
-    return Path.of(System.getProperty("java.home"), "bin", "java").toString();
   }
 }

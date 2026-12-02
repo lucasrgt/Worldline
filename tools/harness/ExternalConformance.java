@@ -26,6 +26,7 @@ public final class ExternalConformance {
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final Path out = root.resolve(".worldline/external-conformance");
   private boolean qualifying;
+  private Path twinServerWrapper;
   private final Map<String, Path> sharedInputs = new ConcurrentHashMap<>();
 
   public static void main(String[] arguments) {
@@ -96,6 +97,10 @@ public final class ExternalConformance {
     }
     if (ids.isEmpty()) throw new IllegalStateException("WORLDLINE_QUALIFY_ONLY selects no rows");
     String commit = head();
+    TwinJava twin = TwinJava.resolve();
+    if (twin.isCustom())
+      twinServerWrapper = twin.writeServerLauncher(out.resolve("twin-server.sh"),
+          root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"), JvmThroughput.flags());
     qualifying = true;
     int exit = execute(String.join(",", ids));
     String report = Files.readString(out.resolve("report.tsv"), StandardCharsets.UTF_8);
@@ -107,7 +112,7 @@ public final class ExternalConformance {
         "jdk=" + System.getProperty("java.runtime.version"), "rows=" + rows,
         "replayed=" + ids.size(), "passed=" + passed, "failed=" + (ids.size() - passed),
         "subset=" + (only.equals(".*") ? "none" : only), "commit=" + commit);
-    if (!"1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")))
+    if (!"1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")) && !twin.isCustom())
       Files.write(root.resolve("evidence/b1.7.3/vanilla/protocol/receipt.properties"), receipt,
           StandardCharsets.UTF_8);
     System.out.println("protocol receipt: " + passed + "/" + ids.size() + " replayed rows match");
@@ -195,6 +200,8 @@ public final class ExternalConformance {
     ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
         .redirectErrorStream(true).redirectOutput(log.toFile());
     JvmThroughput.environment(builder.environment());
+    if (twinServerWrapper != null)
+      builder.environment().put("WORLDLINE_EXTERNAL_SERVER", twinServerWrapper.toString());
     // the smoke JVM and the official server the adapter starts from it
     GameSlots.Reservation slots = GameSlots.reserve(2, "protocol smoke");
     try {

@@ -98,15 +98,23 @@ final class SavesEvidence {
 
   static void verify(Path root, Path evidenceDir, Path localDir,
       List<SavesGameVersion.CaseSpec> cases, Map<String, String> digests,
-      Map<String, String> diffs, Map<String, String> schemas) throws IOException {
+      Map<String, String> diffs, Map<String, String> schemas, boolean collectAll)
+      throws IOException {
+    List<String> mismatches = new ArrayList<String>();
     for (SavesGameVersion.CaseSpec spec : cases) {
       Path frozen = evidenceDir.resolve(spec.name() + ".digest");
       requireFile(frozen);
       String expected = readUtf8(frozen);
       String actual = digests.get(spec.name());
       if (!expected.equals(actual)) {
-        throw new IllegalStateException(spec.name() + " diverged from frozen digest ("
-            + firstDifference(expected, actual) + ")");
+        String msg = spec.name() + " diverged: actual sha256 " + sha256(actual)
+            + " vs frozen " + sha256(expected) + " (" + firstDifference(expected, actual) + ")";
+        if (!collectAll) {
+          throw new IllegalStateException(msg);
+        }
+        System.out.println("  [DIFF] " + msg);
+        mismatches.add(spec.name());
+        continue;
       }
       System.out.println("  " + spec.name() + " [save-path=" + spec.savePath()
           + "]: " + VerifyMode.agreement("4 processes MATCH") + ", frozen sha256 " + sha256(actual));
@@ -115,24 +123,39 @@ final class SavesEvidence {
       Path diffFile = evidenceDir.resolve(entry.getKey());
       requireFile(diffFile);
       String expectedDiff = readUtf8(diffFile);
-      if (RoundTripDiffSummary.isSummary(expectedDiff)) {
-        verifyLarge(root, localDir.resolve(entry.getKey()), expectedDiff, entry.getValue());
-      } else if (!expectedDiff.equals(entry.getValue())) {
-        throw new IllegalStateException(entry.getKey() + " diverged ("
-            + firstDifference(expectedDiff, entry.getValue()) + ")");
+      try {
+        if (RoundTripDiffSummary.isSummary(expectedDiff)) {
+          verifyLarge(root, localDir.resolve(entry.getKey()), expectedDiff, entry.getValue());
+        } else if (!expectedDiff.equals(entry.getValue())) {
+          throw new IllegalStateException(entry.getKey() + " diverged: actual sha256 "
+              + sha256(entry.getValue()) + " vs frozen " + sha256(expectedDiff) + " ("
+              + firstDifference(expectedDiff, entry.getValue()) + ")");
+        }
+        System.out.println("  " + entry.getKey() + ": " + VerifyMode.agreement("4 processes MATCH")
+            + ", frozen sha256 " + sha256(entry.getValue()));
+      } catch (IllegalStateException e) {
+        if (!collectAll) {
+          throw e;
+        }
+        System.out.println("  [DIFF] " + e.getMessage());
+        mismatches.add(entry.getKey());
       }
-      System.out.println("  " + entry.getKey() + ": " + VerifyMode.agreement("4 processes MATCH") + ", frozen sha256 "
-          + sha256(entry.getValue()));
     }
     Path indexFile = evidenceDir.resolve("index.txt");
     requireFile(indexFile);
     String expectedIndex = readUtf8(indexFile);
     String actualIndex = renderIndex(cases, digests, diffs);
     if (!expectedIndex.equals(actualIndex)) {
-      throw new IllegalStateException("index.txt diverged ("
-          + firstDifference(expectedIndex, actualIndex) + ")");
+      String msg = "index.txt diverged: actual sha256 " + sha256(actualIndex)
+          + " vs frozen " + sha256(expectedIndex);
+      if (!collectAll) {
+        throw new IllegalStateException(msg + " (" + firstDifference(expectedIndex, actualIndex) + ")");
+      }
+      System.out.println("  [DIFF] " + msg);
+      mismatches.add("index.txt");
+    } else {
+      System.out.println("  index.txt: frozen sha256 " + sha256(actualIndex));
     }
-    System.out.println("  index.txt: frozen sha256 " + sha256(actualIndex));
 
     Path schemasDir = evidenceDir.resolve("schemas");
     List<String> existing = new ArrayList<String>();
@@ -149,15 +172,28 @@ final class SavesEvidence {
       throw new IllegalStateException("schema file list mismatch: frozen=" + existing
           + " produced=" + produced);
     }
+    int schemaDiffs = 0;
     for (Map.Entry<String, String> entry : schemas.entrySet()) {
       String expected = readUtf8(schemasDir.resolve(entry.getKey()));
       if (!expected.equals(entry.getValue())) {
-        throw new IllegalStateException("schema diverged: " + entry.getKey() + " ("
-            + firstDifference(expected, entry.getValue()) + ")");
+        String msg = "schema diverged: " + entry.getKey() + " ("
+            + firstDifference(expected, entry.getValue()) + ")";
+        if (!collectAll) {
+          throw new IllegalStateException(msg);
+        }
+        System.out.println("  [DIFF] " + msg);
+        schemaDiffs++;
+        mismatches.add("schema:" + entry.getKey());
       }
     }
-    System.out.println("  schemas: " + VerifyMode.agreement("4 processes MATCH") + ", " + schemas.size()
-        + " frozen files PASS");
+    if (schemaDiffs == 0) {
+      System.out.println("  schemas: " + VerifyMode.agreement("4 processes MATCH") + ", " + schemas.size()
+          + " frozen files PASS");
+    }
+    if (!mismatches.isEmpty()) {
+      throw new IllegalStateException("saves evidence diverged on " + mismatches.size()
+          + " artifact(s): " + mismatches);
+    }
   }
 
   /**

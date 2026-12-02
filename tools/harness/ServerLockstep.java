@@ -33,10 +33,11 @@ public final class ServerLockstep {
   private final ServerLockstepGame game;
   private final Path out;
   private final Map<String, String> checked = new java.util.concurrent.ConcurrentHashMap<>(); // for the receipt
+  private TwinJava twin;
+  private Path mappedR8, agentJar;
 
-  ServerLockstep() {
-    this("b1.7.3");
-  }
+  TwinJava twin() { return twin; }
+  ServerLockstep() { this("b1.7.3"); }
 
   ServerLockstep(String gameId) {
     game = ServerLockstepGame.of(gameId);
@@ -47,14 +48,9 @@ public final class ServerLockstep {
     try {
       String selector = null, gameId = System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_GAME", "b1.7.3");
       for (int index = 0; index < arguments.length; index++) {
-        if (arguments[index].equals("--game") && index + 1 < arguments.length) {
-          gameId = arguments[++index];
-        } else if (selector == null) {
-          selector = arguments[index];
-        } else {
-          throw new IllegalArgumentException(
-              "usage: ServerLockstep SELECTOR [--game b1.7.3|1.2.5]");
-        }
+        if (arguments[index].equals("--game") && index + 1 < arguments.length) gameId = arguments[++index];
+        else if (selector == null) selector = arguments[index];
+        else throw new IllegalArgumentException("usage: ServerLockstep SELECTOR [--game b1.7.3|1.2.5]");
       }
       require(selector != null, "usage: ServerLockstep SELECTOR [--game b1.7.3|1.2.5]");
       new ServerLockstep(gameId).execute(selector);
@@ -69,7 +65,13 @@ public final class ServerLockstep {
     VerifyMode.require((selector.equals("verify") || selector.startsWith("verify-"))
         && !ServerLockstepCoverage.enabled(), "--server-lockstep " + selector);
     Files.createDirectories(out);
+    twin = TwinJava.resolve();
+    require(!(twin.isCustom() && (selector.equals("freeze") || selector.startsWith("freeze-"))),
+        "freeze requires default JDK 21");
     Path classes = new ServerLockstepBuild(root, out, game).build();
+    Path[] r8 = twin.isModular() ? null : ServerLockstepBuild.prepareNonModular(root, classes, game, twin);
+    mappedR8 = r8 == null ? null : r8[0];
+    agentJar = r8 == null ? classes.resolve("lockstep-agent.jar") : r8[1];
     if (selector.startsWith("sensitivity-") && !game.is125()) {
       Path script = game.evidence(root).resolve(SensitivityRun.caseName(selector) + ".script");
       SensitivityRun.pair(game.mappedBin(root), (directory, options) -> {
@@ -118,8 +120,9 @@ public final class ServerLockstep {
           failures.add(error.getCause().getMessage());
         }
       require(failures.isEmpty(), String.join("; ", failures));
-      VerifyReceipt.write(root, (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation",
-          selector, "4/4 MATCH", checked);
+      if (!twin.isCustom())
+        VerifyReceipt.write(root, (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation",
+            selector, "4/4 MATCH", checked);
       if (ServerLockstepCoverage.enabled())
         ServerLockstepCoverage.aggregate(root, out, scripts.stream().map(ServerLockstep::stem).toList(),
             game, game.evidence(root).resolve("coverage.tsv"));
@@ -167,7 +170,12 @@ public final class ServerLockstep {
     }
     require(Files.isRegularFile(frozen), "frozen hash is missing: " + root.relativize(frozen));
     String expected = Files.readString(frozen, StandardCharsets.UTF_8).trim();
-    require(expected.equals(sha), name + " diverged from its frozen sha256 " + expected + ": " + sha);
+    if (!expected.equals(sha)) {
+      if (twin.isCustom())
+        System.out.println("  [DIFF jdk" + twin.major() + "] " + name + ": 4 processes, twins MATCH, jdk"
+            + twin.major() + " sha256 " + sha + ", frozen jdk21 " + expected);
+      require(false, name + " diverged from its frozen sha256 " + expected + ": " + sha);
+    }
     require(!publish || Files.isRegularFile(trace) && Files.mismatch(trace, produced) == -1,
         "published " + root.relativize(trace) + " differs from the run");
     return "  " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH") + ", frozen sha256 " + sha + "\n";
@@ -256,37 +264,40 @@ public final class ServerLockstep {
     return sha;
   }
 
-  private Process launch(Path classes, String twin, Path script, Path trace, Path world, List<String> agent,
+  private Process launch(Path classes, String side, Path script, Path trace, Path world, List<String> agent,
       List<String> extraPolicy, ServerLockstepVariant variant, Map<String, String> mode) throws IOException {
-    Path workspace = game.mappedBin(root), official = game.officialJar(root);
-    String gameCp = twin.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
+    Path workspace = twin.isModular() ? game.mappedBin(root) : mappedR8, official = game.officialJar(root);
+    String gameCp = side.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
         : official.toString();
-    List<String> policy = new ArrayList<>(game.policyLines(twin));
+    List<String> policy = new ArrayList<>(game.policyLines(side));
     policy.addAll(extraPolicy);
     if (variant != null)
       policy.addAll(variant.prepare(world));
     if (variant != null && variant.launch.equals("knot")) {
       Path twinDir = ServerLockstepKnot.preparedTwin(variant);
-      List<String> options = ServerLockstepAgent.options(classes, twinDir, List.of(), policy, world);
+      List<String> options = ServerLockstepAgent.options(agentJar, twinDir, List.of(), policy, world);
       List<String> knot = ServerLockstepKnot.command(classes, variant, official, options, agent, script,
-          trace, world);
+          trace, world, twin);
       return ServerLockstepProcesses.start(knot, world, trace, mode);
     }
     if (variant != null) // jar-mod install order: the overlays shadow the official classes they replace
       for (Path overlay : variant.overlays(world).reversed())
         gameCp = overlay + java.io.File.pathSeparator + gameCp;
-    String main = twin.equals("mapped") ? "MappedLockstepMain" : "OfficialLockstepMain";
-    List<String> command = new ArrayList<>(List.of(java("java"), "-Xmx1g", "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
+    String main = side.equals("mapped") ? "MappedLockstepMain" : "OfficialLockstepMain";
+    List<String> command = new ArrayList<>(List.of(twin.executable(), "-Xmx1g"));
+    if (twin.isModular()) {
+      command.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".tree=ALL-UNNAMED",
+          "--add-opens", "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+      if (variant != null) // ModLoader adds mod archives through URLClassLoader.addURL
+        command.addAll(List.of("--add-opens", "java.base/java.net=ALL-UNNAMED"));
+    }
+    command.add("-Djava.awt.headless=true");
     command.addAll(game.jvmOptions());
-    List<Path> gamePaths = twin.equals("mapped") ? List.of(workspace) : List.of(official);
-    if (variant != null) // ModLoader adds mod archives through URLClassLoader.addURL
-      command.addAll(List.of("--add-opens", "java.base/java.net=ALL-UNNAMED"));
-    command.addAll(ServerLockstepAgent.options(classes, classes.resolve(twin), gamePaths, policy, world));
+    List<Path> gamePaths = side.equals("mapped") ? List.of(workspace) : List.of(official);
+    command.addAll(ServerLockstepAgent.options(agentJar, classes.resolve(side), gamePaths, policy, world));
     command.addAll(agent); // after LockstepAgent, so JaCoCo instruments the rewritten classes
     command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "LockstepLauncher",
-        classes.resolve(twin) + java.io.File.pathSeparator + gameCp, main, script.toString(),
+        classes.resolve(side) + java.io.File.pathSeparator + gameCp, main, script.toString(),
         trace.toString(), world.toString()));
     return ServerLockstepProcesses.start(command, world, trace, mode);
   }
@@ -322,11 +333,6 @@ public final class ServerLockstep {
   private static String stem(Path script) {
     String name = script.getFileName().toString();
     return name.endsWith(".script") ? name.substring(0, name.length() - ".script".length()) : name;
-  }
-
-  private static String java(String tool) {
-    Path home = Path.of(System.getProperty("java.home"));
-    return home.resolve("bin").resolve(tool).toString();
   }
 
   private static void require(boolean condition, String message) {

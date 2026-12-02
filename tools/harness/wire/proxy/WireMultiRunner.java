@@ -18,7 +18,7 @@ final class WireMultiRunner {
 
   static WireRunner.SessionRun execute(Path outDir, Path classesDir, Path clientJar,
       Path serverJar, String game, int protocol, String tag, String serverSpec,
-      Path fixtureWorld, boolean freeRunning) throws Exception {
+      Path fixtureWorld, boolean freeRunning, TwinJava twin) throws Exception {
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
     Files.createDirectories(runDir);
@@ -30,13 +30,13 @@ final class WireMultiRunner {
     GameSlots.Reservation slots = GameSlots.reserve(2, "wire two-client session " + tag); // server, host
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld,
-            game, true, !freeRunning)
+            game, true, !freeRunning, twin)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, true);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 2);
         WireStepRelay relay = server.stepPort() > 0 ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
       int exit = runDualClientHost(classesDir, clientJar, game, "127.0.0.1",
-          recorder.listenPort(), relay == null ? 0 : relay.port(), stateC1, stateC2, runDir);
+          recorder.listenPort(), relay == null ? 0 : relay.port(), stateC1, stateC2, runDir, twin);
       recorder.awaitFinished(exit == 0 ? 15 : 2);
       captured = relay != null ? WireStepRelay.tag(recorder.packets(), relay)
           : recorder.packetsWithArrivalTicks();
@@ -58,32 +58,36 @@ final class WireMultiRunner {
   }
 
   private static int runDualClientHost(Path classesDir, Path clientJar, String game, String host,
-      int port, int stepPort, Path stateC1, Path stateC2, Path runDir) throws Exception {
+      int port, int stepPort, Path stateC1, Path stateC2, Path runDir, TwinJava twin)
+      throws Exception {
     boolean is125 = "1.2.5".equals(game);
     String clientClasses = is125 ? "client125" : "client";
     String sessionClass = is125 ? "OfficialClient125MultiSession" : "OfficialClientMultiSession";
-    String peerCp = classesDir.resolve(clientClasses) + java.io.File.pathSeparator
-        + classesDir.resolve("sync") + java.io.File.pathSeparator
-        + classesDir.resolve("headless") + java.io.File.pathSeparator + clientJar;
-    String hostCp = classesDir.resolve("launcher") + java.io.File.pathSeparator
-        + classesDir.resolve("sync");
+    String sep = java.io.File.pathSeparator;
+    String peerCp = classesDir.resolve(clientClasses) + sep
+        + classesDir.resolve("sync") + sep
+        + classesDir.resolve("headless") + sep + clientJar;
+    String hostCp = twin.isModular()
+        ? classesDir.resolve("multihost") + sep + classesDir.resolve("launcher")
+            + sep + classesDir.resolve("sync")
+        : classesDir.resolve("multihost") + sep + classesDir.resolve("sync");
     List<String> cmd = new ArrayList<>(List.of(
-        WireServerHandle.javaBin(), "-Djava.awt.headless=true",
-        "-Xms64m", "-Xmx1g",
-        "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
-    if (is125) {
-      cmd.addAll(WireServerHandle.compat125("1.2.5-client"));
+        twin.executable(), "-Djava.awt.headless=true", "-Xms64m", "-Xmx1g"));
+    if (twin.isModular()) {
+      cmd.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED",
+          "--add-exports", ASM + ".tree=ALL-UNNAMED",
+          "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+      if (is125) cmd.addAll(WireServerHandle.compat125("1.2.5-client"));
+    } else {
+      cmd.add("-Dwire.prerewritten=true");
+      if (is125) cmd.addAll(List.of("-XX:+UnlockExperimentalVMOptions", "-XX:hashCode=2"));
     }
     cmd.addAll(List.of(
         "-cp", hostCp,
         "WireMultiHost", peerCp, sessionClass, host, Integer.toString(port),
         Integer.toString(stepPort), stateC1.toString(), stateC2.toString()));
     ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(runDir.toFile()).inheritIO();
-    pb.environment().remove("DISPLAY");
-    pb.environment().remove("WAYLAND_DISPLAY");
-    pb.environment().remove("XAUTHORITY");
+    TwinJava.stripDisplay(pb);
     Process proc = GameSlots.start(pb, "wire two-client host");
     if (!proc.waitFor(120, TimeUnit.SECONDS)) {
       proc.destroyForcibly();

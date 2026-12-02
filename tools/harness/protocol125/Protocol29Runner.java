@@ -52,8 +52,8 @@ public final class Protocol29Runner {
       } else if ("verify".equals(mode)) {
         runVerify(root, workDir, serverJar, specs, only);
       } else if ("freeze".equals(mode)) {
-        if (only != null) {
-          throw new IllegalArgumentException("freeze requires the full suite (omit --scenario)");
+        if (only != null || Protocol29Digest.twinCustom()) {
+          throw new IllegalStateException("freeze requires the full suite on default JDK 21");
         }
         runFreeze(root, workDir, serverJar, actualSha, specs);
       } else {
@@ -136,33 +136,46 @@ public final class Protocol29Runner {
   private static void runVerify(Path root, Path workDir, Path serverJar,
       List<Protocol29Scenario.Spec> specs, String only) throws Exception {
     boolean fast = Protocol29Digest.fastMode();
+    boolean custom = Protocol29Digest.twinCustom();
     int runs = fast ? 1 : 2;
     Path evDir = root.resolve(EVIDENCE_DIR);
+    Path outTraces = custom ? Files.createDirectories(workDir.resolve("traces")) : null;
     Map<String, String[]> frozen = loadSuiteTsv(evDir.resolve("suite.tsv"));
     Map<String, String> digests = new LinkedHashMap<String, String>();
+    List<String> diffs = new ArrayList<String>();
     System.out.println("Protocol 29 verify (" + specs.size() + " scenarios, "
         + runs + " sequential run" + (runs == 1 ? "" : "s") + " each"
         + (fast ? ", mode=fast" : "") + ")");
     for (Protocol29Scenario.Spec spec : specs) {
       DualResult res = executeRuns(workDir, serverJar, spec, runs);
+      if (outTraces != null) {
+        Files.write(outTraces.resolve(spec.id + ".txt"), res.trace.getBytes(StandardCharsets.UTF_8));
+      }
       String[] row = frozen.get(spec.id);
       if (row == null) {
         throw new IllegalStateException("missing frozen suite.tsv row for " + spec.id);
       }
-      if (!res.sha256.equals(row[1]) || !res.signal.equals(row[2])) {
-        throw new IllegalStateException("frozen mismatch for " + spec.id
-            + ": actual=" + res.sha256 + " frozen=" + row[1]);
-      }
       Path tracePath = evDir.resolve("traces").resolve(spec.id + ".txt");
       String frozenTrace = new String(Files.readAllBytes(tracePath), StandardCharsets.UTF_8);
-      if (!res.trace.equals(frozenTrace)) {
-        throw new IllegalStateException("frozen trace text drift for " + spec.id);
+      if (!res.sha256.equals(row[1]) || !res.signal.equals(row[2]) || !res.trace.equals(frozenTrace)) {
+        if (custom) {
+          diffs.add(spec.id);
+          System.out.println("  [DIFF jdk" + Protocol29Digest.twinMajor() + " " + runs + "/" + runs + " MATCH] "
+              + spec.id + " sha256=" + res.sha256 + " frozen=" + row[1] + " (" + res.elapsedMs + "ms)");
+          continue;
+        }
+        throw new IllegalStateException("frozen mismatch for " + spec.id
+            + ": actual=" + res.sha256 + " frozen=" + row[1]);
       }
       digests.put(spec.id, res.sha256);
       System.out.println("  [VERIFIED " + runs + "/" + runs + "] " + spec.id
           + " sha256=" + res.sha256 + " (" + res.elapsedMs + "ms)");
     }
-    if (!fast && only == null) {
+    if (!diffs.isEmpty()) {
+      throw new IllegalStateException("protocol29 jdk" + Protocol29Digest.twinMajor() + ": "
+          + diffs.size() + " scenario(s) differed from JDK 21 frozen evidence: " + diffs);
+    }
+    if (!fast && !custom && only == null) {
       Protocol29Digest.writeReceipt(root, "1.2.5/vanilla/protocol", "verify",
           specs.size() + "/" + specs.size() + " scenarios, 2/2 official MATCH", digests);
     }
