@@ -10,27 +10,29 @@ import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 
 /**
- * Entry point: {@code java tools/contracts/Contracts.java check|drift}. It compiles the other sources of this
- * directory and runs them; {@code check} is the gate step (drift check and its self-test).
+ * Entry point: {@code java tools/contracts/Contracts.java check|generate}. It compiles the other sources of this
+ * directory and runs them; {@code check} is the gate step (drift check, self-test, generator compiled for Java 8).
  */
 public final class Contracts {
     private Contracts() {}
 
     public static void main(String[] arguments) throws Exception {
-        if (arguments.length == 0 || !List.of("check", "drift").contains(arguments[0])) {
-            System.err.println("usage: java tools/contracts/Contracts.java check|drift [FORMAT...]");
+        if (arguments.length == 0 || !List.of("check", "drift", "generate").contains(arguments[0])) {
+            System.err.println("usage: java tools/contracts/Contracts.java check|generate|drift [FORMAT...]");
             System.exit(2);
         }
         Path root = Path.of("").toAbsolutePath().normalize();
         Path classes = compile(root);
         try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()},
                 Contracts.class.getClassLoader())) {
+            if (arguments[0].equals("generate")) { run(loader, "ContractGenerate", new String[0]); return; }
             if (arguments[0].equals("drift")) {
                 run(loader, "ContractsCheck", java.util.Arrays.copyOfRange(arguments, 1, arguments.length));
                 return;
             }
             run(loader, "ContractsCheck", new String[0]);
             run(loader, "ContractsSelfTest", new String[0]);
+            run(loader, "ContractGenerate", new String[] {"--verify"});
         } catch (InvocationTargetException error) {
             Throwable cause = error.getCause();
             System.err.println("contracts failed: " + cause.getMessage());
