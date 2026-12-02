@@ -53,6 +53,8 @@ final class WireFurnaceHandoff {
     for (String leg : new String[] {"middle", "final"}) {
       if (Files.mismatch(run.resolve("control-" + leg + "/state"), run.resolve("candidate-" + leg + "/state")) != -1)
         throw new IllegalStateException("furnace " + leg + " state differs: " + run);
+      if (stepped) WireFurnacePackets.compare(run.resolve("control-" + leg + "/wire.trace"),
+          run.resolve("candidate-" + leg + "/wire.trace"));
     }
     if (stepped) {
       for (String checkpoint : new String[] {"load", "middle", "final"}) {
