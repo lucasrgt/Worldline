@@ -107,6 +107,7 @@ public final class WireOracle {
     Path classes = out.resolve("classes");
     List<Path> proxySrc = new ArrayList<>(sources(wireDir.resolve("proxy")));
     proxySrc.add(root.resolve("tools/harness/HexDigest.java"));
+    proxySrc.add(root.resolve("tools/harness/SensitivityRun.java"));
     proxySrc.add(root.resolve("tools/harness/BoundedSleep.java"));
     proxySrc.add(root.resolve("tools/harness/JvmThroughput.java"));
     proxySrc.add(root.resolve("tools/harness/VerifyMode.java"));
