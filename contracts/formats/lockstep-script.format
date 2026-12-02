@@ -1,0 +1,377 @@
+# Server lockstep input script: header lines KEY VALUE, then inputs @ TICK OP ARGS.
+# World input x/z are offsets from the spawn of their dimension; y is absolute or ~K
+# (World.getHeightValue + K). Client input offsets are relative to the client's feet cell.
+format lockstep-script
+status stable
+versions 1 2 3 4
+kind lines
+header lockstep-script {version}
+comments
+doc docs/reference/server-simulation.md#script-format-lockstep-script-1
+evidence tools/harness/lockstep/evidence/*.script
+evidence evidence/**/server-simulation/*.script
+evidence tools/harness/lockstep/mod-scripts/**/*.script
+
+writer tools/harness/lockstep/generator/LockstepGenerator.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
+writer tools/harness/lockstep/generator/GeneratedModInputs.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
+writer tools/harness/lockstep/generator/GeneratedMods125.java append\("(@)\x20"\)
+writer tools/harness/ServerLockstepScripts.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
+writer modules/testapi/src/main/java/worldline/testapi/ScenarioCompiler.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))(?=(?s:.*?)CompiledScenario\x20compileClientSimulation\()
+
+reader tools/harness/lockstep/common/LockstepScript.java full (?:startsWith\("|header,\x20"|header\.get\("|getOrDefault\(")(@|[a-z][a-z0-9-]*)(?=[\x20"])
+reader tools/harness/lockstep/generator/LockstepRetime.java subset (?:compile\("|line\.equals\("|line\.matches\("|line\x20=\x20")(@|[a-z][a-z0-9-]*)\x20
+reader tools/harness/lockstep/generator/GeneratedMods125.java subset (?:line|h)\.startsWith\("(@|[a-z][a-z0-9-]*)\x20"\)
+reader tools/harness/ServerLockstepSpawn.java subset (?<!filter\(line\x20->\x20)line\.startsWith\("(@|[a-z][a-z0-9-]*)\x20"\)
+reader tools/harness/ServerLockstepVariants.java subset contains\("([a-z][a-z0-9-]*)\x20"\x20\+
+
+# ---- value types
+type preload1 /[0-9]|[1-9][0-9]|1[0-8][0-9]|19[0-6]/
+type positive /[1-9][0-9]*/
+type decimal /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?[fFdD]?/
+type ycoord /-?[0-9]+|~-?[0-9]+/
+type descriptor /[a-z0-9.+-]+/
+type blockref /-?[0-9]+|[a-z0-9.+-]+:[^ ]+/
+type itemref /-?[0-9]+|[a-z0-9.+-]+:[^ ]+/
+type cell /-?[0-9]+/
+enum anchor2 none client
+enum leveltype default flat default_1_1
+enum gamemode 0 1
+enum difficulty 0 1 2 3
+enum fluid water lava
+enum dim2 0 -1
+enum dim4 0 -1 1
+enum overworld 0
+enum badflag bad
+enum simpleop logout drop use-air close respawn swing wake
+enum digop dig-start dig-finish
+enum targetop attack interact
+
+# ---- header (any order; each key once except loader and mod)
+line seed once
+  value long
+line rand-seed once
+  value long
+line dist-seed once
+  value long
+line math-seed once
+  value long
+line entity-seed once
+  value long
+line container-seed once
+  value long
+line mobs once
+  on bool01
+line preload v1 once
+  blocks preload1
+line preload v2-4 once
+  '196'
+line anchor v1 once
+  'none'
+line anchor v1 once
+  dx decimal
+  y decimal
+  dz decimal
+line anchor v2-4 once
+  mode anchor2
+line ticks once
+  ticks uint
+line digest-every once
+  every positive
+line nether-rand-seed v2-4 once
+  value long
+line nether-dist-seed v2-4 once
+  value long
+line nether v2-4 once
+  on bool01
+line pvp v2-4 once
+  on bool01
+line time v2-4 once
+  time long
+line rain v2-4 once
+  time long
+  raining long
+line thunder v2-4 once
+  time long
+  thundering long
+# copied from the spawn line of a probe trace by ServerLockstepSpawn
+line spawn v2-4 once noscan
+  x long
+  y long
+  z long
+line end-rand-seed v4 once
+  value long
+line end-dist-seed v4 once
+  value long
+line end v4 once
+  on bool01
+line structures v4 once
+  on bool01
+line level-type v4 once
+  type leveltype
+line gamemode v4 once
+  mode gamemode
+line difficulty v4 once
+  level difficulty
+line loader v3-4
+  id descriptor
+  sha sha256
+line mod v3-4
+  id descriptor
+  sha sha256
+line mod-config v3-4 once
+  sha sha256
+line mod-seed v3-4 once
+  seed long
+
+# ---- world inputs (v1+); a trailing dim= selects the nether (v2+) or the End (v4)
+line @ set
+  tick positive
+  'set'
+  dx cell
+  y ycoord
+  dz cell
+  id int v1-2
+  id blockref v3-4
+  meta int
+  dim= dim2 ? v2-3
+  dim= dim4 ? v4
+line @ fluid
+  tick positive
+  'fluid'
+  dx cell
+  y ycoord
+  dz cell
+  fluid fluid
+  dim= dim2 ? v2-3
+  dim= dim4 ? v4
+line @ use
+  tick positive
+  'use'
+  dx cell
+  y ycoord
+  dz cell
+  side int
+  item int v1-2
+  item itemref v3-4
+  count int
+  damage int
+  dim= overworld ? v2-4
+line @ ignite
+  tick positive
+  'ignite'
+  dx cell
+  y ycoord
+  dz cell
+  side int
+  dim= overworld ? v2-4
+line @ break
+  tick positive
+  'break'
+  dx cell
+  y ycoord
+  dz cell
+  dim= overworld ? v2-4
+line @ spawn
+  tick positive
+  'spawn'
+  dx cell
+  y ycoord
+  dz cell
+  name token
+  yaw decimal
+  dim= dim2 ? v2-3
+  dim= dim4 ? v4
+line @ item
+  tick positive
+  'item'
+  dx cell
+  y ycoord
+  dz cell
+  id int v1-2
+  id itemref v3-4
+  count int
+  damage int
+  dim= dim2 ? v2-3
+  dim= dim4 ? v4
+
+# ---- client inputs (v2+): @ TICK OP P ARGS
+line @ login v2-4
+  tick positive
+  'login'
+  client uint
+  name token
+  op bool01
+line @ simple v2-4
+  tick positive
+  op simpleop
+  client uint
+line @ move v2-4
+  tick positive
+  'move'
+  client uint
+  dx decimal
+  dy decimal
+  dz decimal
+  ground bool01
+line @ look v2-4
+  tick positive
+  'look'
+  client uint
+  yaw decimal
+  pitch decimal
+  ground bool01
+line @ movelook v2-4
+  tick positive
+  'movelook'
+  client uint
+  dx decimal
+  dy decimal
+  dz decimal
+  yaw decimal
+  pitch decimal
+  ground bool01
+line @ flying v2-4
+  tick positive
+  'flying'
+  client uint
+  ground bool01
+line @ steer v2-4
+  tick positive
+  'steer'
+  client uint
+  strafe decimal
+  forward decimal
+  yaw decimal
+  pitch decimal
+line @ slot v2-4
+  tick positive
+  'slot'
+  client uint
+  slot int
+line @ dig v2-4
+  tick positive
+  op digop
+  client uint
+  dx int
+  dy int
+  dz int
+  face int
+line @ dig-status v2-4
+  tick positive
+  'dig-status'
+  client uint
+  status int
+  dx int
+  dy int
+  dz int
+  face int
+line @ place v2-4
+  tick positive
+  'place'
+  client uint
+  dx int
+  dy int
+  dz int
+  face int
+line @ target v2-4
+  tick positive
+  op targetop
+  client uint
+  type token
+# a sixth argument before bad shifts it out of the slot the parser reads (ignored)
+line @ click v2-4
+  tick positive
+  'click'
+  client uint
+  slot int
+  button int
+  shift bool01
+  stray int ?
+  bad badflag ?
+line @ sneak v2-4
+  tick positive
+  'sneak'
+  client uint
+  on bool01
+line @ chat v2-4
+  tick positive
+  'chat'
+  client uint
+  message text ...
+line @ sign v2-4
+  tick positive
+  'sign'
+  client uint
+  dx int
+  dy int
+  dz int
+  line1 token ?
+  line2 token ?
+  line3 token ?
+  line4 token ?
+line @ pset v2-4
+  tick positive
+  'pset'
+  client uint
+  dx int
+  dy int
+  dz int
+  id int v2
+  id blockref v3-4
+  meta int
+line @ pitem v2-4
+  tick positive
+  'pitem'
+  client uint
+  dx int
+  dy int
+  dz int
+  id int v2
+  id itemref v3-4
+  count int
+  damage int
+line @ pspawn v2-4
+  tick positive
+  'pspawn'
+  client uint
+  dx int
+  dy int
+  dz int
+  name token
+  yaw decimal
+line @ enchant v4
+  tick positive
+  'enchant'
+  client uint
+  button int
+line @ stop-use v4
+  tick positive
+  'stop-use'
+  client uint
+line @ sprint v4
+  tick positive
+  'sprint'
+  client uint
+  on bool01
+line @ creative-slot v4
+  tick positive
+  'creative-slot'
+  client uint
+  slot int
+  id itemref
+  count int
+  damage int
+line @ creative-clear v4
+  tick positive
+  'creative-slot'
+  client uint
+  slot int
+  '-1'
+line @ abilities v4
+  tick positive
+  'abilities'
+  client uint
+  invulnerable bool01
+  flying bool01
+  allow-flying bool01
+  creative bool01

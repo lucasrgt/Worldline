@@ -1,0 +1,542 @@
+# Server lockstep trace: one line per observation of the dedicated-server twin, tick by tick.
+# Doubles and floats are raw IEEE-754 bits in lowercase hex without leading zeros
+# (Long.toHexString / Integer.toHexString), Random states the 48-bit java.util.Random seed in hex.
+format lockstep-trace
+status stable
+versions 1 2 3 4
+kind lines
+header lockstep-trace {version}
+doc docs/reference/server-simulation.md#trace-format-lockstep-trace-1
+evidence tools/harness/lockstep/evidence/*.trace
+
+writer tools/harness/lockstep/common/LockstepTrace.java (?<![a-zA-Z.])line\("([a-z][a-z0-9+-]*)\x20"
+writer tools/harness/lockstep/common/LockstepDriver.java trace\.line\("([a-z][a-z0-9+-]*)\x20
+writer tools/harness/lockstep/common/LockstepObserver.java (?:trace\.line\(\s*|events\.add\()"([a-z][a-z0-9+-]*)\x20"
+writer tools/harness/lockstep/common/LockstepAnvil.java (?:trace\.line\(\s*|events\.add\()"([a-z][a-z0-9+-]*)\x20"
+writer tools/harness/lockstep/common/LockstepTiles.java lines\.put\(cell,\x20"([a-z][a-z0-9+-]*)\x20"
+writer tools/harness/lockstep/common/LockstepRegistry.java trace\.line\("([a-z][a-z0-9+-]*)\x20"
+writer tools/harness/lockstep/common/LockstepModPackets.java lines\.add\("([a-z][a-z0-9+-]*)\x20"
+writer tools/harness/lockstep/common/LockstepPlayerLine.java new\x20StringBuilder\("([a-z][a-z0-9+-]*)\x20"\)
+writer tools/harness/lockstep/common/LockstepWorldInputs.java return\x20"([a-z][a-z0-9+-]*)\x20"\x20\+
+writer tools/harness/lockstep/common/LockstepPlayerInputs.java (?:new\x20StringBuilder\(|return\x20)"([a-z][a-z0-9+-]*)\x20"
+
+reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset probe\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader modules/testkit/src/main/java/worldline/testkit/ObservationEvaluator.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader tools/harness/ServerLockstepBaseline.java subset startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader tools/harness/ServerLockstepVariants.java subset startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader tools/harness/ServerLockstepScripts.java subset line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
+reader tools/harness/ServerLockstepSpawn.java subset \.filter\(line\x20->\x20line\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)\)
+reader tools/harness/crosscheck/CrossCheckSpawn.java subset line\.startsWith\("(?!file\x20|chunk\x20)([a-z][a-z0-9+-]*)\x20"\)
+reader tools/harness/crosscheck/CrossCheckTraceOverlay.java subset line\.startsWith\("(?!seed\x20)([a-z][a-z0-9+-]*)\x20
+
+# ---- value types
+type dbits /[0-9a-f]{1,16}/
+type fbits /[0-9a-f]{1,8}/
+type rand48 /[0-9a-f]{1,12}/
+type descriptor /[a-z0-9.+-]+/
+type weather /-?[0-9]+:[01]/
+type pending /[0-9]+\x2F[0-9a-f]{16}/
+type longs /null|\[-?[0-9]+(?:, -?[0-9]+)*\]/
+type pos3 /[0-9a-f]{1,16},[0-9a-f]{1,16},[0-9a-f]{1,16}/
+type rot2 /[0-9a-f]{1,8},[0-9a-f]{1,8}/
+type stack3 /-|-?[0-9]+:-?[0-9]+:-?[0-9]+/
+type stack4 /-|-?[0-9]+:-?[0-9]+:-?[0-9]+(?:#[0-9a-f]{16})?/
+type hot3 /(?:-|-?[0-9]+:-?[0-9]+:-?[0-9]+)(?:,(?:-|-?[0-9]+:-?[0-9]+:-?[0-9]+)){8}/
+type hot4 /(?:-|-?[0-9]+:-?[0-9]+:-?[0-9]+(?:#[0-9a-f]{16})?)(?:,(?:-|-?[0-9]+:-?[0-9]+:-?[0-9]+(?:#[0-9a-f]{16})?)){8}/
+type window /-?[0-9]+:[0-9a-f]{16}/
+type packets /[0-9]+:[0-9a-f]{16}/
+type kick /[^ ]*/
+type food /-?[0-9]+:[0-9a-f]{1,8}:[0-9a-f]{1,8}:-?[0-9]+/
+type xp /-?[0-9]+:-?[0-9]+:[0-9a-f]{1,8}/
+type effects /-|[0-9]+:-?[0-9]+:-?[0-9]+(?:,[0-9]+:-?[0-9]+:-?[0-9]+)*/
+type extra12 /-|item=-?[0-9]+:-?[0-9]+:-?[0-9]+,age=-?[0-9]+,pickup=-?[0-9]+|block=-?[0-9]+,fall=-?[0-9]+|fuse=-?[0-9]+|hp=-?[0-9]+/
+type extra3 /-|nbt=[0-9a-f]{16}|(?:item=-?[0-9]+:-?[0-9]+:-?[0-9]+,age=-?[0-9]+,pickup=-?[0-9]+|block=-?[0-9]+,fall=-?[0-9]+|fuse=-?[0-9]+|hp=-?[0-9]+)(?:,nbt=[0-9a-f]{16})?/
+type extra4 /-|nbt=[0-9a-f]{16}|(?:item=-?[0-9]+:-?[0-9]+:-?[0-9]+(?:#[0-9a-f]{16})?,age=-?[0-9]+,pickup=-?[0-9]+|xp=-?[0-9]+,age=-?[0-9]+|potion=-?[0-9]+|block=-?[0-9]+,fall=-?[0-9]+|fuse=-?[0-9]+|hp=-?[0-9]+(?:,fx=[0-9]+:-?[0-9]+:-?[0-9]+(?:,[0-9]+:-?[0-9]+:-?[0-9]+)*)?)(?:,nbt=[0-9a-f]{16})?/
+type rawid /-|-?[0-9]+/
+type nsid /[a-z0-9.+-]+:[^ ]+/
+type packetid /[0-9a-f]{1,2}/
+type channel /-|custom:[^ ]*|[a-z]+:-?[0-9]+(?:\x2F-?[0-9]+)?|[a-z]+:-?[0-9]+\x2F[a-z0-9_.-]+:[a-z0-9_.\x2F-]+/
+type clickwindow /w-?[0-9]+/
+type yaw /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?[fFdD]?/
+enum state handshake login play closed
+enum kind block item entity tile
+enum nether -1
+enum otherdim -1 1
+enum fluidid 8 10
+enum badflag bad
+enum leveltype default flat default_1_1
+enum simpleop logout look flying steer drop use-air close respawn wake swing abilities stop-use
+enum moveop move movelook
+enum digop dig-start dig-finish dig-status
+enum targetop attack interact
+enum playerop logout move look movelook flying steer slot dig-start dig-finish dig-status drop place use-air attack interact click close respawn chat sneak wake swing sign pset pitem pspawn enchant stop-use sprint creative-slot abilities
+enum flagop sneak sprint
+enum difficulty 0 1 2 3
+
+# ---- preamble
+line script once
+  sha sha256
+line seeds once
+  world= long
+  rand= long
+  dist= long
+  math= long
+  entity= long
+  container= long
+line seeds2 v2-4 once
+  nether-rand= long
+  nether-dist= long
+  end-rand= long v4
+  end-dist= long v4
+line config once
+  mobs= bool01
+  preload= uint
+  ticks= uint
+  digest-every= uint
+line config2 v2-3 once
+  nether= bool01
+  pvp= bool01
+  time= longs
+  rain= longs
+  thunder= longs
+line config2 v4 once
+  nether= bool01
+  end= bool01
+  pvp= bool01
+  level-type= leveltype
+  structures= bool01
+  gamemode= bool01
+  difficulty= difficulty
+  time= longs
+  rain= longs
+  thunder= longs
+line loader v3-4
+  id descriptor
+  sha sha256
+line mod v3-4
+  id descriptor
+  sha sha256
+line mod-config v3-4 once
+  sha sha256
+line mod-seed v3-4 once
+  seed long
+line spawn once
+  x int
+  y int
+  z int
+line spawn-1 v2-4 once
+  x int
+  y int
+  z int
+line spawn1 v4 once
+  x int
+  y int
+  z int
+line anchor v1 once
+  id int
+  x dbits
+  y dbits
+  z dbits
+line r v3-4
+  kind kind
+  raw rawid
+  id nsid
+  class token
+
+# ---- per-world summaries (setup, overworld tick, nether/End section)
+line setup once
+  time= long
+  rng= rand48
+  math= rand48
+  dist= int
+  cave= int
+  rain= weather
+  thunder= weather
+  pending= pending
+  chunks= uint
+  entities= uint
+  next-id= int
+line t
+  tick uint
+  time= long
+  rng= rand48
+  math= rand48
+  dist= int
+  cave= int
+  rain= weather
+  thunder= weather
+  pending= pending
+  chunks= uint
+  entities= uint
+  next-id= int
+line w v2-3
+  dim nether
+  time= long
+  rng= rand48
+  math= rand48
+  dist= int
+  cave= int
+  rain= weather
+  thunder= weather
+  pending= pending
+  chunks= uint
+  entities= uint
+  next-id= int
+line w v4
+  dim otherdim
+  time= long
+  rng= rand48
+  math= rand48
+  dist= int
+  cave= int
+  rain= weather
+  thunder= weather
+  pending= pending
+  chunks= uint
+  entities= uint
+  next-id= int
+
+# ---- input echoes (resolved absolute coordinates, then the result)
+line i set
+  'set'
+  x int
+  y int
+  z int
+  id int
+  meta int
+  dim= nether ? v2-3
+  dim= otherdim ? v4
+  ok bool01
+line i fluid
+  'fluid'
+  x int
+  y int
+  z int
+  id fluidid
+  dim= nether ? v2-3
+  dim= otherdim ? v4
+  ok bool01
+line i use
+  'use'
+  x int
+  y int
+  z int
+  side int
+  item int
+  count int
+  damage int
+  ok bool01
+line i ignite
+  'ignite'
+  x int
+  y int
+  z int
+  side int
+  ok bool01
+line i break
+  'break'
+  x int
+  y int
+  z int
+  ok bool01
+line i spawn
+  'spawn'
+  x int
+  y int
+  z int
+  name token
+  yaw yaw
+  dim= nether ? v2-3
+  dim= otherdim ? v4
+  ok bool01
+line i item
+  'item'
+  x int
+  y int
+  z int
+  id int
+  count int
+  damage int
+  dim= nether ? v2-3
+  dim= otherdim ? v4
+  ok bool01
+line i login v2-4
+  'login'
+  client uint
+  name token
+  op bool01
+  '1'
+line i offline v2-4
+  op playerop
+  client uint
+  '0'
+line i simple v2-4
+  op simpleop
+  client uint
+  '1'
+line i move v2-4
+  op moveop
+  client uint
+  x dbits
+  y dbits
+  z dbits
+  '1'
+line i slot v2-4
+  'slot'
+  client uint
+  slot int
+  '1'
+line i flag v2-4
+  op flagop
+  client uint
+  on bool01
+  '1'
+line i dig v2-4
+  op digop
+  client uint
+  status int
+  x int
+  y int
+  z int
+  face int
+  '1'
+line i place v2-4
+  'place'
+  client uint
+  x int
+  y int
+  z int
+  face int
+  '1'
+line i target v2-4
+  op targetop
+  client uint
+  type token
+  target int
+  ok bool01
+line i click v2-4
+  'click'
+  client uint
+  window clickwindow
+  slot int
+  button int
+  shift bool01
+  bad badflag ?
+  '1'
+line i chat v2-4
+  'chat'
+  client uint
+  message text ...
+  '1'
+line i sign v2-4
+  'sign'
+  client uint
+  x int
+  y int
+  z int
+  '1'
+line i pset v2-4
+  'pset'
+  client uint
+  x int
+  y int
+  z int
+  id int
+  meta int
+  ok bool01
+line i pitem v2-4
+  'pitem'
+  client uint
+  x int
+  y int
+  z int
+  id int
+  count int
+  damage int
+  ok bool01
+line i pspawn v2-4
+  'pspawn'
+  client uint
+  x int
+  y int
+  z int
+  name token
+  yaw yaw
+  ok bool01
+line i enchant v4
+  'enchant'
+  client uint
+  window clickwindow
+  slot int
+  '1'
+line i creative-slot v4
+  'creative-slot'
+  client uint
+  slot int
+  id int
+  '1'
+
+# ---- observations of one world
+line c+
+  cx int
+  cz int
+line c-
+  cx int
+  cz int
+line b
+  x int
+  y int
+  z int
+  id uint
+  meta uint
+line h
+  cx int
+  cz int
+  hash hex16
+line e v1-2
+  id int
+  name token
+  x dbits
+  y dbits
+  z dbits
+  mx dbits
+  my dbits
+  mz dbits
+  yaw fbits
+  pitch fbits
+  ground bool01
+  dead bool01
+  fall fbits
+  fire int
+  extra extra12
+  rng= rand48
+line e v3
+  id int
+  name token
+  x dbits
+  y dbits
+  z dbits
+  mx dbits
+  my dbits
+  mz dbits
+  yaw fbits
+  pitch fbits
+  ground bool01
+  dead bool01
+  fall fbits
+  fire int
+  extra extra3
+  rng= rand48
+line e v4
+  id int
+  name token
+  x dbits
+  y dbits
+  z dbits
+  mx dbits
+  my dbits
+  mz dbits
+  yaw fbits
+  pitch fbits
+  ground bool01
+  dead bool01
+  fall fbits
+  fire int
+  extra extra4
+  rng= rand48
+line te v3-4
+  x int
+  y int
+  z int
+  name token
+  hash hex16
+line te- v3-4
+  x int
+  y int
+  z int
+line d
+  tick uint
+  blocks= sha256
+  meta= sha256
+  light= sha256
+  biomes= sha256 v4
+
+# ---- clients (one p line per client per tick, then its k lines)
+line p offline v2-4
+  client uint
+  name token
+  state state
+  cdim= int
+  cwin= int
+  chp= int
+  cfood= int v4
+  '-'
+  pk= packets
+  kick= kick ?
+line p online v2-3
+  client uint
+  name token
+  state state
+  cdim= int
+  cwin= int
+  chp= int
+  eid= int
+  dim= int
+  pos= pos3
+  rot= rot2
+  hp= int
+  dead= bool01
+  ground= bool01
+  sleep= bool01
+  air= int
+  fire= int
+  slot= int
+  hot= hot3
+  inv= hex16
+  win= window
+  cursor= stack3
+  moved= bool01
+  closed= bool01
+  pk= packets
+  kick= kick ?
+line p online v4
+  client uint
+  name token
+  state state
+  cdim= int
+  cwin= int
+  chp= int
+  cfood= int
+  eid= int
+  dim= int
+  pos= pos3
+  rot= rot2
+  hp= int
+  dead= bool01
+  ground= bool01
+  sleep= bool01
+  air= int
+  fire= int
+  slot= int
+  hot= hot4
+  inv= hex16
+  win= window
+  cursor= stack4
+  food= food
+  xp= xp
+  fx= effects
+  gm= int
+  sprint= bool01
+  moved= bool01
+  closed= bool01
+  pk= packets
+  kick= kick ?
+line k v3-4
+  client uint
+  id packetid
+  channel channel
+  bytes uint
+  hash hex16
+
+line end last
+  lines uint
