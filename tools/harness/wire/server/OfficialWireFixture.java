@@ -81,7 +81,7 @@ public final class OfficialWireFixture {
     kq.a();
   }
 
-  private static void preload(dp world, int minChunk, int maxChunk) {
+  static void preload(dp world, int minChunk, int maxChunk) {
     for (int cx = minChunk; cx <= maxChunk; cx++) {
       for (int cz = minChunk; cz <= maxChunk; cz++) {
         world.C.c(cx, cz);
@@ -90,12 +90,12 @@ public final class OfficialWireFixture {
     }
   }
 
-  private static void drainLighting(dp world) {
+  static void drainLighting(dp world) {
     while (world.f()) {
     }
   }
 
-  private static void stabilizeChunks(dp world, int minChunk, int maxChunk, int solidId) {
+  static void stabilizeChunks(dp world, int minChunk, int maxChunk, int solidId) {
     // Neutralize fluids, falling sand/gravel, fire, snow/ice, grass spread, and flora inside
     // visible view-distance chunks so background random ticks do not inject noise into the trace.
     for (int cx = minChunk; cx <= maxChunk; cx++) {
@@ -175,7 +175,7 @@ public final class OfficialWireFixture {
     }
   }
 
-  private static void buildMobCapVault(dp w) {
+  static void buildMobCapVault(dp w) {
     // Sealed vaults in chunk (4,4) (outside view-distance=3 & tracking range, inside 128m)
     // saturating passive animal (cap 15) and water mob (cap 5) limits so zero wild mobs spawn.
     for (int x = 64; x <= 68; x++) {
@@ -269,8 +269,8 @@ public final class OfficialWireFixture {
     server.f.c(player);
   }
 
-  private static final class NoopNetHandler extends ha {
-    private NoopNetHandler() {
+  static final class NoopNetHandler extends ha {
+    NoopNetHandler() {
       super(null, null, null);
     }
 

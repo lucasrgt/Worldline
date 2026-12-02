@@ -9,10 +9,14 @@ jdk=temurin-21.0.13+9
 # Every wire JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees and equal hashes in a tree bin are ordered by identity hash, as in the 1.2.5 server lockstep.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=f8361fb7612b200f5d5d554e0dfc9d0d9b008ba83a08bd43788c1657b6940722
-inputs=Protocol 29 single-client 19-stage and 2-client multi-client 5-stage sessions
+evidence.sha256=8d7ae272ede5f22cc42b558b306ef83b8bc2e4a0eeaf83e505269b358aff86c6
+inputs=Protocol 29 base (19-stage single, 5-stage multi) and rare (8-stage single, 5-stage multi) sessions
 twins=official
 divergence=0
+coverage.packet-dirs=78/85
+coverage.floor.packet-dirs=91
+coverage.reachable-packet-dirs=78/78
+coverage.floor.reachable-packet-dirs=100
 # JVM hooks of WireRewriter and OfficialWire125ServerMain (wire.compat), each with why it only
 # removes JVM nondeterminism; the server ones match the 1.2.5 LockstepAgent policy lines.
 hazard.1=abl comparable a b
@@ -29,4 +33,4 @@ hazard.6=java/util/Random#<init>()V seeded
 hazard.6.reason=every game new Random() site gets a fixed seed by owner class (server ge, tv, f, uf, zz, gd, id, bm, sb, ke, vo, mm; client xd, nn, adl, gm) and Math.random() is seeded; the unseeded constructor reads the clock
 hazard.7=NetworkManager writer schedule (WireWriterModel)
 hazard.7.reason=the k (socket stream) and r (writeThread) fields of every NetworkManager are replaced before its first packet: the game's own sendPacket and Packet.writePacket send into a JDK BufferedOutputStream of the game's size, on the ticking thread, at the wakes and tick ends where the real NetworkWriterThread runs them; the real thread is parked at its first flush and the warm-up counter set to 49 for the one loop it ran; free-running sessions (record --free, compare) bound the schedule
-qualified.commit=c0879892d
+qualified.commit=62d2bd32d

@@ -39,6 +39,22 @@ public final class WireTickServer {
     this.afterTick = afterTick;
   }
 
+  public static long[] parseSeeds(String text) {
+    if (text == null) {
+      return new long[] {17320110707L, 17320110701L, 17320110702L, 17320110703L, 17320110704L,
+          17320110705L};
+    }
+    String[] part = text.split(",");
+    if (part.length != 6) {
+      throw new IllegalArgumentException("wire.seeds needs six values: " + text);
+    }
+    long[] values = new long[6];
+    for (int i = 0; i < 6; i++) {
+      values[i] = Long.parseLong(part[i].trim());
+    }
+    return values;
+  }
+
   public static void run(String statInitClass, String initMethodName, String tickMethodName,
       String stopMethodName, int stepPort) throws Exception {
     run(statInitClass, initMethodName, tickMethodName, stopMethodName, stepPort, null, null);

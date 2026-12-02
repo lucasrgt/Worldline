@@ -23,10 +23,14 @@ type peer-pos /\(-?[0-9]+\.[0-9]{2},-?[0-9]+\.[0-9]{2},-?[0-9]+\.[0-9]{2}\)/
 type inv /\[(?:[0-9]+=[0-9]+:-?[0-9]+:-?[0-9]+(?:,[0-9]+=[0-9]+:-?[0-9]+:-?[0-9]+)*)?\]/
 
 writer tools/harness/wire/client/OfficialClientSession.java record\("(stage\.[0-9a-z_]+)"
+writer tools/harness/wire/client/OfficialClientRareSession.java record\("(stage\.[0-9a-z_]+)"
 writer tools/harness/wire/client125/OfficialClient125Session.java record\("(stage\.[0-9a-z_]+)"
+writer tools/harness/wire/client125/OfficialClient125RareSession.java record\("(stage\.[0-9a-z_]+)"
+writer tools/harness/wire/client125/OfficialClient125RareStages.java record\("(stage\.[0-9a-z_]+)"
 writer tools/harness/wire/client/OfficialClientMultiSession.java "(stage\.[0-9a-z_]+)"\.equals
 writer tools/harness/wire/client125/OfficialClient125MultiSession.java "(stage\.[0-9a-z_]+)"\.equals
 writer tools/harness/wire/launcher/WireMultiHost.java (?:summary\(|add\()"(stage\.[0-9a-z_]+)
+writer tools/harness/wire/launcher/WireMultiRareHost.java (?:rareSummary|add)\("(stage\.[0-9a-z_]+)
 writer tools/harness/wire/client/OfficialWireClientMain.java add\("(stage\.error)[ ]
 writer tools/harness/wire/client125/OfficialWire125ClientMain.java add\("(stage\.error)[ ]
 writer tools/harness/wire/proxy/WireMultiRunner.java "(\[C[12]\])\\n
@@ -158,6 +162,67 @@ line stage.05_logout c1
   'headless=true'
 line stage.05_logout c2
   'clean=true'
+  'headless=true'
+
+# ---- rare single client, both games ------------------------------------------------------------
+line stage.r00_server_ping 125 once
+  reply= text ...
+line stage.r01_login once
+  pos= pos
+  chunks49= uint
+line stage.r02_weather once
+  raining= bool
+  lightning= bool
+line stage.r03_sleep_clear once
+  raining= bool
+  time= int
+line stage.r04_sign_note_furnace_map b173 once
+  blockSign= int
+line stage.r04_sign_creative_abilities 125 once
+  creative= bool
+  blockSign= int
+line stage.r05_painting_sheep_drop b173 once
+  sandY70= int
+line stage.r05_painting_sheep_crit 125 once
+  sandY70= int
+line stage.r06_vehicles_tnt b173 once
+  tntBlock= int
+line stage.r06_vehicles_end_respawn 125 once
+  dim= int
+  health= int
+line stage.r07_logout 125 once
+  'clean=true'
+  'headless=true'
+line stage.r07_broken_bed_respawn b173 once
+  dim= int
+  health= int
+line stage.r08_logout b173 once
+  'clean=true'
+  'headless=true'
+
+# ---- rare multi client (once per section) --------------------------------------------------------
+line stage.r01_join
+  pos= pos
+  peerPos= peer-pos
+  wid= int
+line stage.r02_transaction
+  pos= pos
+  peerPos= peer-pos
+  wid= int
+line stage.r03_forced_close
+  pos= pos
+  peerPos= peer-pos
+  wid= int
+line stage.r04_armor_sneak_tp
+  pos= pos
+  peerPos= peer-pos
+  wid= int
+line stage.r05_kick c1
+  'peerKicked=true'
+  'clean=true'
+  'headless=true'
+line stage.r05_kick c2
+  'kicked=true'
   'headless=true'
 
 # a session that failed: the stages it passed, then the exception message

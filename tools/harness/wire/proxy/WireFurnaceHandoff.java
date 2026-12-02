@@ -11,7 +11,7 @@ final class WireFurnaceHandoff {
 
   static void run(Path out, Path classes, Path jar, String candidate, boolean stepped, TwinJava twin,
       Client client) throws Exception {
-    Path fixture = WireFixture.ensureFixtureWorld(out, classes, jar, "b1.7.3", false, true, twin);
+    Path fixture = WireFixture.ensureFixtureWorld(out, classes, jar, "b1.7.3", "base", true, twin);
     Path run = Files.createTempDirectory(out, "furnace-handoff-");
     Exception lifecycleFailure = null;
     if (stepped) {

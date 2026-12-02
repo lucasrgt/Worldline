@@ -11,6 +11,16 @@ final class WireDecoder29Entities {
 
   static WireDecoder.Decoded decode(int id, DataInputStream in) throws IOException {
     switch (id) {
+      case 0x17: {
+        int eid = in.readInt();
+        byte type = in.readByte();
+        int x = in.readInt(), y = in.readInt(), z = in.readInt(), thrower = in.readInt();
+        String th = (type != 73 && thrower > 0) ? "@E(" + thrower + ")" : Integer.toString(thrower);
+        String vel = thrower > 0
+            ? " vel=(" + in.readShort() + "," + in.readShort() + "," + in.readShort() + ")" : "";
+        return WireDecoder.Decoded.of("VehicleSpawn", "entity=@E(" + eid + ") type=" + type
+            + " pos=(" + x + "," + y + "," + z + ") thrower=" + th + vel);
+      }
       case 0x18: {
         int eid = in.readInt();
         int type = in.readUnsignedByte();

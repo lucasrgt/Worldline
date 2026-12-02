@@ -21,16 +21,16 @@ final class WireFixture {
     return new Path[] {preSrv, preCli};
   }
 
-  /** Generates the fixture world once per game and mode under {@code outDir}. */
+  /** Generates the fixture world once per game and session under {@code outDir}. */
   static Path ensureFixtureWorld(Path outDir, Path classesDir, Path serverJar, String game,
-      boolean multi, TwinJava twin) throws Exception {
-    return ensureFixtureWorld(outDir, classesDir, serverJar, game, multi, false, twin);
+      String session, TwinJava twin) throws Exception {
+    return ensureFixtureWorld(outDir, classesDir, serverJar, game, session, false, twin);
   }
 
   static Path ensureFixtureWorld(Path outDir, Path classesDir, Path serverJar, String game,
-      boolean multi, boolean furnace, TwinJava twin) throws Exception {
-    String base = furnace ? "fixture-furnace" : "b1.7.3".equals(game) && !multi ? "fixture"
-        : "fixture-" + game + (multi ? "-multi" : "");
+      String session, boolean furnace, TwinJava twin) throws Exception {
+    String base = furnace ? "fixture-furnace" : "b1.7.3".equals(game) && "base".equals(session) ? "fixture"
+        : "fixture-" + game + ("base".equals(session) ? "" : "-" + session);
     String name = twin.isCustom() ? base + "-jdk" + twin.major() : base;
     Path fixtureDir = outDir.resolve(name);
     Path world = fixtureDir.resolve("world");
@@ -40,14 +40,18 @@ final class WireFixture {
     WireEvidence.deleteTree(fixtureDir);
     Files.createDirectories(fixtureDir);
     boolean is125 = "1.2.5".equals(game);
+    boolean rare = WireSessions.isRare(session);
     String serverClasses = is125 ? "server125" : "server";
-    String fixtureMain = is125 ? "OfficialWire125Fixture" : "OfficialWireFixture";
-    String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator + serverJar;
+    String fixtureMain = rare
+        ? (is125 ? "OfficialWire125RareFixture" : "OfficialWireRareFixture")
+        : (is125 ? "OfficialWire125Fixture" : "OfficialWireFixture");
+    String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator
+        + classesDir.resolve("sync") + java.io.File.pathSeparator + serverJar;
     List<String> cmd = WireServerHandle.launchCmd(
-        twin, classesDir, cp, fixtureMain, is125, "1.2.5-server", List.of());
+        twin, classesDir, cp, fixtureMain, is125, "1.2.5-server", WireSessions.seedOptions(session, game));
     cmd.add(fixtureDir.toString());
     if (furnace) cmd.add("--furnace");
-    if (multi) {
+    if (WireSessions.isMulti(session)) {
       cmd.add("--multi");
     }
     ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(fixtureDir.toFile()).inheritIO();

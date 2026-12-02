@@ -38,34 +38,28 @@ final class WireServerHandle implements AutoCloseable {
   }
 
   static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
-      Path fixtureWorld, String game, boolean multi, boolean lockstep, TwinJava twin)
-      throws Exception {
-    return startOfficial(runDir, classesDir, serverJar, fixtureWorld, game, multi, lockstep, 60, twin);
-  }
-
-  static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
       Path fixtureWorld, String game, boolean multi, boolean lockstep, int startupSeconds, TwinJava twin)
       throws Exception {
-    return startOfficial(runDir, classesDir, serverJar, fixtureWorld, game, multi, lockstep,
-        startupSeconds, twin, null);
+    return startOfficial(runDir, classesDir, serverJar, fixtureWorld, game, WireSessions.of(multi),
+        lockstep, startupSeconds, twin, null);
   }
 
   /** A non-null arm runs the mapped server classes with the official JAR's resources instead. */
   static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
-      Path fixtureWorld, String game, boolean multi, boolean lockstep, int startupSeconds, TwinJava twin,
+      Path fixtureWorld, String game, String session, boolean lockstep, int startupSeconds, TwinJava twin,
       WireMappedArm arm) throws Exception {
     int port = findFreePort();
     int stepPort = lockstep ? findFreePort() : 0;
     WireServerHandle handle = new WireServerHandle(runDir, port, stepPort);
     handle.mappedArm = arm;
-    handle.prepareDir(fixtureWorld, game, multi);
+    handle.prepareDir(fixtureWorld, game, WireSessions.isMulti(session));
     boolean is125 = "1.2.5".equals(game);
     String serverClasses = is125 ? "server125" : "server";
     String mainClass = is125 ? "OfficialWire125ServerMain" : "OfficialWireServerMain";
     String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator
         + classesDir.resolve("sync") + java.io.File.pathSeparator
         + (arm == null ? serverJar : arm.mapped() + java.io.File.pathSeparator + arm.resources());
-    List<String> extra = new ArrayList<>();
+    List<String> extra = new ArrayList<>(WireSessions.seedOptions(session, game));
     if (arm != null) {
       if (is125 || !lockstep || !twin.isModular())
         throw new IllegalArgumentException("mapped wire needs Beta lockstep on the default JDK");

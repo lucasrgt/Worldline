@@ -1,0 +1,12 @@
+[C1]
+stage.r01_join pos=(7.500,70.000,8.500) peerPos=(11.50,70.00,8.50) wid=0
+stage.r02_transaction pos=(7.500,70.000,8.500) peerPos=(11.50,70.00,8.50) wid=0
+stage.r03_forced_close pos=(9.443,70.000,8.500) peerPos=(11.50,70.00,8.50) wid=0
+stage.r04_armor_sneak_tp pos=(9.443,70.000,8.500) peerPos=(9.44,70.00,8.50) wid=0
+stage.r05_kick peerKicked=true clean=true headless=true
+[C2]
+stage.r01_join pos=(11.500,70.000,8.500) peerPos=(7.50,70.00,8.50) wid=0
+stage.r02_transaction pos=(11.500,70.000,8.500) peerPos=(7.50,70.00,8.50) wid=1
+stage.r03_forced_close pos=(11.500,70.000,8.500) peerPos=(9.44,70.00,8.50) wid=0
+stage.r04_armor_sneak_tp pos=(9.443,70.000,8.500) peerPos=(9.44,70.00,8.50) wid=0
+stage.r05_kick kicked=true headless=true

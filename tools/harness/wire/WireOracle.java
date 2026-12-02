@@ -14,10 +14,10 @@ import java.util.stream.Stream;
  * Single-file JEP 330 entry point for the Worldline Wire-Transcript Oracle (JDK 21).
  *
  * <pre>
- * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi]
- * java tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi]
+ * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+ * java tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
  * java tools/harness/wire/WireOracle.java furnace-handoff [--server EXE]
- * java tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--free] [--out DIR]
+ * java tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
  * java tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --server &lt;exe&gt;
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --client &lt;cmd&gt;
@@ -41,7 +41,7 @@ public final class WireOracle {
         throw new IllegalArgumentException(
             "usage: java tools/harness/wire/WireOracle.java "
                 + "<verify|freeze|record|login-marker|selftest|compare|furnace-handoff|furnace-stepped>"
-                + " [--game b1.7.3|1.2.5] [--multi] [--free]"
+                + " [--game b1.7.3|1.2.5] [--multi|--session NAME|--all] [--free]"
                 + " [--server <exe>|--stepped-server <exe>] [--client <cmd>] [--out DIR]");
       }
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));
@@ -130,7 +130,7 @@ public final class WireOracle {
     List<Path> launcherSrc = new ArrayList<>();
     List<Path> multiHostSrc = new ArrayList<>();
     for (Path p : sources(wireDir.resolve("launcher"))) {
-      if ("WireMultiHost.java".equals(p.getFileName().toString())) {
+      if (p.getFileName().toString().startsWith("WireMulti")) {
         multiHostSrc.add(p);
       } else {
         launcherSrc.add(p);

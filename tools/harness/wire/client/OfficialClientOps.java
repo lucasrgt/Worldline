@@ -168,11 +168,15 @@ final class OfficialClientOps {
   }
 
   void walkToZMin(double targetZ, float yaw, int maxTicks) throws Exception {
+    walkUntil(yaw, maxTicks, () -> mc.h.aO <= targetZ);
+  }
+
+  void walkUntil(float yaw, int maxTicks, Condition done) throws Exception {
     mc.h.aS = yaw;
     mc.h.aT = 0.0F;
     int key = mc.z.m.b;
     Keyboard.worldlinePush(key, true, (char) 0);
-    for (int i = 0; i < maxTicks && mc.h.aO > targetZ; i++) {
+    for (int i = 0; i < maxTicks && !done.ok(); i++) {
       tick(1);
     }
     Keyboard.worldlinePush(key, false, (char) 0);

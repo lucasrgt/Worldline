@@ -24,6 +24,7 @@ public final class WireRecorder implements AutoCloseable {
   private final int targetPort;
   private final int protocol;
   private final int expectedClients;
+  private final boolean tagClients;
   private final boolean loginMarker;
   private final ServerSocket listenSocket;
   private final List<WirePacket> captured = Collections.synchronizedList(new ArrayList<>());
@@ -31,6 +32,8 @@ public final class WireRecorder implements AutoCloseable {
   private final List<String> errors = Collections.synchronizedList(new ArrayList<>());
   private final List<Socket> openSockets = Collections.synchronizedList(new ArrayList<>());
   private final AtomicInteger globalSeq = new AtomicInteger(0);
+  private final AtomicInteger untaggedC2sSeq = new AtomicInteger(0);
+  private final AtomicInteger untaggedS2cSeq = new AtomicInteger(0);
   private final CountDownLatch done;
   private volatile boolean closed;
 
@@ -40,11 +43,12 @@ public final class WireRecorder implements AutoCloseable {
 
   public WireRecorder(String targetHost, int targetPort, int protocol, int expectedClients)
       throws IOException {
-    this(targetHost, targetPort, protocol, expectedClients, false);
+    this(targetHost, targetPort, protocol, expectedClients, expectedClients > 1, false);
   }
 
-  WireRecorder(String targetHost, int targetPort, int protocol, int expectedClients, boolean loginMarker)
-      throws IOException {
+  WireRecorder(String targetHost, int targetPort, int protocol, int expectedClients,
+      boolean tagClients, boolean loginMarker) throws IOException {
+    this.tagClients = tagClients;
     this.loginMarker = loginMarker;
     this.targetHost = targetHost;
     this.targetPort = targetPort;
@@ -72,7 +76,7 @@ public final class WireRecorder implements AutoCloseable {
         Socket client = listenSocket.accept();
         client.setTcpNoDelay(true);
         openSockets.add(client);
-        String tag = expectedClients == 1 ? "" : "C" + (i + 1);
+        String tag = tagClients ? "C" + (i + 1) : "";
         accepted++;
         Thread conn = new Thread(() -> handleConnection(client, tag),
             "wire-conn-" + (tag.isEmpty() ? "1" : tag));
@@ -125,11 +129,12 @@ public final class WireRecorder implements AutoCloseable {
       DataInputStream in = new DataInputStream(rec);
       OutputStream out = dst.getOutputStream();
       while (true) {
+        int nextSeq = nextDirSeq(dir, tag, dirSeq);
         WireDecoder.FramedPacket framed;
         try {
           framed = protocol == 29
-              ? WireDecoder29.readNext(rec, in, dir, dirSeq + 1, 0)
-              : WireDecoder.readNext(rec, in, dir, dirSeq + 1, 0);
+              ? WireDecoder29.readNext(rec, in, dir, nextSeq, 0)
+              : WireDecoder.readNext(rec, in, dir, nextSeq, 0);
         } catch (EOFException eof) {
           break;
         }
@@ -137,9 +142,9 @@ public final class WireRecorder implements AutoCloseable {
           break;
         }
         if (loginMarker && WireDecoder.C2S.equals(dir) && framed.packet.packetId() == 1) {
-          framed = WireLoginMarker.mark(framed, dirSeq + 1);
+          framed = WireLoginMarker.mark(framed, nextSeq);
         }
-        dirSeq++;
+        dirSeq = commitDirSeq(dir, tag, nextSeq);
         int gSeq = globalSeq.incrementAndGet();
         WirePacket indexed = framed.packet.withMeta(tag, dirSeq, gSeq);
         arrival.put(gSeq, System.nanoTime());
@@ -166,6 +171,20 @@ public final class WireRecorder implements AutoCloseable {
       } catch (IOException ignored) {
       }
     }
+  }
+
+  private int nextDirSeq(String dir, String tag, int current) {
+    if (!tag.isEmpty()) {
+      return current + 1;
+    }
+    return (WireDecoder.C2S.equals(dir) ? untaggedC2sSeq : untaggedS2cSeq).get() + 1;
+  }
+
+  private int commitDirSeq(String dir, String tag, int seq) {
+    if (tag.isEmpty()) {
+      (WireDecoder.C2S.equals(dir) ? untaggedC2sSeq : untaggedS2cSeq).set(seq);
+    }
+    return seq;
   }
 
   private static void forwardRemainder(Socket src, OutputStream out) {

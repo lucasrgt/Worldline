@@ -1,0 +1,721 @@
+wire-trace 2
+protocol 29
+version 1.2.5
+mode multi-client clients=2
+seed 17320110707
+packets 711 c1_c2s=208 c1_s2c=203 c2_c2s=88 c2_s2c=212
+entities 4
+chunks 98
+unknown 0
+C1:C2S 1 0x02 Handshake str="WirePlayer1;127.0.0.1:PORT" t=1 raw_sha256=normalized(ephemeral-port)
+C1:C2S 2 0x01 Login proto=29 user="WirePlayer1" levelType="" mode=0 dim=0 diff=0 height=0 maxPlayers=0 t=2 raw_sha256=176291df0ef381563e61f6046bddf4f6bcc1b2b47d5a7bad236dc9aa6c44a04c
+C1:C2S 3 0x0D PlayerLookMove x=7.5 y=70.0 stance=71.62000000476837 z=8.5 yaw=-90.0 pitch=0.0 onGround=false t=3 raw_sha256=d41dc632ede755717f26bb2c58ffdae87594f68853ddb91346387741e49d6a64
+C1:C2S 4 0x0D PlayerLookMove x=7.5 y=70.0 stance=71.62000000476837 z=8.5 yaw=-90.0 pitch=0.0 onGround=false t=5 raw_sha256=d41dc632ede755717f26bb2c58ffdae87594f68853ddb91346387741e49d6a64
+C1:C2S 5 0x0A Flying onGround=true t=6 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 6 0x00 KeepAlive id=-1852969112 t=23 raw_sha256=65f42c28d8ac2febcfd80cc197f25833196ddeda8b63695fbae59cc5caa55e57
+C1:C2S 7 0x0A Flying onGround=true t=24 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 8 0x00 KeepAlive id=1970217819 t=44 raw_sha256=5bcc5330560cff8dea31c04019e602765bf5461e85b99098793e45d2a131ca83
+C1:C2S 9 0x0A Flying onGround=true t=45 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 10 0x00 KeepAlive id=-639982281 t=65 raw_sha256=c9b0542cd5e967f17f8a519e2c746ac31b08e7a959c83e868dfe08a1bbbfe7cd
+C1:C2S 11 0x0A Flying onGround=true t=66 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 12 0x00 KeepAlive id=415847305 t=86 raw_sha256=1ebbf9fa4f7e9408cef654f1be13ae1198f46b5476c8ad5b88f4089945611b05
+C1:C2S 13 0x0A Flying onGround=true t=87 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 14 0x00 KeepAlive id=1309238878 t=107 raw_sha256=97466297e93089d507ec302cda9a4589e89dd8db0f66f30c05bca18ff82fb805
+C1:C2S 15 0x0A Flying onGround=true t=108 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 16 0x0F Place pos=(9,70,6) dir=1 item=284:1:0 t=113 raw_sha256=285a48d14f88e5f223e8ebb706228559b62d63de2f418dc5663143e21ec443a2
+C1:C2S 17 0x12 Animation entity=E1 anim=1 t=113 raw_sha256=normalized(entity-id)
+C1:C2S 18 0x0A Flying onGround=true t=113 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 19 0x66 WindowClick win=1 slot=0 btn=0 action=1 shift=false item=4:8:0 t=121 raw_sha256=b107de6718104393f458b6354d247ca9aaa78a7c1f0b7131b8b638621b34ba25
+C1:C2S 20 0x0A Flying onGround=true t=121 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 21 0x66 WindowClick win=1 slot=0 btn=0 action=2 shift=false item=empty t=125 raw_sha256=996af7055c6fc97b4516f29f7440ba47ca14aef1d6077dd69ce81a68b795b948
+C1:C2S 22 0x0A Flying onGround=true t=125 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 23 0x65 CloseWindow win=1 t=127 raw_sha256=e83155872104d106afa62cd172fcf4b66b82aaeb1dfdb9cff31487b910cfd49d
+C1:C2S 24 0x0A Flying onGround=true t=127 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 25 0x0B PlayerPosition x=7.59799998998642 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=128 raw_sha256=7651611e1082fdc6f00d579683e477048847a6be57cea7d7824354322e1566f4
+C1:C2S 26 0x00 KeepAlive id=-617368324 t=128 raw_sha256=11c85ba14abb093ac2c73c14681dddc1c3c805f6b73ee56298b93075ac9669cb
+C1:C2S 27 0x0B PlayerPosition x=7.749507980720519 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=129 raw_sha256=f4ece0dfc6bffdebdb6ee43bf406600216dd79650b861a2df33c30ea759c1f1c
+C1:C2S 28 0x0B PlayerPosition x=7.930231343256295 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=130 raw_sha256=c012995577f06c2cf148b925b00f9904a7524702a0d0903028f1e770db01b0c3
+C1:C2S 29 0x0B PlayerPosition x=8.126906300648605 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=131 raw_sha256=bba133430f5f1311a45b57ab9c8f2add516592a732c9ccdd6a25450fbb5c6cd2
+C1:C2S 30 0x0B PlayerPosition x=8.332290829844222 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=132 raw_sha256=2600b06a0a2f2ea4f6120581ca9f33ec0abf715098d056b269fa34cee247bc7b
+C1:C2S 31 0x0B PlayerPosition x=8.542430785796801 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=133 raw_sha256=e019751e4dca8407c13047c0207fa380d44dd087d0bd2d28bd21f23e93470412
+C1:C2S 32 0x0B PlayerPosition x=8.755167205060266 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=134 raw_sha256=26dafcf45aee3075679023783fa5468dce895cd11399181985eca4c6a62debde
+C1:C2S 33 0x0B PlayerPosition x=8.969321293456142 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=135 raw_sha256=f39f20e031e41fd3c11fb825b428a30dba30fd626fbb001c35651d5fe9ddab81
+C1:C2S 34 0x0B PlayerPosition x=9.18424942928822 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=136 raw_sha256=732d1a8b6036dc7d686d3f90031d10078e12728fff50fde221f3e48ac615d89f
+C1:C2S 35 0x0B PlayerPosition x=9.301600205083137 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=137 raw_sha256=3d73c754b45edd2cbe4a22d1de20a69070c8e2ea69cdbb4dd79f252437bf85e1
+C1:C2S 36 0x0B PlayerPosition x=9.36567373610947 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=138 raw_sha256=55b845f19292a01705e8397060f65434941f2de90cb643d78253bb72f9fff316
+C1:C2S 37 0x0B PlayerPosition x=9.400657888113349 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=139 raw_sha256=68a03f1b4529bbcf460490eba57c09a8448bbd0e74284ebb22a1e8eb2e755446
+C1:C2S 38 0x0B PlayerPosition x=9.419759237326138 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=140 raw_sha256=d430f0e6c71779296cead99ff8525b7807bde5705e89fe9e591ef74815e1b062
+C1:C2S 39 0x0D PlayerLookMove x=9.430188575207717 y=70.0 stance=71.62000000476837 z=8.5 yaw=180.0 pitch=35.0 onGround=true t=141 raw_sha256=d4ffb381257832c771461520f841fab5b67fd976a7ffb85fcf0081e6bcfc1cab
+C1:C2S 40 0x0B PlayerPosition x=9.43588299435248 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=142 raw_sha256=2c9675b7eeba193f42ad4e2284ce37461d99e9ae095b7783bff63a7b6fcc5f15
+C1:C2S 41 0x12 Animation entity=E1 anim=1 t=143 raw_sha256=normalized(entity-id)
+C1:C2S 42 0x0E BlockDig status=0 pos=(9,70,6) face=3 t=143 raw_sha256=a6c1aae8b083341abacafb89bea831369c2c8350605acb9ea58093fca8071011
+C1:C2S 43 0x12 Animation entity=E1 anim=1 t=143 raw_sha256=normalized(entity-id)
+C1:C2S 44 0x0B PlayerPosition x=9.438992147566658 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=143 raw_sha256=d3ca3a5f7b59458487040f470d2cd0e8817f47d941a910ffa30c0fd8070d06eb
+C1:C2S 45 0x12 Animation entity=E1 anim=1 t=144 raw_sha256=normalized(entity-id)
+C1:C2S 46 0x0B PlayerPosition x=9.44068974541878 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=144 raw_sha256=ba75e564f101e22f50a7fedba5867165fdd5cf619b44819e72a01b1dd3199977
+C1:C2S 47 0x12 Animation entity=E1 anim=1 t=145 raw_sha256=normalized(entity-id)
+C1:C2S 48 0x0B PlayerPosition x=9.441616633953698 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=145 raw_sha256=9de8285eaf57d17a802033e16e57ac2178ca3b859940669bba20d17067a75970
+C1:C2S 49 0x12 Animation entity=E1 anim=1 t=146 raw_sha256=normalized(entity-id)
+C1:C2S 50 0x0B PlayerPosition x=9.442122715152546 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=146 raw_sha256=3760c7e4b6bc2a7dded47335d2fd40d130fb5e21b2ca73f6f912d596f4954e6d
+C1:C2S 51 0x12 Animation entity=E1 anim=1 t=147 raw_sha256=normalized(entity-id)
+C1:C2S 52 0x0B PlayerPosition x=9.442399035519212 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=147 raw_sha256=70ba2cd42206acbb8aff4dc45aca931d29a5b638d12dcb31bc50da8396a018bb
+C1:C2S 53 0x12 Animation entity=E1 anim=1 t=148 raw_sha256=normalized(entity-id)
+C1:C2S 54 0x0B PlayerPosition x=9.442549906456936 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=148 raw_sha256=420c6e972f71e7b20f2ef3c592e1c345ad139b0a4110e54e96c583f5307bcb9b
+C1:C2S 55 0x12 Animation entity=E1 anim=1 t=149 raw_sha256=normalized(entity-id)
+C1:C2S 56 0x0B PlayerPosition x=9.4426322819985 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=149 raw_sha256=1baa21d49759609409cc44eca442bd2f974e02b2d28fb7494d8be3370d16dd76
+C1:C2S 57 0x00 KeepAlive id=463741537 t=149 raw_sha256=caaaec7ebb135a7e445ae7cc4da3dc8814bb4c447efa505b880267744e7f72e9
+C1:C2S 58 0x12 Animation entity=E1 anim=1 t=150 raw_sha256=normalized(entity-id)
+C1:C2S 59 0x0B PlayerPosition x=9.44267725904942 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=150 raw_sha256=b832c30dcb05d2bcd923c622da4d322f7633d75d95af8404295b165b31d81cca
+C1:C2S 60 0x12 Animation entity=E1 anim=1 t=151 raw_sha256=normalized(entity-id)
+C1:C2S 61 0x0B PlayerPosition x=9.442701816522074 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=151 raw_sha256=94c180a9c2e32260fb632dd4973c54322f0fe31459fd21b810138edb251b35cd
+C1:C2S 62 0x12 Animation entity=E1 anim=1 t=152 raw_sha256=normalized(entity-id)
+C1:C2S 63 0x0B PlayerPosition x=9.4427152249037 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=152 raw_sha256=4aa1b6977a754576307e6bbbdbe773099e9a02a75a6452cbcd553f36cd4cfcd8
+C1:C2S 64 0x12 Animation entity=E1 anim=1 t=153 raw_sha256=normalized(entity-id)
+C1:C2S 65 0x0B PlayerPosition x=9.442722545880919 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=153 raw_sha256=dad120b16ea9fd9ab642c72abc4af3f94d6ab73b61cd71d7cd85af4ddfa9aaf8
+C1:C2S 66 0x12 Animation entity=E1 anim=1 t=154 raw_sha256=normalized(entity-id)
+C1:C2S 67 0x0B PlayerPosition x=9.442726543134945 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=154 raw_sha256=4ffb8eac3e30b85cffed8188f19fbec71bd8660434430642ae6f8f0f41603574
+C1:C2S 68 0x12 Animation entity=E1 anim=1 t=155 raw_sha256=normalized(entity-id)
+C1:C2S 69 0x0B PlayerPosition x=9.442728725635897 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=155 raw_sha256=564f353408727e5a63416de2a1fac79417214c4c70e258fa92f4a8439075d806
+C1:C2S 70 0x12 Animation entity=E1 anim=1 t=156 raw_sha256=normalized(entity-id)
+C1:C2S 71 0x0B PlayerPosition x=9.442729917281556 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=156 raw_sha256=aaeba70f8934e2f43fab17739b3ce3cb2f7ce7cdcd21fec32d7d601ade8b125f
+C1:C2S 72 0x12 Animation entity=E1 anim=1 t=157 raw_sha256=normalized(entity-id)
+C1:C2S 73 0x0B PlayerPosition x=9.44273056792016 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=157 raw_sha256=28c99393dd98a0881724018da779f171be9bac41078386b88e6e3d4dea4257a5
+C1:C2S 74 0x12 Animation entity=E1 anim=1 t=158 raw_sha256=normalized(entity-id)
+C1:C2S 75 0x0B PlayerPosition x=9.44273092316888 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=158 raw_sha256=972ec3ad7ac91258ea5e7ea0955b02d0ea84e6ad16ce7879fa9cc81654800de9
+C1:C2S 76 0x12 Animation entity=E1 anim=1 t=159 raw_sha256=normalized(entity-id)
+C1:C2S 77 0x0B PlayerPosition x=9.442731117134702 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=159 raw_sha256=0fe0bfd32927a9c54284142ce754ede07aa3041ae0c89cae552b43ba18a314bf
+C1:C2S 78 0x12 Animation entity=E1 anim=1 t=160 raw_sha256=normalized(entity-id)
+C1:C2S 79 0x0B PlayerPosition x=9.442731223040054 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=160 raw_sha256=e97323fff0935d8a8667716667659c27a904014611ba0d2688e4c80d609c1b76
+C1:C2S 80 0x12 Animation entity=E1 anim=1 t=161 raw_sha256=normalized(entity-id)
+C1:C2S 81 0x0B PlayerPosition x=9.442731280864383 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=161 raw_sha256=d9e5e0d2e95feb1f14256257d4e58c4683ca8548530a74dc012f7ed43b803e36
+C1:C2S 82 0x12 Animation entity=E1 anim=1 t=162 raw_sha256=normalized(entity-id)
+C1:C2S 83 0x0B PlayerPosition x=9.44273131243647 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=162 raw_sha256=57f4efe643d98bcfcbe0bcc2597a7dc6d4bbd1c0c826c65f65b30aba825bfbc8
+C1:C2S 84 0x12 Animation entity=E1 anim=1 t=163 raw_sha256=normalized(entity-id)
+C1:C2S 85 0x0B PlayerPosition x=9.442731329674832 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=163 raw_sha256=c39b4a8c11dece95d3092d2e40fa495b0542bd1eb8e033b9bf51ca3738f254bd
+C1:C2S 86 0x12 Animation entity=E1 anim=1 t=164 raw_sha256=normalized(entity-id)
+C1:C2S 87 0x0B PlayerPosition x=9.442731339086977 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=164 raw_sha256=9291d35f538747ce59a597ab3431901f91ef1c039e4aeed8b326a8f5a37192cf
+C1:C2S 88 0x12 Animation entity=E1 anim=1 t=165 raw_sha256=normalized(entity-id)
+C1:C2S 89 0x0B PlayerPosition x=9.44273134422601 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=165 raw_sha256=f2d2923eea346f6770fbac93c4c2630e736eb39052fe5114db88c12cc0502915
+C1:C2S 90 0x12 Animation entity=E1 anim=1 t=166 raw_sha256=normalized(entity-id)
+C1:C2S 91 0x0B PlayerPosition x=9.442731347031922 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=166 raw_sha256=effb1ab3976fca6ffb9547eeb149276a57fe4c4af55576628d44d8484577fa85
+C1:C2S 92 0x12 Animation entity=E1 anim=1 t=167 raw_sha256=normalized(entity-id)
+C1:C2S 93 0x0B PlayerPosition x=9.44273134856395 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=167 raw_sha256=736074a9b510615b3232bea14d17e4dd2174333ebf898a241e1d60bd0f7e6e32
+C1:C2S 94 0x12 Animation entity=E1 anim=1 t=168 raw_sha256=normalized(entity-id)
+C1:C2S 95 0x0B PlayerPosition x=9.442731349400438 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=168 raw_sha256=6b0b587fa50538459394c44afc53fa2d0e5a367118b1c049b3bae5a366155217
+C1:C2S 96 0x12 Animation entity=E1 anim=1 t=169 raw_sha256=normalized(entity-id)
+C1:C2S 97 0x0B PlayerPosition x=9.44273134985716 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=169 raw_sha256=cfaf6fb709cd6d8c0d07a7e31d8c9bb21ba2c6237d5af9332c600e661325b3a1
+C1:C2S 98 0x12 Animation entity=E1 anim=1 t=170 raw_sha256=normalized(entity-id)
+C1:C2S 99 0x0B PlayerPosition x=9.44273135010653 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=170 raw_sha256=0844ccff7fc773e367caac95e082d694f233dc797db9f4342639f6035faa6705
+C1:C2S 100 0x00 KeepAlive id=717038845 t=170 raw_sha256=9d36b852add471cb58f8ac4658c9140b476c820a24d8eda5fe46f64b67847528
+C1:C2S 101 0x12 Animation entity=E1 anim=1 t=171 raw_sha256=normalized(entity-id)
+C1:C2S 102 0x0B PlayerPosition x=9.442731350242687 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=171 raw_sha256=6d205688af08892e577ed8fdb3f6d0d88d165cc9e4dd43d2456ede22f696beed
+C1:C2S 103 0x12 Animation entity=E1 anim=1 t=172 raw_sha256=normalized(entity-id)
+C1:C2S 104 0x0B PlayerPosition x=9.442731350317027 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=172 raw_sha256=7bd277034eba0f7bbb5f8962483077080f98f1ef57cda745fbec4e63feacd578
+C1:C2S 105 0x12 Animation entity=E1 anim=1 t=173 raw_sha256=normalized(entity-id)
+C1:C2S 106 0x0B PlayerPosition x=9.442731350357617 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=173 raw_sha256=23da1ba21fc15374e354ed10b8b6a848ec6acec76d76df034936e0c24af1571b
+C1:C2S 107 0x12 Animation entity=E1 anim=1 t=174 raw_sha256=normalized(entity-id)
+C1:C2S 108 0x0B PlayerPosition x=9.442731350379779 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=174 raw_sha256=5834b792dfa276837766828862508fc4efd6977ae1a336c24816848922395396
+C1:C2S 109 0x12 Animation entity=E1 anim=1 t=175 raw_sha256=normalized(entity-id)
+C1:C2S 110 0x0B PlayerPosition x=9.44273135039188 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=175 raw_sha256=fb3d5348ee016b2cb91e698b661347dcd02446f49acd5593d07f3441a6a4d9f8
+C1:C2S 111 0x12 Animation entity=E1 anim=1 t=176 raw_sha256=normalized(entity-id)
+C1:C2S 112 0x0B PlayerPosition x=9.442731350398486 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=176 raw_sha256=119c682987a58c1ff8cfc0b3e48722fcbca46964073253ce2416cc8a548fef1e
+C1:C2S 113 0x12 Animation entity=E1 anim=1 t=177 raw_sha256=normalized(entity-id)
+C1:C2S 114 0x0B PlayerPosition x=9.442731350402093 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=177 raw_sha256=3055a83e35f2990a14ca97010018196c25ce6113c0b862ba3823d938abba74ef
+C1:C2S 115 0x12 Animation entity=E1 anim=1 t=178 raw_sha256=normalized(entity-id)
+C1:C2S 116 0x0B PlayerPosition x=9.442731350404063 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=178 raw_sha256=b1d99c4f9533f3e6d73330848cc9a7c19b7d5f2a0adb2e3b6977c756ad237bb4
+C1:C2S 117 0x12 Animation entity=E1 anim=1 t=179 raw_sha256=normalized(entity-id)
+C1:C2S 118 0x0B PlayerPosition x=9.442731350405138 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=179 raw_sha256=fecd89a573dc24391975b06bdc8f8171c6c4bc2346f1abc5791edd2b04342f01
+C1:C2S 119 0x12 Animation entity=E1 anim=1 t=180 raw_sha256=normalized(entity-id)
+C1:C2S 120 0x0B PlayerPosition x=9.442731350405726 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=180 raw_sha256=775a2a180a372a72b44b7aeb17d149a9097a0d3ba7772f25e5c0912694ca6ec8
+C1:C2S 121 0x12 Animation entity=E1 anim=1 t=181 raw_sha256=normalized(entity-id)
+C1:C2S 122 0x0B PlayerPosition x=9.442731350406046 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=181 raw_sha256=432f9bfb024971fcf7ed3833389be1f943212e3e8ea40652f12088cdc677913a
+C1:C2S 123 0x12 Animation entity=E1 anim=1 t=182 raw_sha256=normalized(entity-id)
+C1:C2S 124 0x0B PlayerPosition x=9.442731350406222 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=182 raw_sha256=d2f906221d0bd3f0a2ec9319b562d4b5e2b2ac73d820df272b1babbd492dfc62
+C1:C2S 125 0x12 Animation entity=E1 anim=1 t=183 raw_sha256=normalized(entity-id)
+C1:C2S 126 0x0B PlayerPosition x=9.442731350406318 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=183 raw_sha256=380a53f31fdd735ce35bc66cf8b95dd386f525a5ba4ae98d0f3eb645b62e60ff
+C1:C2S 127 0x12 Animation entity=E1 anim=1 t=184 raw_sha256=normalized(entity-id)
+C1:C2S 128 0x0B PlayerPosition x=9.442731350406369 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=184 raw_sha256=1f87f9a7d0ff94ce99cff097ad482acee21b843d7c4f8959be1eda9a3dcf3801
+C1:C2S 129 0x12 Animation entity=E1 anim=1 t=185 raw_sha256=normalized(entity-id)
+C1:C2S 130 0x0B PlayerPosition x=9.442731350406397 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=185 raw_sha256=c63193cb1f907c50b0049bd2fe524e3c980b1254f5fccc7009be7d2e47a4e1f5
+C1:C2S 131 0x12 Animation entity=E1 anim=1 t=186 raw_sha256=normalized(entity-id)
+C1:C2S 132 0x0B PlayerPosition x=9.442731350406413 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=186 raw_sha256=ee2672a50bb22b31d38284bc4cd2b3623411137df372cd59c94e4a830299b6a4
+C1:C2S 133 0x12 Animation entity=E1 anim=1 t=187 raw_sha256=normalized(entity-id)
+C1:C2S 134 0x0B PlayerPosition x=9.442731350406422 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=187 raw_sha256=099e01eaa15f16f0db62eec624d67dc48e299a752b670c5c73fe90344a55f08b
+C1:C2S 135 0x12 Animation entity=E1 anim=1 t=188 raw_sha256=normalized(entity-id)
+C1:C2S 136 0x0B PlayerPosition x=9.442731350406428 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=188 raw_sha256=e1020c2f693d3096b2d304f5df39aebc11c03edcb0560e6ef3230b3a9010aade
+C1:C2S 137 0x12 Animation entity=E1 anim=1 t=189 raw_sha256=normalized(entity-id)
+C1:C2S 138 0x0B PlayerPosition x=9.44273135040643 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=189 raw_sha256=bf1d0d87b00907fe489bb56114771daf1169f7efd21ad675bce6c7e236e9d8af
+C1:C2S 139 0x12 Animation entity=E1 anim=1 t=190 raw_sha256=normalized(entity-id)
+C1:C2S 140 0x0B PlayerPosition x=9.442731350406431 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=190 raw_sha256=93395f7a4c41cb57e2f6dc0d3aa8384384788072607005a2cccd954761ea2efc
+C1:C2S 141 0x12 Animation entity=E1 anim=1 t=191 raw_sha256=normalized(entity-id)
+C1:C2S 142 0x0A Flying onGround=true t=191 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 143 0x00 KeepAlive id=1124315674 t=191 raw_sha256=d4d0946b16d7c4feaa43bf07ee5f35511e58e466190d98c53289596133dd5767
+C1:C2S 144 0x12 Animation entity=E1 anim=1 t=192 raw_sha256=normalized(entity-id)
+C1:C2S 145 0x0A Flying onGround=true t=192 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 146 0x12 Animation entity=E1 anim=1 t=193 raw_sha256=normalized(entity-id)
+C1:C2S 147 0x0A Flying onGround=true t=193 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 148 0x12 Animation entity=E1 anim=1 t=194 raw_sha256=normalized(entity-id)
+C1:C2S 149 0x0A Flying onGround=true t=194 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 150 0x12 Animation entity=E1 anim=1 t=195 raw_sha256=normalized(entity-id)
+C1:C2S 151 0x0A Flying onGround=true t=195 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 152 0x12 Animation entity=E1 anim=1 t=196 raw_sha256=normalized(entity-id)
+C1:C2S 153 0x0A Flying onGround=true t=196 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 154 0x12 Animation entity=E1 anim=1 t=197 raw_sha256=normalized(entity-id)
+C1:C2S 155 0x0A Flying onGround=true t=197 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 156 0x12 Animation entity=E1 anim=1 t=198 raw_sha256=normalized(entity-id)
+C1:C2S 157 0x0A Flying onGround=true t=198 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 158 0x12 Animation entity=E1 anim=1 t=199 raw_sha256=normalized(entity-id)
+C1:C2S 159 0x0A Flying onGround=true t=199 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 160 0x12 Animation entity=E1 anim=1 t=200 raw_sha256=normalized(entity-id)
+C1:C2S 161 0x0A Flying onGround=true t=200 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 162 0x12 Animation entity=E1 anim=1 t=201 raw_sha256=normalized(entity-id)
+C1:C2S 163 0x0A Flying onGround=true t=201 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 164 0x12 Animation entity=E1 anim=1 t=202 raw_sha256=normalized(entity-id)
+C1:C2S 165 0x0A Flying onGround=true t=202 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 166 0x12 Animation entity=E1 anim=1 t=203 raw_sha256=normalized(entity-id)
+C1:C2S 167 0x0A Flying onGround=true t=203 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 168 0x12 Animation entity=E1 anim=1 t=204 raw_sha256=normalized(entity-id)
+C1:C2S 169 0x0A Flying onGround=true t=204 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 170 0x12 Animation entity=E1 anim=1 t=205 raw_sha256=normalized(entity-id)
+C1:C2S 171 0x0A Flying onGround=true t=205 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 172 0x12 Animation entity=E1 anim=1 t=206 raw_sha256=normalized(entity-id)
+C1:C2S 173 0x0A Flying onGround=true t=206 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 174 0x12 Animation entity=E1 anim=1 t=207 raw_sha256=normalized(entity-id)
+C1:C2S 175 0x0A Flying onGround=true t=207 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 176 0x12 Animation entity=E1 anim=1 t=208 raw_sha256=normalized(entity-id)
+C1:C2S 177 0x0A Flying onGround=true t=208 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 178 0x12 Animation entity=E1 anim=1 t=209 raw_sha256=normalized(entity-id)
+C1:C2S 179 0x0A Flying onGround=true t=209 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 180 0x12 Animation entity=E1 anim=1 t=210 raw_sha256=normalized(entity-id)
+C1:C2S 181 0x0A Flying onGround=true t=210 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 182 0x12 Animation entity=E1 anim=1 t=211 raw_sha256=normalized(entity-id)
+C1:C2S 183 0x0A Flying onGround=true t=211 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 184 0x12 Animation entity=E1 anim=1 t=212 raw_sha256=normalized(entity-id)
+C1:C2S 185 0x0A Flying onGround=true t=212 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 186 0x00 KeepAlive id=1967170440 t=212 raw_sha256=bb5e0297ccbec1768d1d4e064849b8d32288ac254bcabac19e4c697f22ec531e
+C1:C2S 187 0x12 Animation entity=E1 anim=1 t=213 raw_sha256=normalized(entity-id)
+C1:C2S 188 0x0A Flying onGround=true t=213 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 189 0x12 Animation entity=E1 anim=1 t=214 raw_sha256=normalized(entity-id)
+C1:C2S 190 0x0A Flying onGround=true t=214 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 191 0x12 Animation entity=E1 anim=1 t=215 raw_sha256=normalized(entity-id)
+C1:C2S 192 0x0A Flying onGround=true t=215 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 193 0x12 Animation entity=E1 anim=1 t=216 raw_sha256=normalized(entity-id)
+C1:C2S 194 0x0A Flying onGround=true t=216 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 195 0x12 Animation entity=E1 anim=1 t=217 raw_sha256=normalized(entity-id)
+C1:C2S 196 0x0A Flying onGround=true t=217 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 197 0x0E BlockDig status=2 pos=(9,70,6) face=3 t=218 raw_sha256=c038cd1afb2ba6b488ef084bace3343433c7a63e5bd86e83408622f3dfcdaf0d
+C1:C2S 198 0x12 Animation entity=E1 anim=1 t=218 raw_sha256=normalized(entity-id)
+C1:C2S 199 0x0A Flying onGround=true t=218 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 200 0x00 KeepAlive id=-2096598383 t=233 raw_sha256=56a7aeda3322148eb1a73678b58d47a05a8896358fcb7ff99652489c0b33b4c8
+C1:C2S 201 0x0A Flying onGround=true t=234 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 202 0x00 KeepAlive id=1190142272 t=254 raw_sha256=65b663f9212cfe7b1828ea92b60d64f75dcd0dcece5d176e90901a3d68325c04
+C1:C2S 203 0x0A Flying onGround=true t=255 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 204 0x03 Chat msg="/tp WirePlayer2 WirePlayer1" t=261 raw_sha256=390b8cf3ebe021dc2b002e9181c2f8bf950b17ee7fdbed32841fc7d21586ec70
+C1:C2S 205 0x0A Flying onGround=true t=261 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 206 0x03 Chat msg="/kick WirePlayer2" t=267 raw_sha256=64553edb1cdd2869dbe5bb9467c5ff79c07bf6ddcd1a741095bdcfec0580de86
+C1:C2S 207 0x0A Flying onGround=true t=267 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C1:C2S 208 0xFF KickDisconnect reason="Quitting" t=270 raw_sha256=9f5b60d7710b5c85dc288890ed0973372a6dfee44d03c6f0e8c9f9c27ee7fc98
+C1:S2C 1 0x02 Handshake str="-" t=1 raw_sha256=c96e3a714b555fab4ccd4e6f381b56b4d86420a107b70f62a5482decd7c798c6
+C1:S2C 2 0x01 Login entity=E1 user="" levelType="default" mode=0 dim=0 diff=1 height=0 maxPlayers=20 t=2 raw_sha256=normalized(entity-id)
+C1:S2C 3 0x06 SpawnPosition x=8 y=70 z=8 t=2 raw_sha256=2e380281160db6e0988c73c8ccac23ffdc50541a4ceb71e88668a848013935ff
+C1:S2C 4 0xCA PlayerAbilities invuln=false flying=false allowFly=false creative=false t=2 raw_sha256=4d26344c6f1a18b03570243a1b2a0f817fd22697f48e665c5612c6f4a6a9dac3
+C1:S2C 5 0x04 UpdateTime time=6002 t=2 raw_sha256=a18ee71a8d5b2b47558bd15a0966daed53deba148441d4381b7e5491663f8a43
+C1:S2C 6 0x32 PreChunk cx=0 cz=0 load=true t=2 raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
+C1:S2C 7 0x32 PreChunk cx=1 cz=0 load=true t=2 raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
+C1:S2C 8 0x32 PreChunk cx=1 cz=1 load=true t=2 raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
+C1:S2C 9 0x32 PreChunk cx=0 cz=1 load=true t=2 raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
+C1:S2C 10 0x32 PreChunk cx=-1 cz=1 load=true t=2 raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
+C1:S2C 11 0x32 PreChunk cx=-1 cz=0 load=true t=2 raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
+C1:S2C 12 0x32 PreChunk cx=-1 cz=-1 load=true t=2 raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
+C1:S2C 13 0x32 PreChunk cx=0 cz=-1 load=true t=2 raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
+C1:S2C 14 0x32 PreChunk cx=1 cz=-1 load=true t=2 raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
+C1:S2C 15 0x32 PreChunk cx=2 cz=-1 load=true t=2 raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
+C1:S2C 16 0x32 PreChunk cx=2 cz=0 load=true t=2 raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
+C1:S2C 17 0x32 PreChunk cx=2 cz=1 load=true t=2 raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
+C1:S2C 18 0x32 PreChunk cx=2 cz=2 load=true t=2 raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
+C1:S2C 19 0x32 PreChunk cx=1 cz=2 load=true t=2 raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
+C1:S2C 20 0x32 PreChunk cx=0 cz=2 load=true t=2 raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
+C1:S2C 21 0x32 PreChunk cx=-1 cz=2 load=true t=2 raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
+C1:S2C 22 0x32 PreChunk cx=-2 cz=2 load=true t=2 raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
+C1:S2C 23 0x32 PreChunk cx=-2 cz=1 load=true t=2 raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
+C1:S2C 24 0x32 PreChunk cx=-2 cz=0 load=true t=2 raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
+C1:S2C 25 0x32 PreChunk cx=-2 cz=-1 load=true t=2 raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
+C1:S2C 26 0x32 PreChunk cx=-2 cz=-2 load=true t=2 raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
+C1:S2C 27 0x32 PreChunk cx=-1 cz=-2 load=true t=2 raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
+C1:S2C 28 0x32 PreChunk cx=0 cz=-2 load=true t=2 raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
+C1:S2C 29 0x32 PreChunk cx=1 cz=-2 load=true t=2 raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
+C1:S2C 30 0x32 PreChunk cx=2 cz=-2 load=true t=2 raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
+C1:S2C 31 0x32 PreChunk cx=3 cz=-2 load=true t=2 raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
+C1:S2C 32 0x32 PreChunk cx=3 cz=-1 load=true t=2 raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
+C1:S2C 33 0x32 PreChunk cx=3 cz=0 load=true t=2 raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
+C1:S2C 34 0x32 PreChunk cx=3 cz=1 load=true t=2 raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
+C1:S2C 35 0x32 PreChunk cx=3 cz=2 load=true t=2 raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
+C1:S2C 36 0x32 PreChunk cx=3 cz=3 load=true t=2 raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
+C1:S2C 37 0x32 PreChunk cx=2 cz=3 load=true t=2 raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
+C1:S2C 38 0x32 PreChunk cx=1 cz=3 load=true t=2 raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
+C1:S2C 39 0x32 PreChunk cx=0 cz=3 load=true t=2 raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
+C1:S2C 40 0x32 PreChunk cx=-1 cz=3 load=true t=2 raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
+C1:S2C 41 0x32 PreChunk cx=-2 cz=3 load=true t=2 raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
+C1:S2C 42 0x32 PreChunk cx=-3 cz=3 load=true t=2 raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
+C1:S2C 43 0x32 PreChunk cx=-3 cz=2 load=true t=2 raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
+C1:S2C 44 0x32 PreChunk cx=-3 cz=1 load=true t=2 raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
+C1:S2C 45 0x32 PreChunk cx=-3 cz=0 load=true t=2 raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
+C1:S2C 46 0x32 PreChunk cx=-3 cz=-1 load=true t=2 raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
+C1:S2C 47 0x32 PreChunk cx=-3 cz=-2 load=true t=2 raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
+C1:S2C 48 0x32 PreChunk cx=-3 cz=-3 load=true t=2 raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
+C1:S2C 49 0x32 PreChunk cx=-2 cz=-3 load=true t=2 raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
+C1:S2C 50 0x32 PreChunk cx=-1 cz=-3 load=true t=2 raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
+C1:S2C 51 0x32 PreChunk cx=0 cz=-3 load=true t=2 raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
+C1:S2C 52 0x32 PreChunk cx=1 cz=-3 load=true t=2 raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
+C1:S2C 53 0x32 PreChunk cx=2 cz=-3 load=true t=2 raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
+C1:S2C 54 0x32 PreChunk cx=3 cz=-3 load=true t=2 raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
+C1:S2C 55 0xC9 PlayerInfo name="WirePlayer1" online=true ping=NORM t=2 raw_sha256=normalized(player-ping)
+C1:S2C 56 0x0D PlayerLookMove x=7.5 stance=71.62000000476837 y=70.0 z=8.5 yaw=-90.0 pitch=0.0 onGround=false t=2 raw_sha256=96865df81bb179afa7e7c3fe0b78c9eab1d251fb72cb028256d7022df79abd21
+C1:S2C 57 0x04 UpdateTime time=6002 t=2 raw_sha256=a18ee71a8d5b2b47558bd15a0966daed53deba148441d4381b7e5491663f8a43
+C1:S2C 58 0x68 WindowItems win=0 count=45 nonEmpty=[36=284:1:0,37=272:1:0] t=2 raw_sha256=fcb576b8fda8e5253d908667a3cc86bc77f4775e019e69a682aa43455e698454
+C1:S2C 59 0x67 SetSlot win=-1 slot=-1 item=empty t=2 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+C1:S2C 60 0x67 SetSlot win=0 slot=36 item=284:1:0 t=2 raw_sha256=ace60df290bc9f7198c0f6f6570ed0929e387c6d0fe944cdc8990d0c0ebccd37
+C1:S2C 61 0x67 SetSlot win=0 slot=37 item=272:1:0 t=2 raw_sha256=a44d93bf0e02ee6b483b22aeeeab5a4974ba2418deb5406c3c3ff2deca25ddbb
+C1:S2C 62 0x08 UpdateHealth health=20 food=20 sat=5.0 t=3 raw_sha256=3a54df1d3fe2a7d16f23f84788dfcb0d19e0f2e202299a5d75dcbea310e61cbb
+C1:S2C 63 0x33 MapChunk cx=0 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=695f31231747f34559c322ecf5757e0b94b06f96fb593c4558b610ac1063a1e2 t=3 raw_sha256=dd6731a1fb8c8d9d487a7218c82331b4192cd65282069e77f6ac0276053f7dda
+C1:S2C 64 0x2B Experience bar=0.0 level=0 total=0 t=3 raw_sha256=eec855297bb026a7a3053234f2f1a71bffcd51a7d5e04a14eef5529a0b655f72
+C1:S2C 65 0x33 MapChunk cx=0 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=7cf7b903a89a28c11b6805f61223eebe425bb782486138afefb4a363377450c5 t=5 raw_sha256=4537c4dc9b0eb38a7e76b21edaff5f86acae5f15cbb8a019d0e0f3e7da4fb399
+C1:S2C 66 0x33 MapChunk cx=-1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=5d61e38dfed4926667b477a0e96d661a843ccc20f6fe3e7e0dff89b2317ed18e t=6 raw_sha256=18d4102b9f059d1a10790e98b238747a2600c7eb5203fd0a3f3e674c3c75229f
+C1:S2C 67 0x33 MapChunk cx=1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a81812d2b6e1390f1e0b57fa2fc86ec6563b66835921970af9da79803583117e t=7 raw_sha256=856b4594ccc9c9c7b73b9a86823dd138e64dcbf4c1da79099ff14c7f36369c0d
+C1:S2C 68 0x33 MapChunk cx=0 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=476fd4874fec44310eb4dd5d22f1d63d25aa85e0f9613afb97ae56d830070ccb t=8 raw_sha256=366120d408b7be1912a21b2d570338c0a4ecb010185a376abbad069889c25e43
+C1:S2C 69 0x33 MapChunk cx=-1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a3fb1ec390aa104474f1f2d16f62f42621de5c76b612dc16c6dd3c5d724dd1f4 t=9 raw_sha256=75c6e09332b2805caef3f5d8b8c6cfac00e1e08c84debca1ac0fc319bf77cf61
+C1:S2C 70 0x33 MapChunk cx=1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=adcc72a5ac10f5d1e582ea531ce44d5242876a6a0954c6c08a63dde5babdf16a t=10 raw_sha256=9eef3962b98686212879f6f70e7cd3a808743bac0911b5edce48e83a9d5bd282
+C1:S2C 71 0x33 MapChunk cx=-1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=329924d7fc9584db5a426e71b9cd09343a9ffb07863d0be9632fddd1ae3bbc8d t=11 raw_sha256=89e6c1c5ea1753ec1319f64eab02cc07fa10e518031f9fadc271f85f494e81d2
+C1:S2C 72 0x33 MapChunk cx=1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=231d1b75f02cefc9c553cc3880fa19c7f7683e9fdddae009c42681e13dec1fe9 t=12 raw_sha256=5cc49a4816eb3257f143a139e6c972013a41f5296f82e228f14dfc1cf926f2ec
+C1:S2C 73 0x33 MapChunk cx=0 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=6fae83fdaa4296d49100fd936dbb2bcced0ad07347db12fa3fbbc9f2624abf84 t=13 raw_sha256=d8ac61e9aaffea5d82582e907bb3af3412f36ce015c611abaa975f350d2f9b3b
+C1:S2C 74 0x33 MapChunk cx=-2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=47b15fae6782baf4cabb25a0fe1f77236a767579489e02cfefb519f94af4e8a4 t=14 raw_sha256=1e2d57ba3071a51824d80548509758162ee40ab2f1e80299695103aea8849581
+C1:S2C 75 0x33 MapChunk cx=2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0ad2f0ca8b2a711f7cc7ff4096a88ff97c4c83246d6d87574809dee8bb9af1b7 t=15 raw_sha256=ba8a0644597b27d59264e1e861956917229afa6acadcd7ab31b854971f9dae3d
+C1:S2C 76 0x33 MapChunk cx=0 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b311bd8caf1ae3372d788ee9c3c1f2429d3ee5f86ff02cf3c475530f72e25d03 t=16 raw_sha256=a8daaffcc906854f0d262eae02ad4d5cfa2ed13e104a5a72f3e3182f25537e54
+C1:S2C 77 0x33 MapChunk cx=-1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7f464e806b82c526f5258974ed782207d46e45deb781081bda195d4ee3f3600a t=17 raw_sha256=38a2116750ac160d0410913a7957aaf5024823de681c409d64be7ea9d9098eca
+C1:S2C 78 0x33 MapChunk cx=-2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7ef9aec4d0db13708c7138ca5ffd24907febe01b7fc21521ef45631da4d7e622 t=18 raw_sha256=62d289d09b8f6b1e923946aa9b2c47c5f7f6d1315e8892c725e1e182165ea6b1
+C1:S2C 79 0x33 MapChunk cx=1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=84da39a757468adec4384f6ab023840b2bc988f5150f5c6d0bfa3719cf7fa6c5 t=19 raw_sha256=ff79bf045fb8c5f21f800211356d236a5321429904675471258b11f69d68a9e9
+C1:S2C 80 0x04 UpdateTime time=6019 t=20 raw_sha256=57e72e4f42940a2bb30d84bde036fe3c669fce0ba3b4ba9775f6b9f2f7edb6fe
+C1:S2C 81 0x33 MapChunk cx=-2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=872d33134108cc0e8da05526cf7bf6453665d600e829f50a8c123f5e91bfa375 t=20 raw_sha256=084374990c0d0753f8b6fd75837600bc434140cd187b7ffff3acfc3f477805c9
+C1:S2C 82 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=20 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C1:S2C 83 0x33 MapChunk cx=2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=651a443477fe448ca2bc1b65ecdbba180154cc1aaf8b58fddaac9bbcc24c75f8 t=21 raw_sha256=e667f321b450584f3b13be401f4622aabffa000f31e08c410e9b91ebc835949f
+C1:S2C 84 0x00 KeepAlive id=-1852969112 t=22 raw_sha256=65f42c28d8ac2febcfd80cc197f25833196ddeda8b63695fbae59cc5caa55e57
+C1:S2C 85 0x33 MapChunk cx=-1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=ad75460fd8ab31b280f44f11e91de2ed7aedc83b49f4fc0e7cba9c127ad7f2b7 t=22 raw_sha256=f59f35e1c8c46f3c8224e75fc593f74abd5c969612f88aca0cd471ef0a66f3d5
+C1:S2C 86 0x33 MapChunk cx=2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=de2de3fce436150f211e4d14f8f82ecc6aa7221aa619827cb8fcab7e0939b703 t=23 raw_sha256=44fbfa4be8d0b889bfb198360c1912f69a5d427027ff24afa29f1baaf0c628bb
+C1:S2C 87 0x33 MapChunk cx=1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=19c73aed9ca4e0273f9b3472bb9d34a5f68ea7d48507c8c149f1b36cc66fe58d t=24 raw_sha256=23f5c98a788b8f85eed6585b3bf395d5ddb475b94c7c86b0663464a927f7d6bb
+C1:S2C 88 0x33 MapChunk cx=-2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=3f51080d4ba53688f5fbad7536f5d9c4d8b0597d23f788adf53defe9773aeca0 t=25 raw_sha256=157bc1a381e5c978d99fa36fd5d68477143ae9d73273176ba56050ffc52515a2
+C1:S2C 89 0x33 MapChunk cx=2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e3138a039821c43fae338e764bc7a3da2580f1b4d21e4810d1460ea49ef57b18 t=26 raw_sha256=1b96b312221be2d68dbc0cc328131597b7bb37dacfd04f2e691f4402bd0a1329
+C1:S2C 90 0x33 MapChunk cx=-2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=9bdbf93164add2438e4bc9095ca88cc74007f03dbdd38a77d5bc9d57fc4c3911 t=27 raw_sha256=c0d7c3d040f6a953e1a9886148db905a4fef78272722b869d76ea248591c8d89
+C1:S2C 91 0x33 MapChunk cx=2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7fd8978b3c6d0a0abc74ac98272b0cca7f64caa3984eaf3456303a0cf6e17899 t=28 raw_sha256=f02d1b27498144ecd010a9bb7313c910db807ae20b17832825dec85dca0e703b
+C1:S2C 92 0x33 MapChunk cx=0 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=02ec5787cddaa41344e1512667c9672ee48251e7adccd0a45512469b1004af1c t=29 raw_sha256=d0538ee1666a1467209172ecb3e901c7275ee0b95339b1016caffd2f9e837813
+C1:S2C 93 0x33 MapChunk cx=-3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=611053694d54d2e63701fe30fa58947b10c3a71e5ff7d6416651254c6cfd5393 t=30 raw_sha256=18e7d7e39fa6a597167254acb8fa58e4a48bcc91a7ab8d99d02dbbad439e7f3a
+C1:S2C 94 0x33 MapChunk cx=3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0064319c097e3632564621103dcd4fba45bc829b09378a58c499009631a61a99 t=31 raw_sha256=1d28afa9f0a0c01b5a1a0bc78af0f8d6304a499467deff6264877592260f3431
+C1:S2C 95 0x33 MapChunk cx=0 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e2f77f47dd20ae2da002f823ae86ed2cc0d00c8a79aa148f9baf9896a1f27f80 t=32 raw_sha256=0d0ac28c58ef23edfc3f81c5d5838d9548e9324fdc515f28ac38f36ee61337ff
+C1:S2C 96 0x33 MapChunk cx=-1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=41fab5e91fc02fc958efe74e782a148d03a0ea910f9607187f6b4c4d1ff79665 t=33 raw_sha256=7e02d36b7804fec669f20206c496218046b4c8550c34503982a68a9b4c930c38
+C1:S2C 97 0x33 MapChunk cx=-3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0e70d6a4ecd97f64fef52c48c73f065a2fdffa6200cbfc84823e0f2ec4423499 t=34 raw_sha256=f8b148fb8d1a8ddb0d0d2c0b81446d1b6e5ca3202286fd7411bfeff0817f9594
+C1:S2C 98 0x33 MapChunk cx=1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=67446b7486462a9bc0aa63c3bfb2eb641f7f12231a13b9951e2d10dd28aa97dc t=35 raw_sha256=16b068fcf096b5e95c9049da37920af6b703126bd0cba8dfeecfdd4f97eff723
+C1:S2C 99 0x33 MapChunk cx=-3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=2ebf19d27e67536cdda63625298b52753ba39339266b62891553995a5e227009 t=36 raw_sha256=470a3e27bb448ec9d5cbdf2683b6f2fe0f80b2fc186112f0b82fdbb06ea46bb2
+C1:S2C 100 0x33 MapChunk cx=3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=78f294a2148855774da99b4fb13de34837351d73cdc7f6f7fc42d25fc590c086 t=37 raw_sha256=24ac40ae67495cd7de48566ddcd5043c122f28b149ca5b50807f9feed6985afa
+C1:S2C 101 0x33 MapChunk cx=-1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=59bda16cf271dd29eeedecce496e92efd809bfed45ac593c43ad0c796bf6689c t=38 raw_sha256=c1b4a51af1126c4c62acfb9cd0b25d45528f42686ed7512e6148f4089c8c8602
+C1:S2C 102 0x33 MapChunk cx=3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=f98735c6da6d1d942982de186a45a7d533ca98a22f0da68cb80bd027712fcc04 t=39 raw_sha256=28f5ede977a173844ffa60f2a87c80f7a6eadb771d2eee7e9e12c2e08b521cf4
+C1:S2C 103 0x04 UpdateTime time=6039 t=40 raw_sha256=0c751ae1a1d59d5fe57f7e96eec0edce4463cd32d721ba6404c19f8e7eca0a81
+C1:S2C 104 0x33 MapChunk cx=1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=2efe7270df7beda48aee6c6dcba04e64a84b4b2bc8e1d6bb75dc248a699e8114 t=40 raw_sha256=548ae1654fed558d2ac60e321189a92e7661ba1d38b5c7ae9298f5d01077a8e3
+C1:S2C 105 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=40 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C1:S2C 106 0x33 MapChunk cx=-2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1a03f7847352524a1476deb83c22e054e558a50e2bc0df1f1f6be0353fdf69f6 t=41 raw_sha256=62636a75b13f3f040cfd2e06fe7bedfb82043f79fa0701f82439b65a8a7b55a3
+C1:S2C 107 0x33 MapChunk cx=-3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=c990c4a2e9b02ccb5eea0c02814f9fd50c7f605209dde7802a65389791e06d92 t=42 raw_sha256=8a23c5b5e5f81df535561bc1d1d06d56ffc2f80226455d18b66b0bc40f5411b1
+C1:S2C 108 0x00 KeepAlive id=1970217819 t=43 raw_sha256=5bcc5330560cff8dea31c04019e602765bf5461e85b99098793e45d2a131ca83
+C1:S2C 109 0x33 MapChunk cx=2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=686d36f1639d51675392143f4cdbb550503430fc99e040a93827bddca2717cf3 t=43 raw_sha256=c7e10ad96e56ae5b2680d0093828a42947e1bc72c60c442ca90d0ed0991c80c0
+C1:S2C 110 0x33 MapChunk cx=-3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=86b5e425d45d1ca0b58250f23fa67727c83e3ae2afe696683a8707dadef1b949 t=44 raw_sha256=f9a5ba8c6e46a64a8b189ff3ad815b14c5192a8fd821645d3146e8dfadb90041
+C1:S2C 111 0x33 MapChunk cx=3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=20193ab258a6f95338d1003d354328a645bb3f1830c4420be006c782f4e8675d t=45 raw_sha256=eb0d477903b761fd94f96e8b0e9718515f2ed07699a2dee47e7cf6e048a34fcb
+C1:S2C 112 0x33 MapChunk cx=-2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e219186b23bcdf4af89376fb4b50c4cf001ccb5e06f0d34aad86dc3395334475 t=46 raw_sha256=9c1e8bc5e55c874bbe82a0791c4bcb6435b10d23192b6b9a24e7eeab9bf17719
+C1:S2C 113 0x33 MapChunk cx=3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=34ae5312ad39bb3625e1d4385ac75556ff04d2157f8e42b4006a26766f0e86d7 t=47 raw_sha256=75a226340b20ba129d9c3a7ab3919c8e22cad959cc6a68d34a28b821279b706a
+C1:S2C 114 0x33 MapChunk cx=2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e6b47d42cb52b8b36644f41228e18de74501ce04f1f89120eb2adda01a5fa868 t=48 raw_sha256=00b19cfbce9706170652e12c76d1f7d200fd41854887b76b0d1a9967cad3529f
+C1:S2C 115 0x33 MapChunk cx=-3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=32e3c617f5eb9ec5e62ecec0a42c5a6fb8fb5bb0082217fb73d68093c923685f t=49 raw_sha256=9e7dccf8d7326286b5cd72b3921da4f4e8dca66bcded4ba00fcd4c8537b3a22d
+C1:S2C 116 0x33 MapChunk cx=3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=542e295b78a430d61e17e22c14ca2a79176b088bd5a845aa1a27defdf0413123 t=50 raw_sha256=10308c09f8abd42033400c023e7535e571573a52f31e7d76034d554f791ae741
+C1:S2C 117 0x33 MapChunk cx=-3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b7c0a84fa7e8691a3d4cab8e31bc93a57c2851d69e89a043968306f84bdaca2f t=51 raw_sha256=576fc567dd5ffe15c1faa0833708b818d848498dd472cfb100aa6681870f442b
+C1:S2C 118 0x33 MapChunk cx=3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=060d884d04aed8489827818d0ffc5fb1e1b912fa6dd51bab867cb23dd912ef73 t=52 raw_sha256=2fe5c358ffd140c2dbe5e6770cbe203781d0af22e5ae52f7607679fe4bba7178
+C1:S2C 119 0x03 Chat msg="\u00a7eWirePlayer2 joined the game." t=55 raw_sha256=19a63f14de2144c09b90531987db1c05953280202108d20e80f35537a2cb3b04
+C1:S2C 120 0xC9 PlayerInfo name="WirePlayer2" online=true ping=NORM t=55 raw_sha256=normalized(player-ping)
+C1:S2C 121 0x14 NamedEntitySpawn entity=E2 name="WirePlayer2" pos=(368,2240,272) rot=(64,0) item=284 t=55 raw_sha256=normalized(entity-id)
+C1:S2C 122 0x05 PlayerInventory entity=E2 slot=0 item=-1:0 t=55 raw_sha256=normalized(entity-id)
+C1:S2C 123 0x05 PlayerInventory entity=E2 slot=1 item=-1:0 t=55 raw_sha256=normalized(entity-id)
+C1:S2C 124 0x05 PlayerInventory entity=E2 slot=2 item=-1:0 t=55 raw_sha256=normalized(entity-id)
+C1:S2C 125 0x05 PlayerInventory entity=E2 slot=3 item=-1:0 t=55 raw_sha256=normalized(entity-id)
+C1:S2C 126 0x05 PlayerInventory entity=E2 slot=4 item=-1:0 t=55 raw_sha256=normalized(entity-id)
+C1:S2C 127 0x05 PlayerInventory entity=E2 slot=0 item=284:0 t=56 raw_sha256=normalized(entity-id)
+C1:S2C 128 0x23 EntityHeadRotation entity=E2 headYaw=64 t=57 raw_sha256=normalized(entity-id)
+C1:S2C 129 0x04 UpdateTime time=6059 t=60 raw_sha256=94eebf3e9d2fcfbcb84a6046166012d70c68edd07e7f150c9da8c4d631408f49
+C1:S2C 130 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=60 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C1:S2C 131 0x00 KeepAlive id=-639982281 t=64 raw_sha256=c9b0542cd5e967f17f8a519e2c746ac31b08e7a959c83e868dfe08a1bbbfe7cd
+C1:S2C 132 0x04 UpdateTime time=6079 t=80 raw_sha256=1883ddd9e8cdd9c640fdf07a720bff103ae8a4edf78274f1cd49693ed64017f3
+C1:S2C 133 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=80 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C1:S2C 134 0x00 KeepAlive id=415847305 t=85 raw_sha256=1ebbf9fa4f7e9408cef654f1be13ae1198f46b5476c8ad5b88f4089945611b05
+C1:S2C 135 0x04 UpdateTime time=6099 t=100 raw_sha256=34d6f5b7e476c49f96c2ba9897f19875647802f34e600ebb8098ddef8e7d1983
+C1:S2C 136 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=100 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C1:S2C 137 0x00 KeepAlive id=1309238878 t=106 raw_sha256=97466297e93089d507ec302cda9a4589e89dd8db0f66f30c05bca18ff82fb805
+C1:S2C 138 0x64 OpenWindow win=1 type=0 title="container.chest" slots=27 t=113 raw_sha256=5b5b871cbacb3a8beb6da3169cc8b53fd2074a5287c6023f0f85259f6feae89d
+C1:S2C 139 0x35 BlockChange pos=(9,70,6) block=54:3 t=113 raw_sha256=55a0cb65fade14d8e0d01cdcea78ab1d3128980135be2c4128d534522c80eb6f
+C1:S2C 140 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=113 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C1:S2C 141 0x35 BlockChange pos=(9,71,6) block=0:0 t=113 raw_sha256=b10bc09f76c2a1d4644230346afde5abff51fb7eb56ba5d48d0d8b4ba95b917c
+C1:S2C 142 0x68 WindowItems win=1 count=63 nonEmpty=[0=4:8:0,54=284:1:0,55=272:1:0] t=113 raw_sha256=5dfabe5f7a7d34d66d750d38a12205111195f166383bb47e30636229a1fcc489
+C1:S2C 143 0x67 SetSlot win=-1 slot=-1 item=empty t=113 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+C1:S2C 144 0x67 SetSlot win=1 slot=0 item=4:8:0 t=113 raw_sha256=eeabb663c513b29cae84a7a9798b1f47e64d8a525df34c6bb60f9182e6ba0bcf
+C1:S2C 145 0x67 SetSlot win=1 slot=54 item=284:1:0 t=113 raw_sha256=20ed660ef15ffb5b492ce6965b05fb7101ca6a4888f3db426a716a21010b1844
+C1:S2C 146 0x67 SetSlot win=1 slot=55 item=272:1:0 t=113 raw_sha256=259bc49775226a5acd88492e757b939edbb8f57ef70ff2da583634a0ef11d4cb
+C1:S2C 147 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=2 t=115 raw_sha256=bfbd15ecd7162c2a5d5350ad018e717a2e973a0f9cfba3243380f970d415670e
+C1:S2C 148 0x12 Animation entity=E2 anim=1 t=115 raw_sha256=normalized(entity-id)
+C1:S2C 149 0x05 PlayerInventory entity=E2 slot=0 item=284:0 t=116 raw_sha256=normalized(entity-id)
+C1:S2C 150 0x04 UpdateTime time=6119 t=120 raw_sha256=b8139c6f4e2825e5207560a27cd02ffcc79bf7fa2e7df55dcbb5ce92378334cc
+C1:S2C 151 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=2 t=120 raw_sha256=bfbd15ecd7162c2a5d5350ad018e717a2e973a0f9cfba3243380f970d415670e
+C1:S2C 152 0x6A Transaction win=1 action=1 accepted=true t=121 raw_sha256=755932c4daf9e76d710f61c7d9e2097c30157658308099f1ac7fe3e4a1bf7bc7
+C1:S2C 153 0x6A Transaction win=1 action=2 accepted=true t=125 raw_sha256=e70e545edede0a96ff03c5cbbec099cc7ddd7ae94102412129c793dbb81fe7a2
+C1:S2C 154 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=127 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C1:S2C 155 0x00 KeepAlive id=-617368324 t=127 raw_sha256=11c85ba14abb093ac2c73c14681dddc1c3c805f6b73ee56298b93075ac9669cb
+C1:S2C 156 0x04 UpdateTime time=6139 t=140 raw_sha256=42ec400ccacfdfe8c6caa6887dbcc8a420404f111f8ed714f4286b1cbb22a7c0
+C1:S2C 157 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=140 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C1:S2C 158 0x00 KeepAlive id=463741537 t=148 raw_sha256=caaaec7ebb135a7e445ae7cc4da3dc8814bb4c447efa505b880267744e7f72e9
+C1:S2C 159 0x04 UpdateTime time=6159 t=160 raw_sha256=a778475f2910f0cb9e62dd65e4a47efcf0504d8bccee398d053d718f04563c70
+C1:S2C 160 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=160 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C1:S2C 161 0x00 KeepAlive id=717038845 t=169 raw_sha256=9d36b852add471cb58f8ac4658c9140b476c820a24d8eda5fe46f64b67847528
+C1:S2C 162 0x04 UpdateTime time=6179 t=180 raw_sha256=e18b2824aae7bc1da8f050bf7636b66d64e9c83ab756489447725cc309c6e2d7
+C1:S2C 163 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=180 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C1:S2C 164 0x00 KeepAlive id=1124315674 t=190 raw_sha256=d4d0946b16d7c4feaa43bf07ee5f35511e58e466190d98c53289596133dd5767
+C1:S2C 165 0x04 UpdateTime time=6199 t=200 raw_sha256=135f3094745f76b1a3c7a14bfe16571b4d803a371ad530f645e9553d9026e041
+C1:S2C 166 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=200 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C1:S2C 167 0x00 KeepAlive id=1967170440 t=211 raw_sha256=bb5e0297ccbec1768d1d4e064849b8d32288ac254bcabac19e4c697f22ec531e
+C1:S2C 168 0x15 PickupSpawn entity=E3 item=4:8:0 pos=(NORM) vel=(NORM) t=218 raw_sha256=normalized(pickup-scatter)
+C1:S2C 169 0x35 BlockChange pos=(9,70,6) block=0:0 t=218 raw_sha256=8f913165eecfbbd6063efc9fe1cb2a7a12e0fca00cea7e36f17a08d74b6fad49
+C1:S2C 170 0x1C EntityVelocity entity=E3 vel=(NORM) t=218 raw_sha256=normalized(entity-vel)
+C1:S2C 171 0xC8 Statistic stat=16908572 delta=1 t=218 raw_sha256=0de9f3913d74123d6364e4159d5237cbb9cdb5fe047b18f384f7b2b5a3c50189
+C1:S2C 172 0xC8 Statistic stat=16777270 delta=1 t=218 raw_sha256=ad0b069f61ecb852f277e8e5e93e1062e6933c7e76376cc4b01f46d031768fe7
+C1:S2C 173 0x15 PickupSpawn entity=E4 item=54:1:0 pos=(NORM) vel=(NORM) t=218 raw_sha256=normalized(pickup-scatter)
+C1:S2C 174 0x1C EntityVelocity entity=E4 vel=(NORM) t=218 raw_sha256=normalized(entity-vel)
+C1:S2C 175 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=218 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C1:S2C 176 0x67 SetSlot win=0 slot=36 item=284:1:1 t=219 raw_sha256=a213d8800ef79ff69ca451d73df67a88686dbdea8f161aff2e9930fd8f8fe83f
+C1:S2C 177 0x04 UpdateTime time=6219 t=220 raw_sha256=b4a0ae769dae68730df2fb56da919a12d5442fd238ab86c7010cbbdd3ae65124
+C1:S2C 178 0x05 PlayerInventory entity=E2 slot=4 item=306:0 t=222 raw_sha256=normalized(entity-id)
+C1:S2C 179 0x05 PlayerInventory entity=E2 slot=3 item=307:0 t=224 raw_sha256=normalized(entity-id)
+C1:S2C 180 0x05 PlayerInventory entity=E2 slot=2 item=308:0 t=226 raw_sha256=normalized(entity-id)
+C1:S2C 181 0x05 PlayerInventory entity=E2 slot=1 item=309:0 t=228 raw_sha256=normalized(entity-id)
+C1:S2C 182 0x28 EntityMetadata entity=E2 meta=[0:0=2,16:0=0,1:1=300,17:0=0,8:2=0] t=229 raw_sha256=normalized(entity-id)
+C1:S2C 183 0x16 Collect collected=E4 collector=E1 t=230 raw_sha256=normalized(entity-id)
+C1:S2C 184 0x67 SetSlot win=0 slot=38 item=54:1:0 t=230 raw_sha256=445e34daac54b60250cf371e90dfd18358b83eb6293717c8d800f8ad0b673be4
+C1:S2C 185 0x1D DestroyEntity entity=E4 t=231 raw_sha256=normalized(entity-id)
+C1:S2C 186 0x28 EntityMetadata entity=E2 meta=[0:0=0] t=231 raw_sha256=normalized(entity-id)
+C1:S2C 187 0x00 KeepAlive id=-2096598383 t=232 raw_sha256=56a7aeda3322148eb1a73678b58d47a05a8896358fcb7ff99652489c0b33b4c8
+C1:S2C 188 0x21 RelEntityMoveLook entity=E2 d=(33,0,0) rot=(-64,0) t=239 raw_sha256=normalized(peer-move)
+C1:S2C 189 0x23 EntityHeadRotation entity=E2 headYaw=-64 t=235 raw_sha256=normalized(entity-id)
+C1:S2C 190 0x04 UpdateTime time=6239 t=240 raw_sha256=e71d1c8ec89533031992723330204af942aa62606c1d917db36ee8c82f18cfa8
+C1:S2C 191 0x1F RelEntityMove entity=E2 d=(83,0,0) t=251 raw_sha256=normalized(peer-move)
+C1:S2C 192 0x00 KeepAlive id=1190142272 t=253 raw_sha256=65b663f9212cfe7b1828ea92b60d64f75dcd0dcece5d176e90901a3d68325c04
+C1:S2C 193 0x1F RelEntityMove entity=E2 d=(38,0,0) t=257 raw_sha256=normalized(peer-move)
+C1:S2C 194 0x04 UpdateTime time=6259 t=260 raw_sha256=778d59f73ba7ecb4c35d551e9f17ec13711b40c1bf9454c2744eebd77b71035a
+C1:S2C 195 0x1F RelEntityMove entity=E2 d=(4,0,0) t=261 raw_sha256=normalized(peer-move)
+C1:S2C 196 0x03 Chat msg="\u00a77(WirePlayer1: Teleporting WirePlayer2 to WirePlayer1.)" t=261 raw_sha256=8c2d3b7ce42fe705b78391844f2211063975f1d5dd167e89bca18ada9a94e534
+C1:S2C 197 0x22 EntityTeleport entity=E2 pos=(302,2240,272) d=(4,0,0) rot=(-128,24) t=267 raw_sha256=normalized(peer-move)
+C1:S2C 198 0x23 EntityHeadRotation entity=E2 headYaw=-128 t=263 raw_sha256=normalized(entity-id)
+C1:S2C 199 0x03 Chat msg="\u00a7eWirePlayer2 left the game." t=267 raw_sha256=d1b2bb524d9bd14c19f38812af2b1127b3eae552616dc270d02bb31b068dab8c
+C1:S2C 200 0xC9 PlayerInfo name="WirePlayer2" online=false ping=NORM t=267 raw_sha256=normalized(player-ping)
+C1:S2C 201 0x03 Chat msg="\u00a77(WirePlayer1: Kicking WirePlayer2)" t=267 raw_sha256=aa206790e76376e7d01b1474bd28ea9f772e7b5cbc3b1371b314e59b7dc672e5
+C1:S2C 202 0x1D DestroyEntity entity=E2 t=268 raw_sha256=normalized(entity-id)
+C1:S2C 203 0x03 Chat msg="\u00a7eWirePlayer2 left the game." t=268 raw_sha256=d1b2bb524d9bd14c19f38812af2b1127b3eae552616dc270d02bb31b068dab8c
+C2:C2S 1 0x02 Handshake str="WirePlayer2;127.0.0.1:PORT" t=54 raw_sha256=normalized(ephemeral-port)
+C2:C2S 2 0x01 Login proto=29 user="WirePlayer2" levelType="" mode=0 dim=0 diff=0 height=0 maxPlayers=0 t=55 raw_sha256=0a16eae5fcfb9722c33e861d9901e5dab436d2ff15893b986ef98bf1d0f42f2a
+C2:C2S 3 0x0D PlayerLookMove x=11.5 y=70.0 stance=71.62000000476837 z=8.5 yaw=90.0 pitch=0.0 onGround=false t=56 raw_sha256=4f49a6aa1372a79338ee22a3c8b16ba829047472cde171ef86f1fbc6c4e16081
+C2:C2S 4 0x0D PlayerLookMove x=11.5 y=70.0 stance=71.62000000476837 z=8.5 yaw=90.0 pitch=0.0 onGround=false t=58 raw_sha256=4f49a6aa1372a79338ee22a3c8b16ba829047472cde171ef86f1fbc6c4e16081
+C2:C2S 5 0x0A Flying onGround=true t=59 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 6 0x00 KeepAlive id=143860160 t=76 raw_sha256=c53b9270d7fa9eaa103da962da4910b3dfa4c62a2095c039815de5cdd9292804
+C2:C2S 7 0x0A Flying onGround=true t=77 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 8 0x00 KeepAlive id=1662177330 t=97 raw_sha256=d0ad8bf365e40ea9101c26a8531c3ae4e922cdc839af58317fa9ed69c3fcbe16
+C2:C2S 9 0x0A Flying onGround=true t=98 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 10 0x0F Place pos=(9,70,6) dir=1 item=284:1:0 t=115 raw_sha256=285a48d14f88e5f223e8ebb706228559b62d63de2f418dc5663143e21ec443a2
+C2:C2S 11 0x12 Animation entity=E2 anim=1 t=115 raw_sha256=normalized(entity-id)
+C2:C2S 12 0x0A Flying onGround=true t=115 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 13 0x00 KeepAlive id=-301554635 t=118 raw_sha256=3d46fc70d145c7f0ebce58a0baf29cb5ee2fa35eb5871200a0a76c77d3f31950
+C2:C2S 14 0x0A Flying onGround=true t=119 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 15 0x66 WindowClick win=1 slot=0 btn=0 action=1 shift=false item=4:8:0 t=121 raw_sha256=b107de6718104393f458b6354d247ca9aaa78a7c1f0b7131b8b638621b34ba25
+C2:C2S 16 0x0A Flying onGround=true t=121 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 17 0x6A Transaction win=1 action=1 accepted=true t=122 raw_sha256=755932c4daf9e76d710f61c7d9e2097c30157658308099f1ac7fe3e4a1bf7bc7
+C2:C2S 18 0x0A Flying onGround=true t=123 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 19 0x00 KeepAlive id=38186494 t=139 raw_sha256=f25bcea642b75403177a7ebf33a0602dd9e689e2ee17fe80744e6a3d1a032c1f
+C2:C2S 20 0x0A Flying onGround=true t=140 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 21 0x00 KeepAlive id=-1070347379 t=160 raw_sha256=5a4377f5d363c6ff2d96d9bdb36332629f932473b45ca40a7024309ff7c14145
+C2:C2S 22 0x0A Flying onGround=true t=161 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 23 0x00 KeepAlive id=1581824117 t=181 raw_sha256=8fd7a6c8e2b6e229cb1ff0b6bf86dfaa1ebeac2bc836bdfc21e30aeafc11a5f5
+C2:C2S 24 0x0A Flying onGround=true t=182 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 25 0x00 KeepAlive id=1663263391 t=202 raw_sha256=f7d8ffcc8dab0e405db43bcb6aa22792004eb0f87b02eeab86d31b1a8e47e07c
+C2:C2S 26 0x0A Flying onGround=true t=203 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 27 0x65 CloseWindow win=1 t=219 raw_sha256=e83155872104d106afa62cd172fcf4b66b82aaeb1dfdb9cff31487b910cfd49d
+C2:C2S 28 0x66 WindowClick win=0 slot=38 btn=0 action=1 shift=false item=306:1:0 t=220 raw_sha256=85a491b3cf7623cbd2ae00743df3bcd7d6dacea5cc86a4f075c438f17d14605c
+C2:C2S 29 0x0A Flying onGround=true t=220 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 30 0x66 WindowClick win=0 slot=5 btn=0 action=2 shift=false item=empty t=221 raw_sha256=afbf6f76184a4613ff450c5cffd637240068532c172d309d03c450a6e3e40b92
+C2:C2S 31 0x0A Flying onGround=true t=221 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 32 0x66 WindowClick win=0 slot=39 btn=0 action=3 shift=false item=307:1:0 t=222 raw_sha256=96203dfb5bb97778b5a951eae91f1123182be4d5f4f544f6fc71722afa7238cf
+C2:C2S 33 0x0A Flying onGround=true t=222 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 34 0x66 WindowClick win=0 slot=6 btn=0 action=4 shift=false item=empty t=223 raw_sha256=22801f7432ce206f6307cbbe12730e8dfd11fd4ba11e5a7d312b7d6156389ca5
+C2:C2S 35 0x0A Flying onGround=true t=223 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 36 0x00 KeepAlive id=1182013824 t=223 raw_sha256=efc20101f754bccc340a0531a50c3f6538b6fa6e3d75c41799e3ff6b81d967d5
+C2:C2S 37 0x66 WindowClick win=0 slot=40 btn=0 action=5 shift=false item=308:1:0 t=224 raw_sha256=9620708429663966c0fcfd12beb698ef5994cf8d7b966a00d74cc19f09813459
+C2:C2S 38 0x0A Flying onGround=true t=224 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 39 0x66 WindowClick win=0 slot=7 btn=0 action=6 shift=false item=empty t=225 raw_sha256=88cb577bc8991183f77c258ae3d145fa66abc4fbfb6aa4df0b760ded4b1e6d85
+C2:C2S 40 0x0A Flying onGround=true t=225 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 41 0x66 WindowClick win=0 slot=41 btn=0 action=7 shift=false item=309:1:0 t=226 raw_sha256=a78b7c7a5b5d927dbf7670c79a24e7a3e6d4791be566b0ba40791b336cc368d3
+C2:C2S 42 0x0A Flying onGround=true t=226 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 43 0x66 WindowClick win=0 slot=8 btn=0 action=8 shift=false item=empty t=227 raw_sha256=639fb2d62e95b4036f6731ad3d0164454f2e9c4dd2b01b848d78bbc5344778be
+C2:C2S 44 0x0A Flying onGround=true t=227 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 45 0x13 EntityAction entity=E2 action=1 t=228 raw_sha256=normalized(entity-id)
+C2:C2S 46 0x0B PlayerPosition x=11.5 y=70.0 stance=71.53999999910593 z=8.5 onGround=true t=228 raw_sha256=5f0e7b6b2e64f1a6a255c69d87509809c1b489a3e7e4fcfd6e2ffc22541d9287
+C2:C2S 47 0x0A Flying onGround=true t=229 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C2:C2S 48 0x13 EntityAction entity=E2 action=2 t=231 raw_sha256=normalized(entity-id)
+C2:C2S 49 0x0B PlayerPosition x=11.5 y=70.0 stance=71.58800000324845 z=8.5 onGround=true t=231 raw_sha256=abc15eca543e350a60fdc82706d4873fbe7643cb188dd80e52949b986a32df6d
+C2:C2S 50 0x0B PlayerPosition x=11.5 y=70.0 stance=71.6072000041604 z=8.5 onGround=true t=232 raw_sha256=4be4e9ece2bd15d3a22e5ab60c6c0a700b3c3a8b3eb4a28be391ad30e2796486
+C2:C2S 51 0x0B PlayerPosition x=11.5 y=70.0 stance=71.61488000443205 z=8.5 onGround=true t=233 raw_sha256=8b4e59dc3fec2b820c1b0a315f2f295efd63f460c7c383e0685204029f3ebf94
+C2:C2S 52 0x0D PlayerLookMove x=11.59799998998642 y=70.0 stance=71.61795200454071 z=8.5 yaw=-90.0 pitch=0.0 onGround=true t=234 raw_sha256=779a744adf48e335dd53fd3ae58df970eb28ae797dd555cea5c6c94d086df183
+C2:C2S 53 0x0B PlayerPosition x=11.74950798072052 y=70.0 stance=71.61918080464238 z=8.5 onGround=true t=235 raw_sha256=6b8e961044e876d33247ae2d9e276a700592c8d65439278d118affa7622a57d9
+C2:C2S 54 0x0B PlayerPosition x=11.930231343256295 y=70.0 stance=71.61967232471216 z=8.5 onGround=true t=236 raw_sha256=db740688ca29fa2338048bf762ca6298f6deeba7cedd9ce2690bcb72f79dba20
+C2:C2S 55 0x0B PlayerPosition x=12.126906300648605 y=70.0 stance=71.61986893274297 z=8.5 onGround=true t=237 raw_sha256=85c708c92c2a814e47c32ece48a4aa07364f88ef5b7eb42ba008fa0b40c8c589
+C2:C2S 56 0x0B PlayerPosition x=12.332290829844222 y=70.0 stance=71.61994757595676 z=8.5 onGround=true t=238 raw_sha256=7caf74806f718b78af4e3b9849e2c9e5c9b79a645b52a480ab4e68064cfc4dd1
+C2:C2S 57 0x0B PlayerPosition x=12.542430785796801 y=70.0 stance=71.619979033243 z=8.5 onGround=true t=239 raw_sha256=203c3a7254d1dd21e01c0dcbe6802de3d0913e321c7102b59f7e77c8cf4ff1f3
+C2:C2S 58 0x0B PlayerPosition x=12.755167205060266 y=70.0 stance=71.61999161615768 z=8.5 onGround=true t=240 raw_sha256=6e6f65afc4ab941469c59fb72f4c1fec109836aba5aa09e80132302db6fe42cb
+C2:C2S 59 0x0B PlayerPosition x=12.969321293456142 y=70.0 stance=71.6199966493241 z=8.5 onGround=true t=241 raw_sha256=d789d4d26f2c1ca50debe2b18154ddecbc88699b48496a9403a8dc57c35354b8
+C2:C2S 60 0x0B PlayerPosition x=13.18424942928822 y=70.0 stance=71.61999866259066 z=8.5 onGround=true t=242 raw_sha256=78293c306d664859f79229906467861123146b626a7a82dd519f81c768f440b6
+C2:C2S 61 0x0B PlayerPosition x=13.399600195069556 y=70.0 stance=71.61999946789729 z=8.5 onGround=true t=243 raw_sha256=f25085a24a83b35235481e8015b883c690496a76b0b0a6ef0550714f56a9397f
+C2:C2S 62 0x0B PlayerPosition x=13.615181716829989 y=70.0 stance=71.61999979001993 z=8.5 onGround=true t=244 raw_sha256=eacdfd6d1c0265c9394bf20c0fc17abd556a7f15fe3cf988856a80c7534ef0ab
+C2:C2S 63 0x00 KeepAlive id=329006236 t=244 raw_sha256=2ff085700857538a906e6bd644cedf3c6c25b6cebd618767667f5ccdd483fe53
+C2:C2S 64 0x0B PlayerPosition x=13.830889231369643 y=70.0 stance=71.61999991886898 z=8.5 onGround=true t=245 raw_sha256=f5a7f188ccb44cdb9425746a35427ac5906f09a7e30c6d4dfdd6ac4ccf34fbbd
+C2:C2S 65 0x0B PlayerPosition x=14.046665537974743 y=70.0 stance=71.61999997040861 z=8.5 onGround=true t=246 raw_sha256=bce2395812a4fee14e060afa33327850bc2ab25f110f1cc1a3c6bc06b4e37e4f
+C2:C2S 66 0x0B PlayerPosition x=14.262479405051938 y=70.0 stance=71.61999999102447 z=8.5 onGround=true t=247 raw_sha256=6015c793e9dad9ea7dbac735e821760eae1e3042c712f118866034a0978eb691
+C2:C2S 67 0x0B PlayerPosition x=14.47831378014928 y=70.0 stance=71.61999999927082 z=8.5 onGround=true t=248 raw_sha256=699bb4e59187e769f2de69ff072dabf922da77b00b41cdb862d7e6ac065d8453
+C2:C2S 68 0x0B PlayerPosition x=14.694159352626922 y=70.0 stance=71.62000000256934 z=8.5 onGround=true t=249 raw_sha256=cb630e4cb90058db9057b1693f7080c4105697f6ead6b7ca8a334ddbdef6f326
+C2:C2S 69 0x0B PlayerPosition x=14.910011038874918 y=70.0 stance=71.62000000388876 z=8.5 onGround=true t=250 raw_sha256=ce2fac9022de4cb25d840432d74442ca28190680298c5a8dd5baa679a1c23935
+C2:C2S 70 0x0B PlayerPosition x=15.125866063241917 y=70.0 stance=71.62000000441653 z=8.5 onGround=true t=251 raw_sha256=7cd6f531660303e8572cd73fd9dc7f8bf78f8ef6f8c9abf4d3ddc6a149ebd586
+C2:C2S 71 0x0B PlayerPosition x=15.341722910222101 y=70.0 stance=71.62000000462763 z=8.5 onGround=true t=252 raw_sha256=eefc2dd8399a102eb9457608e08ce3f0bd8c6477a4b5aca6c5765d07382e82db
+C2:C2S 72 0x0B PlayerPosition x=15.557580752349201 y=70.0 stance=71.62000000471208 z=8.5 onGround=true t=253 raw_sha256=18d43c613dab69428688e560f18343bcd48a9a1e0ec6a8590658ef6403b4b0ea
+C2:C2S 73 0x0B PlayerPosition x=15.773439137826578 y=70.0 stance=71.62000000474585 z=8.5 onGround=true t=254 raw_sha256=8d9e871b918e290fb1d753b4af2730effda6061c0ae7c9a8ef830141c506c942
+C2:C2S 74 0x0B PlayerPosition x=15.989297819973244 y=70.0 stance=71.62000000475936 z=8.5 onGround=true t=255 raw_sha256=1df2972cd41d5f60ce49b1bdeefad8dd2bed0f16f427919fa34f0a416ff4be31
+C2:C2S 75 0x0B PlayerPosition x=16.20515666410136 y=70.0 stance=71.62000000476476 z=8.5 onGround=true t=256 raw_sha256=5906aa7790d62bd015f6d2b1442e01d71bbbc7e425da77adb380f06df1b1dcf4
+C2:C2S 76 0x0B PlayerPosition x=16.323015606684933 y=70.0 stance=71.62000000476694 z=8.5 onGround=true t=257 raw_sha256=ea82d04a38b51324ee707d9f0a19264aba1db1eb43b9d0e0df0fdbd5b788fff0
+C2:C2S 77 0x0B PlayerPosition x=16.387366596810104 y=70.0 stance=71.62000000476779 z=8.5 onGround=true t=258 raw_sha256=866824e5c86e81bc5a3b7e9240e9485239218f34b9fa91ec9bbfe4fc12aeb838
+C2:C2S 78 0x0B PlayerPosition x=16.422502241499544 y=70.0 stance=71.62000000476814 z=8.5 onGround=true t=259 raw_sha256=a96e59f5976c175b234aa8df616f3c928d9fd35538e37d5c775aff745eb12bde
+C2:C2S 79 0x0B PlayerPosition x=16.44168630572826 y=70.0 stance=71.62000000476829 z=8.5 onGround=true t=260 raw_sha256=dde09232d3760eadc598931a13329faa26c1c7624ecf6cacaa46dbd9bac70eb9
+C2:C2S 80 0x0B PlayerPosition x=16.45216080601378 y=70.0 stance=71.62000000476833 z=8.5 onGround=true t=261 raw_sha256=941c345f3dddd8b0cc09916db50997fbd7d1060e74f6a32eedbdbbbb13005a55
+C2:C2S 81 0x0B PlayerPosition x=16.457879883833954 y=70.0 stance=71.62000000476836 z=8.5 onGround=true t=262 raw_sha256=2465b1a947b398779f3a83f2b460acd928613e48fce6b0dc03b7ef6000e2ac8f
+C2:C2S 82 0x0D PlayerLookMove x=9.442731350406431 y=70.0 stance=71.62000000476837 z=8.5 yaw=180.0 pitch=35.0 onGround=false t=262 raw_sha256=432f61b1cdcc1ec6221936440e9d704cb2f263de47b3b1cd17e7079d4e560cb6
+C2:C2S 83 0x0D PlayerLookMove x=9.442731350406431 y=70.0 stance=71.62000000476837 z=8.5 yaw=180.0 pitch=35.0 onGround=false t=263 raw_sha256=432f61b1cdcc1ec6221936440e9d704cb2f263de47b3b1cd17e7079d4e560cb6
+C2:C2S 84 0x0B PlayerPosition x=9.458462001608414 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=264 raw_sha256=c7dffb5780bc5cd983f7286666a4ad150e14aa7514fa884a0939669a29cad5f6
+C2:C2S 85 0x0B PlayerPosition x=9.48971147550694 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=265 raw_sha256=4a6fc567832f4da9ce258403a1a2a4c314556a0c6834932f58bbff843fd2727a
+C2:C2S 86 0x00 KeepAlive id=-702492846 t=265 raw_sha256=873afe2aa90622c826605c7a14b457a0097d55478efbc412c943768d1d90a85a
+C2:C2S 87 0x0B PlayerPosition x=9.525876142682812 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=266 raw_sha256=14b22d1039a9ad12928e9a8952b3d3114bc30195a5c25cb515d612d57c9d3750
+C2:C2S 88 0x0B PlayerPosition x=9.566960173074513 y=70.0 stance=71.62000000476837 z=8.5 onGround=true t=267 raw_sha256=8d6c00896661021883ae2abb9a46ecfd81ffce9ace7b84f5a65e8fb19d8e96fb
+C2:S2C 1 0x02 Handshake str="-" t=54 raw_sha256=c96e3a714b555fab4ccd4e6f381b56b4d86420a107b70f62a5482decd7c798c6
+C2:S2C 2 0x01 Login entity=E2 user="" levelType="default" mode=0 dim=0 diff=1 height=0 maxPlayers=20 t=55 raw_sha256=normalized(entity-id)
+C2:S2C 3 0x06 SpawnPosition x=8 y=70 z=8 t=55 raw_sha256=2e380281160db6e0988c73c8ccac23ffdc50541a4ceb71e88668a848013935ff
+C2:S2C 4 0xCA PlayerAbilities invuln=false flying=false allowFly=false creative=false t=55 raw_sha256=4d26344c6f1a18b03570243a1b2a0f817fd22697f48e665c5612c6f4a6a9dac3
+C2:S2C 5 0x04 UpdateTime time=6055 t=55 raw_sha256=063fefc4d84e204e8f59bc957a12da23a4f45bbc9ac245e13c215a4a1be8f1ca
+C2:S2C 6 0x14 NamedEntitySpawn entity=E1 name="WirePlayer1" pos=(240,2240,272) rot=(-64,0) item=284 t=55 raw_sha256=normalized(entity-id)
+C2:S2C 7 0x05 PlayerInventory entity=E1 slot=0 item=284:0 t=55 raw_sha256=normalized(entity-id)
+C2:S2C 8 0x05 PlayerInventory entity=E1 slot=1 item=-1:0 t=55 raw_sha256=normalized(entity-id)
+C2:S2C 9 0x05 PlayerInventory entity=E1 slot=2 item=-1:0 t=55 raw_sha256=normalized(entity-id)
+C2:S2C 10 0x05 PlayerInventory entity=E1 slot=3 item=-1:0 t=55 raw_sha256=normalized(entity-id)
+C2:S2C 11 0x05 PlayerInventory entity=E1 slot=4 item=-1:0 t=55 raw_sha256=normalized(entity-id)
+C2:S2C 12 0x32 PreChunk cx=0 cz=0 load=true t=55 raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
+C2:S2C 13 0x32 PreChunk cx=1 cz=0 load=true t=55 raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
+C2:S2C 14 0x32 PreChunk cx=1 cz=1 load=true t=55 raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
+C2:S2C 15 0x32 PreChunk cx=0 cz=1 load=true t=55 raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
+C2:S2C 16 0x32 PreChunk cx=-1 cz=1 load=true t=55 raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
+C2:S2C 17 0x32 PreChunk cx=-1 cz=0 load=true t=55 raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
+C2:S2C 18 0x32 PreChunk cx=-1 cz=-1 load=true t=55 raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
+C2:S2C 19 0x32 PreChunk cx=0 cz=-1 load=true t=55 raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
+C2:S2C 20 0x32 PreChunk cx=1 cz=-1 load=true t=55 raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
+C2:S2C 21 0x32 PreChunk cx=2 cz=-1 load=true t=55 raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
+C2:S2C 22 0x32 PreChunk cx=2 cz=0 load=true t=55 raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
+C2:S2C 23 0x32 PreChunk cx=2 cz=1 load=true t=55 raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
+C2:S2C 24 0x32 PreChunk cx=2 cz=2 load=true t=55 raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
+C2:S2C 25 0x32 PreChunk cx=1 cz=2 load=true t=55 raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
+C2:S2C 26 0x32 PreChunk cx=0 cz=2 load=true t=55 raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
+C2:S2C 27 0x32 PreChunk cx=-1 cz=2 load=true t=55 raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
+C2:S2C 28 0x32 PreChunk cx=-2 cz=2 load=true t=55 raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
+C2:S2C 29 0x32 PreChunk cx=-2 cz=1 load=true t=55 raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
+C2:S2C 30 0x32 PreChunk cx=-2 cz=0 load=true t=55 raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
+C2:S2C 31 0x32 PreChunk cx=-2 cz=-1 load=true t=55 raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
+C2:S2C 32 0x32 PreChunk cx=-2 cz=-2 load=true t=55 raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
+C2:S2C 33 0x32 PreChunk cx=-1 cz=-2 load=true t=55 raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
+C2:S2C 34 0x32 PreChunk cx=0 cz=-2 load=true t=55 raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
+C2:S2C 35 0x32 PreChunk cx=1 cz=-2 load=true t=55 raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
+C2:S2C 36 0x32 PreChunk cx=2 cz=-2 load=true t=55 raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
+C2:S2C 37 0x32 PreChunk cx=3 cz=-2 load=true t=55 raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
+C2:S2C 38 0x32 PreChunk cx=3 cz=-1 load=true t=55 raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
+C2:S2C 39 0x32 PreChunk cx=3 cz=0 load=true t=55 raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
+C2:S2C 40 0x32 PreChunk cx=3 cz=1 load=true t=55 raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
+C2:S2C 41 0x32 PreChunk cx=3 cz=2 load=true t=55 raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
+C2:S2C 42 0x32 PreChunk cx=3 cz=3 load=true t=55 raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
+C2:S2C 43 0x32 PreChunk cx=2 cz=3 load=true t=55 raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
+C2:S2C 44 0x32 PreChunk cx=1 cz=3 load=true t=55 raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
+C2:S2C 45 0x32 PreChunk cx=0 cz=3 load=true t=55 raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
+C2:S2C 46 0x32 PreChunk cx=-1 cz=3 load=true t=55 raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
+C2:S2C 47 0x32 PreChunk cx=-2 cz=3 load=true t=55 raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
+C2:S2C 48 0x32 PreChunk cx=-3 cz=3 load=true t=55 raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
+C2:S2C 49 0x32 PreChunk cx=-3 cz=2 load=true t=55 raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
+C2:S2C 50 0x32 PreChunk cx=-3 cz=1 load=true t=55 raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
+C2:S2C 51 0x32 PreChunk cx=-3 cz=0 load=true t=55 raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
+C2:S2C 52 0x32 PreChunk cx=-3 cz=-1 load=true t=55 raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
+C2:S2C 53 0x32 PreChunk cx=-3 cz=-2 load=true t=55 raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
+C2:S2C 54 0x32 PreChunk cx=-3 cz=-3 load=true t=55 raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
+C2:S2C 55 0x32 PreChunk cx=-2 cz=-3 load=true t=55 raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
+C2:S2C 56 0x32 PreChunk cx=-1 cz=-3 load=true t=55 raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
+C2:S2C 57 0x32 PreChunk cx=0 cz=-3 load=true t=55 raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
+C2:S2C 58 0x32 PreChunk cx=1 cz=-3 load=true t=55 raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
+C2:S2C 59 0x32 PreChunk cx=2 cz=-3 load=true t=55 raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
+C2:S2C 60 0x32 PreChunk cx=3 cz=-3 load=true t=55 raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
+C2:S2C 61 0xC9 PlayerInfo name="WirePlayer1" online=true ping=NORM t=55 raw_sha256=normalized(player-ping)
+C2:S2C 62 0xC9 PlayerInfo name="WirePlayer2" online=true ping=NORM t=55 raw_sha256=normalized(player-ping)
+C2:S2C 63 0x0D PlayerLookMove x=11.5 stance=71.62000000476837 y=70.0 z=8.5 yaw=90.0 pitch=0.0 onGround=false t=55 raw_sha256=277b32b9783c511755d470f96cde71f5661260a0cf854c011f53ee339add62ce
+C2:S2C 64 0x04 UpdateTime time=6055 t=55 raw_sha256=063fefc4d84e204e8f59bc957a12da23a4f45bbc9ac245e13c215a4a1be8f1ca
+C2:S2C 65 0x68 WindowItems win=0 count=45 nonEmpty=[36=284:1:0,37=272:1:0,38=306:1:0,39=307:1:0,40=308:1:0,41=309:1:0] t=55 raw_sha256=b8d366dd1a14dbe92a2091ac93c2ebfa93e9799e7153f43e0797ee4ca33d74eb
+C2:S2C 66 0x67 SetSlot win=-1 slot=-1 item=empty t=55 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+C2:S2C 67 0x67 SetSlot win=0 slot=36 item=284:1:0 t=55 raw_sha256=ace60df290bc9f7198c0f6f6570ed0929e387c6d0fe944cdc8990d0c0ebccd37
+C2:S2C 68 0x67 SetSlot win=0 slot=37 item=272:1:0 t=55 raw_sha256=a44d93bf0e02ee6b483b22aeeeab5a4974ba2418deb5406c3c3ff2deca25ddbb
+C2:S2C 69 0x67 SetSlot win=0 slot=38 item=306:1:0 t=55 raw_sha256=b12b35150d570620206e75b2b2e6d81915931520c133e333eea5332027a6a6c9
+C2:S2C 70 0x67 SetSlot win=0 slot=39 item=307:1:0 t=55 raw_sha256=f725195db9779f5fe2d347ddfc785b7d87d6f26eb3cefec945af43d80336a510
+C2:S2C 71 0x67 SetSlot win=0 slot=40 item=308:1:0 t=55 raw_sha256=9b941f2b647fdb9ffe01b0d6539fe3ffd4a5aac5172278e9a6670aecf987fe1f
+C2:S2C 72 0x67 SetSlot win=0 slot=41 item=309:1:0 t=55 raw_sha256=8d170955e896a1a06ad10bd1f34c3efc95ab84c3db938c32c58122b8f54a5c71
+C2:S2C 73 0x08 UpdateHealth health=20 food=20 sat=5.0 t=56 raw_sha256=3a54df1d3fe2a7d16f23f84788dfcb0d19e0f2e202299a5d75dcbea310e61cbb
+C2:S2C 74 0x33 MapChunk cx=0 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=6e5829ca447c16a56f838fe99f988ca5f86b0313883b1557880ac62728778ca7 t=56 raw_sha256=7e3f3fdf44a1f4318c3de5571fceda8b7bd11a3d848df27d5f334ff9772c61fe
+C2:S2C 75 0x2B Experience bar=0.0 level=0 total=0 t=56 raw_sha256=eec855297bb026a7a3053234f2f1a71bffcd51a7d5e04a14eef5529a0b655f72
+C2:S2C 76 0x33 MapChunk cx=1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a81812d2b6e1390f1e0b57fa2fc86ec6563b66835921970af9da79803583117e t=58 raw_sha256=856b4594ccc9c9c7b73b9a86823dd138e64dcbf4c1da79099ff14c7f36369c0d
+C2:S2C 77 0x33 MapChunk cx=0 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=7cf7b903a89a28c11b6805f61223eebe425bb782486138afefb4a363377450c5 t=59 raw_sha256=4537c4dc9b0eb38a7e76b21edaff5f86acae5f15cbb8a019d0e0f3e7da4fb399
+C2:S2C 78 0x04 UpdateTime time=6059 t=60 raw_sha256=94eebf3e9d2fcfbcb84a6046166012d70c68edd07e7f150c9da8c4d631408f49
+C2:S2C 79 0x33 MapChunk cx=0 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=476fd4874fec44310eb4dd5d22f1d63d25aa85e0f9613afb97ae56d830070ccb t=60 raw_sha256=366120d408b7be1912a21b2d570338c0a4ecb010185a376abbad069889c25e43
+C2:S2C 80 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=60 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C2:S2C 81 0x33 MapChunk cx=-1 cz=0 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=5d61e38dfed4926667b477a0e96d661a843ccc20f6fe3e7e0dff89b2317ed18e t=61 raw_sha256=18d4102b9f059d1a10790e98b238747a2600c7eb5203fd0a3f3e674c3c75229f
+C2:S2C 82 0x33 MapChunk cx=1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=adcc72a5ac10f5d1e582ea531ce44d5242876a6a0954c6c08a63dde5babdf16a t=62 raw_sha256=9eef3962b98686212879f6f70e7cd3a808743bac0911b5edce48e83a9d5bd282
+C2:S2C 83 0x33 MapChunk cx=1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=231d1b75f02cefc9c553cc3880fa19c7f7683e9fdddae009c42681e13dec1fe9 t=63 raw_sha256=5cc49a4816eb3257f143a139e6c972013a41f5296f82e228f14dfc1cf926f2ec
+C2:S2C 84 0x33 MapChunk cx=-1 cz=1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=a3fb1ec390aa104474f1f2d16f62f42621de5c76b612dc16c6dd3c5d724dd1f4 t=64 raw_sha256=75c6e09332b2805caef3f5d8b8c6cfac00e1e08c84debca1ac0fc319bf77cf61
+C2:S2C 85 0x33 MapChunk cx=-1 cz=-1 init=true pmask=0x001F amask=0x0000 unused=0 decomp_len=51456 decomp_sha256=329924d7fc9584db5a426e71b9cd09343a9ffb07863d0be9632fddd1ae3bbc8d t=65 raw_sha256=89e6c1c5ea1753ec1319f64eab02cc07fa10e518031f9fadc271f85f494e81d2
+C2:S2C 86 0x33 MapChunk cx=2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0ad2f0ca8b2a711f7cc7ff4096a88ff97c4c83246d6d87574809dee8bb9af1b7 t=66 raw_sha256=ba8a0644597b27d59264e1e861956917229afa6acadcd7ab31b854971f9dae3d
+C2:S2C 87 0x33 MapChunk cx=0 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=6fae83fdaa4296d49100fd936dbb2bcced0ad07347db12fa3fbbc9f2624abf84 t=67 raw_sha256=d8ac61e9aaffea5d82582e907bb3af3412f36ce015c611abaa975f350d2f9b3b
+C2:S2C 88 0x33 MapChunk cx=2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=651a443477fe448ca2bc1b65ecdbba180154cc1aaf8b58fddaac9bbcc24c75f8 t=68 raw_sha256=e667f321b450584f3b13be401f4622aabffa000f31e08c410e9b91ebc835949f
+C2:S2C 89 0x33 MapChunk cx=0 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b311bd8caf1ae3372d788ee9c3c1f2429d3ee5f86ff02cf3c475530f72e25d03 t=69 raw_sha256=a8daaffcc906854f0d262eae02ad4d5cfa2ed13e104a5a72f3e3182f25537e54
+C2:S2C 90 0x33 MapChunk cx=2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=de2de3fce436150f211e4d14f8f82ecc6aa7221aa619827cb8fcab7e0939b703 t=70 raw_sha256=44fbfa4be8d0b889bfb198360c1912f69a5d427027ff24afa29f1baaf0c628bb
+C2:S2C 91 0x33 MapChunk cx=1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=84da39a757468adec4384f6ab023840b2bc988f5150f5c6d0bfa3719cf7fa6c5 t=71 raw_sha256=ff79bf045fb8c5f21f800211356d236a5321429904675471258b11f69d68a9e9
+C2:S2C 92 0x33 MapChunk cx=1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=19c73aed9ca4e0273f9b3472bb9d34a5f68ea7d48507c8c149f1b36cc66fe58d t=72 raw_sha256=23f5c98a788b8f85eed6585b3bf395d5ddb475b94c7c86b0663464a927f7d6bb
+C2:S2C 93 0x33 MapChunk cx=-2 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=47b15fae6782baf4cabb25a0fe1f77236a767579489e02cfefb519f94af4e8a4 t=73 raw_sha256=1e2d57ba3071a51824d80548509758162ee40ab2f1e80299695103aea8849581
+C2:S2C 94 0x33 MapChunk cx=-1 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7f464e806b82c526f5258974ed782207d46e45deb781081bda195d4ee3f3600a t=74 raw_sha256=38a2116750ac160d0410913a7957aaf5024823de681c409d64be7ea9d9098eca
+C2:S2C 95 0x00 KeepAlive id=143860160 t=75 raw_sha256=c53b9270d7fa9eaa103da962da4910b3dfa4c62a2095c039815de5cdd9292804
+C2:S2C 96 0x33 MapChunk cx=-1 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=ad75460fd8ab31b280f44f11e91de2ed7aedc83b49f4fc0e7cba9c127ad7f2b7 t=75 raw_sha256=f59f35e1c8c46f3c8224e75fc593f74abd5c969612f88aca0cd471ef0a66f3d5
+C2:S2C 97 0x33 MapChunk cx=-2 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7ef9aec4d0db13708c7138ca5ffd24907febe01b7fc21521ef45631da4d7e622 t=76 raw_sha256=62d289d09b8f6b1e923946aa9b2c47c5f7f6d1315e8892c725e1e182165ea6b1
+C2:S2C 98 0x33 MapChunk cx=-2 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=872d33134108cc0e8da05526cf7bf6453665d600e829f50a8c123f5e91bfa375 t=77 raw_sha256=084374990c0d0753f8b6fd75837600bc434140cd187b7ffff3acfc3f477805c9
+C2:S2C 99 0x33 MapChunk cx=2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e3138a039821c43fae338e764bc7a3da2580f1b4d21e4810d1460ea49ef57b18 t=78 raw_sha256=1b96b312221be2d68dbc0cc328131597b7bb37dacfd04f2e691f4402bd0a1329
+C2:S2C 100 0x33 MapChunk cx=2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=7fd8978b3c6d0a0abc74ac98272b0cca7f64caa3984eaf3456303a0cf6e17899 t=79 raw_sha256=f02d1b27498144ecd010a9bb7313c910db807ae20b17832825dec85dca0e703b
+C2:S2C 101 0x04 UpdateTime time=6079 t=80 raw_sha256=1883ddd9e8cdd9c640fdf07a720bff103ae8a4edf78274f1cd49693ed64017f3
+C2:S2C 102 0x33 MapChunk cx=3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0064319c097e3632564621103dcd4fba45bc829b09378a58c499009631a61a99 t=80 raw_sha256=1d28afa9f0a0c01b5a1a0bc78af0f8d6304a499467deff6264877592260f3431
+C2:S2C 103 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=80 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C2:S2C 104 0x33 MapChunk cx=3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=78f294a2148855774da99b4fb13de34837351d73cdc7f6f7fc42d25fc590c086 t=81 raw_sha256=24ac40ae67495cd7de48566ddcd5043c122f28b149ca5b50807f9feed6985afa
+C2:S2C 105 0x33 MapChunk cx=-2 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=3f51080d4ba53688f5fbad7536f5d9c4d8b0597d23f788adf53defe9773aeca0 t=82 raw_sha256=157bc1a381e5c978d99fa36fd5d68477143ae9d73273176ba56050ffc52515a2
+C2:S2C 106 0x33 MapChunk cx=3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=f98735c6da6d1d942982de186a45a7d533ca98a22f0da68cb80bd027712fcc04 t=83 raw_sha256=28f5ede977a173844ffa60f2a87c80f7a6eadb771d2eee7e9e12c2e08b521cf4
+C2:S2C 107 0x33 MapChunk cx=0 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=02ec5787cddaa41344e1512667c9672ee48251e7adccd0a45512469b1004af1c t=84 raw_sha256=d0538ee1666a1467209172ecb3e901c7275ee0b95339b1016caffd2f9e837813
+C2:S2C 108 0x33 MapChunk cx=-2 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=9bdbf93164add2438e4bc9095ca88cc74007f03dbdd38a77d5bc9d57fc4c3911 t=85 raw_sha256=c0d7c3d040f6a953e1a9886148db905a4fef78272722b869d76ea248591c8d89
+C2:S2C 109 0x33 MapChunk cx=0 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e2f77f47dd20ae2da002f823ae86ed2cc0d00c8a79aa148f9baf9896a1f27f80 t=86 raw_sha256=0d0ac28c58ef23edfc3f81c5d5838d9548e9324fdc515f28ac38f36ee61337ff
+C2:S2C 110 0x33 MapChunk cx=1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=67446b7486462a9bc0aa63c3bfb2eb641f7f12231a13b9951e2d10dd28aa97dc t=87 raw_sha256=16b068fcf096b5e95c9049da37920af6b703126bd0cba8dfeecfdd4f97eff723
+C2:S2C 111 0x33 MapChunk cx=1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=2efe7270df7beda48aee6c6dcba04e64a84b4b2bc8e1d6bb75dc248a699e8114 t=88 raw_sha256=548ae1654fed558d2ac60e321189a92e7661ba1d38b5c7ae9298f5d01077a8e3
+C2:S2C 112 0x33 MapChunk cx=-1 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=41fab5e91fc02fc958efe74e782a148d03a0ea910f9607187f6b4c4d1ff79665 t=89 raw_sha256=7e02d36b7804fec669f20206c496218046b4c8550c34503982a68a9b4c930c38
+C2:S2C 113 0x33 MapChunk cx=-3 cz=0 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=611053694d54d2e63701fe30fa58947b10c3a71e5ff7d6416651254c6cfd5393 t=90 raw_sha256=18e7d7e39fa6a597167254acb8fa58e4a48bcc91a7ab8d99d02dbbad439e7f3a
+C2:S2C 114 0x33 MapChunk cx=-1 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=59bda16cf271dd29eeedecce496e92efd809bfed45ac593c43ad0c796bf6689c t=91 raw_sha256=c1b4a51af1126c4c62acfb9cd0b25d45528f42686ed7512e6148f4089c8c8602
+C2:S2C 115 0x33 MapChunk cx=-3 cz=1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=0e70d6a4ecd97f64fef52c48c73f065a2fdffa6200cbfc84823e0f2ec4423499 t=92 raw_sha256=f8b148fb8d1a8ddb0d0d2c0b81446d1b6e5ca3202286fd7411bfeff0817f9594
+C2:S2C 116 0x33 MapChunk cx=-3 cz=-1 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=2ebf19d27e67536cdda63625298b52753ba39339266b62891553995a5e227009 t=93 raw_sha256=470a3e27bb448ec9d5cbdf2683b6f2fe0f80b2fc186112f0b82fdbb06ea46bb2
+C2:S2C 117 0x33 MapChunk cx=3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=20193ab258a6f95338d1003d354328a645bb3f1830c4420be006c782f4e8675d t=94 raw_sha256=eb0d477903b761fd94f96e8b0e9718515f2ed07699a2dee47e7cf6e048a34fcb
+C2:S2C 118 0x33 MapChunk cx=3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=34ae5312ad39bb3625e1d4385ac75556ff04d2157f8e42b4006a26766f0e86d7 t=95 raw_sha256=75a226340b20ba129d9c3a7ab3919c8e22cad959cc6a68d34a28b821279b706a
+C2:S2C 119 0x00 KeepAlive id=1662177330 t=96 raw_sha256=d0ad8bf365e40ea9101c26a8531c3ae4e922cdc839af58317fa9ed69c3fcbe16
+C2:S2C 120 0x33 MapChunk cx=2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=686d36f1639d51675392143f4cdbb550503430fc99e040a93827bddca2717cf3 t=96 raw_sha256=c7e10ad96e56ae5b2680d0093828a42947e1bc72c60c442ca90d0ed0991c80c0
+C2:S2C 121 0x33 MapChunk cx=2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e6b47d42cb52b8b36644f41228e18de74501ce04f1f89120eb2adda01a5fa868 t=97 raw_sha256=00b19cfbce9706170652e12c76d1f7d200fd41854887b76b0d1a9967cad3529f
+C2:S2C 122 0x33 MapChunk cx=-2 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=1a03f7847352524a1476deb83c22e054e558a50e2bc0df1f1f6be0353fdf69f6 t=98 raw_sha256=62636a75b13f3f040cfd2e06fe7bedfb82043f79fa0701f82439b65a8a7b55a3
+C2:S2C 123 0x33 MapChunk cx=-2 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=e219186b23bcdf4af89376fb4b50c4cf001ccb5e06f0d34aad86dc3395334475 t=99 raw_sha256=9c1e8bc5e55c874bbe82a0791c4bcb6435b10d23192b6b9a24e7eeab9bf17719
+C2:S2C 124 0x04 UpdateTime time=6099 t=100 raw_sha256=34d6f5b7e476c49f96c2ba9897f19875647802f34e600ebb8098ddef8e7d1983
+C2:S2C 125 0x33 MapChunk cx=-3 cz=2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=c990c4a2e9b02ccb5eea0c02814f9fd50c7f605209dde7802a65389791e06d92 t=100 raw_sha256=8a23c5b5e5f81df535561bc1d1d06d56ffc2f80226455d18b66b0bc40f5411b1
+C2:S2C 126 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=100 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C2:S2C 127 0x33 MapChunk cx=-3 cz=-2 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=86b5e425d45d1ca0b58250f23fa67727c83e3ae2afe696683a8707dadef1b949 t=101 raw_sha256=f9a5ba8c6e46a64a8b189ff3ad815b14c5192a8fd821645d3146e8dfadb90041
+C2:S2C 128 0x33 MapChunk cx=3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=542e295b78a430d61e17e22c14ca2a79176b088bd5a845aa1a27defdf0413123 t=102 raw_sha256=10308c09f8abd42033400c023e7535e571573a52f31e7d76034d554f791ae741
+C2:S2C 129 0x33 MapChunk cx=3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=060d884d04aed8489827818d0ffc5fb1e1b912fa6dd51bab867cb23dd912ef73 t=103 raw_sha256=2fe5c358ffd140c2dbe5e6770cbe203781d0af22e5ae52f7607679fe4bba7178
+C2:S2C 130 0x33 MapChunk cx=-3 cz=3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=32e3c617f5eb9ec5e62ecec0a42c5a6fb8fb5bb0082217fb73d68093c923685f t=104 raw_sha256=9e7dccf8d7326286b5cd72b3921da4f4e8dca66bcded4ba00fcd4c8537b3a22d
+C2:S2C 131 0x33 MapChunk cx=-3 cz=-3 init=true pmask=0x000F amask=0x0000 unused=0 decomp_len=41216 decomp_sha256=b7c0a84fa7e8691a3d4cab8e31bc93a57c2851d69e89a043968306f84bdaca2f t=105 raw_sha256=576fc567dd5ffe15c1faa0833708b818d848498dd472cfb100aa6681870f442b
+C2:S2C 132 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=113 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C2:S2C 133 0x12 Animation entity=E1 anim=1 t=113 raw_sha256=normalized(entity-id)
+C2:S2C 134 0x05 PlayerInventory entity=E1 slot=0 item=284:0 t=114 raw_sha256=normalized(entity-id)
+C2:S2C 135 0x64 OpenWindow win=1 type=0 title="container.chest" slots=27 t=115 raw_sha256=5b5b871cbacb3a8beb6da3169cc8b53fd2074a5287c6023f0f85259f6feae89d
+C2:S2C 136 0x35 BlockChange pos=(9,70,6) block=54:3 t=115 raw_sha256=55a0cb65fade14d8e0d01cdcea78ab1d3128980135be2c4128d534522c80eb6f
+C2:S2C 137 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=2 t=115 raw_sha256=bfbd15ecd7162c2a5d5350ad018e717a2e973a0f9cfba3243380f970d415670e
+C2:S2C 138 0x35 BlockChange pos=(9,71,6) block=0:0 t=115 raw_sha256=b10bc09f76c2a1d4644230346afde5abff51fb7eb56ba5d48d0d8b4ba95b917c
+C2:S2C 139 0x68 WindowItems win=1 count=63 nonEmpty=[0=4:8:0,54=284:1:0,55=272:1:0,56=306:1:0,57=307:1:0,58=308:1:0,59=309:1:0] t=115 raw_sha256=385f80fbe3a737deeed6105b43825dd3116781cb46ac296dc021e42510113bbb
+C2:S2C 140 0x67 SetSlot win=-1 slot=-1 item=empty t=115 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+C2:S2C 141 0x67 SetSlot win=1 slot=0 item=4:8:0 t=115 raw_sha256=eeabb663c513b29cae84a7a9798b1f47e64d8a525df34c6bb60f9182e6ba0bcf
+C2:S2C 142 0x67 SetSlot win=1 slot=54 item=284:1:0 t=115 raw_sha256=20ed660ef15ffb5b492ce6965b05fb7101ca6a4888f3db426a716a21010b1844
+C2:S2C 143 0x67 SetSlot win=1 slot=55 item=272:1:0 t=115 raw_sha256=259bc49775226a5acd88492e757b939edbb8f57ef70ff2da583634a0ef11d4cb
+C2:S2C 144 0x67 SetSlot win=1 slot=56 item=306:1:0 t=115 raw_sha256=672985f7a98d1965969a77996e5d240476baed3c74c79f631cfb070150e6cd76
+C2:S2C 145 0x67 SetSlot win=1 slot=57 item=307:1:0 t=115 raw_sha256=878987783d8bef4d16c58a48cb229230cc4f3a47b087b4c18294ff3bc746182e
+C2:S2C 146 0x67 SetSlot win=1 slot=58 item=308:1:0 t=115 raw_sha256=bcb6f2830dd5d1a7489e4b7280a4802acca11d57048dad673740df6a0199499b
+C2:S2C 147 0x67 SetSlot win=1 slot=59 item=309:1:0 t=115 raw_sha256=3457d659f19de39eeedb53ad9c66ca8b2524dd1396978542bf94aa1e43dea18b
+C2:S2C 148 0x00 KeepAlive id=-301554635 t=117 raw_sha256=3d46fc70d145c7f0ebce58a0baf29cb5ee2fa35eb5871200a0a76c77d3f31950
+C2:S2C 149 0x04 UpdateTime time=6119 t=120 raw_sha256=b8139c6f4e2825e5207560a27cd02ffcc79bf7fa2e7df55dcbb5ce92378334cc
+C2:S2C 150 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=2 t=120 raw_sha256=bfbd15ecd7162c2a5d5350ad018e717a2e973a0f9cfba3243380f970d415670e
+C2:S2C 151 0x6A Transaction win=1 action=1 accepted=false t=121 raw_sha256=6e94c0c568466ae33f38f3ca425e96efa4ab8cf869971a60ef712f0475f124d9
+C2:S2C 152 0x68 WindowItems win=1 count=63 nonEmpty=[54=284:1:0,55=272:1:0,56=306:1:0,57=307:1:0,58=308:1:0,59=309:1:0] t=121 raw_sha256=4e18e5edfc628705072fd7fbfbfd5015052e401fceb2277ceae99d51d0eb59e4
+C2:S2C 153 0x67 SetSlot win=-1 slot=-1 item=empty t=121 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+C2:S2C 154 0x67 SetSlot win=1 slot=0 item=empty t=122 raw_sha256=e18d02f4f1dfd16518db69f3ef8821d34455fcdab722ed718010bec0444cad7f
+C2:S2C 155 0x67 SetSlot win=1 slot=0 item=4:8:0 t=126 raw_sha256=eeabb663c513b29cae84a7a9798b1f47e64d8a525df34c6bb60f9182e6ba0bcf
+C2:S2C 156 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=127 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C2:S2C 157 0x1F RelEntityMove entity=E1 d=(53,0,0) t=136 raw_sha256=normalized(peer-move)
+C2:S2C 158 0x00 KeepAlive id=38186494 t=138 raw_sha256=f25bcea642b75403177a7ebf33a0602dd9e689e2ee17fe80744e6a3d1a032c1f
+C2:S2C 159 0x1F RelEntityMove entity=E1 d=(6,0,0) t=138 raw_sha256=normalized(peer-move)
+C2:S2C 160 0x04 UpdateTime time=6139 t=140 raw_sha256=42ec400ccacfdfe8c6caa6887dbcc8a420404f111f8ed714f4286b1cbb22a7c0
+C2:S2C 161 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=140 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C2:S2C 162 0x20 EntityLook entity=E1 rot=(-128,24) t=142 raw_sha256=normalized(peer-move)
+C2:S2C 163 0x23 EntityHeadRotation entity=E1 headYaw=-128 t=142 raw_sha256=normalized(entity-id)
+C2:S2C 164 0x12 Animation entity=E1 anim=1 t=143 raw_sha256=normalized(entity-id)
+C2:S2C 165 0x12 Animation entity=E1 anim=1 t=150 raw_sha256=normalized(entity-id)
+C2:S2C 166 0x12 Animation entity=E1 anim=1 t=157 raw_sha256=normalized(entity-id)
+C2:S2C 167 0x00 KeepAlive id=-1070347379 t=159 raw_sha256=5a4377f5d363c6ff2d96d9bdb36332629f932473b45ca40a7024309ff7c14145
+C2:S2C 168 0x04 UpdateTime time=6159 t=160 raw_sha256=a778475f2910f0cb9e62dd65e4a47efcf0504d8bccee398d053d718f04563c70
+C2:S2C 169 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=160 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C2:S2C 170 0x12 Animation entity=E1 anim=1 t=164 raw_sha256=normalized(entity-id)
+C2:S2C 171 0x12 Animation entity=E1 anim=1 t=171 raw_sha256=normalized(entity-id)
+C2:S2C 172 0x12 Animation entity=E1 anim=1 t=178 raw_sha256=normalized(entity-id)
+C2:S2C 173 0x04 UpdateTime time=6179 t=180 raw_sha256=e18b2824aae7bc1da8f050bf7636b66d64e9c83ab756489447725cc309c6e2d7
+C2:S2C 174 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=180 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C2:S2C 175 0x00 KeepAlive id=1581824117 t=180 raw_sha256=8fd7a6c8e2b6e229cb1ff0b6bf86dfaa1ebeac2bc836bdfc21e30aeafc11a5f5
+C2:S2C 176 0x12 Animation entity=E1 anim=1 t=185 raw_sha256=normalized(entity-id)
+C2:S2C 177 0x12 Animation entity=E1 anim=1 t=192 raw_sha256=normalized(entity-id)
+C2:S2C 178 0x12 Animation entity=E1 anim=1 t=199 raw_sha256=normalized(entity-id)
+C2:S2C 179 0x04 UpdateTime time=6199 t=200 raw_sha256=135f3094745f76b1a3c7a14bfe16571b4d803a371ad530f645e9553d9026e041
+C2:S2C 180 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=1 t=200 raw_sha256=3e0af6f2177b35011f0f8cb73053eb3214f351623d43b1dbd028132b60add60e
+C2:S2C 181 0x00 KeepAlive id=1663263391 t=201 raw_sha256=f7d8ffcc8dab0e405db43bcb6aa22792004eb0f87b02eeab86d31b1a8e47e07c
+C2:S2C 182 0x12 Animation entity=E1 anim=1 t=206 raw_sha256=normalized(entity-id)
+C2:S2C 183 0x12 Animation entity=E1 anim=1 t=213 raw_sha256=normalized(entity-id)
+C2:S2C 184 0x3D DoorChange effect=2001 pos=(9,70,6) data=12342 t=218 raw_sha256=00c97e81ecf9361a815b51040fd5a5d18c690bc0f58b9da1a2bde6aa27c753b8
+C2:S2C 185 0x35 BlockChange pos=(9,70,6) block=0:0 t=218 raw_sha256=8f913165eecfbbd6063efc9fe1cb2a7a12e0fca00cea7e36f17a08d74b6fad49
+C2:S2C 186 0x15 PickupSpawn entity=E3 item=4:8:0 pos=(NORM) vel=(NORM) t=218 raw_sha256=normalized(pickup-scatter)
+C2:S2C 187 0x1C EntityVelocity entity=E3 vel=(NORM) t=218 raw_sha256=normalized(entity-vel)
+C2:S2C 188 0x15 PickupSpawn entity=E4 item=54:1:0 pos=(NORM) vel=(NORM) t=218 raw_sha256=normalized(pickup-scatter)
+C2:S2C 189 0x1C EntityVelocity entity=E4 vel=(NORM) t=218 raw_sha256=normalized(entity-vel)
+C2:S2C 190 0x65 CloseWindow win=1 t=218 raw_sha256=e83155872104d106afa62cd172fcf4b66b82aaeb1dfdb9cff31487b910cfd49d
+C2:S2C 191 0x36 PlayNoteBlock pos=(9,70,6) inst=1 pitch=0 t=218 raw_sha256=ecaaa0b9f458ac12ddef63a4f5fef209ea49411158ec2877a4c43fb7648f5a0e
+C2:S2C 192 0x04 UpdateTime time=6219 t=220 raw_sha256=b4a0ae769dae68730df2fb56da919a12d5442fd238ab86c7010cbbdd3ae65124
+C2:S2C 193 0x6A Transaction win=0 action=1 accepted=true t=220 raw_sha256=c2d50f01724567a99497bce4c9e79669e2c5b32a63705ba82a935681b8827ab3
+C2:S2C 194 0x6A Transaction win=0 action=2 accepted=true t=221 raw_sha256=22fbf084c0617ea5a421fae77c92320c57691fd3438b06ad7d6636460b7af557
+C2:S2C 195 0x6A Transaction win=0 action=3 accepted=true t=222 raw_sha256=839568853ed5546a301b2524e9799db955f6b2f55ffc580a6ae5d3aaa41d7456
+C2:S2C 196 0x00 KeepAlive id=1182013824 t=222 raw_sha256=efc20101f754bccc340a0531a50c3f6538b6fa6e3d75c41799e3ff6b81d967d5
+C2:S2C 197 0x6A Transaction win=0 action=4 accepted=true t=223 raw_sha256=ba9c0d95c84e01e62d44c071fd2ec5f50bee278d6a601657982ca2658e298c1f
+C2:S2C 198 0x6A Transaction win=0 action=5 accepted=true t=224 raw_sha256=01128919b397f9fe9d8e39f17d91899ef22491f01d09c0bc0788dbe9fc6a3717
+C2:S2C 199 0x6A Transaction win=0 action=6 accepted=true t=225 raw_sha256=3b4c584d799e14d614d4eb3077c8d3f8c67118ffe26d9f5a0cdce4f5de365684
+C2:S2C 200 0x6A Transaction win=0 action=7 accepted=true t=226 raw_sha256=398b22f7fa36bb959374eb25a4954fae2f44bfed6e05ae24c9494381754093f5
+C2:S2C 201 0x6A Transaction win=0 action=8 accepted=true t=227 raw_sha256=9517e83dc3ecab8172802017c1c8be247a9f61eab791f932b70aa5e7dcb7492f
+C2:S2C 202 0x28 EntityMetadata entity=E2 meta=[0:0=2,16:0=0,1:1=300,17:0=0,8:2=0] t=229 raw_sha256=normalized(entity-id)
+C2:S2C 203 0x16 Collect collected=E4 collector=E1 t=230 raw_sha256=normalized(entity-id)
+C2:S2C 204 0x1D DestroyEntity entity=E4 t=231 raw_sha256=normalized(entity-id)
+C2:S2C 205 0x28 EntityMetadata entity=E2 meta=[0:0=0] t=231 raw_sha256=normalized(entity-id)
+C2:S2C 206 0x04 UpdateTime time=6239 t=240 raw_sha256=e71d1c8ec89533031992723330204af942aa62606c1d917db36ee8c82f18cfa8
+C2:S2C 207 0x00 KeepAlive id=329006236 t=243 raw_sha256=2ff085700857538a906e6bd644cedf3c6c25b6cebd618767667f5ccdd483fe53
+C2:S2C 208 0x04 UpdateTime time=6259 t=260 raw_sha256=778d59f73ba7ecb4c35d551e9f17ec13711b40c1bf9454c2744eebd77b71035a
+C2:S2C 209 0x0D PlayerLookMove x=9.442731350406431 stance=71.62000000476837 y=70.0 z=8.5 yaw=180.0 pitch=35.0 onGround=false t=261 raw_sha256=428140a41b7c4f78040f5dd4bd07cf6009a66dbc05a79a39d9684b2053da34c4
+C2:S2C 210 0x03 Chat msg="\u00a77(WirePlayer1: Teleporting WirePlayer2 to WirePlayer1.)" t=261 raw_sha256=8c2d3b7ce42fe705b78391844f2211063975f1d5dd167e89bca18ada9a94e534
+C2:S2C 211 0x00 KeepAlive id=-702492846 t=264 raw_sha256=873afe2aa90622c826605c7a14b457a0097d55478efbc412c943768d1d90a85a
+C2:S2C 212 0xFF KickDisconnect reason="Kicked by admin" t=267 raw_sha256=b73402d8653907fce7cd254094c83fb607c223abacf3e3a4df06488e751aaa06
+end 721
