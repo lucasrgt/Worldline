@@ -207,6 +207,7 @@ public final class WireRunner {
         recorder.writeArrivals(outDir.resolve("free-arrivals.txt"));
       }
       proxyErrors = new ArrayList<>(recorder.errors());
+      WireMappedArm.capture(arm, captured, proxyErrors);
       if (exit != 0) {
         clientErr = "client exited with status " + exit;
         proxyErrors.add(clientErr);
@@ -220,7 +221,6 @@ public final class WireRunner {
     String stateText = Files.isRegularFile(stateOut)
         ? Files.readString(stateOut, StandardCharsets.UTF_8) : "client_error=" + clientErr + "\n";
     WireEvidence.deleteTree(runDir);
-    WireMappedArm.captureClock(arm, captured, proxyErrors);
     WireNormalizer.Result norm = WireNormalizer.normalize(captured, protocol, game);
     return new SessionRun(captured, norm, stateText, proxyErrors);
   }

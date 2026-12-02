@@ -58,3 +58,45 @@ def find(folder):
                                control_sha256=sha256(paths[0].read_bytes()).hexdigest(),
                                candidate_sha256=sha256(paths[1].read_bytes()).hexdigest())
     return None
+
+
+def coordinates(path):
+    out = {}
+    with path.open() as stream:
+        records = csv.reader(stream, delimiter="\t")
+        if next(records, None) != ["client", "sequence", "tick", "fields", "raw_sha256"]:
+            raise ValueError("unexpected pre-chunk header")
+        for line, (peer, seq, tick, fields, digest) in enumerate(records, 2):
+            pos = re.fullmatch(r"cx=(-?\d+) cz=(-?\d+) load=(true|false)", fields)
+            key = peer, int(seq), int(tick)
+            if not pos or not re.fullmatch("[0-9a-f]{64}", digest) or key in out:
+                raise ValueError("invalid pre-chunk record")
+            out[key] = line, pos.groups(), fields, digest
+    return out
+
+
+def prechunk(folder):
+    log = (folder / "runner.log").read_text(errors="replace")
+    wait = (r"Caused by: java.lang.IllegalStateException: timed out waiting for overworld-chunks-49 "
+            r"after 400 steps [^\n]*\n\s+at OfficialClientOps\.failTimeout\(")
+    if not re.search(wait, log):
+        return None
+    try:
+        baseline, changed = (coordinates(folder / arm / "prechunk.tsv") for arm in ("control", "candidate"))
+    except (ValueError, OSError):
+        return None
+    for key, (line, new, fields, digest) in changed.items():
+        if key not in baseline:
+            return None
+        _, old, expected, original_digest = baseline[key]
+        if old == new and digest == original_digest:
+            continue
+        if old[0] != new[0] or old[2] != new[2] or old[1] == new[1] or digest == original_digest:
+            return None
+        peer, seq, tick = key
+        first = dict(source="candidate/prechunk.tsv", line=line, tick=tick,
+                     control=f"{peer} S2C #{seq} PreChunk {expected}",
+                     candidate=f"{peer} S2C #{seq} PreChunk {fields}")
+        return first, dict(kind="wire-chunk-announcement", client_wait="overworld-chunks-49",
+                           expected_packet_sha256=original_digest, candidate_packet_sha256=digest)
+    return None

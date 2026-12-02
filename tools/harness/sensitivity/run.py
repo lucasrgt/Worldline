@@ -159,8 +159,11 @@ def classify(folder, result, exit_code):
             rejected = None
             if result["domain"] == "saves":
                 rejected = save_rejection.find(folder)
-            elif result["domain"] == "wire" and result["mutant"] == "wire-time":
-                rejected = wire_rejection.find(folder)
+            elif result["domain"] == "wire":
+                if result["mutant"] == "wire-time":
+                    rejected = wire_rejection.find(folder)
+                elif result["mutant"] == "wire-prechunk-z":
+                    rejected = wire_rejection.prechunk(folder)
             if rejected:
                 first, evidence = rejected
                 result.update(status="detected", first=first, rejection=evidence)

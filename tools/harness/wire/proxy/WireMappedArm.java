@@ -24,17 +24,24 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
     });
   }
 
-  static void captureClock(WireMappedArm arm, List<WirePacket> packets, List<String> errors) throws IOException {
+  static void capture(WireMappedArm arm, List<WirePacket> packets, List<String> errors) throws IOException {
     if (arm == null || !errors.isEmpty()) return;
     var out = new StringBuilder("client\tsequence\ttick\tpacket\tvalue\n");
+    var chunks = new StringBuilder("client\tsequence\ttick\tfields\traw_sha256\n");
     for (WirePacket packet : packets) {
       if (!WireDecoder.S2C.equals(packet.direction()) || packet.unknown()) continue;
+      if (packet.packetId() == 0x32) {
+        chunks.append(packet.clientTag()).append('\t').append(packet.dirSeq()).append('\t')
+            .append(packet.tick()).append('\t').append(packet.rawFields()).append('\t')
+            .append(packet.rawSha256()).append('\n');
+      }
       if (packet.packetId() != 4 && packet.packetId() != 9) continue;
       out.append(packet.clientTag()).append('\t').append(packet.dirSeq()).append('\t')
           .append(packet.tick()).append('\t').append(packet.packetId()).append('\t')
           .append(packet.timeValue()).append('\n');
     }
     Files.writeString(arm.observation.resolve("clock.tsv"), out);
+    Files.writeString(arm.observation.resolve("prechunk.tsv"), chunks);
   }
 
   private static WireMappedArm create(Path mapped, Path jar, List<String> options, Path arm) throws IOException {

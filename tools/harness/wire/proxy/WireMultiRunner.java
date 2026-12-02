@@ -41,6 +41,7 @@ final class WireMultiRunner {
       captured = relay != null ? WireStepRelay.tag(recorder.packets(), relay)
           : recorder.packetsWithArrivalTicks();
       proxyErrors = new ArrayList<>(recorder.errors());
+      WireMappedArm.capture(arm, captured, proxyErrors);
       if (exit != 0) {
         String err = "multi-client host exited with status " + exit;
         proxyErrors.add(err);
@@ -53,7 +54,6 @@ final class WireMultiRunner {
     }
     String combinedState = "[C1]\n" + readState(stateC1) + "[C2]\n" + readState(stateC2);
     WireEvidence.deleteTree(runDir);
-    WireMappedArm.captureClock(arm, captured, proxyErrors);
     WireNormalizer.Result norm = WireMultiNormalizer.normalize(captured, protocol, game);
     return new WireRunner.SessionRun(captured, norm, combinedState, proxyErrors);
   }
