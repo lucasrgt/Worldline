@@ -1,25 +1,12 @@
 import java.io.File;
-import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.src.AnvilSaveHandler;
 import net.minecraft.src.Block;
 import net.minecraft.src.ChunkCoordinates;
-import net.minecraft.src.ConsoleCommandHandler;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityPlayerMP;
-import net.minecraft.src.EntityTracker;
 import net.minecraft.src.ItemInWorldManager;
-import net.minecraft.src.PropertyManager;
-import net.minecraft.src.ServerConfigurationManager;
-import net.minecraft.src.StatList;
-import net.minecraft.src.ThreadedFileIOBase;
-import net.minecraft.src.World;
-import net.minecraft.src.WorldManager;
 import net.minecraft.src.WorldServer;
-import net.minecraft.src.WorldServerMulti;
-import net.minecraft.src.WorldSettings;
-import net.minecraft.src.WorldType;
 
 /** RetroMCP-mapped implementation of SavesGame over real Minecraft 1.2.5 server save paths. */
 final class MappedSaves125Game implements SavesGame {
@@ -35,48 +22,11 @@ final class MappedSaves125Game implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
-    StatList.func_27092_a(); // MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
-    SavesSeeds.writeObject(server, MinecraftServer.class, "commandHandler",
-        new ConsoleCommandHandler(server));
-    PropertyManager props = new PropertyManager(new File(runDirectory, "server.properties"));
-    server.propertyManagerObj = props;
-    // MinecraftServer.startServer (offsets 99-244) and initWorld read these from server.properties
-    // (the cases set none of them, so they keep their defaults)
-    SavesSeeds.writeObject(server, MinecraftServer.class, "hostname", props.getStringProperty("server-ip", ""));
-    server.onlineMode = props.getBooleanProperty("online-mode", true);
-    server.spawnPeacefulMobs = props.getBooleanProperty("spawn-animals", true);
-    server.field_44002_p = props.getBooleanProperty("spawn-npcs", true);
-    server.pvpOn = props.getBooleanProperty("pvp", true);
-    server.allowFlight = props.getBooleanProperty("allow-flight", false);
-    server.motd = props.getStringProperty("motd", "A Minecraft Server");
-    SavesSeeds.writeObject(server, MinecraftServer.class, "serverPort", props.getIntProperty("server-port", 25565));
-    server.buildLimit = 256; // max-build-height, read after level-type (offset 584)
-    server.networkServer = MappedSaves125Net.createListenSink(server);
-    server.configManager = new ServerConfigurationManager(server);
-    server.entityTracker[0] = new EntityTracker(server, 0);
-    server.entityTracker[1] = new EntityTracker(server, -1);
-    server.entityTracker[2] = new EntityTracker(server, 1);
-    server.worldMngr = new WorldServer[3];
-    server.field_40028_g = new long[3][100];
-    WorldSettings settings = new WorldSettings(worldSeed, 0, true, false, WorldType.DEFAULT);
-    AnvilSaveHandler saveHandler = new AnvilSaveHandler(runDirectory, "world", true);
-    overworld = new WorldServer(server, saveHandler, "world", 0, settings);
-    initDim(0, overworld);
-    nether = new WorldServerMulti(server, saveHandler, "world", -1, settings, overworld);
-    initDim(1, nether);
-    end = new WorldServerMulti(server, saveHandler, "world", 1, settings, overworld);
-    initDim(2, end);
-  }
-
-  private void initDim(int index, WorldServer world) {
-    server.worldMngr[index] = world;
-    world.addWorldAccess(new WorldManager(server, world));
-    world.difficultySetting = server.propertyManagerObj.getIntProperty("difficulty", 1);
-    world.setAllowedSpawnTypes(server.propertyManagerObj.getBooleanProperty("spawn-monsters", true),
-        server.spawnPeacefulMobs);
-    world.getWorldInfo().setGameType(0);
-    server.configManager.setPlayerManager(server.worldMngr);
+    WorldServer[] dims = MappedSaves125SetupOps.createWorlds(server, runDirectory, worldSeed);
+    overworld = dims[0];
+    nether = dims[1];
+    end = dims[2];
   }
 
   private WorldServer world(int dimension) {
@@ -313,28 +263,12 @@ final class MappedSaves125Game implements SavesGame {
 
   @Override
   public void drainIo() {
-    try {
-      ThreadedFileIOBase.threadedIOInstance.waitForFinish();
-    } catch (InterruptedException error) {
-      Thread.currentThread().interrupt();
-      throw new IllegalStateException("interrupted waiting for File IO Thread", error);
-    }
+    MappedSaves125GapOps.drainIo();
   }
 
   @Override
   public Map<String, String> randomRoles() {
-    Map<String, String> roles = new HashMap<String, String>();
-    roles.put("net/minecraft/src/World", "world");
-    roles.put("net/minecraft/src/Entity", "entity");
-    roles.put("net/minecraft/src/BlockChest", "block");
-    roles.put("net/minecraft/src/BlockFurnace", "block");
-    roles.put("net/minecraft/src/BlockDispenser", "block");
-    roles.put("net/minecraft/src/BlockBrewingStand", "block");
-    roles.put("net/minecraft/src/Item", "item");
-    roles.put("net/minecraft/src/TileEntityDispenser", "tile");
-    roles.put("net/minecraft/src/TileEntityEnchantmentTable", "tile");
-    roles.put("net/minecraft/src/Explosion", "explosion");
-    return roles;
+    return MappedSaves125SetupOps.randomRoles();
   }
 
   @Override
@@ -345,5 +279,65 @@ final class MappedSaves125Game implements SavesGame {
   @Override
   public int blockId(Object block) {
     return ((Block) block).blockID;
+  }
+
+  @Override public int blockIdAt(int d, int x, int y, int z) {
+    return world(d).getBlockId(x, y, z);
+  }
+  @Override public void configureNoteBlockEx(int d, int x, int y, int z, byte n, boolean pr) {
+    MappedSaves125GapOps.configureNoteBlockEx(world(d), x, y, z, n, pr);
+  }
+  @Override public void createAndLoginPlayerEx(int d, String u, double x, double y, double z,
+      float yaw, float pitch, int hp, int fire, int air, float fall, boolean sl, int st,
+      int[] bed, int[][] main, int[][] armor) {
+    MappedSaves125GapOps.createAndLoginPlayerEx(server, world(d), d, u, x, y, z, yaw, pitch,
+        hp, fire, air, fall, sl, st, bed, main, armor);
+  }
+  @Override public void reloadAndLoginPlayerEx(String u) {
+    MappedSaves125GapOps.reloadAndLoginPlayerEx(server, overworld, u);
+  }
+  @Override public void updatePlayerHealthAndFire(String u, int hp, int fire) {
+    MappedSaves125GapOps.updatePlayerHealthAndFire(server, u, hp, fire);
+  }
+  @Override public String inspectPlayer(String u) {
+    return MappedSaves125InspectOps.inspectPlayer(server, u);
+  }
+  @Override public String inspectTileEntity(int d, int x, int y, int z) {
+    return MappedSaves125InspectOps.inspectTileEntity(world(d), x, y, z);
+  }
+  @Override public long probeSaveFormatWorldTime(File runDir, String name) {
+    return MappedSaves125GapOps.probeSaveFormatWorldTime(runDir, name);
+  }
+  @Override public String checkSessionLockGuard(boolean sa, boolean un, int d, int cx, int cz) {
+    return MappedSaves125GapOps.checkSessionLockGuard(this, world(d), sa, un, d, cx, cz);
+  }
+  @Override public int allocateMapId(int d) {
+    return world(d).getUniqueDataId("map");
+  }
+  @Override public void createAndUseMap(int d, int id, int xc, int zc, byte md, byte sc,
+      byte[] c, String holder) {
+    MappedSaves125GapOps.createAndUseMap(server, world(d), id, xc, zc, md, sc, c, holder);
+  }
+  @Override public String inspectMap(int d, String mapName) {
+    return MappedSaves125InspectOps.inspectMap(world(d), mapName);
+  }
+  @Override public void markMapDirty(int d, String mapName) {
+    MappedSaves125GapOps.markMapDirty(world(d), mapName);
+  }
+  @Override public void saveWorldInfoDirect(int d) {
+    world(d).getSaveHandler().saveWorldInfo(world(d).getWorldInfo());
+  }
+  @Override public String probeSaveEdgeFailures(File tmpDir) {
+    return MappedSaves125GapOps.probeSaveEdgeFailures(overworld, tmpDir);
+  }
+  @Override public void useMapAndUpdate(int d, int mapId, String u, int upd, int pkts,
+      boolean keepHeld) {
+    MappedSaves125GapOps.useMapAndUpdate(server, world(d), mapId, u, upd, pkts, keepHeld);
+  }
+  @Override public void triggerChunkQueueOverlap(int d, int startCx, int count, int cz) {
+    MappedSaves125GapOps.triggerChunkQueueOverlap(world(d), startCx, count, cz);
+  }
+  @Override public void convertMcRegionEdge(File runDir) {
+    MappedSaves125GapOps.convertMcRegionEdge(runDir);
   }
 }

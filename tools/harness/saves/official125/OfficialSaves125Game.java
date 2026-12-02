@@ -1,5 +1,4 @@
 import java.io.File;
-import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.server.MinecraftServer;
 
@@ -20,45 +19,11 @@ final class OfficialSaves125Game implements SavesGame {
 
   @Override
   public void create(File runDirectory, long worldSeed) {
-    ky.a(); // StatList.func_27092_a: MinecraftServer.main offset 0, which runs Block and Item <clinit>
     server = new MinecraftServer();
-    SavesSeeds.writeObject(server, MinecraftServer.class, "A", new un(server)); // commandHandler
-    server.d = new sv(new File(runDirectory, "server.properties")); // propertyManagerObj
-    // MinecraftServer.startServer (offsets 99-244) and initWorld read these from server.properties
-    // (the cases set none of them, so they keep their defaults)
-    SavesSeeds.writeObject(server, MinecraftServer.class, "y", server.d.a("server-ip", "")); // hostname
-    server.n = server.d.a("online-mode", true); // onlineMode, getBooleanProperty
-    server.o = server.d.a("spawn-animals", true); // spawnPeacefulMobs
-    server.p = server.d.a("spawn-npcs", true); // field_44002_p
-    server.q = server.d.a("pvp", true); // pvpOn
-    server.r = server.d.a("allow-flight", false); // allowFlight
-    server.s = server.d.a("motd", "A Minecraft Server"); // motd
-    SavesSeeds.writeObject(server, MinecraftServer.class, "z", server.d.a("server-port", 25565)); // serverPort
-    server.t = 256; // buildLimit: max-build-height, read after level-type (offset 584)
-    server.c = OfficialSaves125Net.createListenSink(server); // networkServer
-    server.h = new jg(server); // configManager
-    server.m[0] = new xa(server, 0); // entityTracker
-    server.m[1] = new xa(server, -1);
-    server.m[2] = new xa(server, 1);
-    server.e = new gp[3]; // worldMngr
-    server.g = new long[3][100]; // field_40028_g
-    ip settings = new ip(worldSeed, 0, true, false, ej.b); // WorldSettings(WorldType.DEFAULT)
-    ux saveHandler = new ux(runDirectory, "world", true); // AnvilSaveHandler
-    overworld = new gp(server, saveHandler, "world", 0, settings);
-    initDim(0, overworld);
-    nether = new hy(server, saveHandler, "world", -1, settings, overworld); // WorldServerMulti
-    initDim(1, nether);
-    end = new hy(server, saveHandler, "world", 1, settings, overworld);
-    initDim(2, end);
-  }
-
-  private void initDim(int index, gp world) {
-    server.e[index] = world;
-    world.a(new gk(server, world)); // addWorldAccess(WorldManager)
-    world.q = server.d.a("difficulty", 1); // difficultySetting, getIntProperty
-    world.a(server.d.a("spawn-monsters", true), server.o); // setAllowedSpawnTypes
-    world.s().d(0); // getWorldInfo().setGameType(0)
-    server.h.a(server.e); // configManager.setPlayerManager
+    gp[] dims = OfficialSaves125SetupOps.createWorlds(server, runDirectory, worldSeed);
+    overworld = dims[0];
+    nether = dims[1];
+    end = dims[2];
   }
 
   private gp world(int dimension) {
@@ -299,18 +264,7 @@ final class OfficialSaves125Game implements SavesGame {
 
   @Override
   public Map<String, String> randomRoles() {
-    Map<String, String> roles = new HashMap<String, String>();
-    roles.put("ge", "world"); // World
-    roles.put("tv", "entity"); // Entity
-    roles.put("f", "block"); // BlockChest
-    roles.put("uf", "block"); // BlockFurnace
-    roles.put("zz", "block"); // BlockDispenser
-    roles.put("gd", "block"); // BlockBrewingStand
-    roles.put("id", "item"); // Item
-    roles.put("bm", "tile"); // TileEntityDispenser
-    roles.put("db", "tile"); // TileEntityEnchantmentTable
-    roles.put("sb", "explosion"); // Explosion
-    return roles;
+    return OfficialSaves125SetupOps.randomRoles();
   }
 
   @Override
@@ -321,5 +275,65 @@ final class OfficialSaves125Game implements SavesGame {
   @Override
   public int blockId(Object block) {
     return ((vz) block).bO; // Block.blockID
+  }
+
+  @Override public int blockIdAt(int d, int x, int y, int z) {
+    return world(d).a(x, y, z);
+  }
+  @Override public void configureNoteBlockEx(int d, int x, int y, int z, byte n, boolean pr) {
+    OfficialSaves125GapOps.configureNoteBlockEx(world(d), x, y, z, n, pr);
+  }
+  @Override public void createAndLoginPlayerEx(int d, String u, double x, double y, double z,
+      float yaw, float pitch, int hp, int fire, int air, float fall, boolean sl, int st,
+      int[] bed, int[][] main, int[][] armor) {
+    OfficialSaves125GapOps.createAndLoginPlayerEx(server, world(d), d, u, x, y, z, yaw, pitch,
+        hp, fire, air, fall, sl, st, bed, main, armor);
+  }
+  @Override public void reloadAndLoginPlayerEx(String u) {
+    OfficialSaves125GapOps.reloadAndLoginPlayerEx(server, overworld, u);
+  }
+  @Override public void updatePlayerHealthAndFire(String u, int hp, int fire) {
+    OfficialSaves125GapOps.updatePlayerHealthAndFire(server, u, hp, fire);
+  }
+  @Override public String inspectPlayer(String u) {
+    return OfficialSaves125InspectOps.inspectPlayer(server, u);
+  }
+  @Override public String inspectTileEntity(int d, int x, int y, int z) {
+    return OfficialSaves125InspectOps.inspectTileEntity(world(d), x, y, z);
+  }
+  @Override public long probeSaveFormatWorldTime(File runDir, String name) {
+    return OfficialSaves125GapOps.probeSaveFormatWorldTime(runDir, name);
+  }
+  @Override public String checkSessionLockGuard(boolean sa, boolean un, int d, int cx, int cz) {
+    return OfficialSaves125GapOps.checkSessionLockGuard(this, world(d), sa, un, d, cx, cz);
+  }
+  @Override public int allocateMapId(int d) {
+    return world(d).b("map");
+  }
+  @Override public void createAndUseMap(int d, int id, int xc, int zc, byte md, byte sc,
+      byte[] c, String holder) {
+    OfficialSaves125GapOps.createAndUseMap(server, world(d), id, xc, zc, md, sc, c, holder);
+  }
+  @Override public String inspectMap(int d, String mapName) {
+    return OfficialSaves125InspectOps.inspectMap(world(d), mapName);
+  }
+  @Override public void markMapDirty(int d, String mapName) {
+    OfficialSaves125GapOps.markMapDirty(world(d), mapName);
+  }
+  @Override public void saveWorldInfoDirect(int d) {
+    world(d).r().a(world(d).s()); // getSaveHandler().saveWorldInfo(getWorldInfo())
+  }
+  @Override public String probeSaveEdgeFailures(File tmpDir) {
+    return OfficialSaves125GapOps.probeSaveEdgeFailures(overworld, tmpDir);
+  }
+  @Override public void useMapAndUpdate(int d, int mapId, String u, int upd, int pkts,
+      boolean keepHeld) {
+    OfficialSaves125GapOps.useMapAndUpdate(server, world(d), mapId, u, upd, pkts, keepHeld);
+  }
+  @Override public void triggerChunkQueueOverlap(int d, int startCx, int count, int cz) {
+    OfficialSaves125GapOps.triggerChunkQueueOverlap(world(d), startCx, count, cz);
+  }
+  @Override public void convertMcRegionEdge(File runDir) {
+    OfficialSaves125GapOps.convertMcRegionEdge(runDir);
   }
 }
