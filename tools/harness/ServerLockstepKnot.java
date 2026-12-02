@@ -102,15 +102,14 @@ final class ServerLockstepKnot {
   }
 
   /**
-   * classes/intermediary-<key>. The key hashes the mappings, the official JAR, the remapper and the
-   * compile stamp that records what classes/official was built from (a rebuild deletes classes/ whole).
+   * classes-<build>/intermediary-<key>. The key hashes the mappings, the official JAR and the remapper; the
+   * enclosing class tree is already keyed by what classes/official was built from.
    */
   private static Path twinDir(Path root, Path classes, ServerLockstepVariant variant, Path official)
       throws IOException {
     MessageDigest digest = HexDigest.sha256();
     for (Path file : List.of(variant.mappings(), official,
-        root.resolve("tools/harness/lockstep/remap/LockstepRemap.java"),
-        classes.resolveSibling(classes.getFileName() + ".stamp")))
+        root.resolve("tools/harness/lockstep/remap/LockstepRemap.java")))
       digestFile(digest, file);
     return classes.resolve(TWIN + "-" + HexDigest.hex(digest.digest()).substring(0, 16));
   }

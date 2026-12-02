@@ -1,4 +1,11 @@
 import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -10,6 +17,7 @@ import java.util.zip.ZipInputStream;
 /** Compiles the server lockstep twins into a stamped class tree that later runs reuse. */
 final class ServerLockstepBuild {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
+  private static final String COMPLETE = ".complete";
   private final Path root;
   private final Path out;
   private final ServerLockstepGame game;
@@ -20,19 +28,44 @@ final class ServerLockstepBuild {
     this.game = game;
   }
 
+  /**
+   * Returns classes-<key> for the current inputs. Each input set gets its own tree, staged privately and
+   * published by an atomic rename under a file lock, so a harness edit never deletes classes that a
+   * verify already running in this worktree still loads. Trees for other input sets are pruned after a day.
+   */
   Path build() throws Exception {
-    Path classes = out.resolve("classes");
-    Path lockstep = root.resolve("tools/harness/lockstep");
     Path mapped = game.mappedBin(root);
     require(Files.isRegularFile(mapped.resolve("net/minecraft/src/World.class")),
         "mapped server classes are missing for " + game.id + ": " + mapped);
     Path official = game.officialJar(root);
-    CompileStamp stamp = new CompileStamp(classes, game.buildInputs(root));
-    if (stamp.current() && Files.isRegularFile(classes.resolve("lockstep-agent.jar")))
-      return classes; // generated twins (classes/intermediary-<key>) are published once by ServerLockstepKnot
-    stamp.invalidate();
-    if (Files.exists(classes))
-      SafeTreeDelete.delete(classes);
+    String key = new CompileStamp(out.resolve("classes"), game.buildInputs(root)).digest();
+    Path classes = out.resolve("classes-" + key);
+    if (Files.isRegularFile(classes.resolve(COMPLETE)))
+      return classes;
+    Files.createDirectories(out);
+    try (FileChannel channel = FileChannel.open(out.resolve("classes.lock"), StandardOpenOption.CREATE,
+        StandardOpenOption.WRITE)) {
+      FileLock lock = channel.lock();
+      try {
+        if (!Files.isRegularFile(classes.resolve(COMPLETE))) {
+          Path staging = out.resolve(classes.getFileName() + ".staging");
+          for (Path stale : List.of(staging, classes))
+            if (Files.exists(stale))
+              SafeTreeDelete.delete(stale); // incomplete: no process can have started from it
+          compile(staging, mapped, official);
+          Files.writeString(staging.resolve(COMPLETE), key + "\n");
+          Files.move(staging, classes, StandardCopyOption.ATOMIC_MOVE);
+        }
+        prune(classes);
+      } finally {
+        lock.release();
+      }
+    }
+    return classes;
+  }
+
+  private void compile(Path classes, Path mapped, Path official) throws Exception {
+    Path lockstep = root.resolve("tools/harness/lockstep");
     List<Path> common = sources(lockstep.resolve("common"));
     common.add(root.resolve("tools/harness/HexDigest.java"));
     common.add(root.resolve("tools/harness/wire/sync/NetworkWriterSchedule.java")); // the wire's writer schedule
@@ -49,8 +82,25 @@ final class ServerLockstepBuild {
     officialSources.addAll(sources(lockstep.resolve(game.officialSources)));
     javac(classes.resolve("official"), official, officialSources, false);
     extractResources(official, classes.resolve("resources"));
-    stamp.write();
-    return classes;
+  }
+
+  /** Deletes complete trees of other input sets (and the pre-keyed classes/ tree) published over a day ago. */
+  private void prune(Path keep) throws IOException {
+    FileTime cutoff = FileTime.from(Instant.now().minus(Duration.ofDays(1)));
+    List<Path> trees;
+    try (Stream<Path> listing = Files.list(out)) {
+      trees = listing.filter(path -> path.getFileName().toString().startsWith("classes")
+          && Files.isDirectory(path) && !path.equals(keep)).toList();
+    }
+    for (Path tree : trees) {
+      boolean legacy = tree.getFileName().toString().equals("classes");
+      Path marker = legacy ? out.resolve("classes.stamp") : tree.resolve(COMPLETE);
+      if (Files.isRegularFile(marker) && Files.getLastModifiedTime(marker).compareTo(cutoff) < 0) {
+        SafeTreeDelete.delete(tree);
+        if (legacy)
+          Files.delete(marker);
+      }
+    }
   }
 
   private void javac(Path output, Path classpath, List<Path> sources, boolean internalAsm) throws Exception {

@@ -26,6 +26,11 @@ final class CompileStamp {
     key = text.toString();
   }
 
+  /** A short hash of the inputs, for builders that keep one output directory per input set. */
+  String digest() {
+    return HexDigest.hex(HexDigest.sha256().digest(key.getBytes(StandardCharsets.UTF_8))).substring(0, 16);
+  }
+
   /** True when the last complete build used exactly these inputs. */
   boolean current() throws IOException {
     return Files.isRegularFile(file) && Files.readString(file, StandardCharsets.UTF_8).equals(key);
