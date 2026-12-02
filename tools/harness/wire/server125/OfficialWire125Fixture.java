@@ -1,6 +1,7 @@
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -17,14 +18,13 @@ public final class OfficialWire125Fixture {
       throw new IllegalArgumentException("usage: OfficialWire125Fixture OUTPUT_DIR [--multi]");
     }
     boolean multi = arguments.length == 2 && "--multi".equals(arguments[1]);
-    Path dir = Path.of(arguments[0]).toAbsolutePath().normalize();
+    Path dir = Paths.get(arguments[0]).toAbsolutePath().normalize();
     Files.createDirectories(dir);
-    Files.writeString(dir.resolve("server.properties"),
-        "level-name=world\nlevel-seed=" + WireRandom.WORLD_SEED + "\nview-distance=3\n"
-            + "allow-nether=true\nspawn-monsters=false\nspawn-animals=true\n"
-            + "spawn-npcs=true\ngenerate-structures=false\ngamemode=0\ndifficulty=1\n"
-            + "level-type=DEFAULT\n",
-        StandardCharsets.UTF_8);
+    String props = "level-name=world\nlevel-seed=" + WireRandom.WORLD_SEED + "\nview-distance=3\n"
+        + "allow-nether=true\nspawn-monsters=false\nspawn-animals=true\n"
+        + "spawn-npcs=true\ngenerate-structures=false\ngamemode=0\ndifficulty=1\n"
+        + "level-type=DEFAULT\n";
+    Files.write(dir.resolve("server.properties"), props.getBytes(StandardCharsets.UTF_8));
     WireRandom.seedMathRandom();
     buildWorld(dir, multi);
     Files.deleteIfExists(dir.resolve("world/level.dat_old"));

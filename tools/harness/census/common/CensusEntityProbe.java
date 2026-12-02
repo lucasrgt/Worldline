@@ -1,21 +1,24 @@
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /** Drives all entity behavioral census probes and emits signed TSV tables. */
 public final class CensusEntityProbe {
-  private static final List<String> ARMOR_TIERS = List.of(
-      "none", "leather", "chain", "iron", "gold", "diamond");
+  private static final List<String> ARMOR_TIERS = Collections.unmodifiableList(Arrays.asList(
+      "none", "leather", "chain", "iron", "gold", "diamond"));
   private static final int[] DIFFICULTIES = {1, 2, 3};
-  private static final List<String> KNOCKBACK_SCENARIOS = List.of(
-      "cardinal_rest", "diagonal_rest", "cardinal_moving");
-  private static final List<String> SPAWN_CONDITIONS = List.of(
+  private static final List<String> KNOCKBACK_SCENARIOS = Collections.unmodifiableList(
+      Arrays.asList("cardinal_rest", "diagonal_rest", "cardinal_moving"));
+  private static final List<String> SPAWN_CONDITIONS = Collections.unmodifiableList(Arrays.asList(
       "grass_daylight_y65", "grass_dark_y65", "stone_dark_y65", "stone_dim_y65",
       "stone_bright_y65", "sand_daylight_y65", "netherrack_dark_y65", "water_daylight_y65",
-      "stone_dark_y10_slimechunk", "stone_dark_y10_nonslime", "stone_dark_y65_peaceful");
-  private static final Set<String> ATTACKERS = Set.of(
-      "Monster", "Creeper", "Skeleton", "Spider", "Giant", "Zombie", "Slime", "Ghast",
-      "PigZombie", "Wolf", "Arrow", "Snowball", "PrimedTnt", "Player");
+      "stone_dark_y10_slimechunk", "stone_dark_y10_nonslime", "stone_dark_y65_peaceful"));
+  private static final Set<String> ATTACKERS = Collections.unmodifiableSet(new HashSet<>(
+      Arrays.asList("Monster", "Creeper", "Skeleton", "Spider", "Giant", "Zombie", "Slime",
+          "Ghast", "PigZombie", "Wolf", "Arrow", "Snowball", "PrimedTnt", "Player")));
 
   private CensusEntityProbe() {
   }
@@ -164,7 +167,7 @@ public final class CensusEntityProbe {
         continue;
       }
       List<String> variants = "Slime".equals(spec.entityName())
-          ? List.of("size-1", "size-2") : List.of("default");
+          ? Arrays.asList("size-1", "size-2") : Collections.singletonList("default");
       for (String variant : variants) {
         for (String condition : SPAWN_CONDITIONS) {
           CensusModels.SpawnCellRow row = game.observeSpawnCell(
@@ -197,37 +200,37 @@ public final class CensusEntityProbe {
 
   private static List<String> baseVariants(CensusModels.EntitySpec spec) {
     if ("Slime".equals(spec.entityName())) {
-      return List.of("size-1", "size-2", "size-4");
+      return Arrays.asList("size-1", "size-2", "size-4");
     }
     if ("Wolf".equals(spec.entityName())) {
-      return List.of("wild", "tamed");
+      return Arrays.asList("wild", "tamed");
     }
-    return List.of("default");
+    return Collections.singletonList("default");
   }
 
   private static List<String> attrVariants(CensusModels.EntitySpec spec) {
     if ("PigZombie".equals(spec.entityName())) {
-      return List.of("default", "angry");
+      return Arrays.asList("default", "angry");
     }
     return baseVariants(spec);
   }
 
   private static List<String> dropVariants(CensusModels.EntitySpec spec) {
     if ("Pig".equals(spec.entityName())) {
-      return List.of("default", "burning");
+      return Arrays.asList("default", "burning");
     }
     if ("Creeper".equals(spec.entityName())) {
-      return List.of("default", "skeleton-kill");
+      return Arrays.asList("default", "skeleton-kill");
     }
     if ("Sheep".equals(spec.entityName())) {
-      return List.of("default", "sheared");
+      return Arrays.asList("default", "sheared");
     }
     return baseVariants(spec);
   }
 
   private static List<String> combatVariants(CensusModels.EntitySpec spec) {
     if ("Creeper".equals(spec.entityName())) {
-      return List.of("default", "powered");
+      return Arrays.asList("default", "powered");
     }
     return baseVariants(spec);
   }

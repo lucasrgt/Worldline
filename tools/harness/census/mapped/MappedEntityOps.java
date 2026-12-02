@@ -79,20 +79,22 @@ final class MappedEntityOps {
   }
 
   private void applyVariant(Entity entity, String variant, double x, double y, double z) {
-    if (entity instanceof EntitySlime slime) {
+    if (entity instanceof EntitySlime) {
       int size = "size-1".equals(variant) ? 1 : ("size-2".equals(variant) ? 2 : 4);
-      slime.setSlimeSize(size);
-    } else if (entity instanceof EntityWolf wolf && "tamed".equals(variant)) {
+      ((EntitySlime) entity).setSlimeSize(size);
+    } else if (entity instanceof EntityWolf && "tamed".equals(variant)) {
+      EntityWolf wolf = (EntityWolf) entity;
       wolf.setIsTamed(true);
       wolf.setOwner("anchor");
       wolf.health = 20;
-    } else if (entity instanceof EntityCreeper creeper && "powered".equals(variant)) {
-      creeper.getDataWatcher().updateObject(17, Byte.valueOf((byte) 1));
-    } else if (entity instanceof EntitySheep sheep && "sheared".equals(variant)) {
-      sheep.setSheared(true);
-    } else if (entity instanceof EntityPig pig && "burning".equals(variant)) {
-      pig.fire = 200;
-    } else if (entity instanceof EntityPigZombie pz && "angry".equals(variant)) {
+    } else if (entity instanceof EntityCreeper && "powered".equals(variant)) {
+      ((EntityCreeper) entity).getDataWatcher().updateObject(17, Byte.valueOf((byte) 1));
+    } else if (entity instanceof EntitySheep && "sheared".equals(variant)) {
+      ((EntitySheep) entity).setSheared(true);
+    } else if (entity instanceof EntityPig && "burning".equals(variant)) {
+      ((EntityPig) entity).fire = 200;
+    } else if (entity instanceof EntityPigZombie && "angry".equals(variant)) {
+      EntityPigZombie pz = (EntityPigZombie) entity;
       EntityPlayerMP attacker = env.freshPlayer("provoker", x + 1.0D, y, z, "none");
       pz.attackEntityFrom(attacker, 1);
       pz.onUpdate();
@@ -116,12 +118,13 @@ final class MappedEntityOps {
     String width = Float.toString(base.width);
     String height = Float.toString(base.height);
     String eyeHeight = Float.toString(base.getEyeHeight());
-    String maxHealth = base instanceof EntityLiving liv ? Integer.toString(liv.health) : "NA";
+    String maxHealth = base instanceof EntityLiving
+        ? Integer.toString(((EntityLiving) base).health) : "NA";
     String moveSpeed = base instanceof EntityLiving
         ? Float.toString(CensusReflect.readFloat(base, EntityLiving.class, "moveSpeed")) : "NA";
     boolean immune = CensusReflect.readBoolean(base, Entity.class, "isImmuneToFire");
-    String maxSpawn = base instanceof EntityLiving liv
-        ? Integer.toString(liv.getMaxSpawnedInChunk()) : "NA";
+    String maxSpawn = base instanceof EntityLiving
+        ? Integer.toString(((EntityLiving) base).getMaxSpawnedInChunk()) : "NA";
     int[] daylight = observeDaylight(spec, variant);
     String ignited = spec.living() ? Boolean.toString(daylight[0] > 0) : "NA";
     String fireDmg = spec.living() ? Integer.toString(daylight[1]) : "NA";
@@ -174,7 +177,8 @@ final class MappedEntityOps {
     entity.motionZ = 0.0D;
     entity.onGround = false;
     CensusReflect.writeFloat(entity, Entity.class, "fallDistance", 0.0F);
-    if (entity instanceof EntityPlayerMP player) {
+    if (entity instanceof EntityPlayerMP) {
+      EntityPlayerMP player = (EntityPlayerMP) entity;
       double y = 65.0D + dropHeight;
       double vy = 0.0D;
       for (int tick = 0; tick < 100; tick++) {

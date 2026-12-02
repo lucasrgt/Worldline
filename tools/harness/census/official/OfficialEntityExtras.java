@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,28 +17,31 @@ final class OfficialEntityExtras {
   List<CensusModels.DropRow> observeDrops(CensusModels.EntitySpec spec, String variant,
       int trials) {
     if (!spec.instantiable() || trials == 0) {
-      return List.of(new CensusModels.DropRow(-1, -1, "not_applicable", 0, 0, 0, 0, "NA"));
+      return Collections.singletonList(
+          new CensusModels.DropRow(-1, -1, "not_applicable", 0, 0, 0, 0, "NA"));
     }
     List<Map<String, Integer>> perTrial = new ArrayList<>(trials);
     Map<String, String> itemNames = new HashMap<>();
     for (int trial = 0; trial < trials; trial++) {
       env.resetArena(na.u.bn);
       lq target = entityOps.spawnVariant(spec, variant, 0.5D, 65.0D, 0.5D);
-      if (target instanceof gl sand) { // EntityFallingSand
-        sand.a = na.F.bn; // blockID = Block.sand.blockID
+      if (target instanceof gl) { // EntityFallingSand
+        ((gl) target).a = na.F.bn; // blockID = Block.sand.blockID
       }
       OfficialCensusWorld.seedEntityRand(target,
           CensusConfig.DROP_SEED + spec.entityId() * 1000L + trial);
       lq killer = "skeleton-kill".equals(variant)
           ? new dv(env.world) : env.freshPlayer("killer", 1.5D, 65.0D, 0.5D, "none");
-      if (target instanceof hl living) {
+      if (target instanceof hl) {
+        hl living = (hl) target;
         living.a(killer, living.ab + 100);
       } else {
         target.a(killer, 100);
       }
       Map<String, Integer> trialCounts = new HashMap<>();
       for (Object obj : env.world.b) {
-        if (obj instanceof ez dropped && dropped.a != null) {
+        if (obj instanceof ez && ((ez) obj).a != null) {
+          ez dropped = (ez) obj;
           int id = dropped.a.c;
           int meta = dropped.a.h();
           String key = CensusConstants.dropKey(id, meta);
@@ -55,7 +59,8 @@ final class OfficialEntityExtras {
       String scenario) {
     env.resetArena(na.u.bn);
     lq victim = entityOps.spawnVariant(spec, variant, 0.5D, 65.0D, 0.5D);
-    if (victim instanceof hl liv) {
+    if (victim instanceof hl) {
+      hl liv = (hl) victim;
       liv.ab = 200;
       liv.bB = 0;
     }

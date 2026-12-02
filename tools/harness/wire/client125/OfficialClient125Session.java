@@ -34,7 +34,7 @@ final class OfficialClient125Session {
     stageChatMobAndVillager();
     stageXpEnchantEatAndPotion();
     stagePortalDeathRespawnNetherLogout();
-    return List.copyOf(state);
+    return java.util.Collections.unmodifiableList(new ArrayList<>(state));
   }
 
   private void stageLoginAndSpawn() throws Exception {
@@ -240,7 +240,7 @@ final class OfficialClient125Session {
   }
 
   List<String> snapshot() {
-    return List.copyOf(state);
+    return java.util.Collections.unmodifiableList(new ArrayList<>(state));
   }
 
   private void record(String key, String value) {

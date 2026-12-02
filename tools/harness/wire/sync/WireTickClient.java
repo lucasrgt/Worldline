@@ -178,8 +178,8 @@ public final class WireTickClient implements AutoCloseable {
         for (long t : TICK_LOG) {
           sb.append(t).append('\n');
         }
-        java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("wire.tickLog")),
-            sb.toString());
+        java.nio.file.Files.write(java.nio.file.Paths.get(System.getProperty("wire.tickLog")),
+            sb.toString().getBytes(StandardCharsets.UTF_8));
       } catch (IOException ignored) {
       }
     }

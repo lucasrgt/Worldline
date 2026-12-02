@@ -64,20 +64,22 @@ final class OfficialEntityOps {
   }
 
   private void applyVariant(lq entity, String variant, double x, double y, double z) {
-    if (entity instanceof nb slime) {
+    if (entity instanceof nb) {
       int size = "size-1".equals(variant) ? 1 : ("size-2".equals(variant) ? 2 : 4);
-      slime.e(size); // setSlimeSize
-    } else if (entity instanceof eh wolf && "tamed".equals(variant)) {
+      ((nb) entity).e(size); // setSlimeSize
+    } else if (entity instanceof eh && "tamed".equals(variant)) {
+      eh wolf = (eh) entity;
       wolf.d(true); // setIsTamed
       wolf.a("anchor"); // setOwner
       wolf.ab = 20;
-    } else if (entity instanceof ec creeper && "powered".equals(variant)) {
-      creeper.aa().b(17, Byte.valueOf((byte) 1)); // getDataWatcher().updateObject
-    } else if (entity instanceof ce sheep && "sheared".equals(variant)) {
-      sheep.a(true); // setSheared
-    } else if (entity instanceof oc pig && "burning".equals(variant)) {
-      pig.by = 200; // fire
-    } else if (entity instanceof pi pz && "angry".equals(variant)) {
+    } else if (entity instanceof ec && "powered".equals(variant)) {
+      ((ec) entity).aa().b(17, Byte.valueOf((byte) 1)); // getDataWatcher().updateObject
+    } else if (entity instanceof ce && "sheared".equals(variant)) {
+      ((ce) entity).a(true); // setSheared
+    } else if (entity instanceof oc && "burning".equals(variant)) {
+      ((oc) entity).by = 200; // fire
+    } else if (entity instanceof pi && "angry".equals(variant)) {
+      pi pz = (pi) entity;
       dl attacker = env.freshPlayer("provoker", x + 1.0D, y, z, "none");
       pz.a(attacker, 1); // attackEntityFrom
       pz.m_(); // onUpdate
@@ -101,11 +103,11 @@ final class OfficialEntityOps {
     String width = Float.toString(base.bj);
     String height = Float.toString(base.bk);
     String eyeHeight = Float.toString(base.t()); // getEyeHeight
-    String maxHealth = base instanceof hl liv ? Integer.toString(liv.ab) : "NA";
+    String maxHealth = base instanceof hl ? Integer.toString(((hl) base).ab) : "NA";
     String moveSpeed = base instanceof hl
         ? Float.toString(CensusReflect.readFloat(base, hl.class, "aE")) : "NA";
     boolean immune = CensusReflect.readBoolean(base, lq.class, "bD"); // isImmuneToFire
-    String maxSpawn = base instanceof hl liv ? Integer.toString(liv.l()) : "NA";
+    String maxSpawn = base instanceof hl ? Integer.toString(((hl) base).l()) : "NA";
     int[] daylight = observeDaylight(spec, variant);
     String ignited = spec.living() ? Boolean.toString(daylight[0] > 0) : "NA";
     String fireDmg = spec.living() ? Integer.toString(daylight[1]) : "NA";
@@ -158,7 +160,8 @@ final class OfficialEntityOps {
     entity.aU = 0.0D;
     entity.ba = false;
     CensusReflect.writeFloat(entity, lq.class, "bn", 0.0F); // fallDistance
-    if (entity instanceof dl player) {
+    if (entity instanceof dl) {
+      dl player = (dl) entity;
       double y = 65.0D + dropHeight;
       double vy = 0.0D;
       for (int tick = 0; tick < 100; tick++) {

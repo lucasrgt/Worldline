@@ -2,6 +2,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /** Deterministic LF-only TSV writer with canonical SHA-256 per-row evidence binding. */
@@ -20,7 +21,7 @@ public final class CensusTsv {
     }
     cols.add("evidence_id");
     cols.add("signature");
-    this.columns = List.copyOf(cols);
+    this.columns = Collections.unmodifiableList(cols);
     this.lines.add(String.join("\t", cols));
   }
 
@@ -83,7 +84,20 @@ public final class CensusTsv {
     return raw.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').trim();
   }
 
-  public record TableSummary(String relPath, String evidenceId, int rowCount, String columns,
-      String fileSha256) {
+  public static final class TableSummary {
+    private final String relPath, evidenceId, columns, fileSha256;
+    private final int rowCount;
+
+    public TableSummary(String relPath, String evidenceId, int rowCount, String columns,
+        String fileSha256) {
+      this.relPath = relPath; this.evidenceId = evidenceId; this.rowCount = rowCount;
+      this.columns = columns; this.fileSha256 = fileSha256;
+    }
+
+    public String relPath() { return relPath; }
+    public String evidenceId() { return evidenceId; }
+    public int rowCount() { return rowCount; }
+    public String columns() { return columns; }
+    public String fileSha256() { return fileSha256; }
   }
 }
