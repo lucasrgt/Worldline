@@ -222,8 +222,9 @@ public final class CrossCheckTest {
             byte[][] fresh00 = CrossCheckLight.flatChunk(0, 0);
             String freshHash = HexDigest.sha256Hex(concat(fresh00)).substring(0, 16);
             require(!freshHash.equals(c00Hash), "torch edit hash invariant failed");
-            String fixedTrace = "client-trace 1\nc+ 0 0 " + freshHash + "\nt 96\nb 0 63 4 50 1\n"
-                    + "t 100\nd 100 blocks=" + bfs[0] + " meta=" + bfs[1] + " light=" + bfs[2] + "\n";
+            String fixedTrace = "client-trace 1\nc+ 0 0 " + freshHash + "\n" + CrossCheckFixtures.clientTick(96)
+                    + "b 0 63 4 50 1\n" + CrossCheckFixtures.clientTick(100) + "d 100 blocks=" + bfs[0]
+                    + " meta=" + bfs[1] + " light=" + bfs[2] + "\nend 7\n";
             Path tr = tmp.resolve("tools/harness/clientstep/evidence/basics.trace");
             Files.createDirectories(tr.getParent());
             Files.writeString(tr, fixedTrace, StandardCharsets.UTF_8);
@@ -245,21 +246,19 @@ public final class CrossCheckTest {
                     != CrossCheckModel.Status.FINDING, "1.2.5 saves must keep pending ticks non-negative");
             Path neg = tmp.resolve("evidence/1.2.5/vanilla/saves/roundtrip-diff.txt");
             Files.createDirectories(neg.getParent());
-            Files.writeString(neg, "saves-roundtrip-diff 1\n  chunk-diff 0 0\n"
-                    + "    tag-value-diff Level.TileTicks[0].t TAG_Int 4 -> -17997\n", StandardCharsets.UTF_8);
+            Files.writeString(neg, CrossCheckFixtures.roundTripDiff(-17997), StandardCharsets.UTF_8);
             Files.writeString(tmp.resolve("evidence/1.2.5/vanilla/saves/roundtrip-diff-stop.txt"),
-                    "saves-roundtrip-diff 1\n", StandardCharsets.UTF_8);
+                    "saves-roundtrip-diff 1\nsummary unchanged_files=0 changed_files=0\n", StandardCharsets.UTF_8);
             require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(tmp).status()
                     == CrossCheckModel.Status.FINDING, "SV-05 negative TileTicks.t not detected");
             for (String f : List.of("roundtrip-diff.txt", "roundtrip-diff-stop.txt")) {
                 Path p = tmp.resolve("evidence/1.2.5/vanilla/saves/" + f);
                 Files.createDirectories(p.getParent());
-                Files.writeString(p, "saves-roundtrip-diff 1\n  chunk-diff 0 0\n"
-                        + "    tag-value-diff Level.TileTicks[0].t TAG_Int 4 -> 3\n", StandardCharsets.UTF_8);
+                Files.writeString(p, CrossCheckFixtures.roundTripDiff(3), StandardCharsets.UTF_8);
             }
             require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(tmp).status()
                     == CrossCheckModel.Status.AGREE, "clean non-negative TileTicks diff should AGREE");
-            String summary = "saves-roundtrip-diff-summary 1\nfull sha256=00 lines=3 local=x\n";
+            String summary = CrossCheckFixtures.ROUND_TRIP_SUMMARY;
             for (String f : List.of("roundtrip-diff.txt", "roundtrip-diff-stop.txt"))
                 Files.writeString(tmp.resolve("evidence/1.2.5/vanilla/saves/" + f), summary, StandardCharsets.UTF_8);
             require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(tmp).status()
@@ -267,8 +266,7 @@ public final class CrossCheckTest {
             for (String f : List.of("roundtrip-diff.txt", "roundtrip-diff-stop.txt")) {
                 Path p = tmp.resolve("local/evidence/1.2.5/vanilla/saves/" + f);
                 Files.createDirectories(p.getParent());
-                Files.writeString(p, "saves-roundtrip-diff 1\n  chunk-diff 0 0\n"
-                        + "    tag-value-diff Level.TileTicks[0].t TAG_Int 4 -> -3\n", StandardCharsets.UTF_8);
+                Files.writeString(p, CrossCheckFixtures.roundTripDiff(-3), StandardCharsets.UTF_8);
             }
             require(CrossCheckTileTicks.check125SavesRoundtripTileTicks(tmp).status()
                     == CrossCheckModel.Status.FINDING, "a negative t in the whole local diff is a finding");
@@ -282,9 +280,10 @@ public final class CrossCheckTest {
         try {
             Path lock = Files.createDirectories(tmp.resolve("lockstep"));
             Files.writeString(lock.resolve("block-physics.trace"),
-                    "lockstep-trace 1\nb 0 90 0 60 9\n", StandardCharsets.UTF_8);
-            Files.writeString(lock.resolve("players-actions.trace"),
-                    "lockstep-trace 2\ni logout 0\np 0 pk=1:deadbeefdeadbeef\n", StandardCharsets.UTF_8);
+                    "lockstep-trace 1\nb 0 90 0 60 9\nend 3\n", StandardCharsets.UTF_8);
+            Files.writeString(lock.resolve("players-actions.trace"), "lockstep-trace 2\ni logout 0 1\n"
+                    + "p 0 WirePlayer closed cdim=0 cwin=0 chp=20 - pk=1:deadbeefdeadbeef\nend 4\n",
+                    StandardCharsets.UTF_8);
             List<CrossCheckModel.CheckResult> res = CrossCheckTraceOverlay.run(root, tmp);
             long findings = res.stream().filter(r -> r.status() == CrossCheckModel.Status.FINDING).count();
             require(findings == 2, "trace overlay failed to catch injected block domain + SL-05 findings");

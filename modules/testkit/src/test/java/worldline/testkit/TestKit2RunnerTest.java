@@ -101,19 +101,22 @@ public final class TestKit2RunnerTest {
         require(!rd.matched() && "frame terrain-day-fancy".equals(rd.firstUnit())
                 && "luma_grid[1]".equals(rd.firstField()), "render diff: " + rd.render());
 
-        String savesBase = "saves-digest 1\ncase fresh-world\n"
-                + "file level.dat category=level.dat size=100 raw_mode=norm raw_sha256=aa nbt_sha256=bb\n"
-                + "file region/r.0.0.mcr category=region size=8192 raw_mode=norm raw_sha256=cc nbt_sha256=-\n"
-                + "chunk 0 0 sector=2 count=1 ts=normalized comp=2 comp_len=500 comp_sha256=dd nbt_sha256=ee\n";
-        String savesDrift = savesBase.replace("comp_sha256=dd", "comp_sha256=ff");
+        String savesBase = "saves-digest 1\ncase fresh-world\nsave-path=save-all\n"
+                + "file level.dat category=level.dat size=100 raw_mode=normalized(Data.LastPlayed) raw_sha256="
+                + hex('a') + " nbt_sha256=" + hex('b') + "\n"
+                + "file region/r.0.0.mcr category=region size=8192 raw_mode=normalized(region-timestamps) raw_sha256="
+                + hex('c') + " nbt_sha256=-\n"
+                + "chunk 0 0 sector=2 count=1 ts=normalized comp=2 comp_len=500 comp_sha256=" + hex('d')
+                + " nbt_sha256=" + hex('e') + "\nend 7\n";
+        String savesDrift = savesBase.replace("comp_sha256=" + hex('d'), "comp_sha256=" + hex('f'));
         TraceDiffReport sd = DomainTraceDiff.compare(
                 EvidenceDomain.SAVES, savesBase, savesDrift);
         require(!sd.matched() && "region/r.0.0.mcr chunk (0,0)".equals(sd.firstUnit())
                 && "comp_sha256".equals(sd.firstField()), "saves diff: " + sd.render());
 
-        String wireBase = "wire-trace 1\nprotocol 14\n"
-                + "C2S 1 0x02 Handshake user=WirePlayer raw_sha256=111\n"
-                + "S2C 1 0x06 SpawnPosition x=8 y=70 z=8 raw_sha256=222\n";
+        String wireBase = "wire-trace 2\nprotocol 14\n"
+                + "C2S 1 0x02 Handshake str=\"WirePlayer\" t=2 raw_sha256=" + hex('1') + "\n"
+                + "S2C 1 0x06 SpawnPosition x=8 y=70 z=8 t=6 raw_sha256=" + hex('2') + "\n";
         String wireDrift = wireBase.replace("y=70", "y=69");
         TraceDiffReport wd = DomainTraceDiff.compare(
                 EvidenceDomain.PROTOCOL, wireBase, wireDrift);
@@ -272,6 +275,11 @@ public final class TestKit2RunnerTest {
                 Files.deleteIfExists(p);
             }
         }
+    }
+
+    /** A 64-digit hex value: the SHA-256 width the saves-digest and wire-trace formats use. */
+    private static String hex(char digit) {
+        return String.valueOf(digit).repeat(64);
     }
 
     private static void require(boolean condition, String message) {
