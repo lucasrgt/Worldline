@@ -60,7 +60,7 @@ final class UnreachableBitmaskProofs {
             BitSet cur = states[i];
             if ((op >= 172 && op <= 177) || op == 191 || op == 169) continue;
             if (op == 167 || op == 200) {
-                merge(pcToIdx.get(ins.branchTargets()[0]), isTop, cur, seen, top, states, q);
+                UnreachableBounds.mergeSet(pcToIdx.get(ins.branchTargets()[0]), isTop, cur, seen, top, states, q);
                 continue;
             }
             if (op == 170 || op == 171) {
@@ -68,7 +68,7 @@ final class UnreachableBitmaskProofs {
                         && isSlotSwitchDead(insns, i, slot, targets, cur)) ? 1 : 0;
                 int[] bt = ins.branchTargets();
                 for (int k = start; k < bt.length; k++) {
-                    merge(pcToIdx.get(bt[k]), isTop, cur, seen, top, states, q);
+                    UnreachableBounds.mergeSet(pcToIdx.get(bt[k]), isTop, cur, seen, top, states, q);
                 }
                 continue;
             }
@@ -80,26 +80,27 @@ final class UnreachableBitmaskProofs {
                         if (UnreachableBounds.evalIntCmp(op, v, c)) taken.set(v); else fall.set(v);
                     }
                     if (!taken.isEmpty()) {
-                        merge(pcToIdx.get(ins.branchTargets()[0]), false, taken, seen, top, states, q);
+                        UnreachableBounds.mergeSet(
+                                pcToIdx.get(ins.branchTargets()[0]), false, taken, seen, top, states, q);
                     }
                     if (!fall.isEmpty() && i + 1 < n) {
-                        merge(i + 1, false, fall, seen, top, states, q);
+                        UnreachableBounds.mergeSet(i + 1, false, fall, seen, top, states, q);
                     }
                     continue;
                 }
             }
             if ((op >= 153 && op <= 166) || op == 198 || op == 199) {
-                merge(pcToIdx.get(ins.branchTargets()[0]), isTop, cur, seen, top, states, q);
-                if (i + 1 < n) merge(i + 1, isTop, cur, seen, top, states, q);
+                UnreachableBounds.mergeSet(pcToIdx.get(ins.branchTargets()[0]), isTop, cur, seen, top, states, q);
+                if (i + 1 < n) UnreachableBounds.mergeSet(i + 1, isTop, cur, seen, top, states, q);
                 continue;
             }
             Integer store = UnreachableHierarchy.intStoreSlot(ins);
             if ((store != null && store == slot) || (op == 132 && ins.intVal() == slot)) {
                 BitSet init = matchMaskInit(insns, i, store, maxMask, targets);
-                if (i + 1 < n) merge(i + 1, init == null, init, seen, top, states, q);
+                if (i + 1 < n) UnreachableBounds.mergeSet(i + 1, init == null, init, seen, top, states, q);
                 continue;
             }
-            if (i + 1 < n) merge(i + 1, isTop, cur, seen, top, states, q);
+            if (i + 1 < n) UnreachableBounds.mergeSet(i + 1, isTop, cur, seen, top, states, q);
         }
         for (int i = 0; i < n; i++) {
             if (!seen[i] || top[i] || states[i] == null) continue;
@@ -171,23 +172,5 @@ final class UnreachableBitmaskProofs {
         if (i < 2 || targets.contains(insns.get(i - 1).pc())) return null;
         Integer ls = UnreachableHierarchy.intLoadSlot(insns.get(i - 2));
         return (ls != null && ls == slot) ? UnreachableHierarchy.intConstOf(insns.get(i - 1)) : null;
-    }
-
-    private static void merge(Integer idx, boolean isTop, BitSet set, boolean[] seen,
-            boolean[] top, BitSet[] states, Deque<Integer> q) {
-        if (idx == null) return;
-        if (!seen[idx]) {
-            seen[idx] = true;
-            top[idx] = isTop;
-            if (!isTop) states[idx] = (BitSet) set.clone();
-            q.add(idx);
-        } else if (!top[idx]) {
-            if (isTop) { top[idx] = true; states[idx] = null; q.add(idx); }
-            else {
-                int before = states[idx].cardinality();
-                states[idx].or(set);
-                if (states[idx].cardinality() != before) q.add(idx);
-            }
-        }
     }
 }

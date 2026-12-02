@@ -104,7 +104,7 @@ final class UnreachableIntArgProofs {
             int base = (m.access() & UnreachableClassFile.ACC_STATIC) != 0 ? 0 : 1;
             for (int p = 0; p < arity; p++) {
                 int slot = base + p;
-                if (!writesSlot(m.insns(), slot)) {
+                if (!UnreachableCallRangeProofs.writesIntSlot(m.insns(), slot)) {
                     out.put(mkey + ":" + p, new ParamInfo(mkey, owner, m.sig(), arity, p, slot,
                             (m.access() & UnreachableClassFile.ACC_STATIC) != 0));
                 }
@@ -255,14 +255,6 @@ final class UnreachableIntArgProofs {
             if (pi != null && pi.slot() == slot) return pi.key();
         }
         return null;
-    }
-
-    private static boolean writesSlot(List<UnreachableClassFile.Insn> insns, int slot) {
-        for (UnreachableClassFile.Insn ins : insns) {
-            Integer st = UnreachableHierarchy.intStoreSlot(ins);
-            if ((st != null && st == slot) || (ins.op() == 132 && ins.intVal() == slot)) return true;
-        }
-        return false;
     }
 
     private record ParamInfo(String mkey, String owner, String sig, int arity, int argIdx, int slot,

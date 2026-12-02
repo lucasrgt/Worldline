@@ -261,7 +261,7 @@ final class UnreachableCallRangeProofs {
         return true;
     }
 
-    private static boolean writesIntSlot(List<UnreachableClassFile.Insn> insns, int slot) {
+    static boolean writesIntSlot(List<UnreachableClassFile.Insn> insns, int slot) {
         for (UnreachableClassFile.Insn ins : insns) {
             Integer st = UnreachableHierarchy.intStoreSlot(ins);
             if ((st != null && st == slot) || (ins.op() == 132 && ins.intVal() == slot)) return true;

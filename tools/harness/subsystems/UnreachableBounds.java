@@ -149,7 +149,7 @@ final class UnreachableBounds {
         return init;
     }
 
-    private static void mergeSet(Integer idx, boolean isTop, BitSet set, boolean[] seen,
+    static void mergeSet(Integer idx, boolean isTop, BitSet set, boolean[] seen,
             boolean[] top, BitSet[] states, Deque<Integer> q) {
         if (idx == null) return;
         if (!seen[idx]) {
