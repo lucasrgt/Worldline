@@ -1426,5 +1426,6 @@ mutation active. Across the 45 cases, 20 of the 214 intermediate readings differ
 Every unmodified recompile reproduced the complete official observation. Removing the intermediate
 readings and restoring the legacy headers reproduced the original frozen hash for every case.
 
-The separate two-tick `light-pair` case places one glowstone block. It exposes a sky-light
-difference at 37 of its 342 intermediate readings. The first changes from 0 to 14 at (6, 64, -58).
+The separate two-tick `light-pair` case places one glowstone block. Of its 342 intermediate
+readings, 36 differ in sky light and one differs in block light. The first difference is sky light
+at (6, 64, -58), which changes from 0 to 14.
