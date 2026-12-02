@@ -30,7 +30,7 @@ class TraceDiffTest(unittest.TestCase):
             parts[-1] = str(int(parts[-1]) ^ 1)
             lines[i] = " ".join(parts) + "\n"
         report = self.edit(LOCK, mutate)
-        self.assertEqual(set(report["first"]["fields"]), {"metadata"})
+        self.assertEqual(set(report["first"]["fields"]), {"meta"})
         self.assertEqual(report["differingRows"], 1)
         self.assertEqual(len(report["first"]["expectedContext"]), 3)
         self.assertEqual(len(report["propagation"]["blocks"]), 1)

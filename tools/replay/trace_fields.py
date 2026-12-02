@@ -3,21 +3,11 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-VERSIONS = {"lockstep-trace": {1, 2, 3, 4}, "client-trace": {1, 2, 3, 4, 5},
-            "wire-trace": {2}, "terrain-trace": {1, 2}, "saves-digest": {1}}
+from trace_schema import FAMILIES, grammar, positional_names
+
 TOKENS = re.compile(r'(?:[^\s"]|"(?:\\.|[^"\\])*")+')
 PACKET = re.compile(r'(?:C\d+:)?(?:C2S|S2C)$')
 INTEGER = re.compile(r'-?\d+$')
-COMMON = {"t": "tick", "d": "tick", "spawn": "x y z", "origin": "x y z",
-          "b": "x y z id metadata", "h": "cx cz hash", "c+": "cx cz hash", "c-": "cx cz",
-          "s": "sound count", "k": "client packet channel bytes hash", "chunk": "cx cz",
-          "file": "path", "dir": "path", "end": "count", "w": "dimension"}
-SERVER_ENTITY = "id name x y z motionX motionY motionZ yaw pitch onGround dead fallDistance fire extra"
-CLIENT_ENTITY = "id name x y z motionX motionY motionZ"
-PLAYER = "x y z motionX motionY motionZ yaw pitch"
-INPUTS = {"set": "x y z id metadata result", "key": "key state", "look": "yaw pitch",
-          "give": "slot item count damage", "fluid": "x y z fluid result", "break": "x y z result",
-          "spawn": "x y z entity yaw result", "use": "x y z side item count damage result"}
 DIMENSIONS = re.compile(r'^(d|b|e|h|c\+|c-)(-1|1)$')
 
 
@@ -53,15 +43,15 @@ def fields_of(atoms, names):
 
 def header(line):
     atoms = line.split()
-    if len(atoms) != 2 or atoms[0] not in VERSIONS or not atoms[1].isdigit():
+    if len(atoms) != 2 or atoms[0] not in FAMILIES or not atoms[1].isdigit():
         raise ValueError("unrecognized Worldline trace header")
     family, version = atoms[0], int(atoms[1])
-    if version not in VERSIONS[family]:
-        raise ValueError(f"unsupported trace version: {family} {version}")
+    grammar(family, version)
     return family, version
 
 
-def parse_lines(lines, family, first_line, dimension):
+def parse_lines(lines, form, first_line, dimension):
+    family, version = form
     rows = []
     tick = None
     region = ""
@@ -75,21 +65,12 @@ def parse_lines(lines, family, first_line, dimension):
         dim = dimension
         if family == "lockstep-trace" and (match := DIMENSIONS.fullmatch(kind)):
             tag, dim = match.groups()
-        names = COMMON.get(tag, "").split()
-        if family == "wire-trace" and PACKET.fullmatch(kind):
-            names = ["sequence", "packetId", "name"]
-        elif family == "terrain-trace" and INTEGER.fullmatch(kind):
-            tag, args, names = "chunk", atoms, ["cx", "cz"]
-        elif tag == "e":
-            names = (SERVER_ENTITY if family == "lockstep-trace" else CLIENT_ENTITY).split()
-            if family == "lockstep-trace" and len(args) > 14 and "=" in args[14]:
-                args = [*args[:14], *re.split(r',(?=[a-zA-Z][a-zA-Z0-9_]*=)', args[14]), *args[15:]]
-        elif tag == "p" and family == "client-trace":
-            names = PLAYER.split()
-        elif tag == "p" and family == "lockstep-trace":
-            names = ["client", "name", "phase"]
-        elif tag == "i" and args:
-            names = ["operation", *INPUTS.get(args[0], "").split()]
+        token = tag
+        if family == "terrain-trace" and INTEGER.fullmatch(kind):
+            tag, token, args = "chunk", "-", atoms
+        names = list(positional_names(family, version, token, args))
+        if family == "lockstep-trace" and tag == "e" and len(args) > 14 and "=" in args[14]:
+            args = [*args[:14], *re.split(r',(?=[a-zA-Z][a-zA-Z0-9_]*=)', args[14]), *args[15:]]
         fields = fields_of(args, names)
         if family in ("lockstep-trace", "client-trace"):
             if tag == "t" and args:
@@ -137,7 +118,7 @@ def parse_lines(lines, family, first_line, dimension):
         key = kind if tag != "chunk" else tag
         identity = subjects[0] if subjects else ()
         if family == "wire-trace" and PACKET.fullmatch(kind):
-            identity = (fields.get("packetId"), fields.get("name"), fields.get("pos"), fields.get("eid"))
+            identity = (fields.get("id"), fields.get("name"), fields.get("pos"), fields.get("eid"))
         key = (effective_tick, dim, key, identity)
         rows.append(Row(line, body, eol, effective_tick, kind, fields, key, tuple(subjects)))
     return rows

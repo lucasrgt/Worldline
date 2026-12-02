@@ -27,3 +27,5 @@ identify individual blocks. Section hashes let long matching sections pass witho
 To run the tests, use `python3 -B tools/replay/test_trace_diff.py`. To include a published worldgen
 hash in the tests, set `WORLDLINE_DIFF_TERRAIN` to a local full trace for the Beta m111 overworld
 seed. The test checks its SHA-256 against the frozen digests before changing a copy.
+
+Positional labels, supported versions and record shapes come from the five recorder contracts under `contracts/formats/`.

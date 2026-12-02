@@ -69,7 +69,7 @@ class Source:
         with self.path.open("rb") as stream:
             stream.seek(section.offset)
             raw = stream.read(section.size).decode("utf-8")
-        return parse_lines(io.StringIO(raw, newline="\n"), self.form[0], section.number, section.dimension)
+        return parse_lines(io.StringIO(raw, newline="\n"), self.form, section.number, section.dimension)
 
     def row_at(self, number):
         if number > self.lines:
