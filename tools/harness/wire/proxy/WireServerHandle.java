@@ -36,6 +36,11 @@ final class WireServerHandle implements AutoCloseable {
 
   static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
       Path fixtureWorld, String game, boolean multi, boolean lockstep) throws Exception {
+    return startOfficial(runDir, classesDir, serverJar, fixtureWorld, game, multi, lockstep, 60);
+  }
+
+  static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
+      Path fixtureWorld, String game, boolean multi, boolean lockstep, int startupSeconds) throws Exception {
     int port = findFreePort();
     int stepPort = lockstep ? findFreePort() : 0;
     WireServerHandle handle = new WireServerHandle(runDir, port, stepPort);
@@ -61,7 +66,7 @@ final class WireServerHandle implements AutoCloseable {
       cmd.add("--step-port");
       cmd.add(Integer.toString(stepPort));
     }
-    handle.launch(JvmThroughput.command(cmd));
+    handle.launch(JvmThroughput.command(cmd), startupSeconds);
     return handle;
   }
 
@@ -71,7 +76,7 @@ final class WireServerHandle implements AutoCloseable {
     WireServerHandle handle = new WireServerHandle(runDir, port, 0);
     handle.prepareDir(fixtureWorld, game, multi);
     List<String> cmd = parseCommand(serverSpec);
-    handle.launch(cmd);
+    handle.launch(cmd, 60);
     return handle;
   }
 
@@ -114,7 +119,7 @@ final class WireServerHandle implements AutoCloseable {
     Files.writeString(runDir.resolve("ops.txt"), ops, StandardCharsets.UTF_8);
   }
 
-  private void launch(List<String> cmd) throws Exception {
+  private void launch(List<String> cmd, int startupSeconds) throws Exception {
     ProcessBuilder pb = new ProcessBuilder(cmd)
         .directory(runDir.toFile())
         .redirectErrorStream(true);
@@ -125,7 +130,13 @@ final class WireServerHandle implements AutoCloseable {
     Thread reader = new Thread(this::pumpLog, "wire-server-log");
     reader.setDaemon(true);
     reader.start();
-    awaitMarker("Done (", 60);
+    try {
+      awaitMarker("Done (", startupSeconds);
+    } catch (Exception failure) {
+      process.destroyForcibly();
+      process.waitFor(20, TimeUnit.SECONDS);
+      throw failure;
+    }
   }
 
   private void pumpLog() {

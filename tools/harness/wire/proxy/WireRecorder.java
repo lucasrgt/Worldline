@@ -24,6 +24,7 @@ public final class WireRecorder implements AutoCloseable {
   private final int targetPort;
   private final int protocol;
   private final int expectedClients;
+  private final boolean loginMarker;
   private final ServerSocket listenSocket;
   private final List<WirePacket> captured = Collections.synchronizedList(new ArrayList<>());
   private final java.util.Map<Integer, Long> arrival = new java.util.concurrent.ConcurrentHashMap<>();
@@ -39,6 +40,12 @@ public final class WireRecorder implements AutoCloseable {
 
   public WireRecorder(String targetHost, int targetPort, int protocol, int expectedClients)
       throws IOException {
+    this(targetHost, targetPort, protocol, expectedClients, false);
+  }
+
+  WireRecorder(String targetHost, int targetPort, int protocol, int expectedClients, boolean loginMarker)
+      throws IOException {
+    this.loginMarker = loginMarker;
     this.targetHost = targetHost;
     this.targetPort = targetPort;
     this.protocol = protocol;
@@ -128,6 +135,9 @@ public final class WireRecorder implements AutoCloseable {
         }
         if (framed == null) {
           break;
+        }
+        if (loginMarker && WireDecoder.C2S.equals(dir) && framed.packet.packetId() == 1) {
+          framed = WireLoginMarker.mark(framed, dirSeq + 1);
         }
         dirSeq++;
         int gSeq = globalSeq.incrementAndGet();

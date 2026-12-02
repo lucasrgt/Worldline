@@ -87,6 +87,13 @@ public final class WireRunner {
     WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-server.properties",
         serverJar);
     Path fixtureWorld = WireServerHandle.ensureFixtureWorld(outDir, classesDir, serverJar, game, multi);
+    if ("login-marker".equals(mode)) {
+      if (multi || protocol != 14 || serverSpec != null || clientSpec != null)
+        throw new IllegalArgumentException("login-marker uses the official single-client Beta session");
+      WireLoginMarker.prove(outDir.resolve("login-marker"), new WireEvidence(root, game, false).read(),
+          tag -> execute(tag, false, null, null, fixtureWorld));
+      return;
+    }
     if ("freeze".equals(mode)) {
       if (serverSpec != null || clientSpec != null) {
         throw new IllegalArgumentException("freeze refuses external --server or --client");
@@ -184,9 +191,9 @@ public final class WireRunner {
     GameSlots.Reservation slots = GameSlots.reserve(2, "wire session " + tag); // server and client
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld, game,
-            false, lockstep)
+            false, lockstep, tag.startsWith("login-") ? 300 : 60)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, false);
-        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 1);
+        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 1, tag.equals("login-marked"));
         WireStepRelay relay = lockstep ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
       int exit = runClient(clientSpec, "127.0.0.1", recorder.listenPort(),
