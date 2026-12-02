@@ -51,7 +51,8 @@ public final class ClientstepWindowMain {
   }
 
   public static void main(String[] arguments) throws Exception {
-    ClientstepScript.require(arguments.length == 3 || arguments.length == 4 && java.util.Set.of("scene", "click", "control").contains(arguments[3]),
+    ClientstepScript.require(arguments.length == 3 || arguments.length == 4
+        && java.util.Set.of("scene", "click", "control").contains(arguments[3]),
         "usage: SCRIPT TRACE RUN_DIR [scene|click|control]");
     boolean scene = arguments.length == 4;
     ClientstepScript.require(Runtime.version().feature() == 21, "the client lockstep is pinned to JDK 21");
@@ -71,7 +72,8 @@ public final class ClientstepWindowMain {
     // a scene starts at the render oracle's instant (RenderClock), so the title splash is not a dated one
     ClientstepClock.window(scene ? 1310040000000L : ClientstepClock.START);
     ClientstepScript.require(new File(arguments[2]).isDirectory(), "the run directory is missing");
-    ClientstepWindowHooks hooks = new ClientstepWindowHooks(script, bytes, Path.of(arguments[1]), scene, scene ? arguments[3] : "");
+    ClientstepWindowHooks hooks = new ClientstepWindowHooks(script, bytes, Path.of(arguments[1]),
+        scene ? arguments[3] : "");
     // Minecraft.startMainThread, with the fixed session name of the headless driver
     Frame frame = new Frame("Minecraft");
     Canvas canvas = new Canvas();

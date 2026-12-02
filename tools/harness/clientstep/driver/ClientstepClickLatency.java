@@ -33,12 +33,7 @@ final class ClientstepClickLatency {
       deadline = System.nanoTime();
       return;
     }
-    byte[] pixels = ClientstepWindowScene.pixels(mc);
-    try {
-      hash = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(pixels));
-    } catch (java.security.NoSuchAlgorithmException error) {
-      throw new IllegalStateException(error);
-    }
+    hash = ClientstepObserver.sha(ClientstepWindowScene.pixels(mc));
     if (frame == CLICK) {
       long before = System.nanoTime();
       if (click) input.buttonAtPointer(0, true);

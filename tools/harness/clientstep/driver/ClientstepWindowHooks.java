@@ -50,9 +50,10 @@ public final class ClientstepWindowHooks {
   private int frame;
   private long wallStart;
 
-  ClientstepWindowHooks(ClientstepScript script, byte[] bytes, Path trace, boolean scene, String mode) {
-    latency = mode.equals("click") || mode.equals("control") ? new ClientstepClickLatency(trace, mode.equals("click")) : null;
-    this.scene = scene;
+  ClientstepWindowHooks(ClientstepScript script, byte[] bytes, Path trace, String mode) {
+    latency = mode.equals("click") || mode.equals("control")
+        ? new ClientstepClickLatency(trace, mode.equals("click")) : null;
+    this.scene = !mode.isEmpty();
     this.script = script;
     this.bytes = bytes;
     this.trace = trace;

@@ -27,7 +27,8 @@ final class ClientstepClickRunner {
         ClientstepWorkspace.require(process.exitValue() == 0, "click run failed in " + directory + "\n"
             + log.substring(Math.max(0, log.length() - 4000)));
         ClientstepWorkspace.require(log.contains("CLIENTSTEP_WINDOW=display:" + display.display + ",created:true")
-            && log.contains("minecraft.jar!/net/minecraft/client/Minecraft.class"), "missing official private-display proof");
+            && log.contains("/jars/minecraft.jar!/net/minecraft/client/Minecraft.class"),
+            "missing official private-display proof");
       }
     }
     System.out.println("click measurement: " + out);
