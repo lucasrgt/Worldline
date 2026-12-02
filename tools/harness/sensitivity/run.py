@@ -75,10 +75,11 @@ def difference(left, right):
     for index in range(max(len(a), len(b))):
         old = a[index].decode().rstrip("\n") if index < len(a) else None
         new = b[index].decode().rstrip("\n") if index < len(b) else None
-        if old and old.startswith("t "):
-            tick = old.split()[1]
-        elif old:
-            tagged = re.search(r"(?:^|\s)t=(\d+)(?:\s|$)", old)
+        line = old if old is not None else new
+        if line and line.startswith("t "):
+            tick = line.split()[1]
+        elif line:
+            tagged = re.search(r"(?:^|\s)t=(\d+)(?:\s|$)", line)
             if tagged:
                 tick = tagged.group(1)
         if a[index:index + 1] != b[index:index + 1]:
@@ -126,11 +127,14 @@ def run(mutant, case, folder):
         with path.open(errors="replace") as log:
             logs.extend(line.rstrip() for line in log if line.startswith("SENSITIVITY_"))
     sites = [s for s in logs if s.startswith("SENSITIVITY_INSTALLED ")]
-    witness = next((s for s in logs if s.startswith("SENSITIVITY_EXERCISED ")), None)
+    activations = [s for s in logs if s.startswith("SENSITIVITY_EXERCISED ")]
+    witness = activations[0] if activations else None
     armed = ("SENSITIVITY_ARMED " + mutant) in logs
     result.update(armed=armed, installed=sites, activation=witness)
     if not armed:
         result["reason"] = "candidate agent startup was not observed"
+    elif len(activations) > 1:
+        result["reason"] = f"expected one intervention, saw {len(activations)}"
     elif not witness:
         result["status"] = "not-exercised" if candidate == control else "inconclusive"
         if candidate != control:
@@ -168,7 +172,11 @@ def write_atlas(directory, rows):
     table = ["game\tdomain\tmutant\tcase\tstatus\tline\ttick\tobservation"]
     for row in rows:
         first = row.get("first", {})
-        observation = first.get("control") or first.get("candidate") or row.get("reason", "-")
+        if first:
+            sides = (first.get("control"), first.get("candidate"))
+            observation = " -> ".join("<absent>" if side is None else side for side in sides)
+        else:
+            observation = row.get("reason") or row.get("activation") or "-"
         fields = [row["game"], row["domain"], row["mutant"], row["case"], row["status"],
                   first.get("line", "-"), first.get("tick") or "-", observation]
         table.append("\t".join(str(f).replace("\t", " ").replace("\n", " ") for f in fields))
