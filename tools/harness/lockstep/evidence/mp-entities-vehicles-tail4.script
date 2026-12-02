@@ -1,0 +1,560 @@
+lockstep-script 2
+# Multi-player entity & vehicle tail: ridden/furnace/storage Minecart interact, collision,
+# splitStack, canInteractWith; angry/tamed Wolf feed/non-owner; Boat/Pig mount stats,
+# underwater dig, 1-durability sword break, logout while riding/sleeping, Skeleton->Creeper
+# disc drop, Creeper swell abort, yaw-wrap arrows, and ridden Minecart in Portal.
+seed 17320110707
+rand-seed 17320442401
+dist-seed 17320442402
+math-seed 17320442403
+entity-seed 17320442404
+container-seed 17320442405
+nether-rand-seed 17320442411
+nether-dist-seed 17320442412
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -34 64 -19
+time 15000
+ticks 260
+digest-every 65
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 1 login 3 dave 1
+@ 5 pitem 0 0 0 0 352 1 0
+@ 6 pitem 0 0 0 0 260 1 0
+@ 7 pitem 0 0 0 0 319 1 0
+@ 8 pitem 0 0 0 0 319 1 0
+@ 9 pitem 0 0 0 0 283 1 32
+@ 10 pitem 0 0 0 0 261 1 0
+@ 11 pitem 0 0 0 0 262 16 0
+@ 12 pitem 0 0 0 0 278 1 0
+@ 5 pitem 1 0 0 0 343 1 0
+@ 6 pitem 1 0 0 0 342 1 0
+@ 7 pitem 1 0 0 0 263 1 0
+@ 8 pitem 1 0 0 0 263 2 0
+@ 9 pitem 1 0 0 0 1 10 0
+@ 10 pitem 1 0 0 0 329 1 0
+@ 11 pitem 1 0 0 0 352 16 0
+@ 12 pitem 1 0 0 0 328 1 0
+@ 5 pitem 2 0 0 0 355 1 0
+@ 6 pitem 2 0 0 0 333 1 0
+@ 5 pitem 3 0 0 0 328 1 0
+@ 26 chat 0 /tp bob alice
+@ 26 chat 0 /tp carol alice
+@ 26 chat 0 /tp dave alice
+@ 28 pset 0 -6 -1 -4 1 0
+@ 28 pset 0 -6 0 -4 0 0
+@ 28 pset 0 -6 1 -4 0 0
+@ 28 pset 0 -6 -1 -3 1 0
+@ 28 pset 0 -6 0 -3 0 0
+@ 28 pset 0 -6 1 -3 0 0
+@ 28 pset 0 -6 -1 -2 1 0
+@ 28 pset 0 -6 0 -2 0 0
+@ 28 pset 0 -6 1 -2 0 0
+@ 28 pset 0 -6 -1 -1 1 0
+@ 28 pset 0 -6 0 -1 0 0
+@ 28 pset 0 -6 1 -1 0 0
+@ 28 pset 0 -6 -1 0 1 0
+@ 28 pset 0 -6 0 0 0 0
+@ 28 pset 0 -6 1 0 0 0
+@ 28 pset 0 -6 -1 1 1 0
+@ 28 pset 0 -6 0 1 0 0
+@ 28 pset 0 -6 1 1 0 0
+@ 28 pset 0 -6 -1 2 1 0
+@ 28 pset 0 -6 0 2 0 0
+@ 28 pset 0 -6 1 2 0 0
+@ 28 pset 0 -6 -1 3 1 0
+@ 28 pset 0 -6 0 3 0 0
+@ 28 pset 0 -6 1 3 0 0
+@ 28 pset 0 -6 -1 4 1 0
+@ 28 pset 0 -6 0 4 0 0
+@ 28 pset 0 -6 1 4 0 0
+@ 28 pset 0 -5 -1 -4 1 0
+@ 28 pset 0 -5 0 -4 0 0
+@ 28 pset 0 -5 1 -4 0 0
+@ 28 pset 0 -5 -1 -3 1 0
+@ 28 pset 0 -5 0 -3 0 0
+@ 28 pset 0 -5 1 -3 0 0
+@ 28 pset 0 -5 -1 -2 1 0
+@ 28 pset 0 -5 0 -2 0 0
+@ 28 pset 0 -5 1 -2 0 0
+@ 28 pset 0 -5 -1 -1 1 0
+@ 28 pset 0 -5 0 -1 0 0
+@ 28 pset 0 -5 1 -1 0 0
+@ 28 pset 0 -5 -1 0 1 0
+@ 28 pset 0 -5 0 0 0 0
+@ 28 pset 0 -5 1 0 0 0
+@ 28 pset 0 -5 -1 1 1 0
+@ 28 pset 0 -5 0 1 0 0
+@ 28 pset 0 -5 1 1 0 0
+@ 28 pset 0 -5 -1 2 1 0
+@ 28 pset 0 -5 0 2 0 0
+@ 28 pset 0 -5 1 2 0 0
+@ 28 pset 0 -5 -1 3 1 0
+@ 28 pset 0 -5 0 3 0 0
+@ 28 pset 0 -5 1 3 0 0
+@ 28 pset 0 -5 -1 4 1 0
+@ 28 pset 0 -5 0 4 0 0
+@ 28 pset 0 -5 1 4 0 0
+@ 28 pset 0 -4 -1 -4 1 0
+@ 28 pset 0 -4 0 -4 0 0
+@ 28 pset 0 -4 1 -4 0 0
+@ 28 pset 0 -4 -1 -3 1 0
+@ 28 pset 0 -4 0 -3 0 0
+@ 28 pset 0 -4 1 -3 0 0
+@ 28 pset 0 -4 -1 -2 1 0
+@ 28 pset 0 -4 0 -2 0 0
+@ 28 pset 0 -4 1 -2 0 0
+@ 28 pset 0 -4 -1 -1 1 0
+@ 28 pset 0 -4 0 -1 0 0
+@ 28 pset 0 -4 1 -1 0 0
+@ 28 pset 0 -4 -1 0 1 0
+@ 28 pset 0 -4 0 0 0 0
+@ 28 pset 0 -4 1 0 0 0
+@ 28 pset 0 -4 -1 1 1 0
+@ 28 pset 0 -4 0 1 0 0
+@ 28 pset 0 -4 1 1 0 0
+@ 28 pset 0 -4 -1 2 1 0
+@ 28 pset 0 -4 0 2 0 0
+@ 28 pset 0 -4 1 2 0 0
+@ 28 pset 0 -4 -1 3 1 0
+@ 28 pset 0 -4 0 3 0 0
+@ 28 pset 0 -4 1 3 0 0
+@ 28 pset 0 -4 -1 4 1 0
+@ 28 pset 0 -4 0 4 0 0
+@ 28 pset 0 -4 1 4 0 0
+@ 28 pset 0 -3 -1 -4 1 0
+@ 28 pset 0 -3 0 -4 0 0
+@ 28 pset 0 -3 1 -4 0 0
+@ 28 pset 0 -3 -1 -3 1 0
+@ 28 pset 0 -3 0 -3 0 0
+@ 28 pset 0 -3 1 -3 0 0
+@ 28 pset 0 -3 -1 -2 1 0
+@ 28 pset 0 -3 0 -2 0 0
+@ 28 pset 0 -3 1 -2 0 0
+@ 28 pset 0 -3 -1 -1 1 0
+@ 28 pset 0 -3 0 -1 0 0
+@ 28 pset 0 -3 1 -1 0 0
+@ 28 pset 0 -3 -1 0 1 0
+@ 28 pset 0 -3 0 0 0 0
+@ 28 pset 0 -3 1 0 0 0
+@ 28 pset 0 -3 -1 1 1 0
+@ 28 pset 0 -3 0 1 0 0
+@ 28 pset 0 -3 1 1 0 0
+@ 28 pset 0 -3 -1 2 1 0
+@ 28 pset 0 -3 0 2 0 0
+@ 28 pset 0 -3 1 2 0 0
+@ 28 pset 0 -3 -1 3 1 0
+@ 28 pset 0 -3 0 3 0 0
+@ 28 pset 0 -3 1 3 0 0
+@ 28 pset 0 -3 -1 4 1 0
+@ 28 pset 0 -3 0 4 0 0
+@ 28 pset 0 -3 1 4 0 0
+@ 28 pset 0 -2 -1 -4 1 0
+@ 28 pset 0 -2 0 -4 0 0
+@ 28 pset 0 -2 1 -4 0 0
+@ 28 pset 0 -2 -1 -3 1 0
+@ 28 pset 0 -2 0 -3 0 0
+@ 28 pset 0 -2 1 -3 0 0
+@ 28 pset 0 -2 -1 -2 1 0
+@ 28 pset 0 -2 0 -2 0 0
+@ 28 pset 0 -2 1 -2 0 0
+@ 28 pset 0 -2 -1 -1 1 0
+@ 28 pset 0 -2 0 -1 0 0
+@ 28 pset 0 -2 1 -1 0 0
+@ 28 pset 0 -2 -1 0 1 0
+@ 28 pset 0 -2 0 0 0 0
+@ 28 pset 0 -2 1 0 0 0
+@ 28 pset 0 -2 -1 1 1 0
+@ 28 pset 0 -2 0 1 0 0
+@ 28 pset 0 -2 1 1 0 0
+@ 28 pset 0 -2 -1 2 1 0
+@ 28 pset 0 -2 0 2 0 0
+@ 28 pset 0 -2 1 2 0 0
+@ 28 pset 0 -2 -1 3 1 0
+@ 28 pset 0 -2 0 3 0 0
+@ 28 pset 0 -2 1 3 0 0
+@ 28 pset 0 -2 -1 4 1 0
+@ 28 pset 0 -2 0 4 0 0
+@ 28 pset 0 -2 1 4 0 0
+@ 28 pset 0 -1 -1 -4 1 0
+@ 28 pset 0 -1 0 -4 0 0
+@ 28 pset 0 -1 1 -4 0 0
+@ 28 pset 0 -1 -1 -3 1 0
+@ 28 pset 0 -1 0 -3 0 0
+@ 28 pset 0 -1 1 -3 0 0
+@ 28 pset 0 -1 -1 -2 1 0
+@ 28 pset 0 -1 0 -2 0 0
+@ 28 pset 0 -1 1 -2 0 0
+@ 28 pset 0 -1 -1 -1 1 0
+@ 28 pset 0 -1 0 -1 0 0
+@ 28 pset 0 -1 1 -1 0 0
+@ 28 pset 0 -1 -1 0 1 0
+@ 28 pset 0 -1 0 0 0 0
+@ 28 pset 0 -1 1 0 0 0
+@ 28 pset 0 -1 -1 1 1 0
+@ 28 pset 0 -1 0 1 0 0
+@ 28 pset 0 -1 1 1 0 0
+@ 28 pset 0 -1 -1 2 1 0
+@ 28 pset 0 -1 0 2 0 0
+@ 28 pset 0 -1 1 2 0 0
+@ 28 pset 0 -1 -1 3 1 0
+@ 28 pset 0 -1 0 3 0 0
+@ 28 pset 0 -1 1 3 0 0
+@ 28 pset 0 -1 -1 4 1 0
+@ 28 pset 0 -1 0 4 0 0
+@ 28 pset 0 -1 1 4 0 0
+@ 28 pset 0 0 -1 -4 1 0
+@ 28 pset 0 0 0 -4 0 0
+@ 28 pset 0 0 1 -4 0 0
+@ 28 pset 0 0 -1 -3 1 0
+@ 28 pset 0 0 0 -3 0 0
+@ 28 pset 0 0 1 -3 0 0
+@ 28 pset 0 0 -1 -2 1 0
+@ 28 pset 0 0 0 -2 0 0
+@ 28 pset 0 0 1 -2 0 0
+@ 28 pset 0 0 -1 -1 1 0
+@ 28 pset 0 0 0 -1 0 0
+@ 28 pset 0 0 1 -1 0 0
+@ 28 pset 0 0 -1 0 1 0
+@ 28 pset 0 0 0 0 0 0
+@ 28 pset 0 0 1 0 0 0
+@ 28 pset 0 0 -1 1 1 0
+@ 28 pset 0 0 0 1 0 0
+@ 28 pset 0 0 1 1 0 0
+@ 28 pset 0 0 -1 2 1 0
+@ 28 pset 0 0 0 2 0 0
+@ 28 pset 0 0 1 2 0 0
+@ 28 pset 0 0 -1 3 1 0
+@ 28 pset 0 0 0 3 0 0
+@ 28 pset 0 0 1 3 0 0
+@ 28 pset 0 0 -1 4 1 0
+@ 28 pset 0 0 0 4 0 0
+@ 28 pset 0 0 1 4 0 0
+@ 28 pset 0 1 -1 -4 1 0
+@ 28 pset 0 1 0 -4 0 0
+@ 28 pset 0 1 1 -4 0 0
+@ 28 pset 0 1 -1 -3 1 0
+@ 28 pset 0 1 0 -3 0 0
+@ 28 pset 0 1 1 -3 0 0
+@ 28 pset 0 1 -1 -2 1 0
+@ 28 pset 0 1 0 -2 0 0
+@ 28 pset 0 1 1 -2 0 0
+@ 28 pset 0 1 -1 -1 1 0
+@ 28 pset 0 1 0 -1 0 0
+@ 28 pset 0 1 1 -1 0 0
+@ 28 pset 0 1 -1 0 1 0
+@ 28 pset 0 1 0 0 0 0
+@ 28 pset 0 1 1 0 0 0
+@ 28 pset 0 1 -1 1 1 0
+@ 28 pset 0 1 0 1 0 0
+@ 28 pset 0 1 1 1 0 0
+@ 28 pset 0 1 -1 2 1 0
+@ 28 pset 0 1 0 2 0 0
+@ 28 pset 0 1 1 2 0 0
+@ 28 pset 0 1 -1 3 1 0
+@ 28 pset 0 1 0 3 0 0
+@ 28 pset 0 1 1 3 0 0
+@ 28 pset 0 1 -1 4 1 0
+@ 28 pset 0 1 0 4 0 0
+@ 28 pset 0 1 1 4 0 0
+@ 28 pset 0 2 -1 -4 1 0
+@ 28 pset 0 2 0 -4 0 0
+@ 28 pset 0 2 1 -4 0 0
+@ 28 pset 0 2 -1 -3 1 0
+@ 28 pset 0 2 0 -3 0 0
+@ 28 pset 0 2 1 -3 0 0
+@ 28 pset 0 2 -1 -2 1 0
+@ 28 pset 0 2 0 -2 0 0
+@ 28 pset 0 2 1 -2 0 0
+@ 28 pset 0 2 -1 -1 1 0
+@ 28 pset 0 2 0 -1 0 0
+@ 28 pset 0 2 1 -1 0 0
+@ 28 pset 0 2 -1 0 1 0
+@ 28 pset 0 2 0 0 0 0
+@ 28 pset 0 2 1 0 0 0
+@ 28 pset 0 2 -1 1 1 0
+@ 28 pset 0 2 0 1 0 0
+@ 28 pset 0 2 1 1 0 0
+@ 28 pset 0 2 -1 2 1 0
+@ 28 pset 0 2 0 2 0 0
+@ 28 pset 0 2 1 2 0 0
+@ 28 pset 0 2 -1 3 1 0
+@ 28 pset 0 2 0 3 0 0
+@ 28 pset 0 2 1 3 0 0
+@ 28 pset 0 2 -1 4 1 0
+@ 28 pset 0 2 0 4 0 0
+@ 28 pset 0 2 1 4 0 0
+@ 28 pset 0 3 -1 -4 1 0
+@ 28 pset 0 3 0 -4 0 0
+@ 28 pset 0 3 1 -4 0 0
+@ 28 pset 0 3 -1 -3 1 0
+@ 28 pset 0 3 0 -3 0 0
+@ 28 pset 0 3 1 -3 0 0
+@ 28 pset 0 3 -1 -2 1 0
+@ 28 pset 0 3 0 -2 0 0
+@ 28 pset 0 3 1 -2 0 0
+@ 28 pset 0 3 -1 -1 1 0
+@ 28 pset 0 3 0 -1 0 0
+@ 28 pset 0 3 1 -1 0 0
+@ 28 pset 0 3 -1 0 1 0
+@ 28 pset 0 3 0 0 0 0
+@ 28 pset 0 3 1 0 0 0
+@ 28 pset 0 3 -1 1 1 0
+@ 28 pset 0 3 0 1 0 0
+@ 28 pset 0 3 1 1 0 0
+@ 28 pset 0 3 -1 2 1 0
+@ 28 pset 0 3 0 2 0 0
+@ 28 pset 0 3 1 2 0 0
+@ 28 pset 0 3 -1 3 1 0
+@ 28 pset 0 3 0 3 0 0
+@ 28 pset 0 3 1 3 0 0
+@ 28 pset 0 3 -1 4 1 0
+@ 28 pset 0 3 0 4 0 0
+@ 28 pset 0 3 1 4 0 0
+@ 28 pset 0 4 -1 -4 1 0
+@ 28 pset 0 4 0 -4 0 0
+@ 28 pset 0 4 1 -4 0 0
+@ 28 pset 0 4 -1 -3 1 0
+@ 28 pset 0 4 0 -3 0 0
+@ 28 pset 0 4 1 -3 0 0
+@ 28 pset 0 4 -1 -2 1 0
+@ 28 pset 0 4 0 -2 0 0
+@ 28 pset 0 4 1 -2 0 0
+@ 28 pset 0 4 -1 -1 1 0
+@ 28 pset 0 4 0 -1 0 0
+@ 28 pset 0 4 1 -1 0 0
+@ 28 pset 0 4 -1 0 1 0
+@ 28 pset 0 4 0 0 0 0
+@ 28 pset 0 4 1 0 0 0
+@ 28 pset 0 4 -1 1 1 0
+@ 28 pset 0 4 0 1 0 0
+@ 28 pset 0 4 1 1 0 0
+@ 28 pset 0 4 -1 2 1 0
+@ 28 pset 0 4 0 2 0 0
+@ 28 pset 0 4 1 2 0 0
+@ 28 pset 0 4 -1 3 1 0
+@ 28 pset 0 4 0 3 0 0
+@ 28 pset 0 4 1 3 0 0
+@ 28 pset 0 4 -1 4 1 0
+@ 28 pset 0 4 0 4 0 0
+@ 28 pset 0 4 1 4 0 0
+@ 28 pset 0 5 -1 -4 1 0
+@ 28 pset 0 5 0 -4 0 0
+@ 28 pset 0 5 1 -4 0 0
+@ 28 pset 0 5 -1 -3 1 0
+@ 28 pset 0 5 0 -3 0 0
+@ 28 pset 0 5 1 -3 0 0
+@ 28 pset 0 5 -1 -2 1 0
+@ 28 pset 0 5 0 -2 0 0
+@ 28 pset 0 5 1 -2 0 0
+@ 28 pset 0 5 -1 -1 1 0
+@ 28 pset 0 5 0 -1 0 0
+@ 28 pset 0 5 1 -1 0 0
+@ 28 pset 0 5 -1 0 1 0
+@ 28 pset 0 5 0 0 0 0
+@ 28 pset 0 5 1 0 0 0
+@ 28 pset 0 5 -1 1 1 0
+@ 28 pset 0 5 0 1 0 0
+@ 28 pset 0 5 1 1 0 0
+@ 28 pset 0 5 -1 2 1 0
+@ 28 pset 0 5 0 2 0 0
+@ 28 pset 0 5 1 2 0 0
+@ 28 pset 0 5 -1 3 1 0
+@ 28 pset 0 5 0 3 0 0
+@ 28 pset 0 5 1 3 0 0
+@ 28 pset 0 5 -1 4 1 0
+@ 28 pset 0 5 0 4 0 0
+@ 28 pset 0 5 1 4 0 0
+@ 28 pset 0 6 -1 -4 1 0
+@ 28 pset 0 6 0 -4 0 0
+@ 28 pset 0 6 1 -4 0 0
+@ 28 pset 0 6 -1 -3 1 0
+@ 28 pset 0 6 0 -3 0 0
+@ 28 pset 0 6 1 -3 0 0
+@ 28 pset 0 6 -1 -2 1 0
+@ 28 pset 0 6 0 -2 0 0
+@ 28 pset 0 6 1 -2 0 0
+@ 28 pset 0 6 -1 -1 1 0
+@ 28 pset 0 6 0 -1 0 0
+@ 28 pset 0 6 1 -1 0 0
+@ 28 pset 0 6 -1 0 1 0
+@ 28 pset 0 6 0 0 0 0
+@ 28 pset 0 6 1 0 0 0
+@ 28 pset 0 6 -1 1 1 0
+@ 28 pset 0 6 0 1 0 0
+@ 28 pset 0 6 1 1 0 0
+@ 28 pset 0 6 -1 2 1 0
+@ 28 pset 0 6 0 2 0 0
+@ 28 pset 0 6 1 2 0 0
+@ 28 pset 0 6 -1 3 1 0
+@ 28 pset 0 6 0 3 0 0
+@ 28 pset 0 6 1 3 0 0
+@ 28 pset 0 6 -1 4 1 0
+@ 28 pset 0 6 0 4 0 0
+@ 28 pset 0 6 1 4 0 0
+@ 30 pset 0 -5 0 -2 66 1
+@ 30 pset 0 -4 0 -2 66 1
+@ 30 pset 0 -3 0 -2 66 1
+@ 30 pset 0 -2 0 -2 66 1
+@ 30 pset 0 -1 0 -2 66 1
+@ 30 pset 0 0 0 -2 66 1
+@ 30 pset 0 1 0 -2 66 1
+@ 30 pset 0 2 0 -2 66 1
+@ 30 pset 0 3 0 -2 66 1
+@ 30 pset 0 4 0 -2 90 0
+@ 30 pset 0 5 0 -2 1 0
+@ 32 slot 1 7
+@ 33 place 1 0 0 -2 1
+@ 35 interact 0 Minecart
+@ 37 interact 1 Minecart
+@ 39 slot 1 0
+@ 40 place 1 -2 0 -2 1
+@ 41 move 1 -2.0 0 0 1
+@ 42 slot 1 8
+@ 43 interact 1 Minecart
+@ 44 slot 1 4
+@ 45 interact 1 Minecart
+@ 46 slot 1 2
+@ 47 interact 1 Minecart
+@ 48 slot 1 3
+@ 49 interact 1 Minecart
+@ 65 interact 0 Minecart
+@ 66 chat 0 /tp bob alice
+@ 67 pset 1 0 0 4 66 0
+@ 68 move 1 0 0 3.0 1
+@ 68 slot 1 1
+@ 69 place 1 0 0 1 1
+@ 71 interact 1 Minecart
+@ 73 click 1 58 0 0
+@ 75 click 1 0 0 0
+@ 77 click 1 0 1 0
+@ 79 click 1 1 0 0
+@ 81 click 1 2 0 0
+@ 83 chat 0 /tp bob alice
+@ 85 move 1 0 0 4.0 1
+@ 86 move 1 0 0 4.0 1
+@ 87 move 1 0 0 4.0 1
+@ 90 close 1
+@ 91 chat 0 /tp bob alice
+@ 94 pset 0 -4 -2 3 1 0
+@ 94 pset 0 -4 -1 3 9 0
+@ 94 pset 0 -4 0 3 9 0
+@ 94 pset 0 -4 1 3 9 0
+@ 94 pset 0 -3 -1 3 1 0
+@ 94 pset 0 -3 0 3 1 0
+@ 94 pset 0 -5 -1 3 1 0
+@ 94 pset 0 -5 0 3 1 0
+@ 94 pset 0 -4 -1 2 1 0
+@ 94 pset 0 -4 0 2 1 0
+@ 94 pset 0 -4 -1 4 1 0
+@ 94 pset 0 -4 0 4 1 0
+@ 94 pset 0 -4 1 2 1 0
+@ 94 pset 0 -4 1 4 1 0
+@ 94 pset 0 -3 1 3 1 0
+@ 94 pset 0 -5 1 3 1 0
+@ 95 chat 0 /tp alice bob
+@ 96 move 0 -4.0 0 3.0 1
+@ 98 slot 0 7
+@ 99 dig-start 0 1 0 0 4
+@ 104 dig-finish 0 1 0 0 4
+@ 105 chat 0 /tp alice bob
+@ 106 pset 0 1 -1 3 9 0
+@ 106 pset 0 2 -1 3 9 0
+@ 106 pset 0 3 -1 3 9 0
+@ 106 pset 0 4 -1 3 9 0
+@ 107 pspawn 0 2 0 3 Boat 0
+@ 108 move 2 2.0 0 2.0 1
+@ 110 interact 2 Boat
+@ 112 steer 2 0.0 1.0 0 0
+@ 114 steer 2 0.0 1.0 0 0
+@ 116 steer 2 0.0 1.0 0 0
+@ 118 interact 2 Boat
+@ 120 pspawn 1 2 0 1 Pig 0
+@ 121 slot 1 5
+@ 122 interact 1 Pig
+@ 124 interact 1 Pig
+@ 126 pspawn 0 0 0 2 Pig 0
+@ 127 slot 0 4
+@ 128 attack 0 Pig
+@ 134 interact 1 Pig
+@ 136 pspawn 0 -2 0 2 Wolf 0
+@ 138 slot 0 8
+@ 139 attack 0 Wolf
+@ 140 slot 0 0
+@ 141 interact 0 Wolf
+@ 142 move 0 3.0 0 0 1
+@ 155 chat 0 /tp alice bob
+@ 156 pspawn 1 0 0 -1 Wolf 0
+@ 157 slot 1 6
+@ 158 interact 1 Wolf
+@ 159 interact 1 Wolf
+@ 160 interact 1 Wolf
+@ 161 interact 1 Wolf
+@ 162 interact 1 Wolf
+@ 163 interact 1 Wolf
+@ 164 interact 1 Wolf
+@ 165 interact 1 Wolf
+@ 167 slot 0 1
+@ 168 interact 0 Wolf
+@ 169 slot 0 2
+@ 170 interact 0 Wolf
+@ 171 slot 0 8
+@ 172 interact 0 Wolf
+@ 173 attack 0 Wolf
+@ 174 slot 0 2
+@ 175 interact 0 Wolf
+@ 177 pset 0 5 0 -1 1 0
+@ 177 pset 0 5 1 -1 1 0
+@ 177 pset 0 5 0 1 1 0
+@ 177 pset 0 5 1 1 1 0
+@ 177 pset 0 6 0 -1 1 0
+@ 177 pset 0 6 1 -1 1 0
+@ 177 pset 0 6 0 1 1 0
+@ 177 pset 0 6 1 1 1 0
+@ 177 pset 0 7 0 0 1 0
+@ 177 pset 0 7 1 0 1 0
+@ 177 pset 0 4 0 0 1 0
+@ 178 move 0 3.0 0 0 1
+@ 179 pspawn 0 2 0 0 Creeper 0
+@ 179 pspawn 0 3 0 0 Skeleton 0
+@ 180 slot 0 4
+@ 181 attack 0 Creeper
+@ 182 slot 0 7
+@ 183 attack 0 Creeper
+@ 188 attack 0 Creeper
+@ 193 attack 0 Creeper
+@ 195 pspawn 1 -4 0 -4 Creeper 0
+@ 196 move 1 -3.0 0 -4.0 1
+@ 212 move 1 5.0 0 4.0 1
+@ 214 slot 0 5
+@ 215 look 0 179 10 1
+@ 216 use-air 0
+@ 218 look 0 -179 10 1
+@ 219 use-air 0
+@ 221 look 0 180 85 1
+@ 222 use-air 0
+@ 224 pset 0 -5 0 2 49 0
+@ 224 pset 0 -5 1 2 90 0
+@ 224 pset 0 -4 1 2 90 0
+@ 224 pset 0 -5 1 3 90 0
+@ 225 pset 0 -5 2 2 1 0
+@ 226 chat 0 /tp carol alice
+@ 228 slot 2 0
+@ 229 look 2 0 45 1
+@ 230 place 2 0 -1 -3 1
+@ 230 place 2 0 -1 3 1
+@ 232 move 2 0 0 -1.0 1
+@ 233 place 2 0 0 4 1
+@ 234 move 2 0 0 3.0 1
+@ 235 place 2 0 0 4 1
+@ 236 pset 3 0 0 1 66 0
+@ 237 slot 3 0
+@ 238 place 3 0 0 1 1
+@ 240 interact 3 Minecart
+@ 245 logout 3
+@ 246 logout 2

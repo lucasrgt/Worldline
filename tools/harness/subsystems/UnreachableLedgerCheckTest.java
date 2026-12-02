@@ -23,6 +23,7 @@ public final class UnreachableLedgerCheckTest {
             verifyPositiveDetections(result);
             verifyFailClosedRejections(result);
             UnreachableExtraProofsTest.run(temp);
+            UnreachableServerProofsTest.run(temp);
             System.out.println("  unreachable ledger self-test: passed");
         } finally {
             SafeTreeDelete.delete(temp);
