@@ -16,10 +16,11 @@ final class UnreachableArgTypeStepper {
 
     private UnreachableArgTypeStepper() { }
 
-    static boolean stepMethod(String mkey, String target,
+    static boolean stepMethod(String mkey, String target, Set<String> mayTypes,
             Map<String, UnreachableClassFile.Cls> classes, Set<String> instantiated,
-            UnreachableCfg.CfgResult cfg, Set<String> mayFields, Set<String> mayParams,
-            Set<String> nextFields, Set<String> nextParams, boolean[] hit, boolean[] sawMay) {
+            Map<String, List<String>> dispatchCache, UnreachableCfg.CfgResult cfg,
+            Set<String> mayFields, Set<String> mayParams, Set<String> nextFields,
+            Set<String> nextParams, boolean[] hit, boolean[] sawMay) {
         int hash = mkey.indexOf('#');
         String owner = mkey.substring(0, hash);
         UnreachableClassFile.Mth m = UnreachableFreshInstanceProofs.methodOf(mkey, classes);
@@ -27,7 +28,7 @@ final class UnreachableArgTypeStepper {
         List<UnreachableClassFile.Insn> insns = m.insns();
         int n = insns.size();
         if (cfg == null || n == 0 || UnreachableBounds.hasWide(insns)) {
-            poisonAll(m, target, classes, instantiated, nextFields, nextParams);
+            poisonAll(m, mayTypes, classes, instantiated, dispatchCache, nextFields, nextParams);
             return false;
         }
         Map<Integer, Integer> pcToIdx = new HashMap<>(n * 2);
@@ -35,7 +36,7 @@ final class UnreachableArgTypeStepper {
         int[] initLoc = new int[UnreachableEscapeStepper.computeMaxLocals(m)];
         int slot = 0;
         if ((m.access() & UnreachableClassFile.ACC_STATIC) == 0) {
-            initLoc[slot++] = UnreachableArgTypeProofs.mayBe("L" + owner + ";", target, classes)
+            initLoc[slot++] = UnreachableArgTypeProofs.mayBe("L" + owner + ";", mayTypes, classes)
                     ? MAY : SAFE;
         }
         List<String> pds = UnreachableRefFieldProofs.paramDescs(m.desc());
@@ -60,15 +61,15 @@ final class UnreachableArgTypeStepper {
                     Integer hi = pcToIdx.get(ex.handlerPc());
                     if (hi != null && cfg.live().get(hi)
                             && !merge(hi, loc, new int[] { MAY }, inLoc, inStk, q)) {
-                        poisonAll(m, target, classes, instantiated, nextFields, nextParams);
+                        poisonAll(m, mayTypes, classes, instantiated, dispatchCache, nextFields, nextParams);
                         return false;
                     }
                 }
             }
-            int mode = stepInsn(ins, i, loc, stk, target, classes, instantiated,
-                    mayFields, nextFields, nextParams, hit, sawMay);
+            int mode = stepInsn(ins, i, loc, stk, target, mayTypes, classes, instantiated,
+                    dispatchCache, mayFields, nextFields, nextParams, hit, sawMay);
             if (mode < 0) {
-                poisonAll(m, target, classes, instantiated, nextFields, nextParams);
+                poisonAll(m, mayTypes, classes, instantiated, dispatchCache, nextFields, nextParams);
                 return false;
             }
             if (mode == 1) continue;
@@ -79,14 +80,14 @@ final class UnreachableArgTypeStepper {
                     Integer ti = pcToIdx.get(tpc);
                     if (ti == null || (cfg.live().get(ti)
                             && !merge(ti, loc, outStk, inLoc, inStk, q))) {
-                        poisonAll(m, target, classes, instantiated, nextFields, nextParams);
+                        poisonAll(m, mayTypes, classes, instantiated, dispatchCache, nextFields, nextParams);
                         return false;
                     }
                 }
             }
             if (mode == 0 && i + 1 < n && cfg.live().get(i + 1)
                     && !merge(i + 1, loc, outStk, inLoc, inStk, q)) {
-                poisonAll(m, target, classes, instantiated, nextFields, nextParams);
+                poisonAll(m, mayTypes, classes, instantiated, dispatchCache, nextFields, nextParams);
                 return false;
             }
         }
@@ -94,9 +95,10 @@ final class UnreachableArgTypeStepper {
     }
 
     private static int stepInsn(UnreachableClassFile.Insn ins, int idx, int[] loc,
-            List<Integer> stk, String target, Map<String, UnreachableClassFile.Cls> classes,
-            Set<String> instantiated, Set<String> mayFields, Set<String> nextFields,
-            Set<String> nextParams, boolean[] hit, boolean[] sawMay) {
+            List<Integer> stk, String target, Set<String> mayTypes,
+            Map<String, UnreachableClassFile.Cls> classes, Set<String> instantiated,
+            Map<String, List<String>> dispatchCache, Set<String> mayFields,
+            Set<String> nextFields, Set<String> nextParams, boolean[] hit, boolean[] sawMay) {
         int op = ins.op();
         if (op == 0 || op == 132 || (op >= 116 && op <= 119)
                 || op == 134 || op == 138 || op == 139 || op == 143 || (op >= 145 && op <= 147)) {
@@ -138,7 +140,7 @@ final class UnreachableArgTypeStepper {
         if (op == 178 || op == 180) {
             if (op == 180 && !pop(stk, 1)) return -1;
             if ("J".equals(ins.desc()) || "D".equals(ins.desc())) { stk.add(SAFE); stk.add(SAFE); return 0; }
-            if (!UnreachableArgTypeProofs.mayBe(ins.desc(), target, classes)) { stk.add(SAFE); return 0; }
+            if (!UnreachableArgTypeProofs.mayBe(ins.desc(), mayTypes, classes)) { stk.add(SAFE); return 0; }
             String fk = UnreachableHierarchy.resolveField(ins.owner(), ins.name(), ins.desc(), classes);
             stk.add(fk == null || mayFields.contains(fk) ? MAY : SAFE);
             return 0;
@@ -147,15 +149,17 @@ final class UnreachableArgTypeStepper {
             boolean w = "J".equals(ins.desc()) || "D".equals(ins.desc());
             int v = w ? (pop(stk, 2) ? SAFE : -1) : pop1(stk);
             if (v < 0 || (op == 181 && !pop(stk, 1))) return -1;
-            if (v == MAY && UnreachableArgTypeProofs.mayBe(ins.desc(), target, classes)) {
+            if (v == MAY && UnreachableArgTypeProofs.mayBe(ins.desc(), mayTypes, classes)) {
                 String fk = UnreachableHierarchy.resolveField(ins.owner(), ins.name(), ins.desc(), classes);
                 if (fk != null) nextFields.add(fk);
             }
             return 0;
         }
-        if (op >= 182 && op <= 185) return stepInvoke(ins, op, stk, target, classes, instantiated, nextParams);
+        if (op >= 182 && op <= 185) {
+            return stepInvoke(ins, op, stk, mayTypes, classes, instantiated, dispatchCache, nextParams);
+        }
         if (op == 187) {
-            stk.add(UnreachableArgTypeProofs.mayBe("L" + ins.owner() + ";", target, classes) ? MAY : SAFE);
+            stk.add(UnreachableArgTypeProofs.mayBe("L" + ins.owner() + ";", mayTypes, classes) ? MAY : SAFE);
             return 0;
         }
         if (op == 188 || op == 189 || op == 190) { if (!pop(stk, 1)) return -1; stk.add(SAFE); return 0; }
@@ -163,7 +167,7 @@ final class UnreachableArgTypeStepper {
             int v = pop1(stk);
             if (v < 0) return -1;
             String d = ins.owner().startsWith("[") ? ins.owner() : "L" + ins.owner() + ";";
-            stk.add(UnreachableArgTypeProofs.mayBe(d, target, classes) ? v : SAFE);
+            stk.add(UnreachableArgTypeProofs.mayBe(d, mayTypes, classes) ? v : SAFE);
             return 0;
         }
         if (op == 193) {
@@ -182,7 +186,8 @@ final class UnreachableArgTypeStepper {
     }
 
     private static int stepInvoke(UnreachableClassFile.Insn ins, int op, List<Integer> stk,
-            String target, Map<String, UnreachableClassFile.Cls> classes, Set<String> instantiated,
+            Set<String> mayTypes, Map<String, UnreachableClassFile.Cls> classes,
+            Set<String> instantiated, Map<String, List<String>> dispatchCache,
             Set<String> nextParams) {
         List<String> pds = UnreachableRefFieldProofs.paramDescs(ins.desc());
         boolean[] argMay = new boolean[pds.size()];
@@ -193,13 +198,13 @@ final class UnreachableArgTypeStepper {
         }
         if (op != 184 && !pop(stk, 1)) return -1;
         for (int a = 0; a < pds.size(); a++) {
-            if (argMay[a] && UnreachableArgTypeProofs.mayBe(pds.get(a), target, classes)) {
-                markCallArg(ins, op, a, classes, instantiated, nextParams);
+            if (argMay[a] && UnreachableArgTypeProofs.mayBe(pds.get(a), mayTypes, classes)) {
+                markCallArg(ins, op, a, classes, instantiated, dispatchCache, nextParams);
             }
         }
         String ret = ins.desc().substring(ins.desc().indexOf(')') + 1);
         if (!"V".equals(ret)) {
-            stk.add(UnreachableArgTypeProofs.mayBe(ret, target, classes) ? MAY : SAFE);
+            stk.add(UnreachableArgTypeProofs.mayBe(ret, mayTypes, classes) ? MAY : SAFE);
             if ("J".equals(ret) || "D".equals(ret)) stk.add(SAFE);
         }
         return 0;
@@ -207,33 +212,42 @@ final class UnreachableArgTypeStepper {
 
     private static void markCallArg(UnreachableClassFile.Insn ins, int op, int argIdx,
             Map<String, UnreachableClassFile.Cls> classes, Set<String> instantiated,
-            Set<String> nextParams) {
+            Map<String, List<String>> dispatchCache, Set<String> nextParams) {
         String sig = ins.name() + ins.desc();
         if (op == 183 || op == 184) {
             String res = UnreachableHierarchy.resolveMethod(ins.owner(), sig, classes);
             if (res != null) nextParams.add(res + "#" + argIdx);
             return;
         }
-        for (String ic : instantiated) {
-            if (!UnreachableHierarchy.isSubtype(ic, ins.owner(), classes)) continue;
-            String res = UnreachableHierarchy.resolveMethod(ic, sig, classes);
-            if (res != null) nextParams.add(res + "#" + argIdx);
+        String cacheKey = ins.owner() + "#" + sig;
+        List<String> targets = dispatchCache.get(cacheKey);
+        if (targets == null) {
+            java.util.LinkedHashSet<String> resolved = new java.util.LinkedHashSet<>();
+            for (String ic : instantiated) {
+                if (!UnreachableHierarchy.isSubtype(ic, ins.owner(), classes)) continue;
+                String res = UnreachableHierarchy.resolveMethod(ic, sig, classes);
+                if (res != null) resolved.add(res);
+            }
+            targets = new ArrayList<>(resolved);
+            dispatchCache.put(cacheKey, targets);
         }
+        for (String res : targets) nextParams.add(res + "#" + argIdx);
     }
 
-    private static void poisonAll(UnreachableClassFile.Mth m, String target,
+    private static void poisonAll(UnreachableClassFile.Mth m, Set<String> mayTypes,
             Map<String, UnreachableClassFile.Cls> classes, Set<String> instantiated,
-            Set<String> nextFields, Set<String> nextParams) {
+            Map<String, List<String>> dispatchCache, Set<String> nextFields,
+            Set<String> nextParams) {
         for (UnreachableClassFile.Insn ins : m.insns()) {
             int op = ins.op();
-            if ((op == 179 || op == 181) && UnreachableArgTypeProofs.mayBe(ins.desc(), target, classes)) {
+            if ((op == 179 || op == 181) && UnreachableArgTypeProofs.mayBe(ins.desc(), mayTypes, classes)) {
                 String fk = UnreachableHierarchy.resolveField(ins.owner(), ins.name(), ins.desc(), classes);
                 if (fk != null) nextFields.add(fk);
             } else if (op >= 182 && op <= 185) {
                 List<String> pds = UnreachableRefFieldProofs.paramDescs(ins.desc());
                 for (int a = 0; a < pds.size(); a++) {
-                    if (UnreachableArgTypeProofs.mayBe(pds.get(a), target, classes)) {
-                        markCallArg(ins, op, a, classes, instantiated, nextParams);
+                    if (UnreachableArgTypeProofs.mayBe(pds.get(a), mayTypes, classes)) {
+                        markCallArg(ins, op, a, classes, instantiated, dispatchCache, nextParams);
                     }
                 }
             }
