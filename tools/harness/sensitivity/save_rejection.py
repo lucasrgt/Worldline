@@ -16,7 +16,11 @@ def case_assertion(folder, runner_lines):
             continue
         raw = log.read_bytes()
         lines = raw.decode(errors="replace").splitlines()
-        for index, line in enumerate(lines[:-2]):
+        crashes = [i for i, text in enumerate(lines) if text.startswith('Exception in thread "main" ')]
+        if not crashes:
+            continue
+        for index in range(crashes[-1] + 1, len(lines) - 2):
+            line = lines[index]
             failure = re.fullmatch(r"Caused by: java\.lang\.IllegalStateException: (.+)", line)
             if not failure or not re.fullmatch(
                 r"\s+at SavesB173Cases\.require\(SavesB173Cases\.java:\d+\)", lines[index + 1]
@@ -42,6 +46,7 @@ def region_rejection(folder, runner_lines):
     if not match:
         return None
     start, count = map(int, match.groups())
+    identified = None
     world = folder / "candidate/run/world"
     for path in sorted(world.rglob("*.mcr")):
         candidate_bytes = path.stat().st_size
@@ -66,10 +71,13 @@ def region_rejection(folder, runner_lines):
             first = observation("runner.log", len(runner_lines),
                                 f"{relative} slot {slot} offset={other >> 8} sectors={other & 255}",
                                 f"{relative} slot {slot} invalid offset={start} sectors={count}")
-            return first, {"kind": "invalid-region-sector", "file": str(relative), "slot": slot,
-                           "file_bytes": candidate_bytes, "candidate_header_sha256": sha256(candidate).hexdigest(),
-                           "control_header_sha256": sha256(control).hexdigest()}
-    return None
+            if identified is not None:
+                return None  # The inspector message alone cannot identify which of two headers failed first.
+            evidence = {"kind": "invalid-region-sector", "file": str(relative), "slot": slot,
+                        "file_bytes": candidate_bytes, "candidate_header_sha256": sha256(candidate).hexdigest(),
+                        "control_header_sha256": sha256(control).hexdigest()}
+            identified = first, evidence
+    return identified
 
 
 def find(folder):
