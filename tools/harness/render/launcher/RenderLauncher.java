@@ -7,6 +7,7 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -36,7 +37,7 @@ public final class RenderLauncher extends URLClassLoader {
     String[] entries = arguments[1].split(File.pathSeparator);
     URL[] urls = new URL[entries.length];
     for (int i = 0; i < entries.length; i++) {
-      urls[i] = Path.of(entries[i]).toUri().toURL();
+      urls[i] = Paths.get(entries[i]).toUri().toURL();
     }
     String mainClass = arguments[2];
     ClassLoader parent = RenderLauncher.class.getClassLoader();
@@ -129,14 +130,28 @@ public final class RenderLauncher extends URLClassLoader {
         throw new ClassNotFoundException(name);
       }
       ByteArrayOutputStream out = new ByteArrayOutputStream();
-      in.transferTo(out);
+      byte[] buf = new byte[8192];
+      int read;
+      while ((read = in.read(buf)) >= 0) {
+        out.write(buf, 0, read);
+      }
       byte[] raw = out.toByteArray();
       boolean isOwn = own(name);
-      byte[] code = isOwn ? raw : RenderRewriter.rewrite(raw);
+      byte[] code = isOwn || Boolean.getBoolean("worldline.render.prerewritten")
+          ? raw : rewriteBytes(raw);
       dumpClass(path, code, isOwn);
       return defineClass(name, code, 0, code.length);
     } catch (IOException error) {
       throw new ClassNotFoundException(name, error);
+    }
+  }
+
+  private static byte[] rewriteBytes(byte[] raw) {
+    try {
+      Class<?> rewriter = Class.forName("RenderRewriter");
+      return (byte[]) rewriter.getDeclaredMethod("rewrite", byte[].class).invoke(null, (Object) raw);
+    } catch (Exception error) {
+      throw new IllegalStateException("RenderRewriter failed", error);
     }
   }
 
@@ -146,7 +161,7 @@ public final class RenderLauncher extends URLClassLoader {
     if (directory == null || isOwn) {
       return;
     }
-    Path target = Path.of(directory, path);
+    Path target = Paths.get(directory, path);
     if (Files.exists(target)) {
       return;
     }

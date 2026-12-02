@@ -23,19 +23,22 @@ final class RenderProbeFiles {
 
   boolean apply(String[] op) throws Exception {
     switch (op[0]) {
-      case "options" -> options();
-      case "files" -> files(op[1]);
-      case "touch" -> touch(op[1]);
-      case "home" -> probe.names.set(null, RenderProbe.MC, "minecraftDir", probe.runDir.toFile());
-      case "delete" -> Files.delete(probe.runDir.resolve(op[1]));
-      case "app-dir" -> appDir(String.join(" ", java.util.Arrays.copyOfRange(op, 1, op.length)));
-      case "resources" -> resources();
-      case "screenshot" -> screenshot();
-      case "loading" -> loading(Integer.parseInt(op[1]), String.join(" ",
-          java.util.Arrays.copyOfRange(op, 2, op.length)));
-      default -> {
+      case "options": options(); break;
+      case "files": files(op[1]); break;
+      case "touch": touch(op[1]); break;
+      case "home": probe.names.set(null, RenderProbe.MC, "minecraftDir", probe.runDir.toFile()); break;
+      case "delete": Files.delete(probe.runDir.resolve(op[1])); break;
+      case "app-dir":
+        appDir(String.join(" ", java.util.Arrays.copyOfRange(op, 1, op.length)));
+        break;
+      case "resources": resources(); break;
+      case "screenshot": screenshot(); break;
+      case "loading":
+        loading(Integer.parseInt(op[1]), String.join(" ",
+            java.util.Arrays.copyOfRange(op, 2, op.length)));
+        break;
+      default:
         return false;
-      }
     }
     return true;
   }
@@ -80,7 +83,9 @@ final class RenderProbeFiles {
       throw new IllegalStateException("probe files: deeper than four levels: " + rel);
     }
     try (Stream<Path> children = Files.list(path)) {
-      for (Path child : children.sorted().toList()) {
+      List<Path> sorted = new ArrayList<>();
+      children.sorted().forEach(sorted::add);
+      for (Path child : sorted) {
         list(child, depth + 1, out);
       }
     }
@@ -123,7 +128,8 @@ final class RenderProbeFiles {
     probe.names.call(thread, "net/minecraft/src/ThreadDownloadResources", "reloadResources",
         "()V");
     Object sound = probe.names.get(probe.mc, RenderProbe.MC, "sndManager");
-    for (String pool : List.of("soundPoolSounds", "soundPoolStreaming", "soundPoolMusic")) {
+    for (String pool : java.util.Arrays.asList("soundPoolSounds", "soundPoolStreaming",
+        "soundPoolMusic")) {
       dumpPool(pool, probe.names.get(sound, "net/minecraft/src/SoundManager", pool));
     }
   }
@@ -153,7 +159,9 @@ final class RenderProbeFiles {
         RenderGame.HEIGHT);
     probe.lines.add("screenshot message=\"" + message + "\"");
     try (Stream<Path> list = Files.list(probe.runDir.resolve("screenshots"))) {
-      for (Path png : list.sorted().toList()) {
+      List<Path> sorted = new ArrayList<>();
+      list.sorted().forEach(sorted::add);
+      for (Path png : sorted) {
         java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(png.toFile());
         probe.lines.add("screenshot file screenshots/" + png.getFileName() + " png="
             + image.getWidth() + "x" + image.getHeight());

@@ -23,7 +23,7 @@ public final class RenderProbe {
   final Object mc;
   final java.nio.file.Path runDir;
   final List<String> lines = new ArrayList<>();
-  private List<String> previous = List.of();
+  private List<String> previous = java.util.Collections.emptyList();
   final RenderProbeFiles files;
   final RenderProbeState state;
   final RenderProbeSlots slots;
@@ -47,21 +47,21 @@ public final class RenderProbe {
   /** Applies one {@code probe} op; {@code tail} is the op line after its name. */
   void apply(String[] op, String tail) throws Exception {
     switch (op[0]) {
-      case "widgets" -> dump();
-      case "click" -> click(Integer.parseInt(op[1]));
-      case "press" -> press(Integer.parseInt(op[1]), Integer.parseInt(op[2]), "press");
-      case "slider" -> slider(Integer.parseInt(op[1]), Float.parseFloat(op[2]));
-      case "type" -> type(tail);
-      case "key" -> key(Integer.parseInt(op[1]), op.length > 2 ? Integer.parseInt(op[2]) : 0);
-      case "slot-press" -> slotPress(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
-      case "update" -> update(Integer.parseInt(op[1]));
-      case "slot" -> slot(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
-      case "threads" -> threads();
-      default -> {
+      case "widgets": dump(); break;
+      case "click": click(Integer.parseInt(op[1])); break;
+      case "press": press(Integer.parseInt(op[1]), Integer.parseInt(op[2]), "press"); break;
+      case "slider": slider(Integer.parseInt(op[1]), Float.parseFloat(op[2])); break;
+      case "type": type(tail); break;
+      case "key": key(Integer.parseInt(op[1]), op.length > 2 ? Integer.parseInt(op[2]) : 0); break;
+      case "slot-press": slotPress(Integer.parseInt(op[1]), Integer.parseInt(op[2])); break;
+      case "update": update(Integer.parseInt(op[1])); break;
+      case "slot": slot(Integer.parseInt(op[1]), Integer.parseInt(op[2])); break;
+      case "threads": threads(); break;
+      default:
         if (!files.apply(op) && !state.apply(op)) {
           throw new IllegalArgumentException("unknown probe op: " + op[0]);
         }
-      }
+        break;
     }
   }
 
@@ -185,14 +185,18 @@ public final class RenderProbe {
    */
   void dump() throws Exception {
     List<String> current = snapshot();
-    List<String> before = sameScreen(previous, current) ? previous : List.of();
+    List<String> before = sameScreen(previous, current)
+        ? previous : java.util.Collections.emptyList();
     previous = current;
     for (String line : current) {
       if (!before.contains(line)) {
         lines.add(line);
       }
     }
-    List<String> keys = current.stream().map(RenderProbe::key).toList();
+    List<String> keys = new ArrayList<>();
+    for (String line : current) {
+      keys.add(key(line));
+    }
     for (String line : before) {
       if (!current.contains(line) && !keys.contains(key(line))) {
         lines.add("gui gone " + line.substring(4));
@@ -262,7 +266,8 @@ public final class RenderProbe {
           names.get(value, FIELD, "width"), names.get(value, FIELD, "height"),
           bit(names.get(value, FIELD, "isFocused")), bit(names.get(value, FIELD, "isEnabled")),
           names.get(value, FIELD, "maxStringLength"), names.get(value, FIELD, "text")));
-    } else if (value instanceof List<?> list) {
+    } else if (value instanceof List<?>) {
+      List<?> list = (List<?>) value;
       for (int i = 0; i < list.size(); i++) {
         Object element = list.get(i);
         out.add("gui list " + name + "[" + i + "]"
@@ -325,9 +330,10 @@ public final class RenderProbe {
 
   /** Strings in quotes, with the run directory written as {@code $RUN} (it differs per twin). */
   String quote(Object value) {
-    if (!(value instanceof String text)) {
+    if (!(value instanceof String)) {
       return String.valueOf(value);
     }
+    String text = (String) value;
     return "\"" + text.replace(runDir.toAbsolutePath().toString(), "$RUN") + "\"";
   }
 }

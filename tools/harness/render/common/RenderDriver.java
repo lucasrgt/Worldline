@@ -2,6 +2,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -19,13 +20,13 @@ public final class RenderDriver {
 
   public static void runScene(RenderGame game, String scenePathText, String outDirText,
       String dumpDirText, String clientJarSha) throws Exception {
-    Path scenePath = Path.of(scenePathText);
+    Path scenePath = Paths.get(scenePathText);
     byte[] sceneBytes = Files.readAllBytes(scenePath);
     String sceneSha = HexDigest.sha256Hex(sceneBytes);
     RenderScene scene = RenderSceneParser.parse(scenePath);
     RenderClock.reset();
     RenderRandom.configure(game);
-    Path outDir = Path.of(outDirText);
+    Path outDir = Paths.get(outDirText);
     Files.createDirectories(outDir);
     Path runDir = outDir.resolve("run-" + scene.name);
     Files.createDirectories(runDir);
@@ -78,10 +79,11 @@ public final class RenderDriver {
     String evidence = withProbe(RenderStats.buildEvidence(
         scene.name, sceneSha, RenderGame.WIDTH, RenderGame.HEIGHT, proof, clientJarSha, rgba),
         probe);
-    Files.writeString(outDir.resolve(scene.name + ".evidence"), evidence, StandardCharsets.UTF_8);
+    Files.write(outDir.resolve(scene.name + ".evidence"),
+        evidence.getBytes(StandardCharsets.UTF_8));
     if (!"-".equals(dumpDirText)) {
       RenderPng.writeRgbPng(
-          Path.of(dumpDirText).resolve(scene.name + ".png"),
+          Paths.get(dumpDirText).resolve(scene.name + ".png"),
           RenderGame.WIDTH, RenderGame.HEIGHT, rgba);
     }
   }
@@ -92,7 +94,7 @@ public final class RenderDriver {
     List<RenderSequenceStats.FrameMetrics> frames = new ArrayList<>();
     byte[] prevRaw = null;
     int[][] prevLuma = null;
-    Path seqDumpDir = "-".equals(dumpDirText) ? null : Path.of(dumpDirText).resolve(scene.name);
+    Path seqDumpDir = "-".equals(dumpDirText) ? null : Paths.get(dumpDirText).resolve(scene.name);
     int frameIndex = 0;
     for (int tick = 0; tick < scene.seqTicks; tick++) {
       for (RenderScene.EventOp event : scene.events) {
@@ -134,7 +136,8 @@ public final class RenderDriver {
     RenderNoWindow.Proof proof = RenderNoWindow.verify();
     String evidence = withProbe(RenderSequenceStats.buildEvidence(
         scene, sceneSha, RenderGame.WIDTH, RenderGame.HEIGHT, proof, clientJarSha, frames), probe);
-    Files.writeString(outDir.resolve(scene.name + ".evidence"), evidence, StandardCharsets.UTF_8);
+    Files.write(outDir.resolve(scene.name + ".evidence"),
+        evidence.getBytes(StandardCharsets.UTF_8));
   }
 
   /** Inserts the probe lines before the {@code end} line and recounts it; no probe, no change. */

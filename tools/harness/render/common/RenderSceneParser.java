@@ -57,50 +57,50 @@ public final class RenderSceneParser {
     String[] parts = line.split("\\s+");
     String key = parts[0];
     switch (key) {
-      case "name" -> scene.name = arg(parts, 1, file, lineNo);
-      case "world" -> scene.worldMode = arg(parts, 1, file, lineNo);
-      case "seed" -> scene.seed = Long.parseLong(arg(parts, 1, file, lineNo));
-      case "preload" -> scene.preload = Integer.parseInt(arg(parts, 1, file, lineNo));
-      case "camera" -> parseCamera(scene, parts, file, lineNo);
-      case "graphics" -> scene.fancy = parseGraphics(arg(parts, 1, file, lineNo), file, lineNo);
-      case "render-distance" -> scene.renderDistance = Integer.parseInt(arg(parts, 1, file, lineNo));
-      case "gui-scale" -> scene.guiScale = Integer.parseInt(arg(parts, 1, file, lineNo));
-      case "time" -> scene.time = Long.parseLong(arg(parts, 1, file, lineNo));
-      case "weather" -> scene.weather = arg(parts, 1, file, lineNo);
-      case "partial-ticks" -> scene.partialTicks = Float.parseFloat(arg(parts, 1, file, lineNo));
-      case "ticks" -> scene.warmupTicks = Integer.parseInt(arg(parts, 1, file, lineNo));
-      case "screen" -> scene.screen = arg(parts, 1, file, lineNo);
-      case "hide-gui" -> scene.hideGui = Integer.parseInt(arg(parts, 1, file, lineNo)) != 0;
-      case "health" -> scene.health = Integer.parseInt(arg(parts, 1, file, lineNo));
-      case "air" -> scene.air = Integer.parseInt(arg(parts, 1, file, lineNo));
-      case "held" -> scene.heldSlot = Integer.parseInt(arg(parts, 1, file, lineNo));
-      case "armor" -> parseArmor(scene, parts, file, lineNo);
-      case "hotbar" -> scene.hotbar.add(parseSlot(parts, file, lineNo));
-      case "inv" -> scene.inventory.add(parseSlot(parts, file, lineNo));
-      case "chest-item" -> scene.chestItems.add(parseSlot(parts, file, lineNo));
-      case "furnace-item" -> scene.furnaceItems.add(parseSlot(parts, file, lineNo));
-      case "craft-item" -> scene.craftItems.add(parseSlot(parts, file, lineNo));
-      case "furnace-state" -> parseFurnaceState(scene, parts, file, lineNo);
-      case "fill" -> parseFill(scene, parts, file, lineNo);
-      case "block" -> parseBlock(scene, parts, file, lineNo);
-      case "sign" -> parseSign(scene, line, file, lineNo);
-      case "spawner" -> parseSpawner(scene, parts, file, lineNo);
-      case "mob" -> parseMob(scene, parts, file, lineNo);
-      case "drop" -> parseDrop(scene, parts, file, lineNo);
-      case "minecart" -> parseMinecart(scene, parts, file, lineNo);
-      case "boat" -> parseBoat(scene, parts, file, lineNo);
-      case "arrow" -> parseArrow(scene, parts, file, lineNo);
-      case "painting" -> parsePainting(scene, parts, file, lineNo);
-      case "sequence" -> parseSequence(scene, parts, file, lineNo);
-      case "player-in-world" -> parsePlayerInWorld(scene, parts, file, lineNo);
-      case "other-player" -> parseOtherPlayer(scene, parts, file, lineNo);
-      case "event" -> parseEvent(scene, parts, file, lineNo);
-      default -> {
+      case "name": scene.name = arg(parts, 1, file, lineNo); break;
+      case "world": scene.worldMode = arg(parts, 1, file, lineNo); break;
+      case "seed": scene.seed = Long.parseLong(arg(parts, 1, file, lineNo)); break;
+      case "preload": scene.preload = Integer.parseInt(arg(parts, 1, file, lineNo)); break;
+      case "camera": parseCamera(scene, parts, file, lineNo); break;
+      case "graphics": scene.fancy = parseGraphics(arg(parts, 1, file, lineNo), file, lineNo); break;
+      case "render-distance": scene.renderDistance = Integer.parseInt(arg(parts, 1, file, lineNo)); break;
+      case "gui-scale": scene.guiScale = Integer.parseInt(arg(parts, 1, file, lineNo)); break;
+      case "time": scene.time = Long.parseLong(arg(parts, 1, file, lineNo)); break;
+      case "weather": scene.weather = arg(parts, 1, file, lineNo); break;
+      case "partial-ticks": scene.partialTicks = Float.parseFloat(arg(parts, 1, file, lineNo)); break;
+      case "ticks": scene.warmupTicks = Integer.parseInt(arg(parts, 1, file, lineNo)); break;
+      case "screen": scene.screen = arg(parts, 1, file, lineNo); break;
+      case "hide-gui": scene.hideGui = Integer.parseInt(arg(parts, 1, file, lineNo)) != 0; break;
+      case "health": scene.health = Integer.parseInt(arg(parts, 1, file, lineNo)); break;
+      case "air": scene.air = Integer.parseInt(arg(parts, 1, file, lineNo)); break;
+      case "held": scene.heldSlot = Integer.parseInt(arg(parts, 1, file, lineNo)); break;
+      case "armor": parseArmor(scene, parts, file, lineNo); break;
+      case "hotbar": scene.hotbar.add(parseSlot(parts, file, lineNo)); break;
+      case "inv": scene.inventory.add(parseSlot(parts, file, lineNo)); break;
+      case "chest-item": scene.chestItems.add(parseSlot(parts, file, lineNo)); break;
+      case "furnace-item": scene.furnaceItems.add(parseSlot(parts, file, lineNo)); break;
+      case "craft-item": scene.craftItems.add(parseSlot(parts, file, lineNo)); break;
+      case "furnace-state": parseFurnaceState(scene, parts, file, lineNo); break;
+      case "fill": parseFill(scene, parts, file, lineNo); break;
+      case "block": parseBlock(scene, parts, file, lineNo); break;
+      case "sign": parseSign(scene, line, file, lineNo); break;
+      case "spawner": parseSpawner(scene, parts, file, lineNo); break;
+      case "mob": parseMob(scene, parts, file, lineNo); break;
+      case "drop": parseDrop(scene, parts, file, lineNo); break;
+      case "minecart": parseMinecart(scene, parts, file, lineNo); break;
+      case "boat": parseBoat(scene, parts, file, lineNo); break;
+      case "arrow": parseArrow(scene, parts, file, lineNo); break;
+      case "painting": parsePainting(scene, parts, file, lineNo); break;
+      case "sequence": parseSequence(scene, parts, file, lineNo); break;
+      case "player-in-world": parsePlayerInWorld(scene, parts, file, lineNo); break;
+      case "other-player": parseOtherPlayer(scene, parts, file, lineNo); break;
+      case "event": parseEvent(scene, parts, file, lineNo); break;
+      default:
         if (!RenderSceneExtras.parse(scene, key, parts, line, file, lineNo)) {
           throw new IllegalArgumentException(
               file + ":" + lineNo + ": unknown directive: " + key);
         }
-      }
+        break;
     }
   }
 
@@ -122,10 +122,10 @@ public final class RenderSceneParser {
         throw new IllegalArgumentException(file + ":" + lineNo + ": bad sequence arg: " + p[i]);
       }
       switch (kv[0]) {
-        case "ticks" -> ticks = Integer.parseInt(kv[1]);
-        case "step" -> step = Integer.parseInt(kv[1]);
-        case "partials" -> partials = parsePartials(kv[1], file, lineNo);
-        default -> throw new IllegalArgumentException(
+        case "ticks": ticks = Integer.parseInt(kv[1]); break;
+        case "step": step = Integer.parseInt(kv[1]); break;
+        case "partials": partials = parsePartials(kv[1], file, lineNo); break;
+        default: throw new IllegalArgumentException(
             file + ":" + lineNo + ": unknown sequence option: " + kv[0]);
       }
     }

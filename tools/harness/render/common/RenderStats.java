@@ -57,7 +57,7 @@ public final class RenderStats {
     out.append("gl_vendor ").append(proof.glVendor()).append('\n');
     out.append("gl_renderer ").append(proof.glRenderer()).append('\n');
     out.append("gl_version ").append(proof.glVersion()).append('\n');
-    out.append("jdk 21\n");
+    out.append("jdk ").append(jdkMajor()).append('\n');
     out.append("client_jar_sha256 ").append(clientJarSha).append('\n');
     out.append("no_window ").append(proof.summaryLine()).append('\n');
     out.append("rgba_sha256 ").append(rgbaSha).append('\n');
@@ -96,6 +96,11 @@ public final class RenderStats {
 
   public static String evidenceSha256(String evidence) throws Exception {
     return HexDigest.sha256Hex(evidence.getBytes(StandardCharsets.UTF_8));
+  }
+
+  static int jdkMajor() {
+    String spec = System.getProperty("java.specification.version", "0");
+    return Integer.parseInt(spec.startsWith("1.") ? spec.substring(2) : spec);
   }
 
   static int[][] lumaGrid(byte[] raw, int width, int height) {

@@ -145,22 +145,23 @@ final class OfficialRenderEntities {
     }
     for (RenderScene.ProjectileOp op : scene.projectiles) {
       switch (op.kind()) {
-        case "snowball" -> {
+        case "snowball":
           by ball = new by(world, op.x(), op.y(), op.z());
           freezePose(ball, 0.0F, 0.0F, false);
           world.b(ball);
-        }
-        case "fireball" -> {
+          break;
+        case "fireball":
           cf fire = new cf(world, op.x(), op.y(), op.z(), 0.0, 0.0, 0.0);
           freezePose(fire, 0.0F, 0.0F, false);
           world.b(fire);
-        }
-        case "lightning" -> {
+          break;
+        case "lightning":
           c bolt = new c(world, op.x(), op.y(), op.z());
           bolt.a = 12345L;
           world.a(bolt);
-        }
-        default -> throw new IllegalArgumentException("unknown projectile: " + op.kind());
+          break;
+        default:
+          throw new IllegalArgumentException("unknown projectile: " + op.kind());
       }
     }
   }
@@ -177,53 +178,57 @@ final class OfficialRenderEntities {
       }
       String k = kv[0];
       String v = kv[1];
-      if ("color".equals(k) && entity instanceof dl sheep) {
-        sheep.e_(Integer.parseInt(v));
-      } else if ("sheared".equals(k) && entity instanceof dl sheep) {
-        sheep.a(Integer.parseInt(v) != 0);
-      } else if ("size".equals(k) && entity instanceof uw slime) {
-        slime.e(Integer.parseInt(v));
-      } else if ("saddle".equals(k) && entity instanceof wh pig) {
-        pig.a(Integer.parseInt(v) != 0);
-      } else if ("tamed".equals(k) && entity instanceof gi wolf) {
-        wolf.d(Integer.parseInt(v) != 0);
-      } else if ("sitting".equals(k) && entity instanceof gi wolf) {
-        wolf.b(Integer.parseInt(v) != 0);
-      } else if ("angry".equals(k) && entity instanceof gi wolf) {
-        wolf.c(Integer.parseInt(v) != 0);
-      } else if ("hurt".equals(k) && entity instanceof ls living) {
+      if ("color".equals(k) && entity instanceof dl) {
+        ((dl) entity).e_(Integer.parseInt(v));
+      } else if ("sheared".equals(k) && entity instanceof dl) {
+        ((dl) entity).a(Integer.parseInt(v) != 0);
+      } else if ("size".equals(k) && entity instanceof uw) {
+        ((uw) entity).e(Integer.parseInt(v));
+      } else if ("saddle".equals(k) && entity instanceof wh) {
+        ((wh) entity).a(Integer.parseInt(v) != 0);
+      } else if ("tamed".equals(k) && entity instanceof gi) {
+        ((gi) entity).d(Integer.parseInt(v) != 0);
+      } else if ("sitting".equals(k) && entity instanceof gi) {
+        ((gi) entity).b(Integer.parseInt(v) != 0);
+      } else if ("angry".equals(k) && entity instanceof gi) {
+        ((gi) entity).c(Integer.parseInt(v) != 0);
+      } else if ("hurt".equals(k) && entity instanceof ls) {
+        ls living = (ls) entity;
         living.aa = Integer.parseInt(v);
         living.ab = 10;
-      } else if ("death".equals(k) && entity instanceof ls living) {
-        living.ad = Integer.parseInt(v);
-      } else if ("powered".equals(k) && entity instanceof gb creeper) {
-        creeper.ad().b(17, Byte.valueOf((byte) Integer.parseInt(v)));
-      } else if ("ignited".equals(k) && entity instanceof gb creeper) {
+      } else if ("death".equals(k) && entity instanceof ls) {
+        ((ls) entity).ad = Integer.parseInt(v);
+      } else if ("powered".equals(k) && entity instanceof gb) {
+        ((gb) entity).ad().b(17, Byte.valueOf((byte) Integer.parseInt(v)));
+      } else if ("ignited".equals(k) && entity instanceof gb) {
         int t = Integer.parseInt(v);
-        RenderReflect.setInt(creeper, gb.class, "a", t);
-        RenderReflect.setInt(creeper, gb.class, "b", t);
-      } else if ("flap".equals(k) && entity instanceof ww chicken) {
+        RenderReflect.setInt(entity, gb.class, "a", t);
+        RenderReflect.setInt(entity, gb.class, "b", t);
+      } else if ("flap".equals(k) && entity instanceof ww) {
+        ww chicken = (ww) entity;
         float angle = Float.parseFloat(v);
         chicken.b = angle;
         chicken.g = angle;
         chicken.c = 1.0F;
         chicken.f = 1.0F;
-      } else if ("swing".equals(k) && entity instanceof ls living) {
+      } else if ("swing".equals(k) && entity instanceof ls) {
+        ls living = (ls) entity;
         String[] pair = v.split("/");
         living.am = Float.parseFloat(pair[0]);
         float amp = pair.length > 1 ? Float.parseFloat(pair[1]) : 0.8F;
         living.al = amp;
         living.ak = amp;
-      } else if ("jump_delay".equals(k) && entity instanceof uw slime) {
-        RenderReflect.setInt(slime, uw.class, "c", Integer.parseInt(v));
-      } else if ("owner".equals(k) && entity instanceof gi wolf) {
-        wolf.a(v);
-      } else if ("health".equals(k) && entity instanceof ls living) {
+      } else if ("jump_delay".equals(k) && entity instanceof uw) {
+        RenderReflect.setInt(entity, uw.class, "c", Integer.parseInt(v));
+      } else if ("owner".equals(k) && entity instanceof gi) {
+        ((gi) entity).a(v);
+      } else if ("health".equals(k) && entity instanceof ls) {
+        ls living = (ls) entity;
         int hp = Integer.parseInt(v);
         living.Y = hp;
         living.Z = hp;
-        if (living instanceof gi wolf) {
-          ud dw = (ud) RenderReflect.get(wolf, sn.class, "bD");
+        if (living instanceof gi) {
+          ud dw = (ud) RenderReflect.get(living, sn.class, "bD");
           dw.b(18, Integer.valueOf(hp));
         }
       } else if ("airborne".equals(k)) {
@@ -249,7 +254,8 @@ final class OfficialRenderEntities {
     entity.aV = pitch;
     entity.aX = !airborne;
     entity.bt = 0;
-    if (entity instanceof ls living) {
+    if (entity instanceof ls) {
+      ls living = (ls) entity;
       living.H = yaw;
       living.I = yaw;
     }

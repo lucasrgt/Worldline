@@ -1,5 +1,7 @@
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -36,20 +38,25 @@ import org.lwjgl.opengl.GLContext;
 
 /** RetroMCP mapped-name implementation of {@link RenderGame}. */
 final class MappedRenderGame implements RenderGame {
-  private static final Map<String, String> ROLES = Map.ofEntries(
-      Map.entry("net/minecraft/src/World", "world"),
-      Map.entry("net/minecraft/src/Entity", "entity"),
-      Map.entry("net/minecraft/src/BlockChest", "block"),
-      Map.entry("net/minecraft/src/BlockFurnace", "block"),
-      Map.entry("net/minecraft/src/BlockDispenser", "block"),
-      Map.entry("net/minecraft/src/Item", "item"),
-      Map.entry("net/minecraft/src/TileEntityDispenser", "tile"),
-      Map.entry("net/minecraft/src/Explosion", "explosion"),
-      Map.entry("net/minecraft/src/GuiMainMenu", "gui-main"));
+  private static final Map<String, String> ROLES = roles();
+
+  private static Map<String, String> roles() {
+    Map<String, String> m = new LinkedHashMap<>();
+    m.put("net/minecraft/src/World", "world");
+    m.put("net/minecraft/src/Entity", "entity");
+    m.put("net/minecraft/src/BlockChest", "block");
+    m.put("net/minecraft/src/BlockFurnace", "block");
+    m.put("net/minecraft/src/BlockDispenser", "block");
+    m.put("net/minecraft/src/Item", "item");
+    m.put("net/minecraft/src/TileEntityDispenser", "tile");
+    m.put("net/minecraft/src/Explosion", "explosion");
+    m.put("net/minecraft/src/GuiMainMenu", "gui-main");
+    return Collections.unmodifiableMap(m);
+  }
 
   Minecraft mc;
   World world;
-  List<Entity> tracked = List.of();
+  List<Entity> tracked = Collections.emptyList();
   Path runDir;
   RenderRunLoop loop;
 

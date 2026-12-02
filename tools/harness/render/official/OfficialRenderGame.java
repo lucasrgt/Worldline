@@ -1,5 +1,7 @@
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -8,20 +10,25 @@ import org.lwjgl.opengl.GLContext;
 
 /** Untouched official Beta 1.7.3 client JAR implementation of {@link RenderGame}. */
 final class OfficialRenderGame implements RenderGame {
-  private static final Map<String, String> ROLES = Map.ofEntries(
-      Map.entry("fd", "world"),
-      Map.entry("sn", "entity"),
-      Map.entry("e", "block"),
-      Map.entry("tc", "block"),
-      Map.entry("xq", "block"),
-      Map.entry("gm", "item"),
-      Map.entry("az", "tile"),
-      Map.entry("qx", "explosion"),
-      Map.entry("fu", "gui-main"));
+  private static final Map<String, String> ROLES = roles();
+
+  private static Map<String, String> roles() {
+    Map<String, String> m = new LinkedHashMap<>();
+    m.put("fd", "world");
+    m.put("sn", "entity");
+    m.put("e", "block");
+    m.put("tc", "block");
+    m.put("xq", "block");
+    m.put("gm", "item");
+    m.put("az", "tile");
+    m.put("qx", "explosion");
+    m.put("fu", "gui-main");
+    return Collections.unmodifiableMap(m);
+  }
 
   Minecraft mc;
   fd world;
-  List<sn> tracked = List.of();
+  List<sn> tracked = Collections.emptyList();
   Path runDir;
   RenderRunLoop loop;
 
