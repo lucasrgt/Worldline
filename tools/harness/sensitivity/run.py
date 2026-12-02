@@ -9,6 +9,7 @@ import subprocess
 import re
 import tempfile
 
+import domain_catalog
 import save_rejection
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -27,6 +28,8 @@ CASES = {
     "rounded-nbt": ("saves", "roundtrip-reload"),
     "late-sound": ("clientstep", "feel-steps"),
 }
+CASES.update({name: (domain, case) for name, (domain, case, _) in domain_catalog.DEFECTS.items()})
+CROSS_DOMAIN = tuple(name for name, (domain, _) in CASES.items() if domain != "lockstep")
 EXTENDED = ("entity-id", "light-order", "scheduled-delay", "spawn-math", "skip-chunk-save",
             "rounded-nbt", "writer-order", "chunk-nibble")
 OBSERVATIONS = {
@@ -43,7 +46,9 @@ OBSERVATIONS = {
     "writer-order": "Record per-direction queue departure order before packet normalization.",
     "chunk-nibble": "Compare the metadata nibble after decompressing the outgoing chunk.",
 }
+OBSERVATIONS.update({name: item[2] for name, item in domain_catalog.DEFECTS.items()})
 ENTRY = {
+    "terrain": ["tools/harness/terrain/TerrainOracle.java"],
     "wire": ["tools/harness/wire/WireOracle.java"],
     "saves": ["tools/harness/saves/SavesOracle.java"],
     "lockstep": ["tools/harness/Gate.java", "--server-lockstep"],
@@ -62,9 +67,9 @@ def build(folder):
     manifest = folder / "manifest"
     manifest.write_text("Premain-Class: LockstepAgent\n")
     subprocess.run(["jar", "cfm", folder / "lockstep-agent.jar", manifest, "-C", classes, "."], check=True)
-    subprocess.run(["javac", "-J-Xmx1g", "-d", classes, HERE / "MutationHooks.java", HERE / "CatalogHooks.java"], check=True)
+    subprocess.run(["javac", "-J-Xmx1g", "-d", classes, *sorted(HERE.glob("*Hooks.java"))], check=True)
     subprocess.run(["jar", "cf", folder / "hooks.jar", "-C", classes,
-                    "MutationHooks.class", "-C", classes, "CatalogHooks.class"], check=True)
+                    "MutationHooks.class", "-C", classes, "CatalogHooks.class", "-C", classes, "DomainHooks.class"], check=True)
 
 
 def digest(value):
@@ -103,6 +108,11 @@ def run(mutant, case, folder):
         if digest(trace) != pinned.read_text().strip() or digest(state) != (ev / "client-state.sha256").read_text().strip():
             raise ValueError("wire reference does not match its frozen digests")
         expected = digest(trace + state)
+    elif domain == "terrain":
+        entries = domain_catalog.terrain_manifest(ev)
+        if case not in entries:
+            raise ValueError("unknown frozen terrain case: " + case)
+        pinned, expected = entries[case]
     else:
         expected = digest(pinned.read_bytes()) if domain == "saves" else pinned.read_text().strip()
     env = dict(os.environ, WORLDLINE_SENSITIVITY_DIR=str(folder),
@@ -181,13 +191,18 @@ def write_atlas(directory, rows):
         gaps.append(dict(mutant=mutant, priority=priority, counts=counts, next_observation=OBSERVATIONS[mutant]))
     priorities = ("repair-control", "unobserved", "case-specific", "exercise")
     gaps.sort(key=lambda gap: (priorities.index(gap["priority"]), -gap["counts"]["survived"], gap["mutant"]))
-    data = {"schema": "worldline.sensitivity.v1", "cases": rows, "gaps": gaps}
+    survivors = [domain_catalog.survivor(row, OBSERVATIONS[row["mutant"]]) for row in rows if row["status"] == "survived"]
+    data = {"schema": "worldline.sensitivity.v1", "cases": rows, "gaps": gaps, "survivors": survivors}
     statuses = ["detected", "survived", "not-exercised", "inconclusive"]
     gap_table = ["\t".join(["priority", "mutant", *statuses, "next_observation"])]
     for gap in gaps:
         fields = [gap["priority"], gap["mutant"], *(str(gap["counts"][key]) for key in statuses),
                   gap["next_observation"]]
         gap_table.append("\t".join(fields))
+    columns = ("game", "domain", "mutant", "case", "activation", "reason", "next_observation")
+    survivor_table = ["\t".join(columns)]
+    for row in survivors:
+        survivor_table.append("\t".join(str(row[col]).replace("\t", " ").replace("\n", " ") for col in columns))
     table = ["game\tdomain\tmutant\tcase\tstatus\tline\ttick\tobservation"]
     for row in rows:
         first = row.get("first", {})
@@ -202,7 +217,8 @@ def write_atlas(directory, rows):
                   first.get("line", "-"), first.get("tick") or "-", observation]
         table.append("\t".join(str(f).replace("\t", " ").replace("\n", " ") for f in fields))
     for name, body in [("atlas-sensitivity.json", json.dumps(data, indent=2)), ("sensitivity.tsv", "\n".join(table)),
-                       ("sensitivity-gaps.tsv", "\n".join(gap_table))]:
+                       ("sensitivity-gaps.tsv", "\n".join(gap_table)),
+                       ("sensitivity-survivors.tsv", "\n".join(survivor_table))]:
         temp = directory / (name + ".tmp")
         temp.write_text(body + "\n")
         temp.replace(directory / name)
@@ -210,7 +226,7 @@ def write_atlas(directory, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mutant", choices=[*CASES, "all", "extended"])
+    parser.add_argument("mutant", choices=[*CASES, "all", "extended", "cross-domain"])
     select = parser.add_mutually_exclusive_group()
     select.add_argument("--case", action="append", help="a frozen scenario from the mutant's domain (repeatable)")
     select.add_argument("--suite", action="store_true", help="run every frozen root scenario for the selected domain")
@@ -224,12 +240,14 @@ def main():
     directory = Path(tempfile.mkdtemp(prefix="run-", dir=runs))
     build(directory)
     rows = []
-    selected = {"all": tuple(CASES), "extended": EXTENDED}.get(args.mutant, (args.mutant,))
+    selected = {"all": tuple(CASES), "extended": EXTENDED, "cross-domain": CROSS_DOMAIN}.get(args.mutant, (args.mutant,))
     for mutant in selected:
         domain, default = CASES[mutant]
         ev = ROOT / "tools/harness" / domain / "evidence"
         ext = ".digest" if domain == "saves" else ".sha256"
         cases = sorted(p.stem for p in ev.glob("*" + ext)) if args.suite else args.case or [default]
+        if domain == "terrain" and args.suite:
+            cases = sorted(domain_catalog.terrain_manifest(ev))
         if domain == "wire" and args.suite:
             cases = ["single", "multi"]
         for case in cases:

@@ -160,3 +160,13 @@ tick. Activation is a separate witness emitted by the diagnostic. It never count
 
 A sensitivity run writes local diagnostics and returns a nonzero exit for inconclusive results.
 Qualification and release receipts still come from the regular verify commands.
+
+Run `python3 tools/harness/sensitivity/run.py cross-domain` for one selected frozen case
+per defect in Beta client simulation, wire, saves and world generation. Add `--suite`
+to try every frozen root case in each of these domains. A single terrain case appends
+`-o` for overworld or `-n` for Nether to its published digest name. For example,
+`terrain-cave-seed --case gen-1-o` measures the overworld generation of gen-1.
+
+The run directory holds both raw observations. `sensitivity-survivors.tsv` lists each
+exercised-equal case, its activation witness, what stayed equal and the next observation
+to try. An unactivated site and a failed control have separate statuses.

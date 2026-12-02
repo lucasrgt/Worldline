@@ -17,14 +17,16 @@ final class LockstepCatalog {
       "scheduled-delay", "World", "spawn-math", "World");
 
   static boolean supports(String mutant) {
-    return CLASSES.containsKey(mutant);
+    return CLASSES.containsKey(mutant) || DomainMutation.supports(mutant);
   }
 
   static boolean targets(String mutant, String owner) {
+    if (DomainMutation.supports(mutant)) return DomainMutation.targets(mutant, owner);
     return (MC + CLASSES.get(mutant)).equals(owner);
   }
 
   static int change(String mutant, MethodNode method) {
+    if (DomainMutation.supports(mutant)) return DomainMutation.change(mutant, method);
     if ("light-order".equals(mutant) && method.desc.equals("()V")
         && (method.name.equals("tick") || method.name.equals("updateEntities"))) {
       InsnList start = new InsnList();

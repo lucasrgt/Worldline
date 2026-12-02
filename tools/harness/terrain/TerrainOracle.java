@@ -78,6 +78,7 @@ public final class TerrainOracle {
     sources.add(root.resolve("tools/harness/CompileStamp.java"));
     sources.add(root.resolve("tools/harness/VerifyMode.java"));
     sources.add(root.resolve("tools/harness/GameSlots.java"));
+    sources.add(root.resolve("tools/harness/SensitivityRun.java"));
     sources.add(root.resolve("tools/harness/VerifyReceipt.java"));
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
     Path out = root.resolve(".worldline/terrain/classes/runner");
