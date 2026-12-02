@@ -54,8 +54,10 @@ official bytecode without trusting RetroMCP source or mappings.
 `UnreachableAnalyzer`, `UnreachableProofs`, `UnreachableBounds`, `UnreachableLoopBounds`,
 `UnreachableDoubleBounds`, `UnreachableDoubleFieldProofs`, `UnreachableMathProofs`,
 `UnreachableCallRangeProofs`, `UnreachableFreshInstanceProofs`, `UnreachableBufferProofs`,
-`UnreachablePlaceProofs`, `UnreachableStaticIds`, and `UnreachableByteArrayProofs` prove each row
-purely from official `.class` files:
+`UnreachablePlaceProofs`, `UnreachableStaticIds`, `UnreachableByteArrayProofs`,
+`UnreachableFieldRangeProofs`, `UnreachableEscapeProofs`, `UnreachableEscapeStepper`,
+`UnreachableArgTypeProofs`, `UnreachableArgTypeStepper`, and `UnreachableBitmaskProofs` prove each
+row purely from official `.class` files:
 
 1. **Rapid Type Analysis (RTA) reachability (`dead-class:rta-unreachable`, `dead-method:rta-zero-callers`):**
    - Entry points are every `public static void main(String[])`, every `Applet` subclass entry
@@ -153,46 +155,77 @@ purely from official `.class` files:
      set of byte IDs written into the array proves comparisons against absent block IDs dead
      (`MapGenCaves` L104 `waterMoving`, `MapGenCavesHell` L104 `lavaMoving` and L128 `dirt`/`grass`
      in `b1.7.3`).
+10. **Bounded field ranges, non-escaping dead methods, whole-JAR disjoint `instanceof`, and bitmask elimination (`int-field-range`, `const-ref-field`, `rta-zero-callers`, `arg-type`, `bitmask-range`, `bitmask-switch`):**
+    - `const-field-zero` / `const-field-init` extensions: coinductive fixed-point elimination over
+      fields initialized exclusively to `0`/`false`/`null` (including constructors that execute
+      primitive-argument `invokestatic` helpers before `this` escapes, proving `Entity.field_9077_F`
+      always `false` and its 21 `Entity.moveEntity` branches dead).
+    - `int-field-range` & `const-ref-field` (`UnreachableFieldRangeProofs`): tracks the exact closed
+      integer interval `[lo, hi]` or static-reference set written to a field across every live site
+      in the JAR (e.g., `World.difficultySetting in [0, 1]` in `b1.7.3` server, proving
+      `difficultySetting >= 2` / `== 3` guards dead in `EntityLightningBolt`, `EntityPlayer`,
+      `BlockDoor`, and `EntityZombie`).
+    - `int-range` clamped intervals & `const-call-arg` integer parameters (`UnreachableMathProofs`):
+      tracks explicit `if (x < lo) x = lo; if (x > hi) x = hi;` clamps and integer parameters whose
+      call sites pass a single constant across the entire JAR.
+    - Non-escaping dead methods (`UnreachableEscapeProofs` / `UnreachableEscapeStepper`): proves
+      `Object.equals` overrides and narrow single-interface helpers dead when no live instance of
+      the declaring class ever escapes into a JDK collection or external polymorphic call site that
+      invokes them (`PlayerHashEntry.equals`, `MCHashEntry.equals`, `ChunkCoordinates.equals`).
+    - Whole-JAR disjoint `instanceof` (`UnreachableArgTypeProofs` / `UnreachableArgTypeStepper`):
+      fail-closed 2-state (`SAFE`/`MAY`) interprocedural dataflow proving that an argument slot can
+      never hold an instance of type `C` across every live call site in the JAR (e.g., `EntityArrow`
+      passes `this.owner`, never `this`, into `attackEntityFrom`, proving `var1 instanceof EntityArrow`
+      guards dead in `EntityPlayerMP`, `EntityPlayer`, and `EntityWolf`).
+    - Bitmask finite-set and exhaustive `tableswitch` elimination (`UnreachableBitmaskProofs`):
+      tracks `x & M` (`M in {1, 3, 7, 15, 31, 63}`) through equality/inequality chains and
+      exhaustive `0..M` `tableswitch` instructions (`bitmask-range`, `bitmask-switch`), proving
+      impossible fallthroughs and dead switch defaults (`BlockPistonBase`, `BlockRedstoneRepeater`).
 
 `UnreachableLedgerCheck` fails closed if any row in `unreachable.tsv` cannot be re-proved against
 the official JAR bytecode, if any row's dead method/branch counts disagree with the bytecode, or
 if the ledger drifts from the analyzer output.
 
-## Ledger summary (981 rows across 4 official JARs)
+## Ledger summary (1,233 rows across 4 official JARs)
 
 ### Totals by game and side
 
 | Game | Side | Ledger rows | Dead classes | Dead methods (rows) | Dead branch guards (rows) | Total dead methods | Total dead branches |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `b1.7.3` | `server` | 237 | 5 | 79 | 153 | 106 | 573 |
-| `b1.7.3` | `client` | 192 | 6 | 102 | 84 | 127 | 260 |
-| `1.2.5` | `server` | 330 | 3 | 98 | 229 | 115 | 371 |
-| `1.2.5` | `client` | 222 | 6 | 135 | 81 | 160 | 241 |
-| **Total** | **4 JARs** | **981** | **20** | **414** | **547** | **508** | **1,445** |
+| `b1.7.3` | `server` | 307 | 5 | 92 | 210 | 119 | 728 |
+| `b1.7.3` | `client` | 219 | 6 | 107 | 106 | 132 | 314 |
+| `1.2.5` | `server` | 452 | 3 | 108 | 341 | 125 | 577 |
+| `1.2.5` | `client` | 255 | 6 | 145 | 104 | 170 | 306 |
+| **Total** | **4 JARs** | **1,233** | **20** | **452** | **761** | **546** | **1,925** |
 
 ### Totals by proof category
 
 | Proof category | Rows | Dead methods | Dead branches |
 | --- | ---: | ---: | ---: |
-| `dead-branch:const-field-zero` | 378 | 0 | 510 |
+| `dead-branch:const-field-zero` | 389 | 0 | 549 |
+| `dead-method:rta-zero-callers` | 244 | 244 | 294 |
 | `dead-method:overridden-away` | 208 | 208 | 30 |
-| `dead-method:rta-zero-callers` | 206 | 206 | 188 |
-| `dead-branch:int-range` | 48 | 0 | 64 |
-| `dead-branch:const-field-init` | 35 | 0 | 35 |
+| `dead-branch:const-call-arg` | 133 | 0 | 187 |
+| `dead-branch:const-field-init` | 63 | 0 | 119 |
+| `dead-branch:int-range` | 56 | 0 | 72 |
 | `dead-class:rta-unreachable` | 19 | 89 | 530 |
 | `dead-branch:double-bound` | 18 | 0 | 18 |
 | `dead-branch:dead-instanceof` | 17 | 0 | 17 |
 | `dead-branch:call-arg-range` | 12 | 0 | 12 |
+| `dead-branch:const-ref-field` | 12 | 0 | 12 |
+| `dead-branch:arg-type` | 9 | 0 | 19 |
+| `dead-branch:bitmask-range` | 9 | 0 | 9 |
 | `dead-branch:byte-array-value-set` | 8 | 0 | 8 |
 | `dead-branch:const-nextint-range` | 8 | 0 | 8 |
 | `dead-branch:const-nextint1` | 8 | 0 | 8 |
+| `dead-branch:bitmask-switch` | 6 | 0 | 6 |
 | `dead-branch:const-size-buffer` | 6 | 0 | 6 |
-| `dead-branch:const-call-arg` | 4 | 0 | 4 |
 | `dead-branch:fresh-single-use-zero` | 2 | 0 | 2 |
 | `dead-branch:implied-can-place` | 2 | 0 | 2 |
+| `dead-branch:int-field-range` | 2 | 0 | 14 |
 | `dead-branch:const-factory-arg` | 1 | 0 | 1 |
 | `dead-class:const-factory-arg` | 1 | 5 | 2 |
-| **Total** | **981** | **508** | **1,445** |
+| **Total** | **1,233** | **546** | **1,925** |
 
 ### Provably unreachable classes (20 total)
 
@@ -230,15 +263,15 @@ produces **0 conflicts** (no covered method or branch in any class is ever marke
 
 | Game | Domain (committed source) | Raw branches | Dead B | Reachable branches | Delta | Raw methods | Dead M | Reachable methods | Delta |
 | --- | --- | --- | ---: | --- | ---: | --- | ---: | --- | ---: |
-| `b1.7.3` | `server-simulation` (all server, `coverage.tsv`) | `9,586 / 12,653` (75.8%) | 573 | `9,586 / 12,080` (79.4%) | +3.6pp | `2,603 / 3,288` (79.2%) | 106 | `2,603 / 3,182` (81.8%) | +2.6pp |
-| `b1.7.3` | `server-simulation` (simulation subset, `coverage.tsv`) | `7,258 / 8,879` (81.7%) | 295 | `7,258 / 8,584` (84.6%) | +2.9pp | `1,592 / 1,833` (86.9%) | 52 | `1,592 / 1,781` (89.4%) | +2.5pp |
+| `b1.7.3` | `server-simulation` (all server, `coverage.tsv`) | `10,059 / 12,653` (79.5%) | 728 | `10,059 / 11,925` (84.4%) | +4.9pp | `2,665 / 3,288` (81.1%) | 119 | `2,665 / 3,169` (84.1%) | +3.0pp |
+| `b1.7.3` | `server-simulation` (simulation subset, `coverage.tsv`) | `7,673 / 8,879` (86.4%) | 436 | `7,673 / 8,443` (90.9%) | +4.5pp | `1,639 / 1,833` (89.4%) | 60 | `1,639 / 1,773` (92.4%) | +3.0pp |
 | `b1.7.3` | `worldgen` (42 classes, standalone, [worldgen](worldgen.md)) | `1,400 / 1,614` (86.7%) | 182 | `1,400 / 1,432` (97.8%) | +11.1pp | n/a | 14 | n/a | n/a |
 | `b1.7.3` | `worldgen` (42 classes, union w/ server-sim, [worldgen](worldgen.md)) | `1,407 / 1,614` (87.2%) | 182 | `1,407 / 1,432` (98.3%) | +11.1pp | n/a | 14 | n/a | n/a |
 | `b1.7.3` | `rendering` (143 classes, [rendering](rendering.md)) | `2,438 / 4,150` (58.7%) | 63 | `2,438 / 4,087` (59.7%) | +1.0pp | n/a | 18 | n/a | n/a |
 | `b1.7.3` | `client-simulation` (`logic` 406 cls, [client simulation](client-simulation.md)) | `9,146 / 14,138` (64.7%) | 191 | `9,146 / 13,947` (65.6%) | +0.9pp | `2,364 / 3,370` (70.1%) | 59 | `2,364 / 3,311` (71.4%) | +1.3pp |
 | `b1.7.3` | `client-simulation` (all 717 cls, [client simulation](client-simulation.md)) | `10,846 / 21,493` (50.5%) | 260 | `10,846 / 21,233` (51.1%) | +0.6pp | `2,729 / 5,518` (49.5%) | 127 | `2,729 / 5,391` (50.6%) | +1.1pp |
-| `1.2.5` | `server-simulation` (all server, `coverage.tsv`) | `12,365 / 21,043` (58.8%) | 371 | `12,365 / 20,672` (59.8%) | +1.0pp | `3,985 / 5,639` (70.7%) | 115 | `3,985 / 5,524` (72.1%) | +1.4pp |
-| `1.2.5` | `server-simulation` (simulation subset, `coverage.tsv`) | `9,626 / 15,313` (62.9%) | 255 | `9,626 / 15,058` (63.9%) | +1.0pp | `2,678 / 3,478` (77.0%) | 68 | `2,678 / 3,410` (78.5%) | +1.5pp |
+| `1.2.5` | `server-simulation` (all server, `coverage.tsv`) | `12,365 / 21,043` (58.8%) | 577 | `12,365 / 20,466` (60.4%) | +1.6pp | `3,985 / 5,639` (70.7%) | 125 | `3,985 / 5,514` (72.3%) | +1.6pp |
+| `1.2.5` | `server-simulation` (simulation subset, `coverage.tsv`) | `9,626 / 15,313` (62.9%) | 433 | `9,626 / 14,880` (64.7%) | +1.8pp | `2,678 / 3,478` (77.0%) | 68 | `2,678 / 3,410` (78.5%) | +1.5pp |
 | `1.2.5` | `worldgen` (153 classes, [worldgen](worldgen.md)) | `3,753 / 4,173` (89.9%) | 41 | `3,753 / 4,132` (90.8%) | +0.9pp | n/a | 13 | n/a | n/a |
 | `1.2.5` | `saves` (34 classes, [saves](saves.md)) | `282 / 562` (50.2%) | 0 | `282 / 562` (50.2%) | +0.0pp | n/a | 9 | n/a | n/a |
 
@@ -250,33 +283,33 @@ already indexed in `unreachable.tsv` for future coverage runs.
 
 | Bucket | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Reachable branches |
 | --- | --- | ---: | --- | --- | ---: | --- |
-| `block` | `620 / 726` (85.4%) | 24 | `620 / 702` (88.3%) | `2,240 / 2,929` (76.5%) | 169 | `2,240 / 2,760` (81.2%) |
-| `chunk` | `199 / 242` (82.2%) | 4 | `199 / 238` (83.6%) | `1,670 / 1,798` (92.9%) | 40 | `1,670 / 1,758` (95.0%) |
-| `entity` | `549 / 627` (87.6%) | 18 | `549 / 609` (90.1%) | `2,145 / 2,714` (79.0%) | 83 | `2,145 / 2,631` (81.5%) |
+| `block` | `643 / 726` (88.6%) | 24 | `643 / 702` (91.6%) | `2,503 / 2,929` (85.5%) | 224 | `2,503 / 2,705` (92.5%) |
+| `chunk` | `199 / 242` (82.2%) | 4 | `199 / 238` (83.6%) | `1,673 / 1,798` (93.0%) | 40 | `1,673 / 1,758` (95.2%) |
+| `entity` | `572 / 627` (91.2%) | 23 | `572 / 604` (94.7%) | `2,280 / 2,714` (84.0%) | 159 | `2,280 / 2,555` (89.2%) |
 | `spawner` | `7 / 8` (87.5%) | 1 | `7 / 7` (100.0%) | `91 / 114` (79.8%) | 0 | `91 / 114` (79.8%) |
-| `world` | `217 / 230` (94.3%) | 5 | `217 / 225` (96.4%) | `1,112 / 1,324` (84.0%) | 3 | `1,112 / 1,321` (84.2%) |
-| **SIMULATION** | **`1,592 / 1,833` (86.9%)** | **52** | **`1,592 / 1,781` (89.4%)** | **`7,258 / 8,879` (81.7%)** | **295** | **`7,258 / 8,584` (84.6%)** |
-| `items` | `375 / 423` (88.7%) | 3 | `375 / 420` (89.3%) | `979 / 1,466` (66.8%) | 16 | `979 / 1,450` (67.5%) |
-| `other` | `117 / 134` (87.3%) | 4 | `117 / 130` (90.0%) | `475 / 586` (81.1%) | 0 | `475 / 586` (81.1%) |
-| `server` | `99 / 114` (86.8%) | 0 | `99 / 114` (86.8%) | `514 / 614` (83.7%) | 0 | `514 / 614` (83.7%) |
-| `excluded` | `420 / 784` (53.6%) | 47 | `420 / 737` (57.0%) | `360 / 1,108` (32.5%) | 262 | `360 / 846` (42.6%) |
-| **ALL** | **`2,603 / 3,288` (79.2%)** | **106** | **`2,603 / 3,182` (81.8%)** | **`9,586 / 12,653` (75.8%)** | **573** | **`9,586 / 12,080` (79.4%)** |
+| `world` | `218 / 230` (94.8%) | 8 | `218 / 222` (98.2%) | `1,126 / 1,324` (85.0%) | 13 | `1,126 / 1,311` (85.9%) |
+| **SIMULATION** | **`1,639 / 1,833` (89.4%)** | **60** | **`1,639 / 1,773` (92.4%)** | **`7,673 / 8,879` (86.4%)** | **436** | **`7,673 / 8,443` (90.9%)** |
+| `items` | `387 / 423` (91.5%) | 3 | `387 / 420` (92.1%) | `1,013 / 1,466` (69.1%) | 16 | `1,013 / 1,450` (69.9%) |
+| `other` | `117 / 134` (87.3%) | 9 | `117 / 125` (93.6%) | `485 / 586` (82.8%) | 14 | `485 / 572` (84.8%) |
+| `server` | `99 / 114` (86.8%) | 0 | `99 / 114` (86.8%) | `517 / 614` (84.2%) | 0 | `517 / 614` (84.2%) |
+| `excluded` | `423 / 784` (54.0%) | 47 | `423 / 737` (57.4%) | `371 / 1,108` (33.5%) | 262 | `371 / 846` (43.9%) |
+| **ALL** | **`2,665 / 3,288` (81.1%)** | **119** | **`2,665 / 3,169` (84.1%)** | **`10,059 / 12,653` (79.5%)** | **728** | **`10,059 / 11,925` (84.4%)** |
 
 ### Minecraft 1.2.5 `server-simulation` per-bucket breakdown (`coverage.tsv`)
 
 | Bucket | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Reachable branches |
 | --- | --- | ---: | --- | --- | ---: | --- |
-| `block` | `684 / 971` (70.4%) | 16 | `684 / 955` (71.6%) | `1,828 / 3,988` (45.8%) | 71 | `1,828 / 3,917` (46.7%) |
+| `block` | `684 / 971` (70.4%) | 16 | `684 / 955` (71.6%) | `1,828 / 3,988` (45.8%) | 208 | `1,828 / 3,780` (48.4%) |
 | `chunk` | `629 / 752` (83.6%) | 14 | `629 / 738` (85.2%) | `3,661 / 4,689` (78.1%) | 47 | `3,661 / 4,642` (78.9%) |
-| `entity` | `1,061 / 1,408` (75.4%) | 31 | `1,061 / 1,377` (77.1%) | `2,861 / 4,830` (59.2%) | 125 | `2,861 / 4,705` (60.8%) |
+| `entity` | `1,061 / 1,408` (75.4%) | 31 | `1,061 / 1,377` (77.1%) | `2,861 / 4,830` (59.2%) | 166 | `2,861 / 4,664` (61.3%) |
 | `spawner` | `7 / 8` (87.5%) | 1 | `7 / 7` (100.0%) | `100 / 110` (90.9%) | 0 | `100 / 110` (90.9%) |
 | `world` | `297 / 339` (87.6%) | 6 | `297 / 333` (89.2%) | `1,176 / 1,696` (69.3%) | 12 | `1,176 / 1,684` (69.8%) |
-| **SIMULATION** | **`2,678 / 3,478` (77.0%)** | **68** | **`2,678 / 3,410` (78.5%)** | **`9,626 / 15,313` (62.9%)** | **255** | **`9,626 / 15,058` (63.9%)** |
+| **SIMULATION** | **`2,678 / 3,478` (77.0%)** | **68** | **`2,678 / 3,410` (78.5%)** | **`9,626 / 15,313` (62.9%)** | **433** | **`9,626 / 14,880` (64.7%)** |
 | `items` | `432 / 622` (69.5%) | 6 | `432 / 616` (70.1%) | `1,007 / 2,396` (42.0%) | 35 | `1,007 / 2,361` (42.7%) |
-| `other` | `280 / 375` (74.7%) | 9 | `280 / 366` (76.5%) | `635 / 1,114` (57.0%) | 0 | `635 / 1,114` (57.0%) |
+| `other` | `280 / 375` (74.7%) | 19 | `280 / 356` (78.7%) | `635 / 1,114` (57.0%) | 28 | `635 / 1,086` (58.5%) |
 | `server` | `107 / 126` (84.9%) | 0 | `107 / 126` (84.9%) | `599 / 778` (77.0%) | 0 | `599 / 778` (77.0%) |
 | `excluded` | `488 / 1,038` (47.0%) | 32 | `488 / 1,006` (48.5%) | `498 / 1,442` (34.5%) | 81 | `498 / 1,361` (36.6%) |
-| **ALL** | **`3,985 / 5,639` (70.7%)** | **115** | **`3,985 / 5,524` (72.1%)** | **`12,365 / 21,043` (58.8%)** | **371** | **`12,365 / 20,672` (59.8%)** |
+| **ALL** | **`3,985 / 5,639` (70.7%)** | **125** | **`3,985 / 5,514` (72.3%)** | **`12,365 / 21,043` (58.8%)** | **577** | **`12,365 / 20,466` (60.4%)** |
 
 ### Beta 1.7.3 `rendering` per-category breakdown ([rendering](rendering.md))
 
