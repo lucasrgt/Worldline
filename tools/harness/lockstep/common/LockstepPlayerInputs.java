@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -7,11 +8,11 @@ import java.util.List;
  * {@code pset}, {@code pitem} and {@code pspawn} world inputs run in the client's dimension.
  */
 final class LockstepPlayerInputs {
-  static final List<String> OPS = java.util.Collections.unmodifiableList(Arrays.asList("login",
-      "logout", "move", "look", "movelook", "flying", "steer", "slot", "dig-start", "dig-finish",
-      "dig-status", "drop", "place", "use-air", "attack", "interact", "click", "close", "respawn",
-      "chat", "sneak", "wake", "swing", "sign", "pset", "pitem", "pspawn", "enchant", "stop-use",
-      "sprint", "creative-slot", "abilities"));
+  static final List<String> OPS = Collections.unmodifiableList(Arrays.asList("login", "logout",
+      "move", "look", "movelook", "flying", "steer", "slot", "dig-start", "dig-finish",
+      "dig-status", "drop", "place", "use-air", "attack", "interact", "click", "close",
+      "respawn", "chat", "sneak", "wake", "swing", "sign", "pset", "pitem", "pspawn",
+      "enchant", "stop-use", "sprint", "creative-slot", "abilities", "mpkt"));
 
   private final LockstepGame game;
   private final List<LockstepClient> clients;
@@ -182,6 +183,14 @@ final class LockstepPlayerInputs {
           lines[row] = op.length > 5 + row && !op[5 + row].equals("-") ? op[5 + row] : "";
         client.sign(x, y, z, lines);
         line.append(' ').append(x).append(' ').append(y).append(' ').append(z);
+        break;
+      }
+      case "mpkt": {
+        LockstepScript.require(op.length == 4, "mpkt requires: mpkt <client> <channel> <hex-payload>");
+        byte[] wire = LockstepModPackets.encode(op[2], op[3], game.getClass().getClassLoader());
+        client.raw(wire);
+        line.append(' ').append(op[2]).append(' ').append(wire.length).append(' ')
+            .append(HexDigest.hex(HexDigest.sha256().digest(wire)).substring(0, 16));
         break;
       }
       case "pset":

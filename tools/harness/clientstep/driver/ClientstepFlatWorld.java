@@ -79,7 +79,7 @@ final class ClientstepFlatWorld implements ISaveHandler {
                 ? Block.sand.blockID : Block.grass.blockID;
             blocks[x << 11 | z << 7 | y] = (byte) id;
           }
-      chunk = new Chunk(world, blocks, cx, cz);
+      chunk = ClientstepLoaderHooks.flatChunk(world, blocks, cx, cz);
       chunk.isTerrainPopulated = true;
       chunk.func_1024_c();
       return chunk;

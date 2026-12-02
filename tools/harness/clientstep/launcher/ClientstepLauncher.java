@@ -20,25 +20,29 @@ import java.util.Arrays;
 public final class ClientstepLauncher extends URLClassLoader {
   private final String prefix;
   private final boolean mc125;
+  /** {@code @agent}: the variant agent (ClientstepAgent) rewrites; this loader defines bytes as-is. */
+  private final boolean agent;
 
-  private ClientstepLauncher(URL[] urls, String prefix, boolean mc125) {
+  private ClientstepLauncher(URL[] urls, String prefix, boolean mc125, boolean agent) {
     super(urls, ClassLoader.getPlatformClassLoader());
     this.prefix = prefix;
     this.mc125 = mc125;
+    this.agent = agent;
   }
 
   public static void main(String[] arguments) throws Throwable {
     if (arguments.length < 3) {
       throw new IllegalArgumentException("usage: ClientstepLauncher PREFIX CLASSPATH MAIN ARGS...");
     }
-    String prefix = arguments[0].equals("-") ? "" : arguments[0];
+    boolean agent = arguments[0].equals("@agent");
+    String prefix = arguments[0].equals("-") || agent ? "" : arguments[0];
     boolean mc125 = "1.2.5".equals(System.getProperty("clientstep.game"));
     String[] entries = arguments[1].split(java.io.File.pathSeparator);
     URL[] urls = new URL[entries.length];
     for (int index = 0; index < entries.length; index++) {
       urls[index] = Paths.get(entries[index]).toUri().toURL();
     }
-    ClientstepLauncher loader = new ClientstepLauncher(urls, prefix, mc125);
+    ClientstepLauncher loader = new ClientstepLauncher(urls, prefix, mc125, agent);
     Thread.currentThread().setContextClassLoader(loader);
     Method main = loader.loadClass(arguments[2]).getMethod("main", String[].class);
     try {
@@ -50,6 +54,8 @@ public final class ClientstepLauncher extends URLClassLoader {
 
   @Override
   protected Class<?> findClass(String name) throws ClassNotFoundException {
+    if (agent)
+      return super.findClass(name);
     String path = name.replace('.', '/') + ".class";
     try (InputStream in = getResourceAsStream(path)) {
       if (in == null) {

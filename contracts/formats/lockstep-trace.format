@@ -274,6 +274,14 @@ line i simple v2-4
   op simpleop
   client uint
   '1'
+# mpkt: the channel, the encoded C2S packet's length and the first 16 hex digits of its SHA-256
+line i mpkt v3-4
+  'mpkt'
+  client uint
+  channel token
+  bytes uint
+  sha hex16
+  '1'
 line i move v2-4
   op moveop
   client uint

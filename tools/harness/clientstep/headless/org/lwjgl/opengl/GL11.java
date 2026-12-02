@@ -34,6 +34,8 @@ public final class GL11 {
     public static final int GL_CLAMP = 10496;
     public static final int GL_RGBA8 = 32856;
     public static final int GL_COMPILE = 4864;
+    public static final int GL_MAX_TEXTURE_SIZE = 3379;
+    private static int nextTextureId = 1;
 
     private GL11() {}
 
@@ -153,14 +155,23 @@ public final class GL11 {
     public static void glColor4f(float red, float green, float blue, float alpha) {}
     public static void glDepthMask(boolean enabled) {}
     public static void glTexParameteri(int target, int name, int value) {}
+    public static void glTexParameterf(int target, int name, float value) {}
+    public static int glGetInteger(int pname) { return pname == GL_MAX_TEXTURE_SIZE ? 4096 : 0; }
+    public static int glGetTexLevelParameteri(int target, int level, int pname) { return 0; }
+    public static void glGetTexImage(int target, int level, int format, int type, ByteBuffer pixels) {}
     public static void glTexImage2D(int target, int level, int internalFormat,
             int width, int height, int border, int format, int type, ByteBuffer pixels) {}
+    public static void glTexImage2D(int target, int level, int internalFormat,
+            int width, int height, int border, int format, int type, IntBuffer pixels) {}
+
+    public static int glGenTextures() { return nextTextureId++; }
 
     public static void glGenTextures(IntBuffer textures) {
         while (textures.hasRemaining()) textures.put(0);
         textures.flip();
     }
 
+    public static void glDeleteTextures(int texture) {}
     public static void glDeleteTextures(IntBuffer textures) {}
     public static void glTexSubImage2D(int target, int level, int x, int y, int width, int height,
             int format, int type, ByteBuffer pixels) {}

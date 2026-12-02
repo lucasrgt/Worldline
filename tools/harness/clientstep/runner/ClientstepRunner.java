@@ -94,6 +94,10 @@ public final class ClientstepRunner {
       Path script = evidence.resolve(selector.substring(7) + ".script");
       require(Files.isRegularFile(script), "evidence script not found: " + script);
       evidence(twins, script, selector.startsWith("freeze:"));
+    } else if (selector.startsWith("verify-") || selector.startsWith("freeze-")) {
+      boolean freeze = selector.startsWith("freeze-");
+      String variantId = selector.substring(7);
+      ClientstepVariants.run(w, new ClientstepBuild(w), twins, classes, variantId, freeze);
     } else {
       Path script;
       if (selector.startsWith("generate-")) {

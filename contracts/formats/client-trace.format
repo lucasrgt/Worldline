@@ -14,6 +14,9 @@
 # `game=1.2.5`, the summary has `tiles=`, `p` carries sprint, food, XP, capabilities and potions,
 # and it adds `te`, `te-` and `rf`. Blocks labelled `*-125` are those lines; the schema cannot
 # tie them to `game=1.2.5`, so a b1.7.3 trace with a 1.2.5 line still passes the line check.
+# A `client-script 2` run (a pinned loader or mod variant, ClientstepModTrace) adds the sorted
+# `loader`/`mod` pins and `mod-config` after `config`, the `r` registry snapshot, `te`/`te-` at
+# every level, `mod=` on `seeds` and `nbt=` on mod entities' `e` lines.
 # Connect mode (`world connect`) adds `c=`, `ei`, `mp`, `peer` and `net`; the real window adds
 # the `w?` lines (`wh`, `wb`, `ws`, `wm`, `wp`, `wd`).
 #
@@ -54,6 +57,7 @@ enum direction < >
 # lines are queued as {"ws", ...} pairs.
 writer tools/harness/clientstep/driver/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
 writer tools/harness/clientstep/driver/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
+writer tools/harness/clientstep/driver/ClientstepModTrace.java (?:line\(|cell, )"([a-z-]+) "
 writer tools/harness/clientstep/driver/ClientstepChunks.java line\("([a-z+=-]+)
 writer tools/harness/clientstep/driver/ClientstepInputs.java "(i) "
 writer tools/harness/clientstep/driver/ClientstepRejoin.java return "(i) rejoin
@@ -89,6 +93,7 @@ line seeds once
   entity= long
   container= long
   display= long
+  mod= long ?
 line config b173 once
   world= world
   render= render
@@ -260,17 +265,34 @@ line I window-ench
   '|'
   'ench'
   ench /-?[0-9]+,-?[0-9]+,-?[0-9]+/
-# 1.2.5: tile entities within entity-radius, added or changed (NBT hash) and removed
-line te v1-3
+# client-script 2 (all levels) and 1.2.5 (within entity-radius): tile entities added or changed
+# (NBT hash) and removed
+line te
   x int
   y int
   z int
   name token
   nbt hex16
-line te- v1-3
+line te-
   x int
   y int
   z int
+# client-script 2: the variant's pinned loaders and mods, sorted (ClientstepLoaderHooks.pinned),
+# then the mod config digest
+line loader noscan
+  id token
+  sha sha256
+line mod noscan
+  id token
+  sha sha256
+line mod-config once
+  sha sha256
+# client-script 2, setup: one registry row per block, item, entity and tile entity
+line r registry
+  kind /block|item|entity|tile/
+  raw /-|-?[0-9]+/
+  name token
+  class token
 # Minecraft.objectMouseOver as runTick left it
 line r none
   '-'
@@ -312,6 +334,7 @@ line e living
   hp= int
   fx= potions ?
   rider= int ?
+  nbt= hex16 ?
 line e item
   id int
   name token
@@ -325,6 +348,7 @@ line e item
   age= int
   hover= bits32 v2-5
   rider= int ?
+  nbt= hex16 ?
 line e other
   id int
   name token
@@ -335,6 +359,7 @@ line e other
   motion-y bits64
   motion-z bits64
   rider= int ?
+  nbt= hex16 ?
 line e xporb-125 v1-3
   id int
   name token
