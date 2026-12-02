@@ -24,13 +24,13 @@ public final class OfficialWireFixture {
             + "allow-nether=true\nspawn-monsters=false\nspawn-animals=true\n",
         StandardCharsets.UTF_8);
     WireRandom.seedMathRandom();
-    buildWorld(dir, multi);
+    buildWorld(dir, multi, arguments.length == 2 && "--furnace".equals(arguments[1]));
     Files.deleteIfExists(dir.resolve("world/level.dat_old"));
     Files.deleteIfExists(dir.resolve("world/session.lock"));
     System.exit(0);
   }
 
-  private static void buildWorld(Path dir, boolean multi) throws Exception {
+  private static void buildWorld(Path dir, boolean multi, boolean furnace) throws Exception {
     gg.a(); // StatList.func_27092_a: MinecraftServer.main offset 0 (Block, Item <clinit>)
     MinecraftServer server = new MinecraftServer();
     server.d = new ky(dir.resolve("server.properties").toFile());
@@ -62,6 +62,7 @@ public final class OfficialWireFixture {
       buildMultiArena(overworld);
     } else {
       buildOverworldArena(overworld);
+      if (furnace) overworld.b(9, 70, 8, 61, 0);
     }
     buildMobCapVault(overworld);
     buildNetherLanding(nether);
@@ -71,7 +72,7 @@ public final class OfficialWireFixture {
       seedMultiPlayer(server, overworld, "WirePlayer1", 7.5D, 8.5D, -90.0F);
       seedMultiPlayer(server, overworld, "WirePlayer2", 11.5D, 8.5D, 90.0F);
     } else {
-      seedPlayer(server, overworld);
+      seedPlayer(server, overworld, furnace);
     }
 
     server.f.d();
@@ -252,13 +253,14 @@ public final class OfficialWireFixture {
     server.f.c(player);
   }
 
-  private static void seedPlayer(MinecraftServer server, dp overworld) {
+  private static void seedPlayer(MinecraftServer server, dp overworld, boolean furnace) {
     dl player = new dl(server, overworld, "WirePlayer", new pu(overworld));
     player.a = WireRandom.allocateWithoutConstructor(NoopNetHandler.class);
     player.c(8.5D, 70.0D, 8.5D, 0.0F, 0.0F);
     player.ba = true;
     player.ab = 20;
     player.a(new ay(7, 70, 4));
+    if (furnace) { player.i.a[5] = new fy(15, 1, 0); player.i.a[6] = new fy(263, 1, 0); }
     player.i.a[0] = new fy(284, 1, 0); // Gold Shovel (strength 0.80 >= 0.70 even at 0-tick delta)
     player.i.a[1] = new fy(4, 8, 0); // Cobblestone x8
     player.i.a[2] = new fy(17, 4, 0); // Oak Log x4

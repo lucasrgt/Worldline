@@ -376,3 +376,14 @@ traces; `compare` reports the timing.
 6. **Phase choices**: the lockstep server ticks only for the session (no idle ticks before the login),
    each round runs the client tick just before the server tick, and the clients start their quit's 2 s
    close timer at once. These are one schedule the real game can have; C8 shows the fields they move.
+
+### Furnace save handoff (Beta 1.7.3)
+
+Run `java -Xmx1g tools/harness/wire/WireOracle.java furnace-handoff` for the three-process
+official control. Add `--server /absolute/path/to/lazuli-server` to run both arms from the
+same partially cooked save. One official client places an iron ore and coal, the middle server
+finishes smelting, and an official server reopens the result for the official client to collect.
+Each server stops before the next one receives its own copy of the world. Every leg checks the
+saved furnace slots, item counts, damage and cook state. While the furnace burns, the sum of the saved world tick and remaining fuel must match the
+initial save on both arms. The client and the saved player inventory both verify the collected ingot. Local transcripts, client state and saved NBT summaries live in the reported
+`.worldline/wire/furnace-handoff-*` directory.

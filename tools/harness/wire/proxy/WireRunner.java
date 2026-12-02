@@ -85,6 +85,13 @@ public final class WireRunner {
         clientJar);
     WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-server.properties",
         serverJar);
+    if ("furnace-handoff".equals(mode)) {
+      if (multi || clientSpec != null || !"b1.7.3".equals(game))
+        throw new IllegalArgumentException("furnace handoff requires one official Beta client");
+      WireFurnaceHandoff.run(outDir, classesDir, serverJar, serverSpec,
+          (phase, port, step, state, dir) -> runClient(null, "127.0.0.1", port, step, state, dir, phase));
+      return;
+    }
     Path fixtureWorld = WireServerHandle.ensureFixtureWorld(outDir, classesDir, serverJar, game, multi);
     if (mode.startsWith("sensitivity-") && "b1.7.3".equals(game)) {
       WireMappedArm.observe(mode, multi, serverSpec, clientSpec, root, serverJar,
@@ -199,7 +206,7 @@ public final class WireRunner {
         WireStepRelay relay = lockstep ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
       int exit = runClient(clientSpec, "127.0.0.1", recorder.listenPort(),
-          relay == null ? 0 : relay.port(), stateOut, runDir);
+          relay == null ? 0 : relay.port(), stateOut, runDir, null);
       recorder.awaitFinished(exit == 0 ? 15 : 1);
       captured = lockstep ? WireStepRelay.tag(recorder.packets(), relay)
           : recorder.packetsWithArrivalTicks();
@@ -225,7 +232,7 @@ public final class WireRunner {
   }
 
   private int runClient(String clientSpec, String host, int port, int stepPort, Path stateOut,
-      Path runDir) throws Exception {
+      Path runDir, String furnacePhase) throws Exception {
     List<String> cmd;
     if (clientSpec == null) {
       boolean is125 = "1.2.5".equals(game);
@@ -240,6 +247,7 @@ public final class WireRunner {
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+      if (furnacePhase != null) built.add("-Dwire.furnace=" + furnacePhase);
       if (is125) {
         built.addAll(WireServerHandle.compat125("1.2.5-client"));
       }
@@ -254,7 +262,7 @@ public final class WireRunner {
       }
       cmd = JvmThroughput.command(built);
     } else {
-      cmd = expandClientCommand(root, clientSpec, host, port, stateOut);
+      cmd = WireExternalCommand.client(root, clientSpec, host, port, stateOut);
     }
     ProcessBuilder pb = new ProcessBuilder(cmd).directory(runDir.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
@@ -271,22 +279,6 @@ public final class WireRunner {
       return 124;
     }
     return proc.exitValue();
-  }
-
-  private static List<String> expandClientCommand(Path root, String spec, String host, int port,
-      Path stateOut) {
-    List<String> out = new ArrayList<>();
-    for (String token : spec.trim().split("\\s+")) {
-      if (!token.isEmpty()) {
-        out.add(token.replace("{host}", host)
-            .replace("{port}", Integer.toString(port))
-            .replace("{state}", stateOut.toString()));
-      }
-    }
-    if (!out.isEmpty() && Files.isRegularFile(root.resolve(out.get(0)))) {
-      out.set(0, root.resolve(out.get(0)).toAbsolutePath().normalize().toString());
-    }
-    return out;
   }
 
   private void requireIdenticalPair(SessionRun r1, SessionRun r2) throws Exception {
