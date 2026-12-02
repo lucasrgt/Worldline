@@ -40,7 +40,7 @@ final class WireFurnaceHandoff {
     Path serverDir = dir.resolve("server");
     var reservation = GameSlots.reserve(2, "furnace handoff " + name);
     try (WireServerHandle server = candidate == null
-        ? WireServerHandle.startOfficial(serverDir, classes, jar, input, "b1.7.3", false, true)
+        ? WireServerHandle.startGame(serverDir, classes, jar, input, "b1.7.3", false, true, null)
         : WireServerHandle.startExternal(serverDir, candidate, input, "b1.7.3", false);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port())) {
       recorder.start();
