@@ -1,4 +1,5 @@
 """A frozen string alone cannot establish that an executable produced it."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,6 +22,9 @@ class CandidateSignalsTest(unittest.TestCase):
             self.assertEqual("INTERNAL_CONTROL", replay.result(row, base, "PASS", "")["status"])
             marker = case / "launch-123.json"
             marker.write_text("{}")
+            with self.assertRaises(ValueError):
+                replay.result(row, base, "PASS", "")
+            marker.write_text(json.dumps(dict(pid=123, executable=str(base / "candidate"), directory=str(case))))
             self.assertEqual("PASS", replay.result(row, base, "PASS", "")["status"])
             log.write_text(lines[1] + "\n")
             self.assertEqual("ERROR", replay.result(row, base, "PASS", "")["status"])

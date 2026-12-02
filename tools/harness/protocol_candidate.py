@@ -60,7 +60,15 @@ def catalog():
 
 def result(row, out, raw_status, detail):
     case = out / row["case"]
-    launches = len(list(case.glob("launch-*.json")))
+    launches = 0
+    for witness in case.glob("launch-*.json"):
+        info = json.loads(witness.read_text())
+        pid = info.get("pid")
+        if (not isinstance(pid, int) or pid <= 0 or witness.stem.split("-")[1] != str(pid)
+                or info.get("executable") != str(out / "candidate")
+                or not Path(info.get("directory", "")).is_absolute()):
+            raise ValueError("invalid launch witness for " + row["case"])
+        launches += 1
     if list(case.glob("launch-*.failed")):
         raise ValueError("failed to exec staged candidate")
     properties = ROOT / "smokes" / row["case"] / "smoke.properties"
