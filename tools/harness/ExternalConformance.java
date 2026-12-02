@@ -162,7 +162,7 @@ public final class ExternalConformance {
 
   /** Empty string on a match, otherwise what differed. */
   private String check(String id) throws Exception {
-    DataDrivenCyclePlan plan = DataDrivenCyclePlan.load(root, id);
+    DataDrivenCyclePlan plan = capture.plan(id);
     Properties config = descriptor(id);
     Path build = out.resolve(id);
     DataDrivenSupport.recreate(root, build);

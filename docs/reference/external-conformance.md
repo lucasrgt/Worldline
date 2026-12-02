@@ -65,8 +65,12 @@ with the frozen signal and signature in `suite.tsv`. Only a match with an actual
 is a `PASS`. A matching internal smoke without a launch is an `INTERNAL_CONTROL`.
 `FAIL` records a failed smoke that launched the candidate, `TIMEOUT` records its time budget
 expiring, and `UNOBSERVED` means the smoke failed before a candidate launch.
-An inconsistent adapter pass is an `ERROR`. Specialized Beta runners and official-only Protocol
-29 rows are listed as `UNSUPPORTED`.
+An inconsistent adapter pass is an `ERROR`. Candidate plans under
+`tools/harness/protocol-adapters/` connect the specialized Beta furnace fuel and recipe runners
+and the Nether exit-creation runner to their original smoke classes. They use each legacy cycle’s
+server arguments, signal and signature. The plans for M318, M323 and M347 reuse the validated composite crafting
+descriptors. Each emits its frozen signal directly alongside the signature. Runners without a candidate plan and official-only Protocol 29 rows are
+listed as `UNSUPPORTED`.
 
 The program prints its unique output directory under `.worldline/external-conformance/`. It
 updates `protocol.tsv` after each case, retains `gate.log`, and returns 0 only when every selected

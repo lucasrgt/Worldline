@@ -2,6 +2,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
 /** Isolate a consumer's protocol replay and preserve its stdout and executable launch provenance. */
@@ -36,6 +37,29 @@ final class ProtocolCandidateRun {
         || ids.stream().anyMatch(id -> !id.matches("[a-z0-9]+(?:-[a-z0-9]+)*")))
       throw new IllegalArgumentException("invalid protocol candidate selection");
     return ids;
+  }
+
+  DataDrivenCyclePlan plan(String id) throws Exception {
+    Path adapter = root.resolve("tools/harness/protocol-adapters").resolve(id + ".properties");
+    if (!enabled || !Files.isRegularFile(adapter)) return DataDrivenCyclePlan.load(root, id);
+    Properties original = new Properties(), extra = new Properties();
+    DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), original);
+    DataDrivenSupport.load(adapter, extra);
+    if (!id.equals(original.getProperty("id")) || !original.getProperty("runner.source").equals(
+        extra.remove("runner.source")) || extra.stringPropertyNames().stream().anyMatch(k -> !k.startsWith("cycle.")))
+      throw new IllegalArgumentException("invalid external adapter for " + id);
+    boolean composite = "tools/smoke/CompositeCycle.java".equals(original.getProperty("runner.source"));
+    if (composite) {
+      CompositeCyclePlan plan = CompositeCyclePlan.load(root, id);
+      if (!extra.isEmpty() || !plan.requireExpectedSignal || !plan.compareSignal || plan.signalPrefixes.size() != 1
+          || !plan.nestedSources.isEmpty() || !plan.outputContains.isEmpty()
+          || !plan.traceContains.isEmpty() || !plan.traceExcludes.isEmpty())
+        throw new IllegalArgumentException("composite requires a specialized candidate adapter: " + id);
+      extra.setProperty("cycle.schema", "1");
+      extra.setProperty("cycle.signal.prefix", plan.signalPrefixes.get(0));
+    }
+    original.putAll(extra);
+    return new DataDrivenCyclePlan(original, composite);
   }
 
   Path log(Path build) throws IOException {

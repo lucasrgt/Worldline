@@ -58,6 +58,23 @@ def catalog():
     return suites, rows
 
 
+def adapter(row):
+    return ROOT / "tools/harness/protocol-adapters" / (row["case"] + ".properties")
+
+
+def runnable(row):
+    if row["game"] != "b1.7.3":
+        return False
+    if row["runner"] == "DataDrivenCycle":
+        return True
+    plan = adapter(row)
+    if not plan.is_file():
+        return False
+    if f"runner.source=tools/smoke/{row['runner']}.java" not in plan.read_text().splitlines():
+        raise ValueError("external adapter disagrees with frozen runner for " + row["case"])
+    return True
+
+
 def result(row, out, raw_status, detail):
     case = out / row["case"]
     launches = 0
@@ -73,12 +90,12 @@ def result(row, out, raw_status, detail):
         raise ValueError("failed to exec staged candidate")
     properties = ROOT / "smokes" / row["case"] / "smoke.properties"
     log = case / "child.log"
-    observed = {}
-    for line in properties.read_text().splitlines():
-        for part in ("signature", "signal"):
-            key = f"cycle.{part}.prefix="
-            if line.startswith(key):
-                observed[part] = (line.removeprefix(key), [])
+    lines = properties.read_text().splitlines()
+    if adapter(row).is_file():
+        lines.extend(adapter(row).read_text().splitlines())
+    definition = dict(line.split("=", 1) for line in lines if "=" in line)
+    signal_key = "cycle.signal.prefix.1" if row["runner"] == "CompositeCycle" else "cycle.signal.prefix"
+    observed = {"signal": (definition[signal_key], []), "signature": (definition["cycle.signature.prefix"], [])}
     if log.exists():
         with log.open(errors="replace") as stream:
             for line in stream:
@@ -173,20 +190,24 @@ def main():
     metadata = dict(worldline=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                     executable=str(executable), sha256=sha(binary), suites=suites, selection=ids,
                     timeoutSeconds=env.get("WORLDLINE_EXTERNAL_TIMEOUT_SECONDS", "120"))
+    metadata["candidatePlans"] = {case: sha(adapter(all_rows[case])) for case in ids if adapter(all_rows[case]).is_file()}
     (out / "run.json").write_text(json.dumps(metadata, indent=2) + "\n")
-    rows, runnable = [], []
+    rows, scenarios = [], []
     for case in ids:
         row = all_rows[case]
-        if row["game"] == "b1.7.3" and row["runner"] == "DataDrivenCycle":
-            runnable.append(row)
+        if runnable(row):
+            scenarios.append(row)
         else:
             reason = "official-only Protocol 29 runner" if row["game"] == "1.2.5" else "no external smoke adapter"
             rows.append(dict(row, status="UNSUPPORTED", launches=0, detail=reason))
     save(out, rows)
-    for i in range(0, len(runnable), 24):
-        batch(out, runnable[i:i + 24], env, rows, args.keep_worlds)
+    for i in range(0, len(scenarios), 24):
+        batch(out, scenarios[i:i + 24], env, rows, args.keep_worlds)
     if sha(binary) != metadata["sha256"]:
         raise ValueError("staged candidate changed during replay")
+    for case, expected in metadata["candidatePlans"].items():
+        if sha(adapter(all_rows[case])) != expected:
+            raise ValueError("candidate plan changed during replay: " + case)
     if args.output:
         shutil.copyfile(out / "protocol.tsv", args.output)
     return int(any(row["status"] != "PASS" for row in rows))
