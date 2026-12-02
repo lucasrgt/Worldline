@@ -22,6 +22,10 @@ final class WireServerHandle implements AutoCloseable {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
   /** The level seed of every wire session; the normalized traces record it in their seed line. */
   static final long SEED = 17320110707L;
+  private static String rareSeeds(String game) {
+    String rand = "1.2.5".equals(game) ? "17320110739" : "17320110725";
+    return "17320110707," + rand + ",17320110702,17320110703,17320110704,17320110705";
+  }
   private final Path runDir;
   private final int port;
   private final int stepPort;
@@ -34,19 +38,28 @@ final class WireServerHandle implements AutoCloseable {
     this.stepPort = stepPort;
   }
 
+  static boolean isMulti(String session) {
+    return "multi".equals(session) || "rare-multi".equals(session);
+  }
+
+  static boolean isRare(String session) {
+    return "rare".equals(session) || "rare-multi".equals(session);
+  }
+
   static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
-      Path fixtureWorld, String game, boolean multi, boolean lockstep, TwinJava twin)
+      Path fixtureWorld, String game, String session, boolean lockstep, TwinJava twin)
       throws Exception {
     int port = findFreePort();
     int stepPort = lockstep ? findFreePort() : 0;
     WireServerHandle handle = new WireServerHandle(runDir, port, stepPort);
-    handle.prepareDir(fixtureWorld, game, multi);
+    handle.prepareDir(fixtureWorld, game, isMulti(session));
     boolean is125 = "1.2.5".equals(game);
     String serverClasses = is125 ? "server125" : "server";
     String mainClass = is125 ? "OfficialWire125ServerMain" : "OfficialWireServerMain";
     String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator
         + classesDir.resolve("sync") + java.io.File.pathSeparator + serverJar;
-    List<String> cmd = launchCmd(twin, classesDir, cp, mainClass, is125, "1.2.5-server", List.of());
+    List<String> extra = isRare(session) ? List.of("-Dwire.seeds=" + rareSeeds(game)) : List.of();
+    List<String> cmd = launchCmd(twin, classesDir, cp, mainClass, is125, "1.2.5-server", extra);
     if (lockstep) {
       cmd.add("--step-port");
       cmd.add(Integer.toString(stepPort));
@@ -269,11 +282,11 @@ final class WireServerHandle implements AutoCloseable {
     return new Path[] {preSrv, preCli};
   }
 
-  /** Generates the fixture world once per game and mode under {@code outDir}. */
+  /** Generates the fixture world once per game and session under {@code outDir}. */
   static Path ensureFixtureWorld(Path outDir, Path classesDir, Path serverJar, String game,
-      boolean multi, TwinJava twin) throws Exception {
-    String base = "b1.7.3".equals(game) && !multi ? "fixture"
-        : "fixture-" + game + (multi ? "-multi" : "");
+      String session, TwinJava twin) throws Exception {
+    String base = "b1.7.3".equals(game) && "base".equals(session) ? "fixture"
+        : "fixture-" + game + ("base".equals(session) ? "" : "-" + session);
     String name = twin.isCustom() ? base + "-jdk" + twin.major() : base;
     Path fixtureDir = outDir.resolve(name);
     Path world = fixtureDir.resolve("world");
@@ -283,10 +296,16 @@ final class WireServerHandle implements AutoCloseable {
     WireEvidence.deleteTree(fixtureDir);
     Files.createDirectories(fixtureDir);
     boolean is125 = "1.2.5".equals(game);
+    boolean rare = isRare(session);
+    boolean multi = isMulti(session);
     String serverClasses = is125 ? "server125" : "server";
-    String fixtureMain = is125 ? "OfficialWire125Fixture" : "OfficialWireFixture";
-    String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator + serverJar;
-    List<String> cmd = launchCmd(twin, classesDir, cp, fixtureMain, is125, "1.2.5-server", List.of());
+    String fixtureMain = rare
+        ? (is125 ? "OfficialWire125RareFixture" : "OfficialWireRareFixture")
+        : (is125 ? "OfficialWire125Fixture" : "OfficialWireFixture");
+    String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator
+        + classesDir.resolve("sync") + java.io.File.pathSeparator + serverJar;
+    List<String> extra = rare ? List.of("-Dwire.seeds=" + rareSeeds(game)) : List.of();
+    List<String> cmd = launchCmd(twin, classesDir, cp, fixtureMain, is125, "1.2.5-server", extra);
     cmd.add(fixtureDir.toString());
     if (multi) {
       cmd.add("--multi");

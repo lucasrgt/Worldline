@@ -26,6 +26,8 @@ public final class Mouse {
     public static int getEventButton() { return current == null ? -1 : current.button; }
     public static int getEventX() { return current == null ? 0 : current.x; }
     public static int getEventY() { return current == null ? 0 : current.y; }
+    public static int getX() { return 0; }
+    public static int getY() { return 0; }
     public static void setGrabbed(boolean grabbed) {}
 
     public static void worldlinePush(int button, boolean pressed, int wheel, int x, int y) {

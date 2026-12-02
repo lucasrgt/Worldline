@@ -19,15 +19,17 @@ final class WireEvidence {
   }
 
   WireEvidence(Path root, String game, boolean multi) {
+    this(root, game, multi ? "multi" : "base");
+  }
+
+  WireEvidence(Path root, String game, String session) {
     Path base = root.resolve("tools/harness/wire/evidence");
-    if ("b1.7.3".equals(game) && !multi) {
+    if ("b1.7.3".equals(game) && "base".equals(session)) {
       this.evidenceDir = base;
-    } else if ("b1.7.3".equals(game)) {
-      this.evidenceDir = base.resolve("b1.7.3-multi");
-    } else if (!multi) {
-      this.evidenceDir = base.resolve(game);
+    } else if ("1.2.5".equals(game) && "base".equals(session)) {
+      this.evidenceDir = base.resolve("1.2.5");
     } else {
-      this.evidenceDir = base.resolve(game + "-multi");
+      this.evidenceDir = base.resolve(game + "-" + session);
     }
   }
 

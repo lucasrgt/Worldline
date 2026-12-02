@@ -23,6 +23,8 @@ final class WireStepRelay implements AutoCloseable {
   private final ServerSocket listen;
   private final List<long[]> c2s = Collections.synchronizedList(new ArrayList<>());
   private final List<long[]> s2c = Collections.synchronizedList(new ArrayList<>());
+  private final long[] baseC2s = new long[4];
+  private final long[] baseS2c = new long[4];
   private volatile boolean stepPending;
 
   WireStepRelay(int targetPort) throws IOException {
@@ -61,10 +63,20 @@ final class WireStepRelay implements AutoCloseable {
       String line;
       while ((line = in.readLine()) != null) {
         if (commands && line.startsWith("STEP")) {
-          c2s.add(counts(line));
+          c2s.add(addBase(counts(line), baseC2s));
           stepPending = true;
+        } else if (commands && line.startsWith("DROP ")) {
+          int slot = Integer.parseInt(line.trim().split("\\s+")[1]);
+          if (slot >= 0 && slot < baseC2s.length) {
+            if (!c2s.isEmpty() && slot < c2s.get(c2s.size() - 1).length) {
+              baseC2s[slot] = c2s.get(c2s.size() - 1)[slot];
+            }
+            if (!s2c.isEmpty() && slot < s2c.get(s2c.size() - 1).length) {
+              baseS2c[slot] = s2c.get(s2c.size() - 1)[slot];
+            }
+          }
         } else if (!commands && stepPending && line.startsWith("OK")) {
-          s2c.add(counts(line));
+          s2c.add(addBase(counts(line), baseS2c));
           stepPending = false;
         }
         out.println(line);
@@ -73,6 +85,15 @@ final class WireStepRelay implements AutoCloseable {
     } catch (IOException closed) {
       // the peer closed the control channel
     }
+  }
+
+  private static long[] addBase(long[] values, long[] base) {
+    for (int i = 0; i < values.length && i < base.length; i++) {
+      if (values[i] >= 0) {
+        values[i] += base[i];
+      }
+    }
+    return values;
   }
 
   private static long[] counts(String line) {
