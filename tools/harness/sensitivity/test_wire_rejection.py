@@ -26,3 +26,27 @@ class WireClockTest(unittest.TestCase):
             self.assertIsNone(wire_rejection.find(root))
             (root / "control/clock.tsv").unlink()
             self.assertIsNone(wire_rejection.find(root))
+
+    def test_chunk_timeout_requires_corresponding_wire_bytes_and_coordinates(self):
+        header = "client\tsequence\ttick\tfields\traw_sha256\n"
+        fields = "C1\t6\t6\tcx=0 cz=0 load=true\t"
+        timeout = ("Caused by: java.lang.IllegalStateException: timed out waiting for overworld-chunks-49 "
+                   "after 400 steps waiting for chunks\n\tat OfficialClientOps.failTimeout(OfficialClientOps.java:80)")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for arm in ("control", "candidate"):
+                (root / arm).mkdir()
+            log = root / "runner.log"
+            log.write_text(timeout)
+            (root / "control/prechunk.tsv").write_text(header + fields + "a" * 64 + "\n")
+            candidate = root / "candidate/prechunk.tsv"
+            changed = fields.replace("cz=0", "cz=1")
+            for value, digest in [(changed, "a"), (changed.replace("cx=0", "cx=1"), "b"), (fields, "b")]:
+                candidate.write_text(header + value + digest * 64 + "\n")
+                self.assertIsNone(wire_rejection.prechunk(root))
+            candidate.write_text(header + changed + "b" * 64 + "\n")
+            first, detail = wire_rejection.prechunk(root)
+            self.assertEqual(first["tick"], 6)
+            self.assertEqual(detail["candidate_packet_sha256"], "b" * 64)
+            log.write_text(timeout.replace("overworld-chunks-49", "player-spawn"))
+            self.assertIsNone(wire_rejection.prechunk(root))
