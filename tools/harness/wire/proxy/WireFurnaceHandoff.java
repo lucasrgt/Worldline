@@ -13,19 +13,42 @@ final class WireFurnaceHandoff {
       Client client) throws Exception {
     Path fixture = WireServerHandle.ensureFixtureWorld(out, classes, jar, "b1.7.3", false, true);
     Path run = Files.createTempDirectory(out, "furnace-handoff-");
+    Exception lifecycleFailure = null;
     if (stepped) {
       WireFurnaceStepTest.run(run.resolve("official-lifecycle"), fixture, (dir, world) ->
           WireServerHandle.startGame(dir, classes, jar, world, "b1.7.3", false, true, null, 180));
-      if (candidate != null)
-        WireFurnaceStepTest.run(run.resolve("lifecycle"), fixture, (dir, world) ->
-            WireServerHandle.startExternal(dir, candidate, world, "b1.7.3", false, true));
+      if (candidate != null) {
+        try {
+          WireFurnaceStepTest.run(run.resolve("lifecycle"), fixture, (dir, world) ->
+              WireServerHandle.startExternal(dir, candidate, world, "b1.7.3", false, true));
+        } catch (InterruptedException interrupted) {
+          throw interrupted;
+        } catch (Exception failure) {
+          lifecycleFailure = failure;
+          System.err.println("Furnace lifecycle failed on the initial fixture: " + failure);
+        }
+      }
     }
+    try {
+      compareArms(run, fixture, classes, jar, candidate, stepped, client);
+    } catch (Exception handoffFailure) {
+      if (lifecycleFailure != null) handoffFailure.addSuppressed(lifecycleFailure);
+      throw handoffFailure;
+    }
+    if (lifecycleFailure != null) throw lifecycleFailure;
+    if (candidate == null)
+      System.out.println("FURNACE_CONTROL_MATCH report=" + run);
+    else if (stepped)
+      System.out.println("FURNACE_STEPPED_MATCH report=" + run);
+    else
+      System.out.println("FURNACE_HANDOFF_MATCH middle=" + candidate + " report=" + run);
+  }
+
+  private static void compareArms(Path run, Path fixture, Path classes, Path jar,
+      String candidate, boolean stepped, Client client) throws Exception {
     Save loaded = leg(run, "shared-load", "load", fixture, null, classes, jar, stepped, client);
     arm(run, "control", loaded, null, classes, jar, stepped, client);
-    if (candidate == null) {
-      System.out.println("FURNACE_CONTROL_MATCH report=" + run);
-      return;
-    }
+    if (candidate == null) return;
     arm(run, "candidate", loaded, candidate, classes, jar, stepped, client);
     for (String leg : new String[] {"middle", "final"}) {
       if (Files.mismatch(run.resolve("control-" + leg + "/state"), run.resolve("candidate-" + leg + "/state")) != -1)
@@ -38,10 +61,7 @@ final class WireFurnaceHandoff {
         if (Files.mismatch(control, subject) != -1)
           throw new IllegalStateException("furnace NBT differs at " + checkpoint + ": " + run);
       }
-      System.out.println("FURNACE_STEPPED_MATCH report=" + run);
-      return;
     }
-    System.out.println("FURNACE_HANDOFF_MATCH middle=" + candidate + " report=" + run);
   }
 
   private static void arm(Path run, String name, Save loaded, String candidate,
