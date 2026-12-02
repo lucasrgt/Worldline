@@ -14,7 +14,8 @@ class CandidateSignalsTest(unittest.TestCase):
                      "m318-gold-diamond-tool-crafts", "m323-iron-tool-crafts", "m347-gold-diamond-hoes",
                      "m563-nether-exit-create-set", "m24-play-pose", "m25-player-movement", "m48-inventory-observation",
                      "m49-held-item-peer", "m50-drop-held-item", "m51-dropped-item-spawn", "m52-item-collection",
-                     "m53-held-block-placement", "m54-chest-window"):
+                     "m53-held-block-placement", "m54-chest-window", "m55-accepted-personal-transaction",
+                     "m59-chest-transfer"):
             self.assertTrue(replay.runnable(rows[case]))
         for case in ("m147-piston-push-limit", "m501-sw-entity-item-grounding", "p29-server-list-ping"):
             self.assertFalse(replay.runnable(rows[case]))
@@ -44,7 +45,8 @@ class CandidateSignalsTest(unittest.TestCase):
     def test_two_process_scenarios_require_both_launches(self):
         _, rows = replay.catalog()
         for case_id, marker in (("m20-server-bootstrap", "WORLDLINE_M20_OBSERVED="),
-                                ("m121-fixed-seed-region", "WORLDLINE_M121_REGION=")):
+                                ("m121-fixed-seed-region", "WORLDLINE_M121_REGION="),
+                                ("m59-chest-transfer", "WORLDLINE_M59_OBSERVED=")):
             row = rows[case_id]
             signature = "WORLDLINE_" + case_id.split("-")[0].upper() + "_SIGNATURE="
             with tempfile.TemporaryDirectory() as tmp:
