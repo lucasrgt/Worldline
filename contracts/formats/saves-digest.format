@@ -1,0 +1,65 @@
+# The saves oracle digest: one file per save case, listing every directory, file and region chunk
+# of the saved world tree in sorted normalized relative-path order, with normalized and raw
+# hashes, then the case's guard observations.
+format saves-digest
+status stable
+versions 1
+kind lines
+header saves-digest {version}
+doc docs/reference/saves.md#digest-and-index-formats-saves-digest-1-saves-index-1
+evidence tools/harness/saves/evidence/*.digest
+evidence evidence/*/vanilla/saves/*.digest
+writer tools/harness/saves/inspector/WorldDigest.java (?:lines\.add\(|return )"([a-z-]+) " \+
+writer tools/harness/saves/inspector/RegionInspector.java return "([a-z-]+) " \+
+reader modules/testkit/src/main/java/worldline/testkit/DomainTraceFields.java subset "([a-z]+)"\.equals\(left\[0\]\)
+reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset Mode\.SAVES && a\.startsWith\("([a-z]+) "\)
+# parseSavesChunks: the file line sets the region context, the chunk line is read inside it. The
+# same file reads lockstep trace lines (spawn, c+, h) with other spellings.
+reader tools/harness/crosscheck/CrossCheckSpawn.java subset (?:inRegion && line|line(?=\.startsWith\("[a-z]+ "\)\) \{\s*String path))\.startsWith\("([a-z]+) "\)
+
+type case-name /[a-z0-9][a-z0-9-]*/
+type rel-path /[A-Za-z0-9._-]+(?:\x2f[A-Za-z0-9._-]+)*/
+type sha256-or-dash /[0-9a-f]{64}|-/
+enum save-path save-all stop autosave unload lock-guard convert
+enum category session.lock level.dat player.dat region data
+enum raw-mode exact normalized(region-timestamps) normalized(session.lock) normalized(Data.LastPlayed)
+enum ts normalized zero
+enum comp 1 2
+
+line case once
+  name case-name
+# The only line spelled key=value with no tag word; the scan cannot see it.
+line - save-path once noscan
+  save-path= save-path
+line dirs once
+  count uint
+line files once
+  count uint
+line chunks once
+  count uint
+line dir
+  path rel-path
+line file
+  path rel-path
+  category= category
+  size= uint
+  raw_mode= raw-mode
+  raw_sha256= sha256
+  nbt_sha256= sha256-or-dash
+# Follows the region file line it belongs to.
+line chunk
+  cx int
+  cz int
+  sector= uint
+  count= uint
+  ts= ts
+  comp= comp
+  comp_len= uint
+  comp_sha256= sha256
+  nbt_sha256= sha256
+# Case-specific recovery, lock and reload observations from guard.txt, one per line.
+line guard
+  observation text ...
+# The total line count of the file, this line included.
+line end last once
+  lines uint

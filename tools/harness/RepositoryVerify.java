@@ -53,6 +53,8 @@ final class RepositoryVerify {
                     "VerifyFastTest"))
                 harness(test); });
         report.step("cross-oracle", () -> harness("CrossCheck"));
+        report.step("contracts",
+                () -> run(Arrays.asList("java", "-Xmx1g", "tools/contracts/Contracts.java", "check")));
         report.step("optimization", () -> {
             harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });
         report.step("behavior-contracts", () -> {

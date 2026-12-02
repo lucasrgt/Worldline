@@ -1,0 +1,115 @@
+# The field-level round-trip report between a saved case and its reload (scripted-world vs
+# roundtrip-reload, and the -stop pair): one top-level line per file, chunk lines indented 2
+# under a region file, tag lines indented 2 under a non-region file or 4 under a chunk, and a
+# closing summary line.
+#
+# A diff of more than 1000 lines is committed as a saves-roundtrip-diff-summary 1 file instead
+# (RoundTripDiffSummary, different header and lines); the 1.2.5 evidence/1.2.5/vanilla/saves/
+# roundtrip-diff*.txt are such summaries and are not evidence of this format. The whole 1.2.5
+# diffs live under the gitignored local/ tree.
+format saves-roundtrip-diff
+status stable
+versions 1
+kind lines
+header saves-roundtrip-diff {version}
+doc docs/reference/saves.md#round-trip-stability-findings-save-all-and-real-stop
+evidence tools/harness/saves/evidence/roundtrip-diff*.txt
+writer tools/harness/saves/inspector/RoundTripDiff.java lines\.add\((?:indent \+ )?" *([a-z-]+) (?:[a-z_]+=)?" \+
+# scanTileTickDiffs: chunk-diff sets the chunk context; TileTicks tag lines are matched by content.
+reader tools/harness/crosscheck/CrossCheckTileTicks.java subset trimmed\.startsWith\("([a-z-]+) "\)
+# render folds nested lines by kind; list-diff is the only kind it names (tag-* by prefix).
+reader tools/harness/saves/inspector/RoundTripDiffSummary.java subset parts\[0\]\.equals\("([a-z-]+)"\)
+# Also read, by text search only: tools/harness/crosscheck/CrossCheckNbt.java (Sign Text1 proof).
+
+type case-name /[a-z0-9][a-z0-9-]*/
+type rel-path /[A-Za-z0-9._-]+(?:\x2f[A-Za-z0-9._-]+)*/
+type size-change /[0-9]+->[0-9]+/
+type sector-change /[0-9]+\+[0-9]+->[0-9]+\+[0-9]+/
+type chunk-key /-?[0-9]+,-?[0-9]+/
+# An NBT path: compound keys joined by dots, list elements as [index]. Empty for the root tag.
+type nbt-path /[^ ]*/
+type tag-type /TAG_[A-Za-z_]+|UNKNOWN\(-?[0-9]+\)/
+type tag-type-change /(?:TAG_[A-Za-z_]+|UNKNOWN\(-?[0-9]+\))->(?:TAG_[A-Za-z_]+|UNKNOWN\(-?[0-9]+\))/
+enum save-path save-all stop autosave unload lock-guard convert
+enum category session.lock level.dat player.dat region data
+
+line before once
+  case case-name
+  save-path= save-path
+line after once
+  case case-name
+  save-path= save-path
+line file-added
+  path rel-path
+line file-removed
+  path rel-path
+line file-identical
+  path rel-path
+  category= category
+line file-diff region
+  path rel-path
+  category= category
+  size= size-change
+  raw_same= bool
+  chunks_nbt_same= bool
+line file-diff nbt
+  path rel-path
+  category= category
+  size= size-change
+  raw_same= bool
+  nbt_same= bool
+line chunk-presence indent 2
+  chunk chunk-key
+  before= bool
+  after= bool
+line chunk-diff indent 2
+  cx int
+  cz int
+  sector= sector-change
+  comp_len= size-change
+  comp_same= bool
+  nbt_same= bool
+# Tag lines: indent 2 under a non-region file-diff, indent 4 under a chunk-diff.
+line tag-type-diff file indent 2
+  path nbt-path
+  types tag-type-change
+line tag-type-diff chunk indent 4
+  path nbt-path
+  types tag-type-change
+line tag-added file indent 2
+  path nbt-path
+  type tag-type
+line tag-added chunk indent 4
+  path nbt-path
+  type tag-type
+line tag-removed file indent 2
+  path nbt-path
+  type tag-type
+line tag-removed chunk indent 4
+  path nbt-path
+  type tag-type
+line list-diff file indent 2
+  path nbt-path
+  elem= tag-type-change
+  len= size-change
+line list-diff chunk indent 4
+  path nbt-path
+  elem= tag-type-change
+  len= size-change
+# Values are numbers, raw-bit annotated floats ("v(0xbits)"), quoted strings that may hold
+# spaces, or bytes(n,sha12) / ints(n,sha12) for arrays.
+line tag-value-diff file indent 2
+  path nbt-path
+  type tag-type
+  before text ...
+  '->'
+  after text ...
+line tag-value-diff chunk indent 4
+  path nbt-path
+  type tag-type
+  before text ...
+  '->'
+  after text ...
+line summary last once
+  unchanged_files= uint
+  changed_files= uint

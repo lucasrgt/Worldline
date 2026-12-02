@@ -1,0 +1,27 @@
+# A neutrality declaration: an optimization variant claiming claim=behavior-neutral. Draft: written
+# from the Playtest spec, section 3.2; no code reads or writes it yet. The proof is that every case
+# of the base variant, run under the optimized variant, has the base trace hash.
+format neutrality
+status draft
+versions 1
+kind properties
+version-key schema worldline.neutrality.v{version}
+doc docs/reference/contracts.md#neutrality-proof
+
+type neutrality-id /[a-z0-9-]+(?:\.[a-z0-9-]+)+/
+type subject-id /[a-z0-9][a-z0-9+._-]*/
+type variant-id /[a-z0-9][a-z0-9+._-]*/
+type domains /(?:server-simulation|client-simulation|protocol|wire|worldgen|saves|rendering)(?:,(?:server-simulation|client-simulation|protocol|wire|worldgen|saves|rendering))*/
+type toggle /[A-Za-z0-9_.-]+/
+
+key schema token required
+key id neutrality-id required
+# lazuli, or a mod or server fork id.
+key subject subject-id required
+# vanilla or a loader-neutral variant id.
+key base variant-id required
+key domains domains required
+# How to switch it off; rollback must be one switch.
+key toggle toggle required
+# Free text, required.
+key risks /.+/ required

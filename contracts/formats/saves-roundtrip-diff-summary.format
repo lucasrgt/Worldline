@@ -1,0 +1,74 @@
+# The committed form of a saves-roundtrip-diff of more than 1000 lines (RoundTripDiffSummary):
+# the SHA-256 and line count of the whole diff, kept under the gitignored local/ tree, then every
+# top-level line of the diff verbatim and, under each, one count line per nested kind and tag
+# path (list indices folded to []) with its number of lines.
+format saves-roundtrip-diff-summary
+status stable
+versions 1
+kind lines
+header saves-roundtrip-diff-summary {version}
+doc docs/reference/saves.md#large-round-trip-diffs
+evidence evidence/*/vanilla/saves/roundtrip-diff*.txt
+writer tools/harness/saves/inspector/RoundTripDiffSummary.java append\(" *([a-z-]+)[ ]
+# fullSha256: the second line names the whole diff's hash (SavesEvidence verify and freeze).
+reader tools/harness/saves/inspector/RoundTripDiffSummary.java subset startsWith\("([a-z-]+) [a-z0-9_]+="\)
+# committedSha256: the hash index.txt names for a committed summary.
+reader tools/harness/crosscheck/CrossCheckNbt.java subset startsWith\("([a-z-]+) [a-z0-9_]+="\)
+# Also read, by header only: tools/harness/crosscheck/CrossCheckTileTicks.java (wholeDiff picks
+# the local whole diff when the committed file is a summary).
+
+type case-name /[a-z0-9][a-z0-9-]*/
+type rel-path /[A-Za-z0-9._-]+(?:\x2f[A-Za-z0-9._-]+)*/
+type size-change /[0-9]+->[0-9]+/
+# A folded NBT path: compound keys joined by dots, list elements as []. Empty for the root tag.
+type folded-path /[^ ]*/
+type tag-type /(?:TAG_[A-Za-z_]+|UNKNOWN\(-?[0-9]+\))(?:->(?:TAG_[A-Za-z_]+|UNKNOWN\(-?[0-9]+\)))?/
+enum save-path save-all stop autosave unload lock-guard convert
+enum category session.lock level.dat player.dat region data
+enum chunk-kind chunk-diff chunk-presence
+enum tag-kind tag-value-diff tag-added tag-removed tag-type-diff list-diff
+
+line full once
+  sha256= sha256
+  lines= uint
+  local= path
+# Top-level lines of the whole diff, copied as they are (out.append(line)), so the scan cannot
+# see their tags; saves-roundtrip-diff.format defines them.
+line before once noscan
+  case case-name
+  save-path= save-path
+line after once noscan
+  case case-name
+  save-path= save-path
+line file-added noscan
+  path rel-path
+line file-removed noscan
+  path rel-path
+line file-identical noscan
+  path rel-path
+  category= category
+line file-diff region noscan
+  path rel-path
+  category= category
+  size= size-change
+  raw_same= bool
+  chunks_nbt_same= bool
+line file-diff nbt noscan
+  path rel-path
+  category= category
+  size= size-change
+  raw_same= bool
+  nbt_same= bool
+line summary last once noscan
+  unchanged_files= uint
+  changed_files= uint
+# One per nested kind under the top-level line above, sorted by key.
+line count chunk indent 2
+  kind chunk-kind
+  lines uint
+# tag-* and list-diff: the folded path, the tag type when the line has one, then the count.
+line count tag indent 2
+  kind tag-kind
+  path folded-path
+  type tag-type ?
+  lines uint

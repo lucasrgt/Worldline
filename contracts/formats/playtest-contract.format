@@ -1,0 +1,25 @@
+# A Playtest contract: playtest/contracts/<id>.contract inside a Playtest project. Draft: written
+# from the Playtest spec, section 3.1; no code reads or writes it yet.
+format playtest-contract
+status draft
+versions 1
+kind properties
+version-key schema worldline.playtest.contract.v{version}
+doc docs/reference/contracts.md#playtest-project-and-contract
+
+type contract-id /[a-z][a-z0-9-]*/
+# A registry entry ns:path from the run's registry snapshot (trace r lines).
+type subject /[a-z0-9_.-]+:[A-Za-z0-9_.\x2f-]+/
+# Comma-separated trace projections, each <projection>@<target> (te@machine, inventory@player).
+type observations /[a-z-]+@[a-z0-9_-]+(?:,[a-z-]+@[a-z0-9_-]+)*/
+# vanilla: equals the vanilla or loader-neutral run of the same scenario; delta: differs from it
+# exactly where the contract says; frozen: equals the project's own frozen evidence.
+enum expect vanilla delta frozen
+
+key schema token required
+key id contract-id required
+# A .scenario file name without its extension.
+key scenario contract-id required
+key subject subject required
+key expect expect required
+key observe observations required

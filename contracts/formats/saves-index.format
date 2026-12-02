@@ -1,0 +1,29 @@
+# The saves evidence index: the SHA-256 of every frozen case digest and round-trip diff of one
+# game's saves evidence directory. A diff's sha256 is always that of the whole diff, also when
+# the committed file is its saves-roundtrip-diff-summary.
+format saves-index
+status stable
+versions 1
+kind lines
+header saves-index {version}
+doc docs/reference/saves.md#digest-and-index-formats-saves-digest-1-saves-index-1
+evidence tools/harness/saves/evidence/index.txt
+evidence evidence/*/vanilla/saves/index.txt
+writer tools/harness/saves/inspector/SavesEvidence.java lines\.add\("([a-z-]+) " \+
+# verifyIndex: "case" lines name <case>.digest, every other line is a diff.
+reader tools/harness/crosscheck/CrossCheckNbt.java subset "([a-z]+)"\.equals\(p\[0\]\)
+
+type case-name /[a-z0-9][a-z0-9-]*/
+type diff-file /roundtrip-diff(?:-stop)?\.txt/
+enum save-path save-all stop autosave unload lock-guard convert
+# renderIndex derives a diff's save path from its file name: -stop means stop, else save-all.
+enum diff-save-path save-all stop
+
+line case
+  name case-name
+  save-path= save-path
+  digest_sha256= sha256
+line diff
+  file diff-file
+  save-path= diff-save-path
+  sha256= sha256

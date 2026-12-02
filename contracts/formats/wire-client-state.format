@@ -1,0 +1,165 @@
+# The wire oracle's client checkpoints (`client-state.txt`): one line per scripted stage the
+# official client passed, `stage.NN_name KEY=VALUE...`, read from the client's own state after
+# the stage. Single-client sessions: OfficialClientSession (b1.7.3, 14 stages) and
+# OfficialClient125Session (1.2.5, 19 stages). Multi-client sessions: WireMultiHost writes each
+# client's 5 stages and WireMultiRunner joins them under `[C1]` and `[C2]`. A failed session
+# ends with `stage.error MESSAGE`.
+#
+# The file has no version marker. Blocks labelled b173 / 125 / c1 / c2 are the session that
+# writes them; the schema cannot tie a block to the session.
+format wire-client-state
+status stable
+versions 1
+kind lines
+fixed-version 1
+doc docs/reference/wire.md#scripted-sessions-fixtures
+evidence tools/harness/wire/evidence/client-state.txt
+evidence tools/harness/wire/evidence/**/client-state.txt
+
+# the player's feet, 3 decimals; a peer's tracked server position, 2 decimals
+type pos /\(-?[0-9]+\.[0-9]{3},-?[0-9]+\.[0-9]{3},-?[0-9]+\.[0-9]{3}\)/
+type peer-pos /\(-?[0-9]+\.[0-9]{2},-?[0-9]+\.[0-9]{2},-?[0-9]+\.[0-9]{2}\)/
+# the non-empty slots of the first 9 (b1.7.3) or 9 / 12 (1.2.5) inventory slots: SLOT=ID:COUNT:DAMAGE
+type inv /\[(?:[0-9]+=[0-9]+:-?[0-9]+:-?[0-9]+(?:,[0-9]+=[0-9]+:-?[0-9]+:-?[0-9]+)*)?\]/
+
+writer tools/harness/wire/client/OfficialClientSession.java record\("(stage\.[0-9a-z_]+)"
+writer tools/harness/wire/client125/OfficialClient125Session.java record\("(stage\.[0-9a-z_]+)"
+writer tools/harness/wire/client/OfficialClientMultiSession.java "(stage\.[0-9a-z_]+)"\.equals
+writer tools/harness/wire/client125/OfficialClient125MultiSession.java "(stage\.[0-9a-z_]+)"\.equals
+writer tools/harness/wire/launcher/WireMultiHost.java (?:summary\(|add\()"(stage\.[0-9a-z_]+)
+writer tools/harness/wire/client/OfficialWireClientMain.java add\("(stage\.error)[ ]
+writer tools/harness/wire/client125/OfficialWire125ClientMain.java add\("(stage\.error)[ ]
+writer tools/harness/wire/proxy/WireMultiRunner.java "(\[C[12]\])\\n
+
+# ---- multi-client sections ----------------------------------------------------------------------
+line [C1] once
+line [C2] once
+
+# ---- single client, both games -----------------------------------------------------------------
+line stage.01_login_spawn b173 once
+  dim= int
+  health= int
+  pos= pos
+  chunks49= uint
+  inv= inv
+line stage.01_login_spawn 125 once
+  dim= int
+  health= int
+  food= int
+  pos= pos
+  chunks49= uint
+  inv= inv
+line stage.02_walk once
+  pos= pos
+  onGround= bool
+line stage.03_dig once
+  block_10_70_8= int
+  shovelDmg= int
+line stage.04_pickup once
+  pos= pos
+  dirtCount= int
+  inv= inv
+line stage.05_place once
+  block_12_70_8= int
+  cobbleLeft= int
+line stage.06_inv_craft_2x2 once
+  inv= inv
+line stage.07_workbench_craft once
+  inv= inv
+line stage.08_chat once
+  'received=true'
+line stage.09_mob_hit once
+  pigAlive= bool
+  swordDmg= int
+
+# ---- single client, b1.7.3 ----------------------------------------------------------------------
+line stage.10_portal_lit once
+  block_4_70_8= int
+line stage.11_death once
+  health= int
+line stage.12_respawn once
+  dim= int
+  health= int
+  pos= pos
+line stage.13_nether once
+  dim= int
+  health= int
+  pos= pos
+  chunks49= uint
+line stage.14_logout once
+  'clean=true'
+  'headless=true'
+
+# ---- single client, 1.2.5 -----------------------------------------------------------------------
+line stage.10_villager_check once
+  profession= int
+  windowOpened= bool
+line stage.11_xp_pickup once
+  level= int
+  total= int
+line stage.12_enchant once
+  levelAfter= int
+  enchanted= bool
+line stage.13_eat_hunger once
+  food= int
+  sat= /-?[0-9]+\.[0-9]/
+line stage.14_potion once
+  afterDrink= int
+  afterMilk= int
+  bucketId= int
+line stage.15_portal_lit once
+  block_4_70_8= int
+line stage.16_death once
+  health= int
+line stage.17_respawn once
+  dim= int
+  health= int
+  pos= pos
+line stage.18_nether once
+  dim= int
+  health= int
+  pos= pos
+  chunks49= uint
+line stage.19_logout once
+  'clean=true'
+  'headless=true'
+
+# ---- multi client (once per section) -------------------------------------------------------------
+line stage.01_join_see_peer b173
+  pos= pos
+  peer= token
+  peerPos= peer-pos
+  health= int
+line stage.01_join_see_peer 125
+  pos= pos
+  peer= token
+  peerPos= peer-pos
+  health= int
+  food= int
+line stage.02_peer_move
+  pos= pos
+  peerPos= peer-pos
+line stage.03_pvp_hit c1
+  swordDmg= int
+  peerPos= peer-pos
+line stage.03_pvp_hit c2
+  health= int
+  pos= pos
+line stage.04_block_coop c1
+  block_8_70_6= int
+  shovelDmg= int
+line stage.04_block_coop c2
+  block_8_70_6= int
+  dirtCount= int
+  cobbleLeft= int
+line stage.05_logout c1
+  'peerDespawned=true'
+  'clean=true'
+  'headless=true'
+line stage.05_logout c2
+  'clean=true'
+  'headless=true'
+
+# a session that failed: the stages it passed, then the exception message
+line stage.error once
+  message text ...

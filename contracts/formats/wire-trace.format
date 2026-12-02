@@ -1,0 +1,995 @@
+# The wire oracle's normalized packet transcript (`session.trace`): every packet the official
+# client and server put on the wire, decoded, one line each, per stream in wire order. Written
+# by WireNormalizer (single client, streams C2S then S2C) and WireMultiNormalizer (2 clients,
+# streams C1:C2S, C1:S2C, C2:C2S, C2:S2C, after a `mode` line). Protocol 14 (b1.7.3) and
+# Protocol 29 (1.2.5) share the version; blocks labelled `-14` / `-29` hold the packets whose
+# fields differ, and the schema cannot tie them to the `protocol` line.
+#
+# Packet line: STREAM SEQ 0xID Name FIELDS... [t=TICK] raw_sha256=HASH. SEQ counts per stream
+# from 1; t= is the server tick that first sees the packet and is left out when it is 0 (no tick
+# axis); HASH is the SHA-256 of the raw frame or normalized(REASON) when a rule rewrote the
+# fields. Entity ids are remapped to E1, E2, ... by first appearance (N2).
+#
+# The single-client streams are described packet by packet. Single-client S2C never holds
+# 0x1E-0x22 (Protocol 14) or 0x1E-0x23 (Protocol 29): tracker motion is dropped (N6). The
+# multi-client streams carry the same packet bodies, plus coalesced peer movement
+# (`d=(dx,dy,dz)`, normalized(peer-move)) and held 0x23 head rotations; the grammar cannot share
+# a block body across tags, so they are described as one generic line per stream with the
+# fields as rest-of-line.
+format wire-trace
+status stable
+versions 2
+kind lines
+header wire-trace {version}
+doc docs/reference/wire.md#normalization-wire-trace-2
+evidence tools/harness/wire/evidence/session.trace
+evidence tools/harness/wire/evidence/**/session.trace
+
+type qstr /"(?:[^"\\]|\\.)*"/
+type jnum /-?(?:[0-9]+\.[0-9]+(?:E-?[0-9]+)?|NaN|Infinity)/
+type eid /E[0-9]+/
+type pos /\(-?[0-9]+,-?[0-9]+,-?[0-9]+\)/
+type dpos /\(-?(?:[0-9]+\.[0-9]+(?:E-?[0-9]+)?|NaN|Infinity),-?(?:[0-9]+\.[0-9]+(?:E-?[0-9]+)?|NaN|Infinity),-?(?:[0-9]+\.[0-9]+(?:E-?[0-9]+)?|NaN|Infinity)\)/
+type rot /\(-?[0-9]+,-?[0-9]+\)/
+type item /empty|-?[0-9]+:-?[0-9]+:-?[0-9]+(?::nbt\(len=[0-9]+,sha256=[0-9a-f]{64}\))?/
+type slots /\[(?:[0-9]+=-?[0-9]+:-?[0-9]+:-?[0-9]+(?::nbt\(len=[0-9]+,sha256=[0-9a-f]{64}\))?(?:,[0-9]+=-?[0-9]+:-?[0-9]+:-?[0-9]+(?::nbt\(len=[0-9]+,sha256=[0-9a-f]{64}\))?)*)?\]/
+type meta /\[(?:[^\]"]|"(?:[^"\\]|\\.)*")*\]/
+type changes /\[(?:[0-9]+:[0-9]+:[0-9]+=[0-9]+:[0-9]+(?:,[0-9]+:[0-9]+:[0-9]+=[0-9]+:[0-9]+)*)?\]/
+type sign-lines /\["(?:[^"\\]|\\.)*","(?:[^"\\]|\\.)*","(?:[^"\\]|\\.)*","(?:[^"\\]|\\.)*"\]/
+type mask /0x[0-9A-F]{4}/
+type packet-id /0x[0-9A-F]{2}/
+type packet-name /[A-Za-z0-9_]+/
+type raw /[0-9a-f]{64}|normalized\([a-z-]+\)/
+enum unknown-reason unknown_packet disallowed_direction
+
+writer tools/harness/wire/proxy/WireNormalizer.java sb\.append\("([a-z-]+)[ ]
+writer tools/harness/wire/proxy/WireDecoder.java static final String [A-Z0-9]+ = "([A-Z0-9]+)";
+writer tools/harness/wire/proxy/WireMultiNormalizer.java (?:appendStream\(sb, "|"|\\n)([A-Z0-9:]{3,}(?=")|[a-z-]+(?=[ ]))
+reader tools/harness/wire/proxy/WireFreeCompare.java subset endsWith\("([A-Z0-9:]+)"\)
+reader tools/harness/crosscheck/CrossCheckClientWire.java subset group\(1\)\.equals\("([A-Z0-9:]+)"\)
+reader tools/harness/crosscheck/CrossCheckPackets.java subset stream\.endsWith\("([A-Z0-9:]+)"\)
+reader tools/harness/crosscheck/CrossCheckBlocks.java subset \(\?m\)\^([A-Z0-9:]+)[ ]
+reader tools/harness/crosscheck/CrossCheckVariants.java subset parseWireChunks\([A-Za-z]+, "([A-Z0-9:]+)"
+reader modules/testkit/src/main/java/worldline/testkit/DomainTraceFields.java subset startsWith\("([A-Z0-9:]+)[ ]"\)
+
+# ---- header -----------------------------------------------------------------------------------
+
+line protocol once
+  protocol /14|29/
+line version once
+  version /b1\.7\.3|1\.2\.5/
+# multi-client only
+line mode once
+  'multi-client'
+  'clients=2'
+# a constant: both normalizers write 17320110707
+line seed once
+  seed long
+line packets single once
+  total uint
+  c2s= uint
+  s2c= uint
+line packets multi once
+  total uint
+  c1_c2s= uint
+  c1_s2c= uint
+  c2_c2s= uint
+  c2_s2c= uint
+# distinct remapped entity ids, MapChunk packets, unknown or wrong-direction packets
+line entities once
+  count uint
+line chunks once
+  count uint
+line unknown once
+  count uint
+# the line count of the file, this line included
+line end last once
+  count uint
+
+# ---- multi-client streams ----------------------------------------------------------------------
+line C1:C2S
+  seq uint
+  id packet-id
+  name packet-name
+  fields text ...
+  t= uint ?
+  raw_sha256= raw
+line C1:S2C
+  seq uint
+  id packet-id
+  name packet-name
+  fields text ...
+  t= uint ?
+  raw_sha256= raw
+line C2:C2S
+  seq uint
+  id packet-id
+  name packet-name
+  fields text ...
+  t= uint ?
+  raw_sha256= raw
+line C2:S2C
+  seq uint
+  id packet-id
+  name packet-name
+  fields text ...
+  t= uint ?
+  raw_sha256= raw
+
+# ---- single-client streams, packet by packet ----------------------------------------------------
+# 0x00 KeepAlive: Protocol 14: no fields
+line C2S keepalive-14
+  seq uint
+  '0x00'
+  'KeepAlive'
+  '-'
+  t= uint ?
+  raw_sha256= raw
+line S2C keepalive-14
+  seq uint
+  '0x00'
+  'KeepAlive'
+  '-'
+  t= uint ?
+  raw_sha256= raw
+# 0x00 KeepAlive: Protocol 29
+line C2S keepalive-29
+  seq uint
+  '0x00'
+  'KeepAlive'
+  id= int
+  t= uint ?
+  raw_sha256= raw
+line S2C keepalive-29
+  seq uint
+  '0x00'
+  'KeepAlive'
+  id= int
+  t= uint ?
+  raw_sha256= raw
+line C2S login-14
+  seq uint
+  '0x01'
+  'Login'
+  proto= int
+  user= qstr
+  seed= long
+  dim= int
+  t= uint ?
+  raw_sha256= raw
+line S2C login-14
+  seq uint
+  '0x01'
+  'Login'
+  entity= eid
+  user= qstr
+  seed= long
+  dim= int
+  t= uint ?
+  raw_sha256= raw
+line C2S login-29
+  seq uint
+  '0x01'
+  'Login'
+  proto= int
+  user= qstr
+  levelType= qstr
+  mode= int
+  dim= int
+  diff= int
+  height= uint
+  maxPlayers= uint
+  t= uint ?
+  raw_sha256= raw
+line S2C login-29
+  seq uint
+  '0x01'
+  'Login'
+  entity= eid
+  user= qstr
+  levelType= qstr
+  mode= int
+  dim= int
+  diff= int
+  height= uint
+  maxPlayers= uint
+  t= uint ?
+  raw_sha256= raw
+# 0x02 Handshake: Protocol 29 C2S: the loopback port is normalized to ;127.0.0.1:PORT (N8)
+line C2S handshake
+  seq uint
+  '0x02'
+  'Handshake'
+  str= qstr
+  t= uint ?
+  raw_sha256= raw
+line S2C handshake
+  seq uint
+  '0x02'
+  'Handshake'
+  str= qstr
+  t= uint ?
+  raw_sha256= raw
+line C2S chat
+  seq uint
+  '0x03'
+  'Chat'
+  msg= qstr
+  t= uint ?
+  raw_sha256= raw
+line S2C chat
+  seq uint
+  '0x03'
+  'Chat'
+  msg= qstr
+  t= uint ?
+  raw_sha256= raw
+line S2C updatetime
+  seq uint
+  '0x04'
+  'UpdateTime'
+  time= long
+  t= uint ?
+  raw_sha256= raw
+line S2C playerinventory
+  seq uint
+  '0x05'
+  'PlayerInventory'
+  entity= eid
+  slot= int
+  item= /-?[0-9]+:-?[0-9]+/
+  t= uint ?
+  raw_sha256= raw
+line S2C spawnposition
+  seq uint
+  '0x06'
+  'SpawnPosition'
+  x= int
+  y= int
+  z= int
+  t= uint ?
+  raw_sha256= raw
+line C2S useentity
+  seq uint
+  '0x07'
+  'UseEntity'
+  user= eid
+  target= eid
+  leftClick= int
+  t= uint ?
+  raw_sha256= raw
+line S2C updatehealth-14
+  seq uint
+  '0x08'
+  'UpdateHealth'
+  health= int
+  t= uint ?
+  raw_sha256= raw
+line S2C updatehealth-29
+  seq uint
+  '0x08'
+  'UpdateHealth'
+  health= int
+  food= int
+  sat= jnum
+  t= uint ?
+  raw_sha256= raw
+line C2S respawn-14
+  seq uint
+  '0x09'
+  'Respawn'
+  dim= int
+  t= uint ?
+  raw_sha256= raw
+line S2C respawn-14
+  seq uint
+  '0x09'
+  'Respawn'
+  dim= int
+  t= uint ?
+  raw_sha256= raw
+line C2S respawn-29
+  seq uint
+  '0x09'
+  'Respawn'
+  dim= int
+  diff= int
+  mode= int
+  height= int
+  levelType= qstr
+  t= uint ?
+  raw_sha256= raw
+line S2C respawn-29
+  seq uint
+  '0x09'
+  'Respawn'
+  dim= int
+  diff= int
+  mode= int
+  height= int
+  levelType= qstr
+  t= uint ?
+  raw_sha256= raw
+# 0x0A Flying: consecutive identical C2S Flying collapsed (N5)
+line C2S flying
+  seq uint
+  '0x0A'
+  'Flying'
+  onGround= bool
+  t= uint ?
+  raw_sha256= raw
+line S2C flying
+  seq uint
+  '0x0A'
+  'Flying'
+  onGround= bool
+  t= uint ?
+  raw_sha256= raw
+line C2S playerposition
+  seq uint
+  '0x0B'
+  'PlayerPosition'
+  x= jnum
+  y= jnum
+  stance= jnum
+  z= jnum
+  onGround= bool
+  t= uint ?
+  raw_sha256= raw
+line S2C playerposition
+  seq uint
+  '0x0B'
+  'PlayerPosition'
+  x= jnum
+  y= jnum
+  stance= jnum
+  z= jnum
+  onGround= bool
+  t= uint ?
+  raw_sha256= raw
+line C2S playerlook
+  seq uint
+  '0x0C'
+  'PlayerLook'
+  yaw= jnum
+  pitch= jnum
+  onGround= bool
+  t= uint ?
+  raw_sha256= raw
+line S2C playerlook
+  seq uint
+  '0x0C'
+  'PlayerLook'
+  yaw= jnum
+  pitch= jnum
+  onGround= bool
+  t= uint ?
+  raw_sha256= raw
+# 0x0D PlayerLookMove: C2S sends (y, stance), S2C (stance, y)
+line C2S playerlookmove
+  seq uint
+  '0x0D'
+  'PlayerLookMove'
+  x= jnum
+  y= jnum
+  stance= jnum
+  z= jnum
+  yaw= jnum
+  pitch= jnum
+  onGround= bool
+  t= uint ?
+  raw_sha256= raw
+line S2C playerlookmove
+  seq uint
+  '0x0D'
+  'PlayerLookMove'
+  x= jnum
+  stance= jnum
+  y= jnum
+  z= jnum
+  yaw= jnum
+  pitch= jnum
+  onGround= bool
+  t= uint ?
+  raw_sha256= raw
+line C2S blockdig
+  seq uint
+  '0x0E'
+  'BlockDig'
+  status= int
+  pos= pos
+  face= int
+  t= uint ?
+  raw_sha256= raw
+line C2S place
+  seq uint
+  '0x0F'
+  'Place'
+  pos= pos
+  dir= int
+  item= item
+  t= uint ?
+  raw_sha256= raw
+line C2S blockitemswitch
+  seq uint
+  '0x10'
+  'BlockItemSwitch'
+  slot= int
+  t= uint ?
+  raw_sha256= raw
+line S2C sleep
+  seq uint
+  '0x11'
+  'Sleep'
+  entity= eid
+  mode= int
+  pos= pos
+  t= uint ?
+  raw_sha256= raw
+line C2S animation
+  seq uint
+  '0x12'
+  'Animation'
+  entity= eid
+  anim= int
+  t= uint ?
+  raw_sha256= raw
+line S2C animation
+  seq uint
+  '0x12'
+  'Animation'
+  entity= eid
+  anim= int
+  t= uint ?
+  raw_sha256= raw
+line C2S entityaction
+  seq uint
+  '0x13'
+  'EntityAction'
+  entity= eid
+  action= int
+  t= uint ?
+  raw_sha256= raw
+line S2C namedentityspawn
+  seq uint
+  '0x14'
+  'NamedEntitySpawn'
+  entity= eid
+  name= qstr
+  pos= pos
+  rot= rot
+  item= int
+  t= uint ?
+  raw_sha256= raw
+# 0x15 PickupSpawn: sub-block position and scatter normalized (N6)
+line S2C pickupspawn
+  seq uint
+  '0x15'
+  'PickupSpawn'
+  entity= eid
+  item= /-?[0-9]+:-?[0-9]+:-?[0-9]+/
+  'pos=(NORM)'
+  'vel=(NORM)'
+  t= uint ?
+  raw_sha256= raw
+line S2C collect
+  seq uint
+  '0x16'
+  'Collect'
+  collected= eid
+  collector= eid
+  t= uint ?
+  raw_sha256= raw
+# 0x17 VehicleSpawn: vel= only with a thrower
+line S2C vehiclespawn
+  seq uint
+  '0x17'
+  'VehicleSpawn'
+  entity= eid
+  type= int
+  pos= pos
+  thrower= /E[0-9]+|-?[0-9]+/
+  vel= pos ?
+  t= uint ?
+  raw_sha256= raw
+# 0x18 MobSpawn: rotation normalized (N6)
+line S2C mobspawn
+  seq uint
+  '0x18'
+  'MobSpawn'
+  entity= eid
+  type= int
+  pos= pos
+  'rot=(NORM)'
+  meta= meta
+  t= uint ?
+  raw_sha256= raw
+line S2C entitypainting
+  seq uint
+  '0x19'
+  'EntityPainting'
+  entity= eid
+  title= qstr
+  pos= pos
+  dir= int
+  t= uint ?
+  raw_sha256= raw
+# 0x1A EntityExpOrb: Protocol 29
+line S2C entityexporb
+  seq uint
+  '0x1A'
+  'EntityExpOrb'
+  entity= eid
+  pos= pos
+  xp= int
+  t= uint ?
+  raw_sha256= raw
+# 0x1B Position: Protocol 14
+line C2S position
+  seq uint
+  '0x1B'
+  'Position'
+  strafe= jnum
+  fwd= jnum
+  pitch= jnum
+  yaw= jnum
+  sneak= bool
+  jump= bool
+  t= uint ?
+  raw_sha256= raw
+# 0x1C EntityVelocity: velocity normalized and deduplicated per entity and dimension (N6)
+line S2C entityvelocity
+  seq uint
+  '0x1C'
+  'EntityVelocity'
+  entity= eid
+  'vel=(NORM)'
+  t= uint ?
+  raw_sha256= raw
+line S2C destroyentity
+  seq uint
+  '0x1D'
+  'DestroyEntity'
+  entity= eid
+  t= uint ?
+  raw_sha256= raw
+line S2C entitystatus
+  seq uint
+  '0x26'
+  'EntityStatus'
+  entity= eid
+  status= int
+  t= uint ?
+  raw_sha256= raw
+line S2C attachentity
+  seq uint
+  '0x27'
+  'AttachEntity'
+  entity= eid
+  vehicle= /E[0-9]+|-1/
+  t= uint ?
+  raw_sha256= raw
+line S2C entitymetadata
+  seq uint
+  '0x28'
+  'EntityMetadata'
+  entity= eid
+  meta= meta
+  t= uint ?
+  raw_sha256= raw
+# 0x29 EntityEffect: Protocol 29
+line S2C entityeffect
+  seq uint
+  '0x29'
+  'EntityEffect'
+  entity= eid
+  effect= int
+  amp= int
+  dur= int
+  t= uint ?
+  raw_sha256= raw
+# 0x2A RemoveEntityEffect: Protocol 29
+line S2C removeentityeffect
+  seq uint
+  '0x2A'
+  'RemoveEntityEffect'
+  entity= eid
+  effect= int
+  t= uint ?
+  raw_sha256= raw
+# 0x2B Experience: Protocol 29
+line S2C experience
+  seq uint
+  '0x2B'
+  'Experience'
+  bar= jnum
+  level= int
+  total= int
+  t= uint ?
+  raw_sha256= raw
+line S2C prechunk
+  seq uint
+  '0x32'
+  'PreChunk'
+  cx= int
+  cz= int
+  load= bool
+  t= uint ?
+  raw_sha256= raw
+line S2C mapchunk-14
+  seq uint
+  '0x33'
+  'MapChunk'
+  pos= pos
+  size= pos
+  decomp_len= uint
+  decomp_sha256= sha256
+  t= uint ?
+  raw_sha256= raw
+line S2C mapchunk-29
+  seq uint
+  '0x33'
+  'MapChunk'
+  cx= int
+  cz= int
+  init= bool
+  pmask= mask
+  amask= mask
+  unused= int
+  decomp_len= uint
+  decomp_sha256= sha256
+  t= uint ?
+  raw_sha256= raw
+line S2C multiblockchange
+  seq uint
+  '0x34'
+  'MultiBlockChange'
+  cx= int
+  cz= int
+  count= uint
+  changes= changes
+  t= uint ?
+  raw_sha256= raw
+line S2C blockchange
+  seq uint
+  '0x35'
+  'BlockChange'
+  pos= pos
+  block= /[0-9]+:[0-9]+/
+  t= uint ?
+  raw_sha256= raw
+line S2C playnoteblock
+  seq uint
+  '0x36'
+  'PlayNoteBlock'
+  pos= pos
+  inst= int
+  pitch= int
+  t= uint ?
+  raw_sha256= raw
+line S2C explosion
+  seq uint
+  '0x3C'
+  'Explosion'
+  pos= dpos
+  radius= jnum
+  count= uint
+  records_sha256= sha256
+  t= uint ?
+  raw_sha256= raw
+line S2C doorchange
+  seq uint
+  '0x3D'
+  'DoorChange'
+  effect= int
+  pos= pos
+  data= int
+  t= uint ?
+  raw_sha256= raw
+line S2C bed-14
+  seq uint
+  '0x46'
+  'Bed'
+  reason= int
+  t= uint ?
+  raw_sha256= raw
+line S2C bed-29
+  seq uint
+  '0x46'
+  'Bed'
+  reason= int
+  gameMode= int
+  t= uint ?
+  raw_sha256= raw
+line S2C weather
+  seq uint
+  '0x47'
+  'Weather'
+  entity= eid
+  type= int
+  pos= pos
+  t= uint ?
+  raw_sha256= raw
+line S2C openwindow
+  seq uint
+  '0x64'
+  'OpenWindow'
+  win= int
+  type= int
+  title= qstr
+  slots= int
+  t= uint ?
+  raw_sha256= raw
+line C2S closewindow
+  seq uint
+  '0x65'
+  'CloseWindow'
+  win= int
+  t= uint ?
+  raw_sha256= raw
+line S2C closewindow
+  seq uint
+  '0x65'
+  'CloseWindow'
+  win= int
+  t= uint ?
+  raw_sha256= raw
+line C2S windowclick
+  seq uint
+  '0x66'
+  'WindowClick'
+  win= int
+  slot= int
+  btn= int
+  action= int
+  shift= bool
+  item= item
+  t= uint ?
+  raw_sha256= raw
+line S2C setslot
+  seq uint
+  '0x67'
+  'SetSlot'
+  win= int
+  slot= int
+  item= item
+  t= uint ?
+  raw_sha256= raw
+line S2C windowitems
+  seq uint
+  '0x68'
+  'WindowItems'
+  win= int
+  count= int
+  nonEmpty= slots
+  t= uint ?
+  raw_sha256= raw
+# 0x69 UpdateProgressbar: Protocol 29: consecutive identical frames deduplicated (N9)
+line S2C updateprogressbar
+  seq uint
+  '0x69'
+  'UpdateProgressbar'
+  win= int
+  bar= int
+  val= int
+  t= uint ?
+  raw_sha256= raw
+line C2S transaction
+  seq uint
+  '0x6A'
+  'Transaction'
+  win= int
+  action= int
+  accepted= bool
+  t= uint ?
+  raw_sha256= raw
+line S2C transaction
+  seq uint
+  '0x6A'
+  'Transaction'
+  win= int
+  action= int
+  accepted= bool
+  t= uint ?
+  raw_sha256= raw
+# 0x6B CreativeSetSlot: Protocol 29
+line C2S creativesetslot
+  seq uint
+  '0x6B'
+  'CreativeSetSlot'
+  slot= int
+  item= item
+  t= uint ?
+  raw_sha256= raw
+line S2C creativesetslot
+  seq uint
+  '0x6B'
+  'CreativeSetSlot'
+  slot= int
+  item= item
+  t= uint ?
+  raw_sha256= raw
+# 0x6C EnchantItem: Protocol 29
+line C2S enchantitem
+  seq uint
+  '0x6C'
+  'EnchantItem'
+  win= int
+  index= int
+  t= uint ?
+  raw_sha256= raw
+line C2S updatesign
+  seq uint
+  '0x82'
+  'UpdateSign'
+  pos= pos
+  lines= sign-lines
+  t= uint ?
+  raw_sha256= raw
+line S2C updatesign
+  seq uint
+  '0x82'
+  'UpdateSign'
+  pos= pos
+  lines= sign-lines
+  t= uint ?
+  raw_sha256= raw
+line S2C mapdata
+  seq uint
+  '0x83'
+  'MapData'
+  item= int
+  map= int
+  len= uint
+  data_sha256= sha256
+  t= uint ?
+  raw_sha256= raw
+# 0x84 TileEntityData: Protocol 29
+line S2C tileentitydata
+  seq uint
+  '0x84'
+  'TileEntityData'
+  pos= pos
+  action= int
+  c1= int
+  c2= int
+  c3= int
+  t= uint ?
+  raw_sha256= raw
+line S2C statistic
+  seq uint
+  '0xC8'
+  'Statistic'
+  stat= int
+  delta= int
+  t= uint ?
+  raw_sha256= raw
+# 0xC9 PlayerInfo: Protocol 29: ping normalized, unchanged rows deduplicated (N7)
+line S2C playerinfo
+  seq uint
+  '0xC9'
+  'PlayerInfo'
+  name= qstr
+  online= bool
+  'ping=NORM'
+  t= uint ?
+  raw_sha256= raw
+# 0xCA PlayerAbilities: Protocol 29
+line C2S playerabilities
+  seq uint
+  '0xCA'
+  'PlayerAbilities'
+  invuln= bool
+  flying= bool
+  allowFly= bool
+  creative= bool
+  t= uint ?
+  raw_sha256= raw
+line S2C playerabilities
+  seq uint
+  '0xCA'
+  'PlayerAbilities'
+  invuln= bool
+  flying= bool
+  allowFly= bool
+  creative= bool
+  t= uint ?
+  raw_sha256= raw
+# 0xFA CustomPayload: Protocol 29
+line C2S custompayload
+  seq uint
+  '0xFA'
+  'CustomPayload'
+  channel= qstr
+  len= int
+  payload_sha256= sha256
+  t= uint ?
+  raw_sha256= raw
+line S2C custompayload
+  seq uint
+  '0xFA'
+  'CustomPayload'
+  channel= qstr
+  len= int
+  payload_sha256= sha256
+  t= uint ?
+  raw_sha256= raw
+line C2S serverlistping-14
+  seq uint
+  '0xFE'
+  'ServerListPing'
+  'opaque'
+  ext_bytes= uint ?
+  payload_len= uint
+  payload_sha256= sha256
+  t= uint ?
+  raw_sha256= raw
+line C2S serverlistping-29
+  seq uint
+  '0xFE'
+  'ServerListPing'
+  '-'
+  t= uint ?
+  raw_sha256= raw
+line C2S kickdisconnect
+  seq uint
+  '0xFF'
+  'KickDisconnect'
+  reason= qstr
+  t= uint ?
+  raw_sha256= raw
+line S2C kickdisconnect
+  seq uint
+  '0xFF'
+  'KickDisconnect'
+  reason= qstr
+  t= uint ?
+  raw_sha256= raw
+# 0xE6, Protocol 14, both directions: the loader extension packet, recorded opaque
+line C2S extension-14
+  seq uint
+  '0xE6'
+  name /[A-Za-z]+/
+  'opaque'
+  modId= int
+  type= int
+  ints= uint
+  floats= uint
+  strings= uint
+  payload_len= uint
+  payload_sha256= sha256
+  t= uint ?
+  raw_sha256= raw
+line S2C extension-14
+  seq uint
+  '0xE6'
+  name /[A-Za-z]+/
+  'opaque'
+  modId= int
+  type= int
+  ints= uint
+  floats= uint
+  strings= uint
+  payload_len= uint
+  payload_sha256= sha256
+  t= uint ?
+  raw_sha256= raw
+# an id the decoder does not know, or a known id in the wrong direction
+line C2S unknown
+  seq uint
+  id packet-id
+  name /(?:UNKNOWN|BAD_DIR)_0x[0-9A-F]{2}/
+  reason unknown-reason
+  id= packet-id
+  dir= /C2S|S2C/
+  t= uint ?
+  raw_sha256= raw
+line S2C unknown
+  seq uint
+  id packet-id
+  name /(?:UNKNOWN|BAD_DIR)_0x[0-9A-F]{2}/
+  reason unknown-reason
+  id= packet-id
+  dir= /C2S|S2C/
+  t= uint ?
+  raw_sha256= raw
