@@ -1,0 +1,47 @@
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Isolate a consumer's protocol replay and preserve its stdout and executable launch provenance. */
+final class ProtocolCandidateRun {
+  final boolean enabled;
+  final Path out;
+  private final Path root;
+
+  ProtocolCandidateRun(Path root) {
+    this.root = root;
+    Path base = root.resolve(".worldline/external-conformance");
+    String run = System.getenv("WORLDLINE_PROTOCOL_CAPTURE");
+    enabled = run != null;
+    if (enabled && (System.getenv("WORLDLINE_EXTERNAL_SERVER") == null || !run.matches("replay-[a-z0-9_-]+")))
+      throw new IllegalArgumentException("invalid external protocol capture");
+    out = enabled ? base.resolve(run) : base;
+  }
+
+  void prepare() throws Exception {
+    if (!enabled) return;
+    if ("1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")))
+      throw new IllegalStateException("protocol candidate capture requires execution");
+    RepositoryConfiguration config = new RepositoryConfiguration(root);
+    config.load();
+    EvidencePin.verify(root);
+    new ModuleBuild(root, out.resolve("products"), config.values(), config.modules()).compileAll();
+  }
+
+  List<String> selection() throws IOException {
+    List<String> ids = Files.readAllLines(out.resolve("selection.txt"));
+    if (ids.isEmpty() || ids.stream().distinct().count() != ids.size()
+        || ids.stream().anyMatch(id -> !id.matches("[a-z0-9]+(?:-[a-z0-9]+)*")))
+      throw new IllegalArgumentException("invalid protocol candidate selection");
+    return ids;
+  }
+
+  Path log(Path build) throws IOException {
+    return enabled ? build.resolve("child.log") : Files.createTempFile("worldline-external-", ".log");
+  }
+
+  void bind(ProcessBuilder builder, Path build) {
+    if (enabled) builder.environment().put("WORLDLINE_PROTOCOL_CASE_DIR", build.toString());
+  }
+}

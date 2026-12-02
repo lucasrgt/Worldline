@@ -48,3 +48,30 @@ conformance failure, not an adapter problem.
   signal and signature for that scenario; it says nothing about scenarios no smoke covers.
 - The compiled product modules are taken from `.worldline/build/classes` (produced by the
   canonical gate).
+
+## Score a candidate against the frozen protocol suites
+
+From a Worldline checkout with its local game inputs and JDK, run this command:
+
+```text
+python3 tools/harness/protocol_candidate.py /absolute/path/to/lazuli-server
+```
+
+The runner authenticates the evidence, builds the product modules, copies the executable into a
+unique replay directory and records its SHA-256 in `run.json`. Every selected Beta declarative
+smoke replays against this copy. Each launch records the candidate PID and the working directory.
+The adapter retains its own per-case log. The score independently compares both emitted strings
+with the frozen signal and signature in `suite.tsv`. Only a match with an actual candidate launch
+is a `PASS`. A matching internal smoke without a launch is an `INTERNAL_CONTROL`.
+`FAIL` records a failed smoke that launched the candidate, `TIMEOUT` records its time budget
+expiring, and `UNOBSERVED` means the smoke failed before a candidate launch.
+An inconsistent adapter pass is an `ERROR`. Specialized Beta runners and official-only Protocol
+29 rows are listed as `UNSUPPORTED`.
+
+The program prints its unique output directory under `.worldline/external-conformance/`. It
+updates `protocol.tsv` after each case, retains `gate.log`, and returns 0 only when every selected
+case has a witnessed match. For a ratchet, use repeatable `--case ID` arguments or
+`--selection FILE` (one frozen ID per line), and `--output PATH` to copy the final TSV.
+The score preserves the frozen and observed signals and signatures, launch count, runner, status,
+and failure detail. Case IDs are unique across the two frozen suites. The adapter's job and
+timeout controls apply. Use `--keep-worlds` to retain its per-case worlds as well.

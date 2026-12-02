@@ -24,7 +24,8 @@ import java.util.stream.Stream;
  */
 public final class ExternalConformance {
   private final Path root = Path.of("").toAbsolutePath().normalize();
-  private final Path out = root.resolve(".worldline/external-conformance");
+  private final ProtocolCandidateRun capture = new ProtocolCandidateRun(root);
+  private final Path out = capture.out;
   private boolean qualifying;
   private final Map<String, Path> sharedInputs = new ConcurrentHashMap<>();
 
@@ -51,9 +52,10 @@ public final class ExternalConformance {
   }
 
   private int execute(String selector) throws Exception {
-    List<String> ids = selector.equals("server") ? serverSmokes()
-        : List.of(selector.split(","));
+    List<String> ids = capture.enabled && selector.equals("selection") ? capture.selection()
+        : selector.equals("server") ? serverSmokes() : List.of(selector.split(","));
     Files.createDirectories(out);
+    capture.prepare();
     StringBuilder report = new StringBuilder("smoke\tresult\tdetail\n");
     int passed = 0;
     ExecutorService pool = Executors.newFixedThreadPool(envInt(
@@ -175,7 +177,7 @@ public final class ExternalConformance {
         classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)), plan.mainClass, jar.toString(),
         workspace.toString(), Integer.toString(DataDrivenSupport.freePort())));
     for (String key : plan.arguments) command.add(DataDrivenSupport.value(config, key));
-    String output = run(command, timeout(config));
+    String output = run(command, timeout(config), build);
     String signal = DataDrivenSupport.line(output, plan.signalPrefix);
     String signature = DataDrivenSupport.line(output, plan.signaturePrefix);
     List<String> diffs = new ArrayList<>();
@@ -190,11 +192,12 @@ public final class ExternalConformance {
    * Runs one smoke child. On timeout the detail names where the adapter's main thread was blocked
    * (its worldline frames, read with jstack) before the process tree is killed.
    */
-  private String run(List<String> command, int timeout) throws Exception {
-    Path log = Files.createTempFile("worldline-external-", ".log");
+  private String run(List<String> command, int timeout, Path build) throws Exception {
+    Path log = capture.log(build);
     ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
         .redirectErrorStream(true).redirectOutput(log.toFile());
     JvmThroughput.environment(builder.environment());
+    capture.bind(builder, build);
     // the smoke JVM and the official server the adapter starts from it
     GameSlots.Reservation slots = GameSlots.reserve(2, "protocol smoke");
     try {
@@ -212,7 +215,7 @@ public final class ExternalConformance {
       return output;
     } finally {
       slots.close();
-      Files.deleteIfExists(log);
+      if (!capture.enabled) Files.deleteIfExists(log);
     }
   }
 
