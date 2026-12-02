@@ -25,8 +25,10 @@ final class UnreachableBounds {
         for (int i = 0; i < insns.size(); i++) pcToIdx.put(insns.get(i).pc(), i);
         findNextIntRanges(m, insns, targets, pcToIdx, out);
         findNonNegLoopVsConstDouble(m, insns, targets, pcToIdx, out);
+        UnreachableFieldRangeProofs.findClampedIntGuards(m, insns, targets, pcToIdx, out);
         UnreachableLoopBounds.findAll(m, insns, targets, pcToIdx, out);
         UnreachableDoubleBounds.findLocalBounds(m, insns, targets, pcToIdx, out);
+        UnreachableBitmaskProofs.findAll(m, insns, targets, pcToIdx, out);
         return out;
     }
 
@@ -147,7 +149,7 @@ final class UnreachableBounds {
         return init;
     }
 
-    private static void mergeSet(Integer idx, boolean isTop, BitSet set, boolean[] seen,
+    static void mergeSet(Integer idx, boolean isTop, BitSet set, boolean[] seen,
             boolean[] top, BitSet[] states, Deque<Integer> q) {
         if (idx == null) return;
         if (!seen[idx]) {
@@ -220,7 +222,7 @@ final class UnreachableBounds {
         return null;
     }
 
-    private static boolean evalIntCmp(int op, int v, int c) {
+    static boolean evalIntCmp(int op, int v, int c) {
         return switch (op) {
             case 153, 159 -> v == c; case 154, 160 -> v != c; case 155, 161 -> v < c;
             case 156, 162 -> v >= c; case 157, 163 -> v > c; case 158, 164 -> v <= c;

@@ -26,41 +26,42 @@ final class UnreachableAnalyzer {
         Map<String, Integer> constFields = new HashMap<>();
         Map<String, String> fieldProofs = new HashMap<>();
         Set<String> deadTypes = new HashSet<>();
-        State state = runRta(classes, thirdParty, constFields, deadTypes, allGuards);
-        for (int iter = 0; iter < 5; iter++) {
+        UnreachableEscapeProofs.EscapeResult escape = UnreachableEscapeProofs.EscapeResult.EMPTY;
+        State state = runRta(classes, thirdParty, constFields, deadTypes, allGuards, escape);
+        for (int iter = 0; iter < 6; iter++) {
             Map<String, Integer> nextConst = new HashMap<>();
             Map<String, String> nextProofs = new HashMap<>();
             UnreachableProofs.findConstantFields(classes, state.reachable, state.cfgs,
                     nextConst, nextProofs);
+            UnreachableFieldRangeProofs.findCoinductiveZeroFields(classes, state.reachable,
+                    constFields, deadTypes, allGuards, nextConst, nextProofs);
             Set<String> nextDead = new HashSet<>();
             for (UnreachableClassFile.Cls c : classes.values()) {
                 if (!state.instantiated.contains(c.name())
                         && !UnreachableHierarchy.hasInstantiatedSubtype(
-                                c.name(), state.instantiated, classes)) {
-                    nextDead.add(c.name());
-                }
+                                c.name(), state.instantiated, classes)) nextDead.add(c.name());
             }
             Map<String, Map<Integer, UnreachableCfg.GuardReason>> nextGuards = new HashMap<>(factoryGuards);
             UnreachableMathProofs.mergeGuards(nextGuards,
                     UnreachableDoubleBounds.findConstDoubleArgGuards(classes, state.reachable, state.cfgs));
             UnreachableMathProofs.mergeGuards(nextGuards, UnreachableMathProofs.findAllInterproc(
-                    classes, state.reachable, state.instantiated, state.cfgs));
+                    classes, state.reachable, state.instantiated, state.ldcClasses,
+                    state.unboundedReflection, state.cfgs, nextConst, nextDead, allGuards));
+            UnreachableEscapeProofs.EscapeResult nextEsc = UnreachableEscapeProofs.analyze(
+                    classes, state.reachable, state.instantiated, state.ldcClasses,
+                    state.unboundedReflection);
             if (nextConst.equals(constFields) && nextDead.equals(deadTypes)
-                    && nextGuards.equals(allGuards)) break;
-            constFields = nextConst;
-            fieldProofs = nextProofs;
-            deadTypes = nextDead;
-            allGuards = nextGuards;
-            state = runRta(classes, thirdParty, constFields, deadTypes, allGuards);
+                    && nextGuards.equals(allGuards) && nextEsc.equals(escape)) break;
+            constFields = nextConst; fieldProofs = nextProofs; deadTypes = nextDead;
+            allGuards = nextGuards; escape = nextEsc;
+            state = runRta(classes, thirdParty, constFields, deadTypes, allGuards, escape);
         }
         return collectFindings(classes, thirdParty, state, constFields, fieldProofs,
                 deadTypes, allGuards);
     }
 
-    static boolean isThirdParty(String internalName) {
-        return internalName.startsWith("com/jcraft/")
-                || internalName.startsWith("paulscode/")
-                || internalName.startsWith("argo/");
+    static boolean isThirdParty(String n) {
+        return n.startsWith("com/jcraft/") || n.startsWith("paulscode/") || n.startsWith("argo/");
     }
 
     private static Result collectFindings(Map<String, UnreachableClassFile.Cls> classes,
@@ -74,13 +75,12 @@ final class UnreachableAnalyzer {
         for (UnreachableClassFile.Cls c : classes.values()) {
             if (thirdParty.contains(c.name())
                     || (c.access() & UnreachableClassFile.ACC_INTERFACE) != 0) continue;
-            if (isDeadClass(c, state, classes)) {
-                deadClasses.add(c.name());
-                String proof = factoryBlocked.getOrDefault(c.name(), "dead-class:rta-unreachable");
-                findings.put("class\t" + c.name(), new Finding("class", c.name(),
-                        UnreachableClassFile.countJaCoCoMethods(c),
-                        UnreachableClassFile.countClassBranches(c), proof));
-            }
+            if (!isDeadClass(c, state, classes)) continue;
+            deadClasses.add(c.name());
+            String proof = factoryBlocked.getOrDefault(c.name(), "dead-class:rta-unreachable");
+            findings.put("class\t" + c.name(), new Finding("class", c.name(),
+                    UnreachableClassFile.countJaCoCoMethods(c),
+                    UnreachableClassFile.countClassBranches(c), proof));
         }
         for (UnreachableClassFile.Cls c : classes.values()) {
             if (thirdParty.contains(c.name()) || deadClasses.contains(c.name())
@@ -91,12 +91,11 @@ final class UnreachableAnalyzer {
                         | UnreachableClassFile.ACC_SYNTHETIC)) != 0) continue;
                 if (isEnum && ("values".equals(m.name()) || "valueOf".equals(m.name()))) continue;
                 String mkey = c.name() + "#" + m.sig();
-                if (!state.reachable.contains(mkey)) {
-                    String proof = UnreachableHierarchy.isOverriddenAway(c, m, state.instantiated, classes)
-                            ? "dead-method:overridden-away" : "dead-method:rta-zero-callers";
-                    findings.put("method\t" + mkey, new Finding("method", mkey, 1,
-                            UnreachableClassFile.countMethodBranches(m), proof));
-                }
+                if (state.reachable.contains(mkey)) continue;
+                String proof = UnreachableHierarchy.isOverriddenAway(c, m, state.instantiated, classes)
+                        ? "dead-method:overridden-away" : "dead-method:rta-zero-callers";
+                findings.put("method\t" + mkey, new Finding("method", mkey, 1,
+                        UnreachableClassFile.countMethodBranches(m), proof));
             }
         }
         for (String mkey : new TreeSet<>(state.reachable)) {
@@ -119,10 +118,8 @@ final class UnreachableAnalyzer {
 
     private static boolean isDeadClass(UnreachableClassFile.Cls c, State state,
             Map<String, UnreachableClassFile.Cls> classes) {
-        if (state.instantiated.contains(c.name())
-                || UnreachableHierarchy.hasInstantiatedSubtype(c.name(), state.instantiated, classes)) {
-            return false;
-        }
+        if (state.instantiated.contains(c.name()) || UnreachableHierarchy.hasInstantiatedSubtype(
+                c.name(), state.instantiated, classes)) return false;
         for (UnreachableClassFile.Mth m : c.methods()) {
             if (state.reachable.contains(c.name() + "#" + m.sig())) return false;
         }
@@ -131,8 +128,9 @@ final class UnreachableAnalyzer {
 
     private static State runRta(Map<String, UnreachableClassFile.Cls> classes, Set<String> thirdParty,
             Map<String, Integer> constFields, Set<String> deadTypes,
-            Map<String, Map<Integer, UnreachableCfg.GuardReason>> factoryGuards) {
-        State s = new State();
+            Map<String, Map<Integer, UnreachableCfg.GuardReason>> factoryGuards,
+            UnreachableEscapeProofs.EscapeResult escape) {
+        State s = new State(escape);
         for (UnreachableClassFile.Cls c : classes.values()) {
             if (thirdParty.contains(c.name())) continue;
             for (UnreachableClassFile.Mth m : c.methods()) {
@@ -188,10 +186,11 @@ final class UnreachableAnalyzer {
                 inspectReflection(ins, insns, i, cfg, classes, s);
                 String vkey = ins.owner() + "#" + ins.name() + ins.desc();
                 if (s.virtualCalls.add(vkey)) {
+                    String sig = ins.name() + ins.desc();
                     for (String ic : List.copyOf(s.instantiated)) {
-                        if (UnreachableHierarchy.isSubtype(ic, ins.owner(), classes)) {
-                            String res = UnreachableHierarchy.resolveMethod(
-                                    ic, ins.name() + ins.desc(), classes);
+                        if (UnreachableHierarchy.isSubtype(ic, ins.owner(), classes)
+                                && s.escape.allowVirtual(ic, ins.owner(), sig)) {
+                            String res = UnreachableHierarchy.resolveMethod(ic, sig, classes);
                             if (res != null) s.addMethod(res);
                         }
                     }
@@ -233,6 +232,7 @@ final class UnreachableAnalyzer {
     }
 
     private static final class State {
+        final UnreachableEscapeProofs.EscapeResult escape;
         final Set<String> reachable = new HashSet<>(), instantiated = new HashSet<>();
         final Set<String> initialized = new HashSet<>(), virtualCalls = new HashSet<>();
         final Set<String> ldcClasses = new HashSet<>();
@@ -240,6 +240,8 @@ final class UnreachableAnalyzer {
         final Map<String, UnreachableCfg.CfgResult> cfgs = new HashMap<>();
         final Deque<String> worklist = new ArrayDeque<>();
         boolean unboundedReflection;
+
+        State(UnreachableEscapeProofs.EscapeResult escape) { this.escape = escape; }
 
         void addMethod(String mkey) { if (reachable.add(mkey)) worklist.add(mkey); }
 
@@ -258,8 +260,10 @@ final class UnreachableAnalyzer {
             if (!classes.containsKey(name)) return;
             for (String vc : virtualCalls) {
                 int hash = vc.indexOf('#');
-                if (UnreachableHierarchy.isSubtype(name, vc.substring(0, hash), classes)) {
-                    String res = UnreachableHierarchy.resolveMethod(name, vc.substring(hash + 1), classes);
+                String callOwner = vc.substring(0, hash), sig = vc.substring(hash + 1);
+                if (UnreachableHierarchy.isSubtype(name, callOwner, classes)
+                        && escape.allowVirtual(name, callOwner, sig)) {
+                    String res = UnreachableHierarchy.resolveMethod(name, sig, classes);
                     if (res != null) addMethod(res);
                 }
             }
@@ -270,6 +274,7 @@ final class UnreachableAnalyzer {
                 for (UnreachableClassFile.Mth m : cc.methods()) {
                     if ((m.access() & (UnreachableClassFile.ACC_ABSTRACT | UnreachableClassFile.ACC_STATIC)) == 0
                             && !"<init>".equals(m.name()) && !"<clinit>".equals(m.name())
+                            && escape.allowExternal(name, m.name(), m.desc())
                             && UnreachableHierarchy.isExternalOverride(cur, m.name(), m.desc(), classes)) {
                         String res = UnreachableHierarchy.resolveMethod(name, m.sig(), classes);
                         if (res != null) addMethod(res);
