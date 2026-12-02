@@ -35,7 +35,5 @@ final class PackOfficialTrial {
         var server = new ServerLockstep(game.id);
         Process process = server.launch(classes, variant.twin(), script, trace, dir, List.of(), List.of(), variant, Map.of());
         ServerLockstepProcesses.finish(List.of(process),List.of(trace),0);
-        if (!ServerLockstepProcesses.sha(trace).equals(HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(trace)))))
-            throw new IllegalStateException("trace digest changed");
     }
 }

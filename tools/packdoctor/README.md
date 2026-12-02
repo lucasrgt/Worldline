@@ -18,4 +18,4 @@ python3 tools/packdoctor/demo_probe.py /absolute/path/to/local/beta-world
 python3 -m unittest discover -s tools/packdoctor -p 'test_*.py'
 ```
 
-The probe gives the official server a saved world, places the registered probe block at height 103, and observes its block ID. The old and new configurations also vary packet type and ore height. The output records which changes reproduce the observed placement.
+The demo uses two first-party mods. The script places a marker from the dependent mod at height 102. That marker places the block registered by the base mod immediately above itself. The observer reads the resulting block ID at height 103. The old and new configurations also vary packet type and ore height. The output records which changes reproduce the observed placement.

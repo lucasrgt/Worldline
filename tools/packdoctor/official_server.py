@@ -110,7 +110,7 @@ def trial(base, field, path):
             if line.startswith("mod-config "):
                 rewritten.extend(
                     "mod " + name + " " + pack["mods"][name]["sha256"]
-                    for name in pack["order"]
+                    for name in sorted(pack["mods"])
                 )
                 line = "mod-config " + digest
             rewritten.append(line)
