@@ -133,7 +133,14 @@ final class WireServerHandle implements AutoCloseable {
     Thread reader = new Thread(this::pumpLog, "wire-server-log");
     reader.setDaemon(true);
     reader.start();
-    awaitMarker("Done (", 60);
+    try {
+      // Mapped sensitivity starts from instrumented classes and prepares the world before capture.
+      awaitMarker("Done (", mappedArm == null ? 60 : 300);
+    } catch (Exception failure) {
+      process.destroyForcibly();
+      process.waitFor(20, TimeUnit.SECONDS);
+      throw failure;
+    }
   }
 
   private void pumpLog() {
