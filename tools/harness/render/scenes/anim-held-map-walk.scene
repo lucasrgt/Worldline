@@ -1,0 +1,34 @@
+render-scene 2
+# A held map while the player walks: the camera player joins the world (as Minecraft.changeWorld
+# does), the forward key goes through EntityPlayerSP.handleKeyPress, and its own tick runs
+# InventoryPlayer.decrementAnimations -> ItemMap.onUpdate: map_0 is made from the spawn, columns are
+# explored tick by tick and the player cursors (camera and a remote player) move and turn.
+# MapStorage writes world/data/idcounts.dat; the probe records it.
+name anim-held-map-walk
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 52.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+sequence ticks=32 step=2 partials=0.0,0.5
+held 0
+hotbar 0 358 1 0
+other-player Mapper 20.0 64.0 30.0 90.0
+event 0 join-camera
+event 0 probe set mc Minecraft.inGameHasFocus true
+event 2 key-state 17 1
+event 12 probe mouse-delta 60 0
+event 18 probe mouse-delta 60 0
+event 24 key-state 17 0
+event 26 move-player 0 4.0 64.0 30.0 45.0 6
+event 31 probe files world/data

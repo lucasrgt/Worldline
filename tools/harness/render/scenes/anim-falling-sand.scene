@@ -1,0 +1,25 @@
+render-scene 2
+# Sand and gravel placed in the air (World.setBlockAndMetadataWithNotify): BlockSand schedules its
+# tick, turns into EntityFallingSand, RenderFallingSand draws it falling, and it lands as a block.
+# World.tick runs 1000 scheduled ticks per tick and the fresh world queues about 117000, so the
+# blocks are placed once that queue is empty and frames start there (from=120).
+name anim-falling-sand
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.0 -3.5 0.0 -4.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=150 step=2 from=120 partials=0.0,0.5
+fill -4 63 4 4 63 8 43 0
+event 120 set-block -1 70 6 12
+event 122 set-block 2 71 6 13

@@ -1,0 +1,41 @@
+render-scene 2
+# The achievement map dragged with the held mouse button: GuiAchievements.drawScreen reads the
+# cursor and Mouse.isButtonDown every frame, moves the map, and clamps it at the left, top, right
+# and bottom edges; updateScreen eases the view toward the clamped target.
+name anim-achievements-drag
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen achievements
+health 20
+air 300
+sequence ticks=24 step=1 partials=0.0,0.5
+event 0 probe mouse 120 60 1
+event 1 probe mouse 220 140 1
+event 2 probe mouse 300 180 1
+event 3 probe mouse 300 180 0
+event 4 probe mouse 120 60 1
+event 5 probe mouse 300 180 1
+event 6 probe mouse 300 180 0
+event 9 probe mouse 300 180 1
+event 10 probe mouse 200 120 1
+event 11 probe mouse 110 50 1
+event 12 probe mouse 110 50 0
+event 13 probe mouse 310 185 1
+event 14 probe mouse 110 50 1
+event 15 probe mouse 110 50 0
+event 16 probe mouse 310 185 1
+event 17 probe mouse 110 50 1
+event 18 probe mouse 110 50 0
+event 19 probe mouse 310 185 1
+event 20 probe mouse 110 50 1
+event 21 probe mouse 110 50 0
+event 23 probe widgets

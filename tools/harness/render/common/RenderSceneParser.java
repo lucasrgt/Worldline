@@ -124,12 +124,13 @@ public final class RenderSceneParser {
       switch (kv[0]) {
         case "ticks": ticks = Integer.parseInt(kv[1]); break;
         case "step": step = Integer.parseInt(kv[1]); break;
+        case "from": scene.seqFrom = Integer.parseInt(kv[1]); break;
         case "partials": partials = parsePartials(kv[1], file, lineNo); break;
         default: throw new IllegalArgumentException(
             file + ":" + lineNo + ": unknown sequence option: " + kv[0]);
       }
     }
-    if (ticks <= 0 || step <= 0 || partials.length == 0) {
+    if (ticks <= 0 || step <= 0 || partials.length == 0 || scene.seqFrom >= ticks) {
       throw new IllegalArgumentException(file + ":" + lineNo + ": invalid sequence parameters");
     }
     scene.seqTicks = ticks;
