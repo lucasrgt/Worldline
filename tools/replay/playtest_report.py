@@ -83,6 +83,20 @@ def junit(report):
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
+def write_report(directory, checks, images=None, coverage_rows=(), contracts=()):
+    directory.mkdir(parents=True, exist_ok=True)
+    report = {"schema": "worldline.playtest.report.v1", "summary": summary(checks), "checks": checks,
+              "coverage": list(coverage_rows), "contracts": list(contracts)}
+    files = {"report.json": (json.dumps(report, indent=2) + "\n").encode(),
+             "junit.xml": junit(report), "index.html": render(report, images or {}).encode()}
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        pending = Path(tmp)
+        for name, data in files.items():
+            (pending / name).write_bytes(data)
+        for name in files:
+            (pending / name).replace(directory / name)
+
+
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, required=True)
@@ -116,15 +130,8 @@ def main(argv=None):
             checks.extend(frame(values, scratch, images) for values in args.frame)
             if not checks:
                 raise ValueError("supply at least one verification, receipt, trace or frame")
-            report = {"schema": "worldline.playtest.report.v1", "summary": summary(checks), "checks": checks,
-                      "coverage": [coverage(*values) for values in args.coverage],
-                      "contracts": [contract(path) for path in args.contract]}
-            files = {"report.json": (json.dumps(report, indent=2) + "\n").encode(),
-                     "junit.xml": junit(report), "index.html": render(report, images).encode()}
-            for name, data in files.items():
-                (scratch / name).write_bytes(data)
-            for name in files:
-                (scratch / name).replace(args.out / name)
+            write_report(args.out, checks, images, [coverage(*values) for values in args.coverage],
+                         [contract(path) for path in args.contract])
         return 3 if any(row["status"] == "failed" for row in checks) else 0
     except (KeyError, OSError, ValueError, ET.ParseError) as error:
         cli.exit(2, f"playtest report: {error}\n")
