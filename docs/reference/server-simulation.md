@@ -1415,3 +1415,16 @@ runs each opt-in script on the official server, on its unmodified recompile, and
 with the light-order intervention. It authenticates the official trace's legacy projection against
 the original frozen case. An optional `--before ATLAS.json` validates the earlier controls, and
 `--extra-script PATH` includes a separately frozen case with an adjacent SHA-256 file.
+
+The queue-order mutation ran in every one of the 45 legacy cases. Their original observations
+matched the official server in all 45. With intermediate light enabled, ten cases exposed the
+inversion. The first difference occurred at tick 1 in `bigtree-ceiling`, `block-physics`,
+`m2-inputs`, `mushroom-spread` and `repeater-piston-race`. It occurred at tick 3 in
+`generated-17320110803`, `generated-17320110804`, `mp-minecart-collisions`,
+`mp-piston-moving-window` and `mp-pvp-wolves-handoff`. The other 35 cases matched even with the
+mutation active. Across the 45 cases, 20 of the 214 intermediate readings differed in block light.
+Every unmodified recompile reproduced the complete official observation. Removing the intermediate
+readings and restoring the legacy headers reproduced the original frozen hash for every case.
+
+The separate two-tick `light-pair` case places one glowstone block. It exposes a sky-light
+difference at 37 of its 342 intermediate readings. The first changes from 0 to 14 at (6, 64, -58).
