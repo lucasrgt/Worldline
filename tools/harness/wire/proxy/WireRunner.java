@@ -1,3 +1,4 @@
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -79,14 +80,17 @@ public final class WireRunner {
       Path recordOut) throws Exception {
     WireCodecSelfTest.run();
     WireCodec29SelfTest.run();
-    if ("selftest".equals(mode)) {
-      return;
-    }
+    if ("selftest".equals(mode)) return;
     WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-client.properties",
         clientJar);
     WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-server.properties",
         serverJar);
     Path fixtureWorld = WireServerHandle.ensureFixtureWorld(outDir, classesDir, serverJar, game, multi);
+    if (mode.startsWith("sensitivity-") && "b1.7.3".equals(game)) {
+      WireMappedArm.observe(mode, multi, serverSpec, clientSpec, root, serverJar,
+          arm -> execute("sensitivity-" + java.util.UUID.randomUUID(), multi, null, null, fixtureWorld, arm));
+      return;
+    }
     if ("freeze".equals(mode)) {
       if (serverSpec != null || clientSpec != null) {
         throw new IllegalArgumentException("freeze refuses external --server or --client");
@@ -165,12 +169,17 @@ public final class WireRunner {
 
   private SessionRun execute(String tag, boolean multi, String serverSpec, String clientSpec,
       Path fixtureWorld) throws Exception {
+    return execute(tag, multi, serverSpec, clientSpec, fixtureWorld, null);
+  }
+
+  private SessionRun execute(String tag, boolean multi, String serverSpec, String clientSpec,
+      Path fixtureWorld, WireMappedArm arm) throws Exception {
     if (multi) {
       if (clientSpec != null) {
         throw new IllegalArgumentException("--client is only supported in single-client mode");
       }
       return WireMultiRunner.execute(outDir, classesDir, clientJar, serverJar, game, protocol,
-          tag, serverSpec, fixtureWorld, freeRunning);
+          tag, serverSpec, fixtureWorld, freeRunning, arm);
     }
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
@@ -183,8 +192,8 @@ public final class WireRunner {
     boolean lockstep = serverSpec == null && clientSpec == null && !freeRunning;
     GameSlots.Reservation slots = GameSlots.reserve(2, "wire session " + tag); // server and client
     try (WireServerHandle server = serverSpec == null
-        ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld, game,
-            false, lockstep)
+        ? WireServerHandle.startGame(serverDir, classesDir, serverJar, fixtureWorld, game,
+            false, lockstep, arm)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, false);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 1);
         WireStepRelay relay = lockstep ? new WireStepRelay(server.stepPort()) : null) {

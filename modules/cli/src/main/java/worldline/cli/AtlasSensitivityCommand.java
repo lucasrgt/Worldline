@@ -14,6 +14,23 @@ final class AtlasSensitivityCommand {
     private static final String HEADER = "game\tdomain\tmutant\tcase\tstatus\tline\ttick\tobservation";
     private static final List<String> STATUS = Arrays.asList("detected", "survived", "not-exercised", "inconclusive");
 
+    static int gaps(Path directory, PrintStream output) throws IOException {
+        String header = "priority\tmutant\tdetected\tsurvived\tnot-exercised\tinconclusive\tnext_observation";
+        try (BufferedReader data = Files.newBufferedReader(directory.resolve("sensitivity-gaps.tsv"))) {
+            if (!header.equals(data.readLine())) throw new IOException("unknown sensitivity gap format");
+            output.println(header);
+            String row;
+            while ((row = data.readLine()) != null) {
+                String[] fields = row.split("\\t", -1);
+                if (fields.length != 7) throw new IOException("invalid sensitivity gap row");
+                for (int col = 2; col <= 5; col++)
+                    if (!fields[col].matches("[0-9]+")) throw new IOException("invalid sensitivity case count");
+                output.println(row);
+            }
+        }
+        return 0;
+    }
+
     private AtlasSensitivityCommand() {}
 
     static int show(Path directory, PrintStream output) throws IOException {

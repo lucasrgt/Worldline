@@ -18,7 +18,7 @@ final class WireMultiRunner {
 
   static WireRunner.SessionRun execute(Path outDir, Path classesDir, Path clientJar,
       Path serverJar, String game, int protocol, String tag, String serverSpec,
-      Path fixtureWorld, boolean freeRunning) throws Exception {
+      Path fixtureWorld, boolean freeRunning, WireMappedArm arm) throws Exception {
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
     Files.createDirectories(runDir);
@@ -29,8 +29,8 @@ final class WireMultiRunner {
     List<String> proxyErrors;
     GameSlots.Reservation slots = GameSlots.reserve(2, "wire two-client session " + tag); // server, host
     try (WireServerHandle server = serverSpec == null
-        ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld,
-            game, true, !freeRunning)
+        ? WireServerHandle.startGame(serverDir, classesDir, serverJar, fixtureWorld,
+            game, true, !freeRunning, arm)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, true);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 2);
         WireStepRelay relay = server.stepPort() > 0 ? new WireStepRelay(server.stepPort()) : null) {
