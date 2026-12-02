@@ -255,7 +255,7 @@ public final class WireRunner {
       }
       cmd = JvmThroughput.command(built);
     } else {
-      cmd = expandClientCommand(root, clientSpec, host, port, stateOut);
+      cmd = WireClientCommand.expand(root, clientSpec, host, port, stateOut);
     }
     ProcessBuilder pb = new ProcessBuilder(cmd).directory(runDir.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
@@ -272,22 +272,6 @@ public final class WireRunner {
       return 124;
     }
     return proc.exitValue();
-  }
-
-  private static List<String> expandClientCommand(Path root, String spec, String host, int port,
-      Path stateOut) {
-    List<String> out = new ArrayList<>();
-    for (String token : spec.trim().split("\\s+")) {
-      if (!token.isEmpty()) {
-        out.add(token.replace("{host}", host)
-            .replace("{port}", Integer.toString(port))
-            .replace("{state}", stateOut.toString()));
-      }
-    }
-    if (!out.isEmpty() && Files.isRegularFile(root.resolve(out.get(0)))) {
-      out.set(0, root.resolve(out.get(0)).toAbsolutePath().normalize().toString());
-    }
-    return out;
   }
 
   private void requireIdenticalPair(SessionRun r1, SessionRun r2) throws Exception {
