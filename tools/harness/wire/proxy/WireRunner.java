@@ -88,8 +88,6 @@ public final class WireRunner {
         serverJar);
     steppedFurnace = "furnace-stepped".equals(mode);
     if (steppedFurnace || "furnace-handoff".equals(mode)) {
-      if (steppedFurnace && serverSpec == null)
-        throw new IllegalArgumentException("furnace-stepped requires --server EXE");
       if (multi || clientSpec != null || !"b1.7.3".equals(game))
         throw new IllegalArgumentException("furnace handoff requires one official Beta client");
       WireFurnaceHandoff.run(outDir, classesDir, serverJar, serverSpec, steppedFurnace,

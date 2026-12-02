@@ -13,7 +13,13 @@ final class WireFurnaceHandoff {
       Client client) throws Exception {
     Path fixture = WireServerHandle.ensureFixtureWorld(out, classes, jar, "b1.7.3", false, true);
     Path run = Files.createTempDirectory(out, "furnace-handoff-");
-    if (stepped) WireFurnaceStepTest.run(run.resolve("lifecycle"), fixture, candidate);
+    if (stepped) {
+      WireFurnaceStepTest.run(run.resolve("official-lifecycle"), fixture, (dir, world) ->
+          WireServerHandle.startGame(dir, classes, jar, world, "b1.7.3", false, true, null));
+      if (candidate != null)
+        WireFurnaceStepTest.run(run.resolve("lifecycle"), fixture, (dir, world) ->
+            WireServerHandle.startExternal(dir, candidate, world, "b1.7.3", false, true));
+    }
     Save loaded = leg(run, "shared-load", "load", fixture, null, classes, jar, stepped, client);
     arm(run, "control", loaded, null, classes, jar, stepped, client);
     if (candidate == null) {
