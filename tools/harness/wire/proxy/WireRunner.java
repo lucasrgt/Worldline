@@ -165,7 +165,7 @@ public final class WireRunner {
       System.out.println("WIRE_VERIFY=DIFF game=" + game + " mode=" + (multi ? "multi" : "single")
           + " jdk=" + twin.major() + " trace_sha256=" + tSha + " frozen_trace=" + frozen.traceSha()
           + " state_sha256=" + sSha + " frozen_state=" + frozen.stateSha());
-      writeRecord(outDir.resolve("last-diff-" + game + (multi ? "-multi" : "")), r1);
+      WireEvidence.writeRecord(outDir.resolve("last-diff-" + game + (multi ? "-multi" : "")), r1);
       System.err.print(report.text);
       throw new IllegalStateException("official run diverged from frozen evidence");
     }
