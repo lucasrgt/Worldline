@@ -20,4 +20,4 @@ hazard.1=java/util/Random#<init>()V seeded
 hazard.1.reason=every game new Random() site gets a fixed seed by owner class (server dj, lq, e, lz, pa, ej, ak, kh; client fd, sn, nb) and Math.random() is seeded; the unseeded constructor reads the clock
 hazard.2=NetworkManager writer schedule (WireWriterModel)
 hazard.2.reason=the k (socket stream) and r (writeThread) fields of every NetworkManager are replaced before its first packet: the game's own sendPacket and Packet.writePacket send into a JDK BufferedOutputStream of the game's size, on the ticking thread, at the wakes and tick ends where the real NetworkWriterThread runs them; the real thread is parked at its first flush and the warm-up counter set to 49 for the one loop it ran; free-running sessions (record --free, compare) bound the schedule
-qualified.commit=c0879892d
+qualified.commit=62d2bd32d
