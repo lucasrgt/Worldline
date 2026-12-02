@@ -111,6 +111,13 @@ line player once noscan
 line fixture once noscan
   'wire'
   note comment ...
+# world connect only: enable nether (allow-nether=true) or monsters (spawn-monsters=true)
+line nether once noscan
+  value bool
+  note comment ...
+line monsters once noscan
+  value bool
+  note comment ...
 
 # ---- input ops (`@ TICK OP ARGS...`); tick 0 ops run after the world loads ------------------
 # Block coordinates are integers relative to the spawn point (absolute in connect mode); tp,
@@ -305,6 +312,22 @@ line @ settings
   tick uint
   'settings'
   note comment ...
+# b1.7.3 only: scaled GUI coordinates; button defaults to 0
+line @ gui-move
+  tick uint
+  'gui'
+  'move'
+  x integer
+  y integer
+  note comment ...
+line @ gui-button
+  tick uint
+  'gui'
+  action /down|up|click/
+  x integer
+  y integer
+  button integer ?
+  note comment ...
 
 # ---- 1.2.5 driver only ------------------------------------------------------------------------
 line @ hover
@@ -408,6 +431,49 @@ line @ server-time
   'server'
   'time'
   time integer
+  note comment ...
+line @ server-armor
+  tick uint
+  'server'
+  'armor'
+  player token
+  slot integer
+  id integer
+  count integer
+  damage integer
+  note comment ...
+line @ server-item
+  tick uint
+  'server'
+  'item'
+  x integer
+  y integer
+  z integer
+  id integer
+  count integer
+  damage integer
+  note comment ...
+line @ server-weather
+  tick uint
+  'server'
+  'weather'
+  kind weather
+  ticks integer ?
+  note comment ...
+line @ server-lightning
+  tick uint
+  'server'
+  'lightning'
+  x integer
+  y integer
+  z integer
+  note comment ...
+line @ server-kick
+  tick uint
+  'server'
+  'kick'
+  player token
+  reason text ...
   note comment ...
 # each character as the US-layout key press that types it
 line @ type
