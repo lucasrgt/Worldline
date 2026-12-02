@@ -333,7 +333,7 @@ verifies, since their clicks already ran there.
 
 ## Two-Way Crossplay Modes
 
-Both crossplay modes run the candidate free (no step port), so the diff drops the `t=` ticks of both
+The free-running crossplay modes run the candidate on its own clock, so the diff drops the `t=` ticks of both
 traces; `compare` reports the timing.
 
 - **`--server <exe>`**: launches an external server binary in a clean working directory populated
@@ -348,6 +348,20 @@ traces; `compare` reports the timing.
   `WORLDLINE_WIRE_USERNAME=WirePlayer`, `WORLDLINE_WIRE_GAME`, and `WORLDLINE_WIRE_STATE_OUT`
   (with `{host}`, `{port}`, `{state}` token expansion). Verified against an official Beta 1.7.3
   client wrapper (`status PASS`, 0 diffs across 905 lines).
+
+### Stepped Protocol 14 server
+
+```text
+java -Xmx1g tools/harness/wire/WireOracle.java verify --stepped-server /path/to/server
+java -Xmx1g tools/harness/wire/WireOracle.java verify --multi --stepped-server /path/to/server
+```
+
+The oracle starts the executable with `--step-port PORT`, the fixture world and the usual
+`server.properties`. The official client drives the same loopback control protocol as the
+official stepped server. Every normalized byte, packet tick and client-state byte must match
+the frozen evidence, and the proxy must finish without errors. The runner keeps the captured
+trace, state and first differences under `.worldline/wire/stepped-single-record/` or
+`.worldline/wire/stepped-multi-record/` in the game's wire output directory.
 
 ## Honest Open Problems & Scope Limits
 

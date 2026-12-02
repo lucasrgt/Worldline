@@ -20,6 +20,7 @@ import java.util.stream.Stream;
  * java tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --server &lt;exe&gt;
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --client &lt;cmd&gt;
+ * java tools/harness/wire/WireOracle.java verify [--multi] --stepped-server &lt;exe&gt;
  * java tools/harness/wire/WireOracle.java selftest
  * </pre>
  */
@@ -38,12 +39,13 @@ public final class WireOracle {
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
             "usage: java tools/harness/wire/WireOracle.java "
-                + "<verify|freeze|record|selftest|compare> [--game b1.7.3|1.2.5] [--multi] [--free]"
-                + " [--server <exe>] [--client <cmd>] [--out DIR]");
+                + "<verify|freeze|record|login-marker|selftest|compare> [--game b1.7.3|1.2.5] [--multi] [--free]"
+                + " [--server <exe>|--stepped-server <exe>] [--client <cmd>] [--out DIR]");
       }
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));
       boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
-      if (fast && (!"verify".equals(rest.get(0)) || rest.contains("--server") || rest.contains("--client"))) {
+      if (fast && (!"verify".equals(rest.get(0)) || rest.contains("--server")
+          || rest.contains("--stepped-server") || rest.contains("--client"))) {
         throw new IllegalArgumentException(String.join(" ", rest)
             + " refuses WORLDLINE_VERIFY=fast (official verify only)");
       }

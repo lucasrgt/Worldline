@@ -18,7 +18,7 @@ final class WireMultiRunner {
 
   static WireRunner.SessionRun execute(Path outDir, Path classesDir, Path clientJar,
       Path serverJar, String game, int protocol, String tag, String serverSpec,
-      Path fixtureWorld, boolean freeRunning, TwinJava twin) throws Exception {
+      Path fixtureWorld, boolean freeRunning, boolean steppedServer, TwinJava twin) throws Exception {
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
     Files.createDirectories(runDir);
@@ -31,7 +31,7 @@ final class WireMultiRunner {
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld,
             game, true, !freeRunning, twin)
-        : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, true);
+        : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, true, steppedServer);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 2);
         WireStepRelay relay = server.stepPort() > 0 ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
