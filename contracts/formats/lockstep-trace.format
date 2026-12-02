@@ -8,6 +8,7 @@ kind lines
 header lockstep-trace {version}
 doc docs/reference/server-simulation.md#trace-format-lockstep-trace-1
 evidence tools/harness/lockstep/evidence/*.trace
+evidence evidence/b1.7.3/vanilla/lighting/*.trace
 
 writer tools/harness/lockstep/common/LockstepTrace.java (?<![a-zA-Z.])line\("([a-z][a-z0-9+-]*)\x20"
 writer tools/harness/lockstep/common/LockstepLightSteps.java snapshot\.add\("([a-z][a-z0-9+-]*)\x20"
