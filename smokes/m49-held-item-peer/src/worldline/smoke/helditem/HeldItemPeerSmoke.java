@@ -40,6 +40,7 @@ public final class HeldItemPeerSmoke {
     RemoteInventoryView inventory;
     RemoteHeldItem held;
     ServerPlayerState player;
+    List<String> connected;
     try {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, actorName, 4.5D, 60D, 4.5D, new int[] {0, 1},
@@ -55,7 +56,8 @@ public final class HeldItemPeerSmoke {
               + ",slot36=" + slot(inventory, 36) + ",slot37=" + slot(inventory, 37));
       observer.connect();
       observer.synchronizePose();
-      requirePlayers(server.players(), actorName, observerName);
+      connected = server.players();
+      requirePlayers(connected, actorName, observerName);
       actor.selectHeldSlot(1);
       RemoteHeldItem expected = new RemoteHeldItem(actorName, 3, 0);
       held = observer.awaitPeerHeldItem(expected);
@@ -77,6 +79,11 @@ public final class HeldItemPeerSmoke {
         + ";slot37=" + inventory.slot(37).item());
     System.out.println("WORLDLINE_M49_PEER=" + held);
     System.out.println("WORLDLINE_M49_PERSISTED=items=" + player.inventoryItems());
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null) {
+      System.out.println("WORLDLINE_M49_OBSERVED=clients=" + connected.size()
+          + ",inventory=stone+dirt,selection=hotbar1,wire=packet16,peer=packet20+5,held=dirt:" + held.damage()
+          + ",persisted=" + player.inventoryItems());
+    }
     System.out.println("WORLDLINE_M49_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M49_SIGNATURE=" + sha256(TRACE));
   }

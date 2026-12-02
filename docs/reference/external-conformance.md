@@ -48,3 +48,43 @@ conformance failure, not an adapter problem.
   signal and signature for that scenario; it says nothing about scenarios no smoke covers.
 - The compiled product modules are taken from `.worldline/build/classes` (produced by the
   canonical gate).
+
+## Score a candidate against the frozen protocol suites
+
+From a Worldline checkout with its local game inputs and JDK, run this command:
+
+```text
+python3 tools/harness/protocol_candidate.py /absolute/path/to/lazuli-server
+```
+
+The runner authenticates the evidence, builds the product modules, copies the executable into a
+unique replay directory and records its SHA-256 in `run.json`. Every selected Beta declarative
+smoke replays against this copy. Each launch records the candidate PID and the working directory.
+The adapter retains its own per-case log. The score independently compares both emitted strings
+with the frozen signal and signature in `suite.tsv`. Only a match with an actual candidate launch
+is a `PASS`. A matching internal smoke without a launch is an `INTERNAL_CONTROL`.
+`FAIL` records a failed smoke that launched the candidate, `TIMEOUT` records its time budget
+expiring, and `UNOBSERVED` means the smoke failed before a candidate launch.
+An inconsistent adapter pass is an `ERROR`. Candidate plans under
+`tools/harness/protocol-adapters/` connect the specialized Beta furnace fuel and recipe runners
+and the Nether exit-creation runner to their original smoke classes. They use each legacy cycle’s
+server arguments, signal and signature. The plans for M318, M323 and M347 reuse the validated composite crafting
+descriptors. Each emits its frozen signal directly alongside the signature. M24, M25 and M48
+also report the observed saved rotation, displacement or inventory item in the candidate process
+log after their original connection, save and state assertions pass. M49 through M54 observe the
+two-player item and block interactions, including the held item, dropped stack, persistence and
+chest window dimensions. M55 follows two accepted personal inventory actions. M59 moves a
+stone stack into a chest, restarts the server, and observes that stack on reopening. M20 runs two fresh servers through startup, the stop command and a clean
+save. M121 observes nine generated chunks after a clean restart and reads the region census,
+surface and seam hashes from the client. Both cases require two witnessed candidate launches.
+Runners without a candidate plan and official-only Protocol 29 rows are listed as `UNSUPPORTED`. A registered case can also run by ID through `--external-conformance`.
+
+The program prints its unique output directory under `.worldline/external-conformance/`. It
+updates `protocol.tsv` after each case, retains `gate.log`, and returns 0 only when every selected
+case has a witnessed match. For a ratchet, use repeatable `--case ID` arguments or
+`--selection FILE` (one frozen ID per line), and `--output PATH` to copy the final TSV.
+The score preserves the frozen and observed signals and signatures, launch count, runner, status,
+and failure detail. The timing columns give the slot reservation wait in milliseconds, actual
+child execution in milliseconds and its timeout in seconds. The timeout clock starts after the
+slots are granted and the child starts. Case IDs are unique across the two frozen suites. The adapter's job and
+timeout controls apply. Use `--keep-worlds` to retain its per-case worlds as well.
