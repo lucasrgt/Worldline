@@ -61,7 +61,7 @@ with JaCoCo coverage).
 | `evidence/1.2.5/vanilla/server-simulation/` | Frozen Minecraft 1.2.5 scripts, SHA-256 files, mapped-twin JaCoCo `coverage.tsv` and schema-2 `PIN` |
 | `tools/harness/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
 | `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
-| `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Version-3 registry snapshot and namespaced ids, `te` lines, canonical NBT hashes, `k` lines |
+| `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
 | `tools/harness/lockstep/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
 | `tools/harness/lockstep/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned intermediary mappings (Babric or Ornithe Calamus gen2) |
 | `tools/harness/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent when needed, starts `KnotServer` |
@@ -161,7 +161,8 @@ Observation lines, in this order:
   (cx, cz) order, so terrain can be compared chunk by chunk even when the loaded sets differ;
 - `e <id> <name> <posX> <posY> <posZ> <motionX> <motionY> <motionZ> <yaw> <pitch> <onGround>
   <isDead> <fallDistance> <fire> <extra> rng=<Entity.rand>`, one per entity in
-  `World.loadedEntityList` order. `name` is the `EntityList` id (`Player` for the anchor). `extra`
+  `World.loadedEntityList` order. `name` is the `EntityList` id (`Player` for a player, `?` for
+  an entity `EntityList` has no name for). `extra`
   is `item=<id>:<count>:<damage>,age=<n>,pickup=<n>` for items, `block=<id>,fall=<n>` for falling
   blocks, `fuse=<n>` for primed TNT, `hp=<n>` for living entities, otherwise `-`.
 
@@ -258,7 +259,9 @@ is raining or thundering. Each world reads its own copy, so the nether (and the 
 the level.dat spawn. The committed scripts carry the spawn a new world of their seeds picks; the
 `world-`, `suite-` and `modgen-` generators add it the same way, from one official run of the
 script without its level.dat keys, inputs or ticks. World inputs accept a trailing `dim=-1` (x/z relative to
-the nether spawn); `use`, `ignite`, `break` are overworld only.
+the nether spawn) or `dim=0` (the overworld, the same as no suffix); `use`, `ignite`, `break` are
+overworld only and accept just `dim=0`. The `i` echo of a world input in another dimension ends
+with ` dim=<dim>` before its result flag; an overworld echo has no suffix.
 
 Client inputs are `@ TICK OP P ...` with `P` the client index (the anchor is 0 when present).
 Block offsets `dx dy dz` are relative to the client's feet cell.
@@ -273,7 +276,7 @@ Block offsets `dx dy dz` are relative to the client's feet cell.
 | `dig-start P dx dy dz face` / `dig-finish ...` / `dig-status P s dx dy dz face` | `Packet14` status 0 (then client break time) / 2 / any |
 | `drop P` | `Packet14` status 4 |
 | `place P dx dy dz face` / `use-air P` | `Packet15` with the held stack / direction 255 |
-| `attack P type` / `interact P type` | `Packet7` on the nearest entity of that `EntityList` name, `Player` or `any` |
+| `attack P type` / `interact P type` | `Packet7` on the nearest entity of that `EntityList` name, `Player`, `?` (an entity `EntityList` has no name for) or `any` |
 | `click P slot button shift [bad]` | `Packet102` on the open window (`bad` sends a wrong prediction) |
 | `close P`, `respawn P`, `swing P`, `sneak P 0\|1`, `wake P` | `Packet101`, `Packet9`, `Packet18`, `Packet19` 1/2, `Packet19` 3 |
 | `chat P text...` | `Packet3Chat` (slash commands included) |
@@ -301,7 +304,10 @@ p <index> <name> <handshake|login|play|closed> cdim=<client dim> cwin=<client wi
 `armorInventory` 0..3; `win` hashes every slot of the open container the same way; `pk` counts the
 server-to-client packets whose last byte reached the client's socket in this tick (on the writer
 schedule) and hashes their exact wire bytes. Player op echoes are
-`i <op> <P> <resolved args> <1|0>` (0 when the client is not playing).
+`i <op> <P> <resolved args> <1|0>` (0 when the client is not playing). `attack` and `interact`
+echo the type and the chosen entity id (`-1` and result 0 when none is near); `click` and the
+1.2.5 `enchant` echo the client's open window as `w<windowId>` before their slot
+(`i click P w<windowId> slot button shift [bad] 1`).
 
 ## Version 3: loaders and mods
 
@@ -355,7 +361,8 @@ As version 2, plus:
   (0xE6), `stationapi:<type>` for StationAPI's managed packets (0xFE, whose payload starts with
   the int raw id of the packet type in StationAPI's `PacketTypeRegistry`), with
   `/<identifier>` for a `MessagePacket` (whose body starts with its identifier as a Beta string),
-  and `-` otherwise. The packet still counts in the `pk`
+  `custom:<channel>` for a Protocol 29 `Packet250CustomPayload` (0xFA; spaces in the channel
+  become `_`, and `custom:?` means its channel string could not be read), and `-` otherwise. The packet still counts in the `pk`
   summary;
 
 - block ids above 255 (StationAPI's extended ids): `b` lines give the full id, and such a chunk
@@ -1117,11 +1124,20 @@ execute unchanged and produce byte-identical traces and hashes.
 
 Version 4 extends version 2 with:
 
+- `seeds2` gains `end-rand=.. end-dist=..`, and `config2` is
+  `config2 nether=.. end=.. pvp=.. level-type=.. structures=.. gamemode=.. difficulty=.. time=..
+  rain=.. thunder=..`.
+- A version-4 script that names a loader (`loader`, `mod`, `mod-config`, `mod-seed` lines, as in
+  version 3) is modded: its trace has the version-3 loader lines, `r` registry snapshot, namespaced
+  ids in inputs, `nbt=` entity extras and `k` lines. `te`/`te-` lines appear in every version-4
+  trace, modded or not.
+
 - Required header keys `end-rand-seed`, `end-dist-seed`, and optional keys `end 0|1` (default 0),
   `structures 0|1` (default 1), `level-type default|flat|default_1_1` (default `default`),
   `gamemode 0|1` (default 0), `difficulty 0..3` (default 1). `end 1` adds the End's `w 1` lines;
   the End ticks with `nether 1`, since allow-nether gates both worlds in `doTick`.
-- World inputs accept `dim=1` (End) in addition to `dim=-1` (Nether) and default Overworld (`0`).
+- World inputs accept `dim=1` (End) in addition to `dim=-1` (Nether) and `dim=0` or no suffix
+  (Overworld); the echo carries ` dim=1` or ` dim=-1` as in version 2.
 - Additional client ops over Protocol 29: `enchant P slot` (`Packet108EnchantItem`),
   `stop-use P` (`Packet14BlockDig` status 5 for charged bow release), `sprint P 0|1`
   (`Packet19EntityAction` 4/5), `creative-slot P slot id count damage` (`Packet107CreativeSetSlot`),

@@ -247,13 +247,14 @@ logged into the same server simultaneously:
 ## Normalization (`wire-trace 2`)
 
 Each stream is in the order its writer put the packets on the wire, and each line carries `t=`, the
-server tick that first sees it. The lockstep schedule is deterministic, so no rule reorders packets
+server tick that first sees it. The writer leaves `t=` out at tick 0 (a packet sent before the first
+tick), so such a line goes straight from its fields to `raw_sha256=`. The lockstep schedule is deterministic, so no rule reorders packets
 or drops a packet type for timing. `KeepAlive` (1.2.5, 21-tick cadence, seeded id) and `UpdateTime`
 (exact world time) are kept.
 
 | Rule | Scope | Transformation |
 | --- | --- | --- |
-| **N1** | All | Each direction as its own stream (`C2S`, then `S2C`; per client `C1`, `C2` in `--multi`), in wire order, every line with `t=`. |
+| **N1** | All | Each direction as its own stream (`C2S`, then `S2C`; per client `C1`, `C2` in `--multi`), in wire order, every line with `t=` except at tick 0. |
 | **N2** | All | Process-local entity ids remapped (`@E(n)` -> `E1, E2, ...` by first appearance in `S2C`; one table for `C1` and `C2`). |
 | **N5** | All | Consecutive identical `C2S 0x0A Flying(onGround=...)` collapsed. |
 | **N6** | Single (`0x1E`–`0x23`); Multi (non-player only) | Non-player tracker motion dropped; `0x15 PickupSpawn` sub-block `pos`/`vel`, `0x18 MobSpawn` `rot` and `0x1C EntityVelocity` (deduplicated per entity and dimension) normalized. In `--multi`, consecutive peer-player movement is coalesced into the cumulative `d=(dx,dy,dz)` and last `rot`, at the tick of its last packet, with the held `0x23` head rotation after it; these lines keep their ticks but not their wire position. |

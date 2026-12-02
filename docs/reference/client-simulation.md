@@ -417,7 +417,7 @@ Each tick (and `setup`) adds six client-feel observation groups after `fx`:
 - **TextureFX state hashes:**
   - `tfx NAME <sha256>` (64-hex SHA-256 of `TextureFX.imageData`) for each registered `TextureFX`
     instance (`lava`, `water`, `portal`, `compass`, `clock`, `water-flow`, `lava-flow`, `fire-0`,
-    `fire-1`).
+    `fire-1`; `other-<iconIndex>` for a `TextureFX` class outside that list).
 
 ### Entity animation state (`client-trace 3`)
 
@@ -486,7 +486,8 @@ doubles are raw IEEE-754 bits in lowercase hex; `TICK` is `0` for setup.
   `snowshovel`, `splash`). A `spawnParticle` request that created nothing (more than 16 blocks from
   the camera, or an unknown name) is written with `TYPE` `-` and the requested position and motion.
 - **Note blocks:** `n TICK x y z INSTRUMENT PITCH` for every `BlockNote.playBlock` (absolute block
-  coordinates; `INSTRUMENT` is `harp`, `bd`, `snare`, `hat` or `bassattack`; `PITCH` is 0..24).
+  coordinates; `INSTRUMENT` is `harp`, `bd`, `snare`, `hat` or `bassattack`, or `?` when the last
+  world sound before the particle was not a `note.` sound; `PITCH` is 0..24).
   Both values come from the two calls vanilla makes there: the `note.INSTRUMENT` sound and the
   `note` particle whose motionX is `PITCH / 24`.
 
@@ -577,7 +578,8 @@ lines. Existing `client-trace 1` to `4` scripts and their frozen hashes are unch
   the vanilla method that triggered it, from the call stack: `pickup`
   (`EntityItem.onCollideWithPlayer`), `craft` (`SlotCrafting.onPickupFromSlot`), `smelt`
   (`SlotFurnace.onPickupFromSlot`), `kill` (`EntityPlayer.onKillEntity`), `pig` (`EntityPig.fall`)
-  or `rail` (`EntityPlayer.addMountedMovementStat`). `ID` is the child of `PARENT` triggered from
+  or `rail` (`EntityPlayer.addMountedMovementStat`), and `?` for a caller outside that list. `ID`
+  is the child of `PARENT` triggered from
   that site; for `craft` and `smelt` the one whose item has the `stat.craftItem` stat of the
   crafted item `ItemStack.onCrafting` has just counted; `?` if no single child fits. A trigger
   that keeps firing (`onARail` on every tick of a ride past 1000 blocks) writes a line each time.
@@ -1071,8 +1073,9 @@ its one-letter tag.
   `playSound` (`sound`), `playSoundFX` (`fx`) and `playStreaming` (`stream`) that reaches the pool:
   the file the pool's generator picks (read from a copy of `SoundPool.rand` before the vanilla
   call), the number of variants, whether vanilla then plays it (volume above 0), and the first 16
-  hex of the SHA-256 of its PCM as the vanilla `CodecJOrbis` decodes it. `none` when the pool has
-  no file of that name;
+  hex of the SHA-256 of its PCM as the vanilla `CodecJOrbis` decodes it, then `:` and the PCM byte
+  count. `pcm=-` when the file is not an `.ogg` (no PCM is decoded), and `pcm=unreadable` when
+  `CodecJOrbis.initialize` refuses it. `none` when the pool has no file of that name;
 - `wm TICK FILE of=<tracks> next=<ticksBeforeMusic> pcm=..`: the track `playRandomMusicIfReady`
   chose and the new countdown;
 - `wp TICK music=<0|1> stream=<0|1>`: `SoundSystem.playing("BgMusic")` and `("streaming")` when
@@ -1292,7 +1295,9 @@ The `client-trace` format is unchanged, plus:
 - `net < 0xID SIZE` for every packet `processReadPackets` takes from the read queue, and
   `net > 0xID SIZE` for every packet the writer takes from the send queues, in that order
   (`SIZE` is `Packet.getPacketSize`). A script with `# clientstep: publish-net` also publishes
-  these lines as `NAME.net` (`TICK DIR ID SIZE`), checked on every verify.
+  these lines as `NAME.net`, checked on every verify. That file is the `client-net 1` format: the
+  first line is `client-net 1`, then one `TICK DIR ID SIZE` line per `net` line, `TICK` being the
+  client tick it was written in (0 before tick 1).
 
 The generated terrain under the scripts' stone platform is a new world: its lava and gravel settle
 for the whole session, and those `Packet53`/`Packet52` changes reach the client as `b` lines.
@@ -1405,6 +1410,26 @@ standalone menus, and achievement/stats sync (`calling_mods = 0`) are excluded.
 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 verify
 CLIENTSTEP_COVERAGE=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 verify
 ```
+
+### 1.2.5 trace
+
+The 1.2.5 driver writes `client-trace` 1 to 3 (the script's `trace` key) with the line set of
+those levels, changed as follows:
+
+- `config` starts with `game=1.2.5`;
+- the `setup` and `t` summaries gain `tiles=<loadedTileEntityList size>` after `entities=`;
+- `p` gains `sprint=<0|1>` after `sneak=`, and after `dead=` `food=<level>:<saturation bits>:<exhaustion
+  bits>:<timer>`, `xp=<level>:<total>:<bar bits>`, `cap=<disableDamage><flying><allowFlying><creative>`
+  (four `0|1` digits) and, with active potions, `fx=<id:amplifier:duration,...>`;
+- `te <x> <y> <z> <name> <nbt hash>` for each tile entity that is new or changed, and
+  `te- <x> <y> <z>` for each that is gone;
+- `e` lines of experience orbs end with `xp=.. age=..`, of thrown potions with `potion=<damage>`, and
+  of minecarts with `type=.. fuel=..`;
+- from level 2, with `render frames`, `rf ents=<n> tiles=<n>` counts what the frame rendered, and `cam` has no
+  `hurt=` field; from level 3, the `a` animation lines carry `head=`;
+- `d` digests add `biomes=<sha256>` of the chunks' biome arrays.
+
+`contracts/formats/client-trace.format` lists these lines as the blocks labelled `125`.
 
 ### 1.2.5 determinism neutralizations
 

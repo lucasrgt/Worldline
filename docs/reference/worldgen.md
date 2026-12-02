@@ -628,7 +628,27 @@ region <minCx> <maxCx> <minCz> <maxCz> load <loadMinCx> <loadMaxCx> <loadMinCz> 
 aux_seeds rand=1 dist=2 math=3 entity=4 container=5
 jdk 21
 jar_sha256 19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
-<cx> <cz> sections=<16-bit-hex-mask> blocks=<sha256> add=<sha256|none> meta=<sha256> skylight=<sha256> blocklight=<sha256> height=<sha256> biomes=<sha256> populated=<0|1>
+<cx> <cz> sections=<16-bit-hex-mask> blocks=<sha256> [add=<sha256>] meta=<sha256> skylight=<sha256> blocklight=<sha256> height=<sha256> biomes=<sha256> populated=<0|1>
+...
+end <chunk_count>
+```
+
+The real-start header puts `mode real-start` after `game` and replaces `region` with `spawn` and
+`preload`, as in version 1:
+
+```text
+terrain-trace 2
+game 1.2.5
+mode real-start
+world_type <DEFAULT|FLAT>
+seed <signed-64-bit-decimal>
+dimension <0|-1|1>
+spawn <sx> <sy> <sz>
+preload 196 region <minCx> <maxCx> <minCz> <maxCz> walk <walkCount>
+aux_seeds rand=1 dist=2 math=3 entity=4 container=5
+jdk 21
+jar_sha256 19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1
+<cx> <cz> sections=... populated=<0|1>
 ...
 end <chunk_count>
 ```
@@ -637,7 +657,7 @@ end <chunk_count>
 | --- | --- |
 | `sections` | 4-digit hex bitmask of non-null `ExtendedBlockStorage` sections (`Y = 0..15`) |
 | `blocks` | 65,536 bytes: 16 sections x 4,096 bytes (`getBlockLSBArray()`, zero-filled for null sections) |
-| `add` | Optional 32,768 bytes (`getBlockMSBArray()` across 16 sections), or `none` when all sections have null MSB |
+| `add` | Optional 32,768 bytes (`getBlockMSBArray()` across 16 sections); the field is left out when every section's MSB array is null (no `add=none` is written) |
 | `meta` | 32,768 bytes: 16 sections x 2,048 bytes (`getMetadataArray().data`, zero-filled for null sections) |
 | `skylight` | 32,768 bytes: 16 sections x 2,048 bytes (`getSkylightArray().data`, zero-filled for null sections) |
 | `blocklight` | 32,768 bytes: 16 sections x 2,048 bytes (`getBlocklightArray().data`, zero-filled for null sections) |

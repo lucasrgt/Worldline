@@ -8,7 +8,7 @@ import java.util.Properties;
 import java.util.stream.Stream;
 
 /**
- * Reads and writes frozen {@code wire-trace 1} evidence and client-state checkpoints under
+ * Reads and writes frozen {@code wire-trace 2} evidence and client-state checkpoints under
  * {@code tools/harness/wire/evidence/}. Never stores raw chunk payloads.
  */
 final class WireEvidence {
