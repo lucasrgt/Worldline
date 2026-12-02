@@ -45,6 +45,7 @@ public final class ItemCollectionSmoke {
     RemoteInventoryView restored;
     RemoteHeldItem peer;
     ServerPlayerState player;
+    List<String> connected;
     try {
       server.boot();
       B173PlayerSeed.writeHolding(workspace, actorName, 4.5D, 60D, 4.5D, 1, 1, 0);
@@ -58,7 +59,8 @@ public final class ItemCollectionSmoke {
           "held seed drifted");
       observer.connect();
       observer.synchronizePose();
-      requirePlayers(server.players(), actorName, observerName);
+      connected = server.players();
+      requirePlayers(connected, actorName, observerName);
       observer.awaitPeerHeldItem(new RemoteHeldItem(actorName, 1, 0));
       actor.look(0F, 90F);
       actor.dropHeldItem();
@@ -96,6 +98,11 @@ public final class ItemCollectionSmoke {
     System.out.println("WORLDLINE_M52_COLLECTION=" + collection);
     System.out.println("WORLDLINE_M52_RESTORED=" + restored.slot(36).item() + ";peer=" + peer);
     System.out.println("WORLDLINE_M52_PERSISTED=items=" + player.inventoryItems());
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null) {
+      System.out.println("WORLDLINE_M52_OBSERVED=clients=" + connected.size()
+          + ",spawn=packet21,collect=packet22,collector=named-packet20,destroy=packet29,local=stone,peer=stone"
+          + ",persisted=" + player.inventoryItems());
+    }
     System.out.println("WORLDLINE_M52_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M52_SIGNATURE=" + sha256(TRACE));
   }

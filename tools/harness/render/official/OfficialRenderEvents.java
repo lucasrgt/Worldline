@@ -8,7 +8,8 @@ final class OfficialRenderEvents {
   private OfficialRenderEvents() {
   }
 
-  static void apply(Minecraft mc, fd world, List<sn> tracked, RenderScene.EventOp event) {
+  static void apply(Minecraft mc, fd world, List<sn> tracked, RenderScene.EventOp event)
+      throws Exception {
     String[] a = event.args();
     switch (event.action()) {
       case "walk": {
@@ -84,7 +85,10 @@ final class OfficialRenderEvents {
         break;
       }
       default:
-        throw new IllegalArgumentException("unknown event action: " + event.action());
+        if (!RenderSceneEvents.apply(mc, world, tracked, event)) {
+          throw new IllegalArgumentException("unknown event action: " + event.action());
+        }
+        break;
     }
   }
 

@@ -106,6 +106,13 @@ public final class WireCodec29SelfTest {
       w.writeInt(11); w.writeByte(60); w.writeInt(0); w.writeInt(2240); w.writeInt(0);
       w.writeInt(7); w.writeShort(10); w.writeShort(20); w.writeShort(30);
     });
+    WirePacket potion = check(seen, WireDecoder.S2C, 0x17, w -> {
+      w.writeInt(15); w.writeByte(73); w.writeInt(0); w.writeInt(2240); w.writeInt(0);
+      w.writeInt(16386); w.writeShort(1); w.writeShort(2); w.writeShort(3);
+    });
+    if (!potion.rawFields().contains("thrower=16386 vel=(1,2,3)")) {
+      throw new IllegalStateException("potion thrower should stay numeric damage: " + potion);
+    }
     check(seen, WireDecoder.S2C, 0x18, w -> {
       w.writeInt(12); w.writeByte(120); w.writeInt(0); w.writeInt(2240); w.writeInt(96);
       w.writeByte(0); w.writeByte(0); w.writeByte(16);

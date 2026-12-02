@@ -17,8 +17,9 @@ final class WireMultiRunner {
   }
 
   static WireRunner.SessionRun execute(Path outDir, Path classesDir, Path clientJar,
-      Path serverJar, String game, int protocol, String tag, String serverSpec,
-      Path fixtureWorld, boolean freeRunning, TwinJava twin) throws Exception {
+      Path serverJar, String game, int protocol, String tag, String session, String serverSpec,
+      Path fixtureWorld, boolean freeRunning, boolean steppedServer, TwinJava twin,
+      WireMappedArm arm) throws Exception {
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
     Files.createDirectories(runDir);
@@ -30,17 +31,18 @@ final class WireMultiRunner {
     GameSlots.Reservation slots = GameSlots.reserve(2, "wire two-client session " + tag); // server, host
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld,
-            game, true, !freeRunning, twin)
-        : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, true);
+            game, session, !freeRunning, 60, twin, arm)
+        : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, true, steppedServer);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 2);
         WireStepRelay relay = server.stepPort() > 0 ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
-      int exit = runDualClientHost(classesDir, clientJar, game, "127.0.0.1",
+      int exit = runDualClientHost(classesDir, clientJar, game, session, "127.0.0.1",
           recorder.listenPort(), relay == null ? 0 : relay.port(), stateC1, stateC2, runDir, twin);
       recorder.awaitFinished(exit == 0 ? 15 : 2);
       captured = relay != null ? WireStepRelay.tag(recorder.packets(), relay)
           : recorder.packetsWithArrivalTicks();
       proxyErrors = new ArrayList<>(recorder.errors());
+      WireMappedArm.capture(arm, captured, proxyErrors);
       if (exit != 0) {
         String err = "multi-client host exited with status " + exit;
         proxyErrors.add(err);
@@ -57,12 +59,13 @@ final class WireMultiRunner {
     return new WireRunner.SessionRun(captured, norm, combinedState, proxyErrors);
   }
 
-  private static int runDualClientHost(Path classesDir, Path clientJar, String game, String host,
-      int port, int stepPort, Path stateC1, Path stateC2, Path runDir, TwinJava twin)
-      throws Exception {
+  private static int runDualClientHost(Path classesDir, Path clientJar, String game,
+      String session, String host, int port, int stepPort, Path stateC1, Path stateC2,
+      Path runDir, TwinJava twin) throws Exception {
     boolean is125 = "1.2.5".equals(game);
     String clientClasses = is125 ? "client125" : "client";
     String sessionClass = is125 ? "OfficialClient125MultiSession" : "OfficialClientMultiSession";
+    String hostMain = "rare-multi".equals(session) ? "WireMultiRareHost" : "WireMultiHost";
     String sep = java.io.File.pathSeparator;
     String peerCp = classesDir.resolve(clientClasses) + sep
         + classesDir.resolve("sync") + sep
@@ -84,7 +87,7 @@ final class WireMultiRunner {
     }
     cmd.addAll(List.of(
         "-cp", hostCp,
-        "WireMultiHost", peerCp, sessionClass, host, Integer.toString(port),
+        hostMain, peerCp, sessionClass, host, Integer.toString(port),
         Integer.toString(stepPort), stateC1.toString(), stateC2.toString()));
     ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(runDir.toFile()).inheritIO();
     TwinJava.stripDisplay(pb);

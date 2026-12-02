@@ -1,0 +1,22 @@
+render-scene 2
+# A giant (RenderGiantZombie: ModelZombie scaled 6x) walking a path toward the camera, then hurt.
+name anim-giant-walk
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.0 -14.5 0.0 -18.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=32 step=2 partials=0.0,0.5
+mob Giant 0.5 64.0 14.5 180.0
+event 0 walk-direct 0 0 64 4
+event 18 damage 0 4 camera

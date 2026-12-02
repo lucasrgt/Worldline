@@ -1,0 +1,24 @@
+render-scene 2
+# A pig spawner with the player in range: TileEntityMobSpawner turns its mob every tick and
+# TileEntityMobSpawnerRenderer draws the turn interpolated by the partial, with the flame and
+# smoke particles of its tick.
+name anim-spawner-spin
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.2 1.5 0.0 22.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=16 step=1 partials=0.0,0.5
+player-in-world 1
+fill -2 63 3 2 63 6 43 0
+spawner 0 64 4 Pig

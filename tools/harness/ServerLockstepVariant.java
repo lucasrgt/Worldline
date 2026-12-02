@@ -20,9 +20,10 @@ import java.util.stream.Stream;
 final class ServerLockstepVariant {
   /**
    * One pinned archive: {@code loader}, {@code mod} or {@code library} (a runtime library of a knot
-   * launch), its descriptor id, hash, the descriptor's {@code loader} family and the local file.
+   * launch), its descriptor id, hash, the descriptor's {@code loader} family, whether a jar-mod
+   * launch also overlays it ahead of the official JAR, and the local file.
    */
-  record Archive(String kind, String id, String sha256, String family, Path file) {
+  record Archive(String kind, String id, String sha256, String family, boolean overlay, Path file) {
     /** A Fabric mod (StationAPI, or any mod of a knot launch) goes into mods/, not the classpath. */
     boolean fabricMod() {
       return kind.equals("mod") || family.equals("stationapi");
@@ -38,7 +39,8 @@ final class ServerLockstepVariant {
   final List<Archive> archives = new ArrayList<>();
   final List<String> hazards = new ArrayList<>();
   final List<String> jvmArgs = new ArrayList<>();
-  /** Configuration files by path under the run's config/, from mod.config.dir or mod.config.pins. */
+  private final String configRoot;
+  /** Configuration files by relative path, from mod.config.dir or mod.config.pins. */
   private final TreeMap<String, byte[]> configs = new TreeMap<>();
 
   private ServerLockstepVariant(Path root, ServerLockstepGame game, String id) throws IOException {
@@ -80,6 +82,9 @@ final class ServerLockstepVariant {
           "loader.jvm." + index + " must be a -D property: " + arg);
       jvmArgs.add(arg);
     }
+    configRoot = properties.getProperty("mod.config.root", "config").trim();
+    require(configRoot.equals("config") || configRoot.equals("world"),
+        pin + " mod.config.root must be config or world: " + configRoot);
     String pins = properties.getProperty("mod.config.pins", "").trim();
     String directory = pins.isEmpty() ? value("mod.config.dir") : pins;
     require(pins.isEmpty() || !properties.containsKey("mod.config.dir"),
@@ -160,8 +165,9 @@ final class ServerLockstepVariant {
   }
 
   private void writeConfigs(Path world) throws IOException {
+    Path base = configRoot.equals("world") ? world : world.resolve("config");
     for (Map.Entry<String, byte[]> config : configs.entrySet()) {
-      Path target = world.resolve("config").resolve(config.getKey());
+      Path target = base.resolve(config.getKey());
       Files.createDirectories(target.getParent());
       Files.write(target, config.getValue());
     }
@@ -205,10 +211,17 @@ final class ServerLockstepVariant {
     return launch.equals("knot") ? ServerLockstepKnot.TWIN : "official";
   }
 
-  /** Loader overlays in classpath order, ahead of the official JAR (the jar-mod install order). */
+  /** Loader and jar-mod overlays in classpath order, ahead of the official JAR. */
   List<Path> overlays(Path world) {
-    return archives.stream().filter(archive -> archive.kind().equals("loader") && launch.equals("jar-mod"))
-        .map(archive -> world.resolve(archive.file().getFileName())).toList();
+    if (!launch.equals("jar-mod"))
+      return List.of();
+    List<Path> result = new ArrayList<>();
+    for (Archive archive : archives)
+      if (archive.kind().equals("loader"))
+        result.add(world.resolve(archive.file().getFileName()));
+      else if (archive.kind().equals("mod") && archive.overlay())
+        result.add(world.resolve("mods").resolve(archive.file().getFileName()));
+    return result;
   }
 
   private static void collectFiles(Path dir, List<Path> out) throws IOException {
@@ -242,7 +255,8 @@ final class ServerLockstepVariant {
     String bytes = properties.getProperty("expected.bytes", "").trim();
     require(bytes.isEmpty() || Files.size(files.get(0)) == Long.parseLong(bytes),
         part[0] + " size differs from expected.bytes in " + descriptor);
-    return new Archive(kind, part[0], part[1], properties.getProperty("loader", ""), files.get(0));
+    boolean overlay = "true".equals(properties.getProperty("overlay", "").trim());
+    return new Archive(kind, part[0], part[1], properties.getProperty("loader", ""), overlay, files.get(0));
   }
 
   String value(String key) {

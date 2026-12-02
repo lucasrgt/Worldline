@@ -33,6 +33,45 @@ final class GameSlots {
   private static final boolean[] HELD = new boolean[64];
   private static final ThreadLocal<Reservation> CURRENT = new ThreadLocal<>();
 
+  private static final ThreadLocal<QueueClock> CLOCK = new ThreadLocal<>();
+
+  /** Monotonic elapsed time on a single launcher thread, excluding its slot acquisition waits. */
+  static final class QueueClock implements AutoCloseable {
+    private final long started = System.nanoTime();
+    private long queueStart, queued;
+    private boolean waiting;
+
+    QueueClock() {
+      if (CLOCK.get() != null) throw new IllegalStateException("a slot clock is already active");
+      CLOCK.set(this);
+    }
+
+    private synchronized void waiting(boolean value) {
+      long now = System.nanoTime();
+      if (value) queueStart = now;
+      else queued += now - queueStart;
+      waiting = value;
+      notifyAll();
+    }
+
+    synchronized long elapsedNanos() {
+      return (waiting ? queueStart : System.nanoTime()) - started - queued;
+    }
+
+    synchronized void awaitExpiry(long limitNanos) throws InterruptedException {
+      long remaining;
+      while ((remaining = limitNanos - elapsedNanos()) > 0) {
+        if (waiting) wait();
+        else java.util.concurrent.TimeUnit.NANOSECONDS.timedWait(this, remaining);
+      }
+    }
+
+    @Override
+    public void close() {
+      CLOCK.remove();
+    }
+  }
+
   private GameSlots() {
   }
 
@@ -110,11 +149,15 @@ final class GameSlots {
 
   /** Blocks until {@code weight} slots are free; an interrupt ends the wait as an InterruptedIOException. */
   private static Reservation acquire(int weight, String label) throws IOException {
+    QueueClock clock = CLOCK.get();
+    if (clock != null) clock.waiting(true);
     try {
       return take(weight, label);
     } catch (InterruptedException error) {
       Thread.currentThread().interrupt();
       throw new java.io.InterruptedIOException(label + " was interrupted while waiting for a game JVM slot");
+    } finally {
+      if (clock != null) clock.waiting(false);
     }
   }
 

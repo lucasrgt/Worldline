@@ -39,6 +39,22 @@ public final class WireTickServer {
     this.afterTick = afterTick;
   }
 
+  public static long[] parseSeeds(String text) {
+    if (text == null) {
+      return new long[] {17320110707L, 17320110701L, 17320110702L, 17320110703L, 17320110704L,
+          17320110705L};
+    }
+    String[] part = text.split(",");
+    if (part.length != 6) {
+      throw new IllegalArgumentException("wire.seeds needs six values: " + text);
+    }
+    long[] values = new long[6];
+    for (int i = 0; i < 6; i++) {
+      values[i] = Long.parseLong(part[i].trim());
+    }
+    return values;
+  }
+
   public static void run(String statInitClass, String initMethodName, String tickMethodName,
       String stopMethodName, int stepPort) throws Exception {
     run(statInitClass, initMethodName, tickMethodName, stopMethodName, stepPort, null, null);
@@ -50,7 +66,7 @@ public final class WireTickServer {
     try (ServerSocket control = new ServerSocket(
         stepPort, 4, InetAddress.getByName("127.0.0.1"))) {
       Class<?> statClass = Class.forName(statInitClass);
-      Method statInit = statClass.getDeclaredMethod("a");
+      Method statInit = statClass.getDeclaredMethod(member("a", "func_27092_a"));
       statInit.setAccessible(true);
       statInit.invoke(null);
 
@@ -68,7 +84,7 @@ public final class WireTickServer {
       tick.setAccessible(true);
       Method stop = serverClass.getDeclaredMethod(stopMethodName);
       stop.setAccessible(true);
-      Field listen = serverClass.getDeclaredField("c");
+      Field listen = serverClass.getDeclaredField(member("c", "networkServer"));
       listen.setAccessible(true);
 
       WireTickServer controller = new WireTickServer(server, tick, stop, listen, afterTick);
@@ -122,9 +138,13 @@ public final class WireTickServer {
     }
   }
 
+  private static String member(String official, String mapped) {
+    return Boolean.getBoolean("wire.mappedServer") ? mapped : official;
+  }
+
   private void handleAccept(int slot) throws Exception {
     Object listenThread = listenField.get(server);
-    Field pendingField = listenThread.getClass().getDeclaredField("g");
+    Field pendingField = listenThread.getClass().getDeclaredField(member("g", "pendingConnections"));
     pendingField.setAccessible(true);
     long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
     while (System.nanoTime() < deadline) {
@@ -137,7 +157,7 @@ public final class WireTickServer {
         } catch (IndexOutOfBoundsException retry) {
           break;
         }
-        Field nmField = loginHandler.getClass().getDeclaredField("b");
+        Field nmField = loginHandler.getClass().getDeclaredField(member("b", "netManager"));
         nmField.setAccessible(true);
         Object nm = nmField.get(loginHandler);
         if (nm != null && !seenManagers.containsKey(nm)) {

@@ -1,0 +1,451 @@
+lockstep-script 2
+# Player one-offs on a 13 x 13 sky platform alice climbs to (blocks placed relative to her feet):
+# cactus, flower and cake placed into still water and a pumpkin into a snow layer, the last cake slice
+# eaten after bob hits her, an orphan bed foot clicked, a cow offered dirt, leaves broken with shears,
+# with dirt and with an empty hand, a furnace minecart fed her only coal, ice broken over water, forty
+# gravel digs (flint), redstone ore punched with stone above and with air below, TNT and a note block
+# on sand punched by carol, dispensers placed against one opaque side each and one powered, four
+# sleepers at beds that differ from the clicked one in x, in z only and in y only while bob clicks
+# the occupied bed, a saddled pig ridden by alice that bob tries to use, both pigs dropped 30 blocks,
+# and carol digging with her feet in water.
+seed 17320110707
+rand-seed 17320773301
+dist-seed 17320773302
+math-seed 17320773303
+entity-seed 17320773304
+container-seed 17320773305
+nether-rand-seed 17320773311
+nether-dist-seed 17320773312
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -34 64 -19
+time 14000
+ticks 1320
+digest-every 120
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 1 login 3 dave 1
+@ 1 login 4 erin 1
+@ 6 move 0 0 2 0 0
+@ 7 move 0 0 2 0 0
+@ 8 move 0 0 2 0 0
+@ 9 move 0 0 2 0 0
+@ 10 move 0 0 2 0 0
+@ 11 move 0 0 2 0 0
+@ 12 move 0 0 2 0 0
+@ 13 move 0 0 2 0 0
+@ 14 move 0 0 2 0 0
+@ 15 move 0 0 2 0 0
+@ 16 move 0 0 2 0 0
+@ 17 move 0 0 2 0 0
+@ 18 move 0 0 2 0 0
+@ 19 move 0 0 2 0 0
+@ 20 move 0 0 2 0 0
+@ 21 pset 0 -6 -1 -6 1 0
+@ 21 pset 0 -6 -1 -5 1 0
+@ 21 pset 0 -6 -1 -4 1 0
+@ 21 pset 0 -6 -1 -3 1 0
+@ 21 pset 0 -6 -1 -2 1 0
+@ 21 pset 0 -6 -1 -1 1 0
+@ 21 pset 0 -6 -1 0 1 0
+@ 21 pset 0 -6 -1 1 1 0
+@ 21 pset 0 -6 -1 2 1 0
+@ 21 pset 0 -6 -1 3 1 0
+@ 21 pset 0 -6 -1 4 1 0
+@ 21 pset 0 -6 -1 5 1 0
+@ 21 pset 0 -6 -1 6 1 0
+@ 21 pset 0 -5 -1 -6 1 0
+@ 21 pset 0 -5 -1 -5 1 0
+@ 21 pset 0 -5 -1 -4 1 0
+@ 21 pset 0 -5 -1 -3 1 0
+@ 21 pset 0 -5 -1 -2 1 0
+@ 21 pset 0 -5 -1 -1 1 0
+@ 21 pset 0 -5 -1 0 1 0
+@ 21 pset 0 -5 -1 1 1 0
+@ 21 pset 0 -5 -1 2 1 0
+@ 21 pset 0 -5 -1 3 1 0
+@ 21 pset 0 -5 -1 4 1 0
+@ 21 pset 0 -5 -1 5 1 0
+@ 21 pset 0 -5 -1 6 1 0
+@ 21 pset 0 -4 -1 -6 1 0
+@ 21 pset 0 -4 -1 -5 1 0
+@ 21 pset 0 -4 -1 -4 1 0
+@ 21 pset 0 -4 -1 -3 1 0
+@ 21 pset 0 -4 -1 -2 1 0
+@ 21 pset 0 -4 -1 -1 1 0
+@ 21 pset 0 -4 -1 0 1 0
+@ 21 pset 0 -4 -1 1 1 0
+@ 21 pset 0 -4 -1 2 1 0
+@ 21 pset 0 -4 -1 3 1 0
+@ 21 pset 0 -4 -1 4 1 0
+@ 21 pset 0 -4 -1 5 1 0
+@ 21 pset 0 -4 -1 6 1 0
+@ 21 pset 0 -3 -1 -6 1 0
+@ 21 pset 0 -3 -1 -5 1 0
+@ 21 pset 0 -3 -1 -4 1 0
+@ 21 pset 0 -3 -1 -3 1 0
+@ 21 pset 0 -3 -1 -2 1 0
+@ 21 pset 0 -3 -1 -1 1 0
+@ 21 pset 0 -3 -1 0 1 0
+@ 21 pset 0 -3 -1 1 1 0
+@ 21 pset 0 -3 -1 2 1 0
+@ 21 pset 0 -3 -1 3 1 0
+@ 21 pset 0 -3 -1 4 1 0
+@ 21 pset 0 -3 -1 5 1 0
+@ 21 pset 0 -3 -1 6 1 0
+@ 21 pset 0 -2 -1 -6 1 0
+@ 21 pset 0 -2 -1 -5 1 0
+@ 21 pset 0 -2 -1 -4 1 0
+@ 21 pset 0 -2 -1 -3 1 0
+@ 21 pset 0 -2 -1 -2 1 0
+@ 21 pset 0 -2 -1 -1 1 0
+@ 21 pset 0 -2 -1 0 1 0
+@ 21 pset 0 -2 -1 1 1 0
+@ 21 pset 0 -2 -1 2 1 0
+@ 21 pset 0 -2 -1 3 1 0
+@ 21 pset 0 -2 -1 4 1 0
+@ 21 pset 0 -2 -1 5 1 0
+@ 21 pset 0 -2 -1 6 1 0
+@ 21 pset 0 -1 -1 -6 1 0
+@ 21 pset 0 -1 -1 -5 1 0
+@ 21 pset 0 -1 -1 -4 1 0
+@ 21 pset 0 -1 -1 -3 1 0
+@ 21 pset 0 -1 -1 -2 1 0
+@ 21 pset 0 -1 -1 -1 1 0
+@ 21 pset 0 -1 -1 0 1 0
+@ 21 pset 0 -1 -1 1 1 0
+@ 21 pset 0 -1 -1 2 1 0
+@ 21 pset 0 -1 -1 3 1 0
+@ 21 pset 0 -1 -1 4 1 0
+@ 21 pset 0 -1 -1 5 1 0
+@ 21 pset 0 -1 -1 6 1 0
+@ 21 pset 0 0 -1 -6 1 0
+@ 21 pset 0 0 -1 -5 1 0
+@ 21 pset 0 0 -1 -4 1 0
+@ 21 pset 0 0 -1 -3 1 0
+@ 21 pset 0 0 -1 -2 1 0
+@ 21 pset 0 0 -1 -1 1 0
+@ 21 pset 0 0 -1 0 1 0
+@ 21 pset 0 0 -1 1 1 0
+@ 21 pset 0 0 -1 2 1 0
+@ 21 pset 0 0 -1 3 1 0
+@ 21 pset 0 0 -1 4 1 0
+@ 21 pset 0 0 -1 5 1 0
+@ 21 pset 0 0 -1 6 1 0
+@ 21 pset 0 1 -1 -6 1 0
+@ 21 pset 0 1 -1 -5 1 0
+@ 21 pset 0 1 -1 -4 1 0
+@ 21 pset 0 1 -1 -3 1 0
+@ 21 pset 0 1 -1 -2 1 0
+@ 21 pset 0 1 -1 -1 1 0
+@ 21 pset 0 1 -1 0 1 0
+@ 21 pset 0 1 -1 1 1 0
+@ 21 pset 0 1 -1 2 1 0
+@ 21 pset 0 1 -1 3 1 0
+@ 21 pset 0 1 -1 4 1 0
+@ 21 pset 0 1 -1 5 1 0
+@ 21 pset 0 1 -1 6 1 0
+@ 21 pset 0 2 -1 -6 1 0
+@ 21 pset 0 2 -1 -5 1 0
+@ 21 pset 0 2 -1 -4 1 0
+@ 21 pset 0 2 -1 -3 1 0
+@ 21 pset 0 2 -1 -2 1 0
+@ 21 pset 0 2 -1 -1 1 0
+@ 21 pset 0 2 -1 0 1 0
+@ 21 pset 0 2 -1 1 1 0
+@ 21 pset 0 2 -1 2 1 0
+@ 21 pset 0 2 -1 3 1 0
+@ 21 pset 0 2 -1 4 1 0
+@ 21 pset 0 2 -1 5 1 0
+@ 21 pset 0 2 -1 6 1 0
+@ 21 pset 0 3 -1 -6 1 0
+@ 21 pset 0 3 -1 -5 1 0
+@ 21 pset 0 3 -1 -4 1 0
+@ 21 pset 0 3 -1 -3 1 0
+@ 21 pset 0 3 -1 -2 1 0
+@ 21 pset 0 3 -1 -1 1 0
+@ 21 pset 0 3 -1 0 1 0
+@ 21 pset 0 3 -1 1 1 0
+@ 21 pset 0 3 -1 2 1 0
+@ 21 pset 0 3 -1 3 1 0
+@ 21 pset 0 3 -1 4 1 0
+@ 21 pset 0 3 -1 5 1 0
+@ 21 pset 0 3 -1 6 1 0
+@ 21 pset 0 4 -1 -6 1 0
+@ 21 pset 0 4 -1 -5 1 0
+@ 21 pset 0 4 -1 -4 1 0
+@ 21 pset 0 4 -1 -3 1 0
+@ 21 pset 0 4 -1 -2 1 0
+@ 21 pset 0 4 -1 -1 1 0
+@ 21 pset 0 4 -1 0 1 0
+@ 21 pset 0 4 -1 1 1 0
+@ 21 pset 0 4 -1 2 1 0
+@ 21 pset 0 4 -1 3 1 0
+@ 21 pset 0 4 -1 4 1 0
+@ 21 pset 0 4 -1 5 1 0
+@ 21 pset 0 4 -1 6 1 0
+@ 21 pset 0 5 -1 -6 1 0
+@ 21 pset 0 5 -1 -5 1 0
+@ 21 pset 0 5 -1 -4 1 0
+@ 21 pset 0 5 -1 -3 1 0
+@ 21 pset 0 5 -1 -2 1 0
+@ 21 pset 0 5 -1 -1 1 0
+@ 21 pset 0 5 -1 0 1 0
+@ 21 pset 0 5 -1 1 1 0
+@ 21 pset 0 5 -1 2 1 0
+@ 21 pset 0 5 -1 3 1 0
+@ 21 pset 0 5 -1 4 1 0
+@ 21 pset 0 5 -1 5 1 0
+@ 21 pset 0 5 -1 6 1 0
+@ 21 pset 0 6 -1 -6 1 0
+@ 21 pset 0 6 -1 -5 1 0
+@ 21 pset 0 6 -1 -4 1 0
+@ 21 pset 0 6 -1 -3 1 0
+@ 21 pset 0 6 -1 -2 1 0
+@ 21 pset 0 6 -1 -1 1 0
+@ 21 pset 0 6 -1 0 1 0
+@ 21 pset 0 6 -1 1 1 0
+@ 21 pset 0 6 -1 2 1 0
+@ 21 pset 0 6 -1 3 1 0
+@ 21 pset 0 6 -1 4 1 0
+@ 21 pset 0 6 -1 5 1 0
+@ 21 pset 0 6 -1 6 1 0
+@ 22 pitem 0 0 0 0 81 1 0
+@ 23 chat 0 /tp bob alice
+@ 23 pitem 0 0 0 0 37 1 0
+@ 24 pitem 0 0 0 0 354 1 0
+@ 24 pset 0 2 0 0 26 3
+@ 24 pset 0 3 0 0 26 11
+@ 24 pset 0 2 0 4 26 3
+@ 24 pset 0 3 0 4 26 11
+@ 24 pset 0 2 0 -3 1 0
+@ 24 pset 0 3 0 -3 1 0
+@ 24 pset 0 2 1 -3 26 3
+@ 24 pset 0 3 1 -3 26 11
+@ 24 pset 0 -5 0 -1 26 3
+@ 24 pset 0 -4 0 -1 26 11
+@ 24 pset 0 -1 0 0 92 5
+@ 24 pset 0 -2 0 -2 26 3
+@ 24 pset 0 -4 0 2 1 0
+@ 24 pset 0 -2 0 2 1 0
+@ 24 pset 0 -3 0 1 1 0
+@ 24 pset 0 -3 0 3 1 0
+@ 24 pset 0 -4 0 -2 78 0
+@ 24 pset 0 0 0 -2 18 0
+@ 24 pset 0 -1 0 -3 18 0
+@ 24 pset 0 -2 0 -3 18 0
+@ 24 pset 0 4 0 -4 73 0
+@ 24 pset 0 4 1 -4 1 0
+@ 24 pset 0 4 -1 -3 0 0
+@ 24 pset 0 4 0 -3 0 0
+@ 24 pset 0 -2 -1 -4 9 0
+@ 24 pset 0 0 0 -4 66 0
+@ 24 pset 0 0 0 2 46 0
+@ 24 pset 0 0 0 5 12 0
+@ 24 pset 0 5 0 -6 1 0
+@ 24 pset 0 5 0 -1 1 0
+@ 24 pset 0 4 0 2 1 0
+@ 24 pset 0 6 0 5 1 0
+@ 25 chat 0 /tp carol alice
+@ 25 pitem 0 0 0 0 86 1 0
+@ 25 pset 0 -3 0 2 9 0
+@ 25 pset 0 4 1 -3 73 0
+@ 25 pset 0 -2 0 -4 79 0
+@ 25 pset 0 0 1 5 25 0
+@ 25 pset 0 5 0 -5 23 0
+@ 25 pset 0 5 0 -2 23 0
+@ 25 pset 0 5 0 2 23 0
+@ 25 pset 0 5 0 5 23 0
+@ 26 pitem 0 0 0 0 359 1 0
+@ 26 pspawn 0 -1 0 3 Cow 0
+@ 27 chat 0 /tp dave alice
+@ 27 pitem 0 0 0 0 3 3 0
+@ 28 pitem 0 0 0 0 263 1 0
+@ 29 chat 0 /tp erin alice
+@ 29 pitem 0 0 0 0 343 1 0
+@ 30 pitem 0 0 0 0 329 1 0
+@ 30 pset 0 5 0 1 76 5
+@ 32 move 1 1 0 1 1
+@ 34 move 2 1 0 4 1
+@ 36 move 3 1 0 -3 1
+@ 38 move 4 0 0 -1 1
+@ 40 move 4 -3 0 0 1
+@ 50 attack 1 Player
+@ 50 dig-start 2 -1 0 -2 1
+@ 54 attack 1 Player
+@ 56 slot 0 0
+@ 56 dig-start 2 -1 1 1 1
+@ 58 place 0 -3 -1 2 1
+@ 60 slot 0 1
+@ 62 place 0 -3 -1 2 1
+@ 64 slot 0 2
+@ 66 place 0 -3 -1 2 1
+@ 68 slot 0 3
+@ 70 place 0 -4 0 -2 1
+@ 72 slot 0 5
+@ 74 interact 0 Cow
+@ 76 place 0 -1 0 0 1
+@ 78 place 0 -2 0 -2 1
+@ 80 slot 0 4
+@ 82 dig-start 0 0 0 -2 1
+@ 88 slot 0 7
+@ 90 place 0 0 0 -4 1
+@ 92 slot 0 6
+@ 94 interact 0 Minecart
+@ 96 dig-start 0 -1 0 -3 1
+@ 106 dig-start 0 -2 0 -4 1
+@ 126 slot 0 5
+@ 128 dig-start 0 -2 0 -3 1
+@ 138 dig-start 0 4 0 -4 1
+@ 142 dig-start 0 4 1 -3 1
+@ 146 pset 0 -1 0 -1 13 0
+@ 148 dig-start 0 -1 0 -1 1
+@ 172 pset 0 -1 0 -1 13 0
+@ 174 dig-start 0 -1 0 -1 1
+@ 198 pset 0 -1 0 -1 13 0
+@ 200 dig-start 0 -1 0 -1 1
+@ 224 pset 0 -1 0 -1 13 0
+@ 226 dig-start 0 -1 0 -1 1
+@ 250 pset 0 -1 0 -1 13 0
+@ 252 dig-start 0 -1 0 -1 1
+@ 276 pset 0 -1 0 -1 13 0
+@ 278 dig-start 0 -1 0 -1 1
+@ 302 pset 0 -1 0 -1 13 0
+@ 304 dig-start 0 -1 0 -1 1
+@ 328 pset 0 -1 0 -1 13 0
+@ 330 dig-start 0 -1 0 -1 1
+@ 354 pset 0 -1 0 -1 13 0
+@ 356 dig-start 0 -1 0 -1 1
+@ 380 pset 0 -1 0 -1 13 0
+@ 382 dig-start 0 -1 0 -1 1
+@ 406 pset 0 -1 0 -1 13 0
+@ 408 dig-start 0 -1 0 -1 1
+@ 432 pset 0 -1 0 -1 13 0
+@ 434 dig-start 0 -1 0 -1 1
+@ 458 pset 0 -1 0 -1 13 0
+@ 460 dig-start 0 -1 0 -1 1
+@ 484 pset 0 -1 0 -1 13 0
+@ 486 dig-start 0 -1 0 -1 1
+@ 510 pset 0 -1 0 -1 13 0
+@ 512 dig-start 0 -1 0 -1 1
+@ 536 pset 0 -1 0 -1 13 0
+@ 538 dig-start 0 -1 0 -1 1
+@ 562 pset 0 -1 0 -1 13 0
+@ 564 dig-start 0 -1 0 -1 1
+@ 588 pset 0 -1 0 -1 13 0
+@ 590 dig-start 0 -1 0 -1 1
+@ 614 pset 0 -1 0 -1 13 0
+@ 616 dig-start 0 -1 0 -1 1
+@ 640 pset 0 -1 0 -1 13 0
+@ 642 dig-start 0 -1 0 -1 1
+@ 666 pset 0 -1 0 -1 13 0
+@ 668 dig-start 0 -1 0 -1 1
+@ 692 pset 0 -1 0 -1 13 0
+@ 694 dig-start 0 -1 0 -1 1
+@ 718 pset 0 -1 0 -1 13 0
+@ 720 dig-start 0 -1 0 -1 1
+@ 744 pset 0 -1 0 -1 13 0
+@ 746 dig-start 0 -1 0 -1 1
+@ 770 pset 0 -1 0 -1 13 0
+@ 772 dig-start 0 -1 0 -1 1
+@ 796 pset 0 -1 0 -1 13 0
+@ 798 dig-start 0 -1 0 -1 1
+@ 822 pset 0 -1 0 -1 13 0
+@ 824 dig-start 0 -1 0 -1 1
+@ 848 pset 0 -1 0 -1 13 0
+@ 850 dig-start 0 -1 0 -1 1
+@ 874 pset 0 -1 0 -1 13 0
+@ 876 dig-start 0 -1 0 -1 1
+@ 900 pset 0 -1 0 -1 13 0
+@ 902 dig-start 0 -1 0 -1 1
+@ 926 pset 0 -1 0 -1 13 0
+@ 928 dig-start 0 -1 0 -1 1
+@ 952 pset 0 -1 0 -1 13 0
+@ 954 dig-start 0 -1 0 -1 1
+@ 978 pset 0 -1 0 -1 13 0
+@ 980 dig-start 0 -1 0 -1 1
+@ 1004 pset 0 -1 0 -1 13 0
+@ 1006 dig-start 0 -1 0 -1 1
+@ 1030 pset 0 -1 0 -1 13 0
+@ 1032 dig-start 0 -1 0 -1 1
+@ 1056 pset 0 -1 0 -1 13 0
+@ 1058 dig-start 0 -1 0 -1 1
+@ 1082 pset 0 -1 0 -1 13 0
+@ 1084 dig-start 0 -1 0 -1 1
+@ 1108 pset 0 -1 0 -1 13 0
+@ 1110 dig-start 0 -1 0 -1 1
+@ 1134 pset 0 -1 0 -1 13 0
+@ 1136 dig-start 0 -1 0 -1 1
+@ 1160 pset 0 -1 0 -1 13 0
+@ 1162 dig-start 0 -1 0 -1 1
+@ 1190 place 0 3 0 0 1
+@ 1190 place 2 2 0 0 1
+@ 1190 place 3 2 1 0 1
+@ 1190 place 4 -1 0 0 1
+@ 1194 place 1 2 0 -1 1
+@ 1198 wake 0
+@ 1198 wake 2
+@ 1198 wake 3
+@ 1198 wake 4
+@ 1202 pspawn 0 1 0 0 Pig 0
+@ 1204 slot 0 8
+@ 1206 interact 0 Pig
+@ 1210 interact 0 Pig
+@ 1214 interact 1 Pig
+@ 1215 pspawn 0 -1 0 0 Pig 0
+@ 1216 pset 0 -3 -1 -3 0 0
+@ 1216 pset 0 -3 -1 -2 0 0
+@ 1216 pset 0 -3 -1 -1 0 0
+@ 1216 pset 0 -3 -1 0 0 0
+@ 1216 pset 0 -3 -1 1 0 0
+@ 1216 pset 0 -3 -1 2 0 0
+@ 1216 pset 0 -3 -1 3 0 0
+@ 1216 pset 0 -2 -1 -3 0 0
+@ 1216 pset 0 -2 -1 -2 0 0
+@ 1216 pset 0 -2 -1 -1 0 0
+@ 1216 pset 0 -2 -1 0 0 0
+@ 1216 pset 0 -2 -1 1 0 0
+@ 1216 pset 0 -2 -1 2 0 0
+@ 1216 pset 0 -2 -1 3 0 0
+@ 1216 pset 0 -1 -1 -3 0 0
+@ 1216 pset 0 -1 -1 -2 0 0
+@ 1216 pset 0 -1 -1 -1 0 0
+@ 1216 pset 0 -1 -1 0 0 0
+@ 1216 pset 0 -1 -1 1 0 0
+@ 1216 pset 0 -1 -1 2 0 0
+@ 1216 pset 0 -1 -1 3 0 0
+@ 1216 pset 0 0 -1 -3 0 0
+@ 1216 pset 0 0 -1 -2 0 0
+@ 1216 pset 0 0 -1 -1 0 0
+@ 1216 pset 0 0 -1 0 0 0
+@ 1216 pset 0 0 -1 1 0 0
+@ 1216 pset 0 0 -1 2 0 0
+@ 1216 pset 0 0 -1 3 0 0
+@ 1216 pset 0 1 -1 -3 0 0
+@ 1216 pset 0 1 -1 -2 0 0
+@ 1216 pset 0 1 -1 -1 0 0
+@ 1216 pset 0 1 -1 0 0 0
+@ 1216 pset 0 1 -1 1 0 0
+@ 1216 pset 0 1 -1 2 0 0
+@ 1216 pset 0 1 -1 3 0 0
+@ 1216 pset 0 2 -1 -3 0 0
+@ 1216 pset 0 2 -1 -2 0 0
+@ 1216 pset 0 2 -1 -1 0 0
+@ 1216 pset 0 2 -1 0 0 0
+@ 1216 pset 0 2 -1 1 0 0
+@ 1216 pset 0 2 -1 2 0 0
+@ 1216 pset 0 2 -1 3 0 0
+@ 1216 pset 0 3 -1 -3 0 0
+@ 1216 pset 0 3 -1 -2 0 0
+@ 1216 pset 0 3 -1 -1 0 0
+@ 1216 pset 0 3 -1 0 0 0
+@ 1216 pset 0 3 -1 1 0 0
+@ 1216 pset 0 3 -1 2 0 0
+@ 1216 pset 0 3 -1 3 0 0
+@ 1220 pset 2 0 0 0 9 0
+@ 1220 pset 2 0 1 0 9 0
+@ 1222 dig-start 2 1 -1 0 1

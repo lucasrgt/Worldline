@@ -112,6 +112,12 @@ public final class ChestWindowSmoke {
         + ";kind=" + window.descriptor().kind() + ";title=" + window.descriptor().title()
         + ";owned=" + window.descriptor().containerSlots() + ";total=" + window.inventory().size()
         + ";occupied=" + window.inventory().occupiedSlots());
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null) {
+      System.out.println("WORLDLINE_M54_OBSERVED=block=chest" + chestState.legacyId()
+          + ",open=packet100,kind=" + window.descriptor().kind() + ",title=" + window.descriptor().title()
+          + ",owned=" + window.descriptor().containerSlots() + ",total=" + window.inventory().size()
+          + ",contents=empty,full=packet104,disconnect=clean");
+    }
     System.out.println("WORLDLINE_M54_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M54_SIGNATURE=" + sha256(TRACE));
   }

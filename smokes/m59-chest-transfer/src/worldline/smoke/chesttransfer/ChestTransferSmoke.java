@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -152,6 +153,10 @@ public final class ChestTransferSmoke {
         + ";reopen=" + persisted.inventory().slot(0).item() + ";close2=" + secondClose.proofAction()
         + ";player-items=0");
     System.out.println("WORLDLINE_M59_AWAIT=" + waits.telemetry().evidence());
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null)
+      System.out.println("WORLDLINE_M59_OBSERVED=servers=2,clients=3,chest-actions=" + transfer.takeAction() + "+"
+          + transfer.storeAction() + "-accepted,cursor=empty+stone+empty,chest" + transfer.chestSlot()
+          + "=stone,personal" + transfer.personalSlot() + "=empty,restart=clean,reopen=stone");
     System.out.println("WORLDLINE_M59_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M59_SIGNATURE=" + sha256(TRACE));
   }
@@ -200,9 +205,7 @@ public final class ChestTransferSmoke {
     return id == 0 || id == 8 || id == 9 || id == 78;
   }
   private static void requirePlayers(List<String> players, String first, String second) {
-    Set<String> expected = new HashSet<>();
-    expected.add(first);
-    expected.add(second);
+    Set<String> expected = new HashSet<>(Arrays.asList(first, second));
     require(players.size() == 2 && new HashSet<>(players).equals(expected),
         "two-player presence drifted");
   }

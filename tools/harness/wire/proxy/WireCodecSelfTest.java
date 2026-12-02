@@ -4,6 +4,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.zip.Deflater;
 
@@ -21,6 +22,7 @@ public final class WireCodecSelfTest {
   }
 
   public static void run() throws IOException {
+    verifyCandidateTick();
     Set<Integer> testedIds = new HashSet<>();
     testSimpleIds(testedIds);
     testEntityIds(testedIds);
@@ -30,6 +32,19 @@ public final class WireCodecSelfTest {
       throw new IllegalStateException("expected 59 known packet IDs tested, got " + testedIds.size());
     }
     System.out.println("  wire codec self-test: passed (57 vanilla + 0xE6 + 0xFE + unknown/dir)");
+  }
+
+  private static void verifyCandidateTick() {
+    if (!WireServerHandle.externalCommand("candidate", 0).equals(List.of("candidate"))
+        || !WireServerHandle.externalCommand("candidate", 12001).equals(List.of("candidate", "--step-port", "12001")))
+      throw new IllegalStateException("external server command lost its control port");
+    String packet = "S2C 0x00 t=1 raw_sha256=abc\n";
+    var frozen = new WireEvidence.Frozen(packet, "", "state\n", "");
+    var norm = new WireNormalizer.Result(packet.replace("t=1", "t=2"), "", 1, 0, 0, 0);
+    var delayed = new WireRunner.SessionRun(List.of(), norm, frozen.state(), List.of());
+    if (WireDiff.candidateReport("stepped", frozen, delayed, true).passed
+        || !WireDiff.candidateReport("free", frozen, delayed, false).passed)
+      throw new IllegalStateException("candidate clock-axis comparison drifted");
   }
 
   private static void testSimpleIds(Set<Integer> seen) throws IOException {

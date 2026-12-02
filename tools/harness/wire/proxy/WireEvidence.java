@@ -14,20 +14,31 @@ import java.util.stream.Stream;
 final class WireEvidence {
   private final Path evidenceDir;
 
+  static void writeRecord(Path dir, WireRunner.SessionRun run) throws Exception {
+    Files.createDirectories(dir);
+    Files.writeString(dir.resolve("raw.trace"), run.norm().rawDumpText, StandardCharsets.UTF_8);
+    Files.writeString(dir.resolve("session.trace"), run.norm().traceText, StandardCharsets.UTF_8);
+    String sha = HexDigest.sha256Hex(run.norm().traceText.getBytes(StandardCharsets.UTF_8));
+    Files.writeString(dir.resolve("session.sha256"), sha + "\n", StandardCharsets.UTF_8);
+    Files.writeString(dir.resolve("client-state.txt"), run.clientState(), StandardCharsets.UTF_8);
+  }
+
   WireEvidence(Path root) {
     this(root, "b1.7.3", false);
   }
 
   WireEvidence(Path root, String game, boolean multi) {
+    this(root, game, multi ? "multi" : "base");
+  }
+
+  WireEvidence(Path root, String game, String session) {
     Path base = root.resolve("tools/harness/wire/evidence");
-    if ("b1.7.3".equals(game) && !multi) {
+    if ("b1.7.3".equals(game) && "base".equals(session)) {
       this.evidenceDir = base;
-    } else if ("b1.7.3".equals(game)) {
-      this.evidenceDir = base.resolve("b1.7.3-multi");
-    } else if (!multi) {
-      this.evidenceDir = base.resolve(game);
+    } else if ("1.2.5".equals(game) && "base".equals(session)) {
+      this.evidenceDir = base.resolve("1.2.5");
     } else {
-      this.evidenceDir = base.resolve(game + "-multi");
+      this.evidenceDir = base.resolve(game + "-" + session);
     }
   }
 

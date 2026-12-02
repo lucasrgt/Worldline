@@ -50,7 +50,7 @@ final class RepositoryVerify {
                     "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest", "HarnessRelease8CheckTest",
                     "MiniJsonTest", "OracleConsumerCheckTest", "RecompileDefectCheckTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest", "TestReceiptCacheTest", "UnreachableLedgerCheckTest",
-                    "LockstepScriptTest", "VerifyFastTest"))
+                    "LockstepScriptTest", "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest"))
                 harness(test); });
         report.step("cross-oracle", () -> harness("CrossCheck"));
         report.step("contracts",
@@ -64,6 +64,7 @@ final class RepositoryVerify {
         report.step("server-main-census", () -> harness("ServerMainCensusCheck"));
         report.step("unreachable-ledger", () -> harness("UnreachableLedgerCheck"));
         report.step("adapter-kinds", () -> harness("AdapterKindCheck"));
+        report.step("wire-census", () -> harness("WireCensusCheck"));
         if (runtime) {
             run(Arrays.asList("java", "tools/toolchains/Bootstrap.java", "retromcp"));
             run(Arrays.asList("java", "tools/mappings/AcquireMappings.java",

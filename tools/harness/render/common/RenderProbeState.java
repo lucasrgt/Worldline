@@ -26,6 +26,9 @@ final class RenderProbeState {
         org.lwjgl.input.Mouse.worldlineDelta(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
         probe.lines.add("state mouse-delta " + op[1] + " " + op[2]);
         break;
+      case "mouse":
+        mouse(Integer.parseInt(op[1]), Integer.parseInt(op[2]), Integer.parseInt(op[3]) != 0);
+        break;
       case "chat-age": chatAge(Integer.parseInt(op[1])); break;
       case "fish":
         fish(Double.parseDouble(op[1]), Double.parseDouble(op[2]), Double.parseDouble(op[3]));
@@ -79,6 +82,27 @@ final class RenderProbeState {
     @Override
     public void setVolume(String source, float value) {
     }
+  }
+
+  /**
+   * The cursor at GUI coordinates {@code gx gy} with button 0 held or released: every following
+   * frame's {@code updateCameraAndRender} reads them for {@code drawScreen}, and the screens
+   * that poll {@code Mouse.isButtonDown} ({@code GuiSlot}, {@code GuiAchievements}) see the button.
+   */
+  private void mouse(int gx, int gy, boolean down) throws Exception {
+    Object settings = probe.names.get(probe.mc, MC, "gameSettings");
+    int width = (Integer) probe.names.get(probe.mc, MC, "displayWidth");
+    int height = (Integer) probe.names.get(probe.mc, MC, "displayHeight");
+    Object resolution = probe.names.cls("net/minecraft/src/ScaledResolution")
+        .getConstructor(probe.names.cls("net/minecraft/src/GameSettings"), int.class, int.class)
+        .newInstance(settings, width, height);
+    int sw = (Integer) probe.names.call(resolution, "net/minecraft/src/ScaledResolution",
+        "getScaledWidth", "()I");
+    int sh = (Integer) probe.names.call(resolution, "net/minecraft/src/ScaledResolution",
+        "getScaledHeight", "()I");
+    org.lwjgl.input.Mouse.setCursorPosition(gx * width / sw, (sh - 1 - gy) * height / sh);
+    org.lwjgl.input.Mouse.worldlineButton(0, down);
+    probe.lines.add("state mouse " + gx + " " + gy + " button=" + (down ? 1 : 0));
   }
 
   /** Every HUD chat line as if {@code GuiIngame.updateTick} had aged it {@code ticks} times. */

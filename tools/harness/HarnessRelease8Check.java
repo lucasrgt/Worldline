@@ -54,11 +54,12 @@ final class HarnessRelease8Check {
       "tools/harness/saves/SavesOracle.java", "tools/harness/saves/launcher/SavesLauncher.java",
       "tools/harness/saves/launcher/SavesRewriter.java",
       "tools/harness/wire/WireOracle.java", "tools/harness/wire/launcher/WireLauncher.java",
-      "tools/harness/wire/launcher/WireRewriter.java",
+      "tools/harness/wire/launcher/WireRewriter.java", "tools/harness/wire/launcher/WireBetaClientRewriter.java",
+      "tools/harness/wire/launcher/WireCloseTimerSite.java",
       "tools/harness/census/EntityItemCensus.java",
       "tools/harness/census/launcher/CensusLauncher.java",
       "tools/harness/census/launcher/CensusRewriter.java",
-      "tools/harness/mc125/Mc125Smoke.java");
+      "tools/harness/mc125/Mc125Smoke.java", "tools/harness/sensitivity/WireBudgetProbe.java");
 
   private HarnessRelease8Check() {
   }
@@ -209,7 +210,10 @@ final class HarnessRelease8Check {
         u("wire-sync", sh, none, "tools/harness/wire/sync"),
         u("wire-headless", none, none, "adapters/b173-client/headless-src/org/lwjgl/input",
             "adapters/b173-client/headless-src/org/lwjgl/opengl", "tools/harness/wire/headless"),
-        u("wire-multihost", List.of("wire-sync"), none, "tools/harness/wire/launcher/WireMultiHost.java"),
+        u("wire-multihost", List.of("wire-sync"), none,
+            "tools/harness/wire/launcher/WireMultiHost.java",
+            "tools/harness/wire/launcher/WireMultiRareHost.java",
+            "tools/harness/wire/launcher/WireMultiPeer.java"),
         u("wire-server", ws, List.of(bSrv), "tools/harness/wire/server"),
         u("wire-server125", ws, List.of(mSrv), "tools/harness/wire/server125"),
         u("wire-client", wc, List.of(bCli), "tools/harness/wire/client"),
@@ -262,7 +266,8 @@ final class HarnessRelease8Check {
         u("mc125-probe", List.of("mc125-gl", "render-gl", "render-bridge"), List.of(mCli),
             "tools/harness/mc125/probe"),
         u("protocol125", sh, none, "tools/harness/protocol125"),
-        u("sensitivity", none, none, "tools/harness/sensitivity"));
+        u("sensitivity", none, none, "tools/harness/sensitivity/CatalogHooks.java",
+            "tools/harness/sensitivity/DomainHooks.java", "tools/harness/sensitivity/MutationHooks.java"));
   }
 
   private static Unit u(String name, List<String> deps, List<String> localCp, String... sources) {

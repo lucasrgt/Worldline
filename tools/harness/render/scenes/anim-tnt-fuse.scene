@@ -1,0 +1,22 @@
+render-scene 2
+# Primed TNT counting its fuse down: RenderTNTPrimed's white flash every 5 ticks and its swell over
+# the last 10 ticks (interpolated by the partial), then the explosion and its particles.
+name anim-tnt-fuse
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.0 3.0 0.0 22.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=24 step=1 partials=0.0,0.5
+fill -6 63 6 6 63 12 1 0
+tnt 0.5 64.5 7.5 21

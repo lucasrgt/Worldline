@@ -23,6 +23,8 @@ final class ClientstepWindowRunner {
   private final ClientstepWorkspace w;
   private final Path classes;
   private final List<String> customDiffs = new ArrayList<>();
+  private final java.util.Map<String, String> confirmed = new java.util.TreeMap<>(); // case -> its 4/4 commit
+  private FreezeProof proof = FreezeProof.NONE;
 
   ClientstepWindowRunner(ClientstepWorkspace workspace, Path classes) {
     w = workspace;
@@ -46,13 +48,21 @@ final class ClientstepWindowRunner {
     if (selector.equals("window-verify") || selector.equals("window-freeze")) {
       resources(twins, evidence, selector.endsWith("freeze"));
       java.util.Map<String, String> checked = new java.util.TreeMap<>();
+      // a freeze reuses a case's 4/4 proof while the toolchain and the sound resource manifest are unchanged
+      proof = !selector.endsWith("freeze") || w.twin.isCustom() ? FreezeProof.NONE
+          : FreezeProof.load(w.root, VerifyReceipt.receipts(w.root, "vanilla/client-simulation"),
+              List.of("artifacts", "smokes/controlled-client-tick/smoke.properties", EVIDENCE + "/resources.sha256"),
+              "window-", "4/4 MATCH");
       for (String name : names(evidence))
         checked.put(name, evidence(twins, evidence, name, selector.endsWith("freeze")));
       if (!customDiffs.isEmpty())
         throw new IllegalStateException("window lockstep jdk" + w.twin.major() + ": "
             + customDiffs.size() + " script(s) diverged from JDK 21 frozen hashes: " + customDiffs);
+      String proofs = confirmed.isEmpty() ? "" : " (" + (checked.size() - confirmed.size()) + " run 4/4, "
+          + confirmed.size() + " confirmed against their 4/4 run)";
       if (!w.twin.isCustom())
-        VerifyReceipt.write(w.root, "vanilla/client-simulation", selector, "4/4 MATCH", checked);
+        VerifyReceipt.write(w.root, "vanilla/client-simulation", selector, "4/4 MATCH" + proofs, checked,
+            confirmed);
     } else if (selector.startsWith("window-verify:") || selector.startsWith("window-freeze:")) {
       resources(twins, evidence, selector.startsWith("window-freeze:"));
       evidence(twins, evidence, selector.substring(14), selector.startsWith("window-freeze:"));
@@ -128,8 +138,18 @@ final class ClientstepWindowRunner {
     if (!Files.isRegularFile(script))
       script = w.root.resolve(ClientstepWorkspace.EVIDENCE).resolve(name + ".script");
     ClientstepWorkspace.require(Files.isRegularFile(script), "window evidence script not found: " + name);
-    String sha = twins.agree(script);
     Path frozen = evidence.resolve(name + ".sha256");
+    String before = Files.isRegularFile(frozen) ? Files.readString(frozen, StandardCharsets.UTF_8).trim() : null;
+    String base = freeze ? proof.base(name, before, script) : null;
+    String sha = twins.agree(script, false, base != null);
+    if (base != null) {
+      ClientstepWorkspace.require(sha.equals(before), name + " diverged from its frozen sha256 " + before + ": "
+          + sha);
+      confirmed.put(name, base);
+      System.out.println("  confirmed window " + name + ": 1 official process, MATCH, 4/4 at "
+          + base.substring(0, 9));
+      return sha;
+    }
     if (freeze) {
       Files.writeString(frozen, sha + "\n", StandardCharsets.UTF_8);
       System.out.println("  froze window " + name + ": " + sha);

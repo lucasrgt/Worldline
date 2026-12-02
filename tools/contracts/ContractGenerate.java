@@ -32,7 +32,10 @@ final class ContractGenerate {
     public static void main(String[] arguments) throws Exception {
         ContractGenerate generate = new ContractGenerate(Path.of("").toAbsolutePath().normalize());
         generate.run();
-        if (List.of(arguments).contains("--verify")) generate.compileJava();
+        if (List.of(arguments).contains("--verify")) {
+            generate.compileJava();
+            HookCoverage.check(generate.root, generate.output);
+        }
         System.out.println("  contracts generator: " + generate.written.size() + " files under " + OUTPUT);
     }
 
@@ -57,7 +60,12 @@ final class ContractGenerate {
                 "//! Generated crate root for compiling the contracts alone.\n\npub mod contracts;\n");
         HookSurface surface = HookSurface.read(root.resolve("contracts/hooks/surface.idl"));
         write("java/lazuli-loader/" + HOOKS.replace('.', '/') + "/HookSurface.java", HookEmit.java(surface, HOOKS));
-        write("rust/lazuli-hooks/src/lib.rs", HookEmit.rust(surface));
+        HookCensus census = HookCensus.read(root, surface.census);
+        write("hooks/bindings.tsv", census.manifest());
+        write("java/lazuli-loader/" + HOOKS.replace('.', '/') + "/CensusHooks.java", HookCensusEmit.java(census));
+        write("rust/lazuli-hooks/Cargo.toml", "[package]\nname = \"lazuli-hooks\"\nversion = \"0.1.0\"\nedition = \"2021\"\npublish = false\n");
+        write("rust/lazuli-hooks/src/census.rs", HookCensusEmit.rust(census));
+        write("rust/lazuli-hooks/src/lib.rs", HookEmit.rust(surface) + "\npub mod census;\n");
     }
 
     /** Compiles every generated Java source for Java 8, proving the emitters produce valid code. */

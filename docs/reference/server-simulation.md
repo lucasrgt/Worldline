@@ -39,7 +39,7 @@ processes (`OfficialLockstepMain`, compiled against the untouched server JAR nam
 byte-identical. Two runs per twin prove run-to-run determinism; mapped against official proves the
 driver does not depend on decompiler artifacts. After agreement one copy is kept at
 `.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.
-`verify` of the 44 vanilla evidence scripts runs four processes per case under the shared 8-slot
+`verify` of the 56 vanilla evidence scripts runs four processes per case under the shared 8-slot
 host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1..4`).
 
 ## Layout
@@ -108,6 +108,11 @@ frozen, and verify then requires that file to equal the run's trace (`m1-world` 
 script today). It stays a comment, so the frozen script's bytes and hash do not change. Required keys: `seed` (world seed), `rand-seed`,
 `dist-seed`, `math-seed`, `entity-seed`, `container-seed`, `mobs` (`0`/`1`), `preload` (0..196
 blocks), `anchor` (`dx y dz` relative to the spawn point, or `none`), `ticks`, `digest-every`.
+Optional `observe-every N` (default 1, must be positive, every version) keeps ticking every tick,
+running every client reaction and streaming every server-to-client wire byte into each client's
+`pk` summary, but writes the `t` line, its observation lines and the player lines only on ticks
+that are a multiple of `N`, carry inputs, or are digest ticks; the `config` line then ends with
+` observe-every=N`. Scripts without the key keep their traces byte for byte.
 Inputs are `@ TICK OP ...`; `x`/`z` are relative to the spawn point and `y` is absolute or `~K`
 (`World.getHeightValue(x, z) + K` when applied):
 
@@ -131,7 +136,7 @@ seed of `java.util.Random` in hex.
 lockstep-trace 1
 script <sha256 of the script bytes>
 seeds world=.. rand=.. dist=.. math=.. entity=.. container=..
-config mobs=.. preload=.. ticks=.. digest-every=..
+config mobs=.. preload=.. ticks=.. digest-every=.. [observe-every=..]
 spawn <x> <y> <z>
 anchor <entityId> <x bits> <y bits> <z bits>        (absent when anchor is none)
 setup <summary>                                     (state before tick 1)
@@ -876,6 +881,10 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `mp-vehicles-mobs-tail2` | Three concurrent clients, 270 ticks: multi-player minecart/boat handoff, furnace/storage cart edges, wolf pack defense, slime split, creeper/skeleton/spider/ghast/pigzombie/squid/chicken/cow/pig/sheep behaviors | `2708da780b7aad1860b0f9cf3feb615a4f5c543cf5bf9b1b1d5eb3c5ed55433b` |
 | `mp-world-chunk-teleporter-tail3` | Three concurrent clients, 180 ticks (`nether=1`): dark 4-walled slab/stairs light probe, exact `y=0`/`y=127` cross-chunk `ChunkCache` bridges, sloped/powered-rail minecart painting collision, ridden-cart TNT, portal travel | `22ffd2a7e2fb1f1e18ebaa613edc1018b92fcbaae615596b0d98fb64df2d0b0f` |
 | `mp-world-sleep-fish-tail2` | Three concurrent clients, 310 ticks (`time 16000`, `rain 310 1`): world light/rain/snow/ice ticks, bed respawn & obstructed bed break, multi-player fishing/boat edge paths, entity portal/void/fire transitions | `b97dd5c9d071a82f1ab728e1c556ffb42b4b33b8567cab999312845d8e07e846` |
+| `world-clock` | Two clients, 32,000 ticks (`digest-every 2000`, `observe-every 100`, level.dat `spawn -31 64 -53`, `rain 2000 0`, `thunder 2500 0`): full natural 24,000-tick day/night cycle, natural clear -> rain+thunder -> clear weather cycle (`t=2000`, `2500`, `11100`, `24300`), two all-players-sleeping night skips (standard time and `>6.44e9` long time), `/time set`/`add` jumps across `Integer.MAX_VALUE` (`2147483647`), `>2^32` long times, negative rollover (`-50`), and `ConsoleCommandHandler` `Integer.parseInt` overflow rejection | pending reseal |
+| `save-cycles` | Two clients, 3,200 ticks (`digest-every 200`, `observe-every 20`, fresh world): `alice` builds an outpost 256 blocks east of spawn (outside `+-128` spawn protection and `bob`'s 10-chunk radius) with chest, smelting furnace (`61->62`), sign, dispenser, tuned note block, mob spawner, three minecart types, saddled pig, sheep, tamed wolf, creeper, boat, dropped item, and active repeater clocks; six `/save-all` + `logout` + 341-chunk unload + `/save-off`/`/save-on` + `login` + McRegion reload cycles plus movement-driven unload/reload | pending reseal |
+| `rare-events` | Two clients, 12,000 ticks (`digest-every 1000`, `observe-every 40`, biome-border seed `17320110808`, level.dat `spawn -132 64 -165`, `time 13500`, `rain 12000 1`, `thunder 12000 1`): real `World.doRandomUpdateTicks` lightning strike at `(-134, 64, -35)` charging two creepers and converting two pigs to `PigZombie`, two natural `1%` `SpawnerAnimals` Spider Jockeys, six `1/8` and one `1/256` (4-chicken) `EntityEgg` hatches, `TileEntityMobSpawner` pig cycles, oak/spruce/birch sapling growth to full trees, wheat maturity (stage 7), and natural snow and ice formation | pending reseal |
+| `float-drift` | Three clients, 6,000 ticks (`mobs=0`, `digest-every 500`, `observe-every 25`, fresh world): sustained 3D minecart roller-coaster loop (powered, curved, sloped, and detector rails) with ridden and unridden carts, fueled furnace minecart on a parallel oval loop, player-steered and current-driven boats in a water basin, and 30 waves of falling sand (torch/slab), cobweb-slowed falling gravel (`fallTime > 100`), and ballistic bow arrows | pending reseal |
 
 `m1-world.trace` (about 1.5 MB) is published next to its script; the others are frozen by hash.
 `m1-world` exercises worldgen scheduled ticks (about 235,000 pending at setup), lava and water
@@ -929,6 +938,32 @@ flies over and drops into the pen, where a charged creeper explodes next to her.
 
 An earlier version of this case set `difficulty 2`, which no Beta 1.7.3 server can have, and
 wrote the weather after the World constructor, so the storm started at strength 0.
+
+### Deterministic seed searches (`rare-events`)
+
+`rare-events.script` rolls every rare Beta 1.7.3 event through unmodified vanilla RNG paths on
+biome-border world seed `17320110808` (`spawn -132 64 -165`, `rand-seed 17320115001`,
+`dist-seed 17320115002`, `entity-seed 17320115004`, level.dat `time 13500`, `rain 12000 1`,
+`thunder 12000 1`):
+
+- **Snow/ice and rain biome border**: around spawn `(-132, 64, -165)`, 257 preloaded chunks lie in
+  Taiga/Tundra (snow-capable, forming 179 snow layers `78` and 36 ice blocks `79` around `alice`),
+  while 160 blocks south (`bob`'s station) lies in a rain-capable biome where `canLightningStrikeAt`
+  passes.
+- **Natural lightning strike**: `World.doRandomUpdateTicks` strikes `(-134, 64, -35)` (`rel=(-2, 64,
+  130)`) during ticks `9440..9480`, turning two penned pigs (`eid 10703, 10704`) into `PigZombie`
+  (`eid 10706, 10707`), charging two creepers (`eid 10701, 10702`), and lighting fire (`51`) on the
+  plank floor inside `EntityLightningBolt.onUpdate` (which places fire on re-flash without a
+  `difficultySetting >= 2` check).
+- **1% Spider Jockeys**: `SpawnerAnimals` naturally rolls two Spider Jockeys at ticks `18`
+  (`Spider 331` + `Skeleton 332`) and `2880` (`Spider 8631` + `Skeleton 8632`).
+- **1/8 and 1/256 egg hatches**: each `EntityEgg` seeds its `Entity.rand` with
+  `new Random(17320115004 + entityId)`. After three `nextGaussian()` calls in
+  `setThrowableHeading`, `eid 11115` (thrown at tick `10356`) rolls `nextInt(8) == 0 &&
+  nextInt(32) == 0`, hatching four chickens (`eid 11116..11119`) at tick `10358`, alongside six
+  `1/8` single-chicken hatches.
+- **Growth and spawners**: 10 saplings grow to full oak, spruce, and birch trees, two wheat plots
+  reach stage 7 maturity (`meta 7`), and a lit grass-pad `TileEntityMobSpawner` spawns 16 pigs.
 
 ## Coverage
 
@@ -1082,6 +1117,78 @@ guards, and exhaustive bitmask switches), leaving **`770` uncovered branches acr
   - Remaining blocks (`BlockFire` 12, `BlockRedstoneWire` 8, `BlockFluid` 7 of 8, `BlockRail` 7, `BlockPortal` 6, `BlockFarmland` 6, `BlockButton` 5 of 26, `BlockRedstoneTorch` 5, `BlockLadder` 5, `BlockStationary` 5, `BlockPistonBase` 4 of 18, `BlockPistonMoving` 4 of 8, `BlockDoor` 4 of 10, `BlockBed` 4 of 8, `BlockLeaves` 4, `BlockRedstoneOre` 4, `BlockSapling` 3, `BlockCrops` 3, `BlockSand` 3, `BlockRedstoneRepeater` 2, `BlockDispenser` 2, `BlockPressurePlate` 2, `BlockSign` 2, `BlockMushroom` 2, `BlockTorch` 1 of 6, `BlockFlowing` 1, `BlockReed` 1, `BlockFlower` 1, `BlockStairs` 1, `BlockSnow` 1, `BlockIce` 1, `BlockSnowBlock` 1, `BlockGravel` 1, `Explosion` 1): ~118 branches total.
   - Worldgen feature terrain-clipping edges (`WorldGenTaiga1` 6, `WorldGenTaiga2` 6, `WorldGenForest` 6, `WorldGenTrees` 5, `ChunkProviderGenerate` 3, `BiomeGenBase` 2, `WorldGenDeadBush` 2, `WorldGenBigTree` 1, `WorldGenDungeons` 1, `WorldGenTallGrass` 1): 33 branches (also covered to `98.3%` reachable in the `worldgen ∪ server-simulation` union; see [unreachable code](unreachable-code.md)).
 
+### Rare-tail cases (44-run BEFORE vs 51-run AFTER, unfrozen)
+
+Seven Beta 1.7.3 vanilla cases aimed at the rare tail above. They are committed without
+`.sha256` files: the integration reseal freezes them. Each was run on a cloud VM as one unfrozen
+`--server-lockstep CASE` (4 processes, twins MATCH) under `WORLDLINE_LOCKSTEP_COVERAGE=1`; runtime
+is the wall time of that coverage run on 8 vCPUs, shared by up to three cases. "Alone" counts the
+simulation branches the case adds to the 44 frozen runs by itself.
+
+| Case | Ticks | Targets | Alone | Trace sha256 | Runtime |
+| --- | ---: | --- | ---: | --- | ---: |
+| `mp-rare-long-garden` | 13000 | random ticks and long timers: stairs light, farmland and crop shapes, sapling crowns at the build limit, lava fire spread, fire in rain, chicken egg, arrow 1200-tick and block loss, item age 6000, far-animal despawn | +39 | `1be6856b560e01bfaa9c37425d247e4460fac6a8603f5cb87d9fb3968cff586e` | 77 s |
+| `mp-rare-sleep-nightmare` | 1100 | `performSleepSpawning` reaching the bed, spot fallback, y clamps | +16 | `862ed94df3d469628ee02e52cb019f8ac6315a3bd8b63012e4f47ce694337272` | 61 s |
+| `mp-rare-player-odds` | 1320 | player one-offs: occupied-bed scan, flint, shears, ice over water, note on sand, furnace cart coal, pig rider and fall | +18 | `dc37027e077ecdff406e02d937212a3e2497fab3085953779a944427b5d596c6` | 71 s |
+| `mp-rare-wolf-creeper` | 420 | tamed-wolf care, owner blow, sourceless damage, creeper fuse with lost target | +7 | `22cbb2dd0c589a63c1e40029e3a0c68f69585fcec5a69864583d137d0fc02f00` | 49 s |
+| `mp-rare-boat-steer` | 140 | steered boat past the 0.4 clamps, wall wreck at speed, ridden boat punched apart | +11 | `01250ac3e4440441787600b182649462835727a36f19bc3e1b16907ad181de18` | 38 s |
+| `mp-rare-beds-portal` | 3000 | bed status edges, relog asleep, spawn bed gone, morning wake | +7 | `92e5764a84728e597ebea3dc85396b3aa1e16a6af99b9a438fb5766fdb8da52c` | 53 s |
+| `mp-rare-fishing-line` | 420 | hook on its own angler, line snap past 32 blocks | +3 | `8289b84f8cf2a29f5168866b4b081a4f6eee556e54860e713780bffe24295d5f` | 47 s |
+
+`mp-rare-long-garden` and `mp-rare-beds-portal` use `observe-every` (200 and 20). The sky-platform
+cases build relative to a player's feet (`pset`): a client climbs on ground with `move`, the
+platform is laid under it, the others `/tp` to it, so the random ±10 login offset does not matter.
+
+Aggregate simulation branches, 44 frozen runs plus the seven: `7,673 -> 7,771 / 8,879`
+(`86.4% -> 87.5%` raw, `90.9% -> 92.0%` of the `8,443` reachable; `770 -> 672` uncovered reachable).
+Branches added (union): `SpawnerAnimals.performSleepSpawning` 13, `EntityBoat.onUpdate` 9,
+`World.getBlockLightValue_do` 4, `BlockStationary.updateTick` 4, the sapling tree generators 7
+(`WorldGenForest` 3, `WorldGenTaiga2` 3, `WorldGenTrees` 1), `BlockFarmland` 6, `EntityPlayer` 7
+(`goToSleep` 2, `func_25051_a`, `func_27015_h`, `isPlayerFullyAsleep`, `onUpdate`,
+`readEntityFromNBT`), `EntityWolf` 4, `BlockBed` 4, `BlockSapling.updateTick` 3,
+`EntityArrow.onUpdate` 3, `BlockCrops` 3, two each in `BlockFire.updateTick`,
+`BlockLeaves.harvestBlock`, `BlockRedstoneOre.func_320_h`, `EntityCreeper.onUpdate`,
+`EntityFish.onUpdate` and `EntityPig`, and one each in `EntityChicken.onLivingUpdate` (egg),
+`EntityItem.onUpdate` (age 6000), `EntityLiving.func_27013_Q`, `EntityMinecart.interact`,
+`EntityCow.interact`, `EntityBoat.attackEntityFrom`, `EntityPlayerMP.wakeUpPlayer`,
+`Entity.updateRidden`, `World.setBlock`, `World.tick`, `World.updateEntityWithOptionalForce`,
+`BlockFluid.func_298_c`, `BlockGravel`, `BlockIce`, `BlockNote`, `BlockTNT`, `BlockSnow`,
+`BlockReed` and `BlockDispenser`: 98 in all. Seed-dependent ones moved between iterations
+(slimes, one fire spread direction, one tree height); the counts are those of the committed
+scripts. Branch-level counts come from the run's execution data analysed
+with JaCoCo's own analyzer, one synthetic line per instruction (an off-repo scratch tool), checked
+against the aggregate total.
+
+Targets found unreachable on a Beta 1.7.3 dedicated server while building these cases (not yet in
+`unreachable.tsv`):
+
+- `BlockStairs.updateTick`: stairs are never scheduled (every `scheduleUpdateTick` caller passes
+  its own id, stairs have no `tickOnLoad`), so the census row stays PARTIAL.
+- `EntityLightningBolt.<init>` fire placement (12): needs `difficultySetting >= 2`; the server's
+  difficulty is `spawn-monsters ? 1 : 0`.
+- `BlockMushroom.updateTick` second `isAirBlock`/`canBlockStay` test (2): repeats the first on an
+  unchanged cell. Spreading itself is covered.
+- `WorldGenTrees`/`WorldGenForest`/`WorldGenTaiga2` `y < 128 - h - 1` false (3): the height loop
+  already rejected `y + h + 1 > 127`.
+- `EntityWolf.interact` stack left after feeding (1): food stacks to 1 in Beta.
+- `Block.canPlaceBlockAt` false through `BlockCactus`/`BlockFlower`/`BlockCake` (3) and
+  `BlockPumpkin` (1): `World.canBlockBePlacedAt` only lets liquids, fire and snow through, and all
+  of them are ground cover.
+- `BlockTorch.updateTick` metadata 0 (1): `onBlockAdded` sets the facing before any tick.
+- `BlockRedstoneOre.updateTick` on unlit ore (1): only lit ore ticks.
+- `EntityCreeper.func_28013_b` negative fuse (1): decremented only from a positive value.
+- `BlockBed.blockActivated` second-half test after the nether explosion (1): needs a bed clicked
+  in the nether, outside these cases.
+
+Still uncovered and reachable, with what the cases above tried: `EntityPlayer.goToSleep` while
+already asleep (the click relative to a sleeper's feet missed the bed), `EntityPlayerMP` portal
+with the nether off and riding into a portal (`@314`, `@336`; the lit portal stood, the branch was
+not reached), map sync under chunk backpressure, `EntityFish` dead angler and dead hooked entity,
+the boat's snow-layer and dead-rider checks, wolf whining below 10 health, creeper killed by a
+skeleton, slimes (natural spawning, seen once and lost when the seeds moved), and the `World`,
+`Chunk`, `ChunkProviderServer`, `MetadataChunkBlock`, `ChunkCache` and `Teleporter` edges listed
+above.
+
 ### Historical server-gaps snapshot (19-run BEFORE vs 26-run AFTER)
 
 The tables below record the earlier server-gaps run before the setup fixes
@@ -1199,13 +1306,13 @@ guards:
   and `WorldChunkManagerHell.func_4065_a` (8, client biome query).
 
 Before version 2 the frozen evidence covered 1293 of 3288 methods and 3654 of 12653 branches
-(`m2-inputs`; `m1-world` 980 and 2635): 3010 of 8879 simulation branches (33.9%). The 26-script
-suite now covers **7255 of 8879 simulation branches (81.7%)**, **11501 of 12730 simulation lines
-(90.3%)** and **9633 of 12653 server branches (76.1%)** in a clean aggregate merge. Largest
-remaining uncovered simulation classes (missed branches): World 166, Entity 58, BlockPistonBase 57,
-EntityWolf 57, BlockLever 49, EntityPlayer 49, BlockButton 48, BlockRedstoneWire 44,
-EntityMinecart 41, EntityFish 35, EntityLiving 33, BlockFire 30, BlockBed 29, BlockDoor 29,
-BlockPumpkin 29.
+(`m2-inputs`; `m1-world` 980 and 2635): 3010 of 8879 simulation branches (33.9%). The 30-script
+suite (those 26 plus the four long-duration cases) covered **7316 of 8879 simulation branches
+(82.4%)**, **11552 of 12730 simulation lines (90.7%)**, **105125 of 125680 server instructions
+(83.6%)** and **9731 of 12653 server branches (76.9%)** in a clean aggregate merge. Largest remaining uncovered simulation classes (missed
+branches): World 157, Entity 57, BlockPistonBase 57, EntityWolf 55, EntityPlayer 49, BlockLever 49,
+BlockButton 48, EntityMinecart 39, BlockRedstoneWire 39, EntityFish 35, BlockPumpkin 29,
+BlockDoor 29, BlockBed 29, EntityLiving 28, BlockRail 26.
 
 ## Version 4: Minecraft 1.2.5 (`--game 1.2.5`)
 
@@ -1416,3 +1523,36 @@ draws and login handshake):
 - Minecraft 1.2.5 End boss fights (`EntityDragon` / Ender Crystal destruction and End portal exit
   generation) are not yet scripted beyond End dimension initialization, preloading and Enderman
   activity in `nether`.
+
+
+### Intermediate light values
+
+On a vanilla Beta version 1 or 2 script, `observe-light-updates 1` samples the first world-tick
+light queue with at least two pending regions. The recorder copies the bounds of those two entries
+before either is removed. Immediately after the first update returns, it reads sky and block light
+in their union from already loaded cells, in coordinate order. The `midlight` lines appear under
+the corresponding tick. Setup lighting, queue positions and Java object identities are outside
+this observation. Scripts that omit the key keep their original trace bytes.
+
+The `vanilla/lighting` entry runs through `--server-lockstep verify-lighting`. Its full freeze
+uses `--server-lockstep freeze-lighting`. The sensitivity view for a single frozen case is
+`python3 -B tools/harness/sensitivity/run.py light-order --case light-pair`. To measure the
+existing vanilla corpus, run `python3 -B tools/harness/sensitivity/light_campaign.py`. This
+runs each opt-in script on the official server, on its unmodified recompile, and on the recompile
+with the light-order intervention. It authenticates the official trace's legacy projection against
+the original frozen case. An optional `--before ATLAS.json` validates the earlier controls, and
+`--extra-script PATH` includes a separately frozen case with an adjacent SHA-256 file.
+
+The queue-order mutation ran in every one of the 45 legacy cases. Their original observations
+matched the official server in all 45. With intermediate light enabled, ten cases exposed the
+inversion. The first difference occurred at tick 1 in `bigtree-ceiling`, `block-physics`,
+`m2-inputs`, `mushroom-spread` and `repeater-piston-race`. It occurred at tick 3 in
+`generated-17320110803`, `generated-17320110804`, `mp-minecart-collisions`,
+`mp-piston-moving-window` and `mp-pvp-wolves-handoff`. The other 35 cases matched even with the
+mutation active. Across the 45 cases, 20 of the 214 intermediate readings differed in block light.
+Every unmodified recompile reproduced the complete official observation. Removing the intermediate
+readings and restoring the legacy headers reproduced the original frozen hash for every case.
+
+The separate two-tick `light-pair` case places one glowstone block. Of its 342 intermediate
+readings, 36 differ in sky light and one differs in block light. The first difference is sky light
+at (6, 64, -58), which changes from 0 to 14.

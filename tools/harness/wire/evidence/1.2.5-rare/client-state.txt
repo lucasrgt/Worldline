@@ -1,0 +1,8 @@
+stage.r00_server_ping reply=Worldline 1.2.5 Wire Oracle|0|20
+stage.r01_login pos=(8.500,70.000,8.500) chunks49=49
+stage.r02_weather raining=true lightning=true
+stage.r03_sleep_clear raining=false time=24083
+stage.r04_sign_creative_abilities creative=false blockSign=63
+stage.r05_painting_sheep_crit sandY70=12
+stage.r06_vehicles_end_respawn dim=0 health=20
+stage.r07_logout clean=true headless=true

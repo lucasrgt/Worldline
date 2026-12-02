@@ -15,6 +15,11 @@ final class OfficialLockstepGame implements LockstepGame {
   private final OfficialLockstepRegistry registry = new OfficialLockstepRegistry(worlds);
 
   @Override
+  public LockstepLightSteps.Access lightAccess() {
+    return new OfficialLightAccess();
+  }
+
+  @Override
   public void create(LockstepScript script, File directory) {
     worlds.create(script, directory);
   }

@@ -50,15 +50,20 @@ final class ClientstepWindowTwins {
 
   /** With scene set, each process writes the title screen's RGBA framebuffer instead of a trace. */
   String agree(Path script, boolean scene) throws Exception {
+    return agree(script, scene, false);
+  }
+
+  /** As above; {@code confirm} runs the official twin once, for a case whose 4/4 proof holds (FreezeProof). */
+  String agree(Path script, boolean scene, boolean confirm) throws Exception {
     String name = ClientstepWorkspace.stem(script);
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
     List<String> audio = new ArrayList<>();
     Path logs = Files.createDirectories(out.resolve("logs"));
-    for (String twin : VerifyMode.twins(TWINS)) {
+    for (String twin : confirm ? new String[] {"official"} : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<>();
       List<ClientstepWindowDisplay> displays = new ArrayList<>();
       try {
-        for (int run = 1; run <= VerifyMode.runs(); run++) {
+        for (int run = 1; run <= (confirm ? 1 : VerifyMode.runs()); run++) {
           Path directory = out.resolve("runs/" + name + "-" + twin + "-" + run);
           if (Files.exists(directory))
             w.delete(directory);

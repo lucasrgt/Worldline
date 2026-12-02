@@ -14,6 +14,11 @@ final class MappedLockstepGame implements LockstepGame {
   private final MappedLockstepRegistry registry = new MappedLockstepRegistry(worlds);
 
   @Override
+  public LockstepLightSteps.Access lightAccess() {
+    return new MappedLightAccess();
+  }
+
+  @Override
   public void create(LockstepScript script, File directory) {
     worlds.create(script, directory);
   }

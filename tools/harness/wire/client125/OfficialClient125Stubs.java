@@ -39,6 +39,13 @@ final class OfficialClient125Stubs {
     mc.g = WireRandom.allocateWithoutConstructor(NoopRenderGlobal.class);
     mc.j = new cw(null, mc.p);
     mc.t = new NoopLoadingScreen(mc);
+    try {
+      java.lang.reflect.Field f = Minecraft.class.getDeclaredField("ad");
+      f.setAccessible(true);
+      f.set(mc, new NoopSaveFormat());
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
     mc.D = WireRandom.allocateWithoutConstructor(NoopMouseHelper.class);
     mc.R = true;
     return mc;
@@ -253,5 +260,17 @@ final class OfficialClient125Stubs {
       super.c();
       hook.run();
     }
+  }
+
+  static final class NoopSaveFormat implements kb {
+    @Override public String a() { return "worldline"; }
+    @Override public akp a(String name, boolean flag) { return null; }
+    @Override public java.util.List<Object> b() { return java.util.Collections.emptyList(); }
+    @Override public void d() {}
+    @Override public wq b(String name) { return null; }
+    @Override public void c(String name) {}
+    @Override public void a(String oldName, String newName) {}
+    @Override public boolean a(String name) { return false; }
+    @Override public boolean a(String name, rw progress) { return false; }
   }
 }

@@ -94,6 +94,10 @@ public final class AcceptedPersonalTransactionSmoke {
         + ";predicted=" + take.predicted() + ",empty;cursor=empty,stone,empty");
     System.out.println("WORLDLINE_M55_STATE=slot36=stone,empty,stone;peer=stone,empty,stone;items="
         + player.inventoryItems());
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null)
+      System.out.println("WORLDLINE_M55_OBSERVED=window=" + take.before().windowId() + ",slot=" + take.slot()
+          + ",actions=" + take.actionId() + "+" + place.actionId() + ",acks=accepted,slot=stone+empty+stone"
+          + ",cursor=empty+stone+empty,peer=matched,persisted=" + player.inventoryItems());
     System.out.println("WORLDLINE_M55_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M55_SIGNATURE=" + sha256(TRACE));
   }

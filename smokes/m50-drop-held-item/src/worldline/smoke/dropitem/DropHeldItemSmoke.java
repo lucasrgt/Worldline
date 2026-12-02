@@ -41,6 +41,7 @@ public final class DropHeldItemSmoke {
     RemoteInventoryView before, after;
     RemoteHeldItem empty;
     ServerPlayerState player;
+    List<String> connected;
     try {
       server.boot();
       B173PlayerSeed.writeHolding(workspace, actorName, 4.5D, 60D, 4.5D, 1, 1, 0);
@@ -53,7 +54,8 @@ public final class DropHeldItemSmoke {
           "held seed drifted");
       observer.connect();
       observer.synchronizePose();
-      requirePlayers(server.players(), actorName, observerName);
+      connected = server.players();
+      requirePlayers(connected, actorName, observerName);
       observer.awaitPeerHeldItem(new RemoteHeldItem(actorName, 1, 0));
       actor.dropHeldItem();
       after = worldline.test.WorldlineSmokeAwait.awaitEntity(
@@ -78,6 +80,11 @@ public final class DropHeldItemSmoke {
     System.out.println("WORLDLINE_M50_LOCAL=before=" + before.slot(36).item() + ";after=empty");
     System.out.println("WORLDLINE_M50_PEER=" + empty);
     System.out.println("WORLDLINE_M50_PERSISTED=items=" + player.inventoryItems());
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null) {
+      System.out.println("WORLDLINE_M50_OBSERVED=clients=" + connected.size()
+          + ",initial=stone,action=drop-current,wire=packet14-status4,local=empty,peer=empty,persisted="
+          + player.inventoryItems() + ",disconnect=clean");
+    }
     System.out.println("WORLDLINE_M50_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M50_SIGNATURE=" + sha256(TRACE));
   }

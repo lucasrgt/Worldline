@@ -40,6 +40,10 @@ final class ClientstepConnectRun {
 
   /** Runs the server and the client to completion; the returned client process has exited. */
   Process run(String twin, Path script, Path directory, Client client) throws Exception {
+    return run(twin, script, directory, client, null);
+  }
+
+  Process run(String twin, Path script, Path directory, Client client, Path candidate) throws Exception {
     Map<String, String> header = header(script);
     Path dir = directory.resolve("server");
     Files.createDirectories(dir);
@@ -79,7 +83,10 @@ final class ClientstepConnectRun {
           + classes.resolve("wire-headless") + sep + preCli;
     }
     Path log = dir.resolve("server.log");
-    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(dir.toFile())
+    List<String> launch = candidate == null ? JvmThroughput.command(command)
+        : List.of(candidate.toString(), "--step-port", Integer.toString(step),
+            "--connect-script", script.toAbsolutePath().toString());
+    ProcessBuilder builder = new ProcessBuilder(launch).directory(dir.toFile())
         .redirectErrorStream(true).redirectOutput(log.toFile());
     TwinJava.stripDisplay(builder);
     // the server and the client run together: one two-slot reservation that both draw on

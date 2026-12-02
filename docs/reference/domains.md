@@ -1,13 +1,13 @@
 ---
 title: Evidence domains
-description: The seven things Worldline records about Minecraft Beta 1.7.3 and 1.2.5, how a record is checked, and the variant axis that applies to each.
+description: The eight things Worldline records about Minecraft Beta 1.7.3 and 1.2.5, how a record is checked, and the variant axis that applies to each.
 status: stable
 since: 2.0
 ---
 
 # Evidence domains
 
-Worldline records the behavior of the official Minecraft Beta 1.7.3 and 1.2.5 JARs in seven
+Worldline records the behavior of the official Minecraft Beta 1.7.3 and 1.2.5 JARs in eight
 domains. A frozen record is called evidence. Each domain has its own evidence, one PIN per game,
 variant and domain, and the same acceptance rule.
 
@@ -17,6 +17,7 @@ variant and domain, and the same acceptance rule.
 | `client-simulation` | The client's tick, physics, movement and events | 35 client lockstep scripts, the controlled client tick and 12 real-window cases | 6 client lockstep cases |
 | `protocol` | Dedicated-server behavior seen by a Protocol 14 client, as one receipt per scenario: its frozen signal and signature in `suite.tsv` | 577 server scenarios | none |
 | `wire` | Full packet transcripts of client and server sessions, both directions | single-client and two-client sessions (Protocol 14) | single-client and two-client sessions (Protocol 29) |
+| `lighting` | Stored sky and block light between two queued server updates | one glowstone placement | none |
 | `worldgen` | Chunk generation, population and lighting | 61 terrain traces | the 1.2.5 terrain suites |
 | `saves` | Region files, level and player data, NBT schemas | save cases with digests and schemas | save cases with digests and schemas |
 | `rendering` | What the client draws | recorded, not pinned | none |

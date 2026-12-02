@@ -14,12 +14,14 @@ header lockstep-script {version}
 comments
 doc docs/reference/server-simulation.md#script-format-lockstep-script-1
 evidence tools/harness/lockstep/evidence/*.script
+evidence evidence/b1.7.3/vanilla/lighting/*.script
 evidence evidence/**/server-simulation/*.script
 evidence tools/harness/lockstep/mod-scripts/**/*.script
 
 writer tools/harness/lockstep/generator/LockstepGenerator.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
 writer tools/harness/lockstep/generator/GeneratedModInputs.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
 writer tools/harness/lockstep/generator/GeneratedMods125.java append\("(@)\x20"\)
+writer tools/harness/sensitivity/light_campaign.py magic\x20\+\x20b"\\n([a-z][a-z-]*)\x201\\n"
 writer tools/harness/ServerLockstepScripts.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))
 writer modules/testapi/src/main/java/worldline/testapi/ScenarioCompiler.java ((?<=append\(")(?:@|[a-z][a-z0-9-]*)(?=\x20)|(?<=\\n)[a-z][a-z0-9-]*(?=\x20)|(?<=")[a-z][a-z-]*-seed(?="))(?=(?s:.*?)CompiledScenario\x20compileClientSimulation\()
 
@@ -82,7 +84,14 @@ line anchor v2-4 once
   mode anchor2
 line ticks once
   ticks uint
+# Beta vanilla diagnostic. The first queued light pair in a tick is sampled after its first update.
+line observe-light-updates v1-2 once
+  on bool01
 line digest-every once
+  every positive
+# Optional: emit a snapshot every N ticks (plus input and digest ticks); absent means 1. Only the
+# hand-written long-duration cases set it, so no generator writes it: noscan.
+line observe-every once noscan
   every positive
 line nether-rand-seed v2-4 once
   value long

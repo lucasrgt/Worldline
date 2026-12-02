@@ -1,0 +1,565 @@
+lockstep-script 2
+# Boats in an 11 x 11 still-water pool on a sky platform alice climbs to. bob uses the boat alice
+# rides and punches it apart under her (rider set down). alice takes a second boat and steers it
+# (riding Packet13 motion, a fifth of which goes into the boat each tick) past the 0.4 clamp in -x,
+# -z and +z, under snow layers set over the water, then diagonally into the pool wall, which wrecks it
+# at speed (three planks, two sticks). bob boards a third boat and logs out while riding it.
+seed 17320110707
+rand-seed 17320995501
+dist-seed 17320995502
+math-seed 17320995503
+entity-seed 17320995504
+container-seed 17320995505
+nether-rand-seed 17320995511
+nether-dist-seed 17320995512
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -34 64 -19
+time 4000
+ticks 140
+digest-every 35
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 6 move 0 0 2 0 0
+@ 7 move 0 0 2 0 0
+@ 8 move 0 0 2 0 0
+@ 9 move 0 0 2 0 0
+@ 10 move 0 0 2 0 0
+@ 11 move 0 0 2 0 0
+@ 12 move 0 0 2 0 0
+@ 13 move 0 0 2 0 0
+@ 14 move 0 0 2 0 0
+@ 15 move 0 0 2 0 0
+@ 16 move 0 0 2 0 0
+@ 17 move 0 0 2 0 0
+@ 18 move 0 0 2 0 0
+@ 19 move 0 0 2 0 0
+@ 20 move 0 0 2 0 0
+@ 21 pset 0 -7 -1 -7 1 0
+@ 21 pset 0 -7 -1 -6 1 0
+@ 21 pset 0 -7 -1 -5 1 0
+@ 21 pset 0 -7 -1 -4 1 0
+@ 21 pset 0 -7 -1 -3 1 0
+@ 21 pset 0 -7 -1 -2 1 0
+@ 21 pset 0 -7 -1 -1 1 0
+@ 21 pset 0 -7 -1 0 1 0
+@ 21 pset 0 -7 -1 1 1 0
+@ 21 pset 0 -7 -1 2 1 0
+@ 21 pset 0 -7 -1 3 1 0
+@ 21 pset 0 -7 -1 4 1 0
+@ 21 pset 0 -7 -1 5 1 0
+@ 21 pset 0 -7 -1 6 1 0
+@ 21 pset 0 -7 -1 7 1 0
+@ 21 pset 0 -6 -1 -7 1 0
+@ 21 pset 0 -6 -1 -6 1 0
+@ 21 pset 0 -6 -1 -5 1 0
+@ 21 pset 0 -6 -1 -4 1 0
+@ 21 pset 0 -6 -1 -3 1 0
+@ 21 pset 0 -6 -1 -2 1 0
+@ 21 pset 0 -6 -1 -1 1 0
+@ 21 pset 0 -6 -1 0 1 0
+@ 21 pset 0 -6 -1 1 1 0
+@ 21 pset 0 -6 -1 2 1 0
+@ 21 pset 0 -6 -1 3 1 0
+@ 21 pset 0 -6 -1 4 1 0
+@ 21 pset 0 -6 -1 5 1 0
+@ 21 pset 0 -6 -1 6 1 0
+@ 21 pset 0 -6 -1 7 1 0
+@ 21 pset 0 -5 -1 -7 1 0
+@ 21 pset 0 -5 -1 -6 1 0
+@ 21 pset 0 -5 -1 -5 1 0
+@ 21 pset 0 -5 -1 -4 1 0
+@ 21 pset 0 -5 -1 -3 1 0
+@ 21 pset 0 -5 -1 -2 1 0
+@ 21 pset 0 -5 -1 -1 1 0
+@ 21 pset 0 -5 -1 0 1 0
+@ 21 pset 0 -5 -1 1 1 0
+@ 21 pset 0 -5 -1 2 1 0
+@ 21 pset 0 -5 -1 3 1 0
+@ 21 pset 0 -5 -1 4 1 0
+@ 21 pset 0 -5 -1 5 1 0
+@ 21 pset 0 -5 -1 6 1 0
+@ 21 pset 0 -5 -1 7 1 0
+@ 21 pset 0 -4 -1 -7 1 0
+@ 21 pset 0 -4 -1 -6 1 0
+@ 21 pset 0 -4 -1 -5 1 0
+@ 21 pset 0 -4 -1 -4 1 0
+@ 21 pset 0 -4 -1 -3 1 0
+@ 21 pset 0 -4 -1 -2 1 0
+@ 21 pset 0 -4 -1 -1 1 0
+@ 21 pset 0 -4 -1 0 1 0
+@ 21 pset 0 -4 -1 1 1 0
+@ 21 pset 0 -4 -1 2 1 0
+@ 21 pset 0 -4 -1 3 1 0
+@ 21 pset 0 -4 -1 4 1 0
+@ 21 pset 0 -4 -1 5 1 0
+@ 21 pset 0 -4 -1 6 1 0
+@ 21 pset 0 -4 -1 7 1 0
+@ 21 pset 0 -3 -1 -7 1 0
+@ 21 pset 0 -3 -1 -6 1 0
+@ 21 pset 0 -3 -1 -5 1 0
+@ 21 pset 0 -3 -1 -4 1 0
+@ 21 pset 0 -3 -1 -3 1 0
+@ 21 pset 0 -3 -1 -2 1 0
+@ 21 pset 0 -3 -1 -1 1 0
+@ 21 pset 0 -3 -1 0 1 0
+@ 21 pset 0 -3 -1 1 1 0
+@ 21 pset 0 -3 -1 2 1 0
+@ 21 pset 0 -3 -1 3 1 0
+@ 21 pset 0 -3 -1 4 1 0
+@ 21 pset 0 -3 -1 5 1 0
+@ 21 pset 0 -3 -1 6 1 0
+@ 21 pset 0 -3 -1 7 1 0
+@ 21 pset 0 -2 -1 -7 1 0
+@ 21 pset 0 -2 -1 -6 1 0
+@ 21 pset 0 -2 -1 -5 1 0
+@ 21 pset 0 -2 -1 -4 1 0
+@ 21 pset 0 -2 -1 -3 1 0
+@ 21 pset 0 -2 -1 -2 1 0
+@ 21 pset 0 -2 -1 -1 1 0
+@ 21 pset 0 -2 -1 0 1 0
+@ 21 pset 0 -2 -1 1 1 0
+@ 21 pset 0 -2 -1 2 1 0
+@ 21 pset 0 -2 -1 3 1 0
+@ 21 pset 0 -2 -1 4 1 0
+@ 21 pset 0 -2 -1 5 1 0
+@ 21 pset 0 -2 -1 6 1 0
+@ 21 pset 0 -2 -1 7 1 0
+@ 21 pset 0 -1 -1 -7 1 0
+@ 21 pset 0 -1 -1 -6 1 0
+@ 21 pset 0 -1 -1 -5 1 0
+@ 21 pset 0 -1 -1 -4 1 0
+@ 21 pset 0 -1 -1 -3 1 0
+@ 21 pset 0 -1 -1 -2 1 0
+@ 21 pset 0 -1 -1 -1 1 0
+@ 21 pset 0 -1 -1 0 1 0
+@ 21 pset 0 -1 -1 1 1 0
+@ 21 pset 0 -1 -1 2 1 0
+@ 21 pset 0 -1 -1 3 1 0
+@ 21 pset 0 -1 -1 4 1 0
+@ 21 pset 0 -1 -1 5 1 0
+@ 21 pset 0 -1 -1 6 1 0
+@ 21 pset 0 -1 -1 7 1 0
+@ 21 pset 0 0 -1 -7 1 0
+@ 21 pset 0 0 -1 -6 1 0
+@ 21 pset 0 0 -1 -5 1 0
+@ 21 pset 0 0 -1 -4 1 0
+@ 21 pset 0 0 -1 -3 1 0
+@ 21 pset 0 0 -1 -2 1 0
+@ 21 pset 0 0 -1 -1 1 0
+@ 21 pset 0 0 -1 0 1 0
+@ 21 pset 0 0 -1 1 1 0
+@ 21 pset 0 0 -1 2 1 0
+@ 21 pset 0 0 -1 3 1 0
+@ 21 pset 0 0 -1 4 1 0
+@ 21 pset 0 0 -1 5 1 0
+@ 21 pset 0 0 -1 6 1 0
+@ 21 pset 0 0 -1 7 1 0
+@ 21 pset 0 1 -1 -7 1 0
+@ 21 pset 0 1 -1 -6 1 0
+@ 21 pset 0 1 -1 -5 1 0
+@ 21 pset 0 1 -1 -4 1 0
+@ 21 pset 0 1 -1 -3 1 0
+@ 21 pset 0 1 -1 -2 1 0
+@ 21 pset 0 1 -1 -1 1 0
+@ 21 pset 0 1 -1 0 1 0
+@ 21 pset 0 1 -1 1 1 0
+@ 21 pset 0 1 -1 2 1 0
+@ 21 pset 0 1 -1 3 1 0
+@ 21 pset 0 1 -1 4 1 0
+@ 21 pset 0 1 -1 5 1 0
+@ 21 pset 0 1 -1 6 1 0
+@ 21 pset 0 1 -1 7 1 0
+@ 21 pset 0 2 -1 -7 1 0
+@ 21 pset 0 2 -1 -6 1 0
+@ 21 pset 0 2 -1 -5 1 0
+@ 21 pset 0 2 -1 -4 1 0
+@ 21 pset 0 2 -1 -3 1 0
+@ 21 pset 0 2 -1 -2 1 0
+@ 21 pset 0 2 -1 -1 1 0
+@ 21 pset 0 2 -1 0 1 0
+@ 21 pset 0 2 -1 1 1 0
+@ 21 pset 0 2 -1 2 1 0
+@ 21 pset 0 2 -1 3 1 0
+@ 21 pset 0 2 -1 4 1 0
+@ 21 pset 0 2 -1 5 1 0
+@ 21 pset 0 2 -1 6 1 0
+@ 21 pset 0 2 -1 7 1 0
+@ 21 pset 0 3 -1 -7 1 0
+@ 21 pset 0 3 -1 -6 1 0
+@ 21 pset 0 3 -1 -5 1 0
+@ 21 pset 0 3 -1 -4 1 0
+@ 21 pset 0 3 -1 -3 1 0
+@ 21 pset 0 3 -1 -2 1 0
+@ 21 pset 0 3 -1 -1 1 0
+@ 21 pset 0 3 -1 0 1 0
+@ 21 pset 0 3 -1 1 1 0
+@ 21 pset 0 3 -1 2 1 0
+@ 21 pset 0 3 -1 3 1 0
+@ 21 pset 0 3 -1 4 1 0
+@ 21 pset 0 3 -1 5 1 0
+@ 21 pset 0 3 -1 6 1 0
+@ 21 pset 0 3 -1 7 1 0
+@ 21 pset 0 4 -1 -7 1 0
+@ 21 pset 0 4 -1 -6 1 0
+@ 21 pset 0 4 -1 -5 1 0
+@ 21 pset 0 4 -1 -4 1 0
+@ 21 pset 0 4 -1 -3 1 0
+@ 21 pset 0 4 -1 -2 1 0
+@ 21 pset 0 4 -1 -1 1 0
+@ 21 pset 0 4 -1 0 1 0
+@ 21 pset 0 4 -1 1 1 0
+@ 21 pset 0 4 -1 2 1 0
+@ 21 pset 0 4 -1 3 1 0
+@ 21 pset 0 4 -1 4 1 0
+@ 21 pset 0 4 -1 5 1 0
+@ 21 pset 0 4 -1 6 1 0
+@ 21 pset 0 4 -1 7 1 0
+@ 21 pset 0 5 -1 -7 1 0
+@ 21 pset 0 5 -1 -6 1 0
+@ 21 pset 0 5 -1 -5 1 0
+@ 21 pset 0 5 -1 -4 1 0
+@ 21 pset 0 5 -1 -3 1 0
+@ 21 pset 0 5 -1 -2 1 0
+@ 21 pset 0 5 -1 -1 1 0
+@ 21 pset 0 5 -1 0 1 0
+@ 21 pset 0 5 -1 1 1 0
+@ 21 pset 0 5 -1 2 1 0
+@ 21 pset 0 5 -1 3 1 0
+@ 21 pset 0 5 -1 4 1 0
+@ 21 pset 0 5 -1 5 1 0
+@ 21 pset 0 5 -1 6 1 0
+@ 21 pset 0 5 -1 7 1 0
+@ 21 pset 0 6 -1 -7 1 0
+@ 21 pset 0 6 -1 -6 1 0
+@ 21 pset 0 6 -1 -5 1 0
+@ 21 pset 0 6 -1 -4 1 0
+@ 21 pset 0 6 -1 -3 1 0
+@ 21 pset 0 6 -1 -2 1 0
+@ 21 pset 0 6 -1 -1 1 0
+@ 21 pset 0 6 -1 0 1 0
+@ 21 pset 0 6 -1 1 1 0
+@ 21 pset 0 6 -1 2 1 0
+@ 21 pset 0 6 -1 3 1 0
+@ 21 pset 0 6 -1 4 1 0
+@ 21 pset 0 6 -1 5 1 0
+@ 21 pset 0 6 -1 6 1 0
+@ 21 pset 0 6 -1 7 1 0
+@ 21 pset 0 7 -1 -7 1 0
+@ 21 pset 0 7 -1 -6 1 0
+@ 21 pset 0 7 -1 -5 1 0
+@ 21 pset 0 7 -1 -4 1 0
+@ 21 pset 0 7 -1 -3 1 0
+@ 21 pset 0 7 -1 -2 1 0
+@ 21 pset 0 7 -1 -1 1 0
+@ 21 pset 0 7 -1 0 1 0
+@ 21 pset 0 7 -1 1 1 0
+@ 21 pset 0 7 -1 2 1 0
+@ 21 pset 0 7 -1 3 1 0
+@ 21 pset 0 7 -1 4 1 0
+@ 21 pset 0 7 -1 5 1 0
+@ 21 pset 0 7 -1 6 1 0
+@ 21 pset 0 7 -1 7 1 0
+@ 22 pset 0 -6 0 -6 1 0
+@ 22 pset 0 -6 1 -6 78 0
+@ 22 pset 0 -6 0 -5 1 0
+@ 22 pset 0 -6 1 -5 78 0
+@ 22 pset 0 -6 0 -4 1 0
+@ 22 pset 0 -6 1 -4 78 0
+@ 22 pset 0 -6 0 -3 1 0
+@ 22 pset 0 -6 1 -3 78 0
+@ 22 pset 0 -6 0 -2 1 0
+@ 22 pset 0 -6 1 -2 78 0
+@ 22 pset 0 -6 0 -1 1 0
+@ 22 pset 0 -6 1 -1 78 0
+@ 22 pset 0 -6 0 0 1 0
+@ 22 pset 0 -6 1 0 78 0
+@ 22 pset 0 -6 0 1 1 0
+@ 22 pset 0 -6 1 1 78 0
+@ 22 pset 0 -6 0 2 1 0
+@ 22 pset 0 -6 1 2 78 0
+@ 22 pset 0 -6 0 3 1 0
+@ 22 pset 0 -6 1 3 78 0
+@ 22 pset 0 -6 0 4 1 0
+@ 22 pset 0 -6 1 4 78 0
+@ 22 pset 0 -6 0 5 1 0
+@ 22 pset 0 -6 1 5 78 0
+@ 22 pset 0 -6 0 6 1 0
+@ 22 pset 0 -6 1 6 78 0
+@ 22 pset 0 -5 0 -6 1 0
+@ 22 pset 0 -5 1 -6 78 0
+@ 22 pset 0 -5 0 6 1 0
+@ 22 pset 0 -5 1 6 78 0
+@ 22 pset 0 -4 0 -6 1 0
+@ 22 pset 0 -4 1 -6 78 0
+@ 22 pset 0 -4 0 6 1 0
+@ 22 pset 0 -4 1 6 78 0
+@ 22 pset 0 -3 0 -6 1 0
+@ 22 pset 0 -3 1 -6 78 0
+@ 22 pset 0 -3 0 6 1 0
+@ 22 pset 0 -3 1 6 78 0
+@ 22 pset 0 -2 0 -6 1 0
+@ 22 pset 0 -2 1 -6 78 0
+@ 22 pset 0 -2 0 6 1 0
+@ 22 pset 0 -2 1 6 78 0
+@ 22 pset 0 -1 0 -6 1 0
+@ 22 pset 0 -1 1 -6 78 0
+@ 22 pset 0 -1 0 6 1 0
+@ 22 pset 0 -1 1 6 78 0
+@ 22 pset 0 0 0 -6 1 0
+@ 22 pset 0 0 1 -6 78 0
+@ 22 pset 0 0 0 6 1 0
+@ 22 pset 0 0 1 6 78 0
+@ 22 pset 0 1 0 -6 1 0
+@ 22 pset 0 1 1 -6 78 0
+@ 22 pset 0 1 0 6 1 0
+@ 22 pset 0 1 1 6 78 0
+@ 22 pset 0 2 0 -6 1 0
+@ 22 pset 0 2 1 -6 78 0
+@ 22 pset 0 2 0 6 1 0
+@ 22 pset 0 2 1 6 78 0
+@ 22 pset 0 3 0 -6 1 0
+@ 22 pset 0 3 1 -6 78 0
+@ 22 pset 0 3 0 6 1 0
+@ 22 pset 0 3 1 6 78 0
+@ 22 pset 0 4 0 -6 1 0
+@ 22 pset 0 4 1 -6 78 0
+@ 22 pset 0 4 0 6 1 0
+@ 22 pset 0 4 1 6 78 0
+@ 22 pset 0 5 0 -6 1 0
+@ 22 pset 0 5 1 -6 78 0
+@ 22 pset 0 5 0 6 1 0
+@ 22 pset 0 5 1 6 78 0
+@ 22 pset 0 6 0 -6 1 0
+@ 22 pset 0 6 1 -6 78 0
+@ 22 pset 0 6 0 -5 1 0
+@ 22 pset 0 6 1 -5 78 0
+@ 22 pset 0 6 0 -4 1 0
+@ 22 pset 0 6 1 -4 78 0
+@ 22 pset 0 6 0 -3 1 0
+@ 22 pset 0 6 1 -3 78 0
+@ 22 pset 0 6 0 -2 1 0
+@ 22 pset 0 6 1 -2 78 0
+@ 22 pset 0 6 0 -1 1 0
+@ 22 pset 0 6 1 -1 78 0
+@ 22 pset 0 6 0 0 1 0
+@ 22 pset 0 6 1 0 78 0
+@ 22 pset 0 6 0 1 1 0
+@ 22 pset 0 6 1 1 78 0
+@ 22 pset 0 6 0 2 1 0
+@ 22 pset 0 6 1 2 78 0
+@ 22 pset 0 6 0 3 1 0
+@ 22 pset 0 6 1 3 78 0
+@ 22 pset 0 6 0 4 1 0
+@ 22 pset 0 6 1 4 78 0
+@ 22 pset 0 6 0 5 1 0
+@ 22 pset 0 6 1 5 78 0
+@ 22 pset 0 6 0 6 1 0
+@ 22 pset 0 6 1 6 78 0
+@ 23 pset 0 -5 0 -5 9 0
+@ 23 pset 0 -5 0 -4 9 0
+@ 23 pset 0 -5 0 -3 9 0
+@ 23 pset 0 -5 0 -2 9 0
+@ 23 pset 0 -5 0 -1 9 0
+@ 23 pset 0 -5 0 0 9 0
+@ 23 pset 0 -5 0 1 9 0
+@ 23 pset 0 -5 0 2 9 0
+@ 23 pset 0 -5 0 3 9 0
+@ 23 pset 0 -5 0 4 9 0
+@ 23 pset 0 -5 0 5 9 0
+@ 23 pset 0 -4 0 -5 9 0
+@ 23 pset 0 -4 0 -4 9 0
+@ 23 pset 0 -4 0 -3 9 0
+@ 23 pset 0 -4 0 -2 9 0
+@ 23 pset 0 -4 0 -1 9 0
+@ 23 pset 0 -4 0 0 9 0
+@ 23 pset 0 -4 0 1 9 0
+@ 23 pset 0 -4 0 2 9 0
+@ 23 pset 0 -4 0 3 9 0
+@ 23 pset 0 -4 0 4 9 0
+@ 23 pset 0 -4 0 5 9 0
+@ 23 pset 0 -3 0 -5 9 0
+@ 23 pset 0 -3 0 -4 9 0
+@ 23 pset 0 -3 0 -3 9 0
+@ 23 pset 0 -3 0 -2 9 0
+@ 23 pset 0 -3 0 -1 9 0
+@ 23 pset 0 -3 0 0 9 0
+@ 23 pset 0 -3 0 1 9 0
+@ 23 pset 0 -3 0 2 9 0
+@ 23 pset 0 -3 0 3 9 0
+@ 23 pset 0 -3 0 4 9 0
+@ 23 pset 0 -3 0 5 9 0
+@ 23 pset 0 -2 0 -5 9 0
+@ 23 pset 0 -2 0 -4 9 0
+@ 23 pset 0 -2 0 -3 9 0
+@ 23 pset 0 -2 0 -2 9 0
+@ 23 pset 0 -2 0 -1 9 0
+@ 23 pset 0 -2 0 0 9 0
+@ 23 pset 0 -2 0 1 9 0
+@ 23 pset 0 -2 0 2 9 0
+@ 23 pset 0 -2 0 3 9 0
+@ 23 pset 0 -2 0 4 9 0
+@ 23 pset 0 -2 0 5 9 0
+@ 23 pset 0 -1 0 -5 9 0
+@ 23 pset 0 -1 0 -4 9 0
+@ 23 pset 0 -1 0 -3 9 0
+@ 23 pset 0 -1 0 -2 9 0
+@ 23 pset 0 -1 0 -1 9 0
+@ 23 pset 0 -1 0 0 9 0
+@ 23 pset 0 -1 0 1 9 0
+@ 23 pset 0 -1 0 2 9 0
+@ 23 pset 0 -1 0 3 9 0
+@ 23 pset 0 -1 0 4 9 0
+@ 23 pset 0 -1 0 5 9 0
+@ 23 pset 0 0 0 -5 9 0
+@ 23 pset 0 0 0 -4 9 0
+@ 23 pset 0 0 0 -3 9 0
+@ 23 pset 0 0 0 -2 9 0
+@ 23 pset 0 0 0 -1 9 0
+@ 23 pset 0 0 0 0 9 0
+@ 23 pset 0 0 0 1 9 0
+@ 23 pset 0 0 0 2 9 0
+@ 23 pset 0 0 0 3 9 0
+@ 23 pset 0 0 0 4 9 0
+@ 23 pset 0 0 0 5 9 0
+@ 23 pset 0 1 0 -5 9 0
+@ 23 pset 0 1 0 -4 9 0
+@ 23 pset 0 1 0 -3 9 0
+@ 23 pset 0 1 0 -2 9 0
+@ 23 pset 0 1 0 -1 9 0
+@ 23 pset 0 1 0 0 9 0
+@ 23 pset 0 1 0 1 9 0
+@ 23 pset 0 1 0 2 9 0
+@ 23 pset 0 1 0 3 9 0
+@ 23 pset 0 1 0 4 9 0
+@ 23 pset 0 1 0 5 9 0
+@ 23 pset 0 2 0 -5 9 0
+@ 23 pset 0 2 0 -4 9 0
+@ 23 pset 0 2 0 -3 9 0
+@ 23 pset 0 2 0 -2 9 0
+@ 23 pset 0 2 0 -1 9 0
+@ 23 pset 0 2 0 0 9 0
+@ 23 pset 0 2 0 1 9 0
+@ 23 pset 0 2 0 2 9 0
+@ 23 pset 0 2 0 3 9 0
+@ 23 pset 0 2 0 4 9 0
+@ 23 pset 0 2 0 5 9 0
+@ 23 pset 0 3 0 -5 9 0
+@ 23 pset 0 3 0 -4 9 0
+@ 23 pset 0 3 0 -3 9 0
+@ 23 pset 0 3 0 -2 9 0
+@ 23 pset 0 3 0 -1 9 0
+@ 23 pset 0 3 0 0 9 0
+@ 23 pset 0 3 0 1 9 0
+@ 23 pset 0 3 0 2 9 0
+@ 23 pset 0 3 0 3 9 0
+@ 23 pset 0 3 0 4 9 0
+@ 23 pset 0 3 0 5 9 0
+@ 23 pset 0 4 0 -5 9 0
+@ 23 pset 0 4 0 -4 9 0
+@ 23 pset 0 4 0 -3 9 0
+@ 23 pset 0 4 0 -2 9 0
+@ 23 pset 0 4 0 -1 9 0
+@ 23 pset 0 4 0 0 9 0
+@ 23 pset 0 4 0 1 9 0
+@ 23 pset 0 4 0 2 9 0
+@ 23 pset 0 4 0 3 9 0
+@ 23 pset 0 4 0 4 9 0
+@ 23 pset 0 4 0 5 9 0
+@ 23 pset 0 5 0 -5 9 0
+@ 23 pset 0 5 0 -4 9 0
+@ 23 pset 0 5 0 -3 9 0
+@ 23 pset 0 5 0 -2 9 0
+@ 23 pset 0 5 0 -1 9 0
+@ 23 pset 0 5 0 0 9 0
+@ 23 pset 0 5 0 1 9 0
+@ 23 pset 0 5 0 2 9 0
+@ 23 pset 0 5 0 3 9 0
+@ 23 pset 0 5 0 4 9 0
+@ 23 pset 0 5 0 5 9 0
+@ 25 chat 0 /tp bob alice
+@ 28 move 1 0 0 2 1
+@ 30 pspawn 0 2 0 0 Boat 0
+@ 33 interact 0 Boat
+@ 36 interact 1 Boat
+@ 38 attack 1 Boat
+@ 40 attack 1 Boat
+@ 42 attack 1 Boat
+@ 44 attack 1 Boat
+@ 46 attack 1 Boat
+@ 48 attack 1 Boat
+@ 52 pspawn 0 2 0 0 Boat 0
+@ 55 interact 0 Boat
+@ 56 pspawn 1 -3 0 0 Boat 0
+@ 59 interact 1 Boat
+@ 62 logout 1
+@ 64 steer 0 -5 0 0 0
+@ 65 steer 0 -5 0 0 0
+@ 66 steer 0 -5 0 0 0
+@ 67 steer 0 0 -5 0 0
+@ 68 steer 0 0 -5 0 0
+@ 68 pset 0 -1 1 -1 78 0
+@ 68 pset 0 -1 1 0 78 0
+@ 68 pset 0 -1 1 1 78 0
+@ 68 pset 0 0 1 -1 78 0
+@ 68 pset 0 0 1 0 78 0
+@ 68 pset 0 0 1 1 78 0
+@ 68 pset 0 1 1 -1 78 0
+@ 68 pset 0 1 1 0 78 0
+@ 68 pset 0 1 1 1 78 0
+@ 69 steer 0 0 -5 0 0
+@ 70 steer 0 0 5 0 0
+@ 71 steer 0 0 5 0 0
+@ 71 pset 0 -1 1 -1 78 0
+@ 71 pset 0 -1 1 0 78 0
+@ 71 pset 0 -1 1 1 78 0
+@ 71 pset 0 0 1 -1 78 0
+@ 71 pset 0 0 1 0 78 0
+@ 71 pset 0 0 1 1 78 0
+@ 71 pset 0 1 1 -1 78 0
+@ 71 pset 0 1 1 0 78 0
+@ 71 pset 0 1 1 1 78 0
+@ 72 steer 0 0 5 0 0
+@ 73 steer 0 4 4 0 0
+@ 74 steer 0 4 4 0 0
+@ 75 steer 0 4 4 0 0
+@ 76 steer 0 4 4 0 0
+@ 77 steer 0 4 4 0 0
+@ 78 steer 0 4 4 0 0
+@ 79 steer 0 4 4 0 0
+@ 80 steer 0 4 4 0 0
+@ 81 steer 0 4 4 0 0
+@ 82 steer 0 4 4 0 0
+@ 83 steer 0 4 4 0 0
+@ 84 steer 0 4 4 0 0
+@ 85 steer 0 4 4 0 0
+@ 86 steer 0 4 4 0 0
+@ 87 steer 0 4 4 0 0
+@ 88 steer 0 4 4 0 0
+@ 89 steer 0 4 4 0 0
+@ 90 steer 0 4 4 0 0
+@ 91 steer 0 4 4 0 0
+@ 92 steer 0 4 4 0 0
+@ 93 steer 0 4 4 0 0
+@ 94 steer 0 4 4 0 0
+@ 95 steer 0 4 4 0 0
+@ 96 steer 0 4 4 0 0
+@ 97 steer 0 4 4 0 0
+@ 98 steer 0 4 4 0 0
+@ 99 steer 0 4 4 0 0
+@ 100 steer 0 4 4 0 0
+@ 101 steer 0 4 4 0 0
+@ 102 steer 0 4 4 0 0
+@ 103 steer 0 4 4 0 0
+@ 104 steer 0 4 4 0 0
+@ 105 steer 0 4 4 0 0
+@ 106 steer 0 4 4 0 0
+@ 107 steer 0 4 4 0 0
+@ 108 steer 0 4 4 0 0
+@ 109 steer 0 4 4 0 0
+@ 110 steer 0 4 4 0 0
+@ 111 steer 0 4 4 0 0
+@ 112 steer 0 4 4 0 0

@@ -138,8 +138,42 @@ public final class OfficialClient125MultiSession {
   }
 
   public void placeCobble(int x, int y, int z, int face) {
+    clickBlock(1, x, y, z, face);
+  }
+
+  public void clickBlock(int button, int x, int y, int z, int face) {
     pl target = new pl(x, y, z, face, OfficialClient125Ops.faceCenter(x, y, z, face));
-    counter.onInput(() -> ops.clickMouse(1, target));
+    counter.onInput(() -> ops.clickMouse(button, target));
+  }
+
+  public void chat(String msg) {
+    counter.onInput(() -> ((ahv) mc.h).a(msg));
+  }
+
+  public void setSneak(boolean active) {
+    Keyboard.worldlinePush(mc.A.v.d, active, (char) 0);
+  }
+
+  public int windowId() {
+    return mc.h.ar == null ? 0 : mc.h.ar.f;
+  }
+
+  public boolean screenOpen() {
+    return mc.s != null;
+  }
+
+  public void clickSlot(int wid, int slot, int btn) {
+    counter.onInput(() -> mc.c.a(wid, slot, btn, false, mc.h));
+  }
+
+  public void closeContainer() {
+    counter.onInput(mc.h::af);
+  }
+
+  public String rareSummary(String stage, String peerName) {
+    yw peer = ops.findPeer(peerName);
+    String pPos = peer == null ? "gone" : entPos(peer);
+    return stage + " pos=" + ops.posStr() + " peerPos=" + pPos + " wid=" + windowId();
   }
 
   public void assertHeadless() {

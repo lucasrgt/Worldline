@@ -1,0 +1,52 @@
+render-scene 2
+# Statistics with counters the camera player earned through vanilla calls (blocks broken with
+# PlayerController.sendBlockRemoved, a block placed with sendPlaceBlock, a shovel worn out, crafted
+# stacks through ItemStack.onCrafting), opened from the pause menu. The Blocks and Items tabs are
+# sorted by pressing their column headers: GuiSlot polls the held button in drawScreen.
+name anim-stats-sort
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen pause
+health 20
+air 300
+sequence ticks=19 step=1 partials=0.0
+held 0
+hotbar 0 270 1 0
+hotbar 1 269 1 59
+hotbar 2 4 16 0
+block 2 64 2 1 0
+block 3 64 2 1 0
+event 0 break-block 2 64 2 1
+event 0 break-block 3 64 2 1
+event 0 hold-slot 1
+event 0 break-block 0 63 3 1
+event 0 hold-slot 3
+event 0 break-block 1 63 3 1
+event 0 hold-slot 2
+event 0 use-block 0 63 4 1
+event 0 craft 5 4
+event 0 craft 280 4
+event 0 craft 58 1
+event 2 probe click 6
+event 4 probe click 2
+event 5 probe mouse 200 40 1
+event 6 probe mouse 200 40 0
+event 7 probe mouse 200 40 1
+event 8 probe mouse 200 40 0
+event 9 probe mouse 300 40 1
+event 10 probe mouse 300 40 0
+event 12 probe click 3
+event 13 probe mouse 250 40 1
+event 14 probe mouse 250 40 0
+event 15 probe mouse 300 40 1
+event 16 probe mouse 300 40 0
+event 18 probe widgets

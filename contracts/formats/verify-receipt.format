@@ -42,3 +42,5 @@ key jvm.flags text required
 key evidence.sha256 sha256 required
 key cases uint required
 key case.{name} sha256 optional
+# A case a freeze confirmed on the official JAR alone, with the commit of the 4/4 run that proves it (FreezeProof).
+key confirmed.{name} commit optional
