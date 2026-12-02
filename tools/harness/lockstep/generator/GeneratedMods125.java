@@ -11,10 +11,11 @@ import java.util.TreeMap;
  * interactions on a dedicated op client. Vanilla {@link LockstepGenerator} output is unchanged.
  */
 public final class GeneratedMods125 {
-  private static final Set<String> CLIENT_OPS = Set.of("login", "logout", "move", "look",
-      "movelook", "slot", "dig-start", "dig-finish", "place", "use-air", "stop-use", "swing",
-      "attack", "interact", "drop", "chat", "click", "enchant", "creative-slot", "close",
-      "respawn", "sign", "action", "pset", "pitem");
+  private static final Set<String> CLIENT_OPS = java.util.Collections.unmodifiableSet(
+      new java.util.HashSet<>(java.util.Arrays.asList("login", "logout", "move", "look",
+          "movelook", "slot", "dig-start", "dig-finish", "place", "use-air", "stop-use", "swing",
+          "attack", "interact", "drop", "chat", "click", "enchant", "creative-slot", "close",
+          "respawn", "sign", "action", "pset", "pitem")));
 
   private GeneratedMods125() {
   }

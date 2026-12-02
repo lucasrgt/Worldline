@@ -40,11 +40,13 @@ final class LockstepDriver {
 
   static void run(String[] arguments, LockstepGame game) throws Exception {
     LockstepScript.require(arguments.length == 3, "usage: SCRIPT TRACE WORLD_DIR");
-    String text = new String(Files.readAllBytes(Path.of(arguments[0])), StandardCharsets.UTF_8);
+    String text = new String(Files.readAllBytes(java.nio.file.Paths.get(arguments[0])),
+        StandardCharsets.UTF_8);
     LockstepScript script = LockstepScript.parse(text);
     LockstepSeeds.configure(script);
     LockstepRandom.configure(script, game);
-    try (LockstepTrace trace = new LockstepTrace(Path.of(arguments[1]), script.version)) {
+    try (LockstepTrace trace = new LockstepTrace(java.nio.file.Paths.get(arguments[1]),
+        script.version)) {
       try {
         new LockstepDriver(game, script, trace).run(text, new File(arguments[2]));
       } finally {
@@ -84,8 +86,8 @@ final class LockstepDriver {
       trace.line("mod-seed " + script.modSeed);
     }
     if (v2) // read by the twin through PropertyManager, as MinecraftServer.startServer does
-      Files.writeString(directory.toPath().resolve("server.properties"), serverProperties(v4),
-          StandardCharsets.UTF_8);
+      Files.write(directory.toPath().resolve("server.properties"),
+          serverProperties(v4).getBytes(StandardCharsets.UTF_8));
     game.create(script, directory);
     spawn = game.spawn();
     trace.line("spawn " + spawn[0] + " " + spawn[1] + " " + spawn[2]);

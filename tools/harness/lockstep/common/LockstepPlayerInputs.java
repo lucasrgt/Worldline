@@ -7,10 +7,11 @@ import java.util.List;
  * {@code pset}, {@code pitem} and {@code pspawn} world inputs run in the client's dimension.
  */
 final class LockstepPlayerInputs {
-  static final List<String> OPS = List.of("login", "logout", "move", "look", "movelook",
-      "flying", "steer", "slot", "dig-start", "dig-finish", "dig-status", "drop", "place", "use-air",
-      "attack", "interact", "click", "close", "respawn", "chat", "sneak", "wake", "swing", "sign",
-      "pset", "pitem", "pspawn", "enchant", "stop-use", "sprint", "creative-slot", "abilities");
+  static final List<String> OPS = java.util.Collections.unmodifiableList(Arrays.asList("login",
+      "logout", "move", "look", "movelook", "flying", "steer", "slot", "dig-start", "dig-finish",
+      "dig-status", "drop", "place", "use-air", "attack", "interact", "click", "close", "respawn",
+      "chat", "sneak", "wake", "swing", "sign", "pset", "pitem", "pspawn", "enchant", "stop-use",
+      "sprint", "creative-slot", "abilities"));
 
   private final LockstepGame game;
   private final List<LockstepClient> clients;

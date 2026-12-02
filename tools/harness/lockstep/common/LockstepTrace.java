@@ -29,7 +29,7 @@ final class LockstepTrace implements AutoCloseable {
         : Files.newBufferedWriter(file, StandardCharsets.UTF_8);
     String expected = System.getenv("LOCKSTEP_TRACE_REFERENCE");
     reference = expected == null || expected.isEmpty() ? null
-        : Files.newBufferedReader(Path.of(expected), StandardCharsets.UTF_8);
+        : Files.newBufferedReader(java.nio.file.Paths.get(expected), StandardCharsets.UTF_8);
     line(version == 1 ? MAGIC : version == 2 ? MAGIC_2 : version == 3 ? MAGIC_3 : MAGIC_4);
   }
 

@@ -28,7 +28,8 @@ interface LockstepGame {
    * plus any loader dimensions only with allow-nether ({@code nether 1}); 1.2.5 overrides it.
    */
   default int[] preloadDimensions(LockstepScript script) {
-    java.util.List<Integer> dimensions = new java.util.ArrayList<>(java.util.List.of(0));
+    java.util.List<Integer> dimensions = new java.util.ArrayList<>(
+        java.util.Collections.singletonList(0));
     if (script.nether) {
       dimensions.add(-1);
       for (int dimension : extraDimensions())

@@ -135,7 +135,7 @@ final class LockstepObserver {
     String dump = System.getenv("WORLDLINE_LOCKSTEP_DUMP");
     game.chunks((x, z, blocks, meta, sky, light) -> {
       if (dump != null)
-        dumpChunk(Path.of(dump), x, z, blocks, meta);
+        dumpChunk(java.nio.file.Paths.get(dump), x, z, blocks, meta);
       MessageDigest digest = HexDigest.sha256();
       digest.update(blocks);
       digest.update(meta);

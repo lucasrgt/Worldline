@@ -11,9 +11,11 @@ final class GeneratedChat {
   }
 
   int chatter(GeneratorClient client, int tick) {
+    char[] xs = new char[110];
+    java.util.Arrays.fill(xs, 'x');
     String[] lines = {"hello", "/me waves", "/tell alice hi", "/list", "/help", "/kill", "/time set 6000",
         "/give bob 264 2", "/say hi", "/tp bob alice", "/save-all", "/whitelist list",
-        "x".repeat(110), "/tell nobody hi"};
+        new String(xs), "/tell nobody hi"};
     plan.at(tick, "chat" + plan.p(client) + " " + lines[random.nextInt(lines.length)]);
     return tick + 1;
   }
