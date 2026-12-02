@@ -24,6 +24,10 @@ java tools/harness/clientstep/ClientLockstep.java basics                # one ev
 java tools/harness/clientstep/ClientLockstep.java generate-SEED[-TICKS] # seeded mixed inputs (1500 ticks)
 CLIENTSTEP_SCRIPT=path java tools/harness/clientstep/ClientLockstep.java run
 CLIENTSTEP_COVERAGE=1 java tools/harness/clientstep/ClientLockstep.java verify   # plus JaCoCo
+java tools/harness/clientstep/ClientLockstep.java coverage-official[:NAME]       # official-only JaCoCo
+java tools/harness/clientstep/ClientLockstep.java connect-coverage-official[:NAME]
+java tools/harness/clientstep/ClientLockstep.java window-coverage-official[:NAME]
+java tools/harness/clientstep/ClientLockstep.java coverage-report               # merge XML/TSV reports
 ```
 
 JDK 21 is required (the runner refuses another feature release because `HashMap` iteration
@@ -79,7 +83,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `launcher/ClientstepScriptCatalog.java` | Blocks, items, tools, mobs and weapons the episodes use |
 | `driver/ClientstepMain.java` | Tick loop |
 | `driver/ClientstepBoot.java` | Headless boot and world load |
-| `driver/ClientstepInputs.java` | Input and setup op application |
+| `driver/ClientstepInputs.java`, `ClientstepGuiOps.java` | Input, GUI pointer, typing and setup op application |
 | `driver/ClientstepRejoin.java` | The `rejoin` op: quit and reload through the menus, one click per tick |
 | `driver/ClientstepFrame.java` | The frame: `setPartialTime` and the vanilla `EntityRenderer.updateCameraAndRender` |
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
@@ -312,6 +316,8 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `rejoin` | with the pause menu open and `render frames`: the clicks a player makes, one screen per tick, all through the mouse event queue: this tick the pause menu's "Save and quit to title" (click sound, `leaveGameStat`, `changeWorld1(null)`, `GuiMainMenu`); the next tick the title screen's Singleplayer; the next a held press on the first world of `GuiSelectWorld`'s list, which that tick's frame selects (`GuiSlot.drawScreen` reads the polled button); the next the release and "Play Selected World", whose `selectWorld` loads the world inside `runTick` (`Minecraft.startWorld`). Each later click is written as an `i rejoin title\|select\|play X,Y` line; the world must be loaded on the fifth tick. Ticks without a world write `t` with `-` for the world fields and only the `s`, `f`, `x`, `fx`, perception and statistics lines |
 | `statfile` | `trace 5` only: the canonical text of every stats file after this tick |
 | `settings` | writes, in its `i` line, the `GameSettings` values `runTick` keys change: `hideGUI` (F1), `showDebugInfo` (F3), `thirdPersonView` (F5), `smoothCamera` (F8), `renderDistance` and the chat and fog key codes |
+| `gui move\|down\|up\|click X Y [B]` | moves or clicks the pointer at GUI coordinates `(X, Y)` on the open `GuiScreen` (button `B`, default `0`), used for sliders, scrollbars, hover tooltips and list rows |
+| `type TEXT...` | queues US-layout key press/release events (with Shift for capitals/symbols) for the joined text into the active text field or sign editor |
 
 Attack and use target whatever `EntityRenderer.getMouseOver` finds along the player's look, so
 aiming is done with `look`/`turn` and the trace records the ray result. Riding a minecart or
@@ -726,12 +732,22 @@ health, inventory and position, and then plays seeded or systematic input:
 | `stat-achievements` | flat, frames, trace 5, 1357 ticks | 15 achievements in prerequisite order, 10 refused triggers, crafting, smelting, kills, a pig fall, stats file checkpoint | `26192e573b8a0d608efbf813d6e7e64b645f2eef68ae3b626a7ef4ac2576f222` |
 | `stat-counters` | flat, frames, trace 5, 1953 ticks | every singleplayer scalar counter, mined/used/broken item families, fishing, rejoin, death by own arrow, stats file checkpoint | `c34df28db379eb8f835bb18f7005384b991d6ff38433b641ba10ddb254adaca5` |
 | `stat-rail` | flat, frames, trace 5, 3081 ticks | `onARail` refused past 1000 blocks, then unlocked after smelting iron seated at the far end | `50f5e3cd889b09ce0bb904a8298eb2301c291a68dd8668290b66fe55cc679011` |
+| `cov-gui-menus` | flat, frames, trace 5, 440 ticks | `GuiAchievements`, `GuiStats`/`SorterStats*`, `GuiOptions`/`GuiSlider`, `GuiVideoSettings`, `GuiControls`, `GameSettings`, `GuiMainMenu`, `GuiTexturePacks`, `GuiMultiplayer` (Ctrl+V clipboard), `GuiSelectWorld`/`GuiCreateWorld`/`GuiRenameWorld`/`GuiYesNo`, `EntityRenderer` anaglyph/bobbing | `70d977d2a1ab7d344876d8c6fb4ee81ae713c26617ac305c6bdfa2215b660fa8` |
+| `cov-inventory-maps` | generated, frames, trace 5, 520 ticks | desert `WorldGenDeadBush` (`643624197790184391`), `ItemMap`/`MapData`/`MapStorage`, `ItemSlab` tooltip hover, `BlockChest`/`BlockLockedChest`, `TileEntityFurnace`, full `InventoryPlayer`/`SlotArmor`, `rejoin` NBT reload | `6dde0e96804f94852086c7e909c8c4b13ed6ddfc8745f9abef0767ad3cce28bc` |
+| `cov-blocks-redstone-tail` | flat, frames, trace 4, 660 ticks | `BlockSign` (standing + 4-wall + pop-off), `BlockFire` (6 faces + rain + punch), buttons/levers/torches/ladders/trapdoors/doors, redstone step-up, moving piston + TNT explosion (`TileEntityPiston.getBlockMetadata`), `BlockDispenser`, `BlockBed` + Nether bed/water | `21d1f1ffa16438cc2b00a799873bfeee6f40596d1d11ba5b04e3fdd31996d06c` |
+| `cov-rails-minecarts-tail` | flat, frames, trace 5, 520 ticks | `RailLogic` 4 T-junctions (powered & unpowered), 4-way cross, 4 curves, 4 ascending slopes, 10-block powered-rail chains (`BlockRail`), all 3 `EntityMinecart` types (ride, fuel, chest, destroy, `rejoin` NBT reload) | `cd0dfa9238f7e6639074bf2e1a2f6ab12d7e0dacc2d499154bd8a549dfefe6c5` |
+| `cov-blocks-placement-tail` | flat, frames, trace 5, 620 ticks | hand-placed/broken directional blocks on all 4-6 faces (`BlockButton`, `BlockLever`, `BlockTorch`, `BlockLadder`, `BlockTrapDoor`, `BlockDoor`, `BlockStairs`, `BlockPumpkin`), 4-dir beds/dispensers/furnaces, 6-dir pistons, 4-delay repeaters, full furnace smelt/burnout | `15de981ff8820f9300d7ebfd2665c429338bf2ce0f35dec92febcf4b307a4a84` |
+| `cov-entities-world-tail` | generated, frames, trace 5, 640 ticks | wolf pack/tame/heal/alert, charged creeper, slime split, ghast fireball, fishing rod water/mob/snap/slot-switch, boat crash, 4-wall paintings, arrow/egg/rejoin, hazards, Overworld<->Nether roundtrip with X & Z portals | `16d4dc7bcb941b5f5d6fc3bb0308a2c3d431f342e203ab9defd9f8e578180ec0` |
+| `cov-container-chest-furnace` | flat, frames, trace 5, 580 ticks | `BlockChest` 4 single/double orientations, all 5 blocked & `canPlaceBlockAt` rejections, 6 furnaces covering all fuel types/burnout/2-ingot smelt/output conflict, `Container.slotClick` subtype/maxStack=16/`SlotCrafting`/`SlotArmor`, `ItemBucket` milk & 6 faces, indirect redstone | `9ecda5f3f69e94af4dfb216bf8e6d8d281f843ea86bd160ff71575662619f014` |
+| `cov-entities-world-tail2` | generated, frames, trace 5, 580 ticks | snowy Taiga (`2468596843302926430`, chunk `(4,8)`) snow rendering (`EntityRenderer.renderRainSnow`), F8/F5/water-fog/lava-fog, all 4 difficulties (Peaceful/Easy/Normal/Hard), standing wolf/skeleton/teleport, Nether Map & water/lava buckets | `08d3053ac3af172e8998edc576c5a73ca9bcee97191aaee01bfc9532673c2746` |
+| `cov-tail-sweep` | flat, frames, trace 5, 620 ticks | normal & charged creeper explosions, lava ignition, mob spawner, falling sand onto torch/floor/void, bonemeal/dye, double doors, snow-layer reed/redstone, `GuiEditSign` keys/clamp, arrow wall-break & skeleton arrow, boat shatter, occupied minecart, rain+Nether (`WorldChunkManagerHell`) | `1b7a317c95993d70f5fdb7f7e0e967bd2acd0bf19105417353dc7c45f4e3264a` |
+| `cov-tail-precision` | flat, frames, trace 5, 620 ticks | standing wolf teleport & water shake, 15 mined block types overflowing `GuiStats` & 5 worlds overflowing `GuiSelectWorld` (`GuiSlot` wheel & scrollbar drag), `GuiAchievements` combat unlocks, invalid glass/ceiling clicks, 6-dir `BlockPistonMoving` entity push, F1/F3 | `e87a49b0de199806482dfebfa67f1a93839bb698056fb4975bbaebfe6ee498a8` |
 
 `basics.trace` is published next to its script, because the script carries the comment line
 `# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
 bytes); the others are frozen by hash, and `verify`
-leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 35
-scripts takes about 35 minutes with two game processes at a time.
+leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 45
+scripts runs 4 processes per case (2 mapped, 2 official).
 
 ## Coverage
 
@@ -1276,17 +1292,23 @@ thread).
 
 Connect scripts use the `client-script 1` header with `world connect` and these keys:
 `spawn X,Y,Z` and `time T` (the server's level.dat), `player NAME` (the session name, default
-`Worldline`) and `fixture wire` (the wire oracle's fixture world with the wire's
-`server.properties` and op instead of a new world). Coordinates are absolute (`origin 0 0 0`).
-Additional ops:
+`Worldline`), optional `nether true|false` (`allow-nether`, default `false`), optional
+`monsters true|false` (`spawn-monsters`, default `false`) and `fixture wire` (the wire oracle's
+fixture world with the wire's `server.properties` and op instead of a new world). Coordinates are
+absolute (`origin 0 0 0`). Additional ops:
 
 | Op | Effect |
 | --- | --- |
 | `server set x y z ID META` / `server fill x1 y1 z1 x2 y2 z2 ID META` | `setBlockAndMetadataWithNotify` in the server's overworld |
 | `server give NAME SLOT ID COUNT DAMAGE` | the player's main inventory slot; the container sync sends the SetSlot |
+| `server armor NAME SLOT ID COUNT DAMAGE` | the player's armor slot (`0..3`); the server broadcasts `Packet5PlayerInventory` |
 | `server spawn NAME x y z` | `EntityList.createEntityInWorld` at the cell centre |
+| `server item x y z ID COUNT DAMAGE` | spawns an `EntityItem` drop (`Packet21PickupSpawn`) |
 | `server tp NAME x y z` | `NetServerHandler.teleportTo` (a Packet13 the client echoes) |
 | `server time T` | `World.setWorldTime` |
+| `server weather clear\|rain\|thunder [TICKS]` | sets `WorldInfo` weather flags on the server (`Packet70Bed` rain events) |
+| `server lightning x y z` | adds a server `EntityLightningBolt` (`Packet71Weather`) |
+| `server kick NAME [REASON...]` | kicks the player via `NetServerHandler.kickPlayer` (`Packet255KickDisconnect` / `GuiConnectFailed`) |
 | `type TEXT...` | each character as the key press and release that types it on a US layout, inside Shift when shifted |
 | `peer connect NAME` / `peer walk YAW on\|off` / `peer aim YAW PITCH` / `peer dig on\|off` / `peer slot N` / `peer hit NAME` / `peer place x y z FACE` | the second client |
 
@@ -1341,6 +1363,10 @@ step is about the protection.
 | `mp-sign` | 160 | sign placed (client prediction opens GuiEditSign), three lines typed, Done sends Packet130, the server echoes it | `ea3a6ae082c556936ae0aad0153306fa5f6d5eba634579cae12ba7a12385dee3` |
 | `mp-vehicles` | 340 | minecart: use, Packet39, steering Packet13s, dismount; boat on a pool: ride, steer, dismount | `106d6b01361cf6b37906ad3a761846a037973f6087f3f2be6046a664bf372930` |
 | `mp-wire-login` | 111 | the start of the wire single-client session (wire fixture and seeds, `WirePlayer`) through its walk, dig, place and 2x2 craft clicks; packet sequence published | `9f89c8d99ffcd68cf8bd3fe0fb86c3ef1dd5853b9d8f91105237af357d44ff65` |
+| `mp-packets-entities` | 340 | `Packet23VehicleSpawn` (arrow, snowball, egg, fish, chest/furnace minecarts, TNT, sand, gravel), `Packet25EntityPainting`, `Packet40EntityMetadata`, `Packet38EntityStatus` (wolf taming, sheep hurt/death), `Packet5PlayerInventory` (armor + held), `Packet60Explosion`, `Packet52MultiBlockChange`, `Packet21`/`22`, `GuiChat` | `37cb1aef992ce65702091fbbf9676a2161188d87dcdf470198f196fc890ee16e` |
+| `mp-world-windows` | 460 | all 4 `Packet100OpenWindow` types (double chest, workbench, furnace + `Packet105UpdateProgressbar`, dispenser), `Packet101`/`104`, `Packet54PlayNoteBlock`, `Packet61DoorChange`, `Packet131MapData` (`ItemMap.func_28013_a`), `Packet70Bed`, `Packet71Weather`, `Packet9Respawn` dim `-1` (`nether true`), middle-click pick, `Packet255KickDisconnect` (`GuiConnectFailed`) | `a915ad2ff60bf2dbe154c54187b4ba37ae2de195b7dd34a2abeab7634ec7571a` |
+| `mp-tail-callbacks` | 420 | peer sleeping in all 4 bed orientations (`Packet17Sleep`, `RenderPlayer` -> `EntityPlayer.getBedOrientationInDegrees`, `Packet18Animation(3)` wake), `GuiSleepMP` Leave Bed, `PlayerControllerMP` dig-abort & finish, sneak/drop/eat, `EntityOtherPlayerMP` walk/dig, `GuiChat` click, MP Nether Map | `eef347b8c5cb66ce303e723e13c2718abde09acacb90e82a089a14cd882a1d7f` |
+| `mp-monsters-vehicles` | 340 | `monsters true`: Ghast fireball (`Packet23` type 63), Creeper/Skeleton/Spider/Slime MP combat & explosion, Boat (`Packet23` type 1) & empty Minecart (`Packet23` type 10) spawn + mount/dismount (`Packet39AttachEntity`) | `340cd96e84700a6fcb6faf2f28dc2b55caaba28fafde644781cff6a384b19082` |
 
 Every hash was frozen from four matching runs (two pairs per twin) and verified again by a second
 `connect-verify` run. `mp-peer` and `mp-wire-login` were refrozen when the wire
@@ -1368,6 +1394,109 @@ Network classes, instructions and branches AFTER (all 0 BEFORE): `NetClientHandl
 The singleplayer numbers are above the earlier table because the scripts added since (stats,
 perception, `cov-*`) are included. The 35 singleplayer scripts kept their frozen hashes with the
 connect-mode driver in the same run.
+
+### Client-simulation tail coverage and mod-surface recount (official client JAR, JaCoCo 0.8.12)
+
+Official-client JaCoCo 0.8.12 merged across all headless, connect, and real-window runs
+(`Minecraft` methods unioned across the headless and real-window class rewrites, intersected with
+the 314 provably dead branches / 132 dead methods of `b1.7.3 client` in
+`tools/harness/subsystems/unreachable.tsv`), comparing the 60 baseline cases (35 headless + 13
+connect + 12 real-window) against all 74 cases (+ 10 headless tail + 4 connect tail):
+
+| Category | Classes | Raw Branches BEFORE -> AFTER | DeadB | Reachable Branches BEFORE -> AFTER | Reachable Methods BEFORE -> AFTER |
+| --- | ---: | --- | ---: | --- | --- |
+| `logic` | 414 | 10,065 -> 11,423 / 14,220 (70.8% -> 80.3%) | 243 | 10,065 -> 11,423 / 13,977 (72.0% -> 81.7%) | 2,740 -> 2,962 / 3,289 (83.3% -> 90.1%) |
+| `network` | 79 | 326 -> 376 / 622 (52.4% -> 60.5%) | 7 | 326 -> 376 / 615 (53.0% -> 61.1%) | 337 -> 404 / 512 (65.8% -> 78.9%) |
+| `logic+network` | 493 | 10,391 -> 11,799 / 14,842 (70.0% -> 79.5%) | 250 | 10,391 -> 11,799 / 14,592 (71.2% -> 80.9%) | 3,077 -> 3,366 / 3,801 (81.0% -> 88.6%) |
+| `fx-only` | 18 | 134 -> 135 / 156 (85.9% -> 86.5%) | 0 | 134 -> 135 / 156 (85.9% -> 86.5%) | 73 -> 73 / 75 (97.3% -> 97.3%) |
+| `logic+net+fx` | 511 | 10,525 -> 11,934 / 14,998 (70.2% -> 79.6%) | 250 | 10,525 -> 11,934 / 14,748 (71.4% -> 80.9%) | 3,150 -> 3,439 / 3,876 (81.3% -> 88.7%) |
+| `render` | 109 | 2,140 -> 2,346 / 2,900 (73.8% -> 80.9%) | 54 | 2,140 -> 2,346 / 2,846 (75.2% -> 82.4%) | 472 -> 479 / 509 (92.7% -> 94.1%) |
+| `gl` | 18 | 13 -> 13 / 194 (6.7% -> 6.7%) | 6 | 13 -> 13 / 188 (6.9% -> 6.9%) | 21 -> 21 / 77 (27.3% -> 27.3%) |
+| `sound` | 73 | 46 -> 46 / 3,355 (1.4% -> 1.4%) | 0 | 46 -> 46 / 3,355 (1.4% -> 1.4%) | 17 -> 17 / 797 (2.1% -> 2.1%) |
+| `library` | 47 | 68 -> 69 / 202 (33.7% -> 34.2%) | 4 | 68 -> 69 / 198 (34.3% -> 34.8%) | 113 -> 113 / 202 (55.9% -> 55.9%) |
+| `ALL` | 740 | 12,658 -> 14,273 / 21,493 (58.9% -> 66.4%) | 314 | 12,658 -> 14,273 / 21,179 (59.8% -> 67.4%) | 3,700 -> 3,996 / 5,386 (68.7% -> 74.2%) |
+
+All 60 pre-existing b1.7.3 cases (35 headless, 13 connect, 12 real-window) kept 100% identical
+frozen SHA-256 hashes. Major per-class branch gains across the 14 new scripts:
+`GuiAchievements` (`0 -> 96/120`, 80.0%), `GuiSlotStats` (`0 -> 55/68`, 80.9%),
+`GuiSlotStatsItem`/`GuiSlotStatsBlock` (`0 -> 29/30`, 96.7%), `SorterStatsItem` (`0 -> 15/16`,
+93.8%), `GuiOptions` (`0 -> 15/16`, 93.8%), `GuiSlider` (`0 -> 12/14`, 85.7%),
+`GuiTextField` (`0 -> 34/46`, 73.9%), `GuiSlot` (`26 -> 63/86`, 73.3%), `GameSettings`
+(`13 -> 76/122`, 62.3%), `RailLogic` (`170 -> 238/252`, 94.4%), `BlockRail` (`103 -> 130/143`,
+90.9%), `BlockSign` (`1 -> 29/32`, 90.6%), `BlockChest` (`105 -> 140/160`, 87.5%),
+`BlockRedstoneWire` (`166 -> 187/214`, 87.4%), `BlockFire` (`79 -> 120/144`, 83.3%),
+`TileEntityFurnace` (`62 -> 79/94`, 84.0%), `ItemMap` (`60 -> 79/94`, 84.0%), `Container`
+(`81 -> 112/138`, 81.2%), `InventoryPlayer` (`105 -> 127/154`, 82.5%), `EntityPlayer`
+(`211 -> 230/271`, 84.9%, including `getBedOrientationInDegrees` 7/7), `EntityMinecart`
+(`247 -> 260/314`, 82.8%), `EntityRenderer` (`173 -> 221/269`, 82.2%), `NetClientHandler`
+(`83 -> 116/162`, 71.6%), `RenderBlocks` (`769 -> 869/997`, 87.2%), and `RenderPlayer`
+(`25 -> 58/88`, 65.9%).
+
+#### Honest classification of remaining uncovered client branches
+
+- **Provably dead bytecode (`unreachable.tsv`, 314 branches / 132 methods):** mechanically
+  re-proved across all 4 official JARs by `UnreachableLedgerCheck --strict` (`243` `logic`,
+  `7` `network`, `54` `render`, `6` `gl`, `4` `library`).
+- **Non-vanilla dimension and standalone applet (`244` `logic` branches):** `ChunkProviderSky`
+  (`144`) and `WorldProviderSky` (`6`) are provably dead in the dedicated server JAR and remain
+  live on the client only because `WorldClient` accepts a network dimension byte;
+  `TerrainTextureManager` (`94`) is instantiated only by the standalone `IsomPreviewApplet`.
+- **Render-only, OS-specific, windowing, and crash handlers (`~173` `logic` + `500` `render` + `175` `gl`):**
+  `Minecraft` OS/directory detection (`getOs`, `getAppDir`), fullscreen (`toggleFullscreen`),
+  applet/window resize and shutdown (`startMainThread`, `resize`, `shutdownMinecraftApplet`),
+  and OOM/crash recovery (`~125` missed), plus `EntityRenderer` inactive-window/GL/timing guards
+  (`48` missed).
+- **Needs real OpenAL (`3,309` `sound` branches):** bundled `paulscode.sound.*` and
+  `com.jcraft.*` codec/mixer branches; the 12 real-window cases cover `46/3,355` (1.4%) while
+  sound-event parameters and per-file decoded PCM hashes are recorded directly in `client-trace 4`
+  and window `ws`/`wm` lines.
+- **Boot-file, Alpha migration, I/O error, and server-only sync code (`~265` `logic+network`):**
+  `GameSettings.loadOptions`/`parseFloat` (`43`, pre-existing `options.txt` at boot),
+  `ChunkLoader`/`SaveConverterMcRegion`/`RegionFile`/`SaveHandler` (`88`, legacy Alpha conversion
+  and disk I/O errors), `StatFileWriter`/`StatsSyncher` (`56`, online stats sync and corrupt-file
+  recovery), `Container.updateCraftingResults`/`ContainerFurnace.updateCraftingResults`/
+  `ItemStack.areItemStacksEqual`/`InventoryPlayer.canInteractWith` (`34`, server-side sync),
+  `WorldClient.updateWeather` (`16`, shadowed by `WorldClient.tick`), `Packet28EntityVelocity(Entity)`
+  (`12`, server-only constructor), and `MapData.readFromNBT` non-128 dimensions (`16`).
+- **NBT-only copy-paste and long-horizon/UI/corner gameplay gaps (`~2,110` `logic+network`):**
+  `EntityEgg`/`EntitySnowball`/`EntityFireball` NBT-only `inGround` paths (`~50`), `World`
+  out-of-world/unloaded/light-queue edges (`178`), `NetClientHandler` online-auth/invalid-packet
+  guards (`46`), and rare multi-entity/collision/UI corner branches across `EntityMinecart`,
+  `EntityPlayer`, `EntityWolf`, `BlockPistonBase`, `BlockButton`, `BlockRedstoneWire`,
+  `Container`, `InventoryPlayer`, and `Gui*`. Excluding only the `498` non-gameplay branches
+  (`ChunkProviderSky`/`WorldProviderSky`, `TerrainTextureManager`, `Minecraft` OS/applet/crash,
+  and boot/migration/sync I/O), vanilla gameplay-reachable `logic` branch coverage stands at
+  `11,423 / 13,479` (**84.7%**).
+
+#### Beta 1.7.3 mod-surface recount (with connect, window, and tail scripts)
+
+Re-evaluating the 3,393 Beta 1.7.3 vanilla surfaces against the merged official-client JaCoCo
+reports (172 render scenes + 45 headless scripts + 17 connect scripts + 12 real-window cases;
+detailed per-surface TSV and summary archived locally under gitignored
+`local/reports/client-sim-tail/mod-surface-b1.7.3-recount.{tsv,md}`):
+
+| Stage | Covered / 3,393 | Pct | Uncovered | Breakdown of uncovered |
+| --- | ---: | ---: | ---: | --- |
+| Previous (172 render + 35 SP headless) | 3,330 / 3,393 | 98.14% | 63 | 45 client, 12 render-hook, 3 server, 3 unreachable-vanilla |
+| + 13 baseline connect + 12 real-window (60 cases) | 3,351 / 3,393 | 98.76% | 42 | 29 client, 7 render-hook, 3 server, 3 unreachable-vanilla |
+| + 10 headless tail + 4 connect tail (74 cases) | **3,360 / 3,393** | **99.03%** | **33** | **20 client, 7 render-hook, 3 server, 3 unreachable-vanilla** |
+
+Thirty previously uncovered surfaces (`+25` client, `+5` render-hook) are now covered, closing
+every vanilla-reachable multiplayer callback (`Minecraft.getSendQueue`, `Container.func_20112_a`,
+`Container.func_20113_a`, `Container.putStackInSlot`, `Entity.setVelocity`,
+`EntityArrow.setVelocity`, `Entity.handleHealthUpdate`, `EntityLiving.handleHealthUpdate`,
+`InventoryBasic`, `World.setChunkData`, `ItemMap.func_28013_a`, `ItemSlab.getItemNameIS`,
+`TileEntityPiston.getBlockMetadata`, `InventoryPlayer.setCurrentItem`, `GuiMainMenu.keyTyped`,
+`GuiScreen.getClipboardString`, `Render.getFontRendererFromRenderManager`,
+`RenderLiving.renderLivingLabel`, `ItemTool.isFull3D`, `Minecraft.run`, and
+`ThreadDownloadResources.run`). The 33 remaining uncovered surfaces are exclusively: crash/applet
+entrypoints (`Minecraft*`, `MinecraftError`, `UnexpectedThrowable`: 10), `ChunkProviderGenerate`/
+`ChunkProviderHell` delegated wrapper methods (4), `ChunkProviderSky` (3, server-unreachable),
+`unreachable.tsv` vanilla-dead surfaces (3), `Entity.performHurtAnimation` (1, vanilla b1.7.3
+server never emits `Packet18Animation(2)`), synthetic `EnumOptions.values` (2, filtered by
+JaCoCo), `ThreadDownloadResources.downloadAndInstallResource` (1, offline HTTP download),
+`GuiSelectWorld` synthetic accessors and unreachable `GuiSlot.actionPerformed` scroll buttons (3),
+and cloak/mipmap/texture-pack-close render hooks (4).
 
 ### Crosscheck with the wire oracle
 
