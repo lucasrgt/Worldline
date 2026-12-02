@@ -27,7 +27,8 @@ public final class LockstepMutation implements ClassFileTransformer {
   }
 
   static void install(String mutant, Instrumentation instrumentation) {
-    if (!Set.of("wool-metadata", "extra-rng", "scheduled-order", "late-sound").contains(mutant))
+    if (!LockstepCatalog.supports(mutant)
+        && !Set.of("wool-metadata", "extra-rng", "scheduled-order", "late-sound").contains(mutant))
       throw new IllegalArgumentException("unknown mutant: " + mutant);
     instrumentation.addTransformer(new LockstepMutation(mutant));
     System.out.println("SENSITIVITY_ARMED " + mutant);
@@ -35,7 +36,9 @@ public final class LockstepMutation implements ClassFileTransformer {
 
   @Override
   public byte[] transform(ClassLoader loader, String name, Class<?> type, ProtectionDomain domain, byte[] bytes) {
-    boolean wanted = switch (mutant) {
+    if (name == null || !name.startsWith("net/minecraft/"))
+      return null;
+    boolean wanted = LockstepCatalog.supports(mutant) ? LockstepCatalog.targets(mutant, name) : switch (mutant) {
       case "wool-metadata" -> (MC + "ChunkLoader").equals(name);
       case "late-sound" -> WORLD.equals(name) || CLIENT.equals(name);
       default -> WORLD.equals(name);
@@ -54,8 +57,9 @@ public final class LockstepMutation implements ClassFileTransformer {
       new ClassReader(bytes).accept(node, 0);
       int hits = 0;
       for (MethodNode method : node.methods)
-        hits += change(method, name);
-      if (hits < 1 || (!mutant.equals("extra-rng") && hits != 1))
+        hits += LockstepCatalog.supports(mutant) ? LockstepCatalog.change(mutant, method) : change(method, name);
+      int expected = mutant.equals("light-order") ? 2 : 1;
+      if (hits < 1 || (!mutant.equals("extra-rng") && hits != expected))
         throw new IllegalStateException("unexpected site count " + hits + " in " + name);
       ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
       node.accept(writer);

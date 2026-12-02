@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from collections import Counter
 import subprocess
 import re
 import tempfile
@@ -14,9 +15,34 @@ CASES = {
     "wool-metadata": ("saves", "roundtrip-reload"),
     "extra-rng": ("lockstep", "block-physics"),
     "scheduled-order": ("lockstep", "mp-redstone-pistons"),
+    "writer-order": ("wire", "single"),
+    "chunk-nibble": ("wire", "single"),
+    "entity-id": ("lockstep", "m1-world"),
+    "light-order": ("lockstep", "block-physics"),
+    "scheduled-delay": ("lockstep", "block-physics"),
+    "spawn-math": ("lockstep", "players-actions"),
+    "skip-chunk-save": ("saves", "scripted-world"),
+    "rounded-nbt": ("saves", "roundtrip-reload"),
     "late-sound": ("clientstep", "feel-steps"),
 }
+EXTENDED = ("entity-id", "light-order", "scheduled-delay", "spawn-math", "skip-chunk-save",
+            "rounded-nbt", "writer-order", "chunk-nibble")
+OBSERVATIONS = {
+    "wool-metadata": "Read a previously colored block after an unmodified reload.",
+    "extra-rng": "Record the generator state and first block position consuming a draw.",
+    "scheduled-order": "Observe competing updates to the same cell and the resulting block state.",
+    "late-sound": "Record the sound event name and its delivery tick.",
+    "entity-id": "Observe the spawned entity ID and the next allocation at the spawn boundary.",
+    "light-order": "Observe the order of queued light regions and intermediate sky/block-light samples.",
+    "scheduled-delay": "Record due and execution ticks for the same block update.",
+    "spawn-math": "Observe the Math.random generator state across a successful non-player living spawn.",
+    "skip-chunk-save": "Observe which chunk was written, then inspect it after an unmodified reload.",
+    "rounded-nbt": "Read the raw float bits at a known entity or tile NBT path after saving.",
+    "writer-order": "Record per-direction queue departure order before packet normalization.",
+    "chunk-nibble": "Compare the metadata nibble after decompressing the outgoing chunk.",
+}
 ENTRY = {
+    "wire": ["tools/harness/wire/WireOracle.java"],
     "saves": ["tools/harness/saves/SavesOracle.java"],
     "lockstep": ["tools/harness/Gate.java", "--server-lockstep"],
     "clientstep": ["tools/harness/clientstep/ClientLockstep.java"],
@@ -34,9 +60,9 @@ def build(folder):
     manifest = folder / "manifest"
     manifest.write_text("Premain-Class: LockstepAgent\n")
     subprocess.run(["jar", "cfm", folder / "lockstep-agent.jar", manifest, "-C", classes, "."], check=True)
-    subprocess.run(["javac", "-J-Xmx1g", "-d", classes, HERE / "MutationHooks.java"], check=True)
+    subprocess.run(["javac", "-J-Xmx1g", "-d", classes, HERE / "MutationHooks.java", HERE / "CatalogHooks.java"], check=True)
     subprocess.run(["jar", "cf", folder / "hooks.jar", "-C", classes,
-                    "MutationHooks.class"], check=True)
+                    "MutationHooks.class", "-C", classes, "CatalogHooks.class"], check=True)
 
 
 def digest(value):
@@ -51,6 +77,10 @@ def difference(left, right):
         new = b[index].decode().rstrip("\n") if index < len(b) else None
         if old and old.startswith("t "):
             tick = old.split()[1]
+        elif old:
+            tagged = re.search(r"(?:^|\s)t=(\d+)(?:\s|$)", old)
+            if tagged:
+                tick = tagged.group(1)
         if a[index:index + 1] != b[index:index + 1]:
             return {"line": index + 1, "tick": tick, "control": old, "candidate": new}
     raise ValueError("different observations have no differing lines")
@@ -60,10 +90,23 @@ def run(mutant, case, folder):
     domain, _ = CASES[mutant]
     ev = ROOT / "tools/harness" / domain / "evidence"
     pinned = ev / (case + (".digest" if domain == "saves" else ".sha256"))
-    expected = digest(pinned.read_bytes()) if domain == "saves" else pinned.read_text().strip()
+    if domain == "wire":
+        if case not in ("single", "multi"):
+            raise ValueError("wire cases are single and multi")
+        if case == "multi":
+            ev /= "b1.7.3-multi"
+        pinned = ev / "session.sha256"
+        trace, state = (ev / "session.trace").read_bytes(), (ev / "client-state.txt").read_bytes()
+        if digest(trace) != pinned.read_text().strip() or digest(state) != (ev / "client-state.sha256").read_text().strip():
+            raise ValueError("wire reference does not match its frozen digests")
+        expected = digest(trace + state)
+    else:
+        expected = digest(pinned.read_bytes()) if domain == "saves" else pinned.read_text().strip()
     env = dict(os.environ, WORLDLINE_SENSITIVITY_DIR=str(folder),
                WORLDLINE_SENSITIVITY_MUTANT=mutant, WORLDLINE_SENSITIVITY_SHA256=expected)
     command = ["java", "-Xmx1g", *ENTRY[domain], "sensitivity-" + case]
+    if domain == "wire" and case == "multi":
+        command.append("--multi")
     result = dict(game="b1.7.3", domain=domain, case=case, mutant=mutant, status="inconclusive",
                   expected=expected, reference=str(pinned.relative_to(ROOT)))
     with (folder / "runner.log").open("w") as log:
@@ -101,7 +144,27 @@ def run(mutant, case, folder):
 
 def write_atlas(directory, rows):
     # Publish only complete rows. An interrupted campaign retains its completed case reports.
-    data = {"schema": "worldline.sensitivity.v1", "cases": rows}
+    gaps = []
+    for mutant in dict.fromkeys(row["mutant"] for row in rows):
+        counts = Counter(row["status"] for row in rows if row["mutant"] == mutant)
+        if not (counts["inconclusive"] or counts["survived"] or counts["not-exercised"]):
+            continue
+        if counts["inconclusive"]:
+            priority = "repair-control"
+        elif counts["survived"]:
+            priority = "unobserved" if not counts["detected"] else "case-specific"
+        else:
+            priority = "exercise"
+        gaps.append(dict(mutant=mutant, priority=priority, counts=counts, next_observation=OBSERVATIONS[mutant]))
+    priorities = ("repair-control", "unobserved", "case-specific", "exercise")
+    gaps.sort(key=lambda gap: (priorities.index(gap["priority"]), -gap["counts"]["survived"], gap["mutant"]))
+    data = {"schema": "worldline.sensitivity.v1", "cases": rows, "gaps": gaps}
+    statuses = ["detected", "survived", "not-exercised", "inconclusive"]
+    gap_table = ["\t".join(["priority", "mutant", *statuses, "next_observation"])]
+    for gap in gaps:
+        fields = [gap["priority"], gap["mutant"], *(str(gap["counts"][key]) for key in statuses),
+                  gap["next_observation"]]
+        gap_table.append("\t".join(fields))
     table = ["game\tdomain\tmutant\tcase\tstatus\tline\ttick\tobservation"]
     for row in rows:
         first = row.get("first", {})
@@ -109,7 +172,8 @@ def write_atlas(directory, rows):
         fields = [row["game"], row["domain"], row["mutant"], row["case"], row["status"],
                   first.get("line", "-"), first.get("tick") or "-", observation]
         table.append("\t".join(str(f).replace("\t", " ").replace("\n", " ") for f in fields))
-    for name, body in [("atlas-sensitivity.json", json.dumps(data, indent=2)), ("sensitivity.tsv", "\n".join(table))]:
+    for name, body in [("atlas-sensitivity.json", json.dumps(data, indent=2)), ("sensitivity.tsv", "\n".join(table)),
+                       ("sensitivity-gaps.tsv", "\n".join(gap_table))]:
         temp = directory / (name + ".tmp")
         temp.write_text(body + "\n")
         temp.replace(directory / name)
@@ -117,12 +181,12 @@ def write_atlas(directory, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mutant", choices=[*CASES, "all"])
+    parser.add_argument("mutant", choices=[*CASES, "all", "extended"])
     select = parser.add_mutually_exclusive_group()
     select.add_argument("--case", action="append", help="a frozen scenario from the mutant's domain (repeatable)")
     select.add_argument("--suite", action="store_true", help="run every frozen root scenario for the selected domain")
     args = parser.parse_args()
-    if args.case and (args.mutant == "all" or any(not re.fullmatch("[a-z0-9-]+", n) for n in args.case)):
+    if args.case and (args.mutant not in CASES or any(not re.fullmatch("[a-z0-9-]+", n) for n in args.case)):
         parser.error("--case needs one mutant and frozen case names")
     if args.case and len(set(args.case)) != len(args.case):
         parser.error("duplicate case")
@@ -131,11 +195,14 @@ def main():
     directory = Path(tempfile.mkdtemp(prefix="run-", dir=runs))
     build(directory)
     rows = []
-    for mutant in CASES if args.mutant == "all" else [args.mutant]:
+    selected = {"all": tuple(CASES), "extended": EXTENDED}.get(args.mutant, (args.mutant,))
+    for mutant in selected:
         domain, default = CASES[mutant]
         ev = ROOT / "tools/harness" / domain / "evidence"
         ext = ".digest" if domain == "saves" else ".sha256"
         cases = sorted(p.stem for p in ev.glob("*" + ext)) if args.suite else args.case or [default]
+        if domain == "wire" and args.suite:
+            cases = ["single", "multi"]
         for case in cases:
             folder = directory / (mutant + "--" + case)
             folder.mkdir()

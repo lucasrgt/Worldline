@@ -50,7 +50,7 @@ public final class WireTickServer {
     try (ServerSocket control = new ServerSocket(
         stepPort, 4, InetAddress.getByName("127.0.0.1"))) {
       Class<?> statClass = Class.forName(statInitClass);
-      Method statInit = statClass.getDeclaredMethod("a");
+      Method statInit = statClass.getDeclaredMethod(member("a", "func_27092_a"));
       statInit.setAccessible(true);
       statInit.invoke(null);
 
@@ -68,7 +68,7 @@ public final class WireTickServer {
       tick.setAccessible(true);
       Method stop = serverClass.getDeclaredMethod(stopMethodName);
       stop.setAccessible(true);
-      Field listen = serverClass.getDeclaredField("c");
+      Field listen = serverClass.getDeclaredField(member("c", "networkServer"));
       listen.setAccessible(true);
 
       WireTickServer controller = new WireTickServer(server, tick, stop, listen, afterTick);
@@ -122,9 +122,13 @@ public final class WireTickServer {
     }
   }
 
+  private static String member(String official, String mapped) {
+    return Boolean.getBoolean("wire.mappedServer") ? mapped : official;
+  }
+
   private void handleAccept(int slot) throws Exception {
     Object listenThread = listenField.get(server);
-    Field pendingField = listenThread.getClass().getDeclaredField("g");
+    Field pendingField = listenThread.getClass().getDeclaredField(member("g", "pendingConnections"));
     pendingField.setAccessible(true);
     long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
     while (System.nanoTime() < deadline) {
@@ -137,7 +141,7 @@ public final class WireTickServer {
         } catch (IndexOutOfBoundsException retry) {
           break;
         }
-        Field nmField = loginHandler.getClass().getDeclaredField("b");
+        Field nmField = loginHandler.getClass().getDeclaredField(member("b", "netManager"));
         nmField.setAccessible(true);
         Object nm = nmField.get(loginHandler);
         if (nm != null && !seenManagers.containsKey(nm)) {
