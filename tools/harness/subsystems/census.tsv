@@ -62,7 +62,7 @@ renderer:EntityRenderer	renderer	net/minecraft/src/EntityRenderer	rendering	COVE
 renderer:FontRenderer	renderer	net/minecraft/src/FontRenderer	rendering	COVERED	tools/harness/render/evidence/gui-main-menu.evidence;tools/harness/render/evidence/gui-options.evidence;tools/harness/render/evidence/blocks-showcase.evidence
 renderer:ItemRenderer	renderer	net/minecraft/src/ItemRenderer	rendering	COVERED	tools/harness/render/evidence/hud-gameplay.evidence;tools/harness/render/evidence/anim-first-person-swing.evidence;tools/harness/render/evidence/view-held-map.evidence;tools/harness/render/evidence/hud-fire.evidence;tools/harness/render/evidence/hud-in-wall.evidence
 renderer:LoadingScreenRenderer	renderer	net/minecraft/src/LoadingScreenRenderer	rendering	COVERED	tools/harness/render/evidence/file-loading-screen.evidence;tools/harness/render/evidence/flow-world-create-play.evidence
-renderer:MapItemRenderer	renderer	net/minecraft/src/MapItemRenderer	rendering	PARTIAL	tools/harness/render/evidence/view-held-map.evidence
+renderer:MapItemRenderer	renderer	net/minecraft/src/MapItemRenderer	rendering	COVERED	tools/harness/render/evidence/view-held-map.evidence;tools/harness/render/evidence/anim-held-map-walk.evidence
 renderer:ModelRenderer	renderer	net/minecraft/src/ModelRenderer	rendering	COVERED	tools/harness/render/evidence/entities-passive.evidence;tools/harness/render/evidence/entities-hostile.evidence;smokes/b173-native-entity-render-cycle
 renderer:Render	renderer	net/minecraft/src/Render	rendering	COVERED	tools/harness/render/evidence/entities-objects.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderArrow	renderer	net/minecraft/src/RenderArrow	rendering	COVERED	tools/harness/render/evidence/entities-objects.evidence;smokes/b173-native-entity-render-cycle
@@ -92,7 +92,7 @@ renderer:RenderPig	renderer	net/minecraft/src/RenderPig	rendering	COVERED	tools/
 renderer:RenderPlayer	renderer	net/minecraft/src/RenderPlayer	rendering	PARTIAL	tools/harness/render/evidence/gui-inventory.evidence;tools/harness/render/evidence/anim-remote-player-gear.evidence
 renderer:RenderSheep	renderer	net/minecraft/src/RenderSheep	rendering	COVERED	tools/harness/render/evidence/entities-passive.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderSlime	renderer	net/minecraft/src/RenderSlime	rendering	COVERED	tools/harness/render/evidence/entities-hostile.evidence;smokes/b173-native-entity-render-cycle
-renderer:RenderSnowball	renderer	net/minecraft/src/RenderSnowball	rendering	PARTIAL	smokes/b173-native-entity-render-cycle
+renderer:RenderSnowball	renderer	net/minecraft/src/RenderSnowball	rendering	COVERED	smokes/b173-native-entity-render-cycle;tools/harness/render/evidence/anim-thrown-projectiles.evidence
 renderer:RenderSorter	renderer	net/minecraft/src/RenderSorter	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence
 renderer:RenderSpider	renderer	net/minecraft/src/RenderSpider	rendering	COVERED	tools/harness/render/evidence/entities-hostile.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderSquid	renderer	net/minecraft/src/RenderSquid	rendering	COVERED	tools/harness/render/evidence/entities-passive.evidence;smokes/b173-native-entity-render-cycle
@@ -100,7 +100,7 @@ renderer:RenderTNTPrimed	renderer	net/minecraft/src/RenderTNTPrimed	rendering	PA
 renderer:RenderWolf	renderer	net/minecraft/src/RenderWolf	rendering	COVERED	tools/harness/render/evidence/entities-passive.evidence;smokes/b173-native-entity-render-cycle
 renderer:TileEntityMobSpawnerRenderer	renderer	net/minecraft/src/TileEntityMobSpawnerRenderer	rendering	PARTIAL	tools/harness/render/evidence/blocks-showcase.evidence
 renderer:TileEntityRenderer	renderer	net/minecraft/src/TileEntityRenderer	rendering	COVERED	tools/harness/render/evidence/blocks-showcase.evidence;smokes/b173-native-tile-entity-render-cycle
-renderer:TileEntityRendererPiston	renderer	net/minecraft/src/TileEntityRendererPiston	rendering	PARTIAL	smokes/b173-native-tile-entity-render-cycle
+renderer:TileEntityRendererPiston	renderer	net/minecraft/src/TileEntityRendererPiston	rendering	COVERED	smokes/b173-native-tile-entity-render-cycle;tools/harness/render/evidence/anim-piston-extend.evidence
 renderer:TileEntitySignRenderer	renderer	net/minecraft/src/TileEntitySignRenderer	rendering	COVERED	tools/harness/render/evidence/blocks-showcase.evidence;smokes/b173-native-tile-entity-render-cycle
 renderer:TileEntitySpecialRenderer	renderer	net/minecraft/src/TileEntitySpecialRenderer	rendering	COVERED	tools/harness/render/evidence/blocks-showcase.evidence;smokes/b173-native-tile-entity-render-cycle
 renderer:WorldRenderer	renderer	net/minecraft/src/WorldRenderer	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/render/evidence/blocks-showcase.evidence
@@ -256,7 +256,7 @@ overlay:suffocation-in-wall	overlay	net/minecraft/src/ItemRenderer#renderInsideO
 overlay:underwater-texture	overlay	net/minecraft/src/ItemRenderer#renderWarpedTextureOverlay	rendering	PARTIAL	tools/harness/render/evidence/terrain-underwater.evidence;tools/harness/render/evidence/hud-gameplay.evidence
 overlay:view-bobbing	overlay	net/minecraft/src/EntityRenderer#setupViewBobbing	rendering	COVERED	tools/harness/render/evidence/opt-view-bobbing.evidence;tools/harness/render/evidence/view-bob-item-a.evidence;tools/harness/render/evidence/view-bob-item-b.evidence
 overlay:vignette	overlay	net/minecraft/src/GuiIngame#renderVignette	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/render/evidence/terrain-day-fast.evidence;tools/harness/render/evidence/hud-vignette-day.evidence;tools/harness/render/evidence/hud-vignette-night.evidence;tools/harness/render/evidence/hud-vignette-cave.evidence
-overlay:weather-precipitation	overlay	net/minecraft/src/EntityRenderer#renderRainSnow	rendering	PARTIAL	tools/harness/render/evidence/terrain-rain.evidence
+overlay:weather-precipitation	overlay	net/minecraft/src/EntityRenderer#renderRainSnow	rendering	COVERED	tools/harness/render/evidence/terrain-rain.evidence;tools/harness/render/evidence/anim-rain-snow-edge.evidence
 achievement:acquireIron	achievement-stat	net/minecraft/src/AchievementList#acquireIron	protocol	COVERED	tools/harness/clientstep/evidence/stat-achievements.script
 achievement:bakeCake	achievement-stat	net/minecraft/src/AchievementList#bakeCake	protocol	COVERED	tools/harness/clientstep/evidence/stat-achievements.script
 achievement:buildBetterPickaxe	achievement-stat	net/minecraft/src/AchievementList#buildBetterPickaxe	protocol	COVERED	tools/harness/clientstep/evidence/stat-achievements.script
@@ -306,7 +306,7 @@ file:legacy-alpha-chunk	client-file	net/minecraft/src/ChunkLoader[tmp_chunk.dat]
 file:level.dat	client-file	net/minecraft/src/SaveHandler[level.dat]	saves	PARTIAL	tools/harness/saves/evidence/schemas/level.dat.schema;tools/harness/saves/evidence/index.txt
 file:level.dat_new	client-file	net/minecraft/src/SaveHandler[level.dat_new]	saves	PARTIAL	tools/harness/render/evidence/flow-world-play.evidence;tools/harness/render/evidence/flow-world-rename.evidence
 file:level.dat_old	client-file	net/minecraft/src/SaveHandler[level.dat_old]	saves	COVERED	tools/harness/render/evidence/flow-world-old-backup.evidence;tools/harness/render/evidence/flow-world-play.evidence
-file:map-data-dat	client-file	net/minecraft/src/MapStorage[idcounts]	saves	PARTIAL	smokes/m632-map-data-content
+file:map-data-dat	client-file	net/minecraft/src/MapStorage[idcounts]	saves	COVERED	smokes/m632-map-data-content;tools/harness/render/evidence/anim-held-map-walk.evidence
 file:options.txt	client-file	net/minecraft/src/GameSettings[options.txt]	client-simulation	COVERED	tools/harness/render/evidence/flow-options-general.evidence;tools/harness/render/evidence/flow-options-video.evidence;tools/harness/render/evidence/flow-options-controls.evidence;tools/harness/render/evidence/client-options.evidence;tools/harness/render/evidence/client-options.txt
 file:players-dir	client-file	net/minecraft/src/SaveHandler[players]	saves	PARTIAL	tools/harness/saves/evidence/schemas/player.dat.schema;tools/harness/saves/evidence/scripted-world.digest
 file:region-mcr	client-file	net/minecraft/src/RegionFileCache[.mcr]	saves	PARTIAL	tools/harness/saves/evidence/schemas/chunk.schema;tools/harness/saves/evidence/autosave-unload-reload.digest
