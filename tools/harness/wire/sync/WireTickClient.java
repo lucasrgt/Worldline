@@ -85,6 +85,7 @@ public final class WireTickClient implements AutoCloseable {
     for (int i = 0; i < s2cCounts.length; i++) {
       s2cCounts[i] = Long.parseLong(parts[i + 1]);
     }
+    steps++;
     return s2cCounts;
   }
 
@@ -130,6 +131,16 @@ public final class WireTickClient implements AutoCloseable {
   }
 
   private long nextTick;
+  private long steps;
+
+  /** Finish a scripted run at a predeclared server tick after the client has disconnected. */
+  public long finishAt(int stopTick) throws IOException {
+    if (socket == null || steps > stopTick)
+      throw new IOException("cannot finish at tick " + stopTick + " after " + steps);
+    long active = steps;
+    while (steps < stopTick) step();
+    return active;
+  }
   /** -Dwire.tickLog=FILE: free-running client tick ends (System.nanoTime), for latency checks. */
   private static final java.util.List<Long> TICK_LOG =
       System.getProperty("wire.tickLog") == null ? null : new java.util.ArrayList<>();

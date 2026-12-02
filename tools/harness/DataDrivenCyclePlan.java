@@ -16,7 +16,7 @@ public final class DataDrivenCyclePlan {
     public final List<String> traceContains, traceExcludes;
     private final Properties values;
 
-    private DataDrivenCyclePlan(Properties values) {
+    DataDrivenCyclePlan(Properties values, boolean adapterMain) {
         this.values = values; id = required("id"); mainClass = required("cycle.main");
         artifact = required("cycle.artifact"); tracePrefix = required("cycle.trace.prefix");
         signaturePrefix = required("cycle.signature.prefix");
@@ -28,7 +28,7 @@ public final class DataDrivenCyclePlan {
         signalExcludes = numbered("cycle.signal.excludes");
         traceContains = numbered("cycle.trace.contains");
         traceExcludes = numbered("cycle.trace.excludes");
-        validate();
+        validate(adapterMain);
     }
 
     public static DataDrivenCyclePlan load(Path root, String id) throws Exception {
@@ -38,7 +38,7 @@ public final class DataDrivenCyclePlan {
             values.load(reader);
         }
         require(id.equals(values.getProperty("id", "").trim()), "cycle id drift: " + id);
-        return new DataDrivenCyclePlan(values);
+        return new DataDrivenCyclePlan(values, false);
     }
 
     public String value(String key) { return required(key); }
@@ -52,9 +52,11 @@ public final class DataDrivenCyclePlan {
         return HexFormat.of().formatHex(digest.digest());
     }
 
-    private void validate() {
+    private void validate(boolean adapterMain) {
         require("1".equals(required("cycle.schema")), "unsupported cycle schema: " + id);
-        require(mainClass.matches("worldline\\.smoke\\.[A-Za-z0-9_.]+"), "unsafe cycle main: " + id);
+        require(mainClass.matches("worldline\\.smoke\\.[A-Za-z0-9_.]+")
+                || (adapterMain && mainClass.matches("worldline\\.b173server\\.[A-Za-z0-9_.]+")),
+                "unsafe cycle main: " + id);
         require(artifact.matches("artifacts/[a-z0-9.-]+\\.properties"), "unsafe artifact: " + id);
         require(!arguments.isEmpty() && arguments.stream().allMatch(DataDrivenCyclePlan::propertyName),
                 "invalid cycle arguments: " + id);

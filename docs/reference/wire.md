@@ -20,12 +20,12 @@ An external server (`--server <exe>`) or external client (`--client <cmd>`) can 
 either side of the proxy and diffed against the frozen official baseline.
 
 ```text
-java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi]
-java -Xmx1g tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi]
-java -Xmx1g tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--free] [--out DIR]
+java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+java -Xmx1g tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+java -Xmx1g tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
 java -Xmx1g tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
-java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi] --server <exe>
-java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --client "<cmd>"
+java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME] --server <exe>
+java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--session NAME] --client "<cmd>"
 java -Xmx1g tools/harness/wire/WireOracle.java selftest
 ```
 
@@ -41,27 +41,28 @@ unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pas
 | --- | --- |
 | `tools/harness/wire/WireOracle.java` | Single-file JEP 330 entry point; compiles components and spawns `WireRunner` |
 | `tools/harness/wire/sync/` | Per-tick lockstep barrier and writer schedule (`WireNetCounter`, `WireWriterModel`, `NetworkWriterSchedule`, `WireNetNames`, `WireTickServer`, `WireTickClient`) |
-| `tools/harness/wire/launcher/` | Isolated class loader + ASM rewriter (`WireLauncher`, `WireRewriter`) and single-JVM dual-client host (`WireMultiHost`) |
-| `tools/harness/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing single or 2-client `C1`/`C2` streams |
+| `tools/harness/wire/launcher/` | Isolated class loader + ASM rewriter (`WireLauncher`, `WireRewriter`) and single-JVM dual-client hosts (`WireMultiHost`, `WireMultiRareHost`, `WireMultiPeer`) |
+| `tools/harness/wire/proxy/WireRecorder.java` | Transparent full-duplex TCP proxy (`127.0.0.1` ephemeral port) framing single, sequential (`--session rare`), or 2-client `C1`/`C2` streams |
 | `tools/harness/wire/proxy/WireDecoder*.java` | Protocol 14 (57 vanilla + `0xE6`, `0xFE`) and Protocol 29 (68 vanilla + `0xFA`, `0xFE`, GZIP stack NBT, Anvil `0x33`) decoders |
 | `tools/harness/wire/proxy/WireCodec*SelfTest.java` | Round-trip codec tests covering all Protocol 14 and Protocol 29 packets, NBT, unknown IDs, and bad directions |
 | `tools/harness/wire/proxy/WireNormalizer.java` | Single-client `wire-trace 2` normalizer (`N1`, `N2`, `N5`–`N9`) |
-| `tools/harness/wire/proxy/WireStepRelay.java` | Control-channel relay that gives every packet its server tick |
+| `tools/harness/wire/proxy/WireStepRelay.java` | Control-channel relay that gives every packet its server tick (preserving tick offsets across `DROP`) |
 | `tools/harness/wire/proxy/WireFreeCompare.java` | Free-running check C8 (`compare`) |
 | `tools/harness/wire/proxy/WireMultiNormalizer.java` | 2-client multi-client normalizer with shared entity ID mapping and exact cumulative peer movement coalescing |
 | `tools/harness/wire/proxy/WireDiff.java` | Structured `wire-diff 1` report separating semantic diffs, raw-hash diffs, and state diffs |
 | `tools/harness/wire/proxy/WireEvidence.java` | Evidence reader/writer and official JAR SHA-256 checker |
 | `tools/harness/wire/proxy/WireServerHandle.java` | Launches official lockstep/free-running server or `--server <exe>` with fixture world and `server.properties` |
-| `tools/harness/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify`, and single-client crossplay |
-| `tools/harness/wire/proxy/WireMultiRunner.java` | Orchestrator for 2-client multi-client sessions (`WireServerHandle` + `WireMultiHost`) |
-| `tools/harness/wire/server/` | Beta 1.7.3 fixture generator (`OfficialWireFixture`), official server main, server `WireRandom` |
-| `tools/harness/wire/client/` | Headless Beta 1.7.3 single-client 14-stage and multi-client 5-stage peer drivers |
-| `tools/harness/wire/server125/` | Minecraft 1.2.5 Anvil fixture generator (`OfficialWire125Fixture`), server main + 1.2.5 hooks, server `WireRandom` |
-| `tools/harness/wire/client125/` | Headless Minecraft 1.2.5 single-client 19-stage and multi-client 5-stage peer drivers |
+| `tools/harness/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify` (`base`, `multi`, `rare`, `rare-multi`, `--all`, named in `WireSessions`), and single-client crossplay (`WireSessionSupport`) |
+| `tools/harness/wire/proxy/WireMultiRunner.java` | Orchestrator for 2-client multi-client sessions (`WireServerHandle` + `WireMultiHost` / `WireMultiRareHost`) |
+| `tools/harness/wire/server/` | Beta 1.7.3 fixture generators (`OfficialWireFixture`, `OfficialWireRareFixture`), official server main, server `WireRandom` |
+| `tools/harness/wire/client/` | Headless Beta 1.7.3 single-client (`base` 14 stages, `rare` 8 stages) and multi-client 5-stage peer drivers |
+| `tools/harness/wire/server125/` | Minecraft 1.2.5 Anvil fixture generators (`OfficialWire125Fixture`, `OfficialWire125RareFixture`), server main + 1.2.5 hooks, server `WireRandom` |
+| `tools/harness/wire/client125/` | Headless Minecraft 1.2.5 single-client (`base` 19 stages, `rare` 8 stages via `OfficialClient125RareSession`/`Stages`) and multi-client 5-stage peer drivers |
 | `tools/harness/wire/headless/` | Minimal pure-Java LWJGL/SoundSystem stubs compiled alongside `adapters/b173-client/headless-src/` |
-| `tools/harness/wire/evidence/` | Frozen baselines: root (`b1.7.3` single), `b1.7.3-multi/`, `1.2.5/`, and `1.2.5-multi/` |
-| `evidence/b1.7.3/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing both Beta 1.7.3 wire baselines (independent of `vanilla/protocol/PIN`) |
-| `evidence/1.2.5/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing both Minecraft 1.2.5 wire baselines |
+| `tools/harness/WireCensusCheck.java` | Gate check (`wire-census`) comparing official `<clinit>` packet bytecode against frozen traces, PINs, and `ratchets.properties` |
+| `tools/harness/wire/evidence/` | Frozen baselines: root, `b1.7.3-multi/`, `b1.7.3-rare/`, `b1.7.3-rare-multi/`, `1.2.5/`, `1.2.5-multi/`, `1.2.5-rare/`, `1.2.5-rare-multi/` |
+| `evidence/b1.7.3/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing all four Beta 1.7.3 wire baselines (independent of `vanilla/protocol/PIN`) |
+| `evidence/1.2.5/vanilla/wire/PIN` | Dedicated schema-2 PIN sealing all four Minecraft 1.2.5 wire baselines |
 
 Scratch outputs (compiled classes, generated fixture worlds, run directories, diff reports) are
 written strictly under gitignored `.worldline/wire/`. No Mojang JARs, `.class` files, assets,
@@ -244,6 +245,34 @@ logged into the same server simultaneously:
 5. `stage.05_logout`: `C2` disconnects via `0xFF` and `C1` observes `0x1D DestroyEntity` (plus
    `0xC9 online=false` on 1.2.5) before disconnecting cleanly.
 
+### Rare single-client sessions (`--session rare`)
+
+- **Beta 1.7.3 (`OfficialClientRareSession`, 8 stages `stage.r01_login`..`stage.r08_logout`)**:
+  uses thunderstorm-enabled `OfficialWireRareFixture` (`RAND_SEED=17320110725`), exercising
+  rain onset (`0x46 reason=1`), lightning bolt (`0x47`), sneak press/release (`0x13 actions 1,2`),
+  sleep & Leave Bed (`0x11`, `0x13 action=3`), full night sleep clearing weather (`0x46 reason=2`),
+  held Map (`0x83`), Note Block (`0x36`), Sign edit (`C2S/S2C 0x82`), Furnace smelting (`0x69`),
+  Falling Sand (`0x17 type=70`), Painting placement (`0x19`), Sheep shearing (`0x28`), Boat &
+  Minecart spawn/mount/dismount (`0x17 types 1,10`, `0x27`), Bow/Snowball/Egg/Fishing Float (`0x17
+  types 60,61,62,90`), TNT ignition & explosion (`0x17 type=50`, `0x3C count=449`), and broken-bed
+  respawn (`0x46 reason=0`).
+- **Minecraft 1.2.5 (`OfficialClient125RareSession` + `OfficialClient125RareStages`, 8 stages
+  `stage.r00_server_ping`..`stage.r07_logout`)**: runs sequential connection 1 (`0xFE` Server List
+  Ping -> `0xFF` MOTD reply, then `DROP 0`) before `WirePlayer` login (`RAND_SEED=17320110739`),
+  adding double-tap sprint (`0x13 actions 4,5`), MobSpawner (`0x84 TileEntityData`), `/gamemode`
+  creative flight & creative slots (`0x46 reason=3`, `C2S/S2C 0xCA`, `C2S 0x6B slots 36,-1`),
+  Sharpness I Pig crit (`0x12 anims 6,7`), Ender Pearl (`0x17 type=65`), Splash Potion (`0x17
+  type=73 thrower=16386`), and End Portal round-trip (`dim=1` -> return portal -> `0x46 reason=4`
+  `GuiWinGame`).
+
+### Rare 2-client sessions (`--session rare-multi`, `WireMultiRareHost`)
+
+Exercises peer-only and concurrency packets across both eras (`5` stages `stage.r01_join`..`stage.r05_kick`):
+concurrent Chest clicks by `C1` and `C2` forcing mismatch `S2C 0x6A accepted=false` and `C2S 0x6A`
+confirmation, `C1` digging the Chest while `C2` holds it open to trigger server-forced `S2C 0x65
+CloseWindow`, `C2` equipping armor slots `1..4` (`S2C 0x05`) and sneaking (`S2C 0x28`), `/tp
+WirePlayer2 WirePlayer1` (`S2C 0x22 EntityTeleport`), and `/kick WirePlayer2` (`S2C 0xFF` disconnect).
+
 ## Normalization (`wire-trace 2`)
 
 Each stream is in the order its writer put the packets on the wire, and each line carries `t=`, the
@@ -312,16 +341,22 @@ Wire baselines are bound under their own `wire` domain PINs in `evidence/manifes
 leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 
 - **`evidence/b1.7.3/vanilla/wire/PIN`** (`schema=2`, `game=b1.7.3`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=6c34017fec9d38e05cd9f9a41789e9de6171f3a829d2979a5fa65c6139fca66d`)
+  `evidence.sha256=6384e172f53191d1b42a7837cc98e465cc49dd38321cfd38e6006c8a55bfba8b`,
+  `coverage.packet-dirs=64/71`, `coverage.reachable-packet-dirs=64/64`)
 - **`evidence/1.2.5/vanilla/wire/PIN`** (`schema=2`, `game=1.2.5`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=f8361fb7612b200f5d5d554e0dfc9d0d9b008ba83a08bd43788c1657b6940722`)
+  `evidence.sha256=8d7ae272ede5f22cc42b558b306ef83b8bc2e4a0eeaf83e505269b358aff86c6`,
+  `coverage.packet-dirs=78/85`, `coverage.reachable-packet-dirs=78/78`)
 
 | Mode | Evidence path | Packets | Entities | Chunks | `session.sha256` | `client-state.sha256` |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | `b1.7.3` single | `tools/harness/wire/evidence/` | 953 | 11 | 150 | `682328e33a53442d3d742e46c2fce60eb493dcf124714c29d35266cd242dc219` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
 | `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | 626 | 3 | 98 | `5eb87d30c7c9ff5906db285a6cc62c1ef767aff18bbcac9853b1f088cee9337b` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
+| `b1.7.3 --session rare` | `tools/harness/wire/evidence/b1.7.3-rare/` | 1737 | 36 | 114 | `6cdd7068ca7786fbea20a108392994518ece7d79cbecfcece44a29c736db05b3` | `e233f4dcb353329768176f15b411caba56254e26a87e303a3615c2bda3ac440b` |
+| `b1.7.3 --session rare-multi` | `tools/harness/wire/evidence/b1.7.3-rare-multi/` | 515 | 4 | 98 | `5d68e53b50487220b0297b1d75f5d4c298da97ae65c8d16828db46abc5581ad8` | `9af9bab13ad6fa9f8a8546e63d6248c277023ddf34051f17f46ea81ba182b04f` |
 | `1.2.5` single | `tools/harness/wire/evidence/1.2.5/` | 1275 | 15 | 147 | `65a89dbbcb8b3c32287b39cfb3561f6c952b1f6fb6cf4ce6c954a5f0ae0b44ab` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
 | `1.2.5 --multi` | `tools/harness/wire/evidence/1.2.5-multi/` | 691 | 3 | 98 | `64fe416bfd236ad485b4c30de171ca2c800cde07fed95483e2f6a8ee1ac283a1` | `1d046421e69d660edd0648945c7f58ffc9162809d81e43a0f04a0e2f8bda479c` |
+| `1.2.5 --session rare` | `tools/harness/wire/evidence/1.2.5-rare/` | 2559 | 41 | 166 | `e7b85551cb944a3a16b9e0c3b7ae5b292a676b7c2a40c2585d6c91b05e05692e` | `f312773e145541c8d59c82f13d3365cc0e1c3fa31c1f6fac997e16916dd8a963` |
+| `1.2.5 --session rare-multi` | `tools/harness/wire/evidence/1.2.5-rare-multi/` | 711 | 4 | 98 | `80a0050649c82fbdb054fea597369f5d086419f0e17e3e1148daecd31bc5138f` | `91e7c889ce376aacdd1df7455402edec40e56d18cf34542c17849ccd7c70baf9` |
 
 Every mode was frozen from 2 identical sessions and then verified across 3 consecutive cold runs
 (`rm -rf .worldline/wire`, 2 fresh sessions per `verify`): 8 sessions per mode with identical trace
@@ -331,9 +366,122 @@ vanilla input point (single `3f2da068` -> `682328e3`, 957 -> 953 packets; multi 
 `5eb87d30`, 627 -> 626); the 1.2.5 traces kept their hashes under the same freeze and 3 cold
 verifies, since their clicks already ran there.
 
+## Packet Coverage Census (Protocol 14 & Protocol 29)
+
+Packet coverage is measured over `(ID, direction)` pairs registered in `Packet.<clinit>` (`gt`/`ki` on
+Beta 1.7.3, `lx`/`abs` on Minecraft 1.2.5) and enforced by `WireCensusCheck`:
+
+- **Beta 1.7.3 (Protocol 14)**: 57 packet IDs, 71 registered `(ID, direction)` pairs (`21 C2S`,
+  `50 S2C`). Base (`base + multi`) covered `46/71` (`16 C2S`, `30 S2C`). With `rare + rare-multi`,
+  frozen sessions cover `64/71` (`19 C2S`, `45 S2C`) and `64/64` reachable pairs (`90%` total floor,
+  `100%` reachable floor).
+- **Minecraft 1.2.5 (Protocol 29)**: 68 packet IDs, 85 registered `(ID, direction)` pairs (`25 C2S`,
+  `60 S2C`). Base (`base + multi`) covered `58/85` (`18 C2S`, `40 S2C`). With `rare + rare-multi`,
+  frozen sessions cover `78/85` (`24 C2S`, `54 S2C`) and `78/78` reachable pairs (`91%` total floor,
+  `100%` reachable floor).
+
+Rare field variants exercised across `rare` / `rare-multi` (and `base` where noted):
+
+- **`0x17` VehicleSpawn**: P14 `type=1,10,50,60,61,62,70,90`; P29 adds `65` (ender pearl) and `73`
+  (thrown splash potion, `thrower=16386`).
+- **`0x3C` Explosion**: `radius=4.0`, `count=429` (P14) / `436` (P29) affected block offsets.
+- **`0x46` Bed**: P14 `reason=0,1,2`; P29 `reason=0,1,2,3 (gameMode=0/1),4`.
+- **`0x64` OpenWindow & `0x69` UpdateProgressbar**: `0x64` covers Chest (`type=0`), Crafting (`type=1`),
+  Furnace (`type=2`, P14), and Enchanting (`type=4`, P29); `0x69` covers `bar=0,1,2`.
+- **`0x82`..`0x84` & `0xCA`..`0xFF`**: `0x82` C2S/S2C (`["Worldline","Proto14","Sign","Test"]` /
+  `Proto29`), `0x83` (`item=358 map=0`), `0x84` (`action=1 c1=90`), `0xCA` C2S/S2C (`flying=false`
+  and `true`), `0xFE` raw ping + `0xFF` ping reply (`"Worldline 1.2.5 Wire Oracle\u00a70\u00a720"`),
+  `0xFF` `"Kicked by admin"` S2C, and `0xFF` `"Quitting"` C2S.
+
+| ID | Packet | P14 C2S | P14 S2C | P29 C2S | P29 S2C | Client emitters | Server emitters |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `0x00` | `KeepAlive` | **UNREACHABLE** | **UNREACHABLE** | all 4 | all 4 | `GuiDownloadTerrain`, `NetClientHandler` (1.2.5) | `NetServerHandler` |
+| `0x01` | `Login` | all 4 | all 4 | all 4 | all 4 | `NetClientHandler` | `NetLoginHandler` |
+| `0x02` | `Handshake` | all 4 | all 4 | all 4 | all 4 | `ThreadConnectToServer` | `NetLoginHandler` |
+| `0x03` | `Chat` | base, rare, rare-multi | base, multi, rare-multi | base, rare, rare-multi | all 4 | `EntityClientPlayerMP` | `ConsoleCommandHandler`, `EntityPlayerMP`, `NetLoginHandler`, `NetServerHandler`, `ServerConfigurationManager` |
+| `0x04` | `UpdateTime` | — | all 4 | — | all 4 | — | `MinecraftServer`, `NetLoginHandler`, `ServerConfigurationManager` |
+| `0x05` | `PlayerInventory` | — | multi, rare-multi | — | multi, rare-multi | — | `EntityPlayerMP`, `EntityTrackerEntry` |
+| `0x06` | `SpawnPosition` | — | all 4 | — | all 4 | — | `NetLoginHandler` |
+| `0x07` | `UseEntity` | base, multi, rare | — | base, multi, rare | — | `PlayerControllerMP` | — |
+| `0x08` | `UpdateHealth` | — | all 4 | — | all 4 | — | `EntityPlayerMP` |
+| `0x09` | `Respawn` | base, rare | base, rare | base, rare | base, rare | `EntityClientPlayerMP`, `GuiWinGame` (1.2.5) | `ServerConfigurationManager` |
+| `0x0A` | `Flying` | all 4 | **UNREACHABLE** | all 4 | **UNREACHABLE** | `EntityClientPlayerMP` | — |
+| `0x0B` | `PlayerPosition` | all 4 | **UNREACHABLE** | all 4 | **UNREACHABLE** | `EntityClientPlayerMP` | — |
+| `0x0C` | `PlayerLook` | multi | **UNREACHABLE** | multi, rare | **UNREACHABLE** | `EntityClientPlayerMP` | — |
+| `0x0D` | `PlayerLookMove` | all 4 | all 4 | all 4 | all 4 | `EntityClientPlayerMP` | `NetServerHandler` |
+| `0x0E` | `BlockDig` | all 4 | — | all 4 | — | `EntityClientPlayerMP`, `PlayerControllerMP` | — |
+| `0x0F` | `Place` | all 4 | — | all 4 | — | `PlayerControllerMP` | — |
+| `0x10` | `BlockItemSwitch` | base, multi, rare | — | base, multi, rare | — | `PlayerControllerMP` | — |
+| `0x11` | `Sleep` | — | rare | — | rare | — | `EntityPlayerMP`, `EntityTrackerEntry` |
+| `0x12` | `Animation` | all 4 | multi, rare, rare-multi | all 4 | all 4 | `EntityClientPlayerMP` | `EntityPlayerMP` |
+| `0x13` | `EntityAction` | rare, rare-multi | — | rare, rare-multi | — | `EntityClientPlayerMP`, `GuiSleepMP` | — |
+| `0x14` | `NamedEntitySpawn` | — | multi, rare-multi | — | multi, rare-multi | — | `EntityTrackerEntry` |
+| `0x15` | `PickupSpawn` | — | all 4 | — | all 4 | — | `EntityTrackerEntry` |
+| `0x16` | `Collect` | — | base, multi, rare | — | all 4 | — | `EntityPlayerMP` |
+| `0x17` | `VehicleSpawn` | — | rare | — | rare | — | `EntityTrackerEntry` |
+| `0x18` | `MobSpawn` | — | base, rare | — | base, rare | — | `EntityTrackerEntry` |
+| `0x19` | `EntityPainting` | — | rare | — | rare | — | `EntityTrackerEntry` |
+| `0x1A` | `EntityExpOrb` | — | — | — | base, rare | — | `EntityTrackerEntry` |
+| `0x1B` | `Position` | **UNREACHABLE** | — | — | — | — | — |
+| `0x1C` | `EntityVelocity` | — | all 4 | — | all 4 | — | `EntityTrackerEntry` |
+| `0x1D` | `DestroyEntity` | — | all 4 | — | all 4 | — | `EntityTrackerEntry` |
+| `0x1E` | `Entity` | — | **UNREACHABLE** | — | **UNREACHABLE** | — | — |
+| `0x1F` | `RelEntityMove` | — | multi, rare-multi | — | multi, rare-multi | — | `EntityTrackerEntry` |
+| `0x20` | `EntityLook` | — | multi | — | multi, rare-multi | — | `EntityTrackerEntry` |
+| `0x21` | `RelEntityMoveLook` | — | multi, rare-multi | — | multi, rare-multi | — | `EntityTrackerEntry` |
+| `0x22` | `EntityTeleport` | — | rare-multi | — | rare-multi | — | `EntityTrackerEntry` |
+| `0x23` | `EntityHeadRotation` | — | — | — | multi, rare-multi | — | `EntityTrackerEntry` |
+| `0x26` | `EntityStatus` | — | base, multi, rare | — | base, multi, rare | — | `EntityPlayerMP` (1.2.5), `WorldServer` |
+| `0x27` | `AttachEntity` | — | rare | — | rare | — | `EntityPlayerMP` |
+| `0x28` | `EntityMetadata` | — | rare, rare-multi | — | base, rare, rare-multi | — | `EntityTrackerEntry` |
+| `0x29` | `EntityEffect` | — | — | — | base, rare | — | `EntityPlayerMP`, `EntityTrackerEntry`, `NetLoginHandler` |
+| `0x2A` | `RemoveEntityEffect` | — | — | — | base | — | `EntityPlayerMP` |
+| `0x2B` | `Experience` | — | — | — | all 4 | — | `EntityPlayerMP` |
+| `0x32` | `PreChunk` | — | all 4 | — | all 4 | — | `PlayerInstance` |
+| `0x33` | `MapChunk` | — | all 4 | — | all 4 | — | `EntityPlayerMP`, `PlayerInstance` |
+| `0x34` | `MultiBlockChange` | — | base, rare | — | base, rare | — | `PlayerInstance` |
+| `0x35` | `BlockChange` | — | all 4 | — | all 4 | — | `ItemInWorldManager`, `NetServerHandler`, `PlayerInstance` |
+| `0x36` | `PlayNoteBlock` | — | rare | — | rare, rare-multi | — | `WorldServer` |
+| `0x3C` | `Explosion` | — | rare | — | rare | — | `WorldServer` |
+| `0x3D` | `DoorChange` | — | multi, rare-multi | — | multi, rare, rare-multi | — | `WorldManager` |
+| `0x46` | `Bed` | — | rare | — | rare | — | `ConsoleCommandHandler` (1.2.5), `EntityPlayerMP` (1.2.5), `ServerConfigurationManager`, `WorldServer` |
+| `0x47` | `Weather` | — | rare | — | rare | — | `WorldServer` |
+| `0x64` | `OpenWindow` | — | base, rare, rare-multi | — | base, rare-multi | — | `EntityPlayerMP` |
+| `0x65` | `CloseWindow` | base, rare, rare-multi | rare-multi | base, rare-multi | rare-multi | `EntityClientPlayerMP` | `EntityPlayerMP` |
+| `0x66` | `WindowClick` | base, rare, rare-multi | — | base, rare, rare-multi | — | `PlayerControllerMP` | — |
+| `0x67` | `SetSlot` | — | all 4 | — | all 4 | — | `EntityPlayerMP`, `NetServerHandler` |
+| `0x68` | `WindowItems` | — | all 4 | — | all 4 | — | `EntityPlayerMP` |
+| `0x69` | `UpdateProgressbar` | — | rare | — | base | — | `EntityPlayerMP` |
+| `0x6A` | `Transaction` | rare-multi | base, rare, rare-multi | rare-multi | base, rare, rare-multi | `NetClientHandler` | `NetServerHandler` |
+| `0x6B` | `CreativeSetSlot` | — | — | rare | **UNREACHABLE** | `PlayerControllerMP` | — |
+| `0x6C` | `EnchantItem` | — | — | base | — | `PlayerControllerMP` | — |
+| `0x82` | `UpdateSign` | rare | rare | rare | rare | `GuiEditSign` | `TileEntitySign` |
+| `0x83` | `MapData` | — | rare | — | rare | — | `ItemMap` |
+| `0x84` | `TileEntityData` | — | — | — | rare | — | `TileEntityMobSpawner` |
+| `0xC8` | `Statistic` | — | all 4 | — | all 4 | — | `EntityPlayerMP` |
+| `0xC9` | `PlayerInfo` | — | — | — | all 4 | — | `ServerConfigurationManager` |
+| `0xCA` | `PlayerAbilities` | — | — | rare | all 4 | `EntityClientPlayerMP` | `EntityPlayerMP`, `NetLoginHandler` |
+| `0xFA` | `CustomPayload` | — | — | **UNREACHABLE** | **UNREACHABLE** | — | — |
+| `0xFE` | `ServerPing` | — | — | rare | — | `GuiMultiplayer` (raw `0xFE`) | — |
+| `0xFF` | `KickDisconnect` | all 4 | rare-multi | all 4 | rare, rare-multi | `WorldClient` | `NetLoginHandler`, `NetServerHandler` |
+
+Bytecode reasons for the 14 unreachable `(ID, direction)` registrations (`7` in Beta 1.7.3, `7` in 1.2.5):
+
+- **P14 `0x00` S2C (`NetServerHandler` / `ha`)**: `ha.a()V@27` guards `new ha` with `this.f - this.g > 20`;
+  `ha` has zero `putfield f:I` writes, so `f - g == 0 <= 20` is dead code in the official server JAR.
+- **P14 `0x00` C2S (`GuiDownloadTerrain` / `gg`)**: `gg.a()V` emits `0x00` when its tick counter exceeds
+  20, while login flushes `0x01`, `0x09`, and `0x0D` in one tick so `handlePlayerLookMove` closes the
+  screen at tick 1.
+- **P14 & P29 `0x0A`/`0x0B`/`0x0C` S2C & `0x1E` S2C**: zero `OP_NEW` allocations in either official
+  server JAR; servers only send `0x0D` for player correction and concrete `0x1F`–`0x22` subclasses.
+- **P14 `0x1B` C2S (`Position`)**: zero `OP_NEW` allocations in official Beta 1.7.3 client and server JARs.
+- **P29 `0x6B` S2C (`CreativeSetSlot`)**: zero `OP_NEW` allocations in `minecraft-1.2.5-server.jar`
+  (`PlayerControllerMP` emits it `C2S` only).
+- **P29 `0xFA` C2S & S2C (`CustomPayload`)**: zero `OP_NEW` allocations in either official 1.2.5 JAR.
+
 ## Two-Way Crossplay Modes
 
-Both crossplay modes run the candidate free (no step port), so the diff drops the `t=` ticks of both
+The free-running crossplay modes run the candidate on its own clock, so the diff drops the `t=` ticks of both
 traces; `compare` reports the timing.
 
 - **`--server <exe>`**: launches an external server binary in a clean working directory populated
@@ -349,6 +497,20 @@ traces; `compare` reports the timing.
   (with `{host}`, `{port}`, `{state}` token expansion). Verified against an official Beta 1.7.3
   client wrapper (`status PASS`, 0 diffs across 905 lines).
 
+### Stepped Protocol 14 server
+
+```text
+java -Xmx1g tools/harness/wire/WireOracle.java verify --stepped-server /path/to/server
+java -Xmx1g tools/harness/wire/WireOracle.java verify --multi --stepped-server /path/to/server
+```
+
+The oracle starts the executable with `--step-port PORT`, the fixture world and the usual
+`server.properties`. The official client drives the same loopback control protocol as the
+official stepped server. Every normalized byte, packet tick and client-state byte must match
+the frozen evidence, and the proxy must finish without errors. The runner keeps the captured
+trace, state and first differences under `.worldline/wire/stepped-single-record/` or
+`.worldline/wire/stepped-multi-record/` in the game's wire output directory.
+
 ## Honest Open Problems & Scope Limits
 
 1. **Free-running `--server` crossplay vs lockstep RTT in 1.2.5 Stage 12**: when testing an
@@ -359,21 +521,47 @@ traces; `compare` reports the timing.
    while all 623 S2C packets and all 19 `client-state.txt` checkpoints match. Waiting for full
    zero horizontal velocity before Stage 12 or draining read packets without physics ticks during
    pure reply waits would tighten external-server 1.2.5 C2S matching further.
-2. **Packets codec-tested but not yet exercised in live sessions**: `0x0C`, `0x11` Sleep, `0x13`
-   EntityAction, `0x17` VehicleSpawn, `0x19` Painting, `0x1B`, `0x27` AttachEntity, `0x36`
-   PlayNoteBlock, `0x3C` Explosion, `0x46` Bed/Rain, `0x47` Weather, `0x6B` CreativeSetSlot,
-   `0x82` UpdateSign, `0x83` MapData, `0x84` UpdateTileEntity, `0xCA` PlayerAbilities, `0xE6`
-   ModLoaderMP, and `0xFA` CustomPayload are all framed and verified in `WireCodecSelfTest` /
-   `WireCodec29SelfTest` but do not yet appear in the live vanilla sessions.
-3. **External `--client` in `--multi` mode**: `--client <cmd>` currently targets single-client
+2. **External `--client` in `--multi` mode**: `--client <cmd>` currently targets single-client
    sessions (`WireRunner`); external 2-client `--multi` orchestration is future work.
-4. **Modded wire traffic (`0xE6` / `0xFA`)**: codec framing is self-tested, while frozen live wire
-   baselines currently cover vanilla Beta 1.7.3 and vanilla Minecraft 1.2.5 only.
-5. **One writer race resolved the other way**: on 1.2.5 the real 2 ms client writer serializes the
+3. **Modded wire traffic (`0xE6` / `0xFA`)**: codec framing is self-tested (`0xFA` has zero emitters
+   in either official vanilla 1.2.5 JAR), while frozen live wire baselines cover vanilla Beta 1.7.3
+   and vanilla Minecraft 1.2.5 only.
+4. **One writer race resolved the other way**: on 1.2.5 the real 2 ms client writer serializes the
    flint-and-steel `Packet15Place` before `damageItem` (the portal is built in between), so free-running
    sessions send `259:1:0` and get a corrective `SetSlot`. The model runs the writer after the click and
    sends `259:1:1`. How long a use action takes decides this race; no code fact does, so it is recorded,
    not normalized.
-6. **Phase choices**: the lockstep server ticks only for the session (no idle ticks before the login),
+5. **Phase choices**: the lockstep server ticks only for the session (no idle ticks before the login),
    each round runs the client tick just before the server tick, and the clients start their quit's 2 s
    close timer at once. These are one schedule the real game can have; C8 shows the fields they move.
+
+### Furnace save handoff (Beta 1.7.3)
+
+Run `java -Xmx1g tools/harness/wire/WireOracle.java furnace-handoff` for the three-process
+official control. Add `--server /absolute/path/to/lazuli-server` to run both arms from the
+same partially cooked save. One official client places an iron ore and coal, the middle server
+finishes smelting, and an official server reopens the result for the official client to collect.
+Each server stops before the next one receives its own copy of the world. Every leg checks the
+saved furnace slots, item counts, damage and cook state. While the furnace burns, the sum of the saved world tick and remaining fuel must match the
+initial save on both arms. The client and the saved player inventory both verify the collected ingot. Local transcripts, client state and saved NBT summaries live in the reported
+`.worldline/wire/furnace-handoff-*` directory.
+
+Run `java -Xmx1g tools/harness/wire/WireOracle.java furnace-stepped --server /absolute/path/to/lazuli-server`
+to compare persisted state at the same world ticks. The candidate has to accept
+`--step-port PORT` and the existing loopback `WireTickClient` protocol. Both arms use the
+same official client script. The server receives one STEP for each active client tick.
+After disconnect the client requests the remaining server ticks up to a fixed end for
+that phase. The budgets come from the Java control with the same script and fixture.
+They are 112 ticks for loading, 170 for continued cooking and 75 for collection. A client that needs more ticks fails. The local `ticks` file reports both
+the tick when the script finished and the requested stop tick.
+
+Each leg checks saved `Time` against its input save and the number of requested ticks.
+At the copied initial handoff and both subsequent saves the two arms compare `Time`,
+`BurnTime`, `CookTime`, every furnace slot and the player's inventory by slot, item, count
+and damage. The lifecycle check reassigns a slot and sends a handshake on its new connection.
+The first STEP arrives across a fragmented control line and reports zero packets.
+The second reports one packet and the client reads the offline handshake. QUIT saves both ticks.
+The official server runs the same check first. Omit `--server` for the official control alone. A second startup closes
+standard input, keeps the control connection usable, then closes the control channel
+without issuing a tick. Both check the persisted time and that
+the game socket closes. The protocol transcripts, checkpoints and reports stay local.

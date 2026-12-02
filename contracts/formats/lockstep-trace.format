@@ -8,8 +8,10 @@ kind lines
 header lockstep-trace {version}
 doc docs/reference/server-simulation.md#trace-format-lockstep-trace-1
 evidence tools/harness/lockstep/evidence/*.trace
+evidence evidence/b1.7.3/vanilla/lighting/*.trace
 
 writer tools/harness/lockstep/common/LockstepTrace.java (?<![a-zA-Z.])line\("([a-z][a-z0-9+-]*)\x20"
+writer tools/harness/lockstep/common/LockstepLightSteps.java snapshot\.add\("([a-z][a-z0-9+-]*)\x20"
 writer tools/harness/lockstep/common/LockstepDriver.java trace\.line\("([a-z][a-z0-9+-]*)\x20
 writer tools/harness/lockstep/common/LockstepObserver.java (?:trace\.line\(\s*|events\.add\()"([a-z][a-z0-9+-]*)\x20"
 writer tools/harness/lockstep/common/LockstepAnvil.java (?:trace\.line\(\s*|events\.add\()"([a-z][a-z0-9+-]*)\x20"
@@ -30,6 +32,7 @@ reader tools/harness/crosscheck/CrossCheckSpawn.java subset line\.startsWith\("(
 reader tools/harness/crosscheck/CrossCheckTraceOverlay.java subset line\.startsWith\("(?!seed\x20)([a-z][a-z0-9+-]*)\x20
 
 # ---- value types
+type lightlevel /[0-9]|1[0-5]/
 type dbits /[0-9a-f]{1,16}/
 type fbits /[0-9a-f]{1,8}/
 type rand48 /[0-9a-f]{1,12}/
@@ -93,6 +96,7 @@ line config once
   preload= uint
   ticks= uint
   digest-every= uint
+  observe-every= uint ?
 line config2 v2-3 once
   nether= bool01
   pvp= bool01
@@ -383,6 +387,15 @@ line c+
 line c-
   cx int
   cz int
+# Opt-in Beta vanilla midpoint. Loaded cells of the original two regions, sorted by x/y/z.
+# Values are sampled immediately after the first update returns. No queue position is emitted.
+line midlight v1-2
+  dimension int
+  x int
+  y uint
+  z int
+  sky lightlevel
+  block lightlevel
 line b
   x int
   y int

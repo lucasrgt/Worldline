@@ -14,12 +14,14 @@ import java.util.stream.Stream;
  * Single-file JEP 330 entry point for the Worldline Wire-Transcript Oracle (JDK 21).
  *
  * <pre>
- * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi]
- * java tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi]
- * java tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi] [--free] [--out DIR]
+ * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+ * java tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+ * java tools/harness/wire/WireOracle.java furnace-handoff [--server EXE]
+ * java tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
  * java tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --server &lt;exe&gt;
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] --client &lt;cmd&gt;
+ * java tools/harness/wire/WireOracle.java verify [--multi] --stepped-server &lt;exe&gt;
  * java tools/harness/wire/WireOracle.java selftest
  * </pre>
  */
@@ -38,12 +40,14 @@ public final class WireOracle {
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
             "usage: java tools/harness/wire/WireOracle.java "
-                + "<verify|freeze|record|selftest|compare> [--game b1.7.3|1.2.5] [--multi] [--free]"
-                + " [--server <exe>] [--client <cmd>] [--out DIR]");
+                + "<verify|freeze|record|login-marker|selftest|compare|furnace-handoff|furnace-stepped>"
+                + " [--game b1.7.3|1.2.5] [--multi|--session NAME|--all] [--free]"
+                + " [--server <exe>|--stepped-server <exe>] [--client <cmd>] [--out DIR]");
       }
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));
       boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
-      if (fast && (!"verify".equals(rest.get(0)) || rest.contains("--server") || rest.contains("--client"))) {
+      if (fast && (!"verify".equals(rest.get(0)) || rest.contains("--server")
+          || rest.contains("--stepped-server") || rest.contains("--client"))) {
         throw new IllegalArgumentException(String.join(" ", rest)
             + " refuses WORLDLINE_VERIFY=fast (official verify only)");
       }
@@ -62,12 +66,13 @@ public final class WireOracle {
     Path serverJar = jarPath("artifacts/minecraft-" + game + "-server.properties");
     Path classes = build(clientJar, serverJar, game,
         "selftest".equals(mode) || "compare".equals(mode));
+    boolean sensitivity = mode.startsWith("sensitivity-");
     List<String> cmd = new ArrayList<>(List.of(
         javaTool("java"),
         "-Xms64m", "-Xmx1g",
         "-Djava.awt.headless=true",
         "-cp", classes.resolve("proxy").toString(),
-        "WireRunner",
+        sensitivity ? "WireSensitivityRunner" : "WireRunner",
         root.toString(),
         out.toString(),
         classes.toString(),
@@ -83,7 +88,9 @@ public final class WireOracle {
       pb.environment().put("WORLDLINE_VERIFY", "fast");
     }
     Process process = pb.start();
-    int exit = waitFor(process, 600);
+    // Each furnace leg bounds its own startup, client and save after acquiring host slots.
+    int exit = sensitivity || "furnace-stepped".equals(mode) ? process.waitFor()
+        : waitFor(process, "login-marker".equals(mode) ? 3600 : 600);
     if (exit != 0) {
       System.exit(exit);
     }
@@ -107,18 +114,23 @@ public final class WireOracle {
     Path classes = out.resolve("classes");
     List<Path> proxySrc = new ArrayList<>(sources(wireDir.resolve("proxy")));
     proxySrc.add(root.resolve("tools/harness/HexDigest.java"));
+    proxySrc.add(root.resolve("tools/harness/SensitivityRun.java"));
     proxySrc.add(root.resolve("tools/harness/BoundedSleep.java"));
     proxySrc.add(root.resolve("tools/harness/JvmThroughput.java"));
     proxySrc.add(root.resolve("tools/harness/VerifyMode.java"));
     proxySrc.add(root.resolve("tools/harness/GameSlots.java"));
     proxySrc.add(root.resolve("tools/harness/VerifyReceipt.java"));
     proxySrc.add(root.resolve("tools/harness/TwinJava.java"));
+    proxySrc.add(root.resolve("tools/harness/saves/inspector/NbtModel.java"));
+    proxySrc.add(root.resolve("tools/harness/saves/inspector/NbtCodec.java"));
+    proxySrc.add(root.resolve("tools/harness/saves/inspector/RegionInspector.java"));
+    proxySrc.add(root.resolve("tools/harness/saves/inspector/SchemaCollector.java"));
     List<Path> syncSrc = new ArrayList<>(sources(wireDir.resolve("sync")));
     syncSrc.add(root.resolve("tools/harness/BoundedSleep.java"));
     List<Path> launcherSrc = new ArrayList<>();
     List<Path> multiHostSrc = new ArrayList<>();
     for (Path p : sources(wireDir.resolve("launcher"))) {
-      if ("WireMultiHost.java".equals(p.getFileName().toString())) {
+      if (p.getFileName().toString().startsWith("WireMulti")) {
         multiHostSrc.add(p);
       } else {
         launcherSrc.add(p);

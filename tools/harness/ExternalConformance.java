@@ -24,7 +24,8 @@ import java.util.stream.Stream;
  */
 public final class ExternalConformance {
   private final Path root = Path.of("").toAbsolutePath().normalize();
-  private final Path out = root.resolve(".worldline/external-conformance");
+  private final ProtocolCandidateRun capture = new ProtocolCandidateRun(root);
+  private final Path out = capture.out;
   private boolean qualifying;
   private Path twinServerWrapper;
   private final Map<String, Path> sharedInputs = new ConcurrentHashMap<>();
@@ -52,9 +53,10 @@ public final class ExternalConformance {
   }
 
   private int execute(String selector) throws Exception {
-    List<String> ids = selector.equals("server") ? serverSmokes()
-        : List.of(selector.split(","));
+    List<String> ids = capture.enabled && selector.equals("selection") ? capture.selection()
+        : selector.equals("server") ? serverSmokes() : List.of(selector.split(","));
     Files.createDirectories(out);
+    capture.prepare();
     StringBuilder report = new StringBuilder("smoke\tresult\tdetail\n");
     int passed = 0;
     ExecutorService pool = Executors.newFixedThreadPool(envInt(
@@ -165,10 +167,16 @@ public final class ExternalConformance {
 
   /** Empty string on a match, otherwise what differed. */
   private String check(String id) throws Exception {
-    DataDrivenCyclePlan plan = DataDrivenCyclePlan.load(root, id);
     Properties config = descriptor(id);
+    boolean bootstrap = capture.bootstrap(id, config);
+    DataDrivenCyclePlan plan = bootstrap ? null : capture.plan(id);
     Path build = out.resolve(id);
     DataDrivenSupport.recreate(root, build);
+    if (bootstrap) {
+      Path workspace = Files.createDirectory(build.resolve("run"));
+      String output = run(capture.bootstrapCommand(id, workspace), timeout(config), build);
+      return capture.compare(config, output, "WORLDLINE_M20_OBSERVED=", "WORLDLINE_M20_SIGNATURE=");
+    }
     Path classes = compile(plan, id, build);
     if ("1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"))) return linkRuntime(plan, id, build, classes);
     Path workspace = build.resolve("run");
@@ -180,34 +188,33 @@ public final class ExternalConformance {
         classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)), plan.mainClass, jar.toString(),
         workspace.toString(), Integer.toString(DataDrivenSupport.freePort())));
     for (String key : plan.arguments) command.add(DataDrivenSupport.value(config, key));
-    String output = run(command, timeout(config));
-    String signal = DataDrivenSupport.line(output, plan.signalPrefix);
-    String signature = DataDrivenSupport.line(output, plan.signaturePrefix);
-    List<String> diffs = new ArrayList<>();
-    if (!signal.equals(DataDrivenSupport.value(config, "expected.signal")))
-      diffs.add("signal=" + signal);
-    if (!signature.equals(DataDrivenSupport.value(config, "expected.signature")))
-      diffs.add("signature=" + signature);
-    return String.join(" ", diffs);
+    String output = run(command, timeout(config), build);
+    capture.checkOutput(plan, output);
+    return capture.compare(config, output, plan.signalPrefix, plan.signaturePrefix);
   }
 
   /**
    * Runs one smoke child. On timeout the detail names where the adapter's main thread was blocked
    * (its worldline frames, read with jstack) before the process tree is killed.
    */
-  private String run(List<String> command, int timeout) throws Exception {
-    Path log = Files.createTempFile("worldline-external-", ".log");
-    ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
-        .redirectErrorStream(true).redirectOutput(log.toFile());
-    JvmThroughput.environment(builder.environment());
+  private String run(List<String> command, int timeout, Path build) throws Exception {
+    Path log = capture.log(build);
+    ProcessBuilder builder = capture.child(command, build, log);
     if (twinServerWrapper != null)
       builder.environment().put("WORLDLINE_EXTERNAL_SERVER", twinServerWrapper.toString());
     // the smoke JVM and the official server the adapter starts from it
-    GameSlots.Reservation slots = GameSlots.reserve(2, "protocol smoke");
+    String label = capture.enabled ? "protocol smoke " + build.getFileName() : "protocol smoke";
+    long queued = System.nanoTime(), started = 0, finished = 0;
+    GameSlots.Reservation slots = GameSlots.reserve(2, label);
+    long reserved = System.nanoTime();
+    boolean expired = false;
     try {
-      Process process = GameSlots.start(builder, "protocol smoke");
-      if (!process.waitFor(timeout, TimeUnit.SECONDS)) {
-        String stuck = stuckAt(process.pid());
+      Process process = GameSlots.start(builder, label);
+      started = System.nanoTime();
+      expired = !process.waitFor(timeout, TimeUnit.SECONDS);
+      finished = System.nanoTime();
+      if (expired) {
+        String stuck = ProtocolCandidateRun.stuckAt(process.pid());
         List<ProcessHandle> tree = process.descendants().toList();
         tree.forEach(ProcessHandle::destroyForcibly);
         process.destroyForcibly();
@@ -219,33 +226,8 @@ public final class ExternalConformance {
       return output;
     } finally {
       slots.close();
-      Files.deleteIfExists(log);
-    }
-  }
-
-  private static String stuckAt(long pid) {
-    try {
-      Path jstack = Path.of(System.getProperty("java.home"), "bin", "jstack");
-      Process dump = new ProcessBuilder(jstack.toString(), Long.toString(pid))
-          .redirectErrorStream(true).start();
-      String text = new String(dump.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-      dump.waitFor(20, TimeUnit.SECONDS);
-      // The scenario may run on an attempt thread, not main: report the first thread blocked
-      // inside an adapter (worldline.b173*), innermost frames first.
-      for (String thread : text.split("\n\n")) {
-        List<String> frames = new ArrayList<>();
-        for (String line : thread.split("\n")) {
-          String trimmed = line.trim();
-          if (trimmed.startsWith("at worldline.") && frames.size() < 4)
-            frames.add(trimmed.substring(3).replaceAll("\\(.*", ""));
-        }
-        if (!frames.isEmpty() && frames.get(0).startsWith("worldline.b173")
-            && !frames.get(0).contains("ServerLog"))
-          return String.join(" < ", frames);
-      }
-      return "unknown";
-    } catch (Exception error) {
-      return "unknown";
+      if (capture.enabled) capture.timing(build, reserved - queued, finished - started, timeout, expired);
+      else Files.deleteIfExists(log);
     }
   }
 

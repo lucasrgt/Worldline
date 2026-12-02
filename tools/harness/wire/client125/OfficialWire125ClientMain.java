@@ -29,20 +29,26 @@ public final class OfficialWire125ClientMain {
     OfficialClient125Stubs.HeadlessMinecraft mc =
         OfficialClient125Stubs.createClient("WirePlayer");
     try (WireTickClient tick = WireTickClient.connect(stepPort)) {
+      boolean rare = "rare".equals(System.getProperty("wire.session"));
+      String pingReply = rare && tick.isLockstep()
+          ? OfficialClient125RareSession.pingServer(host, port, tick) : null;
       adl net = new adl(mc, host, port);
       Field nmField = adl.class.getDeclaredField("g");
       nmField.setAccessible(true);
       WireNetCounter counter = tick.isLockstep()
           ? WireNetCounter.attach(nmField.get(net)) : WireNetCounter.observe(nmField.get(net));
       tick.accept(0);
-      OfficialClient125Session session =
-          new OfficialClient125Session(mc, net, host, port, counter, tick);
+      OfficialClient125Session base = rare ? null
+          : new OfficialClient125Session(mc, net, host, port, counter, tick);
+      OfficialClient125RareSession rareSession = rare
+          ? new OfficialClient125RareSession(mc, net, host, port, counter, tick) : null;
       Files.createDirectories(stateOut.getParent());
       try {
-        List<String> lines = session.execute();
+        List<String> lines = rare ? rareSession.execute(pingReply) : base.execute();
         Files.write(stateOut, (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
       } catch (Exception error) {
-        List<String> partial = new ArrayList<>(session.snapshot());
+        List<String> partial = new ArrayList<>(
+            rare ? rareSession.snapshot() : base.snapshot());
         partial.add("stage.error " + error.getMessage());
         Files.write(stateOut,
             (String.join("\n", partial) + "\n").getBytes(StandardCharsets.UTF_8));

@@ -70,6 +70,13 @@ public final class InventoryObservationSmoke {
     System.out.println("WORLDLINE_M48_UPDATED=slot=36;item=" + updated.slot(36).item()
         + ";occupied=" + updated.occupiedSlots());
     System.out.println("WORLDLINE_M48_PERSISTED=items=" + player.inventoryItems());
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null) {
+      RemoteItemStack observed = updated.slot(36).item();
+      System.out.println("WORLDLINE_M48_OBSERVED=inventory=window" + initial.windowId() + ",slots=" + initial.size()
+          + ",initial=empty,delta=slot36,item=" + observed.legacyId() + "x" + observed.count()
+          + ":" + observed.damage()
+          + ",source=packet104+103,persisted=" + player.inventoryItems() + ",disconnect=clean");
+    }
     System.out.println("WORLDLINE_M48_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M48_SIGNATURE=" + sha256(TRACE));
   }

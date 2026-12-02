@@ -1,0 +1,16 @@
+lockstep-script 1
+# lockstep: publish-trace
+# One glowstone placed after tick 1 queues light for the next world tick.
+seed 17320110707
+rand-seed 1
+dist-seed 2
+math-seed 3
+entity-seed 4
+container-seed 5
+mobs 0
+preload 0
+anchor none
+ticks 2
+digest-every 2
+observe-light-updates 1
+@ 1 set 0 100 0 89 0

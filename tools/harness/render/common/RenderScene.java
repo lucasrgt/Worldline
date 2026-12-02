@@ -230,7 +230,7 @@ public final class RenderScene {
   public String[] editSignLines = new String[] {"Worldline", "Beta 1.7.3", "Render Oracle", ""};
   public int furnaceBurn = 0, furnaceCurrentBurn = 0, furnaceCook = 0;
   public boolean playerInWorld = false;
-  public int seqTicks = 0, seqStep = 1;
+  public int seqTicks = 0, seqStep = 1, seqFrom = 0;
   public float[] seqPartials = new float[] {0.0F};
 
   public final List<SlotItem> hotbar = new ArrayList<>();

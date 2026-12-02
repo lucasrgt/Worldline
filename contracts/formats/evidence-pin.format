@@ -23,9 +23,9 @@ evidence evidence/**/PIN
 # coverage.{metric} key.
 reader tools/harness/pins/EvidencePin.java subset pin\.(?:getProperty|containsKey)\("([a-z0-9.+-]+)"
 # Reads a schema-3 server-simulation PIN. The same file reads artifact descriptors (id,
-# expected.sha256, expected.bytes, source.url, loader) through a local of the same name; those
-# are excluded.
-reader tools/harness/ServerLockstepVariant.java subset (?:value|properties\.(?:getProperty|containsKey))\("((?!id"|expected\.|source\.url"|loader")[a-z0-9.+-]+)"
+# expected.sha256, expected.bytes, source.url, loader, overlay) through a local of the same name;
+# those are excluded.
+reader tools/harness/ServerLockstepVariant.java subset (?:value|properties\.(?:getProperty|containsKey))\("((?!id"|expected\.|source\.url"|loader"|overlay")[a-z0-9.+-]+)"
 reader tools/harness/ServerLockstepVariants.java subset variant\.(?:value|properties\.getProperty)\("([a-z0-9.+-]+)"
 reader tools/harness/RatchetCheck.java subset pin\.getProperty\("([a-z0-9.+-]+)"
 reader tools/harness/pins/ChangedDomains.java subset pin\.getProperty\("([a-z0-9.+-]+)"
@@ -50,6 +50,7 @@ enum schema 2 3
 enum claim loader-neutral native-era
 enum launch jar-mod knot
 enum mask pk
+enum config-root config world
 
 key schema schema required
 key game game-id required
@@ -99,6 +100,7 @@ key loader.mod-seed long optional v3
 # mod.config.pins; the local-only third-party PINs under local/evidence use it (mods-1.2.5.md).
 key mod.config.dir path-or-dash optional v3
 key mod.config.pins path optional v3
+key mod.config.root config-root optional v3
 key mod.config.sha256 sha256 required v3
 key mod.descriptors.dir path optional v3
 key mod.scripts.dir path optional v3

@@ -89,7 +89,7 @@ public final class OfficialWire125Fixture {
     dk.a.a();
   }
 
-  private static void preload(gp world, int minChunk, int maxChunk) {
+  static void preload(gp world, int minChunk, int maxChunk) {
     for (int cx = minChunk; cx <= maxChunk; cx++) {
       for (int cz = minChunk; cz <= maxChunk; cz++) {
         world.G.c(cx, cz);
@@ -97,7 +97,7 @@ public final class OfficialWire125Fixture {
     }
   }
 
-  private static void stabilizeChunks(gp world, int minChunk, int maxChunk, int solidId) {
+  static void stabilizeChunks(gp world, int minChunk, int maxChunk, int solidId) {
     for (int cx = minChunk; cx <= maxChunk; cx++) {
       for (int cz = minChunk; cz <= maxChunk; cz++) {
         my chunk = world.G.b(cx, cz);
@@ -132,7 +132,7 @@ public final class OfficialWire125Fixture {
     }
   }
 
-  private static void convergeLighting(gp w, int x0, int x1, int y0, int y1, int z0, int z1) {
+  static void convergeLighting(gp w, int x0, int x1, int y0, int y1, int z0, int z1) {
     for (int cx = -4; cx <= 4; cx++) {
       for (int cz = -4; cz <= 4; cz++) {
         w.G.b(cx, cz).j();
@@ -147,7 +147,7 @@ public final class OfficialWire125Fixture {
     }
   }
 
-  private static void buildDeck(gp w) {
+  static void buildDeck(gp w) {
     for (int x = -2; x <= 18; x++) {
       for (int z = -2; z <= 18; z++) {
         for (int y = 67; y <= 69; y++) {
@@ -224,7 +224,7 @@ public final class OfficialWire125Fixture {
     w.b(8, 70, 5, 1, 0); // North backstop bumper
   }
 
-  private static void buildMobCapVault(gp w) {
+  static void buildMobCapVault(gp w) {
     for (int x = 64; x <= 68; x++) {
       for (int z = 64; z <= 76; z++) {
         for (int y = 66; y <= 71; y++) {
@@ -309,8 +309,8 @@ public final class OfficialWire125Fixture {
     save.a(p);
   }
 
-  private static final class NoopNetHandler extends mm {
-    private NoopNetHandler() {
+  static final class NoopNetHandler extends mm {
+    NoopNetHandler() {
       super(null, null, null);
     }
 

@@ -1,0 +1,281 @@
+lockstep-script 2
+# Beds and a portal on a sky platform alice climbs to while holding a map (chunks still streaming);
+# bob stays on her starting cell O and alice is teleported back to him after every wake. alice sleeps
+# once in a bed of each facing, clicks her bed while asleep, clicks one bed 3 below her and one 4.5
+# away in z only (too far), logs out asleep and back in as client 2 (asleep in her save, woken before
+# she has a connection), lights a portal with flint and steel on a server with the nether off and
+# stands in it, then rides a minecart standing in it. Her spawn bed is broken, she falls off the
+# platform, dies and respawns without it. bob sleeps alone until the morning wakes him.
+seed 17320110707
+rand-seed 17320116601
+dist-seed 17320116602
+math-seed 17320116603
+entity-seed 17320116604
+container-seed 17320116605
+nether-rand-seed 17320116611
+nether-dist-seed 17320116612
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -34 64 -19
+time 21000
+ticks 3000
+digest-every 300
+observe-every 20
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 6 pitem 0 0 0 0 358 1 0
+@ 19 move 0 0 2 0 0
+@ 20 move 0 0 2 0 0
+@ 21 move 0 0 2 0 0
+@ 22 move 0 0 2 0 0
+@ 23 move 0 0 2 0 0
+@ 24 move 0 0 2 0 0
+@ 25 move 0 0 2 0 0
+@ 26 move 0 0 2 0 0
+@ 27 move 0 0 2 0 0
+@ 28 move 0 0 2 0 0
+@ 29 move 0 0 2 0 0
+@ 30 move 0 0 2 0 0
+@ 31 move 0 0 2 0 0
+@ 32 move 0 0 2 0 0
+@ 33 move 0 0 2 0 0
+@ 34 pset 0 -6 -1 -6 1 0
+@ 34 pset 0 -6 -1 -5 1 0
+@ 34 pset 0 -6 -1 -4 1 0
+@ 34 pset 0 -6 -1 -3 1 0
+@ 34 pset 0 -6 -1 -2 1 0
+@ 34 pset 0 -6 -1 -1 1 0
+@ 34 pset 0 -6 -1 0 1 0
+@ 34 pset 0 -6 -1 1 1 0
+@ 34 pset 0 -6 -1 2 1 0
+@ 34 pset 0 -6 -1 3 1 0
+@ 34 pset 0 -6 -1 4 1 0
+@ 34 pset 0 -6 -1 5 1 0
+@ 34 pset 0 -6 -1 6 1 0
+@ 34 pset 0 -5 -1 -6 1 0
+@ 34 pset 0 -5 -1 -5 1 0
+@ 34 pset 0 -5 -1 -4 1 0
+@ 34 pset 0 -5 -1 -3 1 0
+@ 34 pset 0 -5 -1 -2 1 0
+@ 34 pset 0 -5 -1 -1 1 0
+@ 34 pset 0 -5 -1 0 1 0
+@ 34 pset 0 -5 -1 1 1 0
+@ 34 pset 0 -5 -1 2 1 0
+@ 34 pset 0 -5 -1 3 1 0
+@ 34 pset 0 -5 -1 4 1 0
+@ 34 pset 0 -5 -1 5 1 0
+@ 34 pset 0 -5 -1 6 1 0
+@ 34 pset 0 -4 -1 -6 1 0
+@ 34 pset 0 -4 -1 -5 1 0
+@ 34 pset 0 -4 -1 -4 1 0
+@ 34 pset 0 -4 -1 -3 1 0
+@ 34 pset 0 -4 -1 -2 1 0
+@ 34 pset 0 -4 -1 -1 1 0
+@ 34 pset 0 -4 -1 0 1 0
+@ 34 pset 0 -4 -1 1 1 0
+@ 34 pset 0 -4 -1 2 1 0
+@ 34 pset 0 -4 -1 3 1 0
+@ 34 pset 0 -4 -1 4 1 0
+@ 34 pset 0 -4 -1 5 1 0
+@ 34 pset 0 -4 -1 6 1 0
+@ 34 pset 0 -3 -1 -6 1 0
+@ 34 pset 0 -3 -1 -5 1 0
+@ 34 pset 0 -3 -1 -4 1 0
+@ 34 pset 0 -3 -1 -3 1 0
+@ 34 pset 0 -3 -1 -2 1 0
+@ 34 pset 0 -3 -1 -1 1 0
+@ 34 pset 0 -3 -1 0 1 0
+@ 34 pset 0 -3 -1 1 1 0
+@ 34 pset 0 -3 -1 2 1 0
+@ 34 pset 0 -3 -1 3 1 0
+@ 34 pset 0 -3 -1 4 1 0
+@ 34 pset 0 -3 -1 5 1 0
+@ 34 pset 0 -3 -1 6 1 0
+@ 34 pset 0 -2 -1 -6 1 0
+@ 34 pset 0 -2 -1 -5 1 0
+@ 34 pset 0 -2 -1 -4 1 0
+@ 34 pset 0 -2 -1 -3 1 0
+@ 34 pset 0 -2 -1 -2 1 0
+@ 34 pset 0 -2 -1 -1 1 0
+@ 34 pset 0 -2 -1 0 1 0
+@ 34 pset 0 -2 -1 1 1 0
+@ 34 pset 0 -2 -1 2 1 0
+@ 34 pset 0 -2 -1 3 1 0
+@ 34 pset 0 -2 -1 4 1 0
+@ 34 pset 0 -2 -1 5 1 0
+@ 34 pset 0 -2 -1 6 1 0
+@ 34 pset 0 -1 -1 -6 1 0
+@ 34 pset 0 -1 -1 -5 1 0
+@ 34 pset 0 -1 -1 -4 1 0
+@ 34 pset 0 -1 -1 -3 1 0
+@ 34 pset 0 -1 -1 -2 1 0
+@ 34 pset 0 -1 -1 -1 1 0
+@ 34 pset 0 -1 -1 0 1 0
+@ 34 pset 0 -1 -1 1 1 0
+@ 34 pset 0 -1 -1 2 1 0
+@ 34 pset 0 -1 -1 3 1 0
+@ 34 pset 0 -1 -1 4 1 0
+@ 34 pset 0 -1 -1 5 1 0
+@ 34 pset 0 -1 -1 6 1 0
+@ 34 pset 0 0 -1 -6 1 0
+@ 34 pset 0 0 -1 -5 1 0
+@ 34 pset 0 0 -1 -4 1 0
+@ 34 pset 0 0 -1 -3 1 0
+@ 34 pset 0 0 -1 -2 1 0
+@ 34 pset 0 0 -1 -1 1 0
+@ 34 pset 0 0 -1 0 1 0
+@ 34 pset 0 0 -1 1 1 0
+@ 34 pset 0 0 -1 2 1 0
+@ 34 pset 0 0 -1 3 1 0
+@ 34 pset 0 0 -1 4 1 0
+@ 34 pset 0 0 -1 5 1 0
+@ 34 pset 0 0 -1 6 1 0
+@ 34 pset 0 1 -1 -6 1 0
+@ 34 pset 0 1 -1 -5 1 0
+@ 34 pset 0 1 -1 -4 1 0
+@ 34 pset 0 1 -1 -3 1 0
+@ 34 pset 0 1 -1 -2 1 0
+@ 34 pset 0 1 -1 -1 1 0
+@ 34 pset 0 1 -1 0 1 0
+@ 34 pset 0 1 -1 1 1 0
+@ 34 pset 0 1 -1 2 1 0
+@ 34 pset 0 1 -1 3 1 0
+@ 34 pset 0 1 -1 4 1 0
+@ 34 pset 0 1 -1 5 1 0
+@ 34 pset 0 1 -1 6 1 0
+@ 34 pset 0 2 -1 -6 1 0
+@ 34 pset 0 2 -1 -5 1 0
+@ 34 pset 0 2 -1 -4 1 0
+@ 34 pset 0 2 -1 -3 1 0
+@ 34 pset 0 2 -1 -2 1 0
+@ 34 pset 0 2 -1 -1 1 0
+@ 34 pset 0 2 -1 0 1 0
+@ 34 pset 0 2 -1 1 1 0
+@ 34 pset 0 2 -1 2 1 0
+@ 34 pset 0 2 -1 3 1 0
+@ 34 pset 0 2 -1 4 1 0
+@ 34 pset 0 2 -1 5 1 0
+@ 34 pset 0 2 -1 6 1 0
+@ 34 pset 0 3 -1 -6 1 0
+@ 34 pset 0 3 -1 -5 1 0
+@ 34 pset 0 3 -1 -4 1 0
+@ 34 pset 0 3 -1 -3 1 0
+@ 34 pset 0 3 -1 -2 1 0
+@ 34 pset 0 3 -1 -1 1 0
+@ 34 pset 0 3 -1 0 1 0
+@ 34 pset 0 3 -1 1 1 0
+@ 34 pset 0 3 -1 2 1 0
+@ 34 pset 0 3 -1 3 1 0
+@ 34 pset 0 3 -1 4 1 0
+@ 34 pset 0 3 -1 5 1 0
+@ 34 pset 0 3 -1 6 1 0
+@ 34 pset 0 4 -1 -6 1 0
+@ 34 pset 0 4 -1 -5 1 0
+@ 34 pset 0 4 -1 -4 1 0
+@ 34 pset 0 4 -1 -3 1 0
+@ 34 pset 0 4 -1 -2 1 0
+@ 34 pset 0 4 -1 -1 1 0
+@ 34 pset 0 4 -1 0 1 0
+@ 34 pset 0 4 -1 1 1 0
+@ 34 pset 0 4 -1 2 1 0
+@ 34 pset 0 4 -1 3 1 0
+@ 34 pset 0 4 -1 4 1 0
+@ 34 pset 0 4 -1 5 1 0
+@ 34 pset 0 4 -1 6 1 0
+@ 34 pset 0 5 -1 -6 1 0
+@ 34 pset 0 5 -1 -5 1 0
+@ 34 pset 0 5 -1 -4 1 0
+@ 34 pset 0 5 -1 -3 1 0
+@ 34 pset 0 5 -1 -2 1 0
+@ 34 pset 0 5 -1 -1 1 0
+@ 34 pset 0 5 -1 0 1 0
+@ 34 pset 0 5 -1 1 1 0
+@ 34 pset 0 5 -1 2 1 0
+@ 34 pset 0 5 -1 3 1 0
+@ 34 pset 0 5 -1 4 1 0
+@ 34 pset 0 5 -1 5 1 0
+@ 34 pset 0 5 -1 6 1 0
+@ 34 pset 0 6 -1 -6 1 0
+@ 34 pset 0 6 -1 -5 1 0
+@ 34 pset 0 6 -1 -4 1 0
+@ 34 pset 0 6 -1 -3 1 0
+@ 34 pset 0 6 -1 -2 1 0
+@ 34 pset 0 6 -1 -1 1 0
+@ 34 pset 0 6 -1 0 1 0
+@ 34 pset 0 6 -1 1 1 0
+@ 34 pset 0 6 -1 2 1 0
+@ 34 pset 0 6 -1 3 1 0
+@ 34 pset 0 6 -1 4 1 0
+@ 34 pset 0 6 -1 5 1 0
+@ 34 pset 0 6 -1 6 1 0
+@ 36 chat 0 /tp bob alice
+@ 42 pset 1 -2 0 -2 26 0
+@ 42 pset 1 -2 0 -1 26 8
+@ 42 pset 1 0 0 -2 26 1
+@ 42 pset 1 -1 0 -2 26 9
+@ 42 pset 1 2 0 2 26 2
+@ 42 pset 1 2 0 1 26 10
+@ 42 pset 1 -2 0 2 26 3
+@ 42 pset 1 -1 0 2 26 11
+@ 42 pset 1 1 -4 -1 1 0
+@ 42 pset 1 2 -4 -1 1 0
+@ 42 pset 1 1 -3 -1 26 3
+@ 42 pset 1 2 -3 -1 26 11
+@ 42 pset 1 0 0 6 26 2
+@ 42 pset 1 0 0 5 26 10
+@ 42 pset 1 3 0 4 49 0
+@ 42 pset 1 4 0 4 49 0
+@ 42 pset 1 3 4 4 49 0
+@ 42 pset 1 4 4 4 49 0
+@ 42 pset 1 2 1 4 49 0
+@ 42 pset 1 2 2 4 49 0
+@ 42 pset 1 2 3 4 49 0
+@ 42 pset 1 5 1 4 49 0
+@ 42 pset 1 5 2 4 49 0
+@ 42 pset 1 5 3 4 49 0
+@ 44 pitem 0 0 0 0 259 1 0
+@ 58 place 0 -2 0 -1 1
+@ 62 place 0 0 -1 0 1
+@ 66 wake 0
+@ 70 chat 1 /tp alice bob
+@ 76 place 0 -1 0 -2 1
+@ 84 wake 0
+@ 88 chat 1 /tp alice bob
+@ 94 place 0 2 0 1 1
+@ 102 wake 0
+@ 106 chat 1 /tp alice bob
+@ 112 place 0 -1 0 2 1
+@ 120 wake 0
+@ 124 chat 1 /tp alice bob
+@ 130 place 0 2 -3 -1 1
+@ 132 place 0 0 0 5 1
+@ 136 place 0 -2 0 -1 1
+@ 142 logout 0
+@ 146 login 2 alice 1
+@ 152 chat 1 /tp alice bob
+@ 158 slot 2 1
+@ 160 place 2 3 0 4 1
+@ 164 move 2 0 0 3 1
+@ 166 move 2 3 0 0 1
+@ 168 move 2 0 1 1 1
+@ 178 pspawn 2 1 0 0 Minecart 0
+@ 182 interact 2 Minecart
+@ 198 interact 2 Minecart
+@ 202 pset 1 -2 0 -1 0 0
+@ 202 pset 1 -2 0 -2 0 0
+@ 204 chat 1 /tp alice bob
+@ 206 move 1 0 0 3 1
+@ 210 pset 2 -1 -1 -1 0 0
+@ 210 pset 2 -1 -1 0 0 0
+@ 210 pset 2 -1 -1 1 0 0
+@ 210 pset 2 0 -1 -1 0 0
+@ 210 pset 2 0 -1 0 0 0
+@ 210 pset 2 0 -1 1 0 0
+@ 210 pset 2 1 -1 -1 0 0
+@ 210 pset 2 1 -1 0 0 0
+@ 210 pset 2 1 -1 1 0 0
+@ 282 respawn 2
+@ 292 place 1 -1 0 -1 1

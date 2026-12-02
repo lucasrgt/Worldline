@@ -9,12 +9,13 @@ import java.util.Random;
  * Rewritten game {@code new Random()} sites invoke {@link #create(Object, String, int)}.
  */
 public final class WireRandom {
-  static final long WORLD_SEED = 17320110707L;
-  static final long RAND_SEED = 17320110701L;
-  static final long DIST_SEED = 17320110702L;
-  static final long MATH_SEED = 17320110703L;
-  static final long ENTITY_SEED = 17320110704L;
-  static final long CONTAINER_SEED = 17320110705L;
+  private static final long[] SEEDS = WireTickServer.parseSeeds(System.getProperty("wire.seeds"));
+  static final long WORLD_SEED = SEEDS[0];
+  static final long RAND_SEED = SEEDS[1];
+  static final long DIST_SEED = SEEDS[2];
+  static final long MATH_SEED = SEEDS[3];
+  static final long ENTITY_SEED = SEEDS[4];
+  static final long CONTAINER_SEED = SEEDS[5];
   static final long NET_SEED = 17320110706L;
 
   private static final Map<Object, Integer> WORLDS = new IdentityHashMap<>();

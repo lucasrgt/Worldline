@@ -43,6 +43,7 @@ final class LockstepDriver {
     String text = new String(Files.readAllBytes(java.nio.file.Paths.get(arguments[0])),
         StandardCharsets.UTF_8);
     LockstepScript script = LockstepScript.parse(text);
+    if (script.observeLight) LockstepLightSteps.enable(game.lightAccess());
     LockstepSeeds.configure(script);
     LockstepRandom.configure(script, game);
     try (LockstepTrace trace = new LockstepTrace(java.nio.file.Paths.get(arguments[1]),
@@ -66,7 +67,8 @@ final class LockstepDriver {
       trace.line("seeds2 nether-rand=" + script.netherRandSeed + " nether-dist=" + script.netherDistSeed
           + (v4 ? " end-rand=" + script.endRandSeed + " end-dist=" + script.endDistSeed : ""));
     trace.line("config mobs=" + (script.mobs ? 1 : 0) + " preload=" + script.preload + " ticks="
-        + script.ticks + " digest-every=" + script.digestEvery);
+        + script.ticks + " digest-every=" + script.digestEvery
+        + (script.observeEvery > 1 ? " observe-every=" + script.observeEvery : ""));
     if (v4)
       trace.line("config2 nether=" + (script.nether ? 1 : 0) + " end=" + (script.end ? 1 : 0) + " pvp="
           + (script.pvp ? 1 : 0) + " level-type=" + script.levelType + " structures="
@@ -160,7 +162,10 @@ final class LockstepDriver {
         client.read();
       }
       boolean digest = tick % script.digestEvery == 0 || tick == script.ticks;
+      if (!digest && tick % script.observeEvery != 0 && applied.isEmpty())
+        continue;
       trace.line("t " + tick + " " + observer.summary());
+      if (script.observeLight) LockstepLightSteps.write(trace);
       applied.forEach(trace::line);
       observer.observe();
       if (digest)

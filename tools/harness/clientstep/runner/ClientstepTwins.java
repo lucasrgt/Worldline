@@ -48,6 +48,11 @@ final class ClientstepTwins {
    * once they have been compared.
    */
   String agree(Path script) throws Exception {
+    return agree(script, false);
+  }
+
+  /** As above; {@code confirm} runs the official twin once, for a case whose 4/4 proof holds (FreezeProof). */
+  String agree(Path script, boolean confirm) throws Exception {
     String name = ClientstepWorkspace.stem(script);
     official = w.officialJar();
     boolean connect = ClientstepConnectRun.connect(script);
@@ -57,9 +62,9 @@ final class ClientstepTwins {
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
     // CLIENTSTEP_SEQUENTIAL=1: one game JVM at a time (each run is awaited before the next starts)
     boolean sequential = "1".equals(System.getenv("CLIENTSTEP_SEQUENTIAL"));
-    for (String twin : VerifyMode.twins(TWINS)) {
+    for (String twin : confirm ? new String[] {"official"} : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<>();
-      for (int run = 1; run <= VerifyMode.runs(); run++) {
+      for (int run = 1; run <= (confirm ? 1 : VerifyMode.runs()); run++) {
         Path directory = w.out.resolve("runs/" + name + "-" + twin + "-" + run);
         if (Files.exists(directory))
           w.delete(directory);
@@ -94,6 +99,25 @@ final class ClientstepTwins {
       for (Path directory : directories)
         w.delete(directory);
     return sha;
+  }
+
+  /** Run the official headless client once against an explicitly selected external server. */
+  void candidate(Path script, Path binary) throws Exception {
+    official = w.officialJar();
+    String name = ClientstepWorkspace.stem(script);
+    String expected = Files.readString(script.resolveSibling(name + ".sha256")).trim();
+    Path directory = Files.createTempDirectory(w.out, "candidate-" + name + "-");
+    Path trace = directory.resolve("session.trace");
+    var server = new ClientstepConnectRun(w, classes);
+    Process process = server.run("official", script, directory,
+        (properties, arguments) -> launch("official", script, trace, directory, null, properties, arguments), binary);
+    String output = Files.readString(log(trace), StandardCharsets.UTF_8);
+    ClientstepWorkspace.require(process.exitValue() == 0 && output.contains(HEADLESS)
+        && output.replace('\\', '/').contains(w.game.officialSourceMarker), "candidate run failed: " + directory);
+    String actual = HexDigest.sha256Hex(Files.readAllBytes(trace));
+    System.out.println("CONNECT_CANDIDATE case=" + name + " expected=" + expected + " actual=" + actual
+        + " server=" + HexDigest.sha256Hex(Files.readAllBytes(binary)) + " trace=" + trace);
+    ClientstepWorkspace.require(actual.equals(expected), "candidate trace differs: " + directory);
   }
 
   /**

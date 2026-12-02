@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 /**
  * Starts one lockstep twin JVM with its log beside the trace and waits for a batch of them.
@@ -61,5 +62,24 @@ final class ServerLockstepProcesses {
       builder.environment().remove(name);
     builder.environment().putAll(traceMode);
     return GameSlots.start(builder, "server lockstep " + trace.getFileName());
+  }
+
+  /** The first differing line of two traces, numbered from 1, or where the shorter one ends. */
+  static String firstDifference(Path left, Path right) throws IOException {
+    List<String> a = Files.readAllLines(left), b = Files.readAllLines(right);
+    for (int index = 0; index < Math.min(a.size(), b.size()); index++)
+      if (!a.get(index).equals(b.get(index)))
+        return (index + 1) + ": " + a.get(index) + " | " + b.get(index);
+    return Math.min(a.size(), b.size()) + 1 + ": length";
+  }
+
+  /** Static duration estimate of a case without a recorded time: about 20 ms per scripted tick. */
+  static long estimate(Path script) {
+    try (Stream<String> lines = Files.lines(script)) {
+      return lines.filter(line -> line.startsWith("ticks ")).mapToLong(line -> 20 * Long.parseLong(line.substring(6)
+          .trim())).findFirst().orElse(10_000) + 2_000;
+    } catch (IOException | NumberFormatException error) {
+      return 10_000;
+    }
   }
 }

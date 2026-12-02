@@ -1,0 +1,21 @@
+render-scene 2
+# A thunder strike as World.tick makes it (addWeatherEffect with a new EntityLightningBolt): the
+# bolt's own random segments, its re-strikes, the sky flash and the fire it lights.
+name anim-lightning-strike
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.0 -14.5 0.0 -12.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 13000
+weather thunder
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=16 step=1 partials=0.0,0.5
+event 1 strike 0.5 64.0 8.5

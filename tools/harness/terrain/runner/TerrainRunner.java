@@ -60,7 +60,9 @@ public final class TerrainRunner {
     String cmd = pos.get(0);
     if ("freeze".equals(cmd))
       TerrainProcess.require(!twin.isCustom(), "freeze requires default JDK 21");
-    if ("verify".equals(cmd) || "freeze".equals(cmd)) {
+    if (cmd.startsWith("sensitivity-")) {
+      TerrainSensitivity.run(root, game, exec, cmd);
+    } else if ("verify".equals(cmd) || "freeze".equals(cmd)) {
       String only = "freeze".equals(cmd) && pos.size() == 2 ? pos.get(1) : null;
       runEvidence(game, out, exec, "freeze".equals(cmd), only);
     } else if ("coverage".equals(cmd)) {

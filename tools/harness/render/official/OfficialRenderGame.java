@@ -170,7 +170,7 @@ final class OfficialRenderGame implements RenderGame {
   }
 
   @Override
-  public void applyEvent(RenderScene scene, RenderScene.EventOp event) {
+  public void applyEvent(RenderScene scene, RenderScene.EventOp event) throws Exception {
     OfficialRenderEvents.apply(mc, world, tracked, event);
   }
 

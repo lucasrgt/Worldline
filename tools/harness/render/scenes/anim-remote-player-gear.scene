@@ -1,0 +1,71 @@
+render-scene 2
+# Remote players (EntityOtherPlayerMP, local /mob/char.png) as a multiplayer client draws them:
+# armor of each material in all four slots, held items and blocks, swings, the hurt tint, sneaking
+# and the nameplate in range, out of range and hidden by sneaking beyond 32 blocks. Every change is
+# the call NetClientHandler makes for the packet (Packet5, Packet18, Packet38, Packet40).
+name anim-remote-player-gear
+world flat
+seed 17320110707
+preload 4
+camera 0.5 64.0 -2.5 0.0 6.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+sequence ticks=40 step=2 partials=0.0,0.5
+fill -7 63 2 7 63 7 43 0
+
+# 0..4: leather, chain, iron, diamond and gold sets facing the camera; 5 at 70 m, 6 at 40 m
+other-player Tanner -3.0 64.0 4.5 180.0
+other-player Linker -1.5 64.0 4.5 180.0
+other-player Smith 0.0 64.0 4.5 180.0
+other-player Gemma 1.5 64.0 4.5 180.0
+other-player Goldie 3.0 64.0 4.5 180.0
+other-player Faraway 9.0 64.0 66.0 180.0
+other-player Creeper -7.0 64.0 36.0 180.0
+
+event 0 equip 0 4 298
+event 0 equip 0 3 299
+event 0 equip 0 2 300
+event 0 equip 0 1 301
+event 0 equip 0 0 276
+event 0 equip 1 4 302
+event 0 equip 1 3 303
+event 0 equip 1 2 304
+event 0 equip 1 1 305
+event 0 equip 1 0 4
+event 0 equip 2 4 306
+event 0 equip 2 3 307
+event 0 equip 2 2 308
+event 0 equip 2 1 309
+event 0 equip 2 0 261
+event 0 equip 3 4 310
+event 0 equip 3 3 311
+event 0 equip 3 2 312
+event 0 equip 3 1 313
+event 0 equip 3 0 260
+event 0 equip 4 4 314
+event 0 equip 4 3 315
+event 0 equip 4 2 316
+event 0 equip 4 1 317
+event 0 equip 4 0 346
+event 0 equip 6 4 86
+event 4 swing 0
+event 6 status 1 2
+event 10 sneak 3 1
+event 14 equip 0 0 20
+event 16 swing 1
+event 20 sneak 6 1
+event 24 status 4 2
+event 26 swing 3
+event 28 sneak 3 0
+event 30 equip 2 4 -1
+event 30 move-player 5 9.0 64.0 50.0 180.0 6
+event 32 sneak 4 1

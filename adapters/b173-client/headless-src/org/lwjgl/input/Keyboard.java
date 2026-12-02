@@ -23,6 +23,7 @@ public final class Keyboard {
     public static char getEventCharacter() { return current == null ? 0 : current.character; }
     public static boolean isKeyDown(int key) { return key >= 0 && key < DOWN.length && DOWN[key]; }
     public static String getKeyName(int key) { return Integer.toString(key); }
+    public static void enableRepeatEvents(boolean enable) {}
 
     public static void worldlinePush(int key, boolean pressed, char character) {
         EVENTS.addLast(new Event(key, pressed, character));

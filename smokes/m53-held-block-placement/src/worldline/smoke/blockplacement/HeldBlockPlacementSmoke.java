@@ -47,6 +47,7 @@ public final class HeldBlockPlacementSmoke {
     BlockState beforeState;
     RemoteWorldView actorBefore, observerBefore, actorAfter, observerAfter;
     ServerPlayerState player;
+    List<String> connected;
     try {
       server.boot();
       server.operator(actorName);
@@ -56,7 +57,8 @@ public final class HeldBlockPlacementSmoke {
       observer.connect();
       observer.synchronizePose();
       observer.moveAndObserve(0D, 10D, 0D, 3);
-      requirePlayers(server.players(), actorName, observerName);
+      connected = server.players();
+      requirePlayers(connected, actorName, observerName);
       actor.look(0F, 90F);
       PlayerPose pose = acquire(actor, actorName);
       RemoteItemStack stone = new RemoteItemStack(1, 1, 0);
@@ -110,6 +112,11 @@ public final class HeldBlockPlacementSmoke {
         "WORLDLINE_M53_WORLD=actor=" + actorAfter.blockAt(target.x(), target.y(), target.z())
         + ";observer=" + observerAfter.blockAt(target.x(), target.y(), target.z()));
     System.out.println("WORLDLINE_M53_PERSISTED=items=" + player.inventoryItems());
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null) {
+      System.out.println("WORLDLINE_M53_OBSERVED=clients=" + connected.size()
+          + ",held=stone,action=packet16+15,face=up,target=replaceable,world=packet53-stone"
+          + ",caches=immutable,held=empty");
+    }
     System.out.println("WORLDLINE_M53_TRACE=" + TRACE);
     System.out.println("WORLDLINE_M53_SIGNATURE=" + sha256(TRACE));
   }

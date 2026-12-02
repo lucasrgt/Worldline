@@ -23,12 +23,30 @@ final class VerifyReceipt {
   private VerifyReceipt() {
   }
 
+  /** The receipts directory of manifest entry {@code key}, beside its PIN. */
+  static Path receipts(Path root, String key) throws IOException {
+    Properties manifest = new Properties();
+    try (InputStream in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
+      manifest.load(in);
+    }
+    String pin = manifest.getProperty(key + ".pin", "").trim();
+    if (pin.isEmpty())
+      throw new IllegalStateException("no manifest entry " + key);
+    return root.resolve(pin).resolveSibling("receipts");
+  }
+
   /**
    * Writes the receipt of {@code command} for manifest entry {@code key} ({@code variant/domain} for
    * the default game, {@code game/variant/domain} otherwise).
    */
   static void write(Path root, String key, String command, String result, Map<String, String> cases)
       throws Exception {
+    write(root, key, command, result, cases, Map.of());
+  }
+
+  /** As above; {@code confirmed} maps each case a freeze confirmed (FreezeProof) to the commit of its 4/4 run. */
+  static void write(Path root, String key, String command, String result, Map<String, String> cases,
+      Map<String, String> confirmed) throws Exception {
     if (VerifyMode.fast())
       return;
     Properties manifest = new Properties();
@@ -50,8 +68,8 @@ final class VerifyReceipt {
             manifest.getProperty(key + ".evidence.legacy-prefix", "")),
         "cases=" + cases.size()));
     new TreeMap<>(cases).forEach((name, sha) -> lines.add("case." + name + "=" + sha));
-    Path receipt = root.resolve(pin).resolveSibling("receipts").resolve(command.replaceAll("[^a-z0-9.+-]", "-")
-        + ".properties");
+    new TreeMap<>(confirmed).forEach((name, commit) -> lines.add("confirmed." + name + "=" + commit));
+    Path receipt = receipts(root, key).resolve(command.replaceAll("[^a-z0-9.+-]", "-") + ".properties");
     Files.createDirectories(receipt.getParent());
     Files.write(receipt, lines, StandardCharsets.UTF_8);
     System.out.println("receipt: " + root.relativize(receipt) + " (" + result + ", " + cases.size() + " cases)");
