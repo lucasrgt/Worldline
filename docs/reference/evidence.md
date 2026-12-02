@@ -42,7 +42,8 @@ the published lockstep files: `world-only` to `tools/harness/lockstep/evidence/m
 
 ## PIN
 
-A PIN is a `.properties` file, `schema=2`.
+A PIN is a `.properties` file: `schema=2` for the `vanilla` variant, `schema=3` for any other
+(see [Schema 3](#schema-3-a-loader-or-mod-set)).
 
 | Field | Meaning |
 | --- | --- |
@@ -57,6 +58,27 @@ A PIN is a `.properties` file, `schema=2`.
 | `coverage.<metric>` | Measured coverage as `covered/total` |
 | `coverage.floor.<metric>` | Minimum percentage for that metric |
 | `qualified.commit` | Informational: the commit the evidence was produced at |
+
+### Schema 3: a loader or mod set
+
+A PIN whose `variant` is not `vanilla` is `schema=3`, and only such a PIN is. It keeps every
+schema-2 field and adds the loader and mod set the evidence ran with. `EvidencePin.modSetKeys` is
+the one rule for these keys: the PIN verify (`EvidencePin.modSet`) and the server-simulation run
+(`ServerLockstepVariant`) both call it, so neither accepts a PIN the other refuses.
+
+| Field | Meaning |
+| --- | --- |
+| `claim` | Required: `loader-neutral` (the vanilla cases under the loader) or `native-era` (the mod's own scripts) |
+| `loader.launch` | Required: `jar-mod` (the loader on the server JAR's classpath) or `knot` (Fabric Knot) |
+| `loader.hooks` | Required: the agent's loader hook family, such as `none`, `modloadermp`, `stationapi` or `forge125` |
+| `loader.N`, `library.N`, `mod.N` | `id@sha256` of a descriptor under `artifacts/loaders` (loaders and libraries) or `artifacts/mods`; `loader.1` is required |
+| `mod.config.dir`, `mod.config.pins` | One of them: a first-party config directory (or `-`), or a `key=value` file the `.cfg` files are generated from |
+| `mod.config.sha256` | Required: SHA-256 of the sorted `path<TAB>sha256<LF>` lines of the configuration files |
+| `hazard.N`, `hazard.N.reason` | Each nondeterminism hazard the agent may meet, with its reason |
+| `loader.jvm.N`, `loader.main`, `loader.mappings`, `loader.remapped`, `loader.remapped.sha256`, `loader.mod-seed` | Launch details of a Knot or seeded run |
+
+[Mod variants](server-simulation.md#mod-variants) describes how a run uses them, and
+`contracts/formats/evidence-pin.format` lists every key with its type.
 
 `EvidencePin verify` runs in the default gate. After a reviewed evidence change, rewrite the hash
 with `java -cp .worldline/gate/classes EvidencePin seal [game/]<variant>/<domain>` and commit the

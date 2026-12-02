@@ -1,7 +1,8 @@
 # The evidence PIN: evidence/<game>/<variant>/<domain>/PIN, one per manifest entry. Schema 2 is a
 # vanilla entry; schema 3 is any other variant (EvidencePin requires schema 3 exactly when
-# variant != vanilla) and adds the loader and mod set it ran with (EvidencePin.modSet and
-# ServerLockstepVariant). Keys not listed by EvidencePin.REQUIRED are optional unless noted.
+# variant != vanilla) and adds the loader and mod set it ran with. EvidencePin.modSetKeys is the one
+# schema-3 key rule; EvidencePin.modSet (the PIN verify) and ServerLockstepVariant (the run) both
+# call it. Keys not listed by EvidencePin.REQUIRED are optional unless noted.
 #
 # Hand-authored: no code writes a whole PIN, so there is no writer statement. Two code paths
 # rewrite only evidence.sha256: EvidencePin.seal (tools/harness/pins/EvidencePin.java) and
@@ -45,9 +46,9 @@ type percent /[0-9]+(?:\.[0-9]+)?/
 type descriptor-ref /[a-z0-9][a-z0-9.+_-]*@[0-9a-f]{64}/
 type jvm-property /-D[^ ]+/
 type path-or-dash /[^ ]+/
-type launch /[a-z][a-z-]*/
 enum schema 2 3
 enum claim loader-neutral native-era
+enum launch jar-mod knot
 enum mask pk
 
 key schema schema required
@@ -78,9 +79,9 @@ key hazard.archive.{n} token optional
 key hazard.archive.{n}.reason text optional
 
 key claim claim required v3
-# The two launch kinds ServerLockstepVariant accepts.
+# The two launch kinds EvidencePin.modSetKeys accepts.
 key loader.launch launch required v3
-# Required by ServerLockstepVariant (server-simulation), not by EvidencePin.modSet.
+# The agent's loader hook family (none, modloadermp, stationapi, forge125).
 key loader.hooks token required v3
 key loader.1 descriptor-ref required v3
 key loader.{n2} descriptor-ref optional v3

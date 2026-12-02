@@ -54,11 +54,9 @@ final class ServerLockstepVariant {
         && game.id.equals(properties.getProperty("game"))
         && id.equals(properties.getProperty("variant")),
         pin + " is not a schema-3 PIN of " + game.id + " variant " + id);
+    EvidencePin.modSetKeys(pin, properties); // the one schema-3 key rule, also checked by the PIN verify
     claim = value("claim");
-    require(claim.equals("loader-neutral") || claim.equals("native-era"),
-        "claim is loader-neutral or native-era");
     launch = value("loader.launch");
-    require(launch.equals("jar-mod") || launch.equals("knot"), "loader.launch is jar-mod or knot: " + launch);
     hooks = value("loader.hooks");
     for (String kind : List.of("loader", "library", "mod"))
       for (int index = 1; properties.containsKey(kind + "." + index); index++)

@@ -17,6 +17,7 @@ public final class EvidencePinTest {
         testCrossGameHashMismatchFailsClosed();
         testWrongPinPathFailsClosed();
         testMissingGameArtifactDescriptorFailsClosed();
+        testSchema3KeyRule();
         System.out.println("  evidence pin self-test: passed");
     }
 
@@ -130,6 +131,35 @@ public final class EvidencePinTest {
                 "twins=official,mapped",
                 "divergence=0",
                 "qualified.commit=HEAD") + "\n";
+    }
+
+    /**
+     * Every schema-3 PIN of the manifest passes the shared key rule, and each one-key break of a copy of
+     * one of them fails it: a missing {@code loader.hooks}, an unknown launch, claim or config hash.
+     */
+    private static void testSchema3KeyRule() throws Exception {
+        Path root = Path.of("").toAbsolutePath().normalize();
+        java.util.Properties manifest = EvidencePin.load(root.resolve(EvidencePin.MANIFEST));
+        java.util.Properties sample = null;
+        for (String entry : ChangedDomains.entries(manifest)) {
+            Path path = root.resolve(manifest.getProperty(entry + ".pin").trim());
+            java.util.Properties pin = EvidencePin.load(path);
+            if (!"3".equals(pin.getProperty("schema"))) continue;
+            EvidencePin.modSetKeys(path, pin);
+            sample = pin;
+        }
+        if (sample == null) throw new IllegalStateException("no committed schema-3 PIN to test the key rule on");
+        Path where = Path.of("PIN");
+        for (String[] change : new String[][] {{"loader.hooks", null, "lacks loader.hooks"},
+                {"loader.launch", null, "lacks loader.launch"}, {"loader.launch", "fabric", "loader.launch must be"},
+                {"claim", "neutral", "claim must be"}, {"loader.1", " ", "lacks loader.1"},
+                {"mod.config.sha256", "abc", "mod.config.sha256 is malformed"}}) {
+            java.util.Properties broken = new java.util.Properties();
+            broken.putAll(sample);
+            if (change[1] == null) broken.remove(change[0]);
+            else broken.setProperty(change[0], change[1]);
+            expectFail(() -> EvidencePin.modSetKeys(where, broken), change[2]);
+        }
     }
 
     static void write(Path root, String relative, String text) throws Exception {

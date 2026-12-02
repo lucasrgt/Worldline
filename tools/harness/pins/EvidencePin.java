@@ -137,11 +137,7 @@ final class EvidencePin {
      * configuration hash and a claim of {@code loader-neutral} or {@code native-era}.
      */
     static void modSet(Path root, Path path, Properties pin) throws IOException {
-        for (String key : List.of("claim", "loader.launch", "loader.1", "mod.config.sha256"))
-            require(!pin.getProperty(key, "").isBlank(), path + " lacks " + key);
-        require(List.of("loader-neutral", "native-era").contains(pin.getProperty("claim")),
-                path + " claim must be loader-neutral or native-era");
-        require(pin.getProperty("mod.config.sha256").matches(HEX), path + " mod.config.sha256 is malformed");
+        modSetKeys(path, pin);
         for (String kind : List.of("loader", "library", "mod"))
             for (int index = 1; pin.containsKey(kind + "." + index); index++) {
                 String[] part = pin.getProperty(kind + "." + index).split("@");
@@ -151,6 +147,23 @@ final class EvidencePin {
                         && part[1].equals(load(descriptor).getProperty("expected.sha256")),
                         path + " " + kind + "." + index + " is not a pinned descriptor id@sha256");
             }
+    }
+
+    /**
+     * The schema-3 key rule, shared by this verify and the server-simulation run
+     * ({@code ServerLockstepVariant}): {@code claim}, {@code loader.launch}, {@code loader.hooks},
+     * {@code loader.1} and {@code mod.config.sha256} are present, the claim is
+     * {@code loader-neutral} or {@code native-era}, the launch is {@code jar-mod} or {@code knot}
+     * and the configuration hash is a SHA-256. Values are compared trimmed.
+     */
+    static void modSetKeys(Path path, Properties pin) {
+        for (String key : List.of("claim", "loader.launch", "loader.hooks", "loader.1", "mod.config.sha256"))
+            require(!pin.getProperty(key, "").isBlank(), path + " lacks " + key);
+        require(List.of("loader-neutral", "native-era").contains(pin.getProperty("claim").trim()),
+                path + " claim must be loader-neutral or native-era");
+        require(List.of("jar-mod", "knot").contains(pin.getProperty("loader.launch").trim()),
+                path + " loader.launch must be jar-mod or knot");
+        require(pin.getProperty("mod.config.sha256").trim().matches(HEX), path + " mod.config.sha256 is malformed");
     }
 
     /** Every {@code coverage.X=covered/total} must meet its {@code coverage.floor.X} percentage. */
