@@ -1,0 +1,388 @@
+lockstep-script 2
+# Long-duration save, chunk unload/reload, and logout/login cycles (3,200 ticks):
+# alice ascends above terrain (y~118) and walks 256 blocks east of spawn (outside
+# +-128 spawn protection and bob's 10-chunk view radius), populates an outpost with
+# tile entities (chest, smelting furnace, sign, dispenser, note block, mob spawner),
+# entities (normal/chest/furnace minecarts, saddled pig, sheep, tamed wolf, caged
+# creeper, boat, item), and active redstone repeater clocks, then runs 6 /save-all
+# + logout + chunk unload (c-) + /save-off//save-on + login + chunk reload (c+)
+# cycles plus movement-driven chunk unload/reload.
+seed 17320110707
+rand-seed 17320113001
+dist-seed 17320113002
+math-seed 17320113003
+entity-seed 17320113004
+container-seed 17320113005
+nether-rand-seed 17320113011
+nether-dist-seed 17320113012
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+ticks 3200
+digest-every 200
+observe-every 20
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 5 pitem 0 0 0 0 263 16 0
+@ 7 pitem 0 0 0 0 15 16 0
+@ 9 pitem 0 0 0 0 264 8 0
+@ 11 pitem 0 0 0 0 262 16 0
+@ 13 pitem 0 0 0 0 329 1 0
+@ 15 pitem 0 0 0 0 352 16 0
+@ 17 pitem 0 0 0 0 328 1 0
+@ 19 pitem 0 0 0 0 342 1 0
+@ 21 pitem 0 0 0 0 343 1 0
+@ 10 move 1 0 7.0 0 0
+@ 11 move 1 0 7.0 0 0
+@ 12 move 1 0 7.0 0 0
+@ 13 move 1 0 7.0 0 0
+@ 14 move 1 0 7.0 0 0
+@ 15 move 1 0 7.0 0 0
+@ 16 move 1 0 7.0 0 0
+@ 17 pset 1 -2 -1 -2 1 0
+@ 17 pset 1 -2 -1 -1 1 0
+@ 17 pset 1 -2 -1 0 1 0
+@ 17 pset 1 -2 -1 1 1 0
+@ 17 pset 1 -2 -1 2 1 0
+@ 17 pset 1 -1 -1 -2 1 0
+@ 17 pset 1 -1 -1 -1 1 0
+@ 17 pset 1 -1 -1 0 1 0
+@ 17 pset 1 -1 -1 1 1 0
+@ 17 pset 1 -1 -1 2 1 0
+@ 17 pset 1 0 -1 -2 1 0
+@ 17 pset 1 0 -1 -1 1 0
+@ 17 pset 1 0 -1 0 1 0
+@ 17 pset 1 0 -1 1 1 0
+@ 17 pset 1 0 -1 2 1 0
+@ 17 pset 1 1 -1 -2 1 0
+@ 17 pset 1 1 -1 -1 1 0
+@ 17 pset 1 1 -1 0 1 0
+@ 17 pset 1 1 -1 1 1 0
+@ 17 pset 1 1 -1 2 1 0
+@ 17 pset 1 2 -1 -2 1 0
+@ 17 pset 1 2 -1 -1 1 0
+@ 17 pset 1 2 -1 0 1 0
+@ 17 pset 1 2 -1 1 1 0
+@ 17 pset 1 2 -1 2 1 0
+@ 18 pset 1 -2 0 -2 50 5
+@ 18 pset 1 2 0 2 50 5
+@ 19 pset 1 -1 0 -2 55 0
+@ 19 pset 1 0 0 -2 93 13
+@ 19 pset 1 1 0 -2 55 0
+@ 19 pset 1 1 0 -1 93 14
+@ 19 pset 1 1 0 0 55 0
+@ 19 pset 1 0 0 0 93 15
+@ 19 pset 1 -1 0 0 55 0
+@ 19 pset 1 -1 0 -1 93 12
+@ 20 pset 1 -2 0 -1 76 5
+@ 22 pset 1 -2 0 -1 0 0
+@ 36 move 0 0 7.0 0 0
+@ 37 move 0 0 7.0 0 0
+@ 38 move 0 0 7.0 0 0
+@ 39 move 0 0 7.0 0 0
+@ 40 move 0 0 7.0 0 0
+@ 41 move 0 0 7.0 0 0
+@ 42 move 0 0 7.0 0 0
+@ 43 move 0 8.0 0 0 0
+@ 44 move 0 8.0 0 0 0
+@ 45 move 0 8.0 0 0 0
+@ 46 move 0 8.0 0 0 0
+@ 47 move 0 8.0 0 0 0
+@ 48 move 0 8.0 0 0 0
+@ 49 move 0 8.0 0 0 0
+@ 50 move 0 8.0 0 0 0
+@ 51 move 0 8.0 0 0 0
+@ 52 move 0 8.0 0 0 0
+@ 53 move 0 8.0 0 0 0
+@ 54 move 0 8.0 0 0 0
+@ 55 move 0 8.0 0 0 0
+@ 56 move 0 8.0 0 0 0
+@ 57 move 0 8.0 0 0 0
+@ 58 move 0 8.0 0 0 0
+@ 59 move 0 8.0 0 0 0
+@ 60 move 0 8.0 0 0 0
+@ 61 move 0 8.0 0 0 0
+@ 62 move 0 8.0 0 0 0
+@ 63 move 0 8.0 0 0 0
+@ 64 move 0 8.0 0 0 0
+@ 65 move 0 8.0 0 0 0
+@ 66 move 0 8.0 0 0 0
+@ 67 move 0 8.0 0 0 0
+@ 68 move 0 8.0 0 0 0
+@ 69 move 0 8.0 0 0 0
+@ 70 move 0 8.0 0 0 0
+@ 71 move 0 8.0 0 0 0
+@ 72 move 0 8.0 0 0 0
+@ 73 move 0 8.0 0 0 0
+@ 74 move 0 8.0 0 0 0
+@ 75 pset 0 -3 -1 -3 1 0
+@ 75 pset 0 -3 0 -3 1 0
+@ 75 pset 0 -3 1 -3 1 0
+@ 75 pset 0 -3 -1 -2 1 0
+@ 75 pset 0 -3 0 -2 1 0
+@ 75 pset 0 -3 1 -2 1 0
+@ 75 pset 0 -3 -1 -1 1 0
+@ 75 pset 0 -3 0 -1 1 0
+@ 75 pset 0 -3 1 -1 1 0
+@ 75 pset 0 -3 -1 0 1 0
+@ 75 pset 0 -3 0 0 1 0
+@ 75 pset 0 -3 1 0 1 0
+@ 75 pset 0 -3 -1 1 1 0
+@ 75 pset 0 -3 0 1 1 0
+@ 75 pset 0 -3 1 1 1 0
+@ 75 pset 0 -3 -1 2 1 0
+@ 75 pset 0 -3 0 2 1 0
+@ 75 pset 0 -3 1 2 1 0
+@ 75 pset 0 -3 -1 3 1 0
+@ 75 pset 0 -3 0 3 1 0
+@ 75 pset 0 -3 1 3 1 0
+@ 75 pset 0 -2 -1 -3 1 0
+@ 75 pset 0 -2 0 -3 1 0
+@ 75 pset 0 -2 1 -3 1 0
+@ 75 pset 0 -2 -1 -2 1 0
+@ 75 pset 0 -2 -1 -1 1 0
+@ 75 pset 0 -2 -1 0 1 0
+@ 75 pset 0 -2 -1 1 1 0
+@ 75 pset 0 -2 -1 2 1 0
+@ 75 pset 0 -2 -1 3 1 0
+@ 75 pset 0 -2 0 3 1 0
+@ 75 pset 0 -2 1 3 1 0
+@ 75 pset 0 -1 -1 -3 1 0
+@ 75 pset 0 -1 0 -3 1 0
+@ 75 pset 0 -1 1 -3 1 0
+@ 75 pset 0 -1 -1 -2 1 0
+@ 75 pset 0 -1 -1 -1 1 0
+@ 75 pset 0 -1 -1 0 1 0
+@ 75 pset 0 -1 -1 1 1 0
+@ 75 pset 0 -1 -1 2 1 0
+@ 75 pset 0 -1 -1 3 1 0
+@ 75 pset 0 -1 0 3 1 0
+@ 75 pset 0 -1 1 3 1 0
+@ 75 pset 0 0 -1 -3 1 0
+@ 75 pset 0 0 0 -3 1 0
+@ 75 pset 0 0 1 -3 1 0
+@ 75 pset 0 0 -1 -2 1 0
+@ 75 pset 0 0 -1 -1 1 0
+@ 75 pset 0 0 -1 0 1 0
+@ 75 pset 0 0 -1 1 1 0
+@ 75 pset 0 0 -1 2 1 0
+@ 75 pset 0 0 -1 3 1 0
+@ 75 pset 0 0 0 3 1 0
+@ 75 pset 0 0 1 3 1 0
+@ 75 pset 0 1 -1 -3 1 0
+@ 75 pset 0 1 0 -3 1 0
+@ 75 pset 0 1 1 -3 1 0
+@ 75 pset 0 1 -1 -2 1 0
+@ 75 pset 0 1 -1 -1 1 0
+@ 75 pset 0 1 -1 0 1 0
+@ 75 pset 0 1 -1 1 1 0
+@ 75 pset 0 1 -1 2 1 0
+@ 75 pset 0 1 -1 3 1 0
+@ 75 pset 0 1 0 3 1 0
+@ 75 pset 0 1 1 3 1 0
+@ 75 pset 0 2 -1 -3 1 0
+@ 75 pset 0 2 0 -3 1 0
+@ 75 pset 0 2 1 -3 1 0
+@ 75 pset 0 2 -1 -2 1 0
+@ 75 pset 0 2 -1 -1 1 0
+@ 75 pset 0 2 -1 0 1 0
+@ 75 pset 0 2 -1 1 1 0
+@ 75 pset 0 2 -1 2 1 0
+@ 75 pset 0 2 -1 3 1 0
+@ 75 pset 0 2 0 3 1 0
+@ 75 pset 0 2 1 3 1 0
+@ 75 pset 0 3 -1 -3 1 0
+@ 75 pset 0 3 0 -3 1 0
+@ 75 pset 0 3 1 -3 1 0
+@ 75 pset 0 3 -1 -2 1 0
+@ 75 pset 0 3 0 -2 1 0
+@ 75 pset 0 3 1 -2 1 0
+@ 75 pset 0 3 -1 -1 1 0
+@ 75 pset 0 3 0 -1 1 0
+@ 75 pset 0 3 1 -1 1 0
+@ 75 pset 0 3 -1 0 1 0
+@ 75 pset 0 3 0 0 1 0
+@ 75 pset 0 3 1 0 1 0
+@ 75 pset 0 3 -1 1 1 0
+@ 75 pset 0 3 0 1 1 0
+@ 75 pset 0 3 1 1 1 0
+@ 75 pset 0 3 -1 2 1 0
+@ 75 pset 0 3 0 2 1 0
+@ 75 pset 0 3 1 2 1 0
+@ 75 pset 0 3 -1 3 1 0
+@ 75 pset 0 3 0 3 1 0
+@ 75 pset 0 3 1 3 1 0
+@ 76 pset 0 -2 0 -2 50 5
+@ 76 pset 0 2 0 -2 50 5
+@ 76 pset 0 -2 0 2 50 5
+@ 76 pset 0 2 0 2 50 5
+@ 76 pset 0 1 0 2 20 0
+@ 76 pset 0 1 1 2 20 0
+@ 76 pset 0 2 0 1 20 0
+@ 76 pset 0 2 1 1 20 0
+@ 76 pset 0 2 2 2 20 0
+@ 77 pset 0 -2 0 -1 54 0
+@ 77 pset 0 0 0 -2 61 3
+@ 77 pset 0 1 0 -2 63 0
+@ 77 pset 0 -1 0 2 23 2
+@ 77 pset 0 0 0 2 25 0
+@ 77 pset 0 -2 0 1 52 0
+@ 77 pset 0 -2 0 0 66 0
+@ 77 pset 0 -1 0 -2 66 0
+@ 77 pset 0 -1 0 1 66 0
+@ 77 pset 0 -1 2 -3 55 0
+@ 77 pset 0 0 2 -3 93 13
+@ 77 pset 0 1 2 -3 55 0
+@ 77 pset 0 1 2 -2 93 14
+@ 77 pset 0 1 2 -1 55 0
+@ 77 pset 0 0 2 -1 93 15
+@ 77 pset 0 -1 2 -1 55 0
+@ 77 pset 0 -1 2 -2 93 12
+@ 78 pset 0 -2 2 -3 76 5
+@ 80 pset 0 -2 2 -3 0 0
+@ 79 sign 0 1 0 -2 SAVE CYCLE OUTPOST OK
+@ 82 place 0 -2 0 -1 1
+@ 84 click 0 56 0 1
+@ 86 close 0
+@ 88 place 0 0 0 -2 1
+@ 90 click 0 30 0 0
+@ 91 click 0 1 0 0
+@ 92 click 0 31 0 0
+@ 93 click 0 0 0 0
+@ 95 close 0
+@ 97 place 0 -1 0 2 1
+@ 99 click 0 39 0 1
+@ 101 close 0
+@ 103 place 0 0 0 2 1
+@ 105 place 0 0 0 2 1
+@ 107 slot 0 6
+@ 108 place 0 -2 0 0 1
+@ 110 slot 0 7
+@ 111 place 0 -1 0 -2 1
+@ 113 slot 0 8
+@ 114 place 0 -1 0 1 1
+@ 116 pspawn 0 2 0 0 Pig 0
+@ 117 slot 0 4
+@ 118 interact 0 Pig
+@ 120 pspawn 0 2 0 -1 Sheep 0
+@ 121 pspawn 0 1 0 0 Wolf 0
+@ 122 slot 0 5
+@ 123 interact 0 Wolf
+@ 124 interact 0 Wolf
+@ 125 interact 0 Wolf
+@ 126 interact 0 Wolf
+@ 127 interact 0 Wolf
+@ 128 interact 0 Wolf
+@ 130 pspawn 0 2 0 2 Creeper 0
+@ 131 pspawn 0 1 0 1 Boat 0
+@ 132 pitem 0 2 0 -2 266 3 0
+# --- Save / unload / reload cycle 1 ---
+@ 200 chat 0 /save-all
+@ 210 logout 0
+@ 240 chat 1 /save-off
+@ 300 chat 1 /save-on
+@ 310 chat 1 /save-all
+@ 340 login 2 alice 1
+@ 450 place 2 0 0 2 1
+# --- Save / unload / reload cycle 2 ---
+@ 580 chat 2 /save-all
+@ 590 logout 2
+@ 640 chat 1 /save-all
+@ 720 login 3 alice 1
+@ 760 chat 3 /save-all
+@ 770 logout 1
+@ 800 login 4 bob 1
+@ 830 place 3 0 0 2 1
+# --- Save / unload / reload cycle 3 ---
+@ 960 chat 3 /save-all
+@ 970 logout 3
+@ 1000 chat 4 /save-off
+@ 1060 chat 4 /save-on
+@ 1070 chat 4 /save-all
+@ 1100 login 5 alice 1
+@ 1210 place 5 0 0 2 1
+# --- Save / unload / reload cycle 4 ---
+@ 1340 chat 5 /save-all
+@ 1350 logout 5
+@ 1400 chat 4 /save-all
+@ 1480 login 6 alice 1
+@ 1590 place 6 0 0 2 1
+# --- Save / unload / reload cycle 5 ---
+@ 1720 chat 6 /save-all
+@ 1730 logout 6
+@ 1760 chat 4 /save-off
+@ 1820 chat 4 /save-on
+@ 1830 chat 4 /save-all
+@ 1860 login 7 alice 1
+@ 1900 chat 7 /save-all
+@ 1910 logout 4
+@ 1940 login 8 bob 1
+@ 1970 place 7 0 0 2 1
+# --- Save / unload / reload cycle 6 ---
+@ 2100 chat 7 /save-all
+@ 2110 logout 7
+@ 2160 chat 8 /save-all
+@ 2240 login 9 alice 1
+@ 2350 place 9 0 0 2 1
+# --- Movement-driven unload/reload cycle ---
+@ 2520 chat 9 /save-all
+@ 2525 pset 9 3 0 0 0 0
+@ 2525 pset 9 3 1 0 0 0
+@ 2530 move 9 8.0 0 0 0
+@ 2531 move 9 8.0 0 0 0
+@ 2532 move 9 8.0 0 0 0
+@ 2533 move 9 8.0 0 0 0
+@ 2534 move 9 8.0 0 0 0
+@ 2535 move 9 8.0 0 0 0
+@ 2536 move 9 8.0 0 0 0
+@ 2537 move 9 8.0 0 0 0
+@ 2538 move 9 8.0 0 0 0
+@ 2539 move 9 8.0 0 0 0
+@ 2540 move 9 8.0 0 0 0
+@ 2541 move 9 8.0 0 0 0
+@ 2542 move 9 8.0 0 0 0
+@ 2543 move 9 8.0 0 0 0
+@ 2544 move 9 8.0 0 0 0
+@ 2545 move 9 8.0 0 0 0
+@ 2546 move 9 8.0 0 0 0
+@ 2547 move 9 8.0 0 0 0
+@ 2548 move 9 8.0 0 0 0
+@ 2549 move 9 8.0 0 0 0
+@ 2550 move 9 8.0 0 0 0
+@ 2551 move 9 8.0 0 0 0
+@ 2552 move 9 8.0 0 0 0
+@ 2553 move 9 8.0 0 0 0
+@ 2554 pset 9 0 -1 0 1 0
+@ 2554 pset 9 -1 -1 0 1 0
+@ 2554 pset 9 1 -1 0 1 0
+@ 2600 chat 9 /save-all
+@ 2640 move 9 -8.0 0 0 0
+@ 2641 move 9 -8.0 0 0 0
+@ 2642 move 9 -8.0 0 0 0
+@ 2643 move 9 -8.0 0 0 0
+@ 2644 move 9 -8.0 0 0 0
+@ 2645 move 9 -8.0 0 0 0
+@ 2646 move 9 -8.0 0 0 0
+@ 2647 move 9 -8.0 0 0 0
+@ 2648 move 9 -8.0 0 0 0
+@ 2649 move 9 -8.0 0 0 0
+@ 2650 move 9 -8.0 0 0 0
+@ 2651 move 9 -8.0 0 0 0
+@ 2652 move 9 -8.0 0 0 0
+@ 2653 move 9 -8.0 0 0 0
+@ 2654 move 9 -8.0 0 0 0
+@ 2655 move 9 -8.0 0 0 0
+@ 2656 move 9 -8.0 0 0 0
+@ 2657 move 9 -8.0 0 0 0
+@ 2658 move 9 -8.0 0 0 0
+@ 2659 move 9 -8.0 0 0 0
+@ 2660 move 9 -8.0 0 0 0
+@ 2661 move 9 -8.0 0 0 0
+@ 2662 move 9 -8.0 0 0 0
+@ 2663 move 9 -8.0 0 0 0
+@ 2665 pset 9 3 0 0 1 0
+@ 2665 pset 9 3 1 0 1 0
+@ 2720 chat 9 /save-all
+@ 3100 chat 9 /save-all
