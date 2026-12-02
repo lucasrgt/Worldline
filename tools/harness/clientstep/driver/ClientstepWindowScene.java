@@ -28,6 +28,12 @@ final class ClientstepWindowScene {
   }
 
   static void capture(net.minecraft.client.Minecraft mc, Path out) throws IOException {
+    Files.write(out, pixels(mc));
+    proof();
+    Runtime.getRuntime().halt(0);
+  }
+
+  static byte[] pixels(net.minecraft.client.Minecraft mc) {
     int width = mc.displayWidth, height = mc.displayHeight;
     ByteBuffer pixels = org.lwjgl.BufferUtils.createByteBuffer(width * height * 4);
     try {
@@ -41,11 +47,13 @@ final class ClientstepWindowScene {
     }
     byte[] raw = new byte[width * height * 4];
     pixels.get(raw);
-    Files.write(out, raw);
+    return raw;
+  }
+
+  static void proof() {
     System.out.println("CLIENTSTEP_WINDOW=display:" + System.getenv("DISPLAY") + ",created:" + Display.isCreated());
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepWindowScene.class.getClassLoader()
         .getResource("net/minecraft/client/Minecraft.class"));
     System.out.flush();
-    Runtime.getRuntime().halt(0);
   }
 }
