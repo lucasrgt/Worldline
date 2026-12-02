@@ -10,7 +10,7 @@ import java.util.List;
  * at launch and applies any mods' mixins. The process runs {@code KnotServer}; LockstepAgent
  * replaces {@code MinecraftServer.main} with the intermediary twin's main. For {@code stationapi}
  * variants, the StationAPI headless agent (tools/harness/stationapi) also runs reload workers
- * inline. See docs/SERVER_LOCKSTEP.md.
+ * inline. See docs/reference/server-simulation.md.
  */
 final class ServerLockstepKnot {
   static final String TWIN = "intermediary";

@@ -1,12 +1,29 @@
 # Contributing to Worldline
 
-Read [AGENTS.md](AGENTS.md) first; its rules apply to every contributor.
+[AGENTS.md](AGENTS.md) holds the repository rules; they apply to every contributor.
 
-1. Install the hooks once: `java tools/harness/Gate.java install-hooks`.
-2. Keep each commit to one topic and within the size limits.
-3. Run `java tools/harness/Gate.java` before pushing; the `pre-push` hook does this for you.
-4. Evidence changes need the official JARs locally and an `Evidence-Change:` trailer that says
-   why the evidence changed.
+## Workflow
+
+1. Install the hooks once: `java tools/harness/Gate.java install-hooks`. `commit-msg` checks the
+   subject and trailers, `pre-commit` the change size, and `pre-push` runs the default gate.
+2. Keep each commit to one topic:
+   - subject `type(scope): summary`, at most 72 characters, where `type` is one of `feat`, `fix`,
+     `refactor`, `docs`, `test`, `chore`, `ci`, `perf` or `build`;
+   - no lists in the subject (`,` `;` `&` `+`) and no claim words such as `complete`, `full`,
+     `all`, `exact`, `identical` or `parity`;
+   - at most 30 files with five or more new lines and 1,200 new lines; moves and deletions are
+     free.
+3. Add the trailers the paths need:
+   - `Architecture-Change: <why>` for changes under `docs/architecture/`, `tools/harness/`,
+     `.githooks/`, `.github/` or to `AGENTS.md`;
+   - `Evidence-Change: <why>` for changes under `evidence/` or `smokes/`.
+4. Run `java tools/harness/Gate.java` before pushing. When a change can touch recorded behavior,
+   also run `java tools/harness/Gate.java --changed`, which verify-fasts the affected oracles
+   ([verifying changes quickly](docs/guides/verifying-changes-quickly.md)).
+5. Freezing or resealing evidence needs the official JARs locally and the full verify; verify-fast
+   cannot write evidence.
+
+The gate audits every commit after the baseline in `docs/architecture/commit-policy.properties`.
 
 ## JDK set
 

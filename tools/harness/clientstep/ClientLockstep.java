@@ -14,7 +14,7 @@ import java.util.stream.Stream;
  * recompiled client) and the official twin (the same driver remapped onto the untouched client
  * JAR), each twice in fresh headless JVMs, and requires four byte-identical
  * {@code client-trace 1} files. {@code --game b1.7.3} (the default) or {@code --game 1.2.5} picks
- * the client; see docs/CLIENT_LOCKSTEP.md.
+ * the client; see docs/reference/client-simulation.md.
  *
  * <p>This single-file JDK 21 entry point compiles {@code tools/harness/clientstep/runner/*.java}
  * (plus {@code tools/harness/HexDigest} and {@code SafeTreeDelete}) into

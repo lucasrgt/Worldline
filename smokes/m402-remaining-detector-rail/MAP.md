@@ -15,7 +15,7 @@ login.
 This map does not re-qualify unpowered place-only `28:0` (M185), powered-rail
 torch power `27:8` (M309), or powered-rail launch onto a detector (M377). It
 does not place regular rail `66`, boat type `1`, chest cart type `11`, or
-furnace cart type `12`. Headless `B173WireClient` only. No GUI. No Aero.
+furnace cart type `12`. Headless `B173WireClient` only. No GUI.
 
 Frozen trace:
 

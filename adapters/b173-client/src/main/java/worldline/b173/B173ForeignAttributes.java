@@ -13,10 +13,10 @@ final class B173ForeignAttributes {
         Method attributes = optional(value.getClass(), "attributes");
         if (attributes != null) {
             Object raw = attributes.invoke(value);
-            if (!(raw instanceof Map)) throw new IllegalStateException("Butter attributes must be a map");
+            if (!(raw instanceof Map)) throw new IllegalStateException("foreign UI attributes must be a map");
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) raw).entrySet()) {
                 if (!(entry.getKey() instanceof String) || !(entry.getValue() instanceof String)) {
-                    throw new IllegalStateException("Butter attributes must contain strings");
+                    throw new IllegalStateException("foreign UI attributes must contain strings");
                 }
                 result.put((String) entry.getKey(), (String) entry.getValue());
             }

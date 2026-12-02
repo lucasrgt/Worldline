@@ -16,11 +16,11 @@ Run every command from the repository root on JDK 21.
 | `java tools/harness/Gate.java --runtime` | Static gate plus local JAR, mapping and toolchain verification | Yes |
 | `java tools/harness/Gate.java --qualify DOMAIN [--variant ID]` | Replays a domain's evidence against the official JAR and writes a receipt; `protocol` on `vanilla` today | Yes |
 | `java tools/harness/Gate.java --qualify-changed` | Runs the `qualify` command of each domain whose `producers` changed since its PIN's `qualified.commit`; see below | Yes |
-| `java tools/harness/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](../SERVER_LOCKSTEP.md); `verify[-VARIANT] --fast` runs the official JAR once per case | Yes |
+| `java tools/harness/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](server-simulation.md); `verify[-VARIANT] --fast` runs the official JAR once per case | Yes |
 | `java tools/harness/Gate.java --external-conformance SELECTOR` | Replays server scenarios against `WORLDLINE_EXTERNAL_SERVER`; see [external conformance](external-conformance.md) | Yes |
 | `java tools/harness/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
-| `java tools/harness/terrain/TerrainOracle.java verify` | World generation twins; see [terrain oracle](../TERRAIN_ORACLE.md) | Yes |
-| `java tools/harness/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](../SAVES_ORACLE.md) | Yes |
+| `java tools/harness/terrain/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
+| `java tools/harness/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |
 
 Every oracle's `verify` takes `--fast` (or `WORLDLINE_VERIFY=fast`): the official JAR once per
 case, compared with the frozen hash, results marked `mode=fast`. Freeze, seal, qualify, coverage
@@ -35,6 +35,27 @@ The default gate never starts Minecraft. It writes `reports/verify.json`.
 from `evidence/manifest.properties`. A change under a scoped prefix such as `smokes/<id>/` replays
 only scenario `<id>`; a change to any other producer replays the whole domain. A PIN commit git cannot
 resolve replays the whole domain. `WORLDLINE_QUALIFY_CHANGED_PLAN=1` prints the plan without running it.
+
+## Default gate steps
+
+The default gate runs these steps in order and stops at the first failure; `--runtime` adds the
+JAR, mapping and toolchain checks and `mapping-batches`.
+
+1. `configuration`, `oracle-consumers`, `evidence-pins`, `docs`, `responsibilities`,
+   `commit-policy`, `ratchets`: configuration, the consumer contract, PIN hashes, the docs index,
+   package owners, commit history and one-way counts.
+2. `harness-self-tests`, `cross-oracle`, `optimization`: the harness's own tests, the cross-oracle
+   checks and the optimization catalog.
+3. `behavior-contracts`, `subsystem-census`, `run-loop-census`, `server-main-census`,
+   `unreachable-ledger`: the functional census and the bytecode-verified census tables.
+4. `adapter-kinds`, `runtime-inputs`, `recompile-defects`, `collection-swaps`, `source-policy`:
+   adapter manifests, runtime input descriptors, recompile defects, collection type swaps in
+   harness code, and file budgets and source quality.
+5. `smoke-runners`, `modules`, `portable-adapters`, `foreign-ui-contract`, `release-artifacts`:
+   builds of the smoke runners, modules and adapters, the [foreign UI
+   contract](../guides/foreign-ui.md) and the TestKit release lock.
+6. `atlas-synchronization`, then the Atlas and TestKit surface check of every smoke descriptor,
+   then `tests`, the host test suite.
 
 ## Game JVM slots
 

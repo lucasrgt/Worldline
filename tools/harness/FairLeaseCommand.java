@@ -27,14 +27,13 @@ public final class FairLeaseCommand {
     }
 
     private static int execute(String[] arguments) throws Exception {
-        if (arguments.length < 7) throw new IllegalArgumentException("invalid fair lease command");
+        if (arguments.length < 6) throw new IllegalArgumentException("invalid fair lease command");
         Path root = Path.of(arguments[0]).toAbsolutePath().normalize();
         Path control = Path.of(arguments[1]).toAbsolutePath().normalize();
         long waitMillis = Long.parseLong(arguments[2]);
         int slots = Integer.parseInt(arguments[3]);
         boolean runtime = Boolean.parseBoolean(arguments[4]);
         boolean runtimeLease = Boolean.parseBoolean(arguments[5]);
-        Path legacy = "-".equals(arguments[6]) ? null : Path.of(arguments[6]);
         List<FairFileLease> leases = new ArrayList<>();
         try {
             Path worktree = root.resolve(".worldline/verify.lock");
@@ -47,10 +46,10 @@ public final class FairLeaseCommand {
                 leases.add(FairFileLease.acquire(root, locks, control.resolve("verify-slots.queue"),
                         "verify-slot", waitMillis));
             }
-            if (runtime) acquireRuntime(root, control, legacy, waitMillis, leases);
+            if (runtime) acquireRuntime(root, control, waitMillis, leases);
             List<String> command = new ArrayList<>(List.of(javaTool("java"),
                     root.resolve("tools/harness/Gate.java").toString(), "--internal"));
-            for (int index = 7; index < arguments.length; index++) command.add(arguments[index]);
+            for (int index = 6; index < arguments.length; index++) command.add(arguments[index]);
             ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
             builder.environment().put("WORLDLINE_GATE_INTERNAL", "true");
             if (runtimeLease) {
@@ -69,15 +68,11 @@ public final class FairLeaseCommand {
         }
     }
 
-    private static void acquireRuntime(Path root, Path control, Path legacy, long waitMillis,
+    private static void acquireRuntime(Path root, Path control, long waitMillis,
             List<FairFileLease> leases) throws Exception {
         Path runtime = control.resolve("official-b173.lock");
         leases.add(FairFileLease.acquire(root, List.of(runtime),
                 runtime.resolveSibling("official-b173.lock.queue"), "runtime", waitMillis));
-        if (legacy != null && !legacy.toAbsolutePath().normalize().equals(runtime))
-            leases.add(FairFileLease.acquire(root, List.of(legacy),
-                    legacy.resolveSibling(legacy.getFileName() + ".queue"),
-                    "legacy-runtime", waitMillis));
     }
 
     private static String javaTool(String name) {

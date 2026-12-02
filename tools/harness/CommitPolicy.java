@@ -19,7 +19,7 @@ final class CommitPolicy {
     private static final List<String> HYPE = List.of("100%", "complete", "full", "zero", "all",
             "perfect", "exact", "identical", "parity", "massive", "huge", "ultimate");
     private static final List<String> ARCHITECTURE = List.of("docs/architecture/", "tools/harness/",
-            ".githooks/", ".github/", "AGENTS.md", "skills/");
+            ".githooks/", ".github/", "AGENTS.md");
     private static final List<String> EVIDENCE = List.of("evidence/", "smokes/");
 
     private CommitPolicy() { }

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Real-window selectors of the client lockstep (docs/CLIENT_LOCKSTEP.md, section Real window):
+ * Real-window selectors of the client lockstep (docs/reference/client-simulation.md, section Real window):
  * <pre>
  * window:NAME           one script (evidence/window/NAME or evidence/NAME), four processes
  * window-run            CLIENTSTEP_SCRIPT=PATH

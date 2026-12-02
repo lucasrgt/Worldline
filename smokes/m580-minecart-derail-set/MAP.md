@@ -16,7 +16,7 @@ cells survive a clean save plus fresh login.
 
 This map does not re-qualify M155 spawn-only Packet23 type `10` or M377
 powered-rail launch onto detector `28`. Headless `B173WireClient` protocol-14
-only. No GUI. No Aero.
+only. No GUI.
 
 Frozen trace:
 

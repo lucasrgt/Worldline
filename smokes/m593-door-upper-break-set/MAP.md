@@ -14,7 +14,7 @@ keeps those leftover cells.
 
 This map is distinct from M162/M277 open/toggle (`64:0/8 -> 64:4/12`), M428
 remaining hinge/face pairs, and M379 iron door `71`. Headless `B173WireClient`
-protocol-14 only. No GUI. No Aero.
+protocol-14 only. No GUI.
 
 Frozen trace:
 

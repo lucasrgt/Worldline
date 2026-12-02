@@ -21,7 +21,7 @@ public final class SemanticCatalogTest {
         SemanticCatalog first = SemanticCatalog.standard();
         SemanticCatalog second = SemanticCatalog.standard();
         require(first.size() == SemanticRoles.roleCount(), "role count");
-        require(first.categories().size() == 40, "category count");
+        require(first.categories().size() == 39, "category count");
         require("k".equals(first.role("CLIENT_TICK_ROOT").official()), "official alias");
         require(first.role("CLIENT_CLOCK_SOURCE").official().isEmpty(), "worldline-only alias");
         require("u".equals(first.role("BLOCK_STONE").official()), "stone alias");
@@ -110,13 +110,11 @@ public final class SemanticCatalogTest {
                 "mapping qualification gate");
         require("open".equals(first.role("STATIONAPI_PROVIDER_OPEN").name()),
                 "StationAPI provider open boundary");
-        require("worldlineRebuilt".equals(first.role("AERO_REBUILD_INTERCEPT").name()),
-                "Aero rebuild intercept");
         require("createExecuted".equals(first.role("MOD_TEST_RESULT_RECORD").name()),
                 "mod test result boundary");
         require(first.sha256().equals(second.sha256())
                 && first.sha256().equals(
-                "fce2afa277f56f1fb5fc87a8a78b061ab8d1f382b6822e6d77f2cb2851d6ddaf"),
+                "13e523731851cd56f5aa64adeb43569f5d6da2c0bc0f1a7407efb2c85eb79a2d"),
                 "catalog hash drifted to " + first.sha256());
         require(first.canonical().equals(second.canonical()), "catalog canonical drifted");
         require(first.render().contains("complete=true"), "render completeness");

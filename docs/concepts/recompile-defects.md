@@ -419,7 +419,7 @@ After the swap every twin verify still matched 4/4 with unchanged frozen hashes:
 (26 b1.7.3 and 7 1.2.5 scripts), client-simulation (35 scripts), worldgen (56 b1.7.3 and 43 1.2.5
 traces), saves (7 b1.7.3 and 8 1.2.5 cases with 21 and 30 schemas) and render (172 scenes, 831
 frames). The 1.2.5 bare-arrow explosion now matches as well (see
-[server lockstep](../SERVER_LOCKSTEP.md)).
+[server lockstep](../reference/server-simulation.md)).
 
 ### Verification results
 

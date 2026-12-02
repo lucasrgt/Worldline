@@ -189,7 +189,7 @@ public final class M767ModloaderForgeTestkitProviderCycle {
     }
     private List<Path> productRuntime(Path classes) {
         List<Path> paths = new ArrayList<Path>();
-        for (String module : Arrays.asList("optimization", "itemref", "api", "smoketest",
+        for (String module : Arrays.asList("optimization", "api", "smoketest",
                 "invariants", "symbolgraph", "semantics", "trace", "kernel", "reproduction",
                 "mods", "analysis", "modtest", "minimization", "atlas", "testmodel", "testapi",
                 "testkit", "fuzz", "profiling", "coverage", "cli")) paths.add(classes.resolve(module));

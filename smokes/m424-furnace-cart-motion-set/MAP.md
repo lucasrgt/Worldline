@@ -17,7 +17,7 @@ login.
 
 This map does not re-qualify M257 spawn-only type `12` or M377 powered-rail
 type `10` motion. It reuses `awaitObjectSpawn(12)` and does not add a second
-Packet23 tracker. Headless `B173WireClient` only. No GUI. No Aero.
+Packet23 tracker. Headless `B173WireClient` only. No GUI.
 
 Frozen trace:
 

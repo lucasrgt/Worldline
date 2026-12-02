@@ -21,7 +21,7 @@ near-leaf and far-leaf observations.
 
 This map refines M385's all-support-removed decay oracle. It does not claim
 leaf-chain propagation, species differences, shear drops, sapling rates, or
-an emulated decay algorithm. Headless `B173WireClient` only. No GUI. No Aero.
+an emulated decay algorithm. Headless `B173WireClient` only. No GUI.
 
 Frozen signal:
 

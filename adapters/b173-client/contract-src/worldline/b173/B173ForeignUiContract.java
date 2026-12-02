@@ -2,20 +2,34 @@ package worldline.b173;
 
 import java.util.Arrays;
 import java.util.List;
-import butter.testing.HostUi;
-import butter.testing.HostUiNode;
+import foreignui.testing.HostUi;
+import foreignui.testing.HostUiNode;
 import worldline.api.GameUi;
 import worldline.api.GameUiCapability;
 import worldline.api.GameUiContract;
 import worldline.api.GameUiNode;
 import worldline.api.GameUiKey;
 
-/** Host-only acceptance of the optional Butter reflection bridge. */
+/**
+ * Host-only acceptance of the foreign UI reflection bridge. With no argument it proves the
+ * default host list (Butter) and that an unlisted host is not bound; with {@code registered}
+ * the test host is listed in {@code worldline.ui.hosts} and the whole contract runs.
+ */
 public final class B173ForeignUiContract {
     private B173ForeignUiContract() {}
 
     public static void main(String[] arguments) {
-        Screen screen = new Screen(); GameUi ui = B173ForeignUi.bind(screen);
+        Screen screen = new Screen();
+        if (arguments.length == 0) {
+            require(B173ForeignUiHosts.names().equals(Arrays.asList(B173ForeignUiHosts.DEFAULT)),
+                    "default foreign UI hosts drifted: " + B173ForeignUiHosts.names());
+            require(B173ForeignUi.bind(screen) == null, "unlisted foreign UI host was bound");
+            System.out.println("B173ForeignUiContract default hosts passed");
+            return;
+        }
+        require(Arrays.asList("registered").equals(Arrays.asList(arguments)), "usage: [registered]");
+        GameUi ui = B173ForeignUi.bind(screen);
+        require(ui != null, "registered foreign UI host was not bound");
         GameUiContract.validate(ui);
         require(ui.supports(GameUiCapability.TEXT_INPUT)
                 && ui.supports(GameUiCapability.FOCUS)
@@ -36,9 +50,9 @@ public final class B173ForeignUiContract {
 
     private static final class Screen implements HostUi {
         String focused, typed = "", secondary, key; int value;
-        @Override public String screen() { return "butter"; }
+        @Override public String screen() { return "foreign"; }
         @Override public List<HostUiNode> nodes() {
-            return Arrays.asList(new HostUiNode("screen", "butter", "", -1, -1, 0, true, false),
+            return Arrays.asList(new HostUiNode("screen", "foreign", "", -1, -1, 0, true, false),
                     new HostUiNode("textbox", "search", "Search", -1, -1, 0, true,
                             "search".equals(focused)));
         }

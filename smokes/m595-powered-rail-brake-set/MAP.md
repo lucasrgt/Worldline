@@ -17,7 +17,7 @@ survive a clean save plus fresh login.
 
 This map does not re-qualify M184 unpowered powered-rail place-only or M377
 powered-rail acceleration onto a detector. Headless `B173WireClient`
-protocol-14 only. No GUI. No Aero.
+protocol-14 only. No GUI.
 
 Frozen trace:
 

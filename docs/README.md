@@ -32,21 +32,19 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Float and double recompile defects](reference/recompile-fp-arithmetic.md): constant-unfolding and FP reassociation audit across b1.7.3 and 1.2.5
 - [Cross-oracle consistency checks](reference/cross-oracle-checks.md): automated cross-domain checks, audited findings and artifact gaps
 - [Credits](reference/credits.md): the projects Worldline stands on, their licenses and the fixes sent upstream
-- [Entity and item census](CENSUS_ENTITIES_ITEMS.md): observed entity and item behavior TSVs
-- [Server lockstep](SERVER_LOCKSTEP.md): `lockstep-script 1` and `lockstep-trace 1`
+- [Entity and item census](reference/census-entities-items.md): observed entity and item behavior TSVs
+- [Server simulation](reference/server-simulation.md): the server lockstep recorder, `lockstep-script 1` and `lockstep-trace 1`
 - [Babric and Ornithe comparison](reference/babric-vs-ornithe.md): Babric/StationAPI versus Ornithe/Calamus gen2 server lockstep twins
 - [StationAPI divergence causes](reference/stationapi-divergences.md): bisection of StationAPI lockstep divergences
-- [Client lockstep](CLIENT_LOCKSTEP.md): `client-script` and `client-trace`, the client-simulation recorder
-- [Terrain oracle](TERRAIN_ORACLE.md): `terrain-trace 1`
-- [Saves oracle](SAVES_ORACLE.md): `saves-digest 1` and `saves-schema 1`
-- [Mod scan](MOD_SCAN.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
-- [Minecraft 1.2.5 mod variants](MODS_1.2.5.md): Forge 3.3.8.152 loader-neutral and 1.2.5 server mod variants
-- [Probe mods](PROBE_MODS.md): first-party ModLoader and StationAPI probe mods and loader descriptors
-- [Rendering oracle](RENDER_ORACLE.md): `render-scene 1`, frame hashes and tolerance statistics
-- [Wire oracle](WIRE_ORACLE.md): `wire-trace 1` and the crossplay modes
-- [StationAPI headless client](STATIONAPI_HEADLESS.md): windowless Mesa EGL client boot and inline resource and tag reloads
-
-The last three move into `reference/` once their owners' open branches land.
+- [Client simulation](reference/client-simulation.md): the client lockstep recorder, `client-script` and `client-trace`
+- [Worldgen](reference/worldgen.md): the terrain recorder, `terrain-trace 1`
+- [Saves](reference/saves.md): the save-format recorder, `saves-digest 1` and `saves-schema 1`
+- [Mod scan](reference/mod-scan.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
+- [Minecraft 1.2.5 mod variants](reference/mods-1.2.5.md): Forge 3.3.8.152 loader-neutral and 1.2.5 server mod variants
+- [Probe mods](reference/probe-mods.md): first-party ModLoader and StationAPI probe mods and loader descriptors
+- [Rendering](reference/rendering.md): the render recorder, `render-scene 1`, frame hashes and tolerance statistics
+- [Wire](reference/wire.md): the wire-transcript recorder, `wire-trace` and the crossplay modes
+- [StationAPI headless client](reference/stationapi-headless.md): windowless Mesa EGL client boot and inline resource and tag reloads
 
 ## Concepts
 
@@ -64,8 +62,10 @@ The last three move into `reference/` once their owners' open branches land.
 - [How Lazuli consumes the evidence](guides/lazuli.md)
 - [Testing a mod with TestKit](guides/testing-a-mod.md)
 - [Protocol determinism audit](guides/protocol-determinism.md)
+- [Driving a mod's own UI](guides/foreign-ui.md): the foreign UI contract, with Butter as the reference consumer
 
 ## Archive
 
-- [Worldline 1.x](history/1.x/): the previous documentation, kept unchanged.
-- [Removed in 2.0](history/1.x/REMOVED.md)
+- Worldline 1.x: the previous documentation is kept unchanged in the git tag `docs-history-1.x`
+  (`git show docs-history-1.x:docs/history/1.x/<page>`).
+- [Removed in 2.0](history/1.x/REMOVED.md): stays in the tree because frozen evidence cites it.

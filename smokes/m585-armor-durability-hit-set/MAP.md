@@ -16,7 +16,7 @@ durability cost.
 
 This map does not claim incoming damage reduction (M451), armor crafts
 (M314/M320-M322), equip-only window proofs (M270-M273), or PvP Packet7
-(M66). Headless `B173WireClient` protocol-14 only. No GUI. No Aero.
+(M66). Headless `B173WireClient` protocol-14 only. No GUI.
 
 Frozen trace:
 

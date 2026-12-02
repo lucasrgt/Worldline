@@ -21,7 +21,7 @@ wall-torch faces `50:2` through `50:4` (M400), redstone torch inversion or
 burnout (M312, M555), or water wash-off of a floor torch (M599). It claims no
 lighting propagation, no item pickup, and no generic attachment model beyond
 this one east-facing support break. Headless `B173WireClient` protocol-14
-only. No GUI. No Aero.
+only. No GUI.
 
 Frozen signal:
 `column=17,support=4:71:4:1:0->0:0,torch=5:71:4:50:1->0:0,drop=packet21-50x1,persisted=true,clients=2,disconnect=clean`

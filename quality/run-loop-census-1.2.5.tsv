@@ -4,7 +4,7 @@
 # RetroMCP 1.2.5 names, plus every vanilla method a 1.2.5 client lockstep boundary overrides.
 # Columns: count = call sites in the method; clientstep = the 1.2.5 client lockstep driver (driver125).
 # Status: replayed, replayed(via CALL), skipped(reason), reimplemented(PATH: proof).
-# Checked by tools/harness/RunLoopCensusCheck.java; see docs/CLIENT_LOCKSTEP.md, section Minecraft 1.2.5.
+# Checked by tools/harness/RunLoopCensusCheck.java; see docs/reference/client-simulation.md, section Minecraft 1.2.5.
 loop	call	count	clientstep
 EntityRenderer.renderWorld	ActiveRenderInfo.updateRenderInfo(LEntityPlayer;Z)V	1	replayed(via EntityRenderer.renderWorld(FJ)V)
 EntityRenderer.renderWorld	ChunkProviderLoadOrGenerate.setCurrentChunkOver(II)V	1	replayed(via EntityRenderer.renderWorld(FJ)V)
@@ -132,10 +132,10 @@ Minecraft.runGameLoop	Vec3D.initialize()V	1	replayed
 Minecraft.runGameLoop	World.updatingLighting()Z	1	replayed
 Minecraft.runGameLoop	java/awt/Canvas.getHeight()I	2	skipped(no canvas: the window size never changes)
 Minecraft.runGameLoop	java/awt/Canvas.getWidth()I	2	skipped(no canvas: the window size never changes)
-Minecraft.runGameLoop	java/lang/StringBuilder.<init>()V	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)
-Minecraft.runGameLoop	java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)
-Minecraft.runGameLoop	java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)
-Minecraft.runGameLoop	java/lang/StringBuilder.toString()Ljava/lang/String;	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)
+Minecraft.runGameLoop	java/lang/StringBuilder.<init>()V	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)
+Minecraft.runGameLoop	java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)
+Minecraft.runGameLoop	java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)
+Minecraft.runGameLoop	java/lang/StringBuilder.toString()Ljava/lang/String;	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)
 Minecraft.runGameLoop	java/lang/System.currentTimeMillis()J	1	reimplemented(tools/harness/clientstep/driver/ClientstepClock.java: every game clock call reads the virtual clock)
 Minecraft.runGameLoop	java/lang/System.nanoTime()J	3	reimplemented(tools/harness/clientstep/driver/ClientstepClock.java: every game clock call reads the virtual clock)
 Minecraft.runGameLoop	java/lang/Thread.yield()V	1	skipped(scheduling only)
@@ -146,11 +146,11 @@ Minecraft.runGameLoop	org/lwjgl/opengl/Display.update()V	2	replayed
 Minecraft.runGameLoop	org/lwjgl/opengl/GL11.glEnable(I)V	1	skipped(GL_TEXTURE_2D enable: no simulated state)
 Minecraft.runGameLoop	org/lwjgl/opengl/GL11.glFlush()V	1	skipped(GL flush: no simulated state)
 Minecraft.runGameLoop	put GameSettings.thirdPersonView	1	replayed
-Minecraft.runGameLoop	put Minecraft.debug	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)
-Minecraft.runGameLoop	put Minecraft.debugUpdateTime	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)
+Minecraft.runGameLoop	put Minecraft.debug	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)
+Minecraft.runGameLoop	put Minecraft.debugUpdateTime	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)
 Minecraft.runGameLoop	put Minecraft.displayHeight	2	skipped(no canvas: the window size never changes)
 Minecraft.runGameLoop	put Minecraft.displayWidth	2	skipped(no canvas: the window size never changes)
-Minecraft.runGameLoop	put Minecraft.fpsCounter	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)
+Minecraft.runGameLoop	put Minecraft.fpsCounter	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)
 Minecraft.runGameLoop	put Minecraft.isGamePaused	1	replayed
 Minecraft.runGameLoop	put Minecraft.prevFrameTime	1	skipped(read only by the F3 frame-time chart)
 Minecraft.runGameLoop	put Minecraft.running	1	skipped(no applet: mcApplet is null)
@@ -159,7 +159,7 @@ Minecraft.runGameLoop	put Minecraft.ticksRan	1	replayed
 Minecraft.runGameLoop	put Profiler.profilingEnabled	2	skipped(profiler sections: timing for the F3 profiler chart only, off unless F3 and the chart are both on)
 Minecraft.runGameLoop	put RenderBlocks.fancyGrass	1	replayed
 Minecraft.runGameLoop	put Timer.renderPartialTicks	1	reimplemented(tools/harness/clientstep/driver125/ClientstepMain.java: exactly one tick per frame at partial tick 0, the Timer result for 50 ms frames)
-Minecraft.runGameLoop	put WorldRenderer.chunksUpdated	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)
+Minecraft.runGameLoop	put WorldRenderer.chunksUpdated	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)
 Minecraft.runTick	ChunkProviderLoadOrGenerate.setCurrentChunkOver(II)V	1	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	EffectRenderer.updateEffects()V	1	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	EntityPlayerSP.dropOneItem()LEntityItem;	1	replayed(via Minecraft.runTick()V)

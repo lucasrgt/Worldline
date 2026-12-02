@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 /**
  * Server lockstep oracle: runs a lockstep script through the mapped twin (recompiled RetroMCP
  * server) and the official twin (untouched server JAR), each twice, and requires four
- * byte-identical per-tick traces. See docs/SERVER_LOCKSTEP.md.
+ * byte-identical per-tick traces. See docs/reference/server-simulation.md.
  *
  * <pre>
  * java tools/harness/Gate.java --server-lockstep verify          # every frozen evidence script

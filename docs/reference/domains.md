@@ -1,23 +1,40 @@
 ---
 title: Evidence domains
-description: The six things Worldline proves about Minecraft Beta 1.7.3, and the variant axis that applies to each.
+description: The seven things Worldline records about Minecraft Beta 1.7.3 and 1.2.5, how a record is checked, and the variant axis that applies to each.
 status: stable
 since: 2.0
 ---
 
 # Evidence domains
 
-Worldline proves the behavior of the official Minecraft Beta 1.7.3 JARs in six domains. Each
-domain has its own evidence, one PIN per game version and variant, and the same acceptance rule.
+Worldline records the behavior of the official Minecraft Beta 1.7.3 and 1.2.5 JARs in seven
+domains. A frozen record is called evidence. Each domain has its own evidence, one PIN per game,
+variant and domain, and the same acceptance rule.
 
-| Domain | What it proves | Evidence today |
-| --- | --- | --- |
-| `server-simulation` | The dedicated server's world simulation, tick by tick | Lockstep cases `world-only` and `generated-inputs` |
-| `client-simulation` | The client's tick, physics and movement | The controlled client tick and its movement trace; 18 client lockstep cases |
-| `protocol` | The Protocol 14 dedicated-server behavior seen by a client | `suite.tsv`: 577 frozen server scenarios |
-| `worldgen` | Chunk generation, population and lighting | Per-chunk digests for six seeds, Overworld and Nether |
-| `saves` | Region files, level and player data, NBT schemas | Four save cases with digests and schemas |
-| `rendering` | What the client draws | None yet |
+| Domain | What it records | Beta 1.7.3 | 1.2.5 |
+| --- | --- | --- | --- |
+| `server-simulation` | The dedicated server's world simulation, tick by tick | 27 lockstep cases | 7 lockstep cases |
+| `client-simulation` | The client's tick, physics, movement and events | 35 client lockstep scripts, the controlled client tick and 12 real-window cases | 6 client lockstep cases |
+| `protocol` | Dedicated-server behavior seen by a Protocol 14 client, as one receipt per scenario: its frozen signal and signature in `suite.tsv` | 577 server scenarios | none |
+| `wire` | Full packet transcripts of client and server sessions, both directions | single-client and two-client sessions (Protocol 14) | single-client and two-client sessions (Protocol 29) |
+| `worldgen` | Chunk generation, population and lighting | 61 terrain traces | the 1.2.5 terrain suites |
+| `saves` | Region files, level and player data, NBT schemas | save cases with digests and schemas | save cases with digests and schemas |
+| `rendering` | What the client draws | recorded, not pinned | none |
+
+`protocol` and `wire` both cover the network: `protocol` keeps the result of each scenario, and
+`wire` keeps every packet of a session. Each count above is the `inputs` line of the entry's PIN
+under `evidence/<game>/vanilla/<domain>/`; [status](../STATUS.md) says what each covers.
+
+## How a record is made
+
+A recorder runs the same script in two builds of the game, the **twins**: the untouched official
+JAR and a RetroMCP recompile with readable names ([twins](../concepts/twins.md)). Each twin runs
+twice, and the output is frozen only when every run matches. `protocol` and `wire` run the
+official JAR only (`twins=official` in their PINs).
+
+The frozen files are hashed into the entry's **PIN**, which also binds the SHA-256 of the
+official JARs the record came from. The default gate recomputes every PIN hash on every run, so a
+changed or moved file fails it ([evidence](evidence.md)).
 
 ## Acceptance
 

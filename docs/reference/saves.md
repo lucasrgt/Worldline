@@ -1,0 +1,843 @@
+---
+title: Saves
+description: The save-format recorder: how the official servers write region, level and player files, the saves-digest and saves-schema formats, and the save cases.
+status: stable
+since: 2.0
+---
+
+# Saves
+
+This page was `docs/SAVES_ORACLE.md`; PIN comments still cite that path.
+
+The save-format oracle drives the official Minecraft Beta 1.7.3 dedicated server world and
+persistence classes headlessly through the server's **real** save paths (`ConsoleCommandHandler`
+`save-all`, `MinecraftServer.stopServer()`, and `MinecraftServer.doTick()` -> `World.tick()`
+in-tick autosave) with seeded randomness, no wall clock influence on simulation, and no network
+sockets or worker threads, then hashes and extracts value-free NBT schemas from every file in
+the resulting world directory. Lazuli implements Beta 1.7.3 persistence against the frozen
+`saves-digest 1`, `saves-index 1`, `saves-roundtrip-diff 1`, and `saves-schema 1` evidence
+produced here.
+
+```text
+java tools/harness/saves/SavesOracle.java verify                      # run all 20 cases x 4 processes
+java tools/harness/saves/SavesOracle.java freeze                      # regenerate frozen evidence
+java tools/harness/saves/SavesOracle.java coverage                    # JaCoCo 0.8.12 over 32 b1.7.3 classes
+java tools/harness/saves/SavesOracle.java fresh-world                 # save-path=save-all
+java tools/harness/saves/SavesOracle.java fresh-world-stop            # save-path=stop
+java tools/harness/saves/SavesOracle.java scripted-world              # save-path=save-all
+java tools/harness/saves/SavesOracle.java scripted-world-stop         # save-path=stop
+java tools/harness/saves/SavesOracle.java roundtrip-reload            # scripted-world -> reload (save-all)
+java tools/harness/saves/SavesOracle.java roundtrip-reload-stop       # scripted-world-stop -> reload (stop)
+java tools/harness/saves/SavesOracle.java autosave-unload-reload      # save-path=autosave
+java tools/harness/saves/SavesOracle.java level-dat-old-missing       # autosave -> missing level.dat fallback
+java tools/harness/saves/SavesOracle.java level-dat-old-corrupt       # scripted-stop -> corrupt level.dat fallback
+java tools/harness/saves/SavesOracle.java corrupt-region-recovery     # corrupt/truncated .mcr + gzip/sector reuse
+java tools/harness/saves/SavesOracle.java chunk-unload-save-reload    # save-path=unload (OW + DIM-1)
+java tools/harness/saves/SavesOracle.java nether-regions              # DIM-1 regions + TE/entities/player (stop)
+java tools/harness/saves/SavesOracle.java nether-regions-reload       # nether-regions -> cold reload (stop)
+java tools/harness/saves/SavesOracle.java multi-player-sessions       # 4 players login/logout/sleep/corrupt .dat
+java tools/harness/saves/SavesOracle.java session-lock-contention     # save-path=lock-guard (MinecraftException)
+java tools/harness/saves/SavesOracle.java alpha-to-mcregion-convert   # save-path=convert (Alpha -> McRegion)
+java tools/harness/saves/SavesOracle.java maps-worldsaveddata         # data/idcounts.dat + data/map_*.dat
+java tools/harness/saves/SavesOracle.java maps-worldsaveddata-reload  # maps reload + scale clamp + 16x16 resize
+java tools/harness/saves/SavesOracle.java tile-entities-edge-values   # all 8 b1.7.3 TileEntities at edge values
+java tools/harness/saves/SavesOracle.java tile-entities-edge-reload   # cold reload & guard audit of all 8 TEs
+```
+
+Every command runs each case in **4 separate JVM processes**: two mapped processes
+(`MappedSavesMain`, compiled against the RetroMCP-recompiled server in
+`local/workspaces/b1.7.3/minecraft_server/bin`) and two official processes (`OfficialSavesMain`,
+compiled against the untouched official server JAR pinned by
+`artifacts/minecraft-b1.7.3-server.properties`, whose SHA-256 is checked before every run).
+Processes launch in sequential pairs of 2 by default (configurable via `WORLDLINE_SAVES_JOBS=1..2`,
+capped at `-Xmx1g` each, with `DISPLAY` and `WAYLAND_DISPLAY` unset). All 4 processes must produce
+byte-identical `saves-digest 1` outputs, byte-identical schema listings, and byte-identical
+`roundtrip-diff*.txt` reports; any divergence fails hard.
+
+`SavesOracle.java` is a standalone JEP 330 single-file entry point compatible with JDK 21.0.13
+with zero extra JVM flags. It compiles the launcher, mapped twin, official twin, and pure-JDK
+inspector into `.worldline/saves/classes/` (`-Xlint:all -Werror`), extracts non-class resources
+from the official JAR for the mapped twin, and delegates to `SavesRunner`.
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `tools/harness/saves/SavesOracle.java` | Standalone JDK 21 JEP 330 entry point and builder |
+| `tools/harness/saves/launcher/` | `SavesLauncher` and ASM `SavesRewriter` (`new Random()` seeding) |
+| `tools/harness/saves/common/` | Name-independent `SavesGame`, `SavesRandom`, `SavesSeeds`, `SavesCases`, `SavesB173*Cases`, `SavesFixtures`, `SavesDriver`, `SavesRegionScan`, `SavesMcRegionSeed`, `SavesAlphaSeed`, `SavesCorruptRegionSeed` |
+| `tools/harness/saves/mapped/` | RetroMCP-mapped `MappedSavesGame`, `MappedSavesWorldOps`, `MappedSavesGapOps`, `MappedSavesInspectOps`, `MappedSavesNet`, `MappedSavesMain` |
+| `tools/harness/saves/official/` | Untouched-JAR `OfficialSavesGame`, `OfficialSavesWorldOps`, `OfficialSavesGapOps`, `OfficialSavesInspectOps`, `OfficialSavesNet`, `OfficialSavesMain` |
+| `tools/harness/saves/inspector/` | Standalone `NbtModel`, `NbtCodec`, `RegionInspector`, `SchemaCollector`, `WorldDigest`, `RoundTripDiff`, `RoundTripDiffSummary`, `SavesEvidence`, `SavesCoverage`, `SavesGameVersion`, `SavesRunner` |
+| `tools/harness/saves/evidence/` | Committed frozen `.digest` files, `roundtrip-diff*.txt`, `index.txt`, and `schemas/*.schema` |
+
+No official JARs, class files, decompiled sources, or game-produced save binaries (`level.dat`,
+`*.mcr`, `players/*.dat`, `session.lock`) are ever committed; all scratch runs live under the
+gitignored `.worldline/saves/` directory.
+
+## Beta 1.7.3 real server save paths
+
+Inspection of every caller of `World.saveWorld`, `ServerConfigurationManager.savePlayerStates`,
+`IPlayerFileData.writePlayerData`, and `RegionFileCache.func_22122_a` in both the untouched
+official JAR and RetroMCP-mapped bytecode confirms that Beta 1.7.3 has **exactly three**
+world-saving code paths. Every oracle case invokes one of them directly through the real server
+classes (never via a manual harness `saveWorld` loop) and records `save-path=<path>` in both its
+`.digest` header and `evidence/index.txt`:
+
+1. **`save-path=save-all`** (`ConsoleCommandHandler.handleCommand` / `mc.a(af)`):
+   Invoked by queuing `"save-all"` via `MinecraftServer.addCommand("save-all", server)` and
+   draining `MinecraftServer.commandLineParser()`. Logs `CONSOLE: Forcing save..`, calls
+   `configManager.savePlayerStates()`, then loops `i = 0 .. worldMngr.length - 1` calling
+   `worldMngr[i].saveWorld(true, null)` (Overworld `WorldServer`, then Nether `WorldServerMulti`),
+   and logs `CONSOLE: Save complete.`. Does **not** call `WorldServer.func_30006_w()`
+   (`RegionFileCache` stays open while the server runs).
+2. **`save-path=stop`** (`MinecraftServer.stopServer` / `g()`):
+   Invoked by queuing `"stop"` via `addCommand` + `commandLineParser()` (running
+   `ConsoleCommandHandler` -> `initiateShutdown()`) followed by private `MinecraftServer.stopServer()`
+   via reflection. Logs `Stopping server`, calls `configManager.savePlayerStates()`, then loops
+   `i = 0 .. worldMngr.length - 1`: for each non-null entry, calls `saveServerWorld()` (`f()`),
+   which *itself* loops `j = 0 .. worldMngr.length - 1` calling `worldMngr[j].saveWorld(true, null)`
+   **and** `worldMngr[j].func_30006_w()` (`SaveOldDir.func_22093_e()` -> `RegionFileCache.func_22122_a()`).
+   On a 2-world server the exact vanilla execution sequence is:
+   `savePlayerStates()` -> Pass 1: `OW.saveWorld`, `OW.closeCache`, `N.saveWorld`, `N.closeCache`
+   -> Pass 2: `OW.saveWorld`, `OW.closeCache`, `N.saveWorld`, `N.closeCache`.
+3. **`save-path=autosave`** (`MinecraftServer.doTick` / `h()` -> `World.tick` / `dj.h()`):
+   In Beta 1.7.3, `MinecraftServer.doTick()` does **not** have a `tickCount % 900 == 0` autosave
+   (the only caller of `saveServerWorld()` in Beta 1.7.3 is `stopServer()`; `tickCount % 900` was
+   introduced in a later Minecraft version). Instead, in-tick autosave lives in `World.tick()`
+   (`World.autosavePeriod = 40`): every tick calls `ChunkProviderServer.func_361_a()` (unloading
+   and saving up to 100 queued chunks), and whenever `(worldTime + 1) % 40 == 0` calls
+   `this.saveWorld(false, null)` (writing `level.dat` before `worldTime` increments, rotating any
+   previous `level.dat` to `level.dat_old`, and saving at most **24** modified chunks per cycle).
+   In-tick autosave does not write `players/*.dat`; player files are only written by
+   `savePlayerStates()` (`save-all` / `stop`) or `ServerConfigurationManager.playerLoggedOut()`.
+
+A real server reads console commands only in `commandLineParser` at the end of `doTick`, and
+neither version has a shutdown hook, so a real `save-all` or `stop` always follows at least one tick
+(world tick, entity updates, pending block ticks, the network and tracker tail). The oracle does the
+same: `save-all` and `stop` are queued with `addCommand` and run by the `doTick` that follows, and
+`stop` then calls `stopServer` as `run()` does once the loop ends. So every `save-all` and `stop`
+case saves the state one tick after its fixture was built, and a round-trip reload ticks once more
+before its own save.
+
+### Large round-trip diffs
+
+A `roundtrip-diff*.txt` of more than 1,000 lines is not committed whole. `freeze` writes the whole
+diff to the gitignored `local/evidence/<game>/vanilla/saves/` and commits a summary in its place
+(`RoundTripDiffSummary`):
+
+```text
+saves-roundtrip-diff-summary 1
+full sha256=<SHA-256 of the whole diff> lines=<line count> local=<path of the whole diff>
+<every top-level line of the diff: before, after, file-identical, file-diff, summary>
+  count <kind> <tag path with list indices folded to []> [<tag type>] <lines>
+```
+
+The `count` lines follow the `file-diff` line they belong to, one per kind (`chunk-diff`,
+`tag-value-diff`, `tag-added`, ...) and tag path. `index.txt` keeps the SHA-256 of the whole diff.
+`verify` renders the run's diff into a summary and requires it to equal the committed one, which
+carries the hash. When the whole diff is present under `local/`, it must also have the committed
+hash and equal the run line for line, so a change is reported at its first differing line.
+
+## Deterministic configuration and cases
+
+All cases share fixed seeds (`WORLD_SEED=17320110707`, `RAND_SEED=17320110701`,
+`DIST_SEED=17320110702`, `MATH_SEED=17320110703`, `ENTITY_SEED=17320110704`,
+`CONTAINER_SEED=17320110705`), `server.properties` with `view-distance=3` (the minimum vanilla
+`PlayerManager` radius, giving a 7x7 player chunk window), the spawn settings `startServer` and
+`initWorld` read from it (`spawn-monsters` and `spawn-animals` are unset, so both are true:
+`difficultySetting=1` (1.2.5: the `difficulty` default, 1), `spawnPeacefulMobs=true`,
+`setAllowedSpawnTypes(true, true)`; natural spawning runs in the ticks a case runs), and the standard 2-slot `server.worldMngr` array
+(`worldMngr[0]` = `WorldServer` dim `0`, `worldMngr[1]` = `WorldServerMulti` dim `-1` sharing one
+`SaveOldDir`), matching `MinecraftServer.initWorld()` even when `allow-nether=false`.
+
+| Case | `save-path` | `allow-nether` | Purpose |
+| --- | --- | --- | --- |
+| `fresh-world` | `save-all` | `false` | Fresh spawn preload saved via `ConsoleCommandHandler` `save-all` |
+| `fresh-world-stop` | `stop` | `false` | Same fresh world shut down via `MinecraftServer.stopServer()` |
+| `scripted-world` | `save-all` | `true` | Full Overworld + Nether fixture saved via `save-all` |
+| `scripted-world-stop` | `stop` | `true` | Same full fixture shut down via `MinecraftServer.stopServer()` |
+| `roundtrip-reload` | `save-all` | `true` | Cold-JVM reload of `scripted-world`, re-saved via `save-all` |
+| `roundtrip-reload-stop` | `stop` | `true` | Cold-JVM reload of `scripted-world-stop`, re-saved via `stop` |
+| `autosave-unload-reload` | `autosave` | `false` | 200 real `doTick()` ticks: tick-40..200 autosaves, unload/reload, `playerLoggedOut` |
+| `level-dat-old-missing` | `save-all` | `false` | Deletes `level.dat` from `autosave-unload-reload`; verifies `level.dat_old` (`Time=159`) fallback |
+| `level-dat-old-corrupt` | `save-all` | `true` | Truncates `level.dat` on `scripted-world-stop`; verifies `level.dat_old` (`Time=18001`, spawn `60,66`) fallback |
+| `corrupt-region-recovery` | `save-all` | `false` | Corrupt sector/length/comp/zlib/gzip, missing `Level`/`Blocks`, valid GZIP chunk, sector shrink/grow, `<4096B` `.mcr` reinit |
+| `chunk-unload-save-reload` | `unload` | `true` | Explicit `func_374_c` + `func_361_a` unload saving dirty OW + `DIM-1` chunks, spawn unload guard, reload without `save-all` |
+| `nether-regions` | `stop` | `true` | Real `DIM-1/region/*.mcr` across 4 quadrants with Nether TileEntities, `PigZombie`, `Ghast`, Minecart, `dim=-1` player |
+| `nether-regions-reload` | `stop` | `true` | Cold-JVM reload of `nether-regions`, verifying Sign truncation, spawner (`Delay=119`), and `dim=-1` player state |
+| `multi-player-sessions` | `save-all` | `true` | 4 players (`alice`, `bob`, `carol`, `dave`) across logout/login, bed wake-up, `dim=-1`, missing & corrupt `.dat` recovery |
+| `session-lock-contention` | `lock-guard` | `false` | Overwritten & truncated `session.lock`: `save-all` (`doTick` log+abort), chunk unload, `stopServer`, and truncated lock guards |
+| `alpha-to-mcregion-convert` | `convert` | `true` | Real `SaveConverterMcRegion.isOldSaveType` + `converMapToMCRegion` over Alpha base-36 OW + `DIM-1` chunk directories |
+| `maps-worldsaveddata` | `save-all` | `true` | `MapStorage`/`MapData`/`ItemMap` creating `data/idcounts.dat`, `map_0.dat`, `map_1.dat` across OW + Nether holders |
+| `maps-worldsaveddata-reload` | `save-all` | `true` | Cold reload of maps & `idcounts.dat` (`map_2`), cache hit, missing `map_99`, scale clamp (`9->4`, `-2->0`), `16x16` resize |
+| `tile-entities-edge-values` | `stop` | `false` | All 8 vanilla b1.7.3 TileEntities at boundary values (empty/exact/over-15 signs, full/double chests, max/min/idle furnaces, full/empty dispensers, clamped note blocks, jukeboxes, spawners, moving `Piston`) |
+| `tile-entities-edge-reload` | `stop` | `false` | Cold-JVM reload of `tile-entities-edge-values`, recording verified post-reload state of all 24 TileEntity fixtures in `guard` lines |
+
+### Cases 1 & 1-stop: `fresh-world` (`save-all`) and `fresh-world-stop` (`stop`)
+
+Initializes a fresh server with `allow-nether=false`, preloads a 5x5 Overworld chunk area
+(`-32..32` step 16) around the generated spawn point (`60, 64, 66`) with lighting drained, and
+saves via `save-all` (`fresh-world`) or `stopServer()` (`fresh-world-stop`). Both produce 5 files
+and 28 Overworld chunks: `session.lock`, `region/r.0.0.mcr` (25 preloaded + 3 touched by Overworld
+`generateSpawnPoint`), an empty 8192-byte header-only `DIM-1/region/r.0.0.mcr` (created when
+`WorldServerMulti`'s `generateSpawnPoint` checks Nether chunks via `McRegionChunkLoader.loadChunk`
+without marking them modified), `level.dat` (Nether `WorldInfo`, `SizeOnDisk=0`), and
+`level.dat_old` (Overworld `WorldInfo`: `SizeOnDisk=0` under `save-all`, `SizeOnDisk=122880`
+under `stopServer()` Pass 2).
+
+### Cases 2 & 2-stop: `scripted-world` (`save-all`) and `scripted-world-stop` (`stop`)
+
+Initializes Overworld and Nether (`allow-nether=true`), preloads Overworld chunks
+`[-2..1] x [-2..1]` and Nether chunks `[-1..0] x [-1..0]` (covering all 4 region quadrants
+`r.-1.-1.mcr`, `r.-1.0.mcr`, `r.0.-1.mcr`, `r.0.0.mcr` in both dimensions), sets the time to
+`18000` the way the console `time set 18000` does (every world, through `World.func_32005_b` /
+1.2.5 `advanceTime`, which shifts the pending block ticks with it), builds flat platforms, places scripted blocks, TileEntities, Entities, and logged-in
+player `"tester"`, drains lighting in both dimensions, and saves via `save-all` (`scripted-world`)
+or `stopServer()` (`scripted-world-stop`).
+
+Explicit edge cases covered in `scripted-world` and `scripted-world-stop`:
+
+- **Negative coordinates**: blocks at `(-1, 70, -1)`, `(-16, 70, -16)` (red wool), `(-17, 70, -17)`
+  (blue wool), `(-17, 70, -16)` (gold block); empty Chest at `(-2, 81, -2)`; dropped Item at
+  `(-1.5, 81.5, -1.5)`; player `"tester"` at `(-3.25, 81.0, 4.75)` with bed spawn `(-4, 81, 4)`;
+  Nether blocks/items at `(-1, 64, -1)` and `(-2.5, 65.5, -2.5)`; negative region files
+  `r.-1.-1.mcr`, `r.-1.0.mcr`, `r.0.-1.mcr` in both Overworld and `DIM-1`.
+- **Chunk borders**: `(15, 70, 0)` and `(16, 70, 0)` across `x=15|16`; `(0, 70, -1)` and
+  `(0, 70, 0)` across `z=-1|0`; `(-1, 70, 0)` across `x=-1|0`; Nether `(0, 64, 0)` / `(-1, 64, -1)`.
+- **Height extremes (`Y=0` and `Y=127`)**: Overworld `(2, 0, 2)` obsidian, `(2, 127, 2)` glowstone,
+  `(-1, 0, -1)` diamond block, `(-1, 127, -1)` lapis block; Nether `(1, 0, 1)` obsidian,
+  `(1, 127, 1)` glowstone.
+- **TileEntities**:
+  - `Chest` at `(2, 81, 2)`: sparse inventory with empty slots, stack size at 64 (`Cobblestone x64`
+    in slot 0, `Lapis Dye (351, dmg=4) x64` in slot 13), item damage values (`Iron Pickaxe dmg=42`
+    in slot 2, `Red Wool (35, dmg=14) x16` in slot 5, `Diamond Sword dmg=100` in boundary slot 26);
+    plus empty `Chest` at `(-2, 81, -2)` (exercising empty `Items` list wire type `TAG_Byte`) and
+    Nether `Chest` at `(2, 65, 2)` (`Glowstone Dust x64`, damaged `Flint & Steel dmg=11`).
+  - `Furnace`: active lit furnace (`id=62`) at `(4, 81, 2)` with input (`Iron Ore x12`), fuel
+    (`Coal x8`), output (`Iron Ingot x3`), `BurnTime=1200`, `CookTime=135`; plus idle furnace
+    (`id=61`) at `(4, 81, 4)` with empty fuel/output slots.
+  - `Sign`: standing sign at `(6, 81, 2)` with empty lines and an exact 15-character max-length
+    line (`["", "123456789012345", "", "Worldline M5"]`); second standing sign at `(7, 81, 2)` with
+    a 20-character line (`["ABCDEFGHIJKLMNOPQRST", "", "Over-15 test", ""]`) to test Beta 1.7.3's
+    on-load truncation in Cases 3 / 3-stop.
+  - `MobSpawner` at `(8, 81, 2)`: `EntityId="Skeleton"`, `Delay=140`.
+  - Additional persistent Beta 1.7.3 TileEntities: `Trap` (Dispenser at `(10, 81, 2)` with sparse
+    slots 0 and 8), `Music` (Note Block at `(10, 81, 4)` with `note=12`), `RecordPlayer` (Jukebox
+    at `(10, 81, 6)` with `Record=2256`).
+- **Entities**:
+  - `Item`: damaged Diamond Pickaxe (`dmg=15, age=25, pickup=10`) at `(2.5, 81.5, 6.5)`,
+    Cobblestone x64 (`age=12, pickup=5`) at `(-1.5, 81.5, -1.5)`, and Nether Netherrack x32 at
+    `(-2.5, 65.5, -2.5)`.
+  - `Arrow`: `(4.5, 81.5, 6.5)` with motion `(0.4, 0.1, -0.2)`, `player=true`, `shake=2`.
+  - `Minecart`: all three Beta 1.7.3 variants — rideable (`Type=0`), chest (`Type=1` with sparse
+    `Items` including stack of 64 and damaged Iron Sword), and furnace (`Type=2` with `Fuel=900`,
+    `PushX=0.25`, `PushZ=-0.15`).
+  - Mobs: saddled `Pig` (`Health=8`), `Skeleton` (`Health=16`), `Zombie` (`Health=18`), and Nether
+    `PigZombie` (`Health=20`).
+- **Player (`players/tester.dat`)**: saved via `ServerConfigurationManager.savePlayerStates()` ->
+  `PlayerNBTManager.writePlayerData`: sparse main inventory (slots 0, 2, 8, 35 with empty gaps,
+  damaged Iron Pickaxe `dmg=73`, Blue Wool `dmg=11`, stacks of 64), sparse armor slots (boots slot
+  100 `dmg=12`, empty leggings slot 101, diamond chestplate slot 102 `dmg=55`, leather helmet slot
+  103 `dmg=5`), health `17`, fallDistance `1.5`, position, motion, rotation, and bed spawn
+  (`SpawnX=-4, SpawnY=81, SpawnZ=4`).
+
+### Cases 3 & 3-stop: `roundtrip-reload` (`save-all`) and `roundtrip-reload-stop` (`stop`)
+
+Copies each twin run's own Case 2 (`scripted-world` or `scripted-world-stop`) `world/` directory
+into a fresh run directory and launches a **brand-new JVM process** with fresh server instances
+(`WorldServer` + `WorldServerMulti`), scans every present chunk from `region/*.mcr` and
+`DIM-1/region/*.mcr` in sorted `(cx, cz)` order, loads each chunk via
+`ChunkProviderServer.loadChunk`, marks it modified via `Chunk.setChunkModified()` (required
+because `Chunk.needsSaving(true)` otherwise skips unmodified loaded chunks), reloads and logs in
+`"tester"` via `readPlayerDataFromFile` + `playerLoggedIn`, and re-saves using the matching real
+save path (`save-all` for `roundtrip-reload`, `stopServer()` for `roundtrip-reload-stop`).
+`RoundTripDiff` generates `roundtrip-diff.txt` and `roundtrip-diff-stop.txt`.
+
+### Case 4: `autosave-unload-reload` (`autosave`)
+
+Initializes a fresh server with `allow-nether=false` (so `MinecraftServer.doTick()` ticks only
+Overworld and leaves `DIM-1/region/r.0.0.mcr` untouched as an 8192-byte empty header), preloads
+spawn chunks (`-32..32`), places an active smelting Furnace and logged-in player `"anchor"`
+(without armor or bed spawn, exercising optional player fields) near spawn, and preloads a
+distant 2x2 chunk patch at `(farCx..farCx+1, farCz..farCz+1)` where `farCx = (spawnX >> 4) + 12`
+(`(15..16, 16..17)`, 192 blocks from spawn, outside `ChunkProviderServer.func_374_c`'s 128-block
+spawn unload guard) populated with a Chest, Sign, Pig, and dropped Item. Executes **zero** direct
+`saveWorld`, `save-all`, or `stopServer` calls:
+
+1. Runs **45** real `MinecraftServer.doTick()` ticks, triggering tick-40 `World.tick()` autosave
+   (`saveWorld(false, null)` -> writes `level.dat` with `Time=39, SizeOnDisk=0` and the first 24
+   modified chunks into `region/r.0.0.mcr` sectors `2..25`). Asserts `level.dat` exists and
+   `level.dat_old` does not yet exist.
+2. Queues all 4 distant chunks for unload via `func_374_c`, runs tick **46** via `doTick()`
+   (running `ChunkProviderServer.func_361_a()` -> `onChunkUnload()` -> `saveChunk()` into sectors
+   `26..29` with `LastUpdate=45`), and asserts `!chunkExists(farCx, farCz)`.
+3. Reloads `(farCx, farCz)` = `(15, 16)` from disk via `loadChunk`, asserts `chunkExists`, places
+   a Gold Block (`id=41`) inside the reloaded chunk, and runs **154** more `doTick()` ticks (200
+   ticks total, hitting ticks 80, 120, 160, and 200 in-tick autosaves). By tick 200, all 55 chunks
+   have been persisted solely by in-tick autosave/unload (tick-200 saves 22 dirty chunks < the
+   24-chunk cap, including rewriting `(15, 16)` in place at sector `29` with the Gold Block and
+   persisting the Furnace after completing its first smelted Iron Ingot), `level.dat` records
+   `Time=199, SizeOnDisk=233472`, and `level.dat_old` holds tick-160's `Time=159, SizeOnDisk=217088`.
+4. Disconnects `"anchor"` via real `ServerConfigurationManager.playerLoggedOut()` (`fc.e(dl)`),
+   writing `players/anchor.dat` through the player-disconnect path without touching `level.dat` or
+   any region file.
+
+### Cases 5–17: Beta 1.7.3 persistence gap cases
+
+1. **`level.dat_old` fallback (`level-dat-old-missing`, `level-dat-old-corrupt`):**
+   Exercises both `SaveFormatOld.getWorldInfo()` and `PlayerNBTManager.loadWorldInfo()` when
+   `level.dat` is missing (falling back to `autosave-unload-reload`'s `level.dat_old`, `Time=159`),
+   when `level.dat` is truncated GZIP (falling back to `scripted-world-stop`'s Overworld
+   `level.dat_old`, `Time=18001`, spawn `(60, 64, 66)`), plus empty and double-corrupt directory
+   probes returning `null`.
+2. **Corrupt/truncated region recovery (`corrupt-region-recovery`):**
+   Constructs a deterministic `.mcr` covering every `RegionFile.getChunkDataInputStream()` /
+   `McRegionChunkLoader.loadChunk()` / `RegionFile.write()` branch: out-of-range sector header
+   `(99 << 8) | 0`, negative/oversized length, unknown compression byte `9`, corrupt zlib payload,
+   corrupt GZIP payload, valid type-1 GZIP chunk (preserving marker Gold Block), missing `Level`
+   compound, missing `Blocks` array, omitted optional lists (preserving marker Diamond Block),
+   non-compound root tag, sector shrink (`2 -> 1` reuse) + multi-sector grow (`1 -> 2`), and a
+   truncated `<4096B` region file (`r.1.0.mcr`) cleanly reinitialized to an `8192B` header.
+3. **Explicit chunk-unload persistence (`chunk-unload-save-reload`, `save-path=unload`):**
+   Queues spawn and distant chunks in Overworld (`(16,16)`, `(17,16)`, `(-16,-16)`) and Nether
+   (`(16,16)`) via `ChunkProviderServer.func_374_c()` and ticks once at `worldTime=0 -> 1` (no
+   tick-40 autosave, no `save-all`/`stop`): verifies the 128-block spawn unload guard keeps spawn
+   loaded while dirty far chunks unload via `func_361_a()` -> `saveChunk()`, reload with blocks,
+   `Chest`, `Sign`, and `Pig` intact, and re-unload after modification.
+4. **Nether region round-trips (`nether-regions`, `nether-regions-reload`):**
+   Populates 6 `DIM-1` chunks across all 4 region quadrants (`r.-1.-1.mcr`..`r.0.0.mcr`) with
+   Nether blocks, `Chest` (populated + empty), active `Furnace`, over-15 `Sign`, `MobSpawner`
+   (`PigZombie`, `Delay=120 -> 119` on save tick), `Trap`, `Music`, `RecordPlayer`, `PigZombie`,
+   `Ghast`, dropped `Item`, chest `Minecart`, and `dim=-1` player `"netherwalker"` (`health=16`,
+   `fire=40` unchanged across tick 1 due to `EntityPlayerMP.ticksOfInvuln=60` and packet-driven
+   `onUpdateEntity()`), then cold-reloads and re-saves.
+5. **Multi-player sessions (`multi-player-sessions`):**
+   Drives 4 players (`alice`, `bob`, `carol`, `dave`) across `playerLoggedIn`, `playerLoggedOut`,
+   and `readPlayerDataFromFile`: full armor + bed spawn + fire/air/health mutation (`alice`),
+   `Sleeping=1` waking cleanly to `sleeping=false sleepTimer=0` at a real bed block on reload
+   (`bob`), Nether `dim=-1` without bed spawn (`carol`), and missing + corrupt truncated
+   `players/dave.dat` recovery followed by a `Sleeping=1` save (`dave`).
+6. **`session.lock` contention (`session-lock-contention`, `save-path=lock-guard`):**
+   Overwrites `session.lock` with a competing future timestamp (`oldTs + 60000`) and verifies all
+   four vanilla Beta 1.7.3 lock-guard paths:
+   - `"save-all"` inside `doTick()` -> `commandLineParser()` throws `MinecraftException`
+     (`"The save is being accessed from another location, aborting"`), which `MinecraftServer.doTick()`
+     catches and logs as `WARNING: Unexpected exception while parsing console command` while
+     aborting the save before dirty blocks reach disk (`DoTickLogged:MinecraftException:...`).
+   - Chunk unload inside `doTick()` -> `World.tick()` -> `McRegionChunkLoader.saveChunk()` throws
+     uncaught `MinecraftException`.
+   - `MinecraftServer.stopServer()` -> `saveServerWorld()` throws uncaught `MinecraftException`.
+   - A 4-byte truncated `session.lock` throws uncaught
+     `MinecraftException("Failed to check session lock, aborting")`.
+7. **Alpha / Beta-1.2 pre-McRegion conversion (`alpha-to-mcregion-convert`, `save-path=convert`):**
+   Constructs a deterministic Alpha chunk-directory world (`0/0/c.0.0.dat`, `1r/0/c.-1.0.dat`,
+   `0/1r/c.0.-1.dat`, `1r/1r/c.-1.-1.dat`, plus `DIM-1/0/0/c.0.0.dat` and `DIM-1/1r/1r/c.-1.-1.dat`,
+   `version=0`, at most 1 chunk per region so `ChunkFile.compareTo`'s region-only tie-break is
+   filesystem-independent), runs `SaveConverterMcRegion.isOldSaveType()` and
+   `converMapToMCRegion()`, confirms old folders are deleted and `level.dat` upgrades to `19132`,
+   then boots the server and verifies converted Overworld/Nether blocks and `Chest` contents.
+8. **Maps & `MapStorage` (`maps-worldsaveddata`, `maps-worldsaveddata-reload`):**
+   Allocates map IDs (`0`, `1` -> `2` after reload via uncompressed `data/idcounts.dat`), populates
+   `data/map_0.dat` and `data/map_1.dat` (exercising `ItemMap` holding in OW + Nether, `MapData`,
+   `MapInfo`, `MapCoord`, and `MapStorage.setData` replacement), then cold-reloads with cached
+   lookup, missing `map_99`, and edge fixtures (`map_3` scale `9 -> 4` + `16x16 -> 128x128`
+   centered resize; `map_4` scale `-2 -> 0`).
+9. **Boundary TileEntity NBT round-trips (`tile-entities-edge-values`, `tile-entities-edge-reload`):**
+   Round-trips all **8** vanilla Beta 1.7.3 TileEntity types at boundary values and records every
+   reloaded state in `guard` lines: `Sign` (4 empty lines, exact 1/14/15/15, wall sign 4 over-15
+   lines truncated to 15), `Chest` (empty, full 27-slot, full+sparse double chest), `Furnace`
+   (max burn `20000 -> 19999` with `cook=198 -> 199` and `Gold Ingot x63` output, min active burn
+   `2 -> 1` with `cook=0 -> 1`, idle empty), `Trap` (full 9-slot & empty), `Music` (`note=0/24` +
+   out-of-range `30 -> 24`, `-5 -> 0` clamping + transient `previousRedstoneState -> false`),
+   `RecordPlayer` (`2256`, `2257`, `0` omitting `Record`), `MobSpawner` (`Skeleton:0`,
+   `Creeper:799`, `Spider:-1`, `Zombie:32767`), and moving `Piston` (block 36, `1:0:3:true:0.5`).
+
+## Digest and index formats (`saves-digest 1`, `saves-index 1`)
+
+Every `.digest` file uses UTF-8 lines separated by `\n`, sorted by normalized `/` relative path:
+
+```text
+saves-digest 1
+case <case-name>
+save-path=<save-all|stop|autosave|unload|lock-guard|convert>
+dirs <dir-count>
+files <file-count>
+chunks <present-chunk-count>
+dir <rel-dir>
+...
+file <rel-path> category=<cat> size=<bytes> raw_mode=<mode> raw_sha256=<hex> nbt_sha256=<hex|->
+chunk <cx> <cz> sector=<off> count=<n> ts=<normalized|zero> comp=<1|2> comp_len=<bytes> comp_sha256=<hex> nbt_sha256=<hex>
+...
+guard <key>=<value>   # optional case-specific recovery/lock/reload verification lines
+end <total-line-count>
+```
+
+`tools/harness/saves/evidence/index.txt` (`saves-index 1`) indexes every case and round-trip diff
+with its `save-path=` tag and frozen SHA-256, and is verified alongside every `.digest` file.
+
+### File categories and raw-byte modes
+
+| Category | Paths | `raw_mode` | `nbt_sha256` |
+| --- | --- | --- | --- |
+| `session.lock` | `session.lock` | `normalized(session.lock)` (8B positive BE long verified, zeroed) | `-` |
+| `level.dat` | `level.dat`, `level.dat_old` | `normalized(Data.LastPlayed)` (verified GZIP + lossless wire parse; `Data.LastPlayed` zeroed in wire order and re-gzipped) | Canonical NBT SHA-256 with `Data.LastPlayed=0` |
+| `player.dat` | `players/*.dat` | `exact` (exact on-disk GZIP bytes!) | Canonical NBT SHA-256 (unmodified) |
+| `region` | `region/r.*.mcr`, `DIM-1/region/r.*.mcr` | `normalized(region-timestamps)` (4096B alignment + `ts > 0` iff present verified; Sector 1 bytes `4096..8191` zeroed) | `-` (per-chunk on following `chunk` lines) |
+| `data` | `data/*.dat` | `exact` (auto-detects GZIP vs uncompressed NBT such as `idcounts.dat`) | Canonical NBT SHA-256 |
+
+### Canonical NBT encoding
+
+1. Every parsed NBT stream is first verified lossless against raw wire bytes
+   (`Arrays.equals(decompressed, parsed.encode(false))`) with zero trailing bytes allowed.
+2. Canonical encoding serializes the root named tag (`[type:u8][name:writeUTF][payload]`) with:
+   - `TAG_Compound (10)`: entries sorted lexicographically by key (`String.compareTo`), terminated
+     by `TAG_End (0)`.
+   - `TAG_List (9)`: exact `elementType` byte preserved verbatim (including `1 = TAG_Byte` for
+     empty Beta 1.7.3 lists), 4-byte BE count, elements in exact list order.
+   - `TAG_Float (5)` / `TAG_Double (6)`: raw IEEE-754 bit patterns (`floatToRawIntBits` /
+     `doubleToRawLongBits`), preserving signed zeros and NaN payloads.
+   - `TAG_String (8)`: Java Modified UTF-8 (`DataOutput.writeUTF`), matching `NBTTagString`.
+   - `TAG_Byte (1)`, `TAG_Short (2)`, `TAG_Int (3)`, `TAG_Long (4)`, `TAG_Byte_Array (7)`: exact
+     big-endian Beta 1.7.3 wire encoding.
+
+## Schema listings (`saves-schema 1`)
+
+Readable, **value-free** NBT specifications committed under `tools/harness/saves/evidence/schemas/`:
+
+```text
+# saves-schema 1
+# target: <target>
+<key-path> <tag-type>[ (empty:<empty-list-elem-type>)][ (optional)]
+```
+
+- Only key paths and exact NBT tag types are recorded — never runtime values.
+- `(empty:TAG_Byte)` documents that empty instances of that list were observed with wire element
+  type `TAG_Byte (1)`.
+- `(optional)` marks paths present in some observed instances of that target and absent in others
+  (e.g. `Data.Player` in `level.dat`, `SpawnX/Y/Z` in `player.dat`, `Items`/`Fuel`/`PushX`/`PushZ`
+  in `entity-Minecart`, `Items[].*` in `tile-Chest` due to the empty chest).
+
+### Committed schema files (25 total)
+
+| File | Scope |
+| --- | --- |
+| `level.dat.schema` | `level.dat` and `level.dat_old` (`Data.*` including optional `Data.Player.*`) |
+| `player.dat.schema` | `players/*.dat` (`EntityPlayer` + `InventoryPlayer` slots 0..35 & 100..103 + optional bed spawn) |
+| `chunk.schema` | Chunk root (`Level.*`; delegates `Entities[]` and `TileEntities[]` to per-`id` schemas) |
+| `data-idcounts.schema` | `data/idcounts.dat` (uncompressed NBT: `map` `TAG_Short`) |
+| `data-map.schema` | `data/map_*.dat` (`data.{colors,dimension,height,scale,width,xCenter,zCenter}`) |
+| `tile-Chest.schema` | `TileEntityChest` (`id="Chest"`, empty and populated `Items`) |
+| `tile-Furnace.schema` | `TileEntityFurnace` (`id="Furnace"`, `BurnTime`, `CookTime`, optional/empty `Items`) |
+| `tile-Sign.schema` | `TileEntitySign` (`id="Sign"`, `Text1..Text4`) |
+| `tile-MobSpawner.schema` | `TileEntityMobSpawner` (`id="MobSpawner"`, `EntityId`, `Delay`) |
+| `tile-Trap.schema` | `TileEntityDispenser` (`id="Trap"`, optional/empty `Items`) |
+| `tile-Music.schema` | `TileEntityNote` (`id="Music"`, `note`) |
+| `tile-Piston.schema` | `TileEntityPiston` (`id="Piston"`, `blockId`, `blockData`, `facing`, `progress`, `extending`) |
+| `tile-RecordPlayer.schema` | `TileEntityRecordPlayer` (`id="RecordPlayer"`, optional `Record` written only when `> 0`) |
+| `entity-Item.schema` | `EntityItem` (`id="Item"`, `Age`, `Health`, nested `Item` stack) |
+| `entity-Arrow.schema` | `EntityArrow` (`id="Arrow"`, tile coords, `inTile`, `inData`, `inGround`, `shake`, `player`) |
+| `entity-Minecart.schema` | `EntityMinecart` (`id="Minecart"`, `Type` + optional chest `Items` & furnace `Fuel`/`PushX`/`PushZ`) |
+| `entity-Creeper.schema` | `EntityCreeper` (`id="Creeper"`, natural spawn in `autosave-unload-reload`) |
+| `entity-Ghast.schema` | `EntityGhast` (`id="Ghast"`, spawned in `nether-regions`) |
+| `entity-Pig.schema` | `EntityPig` (`id="Pig"`, `Saddle`) |
+| `entity-PigZombie.schema` | `EntityPigZombie` (`id="PigZombie"`, `Anger`) |
+| `entity-Sheep.schema` | `EntitySheep` (`id="Sheep"`, `Sheared`, `Color`, natural spawn) |
+| `entity-Skeleton.schema` | `EntitySkeleton` (`id="Skeleton"`) |
+| `entity-Spider.schema` | `EntitySpider` (`id="Spider"`, natural spawn) |
+| `entity-Squid.schema` | `EntitySquid` (`id="Squid"`, natural spawn) |
+| `entity-Zombie.schema` | `EntityZombie` (`id="Zombie"`) |
+
+### Key Beta 1.7.3 format quirks for Lazuli
+
+- **Empty `TAG_List` element type is `TAG_Byte (1)`**, not `TAG_End (0)` (`NBTTagList.writeTagContents`).
+- **Player armor slots** are stored in the same `Inventory` list as main inventory with `Slot`
+  bytes `100` (boots), `101` (leggings), `102` (chestplate), `103` (helmet); empty slots are omitted.
+- **No entity UUIDs**: Beta 1.7.3 entities do not serialize UUIDs or runtime `entityId`.
+- **Players are excluded from chunk `Entities`**: `EntityPlayer` has no `EntityList` mapping so
+  `Entity.addEntityID` returns `false`.
+- **Region coordinate mapping**: `rx = cx >> 5`, `rz = cz >> 5` (arithmetic right shift / floor div
+  by 32); local slot index `(cx & 31) + (cz & 31) * 32` (`-1 & 31 == 31`).
+- **Chunk compression**: `RegionFile.getChunkDataOutputStream` always writes compression type `2`
+  (zlib / RFC 1950 `DeflaterOutputStream`); `getChunkDataInputStream` also accepts type `1` (gzip).
+- **`data/` compression split**: `MapStorage` writes `data/idcounts.dat` as **uncompressed** NBT
+  and `data/map_*.dat` as **GZIP-compressed** NBT.
+
+## Determinism hazards and normalizations
+
+Every source of nondeterminism in the Beta 1.7.3 server was audited directly in the bytecode:
+
+| Hazard | Location | Treatment |
+| --- | --- | --- |
+| `World.distHashCounter = new Random().nextInt()` | `World` (`dj`) site 0 | Rewritten by `SavesRewriter` -> `DIST_SEED + worldIndex` (`0` Overworld, `1` Nether) |
+| `World.rand = new Random()` | `World` (`dj`) site 1 | Rewritten -> `RAND_SEED + worldIndex` |
+| `Entity.rand = new Random()` | `Entity` (`lq`) | Rewritten -> `ENTITY_SEED + entityId` |
+| `BlockChest` / `BlockFurnace` / `BlockDispenser` RNGs | `e`, `lz`, `pa` | Rewritten -> `CONTAINER_SEED + blockID` |
+| `Item.itemRand`, `TileEntityDispenser.dispenserRandom`, `Explosion.ExplosionRNG` | `ej`, `ak`, `kh` | Rewritten -> `CONTAINER_SEED - 1 / -2 / -3` |
+| Other no-arg `new Random()` (`MapGenBase`, noise, `Teleporter`, etc.) | Game classes | Rewritten -> `new Random(0)` |
+| `Math.random()` (`EntityItem`, `EntityLiving`, etc.) | `java.lang.Math` | JVM-wide holder reseeded to `MATH_SEED` before world creation |
+| Static counters (`Entity.nextEntityID`, `NextTickListEntry.nextTickEntryID`) | Static fields | Fresh isolated JVM process per twin run |
+| `PlayerNBTManager` session timestamp (`System.currentTimeMillis()`) | `session.lock` (8B BE long) | Verified `> 0` and 8 bytes, normalized to 8 zero bytes in `saves-digest 1` |
+| `WorldInfo.LastPlayed = System.currentTimeMillis()` | `level.dat`, `level.dat_old` | Verified `TAG_Long > 0`, normalized to `0L` for both `nbt_sha256` and re-gzipped `raw_sha256` |
+| `RegionFile` chunk timestamp `(int)(currentTimeMillis / 1000L)` | `.mcr` Sector 1 (`4096..8191`) | Verified `ts > 0` iff chunk present and `ts == 0` iff absent; Sector 1 zeroed for `raw_sha256`, reported as `ts=normalized` |
+| `World.lockTimestamp`, `RegionFile.lastModified` | In-memory only | Never written to disk |
+| GZIP / zlib stream headers | `GZIPOutputStream`, `DeflaterOutputStream` | Fixed deterministic headers on JDK 21 (MTIME=0, no wall clock); `players/*.dat` and every chunk `comp_sha256` are exact unnormalized hashes |
+| `HashMap` / `HashSet` iteration (`NBTTagCompound`, `Chunk.chunkTileEntityMap`) | Game + JDK | Value-based keys; pinned strictly to JDK 21 (oracle refuses any other feature release) |
+| Entity UUIDs | N/A | Absent in Beta 1.7.3 |
+
+## Round-trip stability findings (`save-all` and real `stop`)
+
+Each save now follows one tick, and the reload ticks once more before its own save, so the diffs
+also carry one tick of game dynamics: `Level.LastUpdate` and `Data.Time` one higher, moved and
+aged entities, furnace and spawner timers, and in 1.2.5 every pending block tick's `t` one lower
+(about 18,700 `Level.TileTicks[].t` lines, which is why the 1.2.5 diffs are committed as
+summaries). The findings below were recorded before that change and name only what the
+serializer adds.
+
+Comparing `scripted-world` vs `roundtrip-reload` (`roundtrip-diff.txt`, `save-path=save-all`) and
+`scripted-world-stop` vs `roundtrip-reload-stop` (`roundtrip-diff-stop.txt`, `save-path=stop`)
+shows that in **both** save paths **7 of 12 files are 100% identical** and confirms **two genuine
+vanilla Beta 1.7.3 round-trip non-idempotencies** — including definitive confirmation of the
+Nether `Time=0` overwrite under real `MinecraftServer.stopServer()`:
+
+### Stable across round-trip (7 files, 0 differences in both `save-all` and `stop`)
+
+- **`players/tester.dat`**: 100% byte-for-byte identical (raw GZIP bytes and canonical NBT).
+- **All 4 Nether region files (`DIM-1/region/r.-1.-1.mcr`, `r.-1.0.mcr`, `r.0.-1.mcr`,
+  `r.0.0.mcr`)**: 100% identical normalized raw bytes, sector layout, zlib payloads, and canonical
+  NBT — proving chunks whose NBT does not change round-trip bit-identically through `ChunkLoader`,
+  `DeflaterOutputStream`, and `RegionFile.write`.
+- **`level.dat`** and **`session.lock`**: 100% identical after timestamp normalization.
+- **All Overworld terrain, lighting, heightmaps, entities, and TileEntities except Sign 2**:
+  identical (`Blocks`, `Data`, `SkyLight`, `BlockLight`, `HeightMap`, `TerrainPopulated`, all
+  `Entities`, and `Chest`, `Furnace`, `Sign` 1, `MobSpawner`, `Trap`, `Music`, `RecordPlayer`).
+
+### Genuine vanilla Beta 1.7.3 round-trip differences (5 files)
+
+1. **`WorldServerMulti` `WorldInfo` desynchronization — CONFIRMED REAL under BOTH `save-all` and
+   `stopServer()` (`level.dat_old` + 51 Overworld chunks)**:
+   In Beta 1.7.3, `WorldServerMulti` (`eg`) copies only `MapStorage` (`field_28105_z`) from the
+   Overworld, NOT `WorldInfo` (unlike later `DerivedWorldInfo`).
+   - Under **`save-all`** (`ConsoleCommandHandler`), `worldMngr` is saved in index order `[0, 1]`:
+     Overworld writes `level.dat`, then Nether writes `level.dat` (rotating Overworld into
+     `level.dat_old`). Both have `SizeOnDisk=0` because `saveLevel()` precedes `saveChunks()`.
+   - Under **real `stopServer()`** (`MinecraftServer.stopServer()`), the outer loop over
+     `worldMngr` calls `saveServerWorld()` **twice**, and each `saveServerWorld()` loops `[0, 1]`
+     calling `saveWorld(true, null)` then `func_30006_w()` (`RegionFileCache.func_22122_a()`).
+     Pass 2 therefore STILL ends with Overworld (`worldMngr[0]`) followed by Nether
+     (`worldMngr[1]`)! Consequently:
+     - `level.dat` is **still** overwritten last by Nether's `WorldInfo` (`SpawnX=42, SpawnZ=55,
+       Time=0`, no `Data.Player`, `SizeOnDisk=16384`).
+     - `level.dat_old` holds Overworld's Pass-2 `WorldInfo` (`SpawnX=60, SpawnZ=66, Time=18000,
+       Data.Player=tester`, `SizeOnDisk=241664`).
+     - On cold reload (`roundtrip-reload-stop`), both dimensions load `level.dat` (Nether's
+       `WorldInfo`), so Overworld loses `SpawnX` (`60 -> 42`), `SpawnZ` (`66 -> 55`), `Time`
+       (`18000 -> 0`), **and** `SizeOnDisk` (`241664 -> 16384`), changing `level.dat_old` and
+       rewriting `Level.LastUpdate: 18000 -> 0` in all 51 Overworld chunks.
+   - **Verdict**: `"the Nether's WorldServerMulti overwrites level.dat with Time=0"` is **100% real
+     vanilla Beta 1.7.3 dedicated server behavior**, NOT an artifact of the earlier single-pass
+     sequence — and real `stopServer()` additionally causes Overworld's `Data.SizeOnDisk`
+     (`241664`) to reset to Nether's `Data.SizeOnDisk` (`16384`) on cold reload.
+2. **`TileEntitySign.readFromNBT` 15-character truncation (`region/r.0.0.mcr`, chunk `0 0`)**:
+   `TileEntitySign.writeToNBT` writes strings of any length, so Sign 2 at `(7, 81, 2)` wrote
+   `Text1 = "ABCDEFGHIJKLMNOPQRST"` (20 chars) in Case 2 / 2-stop. On reload in Case 3 / 3-stop,
+   `TileEntitySign.readFromNBT` truncates any line longer than 15 characters via `substring(0, 15)`,
+   so re-saving produces `Level.TileEntities[5].Text1 = "ABCDEFGHIJKLMNO"` (shrinking chunk
+   `(0, 0)`'s zlib payload from `3805` to `3797` bytes in place at sector `2`). Sign 1 (exact 15
+   characters and empty lines) round-trips unchanged.
+
+### Additional persistence behaviors documented from Beta 1.7.3
+
+- **`Data.SizeOnDisk` lags by one save AND loses Nether header deltas during `stopServer()`**:
+  `World.saveWorld()` calls `saveLevel()` *before* `chunkProvider.saveChunks()`, which is what adds
+  `RegionFile.getSizeDelta()` to `WorldInfo.sizeOnDisk`. Thus `SizeOnDisk=0` on a world's first
+  save (`save-all`), and becomes non-zero on Pass 2 of `stopServer()` or on subsequent tick-40
+  autosaves. Furthermore, inside `MinecraftServer.saveServerWorld()` Pass 1, calling
+  `overworld.func_30006_w()` (`RegionFileCache.func_22122_a()`) closes and clears the shared static
+  region cache *before* Nether saves its chunks, discarding the uncollected `8192`-byte header
+  `sizeDelta` from the 4 newly created `DIM-1/region/*.mcr` files. When Nether re-opens those
+  already-8192-byte files, `sizeDelta` starts at `0`, so Nether records `SizeOnDisk=16384`
+  (`4 * 4096` chunk sectors) instead of `49152` (`4 * 12288`), while Overworld records the full
+  `241664` (`57344 + 73728 + 45056 + 65536`).
+- **In-place sector rewrites retain trailing slack bytes**: When `RegionFile.write` overwrites a
+  chunk that fits in its existing sector count (`var6 != 0 && var7 == var8`), it writes
+  `4 + 1 + comp_len` bytes without zeroing bytes beyond the new end of payload.
+- **Transient fields not stored in NBT**: `EntityItem.delayBeforeCanPickup`,
+  `EntityArrow.ticksInGround` / `ticksInAir` / `owner`, and `TileEntityFurnace.currentItemBurnTime`
+  (recomputed from slot 1 fuel on load via `getItemBurnTime`) are not serialized.
+
+## Fidelity to a real server
+
+Every remaining difference between the save-format oracle harness and launching the official
+Beta 1.7.3 server via `java -jar minecraft_server.jar nogui` is listed below together with why it
+does not alter the saved format or bytes under test:
+
+| Area | Real Beta 1.7.3 server | Oracle harness | Why saved bytes are unaffected |
+| --- | --- | --- | --- |
+| Entry point & startup (`main` / `startServer`) | Calls `StatList.func_27092_a()` at offset 0 (running `Block`/`Item` `<clinit>`), loads `server.properties` (`server-ip`, `online-mode`, `spawn-animals`, `pvp`, `allow-flight`, `server-port`, `spawn-monsters`), starts `ThreadCommandReader` (stdin), `ConsoleLogManager.init()` (`server.log`), `ServerGUI` (unless `nogui`/headless), and `SaveConverterMcRegion.isOldSaveType`. | Calls `StatList.func_27092_a()` (`gg.a()`) first (checked by `ServerMainCensusCheck`), loads the same `server.properties` defaults, and constructs `MinecraftServer`, `ConsoleCommandHandler`, `PropertyManager`, `ServerConfigurationManager`, `EntityTracker[2]`, `SaveOldDir`, `WorldServer` (`0`), and `WorldServerMulti` (`-1`). `alpha-to-mcregion-convert` invokes `SaveConverterMcRegion` directly. | Only UI/stdin/`server.log` startup side effects are skipped; none touch `world/` save files. |
+| Spawn-area preload (`initWorld`) | Preloads a 196-block radius (`25 x 25` chunks) in Overworld (and Nether if `allow-nether=true`). | Preloads smaller deterministic chunk windows (`5 x 5` around spawn in `fresh-world*` and `autosave-unload-reload`, `4 x 4` OW + `2 x 2` Nether in `scripted-world*`). | Uses the exact same `ChunkProviderServer.loadChunk` + `while (func_6156_d())` loop; the smaller window is a declared test-case input that covers all 4 region quadrants without multi-minute preloads. |
+| Natural mob spawning | `setAllowedSpawnTypes(spawn-monsters, spawn-animals)` (`difficultySetting=1`, both `true` by default) | Identical (`difficultySetting=1`, `spawnPeacefulMobs=true`, `setAllowedSpawnTypes(true, true)` from `server.properties`). | Natural spawning runs identically in both twins during every tick under seeded RNG. |
+| RNG (`new Random()` & `Math.random()`) | Unseeded `java.util.Random` and `Math.random()`. | ASM `SavesRewriter` -> `SavesRandom` deterministic seeds per site; `Math.random()` reseeded via reflection. | Identical `java.util.Random` algorithm and data structures; only fixes RNG outputs deterministically so 4 isolated JVMs produce identical worlds. |
+| Tick scheduling (`run()` loop) | Wall-clock 50 ms accumulator (`System.currentTimeMillis()`, `Thread.sleep(1)`), invoking `doTick()`. | Invokes real private `MinecraftServer.doTick()` directly for an exact tick count (200 ticks in `autosave-unload-reload`). | World simulation and `World.tick()` autosave depend solely on tick count (`worldTime`), not wall-clock sleep timing; the 3 wall-clock timestamps that reach disk (`session.lock`, `Data.LastPlayed`, `.mcr` Sector 1) are verified and normalized in `saves-digest 1`. |
+| Networking (`NetworkListenThread` / `NetServerHandler`) | Opens a TCP `ServerSocket`, spawns `NetworkAcceptThread`, and reads/writes player packets. | Allocates `NetworkListenThread` via `Unsafe` with empty `pendingConnections`/`playerList` (so `doTick()` runs real `handleNetworkListenThread()` with zero sockets) and uses socketless packet-sink `NetServerHandler` subclasses. | Outbound packets and socket threads never mutate `level.dat`, `players/*.dat`, or `.mcr` serialization. |
+| `save-all` command | `ThreadCommandReader` calls `server.addCommand("save-all", server)`; `doTick()` drains `commandLineParser()`. | Calls `server.addCommand("save-all", server)` (or `"stop"`) and runs one real `doTick()`, whose `commandLineParser()` runs it; `stop` then calls `stopServer()`. | Runs the `ConsoleCommandHandler.handleCommand` `"save-all"` bytecode after the tick's world and entity updates, as a live server does; `RegionFile.write` uses unbuffered `RandomAccessFile` and `RegionFile.close()` only closes the FD, so exiting after `save-all` matches a live post-`save-all` disk snapshot. |
+| `stop` shutdown | Console `"stop"` sets `serverRunning = false`; `run()` exits its loop and calls private `stopServer()`, `serverStopped = true`, `System.exit(0)`. | Queues `"stop"` via `addCommand` + `commandLineParser()`, then invokes private `MinecraftServer.stopServer()` via reflection and exits with `System.exit(0)`. | Executes 100% of `ConsoleCommandHandler` `"stop"` and `MinecraftServer.stopServer()` (including the double `saveServerWorld()` and per-world `func_30006_w()` calls). |
+| `autosave-unload-reload` termination | Live server continues running after tick-200 autosave and player disconnect. | Exits after tick 200 and `ServerConfigurationManager.playerLoggedOut("anchor")` without calling `RegionFileCache.func_22122_a()`. | Matches a live disk snapshot right after tick 200 + disconnect; `RegionFile.write` writes directly to unbuffered `RandomAccessFile`, and `RegionFile.close()` writes zero bytes. |
+| `roundtrip-reload*` chunk dirtying | Unmodified loaded chunks are skipped by `Chunk.needsSaving(true)` on re-save. | Calls `Chunk.setChunkModified()` on each reloaded chunk before saving. | Deliberate test-case action so every loaded chunk is actually re-serialized through `ChunkLoader.storeChunkInCompound` and `RegionFile.write` to verify round-trip stability. |
+
+## Frozen evidence
+
+All frozen evidence files live under `tools/harness/saves/evidence/` (bound in
+`evidence/b1.7.3/vanilla/saves/PIN`,
+`evidence.sha256=9b5119765c607c00737a76e450e68a063af6029da372eaff8915d25e0da63c9b`,
+`qualified.commit=f6a6627e3`, 48 files in `evidence/manifest.properties`) and are verified from a
+cold start against 4 fresh JVM processes (2 mapped + 2 official) by
+`java tools/harness/saves/SavesOracle.java verify`:
+
+| Evidence file | Save path | Contents | Frozen SHA-256 |
+| --- | --- | --- | --- |
+| `fresh-world.digest` | `save-all` | Case 1 (5 files, 28 OW chunks + empty `DIM-1` header) | `17149332f898957b58eaf0c3d8e0ed334d5a4f592776f1a973d1f8af98e85441` |
+| `fresh-world-stop.digest` | `stop` | Case 1-stop (5 files, 28 OW chunks, OW `SizeOnDisk=122880` in `level.dat_old`) | `9841e3b80959846c3f84f50b360487ff9bfa69852824ec11f3653a7248afc0f1` |
+| `scripted-world.digest` | `save-all` | Case 2 (12 files, 55 chunks, Overworld + `DIM-1`, `SizeOnDisk=0`) | `dc7f03e2749468996c70f4b66075353537dc5d7864d7976ca9bd987bfac80c5d` |
+| `scripted-world-stop.digest` | `stop` | Case 2-stop (12 files, 55 chunks, `SizeOnDisk=16384` / `241664`) | `4493fb6b3f8b2bdb1d7a20a0fe9d53e2d08ef13eafa168c39e77ade528329bc9` |
+| `roundtrip-reload.digest` | `save-all` | Case 3 (12 files, 55 chunks, cold reload + `save-all`) | `839cbb9be6151b6c1916231df63d2ed637d5405988acbde76392b5c9014c2050` |
+| `roundtrip-reload-stop.digest` | `stop` | Case 3-stop (12 files, 55 chunks, cold reload + `stopServer`) | `1533d5c9acede55be2dba827632bc22668590a2ec81e9fc4a03318e265e38201` |
+| `autosave-unload-reload.digest` | `autosave` | Case 4 (6 files, 55 chunks, 200 ticks, tick-40..200 autosaves + unload/reload + `playerLoggedOut`) | `9fce6a075271c6722a044a0b876369ba1ef860ea02e23aea3c6acf783e93b4aa` |
+| `level-dat-old-missing.digest` | `save-all` | Missing `level.dat` -> `level.dat_old` (`Time=159`) fallback + `save-all` | `ef048f8f622b5beaea4c539b2503c078e4e418d47cb1893437b1573a5d62807e` |
+| `level-dat-old-corrupt.digest` | `save-all` | Corrupt `level.dat` -> `level.dat_old` (`Time=18001`, spawn `60,66`) fallback + `save-all` | `4ecb24d7e1f4c1566bf6e1b34622ab5642a29790d3f66c73f290272c2fc3c95f` |
+| `corrupt-region-recovery.digest` | `save-all` | Corrupt/truncated `.mcr` recovery, valid GZIP read, sector shrink/grow, `<4096B` reinit + 11 guard checks | `e881fe9e52c4823e3bcd1c60c9332136156b7ff826893e1af97b675712aaf120` |
+| `chunk-unload-save-reload.digest` | `unload` | Explicit `func_374_c` + `func_361_a` unload save & reload across OW + `DIM-1` (no `save-all`/`stop`) | `33013f4cfddd50889d6f8f32cc8b97617185382a6752a0177c8c6e1fe7b46bdb` |
+| `nether-regions.digest` | `stop` | `DIM-1/region/*.mcr` across 4 quadrants (TileEntities, `PigZombie`, `Ghast`, Minecart, `netherwalker`) | `008829c6f1800a5e2470e7786393a71c363e73c9a705db81ee4b77134bed2109` |
+| `nether-regions-reload.digest` | `stop` | Cold reload of `nether-regions` verifying Sign truncation, `MobSpawner[PigZombie:119]`, `dim=-1` player | `2b89eaed4dbcbc548887eeb15bc141cbce354a503520c13eeeeb3e3465ccf9c9` |
+| `multi-player-sessions.digest` | `save-all` | 4 players (`alice`, `bob`, `carol`, `dave`) logout/login, bed wake-up, `dim=-1`, missing/corrupt `.dat` | `d8c36d8d83c8af04bababd0ae65d3665c2ce9a6ba28336dcea01251393247b46` |
+| `session-lock-contention.digest` | `lock-guard` | Contended & truncated `session.lock` guards (`save-all` doTick log+abort, unload, `stop`, truncated) | `b1fa4199993d3bd0a91c47bb216daaa7391e2bc2411d5ab6ca66e71540859b02` |
+| `alpha-to-mcregion-convert.digest` | `convert` | Alpha/Beta-1.2 base-36 OW + `DIM-1` conversion to McRegion (`version=19132`) + post-conversion boot | `ebf5389264890344ead58f37807ad4f1bd1c2bde2e3d8419f62c3b4744315dbd` |
+| `maps-worldsaveddata.digest` | `save-all` | `data/idcounts.dat` + `data/map_0.dat` + `data/map_1.dat` across OW + Nether map holders | `c95f975856e8fdfc7586077010e3b07f47d45a28d1f7ac9bae24597dbc404bcf` |
+| `maps-worldsaveddata-reload.digest` | `save-all` | Cold reload of maps & `idcounts.dat` (`map_2`), scale clamping (`9->4`, `-2->0`), `16x16` resize | `7eeb82a0dd4e5fa12a2777aede526c90b0e68cd9eafa841eb572f09830535459` |
+| `tile-entities-edge-values.digest` | `stop` | All 8 vanilla b1.7.3 TileEntities at boundary values (including moving `Piston`) | `89f1187f6811871fa93ead53722c45326eba98991a6ee78803a6ff5ef67588e5` |
+| `tile-entities-edge-reload.digest` | `stop` | Cold reload & 24-fixture guard audit of all 8 vanilla b1.7.3 TileEntity types | `918982137055248e3fbc31cb40700bbbc32328fa169bdfdedd9da62bc94e1a26` |
+| `roundtrip-diff.txt` | `save-all` | Case 2 vs Case 3 field-level diff (182 lines, 2 identical, 10 diff; committed whole) | `2da99d7606e95c34489d10b3b0520c83f6a7f7513a3d1ac00ca36f60f4b00620` |
+| `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (183 lines, 2 identical, 10 diff; committed whole) | `05015e5af79a270afadb5e6e1e6dee71b1931e738eb3342b10f039ba290ef138` |
+| `index.txt` | all | `saves-index 1` manifest of all 20 cases + 2 diffs, `save-path=` tags, and SHA-256 hashes | `c3d32f5947e4b493bc4b98325914ca44eac6262f572697c71e266ed56d0b3da2` |
+| `schemas/*.schema` | all | 25 value-free `saves-schema 1` specifications (all 8 TileEntities, `data-*`, 12 Entities) | Verified byte-for-byte across 4 processes |
+
+### JaCoCo 0.8.12 saves coverage (Beta 1.7.3 mapped twin, 32 classes)
+
+Measured by `WORLDLINE_SAVES_JOBS=1 java -Xmx1g tools/harness/saves/SavesOracle.java coverage`
+across all 20 mapped-twin cases vs the 7-case baseline (`1142e53c1`). Reachable totals exclude the
+15 bytecode-verified unreachable server methods in `tools/harness/subsystems/unreachable.tsv`
+(`93` lines, `28` branches, `358` instructions across `ChunkLoader` 7M/26B, `PlayerNBTManager`
+2M/2B, `SaveFormatOld` 3M, `CompressedStreamTools` 1M, `RegionFileCache` 1M, `WorldInfo` 1M):
+
+| Scope (32 classes) | Lines (7 -> 20 cases) | Branches (7 -> 20 cases) | Instructions (7 -> 20 cases) |
+| --- | ---: | ---: | ---: |
+| **Raw** | `598 -> 1,013 / 1,209` (`49.5% -> 83.8%`) | `142 -> 283 / 408` (`34.8% -> 69.4%`) | `2,400 -> 4,244 / 4,959` (`48.4% -> 85.6%`) |
+| **Reachable** (`-unreachable.tsv`) | `598 -> 1,013 / 1,116` (`53.6% -> 90.8%`) | `142 -> 283 / 380` (`37.4% -> 74.5%`) | `2,400 -> 4,244 / 4,601` (`52.2% -> 92.2%`) |
+
+| Class | Raw Lines | Reachable Lines | Raw Branches | Reachable Branches | Raw Instructions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `ChunkFile` | 18 / 20 (90.0%) | 18 / 20 (90.0%) | 3 / 4 (75.0%) | 3 / 4 (75.0%) | 74 / 80 (92.5%) |
+| `ChunkFilePattern` | 5 / 5 (100.0%) | 5 / 5 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 14 / 14 (100.0%) |
+| `ChunkFolderPattern` | 7 / 7 (100.0%) | 7 / 7 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 20 / 20 (100.0%) |
+| `ChunkLoader` | 60 / 131 (45.8%) | 60 / 66 (90.9%) | 20 / 54 (37.0%) | 20 / 28 (71.4%) | 259 / 541 (47.9%) |
+| `CompressedStreamTools` | 14 / 15 (93.3%) | 14 / 14 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 47 / 50 (94.0%) |
+| `McRegionChunkLoader` | 32 / 38 (84.2%) | 32 / 38 (84.2%) | 7 / 8 (87.5%) | 7 / 8 (87.5%) | 110 / 138 (79.7%) |
+| `MinecraftException` | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 4 / 4 (100.0%) |
+| `PlayerNBTManager` | 93 / 115 (80.9%) | 93 / 109 (85.3%) | 21 / 28 (75.0%) | 21 / 26 (80.8%) | 371 / 436 (85.1%) |
+| `RegionFile` | 139 / 149 (93.3%) | 139 / 149 (93.3%) | 62 / 74 (83.8%) | 62 / 74 (83.8%) | 722 / 762 (94.8%) |
+| `RegionFileCache` | 30 / 34 (88.2%) | 30 / 33 (90.9%) | 9 / 12 (75.0%) | 9 / 12 (75.0%) | 123 / 130 (94.6%) |
+| `RegionFileChunkBuffer` | 7 / 7 (100.0%) | 7 / 7 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 25 / 25 (100.0%) |
+| `SaveConverterMcRegion` | 85 / 87 (97.7%) | 85 / 87 (97.7%) | 19 / 22 (86.4%) | 19 / 22 (86.4%) | 359 / 362 (99.2%) |
+| `SaveFormatOld` | 27 / 31 (87.1%) | 27 / 28 (96.4%) | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 101 / 116 (87.1%) |
+| `SaveOldDir` | 13 / 13 (100.0%) | 13 / 13 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 41 / 41 (100.0%) |
+| `WorldInfo` | 78 / 100 (78.0%) | 78 / 83 (94.0%) | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 272 / 346 (78.6%) |
+| `MapCoord` / `MapData` / `MapDataBase` / `MapInfo` (4 classes) | 128 / 138 (92.8%) | 128 / 138 (92.8%) | 44 / 74 (59.5%) | 44 / 74 (59.5%) | 672 / 730 (92.1%) |
+| `MapStorage` | 86 / 99 (86.9%) | 86 / 99 (86.9%) | 30 / 40 (75.0%) | 30 / 40 (75.0%) | 327 / 357 (91.6%) |
+| `NBTBase` + 11 `NBTTag*` (12 classes) | 189 / 222 (85.1%) | 189 / 222 (85.1%) | 43 / 66 (65.2%) | 43 / 66 (65.2%) | 713 / 827 (86.2%) |
+| **TOTAL (32 classes)** | **1,013 / 1,209 (83.8%)** | **1,013 / 1,116 (90.8%)** | **283 / 408 (69.4%)** | **283 / 380 (74.5%)** | **4,244 / 4,959 (85.6%)** |
+
+Remaining uncovered reachable lines/branches (`103` lines / `97` branches) fall into three audited
+categories: (1) uninvoked debug/defensive code (`NBTBase.getTagName`, `NBTTag*.toString`,
+`NBTTagEnd.read/writeTagContents`, `NBTTagString(null)` guard, `RegionFile.outOfBounds` guarded by
+caller `& 31`, `RegionFileCache` `>= 256` open-region eviction); (2) OS `IOException` catch blocks
+in `PlayerNBTManager`, `McRegionChunkLoader`, `RegionFile`, `RegionFileCache`, `MapStorage`,
+`SaveConverterMcRegion`, and `SaveFormatOld`; and (3) non-persistence packet/runtime paths
+(`MapData`/`MapInfo` incremental `Packet131MapData` chunking, `WorldInfo.setIsRaining`/
+`setIsThundering`/`getDimension`, and `ChunkLoader`'s null-`NibbleArray.isValid()` fallback which
+`NBTTagCompound.getByteArray()` can never produce as `null`).
+
+## Client `options.txt` persistence
+
+World saves above exercise the dedicated server persistence stack. Client configuration
+persistence (`options.txt`, written and parsed by `net.minecraft.src.GameSettings` / `kv`) is
+verified by the client twin harness under `tools/harness/render/`:
+
+```text
+java -Xmx1g tools/harness/render/RenderOracle.java options-verify
+```
+
+It runs 4 separate fresh windowless JVMs (`official-save`, `official-reload`, `mapped-save`,
+`mapped-reload`), mutates all 15 persisted options and all 10 key bindings through the real
+`GameSettings` setters, saves `options.txt`, reloads it in a cold JVM, re-saves to confirm
+round-trip byte idempotency, and checks against the frozen evidence under
+`tools/harness/render/evidence/`:
+
+- `client-options.txt`: exact 25-line `options.txt` (`sha256=18dd0e4b6f279e8edc458512c4a4cd00a2a4932b41964c869c69ebf22ed8063f`).
+- `client-options.schema`: `client-options-schema 1` documenting exact key order, types, defaults,
+  valid ranges, `lastServer` colon-to-underscore encoding, and non-persisted runtime flags
+  (`hideGUI`, `thirdPersonView`, `showDebugInfo`, `smoothCamera`).
+- `client-options.evidence`: 4/4 twin match digest (`reloaded_state_sha256=cfe96d79052482c9570e4b791799d9bf6fd59e506adc25976f12a6664222566f`).
+
+See [rendering](rendering.md) for the full schema breakdown and JaCoCo coverage
+(`GameSettings` `93.8%` lines, `88.5%` branches).
+
+---
+
+## Minecraft 1.2.5 Anvil Saves Oracle (`--game 1.2.5`)
+
+Passing `--game 1.2.5` switches `SavesOracle` onto **Minecraft 1.2.5** Anvil persistence
+(`artifacts/minecraft-1.2.5-server.properties`, SHA-256
+`19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1`; mapped twin
+`local/workspaces/1.2.5/minecraft_server/bin`), while keeping every Beta 1.7.3 digest and schema
+byte-identical (default `--game b1.7.3`).
+
+### Commands (`--game 1.2.5`)
+
+```text
+java -Xmx1g tools/harness/saves/SavesOracle.java verify --game 1.2.5
+java -Xmx1g tools/harness/saves/SavesOracle.java freeze --game 1.2.5
+java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5
+java -Xmx1g tools/harness/saves/SavesOracle.java mcregion-upgrade --game 1.2.5
+```
+
+### Anvil format extensions and 1.2.5 cases (8 cases)
+
+- **Anvil `.mca` & NBT extensions:** `NbtModel`/`NbtCodec` add `TAG_Int_Array (11)` for
+  `Level.HeightMap`. `RegionInspector` validates `Level.Sections` (`Y`, `Blocks`, optional `Add`,
+  `Data`, `BlockLight`, `SkyLight`) and `Level.Biomes` (`byte[256]`) across `region/*.mca`,
+  `DIM-1/region/*.mca`, and `DIM1/region/*.mca`. `WorldDigest` also inspects `level.dat_mcr`
+  backups (without polluting `level.dat.schema`) and `data/*.dat` (`idcounts.dat` uncompressed,
+  `map_*.dat` GZIP).
+- **1.2.5 scripted world coverage (`scripted-world`, `scripted-world-stop`, `roundtrip-reload`,
+  `roundtrip-reload-stop`):**
+  - **256-block height:** blocks placed at `Y=0, 127, 140, 200, 255` in Overworld and `Y=250` in
+    The End, exercising `ExtendedBlockStorage` section sparsity (`Y=0..15`).
+  - **All 11 vanilla 1.2.5 TileEntities:** `Chest` (with enchanted Diamond Sword + empty chest),
+    `Furnace` (active & idle), `Sign` (15-char and 20-char over-limit truncation), `MobSpawner`,
+    `Trap` (Dispenser), `Music` (Note Block), `RecordPlayer` (Jukebox), `EnchantTable`, `Cauldron`
+    (Brewing Stand with `BrewTime` + potions), `Piston` (moving piston with `blockId`, `blockData`,
+    `facing`, `extending`, `progress`), and `Airportal` (End Portal).
+  - **Scheduled ticks (`Level.TileTicks`):** pending repeater and sand ticks in Overworld and
+    Nether, round-tripped through `AnvilChunkLoader`.
+  - **12 Entities:** `Item` (plain & enchanted), `Arrow` (with 1.2.5 `damage`), `Minecart` (types
+    0/1/2), `Pig`, `Skeleton`, `Zombie`, `PigZombie`, `Villager` (`Profession`), tamed `Wolf`
+    (`Owner`, `Sitting`, `Angry`), `Enderman` (`carried`, `carriedData`), `Blaze`, and
+    `EnderCrystal`.
+  - **1.2.5 Player (`players/tester.dat`):** `foodLevel`, `foodSaturationLevel`,
+    `foodExhaustionLevel`, `foodTickTimer`, `XpLevel`, `XpTotal`, `XpP`, `playerGameType`,
+    `abilities` (`flying`, `mayfly`, `instabuild`, `invulnerable`), `Inventory[].tag.ench[]`, and
+    `ActiveEffects[]` (`Id`, `Amplifier`, `Duration`).
+  - **`WorldSavedData` (`data/idcounts.dat`, `data/map_0.dat`):** `MapData` is the **only**
+    `WorldSavedData` subclass in vanilla Minecraft 1.2.5 (`VillageCollection` does **not** extend
+    `WorldSavedData` and no `data/villages.dat` exists in 1.2.5).
+- **McRegion -> Anvil upgrade (`mcregion-upgrade`, `save-path=convert`):** Writes a deterministic
+  McRegion (`version=19132`, `generatorName=default_1_1`) multi-dimension seed world
+  (`region/r.0.0.mcr`, `region/r.-1.-1.mcr`, `DIM-1/region/r.0.0.mcr`, `DIM1/region/r.0.0.mcr`,
+  including TileEntities and TileTicks), runs Minecraft 1.2.5's real `AnvilSaveConverter`
+  (`isOldMapFormat` + `convertMapFormat` -> `level.dat` v19133 `generatorName=default`,
+  `level.dat_mcr` backup, `.mca` files with `WorldChunkManager`/`WorldChunkManagerHell` biomes),
+  then boots the 1.2.5 server against the upgraded world, loads all converted chunks, places a
+  block at `Y=200`, and runs `save-all`.
+
+### Additional 1.2.5 determinism findings
+
+- **`World.scheduledTickSet` Java 8+ `HashSet` treeification:** `World.getPendingBlockUpdates`
+  iterates `World.scheduledTickSet` (`HashSet<NextTickListEntry>`) to write `Level.TileTicks`.
+  `NextTickListEntry.hashCode` is computed from position and block id, but it keeps only `x` mod 16
+  and `z` mod 16384, so bins grow past eight entries and turn into trees (the server lockstep's
+  `LockstepTickProbe` counts them), and `NextTickListEntry` (`sc`) declares raw
+  `implements Comparable`, so equal hashes in a tree bin are ordered by `System.identityHashCode`.
+  Both 1.2.5 twins keep the game's `HashSet` and run with
+  `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2` (`SavesGameVersion.jvmOptions`, declared as
+  `jvm.options` in the PIN), which makes every identity hash 1, so `TileTicks` come out in the same
+  order in every process.
+- **`ThreadedFileIOBase` drain:** Both 1.2.5 twins call `waitForFinish()` after every `doTick()`,
+  `save-all`, and `stopServer()` so queued `AnvilChunkLoader` writes flush deterministically to
+  `.mca` before exit (`System.exit(0)` terminates the non-daemon `"File IO Thread"`).
+- **`ChunkCoordIntPair` `Comparable` and `PlayerUsageSnooper` no-op:** Applied via `SavesRewriter`
+  identically to `TerrainOracle` and `ServerLockstep`.
+
+### Vanilla 1.2.5 round-trip persistence findings
+
+Comparing `scripted-world` vs `roundtrip-reload` (`roundtrip-diff.txt`) and `scripted-world-stop`
+vs `roundtrip-reload-stop` (`roundtrip-diff-stop.txt`) shows **13 of 18 files are 100%
+byte-identical** (all 4 Nether `.mca`, all 4 End `.mca`, `data/idcounts.dat`, `data/map_0.dat`,
+`players/tester.dat`, `level.dat`, `session.lock`) and documents two genuine vanilla 1.2.5
+behaviors:
+
+1. **3-world `WorldServerMulti` cascade (`level.dat_old` + Overworld `Level.LastUpdate`):**
+   `worldMngr` saves `[0]=Overworld`, `[1]=Nether`, `[2]=The End` in order (and `stopServer()`
+   loops `saveServerWorld()` 3 times). Because neither Nether nor The End shares Overworld's
+   `WorldInfo`, **The End** (`Time=0`, `SpawnY=50` from `WorldProviderEnd.getAverageGroundLevel`)
+   overwrites `level.dat` last, rotating Nether (`SpawnY=64`) into `level.dat_old`. On cold reload,
+   all three worlds read The End's `level.dat`, changing `level.dat_old` `Data.SpawnY: 64 -> 50`
+   and rewriting Overworld chunks' `Level.LastUpdate: 18000 -> 0`. Unlike Beta 1.7.3,
+   `Data.SizeOnDisk` remains `0` even across `stopServer()` because `AnvilChunkLoader` never adds
+   `RegionFile.getSizeDelta()` to `WorldInfo`.
+2. **`TileEntitySign.readFromNBT` 15-character truncation:** Sign 2's `Text1` truncates
+   `"ABCDEFGHIJKLMNOPQRST" -> "ABCDEFGHIJKLMNO"` on reload in chunk `(0, 0)`.
+
+### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/saves/`)
+
+Schema-2 PIN: `evidence/1.2.5/vanilla/saves/PIN`
+(`evidence.sha256=cd18c77379c7f0d964618a4c259066036d441c24e4410adbd31d415ceb1cd3d1`, bound in
+`evidence/manifest.properties`, 31 `saves-schema 1` files under `schemas/`).
+
+| Evidence file | Save path | Frozen SHA-256 |
+| --- | --- | --- |
+| `fresh-world.digest` | `save-all` | `76a747b4fe07e37fe2ad048ab3d4c2649af465078eff9000d47d52b61dfd9430` |
+| `fresh-world-stop.digest` | `stop` | `e32d4b837752a55309b3acb1f0fbc7200b765c70746c0550e4242228d6a65807` |
+| `scripted-world.digest` | `save-all` | `f2b14513b91f3421718b393dd2727b330c63d05087c06d81b5fd9a631090c654` |
+| `scripted-world-stop.digest` | `stop` | `d6e1680b4e58b1a8b9f7ce40183f2be073d0aaaca605565d18fd90db0a9fdd3c` |
+| `roundtrip-reload.digest` | `save-all` | `225d76aab27e54a2afb2094425961dfd445b079bac3bd651a87570f13429c167` |
+| `roundtrip-reload-stop.digest` | `stop` | `20472ba541dc84fb87e491e1e45f454b7142022f3b251693fd5491232cbb9dd5` |
+| `autosave-unload-reload.digest` | `autosave` | `b1511364ebfd75f8dd9255dcd2d3357360ba027cd4defe54201869a7f2cf4a9e` |
+| `mcregion-upgrade.digest` | `convert` | `5326bc42d4c90d6f59eab1d0068d9d825f38d08db932e4faa87b317667de150e` |
+| `roundtrip-diff.txt` | `save-all` | `d489c0c0085425399ad652802ccc3791ebd103dfec444db6a9489e80be7e6b4e` |
+| `roundtrip-diff-stop.txt` | `stop` | `7778b5fb61eba6b5159906e8e50426a7281b04b58f6c59700837fae64fdd5681` |
+| `index.txt` | all | `a2db8c87b7d25b6904ff747263574a9e1605091ffb6f7617be7507d2647fa8ae` |
+
+Both `roundtrip-diff*.txt` files are summaries (see [Large round-trip diffs](#large-round-trip-diffs));
+the SHA-256 above is the whole diff's, kept under `local/evidence/1.2.5/vanilla/saves/`.
+
+### JaCoCo 0.8.12 saves coverage (Minecraft 1.2.5 mapped twin, 34 classes)
+
+Measured by `java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5` across all 8
+mapped-twin cases:
+
+| Class | Lines | Branches | Instructions |
+| --- | ---: | ---: | ---: |
+| `AnvilChunkLoader` | 164 / 186 (88.2%) | 47 / 70 (67.1%) | 675 / 793 (85.1%) |
+| `AnvilChunkLoaderPending` | 4 / 4 (100.0%) | 0 / 0 (n/a) | 9 / 9 (100.0%) |
+| `AnvilConverterData` | 4 / 4 (100.0%) | 0 / 0 (n/a) | 9 / 9 (100.0%) |
+| `AnvilSaveConverter` | 87 / 94 (92.6%) | 23 / 36 (63.9%) | 429 / 456 (94.1%) |
+| `AnvilSaveConverterFileFilter` | 4 / 4 (100.0%) | 0 / 0 (n/a) | 10 / 10 (100.0%) |
+| `AnvilSaveHandler` | 19 / 21 (90.5%) | 4 / 4 (100.0%) | 61 / 64 (95.3%) |
+| `ChunkLoader` | 66 / 69 (95.7%) | 29 / 30 (96.7%) | 415 / 425 (97.6%) |
+| `CompressedStreamTools` | 13 / 24 (54.2%) | 1 / 2 (50.0%) | 45 / 94 (47.9%) |
+| `NibbleArrayReader` | 9 / 9 (100.0%) | 2 / 2 (100.0%) | 52 / 52 (100.0%) |
+| `RegionFile` | 104 / 149 (69.8%) | 44 / 76 (57.9%) | 556 / 771 (72.1%) |
+| `RegionFileCache` | 28 / 32 (87.5%) | 9 / 12 (75.0%) | 115 / 122 (94.3%) |
+| `RegionFileChunkBuffer` | 7 / 7 (100.0%) | 0 / 0 (n/a) | 25 / 25 (100.0%) |
+| `SaveFormatOld` | 11 / 26 (42.3%) | 3 / 8 (37.5%) | 43 / 92 (46.7%) |
+| `SaveHandler` | 83 / 113 (73.5%) | 17 / 26 (65.4%) | 341 / 422 (80.8%) |
+| `ThreadedFileIOBase` | 34 / 38 (89.5%) | 12 / 12 (100.0%) | 119 / 125 (95.2%) |
+| `WorldInfo` | 104 / 135 (77.0%) | 13 / 18 (72.2%) | 382 / 499 (76.6%) |
+| `MapStorage` | 83 / 99 (83.8%) | 25 / 40 (62.5%) | 310 / 357 (86.8%) |
+| `WorldSavedData` | 8 / 8 (100.0%) | 0 / 0 (n/a) | 17 / 17 (100.0%) |
+| `MapData` / `MapCoord` / `MapInfo` (3 classes) | 25 / 130 (19.2%) | 4 / 74 (5.4%) | 105 / 713 (14.7%) |
+| `NBTBase` + 12 `NBTTag*` (13 classes) | 250 / 342 (73.1%) | 66 / 152 (43.4%) | 989 / 1,484 (66.6%) |
+| **TOTAL (34 classes)** | **1,107 / 1,494 (74.1%)** | **299 / 562 (53.2%)** | **4,707 / 6,539 (72.0%)** |
+
+(`MapCoord`/`MapInfo` handle live map-viewer player tracking rather than disk persistence;
+uncovered lines in `NBTTag*` are unused `equals`/`hashCode`/`toString`/`copy` methods.)

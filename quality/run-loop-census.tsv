@@ -5,7 +5,7 @@
 # oracle twin; window = the real-window driver, which runs the vanilla Minecraft.run in a private X display.
 # Status: replayed, replayed(via CALL), skipped(reason), reimplemented(PATH: proof); "-" on a boundary row:
 # that column keeps the vanilla object.
-# Checked by tools/harness/RunLoopCensusCheck.java; see docs/CLIENT_LOCKSTEP.md, section Run loop.
+# Checked by tools/harness/RunLoopCensusCheck.java; see docs/reference/client-simulation.md, section Run loop.
 loop	call	count	clientstep	render	window
 EntityRenderer.renderWorld	ChunkProviderLoadOrGenerate.setCurrentChunkOver(II)V	1	replayed(via EntityRenderer.renderWorld(FJ)V)	replayed(via EntityRenderer.renderWorld(FJ)V)	replayed(via EntityRenderer.renderWorld(FJ)V)
 EntityRenderer.renderWorld	ClippingHelperImpl.getInstance()LClippingHelper;	1	replayed(via EntityRenderer.renderWorld(FJ)V)	replayed(via EntityRenderer.renderWorld(FJ)V)	replayed(via EntityRenderer.renderWorld(FJ)V)
@@ -105,10 +105,10 @@ Minecraft.run	World.updatingLighting()Z	1	replayed	replayed	replayed(via Minecra
 Minecraft.run	java/awt/Canvas.getHeight()I	2	skipped(no canvas: the window size never changes)	skipped(no canvas: the window size never changes)	replayed(via Minecraft.run()V)
 Minecraft.run	java/awt/Canvas.getWidth()I	2	skipped(no canvas: the window size never changes)	skipped(no canvas: the window size never changes)	replayed(via Minecraft.run()V)
 Minecraft.run	java/lang/Exception.printStackTrace()V	1	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
-Minecraft.run	java/lang/StringBuilder.<init>()V	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)	replayed(via Minecraft.run()V)
-Minecraft.run	java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)	replayed(via Minecraft.run()V)
-Minecraft.run	java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)	replayed(via Minecraft.run()V)
-Minecraft.run	java/lang/StringBuilder.toString()Ljava/lang/String;	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)	replayed(via Minecraft.run()V)
+Minecraft.run	java/lang/StringBuilder.<init>()V	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/reference/rendering.md)	replayed(via Minecraft.run()V)
+Minecraft.run	java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/reference/rendering.md)	replayed(via Minecraft.run()V)
+Minecraft.run	java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	2	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/reference/rendering.md)	replayed(via Minecraft.run()V)
+Minecraft.run	java/lang/StringBuilder.toString()Ljava/lang/String;	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/reference/rendering.md)	replayed(via Minecraft.run()V)
 Minecraft.run	java/lang/System.currentTimeMillis()J	2	reimplemented(tools/harness/clientstep/driver/ClientstepClock.java: every game clock call reads the virtual clock)	reimplemented(tools/harness/render/common/RenderClock.java: every game clock call reads the virtual clock)	reimplemented(tools/harness/clientstep/driver/ClientstepClock.java: every game clock call reads the virtual clock; in the window driver nanoTime counts from the clock start)
 Minecraft.run	java/lang/System.gc()V	1	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)	skipped(crash and shutdown path: a failure ends the run)
 Minecraft.run	java/lang/System.nanoTime()J	3	reimplemented(tools/harness/clientstep/driver/ClientstepClock.java: every game clock call reads the virtual clock)	reimplemented(tools/harness/render/common/RenderClock.java: every game clock call reads the virtual clock)	reimplemented(tools/harness/clientstep/driver/ClientstepClock.java: every game clock call reads the virtual clock; in the window driver nanoTime counts from the clock start)
@@ -121,7 +121,7 @@ Minecraft.run	org/lwjgl/opengl/Display.isCloseRequested()Z	1	skipped(no window t
 Minecraft.run	org/lwjgl/opengl/Display.update()V	2	replayed	skipped(no window: the render GL has no input poll)	replayed
 Minecraft.run	org/lwjgl/opengl/GL11.glEnable(I)V	1	skipped(GL_TEXTURE_2D enable: no simulated state)	replayed	replayed(via Minecraft.run()V)
 Minecraft.run	put GameSettings.thirdPersonView	1	replayed	replayed	replayed(via Minecraft.run()V)
-Minecraft.run	put Minecraft.debug	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)	replayed(via Minecraft.run()V)
+Minecraft.run	put Minecraft.debug	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/reference/rendering.md)	replayed(via Minecraft.run()V)
 Minecraft.run	put Minecraft.displayHeight	2	skipped(no canvas: the window size never changes)	skipped(no canvas: the window size never changes)	replayed(via Minecraft.run()V)
 Minecraft.run	put Minecraft.displayWidth	2	skipped(no canvas: the window size never changes)	skipped(no canvas: the window size never changes)	replayed(via Minecraft.run()V)
 Minecraft.run	put Minecraft.isGamePaused	1	replayed	replayed	replayed(via Minecraft.run()V)
@@ -131,7 +131,7 @@ Minecraft.run	put Minecraft.theWorld	2	skipped(crash and shutdown path: a failur
 Minecraft.run	put Minecraft.ticksRan	1	replayed	replayed	replayed(via Minecraft.run()V)
 Minecraft.run	put RenderBlocks.fancyGrass	1	replayed	replayed	replayed(via Minecraft.run()V)
 Minecraft.run	put Timer.renderPartialTicks	1	reimplemented(tools/harness/clientstep/driver/ClientstepMain.java: exactly one tick per frame at partial tick 0, the Timer result for 50 ms frames)	reimplemented(tools/harness/render/common/RenderDriver.java: scene ticks and partial ticks come from the scene)	replayed(via Minecraft.run()V)
-Minecraft.run	put WorldRenderer.chunksUpdated	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/CLIENT_LOCKSTEP.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/RENDER_ORACLE.md)	replayed(via Minecraft.run()V)
+Minecraft.run	put WorldRenderer.chunksUpdated	1	skipped(once-a-second F3 fps text; renders= reads the counter without the reset, docs/reference/client-simulation.md)	skipped(once-a-second F3 fps text: frames per wall-clock second, and render scenes have no frame rate; F3 line 1 shows an empty mc.debug, docs/reference/rendering.md)	replayed(via Minecraft.run()V)
 Minecraft.runTick	ChunkProviderLoadOrGenerate.setCurrentChunkOver(II)V	1	replayed(via Minecraft.runTick()V)	replayed	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	EffectRenderer.updateEffects()V	1	replayed(via Minecraft.runTick()V)	replayed	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	EntityPlayerSP.dropCurrentItem()V	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)	replayed(via Minecraft.runTick()V)
@@ -168,7 +168,7 @@ Minecraft.runTick	RenderEngine.updateDynamicTextures()V	1	replayed(via Minecraft
 Minecraft.runTick	RenderGlobal.updateClouds()V	1	replayed(via Minecraft.runTick()V)	replayed	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	StatFileWriter.func_27178_d()V	1	replayed(via Minecraft.runTick()V)	skipped(stats file and stats server sync only, StatFileWriter:194-200; the render stat writer has neither and nothing drawn reads it)	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	World.getIChunkProvider()LIChunkProvider;	1	replayed(via Minecraft.runTick()V)	replayed	replayed(via Minecraft.runTick()V)
-Minecraft.runTick	World.joinEntityInSurroundings(LEntity;)V	1	replayed(via Minecraft.runTick()V)	skipped(the render camera player is held outside the entity list so the world cannot move it; F3 entity counts are one lower, docs/RENDER_ORACLE.md)	replayed(via Minecraft.runTick()V)
+Minecraft.runTick	World.joinEntityInSurroundings(LEntity;)V	1	replayed(via Minecraft.runTick()V)	skipped(the render camera player is held outside the entity list so the world cannot move it; F3 entity counts are one lower, docs/reference/rendering.md)	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	World.randomDisplayUpdates(III)V	1	replayed(via Minecraft.runTick()V)	replayed	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	World.setAllowedMobSpawns(ZZ)V	1	replayed(via Minecraft.runTick()V)	reimplemented(tools/harness/render/common/RenderRunLoop.java: sequence ticks pass false, false so scenes spawn no mobs)	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	World.tick()V	1	replayed(via Minecraft.runTick()V)	replayed	replayed(via Minecraft.runTick()V)
@@ -190,7 +190,7 @@ Minecraft.runTick	put GameSettings.showDebugInfo	1	replayed(via Minecraft.runTic
 Minecraft.runTick	put GameSettings.smoothCamera	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	put GameSettings.thirdPersonView	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	put InventoryPlayer.currentItem	1	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)	replayed(via Minecraft.runTick()V)
-Minecraft.runTick	put Minecraft.joinPlayerCounter	2	replayed(via Minecraft.runTick()V)	skipped(the render camera player is held outside the entity list so the world cannot move it; F3 entity counts are one lower, docs/RENDER_ORACLE.md)	replayed(via Minecraft.runTick()V)
+Minecraft.runTick	put Minecraft.joinPlayerCounter	2	replayed(via Minecraft.runTick()V)	skipped(the render camera player is held outside the entity list so the world cannot move it; F3 entity counts are one lower, docs/reference/rendering.md)	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	put Minecraft.leftClickCounter	2	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	put Minecraft.mouseTicksRan	5	replayed(via Minecraft.runTick()V)	skipped(render scenes run no runTick input handling; probes call the GUI directly)	replayed(via Minecraft.runTick()V)
 Minecraft.runTick	put Minecraft.systemTime	1	replayed(via Minecraft.runTick()V)	replayed	replayed(via Minecraft.runTick()V)
@@ -213,14 +213,14 @@ boundary	LoadingScreenRenderer.func_594_b/1	1	skipped(loading screen: drawing on
 boundary	LoadingScreenRenderer.func_597_c/1	1	skipped(loading screen: drawing only)	-	-
 boundary	LoadingScreenRenderer.displayLoadingString/1	1	skipped(loading screen: drawing only)	-	-
 boundary	LoadingScreenRenderer.setLoadingProgress/1	1	skipped(loading screen: drawing only)	-	-
-boundary	SoundManager.loadSoundSettings/1	1	reimplemented(docs/CLIENT_LOCKSTEP.md#music-countdown-canonical: the No Sound configuration, sounds recorded by name)	-	replayed
-boundary	SoundManager.onSoundOptionsChanged/0	1	reimplemented(docs/CLIENT_LOCKSTEP.md#music-countdown-canonical: the No Sound configuration, sounds recorded by name)	-	replayed
+boundary	SoundManager.loadSoundSettings/1	1	reimplemented(docs/reference/client-simulation.md#music-countdown-canonical: the No Sound configuration, sounds recorded by name)	-	replayed
+boundary	SoundManager.onSoundOptionsChanged/0	1	reimplemented(docs/reference/client-simulation.md#music-countdown-canonical: the No Sound configuration, sounds recorded by name)	-	replayed
 boundary	SoundManager.closeMinecraft/0	1	skipped(shutdown path: no sound system to clean up)	-	replayed
-boundary	SoundManager.playRandomMusicIfReady/0	1	reimplemented(docs/CLIENT_LOCKSTEP.md#music-countdown-canonical: the vanilla countdown with the No Sound library, same Random draws and call site)	-	replayed
-boundary	SoundManager.func_338_a/2	1	reimplemented(docs/CLIENT_LOCKSTEP.md#music-countdown-canonical: the listener position only moves the silent library)	-	replayed
-boundary	SoundManager.playStreaming/6	1	reimplemented(docs/CLIENT_LOCKSTEP.md#music-countdown-canonical: recorded, nothing plays; the silent library keeps no state the game reads)	-	replayed
-boundary	SoundManager.playSound/6	1	reimplemented(docs/CLIENT_LOCKSTEP.md#music-countdown-canonical: recorded, nothing plays; the silent library keeps no state the game reads)	-	replayed
-boundary	SoundManager.playSoundFX/3	1	reimplemented(docs/CLIENT_LOCKSTEP.md#music-countdown-canonical: recorded, nothing plays; the silent library keeps no state the game reads)	-	replayed
+boundary	SoundManager.playRandomMusicIfReady/0	1	reimplemented(docs/reference/client-simulation.md#music-countdown-canonical: the vanilla countdown with the No Sound library, same Random draws and call site)	-	replayed
+boundary	SoundManager.func_338_a/2	1	reimplemented(docs/reference/client-simulation.md#music-countdown-canonical: the listener position only moves the silent library)	-	replayed
+boundary	SoundManager.playStreaming/6	1	reimplemented(docs/reference/client-simulation.md#music-countdown-canonical: recorded, nothing plays; the silent library keeps no state the game reads)	-	replayed
+boundary	SoundManager.playSound/6	1	reimplemented(docs/reference/client-simulation.md#music-countdown-canonical: recorded, nothing plays; the silent library keeps no state the game reads)	-	replayed
+boundary	SoundManager.playSoundFX/3	1	reimplemented(docs/reference/client-simulation.md#music-countdown-canonical: recorded, nothing plays; the silent library keeps no state the game reads)	-	replayed
 boundary	StatFileWriter.readStat/2	1	replayed	-	replayed
 boundary	StatFileWriter.hasAchievementUnlocked/1	1	replayed	-	replayed
 boundary	StatFileWriter.func_27175_b/0	1	skipped(stats server exchange: never reached in singleplayer)	-	skipped(stats server exchange: never reached in singleplayer)

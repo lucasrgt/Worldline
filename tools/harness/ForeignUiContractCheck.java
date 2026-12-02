@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** Compiles the reflection-only Butter bridge without mapped Minecraft inputs. */
+/** Compiles and runs the reflection-only foreign UI bridge without mapped Minecraft inputs. */
 public final class ForeignUiContractCheck {
     private final Path root = Paths.get("").toAbsolutePath().normalize();
 
@@ -26,11 +26,15 @@ public final class ForeignUiContractCheck {
                 "-d", output.toString(), root.resolve(
                         "adapters/b173-client/src/main/java/worldline/b173/B173ForeignUi.java").toString(),
                 root.resolve("adapters/b173-client/src/main/java/worldline/b173/B173ForeignAttributes.java")
+                        .toString(),
+                root.resolve("adapters/b173-client/src/main/java/worldline/b173/B173ForeignUiHosts.java")
                         .toString()));
         compile.addAll(javaFiles(root.resolve("adapters/b173-client/contract-src")));
         run(compile);
-        run(Arrays.asList("java", "-classpath", output + System.getProperty("path.separator") + api,
-                "worldline.b173.B173ForeignUiContract"));
+        String classpath = output + System.getProperty("path.separator") + api;
+        run(Arrays.asList("java", "-classpath", classpath, "worldline.b173.B173ForeignUiContract"));
+        run(Arrays.asList("java", "-Dworldline.ui.hosts=foreignui.testing.HostUi", "-classpath", classpath,
+                "worldline.b173.B173ForeignUiContract", "registered"));
     }
 
     private List<String> javaFiles(Path source) throws IOException {

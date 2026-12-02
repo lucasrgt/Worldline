@@ -85,12 +85,11 @@ public final class Gate {
 
     private void executePhase(String[] arguments, boolean runtime, boolean useSlot, boolean runtimeLease)
             throws Exception {
-        int slots = useSlot ? verifySlots() : 0; Path legacy = runtime ? legacyRuntimeLock() : null;
+        int slots = useSlot ? verifySlots() : 0;
         List<String> command = new ArrayList<>(List.of(javaTool("java"),
                 root.resolve("tools/harness/FairLeaseCommand.java").toString(), root.toString(),
                 control.toString(), Long.toString(waitMillis), Integer.toString(slots),
-                Boolean.toString(runtime), Boolean.toString(runtimeLease),
-                legacy == null ? "-" : legacy.toString()));
+                Boolean.toString(runtime), Boolean.toString(runtimeLease)));
         command.addAll(Arrays.asList(arguments));
         int exit = waitFor(new ProcessBuilder(command).directory(root.toFile()).inheritIO().start(), 0);
         if (exit != 0) System.exit(exit);
@@ -265,16 +264,6 @@ public final class Gate {
         String base = os.contains("win") ? System.getenv("LOCALAPPDATA") : System.getenv("XDG_RUNTIME_DIR");
         if (base == null || base.isBlank()) base = System.getProperty("java.io.tmpdir");
         return Path.of(base).toAbsolutePath().normalize().resolve("worldline/locks");
-    }
-
-    private Path legacyRuntimeLock() {
-        String override = System.getenv("WORLDLINE_RUNTIME_LOCK");
-        if (override != null && !override.isBlank()) return Path.of(override).toAbsolutePath().normalize();
-        for (Path ancestor = root; ancestor != null; ancestor = ancestor.getParent()) {
-            Path candidate = ancestor.resolve("worldline-swarm-control/official-runtime.lock");
-            if (Files.isRegularFile(candidate)) return candidate.toAbsolutePath().normalize();
-        }
-        return null;
     }
 
     private static long waitMillis() {

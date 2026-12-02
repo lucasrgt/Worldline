@@ -10,7 +10,7 @@ public final class AtlasCoverageTest {
 
     public static void main(String[] arguments) {
         AtlasStore store = AtlasStore.standard(Paths.get("."));
-        require(AtlasSubsystems.ALL.length == 29, "subsystem denominator");
+        require(AtlasSubsystems.ALL.length == 28, "subsystem denominator");
         require(store.kind(AtlasKind.COVERAGE_UNIT).size()
                 == AtlasSubsystems.ALL.length * AtlasSubsystems.DIMENSIONS.length,
                 "unit count");
@@ -172,10 +172,8 @@ public final class AtlasCoverageTest {
         for (AtlasRecord gap : gaps) {
             if (gap.id().startsWith("atlas.coverage-unit.")) coverageGaps.add(gap.id());
         }
-        // Aero smokes were the only evidence for these units; they are open gaps until replaced.
         Set<String> expectedGaps = new HashSet<String>(java.util.Arrays.asList(
-                "atlas.coverage-unit.aero.ORACLE", "atlas.coverage-unit.aero.TESTABILITY",
-                "atlas.coverage-unit.aero.REPRODUCIBILITY", "atlas.coverage-unit.animation.ORACLE",
+                "atlas.coverage-unit.animation.ORACLE",
                 "atlas.coverage-unit.animation.TESTABILITY",
                 "atlas.coverage-unit.animation.REPRODUCIBILITY"));
         require(coverageGaps.equals(expectedGaps),

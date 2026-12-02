@@ -36,7 +36,6 @@ final class AtlasClusterHypotheses {
         records.add(gap("beds-sleep", "dimensions"));
         records.add(gap("player-env-damage", "player"));
         records.add(gap("handshake-packets", "protocol"));
-        records.add(gap("aero-unpromoted-intercepts", "aero"));
         return Collections.unmodifiableList(records);
     }
 

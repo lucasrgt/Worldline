@@ -15,7 +15,7 @@ Traveling the offset frame links to the existing Nether interior rather
 than creating a new portal `90` column at the scaled destination.
 Exact generated-portal coordinates stay out of the frozen signal because
 vanilla search may pick a nearby column. Headless `B173WireClient` only.
-No GUI. No Aero.
+No GUI.
 
 Frozen trace:
 

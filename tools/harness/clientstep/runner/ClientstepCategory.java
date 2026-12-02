@@ -1,7 +1,7 @@
 /**
  * Coverage category of a client class by its RetroMCP name. Everything not matched is game
  * logic; the excluded families are rendering, GL/windowing, audio, library, and multiplayer
- * networking (unreachable in a singleplayer world). See docs/CLIENT_LOCKSTEP.md.
+ * networking (unreachable in a singleplayer world). See docs/reference/client-simulation.md.
  */
 final class ClientstepCategory {
   private static final String[][] RULES = {

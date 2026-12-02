@@ -112,7 +112,7 @@ mapping file is committed.
 
 | Project | License | Upstream | How Worldline uses it |
 | --- | --- | --- | --- |
-| Butter | Not stated (no LICENSE file upstream) | [github.com/lucasrgt/Butter](https://github.com/lucasrgt/Butter) | The b1.7.3 client adapter binds to Butter's test surface by reflection; `adapters/b173-client/contract-src/butter/testing/` holds a test-only interface shape, no Butter code |
+| Butter | Not stated (no LICENSE file upstream) | [github.com/lucasrgt/Butter](https://github.com/lucasrgt/Butter) | Reference consumer of the foreign UI contract: the b1.7.3 client adapter binds Butter's `butter.testing.HostUi` test surface by reflection. No Butter code is in the tree; `adapters/b173-client/contract-src/foreignui/testing/` holds a neutral test host |
 | BetaVault | MIT | [github.com/lucasrgt/BetaVault](https://github.com/lucasrgt/BetaVault) | Item-reference extension studied in the 1.x archive; reference only |
 | Lazuli | Private repository | [github.com/lucasrgt/lazuli-mc](https://github.com/lucasrgt/lazuli-mc) | Consumer of Worldline's evidence; nothing flows back |
 

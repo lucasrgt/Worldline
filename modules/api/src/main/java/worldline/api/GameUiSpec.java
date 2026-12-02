@@ -45,7 +45,8 @@ public final class GameUiSpec {
     }
 
     /**
-     * Maps Aero Machine Maker {@code guiComponents} plus implicit player inventory.
+     * Maps a GUI builder's component list (slots, bars, tanks, search boxes, scrollbars) plus the
+     * implicit player inventory.
      * Unknown types fail closed. Separators are omitted.
      */
     public static GameUiSpec fromBuilder(String screen, List<Part> parts) {
@@ -128,7 +129,7 @@ public final class GameUiSpec {
         return count == null ? name : name + "." + count;
     }
 
-    /** One Aero {@code guiComponents} entry. {@code name} may be null to auto-name. */
+    /** One GUI builder component. {@code name} may be null to auto-name. */
     public static final class Part {
         public final String type, name, slotType;
 

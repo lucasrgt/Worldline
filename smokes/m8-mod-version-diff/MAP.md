@@ -51,5 +51,5 @@ Generated JARs, traces, results, classes, and evidence remain under ignored
 
 The mod deltas are explicitly enabled controlled modifications; vanilla
 equivalence is owned by the immediately preceding client oracle cycle. M8
-qualifies two versions on b1.7.3 / API 1 only. See `docs/M8_RESULTS.md` for the
+qualifies two versions on b1.7.3 / API 1 only. See `docs/history/1.x/M8_RESULTS.md` (tag `docs-history-1.x`) for the
 portable result semantics and non-claims.

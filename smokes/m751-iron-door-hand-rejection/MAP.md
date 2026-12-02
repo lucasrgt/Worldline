@@ -17,7 +17,7 @@ reader persists both halves unchanged.
 This map does not claim powered iron-door behavior, lever or redstone
 activation (M118), wooden-door toggling (M277), door sound events (M629),
 trapdoors, or any open-state metadata. Headless `B173WireClient` only.
-No GUI. No Aero.
+No GUI.
 
 Frozen trace:
 

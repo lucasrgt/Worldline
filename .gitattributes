@@ -7,3 +7,13 @@
 *.zip binary
 **/descriptors/**/worldline-mod.properties text eol=lf
 .githooks/* text eol=lf
+
+# Frozen evidence: generated traces, hash files and tables. Reviewed by their PIN, not by diff.
+evidence/**/*.trace -diff linguist-generated
+evidence/**/*.sha256 -diff linguist-generated
+evidence/**/*.digest -diff linguist-generated
+evidence/**/*.tsv -diff linguist-generated
+tools/harness/*/evidence/**/*.trace -diff linguist-generated
+tools/harness/*/evidence/**/*.sha256 -diff linguist-generated
+tools/harness/*/evidence/**/*.digest -diff linguist-generated
+tools/harness/*/evidence/**/*.tsv -diff linguist-generated

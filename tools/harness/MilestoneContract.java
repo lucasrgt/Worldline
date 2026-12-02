@@ -127,11 +127,11 @@ final class MilestoneContract {
     }
 
     static void selfTest() {
-        validateToolingQualification("m1-example", "aero-frame-census",
+        validateToolingQualification("m1-example", "trace-divergence",
                 "atlas.experiment.m1-example", "contract-evidence", "", "");
         validateToolingQualification("m1-draft", null, "not-applicable", "not-applicable",
                 "draft has no experiment", "draft has no contract");
-        expectQualificationFailure("m1-example", "aero-frame-census",
+        expectQualificationFailure("m1-example", "trace-divergence",
                 "atlas.experiment.wrong", "contract-evidence", "", "");
         expectQualificationFailure("m1-example", null,
                 "atlas.experiment.m1-example", "contract-evidence", "", "");

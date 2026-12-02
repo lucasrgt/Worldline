@@ -16,7 +16,7 @@ bit 2 is the tamed/collar flag. Persisted Wolf `Owner` NBT equals
 
 This map does not re-qualify M420 red-collar dye `351:4`, M449 wild pack
 anger, M468 tamed assist, or M583 sit/stand. Headless `B173WireClient` only.
-No GUI. No Aero.
+No GUI.
 
 Frozen trace:
 

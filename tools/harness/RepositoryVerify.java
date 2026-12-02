@@ -77,10 +77,9 @@ final class RepositoryVerify {
         report.step("smoke-runners", () -> new SmokeRunnerBuild(root, build).compile());
         List<Path> outputs = report.value("modules",
                 () -> new ModuleBuild(root, build, config.values(), modules).compileAll());
-        report.step("portable-adapters", () -> {
-            new PortableAdapterCheck(root, build, config.required("java.release")).execute();
-            harness("ForeignUiContractCheck");
-        });
+        report.step("portable-adapters",
+                () -> new PortableAdapterCheck(root, build, config.required("java.release")).execute());
+        report.step("foreign-ui-contract", () -> harness("ForeignUiContractCheck"));
         report.step("release-artifacts", () -> {
             Path distribution = root.resolve(".worldline/dist/testkit");
             if (Files.exists(distribution, java.nio.file.LinkOption.NOFOLLOW_LINKS))
@@ -126,8 +125,6 @@ final class RepositoryVerify {
                 "local/mappings/feather-gen2-b1.7.3-build.1-v2.jar",
                 "mappings/b1.7.3/retromcp-generated.properties",
                 "local/workspaces/b1.7.3/conf/mappings.tiny",
-                "mappings/b1.7.3/sem-m11.properties",
-                "mappings/b1.7.3/sem-m12.properties",
                 "mappings/b1.7.3/sem-m13.properties",
                 "mappings/b1.7.3/sem-m13-retractions.properties"));
     }

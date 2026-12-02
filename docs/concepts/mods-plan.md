@@ -45,7 +45,7 @@ Version 2 went to socketless players, so mods use `lockstep-script 3` and `locks
 `loader`, `mod`, `mod-config` and `mod-seed` header lines, namespaced ids in inputs, a registry
 snapshot, tile entities with a canonical NBT hash, NBT hashes of mod entities, and `k` lines for
 mod packets (id, channel, length, hash). Versions 1 and 2 stay valid. The format is specified in
-[the server lockstep](../SERVER_LOCKSTEP.md#version-3-loaders-and-mods). Crossplay uses a separate
+[the server lockstep](../reference/server-simulation.md#version-3-loaders-and-mods). Crossplay uses a separate
 `wire-trace 1`.
 
 A variant PIN adds `loader.N=id@sha256`, `mod.N=id@sha256` (sorted), `mod.config.sha256`,
@@ -62,7 +62,7 @@ A variant PIN adds `loader.N=id@sha256`, `mod.N=id@sha256` (sorted), `mod.config
    loader and StationAPI in `artifacts/loaders/`; re-freeze `m620-stationapi-testkit-driver` and
    `b173-stationapi-world-controls-cycle`, which wait for it.
 5. Babric/StationAPI server lockstep and the intermediary twin. Done: `stationapi` and
-   `stationapi+probe` ([the server lockstep](../SERVER_LOCKSTEP.md#stationapi-server-knot)). The
+   `stationapi+probe` ([the server lockstep](../reference/server-simulation.md#stationapi-server-knot)). The
    official server JAR runs under Knot (`loader.launch=knot`) with the loader, the intermediary
    mappings and fifteen pinned runtime libraries; `LockstepRemap` generates the intermediary twin
    from the official one and the pinned `babric-intermediary-b1.7.3` mappings (the runtime
@@ -79,7 +79,7 @@ A variant PIN adds `loader.N=id@sha256`, `mod.N=id@sha256` (sorted), `mod.config
 9. One to three user-supplied third-party reference mods. Done for Minecraft 1.2.5 Forge server
    mods (`ironchests`, `codechickencore` + `enderstorage`, and `railcraft`, with third-party
    traces, PINs, and per-mod coverage kept local under `local/` pending publication approval); see
-   [Minecraft 1.2.5 mod variants](../MODS_1.2.5.md).
+   [Minecraft 1.2.5 mod variants](../reference/mods-1.2.5.md).
 10. The projection tool and Lazuli's bridge contract with property tests.
 11. Minecraft 1.2.5 game version: official JARs, Protocol 29 vanilla lockstep, and loader-neutral
     `forge-1.2.5` variant (`evidence/1.2.5/forge-1.2.5/server-simulation/`). Done.

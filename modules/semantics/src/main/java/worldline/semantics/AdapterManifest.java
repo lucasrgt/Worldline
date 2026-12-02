@@ -17,7 +17,8 @@ import worldline.api.SemanticMapping;
 
 /**
  * Fail-closed adapter site list. Drivers implement a game runtime. Extensions
- * bind overlay sites to catalog roles. The catalog never owns Aero types.
+ * bind overlay sites to catalog roles. Foreign types fail closed: an owner
+ * prefix must be a worldline/ package and every subject must resolve in the catalog.
  */
 public final class AdapterManifest {
     public static final String SCHEMA = "worldline.adapter.semantics.v1";
@@ -56,7 +57,6 @@ public final class AdapterManifest {
             throw new IllegalArgumentException("adapter kind");
         }
         String prefix = required(fields, "owner.prefix");
-        rejectExternal(prefix);
         if (!prefix.startsWith("worldline/") || !prefix.endsWith("/")) {
             throw new IllegalArgumentException("owner.prefix must be a worldline/ package");
         }
@@ -77,7 +77,6 @@ public final class AdapterManifest {
                 int dot = subject.lastIndexOf('.');
                 if (dot <= 0) throw new IllegalArgumentException("invalid subject " + subject);
                 String owner = subject.substring(0, dot), name = subject.substring(dot + 1);
-                rejectExternal(owner);
                 SemanticMapping symbol = catalog.symbol(owner, name);
                 if (!symbol.role().equals(subjectRole)) {
                     throw new IllegalArgumentException("subject " + subject
@@ -202,13 +201,6 @@ public final class AdapterManifest {
         String value = fields.getProperty(key);
         if (value == null || value.trim().isEmpty()) throw new IllegalArgumentException("missing " + key);
         return value.trim();
-    }
-
-    private static void rejectExternal(String owner) {
-        String value = owner.replace('.', '/');
-        if (value.startsWith("aero/") || value.contains("/aero/modellib")) {
-            throw new IllegalArgumentException("catalog must not own Aero types");
-        }
     }
 
     public static final class Site {

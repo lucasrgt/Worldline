@@ -17,7 +17,7 @@ The session stops after hurt and does not require death or drops.
 This map does not re-qualify M353 pig sword-damage hits-to-kill, M388
 zombie feather / skeleton arrow death drops, M444 remaining death drops,
 or M391 creeper Packet60 strength `3`. Headless `B173WireClient` only.
-No GUI. No Aero.
+No GUI.
 
 Frozen trace:
 

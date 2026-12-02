@@ -17,7 +17,7 @@ clean save plus fresh login.
 
 This map does not re-qualify M257 spawn-only type `12` or M424 detector
 occupancy `28:0->8`. It does not claim powered rail `27`, riding, chest carts,
-derail, or collision. Headless `B173WireClient` only. No GUI. No Aero.
+derail, or collision. Headless `B173WireClient` only. No GUI.
 
 Frozen trace:
 
