@@ -1066,6 +1066,78 @@ guards, and exhaustive bitmask switches), leaving **`770` uncovered branches acr
   - Remaining blocks (`BlockFire` 12, `BlockRedstoneWire` 8, `BlockFluid` 7 of 8, `BlockRail` 7, `BlockPortal` 6, `BlockFarmland` 6, `BlockButton` 5 of 26, `BlockRedstoneTorch` 5, `BlockLadder` 5, `BlockStationary` 5, `BlockPistonBase` 4 of 18, `BlockPistonMoving` 4 of 8, `BlockDoor` 4 of 10, `BlockBed` 4 of 8, `BlockLeaves` 4, `BlockRedstoneOre` 4, `BlockSapling` 3, `BlockCrops` 3, `BlockSand` 3, `BlockRedstoneRepeater` 2, `BlockDispenser` 2, `BlockPressurePlate` 2, `BlockSign` 2, `BlockMushroom` 2, `BlockTorch` 1 of 6, `BlockFlowing` 1, `BlockReed` 1, `BlockFlower` 1, `BlockStairs` 1, `BlockSnow` 1, `BlockIce` 1, `BlockSnowBlock` 1, `BlockGravel` 1, `Explosion` 1): ~118 branches total.
   - Worldgen feature terrain-clipping edges (`WorldGenTaiga1` 6, `WorldGenTaiga2` 6, `WorldGenForest` 6, `WorldGenTrees` 5, `ChunkProviderGenerate` 3, `BiomeGenBase` 2, `WorldGenDeadBush` 2, `WorldGenBigTree` 1, `WorldGenDungeons` 1, `WorldGenTallGrass` 1): 33 branches (also covered to `98.3%` reachable in the `worldgen ∪ server-simulation` union; see [unreachable code](unreachable-code.md)).
 
+### Rare-tail cases (44-run BEFORE vs 51-run AFTER, unfrozen)
+
+Seven Beta 1.7.3 vanilla cases aimed at the rare tail above. They are committed without
+`.sha256` files: the integration reseal freezes them. Each was run on a cloud VM as one unfrozen
+`--server-lockstep CASE` (4 processes, twins MATCH) under `WORLDLINE_LOCKSTEP_COVERAGE=1`; runtime
+is the wall time of that coverage run on 8 vCPUs, shared by up to three cases. "Alone" counts the
+simulation branches the case adds to the 44 frozen runs by itself.
+
+| Case | Ticks | Targets | Alone | Trace sha256 | Runtime |
+| --- | ---: | --- | ---: | --- | ---: |
+| `mp-rare-long-garden` | 13000 | random ticks and long timers: stairs light, farmland and crop shapes, sapling crowns at the build limit, lava fire spread, fire in rain, chicken egg, arrow 1200-tick and block loss, item age 6000, far-animal despawn | +39 | `1be6856b560e01bfaa9c37425d247e4460fac6a8603f5cb87d9fb3968cff586e` | 77 s |
+| `mp-rare-sleep-nightmare` | 1100 | `performSleepSpawning` reaching the bed, spot fallback, y clamps | +16 | `862ed94df3d469628ee02e52cb019f8ac6315a3bd8b63012e4f47ce694337272` | 61 s |
+| `mp-rare-player-odds` | 1320 | player one-offs: occupied-bed scan, flint, shears, ice over water, note on sand, furnace cart coal, pig rider and fall | +18 | `dc37027e077ecdff406e02d937212a3e2497fab3085953779a944427b5d596c6` | 71 s |
+| `mp-rare-wolf-creeper` | 420 | tamed-wolf care, owner blow, sourceless damage, creeper fuse with lost target | +7 | `22cbb2dd0c589a63c1e40029e3a0c68f69585fcec5a69864583d137d0fc02f00` | 49 s |
+| `mp-rare-boat-steer` | 140 | steered boat past the 0.4 clamps, wall wreck at speed, ridden boat punched apart | +11 | `01250ac3e4440441787600b182649462835727a36f19bc3e1b16907ad181de18` | 38 s |
+| `mp-rare-beds-portal` | 3000 | bed status edges, relog asleep, spawn bed gone, morning wake | +7 | `92e5764a84728e597ebea3dc85396b3aa1e16a6af99b9a438fb5766fdb8da52c` | 53 s |
+| `mp-rare-fishing-line` | 420 | hook on its own angler, line snap past 32 blocks | +3 | `8289b84f8cf2a29f5168866b4b081a4f6eee556e54860e713780bffe24295d5f` | 47 s |
+
+`mp-rare-long-garden` and `mp-rare-beds-portal` use `observe-every` (200 and 20). The sky-platform
+cases build relative to a player's feet (`pset`): a client climbs on ground with `move`, the
+platform is laid under it, the others `/tp` to it, so the random ±10 login offset does not matter.
+
+Aggregate simulation branches, 44 frozen runs plus the seven: `7,673 -> 7,771 / 8,879`
+(`86.4% -> 87.5%` raw, `90.9% -> 92.0%` of the `8,443` reachable; `770 -> 672` uncovered reachable).
+Branches added (union): `SpawnerAnimals.performSleepSpawning` 13, `EntityBoat.onUpdate` 9,
+`World.getBlockLightValue_do` 4, `BlockStationary.updateTick` 4, the sapling tree generators 7
+(`WorldGenForest` 3, `WorldGenTaiga2` 3, `WorldGenTrees` 1), `BlockFarmland` 6, `EntityPlayer` 7
+(`goToSleep` 2, `func_25051_a`, `func_27015_h`, `isPlayerFullyAsleep`, `onUpdate`,
+`readEntityFromNBT`), `EntityWolf` 4, `BlockBed` 4, `BlockSapling.updateTick` 3,
+`EntityArrow.onUpdate` 3, `BlockCrops` 3, two each in `BlockFire.updateTick`,
+`BlockLeaves.harvestBlock`, `BlockRedstoneOre.func_320_h`, `EntityCreeper.onUpdate`,
+`EntityFish.onUpdate` and `EntityPig`, and one each in `EntityChicken.onLivingUpdate` (egg),
+`EntityItem.onUpdate` (age 6000), `EntityLiving.func_27013_Q`, `EntityMinecart.interact`,
+`EntityCow.interact`, `EntityBoat.attackEntityFrom`, `EntityPlayerMP.wakeUpPlayer`,
+`Entity.updateRidden`, `World.setBlock`, `World.tick`, `World.updateEntityWithOptionalForce`,
+`BlockFluid.func_298_c`, `BlockGravel`, `BlockIce`, `BlockNote`, `BlockTNT`, `BlockSnow`,
+`BlockReed` and `BlockDispenser`: 98 in all. Seed-dependent ones moved between iterations
+(slimes, one fire spread direction, one tree height); the counts are those of the committed
+scripts. Branch-level counts come from the run's execution data analysed
+with JaCoCo's own analyzer, one synthetic line per instruction (an off-repo scratch tool), checked
+against the aggregate total.
+
+Targets found unreachable on a Beta 1.7.3 dedicated server while building these cases (not yet in
+`unreachable.tsv`):
+
+- `BlockStairs.updateTick`: stairs are never scheduled (every `scheduleUpdateTick` caller passes
+  its own id, stairs have no `tickOnLoad`), so the census row stays PARTIAL.
+- `EntityLightningBolt.<init>` fire placement (12): needs `difficultySetting >= 2`; the server's
+  difficulty is `spawn-monsters ? 1 : 0`.
+- `BlockMushroom.updateTick` second `isAirBlock`/`canBlockStay` test (2): repeats the first on an
+  unchanged cell. Spreading itself is covered.
+- `WorldGenTrees`/`WorldGenForest`/`WorldGenTaiga2` `y < 128 - h - 1` false (3): the height loop
+  already rejected `y + h + 1 > 127`.
+- `EntityWolf.interact` stack left after feeding (1): food stacks to 1 in Beta.
+- `Block.canPlaceBlockAt` false through `BlockCactus`/`BlockFlower`/`BlockCake` (3) and
+  `BlockPumpkin` (1): `World.canBlockBePlacedAt` only lets liquids, fire and snow through, and all
+  of them are ground cover.
+- `BlockTorch.updateTick` metadata 0 (1): `onBlockAdded` sets the facing before any tick.
+- `BlockRedstoneOre.updateTick` on unlit ore (1): only lit ore ticks.
+- `EntityCreeper.func_28013_b` negative fuse (1): decremented only from a positive value.
+- `BlockBed.blockActivated` second-half test after the nether explosion (1): needs a bed clicked
+  in the nether, outside these cases.
+
+Still uncovered and reachable, with what the cases above tried: `EntityPlayer.goToSleep` while
+already asleep (the click relative to a sleeper's feet missed the bed), `EntityPlayerMP` portal
+with the nether off and riding into a portal (`@314`, `@336`; the lit portal stood, the branch was
+not reached), map sync under chunk backpressure, `EntityFish` dead angler and dead hooked entity,
+the boat's snow-layer and dead-rider checks, wolf whining below 10 health, creeper killed by a
+skeleton, slimes (natural spawning, seen once and lost when the seeds moved), and the `World`,
+`Chunk`, `ChunkProviderServer`, `MetadataChunkBlock`, `ChunkCache` and `Teleporter` edges listed
+above.
+
 ### Historical server-gaps snapshot (19-run BEFORE vs 26-run AFTER)
 
 The tables below record the earlier server-gaps run before the setup fixes
