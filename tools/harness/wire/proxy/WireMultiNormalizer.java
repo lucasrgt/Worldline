@@ -43,7 +43,8 @@ public final class WireMultiNormalizer {
     int total = c1C2s.size() + c1S2c.size() + c2C2s.size() + c2S2c.size();
     StringBuilder sb = new StringBuilder();
     sb.append("wire-trace 2\nprotocol ").append(protocol).append("\nversion ").append(version)
-        .append("\nmode multi-client clients=2\nseed ").append(WireServerHandle.SEED).append("\npackets ").append(total)
+        .append("\nmode multi-client clients=2\nseed ").append(WireServerHandle.SEED)
+        .append("\npackets ").append(total)
         .append(" c1_c2s=").append(c1C2s.size()).append(" c1_s2c=").append(c1S2c.size())
         .append(" c2_c2s=").append(c2C2s.size()).append(" c2_s2c=").append(c2S2c.size())
         .append("\nentities ").append(entityMap.size())
