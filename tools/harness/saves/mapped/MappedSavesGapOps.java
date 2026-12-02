@@ -1,16 +1,23 @@
 import java.io.File;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.src.Chunk;
 import net.minecraft.src.ChunkCoordinates;
 import net.minecraft.src.ConvertProgressUpdater;
 import net.minecraft.src.Entity;
 import net.minecraft.src.EntityPlayer;
 import net.minecraft.src.EntityPlayerMP;
+import net.minecraft.src.ISaveHandler;
 import net.minecraft.src.Item;
 import net.minecraft.src.ItemInWorldManager;
 import net.minecraft.src.ItemStack;
 import net.minecraft.src.MapData;
+import net.minecraft.src.MapStorage;
+import net.minecraft.src.McRegionChunkLoader;
 import net.minecraft.src.MinecraftException;
+import net.minecraft.src.RegionFile;
+import net.minecraft.src.RegionFileCache;
 import net.minecraft.src.SaveConverterMcRegion;
+import net.minecraft.src.SaveOldDir;
 import net.minecraft.src.StatList;
 import net.minecraft.src.TileEntityNote;
 import net.minecraft.src.TileEntityPiston;
@@ -170,5 +177,83 @@ final class MappedSavesGapOps {
       throw new IllegalStateException("missing map: " + mapName);
     }
     data.func_28146_a();
+  }
+
+  static void saveWorldInfoDirect(WorldServer w) {
+    w.getWorldFile().func_22094_a(w.getWorldInfo());
+  }
+
+  static void useMapAndUpdate(MinecraftServer server, WorldServer w, int mapId, String user,
+      int updates, int packets, boolean keepHeld) {
+    EntityPlayerMP player = server.configManager.getPlayerEntity(user);
+    ItemStack stack = new ItemStack(358, 1, mapId);
+    for (int i = 0; i < updates; i++) {
+      Item.field_28021_bb.func_28018_a(stack, w, player, 0, true);
+    }
+    for (int i = 0; i < packets; i++) {
+      Item.field_28021_bb.func_28022_b(stack, w, player);
+    }
+    if (!keepHeld) {
+      player.inventory.mainInventory[0] = null;
+      Item.field_28021_bb.func_28018_a(stack, w, player, 0, false);
+    }
+  }
+
+  static String probeSaveEdgeFailures(MinecraftServer server, WorldServer w, File tmpDir) {
+    try {
+      SavesEdgeCases.setupSwapFailureFixture(tmpDir);
+      SaveOldDir fail = new SaveOldDir(tmpDir, "fail", true);
+      fail.func_22095_a(w.getWorldInfo(), w.playerEntities);
+      fail.func_22094_a(w.getWorldInfo());
+      boolean newCleaned = !new File(new File(tmpDir, "fail"), "level.dat_new").exists();
+      if (!w.playerEntities.isEmpty()) {
+        fail.writePlayerData((EntityPlayer) w.playerEntities.get(0));
+      }
+      fail.func_22093_e();
+
+      boolean lockErr = false;
+      try {
+        new SaveOldDir(tmpDir, "lockfail", false);
+      } catch (RuntimeException expected) {
+        lockErr = true;
+      }
+
+      WorldInfo copy = new WorldInfo(w.getWorldInfo());
+      copy.setIsRaining(!copy.getIsRaining());
+      copy.setIsThundering(!copy.getIsThundering());
+      int dim = copy.getDimension();
+
+      File badMapDir = new File(tmpDir, "badmap");
+      File mixMapDir = new File(tmpDir, "mixmap");
+      SavesEdgeCases.setupMapStorageFixtures(badMapDir, mixMapDir);
+      new MapStorage(new SaveOldDir(tmpDir, "badmap", false));
+      ISaveHandler mixSh = new SaveOldDir(tmpDir, "mixmap", false);
+      MapStorage mixMs = new MapStorage(mixSh);
+      boolean nullDataErr = false;
+      try {
+        mixMs.func_28177_a("bad", null);
+      } catch (RuntimeException expected) {
+        nullDataErr = true;
+      }
+
+      SavesEdgeCases.setupAlphaReconvertFixture(tmpDir, SavesRandom.WORLD_SEED);
+      SaveConverterMcRegion conv = new SaveConverterMcRegion(tmpDir);
+      boolean convOk = conv.converMapToMCRegion("conv", new ConvertProgressUpdater(server));
+
+      File unaligned = SavesEdgeCases.setupUnalignedRegionFile(tmpDir);
+      new RegionFile(unaligned).close();
+      int unalignedHdr = SavesRegionScan.regionHeaderEntry(unaligned, 0, 0);
+
+      File wrongDir = new File(tmpDir, "wrongloc");
+      SavesEdgeCases.setupWrongLocMcr(wrongDir);
+      Chunk relocated = new McRegionChunkLoader(wrongDir).loadChunk(w, 0, 0);
+      RegionFileCache.func_22122_a();
+      return "new_cleaned=" + newCleaned + ":lock_err=" + lockErr + ":dim=" + dim
+          + ":null_map=" + nullDataErr + ":reconv=" + convOk
+          + ":unaligned_len=" + unaligned.length() + ":hdr0=" + unalignedHdr
+          + ":wrong_loc_x=" + (relocated != null ? relocated.xPosition : -1);
+    } catch (Exception error) {
+      throw new IllegalStateException("probeSaveEdgeFailures failed", error);
+    }
   }
 }

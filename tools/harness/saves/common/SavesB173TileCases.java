@@ -97,17 +97,40 @@ final class SavesB173TileCases {
     game.setBlock(SavesGame.OVERWORLD, 12, 81, 12, 52, 0);
     game.configureSpawner(SavesGame.OVERWORLD, 12, 81, 12, "Zombie", 32767);
 
-    // 8. Moving piston TileEntity (block 36) -> all 8 vanilla b1.7.3 TileEntity types.
-    game.placeMovingPistonB173(SavesGame.OVERWORLD, 14, 81, 12, 1, 0, 3, true, false, 0.5F);
+    // 8. Moving piston TileEntity (block 36) -> all vanilla TileEntity types.
+    if (game.is125()) {
+      game.placeMovingPiston(SavesGame.OVERWORLD, 14, 81, 12, 1, 0, 3, true, false, 0.5F);
+    } else {
+      game.placeMovingPistonB173(SavesGame.OVERWORLD, 14, 81, 12, 1, 0, 3, true, false, 0.5F);
+    }
+    if (game.is125()) {
+      game.setChestSlotEnchanted(SavesGame.OVERWORLD, 2, 81, 4, 10, 276, 1, 50,
+          new int[][] {{16, 5}, {21, 3}});
+      game.setBlock(SavesGame.OVERWORLD, 0, 81, 14, 116, 0);
+      game.setBlock(SavesGame.OVERWORLD, 2, 81, 14, 117, 7);
+      game.setBrewingSlot(SavesGame.OVERWORLD, 2, 81, 14, 0, 373, 1, 16);
+      game.setBrewingSlot(SavesGame.OVERWORLD, 2, 81, 14, 1, 373, 1, 8194);
+      game.setBrewingSlot(SavesGame.OVERWORLD, 2, 81, 14, 2, 373, 1, 16396);
+      game.setBrewingSlot(SavesGame.OVERWORLD, 2, 81, 14, 3, 377, 1, 0);
+      game.configureBrewingStand(SavesGame.OVERWORLD, 2, 81, 14, 0);
+      game.setBlock(SavesGame.OVERWORLD, 4, 81, 14, 117, 0);
+      game.setBlock(SavesGame.OVERWORLD, 6, 81, 14, 119, 0);
+      game.setBlock(SavesGame.OVERWORLD, 8, 81, 14, 93, 2);
+      game.scheduleBlockTick(SavesGame.OVERWORLD, 8, 81, 14, 93, 8);
+      game.setBlock(SavesGame.OVERWORLD, 10, 82, 14, 12, 0);
+      game.scheduleBlockTick(SavesGame.OVERWORLD, 10, 82, 14, 12, 6);
+    }
 
     game.drainLighting(SavesGame.OVERWORLD);
     game.stopServer();
+    game.drainIo();
   }
 
   static void tileEntitiesEdgeReload(SavesGame game, File runDir) throws IOException {
     SavesCases.writeProperties(runDir, false);
     File worldDir = new File(runDir, "world");
-    List<int[]> chunks = SavesRegionScan.presentChunks(new File(worldDir, "region"), ".mcr");
+    String ext = game.is125() ? ".mca" : ".mcr";
+    List<int[]> chunks = SavesRegionScan.presentChunks(new File(worldDir, "region"), ext);
     game.create(runDir, SavesRandom.WORLD_SEED);
     for (int[] c : chunks) {
       game.preloadChunk(SavesGame.OVERWORLD, c[0], c[1]);
@@ -160,9 +183,28 @@ final class SavesB173TileCases {
     SavesB173Cases.require(checks.get(21).endsWith("MobSpawner[Spider:-1]"), checks.get(21));
     SavesB173Cases.require(checks.get(22).endsWith("MobSpawner[Zombie:32767]"), checks.get(22));
     SavesB173Cases.require(checks.get(23).endsWith("Piston[1:0:3:true:0.5]"), checks.get(23));
+    if (game.is125()) {
+      String enchChest = game.inspectTileEntity(0, 2, 81, 4);
+      String enc = game.inspectTileEntity(0, 0, 81, 14);
+      String brewAct = game.inspectTileEntity(0, 2, 81, 14);
+      String brewIdle = game.inspectTileEntity(0, 4, 81, 14);
+      String portal = game.inspectTileEntity(0, 6, 81, 14);
+      SavesB173Cases.require(enchChest.contains("{16:5;21:3}"), enchChest);
+      SavesB173Cases.require(enc.startsWith("EnchantTable["), enc);
+      SavesB173Cases.require(brewAct.startsWith("Cauldron[brew=400 ")
+          && brewAct.contains("3:377x1@0"), brewAct);
+      SavesB173Cases.require(brewIdle.equals("Cauldron[brew=0 slots=]"), brewIdle);
+      SavesB173Cases.require(portal.startsWith("Airportal["), portal);
+      checks.add("ench_chest=true");
+      checks.add("enchant_table=" + enc);
+      checks.add("brewing_active=" + brewAct);
+      checks.add("brewing_idle=" + brewIdle);
+      checks.add("end_portal=" + portal);
+    }
 
     SavesB173Cases.writeGuard(runDir, checks);
     game.stopServer();
+    game.drainIo();
   }
 
   private static void fillFullChest(SavesGame game, int x, int y, int z, int variant) {

@@ -203,4 +203,24 @@ interface SavesGame {
   default void markMapDirty(int dim, String mapName) {
     throw new UnsupportedOperationException("b1.7.3 gap op");
   }
+
+  default void saveWorldInfoDirect(int dim) {
+    throw new UnsupportedOperationException("saves gap op");
+  }
+
+  default String probeSaveEdgeFailures(File tmpDir) {
+    throw new UnsupportedOperationException("saves gap op");
+  }
+
+  default void useMapAndUpdate(int dim, int mapId, String username, int updates, int packets,
+      boolean keepHeld) {
+    throw new UnsupportedOperationException("saves gap op");
+  }
+
+  default void triggerChunkQueueOverlap(int dim, int startCx, int count, int cz) {
+  }
+
+  default void convertMcRegionEdge(File runDir) {
+    throw new UnsupportedOperationException("1.2.5 only");
+  }
 }

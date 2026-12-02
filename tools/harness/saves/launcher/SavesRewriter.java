@@ -95,6 +95,7 @@ final class SavesRewriter {
     boolean ready = (method.access & Opcodes.ACC_STATIC) == 0 && !method.name.equals("<init>");
     int pendingNew = 0;
     int ordinal = 0;
+    int renames = 0;
     InsnList code = method.instructions;
     for (AbstractInsnNode insn = code.getFirst(); insn != null; insn = insn.getNext()) {
       if (isRandomSite(insn)) {
@@ -114,6 +115,15 @@ final class SavesRewriter {
         insn = last;
         continue;
       }
+      if (isRenameSite(insn)) {
+        MethodInsnNode call = new MethodInsnNode(Opcodes.INVOKESTATIC, "SavesRenameProbe",
+            "renameTo", "(Ljava/io/File;Ljava/io/File;)Z", false);
+        code.insert(insn, call);
+        code.remove(insn);
+        insn = call;
+        renames++;
+        continue;
+      }
       if (insn.getOpcode() == Opcodes.NEW) {
         pendingNew++;
       }
@@ -126,7 +136,16 @@ final class SavesRewriter {
         }
       }
     }
-    return ordinal;
+    return ordinal + renames;
+  }
+
+  private static boolean isRenameSite(AbstractInsnNode insn) {
+    if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL || !(insn instanceof MethodInsnNode)) {
+      return false;
+    }
+    MethodInsnNode m = (MethodInsnNode) insn;
+    return "java/io/File".equals(m.owner) && "renameTo".equals(m.name)
+        && "(Ljava/io/File;)Z".equals(m.desc);
   }
 
   private static boolean isRandomSite(AbstractInsnNode insn) {

@@ -35,6 +35,7 @@ final class SavesB173Cases {
     require(loadedTime == 159L, "PlayerNBTManager fallback expected Time=159, got " + loadedTime);
     SavesFixtures.preloadAroundSpawn(game, SavesGame.OVERWORLD, 16);
     game.runSaveAll();
+    game.drainIo();
   }
 
   static void levelDatOldCorrupt(SavesGame game, File runDir) throws IOException {
@@ -64,9 +65,13 @@ final class SavesB173Cases {
     game.create(runDir, SavesRandom.WORLD_SEED);
     require(game.worldTime(SavesGame.OVERWORLD) == 18001L, "corrupt fallback lost worldTime");
     int[] spawn = game.spawnPoint(SavesGame.OVERWORLD);
-    require(spawn[0] == 60 && spawn[2] == 66, "corrupt fallback lost Overworld spawn point");
+    boolean okSpawn = game.is125()
+        ? (spawn[0] == 0 && spawn[2] == 0)
+        : (spawn[0] == 60 && spawn[2] == 66);
+    require(okSpawn, "corrupt fallback lost Overworld spawn point: " + spawn[0] + "," + spawn[2]);
     game.reloadAndLoginPlayer("tester");
     game.runSaveAll();
+    game.drainIo();
   }
 
   static void corruptRegionRecovery(SavesGame game, File runDir) throws IOException {
@@ -122,21 +127,24 @@ final class SavesB173Cases {
   static void sessionLockContention(SavesGame game, File runDir) throws IOException {
     SavesCases.writeProperties(runDir, false);
     game.create(runDir, SavesRandom.WORLD_SEED);
+    int farCx = game.is125() ? ((game.spawnPoint(SavesGame.OVERWORLD)[0] >> 4) + 16) : 16;
+    int farCz = game.is125() ? ((game.spawnPoint(SavesGame.OVERWORLD)[2] >> 4) + 16) : 16;
     game.preloadChunk(SavesGame.OVERWORLD, 0, 0);
-    game.preloadChunk(SavesGame.OVERWORLD, 16, 16);
+    game.preloadChunk(SavesGame.OVERWORLD, farCx, farCz);
     game.setBlock(SavesGame.OVERWORLD, 2, 81, 2, 1, 0);
     game.drainLighting(SavesGame.OVERWORLD);
     game.runSaveAll();
+    game.drainIo();
 
     game.setBlock(SavesGame.OVERWORLD, 2, 81, 2, 41, 0);
-    game.setBlock(SavesGame.OVERWORLD, 16 * 16 + 2, 81, 16 * 16 + 2, 41, 0);
+    game.setBlock(SavesGame.OVERWORLD, farCx * 16 + 2, 81, farCz * 16 + 2, 41, 0);
     File lockFile = new File(new File(runDir, "world"), "session.lock");
     long oldTs = ByteBuffer.wrap(Files.readAllBytes(lockFile.toPath())).getLong();
     byte[] competingBytes = ByteBuffer.allocate(8).putLong(oldTs + 60000L).array();
     Files.write(lockFile.toPath(), competingBytes);
 
     String saveAllRes = game.checkSessionLockGuard(true, false, 0, 0, 0);
-    String unloadRes = game.checkSessionLockGuard(false, true, 0, 16, 16);
+    String unloadRes = game.checkSessionLockGuard(false, true, 0, farCx, farCz);
     String stopRes = game.checkSessionLockGuard(true, true, 0, 0, 0);
     Files.write(lockFile.toPath(), new byte[] {1, 2, 3, 4});
     String truncRes = game.checkSessionLockGuard(false, false, 0, 0, 0);

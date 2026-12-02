@@ -97,6 +97,63 @@ final class SavesCorruptRegionSeed {
     }
   }
 
+  static void writeEdgeRegionWorld(File worldDir, long seed) throws IOException {
+    File regionDir = new File(worldDir, "region");
+    SavesMcRegionSeed.mkdirs(regionDir);
+    SavesAlphaSeed.writeB173LevelDat(new File(worldDir, "level.dat"), seed, 19132, 600L, false);
+    int[] locations = new int[1024];
+    int[] timestamps = new int[1024];
+    ByteArrayOutputStream body = new ByteArrayOutputStream();
+    int nextSector = 2;
+
+    // (1,0): 1-sector chunk (later grows past 4 KB -> 2+ sectors).
+    byte[] c1 = SavesMcRegionSeed.zlib(SavesAlphaSeed.buildB173ChunkNbt(1, 0, 1, 1, false, false));
+    nextSector = appendPayload(locations, timestamps, body, nextSector, 1, 0, 2, c1, 1);
+
+    // (2,0): 3-sector chunk (later shrinks to 1 sector -> opens a 3-sector free hole).
+    byte[] c2 = SavesMcRegionSeed.zlib(SavesAlphaSeed.buildB173ChunkNbt(2, 0, 1, 1, false, false));
+    nextSector = appendPayload(locations, timestamps, body, nextSector, 2, 0, 2, c2, 3);
+
+    // (3,0): 1-sector blocker separating the freed slots.
+    byte[] c3 = SavesMcRegionSeed.zlib(SavesAlphaSeed.buildB173ChunkNbt(3, 0, 1, 1, false, false));
+    nextSector = appendPayload(locations, timestamps, body, nextSector, 3, 0, 2, c3, 1);
+
+    // (4,0): normal 1-sector chunk at (4,0).
+    byte[] c4 = SavesMcRegionSeed.zlib(SavesAlphaSeed.buildB173ChunkNbt(4, 0, 1, 41, false, false));
+    nextSector = appendPayload(locations, timestamps, body, nextSector, 4, 0, 2, c4, 1);
+
+    // (6,0): clean pre-overflow 1-sector chunk with Gold marker (41) and solid stone y=1..64.
+    byte[] c6 = SavesMcRegionSeed.zlib(SavesAlphaSeed.buildB173ChunkNbt(6, 0, 1, 41, false, false));
+    appendPayload(locations, timestamps, body, nextSector, 6, 0, 2, c6, 1);
+
+    File reg = new File(regionDir, "r.0.0.mcr");
+    try (DataOutputStream out = new DataOutputStream(new FileOutputStream(reg))) {
+      for (int loc : locations) {
+        out.writeInt(loc);
+      }
+      for (int ts : timestamps) {
+        out.writeInt(ts);
+      }
+      out.write(body.toByteArray());
+    }
+  }
+
+  static void writeSingleChunkMcr(File file, int cx, int cz, byte[] rawNbt) throws IOException {
+    int[] locations = new int[1024];
+    int[] timestamps = new int[1024];
+    ByteArrayOutputStream body = new ByteArrayOutputStream();
+    appendPayload(locations, timestamps, body, 2, cx, cz, 2, SavesMcRegionSeed.zlib(rawNbt), 1);
+    try (DataOutputStream out = new DataOutputStream(new FileOutputStream(file))) {
+      for (int loc : locations) {
+        out.writeInt(loc);
+      }
+      for (int ts : timestamps) {
+        out.writeInt(ts);
+      }
+      out.write(body.toByteArray());
+    }
+  }
+
   private static int appendPayload(int[] locations, int[] timestamps, ByteArrayOutputStream body,
       int nextSector, int cx, int cz, int compType, byte[] payload, int minSectors)
       throws IOException {

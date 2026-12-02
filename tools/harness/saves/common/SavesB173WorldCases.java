@@ -18,12 +18,14 @@ final class SavesB173WorldCases {
     int spawnCz = spawn[2] >> 4;
     game.preloadChunk(SavesGame.OVERWORLD, spawnCx, spawnCz);
 
-    int[][] farOw = {{16, 16}, {17, 16}, {-16, -16}};
+    int baseCx = game.is125() ? (spawnCx + 16) : 16;
+    int baseCz = game.is125() ? (spawnCz + 16) : 16;
+    int[][] farOw = {{baseCx, baseCz}, {baseCx + 1, baseCz}, {-16, -16}};
     for (int[] c : farOw) {
       game.preloadChunk(SavesGame.OVERWORLD, c[0], c[1]);
     }
-    int fx = 16 * 16 + 4;
-    int fz = 16 * 16 + 4;
+    int fx = baseCx * 16 + 4;
+    int fz = baseCz * 16 + 4;
     SavesFixtures.buildPlatform(game, SavesGame.OVERWORLD, fx - 2, fx + 4, fz - 2, fz + 4, 80, 1);
     game.setBlock(SavesGame.OVERWORLD, fx, 81, fz, 54, 0);
     game.setChestSlot(SavesGame.OVERWORLD, fx, 81, fz, 0, 264, 12, 0);
@@ -31,7 +33,7 @@ final class SavesB173WorldCases {
     game.configureSign(SavesGame.OVERWORLD, fx + 2, 81, fz,
         new String[] {"Unload", "Chunk", "Save", "Test"});
     game.spawnMob(SavesGame.OVERWORLD, "Pig", fx + 1.5, 81.0, fz + 2.5, 90F, 10, true);
-    game.setBlock(SavesGame.OVERWORLD, 17 * 16 + 3, 81, 16 * 16 + 3, 41, 0);
+    game.setBlock(SavesGame.OVERWORLD, (baseCx + 1) * 16 + 3, 81, baseCz * 16 + 3, 41, 0);
     game.setBlock(SavesGame.OVERWORLD, -16 * 16 + 3, 81, -16 * 16 + 3, 57, 0);
 
     game.preloadChunk(SavesGame.NETHER, 16, 16);
@@ -39,6 +41,12 @@ final class SavesB173WorldCases {
     int nz = 16 * 16 + 4;
     SavesFixtures.buildPlatform(game, SavesGame.NETHER, nx - 1, nx + 3, nz - 1, nz + 3, 64, 87);
     game.setBlock(SavesGame.NETHER, nx, 65, nz, 89, 0);
+    if (game.is125()) {
+      game.preloadChunk(SavesGame.END, 16, 16);
+      SavesFixtures.buildPlatform(game, SavesGame.END, nx - 1, nx + 3, nz - 1, nz + 3, 64, 121);
+      game.setBlock(SavesGame.END, nx, 65, nz, 89, 0);
+      game.drainLighting(SavesGame.END);
+    }
     game.drainLighting(SavesGame.OVERWORLD);
     game.drainLighting(SavesGame.NETHER);
 
@@ -47,6 +55,9 @@ final class SavesB173WorldCases {
       game.queueChunkUnload(SavesGame.OVERWORLD, c[0], c[1]);
     }
     game.queueChunkUnload(SavesGame.NETHER, 16, 16);
+    if (game.is125()) {
+      game.queueChunkUnload(SavesGame.END, 16, 16);
+    }
     // Single tick at worldTime=0 -> 1 runs unload100OldestChunks without tick-40 autosave.
     game.tickServer();
     SavesB173Cases.require(game.chunkLoaded(SavesGame.OVERWORLD, spawnCx, spawnCz), "spawn guard");
@@ -54,13 +65,21 @@ final class SavesB173WorldCases {
       SavesB173Cases.require(!game.chunkLoaded(SavesGame.OVERWORLD, c[0], c[1]), "OW unload");
     }
     SavesB173Cases.require(!game.chunkLoaded(SavesGame.NETHER, 16, 16), "Nether unload");
+    if (game.is125()) {
+      SavesB173Cases.require(!game.chunkLoaded(SavesGame.END, 16, 16), "End unload");
+    }
 
     for (int[] c : farOw) {
       game.preloadChunk(SavesGame.OVERWORLD, c[0], c[1]);
     }
     game.preloadChunk(SavesGame.NETHER, 16, 16);
-    SavesB173Cases.require(game.blockIdAt(SavesGame.OVERWORLD, 17 * 16 + 3, 81, 16 * 16 + 3) == 41,
-        "OW gold block lost across unload");
+    if (game.is125()) {
+      game.preloadChunk(SavesGame.END, 16, 16);
+      SavesB173Cases.require(game.blockIdAt(SavesGame.END, nx, 65, nz) == 89,
+          "End glowstone lost across unload");
+    }
+    SavesB173Cases.require(game.blockIdAt(SavesGame.OVERWORLD, (baseCx + 1) * 16 + 3, 81,
+        baseCz * 16 + 3) == 41, "OW gold block lost across unload");
     SavesB173Cases.require(game.blockIdAt(SavesGame.OVERWORLD, -16 * 16 + 3, 81, -16 * 16 + 3) == 57,
         "OW diamond block lost across unload");
     SavesB173Cases.require(game.blockIdAt(SavesGame.NETHER, nx, 65, nz) == 89,
@@ -72,11 +91,21 @@ final class SavesB173WorldCases {
 
     game.setBlock(SavesGame.OVERWORLD, fx + 1, 81, fz + 1, 42, 0);
     game.setBlock(SavesGame.NETHER, nx + 1, 65, nz + 1, 49, 0);
-    game.queueChunkUnload(SavesGame.OVERWORLD, 16, 16);
+    game.queueChunkUnload(SavesGame.OVERWORLD, baseCx, baseCz);
     game.queueChunkUnload(SavesGame.NETHER, 16, 16);
+    if (game.is125()) {
+      game.setBlock(SavesGame.END, nx + 1, 65, nz + 1, 49, 0);
+      game.queueChunkUnload(SavesGame.END, 16, 16);
+    }
     game.tickServer();
-    SavesB173Cases.require(!game.chunkLoaded(SavesGame.OVERWORLD, 16, 16), "OW second unload");
+    SavesB173Cases.require(!game.chunkLoaded(SavesGame.OVERWORLD, baseCx, baseCz),
+        "OW second unload");
     SavesB173Cases.require(!game.chunkLoaded(SavesGame.NETHER, 16, 16), "Nether second unload");
+    if (game.is125()) {
+      SavesB173Cases.require(!game.chunkLoaded(SavesGame.END, 16, 16), "End second unload");
+      game.triggerChunkQueueOverlap(SavesGame.OVERWORLD, 20, 12, 0);
+      game.drainIo();
+    }
   }
 
   static void netherRegions(SavesGame game, File runDir) throws IOException {

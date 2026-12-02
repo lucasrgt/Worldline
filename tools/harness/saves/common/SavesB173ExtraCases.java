@@ -110,7 +110,19 @@ final class SavesB173ExtraCases {
         "nethermapper");
     // Overwrite map_1 once via MapStorage.setData to cover the replace-existing branch.
     game.createAndUseMap(SavesGame.OVERWORLD, id1, -64, 128, (byte) -1, (byte) 0, colors1, null);
+    if (game.is125()) {
+      game.preloadChunk(SavesGame.END, 0, 0);
+      SavesFixtures.buildPlatform(game, SavesGame.END, -4, 8, -4, 8, 64, 121);
+      game.drainLighting(SavesGame.END);
+      int id2 = game.allocateMapId(SavesGame.OVERWORLD);
+      game.createAndLoginPlayerEx(SavesGame.END, "endmapper", 2.5, 65.0, 2.5, 0F, 0F,
+          20, 0, 300, 0F, false, 0, null, new int[][] {{0, 358, 1, id2}}, new int[0][]);
+      game.createAndUseMap(SavesGame.END, id2, 0, 0, (byte) 1, (byte) 1, makeMapPattern(77),
+          "endmapper");
+      game.useMapAndUpdate(SavesGame.OVERWORLD, id0, "cartographer", 2, 16, false);
+    }
     game.runSaveAll();
+    game.drainIo();
   }
 
   static void mapsWorldSavedDataReload(SavesGame game, File runDir) throws IOException {
@@ -139,13 +151,16 @@ final class SavesB173ExtraCases {
         "map_4 negative scale clamp mismatch: " + m4);
     SavesB173Cases.require("null".equals(missing), "map_99 should be null");
 
-    int id2 = game.allocateMapId(SavesGame.OVERWORLD);
-    SavesB173Cases.require(id2 == 2, "idcounts.dat did not persist; expected 2 got " + id2);
-    game.createAndUseMap(SavesGame.OVERWORLD, id2, 0, 0, (byte) 0, (byte) 4,
+    int expectedId = game.is125() ? 3 : 2;
+    int nextId = game.allocateMapId(SavesGame.OVERWORLD);
+    SavesB173Cases.require(nextId == expectedId,
+        "idcounts.dat did not persist; expected " + expectedId + " got " + nextId);
+    game.createAndUseMap(SavesGame.OVERWORLD, nextId, 0, 0, (byte) 0, (byte) 4,
         makeMapPattern(91), null);
     game.markMapDirty(SavesGame.OVERWORLD, "map_3");
     game.markMapDirty(SavesGame.OVERWORLD, "map_4");
     game.runSaveAll();
+    game.drainIo();
   }
 
   private static byte[] makeMapPattern(int salt) {
