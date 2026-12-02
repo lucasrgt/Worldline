@@ -34,19 +34,33 @@ final class SavesCases {
     } else if ("level-dat-old-corrupt".equals(caseName)) {
       SavesB173Cases.levelDatOldCorrupt(game, runDirectory);
     } else if ("corrupt-region-recovery".equals(caseName)) {
-      SavesB173Cases.corruptRegionRecovery(game, runDirectory);
+      if (game.is125()) {
+        Saves125Cases.corruptRegionRecovery(game, runDirectory);
+      } else {
+        SavesB173Cases.corruptRegionRecovery(game, runDirectory);
+      }
     } else if ("chunk-unload-save-reload".equals(caseName)) {
       SavesB173WorldCases.chunkUnloadSaveReload(game, runDirectory);
     } else if ("nether-regions".equals(caseName)) {
       SavesB173WorldCases.netherRegions(game, runDirectory);
     } else if ("nether-regions-reload".equals(caseName)) {
       SavesB173WorldCases.netherRegionsReload(game, runDirectory);
+    } else if ("nether-end-regions".equals(caseName)) {
+      Saves125Cases.netherEndRegions(game, runDirectory);
+    } else if ("nether-end-regions-reload".equals(caseName)) {
+      Saves125Cases.netherEndRegionsReload(game, runDirectory);
     } else if ("multi-player-sessions".equals(caseName)) {
-      SavesB173ExtraCases.multiPlayerSessions(game, runDirectory);
+      if (game.is125()) {
+        Saves125Cases.multiPlayerSessions(game, runDirectory);
+      } else {
+        SavesB173ExtraCases.multiPlayerSessions(game, runDirectory);
+      }
     } else if ("session-lock-contention".equals(caseName)) {
       SavesB173Cases.sessionLockContention(game, runDirectory);
     } else if ("alpha-to-mcregion-convert".equals(caseName)) {
       SavesB173Cases.alphaToMcRegionConvert(game, runDirectory);
+    } else if ("mcregion-upgrade-flat".equals(caseName)) {
+      Saves125Cases.mcRegionUpgradeFlat(game, runDirectory);
     } else if ("maps-worldsaveddata".equals(caseName)) {
       SavesB173ExtraCases.mapsWorldSavedData(game, runDirectory);
     } else if ("maps-worldsaveddata-reload".equals(caseName)) {
@@ -55,6 +69,10 @@ final class SavesCases {
       SavesB173TileCases.tileEntitiesEdgeValues(game, runDirectory);
     } else if ("tile-entities-edge-reload".equals(caseName)) {
       SavesB173TileCases.tileEntitiesEdgeReload(game, runDirectory);
+    } else if ("level-dat-atomic-swap".equals(caseName)) {
+      SavesEdgeCases.levelDatAtomicSwap(game, runDirectory);
+    } else if ("region-edge-limits".equals(caseName)) {
+      SavesEdgeCases.regionEdgeLimits(game, runDirectory);
     } else {
       throw new IllegalArgumentException("unknown save case: " + caseName);
     }
