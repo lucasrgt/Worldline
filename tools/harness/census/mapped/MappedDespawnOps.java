@@ -85,13 +85,15 @@ final class MappedDespawnOps {
       String variant) {
     env.resetArena(Block.stone.blockID);
     Entity entity = entityOps.spawnVariant(spec, variant, 0.5D, 65.0D, 0.5D);
-    if (entity instanceof EntityItem item) {
+    if (entity instanceof EntityItem) {
+      EntityItem item = (EntityItem) entity;
       item.age = 5999;
       item.onUpdate();
       return new CensusModels.DespawnRow("age_6000_ticks", "NA", "NA", "NA",
           item.isDead ? "6000" : "alive", "NA", "survives");
     }
-    if (entity instanceof EntityArrow arrow) {
+    if (entity instanceof EntityArrow) {
+      EntityArrow arrow = (EntityArrow) entity;
       CensusReflect.writeInt(arrow, EntityArrow.class, "xTile", 0);
       CensusReflect.writeInt(arrow, EntityArrow.class, "yTile", 64);
       CensusReflect.writeInt(arrow, EntityArrow.class, "zTile", 0);
@@ -102,7 +104,8 @@ final class MappedDespawnOps {
       return new CensusModels.DespawnRow("in_ground_1200_ticks", "NA", "NA", "NA",
           arrow.isDead ? "1200" : "alive", "NA", "survives");
     }
-    if (entity instanceof EntitySnowball ball) {
+    if (entity instanceof EntitySnowball) {
+      EntitySnowball ball = (EntitySnowball) entity;
       CensusReflect.writeInt(ball, EntitySnowball.class, "xTileSnowball", 0);
       CensusReflect.writeInt(ball, EntitySnowball.class, "yTileSnowball", 64);
       CensusReflect.writeInt(ball, EntitySnowball.class, "zTileSnowball", 0);

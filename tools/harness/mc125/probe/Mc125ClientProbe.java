@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -31,7 +32,7 @@ public final class Mc125ClientProbe {
   public static void main(String[] args) throws Exception {
     require(args.length == 2, "usage: Mc125ClientProbe <nativeLib> <runDir>");
     String nativeLib = args[0];
-    File runDir = Path.of(args[1]).toAbsolutePath().normalize().toFile();
+    File runDir = Paths.get(args[1]).toAbsolutePath().normalize().toFile();
     WorldlineGlBridge.loadLibrary(nativeLib);
     long ctx = WorldlineGlBridge.createContext(WIDTH, HEIGHT);
     try {
@@ -137,8 +138,8 @@ public final class Mc125ClientProbe {
   }
 
   private static int countDisplaySockets() throws IOException {
-    Path fdDir = Path.of("/proc/self/fd");
-    Path unixNet = Path.of("/proc/net/unix");
+    Path fdDir = Paths.get("/proc/self/fd");
+    Path unixNet = Paths.get("/proc/net/unix");
     if (!Files.isDirectory(fdDir) || !Files.isRegularFile(unixNet)) {
       return 0;
     }

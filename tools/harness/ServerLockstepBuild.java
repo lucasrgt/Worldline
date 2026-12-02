@@ -105,16 +105,49 @@ final class ServerLockstepBuild {
 
   private void javac(Path output, Path classpath, List<Path> sources, boolean internalAsm) throws Exception {
     Files.createDirectories(output);
-    List<String> command = new ArrayList<>(List.of(java("javac"), "-J-Xmx1g", "-encoding", "UTF-8", "-Xlint:all",
-        "-Werror", "-d", output.toString()));
+    List<String> command = new ArrayList<>(List.of(java("javac"), "-J-Xmx1g", "-encoding", "UTF-8",
+        "-Xlint:all,-options", "-Werror", "-d", output.toString()));
     if (internalAsm)
       command.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".tree=ALL-UNNAMED"));
     else if (classpath == null)
-      command.addAll(List.of("--release", "21"));
+      command.addAll(List.of("--release", "8"));
     else
-      command.addAll(List.of("--release", "21", "-cp", classpath.toString()));
+      command.addAll(List.of("--release", "8", "-cp", classpath.toString()));
     sources.forEach(source -> command.add(source.toString()));
     ProcessCapture.require(root, command, 180);
+  }
+
+  /** Builds Java-8 mapped server classes and a Java-8 lockstep-agent JAR for non-modular twins. */
+  static Path[] prepareNonModular(Path root, Path classes, ServerLockstepGame game, TwinJava twin)
+      throws Exception {
+    Path mappedR8 = TwinJava.compileMappedRelease8(root, game.id, classes.resolve("mapped-r8"), false);
+    Path agentJar = classes.resolve("lockstep-agent-r8.jar");
+    Path lockstep = root.resolve("tools/harness/lockstep");
+    List<Path> agentSrc = sources(lockstep.resolve("agent"));
+    agentSrc.add(root.resolve("tools/harness/HexDigest.java"));
+    CompileStamp stamp = new CompileStamp(classes.resolve("agent-r8-stamp"), agentSrc);
+    if (!stamp.current() || !Files.isRegularFile(agentJar)) {
+      stamp.invalidate();
+      Path outDir = classes.resolve("agent-r8");
+      if (Files.exists(outDir)) SafeTreeDelete.delete(outDir);
+      Files.createDirectories(outDir);
+      Path twinJavac = twin.javac();
+      List<String> cmd = new ArrayList<>();
+      if (twinJavac != null) {
+        cmd.addAll(List.of(twinJavac.toString(), "-J-Xmx1g", "-encoding", "UTF-8",
+            "-XDignore.symbol.file", "-Xlint:all,-options", "-Werror", "-d", outDir.toString()));
+      } else {
+        cmd.addAll(List.of(java("javac"), "-J-Xmx1g", "-encoding", "UTF-8", "-source", "8",
+            "-target", "8", "--add-exports", ASM + "=ALL-UNNAMED",
+            "--add-exports", ASM + ".tree=ALL-UNNAMED", "-Xlint:all,-options", "-Werror",
+            "-d", outDir.toString()));
+      }
+      agentSrc.forEach(s -> cmd.add(s.toString()));
+      ProcessCapture.require(root, cmd, 180);
+      ServerLockstepAgent.jar(classes, "agent-r8", "lockstep-agent-r8.jar");
+      stamp.write();
+    }
+    return new Path[] {mappedR8, agentJar};
   }
 
   /** Copies the official JAR's non-class resources (lang, achievements) for the mapped twin. */

@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Set;
 import org.lwjgl.opengl.Display;
@@ -15,12 +16,27 @@ import org.lwjgl.opengl.GL11;
  * Wayland UNIX domain sockets.
  */
 public final class RenderNoWindow {
-  public record Proof(
-      String eglPlatform,
-      String glVendor,
-      String glRenderer,
-      String glVersion,
-      int x11WaylandSockets) {
+  public static final class Proof {
+    private final String eglPlatform;
+    private final String glVendor;
+    private final String glRenderer;
+    private final String glVersion;
+    private final int x11WaylandSockets;
+
+    public Proof(String eglPlatform, String glVendor, String glRenderer, String glVersion,
+        int x11WaylandSockets) {
+      this.eglPlatform = eglPlatform;
+      this.glVendor = glVendor;
+      this.glRenderer = glRenderer;
+      this.glVersion = glVersion;
+      this.x11WaylandSockets = x11WaylandSockets;
+    }
+
+    public String eglPlatform() { return eglPlatform; }
+    public String glVendor() { return glVendor; }
+    public String glRenderer() { return glRenderer; }
+    public String glVersion() { return glVersion; }
+
     public String summaryLine() {
       return "display_created=0 env_display=unset env_wayland=unset awt_headless=1"
           + " x11_wayland_sockets=" + x11WaylandSockets;
@@ -51,8 +67,8 @@ public final class RenderNoWindow {
   }
 
   private static int countDisplaySockets() throws IOException {
-    Path fdDir = Path.of("/proc/self/fd");
-    Path unixTable = Path.of("/proc/net/unix");
+    Path fdDir = Paths.get("/proc/self/fd");
+    Path unixTable = Paths.get("/proc/net/unix");
     if (!Files.isDirectory(fdDir) || !Files.isRegularFile(unixTable)) {
       return 0;
     }
@@ -89,7 +105,7 @@ public final class RenderNoWindow {
   }
 
   private static String nonBlank(String value, String label) {
-    require(value != null && !value.isBlank(), "missing " + label);
+    require(value != null && !value.trim().isEmpty(), "missing " + label);
     return value.trim();
   }
 

@@ -1,5 +1,7 @@
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.SortedSet;
@@ -40,10 +42,10 @@ public final class MutationHooks {
   public static Object nextTick(SortedSet<?> ticks, Object first, long now) throws ReflectiveOperationException {
     if (exercised || ticks.size() < 2)
       return first;
-    var order = ticks.iterator();
+    Iterator<?> order = ticks.iterator();
     order.next();
     Object second = order.next();
-    var time = first.getClass().getField("scheduledTime");
+    Field time = first.getClass().getField("scheduledTime");
     if (time.getLong(first) == time.getLong(second) && time.getLong(second) <= now) {
       witness("exchanged " + entry(first) + " and " + entry(second) + " at world time " + now);
       return second;
@@ -75,7 +77,7 @@ public final class MutationHooks {
   public static void tick() {
     if (queued.isEmpty())
       return;
-    var pending = List.copyOf(queued);
+    List<Runnable> pending = new ArrayList<>(queued);
     queued.clear();
     pending.forEach(Runnable::run);
     witness("delivered queued sound on the next client tick");

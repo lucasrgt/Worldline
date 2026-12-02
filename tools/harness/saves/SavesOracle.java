@@ -116,6 +116,7 @@ public final class SavesOracle {
     inspector.add(root.resolve("tools/harness/VerifyReceipt.java"));
     inspector.add(root.resolve("tools/harness/HexDigest.java"));
     inspector.add(root.resolve("tools/harness/BoundedSleep.java"));
+    inspector.add(root.resolve("tools/harness/TwinJava.java"));
     // the classes are reused while the JDK, this file, every source and the game inputs keep their
     // size and modification time; the mapped server classes sit in two flat package directories
     List<Path> inputs = new ArrayList<Path>(Arrays.asList(savesDir.resolve("SavesOracle.java"), officialJar));
@@ -142,17 +143,17 @@ public final class SavesOracle {
     }
     Files.deleteIfExists(stamp);
     deleteTree(classes);
-    javac(classes.resolve("launcher"), null, launcher, true);
-    javac(classes.resolve("mapped"), mappedBin, mappedSources, false);
-    javac(classes.resolve("official"), officialJar, officialSources, false);
-    javac(classes.resolve("inspector"), null, inspector, false);
+    javac(classes.resolve("launcher"), null, launcher, true, "21");
+    javac(classes.resolve("mapped"), mappedBin, mappedSources, false, "8");
+    javac(classes.resolve("official"), officialJar, officialSources, false, "8");
+    javac(classes.resolve("inspector"), null, inspector, false, "21");
     extractResources(officialJar, classes.resolve("resources"));
     Files.write(stamp, key.toString().getBytes(StandardCharsets.UTF_8));
     return classes;
   }
 
-  private void javac(Path output, Path classpath, List<Path> sources, boolean internalAsm)
-      throws Exception {
+  private void javac(Path output, Path classpath, List<Path> sources, boolean internalAsm,
+      String release) throws Exception {
     Files.createDirectories(output);
     List<String> command = new ArrayList<String>(Arrays.asList(
         javaTool("javac"), "-J-Xmx1g", "-encoding", "UTF-8",
@@ -162,7 +163,7 @@ public final class SavesOracle {
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED"));
     } else {
-      command.addAll(Arrays.asList("--release", "21"));
+      command.addAll(Arrays.asList("--release", release));
       if (classpath != null) {
         command.addAll(Arrays.asList("-cp", classpath.toString()));
       }

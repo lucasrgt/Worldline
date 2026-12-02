@@ -5,6 +5,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -17,12 +20,14 @@ import javax.imageio.ImageIO;
 public final class ProceduralTexturePack {
   public static final String PACK_NAME = "worldline-procedural.zip";
   private static final long FIXED_TIME = 1310040000000L;
-  private static final Set<Integer> CUTOUT_TILES = Set.of(
-      11, 12, 13, 15, 28, 29, 39, 49, 52, 53, 55, 56, 63, 65, 79,
-      80, 81, 82, 83, 88, 89, 90, 91, 92, 93, 94, 95, 97, 98, 99,
-      100, 101, 112, 115, 128, 129, 131, 132, 133, 144, 145, 147, 164, 165, 179);
-  private static final Set<Integer> GRAYSCALE_TILES = Set.of(0, 38, 39, 52, 53, 56, 132, 133);
-  private static final Set<Integer> TRANSLUCENT_TILES = Set.of(14, 67, 205, 206, 207, 222, 223);
+  private static final Set<Integer> CUTOUT_TILES = Collections.unmodifiableSet(new HashSet<>(
+      Arrays.asList(11, 12, 13, 15, 28, 29, 39, 49, 52, 53, 55, 56, 63, 65, 79,
+          80, 81, 82, 83, 88, 89, 90, 91, 92, 93, 94, 95, 97, 98, 99,
+          100, 101, 112, 115, 128, 129, 131, 132, 133, 144, 145, 147, 164, 165, 179)));
+  private static final Set<Integer> GRAYSCALE_TILES = Collections.unmodifiableSet(new HashSet<>(
+      Arrays.asList(0, 38, 39, 52, 53, 56, 132, 133)));
+  private static final Set<Integer> TRANSLUCENT_TILES = Collections.unmodifiableSet(new HashSet<>(
+      Arrays.asList(14, 67, 205, 206, 207, 222, 223)));
 
   private ProceduralTexturePack() {
   }

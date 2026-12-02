@@ -1,9 +1,10 @@
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.HexFormat;
 
 /** Single SHA-256 helper for harness code. New copies are rejected by DuplicatePatternCheck. */
 public final class HexDigest {
+    private static final char[] HEX = "0123456789abcdef".toCharArray();
+
     private HexDigest() { }
 
     public static void main(String[] arguments) throws Exception {
@@ -13,7 +14,7 @@ public final class HexDigest {
         }
         if (arguments.length == 2 && "--sha256-file".equals(arguments[0])) {
             System.out.println(sha256Hex(
-                    java.nio.file.Files.readAllBytes(java.nio.file.Path.of(arguments[1]))));
+                    java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(arguments[1]))));
             return;
         }
         throw new IllegalArgumentException("usage: HexDigest --sha256-text VALUE | --sha256-file PATH");
@@ -28,7 +29,13 @@ public final class HexDigest {
     }
 
     public static String hex(byte[] digest) {
-        return HexFormat.of().formatHex(digest);
+        char[] out = new char[digest.length * 2];
+        for (int index = 0; index < digest.length; index++) {
+            int value = digest[index] & 0xFF;
+            out[index * 2] = HEX[value >>> 4];
+            out[index * 2 + 1] = HEX[value & 0x0F];
+        }
+        return new String(out);
     }
 
     public static String sha256Hex(byte[] payload) throws Exception {

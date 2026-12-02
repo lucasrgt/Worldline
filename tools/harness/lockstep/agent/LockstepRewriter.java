@@ -42,7 +42,7 @@ final class LockstepRewriter {
 
   /** The rewritten class, or null when nothing changed. */
   static byte[] rewrite(ClassNode node, String factory, boolean reflection) {
-    return rewrite(node, factory, reflection, null, null, Set.of(), null, null);
+    return rewrite(node, factory, reflection, null, null, java.util.Collections.emptySet(), null, null);
   }
 
   /**

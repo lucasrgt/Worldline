@@ -1,3 +1,4 @@
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -14,6 +15,8 @@ import java.util.Map;
 public final class TerrainRunner {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Map<String, String> checked = new java.util.TreeMap<String, String>(); // the receipt's cases
+  private final List<String> customDiffs = new ArrayList<String>();
+  private TwinJava twin;
 
   public static void main(String[] arguments) {
     try {
@@ -49,10 +52,14 @@ public final class TerrainRunner {
     TerrainGameVersion game = TerrainGameVersion.of(gameId);
     Path out = game.outDir(root);
     Files.createDirectories(out);
+    twin = TwinJava.resolve();
     TerrainBuilder.JarInfo jar = TerrainBuilder.verifyOfficialJar(root, game);
     Path classes = TerrainBuilder.buildTwins(root, out, game, jar.path);
-    TerrainTwinExec exec = new TerrainTwinExec(root, out, classes, game, jar);
+    Path[] pre = twin.isModular() ? null : TerrainBuilder.prepareNonModular(root, classes, game, jar.path);
+    TerrainTwinExec exec = new TerrainTwinExec(root, out, classes, game, jar, twin, pre);
     String cmd = pos.get(0);
+    if ("freeze".equals(cmd))
+      TerrainProcess.require(!twin.isCustom(), "freeze requires default JDK 21");
     if ("verify".equals(cmd) || "freeze".equals(cmd)) {
       String only = "freeze".equals(cmd) && pos.size() == 2 ? pos.get(1) : null;
       runEvidence(game, out, exec, "freeze".equals(cmd), only);
@@ -113,9 +120,12 @@ public final class TerrainRunner {
       totalTraces += runTargetedSuite(game, exec, targeted,
           evidenceDir.resolve("targeted-digests.sha256"), freeze);
     }
-    if (only == null)
+    if (only == null && !twin.isCustom())
       VerifyReceipt.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/worldgen", freeze ? "freeze" : "verify",
           "4/4 MATCH", checked);
+    if (!customDiffs.isEmpty())
+      throw new IllegalStateException("terrain oracle [" + game.id + "] jdk" + twin.major()
+          + ": " + customDiffs.size() + " of " + totalTraces + " traces differ from JDK 21 frozen digests");
     System.out.println("terrain oracle [" + game.id + "]: "
         + (freeze ? "froze/verified " : "verified ") + totalTraces + " traces ("
         + (totalTraces * VerifyMode.count(4)) + " trace checks), ALL MATCH"
@@ -135,7 +145,8 @@ public final class TerrainRunner {
         String sha = exec.agreeRegion(entry.name, entry.seed, "DEFAULT", dim,
             plan.region, plan.load, m111, false);
         actual.put(key, sha);
-        reportCheck(freeze, entry.name, entry.seed, dim, sha, expected.get(key), key);
+        reportCheck(freeze, out.resolve(entry.name + "-dim" + dim + ".trace"),
+            entry.name, entry.seed, dim, sha, expected.get(key), key);
         if (m111)
           TerrainCrossCheck.verify(root, out.resolve("m111-dim0-official-1.trace.log"));
       }
@@ -152,17 +163,18 @@ public final class TerrainRunner {
     Map<String, String> expected = freeze ? new LinkedHashMap<String, String>()
         : TerrainSeeds.readDigests(digestsFile);
     Map<String, String> actual = new LinkedHashMap<String, String>();
+    Path out = game.outDir(root);
     for (TerrainSeeds.SeedEntry entry : plan.seeds) {
       String[] shas = exec.agreeRealStart(entry.name, entry.seed);
       String owName = "real-start-" + entry.name;
       actual.put(owName + ":0", shas[0]);
-      reportCheck(freeze, owName, entry.seed, 0, shas[0], expected.get(owName + ":0"),
-          owName + ":0");
+      reportCheck(freeze, out.resolve(owName + "-dim0.trace"), owName, entry.seed, 0, shas[0],
+          expected.get(owName + ":0"), owName + ":0");
       if (shas.length > 1) {
         String neName = "nether-real-start-" + entry.name;
         actual.put(neName + ":-1", shas[1]);
-        reportCheck(freeze, neName, entry.seed, -1, shas[1], expected.get(neName + ":-1"),
-            neName + ":-1");
+        reportCheck(freeze, out.resolve(neName + "-dim-1.trace"), neName, entry.seed, -1, shas[1],
+            expected.get(neName + ":-1"), neName + ":-1");
       }
     }
     String ver = game.is125() ? "terrain-trace 2" : "terrain-trace 1";
@@ -178,13 +190,15 @@ public final class TerrainRunner {
     Map<String, String> expected = freeze ? new LinkedHashMap<String, String>()
         : TerrainSeeds.readDigests(digestsFile);
     Map<String, String> actual = new LinkedHashMap<String, String>();
+    Path out = game.outDir(root);
     for (TerrainSeeds.TargetedCase tc : cases)
       for (int dim : tc.dims) {
         String key = tc.name + ":" + dim;
         String sha = exec.agreeRegion(tc.name, tc.seed, tc.worldType, dim, tc.region, tc.load,
             false, false);
         actual.put(key, sha);
-        reportCheck(freeze, tc.name, tc.seed, dim, sha, expected.get(key), key);
+        reportCheck(freeze, out.resolve(tc.name + "-dim" + dim + ".trace"),
+            tc.name, tc.seed, dim, sha, expected.get(key), key);
       }
     String ver = game.is125() ? "terrain-trace 2" : "terrain-trace 1";
     finishSuite(freeze, digestsFile,
@@ -193,8 +207,8 @@ public final class TerrainRunner {
     return actual.size();
   }
 
-  private void reportCheck(boolean freeze, String name, long seed, int dim, String sha,
-      String want, String key) {
+  private void reportCheck(boolean freeze, Path trace, String name, long seed, int dim, String sha,
+      String want, String key) throws Exception {
     checked.put(key, sha);
     if (freeze) {
       System.out.println("  froze " + name + " (seed=" + seed + ", dim=" + dim
@@ -202,10 +216,22 @@ public final class TerrainRunner {
       return;
     }
     TerrainProcess.require(want != null, "missing frozen digest for " + key);
-    TerrainProcess.require(want.equals(sha),
-        key + " diverged from frozen sha256 " + want + ": " + sha);
-    System.out.println("  " + name + " (seed=" + seed + ", dim=" + dim
-        + "): " + VerifyMode.agreement("4 processes MATCH") + ", frozen sha256 " + sha);
+    if (want.equals(sha)) {
+      System.out.println("  " + name + " (seed=" + seed + ", dim=" + dim
+          + "): " + VerifyMode.agreement("4 processes MATCH") + ", frozen sha256 " + sha);
+      return;
+    }
+    if (twin.isCustom()) {
+      String norm = HexDigest.sha256Hex(TwinJava.normalizeJdkHeader(
+          Files.readString(trace, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8));
+      String kind = want.equals(norm) ? "HEADER_ONLY" : "PAYLOAD_DIFF";
+      System.out.println("  " + name + " (seed=" + seed + ", dim=" + dim + "): 4 processes MATCH, "
+          + "jdk" + twin.major() + " sha256 " + sha + ", frozen jdk21 " + want
+          + ", norm_jdk21 " + norm + " [" + kind + "]");
+      customDiffs.add(key + ":" + kind);
+      return;
+    }
+    TerrainProcess.require(false, key + " diverged from frozen sha256 " + want + ": " + sha);
   }
 
   private void finishSuite(boolean freeze, Path digestsFile, String header,

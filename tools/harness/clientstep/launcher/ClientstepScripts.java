@@ -47,7 +47,8 @@ public final class ClientstepScripts {
     String render = arguments.length == 5 ? arguments[4] : "frames";
     if (!render.equals("frames") && !render.equals("none"))
       throw new IllegalArgumentException("render is frames or none");
-    Files.writeString(Path.of(arguments[2]), generate(seed, ticks, theme, render), StandardCharsets.UTF_8);
+    Files.write(java.nio.file.Paths.get(arguments[2]),
+        generate(seed, ticks, theme, render).getBytes(StandardCharsets.UTF_8));
   }
 
   static String generate(long seed, int ticks, String theme, String render) {

@@ -22,9 +22,10 @@ final class MappedRenderWorld {
     world.difficultySetting = 2;
     world.setAllowedMobSpawns(false, false);
     world.getWorldInfo().setSpawn(0, 64, 0);
-    if (world.getIChunkProvider() instanceof ChunkProviderLoadOrGenerate loader) {
+    if (world.getIChunkProvider() instanceof ChunkProviderLoadOrGenerate) {
       // changeWorld:1304-1309 centres it on the player
-      loader.setCurrentChunkOver((int) scene.camX >> 4, (int) scene.camZ >> 4);
+      ((ChunkProviderLoadOrGenerate) world.getIChunkProvider())
+          .setCurrentChunkOver((int) scene.camX >> 4, (int) scene.camZ >> 4);
     }
     int centerCx = (int) Math.floor(scene.camX) >> 4;
     int centerCz = (int) Math.floor(scene.camZ) >> 4;

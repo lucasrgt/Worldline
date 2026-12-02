@@ -4,7 +4,11 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,11 +27,12 @@ import org.lwjgl.opengl.Display;
  * <p>Usage (through ClientstepLauncher): {@code ClientstepMain SCRIPT TRACE RUN_DIR}.
  */
 public final class ClientstepMain {
-  private static final Set<String> ALLOWED_THREADS = Set.of("main", "Timer hack thread",
-      "Reference Handler", "Finalizer", "Signal Dispatcher", "Common-Cleaner", "Notification Thread",
-      "Attach Listener");
+  private static final Set<String> ALLOWED_THREADS = Collections.unmodifiableSet(new HashSet<>(
+      Arrays.asList("main", "Timer hack thread", "Reference Handler", "Finalizer",
+          "Signal Dispatcher", "Common-Cleaner", "Notification Thread", "Attach Listener")));
   /** Connect mode: the NetworkManager reader and writer threads (the writer is parked by the model). */
-  private static final Set<String> NETWORK_THREADS = Set.of("Client read thread", "Client write thread");
+  private static final Set<String> NETWORK_THREADS = Collections.unmodifiableSet(new HashSet<>(
+      Arrays.asList("Client read thread", "Client write thread")));
   private final ClientstepScript script;
   private final net.minecraft.client.Minecraft mc;
   private final ClientstepBoundaries.Sound sound = new ClientstepBoundaries.Sound();
@@ -44,10 +49,10 @@ public final class ClientstepMain {
   public static void main(String[] arguments) throws Exception {
     ClientstepScript.require(arguments.length == 3 || arguments.length == 5,
         "usage: SCRIPT TRACE RUN_DIR [PORT STEP_PORT]");
-    ClientstepScript.require(Runtime.version().feature() == 21, "the client lockstep is pinned to JDK 21");
+    ClientstepScript.require(javaFeature() >= 8, "the client lockstep requires JDK 8+");
     ClientstepScript.require(java.awt.GraphicsEnvironment.isHeadless(), "AWT must be headless");
     ClientstepScript.require(!Display.isCreated(), "a display exists before boot");
-    byte[] bytes = Files.readAllBytes(Path.of(arguments[0]));
+    byte[] bytes = Files.readAllBytes(Paths.get(arguments[0]));
     ClientstepScript script = ClientstepScript.parse(new String(bytes, StandardCharsets.UTF_8));
     // the zone the date in a screenshot name is written in; nothing else formats a date
     java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
@@ -58,7 +63,7 @@ public final class ClientstepMain {
     if (script.connect())
       driver.connect = new ClientstepConnect(driver.mc, Integer.parseInt(arguments[3]),
           Integer.parseInt(arguments[4]));
-    driver.run(bytes, Path.of(arguments[1]), new File(arguments[2]).getAbsoluteFile());
+    driver.run(bytes, Paths.get(arguments[1]), new File(arguments[2]).getAbsoluteFile());
   }
 
   private void run(byte[] bytes, Path trace, File directory) throws Exception {
@@ -190,6 +195,11 @@ public final class ClientstepMain {
       ClientstepScript.require(ALLOWED_THREADS.contains(name) || connect != null && NETWORK_THREADS.contains(name),
           "unexpected thread: " + name);
     observer.line("threads " + String.join(",", names).replace(' ', '_'));
+  }
+
+  private static int javaFeature() {
+    String spec = System.getProperty("java.specification.version", "0");
+    return Integer.parseInt(spec.startsWith("1.") ? spec.substring(2) : spec);
   }
 
   private static boolean natives() {

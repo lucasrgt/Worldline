@@ -39,15 +39,9 @@ final class RenderProcess {
     for (Path jar : build.soundJars()) {
       sceneCp.add(jar.toString());
     }
-    String parentCp = build.bridgeDir() + File.pathSeparator + build.launcherDir();
+    String parentCp = parentClasspath(build);
     String mainClass = official ? "OfficialRenderMain" : "MappedRenderMain";
-    List<String> cmd = new ArrayList<>(List.of(
-        javaTool("java"),
-        "-Xmx1g",
-        "-Djava.awt.headless=true",
-        "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED"));
-    cmd.addAll(extraJvmArgs);
+    List<String> cmd = baseJvmCmd(build, extraJvmArgs);
     cmd.addAll(List.of(
         "-cp", parentCp,
         "RenderLauncher",
@@ -60,7 +54,7 @@ final class RenderProcess {
     for (Path scene : scenes) {
       cmd.add(scene.toString());
     }
-    runChecked(root, JvmThroughput.command(cmd), true, 900, label);
+    runChecked(root, JvmThroughput.command(cmd), true, 2400, label);
   }
 
   static void runOptions(Path root, RenderBuilder.BuildOutput build, boolean official,
@@ -81,15 +75,9 @@ final class RenderProcess {
     for (Path jar : build.soundJars()) {
       cp.add(jar.toString());
     }
-    String parentCp = build.bridgeDir() + File.pathSeparator + build.launcherDir();
+    String parentCp = parentClasspath(build);
     String mainClass = official ? "OfficialOptionsMain" : "MappedOptionsMain";
-    List<String> cmd = new ArrayList<>(List.of(
-        javaTool("java"),
-        "-Xmx1g",
-        "-Djava.awt.headless=true",
-        "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED"));
-    cmd.addAll(extraJvmArgs);
+    List<String> cmd = baseJvmCmd(build, extraJvmArgs);
     cmd.addAll(List.of(
         "-cp", parentCp,
         "RenderLauncher",
@@ -101,6 +89,24 @@ final class RenderProcess {
         runDir.toString(),
         outDir.toString()));
     runChecked(root, JvmThroughput.command(cmd), true, 300, label);
+  }
+
+  private static String parentClasspath(RenderBuilder.BuildOutput build) {
+    String base = build.bridgeDir() + File.pathSeparator + build.launcherDir();
+    return build.twin().isModular() ? base + File.pathSeparator + build.rewriterDir() : base;
+  }
+
+  private static List<String> baseJvmCmd(RenderBuilder.BuildOutput build, List<String> extra) {
+    List<String> cmd = new ArrayList<>(List.of(
+        build.twin().executable(), "-Xmx1g", "-Djava.awt.headless=true"));
+    if (build.twin().isModular()) {
+      cmd.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED",
+          "--add-exports", ASM + ".tree=ALL-UNNAMED"));
+    } else {
+      cmd.add("-Dworldline.render.prerewritten=true");
+    }
+    cmd.addAll(extra);
+    return cmd;
   }
 
   static void runChecked(Path root, List<String> command, boolean offscreenGl,

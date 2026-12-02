@@ -1,7 +1,11 @@
+import java.io.File;
 import java.lang.reflect.Method;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,13 +40,13 @@ public final class WireMultiHost {
     String host = arguments[2];
     int port = Integer.parseInt(arguments[3]);
     int stepPort = Integer.parseInt(arguments[4]);
-    Path stateC1 = Path.of(arguments[5]).toAbsolutePath().normalize();
-    Path stateC2 = Path.of(arguments[6]).toAbsolutePath().normalize();
+    Path stateC1 = Paths.get(arguments[5]).toAbsolutePath().normalize();
+    Path stateC2 = Paths.get(arguments[6]).toAbsolutePath().normalize();
     Files.createDirectories(stateC1.getParent());
     Files.createDirectories(stateC2.getParent());
 
-    WireLauncher loader1 = WireLauncher.open(cp);
-    WireLauncher loader2 = WireLauncher.open(cp);
+    ClassLoader loader1 = openPeerLoader(cp);
+    ClassLoader loader2 = openPeerLoader(cp);
     try (WireTickClient tick = WireTickClient.connect(stepPort)) {
       Peer p1 = new Peer(loader1, sessionClass);
       Peer p2 = new Peer(loader2, sessionClass);
@@ -214,8 +218,25 @@ public final class WireMultiHost {
     }
   }
 
+  private static ClassLoader openPeerLoader(String cp) throws Exception {
+    if (Boolean.getBoolean("wire.prerewritten")) {
+      String[] entries = cp.split(File.pathSeparator);
+      URL[] urls = new URL[entries.length];
+      for (int i = 0; i < entries.length; i++) {
+        urls[i] = Paths.get(entries[i]).toUri().toURL();
+      }
+      return new URLClassLoader(urls, ClassLoader.getSystemClassLoader().getParent());
+    }
+    Class<?> launcher = Class.forName("WireLauncher");
+    return (ClassLoader) launcher.getMethod("open", String.class).invoke(null, cp);
+  }
+
   private static void writeLines(Path path, List<String> lines) throws Exception {
-    Files.writeString(path, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
+    StringBuilder out = new StringBuilder();
+    for (String line : lines) {
+      out.append(line).append('\n');
+    }
+    Files.write(path, out.toString().getBytes(StandardCharsets.UTF_8));
   }
 
   @FunctionalInterface
@@ -227,7 +248,7 @@ public final class WireMultiHost {
     private final Class<?> type;
     private Object instance;
 
-    Peer(WireLauncher loader, String className) throws Exception {
+    Peer(ClassLoader loader, String className) throws Exception {
       this.type = loader.loadClass(className);
     }
 

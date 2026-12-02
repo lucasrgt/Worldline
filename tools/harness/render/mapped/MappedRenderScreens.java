@@ -52,44 +52,52 @@ final class MappedRenderScreens {
   static void open(Minecraft mc, World world, Path runDir, RenderScene scene) {
     seedSaves(runDir, scene);
     switch (scene.screen) {
-      case "none" -> mc.displayGuiScreen(null);
-      case "main-menu" -> mc.displayGuiScreen(new GuiMainMenu());
-      case "options" -> mc.displayGuiScreen(new GuiOptions(new GuiMainMenu(), mc.gameSettings));
-      case "video-settings" ->
-          mc.displayGuiScreen(new GuiVideoSettings(new GuiOptions(null, mc.gameSettings),
-              mc.gameSettings));
-      case "controls" ->
-          mc.displayGuiScreen(new GuiControls(new GuiOptions(null, mc.gameSettings),
-              mc.gameSettings));
-      case "texture-packs" -> mc.displayGuiScreen(new GuiTexturePacks(new GuiMainMenu()));
-      case "select-world" -> mc.displayGuiScreen(new GuiSelectWorld(new GuiMainMenu()));
-      case "create-world" -> mc.displayGuiScreen(new GuiCreateWorld(new GuiMainMenu()));
-      case "rename-world" -> mc.displayGuiScreen(new GuiRenameWorld(
-          new GuiSelectWorld(new GuiMainMenu()), scene.renameFolder));
-      case "delete-world" -> mc.displayGuiScreen(new GuiYesNo(
-          new GuiSelectWorld(new GuiMainMenu()),
-          "Are you sure you want to delete this world?",
-          "'Worldline Alpha' will be lost forever! (A long time!)", "Delete", "Cancel", 0));
-      case "multiplayer" -> mc.displayGuiScreen(new GuiMultiplayer(new GuiMainMenu()));
-      case "connecting" -> openConnecting(mc);
-      case "connect-failed" -> mc.displayGuiScreen(new GuiConnectFailed(
-          "connect.failed", "disconnect.genericReason", "Connection refused: no further info"));
-      case "download-terrain" -> mc.displayGuiScreen(new GuiDownloadTerrain(null));
-      case "conflict-warning" -> mc.displayGuiScreen(new GuiConflictWarning());
-      case "error-oom" -> mc.displayGuiScreen(new GuiErrorScreen());
-      case "pause" -> mc.displayGuiScreen(new GuiIngameMenu());
-      case "inventory" -> mc.displayGuiScreen(new GuiInventory(mc.thePlayer));
-      case "crafting" -> openCrafting(mc, world, scene);
-      case "furnace" -> openFurnace(mc, scene);
-      case "chest" -> openChest(mc, scene);
-      case "dispenser" -> openDispenser(mc, scene);
-      case "edit-sign" -> openEditSign(mc, world, scene);
-      case "chat" -> openChat(mc, scene, false);
-      case "sleep" -> openChat(mc, scene, true);
-      case "achievements" -> openAchievements(mc);
-      case "stats" -> openStats(mc, scene);
-      case "death" -> mc.displayGuiScreen(new GuiGameOver());
-      default -> throw new IllegalArgumentException("unknown screen: " + scene.screen);
+      case "none": mc.displayGuiScreen(null); break;
+      case "main-menu": mc.displayGuiScreen(new GuiMainMenu()); break;
+      case "options": mc.displayGuiScreen(new GuiOptions(new GuiMainMenu(), mc.gameSettings)); break;
+      case "video-settings":
+        mc.displayGuiScreen(new GuiVideoSettings(new GuiOptions(null, mc.gameSettings),
+            mc.gameSettings));
+        break;
+      case "controls":
+        mc.displayGuiScreen(new GuiControls(new GuiOptions(null, mc.gameSettings),
+            mc.gameSettings));
+        break;
+      case "texture-packs": mc.displayGuiScreen(new GuiTexturePacks(new GuiMainMenu())); break;
+      case "select-world": mc.displayGuiScreen(new GuiSelectWorld(new GuiMainMenu())); break;
+      case "create-world": mc.displayGuiScreen(new GuiCreateWorld(new GuiMainMenu())); break;
+      case "rename-world":
+        mc.displayGuiScreen(new GuiRenameWorld(
+            new GuiSelectWorld(new GuiMainMenu()), scene.renameFolder));
+        break;
+      case "delete-world":
+        mc.displayGuiScreen(new GuiYesNo(
+            new GuiSelectWorld(new GuiMainMenu()),
+            "Are you sure you want to delete this world?",
+            "'Worldline Alpha' will be lost forever! (A long time!)", "Delete", "Cancel", 0));
+        break;
+      case "multiplayer": mc.displayGuiScreen(new GuiMultiplayer(new GuiMainMenu())); break;
+      case "connecting": openConnecting(mc); break;
+      case "connect-failed":
+        mc.displayGuiScreen(new GuiConnectFailed(
+            "connect.failed", "disconnect.genericReason", "Connection refused: no further info"));
+        break;
+      case "download-terrain": mc.displayGuiScreen(new GuiDownloadTerrain(null)); break;
+      case "conflict-warning": mc.displayGuiScreen(new GuiConflictWarning()); break;
+      case "error-oom": mc.displayGuiScreen(new GuiErrorScreen()); break;
+      case "pause": mc.displayGuiScreen(new GuiIngameMenu()); break;
+      case "inventory": mc.displayGuiScreen(new GuiInventory(mc.thePlayer)); break;
+      case "crafting": openCrafting(mc, world, scene); break;
+      case "furnace": openFurnace(mc, scene); break;
+      case "chest": openChest(mc, scene); break;
+      case "dispenser": openDispenser(mc, scene); break;
+      case "edit-sign": openEditSign(mc, world, scene); break;
+      case "chat": openChat(mc, scene, false); break;
+      case "sleep": openChat(mc, scene, true); break;
+      case "achievements": openAchievements(mc); break;
+      case "stats": openStats(mc, scene); break;
+      case "death": mc.displayGuiScreen(new GuiGameOver()); break;
+      default: throw new IllegalArgumentException("unknown screen: " + scene.screen);
     }
     applyMouse(mc, scene);
   }

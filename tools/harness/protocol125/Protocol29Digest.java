@@ -25,6 +25,11 @@ final class Protocol29Digest {
       boolean.class, String.class);
   private static final Method RECEIPT_WRITE = resolve("VerifyReceipt", "write",
       Path.class, String.class, String.class, String.class, Map.class);
+  private static final Method TWIN_RESOLVE = resolve("TwinJava", "resolve");
+  private static final Method TWIN_EXE = resolve("TwinJava", "executable");
+  private static final Method TWIN_CUSTOM = resolve("TwinJava", "isCustom");
+  private static final Method TWIN_MAJOR = resolve("TwinJava", "major");
+  private static Object cachedTwin;
 
   private Protocol29Digest() {
   }
@@ -117,6 +122,25 @@ final class Protocol29Digest {
       }
       throw unwrap(error, "VerifyReceipt.write failed");
     }
+  }
+
+  private static synchronized Object twin() throws Exception {
+    if (cachedTwin == null) {
+      cachedTwin = TWIN_RESOLVE.invoke(null);
+    }
+    return cachedTwin;
+  }
+
+  static String twinExecutable() throws Exception {
+    return (String) TWIN_EXE.invoke(twin());
+  }
+
+  static boolean twinCustom() throws Exception {
+    return ((Boolean) TWIN_CUSTOM.invoke(twin())).booleanValue();
+  }
+
+  static int twinMajor() throws Exception {
+    return ((Integer) TWIN_MAJOR.invoke(twin())).intValue();
   }
 
   static String sha256Text(String text) throws IOException {

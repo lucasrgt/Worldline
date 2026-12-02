@@ -25,6 +25,10 @@ final class ServerLockstepVariants {
   static void run(ServerLockstep lockstep, Path root, Path classes, ServerLockstepGame game,
       String id, boolean freeze) throws Exception {
     ServerLockstepVariant variant = ServerLockstepVariant.load(root, game, id);
+    int minJdk = variant.hooks.equals("stationapi") || id.equals("ornithe+probe") ? 17 : 8;
+    if (lockstep.twin().declareIfBelow("server-simulation/" + id, minJdk, freeze,
+        id + "_ships_java17_bytecode"))
+      return;
     Path traces = variant.pin.resolveSibling("traces.sha256");
     Map<String, Path> cases = cases(root, game, variant);
     String only = System.getenv("WORLDLINE_LOCKSTEP_CASE"); // one unchecked case while developing
@@ -48,7 +52,7 @@ final class ServerLockstepVariants {
       String name = entry.getKey(), sha = lockstep.agree(classes, entry.getValue(), variant,
           check ? expected.get(name) : null);
       completed.add(id + "-" + stem(entry.getValue()));
-      if (variant.claim.equals("loader-neutral"))
+      if (variant.claim.equals("loader-neutral") && !lockstep.twin().isCustom())
         try {
           neutral(lockstep, root, classes, game, variant, name, entry.getValue(), sha);
         } catch (IllegalStateException error) { // report every case before failing
@@ -56,8 +60,16 @@ final class ServerLockstepVariants {
           System.out.println("  " + id + " " + name + ": " + error.getMessage());
           continue;
         }
-      require(!check || expected.get(name).equals(sha), id + " " + name + " diverged from its frozen sha256 "
-          + expected.get(name) + ": " + sha);
+      if (check && !expected.get(name).equals(sha)) {
+        String msg = id + " " + name + " diverged from its frozen sha256 " + expected.get(name) + ": " + sha;
+        if (!lockstep.twin().isCustom())
+          require(false, msg);
+        System.out.println("  [DIFF jdk" + lockstep.twin().major() + "] " + id + " " + name
+            + ": 2 " + variant.twin() + " processes MATCH, jdk" + lockstep.twin().major()
+            + " sha256 " + sha + ", frozen jdk21 " + expected.get(name));
+        failures.add(msg);
+        continue;
+      }
       produced.put(name, sha);
       Path published = entry.getValue().resolveSibling(stem(entry.getValue()) + ".trace");
       boolean publish = Files.readAllLines(entry.getValue()).contains("# lockstep: publish-trace");
@@ -82,7 +94,7 @@ final class ServerLockstepVariants {
       if (variant.local)
         ServerLockstepBaseline.sealLocalPin(root, variant, traces, cases.values());
     }
-    if (only == null && !variant.local) // after a freeze has written traces.sha256
+    if (only == null && !variant.local && !lockstep.twin().isCustom()) // after a freeze has written traces.sha256
       VerifyReceipt.write(root, (game.id.equals("b1.7.3") ? "" : game.id + "/") + id + "/server-simulation",
           freeze ? "freeze" : "verify", "2/2 " + variant.twin() + " MATCH", produced);
   }

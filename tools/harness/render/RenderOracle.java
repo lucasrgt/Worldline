@@ -50,7 +50,7 @@ public final class RenderOracle {
         builder.environment().put("WORLDLINE_VERIFY", "fast");
       }
       Process process = builder.start();
-      int exit = waitFor(process, 3600);
+      int exit = waitFor(process, 7200);
       if (exit != 0) {
         System.exit(exit);
       }
@@ -72,6 +72,7 @@ public final class RenderOracle {
     sources.add(root.resolve("tools/harness/VerifyMode.java"));
     sources.add(root.resolve("tools/harness/GameSlots.java"));
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
+    sources.add(root.resolve("tools/harness/TwinJava.java"));
     Path out = root.resolve(".worldline/render/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

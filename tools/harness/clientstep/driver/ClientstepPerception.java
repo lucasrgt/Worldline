@@ -13,7 +13,6 @@ import java.util.List;
  * changes game state.
  */
 final class ClientstepPerception {
-  private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
   private static final String[] AT_ENTITY = member(
       "@m:net/minecraft/src/World:playSoundAtEntity:(Lnet/minecraft/src/Entity;Ljava/lang/String;FF)V");
   private static final String[] NOTE = member(
@@ -84,8 +83,7 @@ final class ClientstepPerception {
   }
 
   private static boolean called(Class<?> owner, String[] member) {
-    return WALKER.walk(frames -> frames.anyMatch(frame -> frame.getDeclaringClass() == owner
-        && frame.getMethodName().equals(member[0]) && frame.getDescriptor().equals(member[1])));
+    return ClientstepStack.called(owner, member);
   }
 
   /** NAME and DESC of an {@code @m:OWNER:NAME:DESC} marker. */

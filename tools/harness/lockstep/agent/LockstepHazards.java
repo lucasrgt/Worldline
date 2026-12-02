@@ -1,3 +1,6 @@
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
 import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
@@ -14,11 +17,11 @@ import jdk.internal.org.objectweb.asm.tree.MethodNode;
  * its variant PIN does not list.
  */
 final class LockstepHazards {
-  private static final Set<String> HASHED = Set.of("java/util/HashMap", "java/util/HashSet",
-      "java/util/IdentityHashMap", "java/util/WeakHashMap", "java/util/Hashtable", "java/util/Map",
-      "java/util/Set", "java/util/concurrent/ConcurrentHashMap");
-  private static final Set<String> ITERATION = Set.of("entrySet", "keySet", "values", "iterator", "forEach",
-      "spliterator", "stream", "elements", "keys");
+  private static final Set<String> HASHED = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+      "java/util/HashMap", "java/util/HashSet", "java/util/IdentityHashMap", "java/util/WeakHashMap",
+      "java/util/Hashtable", "java/util/Map", "java/util/Set", "java/util/concurrent/ConcurrentHashMap")));
+  private static final Set<String> ITERATION = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+      "entrySet", "keySet", "values", "iterator", "forEach", "spliterator", "stream", "elements", "keys")));
 
   private LockstepHazards() {
   }
@@ -29,8 +32,9 @@ final class LockstepHazards {
       found.add(node.name + "#<class> thread:java/lang/Thread.extends");
     for (MethodNode method : node.methods)
       for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-        if (!(insn instanceof MethodInsnNode call))
+        if (!(insn instanceof MethodInsnNode))
           continue;
+        MethodInsnNode call = (MethodInsnNode) insn;
         String kind = kind(call);
         if (kind != null)
           found.add(node.name + "#" + stable(method.name) + method.desc + " " + kind + ":" + call.owner + "."

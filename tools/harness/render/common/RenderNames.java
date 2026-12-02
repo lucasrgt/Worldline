@@ -170,8 +170,26 @@ public final class RenderNames {
   private static String descriptor(Method method) {
     StringBuilder out = new StringBuilder("(");
     for (Class<?> type : method.getParameterTypes()) {
-      out.append(type.descriptorString());
+      out.append(typeDescriptor(type));
     }
-    return out.append(')').append(method.getReturnType().descriptorString()).toString();
+    return out.append(')').append(typeDescriptor(method.getReturnType())).toString();
+  }
+
+  private static String typeDescriptor(Class<?> type) {
+    if (type.isPrimitive()) {
+      if (type == void.class) return "V";
+      if (type == boolean.class) return "Z";
+      if (type == byte.class) return "B";
+      if (type == short.class) return "S";
+      if (type == char.class) return "C";
+      if (type == int.class) return "I";
+      if (type == long.class) return "J";
+      if (type == float.class) return "F";
+      return "D";
+    }
+    if (type.isArray()) {
+      return type.getName().replace('.', '/');
+    }
+    return "L" + type.getName().replace('.', '/') + ";";
   }
 }

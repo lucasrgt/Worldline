@@ -12,39 +12,43 @@ final class OfficialRenderScreens {
   static void open(Minecraft mc, fd world, Path runDir, RenderScene scene) {
     seedSaves(runDir, scene);
     switch (scene.screen) {
-      case "none" -> mc.a((da) null);
-      case "main-menu" -> mc.a(new fu());
-      case "options" -> mc.a(new co(new fu(), mc.z));
-      case "video-settings" -> mc.a(new nj(new co(null, mc.z), mc.z));
-      case "controls" -> mc.a(new up(new co(null, mc.z), mc.z));
-      case "texture-packs" -> mc.a(new ft(new fu()));
-      case "select-world" -> mc.a(new rq(new fu()));
-      case "create-world" -> mc.a(new fj(new fu()));
-      case "rename-world" -> mc.a(new jk(new rq(new fu()), scene.renameFolder));
-      case "delete-world" -> mc.a(new qt(
-          new rq(new fu()),
-          "Are you sure you want to delete this world?",
-          "'Worldline Alpha' will be lost forever! (A long time!)", "Delete", "Cancel", 0));
-      case "multiplayer" -> mc.a(new lq(new fu()));
-      case "connecting" -> openConnecting(mc);
-      case "connect-failed" -> mc.a(new ex(
-          "connect.failed", "disconnect.genericReason", "Connection refused: no further info"));
-      case "download-terrain" -> mc.a(new gg(null));
-      case "conflict-warning" -> mc.a(new qh());
-      case "error-oom" -> mc.a(new x());
-      case "pause" -> mc.a(new oz());
-      case "inventory" -> mc.a(new ue(mc.h));
-      case "crafting" -> openCrafting(mc, world, scene);
-      case "furnace" -> openFurnace(mc, scene);
-      case "chest" -> openChest(mc, scene);
-      case "dispenser" -> openDispenser(mc, scene);
-      case "edit-sign" -> openEditSign(mc, world, scene);
-      case "chat" -> openChat(mc, scene, false);
-      case "sleep" -> openChat(mc, scene, true);
-      case "achievements" -> openAchievements(mc);
-      case "stats" -> openStats(mc, scene);
-      case "death" -> mc.a(new ch());
-      default -> throw new IllegalArgumentException("unknown screen: " + scene.screen);
+      case "none": mc.a((da) null); break;
+      case "main-menu": mc.a(new fu()); break;
+      case "options": mc.a(new co(new fu(), mc.z)); break;
+      case "video-settings": mc.a(new nj(new co(null, mc.z), mc.z)); break;
+      case "controls": mc.a(new up(new co(null, mc.z), mc.z)); break;
+      case "texture-packs": mc.a(new ft(new fu())); break;
+      case "select-world": mc.a(new rq(new fu())); break;
+      case "create-world": mc.a(new fj(new fu())); break;
+      case "rename-world": mc.a(new jk(new rq(new fu()), scene.renameFolder)); break;
+      case "delete-world":
+        mc.a(new qt(
+            new rq(new fu()),
+            "Are you sure you want to delete this world?",
+            "'Worldline Alpha' will be lost forever! (A long time!)", "Delete", "Cancel", 0));
+        break;
+      case "multiplayer": mc.a(new lq(new fu())); break;
+      case "connecting": openConnecting(mc); break;
+      case "connect-failed":
+        mc.a(new ex(
+            "connect.failed", "disconnect.genericReason", "Connection refused: no further info"));
+        break;
+      case "download-terrain": mc.a(new gg(null)); break;
+      case "conflict-warning": mc.a(new qh()); break;
+      case "error-oom": mc.a(new x()); break;
+      case "pause": mc.a(new oz()); break;
+      case "inventory": mc.a(new ue(mc.h)); break;
+      case "crafting": openCrafting(mc, world, scene); break;
+      case "furnace": openFurnace(mc, scene); break;
+      case "chest": openChest(mc, scene); break;
+      case "dispenser": openDispenser(mc, scene); break;
+      case "edit-sign": openEditSign(mc, world, scene); break;
+      case "chat": openChat(mc, scene, false); break;
+      case "sleep": openChat(mc, scene, true); break;
+      case "achievements": openAchievements(mc); break;
+      case "stats": openStats(mc, scene); break;
+      case "death": mc.a(new ch()); break;
+      default: throw new IllegalArgumentException("unknown screen: " + scene.screen);
     }
     applyMouse(mc, scene);
   }

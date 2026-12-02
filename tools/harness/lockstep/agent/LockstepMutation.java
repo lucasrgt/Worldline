@@ -1,7 +1,10 @@
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.Instrumentation;
+import java.net.URL;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.ProtectionDomain;
-import java.util.Set;
+import java.util.Arrays;
 import jdk.internal.org.objectweb.asm.ClassReader;
 import jdk.internal.org.objectweb.asm.ClassWriter;
 import jdk.internal.org.objectweb.asm.Opcodes;
@@ -27,7 +30,7 @@ public final class LockstepMutation implements ClassFileTransformer {
   }
 
   static void install(String mutant, Instrumentation instrumentation) {
-    if (!Set.of("wool-metadata", "extra-rng", "scheduled-order", "late-sound").contains(mutant))
+    if (!Arrays.asList("wool-metadata", "extra-rng", "scheduled-order", "late-sound").contains(mutant))
       throw new IllegalArgumentException("unknown mutant: " + mutant);
     instrumentation.addTransformer(new LockstepMutation(mutant));
     System.out.println("SENSITIVITY_ARMED " + mutant);
@@ -35,19 +38,16 @@ public final class LockstepMutation implements ClassFileTransformer {
 
   @Override
   public byte[] transform(ClassLoader loader, String name, Class<?> type, ProtectionDomain domain, byte[] bytes) {
-    boolean wanted = switch (mutant) {
-      case "wool-metadata" -> (MC + "ChunkLoader").equals(name);
-      case "late-sound" -> WORLD.equals(name) || CLIENT.equals(name);
-      default -> WORLD.equals(name);
-    };
+    boolean wanted = mutant.equals("wool-metadata") ? (MC + "ChunkLoader").equals(name)
+        : mutant.equals("late-sound") ? (WORLD.equals(name) || CLIENT.equals(name)) : WORLD.equals(name);
     if (!wanted)
       return null;
     try {
-      var location = loader == null ? null : loader.getResource(name + ".class");
+      URL location = loader == null ? null : loader.getResource(name + ".class");
       if (location == null || !location.getProtocol().equals("file"))
         throw new IllegalStateException("expected a mapped class file: " + location);
-      var mapped = java.nio.file.Path.of(System.getProperty("sensitivity.mapped")).toRealPath();
-      var resource = java.nio.file.Path.of(location.toURI()).toRealPath();
+      Path mapped = Paths.get(System.getProperty("sensitivity.mapped")).toRealPath();
+      Path resource = Paths.get(location.toURI()).toRealPath();
       if (!resource.equals(mapped.resolve(name + ".class")))
         throw new IllegalStateException("class outside mapped input: " + resource);
       ClassNode node = new ClassNode();
@@ -77,10 +77,11 @@ public final class LockstepMutation implements ClassFileTransformer {
     int hits = 0;
     boolean data = false;
     for (AbstractInsnNode op : method.instructions.toArray()) {
-      if (op instanceof LdcInsnNode literal)
-        data = "Data".equals(literal.cst);
-      if (!(op instanceof MethodInsnNode call))
+      if (op instanceof LdcInsnNode)
+        data = "Data".equals(((LdcInsnNode) op).cst);
+      if (!(op instanceof MethodInsnNode))
         continue;
+      MethodInsnNode call = (MethodInsnNode) op;
       if (mutant.equals("wool-metadata") && data && method.name.equals("storeChunkInCompound")
           && call.owner.equals(MC + "NBTTagCompound") && call.name.equals("setByteArray")
           && call.desc.equals("(Ljava/lang/String;[B)V")) {
@@ -96,8 +97,9 @@ public final class LockstepMutation implements ClassFileTransformer {
         hits++;
       } else if (mutant.equals("scheduled-order") && method.name.equals("TickUpdates")
           && call.name.equals("first") && call.desc.equals("()Ljava/lang/Object;")
-          && call.getPrevious() instanceof FieldInsnNode queue && queue.owner.equals(WORLD)
-          && queue.name.equals("scheduledTickTreeSet")) {
+          && call.getPrevious() instanceof FieldInsnNode
+          && ((FieldInsnNode) call.getPrevious()).owner.equals(WORLD)
+          && ((FieldInsnNode) call.getPrevious()).name.equals("scheduledTickTreeSet")) {
         // Let the game's own queue select its first entry before the candidate chooses the second.
         method.instructions.insertBefore(op, new InsnNode(Opcodes.DUP));
         InsnList args = new InsnList();

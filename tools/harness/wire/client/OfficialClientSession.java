@@ -28,7 +28,7 @@ final class OfficialClientSession {
     stageChatAndMobHit();
     stageIgnitePortalDeathRespawnNether();
     stageLogout();
-    return List.copyOf(state);
+    return java.util.Collections.unmodifiableList(new ArrayList<>(state));
   }
 
   private void stageLoginAndSpawn() throws Exception {
@@ -170,7 +170,7 @@ final class OfficialClientSession {
   }
 
   List<String> snapshot() {
-    return List.copyOf(state);
+    return java.util.Collections.unmodifiableList(new ArrayList<>(state));
   }
 
   private void record(String key, String value) {

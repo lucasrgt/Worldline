@@ -47,8 +47,8 @@ final class RepositoryVerify {
         report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
             for (String test : List.of("AdapterKindCheckTest", "CollectionSwapCheckTest", "CrossCheckTest",
-                    "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest", "MiniJsonTest",
-                    "OracleConsumerCheckTest", "RecompileDefectCheckTest", "SmokeRetryTest",
+                    "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest", "HarnessRelease8CheckTest",
+                    "MiniJsonTest", "OracleConsumerCheckTest", "RecompileDefectCheckTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest", "TestReceiptCacheTest", "UnreachableLedgerCheckTest",
                     "LockstepScriptTest", "VerifyFastTest"))
                 harness(test); });
@@ -77,6 +77,7 @@ final class RepositoryVerify {
         List<String> modules = config.modules();
         report.step("source-policy", () -> new RepositorySourcePolicy(root, config, modules).execute());
         prepareBuildDirectory();
+        report.step("harness-release-8", () -> HarnessRelease8Check.execute(root, build));
         report.step("smoke-runners", () -> new SmokeRunnerBuild(root, build).compile());
         List<Path> outputs = report.value("modules",
                 () -> new ModuleBuild(root, build, config.values(), modules).compileAll());

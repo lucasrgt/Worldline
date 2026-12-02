@@ -2,8 +2,13 @@ import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.Instrumentation;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.ProtectionDomain;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import jdk.internal.org.objectweb.asm.tree.ClassNode;
+import jdk.internal.org.objectweb.asm.tree.MethodNode;
 
 /**
  * {@code -javaagent} of every lockstep twin. Its transformer sees each class any class loader
@@ -25,7 +30,7 @@ import jdk.internal.org.objectweb.asm.tree.ClassNode;
  */
 public final class LockstepAgent implements ClassFileTransformer {
   private final LockstepPolicy policy;
-  private final ClassLoader platform = ClassLoader.getPlatformClassLoader();
+  private final ClassLoader platform = ClassLoader.getSystemClassLoader().getParent();
   private final ClassLoader system = ClassLoader.getSystemClassLoader();
 
   private LockstepAgent(LockstepPolicy policy) {
@@ -33,12 +38,13 @@ public final class LockstepAgent implements ClassFileTransformer {
   }
 
   public static void premain(String arguments, Instrumentation instrumentation) throws Exception {
-    LockstepPolicy.require(arguments != null && !arguments.isBlank(), "usage: -javaagent:JAR=POLICY_FILE");
+    LockstepPolicy.require(arguments != null && !arguments.trim().isEmpty(),
+        "usage: -javaagent:JAR=POLICY_FILE");
     if (arguments.startsWith("sensitivity:")) {
       LockstepMutation.install(arguments.substring("sensitivity:".length()), instrumentation);
       return;
     }
-    LockstepAgent agent = new LockstepAgent(LockstepPolicy.read(Path.of(arguments)));
+    LockstepAgent agent = new LockstepAgent(LockstepPolicy.read(Paths.get(arguments)));
     instrumentation.addTransformer(agent, false);
     Runtime.getRuntime().addShutdownHook(new Thread(() -> agent.policy.used()
         .forEach(hazard -> System.out.println("LOCKSTEP_AGENT_LISTED_HAZARD " + hazard))));
@@ -49,6 +55,9 @@ public final class LockstepAgent implements ClassFileTransformer {
       byte[] bytes) {
     if (loader == null || loader == platform || loader == system || name == null)
       return null;
+    if (name.startsWith("sun/reflect/Generated")
+        && "sun.reflect.DelegatingClassLoader".equals(loader.getClass().getName()))
+      return null;
     try {
       LockstepPolicy.Source source = policy.source(name, domain);
       if (source == null)
@@ -58,14 +67,14 @@ public final class LockstepAgent implements ClassFileTransformer {
         return null;
       ClassNode node = LockstepRewriter.read(bytes);
       boolean game = source.kind() == LockstepPolicy.Kind.GAME;
-      java.util.Set<String> vanilla = null, before = java.util.Set.of();
+      Set<String> vanilla = null, before = Collections.emptySet();
       if (game && policy.remapped()) { // a loader transformed it: only what the transformation added counts
         byte[] original = policy.original(name);
         ClassNode untouched = original == null ? null : LockstepRewriter.read(original);
         before = untouched == null ? before : LockstepHazards.scan(untouched);
-        vanilla = new java.util.HashSet<>();
+        vanilla = new HashSet<>();
         if (untouched != null)
-          for (var method : untouched.methods)
+          for (MethodNode method : untouched.methods)
             vanilla.add(method.name + method.desc);
       }
       if (!game || policy.remapped())
@@ -89,7 +98,7 @@ public final class LockstepAgent implements ClassFileTransformer {
     String directory = System.getProperty("lockstep.dump");
     if (directory == null)
       return;
-    Path target = Path.of(directory, name + ".class");
+    Path target = Paths.get(directory, name + ".class");
     Files.createDirectories(target.getParent());
     Files.write(target, code);
   }

@@ -55,18 +55,33 @@ final class ClientstepConnectRun {
     String sep = File.pathSeparator, asm = ClientstepWorkspace.ASM;
     String seeds = String.join(",", header.get("seed"), header.get("rand-seed"), header.get("dist-seed"),
         header.get("math-seed"), header.get("entity-seed"), header.get("container-seed"));
-    List<String> command = new ArrayList<>(List.of(ClientstepWorkspace.java("java"), "-Xmx1g",
-        "-Djava.awt.headless=true", "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Dwire.seeds=" + seeds, "-cp",
-        classes.resolve("wire-launcher").toString(), "WireLauncher", classes.resolve("server") + sep
-            + classes.resolve("wire-sync") + sep + w.serverJar(), "ClientstepServer", script.toString(),
-        Integer.toString(step)));
+    List<String> command;
+    String peer;
+    if (w.twin.isModular()) {
+      command = new ArrayList<>(List.of(w.twin.executable(), "-Xmx1g",
+          "-Djava.awt.headless=true", "--add-exports", asm + "=ALL-UNNAMED",
+          "--add-exports", asm + ".tree=ALL-UNNAMED",
+          "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Dwire.seeds=" + seeds, "-cp",
+          classes.resolve("wire-launcher").toString(), "WireLauncher", classes.resolve("server") + sep
+              + classes.resolve("wire-sync") + sep + w.serverJar(), "ClientstepServer", script.toString(),
+          Integer.toString(step)));
+      peer = classes.resolve("wire-launcher") + "|" + classes.resolve("wire-client") + sep
+          + classes.resolve("wire-sync") + sep + classes.resolve("wire-headless") + sep
+          + w.workspace.resolve("jars/minecraft.jar");
+    } else {
+      Path preSrv = preWireServer();
+      Path preCli = preWireClient();
+      command = new ArrayList<>(List.of(w.twin.executable(), "-Xmx1g",
+          "-Djava.awt.headless=true", "-Dwire.seeds=" + seeds, "-cp",
+          classes.resolve("server") + sep + classes.resolve("wire-sync") + sep + preSrv,
+          "ClientstepServer", script.toString(), Integer.toString(step)));
+      peer = "-|" + classes.resolve("wire-client") + sep + classes.resolve("wire-sync") + sep
+          + classes.resolve("wire-headless") + sep + preCli;
+    }
     Path log = dir.resolve("server.log");
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(dir.toFile())
         .redirectErrorStream(true).redirectOutput(log.toFile());
-    builder.environment().remove("DISPLAY");
-    builder.environment().remove("WAYLAND_DISPLAY");
-    builder.environment().remove("XAUTHORITY");
+    TwinJava.stripDisplay(builder);
     // the server and the client run together: one two-slot reservation that both draw on
     GameSlots.Reservation slots = GameSlots.reserve(2, "connect " + twin + " " + directory.getFileName());
     Process server;
@@ -78,9 +93,6 @@ final class ClientstepConnectRun {
     }
     try {
       awaitListening(server, log);
-      String peer = classes.resolve("wire-launcher") + "|" + classes.resolve("wire-client") + sep
-          + classes.resolve("wire-sync") + sep + classes.resolve("wire-headless") + sep
-          + w.workspace.resolve("jars/minecraft.jar");
       Process process = client.start(List.of("-Dclientstep.connect=" + names(twin), "-Dclientstep.peer=" + peer),
           List.of(Integer.toString(port), Integer.toString(step)));
       if (!process.waitFor(3600, TimeUnit.SECONDS)) {
@@ -98,22 +110,41 @@ final class ClientstepConnectRun {
     }
   }
 
+  private Path preWireServer() throws Exception {
+    return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), List.of(),
+        "WireRewriter", "all", w.serverJar(), classes.resolve("pre-wire-server.jar"));
+  }
+
+  private Path preWireClient() throws Exception {
+    return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), List.of(),
+        "WireRewriter", "client", w.workspace.resolve("jars/minecraft.jar"),
+        classes.resolve("pre-wire-client.jar"));
+  }
+
   /** The wire oracle's single-client fixture world, built on first use (one game process). */
   private Path wireFixture() throws Exception {
-    Path fixture = w.out.resolve("fixture-wire"), world = fixture.resolve("world");
+    String name = w.twin.isCustom() ? "fixture-wire-jdk" + w.twin.major() : "fixture-wire";
+    Path fixture = w.out.resolve(name), world = fixture.resolve("world");
     if (Files.isRegularFile(world.resolve("level.dat")))
       return world;
     if (Files.exists(fixture))
       w.delete(fixture);
     Files.createDirectories(fixture);
     String asm = ClientstepWorkspace.ASM;
-    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(List.of(ClientstepWorkspace.java("java"),
-        "-Xmx1g", "-Djava.awt.headless=true", "--add-exports", asm + "=ALL-UNNAMED", "--add-exports",
-        asm + ".tree=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-cp",
-        classes.resolve("wire-launcher").toString(), "WireLauncher", classes.resolve("server") + File.pathSeparator
-            + w.serverJar(), "OfficialWireFixture", fixture.toString())))
+    List<String> cmd = w.twin.isModular()
+        ? List.of(w.twin.executable(), "-Xmx1g", "-Djava.awt.headless=true",
+            "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED",
+            "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+            "-cp", classes.resolve("wire-launcher").toString(), "WireLauncher",
+            classes.resolve("server") + File.pathSeparator + w.serverJar(),
+            "OfficialWireFixture", fixture.toString())
+        : List.of(w.twin.executable(), "-Xmx1g", "-Djava.awt.headless=true",
+            "-cp", classes.resolve("server") + File.pathSeparator + preWireServer(),
+            "OfficialWireFixture", fixture.toString());
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(cmd))
         .directory(fixture.toFile()).redirectErrorStream(true)
         .redirectOutput(fixture.resolve("fixture.log").toFile());
+    TwinJava.stripDisplay(builder);
     Process process = GameSlots.start(builder, "connect wire fixture");
     ClientstepWorkspace.require(process.waitFor(300, TimeUnit.SECONDS) && process.exitValue() == 0,
         "the wire fixture world was not built: " + tail(fixture.resolve("fixture.log")));
@@ -133,7 +164,7 @@ final class ClientstepConnectRun {
   }
 
   /** GuiConnecting and NetworkManager in the twin's names, for ClientstepRewriter. */
-  private String names(String twin) throws IOException {
+  String names(String twin) throws IOException {
     if (twin.equals("mapped"))
       return "net/minecraft/src/GuiConnecting,net/minecraft/src/NetworkManager";
     Map<String, String> official = new TreeMap<>();

@@ -39,21 +39,20 @@ public final class RenderRandom {
   }
 
   private static long seedFor(Object owner, String role, int ordinal, String type) {
-    return switch (role) {
-      case "world" -> {
+    switch (role) {
+      case "world":
         if (ordinal != 0 && ordinal != 1) {
           throw new IllegalStateException("unexpected World Random site " + ordinal);
         }
-        yield ordinal == 0 ? DIST_SEED : RAND_SEED;
-      }
-      case "entity" -> ENTITY_SEED + game.entityId(owner);
-      case "block" -> CONTAINER_SEED + game.blockId(owner);
-      case "item" -> CONTAINER_SEED - 1L;
-      case "tile" -> CONTAINER_SEED - 2L;
-      case "explosion" -> CONTAINER_SEED - 3L;
-      case "gui-main" -> GUI_SEED;
-      case "other" -> 0L;
-      default -> throw new IllegalStateException("unknown Random role " + role + " for " + type);
-    };
+        return ordinal == 0 ? DIST_SEED : RAND_SEED;
+      case "entity": return ENTITY_SEED + game.entityId(owner);
+      case "block": return CONTAINER_SEED + game.blockId(owner);
+      case "item": return CONTAINER_SEED - 1L;
+      case "tile": return CONTAINER_SEED - 2L;
+      case "explosion": return CONTAINER_SEED - 3L;
+      case "gui-main": return GUI_SEED;
+      case "other": return 0L;
+      default: throw new IllegalStateException("unknown Random role " + role + " for " + type);
+    }
   }
 }

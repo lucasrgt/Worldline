@@ -17,21 +17,21 @@ final class RenderProbeState {
 
   boolean apply(String[] op) throws Exception {
     switch (op[0]) {
-      case "set" -> set(op[1], op[2], op[3]);
-      case "get" -> set(op[1], op[2], null);
-      case "vignette" -> vignette(Integer.parseInt(op[1]));
-      case "partial-time" -> partialTime = true;
-      case "sound-boundary" -> soundBoundary();
-      case "mouse-delta" -> {
+      case "set": set(op[1], op[2], op[3]); break;
+      case "get": set(op[1], op[2], null); break;
+      case "vignette": vignette(Integer.parseInt(op[1])); break;
+      case "partial-time": partialTime = true; break;
+      case "sound-boundary": soundBoundary(); break;
+      case "mouse-delta":
         org.lwjgl.input.Mouse.worldlineDelta(Integer.parseInt(op[1]), Integer.parseInt(op[2]));
         probe.lines.add("state mouse-delta " + op[1] + " " + op[2]);
-      }
-      case "chat-age" -> chatAge(Integer.parseInt(op[1]));
-      case "fish" -> fish(Double.parseDouble(op[1]), Double.parseDouble(op[2]),
-          Double.parseDouble(op[3]));
-      default -> {
+        break;
+      case "chat-age": chatAge(Integer.parseInt(op[1])); break;
+      case "fish":
+        fish(Double.parseDouble(op[1]), Double.parseDouble(op[2]), Double.parseDouble(op[3]));
+        break;
+      default:
         return false;
-      }
     }
     return true;
   }
@@ -144,17 +144,17 @@ final class RenderProbeState {
   }
 
   private Object target(String name) {
-    return switch (name) {
-      case "mc" -> probe.mc;
-      case "player" -> probe.names.get(probe.mc, MC, "thePlayer");
-      case "settings" -> probe.names.get(probe.mc, MC, "gameSettings");
-      case "controller" -> probe.names.get(probe.mc, MC, "playerController");
-      case "ingame" -> probe.names.get(probe.mc, MC, "ingameGUI");
-      case "renderer" -> probe.names.get(probe.mc, MC, "entityRenderer");
-      case "global" -> probe.names.get(probe.mc, MC, "renderGlobal");
-      case "mouse" -> probe.names.get(probe.mc, MC, "mouseHelper");
-      default -> throw new IllegalArgumentException("unknown probe target: " + name);
-    };
+    switch (name) {
+      case "mc": return probe.mc;
+      case "player": return probe.names.get(probe.mc, MC, "thePlayer");
+      case "settings": return probe.names.get(probe.mc, MC, "gameSettings");
+      case "controller": return probe.names.get(probe.mc, MC, "playerController");
+      case "ingame": return probe.names.get(probe.mc, MC, "ingameGUI");
+      case "renderer": return probe.names.get(probe.mc, MC, "entityRenderer");
+      case "global": return probe.names.get(probe.mc, MC, "renderGlobal");
+      case "mouse": return probe.names.get(probe.mc, MC, "mouseHelper");
+      default: throw new IllegalArgumentException("unknown probe target: " + name);
+    }
   }
 
   /**

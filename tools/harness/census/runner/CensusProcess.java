@@ -14,12 +14,11 @@ final class CensusProcess {
   }
 
   static Process startHeadless(Path directory, List<String> command, Path log) throws IOException {
-    ProcessBuilder builder = new ProcessBuilder(command)
+    ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command))
         .directory(directory.toFile())
         .redirectErrorStream(true)
         .redirectOutput(log.toFile());
-    builder.environment().remove("DISPLAY");
-    builder.environment().remove("WAYLAND_DISPLAY");
+    TwinJava.stripDisplay(builder);
     return GameSlots.start(builder, "census " + log.getFileName());
   }
 

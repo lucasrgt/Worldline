@@ -56,15 +56,22 @@ final class Generated125 {
 
   /** Dispatches one 1.2.5-specific client activity and returns its last tick. */
   int activity(GeneratorClient client, int tick) {
-    return switch (random.nextInt(7)) {
-      case 0 -> sprintAndEat(client, tick);
-      case 1 -> enchant(client, tick);
-      case 2 -> brewAndPotion(client, tick);
-      case 3 -> chargedBow(client, tick);
-      case 4 -> mobs125(client, tick);
-      case 5 -> anvilHighAndBlocks(client, tick);
-      default -> gamemodeAndXp(client, tick);
-    };
+    switch (random.nextInt(7)) {
+      case 0:
+        return sprintAndEat(client, tick);
+      case 1:
+        return enchant(client, tick);
+      case 2:
+        return brewAndPotion(client, tick);
+      case 3:
+        return chargedBow(client, tick);
+      case 4:
+        return mobs125(client, tick);
+      case 5:
+        return anvilHighAndBlocks(client, tick);
+      default:
+        return gamemodeAndXp(client, tick);
+    }
   }
 
   /** Sprints and jumps to burn exhaustion, then drinks a potion or eats golden apple / bread. */

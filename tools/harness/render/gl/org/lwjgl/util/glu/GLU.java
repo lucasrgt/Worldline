@@ -34,15 +34,15 @@ public final class GLU {
   }
 
   public static String gluErrorString(int errorCode) {
-    return switch (errorCode) {
-      case 0 -> "No error";
-      case 0x0500 -> "Invalid enum";
-      case 0x0501 -> "Invalid value";
-      case 0x0502 -> "Invalid operation";
-      case 0x0503 -> "Stack overflow";
-      case 0x0504 -> "Stack underflow";
-      case 0x0505 -> "Out of memory";
-      default -> "GL error 0x" + Integer.toHexString(errorCode);
-    };
+    switch (errorCode) {
+      case 0: return "No error";
+      case 0x0500: return "Invalid enum";
+      case 0x0501: return "Invalid value";
+      case 0x0502: return "Invalid operation";
+      case 0x0503: return "Stack overflow";
+      case 0x0504: return "Stack underflow";
+      case 0x0505: return "Out of memory";
+      default: return "GL error 0x" + Integer.toHexString(errorCode);
+    }
   }
 }

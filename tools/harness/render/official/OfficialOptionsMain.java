@@ -2,6 +2,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 
@@ -22,8 +23,8 @@ public final class OfficialOptionsMain {
     RenderClock.reset();
     RenderRandom.configure(new OfficialRenderGame());
     RenderNoWindow.Proof proof = RenderNoWindow.verify();
-    Path runDir = Path.of(runDirText);
-    Path outDir = Path.of(outDirText);
+    Path runDir = Paths.get(runDirText);
+    Path outDir = Paths.get(outDirText);
     Files.createDirectories(runDir);
     Files.createDirectories(outDir);
     File dir = runDir.toFile();
@@ -34,11 +35,11 @@ public final class OfficialOptionsMain {
         mutateAll(s);
         s.b();
         Files.write(outDir.resolve("options.txt"), Files.readAllBytes(runDir.resolve("options.txt")));
-        Files.writeString(outDir.resolve("state-save.txt"), dumpState(s, proof),
-            StandardCharsets.UTF_8);
+        Files.write(outDir.resolve("state-save.txt"),
+            dumpState(s, proof).getBytes(StandardCharsets.UTF_8));
       } else if ("reload".equals(mode)) {
-        Files.writeString(outDir.resolve("state-reload.txt"), dumpState(s, proof),
-            StandardCharsets.UTF_8);
+        Files.write(outDir.resolve("state-reload.txt"),
+            dumpState(s, proof).getBytes(StandardCharsets.UTF_8));
         s.b();
         Files.write(outDir.resolve("options-reloaded.txt"),
             Files.readAllBytes(runDir.resolve("options.txt")));

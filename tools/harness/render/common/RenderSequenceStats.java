@@ -8,30 +8,63 @@ import java.util.Locale;
  * signatures for {@code render-evidence 2} animation sequence files.
  */
 public final class RenderSequenceStats {
-  public record FrameMetrics(
-      int index,
-      int tick,
-      float partialTicks,
-      String rgbaSha,
-      int nonBlack,
-      double meanR,
-      double meanG,
-      double meanB,
-      double meanA,
-      int[] histR,
-      int[] histG,
-      int[] histB,
-      int[] histA,
-      int[][] lumaGrid,
-      boolean hasDelta,
-      int changedPixels,
-      double meanAbsRgbDelta,
-      int maxAbsRgbDelta,
-      double meanAbsLumaDelta,
-      int maxAbsLumaDelta,
-      int[][] deltaLumaGrid) {}
+  public static final class FrameMetrics {
+    private final int index, tick, nonBlack, changedPixels, maxAbsRgbDelta, maxAbsLumaDelta;
+    private final float partialTicks;
+    private final String rgbaSha;
+    private final double meanR, meanG, meanB, meanA, meanAbsRgbDelta, meanAbsLumaDelta;
+    private final int[] histR, histG, histB, histA;
+    private final int[][] lumaGrid, deltaLumaGrid;
+    private final boolean hasDelta;
 
-  public record FrameResult(FrameMetrics metrics, byte[] raw) {}
+    public FrameMetrics(int index, int tick, float partialTicks, String rgbaSha, int nonBlack,
+        double meanR, double meanG, double meanB, double meanA, int[] histR, int[] histG,
+        int[] histB, int[] histA, int[][] lumaGrid, boolean hasDelta, int changedPixels,
+        double meanAbsRgbDelta, int maxAbsRgbDelta, double meanAbsLumaDelta, int maxAbsLumaDelta,
+        int[][] deltaLumaGrid) {
+      this.index = index; this.tick = tick; this.partialTicks = partialTicks;
+      this.rgbaSha = rgbaSha; this.nonBlack = nonBlack; this.meanR = meanR; this.meanG = meanG;
+      this.meanB = meanB; this.meanA = meanA; this.histR = histR; this.histG = histG;
+      this.histB = histB; this.histA = histA; this.lumaGrid = lumaGrid; this.hasDelta = hasDelta;
+      this.changedPixels = changedPixels; this.meanAbsRgbDelta = meanAbsRgbDelta;
+      this.maxAbsRgbDelta = maxAbsRgbDelta; this.meanAbsLumaDelta = meanAbsLumaDelta;
+      this.maxAbsLumaDelta = maxAbsLumaDelta; this.deltaLumaGrid = deltaLumaGrid;
+    }
+
+    public int index() { return index; }
+    public int tick() { return tick; }
+    public float partialTicks() { return partialTicks; }
+    public String rgbaSha() { return rgbaSha; }
+    public int nonBlack() { return nonBlack; }
+    public double meanR() { return meanR; }
+    public double meanG() { return meanG; }
+    public double meanB() { return meanB; }
+    public double meanA() { return meanA; }
+    public int[] histR() { return histR; }
+    public int[] histG() { return histG; }
+    public int[] histB() { return histB; }
+    public int[] histA() { return histA; }
+    public int[][] lumaGrid() { return lumaGrid; }
+    public boolean hasDelta() { return hasDelta; }
+    public int changedPixels() { return changedPixels; }
+    public double meanAbsRgbDelta() { return meanAbsRgbDelta; }
+    public int maxAbsRgbDelta() { return maxAbsRgbDelta; }
+    public double meanAbsLumaDelta() { return meanAbsLumaDelta; }
+    public int maxAbsLumaDelta() { return maxAbsLumaDelta; }
+    public int[][] deltaLumaGrid() { return deltaLumaGrid; }
+  }
+
+  public static final class FrameResult {
+    private final FrameMetrics metrics;
+    private final byte[] raw;
+
+    public FrameResult(FrameMetrics metrics, byte[] raw) {
+      this.metrics = metrics; this.raw = raw;
+    }
+
+    public FrameMetrics metrics() { return metrics; }
+    public byte[] raw() { return raw; }
+  }
 
   private RenderSequenceStats() {
   }
@@ -147,7 +180,7 @@ public final class RenderSequenceStats {
     out.append("gl_vendor ").append(proof.glVendor()).append('\n');
     out.append("gl_renderer ").append(proof.glRenderer()).append('\n');
     out.append("gl_version ").append(proof.glVersion()).append('\n');
-    out.append("jdk 21\n");
+    out.append("jdk ").append(RenderStats.jdkMajor()).append('\n');
     out.append("client_jar_sha256 ").append(clientJarSha).append('\n');
     out.append("no_window ").append(proof.summaryLine()).append('\n');
     out.append("sequence ticks=").append(scene.seqTicks)

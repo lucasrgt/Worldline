@@ -1,4 +1,3 @@
-import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
@@ -16,11 +15,12 @@ import java.util.regex.Pattern;
  */
 final class LockstepRetime {
   /** LockstepPlayerInputs.OPS, the client inputs, and the world inputs made through the anchor. */
-  private static final Set<String> CLIENT = Set.copyOf(List.of("login", "logout", "move", "look",
-      "movelook", "flying", "steer", "slot", "dig-start", "dig-finish", "dig-status", "drop", "place",
-      "use-air", "attack", "interact", "click", "close", "respawn", "chat", "sneak", "wake", "swing",
-      "sign", "pset", "pitem", "pspawn", "enchant", "stop-use", "sprint", "creative-slot", "abilities",
-      "use", "ignite", "break"));
+  private static final Set<String> CLIENT = java.util.Collections.unmodifiableSet(
+      new java.util.HashSet<>(java.util.Arrays.asList("login", "logout", "move", "look",
+          "movelook", "flying", "steer", "slot", "dig-start", "dig-finish", "dig-status", "drop",
+          "place", "use-air", "attack", "interact", "click", "close", "respawn", "chat", "sneak",
+          "wake", "swing", "sign", "pset", "pitem", "pspawn", "enchant", "stop-use", "sprint",
+          "creative-slot", "abilities", "use", "ignite", "break")));
   private static final Pattern INPUT = Pattern.compile("@ (\\d+) (\\S+)(.*)");
 
   private LockstepRetime() {

@@ -14,7 +14,6 @@ import java.util.List;
  * two background threads are run on the main thread at the point vanilla would start them.
  */
 final class ClientstepStats {
-  private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
   private static final String[] ADD_STAT = member("@m:net/minecraft/src/EntityPlayerSP:addStat:"
       + "(Lnet/minecraft/src/StatBase;I)V");
   private static final String[] TRIGGER = member("@m:net/minecraft/src/EntityPlayer:triggerAchievement:"
@@ -114,27 +113,8 @@ final class ClientstepStats {
 
   /** The vanilla trigger site of the addStat call on the stack, or null outside EntityPlayerSP.addStat. */
   private static String site() {
-    return WALKER.walk(frames -> {
-      boolean inside = false;
-      for (StackWalker.StackFrame frame : (Iterable<StackWalker.StackFrame>) frames::iterator) {
-        if (is(frame, EntityPlayerSP.class, ADD_STAT) || is(frame, EntityPlayer.class, TRIGGER)) {
-          inside = true;
-          continue;
-        }
-        if (!inside)
-          continue;
-        for (Object[] row : SITES)
-          if (is(frame, (Class<?>) row[0], (String[]) row[1]))
-            return (String) row[2];
-        return "?";
-      }
-      return null;
-    });
-  }
-
-  private static boolean is(StackWalker.StackFrame frame, Class<?> owner, String[] member) {
-    return frame.getDeclaringClass() == owner && frame.getMethodName().equals(member[0])
-        && frame.getDescriptor().equals(member[1]);
+    return ClientstepStack.triggerSite(
+        EntityPlayerSP.class, ADD_STAT, EntityPlayer.class, TRIGGER, SITES);
   }
 
   /** NAME and DESC of an {@code @m:OWNER:NAME:DESC} marker. */

@@ -46,6 +46,7 @@ public final class EntityItemCensus {
       ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
       builder.environment().remove("DISPLAY");
       builder.environment().remove("WAYLAND_DISPLAY");
+      builder.environment().remove("XAUTHORITY");
       if (fast) {
         builder.environment().put("WORLDLINE_VERIFY", "fast");
       }
@@ -67,9 +68,11 @@ public final class EntityItemCensus {
       files.filter(p -> p.toString().endsWith(".java")).sorted().forEach(sources::add);
     }
     sources.add(root.resolve("tools/harness/HexDigest.java"));
+    sources.add(root.resolve("tools/harness/JvmThroughput.java"));
     sources.add(root.resolve("tools/harness/VerifyMode.java"));
     sources.add(root.resolve("tools/harness/GameSlots.java"));
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
+    sources.add(root.resolve("tools/harness/TwinJava.java"));
     Path out = root.resolve(".worldline/census/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

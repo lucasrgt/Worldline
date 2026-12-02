@@ -1,5 +1,6 @@
 import java.io.File;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 /** Name-independent game-side driver executed inside each census twin JVM. */
@@ -10,8 +11,8 @@ public final class CensusDriver {
   public static void run(CensusGame game, String[] args) throws Exception {
     CensusConfig.require(args.length == 3,
         "usage: CensusDriver WORK_DIR OUTPUT_DIR OFFICIAL_JAR_SHA256");
-    File workDir = Path.of(args[0]).toFile();
-    Path outputRoot = Path.of(args[1]);
+    File workDir = Paths.get(args[0]).toFile();
+    Path outputRoot = Paths.get(args[1]);
     String jarSha256 = args[2];
     CensusReflect.seedMathRandom(CensusConfig.MATH_SEED);
     CensusRandom.configure(game);

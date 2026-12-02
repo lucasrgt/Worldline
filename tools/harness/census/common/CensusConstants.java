@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -82,7 +83,8 @@ public final class CensusConstants {
       }
     }
     if (countsByKey.isEmpty()) {
-      return List.of(new CensusModels.DropRow(-1, -1, "none", 0, 0, 0, 0, "0:" + trials));
+      return Collections.singletonList(
+          new CensusModels.DropRow(-1, -1, "none", 0, 0, 0, 0, "0:" + trials));
     }
     List<CensusModels.DropRow> result = new ArrayList<>();
     for (Map.Entry<String, int[]> entry : countsByKey.entrySet()) {
@@ -123,7 +125,22 @@ public final class CensusConstants {
     return String.format(java.util.Locale.ROOT, "%04d:%04d", itemId, Math.max(0, itemMeta));
   }
 
-  public record SpawnConditionSpec(int floorBlock, String lightMode, int difficulty, int y,
-      boolean slimeChunk, boolean fillWater) {
+  public static final class SpawnConditionSpec {
+    private final int floorBlock, difficulty, y;
+    private final String lightMode;
+    private final boolean slimeChunk, fillWater;
+
+    public SpawnConditionSpec(int floorBlock, String lightMode, int difficulty, int y,
+        boolean slimeChunk, boolean fillWater) {
+      this.floorBlock = floorBlock; this.lightMode = lightMode; this.difficulty = difficulty;
+      this.y = y; this.slimeChunk = slimeChunk; this.fillWater = fillWater;
+    }
+
+    public int floorBlock() { return floorBlock; }
+    public String lightMode() { return lightMode; }
+    public int difficulty() { return difficulty; }
+    public int y() { return y; }
+    public boolean slimeChunk() { return slimeChunk; }
+    public boolean fillWater() { return fillWater; }
   }
 }

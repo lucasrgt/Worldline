@@ -20,14 +20,18 @@ final class TerrainTwinExec {
   private final Path classes;
   private final TerrainGameVersion game;
   private final TerrainBuilder.JarInfo jar;
+  private final TwinJava twin;
+  private final Path[] preRewritten;
 
   TerrainTwinExec(Path root, Path out, Path classes, TerrainGameVersion game,
-      TerrainBuilder.JarInfo jar) {
+      TerrainBuilder.JarInfo jar, TwinJava twin, Path[] preRewritten) {
     this.root = root;
     this.out = out;
     this.classes = classes;
     this.game = game;
     this.jar = jar;
+    this.twin = twin;
+    this.preRewritten = preRewritten;
   }
 
   String agreeRegion(String name, long seed, String worldType, int dim, int[] region, int[] load,
@@ -152,27 +156,37 @@ final class TerrainTwinExec {
     return world;
   }
 
-  private Process startTwin(String twin, List<String> appArgs, Path world, Path log,
+  private Process startTwin(String side, List<String> appArgs, Path world, Path log,
       List<String> extraJvmArgs) throws IOException {
-    Path mappedBin = game.mappedBin(root);
     String sep = java.io.File.pathSeparator;
-    String gameCp = "mapped".equals(twin)
-        ? mappedBin + sep + classes.resolve("resources") : jar.path.toString();
-    String main = game.mainClass(twin);
-    List<String> cmd = new ArrayList<String>(Arrays.asList(
-        TerrainProcess.javaTool("java"), "-Xmx1g",
-        "--add-exports", TerrainBuilder.ASM + "=ALL-UNNAMED",
-        "--add-exports", TerrainBuilder.ASM + ".tree=ALL-UNNAMED",
-        "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
-    String cmp = game.comparableSpec(twin);
-    if (cmp != null)
-      cmd.add("-Dterrain.comparable=" + cmp);
-    String noop = game.noopSpec(twin);
-    if (noop != null)
-      cmd.add("-Dterrain.noop=" + noop);
-    cmd.addAll(extraJvmArgs);
-    cmd.addAll(Arrays.asList("-cp", classes.resolve("launcher").toString(), "TerrainLauncher",
-        classes.resolve(twin) + sep + gameCp, main));
+    String main = game.mainClass(side);
+    List<String> cmd;
+    if (twin.isModular()) {
+      Path mappedBin = game.mappedBin(root);
+      String gameCp = "mapped".equals(side)
+          ? mappedBin + sep + classes.resolve("resources") : jar.path.toString();
+      cmd = new ArrayList<String>(Arrays.asList(
+          twin.executable(), "-Xmx1g",
+          "--add-exports", TerrainBuilder.ASM + "=ALL-UNNAMED",
+          "--add-exports", TerrainBuilder.ASM + ".tree=ALL-UNNAMED",
+          "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Djava.awt.headless=true"));
+      String cmp = game.comparableSpec(side);
+      if (cmp != null)
+        cmd.add("-Dterrain.comparable=" + cmp);
+      String noop = game.noopSpec(side);
+      if (noop != null)
+        cmd.add("-Dterrain.noop=" + noop);
+      cmd.addAll(extraJvmArgs);
+      cmd.addAll(Arrays.asList("-cp", classes.resolve("launcher").toString(), "TerrainLauncher",
+          classes.resolve(side) + sep + gameCp, main));
+    } else {
+      String gameCp = "mapped".equals(side)
+          ? preRewritten[0] + sep + classes.resolve("resources") : preRewritten[1].toString();
+      cmd = new ArrayList<String>(Arrays.asList(
+          twin.executable(), "-Xmx1g", "-Djava.awt.headless=true"));
+      cmd.addAll(extraJvmArgs);
+      cmd.addAll(Arrays.asList("-cp", classes.resolve(side) + sep + gameCp, main));
+    }
     cmd.addAll(appArgs);
     Files.createDirectories(log.toAbsolutePath().getParent());
     return GameSlots.start(TerrainProcess.headless(JvmThroughput.command(cmd), world).redirectErrorStream(true)

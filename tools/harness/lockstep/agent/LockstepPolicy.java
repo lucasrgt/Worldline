@@ -1,49 +1,45 @@
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.ProtectionDomain;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
 /**
  * Where a class defined in a lockstep twin may come from, read from the policy file the harness
- * writes for each run ({@code lockstep-policy 1}):
- *
- * <pre>
- * own PATH                     twin classes (never rewritten)
- * game PATH                    official JAR or mapped classes
- * loader ID SHA256 PATH        loader archive (a jar-mod overlay or a loader JAR)
- * mod ID SHA256 PATH           mod archive
- * allow CLASS#METHODDESC KIND  a hazard the variant PIN lists with its reason
- * hooks NAME                   loader entry points the twin calls (read by LockstepLoaderHooks)
- * remapped SHA256 PATH         the game JAR a loader remaps at launch (Knot); SHA256 is its content
- *                              hash (HexDigest of the sorted entry names and entry hashes), checked
- *                              when its first class is defined, since the file does not exist yet
- * nested DIR                   where a loader extracts the archives nested in pinned archives
- *                              (META-INF/jars); each must hash like one of them, checked on first use
- * main CLASS                   the class whose main replaces MinecraftServer.main (Knot launches)
- * mod-seed N                   the mod Random base seed of a script without one (LockstepLoaderHooks)
- * allow-archive ID             every hazard in the classes of one archive (the PIN gives the reason)
- * tickset CLASS FIELD          World and its scheduledTickSet field: each add to it goes through
- *                              LockstepTickProbe, which reports tree bins without changing the set
- * </pre>
- *
- * Archives are hashed again here, so a file swapped after the harness checked it fails closed.
+ * writes for each run ({@code lockstep-policy 1}). Archives are hashed again here, so a file
+ * swapped after the harness checked it fails closed.
  */
 final class LockstepPolicy {
   enum Kind { OWN, GAME, LOADER, MOD }
 
-  record Source(Kind kind, String id) {
+  static final class Source {
+    private final Kind kind;
+    private final String id;
+
+    Source(Kind kind, String id) {
+      this.kind = kind;
+      this.id = id;
+    }
+
+    Kind kind() { return kind; }
+    String id() { return id; }
   }
 
   private final Map<Path, Source> sources = new HashMap<>();
@@ -65,31 +61,51 @@ final class LockstepPolicy {
     require(!lines.isEmpty() && lines.get(0).equals("lockstep-policy 1"), "not a lockstep policy: " + file);
     LockstepPolicy policy = new LockstepPolicy();
     for (String line : lines.subList(1, lines.size())) {
-      if (line.isBlank() || line.startsWith("#"))
+      if (line.trim().isEmpty() || line.startsWith("#"))
         continue;
       String[] part = line.split(" ", 4);
       switch (part[0]) {
-        case "own" -> policy.put(line.substring(4), new Source(Kind.OWN, "own"), null);
-        case "game" -> policy.game(Path.of(line.substring(5)));
-        case "loader", "mod" -> policy.put(part[3], new Source(part[0].equals("loader") ? Kind.LOADER : Kind.MOD,
-            part[1]), part[2]);
-        case "allow" -> policy.allowed.add(line.substring(6));
-        case "noop" -> policy.addNoop(line.substring(5));
-        case "comparable" -> policy.addComparable(part);
-        case "tickset" -> {
+        case "own":
+          policy.put(line.substring(4), new Source(Kind.OWN, "own"), null);
+          break;
+        case "game":
+          policy.game(Paths.get(line.substring(5)));
+          break;
+        case "loader":
+        case "mod":
+          policy.put(part[3], new Source(part[0].equals("loader") ? Kind.LOADER : Kind.MOD, part[1]), part[2]);
+          break;
+        case "allow":
+          policy.allowed.add(line.substring(6));
+          break;
+        case "noop":
+          policy.addNoop(line.substring(5));
+          break;
+        case "comparable":
+          policy.addComparable(part);
+          break;
+        case "tickset":
           require(part.length == 3, "malformed tickset line");
           policy.tickSets.put(part[1], part[2]);
-        }
-        case "hooks", "mod-seed" -> {
-        }
-        case "remapped" -> {
+          break;
+        case "hooks":
+        case "mod-seed":
+          break;
+        case "remapped":
           policy.remappedSha = part[1];
-          policy.remapped = real(Path.of(line.substring(10 + part[1].length())));
-        }
-        case "nested" -> policy.nestedDirs.add(real(Path.of(line.substring(7))));
-        case "main" -> policy.main = part[1];
-        case "allow-archive" -> policy.allowedArchives.add(part[1]);
-        default -> throw new IllegalStateException("unknown policy line: " + line);
+          policy.remapped = real(Paths.get(line.substring(10 + part[1].length())));
+          break;
+        case "nested":
+          policy.nestedDirs.add(real(Paths.get(line.substring(7))));
+          break;
+        case "main":
+          policy.main = part[1];
+          break;
+        case "allow-archive":
+          policy.allowedArchives.add(part[1]);
+          break;
+        default:
+          throw new IllegalStateException("unknown policy line: " + line);
       }
     }
     return policy;
@@ -99,13 +115,16 @@ final class LockstepPolicy {
     put(path.toString(), new Source(Kind.GAME, "minecraft"), null);
     if (Files.isRegularFile(path))
       try (ZipFile zip = new ZipFile(path.toFile())) {
-        zip.stream().map(ZipEntry::getName).filter(name -> name.endsWith(".class"))
-            .forEach(name -> gameClasses.add(name.substring(0, name.length() - 6)));
+        for (ZipEntry entry : Collections.list(zip.entries())) {
+          String name = entry.getName();
+          if (name.endsWith(".class"))
+            gameClasses.add(name.substring(0, name.length() - 6));
+        }
       }
   }
 
   private void put(String location, Source source, String sha256) throws IOException {
-    Path path = real(Path.of(location));
+    Path path = real(Paths.get(location));
     if (sha256 != null) {
       require(Files.isRegularFile(path), source.id() + " archive is missing: " + path);
       String actual = HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(path)));
@@ -113,7 +132,7 @@ final class LockstepPolicy {
     }
     require(sources.put(path, source) == null, "a policy names one path twice: " + path);
     if (sha256 != null && Files.isRegularFile(path))
-      try (java.io.InputStream in = Files.newInputStream(path)) {
+      try (InputStream in = Files.newInputStream(path)) {
         nested(new ZipInputStream(in), source);
       }
   }
@@ -122,10 +141,10 @@ final class LockstepPolicy {
   private void nested(ZipInputStream zip, Source parent) throws IOException {
     for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry())
       if (entry.getName().startsWith("META-INF/jars/") && entry.getName().endsWith(".jar")) {
-        byte[] bytes = zip.readAllBytes();
+        byte[] bytes = readAll(zip);
         Source source = new Source(parent.kind(), parent.id() + "!" + entry.getName().substring(14));
         nestedHashes.putIfAbsent(HexDigest.hex(HexDigest.sha256().digest(bytes)), source);
-        nested(new ZipInputStream(new java.io.ByteArrayInputStream(bytes)), source);
+        nested(new ZipInputStream(new ByteArrayInputStream(bytes)), source);
       }
   }
 
@@ -155,12 +174,13 @@ final class LockstepPolicy {
 
   /** HexDigest SHA-256 over {@code name<TAB>sha256\n} of every entry in name order. */
   static String contentHash(Path jar) throws IOException {
-    java.util.TreeMap<String, String> entries = new java.util.TreeMap<>();
+    TreeMap<String, String> entries = new TreeMap<>();
     try (ZipFile zip = new ZipFile(jar.toFile())) {
-      for (ZipEntry entry : java.util.Collections.list(zip.entries()))
+      for (ZipEntry entry : Collections.list(zip.entries()))
         if (!entry.isDirectory())
-          entries.put(entry.getName(), HexDigest.hex(HexDigest.sha256().digest(zip.getInputStream(entry)
-              .readAllBytes())));
+          try (InputStream in = zip.getInputStream(entry)) {
+            entries.put(entry.getName(), HexDigest.hex(HexDigest.sha256().digest(readAll(in))));
+          }
     }
     StringBuilder text = new StringBuilder();
     entries.forEach((name, hash) -> text.append(name).append('\t').append(hash).append('\n'));
@@ -170,12 +190,14 @@ final class LockstepPolicy {
   /** The bytes a loader read from the remapped game JAR before any transformation, or null. */
   synchronized byte[] original(String name) throws IOException {
     ZipEntry entry = remappedZip == null ? null : remappedZip.getEntry(name + ".class");
-    return entry == null ? null : remappedZip.getInputStream(entry).readAllBytes();
+    if (entry == null)
+      return null;
+    try (InputStream in = remappedZip.getInputStream(entry)) {
+      return readAll(in);
+    }
   }
 
-  boolean remapped() {
-    return remapped != null;
-  }
+  boolean remapped() { return remapped != null; }
 
   /** The source of a class being defined; null when its code source is none of the policy's. */
   Source source(String name, ProtectionDomain domain) {
@@ -183,18 +205,14 @@ final class LockstepPolicy {
     if (location == null)
       return name.startsWith("jdk/proxy") || name.startsWith("com/sun/proxy") ? new Source(Kind.OWN, "jdk") : null;
     try {
-      return lazy(real(Path.of(location.toURI())));
+      return lazy(real(Paths.get(location.toURI())));
     } catch (URISyntaxException | IllegalArgumentException | IOException error) {
       return null;
     }
   }
 
-  /** True when the official game also defines a class of this name (a jar-mod override). */
-  boolean overridesGame(String name) {
-    return gameClasses.contains(name);
-  }
+  boolean overridesGame(String name) { return gameClasses.contains(name); }
 
-  /** True when the PIN lists this hazard; listed hazards that a run met are kept for the log. */
   synchronized boolean allows(String hazard) {
     if (!allowed.contains(hazard))
       return false;
@@ -202,7 +220,6 @@ final class LockstepPolicy {
     return true;
   }
 
-  /** True when the PIN lists every hazard of the archive (or the archive it is nested in). */
   synchronized boolean allowsArchive(String id, String hazard) {
     String archive = id.contains("!") ? id.substring(id.lastIndexOf('!') + 1) : id;
     if (!allowedArchives.contains(id) && !allowedArchives.contains(archive))
@@ -211,9 +228,7 @@ final class LockstepPolicy {
     return true;
   }
 
-  synchronized List<String> used() {
-    return List.copyOf(used);
-  }
+  synchronized List<String> used() { return Collections.unmodifiableList(new ArrayList<>(used)); }
 
   private void addNoop(String spec) {
     int hash = spec.indexOf('#');
@@ -221,22 +236,23 @@ final class LockstepPolicy {
     noops.computeIfAbsent(spec.substring(0, hash), key -> new HashSet<>()).add(spec.substring(hash + 1));
   }
 
-  Set<String> noops(String name) {
-    return noops.getOrDefault(name, Set.of());
-  }
+  Set<String> noops(String name) { return noops.getOrDefault(name, Collections.emptySet()); }
 
   private void addComparable(String[] part) {
     require(part.length == 4, "malformed comparable line");
     comparables.put(part[1], new String[] {part[2], part[3]});
   }
 
-  String[] comparable(String name) {
-    return comparables.get(name);
-  }
+  String[] comparable(String name) { return comparables.get(name); }
+  String tickSet(String name) { return tickSets.get(name); }
 
-  /** The World field holding scheduledTickSet when {@code name} is the World class, else null. */
-  String tickSet(String name) {
-    return tickSets.get(name);
+  private static byte[] readAll(InputStream in) throws IOException {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    byte[] buf = new byte[8192];
+    int n;
+    while ((n = in.read(buf)) >= 0)
+      out.write(buf, 0, n);
+    return out.toByteArray();
   }
 
   static void require(boolean condition, String message) {

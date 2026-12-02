@@ -2,6 +2,7 @@ import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 /**
@@ -21,7 +22,7 @@ public final class OfficialWireClientMain {
     }
     String host = arguments[0];
     int port = Integer.parseInt(arguments[1]);
-    Path stateOut = Path.of(arguments[2]).toAbsolutePath().normalize();
+    Path stateOut = Paths.get(arguments[2]).toAbsolutePath().normalize();
     int stepPort = arguments.length == 4 ? Integer.parseInt(arguments[3]) : 0;
     WireRandom.seedMathRandom();
     OfficialClientStubs.HeadlessMinecraft mc = OfficialClientStubs.createClient("WirePlayer");
@@ -36,11 +37,12 @@ public final class OfficialWireClientMain {
       Files.createDirectories(stateOut.getParent());
       try {
         List<String> lines = session.execute();
-        Files.writeString(stateOut, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
+        Files.write(stateOut, (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
       } catch (Exception error) {
         List<String> partial = new java.util.ArrayList<>(session.snapshot());
         partial.add("stage.error " + error.getMessage());
-        Files.writeString(stateOut, String.join("\n", partial) + "\n", StandardCharsets.UTF_8);
+        Files.write(stateOut,
+            (String.join("\n", partial) + "\n").getBytes(StandardCharsets.UTF_8));
         throw error;
       }
     }

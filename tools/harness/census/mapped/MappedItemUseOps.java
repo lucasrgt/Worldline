@@ -45,8 +45,9 @@ final class MappedItemUseOps {
 
   private CensusModels.UseRow probeItem(int id, Item item, int meta) {
     String name = item.getItemName() != null ? item.getItemName() : "unnamed." + id;
-    if (item instanceof ItemFood food) {
-      return probeRightClick(id, name, item, meta, "air_food", food.getHealAmount(), false, false);
+    if (item instanceof ItemFood) {
+      return probeRightClick(id, name, item, meta, "air_food",
+          ((ItemFood) item).getHealAmount(), false, false);
     }
     if (item instanceof ItemBow) {
       return probeRightClick(id, name, item, meta, "air_bow", 0, true, false);

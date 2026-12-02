@@ -18,7 +18,8 @@ import java.util.Map;
  * number (version 3 only); it must name exactly one registration of that kind.
  */
 final class LockstepRegistry {
-  private static final List<String> KINDS = List.of("block", "item", "entity", "tile");
+  private static final List<String> KINDS = java.util.Collections.unmodifiableList(
+      java.util.Arrays.asList("block", "item", "entity", "tile"));
   private static final Map<String, List<String[]>> NAMED = new HashMap<>();
   private static boolean snapshot;
 
@@ -55,9 +56,10 @@ final class LockstepRegistry {
 
   private static String[] named(String kind, String token) {
     LockstepScript.require(snapshot, "namespaced ids need a version-3 script: " + token);
-    List<String[]> rows = NAMED.getOrDefault(kind + " " + token, List.of());
+    List<String[]> rows = NAMED.getOrDefault(kind + " " + token,
+        java.util.Collections.emptyList());
     if (rows.isEmpty() && kind.equals("item")) // an item argument may name a block, as item ids below 256 do
-      rows = NAMED.getOrDefault("block " + token, List.of());
+      rows = NAMED.getOrDefault("block " + token, java.util.Collections.emptyList());
     LockstepScript.require(rows.size() == 1, "namespaced " + kind + " id must name one registration: " + token);
     return rows.get(0);
   }

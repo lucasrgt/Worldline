@@ -45,8 +45,8 @@ final class LockstepScript {
       List<String> mods) {
     this.version = version;
     this.text = text;
-    this.loaders = List.copyOf(loaders);
-    this.mods = List.copyOf(mods);
+    this.loaders = java.util.Collections.unmodifiableList(new ArrayList<>(loaders));
+    this.mods = java.util.Collections.unmodifiableList(new ArrayList<>(mods));
     seed = Long.parseLong(required(header, "seed"));
     randSeed = Long.parseLong(required(header, "rand-seed"));
     distSeed = Long.parseLong(required(header, "dist-seed"));
@@ -92,7 +92,7 @@ final class LockstepScript {
       end = flag(header.getOrDefault("end", "0"));
       structures = flag(header.getOrDefault("structures", "1"));
       levelType = header.getOrDefault("level-type", "default");
-      require(List.of("default", "flat", "default_1_1").contains(levelType),
+      require(java.util.Arrays.asList("default", "flat", "default_1_1").contains(levelType),
           "level-type must be default, flat or default_1_1: " + levelType);
       gamemode = Integer.parseInt(header.getOrDefault("gamemode", "0"));
       require(gamemode == 0 || gamemode == 1, "gamemode must be 0 or 1");
@@ -122,7 +122,9 @@ final class LockstepScript {
       require(modConfig.matches("[0-9a-f]{64}"), "mod-config is a sha256");
       for (String entry : concat(loaders, mods))
         require(entry.matches("[a-z0-9.+-]+ [0-9a-f]{64}"), "loader and mod lines are ID SHA256: " + entry);
-      require(mods.stream().sorted().toList().equals(mods), "mod lines are sorted by id");
+      List<String> sortedMods = new ArrayList<>(mods);
+      java.util.Collections.sort(sortedMods);
+      require(sortedMods.equals(mods), "mod lines are sorted by id");
     }
     for (String key : header.keySet())
       require(keys(version).contains(key), "unknown version-" + version + " header key: " + key);
@@ -131,14 +133,18 @@ final class LockstepScript {
     require(ticks >= 0 && digestEvery > 0, "ticks and digest-every are out of range");
   }
 
-  private static final java.util.Set<String> V1_KEYS = java.util.Set.of("seed", "rand-seed", "dist-seed",
+  private static final java.util.Set<String> V1_KEYS = keySet("seed", "rand-seed", "dist-seed",
       "math-seed", "entity-seed", "container-seed", "mobs", "preload", "anchor", "ticks", "digest-every");
   /** Keys each version adds; a header key no version up to the script's own adds fails the parse. */
-  private static final java.util.Set<String> V2_KEYS = java.util.Set.of("nether-rand-seed", "nether-dist-seed",
+  private static final java.util.Set<String> V2_KEYS = keySet("nether-rand-seed", "nether-dist-seed",
       "nether", "pvp", "time", "rain", "thunder", "spawn"),
-      V3_KEYS = java.util.Set.of("mod-config", "mod-seed"),
-      V4_KEYS = java.util.Set.of("end-rand-seed", "end-dist-seed", "end", "structures", "level-type", "gamemode",
+      V3_KEYS = keySet("mod-config", "mod-seed"),
+      V4_KEYS = keySet("end-rand-seed", "end-dist-seed", "end", "structures", "level-type", "gamemode",
           "difficulty");
+
+  private static java.util.Set<String> keySet(String... values) {
+    return Collections.unmodifiableSet(new java.util.HashSet<>(java.util.Arrays.asList(values)));
+  }
 
   /** Every single-valued header key of a version ({@code loader} and {@code mod} are repeatable lines). */
   static java.util.Set<String> keys(int version) {

@@ -145,7 +145,7 @@ final class OfficialClient125Stubs {
 
     @Override
     public java.util.List<String> c(String text, int width) {
-      return java.util.List.of(text == null ? "" : text);
+      return java.util.Collections.singletonList(text == null ? "" : text);
     }
   }
 

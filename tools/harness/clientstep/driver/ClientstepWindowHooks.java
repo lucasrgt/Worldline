@@ -3,7 +3,10 @@ package net.minecraft.src;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -29,7 +32,8 @@ import org.lwjgl.opengl.Display;
  * </ul>
  */
 public final class ClientstepWindowHooks {
-  private static final Set<String> INPUT = Set.of("key", "mouse", "wheel", "slot", "outside", "button", "respawn");
+  private static final Set<String> INPUT = Collections.unmodifiableSet(new HashSet<>(
+      Arrays.asList("key", "mouse", "wheel", "slot", "outside", "button", "respawn")));
   private static final boolean PACE = !"0".equals(System.getProperty("clientstep.window.pace"));
   private static ClientstepWindowHooks active;
   final ClientstepBoundaries.Sound sound = new ClientstepBoundaries.Sound();

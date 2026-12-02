@@ -145,7 +145,8 @@ final class MappedItemOps {
       int w;
       int h;
       String ingredients;
-      if (recipe instanceof ShapedRecipes shaped) {
+      if (recipe instanceof ShapedRecipes) {
+        ShapedRecipes shaped = (ShapedRecipes) recipe;
         type = "shaped";
         w = CensusReflect.readInt(shaped, ShapedRecipes.class, "field_21140_b");
         h = CensusReflect.readInt(shaped, ShapedRecipes.class, "field_21144_c");

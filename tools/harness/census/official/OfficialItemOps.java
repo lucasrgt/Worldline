@@ -129,7 +129,8 @@ final class OfficialItemOps {
       int w;
       int h;
       String ingredients;
-      if (recipe instanceof ft shaped) {
+      if (recipe instanceof ft) {
+        ft shaped = (ft) recipe;
         type = "shaped";
         w = CensusReflect.readInt(shaped, ft.class, "b");
         h = CensusReflect.readInt(shaped, ft.class, "c");

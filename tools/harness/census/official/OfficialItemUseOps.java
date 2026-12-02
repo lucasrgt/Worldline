@@ -28,8 +28,8 @@ final class OfficialItemUseOps {
 
   private CensusModels.UseRow probeItem(int id, ej item, int meta) {
     String name = item.a() != null ? item.a() : "unnamed." + id;
-    if (item instanceof px food) { // ItemFood
-      return probeRightClick(id, name, item, meta, "air_food", food.k(), false, false);
+    if (item instanceof px) { // ItemFood
+      return probeRightClick(id, name, item, meta, "air_food", ((px) item).k(), false, false);
     }
     if (item instanceof kj) { // ItemBow
       return probeRightClick(id, name, item, meta, "air_bow", 0, true, false);

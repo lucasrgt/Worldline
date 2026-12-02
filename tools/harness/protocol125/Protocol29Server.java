@@ -8,11 +8,9 @@ import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -133,7 +131,7 @@ final class Protocol29Server implements AutoCloseable {
 
   private void launch(Path serverJar, String tag) throws Exception {
     List<String> cmd = new ArrayList<String>();
-    cmd.add(javaBin());
+    cmd.add(Protocol29Digest.twinExecutable());
     cmd.add("-Djava.awt.headless=true");
     cmd.add("-XX:+UnlockExperimentalVMOptions");
     cmd.add("-XX:hashCode=2");
@@ -197,10 +195,5 @@ final class Protocol29Server implements AutoCloseable {
     try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
       return socket.getLocalPort();
     }
-  }
-
-  private static String javaBin() {
-    boolean win = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
-    return Paths.get(System.getProperty("java.home"), "bin", "java" + (win ? ".exe" : "")).toString();
   }
 }

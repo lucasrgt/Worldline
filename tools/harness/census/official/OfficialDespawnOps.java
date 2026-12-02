@@ -75,13 +75,15 @@ final class OfficialDespawnOps {
       String variant) {
     env.resetArena(na.u.bn);
     lq entity = entityOps.spawnVariant(spec, variant, 0.5D, 65.0D, 0.5D);
-    if (entity instanceof ez item) {
+    if (entity instanceof ez) {
+      ez item = (ez) entity;
       item.b = 5999; // age
       item.m_();
       return new CensusModels.DespawnRow("age_6000_ticks", "NA", "NA", "NA",
           item.bh ? "6000" : "alive", "NA", "survives");
     }
-    if (entity instanceof lp arrow) {
+    if (entity instanceof lp) {
+      lp arrow = (lp) entity;
       CensusReflect.writeInt(arrow, lp.class, "d", 0);
       CensusReflect.writeInt(arrow, lp.class, "e", 64);
       CensusReflect.writeInt(arrow, lp.class, "f", 0);
@@ -92,7 +94,8 @@ final class OfficialDespawnOps {
       return new CensusModels.DespawnRow("in_ground_1200_ticks", "NA", "NA", "NA",
           arrow.bh ? "1200" : "alive", "NA", "survives");
     }
-    if (entity instanceof be ball) {
+    if (entity instanceof be) {
+      be ball = (be) entity;
       CensusReflect.writeInt(ball, be.class, "b", 0);
       CensusReflect.writeInt(ball, be.class, "c", 64);
       CensusReflect.writeInt(ball, be.class, "d", 0);

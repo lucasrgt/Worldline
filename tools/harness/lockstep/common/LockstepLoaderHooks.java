@@ -3,6 +3,10 @@ import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.security.CodeSource;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +39,7 @@ final class LockstepLoaderHooks {
   private static final List<String> PINNED = new java.util.ArrayList<>();
 
   static {
-    Path policy = Path.of("lockstep.policy");
+    Path policy = Paths.get("lockstep.policy");
     try {
       if (Files.isRegularFile(policy))
         for (String line : Files.readAllLines(policy, StandardCharsets.UTF_8)) {
@@ -45,7 +49,7 @@ final class LockstepLoaderHooks {
           else if (part[0].equals("mod-seed"))
             modSeed = Long.valueOf(part[1]);
           else if (part[0].equals("loader") || part[0].equals("mod")) {
-            OWNERS.put(real(Path.of(part[3])), part[1]);
+            OWNERS.put(real(Paths.get(part[3])), part[1]);
             PINNED.add(part[0] + " " + part[1] + " " + part[2]);
           }
         }
@@ -87,7 +91,8 @@ final class LockstepLoaderHooks {
 
   static void beforeWorlds(Object server) {
     if (hooks.equals("stationapi"))
-      for (String handler : List.of("stationapi_loadData", "stationapi_endInit", "stationapi_freeze"))
+      for (String handler : Arrays.asList("stationapi_loadData", "stationapi_endInit",
+          "stationapi_freeze"))
         mixin(server, handler, callback(server, true));
   }
 
@@ -174,14 +179,14 @@ final class LockstepLoaderHooks {
   static String owner(Class<?> type) {
     if (type == null)
       return "minecraft";
-    var source = type.getProtectionDomain().getCodeSource();
+    CodeSource source = type.getProtectionDomain().getCodeSource();
     if (source == null || OWNERS.isEmpty())
       return "minecraft";
     try {
-      Path location = real(Path.of(source.getLocation().toURI()));
+      Path location = real(Paths.get(source.getLocation().toURI()));
       String owner = OWNERS.getOrDefault(location, "minecraft");
       String resource = type.getName().replace('.', '/') + ".class";
-      int copies = java.util.Collections.list(type.getClassLoader().getResources(resource)).size();
+      int copies = Collections.list(type.getClassLoader().getResources(resource)).size();
       return copies > 1 ? "minecraft" : owner;
     } catch (java.net.URISyntaxException | IOException error) {
       throw new IllegalStateException(error);
@@ -195,7 +200,9 @@ final class LockstepLoaderHooks {
 
   /** {@code kind id sha256} of every archive in the run's policy, sorted. */
   static List<String> pinned() {
-    return PINNED.stream().sorted().toList();
+    List<String> out = new java.util.ArrayList<>(PINNED);
+    Collections.sort(out);
+    return Collections.unmodifiableList(out);
   }
 
   /** The same for a version-3 script's loader and mod lines. */
@@ -203,7 +210,8 @@ final class LockstepLoaderHooks {
     List<String> lines = new java.util.ArrayList<>();
     script.loaders.forEach(loader -> lines.add("loader " + loader));
     script.mods.forEach(mod -> lines.add("mod " + mod));
-    return lines.stream().sorted().toList();
+    Collections.sort(lines);
+    return Collections.unmodifiableList(lines);
   }
 
   private static void call(Object server, String name) {
