@@ -1,0 +1,399 @@
+# Hook surface: the events, calls and data types a mod sees, neutral to Java and Rust.
+# The Java lazuli-loader implements it by bytecode hooks on the official JAR; Lazuli implements it with
+# hooks injected by lazuli-recomp. Both must implement every member (the generated SURFACE list).
+#
+# Grammar: `handle`, `struct` (indented `<field> <type>`), `enum`, `event` and `call` (indented
+# `<param> <type>`), `behavior` (indented `method`, its parameters indented further).
+# `from <source>:<name>[=<count>]` records where a member was seeded from: names and counts only.
+#   basemod:     an overridable method of ModLoader's BaseMod (b1.7.3)
+#   basemodmp:   an overridable method of ModLoaderMP's BaseModMp (b1.7.3 server)
+#   modloader:   a static method of ModLoader or ModLoaderMp; =N is its overload count
+#   stationapi:  a StationAPI event class (api/event/<path>)
+#   census:      a vanilla 1.2.5 class, method or override row of tools/harness/subsystems/mod-surface-1.2.5.tsv;
+#                =N is its calling_mods count
+# Names are neutral and describe behaviour; they never copy a loader's or the game's internal names.
+
+surface lazuli-hooks
+status draft
+version 0
+seed basemod 16 overridable methods
+seed basemodmp 7 overridable methods
+seed modloader 45 ModLoader and 18 ModLoaderMp static method names; 18 seed calls, reflection and texture helpers are out
+seed stationapi 58 event classes in 16 groups
+seed census 290 override rows of the 1.2.5 mod-surface census; behaviours use rows with calling_mods >= 2
+
+handle World -- one loaded dimension
+handle Entity -- any entity, players included
+handle Player -- a player entity
+handle Item -- a registered item type
+handle Block -- a registered block type
+handle TileEntity -- a block entity instance
+handle Inventory -- a slot container
+handle Screen -- a client screen
+handle Random -- the java.util.Random the host passes; draws go through the host
+handle Nbt -- an NBT compound
+handle Packet -- a mod packet payload
+
+struct Identifier
+  namespace string
+  path string
+
+struct BlockPos
+  x i32
+  y i32
+  z i32
+
+struct Vec3
+  x f64
+  y f64
+  z f64
+
+struct ItemStack
+  item i32
+  count i32
+  damage i32
+  tag option<Nbt>
+
+struct Aabb
+  min Vec3
+  max Vec3
+
+enum Side down up north south west east
+enum Dimension overworld nether end
+enum SpawnGroup monster creature water
+enum Phase pre post
+
+# Lifecycle
+event mod.pre-init from stationapi:mod/PreInitEvent
+event mod.init from stationapi:mod/InitEvent
+event mod.post-init from basemod:ModsLoaded from stationapi:mod/PostInitEvent
+event init.finished from stationapi:init/InitFinishedEvent
+
+# Ticks
+event tick.game from basemod:OnTickInGame from stationapi:tick/GameTickEvent
+  phase Phase
+event tick.screen from basemod:OnTickInGUI -- client only
+  screen Screen
+event tick.world from stationapi:world/WorldEvent
+  world World
+
+# World generation
+event worldgen.chunk-populate from basemod:GenerateSurface from basemod:GenerateNether from stationapi:world/gen/WorldGenEvent
+  world World
+  dimension Dimension
+  random Random
+  block-x i32
+  block-z i32
+event worldgen.biome-modify from stationapi:worldgen/biome/BiomeModificationEvent
+  world World
+
+# World changes
+event world.block-set cancellable from stationapi:world/BlockSetEvent
+  world World
+  pos BlockPos
+  block i32
+  meta i32
+event world.meta-set cancellable from stationapi:world/MetaSetEvent
+  world World
+  pos BlockPos
+  meta i32
+event world.dispense cancellable from basemod:DispenseEntity
+  world World
+  position Vec3
+  direction-x i32
+  direction-z i32
+  stack ItemStack
+
+# Items and crafting
+event item.picked-up from basemod:OnItemPickup
+  player Player
+  stack ItemStack
+event item.crafted from basemod:TakenFromCrafting from stationapi:container/slot/ItemCraftedEvent
+  player Player
+  stack ItemStack
+event item.smelted from basemod:TakenFromFurnace
+  player Player
+  stack ItemStack
+event item.used-in-crafting from stationapi:container/slot/ItemUsedInCraftingEvent
+  player Player
+  stack ItemStack
+event recipe.result from stationapi:recipe/CraftingResultEvent
+  inventory Inventory
+  result option<ItemStack>
+
+# Players and input
+event player.login from basemodmp:HandleLogin
+  player Player
+event player.key from basemod:KeyboardEvent from basemodmp:HandleSendKey -- client key binding, or its server echo
+  player option<Player>
+  key i32
+event player.command cancellable from basemodmp:HandleCommand
+  player Player
+  command string
+  arguments string
+event player.block-strength from stationapi:entity/player/PlayerStrengthOnBlockEvent
+  player Player
+  block i32
+
+# Network
+event network.packet from basemodmp:HandlePacket from stationapi:network/packet/PacketRegisterEvent
+  sender option<Player>
+  channel Identifier
+  payload Packet
+
+# Registries (fired once, in registration order)
+event registry.blocks from stationapi:registry/BlockRegistryEvent
+event registry.items from stationapi:registry/ItemRegistryEvent
+event registry.entities from stationapi:registry/EntityRegisterEvent from stationapi:entity/EntityRegisterEvent
+event registry.tile-entities from stationapi:block/entity/BlockEntityRegisterEvent
+event registry.recipes from stationapi:recipe/RecipeRegisterEvent
+event registry.dimensions from stationapi:registry/DimensionRegistryEvent
+event registry.achievements from stationapi:achievement/AchievementRegisterEvent
+event registry.remapped from stationapi:registry/RegistryIdRemapEvent -- raw ids changed after a world's mapping loaded
+
+# Calls: registration
+call registry.block -> Block from modloader:RegisterBlock=2 from stationapi:registry/BlockRegistryEvent
+  id Identifier
+  behavior option<i32>
+call registry.item -> Item from stationapi:registry/ItemRegistryEvent
+  id Identifier
+call registry.entity -> i32 from modloader:RegisterEntityID from modloader:getUniqueEntityId
+  id Identifier
+call registry.tile-entity from modloader:RegisterTileEntity=2
+  id Identifier
+call registry.packet-channel from stationapi:registry/MessageListenerRegistryEvent
+  channel Identifier
+call registry.fuel from basemod:AddFuel from stationapi:block/FireBurnableRegisterEvent
+  item i32
+  ticks i32
+call registry.name from modloader:AddName from modloader:AddLocalization
+  key string
+  text string
+
+# Calls: recipes and spawns
+call recipe.shaped from modloader:AddRecipe
+  result ItemStack
+  pattern list<string>
+  keys list<ItemStack>
+call recipe.shapeless from modloader:AddShapelessRecipe
+  result ItemStack
+  ingredients list<ItemStack>
+call recipe.smelting from modloader:AddSmelting
+  input i32
+  result ItemStack
+call spawn.add from modloader:AddSpawn=4
+  entity i32
+  weight i32
+  group SpawnGroup
+call spawn.remove from modloader:RemoveSpawn=4
+  entity i32
+  group SpawnGroup
+
+# Calls: world, players and network
+call world.block -> i32 from census:World#getBlockId=5
+  world World
+  pos BlockPos
+call world.set-block -> bool from census:World#setBlockWithNotify=2
+  world World
+  pos BlockPos
+  block i32
+  meta i32
+call world.tile-entity -> option<TileEntity> from census:World#getBlockTileEntity=4
+  world World
+  pos BlockPos
+call world.spawn-entity -> bool from census:World#spawnEntityInWorld=3
+  world World
+  entity Entity
+call player.open-screen from modloader:OpenGUI
+  player Player
+  screen Screen
+call network.send from modloader:SendPacketTo from modloader:SendPacketToAll
+  target option<Player>
+  channel Identifier
+  payload bytes
+call network.send-tile-entity from modloader:SendTileEntityPacket from modloader:GetTileEntityPacket
+  tile TileEntity
+call mod.loaded -> bool from modloader:isModLoaded
+  id string
+call mod.config -> option<string> from modloader:loadConfig
+  key string
+
+# Behaviours: callbacks a mod implements for an object it registered
+behavior BlockBehavior from census:Block=5 -- a registered block type
+  method activated -> bool from census:Block#blockActivated=4
+    world World
+    pos BlockPos
+    player Player
+  method placed-by from census:Block#onBlockPlacedBy=4
+    world World
+    pos BlockPos
+    placer Entity
+  method placed from census:Block#onBlockPlaced=2
+    world World
+    pos BlockPos
+    side Side
+  method neighbor-changed from census:Block#onNeighborBlockChange=2
+    world World
+    pos BlockPos
+    neighbor i32
+  method scheduled-tick from census:Block#updateTick=2
+    world World
+    pos BlockPos
+    random Random
+  method entity-collided from census:Block#onEntityCollidedWithBlock=2
+    world World
+    pos BlockPos
+    entity Entity
+  method can-place-at -> bool from census:Block#canPlaceBlockAt=2
+    world World
+    pos BlockPos
+  method dropped-item -> i32 from census:Block#idDropped=3
+    meta i32
+    random Random
+  method dropped-damage -> i32 from census:Block#damageDropped=3
+    meta i32
+  method harvested from census:Block#harvestBlock=2
+    world World
+    player Player
+    pos BlockPos
+    meta i32
+  method opaque -> bool from census:Block#isOpaqueCube=4
+  method normal-cube -> bool from census:Block#renderAsNormalBlock=4
+  method render-type -> i32 from census:Block#getRenderType=4
+  method power-source -> bool from census:Block#canProvidePower=2
+  method powering -> bool from census:Block#isPoweringTo=2
+    world World
+    pos BlockPos
+    side Side
+  method indirectly-powering -> bool from census:Block#isIndirectlyPoweringTo=2
+    world World
+    pos BlockPos
+    side Side
+  method collision-boxes -> list<Aabb> from census:Block#getCollidingBoundingBoxes=2
+    world World
+    pos BlockPos
+  method bounds-for-state from census:Block#setBlockBoundsBasedOnState=2
+    world World
+    pos BlockPos
+  method random-display-tick from census:Block#randomDisplayTick=2 -- client only
+    world World
+    pos BlockPos
+    random Random
+  method texture -> i32 from census:Block#getBlockTextureFromSideAndMetadata=3
+    side Side
+    meta i32
+  method created-tile-entity -> option<TileEntity> from census:BlockContainer#getBlockEntity=4
+  method removed from census:BlockContainer#onBlockRemoval=4
+    world World
+    pos BlockPos
+  method added from census:BlockContainer#onBlockAdded=3
+    world World
+    pos BlockPos
+
+behavior ItemBehavior from census:Item=5 -- a registered item type
+  method used-on-block -> bool from census:Item#onItemUse=2 from census:ItemBlock#onItemUse=3
+    stack ItemStack
+    player Player
+    world World
+    pos BlockPos
+    side Side
+  method right-clicked -> ItemStack from census:Item#onItemRightClick=2
+    stack ItemStack
+    world World
+    player Player
+  method metadata -> i32 from census:Item#getMetadata=3
+    damage i32
+  method icon -> i32 from census:Item#getIconFromDamage=2
+    damage i32
+  method name -> string from census:ItemBlock#getItemNameIS=3
+    stack ItemStack
+
+behavior TileEntityBehavior from census:TileEntity=5 -- a block entity a mod registered
+  method tick from census:TileEntity#updateEntity=4
+  method read from census:TileEntity#readFromNBT=4
+    tag Nbt
+  method write from census:TileEntity#writeToNBT=4
+    tag Nbt
+  method description-packet -> option<Packet> from census:TileEntity#getDescriptionPacket=3
+  method invalidated from census:TileEntity#invalidate=2
+  method changed from census:TileEntity#onInventoryChanged=2
+  method powered from census:TileEntity#onTileEntityPowered=2
+    kind i32
+    value i32
+
+behavior InventoryBehavior from census:IInventory=4 -- slot storage
+  method size -> i32 from census:IInventory#getSizeInventory=4
+  method stack -> option<ItemStack> from census:IInventory#getStackInSlot=4
+    slot i32
+  method take -> option<ItemStack> from census:IInventory#decrStackSize=4
+    slot i32
+    count i32
+  method take-on-close -> option<ItemStack> from census:IInventory#getStackInSlotOnClosing=4
+    slot i32
+  method set from census:IInventory#setInventorySlotContents=4
+    slot i32
+    stack option<ItemStack>
+  method name -> string from census:IInventory#getInvName=4
+  method stack-limit -> i32 from census:IInventory#getInventoryStackLimit=4
+  method usable-by -> bool from census:IInventory#isUseableByPlayer=4
+    player Player
+  method opened from census:IInventory#openChest=4
+  method closed from census:IInventory#closeChest=4
+  method changed from census:IInventory#onInventoryChanged=3
+
+behavior ContainerBehavior from census:Container=5 -- the server side of an open window
+  method can-interact -> bool from census:Container#canInteractWith=4
+    player Player
+  method transfer -> option<ItemStack> from census:Container#transferStackInSlot=4
+    slot i32
+  method closed from census:Container#onCraftGuiClosed=4
+    player Player
+  method crafting-changed from census:Container#updateCraftingResults=2
+  method progress from census:Container#updateProgressBar=2
+    bar i32
+    value i32
+  method slot-accepts -> bool from census:Slot#isItemValid=2
+    slot i32
+    stack ItemStack
+  method slot-taken from census:Slot#onPickupFromSlot=2
+    slot i32
+    stack ItemStack
+
+behavior EntityBehavior from census:Entity=5 -- an entity type a mod registered
+  method init from census:Entity#entityInit=2
+  method tick from census:Entity#onUpdate=2
+  method read from census:Entity#readEntityFromNBT=2
+    tag Nbt
+  method write from census:Entity#writeEntityToNBT=2
+    tag Nbt
+  method collidable -> bool from census:Entity#canBeCollidedWith=2
+  method triggers-walking -> bool from census:Entity#canTriggerWalking=2
+
+behavior ScreenBehavior from census:GuiScreen=4 -- a client screen a mod opens
+  method draw from census:GuiScreen#drawScreen=2 from census:GuiContainer#drawScreen=2
+    mouse-x i32
+    mouse-y i32
+    partial-ticks f32
+  method key-typed from census:GuiScreen#keyTyped=2
+    character i32
+    key i32
+  method closed from census:GuiScreen#onGuiClosed=2 from census:GuiContainer#onGuiClosed=2
+  method pauses-game -> bool from census:GuiScreen#doesGuiPauseGame=2
+  method draw-background from census:GuiContainer#drawGuiContainerBackgroundLayer=4
+    partial-ticks f32
+  method draw-foreground from census:GuiContainer#drawGuiContainerForegroundLayer=3
+
+behavior RenderBehavior from basemod:RenderWorldBlock from basemod:RenderInvBlock -- client block and item rendering
+  method world-block -> bool from basemod:RenderWorldBlock
+    world World
+    pos BlockPos
+    block i32
+    model i32
+  method inventory-block from basemod:RenderInvBlock
+    block i32
+    meta i32
+    model i32
+  method tile-entity from census:TileEntitySpecialRenderer#renderTileEntityAt=3
+    tile TileEntity
+    offset Vec3
+    partial-ticks f32

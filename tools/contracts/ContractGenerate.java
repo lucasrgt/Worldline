@@ -10,13 +10,14 @@ import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 
 /**
- * Generates both sides from {@code contracts/formats}: Java 8 sources for Worldline and the Java lazuli-loader,
- * and Rust modules for lazuli-oracle, under the ignored {@code .worldline/contracts/}.
+ * Generates both sides from {@code contracts/}: Java 8 sources for Worldline and the Java lazuli-loader, and Rust
+ * modules for lazuli-oracle and lazuli-hooks, under the ignored {@code .worldline/contracts/}.
  */
 final class ContractGenerate {
     static final String OUTPUT = ".worldline/contracts";
     private static final String WORLDLINE = "worldline.contracts";
     private static final String LOADER = "lazuli.loader.contracts";
+    private static final String HOOKS = "lazuli.loader.hooks";
 
     private final Path root;
     private final Path output;
@@ -54,6 +55,9 @@ final class ContractGenerate {
                 Files.readString(root.resolve("tools/contracts/rust/runtime.rs"), StandardCharsets.UTF_8));
         write("rust/lazuli-oracle/src/lib.rs",
                 "//! Generated crate root for compiling the contracts alone.\n\npub mod contracts;\n");
+        HookSurface surface = HookSurface.read(root.resolve("contracts/hooks/surface.idl"));
+        write("java/lazuli-loader/" + HOOKS.replace('.', '/') + "/HookSurface.java", HookEmit.java(surface, HOOKS));
+        write("rust/lazuli-hooks/src/lib.rs", HookEmit.rust(surface));
     }
 
     /** Compiles every generated Java source for Java 8, proving the emitters produce valid code. */
