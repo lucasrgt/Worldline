@@ -10,4 +10,4 @@ evidence.sha256=bcb27a14ba07fba8332fccc03dfdc84e4c7ea8abe0f6b1cb496272925c9f4eeb
 inputs=controlled-client-tick movement trace, the 45 client lockstep scripts (tools/harness/clientstep/evidence), 12 real-window cases with their sound manifest (tools/harness/clientstep/evidence/window) and 17 connect-mode scripts against the official server with the published mp-wire-login packet sequence (tools/harness/clientstep/evidence/connect)
 twins=official,mapped
 divergence=0
-qualified.commit=15d1fe8fd
+qualified.commit=ee3514ff3
