@@ -53,7 +53,8 @@ public final class WireDiff {
     return report.passed;
   }
 
-  static Report candidateReport(String label, WireEvidence.Frozen frozen, WireRunner.SessionRun run, boolean stepped) {
+  static Report candidateReport(String label, WireEvidence.Frozen frozen, WireRunner.SessionRun run,
+      boolean stepped) {
     String trace = run.norm().traceText;
     return compare(label, stepped ? frozen.trace() : withoutTicks(frozen.trace()),
         stepped ? trace : withoutTicks(trace), frozen.state(), run.clientState(), run.proxyErrors());
