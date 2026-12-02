@@ -1,3 +1,6 @@
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,6 +41,22 @@ public final class WireDiff {
    */
   public static String withoutTicks(String trace) {
     return trace.replaceAll(" t=\\d+ raw_sha256=", " raw_sha256=");
+  }
+
+  static boolean candidate(String label, Path out, String tag, WireEvidence.Frozen frozen,
+      WireRunner.SessionRun run, boolean stepped) throws Exception {
+    Path record = out.resolve(tag + "-record");
+    WireEvidence.writeRecord(record, run);
+    Report report = candidateReport(label, frozen, run, stepped);
+    Files.writeString((stepped ? record : out).resolve("diff-report.txt"), report.text, StandardCharsets.UTF_8);
+    System.out.print(report.text);
+    return report.passed;
+  }
+
+  static Report candidateReport(String label, WireEvidence.Frozen frozen, WireRunner.SessionRun run, boolean stepped) {
+    String trace = run.norm().traceText;
+    return compare(label, stepped ? frozen.trace() : withoutTicks(frozen.trace()),
+        stepped ? trace : withoutTicks(trace), frozen.state(), run.clientState(), run.proxyErrors());
   }
 
   public static Report compare(String label, String expectedTrace, String actualTrace,

@@ -71,9 +71,10 @@ final class WireServerHandle implements AutoCloseable {
   }
 
   static WireServerHandle startExternal(Path runDir, String serverSpec, Path fixtureWorld,
-      String game, boolean multi) throws Exception {
+      String game, boolean multi, boolean stepped) throws Exception {
     int port = findFreePort();
-    WireServerHandle handle = new WireServerHandle(runDir, port, 0);
+    int controlPort = stepped ? separatePort(port) : 0;
+    WireServerHandle handle = new WireServerHandle(runDir, port, controlPort);
     handle.prepareDir(fixtureWorld, game, multi);
     List<String> cmd = parseCommand(serverSpec);
     handle.launch(cmd, 60);
@@ -207,6 +208,12 @@ final class WireServerHandle implements AutoCloseable {
     try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
       return socket.getLocalPort();
     }
+  }
+
+  private static int separatePort(int gamePort) throws IOException {
+    int fresh;
+    do { fresh = findFreePort(); } while (fresh == gamePort);
+    return fresh;
   }
 
   private static List<String> parseCommand(String spec) {
