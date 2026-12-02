@@ -1,4 +1,6 @@
 import java.io.BufferedReader;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.InetAddress;
@@ -27,21 +29,23 @@ final class WireFurnaceStepTest {
         BoundedSleep.millis(250);
       }
       request(out, in, "ACCEPT 0", "OK");
-      if (issueTick) {
-        out.print("ST");
-        out.flush();
-        BoundedSleep.millis(250);
-        request(out, in, "EP 0", "OK 0");
-        request(out, in, "DROP 0", "OK");
-        if (peer.getInputStream().read() != -1) throw new IllegalStateException("dropped peer expected EOF");
-      }
+      if (issueTick) request(out, in, "DROP 0", "OK");
       try (var next = issueTick ? connect(server.port()) : null) {
-        if (next != null) request(out, in, "ACCEPT 0", "OK");
-        if (issueTick) request(out, in, "QUIT", "OK");
-        else control.shutdownOutput();
+        if (next != null) {
+          request(out, in, "ACCEPT 0", "OK");
+          handshake(peer);
+          out.print("ST");
+          out.flush();
+          BoundedSleep.millis(250);
+          request(out, in, "EP 0", "OK 0");
+          request(out, in, "QUIT", "OK");
+        } else {
+          control.shutdownOutput();
+        }
         server.finishSave(dir.resolve("server-output.log"));
-        Socket last = next != null ? next : peer;
-        if (last.getInputStream().read() != -1) throw new IllegalStateException("live peer after shutdown");
+        if (peer.getInputStream().read() != -1) throw new IllegalStateException("live peer after shutdown");
+        if (next != null && next.getInputStream().read() != -1)
+          throw new IllegalStateException("live replacement peer after shutdown");
       }
     }
     Path saved = dir.resolve("server/world");
@@ -51,6 +55,19 @@ final class WireFurnaceStepTest {
       throw new IllegalStateException("lifecycle expected " + expected + ", saved " + time);
     Files.writeString(dir.resolve("ticks"), "start=" + initial + " stop=" + time + "\n");
     return saved;
+  }
+
+  /** The old game connection can still handshake after its diagnostic slot is assigned to a new peer. */
+  private static void handshake(Socket peer) throws Exception {
+    var out = new DataOutputStream(peer.getOutputStream());
+    String username = "WirePlayer";
+    out.writeByte(2);
+    out.writeShort(username.length());
+    out.writeChars(username);
+    out.flush();
+    var in = new DataInputStream(peer.getInputStream());
+    if (in.readUnsignedByte() != 2 || in.readUnsignedShort() != 1 || in.readChar() != '-')
+      throw new IllegalStateException("expected offline handshake on detached connection");
   }
 
   private static Socket connect(int port) throws Exception {

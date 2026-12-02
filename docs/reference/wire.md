@@ -401,7 +401,8 @@ Each leg checks saved `Time` against its input save and the number of requested 
 At the copied initial handoff and both subsequent saves the two arms compare `Time`,
 `BurnTime`, `CookTime`, every furnace slot and the player's inventory by slot, item, count
 and damage. The lifecycle check first requests one tick across a fragmented control
-line, drops and reuses a player slot, and stops with QUIT. A second startup closes
+line on a reassigned slot and stops with QUIT. The detached client still completes its
+offline handshake, and the new slot starts with empty packet counts. A second startup closes
 standard input, keeps the control connection usable, then closes the control channel
 without issuing a tick. Both check the persisted time and that
 the game socket closes. The protocol transcripts, checkpoints and reports stay local.
