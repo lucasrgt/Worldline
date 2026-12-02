@@ -9,39 +9,57 @@ final class WireFurnaceHandoff {
     int play(String phase, int port, int stepPort, Path state, Path directory) throws Exception;
   }
 
-  static void run(Path out, Path classes, Path jar, String candidate, Client client) throws Exception {
+  static void run(Path out, Path classes, Path jar, String candidate, boolean stepped, Client client) throws Exception {
     Path fixture = WireServerHandle.ensureFixtureWorld(out, classes, jar, "b1.7.3", false, true);
     Path run = Files.createTempDirectory(out, "furnace-handoff-");
-    Save loaded = leg(run, "shared-load", "load", fixture, null, classes, jar, client);
-    arm(run, "control", loaded, null, classes, jar, client);
+    if (stepped) WireFurnaceStepTest.run(run.resolve("lifecycle"), fixture, candidate);
+    Save loaded = leg(run, "shared-load", "load", fixture, null, classes, jar, stepped, client);
+    arm(run, "control", loaded, null, classes, jar, stepped, client);
     if (candidate == null) {
       System.out.println("FURNACE_CONTROL_MATCH report=" + run);
       return;
     }
-    arm(run, "candidate", loaded, candidate, classes, jar, client);
+    arm(run, "candidate", loaded, candidate, classes, jar, stepped, client);
     for (String leg : new String[] {"middle", "final"}) {
       if (Files.mismatch(run.resolve("control-" + leg + "/state"), run.resolve("candidate-" + leg + "/state")) != -1)
         throw new IllegalStateException("furnace " + leg + " state differs: " + run);
+    }
+    if (stepped) {
+      for (String checkpoint : new String[] {"load", "middle", "final"}) {
+        Path control = run.resolve("control-" + checkpoint + "/furnace-nbt.txt");
+        Path subject = run.resolve("candidate-" + checkpoint + "/furnace-nbt.txt");
+        if (Files.mismatch(control, subject) != -1)
+          throw new IllegalStateException("furnace NBT differs at " + checkpoint + ": " + run);
+      }
+      System.out.println("FURNACE_STEPPED_MATCH report=" + run);
+      return;
     }
     System.out.println("FURNACE_HANDOFF_MATCH middle=" + candidate + " report=" + run);
   }
 
   private static void arm(Path run, String name, Save loaded, String candidate,
-      Path classes, Path jar, Client client) throws Exception {
-    Save middle = leg(run, name + "-middle", "continue", loaded.world(), candidate, classes, jar, client);
-    Save collected = leg(run, name + "-final", "collect", middle.world(), null, classes, jar, client);
+      Path classes, Path jar, boolean stepped, Client client) throws Exception {
+    Path input = loaded.world();
+    if (stepped) {
+      Path copy = Files.createDirectory(run.resolve(name + "-load"));
+      input = copy.resolve("world");
+      WireServerHandle.copyTree(loaded.world(), input);
+      WireFurnaceSave.verify(input, "load", copy.resolve("furnace-nbt.txt"));
+    }
+    Save middle = leg(run, name + "-middle", "continue", input, candidate, classes, jar, stepped, client);
+    Save collected = leg(run, name + "-final", "collect", middle.world(), null, classes, jar, stepped, client);
     if (loaded.fuelEndTick() != middle.fuelEndTick() || loaded.fuelEndTick() != collected.fuelEndTick())
       throw new IllegalStateException("furnace fuel disagrees with elapsed world ticks: " + name + " in " + run);
   }
 
   private static Save leg(Path run, String name, String phase, Path input, String candidate,
-      Path classes, Path jar, Client client) throws Exception {
+      Path classes, Path jar, boolean stepped, Client client) throws Exception {
     Path dir = Files.createDirectory(run.resolve(name));
     Path serverDir = dir.resolve("server");
     var reservation = GameSlots.reserve(2, "furnace handoff " + name);
     try (WireServerHandle server = candidate == null
         ? WireServerHandle.startGame(serverDir, classes, jar, input, "b1.7.3", false, true, null)
-        : WireServerHandle.startExternal(serverDir, candidate, input, "b1.7.3", false);
+        : WireServerHandle.startExternal(serverDir, candidate, input, "b1.7.3", false, stepped);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port())) {
       recorder.start();
       int status = client.play(phase, recorder.listenPort(), server.stepPort(), dir.resolve("state"), dir);
@@ -58,7 +76,18 @@ final class WireFurnaceHandoff {
     Path saved = serverDir.resolve("world");
     if (!Files.isRegularFile(saved.resolve("level.dat")))
       throw new IllegalStateException("missing saved world: " + dir);
+    if (stepped && WireFurnaceSave.levelTime(saved) != Math.addExact(WireFurnaceSave.levelTime(input), stopTick(phase)))
+      throw new IllegalStateException("saved Time does not match requested ticks in " + dir);
     return new Save(saved, WireFurnaceSave.verify(saved, phase, dir.resolve("furnace-nbt.txt")));
+  }
+
+  static int stopTick(String phase) {
+    return switch (phase) {
+      case "load" -> 128;
+      case "continue" -> 192;
+      case "collect" -> 96;
+      default -> throw new IllegalArgumentException("unknown furnace phase " + phase);
+    };
   }
 
   private WireFurnaceHandoff() {}

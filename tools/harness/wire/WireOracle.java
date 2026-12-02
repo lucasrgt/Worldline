@@ -39,7 +39,7 @@ public final class WireOracle {
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
             "usage: java tools/harness/wire/WireOracle.java "
-                + "<verify|freeze|record|selftest|compare|furnace-handoff> [--game b1.7.3|1.2.5] [--multi] [--free]"
+                + "<verify|freeze|record|selftest|compare|furnace-handoff|furnace-stepped> [--game b1.7.3|1.2.5] [--multi] [--free]"
                 + " [--server <exe>] [--client <cmd>] [--out DIR]");
       }
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));

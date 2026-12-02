@@ -74,10 +74,17 @@ final class WireServerHandle implements AutoCloseable {
 
   static WireServerHandle startExternal(Path runDir, String serverSpec, Path fixtureWorld,
       String game, boolean multi) throws Exception {
+    return startExternal(runDir, serverSpec, fixtureWorld, game, multi, false);
+  }
+
+  static WireServerHandle startExternal(Path runDir, String serverSpec, Path fixtureWorld,
+      String game, boolean multi, boolean stepped) throws Exception {
     int port = findFreePort();
-    WireServerHandle handle = new WireServerHandle(runDir, port, 0);
+    int stepPort = stepped ? findFreePort() : 0;
+    WireServerHandle handle = new WireServerHandle(runDir, port, stepPort);
     handle.prepareDir(fixtureWorld, game, multi);
-    List<String> cmd = WireExternalCommand.server(serverSpec);
+    List<String> cmd = new ArrayList<>(WireExternalCommand.server(serverSpec));
+    if (stepped) cmd.addAll(List.of("--step-port", Integer.toString(stepPort)));
     handle.launch(cmd);
     return handle;
   }

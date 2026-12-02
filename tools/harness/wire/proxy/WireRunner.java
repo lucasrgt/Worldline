@@ -21,6 +21,7 @@ public final class WireRunner {
   private final int protocol;
   /** record --free: the official server on its own run loop, the clients on a 20 TPS clock. */
   private boolean freeRunning;
+  private boolean steppedFurnace;
 
   private WireRunner(Path root, Path outDir, Path classesDir, Path clientJar, Path serverJar,
       String game) {
@@ -85,10 +86,12 @@ public final class WireRunner {
         clientJar);
     WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-server.properties",
         serverJar);
-    if ("furnace-handoff".equals(mode)) {
+    steppedFurnace = "furnace-stepped".equals(mode);
+    if (steppedFurnace || "furnace-handoff".equals(mode)) {
+      if (steppedFurnace && serverSpec == null) throw new IllegalArgumentException("furnace-stepped requires --server EXE");
       if (multi || clientSpec != null || !"b1.7.3".equals(game))
         throw new IllegalArgumentException("furnace handoff requires one official Beta client");
-      WireFurnaceHandoff.run(outDir, classesDir, serverJar, serverSpec,
+      WireFurnaceHandoff.run(outDir, classesDir, serverJar, serverSpec, steppedFurnace,
           (phase, port, step, state, dir) -> runClient(null, "127.0.0.1", port, step, state, dir, phase));
       return;
     }
@@ -247,7 +250,10 @@ public final class WireRunner {
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
-      if (furnacePhase != null) built.add("-Dwire.furnace=" + furnacePhase);
+      if (furnacePhase != null) {
+        built.add("-Dwire.furnace=" + furnacePhase);
+        if (steppedFurnace) built.add("-Dwire.furnaceStopTick=" + WireFurnaceHandoff.stopTick(furnacePhase));
+      }
       if (is125) {
         built.addAll(WireServerHandle.compat125("1.2.5-client"));
       }

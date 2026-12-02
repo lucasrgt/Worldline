@@ -21,48 +21,52 @@ final class WireFurnaceSave {
         if (!"Furnace".equals(((NbtModel.StringTag) tile.get("id")).value()))
           throw new IOException("wrong tile at furnace position in " + world);
         long time = levelTime(world);
-        int burn = check(tile, phase, time, playerIngots(world), report);
+        int burn = check(tile, phase, time, inventory(world), report);
         return Math.addExact(time, burn);
       }
     }
     throw new IOException("missing saved furnace in " + world);
   }
 
-  private static long levelTime(Path world) throws IOException {
+  static long levelTime(Path world) throws IOException {
     var root = (NbtModel.CompoundTag) NbtModel.parseAndVerify(
         NbtModel.gunzip(Files.readAllBytes(world.resolve("level.dat")))).value();
     var data = (NbtModel.CompoundTag) root.get("Data");
     return ((NbtModel.LongTag) data.get("Time")).value();
   }
 
-  private static int playerIngots(Path world) throws IOException {
+  private static Map<Integer, Stack> inventory(Path world) throws IOException {
     var file = world.resolve("players/WirePlayer.dat");
     var player = (NbtModel.CompoundTag) NbtModel.parseAndVerify(NbtModel.gunzip(Files.readAllBytes(file))).value();
-    int count = 0;
-    for (var tag : ((NbtModel.ListTag) player.get("Inventory")).elements()) {
-      var item = (NbtModel.CompoundTag) tag;
-      if (((NbtModel.ShortTag) item.get("id")).value() == 265) {
-        if (((NbtModel.ShortTag) item.get("Damage")).value() != 0)
-          throw new IOException("unexpected damage on smelted ingot in " + file);
-        count += ((NbtModel.ByteTag) item.get("Count")).value();
-      }
-    }
-    return count;
+    return slots((NbtModel.ListTag) player.get("Inventory"));
   }
 
-  private static int check(NbtModel.CompoundTag tile, String phase, long time, int playerIngots, Path report) throws IOException {
-    int cook = ((NbtModel.ShortTag) tile.get("CookTime")).value();
-    int burn = ((NbtModel.ShortTag) tile.get("BurnTime")).value();
+  private static Map<Integer, Stack> slots(NbtModel.ListTag items) throws IOException {
     var slots = new TreeMap<Integer, Stack>();
-    for (var tag : ((NbtModel.ListTag) tile.get("Items")).elements()) {
+    for (var tag : items.elements()) {
       var item = (NbtModel.CompoundTag) tag;
-      int slot = ((NbtModel.ByteTag) item.get("Slot")).value();
+      int slot = Byte.toUnsignedInt(((NbtModel.ByteTag) item.get("Slot")).value());
       var stack = new Stack(((NbtModel.ShortTag) item.get("id")).value(),
           ((NbtModel.ByteTag) item.get("Count")).value(), ((NbtModel.ShortTag) item.get("Damage")).value());
       if (slots.put(slot, stack) != null) throw new IOException("duplicate slot " + slot);
     }
+    return slots;
+  }
+
+  private static int check(NbtModel.CompoundTag tile, String phase, long time,
+      Map<Integer, Stack> inventory, Path report) throws IOException {
+    int cook = ((NbtModel.ShortTag) tile.get("CookTime")).value();
+    int burn = ((NbtModel.ShortTag) tile.get("BurnTime")).value();
+    var slots = slots((NbtModel.ListTag) tile.get("Items"));
+    int playerIngots = 0;
+    for (var stack : inventory.values()) {
+      if (stack.id() == 265) {
+        if (stack.damage() != 0) throw new IOException("unexpected damage on player ingot");
+        playerIngots += stack.count();
+      }
+    }
     Files.writeString(report, "Time=" + time + " CookTime=" + cook + " BurnTime=" + burn
-        + " slots=" + slots + " playerIngots=" + playerIngots + "\n");
+        + " slots=" + slots + " playerIngots=" + playerIngots + " inventory=" + inventory + "\n");
     boolean valid = switch (phase) {
       case "load" -> cook >= 30 && cook < 200 && burn > 0 && slots.equals(Map.of(0, new Stack(15, 1, 0)));
       case "continue" -> cook == 0 && slots.equals(Map.of(2, new Stack(265, 1, 0)));

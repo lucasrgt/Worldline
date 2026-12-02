@@ -37,6 +37,11 @@ public final class OfficialWireClientMain {
       Files.createDirectories(stateOut.getParent());
       try {
         List<String> lines = phase == null ? session.execute() : new OfficialFurnaceSession(mc, net, counter, tick).execute(phase);
+        String stopTick = System.getProperty("wire.furnaceStopTick");
+        if (stopTick != null) {
+          long active = tick.finishAt(Integer.parseInt(stopTick));
+          Files.writeString(stateOut.resolveSibling("ticks"), "clientFinished=" + active + " stop=" + stopTick + "\n");
+        }
         Files.writeString(stateOut, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
       } catch (Exception error) {
         List<String> partial = new java.util.ArrayList<>(session == null ? List.<String>of() : session.snapshot());
