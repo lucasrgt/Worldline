@@ -194,10 +194,7 @@ public final class ExternalConformance {
    */
   private String run(List<String> command, int timeout, Path build) throws Exception {
     Path log = capture.log(build);
-    ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
-        .redirectErrorStream(true).redirectOutput(log.toFile());
-    JvmThroughput.environment(builder.environment());
-    capture.bind(builder, build);
+    ProcessBuilder builder = capture.child(command, build, log);
     // the smoke JVM and the official server the adapter starts from it
     String label = capture.enabled ? "protocol smoke " + build.getFileName() : "protocol smoke";
     long queued = System.nanoTime(), started = 0, finished = 0;

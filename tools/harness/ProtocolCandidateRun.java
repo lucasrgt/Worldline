@@ -49,7 +49,11 @@ final class ProtocolCandidateRun {
         "timeoutSeconds=" + timeout, "timeoutExpired=" + expired));
   }
 
-  void bind(ProcessBuilder builder, Path build) {
+  ProcessBuilder child(List<String> command, Path build, Path log) {
+    ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile())
+        .redirectErrorStream(true).redirectOutput(log.toFile());
+    JvmThroughput.environment(builder.environment());
     if (enabled) builder.environment().put("WORLDLINE_PROTOCOL_CASE_DIR", build.toString());
+    return builder;
   }
 }
