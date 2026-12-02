@@ -75,6 +75,19 @@ def runnable(row):
     return True
 
 
+def unsupported_reason(row):
+    if row["game"] == "1.2.5":
+        return "official-only Protocol 29 runner"
+    reasons = {
+        "Run": "worldline/control backend and mapped official oracle; no candidate process adapter",
+        "NativeInventoryRenderCycle": "mapped native-state oracle; no candidate process adapter",
+        "CompositeCycle": "no external plan for this composite scenario's frozen observations",
+        "PistonPushLimitCycle": "two piston boundary fixtures; no external scenario adapter",
+        "AtlasCycle": "three seed atlas renders; no external scenario adapter",
+    }
+    return reasons.get(row["runner"], "no external smoke adapter for " + row["runner"])
+
+
 def result(row, out, raw_status, detail):
     case = out / row["case"]
     launches = 0
@@ -200,8 +213,7 @@ def main():
         if runnable(row):
             scenarios.append(row)
         else:
-            reason = "official-only Protocol 29 runner" if row["game"] == "1.2.5" else "no external smoke adapter"
-            rows.append(dict(row, status="UNSUPPORTED", launches=0, detail=reason))
+            rows.append(dict(row, status="UNSUPPORTED", launches=0, detail=unsupported_reason(row)))
     save(out, rows)
     for i in range(0, len(scenarios), 24):
         batch(out, scenarios[i:i + 24], env, rows, args.keep_worlds)
