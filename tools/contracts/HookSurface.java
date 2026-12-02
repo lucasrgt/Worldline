@@ -22,6 +22,7 @@ final class HookSurface {
     String id;
     String status;
     int version;
+    final Map<String, String> census = new LinkedHashMap<>();
     final List<String> seeds = new ArrayList<>();
     final Map<String, String> handles = new LinkedHashMap<>();
     final Map<String, List<Param>> structs = new LinkedHashMap<>();
@@ -67,6 +68,11 @@ final class HookSurface {
             case "surface" -> id = words[1];
             case "status" -> status = words[1];
             case "version" -> version = Integer.parseInt(words[1]);
+            case "census" -> {
+                if (words.length != 3 || !words[2].equals("tools/harness/subsystems/mod-surface-" + words[1] + ".tsv")
+                        || census.putIfAbsent(words[1], words[2]) != null)
+                    throw new IllegalArgumentException("expected one census path per game");
+            }
             case "seed" -> seeds.add(line.substring(5).strip());
             case "handle" -> handles.put(words[1], doc(line));
             case "struct" -> { List<Param> fields = new ArrayList<>(); structs.put(words[1], fields); return fields; }

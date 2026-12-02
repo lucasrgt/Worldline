@@ -15,7 +15,7 @@ IDL that the Java lazuli-loader and Lazuli's lazuli-hooks both implement.
 ```text
 contracts/
   formats/<format>.format   one versioned schema per format
-  hooks/surface.idl         the mod hook surface (draft)
+  hooks/surface.idl         the versioned mod hook surface
 tools/contracts/            schema reader, drift check and generator
 ```
 
@@ -134,7 +134,21 @@ run under the optimized variant in each listed domain, has the base trace hash. 
 
 ## Hook-surface IDL
 
-`contracts/hooks/surface.idl` (status `draft`) lists what a mod sees, with names that describe
+The two `census` declarations import the Beta and 1.2.5 mod-surface ledgers. The
+neutral events and behaviours are the mod-facing interface. The generated census
+interfaces expose descriptor-level calls, overriding callbacks, class handles,
+field accessors and reflective lookups. The game, owner, member kind and JVM
+descriptor determine each binding. In both languages reference values are opaque
+handles; primitive parameters keep their JVM widths. The first argument identifies
+the host receiver or class. A listed setter describes the field access shape;
+the host enforces the field's access permissions.
+
+The generator writes `hooks/bindings.tsv` next to the Java and Rust sources. Its
+`--verify` check compares compiled Java methods and Rust trait methods against the
+IDL and both ledgers. A missing method on either side fails verification.
+
+
+`contracts/hooks/surface.idl` (version 1) lists what a mod sees, with names that describe
 behaviour and are neutral to Java and Rust:
 
 - `handle`: an opaque reference owned by the host (`World`, `Entity`, `Nbt`, ...);

@@ -17,15 +17,19 @@ public final class Contracts {
     private Contracts() {}
 
     public static void main(String[] arguments) throws Exception {
-        if (arguments.length == 0 || !List.of("check", "drift", "generate").contains(arguments[0])) {
-            System.err.println("usage: java tools/contracts/Contracts.java check|generate|drift [FORMAT...]");
+        if (arguments.length == 0 || !List.of("check", "drift", "generate", "hook-coverage").contains(arguments[0])) {
+            System.err.println("usage: java tools/contracts/Contracts.java check|generate [--verify]|drift [FORMAT...]|hook-coverage");
             System.exit(2);
         }
         Path root = Path.of("").toAbsolutePath().normalize();
         Path classes = compile(root);
         try (URLClassLoader loader = new URLClassLoader(new URL[] {classes.toUri().toURL()},
                 Contracts.class.getClassLoader())) {
-            if (arguments[0].equals("generate")) { run(loader, "ContractGenerate", new String[0]); return; }
+            if (arguments[0].equals("generate")) {
+                run(loader, "ContractGenerate", java.util.Arrays.copyOfRange(arguments, 1, arguments.length));
+                return;
+            }
+            if (arguments[0].equals("hook-coverage")) { run(loader, "HookCoverage", new String[0]); return; }
             if (arguments[0].equals("drift")) {
                 run(loader, "ContractsCheck", java.util.Arrays.copyOfRange(arguments, 1, arguments.length));
                 return;
