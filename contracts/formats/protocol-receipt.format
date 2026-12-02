@@ -1,0 +1,39 @@
+# The protocol qualification receipt: evidence/<game>/vanilla/protocol/receipt.properties,
+# written beside suite.tsv by a protocol replay and bound by the entry's PIN (it is one of the
+# 1.2.5 protocol entry's evidence files). The two games' writers record different counters:
+# b1.7.3 (ExternalConformance --qualify protocol) the suite rows it replayed, 1.2.5
+# (Protocol29Runner) its scenarios. No Worldline code reads its keys back.
+format protocol-receipt
+status stable
+versions 1
+kind properties
+version-key schema
+doc docs/reference/evidence.md#protocol-suite
+evidence evidence/*/vanilla/protocol/receipt.properties
+writer tools/harness/ExternalConformance.java (?<!diffs\.add\()"([a-z][a-z0-9.]*)=(?:" \+|[a-z0-9.]+")
+writer tools/harness/protocol125/Protocol29Runner.java (?:\+ |receipt = )"([a-z][a-z0-9.]*)=(?:[a-z0-9.]+\\n)?"
+
+type game-id /[a-z0-9]+(?:\.[a-z0-9]+)*/
+type commit /[0-9a-f]{40}/
+enum schema 1
+enum variant vanilla
+enum domain protocol
+
+key schema schema required
+key game game-id required
+key variant variant required
+key domain domain required
+key suite.sha256 sha256 required
+key official.server.sha256 sha256 required
+key jdk token required
+key passed uint required
+key failed uint required
+# b1.7.3
+key rows uint optional
+key replayed uint optional
+# none, or the WORLDLINE_QUALIFY_ONLY row selection
+key subset token optional
+key commit commit optional
+# 1.2.5
+key scenarios uint optional
+key runs.per.scenario uint optional

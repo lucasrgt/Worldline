@@ -1,0 +1,110 @@
+# The evidence PIN: evidence/<game>/<variant>/<domain>/PIN, one per manifest entry. Schema 2 is a
+# vanilla entry; schema 3 is any other variant (EvidencePin requires schema 3 exactly when
+# variant != vanilla) and adds the loader and mod set it ran with (EvidencePin.modSet and
+# ServerLockstepVariant). Keys not listed by EvidencePin.REQUIRED are optional unless noted.
+#
+# Hand-authored: no code writes a whole PIN, so there is no writer statement. Two code paths
+# rewrite only evidence.sha256: EvidencePin.seal (tools/harness/pins/EvidencePin.java) and
+# ServerLockstepBaseline.sealLocalPin (tools/harness/ServerLockstepBaseline.java, local-only
+# PINs). EvidencePinTest writes schema-2 fixtures with the REQUIRED keys only.
+#
+# Reader captures are key names. A capture ending or starting with "." (for example "hazard.",
+# ".reason") stands for a key that has that literal segment around a {param}.
+format evidence-pin
+status stable
+versions 2 3
+kind properties
+hand-edited
+version-key schema
+doc docs/reference/evidence.md#pin
+evidence evidence/**/PIN
+# verifyEntry, modSet and coverage read pin.getProperty literals; "coverage." + metric is the
+# coverage.{metric} key.
+reader tools/harness/pins/EvidencePin.java subset pin\.(?:getProperty|containsKey)\("([a-z0-9.+-]+)"
+# Reads a schema-3 server-simulation PIN. The same file reads artifact descriptors (id,
+# expected.sha256, expected.bytes, source.url, loader) through a local of the same name; those
+# are excluded.
+reader tools/harness/ServerLockstepVariant.java subset (?:value|properties\.(?:getProperty|containsKey))\("((?!id"|expected\.|source\.url"|loader")[a-z0-9.+-]+)"
+reader tools/harness/ServerLockstepVariants.java subset variant\.(?:value|properties\.getProperty)\("([a-z0-9.+-]+)"
+reader tools/harness/RatchetCheck.java subset pin\.getProperty\("([a-z0-9.+-]+)"
+reader tools/harness/pins/ChangedDomains.java subset pin\.getProperty\("([a-z0-9.+-]+)"
+reader tools/harness/crosscheck/CrossCheckTileTicks.java subset (?:(?:[pP]in|getValue\(\))\.getProperty\(|key\.startsWith\()"([a-z0-9.+-]+)"
+
+param n /[1-9][0-9]*/
+param n2 /[2-9]|[1-9][0-9]+/
+param metric /(?!floor\.)[a-z0-9-]+(?:\.[a-z0-9-]+)*/
+param case /[a-z0-9-]+/
+
+type game-id /[a-z0-9]+(?:\.[a-z0-9]+)*/
+type variant-id /[a-z0-9+.-]+/
+type domain-id /[a-z-]+/
+type twins /(?:official|mapped|intermediary)(?:,(?:official|mapped|intermediary))*/
+type commit /[0-9a-f]{7,40}|HEAD/
+type ratio /[0-9]+\x2f[0-9]+/
+type percent /[0-9]+(?:\.[0-9]+)?/
+type descriptor-ref /[a-z0-9][a-z0-9.+_-]*@[0-9a-f]{64}/
+type jvm-property /-D[^ ]+/
+type path-or-dash /[^ ]+/
+type launch /[a-z][a-z-]*/
+enum schema 2 3
+enum claim loader-neutral native-era
+enum mask pk
+
+key schema schema required
+key game game-id required
+# "vanilla" in schema 2, anything else in schema 3.
+key variant variant-id required
+key domain domain-id required
+key official.server.sha256 sha256 required
+key official.client.sha256 sha256 required
+# The mapped twin used, or none.
+key mapped.twin token required
+key jdk token required
+key evidence.sha256 sha256 required
+key inputs text required
+key twins twins required
+# EvidencePin requires exactly 0.
+key divergence uint required
+key qualified.commit commit required
+key coverage.{metric} ratio optional
+key coverage.floor.{metric} percent optional
+# JVM flags every game JVM of the entry ran with; checked across 1.2.5 PINs by CrossCheckTileTicks.
+key jvm.options text optional
+# Allowed nondeterminism hazards (LockstepHazards), each with its reason. Schema-2 PINs carry
+# them too (1.2.5 JVM rewrites); only schema-3 server-simulation PINs are enforced.
+key hazard.{n} text optional
+key hazard.{n}.reason text optional
+key hazard.archive.{n} token optional
+key hazard.archive.{n}.reason text optional
+
+key claim claim required v3
+# The two launch kinds ServerLockstepVariant accepts.
+key loader.launch launch required v3
+# Required by ServerLockstepVariant (server-simulation), not by EvidencePin.modSet.
+key loader.hooks token required v3
+key loader.1 descriptor-ref required v3
+key loader.{n2} descriptor-ref optional v3
+key library.{n} descriptor-ref optional v3
+key mod.{n} descriptor-ref optional v3
+key loader.jvm.{n} jvm-property optional v3
+key loader.main token optional v3
+key loader.mappings token optional v3
+key loader.remapped path optional v3
+key loader.remapped.sha256 sha256 optional v3
+key loader.mod-seed long optional v3
+# Exactly one of mod.config.dir (a directory or -) and mod.config.pins.
+key mod.config.dir path-or-dash optional v3
+key mod.config.pins path optional v3
+key mod.config.sha256 sha256 required v3
+key mod.descriptors.dir path optional v3
+key mod.scripts.dir path optional v3
+key noop.{n} text optional v3
+key noop.{n}.reason text optional v3
+key baseline.variant token optional v3
+key build.reproducible text optional v3
+key neutral.mask mask optional v3
+key neutral.differences uint optional v3
+key neutral.divergences uint optional v3
+key neutral.difference.{case} text optional v3
+key neutral.divergence.{case} text optional v3
+key neutral.divergence.{case}.tick uint optional v3

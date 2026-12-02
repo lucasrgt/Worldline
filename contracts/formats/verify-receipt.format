@@ -1,0 +1,44 @@
+# A verify receipt: evidence/<game>/<variant>/<domain>/receipts/<command>.properties, written by
+# every full verify, freeze and reseal (VerifyReceipt.write; fast mode writes none). The gate
+# (EvidencePin verify) requires each receipt's game, variant, domain and evidence.sha256 to equal
+# its PIN's and its mode to be full or seal, so integration can trust a receipt for an entry whose
+# inputs a merge did not touch. Committed in the evidence tree beside the PIN, hence a
+# cross-project format; not part of the PIN's evidence hash.
+#
+# Reader captures are key names; "case." stands for case.{name}.
+format verify-receipt
+status stable
+versions 2
+kind properties
+version-key schema
+doc docs/reference/evidence.md#pin
+evidence evidence/**/receipts/*.properties
+writer tools/harness/VerifyReceipt.java "((?:[a-z][a-z0-9.]*(?==(?:" \+|[0-9]+")))|(?:[a-z][a-z0-9.]*\.(?=" \+ name)))
+reader tools/harness/pins/EvidencePin.java subset (?:(?:receipt|load\(file\))\.getProperty\(|(?=[^;]*\)\)\s+require\(pin\.getProperty\(key, ""\)\.equals\(receipt))"([a-z][a-z0-9.]*)"
+
+param name /[a-z0-9][a-z0-9.+-]*/
+
+type game-id /[a-z0-9]+(?:\.[a-z0-9]+)*/
+type variant-id /[a-z0-9+.-]+/
+type domain-id /[a-z-]+/
+type commit /[0-9a-f]{40}|unknown/
+type tree /clean|uncommitted changes|unknown/
+enum schema 2
+enum mode full seal
+
+key schema schema required
+key game game-id required
+key variant variant-id required
+key domain domain-id required
+# verify, freeze, seal, or the replayed selector
+key command token required
+key mode mode required
+key result text required
+key commit commit required
+key tree tree required
+key jdk token required
+# none, or the throughput flags of the game JVMs
+key jvm.flags text required
+key evidence.sha256 sha256 required
+key cases uint required
+key case.{name} sha256 optional

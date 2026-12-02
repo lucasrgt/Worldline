@@ -1,0 +1,59 @@
+# evidence/manifest.properties: every (game, variant, domain) evidence entry, its PIN, its
+# evidence files and how to replay it. An entry is keyed <variant>/<domain> for the default game
+# and <game>/<variant>/<domain> for the others. Schema 1 is the single-game form (no games key),
+# still accepted by EvidencePin.
+#
+# Hand-authored: no code writes it, so there is no writer statement (EvidencePinTest writes a
+# fixture with schema, games, game, entries, <game>.entries and the title, pin, evidence,
+# producers and qualify keys).
+#
+# Reader captures are key names or the literal segment of a {param} key (".pin" for
+# {entry}.pin, ".case." for {entry}.case.{name}).
+format evidence-manifest
+status stable
+versions 1 2
+kind properties
+hand-edited
+version-key schema
+doc docs/reference/evidence.md#manifest
+evidence evidence/manifest.properties
+reader tools/harness/pins/EvidencePin.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader tools/harness/ChangedOracles.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader tools/harness/pins/ChangedDomains.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader tools/harness/VerifyReceipt.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+reader tools/harness/RatchetCheck.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+# Also reads <variant>/server-simulation.cases through a computed key, which this does not see.
+reader tools/harness/ServerLockstepVariants.java subset (?:value\(manifest, |list\(manifest, |manifest\.getProperty\()(?:[a-zA-Z.]+ \+ )?"([a-z.]+)"
+# checkPinConsistencyAcrossDomains walks every key and keeps the .pin ones.
+reader tools/harness/crosscheck/CrossCheckTileTicks.java subset manifest\.stringPropertyNames\(\)\)\) \{\s*if \(!key\.endsWith\("([a-z.]+)"\)
+
+param game /[a-z0-9]+(?:\.[a-z0-9]+)*/
+param entry /(?:[a-z0-9]+(?:\.[a-z0-9]+)*\x2f)?[a-z0-9+.-]+\x2f[a-z-]+/
+param name /[a-z0-9-]+/
+
+type game-id /[a-z0-9]+(?:\.[a-z0-9]+)*/
+type game-list /[a-z0-9]+(?:\.[a-z0-9]+)*(?:,[a-z0-9]+(?:\.[a-z0-9]+)*)*/
+type entry-list /(?:[a-z0-9.]+\x2f)?[a-z0-9+.-]+\x2f[a-z-]+(?:,(?:[a-z0-9.]+\x2f)?[a-z0-9+.-]+\x2f[a-z-]+)*/
+type pin-path /evidence\x2f[a-z0-9.]+\x2f[a-z0-9+.-]+\x2f[a-z-]+\x2fPIN/
+type path-list /[^,\s]+(?:,[^,\s]+)*/
+type name-list /[a-z0-9-]+(?:,[a-z0-9-]+)*/
+enum schema 1 2
+
+key schema schema required
+key games game-list required v2
+key game game-id required
+key entries entry-list required
+key {game}.entries entry-list optional v2
+key {entry}.title text required
+# Must equal evidence/<game>/<variant>/<domain>/PIN.
+key {entry}.pin pin-path required
+key {entry}.evidence path-list required
+# Path prefixes whose content decides the evidence (ChangedDomains, ChangedOracles).
+key {entry}.producers path-list required
+# The command that replays the entry.
+key {entry}.qualify text required
+# A prefix whose next path segment names one scenario, for partial replays.
+key {entry}.scoped path optional
+key {entry}.cases name-list optional
+# Path stem of the case's files.
+key {entry}.case.{name} path optional
