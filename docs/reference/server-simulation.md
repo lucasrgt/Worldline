@@ -108,6 +108,10 @@ frozen, and verify then requires that file to equal the run's trace (`m1-world` 
 script today). It stays a comment, so the frozen script's bytes and hash do not change. Required keys: `seed` (world seed), `rand-seed`,
 `dist-seed`, `math-seed`, `entity-seed`, `container-seed`, `mobs` (`0`/`1`), `preload` (0..196
 blocks), `anchor` (`dx y dz` relative to the spawn point, or `none`), `ticks`, `digest-every`.
+Optional `observe-every N` (default 1, every version) keeps ticking every tick but writes the
+`t` line, its observation lines and the player lines only on ticks that are a multiple of `N`,
+carry inputs, or are digest ticks; the `config` line then ends with ` observe-every=N`. Scripts
+without the key keep their traces byte for byte.
 Inputs are `@ TICK OP ...`; `x`/`z` are relative to the spawn point and `y` is absolute or `~K`
 (`World.getHeightValue(x, z) + K` when applied):
 

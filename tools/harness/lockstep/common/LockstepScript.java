@@ -23,7 +23,7 @@ final class LockstepScript {
   final int version;
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
   final long netherRandSeed, netherDistSeed, endRandSeed, endDistSeed;
-  final int preload, ticks, digestEvery, gamemode, difficulty;
+  final int preload, ticks, digestEvery, observeEvery, gamemode, difficulty;
   final boolean mobs, anchored, nether, end, pvp, structures, modded;
   final String levelType;
   /**
@@ -57,6 +57,8 @@ final class LockstepScript {
     preload = Integer.parseInt(required(header, "preload"));
     ticks = Integer.parseInt(required(header, "ticks"));
     digestEvery = Integer.parseInt(required(header, "digest-every"));
+    String observeValue = header.get("observe-every");
+    observeEvery = observeValue == null ? 1 : Integer.parseInt(observeValue);
     String[] anchorValue = required(header, "anchor").split(" ");
     anchored = !anchorValue[0].equals("none");
     anchor = new double[3];
@@ -130,11 +132,13 @@ final class LockstepScript {
       require(keys(version).contains(key), "unknown version-" + version + " header key: " + key);
     require(version == 1 || preload == 196, "a version-2 script preloads 196 blocks, as initWorld does");
     require(preload >= 0 && preload <= 196, "preload must be 0..196 blocks (the server uses 196)");
-    require(ticks >= 0 && digestEvery > 0, "ticks and digest-every are out of range");
+    require(ticks >= 0 && digestEvery > 0 && observeEvery > 0,
+        "ticks, digest-every and observe-every are out of range");
   }
 
   private static final java.util.Set<String> V1_KEYS = keySet("seed", "rand-seed", "dist-seed",
-      "math-seed", "entity-seed", "container-seed", "mobs", "preload", "anchor", "ticks", "digest-every");
+      "math-seed", "entity-seed", "container-seed", "mobs", "preload", "anchor", "ticks", "digest-every",
+      "observe-every");
   /** Keys each version adds; a header key no version up to the script's own adds fails the parse. */
   private static final java.util.Set<String> V2_KEYS = keySet("nether-rand-seed", "nether-dist-seed",
       "nether", "pvp", "time", "rain", "thunder", "spawn"),
