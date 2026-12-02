@@ -25,8 +25,8 @@ import java.util.concurrent.TimeUnit;
  */
 public final class VerifyFastTest {
   private static final Path ROOT = Path.of("").toAbsolutePath().normalize();
-  private static final List<String> FAST = List.of("lighting", "server-simulation", "wire", "client-simulation", "worldgen",
-      "saves", "render", "census");
+  private static final List<String> FAST = List.of("lighting", "server-simulation", "wire", "client-simulation",
+      "worldgen", "saves", "render", "census");
 
   private VerifyFastTest() {
   }
@@ -66,8 +66,9 @@ public final class VerifyFastTest {
     expect(oracles, targets, "tools/harness/VerifyMode.java", every.toArray(String[]::new));
     Map<ChangedOracles.Target, String> all = oracles.select(targets,
         List.of("tools/harness/lockstep/common/LockstepClient.java"));
-    require(all.keySet().stream().filter(target -> family(target.id()).equals("server-simulation")).count() == lockstep, "a lockstep source selected " + all.size() + " of " + lockstep
-        + " server-simulation targets");
+    long selectedLockstep = all.keySet().stream().filter(t -> family(t.id()).equals("server-simulation")).count();
+    require(selectedLockstep == lockstep, "a lockstep source selected " + selectedLockstep
+        + " of " + lockstep + " server-simulation targets");
   }
 
   /** A change that feeds only 1.2.5 selects the 1.2.5 targets and entries, and nothing of b1.7.3. */
