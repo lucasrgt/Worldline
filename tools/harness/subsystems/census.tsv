@@ -74,11 +74,11 @@ renderer:RenderCow	renderer	net/minecraft/src/RenderCow	rendering	COVERED	tools/
 renderer:RenderCreeper	renderer	net/minecraft/src/RenderCreeper	rendering	COVERED	tools/harness/render/evidence/entities-hostile.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderEngine	renderer	net/minecraft/src/RenderEngine	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/render/evidence/blocks-showcase.evidence
 renderer:RenderEntity	renderer	net/minecraft/src/RenderEntity	rendering	UNCOVERED	none
-renderer:RenderFallingSand	renderer	net/minecraft/src/RenderFallingSand	rendering	PARTIAL	smokes/b173-native-entity-render-cycle
+renderer:RenderFallingSand	renderer	net/minecraft/src/RenderFallingSand	rendering	COVERED	smokes/b173-native-entity-render-cycle;tools/harness/render/evidence/anim-falling-sand.evidence
 renderer:RenderFireball	renderer	net/minecraft/src/RenderFireball	rendering	COVERED	tools/harness/render/evidence/entity-hurt-effects.evidence;tools/harness/render/evidence/anim-ghast-attack.evidence
 renderer:RenderFish	renderer	net/minecraft/src/RenderFish	rendering	COVERED	tools/harness/render/evidence/view-fishing.evidence;tools/harness/render/evidence/anim-fishing-cast.evidence
 renderer:RenderGhast	renderer	net/minecraft/src/RenderGhast	rendering	COVERED	tools/harness/render/evidence/entities-hostile.evidence;smokes/b173-native-entity-render-cycle
-renderer:RenderGiantZombie	renderer	net/minecraft/src/RenderGiantZombie	rendering	PARTIAL	smokes/b173-native-entity-render-cycle
+renderer:RenderGiantZombie	renderer	net/minecraft/src/RenderGiantZombie	rendering	COVERED	smokes/b173-native-entity-render-cycle;tools/harness/render/evidence/anim-giant-walk.evidence
 renderer:RenderGlobal	renderer	net/minecraft/src/RenderGlobal	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/render/evidence/terrain-night.evidence;tools/harness/render/evidence/terrain-nether.evidence
 renderer:RenderHelper	renderer	net/minecraft/src/RenderHelper	rendering	COVERED	tools/harness/render/evidence/gui-inventory.evidence;tools/harness/render/evidence/hud-gameplay.evidence
 renderer:RenderItem	renderer	net/minecraft/src/RenderItem	rendering	COVERED	tools/harness/render/evidence/entities-objects.evidence;tools/harness/render/evidence/gui-inventory.evidence;smokes/b173-native-entity-render-cycle
@@ -96,7 +96,7 @@ renderer:RenderSnowball	renderer	net/minecraft/src/RenderSnowball	rendering	COVE
 renderer:RenderSorter	renderer	net/minecraft/src/RenderSorter	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence
 renderer:RenderSpider	renderer	net/minecraft/src/RenderSpider	rendering	COVERED	tools/harness/render/evidence/entities-hostile.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderSquid	renderer	net/minecraft/src/RenderSquid	rendering	COVERED	tools/harness/render/evidence/entities-passive.evidence;smokes/b173-native-entity-render-cycle
-renderer:RenderTNTPrimed	renderer	net/minecraft/src/RenderTNTPrimed	rendering	PARTIAL	smokes/b173-native-entity-render-cycle
+renderer:RenderTNTPrimed	renderer	net/minecraft/src/RenderTNTPrimed	rendering	COVERED	smokes/b173-native-entity-render-cycle;tools/harness/render/evidence/anim-tnt-fuse.evidence
 renderer:RenderWolf	renderer	net/minecraft/src/RenderWolf	rendering	COVERED	tools/harness/render/evidence/entities-passive.evidence;smokes/b173-native-entity-render-cycle
 renderer:TileEntityMobSpawnerRenderer	renderer	net/minecraft/src/TileEntityMobSpawnerRenderer	rendering	PARTIAL	tools/harness/render/evidence/blocks-showcase.evidence
 renderer:TileEntityRenderer	renderer	net/minecraft/src/TileEntityRenderer	rendering	COVERED	tools/harness/render/evidence/blocks-showcase.evidence;smokes/b173-native-tile-entity-render-cycle
@@ -253,7 +253,7 @@ overlay:pumpkin-blur	overlay	net/minecraft/src/GuiIngame#renderPumpkinBlur	rende
 overlay:record-banner	overlay	net/minecraft/src/GuiIngame#renderGameOverlay[record]	rendering	COVERED	tools/harness/render/evidence/hud-overlays.evidence;tools/harness/render/evidence/hud-record-fade.evidence
 overlay:sleep-fade	overlay	net/minecraft/src/GuiIngame#renderGameOverlay[sleep-fade]	rendering	COVERED	tools/harness/render/evidence/gui-sleep.evidence;tools/harness/render/evidence/hud-sleep-start.evidence;tools/harness/render/evidence/hud-sleep-end.evidence
 overlay:suffocation-in-wall	overlay	net/minecraft/src/ItemRenderer#renderInsideOfBlock	rendering	COVERED	tools/harness/render/evidence/hud-in-wall.evidence
-overlay:underwater-texture	overlay	net/minecraft/src/ItemRenderer#renderWarpedTextureOverlay	rendering	PARTIAL	tools/harness/render/evidence/terrain-underwater.evidence;tools/harness/render/evidence/hud-gameplay.evidence
+overlay:underwater-texture	overlay	net/minecraft/src/ItemRenderer#renderWarpedTextureOverlay	rendering	COVERED	tools/harness/render/evidence/terrain-underwater.evidence;tools/harness/render/evidence/hud-gameplay.evidence;tools/harness/render/evidence/anim-underwater-warp.evidence
 overlay:view-bobbing	overlay	net/minecraft/src/EntityRenderer#setupViewBobbing	rendering	COVERED	tools/harness/render/evidence/opt-view-bobbing.evidence;tools/harness/render/evidence/view-bob-item-a.evidence;tools/harness/render/evidence/view-bob-item-b.evidence
 overlay:vignette	overlay	net/minecraft/src/GuiIngame#renderVignette	rendering	COVERED	tools/harness/render/evidence/terrain-day-fancy.evidence;tools/harness/render/evidence/terrain-day-fast.evidence;tools/harness/render/evidence/hud-vignette-day.evidence;tools/harness/render/evidence/hud-vignette-night.evidence;tools/harness/render/evidence/hud-vignette-cave.evidence
 overlay:weather-precipitation	overlay	net/minecraft/src/EntityRenderer#renderRainSnow	rendering	COVERED	tools/harness/render/evidence/terrain-rain.evidence;tools/harness/render/evidence/anim-rain-snow-edge.evidence

@@ -1,0 +1,31 @@
+render-scene 2
+# Submerged camera turned by mouse movements (MouseHelper deltas through updateCameraAndRender):
+# ItemRenderer.renderWarpedTextureOverlay shifts the /misc/water.png overlay with the yaw and pitch.
+name anim-underwater-warp
+world flat
+seed 17320110707
+preload 3
+camera 0.5 63.0 0.5 0.0 10.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=16 step=2 partials=0.0,0.5
+fill -8 62 -8 8 66 12 9 0
+fill -8 61 -8 8 61 12 12 0
+fill -2 62 5 2 63 6 45 0
+event 0 probe set mc Minecraft.inGameHasFocus true
+event 2 probe mouse-delta 30 0
+event 4 probe mouse-delta 30 -20
+event 6 probe mouse-delta -40 0
+event 8 probe mouse-delta 0 30
+event 10 probe mouse-delta 50 10
+event 12 probe mouse-delta -20 -20
+event 14 probe mouse-delta 40 0
