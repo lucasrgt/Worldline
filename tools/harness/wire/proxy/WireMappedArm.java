@@ -24,6 +24,19 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
     });
   }
 
+  static void captureClock(WireMappedArm arm, List<WirePacket> packets, List<String> errors) throws IOException {
+    if (arm == null || !errors.isEmpty()) return;
+    var out = new StringBuilder("client\tsequence\ttick\tpacket\tvalue\n");
+    for (WirePacket packet : packets) {
+      if (!WireDecoder.S2C.equals(packet.direction()) || packet.unknown()) continue;
+      if (packet.packetId() != 4 && packet.packetId() != 9) continue;
+      out.append(packet.clientTag()).append('\t').append(packet.dirSeq()).append('\t')
+          .append(packet.tick()).append('\t').append(packet.packetId()).append('\t')
+          .append(packet.timeValue()).append('\n');
+    }
+    Files.writeString(arm.observation.resolve("clock.tsv"), out);
+  }
+
   private static WireMappedArm create(Path mapped, Path jar, List<String> options, Path arm) throws IOException {
     Path resources = Files.createDirectory(arm.resolve("game-resources"));
     try (JarFile game = new JarFile(jar.toFile())) {

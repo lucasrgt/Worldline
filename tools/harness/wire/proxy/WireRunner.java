@@ -220,6 +220,7 @@ public final class WireRunner {
     String stateText = Files.isRegularFile(stateOut)
         ? Files.readString(stateOut, StandardCharsets.UTF_8) : "client_error=" + clientErr + "\n";
     WireEvidence.deleteTree(runDir);
+    WireMappedArm.captureClock(arm, captured, proxyErrors);
     WireNormalizer.Result norm = WireNormalizer.normalize(captured, protocol, game);
     return new SessionRun(captured, norm, stateText, proxyErrors);
   }

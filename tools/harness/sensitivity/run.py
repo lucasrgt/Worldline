@@ -11,6 +11,7 @@ import tempfile
 
 import domain_catalog
 import save_rejection
+import wire_rejection
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
@@ -154,8 +155,12 @@ def classify(folder, result, exit_code):
         result["reason"] = f"expected one intervention, saw {len(activations)}"
         return result
     if exit_code:
-        if exit_code == 1 and result["domain"] == "saves" and witness and sites:
-            rejected = save_rejection.find(folder)
+        if exit_code == 1 and witness and sites:
+            rejected = None
+            if result["domain"] == "saves":
+                rejected = save_rejection.find(folder)
+            elif result["domain"] == "wire" and result["mutant"] == "wire-time":
+                rejected = wire_rejection.find(folder)
             if rejected:
                 first, evidence = rejected
                 result.update(status="detected", first=first, rejection=evidence)

@@ -53,6 +53,7 @@ final class WireMultiRunner {
     }
     String combinedState = "[C1]\n" + readState(stateC1) + "[C2]\n" + readState(stateC2);
     WireEvidence.deleteTree(runDir);
+    WireMappedArm.captureClock(arm, captured, proxyErrors);
     WireNormalizer.Result norm = WireMultiNormalizer.normalize(captured, protocol, game);
     return new WireRunner.SessionRun(captured, norm, combinedState, proxyErrors);
   }
