@@ -72,7 +72,7 @@ server arguments, signal and signature. The plans for M318, M323 and M347 reuse 
 descriptors. Each emits its frozen signal directly alongside the signature. M24, M25 and M48
 also report the observed saved rotation, displacement or inventory item in the candidate process
 log after their original connection, save and state assertions pass. Runners without a candidate plan and official-only Protocol 29 rows are
-listed as `UNSUPPORTED`.
+listed as `UNSUPPORTED`. A registered case can also run by ID through `--external-conformance`.
 
 The program prints its unique output directory under `.worldline/external-conformance/`. It
 updates `protocol.tsv` after each case, retains `gate.log`, and returns 0 only when every selected

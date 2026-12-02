@@ -22,7 +22,8 @@ class CandidateSignalsTest(unittest.TestCase):
     def test_specialized_signal_comes_from_the_child(self):
         _, rows = replay.catalog()
         for case, prefix in (("m324-furnace-rest-smelts", "WORLDLINE_M324_SMELT="),
-                             ("m318-gold-diamond-tool-crafts", "WORLDLINE_M318_CRAFT=")):
+                             ("m318-gold-diamond-tool-crafts", "WORLDLINE_M318_CRAFT="),
+                             ("m24-play-pose", "WORLDLINE_M24_OBSERVED=")):
             row = rows[case]
             with tempfile.TemporaryDirectory() as tmp:
                 base = Path(tmp)

@@ -62,7 +62,7 @@ public final class PlayPoseSmoke {
     System.out.println("WORLDLINE_M24_INITIAL=" + pose(initial));
     System.out.println("WORLDLINE_M24_PERSISTED=" + player.x() + "," + player.y() + "," + player.z()
         + "," + player.yaw() + "," + player.pitch());
-    if (System.getenv("WORLDLINE_PROTOCOL_CASE_DIR") != null) {
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null) {
       System.out.println("WORLDLINE_M24_OBSERVED=login=accepted,prelude=spawn+time,position=acknowledged,look="
           + player.yaw() + ":" + player.pitch() + ",logout=saved,rotation=persisted");
     }

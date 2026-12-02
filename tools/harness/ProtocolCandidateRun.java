@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 /** Isolate a consumer's protocol replay and preserve its stdout and executable launch provenance. */
 final class ProtocolCandidateRun {
   final boolean enabled;
+  private final boolean external = System.getenv("WORLDLINE_EXTERNAL_SERVER") != null;
   final Path out;
   private final Path root;
 
@@ -41,7 +42,7 @@ final class ProtocolCandidateRun {
 
   DataDrivenCyclePlan plan(String id) throws Exception {
     Path adapter = adapter(id);
-    if (!enabled || !Files.isRegularFile(adapter)) return DataDrivenCyclePlan.load(root, id);
+    if (!external || !Files.isRegularFile(adapter)) return DataDrivenCyclePlan.load(root, id);
     Properties original = new Properties(), extra = new Properties();
     DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), original);
     DataDrivenSupport.load(adapter, extra);
@@ -68,7 +69,7 @@ final class ProtocolCandidateRun {
   }
 
   void checkOutput(DataDrivenCyclePlan plan, String output) {
-    if (!enabled || !Files.isRegularFile(adapter(plan.id))) return;
+    if (!external || !Files.isRegularFile(adapter(plan.id))) return;
     for (String marker : plan.outputContains)
       if (!output.contains(marker)) throw new IllegalStateException("missing scenario output: " + marker);
   }

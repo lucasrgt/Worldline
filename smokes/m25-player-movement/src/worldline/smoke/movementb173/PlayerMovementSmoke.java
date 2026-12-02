@@ -66,7 +66,7 @@ public final class PlayerMovementSmoke {
     System.out.println("WORLDLINE_M25_TARGET=" + pose(target));
     System.out.println(
         "WORLDLINE_M25_PERSISTED=" + player.x() + "," + player.y() + "," + player.z());
-    if (System.getenv("WORLDLINE_PROTOCOL_CASE_DIR") != null) {
+    if (System.getenv("WORLDLINE_EXTERNAL_SERVER") != null) {
       System.out.println("WORLDLINE_M25_OBSERVED=login=accepted,position=acknowledged,move="
           + (player.x() - initial.x()) + ":" + (player.y() - initial.y()) + ":" + (player.z() - initial.z())
           + ",server=accepted,logout=saved,position=persisted");
