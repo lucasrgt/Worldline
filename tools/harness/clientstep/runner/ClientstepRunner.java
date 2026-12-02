@@ -80,7 +80,8 @@ public final class ClientstepRunner {
       String name = selector.substring("connect-candidate:".length());
       require(name.matches("[a-z0-9-]+"), "invalid connect case");
       String binary = System.getenv("WORLDLINE_CONNECT_CANDIDATE");
-      require(binary != null && Files.isExecutable(Path.of(binary)), "set WORLDLINE_CONNECT_CANDIDATE to a server executable");
+      require(binary != null && Files.isExecutable(Path.of(binary)),
+          "set WORLDLINE_CONNECT_CANDIDATE to a server executable");
       twins.candidate(connect.resolve(name + ".script"), Path.of(binary).toRealPath());
       return;
     }

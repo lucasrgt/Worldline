@@ -44,7 +44,9 @@ final class WireLoginMarker {
     if (!frozen.trace().equals(first.norm().traceText) || !frozen.trace().equals(repeat.norm().traceText))
       diagnostics.add("unmarked control trace differs from frozen");
     for (String direction : List.of(WireDecoder.C2S, WireDecoder.S2C)) {
-      List<WirePacket> base = stream(first, direction), control = stream(repeat, direction), changed = stream(marked, direction);
+      var base = stream(first, direction);
+      var control = stream(repeat, direction);
+      var changed = stream(marked, direction);
       report(out, "control", direction, base);
       report(out, "repeat", direction, control);
       report(out, "marked", direction, changed);
