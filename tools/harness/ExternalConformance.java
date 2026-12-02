@@ -199,10 +199,17 @@ public final class ExternalConformance {
     JvmThroughput.environment(builder.environment());
     capture.bind(builder, build);
     // the smoke JVM and the official server the adapter starts from it
-    GameSlots.Reservation slots = GameSlots.reserve(2, "protocol smoke");
+    String label = capture.enabled ? "protocol smoke " + build.getFileName() : "protocol smoke";
+    long queued = System.nanoTime(), started = 0, finished = 0;
+    GameSlots.Reservation slots = GameSlots.reserve(2, label);
+    long reserved = System.nanoTime();
+    boolean expired = false;
     try {
-      Process process = GameSlots.start(builder, "protocol smoke");
-      if (!process.waitFor(timeout, TimeUnit.SECONDS)) {
+      Process process = GameSlots.start(builder, label);
+      started = System.nanoTime();
+      expired = !process.waitFor(timeout, TimeUnit.SECONDS);
+      finished = System.nanoTime();
+      if (expired) {
         String stuck = stuckAt(process.pid());
         List<ProcessHandle> tree = process.descendants().toList();
         tree.forEach(ProcessHandle::destroyForcibly);
@@ -215,7 +222,8 @@ public final class ExternalConformance {
       return output;
     } finally {
       slots.close();
-      if (!capture.enabled) Files.deleteIfExists(log);
+      if (capture.enabled) capture.timing(build, reserved - queued, finished - started, timeout, expired);
+      else Files.deleteIfExists(log);
     }
   }
 

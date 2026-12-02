@@ -2,6 +2,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /** Isolate a consumer's protocol replay and preserve its stdout and executable launch provenance. */
 final class ProtocolCandidateRun {
@@ -39,6 +40,13 @@ final class ProtocolCandidateRun {
 
   Path log(Path build) throws IOException {
     return enabled ? build.resolve("child.log") : Files.createTempFile("worldline-external-", ".log");
+  }
+
+  void timing(Path build, long queueNanos, long runNanos, int timeout, boolean expired) throws IOException {
+    Files.write(build.resolve("timing.properties"), List.of(
+        "queueWaitMs=" + TimeUnit.NANOSECONDS.toMillis(queueNanos),
+        "childRunMs=" + TimeUnit.NANOSECONDS.toMillis(Math.max(0, runNanos)),
+        "timeoutSeconds=" + timeout, "timeoutExpired=" + expired));
   }
 
   void bind(ProcessBuilder builder, Path build) {

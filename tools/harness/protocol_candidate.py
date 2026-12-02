@@ -15,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / ".worldline/external-conformance"
 COLUMNS = ("game", "case", "status", "launches", "expectedSignature", "observedSignature",
-           "expectedSignal", "observedSignal", "runner", "detail")
+           "expectedSignal", "observedSignal", "runner", "detail", "queueWaitMs", "childRunMs", "timeoutSeconds")
 
 
 def sha(path):
@@ -89,13 +89,23 @@ def result(row, out, raw_status, detail):
     if len(sig) > 1 or len(signal) > 1:
         raise ValueError("ambiguous child signals in " + row["case"])
     sig, signal = next(iter(sig), ""), next(iter(signal), "")
+    timing = {}
+    recorded = case / "timing.properties"
+    if recorded.is_file():
+        timing = dict(line.split("=", 1) for line in recorded.read_text().splitlines())
+        expired = timing.pop("timeoutExpired")
+        if (expired == "true") != detail.startswith("timed out after"):
+            raise ValueError("child timeout measurement disagrees with the adapter verdict")
+        if any(not timing[key].isdigit() for key in ("queueWaitMs", "childRunMs", "timeoutSeconds")):
+            raise ValueError("invalid protocol smoke timing")
     if raw_status == "PASS" and (sig != row["expectedSignature"] or signal != row["expectedSignal"]):
         status, detail = "ERROR", "reported pass disagrees with frozen signal or signature"
     elif launches:
         status = "PASS" if raw_status == "PASS" else "TIMEOUT" if detail.startswith("timed out after") else "FAIL"
     else:
         status = "INTERNAL_CONTROL" if raw_status == "PASS" else "UNOBSERVED"
-    return dict(row, status=status, launches=launches, observedSignature=sig, observedSignal=signal, detail=detail)
+    return dict(row, status=status, launches=launches, observedSignature=sig, observedSignal=signal,
+                detail=detail, **timing)
 
 
 def save(directory, rows):

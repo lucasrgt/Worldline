@@ -25,7 +25,12 @@ class CandidateSignalsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay.result(row, base, "PASS", "")
             marker.write_text(json.dumps(dict(pid=123, executable=str(base / "candidate"), directory=str(case))))
-            self.assertEqual("PASS", replay.result(row, base, "PASS", "")["status"])
+            timing = case / "timing.properties"
+            timing.write_text("queueWaitMs=150000\nchildRunMs=20\ntimeoutSeconds=120\ntimeoutExpired=false\n")
+            receipt = replay.result(row, base, "PASS", "")
+            self.assertEqual(("PASS", "150000", "20"), (receipt["status"], receipt["queueWaitMs"], receipt["childRunMs"]))
+            with self.assertRaises(ValueError):
+                replay.result(row, base, "FAIL", "timed out after 120s")
             log.write_text(lines[1] + "\n")
             self.assertEqual("ERROR", replay.result(row, base, "PASS", "")["status"])
             marker.rename(marker.with_suffix(".failed"))

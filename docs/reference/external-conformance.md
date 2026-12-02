@@ -73,5 +73,7 @@ updates `protocol.tsv` after each case, retains `gate.log`, and returns 0 only w
 case has a witnessed match. For a ratchet, use repeatable `--case ID` arguments or
 `--selection FILE` (one frozen ID per line), and `--output PATH` to copy the final TSV.
 The score preserves the frozen and observed signals and signatures, launch count, runner, status,
-and failure detail. Case IDs are unique across the two frozen suites. The adapter's job and
+and failure detail. The timing columns give the slot reservation wait in milliseconds, actual
+child execution in milliseconds and its timeout in seconds. The timeout clock starts after the
+slots are granted and the child starts. Case IDs are unique across the two frozen suites. The adapter's job and
 timeout controls apply. Use `--keep-worlds` to retain its per-case worlds as well.
