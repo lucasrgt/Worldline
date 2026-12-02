@@ -3,7 +3,7 @@
 # Each target is a real game class. The loader verifies its location before installing the fault.
 DEFECTS = {
     "client-swing": ("clientstep", "feel-steps", "Observe the first swing counter before interpolation."),
-    "client-wheel": ("clientstep", "settings-keys", "Observe the wheel delta and selected hotbar slot together."),
+    "client-wheel": ("clientstep", "basics", "Observe the wheel delta and selected hotbar slot together."),
     "client-jump": ("clientstep", "basics", "Observe vertical velocity immediately after the jump."),
     "client-pitch": ("clientstep", "feel-steps", "Observe pitch at both sound dispatch and consumption."),
     "client-damage": ("clientstep", "combat", "Observe the incoming damage amount before armor or immunity."),

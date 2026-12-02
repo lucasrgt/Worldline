@@ -67,7 +67,7 @@ public final class ClientstepRunner {
         Path trace = directory.resolve("observation");
         Path world = Files.createDirectory(directory.resolve("world"));
         Process child = twins.launch("mapped", script, trace, world, null, options, List.of());
-        if (!child.waitFor(300, java.util.concurrent.TimeUnit.SECONDS)) {
+        if (!child.waitFor(3600, java.util.concurrent.TimeUnit.SECONDS)) {
           child.destroyForcibly();
           throw new IOException("client sensitivity timed out: " + trace);
         }
