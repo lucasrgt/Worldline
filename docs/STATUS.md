@@ -124,8 +124,6 @@ restructure sync point, where the affected entries are resealed together.
 - Generated `bad` clicks are sent as normal clicks: `GeneratedItems.clicks` writes
   `click P slot button shift 0 bad`, but `LockstepPlayerInputs` reads the flag only from the sixth
   token (`op[5]`), which is the `0`. Fixing either side changes the generated scripts' traces.
-- `WireNormalizer` and `WireMultiNormalizer` write the fixed line `seed 17320110707` instead of
-  the session's seed; writing the real seed changes every frozen `session.trace`.
 - PIN text inside the hashed PIN files: the b1.7.3 and 1.2.5 `worldgen` PINs cite
   `docs/TERRAIN_ORACLE.md`, which no longer exists (now `docs/reference/worldgen.md`), and the
   b1.7.3 `protocol` PIN still says `jdk=temurin-21.0.12+8` while the other PINs say

@@ -20,6 +20,8 @@ import java.util.concurrent.TimeUnit;
  */
 final class WireServerHandle implements AutoCloseable {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
+  /** The level seed of every wire session; the normalized traces record it in their seed line. */
+  static final long SEED = 17320110707L;
   private final Path runDir;
   private final int port;
   private final int stepPort;
@@ -86,7 +88,7 @@ final class WireServerHandle implements AutoCloseable {
     copyTree(fixtureWorld, runDir.resolve("world"));
     StringBuilder props = new StringBuilder();
     props.append("level-name=world\n")
-        .append("level-seed=17320110707\n")
+        .append("level-seed=").append(SEED).append('\n')
         .append("server-ip=127.0.0.1\n")
         .append("server-port=").append(port).append('\n')
         .append("online-mode=false\n")

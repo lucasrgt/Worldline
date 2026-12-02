@@ -65,7 +65,7 @@ public final class WireNormalizer {
     sb.append("wire-trace 2\n");
     sb.append("protocol ").append(protocol).append('\n');
     sb.append("version ").append(version).append('\n');
-    sb.append("seed 17320110707\n");
+    sb.append("seed ").append(WireServerHandle.SEED).append('\n');
     sb.append("packets ").append(total).append(" c2s=").append(c2sOut.size())
         .append(" s2c=").append(s2cOut.size()).append('\n');
     sb.append("entities ").append(entityMap.size()).append('\n');
