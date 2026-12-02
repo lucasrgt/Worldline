@@ -37,7 +37,6 @@ final class ServerLockstepVariant {
   final Properties properties;
   final List<Archive> archives = new ArrayList<>();
   final List<String> hazards = new ArrayList<>();
-  final List<String> noops = new ArrayList<>();
   final List<String> jvmArgs = new ArrayList<>();
   /** Configuration files by path under the run's config/, from mod.config.dir or mod.config.pins. */
   private final TreeMap<String, byte[]> configs = new TreeMap<>();
@@ -73,11 +72,8 @@ final class ServerLockstepVariant {
           "hazard.archive." + index + " has no reason");
       hazards.add("archive " + properties.getProperty("hazard.archive." + index));
     }
-    for (int index = 1; properties.containsKey("noop." + index); index++) {
-      require(!properties.getProperty("noop." + index + ".reason", "").isBlank(),
-          "noop." + index + " has no reason");
-      noops.add(properties.getProperty("noop." + index));
-    }
+    require(properties.stringPropertyNames().stream().noneMatch(key -> key.startsWith("noop.")),
+        pin + " names noop.N keys, which no run reads");
     for (int index = 1; properties.containsKey("loader.jvm." + index); index++) {
       String arg = properties.getProperty("loader.jvm." + index, "").trim();
       require(arg.startsWith("-D") && arg.length() > 2 && !arg.contains(" "),
@@ -134,7 +130,6 @@ final class ServerLockstepVariant {
     writeConfigs(world);
     addModSeed(lines);
     hazards.forEach(hazard -> lines.add("allow " + hazard));
-    noops.forEach(noop -> lines.add("noop " + noop));
     return lines;
   }
 

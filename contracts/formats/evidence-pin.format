@@ -99,8 +99,6 @@ key mod.config.pins path optional v3
 key mod.config.sha256 sha256 required v3
 key mod.descriptors.dir path optional v3
 key mod.scripts.dir path optional v3
-key noop.{n} text optional v3
-key noop.{n}.reason text optional v3
 key baseline.variant token optional v3
 key build.reproducible text optional v3
 key neutral.mask mask optional v3
