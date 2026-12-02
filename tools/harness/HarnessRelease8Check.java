@@ -58,7 +58,7 @@ final class HarnessRelease8Check {
       "tools/harness/census/EntityItemCensus.java",
       "tools/harness/census/launcher/CensusLauncher.java",
       "tools/harness/census/launcher/CensusRewriter.java",
-      "tools/harness/mc125/Mc125Smoke.java");
+      "tools/harness/mc125/Mc125Smoke.java", "tools/harness/sensitivity/WireBudgetProbe.java");
 
   private HarnessRelease8Check() {
   }
@@ -261,7 +261,8 @@ final class HarnessRelease8Check {
         u("mc125-probe", List.of("mc125-gl", "render-gl", "render-bridge"), List.of(mCli),
             "tools/harness/mc125/probe"),
         u("protocol125", sh, none, "tools/harness/protocol125"),
-        u("sensitivity", none, none, "tools/harness/sensitivity"));
+        u("sensitivity", none, none, "tools/harness/sensitivity/CatalogHooks.java",
+            "tools/harness/sensitivity/DomainHooks.java", "tools/harness/sensitivity/MutationHooks.java"));
   }
 
   private static Unit u(String name, List<String> deps, List<String> localCp, String... sources) {

@@ -29,6 +29,7 @@ final class WireServerHandle implements AutoCloseable {
   private Process process;
   private boolean reportExternalClock;
   private Thread reader;
+  private WireMappedArm mappedArm;
 
   private WireServerHandle(Path runDir, int port, int stepPort) {
     this.runDir = runDir;
@@ -45,16 +46,35 @@ final class WireServerHandle implements AutoCloseable {
   static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
       Path fixtureWorld, String game, boolean multi, boolean lockstep, int startupSeconds, TwinJava twin)
       throws Exception {
+    return startOfficial(runDir, classesDir, serverJar, fixtureWorld, game, multi, lockstep,
+        startupSeconds, twin, null);
+  }
+
+  /** A non-null arm runs the mapped server classes with the official JAR's resources instead. */
+  static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
+      Path fixtureWorld, String game, boolean multi, boolean lockstep, int startupSeconds, TwinJava twin,
+      WireMappedArm arm) throws Exception {
     int port = findFreePort();
     int stepPort = lockstep ? findFreePort() : 0;
     WireServerHandle handle = new WireServerHandle(runDir, port, stepPort);
+    handle.mappedArm = arm;
     handle.prepareDir(fixtureWorld, game, multi);
     boolean is125 = "1.2.5".equals(game);
     String serverClasses = is125 ? "server125" : "server";
     String mainClass = is125 ? "OfficialWire125ServerMain" : "OfficialWireServerMain";
     String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator
-        + classesDir.resolve("sync") + java.io.File.pathSeparator + serverJar;
-    List<String> cmd = launchCmd(twin, classesDir, cp, mainClass, is125, "1.2.5-server", List.of());
+        + classesDir.resolve("sync") + java.io.File.pathSeparator
+        + (arm == null ? serverJar : arm.mapped() + java.io.File.pathSeparator + arm.resources());
+    List<String> extra = new ArrayList<>();
+    if (arm != null) {
+      if (is125 || !lockstep || !twin.isModular())
+        throw new IllegalArgumentException("mapped wire needs Beta lockstep on the default JDK");
+      extra.add("-Dwire.mappedServer=true");
+      extra.addAll(arm.options());
+      // Mapped sensitivity starts from instrumented classes and prepares the world before capture.
+      startupSeconds = Math.max(startupSeconds, 300);
+    }
+    List<String> cmd = launchCmd(twin, classesDir, cp, mainClass, is125, "1.2.5-server", extra);
     if (lockstep) {
       cmd.add("--step-port");
       cmd.add(Integer.toString(stepPort));
@@ -160,6 +180,9 @@ final class WireServerHandle implements AutoCloseable {
       String line;
       while ((line = br.readLine()) != null) {
         logLines.add(line);
+        if (mappedArm != null && line.startsWith("SENSITIVITY_"))
+          Files.writeString(mappedArm.observation().resolve("agent.log"), line + "\n",
+              java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
       }
     } catch (IOException ignored) {
     }

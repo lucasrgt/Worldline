@@ -140,17 +140,34 @@ From the checkout root, run the mapped Beta 1.7.3 diagnostics with JDK 21 on PAT
 python3 tools/harness/sensitivity/run.py all
 python3 tools/harness/sensitivity/run.py scheduled-order --case block-physics --case mp-redstone-pistons
 python3 tools/harness/sensitivity/run.py late-sound --suite
+python3 tools/harness/sensitivity/run.py extended --suite
 ```
 
-The default runs four cases sequentially. Each control must reproduce its frozen observation
+Without `--suite`, each selected mutation runs one representative case. Each control must reproduce its frozen observation
 before a fresh JVM runs the candidate. Only its mapped classes receive a load-time change through
 LockstepAgent. The persistence case clears colored wool metadata during the seed world's save,
 then reloads it in an unmodified JVM. The other cases add one RNG draw, exchange two due ticks
 with equal timestamps, or deliver entity sounds on the next client tick.
 
+The extended catalog covers eight changes. Server cases shift the entity counter, exchange pending
+light updates during a tick, delay a scheduled update, or advance Math.random after a living spawn.
+Save cases omit one chunk write or round an NBT float to binary16. Wire cases exchange two queued
+packets or flip a metadata nibble before chunk compression. Both wire modes run official clients
+and use the frozen transcript and final client state as their control.
+
+Some save checks catch the intervention before producing a candidate digest. After verifying the
+control and a single activation, the runner can authenticate a rejected first-party case assertion
+or an invalid sector allocation reported by the region inspector. For the latter it reads the
+same slot from the control and candidate region headers. The Atlas names the source log and line.
+The JSON carries a `rejection` record in place of a final candidate digest. Other process failures
+remain inconclusive.
+
 Each run writes `atlas-sensitivity.json`, `sensitivity.tsv`, raw observations and logs in a new
 directory under `.worldline/sensitivity/`. Open that directory with
 `worldline atlas sensitivity <run-directory>`. Use the JSON for both sides of the first difference.
+Use `worldline atlas sensitivity <run-directory> --gaps` or read `sensitivity-gaps.tsv` for
+counts and candidate observations. A row with no activations calls for a scenario that reaches
+the mutation. A surviving activation can also mean the two operations commute.
 A digest identifies the first region or chunk observed to change. A trace includes its line and
 tick. Activation is a separate witness emitted by the diagnostic. It never counts as detection.
 
@@ -163,3 +180,13 @@ tick. Activation is a separate witness emitted by the diagnostic. It never count
 
 A sensitivity run writes local diagnostics and returns a nonzero exit for inconclusive results.
 Qualification and release receipts still come from the regular verify commands.
+
+Run `python3 tools/harness/sensitivity/run.py cross-domain` for one selected frozen case
+per defect in Beta client simulation, wire, saves and world generation. Add `--suite`
+to try every frozen root case in each of these domains. A single terrain case appends
+`-o` for overworld or `-n` for Nether to its published digest name. For example,
+`terrain-cave-seed --case gen-1-o` measures the overworld generation of gen-1.
+
+The run directory holds both raw observations. `sensitivity-survivors.tsv` lists each
+exercised-equal case, its activation witness, what stayed equal and the next observation
+to try. An unactivated site and a failed control have separate statuses.

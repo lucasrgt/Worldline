@@ -214,7 +214,7 @@ public final class ExternalConformance {
       expired = !process.waitFor(timeout, TimeUnit.SECONDS);
       finished = System.nanoTime();
       if (expired) {
-        String stuck = stuckAt(process.pid());
+        String stuck = ProtocolCandidateRun.stuckAt(process.pid());
         List<ProcessHandle> tree = process.descendants().toList();
         tree.forEach(ProcessHandle::destroyForcibly);
         process.destroyForcibly();
@@ -228,32 +228,6 @@ public final class ExternalConformance {
       slots.close();
       if (capture.enabled) capture.timing(build, reserved - queued, finished - started, timeout, expired);
       else Files.deleteIfExists(log);
-    }
-  }
-
-  private static String stuckAt(long pid) {
-    try {
-      Path jstack = Path.of(System.getProperty("java.home"), "bin", "jstack");
-      Process dump = new ProcessBuilder(jstack.toString(), Long.toString(pid))
-          .redirectErrorStream(true).start();
-      String text = new String(dump.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-      dump.waitFor(20, TimeUnit.SECONDS);
-      // The scenario may run on an attempt thread, not main: report the first thread blocked
-      // inside an adapter (worldline.b173*), innermost frames first.
-      for (String thread : text.split("\n\n")) {
-        List<String> frames = new ArrayList<>();
-        for (String line : thread.split("\n")) {
-          String trimmed = line.trim();
-          if (trimmed.startsWith("at worldline.") && frames.size() < 4)
-            frames.add(trimmed.substring(3).replaceAll("\\(.*", ""));
-        }
-        if (!frames.isEmpty() && frames.get(0).startsWith("worldline.b173")
-            && !frames.get(0).contains("ServerLog"))
-          return String.join(" < ", frames);
-      }
-      return "unknown";
-    } catch (Exception error) {
-      return "unknown";
     }
   }
 

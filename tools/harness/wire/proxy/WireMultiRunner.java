@@ -18,7 +18,8 @@ final class WireMultiRunner {
 
   static WireRunner.SessionRun execute(Path outDir, Path classesDir, Path clientJar,
       Path serverJar, String game, int protocol, String tag, String serverSpec,
-      Path fixtureWorld, boolean freeRunning, boolean steppedServer, TwinJava twin) throws Exception {
+      Path fixtureWorld, boolean freeRunning, boolean steppedServer, TwinJava twin,
+      WireMappedArm arm) throws Exception {
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
     Files.createDirectories(runDir);
@@ -30,7 +31,7 @@ final class WireMultiRunner {
     GameSlots.Reservation slots = GameSlots.reserve(2, "wire two-client session " + tag); // server, host
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld,
-            game, true, !freeRunning, twin)
+            game, true, !freeRunning, 60, twin, arm)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, true, steppedServer);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 2);
         WireStepRelay relay = server.stepPort() > 0 ? new WireStepRelay(server.stepPort()) : null) {
@@ -41,6 +42,7 @@ final class WireMultiRunner {
       captured = relay != null ? WireStepRelay.tag(recorder.packets(), relay)
           : recorder.packetsWithArrivalTicks();
       proxyErrors = new ArrayList<>(recorder.errors());
+      WireMappedArm.capture(arm, captured, proxyErrors);
       if (exit != 0) {
         String err = "multi-client host exited with status " + exit;
         proxyErrors.add(err);
