@@ -18,7 +18,7 @@ type case-name /[a-z0-9][a-z0-9-]*/
 # A single dimension, "both" (0 and -1) or "all" (0, -1 and 1).
 type dims /-?[0-9]+|both|all/
 # TerrainSeeds passes the token through to the game; these are the frozen ones.
-enum world-type DEFAULT FLAT
+enum world-type DEFAULT FLAT default_1_1
 
 line - untyped noscan
   name case-name

@@ -7,8 +7,6 @@ since: 2.0
 
 # Worldgen
 
-This page was `docs/TERRAIN_ORACLE.md`; PIN comments still cite that path.
-
 The worldgen oracle runs the official Minecraft Beta 1.7.3 dedicated-server chunk generators and
 populators headlessly with no network, no wall clock, no worker threads, and every no-arg
 `java.util.Random` seeded deterministically, across both the **Overworld** (`dimension 0`) and the
@@ -417,11 +415,11 @@ Provably dead branches (`Dead B`) are mechanically verified directly from offici
 against standalone terrain, server-simulation lockstep, and union JaCoCo coverage). Reachable
 denominators equal `Raw B total - Dead B`.
 
-- **Standalone Terrain (`61` traces / `55` runs):** `1,400 / 1,432` (**`97.8%`** reachable; raw
+- **Standalone Terrain (`61` traces / `55` runs):** `1,400 / 1,427` (**`98.1%`** reachable; raw
   `1,400 / 1,470` = `95.2%` vanilla-41, `1,400 / 1,614` = `86.7%` all-42; `1,995 / 2,046` = `97.5%`
   vanilla-41 lines).
 - **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, `61` terrain + `27` lockstep
-  traces, including frozen `bigtree-ceiling`):** `1,407 / 1,432` (**`98.3%`** reachable; raw
+  traces, including frozen `bigtree-ceiling`):** `1,407 / 1,427` (**`98.6%`** reachable; raw
   `1,407 / 1,470` = `95.7%` vanilla-41, `1,407 / 1,614` = `87.2%` all-42; `2,005 / 2,046` = `98.0%`
   vanilla-41 lines). Official-JAR 27-script `tools/harness/lockstep/evidence/coverage.tsv` matches
   mapped lockstep across all 42 worldgen classes (`1,388 / 1,614` branches in lockstep alone), and
@@ -437,10 +435,10 @@ denominators equal `Raw B total - Dead B`.
 | `WorldGenCactus` | 11 / 11 | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 0 | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 0 |
 | `WorldGenClay` | 37 / 37 | 14 / 14 (100.0%) | 14 / 14 (100.0%) | 0 | 14 / 14 (100.0%) | 14 / 14 (100.0%) | 0 |
 | `WorldGenDeadBush` | 15 / 15 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 0 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 1 |
-| `WorldGenDungeons` | 61 / 61 | 113 / 116 (97.4%) | 113 / 116 (97.4%) | 2 | 113 / 114 (99.1%) | 113 / 114 (99.1%) | 1 |
+| `WorldGenDungeons` | 61 / 61 | 113 / 116 (97.4%) | 113 / 116 (97.4%) | 3 | 113 / 113 (100.0%) | 113 / 113 (100.0%) | 0 |
 | `WorldGenFire` | 8 / 8 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 |
 | `WorldGenFlowers` | 10 / 10 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0 |
-| `WorldGenForest` | 38 / 38 | 52 / 56 (92.9%) | 52 / 56 (92.9%) | 1 | 52 / 55 (94.5%) | 52 / 55 (94.5%) | 3 |
+| `WorldGenForest` | 38 / 38 | 52 / 56 (92.9%) | 52 / 56 (92.9%) | 2 | 52 / 54 (96.3%) | 52 / 54 (96.3%) | 2 |
 | `WorldGenGlowStone1` | 31 / 31 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 |
 | `WorldGenGlowStone2` | 31 / 31 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 | 26 / 26 (100.0%) | 26 / 26 (100.0%) | 0 |
 | `WorldGenHellLava` | 35 / 35 | 30 / 30 (100.0%) | 30 / 30 (100.0%) | 0 | 30 / 30 (100.0%) | 30 / 30 (100.0%) | 0 |
@@ -449,10 +447,10 @@ denominators equal `Raw B total - Dead B`.
 | `WorldGenMinable` | 35 / 35 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 |
 | `WorldGenPumpkin` | 8 / 8 | 7 / 8 (87.5%) | 7 / 8 (87.5%) | 1 | 7 / 7 (100.0%) | 7 / 7 (100.0%) | 0 |
 | `WorldGenReed` | 11 / 11 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 | 16 / 16 (100.0%) | 16 / 16 (100.0%) | 0 |
-| `WorldGenTaiga1` | 43 / 43 | 56 / 60 (93.3%) | 56 / 60 (93.3%) | 1 | 56 / 59 (94.9%) | 56 / 59 (94.9%) | 3 |
-| `WorldGenTaiga2` | 50 / 50 | 54 / 58 (93.1%) | 54 / 58 (93.1%) | 1 | 54 / 57 (94.7%) | 54 / 57 (94.7%) | 3 |
+| `WorldGenTaiga1` | 43 / 43 | 56 / 60 (93.3%) | 56 / 60 (93.3%) | 2 | 56 / 58 (96.6%) | 56 / 58 (96.6%) | 2 |
+| `WorldGenTaiga2` | 50 / 50 | 54 / 58 (93.1%) | 54 / 58 (93.1%) | 2 | 54 / 56 (96.4%) | 54 / 56 (96.4%) | 2 |
 | `WorldGenTallGrass` | 16 / 16 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 0 | 11 / 12 (91.7%) | 11 / 12 (91.7%) | 1 |
-| `WorldGenTrees` | 38 / 38 | 52 / 56 (92.9%) | 52 / 56 (92.9%) | 1 | 52 / 55 (94.5%) | 52 / 55 (94.5%) | 3 |
+| `WorldGenTrees` | 38 / 38 | 52 / 56 (92.9%) | 52 / 56 (92.9%) | 2 | 52 / 54 (96.3%) | 52 / 54 (96.3%) | 2 |
 | `MapGenBase` | 12 / 13 | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 | 4 / 4 (100.0%) | 4 / 4 (100.0%) | 0 |
 | `MapGenCaves` | 114 / 114 | 107 / 110 (97.3%) | 107 / 110 (97.3%) | 3 | 107 / 107 (100.0%) | 107 / 107 (100.0%) | 0 |
 | `MapGenCavesHell` | 106 / 106 | 95 / 100 (95.0%) | 95 / 100 (95.0%) | 5 | 95 / 95 (100.0%) | 95 / 95 (100.0%) | 0 |
@@ -471,44 +469,36 @@ denominators equal `Raw B total - Dead B`.
 | `BiomeGenSky` | 6 / 6 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
 | `BiomeGenSwamp` | 1 / 1 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
 | `BiomeGenTaiga` | 4 / 4 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 |
-| **TOTAL (vanilla 41)** | **1,995 -> 2,005 / 2,046 (98.0%)** | **1,400 / 1,470 (95.2%)** | **1,407 / 1,470 (95.7%)** | **38** | **1,400 / 1,432 (97.8%)** | **1,407 / 1,432 (98.3%)** | **25** |
-| **TOTAL (all 42)** | **1,995 -> 2,005 / 2,375 (84.4%)** | **1,400 / 1,614 (86.7%)** | **1,407 / 1,614 (87.2%)** | **182** | **1,400 / 1,432 (97.8%)** | **1,407 / 1,432 (98.3%)** | **25** |
+| **TOTAL (vanilla 41)** | **1,995 -> 2,005 / 2,046 (98.0%)** | **1,400 / 1,470 (95.2%)** | **1,407 / 1,470 (95.7%)** | **43** | **1,400 / 1,427 (98.1%)** | **1,407 / 1,427 (98.6%)** | **20** |
+| **TOTAL (all 42)** | **1,995 -> 2,005 / 2,375 (84.4%)** | **1,400 / 1,614 (86.7%)** | **1,407 / 1,614 (87.2%)** | **187** | **1,400 / 1,427 (98.1%)** | **1,407 / 1,427 (98.6%)** | **20** |
 
 ### Exhaustive reachability audit of all 214 raw missed branches (standalone & union)
 
 Every single one of the `214` raw missed branches across all 42 Beta 1.7.3 worldgen classes in the
-standalone terrain suite (`1,400 / 1,614`) is classified below with zero hand-asserted exemptions:
+standalone terrain suite (`1,400 / 1,614`) is classified below:
 
-1. **`182` mechanically proved dead in `tools/harness/subsystems/unreachable.tsv` (bytecode-verified across all 4 official JARs):**
+1. **`187` mechanically proved dead in `tools/harness/subsystems/unreachable.tsv` (bytecode-verified across all 4 official JARs):**
    - `166` prior proofs (`ChunkProviderSky` 144, `ChunkProviderHell` 7, `MapGenCaves` 2,
      `MapGenCavesHell` 2, `WorldChunkManager` 2, `WorldGenBigTree` 2, `WorldGenDungeons` 2,
      `ChunkProviderGenerate` 1, `WorldGenTrees`/`WorldGenForest`/`WorldGenTaiga1`/`WorldGenTaiga2`
      1 each).
-   - `+12` newly proved pure-bytecode dead branches:
-     - `NoiseGeneratorPerlin#generateNoise` L50 (`ab#a@70`): `double-bound:nonneg-floor:arg2=0.0`
-       (sole caller `func_642_a` passes `z = 0.0D` and `zCoord = rand.nextDouble() * 256.0D >= 0.0`).
-     - `WorldGenBigTree` (6 branches): `func_424_a` L24 (`fn#a@23`, `frac-mul<0.618`) and L29
-       (`fn#a@64`, `pow2-add>=1`); `func_431_a` L138 (`fn#a(I)F@56`, `call-arg-range` in
-       `(0, field_756_e)`); `func_429_b` L150 (`fn#b(I)F@1,@9`, 2 branches, `call-arg-range` in
-       `[0, field_747_n)`); `generate` L334 (`fn#a@47`, `fresh-single-use-zero` — every b1.7.3
-       server allocation is a fresh non-escaping `new WorldGenBigTree()` invoked at most once).
-     - `WorldGenPumpkin#generate` L11 (`op#a@108`): `implied-can-place` (preceding `isAirBlock` +
-       `grass` below implies `BlockPumpkin.canPlaceBlockAt == true`).
-     - `MapGenCaves` L104 (`lt#a@819`, `byte-array-value-set:absent=8` — `waterMoving` never
-       written to the fresh `byte[32768]` chunk buffer) and `MapGenCavesHell` L104/L128
-       (`jo#a@819,@1072,@1083`, `absent=10,3,2` — `lavaMoving`/`dirt`/`grass` never written by
-       `ChunkProviderHell`).
-   - `+4` newly proved constant-size buffer checks (`const-size-buffer` whole-JAR call-graph proof):
-     - `WorldChunkManager#getTemperatures` L37 (`ph#a@11`) and `loadBlockGeneratorData` L69
-       (`ph#a@11`), plus the matching `WorldChunkManagerHell` overrides (`et#a@11` at L30 and L39).
+   - `+16` prior pure-bytecode and call-graph proofs: `NoiseGeneratorPerlin#generateNoise` L50
+     (`ab#a@70`), `WorldGenBigTree` (6 branches: L24, L29, L138, L150 x 2, L334),
+     `WorldGenPumpkin#generate` L11 (`op#a@108`), `MapGenCaves` L104 (`lt#a@819`),
+     `MapGenCavesHell` L104/L128 (`jo#a@819,@1072,@1083`), and `WorldChunkManager` /
+     `WorldChunkManagerHell` `const-size-buffer` (4 branches).
+   - `+5` newly proved height/floor bounds (`UnreachableWorldLoopProofs` / `UnreachableWorldBounds`):
+     `WorldGenDungeons` L40 (`var11 < 0`, `sl#a@376`, implied by the preceding floor check at
+     L19–L21) and the 4 tree height ceiling re-checks (`var4 < 128 - var6 - 1` at `WorldGenTrees`
+     L42, `WorldGenForest` L42, `WorldGenTaiga1` L44, and `WorldGenTaiga2` L43).
      - **`NoiseGeneratorOctaves2` L26 (`mq#a@27`) is honestly excluded from `unreachable.tsv`:**
        `WorldChunkManager` shares its `temperature`, `humidity`, and `field_4257_c` arrays between
        `1 x 1` lookups (`getBiomeGenAt`) and `16 x 16` chunk generation (`provideChunk`), so a
        reloaded save that queries `getBiomeGenAt` before generating a new chunk genuinely passes an
        undersized non-null array (`length == 1 < 256`).
    - This brings standalone `MapGenCaves`, `MapGenCavesHell`, `NoiseGeneratorPerlin`,
-     `WorldChunkManager`, `WorldGenPumpkin`, and `ChunkProviderHell` to **100.0% reachable** and
-     standalone worldgen to **`1,400 / 1,432` (`97.8%`)**.
+     `WorldChunkManager`, `WorldGenPumpkin`, `WorldGenDungeons`, and `ChunkProviderHell` to
+     **100.0% reachable** and standalone worldgen to **`1,400 / 1,427` (`98.1%`)**.
 
 2. **`14` tick-only / gameplay-only / Nether-unused branches (of the original 16, after 2 `WorldChunkManagerHell` buffer checks proved dead) — `6` closed in the union, `8` remaining:**
    - **Closed in `Terrain ∪ Server-Simulation Lockstep` (`+6` branches, `+8` lines -> `1,406 / 1,432` = `98.2%`):**
@@ -541,8 +531,8 @@ standalone terrain suite (`1,400 / 1,614`) is classified below with zero hand-as
        `08c033059b6834a4ac660f937e2e250a3d12119a06d4b5f4049be784cf587682`.
      - **Official-JAR JaCoCo 0.8.12 proof:** `fn#e()Z` (`WorldGenBigTree#func_422_e`) = **`99 / 99`
        instructions, `8 / 8` branches (100.0%)**, closing `WorldGenBigTree` to **`84 / 84` (100.0%
-       reachable, `205 / 217` lines)** and lifting the frozen union to **`1,407 / 1,432`
-       (`98.3%`)** (`2,005 / 2,046` = `98.0%` vanilla-41 lines).
+       reachable, `205 / 217` lines)** and lifting the frozen union to **`1,407 / 1,427`
+       (`98.6%`)** (`2,005 / 2,046` = `98.0%` vanilla-41 lines).
 
 4. **`6` branches behind the `±32M` vanilla lighting deadlock — Native Fidelity Fact (NOT in `unreachable.tsv`):**
    - `WorldGenTrees` L9 (`var4 < 1`), `WorldGenForest` L9 (`var4 < 1`), `WorldGenTaiga1` L12
@@ -560,24 +550,20 @@ standalone terrain suite (`1,400 / 1,614`) is classified below with zero hand-as
    - Recorded as a native Beta 1.7.3 fidelity fact rather than dead code (left out of
      `unreachable.tsv`).
 
-5. **`10` multi-loop / world-state invariants — Honest Gaps (NOT in `unreachable.tsv`):**
-   - **8 tree-generator two-loop invariants:** `var4 < 128 - var6 - 1` after Loop 1 already
-     rejected `var4 + 1 + var6 >= 128` (`WorldGenTrees` L42, `WorldGenForest` L42, `WorldGenTaiga1`
-     L44, `WorldGenTaiga2` L43) and `trunk != 0 && trunk != leaves` on trunk cells already verified
-     by Loop 1 (`WorldGenTrees` L64, `WorldGenForest` L64, `WorldGenTaiga1` L69, `WorldGenTaiga2`
-     L81).
+5. **`5` multi-loop / world-state invariants — Honest Gaps (NOT in `unreachable.tsv`):**
+   - **4 tree-generator trunk-cell invariants:** `trunk != 0 && trunk != leaves` on trunk cells
+     already verified by Loop 1 (`WorldGenTrees` L64, `WorldGenForest` L64, `WorldGenTaiga1` L69,
+     `WorldGenTaiga2` L81).
    - **`ChunkProviderGenerate` L596 (`1`):** `var22 > 0` in snow placement (`getTopSolidOrLiquidBlock`
      returns `>= 1` above `y = 0` bedrock inside `[-32M..32M)`).
-   - **`WorldGenDungeons` L40 (`1`):** `var11 < 0` in wall check (precondition L19–L21 requires a
-     solid floor at `var4 - 1`, rejecting `var4 <= 0` before L40).
    - **Search budget tried (`0` hits):** `80,218,335` RNG-screened chunks + `131,792` `provideChunk`
      evaluations (including Far Lands bands) + `66,095` full-populated chunks across `>2,000` seeds
      (`1,611s` total single-JVM search).
 
 6. **`1` shared-buffer resize branch (`NoiseGeneratorOctaves2` L26):** honestly left reachable (see
-   item 1 above). Together with items 2, 4, and 5 (`8 + 6 + 10 + 1 = 25`), all `25` remaining
-   reachable branches in the frozen union (`1,407 / 1,432`) and all `32` in standalone terrain
-   (`1,400 / 1,432`) are completely accounted for.
+   item 1 above). Together with items 2, 4, and 5 (`8 + 6 + 5 + 1 = 20`), all `20` remaining
+   reachable branches in the frozen union (`1,407 / 1,427`) and all `27` in standalone terrain
+   (`1,400 / 1,427`) are completely accounted for.
 
 ## Fidelity to a real server
 
@@ -608,7 +594,7 @@ Beta 1.7.3 trace and digest unchanged (default `--game b1.7.3`).
 ### Commands (`--game 1.2.5`)
 
 ```text
-java -Xmx1g tools/harness/terrain/TerrainOracle.java verify --game 1.2.5            # all 43 traces x 4 procs
+java -Xmx1g tools/harness/terrain/TerrainOracle.java verify --game 1.2.5            # all 67 traces x 4 procs
 java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze --game 1.2.5            # refreeze all 1.2.5 suites
 java -Xmx1g tools/harness/terrain/TerrainOracle.java freeze targeted --game 1.2.5   # refreeze one suite
 java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage --game 1.2.5          # JaCoCo 0.8.12 (153 classes)
@@ -621,7 +607,7 @@ java -Xmx1g tools/harness/terrain/TerrainOracle.java real-start SEED --game 1.2.
 ```text
 terrain-trace 2
 game 1.2.5
-world_type <DEFAULT|FLAT>
+world_type <DEFAULT|FLAT|default_1_1>
 seed <signed-64-bit-decimal>
 dimension <0|-1|1>
 region <minCx> <maxCx> <minCz> <maxCz> load <loadMinCx> <loadMaxCx> <loadMinCz> <loadMaxCz>
@@ -640,7 +626,7 @@ The real-start header puts `mode real-start` after `game` and replaces `region` 
 terrain-trace 2
 game 1.2.5
 mode real-start
-world_type <DEFAULT|FLAT>
+world_type <DEFAULT|FLAT|default_1_1>
 seed <signed-64-bit-decimal>
 dimension <0|-1|1>
 spawn <sx> <sy> <sz>
@@ -681,14 +667,14 @@ end <chunk_count>
   End set `(0, averageGroundLevel, 0)` without loading chunks.
 - **RetroMCP 1.2.5 FP NaN-flip audit:** `Mc125Smoke audit` records 91 FP NaN-bias comparison
   inversions across 40 server classes (including `WorldGenBigTree#leafNodeNeedsBase`,
-  `StructureComponent#randomlyFillWithBlocks`, and `MapGenRavine#generateRavine`). Across all 43
-  1.2.5 traces (172 JVM checks: 2 mapped + 2 official per trace), **0 divergences** occur because
+  `StructureComponent#randomlyFillWithBlocks`, and `MapGenRavine#generateRavine`). Across all 67
+  1.2.5 traces (268 JVM checks: 2 mapped + 2 official per trace), **0 divergences** occur because
   no worldgen operand produces `NaN`.
 
-### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/worldgen/`, 43 traces, 23/23 biomes)
+### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/worldgen/`, 67 traces, 23/23 biomes)
 
 Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
-(`evidence.sha256=33ff01532966283c7ae21362c43de1d9192b07ea4b3d26727cad53c261f98e72`, bound in
+(`evidence.sha256=814f413e5194ff57f0742786c8badcc711d9ad2f8aefabe84fdfa6fc632afb53`, bound in
 `evidence/manifest.properties`).
 
 #### Origin-halo suite (`seeds.txt` / `digests.sha256` — 10 seeds x 3 dims = 30 traces)
@@ -714,7 +700,7 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
 | `real-start-gen-1` | `8787651006512074765` | `0` | `884592fe9df5ea980d1d065afb3f0c95a6f5f9e1919471d1c392e7bcb2a60b61` |
 | `real-start-gen-5` | `-4747530612147631737` | `0` | `b517154108a3e8705f68616873840ef5e0f52b316f1fe06ba38d0028325be4a8` |
 
-#### Targeted `WorldType` & structure suite (`targeted-cases.txt` / `targeted-digests.sha256` — 10 traces)
+#### Targeted `WorldType` & structure suite (`targeted-cases.txt` / `targeted-digests.sha256` — 34 traces)
 
 | Name | Seed | `WorldType` | Dim | Target / Load region | Frozen `terrain-trace 2` SHA-256 |
 | --- | ---: | --- | ---: | --- | --- |
@@ -728,24 +714,66 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
 | `nether-fortress-1` | `17320110707` | `DEFAULT` | `-1` | `[0..8] x [6..14]` / `[-2..10] x [4..16]` | `8d3d70d7141cc91758cac4f19e356a25841b2738ea6bf4381df3e5ac92551501` |
 | `flat-blacksmith` | `17320110707` | `FLAT` | `0` | `[-114..-106] x [-64..-56]` / `[-116..-104] x [-66..-54]` | `e431bd98bf4a11f72a415f020b8808705ae71358bfed653e6d492839a1d36168` |
 | `desert-well` | `17320110707` | `DEFAULT` | `0` | `[-99..-91] x [-87..-79]` / `[-101..-89] x [-89..-77]` | `2f24a9725207fd739e2eed93c53324315ceb1594bc401cf37e1c700efe7e2af8` |
+| `sh3-chest-corridor-1` | `-2638536691077511617` | `DEFAULT` | `0` | `[-36..-30] x [-23..-17]` / `[-38..-28] x [-25..-15]` | `6654bed1cefd26d19d87b9618d310ce3435c671ed6aeee5efca1efbb8e0537c2` |
+| `sh-1-taiga` | `-3924399599557599251` | `DEFAULT` | `0` | `[10..18] x [65..73]` / `[8..20] x [63..75]` | `54cde0ffabdd42bcb518aeef3134580c342e452a6c1293256a79051c62075838` |
+| `vg4-pathgen-0` | `-7046029237344430490` | `DEFAULT` | `0` | `[-13..-7] x [33..39]` / `[-15..-5] x [31..41]` | `54520685e7a191e0c5be9eb1497f01cbe8fc55008bab47b6c6aa50c1f01b5fb7` |
+| `sh-2-jungle` | `-4747530612147631737` | `DEFAULT` | `0` | `[21..29] x [70..78]` / `[19..31] x [68..80]` | `74117820543299b1c270f72139f3590477d2e5e325d169bfafa565a688581542` |
+| `vg4-church-3` | `4858118202512715293` | `DEFAULT` | `0` | `[-17..-11] x [-26..-20]` / `[-19..-9] x [-28..-18]` | `06d35148a801d3971468b0bc9e151969ca9854208bb5d18949f24ff5ecbd6929` |
+| `vg4-church-2` | `4996024029878417962` | `DEFAULT` | `0` | `[29..35] x [9..15]` / `[27..37] x [7..17]` | `f47dbaa8869917974d2acccc9010764b50d4c346e1c0fcc1c64cf479681d78a9` |
+| `default-1-1-origin` | `17320110707` | `default_1_1` | `0` | `[-4..4] x [-4..4]` / `[-6..6] x [-6..6]` | `c94e4b60202d8e969eaa1012d8b20ac94d5396d7620211dbf1d7bbf98676337a` |
+| `end-hi-1` | `911904334172579114` | `DEFAULT` | `1` | `[12..16] x [0..4]` / `[10..18] x [-2..6]` | `ada2d18d46d652435a8b5adceadb8ced1184fc7fe15c309c76836903cb3ef925` |
+| `sh4-17-stairs-0` | `-1049647633899374232` | `DEFAULT` | `0` | `[34..40] x [45..51]` / `[32..42] x [43..53]` | `45234d256f54b5287dff8fc4f17face7d134d5c658f893782f0874004f135a6f` |
+| `sh4-37-stairs-1` | `-727533470758475833` | `DEFAULT` | `0` | `[29..35] x [-58..-52]` / `[27..37] x [-60..-50]` | `af52538e1214804b3ae80aa53a804911d95c73d932a823ec3be9cfd76647adbd` |
+| `far-genlayer-ne` | `-3924399599557599251` | `DEFAULT` | `0` | `[496..504] x [-504..-496]` / `[494..506] x [-506..-494]` | `4fed2b3b6a7015c040f1cffb56d7fcfbec50073b990d6e720142dd47552c030e` |
+| `jungle-hills-1` | `17320110707` | `DEFAULT` | `0` | `[-60..-52] x [-52..-44]` / `[-62..-50] x [-54..-42]` | `58bd43bd1ffcdf08a9f620029113585331a045fefbc57c6ac2a634883676656d` |
+| `vg-edge-3` | `17320110707` | `DEFAULT` | `0` | `[-2..6] x [-66..-58]` / `[-4..8] x [-68..-56]` | `4aacf3ecd0c3f5f6da40e67aa0937034461e28a00256ef77aeffbad854136698` |
+| `ravine-high-2-1` | `-4747530612147631737` | `DEFAULT` | `0` | `[44..52] x [-17..-9]` / `[42..54] x [-19..-7]` | `e914c65830ec5d19838c6de97a3dc7f35f96f2ab1cac080c49824e1a9c09d778` |
+| `gl-far-nw` | `17320110707` | `DEFAULT` | `0` | `[-2004..-1996] x [-2004..-1996]` / `[-2006..-1994] x [-2006..-1994]` | `635a62166e82e7703e339b86d09184522f8b0dddff3077419fb919d1db991048` |
+| `gl-far-se` | `17320110707` | `DEFAULT` | `0` | `[1996..2004] x [1996..2004]` / `[1994..2006] x [1994..2006]` | `c3ae990ae33aa1e2db50ebb7e6de1daf459618524b28664d31f703ab7332b313` |
+| `gl-far-zn` | `17320110707` | `DEFAULT` | `0` | `[-4..4] x [-2004..-1996]` / `[-6..6] x [-2006..-1994]` | `426bba23d371a9ea9bff1372207c44add60645c32aabd6ab56807bf43abd354c` |
+| `end-lo-1` | `-6170804135334894657` | `DEFAULT` | `1` | `[4..8] x [8..12]` / `[2..10] x [6..14]` | `799010cbbe096b255e12f59ef49cc0b701f29815631c853fbce71d290549964d` |
+| `gl-far-zp` | `17320110707` | `DEFAULT` | `0` | `[-4..4] x [1996..2004]` / `[-6..6] x [1994..2006]` | `f98123c3c7d934cf3b501e49dd860bf1d21d707712450665addc305674f6a576` |
+| `sh3-8-stairs-0` | `911904334172579114` | `DEFAULT` | `0` | `[-66..-60] x [-27..-21]` / `[-68..-58] x [-29..-19]` | `9c36ce8c7a29ec7d7213efd5f6a7a4b92272ca5142c6bac346dbd547e8ba2b9e` |
+| `swamp-hill-2` | `-1049647633899374232` | `DEFAULT` | `0` | `[-58..-50] x [46..52]` / `[-60..-48] x [44..54]` | `f7dd479d6ab21159de23c67f555ee11c36b0a427a0de7f6dd6b3b72b19b30bee` |
+| `sh4-stairs-straight-0` | `-1669516076611456188` | `DEFAULT` | `0` | `[26..32] x [-23..-17]` / `[24..34] x [-25..-15]` | `b9e8aa2771ef68c61e3ebf8b17c278db863078dc675c278c1258ae47a37ad06f` |
+| `desert-tree-3` | `-8349611267538200419` | `DEFAULT` | `0` | `[-30..-23] x [9..15]` / `[-32..-21] x [7..17]` | `99c3c2ebf80535bc0564c892e8961f7b89da562943a6cf4dd3bfa08f3ca9e257` |
+| `sh5-lad-37-1` | `4927516822436584786` | `DEFAULT` | `0` | `[-42..-36] x [-30..-24]` / `[-44..-34] x [-32..-22]` | `6d88f2458c0e58a7b5156331859e106a15c2a02777ea6aafdcc2d80e9c54da4c` |
 
 ### JaCoCo 0.8.12 worldgen coverage (Minecraft 1.2.5 mapped twin, 153 classes)
 
 Measured by `java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage --game 1.2.5` across
-all 43 mapped-twin runs (152 of 153 classes executed):
+all 67 mapped-twin runs (152 of 153 classes executed; `78` provably dead branches in
+`tools/harness/subsystems/unreachable.tsv`, `0` conflicts):
 
-| Subsystem | Classes | Lines | Branches | Instructions |
-| --- | ---: | ---: | ---: | ---: |
-| Chunk providers & `WorldType` | 5 | 675 / 733 (92.1%) | 290 / 336 (86.3%) | 4,411 / 4,633 (95.2%) |
-| `GenLayer` biome pipeline & `IntCache` | 17 | 533 / 541 (98.5%) | 367 / 380 (96.6%) | 3,638 / 3,681 (98.8%) |
-| Biome definitions & decorators | 21 | 503 / 540 (93.1%) | 132 / 178 (74.2%) | 3,242 / 3,484 (93.1%) |
-| Noise, caves & ravines | 12 | 576 / 647 (89.0%) | 407 / 454 (89.6%) | 3,984 / 4,274 (93.2%) |
-| Structures (Mineshaft / Stronghold / Village / Nether Fortress) | 68 | 2,813 / 2,915 (96.5%) | 1,333 / 1,521 (87.6%) | 25,069 / 25,537 (98.2%) |
-| `WorldGenerator` features | 30 | 1,147 / 1,187 (96.6%) | 1,224 / 1,304 (93.9%) | 8,498 / 8,664 (98.1%) |
-| **TOTAL (all 153 classes)** | **153** | **6,247 / 6,563 (95.2%)** | **3,753 / 4,173 (89.9%)** | **48,842 / 50,273 (97.2%)** |
+| Subsystem | Classes | Lines | Raw Branches | Dead B | Reach Branches | Instructions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Chunk providers & `WorldType` | 5 | 678 / 733 (92.5%) | 294 / 336 (87.5%) | 19 | 294 / 317 (92.7%) | 4,417 / 4,633 (95.3%) |
+| `GenLayer` biome pipeline & `IntCache` | 17 | 534 / 541 (98.7%) | 372 / 380 (97.9%) | 6 | 372 / 374 (99.5%) | 3,666 / 3,681 (99.6%) |
+| Biome definitions & decorators | 21 | 503 / 540 (93.1%) | 132 / 178 (74.2%) | 1 | 132 / 177 (74.6%) | 3,242 / 3,484 (93.1%) |
+| Noise, caves & ravines (`MapGen*`) | 12 | 576 / 647 (89.0%) | 408 / 454 (89.9%) | 15 | 408 / 439 (92.9%) | 3,995 / 4,274 (93.5%) |
+| Structures (Mineshaft / Stronghold / Village / Nether Fortress) | 68 | 2,833 / 2,915 (97.2%) | 1,365 / 1,521 (89.7%) | 12 | 1,365 / 1,509 (90.5%) | 25,145 / 25,537 (98.5%) |
+| `WorldGenerator` features | 30 | 1,150 / 1,187 (96.9%) | 1,231 / 1,304 (94.4%) | 25 | 1,231 / 1,279 (96.2%) | 8,519 / 8,664 (98.3%) |
+| **TOTAL (all 153 classes)** | **153** | **6,274 / 6,563 (95.6%)** | **3,802 / 4,173 (91.1%)** | **78** | **3,802 / 4,095 (92.8%)** | **48,984 / 50,273 (97.4%)** |
 
-- **Dead-class audit:** The sole class at `0%` is `ComponentStrongholdRightTurn`. In vanilla
-  Minecraft 1.2.5, `ComponentStrongholdRightTurn extends ComponentStrongholdLeftTurn` without
-  overriding static `findValidPlacement(...)`, so `StructureStrongholdPieces` always constructs
-  `ComponentStrongholdLeftTurn` instead; `ComponentStrongholdRightTurn` is mathematically
-  unreachable in vanilla 1.2.5.
+- **Dead-class audit:** The sole class at `0%` is `ComponentStrongholdRightTurn` (`dead-class:rta-unreachable`
+  in `unreachable.tsv`). In vanilla 1.2.5, `ComponentStrongholdRightTurn extends ComponentStrongholdLeftTurn`
+  without overriding static `findValidPlacement(...)`, so `StructureStrongholdPieces` always
+  constructs `ComponentStrongholdLeftTurn` instead.
+- **Remaining `293` uncovered reachable branches (`4,095 - 3,802`):**
+  - Tick-only / locator / harness-fixed paths: `MapGenStructure` (`24`, Eye of Ender / nearest
+    structure lookup), `WorldChunkManagerHell` (`15`), `BiomeCache` (`10`), `WorldChunkManager`
+    (`10`, non-null reuse arrays & ambient height temperature/rainfall), `BiomeGenBase` (`9`),
+    `ChunkProviderFlat` (`4`, `useStructures=false` & mob spawns), `WorldType` (`3`),
+    `ComponentStrongholdStairs2#getCenter` (`2`), plus save/spawn hooks in chunk providers; `>= 22`
+    of these branches (`BiomeCache` +7, `MapGenStructure` +7, `BiomeGenBase` +6,
+    `StructureBoundingBox` +1, `WorldType` +1) are already exercised by
+    `evidence/1.2.5/vanilla/server-simulation/coverage.tsv`.
+  - Structure orientation/depth guards: `StructureComponent` (`40`, unused `getMetadataWithOffset`
+    rotations & biome/clip edges), `ComponentVillage*` `canVillageGoDeeper` / `averageGroundLevel < 0`
+    (`~25`), `ComponentNetherBridge*` `isAboveGround` (`~19`), `ComponentStronghold*`
+    `canStrongholdGoDeeper` / `isLiquidInStructureBoundingBox` (`~20`), and weight loops (`8`).
+  - Feature / terrain invariants: multi-loop tree & giant-mushroom placement checks (`~35`),
+    bedrock-floored `y <= 0` short-circuits (`WorldGenTallGrass`, `WorldGenDeadBush`, `WorldGenShrub`),
+    and post-placement guards (`WorldGenPumpkin` `canPlaceBlockAt`, `WorldGenSpikes`,
+    `WorldGenDungeons` / tile-entity null checks, `GenLayerAddIsland` `nextInt(1)`,
+    `GenLayerShore` river overwrite).
