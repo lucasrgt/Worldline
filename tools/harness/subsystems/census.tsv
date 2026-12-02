@@ -1,5 +1,5 @@
 subsystem	kind	class_or_member	domain	status	evidence
-gui:GuiAchievements	gui-screen	net/minecraft/src/GuiAchievements	rendering	PARTIAL	tools/harness/render/evidence/gui-achievements.evidence;tools/harness/render/evidence/flow-pause-achievements.evidence;tools/harness/render/evidence/flow-achievements-done.evidence
+gui:GuiAchievements	gui-screen	net/minecraft/src/GuiAchievements	rendering	COVERED	tools/harness/render/evidence/gui-achievements.evidence;tools/harness/render/evidence/flow-pause-achievements.evidence;tools/harness/render/evidence/flow-achievements-done.evidence;tools/harness/render/evidence/anim-achievements-drag.evidence
 gui:GuiChat	gui-screen	net/minecraft/src/GuiChat	protocol	COVERED	tools/harness/render/evidence/gui-chat.evidence;tools/harness/render/evidence/flow-chat-type.evidence;tools/harness/render/evidence/flow-chat-send.evidence;tools/harness/clientstep/evidence/connect/mp-chat.script
 gui:GuiChest	gui-screen	net/minecraft/src/GuiChest	rendering	COVERED	tools/harness/render/evidence/gui-chest.evidence;tools/harness/render/evidence/gui-tooltip-chest.evidence;tools/harness/render/evidence/flow-chest-move.evidence
 gui:GuiConflictWarning	gui-screen	net/minecraft/src/GuiConflictWarning	rendering	COVERED	tools/harness/render/evidence/gui-conflict-warning.evidence;tools/harness/render/evidence/flow-conflict-warning.evidence

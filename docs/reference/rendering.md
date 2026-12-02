@@ -570,6 +570,25 @@ class ID matches without mismatch):
 | `settings` | 4 | `96/230` (`41.7%`) | `206/230` (`89.6%`) | `19/126` (`15.1%`) | `108/126` (`85.7%`) |
 | **TOTAL** | **143** | **`6577/11714` (`56.1%`)** | **`8612/11714` (`73.5%`)** | **`1808/4150` (`43.6%`)** | **`2438/4150` (`58.7%`)** |
 
+### Census tail sequences (172 vs 187 scenes)
+
+The same command over the 172 scenes before the census tail sequences and over all 187:
+
+| Category | Lines 172 | Lines 187 | Branches 172 | Branches 187 |
+| --- | ---: | ---: | ---: | ---: |
+| `core-render` | `4618/5947` (`77.7%`) | `4794/5947` (`80.6%`) | `1595/2300` (`69.3%`) | `1644/2300` (`71.5%`) |
+| `entity-render` | `1114/1382` (`80.6%`) | `1233/1382` (`89.2%`) | `252/342` (`73.7%`) | `276/342` (`80.7%`) |
+| `tile-render` | `152/157` (`96.8%`) | `154/157` (`98.1%`) | `37/52` (`71.2%`) | `42/52` (`80.8%`) |
+| `models` | `831/865` (`96.1%`) | `843/865` (`97.5%`) | `84/110` (`76.4%`) | `92/110` (`83.6%`) |
+| `textures` | `553/600` (`92.2%`) | `553/600` (`92.2%`) | `209/236` (`88.6%`) | `209/236` (`88.6%`) |
+| `gui-screens` | `1224/1471` (`83.2%`) | `1264/1471` (`85.9%`) | `297/520` (`57.1%`) | `332/520` (`63.8%`) |
+| `hud-widgets` | `868/1062` (`81.7%`) | `922/1062` (`86.8%`) | `258/464` (`55.6%`) | `309/464` (`66.6%`) |
+| `settings` | `212/230` (`92.2%`) | `212/230` (`92.2%`) | `119/126` (`94.4%`) | `119/126` (`94.4%`) |
+| **TOTAL** | **`9572/11714` (`81.7%`)** | **`9975/11714` (`85.2%`)** | **`2851/4150` (`68.7%`)** | **`3023/4150` (`72.8%`)** |
+
+`RenderPlayer` branches go from `48/88` to `66/88`, `RenderLiving` lines from `95/139` to
+`133/139`, and `EntityRenderer` branches from `198/276` to `207/276`.
+
 ### Key class breakdown
 
 | Class | Lines BEFORE | Lines AFTER | Branches BEFORE | Branches AFTER |
@@ -710,6 +729,39 @@ total).
 | `anim-player-walk-swing` | `40` | `39/39` | `99` | Third-person `EntityOtherPlayerMP` (local `/mob/char.png` holding Diamond Sword) walking via `setPositionAndRotation2` while triggering three 8-tick right-arm sword swings (`swingItem`, `ModelBiped` body twist + arm arc + leg stride) | `8986e26a1d36b95016456b389a8ab84f298bd0a80243f52bad1817b8e8bd04ac` |
 | `anim-entity-hurt` | `40` | `39/39` | `125` | `EntityCow` taking non-lethal damage (ticks 4 and 24: `RenderLiving` red `GL_EQUAL` hurt overlay + knockback hop + limb jolt) combined with first-person `EntityRenderer.hurtCameraEffect` tilt (`hurtTime = 10`, `attackedAtYaw = 45.0` at tick 18) | `cc1a60a2ed785aa10fd81a1fdba644a16498eedf43a8bdb85a1cb009af17fab8` |
 | `anim-entity-death` | `40` | `39/39` | `98` | `EntityPig` taking lethal damage at tick 4: `RenderLiving` red `GL_EQUAL` overlay + 90-degree death roll-over (`deathTime` 1..20 via `rotateCorpse`), followed at tick 25 by 20 rising `"explode"` death-puff particles and bobbing raw porkchop drops | `6fcd130528869a912853ee2ea54c4927512bbdafa06d75c4c2cd0333564d0e27` |
+
+### Census tail sequences (15 scenes, 473 frames)
+
+Each one closes a `PARTIAL` row of the [subsystem census](subsystem-census.md) (`renderer:RenderPlayer`
+stays `PARTIAL`, see Limitations). Every change in them is a vanilla call (Sequence extension
+directives) or an existing directive.
+
+| Scene | Frames | Active pairs | Census rows | What is driven | Frozen `sequence_sha256` |
+| --- | --- | --- | --- | --- | --- |
+| `anim-remote-player-gear` | `40` | `39/39` | `renderer:RenderPlayer` | Five remote players in leather, chain, iron, diamond and gold (all four slots), a pumpkin head, sword, block, bow, apple and rod; swings, the `Packet38` hurt tint, `Packet40` sneaking, gear changes; nameplates of players at 7 m, 40 m (sneaking from tick 20) and 70 m moving to 50 m (`RenderPlayer.renderName` draws within 64 m, 32 m while sneaking) | `96da78689ed08b30cd6f9d9c1939ff3230153fd6302755640cb585e54ec1dbc2` |
+| `anim-fishing-cast` | `36` | `35/35` | `renderer:RenderFish` | Two remote players cast onto water and stone; the line over ticks and partials, the rod drawn as a stick, one reel-in | `53052486054010f2369470a538740327d746bc16ff8d692e9c63629bdc8d23df` |
+| `anim-lightning-strike` | `32` | `31/31` | `renderer:RenderLightningBolt` | A thunder strike: the bolt's own random segments, re-strikes, the sky flash, the fire | `3cbdf23409b5f4d14ce2c7cfdd81405f8c719daa84ff9fb3b294478339d448b3` |
+| `anim-held-map-walk` | `32` | `30/31` | `renderer:MapItemRenderer`, `file:map-data-dat` | The joined camera player walks with a held map; `map_0` explored tick by tick, two cursors; `world/data/idcounts.dat` (12 bytes, `409ed7fe…`) in the probe lines | `771fc0bec2c2039f3502b0c1ae1d1400eac1e4b9a6178738ece8500062779e7f` |
+| `anim-piston-extend` | `28` | `25/27` | `renderer:TileEntityRendererPiston` | Levers right-clicked: a piston and a sticky piston extend and retract at partial progress | `03564efb58a9bf8c41dd9f8429f60900dbe708cac2cf6b236dccf773693b96bd` |
+| `anim-thrown-projectiles` | `24` | `23/23` | `renderer:RenderSnowball` | Snowballs and eggs thrown by remote players and their `snowballpoof` on the stone | `0a6244129f8e575f881626b519114545eb971cf96f55d1c7f874ff5615ce6718` |
+| `anim-rain-snow-edge` | `16` | `15/15` | `overlay:weather-precipitation` | Rain and snow scrolling at the Tundra/Shrubland edge at x=-344 of the default seed, rain splashes | `d5bf2e570e89d5fd0eb0b945a2f850291b796d8ac3fbf1fd04609c58aa8eddee` |
+| `anim-tnt-fuse` | `48` | `47/47` | `renderer:RenderTNTPrimed` | The fuse flash every 5 ticks, the swell over the last 10 by partial, the explosion | `6092bdbc8c7d4d5a0ed8764c2943ff4550ac636c422fcb4ba13bc045e7a9d267` |
+| `anim-falling-sand` | `30` | `29/29` | `renderer:RenderFallingSand` | Sand and gravel placed in the air fall and land (frames from tick 120) | `4bdaf17269950686eeac86918984f0a0d30f112091cc792c967e821a6fef1f0d` |
+| `anim-giant-walk` | `32` | `31/31` | `renderer:RenderGiantZombie` | A giant walking a path, then hurt | `5e4ec2228109376a9ac652913fd7935b698b93a75489164a4bf368b36e083183` |
+| `anim-underwater-warp` | `16` | `7/15` | `overlay:underwater-texture` | Mouse deltas turn a submerged camera; the warped overlay moves with yaw and pitch (frames without a delta repeat) | `06c63026b96824bc8623c5111bf5a2d5ed4ec26a866befb26f39abb03715fa35` |
+| `anim-spawner-spin` | `32` | `31/31` | `renderer:TileEntityMobSpawnerRenderer` | A pig spawner with the player in range turning its mob by partial, flame and smoke | `3ee2505432f5f7e37f1a097fe6b3d22594e5f5208048996100ea9050f749f3c1` |
+| `anim-particle-layers` | `40` | `39/39` | `renderer:EffectRenderer` | Torch particles, a broken block's digging burst, a snowball's poof and the drop's pickup: all four layers at once | `7478b2ebca663769ffe1d624d30abba2060da308ac23c667a4fbe32c3521c780` |
+| `anim-stats-sort` | `19` | `14/18` | `gui:GuiStats` | Counters earned through vanilla calls; Blocks and Items tabs; header presses sort and flip the order | `309851b84180b0011878c160a9784c3a3546e200338871f7aa2c4e72c5eaf627` |
+| `anim-achievements-drag` | `48` | `47/47` | `gui:GuiAchievements` | Drags with the held button; the map clamps at its top, left, bottom and right edges | `0c40a44da19e72dd9369937b86826277e9e6d42d912920162757fef799d83c18` |
+
+Findings a reimplementation can get wrong:
+
+- A fresh world queues about 117000 scheduled block ticks and `World.tick` runs 1000 per tick in
+  time order, so a block placed in the first 117 ticks waits for that queue: sand placed at once
+  does not fall for about six seconds.
+- A primed TNT spawned at floor height takes its brightness inside the floor and draws black
+  between flashes.
+- The `Packet5` held stack has size 1, so a remote player throws one snowball per stack.
 
 ### Beta 1.7.3 animation findings
 
