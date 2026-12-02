@@ -60,9 +60,11 @@ final class ModSurface125Evidence {
   private final Set<String> clientCoveredClasses = new HashSet<String>();
   private final Set<String> clientCoveredMethods = new HashSet<String>();
   private final boolean hasClientCoverage;
+  private final boolean hasProtocolCustomPayload;
 
   ModSurface125Evidence(
       Path serverCoverageTsv,
+      Path protocolSuiteTsv,
       Path clientJacocoXml,
       TinyMappings mappings,
       Map<String, ClassNode> clientJar,
@@ -80,6 +82,7 @@ final class ModSurface125Evidence {
       this.clientClasses.add(named != null ? named : obf);
     }
     loadServerCoverage(serverCoverageTsv);
+    this.hasProtocolCustomPayload = hasProtocolPillar(protocolSuiteTsv, "custom-payload");
     if (clientJacocoXml != null && Files.isRegularFile(clientJacocoXml)) {
       ModSurface125Jacoco.load(clientJacocoXml, mappings, clientJar,
           clientCoveredClasses, clientCoveredMethods);
@@ -97,6 +100,9 @@ final class ModSurface125Evidence {
     boolean inClient = clientClasses.contains(cls);
     boolean memberInServer = memberSpec == null ? inServer : memberExistsOnServer(cls, memberSpec);
 
+    if (hasProtocolCustomPayload && "net/minecraft/src/Packet250CustomPayload".equals(cls)) {
+      return "covered-wire";
+    }
     if (WIRE_CLASSES.contains(cls) && (!inServer || "net/minecraft/src/Packet3Chat".equals(cls)
         || "net/minecraft/src/Packet".equals(cls)
         || "net/minecraft/src/DataWatcher".equals(cls))) {
@@ -182,5 +188,21 @@ final class ModSurface125Evidence {
         }
       }
     }
+  }
+
+  private static boolean hasProtocolPillar(Path suiteTsv, String pillar) throws IOException {
+    if (suiteTsv == null || !Files.isRegularFile(suiteTsv)) {
+      return false;
+    }
+    for (String line : Files.readAllLines(suiteTsv, StandardCharsets.UTF_8)) {
+      if (line.isEmpty() || line.startsWith("#") || line.startsWith("scenario\t")) {
+        continue;
+      }
+      String[] cols = line.split("\t", -1);
+      if (cols.length >= 2 && pillar.equals(cols[1])) {
+        return true;
+      }
+    }
+    return false;
   }
 }

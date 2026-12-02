@@ -47,8 +47,9 @@ Per-mod and per-archive breakdowns are written strictly under gitignored
      `setPrivateValue`, `ReflectionHelper`, `ReflectionManager`, and `Class.getDeclaredField`/
      `getField`, resolved by exact official JAR field index or member name.
 4. **Evidence classification:**
-   - `covered-wire`: Protocol 29 wire-exercised client/packet surfaces (`NetClientHandler`,
-     `WorldClient`, `Packet`, `Packet3Chat`, `DataWatcher`).
+   - `covered-wire`: Protocol 29 wire- and protocol-exercised client/packet surfaces
+     (`NetClientHandler`, `WorldClient`, `Packet`, `Packet3Chat`, `DataWatcher`, and
+     `Packet250CustomPayload` via frozen `evidence/1.2.5/vanilla/protocol/suite.tsv`).
    - `covered-server`: server-present vanilla members whose declaring class has positive method
      coverage in `evidence/1.2.5/vanilla/server-simulation/coverage.tsv` (or covered vanilla
      interfaces).
@@ -60,10 +61,10 @@ Per-mod and per-archive breakdowns are written strictly under gitignored
    - `uncovered-client`: non-render client-only surfaces (plus client-exercisable shared classes
      with zero server coverage such as `InventoryLargeChest`, `SlotFurnace`, `MapData`, and
      `WorldSavedData`) not yet executed by frozen evidence.
-   - `uncovered-other`: surfaces not exercisable in vanilla singleplayer client or vanilla wire
-     (currently the 5 `Packet250CustomPayload` entries, which require a custom-payload loader).
+   - `uncovered-other`: surfaces not exercisable in vanilla singleplayer client or vanilla wire/protocol
+     (currently `0` rows after Protocol 29 custom-payload coverage).
 
-## Summary counts (before vs after 1.2.5 client lockstep)
+## Summary counts (before vs after 1.2.5 client lockstep and Protocol 29)
 
 Across the 5-mod 1.2.5 corpus, the census identifies **1,851 vanilla surfaces** across **217
 unique vanilla 1.2.5 classes** (out of 1,032 Mojang 1.2.5 classes):
@@ -77,22 +78,25 @@ unique vanilla 1.2.5 classes** (out of 1,032 Mojang 1.2.5 classes):
 | `reflect` | 14 |
 | **Total** | **1,851** |
 
-| Evidence status | Before Phase 2 | After Phase 2 | Delta |
-| --- | ---: | ---: | ---: |
-| `covered-server` | 1,380 | 1,380 | 0 |
-| `covered-wire` | 15 | 15 | 0 |
-| `covered-client-1.2.5` | 0 | 429 | +429 |
-| `uncovered-client` | 207 | 21 | -186 |
-| `uncovered-render-hook` | 244 | 1 | -243 |
-| `uncovered-other` | 5 | 5 | 0 |
-| **Total** | **1,851** | **1,851** | **0** |
+| Evidence status | Before Phase 2 | After Phase 2 | After Protocol 29 | Delta vs Before |
+| --- | ---: | ---: | ---: | ---: |
+| `covered-server` | 1,380 | 1,380 | 1,380 | 0 |
+| `covered-wire` | 15 | 15 | 20 | +5 |
+| `covered-client-1.2.5` | 0 | 429 | 429 | +429 |
+| `uncovered-client` | 207 | 21 | 21 | -186 |
+| `uncovered-render-hook` | 244 | 1 | 1 | -243 |
+| `uncovered-other` | 5 | 5 | 0 | -5 |
+| **Total** | **1,851** | **1,851** | **1,851** | **0** |
 
 `EntityRenderer#renderWorld` (the frame runs the vanilla `updateCameraAndRender`) and
 `WorldInfo#getWorldName` (`rejoin` loads the world from the `GuiSelectWorld` list) moved to
 `covered-client-1.2.5` once the 1.2.5 driver replayed the vanilla run loop. All 59 previously
-uncovered client and render-hook classes (`59/59`) transitioned to
-`covered-client-1.2.5` via the six frozen scripts under `evidence/1.2.5/vanilla/client-simulation/`.
-The 27 remaining uncovered rows break down into:
+uncovered client and render-hook classes (`59/59`) transitioned to `covered-client-1.2.5` via the
+six frozen scripts under `evidence/1.2.5/vanilla/client-simulation/`, and all five
+`Packet250CustomPayload` rows transitioned from `uncovered-other` to `covered-wire` via the
+frozen `custom-payload` scenarios under `evidence/1.2.5/vanilla/protocol/suite.tsv` (bringing
+total covered surfaces to **1,829 / 1,851**, `98.8%`). The 22 remaining uncovered rows break down
+into:
 
 - **Multiplayer-packet-only client hooks (14 rows):** `Minecraft#getSendQueue`,
   `Container#updateProgressBar` (call + override), `Entity#performHurtAnimation`,
@@ -100,8 +104,6 @@ The 27 remaining uncovered rows break down into:
   `EntityArrow#setVelocity`, `EntityArrow#func_46023_b`, `EntityLiving#handleHealthUpdate` (call +
   override), `EntityLiving#removePotionEffect`, `FoodStats#setFoodLevel`, and
   `Item#func_46056_k` (packet serialization).
-- **Custom payload packet (5 rows, `uncovered-other`):** `Packet250CustomPayload` and its 4
-  members, which require a mod loader or custom-payload channel outside vanilla.
 - **Launcher, menu, or full-loop hooks (8 rows):** `Minecraft#getMinecraftDir`,
   `Minecraft#installResource`, `EntityPlayer#func_6420_o`, `ISaveHandler#getSaveDirectoryName`,
   `StringTranslate#getCurrentLanguage`, `EntityMinecart#func_41030_m`, `ItemTool#isFull3D`, and

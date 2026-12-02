@@ -1491,11 +1491,11 @@ net/minecraft/src/OpenGlHelper#lightmapTexUnit:I	field	2	covered-client-1.2.5
 net/minecraft/src/OpenGlHelper#setLightmapTextureCoords:(IFF)V	method	2	covered-client-1.2.5
 net/minecraft/src/Packet	class	3	covered-wire
 net/minecraft/src/Packet#isChunkDataPacket:Z	field	3	covered-wire
-net/minecraft/src/Packet250CustomPayload	class	3	uncovered-other
-net/minecraft/src/Packet250CustomPayload#<init>:()V	method	3	uncovered-other
-net/minecraft/src/Packet250CustomPayload#channel:Ljava/lang/String;	field	3	uncovered-other
-net/minecraft/src/Packet250CustomPayload#data:[B	field	3	uncovered-other
-net/minecraft/src/Packet250CustomPayload#length:I	field	3	uncovered-other
+net/minecraft/src/Packet250CustomPayload	class	3	covered-wire
+net/minecraft/src/Packet250CustomPayload#<init>:()V	method	3	covered-wire
+net/minecraft/src/Packet250CustomPayload#channel:Ljava/lang/String;	field	3	covered-wire
+net/minecraft/src/Packet250CustomPayload#data:[B	field	3	covered-wire
+net/minecraft/src/Packet250CustomPayload#length:I	field	3	covered-wire
 net/minecraft/src/Packet3Chat	class	1	covered-wire
 net/minecraft/src/Packet3Chat#<init>:(Ljava/lang/String;)V	method	1	covered-wire
 net/minecraft/src/PathNavigate	class	1	covered-server
