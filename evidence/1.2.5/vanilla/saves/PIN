@@ -34,4 +34,4 @@ hazard.5=dk#a()V drain
 hazard.5.reason=ThreadedFileIOBase writes chunks on its own thread; waiting for it (after each server tick, save-all and stop; the mapped twin calls ThreadedFileIOBase.waitForFinish) fixes the thread timing to one the real server can have (lockstep: waitForFinish after every tick)
 hazard.6=java/util/Random#<init>()V seeded
 hazard.6.reason=every game new Random() site gets a fixed seed by owner class (SavesRandom roles) and Math.random() is seeded; the unseeded constructor reads the clock
-qualified.commit=3d253e6f4
+qualified.commit=34bb6adba

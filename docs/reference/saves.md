@@ -590,7 +590,7 @@ does not alter the saved format or bytes under test:
 All frozen evidence files live under `tools/harness/saves/evidence/` (bound in
 `evidence/b1.7.3/vanilla/saves/PIN`,
 `evidence.sha256=b49ffbbc16e248c460dad859997c5aaf64ca8a3b56b0964c1d7d822e79fa9e3b`,
-`qualified.commit=3d253e6f4`, 51 files in `evidence/manifest.properties`) and are verified from a
+`qualified.commit=34bb6adba`, 51 files in `evidence/manifest.properties`) and are verified from a
 cold start against 4 fresh JVM processes (2 mapped + 2 official) by
 `java tools/harness/saves/SavesOracle.java verify`:
 
@@ -808,7 +808,7 @@ behaviors:
 
 Schema-2 PIN: `evidence/1.2.5/vanilla/saves/PIN`
 (`evidence.sha256=e3fe6a6870e2da048953bd6b849a4030e0e1e610cc7c5131da5646db4ac64f24`,
-`qualified.commit=3d253e6f4`, 58 files in `evidence/manifest.properties`, 33 `saves-schema 1`
+`qualified.commit=34bb6adba`, 58 files in `evidence/manifest.properties`, 33 `saves-schema 1`
 files under `schemas/`).
 
 | Evidence file | Save path | Frozen SHA-256 |
