@@ -1093,6 +1093,23 @@ The sound set used here has no `newsound/note/`, `newsound/ambient/weather/`, `n
 and `newsound/mob/slime*` files, no `streaming/` records and no `newmusic/` tracks (the music pool
 is `calm1` to `calm3`), so those sounds are `none`: they are missing locally, not in the game.
 
+### Private-window click timing
+
+`java -Xmx1g tools/harness/clientstep/ClientLockstep.java window-click-latency` measures the
+Options button on the official Beta title screen. Four fresh processes use separate private
+displays. The two click runs press with XTest. Both controls position the pointer at the same
+button and leave it there. The run writes `click-latency.json`, traces and mixed WAV files
+under `.worldline/clientstep/window/click-latency-*/`. Supply the usual real-window sound resources.
+
+Frame numbers count actual `Display.update` swaps. The probe reads the complete RGBA back buffer
+before the swap and timestamps its return. It checks both arms' frame sequences reproduce and
+that their pre-click frames match. Audio timing brackets the first audible PCM frame visible in
+the OpenAL Soft wave file using the same monotonic clock. The threshold is an absolute value
+above 64 on either 16-bit channel. The controls must remain silent and each click must request
+`random.click` once. The signed swap-to-audio interval preserves the observed event order.
+Milliseconds include instrumentation and host scheduling. Physical display and speaker latency
+would require external sensors.
+
 ### Audit
 
 `window-audit` runs a headless evidence script in both modes and compares the traces block by

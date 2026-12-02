@@ -83,6 +83,10 @@ final class ClientstepWindowInput implements ClientstepInputs.Sink {
   public void button(int button, boolean pressed, int x, int y) {
     if (!grabbed())
       point(x, y);
+    buttonAtPointer(button, pressed);
+  }
+
+  void buttonAtPointer(int button, boolean pressed) {
     int mask = button == 0 ? InputEvent.BUTTON1_DOWN_MASK : button == 1 ? InputEvent.BUTTON3_DOWN_MASK
         : InputEvent.BUTTON2_DOWN_MASK;
     ClientstepScript.require(button >= 0 && button <= 2, "mouse button is 0, 1 or 2");

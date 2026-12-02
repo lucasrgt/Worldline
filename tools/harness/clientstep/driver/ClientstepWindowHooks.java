@@ -46,11 +46,14 @@ public final class ClientstepWindowHooks {
   private ClientstepPerception perception;
   private String debug = "";
   private final boolean scene;
+  private final ClientstepClickLatency latency;
   private int frame;
   private long wallStart;
 
-  ClientstepWindowHooks(ClientstepScript script, byte[] bytes, Path trace, boolean scene) {
-    this.scene = scene;
+  ClientstepWindowHooks(ClientstepScript script, byte[] bytes, Path trace, String mode) {
+    latency = mode.equals("click") || mode.equals("control")
+        ? new ClientstepClickLatency(trace, mode.equals("click")) : null;
+    this.scene = !mode.isEmpty();
     this.script = script;
     this.bytes = bytes;
     this.trace = trace;
@@ -68,6 +71,7 @@ public final class ClientstepWindowHooks {
     try {
       active.beforePoll();
       Display.update();
+      if (active.latency != null) active.latency.swapped(active.frame);
       active.input.verify();
     } catch (Throwable error) {
       fail(error);
@@ -102,8 +106,13 @@ public final class ClientstepWindowHooks {
         "@f:net/minecraft/client/Minecraft:downloadResourcesThread");
     resources.join(120000L);
     ClientstepScript.require(!resources.isAlive(), "the resource thread did not finish");
-    if (scene)
+    if (scene) {
+      if (latency != null) {
+        audio.bind(mc, null);
+        mc.gameSettings.musicVolume = 0.0F;
+      }
       return;
+    }
     if (script.world.equals("flat"))
       ClientstepReflect.set(mc, type, "@f:net/minecraft/client/Minecraft:saveLoader",
           new ClientstepFlatWorld.Saves(new File((File) ClientstepReflect.get(mc, type,
@@ -138,7 +147,9 @@ public final class ClientstepWindowHooks {
     if (scene) {
       if (frame == 0)
         input = ClientstepWindowScene.start(mc);
-      else if (frame == ClientstepWindowScene.CAPTURE)
+      if (latency != null) {
+        latency.poll(mc, input, sound, frame);
+      } else if (frame == ClientstepWindowScene.CAPTURE)
         ClientstepWindowScene.capture(mc, trace);
       return;
     }
@@ -178,6 +189,7 @@ public final class ClientstepWindowHooks {
 
   private void frameEnd() throws IOException {
     if (scene) {
+      if (latency != null) latency.pace();
       ClientstepClock.advance();
       frame++;
       return;

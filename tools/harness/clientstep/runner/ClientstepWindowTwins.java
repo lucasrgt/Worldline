@@ -65,7 +65,7 @@ final class ClientstepWindowTwins {
           traces.add(trace);
           ClientstepWindowDisplay display = new ClientstepWindowDisplay(logs);
           displays.add(display);
-          pair.add(launch(display, twin, script, trace, directory, scene));
+          pair.add(launch(display, twin, script, trace, directory, scene ? "scene" : null));
         }
         for (int index = 0; index < pair.size(); index++) {
           Process process = pair.get(index);
@@ -110,8 +110,8 @@ final class ClientstepWindowTwins {
     return sha;
   }
 
-  private Process launch(ClientstepWindowDisplay display, String twin, Path script, Path trace, Path directory,
-      boolean scene) throws IOException {
+  Process launch(ClientstepWindowDisplay display, String twin, Path script, Path trace, Path directory,
+      String mode) throws IOException {
     String sep = File.pathSeparator;
     boolean mapped = twin.equals("mapped");
     StringBuilder game = new StringBuilder(classes.resolve(mapped ? "mapped" : "official").toString());
@@ -135,8 +135,8 @@ final class ClientstepWindowTwins {
         "-cp", classes.resolve("launcher").toString(), "ClientstepLauncher", mapped ? "net/minecraft/src/" : "-",
         game.toString(), mapped ? "net.minecraft.src.ClientstepWindowMain" : "ClientstepWindowMain",
         script.toString(), trace.toString(), directory.toString()));
-    if (scene)
-      command.add("scene");
+    if (mode != null)
+      command.add(mode);
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command)).directory(directory.toFile())
         .redirectErrorStream(true).redirectOutput(log(trace).toFile());
     Map<String, String> environment = builder.environment();

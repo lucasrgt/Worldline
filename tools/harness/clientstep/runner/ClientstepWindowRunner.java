@@ -37,6 +37,10 @@ final class ClientstepWindowRunner {
     ClientstepWindowTwins twins = new ClientstepWindowTwins(w, classes);
     System.out.println("  sound resources " + twins.resources.source + " manifest sha256 "
         + twins.resources.manifest);
+    if (selector.equals("window-click-latency")) {
+      ClientstepClickRunner.run(twins);
+      return;
+    }
     Path evidence = w.root.resolve(EVIDENCE);
     if (selector.equals("window-verify") || selector.equals("window-freeze")) {
       resources(twins, evidence, selector.endsWith("freeze"));
