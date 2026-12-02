@@ -10,13 +10,13 @@ import protocol_candidate as replay
 class CandidateSignalsTest(unittest.TestCase):
     def test_candidate_plans_resolve_only_supported_smokes(self):
         _, rows = replay.catalog()
-        for case in ("m324-furnace-rest-smelts", "m338-furnace-fuel-set", "m370-remaining-furnace-smelts",
+        for case in ("m20-server-bootstrap", "m324-furnace-rest-smelts", "m338-furnace-fuel-set", "m370-remaining-furnace-smelts",
                      "m318-gold-diamond-tool-crafts", "m323-iron-tool-crafts", "m347-gold-diamond-hoes",
                      "m563-nether-exit-create-set", "m24-play-pose", "m25-player-movement", "m48-inventory-observation",
                      "m49-held-item-peer", "m50-drop-held-item", "m51-dropped-item-spawn", "m52-item-collection",
                      "m53-held-block-placement", "m54-chest-window"):
             self.assertTrue(replay.runnable(rows[case]))
-        for case in ("m20-server-bootstrap", "m121-fixed-seed-region", "m501-sw-entity-item-grounding", "p29-server-list-ping"):
+        for case in ("m121-fixed-seed-region", "m501-sw-entity-item-grounding", "p29-server-list-ping"):
             self.assertFalse(replay.runnable(rows[case]))
         with self.assertRaises(ValueError):
             replay.runnable(dict(rows["m324-furnace-rest-smelts"], runner="Run"))
@@ -40,6 +40,20 @@ class CandidateSignalsTest(unittest.TestCase):
                 self.assertEqual("PASS", replay.result(row, base, "PASS", "")["status"])
                 (directory / "child.log").write_text(sig + row["expectedSignature"] + "\n")
                 self.assertEqual("ERROR", replay.result(row, base, "PASS", "")["status"])
+
+    def test_bootstrap_requires_two_candidate_launches(self):
+        _, rows = replay.catalog()
+        row = rows["m20-server-bootstrap"]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            case = base / row["case"]
+            case.mkdir()
+            (case / "child.log").write_text("WORLDLINE_M20_OBSERVED=" + row["expectedSignal"]
+                                            + "\nWORLDLINE_M20_SIGNATURE=" + row["expectedSignature"] + "\n")
+            for pid, status in ((1001, "ERROR"), (1002, "PASS")):
+                (case / f"launch-{pid}.json").write_text(json.dumps(dict(
+                    pid=pid, executable=str(base / "candidate"), directory=str(case))))
+                self.assertEqual(status, replay.result(row, base, "PASS", "")["status"])
 
     def test_frozen_control_needs_a_launch_and_both_signals(self):
         _, cases = replay.catalog()

@@ -33,30 +33,39 @@ public final class ServerBootstrapCycle {
   private final Properties artifact = new Properties();
 
   public static void main(String[] arguments) {
-    if (!Arrays.equals(arguments, new String[] {ID})) {
+    boolean external = arguments.length == 3 && ID.equals(arguments[0]) && "--candidate".equals(arguments[1]);
+    if (!external && !Arrays.equals(arguments, new String[] {ID})) {
       System.err.println("usage: java tools/smoke/ServerBootstrapCycle.java " + ID);
       System.exit(2);
     }
     try {
-      new ServerBootstrapCycle().execute();
+      new ServerBootstrapCycle().execute(external ? Path.of(arguments[2]) : null);
     } catch (Exception error) {
       System.err.println("server bootstrap cycle failed: " + error.getMessage());
       System.exit(1);
     }
   }
 
-  private void execute() throws Exception {
+  private void execute(Path workspace) throws Exception {
     load(root.resolve("smokes").resolve(ID).resolve("smoke.properties"), smoke);
     load(root.resolve("artifacts/minecraft-b1.7.3-server.properties"), artifact);
     require(ID.equals(value(smoke, "id")), "smoke descriptor id mismatch");
+    if (workspace != null) {
+      Path directory = workspace.toRealPath();
+      Path external = root.resolve(".worldline/external-conformance").toRealPath();
+      require(directory.startsWith(external) && directory.endsWith(Path.of(ID, "run")), "invalid candidate workspace");
+      require(System.getenv("WORLDLINE_EXTERNAL_SERVER") != null, "candidate executable required");
+      String trace = observe(directory, null);
+      String signal = trace.substring(3).replace("Beta ", "Beta-").replace('|', ',') + ",processes=2";
+      System.out.println("WORLDLINE_M20_OBSERVED=" + signal);
+      System.out.println("WORLDLINE_M20_SIGNATURE=" + digest(trace.getBytes(StandardCharsets.UTF_8)));
+      return;
+    }
     Path official = localArtifact();
     verifyArtifact(official);
     Path build = root.resolve(".worldline/smokes").resolve(ID).normalize();
     recreate(build);
-    String first = runServer(build.resolve("first"), official);
-    String second = runServer(build.resolve("second"), official);
-    require(first.equals(second) && first.equals(TRACE), "normalized server lifecycle drift");
-    String signature = digest(TRACE.getBytes(StandardCharsets.UTF_8));
+    String signature = digest(observe(build, official).getBytes(StandardCharsets.UTF_8));
     require(
         signature.equals(value(smoke, "expected.signature")), "M20 signature drift: " + signature);
     String evidence = "id=" + ID + "\nserver.sha256=" + value(artifact, "expected.sha256")
@@ -69,20 +78,30 @@ public final class ServerBootstrapCycle {
     System.out.println("  evidence: " + root.relativize(build.resolve("evidence.txt")));
   }
 
+  private String observe(Path directory, Path official) throws Exception {
+    String first = runServer(directory.resolve("first"), official);
+    String second = runServer(directory.resolve("second"), official);
+    require(first.equals(second) && first.equals(TRACE), "normalized server lifecycle drift");
+    return first;
+  }
+
   private String runServer(Path directory, Path official) throws Exception {
     Files.createDirectories(directory);
-    Files.copy(official, directory.resolve("server.jar"), StandardCopyOption.REPLACE_EXISTING);
+    ProcessBuilder server;
+    if (official == null) {
+      server = new ProcessBuilder(System.getenv("WORLDLINE_EXTERNAL_SERVER"));
+    } else {
+      Files.copy(official, directory.resolve("server.jar"), StandardCopyOption.REPLACE_EXISTING);
+      server = new ProcessBuilder(javaCommand(), "-Djava.awt.headless=true", "-Xms64m",
+          "-Xmx256m", "-jar", "server.jar", "nogui");
+    }
     int port = freePort();
     String properties = "allow-nether=false\nlevel-name=world\nlevel-seed=" + value(smoke, "seed")
         + "\nmax-players=4\nonline-mode=false\nserver-ip=127.0.0.1\nserver-port=" + port
         + "\nspawn-animals=false\nspawn-monsters=false\nview-distance=3\n";
     Files.write(
         directory.resolve("server.properties"), properties.getBytes(StandardCharsets.UTF_8));
-    Process process = new ProcessBuilder(javaCommand(), "-Djava.awt.headless=true", "-Xms64m",
-        "-Xmx256m", "-jar", "server.jar", "nogui")
-                          .directory(directory.toFile())
-                          .redirectErrorStream(true)
-                          .start();
+    Process process = server.directory(directory.toFile()).redirectErrorStream(true).start();
     List<String> output = Collections.synchronizedList(new ArrayList<>());
     Thread reader = reader(process, output);
     Duration timeout = Duration.ofSeconds(Long.parseLong(value(smoke, "timeout.seconds")));

@@ -1,6 +1,7 @@
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
@@ -72,6 +73,29 @@ final class ProtocolCandidateRun {
     if (!external || !Files.isRegularFile(adapter(plan.id))) return;
     for (String marker : plan.outputContains)
       if (!output.contains(marker)) throw new IllegalStateException("missing scenario output: " + marker);
+  }
+
+  boolean bootstrap(String id, Properties config) {
+    return external && id.equals("m20-server-bootstrap") && Files.isRegularFile(adapter(id))
+        && "tools/smoke/ServerBootstrapCycle.java".equals(config.getProperty("runner.source"));
+  }
+
+  List<String> bootstrapCommand(String id, Path workspace) {
+    if ("1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")))
+      throw new IllegalStateException("server bootstrap comparison requires execution");
+    return List.of("java", "-Xmx1g", "-Djava.awt.headless=true", "tools/smoke/ServerBootstrapCycle.java",
+        id, "--candidate", workspace.toString());
+  }
+
+  String compare(Properties config, String output, String signalPrefix, String signaturePrefix) {
+    String signal = DataDrivenSupport.line(output, signalPrefix);
+    String signature = DataDrivenSupport.line(output, signaturePrefix);
+    List<String> diffs = new ArrayList<>();
+    if (!signal.equals(DataDrivenSupport.value(config, "expected.signal")))
+      diffs.add("signal=" + signal);
+    if (!signature.equals(DataDrivenSupport.value(config, "expected.signature")))
+      diffs.add("signature=" + signature);
+    return String.join(" ", diffs);
   }
 
   Path log(Path build) throws IOException {

@@ -73,7 +73,8 @@ descriptors. Each emits its frozen signal directly alongside the signature. M24,
 also report the observed saved rotation, displacement or inventory item in the candidate process
 log after their original connection, save and state assertions pass. M49 through M54 observe the
 two-player item and block interactions, including the held item, dropped stack, persistence and
-chest window dimensions. Runners without a candidate plan and official-only Protocol 29 rows are
+chest window dimensions. M20 runs two fresh servers through startup, the stop command and a clean
+save. Its candidate result requires both process launches and the frozen lifecycle observations. Runners without a candidate plan and official-only Protocol 29 rows are
 listed as `UNSUPPORTED`. A registered case can also run by ID through `--external-conformance`.
 
 The program prints its unique output directory under `.worldline/external-conformance/`. It

@@ -117,6 +117,8 @@ def result(row, out, raw_status, detail):
             raise ValueError("invalid protocol smoke timing")
     if raw_status == "PASS" and (sig != row["expectedSignature"] or signal != row["expectedSignal"]):
         status, detail = "ERROR", "reported pass disagrees with frozen signal or signature"
+    elif raw_status == "PASS" and launches and "candidate.launches" in definition and launches != int(definition["candidate.launches"]):
+        status, detail = "ERROR", "launch count disagrees with the scenario"
     elif launches:
         status = "PASS" if raw_status == "PASS" else "TIMEOUT" if detail.startswith("timed out after") else "FAIL"
     else:

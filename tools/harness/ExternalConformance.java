@@ -162,10 +162,16 @@ public final class ExternalConformance {
 
   /** Empty string on a match, otherwise what differed. */
   private String check(String id) throws Exception {
-    DataDrivenCyclePlan plan = capture.plan(id);
     Properties config = descriptor(id);
+    boolean bootstrap = capture.bootstrap(id, config);
+    DataDrivenCyclePlan plan = bootstrap ? null : capture.plan(id);
     Path build = out.resolve(id);
     DataDrivenSupport.recreate(root, build);
+    if (bootstrap) {
+      Path workspace = Files.createDirectory(build.resolve("run"));
+      String output = run(capture.bootstrapCommand(id, workspace), timeout(config), build);
+      return capture.compare(config, output, "WORLDLINE_M20_OBSERVED=", "WORLDLINE_M20_SIGNATURE=");
+    }
     Path classes = compile(plan, id, build);
     if ("1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"))) return linkRuntime(plan, id, build, classes);
     Path workspace = build.resolve("run");
@@ -179,14 +185,7 @@ public final class ExternalConformance {
     for (String key : plan.arguments) command.add(DataDrivenSupport.value(config, key));
     String output = run(command, timeout(config), build);
     capture.checkOutput(plan, output);
-    String signal = DataDrivenSupport.line(output, plan.signalPrefix);
-    String signature = DataDrivenSupport.line(output, plan.signaturePrefix);
-    List<String> diffs = new ArrayList<>();
-    if (!signal.equals(DataDrivenSupport.value(config, "expected.signal")))
-      diffs.add("signal=" + signal);
-    if (!signature.equals(DataDrivenSupport.value(config, "expected.signature")))
-      diffs.add("signature=" + signature);
-    return String.join(" ", diffs);
+    return capture.compare(config, output, plan.signalPrefix, plan.signaturePrefix);
   }
 
   /**
