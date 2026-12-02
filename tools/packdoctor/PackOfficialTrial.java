@@ -17,6 +17,19 @@ final class PackOfficialTrial {
         if (!trace.getParent().equals(dir)) throw new IllegalArgumentException("trace must be trial-local");
         var game = ServerLockstepGame.of("b1.7.3");
         var variant = ServerLockstepVariant.load(root, game, args[0]);
+        var files = new java.util.Properties();
+        try (var input = Files.newInputStream(dir.resolve("archives.properties"))) { files.load(input); }
+        int count = Integer.parseInt(files.getProperty("count"));
+        for (int index = 0; index < count; index++) {
+            String id = files.getProperty(index + ".id"), hash = files.getProperty(index + ".sha256");
+            Path archive = Path.of(files.getProperty(index + ".path")).toRealPath();
+            var digest = HexDigest.sha256();
+            try (var input = new java.security.DigestInputStream(Files.newInputStream(archive), digest)) {
+                input.transferTo(java.io.OutputStream.nullOutputStream());
+            }
+            if (!HexDigest.hex(digest.digest()).equals(hash)) throw new IllegalStateException("archive changed: " + id);
+            variant.archives.add(new ServerLockstepVariant.Archive("mod", id, hash, variant.hooks, archive));
+        }
         Path classes = new ServerLockstepBuild(root, game.out(root), game).build();
         if (variant.launch.equals("knot")) ServerLockstepKnot.prepare(root, classes, variant, game.officialJar(root));
         var server = new ServerLockstep(game.id);

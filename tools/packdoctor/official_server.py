@@ -62,15 +62,25 @@ def trial(base, field, path):
         if not re.match(r"^(mod\.\d+=|mod\.config\.(dir|pins|sha256)=)", line)
     ]
     lines.extend(["mod.config.dir=" + str(configs), "mod.config.sha256=" + digest])
-    for index, name in enumerate(pack["order"], 1):
+    archive_lines = [f"count={len(pack['order'])}"]
+    files = set()
+    for index, name in enumerate(pack["order"]):
         spec = pack["mods"][name]
-        sha = spec["sha256"]
-        if file_hash(Path(spec["archive"])) != sha:
+        path = Path(spec["archive"])
+        if path.name in files:
+            raise ValueError("two mods would overwrite the same basename: " + path.name)
+        files.add(path.name)
+        if file_hash(path) != spec["sha256"]:
             raise ValueError("archive changed during session")
-        sources = list((ROOT / "local/mods" / sha).glob("*"))
-        if len(sources) != 1 or file_hash(sources[0]) != sha:
-            raise ValueError("archive missing from Worldline's local hash store")
-        lines.append(f"mod.{index}={name}@{sha}")
+        for key, value in (
+            ("id", name),
+            ("sha256", spec["sha256"]),
+            ("path", str(path)),
+        ):
+            archive_lines.append(f"{index}.{key}=" + encoded_property(value))
+    (directory / "archives.properties").write_text(
+        "\n".join(archive_lines) + "\n", encoding="ascii"
+    )
     (pin_dir / "PIN").write_text("\n".join(lines) + "\n")
     env = dict(os.environ, WORLDLINE_LOCKSTEP_EVIDENCE_ROOT=str(root))
     classes = ROOT / ".worldline/gate/classes"
@@ -89,6 +99,22 @@ def trial(base, field, path):
         cwd=ROOT,
         check=True,
     )
+    script = Path(trial["script"])
+    original = script.read_text().splitlines()
+    if any(line.startswith("mod-config ") for line in original):
+        script = directory / "candidate.script"
+        rewritten = []
+        for line in original:
+            if line.startswith("mod "):
+                continue
+            if line.startswith("mod-config "):
+                rewritten.extend(
+                    "mod " + name + " " + pack["mods"][name]["sha256"]
+                    for name in pack["order"]
+                )
+                line = "mod-config " + digest
+            rewritten.append(line)
+        script.write_text("\n".join(rewritten) + "\n")
     trace = directory / "result.trace"
     subprocess.run(
         [
@@ -98,7 +124,7 @@ def trial(base, field, path):
             os.pathsep.join(map(str, (tools, classes))),
             "PackOfficialTrial",
             base,
-            trial["script"],
+            script,
             directory,
             trace,
         ],
