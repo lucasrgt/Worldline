@@ -46,8 +46,9 @@ final class WireFurnaceStepTest {
     }
     Path saved = dir.resolve("server/world");
     long time = WireFurnaceSave.levelTime(saved);
-    if (time != initial + (issueTick ? 1 : 0))
-      throw new IllegalStateException("lifecycle expected " + initial + " plus " + (issueTick ? 1 : 0) + ", saved " + time);
+    long expected = initial + (issueTick ? 1 : 0);
+    if (time != expected)
+      throw new IllegalStateException("lifecycle expected " + expected + ", saved " + time);
     Files.writeString(dir.resolve("ticks"), "start=" + initial + " stop=" + time + "\n");
     return saved;
   }
@@ -61,7 +62,8 @@ final class WireFurnaceStepTest {
   private static void request(PrintWriter out, BufferedReader in, String command, String expected) throws Exception {
     out.println(command);
     String reply = in.readLine();
-    if (!expected.equals(reply)) throw new IllegalStateException(command + " expected " + expected + ", got " + reply);
+    if (!expected.equals(reply))
+      throw new IllegalStateException(command + " expected " + expected + ", got " + reply);
   }
 
   private WireFurnaceStepTest() {}

@@ -9,7 +9,8 @@ final class WireFurnaceHandoff {
     int play(String phase, int port, int stepPort, Path state, Path directory) throws Exception;
   }
 
-  static void run(Path out, Path classes, Path jar, String candidate, boolean stepped, Client client) throws Exception {
+  static void run(Path out, Path classes, Path jar, String candidate, boolean stepped,
+      Client client) throws Exception {
     Path fixture = WireServerHandle.ensureFixtureWorld(out, classes, jar, "b1.7.3", false, true);
     Path run = Files.createTempDirectory(out, "furnace-handoff-");
     if (stepped) WireFurnaceStepTest.run(run.resolve("lifecycle"), fixture, candidate);
@@ -76,7 +77,8 @@ final class WireFurnaceHandoff {
     Path saved = serverDir.resolve("world");
     if (!Files.isRegularFile(saved.resolve("level.dat")))
       throw new IllegalStateException("missing saved world: " + dir);
-    if (stepped && WireFurnaceSave.levelTime(saved) != Math.addExact(WireFurnaceSave.levelTime(input), stopTick(phase)))
+    if (stepped && WireFurnaceSave.levelTime(saved) !=
+        Math.addExact(WireFurnaceSave.levelTime(input), stopTick(phase)))
       throw new IllegalStateException("saved Time does not match requested ticks in " + dir);
     return new Save(saved, WireFurnaceSave.verify(saved, phase, dir.resolve("furnace-nbt.txt")));
   }

@@ -135,7 +135,8 @@ public final class WireTickClient implements AutoCloseable {
 
   /** Finish a scripted run at a predeclared server tick after the client has disconnected. */
   public long finishAt(int stopTick) throws IOException {
-    if (socket == null || steps > stopTick) throw new IOException("cannot finish at tick " + stopTick + " after " + steps);
+    if (socket == null || steps > stopTick)
+      throw new IOException("cannot finish at tick " + stopTick + " after " + steps);
     long active = steps;
     while (steps < stopTick) step();
     return active;

@@ -73,7 +73,8 @@ final class WireFurnaceSave {
       case "collect" -> cook == 0 && slots.isEmpty();
       default -> throw new IllegalArgumentException(phase);
     };
-    if (!valid || playerIngots != (phase.equals("collect") ? 1 : 0)) throw new IOException("unexpected persisted furnace for " + phase + ": " + report);
+    if (!valid || playerIngots != (phase.equals("collect") ? 1 : 0))
+      throw new IOException("unexpected persisted furnace for " + phase + ": " + report);
     return burn;
   }
 
