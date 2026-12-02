@@ -132,13 +132,13 @@ public final class EvidencePinTest {
                 "qualified.commit=HEAD") + "\n";
     }
 
-    private static void write(Path root, String relative, String text) throws Exception {
+    static void write(Path root, String relative, String text) throws Exception {
         Path target = root.resolve(relative);
         Files.createDirectories(target.getParent());
         Files.writeString(target, text, StandardCharsets.UTF_8);
     }
 
-    private static void expectFail(Check action, String expectedFragment) throws Exception {
+    static void expectFail(Check action, String expectedFragment) throws Exception {
         try {
             action.run();
         } catch (Exception error) {
@@ -149,7 +149,7 @@ public final class EvidencePinTest {
     }
 
     @FunctionalInterface
-    private interface Check {
+    interface Check {
         void run() throws Exception;
     }
 }

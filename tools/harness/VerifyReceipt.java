@@ -46,7 +46,8 @@ final class VerifyReceipt {
         "commit=" + git(root, "rev-parse", "HEAD"), "tree=" + tree(root),
         "jdk=" + System.getProperty("java.runtime.version"),
         "jvm.flags=" + (JvmThroughput.flags().isEmpty() ? "none" : String.join(" ", JvmThroughput.flags())),
-        "evidence.sha256=" + evidenceHash(root, manifest.getProperty(key + ".evidence", "")),
+        "evidence.sha256=" + evidenceHash(root, manifest.getProperty(key + ".evidence", ""),
+            manifest.getProperty(key + ".evidence.legacy-prefix", "")),
         "cases=" + cases.size()));
     new TreeMap<>(cases).forEach((name, sha) -> lines.add("case." + name + "=" + sha));
     Path receipt = root.resolve(pin).resolveSibling("receipts").resolve(command.replaceAll("[^a-z0-9.+-]", "-")
@@ -56,12 +57,30 @@ final class VerifyReceipt {
     System.out.println("receipt: " + root.relativize(receipt) + " (" + result + ", " + cases.size() + " cases)");
   }
 
-  /** EvidencePin's hash: the SHA-256 of the sorted "path TAB sha256" lines of the entry's files. */
-  static String evidenceHash(Path root, String files) throws Exception {
+  /**
+   * EvidencePin's hash: the SHA-256 of the sorted "path TAB sha256" lines of the entry's files, each
+   * path spelled under its old prefix when the longest matching NEW of a {@code NEW|OLD} pair in
+   * {@code legacy} covers it (EvidencePin validates the pairs; the recorders compile this class
+   * without it).
+   */
+  static String evidenceHash(Path root, String files, String legacy) throws Exception {
+    TreeMap<String, String> prefixes = new TreeMap<>();
+    for (String pair : legacy.split(","))
+      if (!pair.isBlank()) {
+        String[] parts = pair.trim().split("\\|", -1);
+        prefixes.put(parts[0], parts[1]);
+      }
     TreeMap<String, String> sorted = new TreeMap<>();
     for (String file : files.split(","))
-      if (!file.isBlank())
-        sorted.put(file.trim(), HexDigest.sha256Hex(Files.readAllBytes(root.resolve(file.trim()))));
+      if (!file.isBlank()) {
+        String path = file.trim(), spelled = path, best = "";
+        for (String prefix : prefixes.keySet())
+          if (path.startsWith(prefix) && prefix.length() > best.length())
+            best = prefix;
+        if (!best.isEmpty())
+          spelled = prefixes.get(best) + path.substring(best.length());
+        sorted.put(spelled, HexDigest.sha256Hex(Files.readAllBytes(root.resolve(path))));
+      }
     StringBuilder listing = new StringBuilder();
     sorted.forEach((file, hash) -> listing.append(file).append('\t').append(hash).append('\n'));
     return HexDigest.sha256Hex(listing.toString().getBytes(StandardCharsets.UTF_8));

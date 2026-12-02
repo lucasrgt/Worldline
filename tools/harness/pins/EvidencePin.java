@@ -22,6 +22,9 @@ import java.util.TreeMap;
  * {@code evidence.sha256} is the SHA-256 of the sorted {@code path\tsha256\n} lines of those
  * files. {@code verify} recomputes every hash; {@code seal [GAME/]VARIANT/DOMAIN} rewrites the
  * hash after a reviewed evidence change.
+ *
+ * <p>An optional {@code <entry>.evidence.legacy-prefix} ({@link LegacyPrefix}) keeps a hash after a
+ * byte-for-byte move by hashing moved files under their old paths; a seal hashes the real paths.
  */
 final class EvidencePin {
     static final String MANIFEST = "evidence/manifest.properties";
@@ -64,6 +67,7 @@ final class EvidencePin {
         }
         List<EntryRef> entries = collectEntries(manifest, defaultGame, games);
         require(!entries.isEmpty(), MANIFEST + " lists no entries");
+        LegacyPrefix.requireEntries(manifest, entries.stream().map(EntryRef::keyPrefix).toList());
         for (EntryRef entry : entries) {
             verifyEntry(root, manifest, entry, artifacts.get(entry.game));
             counts.put(entry.game, counts.get(entry.game) + 1);
@@ -102,7 +106,8 @@ final class EvidencePin {
         require(!list(manifest, entry.keyPrefix + ".producers").isEmpty()
                 && !manifest.getProperty(entry.keyPrefix + ".qualify", "").isBlank(),
                 entry.keyPrefix + " must declare producers and a qualify command");
-        String actual = evidenceHash(root, list(manifest, entry.keyPrefix + ".evidence"));
+        String actual = evidenceHash(root, list(manifest, entry.keyPrefix + ".evidence"),
+                LegacyPrefix.parse(manifest, entry.keyPrefix));
         require(actual.equals(pin.getProperty("evidence.sha256")),
                 entry.keyPrefix + " evidence drifted from its PIN: " + actual);
         coverage(path, pin);
@@ -183,6 +188,7 @@ final class EvidencePin {
         lines.replaceAll(line -> line.startsWith("evidence.sha256=") ? "evidence.sha256=" + hash : line);
         Files.write(path, lines, StandardCharsets.UTF_8);
         System.out.println(match.keyPrefix + " evidence.sha256=" + hash);
+        LegacyPrefix.drop(root, match.keyPrefix);
         Path receipts = path.resolveSibling("receipts"); // receipts of the old evidence no longer apply
         if (Files.isDirectory(receipts))
             try (var files = Files.list(receipts)) {
@@ -195,16 +201,36 @@ final class EvidencePin {
         VerifyReceipt.write(root, match.keyPrefix, "seal", "resealed", Map.of());
     }
 
+    /** The hash of {@code files} under their real paths, as a seal and every new PIN write it. */
     static String evidenceHash(Path root, List<String> files) throws Exception {
+        return evidenceHash(root, files, Map.of());
+    }
+
+    /**
+     * The hash of {@code files}, each spelled under its legacy path when a {@code NEW} prefix of
+     * {@code legacy} (new prefix to old prefix) matches it. Fails when a pair matches no file or
+     * when two files end up under one spelling.
+     */
+    static String evidenceHash(Path root, List<String> files, Map<String, String> legacy) throws Exception {
         require(!files.isEmpty(), "an entry must list evidence files");
         Map<String, String> sorted = new TreeMap<>();
+        Set<String> used = new LinkedHashSet<>();
         for (String file : files) {
             require(!file.contains("..") && !file.startsWith("/"),
                     "evidence path escapes the root: " + file);
             Path path = root.resolve(file);
             require(Files.isRegularFile(path), "evidence file is missing: " + file);
-            sorted.put(file, sha256(Files.readAllBytes(path)));
+            String spelled = file;
+            String prefix = LegacyPrefix.longest(legacy.keySet(), file);
+            if (prefix != null) {
+                used.add(prefix);
+                spelled = legacy.get(prefix) + file.substring(prefix.length());
+            }
+            require(sorted.put(spelled, sha256(Files.readAllBytes(path))) == null,
+                    "two evidence files are hashed as " + spelled);
         }
+        for (String prefix : legacy.keySet())
+            require(used.contains(prefix), "stale legacy-prefix: no listed evidence file lives under " + prefix);
         StringBuilder listing = new StringBuilder();
         sorted.forEach((file, hash) -> listing.append(file).append('\t').append(hash).append('\n'));
         return sha256(listing.toString().getBytes(StandardCharsets.UTF_8));
