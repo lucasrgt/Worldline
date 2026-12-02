@@ -78,7 +78,7 @@ final class HookCensus {
     }
 
     private static String safe(String symbol) {
-        return symbol.replaceAll("[^A-Za-z0-9_]", "_");
+        return symbol.replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_+|_+$", "");
     }
 
     private static String hash(String value) {
