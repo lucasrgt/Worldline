@@ -14,8 +14,11 @@
 # Names are neutral and describe behaviour; they never copy a loader's or the game's internal names.
 
 surface lazuli-hooks
-status draft
-version 0
+status stable
+version 1
+# These ledgers supply typed host access and overriding callbacks. A Ref preserves object identity.
+census b1.7.3 tools/harness/subsystems/mod-surface-b1.7.3.tsv
+census 1.2.5 tools/harness/subsystems/mod-surface-1.2.5.tsv
 seed basemod 16 overridable methods
 seed basemodmp 7 overridable methods
 seed modloader 45 ModLoader and 18 ModLoaderMp static method names; 18 seed calls, reflection and texture helpers are out
