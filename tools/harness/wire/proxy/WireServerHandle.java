@@ -197,6 +197,10 @@ final class WireServerHandle implements AutoCloseable {
     }
   }
 
+  void closeConsole() throws IOException {
+    process.getOutputStream().close();
+  }
+
   private void requestStop() throws IOException {
     if (process.isAlive() && stepPort == 0) {
       Writer w = new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8);

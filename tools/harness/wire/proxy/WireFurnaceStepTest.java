@@ -22,6 +22,10 @@ final class WireFurnaceStepTest {
          var peer = connect(server.port())) {
       var in = new BufferedReader(new InputStreamReader(control.getInputStream(), StandardCharsets.UTF_8));
       var out = new PrintWriter(control.getOutputStream(), true, StandardCharsets.UTF_8);
+      if (!issueTick) {
+        server.closeConsole();
+        BoundedSleep.millis(250);
+      }
       request(out, in, "ACCEPT 0", "OK");
       if (issueTick) {
         out.print("ST");
