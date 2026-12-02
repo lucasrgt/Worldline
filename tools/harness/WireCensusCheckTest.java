@@ -1,9 +1,7 @@
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Stream;
 
 /** Self-tests for {@link WireCensusCheck}. */
 public final class WireCensusCheckTest {
@@ -48,7 +46,7 @@ public final class WireCensusCheckTest {
                     "coverage.floor.packet-dirs=50"), StandardCharsets.UTF_8);
             expectFailure(tmp, "lowered PIN floor");
         } finally {
-            deleteTree(tmp);
+            SafeTreeDelete.delete(tmp);
         }
         System.out.println("  wire census check self-test: passed (" + live + ")");
     }
@@ -69,13 +67,5 @@ public final class WireCensusCheckTest {
             return;
         }
         throw new IllegalStateException("WireCensusCheck should have rejected " + label);
-    }
-
-    private static void deleteTree(Path target) throws Exception {
-        try (Stream<Path> walk = Files.walk(target)) {
-            for (Path p : walk.sorted(Comparator.reverseOrder()).toList()) {
-                Files.deleteIfExists(p);
-            }
-        }
     }
 }
