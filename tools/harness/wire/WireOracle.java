@@ -62,12 +62,13 @@ public final class WireOracle {
     Path serverJar = jarPath("artifacts/minecraft-" + game + "-server.properties");
     Path classes = build(clientJar, serverJar, game,
         "selftest".equals(mode) || "compare".equals(mode));
+    boolean sensitivity = mode.startsWith("sensitivity-");
     List<String> cmd = new ArrayList<>(List.of(
         javaTool("java"),
         "-Xms64m", "-Xmx1g",
         "-Djava.awt.headless=true",
         "-cp", classes.resolve("proxy").toString(),
-        "WireRunner",
+        sensitivity ? "WireSensitivityRunner" : "WireRunner",
         root.toString(),
         out.toString(),
         classes.toString(),
@@ -83,7 +84,7 @@ public final class WireOracle {
       pb.environment().put("WORLDLINE_VERIFY", "fast");
     }
     Process process = pb.start();
-    int exit = waitFor(process, 600);
+    int exit = sensitivity ? process.waitFor() : waitFor(process, 600);
     if (exit != 0) {
       System.exit(exit);
     }
