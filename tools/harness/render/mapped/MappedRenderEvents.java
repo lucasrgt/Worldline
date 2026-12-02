@@ -19,7 +19,8 @@ final class MappedRenderEvents {
   private MappedRenderEvents() {
   }
 
-  static void apply(Minecraft mc, World world, List<Entity> tracked, RenderScene.EventOp event) {
+  static void apply(Minecraft mc, World world, List<Entity> tracked, RenderScene.EventOp event)
+      throws Exception {
     String[] a = event.args();
     switch (event.action()) {
       case "walk": {
@@ -96,7 +97,10 @@ final class MappedRenderEvents {
         break;
       }
       default:
-        throw new IllegalArgumentException("unknown event action: " + event.action());
+        if (!RenderSceneEvents.apply(mc, world, tracked, event)) {
+          throw new IllegalArgumentException("unknown event action: " + event.action());
+        }
+        break;
     }
   }
 

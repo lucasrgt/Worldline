@@ -185,8 +185,9 @@ final class RenderRunLoop {
    * tutorial while the achievement is locked, and a sequence counts its hurt time down.
    */
   private void heldPlayerTick(Object player, boolean live) {
-    if (player == null) {
-      return;
+    if (player == null || live && ((List<?>) get(mc("theWorld"), WORLD + ":loadedEntityList"))
+        .contains(player)) {
+      return; // a joined camera player (join-camera) runs its own onLivingUpdate
     }
     Object inventory = get(null, SRC + "AchievementList:openInventory");
     if (!(Boolean) call(mc("statFileWriter"),

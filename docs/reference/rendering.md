@@ -11,17 +11,18 @@ The render & GUI oracle executes the real Minecraft Beta 1.7.3 client renderer a
 strictly offscreen on software Mesa `llvmpipe` with no visible window, no X11 or Wayland display
 connection, no wall clock, no background network or audio threads, and deterministically seeded
 randomness. It freezes raw framebuffer SHA-256 digests and perceptual-tolerant image statistics
-across **172 canonical scenes** and **831 frames**: **153 still scenes** (`render-scene 1` /
+across **187 canonical scenes** and **1304 frames**: **153 still scenes** (`render-scene 1` /
 `render-evidence 1`; 19 baseline scenes, 49 coverage scenes, 76 probe scenes and 9 render noise
 scenes) covering Overworld
 & Nether terrain, the Beta 1.7.3 video options matrix, entity angle and hurt-effect closeups,
 first-person arm/item and F5 third-person views, block render-type closeups, every reachable
 `GuiScreen` subclass, container hover tooltips, a first-party procedural texture pack, GUI flows
 driven through real button, slot and key input, a frame per visible settings value, HUD and
-first-person overlays, client file paths and the vanilla pixel noise, plus **19 multi-tick animation sequences**
-(`render-scene 2` / `render-evidence 2`, 678 frames) covering Beta 1.7.3 mob, player, damage and
-death animations, block cracks, the first-person swing and the portal texture, with per-frame
-luminance delta grids. The `probe` scenes also write widget, field, slot and file dumps (see Scene
+first-person overlays, client file paths and the vanilla pixel noise, plus **34 multi-tick animation sequences**
+(`render-scene 2` / `render-evidence 2`, 1151 frames) covering Beta 1.7.3 mob, player, damage and
+death animations, block cracks, the first-person swing, the portal texture, remote players,
+thrown, falling and primed entities, pistons, spawners, particles, weather, the held map and the
+statistics and achievement screens, with per-frame luminance delta grids. The `probe` scenes also write widget, field, slot and file dumps (see Scene
 probes). A 4-process client
 `options.txt` persistence round-trip runs beside the scenes.
 
@@ -119,12 +120,12 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
 | `tools/harness/render/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
 | `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo) and ASM `RenderRewriter` |
-| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderProbe`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
+| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
 | `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate` |
-| `tools/harness/render/scenes/` | Committed scene scripts: 153 `render-scene 1` stills + 19 `render-scene 2` animation sequences (172 files) |
-| `tools/harness/render/evidence/` | Committed evidence: 153 `render-evidence 1` stills + 19 `render-evidence 2` sequences (172 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `tools/harness/render/scenes/` | Committed scene scripts: 153 `render-scene 1` stills + 34 `render-scene 2` animation sequences (187 files) |
+| `tools/harness/render/evidence/` | Committed evidence: 153 `render-evidence 1` stills + 34 `render-evidence 2` sequences (187 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
@@ -166,10 +167,10 @@ sequence).
 
 | Directive | Arguments / meaning |
 | --- | --- |
-| `sequence` | `ticks=<N> [step=<S>] [partials=<p0,p1,...>]` — steps `N` consecutive deterministic game ticks (`tick 0..N-1`) with fixed camera and captures every `partial` on ticks where `tick % step == 0`. Each tick advances `RenderClock` by 50 ms, runs the sequence tick of Run loop (mob spawning off) and drains light and dirty chunks before rendering `partials` (testing both tick-to-tick simulation and sub-tick interpolation). |
+| `sequence` | `ticks=<N> [step=<S>] [from=<F>] [partials=<p0,p1,...>]` — steps `N` consecutive deterministic game ticks (`tick 0..N-1`) with fixed camera and captures every `partial` on ticks where `tick >= F` and `(tick - F) % step == 0` (`F` defaults to 0 and is written in the evidence header only when set). Each tick advances `RenderClock` by 50 ms, runs the sequence tick of Run loop (mob spawning off) and drains light and dirty chunks before rendering `partials` (testing both tick-to-tick simulation and sub-tick interpolation). |
 | `player-in-world` | `0` or `1` — registers the fixed camera `EntityPlayerSP` in `world.playerEntities` (without adding it to `loadedEntityList`) so mobs (`EntityCreeper`, `EntityGhast`, `EntitySlime`, `EntityWolf`) detect the player organically while the camera stays fixed. |
 | `other-player` | `username x y z yaw [held=<itemId>]` — spawns a deterministic local-skin `EntityOtherPlayerMP` (`skinUrl=null`, `/mob/char.png`) tracked by index after `mob` directives. |
-| `event` | `<tick> <action> [args...]` — triggers an authentic Beta 1.7.3 gameplay action at the start of `<tick>` before advancing that tick: `walk <idx> <tx> <ty> <tz>` (`world.getEntityPathToXYZ`), `walk-direct <idx> <tx> <ty> <tz>` (direct `PathEntity`), `target <idx> <camera\|idx\|none>`, `look-interest <idx> <camera\|idx> [ticks]`, `hold-slot <slot>`, `damage <idx> <amount> [attacker]`, `camera-hurt <yaw>`, `heal <idx> <amount>`, `shear <idx>` (`EntitySheep.interact` with shears), `move-player <idx> <x> <y> <z> <yaw> <steps>` (`setPositionAndRotation2`), `swing <idx>` (`EntityPlayer.swingItem`), `slime-hop <idx> [delay]`. |
+| `event` | `<tick> <action> [args...]` — triggers an authentic Beta 1.7.3 gameplay action at the start of `<tick>` before advancing that tick: `walk <idx> <tx> <ty> <tz>` (`world.getEntityPathToXYZ`), `walk-direct <idx> <tx> <ty> <tz>` (direct `PathEntity`), `target <idx> <camera\|idx\|none>`, `look-interest <idx> <camera\|idx> [ticks]`, `hold-slot <slot>`, `damage <idx> <amount> [attacker]`, `camera-hurt <yaw>`, `heal <idx> <amount>`, `shear <idx>` (`EntitySheep.interact` with shears), `move-player <idx> <x> <y> <z> <yaw> <steps>` (`setPositionAndRotation2`), `swing <idx>` (`EntityPlayer.swingItem`), `slime-hop <idx> [delay]`. `RenderSceneEvents` adds verbs that are each one vanilla call (`<who>` is an index or `camera`): `equip <who> <slot> <itemId> [damage]` (`outfitWithItem`, the `Packet5` handler; slot 0 held, 1..4 boots to helmet, `-1` empties), `sneak <who> 0\|1` (`DataWatcher.updateWatchedObjectsFromList` with flag bit 1 of byte 0, the `Packet40` handler), `status <who> <code>` (`handleHealthUpdate`, the `Packet38` handler), `use-item <who>` (`PlayerController.sendUseItem` with the held stack, skipped without one as `Minecraft.clickMouse` does), `use-block <x> <y> <z> <side>` (`sendPlaceBlock` for the camera player), `break-block <x> <y> <z> <side>` (`sendBlockRemoved`), `set-block <x> <y> <z> <id> [meta]` (`World.setBlockAndMetadataWithNotify`), `strike <x> <y> <z>` (`World.addWeatherEffect` with a new `EntityLightningBolt`), `key-state <code> 0\|1` (`EntityPlayerSP.handleKeyPress`), `join-camera` (`World.spawnPlayerWithLoadedChunks`: the world ticks the camera player from then on, and the run loop stops replaying its held tick), `craft <itemId> <count>` (`ItemStack.onCrafting`, the stats call of `SlotCrafting.onPickupFromSlot`). |
 
 ## Scene probes (`probe`, `probe-before`, `probe-after`)
 
@@ -198,6 +199,7 @@ OP...` runs a probe op at the start of that tick. Every op first writes `probe <
 | `partial-time` | Calls `PlayerController.setPartialTime(partial)` before every frame, as `Minecraft.run` does |
 | `vignette N` | `GuiIngame.renderVignette` `N` times with the player's brightness (each call moves `prevVignetteBrightness` 1%, as one frame does) and the value after them; the frame itself shows the settled vignette (Run loop) |
 | `chat-age N` | Every HUD chat line aged `N` ticks |
+| `mouse GX GY BUTTON` | The cursor at GUI coordinates and button 0 held (`1`) or released (`0`); every following frame's `updateCameraAndRender` passes them to `drawScreen`, and `GuiSlot` and `GuiAchievements` poll the button there |
 | `fish X Y Z` | `new EntityFish(world, player)` moved to `X Y Z` and joined to the world |
 | `sound-boundary` | `SoundManager.loadSoundSettings` (volumes must be 0, so no library loads), then the manager is marked loaded with a `SoundSystem` subclass that is never constructed and ignores `stop`/`setVolume`: the volume sliders run unchanged |
 | `home` | `Minecraft.minecraftDir` set to the run directory (`GuiTexturePacks` reads `getMinecraftDir()`) |
@@ -755,9 +757,9 @@ total).
   reimplementations (Lazuli) should compare against the calibrated `channel_mean`, `hist_*_16`, and
   `luma_grid` thresholds above.
 - **Interactive GUI events:** `flow-*` scenes drive button clicks, slot clicks, typing and
-  `GuiSlot` selection through the screens' own input methods (see Scene probes). Not driven:
-  `GuiSlot` and `GuiAchievements` mouse dragging and the scroll bar, `GuiStats` Blocks and Items
-  tabs with counters, the multiplayer-only actions (Leave Bed and Escape in `GuiSleepMP` send a
+  `GuiSlot` selection through the screens' own input methods (see Scene probes);
+  `anim-stats-sort` and `anim-achievements-drag` hold the mouse button across frames. Not driven:
+  the `GuiSlot` scroll bar drag, the multiplayer-only actions (Leave Bed and Escape in `GuiSleepMP` send a
   `Packet19` through `EntityClientPlayerMP`; `GuiDownloadTerrain.updateScreen` needs a
   `NetClientHandler`; chat and sign packets are only sent in multiplayer), and `GuiUnused`
   (unreachable, above).
@@ -768,9 +770,10 @@ total).
   connect flow only reaches a refused loopback port.
 - **F2:** the key poll (`screenshotListener`) belongs to `Minecraft.run`; the probe calls
   `ScreenShotHelper.saveScreenshot` directly.
-- **Multiplayer / online-only render paths:** `RenderPlayer` remote nameplates, `deadmau5` ears,
-  downloaded skin/cape HTTP textures (`ImageBufferDownload`), `RenderFish` bobber casting, and
-  `MapItemRenderer` live map updates remain outside the offline single-frame scope.
-- **Camera motion:** Sequence scenes keep the camera fixed while world ticks and entities advance
-  (except for `EntityRenderer.hurtCameraEffect` roll in `anim-entity-hurt`); first-person
-  interactive input replay is outside this harness.
+- **Online-only render paths:** the `deadmau5` ears and the cape need a skin or cape downloaded
+  over HTTP (`ThreadDownloadImage`, `ImageBufferDownload`), and the harness clears every skin and
+  cape URL; the remote sleeping pose (`Packet17`) is not driven. `renderer:RenderPlayer` stays
+  `PARTIAL` for these.
+- **Camera motion:** Sequence scenes keep the camera fixed while world ticks and entities advance,
+  except `anim-entity-hurt` (hurt roll), `anim-underwater-warp` (mouse deltas) and
+  `anim-held-map-walk` (the joined camera player walks on the forward key).

@@ -199,7 +199,7 @@ final class MappedRenderGame implements RenderGame {
   }
 
   @Override
-  public void applyEvent(RenderScene scene, RenderScene.EventOp event) {
+  public void applyEvent(RenderScene scene, RenderScene.EventOp event) throws Exception {
     MappedRenderEvents.apply(mc, world, tracked, event);
   }
 

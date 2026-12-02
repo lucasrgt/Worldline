@@ -105,7 +105,7 @@ public final class RenderDriver {
         }
       }
       game.advanceTick(scene);
-      if (tick % scene.seqStep != 0) {
+      if (tick < scene.seqFrom || (tick - scene.seqFrom) % scene.seqStep != 0) {
         continue;
       }
       for (float partial : scene.seqPartials) {

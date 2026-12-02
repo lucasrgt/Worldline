@@ -185,6 +185,7 @@ public final class RenderSequenceStats {
     out.append("no_window ").append(proof.summaryLine()).append('\n');
     out.append("sequence ticks=").append(scene.seqTicks)
         .append(" step=").append(scene.seqStep)
+        .append(scene.seqFrom > 0 ? " from=" + scene.seqFrom : "")
         .append(" partials=").append(formatPartials(scene.seqPartials))
         .append(" frames=").append(frames.size()).append('\n');
     out.append("sequence_sha256 ").append(seqSha).append('\n');
