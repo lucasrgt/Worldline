@@ -44,6 +44,7 @@ key games game-list required v2
 key game game-id required
 key entries entry-list required
 key {game}.entries entry-list optional v2
+# Informational: a one-line name for people. No code reads it.
 key {entry}.title text required
 # Must equal evidence/<game>/<variant>/<domain>/PIN.
 key {entry}.pin pin-path required

@@ -30,10 +30,13 @@ vanilla/protocol.evidence=evidence/b1.7.3/vanilla/protocol/suite.tsv
 | `game` | Default game version for unqualified `<variant>/<domain>` entries |
 | `entries` | Comma-separated `<variant>/<domain>` (default game) or `<game>/<variant>/<domain>` keys |
 | `<game>.entries` | Optional comma-separated `<variant>/<domain>` keys belonging to `<game>` (keyed `<game>/<variant>/<domain>.*`) |
-| `<entry>.title` | One-line name |
+| `<entry>.title` | One-line name; informational, no code reads it |
 | `<entry>.pin` | Path of the entry's PIN; must equal `evidence/<game>/<variant>/<domain>/PIN` |
 | `<entry>.evidence` | Comma-separated evidence files the PIN binds |
 | `<entry>.evidence.legacy-prefix` | Optional `NEW\|OLD` pairs for files moved since the seal (see [Moving evidence without a reseal](#moving-evidence-without-a-reseal)) |
+| `<entry>.producers` | Comma-separated path prefixes whose content decides the evidence; a change under one selects the entry in `--qualify-changed` and `--changed` |
+| `<entry>.qualify` | The command that replays the entry (`--qualify-changed` runs it; `--changed` runs it with `--fast`) |
+| `<entry>.scoped` | Optional prefix, such as `smokes/`, whose next path segment names one scenario; a change only under it replays those scenarios (`WORLDLINE_QUALIFY_ONLY`) |
 | `<entry>.cases`, `<entry>.case.<name>` | Named cases and the path stem of their files |
 
 Case names are semantic. Until Lazuli reads the manifest, `server-simulation` maps its cases to
@@ -57,7 +60,7 @@ A PIN is a `.properties` file: `schema=2` for the `vanilla` variant, `schema=3` 
 | `divergence` | Number of unexplained mismatches; must be `0` |
 | `coverage.<metric>` | Measured coverage as `covered/total` |
 | `coverage.floor.<metric>` | Minimum percentage for that metric |
-| `qualified.commit` | Informational: the commit the evidence was produced at |
+| `qualified.commit` | The commit the evidence was last qualified at. `--qualify-changed` (`ChangedDomains`) replays the entry when a producer changed since it; a commit git cannot resolve replays the whole domain |
 
 ### Schema 3: a loader or mod set
 
@@ -76,6 +79,9 @@ the one rule for these keys: the PIN verify (`EvidencePin.modSet`) and the serve
 | `mod.config.sha256` | Required: SHA-256 of the sorted `path<TAB>sha256<LF>` lines of the configuration files |
 | `hazard.N`, `hazard.N.reason` | Each nondeterminism hazard the agent may meet, with its reason |
 | `loader.jvm.N`, `loader.main`, `loader.mappings`, `loader.remapped`, `loader.remapped.sha256`, `loader.mod-seed` | Launch details of a Knot or seeded run |
+| `neutral.mask`, `neutral.difference.<case>`, `neutral.divergence.<case>`, `neutral.divergence.<case>.tick` | How a loader-neutral case may differ from frozen vanilla |
+| `mod.descriptors.dir`, `mod.scripts.dir`, `baseline.variant` | Optional, for local-only variants; no committed PIN has `baseline.variant` |
+| `build.reproducible`, `neutral.differences`, `neutral.divergences` | Informational: the probe's reproducible build command (or `-`) and the counts of `neutral.difference.<case>` and `neutral.divergence.<case>` keys. No code reads them |
 
 [Mod variants](server-simulation.md#mod-variants) describes how a run uses them, and
 `contracts/formats/evidence-pin.format` lists every key with its type.

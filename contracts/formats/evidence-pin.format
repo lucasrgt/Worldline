@@ -66,6 +66,8 @@ key inputs text required
 key twins twins required
 # EvidencePin requires exactly 0.
 key divergence uint required
+# The commit the evidence was last qualified at. ChangedDomains (--qualify-changed) diffs the tree
+# against it; a value git cannot resolve replays the whole domain.
 key qualified.commit commit required
 key coverage.{metric} ratio optional
 key coverage.floor.{metric} percent optional
@@ -93,16 +95,22 @@ key loader.mappings token optional v3
 key loader.remapped path optional v3
 key loader.remapped.sha256 sha256 optional v3
 key loader.mod-seed long optional v3
-# Exactly one of mod.config.dir (a directory or -) and mod.config.pins.
+# Exactly one of mod.config.dir (a directory or -) and mod.config.pins. No committed PIN has
+# mod.config.pins; the local-only third-party PINs under local/evidence use it (mods-1.2.5.md).
 key mod.config.dir path-or-dash optional v3
 key mod.config.pins path optional v3
 key mod.config.sha256 sha256 required v3
 key mod.descriptors.dir path optional v3
 key mod.scripts.dir path optional v3
+# Reserved for local-only PINs (server-simulation.md, local-only mod variants): no committed PIN
+# has it; ServerLockstepVariant.baselineId falls back to the id before "+".
 key baseline.variant token optional v3
+# Informational: the command that rebuilds a first-party mod reproducibly, or -. No code reads it.
 key build.reproducible text optional v3
 key neutral.mask mask optional v3
+# Informational: the count of neutral.difference.{case} keys. No code reads it.
 key neutral.differences uint optional v3
+# Informational: the count of neutral.divergence.{case} keys. No code reads it.
 key neutral.divergences uint optional v3
 key neutral.difference.{case} text optional v3
 key neutral.divergence.{case} text optional v3
