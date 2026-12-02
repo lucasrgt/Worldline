@@ -1,0 +1,1192 @@
+# The client lockstep trace: what the vanilla client did and saw, tick by tick. Written by the
+# b1.7.3 headless driver (driver/), the b1.7.3 real-window driver (ClientstepWindow*) and the
+# 1.2.5 driver (driver125/). The version is the script's `trace` key: every level keeps the lines
+# of the level below except where a block says otherwise.
+#
+#   1  ticks, player, inventory, ray, dig, entities, chunks, blocks, counts, digests
+#   2  feel: particles, sounds, music and cave countdowns, camera, overlays, HUD, hand, TextureFX
+#   3  per-entity animation state (`a`)
+#   4  perception events: `s` and `x` become events, the counts move to `sc` and `ax`, `se` and
+#      `pf` stop
+#   5  statistics, achievements and the stats files (b1.7.3 headless only)
+#
+# The 1.2.5 driver writes versions 1 to 3 with its own line set: `config` starts with
+# `game=1.2.5`, the summary has `tiles=`, `p` carries sprint, food, XP, capabilities and potions,
+# and it adds `te`, `te-` and `rf`. Blocks labelled `*-125` are those lines; the schema cannot
+# tie them to `game=1.2.5`, so a b1.7.3 trace with a 1.2.5 line still passes the line check.
+# Connect mode (`world connect`) adds `c=`, `ei`, `mp`, `peer` and `net`; the real window adds
+# the `w?` lines (`wh`, `wb`, `ws`, `wm`, `wp`, `wd`).
+#
+# Doubles and floats are raw IEEE-754 bits in lowercase hex without leading zeros
+# (Long/Integer.toHexString); Random states are the 48-bit seed in hex.
+format client-trace
+status stable
+versions 1 2 3 4 5
+kind lines
+header client-trace {version}
+doc docs/reference/client-simulation.md#trace-format-client-trace-1
+evidence tools/harness/clientstep/evidence/*.trace
+type number /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?/
+type integer /[-+]?[0-9]+/
+type key-name /forward|back|left|right|jump|sneak|inventory|drop|escape|h[1-9]|[0-9]+/
+type maybe-int /-?[0-9]+|-/
+type maybe-hex /[0-9a-f]+|-/
+type gui-point /-?[0-9]+,-?[0-9]+/
+type click /-?[0-9]+,-?[0-9]+|no-screen|missing/
+type stack /-|[0-9]+:-?[0-9]+:-?[0-9]+(?:#[0-9a-f]{16})?/
+type flag-timer /[01]:-?[0-9]+/
+type potions /[0-9]+:-?[0-9]+:-?[0-9]+(?:,[0-9]+:-?[0-9]+:-?[0-9]+)*/
+type fx-count /[a-z0-9-]+=[0-9]+/
+type packet-id /0x[0-9A-F]{2}/
+type pcm /[0-9a-f]{16}:[0-9]+|-|unreadable/
+enum world flat generated connect
+enum render frames none
+enum state down up
+enum switch on off
+enum weather clear rain thunder
+enum screen - inventory crafting chest furnace dispenser enchant brewing gameover menu sign chat sleep mainmenu selectworld connecting terrain connectfailed other
+enum positional-source entity world
+enum relative-source ui music
+enum stat-site pickup craft smelt kill pig rail ?
+enum sound-kind sound fx stream
+enum direction < >
+# Writers. The tag of a tick line is the observe() head ("setup", "t " + tick); the window audio
+# lines are queued as {"ws", ...} pairs.
+writer tools/harness/clientstep/driver/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
+writer tools/harness/clientstep/driver/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
+writer tools/harness/clientstep/driver/ClientstepChunks.java line\("([a-z+=-]+)
+writer tools/harness/clientstep/driver/ClientstepInputs.java "(i) "
+writer tools/harness/clientstep/driver/ClientstepRejoin.java return "(i) rejoin
+writer tools/harness/clientstep/driver/ClientstepFeel.java (?:line\(|\(|StringBuilder\(|return )"([a-z]+)(?: |"\))
+writer tools/harness/clientstep/driver/ClientstepAnim.java StringBuilder\("([a-z]+) "
+writer tools/harness/clientstep/driver/ClientstepPerception.java lines\.add\("([a-z]+) "
+writer tools/harness/clientstep/driver/ClientstepStats.java lines\.add\("([a-z]+) "
+writer tools/harness/clientstep/driver/ClientstepStatsFile.java line\("([a-z]+)[ "]
+writer tools/harness/clientstep/driver/ClientstepConnect.java (?:line\(|String value = |echo = )"([a-z]+) "
+writer tools/harness/clientstep/driver/ClientstepNet.java line\("([a-z]+) "
+writer tools/harness/clientstep/driver/ClientstepWindowHooks.java line\("([a-z-]+)[ "]
+writer tools/harness/clientstep/driver/ClientstepWindowAudio.java new String\[\] \{"([a-z]+)"
+writer tools/harness/clientstep/driver125/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
+writer tools/harness/clientstep/driver125/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
+writer tools/harness/clientstep/driver125/ClientstepState.java (?:line\(|StringBuilder\()"([a-z-]+)[ "]
+writer tools/harness/clientstep/driver125/ClientstepAnim.java StringBuilder\("([a-z]+) "
+writer tools/harness/clientstep/driver125/ClientstepChunks.java line\("([a-z+=-]+)
+writer tools/harness/clientstep/driver125/ClientstepInputs.java "(i) "
+writer tools/harness/clientstep/driver125/ClientstepRejoin.java return "(i) rejoin
+reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset (?:probe\.startsWith\("|CLIENT_SIMULATION \|\| header\.startsWith\(")([a-z-]+) "
+reader tools/harness/crosscheck/CrossCheckLight.java subset line\.startsWith\("([a-z+-]+) "\)
+reader tools/harness/crosscheck/CrossCheckBlocks.java subset basicsJoined\.contains\("([a-z]+)
+reader tools/harness/clientstep/runner/ClientstepRunner.java subset line\.startsWith\("([a-z]+) "\)
+reader tools/harness/clientstep/runner/ClientstepWindowAudit.java subset line\.startsWith\("([a-z]+) "\)
+# ---- preamble ---------------------------------------------------------------------------------
+line script once
+  sha256 sha256
+line seeds once
+  world= long
+  rand= long
+  dist= long
+  math= long
+  entity= long
+  container= long
+  display= long
+line config b173 once
+  world= world
+  render= render
+  difficulty= uint
+  ticks= uint
+  digest-every= uint
+  entity-radius= uint
+  trace= /[2-5]/ v2-5
+line config 125 v1-3 once
+  'game=1.2.5'
+  world= world
+  render= render
+  difficulty= uint
+  ticks= uint
+  digest-every= uint
+  entity-radius= uint
+  trace= /[23]/ v2-3
+# real window: GL renderer (spaces as _), display size and the sound pools
+line wh v1-4 once
+  gl= token
+  display= /[0-9]+x[0-9]+/
+  al= bool
+  sounds= uint
+  streaming= uint
+  music= uint
+  pools= hex16
+# real window: the Math.random state after startGame and the title frame
+line wb v1-4 once
+  math= hex
+# the world spawn (0 0 0 in connect mode, whose player is `-` until the login)
+line origin once
+  x int
+  y int
+  z int
+  player= maybe-int
+# ---- tick summaries ---------------------------------------------------------------------------
+# `setup` is the state before tick 1; `t TICK` follows each tick. Without a world (rejoin menus,
+# before a connect login, after a disconnect) time, rng, entities and dim are `-`.
+line setup b173 once
+  time= maybe-int
+  rng= maybe-hex
+  math= hex
+  display= uint
+  next-id= uint
+  entities= maybe-int
+  screen= screen
+  focus= bool01
+  dim= maybe-int
+  renders= uint ?
+line t b173
+  tick uint
+  time= maybe-int
+  rng= maybe-hex
+  math= hex
+  display= uint
+  next-id= uint
+  entities= maybe-int
+  screen= screen
+  focus= bool01
+  dim= maybe-int
+  renders= uint ?
+line setup 125 v1-3 once
+  time= maybe-int
+  rng= maybe-hex
+  math= hex
+  display= uint
+  next-id= uint
+  entities= maybe-int
+  tiles= maybe-int
+  screen= screen
+  focus= bool01
+  dim= maybe-int
+  renders= uint ?
+line t 125 v1-3
+  tick uint
+  time= maybe-int
+  rng= maybe-hex
+  math= hex
+  display= uint
+  next-id= uint
+  entities= maybe-int
+  tiles= maybe-int
+  screen= screen
+  focus= bool01
+  dim= maybe-int
+  renders= uint ?
+# ---- player -----------------------------------------------------------------------------------
+# posY is the eye position
+line p b173
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+  yaw bits32
+  pitch bits32
+  g= bool01
+  fall= bits32
+  hp= int
+  air= int
+  fire= int
+  hurt= int
+  sneak= bool01
+  ride= maybe-int
+  sleep= flag-timer
+  portal= bits32
+  dead= bool01
+line p 125 v1-3
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+  yaw bits32
+  pitch bits32
+  g= bool01
+  fall= bits32
+  hp= int
+  air= int
+  fire= int
+  hurt= int
+  sneak= bool01
+  sprint= bool01
+  ride= maybe-int
+  sleep= flag-timer
+  portal= bits32
+  dead= bool01
+  food= /-?[0-9]+:[0-9a-f]+:[0-9a-f]+:-?[0-9]+/
+  xp= /-?[0-9]+:-?[0-9]+:[0-9a-f]+/
+  cap= /[01]{4}/
+  fx= potions ?
+# currentItem and the first 16 hex of the SHA-256 of the I text
+line inv
+  slot= int
+  hash= hex16
+# whenever the inventory text changes: 36 main stacks, 4 armour, the cursor, the open container
+# (and, 1.2.5, the enchantment levels)
+line I
+  main stack +
+  '|'
+  armour stack +
+  '|'
+  'cursor'
+  cursor stack
+line I window
+  main stack +
+  '|'
+  armour stack +
+  '|'
+  'cursor'
+  cursor stack
+  '|'
+  'window'
+  window int
+  slots stack *
+line I window-ench
+  main stack +
+  '|'
+  armour stack +
+  '|'
+  'cursor'
+  cursor stack
+  '|'
+  'window'
+  window int
+  slots stack *
+  '|'
+  'ench'
+  ench /-?[0-9]+,-?[0-9]+,-?[0-9]+/
+# 1.2.5: tile entities within entity-radius, added or changed (NBT hash) and removed
+line te v1-3
+  x int
+  y int
+  z int
+  name token
+  nbt hex16
+line te- v1-3
+  x int
+  y int
+  z int
+# Minecraft.objectMouseOver as runTick left it
+line r none
+  '-'
+line r block
+  'b'
+  x int
+  y int
+  z int
+  side int
+  hit-x bits64
+  hit-y bits64
+  hit-z bits64
+line r entity
+  'e'
+  id int
+  hit-x bits64
+  hit-y bits64
+  hit-z bits64
+# PlayerControllerSP dig state, when it changes
+line m
+  x int
+  y int
+  z int
+  damage= bits32
+  step= bits32
+  wait= int
+# ---- entities ---------------------------------------------------------------------------------
+# every other entity within entity-radius, in loadedEntityList order; name is the EntityList id,
+# PlayerSP, LightningBolt, FishHook, OtherPlayerMP, ThrownPotion (1.2.5) or other
+line e living
+  id int
+  name token
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+  hp= int
+  fx= potions ?
+  rider= int ?
+line e item
+  id int
+  name token
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+  item= stack
+  age= int
+  hover= bits32 v2-5
+  rider= int ?
+line e other
+  id int
+  name token
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+  rider= int ?
+line e xporb-125 v1-3
+  id int
+  name token
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+  xp= int
+  age= int
+  rider= int ?
+line e potion-125 v1-3
+  id int
+  name token
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+  potion= int
+  rider= int ?
+line e minecart-125 v1-3
+  id int
+  name token
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+  type= int
+  fuel= int
+  rider= int ?
+# ---- chunks and blocks ------------------------------------------------------------------------
+# the world object changed (portal travel); the chunk view restarts
+line w
+  dimension int
+line c+
+  cx int
+  cz int
+  hash hex16
+line c-
+  cx int
+  cz int
+# connect mode: a loaded chunk a Packet51MapChunk rewrote this tick
+line c=
+  cx int
+  cz int
+  hash hex16
+line b
+  x int
+  y int
+  z int
+  id int
+  meta int
+# ---- per-tick counts and the particle layers -----------------------------------------------------
+line s count v1-3
+  name token
+  count uint
+line sc v4-5
+  name token
+  count uint
+line f
+  name token
+  count uint
+line x count v1-3
+  id int
+  count uint
+line ax v4-5
+  id int
+  count uint
+line fx
+  layer0 uint
+  layer1 uint
+  layer2 uint
+  layer3 uint
+# ---- feel (2 and up) ----------------------------------------------------------------------------
+line pf v2-3
+  name token
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+line fxt none v2-5
+  '-'
+line fxt counts v2-5
+  count fx-count +
+line se v2-3
+  name token
+  x bits32
+  y bits32
+  z bits32
+  volume bits32
+  pitch bits32
+line snd v2-5
+  music= int
+  cave= int
+  rain= bits32
+  thunder= bits32
+  flash= int
+  bolts= uint
+line cam b173 v2-5
+  dist= bits32
+  pdist= bits32
+  pcyaw= bits32
+  cyaw= bits32
+  pcpitch= bits32
+  cpitch= bits32
+  hurt= /-?[0-9]+\/-?[0-9]+@[0-9a-f]+/
+line cam 125 v2-3
+  dist= bits32
+  pdist= bits32
+  pcyaw= bits32
+  cyaw= bits32
+  pcpitch= bits32
+  cpitch= bits32
+line ovl v2-5
+  water= bool01
+  fire= bool01
+  pumpkin= bool01
+  portal= /[01]:[0-9a-f]+:[0-9a-f]+/
+  wall= bool01
+  sleep= flag-timer
+line hud v2-5
+  shake= bool01
+  anim= /-?[0-9]+(?:,-?[0-9]+){8}/
+  chat= uint
+# message with line breaks as spaces, `-` for null
+line chat v2-5
+  index uint
+  age= int
+  message text ...
+# GuiAchievement: `| title | text` (either may hold ` | `)
+line ach v2-5
+  active= bool01
+  info= bool01
+  id= maybe-int
+  timer= long
+  '|'
+  toast text ...
+line hand v2-5
+  equip= bits32
+  pequip= bits32
+  swing= bits32
+  pswing= bits32
+  swinging= flag-timer
+# 1.2.5 with render frames: entities and tile entities the frame rendered
+line rf v2-3
+  ents= uint
+  tiles= uint
+line tfx v2-5
+  name /[a-z0-9-]+/
+  sha256 sha256
+# ---- entity animation (3 and up) ----------------------------------------------------------------
+# One block per EntityLiving subclass the driver extends; the b1.7.3 blocks have no head=.
+line a b173 v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+line a b173-chicken v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  wing= bits32
+  pwing= bits32
+  dest= bits32
+  pdest= bits32
+  wspd= bits32
+  egg= int
+line a b173-wolf v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  tail= bits32
+  whp= int
+  sit= bool01
+  tame= bool01
+  angry= bool01
+  tilt= /[0-9a-f]+:[0-9a-f]+/
+  shake= /[01]:[01]:[0-9a-f]+:[0-9a-f]+/
+line a b173-creeper v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  fuse= /-?[0-9]+:-?[0-9]+/
+  state= int
+  power= bool01
+  flash= bits32
+line a b173-sheep v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  sheared= bool01
+  color= int
+line a b173-ghast v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  atk= /-?[0-9]+:-?[0-9]+/
+  face= int
+line a b173-spider v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  climb= /[01]:[01]/
+line a b173-slime v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  size= int
+  squish= /[0-9a-f]+:[0-9a-f]+/
+line a b173-squid v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  spitch= /[0-9a-f]+:[0-9a-f]+/
+  syaw= bits32
+  tent= /[0-9a-f]+:[0-9a-f]+/
+line a b173-pig v3-5
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  saddle= bool01
+line a 125 v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+line a 125-sheep v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  sheared= bool01
+  color= int
+  graze= int
+line a 125-wolf v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  tail= bits32
+  whp= int
+  sit= bool01
+  tame= bool01
+  angry= bool01
+  tilt= /[0-9a-f]+:[0-9a-f]+/
+  shake= /[01]:[01]:[0-9a-f]+:[0-9a-f]+/
+line a 125-creeper v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  fuse= /-?[0-9]+:-?[0-9]+/
+  state= int
+  power= bool01
+  flash= bits32
+line a 125-chicken v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  wing= bits32
+  pwing= bits32
+  dest= bits32
+  pdest= bits32
+  wspd= bits32
+  egg= int
+line a 125-villager v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  prof= int
+  age= int
+line a 125-enderman v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  carry= /-?[0-9]+:-?[0-9]+/
+line a 125-slime v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  size= int
+  squish= /[0-9a-f]+:[0-9a-f]+/
+line a 125-squid v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  spitch= /[0-9a-f]+:[0-9a-f]+/
+  syaw= bits32
+  tent= /[0-9a-f]+:[0-9a-f]+/
+line a 125-spider v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  climb= /[01]:[01]/
+line a 125-pig v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  saddle= bool01
+line a 125-ghast v3
+  id int
+  name token
+  swing= bits32
+  limb= bits32
+  plimb= bits32
+  body= bits32
+  head= bits32
+  yaw= bits32
+  pitch= bits32
+  hurt= int
+  death= int
+  atk= /-?[0-9]+:-?[0-9]+/
+  face= int
+# ---- perception events (4 and up); TICK is 0 for setup ----------------------------------------------
+line s positional v4-5
+  tick uint
+  source positional-source
+  name token
+  x bits32
+  y bits32
+  z bits32
+  volume bits32
+  pitch bits32
+line s relative v4-5
+  tick uint
+  source relative-source
+  name token
+  '-'
+  '-'
+  '-'
+  volume bits32
+  pitch bits32
+# NAME is the spawnParticle name or `-` for a direct addEffect; TYPE is the EntityFX class, or
+# `-` for a request that created nothing
+line x event v4-5
+  tick uint
+  name token
+  type token
+  x bits64
+  y bits64
+  z bits64
+  motion-x bits64
+  motion-y bits64
+  motion-z bits64
+line n v4-5
+  tick uint
+  x int
+  y int
+  z int
+  instrument /[a-z]+|\?/
+  pitch int
+# ---- statistics (5) -----------------------------------------------------------------------------
+line st v5
+  tick uint
+  id int
+  old int
+  new int
+  name text ...
+line au v5
+  tick uint
+  id int
+  name text ...
+line ar v5
+  tick uint
+  id /-?[0-9]+|\?/
+  parent int
+  site stat-site
+line sf changed v5
+  tick uint
+  path path
+  size uint
+  sha256 sha256
+line sf gone v5
+  tick uint
+  path path
+  '-'
+line sfl v5
+  path path
+  text text ...
+line shutdown v5 once
+# ---- digests ----------------------------------------------------------------------------------
+line d b173
+  tick uint
+  blocks= sha256
+  meta= sha256
+  light= sha256
+line d 125 v1-3
+  tick uint
+  blocks= sha256
+  meta= sha256
+  light= sha256
+  biomes= sha256
+# ---- connect mode -----------------------------------------------------------------------------
+# last server position (1/32 block) and the interpolation steps left
+line ei
+  id int
+  server-x int
+  server-y int
+  server-z int
+  inc= maybe-int
+line mp
+  x int
+  y int
+  z int
+  damage= bits32
+  prev= bits32
+  step= bits32
+  delay= int
+  hitting= bool01
+  item= int
+line peer
+  x= maybe-hex
+  z= maybe-hex
+  hp= maybe-int
+line net
+  dir direction
+  id packet-id
+  size uint
+# ---- real window ------------------------------------------------------------------------------
+line ws v1-4
+  tick uint
+  kind sound-kind
+  name token
+  file token
+  of= uint
+  play= bool01
+  pcm= pcm
+line ws none v1-4
+  tick uint
+  kind sound-kind
+  name token
+  'none'
+line wm v1-4
+  tick uint
+  file token
+  of= uint
+  next= int
+  pcm= pcm
+line wp v1-4
+  tick uint
+  music= bool01
+  stream= bool01
+# Minecraft.debug (the F3 text), spaces as _
+line wd v1-4
+  tick uint
+  text token
+# ---- inputs (`i OP ARGS... [RESULT]`), in script order after the tick's observation -------------
+# The op tokens are echoed as the script wrote them; RESULT is what applying the op returned.
+line i key
+  'key'
+  name key-name
+  state state
+line i mouse
+  'mouse'
+  button integer
+  state state
+line i wheel
+  'wheel'
+  amount integer
+line i turn
+  'turn'
+  dx integer
+  dy integer
+line i look
+  'look'
+  yaw number
+  pitch number
+line i slot
+  'slot'
+  index integer
+  button integer
+  result click
+line i outside
+  'outside'
+  button integer
+  result click
+line i button
+  'button'
+  id integer
+  result click
+line i respawn
+  'respawn'
+  result /-?[0-9]+,-?[0-9]+|no-screen|missing|escape|-/
+line i set
+  'set'
+  x integer
+  y integer
+  z integer
+  id integer
+  meta integer
+  changed bool01
+line i fill
+  'fill'
+  x1 integer
+  y1 integer
+  z1 integer
+  x2 integer
+  y2 integer
+  z2 integer
+  id integer
+  meta integer
+  changed uint
+line i give
+  'give'
+  slot integer
+  id integer
+  count integer
+  damage integer
+line i give-empty
+  'give'
+  slot integer
+  '0'
+line i clear
+  'clear'
+line i tp
+  'tp'
+  x number
+  y number
+  z number
+line i time
+  'time'
+  time integer
+line i health
+  'health'
+  health integer
+line i spawn
+  'spawn'
+  entity token
+  x integer
+  y integer
+  z integer
+  joined bool01
+  id= int
+line i item
+  'item'
+  x integer
+  y integer
+  z integer
+  id integer
+  count integer
+  damage integer
+  joined bool01
+  id= int
+line i kill
+  'kill'
+  radius number
+  killed uint
+line i chat
+  'chat'
+  message text ...
+line i weather
+  'weather'
+  kind weather
+  ticks integer ?
+  set /(?:clear|rain|thunder):-?[0-9]+/
+line i lightning
+  'lightning'
+  x integer
+  y integer
+  z integer
+  joined bool01
+  id= int
+line i ambient
+  'ambient'
+  value integer
+line i music
+  'music'
+  value integer
+line i egg
+  'egg'
+  value integer
+  chickens uint
+line i particle
+  'particle'
+  name token
+  x number
+  y number
+  z number
+  dx number
+  dy number
+  dz number
+# the pause menu's "Save and quit to title", then one line per later click
+line i rejoin
+  'rejoin'
+  'quit'
+  result click
+line i rejoin-title
+  'rejoin'
+  'title'
+  result click
+line i rejoin-select
+  'rejoin'
+  'select'
+  point gui-point
+line i rejoin-play
+  'rejoin'
+  'play'
+  result click
+line i statfile v5
+  'statfile'
+line i settings
+  'settings'
+  hide= bool01
+  debug= bool01
+  third= bool01
+  smooth= bool01
+  distance= int
+  chat= int
+  fog= int
+line i hover v1-3
+  'hover'
+  index integer
+  result click
+line i enchant v1-3
+  'enchant'
+  option /[0-2]/
+  result click
+line i food v1-3
+  'food'
+  level integer
+  saturation number ?
+line i xp v1-3
+  'xp'
+  amount integer
+line i potion v1-3
+  'potion'
+  id integer
+  duration integer
+  amplifier integer
+line i gamemode v1-3
+  'gamemode'
+  mode integer
+  applied int
+line i xporb v1-3
+  'xporb'
+  x integer
+  y integer
+  z integer
+  value integer
+  joined bool01
+  id= int
+# connect mode: server ops are echoed whole (ClientstepServer runs them)
+line i server
+  'server'
+  op text ...
+line i type
+  'type'
+  text text ...
+line i peer-connect
+  'peer'
+  'connect'
+  name token
+  'connected'
+line i peer-walk
+  'peer'
+  'walk'
+  yaw number
+  state switch
+  'ok'
+line i peer-aim
+  'peer'
+  'aim'
+  yaw number
+  pitch number
+  'ok'
+line i peer-dig
+  'peer'
+  'dig'
+  state switch
+  'ok'
+line i peer-slot
+  'peer'
+  'slot'
+  slot integer
+  'ok'
+line i peer-hit
+  'peer'
+  'hit'
+  name token
+  'ok'
+line i peer-place
+  'peer'
+  'place'
+  x integer
+  y integer
+  z integer
+  face integer
+  'ok'
+# ---- end --------------------------------------------------------------------------------------
+# thread names, spaces as _, comma-joined and sorted
+line threads once
+  names token
+# the line count of the file, this line included
+line end last once
+  count uint
