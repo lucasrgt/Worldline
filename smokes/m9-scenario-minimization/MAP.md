@@ -48,4 +48,4 @@ All derived scenarios, classes, and evidence remain under ignored `.worldline/`.
 The evaluator uses the already oracle-qualified controlled client and the exact
 M8 JAR hashes. The mod divergence remains an explicitly enabled modification;
 the preceding client cycle owns vanilla equivalence. See
-`docs/M9_MINIMIZATION.md` for algorithm guarantees and non-claims.
+`docs/history/1.x/M9_MINIMIZATION.md` (tag `docs-history-1.x`) for algorithm guarantees and non-claims.

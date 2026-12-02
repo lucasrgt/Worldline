@@ -9,14 +9,17 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Indexes explicitly scoped smoke evidence, CYCLE docs, and tracked symbols maps. */
+/** Indexes explicitly scoped smoke evidence, 1.x review pages, and tracked symbols maps. */
 final class AtlasMilestoneImport {
     private static final Pattern MILESTONE = Pattern.compile("^m(\\d+)(?:-.*)?$");
+    static final String REVIEWS = "behavior/legacy-cycle-reviews.txt";
 
     private AtlasMilestoneImport() {}
 
@@ -25,11 +28,12 @@ final class AtlasMilestoneImport {
         List<AtlasRecord> records = new ArrayList<AtlasRecord>();
         Path smokes = root.resolve("smokes");
         if (!Files.isDirectory(smokes)) throw new IllegalArgumentException("missing smokes");
+        Set<String> reviewed = reviews(root);
         try (DirectoryStream<Path> dirs = Files.newDirectoryStream(smokes)) {
             for (Path dir : dirs) {
                 if (!Files.isDirectory(dir)) continue;
                 Path properties = dir.resolve("smoke.properties");
-                if (Files.isRegularFile(properties)) records.add(experiment(root, dir, properties));
+                if (Files.isRegularFile(properties)) records.add(experiment(root, dir, properties, reviewed));
                 Path symbols = dir.resolve("symbols.map");
                 if (Files.isRegularFile(symbols)) records.add(symbolsMap(dir, symbols));
             }
@@ -42,7 +46,8 @@ final class AtlasMilestoneImport {
         return Collections.unmodifiableList(records);
     }
 
-    private static AtlasRecord experiment(Path root, Path dir, Path properties) throws IOException {
+    private static AtlasRecord experiment(Path root, Path dir, Path properties, Set<String> reviewed)
+            throws IOException {
         Properties fields = loadProperties(properties);
         String folder = dir.getFileName().toString();
         String id = fields.getProperty("id", folder).trim();
@@ -67,10 +72,8 @@ final class AtlasMilestoneImport {
         addSubsystems(refs, required(fields, "atlas.subsystems", id));
         addRefs(refs, fields.getProperty("atlas.roles", ""), "atlas.role.");
         addRefs(refs, fields.getProperty("atlas.boundaries", ""), "atlas.boundary.");
-        String cycle = cyclePath(id);
-        if (!cycle.isEmpty() && Files.isRegularFile(root.resolve(cycle))) {
-            evidence.add(cycle.replace('\\', '/'));
-        }
+        String cycle = cyclePath(id, reviewed);
+        if (!cycle.isEmpty()) evidence.add(cycle);
         return AtlasRecord.of("atlas.experiment." + id, AtlasKind.EXPERIMENT,
                 AtlasStatus.OBSERVATIONAL, artifact(fields, id), AtlasSchema.SCOPE, id, "", 0,
                 evidence, refs);
@@ -128,10 +131,24 @@ final class AtlasMilestoneImport {
                 || text.toLowerCase().contains("does not claim");
     }
 
-    private static String cyclePath(String id) {
+    private static String cyclePath(String id, Set<String> reviewed) {
         Matcher matcher = MILESTONE.matcher(id);
-        if (!matcher.matches()) return "";
+        if (!matcher.matches() || !reviewed.contains(matcher.group(1))) return "";
         return "docs/history/1.x/M" + matcher.group(1) + "_CYCLE.md";
+    }
+
+    /** The smoke numbers whose 1.x review page is kept in the docs-history-1.x tag. */
+    private static Set<String> reviews(Path root) throws IOException {
+        Set<String> numbers = new HashSet<String>();
+        Path list = root.resolve(REVIEWS);
+        if (!Files.isRegularFile(list)) return numbers;
+        for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
+            String value = line.trim();
+            if (value.isEmpty() || value.startsWith("#")) continue;
+            if (!value.matches("\\d+")) throw new IllegalArgumentException("invalid review number " + value);
+            numbers.add(value);
+        }
+        return numbers;
     }
 
     private static Properties loadProperties(Path path) throws IOException {

@@ -43,4 +43,4 @@ Generated JARs, classes, and evidence live only under ignored `.worldline/`.
 The b1.7.3 callback is explicitly controlled modification, so its intended
 glass/gold delta is not compared to vanilla. Vanilla-observable behavior with
 no mod enabled remains owned by the immediately preceding four-process client
-oracle. See `docs/M7_MODS.md` for package grammar, lifecycle, and non-claims.
+oracle. See `docs/history/1.x/M7_MODS.md` (tag `docs-history-1.x`) for package grammar, lifecycle, and non-claims.

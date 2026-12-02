@@ -44,5 +44,5 @@ Official names used by the oracle: `currentScreen` `r`, `GuiInventory` `ue`,
 
 The fixture covers one empty player inventory plus one empty workbench screen.
 It does not establish item movement, other screens, layout, or render pixels.
-The normative scope is in `docs/GUI_TREE.md`. The GO audit is
-`docs/GUI_CYCLE.md`.
+The normative scope is in `docs/history/1.x/GUI_TREE.md` (tag `docs-history-1.x`). The GO audit is
+`docs/history/1.x/GUI_CYCLE.md` (tag `docs-history-1.x`).

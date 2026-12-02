@@ -64,5 +64,6 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 
 ## Archive
 
-- [Worldline 1.x](history/1.x/): the previous documentation, kept unchanged.
-- [Removed in 2.0](history/1.x/REMOVED.md)
+- Worldline 1.x: the previous documentation is kept unchanged in the git tag `docs-history-1.x`
+  (`git show docs-history-1.x:docs/history/1.x/<page>`).
+- [Removed in 2.0](history/1.x/REMOVED.md): stays in the tree because frozen evidence cites it.

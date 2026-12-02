@@ -41,4 +41,4 @@ username/health, and inventory selection are checked before execution.
 The fixture covers one local player, one in-memory world, one block mutation,
 and three ticks. It does not establish every entity type, arbitrary worlds,
 inventory contents, multiplayer behavior, or durable identity semantics. The
-normative stable scope is in `docs/M3_API.md`.
+normative stable scope is in `docs/history/1.x/M3_API.md` (tag `docs-history-1.x`).
