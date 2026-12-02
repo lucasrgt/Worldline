@@ -87,6 +87,10 @@ line observe-light-updates v1-2 once
   on bool01
 line digest-every once
   every positive
+# Optional: emit a snapshot every N ticks (plus input and digest ticks); absent means 1. Only the
+# hand-written long-duration cases set it, so no generator writes it: noscan.
+line observe-every once noscan
+  every positive
 line nether-rand-seed v2-4 once
   value long
 line nether-dist-seed v2-4 once

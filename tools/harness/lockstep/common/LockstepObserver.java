@@ -73,11 +73,15 @@ final class LockstepObserver {
       game.chunks((x, z, blocks, meta, sky, light) -> {
         long key = key(x, z);
         byte[][] before = previous.remove(key);
-        current.put(key, new byte[][] {blocks.clone(), meta.clone()});
-        if (before == null)
+        if (before == null) {
+          current.put(key, new byte[][] {blocks.clone(), meta.clone()});
           events.add("c+ " + x + " " + z);
-        else
+        } else if (Arrays.equals(before[0], blocks) && Arrays.equals(before[1], meta)) {
+          current.put(key, before);
+        } else {
           diff(x, z, before, blocks, meta, changes);
+          current.put(key, new byte[][] {blocks.clone(), meta.clone()});
+        }
       });
       for (long key : previous.keySet())
         events.add("c- " + (int) (key >> 32) + " " + (int) ((key & 0xffffffffL) - 0x80000000L));

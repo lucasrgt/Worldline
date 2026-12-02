@@ -1,0 +1,257 @@
+lockstep-script 2
+# Wolves and creepers on a 13 x 13 sky platform alice climbs to. alice tames a wolf with bones,
+# offers it bread (not meat), bob cuts it below half health with a sword and logs out, alice feeds it
+# porkchop, makes it sit with an empty hand, hits a pig while it sits, hits it herself (the owner's
+# blow is ignored) and holds bread in front of it. An untamed wolf stands in netherrack fire (damage
+# without a source). A creeper next to carol lights its fuse and carol logs out, so it cools down
+# with no target, then walks to alice and blows up beside her.
+seed 17320110707
+rand-seed 17320884401
+dist-seed 17320884402
+math-seed 17320884403
+entity-seed 17320884404
+container-seed 17320884405
+nether-rand-seed 17320884411
+nether-dist-seed 17320884412
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn -34 64 -19
+time 4000
+ticks 420
+digest-every 60
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 6 move 0 0 2 0 0
+@ 7 move 0 0 2 0 0
+@ 8 move 0 0 2 0 0
+@ 9 move 0 0 2 0 0
+@ 10 move 0 0 2 0 0
+@ 11 move 0 0 2 0 0
+@ 12 move 0 0 2 0 0
+@ 13 move 0 0 2 0 0
+@ 14 move 0 0 2 0 0
+@ 15 move 0 0 2 0 0
+@ 16 move 0 0 2 0 0
+@ 17 move 0 0 2 0 0
+@ 18 move 0 0 2 0 0
+@ 19 move 0 0 2 0 0
+@ 20 move 0 0 2 0 0
+@ 21 pset 0 -6 -1 -6 1 0
+@ 21 pset 0 -6 -1 -5 1 0
+@ 21 pset 0 -6 -1 -4 1 0
+@ 21 pset 0 -6 -1 -3 1 0
+@ 21 pset 0 -6 -1 -2 1 0
+@ 21 pset 0 -6 -1 -1 1 0
+@ 21 pset 0 -6 -1 0 1 0
+@ 21 pset 0 -6 -1 1 1 0
+@ 21 pset 0 -6 -1 2 1 0
+@ 21 pset 0 -6 -1 3 1 0
+@ 21 pset 0 -6 -1 4 1 0
+@ 21 pset 0 -6 -1 5 1 0
+@ 21 pset 0 -6 -1 6 1 0
+@ 21 pset 0 -5 -1 -6 1 0
+@ 21 pset 0 -5 -1 -5 1 0
+@ 21 pset 0 -5 -1 -4 1 0
+@ 21 pset 0 -5 -1 -3 1 0
+@ 21 pset 0 -5 -1 -2 1 0
+@ 21 pset 0 -5 -1 -1 1 0
+@ 21 pset 0 -5 -1 0 1 0
+@ 21 pset 0 -5 -1 1 1 0
+@ 21 pset 0 -5 -1 2 1 0
+@ 21 pset 0 -5 -1 3 1 0
+@ 21 pset 0 -5 -1 4 1 0
+@ 21 pset 0 -5 -1 5 1 0
+@ 21 pset 0 -5 -1 6 1 0
+@ 21 pset 0 -4 -1 -6 1 0
+@ 21 pset 0 -4 -1 -5 1 0
+@ 21 pset 0 -4 -1 -4 1 0
+@ 21 pset 0 -4 -1 -3 1 0
+@ 21 pset 0 -4 -1 -2 1 0
+@ 21 pset 0 -4 -1 -1 1 0
+@ 21 pset 0 -4 -1 0 1 0
+@ 21 pset 0 -4 -1 1 1 0
+@ 21 pset 0 -4 -1 2 1 0
+@ 21 pset 0 -4 -1 3 1 0
+@ 21 pset 0 -4 -1 4 1 0
+@ 21 pset 0 -4 -1 5 1 0
+@ 21 pset 0 -4 -1 6 1 0
+@ 21 pset 0 -3 -1 -6 1 0
+@ 21 pset 0 -3 -1 -5 1 0
+@ 21 pset 0 -3 -1 -4 1 0
+@ 21 pset 0 -3 -1 -3 1 0
+@ 21 pset 0 -3 -1 -2 1 0
+@ 21 pset 0 -3 -1 -1 1 0
+@ 21 pset 0 -3 -1 0 1 0
+@ 21 pset 0 -3 -1 1 1 0
+@ 21 pset 0 -3 -1 2 1 0
+@ 21 pset 0 -3 -1 3 1 0
+@ 21 pset 0 -3 -1 4 1 0
+@ 21 pset 0 -3 -1 5 1 0
+@ 21 pset 0 -3 -1 6 1 0
+@ 21 pset 0 -2 -1 -6 1 0
+@ 21 pset 0 -2 -1 -5 1 0
+@ 21 pset 0 -2 -1 -4 1 0
+@ 21 pset 0 -2 -1 -3 1 0
+@ 21 pset 0 -2 -1 -2 1 0
+@ 21 pset 0 -2 -1 -1 1 0
+@ 21 pset 0 -2 -1 0 1 0
+@ 21 pset 0 -2 -1 1 1 0
+@ 21 pset 0 -2 -1 2 1 0
+@ 21 pset 0 -2 -1 3 1 0
+@ 21 pset 0 -2 -1 4 1 0
+@ 21 pset 0 -2 -1 5 1 0
+@ 21 pset 0 -2 -1 6 1 0
+@ 21 pset 0 -1 -1 -6 1 0
+@ 21 pset 0 -1 -1 -5 1 0
+@ 21 pset 0 -1 -1 -4 1 0
+@ 21 pset 0 -1 -1 -3 1 0
+@ 21 pset 0 -1 -1 -2 1 0
+@ 21 pset 0 -1 -1 -1 1 0
+@ 21 pset 0 -1 -1 0 1 0
+@ 21 pset 0 -1 -1 1 1 0
+@ 21 pset 0 -1 -1 2 1 0
+@ 21 pset 0 -1 -1 3 1 0
+@ 21 pset 0 -1 -1 4 1 0
+@ 21 pset 0 -1 -1 5 1 0
+@ 21 pset 0 -1 -1 6 1 0
+@ 21 pset 0 0 -1 -6 1 0
+@ 21 pset 0 0 -1 -5 1 0
+@ 21 pset 0 0 -1 -4 1 0
+@ 21 pset 0 0 -1 -3 1 0
+@ 21 pset 0 0 -1 -2 1 0
+@ 21 pset 0 0 -1 -1 1 0
+@ 21 pset 0 0 -1 0 1 0
+@ 21 pset 0 0 -1 1 1 0
+@ 21 pset 0 0 -1 2 1 0
+@ 21 pset 0 0 -1 3 1 0
+@ 21 pset 0 0 -1 4 1 0
+@ 21 pset 0 0 -1 5 1 0
+@ 21 pset 0 0 -1 6 1 0
+@ 21 pset 0 1 -1 -6 1 0
+@ 21 pset 0 1 -1 -5 1 0
+@ 21 pset 0 1 -1 -4 1 0
+@ 21 pset 0 1 -1 -3 1 0
+@ 21 pset 0 1 -1 -2 1 0
+@ 21 pset 0 1 -1 -1 1 0
+@ 21 pset 0 1 -1 0 1 0
+@ 21 pset 0 1 -1 1 1 0
+@ 21 pset 0 1 -1 2 1 0
+@ 21 pset 0 1 -1 3 1 0
+@ 21 pset 0 1 -1 4 1 0
+@ 21 pset 0 1 -1 5 1 0
+@ 21 pset 0 1 -1 6 1 0
+@ 21 pset 0 2 -1 -6 1 0
+@ 21 pset 0 2 -1 -5 1 0
+@ 21 pset 0 2 -1 -4 1 0
+@ 21 pset 0 2 -1 -3 1 0
+@ 21 pset 0 2 -1 -2 1 0
+@ 21 pset 0 2 -1 -1 1 0
+@ 21 pset 0 2 -1 0 1 0
+@ 21 pset 0 2 -1 1 1 0
+@ 21 pset 0 2 -1 2 1 0
+@ 21 pset 0 2 -1 3 1 0
+@ 21 pset 0 2 -1 4 1 0
+@ 21 pset 0 2 -1 5 1 0
+@ 21 pset 0 2 -1 6 1 0
+@ 21 pset 0 3 -1 -6 1 0
+@ 21 pset 0 3 -1 -5 1 0
+@ 21 pset 0 3 -1 -4 1 0
+@ 21 pset 0 3 -1 -3 1 0
+@ 21 pset 0 3 -1 -2 1 0
+@ 21 pset 0 3 -1 -1 1 0
+@ 21 pset 0 3 -1 0 1 0
+@ 21 pset 0 3 -1 1 1 0
+@ 21 pset 0 3 -1 2 1 0
+@ 21 pset 0 3 -1 3 1 0
+@ 21 pset 0 3 -1 4 1 0
+@ 21 pset 0 3 -1 5 1 0
+@ 21 pset 0 3 -1 6 1 0
+@ 21 pset 0 4 -1 -6 1 0
+@ 21 pset 0 4 -1 -5 1 0
+@ 21 pset 0 4 -1 -4 1 0
+@ 21 pset 0 4 -1 -3 1 0
+@ 21 pset 0 4 -1 -2 1 0
+@ 21 pset 0 4 -1 -1 1 0
+@ 21 pset 0 4 -1 0 1 0
+@ 21 pset 0 4 -1 1 1 0
+@ 21 pset 0 4 -1 2 1 0
+@ 21 pset 0 4 -1 3 1 0
+@ 21 pset 0 4 -1 4 1 0
+@ 21 pset 0 4 -1 5 1 0
+@ 21 pset 0 4 -1 6 1 0
+@ 21 pset 0 5 -1 -6 1 0
+@ 21 pset 0 5 -1 -5 1 0
+@ 21 pset 0 5 -1 -4 1 0
+@ 21 pset 0 5 -1 -3 1 0
+@ 21 pset 0 5 -1 -2 1 0
+@ 21 pset 0 5 -1 -1 1 0
+@ 21 pset 0 5 -1 0 1 0
+@ 21 pset 0 5 -1 1 1 0
+@ 21 pset 0 5 -1 2 1 0
+@ 21 pset 0 5 -1 3 1 0
+@ 21 pset 0 5 -1 4 1 0
+@ 21 pset 0 5 -1 5 1 0
+@ 21 pset 0 5 -1 6 1 0
+@ 21 pset 0 6 -1 -6 1 0
+@ 21 pset 0 6 -1 -5 1 0
+@ 21 pset 0 6 -1 -4 1 0
+@ 21 pset 0 6 -1 -3 1 0
+@ 21 pset 0 6 -1 -2 1 0
+@ 21 pset 0 6 -1 -1 1 0
+@ 21 pset 0 6 -1 0 1 0
+@ 21 pset 0 6 -1 1 1 0
+@ 21 pset 0 6 -1 2 1 0
+@ 21 pset 0 6 -1 3 1 0
+@ 21 pset 0 6 -1 4 1 0
+@ 21 pset 0 6 -1 5 1 0
+@ 21 pset 0 6 -1 6 1 0
+@ 22 pitem 0 0 0 0 352 10 0
+@ 23 chat 0 /tp bob alice
+@ 23 pitem 0 0 0 0 297 1 0
+@ 24 pitem 0 0 0 0 319 1 0
+@ 24 pset 0 -4 -1 4 87 0
+@ 24 pset 0 -5 0 4 1 0
+@ 24 pset 0 -5 1 4 1 0
+@ 24 pset 0 -3 0 4 1 0
+@ 24 pset 0 -3 1 4 1 0
+@ 24 pset 0 -4 0 3 1 0
+@ 24 pset 0 -4 1 3 1 0
+@ 24 pset 0 -4 0 5 1 0
+@ 24 pset 0 -4 1 5 1 0
+@ 25 chat 0 /tp carol alice
+@ 25 pset 0 -4 0 4 51 0
+@ 26 pspawn 0 -4 0 4 Wolf 0
+@ 26 pspawn 0 2 0 0 Wolf 0
+@ 28 move 1 0 0 -4 1
+@ 30 pitem 1 0 0 0 267 1 0
+@ 32 move 2 0 0 4 1
+@ 40 slot 0 0
+@ 42 interact 0 Wolf
+@ 45 interact 0 Wolf
+@ 48 interact 0 Wolf
+@ 51 interact 0 Wolf
+@ 54 interact 0 Wolf
+@ 57 interact 0 Wolf
+@ 60 interact 0 Wolf
+@ 63 interact 0 Wolf
+@ 66 interact 0 Wolf
+@ 72 slot 0 1
+@ 74 interact 0 Wolf
+@ 76 attack 1 Wolf
+@ 79 attack 1 Wolf
+@ 82 attack 1 Wolf
+@ 86 logout 1
+@ 250 slot 0 2
+@ 252 interact 0 Wolf
+@ 254 slot 0 5
+@ 256 interact 0 Wolf
+@ 258 pspawn 0 -1 0 -2 Pig 0
+@ 260 attack 0 Pig
+@ 264 attack 0 Wolf
+@ 266 slot 0 1
+@ 280 pspawn 2 1 0 0 Creeper 0
+@ 288 logout 2

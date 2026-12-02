@@ -96,6 +96,7 @@ line config once
   preload= uint
   ticks= uint
   digest-every= uint
+  observe-every= uint ?
 line config2 v2-3 once
   nether= bool01
   pvp= bool01
