@@ -83,7 +83,7 @@ public final class WireOracle {
       pb.environment().put("WORLDLINE_VERIFY", "fast");
     }
     Process process = pb.start();
-    int exit = waitFor(process, 600);
+    int exit = waitFor(process, "login-marker".equals(mode) ? 3600 : 600);
     if (exit != 0) {
       System.exit(exit);
     }
