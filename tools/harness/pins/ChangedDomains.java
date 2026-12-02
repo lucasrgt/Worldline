@@ -17,24 +17,31 @@ import java.util.concurrent.TimeUnit;
  * evidence) and {@code <entry>.qualify} (the command that replays it). An entry may also declare
  * {@code <entry>.scoped}: a prefix such as {@code smokes/} whose next path segment names one scenario.
  * A change that touches only scoped paths replays only those scenarios, passed to the command as
- * {@code WORLDLINE_QUALIFY_ONLY}. A PIN commit that git cannot resolve counts as a change, so an
+ * {@code WORLDLINE_QUALIFY_ONLY}. Entries are walked for every game of {@code games}: the default
+ * game's {@code entries} and each other game's {@code <game>.entries}, keyed {@code <game>/<entry>}.
+ * A PIN commit that git cannot resolve counts as a change, so an
  * unknown baseline replays the whole domain. {@code WORLDLINE_QUALIFY_CHANGED_PLAN=1} prints the plan
  * and runs nothing.
  */
 public final class ChangedDomains {
-    private final Path root = Path.of("").toAbsolutePath().normalize();
+    private final Path root;
+
+    ChangedDomains(Path root) {
+        this.root = root;
+    }
 
     public static void main(String[] arguments) throws Exception {
         if (arguments.length != 1 || !arguments[0].equals("run"))
             throw new IllegalArgumentException("usage: ChangedDomains run");
-        System.exit(new ChangedDomains().run(!"1".equals(System.getenv("WORLDLINE_QUALIFY_CHANGED_PLAN"))));
+        ChangedDomains domains = new ChangedDomains(Path.of("").toAbsolutePath().normalize());
+        System.exit(domains.run(!"1".equals(System.getenv("WORLDLINE_QUALIFY_CHANGED_PLAN"))));
     }
 
     private int run(boolean execute) throws Exception {
         VerifyMode.require(false, "--qualify-changed");
         Properties manifest = EvidencePin.load(root.resolve(EvidencePin.MANIFEST));
         Map<String, String> plan = new LinkedHashMap<>();
-        for (String entry : EvidencePin.list(manifest, "entries")) {
+        for (String entry : entries(manifest)) {
             Properties pin = EvidencePin.load(root.resolve(manifest.getProperty(entry + ".pin")));
             String selection = selection(manifest, entry, pin.getProperty("qualified.commit", ""));
             if (selection != null) plan.put(entry, selection);
@@ -54,11 +61,30 @@ public final class ChangedDomains {
         return failures == 0 ? 0 : 1;
     }
 
+    /**
+     * Every manifest entry key in manifest order: the default game's {@code entries}, then
+     * {@code <game>/<entry>} for each {@code <game>.entries} of the other games.
+     */
+    static List<String> entries(Properties manifest) {
+        String defaultGame = manifest.getProperty("game", "").trim();
+        List<String> games = EvidencePin.list(manifest, "games");
+        if (games.isEmpty()) games = List.of(defaultGame);
+        List<String> keys = new ArrayList<>();
+        for (String game : games)
+            for (String entry : EvidencePin.list(manifest, game.equals(defaultGame) ? "entries" : game + ".entries"))
+                keys.add(game.equals(defaultGame) ? entry : game + "/" + entry);
+        return keys;
+    }
+
     /** Null when no producer changed, empty for the whole domain, else a regex over scenario IDs. */
     String selection(Properties manifest, String entry, String commit) throws Exception {
+        return selection(manifest, entry, changedSince(commit));
+    }
+
+    /** {@link #selection(Properties, String, String)} over a known change list; null means unknown. */
+    String selection(Properties manifest, String entry, List<String> changed) throws Exception {
         List<String> producers = EvidencePin.list(manifest, entry + ".producers");
         String scoped = manifest.getProperty(entry + ".scoped", "").trim();
-        List<String> changed = changedSince(commit);
         if (changed == null) return "";
         TreeSet<String> scenarios = new TreeSet<>();
         boolean whole = false;

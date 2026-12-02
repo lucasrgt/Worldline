@@ -35,6 +35,7 @@ public final class VerifyFastTest {
     if (arguments.length != 0)
       throw new IllegalArgumentException("no arguments expected");
     selection();
+    games();
     refusals();
     System.out.println("  verify-fast self-test: passed");
   }
@@ -67,6 +68,37 @@ public final class VerifyFastTest {
         List.of("tools/harness/lockstep/common/LockstepClient.java"));
     require(all.size() == lockstep, "a lockstep source selected " + all.size() + " of " + lockstep
         + " server-simulation targets");
+  }
+
+  /** A change that feeds only 1.2.5 selects the 1.2.5 targets and entries, and nothing of b1.7.3. */
+  private static void games() throws Exception {
+    ChangedOracles oracles = new ChangedOracles(ROOT);
+    List<ChangedOracles.Target> targets = oracles.targets();
+    java.util.Properties manifest = EvidencePin.load(ROOT.resolve(EvidencePin.MANIFEST));
+    long games = 0;
+    for (ChangedOracles.Target target : targets) {
+      if (!target.id().startsWith("1.2.5/") || target.id().contains("#"))
+        continue;
+      games++;
+      Set<String> selected = new TreeSet<>();
+      oracles.select(targets, List.of(manifest.getProperty(target.id() + ".pin").trim())).keySet()
+          .forEach(other -> selected.add(other.id().replaceFirst("#.*", "")));
+      require(selected.contains(target.id()), "the PIN of " + target.id() + " selected " + selected);
+    }
+    require(games == EvidencePin.list(manifest, "1.2.5.entries").size(), "verify-fast has " + games
+        + " 1.2.5 targets");
+    List<String> entries = ChangedDomains.entries(manifest);
+    Set<String> keys = new TreeSet<>();
+    targets.stream().map(ChangedOracles.Target::id).filter(id -> !id.contains("#") && !id.startsWith("render")
+        && !id.equals("census")).forEach(keys::add);
+    require(new TreeSet<>(entries).equals(keys), "--qualify-changed walks " + entries + ", the manifest has " + keys);
+    ChangedDomains domains = new ChangedDomains(ROOT);
+    Set<String> qualify = new TreeSet<>();
+    for (String entry : entries)
+      if (domains.selection(manifest, entry, List.of("tools/harness/ServerLockstepGame.java")) != null)
+        qualify.add(entry);
+    require(qualify.equals(Set.of("1.2.5/vanilla/server-simulation", "1.2.5/forge-1.2.5/server-simulation")),
+        "a 1.2.5-only producer change makes --qualify-changed replay " + qualify);
   }
 
   private static void expect(ChangedOracles oracles, List<ChangedOracles.Target> targets, String file,
