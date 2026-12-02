@@ -17,8 +17,9 @@ record WireNetNames(String sendLock, String readQueue, String dataQueue, String 
       case "lg" -> official("d", false, false);
       case "net.minecraft.src.NetworkManager" -> new WireNetNames("sendQueueLock", "readPackets",
           "dataPackets", "chunkDataPackets", "isRunning", "isServerTerminating", "isTerminating",
-          "terminationReason", "socketOutputStream", "writeThread", "networkSocket", "field_20100_w",
-          "sendPacket", "onNetworkError", "networkShutdown", true, false);
+          "terminationReason", "socketOutputStream", "writeThread", "networkSocket",
+          Boolean.getBoolean("wire.mappedServer") ? "field_20175_w" : "field_20100_w",
+          "sendPacket", "onNetworkError", "networkShutdown", true, Boolean.getBoolean("wire.mappedServer"));
       default -> throw new IllegalStateException("unknown NetworkManager " + type.getName());
     };
   }

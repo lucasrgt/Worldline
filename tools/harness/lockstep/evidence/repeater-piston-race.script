@@ -1,0 +1,27 @@
+lockstep-script 1
+# Two opposing pistons face one empty cell. The two lit torches power the inputs of
+# repeaters placed with the item on tick 1. Both repeaters schedule their first
+# update for tick 2. Whichever repeater switches on first extends its piston into
+# the shared cell. The metadata of the settled head on tick 4 identifies its side.
+seed 17320110707
+rand-seed 17320110701
+dist-seed 17320110702
+math-seed 17320110703
+entity-seed 17320110704
+container-seed 17320110705
+mobs 0
+preload 8
+anchor 1.5 100 -3.5
+ticks 7
+digest-every 1
+@ 1 set 1 99 -4 1 0
+@ 1 set 0 99 -1 1 0
+@ 1 set 2 99 -1 1 0
+@ 1 set 0 99 0 1 0
+@ 1 set 2 99 0 1 0
+@ 1 set 0 100 1 33 5
+@ 1 set 2 100 1 33 4
+@ 1 set 0 100 -1 76 5
+@ 1 set 2 100 -1 76 5
+@ 1 use 0 99 0 1 356 1 0
+@ 1 use 2 99 0 1 356 1 0
