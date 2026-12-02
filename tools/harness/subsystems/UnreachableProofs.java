@@ -244,7 +244,20 @@ final class UnreachableProofs {
                 return false;
             if (isStatic && ins.op() == 178 && fk.equals(UnreachableHierarchy.resolveField(
                     ins.owner(), ins.name(), ins.desc(), classes))) return false;
-            if (!isStatic && seenSuper && (ins.op() == 182 || ins.op() == 184 || ins.op() == 185)) return false;
+            if (!isStatic && seenSuper) {
+                if (ins.op() == 182 || ins.op() == 185) return false;
+                if ((ins.op() == 183 || ins.op() == 184) && hasRefParam(ins.desc())) return false;
+                if (ins.op() == 179 && (ins.desc().startsWith("L") || ins.desc().startsWith("["))) return false;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasRefParam(String desc) {
+        int end = desc.indexOf(')');
+        for (int i = 1; i < end; i++) {
+            char ch = desc.charAt(i);
+            if (ch == 'L' || ch == '[') return true;
         }
         return false;
     }

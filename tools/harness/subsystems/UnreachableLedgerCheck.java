@@ -166,6 +166,9 @@ public final class UnreachableLedgerCheck {
                     || proof.startsWith("dead-branch:byte-array-value-set:")
                     || proof.startsWith("dead-branch:int-field-range:")
                     || proof.startsWith("dead-branch:const-ref-field:")
+                    || proof.startsWith("dead-branch:arg-type:")
+                    || proof.startsWith("dead-branch:bitmask-range:")
+                    || proof.startsWith("dead-branch:bitmask-switch:")
                     || proof.startsWith("dead-branch:const-literal:")
                     || proof.startsWith("dead-branch:const-factory-arg:");
             default -> false;

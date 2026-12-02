@@ -53,6 +53,20 @@ final class UnreachableServerProofsTest {
                 "called narrow-interface method falsely marked dead: " + f);
         require(!f.containsKey("method\tWideCache#isSolid(I)Z"),
                 "escaping interface impl falsely narrowed: " + f);
+        require(hasProof(f, "AtkHost#hit(LAtkBase;)I", "arg-type:AtkArrow"),
+                "missed arg-type disjoint instanceof proof: " + f);
+        require(noneTarget(f, "AtkHost#pickup"),
+                "live instanceof arg falsely proved dead: " + f);
+        require(hasProof(f, "BitFix#chain(I)I", "bitmask-range:mask=3"),
+                "missed bitmask-range proof: " + f);
+        require(hasProof(f, "BitFix#sw(I)I", "bitmask-switch:mask=3:dead-default"),
+                "missed bitmask-switch proof: " + f);
+        require(noneTarget(f, "BitFix#partial"),
+                "partial bitmask switch falsely proved dead: " + f);
+        require(hasProof(f, "InitFix#check()I", "const-field-init:InitFix#solid:Z=1"),
+                "missed const-field-init after prim invokestatic: " + f);
+        require(noneTarget(f, "LeakInitFix#check"),
+                "escaping ctor init falsely proved constant: " + f);
     }
 
     private static boolean hasProof(Map<String, UnreachableAnalyzer.Finding> f, String pre, String sub) {
@@ -113,6 +127,11 @@ final class UnreachableServerProofsTest {
                     r += esc.hashCode();
                     PathHolder ph = new PathHolder(new NarrowCache(n));
                     r += ph.step(n) + useWide(n);
+                    AtkHost ah = new AtkHost();
+                    r += ah.hit(n > 0 ? new AtkMob() : null) + ah.pickup(new AtkArrow());
+                    BitFix bf = new BitFix();
+                    r += bf.chain(n) + bf.sw(n) + bf.partial(n);
+                    r += new InitFix().check() + new LeakInitFix().check();
                     if (r == 999999) System.out.println(r);
                 }
                 static int useWide(int n) {
@@ -225,6 +244,47 @@ final class UnreachableServerProofsTest {
                 private final GridAccess g;
                 WideHolder(GridAccess g) { this.g = g; }
                 GridAccess leak() { return this.g; }
+            }
+            class AtkBase { }
+            class AtkMob extends AtkBase { }
+            class AtkArrow extends AtkBase { }
+            class AtkHost {
+                int hit(AtkBase e) { return e instanceof AtkArrow ? 9 : 1; }
+                int pickup(AtkBase e) { return e instanceof AtkArrow ? 7 : 2; }
+            }
+            class BitFix {
+                int chain(int x) {
+                    int v = x & 3;
+                    return v == 0 ? 1 : (v == 1 ? 2 : (v == 2 ? 3 : (v == 3 ? 4 : 0)));
+                }
+                int sw(int x) {
+                    int v = x & 3;
+                    switch (v) {
+                        case 0: return 1; case 1: return 2; case 2: return 3; case 3: return 4;
+                        default: return 0;
+                    }
+                }
+                int partial(int x) {
+                    int v = x & 7;
+                    switch (v) {
+                        case 0: return 1; case 1: return 2; case 2: return 3; case 3: return 4;
+                        default: return 0;
+                    }
+                }
+            }
+            class InitFix {
+                final Object box;
+                boolean solid;
+                InitFix() { this.box = mkBox(0.0); this.solid = true; }
+                static Object mkBox(double d) { return Double.valueOf(d); }
+                int check() { return !this.solid ? 9 : 1; }
+            }
+            class LeakInitFix {
+                static int seen;
+                boolean solid;
+                LeakInitFix() { touch(this); this.solid = true; }
+                static void touch(LeakInitFix f) { if (!f.solid) seen++; }
+                int check() { return !this.solid ? 9 : seen; }
             }
             """;
 }

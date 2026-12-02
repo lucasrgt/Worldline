@@ -41,6 +41,8 @@ final class UnreachableMathProofs {
                 classes, reachable, instantiated, constFields, deadTypes, baseGuards, out);
         UnreachableRefFieldProofs.findAll(
                 classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, out);
+        UnreachableArgTypeProofs.findAll(
+                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, deadTypes, out);
         return out;
     }
 

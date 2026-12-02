@@ -225,8 +225,8 @@ final class UnreachableClassFile {
             owner = pool.className(u16(code, pc + 1)); val = code[pc + 3] & 0xFF;
         } else if (op == 170) {
             int al = (pc + 4) & ~3;
-            int low = i32(code, al + 4), high = i32(code, al + 8);
-            int span = high - low + 1;
+            val = i32(code, al + 4); aux = i32(code, al + 8);
+            int span = aux - val + 1;
             swCases = span + 1;
             targets = new int[swCases];
             targets[0] = pc + i32(code, al);

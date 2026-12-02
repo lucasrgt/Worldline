@@ -93,9 +93,13 @@ final class UnreachableCfg {
                 continue;
             }
             if (op == 170 || op == 171) {
-                for (int tpc : ins.branchTargets()) {
-                    liveTargets.add(tpc);
-                    enqueue(pcToIdx.get(tpc), live, queue);
+                GuardReason sw = (op == 170 && i != ignoreGuardIdx) ? extraFactory.get(i) : null;
+                int start = (sw != null && "bitmask-switch".equals(sw.kind())) ? 1 : 0;
+                if (start == 1) guards.put(i, sw);
+                int[] bt = ins.branchTargets();
+                for (int k = start; k < bt.length; k++) {
+                    liveTargets.add(bt[k]);
+                    enqueue(pcToIdx.get(bt[k]), live, queue);
                 }
                 continue;
             }
@@ -209,6 +213,9 @@ final class UnreachableCfg {
                 case "byte-array-value-set" -> "dead-branch:byte-array-value-set:" + detail + ":" + side;
                 case "int-field-range" -> "dead-branch:int-field-range:" + detail + ":" + side;
                 case "const-ref-field" -> "dead-branch:const-ref-field:" + detail + ":" + side;
+                case "arg-type" -> "dead-branch:arg-type:" + detail + ":" + side;
+                case "bitmask-range" -> "dead-branch:bitmask-range:" + detail + ":" + side;
+                case "bitmask-switch" -> "dead-branch:bitmask-switch:" + detail + ":dead-default";
                 case "factory" -> "dead-branch:const-factory-arg:" + detail + ":" + side;
                 default -> "dead-branch:const-literal:" + detail + ":" + side;
             };

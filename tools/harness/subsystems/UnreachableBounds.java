@@ -28,6 +28,7 @@ final class UnreachableBounds {
         UnreachableFieldRangeProofs.findClampedIntGuards(m, insns, targets, pcToIdx, out);
         UnreachableLoopBounds.findAll(m, insns, targets, pcToIdx, out);
         UnreachableDoubleBounds.findLocalBounds(m, insns, targets, pcToIdx, out);
+        UnreachableBitmaskProofs.findAll(m, insns, targets, pcToIdx, out);
         return out;
     }
 
@@ -221,7 +222,7 @@ final class UnreachableBounds {
         return null;
     }
 
-    private static boolean evalIntCmp(int op, int v, int c) {
+    static boolean evalIntCmp(int op, int v, int c) {
         return switch (op) {
             case 153, 159 -> v == c; case 154, 160 -> v != c; case 155, 161 -> v < c;
             case 156, 162 -> v >= c; case 157, 163 -> v > c; case 158, 164 -> v <= c;

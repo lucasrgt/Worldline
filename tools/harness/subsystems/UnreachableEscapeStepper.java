@@ -281,7 +281,7 @@ final class UnreachableEscapeStepper {
 
     private static int pop1(List<Integer> s) { return s.isEmpty() ? -1 : s.remove(s.size() - 1); }
 
-    private static int computeMaxLocals(UnreachableClassFile.Mth m) {
+    static int computeMaxLocals(UnreachableClassFile.Mth m) {
         int max = UnreachableBounds.paramSlotCount(m) + 1;
         for (UnreachableClassFile.Insn ins : m.insns()) {
             int op = ins.op();
