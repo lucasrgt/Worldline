@@ -247,6 +247,18 @@ public final class ClientstepWindowHooks {
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepWindowHooks.class.getClassLoader()
         .getResource("net/minecraft/client/Minecraft.class"));
     System.out.flush();
+    dumpJacoco();
     Runtime.getRuntime().halt(0);
+  }
+
+  private static void dumpJacoco() throws IOException {
+    try {
+      Class<?> rt = Class.forName("org.jacoco.agent.rt.RT", true, ClassLoader.getSystemClassLoader());
+      Object agent = rt.getMethod("getAgent").invoke(null);
+      agent.getClass().getMethod("dump", boolean.class).invoke(agent, Boolean.FALSE);
+    } catch (ClassNotFoundException ignored) {
+    } catch (ReflectiveOperationException error) {
+      throw new IOException("JaCoCo dump failed", error);
+    }
   }
 }

@@ -91,6 +91,7 @@ public final class Keyboard {
 
     private static char character(int key) {
         if (key < 0 || key >= PLAIN.length()) return 0;
+        if ((DOWN[29] || DOWN[157]) && key == 47) return 22;
         boolean shift = DOWN[KEY_LSHIFT] || DOWN[KEY_RSHIFT];
         return (shift ? SHIFTED : PLAIN).charAt(key);
     }

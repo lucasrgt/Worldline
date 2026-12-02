@@ -49,12 +49,14 @@ final class ClientstepConnectRun {
     Files.createDirectories(dir);
     int port = freePort(), step = freePort();
     boolean wire = header.getOrDefault("fixture", "").equals("wire");
+    boolean nether = wire || header.getOrDefault("nether", "").equals("true");
+    boolean monsters = header.getOrDefault("monsters", "").equals("true");
     if (wire)
       copy(wireFixture(), dir.resolve("world"));
     Files.writeString(dir.resolve("server.properties"), "level-name=world\nlevel-seed=" + header.get("seed")
         + "\nserver-ip=127.0.0.1\nserver-port=" + port + "\nonline-mode=false\nview-distance=3\n"
-        + "allow-nether=" + wire + "\nspawn-monsters=false\nspawn-animals=true\npvp=true\nallow-flight=false\n"
-        + "max-players=20\nwhite-list=false\n", StandardCharsets.UTF_8);
+        + "allow-nether=" + nether + "\nspawn-monsters=" + monsters + "\nspawn-animals=true\npvp=true\n"
+        + "allow-flight=false\nmax-players=20\nwhite-list=false\n", StandardCharsets.UTF_8);
     Files.writeString(dir.resolve("ops.txt"), wire ? "WirePlayer\n" : "", StandardCharsets.UTF_8);
     String sep = File.pathSeparator, asm = ClientstepWorkspace.ASM;
     String seeds = String.join(",", header.get("seed"), header.get("rand-seed"), header.get("dist-seed"),

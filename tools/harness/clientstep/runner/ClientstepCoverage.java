@@ -27,7 +27,28 @@ final class ClientstepCoverage {
 
   void report() throws Exception {
     Path dir = w.out.resolve("coverage");
-    Path all = dir.resolve("analysed");
+    if (!execFiles(dir, "headless").isEmpty()) {
+      reportMode(dir, "classes", "analysed", "report.xml", "classes.tsv", "headless", true);
+    }
+    if (!execFiles(dir, "window").isEmpty()) {
+      reportWindow();
+      if (!execFiles(dir, "headless").isEmpty()) {
+        reportMode(dir, "classes", "analysed-merged", "merged-report.xml", "merged-classes.tsv", "all", false);
+      }
+    }
+  }
+
+  void reportWindow() throws Exception {
+    Path dir = w.out.resolve("coverage");
+    if (!execFiles(dir, "window").isEmpty()) {
+      reportMode(dir, "window-classes", "analysed-window", "window-report.xml", "window-classes.tsv",
+          "window", false);
+    }
+  }
+
+  private void reportMode(Path dir, String dumpName, String analysedName, String xmlName, String tsvName,
+      String mode, boolean html) throws Exception {
+    Path all = dir.resolve(analysedName);
     if (Files.exists(all)) {
       w.delete(all);
     }
@@ -41,7 +62,7 @@ final class ClientstepCoverage {
         }
       }
     }
-    Path dumped = dir.resolve("classes");
+    Path dumped = dir.resolve(dumpName);
     if (Files.isDirectory(dumped)) {
       for (Path file : SafeTreeDelete.paths(dumped)) {
         if (Files.isRegularFile(file)) {
@@ -50,33 +71,62 @@ final class ClientstepCoverage {
         }
       }
     }
+    List<Path> execs = execFiles(dir, mode);
     List<String> command = new ArrayList<String>(Arrays.asList(
         ClientstepWorkspace.java("java"), "-Xmx1g", "-jar",
         w.jacoco("cli").toString(), "report"));
-    try (Stream<Path> execs = Files.list(dir)) {
-      execs.filter(path -> path.toString().endsWith(".exec")).sorted()
-          .forEach(path -> command.add(path.toString()));
+    for (Path exec : execs) {
+      command.add(exec.toString());
     }
     command.addAll(Arrays.asList("--classfiles", all.toString(),
-        "--xml", dir.resolve("report.xml").toString(),
-        "--html", dir.resolve("html").toString(),
-        "--name", w.game.id + " client lockstep"));
+        "--xml", dir.resolve(xmlName).toString(),
+        "--name", w.game.id + " client lockstep (" + mode + ")"));
+    if (html) {
+      command.addAll(Arrays.asList("--html", dir.resolve("html").toString()));
+    }
     w.run(command, 600);
-    summarize(dir);
+    summarize(dir, xmlName, tsvName, execs);
   }
 
-  private void summarize(Path dir) throws IOException {
+  private static List<Path> execFiles(Path dir, String mode) throws IOException {
+    List<Path> out = new ArrayList<Path>();
+    if (!Files.isDirectory(dir)) {
+      return out;
+    }
+    try (Stream<Path> execs = Files.list(dir)) {
+      for (Path path : execs.filter(p -> p.toString().endsWith(".exec")).sorted().toList()) {
+        boolean win = path.getFileName().toString().startsWith("window-");
+        if (mode.equals("all") || mode.equals("window") == win) {
+          out.add(path);
+        }
+      }
+    }
+    return out;
+  }
+
+  private void summarize(Path dir, String xmlName, String tsvName, List<Path> execs) throws IOException {
     Map<String, String> names = officialToNamed();
-    Set<String> modUsed = w.game.is125() ? loadModUsedClasses() : new HashSet<String>();
+    Set<String> modUsed = loadModUsedClasses();
     Map<String, long[]> totals = new TreeMap<String, long[]>();
     long[] modTotals = new long[7];
     StringBuilder table = new StringBuilder(
         "category\tnamed\tofficial\tinstr_covered\tinstr_total"
             + "\tbranch_covered\tbranch_total\tmethods_covered\tmethods_total\n");
-    String xml = ClientstepWorkspace.readUtf8(dir.resolve("report.xml"));
+    String xml = ClientstepWorkspace.readUtf8(dir.resolve(xmlName));
     int at = 0;
     while ((at = xml.indexOf("<class name=\"", at)) >= 0) {
-      int end = xml.indexOf("</class>", at);
+      int openEnd = xml.indexOf('>', at);
+      if (openEnd < 0) {
+        break;
+      }
+      if (xml.charAt(openEnd - 1) == '/') {
+        at = openEnd + 1;
+        continue;
+      }
+      int end = xml.indexOf("</class>", openEnd);
+      if (end < 0) {
+        break;
+      }
       String body = xml.substring(at, end);
       String official = body.substring(13, body.indexOf('"', 13));
       String fullNamed = names.containsKey(official) ? names.get(official) : official;
@@ -101,16 +151,15 @@ final class ClientstepCoverage {
       }
       at = end;
     }
-    ClientstepWorkspace.writeUtf8(dir.resolve("classes.tsv"), table.toString());
-    printReport(dir, totals, modTotals);
+    ClientstepWorkspace.writeUtf8(dir.resolve(tsvName), table.toString());
+    printReport(dir, tsvName, execs, totals, modTotals);
   }
 
-  private void printReport(Path dir, Map<String, long[]> totals, long[] modTotals)
-      throws IOException {
+  private void printReport(Path dir, String tsvName, List<Path> execs,
+      Map<String, long[]> totals, long[] modTotals) {
     List<String> merged = new ArrayList<String>();
-    try (Stream<Path> execs = Files.list(dir)) {
-      execs.filter(path -> path.toString().endsWith(".exec")).sorted()
-          .forEach(path -> merged.add(ClientstepWorkspace.stem(path).replace(".exec", "")));
+    for (Path path : execs) {
+      merged.add(ClientstepWorkspace.stem(path).replace(".exec", ""));
     }
     System.out.println("  coverage of the official " + w.game.id
         + " client JAR, merged over " + merged.size() + " runs ("
@@ -121,7 +170,7 @@ final class ClientstepCoverage {
     if (modTotals[6] > 0) {
       printLine("mod-used", modTotals);
     }
-    System.out.println("  per-class table: " + w.root.relativize(dir.resolve("classes.tsv")));
+    System.out.println("  per-class table: " + w.root.relativize(dir.resolve(tsvName)));
   }
 
   private static void printLine(String label, long[] t) {
@@ -146,7 +195,8 @@ final class ClientstepCoverage {
 
   private Set<String> loadModUsedClasses() throws IOException {
     Set<String> set = new HashSet<String>();
-    Path census = w.root.resolve("tools/harness/subsystems/mod-surface-1.2.5.tsv");
+    String file = w.game.is125() ? "mod-surface-1.2.5.tsv" : "mod-surface-b1.7.3.tsv";
+    Path census = w.root.resolve("tools/harness/subsystems/" + file);
     if (!Files.isRegularFile(census)) {
       return set;
     }

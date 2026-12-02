@@ -14,7 +14,7 @@ final class ClientstepInputs {
   private final int[] origin;
   private final ClientstepScript script;
   private final ClientstepStats stats;
-  private int pointerX, pointerY;
+  int pointerX, pointerY;
   private final ClientstepRejoin rejoin;
   private Sink sink = STAND_IN;
 
@@ -61,6 +61,10 @@ final class ClientstepInputs {
 
   void sink(Sink value) {
     sink = value;
+  }
+
+  Sink sink() {
+    return sink;
   }
 
   String apply(String[] op) {
@@ -205,6 +209,11 @@ final class ClientstepInputs {
         ClientstepScript.require(stats != null, "statfile needs trace 5");
         stats.file.requestDump();
         return echo;
+      case "gui":
+        return echo + " " + ClientstepGuiOps.gui(mc, this, op);
+      case "type":
+        ClientstepGuiOps.type(op);
+        return echo;
       default:
         throw new IllegalArgumentException("unknown input op: " + op[0]);
     }
@@ -264,29 +273,23 @@ final class ClientstepInputs {
   }
 
   String press(int x, int y) {
-    GuiScreen screen = mc.currentScreen;
-    pointerX = pixel(x, screen.width, mc.displayWidth);
-    pointerY = pixel(screen.height - 1 - y, screen.height, mc.displayHeight);
+    moveTo(x, y);
     sink.button(0, true, pointerX, pointerY);
     return x + "," + y;
   }
 
+  void moveTo(int x, int y) {
+    GuiScreen screen = mc.currentScreen;
+    pointerX = ClientstepGuiOps.pixel(x, screen.width, mc.displayWidth);
+    pointerY = ClientstepGuiOps.pixel(screen.height - 1 - y, screen.height, mc.displayHeight);
+  }
+
   private String click(int x, int y, int button) {
     ClientstepScript.require(mc.currentScreen != null, "GUI click without a screen");
-    GuiScreen screen = mc.currentScreen;
-    pointerX = pixel(x, screen.width, mc.displayWidth);
-    pointerY = pixel(screen.height - 1 - y, screen.height, mc.displayHeight);
+    moveTo(x, y);
     sink.button(button, true, pointerX, pointerY);
     sink.button(button, false, pointerX, pointerY);
     return x + "," + y;
-  }
-
-  /** The smallest window coordinate e in [0, window) with e * gui / window == scaled. */
-  private static int pixel(int scaled, int gui, int window) {
-    for (int e = 0; e < window; e++)
-      if (e * gui / window == scaled)
-        return e;
-    throw new IllegalStateException("GUI coordinate " + scaled + " is outside the " + gui + "-wide screen");
   }
 
   private int key(String name) {

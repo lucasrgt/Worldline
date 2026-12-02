@@ -45,7 +45,21 @@ final class ClientstepWindowRunner {
       return;
     }
     Path evidence = w.root.resolve(EVIDENCE);
-    if (selector.equals("window-verify") || selector.equals("window-freeze")) {
+    if (selector.equals("window-coverage-official") || selector.startsWith("window-coverage-official:")) {
+      resources(twins, evidence, false);
+      List<String> list = selector.contains(":")
+          ? java.util.Collections.singletonList(selector.substring(selector.indexOf(':') + 1)) : names(evidence);
+      for (String name : list) {
+        Path script = evidence.resolve(name + ".script");
+        if (!Files.isRegularFile(script))
+          script = w.root.resolve(ClientstepWorkspace.EVIDENCE).resolve(name + ".script");
+        ClientstepWorkspace.require(Files.isRegularFile(script), "window evidence script not found: " + name);
+        String sha = twins.officialCoverageOnce(script);
+        // JaCoCo's shutdown hook shifts anonymous paulscode Thread-N numbers by 1 in the threads line.
+        System.out.println("  window " + name + ": official coverage collected, trace sha256 " + sha);
+      }
+      new ClientstepCoverage(w).report();
+    } else if (selector.equals("window-verify") || selector.equals("window-freeze")) {
       resources(twins, evidence, selector.endsWith("freeze"));
       java.util.Map<String, String> checked = new java.util.TreeMap<>();
       // a freeze reuses a case's 4/4 proof while the toolchain and the sound resource manifest are unchanged
