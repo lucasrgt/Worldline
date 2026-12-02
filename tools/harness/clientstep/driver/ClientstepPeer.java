@@ -1,8 +1,9 @@
 package net.minecraft.src;
 
+import java.io.File;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Locale;
 
 /**
@@ -25,10 +26,21 @@ final class ClientstepPeer {
     String[] spec = System.getProperty("clientstep.peer", "").split("\\|");
     ClientstepScript.require(spec.length == 2, "the peer needs -Dclientstep.peer=LAUNCHER|CLASSPATH");
     try {
-      URLClassLoader host = new URLClassLoader(new URL[] {Path.of(spec[0]).toUri().toURL()},
-          ClassLoader.getPlatformClassLoader());
-      ClassLoader loader = (ClassLoader) ClientstepWire.call(null, host.loadClass("WireLauncher"), "open",
-          new Class<?>[] {String.class}, spec[1]);
+      ClassLoader parent = ClassLoader.getSystemClassLoader().getParent();
+      ClassLoader loader;
+      if ("-".equals(spec[0])) {
+        String[] parts = spec[1].split(File.pathSeparator);
+        URL[] urls = new URL[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+          urls[i] = Paths.get(parts[i]).toUri().toURL();
+        }
+        loader = new URLClassLoader(urls, parent);
+      } else {
+        URLClassLoader host = new URLClassLoader(new URL[] {Paths.get(spec[0]).toUri().toURL()},
+            parent);
+        loader = (ClassLoader) ClientstepWire.call(null, host.loadClass("WireLauncher"), "open",
+            new Class<?>[] {String.class}, spec[1]);
+      }
       type = loader.loadClass("OfficialClientMultiSession");
     } catch (java.io.IOException | ClassNotFoundException error) {
       throw new IllegalStateException("cannot load the peer client", error);

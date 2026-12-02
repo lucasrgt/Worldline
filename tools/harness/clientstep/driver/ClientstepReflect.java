@@ -1,8 +1,8 @@
 package net.minecraft.src;
 
 import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Random;
@@ -43,28 +43,37 @@ final class ClientstepReflect {
     }
   }
 
-  /** Field read via VarHandle without forcing resolution of unrelated field types on owner. */
+  /** Field read via MethodHandle without forcing resolution of unrelated field types on owner. */
   static Object get(Object target, Class<?> owner, String marker, Class<?> type) {
     try {
-      return handle(owner, marker, type).get(target);
-    } catch (ReflectiveOperationException error) {
+      String name = marker.substring(marker.lastIndexOf(':') + 1);
+      return privateLookup(owner).findGetter(owner, name, type).invoke(target);
+    } catch (Throwable error) {
       throw new IllegalStateException("field is unreadable: " + marker, error);
     }
   }
 
-  /** Field write via VarHandle without forcing resolution of unrelated field types on owner. */
+  /** Field write via MethodHandle without forcing resolution of unrelated field types on owner. */
   static void set(Object target, Class<?> owner, String marker, Class<?> type, Object value) {
     try {
-      handle(owner, marker, type).set(target, value);
-    } catch (ReflectiveOperationException error) {
+      String name = marker.substring(marker.lastIndexOf(':') + 1);
+      privateLookup(owner).findSetter(owner, name, type).invoke(target, value);
+    } catch (Throwable error) {
       throw new IllegalStateException("field is unwritable: " + marker, error);
     }
   }
 
-  private static VarHandle handle(Class<?> owner, String marker, Class<?> type)
+  private static MethodHandles.Lookup privateLookup(Class<?> owner)
       throws ReflectiveOperationException {
-    String name = marker.substring(marker.lastIndexOf(':') + 1);
-    return MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findVarHandle(owner, name, type);
+    try {
+      Method method = MethodHandles.class.getMethod(
+          "privateLookupIn", Class.class, MethodHandles.Lookup.class);
+      return (MethodHandles.Lookup) method.invoke(null, owner, MethodHandles.lookup());
+    } catch (NoSuchMethodException jdk8) {
+      Field field = MethodHandles.Lookup.class.getDeclaredField("IMPL_LOOKUP");
+      field.setAccessible(true);
+      return (MethodHandles.Lookup) field.get(null);
+    }
   }
 
   /** Calls a declared no-argument method named by an @m:OWNER:NAME:()V marker. */

@@ -42,8 +42,8 @@ final class ClientstepChunks {
       if (before == null) {
         out.line("c+ " + chunk.xPosition + " " + chunk.zPosition + " "
             + ClientstepObserver.sha(chunk.blocks, chunk.data.data).substring(0, 16));
-      } else if (Arrays.mismatch(before[0], chunk.blocks) < 0
-          && Arrays.mismatch(before[1], chunk.data.data) < 0) {
+      } else if (Arrays.equals(before[0], chunk.blocks)
+          && Arrays.equals(before[1], chunk.data.data)) {
         continue;
       } else if (out.connect != null && out.connect.mapped(entry.getKey())) { // written whole by a MapChunk
         out.line("c= " + chunk.xPosition + " " + chunk.zPosition + " "

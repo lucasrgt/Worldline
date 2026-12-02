@@ -50,7 +50,7 @@ public final class ClientstepMain {
 
   private static void runMain(String[] arguments) throws Exception {
     ClientstepScript.require(arguments.length == 3, "usage: SCRIPT TRACE RUN_DIR");
-    ClientstepScript.require(javaFeature() == 21, "the client lockstep is pinned to JDK 21");
+    ClientstepScript.require(javaFeature() >= 8, "the client lockstep requires JDK 8+");
     ClientstepScript.require(java.awt.GraphicsEnvironment.isHeadless(), "AWT must be headless");
     ClientstepScript.require(!Display.isCreated(), "a display exists before boot");
     byte[] bytes = Files.readAllBytes(Paths.get(arguments[0]));

@@ -4,14 +4,16 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.locks.LockSupport;
 
 /** Timestamp real input, completed swaps and local OpenAL output in the same monotonic clock. */
 final class ClientstepClickLatency {
   private static final int CLICK = 6, LAST = 21;
-  private final Path trace, wav = Path.of("mixed.wav");
+  private final Path trace, wav = Paths.get("mixed.wav");
   private final boolean click;
   private final List<String> frames = new ArrayList<>(), pcm = new ArrayList<>();
   private volatile boolean recording;
@@ -44,7 +46,8 @@ final class ClientstepClickLatency {
       boolean options = mc.currentScreen instanceof GuiOptions;
       ClientstepScript.require(click ? options : mc.currentScreen instanceof GuiMainMenu, "unexpected final screen");
       frames.add("screen " + (options ? "options" : "title"));
-      for (var entry : sound.events.entrySet()) frames.add("sound " + entry.getKey() + " " + entry.getValue());
+      for (Map.Entry<?, ?> entry : sound.events.entrySet())
+        frames.add("sound " + entry.getKey() + " " + entry.getValue());
       mc.sndManager.closeMinecraft();
       finishSampler();
       frames.addAll(pcm);

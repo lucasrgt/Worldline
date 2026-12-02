@@ -2,6 +2,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -55,7 +56,7 @@ public final class ClientstepServer {
     if (arguments.length != 2) {
       throw new IllegalArgumentException("usage: ClientstepServer SCRIPT STEP_PORT");
     }
-    ClientstepServer host = new ClientstepServer(Path.of(arguments[0]));
+    ClientstepServer host = new ClientstepServer(Paths.get(arguments[0]));
     WireRandom.seedMathRandom();
     host.levelDat();
     WireTickServer.run("gg", "c", "h", "g", Integer.parseInt(arguments[1]), host::started, host::ticked);
@@ -89,8 +90,10 @@ public final class ClientstepServer {
     for (String[] op : ops.getOrDefault(at, Collections.emptyList())) {
       int[] n = numbers(op);
       switch (op[0]) {
-        case "set" -> world.b(n[1], n[2], n[3], n[4], n[5]); // setBlockAndMetadataWithNotify
-        case "fill" -> {
+        case "set":
+          world.b(n[1], n[2], n[3], n[4], n[5]); // setBlockAndMetadataWithNotify
+          break;
+        case "fill":
           for (int y = Math.max(n[2], n[5]); y >= Math.min(n[2], n[5]); y--) {
             for (int x = Math.min(n[1], n[4]); x <= Math.max(n[1], n[4]); x++) {
               for (int z = Math.min(n[3], n[6]); z <= Math.max(n[3], n[6]); z++) {
@@ -98,25 +101,31 @@ public final class ClientstepServer {
               }
             }
           }
-        }
-        case "give" -> {
+          break;
+        case "give": {
           dl player = server.f.i(op[1]); // ServerConfigurationManager.getPlayerEntity
           if (player == null) {
             throw new IllegalStateException("give: " + op[1] + " is not logged in at tick " + at);
           }
           player.i.a[n[2]] = n[3] == 0 ? null : new fy(n[3], n[4], n[5]); // inventory.mainInventory
+          break;
         }
-        case "spawn" -> {
+        case "spawn": {
           lq entity = ga.a(op[1], world); // EntityList.createEntityInWorld
           entity.c(n[2] + 0.5D, n[3], n[4] + 0.5D, 0.0F, 0.0F); // setLocationAndAngles
           world.b(entity); // entityJoinedWorld
+          break;
         }
-        case "tp" -> {
+        case "tp": {
           dl player = server.f.i(op[1]);
           player.a.a(n[2] + 0.5D, n[3], n[4] + 0.5D, player.aV, player.aW); // NetServerHandler.teleportTo
+          break;
         }
-        case "time" -> world.a((long) n[1]); // setWorldTime
-        default -> throw new IllegalArgumentException("unknown server op " + op[0]);
+        case "time":
+          world.a((long) n[1]); // setWorldTime
+          break;
+        default:
+          throw new IllegalArgumentException("unknown server op " + op[0]);
       }
     }
   }

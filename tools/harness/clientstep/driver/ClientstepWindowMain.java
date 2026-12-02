@@ -7,7 +7,7 @@ import java.awt.Frame;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.file.Paths;
 
 /**
  * Real-window driver: runs a {@code client-script 1} through the vanilla Minecraft.run loop with the
@@ -52,14 +52,14 @@ public final class ClientstepWindowMain {
 
   public static void main(String[] arguments) throws Exception {
     ClientstepScript.require(arguments.length == 3 || arguments.length == 4
-        && java.util.Set.of("scene", "click", "control").contains(arguments[3]),
+        && java.util.Arrays.asList("scene", "click", "control").contains(arguments[3]),
         "usage: SCRIPT TRACE RUN_DIR [scene|click|control]");
     boolean scene = arguments.length == 4;
-    ClientstepScript.require(Runtime.version().feature() == 21, "the client lockstep is pinned to JDK 21");
+    ClientstepScript.require(javaFeature() >= 8, "the client lockstep requires JDK 8+");
     ClientstepScript.require("1".equals(System.getProperty("clientstep.window")),
         "the launcher is not in window mode");
     privateDisplay();
-    byte[] bytes = Files.readAllBytes(Path.of(arguments[0]));
+    byte[] bytes = Files.readAllBytes(Paths.get(arguments[0]));
     ClientstepScript script = ClientstepScript.parse(new String(bytes, StandardCharsets.UTF_8));
     ClientstepScript.require(script.render.equals("frames"), "the real loop always renders: use render frames");
     ClientstepScript.require(script.trace <= 4, "trace 5 (stats files) is headless only");
@@ -72,7 +72,7 @@ public final class ClientstepWindowMain {
     // a scene starts at the render oracle's instant (RenderClock), so the title splash is not a dated one
     ClientstepClock.window(scene ? 1310040000000L : ClientstepClock.START);
     ClientstepScript.require(new File(arguments[2]).isDirectory(), "the run directory is missing");
-    ClientstepWindowHooks hooks = new ClientstepWindowHooks(script, bytes, Path.of(arguments[1]),
+    ClientstepWindowHooks hooks = new ClientstepWindowHooks(script, bytes, Paths.get(arguments[1]),
         scene ? arguments[3] : "");
     // Minecraft.startMainThread, with the fixed session name of the headless driver
     Frame frame = new Frame("Minecraft");
@@ -106,5 +106,10 @@ public final class ClientstepWindowMain {
     ClientstepScript.require(display.matches(":9[0-9]"), "the private display is :90 to :99");
     ClientstepScript.require(System.getenv("WAYLAND_DISPLAY") == null, "WAYLAND_DISPLAY is set");
     ClientstepScript.require(!java.awt.GraphicsEnvironment.isHeadless(), "AWT is headless");
+  }
+
+  private static int javaFeature() {
+    String spec = System.getProperty("java.specification.version", "0");
+    return Integer.parseInt(spec.startsWith("1.") ? spec.substring(2) : spec);
   }
 }
