@@ -47,7 +47,8 @@ public final class OfficialWireClientMain {
         }
         Files.write(stateOut, (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8));
       } catch (Exception error) {
-        List<String> partial = new java.util.ArrayList<>(session == null ? java.util.Collections.<String>emptyList() : session.snapshot());
+        List<String> partial = new java.util.ArrayList<>(
+            session == null ? java.util.Collections.<String>emptyList() : session.snapshot());
         partial.add("stage.error " + error.getMessage());
         Files.write(stateOut,
             (String.join("\n", partial) + "\n").getBytes(StandardCharsets.UTF_8));

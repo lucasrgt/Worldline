@@ -43,7 +43,8 @@ final class WireFixture {
     String serverClasses = is125 ? "server125" : "server";
     String fixtureMain = is125 ? "OfficialWire125Fixture" : "OfficialWireFixture";
     String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator + serverJar;
-    List<String> cmd = WireServerHandle.launchCmd(twin, classesDir, cp, fixtureMain, is125, "1.2.5-server", List.of());
+    List<String> cmd = WireServerHandle.launchCmd(
+        twin, classesDir, cp, fixtureMain, is125, "1.2.5-server", List.of());
     cmd.add(fixtureDir.toString());
     if (furnace) cmd.add("--furnace");
     if (multi) {

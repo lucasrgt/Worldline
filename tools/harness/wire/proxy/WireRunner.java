@@ -165,7 +165,8 @@ public final class WireRunner {
     }
     SessionRun r1 = execute("verify-1", multi, null, null, fixtureWorld);
     // fast mode: one official session; WireDiff still fails on its proxy errors
-    WireDiff.requireIdenticalPair(outDir, r1, VerifyMode.fast() ? r1 : execute("verify-2", multi, null, null, fixtureWorld));
+    WireDiff.requireIdenticalPair(outDir, r1,
+        VerifyMode.fast() ? r1 : execute("verify-2", multi, null, null, fixtureWorld));
     WireDiff.Report report = WireDiff.compare("official-verify", frozen.trace(),
         r1.norm.traceText, frozen.state(), r1.clientState, r1.proxyErrors);
     if (!report.passed) {
