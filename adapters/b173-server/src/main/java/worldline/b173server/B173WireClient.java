@@ -124,9 +124,12 @@ public final class B173WireClient implements PaintingObservationSession {
                     + " for " + expected, error); }
     }
 
-    @Override public RemoteWorldView sustainTicks(int ticks) {
+    @Override public RemoteWorldView sustainTicks(int ticks) { return sustainTicks(ticks, false); }
+
+    /** Heartbeat ticks whose movement packets report {@code onGround}, as a standing vanilla client does. */
+    public RemoteWorldView sustainTicks(int ticks, boolean grounded) {
         require(connection == MultiplayerConnection.CONNECTED, "session is not connected");
-        try { return play.sustainTicks(ticks); }
+        try { return play.sustainTicks(ticks, grounded); }
         catch (IOException error) { throw new IllegalStateException("play heartbeat failed", error); }
         catch (InterruptedException error) { Thread.currentThread().interrupt();
             throw new IllegalStateException("play heartbeat interrupted", error); }

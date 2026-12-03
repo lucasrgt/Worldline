@@ -120,8 +120,8 @@ final class B173PlayChannel {
         return inbound.awaitBlock(position, expected);
     }
 
-    RemoteWorldView sustainTicks(int ticks) throws IOException, InterruptedException {
-        sustain(ticks); return inbound.snapshot(); }
+    RemoteWorldView sustainTicks(int ticks, boolean grounded) throws IOException, InterruptedException {
+        sustain(ticks, grounded); return inbound.snapshot(); }
 
     B173Protocol14Tracker protocolTracker() { return inbound.protocol(); }
     B173PlayInbound inbound() { require(pose != null, "play channel is not synchronized"); return inbound; } DataInputStream input() { require(pose != null, "play channel is not synchronized"); return input; } boolean selectedEmpty() { return held.selectedEmpty(); } int dimension() { return inbound.dimension(); } int awaitDimension(int expected) throws IOException { return inbound.awaitDimension(expected); } int health(){return inbound.health();} int awaitHealth(int expected)throws IOException{return inbound.awaitHealth(expected);} worldline.api.RemoteRespawn respawn()throws IOException{require(pose!=null&&!inbound.windowActive()&&inbound.cursorObserved()&&inbound.cursor()==null&&inbound.health()<=0,"respawn requires synchronized dead personal state");long epoch=inbound.respawnEpoch();int before=inbound.dimension();B173RespawnPacket.write(output,before);output.flush();int after=inbound.awaitRespawn(epoch,0),health=inbound.awaitHealth(20);return new worldline.api.RemoteRespawn(before,after,0,health);} worldline.api.RemoteExplosion awaitExplosion()throws IOException{return inbound.awaitExplosion();} worldline.api.RemoteMobSpawn awaitMobSpawn(int type)throws IOException{return inbound.awaitMobSpawn(type);} worldline.api.RemoteMobMovement awaitMobMovement(int entity)throws IOException{return inbound.awaitMobMovement(entity);} void attackMob(int entity)throws IOException{require(pose!=null&&!inbound.windowActive()&&inbound.cursorObserved()&&inbound.cursor()==null,"mob attack requires synchronized play with the personal window and empty cursor");require(held.selectedId(267)||held.selectedId(268)||held.selectedId(272)||held.selectedId(276)||held.selectedId(283),"mob attack requires selected vanilla sword");combat.attackMob(entity);} worldline.api.RemoteMobDeath awaitMobDeath(int entity)throws IOException{return inbound.awaitMobDeath(entity);}
@@ -138,18 +138,18 @@ final class B173PlayChannel {
 
     MovementOutcome moveAndObserve(double dx, double dy, double dz, int ticks)
             throws IOException, InterruptedException {
-        PlayerPose attempted = moveBy(dx, dy, dz); boolean corrected = sustain(ticks);
+        PlayerPose attempted = moveBy(dx, dy, dz); boolean corrected = sustain(ticks, false);
         return new MovementOutcome(attempted, pose, corrected
                 ? MovementDisposition.CORRECTED : MovementDisposition.UNCHALLENGED);
     }
 
-    private boolean sustain(int ticks) throws IOException, InterruptedException {
+    private boolean sustain(int ticks, boolean grounded) throws IOException, InterruptedException {
         require(pose != null, "play channel is not synchronized");
         if (ticks < 1 || ticks > 1200) throw new IllegalArgumentException("invalid heartbeat tick count");
         boolean corrected = false;
         for (int tick = 1; tick <= ticks; tick++) {
-            if (tick % 20 == 0) writePose(false);
-            else synchronized (output) { output.writeByte(10); output.writeBoolean(false); output.flush(); }
+            if (tick % 20 == 0) writePose(grounded);
+            else synchronized (output) { output.writeByte(10); output.writeBoolean(grounded); output.flush(); }
             Thread.sleep(50L); inbound.pumpAvailable(); corrected |= applyCorrection();
         }
         return corrected;
