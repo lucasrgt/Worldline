@@ -9,7 +9,7 @@ from pathlib import Path
 import struct
 import zlib
 
-END, BYTE, SHORT, INT, LONG, FLOAT, DOUBLE, BYTES, STRING, LIST, COMPOUND, INTS = range(12)
+END, BYTE, SHORT, INT, LONG, FLOAT, DOUBLE, BYTES, STRING, LIST, COMPOUND, INTS, LONGS = range(13)
 SCALAR = {BYTE: ">b", SHORT: ">h", INT: ">i", LONG: ">q", FLOAT: ">f", DOUBLE: ">d"}
 
 
@@ -38,9 +38,10 @@ def _payload(stream, kind):
     if kind == BYTES:
         (size,) = struct.unpack(">i", stream.read(4))
         return bytearray(stream.read(size))
-    if kind == INTS:
+    if kind in (INTS, LONGS):
         (size,) = struct.unpack(">i", stream.read(4))
-        return list(struct.unpack(f">{size}i", stream.read(4 * size)))
+        code, width = ("i", 4) if kind == INTS else ("q", 8)
+        return list(struct.unpack(f">{size}{code}", stream.read(width * size)))
     if kind == STRING:
         return _string(stream)
     if kind == LIST:
@@ -85,8 +86,8 @@ def _write_payload(out, tag):
         out.write(struct.pack(SCALAR[kind], value))
     elif kind == BYTES:
         out.write(struct.pack(">i", len(value)) + bytes(value))
-    elif kind == INTS:
-        out.write(struct.pack(f">i{len(value)}i", len(value), *value))
+    elif kind in (INTS, LONGS):
+        out.write(struct.pack(f">i{len(value)}{'i' if kind == INTS else 'q'}", len(value), *value))
     elif kind == STRING:
         _write_string(out, value)
     elif kind == LIST:

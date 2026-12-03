@@ -56,6 +56,10 @@ class Codec(unittest.TestCase):
         data = nbt.write(name, root)
         self.assertEqual(nbt.write(*nbt.read(data)), data)
 
+    def test_long_arrays(self):
+        root = Tag(COMPOUND, {"states": Tag(nbt.LONGS, [1, -2])})
+        self.assertEqual(nbt.read(nbt.write("", root))[1], root)
+
     def test_trace_hash_sorts_keys(self):
         a = Tag(COMPOUND, {"b": Tag(INT, 1), "a": Tag(STRING, "x")})
         b = Tag(COMPOUND, {"a": Tag(STRING, "x"), "b": Tag(INT, 1)})
