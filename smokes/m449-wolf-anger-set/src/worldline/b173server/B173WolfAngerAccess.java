@@ -112,16 +112,19 @@ public final class B173WolfAngerAccess {
       double dx = tx - here.x(), dy = ty - here.y(), dz = tz - here.z();
       if (Math.hypot(dx, dz) <= range && Math.abs(dy) <= 0.5D)
         return;
-      if (Math.abs(here.y() - over) > 0.2D && Math.hypot(dx, dz) > 0.7D) {
+      // Descend only on the target column: a stop 0.7 short could leave the box over the spawner.
+      if (Math.abs(here.y() - over) > 0.2D && Math.hypot(dx, dz) > 0.05D) {
         client.moveAndObserve(0D, Math.max(-0.8D, Math.min(0.8D, over - here.y())), 0D, 1);
-      } else if (Math.hypot(dx, dz) > 0.7D) {
+      } else if (Math.hypot(dx, dz) > 0.05D) {
         double s = Math.min(1D, 0.7D / Math.hypot(dx, dz));
         client.moveAndObserve(dx * s, 0D, dz * s, 1);
       } else {
         client.moveAndObserve(0D, Math.max(-0.8D, Math.min(0.8D, dy)), 0D, 1);
       }
     }
-    throw new IllegalStateException("movement cap missed arena-contained wolf");
+    PlayerPose last = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
+    throw new IllegalStateException("movement cap missed arena-contained wolf: at " + last.x() + ","
+        + last.y() + "," + last.z() + " target " + tx + "," + ty + "," + tz);
   }
 
   private static double clamp(double v, double lo, double hi) {
