@@ -144,7 +144,10 @@ final class ClientstepWindowTailOps {
           "@f:net/minecraft/client/Minecraft:ingameGUI") != null) {
         return;
       }
-      Thread.sleep(25L);
+      java.util.concurrent.locks.LockSupport.parkNanos(25_000_000L);
+      if (Thread.interrupted()) {
+        throw new InterruptedException("interrupted while awaiting applet ingameGUI");
+      }
     }
     throw new IllegalStateException("applet Minecraft did not finish startGame in 15s");
   }
