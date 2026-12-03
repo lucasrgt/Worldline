@@ -1,12 +1,16 @@
+import java.io.DataInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
 
 /** Scans McRegion (*.mcr) or Anvil (*.mca) location headers for all present (cx, cz) coords. */
 final class SavesRegionScan {
@@ -56,5 +60,96 @@ final class SavesRegionScan {
       }
     });
     return chunks;
+  }
+
+  static int regionHeaderEntry(File regionFile, int localX, int localZ) throws IOException {
+    int slot = (localX & 31) + ((localZ & 31) << 5);
+    try (RandomAccessFile raf = new RandomAccessFile(regionFile, "r")) {
+      raf.seek(slot * 4L);
+      return raf.readInt();
+    }
+  }
+
+  /**
+   * Reads a gzipped {@code level.dat*} file and returns {@code version=<v> time=<t>
+   * player=<bool> name=<levelName>} without failing on optional fields.
+   */
+  static String summarizeLevelDat(File file) throws IOException {
+    try (DataInputStream in = new DataInputStream(new GZIPInputStream(new FileInputStream(file)))) {
+      if (in.readByte() != 10) {
+        throw new IOException("expected root TAG_Compound");
+      }
+      skipString(in);
+      int version = -1;
+      long time = -1L;
+      boolean hasPlayer = false;
+      String levelName = "";
+      int rootTag;
+      while ((rootTag = in.readByte() & 0xFF) != 0) {
+        String key = readString(in);
+        if (rootTag == 10 && "Data".equals(key)) {
+          int dataTag;
+          while ((dataTag = in.readByte() & 0xFF) != 0) {
+            String dk = readString(in);
+            if (dataTag == 3 && "version".equals(dk)) {
+              version = in.readInt();
+            } else if (dataTag == 4 && "Time".equals(dk)) {
+              time = in.readLong();
+            } else if (dataTag == 8 && "LevelName".equals(dk)) {
+              levelName = readString(in);
+            } else if (dataTag == 10 && "Player".equals(dk)) {
+              hasPlayer = true;
+              skipPayload(in, dataTag);
+            } else {
+              skipPayload(in, dataTag);
+            }
+          }
+        } else {
+          skipPayload(in, rootTag);
+        }
+      }
+      return "v=" + version + ":time=" + time + ":player=" + hasPlayer + ":name=" + levelName;
+    }
+  }
+
+  private static String readString(DataInputStream in) throws IOException {
+    int len = in.readUnsignedShort();
+    byte[] bytes = new byte[len];
+    in.readFully(bytes);
+    return new String(bytes, StandardCharsets.UTF_8);
+  }
+
+  private static void skipString(DataInputStream in) throws IOException {
+    int len = in.readUnsignedShort();
+    in.skipBytes(len);
+  }
+
+  private static void skipPayload(DataInputStream in, int type) throws IOException {
+    switch (type) {
+      case 1: in.readByte(); break;
+      case 2: in.readShort(); break;
+      case 3: in.readInt(); break;
+      case 4: in.readLong(); break;
+      case 5: in.readFloat(); break;
+      case 6: in.readDouble(); break;
+      case 7: in.skipBytes(in.readInt()); break;
+      case 8: skipString(in); break;
+      case 9:
+        int et = in.readByte() & 0xFF;
+        int n = in.readInt();
+        for (int i = 0; i < n; i++) {
+          skipPayload(in, et);
+        }
+        break;
+      case 10:
+        int nt;
+        while ((nt = in.readByte() & 0xFF) != 0) {
+          skipString(in);
+          skipPayload(in, nt);
+        }
+        break;
+      case 11: in.skipBytes(in.readInt() * 4); break;
+      default: throw new IOException("unknown NBT tag " + type);
+    }
   }
 }

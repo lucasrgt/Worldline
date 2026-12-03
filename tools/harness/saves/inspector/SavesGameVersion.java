@@ -44,7 +44,9 @@ final class SavesGameVersion {
       new CaseSpec("maps-worldsaveddata", "save-all", null),
       new CaseSpec("maps-worldsaveddata-reload", "save-all", "maps-worldsaveddata"),
       new CaseSpec("tile-entities-edge-values", "stop", null),
-      new CaseSpec("tile-entities-edge-reload", "stop", "tile-entities-edge-values")));
+      new CaseSpec("tile-entities-edge-reload", "stop", "tile-entities-edge-values"),
+      new CaseSpec("level-dat-atomic-swap", "save-all", null),
+      new CaseSpec("region-edge-limits", "save-all", null)));
 
   private static final List<CaseSpec> MC125_CASES = Collections.unmodifiableList(Arrays.asList(
       new CaseSpec("fresh-world", "save-all", null),
@@ -54,7 +56,22 @@ final class SavesGameVersion {
       new CaseSpec("roundtrip-reload", "save-all", "scripted-world"),
       new CaseSpec("roundtrip-reload-stop", "stop", "scripted-world-stop"),
       new CaseSpec("autosave-unload-reload", "autosave", null),
-      new CaseSpec("mcregion-upgrade", "convert", null)));
+      new CaseSpec("mcregion-upgrade", "convert", null),
+      new CaseSpec("level-dat-old-missing", "save-all", "autosave-unload-reload"),
+      new CaseSpec("level-dat-old-corrupt", "save-all", "scripted-world-stop"),
+      new CaseSpec("level-dat-atomic-swap", "save-all", null),
+      new CaseSpec("corrupt-region-recovery", "save-all", null),
+      new CaseSpec("region-edge-limits", "save-all", null),
+      new CaseSpec("chunk-unload-save-reload", "unload", null),
+      new CaseSpec("nether-end-regions", "stop", null),
+      new CaseSpec("nether-end-regions-reload", "stop", "nether-end-regions"),
+      new CaseSpec("multi-player-sessions", "save-all", null),
+      new CaseSpec("session-lock-contention", "lock-guard", null),
+      new CaseSpec("maps-worldsaveddata", "save-all", null),
+      new CaseSpec("maps-worldsaveddata-reload", "save-all", "maps-worldsaveddata"),
+      new CaseSpec("tile-entities-edge-values", "stop", null),
+      new CaseSpec("tile-entities-edge-reload", "stop", "tile-entities-edge-values"),
+      new CaseSpec("mcregion-upgrade-flat", "convert", null)));
 
   final String id;
   final String evidenceRel;
