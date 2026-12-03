@@ -627,26 +627,26 @@ cold start against 4 fresh JVM processes (2 mapped + 2 official) by
 
 Measured by `WORLDLINE_SAVES_JOBS=2 java -Xmx1g tools/harness/saves/SavesOracle.java coverage`
 across 22 mapped-twin cases vs the 7-case baseline (`1142e53c1`). Reachable totals exclude the
-15 bytecode-verified unreachable server methods in `tools/harness/subsystems/unreachable.tsv`
-(`93` lines, `28` branches, `358` instructions across `ChunkLoader` 7M/26B, `PlayerNBTManager`
-2M/2B, `SaveFormatOld` 3M, `CompressedStreamTools` 1M, `RegionFileCache` 1M, `WorldInfo` 1M):
+15 bytecode-verified unreachable server methods (`93` lines, `28` branches, `358` instructions)
+plus `15` dead branch guards (`ChunkLoader` +4, `RegionFile` +6, `MapStorage` +5; `43` dead
+branches total) in `tools/harness/subsystems/unreachable.tsv`:
 
 | Scope (32 classes) | Lines (7 -> 22 cases) | Branches (7 -> 22 cases) | Instructions (7 -> 22 cases) |
 | --- | ---: | ---: | ---: |
 | **Raw** | `598 -> 1,062 / 1,209` (`49.5% -> 87.8%`) | `142 -> 308 / 408` (`34.8% -> 75.5%`) | `2,400 -> 4,438 / 4,959` (`48.4% -> 89.5%`) |
-| **Reachable** (`-unreachable.tsv`) | `598 -> 1,062 / 1,116` (`53.6% -> 95.2%`) | `142 -> 308 / 380` (`37.4% -> 81.1%`) | `2,400 -> 4,438 / 4,601` (`52.2% -> 96.5%`) |
+| **Reachable** (`-unreachable.tsv`) | `598 -> 1,062 / 1,116` (`53.6% -> 95.2%`) | `142 -> 308 / 365` (`38.9% -> 84.4%`) | `2,400 -> 4,438 / 4,601` (`52.2% -> 96.5%`) |
 
 | Class | Raw Lines | Reachable Lines | Raw Branches | Reachable Branches | Raw Instructions |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `ChunkFile` | 18 / 20 (90.0%) | 18 / 20 (90.0%) | 3 / 4 (75.0%) | 3 / 4 (75.0%) | 74 / 80 (92.5%) |
 | `ChunkFilePattern` | 5 / 5 (100.0%) | 5 / 5 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 14 / 14 (100.0%) |
 | `ChunkFolderPattern` | 7 / 7 (100.0%) | 7 / 7 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 20 / 20 (100.0%) |
-| `ChunkLoader` | 60 / 131 (45.8%) | 60 / 66 (90.9%) | 20 / 54 (37.0%) | 20 / 28 (71.4%) | 259 / 541 (47.9%) |
+| `ChunkLoader` | 60 / 131 (45.8%) | 60 / 66 (90.9%) | 20 / 54 (37.0%) | 20 / 24 (83.3%) | 259 / 541 (47.9%) |
 | `CompressedStreamTools` | 14 / 15 (93.3%) | 14 / 14 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 47 / 50 (94.0%) |
 | `McRegionChunkLoader` | 36 / 38 (94.7%) | 36 / 38 (94.7%) | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 135 / 138 (97.8%) |
 | `MinecraftException` | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 4 / 4 (100.0%) |
 | `PlayerNBTManager` | 103 / 115 (89.6%) | 103 / 109 (94.5%) | 26 / 28 (92.9%) | 26 / 26 (100.0%) | 400 / 436 (91.7%) |
-| `RegionFile` | 143 / 149 (96.0%) | 143 / 149 (96.0%) | 68 / 74 (91.9%) | 68 / 74 (91.9%) | 744 / 762 (97.6%) |
+| `RegionFile` | 143 / 149 (96.0%) | 143 / 149 (96.0%) | 68 / 74 (91.9%) | 68 / 68 (100.0%) | 744 / 762 (97.6%) |
 | `RegionFileCache` | 30 / 34 (88.2%) | 30 / 33 (90.9%) | 9 / 12 (75.0%) | 9 / 12 (75.0%) | 123 / 130 (94.6%) |
 | `RegionFileChunkBuffer` | 7 / 7 (100.0%) | 7 / 7 (100.0%) | 0 / 0 (n/a) | 0 / 0 (n/a) | 25 / 25 (100.0%) |
 | `SaveConverterMcRegion` | 87 / 87 (100.0%) | 87 / 87 (100.0%) | 22 / 22 (100.0%) | 22 / 22 (100.0%) | 362 / 362 (100.0%) |
@@ -654,18 +654,19 @@ across 22 mapped-twin cases vs the 7-case baseline (`1142e53c1`). Reachable tota
 | `SaveOldDir` | 13 / 13 (100.0%) | 13 / 13 (100.0%) | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 41 / 41 (100.0%) |
 | `WorldInfo` | 100 / 100 (100.0%) | 100 / 100 (100.0%) | 8 / 8 (100.0%) | 8 / 8 (100.0%) | 346 / 346 (100.0%) |
 | `MapCoord` / `MapData` / `MapDataBase` / `MapInfo` (4 classes) | 132 / 138 (95.7%) | 132 / 138 (95.7%) | 52 / 74 (70.3%) | 52 / 74 (70.3%) | 705 / 730 (96.6%) |
-| `MapStorage` | 89 / 99 (89.9%) | 89 / 99 (89.9%) | 32 / 40 (80.0%) | 32 / 40 (80.0%) | 335 / 357 (93.8%) |
+| `MapStorage` | 89 / 99 (89.9%) | 89 / 99 (89.9%) | 32 / 40 (80.0%) | 32 / 35 (91.4%) | 335 / 357 (93.8%) |
 | `NBTBase` + 11 `NBTTag*` (12 classes) | 189 / 218 (86.7%) | 189 / 218 (86.7%) | 43 / 66 (65.2%) | 43 / 66 (65.2%) | 703 / 807 (87.1%) |
-| **TOTAL (32 classes)** | **1,062 / 1,209 (87.8%)** | **1,062 / 1,116 (95.2%)** | **308 / 408 (75.5%)** | **308 / 380 (81.1%)** | **4,438 / 4,959 (89.5%)** |
+| **TOTAL (32 classes)** | **1,062 / 1,209 (87.8%)** | **1,062 / 1,116 (95.2%)** | **308 / 408 (75.5%)** | **308 / 365 (84.4%)** | **4,438 / 4,959 (89.5%)** |
 
-Remaining uncovered reachable lines/branches (`54` lines / `72` branches) fall into three audited
-categories: (1) uninvoked debug/defensive code (`NBTBase.getTagName`, `NBTTag*.toString`,
-`NBTTagEnd.read/writeTagContents`, `NBTTagString(null)` guard, `RegionFile.outOfBounds` guarded by
-caller `& 31`, `RegionFileCache` `>= 256` open-region eviction); (2) OS `IOException` catch blocks
-in `PlayerNBTManager`, `McRegionChunkLoader`, `RegionFile`, `RegionFileCache`, `MapStorage`, and
-`SaveFormatOld`; and (3) non-persistence packet/runtime paths (`MapData.updateMPMapData` client wire
-handler and incremental `MapInfo` dirty-column loops), plus `ChunkLoader`'s null-`NibbleArray.isValid()`
-check (unreachable from `NBTTagCompound.getByteArray()`).
+Remaining uncovered reachable lines/branches (`54` lines / `57` branches; `RegionFile.outOfBounds`,
+`MapStorage` null checks, and `ChunkLoader`'s `NibbleArray.isValid()` / `Chunk.heightMap` guards
+are now mechanically proved dead in `unreachable.tsv`) fall into three audited categories:
+(1) uninvoked debug/defensive code (`NBTBase.getTagName`, `NBTTag*.toString`,
+`NBTTagEnd.read/writeTagContents`, `NBTTagString(null)` guard, `RegionFileCache` `>= 256`
+open-region eviction); (2) OS `IOException` catch blocks in `PlayerNBTManager`,
+`McRegionChunkLoader`, `RegionFile`, `RegionFileCache`, `MapStorage`, and `SaveFormatOld`; and
+(3) non-persistence packet/runtime paths (`MapData.updateMPMapData` client wire handler and
+incremental `MapInfo` dirty-column loops).
 
 ## Vanilla quirks exposed
 
@@ -872,7 +873,11 @@ across 23 mapped-twin cases vs the 8-case baseline:
 | `NBTBase` + 12 `NBTTag*` (13 classes) | 250 / 342 (73.1%) | 68 / 152 (44.7%) | 993 / 1,484 (66.9%) |
 | **TOTAL (34 classes)** | **1,337 / 1,494 (89.5%)** | **424 / 562 (75.4%)** | **5,867 / 6,539 (89.7%)** |
 
+Subtracting the `12` provably dead branches in `tools/harness/subsystems/unreachable.tsv`
+(`MapStorage` 5, `NBTTagIntArray` 4, `RegionFile` 2, `AnvilChunkLoader` 1; `9` dead methods) gives
+**`424 / 550 (77.1%)` reachable branches** (`126` remaining).
+
 (Remaining uncovered code: `NBTTag*` `equals`/`hashCode`/`toString`/`copy`, wire-only
 `CompressedStreamTools` byte-array helpers, live map canvas painting and `updateMPMapData` in
-`MapData`/`MapInfo`, `RegionFile.outOfBounds` guarded by `& 31`, `RegionFileCache` `>= 256`
+`MapData`/`MapInfo`, `RegionFile.outOfBounds` `z`-bound guards, `RegionFileCache` `>= 256`
 eviction, `WorldInfo.getGameType` client-only/unused setter paths, and `IOException` handlers.)

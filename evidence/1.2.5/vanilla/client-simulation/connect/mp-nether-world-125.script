@@ -1,0 +1,116 @@
+client-script 1
+seed 4911
+world connect
+render frames
+rand-seed 1201
+dist-seed 1202
+math-seed 1203
+entity-seed 1204
+container-seed 1205
+display-seed 1206
+difficulty 2
+nether true
+monsters false
+gamemode 0
+player WireMain
+spawn 0,100,0
+time 6000
+ticks 320
+digest-every 40
+entity-radius 24
+trace 3
+
+# Connect-mode coverage tail for Nether dimension switch (Packet9Respawn), Packet54PlayNoteBlock,
+# Packet61DoorChange, Packet39AttachEntity (boat/minecart/pig), Packet131MapData, Packet60Explosion + Packet52MultiBlockChange, Packet25Painting
+@ 2 server fill 14 99 14 38 99 38 1 0
+@ 4 server tp WireMain 20 100 20
+@ 6 server give WireMain 0 358 1 0 # ItemMap -> Packet131MapData
+@ 6 server give WireMain 1 321 4 0 # Painting -> Packet25EntityPainting
+@ 6 server give WireMain 2 329 1 0 # Saddle
+@ 6 server give WireMain 3 278 1 0 # Diamond pickaxe
+@ 6 server give WireMain 4 276 1 0 # Diamond sword
+@ 6 server give WireMain 5 359 1 0 # Shears
+@ 6 server give WireMain 6 2256 1 0 # 13 disc -> Jukebox Packet61DoorChange
+
+# Note block + Jukebox + Painting wall + Rail + Boat pool + TNT multi-block explosion
+@ 8 server set 20 100 22 25 0 # NoteBlock
+@ 8 server set 21 100 22 84 0 # Jukebox
+@ 8 server fill 24 100 18 28 103 18 1 0 # Painting wall facing -Z
+@ 8 server set 18 100 22 66 0 # Rail
+@ 8 server spawn Minecart 18 100 22
+@ 8 server spawn Pig 22 100 20
+@ 10 server fill 15 99 26 17 99 28 9 0 # water pool
+@ 10 server spawn Boat 16 100 27
+@ 12 server fill 25 100 25 27 101 27 46 0 # TNT cluster -> Packet60 + Packet52
+@ 12 server set 26 102 26 51 0 # ignite TNT
+
+# Hold ItemMap to receive Packet131MapData chunks while moving
+@ 16 key h1 down
+@ 17 key h1 up
+@ 19 key forward down
+@ 27 key forward up
+
+# Click NoteBlock (Packet54PlayNoteBlock), Jukebox (Packet61), mount Minecart (Packet39AttachEntity), mount Pig, place Painting (Packet25)
+@ 30 server tp WireMain 20 100 20
+@ 32 look 0 40
+@ 34 mouse 1 down # trigger NoteBlock -> Packet54PlayNoteBlock
+@ 35 mouse 1 up
+@ 38 key h7 down # record 13
+@ 39 key h7 up
+@ 41 look -26 40
+@ 43 mouse 1 down # Jukebox -> Packet61
+@ 44 mouse 1 up
+
+@ 48 server tp WireMain 26 100 16
+@ 50 look 0 10 # painting wall at z=18
+@ 52 key h2 down # painting
+@ 53 key h2 up
+@ 55 mouse 1 down # place painting -> Packet25EntityPainting!
+@ 56 mouse 1 up
+
+# Mount Minecart (Packet39AttachEntity) and dismount, then mount Boat, then saddle Pig
+@ 60 server tp WireMain 18 100 20
+@ 62 look 0 40
+@ 64 mouse 1 down # mount Minecart -> Packet39
+@ 65 mouse 1 up
+@ 72 key sneak down # dismount
+@ 73 key sneak up
+@ 76 server tp WireMain 16 100 25
+@ 78 look 0 40
+@ 80 mouse 1 down # mount Boat -> Packet39
+@ 81 mouse 1 up
+@ 86 key sneak down
+@ 87 key sneak up
+@ 90 server tp WireMain 22 100 19
+@ 92 key h3 down # saddle
+@ 93 key h3 up
+@ 94 look 0 35
+@ 96 mouse 1 down # saddle pig
+@ 97 mouse 1 up
+@ 99 mouse 1 down # ride pig
+@ 100 mouse 1 up
+@ 105 key sneak down
+@ 106 key sneak up
+
+# Middle-click pickBlock in PlayerControllerMP (pick block creative check)
+@ 110 server gamemode WireMain 1
+@ 112 look 0 60
+@ 114 mouse 2 down
+@ 115 mouse 2 up
+@ 118 server gamemode WireMain 0
+
+# Build Obsidian Nether Portal on server & enter Nether (Packet9Respawn dim -1 -> WorldClient dim -1 -> return dim 0!)
+@ 125 server fill 29 99 20 32 103 20 49 0
+@ 126 server fill 30 100 20 31 102 20 0 0
+@ 127 server set 30 100 20 51 0
+@ 130 server tp WireMain 30 100 20 # stand inside Nether portal ~85 ticks -> Packet9Respawn(dim=-1)!
+
+# Arrive in Nether (~tick 215): step diagonally out then back in to trigger return Packet9Respawn(dim=0)!
+@ 222 key forward down
+@ 222 key right down
+@ 232 key forward up
+@ 232 key right up
+@ 255 key back down
+@ 255 key left down
+@ 265 key back up
+@ 265 key left up

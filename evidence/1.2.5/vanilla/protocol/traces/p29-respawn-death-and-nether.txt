@@ -1,0 +1,4 @@
+scenario=p29-respawn-death-and-nether
+death_respawn_0x09=dim:0 diff:1 mode:0 height:256 levelType:flat hp:20
+nether_respawn_0x09=dim:-1 diff:1 mode:1 height:256 chunk_0x33:true
+return_respawn_0x09=dim:0 diff:1 mode:1 height:256

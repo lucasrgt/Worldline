@@ -1,0 +1,22 @@
+render-scene 1
+name feature-moon
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.6 0.5 180.0 -54.5
+graphics fancy
+render-distance 1
+gui-scale 2
+time 16000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+blobs moon 330 140 200 200 80
+
+# Visual criterion: moon size and position. Time 16000 puts the moon 54.5 degrees up toward -Z
+# (eased celestial angle 0.401); the camera faces it. The floor of 80 keeps the stars out.

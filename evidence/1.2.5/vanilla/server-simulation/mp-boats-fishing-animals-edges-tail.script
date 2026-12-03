@@ -1,0 +1,468 @@
+lockstep-script 4
+# Flat-world 4-player FishHook (>32b line snap, bite catch, Cow hook), Boat high-speed Stone crash & Lilypad break & sword break, Cow/Pig/Sheep/Mooshroom breeding + FollowParent AI, all 8 Chest unification topologies & 6-side step redstone wire.
+seed 1254401020
+rand-seed 1254420001
+dist-seed 1254420002
+math-seed 1254420003
+entity-seed 1254420004
+container-seed 1254420005
+nether-rand-seed 1254420011
+nether-dist-seed 1254420012
+end-rand-seed 1254420021
+end-dist-seed 1254420022
+mobs 1
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type flat
+structures 0
+gamemode 0
+difficulty 2
+spawn 0 4 0
+time 6000
+rain 10000 1
+ticks 460
+digest-every 60
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 1 login 3 dave 1
+@ 2 move 1 9.0 0.0 0.0 1
+@ 2 move 2 -9.0 0.0 0.0 1
+@ 2 move 3 0.0 0.0 9.0 1
+@ 3 move 1 9.0 0.0 0.0 1
+@ 3 move 2 -9.0 0.0 0.0 1
+@ 3 move 3 0.0 0.0 9.0 1
+@ 4 move 1 9.0 0.0 0.0 1
+@ 4 move 2 -9.0 0.0 0.0 1
+@ 4 move 3 0.0 0.0 9.0 1
+@ 5 move 1 9.0 0.0 0.0 1
+@ 5 move 2 -9.0 0.0 0.0 1
+@ 5 move 3 0.0 0.0 9.0 1
+@ 8 pitem 0 0 0 0 346 4 0
+@ 8 pitem 1 0 0 0 333 6 0
+@ 8 pitem 2 0 0 0 296 64 0
+@ 9 pitem 0 0 0 0 276 1 0
+@ 9 pitem 1 0 0 0 276 1 0
+@ 9 pitem 2 0 0 0 325 2 0
+@ 10 pitem 2 0 0 0 359 1 0
+@ 16 pset 0 -3 -1 -6 9 0
+@ 16 pset 0 -3 -2 -6 9 0
+@ 16 pset 0 -3 -1 -5 9 0
+@ 16 pset 0 -3 -2 -5 9 0
+@ 16 pset 0 -3 -1 -4 9 0
+@ 16 pset 0 -3 -2 -4 9 0
+@ 16 pset 0 -3 -1 -3 9 0
+@ 16 pset 0 -3 -2 -3 9 0
+@ 16 pset 0 -3 -1 -2 9 0
+@ 16 pset 0 -3 -2 -2 9 0
+@ 16 pset 0 -3 -1 -1 9 0
+@ 16 pset 0 -3 -2 -1 9 0
+@ 16 pset 0 -2 -1 -6 9 0
+@ 16 pset 0 -2 -2 -6 9 0
+@ 16 pset 0 -2 -1 -5 9 0
+@ 16 pset 0 -2 -2 -5 9 0
+@ 16 pset 0 -2 -1 -4 9 0
+@ 16 pset 0 -2 -2 -4 9 0
+@ 16 pset 0 -2 -1 -3 9 0
+@ 16 pset 0 -2 -2 -3 9 0
+@ 16 pset 0 -2 -1 -2 9 0
+@ 16 pset 0 -2 -2 -2 9 0
+@ 16 pset 0 -2 -1 -1 9 0
+@ 16 pset 0 -2 -2 -1 9 0
+@ 16 pset 0 -1 -1 -6 9 0
+@ 16 pset 0 -1 -2 -6 9 0
+@ 16 pset 0 -1 -1 -5 9 0
+@ 16 pset 0 -1 -2 -5 9 0
+@ 16 pset 0 -1 -1 -4 9 0
+@ 16 pset 0 -1 -2 -4 9 0
+@ 16 pset 0 -1 -1 -3 9 0
+@ 16 pset 0 -1 -2 -3 9 0
+@ 16 pset 0 -1 -1 -2 9 0
+@ 16 pset 0 -1 -2 -2 9 0
+@ 16 pset 0 -1 -1 -1 9 0
+@ 16 pset 0 -1 -2 -1 9 0
+@ 16 pset 0 0 -1 -6 9 0
+@ 16 pset 0 0 -2 -6 9 0
+@ 16 pset 0 0 -1 -5 9 0
+@ 16 pset 0 0 -2 -5 9 0
+@ 16 pset 0 0 -1 -4 9 0
+@ 16 pset 0 0 -2 -4 9 0
+@ 16 pset 0 0 -1 -3 9 0
+@ 16 pset 0 0 -2 -3 9 0
+@ 16 pset 0 0 -1 -2 9 0
+@ 16 pset 0 0 -2 -2 9 0
+@ 16 pset 0 0 -1 -1 9 0
+@ 16 pset 0 0 -2 -1 9 0
+@ 16 pset 0 1 -1 -6 9 0
+@ 16 pset 0 1 -2 -6 9 0
+@ 16 pset 0 1 -1 -5 9 0
+@ 16 pset 0 1 -2 -5 9 0
+@ 16 pset 0 1 -1 -4 9 0
+@ 16 pset 0 1 -2 -4 9 0
+@ 16 pset 0 1 -1 -3 9 0
+@ 16 pset 0 1 -2 -3 9 0
+@ 16 pset 0 1 -1 -2 9 0
+@ 16 pset 0 1 -2 -2 9 0
+@ 16 pset 0 1 -1 -1 9 0
+@ 16 pset 0 1 -2 -1 9 0
+@ 16 pset 0 2 -1 -6 9 0
+@ 16 pset 0 2 -2 -6 9 0
+@ 16 pset 0 2 -1 -5 9 0
+@ 16 pset 0 2 -2 -5 9 0
+@ 16 pset 0 2 -1 -4 9 0
+@ 16 pset 0 2 -2 -4 9 0
+@ 16 pset 0 2 -1 -3 9 0
+@ 16 pset 0 2 -2 -3 9 0
+@ 16 pset 0 2 -1 -2 9 0
+@ 16 pset 0 2 -2 -2 9 0
+@ 16 pset 0 2 -1 -1 9 0
+@ 16 pset 0 2 -2 -1 9 0
+@ 16 pset 0 3 -1 -6 9 0
+@ 16 pset 0 3 -2 -6 9 0
+@ 16 pset 0 3 -1 -5 9 0
+@ 16 pset 0 3 -2 -5 9 0
+@ 16 pset 0 3 -1 -4 9 0
+@ 16 pset 0 3 -2 -4 9 0
+@ 16 pset 0 3 -1 -3 9 0
+@ 16 pset 0 3 -2 -3 9 0
+@ 16 pset 0 3 -1 -2 9 0
+@ 16 pset 0 3 -2 -2 9 0
+@ 16 pset 0 3 -1 -1 9 0
+@ 16 pset 0 3 -2 -1 9 0
+@ 16 pset 1 -5 -1 -5 9 0
+@ 16 pset 1 -5 -1 -4 9 0
+@ 16 pset 1 -5 -1 -3 9 0
+@ 16 pset 1 -5 -1 -2 9 0
+@ 16 pset 1 -5 -1 -1 9 0
+@ 16 pset 1 -5 -1 0 9 0
+@ 16 pset 1 -5 -1 1 9 0
+@ 16 pset 1 -5 -1 2 9 0
+@ 16 pset 1 -5 -1 3 9 0
+@ 16 pset 1 -5 -1 4 9 0
+@ 16 pset 1 -5 -1 5 9 0
+@ 16 pset 1 -4 -1 -5 9 0
+@ 16 pset 1 -4 -1 -4 9 0
+@ 16 pset 1 -4 -1 -3 9 0
+@ 16 pset 1 -4 -1 -2 9 0
+@ 16 pset 1 -4 -1 -1 9 0
+@ 16 pset 1 -4 -1 0 9 0
+@ 16 pset 1 -4 -1 1 9 0
+@ 16 pset 1 -4 -1 2 9 0
+@ 16 pset 1 -4 -1 3 9 0
+@ 16 pset 1 -4 -1 4 9 0
+@ 16 pset 1 -4 -1 5 9 0
+@ 16 pset 1 -3 -1 -5 9 0
+@ 16 pset 1 -3 -1 -4 9 0
+@ 16 pset 1 -3 -1 -3 9 0
+@ 16 pset 1 -3 -1 -2 9 0
+@ 16 pset 1 -3 -1 -1 9 0
+@ 16 pset 1 -3 -1 0 9 0
+@ 16 pset 1 -3 -1 1 9 0
+@ 16 pset 1 -3 -1 2 9 0
+@ 16 pset 1 -3 -1 3 9 0
+@ 16 pset 1 -3 -1 4 9 0
+@ 16 pset 1 -3 -1 5 9 0
+@ 16 pset 1 -2 -1 -5 9 0
+@ 16 pset 1 -2 -1 -4 9 0
+@ 16 pset 1 -2 -1 -3 9 0
+@ 16 pset 1 -2 -1 -2 9 0
+@ 16 pset 1 -2 -1 -1 9 0
+@ 16 pset 1 -2 -1 0 9 0
+@ 16 pset 1 -2 -1 1 9 0
+@ 16 pset 1 -2 -1 2 9 0
+@ 16 pset 1 -2 -1 3 9 0
+@ 16 pset 1 -2 -1 4 9 0
+@ 16 pset 1 -2 -1 5 9 0
+@ 16 pset 1 -1 -1 -5 9 0
+@ 16 pset 1 -1 -1 -4 9 0
+@ 16 pset 1 -1 -1 -3 9 0
+@ 16 pset 1 -1 -1 -2 9 0
+@ 16 pset 1 -1 -1 -1 9 0
+@ 16 pset 1 -1 -1 0 9 0
+@ 16 pset 1 -1 -1 1 9 0
+@ 16 pset 1 -1 -1 2 9 0
+@ 16 pset 1 -1 -1 3 9 0
+@ 16 pset 1 -1 -1 4 9 0
+@ 16 pset 1 -1 -1 5 9 0
+@ 16 pset 1 0 -1 -5 9 0
+@ 16 pset 1 0 -1 -4 9 0
+@ 16 pset 1 0 -1 -3 9 0
+@ 16 pset 1 0 -1 -2 9 0
+@ 16 pset 1 0 -1 -1 9 0
+@ 16 pset 1 0 -1 0 9 0
+@ 16 pset 1 0 -1 1 9 0
+@ 16 pset 1 0 -1 2 9 0
+@ 16 pset 1 0 -1 3 9 0
+@ 16 pset 1 0 -1 4 9 0
+@ 16 pset 1 0 -1 5 9 0
+@ 16 pset 1 1 -1 -5 9 0
+@ 16 pset 1 1 -1 -4 9 0
+@ 16 pset 1 1 -1 -3 9 0
+@ 16 pset 1 1 -1 -2 9 0
+@ 16 pset 1 1 -1 -1 9 0
+@ 16 pset 1 1 -1 0 9 0
+@ 16 pset 1 1 -1 1 9 0
+@ 16 pset 1 1 -1 2 9 0
+@ 16 pset 1 1 -1 3 9 0
+@ 16 pset 1 1 -1 4 9 0
+@ 16 pset 1 1 -1 5 9 0
+@ 16 pset 1 2 -1 -5 9 0
+@ 16 pset 1 2 -1 -4 9 0
+@ 16 pset 1 2 -1 -3 9 0
+@ 16 pset 1 2 -1 -2 9 0
+@ 16 pset 1 2 -1 -1 9 0
+@ 16 pset 1 2 -1 0 9 0
+@ 16 pset 1 2 -1 1 9 0
+@ 16 pset 1 2 -1 2 9 0
+@ 16 pset 1 2 -1 3 9 0
+@ 16 pset 1 2 -1 4 9 0
+@ 16 pset 1 2 -1 5 9 0
+@ 16 pset 1 3 -1 -5 9 0
+@ 16 pset 1 3 -1 -4 9 0
+@ 16 pset 1 3 -1 -3 9 0
+@ 16 pset 1 3 -1 -2 9 0
+@ 16 pset 1 3 -1 -1 9 0
+@ 16 pset 1 3 -1 0 9 0
+@ 16 pset 1 3 -1 1 9 0
+@ 16 pset 1 3 -1 2 9 0
+@ 16 pset 1 3 -1 3 9 0
+@ 16 pset 1 3 -1 4 9 0
+@ 16 pset 1 3 -1 5 9 0
+@ 16 pset 1 4 -1 -5 9 0
+@ 16 pset 1 4 -1 -4 9 0
+@ 16 pset 1 4 -1 -3 9 0
+@ 16 pset 1 4 -1 -2 9 0
+@ 16 pset 1 4 -1 -1 9 0
+@ 16 pset 1 4 -1 0 9 0
+@ 16 pset 1 4 -1 1 9 0
+@ 16 pset 1 4 -1 2 9 0
+@ 16 pset 1 4 -1 3 9 0
+@ 16 pset 1 4 -1 4 9 0
+@ 16 pset 1 4 -1 5 9 0
+@ 16 pset 1 5 -1 -5 9 0
+@ 16 pset 1 5 -1 -4 9 0
+@ 16 pset 1 5 -1 -3 9 0
+@ 16 pset 1 5 -1 -2 9 0
+@ 16 pset 1 5 -1 -1 9 0
+@ 16 pset 1 5 -1 0 9 0
+@ 16 pset 1 5 -1 1 9 0
+@ 16 pset 1 5 -1 2 9 0
+@ 16 pset 1 5 -1 3 9 0
+@ 16 pset 1 5 -1 4 9 0
+@ 16 pset 1 5 -1 5 9 0
+@ 16 pset 2 -4 0 -4 85 0
+@ 16 pset 2 -4 0 4 85 0
+@ 16 pset 2 -4 0 -4 85 0
+@ 16 pset 2 4 0 -4 85 0
+@ 16 pset 2 -3 0 -4 85 0
+@ 16 pset 2 -3 0 4 85 0
+@ 16 pset 2 -4 0 -3 85 0
+@ 16 pset 2 4 0 -3 85 0
+@ 16 pset 2 -2 0 -4 85 0
+@ 16 pset 2 -2 0 4 85 0
+@ 16 pset 2 -4 0 -2 85 0
+@ 16 pset 2 4 0 -2 85 0
+@ 16 pset 2 -1 0 -4 85 0
+@ 16 pset 2 -1 0 4 85 0
+@ 16 pset 2 -4 0 -1 85 0
+@ 16 pset 2 4 0 -1 85 0
+@ 16 pset 2 0 0 -4 85 0
+@ 16 pset 2 0 0 4 85 0
+@ 16 pset 2 -4 0 0 85 0
+@ 16 pset 2 4 0 0 85 0
+@ 16 pset 2 1 0 -4 85 0
+@ 16 pset 2 1 0 4 85 0
+@ 16 pset 2 -4 0 1 85 0
+@ 16 pset 2 4 0 1 85 0
+@ 16 pset 2 2 0 -4 85 0
+@ 16 pset 2 2 0 4 85 0
+@ 16 pset 2 -4 0 2 85 0
+@ 16 pset 2 4 0 2 85 0
+@ 16 pset 2 3 0 -4 85 0
+@ 16 pset 2 3 0 4 85 0
+@ 16 pset 2 -4 0 3 85 0
+@ 16 pset 2 4 0 3 85 0
+@ 16 pset 2 4 0 -4 85 0
+@ 16 pset 2 4 0 4 85 0
+@ 16 pset 2 -4 0 4 85 0
+@ 16 pset 2 4 0 4 85 0
+@ 16 pset 3 -5 0 -6 1 0
+@ 16 pset 3 -4 0 -6 1 0
+@ 16 pset 3 -1 0 -4 1 0
+@ 16 pset 3 0 0 -4 1 0
+@ 16 pset 3 3 0 -6 1 0
+@ 16 pset 3 4 0 -1 1 0
+@ 16 pset 3 -6 0 1 1 0
+@ 16 pset 3 -6 0 2 1 0
+@ 16 pset 3 0 0 1 1 0
+@ 16 pset 3 0 0 2 1 0
+@ 16 pset 3 2 0 2 1 0
+@ 16 pset 3 7 0 1 1 0
+@ 17 pset 1 -5 0 -5 1 0
+@ 17 pset 1 -5 0 -4 1 0
+@ 17 pset 1 -5 0 -3 1 0
+@ 17 pset 1 -5 0 -2 1 0
+@ 17 pset 1 -5 0 -1 1 0
+@ 17 pset 1 -5 0 0 1 0
+@ 17 pset 1 -5 0 1 1 0
+@ 17 pset 1 -5 0 2 1 0
+@ 17 pset 1 -5 0 3 1 0
+@ 17 pset 1 -5 0 4 1 0
+@ 17 pset 1 -5 0 5 1 0
+@ 17 pset 1 -2 0 0 111 0
+@ 17 pset 1 -3 0 0 111 0
+@ 18 slot 0 0
+@ 18 slot 1 0
+@ 18 pspawn 2 -2 0 -2 Cow 0
+@ 18 pspawn 2 -1 0 -2 Cow 0
+@ 18 pspawn 2 -2 0 0 Pig 0
+@ 18 pspawn 2 -1 0 0 Pig 0
+@ 18 pspawn 2 -2 0 2 Sheep 0
+@ 18 pspawn 2 -1 0 2 Sheep 0
+@ 18 pspawn 2 -2 0 -1 MushroomCow 0
+@ 18 pspawn 2 -1 0 -1 MushroomCow 0
+@ 18 pset 3 -5 0 -5 54 0
+@ 18 pset 3 -4 0 -5 54 0
+@ 18 pset 3 -1 0 -5 54 0
+@ 18 pset 3 0 0 -5 54 0
+@ 18 pset 3 3 0 -5 54 0
+@ 18 pset 3 4 0 -5 54 0
+@ 18 pset 3 3 0 -2 54 0
+@ 18 pset 3 4 0 -2 54 0
+@ 19 look 0 180.0 22.0 1
+@ 19 look 1 90.0 35.0 1
+@ 20 use-air 0
+@ 20 place 1 -1 -1 0 1
+@ 20 slot 2 0
+@ 20 pset 3 -5 0 1 54 0
+@ 20 pset 3 -5 0 2 54 0
+@ 20 pset 3 -1 0 1 54 0
+@ 20 pset 3 -1 0 2 54 0
+@ 20 pset 3 3 0 1 54 0
+@ 20 pset 3 3 0 2 54 0
+@ 20 pset 3 6 0 1 54 0
+@ 20 pset 3 6 0 2 54 0
+@ 22 interact 2 Cow
+@ 22 interact 2 Sheep
+@ 23 interact 1 Boat
+@ 23 interact 2 Pig
+@ 23 interact 2 MushroomCow
+@ 24 interact 2 Cow
+@ 24 interact 2 Sheep
+@ 25 interact 2 Pig
+@ 25 interact 2 MushroomCow
+@ 26 steer 1 0.0 1.0 90.0 0
+@ 26 interact 2 Cow
+@ 26 interact 2 Sheep
+@ 26 pset 3 -6 0 5 76 5
+@ 26 pset 3 -5 0 5 55 0
+@ 26 pset 3 -4 0 5 1 0
+@ 26 pset 3 -4 1 5 55 0
+@ 26 pset 3 -3 1 5 1 0
+@ 26 pset 3 -3 2 5 55 0
+@ 27 steer 1 0.0 1.0 90.0 0
+@ 27 interact 2 Pig
+@ 27 interact 2 MushroomCow
+@ 28 steer 1 0.0 1.0 90.0 0
+@ 28 interact 2 Cow
+@ 28 interact 2 Sheep
+@ 28 pset 3 -5 1 4 123 0
+@ 28 pset 3 -4 1 6 123 0
+@ 28 pset 3 -4 1 4 123 0
+@ 28 pset 3 -3 2 6 123 0
+@ 29 steer 1 0.0 1.0 90.0 0
+@ 29 interact 2 Pig
+@ 29 interact 2 MushroomCow
+@ 30 steer 1 0.0 1.0 90.0 0
+@ 30 interact 2 Cow
+@ 30 interact 2 Sheep
+@ 31 steer 1 0.0 1.0 90.0 0
+@ 31 interact 2 Pig
+@ 31 interact 2 MushroomCow
+@ 32 steer 1 0.0 1.0 90.0 0
+@ 32 interact 2 Cow
+@ 32 interact 2 Sheep
+@ 32 pset 3 1 0 5 66 0
+@ 32 pset 3 2 0 5 66 0
+@ 32 pset 3 3 0 5 66 0
+@ 32 pset 3 4 0 5 66 0
+@ 33 steer 1 0.0 1.0 90.0 0
+@ 33 interact 2 Pig
+@ 33 interact 2 MushroomCow
+@ 33 pset 3 2 0 6 66 0
+@ 33 pset 3 2 0 4 66 0
+@ 34 steer 1 0.0 1.0 90.0 0
+@ 34 interact 2 Cow
+@ 34 interact 2 Sheep
+@ 34 pset 3 2 0 7 76 5
+@ 35 steer 1 0.0 1.0 90.0 0
+@ 35 interact 2 Pig
+@ 35 interact 2 MushroomCow
+@ 36 steer 1 0.0 1.0 90.0 0
+@ 36 interact 2 Cow
+@ 36 interact 2 Sheep
+@ 37 steer 1 0.0 1.0 90.0 0
+@ 37 interact 2 Pig
+@ 37 interact 2 MushroomCow
+@ 38 steer 1 0.0 1.0 90.0 0
+@ 38 interact 2 Cow
+@ 38 interact 2 Sheep
+@ 39 steer 1 0.0 1.0 90.0 0
+@ 39 interact 2 Pig
+@ 39 interact 2 MushroomCow
+@ 40 steer 1 0.0 1.0 90.0 0
+@ 40 interact 2 Cow
+@ 40 interact 2 Sheep
+@ 41 steer 1 0.0 1.0 90.0 0
+@ 41 interact 2 Pig
+@ 41 interact 2 MushroomCow
+@ 42 steer 1 0.0 1.0 90.0 0
+@ 42 interact 2 Cow
+@ 42 interact 2 Sheep
+@ 43 steer 1 0.0 1.0 90.0 0
+@ 43 interact 2 Pig
+@ 43 interact 2 MushroomCow
+@ 44 steer 1 0.0 1.0 90.0 0
+@ 44 interact 2 Cow
+@ 44 interact 2 Sheep
+@ 45 steer 1 0.0 1.0 90.0 0
+@ 45 interact 2 Pig
+@ 45 interact 2 MushroomCow
+@ 46 steer 1 0.0 1.0 90.0 0
+@ 47 steer 1 0.0 1.0 90.0 0
+@ 48 steer 1 0.0 1.0 90.0 0
+@ 49 steer 1 0.0 1.0 90.0 0
+@ 50 steer 1 0.0 1.0 90.0 0
+@ 52 slot 2 1
+@ 54 sneak 1 1
+@ 54 interact 2 Cow
+@ 56 sneak 1 0
+@ 56 slot 2 2
+@ 58 interact 2 Sheep
+@ 60 place 1 1 -1 0 1
+@ 60 interact 2 MushroomCow
+@ 62 slot 1 1
+@ 64 attack 1 Boat
+@ 66 attack 1 Boat
+@ 68 attack 1 Boat
+@ 70 attack 1 Boat
+@ 72 attack 1 Boat
+@ 206 use-air 0
+@ 211 pspawn 0 0 0 -2 Cow 0
+@ 213 look 0 180.0 10.0 1
+@ 214 use-air 0
+@ 226 use-air 0
+@ 231 use-air 0
+@ 236 move 0 0.0 0.0 4.5 1
+@ 238 move 0 0.0 0.0 4.5 1
+@ 240 move 0 0.0 0.0 4.5 1
+@ 242 move 0 0.0 0.0 4.5 1
+@ 244 move 0 0.0 0.0 4.5 1
+@ 246 move 0 0.0 0.0 4.5 1
+@ 248 move 0 0.0 0.0 4.5 1
+@ 250 move 0 0.0 0.0 4.5 1
+@ 252 move 0 0.0 0.0 4.5 1
+@ 261 slot 0 1

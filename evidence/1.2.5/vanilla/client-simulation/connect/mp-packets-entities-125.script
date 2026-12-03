@@ -1,0 +1,142 @@
+client-script 1
+seed 4901
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+nether false
+monsters true
+gamemode 0
+player WireMain
+spawn 0,68,0
+time 14000
+ticks 310
+digest-every 40
+entity-radius 24
+trace 3
+
+# Move player away from spawn protection (radius 16) and build an arena at (40, 68, 40)
+@ 4 server tp WireMain 40 68 40
+@ 5 server fill 30 67 30 50 67 50 1 0
+@ 5 server fill 32 68 32 48 72 48 0 0
+@ 6 server set 40 68 43 1 0
+@ 6 server set 40 69 43 4 0
+@ 6 server set 42 68 40 52 0 # mob spawner (TileEntityMobSpawner Packet132)
+@ 6 server set 37 68 40 9 0 # water pool
+@ 6 server armor WireMain 0 313 1 0
+@ 6 server armor WireMain 1 312 1 0
+@ 6 server armor WireMain 2 311 1 0
+@ 6 server armor WireMain 3 310 1 0
+@ 6 server give WireMain 0 276 1 0 # diamond sword
+@ 6 server give WireMain 1 278 1 0 # diamond pickaxe
+@ 6 server give WireMain 2 261 1 0 # bow
+@ 6 server give WireMain 3 332 16 0 # snowball
+@ 6 server give WireMain 4 368 4 0 # ender pearl
+@ 6 server give WireMain 5 384 4 0 # bottle o' enchanting
+@ 6 server give WireMain 6 373 2 16385 # splash regen
+@ 6 server give WireMain 7 328 1 0 # minecart
+@ 6 server give WireMain 8 1 16 0 # stone
+@ 6 server give WireMain 9 262 32 0 # arrows
+
+# Exercise weather, lightning, xp, potion, explosion, item pickup, and dig cycles
+@ 10 server weather rain 400
+@ 12 server weather thunder 400
+@ 14 server lightning 43 68 43
+@ 16 server xp WireMain 55
+@ 18 server potion WireMain 1 120 1 # speed
+@ 20 server potion WireMain 10 80 0 # regen
+@ 22 server xporb 40 68 41 12
+@ 24 server item 40 68 41 264 2 0
+@ 26 server set 35 68 43 46 0
+@ 28 look 0 10
+@ 30 key h2 down # diamond pickaxe
+@ 31 key h2 up
+@ 32 mouse 0 down # start digging stone at (40,68,43) -> Packet14(0)
+@ 35 mouse 0 up # abort dig -> Packet14(1)
+@ 38 mouse 0 down # dig through completion -> Packet14(2) + Packet53
+@ 58 mouse 0 up
+
+# Slot switching, drop item, block placement, right-click interaction, bow + throwables
+@ 62 key h9 down # stone
+@ 63 key h9 up
+@ 65 look 0 25
+@ 66 mouse 1 down # place stone -> Packet15
+@ 67 mouse 1 up
+@ 70 key h3 down # bow
+@ 71 key h3 up
+@ 73 look 180 -10
+@ 74 mouse 1 down
+@ 96 mouse 1 up # shoot arrow -> Packet23 + Packet28
+@ 99 key h4 down # snowball
+@ 100 key h4 up
+@ 102 mouse 1 down
+@ 103 mouse 1 up
+@ 105 key h6 down # exp bottle
+@ 106 key h6 up
+@ 108 mouse 1 down
+@ 109 mouse 1 up
+@ 111 key h7 down # splash potion
+@ 112 key h7 up
+@ 114 mouse 1 down
+@ 115 mouse 1 up
+@ 118 key drop down # drop item -> Packet14(4)
+@ 119 key drop up
+
+# Spawn diverse mobs, projectiles, falling sand, TNT, boat, and combat/attack/interact
+@ 125 server spawn Zombie 40 68 44
+@ 126 server spawn Skeleton 41 68 44
+@ 127 server spawn Creeper 42 68 44
+@ 128 server spawn Spider 39 68 44
+@ 129 server spawn Slime 38 68 44
+@ 130 server spawn PigZombie 43 68 44
+@ 131 server spawn Enderman 44 68 44
+@ 132 server spawn CaveSpider 39 68 45
+@ 133 server spawn Silverfish 41 68 45
+@ 134 server spawn Blaze 43 68 45
+@ 135 server spawn LavaSlime 37 68 45
+@ 136 server spawn Ghast 45 73 45
+@ 137 server spawn Villager 40 68 37
+@ 138 server spawn Pig 39 68 38
+@ 139 server spawn Sheep 41 68 38
+@ 140 server spawn Cow 42 68 38
+@ 141 server spawn Chicken 38 68 38
+@ 142 server spawn Wolf 40 68 38
+@ 143 server spawn Ozelot 41 68 37
+@ 144 server spawn MushroomCow 42 68 37
+@ 145 server spawn SnowMan 38 68 37
+@ 146 server spawn VillagerGolem 43 68 37
+@ 147 server spawn Squid 37 68 40
+@ 148 server spawn Boat 37 68 41
+@ 149 server spawn Minecart 40 68 42
+@ 150 server set 43 72 40 12 0 # sand drops -> Packet23(70) FallingSand
+@ 152 server spawn PrimedTnt 36 68 36 # Packet60Explosion + Packet29DestroyEntity
+
+# Attack zombie / interact entity & mob combat
+@ 160 key h1 down # sword
+@ 161 key h1 up
+@ 162 look 0 15
+@ 164 mouse 0 down # attack in front -> Packet7(1) + Packet18Animation
+@ 165 mouse 0 up
+@ 168 look 180 15
+@ 170 mouse 1 down # right click wolf/entity -> Packet7(0)
+@ 171 mouse 1 up
+@ 174 server spawn Arrow 40 70 43
+@ 175 server spawn Fireball 40 70 44
+@ 176 server spawn SmallFireball 41 70 44
+@ 177 server spawn EyeOfEnderSignal 40 70 42
+@ 178 server spawn ThrownEnderpearl 40 71 42
+@ 185 server weather clear 12000
+@ 195 server fill 44 68 38 46 69 40 4 0 # multi-block wall
+
+# Switch to creative via server gamemode and back, then die in lava and respawn
+@ 210 server gamemode WireMain 1
+@ 220 server gamemode WireMain 0
+@ 230 server set 40 68 40 10 0 # lava at feet for damage + death
+@ 231 server set 40 69 40 10 0
+@ 290 respawn
+@ 305 server tp WireMain 40 72 35

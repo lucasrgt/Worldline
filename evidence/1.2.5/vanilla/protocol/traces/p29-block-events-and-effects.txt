@@ -1,0 +1,6 @@
+scenario=p29-block-events-and-effects
+noteblock_0x36=instruments:[0:1,1:1,2:1,3:1,4:1]
+pistons_0x36=normal(ext:0,ret:1),sticky(ext:0,ret:1)
+multiblock_0x34=count_ge_2:true valid_bytes:true
+effects_0x3D=door:1003,dispEmpty:1001,dispFire:1002+2000,break:2001
+dig_0x0E=status0+status2(dirt->air)+status3(resync_grass)

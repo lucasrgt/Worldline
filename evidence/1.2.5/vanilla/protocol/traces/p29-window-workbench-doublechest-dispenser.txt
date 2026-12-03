@@ -1,0 +1,5 @@
+scenario=p29-window-workbench-doublechest-dispenser
+craft_2x2=win:0 in:17:1:0 out:5:4:0 shift_taken:true
+workbench_0x64=type:1 title:Crafting slots:9 inv_0x68:46 crafted:280:4:0 close_drop:5:1
+doublechest_0x64=type:0 title:Large-chest slots:54 inv_0x68:90 lid_0x36:1->0 split_merge:16->8+8->16 outside_drop:4:16:0
+dispenser_0x64=type:3 title:container.dispenser slots:9 inv_0x68:45 forced_close_0x65=win:3

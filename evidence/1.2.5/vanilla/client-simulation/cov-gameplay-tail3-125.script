@@ -1,0 +1,405 @@
+client-script 1
+# Targeted 1.2.5 gameplay/blocks tail Part 3: BlockDispenser (all item families + empty + break),
+# RedstoneWire diagonal/glowstone/17-decay, Repeater 4 dirs x 4 delays, Lever 6 faces, Buckets &
+# Fluids (2x2 source/cobble/stone/obsidian), Vines & Fire wood/leaves spread, Rail slopes/curves/
+# T-switch, EntityArrow crit/pickup, EntityFishHook catch/pull, ItemPickaxe all ore tiers, Enderman.
+seed 4917
+world flat
+render frames
+rand-seed 1361
+dist-seed 1362
+math-seed 1363
+entity-seed 1364
+container-seed 1365
+display-seed 1366
+difficulty 2
+ticks 680
+digest-every 136
+entity-radius 24
+trace 2
+
+# 0. Clean Flat-World 16-door Village at (-10..+8, 0, -22..-15) RIGHT BESIDE player (<=14 blocks -> registered on tick 1!)
+@ 1 fill -12 -1 -25 28 -1 20 1 0
+@ 1 fill -8 2 -23 8 2 -21 4 0
+@ 1 fill -8 2 -19 8 2 -17 4 0
+@ 1 set -7 0 -21 64 0
+@ 1 set -7 1 -21 64 8
+@ 1 set -5 0 -21 64 0
+@ 1 set -5 1 -21 64 8
+@ 1 set -3 0 -21 64 0
+@ 1 set -3 1 -21 64 8
+@ 1 set -1 0 -21 64 0
+@ 1 set -1 1 -21 64 8
+@ 1 set 1 0 -21 64 0
+@ 1 set 1 1 -21 64 8
+@ 1 set 3 0 -21 64 0
+@ 1 set 3 1 -21 64 8
+@ 1 set 5 0 -21 64 0
+@ 1 set 5 1 -21 64 8
+@ 1 set 7 0 -21 64 0
+@ 1 set 7 1 -21 64 8
+@ 1 set -7 0 -19 64 2
+@ 1 set -7 1 -19 64 8
+@ 1 set -5 0 -19 64 2
+@ 1 set -5 1 -19 64 8
+@ 1 set -3 0 -19 64 2
+@ 1 set -3 1 -19 64 8
+@ 1 set -1 0 -19 64 2
+@ 1 set -1 1 -19 64 8
+@ 1 set 1 0 -19 64 2
+@ 1 set 1 1 -19 64 8
+@ 1 set 3 0 -19 64 2
+@ 1 set 3 1 -19 64 8
+@ 1 set 5 0 -19 64 2
+@ 1 set 5 1 -19 64 8
+@ 1 set 7 0 -19 64 2
+@ 1 set 7 1 -19 64 8
+@ 1 spawn Villager -2 0 -20
+@ 1 spawn Villager -1 0 -20
+@ 1 spawn Villager 0 0 -20
+@ 1 spawn Villager 1 0 -20
+
+# 1. Dispenser matrix (Arrows, Snowball, Egg, Splash Potion, FireCharge, SpawnEgg, WaterBucket, LavaBucket, EmptyBucket, Cobble, Empty)
+@ 1 set 0 0 2 23 2 # Dispenser facing North (toward player/mobs)
+@ 1 set 2 0 2 23 2 # Water/Lava/Empty bucket dispenser
+@ 1 set 4 0 2 23 2 # Empty fail dispenser
+@ 1 give 0 262 2 0   # arrow
+@ 1 give 1 332 2 0   # snowball
+@ 1 give 2 344 2 0   # egg
+@ 1 give 3 373 2 16388 # splash poison
+@ 1 give 4 385 2 0   # fire charge
+@ 1 give 5 383 2 90  # spawn egg pig
+@ 1 give 6 326 1 0   # water bucket
+@ 1 give 7 327 1 0   # lava bucket
+@ 1 give 8 325 1 0   # empty bucket
+
+@ 2 tp 0.5 0 0.5
+@ 3 look 0 38
+@ 4 mouse 1 down
+@ 5 mouse 1 up
+@ 7 slot 36 0 # arrow -> 0
+@ 8 slot 0 0
+@ 9 slot 37 0 # snowball -> 1
+@ 10 slot 1 0
+@ 11 slot 38 0 # egg -> 2
+@ 12 slot 2 0
+@ 13 slot 39 0 # splash potion -> 3
+@ 14 slot 3 0
+@ 15 slot 40 0 # fire charge -> 4
+@ 16 slot 4 0
+@ 17 slot 41 0 # spawn egg -> 5
+@ 18 slot 5 0
+@ 19 key escape down
+@ 20 key escape up
+@ 22 tp 2.5 0 0.5
+@ 23 mouse 1 down
+@ 24 mouse 1 up
+@ 26 slot 42 0 # water bucket -> 0
+@ 27 slot 0 0
+@ 28 slot 43 0 # lava bucket -> 1
+@ 29 slot 1 0
+@ 30 key escape down
+@ 31 key escape up
+
+# Fire Dispenser 0 (8 times), Dispenser 2 (3 times -> water out, empty scoop, lava out), Dispenser 4 (empty!), then break Dispenser!
+@ 33 set 0 0 3 69 3
+@ 34 set 2 0 3 69 3
+@ 35 set 4 0 3 69 3
+@ 36 set 0 1 3 55 0
+@ 37 set 0 0 3 76 5
+@ 38 set 0 0 3 0 0
+@ 39 set 0 0 3 76 5
+@ 40 set 0 0 3 0 0
+@ 41 set 0 0 3 76 5
+@ 42 set 0 0 3 0 0
+@ 43 set 0 0 3 76 5
+@ 44 set 0 0 3 0 0
+@ 45 set 0 0 3 76 5
+@ 46 set 0 0 3 0 0
+@ 47 set 0 0 3 76 5
+@ 48 set 0 0 3 0 0
+@ 50 set 2 0 3 76 5 # water bucket out
+@ 51 set 2 0 3 0 0
+@ 52 set 2 0 3 76 5 # lava bucket out (water+lava!)
+@ 53 set 2 0 3 0 0
+@ 54 set 4 0 3 76 5 # empty dispenser click!
+@ 55 set 4 0 3 0 0
+@ 57 set 0 0 2 0 0
+
+# 2. Redstone Wire 17-long + diagonal step + Glowstone + Repeater 4 dirs x 4 delays + Lever on 6 faces
+@ 58 clear
+@ 59 give 0 69 8 0 # levers
+@ 59 give 1 356 4 0 # repeaters
+@ 59 give 2 55 8 0 # dust
+@ 60 set -8 0 6 76 5 # torch driving 17-long wire -7..+9
+@ 61 fill -7 0 6 9 0 6 55 0
+@ 62 set -5 0 7 4 0 # diagonal step up/down wire
+@ 63 set -5 1 7 55 0
+@ 64 set -4 0 7 89 0 # glowstone step
+@ 65 set -4 1 7 55 0
+@ 66 set 10 0 6 4 0 # stone column for Levers on all 6 faces (N/S/E/W/TOP + ceiling!)
+@ 67 set 10 2 8 4 0 # ceiling above (10,1,8) -> bottom lever!
+@ 68 tp 10.5 0 4.5
+@ 69 look 0 15
+@ 70 key h1 down
+@ 71 key h1 up
+@ 72 mouse 1 down # N face lever
+@ 73 mouse 1 up
+@ 74 tp 10.5 0 8.5
+@ 75 look 180 15
+@ 76 mouse 1 down # S face lever
+@ 77 mouse 1 up
+@ 78 tp 8.5 0 6.5
+@ 79 look -90 15
+@ 80 mouse 1 down # W face lever
+@ 81 mouse 1 up
+@ 82 tp 12.5 0 6.5
+@ 83 look 90 15
+@ 84 mouse 1 down # E face lever
+@ 85 mouse 1 up
+@ 86 tp 10.5 0 9.5
+@ 87 look 0 -35
+@ 88 mouse 1 down # underside of (10,2,8) -> ceiling lever!
+@ 89 mouse 1 up
+@ 90 mouse 1 down # toggle ceiling lever!
+@ 91 mouse 1 up
+@ 92 set 10 0 6 0 0 # break stone block -> support-break drops 4 side levers!
+@ 93 tp 13.5 0 4.5 # Repeater 4 facings + 4 delays
+@ 94 key h2 down
+@ 95 key h2 up
+@ 96 look 0 58
+@ 97 mouse 1 down
+@ 98 mouse 1 up
+@ 99 look 90 58
+@ 100 mouse 1 down
+@ 101 mouse 1 up
+@ 102 look 180 58
+@ 103 mouse 1 down
+@ 104 mouse 1 up
+@ 105 look -90 58
+@ 106 mouse 1 down
+@ 107 mouse 1 up
+
+# 3. Vine canopy & Fire wood/leaves cage early so random ticks burn & grow through tick 440!
+@ 108 fill -10 1 10 -6 4 14 17 0 # logs + leaves + wool + vines + fire
+@ 109 fill -9 2 11 -7 4 13 18 0
+@ 110 set -8 5 12 51 0
+@ 111 fill -10 1 9 -6 3 9 106 1
+@ 112 fill -11 1 10 -11 3 14 106 8
+
+# 4. Minecart Slopes, Curves, Powered/Detector/T-Switch + Coal FurnaceCart + EmptyCart collision
+@ 115 fill 14 -1 -12 24 -1 -2 1 0
+@ 116 fill 15 0 -4 21 0 -4 66 0
+@ 117 fill 21 0 -10 21 0 -4 66 0 # curved corner!
+@ 118 fill 15 0 -10 21 0 -10 66 0
+@ 119 fill 15 0 -10 15 0 -4 66 0 # closed 4-corner loop!
+@ 120 set 17 0 -4 27 0  # booster powered by torch
+@ 121 set 17 0 -3 76 5
+@ 122 set 18 0 -10 28 0 # detector rail
+@ 123 set 19 0 -4 66 0 # T-switch lever
+@ 124 set 19 0 -5 66 0
+@ 125 set 19 0 -3 69 5
+@ 126 set 20 1 -4 4 0 # elevated slope
+@ 127 set 20 2 -4 66 0
+@ 128 clear
+@ 129 give 0 328 2 0
+@ 130 give 1 342 1 0
+@ 131 tp 15.5 0 -5.5
+@ 132 look 0 42
+@ 133 key h1 down
+@ 134 key h1 up
+@ 135 mouse 1 down # cart 1
+@ 136 mouse 1 up
+@ 138 tp 16.5 0 -5.5
+@ 139 key h2 down
+@ 139 key h2 up
+@ 140 mouse 1 down # chest cart
+@ 141 mouse 1 up
+@ 143 tp 19.5 0 -1.5 # flip lever T-switch
+@ 144 look 0 48
+@ 145 mouse 1 down
+@ 146 mouse 1 up
+
+# 5. ItemPickaxe harvest tiers (wooden/stone/iron/diamond vs Coal/Iron/Gold/Redstone/Diamond/Obsidian) + Bow crit/pickup + Fishing Mob pull + Enderman
+@ 150 clear
+@ 151 give 0 270 1 0 # wooden pick
+@ 152 give 1 274 1 0 # stone pick
+@ 153 give 2 257 1 0 # iron pick
+@ 154 give 3 278 1 0 # diamond pick
+@ 155 give 4 261 1 0 # bow
+@ 156 give 5 262 16 0
+@ 157 give 6 346 1 0 # fishing rod
+@ 158 give 7 325 1 0 # bucket
+@ 159 give 8 326 1 0 # water bucket
+
+@ 160 set -2 0 -4 16 0 # coal ore
+@ 161 set -1 0 -4 15 0 # iron ore
+@ 162 set 0 0 -4 14 0  # gold ore
+@ 163 set 1 0 -4 56 0  # diamond ore
+@ 164 set 2 0 -4 49 0  # obsidian -> break with diamond pick? (takes ~190t -> mine coal & iron & redstone 73 instead!)
+@ 165 set 2 0 -4 73 0  # redstone ore
+@ 166 tp -1.5 0 -6.0
+@ 167 look 0 28
+@ 168 key h1 down # wooden pick mines coal ore (~12t)
+@ 169 key h1 up
+@ 170 mouse 0 down
+@ 185 mouse 0 up
+@ 186 tp -0.5 0 -6.0
+@ 187 key h2 down # stone pick mines iron ore (~14t)
+@ 188 key h2 up
+@ 189 mouse 0 down
+@ 205 mouse 0 up
+@ 206 tp 0.5 0 -6.0
+@ 207 key h3 down # iron pick mines gold ore (~12t)
+@ 208 key h3 up
+@ 209 mouse 0 down
+@ 223 mouse 0 up
+@ 224 tp 2.5 0 -6.0
+@ 225 key h4 down # diamond pick mines redstone ore (~10t)
+@ 226 key h4 up
+@ 227 mouse 0 down
+@ 238 mouse 0 up
+
+# Fishing Hook hooking Cow & water pond + Bow Arrow hitting Cow & BlockButton (77) + Enderman arrow/rain
+@ 240 fill 4 -1 -8 8 -1 -4 9 0 # fishing pond + 2x2 infinite water refills!
+@ 241 spawn Cow 6 0 -6
+@ 242 spawn Enderman 10 0 -6
+@ 243 tp 3.5 0 -6.5
+@ 244 look -90 12
+@ 245 key h7 down # cast fishing rod -> hits Cow & retracts!
+@ 246 key h7 up
+@ 247 mouse 1 down
+@ 248 mouse 1 up
+@ 254 mouse 1 down # reel Cow!
+@ 255 mouse 1 up
+@ 256 look -90 25 # cast in pond and wait 110 ticks for fish splash!
+@ 257 mouse 1 down
+@ 258 mouse 1 up
+@ 365 mouse 1 down # reel after catch window!
+@ 366 mouse 1 up
+
+@ 370 tp 7.5 0 -6.5 # Bow full-draw shot at Enderman & ground (pickup arrow)
+@ 371 look -90 5
+@ 372 key h5 down
+@ 373 key h5 up
+@ 374 mouse 1 down
+@ 396 mouse 1 up
+@ 398 look -90 45
+@ 399 mouse 1 down
+@ 410 mouse 1 up
+@ 414 key forward down # walk over arrows to pick up!
+@ 428 key forward up
+
+# 7. 10-long Powered Rail chains (flat E-W, N-S + 4 slopes) & Redstone Torch Burnout + Repeater/Wire grid
+@ 435 fill -20 0 2 -8 0 2 27 0 # 13 powered rails E-W -> hits isNeighborRailPowered >= 8 limit!
+@ 435 set -14 0 3 76 5
+@ 435 fill -20 0 5 -20 0 17 27 0 # 13 powered rails N-S
+@ 435 set -21 0 11 76 5
+@ 435 set -12 0 5 4 0 # sloped powered rails E-W
+@ 435 set -11 0 5 4 0
+@ 435 set -11 1 5 4 0
+@ 435 set -10 0 5 4 0
+@ 435 set -13 0 5 27 0
+@ 435 set -12 1 5 27 0
+@ 435 set -11 2 5 27 0
+@ 435 set -10 1 5 27 0
+@ 435 set -12 0 4 76 5
+@ 435 set 20 0 2 4 0 # Redstone torch burnout oscillator!
+@ 435 set 20 1 2 76 5
+@ 435 set 21 0 2 55 0
+@ 435 set 21 1 2 4 0
+@ 435 set 20 1 3 55 0
+@ 435 set 21 1 3 55 0
+
+# 8. Wolf swim+shake, Zombie breaks 1-durability armor, Beds in 4 orientations, MonsterPlacer Eggs + 2nd Nether Portal!
+@ 440 tp 10.5 0 -5.5
+@ 440 clear
+@ 440 give 0 352 8 0 # bones
+@ 440 give 1 367 4 0 # rotten flesh
+@ 440 give 2 364 4 0 # steak
+@ 440 give 3 383 4 98 # Ozelot spawn egg
+@ 440 give 4 383 4 90 # Pig spawn egg on water!
+@ 440 give 5 355 4 0  # Beds
+@ 440 give 36 298 1 55 # 1-durability leather boots..helmet
+@ 440 give 37 299 1 79
+@ 440 give 38 300 1 74
+@ 440 give 39 301 1 64
+@ 441 spawn Wolf 11 0 -5
+@ 442 look -90 25
+@ 443 key h1 down
+@ 444 key h1 up
+@ 445 mouse 1 down
+@ 446 mouse 1 up
+@ 447 mouse 1 down
+@ 448 mouse 1 up
+@ 449 mouse 1 down
+@ 450 mouse 1 up
+@ 451 mouse 1 down
+@ 452 mouse 1 up
+@ 453 mouse 1 down
+@ 454 mouse 1 up
+@ 456 set 11 -1 -5 9 0 # wet Wolf -> stand -> shake dry!
+@ 458 tp 13.5 0 -5.5
+@ 460 spawn Zombie 13 0 -7 # Zombie attacks armored player -> breaks leather boots!
+@ 475 kill 24
+@ 480 key h4 down # use MonsterPlacer Ozelot on ground & Pig on water pond (6,-1,-6)!
+@ 481 key h4 up
+@ 482 look 0 42
+@ 483 mouse 1 down
+@ 484 mouse 1 up
+@ 485 key h5 down
+@ 486 key h5 up
+@ 487 tp 6.5 0 -6.5
+@ 488 mouse 1 down
+@ 489 mouse 1 up
+
+# 4 Bed orientations & far/obstructed fail
+@ 492 time 18000
+@ 494 key h6 down
+@ 495 key h6 up
+@ 496 tp -2.5 0 -10.5
+@ 497 look 0 58
+@ 498 mouse 1 down
+@ 499 mouse 1 up
+@ 500 look 90 58
+@ 501 mouse 1 down
+@ 502 mouse 1 up
+@ 503 look 180 58
+@ 504 mouse 1 down
+@ 505 mouse 1 up
+@ 506 look -90 58
+@ 507 mouse 1 down
+@ 508 mouse 1 up
+
+# Walk back to clean Village at (-0.5, 0, -20.0) daytime, wait for baby + spawn 18 more adults + VillageSiege!
+@ 512 tp -0.5 0 -20.0
+@ 513 time 6000
+@ 620 spawn Villager -6 0 -20 # wait until 620 -> spawn 18 more for IronGolem & Siege!
+@ 621 spawn Villager -5 0 -20
+@ 622 spawn Villager -4 0 -20
+@ 623 spawn Villager -3 0 -20
+@ 624 spawn Villager -2 0 -20
+@ 625 spawn Villager -1 0 -20
+@ 626 spawn Villager 0 0 -20
+@ 627 spawn Villager 1 0 -20
+@ 628 spawn Villager 2 0 -20
+@ 629 spawn Villager 3 0 -20
+@ 630 spawn Villager 4 0 -20
+@ 631 spawn Villager 5 0 -20
+@ 632 spawn Villager 6 0 -20
+@ 633 spawn Villager -5 0 -20
+@ 634 spawn Villager -3 0 -20
+@ 635 spawn Villager -1 0 -20
+@ 636 spawn Villager 1 0 -20
+@ 637 spawn Villager 3 0 -20
+@ 642 time 18000
+@ 645 time 6000
+@ 648 time 18000
+@ 651 time 6000
+@ 654 time 18000
+@ 657 time 6000
+@ 660 time 18000
+@ 663 time 6000
+@ 666 time 18000
+@ 669 time 6000
+@ 672 time 18000

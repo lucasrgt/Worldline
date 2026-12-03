@@ -84,10 +84,12 @@ final class Protocol29Client implements AutoCloseable {
 
   Protocol29Packet readNext(int timeoutMs) throws IOException {
     socket.setSoTimeout(timeoutMs);
-    Protocol29Packet pkt = Protocol29Codec.readPacket(in);
-    if (pkt == null) {
+    int id = in.read();
+    if (id < 0) {
       return null;
     }
+    socket.setSoTimeout(Math.max(timeoutMs, 5000));
+    Protocol29Packet pkt = Protocol29Codec.readPacketBody(id, in);
     if (pkt.id == 0x00) {
       Protocol29WireWrite.sendKeepAlive(out, pkt.intAt(0));
     }

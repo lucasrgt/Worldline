@@ -1,0 +1,3 @@
+scenario=p29-explosions-tnt-and-creeper
+tnt_0x3C=radius:4.0 blocks_gt_0:true offsets_valid:true knockback_0x1C:true damage_0x08:true
+creeper_0x3C=radius:3.0 blocks_gt_0:true offsets_valid:true knockback_0x1C:true

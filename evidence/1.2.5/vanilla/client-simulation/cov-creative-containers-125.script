@@ -1,0 +1,212 @@
+client-script 1
+seed 4904
+world flat
+render frames
+rand-seed 401
+dist-seed 402
+math-seed 403
+entity-seed 404
+container-seed 405
+display-seed 406
+difficulty 2
+ticks 1020
+digest-every 80
+entity-radius 16
+trace 3
+
+# Blocks around origin: double chest, brewing stand, enchantment table + bookshelves, furnace, dispenser
+@ 3 set 0 0 2 54 0
+@ 4 set 1 0 2 54 0
+@ 5 set -1 0 2 117 0 # brewing stand
+@ 6 set 2 0 2 116 0 # enchantment table
+@ 7 set 2 0 4 47 0 # bookshelf
+@ 8 set 4 0 2 47 0
+@ 9 set 3 0 4 47 0
+@ 10 set 0 0 4 61 0 # furnace
+@ 11 set 0 0 -2 23 0 # dispenser
+
+# Creative mode: GuiContainerCreative wheel/scrollbar drag/click/shift-click/outside drop, flight & pick block
+@ 14 gamemode 1
+@ 16 key inventory down
+@ 17 key inventory up
+@ 19 wheel -120
+@ 20 wheel 120
+@ 22 gui down 285 60 0
+@ 24 gui move 285 140
+@ 26 gui up 285 140 0
+@ 28 slot 2 0 # click creative palette slot -> cursor
+@ 29 slot 72 0 # place into hotbar slot 0
+@ 31 key 42 down
+@ 32 slot 4 0 # shift-click creative palette -> full stack
+@ 33 key 42 up
+@ 35 slot 4 1 # decrement cursor stack
+@ 37 outside 1 # drop 1 outside
+@ 38 outside 0 # drop remainder outside
+@ 40 key escape down
+@ 41 key escape up
+
+@ 43 key jump down
+@ 44 key jump up
+@ 46 key jump down
+@ 47 key jump up
+@ 50 look 0 35
+@ 52 mouse 2 down # pick block
+@ 53 mouse 2 up
+@ 55 mouse 0 down # creative break & place check
+@ 56 mouse 0 up
+@ 58 key sneak down
+@ 62 key sneak up
+@ 64 gamemode 0
+
+# Load inventory for chest, furnace, brewing stand, enchanting, and potions
+@ 66 clear
+@ 67 give 0 4 16 0 # cobblestone
+@ 68 give 1 263 8 0 # coal
+@ 69 give 2 15 8 0 # iron ore
+@ 70 give 3 310 1 0 # diamond helmet
+@ 71 give 4 311 1 0 # diamond chestplate
+@ 72 give 5 373 3 0 # water bottle
+@ 73 give 6 372 3 0 # nether wart
+@ 74 give 7 377 3 0 # blaze powder
+@ 75 give 8 378 3 0 # magma cream
+@ 76 give 9 289 3 0 # gunpowder
+@ 77 give 10 348 3 0 # glowstone dust
+@ 78 give 11 331 3 0 # redstone
+@ 79 give 12 376 3 0 # fermented spider eye
+@ 80 give 13 375 3 0 # spider eye
+@ 81 give 14 370 3 0 # ghast tear
+@ 82 give 15 382 3 0 # glistering melon
+@ 83 give 16 353 3 0 # sugar
+@ 84 give 17 276 1 0 # diamond sword
+@ 85 give 18 261 1 0 # bow
+@ 86 give 19 278 1 0 # diamond pickaxe
+@ 87 give 20 374 4 0 # glass bottles
+@ 88 give 21 373 1 8193 # regen potion
+@ 89 give 22 373 1 8194 # swiftness potion
+@ 90 give 23 373 1 16396 # splash harm
+
+# Double chest shift-click, right-click half, obstructed chest check
+@ 92 tp 0.5 0 1.0
+@ 93 look 0 45
+@ 95 mouse 1 down
+@ 96 mouse 1 up
+@ 99 key 42 down
+@ 100 slot 54 0 # shift-click cobble into chest
+@ 101 slot 0 0 # shift-click back out
+@ 102 key 42 up
+@ 104 slot 55 1 # right click coal split
+@ 105 slot 2 0
+@ 107 slot 55 0 # return coal
+@ 109 key escape down
+@ 110 key escape up
+@ 112 set 0 1 2 1 0 # block above chest
+@ 113 mouse 1 down # obstructed chest refuses open
+@ 114 mouse 1 up
+@ 115 set 0 1 2 0 0
+
+# Armor equip & player crafting 2x2 shift-click
+@ 118 key inventory down
+@ 119 key inventory up
+@ 121 key 42 down
+@ 122 slot 39 0 # shift-click diamond helmet to armor
+@ 123 slot 40 0 # shift-click chestplate
+@ 124 key 42 up
+@ 126 key escape down
+@ 127 key escape up
+
+# Furnace smelting at (0,0,4)
+@ 130 tp 0.5 0 3.0
+@ 131 look 0 45
+@ 133 mouse 1 down
+@ 134 mouse 1 up
+@ 136 key 42 down
+@ 137 slot 31 0 # coal (hotbar slot 1 -> container slot 31 in furnace? No: furnace slots 0..2 + 3..38, hotbar 1 = 31)
+@ 138 slot 32 0 # iron ore (hotbar slot 2 = 32)
+@ 139 key 42 up
+@ 141 key escape down
+@ 142 key escape up
+
+# Brewing stand at (-1,0,2): Brew Nether Wart (400 ticks -> ticks 160..565), then Blaze Powder (575..985)
+@ 145 tp -0.5 0 1.0
+@ 146 look 0 45
+@ 148 mouse 1 down
+@ 149 mouse 1 up
+@ 151 slot 36 0 # water bottles (hotbar slot 5 = container slot 36)
+@ 152 slot 0 1 # bottle 1
+@ 153 slot 1 1 # bottle 2
+@ 154 slot 2 0 # bottle 3
+@ 155 slot 37 0 # nether wart (hotbar slot 6 = 37)
+@ 156 slot 3 0 # ingredient slot
+@ 158 key escape down
+@ 159 key escape up
+
+# While furnace & brewing tick in background, test Dispenser + Cauldron + Enchanting + Potion drinking
+@ 165 set 1 0 0 118 0 # cauldron next to player
+@ 166 tp 0.5 0 0.5
+@ 168 look -90 40
+@ 170 give 24 326 1 0 # water bucket
+@ 171 key h9 down
+@ 172 key h9 up
+@ 174 xp 120 # XP for enchanting
+
+# Enchant sword, bow, pickaxe across options 0, 1, 2
+@ 180 tp 2.5 0 1.0
+@ 181 look 0 45
+@ 183 mouse 1 down # open Enchantment table at (2,0,2)
+@ 184 mouse 1 up
+@ 187 slot 9 0 # sword (inv 17 = container slot 9)
+@ 188 slot 0 0
+@ 190 enchant 0
+@ 191 enchant 1
+@ 192 slot 0 0
+@ 193 slot 9 0
+@ 195 slot 10 0 # bow (inv 18 -> 10)
+@ 196 slot 0 0
+@ 198 enchant 2
+@ 199 slot 0 0
+@ 200 slot 10 0
+@ 202 key escape down
+@ 203 key escape up
+
+# Finish second brewing stage after tick 570
+@ 575 tp -0.5 0 1.0
+@ 576 look 0 45
+@ 578 mouse 1 down # reopen brewing stand
+@ 579 mouse 1 up
+@ 581 slot 38 0 # blaze powder (hotbar slot 7 = 38)
+@ 582 slot 3 0
+@ 584 key escape down
+@ 585 key escape up
+
+# Drink potions and throw splash potion + bottle water fill
+@ 595 look 0 0
+@ 596 give 0 373 1 8193 # regen potion
+@ 597 key h1 down
+@ 598 key h1 up
+@ 600 mouse 1 down # drink potion (32 ticks)
+@ 636 mouse 1 up
+@ 640 give 0 373 1 16396 # splash harm
+@ 642 mouse 1 down
+@ 643 mouse 1 up
+
+# Re-check finished furnace & brewing stand at end (after 995)
+@ 990 tp -0.5 0 1.0
+@ 991 look 0 45
+@ 993 mouse 1 down
+@ 994 mouse 1 up
+@ 996 key 42 down
+@ 997 slot 0 0 # shift-click brewed potions out
+@ 998 slot 1 0
+@ 999 slot 2 0
+@ 1000 key 42 up
+@ 1002 key escape down
+@ 1003 key escape up
+@ 1006 tp 0.5 0 3.0
+@ 1007 look 0 45
+@ 1009 mouse 1 down # furnace output
+@ 1010 mouse 1 up
+@ 1012 key 42 down
+@ 1013 slot 2 0 # shift-click smelted iron out
+@ 1014 key 42 up
+@ 1016 key escape down
+@ 1017 key escape up

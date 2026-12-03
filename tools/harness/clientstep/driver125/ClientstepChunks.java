@@ -50,7 +50,11 @@ final class ClientstepChunks {
       if (before == null) {
         out.line("c+ " + chunk.xPosition + " " + chunk.zPosition + " " + after.hash());
       } else if (!before.same(after)) {
-        diff(chunk.xPosition, chunk.zPosition, before, after, changes);
+        if (out.connect != null && out.connect.mapped(entry.getKey().longValue())) {
+          out.line("c= " + chunk.xPosition + " " + chunk.zPosition + " " + after.hash());
+        } else {
+          diff(chunk.xPosition, chunk.zPosition, before, after, changes);
+        }
       } else {
         continue;
       }
@@ -117,6 +121,26 @@ final class ClientstepChunks {
   private Map<Long, Chunk> loaded(World world) {
     Map<Long, Chunk> result = new TreeMap<Long, Chunk>();
     IChunkProvider provider = world.getChunkProvider();
+    if (provider instanceof ChunkProviderClient) {
+      Chunk empty = (Chunk) ClientstepReflect.get(
+          provider, ChunkProviderClient.class, "@f:net/minecraft/src/ChunkProviderClient:blankChunk");
+      Object table = ClientstepReflect.get(
+          provider, ChunkProviderClient.class, "@f:net/minecraft/src/ChunkProviderClient:chunkMapping");
+      Object[] buckets = (Object[]) ClientstepReflect.get(
+          table, LongHashMap.class, "@f:net/minecraft/src/LongHashMap:hashArray");
+      for (Object bucket : buckets) {
+        for (Object entry = bucket; entry != null; entry = ClientstepReflect.get(
+            entry, LongHashMapEntry.class, "@f:net/minecraft/src/LongHashMapEntry:nextEntry")) {
+          Chunk chunk = (Chunk) ClientstepReflect.get(
+              entry, LongHashMapEntry.class, "@f:net/minecraft/src/LongHashMapEntry:value");
+          if (chunk != null && chunk != empty) {
+            long key = (((long) chunk.xPosition) << 32) | (chunk.zPosition & 0xffffffffL);
+            result.put(Long.valueOf(key), chunk);
+          }
+        }
+      }
+      return result;
+    }
     if (!(provider instanceof ChunkProvider)) {
       throw new IllegalStateException("1.2.5 client world has no ChunkProvider");
     }

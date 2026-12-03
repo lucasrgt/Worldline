@@ -177,8 +177,8 @@ final class UnreachableClassFile {
             int start = in.readUnsignedShort();
             int end = in.readUnsignedShort();
             int handler = in.readUnsignedShort();
-            in.readUnsignedShort();
-            handlers.add(new ExEntry(start, end, handler));
+            int catchIdx = in.readUnsignedShort();
+            handlers.add(new ExEntry(start, end, handler, catchIdx == 0 ? null : pool.className(catchIdx)));
         }
         List<Insn> insns = new ArrayList<>();
         int pc = 0;
@@ -312,7 +312,7 @@ final class UnreachableClassFile {
         String memberDesc(int index) { return utf8[second[second[index]]]; }
     }
 
-    record ExEntry(int startPc, int endPc, int handlerPc) { }
+    record ExEntry(int startPc, int endPc, int handlerPc, String catchType) { }
     record Fld(int access, String name, String desc) { }
 
     record Mth(int access, String name, String desc, List<Insn> insns, List<ExEntry> handlers) {

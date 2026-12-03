@@ -1,0 +1,956 @@
+lockstep-script 4
+# 4-player targeted tail: BlockOre/Silverfish/Ice/DeadBush/Vine/MushroomCap/Step/Stem/Cake/PressurePlate/Piston6Dir/Bed edges, Sleep night->day, EntityAIBreakDoor, EntityAIFollowGolem, Paintings, Animal flee & mob drops.
+seed 1254401022
+rand-seed 1254422001
+dist-seed 1254422002
+math-seed 1254422003
+entity-seed 1254422004
+container-seed 1254422005
+nether-rand-seed 1254422011
+nether-dist-seed 1254422012
+end-rand-seed 1254422021
+end-dist-seed 1254422022
+mobs 1
+preload 196
+anchor none
+nether 1
+end 0
+pvp 1
+level-type flat
+structures 0
+gamemode 0
+difficulty 3
+spawn 0 4 0
+time 18000
+ticks 620
+digest-every 62
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 1 login 3 dave 1
+@ 4 pitem 0 0 0 0 278 1 0
+@ 4 pitem 1 0 0 0 355 2 0
+@ 4 pitem 2 0 0 0 355 2 0
+@ 4 pitem 3 0 0 0 355 3 0
+@ 5 pitem 0 0 0 0 359 1 0
+@ 5 pitem 1 0 0 0 332 32 0
+@ 5 pitem 2 0 0 0 321 16 0
+@ 5 pitem 3 0 0 0 259 1 0
+@ 6 pitem 0 0 0 0 355 2 0
+@ 6 pitem 1 0 0 0 261 1 0
+@ 6 pitem 2 0 0 0 276 1 0
+@ 7 pitem 0 0 0 0 44 16 0
+@ 7 pitem 1 0 0 0 262 64 0
+@ 8 pitem 0 0 0 0 44 8 1
+@ 8 pitem 1 0 0 0 349 16 0
+@ 9 pitem 0 0 0 0 351 32 15
+@ 9 pitem 1 0 0 0 276 1 0
+@ 10 pitem 0 0 0 0 278 1 0
+@ 21 slot 0 2
+@ 21 look 0 180.0 45.0 1
+@ 22 place 0 0 -1 -3 1
+@ 23 place 0 0 0 -3 1
+@ 24 place 1 0 0 -3 1
+@ 24 pset 1 -3 0 0 26 0
+@ 24 pset 1 -3 0 1 26 8
+@ 25 pspawn 1 -4 0 0 Zombie 0
+@ 26 place 1 -3 0 0 1
+@ 26 pset 0 4 -1 4 60 7
+@ 26 pset 0 4 -1 5 9 0
+@ 26 pset 0 4 -1 6 60 7
+@ 26 pset 0 4 -1 8 60 7
+@ 26 pset 0 4 -1 10 60 7
+@ 26 pset 0 5 -1 5 60 7
+@ 26 pset 0 5 -1 7 60 7
+@ 26 pset 0 5 -1 9 60 7
+@ 26 pset 0 5 -1 11 60 7
+@ 26 pset 0 6 -1 4 60 7
+@ 26 pset 0 6 -1 5 9 0
+@ 26 pset 0 6 -1 6 60 7
+@ 26 pset 0 6 -1 8 60 7
+@ 26 pset 0 6 -1 10 60 7
+@ 26 pset 0 7 -1 5 60 7
+@ 26 pset 0 7 -1 7 60 7
+@ 26 pset 0 7 -1 9 60 7
+@ 26 pset 0 7 -1 11 60 7
+@ 26 pset 0 8 -1 4 60 7
+@ 26 pset 0 8 -1 5 9 0
+@ 26 pset 0 8 -1 6 60 7
+@ 26 pset 0 8 -1 8 60 7
+@ 26 pset 0 8 -1 10 60 7
+@ 26 pset 0 9 -1 5 60 7
+@ 26 pset 0 9 -1 7 60 7
+@ 26 pset 0 9 -1 9 60 7
+@ 26 pset 0 9 -1 11 60 7
+@ 26 pset 0 10 -1 4 60 7
+@ 26 pset 0 10 -1 5 9 0
+@ 26 pset 0 10 -1 6 60 7
+@ 26 pset 0 10 -1 8 60 7
+@ 26 pset 0 10 -1 10 60 7
+@ 26 pset 0 11 -1 5 60 7
+@ 26 pset 0 11 -1 7 60 7
+@ 26 pset 0 11 -1 9 60 7
+@ 26 pset 0 11 -1 11 60 7
+@ 27 move 1 5.0 0.0 0.0 1
+@ 27 move 2 -5.0 0.0 0.0 1
+@ 27 move 3 0.0 0.0 5.0 1
+@ 27 pset 0 4 0 4 104 7
+@ 27 pset 0 4 0 6 104 7
+@ 27 pset 0 4 0 8 104 7
+@ 27 pset 0 4 0 10 104 3
+@ 27 pset 0 5 0 5 105 7
+@ 27 pset 0 5 0 6 86 0
+@ 27 pset 0 5 0 7 105 7
+@ 27 pset 0 5 0 9 105 7
+@ 27 pset 0 5 0 11 105 3
+@ 27 pset 0 6 0 4 104 7
+@ 27 pset 0 6 0 6 104 7
+@ 27 pset 0 6 0 8 104 7
+@ 27 pset 0 6 0 10 104 3
+@ 27 pset 0 7 0 5 105 7
+@ 27 pset 0 7 0 7 105 7
+@ 27 pset 0 7 0 9 105 7
+@ 27 pset 0 7 0 11 105 3
+@ 27 pset 0 8 0 4 104 7
+@ 27 pset 0 8 0 6 104 7
+@ 27 pset 0 8 0 8 104 7
+@ 27 pset 0 8 0 10 104 3
+@ 27 pset 0 9 0 5 105 7
+@ 27 pset 0 9 0 7 105 7
+@ 27 pset 0 9 0 8 103 0
+@ 27 pset 0 9 0 9 105 7
+@ 27 pset 0 9 0 11 105 3
+@ 27 pset 0 10 0 4 104 7
+@ 27 pset 0 10 0 6 104 7
+@ 27 pset 0 10 0 8 104 7
+@ 27 pset 0 10 0 10 104 3
+@ 27 pset 0 11 0 5 105 7
+@ 27 pset 0 11 0 7 105 7
+@ 27 pset 0 11 0 9 105 7
+@ 27 pset 0 11 0 11 105 3
+@ 28 move 1 5.0 0.0 0.0 1
+@ 28 move 2 -5.0 0.0 0.0 1
+@ 28 move 3 0.0 0.0 5.0 1
+@ 29 move 1 5.0 0.0 0.0 1
+@ 29 move 2 -5.0 0.0 0.0 1
+@ 29 move 3 0.0 0.0 5.0 1
+@ 30 move 1 5.0 0.0 0.0 1
+@ 30 move 2 -5.0 0.0 0.0 1
+@ 30 move 3 0.0 0.0 5.0 1
+@ 31 pset 2 -6 0 -6 64 1
+@ 31 pset 2 -6 1 -6 64 1
+@ 31 pset 2 -5 0 -6 64 1
+@ 31 pset 2 -5 1 -6 64 1
+@ 31 pset 2 -4 0 -6 64 1
+@ 31 pset 2 -4 1 -6 64 1
+@ 31 pset 2 -3 0 -6 64 1
+@ 31 pset 2 -3 1 -6 64 1
+@ 31 pset 2 -2 0 -6 64 1
+@ 31 pset 2 -2 1 -6 64 1
+@ 31 pset 2 -1 0 -6 64 1
+@ 31 pset 2 -1 1 -6 64 1
+@ 31 pset 2 0 0 -6 64 1
+@ 31 pset 2 0 1 -6 64 1
+@ 31 pset 2 1 0 -6 64 1
+@ 31 pset 2 1 1 -6 64 1
+@ 31 pset 2 2 0 -6 64 1
+@ 31 pset 2 2 1 -6 64 1
+@ 31 pset 2 3 0 -6 64 1
+@ 31 pset 2 3 1 -6 64 1
+@ 31 pset 2 4 0 -6 64 1
+@ 31 pset 2 4 1 -6 64 1
+@ 31 pset 2 5 0 -6 64 1
+@ 31 pset 2 5 1 -6 64 1
+@ 31 pset 2 6 0 -6 64 1
+@ 31 pset 2 6 1 -6 64 1
+@ 31 pset 2 -6 1 -6 64 8
+@ 31 pset 2 -5 1 -6 64 8
+@ 31 pset 2 -4 1 -6 64 8
+@ 31 pset 2 -3 1 -6 64 8
+@ 31 pset 2 -2 1 -6 64 8
+@ 31 pset 2 -1 1 -6 64 8
+@ 31 pset 2 0 1 -6 64 8
+@ 31 pset 2 1 1 -6 64 8
+@ 31 pset 2 2 1 -6 64 8
+@ 31 pset 2 3 1 -6 64 8
+@ 31 pset 2 4 1 -6 64 8
+@ 31 pset 2 5 1 -6 64 8
+@ 31 pset 2 6 1 -6 64 8
+@ 31 pset 2 -6 2 -7 1 0
+@ 31 pset 2 -5 2 -7 1 0
+@ 31 pset 2 -4 2 -7 1 0
+@ 31 pset 2 -3 2 -7 1 0
+@ 31 pset 2 -2 2 -7 1 0
+@ 31 pset 2 -1 2 -7 1 0
+@ 31 pset 2 0 2 -7 1 0
+@ 31 pset 2 1 2 -7 1 0
+@ 31 pset 2 2 2 -7 1 0
+@ 31 pset 2 3 2 -7 1 0
+@ 31 pset 2 4 2 -7 1 0
+@ 31 pset 2 5 2 -7 1 0
+@ 31 pset 2 6 2 -7 1 0
+@ 31 pset 0 0 0 -3 26 2
+@ 31 pset 0 0 0 -4 26 10
+@ 31 pset 1 2 0 0 26 3
+@ 31 pset 1 3 0 0 26 11
+@ 31 pset 2 -2 0 0 26 1
+@ 31 pset 2 -3 0 0 26 9
+@ 31 pset 3 0 0 2 26 0
+@ 31 pset 3 0 0 3 26 8
+@ 32 pspawn 2 -3 0 -3 Villager 0
+@ 32 pspawn 2 -2 0 -3 Villager 0
+@ 32 pspawn 2 -1 0 -3 Villager 0
+@ 32 pspawn 2 0 0 -3 Villager 0
+@ 32 pspawn 2 1 0 -3 Villager 0
+@ 32 pspawn 2 2 0 -3 Villager 0
+@ 32 place 0 0 0 -3 1
+@ 32 place 1 2 0 0 1
+@ 32 place 2 -2 0 0 1
+@ 32 place 3 0 0 2 1
+@ 33 pspawn 2 -4 0 -1 VillagerGolem 0
+@ 33 pspawn 2 -3 0 -1 VillagerGolem 0
+@ 33 pspawn 2 -2 0 -1 VillagerGolem 0
+@ 33 pspawn 2 -1 0 -1 VillagerGolem 0
+@ 33 pspawn 2 0 0 -1 VillagerGolem 0
+@ 33 pspawn 2 1 0 -1 VillagerGolem 0
+@ 33 pspawn 2 2 0 -1 VillagerGolem 0
+@ 33 pspawn 2 3 0 -1 VillagerGolem 0
+@ 34 pspawn 2 -4 0 1 VillagerGolem 0
+@ 34 pspawn 2 -3 0 1 VillagerGolem 0
+@ 34 pspawn 2 -2 0 1 VillagerGolem 0
+@ 34 pspawn 2 -1 0 1 VillagerGolem 0
+@ 34 pspawn 2 0 0 1 VillagerGolem 0
+@ 34 pspawn 2 1 0 1 VillagerGolem 0
+@ 34 pspawn 2 2 0 1 VillagerGolem 0
+@ 34 pspawn 2 3 0 1 VillagerGolem 0
+@ 136 place 3 0 0 2 1
+@ 138 move 3 2.0 0.0 0.0 1
+@ 139 move 3 2.0 0.0 0.0 1
+@ 140 chat 0 /time set 0
+@ 140 wake 0
+@ 140 wake 1
+@ 140 wake 2
+@ 140 wake 3
+@ 140 pset 2 -3 0 4 1 0
+@ 140 pset 2 -3 1 4 1 0
+@ 140 pset 2 -3 2 4 1 0
+@ 140 pset 2 -2 0 4 1 0
+@ 140 pset 2 -2 1 4 1 0
+@ 140 pset 2 -2 2 4 1 0
+@ 140 pset 2 -1 0 4 1 0
+@ 140 pset 2 -1 1 4 1 0
+@ 140 pset 2 -1 2 4 1 0
+@ 140 pset 2 0 0 4 1 0
+@ 140 pset 2 0 1 4 1 0
+@ 140 pset 2 0 2 4 1 0
+@ 140 pset 2 1 0 4 1 0
+@ 140 pset 2 1 1 4 1 0
+@ 140 pset 2 1 2 4 1 0
+@ 140 pset 2 2 0 4 1 0
+@ 140 pset 2 2 1 4 1 0
+@ 140 pset 2 2 2 4 1 0
+@ 140 pset 2 3 0 4 1 0
+@ 140 pset 2 3 1 4 1 0
+@ 140 pset 2 3 2 4 1 0
+@ 140 pset 2 4 0 -3 1 0
+@ 140 pset 2 4 0 -2 1 0
+@ 140 pset 2 4 0 -1 1 0
+@ 140 pset 2 4 0 0 1 0
+@ 140 pset 2 4 0 1 1 0
+@ 140 pset 2 4 0 2 1 0
+@ 140 pset 2 4 0 3 1 0
+@ 140 pset 2 4 1 -3 1 0
+@ 140 pset 2 4 1 -2 1 0
+@ 140 pset 2 4 1 -1 1 0
+@ 140 pset 2 4 1 0 1 0
+@ 140 pset 2 4 1 1 1 0
+@ 140 pset 2 4 1 2 1 0
+@ 140 pset 2 4 1 3 1 0
+@ 140 pset 2 4 2 -3 1 0
+@ 140 pset 2 4 2 -2 1 0
+@ 140 pset 2 4 2 -1 1 0
+@ 140 pset 2 4 2 0 1 0
+@ 140 pset 2 4 2 1 1 0
+@ 140 pset 2 4 2 2 1 0
+@ 140 pset 2 4 2 3 1 0
+@ 140 pset 2 -3 0 -4 1 0
+@ 140 pset 2 -3 1 -4 1 0
+@ 140 pset 2 -3 2 -4 1 0
+@ 140 pset 2 -2 0 -4 1 0
+@ 140 pset 2 -2 1 -4 1 0
+@ 140 pset 2 -2 2 -4 1 0
+@ 140 pset 2 -1 0 -4 1 0
+@ 140 pset 2 -1 1 -4 1 0
+@ 140 pset 2 -1 2 -4 1 0
+@ 140 pset 2 0 0 -4 1 0
+@ 140 pset 2 0 1 -4 1 0
+@ 140 pset 2 0 2 -4 1 0
+@ 140 pset 2 1 0 -4 1 0
+@ 140 pset 2 1 1 -4 1 0
+@ 140 pset 2 1 2 -4 1 0
+@ 140 pset 2 2 0 -4 1 0
+@ 140 pset 2 2 1 -4 1 0
+@ 140 pset 2 2 2 -4 1 0
+@ 140 pset 2 3 0 -4 1 0
+@ 140 pset 2 3 1 -4 1 0
+@ 140 pset 2 3 2 -4 1 0
+@ 140 pset 2 -4 0 -3 1 0
+@ 140 pset 2 -4 0 -2 1 0
+@ 140 pset 2 -4 0 -1 1 0
+@ 140 pset 2 -4 0 0 1 0
+@ 140 pset 2 -4 0 1 1 0
+@ 140 pset 2 -4 0 2 1 0
+@ 140 pset 2 -4 0 3 1 0
+@ 140 pset 2 -4 1 -3 1 0
+@ 140 pset 2 -4 1 -2 1 0
+@ 140 pset 2 -4 1 -1 1 0
+@ 140 pset 2 -4 1 0 1 0
+@ 140 pset 2 -4 1 1 1 0
+@ 140 pset 2 -4 1 2 1 0
+@ 140 pset 2 -4 1 3 1 0
+@ 140 pset 2 -4 2 -3 1 0
+@ 140 pset 2 -4 2 -2 1 0
+@ 140 pset 2 -4 2 -1 1 0
+@ 140 pset 2 -4 2 0 1 0
+@ 140 pset 2 -4 2 1 1 0
+@ 140 pset 2 -4 2 2 1 0
+@ 140 pset 2 -4 2 3 1 0
+@ 141 pset 0 0 0 -3 0 0
+@ 141 pset 0 0 0 -4 0 0
+@ 141 move 0 0.0 0.0 1.0 1
+@ 141 place 3 -4 0 2 1
+@ 142 sprint 0 1
+@ 142 pset 1 -1 0 -6 0 0
+@ 142 pset 1 -1 0 -5 0 0
+@ 142 pset 1 -1 0 -4 0 0
+@ 142 pset 1 -1 0 -3 0 0
+@ 142 pset 1 -1 0 -2 0 0
+@ 142 pset 1 -1 1 -6 0 0
+@ 142 pset 1 -1 1 -5 0 0
+@ 142 pset 1 -1 1 -4 0 0
+@ 142 pset 1 -1 1 -3 0 0
+@ 142 pset 1 -1 1 -2 0 0
+@ 142 pset 1 -1 2 -6 0 0
+@ 142 pset 1 -1 2 -5 0 0
+@ 142 pset 1 -1 2 -4 0 0
+@ 142 pset 1 -1 2 -3 0 0
+@ 142 pset 1 -1 2 -2 0 0
+@ 142 pset 1 0 0 -6 0 0
+@ 142 pset 1 0 0 -5 0 0
+@ 142 pset 1 0 0 -4 0 0
+@ 142 pset 1 0 0 -3 0 0
+@ 142 pset 1 0 0 -2 0 0
+@ 142 pset 1 0 1 -6 0 0
+@ 142 pset 1 0 1 -5 0 0
+@ 142 pset 1 0 1 -4 0 0
+@ 142 pset 1 0 1 -3 0 0
+@ 142 pset 1 0 1 -2 0 0
+@ 142 pset 1 0 2 -6 0 0
+@ 142 pset 1 0 2 -5 0 0
+@ 142 pset 1 0 2 -4 0 0
+@ 142 pset 1 0 2 -3 0 0
+@ 142 pset 1 0 2 -2 0 0
+@ 142 pset 1 1 0 -6 0 0
+@ 142 pset 1 1 0 -5 0 0
+@ 142 pset 1 1 0 -4 0 0
+@ 142 pset 1 1 0 -3 0 0
+@ 142 pset 1 1 0 -2 0 0
+@ 142 pset 1 1 1 -6 0 0
+@ 142 pset 1 1 1 -5 0 0
+@ 142 pset 1 1 1 -4 0 0
+@ 142 pset 1 1 1 -3 0 0
+@ 142 pset 1 1 1 -2 0 0
+@ 142 pset 1 1 2 -6 0 0
+@ 142 pset 1 1 2 -5 0 0
+@ 142 pset 1 1 2 -4 0 0
+@ 142 pset 1 1 2 -3 0 0
+@ 142 pset 1 1 2 -2 0 0
+@ 142 pset 1 2 0 -6 0 0
+@ 142 pset 1 2 0 -5 0 0
+@ 142 pset 1 2 0 -4 0 0
+@ 142 pset 1 2 0 -3 0 0
+@ 142 pset 1 2 0 -2 0 0
+@ 142 pset 1 2 1 -6 0 0
+@ 142 pset 1 2 1 -5 0 0
+@ 142 pset 1 2 1 -4 0 0
+@ 142 pset 1 2 1 -3 0 0
+@ 142 pset 1 2 1 -2 0 0
+@ 142 pset 1 2 2 -6 0 0
+@ 142 pset 1 2 2 -5 0 0
+@ 142 pset 1 2 2 -4 0 0
+@ 142 pset 1 2 2 -3 0 0
+@ 142 pset 1 2 2 -2 0 0
+@ 142 pset 1 3 0 -6 0 0
+@ 142 pset 1 3 0 -5 0 0
+@ 142 pset 1 3 0 -4 0 0
+@ 142 pset 1 3 0 -3 0 0
+@ 142 pset 1 3 0 -2 0 0
+@ 142 pset 1 3 1 -6 0 0
+@ 142 pset 1 3 1 -5 0 0
+@ 142 pset 1 3 1 -4 0 0
+@ 142 pset 1 3 1 -3 0 0
+@ 142 pset 1 3 1 -2 0 0
+@ 142 pset 1 3 2 -6 0 0
+@ 142 pset 1 3 2 -5 0 0
+@ 142 pset 1 3 2 -4 0 0
+@ 142 pset 1 3 2 -3 0 0
+@ 142 pset 1 3 2 -2 0 0
+@ 142 pset 1 -1 0 -6 4 0
+@ 142 pset 1 -1 1 -6 4 0
+@ 142 pset 1 0 0 -6 4 0
+@ 142 pset 1 0 1 -6 4 0
+@ 142 pset 1 1 0 -6 4 0
+@ 142 pset 1 1 1 -6 4 0
+@ 142 pset 1 2 0 -6 4 0
+@ 142 pset 1 2 1 -6 4 0
+@ 142 pset 1 3 0 -6 4 0
+@ 142 pset 1 3 1 -6 4 0
+@ 142 pset 1 -1 0 -5 4 0
+@ 142 pset 1 -1 0 -4 4 0
+@ 142 pset 1 -1 0 -3 4 0
+@ 142 pset 1 -1 1 -5 4 0
+@ 142 pset 1 -1 1 -4 4 0
+@ 142 pset 1 -1 1 -3 4 0
+@ 142 pset 1 3 0 -5 4 0
+@ 142 pset 1 3 0 -4 4 0
+@ 142 pset 1 3 0 -3 4 0
+@ 142 pset 1 3 1 -5 4 0
+@ 142 pset 1 3 1 -4 4 0
+@ 142 pset 1 3 1 -3 4 0
+@ 142 pset 1 0 0 -3 4 0
+@ 142 pset 1 0 1 -3 4 0
+@ 142 pset 1 1 0 -3 4 0
+@ 142 pset 1 1 1 -3 4 0
+@ 142 pset 1 2 0 -3 4 0
+@ 142 pset 1 2 1 -3 4 0
+@ 142 pset 1 1 0 -3 64 1
+@ 142 pset 1 1 1 -3 64 8
+@ 142 pset 1 -1 2 -6 4 0
+@ 142 pset 1 -1 2 -5 4 0
+@ 142 pset 1 -1 2 -4 4 0
+@ 142 pset 1 -1 2 -3 4 0
+@ 142 pset 1 -1 2 -2 4 0
+@ 142 pset 1 -1 2 -1 4 0
+@ 142 pset 1 0 2 -6 4 0
+@ 142 pset 1 0 2 -5 4 0
+@ 142 pset 1 0 2 -4 4 0
+@ 142 pset 1 0 2 -3 4 0
+@ 142 pset 1 0 2 -2 4 0
+@ 142 pset 1 0 2 -1 4 0
+@ 142 pset 1 1 2 -6 4 0
+@ 142 pset 1 1 2 -5 4 0
+@ 142 pset 1 1 2 -4 4 0
+@ 142 pset 1 1 2 -3 4 0
+@ 142 pset 1 1 2 -2 4 0
+@ 142 pset 1 1 2 -1 4 0
+@ 142 pset 1 2 2 -6 4 0
+@ 142 pset 1 2 2 -5 4 0
+@ 142 pset 1 2 2 -4 4 0
+@ 142 pset 1 2 2 -3 4 0
+@ 142 pset 1 2 2 -2 4 0
+@ 142 pset 1 2 2 -1 4 0
+@ 142 pset 1 3 2 -6 4 0
+@ 142 pset 1 3 2 -5 4 0
+@ 142 pset 1 3 2 -4 4 0
+@ 142 pset 1 3 2 -3 4 0
+@ 142 pset 1 3 2 -2 4 0
+@ 142 pset 1 3 2 -1 4 0
+@ 142 slot 2 1
+@ 142 move 3 -2.0 0.0 0.0 1
+@ 143 move 0 -4.8 0.0 0.0 1
+@ 143 look 2 0.0 0.0 1
+@ 143 move 3 -2.0 0.0 0.0 1
+@ 144 move 0 4.8 0.0 0.0 1
+@ 144 pspawn 1 1 0 -5 Villager 0
+@ 144 place 2 0 1 4 2
+@ 144 pset 3 -3 0 -2 1 0
+@ 144 pset 3 -3 1 2 1 0
+@ 145 move 0 -4.8 0.0 0.0 1
+@ 145 pspawn 1 0 0 -2 Zombie 0
+@ 145 pspawn 1 1 0 -2 Zombie 0
+@ 145 pspawn 1 2 0 -2 Zombie 0
+@ 145 pspawn 1 1 0 -2 Zombie 0
+@ 145 pset 3 -3 1 -2 69 5
+@ 145 pset 3 -4 1 2 77 2
+@ 146 move 0 4.8 0.0 0.0 1
+@ 146 look 2 -90.0 0.0 1
+@ 146 place 3 -3 1 -2 1
+@ 146 place 3 -4 1 2 1
+@ 147 move 0 -4.8 0.0 0.0 1
+@ 147 place 2 4 1 0 4
+@ 147 pset 3 -4 1 -2 123 0
+@ 147 pset 3 -2 1 -2 123 0
+@ 147 pset 3 -3 1 -3 123 0
+@ 147 pset 3 -3 1 -1 123 0
+@ 147 pset 3 -3 2 -2 123 0
+@ 147 pset 3 -4 2 2 123 0
+@ 147 pset 3 -4 0 2 123 0
+@ 147 pset 3 -4 1 1 123 0
+@ 147 pset 3 -4 1 3 123 0
+@ 147 pset 3 -5 1 2 123 0
+@ 148 move 0 4.8 0.0 0.0 1
+@ 148 pset 1 -2 -1 2 123 0
+@ 148 pset 1 -1 -1 2 123 0
+@ 148 pset 3 -1 -1 -3 49 0
+@ 148 pset 3 -1 0 -3 49 0
+@ 148 pset 3 -1 1 -3 49 0
+@ 148 pset 3 -1 2 -3 49 0
+@ 148 pset 3 -1 3 -3 49 0
+@ 148 pset 3 0 -1 -3 49 0
+@ 148 pset 3 0 3 -3 49 0
+@ 148 pset 3 1 -1 -3 49 0
+@ 148 pset 3 1 3 -3 49 0
+@ 148 pset 3 2 -1 -3 49 0
+@ 148 pset 3 2 0 -3 49 0
+@ 148 pset 3 2 1 -3 49 0
+@ 148 pset 3 2 2 -3 49 0
+@ 148 pset 3 2 3 -3 49 0
+@ 149 move 0 -4.8 0.0 0.0 1
+@ 149 pset 1 -2 0 2 70 0
+@ 149 pset 1 -1 0 2 72 0
+@ 149 look 2 180.0 0.0 1
+@ 150 move 0 4.8 0.0 0.0 1
+@ 150 place 2 0 1 -4 3
+@ 150 pset 3 0 0 -3 51 0
+@ 151 move 0 -4.8 0.0 0.0 1
+@ 151 move 1 -2.0 0.0 2.0 1
+@ 152 move 0 4.8 0.0 0.0 1
+@ 152 look 2 90.0 0.0 1
+@ 152 move 3 0.0 0.0 -3.0 1
+@ 153 move 0 -4.8 0.0 0.0 1
+@ 153 move 1 1.0 0.0 0.0 1
+@ 153 place 2 -4 1 0 5
+@ 154 move 0 4.8 0.0 0.0 1
+@ 155 move 0 -4.8 0.0 0.0 1
+@ 155 move 1 1.0 0.0 -2.0 1
+@ 156 move 0 4.8 0.0 0.0 1
+@ 157 move 0 -4.8 0.0 0.0 1
+@ 157 pset 1 -3 1 4 33 0
+@ 157 pset 1 -3 2 5 1 0
+@ 157 pset 1 -1 1 4 29 1
+@ 157 pset 1 -1 2 5 1 0
+@ 157 pset 1 1 1 4 33 2
+@ 157 pset 1 1 2 5 1 0
+@ 157 pset 1 3 1 4 33 3
+@ 157 pset 1 3 2 3 1 0
+@ 157 pset 1 5 1 4 33 4
+@ 157 pset 1 5 2 5 1 0
+@ 157 pset 1 7 1 4 33 5
+@ 157 pset 1 7 2 5 1 0
+@ 158 move 0 4.8 0.0 0.0 1
+@ 158 slot 1 1
+@ 159 move 0 -4.8 0.0 0.0 1
+@ 159 pset 1 -3 1 5 76 5
+@ 159 pset 1 -1 1 5 76 5
+@ 159 pset 1 1 1 5 76 5
+@ 159 pset 1 3 1 3 76 5
+@ 159 pset 1 5 1 5 76 5
+@ 159 pset 1 7 1 5 76 5
+@ 160 move 0 4.8 0.0 0.0 1
+@ 160 look 1 37.0 2.0 1
+@ 160 use-air 1
+@ 160 pset 2 0 1 4 0 0
+@ 161 move 0 -4.8 0.0 0.0 1
+@ 161 look 1 14.0 2.0 1
+@ 161 use-air 1
+@ 162 move 0 4.8 0.0 0.0 1
+@ 162 look 1 -14.0 2.0 1
+@ 162 use-air 1
+@ 162 slot 2 2
+@ 163 move 0 -4.8 0.0 0.0 1
+@ 163 look 1 -37.0 2.0 1
+@ 163 use-air 1
+@ 163 pspawn 2 1 0 1 Cow 0
+@ 163 pspawn 2 1 0 1 Pig 0
+@ 163 pspawn 2 1 0 1 Sheep 0
+@ 164 move 0 4.8 0.0 0.0 1
+@ 164 look 1 -51.0 2.0 1
+@ 164 use-air 1
+@ 165 move 0 -4.8 0.0 0.0 1
+@ 165 look 1 -60.0 2.0 1
+@ 165 use-air 1
+@ 165 attack 2 Cow
+@ 165 attack 2 Pig
+@ 165 attack 2 Sheep
+@ 166 move 0 4.8 0.0 0.0 1
+@ 167 move 0 -4.8 0.0 0.0 1
+@ 168 move 0 4.8 0.0 0.0 1
+@ 168 slot 1 2
+@ 168 look 1 14.0 2.0 1
+@ 169 move 0 -4.8 0.0 0.0 1
+@ 169 use-air 1
+@ 170 move 0 4.8 0.0 0.0 1
+@ 171 move 0 -4.8 0.0 0.0 1
+@ 172 move 0 4.8 0.0 0.0 1
+@ 173 move 0 -4.8 0.0 0.0 1
+@ 174 move 0 4.8 0.0 0.0 1
+@ 175 move 0 -4.8 0.0 0.0 1
+@ 176 move 0 4.8 0.0 0.0 1
+@ 177 move 0 -4.8 0.0 0.0 1
+@ 177 stop-use 1
+@ 178 move 0 4.8 0.0 0.0 1
+@ 179 move 0 -4.8 0.0 0.0 1
+@ 180 move 0 4.8 0.0 0.0 1
+@ 181 move 0 -4.8 0.0 0.0 1
+@ 182 move 0 4.8 0.0 0.0 1
+@ 182 slot 1 4
+@ 183 move 0 -4.8 0.0 0.0 1
+@ 184 move 0 4.8 0.0 0.0 1
+@ 184 pspawn 1 1 0 1 Ozelot 0
+@ 184 pspawn 1 -1 0 1 Ozelot 0
+@ 185 move 0 -4.8 0.0 0.0 1
+@ 186 move 0 4.8 0.0 0.0 1
+@ 186 interact 1 Ozelot
+@ 187 move 0 -4.8 0.0 0.0 1
+@ 188 move 0 4.8 0.0 0.0 1
+@ 188 interact 1 Ozelot
+@ 189 move 0 -4.8 0.0 0.0 1
+@ 190 move 0 4.8 0.0 0.0 1
+@ 190 interact 1 Ozelot
+@ 191 move 0 -4.8 0.0 0.0 1
+@ 192 move 0 4.8 0.0 0.0 1
+@ 192 interact 1 Ozelot
+@ 193 move 0 -4.8 0.0 0.0 1
+@ 194 move 0 4.8 0.0 0.0 1
+@ 194 interact 1 Ozelot
+@ 195 move 0 -4.8 0.0 0.0 1
+@ 196 move 0 4.8 0.0 0.0 1
+@ 196 interact 1 Ozelot
+@ 197 move 0 -4.8 0.0 0.0 1
+@ 198 move 0 4.8 0.0 0.0 1
+@ 198 interact 1 Ozelot
+@ 199 sprint 0 0
+@ 199 pset 0 1 0 0 92 0
+@ 199 pset 0 2 0 1 1 0
+@ 200 pset 0 2 1 1 92 0
+@ 200 interact 1 Ozelot
+@ 201 dig-start 0 1 0 0 1
+@ 202 dig-finish 0 1 0 0 1
+@ 202 interact 1 Ozelot
+@ 203 place 0 1 0 0 1
+@ 204 place 0 1 0 0 1
+@ 204 interact 1 Ozelot
+@ 205 place 0 1 0 0 1
+@ 206 place 0 1 0 0 1
+@ 207 place 0 1 0 0 1
+@ 208 place 0 1 0 0 1
+@ 208 pset 0 -3 0 2 26 0
+@ 208 pset 0 -3 0 3 26 8
+@ 208 pset 0 -2 0 2 26 0
+@ 208 pset 0 -2 0 3 26 8
+@ 209 pset 0 -3 0 2 0 0
+@ 209 place 0 -2 0 3 1
+@ 210 pset 0 2 0 1 0 0
+@ 210 pset 0 -2 0 3 0 0
+@ 211 abilities 1 1 0 0 0
+@ 212 chat 0 /xp alice 5000
+@ 212 slot 1 5
+@ 213 pset 0 0 0 3 116 0
+@ 213 pset 0 -2 0 5 47 0
+@ 213 pset 0 -1 0 5 47 0
+@ 213 pset 0 0 0 5 47 0
+@ 213 pset 0 1 0 5 47 0
+@ 213 pset 0 2 0 5 47 0
+@ 214 pspawn 1 0 0 2 VillagerGolem 0
+@ 214 pspawn 1 0 0 2 Zombie 0
+@ 214 pspawn 1 0 0 2 PigZombie 0
+@ 214 pspawn 1 0 0 2 Ghast 0
+@ 214 pset 1 2 0 2 51 0
+@ 215 place 0 0 0 3 1
+@ 215 pspawn 1 2 0 2 Chicken 0
+@ 216 click 0 34 0 0
+@ 217 click 0 0 0 0
+@ 217 attack 1 VillagerGolem
+@ 217 attack 1 Zombie
+@ 218 enchant 0 2
+@ 218 attack 1 PigZombie
+@ 218 attack 1 Ghast
+@ 218 attack 1 VillagerGolem
+@ 218 attack 1 Zombie
+@ 219 attack 1 Chicken
+@ 219 attack 1 PigZombie
+@ 219 attack 1 Ghast
+@ 219 attack 1 VillagerGolem
+@ 219 attack 1 Zombie
+@ 220 click 0 0 0 0
+@ 220 attack 1 Chicken
+@ 220 attack 1 PigZombie
+@ 220 attack 1 Ghast
+@ 220 attack 1 VillagerGolem
+@ 220 attack 1 Zombie
+@ 221 click 0 34 0 0
+@ 221 attack 1 Chicken
+@ 221 attack 1 PigZombie
+@ 221 attack 1 Ghast
+@ 221 attack 1 VillagerGolem
+@ 221 attack 1 Zombie
+@ 222 close 0
+@ 222 attack 1 Chicken
+@ 222 attack 1 PigZombie
+@ 222 attack 1 Ghast
+@ 222 attack 1 VillagerGolem
+@ 222 attack 1 Zombie
+@ 223 attack 1 Chicken
+@ 223 attack 1 PigZombie
+@ 223 attack 1 Ghast
+@ 223 attack 1 VillagerGolem
+@ 223 attack 1 Zombie
+@ 224 pset 0 -1 -1 1 0 0
+@ 224 pset 0 0 -1 1 1 0
+@ 224 attack 1 Chicken
+@ 224 attack 1 PigZombie
+@ 224 attack 1 Ghast
+@ 224 attack 1 VillagerGolem
+@ 224 attack 1 Zombie
+@ 225 attack 1 Chicken
+@ 225 attack 1 PigZombie
+@ 225 attack 1 Ghast
+@ 225 attack 1 VillagerGolem
+@ 225 attack 1 Zombie
+@ 226 slot 0 0
+@ 226 pset 0 0 0 1 16 0
+@ 226 attack 1 Chicken
+@ 226 attack 1 PigZombie
+@ 226 attack 1 Ghast
+@ 226 attack 1 VillagerGolem
+@ 226 attack 1 Zombie
+@ 227 dig-start 0 0 0 1 1
+@ 227 attack 1 Chicken
+@ 227 attack 1 PigZombie
+@ 227 attack 1 Ghast
+@ 227 attack 1 VillagerGolem
+@ 227 attack 1 Zombie
+@ 228 attack 1 Chicken
+@ 228 attack 1 PigZombie
+@ 228 attack 1 Ghast
+@ 228 attack 1 VillagerGolem
+@ 228 attack 1 Zombie
+@ 229 attack 1 Chicken
+@ 229 attack 1 PigZombie
+@ 229 attack 1 Ghast
+@ 229 attack 1 VillagerGolem
+@ 229 attack 1 Zombie
+@ 230 attack 1 Chicken
+@ 230 attack 1 PigZombie
+@ 230 attack 1 Ghast
+@ 230 attack 1 VillagerGolem
+@ 230 attack 1 Zombie
+@ 231 attack 1 Chicken
+@ 231 attack 1 PigZombie
+@ 231 attack 1 Ghast
+@ 231 attack 1 VillagerGolem
+@ 231 attack 1 Zombie
+@ 232 attack 1 Chicken
+@ 232 attack 1 PigZombie
+@ 232 attack 1 Ghast
+@ 232 attack 1 VillagerGolem
+@ 232 attack 1 Zombie
+@ 233 attack 1 Chicken
+@ 233 attack 1 PigZombie
+@ 233 attack 1 Ghast
+@ 233 attack 1 VillagerGolem
+@ 233 attack 1 Zombie
+@ 234 attack 1 Chicken
+@ 234 attack 1 PigZombie
+@ 234 attack 1 Ghast
+@ 234 attack 1 VillagerGolem
+@ 234 attack 1 Zombie
+@ 235 attack 1 Chicken
+@ 235 attack 1 PigZombie
+@ 235 attack 1 Ghast
+@ 235 attack 1 VillagerGolem
+@ 235 attack 1 Zombie
+@ 236 attack 1 Chicken
+@ 236 attack 1 PigZombie
+@ 236 attack 1 Ghast
+@ 236 attack 1 VillagerGolem
+@ 236 attack 1 Zombie
+@ 237 attack 1 Chicken
+@ 237 attack 1 PigZombie
+@ 237 attack 1 Ghast
+@ 237 attack 1 VillagerGolem
+@ 237 attack 1 Zombie
+@ 238 attack 1 Chicken
+@ 238 attack 1 PigZombie
+@ 238 attack 1 Ghast
+@ 238 attack 1 VillagerGolem
+@ 238 attack 1 Zombie
+@ 239 attack 1 Chicken
+@ 239 attack 1 PigZombie
+@ 239 attack 1 Ghast
+@ 239 attack 1 VillagerGolem
+@ 239 attack 1 Zombie
+@ 240 attack 1 Chicken
+@ 240 attack 1 PigZombie
+@ 240 attack 1 Ghast
+@ 240 attack 1 VillagerGolem
+@ 240 attack 1 Zombie
+@ 241 dig-finish 0 0 0 1 1
+@ 241 attack 1 Chicken
+@ 241 attack 1 PigZombie
+@ 241 attack 1 Ghast
+@ 241 attack 1 VillagerGolem
+@ 241 attack 1 Zombie
+@ 242 slot 0 6
+@ 242 pset 0 0 0 1 21 0
+@ 242 attack 1 Chicken
+@ 242 attack 1 PigZombie
+@ 242 attack 1 Ghast
+@ 242 attack 1 VillagerGolem
+@ 242 attack 1 Zombie
+@ 243 dig-start 0 0 0 1 1
+@ 243 attack 1 Chicken
+@ 243 attack 1 PigZombie
+@ 243 attack 1 Ghast
+@ 243 attack 1 VillagerGolem
+@ 243 attack 1 Zombie
+@ 244 attack 1 Chicken
+@ 244 attack 1 PigZombie
+@ 244 attack 1 Ghast
+@ 244 attack 1 VillagerGolem
+@ 244 attack 1 Zombie
+@ 245 attack 1 Chicken
+@ 245 attack 1 PigZombie
+@ 245 attack 1 Ghast
+@ 245 attack 1 VillagerGolem
+@ 245 attack 1 Zombie
+@ 246 attack 1 Chicken
+@ 246 attack 1 PigZombie
+@ 246 attack 1 Ghast
+@ 246 attack 1 VillagerGolem
+@ 246 attack 1 Zombie
+@ 246 slot 3 0
+@ 247 attack 1 Chicken
+@ 247 attack 1 PigZombie
+@ 247 attack 1 Ghast
+@ 248 attack 1 Chicken
+@ 251 place 3 1 -1 0 1
+@ 254 place 3 1 0 0 1
+@ 257 dig-finish 0 0 0 1 1
+@ 258 slot 0 0
+@ 258 pset 0 0 0 1 56 0
+@ 259 dig-start 0 0 0 1 1
+@ 273 dig-finish 0 0 0 1 1
+@ 274 slot 0 6
+@ 274 pset 0 0 0 1 73 0
+@ 275 dig-start 0 0 0 1 1
+@ 289 dig-finish 0 0 0 1 1
+@ 290 slot 0 0
+@ 290 pset 0 0 0 1 15 0
+@ 291 dig-start 0 0 0 1 1
+@ 305 dig-finish 0 0 0 1 1
+@ 306 slot 0 6
+@ 306 pset 0 0 0 1 14 0
+@ 307 dig-start 0 0 0 1 1
+@ 321 dig-finish 0 0 0 1 1
+@ 322 slot 0 0
+@ 322 pset 0 0 0 1 97 0
+@ 323 dig-start 0 0 0 1 1
+@ 337 dig-finish 0 0 0 1 1
+@ 338 slot 0 6
+@ 338 pset 0 0 0 1 97 1
+@ 339 dig-start 0 0 0 1 1
+@ 353 dig-finish 0 0 0 1 1
+@ 354 slot 0 0
+@ 354 pset 0 0 0 1 97 2
+@ 355 dig-start 0 0 0 1 1
+@ 369 dig-finish 0 0 0 1 1
+@ 370 slot 0 6
+@ 370 pset 0 0 0 1 79 0
+@ 371 dig-start 0 0 0 1 1
+@ 385 dig-finish 0 0 0 1 1
+@ 386 slot 0 0
+@ 386 pset 0 -1 0 1 79 0
+@ 387 dig-start 0 -1 0 1 1
+@ 401 dig-finish 0 -1 0 1 1
+@ 402 slot 0 6
+@ 402 pset 0 0 0 1 99 10
+@ 403 dig-start 0 0 0 1 1
+@ 417 dig-finish 0 0 0 1 1
+@ 418 slot 0 0
+@ 418 pset 0 0 0 1 100 14
+@ 419 dig-start 0 0 0 1 1
+@ 433 dig-finish 0 0 0 1 1
+@ 434 slot 0 6
+@ 434 pset 0 0 0 1 43 0
+@ 435 dig-start 0 0 0 1 1
+@ 449 dig-finish 0 0 0 1 1
+@ 450 slot 0 0
+@ 450 pset 0 0 0 1 43 1
+@ 451 dig-start 0 0 0 1 1
+@ 465 dig-finish 0 0 0 1 1
+@ 466 slot 0 6
+@ 466 pset 0 0 0 1 43 3
+@ 467 dig-start 0 0 0 1 1
+@ 481 dig-finish 0 0 0 1 1
+@ 482 slot 0 0
+@ 482 pset 0 0 0 1 43 5
+@ 483 dig-start 0 0 0 1 1
+@ 497 dig-finish 0 0 0 1 1
+@ 498 pset 0 2 -1 1 12 0
+@ 499 pset 0 2 0 1 32 0
+@ 499 pset 0 2 1 2 1 0
+@ 500 pset 0 2 0 2 106 15
+@ 501 slot 0 1
+@ 502 dig-start 0 2 0 1 1
+@ 504 dig-finish 0 2 0 1 1
+@ 505 dig-start 0 2 0 2 1
+@ 507 dig-finish 0 2 0 2 1
+@ 508 slot 0 0
+@ 509 pset 0 2 0 1 32 0
+@ 509 pset 0 2 0 2 106 15
+@ 510 dig-start 0 2 0 1 1
+@ 512 dig-finish 0 2 0 1 1
+@ 513 dig-start 0 2 0 2 1
+@ 515 dig-finish 0 2 0 2 1
+@ 516 pset 0 -2 2 -1 1 0
+@ 517 slot 0 3
+@ 518 place 0 -2 -1 -1 1
+@ 519 place 0 -2 0 -1 1
+@ 520 slot 0 4
+@ 521 place 0 -1 -1 -1 1
+@ 522 place 0 -1 0 -1 1
+@ 524 slot 0 3
+@ 525 place 0 -2 2 -1 0
+@ 526 pset 0 -2 -1 2 60 7
+@ 526 pset 0 -1 -1 2 60 7
+@ 527 pset 0 -2 0 2 104 2
+@ 527 pset 0 -1 0 2 105 5
+@ 528 slot 0 5
+@ 529 place 0 -2 0 2 1
+@ 530 place 0 -1 0 2 1
+@ 532 dig-start 0 -2 0 2 1
+@ 532 pset 0 1 3 -5 1 0
+@ 532 pset 0 1 3 -4 1 0
+@ 532 pset 0 1 3 -3 1 0
+@ 532 pset 0 1 3 -2 1 0
+@ 532 pset 0 1 3 -1 1 0
+@ 532 pset 0 2 3 -5 1 0
+@ 532 pset 0 2 3 -4 1 0
+@ 532 pset 0 2 3 -3 1 0
+@ 532 pset 0 2 3 -2 1 0
+@ 532 pset 0 2 3 -1 1 0
+@ 532 pset 0 3 3 -5 1 0
+@ 532 pset 0 3 3 -4 1 0
+@ 532 pset 0 3 3 -3 1 0
+@ 532 pset 0 3 3 -2 1 0
+@ 532 pset 0 3 3 -1 1 0
+@ 532 pset 0 4 3 -5 1 0
+@ 532 pset 0 4 3 -4 1 0
+@ 532 pset 0 4 3 -3 1 0
+@ 532 pset 0 4 3 -2 1 0
+@ 532 pset 0 4 3 -1 1 0
+@ 532 pset 0 5 3 -5 1 0
+@ 532 pset 0 5 3 -4 1 0
+@ 532 pset 0 5 3 -3 1 0
+@ 532 pset 0 5 3 -2 1 0
+@ 532 pset 0 5 3 -1 1 0
+@ 533 pset 0 3 -1 -3 3 0
+@ 533 pset 0 2 -1 -3 3 0
+@ 534 dig-finish 0 -2 0 2 1
+@ 534 pset 0 3 0 -3 39 0
+@ 534 pset 0 2 0 -3 40 0
+@ 535 dig-start 0 -1 0 2 1
+@ 536 place 0 3 0 -3 1
+@ 537 dig-finish 0 -1 0 2 1
+@ 537 place 0 2 0 -3 1

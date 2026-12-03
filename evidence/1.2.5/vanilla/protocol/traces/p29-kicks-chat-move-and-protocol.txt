@@ -1,0 +1,5 @@
+scenario=p29-kicks-chat-move-and-protocol
+chat_kicks=long:"Chat message too long" char:"Illegal characters in chat" spam:"disconnect.spam"
+move_kicks=stance:"Illegal stance" pos:"Illegal position" fast:"You moved too quickly :( (Hacking?)" fly:"Flying is not enabled on this server"
+postlogin_unexpected="Protocol error, unexpected packet"
+edges=slash_me+tell+height256+badHotbar

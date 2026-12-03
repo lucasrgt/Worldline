@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 final class ClientstepWorkspace {
   static final String HOME = "tools/harness/clientstep";
   static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
-  /** The b1.7.3 evidence directory, which window and connect modes (b1.7.3 only) read. */
+  /** The b1.7.3 evidence directory, which window mode (b1.7.3 only) reads. */
   static final String EVIDENCE = "tools/harness/clientstep/evidence";
   final ClientstepGame game;
   final Path root = Paths.get("").toAbsolutePath().normalize();
@@ -69,10 +69,12 @@ final class ClientstepWorkspace {
     SafeTreeDelete.delete(target);
   }
 
-  /** The official server JAR of artifacts/minecraft-b1.7.3-server.properties, its SHA-256 checked. */
+  /** The official server JAR of the game's server descriptor, its SHA-256 checked. */
   Path serverJar() throws Exception {
     java.util.Properties artifact = new java.util.Properties();
-    Path properties = root.resolve("artifacts/minecraft-b1.7.3-server.properties");
+    String descriptor = game.is125() ? "artifacts/minecraft-1.2.5-server.properties"
+        : "artifacts/minecraft-b1.7.3-server.properties";
+    Path properties = root.resolve(descriptor);
     try (java.io.InputStream in = Files.newInputStream(properties)) {
       artifact.load(in);
     }

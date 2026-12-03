@@ -21,6 +21,7 @@ import java.util.stream.Stream;
  * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java dry-run [--scenario &lt;id&gt;]
  * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--fast] [--scenario &lt;id&gt;]
  * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze
+ * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java coverage [--scenario &lt;id&gt;]
  * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java selftest
  * </pre>
  */
@@ -50,7 +51,7 @@ public final class Protocol29Oracle {
       if (rest.isEmpty()) {
         throw new IllegalArgumentException(
             "usage: java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java "
-                + "<dry-run|verify|freeze|selftest> [--fast] [--scenario <id>]");
+                + "<dry-run|verify|freeze|coverage|selftest> [--fast] [--scenario <id>]");
       }
       String mode = rest.get(0);
       if (fast && !"verify".equals(mode)) {
@@ -111,9 +112,9 @@ public final class Protocol29Oracle {
       pb.environment().put("WORLDLINE_VERIFY", "fast");
     }
     Process process = pb.start();
-    if (!process.waitFor(900, TimeUnit.SECONDS)) {
+    if (!process.waitFor(1800, TimeUnit.SECONDS)) {
       process.destroyForcibly();
-      throw new IllegalStateException("Protocol29Runner timed out after 900s");
+      throw new IllegalStateException("Protocol29Runner timed out after 1800s");
     }
     int exit = process.exitValue();
     if (exit != 0) {

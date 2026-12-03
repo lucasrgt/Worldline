@@ -52,6 +52,22 @@ final class Protocol29Server implements AutoCloseable {
     this.port = port;
   }
 
+  static final class Config {
+    String levelType = "FLAT";
+    int gameMode = 0;
+    boolean spawnAnimals = false;
+    boolean spawnMonsters = false;
+    boolean spawnNpcs = false;
+    boolean generateStructures = false;
+    boolean allowNether = false;
+    boolean allowFlight = true;
+    int maxPlayers = MAX_PLAYERS;
+    int difficulty = 1;
+    boolean whiteList = false;
+    boolean preSeedThunderFlat = false;
+    String[] ops = new String[0];
+  }
+
   static Protocol29Server start(Path baseWorkDir, String tag, Path serverJar, String levelType,
       int gameMode, String[] ops) throws Exception {
     return start(baseWorkDir, tag, serverJar, levelType, gameMode, false, ops);
@@ -59,10 +75,23 @@ final class Protocol29Server implements AutoCloseable {
 
   static Protocol29Server start(Path baseWorkDir, String tag, Path serverJar, String levelType,
       int gameMode, boolean spawnAnimals, String[] ops) throws Exception {
+    Config cfg = new Config();
+    cfg.levelType = levelType;
+    cfg.gameMode = gameMode;
+    cfg.spawnAnimals = spawnAnimals;
+    cfg.ops = ops;
+    return start(baseWorkDir, tag, serverJar, cfg);
+  }
+
+  static Protocol29Server start(Path baseWorkDir, String tag, Path serverJar, Config cfg)
+      throws Exception {
     int port = findFreePort();
     Path runDir = Files.createTempDirectory(baseWorkDir, "srv-" + tag + "-");
     Protocol29Server srv = new Protocol29Server(runDir, port);
-    srv.writeConfig(levelType, gameMode, spawnAnimals, ops);
+    srv.writeConfig(cfg);
+    if (cfg.preSeedThunderFlat) {
+      Protocol29WireExtra.writeThunderFlatLevelDat(runDir);
+    }
     srv.launch(serverJar, tag);
     return srv;
   }
@@ -117,32 +146,31 @@ final class Protocol29Server implements AutoCloseable {
     }
   }
 
-  private void writeConfig(String levelType, int gameMode, boolean spawnAnimals, String[] ops)
-      throws IOException {
+  private void writeConfig(Config cfg) throws IOException {
     StringBuilder props = new StringBuilder();
     props.append("level-name=world\n")
         .append("level-seed=").append(SEED).append('\n')
-        .append("level-type=").append(levelType).append('\n')
+        .append("level-type=").append(cfg.levelType).append('\n')
         .append("server-ip=127.0.0.1\n")
         .append("server-port=").append(port).append('\n')
         .append("online-mode=false\n")
         .append("view-distance=3\n")
-        .append("allow-nether=false\n")
-        .append("spawn-monsters=false\n")
-        .append("spawn-animals=").append(spawnAnimals).append('\n')
-        .append("spawn-npcs=false\n")
-        .append("generate-structures=false\n")
+        .append("allow-nether=").append(cfg.allowNether).append('\n')
+        .append("spawn-monsters=").append(cfg.spawnMonsters).append('\n')
+        .append("spawn-animals=").append(cfg.spawnAnimals).append('\n')
+        .append("spawn-npcs=").append(cfg.spawnNpcs).append('\n')
+        .append("generate-structures=").append(cfg.generateStructures).append('\n')
         .append("pvp=true\n")
-        .append("allow-flight=true\n")
-        .append("gamemode=").append(gameMode).append('\n')
-        .append("difficulty=1\n")
-        .append("max-players=").append(MAX_PLAYERS).append('\n')
-        .append("white-list=false\n")
+        .append("allow-flight=").append(cfg.allowFlight).append('\n')
+        .append("gamemode=").append(cfg.gameMode).append('\n')
+        .append("difficulty=").append(cfg.difficulty).append('\n')
+        .append("max-players=").append(cfg.maxPlayers).append('\n')
+        .append("white-list=").append(cfg.whiteList).append('\n')
         .append("motd=").append(MOTD).append('\n');
     Files.write(runDir.resolve("server.properties"),
         props.toString().getBytes(StandardCharsets.UTF_8));
     StringBuilder opBuf = new StringBuilder();
-    for (String op : ops) {
+    for (String op : cfg.ops) {
       opBuf.append(op).append('\n');
     }
     Files.write(runDir.resolve("ops.txt"), opBuf.toString().getBytes(StandardCharsets.UTF_8));
@@ -166,6 +194,10 @@ final class Protocol29Server implements AutoCloseable {
       cmd.add(mappedArm.classpath);
       cmd.add("net.minecraft.server.MinecraftServer");
     } else {
+      String jacoco = Protocol29Coverage.agentArg();
+      if (jacoco != null) {
+        cmd.add(jacoco);
+      }
       cmd.add("-jar");
       cmd.add(serverJar.toString());
     }

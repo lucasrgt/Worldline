@@ -1,0 +1,28 @@
+render-scene 1
+name feature-vignette-fast
+world flat
+seed 17320110707
+preload 3
+camera 0.0 30.0 0.0 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+
+fill -32 14 -2 32 46 17 0 0
+fill -32 14 18 32 46 18 89 0
+
+roi centre 300 160 96 96 1 1
+roi top-left 0 0 96 96 1 1
+roi mid-left 0 192 96 96 1 1
+roi bottom-left 0 384 96 96 1 1
+
+# Visual criterion: no vignette with fast graphics. The feature-vignette-cave hall and camera;
+# GuiIngame draws the vignette only under fancy graphics.

@@ -1,0 +1,506 @@
+client-script 1
+# Targeted 1.2.5 brewing matrix (PotionHelper all base/extended/tier-II/fermented/splash formulas),
+# container shift-clicks (BrewingStand/Furnace/Workbench/Dispenser/Player), GuiContainerCreative
+# scrollbar + text search + drop, creative survival pick-block, and rejoin NBT roundtrip.
+seed 4913
+world flat
+render frames
+rand-seed 1331
+dist-seed 1332
+math-seed 1333
+entity-seed 1334
+container-seed 1335
+display-seed 1336
+difficulty 2
+ticks 1180
+digest-every 236
+entity-radius 16
+trace 2
+
+# Set up 10 parallel Brewing Stands at z=2, x=-8..+10 (even x) + Furnace/Dispenser/Workbench at z=-4
+@ 1 fill -10 -1 -6 12 -1 4 1 0
+@ 1 set -8 0 2 117 0 # Stand 0: Nether Wart -> Awkward (later + Ghast Tear -> Regen)
+@ 1 set -6 0 2 117 0 # Stand 1: Nether Wart -> Awkward (later + Sugar -> Swiftness)
+@ 1 set -4 0 2 117 0 # Stand 2: Nether Wart -> Awkward (later + Blaze Powder -> Strength)
+@ 1 set -2 0 2 117 0 # Stand 3: Nether Wart -> Awkward (later + Magma Cream -> Fire Res)
+@ 1 set 0 0 2 117 0  # Stand 4: Nether Wart -> Awkward (later + Glistering Melon -> Healing)
+@ 1 set 2 0 2 117 0  # Stand 5: Nether Wart -> Awkward (later + Spider Eye -> Poison)
+@ 1 set 4 0 2 117 0  # Stand 6: Fermented Eye on Water -> Weakness (later + Redstone -> Weakness Ext)
+@ 1 set 6 0 2 117 0  # Stand 7: Healing (8197) + Fermented Eye -> Harming (later + Glowstone -> Harming II)
+@ 1 set 8 0 2 117 0  # Stand 8: Swiftness (8194) + Fermented Eye -> Slowness (later + Redstone -> Slowness Ext)
+@ 1 set 10 0 2 117 0 # Stand 9: Regeneration (8193) + Glowstone -> Regen II (later + Gunpowder -> Splash Regen II)
+
+# Pass 1 load Stands 0..9 with DIRECT slot clicks (31->0, 32->1, 33->2, 34->3)!
+@ 2 give 0 373 1 0
+@ 2 give 1 373 1 0
+@ 2 give 2 373 1 0
+@ 2 give 3 372 1 0
+@ 2 give 4 376 1 0
+@ 2 give 5 348 1 0
+@ 3 tp -7.5 0 0.5
+@ 4 look 0 38
+@ 5 mouse 1 down
+@ 6 mouse 1 up
+@ 8 slot 31 0
+@ 9 slot 0 0
+@ 10 slot 32 0
+@ 11 slot 1 0
+@ 12 slot 33 0
+@ 13 slot 2 0
+@ 14 slot 34 0
+@ 15 slot 3 0
+@ 16 key escape down
+@ 17 key escape up
+
+@ 18 give 0 373 1 0
+@ 18 give 1 373 1 0
+@ 18 give 2 373 1 0
+@ 18 give 3 372 1 0
+@ 19 tp -5.5 0 0.5
+@ 20 mouse 1 down
+@ 21 mouse 1 up
+@ 23 slot 31 0
+@ 24 slot 0 0
+@ 25 slot 32 0
+@ 26 slot 1 0
+@ 27 slot 33 0
+@ 28 slot 2 0
+@ 29 slot 34 0
+@ 30 slot 3 0
+@ 31 key escape down
+@ 32 key escape up
+
+@ 33 give 0 373 1 0
+@ 33 give 1 373 1 0
+@ 33 give 2 373 1 0
+@ 33 give 3 372 1 0
+@ 34 tp -3.5 0 0.5
+@ 35 mouse 1 down
+@ 36 mouse 1 up
+@ 38 slot 31 0
+@ 39 slot 0 0
+@ 40 slot 32 0
+@ 41 slot 1 0
+@ 42 slot 33 0
+@ 43 slot 2 0
+@ 44 slot 34 0
+@ 45 slot 3 0
+@ 46 key escape down
+@ 47 key escape up
+
+@ 48 give 0 373 1 0
+@ 48 give 1 373 1 0
+@ 48 give 2 373 1 0
+@ 48 give 3 372 1 0
+@ 49 tp -1.5 0 0.5
+@ 50 mouse 1 down
+@ 51 mouse 1 up
+@ 53 slot 31 0
+@ 54 slot 0 0
+@ 55 slot 32 0
+@ 56 slot 1 0
+@ 57 slot 33 0
+@ 58 slot 2 0
+@ 59 slot 34 0
+@ 60 slot 3 0
+@ 61 key escape down
+@ 62 key escape up
+
+@ 63 give 0 373 1 0
+@ 63 give 1 373 1 0
+@ 63 give 2 373 1 0
+@ 63 give 3 372 1 0
+@ 64 tp 0.5 0 0.5
+@ 65 mouse 1 down
+@ 66 mouse 1 up
+@ 68 slot 31 0
+@ 69 slot 0 0
+@ 70 slot 32 0
+@ 71 slot 1 0
+@ 72 slot 33 0
+@ 73 slot 2 0
+@ 74 slot 34 0
+@ 75 slot 3 0
+@ 76 key escape down
+@ 77 key escape up
+
+@ 78 give 0 373 1 0
+@ 78 give 1 373 1 0
+@ 78 give 2 373 1 0
+@ 78 give 3 372 1 0
+@ 79 tp 2.5 0 0.5
+@ 80 mouse 1 down
+@ 81 mouse 1 up
+@ 83 slot 31 0
+@ 84 slot 0 0
+@ 85 slot 32 0
+@ 86 slot 1 0
+@ 87 slot 33 0
+@ 88 slot 2 0
+@ 89 slot 34 0
+@ 90 slot 3 0
+@ 91 key escape down
+@ 92 key escape up
+
+# Stand 6: Water + Fermented Spider Eye (slot 35) -> Weakness
+@ 93 give 0 373 1 0
+@ 93 give 1 373 1 0
+@ 93 give 2 373 1 0
+@ 94 tp 4.5 0 0.5
+@ 95 mouse 1 down
+@ 96 mouse 1 up
+@ 98 slot 31 0
+@ 99 slot 0 0
+@ 100 slot 32 0
+@ 101 slot 1 0
+@ 102 slot 33 0
+@ 103 slot 2 0
+@ 104 slot 35 0
+@ 105 slot 3 0
+@ 106 key escape down
+@ 107 key escape up
+
+# Stand 7: Healing (8197) + Fermented Eye -> Harming
+@ 108 clear
+@ 109 give 0 373 1 8197
+@ 109 give 1 373 1 8197
+@ 109 give 2 373 1 8197
+@ 109 give 3 376 1 0
+@ 110 tp 6.5 0 0.5
+@ 111 mouse 1 down
+@ 112 mouse 1 up
+@ 114 slot 31 0
+@ 115 slot 0 0
+@ 116 slot 32 0
+@ 117 slot 1 0
+@ 118 slot 33 0
+@ 119 slot 2 0
+@ 120 slot 34 0
+@ 121 slot 3 0
+@ 122 key escape down
+@ 123 key escape up
+
+# Stand 8: Swiftness (8194) + Fermented Eye -> Slowness
+@ 124 clear
+@ 125 give 0 373 1 8194
+@ 125 give 1 373 1 8194
+@ 125 give 2 373 1 8194
+@ 125 give 3 376 1 0
+@ 126 tp 8.5 0 0.5
+@ 127 mouse 1 down
+@ 128 mouse 1 up
+@ 130 slot 31 0
+@ 131 slot 0 0
+@ 132 slot 32 0
+@ 133 slot 1 0
+@ 134 slot 33 0
+@ 135 slot 2 0
+@ 136 slot 34 0
+@ 137 slot 3 0
+@ 138 key escape down
+@ 139 key escape up
+
+# Stand 9: Regeneration (8193) + Glowstone -> Regen II
+@ 140 clear
+@ 141 give 0 373 1 8193
+@ 141 give 1 373 1 8193
+@ 141 give 2 373 1 8193
+@ 141 give 3 348 1 0
+@ 142 tp 10.5 0 0.5
+@ 143 mouse 1 down
+@ 144 mouse 1 up
+@ 146 slot 31 0
+@ 147 slot 0 0
+@ 148 slot 32 0
+@ 149 slot 1 0
+@ 150 slot 33 0
+@ 151 slot 2 0
+@ 152 slot 34 0
+@ 153 slot 3 0
+@ 154 key escape down
+@ 155 key escape up
+
+# While Pass 1 brews (ticks 160..540), test Furnace/Dispenser/Workbench/Inventory shift-clicks & Creative GUI & PickBlock!
+@ 160 clear
+@ 162 set -2 0 -4 61 0 # Furnace
+@ 163 set 0 0 -4 23 0  # Dispenser
+@ 164 set 2 0 -4 58 0  # Workbench
+@ 165 set 4 0 -4 63 0  # Sign
+@ 166 give 0 15 8 0  # Iron Ore
+@ 167 give 1 263 4 0 # Coal
+@ 168 give 2 278 1 0
+@ 169 give 3 298 1 0
+@ 170 give 4 299 1 0
+@ 171 give 5 300 1 0
+@ 172 give 6 301 1 0
+@ 173 give 7 5 16 0
+@ 174 give 8 4 8 0
+
+@ 176 tp -1.5 0 -2.5
+@ 177 look 180 38
+@ 178 mouse 1 down
+@ 179 mouse 1 up
+@ 181 key 42 down
+@ 182 slot 30 0 # shift-click Iron ore -> Furnace slot 0
+@ 183 slot 31 0 # shift-click Coal -> Furnace slot 1
+@ 184 slot 32 0 # Pickaxe -> main
+@ 185 slot 0 0
+@ 186 slot 1 0
+@ 187 key 42 up
+@ 188 slot 30 0
+@ 189 slot 0 0
+@ 190 slot 31 0
+@ 191 slot 1 0
+@ 192 key escape down
+@ 193 key escape up
+
+@ 195 tp 0.5 0 -2.5
+@ 196 mouse 1 down
+@ 197 mouse 1 up
+@ 199 key 42 down
+@ 200 slot 44 0
+@ 201 slot 43 0
+@ 202 slot 0 0
+@ 203 key 42 up
+@ 204 key escape down
+@ 205 key escape up
+
+@ 207 tp 2.5 0 -2.5
+@ 208 mouse 1 down
+@ 209 mouse 1 up
+@ 211 slot 44 0
+@ 212 slot 1 1
+@ 213 slot 4 1
+@ 214 slot 44 0
+@ 215 key 42 down
+@ 216 slot 0 0
+@ 217 slot 37 0
+@ 218 key 42 up
+@ 219 key escape down
+@ 220 key escape up
+
+@ 222 key inventory down
+@ 223 key inventory up
+@ 225 key 42 down
+@ 226 slot 39 0
+@ 227 slot 40 0
+@ 228 slot 41 0
+@ 229 slot 42 0
+@ 230 slot 5 0
+@ 231 key 42 up
+@ 232 key escape down
+@ 233 key escape up
+
+@ 235 gamemode 1
+@ 237 key inventory down
+@ 238 key inventory up
+@ 240 gui click 200 70 0
+@ 241 gui down 292 60 0
+@ 242 gui move 292 140
+@ 243 gui up 292 140 0
+@ 244 wheel -120
+@ 245 wheel -120
+@ 246 slot 0 0
+@ 247 outside 0
+@ 248 slot 5 0
+@ 249 slot 38 0
+@ 250 key 42 down
+@ 251 slot 45 0
+@ 252 key 42 up
+@ 253 key escape down
+@ 254 key escape up
+@ 256 tp 4.5 0 -2.5
+@ 257 look 180 38
+@ 258 mouse 2 down
+@ 259 mouse 2 up
+@ 261 tp 2.5 0 -2.5
+@ 262 mouse 2 down
+@ 263 mouse 2 up
+@ 264 gamemode 0
+
+@ 410 tp -1.5 0 -2.5
+@ 411 look 180 38
+@ 412 mouse 1 down
+@ 413 mouse 1 up
+@ 415 key 42 down
+@ 416 slot 2 0 # shift-click smelted iron ingot out of Furnace!
+@ 417 key 42 up
+@ 418 key escape down
+@ 419 key escape up
+
+# Pass 2 Brewing at tick 560+ (all Pass 1 stands finished by tick 553!): DIRECT click slots 31..39 -> slot 3!
+@ 560 clear
+@ 561 give 0 370 1 0  # Stand 0: Ghast Tear -> Regen
+@ 562 give 1 353 1 0  # Stand 1: Sugar -> Swiftness
+@ 563 give 2 377 1 0  # Stand 2: Blaze Powder -> Strength
+@ 564 give 3 378 1 0  # Stand 3: Magma Cream -> Fire Res
+@ 565 give 4 382 1 0  # Stand 4: Glistering Melon -> Healing
+@ 566 give 5 375 1 0  # Stand 5: Spider Eye -> Poison
+@ 567 give 6 331 1 0  # Stand 6: Redstone -> Weakness Ext
+@ 568 give 7 348 1 0  # Stand 7: Glowstone -> Harming II
+@ 569 give 8 331 1 0  # Stand 8: Redstone -> Slowness Ext
+@ 570 give 9 289 1 0  # Stand 9: Gunpowder -> Splash Regen II
+
+@ 572 tp -7.5 0 0.5
+@ 573 look 0 38
+@ 574 mouse 1 down
+@ 575 mouse 1 up
+@ 577 slot 31 0
+@ 578 slot 3 0
+@ 579 key escape down
+@ 580 key escape up
+
+@ 581 tp -5.5 0 0.5
+@ 582 mouse 1 down
+@ 583 mouse 1 up
+@ 585 slot 32 0
+@ 586 slot 3 0
+@ 587 key escape down
+@ 588 key escape up
+
+@ 589 tp -3.5 0 0.5
+@ 590 mouse 1 down
+@ 591 mouse 1 up
+@ 593 slot 33 0
+@ 594 slot 3 0
+@ 595 key escape down
+@ 596 key escape up
+
+@ 597 tp -1.5 0 0.5
+@ 598 mouse 1 down
+@ 599 mouse 1 up
+@ 601 slot 34 0
+@ 602 slot 3 0
+@ 603 key escape down
+@ 604 key escape up
+
+@ 605 tp 0.5 0 0.5
+@ 606 mouse 1 down
+@ 607 mouse 1 up
+@ 609 slot 35 0
+@ 610 slot 3 0
+@ 611 key escape down
+@ 612 key escape up
+
+@ 613 tp 2.5 0 0.5
+@ 614 mouse 1 down
+@ 615 mouse 1 up
+@ 617 slot 36 0
+@ 618 slot 3 0
+@ 619 key escape down
+@ 620 key escape up
+
+@ 621 tp 4.5 0 0.5
+@ 622 mouse 1 down
+@ 623 mouse 1 up
+@ 625 slot 37 0
+@ 626 slot 3 0
+@ 627 key escape down
+@ 628 key escape up
+
+@ 629 tp 6.5 0 0.5
+@ 630 mouse 1 down
+@ 631 mouse 1 up
+@ 633 slot 38 0
+@ 634 slot 3 0
+@ 635 key escape down
+@ 636 key escape up
+
+@ 637 tp 8.5 0 0.5
+@ 638 mouse 1 down
+@ 639 mouse 1 up
+@ 641 slot 39 0
+@ 642 slot 3 0
+@ 643 key escape down
+@ 644 key escape up
+
+@ 645 tp 10.5 0 0.5
+@ 646 mouse 1 down
+@ 647 mouse 1 up
+@ 649 slot 13 0 # hotbar moved? Wait slot 9 of main inventory is slot 13!
+@ 650 slot 3 0
+@ 651 key escape down
+@ 652 key escape up
+
+# Mid-brew interrupt check on Stand 0 around tick 680? No, let all 10 finish by tick 1055, pull out & throw + drink!
+@ 1060 tp -7.5 0 0.5
+@ 1061 mouse 1 down
+@ 1062 mouse 1 up
+@ 1064 key 42 down
+@ 1065 slot 0 0 # shift-click brewed Regen out
+@ 1066 key 42 up
+@ 1067 key escape down
+@ 1068 key escape up
+
+@ 1070 tp 6.5 0 0.5
+@ 1071 mouse 1 down
+@ 1072 mouse 1 up
+@ 1074 key 42 down
+@ 1075 slot 0 0 # Harming II
+@ 1076 key 42 up
+@ 1077 key escape down
+@ 1078 key escape up
+
+@ 1080 tp 10.5 0 0.5
+@ 1081 mouse 1 down
+@ 1082 mouse 1 up
+@ 1084 key 42 down
+@ 1085 slot 0 0 # Splash Regen II
+@ 1086 key 42 up
+@ 1087 key escape down
+@ 1088 key escape up
+
+# Also set Gunpowder into Stand 6 while Weak Ext is inside -> Pass 3 partial brew + rejoin saves/loads all TileEntityBrewingStand NBT!
+@ 1090 clear
+@ 1091 give 0 289 1 0
+@ 1092 tp 4.5 0 0.5
+@ 1093 mouse 1 down
+@ 1094 mouse 1 up
+@ 1096 slot 31 0
+@ 1097 slot 3 0
+@ 1098 key escape down
+@ 1099 key escape up
+
+# Splash brewed/given Harming II (16428), Regen II (16417), Poison II (16420), Slowness Ext (16458), Weakness Ext (16456), Strength II (16425), Speed II (16418) + rejoin!
+@ 1102 clear
+@ 1103 give 0 373 1 16428
+@ 1104 give 1 373 1 16417
+@ 1105 give 2 373 1 16420
+@ 1106 give 3 373 1 16458
+@ 1107 give 4 373 1 16456
+@ 1108 give 5 373 1 16425
+@ 1109 give 6 373 1 16418
+@ 1110 spawn Zombie 4 0 5
+@ 1111 tp 4.5 0 1.5
+@ 1112 look 0 18
+@ 1113 key h1 down
+@ 1114 key h1 up
+@ 1115 mouse 1 down
+@ 1116 mouse 1 up
+@ 1117 key h2 down
+@ 1118 key h2 up
+@ 1119 mouse 1 down
+@ 1120 mouse 1 up
+@ 1121 key h3 down
+@ 1122 key h3 up
+@ 1123 mouse 1 down
+@ 1124 mouse 1 up
+@ 1125 key h4 down
+@ 1126 key h4 up
+@ 1127 mouse 1 down
+@ 1128 mouse 1 up
+@ 1129 key h5 down
+@ 1130 key h5 up
+@ 1131 mouse 1 down
+@ 1132 mouse 1 up
+@ 1133 key h6 down
+@ 1134 key h6 up
+@ 1135 mouse 1 down
+@ 1136 mouse 1 up
+@ 1137 key h7 down
+@ 1138 key h7 up
+@ 1139 mouse 1 down
+@ 1140 mouse 1 up
+@ 1145 key escape down
+@ 1146 key escape up
+@ 1147 rejoin

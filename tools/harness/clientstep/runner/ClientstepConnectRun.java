@@ -48,15 +48,25 @@ final class ClientstepConnectRun {
     Path dir = directory.resolve("server");
     Files.createDirectories(dir);
     int port = freePort(), step = freePort();
+    boolean mc125 = w.game.is125();
     boolean wire = header.getOrDefault("fixture", "").equals("wire");
+    boolean nether = wire || header.getOrDefault("nether", "").equals("true");
+    boolean monsters = header.getOrDefault("monsters", "").equals("true");
     if (wire)
       copy(wireFixture(), dir.resolve("world"));
-    Files.writeString(dir.resolve("server.properties"), "level-name=world\nlevel-seed=" + header.get("seed")
+    String props = "level-name=world\nlevel-seed=" + header.get("seed")
         + "\nserver-ip=127.0.0.1\nserver-port=" + port + "\nonline-mode=false\nview-distance=3\n"
-        + "allow-nether=" + wire + "\nspawn-monsters=false\nspawn-animals=true\npvp=true\nallow-flight=false\n"
-        + "max-players=20\nwhite-list=false\n", StandardCharsets.UTF_8);
+        + "allow-nether=" + nether + "\nspawn-monsters=" + monsters + "\nspawn-animals=true\npvp=true\n"
+        + "allow-flight=false\nmax-players=20\nwhite-list=false\n";
+    if (mc125)
+      props += "spawn-npcs=true\ngenerate-structures=false\ngamemode="
+          + header.getOrDefault("gamemode", "0") + "\ndifficulty=" + header.get("difficulty")
+          + "\nlevel-type=DEFAULT\n";
+    Files.writeString(dir.resolve("server.properties"), props, StandardCharsets.UTF_8);
     Files.writeString(dir.resolve("ops.txt"), wire ? "WirePlayer\n" : "", StandardCharsets.UTF_8);
     String sep = File.pathSeparator, asm = ClientstepWorkspace.ASM;
+    String mainClass = mc125 ? "ClientstepServer125" : "ClientstepServer";
+    Path peerJar = mc125 ? w.officialJar() : w.workspace.resolve("jars/minecraft.jar");
     String seeds = String.join(",", header.get("seed"), header.get("rand-seed"), header.get("dist-seed"),
         header.get("math-seed"), header.get("entity-seed"), header.get("container-seed"));
     List<String> command;
@@ -65,20 +75,23 @@ final class ClientstepConnectRun {
       command = new ArrayList<>(List.of(w.twin.executable(), "-Xmx1g",
           "-Djava.awt.headless=true", "--add-exports", asm + "=ALL-UNNAMED",
           "--add-exports", asm + ".tree=ALL-UNNAMED",
-          "--add-opens", "java.base/java.lang=ALL-UNNAMED", "-Dwire.seeds=" + seeds, "-cp",
-          classes.resolve("wire-launcher").toString(), "WireLauncher", classes.resolve("server") + sep
-              + classes.resolve("wire-sync") + sep + w.serverJar(), "ClientstepServer", script.toString(),
-          Integer.toString(step)));
+          "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+      command.addAll(w.game.jvmOptions());
+      if (mc125)
+        command.add("-Dwire.compat=1.2.5-server");
+      command.addAll(List.of("-Dwire.seeds=" + seeds, "-cp", classes.resolve("wire-launcher").toString(),
+          "WireLauncher", classes.resolve("server") + sep + classes.resolve("wire-sync") + sep + w.serverJar(),
+          mainClass, script.toString(), Integer.toString(step)));
       peer = classes.resolve("wire-launcher") + "|" + classes.resolve("wire-client") + sep
-          + classes.resolve("wire-sync") + sep + classes.resolve("wire-headless") + sep
-          + w.workspace.resolve("jars/minecraft.jar");
+          + classes.resolve("wire-sync") + sep + classes.resolve("wire-headless") + sep + peerJar;
     } else {
-      Path preSrv = preWireServer();
-      Path preCli = preWireClient();
-      command = new ArrayList<>(List.of(w.twin.executable(), "-Xmx1g",
-          "-Djava.awt.headless=true", "-Dwire.seeds=" + seeds, "-cp",
+      Path preSrv = preWireServer(mc125);
+      Path preCli = preWireClient(mc125, peerJar);
+      command = new ArrayList<>(List.of(w.twin.executable(), "-Xmx1g", "-Djava.awt.headless=true"));
+      command.addAll(w.game.jvmOptions());
+      command.addAll(List.of("-Dwire.seeds=" + seeds, "-cp",
           classes.resolve("server") + sep + classes.resolve("wire-sync") + sep + preSrv,
-          "ClientstepServer", script.toString(), Integer.toString(step)));
+          mainClass, script.toString(), Integer.toString(step)));
       peer = "-|" + classes.resolve("wire-client") + sep + classes.resolve("wire-sync") + sep
           + classes.resolve("wire-headless") + sep + preCli;
     }
@@ -100,8 +113,11 @@ final class ClientstepConnectRun {
     }
     try {
       awaitListening(server, log);
-      Process process = client.start(List.of("-Dclientstep.connect=" + names(twin), "-Dclientstep.peer=" + peer),
-          List.of(Integer.toString(port), Integer.toString(step)));
+      List<String> clientProps = new ArrayList<>(List.of(
+          "-Dclientstep.connect=" + names(twin), "-Dclientstep.peer=" + peer));
+      if (mc125)
+        clientProps.add("-Dwire.compat=1.2.5-client");
+      Process process = client.start(clientProps, List.of(Integer.toString(port), Integer.toString(step)));
       if (!process.waitFor(3600, TimeUnit.SECONDS)) {
         process.destroyForcibly();
         throw new IllegalStateException("connect client timed out (" + twin + ")");
@@ -117,19 +133,21 @@ final class ClientstepConnectRun {
     }
   }
 
-  private Path preWireServer() throws Exception {
-    return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), List.of(),
+  private Path preWireServer(boolean mc125) throws Exception {
+    List<String> props = mc125 ? List.of("-Dwire.compat=1.2.5-server") : List.of();
+    return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), props,
         "WireRewriter", "all", w.serverJar(), classes.resolve("pre-wire-server.jar"));
   }
 
-  private Path preWireClient() throws Exception {
-    return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), List.of(),
-        "WireRewriter", "client", w.workspace.resolve("jars/minecraft.jar"),
-        classes.resolve("pre-wire-client.jar"));
+  private Path preWireClient(boolean mc125, Path peerJar) throws Exception {
+    List<String> props = mc125 ? List.of("-Dwire.compat=1.2.5-client") : List.of();
+    return TwinJava.runPreRewrite(w.root, classes.resolve("wire-launcher"), props,
+        "WireRewriter", "client", peerJar, classes.resolve("pre-wire-client.jar"));
   }
 
   /** The wire oracle's single-client fixture world, built on first use (one game process). */
   private Path wireFixture() throws Exception {
+    boolean mc125 = w.game.is125();
     String name = w.twin.isCustom() ? "fixture-wire-jdk" + w.twin.major() : "fixture-wire";
     Path fixture = w.out.resolve(name), world = fixture.resolve("world");
     if (Files.isRegularFile(world.resolve("level.dat")))
@@ -138,16 +156,24 @@ final class ClientstepConnectRun {
       w.delete(fixture);
     Files.createDirectories(fixture);
     String asm = ClientstepWorkspace.ASM;
-    List<String> cmd = w.twin.isModular()
-        ? List.of(w.twin.executable(), "-Xmx1g", "-Djava.awt.headless=true",
-            "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED",
-            "--add-opens", "java.base/java.lang=ALL-UNNAMED",
-            "-cp", classes.resolve("wire-launcher").toString(), "WireLauncher",
-            classes.resolve("server") + File.pathSeparator + classes.resolve("wire-sync") + File.pathSeparator
-                + w.serverJar(), "OfficialWireFixture", fixture.toString())
-        : List.of(w.twin.executable(), "-Xmx1g", "-Djava.awt.headless=true",
-            "-cp", classes.resolve("server") + File.pathSeparator + classes.resolve("wire-sync")
-                + File.pathSeparator + preWireServer(), "OfficialWireFixture", fixture.toString());
+    String fixMain = mc125 ? "OfficialWire125Fixture" : "OfficialWireFixture";
+    List<String> cmd;
+    if (w.twin.isModular()) {
+      cmd = new ArrayList<>(List.of(w.twin.executable(), "-Xmx1g", "-Djava.awt.headless=true",
+          "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED",
+          "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
+      cmd.addAll(w.game.jvmOptions());
+      if (mc125)
+        cmd.add("-Dwire.compat=1.2.5-server");
+      cmd.addAll(List.of("-cp", classes.resolve("wire-launcher").toString(), "WireLauncher",
+          classes.resolve("server") + File.pathSeparator + classes.resolve("wire-sync") + File.pathSeparator
+              + w.serverJar(), fixMain, fixture.toString()));
+    } else {
+      cmd = new ArrayList<>(List.of(w.twin.executable(), "-Xmx1g", "-Djava.awt.headless=true"));
+      cmd.addAll(w.game.jvmOptions());
+      cmd.addAll(List.of("-cp", classes.resolve("server") + File.pathSeparator + classes.resolve("wire-sync")
+              + File.pathSeparator + preWireServer(mc125), fixMain, fixture.toString()));
+    }
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(cmd))
         .directory(fixture.toFile()).redirectErrorStream(true)
         .redirectOutput(fixture.resolve("fixture.log").toFile());

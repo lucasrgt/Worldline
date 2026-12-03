@@ -1,0 +1,51 @@
+client-script 1
+seed 4
+world generated
+render none
+rand-seed 1001
+dist-seed 1002
+math-seed 1003
+entity-seed 1004
+container-seed 1005
+display-seed 1006
+difficulty 2
+ticks 180
+digest-every 40
+entity-radius 16
+trace 1
+
+# Lean Overworld biome & structure generator sweep on seed 4 (origin = 589, 72, -506 subtracted from world target coords)
+@ 4 gamemode 1
+@ 6 give 0 359 1 0 # shears
+@ 7 give 1 281 4 0 # bowls
+
+# 1. Village + Desert at (-1528, -504) -> relative (-2117, 2)
+@ 12 tp -2117 40 2
+@ 24 tp -2209 40 -54
+
+# 2. Stronghold + PortalRoom + Mineshaft around (-128, -1104) -> relative (-717, -598)
+@ 36 tp -717 -20 -598
+@ 48 tp -689 -20 -574
+@ 60 tp -737 -20 -618
+
+# 3. Mushroom Island (164, -636) -> relative (-425, -130) + milk/shear MushroomCow (EntityMooshroom)
+@ 72 tp -425 30 -130
+@ 74 fill -427 29 -132 -423 29 -126 110 0
+@ 76 spawn MushroomCow -425 30 -128
+@ 78 tp -424.5 30 -129.5
+@ 80 look 0 18
+@ 81 key h2 down # bowl -> mushroom stew
+@ 82 key h2 up
+@ 84 mouse 1 down
+@ 85 mouse 1 up
+@ 87 key h1 down # shears -> drops red mushrooms + cow
+@ 88 key h1 up
+@ 90 mouse 1 down
+@ 91 mouse 1 up
+
+# 4. Jungle (-1500,-1340), Swamp (-1500,-28), Taiga (-1500,-380), Extreme Hills (400,400)
+@ 100 tp -2089 50 -834
+@ 115 tp -2089 50 478
+@ 130 tp -2089 50 126
+@ 145 tp -189 50 906
+@ 165 gamemode 0

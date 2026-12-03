@@ -20,7 +20,8 @@ public final class UnreachableLedgerCheck {
             "game\tside\tkind\tobf_target\tmapped_target\tdead_methods\tdead_branches\tproof";
     private static final List<String> GAMES = List.of("b1.7.3", "1.2.5");
     private static final List<String> SIDES = List.of("server", "client");
-    private static final List<String> KINDS = List.of("class", "method", "branch");
+    private static final List<String> KINDS = List.of(
+            "class", "method", "branch", "handler", "nonterm-branch");
     private static final List<Target> TARGETS = List.of(
             new Target("b1.7.3", "server", "artifacts/minecraft-b1.7.3-server.properties",
                     "local/workspaces/b1.7.3/conf/mappings.tiny", 3, 5),
@@ -70,15 +71,20 @@ public final class UnreachableLedgerCheck {
         }
         List<String> problems = verify(rows, analyzed);
         if (!problems.isEmpty()) throw new IllegalStateException(String.join("; ", problems));
-        int classes = 0, methods = 0, branches = 0;
+        int classes = 0, methods = 0, branches = 0, handlers = 0, nonterm = 0;
         for (Row r : rows) {
-            if ("class".equals(r.kind())) classes++;
-            else if ("method".equals(r.kind())) methods++;
-            else branches++;
+            switch (r.kind()) {
+                case "class" -> classes++;
+                case "method" -> methods++;
+                case "handler" -> handlers++;
+                case "nonterm-branch" -> nonterm++;
+                default -> branches++;
+            }
         }
         String mode = analyzed.isEmpty() ? "schema-only" : "bytecode-verified " + analyzed.size() + "/4 JARs";
         System.out.println("  unreachable ledger (" + mode + "): " + rows.size() + " rows ("
-                + classes + " classes, " + methods + " methods, " + branches + " branch guards)");
+                + classes + " classes, " + methods + " methods, " + branches + " branch guards, "
+                + handlers + " handlers, " + nonterm + " nonterm guards)");
     }
 
     static List<String> verify(List<Row> rows, Map<String, UnreachableAnalyzer.Result> analyzed) {
@@ -141,6 +147,10 @@ public final class UnreachableLedgerCheck {
             problems.add("method row must have dead_methods=1: " + row.key());
         if ("branch".equals(row.kind()) && (row.deadMethods() != 0 || row.deadBranches() < 1))
             problems.add("branch row must have dead_methods=0 and dead_branches>=1: " + row.key());
+        if ("handler".equals(row.kind()) && row.deadMethods() != 0)
+            problems.add("handler row must have dead_methods=0: " + row.key());
+        if ("nonterm-branch".equals(row.kind()) && (row.deadMethods() != 0 || row.deadBranches() < 1))
+            problems.add("nonterm-branch row must have dead_methods=0 and dead_branches>=1: " + row.key());
         if (!validProofSyntax(row.kind(), row.proof()))
             problems.add("invalid proof syntax for " + row.key() + ": " + row.proof());
     }
@@ -151,6 +161,8 @@ public final class UnreachableLedgerCheck {
                     || proof.startsWith("dead-class:const-factory-arg:");
             case "method" -> proof.equals("dead-method:overridden-away")
                     || proof.equals("dead-method:rta-zero-callers");
+            case "handler" -> proof.startsWith("dead-handler:unthrowable-catch:");
+            case "nonterm-branch" -> proof.startsWith("nonterm-branch:border-light-loop:");
             case "branch" -> proof.startsWith("dead-branch:const-field-zero:")
                     || proof.startsWith("dead-branch:const-field-init:")
                     || proof.startsWith("dead-branch:dead-instanceof:")
@@ -169,6 +181,10 @@ public final class UnreachableLedgerCheck {
                     || proof.startsWith("dead-branch:arg-type:")
                     || proof.startsWith("dead-branch:bitmask-range:")
                     || proof.startsWith("dead-branch:bitmask-switch:")
+                    || proof.startsWith("dead-branch:nonnull-field:")
+                    || proof.startsWith("dead-branch:nonnull-ref:")
+                    || proof.startsWith("dead-branch:const-call-ret:")
+                    || proof.startsWith("dead-branch:load-excl-field:")
                     || proof.startsWith("dead-branch:const-literal:")
                     || proof.startsWith("dead-branch:const-factory-arg:");
             default -> false;
@@ -239,20 +255,23 @@ public final class UnreachableLedgerCheck {
         Map<String, int[]> byTarget = new TreeMap<>();
         Map<String, Integer> byProof = new TreeMap<>();
         for (Row r : rows) {
-            int[] c = byTarget.computeIfAbsent(r.game() + "/" + r.side(), k -> new int[5]);
-            if ("class".equals(r.kind())) c[0]++;
-            else if ("method".equals(r.kind())) c[1]++;
-            else c[2]++;
-            c[3] += r.deadMethods();
-            c[4] += r.deadBranches();
+            int[] c = byTarget.computeIfAbsent(r.game() + "/" + r.side(), k -> new int[8]);
+            switch (r.kind()) {
+                case "class" -> { c[0]++; c[5] += r.deadMethods(); c[6] += r.deadBranches(); }
+                case "method" -> { c[1]++; c[5] += r.deadMethods(); c[6] += r.deadBranches(); }
+                case "handler" -> { c[3]++; c[6] += r.deadBranches(); }
+                case "nonterm-branch" -> { c[4]++; c[7] += r.deadBranches(); }
+                default -> { c[2]++; c[6] += r.deadBranches(); }
+            }
             String[] p = r.proof().split(":");
             byProof.merge(p[0] + ":" + p[1], 1, Integer::sum);
         }
-        System.out.println("target\tclasses\tmethods\tguards\tdead_methods\tdead_branches");
+        System.out.println("target\tclasses\tmethods\tguards\thandlers\tnonterm\tdead_methods"
+                + "\tdead_branches\tnonterm_branches");
         for (Map.Entry<String, int[]> e : byTarget.entrySet()) {
             int[] c = e.getValue();
-            System.out.println(e.getKey() + "\t" + c[0] + "\t" + c[1] + "\t" + c[2]
-                    + "\t" + c[3] + "\t" + c[4]);
+            System.out.println(e.getKey() + "\t" + c[0] + "\t" + c[1] + "\t" + c[2] + "\t" + c[3]
+                    + "\t" + c[4] + "\t" + c[5] + "\t" + c[6] + "\t" + c[7]);
         }
         System.out.println("proof_categories=" + byProof);
     }

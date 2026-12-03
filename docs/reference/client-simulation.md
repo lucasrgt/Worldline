@@ -1532,7 +1532,9 @@ standalone menus, and achievement/stats sync (`calling_mods = 0`) are excluded.
 
 ```text
 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 verify
-CLIENTSTEP_COVERAGE=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 verify
+java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 connect-verify
+CLIENTSTEP_COVERAGE=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 coverage-official
+CLIENTSTEP_COVERAGE=1 CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java --game 1.2.5 connect-coverage-official
 ```
 
 ### 1.2.5 trace
@@ -1569,8 +1571,10 @@ Each is declared as a `hazard.N` (or `jvm.options`) line in
   untouched. The client's `PlayerUsageSnooper` is only started by `Minecraft.startGame`
   (`func_52004_D`), which the headless boot does not make, so it needs no hook.
 - `ClientstepBoot` waits for `ThreadedFileIOBase.threadedIOInstance.waitForFinish()` after each
-  world load and before the trace ends; `AnvilChunkLoader` serves a still-queued chunk from memory,
-  so the wait only fixes the thread timing.
+  world load and before the trace ends, and `ClientstepMain` drains it after each singleplayer tick;
+  `AnvilChunkLoader.writeNextIO()` pops chunks before disk write finishes, so per-tick draining
+  avoids unload-reload races across long teleport paths while fixing the timing to one the real
+  client can have.
 - `ClientstepBuild` extracts `argo/**/*.class` from RetroMCP's `deobfuscated.jar` beside mapped
   resources because RetroMCP omits `argo` from `minecraft/bin`.
 
@@ -1628,29 +1632,102 @@ every vanilla method a `driver125` boundary overrides, with one status column (`
 
 ### Frozen 1.2.5 scripts (`evidence/1.2.5/vanilla/client-simulation/`)
 
-Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all 6 scripts verified 4/4 MATCH:
-2 official + 2 mapped headless JVMs, `-Xmx1g`, max 2 concurrent game processes):
+Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all 26 headless and 6 connect
+scripts verified 4/4 MATCH: 2 official + 2 mapped headless JVMs, `-Xmx1g`, max 2 concurrent game
+processes; connect mode pairs the client with the untouched 1.2.5 official server via
+`tools/harness/clientstep/server125/ClientstepServer125.java`):
 
 | Script | Mod-used 1.2.5 surfaces exercised | Frozen SHA-256 |
 | --- | --- | --- |
 | `basics-125` | Movement, sprinting, digging, Anvil `y > 128`, `FoodStats`, XP orbs/levels, `PotionEffect`, `PlayerCapabilities`, `ItemMap`/`MapData`/`WorldSavedData`, multi-pass/3D items, `GuiIngame`, Anvil rejoin | `c142df78556b1d6e54d6be1d562a8ac02228006decefc318f56b09d40a305f0e` |
 | `blocks-tesr-fx-125` | `RenderBlocks`, `ColorizerFoliage`, TESRs (chest, enchanting table, sign, mob spawner, moving piston), redstone/pistons, `RenderGlobal.playRecord`, `Explosion`, `EffectRenderer` (`EntityFlameFX`, `EntityReddustFX`, `EntitySpellParticleFX`) | `49148ad1f9a0dae6ed0411359cd438e41dbfc6a3a33803117d5ad14529e3399f` |
 | `containers-gui-125` | `GuiInventory` 2x2 craft + tooltips (`EnumRarity`, `Item.addInformation`, `ChestItemRenderHelper`, `RenderItem`), `GuiCrafting`, `GuiChest` + `InventoryLargeChest` + `ModelChest`, `GuiFurnace` + `SlotFurnace`, `GuiDispenser`, `GuiEnchantment` + `EnchantmentNameParts` + `ModelBook` + NBT, `GuiBrewingStand` | `0175b4342ac8bb77475d5024219fd36bbe13463a81c133932ca51796e9209ab4` |
+| `cov-blocks-nature-fx-125` | Cocoa, vines, farmland/crops, mushrooms, lilies, snow/ice, biome particles | `116ac176caaca491b4cbfa2f8839ade391806924f1e39b6bc488eaf86245d69b` |
+| `cov-blocks-redstone-125` | Redstone dust junctions, torches, repeaters, pistons, pressure plates, doors, TNT | `f5f63c399fceef395cb466c196a8430fea5657364c3ce780eea6ffb8e18e7f38` |
+| `cov-blocks-tail-125` | Trapdoors, fence gates, ladders, slabs/stairs, sand/gravel fall, beds, fire | `39bc7ac077d52a6e681337911c8eedf036800525d516217ffc78d23c72d2d2f2` |
+| `cov-blocks-tail2-125` | Nether portal ignition, chests/large chests, detector/powered rails, rejoin | `459902804704ac5c3e143949f87fcdfbd0c6c0077e57dde4b0e73997519da5b1` |
+| `cov-brewing-gui-tail-125` | `PotionHelper` ingredient chains, `TileEntityBrewingStand`, `GuiBrewingStand` shift-clicks | `c4c78a972262e85b5e4ad60234c68b1494851eff5a7be9569840d126f90a5c6d` |
+| `cov-creative-containers-125` | `PlayerControllerCreative`, `GuiContainerCreative`, `ContainerCreative`, armor/crafting slots | `a77ef57a0f4237047719880d2d7029ce55b6a208013983d886c8257b02a547e8` |
+| `cov-end-mechanics-125` | `EntityDragon` phases/damage, `EntityEnderCrystal`, `BlockDragonEgg`, `EntityXPOrb`, `GuiWinGame` | `290d533674b76ee61c49b97774a73374f98af38ec5d50e6ffb85c2aed327a72e` |
+| `cov-entities-ai-125` | New 1.x AI tasks (`PathNavigate`, melee/ranged/panic/tempt), wolves, mobs | `1fb89423009d3af22af6103dc1588d074e9efc8111303595be88cb7a7237da0c` |
+| `cov-gameplay-tail-125` | `PlayerControllerSP`, tool tiers, bow draw/arrows, fishing hook, eating/food | `949ea23f2e786cb2581f44a5a06e9783a837a4a431c34cea163cbe7e0273d28a` |
+| `cov-gameplay-tail2-125` | Enchantment table level/lapis/book clicks, anvil height lighting, weather | `a6416abb4c1e2ab1f11672a23191058da9280dc068d13d300821c77e9aa92444` |
+| `cov-gameplay-tail3-125` | Dispenser matrix, redstone decay, fluid spread, rails, `VillageCollection`/`VillageSiege` | `5e1f2dc487868e785d88a5bf5565633cc91f043d64fc20eb720ba405084e0013` |
+| `cov-gui-menus-125` | `GuiMainMenu`, `GuiOptions`, `GuiAchievements`, `GuiSlot`, `GuiSlotServer` (`127.0.0.1:1`), `GuiTextField` | `ed19bb85b040f7c130bf027205c3e9dc2dc3fbc2f98dffaf1051c820f7d2c42c` |
+| `cov-mechanisms-vehicles-125` | Minecart furnace/chest/rider physics, boats, dispensers, pressure-activated tracks | `e88129dfd8244a50855437528bf20619c919c2bc0cec7525f012f4b7b4893e92` |
+| `cov-nether-fortress-125` | `ChunkProviderHell`, `ComponentNetherBridge*`, `EntityBlaze`, `EntityMagmaCube` | `c10caa8a92cdaf339be2b44ee7a10b987a7c68f6778793109d41b2d7bd52ee97` |
+| `cov-potions-entities-tail-125` | `PotionHelper` extended splash chains, `EntityOcelot` tempt/tame/breed, wolves, cows | `8d9ed1f3fac4b4206e773e2bce270fb8e6259ac8561e3279c9fe1a4ccb2e14bb` |
+| `cov-structures-tail-125` | `StructureStronghold*` library/portal room, mineshafts, `ComponentStronghold*` | `8116e8d1cfc6ce5b4d323f41a84f66d68bab510692242a71ac3cb542b9c89118` |
+| `cov-village-125` | Seed 5 villages, door registration, villager mating, `EntityAIPlay`, `VillageSiege` | `b424615f95e3cd093f150fe139e6309ef1d708d35e1775eb28f9030989822d94` |
+| `cov-village-components-125` | `ComponentVillageHall`, `WoodHut`, `House4_Garden`, church, smithy, farm pieces | `76c3c317b10ca1ca15b2b5d947b7eb9e48911095d4c72fed181f6bed136d2ebc` |
+| `cov-world-dimensions-125` | Overworld Eye of Ender, Nether (`WorldProviderHell`, `Teleporter`), End (`ChunkProviderEnd`, `EntityEnderCrystal`) | `4518d3b51e600b4078947aa73b487cf9834d0c60d8a828d04cfa2618d2f4abf0` |
+| `cov-worldgen-structures-125` | `ChunkProviderGenerate`, caves/ravines, swamps, jungles, dungeons, strongholds | `e44e24dd84d53d69074e427b08cd905fce7748ea01d64857c8a23d9781fdb1b1` |
 | `entities-anim-render-125` | Mod-referenced 1.2.5 models, renderers, `RenderBiped`, `PathNavigate`/AI, `EntitySheep` grazing/dye/shear, projectiles (`EntityArrow`, `EntityThrowable`, `EntityPotion`), `GuiButton`/`GuiGameOver` respawn | `4d5d683fe26ef2b7de64366ce9fb687bf1d495dd3b616b7faabf8a8a5290b3ac` |
 | `generated-world-125` | Generated Anvil world (`WorldChunkManager`, `BiomeGenBase`, `GenLayer`, `ChunkProviderGenerate`), sky/clouds/moon phase, rain/thunder/lightning, real Anvil region save/rejoin | `af4e2dc8a97597ba1fb8cf127c6371d78fc56f4d3f2f06580149b52c29593643` |
 | `minecarts-rails-125` | `BlockRail`, `RailLogic`, normal/chest/furnace `EntityMinecart`, `ModelMinecart`, `RenderMinecart`, powered/detector/curved/sloped rails, riding | `6ecec2825585b80cbaea552c6a63c97361f9aee50a10356f0814a8e005712274` |
+| `connect/mp-nether-world-125` | `WorldClient`, `Packet9Respawn`, `Packet54PlayNoteBlock`, `Packet61DoorChange`, `Packet39AttachEntity`, `Packet131MapData`, `Packet25EntityPainting`, `Packet60Explosion` | `fb6d01a3382373f0b5cb67b7446bea5925244b2c4dd5f9a706dadeef8e338cae` |
+| `connect/mp-packets-entities-125` | `NetClientHandler` Protocol 29 mob/object/experience/effect/weather/health/velocity/equipment packets | `035bc4575c3b1c250862860787145d6b268a418d1f771d2645861db95639e4aa` |
+| `connect/mp-peer-creative-125` | `EntityOtherPlayerMP`, peer animations, `PlayerControllerMP` creative inventory packets | `571379b401460edde16eed5679f35056fd00851a63b3363040747dfde5ae6934` |
+| `connect/mp-tail-125` | `GuiSleepMP`, `GuiEditSign` (`Packet130`), container window updates, sprint/sneak/block actions | `76c19157ee52e979aa24c47b527306c4e88d38c07e60ba2e0b243f93f372d37a` |
+| `connect/mp-tail2-125` | `PlayerControllerMP` survival dig/break + creative delay/drop, `GuiChat` tab/history/scroll, `GuiGameOver` respawn, Nether portal entry | `097c1709a37c0f4e2882622e0a742cd8f403a3d68342b0088599b8c9add9e93f` |
+| `connect/mp-world-windows-125` | `GuiConnecting`, `GuiDownloadTerrain`, chest/furnace/dispenser/enchanting/brewing MP windows | `24eb2c36910581e305aa5c4410274a14fd88574cbeb0778230a18e1dc8fff850` |
 
-### Official 1.2.5 client JAR coverage (JaCoCo 0.8.12, merged across the 6 runs)
+### Official 1.2.5 client JAR coverage (JaCoCo 0.8.12, 6 baseline runs -> 32 merged runs)
 
-| Category | Classes | Instructions | Branches | Methods |
-| --- | ---: | ---: | ---: | ---: |
-| `gl` | 20 | 172 / 2,940 (5.9%) | 9 / 212 (4.2%) | 18 / 91 (19.8%) |
-| `library` | 47 | 540 / 3,954 (13.7%) | 36 / 269 (13.4%) | 22 / 246 (8.9%) |
-| `logic` | 696 | 117,621 / 241,540 (48.7%) | 9,333 / 23,845 (39.1%) | 3,257 / 5,725 (56.9%) |
-| `network` | 86 | 393 / 12,883 (3.1%) | 6 / 843 (0.7%) | 3 / 639 (0.5%) |
-| `render` | 148 | 49,201 / 79,540 (61.9%) | 2,076 / 3,885 (53.4%) | 545 / 742 (73.5%) |
-| `sound` | 79 | 63 / 43,482 (0.1%) | 0 / 4,174 (0.0%) | 3 / 913 (0.3%) |
-| **`mod-used` (census)** | **206** (+11 interfaces = 217) | **93,907 / 150,501 (62.4%)** | **6,224 / 12,595 (49.4%)** | **2,080 / 2,903 (71.6%)** |
+| Category | Classes | Instructions BEFORE -> AFTER | Branches BEFORE -> AFTER | Methods BEFORE -> AFTER |
+| --- | ---: | --- | --- | --- |
+| `gl` | 21 | `172/2,940` -> `208/3,101` (6.7%) | `9/212` -> `11/218` (5.0%) | `18/91` -> `21/94` |
+| `library` | 42 | `540/3,954` -> `0/2,830` (0.0%) | `36/269` -> `0/202` (0.0%) | `22/246` -> `0/208` |
+| `logic` | 694 | `117,621/241,540` -> `203,993/240,293` (48.7% -> 84.9%) | `9,333/23,845` -> `17,459/23,886` (39.1% -> 73.1%) | `3,257/5,725` -> `4,866/5,741` |
+| `network` | 89 | `393/12,883` -> `8,912/12,985` (3.1% -> 68.6%) | `6/843` -> `454/843` (0.7% -> 53.9%) | `3/639` -> `463/656` |
+| `render` | 150 | `49,201/79,540` -> `71,134/81,645` (61.9% -> 87.1%) | `2,076/3,885` -> `3,002/3,905` (53.4% -> 76.9%) | `545/742` -> `673/743` |
+| `sound` | 80 | `63/43,482` -> `63/43,491` (0.1%) | `0/4,174` -> `0/4,174` (0.0%) | `3/913` -> `3/914` |
+| **`mod-used` (census)** | **204** | **`93,907/150,501` -> `128,903/151,204` (62.4% -> 85.3%)** | **`6,224/12,595` -> `9,658/12,986` (49.4% -> 74.4%)** | **`2,080/2,903` -> `2,648/2,975`** |
+
+Headless alone (`26` runs) covers `logic` `198,884 / 240,293` (82.8%) instructions and
+`16,922 / 23,886` (70.8%) branches (`network` 8.3% instructions / 5.2% branches). Adding the `6`
+connect runs brings `logic` to `203,993 / 240,293` (84.9%) instructions and `17,459 / 23,886` (73.1%)
+branches (`17,459 / 23,515` = **74.2%** after subtracting the 371 dead `logic` branches verified by
+`UnreachableLedgerCheck --strict` in `tools/harness/subsystems/unreachable.tsv`), and `network` to
+`8,912 / 12,985` (68.6%) instructions and `454 / 843` (53.9%) branches:
+
+- Controllers & MP runtime: `PlayerControllerSP` 414/426 instr, 31/44 br; `PlayerControllerCreative`
+  129/178 instr, 5/14 br; `PlayerControllerMP` 676/740 instr, 45/70 br; `NetClientHandler`
+  2,410/2,839 (84.9%) instr, 162/255 br; `WorldClient` 343/534 instr, 27/62 br;
+  `EntityClientPlayerMP` 486/512 instr, 49/58 br; `EntityOtherPlayerMP` 336/401 instr, 20/36 br.
+- 1.x containers, brewing & GUI screens: `GuiEnchantment` 821/821 instr, 53/56 br;
+  `ContainerEnchantment` 481/575 instr, 64/86 br; `ContainerCreative` 830/841 instr, 45/48 br;
+  `GuiContainerCreative` 435/528 instr, 48/74 br; `TileEntityBrewingStand` 502/568 instr, 71/106 br;
+  `PotionHelper` 934/1,243 instr, 95/168 br; `GuiWinGame` 618/745 instr, 21/32 br; `GuiChat`
+  471/557 instr, 44/64 br; `GuiSlotServer` 264/368 instr, 13/40 br.
+- Particles, entities & structures: `EffectRenderer` 609/649 instr, 46/52 br (`EntityFX` 548/552,
+  `EntitySpellParticleFX` 198/200, `EntityEnchantmentTableParticleFX` 235/263, `EntityCrit2FX`
+  166/172, `EntityHugeExplodeFX` 99/99, `EntityLargeExplodeFX` 339/340); `EntityDragon`
+  2,114/2,483 instr, 117/172 br; `VillageCollection` 514/522 instr, 80/86 br; `EntityIronGolem`
+  437/527 instr, 21/34 br; `EntityMinecart` 2,556/3,601 instr, 179/330 br; `BlockRedstoneWire`
+  1,363/1,502 instr, 167/228 br; `BlockPistonBase` 1,084/1,272 instr, 133/211 br.
+
+Remaining uncovered official 1.2.5 client code falls into clear buckets:
+
+- **Dead code proven in `unreachable.tsv` (459 branches / 178 methods total; 371 branches / 91
+  methods in `logic`):** closed-JAR RTA and bytecode constant proofs (`ChunkProviderLoadOrGenerate`
+  84, `EntityRenderer` 22, `Entity` 21, `Minecraft` 17, `LongHashMapEntry` 14, `IntHashMapEntry`
+  14, `ChunkProviderEnd` 11, `ComponentStrongholdRightTurn` 10, `World` 8, `ChunkProviderHell` 7,
+  `MapGenRavine` 7, `WorldGenBigTree` 7, etc.).
+- **Render-only code categorized in `logic`:** `EntityRenderer` non-dead camera/fog/weather draw
+  branches (86), `BlockChest.getBlockTexture` (`sn#d`, 90/90 branches — chests use render type 22
+  `TileEntityChestRenderer`, never `RenderBlocks.renderStandardBlock`), and UI draw/scroll loops
+  (`GuiIngame` 41, `GuiSlot` 38, `GuiAchievements` 36, `GuiSlotServer` 27).
+- **Audio & display boundaries:** `sound` (`0 / 4,174` branches, requires real OpenAL /
+  `SoundSystem` loading, excluded headless) and `gl` (`11 / 218`, LWJGL/applet/canvas plumbing).
+- **Non-simulation entry points & legacy paths in `logic`:** `Minecraft` window loop/debug/OS
+  plumbing (`runGameLoop` 58, `displayDebugInfo` 22, `toggleFullscreen` 16, crash/resource helpers,
+  255 non-dead missed), `TerrainTextureManager` (94, offline isometric map applet),
+  `EntityAnimal` non-AI fallback (56, overridden away because every concrete `EntityAnimal` returns
+  `isAIEnabled() == true`), `PotionHelper` unused DSL bitmask operators (56), `AnvilSaveConverter`
+  (40) + `ChunkLoader` (30) McRegion-to-Anvil converters covered by `1.2.5/vanilla/saves`, and
+  headless boundaries (`StatFileWriter` 45, `Profiler` 41, `GameSettings.loadOptions` 51,
+  `LoadingScreenRenderer` 16, `Timer` 14).
 
 ### RetroMCP 1.2.5 twin-comparison notes
 

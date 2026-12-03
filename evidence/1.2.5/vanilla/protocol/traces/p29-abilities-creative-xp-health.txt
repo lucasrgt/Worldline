@@ -1,0 +1,7 @@
+scenario=p29-abilities-creative-xp-health
+abilities_creative_0xCA=inv:1,fly:0,allow:1,cre:1 c2s_toggle:ok
+creative_0x6B=create_plain:364:4,create_nbt:276,clear:empty,drop_neg1:4:2
+survival_0xCA=inv:0,fly:0,allow:0,cre:0 surv_0x6B_rejected:true
+xp_0x2B=total:200 level:9 bar_valid:true
+health_0x08=init(20,20,5.0)->hungry(food<20,sat=0.0)->ate_beef(food=20,sat>0)
+stat_0xC8=received_positive:true

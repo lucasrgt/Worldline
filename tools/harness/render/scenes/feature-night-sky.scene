@@ -1,0 +1,28 @@
+render-scene 1
+name feature-night-sky
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.6 0.5 0.0 -25.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 18000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -24 63 -8 24 63 48 35 0
+
+blobs stars 470 70 384 330 32
+roi horizon 470 330 380 80 5 2
+roi ground 250 440 350 40 7 2
+
+# Visual criteria: night sky, stars and moonlit terrain. Midnight (sky light 15 - 11 = 4) over a
+# white wool plain, fancy graphics, no HUD. The stars region counts the star quads of
+# RenderGlobal.renderStars at the night star brightness; horizon is the fogged night sky and
+# ground the wool at sky light 4.

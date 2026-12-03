@@ -1,0 +1,4 @@
+scenario=p29-bed-sleep-wake-and-invalid
+sleep_0x11=self:inBed0_y4 obs:inBed0_y4
+wake_0x13=state:3 anim_0x12:3_both
+invalid_bed_0x46=reason:0 mode:0 respawn_0x09:dim0
