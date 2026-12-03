@@ -337,4 +337,5 @@ final class OfficialSaves125Game implements SavesGame {
   @Override public void convertMcRegionEdge(File runDir) {
     OfficialSaves125GapOps.convertMcRegionEdge(runDir);
   }
+  @Override public SavesPersistExt persistExt() { return new OfficialSaves125PersistOps(server); }
 }

@@ -297,4 +297,5 @@ final class OfficialSavesGame implements SavesGame {
     OfficialSavesGapOps.useMapAndUpdate(server, world(dim), mapId, user, updates, packets,
         keepHeld);
   }
+  @Override public SavesPersistExt persistExt() { return new OfficialSavesPersistOps(server); }
 }
