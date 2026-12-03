@@ -25,16 +25,16 @@ final class RenderAblation {
   private static final String HOOKS = "RenderAblationHooks";
 
   /** One method transform: returns how many sites it changed. */
-  private interface Edit {
+  interface Edit {
     int apply(MethodNode method);
   }
 
-  private record Site(String owner, String method, Edit edit) {}
+  record Site(String owner, String method, Edit edit) {}
 
   /** GL-level ablations live in {@code org.lwjgl.opengl.GL11}; they need no class edits. */
   static final List<String> GL_LEVEL = List.of("no-fog", "no-vignette", "fog-color");
 
-  private static final Map<String, List<Site>> ABLATIONS = Map.ofEntries(
+  private static final Map<String, List<Site>> CORE = Map.ofEntries(
       Map.entry("gui-item-light-flat", List.of(
           new Site(SRC + "GuiContainer", "drawScreen", RenderAblation::flatItemLight),
           new Site(SRC + "GuiIngame", "renderGameOverlay", RenderAblation::flatItemLight))),
@@ -83,7 +83,19 @@ final class RenderAblation {
       Map.entry("crack-reverse", List.of(
           new Site(SRC + "RenderGlobal", "drawBlockBreaking", RenderAblation::reverseCrack))));
 
+  private static final Map<String, List<Site>> ABLATIONS = merged();
+
   private RenderAblation() {
+  }
+
+  private static Map<String, List<Site>> merged() {
+    Map<String, List<Site>> all = new java.util.HashMap<>(CORE);
+    for (Map.Entry<String, List<Site>> entry : RenderAblationSky.ENTRIES.entrySet()) {
+      if (all.put(entry.getKey(), entry.getValue()) != null) {
+        throw new IllegalStateException("duplicate ablation " + entry.getKey());
+      }
+    }
+    return Map.copyOf(all);
   }
 
   /** Names of every load-time and GL-level ablation, for the calibrate runner's checks. */
@@ -129,7 +141,7 @@ final class RenderAblation {
     return writer.toByteArray();
   }
 
-  private static int floats(MethodNode method, float to, float... from) {
+  static int floats(MethodNode method, float to, float... from) {
     int hits = 0;
     for (AbstractInsnNode insn : method.instructions.toArray()) {
       if (insn instanceof LdcInsnNode ldc && ldc.cst instanceof Float value) {
@@ -145,7 +157,7 @@ final class RenderAblation {
     return hits;
   }
 
-  private static int beforeReturns(MethodNode method, int opcode, AbstractInsnNode... code) {
+  static int beforeReturns(MethodNode method, int opcode, AbstractInsnNode... code) {
     int hits = 0;
     for (AbstractInsnNode insn : method.instructions.toArray()) {
       if (insn.getOpcode() == opcode) {
@@ -160,7 +172,7 @@ final class RenderAblation {
     return hits;
   }
 
-  private static int prepend(MethodNode method, AbstractInsnNode... code) {
+  static int prepend(MethodNode method, AbstractInsnNode... code) {
     InsnList list = new InsnList();
     for (AbstractInsnNode c : code) {
       list.add(c);
