@@ -151,6 +151,13 @@ final class ServerLockstepKnot {
     Files.move(staging, twinDir, StandardCopyOption.ATOMIC_MOVE);
   }
 
+  /** The game's agent policy lines for a twin process: in intermediary names under Knot. */
+  static List<String> policy(ServerLockstepGame game, String side, ServerLockstepVariant variant)
+      throws IOException {
+    return variant != null && variant.launch.equals("knot")
+        ? intermediaryPolicy(game.policyLines("official"), variant.mappings()) : game.policyLines(side);
+  }
+
   /**
    * Renames the official server names in the game's agent policy lines ({@code noop OWNER#NAME(DESC)},
    * {@code comparable OWNER FIELD...}, {@code tickset OWNER FIELD}) to the variant's intermediary names,

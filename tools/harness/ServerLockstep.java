@@ -291,13 +291,10 @@ public final class ServerLockstep {
     Path workspace = twin.isModular() ? game.mappedBin(root) : mappedR8, official = game.officialJar(root);
     String gameCp = side.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
         : official.toString();
-    boolean knotLaunch = variant != null && variant.launch.equals("knot");
-    List<String> policy = new ArrayList<>(knotLaunch
-        ? ServerLockstepKnot.intermediaryPolicy(game.policyLines("official"), variant.mappings())
-        : game.policyLines(side));
+    List<String> policy = new ArrayList<>(ServerLockstepKnot.policy(game, side, variant));
     policy.addAll(extraPolicy);
     if (variant != null) policy.addAll(variant.prepare(world));
-    if (knotLaunch) {
+    if (variant != null && variant.launch.equals("knot")) {
       Path twinDir = ServerLockstepKnot.preparedTwin(variant);
       List<String> options = ServerLockstepAgent.options(agentJar, twinDir, List.of(), policy, world);
       List<String> knot = ServerLockstepKnot.command(classes, variant, official, game.jvmOptions(), options, agent,

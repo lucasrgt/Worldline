@@ -11,6 +11,9 @@ official.client.sha256=c1c3740a912ef523a8bd46605ab5708643498330140cba175c7ce6f17
 mapped.twin=none
 twins=intermediary,intermediary
 jdk=temurin-21.0.13+9
+# Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
+# trees (LockstepTickProbe) and equal hashes in a tree bin are ordered by identity hash.
+jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
 loader.launch=knot
 loader.hooks=none
 loader.main=IntermediaryLockstepMain
