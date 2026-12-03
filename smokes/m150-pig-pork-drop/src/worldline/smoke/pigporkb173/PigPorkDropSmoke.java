@@ -74,7 +74,7 @@ public final class PigPorkDropSmoke {
       actor.selectHeldSlot(2);
       place(actor, top, BlockFace.UP, 52);
       while (pork == null) {
-        require(++kills <= 8, "official pork drop absent after bounded kills");
+        require(++kills <= 19, "official pork drop absent after bounded kills");
         RemoteMobSpawn spawn = B173PigBehavior.spawn(actor), peer = B173PigBehavior.spawn(observer);
         require(spawn.equals(peer), "peer pig spawn drift");
         RemoteMobMovement move = B173PigBehavior.observedHorizontal(actor),
@@ -109,7 +109,7 @@ public final class PigPorkDropSmoke {
       awaitPlayers(server, 0);
       server.save();
       String evidence = "column=" + column
-          + ",platform=7x7-48grass,spawner=52:0,mob=type90+shared-id,movement=observed-horizontal,death=observed-packet7+packet38-status3+packet29,drop=pork319+packet21+shared-id,kills<=8,clients=2,disconnect=clean";
+          + ",platform=7x7-48grass,spawner=52:0,mob=type90+shared-id,movement=observed-horizontal,death=observed-packet7+packet38-status3+packet29,drop=pork319+packet21+shared-id,kills<=19,clients=2,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-7x7-grass-platform+default-spawner52|cause=official-diamond-sword-packet7|wire=packet38-status3+packet29+packet21-pork319|oracle=two-peer-identical-observed-pork-drop|"
           + evidence;

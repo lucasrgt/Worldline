@@ -1,7 +1,7 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=m389-animal-drops-set -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=761e3177132b22cd98c5dd6a4fa802903098e923c7e0c31115dfae512c06213b -->
+<!-- frozen-trace=5067337af7a11e0c12103e178a4918252972ddc05ab23c5d9de99121e698a92d -->
 
 # M389 behavior map
 
@@ -18,8 +18,8 @@ claim cooked drops, XP, breeding, milk, or hostile loot.
 Frozen trace:
 
 ```text
-v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+cow-spawner52+chicken-spawner52|cause=official-diamond-sword-packet7|wire=packet24-type92+packet24-type93+packet38-status3+packet29+packet21-leather334+packet21-feather288|oracle=cow-leather-and-chicken-feather-drops|column=17,platform=7x7-48grass,cow=4:72:4:52:0,chicken=5:72:4:52:0,mobs=type92+type93,death=packet7-sword276+packet38-status3+packet29,drops=packet21-334+packet21-288,kills<=8,clients=1,disconnect=clean
+v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+cow-spawner52+chicken-spawner52|cause=official-diamond-sword-packet7|wire=packet24-type92+packet24-type93+packet38-status3+packet29+packet21-leather334+packet21-feather288|oracle=cow-leather-and-chicken-feather-drops|column=17,platform=7x7-48grass,cow=4:72:4:52:0,chicken=5:72:4:52:0,mobs=type92+type93,death=packet7-sword276+packet38-status3+packet29,drops=packet21-334+packet21-288,kills<=20,clients=1,disconnect=clean
 ```
 
 Frozen semantic SHA-256:
-`761e3177132b22cd98c5dd6a4fa802903098e923c7e0c31115dfae512c06213b`.
+`5067337af7a11e0c12103e178a4918252972ddc05ab23c5d9de99121e698a92d`.

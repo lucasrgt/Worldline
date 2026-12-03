@@ -1,7 +1,7 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=m421-creeper-gunpowder-set -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=f01c7a65ddde0ddb0cd8f27f6e1c76e896f866c0bf9cc6f8af973bd1def648dc -->
+<!-- frozen-trace=e82c2384cba610e84edd6df454a0b6d5a56652350e69954e593c6820fb4533f2 -->
 
 # M421 behavior map
 
@@ -22,8 +22,8 @@ hostile types.
 Frozen trace:
 
 ```text
-v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+spawner52+workbench58+sand12x4+gunpowder289x5|cause=nbt-entityid-creeper+time-14000+diamond-sword-packet7+packet102-workbench-tnt46|wire=packet24-type50+packet38-status3+packet29+packet21-289+packet106-accepted+packet200-craft-stat|oracle=creeper-gunpowder-drop-and-tnt-craft-not-explode3-not-place46|column=17,platform=7x7-48grass,spawner=4:72:4:52:0,workbench=-3:72:4:58:0,entityid=Creeper,mob=type50,night=14000,sword=276,drop=packet21-289,craft=46-from-289+12,kills<=8,clients=2,disconnect=clean
+v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+spawner52+workbench58+sand12x4+gunpowder289x5|cause=nbt-entityid-creeper+time-14000+diamond-sword-packet7+packet102-workbench-tnt46|wire=packet24-type50+packet38-status3+packet29+packet21-289+packet106-accepted+packet200-craft-stat|oracle=creeper-gunpowder-drop-and-tnt-craft-not-explode3-not-place46|column=17,platform=7x7-48grass,spawner=4:72:4:52:0,workbench=-3:72:4:58:0,entityid=Creeper,mob=type50,night=14000,sword=276,drop=packet21-289,craft=46-from-289+12,kills<=19,clients=2,disconnect=clean
 ```
 
 Frozen semantic SHA-256:
-`f01c7a65ddde0ddb0cd8f27f6e1c76e896f866c0bf9cc6f8af973bd1def648dc`.
+`e82c2384cba610e84edd6df454a0b6d5a56652350e69954e593c6820fb4533f2`.

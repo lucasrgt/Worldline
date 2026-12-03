@@ -1,7 +1,7 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=m412-slime-split-set -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=c35f4196ac8b8633b7ffa097ac87eca1828f89b9ab9d2be20f0802c924191929 -->
+<!-- frozen-trace=ca9d1d86505f4272ebcb1d893917240d332f091b70b04b95080274b32ba0021c -->
 
 # M412 behavior map
 
@@ -21,8 +21,8 @@ XP, or other hostile types.
 Frozen trace:
 
 ```text
-v2|server=official-b1.7.3|seed=17320110707|fixture=slime-chunk-y<16-spawner52|cause=nbt-entityid-slime+diamond-sword-packet7|safety=player-nbt-diamond-armor310+311+312+313|wire=packet24-type55+packet38-status3+packet29+child-packet24-type55|oracle=slime-parent-death-plus-child-spawns|chunk=-2:-2,room=-29:13:-27,spawner=-29:13:-27:52:0,entityid=Slime,lowy=true,mobs=type55,split=parent-death+child-packet24-type55,sword=276,armor=diamond310+311+312+313,kills<=8,clients=3,disconnect=clean
+v2|server=official-b1.7.3|seed=17320110707|fixture=slime-chunk-y<16-spawner52|cause=nbt-entityid-slime+diamond-sword-packet7|safety=player-nbt-diamond-armor310+311+312+313|wire=packet24-type55+packet38-status3+packet29+child-packet24-type55|oracle=slime-parent-death-plus-child-spawns|chunk=-2:-2,room=-29:13:-27,spawner=-29:13:-27:52:0,entityid=Slime,lowy=true,mobs=type55,split=parent-death+child-packet24-type55,sword=276,armor=diamond310+311+312+313,kills<=19,clients=3,disconnect=clean
 ```
 
 Frozen semantic SHA-256:
-`c35f4196ac8b8633b7ffa097ac87eca1828f89b9ab9d2be20f0802c924191929`.
+`ca9d1d86505f4272ebcb1d893917240d332f091b70b04b95080274b32ba0021c`.

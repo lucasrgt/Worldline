@@ -59,6 +59,7 @@ public final class FireDamageSmoke {
       actor.useHeldItemOnBlock(rack, BlockFace.UP);
       actor.awaitBlock(flame, new BlockState(51, 0));
       require(actor.health() == 20, "pre-fire Packet8 health drift");
+      worldline.test.WorldlineSmokeAwait.observe(actor, 65);
       pose = actor
                  .moveAndObserve(flame.x() + 0.5D - pose.x(), flame.y() - pose.y(),
                      flame.z() + 0.5D - pose.z(), 5)

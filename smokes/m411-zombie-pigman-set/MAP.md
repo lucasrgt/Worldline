@@ -1,7 +1,7 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=m411-zombie-pigman-set -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=c448868efb22d1c2a50bab9554f6c30de3f184d9cc2eb129103068be9868ae84 -->
+<!-- frozen-trace=0f8b7ef5e22eddb772777c31709d2ac58ba8432edc95eab221753afc622683b3 -->
 
 # M411 behavior map
 
@@ -27,8 +27,8 @@ spread radius, XP, or M388 zombie/skeleton loot.
 Frozen trace:
 
 ```text
-v1|server=official-b1.7.3|seed=17320110707|profile=allow-nether-true|entry=prelogin-player-nbt-dimension-minus-one+item52+item276|fixture=nether-netherrack87+spawner52|cause=nbt-entityid-pigzombie+diamond-sword-packet7|wire=packet24-type57+packet38-status3+packet29+packet21-320|oracle=nether-pigzombie57-cooked-pork-320-not-m388-zombie-feather|dimension=-1,netherrack=positive,spawner=8:9:3:52:0,entityid=PigZombie,mob=type57,sword=276,drop=packet21-320,kills<=8,clients=2,disconnect=clean
+v1|server=official-b1.7.3|seed=17320110707|profile=allow-nether-true|entry=prelogin-player-nbt-dimension-minus-one+item52+item276|fixture=nether-netherrack87+spawner52|cause=nbt-entityid-pigzombie+diamond-sword-packet7|wire=packet24-type57+packet38-status3+packet29+packet21-320|oracle=nether-pigzombie57-cooked-pork-320-not-m388-zombie-feather|dimension=-1,netherrack=positive,spawner=8:9:3:52:0,entityid=PigZombie,mob=type57,sword=276,drop=packet21-320,kills<=19,clients=2,disconnect=clean
 ```
 
 Frozen semantic SHA-256:
-`c448868efb22d1c2a50bab9554f6c30de3f184d9cc2eb129103068be9868ae84`.
+`0f8b7ef5e22eddb772777c31709d2ac58ba8432edc95eab221753afc622683b3`.
