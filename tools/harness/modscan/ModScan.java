@@ -42,6 +42,8 @@ public final class ModScan {
       Path classes = compileTool(root);
       List<String> command = new ArrayList<>(List.of(
           javaTool("java"),
+          // The scanner JVM gets the launcher's heap ceiling, so -Xmx1g on the launcher holds.
+          "-Xmx" + (Runtime.getRuntime().maxMemory() >> 20) + "m",
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "-cp", classes.toString(),
