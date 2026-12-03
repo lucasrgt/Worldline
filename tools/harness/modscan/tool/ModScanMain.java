@@ -9,7 +9,8 @@ import java.util.Properties;
 
 /**
  * CLI coordinator for {@code scan}, {@code inventory}, {@code conflicts}, {@code all},
- * {@code era-delta}, {@code mod-surface-1.2.5}, and {@code mod-surface-b1.7.3}.
+ * {@code era-delta}, {@code mod-surface-1.2.5}, {@code mod-surface-b1.7.3}, and
+ * {@code mod-surface-gaps}.
  */
 public final class ModScanMain {
   private ModScanMain() {
@@ -27,7 +28,8 @@ public final class ModScanMain {
   private static void execute(String[] args) throws Exception {
     if (args.length < 2) {
       throw new IllegalArgumentException(
-          "usage: <scan|inventory|conflicts|all|era-delta|mod-surface-1.2.5|mod-surface-b1.7.3>"
+          "usage: <scan|inventory|conflicts|all|era-delta|mod-surface-1.2.5|mod-surface-b1.7.3"
+              + "|mod-surface-gaps>"
               + " [options] <path...>");
     }
     String command = args[0];
@@ -42,6 +44,10 @@ public final class ModScanMain {
     }
     if ("mod-surface-b1.7.3".equals(command)) {
       ModSurfaceB173Runner.run(args, root);
+      return;
+    }
+    if ("mod-surface-gaps".equals(command)) {
+      ModSurfaceGaps.run(args);
       return;
     }
     Path outFile = null;
