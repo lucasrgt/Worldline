@@ -75,14 +75,15 @@ final class ServerLockstepKnot {
   }
 
   /** The JVM options and main class of one knot twin process, after the lockstep agent options. */
-  static List<String> command(Path classes, ServerLockstepVariant variant, Path official, List<String> lockstepAgent,
-      List<String> extraAgent, Path script, Path trace, Path world, TwinJava twin) {
+  static List<String> command(Path classes, ServerLockstepVariant variant, Path official, List<String> gameOptions,
+      List<String> lockstepAgent, List<String> extraAgent, Path script, Path trace, Path world, TwinJava twin) {
     List<String> command = new ArrayList<>(List.of(twin.executable(), "-Xmx1g"));
     if (twin.isModular()) {
       command.addAll(List.of("--add-exports", ASM + "=ALL-UNNAMED", "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "--add-opens", "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED"));
     }
     command.add("-Djava.awt.headless=true");
+    command.addAll(gameOptions); // the game's own twin options, as for the official twin (1.2.5: hashCode=2)
     command.addAll(variant.jvmArgs);
     if (variant.hooks.equals("stationapi")) {
       Path bootstrap = stationApiAgent.resolveSibling("stationapi-bootstrap.jar");
@@ -148,6 +149,78 @@ final class ServerLockstepKnot {
     System.out.print(ProcessCapture.require(root, run, 180));
     Files.writeString(staging.resolve(COMPLETE), mappings + "\n");
     Files.move(staging, twinDir, StandardCopyOption.ATOMIC_MOVE);
+  }
+
+  /**
+   * Renames the official server names in the game's agent policy lines ({@code noop OWNER#NAME(DESC)},
+   * {@code comparable OWNER FIELD...}, {@code tickset OWNER FIELD}) to the variant's intermediary names,
+   * since Knot loads the game remapped. Every name must be in the mappings.
+   */
+  static List<String> intermediaryPolicy(List<String> officialLines, Path mappingsJar) throws IOException {
+    if (officialLines.isEmpty())
+      return officialLines;
+    Map<String, String> classes = new java.util.HashMap<>(), members = new java.util.HashMap<>();
+    String owner = null;
+    int column = -1;
+    try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(mappingsJar.toFile())) {
+      String text = new String(zip.getInputStream(zip.getEntry("mappings/mappings.tiny")).readAllBytes(),
+          java.nio.charset.StandardCharsets.UTF_8);
+      for (String line : text.split("\n")) {
+        String[] p = line.split("\t", -1);
+        if (column < 0) {
+          column = List.of(p).indexOf("serverOfficial") - 2; // header: tiny 2 0 namespaces...
+          if (column < 1) throw new IllegalStateException(mappingsJar + " has no serverOfficial namespace");
+        } else if (p[0].equals("c")) {
+          owner = p.length > column && !p[column].isEmpty() ? p[column] : null;
+          if (owner != null) classes.put(owner, p[1]);
+        } else if (owner != null && p.length > column + 2 && !p[column + 2].isEmpty()) {
+          members.put(owner + "#" + p[column + 2] + " " + p[2], p[3]); // the descriptor is intermediary
+        }
+      }
+    }
+    List<String> lines = new ArrayList<>();
+    for (String line : officialLines) {
+      String[] word = line.split(" ");
+      StringBuilder out = new StringBuilder(word[0]);
+      String type = null;
+      for (int index = 1; index < word.length; index++) {
+        String token = word[index];
+        int hash = token.indexOf('#'), paren = token.indexOf('(');
+        if (hash > 0) {
+          type = token.substring(0, hash);
+          String desc = remapDesc(token.substring(paren), classes);
+          out.append(' ').append(rename(classes, type)).append('#')
+              .append(rename(members, type + "#" + token.substring(hash + 1, paren) + " " + desc)).append(desc);
+        } else if (type == null) {
+          type = token;
+          out.append(' ').append(rename(classes, token));
+        } else {
+          String prefix = type + "#" + token + " ";
+          List<String> fields = members.keySet().stream() // a field key's descriptor never starts with (
+              .filter(key -> key.startsWith(prefix) && !key.startsWith("(", prefix.length())).toList();
+          if (fields.size() != 1)
+            throw new IllegalStateException("no single field " + prefix + "in " + mappingsJar);
+          String field = fields.get(0);
+          out.append(' ').append(members.get(field));
+        }
+      }
+      lines.add(out.toString());
+    }
+    return lines;
+  }
+
+  private static String rename(Map<String, String> names, String key) {
+    String name = names.get(key);
+    if (name == null) throw new IllegalStateException("no intermediary name for " + key);
+    return name;
+  }
+
+  private static String remapDesc(String desc, Map<String, String> classes) {
+    java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("L([^;]+);").matcher(desc);
+    StringBuilder out = new StringBuilder();
+    while (matcher.find())
+      matcher.appendReplacement(out, "L" + classes.getOrDefault(matcher.group(1), matcher.group(1)) + ";");
+    return matcher.appendTail(out).toString();
   }
 
   private static String tool(String name) {

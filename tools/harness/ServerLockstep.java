@@ -291,14 +291,17 @@ public final class ServerLockstep {
     Path workspace = twin.isModular() ? game.mappedBin(root) : mappedR8, official = game.officialJar(root);
     String gameCp = side.equals("mapped") ? workspace + java.io.File.pathSeparator + classes.resolve("resources")
         : official.toString();
-    List<String> policy = new ArrayList<>(game.policyLines(side));
+    boolean knotLaunch = variant != null && variant.launch.equals("knot");
+    List<String> policy = new ArrayList<>(knotLaunch
+        ? ServerLockstepKnot.intermediaryPolicy(game.policyLines("official"), variant.mappings())
+        : game.policyLines(side));
     policy.addAll(extraPolicy);
     if (variant != null) policy.addAll(variant.prepare(world));
-    if (variant != null && variant.launch.equals("knot")) {
+    if (knotLaunch) {
       Path twinDir = ServerLockstepKnot.preparedTwin(variant);
       List<String> options = ServerLockstepAgent.options(agentJar, twinDir, List.of(), policy, world);
-      List<String> knot = ServerLockstepKnot.command(classes, variant, official, options, agent, script,
-          trace, world, twin);
+      List<String> knot = ServerLockstepKnot.command(classes, variant, official, game.jvmOptions(), options, agent,
+          script, trace, world, twin);
       return ServerLockstepProcesses.start(knot, world, trace, mode);
     }
     if (variant != null) // jar-mod install order: the overlays shadow the official classes they replace
