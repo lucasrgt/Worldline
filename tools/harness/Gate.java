@@ -163,7 +163,8 @@ public final class Gate {
         Path sourceRoot = root.resolve("tools/harness");
         List<Path> sources = new ArrayList<>();
         for (Path directory : List.of(sourceRoot, sourceRoot.resolve("pins"),
-                sourceRoot.resolve("subsystems"), sourceRoot.resolve("crosscheck")))
+                sourceRoot.resolve("subsystems"), sourceRoot.resolve("crosscheck"),
+                sourceRoot.resolve("docvalues")))
             try (Stream<Path> stream = Files.list(directory)) {
                 stream.filter(path -> path.toString().endsWith(".java")).forEach(sources::add); }
         sources.sort(null);

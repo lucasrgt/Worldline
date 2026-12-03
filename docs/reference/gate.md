@@ -43,9 +43,9 @@ resolve replays the whole domain. `WORLDLINE_QUALIFY_CHANGED_PLAN=1` prints the 
 The default gate runs these steps in order and stops at the first failure; `--runtime` adds the
 JAR, mapping and toolchain checks and `mapping-batches`.
 
-1. `configuration`, `oracle-consumers`, `evidence-pins`, `docs`, `responsibilities`,
+1. `configuration`, `oracle-consumers`, `evidence-pins`, `docs`, `doc-values`, `responsibilities`,
    `commit-policy`, `ratchets`: configuration, the consumer contract, PIN hashes, the docs index,
-   package owners, commit history and one-way counts.
+   computed documentation values, package owners, commit history and one-way counts.
 2. `harness-self-tests`, `cross-oracle`, `contracts`, `pack-doctor`, `optimization`: the harness's
    own tests, the cross-oracle checks, the [contracts drift check](contracts.md#drift-check), the
    [Pack Doctor](pack-doctor.md) tests on first-party fixtures and the optimization catalog.
@@ -88,3 +88,22 @@ line.
 - Runner JVMs (the oracle entry points and their orchestrators) take no slot: they only start and
   hash game JVMs. If a runner is killed, the game JVMs it started can outlive it without a slot
   until they end.
+
+## Synchronizing doc values
+
+Counts, ratios, percentages, and census totals reported across `README.md` and `docs/` are
+computed directly from committed manifests, PINs, coverage ledgers, protocol suites, wire
+traces, and census TSVs and bound inside inline HTML comment markers:
+
+```markdown
+<!-- worldline:value KEY -->VALUE<!-- /worldline:value -->
+```
+
+- `java tools/harness/DocValues.java --check` verifies every marker across maintained Markdown
+  files (`--list` prints all computed keys and values); the default gate runs this check as the
+  `doc-values` step.
+- `java tools/harness/DocValues.java --write` updates every marker value in place from the live
+  repository sources.
+- Unknown keys, mismatched values, malformed tags, unclosed markers, nested markers, and
+  unmatched closing tags fail `--check` and the default gate with file, line, key, expected value,
+  and actual value; markers inside fenced code blocks or inline code spans are ignored.
