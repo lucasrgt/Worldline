@@ -8,7 +8,8 @@
 A raised `7x7` grass platform with a one-block stone rim seats iron
 chestplate `307` through player NBT slot `102`, which occupies personal
 window-0 slot `6` at damage `0`. One default spawner `52` is retargeted
-to `Zombie`. At explicit Normal difficulty `2`, the Packet24 type `54`
+to `Zombie`. At Easy difficulty `1` (Beta 1.7.3 ignores the `difficulty`
+key; `spawn-monsters=true` sets 1), the Packet24 type `54`
 melee is absorbed without a damaging Packet7 poke. Packet8 records the
 reduced health drop `20->19` (damage 1). Packet103 raises the worn
 chestplate damage from `0` to `2`, matching the unreduced incoming
