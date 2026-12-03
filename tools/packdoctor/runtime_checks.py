@@ -20,7 +20,7 @@ HARNESS = re.compile(r"^(?:Caused by: |Exception in thread \"main\" )?([\w$.]+(?
 
 def harness_problem(trial):
     """The harness's own refusal of a run (a script it rejects, an agent refusal), which is not a pack crash."""
-    text = trial.log_text() + "\n" + (trial.directory / "driver.log").read_text(errors="replace")
+    text = trial.log_text()  # the driver log always ends with "lockstep twin failed" when the game fails
     refused = re.search(r"LOCKSTEP_AGENT_REFUSED .*", text)
     if refused:
         return refused[0]
@@ -68,13 +68,15 @@ def cause(trial, facts):
 
 def boot_findings(trial, culprits, facts):
     kind, message, mod, cls, method = cause(trial, facts)
+    details = [line.strip(" \t-") for line in trial.log_text().splitlines()
+               if re.match(r"^\s+- ", line) and ("requires" in line or "missing" in line or "Install" in line)][:4]
     out = []
     for name in culprits:
         out.append(finding("runtime.boot", "crash", "broken", name, f"the pack does not boot: {kind}",
                            root=f"boot:{kind}:{cls}:{method}", kind="runtime", cls=cls, method=method,
                            mods=culprits, evidence=[f"{kind}: {message}" if message else kind,
                                                     f"thrown under {mod}" if mod != "-" else "no mod frame",
-                                                    f"twin log: {trial.log}"],
+                                                    *details, f"twin log: {trial.log}"],
                            repro={"mods": culprits, "steps": [f"Boot the official server with only "
                                                               f"{', '.join(culprits)} on the same loader."]},
                            fix="Fix the exception at the class and method shown; the other mods only need to be "
