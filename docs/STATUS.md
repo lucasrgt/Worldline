@@ -33,7 +33,7 @@ Each line is the `inputs` of the entry's PIN under `evidence/1.2.5/`.
 
 | Entry | Covered | Twins |
 | --- | --- | --- |
-| `vanilla/server-simulation` | 7 lockstep cases: world-only, players-actions, nether and four generated cases; mapped twin 3985/5639 methods | official and mapped |
+| `vanilla/server-simulation` | 31 lockstep cases: 7 baseline cases (`world-only`, `players-actions`, `nether`, `generated-12500001..04`) plus `desert-well-125` and 23 multi-player tail cases; official server JAR aggregate 4490/5587 methods, 181556/212417 instructions, 15990/21067 branches (simulation 12537/15339 raw, 12537/14728 reachable = 85.1%) | official and mapped |
 | `vanilla/client-simulation` | 6 client lockstep cases scoped to the mod surface | official and mapped |
 | `vanilla/wire` | Protocol 29 single-client 19-stage and two-client 5-stage sessions | official only |
 | `vanilla/worldgen` | The 1.2.5 terrain suites; mapped twin 3753/4173 branches | official and mapped |

@@ -57,7 +57,7 @@ host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1..4`)
 | `tools/harness/lockstep/mapped/`, `official/` | Beta 1.7.3 name-dependent bindings: `LockstepGame` routes to `*LockstepWorlds`, `*LockstepPlayers`, `*LockstepInputs`, `*LockstepSinks`, `*LockstepRegistry` and the socketless `NetworkManager` |
 | `tools/harness/lockstep/mapped125/`, `official125/` | Minecraft 1.2.5 name-dependent bindings: Anvil 256-height chunks, three dimensions, Protocol 29 framing, foodStats, XP, active potions, enchantments and stack NBT |
 | `tools/harness/lockstep/evidence/` | Frozen Beta 1.7.3 scripts, SHA-256 files, coverage TSV and published `m1-world` trace |
-| `evidence/1.2.5/vanilla/server-simulation/` | Frozen Minecraft 1.2.5 scripts, SHA-256 files, mapped-twin JaCoCo `coverage.tsv` and schema-2 `PIN` |
+| `evidence/1.2.5/vanilla/server-simulation/` | Frozen Minecraft 1.2.5 scripts, SHA-256 files, official-JAR JaCoCo `coverage.tsv` and schema-2 `PIN` |
 | `tools/harness/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
 | `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
 | `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
@@ -1394,7 +1394,7 @@ Auditing all 744 classes of `minecraft-1.2.5-server.jar` found 22 no-arg `new Ra
 ### Frozen 1.2.5 vanilla evidence
 
 Bound under `evidence/1.2.5/vanilla/server-simulation/PIN` (`schema=2`,
-`evidence.sha256=3523593c5ae4017d3c646d895d3d11ee795fcfc48fe5269b588c536174b3e656`) and registered
+`evidence.sha256=c576ad9d872058b9d12c16bff2b1018485c591a36ae04d6d2d3ab2d09487cd51`) and registered
 as `1.2.5/vanilla/server-simulation` in `evidence/manifest.properties`. Every case matches across
 all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 
@@ -1402,48 +1402,65 @@ all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 | --- | --- | --- |
 | `world-only` | Version 4. Mobs off, default Anvil 256-height worldgen with structures, 196-block preload (625 chunks), client anchor, 100 ticks | `49fffdcc922bdb009c26b4e6d089ebba7304efea6136872b7c7fd663b4538b27` |
 | `players-actions` | Version 4. Three Protocol 29 clients for 240 ticks: Anvil y=160/161 stone brick and lit redstone lamp, digging, crafting, `/xp` and enchanting table (`Packet108EnchantItem` + wire GZIP NBT enchanted sword), Swiftness and Splash Harming potions, brewing stand, cauldron, fence gate, bed, minecart, sign, `/gamemode 1` + `creative-slot`, sprinting/hunger exhaustion, 1.2.5 mobs, charged bow (`stop-use`), ender pearl, XP bottle, golden apple regeneration, `/kill` and respawn, rejected click, speed kick, logout | `8b006f0a7da88e1b3e9be5c9d93073983f4bda80d4cd59c031d1d2490e0013e9` |
-| `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) ticked for 220 ticks, only the Overworld preloaded: obsidian portal travel via `Teleporter` (tick 110), Nether world inputs once alice is there (Ghast, PigZombie, Blaze, LavaSlime, Nether brick/fence/wart), Nether digging/combat, `/kill` and Overworld respawn, End portal travel (tick 180, dragon and crystals spawn as the End loads) and End world inputs (Enderman, End stone) | `8c44cc8b1c9ba5ff34b3ca58c15981683a1db2ea648960c87b7c29f3c88728f4` |
+| `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) ticked for 220 ticks, only the Overworld preloaded: obsidian portal travel via `Teleporter`, Nether world inputs, Nether digging/combat, `/kill` and Overworld respawn, End portal travel and End world inputs | `8c44cc8b1c9ba5ff34b3ca58c15981683a1db2ea648960c87b7c29f3c88728f4` |
 | `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `9902440c92f5fbc3ad71dfa791fa2224ba79b57c8f6f9d03e2bedd44fb40ece4` |
 | `generated-12500002` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `d40acdd5978ec4725030f694d4a53aec0882e6e8ba88c43eda64da552c06b16f` |
 | `generated-12500003` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `dd48e12b75def177db67cf9be2c1f2cc5a104b540893b849531108bdac774eac` |
 | `generated-12500004` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `9a34dfe5ebe8faf4e7da87e17924978f020c4e3bd9fef2a2d9c0ba9c50173689` |
+| `desert-well-125` | `WorldGenDesertWells` and desert biome generation at seed `17320110707` `(-1520, 70, -1328)` | `f0f4a190968e0a18523b49395192a5746d24112fc38859905c30a048f66952a8` |
+| `mp-biomes-reload-tail` | Taiga + `DEFAULT_1_1` worldgen and 320-block outside-spawn chunk unload / Anvil NBT / `TileTicks` reload | `0cc24c7164d52488d522b91ae217504bc61e4b80775c07b12e810584fda7fe0e` |
+| `mp-blocks-chest-sign-tail` | Chest topologies and blocked lids, wall/post signs, button/lever orientations, repeaters, panes, ladders, beds | `dec0750c41777fd977337bc3318bcd58ba978011606bda916b6ffd85a5dcf646` |
+| `mp-boats-fishing-animals-edges-tail` | Flat 4-player `FishHook` line snap and catch, high-speed boat collisions, animal breeding/`FollowParent`, chest and step-wire matrices | `c5fa0ccb671ab83a5b95840d47c059674101417d064bd7f514fadcb9d36d3345` |
+| `mp-boats-fishing-sleep-tail` | Multi-player boat breaks/collisions, fishing bites, bed orientation/sleep checks, paintings, signs | `ae1cf7e04de2f3f1cd0082d6270b6f2a960d00cc971f35315c2e30a189ebc064` |
+| `mp-combat-entities-jungle-tail` | Jungle worldgen, hostile mob AI, creeper swell/record drop, squid, food exhaustion/starve, damage types, PvP | `e6816835777cdfd97636c7229521f5acba3c6b94069575ac65829155b28a229d` |
+| `mp-containers-items-enchant-brew-tail` | Double chests, furnaces, workbench, brewing stands, cauldrons, enchanting table, potions, maps, jukebox, cake, slabs | `4b06b07f57c7f4b94c4c806c3601dcc1f85aa8038392aa25f527dc9a8d858c72` |
+| `mp-dragon-portal-bed-chest-tail` | `Teleporter.createPortal` over Nether lava, `EntityDragon` death sequence, dragon egg, exit portal, bed and 2-player sleep checks | `631ce43358856d5ce9d9c8a2da1ebe04cde10d7b4334df1fa2087daabfca3190` |
+| `mp-end-dragon-stronghold-tail` | Stronghold generation, `EntityEnderEye`, 12-frame End portal, End travel, `EntityDragon` crystals/kill/egg, bed End explosion | `28108fefe531970faefaeba0459d6ba5f4576b40c5fdf4b23052367cdb79495b` |
+| `mp-farming-mushrooms-trees-tail` | Big mushrooms, mycelium, redstone ore, oak/spruce/birch/2x2 jungle saplings, wheat/stems, vines, upside-down stairs, ice/snow/panes | `085c90dc2d0279d729bf3ae4b2ed3f308c70e95c050e5a866ea7043a5655c8f8` |
+| `mp-mechanics-tail` | Redstone step matrix, X/Z portals, sprint/crit/enchant attacks, projectile trajectories, wolf combat, golems, dragon egg | `31907112d17477d197032680ed1c0df2371b5097ea8959eb5eed25d7e7a97b9d` |
+| `mp-minecarts-rails-tail` | Empty/chest/furnace minecarts, rail slopes/curves/junctions, powered/detector rails, collisions, derail | `c44ef258d39d2fc9293051be88493d962741b151b56da8ed8da75adfa7e15fd3` |
+| `mp-mobs-taming-breeding-tail` | Ocelot tempt/tame/sit-on-block/breed, wolf tame/beg/heal/wet/breed/teleport, followParent, mooshrooms, silverfish, endermen | `2955280698480a850f8416fc3085ffe47d9fe3962c3ceeb97111c31955c92f81` |
+| `mp-ores-doors-golems-beds-tail` | Ores, silverfish blocks, ice, mushroom caps, slabs, stems, cake, pressure plates, pistons, beds, sleep, `EntityAIBreakDoor`, paintings | `09974963cdd526e1d01e23eb6d8bedf8ce9ca7521f2e6512118519900a298283` |
+| `mp-peaceful-creative-edges-tail` | Difficulty 0 peaceful, `pvp 0`, creative mode/abilities, spawn protection, `y=255`/`y=0`/`y<-64` void edges, server commands | `fe65417f304ea2ee1b03c8bd2018955ecf0854f2897a87ec472b07d0bf81842a` |
+| `mp-rails-carts-redstone-tail` | Minecart variants, sloped/curved/powered rails, 6-direction pistons and 12/13 push limits, 6-side redstone/repeaters, dispensers | `3996a5fe775bf15b01af04f51b0db388a82936dc42571f24f1ffe05384d40e77` |
+| `mp-rails-teleporter-fire-edges-tail` | Long `BlockRail` recursion and T-switches, `BlockFire` rain/wool burn, projectile cobweb/water checks, sticky piston retract/fail | `012cb19b64d336c7a4b94ed8860616845d81050f01d9b2d4e67ff126e43ad306` |
+| `mp-redstone-pistons-tail` | Redstone circuits, 6-dir pistons, moving blocks, repeaters, torch burnout, lamps, doors, dispensers, note blocks, TNT | `083b551be9900a3da9b6d5084106b6eaccf75a74df556d9df035b5e8c255b725` |
+| `mp-redstone-stems-carts-combat-tail` | `14x14` `BlockStem` farm, chest directional/ocelot checks, 6-face lever/button lamps, furnace/storage minecarts, Nether/End combat | `2acca9e67779550d899c5865b543e23c670a240807a1b0aec42958d8bd0fbe8f` |
+| `mp-thunder-nether-edges-tail` | Thunderstorm lightning, Nether `Teleporter`, Blaze, Ghast fireball deflection, MagmaCube, PigZombie, NetherWart, fire spread/rain | `991c32eb234cf1b07bd7c4bd68aacb2a348c8f895b2b930608a8a08840200299` |
+| `mp-villages-ai-combat-edges-tail` | 74-door village, 21 villagers (`EntityAIVillagerMate`, `EntityAIPlay`, `EntityAIFollowGolem`), `VillageSiege`, wolf/ocelot teleport, combat | `2e80cc6465e9564adc0c8374dc3c1a976c6ba3ed12d9b818abd5296c70342f0c` |
+| `mp-villages-golems-siege-tail` | Flat village, 24 sunlit doors, villager breeding, daytime baby `AIPlay`/`FollowGolem`, midnight `VillageSiege`, zombie door breaking | `5be518d64afba5ce5b3c1488fec8021c53640c6d4b19f334d467d9fc3b63ea74` |
+| `mp-world-border-tail` | World bounds at `y=-1`, `y=256`, and `x=30000000`/`z=30000000` across block/metadata/light/snow queries | `5695b765b7295e704f6ffb5b008243d497cc77ce98e4aa4961c336d9ee623d18` |
+| `mp-world-weather-panes-signs-tail` | Outside-spawn snow/ice weather, `EyeOfEnder` stronghold, watered stems/vines/mycelium, 2-high panes/signs/ladders, high-Y Anvil reload | `584f6e1f91dc76b1c2e29ca98c40493f56171e48deb033605580912e574d03ff` |
 
-### Minecraft 1.2.5 coverage (JaCoCo 0.8.12, mapped twin)
+### Minecraft 1.2.5 coverage (JaCoCo 0.8.12, official server JAR)
 
-Measured with `WORLDLINE_LOCKSTEP_COVERAGE=1 WORLDLINE_LOCKSTEP_COVERAGE_TWIN=mapped` using the
-same `ServerLockstepSubsystems` exclusion rules as Beta 1.7.3 (extending `excluded` only for
-1.2.5 non-simulation infrastructure: `Anvil*`, `RCon*`, `PlayerUsageSnooper*`, `Profiler*`,
-`IThreadedFileIO`, `IServer`, `PostHttp`, `IProgressUpdate`). Per-class results are frozen in
-`evidence/1.2.5/vanilla/server-simulation/coverage.tsv`.
+Measured with `WORLDLINE_LOCKSTEP_COVERAGE=1 WORLDLINE_LOCKSTEP_PARALLEL=1 java -Xmx1g tools/harness/Gate.java --server-lockstep verify --game 1.2.5`
+using `ServerLockstepSubsystems` (`excluded` adds `Anvil*`, `RCon*`, `PlayerUsageSnooper*`,
+`Profiler*`, `IThreadedFileIO`, `IServer`, `PostHttp`, `IProgressUpdate`). Per-class results are
+frozen in `evidence/1.2.5/vanilla/server-simulation/coverage.tsv`.
 
-| Run | Methods run | Lines | Branches | Simulation lines | Simulation branches |
-| --- | --- | --- | --- | --- | --- |
-| `generated-12500001` | 2980 / 5639 | 17427 / 35568 | 8108 / 21043 | 12002 / 23476 (51.1%) | 6271 / 15313 (41.0%) |
-| `generated-12500002` | 3151 / 5639 | 18457 / 35568 | 8513 / 21043 | 12806 / 23476 (54.5%) | 6570 / 15313 (42.9%) |
-| `generated-12500003` | 3215 / 5639 | 18557 / 35568 | 8827 / 21043 | 12604 / 23476 (53.7%) | 6773 / 15313 (44.2%) |
-| `generated-12500004` | 2843 / 5639 | 16753 / 35568 | 7803 / 21043 | 11379 / 23476 (48.5%) | 5993 / 15313 (39.1%) |
-| `nether` | 2605 / 5639 | 16063 / 35568 | 7347 / 21043 | 11256 / 23476 (47.9%) | 5880 / 15313 (38.4%) |
-| `players-actions` | 2980 / 5639 | 17133 / 35568 | 7853 / 21043 | 10909 / 23476 (46.5%) | 5628 / 15313 (36.8%) |
-| `world-only` | 1789 / 5639 | 10652 / 35568 | 4585 / 21043 | 7034 / 23476 (30.0%) | 3589 / 15313 (23.4%) |
-| aggregate (7 runs) | 3985 / 5639 | 24479 / 35568 (68.8%) | 12365 / 21043 (58.8%) | 17400 / 23476 (74.1%) | 9626 / 15313 (62.9%) |
+- **Baseline (7 frozen scripts, official JAR):** `3,963 / 5,587` methods (`70.9%`), `148,632 / 212,417` instructions (`70.0%`), `12,378 / 21,067` branches (`58.8%`); simulation `2,663 / 3,463` methods (`76.9%`), `9,641 / 15,339` raw branches (`62.9%`), `9,641 / 14,728` reachable branches (`65.5%`).
+- **31-script aggregate (official JAR):** `4,490 / 5,587` methods (`80.4%`), `181,556 / 212,417` instructions (`85.5%`), `15,990 / 21,067` branches (`75.9%` raw; `15,990 / 20,312` = `78.7%` reachable); simulation `3,031 / 3,463` methods (`87.5%`), `20,852 / 23,098` lines (`90.3%`), `135,669 / 149,149` instructions (`91.0%`), **`12,537 / 15,339` raw branches (`81.7%`), and `12,537 / 14,728` reachable branches (`85.12%`)** after subtracting `611` dead simulation branches in `tools/harness/subsystems/unreachable.tsv`.
 
-| Subsystem (1.2.5 aggregate) | Lines | Branches | Methods |
-| --- | --- | --- | --- |
-| block | 2946 / 4729 (62.3%) | 1828 / 3988 (45.8%) | 684 / 971 |
-| chunk | 5990 / 7272 (82.4%) | 3661 / 4689 (78.1%) | 629 / 752 |
-| entity | 6286 / 8832 (71.2%) | 2861 / 4830 (59.2%) | 1061 / 1408 |
-| excluded | 2254 / 5209 (43.3%) | 498 / 1442 (34.5%) | 488 / 1038 |
-| items | 2283 / 3713 (61.5%) | 1007 / 2396 (42.0%) | 432 / 622 |
-| other | 1426 / 1860 (76.7%) | 635 / 1114 (57.0%) | 280 / 375 |
-| server | 1116 / 1310 (85.2%) | 599 / 778 (77.0%) | 107 / 126 |
-| simulation | 17400 / 23476 (74.1%) | 9626 / 15313 (62.9%) | 2678 / 3478 |
-| spawner | 123 / 136 (90.4%) | 100 / 110 (90.9%) | 7 / 8 |
-| world | 2055 / 2507 (82.0%) | 1176 / 1696 (69.3%) | 297 / 339 |
+| Subsystem (1.2.5 official, 31 runs) | Lines | Branches | Dead B | Reachable branches | Methods |
+| --- | --- | --- | ---: | --- | --- |
+| `block` | 4149 / 4815 (86.2%) | 3070 / 4004 (76.7%) | 325 | 3070 / 3679 (83.4%) | 821 / 970 |
+| `chunk` | 6859 / 7169 (95.7%) | 4219 / 4691 (89.9%) | 48 | 4219 / 4643 (90.9%) | 663 / 740 |
+| `entity` | 7569 / 8607 (87.9%) | 3771 / 4834 (78.0%) | 226 | 3771 / 4608 (81.8%) | 1225 / 1407 |
+| `spawner` | 130 / 138 (94.2%) | 105 / 110 (95.5%) | 0 | 105 / 110 (95.5%) | 7 / 8 |
+| `world` | 2145 / 2369 (90.5%) | 1372 / 1700 (80.7%) | 12 | 1372 / 1688 (81.3%) | 315 / 338 |
+| **simulation** | **20852 / 23098 (90.3%)** | **12537 / 15339 (81.7%)** | **611** | **12537 / 14728 (85.12%)** | **3031 / 3463** |
+| `items` | 3026 / 3602 (84.0%) | 1530 / 2396 (63.9%) | 35 | 1530 / 2361 (64.8%) | 527 / 620 |
+| `other` | 1444 / 1749 (82.6%) | 752 / 1116 (67.4%) | 28 | 752 / 1088 (69.1%) | 307 / 366 |
+| `server` | 1081 / 1230 (87.9%) | 630 / 778 (81.0%) | 0 | 630 / 778 (81.0%) | 109 / 124 |
+| `excluded` | 2397 / 5058 (47.4%) | 541 / 1438 (37.6%) | 81 | 541 / 1357 (39.9%) | 516 / 1014 |
 
-Largest uncovered 1.2.5 simulation classes (missed branches): `World` 298, `EntityPlayer` 196,
-`EntityMinecart` 193, `BlockRedstoneWire` 136, `BlockChest` 130, `BlockButton` 118,
-`BlockPistonBase` 117, `WorldGenBigMushroom` 114, `EntityDragon` 99, `EntityFishHook` 98,
-`BlockRail` 91, `EntityAnimal` 87, `EntityLiving` 86, `EntityPainting` 84, `StructureComponent` 79.
+Largest remaining uncovered 1.2.5 simulation classes (missed raw / missed reachable branches):
+`World` (`ge`) 193 / 181, `EntityPlayer` (`ih`) 111 / 88, `EntityMinecart` (`aaw`) 74 / 63,
+`BlockPistonBase` (`le`) 70 / 46, `EntityLiving` (`ne`) 67 / 47, `EntityAnimal` (`br`) 65 / 5,
+`Entity` (`tv`) 63 / 40, `EntityDragon` (`vl`) 63 / 49, `Teleporter` (`vw`) 54 / 54,
+`StructureComponent` (`ln`) 52 / 52, `BlockMushroomCap` (`xi`) 43 / 1, `Chunk` (`my`) 42 / 36,
+`BlockBed` (`wt`) 41 / 25, `BlockPumpkin` (`gc`) 33 / 11, `EntityBoat` (`hi`) 33 / 22.
 
 ### Minecraft 1.2.5 Forge mod variants
 
@@ -1498,11 +1515,10 @@ draws and login handshake):
   gone since the 1.2.5 workspace is recompiled with the patched Fernflower. A version-4 script
   with `@ 1 spawn 2 ~0 0 Arrow 0` and `@ 2 spawn 1 ~0 0 PrimedTnt 0` (the `world-only` header with
   `anchor none`) now matches in all 4 processes, the arrow taking `motionX=3fe8bc5631d6cd01` in
-  both twins (trace `2669eced58903774441fe7aac7d8093fd04b743b3f0e654f1d8fd36bb29d0b7b`). It is not
-  frozen as 1.2.5 evidence yet. See the [Minecraft 1.2.5 reference](mc-1.2.5.md).
-- Minecraft 1.2.5 End boss fights (`EntityDragon` / Ender Crystal destruction and End portal exit
-  generation) are not yet scripted beyond End dimension initialization, preloading and Enderman
-  activity in `nether`.
+  both twins (trace `2669eced58903774441fe7aac7d8093fd04b743b3f0e654f1d8fd36bb29d0b7b`). Bare arrows,
+  End boss fights (`EntityDragon` crystal destruction, death animation, egg, and exit portal), and
+  1.2.5 weather/village/enchanting/brewing mechanics are exercised in the 24 tail scripts. See the
+  [Minecraft 1.2.5 reference](mc-1.2.5.md).
 
 
 ### Intermediate light values
