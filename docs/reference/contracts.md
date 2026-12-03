@@ -123,6 +123,10 @@ segment, and a `{param}` segment matches any name.
 | `saves-digest`, `saves-index` | 1 | stable | `tools/harness/saves`; every `.digest` and `index.txt` |
 | `saves-roundtrip-diff` | 1 | stable | the b1.7.3 round-trip diff |
 | `saves-roundtrip-diff-summary` | 1 | stable | the 1.2.5 round-trip diff summary |
+| `saves-schema` | 1 | stable | `tools/harness/saves`; value-free `saves-schema 1` files across b1.7.3 (36) and 1.2.5 (57) |
+| `anvil-chunk-nbt`, `anvil-entity-nbt`, `anvil-tile-entity-nbt` | 1 | stable, hand-edited | 1.2.5 Anvil chunk, 41 entity, and 11 TileEntity NBT schemas read by mods (`evidence/1.2.5/vanilla/saves/schemas/`) |
+| `anvil-level-dat-nbt`, `anvil-player-dat-nbt`, `anvil-map-data-nbt` | 1 | stable, hand-edited | 1.2.5 Anvil `level.dat`, `players/*.dat`, and `data/{idcounts,map_*}.dat` schemas |
+| `anvil-itemstack-nbt` | 1 | draft | 1.2.5 ItemStack `id`/`Count`/`Damage`/`Slot` + `tag`/`tag.ench[]` + custom mod keys |
 | `evidence-pin` | 2–3 | stable, hand-edited | every `PIN` |
 | `evidence-manifest` | 1–2 | stable, hand-edited | `evidence/manifest.properties` |
 | `protocol-receipt`, `verify-receipt` | 1 | stable | the protocol suite receipt and the verify receipts |
