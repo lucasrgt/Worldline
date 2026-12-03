@@ -9,11 +9,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -330,8 +328,10 @@ public final class ProbeJarBuilder {
     }
 
     public static String sha256(Path path) throws Exception {
-        byte[] digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path));
-        return HexFormat.of().formatHex(digest);
+        byte[] bytes = Files.readAllBytes(path);
+        return (String) Class.forName("HexDigest")
+                .getMethod("sha256Hex", byte[].class)
+                .invoke(null, (Object) bytes);
     }
 
     public static String tool(String name) {

@@ -47,6 +47,7 @@ public final class BuildPackDoctorProbes {
         javacCmd.add(asmJar.toString());
         javacCmd.add("-d");
         javacCmd.add(classesDir.toString());
+        javacCmd.add(root.resolve("tools/harness/HexDigest.java").toString());
         for (String file : List.of(
                 "ProbeJarBuilder.java",
                 "ModLoaderPdSources.java",
