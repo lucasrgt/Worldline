@@ -1,10 +1,11 @@
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
  * Deterministic UTF-8 LF TSV formatters for {@code era-delta-mod 1},
- * {@code era-delta-aggregate 1}, and public-safe {@code vanilla-era-delta 1}.
+ * {@code era-delta-aggregate 1}, and public-safe {@code vanilla-era-delta 2}.
  */
 final class EraDeltaWriter {
   private EraDeltaWriter() {
@@ -63,12 +64,18 @@ final class EraDeltaWriter {
     return sb.toString();
   }
 
-  static String formatVanillaDelta(List<EraDeltaModels.VanillaClassDelta> rows) {
+  /**
+   * Version 2 adds {@code correspondence_source}: which matchings map the class to Beta 1.7.3
+   * ({@code calamus+retromcp} when both name the same class, {@code calamus} or
+   * {@code retromcp} when only one does, {@code conflict} when they differ, {@code -} when none).
+   */
+  static String formatVanillaDelta(
+      List<EraDeltaModels.VanillaClassDelta> rows, Map<String, String> classChecks) {
     StringBuilder sb = new StringBuilder();
-    sb.append("# vanilla-era-delta 1\n");
+    sb.append("# vanilla-era-delta 2\n");
     sb.append("concept\tmc125_class\tmc125_client_obf\tmc125_server_obf\tb173_class\t")
         .append("b173_client_obf\tb173_server_obf\tclass_status\tmembers_total\t")
-        .append("same_semantics\tdifferent_equivalent\tnone\tdelta_notes\n");
+        .append("same_semantics\tdifferent_equivalent\tnone\tdelta_notes\tcorrespondence_source\n");
     for (EraDeltaModels.VanillaClassDelta r : rows) {
       row(sb,
           r.concept(),
@@ -83,9 +90,21 @@ final class EraDeltaWriter {
           Integer.toString(r.sameSemantics()),
           Integer.toString(r.differentEquivalent()),
           Integer.toString(r.noneCount()),
-          r.deltaNotes());
+          r.deltaNotes(),
+          source(classChecks.get(r.mc125Class())));
     }
     return sb.toString();
+  }
+
+  private static String source(String check) {
+    if (check == null) throw new IllegalStateException("class without a correspondence check");
+    return switch (check) {
+      case EraCorrespondence.AGREE -> "calamus+retromcp";
+      case EraCorrespondence.CALAMUS_ONLY -> "calamus";
+      case EraCorrespondence.RETROMCP_ONLY -> "retromcp";
+      case EraCorrespondence.DISAGREE -> "conflict";
+      default -> "-";
+    };
   }
 
   private static String joinSet(Set<String> items, int limit) {

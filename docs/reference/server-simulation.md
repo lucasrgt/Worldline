@@ -446,6 +446,7 @@ java tools/harness/Gate.java --server-lockstep verify-stationapi         # Knot,
 java tools/harness/Gate.java --server-lockstep verify-stationapi+probe   # the StationAPI probe
 java tools/harness/Gate.java --server-lockstep verify-ornithe            # Knot (Calamus gen2), loader-neutral
 java tools/harness/Gate.java --server-lockstep verify-ornithe+probe      # the Ornithe probe
+java tools/harness/Gate.java --server-lockstep verify-ornithe --game 1.2.5 # Knot (Calamus gen2 1.2.5), loader-neutral
 java tools/harness/Gate.java --server-lockstep freeze-VARIANT            # rewrite traces.sha256
 java tools/harness/Gate.java --server-lockstep baseline-VARIANT          # diff against loader-neutral
 java tools/harness/Gate.java --server-lockstep modgen-VARIANT-SEED-TICKS # generate v3 mod script

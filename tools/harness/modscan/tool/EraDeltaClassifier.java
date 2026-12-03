@@ -235,7 +235,7 @@ final class EraDeltaClassifier {
     return false;
   }
 
-  private String resolveB173Class(String mc125Class) {
+  String resolveB173Class(String mc125Class) {
     if (b173.namedClasses.containsKey(mc125Class)) return mc125Class;
     String renamed = EraDeltaRenames.CLASS_RENAMES.get(mc125Class);
     return (renamed != null && b173.namedClasses.containsKey(renamed)) ? renamed : null;

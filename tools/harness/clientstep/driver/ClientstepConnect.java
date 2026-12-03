@@ -94,6 +94,9 @@ public final class ClientstepConnect {
       ClientstepWire.call(counter, "closeTimer", new Class<?>[0]);
       ClientstepWire.call(tick, "drop", new Class<?>[] {int.class}, 0);
       counter = null; // the server ticks on its own no more: the client has left
+    } else if (closing < 0 && (Boolean) ClientstepWire.call(counter, "isTerminated", new Class<?>[0])) {
+      ClientstepWire.call(tick, "drop", new Class<?>[] {int.class}, 0);
+      counter = null; // server-initiated kick/disconnect: client is on GuiConnectFailed
     }
   }
 

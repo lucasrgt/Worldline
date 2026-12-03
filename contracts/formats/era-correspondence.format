@@ -1,0 +1,72 @@
+# The Minecraft 1.2.5 to Beta 1.7.3 correspondence table: one line per 1.2.5 class and per
+# declared member (fields and methods, no <clinit>), matched by Calamus gen2 identity (the same
+# intermediary name is the same class or member) and cross-checked against the RetroMCP-name
+# matching of era-delta. It is the input of the 1.2.5 bridge remap. Built from the official JARs,
+# so it stays local (local/era-delta/); only the format is committed.
+format era-correspondence
+status stable
+versions 1
+kind lines
+header era-correspondence {version}
+doc docs/reference/era-delta.md#correspondence-table-era-correspondence-1
+writer tools/harness/modscan/tool/EraCorrespondence.java sb\.append\("([a-z-]+) (?:1\\n)?"\)
+
+# agree: both matchings name the same Beta 1.7.3 class or member; agree-override: both name one
+# virtual method, RetroMCP through a supertype's declaration; calamus-only and retromcp-only: one
+# matching finds a counterpart; disagree: they name different ones; absent: neither does.
+enum check agree agree-override calamus-only retromcp-only disagree absent
+# An internal class name, or - when the side has none.
+type name /-|[A-Za-z0-9_$\/]+/
+# A member name (Calamus, official, Feather), <init>, or -.
+type member /-|<init>|[A-Za-z0-9_$]+/
+# A JVM descriptor in Calamus intermediary names, or -.
+type desc /-|\(?[\[A-Za-z0-9_$\/;]*\)?[\[A-Za-z0-9_$\/;]*/
+# owner#name:descriptor in RetroMCP names, or -.
+type retro /-|[A-Za-z0-9_$\/]+#[^ ]+/
+enum detail - descriptor-changed
+
+line c class
+  check check
+  intermediary name
+  mc125-client name
+  mc125-server name
+  b173-client name
+  b173-server name
+  feather-mc125 name
+  feather-b173 name
+  retromcp-mc125 name
+  retromcp-b173 name
+line f field noscan
+  check check
+  owner name
+  intermediary member
+  descriptor desc
+  b173-owner name
+  b173-descriptor desc
+  mc125-client member
+  mc125-server member
+  b173-client member
+  b173-server member
+  feather-mc125 member
+  feather-b173 member
+  retromcp-mc125 retro
+  calamus-b173 retro
+  retromcp-b173 retro
+  detail detail
+line m method noscan
+  check check
+  owner name
+  intermediary member
+  descriptor desc
+  b173-owner name
+  b173-descriptor desc
+  mc125-client member
+  mc125-server member
+  b173-client member
+  b173-server member
+  feather-mc125 member
+  feather-b173 member
+  retromcp-mc125 retro
+  calamus-b173 retro
+  retromcp-b173 retro
+  detail detail

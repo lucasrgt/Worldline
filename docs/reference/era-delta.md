@@ -15,7 +15,8 @@ Every classification is derived directly from official Mojang JAR bytecode
 (`local/artifacts/minecraft-1.2.5-{client,server}.jar` vs
 `local/artifacts/minecraft-b1.7.3-{client,server}.jar`) mapped through RetroMCP Tiny v2 mappings
 (`local/workspaces/{1.2.5,b1.7.3}/conf/mappings.tiny`) and optional Beta 1.7.3 Calamus, Nostalgia,
-and Feather mappings (`local/mappings/`).
+and Feather mappings (`local/mappings/`). The vanilla table and the correspondence table also match
+the eras by Calamus gen2 identity ([Calamus identity](#calamus-identity-matching)).
 
 ## Public safety boundary
 
@@ -27,11 +28,16 @@ counts enter git.
 
 ## Usage
 
-Regenerate the public vanilla-only delta table from official local JARs and mappings:
+Fetch the pinned Ornithe data once (it fails closed on a size or SHA-256 mismatch), then regenerate
+the public vanilla-only delta table and the local correspondence table:
 
 ```text
+java tools/mappings/AcquireMappings.java mappings/1.2.5/*.properties \
+  mappings/b1.7.3/calamus-intermediary-gen2.properties mappings/b1.7.3/feather-gen2-build.2.properties
 java -Xmx1g tools/harness/modscan/ModScan.java era-delta \
-  --vanilla-out tools/harness/modscan/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv
+  --vanilla-out tools/harness/modscan/vanilla-era-delta-1.2.5-vs-b1.7.3.tsv \
+  --correspondence-out local/era-delta/correspondence-1.2.5-b1.7.3.txt \
+  --findings-out local/era-delta/correspondence-findings.tsv
 ```
 
 Scan a local directory of Minecraft 1.2.5 mod archives into gitignored `local/era-delta/`:
@@ -46,6 +52,10 @@ Options:
 
 - `--out-dir DIR`: writes one `<mod>.tsv` per input archive plus ranked `aggregate.tsv`.
 - `--vanilla-out FILE`: writes the official vanilla-only 1.2.5 vs Beta 1.7.3 class delta TSV.
+- `--correspondence-out FILE`: writes the `era-correspondence 1` table (keep it under `local/`).
+- `--findings-out FILE`: writes every row where the Calamus and RetroMCP matchings differ (local).
+- The three outputs above need the pinned Calamus gen2 (`1.2.5`, `b1.7.3`) and Feather gen2
+  (`1.2.5+build.2`, `b1.7.3+build.2`) JARs in `local/mappings/` and stop when one is missing.
 - `--mc125-client PATH`, `--mc125-server PATH`: override official 1.2.5 JARs (auto-discovered from
   `artifacts/minecraft-1.2.5-{client,server}.properties`).
 - `--b173-client PATH`, `--b173-server PATH`: override official Beta 1.7.3 JARs (auto-discovered
@@ -162,16 +172,123 @@ bundled `com/jcraft/*`, `paulscode/*`, and `argo/*` libraries) and `12,798` non-
 `forge-ore-dict` and `forge-liquids` are non-vanilla loader categories (`0` rows in the vanilla-only
 table) and populate during local mod scans.
 
+## Calamus identity matching
+
+Calamus gen2 is a cross-version intermediary: a class or member that survives from Beta 1.7.3 to
+1.2.5 keeps one Calamus name. `EraCalamusIndex` reads both official JARs of each era through that
+era's pinned Calamus file, and `EraCorrespondence` matches the eras mechanically: the same
+intermediary name is the same class or member. Feather gen2 gives the readable names.
+
+- A Calamus file names a method only on the class that declares it first. An override takes the
+  name of the nearest supertype in the same JAR with the same official name and descriptor, as the
+  Fabric remapper does; private and static methods never inherit a name.
+- Hashed names (`f_…`, `m_…`) are the identity, so a member whose descriptor changed still
+  matches (`descriptor-changed`). Unhashed names (`<init>`, JDK overrides such as `compareTo`)
+  match only with the same intermediary descriptor.
+- A member missing from the 1.2.5 class is looked up through the Beta 1.7.3 supertypes, as the
+  RetroMCP matching does.
+
+Each 1.2.5 class and member is then checked against the RetroMCP-name matching above:
+
+| Check | Classes | Fields | Methods |
+| --- | ---: | ---: | ---: |
+| `agree` | 641 | 2,216 | 4,379 |
+| `agree-override` | 0 | 0 | 64 |
+| `calamus-only` | 9 | 444 | 487 |
+| `retromcp-only` | 9 | 33 | 140 |
+| `disagree` | 1 | 12 | 11 |
+| `absent` (neither) | 372 | 1,547 | 2,975 |
+| **Total** | **1,032** | **4,252** | **8,056** |
+
+- `agree-override`: both name one virtual method, and RetroMCP answers with a supertype's
+  declaration of it (for example `NBTTagFloat#write` against `NBTBase#writeTagContents`).
+- 151 methods and 20 fields keep their Calamus identity with a new descriptor; 146 of them agree
+  with RetroMCP.
+- The Calamus view has 12,308 members against 12,798 in the table above. RetroMCP names 490
+  members (287 fields, 203 methods) differently on the client and the server, so its union counts
+  them twice; Calamus gives each one identity. Both RetroMCP names are cross-checked.
+- Every official class outside the bundled libraries has a Calamus name in both eras.
+
+### Findings
+
+Every row that is not `agree`, `agree-override` or `absent` is a finding, listed by
+`--findings-out`. Samples were checked in the official bytecode.
+
+**Disagreements (24): Calamus is right in every sampled case.**
+
+| 1.2.5 (RetroMCP) | Calamus in b1.7.3 | RetroMCP in b1.7.3 | Bytecode evidence |
+| --- | --- | --- | --- |
+| class `GuiErrorScreen` | `GuiUnused` | `GuiErrorScreen` | `uw` and `ce` have the same fields, methods and colour constants; b1.7.3 `GuiErrorScreen` is the out-of-memory screen, which 1.2.5 calls `GuiMemoryErrorScreen` (`calamus-only`) |
+| `GuiSelectWorld#buttonRename`, `#buttonDelete` and their accessors (4) | swapped | same names | 1.2.5 stores the `selectWorld.delete` button in `m` (named `buttonRename`); Calamus pairs it with b1.7.3 `u`, which also holds the delete button |
+| `EntityBoat#velocityX/Y/Z`, `EntityMinecart#velocityX/Y/Z` (6) | the class's own fields (`field_9386_l`, ...) | `Entity#motionX/Y/Z` | `setVelocity(DDD)` writes `Entity.motion*` and then the class's own fields in both eras (boat `an,ao,ap` against `j,k,l`, minecart `au,av,aw` against `q,r,s`); RetroMCP matched a Feather alias of `motionX` |
+| `World#getChunkProvider` | `getIChunkProvider` | `getChunkProvider` | 1.2.5 `z()` and b1.7.3 `w()` both return the provider field; b1.7.3 `getChunkProvider` is the protected factory |
+| `World#getTopSolidOrLiquidBlock` | `findTopSolidBlock` | `getTopSolidOrLiquidBlock` | 1.2.5 `g(II)I` tests `blocksMovement` (plus a leaves check) like b1.7.3 `findTopSolidBlock`; b1.7.3 `getTopSolidOrLiquidBlock` also accepts liquids |
+| `Material#isOpaque` | `getIsTranslucent` | `getCanBlockGrass` | 1.2.5 `j()` and b1.7.3 `h()` have the same body (`if (flag) return false; return c();`); `getCanBlockGrass` returns `true` |
+| `EntityLiving#cameraPitch` | `field_9328_R` | `cameraPitch` | `prev = current` copies `bG` into `bF` (1.2.5) and `ag` into `af` (b1.7.3); RetroMCP's b1.7.3 `cameraPitch` is the copy |
+| `RenderBlocks#renderCrossedSquares(Block,III)Z` | `renderBlockReed(Block,III)Z` | `renderCrossedSquares(Block,IDDD)V` | both dispatchers compute the colour and call the `(IDDD)V` drawer |
+| `EntityWolf#isShaking` | `isWolfShaking` | `field_25042_g` | the field is set and read at the same offsets (80, 102, 195) of `onUpdate` in both eras |
+| `ItemDye#dyeColors:[I`, `NoiseGeneratorOctaves#generateNoiseOctaves`, `SaveFormatComparator#compareTo`, `GuiStats#drawGradientRect`, `BlockJukeBox#ejectRecord` (5) | same descriptor | a same-name member of another descriptor | RetroMCP's name fallback picks an overload or a bridge; the Calamus match keeps the descriptor |
+
+`RenderFallingSand#renderBlocks` and `EntityClientPlayerMP#incrementStat` were not sampled; their
+Calamus match keeps the class's own declaration where RetroMCP takes an inherited one.
+
+**RetroMCP-only (9 classes, 173 members).**
+
+- 82 members belong to the 9 classes. RetroMCP is right on the two sampled: b1.7.3
+  `Packet0KeepAlive` (empty, registered as packet 0) is matched by Calamus, by shape, to 1.2.5
+  `Packet254ServerPing` (empty, packet 254) instead of 1.2.5 `Packet0KeepAlive` (packet 0, now
+  with an int id), and `IsoImageBuffer` has the same fields and methods in both eras, which
+  Calamus leaves unmatched. `ChunkLoader` keeps only its two static converters in 1.2.5, so the
+  RetroMCP match is partial. The isometric-preview classes (`CanvasIsomPreview`,
+  `ThreadRunIsoClient`, `TerrainTextureManager`, `OsMap`), `EnumOS1` and `GuiMultiplayer` (whose
+  b1.7.3 counterpart is 1.2.5 `GuiScreenServerList` under Calamus) were not sampled.
+- 75 constructors and 12 other members match only by name to another descriptor (RetroMCP's
+  `signature-changed` fallback); they are not descriptor-preserving correspondences.
+- 4 members keep their descriptor and look like Calamus misses
+  (`Packet52MultiBlockChange#metadataArray`, `EntityClientPlayerMP#wasSneaking`,
+  `Minecraft#clickMiddleMouseButton`, `PathEntity#getCurrentNodeVec3d`).
+
+**Calamus-only (9 classes, 931 members).** RetroMCP misses these because MCP renamed them between
+the eras: `WorldProviderEnd`, `ChunkProviderEnd` and `BiomeGenEnd` come from the b1.7.3 sky
+dimension, `Direction` is b1.7.3 `ModelBed`, `ThreadServerSleep` and `ThreadClientSleep` are the
+two `ThreadSleepForever` classes, and most members are b1.7.3 `field_…`/`func_…` names that 1.2.5
+renamed (`StepSound#stepSoundVolume` is `field_1677_b`).
+
+The bridge remap takes the Calamus match, except where a finding above shows it wrong; the
+packet-id case is why the RetroMCP cross-check stays.
+
+### Correspondence table (`era-correspondence 1`)
+
+`--correspondence-out` writes one line per 1.2.5 class (`c`) and declared field (`f`) or method
+(`m`), without `<clinit>`, in Calamus order. It is built from the official JARs, so it stays under
+`local/`. Its schema is
+[`contracts/formats/era-correspondence.format`](../../contracts/formats/era-correspondence.format).
+
+```text
+era-correspondence 1
+c <check> <intermediary> <1.2.5 client> <1.2.5 server> <b1.7.3 client> <b1.7.3 server> <feather 1.2.5> <feather b1.7.3> <retromcp 1.2.5> <retromcp b1.7.3>
+m <check> <owner> <intermediary> <descriptor> <b1.7.3 owner> <b1.7.3 descriptor> <1.2.5 client> <1.2.5 server> <b1.7.3 client> <b1.7.3 server> <feather 1.2.5> <feather b1.7.3> <retromcp 1.2.5> <calamus in retromcp b1.7.3> <retromcp b1.7.3> <detail>
+```
+
+Fields use the `m` layout with the `f` tag. Absent sides are `-`; descriptors use intermediary
+names, which are the same in both eras; `detail` is `descriptor-changed` or `-`. The table holds
+13,340 lines and is byte-identical across runs.
+
 ## TSV formats
 
 All outputs are deterministic UTF-8 LF TSV files with a format marker on line 1 and column headers
 on line 2.
 
-### `vanilla-era-delta 1` (committed public table)
+### `vanilla-era-delta 2` (committed public table)
 
 Columns: `concept`, `mc125_class`, `mc125_client_obf`, `mc125_server_obf`, `b173_class`,
 `b173_client_obf`, `b173_server_obf`, `class_status`, `members_total`, `same_semantics`,
-`different_equivalent`, `none`, `delta_notes`.
+`different_equivalent`, `none`, `delta_notes`, `correspondence_source`.
+
+Version 2 adds `correspondence_source`, the matchings that map the class to Beta 1.7.3:
+`calamus+retromcp` (both name the same class), `calamus` or `retromcp` (only one finds one),
+`conflict` (they name different classes) or `-` (neither). The other columns are unchanged from
+version 1, which RetroMCP names alone still decide.
 
 ### `era-delta-mod 1` (local per-mod `<mod>.tsv`)
 

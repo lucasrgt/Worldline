@@ -1,0 +1,275 @@
+client-script 1
+# Targeted coverage Wave 6A: Normal + Charged Creeper explosions (EntityCreeper.w_), Lava igniting wood/wool
+# (BlockStationary.a), MobSpawner spawning (TileEntityMobSpawner), FallingSand onto torch/floor/void,
+# ItemDye bonemeal on grass/crops/sapling/sheep, Arrow stuck+wall-break+pickup & Skeleton arrow,
+# Boat high-speed wall shatter, Fish ground-reel, ItemDoor left/right hinge + snow-layer ItemReed/ItemRedstone,
+# RedstoneTorch/Button/Lever/Wire indirect power to doors/pistons/repeaters, Portal X/Z break collapse,
+# GuiEditSign Up/Down/Enter/15-char-clamp, Minecart occupied-by-Pig + brake + collision,
+# Rain+Nether -> WorldChunkManagerHell.loadBlockGeneratorData (all 12 branches)!
+seed 17320110729
+world flat
+render frames
+rand-seed 381
+dist-seed 382
+math-seed 383
+entity-seed 384
+container-seed 385
+display-seed 386
+difficulty 2
+ticks 620
+digest-every 100
+entity-radius 24
+trace 5
+@ 0 fill -24 9 -24 24 9 24 1 0
+@ 0 fill -24 10 -24 24 18 24 0 0
+@ 0 tp 0.5 10 0.5
+# === Phase 1 (ticks 0..90): MobSpawner + Lava igniting wood/wool + FallingSand (torch/floor/void!) ===
+# Pig MobSpawner at (-16, 10, -16) surrounded by grass (2) so it spawns pigs while we work!
+@ 0 fill -19 9 -19 -13 9 -13 2 0
+@ 0 set -16 10 -16 52 0
+# Still Lava (11) at (-16, 10, -6) surrounded by planks (5) and wool (35) -> BlockStationary.updateTick!
+@ 0 fill -18 10 -8 -14 10 -4 5 0
+@ 0 fill -17 11 -7 -15 11 -5 35 0
+@ 0 set -16 10 -6 11 0
+@ 0 set -16 11 -6 0 0
+# FallingSand: (a) onto torch (drops item!), (b) onto floor, (c) into hole down to void y=-4!
+@ 0 set -10 10 -10 50 5
+@ 0 set -10 14 -10 12 0
+@ 0 set -8 14 -10 13 0
+@ 0 fill -6 0 -10 -6 9 -10 0 0
+@ 0 set -6 14 -10 12 0
+# Normal Creeper explosion at (10, 10, 0) & Charged Creeper explosion at (16, 10, 0)!
+# Wear full diamond armor so player survives both explosions cleanly!
+@ 2 give 36 313 1 0
+@ 2 give 37 312 1 0
+@ 2 give 38 311 1 0
+@ 2 give 39 310 1 0
+@ 4 spawn Creeper 10 10 0
+@ 6 tp 10.5 10 1.8
+# Wait ~35 ticks next to Creeper #1 until it explodes! (health restored right after)
+@ 44 health 20
+@ 46 spawn Creeper 16 10 0
+@ 48 lightning 16 10 0
+@ 50 tp 16.5 10 2.5
+# Wait ~38 ticks next to Charged Creeper #2 until it explodes!
+@ 90 respawn
+@ 91 health 20
+@ 91 tp 0.5 10 0.5
+# === Phase 2 (ticks 92..195): ItemDye bonemeal (grass/crops/sapling/sheep), ItemDoor double-hinge, ItemReed/Redstone on snow ===
+@ 92 clear
+@ 92 give 0 351 16 15
+@ 92 give 1 351 4 1
+@ 92 give 2 324 8 0
+@ 92 give 3 338 8 0
+@ 92 give 4 331 8 0
+@ 92 give 5 323 2 0
+@ 92 give 6 261 1 0
+@ 92 give 7 262 16 0
+@ 92 give 8 346 1 0
+# Grass pad + hydrated crops grid (N-S & E-W rows + diagonal) + sapling + Sheep
+@ 92 fill -4 9 4 0 9 8 2 0
+@ 92 fill 2 9 4 6 9 8 60 7
+@ 92 set 4 9 6 9 0
+@ 92 set 3 10 5 59 0
+@ 92 set 4 10 5 59 2
+@ 92 set 5 10 5 59 4
+@ 92 set 3 10 6 59 1
+@ 92 set 3 10 7 59 3
+@ 92 set -2 10 6 6 0
+@ 92 spawn Sheep -3 10 5
+# Bonemeal (h1) on grass (-1,9,6), sapling (-2,10,6), wheat (3,10,5); red dye (h2) on Sheep!
+@ 94 key h1 down
+@ 94 key h1 up
+@ 95 tp -1.5 10 4.5
+@ 96 look 0 55
+@ 97 mouse 1 down
+@ 98 mouse 1 up
+@ 100 tp -2.5 10 4.5
+@ 101 look 0 40
+@ 102 mouse 1 down
+@ 103 mouse 1 up
+@ 105 tp 3.5 10 3.5
+@ 106 look 0 45
+@ 107 mouse 1 down
+@ 108 mouse 1 up
+@ 110 key h2 down
+@ 110 key h2 up
+@ 111 tp -2.5 10 4.5
+@ 112 look 30 30
+@ 113 mouse 1 down
+@ 114 mouse 1 up
+# Double doors (ItemDoor left & right hinge checks + blocked-ceiling fail + non-top-face fail!)
+@ 116 set 10 10 8 1 0
+@ 116 set 13 10 8 1 0
+@ 116 set 11 11 10 1 0
+@ 117 key h3 down
+@ 117 key h3 up
+@ 118 tp 11.5 10 6.5
+@ 119 look 0 55
+@ 120 mouse 1 down
+@ 121 mouse 1 up
+@ 123 tp 12.5 10 6.5
+@ 124 mouse 1 down
+@ 125 mouse 1 up
+# Try placing door under solid ceiling at (11,11,10) (fail!) and on wall side (side!=1 fail!)
+@ 127 tp 11.5 10 8.5
+@ 128 look 0 55
+@ 129 mouse 1 down
+@ 130 mouse 1 up
+@ 132 look 0 15
+@ 133 mouse 1 down
+@ 134 mouse 1 up
+# Snow layer (id 78) + water for ItemReed (h4) & ItemRedstone (h5) on snow layer + all 6 faces!
+@ 136 set 16 9 6 9 0
+@ 136 set 17 9 6 3 0
+@ 136 set 17 10 6 78 0
+@ 136 set 19 10 6 78 0
+@ 136 set 19 12 8 1 0
+@ 136 set 19 10 10 1 0
+@ 138 key h4 down
+@ 138 key h4 up
+@ 139 tp 17.5 10 4.5
+@ 140 look 0 55
+@ 141 mouse 1 down
+@ 142 mouse 1 up
+@ 144 tp 19.5 10 8.5
+@ 145 look 0 15
+@ 146 mouse 1 down
+@ 147 mouse 1 up
+@ 149 key h5 down
+@ 149 key h5 up
+@ 150 tp 19.5 10 4.5
+@ 151 look 0 55
+@ 152 mouse 1 down
+@ 153 mouse 1 up
+@ 155 tp 19.5 10 8.5
+@ 156 look 0 -70
+@ 157 mouse 1 down
+@ 158 mouse 1 up
+@ 160 look 0 15
+@ 161 mouse 1 down
+@ 162 mouse 1 up
+# GuiEditSign: Up(200), Down(208), Enter(28), Backspace on empty & non-empty, >15 chars clamp!
+@ 165 tp 0.5 10 -4.5
+@ 166 key h6 down
+@ 166 key h6 up
+@ 167 look 0 60
+@ 168 mouse 1 down
+@ 169 mouse 1 up
+@ 171 key 14 down
+@ 171 key 14 up
+@ 172 type abcdefghijklmnopqrs
+@ 174 key 14 down
+@ 174 key 14 up
+@ 175 key 208 down
+@ 175 key 208 up
+@ 176 type line2
+@ 177 key 28 down
+@ 177 key 28 up
+@ 178 type line3
+@ 179 key 200 down
+@ 179 key 200 up
+@ 180 key 200 down
+@ 180 key 200 up
+@ 182 button 0
+# === Phase 3 (ticks 186..310): Arrow (wall-break fall + pickup + Skeleton arrow), Fish ground-reel, Boat wall-shatter ===
+# Shoot arrow into stone block at (0, 11, -10), break block so arrow falls, then walk over to pick up!
+@ 186 set 0 11 -10 1 0
+@ 187 tp 0.5 10 -7.5
+@ 188 key h7 down
+@ 188 key h7 up
+@ 189 look 180 -5
+@ 190 mouse 1 down
+@ 191 mouse 1 up
+@ 198 set 0 11 -10 0 0
+@ 204 tp 0.5 10 -9.5
+# Spawn Skeleton in dark box at night so Skeleton shoots an arrow at player (doesArrowBelongToPlayer==false!)
+@ 208 time 14000
+@ 208 spawn Skeleton 0 10 -14
+@ 209 tp 0.5 10 -10.5
+@ 235 kill 16
+@ 235 health 20
+@ 235 time 1000
+# Cast Fishing Rod (h9) straight onto stone ground -> bobber inGround -> reel returns 2!
+@ 238 key h9 down
+@ 238 key h9 up
+@ 239 look 0 60
+@ 240 mouse 1 down
+@ 241 mouse 1 up
+@ 252 mouse 1 down
+@ 253 mouse 1 up
+# Boat high-speed crash into stone wall -> breaks into 3 planks + 2 sticks!
+@ 256 fill -14 9 10 2 9 14 9 0
+@ 256 fill 3 9 10 3 12 14 1 0
+@ 256 clear
+@ 256 give 0 333 2 0
+@ 258 tp -12.5 10 12.5
+@ 259 key h1 down
+@ 259 key h1 up
+@ 260 look -90 45
+@ 261 mouse 1 down
+@ 262 mouse 1 up
+@ 265 mouse 1 down
+@ 266 mouse 1 up
+@ 267 key forward down
+@ 308 key forward up
+# === Phase 4 (ticks 312..440): RedstoneTorch/Button/Lever/Wire indirect power on ALL 6 sides + Portal X/Z collapse + Occupied Minecart ===
+# Solid blocks at (-10,10,4), (-6,10,4), (-2,10,4), (2,10,4) with RedstoneTorch (76) on wall faces (1,2,3,4) & floor (5)
+# surrounded by iron doors (71) & redstone wires (55) so isPoweringTo & isIndirectlyPoweringTo check EVERY side 0..5!
+@ 312 fill -14 10 0 8 13 8 0 0
+@ 312 set -10 10 4 1 0
+@ 312 set -11 10 4 76 2
+@ 312 set -9 10 4 76 1
+@ 312 set -10 10 3 76 4
+@ 312 set -10 10 5 76 3
+@ 312 set -10 11 4 76 5
+# Put solid blocks ABOVE & BESIDE each torch + wire on top/sides so torch powers block above (side 0) & wires query sides 2,3,4,5!
+@ 312 set -10 12 4 1 0
+@ 312 set -10 13 4 55 0
+@ 312 set -11 11 4 1 0
+@ 312 set -9 11 4 1 0
+@ 312 set -10 11 3 1 0
+@ 312 set -10 11 5 1 0
+@ 312 set -12 10 4 55 0
+@ 312 set -8 10 4 55 0
+@ 312 set -10 10 2 55 0
+@ 312 set -10 10 6 55 0
+# Power the center stone block (-10,10,4) with a lever so all 5 attached torches TURN OFF (BlockRedstoneTorch updateTick burnout/toggle!)
+@ 314 set -10 9 4 55 0
+@ 316 set -10 8 4 76 5
+# Portal X-axis and Z-axis frame break collapse (BlockPortal.onNeighborBlockChange both axes!)
+@ 320 fill -18 10 16 -15 14 16 49 0
+@ 320 fill -17 11 16 -16 13 16 90 0
+@ 320 fill -12 10 16 -12 14 19 49 0
+@ 320 fill -12 11 17 -12 13 18 90 0
+@ 324 set -18 12 16 0 0
+@ 324 set -12 12 16 0 0
+# Minecart occupied by Pig + unpowered powered rail brake + collision between 2 carts!
+@ 330 fill 6 10 16 14 10 16 66 1
+@ 330 set 10 10 16 27 1
+@ 330 clear
+@ 330 give 0 328 4 0
+@ 332 tp 7.5 10 14.5
+@ 333 key h1 down
+@ 333 key h1 up
+@ 334 look 0 35
+@ 335 mouse 1 down
+@ 336 mouse 1 up
+@ 338 spawn Pig 7 10 16
+@ 342 tp 9.5 10 14.5
+@ 343 mouse 1 down
+@ 344 mouse 1 up
+# Click Pig-occupied cart (EntityMinecart.interact riddenByEntity != null branch!)
+@ 346 tp 7.5 10 14.5
+@ 347 mouse 1 down
+@ 348 mouse 1 up
+# === Phase 5 (ticks 355..615): RAIN ON + Enter Nether Portal -> WorldChunkManagerHell.loadBlockGeneratorData (12/12!!) ===
+@ 355 weather rain 260
+@ 355 fill 0 10 18 3 14 18 49 0
+@ 355 fill 1 11 18 2 13 18 90 0
+@ 358 tp 1.5 11 18.5
+# Arrives in Nether around tick 440 WHILE IT IS RAINING -> renderRainSnow calls WorldChunkManagerHell.loadBlockGeneratorData!
+# Also walk around in Nether for 80 ticks (with rain active!)
+@ 460 key forward down
+@ 490 key forward up
+@ 580 statfile

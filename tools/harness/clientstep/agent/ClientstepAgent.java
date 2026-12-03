@@ -104,7 +104,7 @@ public final class ClientstepAgent implements ClassFileTransformer {
             unlisted(source.id + " hazard not listed in the variant PIN: " + hazard);
         }
       }
-      String prefix = policy.remapped() ? "net/minecraft/" : "";
+      String prefix = policy.driverPrefix();
       boolean overrides = policy.overridesGame(name);
       String factory = game || overrides ? "create" : "createMod";
       boolean rewriteClock = game || overrides || source.kind == ClientstepPolicy.Kind.MOD

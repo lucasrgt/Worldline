@@ -29,7 +29,6 @@ final class ModSurface125Evidence {
           "net/minecraft/src/NetClientHandler",
           "net/minecraft/src/WorldClient",
           "net/minecraft/src/Packet",
-          "net/minecraft/src/Packet250CustomPayload",
           "net/minecraft/src/Packet3Chat",
           "net/minecraft/src/DataWatcher")));
 
@@ -61,9 +60,11 @@ final class ModSurface125Evidence {
   private final Set<String> clientCoveredClasses = new HashSet<String>();
   private final Set<String> clientCoveredMethods = new HashSet<String>();
   private final boolean hasClientCoverage;
+  private final boolean hasProtocolCustomPayload;
 
   ModSurface125Evidence(
       Path serverCoverageTsv,
+      Path protocolSuiteTsv,
       Path clientJacocoXml,
       TinyMappings mappings,
       Map<String, ClassNode> clientJar,
@@ -80,7 +81,8 @@ final class ModSurface125Evidence {
       String named = mappings.clientToNamed.get(obf);
       this.clientClasses.add(named != null ? named : obf);
     }
-    loadServerCoverage(serverCoverageTsv);
+    loadServerCoverage(serverCoverageTsv, mappings.serverToNamed);
+    this.hasProtocolCustomPayload = hasProtocolPillar(protocolSuiteTsv, "custom-payload");
     if (clientJacocoXml != null && Files.isRegularFile(clientJacocoXml)) {
       ModSurface125Jacoco.load(clientJacocoXml, mappings, clientJar,
           clientCoveredClasses, clientCoveredMethods);
@@ -98,9 +100,11 @@ final class ModSurface125Evidence {
     boolean inClient = clientClasses.contains(cls);
     boolean memberInServer = memberSpec == null ? inServer : memberExistsOnServer(cls, memberSpec);
 
+    if (hasProtocolCustomPayload && "net/minecraft/src/Packet250CustomPayload".equals(cls)) {
+      return "covered-wire";
+    }
     if (WIRE_CLASSES.contains(cls) && (!inServer || "net/minecraft/src/Packet3Chat".equals(cls)
         || "net/minecraft/src/Packet".equals(cls)
-        || "net/minecraft/src/Packet250CustomPayload".equals(cls)
         || "net/minecraft/src/DataWatcher".equals(cls))) {
       return "covered-wire";
     }
@@ -161,7 +165,7 @@ final class ModSurface125Evidence {
     return false;
   }
 
-  private void loadServerCoverage(Path tsv) throws IOException {
+  private void loadServerCoverage(Path tsv, Map<String, String> serverToNamed) throws IOException {
     if (tsv == null || !Files.isRegularFile(tsv)) {
       return;
     }
@@ -174,7 +178,7 @@ final class ModSurface125Evidence {
       if (cols.length < 4) {
         continue;
       }
-      String official = cols[1];
+      String official = ModSurface125Index.mapOrSelf(serverToNamed, cols[1]);
       String methods = cols[3];
       int slash = methods.indexOf('/');
       if (slash > 0) {
@@ -184,5 +188,21 @@ final class ModSurface125Evidence {
         }
       }
     }
+  }
+
+  private static boolean hasProtocolPillar(Path suiteTsv, String pillar) throws IOException {
+    if (suiteTsv == null || !Files.isRegularFile(suiteTsv)) {
+      return false;
+    }
+    for (String line : Files.readAllLines(suiteTsv, StandardCharsets.UTF_8)) {
+      if (line.isEmpty() || line.startsWith("#") || line.startsWith("scenario\t")) {
+        continue;
+      }
+      String[] cols = line.split("\t", -1);
+      if (cols.length >= 2 && pillar.equals(cols[1])) {
+        return true;
+      }
+    }
+    return false;
   }
 }

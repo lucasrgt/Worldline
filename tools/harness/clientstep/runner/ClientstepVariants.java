@@ -37,12 +37,14 @@ final class ClientstepVariants {
         "CLIENTSTEP_CASE names no case: " + only);
     require(System.getenv("CLIENTSTEP_COLLECT") == null || only != null,
         "CLIENTSTEP_COLLECT requires CLIENTSTEP_CASE and is never verified or frozen");
+    VerifyMode.require(System.getenv("CLIENTSTEP_COLLECT") == null, "CLIENTSTEP_COLLECT");
     if (only != null)
       cases.keySet().retainAll(Collections.singleton(only));
-    boolean check = !freeze && only == null;
+    boolean check = !freeze && (only == null || VerifyMode.fast());
     Map<String, String> expected = check ? readHashes(traces)
         : Collections.<String, String>emptyMap();
-    require(!check || expected.keySet().equals(cases.keySet()),
+    require(!check || (only == null ? expected.keySet().equals(cases.keySet())
+        : expected.keySet().containsAll(cases.keySet())),
         w.root.relativize(traces) + " does not list the cases " + cases.keySet());
     Map<String, String> produced = new TreeMap<String, String>();
     List<String> failures = new ArrayList<String>();
@@ -76,8 +78,9 @@ final class ClientstepVariants {
         continue;
       }
       produced.put(name, sha);
-      System.out.println("  " + id + " " + name + ": 2 " + variant.twin()
-          + " processes, MATCH, sha256 " + sha);
+      System.out.println("  " + id + " " + name + ": "
+          + VerifyMode.agreement("2 " + variant.twin() + " processes, MATCH")
+          + ", sha256 " + sha);
     }
     ObservedHashes.write(w.root, id + "/client-simulation", freeze ? "freeze" : "verify", w.twin.version(),
         observed, differ);
@@ -97,6 +100,9 @@ final class ClientstepVariants {
       Files.write(traces, text.toString().getBytes(StandardCharsets.UTF_8));
       System.out.println("  froze " + w.root.relativize(traces));
     }
+    if (only == null && !w.twin.isCustom())
+      VerifyReceipt.write(w.root, id + "/client-simulation", freeze ? "freeze" : "verify",
+          "2/2 " + variant.twin() + " MATCH", produced);
   }
 
   private static void checkNeutral(ClientstepWorkspace w, ClientstepTwins twins,

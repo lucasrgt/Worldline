@@ -1,0 +1,484 @@
+client-script 1
+# Targeted coverage Wave 5A: BlockChest (all 4 single/double orientations, all 5 blocked checks,
+# all 5 canPlaceBlockAt/isThereANeighborChest fails), TileEntityFurnace (ALL 6 fuel types + burnout +
+# 2-ingot smelt + output conflict + ContainerFurnace shift-clicks), Container.slotClick (subtype swap/merge,
+# maxStack=16 snowball overflow, SlotCrafting cursor-stack/full/unstackable/recursive shift-click, SlotArmor
+# stack-limit=1, empty-cursor/empty-slot/-999 edge cases), ItemBucket (milk + all 6 faces + flowing/source/air/stone),
+# BlockButton/Lever/RedstoneWire indirect power all 4-6 faces, BlockPistonBase UP/DOWN/push-piston/bed/torch-pull, BlockFire!
+seed 17320110727
+world flat
+render frames
+rand-seed 351
+dist-seed 352
+math-seed 353
+entity-seed 354
+container-seed 355
+display-seed 356
+difficulty 1
+ticks 580
+digest-every 100
+entity-radius 24
+trace 5
+@ 0 fill -24 9 -24 24 9 24 1 0
+@ 0 fill -24 10 -24 24 18 24 0 0
+@ 0 tp 0.5 10 0.5
+# === Phase 1 (ticks 0..105): ALL 6 Furnaces started immediately so coal smelts 2 ingots by tick 430! ===
+# 6 furnaces along z=-10 at x=-10, -8, -6, -4, -2, 0
+@ 0 set -10 10 -10 61 3
+@ 0 set -8 10 -10 61 3
+@ 0 set -6 10 -10 61 3
+@ 0 set -4 10 -10 61 3
+@ 0 set -2 10 -10 61 3
+@ 0 set 0 10 -10 61 3
+@ 0 clear
+# Fuels: h1=planks(5), h2=stick(280), h3=coal(263), h4=lava(327), h5=sapling(6), h6=cobble(4), h7=iron ore(15), h8=sand(12), h9=dirt(3)
+@ 0 give 0 5 2 0
+@ 0 give 1 280 1 0
+@ 0 give 2 263 2 0
+@ 0 give 3 327 1 0
+@ 0 give 4 6 2 0
+@ 0 give 5 4 4 0
+@ 0 give 6 15 16 0
+@ 0 give 7 12 4 0
+@ 0 give 8 3 2 0
+# Furnace 1 (-10,10,-10): planks(30) + 2 iron ore(36)
+@ 4 tp -9.5 10 -8.5
+@ 5 look 180 28
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 9 slot 36 0
+@ 10 slot 0 1
+@ 11 slot 0 1
+@ 12 slot 36 0
+@ 13 slot 30 0
+@ 14 slot 1 0
+@ 15 key escape down
+@ 15 key escape up
+# Furnace 2 (-8,10,-10): 1 stick(31) + 2 iron ore -> burns out at +100 ticks (updateFurnaceBlockState(false)!)
+@ 17 tp -7.5 10 -8.5
+@ 18 mouse 1 down
+@ 19 mouse 1 up
+@ 21 slot 36 0
+@ 22 slot 0 1
+@ 23 slot 0 1
+@ 24 slot 36 0
+@ 25 slot 31 0
+@ 26 slot 1 0
+@ 27 key escape down
+@ 27 key escape up
+# Furnace 3 (-6,10,-10): coal(32) + 4 iron ore -> smelts ingot #1 at ~235, ingot #2 at ~435!
+@ 29 tp -5.5 10 -8.5
+@ 30 mouse 1 down
+@ 31 mouse 1 up
+@ 33 slot 36 0
+@ 34 slot 0 1
+@ 35 slot 0 1
+@ 36 slot 0 1
+@ 37 slot 36 0
+@ 38 slot 32 0
+@ 39 slot 1 0
+@ 40 key escape down
+@ 40 key escape up
+# Furnace 4 (-4,10,-10): lava bucket(33) + 2 iron ore
+@ 42 tp -3.5 10 -8.5
+@ 43 mouse 1 down
+@ 44 mouse 1 up
+@ 46 slot 36 0
+@ 47 slot 0 1
+@ 48 slot 36 0
+@ 49 slot 33 0
+@ 50 slot 1 0
+@ 51 key escape down
+@ 51 key escape up
+# Furnace 5 (-2,10,-10): sapling(34) + 2 iron ore
+@ 53 tp -1.5 10 -8.5
+@ 54 mouse 1 down
+@ 55 mouse 1 up
+@ 57 slot 36 0
+@ 58 slot 0 1
+@ 59 slot 36 0
+@ 60 slot 34 0
+@ 61 slot 1 0
+@ 62 key escape down
+@ 62 key escape up
+# Furnace 6 (0,10,-10): cobble(35, non-fuel -> 0!) + dirt(38, unsmeltable!) + iron ore
+@ 64 tp 0.5 10 -8.5
+@ 65 mouse 1 down
+@ 66 mouse 1 up
+@ 68 slot 38 0
+@ 69 slot 0 1
+@ 70 slot 38 0
+@ 71 slot 35 0
+@ 72 slot 1 0
+@ 73 slot 36 0
+@ 74 slot 0 0
+@ 75 slot 38 0
+# Also test ContainerFurnace shift-click on input(0), fuel(1), hotbar(35), main(3)!
+@ 77 key sneak down
+@ 78 slot 0 0
+@ 79 slot 1 0
+@ 80 slot 37 0
+@ 81 slot 3 0
+@ 82 key sneak up
+@ 84 key escape down
+@ 84 key escape up
+# === Phase 2 (ticks 88..210): BlockChest ALL 4 single/double orientations, ALL 5 blocked tests, ALL 5 canPlaceBlockAt fails ===
+# 4 double chests with opaque stone walls on N, S, W, E respectively -> BlockChest.getBlockTexture (90/90!)
+@ 88 set 6 10 -10 54 0
+@ 88 set 7 10 -10 54 0
+@ 88 set 6 10 -11 1 0
+@ 88 set 6 10 -6 54 0
+@ 88 set 7 10 -6 54 0
+@ 88 set 7 10 -5 1 0
+@ 88 set 11 10 -10 54 0
+@ 88 set 11 10 -9 54 0
+@ 88 set 10 10 -10 1 0
+@ 88 set 14 10 -10 54 0
+@ 88 set 14 10 -9 54 0
+@ 88 set 15 10 -9 1 0
+# 5 blocked chests covering ALL 5 branches of BlockChest.blockActivated:
+# (a) own top blocked: (6,10,-2) with stone at (6,11,-2)
+@ 90 set 6 10 -2 54 0
+@ 90 set 6 11 -2 1 0
+# (b) west partner blocked: (10,10,-2) + (9,10,-2) with stone at (9,11,-2) -> click (10,10,-2)!
+@ 90 set 9 10 -2 54 0
+@ 90 set 10 10 -2 54 0
+@ 90 set 9 11 -2 1 0
+# (c) east partner blocked: (13,10,-2) + (14,10,-2) with stone at (14,11,-2) -> click (13,10,-2)!
+@ 90 set 13 10 -2 54 0
+@ 90 set 14 10 -2 54 0
+@ 90 set 14 11 -2 1 0
+# (d) north partner blocked: (17,10,-2) + (17,10,-3) with stone at (17,11,-3) -> click (17,10,-2)!
+@ 90 set 17 10 -2 54 0
+@ 90 set 17 10 -3 54 0
+@ 90 set 17 11 -3 1 0
+# (e) south partner blocked: (20,10,-2) + (20,10,-1) with stone at (20,11,-1) -> click (20,10,-2)!
+@ 90 set 20 10 -2 54 0
+@ 90 set 20 10 -1 54 0
+@ 90 set 20 11 -1 1 0
+# Click all 5 blocked chests!
+@ 92 tp 6.5 10 -0.5
+@ 93 look 180 28
+@ 94 mouse 1 down
+@ 95 mouse 1 up
+@ 97 tp 10.5 10 -0.5
+@ 98 mouse 1 down
+@ 99 mouse 1 up
+@ 101 tp 13.5 10 -0.5
+@ 102 mouse 1 down
+@ 103 mouse 1 up
+@ 105 tp 17.5 10 -0.5
+@ 106 mouse 1 down
+@ 107 mouse 1 up
+@ 109 tp 20.5 10 -3.5
+@ 110 look 0 28
+@ 111 mouse 1 down
+@ 112 mouse 1 up
+# Test ALL 5 canPlaceBlockAt / isThereANeighborChest rejections!
+@ 115 clear
+@ 115 give 0 54 16 0
+@ 115 key h1 down
+@ 115 key h1 up
+# (1) Between two chests: chests at (6,10,4) and (8,10,4) -> try placing at (7,10,4) (var5 == 2 > 1!)
+@ 116 set 6 10 4 54 0
+@ 116 set 8 10 4 54 0
+@ 117 tp 7.5 10 2.5
+@ 118 look 0 50
+@ 119 mouse 1 down
+@ 120 mouse 1 up
+# (2) East of E-W double chest (6..7,10,-10) -> try placing at (8,10,-10) (isThereANeighborChest x-1!)
+@ 122 tp 8.5 10 -8.5
+@ 123 look 180 50
+@ 124 mouse 1 down
+@ 125 mouse 1 up
+# (3) West of E-W double chest (6..7,10,-10) -> try placing at (5,10,-10) (isThereANeighborChest x+1!)
+@ 127 tp 5.5 10 -8.5
+@ 128 mouse 1 down
+@ 129 mouse 1 up
+# (4) South of N-S double chest (11,10,-10..-9) -> try placing at (11,10,-8) (isThereANeighborChest z-1!)
+@ 131 tp 11.5 10 -6.5
+@ 132 mouse 1 down
+@ 133 mouse 1 up
+# (5) North of N-S double chest (11,10,-10..-9) -> try placing at (11,10,-11) (isThereANeighborChest z+1!)
+@ 135 tp 11.5 10 -12.5
+@ 136 look 0 50
+@ 137 mouse 1 down
+@ 138 mouse 1 up
+# === Phase 3 (ticks 142..255): Container.func_27280_a & InventoryPlayer & ItemStack exhaustive edge cases ===
+@ 142 set 0 10 4 58 0
+@ 142 clear
+# h1=white wool(35:0 x10), h2=red wool(35:14 x10), h3=white wool(35:0 x10), h4=snowballs(332 x10),
+# h5=snowballs(332 x10), h6=logs(17 x8), h7=planks(5 x62), h8=wood sword(268 x1), h9=iron boots(309 x2)
+@ 142 give 0 35 10 0
+@ 142 give 1 35 10 14
+@ 142 give 2 35 10 0
+@ 142 give 3 332 10 0
+@ 142 give 4 332 10 0
+@ 142 give 5 17 8 0
+@ 142 give 6 5 62 0
+@ 142 give 7 268 1 0
+@ 142 give 8 309 2 0
+@ 142 give 9 4 64 0
+# First test middle-click pick block (InventoryPlayer.setCurrentItem): on stone (not in hotbar) and on planks (in hotbar!)
+@ 143 tp 0.5 10 2.5
+@ 144 look 0 60
+@ 145 mouse 2 down
+@ 146 mouse 2 up
+# Open Workbench at (0,10,4): 0=output, 1..9=grid, 10..36=main(9..35), 37..45=hotbar(0..8)
+@ 148 look 0 28
+@ 149 mouse 1 down
+@ 150 mouse 1 up
+# (a) Click empty slot 11 with empty cursor, click outside with empty cursor
+@ 152 slot 11 0
+@ 153 outside 0
+# (b) Subtype swap (white wool 37 onto red wool 38 -> swaps!) & same-subtype merge (white wool 37 onto white wool 39 -> merges!)
+@ 155 slot 37 0
+@ 156 slot 38 0
+@ 157 slot 37 0
+@ 158 slot 39 0
+@ 159 slot 37 0
+# (c) Snowball maxStack=16 overflow: pick 10 snowballs (40), left-click 10 snowballs (41 -> 16 in 41, 4 on cursor!),
+# right-click onto full 16-stack (41 -> 0 added!), right-click 1 into empty slot 12, drop 1 outside, place last 1 with right-click!
+@ 161 slot 40 0
+@ 162 slot 41 0
+@ 163 slot 41 1
+@ 164 slot 12 1
+@ 165 outside 1
+@ 166 slot 13 1
+@ 167 slot 14 1
+# Right-click single item from slot 12 and drop single item outside with right-click (stackSize==0 -> null!)
+@ 169 slot 12 1
+@ 170 outside 1
+# Right-click onto full 64-stack cobble (slot 10) with wool -> swaps/does nothing!
+@ 172 slot 13 0
+@ 173 slot 10 1
+@ 174 slot 13 0
+# (d) SlotCrafting output (isItemValid==false!): put 8 logs (42) into grid slot 1!
+@ 176 slot 42 0
+@ 177 slot 1 0
+# Try clicking output(0) while holding wood sword (44, maxStackSize=1 -> fails!)
+@ 179 slot 44 0
+@ 180 slot 0 0
+@ 181 slot 44 0
+# Try clicking output(0) while holding 62 planks (43 -> 4+62 > 64 -> fails!)
+@ 183 slot 43 0
+@ 184 slot 0 0
+@ 185 slot 43 0
+# Pick 4 crafted planks from output(0), THEN click output(0) AGAIN while holding 4 planks -> stacks to 8 on cursor!!
+@ 187 slot 0 0
+@ 188 slot 0 0
+@ 189 slot 15 0
+# Shift-click output(0) with 6 logs left in grid -> recursive shift-click loop (var10 < var8)!!
+@ 191 key sneak down
+@ 192 slot 0 0
+@ 193 key sneak up
+@ 195 key escape down
+@ 195 key escape up
+# Open Player Inventory -> test clicking 2-stack iron boots (hotbar 8 = slot 44) onto SlotArmor boots (slot 8, limit=1!)
+@ 198 key inventory down
+@ 198 key inventory up
+@ 200 slot 44 0
+@ 201 slot 8 0
+@ 202 slot 44 0
+@ 204 key escape down
+@ 204 key escape up
+# === Phase 4 (ticks 210..330): ItemBucket ALL branches (milk, 6 block faces, solid blocked, flower, flowing/source water/lava, air, stone) ===
+@ 210 clear
+@ 210 give 0 335 1 0
+@ 210 give 1 326 1 0
+@ 210 give 2 325 1 0
+@ 210 give 3 327 1 0
+# Right-click Milk Bucket (h1 -> isFull < 0 -> returns empty bucket!)
+@ 212 key h1 down
+@ 212 key h1 up
+@ 213 look 0 60
+@ 214 mouse 1 down
+@ 215 mouse 1 up
+# Empty bucket (h3) on: air (pitch -60), solid stone (pitch 60), flowing water (meta 2), source water (meta 0), flowing lava (meta 2), source lava (meta 0)!
+@ 217 key h3 down
+@ 217 key h3 up
+@ 218 look 0 -60
+@ 219 mouse 1 down
+@ 220 mouse 1 up
+@ 222 look 0 60
+@ 223 mouse 1 down
+@ 224 mouse 1 up
+@ 226 set 0 10 8 8 2
+@ 226 set 2 10 8 9 0
+@ 226 set 4 10 8 10 2
+@ 226 set 6 10 8 11 0
+@ 227 tp 0.5 10 6.5
+@ 228 look 0 35
+@ 229 mouse 1 down
+@ 230 mouse 1 up
+@ 232 tp 2.5 10 6.5
+@ 233 mouse 1 down
+@ 234 mouse 1 up
+# Replace slot 2 with empty bucket again for lava tests
+@ 236 give 2 325 1 0
+@ 237 tp 4.5 10 6.5
+@ 238 mouse 1 down
+@ 239 mouse 1 up
+@ 241 tp 6.5 10 6.5
+@ 242 mouse 1 down
+@ 243 mouse 1 up
+# Water bucket (h2) on ALL 6 block faces (side 0=bottom of ceiling, 1=top, 2=N, 3=S, 4=W, 5=E) + solid blocked + flower(37)!
+@ 246 set -6 12 6 1 0
+@ 246 set -6 10 10 1 0
+@ 246 set -10 10 6 1 0
+@ 246 set -10 10 5 1 0
+@ 246 set -8 9 6 2 0
+@ 246 set -8 10 6 37 0
+# Side 0 (bottom of ceiling block at -6,12,6)
+@ 248 key h2 down
+@ 248 key h2 up
+@ 249 tp -5.5 10 6.5
+@ 250 look 0 -85
+@ 251 mouse 1 down
+@ 252 mouse 1 up
+# Side 2 (North face of -6,10,10)
+@ 254 give 1 326 1 0
+@ 255 tp -5.5 10 8.5
+@ 256 look 0 25
+@ 257 mouse 1 down
+@ 258 mouse 1 up
+# Side 3 (South face of -6,10,10)
+@ 260 give 1 326 1 0
+@ 261 tp -5.5 10 12.5
+@ 262 look 180 25
+@ 263 mouse 1 down
+@ 264 mouse 1 up
+# Side 4 (West face of -6,10,10)
+@ 266 give 1 326 1 0
+@ 267 tp -7.5 10 10.5
+@ 268 look -90 25
+@ 269 mouse 1 down
+@ 270 mouse 1 up
+# Side 5 (East face of -6,10,10)
+@ 272 give 1 326 1 0
+@ 273 tp -3.5 10 10.5
+@ 274 look 90 25
+@ 275 mouse 1 down
+@ 276 mouse 1 up
+# Non-solid flower at (-8,10,6) & solid-blocked face (clicking North face of -10,10,6 when -10,10,5 is stone -> cannot place!)
+@ 278 give 1 326 1 0
+@ 279 tp -7.5 10 4.5
+@ 280 look 0 30
+@ 281 mouse 1 down
+@ 282 mouse 1 up
+# === Phase 5 (ticks 288..455): Indirect Button/Lever/Wire Power ALL 4-6 faces + Pistons UP/DOWN/push-piston/bed/torch-pull + Fire ===
+# Build 4 stone blocks with button on front, redstone wire behind (and on top/sides) -> isIndirectlyPoweringTo ALL 4 faces!
+@ 288 fill -20 10 -20 -12 14 -12 0 0
+# Wall blocks at (-16,10,-16) with buttons/levers on N/S/E/W + wire on opposite faces and under floor levers!
+@ 288 set -18 10 -16 1 0
+@ 288 set -19 10 -16 77 2
+@ 288 set -17 10 -16 55 0
+@ 288 set -14 10 -16 1 0
+@ 288 set -13 10 -16 77 1
+@ 288 set -15 10 -16 55 0
+@ 288 set -16 10 -18 1 0
+@ 288 set -16 10 -19 77 4
+@ 288 set -16 10 -17 55 0
+@ 288 set -16 10 -14 1 0
+@ 288 set -16 10 -13 77 3
+@ 288 set -16 10 -15 55 0
+# Click all 4 wall buttons so isIndirectlyPoweringTo checks side 2, 3, 4, 5!
+@ 290 tp -20 10 -15.5
+@ 291 look -90 15
+@ 292 mouse 1 down
+@ 293 mouse 1 up
+@ 295 tp -12 10 -15.5
+@ 296 look 90 15
+@ 297 mouse 1 down
+@ 298 mouse 1 up
+@ 300 tp -15.5 10 -20
+@ 301 look 0 15
+@ 302 mouse 1 down
+@ 303 mouse 1 up
+@ 305 tp -15.5 10 -12
+@ 306 look 180 15
+@ 307 mouse 1 down
+@ 308 mouse 1 up
+# Same for Levers on all 4 walls + floor lever powering redstone underneath (y=8 under stone y=9!)
+@ 310 set -19 10 -16 69 2
+@ 310 set -13 10 -16 69 1
+@ 310 set -16 10 -19 69 4
+@ 310 set -16 10 -13 69 3
+@ 310 set -16 8 -16 55 0
+@ 310 set -16 10 -16 69 5
+@ 312 tp -20 10 -15.5
+@ 313 look -90 15
+@ 314 mouse 1 down
+@ 315 mouse 1 up
+@ 317 tp -12 10 -15.5
+@ 318 look 90 15
+@ 319 mouse 1 down
+@ 320 mouse 1 up
+@ 322 tp -15.5 10 -20
+@ 323 look 0 15
+@ 324 mouse 1 down
+@ 325 mouse 1 up
+@ 327 tp -15.5 10 -12
+@ 328 look 180 15
+@ 329 mouse 1 down
+@ 330 mouse 1 up
+@ 332 tp -15.5 10 -15.5
+@ 333 look 0 85
+@ 334 mouse 1 down
+@ 335 mouse 1 up
+# Hand-place Pistons UP (stand 2.5 above) and DOWN (stand below ceiling) -> BlockPistonBase.func_31039_c UP & DOWN!
+@ 340 clear
+@ 340 give 0 33 8 0
+@ 340 key h1 down
+@ 340 key h1 up
+@ 341 set -16 12 -6 1 0
+@ 342 tp -15.5 13 -5.5
+@ 343 look 0 85
+@ 344 mouse 1 down
+@ 345 mouse 1 up
+@ 347 set -16 14 -4 1 0
+@ 348 tp -15.5 10 -3.5
+@ 349 look 0 -85
+@ 350 mouse 1 down
+@ 351 mouse 1 up
+# Piston push unpowered piston (OK!), push powered piston (FAIL!), push bed (mobilityFlag=2 FAIL!), sticky pull flower (mobilityFlag=1 NO PULL!)
+@ 354 set -20 10 0 33 5
+@ 354 set -19 10 0 33 5
+@ 355 set -21 10 0 76 5
+@ 358 set -20 10 2 33 5
+@ 358 set -19 10 2 33 5
+@ 358 set -19 10 3 76 5
+@ 360 set -21 10 2 76 5
+@ 364 set -20 10 4 33 5
+@ 364 set -19 10 4 26 3
+@ 364 set -18 10 4 26 11
+@ 365 set -21 10 4 76 5
+@ 368 set -20 10 6 29 5
+@ 368 set -19 9 6 2 0
+@ 368 set -19 10 6 37 0
+@ 369 set -21 10 6 76 5
+@ 375 set -21 10 6 0 0
+# Fire on netherrack (87) + TNT ignition by fire (46) + bookshelf (47) + fence (85) -> BlockFire.tryToCatchBlockOnFire!
+@ 380 set -20 9 12 87 0
+@ 380 set -20 10 12 51 0
+@ 380 set -19 10 12 46 0
+@ 380 set -21 10 12 47 0
+@ 380 set -20 10 13 85 0
+# === Phase 6 (ticks 450..575): Return to Furnace #3 (coal + 3 iron ore -> 2 ingots smelted!), test output conflict (sand)! ===
+@ 450 clear
+@ 450 give 0 12 2 0
+@ 452 tp -5.5 10 -8.5
+@ 453 look 180 28
+@ 454 mouse 1 down
+@ 455 mouse 1 up
+# Swap remaining iron ore in input(0) with sand(30) while 2 iron ingots sit in output(2) -> canSmelt output conflict!
+@ 458 slot 30 0
+@ 459 slot 0 0
+@ 460 slot 30 0
+# Wait 10 ticks then shift-click the 2 iron ingots out of output(2)!
+@ 472 key sneak down
+@ 473 slot 2 0
+@ 474 key sneak up
+@ 476 key escape down
+@ 476 key escape up
+@ 500 statfile
