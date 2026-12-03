@@ -213,8 +213,8 @@ final class ContractSchema {
             throw new IllegalArgumentException(file + ": a lines format needs header or fixed-version");
         if (kind == Kind.PROPERTIES && versionKey == null && fixedVersion == null)
             throw new IllegalArgumentException(file + ": a properties format needs version-key or fixed-version");
-        if (kind == Kind.JSON && versionKey == null)
-            throw new IllegalArgumentException(file + ": a json format needs version-key");
+        if (kind == Kind.JSON && versionKey == null && fixedVersion == null)
+            throw new IllegalArgumentException(file + ": a json format needs version-key or fixed-version");
         if (status.equals("stable") && !handEdited && scans.stream().noneMatch(scan -> scan.mode.equals("writer")))
             throw new IllegalArgumentException(file + ": a stable format names its writer");
         for (Line line : lines) {

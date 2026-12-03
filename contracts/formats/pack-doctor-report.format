@@ -13,6 +13,9 @@ writer tools/packdoctor/report_data.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 writer tools/packdoctor/findings.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 writer tools/packdoctor/dependency_checks.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 writer tools/packdoctor/checkup.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/runtime_checks.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/pack_diff.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/integrity.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 reader tools/packdoctor/page/report.js subset (?<![\w"])(?:f|m|c|row)\.([a-zA-Z]+)\b
 
 type object /\{\}/
@@ -71,6 +74,12 @@ key checks[].status check-status required
 key checks[].detail text required
 key costs array required
 key costs[] object optional
+key costs[].mod mod-id required
+key costs[].method text required
+key costs[].runs uint required
+key costs[].tickMs number optional
+key costs[].rssMb number optional
+key costs[].worldgenMs number optional
 key baseline object-or-null required
 key baseline.pack text optional
 key baseline.sha256 sha256 optional
@@ -95,6 +104,8 @@ key findings[].repro.mods array optional
 key findings[].repro.mods[] mod-id optional
 key findings[].repro.steps array optional
 key findings[].repro.steps[] text optional
+key findings[].repro.command text optional
+key findings[].repro.script text optional
 key findings[].fix text required
 key findings[].root hex16 required
 key findings[].related array required
@@ -120,6 +131,8 @@ key fixed[].repro.mods array optional
 key fixed[].repro.mods[] mod-id optional
 key fixed[].repro.steps array optional
 key fixed[].repro.steps[] text optional
+key fixed[].repro.command text optional
+key fixed[].repro.script text optional
 key fixed[].fix text required
 key fixed[].root hex16 required
 key fixed[].related array required

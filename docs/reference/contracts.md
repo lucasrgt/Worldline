@@ -100,7 +100,7 @@ key with a parameter cannot be checked for presence, only for its value.
 ### JSON documents (`kind json`)
 
 A `json` format uses the same `key` and `param` statements, and `version-key` names the member that
-holds the version. The drift check reads the document as key paths: object members join with `.`
+holds the version (or `fixed-version` gives it). The drift check reads the document as key paths: object members join with `.`
 and array elements are written `[]`, so every finding's id is `findings[].id`. An object reads `{}`
 and an array `[]` when its key is typed; a scalar reads as its JSON text without quotes, and `null`
 as `null`. A required key must appear in every object at its parent path, and nowhere else. A
@@ -129,6 +129,8 @@ segment, and a `{param}` segment matches any name.
 | `playtest-project`, `playtest-contract` | 1 | draft | none yet |
 | `neutrality` | 1 | draft | none yet |
 | `pack-doctor-report` | 1 | stable | `tools/packdoctor`; the fixture pack's `report.json` |
+| `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `tools/packdoctor`; the fixture `idmap.json` and `heal.json` |
+| `pack-doctor-pack` | 1 | stable, hand-edited | Pack Doctor and minimizer manifests; the fixture `pack.json` |
 
 ### Playtest project and contract
 

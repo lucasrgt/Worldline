@@ -38,18 +38,23 @@ final class ContractJson {
             return new ContractMatch.Result(-1, 0, false, problems);
         }
         flatten("", root);
-        String marker = values.get(schema.versionKey);
-        Matcher version = Pattern.compile(Pattern.quote(schema.versionTemplate).replace("{version}",
-                "\\E([0-9]+)\\Q")).matcher(marker == null ? "" : marker);
-        if (!version.matches() || !schema.versions.contains(Integer.parseInt(version.group(1)))) {
-            problems.add(schema.versionKey + " is not one of the schema's versions");
-            return new ContractMatch.Result(-1, values.size(), false, problems);
+        int number;
+        if (schema.versionKey == null) {
+            number = schema.fixedVersion;
+        } else {
+            String marker = values.get(schema.versionKey);
+            Matcher version = Pattern.compile(Pattern.quote(schema.versionTemplate).replace("{version}",
+                    "\\E([0-9]+)\\Q")).matcher(marker == null ? "" : marker);
+            if (!version.matches() || !schema.versions.contains(Integer.parseInt(version.group(1)))) {
+                problems.add(schema.versionKey + " is not one of the schema's versions");
+                return new ContractMatch.Result(-1, values.size(), false, problems);
+            }
+            number = Integer.parseInt(version.group(1));
         }
-        int number = Integer.parseInt(version.group(1));
         Map<ContractSchema.Key, Pattern> patterns = match.keyPatterns(number);
         for (Map.Entry<String, String> entry : values.entrySet()) {
             String key = generic(entry.getKey());
-            if (key.equals(schema.versionKey)) continue;
+            if (key.equals(schema.versionKey)) continue; // null when the format has a fixed version
             ContractSchema.Key found = null;
             for (Map.Entry<ContractSchema.Key, Pattern> pattern : patterns.entrySet())
                 if (pattern.getValue().matcher(key).matches()) { found = pattern.getKey(); break; }

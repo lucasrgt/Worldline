@@ -1,0 +1,30 @@
+# What pack-doctor heal changed in its copy of a world (heal.json): counts per rewrite kind, the ids it could
+# not map with their counts and up to 50 sample places, and the healed copy's folder.
+format pack-doctor-heal
+status stable
+versions 1
+kind json
+version-key version
+doc docs/reference/pack-doctor.md#heal-report-format-pack-doctor-heal-1
+evidence tools/packdoctor/fixtures/heal.json
+writer tools/packdoctor/heal.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+
+type object /\{\}/
+type array /\[\]/
+param change /blocks|stacks|tiles|entities|falling blocks/
+param lost /(?:block|item|entity|tile) [^ ]+/
+
+key format /pack-doctor-heal/ required
+key world text required
+key from text required
+key to text required
+key changed object required
+key changed.{change} uint optional
+key unmapped object required
+key unmapped.{lost} uint optional
+key samples array required
+key samples[] object optional
+key samples[].kind /block|item|entity|tile/ required
+key samples[].id text required
+key samples[].at text required
+key healed text required

@@ -46,7 +46,8 @@ def build(out):
 
     def manifest(name, mods, config=None):
         body = {"name": name, "loaders": loaders, "config": config or {},
-                "mods": [dict(id="pd-" + m, archive=paths[k].name, side="server", author=a) for m, k, a in mods]}
+                "mods": [{"id": "pd-" + m, "archive": paths[k].name, "side": "server", "author": a}
+                         for m, k, a in mods]}
         (out / f"{name}.json").write_text(json.dumps(body, indent=2) + "\n")
         return out / f"{name}.json"
 
@@ -68,6 +69,13 @@ def sample(scratch):
     if code != 1:
         raise SystemExit("the fixture pack must report broken mods")
     (HERE / "report.json").write_bytes((scratch / "report/report.json").read_bytes())
+    (HERE / "pack.json").write_bytes(built["pack"].read_bytes())
+    main(["diff", str(built["old"]), str(built["new"]), "--vanilla", str(built["vanilla"]), "--out", str(scratch / "diff")])
+    (HERE / "idmap.json").write_bytes((scratch / "diff/idmap.json").read_bytes())
+    import heal
+    from test_heal import MAP, world
+    report = heal.heal(world(scratch / "world", 213, 12020, "ShiftTE"), MAP, scratch / "healed")
+    (HERE / "heal.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
