@@ -17,7 +17,9 @@ def java():
 
 def pack_facts(pack, vanilla=None):
     """Units grouped by mod id. VANILLA overrides the official JARs as (client, server) paths."""
-    args = [f"{m.id}{'@' + m.side if m.side in ('client', 'server') else ''}={m.archive}" for m in pack.mods]
+    sides = {m.id: m.side or ("server" if pack.base else "") for m in pack.mods}  # every base is a server variant
+    args = [f"{m.id}{'@' + sides[m.id] if sides[m.id] in ('client', 'server') else ''}={m.archive}"
+            for m in pack.mods]
     key = sha256("\n".join([*args, *(m.sha256 for m in pack.mods), str(vanilla), source_stamp()]).encode())
     CACHE.mkdir(parents=True, exist_ok=True)
     out = CACHE / f"facts-{key.hexdigest()[:20]}.json"

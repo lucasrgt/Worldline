@@ -253,6 +253,8 @@ final class PackFactsBytecode {
     Map<String, Object> value = idArg >= 0 && idArg < args.length ? value(frame.getStack(base + idArg), created)
         : new LinkedHashMap<>();
     if (value == null || kind.equals("block-registered")) return;
+    String type = args.length > 0 && args[0].getSort() == Type.OBJECT ? text(frame.getStack(base)) : null;
+    if (type != null && !type.equals(key)) value.put("type", type); // the registered class, which renames keep
     claims.add(new Claim(kind, key == null ? "?" : key, value, site));
   }
 

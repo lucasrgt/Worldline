@@ -23,14 +23,16 @@ def keyed(tables):
     rows = {}
     for mod, entries in tables.items():
         for row in entries:
-            rows.setdefault((mod, row["kind"], row["key"]), row)
+            rows.setdefault((mod, row["kind"], row.get("type", row["key"])), row)
     return rows
 
 
 def registry_changes(old_tables, new_tables):
-    """(moved, vanished, added) registrations, keyed by mod, kind and the registering class or name."""
+    """(moved, vanished, added) registrations, paired by mod, kind and registered class: a moved row has a new
+    numeric id, or a new name for a TileEntity or entity."""
     old, new = keyed(old_tables), keyed(new_tables)
-    moved = [(old[k], new[k]) for k in sorted(old.keys() & new.keys()) if old[k]["id"] != new[k]["id"]]
+    moved = [(old[k], new[k]) for k in sorted(old.keys() & new.keys())
+             if (old[k]["id"], old[k]["key"]) != (new[k]["id"], new[k]["key"])]
     vanished = [old[k] for k in sorted(old.keys() - new.keys())]
     added = [new[k] for k in sorted(new.keys() - old.keys())]
     return moved, vanished, added
@@ -68,6 +70,8 @@ def class_changes(old_pack, new_pack, old_facts, new_facts):
 
 
 WORLD_KINDS = ("block", "item", "entity", "tile", "packet", "entity-mp")
+SAVED = ("Beta saves store block and item ids by number and tile entities and entities by name, so worlds saved "
+         "on the old pack lose or change them")
 
 
 def registry_findings(moved, vanished):
@@ -76,12 +80,18 @@ def registry_findings(moved, vanished):
     vanished = [r for r in vanished if r["kind"] in WORLD_KINDS]
     for before, after in moved:
         cls, method = split_site(after["site"])
-        out.append(finding("diff.id-moved", "registry", "broken", after["mod"],
-                           f"{after['kind']} {after['key']} moved from {before['id']} to {after['id']}",
-                           root=f"moved:{after['mod']}:{after['kind']}:{after['key']}", cls=cls, method=method,
-                           evidence=[f"old: {before['id']} ({before['how']})", f"new: {after['id']} ({after['how']})",
-                                     "Beta saves store numeric ids, so worlds saved on the old pack load the wrong "
-                                     "block or item here."],
+        renamed = before["key"] != after["key"]
+        saved = after["kind"] in ("block", "item") or renamed
+        was, now = (before["key"], after["key"]) if renamed else (before["id"], after["id"])
+        out.append(finding("diff.id-moved", "registry" if saved else "network", "broken" if saved else "warning",
+                           after["mod"], f"{after['kind']} {after['type']} moved from {was} to {now}",
+                           root=f"moved:{after['mod']}:{after['kind']}:{after['type']}", cls=cls, method=method,
+                           evidence=[f"old: {before['key']} {'' if before['id'] is None else before['id']} "
+                                     f"({before['how']})",
+                                     f"new: {after['key']} {'' if after['id'] is None else after['id']} "
+                                     f"({after['how']})",
+                                     SAVED if saved else "saves keep entities by name; clients and servers must "
+                                     "still agree on the numeric id"],
                            repro={"steps": ["Save a world with this registration on the old pack.",
                                             "Load it on the new pack: the cells and stacks keep the old id."],
                                   "command": "pack-doctor heal WORLD --from OLD --to NEW"},
@@ -99,12 +109,12 @@ def registry_findings(moved, vanished):
 
 def main(args):
     old_pack, new_pack = load_pack(args.old, args.base), load_pack(args.new, args.base)
-    vanilla = (args.vanilla, args.vanilla) if getattr(args, "vanilla", None) else None
+    vanilla = (Path(args.vanilla).resolve(),) * 2 if getattr(args, "vanilla", None) else None
     old_facts, new_facts = pack_facts(old_pack, vanilla), pack_facts(new_pack, vanilla)
     old_tables, _, era = pack_tables(old_pack, old_facts, vanilla)
     new_tables, _, _ = pack_tables(new_pack, new_facts, vanilla)
     moved, vanished, added = registry_changes(old_tables, new_tables)
-    findings, mods, checks, _ = checkup.run(new_pack, 52, None, vanilla)
+    findings, mods, checks, _ = checkup.run(new_pack, None, None, vanilla)
     findings = [f for f in findings if f["category"] in ("registry", "network", "recipes")]
     findings += registry_findings(moved, vanished) + class_changes(old_pack, new_pack, old_facts, new_facts)
     checks = [checkup.check("registry-diff", "registry", "Registrations that moved, vanished or collide")]

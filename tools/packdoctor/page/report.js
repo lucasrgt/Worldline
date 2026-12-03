@@ -151,7 +151,11 @@
     const shown = (s.status === "fixed" ? data.fixed : s.status ? data.findings : data.findings.concat(data.fixed))
       .filter((f) => matches(f, s));
     if (s.view === "list") return group(`All findings (${shown.length})`, shown, s);
-    if (s.view === "categories") return CATS.map((c) => group(c.title, shown.filter((f) => f.category === c.id), s));
+    if (s.view === "categories") {
+      const used = CATS.filter((c) => (s.category ? c.id === s.category : shown.some((f) => f.category === c.id)));
+      return used.length ? used.map((c) => group(c.title, shown.filter((f) => f.category === c.id), s))
+        : el("p", { class: "empty" }, "No findings match the filters.");
+    }
     return data.mods.filter((m) => !s.mod || m.id === s.mod).filter((m) => !s.author || m.authors.includes(s.author)).map((m) =>
       group(m.id, shown.filter((f) => f.mod === m.id), s, el("div", { class: "modhead" },
         el("span", { class: "verdict " + m.verdict }, m.verdict), el("span", { class: "tag" }, "tier: " + m.tier),

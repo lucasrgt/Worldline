@@ -26,8 +26,8 @@ def cmd_check(args):
     import checkup
     pack = load_pack(args.pack, args.base)
     client = load_pack(args.client, args.base) if args.client else None
-    vanilla = (args.vanilla, args.vanilla) if args.vanilla else None
-    findings, mods, checks, era = checkup.run(pack, args.java + 44, client, vanilla)
+    vanilla = (Path(args.vanilla).resolve(),) * 2 if args.vanilla else None
+    findings, mods, checks, era = checkup.run(pack, args.java + 44 if args.java else None, client, vanilla)
     costs = []
     if args.runtime:
         import runtime
@@ -77,7 +77,8 @@ def parser():
     check.add_argument("pack", help="pack manifest JSON or a directory of archives")
     check.add_argument("--base", default="", help="Worldline variant whose loaders the pack runs on")
     check.add_argument("--client", help="the client pack of the same mods, for id agreement")
-    check.add_argument("--java", type=int, default=8, help="Java feature release the pack runs on (default 8)")
+    check.add_argument("--java", type=int, help="Java feature release the pack runs on (default 17 for Fabric "
+                       "and StationAPI packs, else 8)")
     check.add_argument("--baseline", help="an earlier report.json to mark findings new, known or fixed")
     check.add_argument("--runtime", action="store_true", help="also run the runtime checks on the official JAR")
     check.add_argument("--ticks", type=int, default=60, help="ticks per runtime smoke (default 60)")

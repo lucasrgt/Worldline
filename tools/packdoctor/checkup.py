@@ -60,9 +60,36 @@ def check(ident, category, title, kind="static", status="ran", detail=""):
     return {"id": ident, "kind": kind, "category": category, "title": title, "status": status, "detail": detail}
 
 
-def run(pack, java=52, client=None, vanilla=None):
+LOADERS = {"ModLoader", "ModLoaderMp", "Forge", "fabricloader", "stationapi"}
+SUPPORT = {"loader", "runtime-lib", "bundled-lib", "loader-module", "agent"}
+
+
+def mark_providers(pack, facts):
+    """Archives that carry a loader, or a library with no mod entry point and no official class edits, provide
+    for the mods and are not checked as mods themselves."""
+    for mod in pack.mods:
+        units = facts.get(mod.id, [])
+        if mod.loader or not units:
+            continue
+        top = [u for u in units if not u["parent"]]
+        provides = {p for u in top for p in u["provides"]}
+        entry = any(p.startswith(("mod:", "forge:")) or p not in LOADERS | {"CodeChickenCore"} for p in provides)
+        if provides & LOADERS or all(u["role"] in SUPPORT for u in top) or (
+                not entry and not any(u["overrides"] or u["claims"] for u in units)):
+            mod.loader = True
+
+
+def java_default(pack, facts):
+    """Fabric and StationAPI packs run on Java 17; ModLoader, Forge and mixed packs on Java 8."""
+    tops = [u for m in pack.mods if not m.loader for u in facts.get(m.id, []) if not u["parent"]]
+    return 61 if tops and all(u["format"].startswith(("fabric", "stationapi")) for u in tops) else 52
+
+
+def run(pack, java=None, client=None, vanilla=None):
     """(findings, mods, checks, era) for PACK; CLIENT is the client pack of the same mods."""
     facts = pack_facts(pack, vanilla)
+    mark_providers(pack, facts)
+    java = java or java_default(pack, facts)
     tables, vanilla_rows, target = pack_tables(pack, facts, vanilla)
     findings = static_checks.registry(tables, vanilla_rows)
     findings += static_checks.overlaps(pack, facts)

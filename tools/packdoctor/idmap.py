@@ -19,6 +19,9 @@ def from_static(old_name, new_name, moved, vanished):
     for before, after in moved:
         if before["kind"] in ("block", "item") and None not in (before["id"], after["id"]):
             mapping[before["kind"] + "s"][str(before["id"])] = after["id"]
+        elif before["kind"] in ("entity", "tile") and before["key"] != after["key"] and "?" not in (before["key"],
+                                                                                                    after["key"]):
+            mapping["entities" if before["kind"] == "entity" else "tiles"][before["key"]] = after["key"]
     mapping["unmapped"] = [gone(r, r["mod"]) for r in vanished if r["kind"] in ("block", "item", "entity", "tile")]
     return mapping
 

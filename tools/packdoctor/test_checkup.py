@@ -59,7 +59,8 @@ class StaticChecks(unittest.TestCase):
         self.assertIn("MLProp blockId default", " ".join(by["pd-alpha", "registry.block-collision"]["evidence"]))
         self.assertEqual(by["pd-gamma", "dependencies.missing"]["severity"], "info")
         self.assertEqual(by["pd-mixa", "dependencies.missing"]["severity"], "broken")
-        self.assertIn("official game", by["pd-gamma", "registry.block-collision"]["title"])
+        vanilla = by["pd-gamma", "registry.block-collision"]
+        self.assertEqual((vanilla["title"], vanilla["severity"]), ("replaces the official block with id 1", "warning"))
         self.assertTrue(all(re.fullmatch(r"PD-[A-Z]+-[0-9a-f]{10}", f["id"]) for f in self.report["findings"]))
 
     def test_config_moves_an_id(self):

@@ -72,11 +72,13 @@ def mod_table(pack, mod, units):
         for claim in unit["claims"]:
             if claim["source"] != "bytecode":
                 continue
-            number, how = resolver.resolve(claim["value"]) if claim["value"] else (None, "named")
+            value = {k: v for k, v in claim["value"].items() if k != "type"}
+            number, how = resolver.resolve(value) if value else (None, "named")
             if number is not None and claim["kind"] == "item":
                 number += 256
             rows.append({"kind": claim["kind"], "key": claim["key"], "id": number, "how": how,
-                         "site": claim["site"], "mod": mod, "unit": unit["unit"]})
+                         "type": claim["value"].get("type", claim["key"]), "site": claim["site"], "mod": mod,
+                         "unit": unit["unit"]})
     return rows
 
 

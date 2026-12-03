@@ -18,6 +18,10 @@ IMPACT = {
     "smelting": "The later AddSmelting call replaces the earlier furnace recipe.",
 }
 SEVERE = {"smelting": "warning"}
+REPLACE = dict.fromkeys(("block", "item", "entity", "tile", "packet", "entity-mp", "smelting"),
+                        "Replacing an official entry works only when the mod clears it first and no other mod "
+                        "replaces it; the game prints CONFLICT or throws otherwise.")
+REPLACE["entity"] = "EntityList maps the id to the mod's class; saved official entities with this id load as it."
 LIMITS = {"block": (1, 255), "item": (256, 31999), "packet": (0, 255), "entity-mp": (1, 255)}
 
 
@@ -29,7 +33,7 @@ def registry(tables, vanilla):
         for row in rows:
             if row["id"] is not None:
                 groups[(row["kind"], row["id"])].append(row)
-            elif row["kind"] == "tile":
+            elif row["kind"] == "tile" and row["key"] != "?":  # a name the bytecode computes is not compared
                 groups[("tile", row["key"])].append(row)
     taken = {(r["kind"], r["id"] if r["kind"] != "tile" else r["key"]) for r in vanilla}
     for (kind, ident), rows in sorted(groups.items(), key=lambda item: str(item[0])):
@@ -38,18 +42,19 @@ def registry(tables, vanilla):
         vanilla_hit = (kind, ident) in taken
         if len(rows) < 2 and not vanilla_hit:
             continue
-        severity = SEVERE.get(kind, "broken")
+        severity = SEVERE.get(kind, "broken") if len(rows) > 1 else "warning"
         root = f"{kind}:{ident}"
         owners = ", ".join(f'{r["mod"]} ({r["key"]}, {r["how"]})' for r in rows)
         for row in rows:
             others = [m for m in mods if m != row["mod"]] + (["minecraft"] if vanilla_hit else [])
             cls, method = split_site(row["site"])
-            title = (f"{label} id {ident} is also used by the official game" if vanilla_hit and len(rows) < 2
+            title = (f"replaces the official {label} with id {ident}" if vanilla_hit and len(rows) < 2
                      else f"{label} id {ident} is claimed {len(rows) + vanilla_hit} times")
             out.append(finding(
                 f"registry.{kind}-collision", KIND_CATEGORY[kind], severity, row["mod"], title, root=root,
                 cls=cls, method=method, mods=mods,
-                evidence=[f"claims: {owners}" + ("; official JAR" if vanilla_hit else ""), IMPACT[kind]],
+                evidence=[f"claims: {owners}" + ("; official JAR" if vanilla_hit else ""),
+                          IMPACT[kind] if len(rows) > 1 else REPLACE[kind]],
                 repro={"mods": sorted(set(mods)), "steps": [
                     f"Install only {', '.join(sorted(set(mods)))} with this pack's config files.",
                     "Run pack-doctor check on that pack: the collision is reported again."]},
@@ -110,15 +115,22 @@ def overlaps(pack, facts):
                        f"Only {winner}'s copy of {cls} survives; the others' edits to it are lost."]},
                 fix=("Merge the edits into one copy, or move the change to a ModLoader hook or Mixin instead of "
                      "a base-class edit." if different else "No action needed: the copies are the same.")))
+    together = defaultdict(list)
     for name, mods in sorted(shipped.items()):
-        ids = sorted({m.id for m in mods if not m.loader})
-        if len(ids) < 2:
-            continue
+        ids = tuple(sorted({m.id for m in mods if not m.loader}))
+        if len(ids) > 1:
+            together[ids].append(name)
+    for ids, names in sorted(together.items()):
+        packages = sorted({n.rsplit("/", 1)[0] if "/" in n else "(default package)" for n in names})
         for mod in ids:
             out.append(finding("class-overlap.duplicate-class", "class-overlap", "warning", mod,
-                               f"ships class {name} that {len(ids) - 1} other mod(s) ship too", root=f"dup:{name}",
-                               cls=name.replace("/", "."), mods=ids, evidence=[f"shipped by: {', '.join(ids)}"],
-                               fix="Move the class into the mod's own package, or depend on one shared library."))
+                               f"ships {len(names)} classes that {', '.join(m for m in ids if m != mod)} also ship",
+                               root="dup:" + "|".join(ids), cls=names[0].replace("/", "."), mods=list(ids),
+                               evidence=[f"packages: {', '.join(p.replace('/', '.') for p in packages[:8])}"
+                                         + (f" and {len(packages) - 8} more" if len(packages) > 8 else ""),
+                                         "the first archive on the classpath wins, so the other copies never load"],
+                               fix="Relocate bundled libraries into the mod's own package, or depend on one shared "
+                                   "library archive."))
     return out
 
 

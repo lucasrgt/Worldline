@@ -429,7 +429,7 @@
       "class": "mod_PdGamma",
       "evidence": [
         "claims: pd-gamma (PdGammaBlock, literal); official JAR",
-        "Beta throws 'Slot already occupied' from the Block constructor, so the game does not start."
+        "Replacing an official entry works only when the mod clears it first and no other mod replaces it; the game prints CONFLICT or throws otherwise."
       ],
       "fix": "Move PdGammaBlock to a free block id (minecraft also uses 1); read it from an MLProp or config entry so packs can move it.",
       "id": "PD-REG-12ced24a8b",
@@ -450,9 +450,9 @@
         ]
       },
       "root": "12304875c9eb73df",
-      "severity": "broken",
+      "severity": "warning",
       "status": "new",
-      "title": "block id 1 is also used by the official game"
+      "title": "replaces the official block with id 1"
     },
     {
       "category": "dependencies",
@@ -528,9 +528,9 @@
         "Fixture Author A"
       ],
       "counts": {
-        "broken": 2,
+        "broken": 1,
         "info": 1,
-        "warning": 0
+        "warning": 1
       },
       "detail": "not in the local mod-surface census",
       "format": "modloader",
