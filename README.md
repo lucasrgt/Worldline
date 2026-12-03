@@ -14,7 +14,7 @@ compares its output with that record.
 | Domain | What is recorded | Beta 1.7.3 | 1.2.5 |
 | --- | --- | --- | --- |
 | `server-simulation` | The server's world, tick by tick | [27 cases](evidence/b1.7.3/vanilla/server-simulation/PIN) | [7 cases](evidence/1.2.5/vanilla/server-simulation/PIN) |
-| `client-simulation` | The client's ticks, movement and events | [35 scripts](evidence/b1.7.3/vanilla/client-simulation/PIN) | [6 cases](evidence/1.2.5/vanilla/client-simulation/PIN) |
+| `client-simulation` | The client's ticks, movement and events | [45 scripts](evidence/b1.7.3/vanilla/client-simulation/PIN) | [6 cases](evidence/1.2.5/vanilla/client-simulation/PIN) |
 | `protocol` | Server scenarios played by a client, one result line each | [577 scenarios](evidence/b1.7.3/vanilla/protocol/suite.tsv) | none |
 | `wire` | Full packet transcripts of a session | [one and two clients](evidence/b1.7.3/vanilla/wire/PIN) | [one and two clients](evidence/1.2.5/vanilla/wire/PIN) |
 | `worldgen` | Chunk generation, population and lighting | [61 traces](evidence/b1.7.3/vanilla/worldgen/PIN) | [seed suites](evidence/1.2.5/vanilla/worldgen/PIN) |

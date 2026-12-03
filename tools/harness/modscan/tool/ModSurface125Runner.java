@@ -50,12 +50,13 @@ final class ModSurface125Runner {
     Path mc125Tiny = requireFile(root.resolve("local/workspaces/1.2.5/conf/mappings.tiny"),
         "1.2.5 mappings.tiny");
     Path serverCov = root.resolve("evidence/1.2.5/vanilla/server-simulation/coverage.tsv");
+    Path protocolSuite = root.resolve("evidence/1.2.5/vanilla/protocol/suite.tsv");
 
     TinyMappings mappings = TinyMappings.loadRetroMcp(mc125Tiny);
     ModSurface125Index index = new ModSurface125Index(mc125Client, mc125Server, mappings);
     ModSurface125Scanner scanner = new ModSurface125Scanner(index);
     ModSurface125Evidence evidence = new ModSurface125Evidence(
-        serverCov, clientJacocoXml, mappings, index.clientJar, index.serverJar,
+        serverCov, protocolSuite, clientJacocoXml, mappings, index.clientJar, index.serverJar,
         index.serverNamedMembers);
 
     Map<String, Set<String>> surfaceToMods = new TreeMap<String, Set<String>>();

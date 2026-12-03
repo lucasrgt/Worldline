@@ -124,6 +124,43 @@ public final class ClientstepServer {
         case "time":
           world.a((long) n[1]); // setWorldTime
           break;
+        case "armor": {
+          dl player = server.f.i(op[1]);
+          if (player == null) {
+            throw new IllegalStateException("armor: " + op[1] + " is not logged in at tick " + at);
+          }
+          player.i.b[n[2]] = n[3] == 0 ? null : new fy(n[3], n[4], n[5]); // inventory.armorInventory
+          break;
+        }
+        case "item": {
+          ez drop = new ez(world, n[1] + 0.5D, n[2] + 0.5D, n[3] + 0.5D, new fy(n[4], n[5], n[6]));
+          drop.c = 10; // delayBeforeCanPickup
+          world.b(drop); // entityJoinedWorld
+          break;
+        }
+        case "weather": {
+          ct info = world.q(); // getWorldInfo
+          int dur = op.length >= 3 ? n[2] : 12000;
+          boolean rain = "rain".equals(op[1]) || "thunder".equals(op[1]);
+          boolean thunder = "thunder".equals(op[1]);
+          info.b(rain); // setIsRaining
+          info.c(dur); // setRainTime
+          info.a(thunder); // setIsThundering
+          info.b(dur); // setThunderTime
+          break;
+        }
+        case "lightning":
+          world.a(new c(world, n[1] + 0.5D, n[2], n[3] + 0.5D)); // addWeatherEffect
+          break;
+        case "kick": {
+          dl player = server.f.i(op[1]);
+          if (player != null) {
+            String reason = op.length >= 3
+                ? String.join(" ", java.util.Arrays.copyOfRange(op, 2, op.length)) : "kicked";
+            player.a.a(reason); // NetServerHandler.kickPlayer
+          }
+          break;
+        }
         default:
           throw new IllegalArgumentException("unknown server op " + op[0]);
       }

@@ -28,14 +28,15 @@ import jdk.internal.org.objectweb.asm.commons.Remapper;
 /**
  * Generates the intermediary client lockstep twin from {@code classes/official} using a Tiny v2
  * mappings archive ({@code clientOfficial} or {@code official} to {@code intermediary}). Driver
- * classes {@code Clientstep*} move into {@code net/minecraft/Clientstep*} so they share package
- * visibility with {@code net/minecraft/class_*} intermediary classes. Reflection markers
- * {@code @c:}, {@code @f:} and {@code @m:} are translated alongside bytecode references.
+ * classes {@code Clientstep*} move into the mappings' default-class package (e.g.
+ * {@code net/minecraft/} for Babric or {@code net/minecraft/unmapped/} for Calamus gen2) so they
+ * share package visibility with intermediary game classes. Reflection markers {@code @c:},
+ * {@code @f:} and {@code @m:} are translated alongside bytecode references.
  *
  * <p>Usage: {@code ClientstepIntermediaryRemap MAPPINGS_JAR OFFICIAL_JAR INPUT_DIR OUTPUT_DIR}.
  */
 public final class ClientstepIntermediaryRemap extends Remapper {
-  private static final String TARGET_PKG = "net/minecraft/";
+  private String targetPkg;
   private final Map<String, String> classes = new HashMap<String, String>();
   private final Map<String, String> members = new HashMap<String, String>();
   private final Map<String, Set<String>> fieldNames = new HashMap<String, Set<String>>();
@@ -107,9 +108,21 @@ public final class ClientstepIntermediaryRemap extends Remapper {
           if (part.length > classCol && !part[classCol].isEmpty()) {
             classes.put(part[classCol], part[1]);
             back.put(part[1], part[classCol]);
+            if (part[classCol].indexOf('/') < 0 && part[classCol].indexOf('$') < 0
+                && part[1].indexOf('$') < 0 && part[1].startsWith("net/minecraft/")) {
+              int slash = part[1].lastIndexOf('/');
+              String pkg = part[1].substring(0, slash + 1);
+              if (targetPkg == null)
+                targetPkg = pkg;
+              else
+                require(targetPkg.equals(pkg),
+                    "mappings split net/minecraft default-package classes across " + targetPkg
+                        + " and " + pkg);
+            }
           }
         }
       }
+      require(targetPkg != null, jar + " has no mapped default-package client classes");
       Remapper toOfficial = new Remapper() {
         @Override
         public String map(String name) {
@@ -181,9 +194,11 @@ public final class ClientstepIntermediaryRemap extends Remapper {
     String mapped = classes.get(name);
     if (mapped != null)
       return mapped;
+    if (name.startsWith("com/jcraft/") || name.startsWith("paulscode/"))
+      return name;
     require(!official.contains(name), "official class " + name + " has no intermediary name");
     if (name.startsWith("Clientstep"))
-      return TARGET_PKG + name;
+      return targetPkg + name;
     return name;
   }
 

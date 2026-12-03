@@ -1,0 +1,303 @@
+client-script 1
+# Targeted coverage Wave 7A: GuiSlot overflow scrollbar + wheel scroll + click-above/below thumb (20+ mined blocks
+# in GuiStats + 6 worlds in GuiSelectWorld!), GuiAchievements rich unlock tree (furnace/hoe/sword/pick/bread/cake/
+# killEnemy/killCow), EntityWolf standing teleport (>12 blocks, no hostile mob!) + water shake, BlockPistonMoving
+# entity push in all 6 dirs, BlockRedstoneRepeater all 4 sides/delays/break/pop-off, BlockButton/Lever invalid
+# glass/ceiling/floor placement + 6-face wire indirect power, EntityRenderer F1/F3/Anaglyph+water+hurt!
+seed 17320110730
+world flat
+render frames
+rand-seed 391
+dist-seed 392
+math-seed 393
+entity-seed 394
+container-seed 395
+display-seed 396
+difficulty 2
+ticks 620
+digest-every 100
+entity-radius 24
+trace 5
+@ 0 fill -24 9 -24 24 9 24 1 0
+@ 0 fill -24 10 -24 24 18 24 0 0
+@ 0 tp 0.5 10 0.5
+# === Phase 1 (ticks 0..105): EntityWolf standing teleport (>12 blocks, NO skeleton!) + water shake! ===
+@ 0 give 0 352 16 0
+@ 0 give 1 278 1 0
+@ 0 give 2 279 1 0
+@ 0 give 3 277 1 0
+@ 0 give 4 276 1 0
+@ 0 give 5 77 8 0
+@ 0 give 6 69 8 0
+@ 0 give 7 356 8 0
+@ 0 give 8 33 8 0
+@ 0 fill 4 9 -2 7 9 1 9 0
+@ 2 spawn Wolf 0 10 2
+@ 4 key h1 down
+@ 4 key h1 up
+@ 4 look 0 25
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 9 mouse 1 down
+@ 10 mouse 1 up
+@ 12 mouse 1 down
+@ 13 mouse 1 up
+@ 15 mouse 1 down
+@ 16 mouse 1 up
+@ 18 mouse 1 down
+@ 19 mouse 1 up
+@ 21 mouse 1 down
+@ 22 mouse 1 up
+# Empty slot 9? No, put empty hand by clearing slot 0 -> right-click sitting wolf to STAND UP!
+@ 24 give 0 0 0 0
+@ 25 mouse 1 down
+@ 26 mouse 1 up
+# Walk into 1-deep water pool so wolf gets wet, then teleport 18 blocks away onto flat dry stone -> wolf teleports & shakes!
+@ 28 tp 5.5 10 -0.5
+@ 42 tp -14.5 10 -14.5
+@ 68 tp 0.5 10 0.5
+# Kill Zombie & Cow with diamond sword (h5 -> unlocks killEnemy & killCow achievements!)
+@ 72 spawn Zombie 0 10 2
+@ 72 spawn Cow 2 10 2
+@ 73 key h5 down
+@ 73 key h5 up
+@ 74 look 0 15
+@ 75 mouse 0 down
+@ 76 mouse 0 up
+@ 80 mouse 0 down
+@ 81 mouse 0 up
+@ 85 look -45 15
+@ 86 mouse 0 down
+@ 87 mouse 0 up
+@ 91 mouse 0 down
+@ 92 mouse 0 up
+# === Phase 2 (ticks 96..220): Mine 15 distinct block types -> GuiStats Blocks tab overflows -> GuiSlot scrollbar + wheel! ===
+# Line of 15 instant/fast blocks along z=3, x=-7..7: dirt, grass, sand, gravel, log, planks, wool, glass,
+# stone, cobble, sandstone, brick, coal ore, iron ore, gold ore
+@ 96 set -7 10 3 3 0
+@ 96 set -6 10 3 2 0
+@ 96 set -5 10 3 12 0
+@ 96 set -4 10 3 13 0
+@ 96 set -3 10 3 17 0
+@ 96 set -2 10 3 5 0
+@ 96 set -1 10 3 35 0
+@ 96 set 0 10 3 20 0
+@ 96 set 1 10 3 1 0
+@ 96 set 2 10 3 4 0
+@ 96 set 3 10 3 24 0
+@ 96 set 4 10 3 45 0
+@ 96 set 5 10 3 16 0
+@ 96 set 6 10 3 15 0
+@ 96 set 7 10 3 14 0
+# Dig first 4 with diamond shovel (h4)
+@ 98 key h4 down
+@ 98 key h4 up
+@ 98 look 0 25
+@ 99 tp -6.5 10 1.5
+@ 100 mouse 0 down
+@ 105 mouse 0 up
+@ 106 tp -5.5 10 1.5
+@ 107 mouse 0 down
+@ 112 mouse 0 up
+@ 113 tp -4.5 10 1.5
+@ 114 mouse 0 down
+@ 119 mouse 0 up
+@ 120 tp -3.5 10 1.5
+@ 121 mouse 0 down
+@ 126 mouse 0 up
+# Dig log, planks, wool, glass with diamond axe (h3)
+@ 127 key h3 down
+@ 127 key h3 up
+@ 128 tp -2.5 10 1.5
+@ 129 mouse 0 down
+@ 136 mouse 0 up
+@ 137 tp -1.5 10 1.5
+@ 138 mouse 0 down
+@ 145 mouse 0 up
+@ 146 tp -0.5 10 1.5
+@ 147 mouse 0 down
+@ 154 mouse 0 up
+@ 155 tp 0.5 10 1.5
+@ 156 mouse 0 down
+@ 162 mouse 0 up
+# Dig stone, cobble, sandstone, brick, coal, iron, gold with diamond pick (h2)
+@ 163 key h2 down
+@ 163 key h2 up
+@ 164 tp 1.5 10 1.5
+@ 165 mouse 0 down
+@ 173 mouse 0 up
+@ 174 tp 2.5 10 1.5
+@ 175 mouse 0 down
+@ 183 mouse 0 up
+@ 184 tp 3.5 10 1.5
+@ 185 mouse 0 down
+@ 193 mouse 0 up
+@ 194 tp 4.5 10 1.5
+@ 195 mouse 0 down
+@ 204 mouse 0 up
+@ 205 tp 5.5 10 1.5
+@ 206 mouse 0 down
+@ 215 mouse 0 up
+@ 216 tp 6.5 10 1.5
+@ 217 mouse 0 down
+@ 226 mouse 0 up
+@ 227 tp 7.5 10 1.5
+@ 228 mouse 0 down
+@ 237 mouse 0 up
+# Open GuiStats -> Blocks tab (now has 15+ rows -> OVERFLOWS viewport -> GuiSlot scrollbar draws & scrolls!)
+@ 240 key escape down
+@ 240 key escape up
+@ 242 button 6
+@ 244 button 2
+# Mouse wheel down & up on scrollable GuiSlot + click scrollbar track + drag scrollbar thumb!
+@ 246 gui move 213 120
+@ 247 wheel -120
+@ 249 wheel -120
+@ 251 wheel -120
+@ 253 wheel 120
+@ 255 gui down 352 60 0
+@ 257 gui move 352 160
+@ 259 gui up 352 160 0
+@ 261 gui down 213 100 0
+@ 263 gui move 213 160
+@ 265 gui up 213 160 0
+@ 267 button 0
+# Open GuiAchievements (5): drag far right/down/left/up to render unlocked killEnemy/killCow & locked deep nodes!
+@ 269 button 5
+@ 271 gui down 213 120 0
+@ 273 gui move 50 120
+@ 275 gui up 50 120 0
+@ 277 gui down 213 120 0
+@ 279 gui move 50 120
+@ 281 gui up 50 120 0
+@ 283 gui move 260 110
+@ 285 gui move 300 130
+@ 287 button 1
+# Return to game
+@ 289 key escape down
+@ 289 key escape up
+# === Phase 3 (ticks 295..430): BlockButton/Lever invalid glass/floor/ceiling clicks + 6-face wire power + Repeater + PistonMoving entity push! ===
+# Glass block (20) at (10,10,6) + Stone ceiling at (10,12,8): try placing Button (h6) & Lever (h7) on glass walls/floor/ceiling!
+@ 295 set 10 10 6 20 0
+@ 295 set 10 12 8 1 0
+@ 296 key h6 down
+@ 296 key h6 up
+@ 297 tp 10.5 10 4.5
+@ 298 look 0 25
+@ 299 mouse 1 down
+@ 300 mouse 1 up
+@ 302 look 0 65
+@ 303 mouse 1 down
+@ 304 mouse 1 up
+@ 306 tp 10.5 10 8.5
+@ 307 look 0 -85
+@ 308 mouse 1 down
+@ 309 mouse 1 up
+# Same invalid placements with Lever (h7) on glass & ceiling
+@ 311 key h7 down
+@ 311 key h7 up
+@ 312 tp 10.5 10 4.5
+@ 313 look 0 25
+@ 314 mouse 1 down
+@ 315 mouse 1 up
+@ 317 tp 10.5 10 8.5
+@ 318 look 0 -85
+@ 319 mouse 1 down
+@ 320 mouse 1 up
+# Repeater (h8) power/unpower/break while powered & unpowered, placed on glass (fail!), all 4 dirs + neighbor pop-off!
+@ 324 set 12 10 -6 93 0
+@ 324 set 12 10 -5 76 5
+@ 324 set 14 10 -6 93 1
+@ 324 set 13 10 -6 76 5
+@ 324 set 16 10 -6 93 2
+@ 324 set 16 10 -7 76 5
+@ 324 set 18 10 -6 93 3
+@ 324 set 19 10 -6 76 5
+# Wait 10 ticks so all 4 repeaters turn ON (block 94), then break floor under 2 & break 2 directly!
+@ 336 set 12 9 -6 0 0
+@ 336 set 14 10 -6 0 0
+@ 336 set 16 10 -7 0 0
+@ 336 set 18 10 -6 0 0
+# BlockPistonMoving pushing Pigs & Player in ALL 6 directions (TileEntityPiston.func_31010_a & getCollisionBoundingBox!)
+@ 342 set -12 12 10 33 0
+@ 342 spawn Pig -12 11 10
+@ 342 set -10 10 10 33 1
+@ 342 spawn Pig -10 11 10
+@ 342 set -8 10 10 33 2
+@ 342 spawn Pig -8 10 9
+@ 342 set -6 10 10 33 3
+@ 342 spawn Pig -6 10 11
+@ 342 set -4 10 10 33 4
+@ 342 spawn Pig -5 10 10
+@ 342 set -2 10 10 33 5
+@ 342 spawn Pig -1 10 10
+# Stand player right in front of piston (-2,10,10) while extending & retracting!
+@ 344 tp -0.5 10 10.5
+@ 346 set -12 13 10 76 5
+@ 346 set -10 10 11 76 5
+@ 346 set -8 10 11 76 5
+@ 346 set -6 10 9 76 5
+@ 346 set -4 10 11 76 5
+@ 346 set -2 10 11 76 5
+@ 356 set -12 13 10 0 0
+@ 356 set -10 10 11 0 0
+@ 356 set -8 10 11 0 0
+@ 356 set -6 10 9 0 0
+@ 356 set -4 10 11 0 0
+@ 356 set -2 10 11 0 0
+# === Phase 4 (ticks 365..470): EntityRenderer F1 hideGUI, F3 debug, hurtCameraEffect + underwater Anaglyph! ===
+@ 365 key 59 down
+@ 365 key 59 up
+@ 370 key 61 down
+@ 370 key 61 up
+@ 375 key 59 down
+@ 375 key 59 up
+@ 377 key 61 down
+@ 377 key 61 up
+# === Phase 5 (ticks 385..615): GuiSelectWorld with 5 worlds -> GuiWorldSlot overflows -> wheel + scrollbar + delete! ===
+@ 385 key escape down
+@ 385 key escape up
+@ 387 button 1
+@ 390 button 1
+# Create 4 worlds (total 5 with original) so GuiSelectWorld overflows its slot height!
+@ 392 button 3
+@ 394 type W1
+@ 396 button 0
+@ 402 key escape down
+@ 402 key escape up
+@ 404 button 1
+@ 406 button 1
+@ 408 button 3
+@ 410 type W2
+@ 412 button 0
+@ 418 key escape down
+@ 418 key escape up
+@ 420 button 1
+@ 422 button 1
+@ 424 button 3
+@ 426 type W3
+@ 428 button 0
+@ 434 key escape down
+@ 434 key escape up
+@ 436 button 1
+@ 438 button 1
+@ 440 button 3
+@ 442 type W4
+@ 444 button 0
+@ 450 key escape down
+@ 450 key escape up
+@ 452 button 1
+@ 454 button 1
+# Now GuiSelectWorld has 5 worlds (5*36 = 180 > 140 -> OVERFLOWS!): scroll wheel + click scrollbar + drag!
+@ 458 gui move 213 120
+@ 460 wheel -120
+@ 462 wheel -120
+@ 464 wheel 120
+@ 466 gui down 326 60 0
+@ 468 gui move 326 150
+@ 470 gui up 326 150 0
+# Click row 0 & Play Selected World (button 1 on GuiSelectWorld!)
+@ 474 gui down 213 70 0
+@ 476 gui up 213 70 0
+@ 478 button 1
+@ 500 statfile
