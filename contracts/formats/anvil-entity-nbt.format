@@ -168,6 +168,7 @@ line player once
   'TAG_Byte'
 line powered once
   'TAG_Byte'
+  optional optional-flag ?
 line shake once
   'TAG_Byte'
 line xTile once
