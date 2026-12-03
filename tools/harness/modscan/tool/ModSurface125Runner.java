@@ -16,6 +16,7 @@ final class ModSurface125Runner {
   }
 
   static void run(String[] args, Path root) throws Exception {
+    ModSurface125Test.run();
     Path outFile = null;
     Path localDir = null;
     Path clientJacocoXml = null;
@@ -58,15 +59,20 @@ final class ModSurface125Runner {
         root, "artifacts/minecraft-1.2.5-server.properties"), "1.2.5 server JAR");
     Path mc125Tiny = requireFile(root.resolve("local/workspaces/1.2.5/conf/mappings.tiny"),
         "1.2.5 mappings.tiny");
+    Path calamusInter = requireFile(ModSurfaceB173Runner.discoverIntermediary(
+        root, "calamus-intermediary-gen2-1.2.5", "calamus-intermediary-gen2-1.2.5-v2.jar"),
+        "1.2.5 calamus intermediary JAR");
     Path serverCov = root.resolve("evidence/1.2.5/vanilla/server-simulation/coverage.tsv");
     Path protocolSuite = root.resolve("evidence/1.2.5/vanilla/protocol/suite.tsv");
+    Path unreachableTsv = root.resolve("tools/harness/subsystems/unreachable.tsv");
 
     TinyMappings mappings = TinyMappings.loadRetroMcp(mc125Tiny);
-    ModSurface125Index index = new ModSurface125Index(mc125Client, mc125Server, mappings);
+    ModSurface125Index index = new ModSurface125Index(
+        mc125Client, mc125Server, mappings, List.of(calamusInter));
     ModSurface125Scanner scanner = new ModSurface125Scanner(index);
     ModSurface125Evidence evidence = new ModSurface125Evidence(
-        serverCov, protocolSuite, clientJacocoXml, mappings, index.clientJar, index.serverJar,
-        index.serverNamedMembers);
+        serverCov, protocolSuite, clientJacocoXml, unreachableTsv, mappings,
+        index.clientJar, index.serverJar, index.serverNamedMembers, index.inter);
 
     Map<String, Set<String>> surfaceToMods = new TreeMap<String, Set<String>>();
     Map<String, Set<String>> surfaceToArchives = new TreeMap<String, Set<String>>();
@@ -83,7 +89,8 @@ final class ModSurface125Runner {
       }
     }
     System.out.println("mod-surface-1.2.5: corpora=" + corpora + " mods=" + corpus.groups.size()
-        + " skipped-intermediary=" + corpus.intermediary + " skipped-game-builds=" + corpus.gameBuilds);
+        + " intermediary-scanned=" + corpus.intermediary
+        + " skipped-intermediary=0 skipped-game-builds=" + corpus.gameBuilds);
 
     TsvWriter.emit(outFile, formatPublicTsv(surfaceToMods, evidence));
     if (localDir != null) {
@@ -107,8 +114,8 @@ final class ModSurface125Runner {
   /**
    * Scans one side's archives. Local archives group by canonical file name; a community project
    * ({@code project} set) counts as the local group or earlier project with its identity key.
-   * The 1.2.5 index resolves official names only, so intermediary-mapped community archives
-   * ({@code fabric.mod.json}) and whole game builds are skipped and counted.
+   * Archives carrying {@code fabric.mod.json} route through Calamus gen2 1.2.5 + Mixin
+   * resolution; whole game builds are skipped and counted.
    */
   private static void scanSide(
       ModSurface125Scanner scanner,
@@ -126,10 +133,6 @@ final class ModSurface125Runner {
       if (unit.classes().isEmpty()) {
         continue;
       }
-      if (project != null && unit.textEntries().containsKey("fabric.mod.json")) {
-        corpus.intermediary++;
-        continue;
-      }
       if (project != null && ModSurfaceCommunity.isGameBuild(unit.classes().keySet())) {
         corpus.gameBuilds++;
         continue;
@@ -137,6 +140,7 @@ final class ModSurface125Runner {
       if (!corpus.shas.add(unit.sha256()) && project != null) {
         continue;
       }
+      boolean isInter = unit.textEntries().containsKey("fabric.mod.json");
       String key = ModSurfaceCommunity.identityKey(unit.classes(), unit.textEntries());
       String group = project == null ? ModSurface125Index.canonicalModGroup(unit.archiveId())
           : key != null && corpus.groupOfKey.containsKey(key) ? corpus.groupOfKey.get(key) : project;
@@ -144,7 +148,12 @@ final class ModSurface125Runner {
         corpus.groupOfKey.put(key, group);
       }
       corpus.groups.add(group);
-      scanner.scanArchive(unit, clientSide, group, surfaceToMods, surfaceToArchives);
+      if (isInter) {
+        corpus.intermediary++;
+        scanner.scanIntermediaryArchive(unit, group, surfaceToMods, surfaceToArchives);
+      } else {
+        scanner.scanArchive(unit, clientSide, group, surfaceToMods, surfaceToArchives);
+      }
     }
   }
 

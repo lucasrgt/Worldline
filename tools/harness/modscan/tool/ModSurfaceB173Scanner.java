@@ -60,7 +60,7 @@ final class ModSurfaceB173Scanner {
     Map<String, ClassNode> modNodes = parseClasses(entry.classes);
     tel.inspectLoadersAndLwjgl(modNodes);
     if (ModSurfaceB173Corpus.NS_INTERMEDIARY.equals(entry.namespace)) {
-      scanIntermediary(modNodes, sink);
+      scanIntermediary(modNodes, index.inter, sink);
     } else {
       scanObfuscated(modNodes, ModSurfaceB173Corpus.NS_CLIENT.equals(entry.namespace), tel, sink);
     }
@@ -122,8 +122,8 @@ final class ModSurfaceB173Scanner {
     sink.recordMember(clientSide ? surf : index.inter.canonicalizeServerSurface(surf), "override");
   }
 
-  private void scanIntermediary(Map<String, ClassNode> modNodes, Sink sink) {
-    ModSurfaceB173Intermediary inter = index.inter;
+  static void scanIntermediary(
+      Map<String, ClassNode> modNodes, ModSurfaceB173Intermediary inter, Sink sink) {
     for (ClassNode cn : modNodes.values()) {
       List<String> mixinTargets = ModSurfaceB173Mixin.extractTargets(cn);
       if (!mixinTargets.isEmpty()) {
