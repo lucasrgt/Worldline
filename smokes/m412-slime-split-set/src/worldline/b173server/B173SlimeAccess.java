@@ -133,7 +133,7 @@ public final class B173SlimeAccess {
 
   private static void strike(B173WireClient client, int entity) {
     heal(client);
-    int sword = find(client.inventory(), 276);
+    int sword = find(client.inventory(), 268);
     if (sword < 36)
       throw new IllegalStateException("diamond sword lost");
     client.selectHeldSlot(sword - 36);

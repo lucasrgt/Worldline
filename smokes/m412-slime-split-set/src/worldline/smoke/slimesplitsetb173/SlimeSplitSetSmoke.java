@@ -11,7 +11,7 @@ import worldline.b173server.*;
 /** Places a slime-chunk spawner below y=16, kills Packet24 type 55, and requires child type-55 Packet24. */
 public final class SlimeSplitSetSmoke {
   private static final int[] SLOTS = {0, 1, 2, 3, 100, 101, 102, 103},
-                             IDS = {1, 52, 276, 320, 313, 312, 311, 310},
+                             IDS = {1, 52, 268, 320, 313, 312, 311, 310},
                              COUNTS = {32, 1, 1, 8, 1, 1, 1, 1}, DMG = {0, 0, 0, 0, 0, 0, 0, 0};
   private SlimeSplitSetSmoke() {
   }
@@ -95,7 +95,7 @@ public final class SlimeSplitSetSmoke {
         if (size == 1)
           continue;
         children = B173SlimeAccess.children(actor, parent, deathPos[0], deathPos[1], deathPos[2]);
-        require(children >= 1, "size " + size + " slime death without a child Packet24");
+        require(children >= 4, "size " + size + " slime death gave " + children + " of four child Packet24s");
       }
       require(children >= 1, "slime split collapsed to a single Packet24 spawn");
       actor.close();
@@ -103,9 +103,9 @@ public final class SlimeSplitSetSmoke {
       server.save();
       String evidence = "chunk=" + cx + ":" + cz + ",room=" + room.x() + ":" + room.y() + ":"
           + room.z() + ",spawner=" + spawner.x() + ":" + spawner.y() + ":" + spawner.z()
-          + ":52:0,entityid=Slime,lowy=true,mobs=type55,split=parent-death+child-packet24-type55,sword=276,armor=diamond310+311+312+313,kills<=19,clients=3,disconnect=clean";
+          + ":52:0,entityid=Slime,lowy=true,mobs=type55,split=parent-death+child-packet24-type55,sword=268,armor=diamond310+311+312+313,kills<=19,clients=3,disconnect=clean";
       String trace = "v2|server=official-b1.7.3|seed=" + seed
-          + "|fixture=slime-chunk-y<16-spawner52|cause=nbt-entityid-slime+diamond-sword-packet7|safety=player-nbt-diamond-armor310+311+312+313|wire=packet24-type55+packet38-status3+packet29+child-packet24-type55|oracle=slime-parent-death-plus-child-spawns|"
+          + "|fixture=slime-chunk-y<16-spawner52|cause=nbt-entityid-slime+wooden-sword-packet7|safety=player-nbt-diamond-armor310+311+312+313|wire=packet24-type55+packet38-status3+packet29+child-packet24-type55|oracle=slime-parent-death-plus-child-spawns|"
           + evidence;
       System.out.println("WORLDLINE_M412_SPLIT=" + evidence);
       System.out.println("WORLDLINE_M412_TRACE=" + trace);
