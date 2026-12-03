@@ -67,6 +67,9 @@ def run(pack, mods, args):
     head = scripts.header(pack.base, args.ticks)
     findings, checks = [], []
     boot = runner.trial(ids, scripts.Inputs().script(head), "boot")
+    refused = runtime_checks.harness_problem(boot)
+    if refused:
+        raise RuntimeError(f"the harness refused the run, not the pack: {refused} (see {boot.log})")
     if not runtime_checks.booted(boot):
         culprits = triage(runner, ids, head, boot)
         findings += runtime_checks.boot_findings(boot, culprits, facts)
@@ -110,6 +113,8 @@ def triage(runner, ids, head, boot):
 
     def fails(selection):
         trial = runner.trial([ids[i] for i in selection], script, "triage")
+        if runtime_checks.harness_problem(trial):
+            raise RuntimeError(f"the harness refused a triage run: {runtime_checks.harness_problem(trial)}")
         return not runtime_checks.booted(trial) and runtime_checks.cause(trial, runner.facts) == cause
 
     return [ids[i] for i in minimize(len(ids), fails, prove_smallest=False)]

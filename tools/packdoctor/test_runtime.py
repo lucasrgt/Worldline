@@ -51,6 +51,13 @@ class Readings(unittest.TestCase):
         found = runtime_checks.boot_findings(failed, ["pd-shift"], FACTS)
         self.assertEqual((found[0]["category"], found[0]["method"]), ("crash", "<init>"))
 
+    def test_harness_refusals_are_not_pack_crashes(self):
+        log = ("Caused by: java.lang.IllegalArgumentException: loader and mod lines are ID SHA256: X 00\n"
+               "\tat LockstepScript.require(LockstepScript.java)\n")
+        self.assertIn("loader and mod lines", runtime_checks.harness_problem(trial(self.root / "h", [], log, 1)))
+        crash = "java.lang.RuntimeException: boom\n\tat WorldlineShiftBlock.<init>(X.java)\n"
+        self.assertIsNone(runtime_checks.harness_problem(trial(self.root / "c", ["setup time=0"], crash, 1)))
+
     def test_recipe_and_furnace_conflicts(self):
         log = ("PACKDOCTOR recipe shaped-1 213:0 12020:1:0\nPACKDOCTOR recipe shaped-1 213:0 4:1:0\n"
                "PACKDOCTOR furnace 213 12021:1:0\n")

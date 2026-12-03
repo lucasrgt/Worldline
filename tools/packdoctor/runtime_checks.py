@@ -14,6 +14,22 @@ THROWN = re.compile(r"^(?:Exception in thread \"[^\"]*\" |Caused by: )?([\w$.]+(
 THRESHOLDS = {"tickMs": 0.5, "rssMb": 48.0, "bootMs": 1500.0}
 
 
+HARNESS = re.compile(r"^(?:Caused by: |Exception in thread \"main\" )?([\w$.]+(?:Exception|Error)[^\n]*)\n\s+at "
+                     r"(?:Lockstep|ServerLockstep|OfficialLockstep|PackOfficialTrial)", re.M)
+
+
+def harness_problem(trial):
+    """The harness's own refusal of a run (a script it rejects, an agent refusal), which is not a pack crash."""
+    text = trial.log_text() + "\n" + (trial.directory / "driver.log").read_text(errors="replace")
+    refused = re.search(r"LOCKSTEP_AGENT_REFUSED .*", text)
+    if refused:
+        return refused[0]
+    if any(line.startswith("setup ") for line in trial.lines("setup ")):
+        return None
+    found = HARNESS.findall(text)
+    return found[-1] if found else None
+
+
 def booted(trial):
     return trial.returncode == 0 and any(line.startswith("end ") for line in trial.lines("end "))
 

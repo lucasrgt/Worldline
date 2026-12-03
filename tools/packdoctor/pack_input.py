@@ -54,7 +54,8 @@ def parse_properties(text):
 
 
 def mod_id(stem):
-    return re.sub(r"[^A-Za-z0-9_.+-]+", "-", stem).strip("-") or "mod"
+    """A lockstep descriptor id: lowercase letters, digits, '.', '+' and '-'."""
+    return re.sub(r"[^a-z0-9.+-]+", "-", stem.lower()).strip("-.") or "mod"
 
 
 def load_pack(path, base=""):
