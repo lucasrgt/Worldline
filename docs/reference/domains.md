@@ -13,18 +13,19 @@ variant and domain, and the same acceptance rule.
 
 | Domain | What it records | Beta 1.7.3 | 1.2.5 |
 | --- | --- | --- | --- |
-| `server-simulation` | The dedicated server's world simulation, tick by tick | 27 lockstep cases | 31 lockstep cases |
-| `client-simulation` | The client's tick, physics, movement and events | 45 client lockstep scripts, 17 connect-mode scripts, the controlled client tick and 12 real-window cases | 6 client lockstep cases |
-| `protocol` | Dedicated-server behavior seen by a Protocol 14 client, as one receipt per scenario: its frozen signal and signature in `suite.tsv` | 577 server scenarios | none |
-| `wire` | Full packet transcripts of client and server sessions, both directions | single-client and two-client sessions (Protocol 14) | single-client and two-client sessions (Protocol 29) |
-| `lighting` | Stored sky and block light between two queued server updates | one glowstone placement | none |
-| `worldgen` | Chunk generation, population and lighting | 61 terrain traces | the 1.2.5 terrain suites |
-| `saves` | Region files, level and player data, NBT schemas | save cases with digests and schemas | save cases with digests and schemas |
-| `rendering` | What the client draws | recorded, not pinned | none |
+| `server-simulation` | The dedicated server's world simulation, tick by tick | [59 cases](../../evidence/b1.7.3/vanilla/server-simulation/receipts/freeze.properties) (`evidence/manifest.properties`; [PIN](../../evidence/b1.7.3/vanilla/server-simulation/PIN) records 44-case coverage) | [31 lockstep cases](../../evidence/1.2.5/vanilla/server-simulation/PIN) |
+| `client-simulation` | The client's tick, physics, movement and events | [45 client lockstep scripts, 17 connect-mode scripts, controlled-client-tick, and 12 real-window cases](../../evidence/b1.7.3/vanilla/client-simulation/PIN) (`75` cases in `evidence/manifest.properties`) | [26 headless and 6 connect cases](../../evidence/1.2.5/vanilla/client-simulation/PIN) |
+| `protocol` | Dedicated-server behavior seen by a connected client, as one receipt per scenario (`suite.tsv`) | [577 scenarios](../../evidence/b1.7.3/vanilla/protocol/PIN) (`481/577` replayable) | [33 Protocol 29 scenarios](../../evidence/1.2.5/vanilla/protocol/PIN) (`33/33` replayable) |
+| `wire` | Full packet transcripts of client and server sessions, both directions | [single-client (14 base, 8 rare) and two-client (5 base, 5 rare) Protocol 14 sessions](../../evidence/b1.7.3/vanilla/wire/PIN) | [single-client (19 base, 8 rare) and two-client (5 base, 5 rare) Protocol 29 sessions](../../evidence/1.2.5/vanilla/wire/PIN) |
+| `lighting` | Stored sky and block light between two queued server updates | [1 mid-update case](../../evidence/b1.7.3/vanilla/lighting/PIN) | none |
+| `worldgen` | Chunk generation, population and lighting | [61 terrain traces](../../evidence/b1.7.3/vanilla/worldgen/PIN) | [67 terrain traces](../../evidence/1.2.5/vanilla/worldgen/PIN) |
+| `saves` | Region/Anvil files, level and player data, NBT schemas | [22 cases, 26 schemas](../../evidence/b1.7.3/vanilla/saves/PIN) (`tools/harness/saves/evidence/`) | [23 cases, 33 schemas](../../evidence/1.2.5/vanilla/saves/PIN) (`evidence/1.2.5/vanilla/saves/`) |
+| `rendering` | What the client draws | [recorded, not pinned](rendering.md) (`202` scenes, `1338` frames) | none |
 
 `protocol` and `wire` both cover the network: `protocol` keeps the result of each scenario, and
-`wire` keeps every packet of a session. Each count above is the `inputs` line of the entry's PIN
-under `evidence/<game>/vanilla/<domain>/`; [status](../STATUS.md) says what each covers.
+`wire` keeps every packet of a session. Together with loader variants in `evidence/manifest.properties`,
+the repository pins `30` entries (`20` for Beta 1.7.3 and `10` for 1.2.5); [status](../STATUS.md) says
+what each covers.
 
 ## How a record is made
 
