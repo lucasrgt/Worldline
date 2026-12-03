@@ -1,7 +1,7 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=m444-remaining-mob-drops-rest -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=8487d72db2e617793d3fe6908680d4f19130635ab330711f33484201ed9aeb78 -->
+<!-- frozen-trace=ce04cd284361f07c03f745683492de3c9fbe008fbebf6ba8eaa27d2b048e12cf -->
 
 # M444 behavior map
 
@@ -20,11 +20,19 @@ string `287`, or M411 pigman cooked pork `320`. Zombie loot in Beta 1.7.3
 is feather `288`, not rotten flesh. It does not claim cooked drops, XP,
 breeding, or remaining creeper/ghast/slime loot.
 
+Determinism: the drop count is vanilla RNG (EntityLiving.dropFewItems rolls
+nextInt(3), so a kill drops nothing with p = 1/3). The cap is a retry budget,
+not a measured value: each completed kill is checked exactly (Packet38 status 3
+for the tracked entity, then Packet21 of the expected item), and 19 kills is the
+smallest bound with (1/3)^19 = 8.6e-10 below 1e-9. An unsheared sheep always
+drops one wool, so only the pork loop can repeat; the earlier proposal of 20 was
+one more than needed.
+
 Frozen trace:
 
 ```text
-v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+sheep-spawner52+pig-spawner52|cause=nbt-entityid-sheep+default-pig+official-diamond-sword-packet7|wire=packet24-type90+packet24-type91+packet38-status3+packet29+packet21-pork319+packet21-wool35:0|oracle=pig-pork-and-sheep-wool-death-drops-not-m388-zombie-feather|column=17,platform=7x7-48grass,sheep=4:72:4:52:0,pig=5:72:4:52:0,mobs=type90+type91,death=packet7-sword276+packet38-status3+packet29,drops=packet21-319+packet21-35:0,kills<=20,clients=1,disconnect=clean
+v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+sheep-spawner52+pig-spawner52|cause=nbt-entityid-sheep+default-pig+official-diamond-sword-packet7|wire=packet24-type90+packet24-type91+packet38-status3+packet29+packet21-pork319+packet21-wool35:0|oracle=pig-pork-and-sheep-wool-death-drops-not-m388-zombie-feather|column=17,platform=7x7-48grass,sheep=4:72:4:52:0,pig=5:72:4:52:0,mobs=type90+type91,death=packet7-sword276+packet38-status3+packet29,drops=packet21-319+packet21-35:0,kills<=19,clients=1,disconnect=clean
 ```
 
 Frozen semantic SHA-256:
-`8487d72db2e617793d3fe6908680d4f19130635ab330711f33484201ed9aeb78`.
+`ce04cd284361f07c03f745683492de3c9fbe008fbebf6ba8eaa27d2b048e12cf`.

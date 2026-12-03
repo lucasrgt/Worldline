@@ -17,6 +17,14 @@ This map does not claim zombie or skeleton loot (M388), pig identity (M141),
 cobweb persistence (M195), cobweb-to-string harvest, XP, or other hostile
 types.
 
+Determinism: the drop count is vanilla RNG (EntityLiving.dropFewItems rolls
+nextInt(3), so a kill drops nothing with p = 1/3). The cap is a retry budget,
+not a measured value: each completed kill is checked exactly (Packet38 status 3
+for the tracked entity, then Packet21 of the expected item), and 19 kills is the
+smallest bound with (1/3)^19 = 8.6e-10 below 1e-9. A hunt whose spider escapes
+the arena before it dies (spiders climb) counts toward the separate 48-hunt
+budget, never toward the kill bound and never as a pass.
+
 Frozen trace:
 
 ```text

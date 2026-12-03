@@ -19,6 +19,13 @@ This map does not claim creeper Packet60 strength `3` (M391), TNT place or
 flint-and-steel prime (M417 / M381 / M219), charged creepers, XP, or other
 hostile types.
 
+Determinism: the drop count is vanilla RNG (EntityLiving.dropFewItems rolls
+nextInt(3), so a kill drops nothing with p = 1/3). The cap is a retry budget,
+not a measured value: each completed kill is checked exactly (Packet38 status 3
+for the tracked entity, then Packet21 of the expected item), and 19 kills is the
+smallest bound with (1/3)^19 = 8.6e-10 below 1e-9. The actor follows the mob
+from its movement packets instead of its spawn position.
+
 Frozen trace:
 
 ```text

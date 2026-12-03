@@ -99,7 +99,7 @@ public final class RemainingMobDropsRestSmoke {
       server.save();
       String evidence = "column=" + column + ",platform=7x7-48grass,sheep=" + sheep.x() + ":"
           + sheep.y() + ":" + sheep.z() + ":52:0,pig=" + pig.x() + ":" + pig.y() + ":" + pig.z()
-          + ":52:0,mobs=type90+type91,death=packet7-sword276+packet38-status3+packet29,drops=packet21-319+packet21-35:0,kills<=20,clients=1,disconnect=clean";
+          + ":52:0,mobs=type90+type91,death=packet7-sword276+packet38-status3+packet29,drops=packet21-319+packet21-35:0,kills<=19,clients=1,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-7x7-grass-platform+sheep-spawner52+pig-spawner52|cause=nbt-entityid-sheep+default-pig+official-diamond-sword-packet7|wire=packet24-type90+packet24-type91+packet38-status3+packet29+packet21-pork319+packet21-wool35:0|oracle=pig-pork-and-sheep-wool-death-drops-not-m388-zombie-feather|"
           + evidence;
@@ -115,7 +115,7 @@ public final class RemainingMobDropsRestSmoke {
     RemoteDroppedItem found = null;
     int kills = 0;
     while (found == null) {
-      require(++kills <= 20, "official remaining death drop absent after bounded kills");
+      require(++kills <= 19, "official remaining death drop absent after bounded kills");
       RemoteMobSpawn spawn = a.awaitMobSpawn(type);
       require(spawn.legacyType() == type && spawn.entityId() != a.state().entityId()
               && spawn.legacyType() != 54 && spawn.legacyType() != 51 && spawn.legacyType() != 52

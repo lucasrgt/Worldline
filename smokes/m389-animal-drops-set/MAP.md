@@ -15,6 +15,14 @@ item `334` and feather item `288`. A bounded retry covers vanilla
 This map does not re-qualify M149 pig death or M150 pork `319`. It does not
 claim cooked drops, XP, breeding, milk, or hostile loot.
 
+Determinism: the drop counts are vanilla RNG (EntityLiving.dropFewItems rolls
+nextInt(3), so a kill drops nothing with p = 1/3). The cap is a retry budget,
+not a measured value: each completed kill is checked exactly (Packet38 status 3
+for the tracked entity, then Packet21 of the expected item), and with two
+species 20 kills each is the smallest bound with 2 x (1/3)^20 = 5.7e-10 below
+1e-9. The actor follows the mob from its movement packets instead of its spawn
+position.
+
 Frozen trace:
 
 ```text
