@@ -1,0 +1,240 @@
+client-script 1
+seed 4912
+world flat
+render frames
+rand-seed 1401
+dist-seed 1402
+math-seed 1403
+entity-seed 1404
+container-seed 1405
+display-seed 1406
+difficulty 2
+ticks 380
+digest-every 40
+entity-radius 24
+trace 3
+
+# Targeted coverage sweep: ContainerWorkbench/Furnace/Player shift-clicks, SlotArmor/SlotCrafting,
+# EnumEnchantmentType/EnchantmentProtection/EnchantmentDamage, subchunk random-tick farm (BlockStem/Crops/Vine/Farmland/Mycelium),
+# attachment support-break self-drops (Button/Lever/Torch/Ladder/Sign/TrapDoor/Door), BlockChest placements, ItemBucket/Hoe/Seeds/Pickaxe/EnderPearl, Silverfish/XPOrb
+@ 3 set 0 0 2 58 0 # workbench
+@ 4 set 1 0 2 61 0 # furnace
+@ 5 set 2 0 2 116 0 # enchantment table
+@ 6 fill 1 0 4 3 0 4 47 0 # bookshelves
+@ 8 clear
+@ 9 give 0 5 16 0 # planks
+@ 10 give 1 280 8 0 # sticks
+@ 11 give 2 310 1 0 # diamond helmet
+@ 12 give 3 311 1 0 # chestplate
+@ 13 give 4 312 1 0 # leggings
+@ 14 give 5 313 1 0 # boots
+@ 15 give 6 263 8 0 # coal
+@ 16 give 7 15 8 0 # iron ore
+@ 17 give 8 369 2 0 # blaze rod fuel
+@ 18 give 9 327 1 0 # lava bucket fuel
+@ 19 give 10 276 1 0 # diamond sword
+@ 20 give 11 261 1 0 # bow
+@ 21 give 12 278 1 0 # diamond pickaxe
+@ 22 give 13 4 4 0 # cobble
+
+# GuiInventory: SlotArmor valid + invalid, shift-click armor, 2x2 craft SlotCrafting
+@ 24 key inventory down
+@ 25 key inventory up
+@ 27 slot 13 0 # pick up cobble (inv 13 = container slot 13)
+@ 28 slot 5 0 # try placing cobble into helmet slot (SlotArmor rejects!)
+@ 29 slot 13 0
+@ 30 key 42 down
+@ 31 slot 38 0 # shift-click helmet
+@ 32 slot 39 0 # shift-click chestplate
+@ 33 slot 40 0 # shift-click leggings
+@ 34 slot 41 0 # shift-click boots
+@ 35 key 42 up
+@ 37 slot 36 0 # planks into 2x2 craft (1 at slot 1 & 1 at slot 3 -> 4 sticks)
+@ 38 slot 1 1
+@ 39 slot 3 1
+@ 40 slot 36 0 # return remaining planks
+@ 41 slot 0 0 # take crafted sticks!
+@ 42 slot 13 0 # deposit sticks
+@ 45 key escape down
+@ 46 key escape up
+
+# GuiCrafting (ContainerWorkbench.transferStackInSlot): craft pickaxe & chest + shift-click result & inventory slots!
+@ 48 tp 0.5 0 0.5
+@ 49 look 0 40
+@ 51 mouse 1 down
+@ 52 mouse 1 up
+@ 54 key 42 down
+@ 55 slot 37 0 # shift-click planks from hotbar into grid/inv
+@ 56 slot 38 0 # shift-click sticks
+@ 57 key 42 up
+@ 59 slot 37 0 # place planks in row 1 (slots 1,2,3) and sticks in 5,8
+@ 60 slot 1 1
+@ 61 slot 2 1
+@ 62 slot 3 1
+@ 63 slot 37 0
+@ 64 slot 38 0
+@ 65 slot 5 1
+@ 66 slot 8 1
+@ 67 slot 38 0
+@ 69 key 42 down
+@ 70 slot 0 0 # shift-click crafted wooden pickaxe! (ContainerWorkbench.transferStackInSlot slot 0!)
+@ 71 key 42 up
+@ 73 key escape down
+@ 74 key escape up
+
+# GuiFurnace (ContainerFurnace.transferStackInSlot): shift-click ore, coal, blaze rod, lava bucket, junk cobble, and output
+@ 77 tp 1.5 0 0.5
+@ 79 mouse 1 down
+@ 80 mouse 1 up
+@ 82 key 42 down
+@ 83 slot 37 0 # shift-click iron ore (hotbar 7 = 37) -> furnace slot 0
+@ 84 slot 36 0 # shift-click coal (hotbar 6 = 36) -> furnace slot 1
+@ 85 slot 7 0 # shift-click cobble (inv 13 = furnace slot 7) -> junk stays in inv!
+@ 86 slot 0 0 # shift-click iron ore back out of slot 0
+@ 87 slot 37 0 # put ore back in slot 0
+@ 88 slot 1 0 # shift-click coal back out of slot 1
+@ 89 slot 38 0 # shift-click blaze rod fuel into furnace slot 1!
+@ 90 key 42 up
+@ 91 key escape down
+@ 92 key escape up
+
+# GuiEnchantment: test ALL EnumEnchantmentType (sword, bow, pick, helmet, chest, legs, boots, junk cobble), enchant sword & armor
+@ 95 xp 300
+@ 97 tp 2.5 0 0.5
+@ 99 mouse 1 down
+@ 100 mouse 1 up
+@ 102 slot 2 0 # diamond sword (inv 10 = enchant slot 2)
+@ 103 slot 0 0
+@ 105 enchant 1 # enchant sword!
+@ 106 slot 0 0
+@ 107 slot 2 0
+@ 109 slot 3 0 # bow (inv 11 = slot 3)
+@ 110 slot 0 0
+@ 111 enchant 0
+@ 112 slot 0 0
+@ 113 slot 3 0
+@ 115 slot 4 0 # pickaxe (inv 12 = slot 4)
+@ 116 slot 0 0
+@ 117 enchant 0
+@ 118 slot 0 0
+@ 119 slot 4 0
+@ 121 slot 5 0 # junk cobble (inv 13 = slot 5) -> 0 enchant levels!
+@ 122 slot 0 0
+@ 123 slot 0 0
+@ 124 slot 5 0
+@ 126 key escape down
+@ 127 key escape up
+
+# EnchantmentProtection + EnchantmentDamage combat + Fall + Fire + Silverfish + XPOrb
+@ 130 tp 0.5 0 -4.0
+@ 131 spawn Zombie 0 0 -2
+@ 132 spawn Spider 1 0 -2
+@ 133 spawn Silverfish 2 0 -2
+@ 134 set 2 0 -1 97 0 # silverfish stone for infestation
+@ 135 xporb 0 0 -3 2500 # EntityXPOrb large split
+@ 137 give 0 276 1 0 # hotbar 0 sword
+@ 138 key h1 down
+@ 139 key h1 up
+@ 141 look 0 20
+@ 143 key jump down # sprint-jump critical hit!
+@ 144 mouse 0 down
+@ 145 mouse 0 up
+@ 146 key jump up
+@ 148 tp 2.5 0 -4.0
+@ 150 key h2 down # empty hand punch silverfish
+@ 151 key h2 up
+@ 152 mouse 0 down
+@ 153 mouse 0 up
+
+# ItemHoe, ItemSeeds, ItemEnderPearl, ItemBucket, ItemPickaxe tiers across Ores & Obsidian
+@ 156 clear
+@ 157 give 0 290 1 0 # wood hoe
+@ 158 give 1 295 4 0 # wheat seeds
+@ 159 give 2 368 4 0 # ender pearl
+@ 160 give 3 325 1 0 # empty bucket
+@ 161 give 4 326 1 0 # water bucket
+@ 162 give 5 327 1 0 # lava bucket
+@ 163 give 6 270 1 0 # wood pick
+@ 164 give 7 257 1 0 # iron pick
+@ 165 give 8 278 1 0 # diamond pick
+@ 167 tp 5.5 0 0.5
+@ 168 look 0 65
+@ 169 key h1 down # hoe -> till grass
+@ 170 key h1 up
+@ 172 mouse 1 down
+@ 173 mouse 1 up
+@ 175 key h2 down # plant seeds
+@ 176 key h2 up
+@ 178 mouse 1 down
+@ 179 mouse 1 up
+@ 181 key h3 down # ender pearl throw
+@ 182 key h3 up
+@ 184 look 90 10
+@ 185 mouse 1 down
+@ 186 mouse 1 up
+@ 189 look 0 60
+@ 191 key h5 down # water bucket place & scoop with h4
+@ 192 key h5 up
+@ 193 mouse 1 down
+@ 194 mouse 1 up
+@ 196 key h4 down # scoop water
+@ 197 key h4 up
+@ 198 mouse 1 down
+@ 199 mouse 1 up
+
+# Subchunk random-tick farm (12x12 stems, crops, vines, mycelium, farmland) for BlockStem/BlockCrops/BlockVine random ticks!
+@ 205 fill -16 -1 -16 -5 -1 -5 60 7 # wet farmland 12x12
+@ 206 fill -16 0 -16 -11 0 -5 104 7 # pumpkin stems stage 7
+@ 207 fill -10 0 -16 -7 0 -5 105 7 # melon stems stage 7
+@ 208 fill -6 0 -16 -5 0 -5 59 3 # wheat crops
+@ 209 fill -16 2 -16 -5 2 -5 106 1 # high vines (spread down & sideways!)
+@ 210 fill -16 1 -16 -14 1 -14 1 0 # solid blocks next to vines
+@ 211 tp -6.5 2 -6.5 # jump onto farmland to trample BlockFarmland!
+
+# BlockChest onBlockPlacedBy yaw 0/90/180/-90 + opaque N/S/E/W checks + break support behind Button/Lever/Torch/Ladder/Sign
+@ 220 clear
+@ 221 give 0 54 12 0 # chests
+@ 222 give 1 323 4 0 # signs
+@ 223 tp 10.5 0 10.5
+@ 224 key h1 down
+@ 225 key h1 up
+@ 227 look 0 65
+@ 228 mouse 1 down # chest yaw 0
+@ 229 mouse 1 up
+@ 231 look 90 65
+@ 232 mouse 1 down # chest yaw 90
+@ 233 mouse 1 up
+@ 235 look 180 65
+@ 236 mouse 1 down # chest yaw 180
+@ 237 mouse 1 up
+@ 239 look -90 65
+@ 240 mouse 1 down # chest yaw -90
+@ 241 mouse 1 up
+@ 244 set 10 0 12 1 0 # opaque neighbor N/S/E/W checks around chests
+@ 245 set 12 0 10 1 0
+
+# Support-break tests: Button (77), Lever (69), Torch (50), Ladder (65), Wall Sign (68), Trapdoor (96) -> break stone block!
+@ 250 fill 20 0 0 20 2 0 1 0
+@ 251 set 20 1 -1 77 4 # button N
+@ 252 set 20 1 1 69 3 # lever S
+@ 253 set 19 1 0 50 2 # torch W
+@ 254 set 21 1 0 65 5 # ladder E
+@ 255 set 20 2 1 68 3 # wall sign
+@ 256 set 20 2 -1 96 0 # trapdoor
+@ 260 fill 20 0 0 20 2 0 0 0 # remove pillar -> all 6 attachment classes trigger onNeighborBlockChange self-drop!
+
+# BlockSign standing & wall + ItemShears on Leaves/Web/TallGrass
+@ 265 set 22 0 0 18 0 # leaves
+@ 266 set 22 0 1 30 0 # web
+@ 267 set 22 0 2 31 1 # tall grass
+@ 269 give 2 359 1 0 # shears
+@ 271 tp 22.5 0 -1.5
+@ 272 look 0 40
+@ 273 key h3 down
+@ 274 key h3 up
+@ 275 mouse 0 down # shear leaves at (22,0,0)
+@ 282 mouse 0 up
+@ 285 tp 22.5 0 -0.5
+@ 287 mouse 0 down # shear web at (22,0,1)
+@ 305 mouse 0 up
+@ 320 tp -10.5 0 -10.5 # wait inside subchunk so 100+ random ticks run over stems/crops/vines

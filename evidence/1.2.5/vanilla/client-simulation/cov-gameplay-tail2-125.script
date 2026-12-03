@@ -1,0 +1,232 @@
+client-script 1
+# Targeted 1.2.5 client logic tail Part 3: LockedChest, Potion flavors & performEffect (Weakness,
+# Strength II, Slowness, Poison II, Harming II, Hunger), FoodStats starvation/healing (difficulty 3),
+# ItemMap & MapData exploration, InventoryPlayer full/stack/armor damage/creative pick-block,
+# Entity/EntityLiving fluids/cobweb/ladder/fall/drown/explosion, Container shift-clicks & burnout torch.
+seed 4916
+world flat
+render frames
+rand-seed 441
+dist-seed 442
+math-seed 443
+entity-seed 444
+container-seed 445
+display-seed 446
+difficulty 3
+ticks 460
+digest-every 92
+entity-radius 24
+trace 2
+
+# 1. LockedChest (95), Redstone Torch burnout loop, BlockStep double/upside-down/slab, Pane/Door/FenceGate/Trapdoor
+@ 1 set 0 0 3 95 0 # BlockLockedChest render & tick!
+@ 2 fill -2 -1 2 14 -1 14 1 0
+@ 3 set 4 0 4 4 0 # redstone torch burnout clock
+@ 4 set 4 1 4 55 0
+@ 5 set 5 0 4 76 1
+@ 6 set 4 0 5 76 3
+@ 7 set 3 0 4 76 2
+@ 8 set 4 0 3 76 4
+@ 9 give 0 44 16 0 # stone slabs (normal & upside-down on overhang)
+@ 10 give 1 107 4 0 # fence gates
+@ 11 give 2 96 4 0 # trapdoors
+@ 12 give 3 324 2 0 # wood doors
+@ 13 give 4 330 2 0 # iron doors
+@ 14 set 6 2 4 4 0 # ceiling block for upside-down slab placement
+@ 15 tp 6.5 0 4.5
+@ 16 look 0 -88
+@ 17 key h1 down
+@ 18 key h1 up
+@ 19 mouse 1 down # upside-down slab!
+@ 20 mouse 1 up
+@ 21 look 0 58 # double slab
+@ 22 mouse 1 down
+@ 23 mouse 1 up
+@ 24 mouse 1 down
+@ 25 mouse 1 up
+@ 26 key h2 down # fence gates (all facings + open + walk through + power)
+@ 27 key h2 up
+@ 28 tp 8.5 0 2.5
+@ 29 mouse 1 down
+@ 30 mouse 1 up
+@ 31 look 0 42
+@ 32 mouse 1 down # open fence gate
+@ 33 mouse 1 up
+@ 34 tp 9.5 0 2.5 # wood double door + iron door + trapdoors
+@ 35 key h4 down
+@ 36 key h4 up
+@ 37 mouse 1 down
+@ 38 mouse 1 up
+@ 39 tp 10.5 0 2.5
+@ 40 mouse 1 down
+@ 41 mouse 1 up
+@ 42 look 0 42
+@ 43 mouse 1 down
+@ 44 mouse 1 up
+@ 45 key h5 down # iron door
+@ 46 key h5 up
+@ 47 tp 11.5 0 2.5
+@ 48 look 0 58
+@ 49 mouse 1 down
+@ 50 mouse 1 up
+@ 51 mouse 1 down # try open iron door directly (fails without redstone!)
+@ 52 mouse 1 up
+
+# 2. FoodStats starvation (Hard difficulty 3) -> half-heart damage -> eat Cooked Beef to heal!
+@ 54 food 0 0.0
+@ 55 potion 17 80 2 # Hunger III
+@ 56 tp 0.5 0 6.5
+@ 57 look 0 0
+@ 58 key forward down
+@ 96 key forward up # 38 ticks sprinting/starving with hunger!
+@ 97 clear
+@ 98 give 0 364 4 0 # cooked beef
+@ 99 key h1 down
+@ 100 key h1 up
+@ 101 mouse 1 down # eat cooked beef (34 ticks!)
+@ 136 mouse 1 up
+
+# 3. Potion flavors & Potion.performEffect (Weakness, Strength II, Slowness, Poison II, Harming II vs Zombie/Pig)
+@ 138 clear
+@ 139 give 0 373 2 16420 # Splash Poison II
+@ 140 give 1 373 2 16425 # Splash Strength II
+@ 141 give 2 373 2 16426 # Splash Slowness
+@ 142 give 3 373 2 16428 # Splash Harming II
+@ 143 give 4 373 2 16424 # Splash Weakness
+@ 144 give 5 373 2 16417 # Splash Regen II
+@ 145 give 6 373 2 16421 # Splash Healing II
+@ 146 give 7 358 1 0 # Map #0
+@ 147 give 8 358 1 1 # Map #1
+@ 148 spawn Zombie -4 0 10
+@ 149 spawn Pig -5 0 10
+@ 150 tp -4.5 0 7.5
+@ 151 look 0 22
+@ 152 key h1 down
+@ 153 key h1 up
+@ 154 mouse 1 down # Poison II
+@ 155 mouse 1 up
+@ 156 key h2 down
+@ 157 key h2 up
+@ 158 mouse 1 down # Strength II
+@ 159 mouse 1 up
+@ 160 key h3 down
+@ 161 key h3 up
+@ 162 mouse 1 down # Slowness
+@ 163 mouse 1 up
+@ 164 key h4 down
+@ 165 key h4 up
+@ 166 mouse 1 down # Harming II
+@ 167 mouse 1 up
+@ 168 key h5 down
+@ 169 key h5 up
+@ 170 mouse 1 down # Weakness
+@ 171 mouse 1 up
+@ 172 key h6 down
+@ 173 key h6 up
+@ 174 mouse 1 down # Regen II
+@ 175 mouse 1 up
+@ 176 key h7 down
+@ 177 key h7 up
+@ 178 mouse 1 down # Healing II
+@ 179 mouse 1 up
+
+# 4. Map exploration + Nether portal (2nd portal location in Overworld -> Teleporter!)
+@ 181 key h8 down
+@ 182 key h8 up
+@ 184 tp -20.5 0 -20.5 # explore map offsets + write map pixels
+@ 190 key h9 down
+@ 191 key h9 up
+@ 195 tp 20.5 0 20.5
+
+# 5. Entity hazards: Cobweb (30), SoulSand (88), Ice (79), Ladder (65), Cactus (81), Enclosed Drowning, High Fall!
+@ 200 set 20 0 24 30 0 # cobweb
+@ 201 set 20 -1 26 88 0 # soul sand
+@ 202 set 20 -1 28 79 0 # ice
+@ 203 set 20 0 30 81 0 # cactus
+@ 204 fill 22 0 24 22 3 24 4 0 # ladder wall
+@ 205 set 22 1 23 65 2
+@ 206 set 22 2 23 65 2
+@ 207 set 22 3 23 65 2
+@ 208 tp 20.5 0 23.0 # walk through cobweb, soulsand, ice, cactus!
+@ 209 look 0 0
+@ 210 key forward down
+@ 240 key forward up
+@ 242 tp 22.5 0 22.8 # climb ladder!
+@ 243 key forward down
+@ 256 key forward up
+@ 258 fill 25 0 25 27 2 27 20 0 # glass drowning tank with water inside
+@ 259 fill 26 0 26 26 1 26 9 0
+@ 260 tp 26.5 0 26.5 # breathe out air -> drown ticks!
+@ 290 tp 30.5 22 30.5 # high fall -> armor damage!
+
+# 6. InventoryPlayer full-inv partial pickup + Creative pick-block (setCurrentItem) + Armor damage + ContainerWorkbench shift-clicks
+@ 310 clear
+@ 311 give 0 310 1 0 # diamond helmet
+@ 312 give 1 311 1 0 # chest
+@ 313 give 2 312 1 0 # legs
+@ 314 give 3 313 1 0 # boots
+@ 315 give 4 58 1 0 # workbench
+@ 316 give 5 263 1 0 # coal (only 1 for partial stack test!)
+@ 317 give 6 1 1 0 # stone
+@ 318 give 7 3 1 0 # dirt
+@ 319 give 8 4 1 0 # cobble
+@ 320 give 9 5 1 0
+@ 321 give 10 12 1 0
+@ 322 give 11 13 1 0
+@ 323 give 12 14 1 0
+@ 324 give 13 15 1 0
+@ 325 give 14 16 1 0
+@ 326 give 15 17 1 0
+@ 327 give 16 18 1 0
+@ 328 give 17 19 1 0
+@ 329 give 18 20 1 0
+@ 330 give 19 21 1 0
+@ 331 give 20 22 1 0
+@ 332 give 21 24 1 0
+@ 333 give 22 35 1 0
+@ 334 give 23 41 1 0
+@ 335 give 24 42 1 0
+@ 336 give 25 45 1 0
+@ 337 give 26 47 1 0
+@ 338 give 27 48 1 0
+@ 339 give 28 49 1 0
+@ 340 give 29 50 1 0
+@ 341 give 30 54 1 0
+@ 342 give 31 61 1 0
+@ 343 give 32 79 1 0
+@ 344 give 33 80 1 0
+@ 345 give 34 82 1 0
+@ 346 give 35 87 1 0 # ALL 36 slots full!
+@ 348 item 35 0 35 263 4 0 # coal stack merges into slot 5!
+@ 349 item 35 0 35 264 1 0 # diamond fails (inv full!)
+@ 350 tp 35.5 0 35.5
+@ 356 key inventory down # put armor on + shift-click armor!
+@ 357 key inventory up
+@ 358 slot 36 0 # helmet
+@ 359 slot 5 0
+@ 360 key 42 down
+@ 361 slot 5 0 # shift-click armor off
+@ 362 slot 37 0 # shift-click armor onto slot? -> transferStackInSlot!
+@ 363 slot 38 0
+@ 364 slot 39 0
+@ 365 key 42 up
+@ 366 key escape down
+@ 367 key escape up
+@ 369 spawn Zombie 36 0 37 # take armor damage hits
+@ 370 spawn Skeleton 34 0 37
+@ 385 gamemode 1 # creative middle-click pick block across blocks & entities (setCurrentItem!)
+@ 386 set 40 0 35 45 0
+@ 387 tp 40.5 0 33.5
+@ 388 look 0 38
+@ 389 mouse 2 down # pick brick block
+@ 390 mouse 2 up
+@ 391 spawn Pig 40 0 37
+@ 392 look 0 22
+@ 393 mouse 2 down # pick entity spawn egg?
+@ 394 mouse 2 up
+@ 395 key h1 down # inventory slot swap to new block -> pick block replaces hotbar
+@ 396 key h1 up
+@ 397 look 0 38
+@ 398 mouse 2 down
+@ 399 mouse 2 up
+@ 405 gamemode 0
