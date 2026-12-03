@@ -165,7 +165,7 @@ final class ModSurfaceB173Runner {
     System.out.println("  byStatus=" + byStatus);
   }
 
-  private static Path discoverIntermediary(Path root, String id, String jarName)
+  static Path discoverIntermediary(Path root, String id, String jarName)
       throws IOException {
     Path prop = root.resolve("artifacts/loaders/" + id + ".properties");
     if (!Files.isRegularFile(prop)) {

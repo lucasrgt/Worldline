@@ -1,0 +1,46 @@
+client-script 1
+# Community gaps Part 2 (connect): GuiChat link click -> GuiChatConfirmLink / GuiConfirmOpenLink /
+# GuiYesNo#<init>(GuiScreen, String, String, int) and Copy to Clipboard (func_50052_d), plus peer
+# sleeping in bed in WireMain's frustum (EntityPlayer.getBedOrientationInDegrees).
+seed 4918
+world connect
+render frames
+rand-seed 1411
+dist-seed 1412
+math-seed 1413
+entity-seed 1414
+container-seed 1415
+display-seed 1416
+difficulty 0
+nether false
+monsters false
+gamemode 0
+player WireMain
+spawn 0,100,0
+time 15000
+ticks 45
+digest-every 15
+entity-radius 16
+trace 2
+
+@ 2 server fill 18 99 18 24 99 25 1 0
+@ 2 server fill 18 100 18 24 103 25 0 0
+@ 2 server set 20 100 22 26 0
+@ 2 server set 20 100 23 26 8
+@ 4 server tp WireMain 20 100 19
+@ 6 look 0 10
+@ 8 peer connect WirePlayer2
+@ 14 server tp WirePlayer2 20 100 21
+@ 16 peer aim 0 35
+@ 18 peer place 20 100 22 1
+
+@ 22 chat https://example.com
+@ 24 key 20 down
+@ 25 key 20 up
+@ 27 gui click 15 195 0
+@ 30 button 2
+@ 34 key escape down
+@ 35 key escape up
+@ 38 key escape down
+@ 39 key escape up
+@ 41 button 1
