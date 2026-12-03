@@ -29,6 +29,10 @@ final class UnreachableNewProofs {
         UnreachableLifecycleProofs.findAll(
                 classes, reachable, instantiated, cfgs, reg, nn.nonNullParams(), out);
         UnreachableConstRetProofs.findAll(classes, reachable, instantiated, cfgs, out);
+        UnreachableStringPrefixProofs.findAll(
+                classes, reachable, instantiated, ldcClasses, unboundedReflection, cfgs, out);
+        UnreachableListElemProofs.findAll(
+                classes, reachable, instantiated, unboundedReflection, cfgs, out);
         Map<String, Set<Integer>> deadHandlers = UnreachableCatchProofs.findDeadHandlers(
                 classes, reachable, instantiated, unboundedReflection, cfgs, nn.nonNullFields());
         return new ExtraState(reg, deadHandlers);

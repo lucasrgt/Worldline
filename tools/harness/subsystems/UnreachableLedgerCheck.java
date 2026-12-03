@@ -184,6 +184,8 @@ public final class UnreachableLedgerCheck {
                     || proof.startsWith("dead-branch:nonnull-field:")
                     || proof.startsWith("dead-branch:nonnull-ref:")
                     || proof.startsWith("dead-branch:const-call-ret:")
+                    || proof.startsWith("dead-branch:string-prefix:")
+                    || proof.startsWith("dead-branch:list-elem-id:")
                     || proof.startsWith("dead-branch:load-excl-field:")
                     || proof.startsWith("dead-branch:const-literal:")
                     || proof.startsWith("dead-branch:const-factory-arg:");
