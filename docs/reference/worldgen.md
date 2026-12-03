@@ -510,18 +510,31 @@ standalone terrain suite (`1,400 / 1,614`) is classified below:
        (`func_4066_a`), `WorldChunkManagerHell` L17/L21 (`func_4066_a`, `getBiomeGenAt`),
        `ChunkProviderGenerate` L610 (`canSave`), and `ChunkProviderHell` L366 (`canSave`).
    - **Remaining `8` unhit in the frozen union:**
-     - `BiomeGenBase` (`2`): L98 `var1 == null` fallback (never passed by `EnumCreatureType.values()`
-       loop) and L106 `enableSnow == true` (thunderstorm in `Taiga`/`Tundra`).
+     - `BiomeGenBase` (`2`): L98 `var1 == null` fallback (never passed by sole caller
+       `SpawnerAnimals.java:69`, which iterates `EnumCreatureType.values()`) and L106
+       `enableSnow == true` (sole caller `World.java:2093` guards
+       `var4.getEnableSnow() ? false : var4.canSpawnLightningBolt()`, so `canSpawnLightningBolt`
+       is never invoked on snowy biomes `Taiga`/`Tundra` in vanilla server code).
      - `WorldChunkManagerHell` (`6`): L30 `getTemperatures` (`3` live branches, never called in
        Nether), L39 `loadBlockGeneratorData` `var1 != null` (`2` live branches, only
        `TerrainDriver` calls it with `var1 == null`), and L43 `temperature.length < w * h` (`1`
-       branch, only `16 x 16` calls occur).
+       branch, only `16 x 16` calls occur; `ChunkProviderHell` never calls `getWorldChunkManager()`).
 
 3. **`1` player/sapling ceiling-truncation branch — `WorldGenBigTree#func_422_e` L308 (`var4 >= 6`) — CLOSED & FROZEN in `server-simulation` (`bigtree-ceiling`):**
    - In 0-tick natural worldgen, hitting `var4 >= 6` requires a `lightOpacity == 0` non-air
-     non-leaves block floating `6..15` blocks above grass below `heightMap`; probing `80,218,335`
-     RNG-screened chunks + `131,792` Far Lands `provideChunk`s + `66,095` populated chunks observed
-     `0` natural hits.
+     non-leaves block floating `6..15` blocks above grass below `heightMap`. Additional targeted
+     searches on the Far Lands `+X` wall and corner (`423` seeds, `180,753` `WorldGenLakes`
+     `var17 > 4.55` rim-screened chunks, `2,534` regions, `40,544` populated chunks, `33,155`
+     `BigTree` calls), Far Lands unfiltered Rainforest/Forest (`94` seeds, `18,720` populated
+     chunks, `18,377` calls), Far Lands `y = 127` roof-gap and top-lake scans (`24,980`
+     `provideChunk`s, `372,712` RNG chunks, `20,544` populated chunks, `16,357` calls), and
+     normal-terrain `[-60..60]` Rainforest lake-rim overhangs (`800+` seeds, `2,207,508` RNG
+     chunks, `18,432` populated chunks, `8,320` calls) found two real `var4 = 2` near-hits (Far
+     Lands `y = 127` grass overhang above `Chunk.func_339_g`'s `y = 126` scan start at seed
+     `-8954729159051614594`, `(12550860, 125, -2319)` and floating `tallGrass` `id = 31` in normal
+     terrain at seed `-3570031623615798167`, `(-884, 70, -74)`), and `0` natural hits of
+     `var4 >= 6` (on top of the prior `80,218,335` RNG-screened chunks + `131,792` Far Lands
+     `provideChunk`s + `66,095` populated chunks).
    - In server simulation, planting an oak sapling on dirt under a ceiling at 6-block clearance
      deterministically hits L308 (`var4 = 6 >= 6`, `this.field_756_e = var4; return true`).
    - Frozen as `tools/harness/lockstep/evidence/bigtree-ceiling.{script,sha256}` (49 oak saplings
