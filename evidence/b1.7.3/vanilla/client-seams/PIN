@@ -10,4 +10,4 @@ evidence.sha256=954f84b603bedbcbeba840dba41844012866e2fb13e9ab94e1f0ecf2532896e1
 inputs=3 opt-in Beta 1.7.3 client boundary seam cases (sound above/below paulscode, AWT drawString/PanelCrashReport) under evidence/b1.7.3/vanilla/client-seams
 twins=official,mapped
 divergence=0
-qualified.commit=1bc9e1b1776d5ed84f62bd142f6994ec0d525e68
+qualified.commit=828e55b712cb9b3cc2ffd10d4bf095b25411fe6c

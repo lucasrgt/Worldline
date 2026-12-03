@@ -11,4 +11,4 @@ evidence.sha256=bbf212a908b6d50b89275a52b9eff4ac5ca71a06cbb17c19f0c7cbd47799238f
 inputs=2 opt-in Minecraft 1.2.5 client boundary seam cases (sound above/below paulscode, AWT drawString/PanelCrashReport) under evidence/1.2.5/vanilla/client-seams
 twins=official,mapped
 divergence=0
-qualified.commit=1bc9e1b1776d5ed84f62bd142f6994ec0d525e68
+qualified.commit=828e55b712cb9b3cc2ffd10d4bf095b25411fe6c
