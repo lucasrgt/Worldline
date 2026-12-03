@@ -29,6 +29,7 @@ final class ModSurface125Evidence {
           "net/minecraft/src/NetClientHandler",
           "net/minecraft/src/WorldClient",
           "net/minecraft/src/Packet",
+          "net/minecraft/src/Packet250CustomPayload",
           "net/minecraft/src/Packet3Chat",
           "net/minecraft/src/DataWatcher")));
 
@@ -99,6 +100,7 @@ final class ModSurface125Evidence {
 
     if (WIRE_CLASSES.contains(cls) && (!inServer || "net/minecraft/src/Packet3Chat".equals(cls)
         || "net/minecraft/src/Packet".equals(cls)
+        || "net/minecraft/src/Packet250CustomPayload".equals(cls)
         || "net/minecraft/src/DataWatcher".equals(cls))) {
       return "covered-wire";
     }
