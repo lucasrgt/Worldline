@@ -19,6 +19,7 @@ import java.util.stream.Stream;
  * java tools/harness/modscan/ModScan.java conflicts [--out FILE] [--skip-libs] PATH...
  * java tools/harness/modscan/ModScan.java all --out-dir DIR [--prefix NAME] PATH...
  * java tools/harness/modscan/ModScan.java era-delta [--out-dir DIR] [--vanilla-out FILE] [PATH...]
+ * java tools/harness/modscan/ModScan.java pack-facts --out FILE ID=ARCHIVE...
  * </pre>
  */
 public final class ModScan {
@@ -44,6 +45,8 @@ public final class ModScan {
           javaTool("java"),
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
+          "--add-exports", ASM + ".tree.analysis=ALL-UNNAMED",
+          "-Xmx1g",
           "-cp", classes.toString(),
           "ModScanMain"));
       command.addAll(Arrays.asList(arguments));
@@ -78,6 +81,7 @@ public final class ModScan {
         javaTool("javac"), "-encoding", "UTF-8", "-Xlint:all", "-Werror",
         "--add-exports", ASM + "=ALL-UNNAMED",
         "--add-exports", ASM + ".tree=ALL-UNNAMED",
+        "--add-exports", ASM + ".tree.analysis=ALL-UNNAMED",
         "-d", out.toString()));
     for (Path source : sources) {
       javac.add(source.toString());

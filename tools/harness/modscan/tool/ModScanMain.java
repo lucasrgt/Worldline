@@ -9,7 +9,7 @@ import java.util.Properties;
 
 /**
  * CLI coordinator for {@code scan}, {@code inventory}, {@code conflicts}, {@code all},
- * {@code era-delta}, {@code mod-surface-1.2.5}, and {@code mod-surface-b1.7.3}.
+ * {@code era-delta}, {@code mod-surface-1.2.5}, {@code mod-surface-b1.7.3}, and {@code pack-facts}.
  */
 public final class ModScanMain {
   private ModScanMain() {
@@ -38,6 +38,10 @@ public final class ModScanMain {
     }
     if ("mod-surface-1.2.5".equals(command)) {
       ModSurface125Runner.run(args, root);
+      return;
+    }
+    if ("pack-facts".equals(command)) {
+      PackFacts.run(args, root);
       return;
     }
     if ("mod-surface-b1.7.3".equals(command)) {
