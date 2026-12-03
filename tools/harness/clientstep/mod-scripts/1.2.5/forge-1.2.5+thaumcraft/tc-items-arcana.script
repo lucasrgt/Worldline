@@ -10,8 +10,8 @@ container-seed 12567415
 display-seed 12567416
 mod-seed 12567000
 difficulty 2
-ticks 90
-digest-every 30
+ticks 105
+digest-every 35
 entity-radius 64
 trace 2
 loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
@@ -42,7 +42,7 @@ mod-config 3ddef5239aadd6c307550b4defea5378d390ed3a0f41c2bae8c0d134bdaf1658
 @ 0 give 11 thaumcraft-client-2.1.6d-1.2.5:tcidiscoverytome 1 0
 @ 0 give 12 thaumcraft-client-2.1.6d-1.2.5:tcitheory 1 0
 @ 0 give 13 thaumcraft-client-2.1.6d-1.2.5:tcidawnstone 1 0
-# Portable Hole on wall at (0, 1, 3) -> creates TileVoidHole + TileMemory
+# Portable Hole on wall at (0, 1, 3) -> creates TileVoidHole
 @ 2 give 0 thaumcraft-client-2.1.6d-1.2.5:tciportablehole 1 0
 @ 3 mouse 1 down
 @ 4 mouse 1 up
@@ -53,7 +53,7 @@ mod-config 3ddef5239aadd6c307550b4defea5378d390ed3a0f41c2bae8c0d134bdaf1658
 @ 22 give 0 thaumcraft-client-2.1.6d-1.2.5:tciwandwater 1 0
 @ 24 mouse 1 down
 @ 32 mouse 1 up
-# Lightning Wand, Equal Trade, Reversal, Bone Wand, Sword of Zephyr, Magic Carpet, Custom Potion
+# Lightning Wand, Reversal, Sword of Zephyr, Magic Carpet, Custom Potion
 @ 34 give 0 thaumcraft-client-2.1.6d-1.2.5:tciwandlightning 1 0
 @ 35 mouse 1 down
 @ 36 mouse 1 up
@@ -68,11 +68,28 @@ mod-config 3ddef5239aadd6c307550b4defea5378d390ed3a0f41c2bae8c0d134bdaf1658
 @ 50 mouse 1 up
 @ 54 give 0 thaumcraft-client-2.1.6d-1.2.5:tcipotion 1 0
 @ 55 mouse 1 down
+@ 65 mouse 1 up
+# Open Discovery, Discovery Tome, and Crystal Ball GUIs while aiming away from blocks
+@ 68 look 0 -30
+@ 69 give 0 thaumcraft-client-2.1.6d-1.2.5:tcicrystalball 1 0
+@ 70 mouse 1 down
+@ 71 mouse 1 up
+@ 73 key escape down
+@ 74 key escape up
+@ 76 give 0 thaumcraft-client-2.1.6d-1.2.5:tcidiscovery 1 0
+@ 77 mouse 1 down
+@ 78 mouse 1 up
+@ 80 key escape down
+@ 81 key escape up
+@ 83 give 0 thaumcraft-client-2.1.6d-1.2.5:tcidiscoverytome 1 0
+@ 84 mouse 1 down
 @ 85 mouse 1 up
+@ 87 key escape down
+@ 88 key escape up
 # Swap to Boots of Seven Leagues and Mask of Cruelty
-@ 60 give 36 thaumcraft-client-2.1.6d-1.2.5:bootsSeven 1 0
-@ 60 give 39 thaumcraft-client-2.1.6d-1.2.5:tcimaskcruelty 1 0
-@ 62 key jump down
-@ 65 key jump up
-@ 66 key forward down
-@ 75 key forward up
+@ 90 give 36 thaumcraft-client-2.1.6d-1.2.5:bootsSeven 1 0
+@ 90 give 39 thaumcraft-client-2.1.6d-1.2.5:tcimaskcruelty 1 0
+@ 92 key jump down
+@ 95 key jump up
+@ 96 key forward down
+@ 102 key forward up
