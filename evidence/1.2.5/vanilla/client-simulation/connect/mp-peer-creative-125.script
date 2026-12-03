@@ -1,0 +1,137 @@
+client-script 1
+seed 4902
+world connect
+render frames
+rand-seed 201
+dist-seed 202
+math-seed 203
+entity-seed 204
+container-seed 205
+display-seed 206
+difficulty 1
+nether false
+monsters false
+gamemode 0
+player WirePlayer
+spawn 0,100,0
+time 15000
+ticks 290
+digest-every 40
+entity-radius 24
+trace 3
+
+# Open air stone platform at y=99 covering spawn (0,0) through (20,24) (within initial view-distance=3 and outside spawn radius 16)
+@ 2 server fill -12 99 -12 32 99 32 1 0
+@ 4 server give WirePlayer 0 323 4 0 # sign
+@ 4 server give WirePlayer 1 355 2 0 # bed
+@ 4 server give WirePlayer 2 1 16 0 # stone
+@ 4 server give WirePlayer 3 276 1 0 # sword
+@ 4 server armor WirePlayer 0 313 1 0
+
+# Connect second client peer at spawn, wait for full login + EntityTracker sync, then teleport both into chunk (1,1)
+@ 15 peer connect WirePlayer2
+@ 55 server tp WirePlayer 20 100 20
+@ 55 server tp WirePlayer2 20 100 24
+@ 58 server set 20 100 26 1 0
+@ 72 peer slot 1
+@ 74 peer aim 180 0
+@ 76 peer walk 90 on
+@ 84 peer walk 90 off
+@ 86 peer walk -90 on
+@ 94 peer walk -90 off
+@ 98 server tp WirePlayer2 20 100 22
+@ 102 peer dig on
+@ 106 peer dig off
+@ 108 peer place 20 100 26 1
+@ 112 peer hit WirePlayer
+@ 115 look 0 15
+@ 117 mouse 0 down # hit WirePlayer2
+@ 118 mouse 0 up
+@ 121 key 15 down # Tab player list in GuiIngame
+@ 124 key 15 up
+
+# Place Sign (GuiEditSign -> Packet130UpdateSign)
+@ 127 key h1 down # sign in slot 0
+@ 128 key h1 up
+@ 130 look 180 40
+@ 132 mouse 1 down # opens GuiEditSign on stone floor behind player
+@ 133 mouse 1 up
+@ 136 type LineOne
+@ 138 key 208 down # Down arrow -> next line
+@ 139 key 208 up
+@ 141 type LineTwo
+@ 143 key 14 down # Backspace
+@ 144 key 14 up
+@ 146 button 0 # Done -> Packet130UpdateSign
+
+# Place & use Bed at night (GuiSleepMP -> Packet17Sleep + Packet19EntityAction)
+@ 150 key h2 down # bed in slot 1
+@ 151 key h2 up
+@ 153 look 90 55
+@ 155 mouse 1 down # place bed
+@ 156 mouse 1 up
+@ 160 look 90 55
+@ 162 mouse 1 down # enter bed -> GuiSleepMP
+@ 163 mouse 1 up
+@ 166 type sleepMsg
+@ 168 key 28 down # send chat from GuiSleepMP
+@ 169 key 28 up
+@ 172 button 1 # Leave Bed
+
+# GuiChat (send message, history Up/Down, Tab player completion, PageUp/PageDown, scroll wheel)
+@ 176 key 20 down # open GuiChat
+@ 177 key 20 up
+@ 179 type Hello http://example.com WirePlayer2
+@ 181 key 28 down # send
+@ 182 key 28 up
+@ 185 key 53 down # open command chat '/'
+@ 186 key 53 up
+@ 188 type Wi
+@ 190 key 15 down # Tab complete WirePlayer
+@ 191 key 15 up
+@ 193 key 200 down # history up
+@ 194 key 200 up
+@ 196 key 208 down # history down
+@ 197 key 208 up
+@ 199 key 201 down # scroll up
+@ 200 key 201 up
+@ 202 wheel 120
+@ 204 key escape down
+@ 205 key escape up
+
+# Creative mode over Protocol 29: GuiContainerCreative + Packet107CreativeSetSlot + Packet202PlayerAbilities
+@ 210 server gamemode WirePlayer 1
+@ 214 key inventory down # open GuiContainerCreative
+@ 215 key inventory up
+@ 217 wheel -120 # scroll down
+@ 218 gui down 285 60 0 # drag creative scrollbar
+@ 219 gui move 285 130
+@ 220 gui up 285 130 0
+@ 222 slot 2 0 # pick item from palette
+@ 223 slot 72 0 # place in hotbar slot 0 -> Packet107CreativeSetSlot
+@ 225 key 42 down
+@ 226 slot 3 0 # shift-click full stack
+@ 227 key 42 up
+@ 229 outside 1 # drop 1 -> func_35639_a
+@ 230 outside 0 # drop remainder
+@ 232 key escape down
+@ 233 key escape up
+
+# Creative fly toggle (double-jump -> Packet202PlayerAbilities) and creative dig/pick
+@ 236 key jump down
+@ 237 key jump up
+@ 239 key jump down
+@ 240 key jump up
+@ 242 look 0 45
+@ 243 mouse 2 down # pick block
+@ 244 mouse 2 up
+@ 246 mouse 0 down # instant creative break
+@ 247 mouse 0 up
+@ 249 key sneak down
+@ 253 key sneak up
+@ 256 server gamemode WirePlayer 0
+
+# Save & Quit cleanly while peer remains connected until shutdown
+@ 268 key escape down
+@ 269 key escape up
+@ 271 button 1 # Save and Quit -> GuiMainMenu
