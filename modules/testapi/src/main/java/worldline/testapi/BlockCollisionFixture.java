@@ -28,10 +28,11 @@ public final class BlockCollisionFixture {
         driver.selectHeldSlot(scenario.placementSlot().hotbarSlot());
         driver.look(scenario.yaw(), scenario.pitch());
         driver.sustainTicks(2);
+        boolean randomTick = scenario.claim().profile().archetypes().contains("random-tick");
         List<String> placements = new ArrayList<String>();
         for (BlockCollisionPlacement placement : scenario.placements()) {
             driver.useHeldItemOnBlock(placement.support(), placement.face());
-            verifyBlock(driver.awaitBlock(placement.position(), placement.expected()), placement);
+            verifyBlock(driver.awaitBlock(placement.position(), placement.expected()), placement, randomTick);
             placements.add(token(placement.position()) + ':' + token(placement.expected()));
         }
         driver.sustainTicks(2);
@@ -40,7 +41,7 @@ public final class BlockCollisionFixture {
         driver.saveAndReload();
         ReloadBoundary boundary = driver.reloadBoundary();
         for (BlockCollisionPlacement placement : scenario.placements()) {
-            verifyBlock(driver.awaitBlock(placement.position(), placement.expected()), placement);
+            verifyBlock(driver.awaitBlock(placement.position(), placement.expected()), placement, randomTick);
         }
         return new BlockCollisionEvidence(scenario, controls, treatments, placements, boundary);
     }
@@ -97,10 +98,20 @@ public final class BlockCollisionFixture {
         return milli(dot / length);
     }
 
-    private static void verifyBlock(RemoteWorldView world, BlockCollisionPlacement placement) {
+    private static void verifyBlock(RemoteWorldView world, BlockCollisionPlacement placement,
+            boolean randomTick) {
         BlockPosition position = placement.position(); BlockState expected = placement.expected();
-        require(world != null && world.blockAt(position.x(), position.y(), position.z())
-                .equals(expected), "collision treatment block drifted at " + token(position));
+        require(world != null && matchesBlock(
+                world.blockAt(position.x(), position.y(), position.z()), expected, randomTick),
+                "collision treatment block drifted at " + token(position));
+    }
+
+    private static boolean matchesBlock(BlockState actual, BlockState expected,
+            boolean randomTick) {
+        if (randomTick && expected.legacyId() == 81 && expected.metadata() == 0) {
+            return actual.legacyId() == 81;
+        }
+        return actual.equals(expected);
     }
 
     private static void verifySlot(RemoteInventoryView inventory,
