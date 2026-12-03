@@ -1,0 +1,2 @@
+scenario=p29-entity-eye-of-ender-signal
+eye_0x17=type:72 thrower:0

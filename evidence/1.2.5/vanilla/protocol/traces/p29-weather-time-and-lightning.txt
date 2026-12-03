@@ -1,0 +1,4 @@
+scenario=p29-weather-time-and-lightning
+lightning_0x47=type:1 flat_y_fixed:128
+rain_0x46=init:1 stop:2 restart:1
+time_0x04=set_14000:ok add_1000:ok

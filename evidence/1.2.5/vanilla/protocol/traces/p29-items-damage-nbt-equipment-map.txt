@@ -1,0 +1,6 @@
+scenario=p29-items-damage-nbt-equipment-map
+nbt_0x67=sword(276:25:73013734a419),bow(261:10:634d44277de1),pick(278:500:2ac538770997),chest(311:120:59c63722242d)
+equip_0x05=slot0:276:25 slot3:311:120
+drops_0x15=pick(278:500),wool(35:14),potion(373:16385)
+stack_ops=split(15->8+7),merge(8+7->15)
+map_0x83=item:358 map:0 pixel_strip_len_ge_3:true icon_type1_len:4

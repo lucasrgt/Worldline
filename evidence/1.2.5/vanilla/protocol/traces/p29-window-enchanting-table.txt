@@ -1,0 +1,6 @@
+scenario=p29-window-enchanting-table
+open_0x64=type:4 title:Enchanting slots:9 inv_0x68:37
+bars_0_shelves=all_positive:true bar2_le_5:true
+bars_30_shelves=all_positive:true bar2_ge_16:true
+c2s_0x6C=button:0 enchanted_0x67_item:276 nbt_valid_ench:true
+xp_0x2B=deducted:true bars_reset_zero:true

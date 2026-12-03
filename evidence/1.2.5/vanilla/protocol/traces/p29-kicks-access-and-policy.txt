@@ -1,0 +1,8 @@
+scenario=p29-kicks-access-and-policy
+ping_online_0xFE=online:1 max:2
+duplicate_login_kick="You logged in from another location"
+server_full_kick="The server is full!"
+admin_kick="Kicked by admin" peer_0xC9_offline:true
+player_ban_kick="You are banned from this server!"
+ip_ban_kick="Your IP address is banned from this server!"
+whitelist_kick="You are not white-listed on this server!" after_add:allowed

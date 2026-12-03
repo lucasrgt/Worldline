@@ -1,0 +1,6 @@
+scenario=p29-entity-mobs-hostile-metadata
+hostile_base_0x18=enderman:58(16:0=0,17:0=0),slime:55(16:0),magma:62(16:0),skeleton:51,zombie:54,pigzombie:57,cavespider:59,silverfish:60
+creeper_0x18=type:50 init:16:0=-1,17:0=0 swell_0x28:16:0=1
+spider_0x18=type:52 init:16:0=0 climb_0x28:16:0=1
+blaze_0x18=type:61 init:16:0=0 fire_0x28:16:0=1
+ghast_0x18=type:56 init:16:0=0 attack_0x28:16:0=1 fireball_0x17:type63

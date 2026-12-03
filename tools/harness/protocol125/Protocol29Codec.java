@@ -21,6 +21,10 @@ final class Protocol29Codec {
     if (id < 0) {
       return null;
     }
+    return readPacketBody(id, in);
+  }
+
+  static Protocol29Packet readPacketBody(int id, DataInputStream in) throws IOException {
     if (id <= 0x13) {
       return readCore(id, in);
     }
