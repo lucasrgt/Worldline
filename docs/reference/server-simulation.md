@@ -1679,3 +1679,17 @@ readings and restoring the legacy headers reproduced the original frozen hash fo
 The separate two-tick `light-pair` case places one glowstone block. Of its 342 intermediate
 readings, 36 differ in sky light and one differs in block light. The first difference is sky light
 at (6, 64, -58), which changes from 0 to 14.
+
+Four additional `vanilla/lighting` cases (`light-chunk-edges`, `light-population-nether`,
+`light-reload-cascade`, `light-world-edges`) freeze 4/4 official and mapped coverage over chunk
+borders (`x=0/15`, `z=0/15`), chunk population and Nether skylight suppression (`hasNoSky`), chunk
+unload/reload cascades and `MetadataChunkBlock` overlap coalescing, and `Y=0`/`Y=127` plus safe
+near-world-edge light updates without modifying `light-pair`. Official-JAR JaCoCo coverage across
+the lighting methods (`World`, `Chunk`, `MetadataChunkBlock`, `NibbleArray`, `WorldProvider`,
+`WorldProviderHell`) rises from `223/380` raw (`223/370` reachable, `60.3%`, `1,701/2,690`
+instructions) on `light-pair` alone to `317/380` raw (`317/370` reachable, `85.7%`, `2,600/2,690`
+instructions = `96.7%`) across all 5 cases. Remaining unhit lighting branches are mostly dead or
+unreachable in vanilla bytecode (e.g., `MetadataChunkBlock.func_4107_a` never sets `var8 = true`,
+2-value `EnumSkyBlock` default fallbacks, `WorldProvider.calculateCelestialAngle > 1.0F`,
+`World.func_484_a` `var8 == false`, `field_4265_J >= 50` / `field_4268_y == 50` recursion caps, and
+`±32,000,000` border guards behind the vanilla lighting deadlock).

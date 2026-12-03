@@ -344,7 +344,7 @@ Wire baselines are bound under their own `wire` domain PINs in `evidence/manifes
 leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 
 - **`evidence/b1.7.3/vanilla/wire/PIN`** (`schema=2`, `game=b1.7.3`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=6384e172f53191d1b42a7837cc98e465cc49dd38321cfd38e6006c8a55bfba8b`,
+  `evidence.sha256=21eb4cd732ef2cd321e7e09979edf070d025fea35c7c1914e05c0c7c948d1fc3`,
   `coverage.packet-dirs=64/71`, `coverage.reachable-packet-dirs=64/64`)
 - **`evidence/1.2.5/vanilla/wire/PIN`** (`schema=2`, `game=1.2.5`, `variant=vanilla`, `domain=wire`,
   `evidence.sha256=8d7ae272ede5f22cc42b558b306ef83b8bc2e4a0eeaf83e505269b358aff86c6`,
