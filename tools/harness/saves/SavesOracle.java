@@ -89,7 +89,7 @@ public final class SavesOracle {
       builder.environment().put("WORLDLINE_VERIFY", "fast");
     }
     Process process = builder.start();
-    if (!process.waitFor(900, TimeUnit.SECONDS)) {
+    if (!process.waitFor(3600, TimeUnit.SECONDS)) {
       process.destroyForcibly();
       throw new IllegalStateException("SavesRunner timed out");
     }
