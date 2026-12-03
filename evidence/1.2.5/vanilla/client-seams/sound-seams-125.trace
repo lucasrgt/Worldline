@@ -1,0 +1,1031 @@
+client-trace 1
+script 722daa7f32624a81d4215b9ffc02c95e6ba143ae4afc882eac4d0dc31902a1d0
+seeds world=12520120401 rand=731 dist=732 math=733 entity=734 container=735 display=736
+config game=1.2.5 world=flat render=frames difficulty=1 ticks=100 digest-every=100 entity-radius=16 sound-seam=both
+origin -48 64 256 player=0
+i fill -2 22 -1 2 23 11 1 0 130
+i fill -2 24 -1 2 30 11 0 0 0
+i fill -1 23 0 1 23 2 5 0 9
+i fill -1 23 3 1 23 5 2 0 9
+i fill -1 23 6 1 23 8 1 0 0
+i set 2 24 4 1 0 1
+i give 0 278 1 0
+i give 1 5 2 0
+i give 2 2256 1 0
+i tp 0.5 24 0.5
+i look 0 10
+setup time=0 rng=b10f6c20e589 math=158284f411f8 display=0 next-id=1 entities=1 tiles=0 screen=- focus=1 dim=0 renders=0
+p c047c00000000000 405667ae14800000 4070080000000000 0 0 0 0 41200000 g=0 fall=0 hp=20 air=300 fire=0 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+I 278:1:0 5:2:0 2256:1:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:0 5:2:0 2256:1:0 - - - - - -
+r -
+m -1 -1 -1 damage=0 step=0 wait=0
+c+ -11 8 a297f6acb49c0947
+c+ -11 9 a297f6acb49c0947
+c+ -11 10 a297f6acb49c0947
+c+ -11 11 a297f6acb49c0947
+c+ -11 12 a297f6acb49c0947
+c+ -11 13 a297f6acb49c0947
+c+ -11 14 a297f6acb49c0947
+c+ -11 15 a297f6acb49c0947
+c+ -11 16 a297f6acb49c0947
+c+ -11 17 a297f6acb49c0947
+c+ -11 18 a297f6acb49c0947
+c+ -11 19 a297f6acb49c0947
+c+ -11 20 a297f6acb49c0947
+c+ -11 21 a297f6acb49c0947
+c+ -11 22 a297f6acb49c0947
+c+ -11 23 a297f6acb49c0947
+c+ -11 24 a297f6acb49c0947
+c+ -10 8 a297f6acb49c0947
+c+ -10 9 a297f6acb49c0947
+c+ -10 10 a297f6acb49c0947
+c+ -10 11 a297f6acb49c0947
+c+ -10 12 a297f6acb49c0947
+c+ -10 13 a297f6acb49c0947
+c+ -10 14 a297f6acb49c0947
+c+ -10 15 a297f6acb49c0947
+c+ -10 16 a297f6acb49c0947
+c+ -10 17 a297f6acb49c0947
+c+ -10 18 a297f6acb49c0947
+c+ -10 19 a297f6acb49c0947
+c+ -10 20 a297f6acb49c0947
+c+ -10 21 a297f6acb49c0947
+c+ -10 22 a297f6acb49c0947
+c+ -10 23 a297f6acb49c0947
+c+ -10 24 a297f6acb49c0947
+c+ -9 8 a297f6acb49c0947
+c+ -9 9 a297f6acb49c0947
+c+ -9 10 a297f6acb49c0947
+c+ -9 11 a297f6acb49c0947
+c+ -9 12 a297f6acb49c0947
+c+ -9 13 a297f6acb49c0947
+c+ -9 14 a297f6acb49c0947
+c+ -9 15 a297f6acb49c0947
+c+ -9 16 a297f6acb49c0947
+c+ -9 17 a297f6acb49c0947
+c+ -9 18 a297f6acb49c0947
+c+ -9 19 a297f6acb49c0947
+c+ -9 20 a297f6acb49c0947
+c+ -9 21 a297f6acb49c0947
+c+ -9 22 a297f6acb49c0947
+c+ -9 23 a297f6acb49c0947
+c+ -9 24 a297f6acb49c0947
+c+ -8 8 a297f6acb49c0947
+c+ -8 9 a297f6acb49c0947
+c+ -8 10 a297f6acb49c0947
+c+ -8 11 a297f6acb49c0947
+c+ -8 12 a297f6acb49c0947
+c+ -8 13 a297f6acb49c0947
+c+ -8 14 a297f6acb49c0947
+c+ -8 15 a297f6acb49c0947
+c+ -8 16 a297f6acb49c0947
+c+ -8 17 a297f6acb49c0947
+c+ -8 18 a297f6acb49c0947
+c+ -8 19 a297f6acb49c0947
+c+ -8 20 a297f6acb49c0947
+c+ -8 21 a297f6acb49c0947
+c+ -8 22 a297f6acb49c0947
+c+ -8 23 a297f6acb49c0947
+c+ -8 24 a297f6acb49c0947
+c+ -7 8 a297f6acb49c0947
+c+ -7 9 a297f6acb49c0947
+c+ -7 10 a297f6acb49c0947
+c+ -7 11 a297f6acb49c0947
+c+ -7 12 a297f6acb49c0947
+c+ -7 13 a297f6acb49c0947
+c+ -7 14 a297f6acb49c0947
+c+ -7 15 a297f6acb49c0947
+c+ -7 16 a297f6acb49c0947
+c+ -7 17 a297f6acb49c0947
+c+ -7 18 a297f6acb49c0947
+c+ -7 19 a297f6acb49c0947
+c+ -7 20 a297f6acb49c0947
+c+ -7 21 a297f6acb49c0947
+c+ -7 22 a297f6acb49c0947
+c+ -7 23 a297f6acb49c0947
+c+ -7 24 a297f6acb49c0947
+c+ -6 8 a297f6acb49c0947
+c+ -6 9 a297f6acb49c0947
+c+ -6 10 a297f6acb49c0947
+c+ -6 11 a297f6acb49c0947
+c+ -6 12 a297f6acb49c0947
+c+ -6 13 a297f6acb49c0947
+c+ -6 14 a297f6acb49c0947
+c+ -6 15 a297f6acb49c0947
+c+ -6 16 a297f6acb49c0947
+c+ -6 17 a297f6acb49c0947
+c+ -6 18 a297f6acb49c0947
+c+ -6 19 a297f6acb49c0947
+c+ -6 20 a297f6acb49c0947
+c+ -6 21 a297f6acb49c0947
+c+ -6 22 a297f6acb49c0947
+c+ -6 23 a297f6acb49c0947
+c+ -6 24 a297f6acb49c0947
+c+ -5 8 a297f6acb49c0947
+c+ -5 9 a297f6acb49c0947
+c+ -5 10 a297f6acb49c0947
+c+ -5 11 a297f6acb49c0947
+c+ -5 12 a297f6acb49c0947
+c+ -5 13 a297f6acb49c0947
+c+ -5 14 a297f6acb49c0947
+c+ -5 15 a297f6acb49c0947
+c+ -5 16 a297f6acb49c0947
+c+ -5 17 a297f6acb49c0947
+c+ -5 18 a297f6acb49c0947
+c+ -5 19 a297f6acb49c0947
+c+ -5 20 a297f6acb49c0947
+c+ -5 21 a297f6acb49c0947
+c+ -5 22 a297f6acb49c0947
+c+ -5 23 a297f6acb49c0947
+c+ -5 24 a297f6acb49c0947
+c+ -4 8 a297f6acb49c0947
+c+ -4 9 a297f6acb49c0947
+c+ -4 10 a297f6acb49c0947
+c+ -4 11 a297f6acb49c0947
+c+ -4 12 a297f6acb49c0947
+c+ -4 13 a297f6acb49c0947
+c+ -4 14 a297f6acb49c0947
+c+ -4 15 895e08ee059ee90c
+c+ -4 16 c8648b0d223c0ccf
+c+ -4 17 a297f6acb49c0947
+c+ -4 18 a297f6acb49c0947
+c+ -4 19 a297f6acb49c0947
+c+ -4 20 a297f6acb49c0947
+c+ -4 21 a297f6acb49c0947
+c+ -4 22 a297f6acb49c0947
+c+ -4 23 a297f6acb49c0947
+c+ -4 24 a297f6acb49c0947
+c+ -3 8 a297f6acb49c0947
+c+ -3 9 a297f6acb49c0947
+c+ -3 10 a297f6acb49c0947
+c+ -3 11 a297f6acb49c0947
+c+ -3 12 a297f6acb49c0947
+c+ -3 13 a297f6acb49c0947
+c+ -3 14 a297f6acb49c0947
+c+ -3 15 17952c066efad31c
+c+ -3 16 dcbc3ff3ebd1887e
+c+ -3 17 a297f6acb49c0947
+c+ -3 18 a297f6acb49c0947
+c+ -3 19 a297f6acb49c0947
+c+ -3 20 a297f6acb49c0947
+c+ -3 21 a297f6acb49c0947
+c+ -3 22 a297f6acb49c0947
+c+ -3 23 a297f6acb49c0947
+c+ -3 24 a297f6acb49c0947
+c+ -2 8 a297f6acb49c0947
+c+ -2 9 a297f6acb49c0947
+c+ -2 10 a297f6acb49c0947
+c+ -2 11 a297f6acb49c0947
+c+ -2 12 a297f6acb49c0947
+c+ -2 13 a297f6acb49c0947
+c+ -2 14 a297f6acb49c0947
+c+ -2 15 a297f6acb49c0947
+c+ -2 16 a297f6acb49c0947
+c+ -2 17 a297f6acb49c0947
+c+ -2 18 a297f6acb49c0947
+c+ -2 19 a297f6acb49c0947
+c+ -2 20 a297f6acb49c0947
+c+ -2 21 a297f6acb49c0947
+c+ -2 22 a297f6acb49c0947
+c+ -2 23 a297f6acb49c0947
+c+ -2 24 a297f6acb49c0947
+c+ -1 8 a297f6acb49c0947
+c+ -1 9 a297f6acb49c0947
+c+ -1 10 a297f6acb49c0947
+c+ -1 11 a297f6acb49c0947
+c+ -1 12 a297f6acb49c0947
+c+ -1 13 a297f6acb49c0947
+c+ -1 14 a297f6acb49c0947
+c+ -1 15 a297f6acb49c0947
+c+ -1 16 a297f6acb49c0947
+c+ -1 17 a297f6acb49c0947
+c+ -1 18 a297f6acb49c0947
+c+ -1 19 a297f6acb49c0947
+c+ -1 20 a297f6acb49c0947
+c+ -1 21 a297f6acb49c0947
+c+ -1 22 a297f6acb49c0947
+c+ -1 23 a297f6acb49c0947
+c+ -1 24 a297f6acb49c0947
+c+ 0 8 a297f6acb49c0947
+c+ 0 9 a297f6acb49c0947
+c+ 0 10 a297f6acb49c0947
+c+ 0 11 a297f6acb49c0947
+c+ 0 12 a297f6acb49c0947
+c+ 0 13 a297f6acb49c0947
+c+ 0 14 a297f6acb49c0947
+c+ 0 15 a297f6acb49c0947
+c+ 0 16 a297f6acb49c0947
+c+ 0 17 a297f6acb49c0947
+c+ 0 18 a297f6acb49c0947
+c+ 0 19 a297f6acb49c0947
+c+ 0 20 a297f6acb49c0947
+c+ 0 21 a297f6acb49c0947
+c+ 0 22 a297f6acb49c0947
+c+ 0 23 a297f6acb49c0947
+c+ 0 24 a297f6acb49c0947
+c+ 1 8 a297f6acb49c0947
+c+ 1 9 a297f6acb49c0947
+c+ 1 10 a297f6acb49c0947
+c+ 1 11 a297f6acb49c0947
+c+ 1 12 a297f6acb49c0947
+c+ 1 13 a297f6acb49c0947
+c+ 1 14 a297f6acb49c0947
+c+ 1 15 a297f6acb49c0947
+c+ 1 16 a297f6acb49c0947
+c+ 1 17 a297f6acb49c0947
+c+ 1 18 a297f6acb49c0947
+c+ 1 19 a297f6acb49c0947
+c+ 1 20 a297f6acb49c0947
+c+ 1 21 a297f6acb49c0947
+c+ 1 22 a297f6acb49c0947
+c+ 1 23 a297f6acb49c0947
+c+ 1 24 a297f6acb49c0947
+c+ 2 8 a297f6acb49c0947
+c+ 2 9 a297f6acb49c0947
+c+ 2 10 a297f6acb49c0947
+c+ 2 11 a297f6acb49c0947
+c+ 2 12 a297f6acb49c0947
+c+ 2 13 a297f6acb49c0947
+c+ 2 14 a297f6acb49c0947
+c+ 2 15 a297f6acb49c0947
+c+ 2 16 a297f6acb49c0947
+c+ 2 17 a297f6acb49c0947
+c+ 2 18 a297f6acb49c0947
+c+ 2 19 a297f6acb49c0947
+c+ 2 20 a297f6acb49c0947
+c+ 2 21 a297f6acb49c0947
+c+ 2 22 a297f6acb49c0947
+c+ 2 23 a297f6acb49c0947
+c+ 2 24 a297f6acb49c0947
+c+ 3 8 a297f6acb49c0947
+c+ 3 9 a297f6acb49c0947
+c+ 3 10 a297f6acb49c0947
+c+ 3 11 a297f6acb49c0947
+c+ 3 12 a297f6acb49c0947
+c+ 3 13 a297f6acb49c0947
+c+ 3 14 a297f6acb49c0947
+c+ 3 15 a297f6acb49c0947
+c+ 3 16 a297f6acb49c0947
+c+ 3 17 a297f6acb49c0947
+c+ 3 18 a297f6acb49c0947
+c+ 3 19 a297f6acb49c0947
+c+ 3 20 a297f6acb49c0947
+c+ 3 21 a297f6acb49c0947
+c+ 3 22 a297f6acb49c0947
+c+ 3 23 a297f6acb49c0947
+c+ 3 24 a297f6acb49c0947
+c+ 4 8 a297f6acb49c0947
+c+ 4 9 a297f6acb49c0947
+c+ 4 10 a297f6acb49c0947
+c+ 4 11 a297f6acb49c0947
+c+ 4 12 a297f6acb49c0947
+c+ 4 13 a297f6acb49c0947
+c+ 4 14 a297f6acb49c0947
+c+ 4 15 a297f6acb49c0947
+c+ 4 16 a297f6acb49c0947
+c+ 4 17 a297f6acb49c0947
+c+ 4 18 a297f6acb49c0947
+c+ 4 19 a297f6acb49c0947
+c+ 4 20 a297f6acb49c0947
+c+ 4 21 a297f6acb49c0947
+c+ 4 22 a297f6acb49c0947
+c+ 4 23 a297f6acb49c0947
+c+ 4 24 a297f6acb49c0947
+c+ 5 8 a297f6acb49c0947
+c+ 5 9 a297f6acb49c0947
+c+ 5 10 a297f6acb49c0947
+c+ 5 11 a297f6acb49c0947
+c+ 5 12 a297f6acb49c0947
+c+ 5 13 a297f6acb49c0947
+c+ 5 14 a297f6acb49c0947
+c+ 5 15 a297f6acb49c0947
+c+ 5 16 a297f6acb49c0947
+c+ 5 17 a297f6acb49c0947
+c+ 5 18 a297f6acb49c0947
+c+ 5 19 a297f6acb49c0947
+c+ 5 20 a297f6acb49c0947
+c+ 5 21 a297f6acb49c0947
+c+ 5 22 a297f6acb49c0947
+c+ 5 23 a297f6acb49c0947
+c+ 5 24 a297f6acb49c0947
+fx 0 0 0 0
+sa stream - 0 0 0 0 0
+sa stream - 0 0 0 0 0
+d 0 blocks=1af9a4ab554f3541e270193a21ac455f1be5376f5b37fc3d0d760227342f4457 meta=9d08c06e78b79e0fb24516c6fa3ca47f6cc9e5ff6e7d56377ccc62e3ab11359b light=83d4f5875ffbec0b58a2cc6989bf01d3aaaff2cb48125ca86d9ca7f66fa3de11 biomes=cef9d2b337e64175e42c360f1b6f20d08ee979f0d9cb3da511eabb59a420d67e
+t 1 time=1 rng=492007e7f4f4 math=fa8dc18596d0 display=1 next-id=34 entities=9 tiles=0 screen=- focus=1 dim=0 renders=0
+p c047c00000000000 405667ae14800000 4070080000000000 0 bfb41205c28f5c29 0 0 41200000 g=0 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43804000
+sb setListenerOrientation a50d3132 0 3f800000 0 3f800000 0
+i music 1
+t 2 time=2 rng=663a45c14205 math=60f2833f0420 display=2 next-id=58 entities=9 tiles=0 screen=- focus=1 dim=0 renders=5
+p c047c00000000000 405667ae14800000 4070080000000000 0 bfb41205c28f5c29 0 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sa music music:random - - - 3f800000 3f800000
+sb backgroundMusic BgMusic id=calm1.ogg prio=0 loop=0 x=0 y=0 z=0 att=0 dist=0
+sb setVolume BgMusic 3f800000
+sb play BgMusic
+t 3 time=3 rng=76ce29c5c02e math=f555017fb010 display=3 next-id=70 entities=9 tiles=0 screen=- focus=1 dim=0 renders=6
+p c047c00000000000 405667ae14800000 4070080000000000 0 bfb41205c28f5c29 0 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+t 4 time=4 rng=8597fcf70eac math=14df60c8ad60 display=4 next-id=94 entities=9 tiles=0 screen=- focus=1 dim=0 renders=7
+p c047c00000000000 405667ae14800000 4070099168700000 0 bfb41205c28f5c29 3fab656692923e00 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3a83126e:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+i key forward down
+t 5 time=5 rng=8490c0c90e4e math=748b517b2410 display=5 next-id=130 entities=9 tiles=0 screen=- focus=1 dim=0 renders=8
+p c047c00000000000 405667ae14800000 40700bfdfc149492 0 bfb41205c28f5c29 3fb52d5be3b6dcc4 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3b23d70a:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43804c8b
+t 6 time=6 rng=7311f4991adb math=7552c2519400 display=6 next-id=142 entities=9 tiles=0 screen=- focus=1 dim=0 renders=9
+p c047c00000000000 405667ae14800000 40700ee23a42d000 0 bfb41205c28f5c29 3fb942c33df131a1 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3b8ce703:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43805ff0
+t 7 time=7 rng=1c5e802ce80a math=ea4020aa290 display=7 next-id=142 entities=9 tiles=0 screen=- focus=1 dim=0 renders=10
+p c047c00000000000 405667ae14800000 40701207cee6af13 0 bfb41205c28f5c29 3fbb7d8d9bffe162 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3bce703a:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43807712
+t 8 time=8 rng=1085c8e19a46 math=489f93389d40 display=8 next-id=178 entities=9 tiles=0 screen=- focus=1 dim=0 renders=11
+p c047c00000000000 405667ae14800000 4070155110306f11 0 bfb41205c28f5c29 3fbcb5346e663244 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3c09a027:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4380903e
+t 9 time=9 rng=bb25b967ecf5 math=a769130e1690 display=9 next-id=202 entities=9 tiles=0 screen=- focus=1 dim=0 renders=12
+p c047c00000000000 405667ae14800000 407018adcbe75574 0 bfb41205c28f5c29 3fbd5f5ddb679c37 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3c2c0831:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4380aa89
+t 10 time=10 rng=70fc29a39a8 math=3ef2753733e0 display=10 next-id=226 entities=9 tiles=0 screen=- focus=1 dim=0 renders=13
+p c047c00000000000 405667ae14800000 40701c152a350bee 0 bfb41205c28f5c29 3fbdbc4665f708cd 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3c4e703b:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4380c56e
+t 11 time=11 rng=bad19b694dae math=d2b130a2efd0 display=11 next-id=238 entities=9 tiles=0 screen=- focus=1 dim=0 renders=14
+p c047c00000000000 405667ae14800000 40701f82570b6b5f 0 bfb41205c28f5c29 3fbdef00c2639728 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3c70d845:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4380e0a9
+t 12 time=12 rng=94d94aa938f1 math=25b64cad6fc0 display=12 next-id=250 entities=9 tiles=0 screen=- focus=1 dim=0 renders=15
+p c047c00000000000 405667ae14800000 407022f2af879198 0 bfb41205c28f5c29 3fbe0ab350330b6d 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3c89a027:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+s step.wood 1
+fx 0 0 0 0
+sa sound step.wood c23e0000 42b00000 43811795 3e19999a 3f800000
+sb newSource sound_1 id=step/wood1.ogg prio=0 loop=0 x=c23e0000 y=42b00000 z=43811795 att=2 dist=41800000
+sb setPitch sound_1 3f800000
+sb setVolume sound_1 3e19999a
+sb play sound_1
+sb setListenerPosition c23e0000 42b33d71 4380fc13
+t 13 time=13 rng=5b28045e5da8 math=16b63913ee50 display=13 next-id=250 entities=9 tiles=0 screen=- focus=1 dim=0 renders=16
+p c047c00000000000 405667ae14800000 40702664c32c94c9 0 bfb41205c28f5c29 3fbe19d2c1953da0 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3c9ba5e3:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43811795
+t 14 time=14 rng=53d5636c3af5 math=7eee57a8ce40 display=14 next-id=262 entities=9 tiles=0 screen=- focus=1 dim=0 renders=17
+p c047c00000000000 405667ae14800000 407029d7c8c8ae1d 0 bfb41205c28f5c29 3fbe2214907302af 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3cadab9f:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43813326
+t 15 time=15 rng=c8ceafafee51 math=4f364da37230 display=15 next-id=274 entities=9 tiles=0 screen=- focus=1 dim=0 renders=18
+p c047c00000000000 405667ae14800000 40702d4b5281b54d 0 bfb41205c28f5c29 3fbe2696b41eddc6 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3cbfb15b:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43814ebe
+t 16 time=16 rng=4d3d438c45f3 math=bc62075d2cc0 display=16 next-id=274 entities=9 tiles=0 screen=- focus=1 dim=0 renders=19
+p c047c00000000000 405667ae14800000 407030bf245cf73b 0 bfb41205c28f5c29 3fbe290cdd1eae32 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3cd1b717:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43816a5b
+t 17 time=17 rng=64864334ce8c math=edbf4c860610 display=17 next-id=298 entities=9 tiles=0 screen=- focus=1 dim=0 renders=20
+p c047c00000000000 405667ae14800000 407034331d9ac926 0 bfb41205c28f5c29 3fbe2a64ee654b49 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3ce3bcd3:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 438185f9
+t 18 time=18 rng=70b774334526 math=dd201e6bf600 display=18 next-id=310 entities=9 tiles=0 screen=- focus=1 dim=0 renders=21
+p c047c00000000000 405667ae14800000 407037a72c59af7b 0 bfb41205c28f5c29 3fbe2b20cac72299 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3cf5c28f:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4381a199
+t 19 time=19 rng=21baa8235523 math=aaefbe898490 display=19 next-id=310 entities=9 tiles=0 screen=- focus=1 dim=0 renders=22
+p c047c00000000000 405667ae14800000 40703b1b46d65bed 0 bfb41205c28f5c29 3fbe2b875d38baab 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d03e426:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4381bd39
+t 20 time=20 rng=a3969e6356b1 math=8ec7d15e1720 display=20 next-id=310 entities=9 tiles=0 screen=- focus=1 dim=0 renders=23
+p c047c00000000000 405667ae14800000 40703e8f67bc2f79 0 bfb41205c28f5c29 3fbe2bbf5e5562c6 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d0ce704:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+s step.grass 1
+fx 0 0 0 0
+sa sound step.grass c23e0000 42b00000 4381f47b 3e19999a 3f800000
+sb newSource sound_2 id=step/grass2.ogg prio=0 loop=0 x=c23e0000 y=42b00000 z=4381f47b att=2 dist=41800000
+sb setPitch sound_2 3f800000
+sb setVolume sound_2 3e19999a
+sb play sound_2
+sb setListenerPosition c23e0000 42b33d71 4381d8da
+t 21 time=21 rng=c393a660e0cf math=ed2990860310 display=21 next-id=322 entities=9 tiles=0 screen=- focus=1 dim=0 renders=24
+p c047c00000000000 405667ae14800000 407042038c2214cf 0 bfb41205c28f5c29 3fbe2bddf265c6f2 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d15e9e2:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4381f47b
+t 22 time=22 rng=2f3d4064acdd math=71fc4c704880 display=22 next-id=382 entities=9 tiles=0 screen=- focus=1 dim=0 renders=25
+p c047c00000000000 405667ae14800000 40704577b2713b2b 0 bfb41205c28f5c29 3fbe2beea48561c2 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d1eecc0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4382101c
+t 23 time=23 rng=1191118dbe73 math=ef01e106c90 display=23 next-id=430 entities=9 tiles=0 screen=- focus=1 dim=0 renders=26
+p c047c00000000000 405667ae14800000 407048ebd9cb8381 0 bfb41205c28f5c29 3fbe2bf7c23154da 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d27ef9e:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43822bbe
+t 24 time=24 rng=bbc8191f48ba math=c4e40041e740 display=24 next-id=466 entities=9 tiles=0 screen=- focus=1 dim=0 renders=27
+p c047c00000000000 405667ae14800000 40704c6001b7a696 0 bfb41205c28f5c29 3fbe2bfcbc60a96d 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d30f27c:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4382475f
+t 25 time=25 rng=c1d215022d1e math=e662547805f0 display=25 next-id=502 entities=9 tiles=0 screen=- focus=1 dim=0 renders=28
+p c047c00000000000 405667ae14800000 40704fd429f36ca1 0 bfb41205c28f5c29 3fbe2bff7415261c 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d39f55a:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43826300
+t 26 time=26 rng=58e6a5ea2abf math=76c2e125c600 display=26 next-id=550 entities=9 tiles=0 screen=- focus=1 dim=0 renders=29
+p c047c00000000000 405667ae14800000 40705348525aadf3 0 bfb41205c28f5c29 3fbe2c00eff006af 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d42f838:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43827ea1
+t 27 time=27 rng=e575fb792f31 math=2bd0384f4a10 display=27 next-id=598 entities=9 tiles=0 screen=- focus=1 dim=0 renders=30
+p c047c00000000000 405667ae14800000 407056bc7ad9acf3 0 bfb41205c28f5c29 3fbe2c01bf56a4ac 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d4bfb16:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43829a43
+t 28 time=28 rng=72707075499d math=822477dbe4c0 display=28 next-id=634 entities=9 tiles=0 screen=- focus=1 dim=0 renders=31
+p c047c00000000000 405667ae14800000 40705a30a365a25d 0 bfb41205c28f5c29 3fbe2c0230944ebd 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d54fdf4:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+s step.grass 1
+fx 0 0 0 0
+sa sound step.grass c23e0000 42b00000 4382d185 3e19999a 3f800000
+sb newSource sound_3 id=step/grass1.ogg prio=0 loop=0 x=c23e0000 y=42b00000 z=4382d185 att=2 dist=41800000
+sb setPitch sound_3 3f800000
+sb setVolume sound_3 3e19999a
+sb play sound_3
+sb setListenerPosition c23e0000 42b33d71 4382b5e4
+t 29 time=29 rng=d5177e3ba5a6 math=c490fb5da350 display=29 next-id=634 entities=9 tiles=0 screen=- focus=1 dim=0 renders=31
+p c047c00000000000 405667ae14800000 40705da4cbf8aba2 0 bfb41205c28f5c29 3fbe2c026e68aa87 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d5e00d2:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4382d185
+t 30 time=30 rng=c8abc19b39eb math=73006af94340 display=30 next-id=646 entities=9 tiles=0 screen=- focus=1 dim=0 renders=31
+p c047c00000000000 405667ae14800000 40706118f48f922d 0 bfb41205c28f5c29 3fbe2c02902af36f 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d6703b0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4382ed26
+t 31 time=31 rng=fed1d15aeee4 math=cf2a9f69a1d0 display=31 next-id=646 entities=9 tiles=0 screen=- focus=1 dim=0 renders=32
+p c047c00000000000 405667ae14800000 4070648d1d2894dc 0 bfb41205c28f5c29 3fbe2c02a299a392 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d70068e:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 438308c8
+t 32 time=32 rng=e95c411c8ac1 math=e261f6cfa1c0 display=32 next-id=658 entities=9 tiles=0 screen=- focus=1 dim=0 renders=32
+p c047c00000000000 405667ae14800000 4070680145c2be76 0 bfb41205c28f5c29 3fbe2c02acaa0afc 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d79096c:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43832469
+t 33 time=33 rng=deb8071c9149 math=d518c05b5998 display=33 next-id=691 entities=9 tiles=0 screen=- focus=1 dim=0 renders=32
+p c047c00000000000 405667ae14800000 40706b756e5d8917 0 bfb41205c28f5c29 3fbe2c02b228c278 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d810625:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4383400a
+t 34 time=34 rng=cba58fd06199 math=b334f71b8788 display=34 next-id=703 entities=9 tiles=0 screen=- focus=1 dim=0 renders=33
+p c047c00000000000 405667ae14800000 40706ee996f8aba3 0 bfb41205c28f5c29 3fbe2c02b528d3ba 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d858794:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43835bab
+t 35 time=35 rng=2b521e987663 math=e431565f978 display=35 next-id=715 entities=9 tiles=0 screen=- focus=1 dim=0 renders=34
+p c047c00000000000 405667ae14800000 4070725dbf93fe30 0 bfb41205c28f5c29 3fbe2c02b6cc3122 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8a0903:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4383774d
+t 36 time=36 rng=b5bc1c4e2885 math=3a41e7d8b8c8 display=36 next-id=739 entities=9 tiles=0 screen=- focus=1 dim=0 renders=35
+p c047c00000000000 405667ae14800000 407074407fbf6af3 0 bfb41205c28f5c29 3fb0794f6e680b48 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8c7e28:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+s step.stone 1
+fx 0 0 0 0
+sa sound step.stone c23e0000 42b00000 4383a204 3e19999a 3f800000
+sb newSource sound_4 id=step/stone2.ogg prio=0 loop=0 x=c23e0000 y=42b00000 z=4383a204 att=2 dist=41800000
+sb setPitch sound_4 3f800000
+sb setVolume sound_4 3e19999a
+sb play sound_4
+sb setListenerPosition c23e0000 42b33d71 438392ee
+i key forward up
+t 37 time=37 rng=b38ffd010be0 math=aff840d5a958 display=37 next-id=739 entities=9 tiles=0 screen=- focus=1 dim=0 renders=36
+p c047c00000000000 405667ae14800000 4070754814b65174 0 bfb41205c28f5c29 3fa1fd4da8eea4f7 0 41200000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8db8bb:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r -
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 4383a204
+t 38 time=38 rng=28fb751f052c math=b28ecdcc40a8 display=38 next-id=763 entities=9 tiles=0 screen=- focus=1 dim=0 renders=37
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=0 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8db8bb:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r b -46 88 260 4 c047000000000000 4056304161c1a914 4070480000000000
+fx 0 0 0 0
+sb setListenerPosition c23e0000 42b33d71 43824000
+sb setListenerOrientation 3f800000 0 80000000 0 3f800000 0
+i tp 0.5 24 4.5
+i look -90 30
+t 39 time=39 rng=63de6b655be9 math=b107bdb0ea98 display=39 next-id=775 entities=9 tiles=0 screen=- focus=1 dim=0 renders=38
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8db8bb:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r b -46 88 260 4 c047000000000000 4056304161c1a914 4070480000000000
+fx 0 0 0 0
+t 40 time=40 rng=3e5e1cf4f42e math=bee0d05796aa display=40 next-id=776 entities=9 tiles=0 screen=- focus=1 dim=0 renders=39
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8db8bb:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r b -46 88 260 4 c047000000000000 4056304161c1a914 4070480000000000
+m -46 88 260 damage=0 step=0 wait=0
+fx 0 1 0 0
+i mouse 0 down
+t 41 time=41 rng=3d27faef09ff math=d86058ecec2c display=41 next-id=789 entities=9 tiles=0 screen=- focus=1 dim=0 renders=40
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8db8bb:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r b -46 88 260 4 c047000000000000 4056304161c1a914 4070480000000000
+m -46 88 260 damage=3e360b61 step=3f800000 wait=0
+s step.stone 1
+fx 0 2 0 0
+sa sound step.stone c2360000 42b10000 43824000 3e800000 3f000000
+sb newSource sound_5 id=step/stone2.ogg prio=0 loop=0 x=c2360000 y=42b10000 z=43824000 att=2 dist=41800000
+sb setPitch sound_5 3f000000
+sb setVolume sound_5 3e800000
+sb play sound_5
+t 42 time=42 rng=eab5695e68b3 math=a5ca37f6a2fe display=42 next-id=826 entities=9 tiles=0 screen=- focus=1 dim=0 renders=41
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8db8bb:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r b -46 88 260 4 c047000000000000 4056304161c1a914 4070480000000000
+m -46 88 260 damage=3eb60b61 step=40000000 wait=0
+fx 0 3 0 0
+t 43 time=43 rng=931ae583c53c math=86899279d28 display=43 next-id=864 entities=9 tiles=0 screen=- focus=1 dim=0 renders=42
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8db8bb:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r b -46 88 260 4 c047000000000000 4056304161c1a914 4070480000000000
+m -46 88 260 damage=3f088889 step=40400000 wait=0
+fx 0 4 0 0
+t 44 time=44 rng=3ed4e0f58b70 math=ab4a1a60661a display=44 next-id=877 entities=9 tiles=0 screen=- focus=1 dim=0 renders=43
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8db8bb:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r b -46 88 260 4 c047000000000000 4056304161c1a914 4070480000000000
+m -46 88 260 damage=3f360b61 step=40800000 wait=0
+fx 0 5 0 0
+t 45 time=45 rng=618b037de8f1 math=4ef31225131c display=45 next-id=890 entities=9 tiles=0 screen=- focus=1 dim=0 renders=44
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3d8db8bb:0 xp=0:0:0 cap=0000
+inv slot=0 hash=e7d1ceeb3b98f07a
+r b -46 88 260 4 c047000000000000 4056304161c1a914 4070480000000000
+m -46 88 260 damage=3f638e39 step=40a00000 wait=0
+s step.stone 1
+fx 0 5 0 0
+sa sound step.stone c2360000 42b10000 43824000 3e800000 3f000000
+sb newSource sound_6 id=step/stone1.ogg prio=0 loop=0 x=c2360000 y=42b10000 z=43824000 att=2 dist=41800000
+sb setPitch sound_6 3f000000
+sb setVolume sound_6 3e800000
+sb play sound_6
+t 46 time=46 rng=d123258853c9 math=db84139fa254 display=46 next-id=967 entities=10 tiles=0 screen=- focus=1 dim=0 renders=46
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=0 hash=a6eb9dd181185f34
+I 278:1:1 5:2:0 2256:1:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 5:2:0 2256:1:0 - - - - - -
+r b -46 88 260 4 c047000000000000 4056304161c1a914 4070480000000000
+m -46 88 260 damage=0 step=0 wait=5
+e 954 Item c046d1ae89d00000 405626abcdc80000 40704479dd530000 bfb80bf569c5a100 3fc41205cab6ae80 bfaecc7bc3044900 item=4:1:0 age=1
+b -46 88 260 0 0
+s step.stone 1
+x 2001 1
+fx 0 69 0 0
+sa sound step.stone c2360000 42b10000 43824000 3f800000 3f4ccccd
+sb newSource sound_7 id=step/stone2.ogg prio=0 loop=0 x=c2360000 y=42b10000 z=43824000 att=2 dist=41800000
+sb setPitch sound_7 3f4ccccd
+sb setVolume sound_7 3f800000
+sb play sound_7
+t 47 time=47 rng=129f9724ca83 math=f33cf9501144 display=47 next-id=979 entities=10 tiles=0 screen=- focus=1 dim=0 renders=47
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=0 hash=a6eb9dd181185f34
+r -
+m -46 88 260 damage=0 step=0 wait=0
+e 954 Item c046ddb48484e2d0 40562e2574855b57 407043837974e7de bfb790d6ef59fbac 3fbd4d836aba16f7 bfae2ecb3ebb64e7 item=4:1:0 age=2
+fx 0 69 0 0
+t 48 time=48 rng=81488c8192d7 math=4ff88198f94 display=48 next-id=1003 entities=10 tiles=0 screen=- focus=1 dim=0 renders=48
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=0 hash=a6eb9dd181185f34
+r -
+e 954 Item c046e97ceffc8fce 405632e9793809dd 40704292031af203 bfb7182ed362b12d 3fb2ae78d7033100 bfad9442190e4ce2 item=4:1:0 age=3
+fx 0 66 0 0
+i mouse 0 up
+t 49 time=49 rng=8a0470e4bc2e math=e8a8f599fb24 display=49 next-id=1003 entities=10 tiles=0 screen=- focus=1 dim=0 renders=48
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=0 hash=a6eb9dd181185f34
+r -
+e 954 Item c046f50907664127 40563505bb45caa9 407041a5610a2991 bfb6a1f07a635637 3fa08b9f7b778e42 bfacfcd02c4293b2 item=4:1:0 age=4
+fx 0 65 0 0
+t 50 time=50 rng=67dd36344d57 math=6d3d6296ddbc display=50 next-id=1012 entities=10 tiles=0 screen=- focus=1 dim=0 renders=49
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=a6eb9dd181185f34
+r -
+e 954 Item c0470059ffa372d2 40563487d30d399b 407040bd7a88c77c bfb62e0f896c35ec bf7ed8e4f02bd22f bfac6865a54a7732 item=4:1:0 age=5
+fx 0 47 0 0
+i key h2 down
+t 51 time=51 rng=3213ad4577bf math=e33661f9f20c display=51 next-id=1036 entities=10 tiles=0 screen=- focus=1 dim=0 renders=50
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=a6eb9dd181185f34
+r -
+e 954 Item c0470b71076828ed 4056317d135178ec 40703fda375b9d28 bfb5bc7fe4cfd36a bfa7d9645720e2aa bfabd6f3021d9557 item=4:1:0 age=6
+fx 0 40 0 0
+i key h2 up
+t 52 time=52 rng=ceb7f01c35f3 math=16fca6ce11bc display=52 next-id=1072 entities=10 tiles=0 screen=- focus=1 dim=0 renders=50
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=a6eb9dd181185f34
+r -
+e 954 Item c047164f475a90d7 40562bf28a9e94d0 40703efb7fc38c3b bfb54d35aedf0779 bfb5b8a73f39c1e1 bfab4869101a1870 item=4:1:0 age=7
+fx 0 28 0 0
+i mouse 1 down
+t 53 time=53 rng=269260d6c10a math=d0f2e62894cc display=53 next-id=1120 entities=10 tiles=0 screen=- focus=1 dim=0 renders=50
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=a6eb9dd181185f34
+r -
+e 954 Item c04720f5e232005b 405623f504a6c660 40703e213c7b0b6a bfb4e02546ab9880 bfbf527398304fe1 bfaabcb8ea6e2f54 item=4:1:0 age=8
+fx 0 27 0 0
+i mouse 1 up
+t 54 time=54 rng=bed6ef1afe31 math=a0629a639bdc display=54 next-id=1168 entities=10 tiles=0 screen=- focus=1 dim=0 renders=50
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=a6eb9dd181185f34
+r -
+e 954 Item c0472b65f4d55627 405619910b98ba4c 40703d4b56b3b7f9 bfb4754346d12b9e bfc45d8c03766022 bfaa33d3f889a6ff item=4:1:0 age=9
+fx 0 22 0 0
+t 55 time=55 rng=2fc1891858e2 math=7e2f5c9026ec display=55 next-id=1216 entities=10 tiles=0 screen=menu focus=0 dim=0 renders=51
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=a6eb9dd181185f34
+r -
+e 954 Item c04735a09678bebd 40560cd2e96eff1c 40703c79b813f3ac bfb40c8484446e5a bfc8f9c81c822c65 bfa9adabec977bf8 item=4:1:0 age=10
+fx 0 15 0 0
+i key escape down
+t 56 time=55 rng=2fc1891858e2 math=7e2f5c9026ec display=55 next-id=1216 entities=10 tiles=0 screen=menu focus=0 dim=0 renders=52
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=a6eb9dd181185f34
+r -
+e 954 Item c04735a09678bebd 40560cd2e96eff1c 40703c79b813f3ac bfb40c8484446e5a bfc8f9c81c822c65 bfa9adabec977bf8 item=4:1:0 age=10
+fx 0 15 0 0
+i key escape up
+t 57 time=55 rng=2fc1891858e2 math=7e2f5c9026ec display=55 next-id=1216 entities=10 tiles=0 screen=menu focus=0 dim=0 renders=52
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=a6eb9dd181185f34
+r -
+e 954 Item c04735a09678bebd 40560cd2e96eff1c 40703c79b813f3ac bfb40c8484446e5a bfc8f9c81c822c65 bfa9adabec977bf8 item=4:1:0 age=10
+fx 0 15 0 0
+t 58 time=55 rng=2fc1891858e2 math=7e2f5c9026ec display=55 next-id=1216 entities=10 tiles=0 screen=- focus=1 dim=0 renders=52
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=a6eb9dd181185f34
+r -
+e 954 Item c04735a09678bebd 40560cd2e96eff1c 40703c79b813f3ac bfb40c8484446e5a bfc8f9c81c822c65 bfa9adabec977bf8 item=4:1:0 age=10
+s fx:random.click 1
+fx 0 15 0 0
+sa fx random.click - - - 3f800000 3f800000
+sb newSource sound_8 id=random/click.ogg prio=0 loop=0 x=0 y=0 z=0 att=0 dist=0
+sb setPitch sound_8 3f800000
+sb setVolume sound_8 3e800000
+sb play sound_8
+i button 4 213,78
+t 59 time=56 rng=3b20d75b96a6 math=395f6b2a3be display=56 next-id=1253 entities=9 tiles=0 screen=- focus=1 dim=0 renders=53
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=5b53933f01fc2f19
+I 278:1:1 5:2:0 2256:1:0 4:1:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 5:2:0 2256:1:0 4:1:0 - - - - -
+r -
+s random.pop 1
+fx 0 14 0 1
+sa sound random.pop c239ad05 42b02697 4381e3ce 3e4ccccd 400b8f24
+sb newSource sound_9 id=random/pop.ogg prio=0 loop=0 x=c239ad05 y=42b02697 z=4381e3ce att=2 dist=41800000
+sb setPitch sound_9 400b8f24
+sb setVolume sound_9 3e4ccccd
+sb play sound_9
+t 60 time=57 rng=82a2df670776 math=b5ecc90a95ce display=57 next-id=1253 entities=9 tiles=0 screen=- focus=1 dim=0 renders=53
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=5b53933f01fc2f19
+r -
+fx 0 14 0 1
+t 61 time=58 rng=808105aad21 math=55097c274e3e display=58 next-id=1265 entities=9 tiles=0 screen=- focus=1 dim=0 renders=54
+p c047c00000000000 405667ae14800000 4070480000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=5b53933f01fc2f19
+r -
+fx 0 14 0 0
+t 62 time=59 rng=96948142c2ef math=db4c65c96f6e display=59 next-id=1301 entities=9 tiles=1 screen=- focus=1 dim=0 renders=55
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=0 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=1 hash=5b53933f01fc2f19
+te -46 88 259 RecordPlayer 7627ad281cdd0abd
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+b -46 88 259 84 0
+fx 0 14 0 0
+sb setListenerPosition c23e0000 42b33d71 4381c000
+i set 2 24 3 84 0 1
+i tp 0.5 24 3.5
+i look -90 30
+t 63 time=60 rng=55d30d073cfe math=ecd3ba8a3fde display=60 next-id=1313 entities=9 tiles=1 screen=- focus=1 dim=0 renders=56
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=5b53933f01fc2f19
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+fx 0 10 0 0
+i key h3 down
+t 64 time=61 rng=c8aaf6d51e00 math=c51e4086b44e display=61 next-id=1325 entities=9 tiles=1 screen=- focus=1 dim=0 renders=56
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=5b53933f01fc2f19
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+fx 0 8 0 0
+i key h3 up
+t 65 time=62 rng=993fd80d4cb6 math=1ac1e508f63e display=62 next-id=1385 entities=9 tiles=1 screen=- focus=1 dim=0 renders=58
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+I 278:1:1 5:2:0 - 4:1:0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 278:1:1 5:2:0 - 4:1:0 - - - - -
+te -46 88 259 RecordPlayer 061ba1b78efba9a4
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+b -46 88 259 84 1
+s stream:13 1
+x 1005 1
+fx 0 5 0 0
+sa stream 13 c2380000 42b00000 43818000 3f800000 3f800000
+sb stop BgMusic
+sb newStreamingSource streaming id=13.ogg prio=1 loop=0 x=c2380000 y=42b00000 z=43818000 att=2 dist=42800000
+sb setVolume streaming 3f000000
+sb play streaming
+i mouse 1 down
+t 66 time=63 rng=ad188ff6a54e math=5c74823d52ae display=63 next-id=1397 entities=9 tiles=1 screen=- focus=1 dim=0 renders=59
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+fx 0 3 0 0
+i mouse 1 up
+t 67 time=64 rng=5c5e5d3df5ac math=4b9ba438157e display=64 next-id=1421 entities=9 tiles=1 screen=- focus=1 dim=0 renders=60
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+fx 0 1 0 0
+t 68 time=65 rng=205dadd61e3 math=a8e6c196010e display=65 next-id=1469 entities=9 tiles=1 screen=- focus=1 dim=0 renders=60
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+fx 0 1 0 0
+t 69 time=66 rng=bf4d978dedd7 math=d02c8ac1271e display=66 next-id=1469 entities=9 tiles=1 screen=- focus=1 dim=0 renders=61
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+fx 0 1 0 0
+t 70 time=67 rng=b41b0a6b9517 math=c4f4d36748b6 display=67 next-id=1518 entities=10 tiles=1 screen=- focus=1 dim=0 renders=62
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+te -46 88 259 RecordPlayer 7627ad281cdd0abd
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c046b16bc7000000 40565cf6514e6666 4070390c91f00000 3fa4cdc1aaa21000 3fc41205cab6ae80 bfabf0d137341800 item=2256:1:0 age=1
+b -46 88 259 84 0
+x 1005 1
+fx 0 1 0 0
+sa stream - c2380000 42b00000 43818000 3f800000 3f800000
+sa stream - c2380000 42b00000 43818000 3f800000 3f800000
+sb stop streaming
+i mouse 1 down
+t 71 time=68 rng=8e297dd6c1ff math=49ec962fe726 display=68 next-id=1530 entities=10 tiles=1 screen=- focus=1 dim=0 renders=63
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c046ac385695577c 4056646ff80bc1bd 4070382d0b66465f 3fa4633dd1b7b40e 3fbd4d836aba16f7 bfab61c2d3853bc0 item=2256:1:0 age=2
+fx 0 1 0 0
+i mouse 1 up
+t 72 time=69 rng=36e240dddf53 math=b78b957e3ff6 display=69 next-id=1554 entities=10 tiles=1 screen=- focus=1 dim=0 renders=63
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c046a71f8720e98f 40566933fcbe7043 40703751fd4faa35 3fa3fadb540c1b47 3fb2ae78d7033100 bfaad590e24acff0 item=2256:1:0 age=3
+fx 0 1 0 0
+t 73 time=70 rng=7a9a131684d5 math=428021d79cc6 display=70 next-id=1578 entities=10 tiles=1 screen=- focus=1 dim=0 renders=64
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c046a220d04be688 40566b503ecc310f 4070367b50c897df 3fa3948f496660eb 3fa08b9f7b778e42 bfaa4c2cbd64b276 item=2256:1:0 age=4
+fx 0 1 0 0
+t 74 time=71 rng=4aaaf61936bb math=192b777493f6 display=71 next-id=1614 entities=10 tiles=1 screen=- focus=1 dim=0 renders=65
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0469d3bac798cf0 40566ad25693a001 407035a8ef62acb9 3fa3304f0165ca45 bf7ed8e4f02bd22f bfa9c58809b3610c item=2256:1:0 age=5
+fx 0 1 0 0
+t 75 time=72 rng=576f8952d488 math=78ef5aff6266 display=72 next-id=1626 entities=10 tiles=1 screen=- focus=1 dim=0 renders=66
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c046986f98b9337d 405667c796d7df52 407034dac3225f1e 3fa2ce100263da63 bfa7d9645720e2aa bfa94194b597f628 item=2256:1:0 age=6
+fx 0 1 0 0
+sb quickPlay quick_random/pop.ogg id=random/pop.ogg prio=0 loop=1 x=40000000 y=41c00000 z=40400000 att=2 dist=41c00000
+sb play quick_random/pop.ogg
+i paulscode quickplay random/pop.ogg 1 2.0 24.0 3.0 2 24.0 quick_random/pop.ogg
+t 76 time=73 rng=6d6a42615298 math=ede5c17cb36 display=73 next-id=1650 entities=10 tiles=1 screen=- focus=1 dim=0 renders=66
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c04693bc14b89a86 4056623d0e24fb36 40703410b67cb25e 3fa26dc8085c1db4 bfb5b8a73f39c1e1 bfa8c044f77bd405 item=2256:1:0 age=7
+fx 0 1 0 0
+t 77 time=74 rng=78ae8a018426 math=630a30e3c0f6 display=74 next-id=1672 entities=10 tiles=1 screen=- focus=1 dim=0 renders=67
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0468f20a2b6837f 40565a3f882d2cc6 4070334ab454f67f 3fa20f6d03d99052 bfbf527398304fe1 bfa8418b4c5fd67d item=2256:1:0 age=8
+fx 0 1 0 0
+sb setPosition quick_random/pop.ogg 40a00000 41c80000 c0000000
+i paulscode move quick_random/pop.ogg 5.0 25.0 -2.0
+t 78 time=75 rng=144fb16ffde6 math=4a635ea17c26 display=75 next-id=1708 entities=10 tiles=1 screen=- focus=1 dim=0 renders=68
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0468a9cc7758d1b 40564fdb8f1f20b2 40703288a7fa9380 3fa1b2f518e9823d bfc45d8c03766022 bfa7c55a7672e52d item=2256:1:0 age=9
+fx 0 1 0 0
+t 79 time=76 rng=11275e797fcb math=afa9038fe96 display=76 next-id=1720 entities=10 tiles=1 screen=- focus=1 dim=0 renders=69
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c04686300a2f52ba 4056480000000000 407031ca7d26dfe9 3f94d0680d362b77 8000000000000000 bf9bf460540eaa76 item=2256:1:0 age=10
+fx 0 1 0 0
+sb setAttenuation quick_random/pop.ogg 1
+sb setDistOrRoll quick_random/pop.ogg 42000000
+i paulscode att quick_random/pop.ogg 1 32.0
+t 80 time=77 rng=e4adf0cd7b90 math=4b45ea67a506 display=77 next-id=1732 entities=10 tiles=1 screen=- focus=1 dim=0 renders=69
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0468395fd2dabf5 4056480000000000 4070315aaba58fae 3f887a34e4dd2e9c 8000000000000000 bf906ff31e0d7a10 item=2256:1:0 age=11
+fx 0 1 0 0
+t 81 time=78 rng=4cbe25a0c25f math=6792d8cb55d6 display=78 next-id=1756 entities=10 tiles=1 screen=- focus=1 dim=0 renders=70
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c046820e59df5e22 4056480000000000 40703118ebd91778 3f7cc90f49fec292 8000000000000000 bf83548ca01d0f96 item=2256:1:0 age=12
+fx 0 1 0 0
+sb stop quick_random/pop.ogg
+i paulscode stop quick_random/pop.ogg
+t 82 time=79 rng=a7dda06b749e math=bee25f39f766 display=79 next-id=1804 entities=10 tiles=1 screen=- focus=1 dim=0 renders=71
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c046812811650e2c 4056480000000000 407030f242bfd73e 3f70ed01eef9ec12 8000000000000000 bf76bb7e9d0343f4 item=2256:1:0 age=13
+fx 0 1 0 0
+t 83 time=80 rng=5dc9566f363f math=4044c187a9d6 display=80 next-id=1816 entities=10 tiles=1 screen=- focus=1 dim=0 renders=72
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c04680a0a955965d 4056480000000000 407030db87413a3b 3f63e79e0d8f9662 8000000000000000 bf6abbb9effcf30d item=2256:1:0 age=14
+fx 0 1 0 0
+t 84 time=81 rng=f37c4805b19b math=5e1e44afb1e6 display=81 next-id=1816 entities=10 tiles=1 screen=- focus=1 dim=0 renders=73
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c04680510add601f 4056480000000000 407030ce2964423d 3f5768725834e655 8000000000000000 bf5f703913df741b item=2256:1:0 age=15
+fx 0 1 0 0
+sb stop BgMusic
+i sound-opts 0.5 0.0
+t 85 time=82 rng=f0b57093e3fe math=7692c9cb7ab6 display=82 next-id=1840 entities=10 tiles=1 screen=- focus=1 dim=0 renders=73
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c046802239f8afb5 4056480000000000 407030c64d55fd45 3f4b871e33de5409 8000000000000000 bf527c5b07083848 item=2256:1:0 age=16
+fx 0 1 0 0
+t 86 time=83 rng=5c7389df9bd math=4ede6db905e6 display=83 next-id=1876 entities=10 tiles=1 screen=- focus=1 dim=0 renders=74
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0468006b2da7bd7 4056480000000000 407030c1ae3f3b83 3f402fb4ae8ad066 8000000000000000 bf45bd402efe570b item=2256:1:0 age=17
+fx 0 1 0 0
+sb setVolume BgMusic 3f400000
+i sound-opts 1.0 0.75
+t 87 time=84 rng=30831642f6c7 math=fcac3f669516 display=84 next-id=1912 entities=10 tiles=1 screen=- focus=1 dim=0 renders=75
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467ff68325cd4c 4056480000000000 407030bef69735a3 3f3308ff9d80de9f 8000000000000000 bf3990bc49d1ae68 item=2256:1:0 age=18
+fx 0 0 0 0
+t 88 time=85 rng=a39b573fd65f math=865ec2599b86 display=85 next-id=1924 entities=10 tiles=1 screen=- focus=1 dim=0 renders=76
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fecfea5fe8c 4056480000000000 407030bd5d8b7106 3f2662a5954300f1 8000000000000000 bf2e109c16d84ce8 item=2256:1:0 age=19
+fx 0 0 0 0
+sa music music:random - - - 3f400000 3f800000
+sb backgroundMusic BgMusic id=calm2.ogg prio=0 loop=0 x=0 y=0 z=0 att=0 dist=0
+sb setVolume BgMusic 3f400000
+sb play BgMusic
+i music 0
+t 89 time=86 rng=9b436c97cdd3 math=d84b7e1c2f96 display=86 next-id=1924 entities=10 tiles=1 screen=- focus=1 dim=0 renders=77
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fe765fc993b 4056480000000000 407030bc6d06904f 3f1a533dc776dd14 8000000000000000 bf21ad9b628d9d0e item=2256:1:0 age=20
+fx 0 0 0 0
+t 90 time=87 rng=3a5bdfb2cf0e math=b979899827a6 display=87 next-id=1924 entities=10 tiles=1 screen=- focus=1 dim=0 renders=77
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fe41b94e04c 4056480000000000 407030bbdf99b53b 3f0ef5593d84e701 8000000000000000 bf14ca1d450d4f49 item=2256:1:0 age=21
+fx 0 0 0 0
+t 91 time=88 rng=aa00be6bbb4b math=8159fea2ca16 display=88 next-id=1936 entities=10 tiles=1 screen=- focus=1 dim=0 renders=78
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fe22c3f4c74 4056480000000000 407030bb8c714027 3f02341afe46a703 8000000000000000 bf0872ce9d447cb0 item=2256:1:0 age=22
+fx 0 0 0 0
+t 92 time=89 rng=892103af14d5 math=6f29affc9086 display=89 next-id=1948 entities=10 tiles=1 screen=- focus=1 dim=0 renders=78
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fe108fd9c90 4056480000000000 407030bb5b8ba2ec 3ef56848d85c41a4 8000000000000000 befcc05b9dad2669 item=2256:1:0 age=23
+fx 0 0 0 0
+t 93 time=90 rng=48b312603923 math=d044dd80d7b6 display=90 next-id=1984 entities=10 tiles=1 screen=- focus=1 dim=0 renders=78
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fe05dbb55cd 4056480000000000 407030bb3ecb474e 3ee92cd0b6395899 8000000000000000 bef0e7e40fc359eb item=2256:1:0 age=24
+fx 0 0 0 0
+t 94 time=91 rng=18c2d1a833b3 math=8d1d74e7e486 display=91 next-id=2008 entities=10 tiles=1 screen=- focus=1 dim=0 renders=79
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fdff90812f4 4056480000000000 407030bb2de3633e 3edd9b1a811322f2 8000000000000000 bee3e199a4b7f2d3 item=2256:1:0 age=25
+fx 0 0 0 0
+t 95 time=92 rng=ab37b0589fac math=b0ea5f3af556 display=92 next-id=2032 entities=10 tiles=1 screen=- focus=1 dim=0 renders=79
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fdfbdd1ddf2 4056480000000000 407030bb23f2966c 3ed168836943d5c1 8000000000000000 bed7615ed2a01b31 item=2256:1:0 age=26
+fx 0 0 0 0
+t 96 time=93 rng=21be29166823 math=69dee67f0a26 display=93 next-id=2056 entities=10 tiles=1 screen=- focus=1 dim=0 renders=80
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fdf9b00d71f 4056480000000000 407030bb1e1a3eb7 3ec478dc35e1b039 8000000000000000 becb7ecbda4e5d21 item=2256:1:0 age=27
+fx 0 0 0 0
+t 97 time=94 rng=8595dc8c37c8 math=27be921e95c6 display=94 next-id=2074 entities=10 tiles=1 screen=- focus=1 dim=0 renders=81
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fdf8687fae9 4056480000000000 407030bb1aaa653c 3eb8134090f10110 8000000000000000 bec02ad00935136a item=2256:1:0 age=28
+fx 0 0 0 0
+t 98 time=95 rng=4e0bae53d753 math=99cc94ed39d6 display=95 next-id=2074 entities=10 tiles=1 screen=- focus=1 dim=0 renders=81
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fdf7a7e5aa1 4056480000000000 407030bb18a50b3b 3eac4ffc3e917d41 8000000000000000 beb3033e80eb6be5 item=2256:1:0 age=29
+fx 0 0 0 0
+t 99 time=96 rng=25e3c2537f6b math=cf27fe21046 display=96 next-id=2086 entities=10 tiles=1 screen=- focus=1 dim=0 renders=81
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fdf736a5b91 4056480000000000 407030bb1774d753 3ea0a5d0d86d98de 8000000000000000 bea65be1341d570d item=2256:1:0 age=30
+fx 0 0 0 0
+t 100 time=97 rng=c62ba470e5b1 math=575d52ce5456 display=97 next-id=2086 entities=10 tiles=1 screen=- focus=1 dim=0 renders=81
+p c047c00000000000 405667ae14800000 4070380000000000 0 bfb41205c28f5c29 0 c2b40000 41f00000 g=1 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:3dc0ebee:0 xp=0:0:0 cap=0000
+inv slot=2 hash=94848f06c829ad00
+r b -46 88 259 4 c047000000000000 4056304161c1a914 4070380000000000
+e 1469 Item c0467fdf6f40e75b 4056480000000000 407030bb16c1f849 3e9393e558e47d21 8000000000000000 be9a4b48802cc2df item=2256:1:0 age=31
+fx 0 0 0 0
+d 100 blocks=122977bedbee2060703dccb139914158279b6d3e76f859ff3f165652af1b81a8 meta=9d08c06e78b79e0fb24516c6fa3ca47f6cc9e5ff6e7d56377ccc62e3ab11359b light=d3c8d330084f53afa9e54c393ace9f44dfc8b3fb3a425e1a16f667d1d569c432 biomes=cef9d2b337e64175e42c360f1b6f20d08ee979f0d9cb3da511eabb59a420d67e
+sb cleanup
+threads Common-Cleaner,File_IO_Thread,Timer_hack_thread,main
+end 1031
