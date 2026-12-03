@@ -25,7 +25,6 @@ final class PackFacts {
   private PackFacts() {
   }
 
-  @SuppressWarnings("unchecked")
   static void run(String[] args, Path root) throws Exception {
     Path out = null, client = null, server = null;
     Map<String, Path> inputs = new LinkedHashMap<>();
@@ -43,7 +42,7 @@ final class PackFacts {
     if (server == null) server = ModScanMain.discoverArtifact(root, "artifacts/minecraft-b1.7.3-server.properties");
     VanillaBaseline baseline = VanillaBaseline.load(client, server);
     Map<String, String> clientSupers = supers(client), serverSupers = supers(server);
-    List<Object> units = new ArrayList<>();
+    List<Map<String, Object>> units = new ArrayList<>();
     for (Map.Entry<String, Path> input : inputs.entrySet()) {
       ScanModels.WalkResult walk = ArchiveWalker.walk(List.of(input.getValue()), false);
       Map<String, ScanModels.InventoryRecord> records = new HashMap<>();
@@ -51,8 +50,8 @@ final class PackFacts {
         records.put(record.archiveId(), record);
       for (ScanModels.ArchiveUnit unit : walk.archives())
         units.add(unit(input.getKey(), unit, records.get(unit.archiveId()), clientSupers, serverSupers));
-      for (Object row : units.subList(units.size() - walk.archives().size(), units.size()))
-        forced((Map<String, Object>) row);
+      for (Map<String, Object> row : units.subList(units.size() - walk.archives().size(), units.size()))
+        forced(row);
     }
     Map<String, Object> document = new LinkedHashMap<>();
     document.put("format", "pack-facts");
