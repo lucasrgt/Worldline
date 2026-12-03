@@ -21,7 +21,7 @@ final class RenderFeatures {
       "bottom-left");
   private static final List<String> AO = List.of("flat", "edge-z", "edge-x", "corner");
 
-  static final List<Criterion> CRITERIA = List.of(
+  private static final List<Criterion> CORE_CRITERIA = List.of(
       new Criterion("GUI block icon lighting", "gui-item-light-flat", "feature-gui-block-light",
           "face-ratio", List.of("wool-top", "wool-left", "wool-right"), 0.03),
       new Criterion("GUI block icon lighting", "gui-item-light-flat", "feature-gui-block-light",
@@ -87,13 +87,15 @@ final class RenderFeatures {
       new Criterion("Smooth lighting weights", "ao-face-weight", "feature-ao-on",
           "face-ratio", AO, 0.03));
 
+  static final List<Criterion> CRITERIA = concat(CORE_CRITERIA, RenderFeaturesVulkan.CRITERIA);
+
   /** The scenes the noise runs render: every criterion scene and one scene per kind. */
-  static final List<String> NOISE_SCENES = List.of("feature-gui-block-light",
+  static final List<String> NOISE_SCENES = concat(List.of("feature-gui-block-light",
       "feature-face-light", "feature-hotbar-select", "feature-sky-sunset", "anim-item-spin-bob",
       "terrain-day-fancy", "opt-cave-ao-on", "gui-inventory", "gui-main-menu", "anim-block-break",
       "feature-light-ramp", "feature-night-sky", "feature-moon", "feature-sun",
       "feature-vignette-day", "feature-vignette-cave", "feature-vignette-fast", "feature-ao-on",
-      "feature-ao-off", "feature-ao-fast");
+      "feature-ao-off", "feature-ao-fast"), RenderFeaturesVulkan.NOISE_SCENES);
 
   /**
    * Legitimate renderer noise: llvmpipe settings that change rasterization or shader code but
@@ -110,7 +112,7 @@ final class RenderFeatures {
     NOISE.put("noise-subpixel-b", List.of("-Dworldline.noise.jitter=-0.25,0.40"));
   }
 
-  static final List<Defect> DEFECTS = List.of(
+  private static final List<Defect> CORE_DEFECTS = List.of(
       new Defect("gui-item-light-flat", "GUI block icon lighting",
           List.of("gui-inventory", "gui-chest", "gui-tooltip-inventory", "hud-gameplay",
               "feature-gui-block-light")),
@@ -179,9 +181,18 @@ final class RenderFeatures {
       new Defect("vignette-fast", "No vignette when fast",
           List.of("terrain-day-fast", "opt-cave-fast", "feature-vignette-fast")),
       new Defect("hurt-tint-off", "Damage tint",
-          List.of("entity-hurt-effects", "anim-entity-hurt")),
+          List.of("entity-hurt-effects", "anim-entity-hurt", "feature-entity-hurt")),
       new Defect("crack-reverse", "Block-break crack stage order",
-          List.of("anim-block-break")));
+          List.of("anim-block-break", "feature-block-crack")));
+
+  static final List<Defect> DEFECTS = concat(CORE_DEFECTS, RenderFeaturesVulkan.DEFECTS);
+
+  private static <T> List<T> concat(List<T> a, List<T> b) {
+    List<T> out = new java.util.ArrayList<>(a.size() + b.size());
+    out.addAll(a);
+    out.addAll(b);
+    return List.copyOf(out);
+  }
 
   private RenderFeatures() {
   }
