@@ -2,6 +2,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -29,7 +30,8 @@ final class ModSurfaceB173Evidence {
   final ModSurfaceB173Jacoco clientJacoco;
 
   ModSurfaceB173Evidence(
-      Path root, ModSurfaceB173Index index, Path renderJacocoXml, Path clientJacocoXml)
+      Path root, ModSurfaceB173Index index,
+      List<Path> renderJacocoXmls, List<Path> clientJacocoXmls)
       throws IOException {
     this.index = index;
     ModSurfaceB173EvidenceLoaders.loadServerCoverage(
@@ -49,8 +51,8 @@ final class ModSurfaceB173Evidence {
         root.resolve("tools/harness/wire/evidence/b1.7.3-multi/session.trace"),
         index, wireCoveredClasses);
     wireCoveredClasses.addAll(ModSurfaceB173EvidenceSets.WIRE_CORE_CLASSES);
-    this.renderJacoco = ModSurfaceB173Jacoco.load(renderJacocoXml, index);
-    this.clientJacoco = ModSurfaceB173Jacoco.load(clientJacocoXml, index);
+    this.renderJacoco = ModSurfaceB173Jacoco.load(renderJacocoXmls, index);
+    this.clientJacoco = ModSurfaceB173Jacoco.load(clientJacocoXmls, index);
   }
 
   String classify(String surface, String kind) {
@@ -127,7 +129,7 @@ final class ModSurfaceB173Evidence {
   }
 
   private String classifyCoveredMember(String surface, String cls, String memberName) {
-    if (clientDeadClasses.contains(cls)) {
+    if (clientDeadClasses.contains(cls) || clientDeadMethods.contains(surface)) {
       return null;
     }
     if (runLoopClientMembers.contains(surface)
@@ -167,8 +169,13 @@ final class ModSurfaceB173Evidence {
   private String classifyUncovered(
       String surface, String cls, String memberName,
       boolean inServer, boolean inClient, boolean memberInServer, boolean serverMethodDead) {
+    boolean clientDead = !inClient || clientDeadClasses.contains(cls)
+        || (memberName != null && clientDeadMethods.contains(surface));
+    boolean serverDead = !inServer || !memberInServer
+        || serverDeadClasses.contains(cls) || serverMethodDead;
     if ((serverDeadClasses.contains(cls) && (!inClient || clientDeadClasses.contains(cls)))
-        || (clientDeadClasses.contains(cls) && !inServer)) {
+        || (clientDeadClasses.contains(cls) && !inServer)
+        || (memberName != null && clientDead && serverDead)) {
       return "uncovered-unreachable-vanilla";
     }
     if (isRenderHook(cls, memberName, inServer)) {
