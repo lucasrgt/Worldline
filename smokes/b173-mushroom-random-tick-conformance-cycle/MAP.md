@@ -19,6 +19,14 @@ must remove that source, and both the normalized spread result and final absence
 This boundary closes ten Functional Census claims as one coherent random-tick conformance
 subsystem. It does not claim native rendering, giant mushrooms, bone meal, stew, or one RNG draw.
 
+Determinism: mushroom spread is a vanilla random tick (BlockMushroom:
+nextInt(100), then a 1/9 offset and dy = 0 with p = 1/2, about 1/1800 per same-
+level source-target pair). The four decks give 181 valid pairs per row, a rate
+of 2.455e-4 per server tick, so 80 windows of 1150 ticks miss with p = 1.6e-10
+per row. The child budget is 7200 s so that both rows fit the combined wait; the
+earlier 40x400 windows (p of about 0.12 per row) and the 80x600 proposal
+(2.9e-6) were below that bound. The spread outcome checked per row is unchanged.
+
 Expected signal: `provider=b1.7.3-server-mushroom-random-tick,family=mushroom-random-tick-conformance,rows=2,passed=2,claims=10,bounded-windows=80x1150,winning-window=excluded,control=invalid-support-air,reload=FRESH_LOGINx2,evidence=2cd163c6a5f8b5dfc885283ec942d94e7ba9d1cd3f5ef57b35d24a565c1aa470,isolation=2-fresh-worlds`.
 
 Expected trace: `v1|server=official-b1.7.3|seed=17320110707|provider=b1.7.3-server-mushroom-random-tick|family=mushroom-random-tick-conformance|rows=brown-mushroom-random-tick-conformance,red-mushroom-random-tick-conformance|actions=place+physical-probes+bounded-random-ticks+remove-support+reload|oracle=canonical-public-block-random-tick-spread-evidence|evidence=2cd163c6a5f8b5dfc885283ec942d94e7ba9d1cd3f5ef57b35d24a565c1aa470`.
