@@ -14,5 +14,10 @@ fire) matches M130.
 A production-path byte fixture feeds Packet9 `0→-1` to an inbound channel with
 one decoded chunk and requires the old-dimension cache to fall from one to zero.
 
+Determinism: the Nether hash reads chunk (0,0) by coordinates instead of the
+first decoded chunk, and leaves out fluids (10, 11), gravel (13), mushrooms (39,
+40) and fire (51), whose cells change with ticks (fire age, gravel falling on a
+neighbour update). The frozen hash is unchanged.
+
 Frozen semantic SHA-256:
 `4fbbe9be7e3cd6ab8fbfddd920b11392711702505cfd14044e93128570b457cd`.

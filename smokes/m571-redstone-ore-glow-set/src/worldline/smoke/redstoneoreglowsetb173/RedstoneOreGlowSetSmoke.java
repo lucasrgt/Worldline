@@ -21,7 +21,7 @@ public final class RedstoneOreGlowSetSmoke {
     int cx = Integer.parseInt(args[5]), cz = Integer.parseInt(args[6]);
     int fade = Integer.parseInt(args[7]);
     RedstoneOreGlowSetArm.require(
-        seed == 17320110707L && user.equals("RsOreGlow571") && user.length() <= 16 && fade >= 1 && fade <= 1200,
+        seed == 17320110707L && user.equals("RsOreGlow571") && user.length() <= 16 && fade >= 1 && fade <= 9600,
         "redstone-ore-glow-set identity drift");
     Duration timeout = Duration.ofMinutes(20);
     B173DedicatedServer server = new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);
@@ -51,8 +51,7 @@ public final class RedstoneOreGlowSetSmoke {
       pose = RedstoneOreGlowSetArm.walk(actor, pose, perch.x() + 0.5D, perch.y() + 1.0D, perch.z() + 0.5D);
       actor.activateBlock(ore, BlockFace.WEST);
       RedstoneOreGlowSetArm.awaitOre(actor, ore, RedstoneOreGlowSetArm.GLOW, 40, "click glow 73:0->74:0");
-      RedstoneOreGlowSetArm.awaitOre(
-          actor, ore, RedstoneOreGlowSetArm.UNLIT, Math.max(fade, 9600), "click dark 74:0->73:0");
+      RedstoneOreGlowSetArm.awaitOre(actor, ore, RedstoneOreGlowSetArm.UNLIT, fade, "click dark 74:0->73:0");
       actor.close();
       RedstoneOreGlowSetArm.awaitPlayers(server, 0);
       server.save();
@@ -68,8 +67,7 @@ public final class RedstoneOreGlowSetSmoke {
       RedstoneOreGlowSetArm.stepOn(actor, ore);
       pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
       RedstoneOreGlowSetArm.walk(actor, pose, perch.x() + 0.5D, perch.y() + 1.0D, perch.z() + 0.5D);
-      RedstoneOreGlowSetArm.awaitOre(
-          actor, ore, RedstoneOreGlowSetArm.UNLIT, Math.max(fade, 9600), "step dark 74:0->73:0");
+      RedstoneOreGlowSetArm.awaitOre(actor, ore, RedstoneOreGlowSetArm.UNLIT, fade, "step dark 74:0->73:0");
       actor.close();
       RedstoneOreGlowSetArm.awaitPlayers(server, 0);
       server.save();

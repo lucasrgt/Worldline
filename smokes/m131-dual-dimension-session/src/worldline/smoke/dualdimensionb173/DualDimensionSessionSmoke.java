@@ -39,8 +39,8 @@ public final class DualDimensionSessionSmoke {
       require(over.dimension() == 0 && over.awaitDimension(0) == 0 && nether.dimension() == -1
               && nether.awaitDimension(-1) == -1,
           "typed login dimensions drift");
-      overChunk = over.awaitChunkSnapshot();
-      netherChunk = nether.awaitChunkSnapshot();
+      overChunk = over.awaitRemoteChunk(0, 0).chunkAt(0, 0);
+      netherChunk = nether.awaitRemoteChunk(0, 0).chunkAt(0, 0);
       List<String> players = server.players();
       require(players.size() == 2 && players.contains(overUser) && players.contains(netherUser),
           "dual-dimension player list drift: " + players);
@@ -99,7 +99,7 @@ public final class DualDimensionSessionSmoke {
       for (int z = 0; z < 16; z++)
         for (int y = 0; y < 128; y++) {
           BlockState s = q.blockAt(x, y, z);
-          int raw = s.legacyId(), id = raw == 10 || raw == 11 || raw == 39 || raw == 40 || raw == 51 ? 0 : raw;
+          int raw = s.legacyId(), id = raw == 10 || raw == 11 || raw == 13 || raw == 39 || raw == 40 || raw == 51 ? 0 : raw;
           row.clear();
           row.put((byte) x).put((byte) y).put((byte) z).put((byte) id).put(
               (byte) (id == 0 ? 0 : s.metadata()));

@@ -24,6 +24,12 @@ This map refines M385's all-support-removed decay oracle. It does not claim
 species differences, shear drops, sapling rates, or an emulated decay
 algorithm. Headless `B173WireClient` only. No GUI.
 
+Determinism: BlockLeaves carries support only through adjacent leaves, so
+isolated leaves (the earlier fixture) decay at any distance; the arms are now
+connected chains. The distance-five leaf decays within 8 x 1200 = 9600 polls
+(failure 6.6e-11), and the distance-four leaf of both the east and the south arm
+must survive, live and after a fresh login.
+
 Frozen signal:
 
 ```text

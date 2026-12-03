@@ -121,8 +121,9 @@ public final class LeafSupportDistanceSmoke {
                     "leaf-support-distance placement drift");
 
             RemoteWorldView settled = worldline.test.WorldlineSmokeAwait.awaitBlock(
-                actor, farLeaf, AIR, Math.max(windowTicks * distanceWindows, 9600));
-            require(at(settled, log).equals(LOG) && leaf(at(settled, nearLeaf))
+                actor, farLeaf, AIR, windowTicks * distanceWindows);
+            BlockPosition southNear = BlockFace.UP.adjacent(southPad[3]);
+            require(at(settled, log).equals(LOG) && leaf(at(settled, nearLeaf)) && leaf(at(settled, southNear))
                             && at(settled, farLeaf).equals(AIR),
                     "live leaf-support-distance drift");
 
@@ -135,6 +136,7 @@ public final class LeafSupportDistanceSmoke {
             RemoteChunkSnapshot after = reader.awaitRemoteChunk(chunkX, chunkZ).chunkAt(chunkX, chunkZ);
             require(at(after, log, chunkX, chunkZ).equals(LOG)
                             && leaf(at(after, nearLeaf, chunkX, chunkZ))
+                            && leaf(at(after, southNear, chunkX, chunkZ))
                             && at(after, farLeaf, chunkX, chunkZ).equals(AIR)
                             && at(after, nearSupport, chunkX, chunkZ).equals(STONE)
                             && at(after, farSupport, chunkX, chunkZ).equals(STONE),
