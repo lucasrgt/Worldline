@@ -124,8 +124,8 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
 | `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures` (criteria catalog), `RenderEvidenceStats`, `RenderRegionMetrics` |
-| `tools/harness/render/scenes/` | Committed scene scripts: 157 `render-scene 1` stills + 35 `render-scene 2` animation sequences (192 files) |
-| `tools/harness/render/evidence/` | Committed evidence: 157 `render-evidence 1` stills + 35 `render-evidence 2` sequences (192 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `tools/harness/render/scenes/` | Committed scene scripts: 167 `render-scene 1` stills + 35 `render-scene 2` animation sequences (202 files) |
+| `tools/harness/render/evidence/` | Committed evidence: 167 `render-evidence 1` stills + 35 `render-evidence 2` sequences (202 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
