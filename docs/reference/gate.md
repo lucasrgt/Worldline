@@ -46,9 +46,9 @@ JAR, mapping and toolchain checks and `mapping-batches`.
 1. `configuration`, `oracle-consumers`, `evidence-pins`, `docs`, `responsibilities`,
    `commit-policy`, `ratchets`: configuration, the consumer contract, PIN hashes, the docs index,
    package owners, commit history and one-way counts.
-2. `harness-self-tests`, `cross-oracle`, `contracts`, `optimization`: the harness's own tests, the
-   cross-oracle checks, the [contracts drift check](contracts.md#drift-check) and the optimization
-   catalog.
+2. `harness-self-tests`, `cross-oracle`, `contracts`, `pack-doctor`, `optimization`: the harness's
+   own tests, the cross-oracle checks, the [contracts drift check](contracts.md#drift-check), the
+   [Pack Doctor](pack-doctor.md) tests on first-party fixtures and the optimization catalog.
 3. `behavior-contracts`, `subsystem-census`, `run-loop-census`, `server-main-census`,
    `unreachable-ledger`: the functional census and the bytecode-verified census tables.
 4. `adapter-kinds`, `runtime-inputs`, `recompile-defects`, `collection-swaps`, `source-policy`:
