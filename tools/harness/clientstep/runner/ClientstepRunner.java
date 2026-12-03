@@ -53,7 +53,7 @@ public final class ClientstepRunner {
 
   private void execute(String selector) throws Exception {
     require(Runtime.version().feature() == 21, "the client lockstep is pinned to JDK 21 (HashMap order)");
-    VerifyMode.require(selector.matches("(connect-|window-)?verify(:.+)?") && !w.coverage, selector);
+    VerifyMode.require(selector.matches("(connect-|window-)?verify([:-].+)?") && !w.coverage, selector);
     require(Files.isDirectory(w.root.resolve(ClientstepWorkspace.HOME)), "run from the Worldline repository root");
     Files.createDirectories(w.out);
     w.resolveTwin();

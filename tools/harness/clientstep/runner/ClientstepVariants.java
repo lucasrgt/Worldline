@@ -24,6 +24,10 @@ final class ClientstepVariants {
   static void run(ClientstepWorkspace w, ClientstepBuild build, ClientstepTwins twins,
       Path classes, String id, boolean freeze) throws Exception {
     ClientstepVariant variant = ClientstepVariant.load(w.root, id);
+    int minJdk = variant.hooks.equals("stationapi") || id.equals("ornithe+probe") ? 17 : 8;
+    if (w.twin.declareIfBelow("client-simulation/" + id, minJdk, freeze,
+        id + "_ships_java17_bytecode"))
+      return;
     Path agentJar = build.buildAgent(classes);
     ClientstepVariantTwins variantTwins = new ClientstepVariantTwins(w, classes);
     if (variant.launch.equals("knot"))
@@ -35,12 +39,14 @@ final class ClientstepVariants {
         "CLIENTSTEP_CASE names no case: " + only);
     require(System.getenv("CLIENTSTEP_COLLECT") == null || only != null,
         "CLIENTSTEP_COLLECT requires CLIENTSTEP_CASE and is never verified or frozen");
+    VerifyMode.require(System.getenv("CLIENTSTEP_COLLECT") == null, "CLIENTSTEP_COLLECT");
     if (only != null)
       cases.keySet().retainAll(Collections.singleton(only));
-    boolean check = !freeze && only == null;
+    boolean check = !freeze && (only == null || VerifyMode.fast());
     Map<String, String> expected = check ? readHashes(traces)
         : Collections.<String, String>emptyMap();
-    require(!check || expected.keySet().equals(cases.keySet()),
+    require(!check || (only == null ? expected.keySet().equals(cases.keySet())
+        : expected.keySet().containsAll(cases.keySet())),
         w.root.relativize(traces) + " does not list the cases " + cases.keySet());
     Map<String, String> produced = new TreeMap<String, String>();
     List<String> failures = new ArrayList<String>();
@@ -53,7 +59,7 @@ final class ClientstepVariants {
             w.root.relativize(script) + " does not name mod-config " + variant.configHash());
       }
       String sha = variantTwins.agree(script, variant, agentJar);
-      if (variant.claim.equals("loader-neutral") && only == null) {
+      if (variant.claim.equals("loader-neutral") && only == null && !w.twin.isCustom()) {
         try {
           checkNeutral(w, twins, variant, name, script, sha);
         } catch (IllegalStateException error) {
@@ -61,14 +67,15 @@ final class ClientstepVariants {
           System.out.println("  " + id + " " + name + ": " + error.getMessage());
           continue;
         }
-      } else if (variant.claim.equals("loader-neutral") && only != null) {
+      } else if (variant.claim.equals("loader-neutral") && only != null && !w.twin.isCustom()) {
         reportNeutralSingle(w, twins, variant, name, script, sha);
       }
       require(!check || expected.get(name).equals(sha),
           id + " " + name + " diverged from its frozen sha256 " + expected.get(name) + ": " + sha);
       produced.put(name, sha);
-      System.out.println("  " + id + " " + name + ": 2 " + variant.twin()
-          + " processes, MATCH, sha256 " + sha);
+      System.out.println("  " + id + " " + name + ": "
+          + VerifyMode.agreement("2 " + variant.twin() + " processes, MATCH")
+          + ", sha256 " + sha);
     }
     if (!failures.isEmpty()) {
       StringBuilder joined = new StringBuilder();
@@ -86,6 +93,9 @@ final class ClientstepVariants {
       Files.write(traces, text.toString().getBytes(StandardCharsets.UTF_8));
       System.out.println("  froze " + w.root.relativize(traces));
     }
+    if (only == null && !w.twin.isCustom())
+      VerifyReceipt.write(w.root, id + "/client-simulation", freeze ? "freeze" : "verify",
+          "2/2 " + variant.twin() + " MATCH", produced);
   }
 
   private static void checkNeutral(ClientstepWorkspace w, ClientstepTwins twins,

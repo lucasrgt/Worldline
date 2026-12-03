@@ -130,6 +130,7 @@ public final class VerifyFastTest {
         {"render/RenderOracle", "freeze"}, {"render/RenderOracle", "options-freeze"},
         {"census/EntityItemCensus", "freeze"}, {"clientstep/ClientLockstep", "freeze"},
         {"clientstep/ClientLockstep", "connect-freeze"}, {"clientstep/ClientLockstep", "window-freeze"},
+        {"clientstep/ClientLockstep", "freeze-ornithe"},
         {"Gate", "--server-lockstep", "freeze"}, {"Gate", "--server-lockstep", "freeze-ornithe"},
         {"Gate", "--qualify", "protocol"}, {"Gate", "--qualify-changed"}})
       commands.add(source(entry));
