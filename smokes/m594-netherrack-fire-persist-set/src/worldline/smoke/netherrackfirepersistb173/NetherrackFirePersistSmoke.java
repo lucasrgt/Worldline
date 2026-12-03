@@ -82,11 +82,15 @@ public final class NetherrackFirePersistSmoke {
       RemoteWorldView early = worldline.test.WorldlineSmokeAwait.observe(actor, 40);
       require(id(early, rack) == 87 && id(early, netherFire) == 51, "netherrack fire lost before long window");
       actor.moveAndObserve(8D, 0D, 0D, 8);
+      RemoteWorldView held = worldline.test.WorldlineSmokeAwait.observe(actor, 1200);
+      require(id(held, rack) == 87 && id(held, netherFire) == 51, "netherrack fire lost inside hold");
+      held = worldline.test.WorldlineSmokeAwait.observe(actor, 1200);
+      require(id(held, rack) == 87 && id(held, netherFire) == 51, "netherrack fire lost inside hold");
       worldline.test.WorldlineSmokeAwait.awaitWorld(
           actor,
           view -> id(view, rack) == 87 && id(view, netherFire) == 51
               && id(view, planks) != 51 && id(view, plankFire) != 51,
-          "plank fire expired while netherrack fire persists", 5480);
+          "plank fire expired while netherrack fire persists", 3080);
       actor.close();
       awaitPlayers(server, 0);
       server.save();
@@ -102,7 +106,7 @@ public final class NetherrackFirePersistSmoke {
               + " flame=" + plankFlame);
       String evidence = "column=" + column + ",support=" + cell(top) + ":1:0,rack=" + cell(rack)
           + ":87:0,flint=259,nether-fire=" + cell(netherFire) + ":51,planks=" + cell(planks) + ":5,plank-fire="
-          + cell(plankFire) + ":expired,hold<=5480,netherrack-persist=true,clients=2,disconnect=clean";
+          + cell(plankFire) + ":expired,hold=2400,netherrack-persist=true,clients=2,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed + "|fixture=raised-netherrack87+planks5+flintsteel259"
           + "|cause=packet15-item259+long-observation-window"
           + "|wire=packet53-fire51-netherrack-persist+plank-fire-expired"
