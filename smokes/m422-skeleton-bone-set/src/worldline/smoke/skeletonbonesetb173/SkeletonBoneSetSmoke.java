@@ -180,35 +180,25 @@ public final class SkeletonBoneSetSmoke {
     RemoteMobDeath death = a.awaitMobDeath(entity);
     require(death.entityId() == entity && death.hurtObserved(), "skeleton death drift");
   }
-  /**
-   * Follows the skeleton above the spawner top (top.y + 2): a straight ground-level move across the
-   * arena hits the spawner or the fence (x and z = top +-3), the server corrects it, and the chase stalls.
-   */
   private static void chase(B173WireClient a, double x, double z, BlockPosition top) {
     double tx = clamp(x, top.x() - 1.5D, top.x() + 2.5D), tz = clamp(z - 1.5D, top.z() - 1.5D, top.z() + 2.5D);
-    double over = top.y() + 2.1D;
-    for (int n = 0; n < 32; n++) {
-      heal(a);
-      PlayerPose here = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
-      double dx = tx - here.x(), dz = tz - here.z(), dist = Math.sqrt(dx * dx + dz * dz);
-      if (dist <= 3.5D)
-        return;
-      if (here.y() < over - 0.1D)
-        a.moveAndObserve(0D, Math.min(0.8D, over - here.y()), 0D, 1);
-      else
-        a.moveAndObserve(dx * Math.min(1D, 0.7D / dist), 0D, dz * Math.min(1D, 0.7D / dist), 1);
-    }
-    throw new IllegalStateException("actor could not reach skeleton-bone target");
+    step(a, tx, top.y() + 1.0D, tz);
   }
+  /**
+   * Moves in short steps above the spawner top (ground y + 1.1): a straight ground-level move across the
+   * arena hit the spawner or the fence (x and z = top +-3), the server corrected it, and the chase stalled.
+   */
   private static void step(B173WireClient a, double x, double y, double z) {
+    double over = y + 1.1D;
     for (int n = 0; n < 32; n++) {
       heal(a);
       PlayerPose here = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
-      double dx = x - here.x(), dz = z - here.z(), dist = Math.sqrt(dx * dx + dz * dz);
+      double dx = x - here.x(), dz = z - here.z(), dist = Math.sqrt(dx * dx + dz * dz),
+             dy = here.y() < over - 0.1D ? Math.min(0.8D, over - here.y()) : 0D,
+             f = dy != 0D ? 0D : Math.min(1D, 0.7D / dist);
       if (dist <= 3.5D)
         return;
-      double s = Math.min(1D, 9.0D / dist);
-      a.moveAndObserve(dx * s, 0D, dz * s, 2);
+      a.moveAndObserve(dx * f, dy, dz * f, 1);
     }
     throw new IllegalStateException("actor could not reach skeleton-bone target");
   }
