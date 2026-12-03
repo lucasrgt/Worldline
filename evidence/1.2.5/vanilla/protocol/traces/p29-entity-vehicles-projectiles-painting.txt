@@ -1,0 +1,8 @@
+scenario=p29-entity-vehicles-projectiles-painting
+vehicles_0x17=boat:1,carts:10|11|12
+attach_0x27=cart(ride+dismount),boat(mount+dismount),pig(mount+dismount)
+painting_0x19=dir:1 has_title:true
+falling_0x17=sand:70,gravel:71,dragonegg:74
+projectiles_0x17=snow:61,egg:62,pearl:65,expbottle:75,hook:90,potion:73(dmg:16386)
+effects=add_0x29(eff:1)->milk->rem_0x2A(eff:1)
+dispenser_tnt_0x17=smallfireball:64,primedtnt:50

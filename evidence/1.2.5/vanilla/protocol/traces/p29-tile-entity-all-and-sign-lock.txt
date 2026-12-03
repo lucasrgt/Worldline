@@ -1,0 +1,5 @@
+scenario=p29-tile-entity-all-and-sign-lock
+note_0x36=inst:0 pitch:1
+jukebox_0x3D=insert:2256 eject:0
+chunk_sync_te=spawner_0x84(action:1,c1:90),sign_0x82(TileAudit)
+reloaded_sign_edit=rejected_non_editable:true

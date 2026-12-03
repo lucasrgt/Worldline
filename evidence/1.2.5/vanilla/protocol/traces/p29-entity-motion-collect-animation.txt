@@ -1,0 +1,8 @@
+scenario=p29-entity-motion-collect-animation
+rel_move_0x1F=dx_pos:true
+look_0x20_head_0x23=received:true
+move_look_0x21=dx_neg:true
+teleport_0x22=received:true
+swing_0x12=anim:1
+collect_0x16=collector:act_eid item:3
+pvp_knockback=vel_0x1C:nonzero ench_crit_0x12:anim7

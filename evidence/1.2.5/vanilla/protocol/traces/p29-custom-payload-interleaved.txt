@@ -1,0 +1,5 @@
+scenario=p29-custom-payload-interleaved
+prelogin_custom=WL:PRELOGIN len:4 accepted_noop:true
+interleaved_a=REGISTER,WL:RAIL(128),look,WL:FOREST(1),place_stone,UNREGISTER
+interleaved_b=REGISTER,WL:THAUM(0),chat,saw_stone_0x35,UNREGISTER
+fences=INTER_DONE_A,INTER_DONE_B

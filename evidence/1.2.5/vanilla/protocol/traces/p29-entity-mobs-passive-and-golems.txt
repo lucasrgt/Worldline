@@ -1,0 +1,7 @@
+scenario=p29-entity-mobs-passive-and-golems
+villager_0x18=type:120 has_prof_16_2:true
+passive_0x18=cow:92,chicken:93,squid:94,mooshroom:96,pig:90
+sheep_0x18=type:91 dye_0x28:16:0=14 shear_0x28:16:0=30 wool_drop:35:14
+wolf_0x28=tame_sit(16:0=5,owner:ProtoPas,hp:20)->stand(16:0=4),angry(16:0=2)
+ocelot_0x18=type:98 tame_skin_1_to_3:true owner:ProtoPas stand:16:0=4
+constructed_0x18=snowman:97,irongolem:99(playerCreated:16:0=1)

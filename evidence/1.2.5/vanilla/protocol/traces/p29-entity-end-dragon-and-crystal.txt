@@ -1,0 +1,4 @@
+scenario=p29-entity-end-dragon-and-crystal
+end_respawn_0x09=dim:1 diff:1 mode:1 height:256 levelType:flat
+dragon_0x18=type:63 has_boss_hp_16_2:true
+crystal_0x17=type:51

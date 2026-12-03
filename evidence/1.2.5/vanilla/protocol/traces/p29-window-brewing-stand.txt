@@ -1,0 +1,4 @@
+scenario=p29-window-brewing-stand
+open_0x64=win:1 type:5 title:container.brewing slots:4 inv_0x68:40 init_0x69=bar0:0
+brew_0x69=countdown_400_to_0:monotonic
+output_0x67=slot:0 item:373:1:16
