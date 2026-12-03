@@ -65,7 +65,7 @@ final class ClientstepLocalFiles {
       }
     }
     require(files.size() == 1
-        && HexDigest.sha256Hex(Files.readAllBytes(files.get(0))).equals(sha256),
+        && sha256(Files.readAllBytes(files.get(0))).equals(sha256),
         id + " is missing from " + root.relativize(bucket));
     require(expectedBytes.isEmpty() || Files.size(files.get(0)) == Long.parseLong(expectedBytes),
         id + " size differs from expected.bytes in " + descriptor);
@@ -94,7 +94,7 @@ final class ClientstepLocalFiles {
     StringBuilder text = new StringBuilder();
     for (Map.Entry<String, String> entry : sorted.entrySet())
       text.append(entry.getKey()).append('\t').append(entry.getValue()).append('\n');
-    String hash = HexDigest.sha256Hex(text.toString().getBytes(StandardCharsets.UTF_8));
+    String hash = sha256(text.toString().getBytes(StandardCharsets.UTF_8));
     List<String> lines = new ArrayList<String>(
         Files.readAllLines(variant.pin, StandardCharsets.UTF_8));
     lines.removeIf(line -> line.startsWith("evidence.sha256="));
@@ -107,8 +107,11 @@ final class ClientstepLocalFiles {
   private static void addHash(Path root, Map<String, String> sorted, Path file)
       throws IOException {
     String key = rel(root, file);
-    String sha = HexDigest.sha256Hex(Files.readAllBytes(file));
-    sorted.put(key, sha);
+    sorted.put(key, sha256(Files.readAllBytes(file)));
+  }
+
+  private static String sha256(byte[] bytes) {
+    return HexDigest.hex(HexDigest.sha256().digest(bytes));
   }
 
   private static String rel(Path root, Path path) {
