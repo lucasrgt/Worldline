@@ -27,7 +27,7 @@ public final class TestDefinition implements TestNode {
         retries = count; return this;
     }
     public TestDefinition timeout(long millis) {
-        mutable(); require(millis >= 1 && millis <= 3_600_000L, "invalid timeout");
+        mutable(); require(millis >= 1 && millis <= 7_200_000L, "invalid timeout");
         timeoutMillis = millis; return this;
     }
     public TestDefinition tag(String value) {
