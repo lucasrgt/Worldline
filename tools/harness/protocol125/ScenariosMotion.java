@@ -33,8 +33,13 @@ final class ScenariosMotion {
         obs.findOrRead(p -> p.id == 0x14 && p.intAt(0) == act.entityId,
             5000, "NamedEntitySpawn MotAct");
 
-        // Align MotAct right beside MotObs cleanly
+        // Align MotAct right beside MotObs cleanly and wait until EntityTrackerEntry actually
+        // delivers the alignment move packet to obs so zero position delta leaks into steps 1-2.
+        int alignMark = obs.received().size();
         Protocol29Helpers.moveTo(act, obs.posX + 2.0D, 4.0D, obs.posZ, true);
+        Protocol29Helpers.findOrReadSince(obs, alignMark,
+            p -> (p.id == 0x1F || p.id == 0x21 || p.id == 0x22) && p.intAt(0) == act.entityId,
+            5000, "obs align move");
         act.chatFence("ALIGNED");
 
         // 1) Pure relative move via C2S 0x0B -> observer receives 0x1F RelEntityMove
@@ -45,12 +50,11 @@ final class ScenariosMotion {
         trace.append("rel_move_0x1F=dx_pos:true\n");
 
         // 2) Pure look via C2S 0x0C -> observer receives 0x20 EntityLook + 0x23 EntityHeadRotation
-        //    (send 0x0A tick afterward so EntityPlayerMP.onUpdateEntity copies yaw -> rotationYawHead)
+        //    (send 0x0A ticks afterward so EntityPlayerMP.onUpdateEntity copies yaw -> headYaw)
         act.yaw = 135.0f;
         act.pitch = 20.0f;
         Protocol29WireExtra.sendLook(act.out(), act.yaw, act.pitch, true);
-        Protocol29WireWrite.sendFlying(act.out(), true);
-        Protocol29WireWrite.sendFlying(act.out(), true);
+        Protocol29Helpers.driveFlying(act, 3, true);
         obs.readUntil(p -> p.id == 0x20 && p.intAt(0) == act.entityId, 5000, "EntityLook 0x20");
         obs.findOrRead(p -> p.id == 0x23 && p.intAt(0) == act.entityId,
             5000, "EntityHeadRotation 0x23");
