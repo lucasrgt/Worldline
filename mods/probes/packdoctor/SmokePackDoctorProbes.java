@@ -46,7 +46,6 @@ public final class SmokePackDoctorProbes {
     private static final List<String> KNOT_LIBS = List.of(
             "73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958",
             "c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15",
-            "2f398b25df588026bc9a53d3fcca7e55a449e5aeda670023f3ccd6acab2a1978",
             "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb",
             "dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc",
             "6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895",
@@ -324,6 +323,9 @@ public final class SmokePackDoctorProbes {
         Path dir = root.resolve(".worldline/probes/packdoctor/smoke-" + label);
         deleteTree(dir);
         Files.createDirectories(dir.resolve("mods"));
+        Path stapiJar = singleArchive(STATIONAPI_SHA);
+        Files.copy(stapiJar, dir.resolve("mods").resolve(stapiJar.getFileName()),
+                StandardCopyOption.REPLACE_EXISTING);
         for (int i = 0; i < modIds.size(); i++) {
             Path src = probeArchive(modIds.get(i));
             Files.copy(src, dir.resolve("mods").resolve(String.format("%02d-%s.jar", i, modIds.get(i))),
@@ -338,7 +340,9 @@ public final class SmokePackDoctorProbes {
         String cpStr = String.join(File.pathSeparator, cp.stream().map(Path::toString).toList());
         String java21 = Paths.get(System.getProperty("java.home"), "bin", "java").toString();
         return runServerProcess(
-                List.of(java21, "-Xmx1g", "-Dfabric.side=server",
+                List.of(java21, "-Xmx1g", "-Djava.awt.headless=true", "-Dfabric.side=server",
+                        "--add-opens", "java.base/java.util=ALL-UNNAMED",
+                        "--add-opens", "java.base/java.lang=ALL-UNNAMED",
                         "-Dfabric.gameJarPath=" + root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"),
                         "-cp", cpStr, "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"),
                 dir, expectBoot, stopNeedle, 120);
