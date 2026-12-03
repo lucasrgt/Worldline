@@ -33,10 +33,10 @@ Each line is the `inputs` of the entry's PIN under `evidence/1.2.5/`.
 
 | Entry | Covered | Twins |
 | --- | --- | --- |
-| `vanilla/server-simulation` | 7 lockstep cases: world-only, players-actions, nether and four generated cases; mapped twin 3985/5639 methods | official and mapped |
+| `vanilla/server-simulation` | 31 lockstep cases: 7 baseline cases (`world-only`, `players-actions`, `nether`, `generated-12500001..04`) plus `desert-well-125` and 23 multi-player tail cases; official server JAR aggregate 4490/5587 methods, 181556/212417 instructions, 15990/21067 branches (simulation 12537/15339 raw, 12537/14649 reachable = 85.6%) | official and mapped |
 | `vanilla/client-simulation` | 6 client lockstep cases scoped to the mod surface | official and mapped |
 | `vanilla/wire` | Protocol 29 single-client 19-stage and two-client 5-stage sessions | official only |
-| `vanilla/worldgen` | The 1.2.5 terrain suites (67 traces); mapped twin 3802/4173 raw (3802/4086 reachable, 93.0%) branches | official and mapped |
+| `vanilla/worldgen` | The 1.2.5 terrain suites (67 traces); mapped twin 3802/4173 raw (3802/4085 reachable, 93.1%) branches | official and mapped |
 | `vanilla/saves` | 23 Anvil save cases (including McRegion upgrade, edge recovery, regions, maps, players, 11 TileEntities, lock, atomic swap); 33 NBT schemas | mapped twin 1337/1494 lines (89.5%), 424/562 raw (424/550 reachable, 77.1%) branches | official and mapped |
 | `forge-1.2.5/server-simulation` | The seven vanilla cases on Forge, unchanged | official twice |
 

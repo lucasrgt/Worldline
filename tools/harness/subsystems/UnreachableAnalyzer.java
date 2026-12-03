@@ -49,7 +49,8 @@ final class UnreachableAnalyzer {
             UnreachableNewProofs.ExtraState nextExtra = UnreachableNewProofs.runAll(classes, state.reachable,
                     state.instantiated, state.ldcClasses, state.unboundedReflection, state.cfgs, nextGuards);
             UnreachableEscapeProofs.EscapeResult nextEsc = UnreachableEscapeProofs.analyze(
-                    classes, state.reachable, state.instantiated, state.ldcClasses, state.unboundedReflection);
+                    classes, state.reachable, state.instantiated, state.ldcClasses,
+                    state.unboundedReflection, escape);
             if (nextConst.equals(constFields) && nextDead.equals(deadTypes) && nextGuards.equals(allGuards)
                     && nextEsc.equals(escape) && nextExtra.equals(extra)) break;
             constFields = nextConst; fieldProofs = nextProofs; deadTypes = nextDead;
@@ -242,7 +243,7 @@ final class UnreachableAnalyzer {
         boolean allowVirtual(String ic, String o, String sig) {
             return escape.allowVirtual(ic, o, sig) && extra.registry().allowVirtual(ic, o, sig);
         }
-        void addMethod(String mkey) { if (reachable.add(mkey)) worklist.add(mkey); }
+        void addMethod(String mkey) { if (escape.allowMethod(mkey) && reachable.add(mkey)) worklist.add(mkey); }
 
         void initClass(String name, Map<String, UnreachableClassFile.Cls> classes) {
             for (String cur = name; cur != null && initialized.add(cur); ) {

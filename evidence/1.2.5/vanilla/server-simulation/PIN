@@ -9,20 +9,23 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees (LockstepTickProbe) and equal hashes in a tree bin are ordered by identity hash.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=3523593c5ae4017d3c646d895d3d11ee795fcfc48fe5269b588c536174b3e656
-inputs=lockstep cases world-only, players-actions, nether, generated-12500001..12500004
+evidence.sha256=c576ad9d872058b9d12c16bff2b1018485c591a36ae04d6d2d3ab2d09487cd51
+inputs=31 lockstep cases (7 earlier vanilla cases plus desert-well-125 and 23 server-simulation tail cases)
 twins=official,mapped
 divergence=0
-# JaCoCo 0.8.12 over the mapped 1.2.5 twin, aggregate of the 7 frozen runs; see docs/SERVER_LOCKSTEP.md.
-coverage.mapped.methods=3985/5639
-coverage.mapped.lines=24479/35568
-coverage.mapped.branches=12365/21043
-coverage.mapped.simulation.methods=2678/3478
-coverage.mapped.simulation.lines=17400/23476
-coverage.mapped.simulation.branches=9626/15313
-coverage.floor.mapped.methods=70
-coverage.floor.mapped.lines=68
-coverage.floor.mapped.branches=57
-coverage.floor.mapped.simulation.lines=73
-coverage.floor.mapped.simulation.branches=61
-qualified.commit=28688479d
+# JaCoCo 0.8.12 over the official 1.2.5 server JAR across all 31 frozen scripts; see docs/reference/server-simulation.md.
+coverage.official.methods=4490/5587
+coverage.official.instructions=181556/212417
+coverage.official.branches=15990/21067
+coverage.official.simulation.methods=3031/3463
+coverage.official.simulation.instructions=135669/149149
+coverage.official.simulation.branches=12537/15339
+coverage.official.simulation.reachable.branches=12537/14728
+coverage.floor.official.methods=79
+coverage.floor.official.instructions=84
+coverage.floor.official.branches=75
+coverage.floor.official.simulation.methods=86
+coverage.floor.official.simulation.instructions=90
+coverage.floor.official.simulation.branches=81
+coverage.floor.official.simulation.reachable.branches=85
+qualified.commit=70eb8af58
