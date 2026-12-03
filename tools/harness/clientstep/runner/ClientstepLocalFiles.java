@@ -74,13 +74,29 @@ final class ClientstepLocalFiles {
 
   static void readConfigDir(Path configBase, Map<String, byte[]> configs) throws IOException {
     List<Path> files = new ArrayList<Path>();
-    try (var walk = Files.walk(configBase)) {
-      walk.filter(Files::isRegularFile).sorted().forEach(files::add);
-    }
+    collectFiles(configBase, files);
+    files.sort(null);
     for (int i = 0; i < files.size(); i++) {
       Path file = files.get(i);
       configs.put(configBase.relativize(file).toString().replace('\\', '/'),
           Files.readAllBytes(file));
+    }
+  }
+
+  private static void collectFiles(Path dir, List<Path> files) throws IOException {
+    List<Path> children = new ArrayList<Path>();
+    try (var listing = Files.list(dir)) {
+      listing.forEach(children::add);
+    }
+    children.sort(null);
+    for (int i = 0; i < children.size(); i++) {
+      Path child = children.get(i);
+      if (Files.isSymbolicLink(child))
+        continue;
+      if (Files.isDirectory(child))
+        collectFiles(child, files);
+      else if (Files.isRegularFile(child))
+        files.add(child);
     }
   }
 
