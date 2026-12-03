@@ -59,7 +59,8 @@ public final class VerifyFastTest {
     expect(oracles, targets, "tools/harness/saves/inspector/RegionInspector.java", "saves", "wire");
     expect(oracles, targets, "tools/harness/wire/proxy/WireRunner.java", "wire");
     expect(oracles, targets, "tools/harness/census/runner/CensusRunner.java", "census");
-    expect(oracles, targets, "tools/harness/clientstep/runner/ClientstepRunner.java", "client-simulation");
+    expect(oracles, targets, "tools/harness/clientstep/runner/ClientstepRunner.java", "client-seams",
+        "client-simulation");
     expect(oracles, targets, "docs/STATUS.md");
     expect(oracles, targets, "tools/harness/Gate.java");
     List<String> every = new ArrayList<>(FAST);
@@ -131,6 +132,7 @@ public final class VerifyFastTest {
         {"saves/SavesOracle", "coverage"}, {"wire/WireOracle", "freeze"}, {"wire/WireOracle", "record"},
         {"render/RenderOracle", "freeze"}, {"render/RenderOracle", "options-freeze"},
         {"census/EntityItemCensus", "freeze"}, {"clientstep/ClientLockstep", "freeze"},
+        {"clientstep/ClientLockstep", "seams-freeze"},
         {"clientstep/ClientLockstep", "connect-freeze"}, {"clientstep/ClientLockstep", "window-freeze"},
         {"clientstep/ClientLockstep", "freeze-ornithe"},
         {"Gate", "--server-lockstep", "freeze"}, {"Gate", "--server-lockstep", "freeze-ornithe"},

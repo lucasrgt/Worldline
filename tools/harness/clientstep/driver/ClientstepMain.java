@@ -82,6 +82,8 @@ public final class ClientstepMain {
 
   private void run(byte[] bytes, Path trace, File directory) throws Exception {
     this.directory = directory;
+    paulscode.sound.HeadlessAudio.reset(script.soundBelow());
+    ClientstepAwt.reset(script.awtSeam);
     ClientstepStats stats = script.trace >= 5 ? new ClientstepStats(directory) : null;
     ClientstepModTrace modTrace = script.modded ? new ClientstepModTrace() : null;
     if (script.modded)
@@ -102,7 +104,9 @@ public final class ClientstepMain {
           + (script.modded ? " mod=" + script.modSeed : ""));
       observer.line("config world=" + script.world + " render=" + script.render + " difficulty="
           + script.difficulty + " ticks=" + script.ticks + " digest-every=" + script.digestEvery
-          + " entity-radius=" + script.radius + (script.trace > 1 ? " trace=" + script.trace : ""));
+          + " entity-radius=" + script.radius + (script.trace > 1 ? " trace=" + script.trace : "")
+          + (script.soundSeam.equals("off") ? "" : " sound-seam=" + script.soundSeam)
+          + (script.awtSeam ? " awt-seam=on" : ""));
       if (script.modded) {
         List<String> pinned = ClientstepLoaderHooks.pinned(script);
         for (int i = 0; i < pinned.size(); i++)
@@ -159,6 +163,11 @@ public final class ClientstepMain {
       }
       if (connect != null)
         connect.close();
+      if (script.soundBelow()) {
+        mc.sndManager.closeMinecraft();
+        for (String s : ClientstepSeamOps.collect(sound.above, sound.seamAbove, sound.seamBelow, script.awtSeam))
+          observer.line(s);
+      }
       if (tailUsed)
         observer.line(ClientstepTailOps.finish(mc));
       if (stats != null)
@@ -166,6 +175,8 @@ public final class ClientstepMain {
       threads(observer);
       observer.finish();
     }
+    paulscode.sound.HeadlessAudio.reset(false);
+    ClientstepAwt.reset(false);
     System.out.println("CLIENTSTEP_HEADLESS=awt:" + java.awt.GraphicsEnvironment.isHeadless()
         + ",display:" + Display.isCreated() + ",lwjgl-natives:" + natives());
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepMain.class.getClassLoader()
@@ -200,13 +211,15 @@ public final class ClientstepMain {
         "@m:net/minecraft/client/Minecraft:screenshotListener:()V");
   }
 
-  /** A connect-mode op (server, peer, type), tail probe op, else an input op. */
+  /** A connect-mode op (server, peer, type), tail probe op, a seam op, else an input op. */
   private String apply(ClientstepInputs inputs, String[] op) {
     if ("tail".equals(op[0])) {
       tailUsed = true;
       return ClientstepTailOps.apply(mc, directory, op);
     }
     String line = connect == null ? null : connect.apply(op);
+    if (line == null && op.length > 0 && ClientstepSeamOps.handles(op[0]))
+      line = ClientstepSeamOps.apply(mc, script, op, "i " + String.join(" ", op));
     return line != null ? line : inputs.apply(op);
   }
 

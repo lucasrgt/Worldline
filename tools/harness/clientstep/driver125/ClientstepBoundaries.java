@@ -2,8 +2,10 @@ package net.minecraft.src;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -31,6 +33,10 @@ final class ClientstepBoundaries {
 
     @Override
     public void displayUnexpectedThrowable(UnexpectedThrowable error) {
+      if (ClientstepAwt.inCrashProbe()) {
+        ClientstepAwt.recordCrashPanel(new PanelCrashReport(error));
+        return;
+      }
       throw new IllegalStateException(
           "1.2.5 client crashed: " + error.description, error.exception);
     }
@@ -168,45 +174,93 @@ final class ClientstepBoundaries {
     }
   }
 
-  /** Headless sound boundary: counts sound names only (OpenAL and music timer omitted). */
+  /** Headless sound boundary: counts sound names only unless seams opt into paulscode. */
   static final class Sound extends SoundManager {
     final Map<String, Integer> events = new LinkedHashMap<String, Integer>();
+    final List<String> above = new ArrayList<String>();
+    boolean seamAbove;
+    boolean seamBelow;
+    private GameSettings settings;
+
+    void enableSeams(boolean aboveEvents, boolean belowEvents, GameSettings options) {
+      seamAbove = aboveEvents;
+      seamBelow = belowEvents;
+      settings = options;
+    }
 
     @Override
     public void loadSoundSettings(GameSettings settings) {
+      if (seamBelow) {
+        super.loadSoundSettings(settings);
+      }
     }
 
     @Override
     public void onSoundOptionsChanged() {
+      if (seamBelow) {
+        super.onSoundOptionsChanged();
+      }
     }
 
     @Override
     public void closeMinecraft() {
+      if (seamBelow) {
+        super.closeMinecraft();
+      }
     }
 
     @Override
     public void playRandomMusicIfReady() {
+      if (!seamBelow) {
+        return;
+      }
+      int before = ClientstepSeamOps.ticksBeforeMusic(this);
+      super.playRandomMusicIfReady();
+      if (seamAbove && before == 0 && ClientstepSeamOps.ticksBeforeMusic(this) >= 12000) {
+        ClientstepSeamOps.recordAboveRel(above, "music", "music:random", settings.musicVolume, 1.0F);
+      }
     }
 
     @Override
     public void setListener(EntityLiving listener, float partial) {
+      if (seamBelow) {
+        super.setListener(listener, partial);
+      }
     }
 
     @Override
     public void playStreaming(String name, float x, float y, float z, float volume, float pitch) {
+      if (seamAbove) {
+        ClientstepSeamOps.recordAbovePos(above, "stream", name, x, y, z, volume, pitch);
+      }
       if (name != null) {
         count("stream:" + name);
+      }
+      if (seamBelow) {
+        super.playStreaming(name, x, y, z, volume, pitch);
       }
     }
 
     @Override
     public void playSound(String name, float x, float y, float z, float volume, float pitch) {
+      if (seamAbove) {
+        ClientstepSeamOps.recordAbovePos(above, "sound", name, x, y, z, volume, pitch);
+      }
       count(name);
+      if (seamBelow) {
+        super.playSound(name, x, y, z, volume, pitch);
+      }
     }
 
     @Override
     public void playSoundFX(String name, float volume, float pitch) {
+      if (seamAbove) {
+        ClientstepSeamOps.recordAboveRel(above, "fx", name, volume, pitch);
+      }
       count("fx:" + name);
+      if (seamBelow) {
+        super.playSoundFX(name, volume, pitch);
+      }
     }
 
     private void count(String name) {

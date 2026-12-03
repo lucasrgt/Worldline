@@ -121,7 +121,7 @@ final class ClientstepRewriter {
           ready = (method.access & Opcodes.ACC_STATIC) == 0;
       }
     }
-    return replaced;
+    return replaced + ClientstepAwtRewriter.rewrite(method, prefix);
   }
 
   /** Minecraft.run: the first Display.update and the Thread.yield go to ClientstepWindowHooks. */

@@ -24,6 +24,13 @@ final class ClientstepBoot {
         script.world.equals("flat") ? new ClientstepFlatWorld.Saves(saves) : new AnvilSaveConverter(saves));
     mc.gameSettings = new GameSettings(mc, directory);
     mc.gameSettings.difficulty = script.difficulty;
+    if (script.soundAbove() || script.soundBelow()) {
+      sound.enableSeams(script.soundAbove(), script.soundBelow(), mc.gameSettings);
+    }
+    if (script.soundBelow()) {
+      ClientstepSeamOps.installSoundPools(sound);
+      sound.loadSoundSettings(mc.gameSettings);
+    }
     mc.texturePackList = new TexturePackList(mc, directory);
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
     mc.fontRenderer = new FontRenderer(mc.gameSettings, "/font/default.png", mc.renderEngine,

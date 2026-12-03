@@ -229,6 +229,12 @@ final class ClientstepObserver implements AutoCloseable {
         mc.effectRenderer, EffectRenderer.class, "@f:net/minecraft/src/EffectRenderer:fxLayers");
     line("fx " + ((List<?>) layers[0]).size() + " " + ((List<?>) layers[1]).size() + " "
         + ((List<?>) layers[2]).size() + " " + ((List<?>) layers[3]).size());
+    if (sound.seamAbove || sound.seamBelow || script.awtSeam) {
+      for (String s : ClientstepSeamOps.collect(
+          sound.above, sound.seamAbove, sound.seamBelow, script.awtSeam)) {
+        line(s);
+      }
+    }
   }
 
   long finish() throws IOException {

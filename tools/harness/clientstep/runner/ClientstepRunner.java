@@ -54,7 +54,7 @@ public final class ClientstepRunner {
 
   private void execute(String selector) throws Exception {
     require(Runtime.version().feature() == 21, "the client lockstep is pinned to JDK 21 (HashMap order)");
-    VerifyMode.require(selector.matches("(connect-|window-)?verify([:-].+)?") && !w.coverage, selector);
+    VerifyMode.require(selector.matches("(connect-|window-|seams-)?verify([:-].+)?") && !w.coverage, selector);
     require(Files.isDirectory(w.root.resolve(ClientstepWorkspace.HOME)), "run from the Worldline repository root");
     Files.createDirectories(w.out);
     w.resolveTwin();
@@ -67,6 +67,10 @@ public final class ClientstepRunner {
       return;
     }
     ClientstepTwins twins = new ClientstepTwins(w, classes);
+    if (ClientstepSeamsRunner.handles(selector)) {
+      ClientstepSeamsRunner.run(w, twins, selector);
+      return;
+    }
     Path evidence = w.game.evidence(w.root);
     if (selector.startsWith("sensitivity-") && !w.game.is125()) {
       Path script = evidence.resolve(SensitivityRun.caseName(selector) + ".script");
