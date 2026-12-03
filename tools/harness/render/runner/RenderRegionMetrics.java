@@ -11,6 +11,11 @@ import java.util.List;
  *   <li>{@code roi-dssim}: {@code 1 - mean SSIM} over every 3x3 window of the cell grid</li>
  *   <li>{@code roi-motion}: the mean absolute difference between the two cell-wise frame-to-frame
  *       luma deltas, worst frame pair (how far the motion itself differs, 0..255)</li>
+ *   <li>{@code blob-pixels}, {@code blob-count}, {@code blob-size}: {@code |ln|} of the ratio of
+ *       the bright-pixel counts, component counts or mean component sizes, each count plus one
+ *       (a factor of two reads {@code 0.69})</li>
+ *   <li>{@code blob-luma}: absolute difference of the bright pixels' mean luma (0..255)</li>
+ *   <li>{@code blob-centroid}: distance between the bright-pixel centroids (pixels)</li>
  * </ul>
  */
 final class RenderRegionMetrics {
@@ -22,6 +27,9 @@ final class RenderRegionMetrics {
 
   static double metric(String kind, List<String> names, RenderEvidenceStats.Evidence a,
       RenderEvidenceStats.Evidence b) {
+    if (kind.startsWith("blob-")) {
+      return blobs(kind, names, a, b);
+    }
     List<List<RenderEvidenceStats.Roi>> xs = regions(names, a);
     List<List<RenderEvidenceStats.Roi>> ys = regions(names, b);
     int frames = xs.get(0).size();
@@ -52,6 +60,39 @@ final class RenderRegionMetrics {
       }
     }
     return worst;
+  }
+
+  private static double blobs(String kind, List<String> names, RenderEvidenceStats.Evidence a,
+      RenderEvidenceStats.Evidence b) {
+    double worst = 0.0;
+    for (String name : names) {
+      List<RenderEvidenceStats.Blob> xs = a.blobs().get(name);
+      List<RenderEvidenceStats.Blob> ys = b.blobs().get(name);
+      if (xs == null || ys == null || xs.size() != ys.size()) {
+        throw new IllegalStateException("evidence has no blobs " + name);
+      }
+      for (int f = 0; f < xs.size(); f++) {
+        RenderEvidenceStats.Blob x = xs.get(f);
+        RenderEvidenceStats.Blob y = ys.get(f);
+        double v = switch (kind) {
+          case "blob-pixels" -> logRatio(x.pixels() + 1.0, y.pixels() + 1.0);
+          case "blob-count" -> logRatio(x.count() + 1.0, y.count() + 1.0);
+          case "blob-size" -> logRatio((x.pixels() + 1.0) / (x.count() + 1.0),
+              (y.pixels() + 1.0) / (y.count() + 1.0));
+          case "blob-luma" -> Math.abs(x.luma() - y.luma());
+          case "blob-centroid" -> x.pixels() == 0 || y.pixels() == 0
+              ? (x.pixels() == y.pixels() ? 0.0 : Double.POSITIVE_INFINITY)
+              : Math.hypot(x.cx() - y.cx(), x.cy() - y.cy());
+          default -> throw new IllegalArgumentException("unknown region metric " + kind);
+        };
+        worst = Math.max(worst, v);
+      }
+    }
+    return worst;
+  }
+
+  private static double logRatio(double x, double y) {
+    return Math.abs(Math.log(y / x));
   }
 
   private static List<List<RenderEvidenceStats.Roi>> regions(List<String> names,
