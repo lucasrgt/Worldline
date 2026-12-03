@@ -12,8 +12,8 @@ nether-dist-seed 17320110768
 mobs 0
 preload 196
 anchor none
-ticks 40
-digest-every 20
+ticks 45
+digest-every 45
 loader modloadermp-server-b1.7.3 238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8
 mod worldline-probe-pd-mlmp-bad-tile-server 1db94b12c0eea0e6e99e5be8bdb4bb49dfff2936877d16e4c700f52beb631b26
 mod worldline-probe-pd-mlmp-mismatch-server 3ef5452e7c6515937a0662151d40b972f85580b35024ce9260ac9583e91cb96a
@@ -25,24 +25,24 @@ mod worldline-probe-pd-mlmp-worldgen-server 783588187081a8f4e0e4d3af2f8937be9fdd
 mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 mod-seed 17320110769
 @ 1 login 0 probe 1
-@ 5 look 0 0 90 1
-@ 6 chat 0 /give probe 4 4
-@ 7 chat 0 /give probe 331 1
-@ 8 chat 0 /give probe 58 1
-@ 10 pset 0 2 -1 0 1 0
-@ 11 pset 0 2 0 0 0 0
-@ 12 pset 0 -2 0 0 worldline-probe-pd-mlmp-bad-tile-server:WorldlinePdMlmpBadTileBlock 0
-@ 13 pset 0 -2 0 2 worldline-probe-pd-mlmp-shift-v1-server:WorldlinePdMlmpShiftBlock 0
-@ 14 pset 0 0 0 2 worldline-probe-pd-mlmp-mismatch-server:WorldlinePdMlmpMismatchBlock 0
-@ 16 slot 0 2
-@ 17 place 0 2 -1 0 1
-@ 18 place 0 2 0 0 4
-@ 20 click 0 37 0 0
-@ 21 click 0 2 1 0
-@ 22 click 0 4 1 0
-@ 23 click 0 6 1 0
-@ 24 click 0 8 1 0
-@ 25 click 0 38 0 0
-@ 26 click 0 5 1 0
-@ 27 click 0 0 0 1
-@ 28 close 0
+@ 10 pitem 0 0 0 0 4 4 0
+@ 11 pitem 0 0 0 0 331 1 0
+@ 12 pitem 0 0 0 0 58 1 0
+@ 20 pset 0 2 -1 0 1 0
+@ 21 pset 0 2 0 0 0 0
+@ 22 pset 0 -2 0 0 worldline-probe-pd-mlmp-bad-tile-server:WorldlinePdMlmpBadTileBlock 0
+@ 23 pset 0 -2 0 2 worldline-probe-pd-mlmp-shift-v1-server:WorldlinePdMlmpShiftBlock 0
+@ 24 pset 0 0 0 2 worldline-probe-pd-mlmp-mismatch-server:WorldlinePdMlmpMismatchBlock 0
+@ 26 slot 0 2
+@ 27 look 0 0 90 1
+@ 28 place 0 2 -1 0 1
+@ 30 place 0 2 0 0 4
+@ 32 click 0 37 0 0
+@ 33 click 0 2 1 0
+@ 34 click 0 4 1 0
+@ 35 click 0 6 1 0
+@ 36 click 0 8 1 0
+@ 37 click 0 38 0 0
+@ 38 click 0 5 1 0
+@ 39 click 0 0 0 1
+@ 40 close 0
