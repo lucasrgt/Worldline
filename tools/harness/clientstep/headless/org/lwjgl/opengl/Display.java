@@ -18,5 +18,7 @@ public final class Display {
     public static void setTitle(String title) { if (title != null) Display.title = title; }
     public static int getWidth() { return 854; }
     public static int getHeight() { return 480; }
+    public static void swapBuffers() {}
+    public static void destroy() {}
     public static void update() { org.lwjgl.input.Mouse.worldlinePoll(); }
 }

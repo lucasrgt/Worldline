@@ -60,9 +60,9 @@ public final class B173SlimeTouchAccess {
         int before = client.health();
         if (before <= 0) throw new IllegalStateException("actor died before slime contact");
         double x = spawn.x(), y = spawn.y(), z = spawn.z();
-        for (int n = 0; n < 8; n++) {
+        for (int n = 0; n < 24; n++) {
             close(client, x, y, z);
-            client.sustainTicks(8);
+            client.sustainTicks(4);
             int after = client.health();
             if (after < before) return client.awaitIncomingHit(after);
             RemoteMobMovement move = client.channel().inbound().mobs().takeMovement(spawn.entityId());
@@ -71,27 +71,48 @@ public final class B173SlimeTouchAccess {
         return null;
     }
 
+    private static boolean free(RemoteWorldView view, double x, double y, double z) {
+        int bx = (int) Math.floor(x), by = (int) Math.floor(y), bz = (int) Math.floor(z);
+        return view.blockAt(bx, by, bz).legacyId() == 0 && view.blockAt(bx, by + 1, bz).legacyId() == 0;
+    }
+
+    private static boolean boxFree(RemoteWorldView view, double x, double y, double z) {
+        return free(view, x - 0.31D, y, z - 0.31D) && free(view, x + 0.31D, y, z - 0.31D)
+                && free(view, x - 0.31D, y, z + 0.31D) && free(view, x + 0.31D, y, z + 0.31D);
+    }
+
     public static void go(B173WireClient client, double x, double y, double z) {
-        for (int n = 0; n < 24; n++) {
-            PlayerPose here = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
-            double dx = x - here.x(), dy = y - here.y(), dz = z - here.z();
-            double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (dist < 1.5D) return;
-            double scale = Math.min(1D, 9.0D / dist);
-            client.moveAndObserve(dx * scale, dy * scale, dz * scale, 8);
-        }
-        throw new IllegalStateException("failed to reach slime room");
+        stepSafe(client, x, y, z, 32, 1.5D, 1);
     }
 
     private static void close(B173WireClient client, double x, double y, double z) {
-        for (int n = 0; n < 8; n++) {
+        stepSafe(client, x, y, z, 12, 0.6D, 1);
+    }
+
+    private static void stepSafe(
+            B173WireClient client, double x, double y, double z, int steps, double stopDist, int wait) {
+        RemoteWorldView view = client.channel().inbound().cache().snapshot();
+        for (int n = 0; n < steps; n++) {
             heal(client);
             PlayerPose here = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
-            double dx = x - here.x(), dy = y + 0.2D - here.y(), dz = z - here.z();
+            double dx = x - here.x(), dy = y - here.y(), dz = z - here.z();
             double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (dist < 0.6D) return;
-            double scale = Math.min(1D, 9.0D / dist);
-            client.moveAndObserve(dx * scale, dy * scale, dz * scale, 4);
+            if (dist <= stopDist) return;
+            double s = Math.min(1D, 0.65D / dist);
+            double mx = dx * s, my = Math.max(-0.5D, Math.min(0.5D, dy * s)), mz = dz * s;
+            if (boxFree(view, here.x() + mx, here.y() + my, here.z() + mz)) {
+                client.moveAndObserve(mx, my, mz, wait);
+            } else if (Math.abs(mx) > 0.05D && boxFree(view, here.x() + mx, here.y(), here.z())) {
+                client.moveAndObserve(mx, 0D, 0D, wait);
+            } else if (Math.abs(mz) > 0.05D && boxFree(view, here.x(), here.y(), here.z() + mz)) {
+                client.moveAndObserve(0D, 0D, mz, wait);
+            } else if (boxFree(view, here.x(), here.y(), here.z() + 0.65D)) {
+                client.moveAndObserve(0D, 0D, 0.65D, wait);
+            } else if (boxFree(view, here.x() + 0.65D, here.y(), here.z())) {
+                client.moveAndObserve(0.65D, 0D, 0D, wait);
+            } else {
+                return;
+            }
         }
     }
 

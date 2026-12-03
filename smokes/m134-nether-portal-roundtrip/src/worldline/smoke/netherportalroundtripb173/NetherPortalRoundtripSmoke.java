@@ -1,9 +1,7 @@
 package worldline.smoke.netherportalroundtripb173;
 import static worldline.b173server.B173FixtureSupport.*;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.*;
 import worldline.api.*;
@@ -75,8 +73,9 @@ public final class NetherPortalRoundtripSmoke {
                      bottom.z() + 0.5D - pose.z(), 1)
                  .resulting();
       worldline.test.WorldlineSmokeAwait.observe(actor, travelTicks);
-      require(actor.awaitDimension(-1) == -1, "outbound Packet9 absent");
+      B173FixtureSupport.awaitDimensionChange(actor, -1, "outbound Packet9 absent");
       pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+      actor.awaitRemoteChunk(floor(pose.x()) >> 4, floor(pose.z()) >> 4);
       RemoteWorldView netherWorld = worldline.test.WorldlineSmokeAwait.observe(actor, 20);
       RemoteChunkSnapshot nether = netherWorld.chunkAt(floor(pose.x()) >> 4, floor(pose.z()) >> 4);
       Portal portal = find(netherWorld, pose);
@@ -87,15 +86,15 @@ public final class NetherPortalRoundtripSmoke {
         tz += 2.5D;
       else
         tx += 2.5D;
-      pose = actor.moveAndObserve(tx - pose.x(), ty - pose.y(), tz - pose.z(), 5).resulting();
+      pose = B173FixtureSupport.stepMove(actor, pose, tx, ty, tz, 2, 4);
       require(actor.dimension() == -1, "left portal changed dimension early");
       worldline.test.WorldlineSmokeAwait.observe(actor, cooldownTicks);
       double enterX = portal.minX + 0.5D, enterZ = portal.minZ + 0.5D;
-      pose = actor.moveAndObserve(enterX - pose.x(), portal.minY - pose.y(), enterZ - pose.z(), 1)
-                 .resulting();
+      pose = B173FixtureSupport.stepMove(actor, pose, enterX, portal.minY, enterZ, 2, 1);
       worldline.test.WorldlineSmokeAwait.observe(actor, travelTicks);
-      require(actor.awaitDimension(0) == 0, "return Packet9 absent");
+      B173FixtureSupport.awaitDimensionChange(actor, 0, "return Packet9 absent");
       pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+      actor.awaitRemoteChunk(floor(pose.x()) >> 4, floor(pose.z()) >> 4);
       RemoteWorldView returned = worldline.test.WorldlineSmokeAwait.observe(actor, 20);
       RemoteChunkSnapshot over = returned.chunkAt(floor(pose.x()) >> 4, floor(pose.z()) >> 4);
       Portal returnPortal = find(returned, pose);
@@ -213,15 +212,6 @@ public final class NetherPortalRoundtripSmoke {
   }
   private static int floor(double v) {
     return (int) Math.floor(v);
-  }
-  private static String sha(String s) throws Exception {
-    return hex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
-  }
-  private static String hex(byte[] b) {
-    StringBuilder s = new StringBuilder();
-    for (byte v : b)
-      s.append(String.format("%02x", v & 255));
-    return s.toString();
   }
   private static void require(boolean v, String m) {
     if (!v)

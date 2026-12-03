@@ -43,6 +43,7 @@ enum render frames none
 enum state down up
 enum switch on off
 enum weather clear rain thunder
+enum tail-op stats-json paid-check isom-loadscreen
 
 # Writers: the scenario compiler (its client section; the same file also writes lockstep
 # scripts), the generated-script launcher (header in ClientstepScripts,
@@ -627,4 +628,15 @@ line @ peer-place
   y integer
   z integer
   face integer
+  note comment ...
+# b1.7.3 headless tail probes
+line @ tail
+  tick uint
+  'tail'
+  op tail-op
+  note comment ...
+# b1.7.3 real-window startup/applet/crash tail probe
+line @ window-tail
+  tick uint
+  'window-tail'
   note comment ...

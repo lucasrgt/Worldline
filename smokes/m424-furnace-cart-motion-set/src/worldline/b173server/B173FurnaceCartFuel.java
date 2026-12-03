@@ -50,7 +50,7 @@ public final class B173FurnaceCartFuel {
     } catch (IOException error) {
       throw new IllegalStateException("coal 263 still present before deadline", error);
     } finally {
-      pulse.interrupt();
+      B173Pulse.stop(pulse);
     }
   }
 

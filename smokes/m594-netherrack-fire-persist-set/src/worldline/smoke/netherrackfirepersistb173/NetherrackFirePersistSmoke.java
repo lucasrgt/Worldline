@@ -82,8 +82,15 @@ public final class NetherrackFirePersistSmoke {
       RemoteWorldView early = worldline.test.WorldlineSmokeAwait.observe(actor, 40);
       require(id(early, rack) == 87 && id(early, netherFire) == 51, "netherrack fire lost before long window");
       actor.moveAndObserve(8D, 0D, 0D, 8);
-      worldline.test.WorldlineSmokeAwait.observe(actor, 1200);
-      worldline.test.WorldlineSmokeAwait.observe(actor, 1200);
+      RemoteWorldView held = worldline.test.WorldlineSmokeAwait.observe(actor, 1200);
+      require(id(held, rack) == 87 && id(held, netherFire) == 51, "netherrack fire lost inside hold");
+      held = worldline.test.WorldlineSmokeAwait.observe(actor, 1200);
+      require(id(held, rack) == 87 && id(held, netherFire) == 51, "netherrack fire lost inside hold");
+      worldline.test.WorldlineSmokeAwait.awaitWorld(
+          actor,
+          view -> id(view, rack) == 87 && id(view, netherFire) == 51
+              && id(view, planks) != 51 && id(view, plankFire) != 51,
+          "plank fire expired while netherrack fire persists", 3080);
       actor.close();
       awaitPlayers(server, 0);
       server.save();

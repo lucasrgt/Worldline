@@ -120,7 +120,7 @@ final class RandomTickMath {
         int targetSteps = Math.max(1, ticks / 40);
         double failAtBound = 1.0D;
         long boundTicks = 0L;
-        for (int step = 1; step <= 200; step++) {
+        for (int step = 1; step <= Math.max(200, targetSteps); step++) {
             Map<Integer, Double> next = new HashMap<>();
             for (Map.Entry<Integer, Double> e : dist.entrySet()) {
                 double prob = e.getValue();

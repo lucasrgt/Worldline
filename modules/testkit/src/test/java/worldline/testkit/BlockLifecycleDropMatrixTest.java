@@ -26,8 +26,17 @@ final class BlockLifecycleDropMatrixTest {
                         && !exact.accepts(List.of(dust))
                         && exact.exactDrops().equals(List.of(dust, block)),
                 "exact drop contract compatibility drifted");
+        RemoteItemStack gravel = new RemoteItemStack(13, 1, 0), flint = new RemoteItemStack(318, 1, 0);
+        BlockLifecycleDropMatrix either = BlockLifecycleDropMatrix.anyOf(
+                List.of(List.of(gravel), List.of(flint)));
+        require(!either.exact() && either.accepts(List.of(gravel)) && either.accepts(List.of(flint))
+                        && !either.accepts(List.of(block)) && !either.accepts(List.of(gravel, flint))
+                        && either.canonical().equals("13:1:0|318:1:0"),
+                "alternative drop contract drifted");
         rejects(() -> BlockLifecycleDropMatrix.repeated(dust, 5, 4));
         rejects(() -> BlockLifecycleDropMatrix.exact(null));
+        rejects(() -> BlockLifecycleDropMatrix.anyOf(List.of(List.of(gravel))));
+        rejects(() -> BlockLifecycleDropMatrix.anyOf(List.of(List.of(gravel), List.of(gravel))));
     }
 
     private static void rejects(Runnable action) {

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "worldline-pd-stapi",
+  "version": "1.0.0",
+  "name": "Worldline Pack Doctor StationAPI Probe Family",
+  "description": "Marker descriptor anchoring worldline-pd-stapi-* first-party Pack Doctor probe IDs.",
+  "authors": ["Worldline"],
+  "license": "MIT"
+}

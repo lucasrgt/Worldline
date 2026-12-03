@@ -13,25 +13,16 @@ public final class B173Fall {
     }
 
     public static int awaitDrop(B173WireClient actor, int before) {
-        try {
-            B173PlayInbound inbound = actor.channel().inbound();
-            long end = System.currentTimeMillis() + 10000L; int last = before, stable = 0;
-            while (System.currentTimeMillis() < end) {
-                inbound.pumpAvailable();
-                int now = actor.health();
-                if (now < before) {
-                    if (now == last) { if (++stable >= 8) return now; }
-                    else { last = now; stable = 0; }
-                }
-                Thread.sleep(50L);
+        int last = before, stable = 0;
+        for (int tick = 0; tick < 200; tick++) {
+            actor.sustainTicks(1);
+            int now = actor.health();
+            if (now < before) {
+                if (now == last) { if (++stable >= 2) return now; }
+                else { last = now; stable = 0; }
             }
-            if (last < before) return last;
-            throw new IllegalStateException("fall Packet8 absent health=" + actor.health());
-        } catch (InterruptedException error) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("fall health wait interrupted", error);
-        } catch (IOException error) {
-            throw new IllegalStateException("fall health wait failed", error);
         }
+        if (last < before) return last;
+        throw new IllegalStateException("fall Packet8 absent health=" + actor.health());
     }
 }

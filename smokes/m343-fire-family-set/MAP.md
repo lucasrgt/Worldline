@@ -8,7 +8,7 @@
 Packet15 of flint-and-steel item `259` on netherrack `87` places fire `51`
 in the air cell above. That netherrack flame remains after a bounded live
 hold. Adjacent wool `35` sits in a face-adjacent cell
-(`abilityToCatchFire=60`). A bounded 1200-tick live wait plus a fresh login
+(`abilityToCatchFire=60`). A bounded polled wait (up to 8000 ticks) plus a fresh login
 proves the wool cell is no longer wool (`0` or `51`) while the netherrack
 fire remains.
 

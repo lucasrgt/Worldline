@@ -58,6 +58,14 @@ public final class B173LifecycleScenarioFactory {
                 BlockLifecycleDropMatrix.repeated(drop, minimumEntities, maximumEntities));
     }
 
+    public static BlockLifecycleScenario harvestAlternatives(String id, String subject,
+            String archetype, boolean singular, int block, int metadata, int tool,
+            int toolAfterDamage, int breakTicks, BlockLifecycleDropMatrix dropMatrix) {
+        return harvestInEnvironment(id, subject, archetype, singular, block, 0, block,
+                metadata, B173LifecycleArena.SUPPORT_STATE, null, null, BlockFace.UP, tool,
+                toolAfterDamage, breakTicks, dropMatrix);
+    }
+
     public static BlockLifecycleScenario harvestUnderOverhead(String id, String subject,
             String archetype, boolean singular, int block, int placementDamage, int metadata,
             BlockState supportState, BlockState overheadState, int tool, int toolAfterDamage,
