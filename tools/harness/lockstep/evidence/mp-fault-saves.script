@@ -1,0 +1,178 @@
+lockstep-script 2
+# Save-file faults (fault-file, fault-chunk, nbt). The four list files are directories before the
+# first tick, so saveOps (op login), writeBannedPlayers, saveBannedList and saveWhiteList (alice's
+# /ban, /ban-ip, /whitelist add) fail; level.dat carries an empty Player compound. Both players
+# teleport to a sky platform 150 blocks west, so the chunks at x 208..223 (outside the spawn
+# radius) unload and save. Their saved compounds are then edited: of eleven minecarts (they do
+# not despawn), two become resting snowballs (one on its own tile, one on a mismatched tile), the
+# others a painting with an unknown motive, boats moving faster than 10 or outside their chunk in x
+# or z, an untamed wolf, a cow without Health, a wolf owned by alice, a powered
+# creeper, an unknown id and a chest minecart with a slot past its inventory; a furnace tile gets
+# an unknown id; one chunk gets an int entity id, one an int tile id (both thrown inside
+# EntityList/TileEntity, then by the chunk load, which regenerates the chunk), one a wrong xPos, one
+# a wrong zPos, one no Level, one no Blocks, one garbage bytes, one compression version 3, one a
+# length past its sectors. alice comes back and loads them. bob's player file: a blocked write,
+# SpawnX without SpawnY, SpawnX and SpawnY without SpawnZ, then a file that is not gzip. Last, the
+# region file is cut where the first chunk starts and the chunk regenerates on the way back.
+seed 17320110707
+rand-seed 17320997701
+dist-seed 17320997702
+math-seed 17320997703
+entity-seed 17320997704
+container-seed 17320997705
+nether-rand-seed 17320997711
+nether-dist-seed 17320997712
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 4000
+ticks 1820
+digest-every 200
+observe-every 20
+@ 0 fault-file ops block
+@ 0 fault-file banned-players block
+@ 0 fault-file banned-ips block
+@ 0 fault-file white-list block
+@ 0 nbt level Data/Player compound
+@ 0 nbt level Data/Player/Dimension int 0
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 3 set -1 120 -1 1 0
+@ 3 set -1 120 0 1 0
+@ 3 set -1 120 1 1 0
+@ 3 set 0 120 -1 1 0
+@ 3 set 0 120 0 1 0
+@ 3 set 0 120 1 1 0
+@ 3 set 1 120 -1 1 0
+@ 3 set 1 120 0 1 0
+@ 3 set 1 120 1 1 0
+@ 3 set -151 120 -1 1 0
+@ 3 set -151 120 0 1 0
+@ 3 set -151 120 1 1 0
+@ 3 set -150 120 -1 1 0
+@ 3 set -150 120 0 1 0
+@ 3 set -150 120 1 1 0
+@ 3 set -149 120 -1 1 0
+@ 3 set -149 120 0 1 0
+@ 3 set -149 120 1 1 0
+@ 3 set 150 120 0 1 0
+@ 3 set 150 120 1 1 0
+@ 3 set 150 120 2 1 0
+@ 3 set 151 120 0 1 0
+@ 3 set 151 120 1 1 0
+@ 3 set 151 120 2 1 0
+@ 3 set 152 120 0 1 0
+@ 3 set 152 120 1 1 0
+@ 3 set 152 120 2 1 0
+@ 3 spawn 152 ~0 2 Minecart 0
+@ 3 spawn 154 ~0 2 Minecart 0
+@ 3 spawn 156 ~0 2 Minecart 0
+@ 3 spawn 158 ~0 2 Minecart 0
+@ 3 spawn 160 ~0 2 Minecart 0
+@ 3 spawn 152 ~0 5 Minecart 0
+@ 3 spawn 154 ~0 5 Minecart 0
+@ 3 spawn 156 ~0 5 Minecart 0
+@ 3 spawn 158 ~0 5 Minecart 0
+@ 3 spawn 160 ~0 5 Minecart 0
+@ 3 spawn 152 ~0 8 Minecart 0
+@ 3 spawn 152 ~0 11 Minecart 0
+@ 3 spawn 154 ~0 11 Minecart 0
+@ 3 spawn 156 ~0 22 Minecart 0
+@ 3 set 158 ~0 6 61 2
+@ 3 set 150 121 1 54 0
+@ 3 set 153 121 3 52 0
+@ 3 set 156 ~0 38 54 0
+@ 8 fault-file level-new block
+@ 10 tp 0 -149.5 121 66.5
+@ 10 tp 1 -148.5 121 66.5
+@ 20 chat 0 /ban carol
+@ 22 chat 0 /ban-ip 10.0.0.9
+@ 24 chat 0 /whitelist add carol
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Snowball
+@ 30 nbt chunk:156:6 Level/Entities/id=Snowball/inGround byte 1
+@ 30 nbt chunk:156:6 Level/Entities/id=Snowball/inTile byte 1
+@ 30 nbt chunk:156:6 Level/Entities/id=Snowball/xTile short 210
+@ 30 nbt chunk:156:6 Level/Entities/id=Snowball/yTile short 120
+@ 30 nbt chunk:156:6 Level/Entities/id=Snowball/zTile short 66
+@ 30 nbt chunk:156:6 Level/Entities/id=Snowball/shake byte 5
+@ 30 nbt chunk:156:6 Level/Entities/id=Snowball/Pos/#0 double 210.5
+@ 30 nbt chunk:156:6 Level/Entities/id=Snowball/Pos/#1 double 121.0
+@ 30 nbt chunk:156:6 Level/Entities/id=Snowball/Pos/#2 double 66.5
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/inGround byte 1
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/inTile byte 2
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/xTile short 210
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/yTile short 120
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/zTile short 66
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Snowball
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Motive string Worldline
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Dir byte 0
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/TileX int 212
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/TileY int 121
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/TileZ int 69
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Painting
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Motion/#0 double 11.0
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Motion/#1 double -11.0
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Motion/#2 double 11.0
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Boat
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Pos/#0 double 300.5
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Boat
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Pos/#2 double 300.5
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Boat
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Wolf
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Cow
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Owner string alice
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Wolf
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/powered byte 1
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Creeper
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/id string Worldline
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Type int 1
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Items list
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Items/#0 compound
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Items/#0/Slot byte 100
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Items/#0/id short 1
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Items/#0/Count byte 1
+@ 30 nbt chunk:156:6 Level/Entities/id=Minecart/Items/#0/Damage short 0
+@ 30 nbt chunk:156:22 Level/Entities/id=Minecart/id int 7
+@ 30 nbt chunk:156:6 Level/TileEntities/id=Furnace/id string Worldline
+@ 30 nbt chunk:156:6 Level/TileEntities/id=MobSpawner/EntityId string Worldline
+@ 30 nbt chunk:156:6 Level/TileEntities/id=Chest/Items/#0 compound
+@ 30 nbt chunk:156:6 Level/TileEntities/id=Chest/Items/#0/Slot byte 0
+@ 30 nbt chunk:156:6 Level/TileEntities/id=Chest/Items/#0/id short 1
+@ 30 nbt chunk:156:6 Level/TileEntities/id=Chest/Items/#0/Count byte 64
+@ 30 nbt chunk:156:6 Level/TileEntities/id=Chest/Items/#0/Damage short 0
+@ 30 nbt chunk:156:38 Level/TileEntities/id=Chest/id int 7
+@ 30 nbt chunk:156:54 Level/xPos int 1000
+@ 30 nbt chunk:156:70 Level/zPos int 1000
+@ 30 nbt chunk:156:86 Level del
+@ 30 nbt chunk:156:102 Level/Blocks del
+@ 30 fault-chunk 156 118 garbage
+@ 30 fault-chunk 156 134 version
+@ 30 fault-chunk 156 150 length
+@ 40 tp 0 211.5 121 67.5
+@ 46 dig-start 0 -1 0 0 5
+@ 50 chat 0 /save-all
+@ 60 fault-file player-tmp block
+@ 62 logout 1
+@ 66 fault-file player-tmp restore
+@ 68 login 2 bob 1
+@ 76 logout 2
+@ 80 nbt player:bob SpawnX int 60
+@ 80 nbt player:bob SpawnZ int 66
+@ 82 login 3 bob 1
+@ 90 logout 3
+@ 94 nbt player:bob SpawnX int 60
+@ 94 nbt player:bob SpawnY int 70
+@ 96 login 4 bob 1
+@ 104 logout 4
+@ 108 fault-file player:bob garbage
+@ 110 login 5 bob 1
+@ 118 logout 5
+@ 120 fault-file level-new restore
+@ 520 tp 0 -149.5 121 66.5
+@ 530 tp 0 211.5 121 67.5
+@ 1760 tp 0 -149.5 121 66.5
+@ 1770 fault-chunk 156 6 truncate
+@ 1780 tp 0 60.5 121 66.5

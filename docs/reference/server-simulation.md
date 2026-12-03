@@ -1202,6 +1202,70 @@ skeleton, slimes (natural spawning, seen once and lost when the seeds moved), an
 `Chunk`, `ChunkProviderServer`, `MetadataChunkBlock`, `ChunkCache` and `Teleporter` edges listed
 above.
 
+### Fault and rare-tail cases (56-run BEFORE vs 59-run AFTER, unfrozen)
+
+Three Beta 1.7.3 cases use the fault inputs and the `tp` input. Like the rare-tail cases they are
+committed without `.sha256` files for the integration reseal. Each ran on a cloud VM as one
+unfrozen `--server-lockstep CASE` (4 processes, twins MATCH, the same hash on every rerun) under
+`WORLDLINE_LOCKSTEP_COVERAGE=1`. "Alone" counts the simulation branches the case adds to the 56
+frozen runs by itself.
+
+| Case | Ticks | Targets | Alone | Trace sha256 |
+| --- | ---: | --- | ---: | --- |
+| `mp-fault-saves` | 1820 | list-file, level.dat, player-file and region faults; edited entity, tile and chunk compounds | +35 | `bfc102146bf64bbdbc371d3b809ac2874a315a4131e0df60544f48f72623c1ba` |
+| `mp-fault-border` | 80 | block-place packets past the world border; chest placement beside a double chest; a non-op bucket at spawn | +12 | `89f3448ceb14db2afa2b673a2efa6b3d282d8a967f91de19993f5a9542c2ecdf` |
+| `mp-rare-riders` | 80 | `/kick` of a player riding a pig and of a sleeping player | +2 | `cbe69ede71cea7c4f66012d17aff1b41da06c327b6e829dc391b4df7965865f4` |
+
+Aggregate simulation branches over the 56 frozen runs, measured with the same per-instruction
+analyser: `7,776 -> 7,825 / 8,879` (`92.1% -> 92.7%` of the `8,443` reachable). Branches added
+(union, 49): `World.getBlockId` and `World.getBlockMetadata` past each of the four border edges
+(8, from `Packet53BlockChange` in `handlePlace`), `EntitySnowball` 11 (a resting snowball read
+from NBT: `readEntityFromNBT`, `writeEntityToNBT`, shake, in-ground, own and other tile, the
+1200-tick limit, `onCollideWithPlayer`), `BlockChest` 4 (`canPlaceBlockAt` beside a double chest,
+`isThereANeighborChest`, the 64-stack drop split in `onBlockRemoval`), `Entity.readFromNBT` 3
+(motion past 10 on each axis), `EntityPlayer.readEntityFromNBT` 2 (`SpawnX` without `SpawnY`, then
+without `SpawnZ`), `EntityList` 3 (unknown entity id from NBT and from a spawner, the skip after the
+handler), `Chunk.isAtLocation` 2 (wrong xPos, wrong zPos), `Chunk.addEntity` 2 (an entity outside
+its chunk in x, in z), `EntityPlayerMP.func_30002_A` 2, and one each in `WorldInfo.<init>` (a
+level.dat `Player` tag), `WorldServer.canMineBlock`, `EntityCreeper.readEntityFromNBT` (powered),
+`EntityWolf.readEntityFromNBT` (no owner), `EntityLiving.readEntityFromNBT` (no `Health`),
+`EntityMinecart.readEntityFromNBT` (slot past the chest cart), `EntityPainting.readEntityFromNBT`
+(unknown motive), `Entity.addEntityID`, `World.getCollidingBoundingBoxes`,
+`World.getTopSolidOrLiquidBlock`, `World.updateEntities`, `World.updateEntityWithOptionalForce`
+and `BlockFluid.checkForHarden`.
+
+Exception handlers the cases enter (none was entered by the 56 frozen runs): the `catch
+(Exception)` of `ServerConfigurationManager.saveOps`, `writeBannedPlayers`, `saveBannedList` and
+`saveWhiteList` (list files that are directories), `EntityList.createEntityFromNBT` and
+`TileEntity.createAndLoadEntity` (an `int` id: `ClassCastException` inside the try), and
+`ChunkProviderServer.func_4063_e` (the same chunk loads, then the skip message's second
+`getString` throws again; and a chunk whose compressed bytes are garbage). In excluded code:
+`PlayerNBTManager.writePlayerData` (blocked `_tmp_.dat`), `saveWorldInfoAndPlayer` (blocked
+`level.dat_new`), `getPlayerData` (a player file that is not gzip) and
+`RegionFile.getChunkDataInputStream` (a region file cut short).
+
+Not reachable through these inputs, with the reason:
+
+- The `±32,000,000` guards of `World.setBlock`, `setBlockAndMetadata`, `setBlockMetadata`,
+  `getBlockLightValue_do`, `getSavedLightValue`, `setLightValue`, `canExistingBlockSeeTheSky`,
+  `getHeightValue` (and `setBlockMetadataWithNotify`'s failed set): only world code near a loaded
+  chunk past the border calls them there, and such a chunk never lets the lighting drain end. For
+  a sky-light update of a cell past the border, `getSavedLightValue` answers 15,
+  `canExistingBlockSeeTheSky` false, the computed value is 14, `setLightValue` ignores the cell and
+  `neighborLightPropagationChanged` (whose `blockExists` has no border test) queues the cell
+  again. A probe that teleported players to both corners spent minutes in one `World.tick` drain
+  without finishing the tick.
+- `ChunkProviderServer.func_373_b`'s `catch (IOException)`: `McRegionChunkLoader.saveChunk` catches
+  every exception after `checkSessionLock`, which throws only the unchecked `MinecraftException`.
+  `func_375_a`'s handler wraps `saveExtraChunkData`, which is empty.
+- `BlockSign.getBlockEntity` (`TileEntitySign.newInstance` cannot fail), the `SpawnerAnimals`
+  handlers (constructors of registered mobs), `ChunkBlockMap.<clinit>`, and the `World`
+  light-drain `finally` handlers (an exception there ends the tick).
+- `EntityItem` with infinite yaw or pitch: `Entity.readFromNBT` stores the rotation modulo 360, so
+  an infinite value arrives as NaN and `updateEntityWithOptionalForce` only meets its `isNaN` test.
+- A full region file: `RegionFile` grows the file for every write and the format's 255-sector
+  chunk limit is out of reach of a Beta chunk; both are excluded save-format code.
+
 ### Historical server-gaps snapshot (19-run BEFORE vs 26-run AFTER)
 
 The tables below record the earlier server-gaps run before the setup fixes
