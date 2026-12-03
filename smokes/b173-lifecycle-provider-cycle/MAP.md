@@ -30,5 +30,15 @@ wrong-tool rejection, randomized drop distributions, pressure activation and rel
 GUI/content behavior, rendering, chunk unload, process restart, and mod loading. `breakTicks` and
 `observationTicks` are bounded windows, not hardness or latency claims.
 
+Determinism: every row digs with a tool and a break window, then waits for air.
+The adapter used to report onGround=false in every heartbeat, so EntityPlayer
+divided dig speed by five and the server finished most digs through its delayed-
+harvest path; the obsidian row (diamond pickaxe, which is not effective against
+obsidian in Beta 1.7.3) needed 1500 ticks, and the 26 rows used 637 to 648 s of
+the 660 s child budget on an idle cloud host, so a loaded host timed out inside
+awaitBlock. The lifecycle driver now reports onGround while the standing actor
+digs, as a vanilla client does, and polls the break on those ticks; the cycle
+takes about 420 s. The frozen evidence is unchanged.
+
 Frozen signal:
 `provider=b1.7.3-server-lifecycle,rows=26,passed=26,layers=U-U-U-A+U-U-U-A+U-U-U-S+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-A+U-U-U-S+U-U-U-S+U-U-U-A+U-U-U-S+U-U-U-S,reload=FRESH_LOGINx52,evidence=bf0ae9381a09e8590778edb65f8e0819f4fb8444324d4b5e771dfdb093f99c59,isolation=26-fresh-worlds`.
