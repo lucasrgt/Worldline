@@ -1,0 +1,38 @@
+lockstep-script 4
+# WorldGenDesertWells and surrounding desert biome generation at targeted seed 17320110707 (-1520, 70, -1328).
+seed 17320110707
+rand-seed 1254411001
+dist-seed 1254411002
+math-seed 1254411003
+entity-seed 1254411004
+container-seed 1254411005
+nether-rand-seed 1254411011
+nether-dist-seed 1254411012
+end-rand-seed 1254411021
+end-dist-seed 1254411022
+mobs 1
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type default
+structures 1
+gamemode 0
+difficulty 2
+spawn -1520 70 -1328
+time 6000
+ticks 60
+digest-every 30
+@ 1 login 0 alice 1
+@ 5 abilities 0 1 1 1 0
+@ 8 move 0 5.0 0.0 0.0 0
+@ 11 move 0 5.0 0.0 0.0 0
+@ 14 move 0 5.0 0.0 0.0 0
+@ 17 move 0 5.0 0.0 0.0 0
+@ 20 move 0 5.0 0.0 0.0 0
+@ 23 move 0 5.0 0.0 0.0 0
+@ 26 move 0 5.0 0.0 0.0 0
+@ 29 move 0 5.0 0.0 0.0 0
+@ 32 move 0 5.0 0.0 0.0 0
+@ 35 move 0 5.0 0.0 0.0 0
