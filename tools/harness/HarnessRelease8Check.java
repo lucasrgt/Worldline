@@ -268,7 +268,10 @@ final class HarnessRelease8Check {
         u("mc125-probe", List.of("mc125-gl", "render-gl", "render-bridge"), List.of(mCli),
             "tools/harness/mc125/probe"),
         u("protocol125", sh, none, "tools/harness/protocol125"),
-        u("sensitivity", none, none, "tools/harness/sensitivity/CatalogHooks.java",
+        new Unit("sensitivity-agent", none,
+            List.of("tools/harness/lockstep/agent", "tools/harness/sensitivity/agent"), none, true),
+        u("sensitivity", none, none, "tools/harness/sensitivity/AtlasHooks.java",
+            "tools/harness/sensitivity/AtlasOrderHooks.java", "tools/harness/sensitivity/CatalogHooks.java",
             "tools/harness/sensitivity/DomainHooks.java", "tools/harness/sensitivity/MutationHooks.java"));
   }
 
