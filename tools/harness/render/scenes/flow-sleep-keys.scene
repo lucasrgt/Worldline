@@ -1,0 +1,31 @@
+render-scene 1
+# Exercises GuiSleepMP keyTyped (typing, Enter with message, Enter empty, Escape) and clicking
+# Leave Bed (id=1).
+name flow-sleep-keys
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 18000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen sleep
+hide-gui 0
+health 20
+air 300
+sleep 0 64 0 20
+
+block 0 64 -1 26 0
+block 0 64 0 26 8
+
+probe widgets
+probe type waking
+probe key 28 13
+probe key 28 13
+probe key 1 27
+probe click 1
+probe widgets

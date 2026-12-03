@@ -1,0 +1,65 @@
+render-scene 1
+# Exercises GuiSlotStats pressed column-header icons (0, 1, 2 while mouse held down), column
+# header hover tooltips, item icon hover tooltips (func_27267_a), list-body drag scrolling, and
+# out-of-bounds clicks across both Blocks and Items stats tabs.
+name flow-stats-headers-tooltips
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen pause
+hide-gui 0
+health 20
+air 300
+
+probe-before stat 16777217 42
+probe-before stat 16777218 18
+probe-before stat 16777219 30
+probe-before stat 16777220 99
+probe-before stat 16777221 15
+probe-before stat 16777228 24
+probe-before stat 16842757 64
+probe-before stat 16842802 32
+probe-before stat 16843030 1
+probe-before stat 16843028 2
+probe-before stat 16908289 20
+probe-before stat 16908292 45
+probe-before stat 16908566 55
+probe-before stat 16908564 14
+probe-before stat 16974094 2
+
+probe click 6
+probe click 2
+# Press and hold all 3 column headers (x=198,248,298 y=42) twice for asc/desc & pressed icon
+probe slot-drag 198 42 198 42
+probe slot-drag 198 42 198 42
+probe slot-drag 248 42 248 42
+probe slot-drag 248 42 248 42
+probe slot-drag 298 42 298 42
+probe slot-drag 298 42 298 42
+# Hover all 3 column headers (var4=105 -> [202..220], [252..270], [302..320]) & row item icon (155,66)
+probe slot-drag 210 42 210 42
+probe slot-drag 260 42 260 42
+probe slot-drag 310 42 310 42
+probe slot-drag 155 66 155 66
+# Drag inside list body and click outside bounds (GuiSlot#drawScreen)
+probe slot-drag 210 80 210 130
+probe slot-drag 210 10 210 10
+# Switch to Items tab and repeat header presses + tooltips
+probe click 3
+probe slot-drag 198 42 198 42
+probe slot-drag 198 42 198 42
+probe slot-drag 248 42 248 42
+probe slot-drag 298 42 298 42
+probe slot-drag 210 42 210 42
+probe slot-drag 260 42 260 42
+probe slot-drag 310 42 310 42
+probe slot-drag 155 66 155 66
+probe mouse 155 66 0
