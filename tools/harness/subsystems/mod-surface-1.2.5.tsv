@@ -614,7 +614,7 @@ net/minecraft/src/EntityArrow#arrowCritical:Z	field	1	covered-server
 net/minecraft/src/EntityArrow#arrowShake:I	field	1	covered-server
 net/minecraft/src/EntityArrow#doesArrowBelongToPlayer:Z	field	1	covered-server
 net/minecraft/src/EntityArrow#entityInit:()V	override	1	covered-server
-net/minecraft/src/EntityArrow#func_46023_b:(I)V	method	1	uncovered-client
+net/minecraft/src/EntityArrow#func_46023_b:(I)V	method	1	covered-server
 net/minecraft/src/EntityArrow#getDamage:()D	method	1	covered-server
 net/minecraft/src/EntityArrow#onUpdate:()V	method	1	covered-server
 net/minecraft/src/EntityArrow#onUpdate:()V	override	1	covered-server
@@ -769,10 +769,10 @@ net/minecraft/src/EntityMinecart#decrStackSize:(II)Lnet/minecraft/src/ItemStack;
 net/minecraft/src/EntityMinecart#entityInit:()V	method	1	covered-server
 net/minecraft/src/EntityMinecart#entityInit:()V	override	1	covered-server
 net/minecraft/src/EntityMinecart#fuel:I	field	1	covered-server
-net/minecraft/src/EntityMinecart#func_41023_l:()I	method	1	covered-client-1.2.5
-net/minecraft/src/EntityMinecart#func_41025_i:()I	method	1	covered-client-1.2.5
-net/minecraft/src/EntityMinecart#func_41030_m:()I	method	1	covered-client-1.2.5
-net/minecraft/src/EntityMinecart#func_514_g:(DDD)Lnet/minecraft/src/Vec3D;	method	1	covered-client-1.2.5
+net/minecraft/src/EntityMinecart#func_41023_l:()I	method	1	covered-server
+net/minecraft/src/EntityMinecart#func_41025_i:()I	method	1	covered-server
+net/minecraft/src/EntityMinecart#func_41030_m:()I	method	1	covered-server
+net/minecraft/src/EntityMinecart#func_514_g:(DDD)Lnet/minecraft/src/Vec3D;	method	1	covered-server
 net/minecraft/src/EntityMinecart#func_515_a:(DDDD)Lnet/minecraft/src/Vec3D;	method	1	covered-client-1.2.5
 net/minecraft/src/EntityMinecart#getBoundingBox:()Lnet/minecraft/src/AxisAlignedBB;	override	1	covered-server
 net/minecraft/src/EntityMinecart#getCollisionBox:(Lnet/minecraft/src/Entity;)Lnet/minecraft/src/AxisAlignedBB;	override	1	covered-server
@@ -873,8 +873,8 @@ net/minecraft/src/EntityThrowable	class	1	covered-server
 net/minecraft/src/EntityThrowable#<init>:(Lnet/minecraft/src/World;)V	method	1	covered-server
 net/minecraft/src/EntityThrowable#<init>:(Lnet/minecraft/src/World;DDD)V	method	1	covered-server
 net/minecraft/src/EntityThrowable#<init>:(Lnet/minecraft/src/World;Lnet/minecraft/src/EntityLiving;)V	method	1	covered-server
-net/minecraft/src/EntityThrowable#func_40074_d:()F	override	1	covered-client-1.2.5
-net/minecraft/src/EntityThrowable#func_40077_c:()F	override	1	covered-client-1.2.5
+net/minecraft/src/EntityThrowable#func_40074_d:()F	override	1	covered-server
+net/minecraft/src/EntityThrowable#func_40077_c:()F	override	1	covered-server
 net/minecraft/src/EntityThrowable#onImpact:(Lnet/minecraft/src/MovingObjectPosition;)V	override	1	covered-server
 net/minecraft/src/EntityVillager	class	1	covered-server
 net/minecraft/src/EntityWolf	class	1	covered-server
@@ -1133,7 +1133,7 @@ net/minecraft/src/Item#fishCooked:Lnet/minecraft/src/Item;	field	1	covered-serve
 net/minecraft/src/Item#fishRaw:Lnet/minecraft/src/Item;	field	1	covered-server
 net/minecraft/src/Item#flint:Lnet/minecraft/src/Item;	field	2	covered-server
 net/minecraft/src/Item#flintAndSteel:Lnet/minecraft/src/Item;	field	1	covered-server
-net/minecraft/src/Item#func_46056_k:()Z	method	1	covered-client-1.2.5
+net/minecraft/src/Item#func_46056_k:()Z	method	1	covered-server
 net/minecraft/src/Item#func_46057_a:(II)I	method	1	covered-client-1.2.5
 net/minecraft/src/Item#func_46057_a:(II)I	override	1	covered-client-1.2.5
 net/minecraft/src/Item#func_46058_c:()Z	override	1	covered-client-1.2.5
@@ -1316,7 +1316,7 @@ net/minecraft/src/ItemTool#getStrVsBlock:(Lnet/minecraft/src/ItemStack;Lnet/mine
 net/minecraft/src/ItemTool#getStrVsBlock:(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/Block;)F	override	1	covered-server
 net/minecraft/src/ItemTool#hitEntity:(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityLiving;Lnet/minecraft/src/EntityLiving;)Z	method	1	covered-server
 net/minecraft/src/ItemTool#hitEntity:(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityLiving;Lnet/minecraft/src/EntityLiving;)Z	override	1	covered-server
-net/minecraft/src/ItemTool#isFull3D:()Z	override	1	uncovered-client
+net/minecraft/src/ItemTool#isFull3D:()Z	override	1	covered-client-1.2.5
 net/minecraft/src/ItemTool#onBlockDestroyed:(Lnet/minecraft/src/ItemStack;IIIILnet/minecraft/src/EntityLiving;)Z	method	1	covered-server
 net/minecraft/src/ItemTool#onBlockDestroyed:(Lnet/minecraft/src/ItemStack;IIIILnet/minecraft/src/EntityLiving;)Z	override	1	covered-server
 net/minecraft/src/ItemTool#toolMaterial:Lnet/minecraft/src/EnumToolMaterial;	field	1	covered-server
@@ -1500,7 +1500,7 @@ net/minecraft/src/Packet3Chat	class	1	covered-wire
 net/minecraft/src/Packet3Chat#<init>:(Ljava/lang/String;)V	method	1	covered-wire
 net/minecraft/src/PathNavigate	class	1	covered-server
 net/minecraft/src/PathNavigate#clearPathEntity:()V	method	1	covered-server
-net/minecraft/src/PathNavigate#func_48664_a:(Z)V	method	1	covered-client-1.2.5
+net/minecraft/src/PathNavigate#func_48664_a:(Z)V	method	1	covered-server
 net/minecraft/src/PathNavigate#setBreakDoors:(Z)V	method	1	covered-server
 net/minecraft/src/PlayerCapabilities	class	2	covered-server
 net/minecraft/src/PlayerCapabilities#isCreativeMode:Z	field	2	covered-server
@@ -1591,7 +1591,7 @@ net/minecraft/src/RenderManager	class	1	covered-client-1.2.5
 net/minecraft/src/RenderManager#instance:Lnet/minecraft/src/RenderManager;	field	1	covered-client-1.2.5
 net/minecraft/src/RenderManager#playerViewY:F	field	1	covered-client-1.2.5
 net/minecraft/src/SaveHandler	class	1	covered-server
-net/minecraft/src/SaveHandler#getSaveDirectory:()Ljava/io/File;	method	1	covered-client-1.2.5
+net/minecraft/src/SaveHandler#getSaveDirectory:()Ljava/io/File;	method	1	covered-server
 net/minecraft/src/ScaledResolution	class	1	covered-client-1.2.5
 net/minecraft/src/ScaledResolution#<init>:(Lnet/minecraft/src/GameSettings;II)V	method	1	covered-client-1.2.5
 net/minecraft/src/ScaledResolution#getScaledHeight:()I	method	1	covered-client-1.2.5
@@ -1840,7 +1840,7 @@ net/minecraft/src/WorldInfo#getDimension:()I	method	1	covered-server
 net/minecraft/src/WorldInfo#getWorldName:()Ljava/lang/String;	method	1	covered-client-1.2.5
 net/minecraft/src/WorldInfo#getWorldTime:()J	method	1	covered-server
 net/minecraft/src/WorldProvider	class	3	covered-server
-net/minecraft/src/WorldProvider#func_48217_e:()Z	method	1	covered-client-1.2.5
+net/minecraft/src/WorldProvider#func_48217_e:()Z	method	1	covered-server
 net/minecraft/src/WorldProvider#isHellWorld:Z	field	1	covered-server
 net/minecraft/src/WorldProvider#worldType:I	field	2	covered-server
 net/minecraft/src/WorldSavedData	class	1	covered-server
