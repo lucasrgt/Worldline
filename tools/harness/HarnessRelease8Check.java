@@ -44,6 +44,7 @@ final class HarnessRelease8Check {
   private static final Set<String> HOST_ONLY_FILES = Set.of(
       "tools/harness/render/RenderOracle.java", "tools/harness/render/launcher/RenderRewriter.java",
       "tools/harness/render/launcher/RenderAblation.java",
+      "tools/harness/render/launcher/RenderAblationSky.java",
       "tools/harness/clientstep/ClientLockstep.java",
       "tools/harness/clientstep/launcher/ClientstepLauncher.java",
       "tools/harness/clientstep/launcher/ClientstepIntermediaryRemap.java",

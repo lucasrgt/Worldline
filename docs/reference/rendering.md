@@ -11,9 +11,9 @@ The render & GUI oracle executes the real Minecraft Beta 1.7.3 client renderer a
 strictly offscreen on software Mesa `llvmpipe` with no visible window, no X11 or Wayland display
 connection, no wall clock, no background network or audio threads, and deterministically seeded
 randomness. It freezes raw framebuffer SHA-256 digests and perceptual-tolerant image statistics
-across **192 canonical scenes** and **1328 frames**: **157 still scenes** (`render-scene 1` /
+across **202 canonical scenes** and **1338 frames**: **167 still scenes** (`render-scene 1` /
 `render-evidence 1`; 19 baseline scenes, 49 coverage scenes, 76 probe scenes, 9 render noise
-scenes and 4 visual criteria scenes) covering Overworld
+scenes and 14 visual criteria scenes) covering Overworld
 & Nether terrain, the Beta 1.7.3 video options matrix, entity angle and hurt-effect closeups,
 first-person arm/item and F5 third-person views, block render-type closeups, every reachable
 `GuiScreen` subclass, container hover tooltips, a first-party procedural texture pack, GUI flows
@@ -119,7 +119,7 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/native/worldline_render_gl.c` | Minimal Mesa EGL surfaceless + OpenGL + occlusion-query JNI shim |
 | `tools/harness/render/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
 | `tools/harness/render/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
-| `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo), ASM `RenderRewriter`, and the calibrate-only mapped-twin defects `RenderAblation` |
+| `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo), ASM `RenderRewriter`, and the calibrate-only mapped-twin defects `RenderAblation` and `RenderAblationSky` |
 | `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderRoi`, `RenderAblationHooks`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
@@ -163,6 +163,7 @@ sequence).
 | `drop` / `minecart` / `boat` / `arrow` / `painting` | Non-mob entity showcase directives |
 | `tnt` / `falling` / `projectile` | Primed TNT, falling sand, and `snowball\|fireball\|lightning` entities |
 | `roi` | `NAME X Y W H GW GH`: a framebuffer rectangle (pixels, top-left origin) whose statistics the evidence records as a `roi` line (Evidence formats); `W` and `H` divide by the `GW x GH` luma cell grid |
+| `blobs` | `NAME X Y W H MIN`: a framebuffer rectangle whose pixels at BT.601 luma `MIN` (1..255) or above the evidence records as a `blobs` line (Evidence formats): their count, 8-connected components, largest component, mean luma and centroid |
 
 ### Sequence extension directives (`render-scene 2` only)
 
@@ -494,6 +495,16 @@ roi <name> [frame=<i>] x=<X> y=<Y> w=<W> h=<H> mean=r:<.4f>,g:<.4f>,b:<.4f> luma
 per-pixel BT.601 luma (`(77r + 150g + 29b) >> 8`), and `<cells>` the `GW x GH` rounded cell luma
 means, cells separated by spaces and rows by `;`. Scenes without `roi` directives are unchanged.
 
+A `blobs` directive adds a line in the same place:
+
+```text
+blobs <name> [frame=<i>] x=<X> y=<Y> w=<W> h=<H> min=<MIN> pixels=<P> count=<C> max=<M> luma=<.4f> cx=<.4f> cy=<.4f>
+```
+
+`pixels` counts the pixels at luma `MIN` or above, `count` their 8-connected components and `max`
+the largest one; `luma` is their mean luma and `cx`, `cy` their centroid in framebuffer pixels
+(`-1` with no pixel).
+
 ### Animation sequences (`render-evidence 2`)
 
 - Header adds `sequence ticks=<N> step=<S> partials=<...> frames=<F>`, `sequence_sha256` (SHA-256
@@ -523,7 +534,8 @@ presentation. Sequence dumps are written per frame under
 `calibrate` builds the twins, runs each deliberate defect on the **mapped twin only**, and compares
 the output with the frozen evidence (which both twins produce byte for byte). A defect is a
 load-time transform: `launcher/RenderAblation.java` rewrites RetroMCP-named classes as the scene
-class loader defines them (`-Dworldline.ablation=NAME`), and `GL11` handles the three GL-level
+class loader defines them (`-Dworldline.ablation=NAME`; the light, sky, vignette and smooth
+lighting defects live in `launcher/RenderAblationSky.java`), and `GL11` handles the three GL-level
 defects (`no-fog`, `no-vignette`, `fog-color`). Game files on disk are never changed.
 `RenderLauncher` refuses an ablation for any main class other than `MappedRenderMain` and for
 pre-rewritten (Java 8) twins, and a transform that finds none of its sites fails the run.
@@ -574,7 +586,7 @@ to `127x` (missing vignette in the cave by `2.2x–12x`, missing fog by `3.5x–
 ### Renderer noise floor
 
 Legitimate noise is what another correct renderer changes. `calibrate` measures it with five
-mapped-twin runs over ten scenes (the five criteria scenes, `terrain-day-fancy`,
+mapped-twin runs over twenty scenes (the fifteen criteria scenes, `terrain-day-fancy`,
 `opt-cave-ao-on`, `gui-inventory`, `gui-main-menu`, `anim-block-break`):
 
 | Run | Change | Whole-frame result | Worst gate ratio |
@@ -583,14 +595,18 @@ mapped-twin runs over ten scenes (the five criteria scenes, `terrain-day-fancy`,
 | `noise-threads-4` | `LP_NUM_THREADS=4` | byte-identical | `0` |
 | `noise-vector-128` | `LP_NATIVE_VECTOR_WIDTH=128` (`llvmpipe (LLVM 23.1.5, 128 bits)`) | byte-identical | `0` |
 | `noise-no-linear-rast` | `LP_PERF=no_rast_linear` | byte-identical | `0` |
-| `noise-subpixel-a` | every projection moved by `+0.30, +0.20` pixels | edge pixels move | `0.58` |
-| `noise-subpixel-b` | every projection moved by `-0.25, +0.40` pixels | edge pixels move | `0.67` |
+| `noise-subpixel-a` | every projection moved by `+0.30, +0.20` pixels | edge pixels move | `1.38` |
+| `noise-subpixel-b` | every projection moved by `-0.25, +0.40` pixels | edge pixels move | `1.78` |
 
 llvmpipe is deterministic across its thread count, vector width and rasterizer paths, so those
 runs give a zero floor. The sub-pixel runs (`-Dworldline.noise.jitter=X,Y`, applied by `GL11`
 after every projection `glLoadIdentity`, GUI included) move every triangle edge the way another
-GPU's rasterization rules and precision do; they set the floor. The worst sub-pixel run stays
-under every whole-frame gate (gate ratio `0.67`, `anim-item-spin-bob`, `LumaMax 8`).
+GPU's rasterization rules and precision do; they set the floor. Outside the glowstone-wall scenes
+the worst sub-pixel run stays under every whole-frame gate (gate ratio `0.67`,
+`anim-item-spin-bob`, `LumaMax 8`). `feature-vignette-cave` and `feature-vignette-fast` fill the
+frame with glowstone at about 1.2 pixels per texel; a sub-pixel offset moves that texture enough to
+exceed the 3D `LumaL1` and `LumaL2` gates (gate ratio `1.10` to `1.78`). The six whole-frame gates
+do not hold for those two scenes; their region criteria do.
 
 ### Visual acceptance criteria
 
@@ -606,8 +622,25 @@ threshold, and the ablation signal must reach twice the threshold (`calibrate` f
 | GUI block icon lighting | `gui-item-light-flat`: `GuiContainer.drawScreen` and `GuiIngame.renderGameOverlay` call `disableStandardItemLighting` instead of `enableStandardItemLighting` (one colour on every face) | `gui-inventory`, `gui-chest`, `gui-tooltip-inventory`, `hud-gameplay`, `feature-gui-block-light` | caught `1.75x–3.08x`, by `LumaMax` only | `face-ratio` wool top/left/right | `0.03` | `0.0146` | `0.492` (`16.4x`) | yes |
 | GUI block icon lighting | same | `feature-gui-block-light` | (above) | `face-ratio` stone top/left/right | `0.03` | `0.0147` | `0.496` (`16.5x`) | yes |
 | World face shading | `face-shade-flat`: multipliers `0.5/0.6/0.8` become `1.0` in both `RenderBlocks` standard-block paths | `terrain-day-fancy`, `terrain-day-fast`, `blocks-showcase`, `block-closeup-slabs-stairs`, `feature-face-light` | caught `2.16x–14.31x` | `face-ratio` cube top/left/right | `0.03` | `0.0012` | `0.380` (`12.7x`) | yes |
-| Light curve | `light-linear`: `lightBrightnessTable` made linear between the same end points (`WorldProvider`, `WorldProviderHell`) | `terrain-night`, `opt-cave-ao-on`, `terrain-nether` | caught `2.76x–50.8x` | whole-frame | | `0.67` | | yes |
-| Smooth lighting follows the option | `ao-inverted`: `Minecraft.isAmbientOcclusionEnabled` returns the opposite | `opt-cave-ao-on`, `opt-cave-ao-off`, `noise-block-edges-seams` | caught `4.31x–9.14x` | whole-frame | | `0.67` | | yes |
+| Light curve | `light-linear`: `lightBrightnessTable` made linear between the same end points (`WorldProvider`, `WorldProviderHell`) | `terrain-night`, `opt-cave-ao-on`, `terrain-nether`, `feature-light-ramp` | caught `2.76x–60.6x` | `face-ratio` glowstone ramp `g14`..`g0` | `0.03` | `0` | `0.275` (`9.2x`) | yes |
+| Light curve | same | `feature-light-ramp` | (above) | `face-ratio` `g14`, torch ramp `t14`..`t0` | `0.03` | `0` | `0.275` (`9.2x`) | yes |
+| Torch light level | `torch-light-15`: `Block` static init gives the torch light value `1.0` (15) instead of `0.9375` (14) | `terrain-night`, `opt-cave-ao-on`, `feature-light-ramp` | unchanged on `terrain-night`, caught `5.74x–14.9x` | `face-ratio` `g14`, torch ramp `t14`..`t0` | `0.03` | `0` | `0.274` (`9.1x`) | yes |
+| Darkness at light 0 | `light-floor`: `WorldProvider.generateLightBrightnessTable` floor `0.15` instead of `0.05` | `opt-cave-ao-on`, `hud-vignette-cave`, `feature-light-ramp`, `feature-night-sky` | caught `4.79x–32.7x` | `roi-mean` `g0`, `t0`, dark corner | `2.0` | `0.008` | `22.6` (`11.3x`) | yes |
+| Darkness at light 0 | same | `feature-night-sky` | (above) | `roi-mean` wool at sky light 4 | `2.0` | `0.286` | `21.0` (`10.5x`) | yes |
+| Night sky light | `night-skylight`: `World.calculateSkylightSubtracted` scales by `8` instead of `11` (sky light 7 at midnight) | `terrain-night`, `opt-ao-night-on`, `feature-night-sky` | caught `1.69x–4.77x` | `roi-mean` wool at sky light 4 | `2.0` | `0.286` | `21.0` (`10.5x`) | yes |
+| Night fog and sky | `night-fog`: `WorldProvider.func_4096_a` night floor `0.18, 0.18, 0.21` instead of `0.06, 0.06, 0.09` (day colour kept) | `terrain-night`, `feature-night-sky` | caught `19.6x–21.2x` | `roi-mean` horizon | `2.0` | `0.013` | `16.8` (`8.4x`) | yes |
+| Star count | `star-count`: `RenderGlobal.renderStars` tries 750 stars instead of 1500 | `feature-night-sky`, `feature-moon` | missed (`0.25x–0.33x`) | `blob-count` stars (34 at luma 32) | `0.15` | `0.029` | `0.560` (`3.7x`) | yes (criterion) |
+| Star size | `star-size`: star half-size `0.5 + 0.5 r` instead of `0.25 + 0.25 r` | same | missed (`0.83x–0.99x`) | `blob-size` stars | `0.15` | `0.027` | `1.323` (`8.8x`) | yes (criterion) |
+| Star brightness | `star-bright`: `World.getStarBrightness` peaks at `1.0` instead of `0.5` | same | missed (`0.83x–0.96x`) | `blob-luma` stars | `8` | `0.021` | `187.1` (`23.4x`) | yes (criterion) |
+| No stars by day | `stars-by-day`: `World.getStarBrightness` returns `0.5` at every time | `terrain-day-fancy`, `opt-sky-clouds-fancy`, `feature-sun` | missed (`0.17x–0.30x`) | `blob-count` clear day sky (0 at luma 200) | `0.15` | `0` | `2.944` (`19.6x`) | yes (criterion) |
+| Sun size | `sun-size`: `RenderGlobal.renderSky` sun half-size `40` instead of `30` | `feature-sun` | caught `2.30x` | `blob-pixels` sun core (2652 pixels at luma 250) | `0.15` | `0` | `0.549` (`3.7x`) | yes |
+| Moon size | `moon-size`: moon half-size `30` instead of `20` | `feature-moon` | caught `8.50x` | `blob-pixels` moon (1156 pixels at luma 80) | `0.15` | `0` | `0.855` (`5.7x`) | yes |
+| Sun and moon position | `celestial-linear`: `WorldProvider.calculateCelestialAngle` returns the time fraction without its cosine easing | `terrain-night`, `feature-sky-sunset`, `feature-sun`, `feature-moon` | caught `6.25x–172x` | `blob-centroid` sun | `3` | `0.707` | `72.4` (`24.1x`) | yes |
+| Sun and moon position | same | `feature-moon` | (above) | `blob-centroid` moon | `3` | `0` | `33.0` (`11.0x`) | yes |
+| Smooth lighting follows the option | `ao-inverted`: `Minecraft.isAmbientOcclusionEnabled` returns the opposite | `opt-cave-ao-on`, `opt-cave-ao-off`, `noise-block-edges-seams`, `feature-ao-on`, `feature-ao-off`, `feature-ao-fast` | caught `4.31x–9.14x` | `face-ratio` open floor, beside each wall, inner corner (on) | `0.03` | `0.0058` | `0.535` (`17.8x`) | yes |
+| Smooth lighting follows the option | same | `feature-ao-off` | (above) | `face-ratio` the same regions (off) | `0.03` | `0.0041` | `0.308` (`10.3x`) | yes |
+| Smooth lighting follows the option | same | `feature-ao-fast` | (above) | `face-ratio` the same regions (fast, on) | `0.03` | `0.0058` | `0.535` (`17.8x`) | yes |
+| Smooth lighting weights | `ao-face-weight`: each vertex average `(a + b + c + face) / 4` of `renderStandardBlockWithAmbientOcclusion` becomes `(a + b + c + 2 face) / 5` (24 sites) | `opt-cave-ao-on`, `noise-block-edges-seams`, `feature-ao-on` | missed in the cave (`0.80x`), caught `1.81x–1.83x` | `face-ratio` the same regions (on) | `0.03` | `0.0058` | `0.106` (`3.5x`) | yes (criterion) |
 | Fog present | `no-fog` (`GL11`) | `terrain-day-fancy`, `terrain-nether`, `terrain-underwater`, `opt-lava-fog` | caught `23.2x–127x` | whole-frame | | `0.67` | | yes |
 | Fog start | `fog-start`: `GL_FOG_START` at `0.5` instead of `0.25` of the far plane | `terrain-day-fancy`, `noise-grazing-flat`, `terrain-nether` | caught `10.9x–19.7x`; Nether unchanged (it uses its own fog distances) | whole-frame | | `0.67` | | yes |
 | Fog colour | `fog-color` (`GL11`): `GL_FOG_COLOR` 15% darker than the clear colour | `terrain-day-fancy`, `noise-grazing-flat`, `terrain-nether` | caught `1.75x–36.1x` | whole-frame | | `0.67` | | yes |
@@ -621,7 +654,10 @@ threshold, and the ablation signal must reach twice the threshold (`calibrate` f
 | Dropped item bob speed | `item-bob`: bob at `sin(age / 5)` instead of `sin(age / 10)` | same | missed on both old scenes, `8.17x` on the new sequence | `roi-motion` diamond and log | `4.6` | `2.264` | `12.65` (`2.8x`) | yes |
 | Hotbar selection position | `hotbar-offset`: the `- 1` of `w / 2 - 91 - 1 + 20 * slot` dropped (2 pixels right) | `hud-gameplay`, `hud-overlays`, `terrain-day-fancy`, `feature-hotbar-select` | missed everywhere (`0.33x–0.58x`) | `roi-dssim` frame | `0.10` | `0.0486` | `0.326` (`3.3x`) | yes (criterion) |
 | Font shadow | `font-shadow-off`: `drawStringWithShadow` skips its shadow `renderString` | `gui-main-menu`, `gui-options`, `hud-overlays`, `feature-hotbar-select` | caught `1.25x–2.25x`; missed on the chat line (`0.67x`) | `roi-profile` chat line | `8` | `0` | `43` (`5.4x`) | yes |
-| Vignette | `no-vignette` (`GL11`) | `terrain-day-fancy`, `opt-cave-ao-on` | caught `11.8x` in the cave (no vignette at full daylight) | whole-frame | | `0.67` | | yes |
+| Vignette | `no-vignette` (`GL11`) | `terrain-day-fancy`, `opt-cave-ao-on`, `feature-vignette-day`, `feature-vignette-cave` | caught `11.8x–39.6x` in the dark (no vignette at full daylight) | `face-ratio` centre, three left-edge regions (dark) | `0.05` | `0.0123` | `0.574` (`11.5x`) | yes |
+| Vignette follows light | `vignette-inverted`: `GuiIngame.renderVignette` takes `1 - brightness` of its argument first (full vignette in daylight, almost none in the dark) | `hud-vignette-day`, `hud-vignette-cave`, `feature-vignette-day`, `feature-vignette-cave` | caught `5.28x–71.5x` | `face-ratio` the same regions (dark) | `0.05` | `0.0123` | `0.545` (`10.9x`) | yes |
+| Vignette follows light | same | `feature-vignette-day` | (above) | `face-ratio` the same regions (day) | `0.05` | `0.0125` | `0.593` (`11.9x`) | yes |
+| No vignette when fast | `vignette-fast`: the `Minecraft.isFancyGraphicsEnabled` check of `GuiIngame.renderGameOverlay` reads true (the run loop does not settle a fast vignette, so it shows near `1.0`) | `terrain-day-fast`, `opt-cave-fast`, `feature-vignette-fast` | caught `16.7x–74.4x` | `face-ratio` the same regions (fast, dark) | `0.05` | `0.0249` | `0.604` (`12.1x`) | yes |
 | Damage tint | `hurt-tint-off`: the `RenderLiving` red overlay alpha `0.4` becomes `0` | `entity-hurt-effects`, `anim-entity-hurt` | caught `3.11x–4.20x` | whole-frame | | `0.67` | | yes |
 | Block-break crack order | `crack-reverse`: crack texture `240 + (9 - stage)` | `anim-block-break` | caught `1.72x` | whole-frame | | `0.67` | | yes (thin margin) |
 
@@ -637,6 +673,20 @@ frames of a sequence:
   `C2 = (0.03 * 255)^2`).
 - `roi-motion`: mean absolute difference between the two cell-wise frame-to-frame luma deltas,
   worst frame pair. A constant offset cancels; a different speed does not.
+- `blob-pixels`, `blob-count`, `blob-size`: `|ln|` of the ratio of the bright-pixel counts, the
+  component counts or the mean component sizes (`(pixels + 1) / (count + 1)`), each count plus
+  one; a factor of two reads `0.69`.
+- `blob-luma`: absolute difference of the bright pixels' mean luma (`0..255`).
+- `blob-centroid`: distance between the bright-pixel centroids (pixels).
+
+Region placement keeps the noise floor low. Floor cells seen straight down at a whole number of
+pixels per block show the same texels in every cell, so a sub-pixel offset moves each region the
+same way and the ratios between them do not change: the light ramp reads `0` noise. The glowstone
+top face (`g15`) is frozen but in no criterion: its texture against the wool reference moves the
+ratio by `0.032` under the sub-pixel runs, over half of `0.03`, and no defect here changes level
+15 itself (the torch criterion separates 14 from 15). The vignette regions are `96x96` on the left
+edge (the toast and the arm cover the right corners) with threshold `0.05`: the glowstone and wool
+walls carry `0.012` to `0.025` of texture noise, and the defects move the ratio by `0.54` to `0.60`.
 
 The six whole-frame gates miss four defects entirely (hotbar position, item spin, item bob, and the
 biome sky colour outside sky-filled frames) and catch three only near the noise floor (GUI block
@@ -644,6 +694,9 @@ lighting by `LumaMax` alone, `1.75x` on `gui-chest`; font shadow `1.25x` on the 
 `1.72x`). The region criteria catch each with a gap of `2.2x` to `16.5x` over the threshold while
 the noise floor stays at or under half of it. The sky criterion is the weakest real defect
 (`2.7x`): Beta's sky changes little with temperature. Crack order has no region criterion yet.
+The gates also miss every star defect (`0.17x–0.99x`) and the smooth-lighting weights in the
+cave (`0.80x`); the blob and floor criteria catch them with gaps of `3.5x` to `23.4x`.
+`feature-ao-fast` renders the same frame as `feature-ao-on`: smooth lighting is its own option.
 
 ## JaCoCo 0.8.12 render & GUI coverage (before vs after)
 
@@ -809,6 +862,16 @@ Frozen 4/4 for the region criteria of Visual acceptance criteria; each carries `
 | `feature-face-light` | 3x3x3 white wool cube, full sky light, fast graphics: top and two side faces | `408440` | `rgba_sha256` `1cfaace5a53a8f2726bb48e623819152c548e8c378009c0f7c12f0a11b8c6969` |
 | `feature-hotbar-select` | Hotbar slot 4 selected and a chat line, flat clear colour behind (Tiny render distance) | `406132` | `rgba_sha256` `51a4dc296c562b9e384a49f83e21988da518586b1d73520d7ba020557bdfebcc` |
 | `feature-sky-sunset` | Time 12000: sky band and sunset glow | `408440` | `rgba_sha256` `1054e729dd3665222ac8dd2aa070a5b00495204ac3541530372b261c72d4cf4a` |
+| `feature-light-ramp` | Closed hall under the flat world at midnight, fast graphics, from above: wool floor beside a glowstone block (levels 14 to 0, `g14`..`g0`), its top face (`g15`), floor beside a floor torch (`t14`..`t0`) and a corner at light 0 | `408440` | `rgba_sha256` `912fcbbb53fa3e9c2afce619d83f095895e4a3fc44207f5564d8f247c2283802` |
+| `feature-night-sky` | Midnight over a wool plain, fancy graphics: star blobs (luma 32), fogged horizon, wool at sky light 4 | `408440` | `rgba_sha256` `57151b968600c04115f9ee2f1bd2acf5551f4d17b4bd5a911dc2ea6339fac2ba` |
+| `feature-moon` | Time 16000, facing the moon 54.5 degrees up toward -Z: moon blob (luma 80) | `408440` | `rgba_sha256` `db29c7cae01f8f0e0188ee2eec5b700b021508b2b3811a8e8f2d6a40abe458fe` |
+| `feature-sun` | Time 2000, facing the sun 42 degrees up toward -Z: sun core blob (luma 250), clear sky with no star (luma 200) | `408440` | `rgba_sha256` `ae5ecaded485c89a8ab509019bf055218d1b08615b13a07d1d83decabbe42e3b` |
+| `feature-vignette-day` | Wool wall in full sky light at noon, HUD on: centre and three left-edge regions | `406208` | `rgba_sha256` `70f8743da939745d0c5aee90004a3156b4e4126e43d65c234e2c6c6b952147bf` |
+| `feature-vignette-cave` | Glowstone wall 18 blocks ahead in a closed hall, player at light 0, fancy graphics: the same regions | `406208` | `rgba_sha256` `09596f3f8cab0313ff173ba0ceb6b4effa7757cf5972844f4bf67588b873ea38` |
+| `feature-vignette-fast` | The same hall with fast graphics (no vignette) | `406208` | `rgba_sha256` `16516972137b7ce9e0c839dd6c51da91cf5f71552116b4d2d5e019fe67fcd8e4` |
+| `feature-ao-on` | Wool floor and an L of wool walls at noon from above, smooth lighting on: open floor, the floor beside each wall and the inner corner (same quadrant of each cell) | `408440` | `rgba_sha256` `a7f67ef1f2e2ce135a72d1aa98bf37be4e4b688cda1effad269627430edb03e2` |
+| `feature-ao-off` | The same, smooth lighting off | `408440` | `rgba_sha256` `de6f9d6d37d8e3fe5ca7dbb5845cbc3e7a92063987e1ac1ad20fd27cec0b2aa6` |
+| `feature-ao-fast` | The same, fast graphics with smooth lighting on (the same frame as `feature-ao-on`) | `408440` | `rgba_sha256` `a7f67ef1f2e2ce135a72d1aa98bf37be4e4b688cda1effad269627430edb03e2` |
 | `anim-item-spin-bob` | Dropped log and diamond, `ticks=40 step=2 partials=0.00` (20 frames, `19/19` active pairs, max cell delta `108`) | | `sequence_sha256` `1797d379e4f44d1766a48dffbe15e69bc4b24185e10635c5823920c63a76287a` |
 
 ## Animation sequence suite and frozen digests (16 scenes, 640 frames)
