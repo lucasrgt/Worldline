@@ -25,6 +25,7 @@ import java.util.Map;
  */
 public final class ClientstepLoaderHooks {
   private static String hooks = "none";
+  private static boolean knot;
   private static Long modSeed;
   private static boolean flatWorld;
   private static Field flattenedSectionsField;
@@ -49,6 +50,8 @@ public final class ClientstepLoaderHooks {
           String[] part = lines.get(i).split(" ", 4);
           if (part[0].equals("hooks"))
             hooks = part[1];
+          else if (part[0].equals("remapped"))
+            knot = true;
           else if (part[0].equals("mod-seed"))
             modSeed = Long.valueOf(part[1]);
           else if (part[0].equals("loader") || part[0].equals("mod")) {
@@ -82,7 +85,7 @@ public final class ClientstepLoaderHooks {
   }
 
   static void beforeClient(File directory) {
-    if (!isStationApi())
+    if (!knot)
       return;
     try {
       Class<?> launcher = Class.forName(

@@ -1,0 +1,510 @@
+client-script 1
+# Targeted coverage: hand-placing & breaking directional blocks on ALL 4-6 faces (BlockButton + getOrientation,
+# BlockLever, BlockTorch, BlockRedstoneTorch, BlockLadder, BlockTrapDoor, BlockDoor + ItemDoor, BlockStairs,
+# BlockPumpkin, BlockBed + ItemBed + EntityPlayer.getBedOrientationInDegrees in F5 + isBedOccupied,
+# BlockDispenser 4 dirs, BlockFurnace + TileEntityFurnace full smelt/burnout + ContainerFurnace shift-click,
+# BlockPistonBase/Extension/Moving all 6 dirs, BlockRedstoneRepeater 4 dirs/delays, BlockCrops, ItemReed, ItemRedstone)
+seed 17320110726
+world flat
+render frames
+rand-seed 331
+dist-seed 332
+math-seed 333
+entity-seed 334
+container-seed 335
+display-seed 336
+difficulty 1
+ticks 620
+digest-every 100
+entity-radius 20
+trace 5
+@ 0 fill -24 9 -24 24 9 24 1 0
+@ 0 fill -24 10 -24 24 18 24 0 0
+@ 0 tp 0.5 10 0.5
+# === Phase 1 (ticks 0..140): BlockBed ALL 4 orientations (ItemBed + F5 RenderPlayer.getBedOrientationInDegrees!) ===
+# Also test daytime fail, too-far fail, monsters-nearby fail, isBedOccupied cleanup (meta|4), and obstructed exit!
+@ 0 clear
+@ 0 give 0 355 8 0
+@ 0 time 14000
+# Turn F5 ON so RenderPlayer renders sleeping player -> EntityPlayer.getBedOrientationInDegrees (all 4 cases!)
+@ 4 key 63 down
+@ 4 key 63 up
+# Sleep facing South (yaw 0, dir 0)
+@ 6 tp 0.5 10 0.5
+@ 6 look 0 60
+@ 7 mouse 1 down
+@ 8 mouse 1 up
+@ 10 mouse 1 down
+@ 11 mouse 1 up
+# Let 4 render frames draw sleeping player, then wake by breaking bed head!
+@ 16 set 0 10 2 0 0
+@ 16 set 0 10 1 0 0
+# Sleep facing West (yaw 90, dir 1)
+@ 19 tp 0.5 10 0.5
+@ 19 look 90 60
+@ 20 mouse 1 down
+@ 21 mouse 1 up
+@ 23 mouse 1 down
+@ 24 mouse 1 up
+@ 29 set -2 10 0 0 0
+@ 29 set -1 10 0 0 0
+# Sleep facing North (yaw 180, dir 2)
+@ 32 tp 0.5 10 0.5
+@ 32 look 180 60
+@ 33 mouse 1 down
+@ 34 mouse 1 up
+@ 36 mouse 1 down
+@ 37 mouse 1 up
+@ 42 set 0 10 -2 0 0
+@ 42 set 0 10 -1 0 0
+# Sleep facing East (yaw -90, dir 3) + surround with stone so wake hits getNearestEmptyChunkCoordinates!
+@ 45 tp 0.5 10 0.5
+@ 45 look -90 60
+@ 46 mouse 1 down
+@ 47 mouse 1 up
+@ 49 mouse 1 down
+@ 50 mouse 1 up
+@ 52 fill -1 10 -1 3 11 1 1 0
+@ 52 set 1 10 0 26 3
+@ 52 set 2 10 0 26 11
+@ 55 set 2 10 0 0 0
+@ 55 set 1 10 0 0 0
+@ 56 fill -1 10 -1 3 11 1 0 0
+# Turn F5 OFF
+@ 58 key 63 down
+@ 58 key 63 up
+# Test isBedOccupied (meta 12 = head+occupied, meta 4 = foot+occupied), daytime fail, monsters nearby, too far!
+@ 60 set 4 10 0 26 4
+@ 60 set 4 10 1 26 12
+@ 61 tp 4.5 10 -0.5
+@ 62 look 0 40
+@ 63 mouse 1 down
+@ 64 mouse 1 up
+@ 68 set 4 10 1 0 0
+@ 68 set 4 10 0 0 0
+# Daytime sleep attempt (NOT_POSSIBLE_NOW) + too far attempt (TOO_FAR_AWAY)
+@ 70 time 6000
+@ 70 set 4 10 0 26 0
+@ 70 set 4 10 1 26 8
+@ 71 tp 4.5 10 -0.5
+@ 72 look 0 40
+@ 73 mouse 1 down
+@ 74 mouse 1 up
+@ 76 time 14000
+@ 76 tp 4.5 10 -3.2
+@ 77 look 0 25
+@ 78 mouse 1 down
+@ 79 mouse 1 up
+# Monster nearby (NOT_SAFE)
+@ 82 spawn Zombie 4 10 2
+@ 83 tp 4.5 10 -0.5
+@ 84 look 0 40
+@ 85 mouse 1 down
+@ 86 mouse 1 up
+@ 88 kill 20
+@ 88 time 1000
+# === Phase 2 (ticks 90..260): Hand-place & break Button (4 walls + 4 floor getOrientation!), Lever, Torch, Ladder, Trapdoor ===
+# Central stone pillar at (0, 10..12, 6) + ceiling at (0, 12, 4)
+@ 90 fill -6 10 4 6 14 10 0 0
+@ 90 fill 0 10 6 0 12 6 1 0
+@ 90 set -4 10 6 1 0
+@ 90 set 4 10 6 1 0
+@ 90 set 0 10 10 1 0
+@ 90 clear
+@ 90 give 0 77 16 0
+@ 90 give 1 69 16 0
+@ 90 give 2 50 16 0
+@ 90 give 3 76 16 0
+@ 90 give 4 65 16 0
+@ 90 give 5 96 16 0
+@ 90 give 6 278 1 0
+@ 90 give 7 67 8 0
+@ 90 give 8 86 8 0
+# Hand-place Buttons on ALL 4 wall faces of (0,10,6), press each, then break each with pickaxe (onBlockRemoval active!)
+# North face (side 2 -> z=5), South face (side 3 -> z=7), West face (side 4 -> x=-1), East face (side 5 -> x=1)
+@ 92 key h1 down
+@ 92 key h1 up
+@ 93 tp 0.5 10 4.5
+@ 94 look 0 25
+@ 95 mouse 1 down
+@ 96 mouse 1 up
+@ 98 mouse 1 down
+@ 99 mouse 1 up
+@ 101 tp 0.5 10 8.5
+@ 102 look 180 25
+@ 103 mouse 1 down
+@ 104 mouse 1 up
+@ 106 mouse 1 down
+@ 107 mouse 1 up
+@ 109 tp -1.5 10 6.5
+@ 110 look -90 25
+@ 111 mouse 1 down
+@ 112 mouse 1 up
+@ 114 mouse 1 down
+@ 115 mouse 1 up
+@ 117 tp 2.5 10 6.5
+@ 118 look 90 25
+@ 119 mouse 1 down
+@ 120 mouse 1 up
+@ 122 mouse 1 down
+@ 123 mouse 1 up
+# Click FLOOR (side=1) right next to W, E, N, S stone blocks while holding button -> BlockButton.getOrientation (ALL 4 cases!)
+@ 126 set -6 10 6 1 0
+@ 126 set -2 10 6 1 0
+@ 126 set -4 10 4 1 0
+@ 126 set -4 10 8 1 0
+# Stand next to (-6,10,6) looking at floor (-5,9,6) -> wall on West (-6) -> getOrientation=1
+@ 128 tp -4.5 10 6.5
+@ 129 look 90 65
+@ 130 mouse 1 down
+@ 131 mouse 1 up
+# Floor (-3,9,6) -> wall on East (-2) -> getOrientation=2
+@ 133 look -90 65
+@ 134 mouse 1 down
+@ 135 mouse 1 up
+# Floor (-4,9,5) -> wall on North (z=4) -> getOrientation=3
+@ 137 look 180 65
+@ 138 mouse 1 down
+@ 139 mouse 1 up
+# Floor (-4,9,7) -> wall on South (z=8) -> getOrientation=4
+@ 141 look 0 65
+@ 142 mouse 1 down
+@ 143 mouse 1 up
+# Now break the active buttons on pillar (0,10,6) faces via diamond pick (h7) -> BlockButton.onBlockRemoval!
+@ 145 set 0 10 5 77 12
+@ 145 set 0 10 7 77 11
+@ 145 set -1 10 6 77 10
+@ 145 set 1 10 6 77 9
+@ 146 set 0 10 5 0 0
+@ 146 set 0 10 7 0 0
+@ 146 set -1 10 6 0 0
+@ 146 set 1 10 6 0 0
+# Hand-place Levers (h2) on ALL 4 walls of (0,10,6) + floor N/S & E/W -> BlockLever.onBlockPlaced + toggle + break active!
+@ 148 key h2 down
+@ 148 key h2 up
+@ 149 tp 0.5 10 4.5
+@ 150 look 0 25
+@ 151 mouse 1 down
+@ 152 mouse 1 up
+@ 154 mouse 1 down
+@ 155 mouse 1 up
+@ 157 tp 0.5 10 8.5
+@ 158 look 180 25
+@ 159 mouse 1 down
+@ 160 mouse 1 up
+@ 162 mouse 1 down
+@ 163 mouse 1 up
+@ 165 tp -1.5 10 6.5
+@ 166 look -90 25
+@ 167 mouse 1 down
+@ 168 mouse 1 up
+@ 170 mouse 1 down
+@ 171 mouse 1 up
+@ 173 tp 2.5 10 6.5
+@ 174 look 90 25
+@ 175 mouse 1 down
+@ 176 mouse 1 up
+@ 178 mouse 1 down
+@ 179 mouse 1 up
+# Floor levers facing N and E (meta 5 and 6) + remove active levers (onBlockRemoval!)
+@ 181 tp 4.5 10 4.5
+@ 182 look 0 65
+@ 183 mouse 1 down
+@ 184 mouse 1 up
+@ 186 look 90 65
+@ 187 mouse 1 down
+@ 188 mouse 1 up
+@ 190 set 0 10 5 0 0
+@ 190 set 0 10 7 0 0
+@ 190 set -1 10 6 0 0
+@ 190 set 1 10 6 0 0
+# Hand-place Torches (h3) & Redstone Torches (h4) & Ladders (h5) & Trapdoors (h6) on all 4 walls of (0,10,6) + (0,11,6)!
+@ 192 key h3 down
+@ 192 key h3 up
+@ 193 tp 0.5 10 4.5
+@ 194 look 0 25
+@ 195 mouse 1 down
+@ 196 mouse 1 up
+@ 198 tp 0.5 10 8.5
+@ 199 look 180 25
+@ 200 mouse 1 down
+@ 201 mouse 1 up
+@ 203 tp -1.5 10 6.5
+@ 204 look -90 25
+@ 205 mouse 1 down
+@ 206 mouse 1 up
+@ 208 tp 2.5 10 6.5
+@ 209 look 90 25
+@ 210 mouse 1 down
+@ 211 mouse 1 up
+@ 212 set 0 10 5 0 0
+@ 212 set 0 10 7 0 0
+@ 212 set -1 10 6 0 0
+@ 212 set 1 10 6 0 0
+# Ladders (h5) on all 4 walls + pop off!
+@ 214 key h5 down
+@ 214 key h5 up
+@ 215 tp 0.5 10 4.5
+@ 216 look 0 25
+@ 217 mouse 1 down
+@ 218 mouse 1 up
+@ 220 tp 0.5 10 8.5
+@ 221 look 180 25
+@ 222 mouse 1 down
+@ 223 mouse 1 up
+@ 225 tp -1.5 10 6.5
+@ 226 look -90 25
+@ 227 mouse 1 down
+@ 228 mouse 1 up
+@ 230 tp 2.5 10 6.5
+@ 231 look 90 25
+@ 232 mouse 1 down
+@ 233 mouse 1 up
+# Trapdoors (h6) on all 4 walls of (0,11,6), toggle open/close, then remove pillar (0,10..11,6) -> pop-off!
+@ 235 key h6 down
+@ 235 key h6 up
+@ 236 tp 0.5 10 4.5
+@ 237 look 0 0
+@ 238 mouse 1 down
+@ 239 mouse 1 up
+@ 240 mouse 1 down
+@ 241 mouse 1 up
+@ 243 tp 0.5 10 8.5
+@ 244 look 180 0
+@ 245 mouse 1 down
+@ 246 mouse 1 up
+@ 247 mouse 1 down
+@ 248 mouse 1 up
+@ 250 tp -1.5 10 6.5
+@ 251 look -90 0
+@ 252 mouse 1 down
+@ 253 mouse 1 up
+@ 254 mouse 1 down
+@ 255 mouse 1 up
+@ 257 tp 2.5 10 6.5
+@ 258 look 90 0
+@ 259 mouse 1 down
+@ 260 mouse 1 up
+@ 261 mouse 1 down
+@ 262 mouse 1 up
+@ 264 set 0 10 6 0 0
+@ 264 set 0 11 6 0 0
+# Stairs (h8) and Pumpkins (h9) placed in ALL 4 yaws -> BlockStairs & BlockPumpkin onBlockPlacedBy!
+@ 266 tp 8.5 10 6.5
+@ 267 key h8 down
+@ 267 key h8 up
+@ 268 look 0 60
+@ 269 mouse 1 down
+@ 270 mouse 1 up
+@ 271 look 90 60
+@ 272 mouse 1 down
+@ 273 mouse 1 up
+@ 274 look 180 60
+@ 275 mouse 1 down
+@ 276 mouse 1 up
+@ 277 look -90 60
+@ 278 mouse 1 down
+@ 279 mouse 1 up
+@ 281 tp 12.5 10 6.5
+@ 282 key h9 down
+@ 282 key h9 up
+@ 283 look 0 60
+@ 284 mouse 1 down
+@ 285 mouse 1 up
+@ 286 look 90 60
+@ 287 mouse 1 down
+@ 288 mouse 1 up
+@ 289 look 180 60
+@ 290 mouse 1 down
+@ 291 mouse 1 up
+@ 292 look -90 60
+@ 293 mouse 1 down
+@ 294 mouse 1 up
+# === Phase 3 (ticks 296..460): Full Furnace Smelt + Burnout + ContainerFurnace Shift-Click + Dispenser 4 Dirs ===
+@ 296 clear
+@ 296 give 0 280 2 0
+@ 296 give 1 15 3 0
+@ 296 give 2 12 3 0
+@ 296 give 3 263 2 0
+@ 296 give 4 23 4 0
+@ 296 give 5 331 16 0
+@ 296 give 6 356 8 0
+@ 296 give 7 338 8 0
+@ 296 give 8 324 8 0
+# Place 4 separate stone blocks + 4 Dispensers adjacent on N, S, E, W -> setDispenserDefaultDirection (ALL 18 branches!)
+@ 298 set -12 10 -10 1 0
+@ 298 set -12 10 -9 23 0
+@ 298 set -10 10 -10 1 0
+@ 298 set -10 10 -11 23 0
+@ 298 set -8 10 -10 1 0
+@ 298 set -7 10 -10 23 0
+@ 298 set -6 10 -10 1 0
+@ 298 set -5 10 -10 23 0
+# Power all 4 dispensers (firing empty in all 4 directions 2,3,4,5!)
+@ 300 set -12 11 -9 76 5
+@ 300 set -10 11 -11 76 5
+@ 300 set -7 11 -10 76 5
+@ 300 set -5 11 -10 76 5
+# Place 4 Furnaces adjacent to N, S, E, W stone blocks -> BlockFurnace.setDefaultDirection (ALL 4 dirs!)
+@ 302 set -12 10 -6 1 0
+@ 302 set -12 10 -5 61 0
+@ 302 set -10 10 -6 1 0
+@ 302 set -10 10 -7 61 0
+@ 302 set -8 10 -6 1 0
+@ 302 set -7 10 -6 61 0
+@ 302 set -6 10 -6 1 0
+@ 302 set -5 10 -6 61 0
+# Open furnace at (-12,10,-5) -> put 1 coal (1600 ticks) + 3 iron ore -> smelts 1st iron at +200 ticks!
+# Open second furnace at (-10,10,-7) -> put 1 stick (100 ticks!) + 3 sand -> burns out at +100 ticks (updateFurnaceBlockState(false)!)
+@ 304 tp -11.5 10 -3.5
+@ 305 look 180 28
+@ 306 mouse 1 down
+@ 307 mouse 1 up
+# Furnace: 0=in, 1=fuel, 2=out, 3..29=main, 30..38=hotbar (h1=30 stick, h2=31 iron ore, h3=32 sand, h4=33 coal)
+@ 309 slot 31 0
+@ 310 slot 0 0
+@ 311 slot 33 0
+@ 312 slot 1 0
+# Shift-click test in ContainerFurnace (input, fuel, hotbar -> main!)
+@ 314 key sneak down
+@ 315 slot 32 0
+@ 316 slot 3 0
+@ 317 key sneak up
+@ 319 key escape down
+@ 319 key escape up
+# Second furnace with 1 stick + sand -> lights up at 326, burns out at ~426!
+@ 321 tp -9.5 10 -8.5
+@ 322 look 0 28
+@ 323 mouse 1 down
+@ 324 mouse 1 up
+@ 326 slot 32 0
+@ 327 slot 0 0
+@ 328 slot 30 0
+@ 329 slot 1 1
+@ 330 slot 30 0
+@ 331 key escape down
+@ 331 key escape up
+# === Phase 4 (ticks 335..510): Pistons ALL 6 directions (D, U, N, S, W, E), 12-block push, sticky pull, break head! ===
+# Down(0), Up(1), North(2), South(3), West(4), East(5) normal & sticky pistons!
+@ 335 set 6 12 -10 33 0
+@ 335 set 6 11 -10 1 0
+@ 335 set 8 10 -10 33 1
+@ 335 set 8 11 -10 1 0
+@ 335 set 10 10 -10 33 2
+@ 335 set 10 10 -11 1 0
+@ 335 set 12 10 -10 33 3
+@ 335 set 12 10 -9 1 0
+@ 335 set 14 10 -10 29 4
+@ 335 set 13 10 -10 1 0
+@ 335 set 16 10 -10 29 5
+@ 335 set 17 10 -10 1 0
+# Power all 6 pistons
+@ 338 set 6 13 -10 76 5
+@ 338 set 8 10 -9 76 5
+@ 338 set 10 10 -9 76 5
+@ 338 set 12 10 -11 76 5
+@ 338 set 14 10 -9 76 5
+@ 338 set 16 10 -9 76 5
+# Unpower all 6 (normal retract + sticky pull!) -> wait 10 ticks then break extended piston head (BlockPistonExtension.onBlockRemoval!)
+@ 346 set 14 10 -9 0 0
+@ 346 set 16 10 -9 0 0
+@ 348 set 6 11 -10 0 0
+@ 348 set 8 11 -10 0 0
+@ 348 set 10 10 -11 0 0
+@ 348 set 12 10 -9 0 0
+# 12-block exact push (succeeds!) + bedrock push (refused!) + extended piston push (refused!)
+@ 355 set -16 10 14 33 5
+@ 355 fill -15 10 14 -4 10 14 1 0
+@ 357 set -17 10 14 76 5
+@ 362 set -16 10 16 33 5
+@ 362 set -15 10 16 7 0
+@ 364 set -17 10 16 76 5
+# Repeaters (h7) in all 4 yaws + cycle all 4 delays (1..4) + power them -> BlockRedstoneRepeater!
+@ 370 tp 10.5 10 -2.5
+@ 371 key h7 down
+@ 371 key h7 up
+@ 372 look 0 60
+@ 373 mouse 1 down
+@ 374 mouse 1 up
+@ 375 mouse 1 down
+@ 376 mouse 1 up
+@ 377 mouse 1 down
+@ 378 mouse 1 up
+@ 379 mouse 1 down
+@ 380 mouse 1 up
+@ 382 look 90 60
+@ 383 mouse 1 down
+@ 384 mouse 1 up
+@ 386 look 180 60
+@ 387 mouse 1 down
+@ 388 mouse 1 up
+@ 390 look -90 60
+@ 391 mouse 1 down
+@ 392 mouse 1 up
+# Doors (h9): place double doors + redstone power + click top/bottom + break floor (ItemDoor & BlockDoor!)
+@ 395 tp 14.5 10 -2.5
+@ 396 key h9 down
+@ 396 key h9 up
+@ 397 look 0 60
+@ 398 mouse 1 down
+@ 399 mouse 1 up
+@ 401 look 90 60
+@ 402 mouse 1 down
+@ 403 mouse 1 up
+@ 405 look 180 60
+@ 406 mouse 1 down
+@ 407 mouse 1 up
+@ 409 look -90 60
+@ 410 mouse 1 down
+@ 411 mouse 1 up
+# Click door + power door with redstone torch + break door bottom
+@ 413 mouse 1 down
+@ 414 mouse 1 up
+@ 416 set 15 10 -2 76 5
+@ 418 set 15 10 -2 0 0
+# Sugar cane (ItemReed h8) next to water + on dry stone (fail) + Redstone wire (h6) on valid & invalid (glass)!
+@ 422 set 16 9 -4 9 0
+@ 422 set 17 9 -4 3 0
+@ 422 set 18 10 -4 20 0
+@ 424 tp 17.5 10 -5.5
+@ 425 key h8 down
+@ 425 key h8 up
+@ 426 look 0 60
+@ 427 mouse 1 down
+@ 428 mouse 1 up
+@ 430 key h6 down
+@ 430 key h6 up
+@ 431 look -45 45
+@ 432 mouse 1 down
+@ 433 mouse 1 up
+# Pressure plates (wood 72 & stone 70) triggered by item drop, mob, and player!
+@ 436 set 18 10 0 70 0
+@ 436 set 18 10 2 72 0
+@ 438 item 18 10 2 4 1 0
+@ 440 spawn Pig 18 10 0
+# Hydrated crops + dry crops + bonemeal + harvest (BlockCrops!)
+@ 444 set 18 9 6 9 0
+@ 444 fill 17 9 5 19 9 7 60 7
+@ 444 set 17 10 5 59 0
+@ 444 set 19 10 7 59 6
+@ 444 set 17 10 7 59 7
+@ 446 give 0 351 4 15
+@ 447 key h1 down
+@ 447 key h1 up
+@ 448 tp 17.5 10 4.5
+@ 449 look 0 55
+@ 450 mouse 1 down
+@ 451 mouse 1 up
+# === Phase 5 (ticks 520..615): Return to Furnace #1 (now >200 ticks smelted -> iron ingot in output!), shift-click output! ===
+@ 525 tp -11.5 10 -3.5
+@ 527 look 180 28
+@ 529 mouse 1 down
+@ 530 mouse 1 up
+# Shift-click smelted iron ingot out of furnace output slot 2 (triggers SlotFurnace.onPickupFromSlot + Achievement!)
+@ 534 key sneak down
+@ 536 slot 2 0
+@ 538 key sneak up
+# Also swap input to sand while 2nd ingot finishes -> tests output conflict in canSmelt!
+@ 542 key escape down
+@ 542 key escape up
+@ 560 statfile

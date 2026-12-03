@@ -1,21 +1,21 @@
 ---
-title: Babric and Ornithe server lockstep comparison
-description: Evidence-backed comparison of the Babric (StationAPI) and Ornithe (Calamus gen2) Beta 1.7.3 server-simulation twins.
+title: Babric and Ornithe lockstep comparison
+description: Evidence-backed comparison of the Babric (StationAPI) and Ornithe (Calamus gen2) Beta 1.7.3 server-simulation and client-simulation twins.
 status: stable
 since: 2.0
 ---
 
-# Babric and Ornithe server lockstep comparison
+# Babric and Ornithe lockstep comparison
 
-Worldline runs two Fabric/Knot runtime-namespace twins against the same official Minecraft Beta
-1.7.3 server JAR (`033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d`) on JDK
-`21.0.13+9`:
+Worldline runs two Fabric/Knot runtime-namespace twins against the official Minecraft Beta 1.7.3
+server JAR (`033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d`) and client JAR
+(`af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c`) on JDK `21.0.13+9`:
 
 - **Babric (`stationapi`, `stationapi+probe`):** `fabric-loader-0.19.3` with
   `babric-intermediary-b1.7.3` and `stationapi-2.0.0-alpha.6.5`.
 - **Ornithe (`ornithe`, `ornithe+probe`):** `fabric-loader-0.19.3` with
-  `calamus-intermediary-gen2-b1.7.3` and no mods (loader-neutral), or with the first-party probe
-  `worldline-probe-ornithe` (native-era).
+  `calamus-intermediary-gen2-b1.7.3` and no mods (loader-neutral), or with the first-party probes
+  `worldline-probe-ornithe` (server) and `worldline-probe-ornithe-client` (client, native-era).
 
 Both variants share the exact same `fabric-loader-0.19.3`, ASM `9.10.1` suite, and
 `sponge-mixin-0.17.3` binaries, isolating the differences between Babric+StationAPI and
@@ -129,3 +129,80 @@ loader workarounds, it separates **loader/mapping neutrality** from **API-layer 
    workbench placement, and Caffeine `ForkJoinPool.commonPool` / `ThreadLocalRandom` hazards)
    remain the checklist to verify across the port (see
    [StationAPI divergence root causes](stationapi-divergences.md)).
+
+## 8. Client lockstep (`KnotClient`) comparison
+
+Both ecosystems also run headlessly against official `minecraft-b1.7.3-client.jar`
+(`af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c`, 747 classes including 69
+unobfuscated `com/jcraft/*` and `paulscode/*` audio classes) through Fabric Loader's `KnotClient`
+(`ClientstepKnot`, [Client simulation](client-simulation.md)). `ClientstepIntermediaryRemap`
+mechanically derives the intermediary driver package from the pinned Tiny v2 mappings
+(`net/minecraft/ClientstepMain` for Babric; `net/minecraft/unmapped/ClientstepMain` for Calamus
+gen2), and `ClientstepKnot` isolates each mapping archive into a content-keyed
+`intermediary-<16hex>` twin directory published atomically under a file lock.
+
+### 8.1 Client stack, mappings, headless/EGL requirements, and JDK pins
+
+| Dimension | `stationapi` (Babric `KnotClient`) | `ornithe` (Ornithe Calamus gen2 `KnotClient`) | Root cause |
+| --- | --- | --- | --- |
+| Main class and entry redirect | `KnotClient`; `ClientstepAgent` redirects `AppletMain#main` -> `net/minecraft/ClientstepMain` | `KnotClient`; `ClientstepAgent` redirects `AppletMain#main` -> `net/minecraft/unmapped/ClientstepMain` | Same `fabric-loader-0.19.3` `AppletMain` entry; `ClientstepLoaderHooks.beforeClient` sets `AppletLauncher.gameDir` before `Minecraft.<init>` runs `EntrypointPatch` |
+| Client mapping coverage (`clientOfficial`) | 678 / 747 client JAR classes mapped (+41 server-only entries in Tiny v2); 2,713 renamed fields (+2 identity); 2,075 renamed methods (+41 identity); 6 packages (`net/minecraft`, `net/minecraft/client`, `net/minecraft/isom`, `argo/{format,jdom,saj}`) | 678 / 747 client JAR classes mapped (0 extra client entries); 2,713 renamed fields (+0 identity); 2,070 renamed methods (+1 identity); 3 packages (`net/minecraft/unmapped`, `net/minecraft/client`, `net/minecraft/isom`) | Both cover every obfuscated client class and leave `com/jcraft/*` and `paulscode/*` unmapped |
+| Remapped `client-intermediary.jar` content SHA-256 | `9f94e8454f4ca38cbf04841de8c742ce688385000b8211addc790cec73a97611` | `ace2e39767c8217605b8fa4ecd16cbbad93170cbd29a12404c741231e4676f2e` | Distinct deterministic TinyRemapper outputs under `.fabric/remappedJars/minecraft-1.0.0-beta.7.3-0.19.3/client-intermediary.jar` |
+| Runtime libraries and heap | 15 pinned JARs + `stationapi-2.0.0-alpha.6.5` (33+ nested JARs); `-Xmx1g` | 6 pinned JARs (`ornithe`: ASM x5 + `sponge-mixin-0.17.3`); +3 (`guava`, `failureaccess`, `gson`) for `ornithe+probe`; `-Xmx1g` | Pure Ornithe loads no logging facade, Caffeine, Fastutil, or DataFixerUpper unless a mod adds them |
+| Display / EGL / LWJGL requirements | 100% headless (`CLIENTSTEP_HEADLESS=awt:true,display:false,lwjgl-natives:false`); no X11/Wayland/EGL needed in clientstep (requires `GL11` texture/max-size and `Drawable`/`SharedDrawable` stand-ins for Arsenic startup queries) | 100% headless (`CLIENTSTEP_HEADLESS=awt:true,display:false,lwjgl-natives:false`); no X11, Wayland, Mesa EGL, or extra GL stand-ins beyond vanilla clientstep | Pure Ornithe invokes no extra OpenGL or LWJGL probes beyond vanilla Beta 1.7.3 |
+| Workarounds and JVM flags | `-Djava.util.concurrent.ForkJoinPool.common.parallelism=0`, `-javaagent:stationapi-agent.jar`, `-XX:hashCode=2`, `loader.mod-seed`, `loader.hooks=stationapi` (6 Minecraft mixin lifecycle calls), `FlattenedWorldStorage` wrapper, `FlattenedChunk` section reader | `-Dfabric.fixPackageAccess=true`, `-Dfabric.gameVersion=b1.7.3`; `loader.hooks=none`; no extra agent, no `-XX:hashCode=2`, no `ForkJoinPool` override, no storage wrapper | Every StationAPI client workaround neutralizes StationAPI internals (Caffeine pools, fastutil identity maps, flattened chunks), not `KnotClient` |
+| Minimum JDK and pinned JDK | JDK 17+ (StationAPI bytecode), pinned `temurin-21.0.13+9` | JDK 8+ for `ornithe` (`--release 8` clientstep driver), JDK 17+ for `ornithe+probe` (`--release 17` probe bytecode); both sealed on `temurin-21.0.13+9` | Pure Ornithe ships Java 8 compatible loader/mappings; `JvmThroughput` one-core flags are trace-invariant |
+
+### 8.2 Client hazard surface and neutrality across all 35 vanilla scripts
+
+Every loader-neutral client variant runs all 35 vanilla Beta 1.7.3 headless client scripts
+(`tools/harness/clientstep/evidence/*.script`, spanning `client-trace` levels 1 through 5) in two
+isolated intermediary `KnotClient` processes and compares each agreed trace against frozen vanilla.
+
+| Metric | `stationapi` (Babric `KnotClient`) | `ornithe` (Ornithe Calamus gen2 `KnotClient`) | Root cause |
+| --- | --- | --- | --- |
+| 2-process `intermediary` MATCH | 35 / 35 | **35 / 35** | Both are deterministic across fresh `KnotClient` JVMs |
+| Byte-identical to frozen vanilla | 4 / 35 (`basics`, `basics-logic-only`, `exploring`, `settings-keys`) | **35 / 35** (every headless client script, `trace 1` through `trace 5`) | Pure Ornithe injects no texture binder replacements, chunk format changes, or gameplay mixins |
+| Divergent cases (`neutral.divergence`) | 31 / 35: 16 `trace 2..5` cases at tick 0 (`station-renderer-arsenic` replaces the 9 vanilla `TextureFX` binders) and 15 `trace 1` flat-world cases at ticks 4..7 (`FlattenedChunk` null-section skylight returns 15 under elevated roofs) | **0 / 35** | Confirms that all 31 Babric+StationAPI client divergences originate in StationAPI (`station-renderer-arsenic` and `FlattenedChunk`), not in Fabric Loader `KnotClient` or bytecode remapping |
+| Archive wildcards (`hazard.archive.N`) | 8 (`datafixerupper`, `fastutil`, `gson`, `guava`, `log4j-api`, `log4j-core`, `mixinextras`, `slf4j-api`) | **0** (`ornithe`); **1** (`mixinextras-fabric-0.5.4.jar` for `ornithe+probe`) | No StationAPI nested dependency libraries are loaded |
+| Individual hazard sites (`hazard.N`) | 198 (`stationapi`); 185 (`stationapi+probe`) | **6** (`ornithe`, all in `fabric-loader-0.19.3!mixinextras-fabric-0.5.4.jar`); **0** (`ornithe+probe`, 0 in probe classes, 0 added to game classes) | Matches the exact 6 MixinExtras bootstrap sites seen on `KnotServer` |
+
+### 8.3 First-party client probe execution (`stationapi+probe` versus `ornithe+probe`)
+
+| Surface | `stationapi+probe` (`probe-surfaces`) | `ornithe+probe` (`probe-surfaces`) |
+| --- | --- | --- |
+| Probe artifact and build | Universal Gradle + Fabric Loom + Babric Loom Extension JAR (`worldline-probe-stationapi`, `10,720` B) | Standalone `RemapServerJar` (`clientOfficial`) + `javac --release 17 -proc:none` (`worldline-probe-ornithe-client`, `13,994` B, offline, deterministic SHA-256 `db5048c8...`); leaves `worldline-probe-ornithe` server JAR (`14,835` B, `3a73ac00...`) unchanged |
+| Entrypoints and mixins | `stationapi:event_bus` (`UnsafeEvents`) | Standard Fabric `main` (`ModInitializer`) + `client` (`ClientModInitializer`), plus Sponge Mixin `@Invoker` (`BlockEntity`, `CraftingManager`, `Entities`, `Packet`) and `@Inject` (`OverworldChunkGenerator` decoration, `Minecraft.runTick` client tick counter) |
+| Script and trace level | `client-script 2`, `trace 1` (`6f427f24...`) | `client-script 2`, `trace 2` (`6c9e3392...`, 2/2 MATCH, `JvmThroughput` invariant) |
+| Blocks, items, entities, crafting | Extended block 256 (`FlattenedChunk`), item 2258, unnumbered `worldline:probe_walker`, `worldline:probe_block_entity`, 3x3 workbench crafting | Vanilla ID space: block 210 (`worldlineProbeBlock`), item 12010 (`worldlineProbeItem`), numbered entity 110 (`WorldlineProbeWalker`), `WorldlineProbeTE`, scheduled block metadata pulses (`210 1`), 3x3 workbench crafting of `12010:1:0` |
+| Client-side hook proof in trace | Item damage `0->1->2` (singleplayer `0xFE` loopback), `r`/`te`/`nbt=` lines | Item damage `0->1->2`, `ProbePacket` (`0xE7`) serialize/deserialize loopback, `ClientModInitializer` + `MinecraftTickMixin` + `GuiIngame` HUD chat lines (`worldline:ornithe_probe init=1 ticks=13/27 use=1/2 pkt=0xE7:1/2`), all 9 vanilla `TextureFX` hashes intact (`tfx`), plus `r`/`te`/`nbt=` lines |
+| Sealed client PIN `evidence.sha256` | `stationapi`: `3bdf8fea3ab9819df0b24d13c32ccddda5b1bf25a9a23ce332f5d316d69f6a62`; `stationapi+probe`: `27bb9fa8fb36d4df0b6fcd3b4e819b73b3d9a4f491266f963c89ef5445397b38` | `ornithe`: `336b2055993e20c65369bd2f55f3951038cc69db7356b12db61b6c7cc77664c8`; `ornithe+probe`: `3fd7f1694b092c2dbe9e561066a96bbe403ea6d094aa0ade20891acb63895ca0` |
+
+## 9. Ornithe on Minecraft 1.2.5
+
+Variant `ornithe` of game `1.2.5` runs the official 1.2.5 server JAR
+(`19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1`) under the same
+`fabric-loader-0.19.3` and runtime libraries, with `calamus-intermediary-gen2-1.2.5`
+(`4cb7f0a46c883b71eac6754b62c21835ea8c4366cab85b971df5579a01b24969`) and no mods. The loader flags
+are Ornithe Meta's generation-2 1.2.5 server profile: `-Dfabric.fixPackageAccess=true` and
+`-Dfabric.gameVersion=1.2.5`. Fabric remaps the JAR to
+`.fabric/remappedJars/minecraft-1.2.5-0.19.3/server-intermediary.jar`
+(`455a8f671b323ce9b7be1f49ab6bd5b988e1f820d2d8d77af5c122716ee37ab5`). The agent meets the same six
+MixinExtras sites as on Beta, and nothing else.
+
+All 31 vanilla 1.2.5 `server-simulation` cases equal the frozen vanilla traces byte for byte, with no
+`neutral.difference` or `neutral.divergence`; both intermediary runs of each case are identical.
+
+The first runs diverged at `setup` in every case. The root causes were in the harness, not in Ornithe:
+
+| Symptom | Root cause | Fix |
+| --- | --- | --- |
+| The twin could not be generated | The 1.2.5 twin's Forge class names three fields only Forge adds, which LockstepRemap required in the official JAR | Reflection strings in `OfficialLockstepForge*` that name no official field stay as they are; that class runs only under Forge |
+| `NoSuchMethodException` writing NBT | The twin looked up `NBTBase.write` by the name `a`, which LockstepRemap reads as a field | The twin finds the method by signature |
+| `NoSuchFieldError` in `ChunkCoordIntPair.compareTo` | The game's agent policy lines (`noop`, `comparable`, `tickset`) used official names, and Knot loads intermediary names | `ServerLockstepKnot.intermediaryPolicy` renames them through the variant's mappings |
+| `dist`, `cave` and `rng` differ at `setup` | The twin named its Random roles (`ge` is World) by string, so no game `Random` got its seed under intermediary names | The roles use class literals, which LockstepRemap renames |
+
+The knot command also passes the game's twin options, so a 1.2.5 Knot twin runs with
+`-XX:hashCode=2` for the tree bins of `World.scheduledTickSet`, as the official twin does. With these
+fixes the vanilla 1.2.5 (31 cases), `forge-1.2.5` (7 cases) and Beta `ornithe` (19 cases) frozen
+hashes still verify.

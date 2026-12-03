@@ -1,0 +1,128 @@
+"""Pack Doctor: check a pack, export a private report per author, diff two packs, run the runtime checks on
+the official JAR, and heal a world across an ID change. Every output stays under local/pack-doctor/."""
+
+import argparse
+from pathlib import Path
+import re
+import sys
+
+from facts import ROOT
+from pack_input import load_pack
+import report_data
+import report_page
+
+LOCAL = ROOT / "local/pack-doctor"
+
+
+def slug(text):
+    return re.sub(r"[^A-Za-z0-9_.-]+", "-", text).strip("-") or "pack"
+
+
+def out_dir(args, *parts):
+    return Path(args.out).resolve() if args.out else LOCAL.joinpath(*map(slug, parts))
+
+
+def cmd_check(args):
+    import checkup
+    pack = load_pack(args.pack, args.base)
+    client = load_pack(args.client, args.base) if args.client else None
+    vanilla = (Path(args.vanilla).resolve(),) * 2 if args.vanilla else None
+    findings, mods, checks, era = checkup.run(pack, args.java + 44 if args.java else None, client, vanilla)
+    costs = []
+    if args.runtime:
+        import runtime
+        extra, extra_checks, costs = runtime.run(pack, facts_mods(mods), args)
+        findings += extra
+        checks += extra_checks
+    baseline = report_data.load(Path(args.baseline)) if args.baseline else None
+    report = report_data.build(pack, era, mods, checks, findings, costs, baseline)
+    page = report_page.write(out_dir(args, "reports", pack.name), report)
+    counts = {s: sum(f["severity"] == s for f in report["findings"]) for s in ("broken", "warning", "info")}
+    print(f"{len(mods)} mods; {counts['broken']} broken, {counts['warning']} warning, {counts['info']} info; {page}")
+    return 1 if counts["broken"] else 0
+
+
+def facts_mods(mods):
+    return {m["id"]: m for m in mods}
+
+
+def cmd_report(args):
+    report = report_data.load(Path(args.report))
+    scoped = report_data.for_author(report, args.author)
+    directory = Path(args.out).resolve() if args.out else Path(args.report).resolve().parent / "authors"
+    page = report_page.write(directory, scoped, "report-" + slug(args.author))
+    print(f"{len(scoped['mods'])} mods, {len(scoped['findings'])} findings for {args.author}; {page}")
+    return 0
+
+
+def cmd_diff(args):
+    import pack_diff
+    return pack_diff.main(args)
+
+
+def cmd_heal(args):
+    import heal
+    return heal.main(args)
+
+
+def cmd_integrity(args):
+    import integrity
+    return integrity.main(args)
+
+
+def parser():
+    cli = argparse.ArgumentParser(prog="pack-doctor", description=__doc__)
+    sub = cli.add_subparsers(dest="command", required=True)
+    check = sub.add_parser("check", help="static checks, and runtime checks with --runtime")
+    check.add_argument("pack", help="pack manifest JSON or a directory of archives")
+    check.add_argument("--base", default="", help="Worldline variant whose loaders the pack runs on")
+    check.add_argument("--client", help="the client pack of the same mods, for id agreement")
+    check.add_argument("--java", type=int, help="Java feature release the pack runs on (default 17 for Fabric "
+                       "and StationAPI packs, else 8)")
+    check.add_argument("--baseline", help="an earlier report.json to mark findings new, known or fixed")
+    check.add_argument("--runtime", action="store_true", help="also run the runtime checks on the official JAR")
+    check.add_argument("--ticks", type=int, default=60, help="ticks per runtime smoke (default 60)")
+    check.add_argument("--vanilla", help="a stand-in official JAR for both sides (first-party fixtures)")
+    check.add_argument("--out", help="output directory")
+    check.set_defaults(run=cmd_check)
+    report = sub.add_parser("report", help="export one author's private report from a report.json")
+    report.add_argument("report")
+    report.add_argument("--author", required=True)
+    report.add_argument("--out")
+    report.set_defaults(run=cmd_report)
+    diff = sub.add_parser("diff", help="registry, class and config diff of two packs")
+    diff.add_argument("old")
+    diff.add_argument("new")
+    diff.add_argument("--base", default="")
+    diff.add_argument("--minimize", metavar="WORLD", help="minimize the first moved id on this world")
+    diff.add_argument("--vanilla", help="a stand-in official JAR for both sides (first-party fixtures)")
+    diff.add_argument("--out")
+    diff.set_defaults(run=cmd_diff)
+    heal = sub.add_parser("heal", help="rewrite a copy of WORLD from OLD's ids to NEW's")
+    heal.add_argument("world")
+    heal.add_argument("--from", dest="old", required=True)
+    heal.add_argument("--to", dest="new", required=True)
+    heal.add_argument("--base", default="")
+    heal.add_argument("--map", help="registry map JSON written by diff or integrity instead of static tables")
+    heal.add_argument("--out")
+    heal.set_defaults(run=cmd_heal)
+    integrity = sub.add_parser("integrity", help="corpus world on OLD, loaded on NEW, healed and proven")
+    integrity.add_argument("old")
+    integrity.add_argument("new")
+    integrity.add_argument("--base", required=True)
+    integrity.add_argument("--out")
+    integrity.set_defaults(run=cmd_integrity)
+    return cli
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        return args.run(args)
+    except (OSError, ValueError, RuntimeError, KeyError) as error:
+        print(f"pack-doctor: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

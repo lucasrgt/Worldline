@@ -3,16 +3,22 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
-/** Run one authenticated official-server variant against a private copy of the input world. */
+/** Run one authenticated official-server variant in a private trial directory, on its world copy or a new world. */
 final class PackOfficialTrial {
+    /** Sets the twin JDK and lockstep agent that ServerLockstep's own selectors resolve before they launch. */
+    private static void prepare(ServerLockstep server, Path classes) throws Exception {
+        TwinJava twin = TwinJava.resolve();
+        if (!twin.isModular()) throw new IllegalStateException("Pack Doctor trials run on a modular twin JDK");
+        server.useTrial(twin, classes.resolve("lockstep-agent.jar"));
+    }
+
     public static void main(String[] args) throws Exception {
         if (args.length != 4 || Runtime.version().feature() != 21)
             throw new IllegalArgumentException("expected JDK 21 and VARIANT SCRIPT DIRECTORY TRACE");
         Path root = Path.of("").toAbsolutePath().normalize();
         Path script = Path.of(args[1]).toRealPath(), dir = Path.of(args[2]).toRealPath();
-        if (!dir.startsWith(root.resolve("local/pack-doctor").toRealPath()) ||
-                !Files.isRegularFile(dir.resolve("world/level.dat")))
-            throw new IllegalArgumentException("a private trial directory with a saved world is required");
+        if (!dir.startsWith(root.resolve("local/pack-doctor").toRealPath()))
+            throw new IllegalArgumentException("a private trial directory under local/pack-doctor is required");
         Path trace = Path.of(args[3]).toAbsolutePath().normalize();
         if (!trace.getParent().equals(dir)) throw new IllegalArgumentException("trace must be trial-local");
         var game = ServerLockstepGame.of("b1.7.3");
@@ -28,12 +34,17 @@ final class PackOfficialTrial {
                 input.transferTo(java.io.OutputStream.nullOutputStream());
             }
             if (!HexDigest.hex(digest.digest()).equals(hash)) throw new IllegalStateException("archive changed: " + id);
-            variant.archives.add(new ServerLockstepVariant.Archive("mod", id, hash, variant.hooks, archive));
+            boolean overlay = "true".equals(files.getProperty(index + ".overlay")); // a jar-mod shadows official classes
+            variant.archives.add(new ServerLockstepVariant.Archive("mod", id, hash, variant.hooks, overlay, archive));
         }
         Path classes = new ServerLockstepBuild(root, game.out(root), game).build();
         if (variant.launch.equals("knot")) ServerLockstepKnot.prepare(root, classes, variant, game.officialJar(root));
         var server = new ServerLockstep(game.id);
-        Process process = server.launch(classes, variant.twin(), script, trace, dir, List.of(), List.of(), variant, Map.of());
+        prepare(server, classes);
+        // A Pack Doctor run is a diagnostic, never evidence: the agent lists unlisted hazards instead of refusing,
+        // for the pack's archives and for loader modules the base's evidence never loaded.
+        Process process = server.launch(classes, variant.twin(), script, trace, dir,
+                List.of("-Dlockstep.collect=true"), List.of(), variant, Map.of());
         ServerLockstepProcesses.finish(List.of(process),List.of(trace),0);
     }
 }

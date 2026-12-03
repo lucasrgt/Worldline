@@ -1,0 +1,172 @@
+client-script 1
+# Targeted coverage Wave 5B: Snowy Taiga at world (64,90,128) = rel (94,26,127) on seed 2468596843302926430
+# (origin -30,64,1 with rand-seed 361) -> EntityRenderer.renderRainSnow snow + World snow/ice!
+# Plus EntityRenderer fog/camera/F8/F5 modes, EntityPlayer ALL 4 difficulties (Peaceful/Easy/Normal/Hard),
+# EntityWolf FULL lifecycle (arrow pack-aggro, skeleton dmg, tame+STAND UP, owner no-aggro, teleport, water shake!),
+# Map in Nether + Water & Lava bucket in Nether + Nether->Overworld return!
+seed 2468596843302926430
+world generated
+render frames
+rand-seed 361
+dist-seed 362
+math-seed 363
+entity-seed 364
+container-seed 365
+display-seed 366
+difficulty 2
+ticks 580
+digest-every 100
+entity-radius 24
+trace 5
+# === Phase 1 (ticks 0..65): Snowy Taiga (chunk 4,8 = world 64,90,128 = rel 94,26,127) + rain -> SNOW!! ===
+@ 0 fill 82 25 115 106 25 139 1 0
+@ 0 fill 82 26 115 106 32 139 0 0
+@ 0 tp 94.5 26 127.5
+@ 0 weather rain 55
+# Water pool exposed to snowy sky for ice freezing + underwater fog & lava fog + F5 wall collision + F8 smooth camera!
+@ 2 fill 97 25 125 100 25 128 9 0
+@ 2 fill 88 25 125 90 25 127 11 0
+@ 2 fill 93 26 130 95 28 130 1 0
+# F8 smooth camera (key 66) + mouse turn + F5 behind wall (orientCamera collision!) + cycle fog F (key 33) x4!
+@ 6 key 66 down
+@ 6 key 66 up
+@ 8 turn 40 15
+@ 10 turn -30 -10
+@ 12 key 66 down
+@ 12 key 66 up
+@ 14 key 63 down
+@ 14 key 63 up
+@ 15 look 180 0
+@ 17 key 33 down
+@ 17 key 33 up
+@ 19 key 33 down
+@ 19 key 33 up
+@ 21 key 33 down
+@ 21 key 33 up
+@ 23 key 33 down
+@ 23 key 33 up
+@ 25 key 63 down
+@ 25 key 63 up
+# Head underwater (2-deep water pit) -> water fog! Head in lava (2-deep lava) -> lava fog!
+@ 28 fill 97 23 125 99 25 127 9 0
+@ 30 tp 98.5 23.2 126.5
+@ 36 fill 88 23 125 90 25 127 11 0
+@ 38 tp 89.5 23.2 126.5
+@ 43 tp 98.5 25.5 126.5
+@ 46 tp 94.5 26 127.5
+@ 46 health 20
+@ 55 weather clear 12000
+# === Phase 2 (ticks 60..190): EntityWolf FULL lifecycle (arrow pack-aggro, skeleton dmg, tame + STAND UP, teleport, shake!) ===
+@ 60 clear
+@ 60 give 0 352 16 0
+@ 60 give 1 319 8 0
+@ 60 give 2 261 1 0
+@ 60 give 3 262 32 0
+@ 60 give 5 358 1 0
+@ 60 give 6 326 1 0
+@ 60 give 7 327 1 0
+@ 60 give 8 259 1 0
+# Shoot wild Wolf #1 with Arrow (h3) next to Wolf #2 -> pack aggro via EntityArrow.owner!
+@ 62 spawn Wolf 94 26 130
+@ 62 spawn Wolf 95 26 130
+@ 63 key h3 down
+@ 63 key h3 up
+@ 64 look 0 18
+@ 65 mouse 1 down
+@ 66 mouse 1 up
+@ 76 kill 20
+# Spawn Wolf #3 at (94,26,130), tame with bones (h1), then RIGHT-CLICK WITH EMPTY SLOT (h5) -> STAND UP!
+@ 78 spawn Wolf 94 26 130
+@ 79 key h1 down
+@ 79 key h1 up
+@ 80 look 0 25
+@ 81 mouse 1 down
+@ 82 mouse 1 up
+@ 84 mouse 1 down
+@ 85 mouse 1 up
+@ 87 mouse 1 down
+@ 88 mouse 1 up
+@ 90 mouse 1 down
+@ 91 mouse 1 up
+@ 93 mouse 1 down
+@ 94 mouse 1 up
+@ 96 mouse 1 down
+@ 97 mouse 1 up
+# Right-click tamed sitting wolf with EMPTY hand (h5) -> STANDS UP! (isWolfSitting=false!)
+@ 100 key h5 down
+@ 100 key h5 up
+@ 101 mouse 1 down
+@ 102 mouse 1 up
+# Owner punches tamed wolf once (isWolfTamed && attacker == owner -> no aggro!), then heals with pork (h2), then feeds pork at full HP!
+@ 104 mouse 0 down
+@ 105 mouse 0 up
+@ 107 key h2 down
+@ 107 key h2 up
+@ 108 mouse 1 down
+@ 109 mouse 1 up
+@ 111 mouse 1 down
+@ 112 mouse 1 up
+# Spawn Skeleton next to wolf -> Skeleton shoots wolf (dmg halved + wolf aggros Skeleton!)
+@ 115 spawn Skeleton 94 26 133
+# Walk wolf through 1-deep water pool -> then teleport 18 blocks away -> wolf teleports (getPathOrWalkableBlock!) + shakes off water!
+@ 126 tp 98.5 26 126.5
+@ 142 tp 83.5 26 117.5
+@ 165 tp 94.5 26 127.5
+@ 180 kill 32
+# === Phase 3 (ticks 185..295): EntityPlayer ALL 4 difficulties (Peaceful=0, Easy=1, Normal=2, Hard=3) mob damage + regen! ===
+@ 185 time 14000
+@ 185 health 16
+@ 185 spawn Zombie 94 26 129
+@ 186 tp 94.5 26 127.5
+# Normal (diff 2): let Zombie hit once!
+@ 202 key escape down
+@ 202 key escape up
+@ 204 button 0
+@ 206 button 9
+@ 208 button 200
+@ 210 button 4
+# Hard (diff 3): let Zombie hit once!
+@ 226 key escape down
+@ 226 key escape up
+@ 228 button 0
+@ 230 button 9
+@ 232 button 200
+@ 234 button 4
+# Peaceful (diff 0): Zombie despawns + player regenerates health!
+@ 240 health 14
+@ 256 key escape down
+@ 256 key escape up
+@ 258 button 0
+@ 260 button 9
+@ 262 button 200
+@ 264 button 4
+@ 266 spawn Zombie 94 26 129
+# Easy (diff 1): let Zombie hit once!
+@ 284 kill 20
+@ 284 health 20
+@ 284 time 1000
+# === Phase 4 (ticks 290..575): Nether Roundtrip with Map 0 + Water Bucket (vaporize) + Lava Bucket (place) + Return! ===
+@ 290 key h6 down
+@ 290 key h6 up
+@ 292 fill 92 26 122 95 30 122 49 0
+@ 292 fill 93 27 122 94 29 122 90 0
+@ 294 tp 93.5 27 122.5
+# Arrives in Nether around tick 376! Hold Map 0 in Nether (MapData Nether spinning arrow + dim check!)
+# Step out of portal, place Water Bucket (vaporize) and Lava Bucket (place), then step back into portal to return!
+@ 390 key forward down
+@ 402 key forward up
+@ 405 key h7 down
+@ 405 key h7 up
+@ 406 look 0 60
+@ 407 mouse 1 down
+@ 408 mouse 1 up
+@ 412 key h8 down
+@ 412 key h8 up
+@ 413 look 90 60
+@ 414 mouse 1 down
+@ 415 mouse 1 up
+# Step back into Nether portal -> ~82 ticks -> returns to Overworld around tick 510!
+@ 420 look 0 0
+@ 422 key back down
+@ 436 key back up
+@ 540 statfile

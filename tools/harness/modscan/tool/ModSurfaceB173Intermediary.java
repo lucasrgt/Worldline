@@ -19,9 +19,11 @@ import jdk.internal.org.objectweb.asm.tree.FieldNode;
 import jdk.internal.org.objectweb.asm.tree.MethodNode;
 
 /**
- * Babric intermediary ({@code net/minecraft/class_N}, {@code method_N}, {@code field_N}) to
- * canonical Beta 1.7.3 RetroMCP symbol bridge across both official client and server JARs,
- * unifying RetroMCP's split client/server member names.
+ * Babric intermediary ({@code net/minecraft/class_N}, {@code method_N}, {@code field_N}) and
+ * Ornithe Calamus gen2 intermediary ({@code net/minecraft/unmapped/C_N}, {@code m_N}, {@code f_N})
+ * to canonical Beta 1.7.3 RetroMCP symbol bridge across both official client and server JARs,
+ * unifying RetroMCP's split client/server member names. The two namespaces use disjoint names,
+ * so one bridge holds both.
  */
 final class ModSurfaceB173Intermediary {
   final Map<String, String> interToNamed = new HashMap<String, String>();
@@ -33,11 +35,13 @@ final class ModSurfaceB173Intermediary {
   final Map<String, String> serverSurfaceToCanonical = new HashMap<String, String>();
 
   ModSurfaceB173Intermediary(
-      Path babricIntermediaryJar, TinyMappings mappings,
+      List<Path> intermediaryJars, TinyMappings mappings,
       Map<String, ClassNode> clientJar, Map<String, ClassNode> serverJar,
       Map<String, Set<String>> clientMembers, Map<String, Set<String>> serverMembers)
       throws IOException {
-    load(babricIntermediaryJar, mappings, clientJar, serverJar, clientMembers, serverMembers);
+    for (Path jar : intermediaryJars) {
+      load(jar, mappings, clientJar, serverJar, clientMembers, serverMembers);
+    }
   }
 
   String canonicalizeServerSurface(String serverSurface) {

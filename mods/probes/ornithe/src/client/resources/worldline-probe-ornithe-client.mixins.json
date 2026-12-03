@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "worldline.probe.ornithe.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "BlockEntityInvoker",
+    "ChunkGeneratorMixin",
+    "CraftingManagerInvoker",
+    "EntitiesInvoker",
+    "PacketInvoker"
+  ],
+  "client": [
+    "MinecraftTickMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -99,7 +99,8 @@ public final class VerifyFastTest {
     for (String entry : entries)
       if (domains.selection(manifest, entry, List.of("tools/harness/ServerLockstepGame.java")) != null)
         qualify.add(entry);
-    require(qualify.equals(Set.of("1.2.5/vanilla/server-simulation", "1.2.5/forge-1.2.5/server-simulation")),
+    require(qualify.equals(Set.of("1.2.5/vanilla/server-simulation", "1.2.5/forge-1.2.5/server-simulation",
+        "1.2.5/ornithe/server-simulation")),
         "a 1.2.5-only producer change makes --qualify-changed replay " + qualify);
   }
 
@@ -130,6 +131,7 @@ public final class VerifyFastTest {
         {"render/RenderOracle", "freeze"}, {"render/RenderOracle", "options-freeze"},
         {"census/EntityItemCensus", "freeze"}, {"clientstep/ClientLockstep", "freeze"},
         {"clientstep/ClientLockstep", "connect-freeze"}, {"clientstep/ClientLockstep", "window-freeze"},
+        {"clientstep/ClientLockstep", "freeze-ornithe"},
         {"Gate", "--server-lockstep", "freeze"}, {"Gate", "--server-lockstep", "freeze-ornithe"},
         {"Gate", "--qualify", "protocol"}, {"Gate", "--qualify-changed"}})
       commands.add(source(entry));
