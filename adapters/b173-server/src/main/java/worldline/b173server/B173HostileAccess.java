@@ -35,6 +35,10 @@ public final class B173HostileAccess {
         return null;
     }
 
+    public static RemoteMobSpawn pollType(B173WireClient actor, int type) {
+        return actor.channel().inbound().mobs().take(type);
+    }
+
     public static void requireAbsent(B173WireClient actor, int ticks) {
         actor.sustainTicks(ticks);
         if (peekDespawnFamily(actor) != null)

@@ -127,7 +127,7 @@ public final class B173PigmanAngerAccess {
                 }
             }
             throw new IllegalStateException("pigman Packet38 status 2 absent before deadline");
-        } finally { pulse.interrupt(); }
+        } finally { B173Pulse.stop(pulse); }
     }
 
     private static boolean air(B173WireClient actor, BlockPosition p) {

@@ -25,6 +25,7 @@ final class B173PlayInbound {
             output.writeByte(10); output.writeBoolean(false); output.flush(); } return; }
         if (packet == 9) { int next = input.readByte(); if (next != 0 && next != -1) throw new IOException("invalid respawn dimension"); if (next != dimension) cache.reset(); dimension = next; respawnEpoch++; return; } if (items.accept(packet, input)) return;
         if (packet == 3) { B173InboundPacket.string(input, 119); return; }
+        if (packet == 4) { protocol.worldTime(input.readLong()); return; }
         if (packet == 13) { position(); return; }
         if (packet == 50) { cache.preChunk(input); return; }
         if (packet == 51) { cache.accept(B173ChunkCodec.read(input)); return; }
@@ -57,7 +58,7 @@ final class B173PlayInbound {
             }
             throw new IOException("chunk packet absent before bounded deadline; decoded="
                     + cache.decoded() + ",tracked=" + cache.tracked());
-        } finally { pulse.interrupt(); }
+        } finally { B173Pulse.stop(pulse); }
     }
 
     RemoteWorldView awaitWorld(int minimumChunks) throws IOException {
@@ -72,7 +73,7 @@ final class B173PlayInbound {
                 if (packet == 51) cache.accept(B173ChunkCodec.read(input)); else skip(packet);
                 if (cache.decoded() >= minimumChunks) return cache.snapshot(); }
             throw new IOException("remote world minimum absent from bounded inbound window");
-        } finally { pulse.interrupt(); }
+        } finally { B173Pulse.stop(pulse); }
     }
 
     RemoteWorldView awaitChunk(int chunkX, int chunkZ) throws IOException {
@@ -84,12 +85,10 @@ final class B173PlayInbound {
                 if (cache.snapshot().containsChunk(chunkX, chunkZ)) return cache.snapshot();
             }
             throw new IOException("requested remote chunk absent from bounded inbound window");
-        } finally { pulse.interrupt(); }
+        } finally { B173Pulse.stop(pulse); }
     }
 
-    RemoteChunkUnload awaitChunkUnload(int chunkX, int chunkZ) throws IOException {
-        return waits.chunkUnload(chunkX, chunkZ);
-    }
+    RemoteChunkUnload awaitChunkUnload(int cx, int cz) throws IOException { return waits.chunkUnload(cx, cz); }
 
     RemoteWorldView awaitBlock(BlockPosition position, BlockState expected) throws IOException {
         if (position == null || expected == null) throw new IllegalArgumentException("null block wait");
@@ -102,7 +101,7 @@ final class B173PlayInbound {
                 if (cache.matches(position, expected)) return cache.snapshot();
             }
             throw new IOException("expected block state absent before deadline");
-        } finally { pulse.interrupt(); }
+        } finally { B173Pulse.stop(pulse); }
     }
 
     void pumpAvailable() throws IOException {
@@ -119,6 +118,7 @@ final class B173PlayInbound {
     worldline.api.RemoteFurnaceSmelt awaitFurnaceSmelt() throws IOException { return items.awaitFurnaceSmelt(this::pumpOne); }
     void beginWindow(worldline.api.RemoteWindowKind kind) { items.beginWindow(kind); } int activeWindowId() { return items.activeWindowId(); } worldline.api.RemoteContainerWindow activeWindow() { return items.activeWindow(); } long activeWindowEpoch() { return items.activeWindowEpoch(); } boolean windowActive() { return items.windowActive(); } void closeWindow(int id) throws IOException { items.closeWindow(id); } int combatEntityId(String name) { return items.combatEntityId(name); } void beginCombat(int target) { items.beginCombat(target); } worldline.api.RemoteCombatStrike awaitCombatStrike() throws IOException { return items.awaitCombatStrike(this::pumpOne); } worldline.api.RemoteIncomingHit awaitIncomingHit(int health) throws IOException { return items.awaitIncomingHit(health, this::pumpOne); } worldline.api.RemotePeerSwing awaitPeerSwing(String username) throws IOException { return items.awaitPeerSwing(username, this::pumpOne); }
     B173WeatherTracker weather() { return weather; }
+    long worldTime() { return protocol.worldTime(); }
     boolean cursorObserved() { return items.cursorObserved(); }
     worldline.api.RemoteItemStack cursor() { return items.cursor(); }
     void beginPersonalTransaction(int action, int slot, worldline.api.RemoteItemStack predicted,
