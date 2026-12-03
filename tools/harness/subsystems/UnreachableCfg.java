@@ -243,6 +243,7 @@ final class UnreachableCfg {
                 case "nonnull-ref" -> "dead-branch:nonnull-ref:" + detail + ":" + side;
                 case "const-call-ret" -> "dead-branch:const-call-ret:" + detail + ":" + side;
                 case "load-excl-field" -> "dead-branch:load-excl-field:" + detail + ":" + side;
+                case "const-list-id" -> "dead-branch:const-list-id:" + detail + ":" + side;
                 case "factory" -> "dead-branch:const-factory-arg:" + detail + ":" + side;
                 default -> "dead-branch:const-literal:" + detail + ":" + side;
             };
