@@ -129,3 +129,32 @@ loader workarounds, it separates **loader/mapping neutrality** from **API-layer 
    workbench placement, and Caffeine `ForkJoinPool.commonPool` / `ThreadLocalRandom` hazards)
    remain the checklist to verify across the port (see
    [StationAPI divergence root causes](stationapi-divergences.md)).
+
+## 8. Ornithe on Minecraft 1.2.5
+
+Variant `ornithe` of game `1.2.5` runs the official 1.2.5 server JAR
+(`19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1`) under the same
+`fabric-loader-0.19.3` and runtime libraries, with `calamus-intermediary-gen2-1.2.5`
+(`4cb7f0a46c883b71eac6754b62c21835ea8c4366cab85b971df5579a01b24969`) and no mods. The loader flags
+are Ornithe Meta's generation-2 1.2.5 server profile: `-Dfabric.fixPackageAccess=true` and
+`-Dfabric.gameVersion=1.2.5`. Fabric remaps the JAR to
+`.fabric/remappedJars/minecraft-1.2.5-0.19.3/server-intermediary.jar`
+(`455a8f671b323ce9b7be1f49ab6bd5b988e1f820d2d8d77af5c122716ee37ab5`). The agent meets the same six
+MixinExtras sites as on Beta, and nothing else.
+
+All 31 vanilla 1.2.5 `server-simulation` cases equal the frozen vanilla traces byte for byte, with no
+`neutral.difference` or `neutral.divergence`; both intermediary runs of each case are identical.
+
+The first runs diverged at `setup` in every case. The root causes were in the harness, not in Ornithe:
+
+| Symptom | Root cause | Fix |
+| --- | --- | --- |
+| The twin could not be generated | The 1.2.5 twin's Forge class names three fields only Forge adds, which LockstepRemap required in the official JAR | Reflection strings in `OfficialLockstepForge*` that name no official field stay as they are; that class runs only under Forge |
+| `NoSuchMethodException` writing NBT | The twin looked up `NBTBase.write` by the name `a`, which LockstepRemap reads as a field | The twin finds the method by signature |
+| `NoSuchFieldError` in `ChunkCoordIntPair.compareTo` | The game's agent policy lines (`noop`, `comparable`, `tickset`) used official names, and Knot loads intermediary names | `ServerLockstepKnot.intermediaryPolicy` renames them through the variant's mappings |
+| `dist`, `cave` and `rng` differ at `setup` | The twin named its Random roles (`ge` is World) by string, so no game `Random` got its seed under intermediary names | The roles use class literals, which LockstepRemap renames |
+
+The knot command also passes the game's twin options, so a 1.2.5 Knot twin runs with
+`-XX:hashCode=2` for the tree bins of `World.scheduledTickSet`, as the official twin does. With these
+fixes the vanilla 1.2.5 (31 cases), `forge-1.2.5` (7 cases) and Beta `ornithe` (19 cases) frozen
+hashes still verify.
