@@ -325,11 +325,18 @@ public final class SmokePackDoctorProbes {
         Path exported = root.resolve(".worldline/probes/packdoctor/smoke-" + label
                 + "/.mixin.out/class/net/minecraft/class_21.class");
         require(Files.isRegularFile(exported), "missing exported Mixin class: " + exported);
-        String bytesText = new String(Files.readAllBytes(exported), StandardCharsets.ISO_8859_1);
-        boolean hasA = bytesText.contains("StapiStoneOverwriteAMixin");
-        boolean hasB = bytesText.contains("StapiStoneOverwriteBMixin");
-        require(hasA != hasB, label + " expected single surviving @Overwrite, hasA=" + hasA + " hasB=" + hasB);
-        System.out.println("RUNTIME_MIXIN_SHADOW_OK label=" + label + " hasA=" + hasA + " hasB=" + hasB);
+        Process jp = new ProcessBuilder(
+                Paths.get(System.getProperty("java.home"), "bin", "javap").toString(),
+                "-v", exported.toString()).redirectErrorStream(true).start();
+        String dump = new String(jp.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        jp.waitFor(30, TimeUnit.SECONDS);
+        boolean mergedA = dump.contains("mixin=\"worldline.probe.pd.stationapi.StapiStoneOverwriteAMixin\"");
+        boolean mergedB = dump.contains("mixin=\"worldline.probe.pd.stationapi.StapiStoneOverwriteBMixin\"");
+        require(mergedA != mergedB && dump.contains("bipush        10"),
+                label + " expected single surviving @Overwrite (A), mergedA=" + mergedA
+                        + " mergedB=" + mergedB + "\n" + dump);
+        System.out.println("RUNTIME_MIXIN_SHADOW_OK label=" + label
+                + " mergedA=" + mergedA + " mergedB=" + mergedB);
     }
 
     private String launchStationApiServer(
