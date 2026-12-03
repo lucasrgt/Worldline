@@ -10,8 +10,13 @@ CHEST = 54
 
 
 def header(base, ticks, nether=True):
-    folder = ROOT / "evidence/b1.7.3" / base / "server-simulation"
-    script = sorted(folder.glob("*.script"))[0].read_text().splitlines()
+    """The header of the base's first frozen script, or of a variant built on it (modloadermp+probe for
+    modloadermp): the same loader lines; runtime_trial rewrites the mod lines for each run."""
+    found = sorted((ROOT / "evidence/b1.7.3").glob(f"{base}*/server-simulation/*.script"),
+                   key=lambda path: (path.parts[-3] != base, str(path)))
+    if not found:
+        raise ValueError(f"no frozen server-simulation script for {base} or a variant built on it")
+    script = found[0].read_text().splitlines()
     keep = [line for line in script if line and not line.startswith(("@", "#", "ticks ", "nether ", "mobs "))]
     return keep + [f"ticks {ticks}", "mobs 0"] + (["nether 1"] if nether else [])
 

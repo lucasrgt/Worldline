@@ -5,6 +5,7 @@ loaded, ticked and saved on NEW."""
 
 from collections import Counter
 import json
+import shutil
 from pathlib import Path
 import tempfile
 
@@ -121,6 +122,9 @@ def main(args):
     old_pack, new_pack = load_pack(args.old, args.base), load_pack(args.new, args.base)
     out = Path(args.out).resolve() if args.out else Path(tempfile.mkdtemp(prefix="integrity-", dir=ROOT / "local/pack-doctor"))
     out.mkdir(parents=True, exist_ok=True)
+    for stale in ("old", "new", "healed"):  # each run directory is new; an earlier integrity run is replaced
+        if (out / stale).exists():
+            shutil.rmtree(out / stale)
     old = runtime.Runner(old_pack, pack_facts(old_pack), out / "old", 2, inspect=False)
     new = runtime.Runner(new_pack, pack_facts(new_pack), out / "new", 2, inspect=False)
     old_ids, new_ids = runtime.mods_of(old_pack), runtime.mods_of(new_pack)
