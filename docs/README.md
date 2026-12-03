@@ -23,6 +23,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Minecraft 1.2.5 to Beta 1.7.3 era-delta census](reference/era-delta.md)
 - [Minecraft Beta 1.7.3 mod-surface census](reference/mod-surface-b1.7.3.md)
 - [Minecraft 1.2.5 mod-surface census](reference/mod-surface-1.2.5.md)
+- [Minecraft 1.2.5 bridge backport surface](reference/backport-surface-1.2.5.md)
 - [Minecraft 1.2.5 mod-scoped Protocol 29 suite](reference/protocol-1.2.5.md)
 - [Oracle interface](reference/oracle-interface.md)
 - [Gate CLI](reference/gate.md)
