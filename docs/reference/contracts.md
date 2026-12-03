@@ -116,6 +116,8 @@ key with a parameter cannot be checked for presence, only for its value.
 | `evidence-pin` | 2–3 | stable, hand-edited | every `PIN` |
 | `evidence-manifest` | 1–2 | stable, hand-edited | `evidence/manifest.properties` |
 | `protocol-receipt`, `verify-receipt` | 1 | stable | the protocol suite receipt and the verify receipts |
+| `mod-surface` | 1 | stable | `tools/harness/modscan`; the six mod-surface ledgers (two games, three corpora) |
+| `mod-surface-gaps` | 1 | stable | `ModScan mod-surface-gaps`; the two community gap lists |
 | `playtest-project`, `playtest-contract` | 1 | draft | none yet |
 | `neutrality` | 1 | draft | none yet |
 
@@ -131,6 +133,12 @@ Playtest spec and no code reads or writes them yet. Their version is the `v<n>` 
 `neutrality` describes a `schema=worldline.neutrality.v1` declaration: an optimization variant
 whose claim is `behavior-neutral`. The proof it names is that every case of the `base` variant,
 run under the optimized variant in each listed domain, has the base trace hash. It is a draft.
+
+### Mod-surface ledgers
+
+`mod-surface` and `mod-surface-gaps` are tab-separated. The schema grammar separates fields with
+one space, so each row is one field whose type is the whole tab-separated row. The drift check
+reads a `\t` escape in a writer or reader source as the tab it stands for.
 
 ## Hook-surface IDL
 

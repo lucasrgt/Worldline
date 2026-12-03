@@ -19,6 +19,7 @@ import java.util.stream.Stream;
  * java tools/harness/modscan/ModScan.java conflicts [--out FILE] [--skip-libs] PATH...
  * java tools/harness/modscan/ModScan.java all --out-dir DIR [--prefix NAME] PATH...
  * java tools/harness/modscan/ModScan.java era-delta [--out-dir DIR] [--vanilla-out FILE] [PATH...]
+ * java tools/harness/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5 [--dry-run]
  * </pre>
  */
 public final class ModScan {
@@ -42,13 +43,16 @@ public final class ModScan {
       Path classes = compileTool(root);
       List<String> command = new ArrayList<>(List.of(
           javaTool("java"),
+          // The scanner JVM gets the launcher's heap ceiling, so -Xmx1g on the launcher holds.
+          "-Xmx" + (Runtime.getRuntime().maxMemory() >> 20) + "m",
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "-cp", classes.toString(),
           "ModScanMain"));
       command.addAll(Arrays.asList(arguments));
       Process process = new ProcessBuilder(command).directory(root.toFile()).inheritIO().start();
-      int exit = waitFor(process, 600);
+      // A community fetch downloads hundreds of files one at a time under the API rate limit.
+      int exit = waitFor(process, "community-fetch".equals(arguments[0]) ? 7200 : 600);
       if (exit != 0) {
         System.exit(exit);
       }
@@ -65,6 +69,7 @@ public final class ModScan {
       files.filter(path -> path.toString().endsWith(".java")).sorted().forEach(sources::add);
     }
     sources.add(root.resolve("tools/harness/HexDigest.java"));
+    sources.add(root.resolve("tools/harness/BoundedSleep.java"));
     Path out = root.resolve(".worldline/modscan/classes");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

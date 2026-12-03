@@ -1,6 +1,6 @@
 ---
 title: Minecraft Beta 1.7.3 mod-surface census
-description: Bytecode-derived census of vanilla Minecraft Beta 1.7.3 classes, fields, methods, overrides, and reflection or Mixin targets used by mods, crossed against committed Beta 1.7.3 evidence and official-client JaCoCo XML.
+description: Bytecode-derived census of vanilla Minecraft Beta 1.7.3 classes, fields, methods, overrides, and reflection or Mixin targets used by mods in a local and a community corpus, crossed against committed Beta 1.7.3 evidence and official-client JaCoCo XML.
 status: stable
 since: 2.0
 ---
@@ -27,7 +27,51 @@ committed. The public ledger records only:
   `uncovered-unreachable-vanilla`
 
 Per-mod rankings, archive lists, side classifications, and raw JaCoCo XML reports are written
-strictly under gitignored `local/reports/mod-surface-b1.7.3/`.
+strictly under gitignored `local/reports/mod-surface-b1.7.3/`. Community-corpus files, their index and
+their per-mod reports stay under gitignored `local/mods-community/` and
+`local/reports/mod-surface-community/`.
+
+## Corpora
+
+A census names the corpora it counts with `--corpus`. Each corpus has its own ledger with the
+same four columns ([`mod-surface`](../../contracts/formats/mod-surface.format) format):
+
+| Corpus | `--corpus` | Ledger | Archives | Mods | Surfaces | Covered | Uncovered |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Local (MangoPack instance plus local StationAPI and server mods) | `local` | `mod-surface-b1.7.3.tsv` | 148 | 148 | 3,483 | 3,449 (99.0%) | 34 |
+| Community (Modrinth) | `community` | `mod-surface-b1.7.3-community.tsv` | 399 | 396 | 5,099 | 5,017 (98.4%) | 82 |
+| Union | `local,community` | `mod-surface-b1.7.3-union.tsv` | 539 | 531 | 5,588 | 5,494 (98.3%) | 94 |
+
+| Uncovered status | Local | Community | Union |
+| --- | ---: | ---: | ---: |
+| `uncovered-client` | 21 | 53 | 59 |
+| `uncovered-render-hook` | 7 | 10 | 15 |
+| `uncovered-server` | 3 | 12 | 12 |
+| `uncovered-unreachable-vanilla` | 3 | 7 | 8 |
+
+The community corpus reaches **2,105 surfaces** that the local corpus does not (union minus
+local); 60 of them are uncovered. The local corpus reaches 489 surfaces that the community corpus
+does not. The local ledger keeps its earlier format and values: it is generated with
+`--corpus local`, the default.
+
+Counting rules:
+
+- Archives are deduplicated by SHA-256 across corpora. In the local corpus `calling_mods` counts
+  archives, as before.
+- A community project counts once, with its newest Beta 1.7.3 file. When the community corpus is
+  selected, archives with the same mod identity count as one mod: the `fabric.mod.json` id, or
+  else the sorted set of default-package `mod_*` ModLoader classes. A local archive whose
+  identity matches a community project counts as that project in the union.
+- Loader and loader-API archives from every input still bridge the class hierarchy, also for
+  corpora that do not count them.
+- An archive with 300 or more default-package obfuscated class names is a whole game build, not a
+  mod, and is excluded (`game-build`, 3 community archives). The largest local jar-mod
+  overwrites 44 vanilla classes.
+- Ornithe mods use Calamus gen2 intermediary (`net/minecraft/unmapped/C_N`, `m_N`, `f_N`), which
+  resolves through `calamus-intermediary-gen2-b1.7.3-v2.jar` next to Babric intermediary. Their
+  names do not overlap, so one bridge holds both.
+- Community archives without `fabric.mod.json` resolve against the client JAR. A dedicated-server
+  build published on Modrinth is not told apart.
 
 ## Methodology
 
@@ -238,6 +282,55 @@ Across the 148 scanned Beta 1.7.3 mod archives:
 | `client-only` (client modpack) | 82 | Singleplayer client-coupled mods, UI/render mods, client jar-mods, and 4 mod-API glue archives |
 | **Total** | **148** | Per-mod breakdown stays under gitignored `local/reports/mod-surface-b1.7.3/` |
 
+## Community corpus
+
+The community corpus is built locally from the public Modrinth API v2 by
+`ModScan community-fetch`
+([`ModSurfaceFetch.java`](../../tools/harness/modscan/tool/ModSurfaceFetch.java)).
+No community file, file name or per-mod row is committed: the files, their `index.tsv` and the
+per-mod reports stay under the ignored `local/` tree.
+
+The fetcher searches mod projects with game version `b1.7.3` (or `1.2.5`), lists each project's
+versions for that game version and keeps the newest one whose loaders include a tag that runs on
+the vanilla game: `modloader`, `risugami`, `babric`, `fabric`, `legacy-fabric`, `ornithe`,
+`forge`, `java-agent` or `nilloader` (`liteloader` also for 1.2.5). A version tagged only
+`bta-babric` targets Better Than Adventure and is skipped. It downloads only that version's
+primary file, one request at a time and at most four a second, backs off on HTTP 429 and 5xx,
+sends the generic User-Agent `worldline-census/1.0 (local research)`, and verifies each file
+against Modrinth's SHA-512. A file that does not match is dropped. Files are stored unmodified as
+`local/mods-community/<era>/<sha256>/<file name>`, and `index.tsv` records the source, project
+id, version id, file name, SHA-256, the project's license field as reported, loaders, publish
+date and size. Files over 64 MiB are skipped (`--max-bytes`).
+
+```text
+java -Xmx256m tools/harness/modscan/ModScan.java community-fetch --era b1.7.3
+java -Xmx256m tools/harness/modscan/ModScan.java community-fetch --era 1.2.5
+```
+
+A rerun keeps the files it already has. A newer version of a project is fetched next to the older
+one; the census reads `index.tsv` and counts only the newest row of each project.
+
+On 2026-12-03 the search returned 612 Beta 1.7.3 mod projects: 432 files (569 MB) were fetched,
+177 projects had no version on a vanilla-game loader, 2 files were over 64 MiB and 1 file did not
+match its SHA-512. Of the 432 files, 399 count as mods; the rest are loaders and loader APIs,
+asset-only archives, runtime libraries and whole game builds.
+
+### Uncovered surfaces the community corpus adds
+
+[`tools/harness/subsystems/mod-surface-gaps-b1.7.3.tsv`](../../tools/harness/subsystems/mod-surface-gaps-b1.7.3.tsv)
+lists the 60 uncovered union surfaces that the local ledger does not have
+([`mod-surface-gaps`](../../contracts/formats/mod-surface-gaps.format) format), grouped by
+evidence domain and ranked by calling mods. A class listed in the
+[subsystem census](subsystem-census.md) takes its domain from there; any other row takes the
+domain of its uncovered status. It holds surface names and counts only.
+
+| Domain | Rows | Top surfaces (calling mods) |
+| --- | ---: | --- |
+| `client-simulation` | 38 | `MinecraftApplet#init` override (17), `GameSettings#<init>` override (7), `ImageBuffer#parseUserSkin` override (7), `MinecraftApplet#mc` (6), `PanelCrashReport` (4) |
+| `rendering` | 10 | `RenderEngine#deleteTexture` (5), `GuiUnused` (2), `RenderEngine#weightedAverageColor` (2), `GuiSlot#actionPerformed` override (1) |
+| `server-simulation` | 9 | `ChunkProviderSky#func_28071_a` and `populate` overrides (2 each), `ThreadLoginVerifier` and its fields (1) |
+| `unreachable-vanilla` | 3 | `Empty1` (1), `EmptyChunk#<init>` (1), `Particle` (1) |
+
 ## Usage
 
 Generate the two official-client per-method JaCoCo XML reports (one `-Xmx1g` headless JVM at a
@@ -270,5 +363,22 @@ java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-b1.7.3 \
   --modpack-dir <path-to-b173-modpack-dir> \
   --stationapi-dir <path-to-b173-stationapi-mods> \
   --local-mods-dir local/mods \
-  --server-mods <dedicated-server mod archive without a descriptor>
+  --server-mods <dedicated-server mod archive without a descriptor> \
+  [--community-dir local/mods-community/b1.7.3 --corpus local|community|local,community]
+```
+
+The community and union ledgers and the gap list come from the same inputs:
+
+```text
+java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-b1.7.3 --corpus community \
+  --out tools/harness/subsystems/mod-surface-b1.7.3-community.tsv \
+  --local-dir local/reports/mod-surface-community/b1.7.3-community <same inputs>
+java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-b1.7.3 --corpus local,community \
+  --out tools/harness/subsystems/mod-surface-b1.7.3-union.tsv \
+  --local-dir local/reports/mod-surface-community/b1.7.3-union <same inputs>
+java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-gaps \
+  --base tools/harness/subsystems/mod-surface-b1.7.3.tsv \
+  --with tools/harness/subsystems/mod-surface-b1.7.3-union.tsv \
+  --census tools/harness/subsystems/census.tsv \
+  --out tools/harness/subsystems/mod-surface-gaps-b1.7.3.tsv
 ```

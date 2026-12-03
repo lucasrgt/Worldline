@@ -87,7 +87,8 @@ final class ContractsCheck {
             TreeSet<String> captured = new TreeSet<>();
             for (Path source : sources) {
                 Matcher matcher = scan.regex().matcher(Files.readString(source, StandardCharsets.UTF_8));
-                while (matcher.find()) captured.add(matcher.group(1));
+                // A source spells a tab in a tag as the escape \t; the tag holds the tab itself.
+                while (matcher.find()) captured.add(matcher.group(1).replace("\\t", "\t"));
             }
             if (captured.isEmpty()) problems.add(where + " captures nothing");
             if (scan.mode().equals("writer")) { writers = true; written.addAll(captured); continue; }
