@@ -146,7 +146,8 @@ final class ClientstepVariantTwins {
       Files.createDirectories(dump);
       cmd.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + covDir.resolve(covTag + ".exec")
           + ",append=false,inclnolocationclasses=true,includes=*"
-          + ",excludes=Clientstep*:org.lwjgl.*");
+          + ",excludes=Clientstep*:org.lwjgl.*:jdk.internal.*:sun.reflect.*"
+          + ",exclclassloader=sun.reflect.DelegatingClassLoader:jdk.internal.reflect.DelegatingClassLoader");
       cmd.add("-Dclientstep.dump=" + dump);
     }
     cmd.add("-javaagent:" + agentJar + "=" + policy);
