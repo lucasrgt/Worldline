@@ -15,7 +15,8 @@ needs the full 4/4 verify, which stays the default. Fast mode cannot write evide
 ## Beta 1.7.3
 
 The `vanilla` variant has evidence in every domain below; two ModLoaderMP variants, two StationAPI
-variants, and two Ornithe variants have `server-simulation` evidence.
+variants, and two Ornithe variants have both `server-simulation` and `client-simulation` evidence,
+and Forge 1.0.6 has `client-simulation` evidence.
 
 | Domain | Covered | Coverage | Twins | Missing | Consumers |
 | --- | --- | --- | --- | --- | --- |
@@ -54,8 +55,8 @@ ordering instead.
 | `modloadermp+probe` | `server-simulation`, native era: the first-party ModLoaderMP probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, tile entity, entity, item, recipe and 0xE6 packets; official twin twice. Mod-class coverage is not measured |
 | `stationapi` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Five cases equal vanilla, the others diverge as its PIN lists: the sky world StationAPI adds (at setup), its extra login packet, which overflows the 5120-byte writer buffer and lets every other client play a tick early (tick 3), and its bone meal on grass (`BonemealAPI`, tick 290 of `mp-blocks-containers-world`) |
 | `stationapi+probe` | `server-simulation`, native era: the first-party StationAPI probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, block entity, entity, item and 0xFE messages |
-| `ornithe` | `server-simulation`, loader-neutral: all nineteen vanilla cases on the official server under Knot with Fabric Loader 0.19.3 and Calamus intermediary gen2, intermediary twin twice. Every case equals frozen vanilla byte-for-byte with no neutral differences or divergences |
-| `ornithe+probe` | `server-simulation`, native era: the first-party Ornithe probe (`mods/probes/ornithe`) in one version-3 case (`probe-surfaces`): registry, Mixin worldgen hook, block, block entity, entity tracking, item, workbench recipe crafting and 0xE7 packets |
+| `ornithe` | `server-simulation` (19/19) and `client-simulation` (35/35), loader-neutral: official server (`KnotServer`) and official client (`KnotClient`) with Fabric Loader 0.19.3 and Calamus intermediary gen2, intermediary twin twice. Every case equals frozen vanilla byte-for-byte with no neutral differences or divergences |
+| `ornithe+probe` | `server-simulation` (`worldline-probe-ornithe`) and `client-simulation` (`worldline-probe-ornithe-client`), native era: reproducible first-party Ornithe probes (`mods/probes/ornithe`) in `probe-surfaces` cases exercising Fabric entrypoints, Mixin hooks, block/item/entity/tile-entity surfaces, workbench crafting, 0xE7 packet loopback, and client HUD chat (`trace 2`) |
 | ModLoader client, Forge | TestKit providers exist; no variant evidence yet |
 
 ## Known gaps outside the domains

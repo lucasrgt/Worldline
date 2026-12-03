@@ -1544,18 +1544,23 @@ collecting new hazard call sites).
   `ModLoader.init()` replaces `mc.entityRenderer` with `EntityRendererProxy`, the vanilla
   `updateCameraAndRender` frame call invokes `ModLoader.OnTick` directly each frame without double
   ticking.
-- **Knot and intermediary twin (`loader.launch=knot`):** `ClientstepIntermediaryRemap` builds the
-  intermediary driver twin programmatically from `babric-intermediary-b1.7.3` (`client -> intermediary`),
-  relocating `Clientstep*` into `net/minecraft/Clientstep*` so package-private and protected game
-  members remain accessible. `ClientstepKnot` launches `net.fabricmc.loader.impl.launch.knot.KnotClient`
-  with `-Dfabric.dli.main=net.minecraft.ClientstepMain` and
-  `-Djava.util.concurrent.ForkJoinPool.common.parallelism=0` (keeping Caffeine maintenance inline
-  and the thread set identical to vanilla), driving StationAPI's inline resource reload and freeze
-  mixins inside `ClientstepBoot` without opening a window. `ClientstepAgentRewriter` wraps the
+- **Knot and intermediary twin (`loader.launch=knot`):** `ClientstepIntermediaryRemap` builds each
+  intermediary driver twin mechanically from the variant's pinned Tiny v2 mappings
+  (`babric-intermediary-b1.7.3` or `calamus-intermediary-gen2-b1.7.3`, `clientOfficial -> intermediary`),
+  relocating `Clientstep*` into the mappings' default-class package (`net/minecraft/Clientstep*`
+  for Babric; `net/minecraft/unmapped/Clientstep*` for Ornithe Calamus gen2) so package-private and
+  protected game members remain accessible. `ClientstepKnot` isolates each mapping archive into a
+  content-keyed `intermediary-<hash>` twin directory under a file lock and launches
+  `net.fabricmc.loader.impl.launch.knot.KnotClient`, with `ClientstepAgent` redirecting
+  `AppletMain#main` to `loader.main` and `ClientstepLoaderHooks.beforeClient` setting
+  `AppletLauncher.gameDir` before `Minecraft.<init>` runs `EntrypointPatch`. For `stationapi`, it
+  adds `-Djava.util.concurrent.ForkJoinPool.common.parallelism=0` (keeping Caffeine maintenance
+  inline), `-XX:hashCode=2`, and the StationAPI reload agent; `ClientstepAgentRewriter` wraps the
   `ISaveHandler` returned by `FlattenedWorldStorage.method_1009` for `world flat` scripts so
-  `Minecraft.saveLoader` stays a concrete `FlattenedWorldStorage` (preserving `WorldConversionWarning`
-  during `rejoin`). `GL11` texture/max-size stand-ins and `Drawable`/`SharedDrawable` under
-  `headless/org/lwjgl/opengl/` satisfy StationAPI Arsenic's startup queries without native LWJGL.
+  `Minecraft.saveLoader` stays a concrete `FlattenedWorldStorage`, while `GL11` texture/max-size
+  stand-ins and `Drawable`/`SharedDrawable` under `headless/org/lwjgl/opengl/` satisfy Arsenic's
+  startup queries without native LWJGL. For `ornithe`, `loader.hooks=none` needs only Ornithe Meta's
+  `-Dfabric.fixPackageAccess=true` and `-Dfabric.gameVersion=b1.7.3`.
 - **Modded scripts (`client-script 2`):** Native-era cases declare `client-script 2` with pinned
   `loader`, `mod`, `mod-seed` and `mod-trace 1` header lines. `ClientstepModTrace` records the
   pinned loader/mod header, a setup registry snapshot (`r` lines for blocks, items, entities and
@@ -1575,6 +1580,7 @@ the frozen vanilla reference.
 | `modloadermp` | `jar-mod` (`official,official`) | 35/35 | 7/35 (`beds`, `exploring`, `feel-hazards`, `feel-weather-portal`, `fluids`, `portal`, `settings-keys`) | 28/35 | 10 sites |
 | `stationapi` | `knot` (`intermediary,intermediary`) | 35/35 | 4/35 (`basics`, `basics-logic-only`, `exploring`, `settings-keys`) | 31/35 | 198 sites + 8 archives |
 | `forge-1.0.6` | `jar-mod` (`official,official`) | 35/35 | 1/35 (`settings-keys`) | 34/35 | 24 sites |
+| `ornithe` | `knot` (`intermediary,intermediary`) | 35/35 | 35/35 (every headless vanilla client script, `trace 1..5`) | 0/35 | 6 sites |
 
 Exact bytecode-verified divergence causes (each case's exact first tick is recorded in its PIN):
 
@@ -1614,6 +1620,11 @@ Exact bytecode-verified divergence causes (each case's exact first tick is recor
   4. `EntityPlayer` (`gs.class`) `dropPlayerItemWithRandomChoice`: `3.1415927f -> 3.141593f` shifts
      dropped `EntityItem` horizontal launch velocity (1 case: `stat-counters`).
   5. Inherited `ModLoader-B1.7.3` `EntityItem` (`hl.class`): 1-ULP `motionY` truncation (15 cases).
+- **`ornithe` (`fabric-loader-0.19.3` + `calamus-intermediary-gen2-b1.7.3`):** **35/35 byte-identical
+  to frozen vanilla** (`0` divergences across `client-trace 1` through `5`, `0` archive wildcards,
+  6 MixinExtras bootstrap sites inside `fabric-loader-0.19.3!mixinextras-fabric-0.5.4.jar`): under
+  `KnotClient` and Calamus gen2 remapping every trace equals vanilla. Cross-checked against vanilla in `CrossCheckVariants` (`spawn.b173.ornithe-client-vs-vanilla`).
+  See [Babric and Ornithe lockstep comparison](babric-vs-ornithe.md#8-client-lockstep-knotclient-comparison).
 
 ### First-party client probe variants
 
@@ -1621,6 +1632,7 @@ Exact bytecode-verified divergence causes (each case's exact first tick is recor
 | --- | --- | --- | --- | --- |
 | `modloadermp+probe` | `probe-surfaces` | `official,official` | `100b8c196d72b006b3739348f0ba5ab1831e83c4dab731daba7d0b834d9df3c1` | Block 210, item 12010, entity 110 (`WorldlineProbeWalker`), tile entity `WorldlineProbeTE` (`GenerateSurface` + placement), block metadata pulses, item damage `0->1->2`, workbench crafting, `EntityRendererProxy` -> `ModLoader.OnTick` -> `OnTickInGame`, mod entity `nbt=` |
 | `stationapi+probe` | `probe-surfaces` | `intermediary,intermediary` | `6f427f2465d89740768e7516b9a38ac6d1b4d017127229ee833096f754fbb650` | Extended block 256 in `FlattenedChunk`, item 2258, entity `worldline:probe_walker`, tile entity `worldline:probe_block_entity` (`WorldGenEvent.ChunkDecoration` + placement), block metadata pulses, item damage `0->1->2` (with singleplayer `0xFE` loopback), workbench crafting, mod entity `nbt=` |
+| `ornithe+probe` | `probe-surfaces` | `intermediary,intermediary` | `6c9e3392a4dc9fad4bc650f732b06963772b570307453d5a1ff50fcaed2f90f5` | Fabric `main` + `client` entrypoints (`init=1`), `MinecraftTickMixin` tick counter, `ChunkGeneratorMixin` decoration (`WorldlineProbeTE`), block 210 metadata pulses, item 12010 damage `0->1->2` + `ProbePacket` `0xE7` loopback + `GuiIngame` HUD chat lines (`trace 2`), 3x3 workbench crafting of `12010:1:0`, entity 110 (`WorldlineProbeWalker`) `nbt=`, intact vanilla `TextureFX` hashes |
 
 ## Limits
 

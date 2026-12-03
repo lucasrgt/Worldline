@@ -37,15 +37,17 @@ public final class RemapServerJar extends Remapper {
     private final Map<String, List<String>> parents = new HashMap<>();
 
     public static void main(String[] args) throws IOException {
-        if (args.length != 3) {
-            throw new IllegalArgumentException("usage: RemapServerJar MAPPINGS_JAR SERVER_JAR OUTPUT_JAR");
+        if (args.length != 3 && args.length != 4) {
+            throw new IllegalArgumentException(
+                    "usage: RemapServerJar MAPPINGS_JAR INPUT_JAR OUTPUT_JAR [NAMESPACE]");
         }
+        String namespace = args.length == 4 ? args[3] : "serverOfficial";
         RemapServerJar remapper = new RemapServerJar();
-        remapper.loadMappings(Path.of(args[0]));
+        remapper.loadMappings(Path.of(args[0]), namespace);
         remapper.remapJar(Path.of(args[1]), Path.of(args[2]));
     }
 
-    private void loadMappings(Path mappingsJar) throws IOException {
+    private void loadMappings(Path mappingsJar, String targetNamespace) throws IOException {
         try (ZipFile zip = new ZipFile(mappingsJar.toFile())) {
             ZipEntry entry = zip.getEntry("mappings/mappings.tiny");
             if (entry == null) {
@@ -58,12 +60,12 @@ public final class RemapServerJar extends Remapper {
             }
             String[] header = lines.get(0).split("\t", -1);
             List<String> namespaces = List.of(header).subList(3, header.length);
-            int serverIndex = namespaces.indexOf("serverOfficial");
-            if (serverIndex < 0) {
-                serverIndex = namespaces.indexOf("official");
+            int targetIndex = namespaces.indexOf(targetNamespace);
+            if (targetIndex < 0) {
+                targetIndex = namespaces.indexOf("official");
             }
-            int classCol = 1 + serverIndex;
-            int memberCol = 3 + serverIndex;
+            int classCol = 1 + targetIndex;
+            int memberCol = 3 + targetIndex;
             Map<String, String> back = new HashMap<>();
             for (String line : lines) {
                 if (line.startsWith("c\t")) {

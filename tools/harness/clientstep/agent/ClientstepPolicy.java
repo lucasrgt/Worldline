@@ -207,6 +207,13 @@ final class ClientstepPolicy {
     return remapped != null;
   }
 
+  String driverPrefix() {
+    if (!remapped())
+      return "";
+    int slash = main == null ? -1 : main.lastIndexOf('/');
+    return slash >= 0 ? main.substring(0, slash + 1) : "";
+  }
+
   Source source(String name, ProtectionDomain domain) {
     URL location = domain == null || domain.getCodeSource() == null
         ? null : domain.getCodeSource().getLocation();
