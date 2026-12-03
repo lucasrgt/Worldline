@@ -1,0 +1,24 @@
+lockstep-script 3
+# Exercises C2S 0xE6 (Packet230ModLoader) delivery to mod_WorldlineProbe.HandlePacket via mpkt:
+# a populated payload (ints, float, strings) and an empty-arrays payload.
+seed 17320110707
+rand-seed 17320110751
+dist-seed 17320110752
+math-seed 17320110753
+entity-seed 17320110754
+container-seed 17320110755
+nether-rand-seed 17320110756
+nether-dist-seed 17320110757
+mobs 0
+preload 196
+anchor none
+ticks 20
+digest-every 20
+loader modloadermp-server-b1.7.3 238f220f994819d8ea6a6a9bc2f5dae2edf43169c9038aa59b728dade8b966e8
+mod worldline-probe-modloader-server d45c274f4e00133c963e09587cbaa07defba9bfaf0d5e91a156bd4a45094154e
+mod-config a2e7a2e5b2f825f757018e41a698f4cff63465189030b89543296c16d07bf64c
+mod-seed 17320110758
+@ 1 login 0 probe 1
+@ 8 mpkt 0 modloadermp:1700460544/1 00000004000000d200002eea0000006e00000001000000013f8000000000000200000014776f726c646c696e653a70726f62655f70696e67000000086332735f74657374
+@ 12 mpkt 0 modloadermp:1700460544/1 000000000000000000000000
+@ 16 logout 0

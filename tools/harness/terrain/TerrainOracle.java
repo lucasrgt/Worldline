@@ -82,6 +82,8 @@ public final class TerrainOracle {
     sources.add(root.resolve("tools/harness/VerifyReceipt.java"));
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
     sources.add(root.resolve("tools/harness/TwinJava.java"));
+    sources.add(root.resolve("tools/harness/GameJdk.java"));
+    sources.add(root.resolve("tools/harness/ObservedHashes.java"));
     Path out = root.resolve(".worldline/terrain/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

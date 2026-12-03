@@ -177,8 +177,8 @@ final class UnreachableClassFile {
             int start = in.readUnsignedShort();
             int end = in.readUnsignedShort();
             int handler = in.readUnsignedShort();
-            in.readUnsignedShort();
-            handlers.add(new ExEntry(start, end, handler));
+            int catchIdx = in.readUnsignedShort();
+            handlers.add(new ExEntry(start, end, handler, catchIdx == 0 ? null : pool.className(catchIdx)));
         }
         List<Insn> insns = new ArrayList<>();
         int pc = 0;
@@ -207,9 +207,11 @@ final class UnreachableClassFile {
             if (pool.tag(idx) == 6) { dblVal = pool.dblVal(idx); dblLdc = true; }
         } else if (op == 18 || op == 19) {
             int idx = op == 18 ? (code[pc + 1] & 0xFF) : u16(code, pc + 1);
-            if (pool.tag(idx) == 7) classConst = pool.className(idx);
-            else if (pool.tag(idx) == 8) strConst = pool.className(idx);
-            else if (pool.tag(idx) == 3) { val = pool.intVal(idx); intLdc = true; }
+            aux = pool.tag(idx);
+            if (aux == 7) classConst = pool.className(idx);
+            else if (aux == 8) strConst = pool.className(idx);
+            else if (aux == 3) { val = pool.intVal(idx); intLdc = true; }
+            else if (aux == 4) dblVal = Float.intBitsToFloat(pool.intVal(idx));
         } else if ((op >= 153 && op <= 168) || op == 198 || op == 199) {
             targets = new int[] { pc + (short) u16(code, pc + 1) };
         } else if (op == 200 || op == 201) {
@@ -310,7 +312,7 @@ final class UnreachableClassFile {
         String memberDesc(int index) { return utf8[second[second[index]]]; }
     }
 
-    record ExEntry(int startPc, int endPc, int handlerPc) { }
+    record ExEntry(int startPc, int endPc, int handlerPc, String catchType) { }
     record Fld(int access, String name, String desc) { }
 
     record Mth(int access, String name, String desc, List<Insn> insns, List<ExEntry> handlers) {

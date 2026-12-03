@@ -1,0 +1,58 @@
+saves-digest 1
+case tile-entities-edge-reload
+save-path=stop
+dirs 5
+files 7
+chunks 10
+dir DIM-1
+dir DIM1
+dir data
+dir players
+dir region
+file level.dat category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=8e9f04e81a45c069edc69770e897a9a306a46df3e675f3c5790aade896f69219 nbt_sha256=314c48f2c45eed9777d57163b24ddf01c083483e02f438c4ced235ded2d016da
+file level.dat_old category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=8e9f04e81a45c069edc69770e897a9a306a46df3e675f3c5790aade896f69219 nbt_sha256=314c48f2c45eed9777d57163b24ddf01c083483e02f438c4ced235ded2d016da
+file region/r.-1.-1.mca category=region size=12288 raw_mode=normalized(region-timestamps) raw_sha256=6b5ba2000f0bc38e1784f14c4e2271e36ffe3dbd7b64295b0dfddaa30b7cd8a1 nbt_sha256=-
+chunk -1 -1 sector=2 count=1 ts=normalized comp=2 comp_len=1775 comp_sha256=55e93f34943501baafd63c5b355864eed2f675134e7b09b74e013bdb91ee4cb3 nbt_sha256=52fb7126328b54c19268aa0fa3b51b0c767cd93298c1d94b3b80e9639544ef23
+file region/r.-1.0.mca category=region size=16384 raw_mode=normalized(region-timestamps) raw_sha256=d2e9f3b1300dfb677888aded6d743c6133755e09fd04f97fef700d3ef791a3b7 nbt_sha256=-
+chunk -1 0 sector=2 count=1 ts=normalized comp=2 comp_len=2621 comp_sha256=f98fbddd89718dc6f8ace5b93aacb75a1f0a8dcefbb3c354ffc59d3357e7f41a nbt_sha256=1a3c3411f75da0940ba1cdbee878b8e229fe8ef998bad9ff2efe9795bf6e6999
+chunk -1 1 sector=3 count=1 ts=normalized comp=2 comp_len=1479 comp_sha256=6408dd798bf9d4f51c6c7d0c894fd7fd675710466c124de0207947e6d6b80d14 nbt_sha256=605ea5d390feb8bff236854bcd1d5fb0429aa32251dfeefa9ae92c7429b7d180
+file region/r.0.-1.mca category=region size=16384 raw_mode=normalized(region-timestamps) raw_sha256=8f98bb0fba129ceffb85a38f80edb3eca24a1067b79805048b1ca9f3359d92b5 nbt_sha256=-
+chunk 0 -1 sector=2 count=1 ts=normalized comp=2 comp_len=2557 comp_sha256=f85235374ea799a02d82cd8c483357068b1f3001794625e95869d4e0b604794f nbt_sha256=e75ac1bfd00a7e07daeeeeaa1c7702d2af32659998ef23254e04128577f07af4
+chunk 1 -1 sector=3 count=1 ts=normalized comp=2 comp_len=1126 comp_sha256=ab4910ac8bf919a0cc727885369718ee03d1d580bf6beea99307b1250364a122 nbt_sha256=5d850fdf5b84e617f9aa9f8afc2018edcc2f53137eeafc7451da07a84c18913f
+file region/r.0.0.mca category=region size=32768 raw_mode=normalized(region-timestamps) raw_sha256=9da0c0923746122414ee61d8e6f241c0c720f8bb7438b2784d3f41ca53816c95 nbt_sha256=-
+chunk 0 0 sector=3 count=2 ts=normalized comp=2 comp_len=5602 comp_sha256=a7c48df2a2467d8d366cb28a82f28bba0c18b446235ca89a83e4921f48ae4b87 nbt_sha256=f155358865888b6c4704b25fae65c5b7093ed5f58b80edd3ec312293c61b3296
+chunk 0 1 sector=5 count=1 ts=normalized comp=2 comp_len=1976 comp_sha256=c0d842110e79a5e97a7244919894681a2544cfdfa2105ffcdbf8b7b4200a0624 nbt_sha256=cc1ceafc39d1f7ab66835c7072a87a39e3ec4009a21b70ae4dabda4117fa776b
+chunk 1 0 sector=6 count=1 ts=normalized comp=2 comp_len=2005 comp_sha256=451aea3a9ec9417fa02bce4d61b0baedafd7005fbb957f8aa390ae4de8451209 nbt_sha256=7c9a837311bf4130c0e4ba078913b8f553ea76b7090d5575e6ddc9241a420cf5
+chunk 1 1 sector=7 count=1 ts=normalized comp=2 comp_len=1128 comp_sha256=06b7e8a37a85190ffc5b7bbff33d4a36e56b76561f33510a6e3272ba24bd45c5 nbt_sha256=695e9f03515a7cb798fb8b2427c3ce20df358d383e3742ae7aab811194638f25
+chunk 15 9 sector=2 count=1 ts=normalized comp=2 comp_len=1036 comp_sha256=562a37a73f315a10d2494533dd3f89c1d3969c55f93c203f96d4daa821519e83 nbt_sha256=a92a80149b9a41feebf2b89d47a31c1e4c59c26c587f0d20fdcff314b1e3898e
+file session.lock category=session.lock size=8 raw_mode=normalized(session.lock) raw_sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc nbt_sha256=-
+guard sign_empty=Sign[|||]
+guard sign_exact=Sign[A|12345678901234|123456789012345|abcdefghijklmno]
+guard sign_trunc=Sign[123456789012345|ABCDEFGHIJKLMNO|012345678901234|ZZZZZZZZZZZZZZZ]
+guard chest_empty=Chest[]
+guard chest_full_cnt=27
+guard dchest_left_cnt=27
+guard dchest_right=Chest[0:310x1@360,13:276x1@1561,26:4x64@0]
+guard furnace_max=Furnace[burn=19999 cur=1600 cook=199 slots=0:14x64@0,1:263x64@0,2:266x63@0]
+guard furnace_min=Furnace[burn=1 cur=100 cook=1 slots=0:15x1@0,1:280x1@0]
+guard furnace_idle=Furnace[burn=0 cur=0 cook=0 slots=]
+guard disp_full_cnt=9
+guard disp_empty=Trap[]
+guard note_0=Note[0:false]
+guard note_24=Note[24:false]
+guard note_clamp_hi=Note[24:false]
+guard note_clamp_lo=Note[0:false]
+guard juke_2256=RecordPlayer[2256]
+guard juke_2257=RecordPlayer[2257]
+guard juke_0=RecordPlayer[0]
+guard spawner_0=MobSpawner[Skeleton:0]
+guard spawner_799=MobSpawner[Creeper:799]
+guard spawner_neg1=MobSpawner[Spider:-1]
+guard spawner_max=MobSpawner[Zombie:32767]
+guard piston=Piston[1:0:3:true:0.5]
+guard ench_chest=true
+guard enchant_table=EnchantTable[0,81,14]
+guard brewing_active=Cauldron[brew=400 slots=0:373x1@16,1:373x1@8194,2:373x1@16396,3:377x1@0]
+guard brewing_idle=Cauldron[brew=0 slots=]
+guard end_portal=Airportal[6,81,14]
+end 58

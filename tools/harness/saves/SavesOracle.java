@@ -117,6 +117,8 @@ public final class SavesOracle {
     inspector.add(root.resolve("tools/harness/HexDigest.java"));
     inspector.add(root.resolve("tools/harness/BoundedSleep.java"));
     inspector.add(root.resolve("tools/harness/TwinJava.java"));
+    inspector.add(root.resolve("tools/harness/GameJdk.java"));
+    inspector.add(root.resolve("tools/harness/ObservedHashes.java"));
     // the classes are reused while the JDK, this file, every source and the game inputs keep their
     // size and modification time; the mapped server classes sit in two flat package directories
     List<Path> inputs = new ArrayList<Path>(Arrays.asList(savesDir.resolve("SavesOracle.java"), officialJar));

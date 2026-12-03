@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -107,14 +108,18 @@ public final class ExternalConformance {
     int exit = execute(String.join(",", ids));
     String report = Files.readString(out.resolve("report.tsv"), StandardCharsets.UTF_8);
     long passed = report.lines().filter(line -> line.contains("\tPASS\t")).count();
+    Map<String, String> results = new TreeMap<>(), failed = new TreeMap<>(); // a smoke checks a signature
+    report.lines().skip(1).map(line -> line.split("\t", 3)).forEach(cell -> results.put(cell[0], cell[1]));
+    results.forEach((id, result) -> { if (!result.equals("PASS")) failed.put(id, "PASS"); });
+    ObservedHashes.write(root, "vanilla/protocol", "qualify", twin.version(), results, failed);
     List<String> receipt = List.of("schema=1", "game=b1.7.3", "variant=vanilla", "domain=protocol",
         "suite.sha256=" + HexDigest.sha256Hex(Files.readAllBytes(suite)),
         "official.server.sha256=" + HexDigest.sha256Hex(Files.readAllBytes(root.resolve(
             "local/artifacts/minecraft-b1.7.3-server.jar"))),
-        "jdk=" + System.getProperty("java.runtime.version"), "rows=" + rows,
+        "jdk=" + System.getProperty("java.runtime.version"), "game.jdk=" + twin.version(), "rows=" + rows,
         "replayed=" + ids.size(), "passed=" + passed, "failed=" + (ids.size() - passed),
         "subset=" + (only.equals(".*") ? "none" : only), "commit=" + commit);
-    if (!"1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")) && !twin.isCustom())
+    if (!"1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")) && twin.recordsEvidence())
       Files.write(root.resolve("evidence/b1.7.3/vanilla/protocol/receipt.properties"), receipt,
           StandardCharsets.UTF_8);
     System.out.println("protocol receipt: " + passed + "/" + ids.size() + " replayed rows match");

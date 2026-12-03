@@ -40,6 +40,8 @@ type descriptor /[a-z0-9.+-]+/
 type blockref /-?[0-9]+|[a-z0-9.+-]+:[^ ]+/
 type itemref /-?[0-9]+|[a-z0-9.+-]+:[^ ]+/
 type cell /-?[0-9]+/
+type mpkt-channel /(?:modloadermp|stationapi|custom|raw):[^ ]+/
+type mpkt-payload /(?:[0-9a-fA-F]{2})*|-/
 enum anchor2 none client
 enum leveltype default flat default_1_1
 enum gamemode 0 1
@@ -52,6 +54,13 @@ enum badflag bad
 enum simpleop logout drop use-air close respawn swing wake
 enum digop dig-start dig-finish
 enum targetop attack interact
+type savefile /level|level-new|ops|banned-players|banned-ips|white-list|player-tmp|player:[A-Za-z0-9_]+/
+type savetarget /level|level-new|player:[A-Za-z0-9_]+|chunk:-?[0-9]+:-?[0-9]+/
+type nbtpath /[^ ]+/
+enum nbtscalar byte short int long float double string
+enum nbtbare compound list del
+enum filefault block restore garbage
+enum chunkfault garbage version length truncate
 
 # ---- header (any order; each key once except loader and mod)
 line seed once
@@ -367,6 +376,15 @@ line @ sprint v4
   'sprint'
   client uint
   on bool01
+# C2S custom payload through the server's packet codec (LockstepModPackets): CHANNEL is
+# modloadermp:MOD/TYPE, stationapi:ID, stationapi:TYPE/MESSAGE, custom:NAME or raw:HEXID;
+# PAYLOAD is lowercase hex, `-` for none
+line @ mpkt v3-4
+  tick positive
+  'mpkt'
+  client uint
+  channel mpkt-channel
+  payload mpkt-payload
 line @ creative-slot v4
   tick positive
   'creative-slot'
@@ -389,3 +407,37 @@ line @ abilities v4
   flying bool01
   allow-flying bool01
   creative bool01
+line @ tp v2-3
+  tick positive
+  'tp'
+  client uint
+  x decimal
+  y decimal
+  z decimal
+
+# ---- fault inputs (v2-3): the Beta 1.7.3 save and list files the game opens, never its state.
+# Tick 0 runs nbt and fault-file once the twin has written the level.dat, before any World reads it.
+line @ nbt v2-3
+  tick uint
+  'nbt'
+  target savetarget
+  path nbtpath
+  type nbtscalar
+  value token
+line @ nbt-bare v2-3
+  tick uint
+  'nbt'
+  target savetarget
+  path nbtpath
+  type nbtbare
+line @ fault-file v2-3
+  tick uint
+  'fault-file'
+  target savefile
+  mode filefault
+line @ fault-chunk v2-3
+  tick positive
+  'fault-chunk'
+  dx cell
+  dz cell
+  mode chunkfault

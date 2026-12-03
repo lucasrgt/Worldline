@@ -18,6 +18,7 @@ Run every command from the repository root on JDK 21.
 | `java tools/harness/Gate.java --qualify-changed` | Runs the `qualify` command of each domain whose `producers` changed since its PIN's `qualified.commit`; see below | Yes |
 | `java tools/harness/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](server-simulation.md); `verify[-VARIANT] --fast` runs the official JAR once per case | Yes |
 | `java tools/harness/Gate.java --external-conformance SELECTOR` | Replays server scenarios against `WORLDLINE_EXTERNAL_SERVER`; see [external conformance](external-conformance.md) | Yes |
+| `java tools/harness/Gate.java --reseal-jdk [--plan\|--local\|--seal\|STEP...]` | Freezes every domain again on the canonical game JDK and seals the finished entries; see [game JDK](game-jdk.md#reseal) | Yes |
 | `java tools/harness/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
 | `java tools/harness/terrain/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
 | `java tools/harness/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |

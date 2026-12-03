@@ -27,6 +27,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Oracle interface](reference/oracle-interface.md)
 - [Gate CLI](reference/gate.md)
 - [Harness JVM flags](reference/harness-jvm.md): default game JVM flags, class data sharing and compile reuse
+- [Game JDK](reference/game-jdk.md): the canonical Temurin 8 twin JDK, where PINs and receipts record it, and the reseal
 - [Cross-JDK verification matrix](reference/cross-jdk-matrix.md): Temurin 8 versus JDK 21 full-mode hash comparison and root-cause ledger
 - [TestKit 2.0](reference/testkit.md): scenario API, plain-text format, twin runner, and external diffing
 - [External-server conformance](reference/external-conformance.md)

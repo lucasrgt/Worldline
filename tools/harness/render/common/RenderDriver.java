@@ -76,9 +76,16 @@ public final class RenderDriver {
     }
     RenderNoWindow.Proof proof = RenderNoWindow.verify();
     ByteBuffer rgba = captureRgba(RenderGame.WIDTH, RenderGame.HEIGHT);
-    String evidence = withProbe(RenderStats.buildEvidence(
+    List<String> roiLines = new ArrayList<>();
+    if (!scene.rois.isEmpty()) {
+      byte[] raw = RenderRoi.raw(rgba, RenderGame.WIDTH, RenderGame.HEIGHT);
+      for (RenderRoi.Region region : scene.rois) {
+        roiLines.add(RenderRoi.line(region, -1, raw, RenderGame.WIDTH, RenderGame.HEIGHT));
+      }
+    }
+    String evidence = withProbe(RenderRoi.withLines(RenderStats.buildEvidence(
         scene.name, sceneSha, RenderGame.WIDTH, RenderGame.HEIGHT, proof, clientJarSha, rgba),
-        probe);
+        roiLines), probe);
     Files.write(outDir.resolve(scene.name + ".evidence"),
         evidence.getBytes(StandardCharsets.UTF_8));
     if (!"-".equals(dumpDirText)) {
@@ -92,6 +99,7 @@ public final class RenderDriver {
       String sceneSha, Path outDir, String dumpDirText, String clientJarSha) throws Exception {
     game.prepareRender(scene);
     List<RenderSequenceStats.FrameMetrics> frames = new ArrayList<>();
+    List<String> roiLines = new ArrayList<>();
     byte[] prevRaw = null;
     int[][] prevLuma = null;
     Path seqDumpDir = "-".equals(dumpDirText) ? null : Paths.get(dumpDirText).resolve(scene.name);
@@ -123,6 +131,10 @@ public final class RenderDriver {
               "sequence " + scene.name + " frame " + frameIndex + " rendered completely black");
         }
         frames.add(analyzed.metrics());
+        for (RenderRoi.Region region : scene.rois) {
+          roiLines.add(RenderRoi.line(region, frameIndex, analyzed.raw(),
+              RenderGame.WIDTH, RenderGame.HEIGHT));
+        }
         prevRaw = analyzed.raw();
         prevLuma = analyzed.metrics().lumaGrid();
         if (seqDumpDir != null) {
@@ -134,8 +146,9 @@ public final class RenderDriver {
       }
     }
     RenderNoWindow.Proof proof = RenderNoWindow.verify();
-    String evidence = withProbe(RenderSequenceStats.buildEvidence(
-        scene, sceneSha, RenderGame.WIDTH, RenderGame.HEIGHT, proof, clientJarSha, frames), probe);
+    String evidence = withProbe(RenderRoi.withLines(RenderSequenceStats.buildEvidence(
+        scene, sceneSha, RenderGame.WIDTH, RenderGame.HEIGHT, proof, clientJarSha, frames),
+        roiLines), probe);
     Files.write(outDir.resolve(scene.name + ".evidence"),
         evidence.getBytes(StandardCharsets.UTF_8));
   }

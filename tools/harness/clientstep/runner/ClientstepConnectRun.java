@@ -143,11 +143,11 @@ final class ClientstepConnectRun {
             "--add-exports", asm + "=ALL-UNNAMED", "--add-exports", asm + ".tree=ALL-UNNAMED",
             "--add-opens", "java.base/java.lang=ALL-UNNAMED",
             "-cp", classes.resolve("wire-launcher").toString(), "WireLauncher",
-            classes.resolve("server") + File.pathSeparator + w.serverJar(),
-            "OfficialWireFixture", fixture.toString())
+            classes.resolve("server") + File.pathSeparator + classes.resolve("wire-sync") + File.pathSeparator
+                + w.serverJar(), "OfficialWireFixture", fixture.toString())
         : List.of(w.twin.executable(), "-Xmx1g", "-Djava.awt.headless=true",
-            "-cp", classes.resolve("server") + File.pathSeparator + preWireServer(),
-            "OfficialWireFixture", fixture.toString());
+            "-cp", classes.resolve("server") + File.pathSeparator + classes.resolve("wire-sync")
+                + File.pathSeparator + preWireServer(), "OfficialWireFixture", fixture.toString());
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(cmd))
         .directory(fixture.toFile()).redirectErrorStream(true)
         .redirectOutput(fixture.resolve("fixture.log").toFile());

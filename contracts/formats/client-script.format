@@ -11,11 +11,14 @@
 # full trace as NAME.trace beside the script (ClientstepRunner), as "# lockstep: publish-trace" does
 # for lockstep-script. It is a comment, so it changes no script bytes.
 #
-# `client-script 1` is the only version. The trace level is not a script version: it is the
-# `trace` header key (1 to 5), which selects `client-trace 1..5`.
+# `client-script 1` is the vanilla script. `client-script 2` is the same script on a pinned loader
+# or mod variant (evidence/b1.7.3/<variant>/client-simulation): it adds the `loader`/`mod` pins, the
+# `mod-config` digest and the `mod-seed` header, and block, item and entity ids may be namespaced
+# mod references that ClientstepModTrace resolves. The trace level is not a script version: it is
+# the `trace` header key (1 to 5), which selects `client-trace 1..5`.
 format client-script
 status stable
-versions 1
+versions 1 2
 kind lines
 header client-script {version}
 comments
@@ -23,12 +26,16 @@ doc docs/reference/client-simulation.md#script-format-client-script-1
 evidence tools/harness/clientstep/evidence/*.script
 evidence tools/harness/clientstep/evidence/**/*.script
 evidence evidence/1.2.5/vanilla/client-simulation/*.script
+evidence evidence/b1.7.3/**/client-simulation/*.script
 
 type comment / *#.*/
 type number /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?/
 type integer /[-+]?[0-9]+/
 type key-name /forward|back|left|right|jump|sneak|inventory|drop|escape|h[1-9]|[0-9]+/
 type xyz /-?[0-9]+,-?[0-9]+,-?[0-9]+/
+type descriptor /[a-z0-9.+-]+/
+# client-script 2: a numeric id or a namespaced mod reference (MOD:NAME, resolved by ClientstepModTrace)
+type idref /-?[0-9]+|[a-z0-9.+-]+:[^ ]+/
 enum world flat generated connect
 enum render frames none
 enum state down up
@@ -110,6 +117,21 @@ line player once noscan
 # world connect only: the wire oracle's fixture world
 line fixture once noscan
   'wire'
+  note comment ...
+# client-script 2 only (hand-written variant scripts, so noscan): the pinned loaders and mods
+line loader v2 noscan
+  id descriptor
+  sha sha256
+  note comment ...
+line mod v2 noscan
+  id descriptor
+  sha sha256
+  note comment ...
+line mod-config v2 once noscan
+  sha sha256
+  note comment ...
+line mod-seed v2 once noscan
+  value long
   note comment ...
 
 # ---- input ops (`@ TICK OP ARGS...`); tick 0 ops run after the world loads ------------------
@@ -304,6 +326,46 @@ line @ statfile
 line @ settings
   tick uint
   'settings'
+  note comment ...
+# client-script 2 only: set, fill, give and item with namespaced mod ids
+line @ set-ref v2
+  tick uint
+  'set'
+  x integer
+  y integer
+  z integer
+  id idref
+  meta integer
+  note comment ...
+line @ fill-ref v2
+  tick uint
+  'fill'
+  x1 integer
+  y1 integer
+  z1 integer
+  x2 integer
+  y2 integer
+  z2 integer
+  id idref
+  meta integer
+  note comment ...
+line @ give-ref v2
+  tick uint
+  'give'
+  slot integer
+  id idref
+  count integer
+  damage integer
+  note comment ...
+line @ item-ref v2
+  tick uint
+  'item'
+  x integer
+  y integer
+  z integer
+  id idref
+  count integer
+  damage integer
   note comment ...
 
 # ---- 1.2.5 driver only ------------------------------------------------------------------------

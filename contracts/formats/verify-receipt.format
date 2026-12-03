@@ -16,7 +16,7 @@ evidence evidence/**/receipts/*.properties
 writer tools/harness/VerifyReceipt.java "((?:[a-z][a-z0-9.]*(?==(?:" \+|[0-9]+")))|(?:[a-z][a-z0-9.]*\.(?=" \+ name)))
 reader tools/harness/pins/EvidencePin.java subset (?:(?:receipt|load\(file\))\.getProperty\(|(?=[^;]*\)\)\s+require\(pin\.getProperty\(key, ""\)\.equals\(receipt))"([a-z][a-z0-9.]*)"
 
-param name /[a-z0-9][a-z0-9.+-]*/
+param name /[A-Za-z0-9][A-Za-z0-9.+-]*/
 
 type game-id /[a-z0-9]+(?:\.[a-z0-9]+)*/
 type variant-id /[a-z0-9+.-]+/
@@ -36,7 +36,11 @@ key mode mode required
 key result text required
 key commit commit required
 key tree tree required
+# The harness JDK (java.runtime.version of the oracle).
 key jdk token required
+# The game JDK the twins ran on (TwinJava.version); for a seal, the PIN's jdk. Absent from receipts
+# written before it, which ran their twins on the harness JDK (GameJdk.receiptJdk reads jdk then).
+key game.jdk token optional
 # none, or the throughput flags of the game JVMs
 key jvm.flags text required
 key evidence.sha256 sha256 required

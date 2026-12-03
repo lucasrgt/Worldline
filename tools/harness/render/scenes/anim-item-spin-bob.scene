@@ -1,0 +1,28 @@
+render-scene 2
+name anim-item-spin-bob
+world flat
+seed 17320110707
+preload 3
+camera 0.55 64.0 -0.4 0.0 45.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=40 step=2 partials=0.0
+
+fill -4 63 -2 4 63 5 1 0
+drop 17 1 0 0.0 64.0 1.0
+drop 264 1 0 1.1 64.0 1.0
+
+roi diamond 296 196 96 96 12 12
+roi log 468 196 96 96 12 12
+
+# Visual criterion: dropped item spin and bob. EntityItem spins at (age + partial) / 20 rad and
+# bobs with sin((age + partial) / 10); a log and a diamond close up over 40 ticks.

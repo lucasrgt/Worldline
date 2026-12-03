@@ -1,11 +1,11 @@
 # saves-schema 1
 # target: tile-Cauldron
 BrewTime TAG_Short
-Items TAG_List<TAG_Compound>
-Items[].Count TAG_Byte
-Items[].Damage TAG_Short
-Items[].Slot TAG_Byte
-Items[].id TAG_Short
+Items TAG_List<TAG_Compound> (empty:TAG_Byte)
+Items[].Count TAG_Byte (optional)
+Items[].Damage TAG_Short (optional)
+Items[].Slot TAG_Byte (optional)
+Items[].id TAG_Short (optional)
 id TAG_String
 x TAG_Int
 y TAG_Int

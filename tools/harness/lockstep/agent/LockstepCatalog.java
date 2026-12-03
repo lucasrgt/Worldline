@@ -11,10 +11,17 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
 /** Additional first-party interventions for the named, recompiled Beta server. */
 final class LockstepCatalog {
   private static final String MC = "net/minecraft/src/";
-  private static final Map<String, String> CLASSES = Map.of(
-      "entity-id", "Entity", "light-order", "World", "skip-chunk-save", "ChunkProviderServer",
-      "rounded-nbt", "NBTTagFloat", "writer-order", "NetworkManager", "chunk-nibble", "Packet51MapChunk",
-      "scheduled-delay", "World", "spawn-math", "World");
+  private static final Map<String, String> CLASSES = classes();
+
+  private static Map<String, String> classes() { // Java 8 API: the agent also runs in Temurin 8 twins
+    String[] pairs = {"entity-id", "Entity", "light-order", "World", "skip-chunk-save", "ChunkProviderServer",
+        "rounded-nbt", "NBTTagFloat", "writer-order", "NetworkManager", "chunk-nibble", "Packet51MapChunk",
+        "scheduled-delay", "World", "spawn-math", "World"};
+    Map<String, String> classes = new java.util.HashMap<String, String>();
+    for (int index = 0; index < pairs.length; index += 2)
+      classes.put(pairs[index], pairs[index + 1]);
+    return classes;
+  }
 
   static boolean supports(String mutant) {
     return CLASSES.containsKey(mutant) || DomainMutation.supports(mutant);

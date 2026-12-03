@@ -349,8 +349,12 @@ final class LockstepClient {
   }
 
   void send(int id, LockstepWire.Body body) {
+    raw(LockstepWire.packet(id, body));
+  }
+
+  void raw(byte[] wire) {
     if (state == State.CLOSED)
       return;
-    connection.inbox.add(LockstepWire.packet(id, body));
+    connection.inbox.add(wire);
   }
 }

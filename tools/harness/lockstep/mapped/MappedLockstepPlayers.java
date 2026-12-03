@@ -118,6 +118,15 @@ final class MappedLockstepPlayers {
     return stack(((Slot) player.currentCraftingInventory.inventorySlots.get(slot)).getStack());
   }
 
+  boolean teleport(LockstepConnection connection, double x, double y, double z) {
+    EntityPlayerMP player = playerOf(connection);
+    if (player == null)
+      return false;
+    ((NetServerHandler) connections.get(connection).handler()).teleportTo(x, y, z, player.rotationYaw,
+        player.rotationPitch);
+    return true;
+  }
+
   int[] heldItem(LockstepConnection connection) {
     EntityPlayerMP player = playerOf(connection);
     return player == null ? null : stack(player.inventory.getCurrentItem());

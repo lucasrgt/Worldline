@@ -19,20 +19,34 @@ final class UnreachableCfg {
     static CfgResult analyzeMethod(String mkey, UnreachableClassFile.Mth m,
             Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
             Set<String> deadTypes, Map<String, Map<Integer, GuardReason>> factoryGuards) {
+        return analyzeMethod(mkey, m, classes, constFields, deadTypes, factoryGuards, Set.of());
+    }
+
+    static CfgResult analyzeMethod(String mkey, UnreachableClassFile.Mth m,
+            Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
+            Set<String> deadTypes, Map<String, Map<Integer, GuardReason>> factoryGuards,
+            Set<Integer> deadHandlers) {
         Map<Integer, GuardReason> extra = mergeGuards(
                 factoryGuards.getOrDefault(mkey, Map.of()), UnreachableBounds.analyzeMethod(m));
-        return runCfg(m, classes, constFields, deadTypes, extra, -1);
+        return runCfg(m, classes, constFields, deadTypes, extra, deadHandlers, -1);
     }
 
     static Map<Integer, Integer> attributeDeadBranches(UnreachableClassFile.Mth m, CfgResult full,
             Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
             Set<String> deadTypes, Map<Integer, GuardReason> extraFactory) {
+        return attributeDeadBranches(m, full, classes, constFields, deadTypes, extraFactory, Set.of());
+    }
+
+    static Map<Integer, Integer> attributeDeadBranches(UnreachableClassFile.Mth m, CfgResult full,
+            Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
+            Set<String> deadTypes, Map<Integer, GuardReason> extraFactory,
+            Set<Integer> deadHandlers) {
         Map<Integer, GuardReason> extra = mergeGuards(extraFactory, UnreachableBounds.analyzeMethod(m));
         Map<Integer, Integer> result = new LinkedHashMap<>();
         List<Integer> guards = new ArrayList<>(full.guardReasons().keySet());
         if (guards.isEmpty()) return result;
         int n = m.insns().size();
-        if (guards.size() == 1) {
+        if (guards.size() == 1 && deadHandlers.isEmpty()) {
             int g = guards.get(0), nested = 0;
             for (int i = 0; i < n; i++) {
                 if (!full.live().get(i)) nested += UnreachableClassFile.branchOutcomes(m.insns().get(i));
@@ -41,8 +55,14 @@ final class UnreachableCfg {
             return result;
         }
         BitSet claimed = new BitSet(n);
+        if (!deadHandlers.isEmpty()) {
+            CfgResult withHandlers = runCfg(m, classes, constFields, deadTypes, extra, Set.of(), -1);
+            for (int i = 0; i < n; i++) {
+                if (!full.live().get(i) && withHandlers.live().get(i)) claimed.set(i);
+            }
+        }
         for (int g : guards) {
-            CfgResult without = runCfg(m, classes, constFields, deadTypes, extra, g);
+            CfgResult without = runCfg(m, classes, constFields, deadTypes, extra, deadHandlers, g);
             int owned = 0;
             for (int i = 0; i < n; i++) {
                 if (!full.live().get(i) && without.live().get(i) && !claimed.get(i)) {
@@ -64,7 +84,8 @@ final class UnreachableCfg {
 
     private static CfgResult runCfg(UnreachableClassFile.Mth m,
             Map<String, UnreachableClassFile.Cls> classes, Map<String, Integer> constFields,
-            Set<String> deadTypes, Map<Integer, GuardReason> extraFactory, int ignoreGuardIdx) {
+            Set<String> deadTypes, Map<Integer, GuardReason> extraFactory,
+            Set<Integer> deadHandlers, int ignoreGuardIdx) {
         int n = m.insns().size();
         BitSet live = new BitSet(n);
         Set<Integer> liveTargets = new HashSet<>();
@@ -79,7 +100,9 @@ final class UnreachableCfg {
         while (!queue.isEmpty()) {
             int i = queue.poll();
             UnreachableClassFile.Insn ins = m.insns().get(i);
-            for (UnreachableClassFile.ExEntry ex : m.handlers()) {
+            for (int hi = 0; hi < m.handlers().size(); hi++) {
+                if (deadHandlers.contains(hi)) continue;
+                UnreachableClassFile.ExEntry ex = m.handlers().get(hi);
                 if (ins.pc() >= ex.startPc() && ins.pc() < ex.endPc()) {
                     liveTargets.add(ex.handlerPc());
                     enqueue(pcToIdx.get(ex.handlerPc()), live, queue);
@@ -216,6 +239,10 @@ final class UnreachableCfg {
                 case "arg-type" -> "dead-branch:arg-type:" + detail + ":" + side;
                 case "bitmask-range" -> "dead-branch:bitmask-range:" + detail + ":" + side;
                 case "bitmask-switch" -> "dead-branch:bitmask-switch:" + detail + ":dead-default";
+                case "nonnull-field" -> "dead-branch:nonnull-field:" + detail + ":" + side;
+                case "nonnull-ref" -> "dead-branch:nonnull-ref:" + detail + ":" + side;
+                case "const-call-ret" -> "dead-branch:const-call-ret:" + detail + ":" + side;
+                case "load-excl-field" -> "dead-branch:load-excl-field:" + detail + ":" + side;
                 case "factory" -> "dead-branch:const-factory-arg:" + detail + ":" + side;
                 default -> "dead-branch:const-literal:" + detail + ":" + side;
             };

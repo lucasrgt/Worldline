@@ -1,0 +1,226 @@
+lockstep-script 2
+# Block-place packets at the 32,000,000-block world border. alice, near spawn, sends Packet15
+# for cells past each edge (x < -32000000, z < -32000000, x >= 32000000, z > 32000000).
+# NetServerHandler.handlePlace skips the place (too far) but answers each with two
+# Packet53BlockChange, whose constructor reads World.getBlockId and getBlockMetadata there; both
+# return 0 past the border. A player at the border cannot be simulated: once a chunk past it
+# loads, its sky light never settles (setLightValue ignores the cell, getSavedLightValue answers
+# 15) and the lighting drain of World.tick does not end. On a sky platform at spawn alice (op)
+# then tries to place a chest beside a double chest on each side and between two chests
+# (BlockChest.canPlaceBlockAt refuses each), and bob (not op) empties a bucket within 16 blocks of
+# spawn (WorldServer.canMineBlock refuses).
+seed 17320110707
+rand-seed 17320996601
+dist-seed 17320996602
+math-seed 17320996603
+entity-seed 17320996604
+container-seed 17320996605
+nether-rand-seed 17320996611
+nether-dist-seed 17320996612
+mobs 0
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 4000
+ticks 80
+digest-every 40
+@ 1 login 0 alice 1
+@ 1 login 1 bob 0
+@ 2 set -6 120 -6 1 0
+@ 2 set -6 120 -5 1 0
+@ 2 set -6 120 -4 1 0
+@ 2 set -6 120 -3 1 0
+@ 2 set -6 120 -2 1 0
+@ 2 set -6 120 -1 1 0
+@ 2 set -6 120 0 1 0
+@ 2 set -6 120 1 1 0
+@ 2 set -6 120 2 1 0
+@ 2 set -6 120 3 1 0
+@ 2 set -6 120 4 1 0
+@ 2 set -6 120 5 1 0
+@ 2 set -6 120 6 1 0
+@ 2 set -5 120 -6 1 0
+@ 2 set -5 120 -5 1 0
+@ 2 set -5 120 -4 1 0
+@ 2 set -5 120 -3 1 0
+@ 2 set -5 120 -2 1 0
+@ 2 set -5 120 -1 1 0
+@ 2 set -5 120 0 1 0
+@ 2 set -5 120 1 1 0
+@ 2 set -5 120 2 1 0
+@ 2 set -5 120 3 1 0
+@ 2 set -5 120 4 1 0
+@ 2 set -5 120 5 1 0
+@ 2 set -5 120 6 1 0
+@ 2 set -4 120 -6 1 0
+@ 2 set -4 120 -5 1 0
+@ 2 set -4 120 -4 1 0
+@ 2 set -4 120 -3 1 0
+@ 2 set -4 120 -2 1 0
+@ 2 set -4 120 -1 1 0
+@ 2 set -4 120 0 1 0
+@ 2 set -4 120 1 1 0
+@ 2 set -4 120 2 1 0
+@ 2 set -4 120 3 1 0
+@ 2 set -4 120 4 1 0
+@ 2 set -4 120 5 1 0
+@ 2 set -4 120 6 1 0
+@ 2 set -3 120 -6 1 0
+@ 2 set -3 120 -5 1 0
+@ 2 set -3 120 -4 1 0
+@ 2 set -3 120 -3 1 0
+@ 2 set -3 120 -2 1 0
+@ 2 set -3 120 -1 1 0
+@ 2 set -3 120 0 1 0
+@ 2 set -3 120 1 1 0
+@ 2 set -3 120 2 1 0
+@ 2 set -3 120 3 1 0
+@ 2 set -3 120 4 1 0
+@ 2 set -3 120 5 1 0
+@ 2 set -3 120 6 1 0
+@ 2 set -2 120 -6 1 0
+@ 2 set -2 120 -5 1 0
+@ 2 set -2 120 -4 1 0
+@ 2 set -2 120 -3 1 0
+@ 2 set -2 120 -2 1 0
+@ 2 set -2 120 -1 1 0
+@ 2 set -2 120 0 1 0
+@ 2 set -2 120 1 1 0
+@ 2 set -2 120 2 1 0
+@ 2 set -2 120 3 1 0
+@ 2 set -2 120 4 1 0
+@ 2 set -2 120 5 1 0
+@ 2 set -2 120 6 1 0
+@ 2 set -1 120 -6 1 0
+@ 2 set -1 120 -5 1 0
+@ 2 set -1 120 -4 1 0
+@ 2 set -1 120 -3 1 0
+@ 2 set -1 120 -2 1 0
+@ 2 set -1 120 -1 1 0
+@ 2 set -1 120 0 1 0
+@ 2 set -1 120 1 1 0
+@ 2 set -1 120 2 1 0
+@ 2 set -1 120 3 1 0
+@ 2 set -1 120 4 1 0
+@ 2 set -1 120 5 1 0
+@ 2 set -1 120 6 1 0
+@ 2 set 0 120 -6 1 0
+@ 2 set 0 120 -5 1 0
+@ 2 set 0 120 -4 1 0
+@ 2 set 0 120 -3 1 0
+@ 2 set 0 120 -2 1 0
+@ 2 set 0 120 -1 1 0
+@ 2 set 0 120 0 1 0
+@ 2 set 0 120 1 1 0
+@ 2 set 0 120 2 1 0
+@ 2 set 0 120 3 1 0
+@ 2 set 0 120 4 1 0
+@ 2 set 0 120 5 1 0
+@ 2 set 0 120 6 1 0
+@ 2 set 1 120 -6 1 0
+@ 2 set 1 120 -5 1 0
+@ 2 set 1 120 -4 1 0
+@ 2 set 1 120 -3 1 0
+@ 2 set 1 120 -2 1 0
+@ 2 set 1 120 -1 1 0
+@ 2 set 1 120 0 1 0
+@ 2 set 1 120 1 1 0
+@ 2 set 1 120 2 1 0
+@ 2 set 1 120 3 1 0
+@ 2 set 1 120 4 1 0
+@ 2 set 1 120 5 1 0
+@ 2 set 1 120 6 1 0
+@ 2 set 2 120 -6 1 0
+@ 2 set 2 120 -5 1 0
+@ 2 set 2 120 -4 1 0
+@ 2 set 2 120 -3 1 0
+@ 2 set 2 120 -2 1 0
+@ 2 set 2 120 -1 1 0
+@ 2 set 2 120 0 1 0
+@ 2 set 2 120 1 1 0
+@ 2 set 2 120 2 1 0
+@ 2 set 2 120 3 1 0
+@ 2 set 2 120 4 1 0
+@ 2 set 2 120 5 1 0
+@ 2 set 2 120 6 1 0
+@ 2 set 3 120 -6 1 0
+@ 2 set 3 120 -5 1 0
+@ 2 set 3 120 -4 1 0
+@ 2 set 3 120 -3 1 0
+@ 2 set 3 120 -2 1 0
+@ 2 set 3 120 -1 1 0
+@ 2 set 3 120 0 1 0
+@ 2 set 3 120 1 1 0
+@ 2 set 3 120 2 1 0
+@ 2 set 3 120 3 1 0
+@ 2 set 3 120 4 1 0
+@ 2 set 3 120 5 1 0
+@ 2 set 3 120 6 1 0
+@ 2 set 4 120 -6 1 0
+@ 2 set 4 120 -5 1 0
+@ 2 set 4 120 -4 1 0
+@ 2 set 4 120 -3 1 0
+@ 2 set 4 120 -2 1 0
+@ 2 set 4 120 -1 1 0
+@ 2 set 4 120 0 1 0
+@ 2 set 4 120 1 1 0
+@ 2 set 4 120 2 1 0
+@ 2 set 4 120 3 1 0
+@ 2 set 4 120 4 1 0
+@ 2 set 4 120 5 1 0
+@ 2 set 4 120 6 1 0
+@ 2 set 5 120 -6 1 0
+@ 2 set 5 120 -5 1 0
+@ 2 set 5 120 -4 1 0
+@ 2 set 5 120 -3 1 0
+@ 2 set 5 120 -2 1 0
+@ 2 set 5 120 -1 1 0
+@ 2 set 5 120 0 1 0
+@ 2 set 5 120 1 1 0
+@ 2 set 5 120 2 1 0
+@ 2 set 5 120 3 1 0
+@ 2 set 5 120 4 1 0
+@ 2 set 5 120 5 1 0
+@ 2 set 5 120 6 1 0
+@ 2 set 6 120 -6 1 0
+@ 2 set 6 120 -5 1 0
+@ 2 set 6 120 -4 1 0
+@ 2 set 6 120 -3 1 0
+@ 2 set 6 120 -2 1 0
+@ 2 set 6 120 -1 1 0
+@ 2 set 6 120 0 1 0
+@ 2 set 6 120 1 1 0
+@ 2 set 6 120 2 1 0
+@ 2 set 6 120 3 1 0
+@ 2 set 6 120 4 1 0
+@ 2 set 6 120 5 1 0
+@ 2 set 6 120 6 1 0
+@ 6 tp 0 60.5 121 66.5
+@ 6 tp 1 62.5 121 68.5
+@ 10 place 0 32000100 0 0 1
+@ 12 place 0 -32000100 0 0 1
+@ 14 place 0 0 0 32000100 1
+@ 16 place 0 0 0 -32000100 1
+@ 18 place 0 32000100 0 32000100 4
+@ 20 place 0 -32000100 0 -32000100 5
+@ 24 pitem 0 0 0 0 54 64 0
+@ 24 pitem 1 0 0 0 325 1 0
+@ 26 pset 0 4 0 0 54 0
+@ 26 pset 0 5 0 0 54 0
+@ 26 pset 0 -4 0 0 54 0
+@ 26 pset 0 -5 0 0 54 0
+@ 26 pset 0 0 0 4 54 0
+@ 26 pset 0 0 0 5 54 0
+@ 26 pset 0 0 0 -4 54 0
+@ 26 pset 0 0 0 -5 54 0
+@ 26 pset 0 5 0 4 54 0
+@ 26 pset 0 5 0 6 54 0
+@ 40 place 0 3 -1 0 1
+@ 42 place 0 -3 -1 0 1
+@ 44 place 0 0 -1 3 1
+@ 46 place 0 0 -1 -3 1
+@ 48 place 0 5 -1 5 1
+@ 50 look 1 0 90 1
+@ 52 use-air 1

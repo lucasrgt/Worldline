@@ -1,6 +1,6 @@
 # saves-schema 1
 # target: tile-RecordPlayer
-Record TAG_Int
+Record TAG_Int (optional)
 id TAG_String
 x TAG_Int
 y TAG_Int

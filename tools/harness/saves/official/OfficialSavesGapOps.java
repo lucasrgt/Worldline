@@ -150,4 +150,82 @@ final class OfficialSavesGapOps {
     }
     data.a(); // markDirty
   }
+
+  static void saveWorldInfoDirect(dp w) {
+    w.p().a(w.q()); // getWorldFile().func_22094_a(getWorldInfo())
+  }
+
+  static void useMapAndUpdate(MinecraftServer server, dp w, int mapId, String user, int updates,
+      int packets, boolean keepHeld) {
+    dl player = server.f.i(user);
+    fy stack = new fy(358, 1, mapId);
+    for (int i = 0; i < updates; i++) {
+      ej.bb.a(stack, w, player, 0, true); // ItemMap.func_28018_a
+    }
+    for (int i = 0; i < packets; i++) {
+      ej.bb.b(stack, w, player); // ItemMap.func_28022_b
+    }
+    if (!keepHeld) {
+      player.i.a[0] = null; // inventory.mainInventory[0]
+      ej.bb.a(stack, w, player, 0, false);
+    }
+  }
+
+  static String probeSaveEdgeFailures(MinecraftServer server, dp w, File tmpDir) {
+    try {
+      SavesEdgeCases.setupSwapFailureFixture(tmpDir);
+      ie fail = new ie(tmpDir, "fail", true); // SaveOldDir
+      fail.a(w.q(), w.d); // func_22095_a(WorldInfo, playerEntities)
+      fail.a(w.q()); // func_22094_a(WorldInfo)
+      boolean newCleaned = !new File(new File(tmpDir, "fail"), "level.dat_new").exists();
+      if (!w.d.isEmpty()) {
+        fail.a((em) w.d.get(0)); // writePlayerData(EntityPlayer)
+      }
+      fail.e(); // func_22093_e
+
+      boolean lockErr = false;
+      try {
+        new ie(tmpDir, "lockfail", false);
+      } catch (RuntimeException expected) {
+        lockErr = true;
+      }
+
+      ct copy = new ct(w.q()); // new WorldInfo(WorldInfo)
+      copy.b(!copy.l()); // setIsRaining(!getIsRaining())
+      copy.a(!copy.j()); // setIsThundering(!getIsThundering())
+      int dim = copy.h(); // getDimension()
+
+      File badMapDir = new File(tmpDir, "badmap");
+      File mixMapDir = new File(tmpDir, "mixmap");
+      SavesEdgeCases.setupMapStorageFixtures(badMapDir, mixMapDir);
+      new es(new ie(tmpDir, "badmap", false)); // MapStorage
+      om mixSh = new ie(tmpDir, "mixmap", false); // ISaveHandler
+      es mixMs = new es(mixSh);
+      boolean nullDataErr = false;
+      try {
+        mixMs.a("bad", null); // func_28177_a
+      } catch (RuntimeException expected) {
+        nullDataErr = true;
+      }
+
+      SavesEdgeCases.setupAlphaReconvertFixture(tmpDir, SavesRandom.WORLD_SEED);
+      ex conv = new ex(tmpDir); // SaveConverterMcRegion
+      boolean convOk = conv.a("conv", new br(server)); // converMapToMCRegion(ConvertProgressUpdater)
+
+      File unaligned = SavesEdgeCases.setupUnalignedRegionFile(tmpDir);
+      new jx(unaligned).b(); // RegionFile.close
+      int unalignedHdr = SavesRegionScan.regionHeaderEntry(unaligned, 0, 0);
+
+      File wrongDir = new File(tmpDir, "wrongloc");
+      SavesEdgeCases.setupWrongLocMcr(wrongDir);
+      hi relocated = new hb(wrongDir).a(w, 0, 0); // McRegionChunkLoader.loadChunk
+      kq.a(); // RegionFileCache.func_22122_a
+      return "new_cleaned=" + newCleaned + ":lock_err=" + lockErr + ":dim=" + dim
+          + ":null_map=" + nullDataErr + ":reconv=" + convOk
+          + ":unaligned_len=" + unaligned.length() + ":hdr0=" + unalignedHdr
+          + ":wrong_loc_x=" + (relocated != null ? relocated.j : -1);
+    } catch (Exception error) {
+      throw new IllegalStateException("probeSaveEdgeFailures failed", error);
+    }
+  }
 }

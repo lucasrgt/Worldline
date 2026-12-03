@@ -182,13 +182,13 @@ final class UnreachableHierarchy {
         return false;
     }
 
-    private static String methodDesc(Method m) {
+    static String methodDesc(Method m) {
         StringBuilder sb = new StringBuilder("(");
         for (Class<?> p : m.getParameterTypes()) sb.append(typeDesc(p));
         return sb.append(')').append(typeDesc(m.getReturnType())).toString();
     }
 
-    private static String typeDesc(Class<?> c) {
+    static String typeDesc(Class<?> c) {
         if (c == void.class) return "V"; if (c == boolean.class) return "Z";
         if (c == byte.class) return "B"; if (c == char.class) return "C";
         if (c == short.class) return "S"; if (c == int.class) return "I";

@@ -25,6 +25,9 @@ import java.util.TreeMap;
  *
  * <p>An optional {@code <entry>.evidence.legacy-prefix} ({@link LegacyPrefix}) keeps a hash after a
  * byte-for-byte move by hashing moved files under their old paths; a seal hashes the real paths.
+ *
+ * <p>A PIN's {@code jdk} names the game JDK of its evidence ({@link GameJdk}); every receipt beside it must
+ * have run on that JDK, and a seal takes it from the receipts of the sealed evidence.
  */
 final class EvidencePin {
     static final String MANIFEST = "evidence/manifest.properties";
@@ -67,16 +70,18 @@ final class EvidencePin {
         }
         List<EntryRef> entries = collectEntries(manifest, defaultGame, games);
         require(!entries.isEmpty(), MANIFEST + " lists no entries");
+        GameJdk jdk = GameJdk.load(root);
         LegacyPrefix.requireEntries(manifest, entries.stream().map(EntryRef::keyPrefix).toList());
         for (EntryRef entry : entries) {
-            verifyEntry(root, manifest, entry, artifacts.get(entry.game));
+            verifyEntry(root, manifest, entry, artifacts.get(entry.game), jdk);
             counts.put(entry.game, counts.get(entry.game) + 1);
         }
         System.out.println("  evidence pins: " + formatSummary(entries.size(), counts));
+        System.out.println("  evidence game JDK: " + jdk.summary());
     }
 
     private static void verifyEntry(Path root, Properties manifest, EntryRef entry,
-            GameArtifacts expected) throws Exception {
+            GameArtifacts expected, GameJdk jdk) throws Exception {
         String pinRel = value(manifest, entry.keyPrefix + ".pin");
         String expectedRel = "evidence/" + entry.game + "/" + entry.variant + "/" + entry.domain + "/PIN";
         require(expectedRel.equals(pinRel),
@@ -111,11 +116,12 @@ final class EvidencePin {
         require(actual.equals(pin.getProperty("evidence.sha256")),
                 entry.keyPrefix + " evidence drifted from its PIN: " + actual);
         coverage(path, pin);
-        receipts(path, pin);
+        jdk.checkPin(path, entry.keyPrefix, pin);
+        receipts(path, pin, jdk);
     }
 
     /** Every receipt beside a PIN (VerifyReceipt) must describe the sealed evidence of that PIN. */
-    static void receipts(Path path, Properties pin) throws IOException {
+    static void receipts(Path path, Properties pin, GameJdk jdk) throws IOException {
         Path directory = path.resolveSibling("receipts");
         if (!Files.isDirectory(directory)) return;
         try (var files = Files.list(directory)) {
@@ -126,6 +132,9 @@ final class EvidencePin {
                     require(pin.getProperty(key, "").equals(receipt.getProperty(key)), file + " " + key + "="
                             + receipt.getProperty(key) + " does not match its PIN; rerun the full verify");
                 require(List.of("full", "seal").contains(receipt.getProperty("mode")), file + " is no full receipt");
+                String game = GameJdk.receiptJdk(receipt);
+                require(jdk.sameEvidence(pin.getProperty("jdk"), game), file + " ran on game JDK " + game
+                        + ", its PIN names " + pin.getProperty("jdk") + "; reseal it");
             }
         }
     }
@@ -203,13 +212,18 @@ final class EvidencePin {
         System.out.println(match.keyPrefix + " evidence.sha256=" + hash);
         LegacyPrefix.drop(root, match.keyPrefix);
         Path receipts = path.resolveSibling("receipts"); // receipts of the old evidence no longer apply
+        GameJdk jdk = GameJdk.load(root);
+        String sealed = jdk.seal(path, hash); // the game JDK of the sealed evidence, from its receipts
         if (Files.isDirectory(receipts))
             try (var files = Files.list(receipts)) {
-                for (Path file : files.sorted().toList())
-                    if (!hash.equals(load(file).getProperty("evidence.sha256"))) {
+                for (Path file : files.sorted().toList()) {
+                    Properties receipt = load(file);
+                    if (!hash.equals(receipt.getProperty("evidence.sha256"))
+                            || !jdk.sameEvidence(sealed, GameJdk.receiptJdk(receipt))) {
                         Files.delete(file);
                         System.out.println("  dropped the stale receipt " + root.relativize(file));
                     }
+                }
             }
         VerifyReceipt.write(root, match.keyPrefix, "seal", "resealed", Map.of());
     }

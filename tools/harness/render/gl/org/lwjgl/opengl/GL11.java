@@ -34,7 +34,13 @@ public final class GL11 {
       "no-fog".equals(System.getProperty("worldline.ablation"));
   private static final boolean ABLATE_NO_VIGNETTE =
       "no-vignette".equals(System.getProperty("worldline.ablation"));
+  private static final boolean ABLATE_FOG_COLOR =
+      "fog-color".equals(System.getProperty("worldline.ablation"));
+  private static final int GL_FOG_COLOR = 0x0B66;
+  /** Calibrate noise only: {@code X,Y} pixels added to every projection. */
+  private static final String JITTER = System.getProperty("worldline.noise.jitter");
   private static boolean vignetteBlendActive;
+  private static int matrixMode = GL_MODELVIEW;
 
   private GL11() {
   }
@@ -152,6 +158,12 @@ public final class GL11 {
   }
 
   public static void glFog(int pname, FloatBuffer params) {
+    if (ABLATE_FOG_COLOR && pname == GL_FOG_COLOR) {
+      int at = params.position();
+      for (int i = 0; i < 3; i++) {
+        params.put(at + i, params.get(at + i) * 0.85F);
+      }
+    }
     WorldlineGlBridge.glFog(pname, params, params.position() << 2);
   }
 
@@ -197,9 +209,15 @@ public final class GL11 {
 
   public static void glLoadIdentity() {
     WorldlineGlBridge.glLoadIdentity();
+    if (JITTER != null && matrixMode == GL_PROJECTION) {
+      String[] xy = JITTER.split(",");
+      WorldlineGlBridge.glTranslatef(Float.parseFloat(xy[0]) * 2.0F / 854.0F,
+          Float.parseFloat(xy[1]) * 2.0F / 480.0F, 0.0F);
+    }
   }
 
   public static void glMatrixMode(int mode) {
+    matrixMode = mode;
     WorldlineGlBridge.glMatrixMode(mode);
   }
 

@@ -4,6 +4,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.jar.Attributes;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -66,7 +70,8 @@ final class ClientstepBuild {
   private List<Path> inputs(Path home) throws Exception {
     Path wire = w.root.resolve("tools/harness/wire");
     List<Path> inputs = new ArrayList<>(List.of(home.resolve("runner/ClientstepBuild.java"),
-        home.resolve("headless"), home.resolve("launcher"), home.resolve("driver"), w.game.driver(w.root),
+        home.resolve("headless"), home.resolve("launcher"), home.resolve("driver"), home.resolve("agent"),
+        w.game.driver(w.root), w.root.resolve("tools/harness/HexDigest.java"),
         w.root.resolve("tools/harness/SafeTreeDelete.java"), w.workspace.resolve("minecraft/bin"),
         w.workspace.resolve("conf/mappings.tiny"), w.officialJar()));
     if (w.game.is125()) {
@@ -102,6 +107,40 @@ final class ClientstepBuild {
     server.addAll(sources(home.resolve("server")));
     javac(classes.resolve("server"), classes.resolve("wire-sync") + sep + w.serverJar(), server,
         List.of("--release", "8"));
+  }
+
+  Path buildAgent(Path classes) throws Exception {
+    Path jar = classes.resolve("clientstep-agent.jar");
+    if (Files.isRegularFile(jar))
+      return jar;
+    Path home = w.root.resolve(ClientstepWorkspace.HOME);
+    String asm = ClientstepWorkspace.ASM;
+    Path outDir = classes.resolve("agent");
+    List<Path> files = sources(home.resolve("agent"));
+    files.add(w.root.resolve("tools/harness/HexDigest.java"));
+    List<String> opts = new ArrayList<String>();
+    opts.add("--add-exports");
+    opts.add(asm + "=ALL-UNNAMED");
+    opts.add("--add-exports");
+    opts.add(asm + ".tree=ALL-UNNAMED");
+    javac(outDir, null, files, opts);
+    Manifest manifest = new Manifest();
+    manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
+    manifest.getMainAttributes().putValue("Premain-Class", "ClientstepAgent");
+    JarOutputStream out = new JarOutputStream(Files.newOutputStream(jar), manifest);
+    try {
+      for (Path path : SafeTreeDelete.paths(outDir)) {
+        if (Files.isRegularFile(path)) {
+          String rel = outDir.relativize(path).toString().replace('\\', '/');
+          out.putNextEntry(new JarEntry(rel));
+          out.write(Files.readAllBytes(path));
+          out.closeEntry();
+        }
+      }
+    } finally {
+      out.close();
+    }
+    return jar;
   }
 
   private void javac(Path output, String classpath, List<Path> sources, List<String> options) throws Exception {

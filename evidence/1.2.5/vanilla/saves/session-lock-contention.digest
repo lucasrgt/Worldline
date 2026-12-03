@@ -1,0 +1,23 @@
+saves-digest 1
+case session-lock-contention
+save-path=lock-guard
+dirs 5
+files 4
+chunks 3
+dir DIM-1
+dir DIM1
+dir data
+dir players
+dir region
+file level.dat category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=8e9f04e81a45c069edc69770e897a9a306a46df3e675f3c5790aade896f69219 nbt_sha256=314c48f2c45eed9777d57163b24ddf01c083483e02f438c4ced235ded2d016da
+file level.dat_old category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=10cb6cda90c4e2739ac17408569235856133fce88add1e7d32b147623db80ff3 nbt_sha256=52edddabf6e5887dc14127e3937e95e93c12f9abff31fe9626fbcb8f1ad58ae5
+file region/r.0.0.mca category=region size=20480 raw_mode=normalized(region-timestamps) raw_sha256=349098e0c884d89d0231917c4e57324f50cb909a6093d62c51d97635ff0a5136 nbt_sha256=-
+chunk 0 0 sector=3 count=1 ts=normalized comp=2 comp_len=680 comp_sha256=b23f607fb272fd321d81e6e0dc08f379ae0157e5604990d9ea4f6fe3bbecf106 nbt_sha256=499031279894b328595270956f8926f100a9ff68acf89468f6fcb535c22abd63
+chunk 15 9 sector=2 count=1 ts=normalized comp=2 comp_len=1036 comp_sha256=562a37a73f315a10d2494533dd3f89c1d3969c55f93c203f96d4daa821519e83 nbt_sha256=a92a80149b9a41feebf2b89d47a31c1e4c59c26c587f0d20fdcff314b1e3898e
+chunk 31 25 sector=4 count=1 ts=normalized comp=2 comp_len=780 comp_sha256=a7b5e5b3c5f09aa8053566804078993cbd9152588345ba4164f077dcb76dc6e9 nbt_sha256=37ee9c782ccc4ccef30dcfbbae7125a7850bd197e663004351e52c1fb4431a86
+file session.lock category=session.lock size=8 raw_mode=normalized(session.lock) raw_sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc nbt_sha256=-
+guard contention_save_all=DoTickLogged:MinecraftException:The save is being accessed from another location, aborting
+guard contention_chunk_unload=MinecraftException:The save is being accessed from another location, aborting
+guard contention_stop=MinecraftException:The save is being accessed from another location, aborting
+guard truncated_lock=MinecraftException:Failed to check session lock, aborting
+end 23

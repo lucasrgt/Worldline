@@ -43,8 +43,10 @@ final class HarnessRelease8Check {
 
   private static final Set<String> HOST_ONLY_FILES = Set.of(
       "tools/harness/render/RenderOracle.java", "tools/harness/render/launcher/RenderRewriter.java",
+      "tools/harness/render/launcher/RenderAblation.java",
       "tools/harness/clientstep/ClientLockstep.java",
       "tools/harness/clientstep/launcher/ClientstepLauncher.java",
+      "tools/harness/clientstep/launcher/ClientstepIntermediaryRemap.java",
       "tools/harness/clientstep/launcher/ClientstepRemap.java",
       "tools/harness/clientstep/launcher/ClientstepRewriter.java",
       "tools/harness/terrain/TerrainOracle.java",
@@ -79,7 +81,8 @@ final class HarnessRelease8Check {
         String relPath = rel(root, source);
         if (relPath.startsWith("tools/harness/")) checked.add(relPath);
       }
-      if (unit.syntaxOnly) { parseRelease8(compiler, root, unit.name, sources); twinParsed++; continue; }
+      if (unit.syntaxOnly) { parseRelease8(compiler, root, unit.name, sources); twinParsed++; // and, with the
+        GameJdk.compileOnCanonical(root, unit.name, sources, outRoot.resolve(unit.name)); continue; } // JDK 8 API
       List<Path> cp = new ArrayList<>();
       boolean ready = true;
       for (String dep : unit.deps) {
@@ -225,6 +228,7 @@ final class HarnessRelease8Check {
         u("render-mapped", rc, List.of(bMapC, snd), "tools/harness/render/mapped"),
         u("render-official", rc, List.of(bCli, snd), "tools/harness/render/official"),
         u("clientstep-headless", none, none, "tools/harness/clientstep/headless"),
+        new Unit("clientstep-agent", none, List.of("tools/harness/clientstep/agent"), none, true),
         u("clientstep-scripts", none, none, "tools/harness/clientstep/launcher/ClientstepBlockEpisodes.java",
             "tools/harness/clientstep/launcher/ClientstepPlayerEpisodes.java",
             "tools/harness/clientstep/launcher/ClientstepScriptCatalog.java",

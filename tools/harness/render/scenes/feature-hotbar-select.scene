@@ -1,0 +1,31 @@
+render-scene 1
+name feature-hotbar-select
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 -45.0
+graphics fancy
+render-distance 3
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+held 4
+hotbar 3 1 1 0
+hotbar 4 35 1 0
+hotbar 5 5 1 0
+chat-msg Worldline shadow check
+
+roi frame 396 428 60 52 30 26
+roi chat 0 380 240 20 120 10
+
+# Visual criterion: hotbar selection frame and font shadow. Tiny render distance draws no sky or
+# clouds, so the camera looking up sees a flat clear colour behind the hotbar and the chat line.
+# The 24x22 frame sits at w/2 - 91 - 1 + 20 * slot, one GUI pixel left of and above the slot (two
+# framebuffer pixels at scale 2). The chat line is drawn with drawStringWithShadow: a copy one GUI
+# pixel down and right at a quarter brightness.

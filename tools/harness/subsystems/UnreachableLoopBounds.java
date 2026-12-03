@@ -113,7 +113,10 @@ final class UnreachableLoopBounds {
             int[] expr1 = matchAdd3(insns, i + 3);
             if (expr1 == null || (expr1[0] != base && expr1[1] != base)) continue;
             Integer maxVal = UnreachableHierarchy.intConstOf(insns.get(i + 8));
-            if (maxVal == null || maxVal >= Integer.MAX_VALUE || insns.get(i + 9).op() != 164) continue;
+            int brOp = insns.get(i + 9).op();
+            if (maxVal == null || maxVal >= Integer.MAX_VALUE || (brOp != 164 && brOp != 161)) continue;
+            int hiVal = brOp == 164 ? maxVal : maxVal - 1;
+            if (hiVal < minVal) continue;
             Integer afterIdx = pcToIdx.get(insns.get(i + 9).branchTargets()[0]);
             if (afterIdx == null || afterIdx <= g1Target || afterIdx + 8 >= insns.size()) continue;
             int retOp = insns.get(afterIdx - 1).op();
@@ -143,7 +146,7 @@ final class UnreachableLoopBounds {
             if (hasOtherWrites(insns, ySlot, hdr, backIdx - 1)
                     || UnreachableBounds.hasJumpFromBefore(m, insns, pcToIdx, i, afterIdx, backIdx)
                     || UnreachableBounds.hasExternalEntry(m, insns, pcToIdx, bodyStart, backIdx - 1)) continue;
-            recordIntervalGuards(insns, targets, ySlot, minVal, maxVal, bodyStart, backIdx - 1, out);
+            recordIntervalGuards(insns, targets, ySlot, minVal, hiVal, bodyStart, backIdx - 1, out);
         }
     }
 
@@ -218,7 +221,7 @@ final class UnreachableLoopBounds {
         };
     }
 
-    private static int[] matchAdd3(List<UnreachableClassFile.Insn> insns, int start) {
+    static int[] matchAdd3(List<UnreachableClassFile.Insn> insns, int start) {
         if (start + 4 >= insns.size() || insns.get(start + 2).op() != 96
                 || insns.get(start + 4).op() != 96) return null;
         int slots = 0, consts = 0, s0 = -1, s1 = -1, c = 0;

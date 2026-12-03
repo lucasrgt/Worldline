@@ -40,6 +40,12 @@ public final class RenderLauncher extends URLClassLoader {
       urls[i] = Paths.get(entries[i]).toUri().toURL();
     }
     String mainClass = arguments[2];
+    String ablation = System.getProperty("worldline.ablation");
+    if (ablation != null && (!"MappedRenderMain".equals(mainClass)
+        || Boolean.getBoolean("worldline.render.prerewritten"))) {
+      throw new IllegalStateException("ablation " + ablation + " runs on the mapped twin only,"
+          + " with load-time rewriting (" + mainClass + ")");
+    }
     ClassLoader parent = RenderLauncher.class.getClassLoader();
     if ("--options".equals(arguments[3])) {
       runOptions(urls, parent, mainClass, arguments[4], arguments[5], arguments[6]);
@@ -138,7 +144,7 @@ public final class RenderLauncher extends URLClassLoader {
       byte[] raw = out.toByteArray();
       boolean isOwn = own(name);
       byte[] code = isOwn || Boolean.getBoolean("worldline.render.prerewritten")
-          ? raw : rewriteBytes(raw);
+          ? raw : ablate(rewriteBytes(raw));
       dumpClass(path, code, isOwn);
       return defineClass(name, code, 0, code.length);
     } catch (IOException error) {
@@ -152,6 +158,21 @@ public final class RenderLauncher extends URLClassLoader {
       return (byte[]) rewriter.getDeclaredMethod("rewrite", byte[].class).invoke(null, (Object) raw);
     } catch (Exception error) {
       throw new IllegalStateException("RenderRewriter failed", error);
+    }
+  }
+
+  /** Calibrate only: the deliberate defect named by {@code worldline.ablation} (mapped twin). */
+  private static byte[] ablate(byte[] code) {
+    String ablation = System.getProperty("worldline.ablation");
+    if (ablation == null) {
+      return code;
+    }
+    try {
+      Class<?> type = Class.forName("RenderAblation");
+      return (byte[]) type.getDeclaredMethod("apply", String.class, byte[].class)
+          .invoke(null, ablation, code);
+    } catch (Exception error) {
+      throw new IllegalStateException("RenderAblation failed", error);
     }
   }
 

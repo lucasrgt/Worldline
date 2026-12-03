@@ -1,0 +1,58 @@
+client-script 2
+# First-party ModLoader + ModLoaderMP client probe (mods/probes/modloader/client) on the official
+# b1.7.3 client JAR. Exercises registry snapshot (r lines), GenerateSurface worldgen (c+ chunks +
+# WorldlineProbeTE tile entities), scheduled block ticks and tile entity NBT updates (te lines),
+# WorldlineProbeItem right-click use, shaped recipe crafting in a workbench, WorldlineProbeWalker
+# seeded movement and NBT (nbt=), and ModLoader.OnTick -> OnTickInGame.
+seed 17320112007
+world generated
+render frames
+rand-seed 17320112041
+dist-seed 17320112042
+math-seed 17320112043
+entity-seed 17320112044
+container-seed 17320112045
+display-seed 17320112046
+difficulty 0
+ticks 150
+digest-every 50
+entity-radius 16
+loader modloader-b1.7.3 78bc1107a2ae78334d1086c7f372601c141b53345f23ce73931ef318df5cf83e
+loader modloadermp-client-b1.7.3 69dc20ce6cb578e0101471ea9a4e270a45f7f771cc46fcbab993bef7e9da4e23
+mod worldline-probe-modloader-client 41a718f5427d77bdddf87647b7ac35780da096708be05f352ac3bf63719b0010
+mod-config a2e7a2e5b2f825f757018e41a698f4cff63465189030b89543296c16d07bf64c
+mod-seed 17320112048
+@ 0 fill -4 22 -4 4 28 4 0 0
+@ 0 fill -4 22 -4 4 23 4 1 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0.0 -45.0
+@ 0 give 0 4 4 0
+@ 0 give 1 331 1 0
+@ 0 give 2 worldline-probe-modloader-client:worldlineProbeItem 1 0
+@ 0 set 0 23 0 worldline-probe-modloader-client:worldlineProbeBlock 0
+@ 0 set 2 24 2 worldline-probe-modloader-client:worldlineProbeBlock 0
+@ 0 set 0 24 1 58 0
+@ 0 spawn WorldlineProbeWalker 2 24 -2
+@ 0 spawn worldline-probe-modloader-client:WorldlineProbeWalker -2 24 2
+@ 10 key h3 down
+@ 11 key h3 up
+@ 14 mouse 1 down
+@ 15 mouse 1 up
+@ 28 mouse 1 down
+@ 29 mouse 1 up
+@ 38 key h1 down
+@ 39 key h1 up
+@ 40 look 0.0 45.0
+@ 42 mouse 1 down
+@ 43 mouse 1 up
+@ 48 slot 37 0
+@ 50 slot 2 1
+@ 52 slot 4 1
+@ 54 slot 6 1
+@ 56 slot 8 1
+@ 58 slot 38 0
+@ 60 slot 5 1
+@ 62 slot 0 0
+@ 64 slot 40 0
+@ 66 key escape down
+@ 67 key escape up

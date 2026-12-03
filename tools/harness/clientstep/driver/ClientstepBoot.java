@@ -15,15 +15,17 @@ final class ClientstepBoot {
     mc.session = new Session(script.player, "-");
     ClientstepReflect.set(mc, net.minecraft.client.Minecraft.class, "@f:net/minecraft/client/Minecraft:mcDataDir",
         directory);
+    ClientstepLoaderHooks.beforeBoot(mc, directory);
     File saves = new File(directory, "saves");
     ClientstepReflect.set(mc, net.minecraft.client.Minecraft.class, "@f:net/minecraft/client/Minecraft:saveLoader",
-        script.world.equals("flat") ? new ClientstepFlatWorld.Saves(saves) : new SaveConverterMcRegion(saves));
+        ClientstepLoaderHooks.saveLoader(mc, saves, script.world.equals("flat")));
     mc.gameSettings = new GameSettings(mc, directory);
     mc.gameSettings.difficulty = script.difficulty;
     if (script.trace >= 2)
       sound.enableFeel(mc.gameSettings);
     mc.texturePackList = new TexturePackList(mc, directory);
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
+    ClientstepLoaderHooks.afterTextures(mc);
     mc.fontRenderer = new FontRenderer(mc.gameSettings, "/font/default.png", mc.renderEngine);
     mc.entityRenderer = new EntityRenderer(mc);
     mc.statFileWriter = ClientstepBoundaries.Stats.create(stats, mc.session);
@@ -34,17 +36,19 @@ final class ClientstepBoot {
     mc.sndManager = sound;
     mc.loadingScreen = new ClientstepBoundaries.Loading(mc);
     Class<?> type = net.minecraft.client.Minecraft.class;
-    mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(mc, type,
-        "@f:net/minecraft/client/Minecraft:textureLavaFX"));
-    mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(mc, type,
-        "@f:net/minecraft/client/Minecraft:textureWaterFX"));
-    mc.renderEngine.registerTextureFX(new TexturePortalFX());
-    mc.renderEngine.registerTextureFX(new TextureCompassFX(mc));
-    mc.renderEngine.registerTextureFX(new TextureWatchFX(mc));
-    mc.renderEngine.registerTextureFX(new TextureWaterFlowFX());
-    mc.renderEngine.registerTextureFX(new TextureLavaFlowFX());
-    mc.renderEngine.registerTextureFX(new TextureFlamesFX(0));
-    mc.renderEngine.registerTextureFX(new TextureFlamesFX(1));
+    if (!ClientstepLoaderHooks.isStationApi()) {
+      mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(mc, type,
+          "@f:net/minecraft/client/Minecraft:textureLavaFX"));
+      mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(mc, type,
+          "@f:net/minecraft/client/Minecraft:textureWaterFX"));
+      mc.renderEngine.registerTextureFX(new TexturePortalFX());
+      mc.renderEngine.registerTextureFX(new TextureCompassFX(mc));
+      mc.renderEngine.registerTextureFX(new TextureWatchFX(mc));
+      mc.renderEngine.registerTextureFX(new TextureWaterFlowFX());
+      mc.renderEngine.registerTextureFX(new TextureLavaFlowFX());
+      mc.renderEngine.registerTextureFX(new TextureFlamesFX(0));
+      mc.renderEngine.registerTextureFX(new TextureFlamesFX(1));
+    }
     boolean frames = script.render.equals("frames");
     if (frames) // Minecraft.startGame builds it right after the GL state; RenderGlobal reads it
       ClientstepReflect.set(mc, type, "@f:net/minecraft/client/Minecraft:glCapabilities", new OpenGlCapsChecker());
@@ -54,6 +58,7 @@ final class ClientstepBoot {
     view.bind(effects);
     mc.effectRenderer = effects;
     mc.ingameGUI = new GuiIngame(mc);
+    ClientstepLoaderHooks.afterBoot(mc);
     ClientstepScript.require(!Display.isCreated(), "headless boot created a display");
     return effects;
   }

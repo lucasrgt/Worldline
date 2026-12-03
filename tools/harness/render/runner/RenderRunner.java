@@ -49,7 +49,8 @@ public final class RenderRunner {
       return;
     }
     if ("calibrate".equals(command)) {
-      RenderCalibrate.run(root, workDir, scenesDir, evidenceDir);
+      RenderCalibrate.run(root, workDir, scenesDir, evidenceDir,
+          List.of(arguments).subList(1, arguments.length));
       return;
     }
     List<String> filters = new ArrayList<>();
@@ -112,8 +113,8 @@ public final class RenderRunner {
 
   private void runFourWay(List<Path> scenes, boolean freeze) throws Exception {
     RenderBuilder.BuildOutput build = new RenderBuilder(root, workDir).build();
-    if (freeze && build.twin().isCustom()) {
-      throw new IllegalStateException("freeze requires default JDK 21");
+    if (freeze && !build.twin().recordsEvidence()) {
+      throw new IllegalStateException(GameJdk.FREEZE);
     }
     Path runsDir = workDir.resolve("runs");
     Path off1 = runsDir.resolve("official-1");
@@ -133,7 +134,8 @@ public final class RenderRunner {
     }
     String headerPrinted = null;
     int totalFrames = 0;
-    List<String> customDiffs = new ArrayList<>();
+    List<String> customDiffs = new ArrayList<>(); // scenes that differ: reported, then failed
+    java.util.Map<String, String> observed = new java.util.TreeMap<>(), differ = new java.util.TreeMap<>();
     for (Path scene : scenes) {
       String name = sceneName(scene);
       String eOff1 = readEvidence(off1, name);
@@ -152,6 +154,7 @@ public final class RenderRunner {
         System.out.println("No-window check: " + field(eOff1, "no_window "));
       }
       Path frozen = evidenceDir.resolve(name + ".evidence");
+      observed.put(name, HexDigest.sha256Hex(eOff1.getBytes(StandardCharsets.UTF_8)));
       if (freeze) {
         Files.writeString(frozen, eOff1, StandardCharsets.UTF_8);
         System.out.println(formatRow("FROZEN ", name, eOff1));
@@ -162,9 +165,9 @@ public final class RenderRunner {
         String expected = Files.readString(frozen, StandardCharsets.UTF_8);
         if (expected.equals(eOff1)) {
           System.out.println(formatRow("PASS   ", name, eOff1));
-        } else if (build.twin().isCustom()) {
-          String kind = expected.equals(TwinJava.normalizeJdkHeader(eOff1))
-              ? "HEADER_ONLY" : "PAYLOAD_DIFF";
+        } else { // every scene still runs; the run fails after the last one
+          String kind = expected.equals(TwinJava.normalizeJdkHeader(eOff1, "21"))
+              || expected.equals(TwinJava.normalizeJdkHeader(eOff1, "8")) ? "HEADER_ONLY" : "PAYLOAD_DIFF";
           String key = isSequenceEvidence(eOff1) ? "sequence_sha256 " : "rgba_sha256 ";
           String evSha = HexDigest.sha256Hex(eOff1.getBytes(StandardCharsets.UTF_8));
           String expSha = HexDigest.sha256Hex(expected.getBytes(StandardCharsets.UTF_8));
@@ -172,14 +175,14 @@ public final class RenderRunner {
               + key.trim() + "=" + field(eOff1, key) + " frozen=" + field(expected, key)
               + "  ev_sha=" + evSha + " frozen_ev=" + expSha);
           customDiffs.add(name + ":" + kind);
-        } else {
-          requireEqual(name, "frozen", expected, "live-4x", eOff1);
+          differ.put(name, expSha);
         }
       }
     }
+    ObservedHashes.write(root, "render", freeze ? "freeze" : "verify", build.twin().version(), observed, differ);
     if (!customDiffs.isEmpty()) {
       throw new IllegalStateException("render oracle jdk" + build.twin().major() + ": "
-          + customDiffs.size() + " of " + scenes.size() + " scene(s) differ from JDK 21 frozen evidence");
+          + customDiffs.size() + " of " + scenes.size() + " scene(s) differ from their frozen evidence");
     }
     System.out.println((freeze ? "FROZE " : "VERIFIED ") + scenes.size()
         + " scene(s), " + totalFrames + " frame(s): " + (VerifyMode.fast()

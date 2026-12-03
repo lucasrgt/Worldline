@@ -286,4 +286,15 @@ final class OfficialSavesGame implements SavesGame {
   @Override public void markMapDirty(int dim, String mapName) {
     OfficialSavesGapOps.markMapDirty(world(dim), mapName);
   }
+  @Override public void saveWorldInfoDirect(int dim) {
+    OfficialSavesGapOps.saveWorldInfoDirect(world(dim));
+  }
+  @Override public String probeSaveEdgeFailures(File tmpDir) {
+    return OfficialSavesGapOps.probeSaveEdgeFailures(server, overworld, tmpDir);
+  }
+  @Override public void useMapAndUpdate(int dim, int mapId, String user, int updates, int packets,
+      boolean keepHeld) {
+    OfficialSavesGapOps.useMapAndUpdate(server, world(dim), mapId, user, updates, packets,
+        keepHeld);
+  }
 }

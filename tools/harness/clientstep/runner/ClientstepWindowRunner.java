@@ -22,7 +22,8 @@ final class ClientstepWindowRunner {
   static final String EVIDENCE = ClientstepWorkspace.EVIDENCE + "/window";
   private final ClientstepWorkspace w;
   private final Path classes;
-  private final List<String> customDiffs = new ArrayList<>();
+  private final List<String> customDiffs = new ArrayList<>(); // cases that differ: reported, then failed
+  private final java.util.Map<String, String> differ = new java.util.TreeMap<>(); // case -> frozen hash
   private final java.util.Map<String, String> confirmed = new java.util.TreeMap<>(); // case -> its 4/4 commit
   private FreezeProof proof = FreezeProof.NONE;
 
@@ -49,18 +50,19 @@ final class ClientstepWindowRunner {
       resources(twins, evidence, selector.endsWith("freeze"));
       java.util.Map<String, String> checked = new java.util.TreeMap<>();
       // a freeze reuses a case's 4/4 proof while the toolchain and the sound resource manifest are unchanged
-      proof = !selector.endsWith("freeze") || w.twin.isCustom() ? FreezeProof.NONE
+      proof = !selector.endsWith("freeze") || !w.twin.recordsEvidence() ? FreezeProof.NONE
           : FreezeProof.load(w.root, VerifyReceipt.receipts(w.root, "vanilla/client-simulation"),
               List.of("artifacts", "smokes/controlled-client-tick/smoke.properties", EVIDENCE + "/resources.sha256"),
-              "window-", "4/4 MATCH");
+              "window-", "4/4 MATCH", w.twin.version());
       for (String name : names(evidence))
         checked.put(name, evidence(twins, evidence, name, selector.endsWith("freeze")));
+      ObservedHashes.write(w.root, "vanilla/client-simulation#window", selector, w.twin.version(), checked, differ);
       if (!customDiffs.isEmpty())
         throw new IllegalStateException("window lockstep jdk" + w.twin.major() + ": "
-            + customDiffs.size() + " script(s) diverged from JDK 21 frozen hashes: " + customDiffs);
+            + customDiffs.size() + " script(s) diverged from their frozen hashes: " + customDiffs);
       String proofs = confirmed.isEmpty() ? "" : " (" + (checked.size() - confirmed.size()) + " run 4/4, "
           + confirmed.size() + " confirmed against their 4/4 run)";
-      if (!w.twin.isCustom())
+      if (w.twin.recordsEvidence())
         VerifyReceipt.write(w.root, "vanilla/client-simulation", selector, "4/4 MATCH" + proofs, checked,
             confirmed);
     } else if (selector.startsWith("window-verify:") || selector.startsWith("window-freeze:")) {
@@ -143,6 +145,8 @@ final class ClientstepWindowRunner {
     String base = freeze ? proof.base(name, before, script) : null;
     String sha = twins.agree(script, false, base != null);
     if (base != null) {
+      if (!sha.equals(before))
+        differ.put(name, before);
       ClientstepWorkspace.require(sha.equals(before), name + " diverged from its frozen sha256 " + before + ": "
           + sha);
       confirmed.put(name, base);
@@ -157,15 +161,12 @@ final class ClientstepWindowRunner {
     }
     ClientstepWorkspace.require(Files.isRegularFile(frozen), "frozen hash is missing: " + w.root.relativize(frozen));
     String expected = Files.readString(frozen, StandardCharsets.UTF_8).trim();
-    if (!expected.equals(sha)) {
-      if (w.twin.isCustom()) {
-        System.out.println("  [DIFF jdk" + w.twin.major() + "] window " + name
-            + ": 4 processes, twins MATCH, jdk" + w.twin.major() + " sha256 " + sha
-            + ", frozen jdk21 " + expected);
-        customDiffs.add(name);
-        return sha;
-      }
-      ClientstepWorkspace.require(false, name + " diverged from its frozen sha256 " + expected + ": " + sha);
+    if (!expected.equals(sha)) { // every case still runs; the run fails after the last one
+      System.out.println("  [DIFF jdk" + w.twin.major() + "] window " + name
+          + ": 4 processes, twins MATCH, jdk" + w.twin.major() + " sha256 " + sha + ", frozen " + expected);
+      customDiffs.add(name);
+      differ.put(name, expected);
+      return sha;
     }
     System.out.println("  window " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH")
         + ", frozen sha256 " + sha);

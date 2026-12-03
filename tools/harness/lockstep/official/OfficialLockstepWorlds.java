@@ -76,6 +76,7 @@ final class OfficialLockstepWorlds {
     ie save = flattened != null ? (ie) flattened : new ie(directory, level, true); // SaveOldDir
     if (script.spawn != null) // the level.dat initWorld finds; every World constructor loads it
       save.a(levelDat(script, seed, level), new java.util.ArrayList<>()); // func_22095_a
+    LockstepFaults.beforeWorlds(); // tick-0 fault inputs, before any World reads the save
     for (int index = 0; index < server.e.length; index++) {
       LockstepLoaderHooks.constant(server, "stationapi_captureDimensionIndex", index);
       Object other = index == 0 ? null : LockstepLoaderHooks.redirect(server,

@@ -53,7 +53,8 @@ A PIN is a `.properties` file: `schema=2` for the `vanilla` variant, `schema=3` 
 | `game`, `variant`, `domain` | The entry this PIN belongs to; must match the manifest key |
 | `official.server.sha256`, `official.client.sha256` | Must equal `expected.sha256` in `artifacts/minecraft-<game>-*.properties` |
 | `mapped.twin` | The mapped twin used, or `none` |
-| `jdk` | The JDK the evidence was produced with |
+| `jdk` | The game JDK the twins of the evidence ran on, `temurin-VERSION`: the canonical Temurin 8 or JDK 21 ([game JDK](game-jdk.md)) |
+| `jdk.secondary` | Only on an entry that stays on JDK 21: why |
 | `evidence.sha256` | SHA-256 of the sorted `path<TAB>sha256<LF>` lines of the entry's evidence files |
 | `inputs` | What drives the evidence, in words |
 | `twins` | Twins that produced matching output, for example `official,mapped` |

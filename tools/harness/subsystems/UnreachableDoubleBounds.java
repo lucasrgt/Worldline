@@ -145,7 +145,7 @@ final class UnreachableDoubleBounds {
         return sites > 0 ? seen : null;
     }
 
-    private static boolean couldInvoke(UnreachableClassFile.Insn ins, String targetOwner,
+    static boolean couldInvoke(UnreachableClassFile.Insn ins, String targetOwner,
             String name, String desc, boolean isStatic, Map<String, UnreachableClassFile.Cls> classes) {
         int op = ins.op();
         if (!name.equals(ins.name()) || !desc.equals(ins.desc())) return false;

@@ -11,15 +11,15 @@ The render & GUI oracle executes the real Minecraft Beta 1.7.3 client renderer a
 strictly offscreen on software Mesa `llvmpipe` with no visible window, no X11 or Wayland display
 connection, no wall clock, no background network or audio threads, and deterministically seeded
 randomness. It freezes raw framebuffer SHA-256 digests and perceptual-tolerant image statistics
-across **187 canonical scenes** and **1304 frames**: **153 still scenes** (`render-scene 1` /
-`render-evidence 1`; 19 baseline scenes, 49 coverage scenes, 76 probe scenes and 9 render noise
-scenes) covering Overworld
+across **192 canonical scenes** and **1328 frames**: **157 still scenes** (`render-scene 1` /
+`render-evidence 1`; 19 baseline scenes, 49 coverage scenes, 76 probe scenes, 9 render noise
+scenes and 4 visual criteria scenes) covering Overworld
 & Nether terrain, the Beta 1.7.3 video options matrix, entity angle and hurt-effect closeups,
 first-person arm/item and F5 third-person views, block render-type closeups, every reachable
 `GuiScreen` subclass, container hover tooltips, a first-party procedural texture pack, GUI flows
 driven through real button, slot and key input, a frame per visible settings value, HUD and
-first-person overlays, client file paths and the vanilla pixel noise, plus **34 multi-tick animation sequences**
-(`render-scene 2` / `render-evidence 2`, 1151 frames) covering Beta 1.7.3 mob, player, damage and
+first-person overlays, client file paths and the vanilla pixel noise, plus **35 multi-tick animation sequences**
+(`render-scene 2` / `render-evidence 2`, 1171 frames) covering Beta 1.7.3 mob, player, damage and
 death animations, block cracks, the first-person swing, the portal texture, remote players,
 thrown, falling and primed entities, pistons, spawners, particles, weather, the held map and the
 statistics and achievement screens, with per-frame luminance delta grids. The `probe` scenes also write widget, field, slot and file dumps (see Scene
@@ -37,7 +37,7 @@ java -Xmx1g tools/harness/render/RenderOracle.java scenes                # list 
 java -Xmx1g tools/harness/render/RenderOracle.java dump [scene...]       # local PNGs in .worldline/
 java -Xmx1g tools/harness/render/RenderOracle.java options-verify        # 4-JVM options.txt roundtrip
 java -Xmx1g tools/harness/render/RenderOracle.java options-freeze        # freeze options.txt evidence
-java -Xmx1g tools/harness/render/RenderOracle.java calibrate             # Vulkan ablation deltas
+java -Xmx1g tools/harness/render/RenderOracle.java calibrate [run...]     # defects, noise, criteria
 java -Xmx1g tools/harness/render/RenderOracle.java coverage [scene...]   # JaCoCo 0.8.12 report
 ```
 
@@ -119,13 +119,13 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/native/worldline_render_gl.c` | Minimal Mesa EGL surfaceless + OpenGL + occlusion-query JNI shim |
 | `tools/harness/render/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
 | `tools/harness/render/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
-| `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo) and ASM `RenderRewriter` |
-| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
+| `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo), ASM `RenderRewriter`, and the calibrate-only mapped-twin defects `RenderAblation` |
+| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderRoi`, `RenderAblationHooks`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
-| `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate` |
-| `tools/harness/render/scenes/` | Committed scene scripts: 153 `render-scene 1` stills + 34 `render-scene 2` animation sequences (187 files) |
-| `tools/harness/render/evidence/` | Committed evidence: 153 `render-evidence 1` stills + 34 `render-evidence 2` sequences (187 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures` (criteria catalog), `RenderEvidenceStats`, `RenderRegionMetrics` |
+| `tools/harness/render/scenes/` | Committed scene scripts: 157 `render-scene 1` stills + 35 `render-scene 2` animation sequences (192 files) |
+| `tools/harness/render/evidence/` | Committed evidence: 157 `render-evidence 1` stills + 35 `render-evidence 2` sequences (192 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
@@ -162,6 +162,7 @@ sequence).
 | `mob` | `type x y z yaw [k=v,...]` (`color`, `sheared`, `size`, `saddle`, `tamed`, `sitting`, `angry`, `hurt`, `death`, `powered`, `ignited`, `flap`, `swing`, `jump_delay`, `owner`, `health`, `airborne`) |
 | `drop` / `minecart` / `boat` / `arrow` / `painting` | Non-mob entity showcase directives |
 | `tnt` / `falling` / `projectile` | Primed TNT, falling sand, and `snowball\|fireball\|lightning` entities |
+| `roi` | `NAME X Y W H GW GH`: a framebuffer rectangle (pixels, top-left origin) whose statistics the evidence records as a `roi` line (Evidence formats); `W` and `H` divide by the `GW x GH` luma cell grid |
 
 ### Sequence extension directives (`render-scene 2` only)
 
@@ -482,6 +483,17 @@ Each `tools/harness/render/evidence/<scene>.evidence` stores metadata, exact raw
 `rgba_sha256`, `non_black_pixels`, `channel_mean` (R/G/B/A), 16-bin histograms (`hist_*_16`), and
 a `32x18` BT.601 `luma_grid` (576 cells).
 
+A scene with `roi` directives adds one line per region before the `end` line (before any probe
+lines), and a sequence adds one per region and frame (`frame=<i>` after the name):
+
+```text
+roi <name> [frame=<i>] x=<X> y=<Y> w=<W> h=<H> mean=r:<.4f>,g:<.4f>,b:<.4f> luma=<.4f> luma_sd=<.4f> grid=<GW>x<GH> <cells>
+```
+
+`mean` is the region's channel means, `luma` and `luma_sd` the mean and standard deviation of the
+per-pixel BT.601 luma (`(77r + 150g + 29b) >> 8`), and `<cells>` the `GW x GH` rounded cell luma
+means, cells separated by spaces and rows by `;`. Scenes without `roi` directives are unchanged.
+
 ### Animation sequences (`render-evidence 2`)
 
 - Header adds `sequence ticks=<N> step=<S> partials=<...> frames=<F>`, `sequence_sha256` (SHA-256
@@ -506,12 +518,20 @@ Note: Beta 1.7.3 clears color alpha to `0.0F` (`EntityRenderer.updateFogColor`).
 presentation. Sequence dumps are written per frame under
 `.worldline/render/dump/<scene>/f<idx>_t<tick>_p<pct>.png`.
 
-### Deliberate-removal ablation measurements (`RenderOracle.java calibrate`)
+### Deliberate-defect ablations (`RenderOracle.java calibrate`)
 
-Controlled ablations on the official Beta 1.7.3 client measure the exact statistical shift caused
-by removing a single rendering feature (with `-Dworldline.ablation=no-fog` suppressing `GL_FOG`
-and `-Dworldline.ablation=no-vignette` suppressing the unique `GL_ZERO / GL_ONE_MINUS_SRC_COLOR`
-vignette draw in `GuiIngame.renderVignette`):
+`calibrate` builds the twins, runs each deliberate defect on the **mapped twin only**, and compares
+the output with the frozen evidence (which both twins produce byte for byte). A defect is a
+load-time transform: `launcher/RenderAblation.java` rewrites RetroMCP-named classes as the scene
+class loader defines them (`-Dworldline.ablation=NAME`), and `GL11` handles the three GL-level
+defects (`no-fog`, `no-vignette`, `fog-color`). Game files on disk are never changed.
+`RenderLauncher` refuses an ablation for any main class other than `MappedRenderMain` and for
+pre-rewritten (Java 8) twins, and a transform that finds none of its sites fails the run.
+`calibrate NAME...` reruns only the named runs (`report` runs none) and reports from the saved
+outputs under `.worldline/render/calibrate/`; the report goes to `calibration.tsv` there.
+
+Option and ablation pairs (whole-frame metrics). These rows predate the catalog; `vignette-off`
+and `fog-off` now run on the mapped twin and give the same values as before on the official one:
 
 | Ablation pair | `MeanMax` (0..255) | `HistL1` (0..1) | `HistEMD` (bins) | `LumaL1` (0..255) | `LumaL2` (0..255) | `LumaMax` (0..255) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -549,7 +569,81 @@ against frozen `render-evidence 1` using **all six** gates concurrently:
 Each of the 13 ablations that changes the frame fails all six 3D thresholds at once, by `1.08x`
 to `127x` (missing vignette in the cave by `2.2x–12x`, missing fog by `3.5x–127x`, missing AO by
 `1.4x–4.3x`, fast instead of fancy graphics by `1.08x–17x`). `vignette-off (day)` changes nothing
-(above).
+(above). These thresholds are unchanged. For a sequence the same gates apply to every frame.
+
+### Renderer noise floor
+
+Legitimate noise is what another correct renderer changes. `calibrate` measures it with five
+mapped-twin runs over ten scenes (the five criteria scenes, `terrain-day-fancy`,
+`opt-cave-ao-on`, `gui-inventory`, `gui-main-menu`, `anim-block-break`):
+
+| Run | Change | Whole-frame result | Worst gate ratio |
+| --- | --- | --- | ---: |
+| official #1 vs #2, official vs mapped | (`verify`) | byte-identical | `0` |
+| `noise-threads-4` | `LP_NUM_THREADS=4` | byte-identical | `0` |
+| `noise-vector-128` | `LP_NATIVE_VECTOR_WIDTH=128` (`llvmpipe (LLVM 23.1.5, 128 bits)`) | byte-identical | `0` |
+| `noise-no-linear-rast` | `LP_PERF=no_rast_linear` | byte-identical | `0` |
+| `noise-subpixel-a` | every projection moved by `+0.30, +0.20` pixels | edge pixels move | `0.58` |
+| `noise-subpixel-b` | every projection moved by `-0.25, +0.40` pixels | edge pixels move | `0.67` |
+
+llvmpipe is deterministic across its thread count, vector width and rasterizer paths, so those
+runs give a zero floor. The sub-pixel runs (`-Dworldline.noise.jitter=X,Y`, applied by `GL11`
+after every projection `glLoadIdentity`, GUI included) move every triangle edge the way another
+GPU's rasterization rules and precision do; they set the floor. The worst sub-pixel run stays
+under every whole-frame gate (gate ratio `0.67`, `anim-item-spin-bob`, `LumaMax 8`).
+
+### Visual acceptance criteria
+
+The six whole-frame gates average a small defect away. Each named feature below is a classic port
+defect; `calibrate` runs it as a mapped-twin ablation on the scenes that show it. Whole-frame
+signal is the worst gate ratio over those scenes (`> 1` rejects; the noise floor is `0.67`). Where
+that signal is missed or thin, a region criterion over `roi` lines of a criteria scene catches it.
+A criterion's noise is the worst over the five noise runs; it must stay at or under half the
+threshold, and the ablation signal must reach twice the threshold (`calibrate` fails otherwise).
+
+| Feature | Ablation (mapped twin) | Scenes | Whole-frame signal | Criterion metric | Threshold | Noise floor | Ablation signal | Detected |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| GUI block icon lighting | `gui-item-light-flat`: `GuiContainer.drawScreen` and `GuiIngame.renderGameOverlay` call `disableStandardItemLighting` instead of `enableStandardItemLighting` (one colour on every face) | `gui-inventory`, `gui-chest`, `gui-tooltip-inventory`, `hud-gameplay`, `feature-gui-block-light` | caught `1.75x–3.08x`, by `LumaMax` only | `face-ratio` wool top/left/right | `0.03` | `0.0146` | `0.492` (`16.4x`) | yes |
+| GUI block icon lighting | same | `feature-gui-block-light` | (above) | `face-ratio` stone top/left/right | `0.03` | `0.0147` | `0.496` (`16.5x`) | yes |
+| World face shading | `face-shade-flat`: multipliers `0.5/0.6/0.8` become `1.0` in both `RenderBlocks` standard-block paths | `terrain-day-fancy`, `terrain-day-fast`, `blocks-showcase`, `block-closeup-slabs-stairs`, `feature-face-light` | caught `2.16x–14.31x` | `face-ratio` cube top/left/right | `0.03` | `0.0012` | `0.380` (`12.7x`) | yes |
+| Light curve | `light-linear`: `lightBrightnessTable` made linear between the same end points (`WorldProvider`, `WorldProviderHell`) | `terrain-night`, `opt-cave-ao-on`, `terrain-nether` | caught `2.76x–50.8x` | whole-frame | | `0.67` | | yes |
+| Smooth lighting follows the option | `ao-inverted`: `Minecraft.isAmbientOcclusionEnabled` returns the opposite | `opt-cave-ao-on`, `opt-cave-ao-off`, `noise-block-edges-seams` | caught `4.31x–9.14x` | whole-frame | | `0.67` | | yes |
+| Fog present | `no-fog` (`GL11`) | `terrain-day-fancy`, `terrain-nether`, `terrain-underwater`, `opt-lava-fog` | caught `23.2x–127x` | whole-frame | | `0.67` | | yes |
+| Fog start | `fog-start`: `GL_FOG_START` at `0.5` instead of `0.25` of the far plane | `terrain-day-fancy`, `noise-grazing-flat`, `terrain-nether` | caught `10.9x–19.7x`; Nether unchanged (it uses its own fog distances) | whole-frame | | `0.67` | | yes |
+| Fog colour | `fog-color` (`GL11`): `GL_FOG_COLOR` 15% darker than the clear colour | `terrain-day-fancy`, `noise-grazing-flat`, `terrain-nether` | caught `1.75x–36.1x` | whole-frame | | `0.67` | | yes |
+| Sky colour by biome | `sky-temperature`: `getSkyColorByTemp` gets temperature `0` | `terrain-day-fancy`, `opt-sky-clouds-fancy`, `noise-water-horizon`, `feature-sky-sunset` | missed on 3 of 4 (`0.79x–2.53x`) | `roi-mean` sky band | `0.5` | `0.019` | `1.330` (`2.7x`) | yes (criterion) |
+| Sunrise and sunset colours | `sunrise-off`: `calcSunriseSunsetColors` returns `null` | `terrain-day-fancy`, `opt-sky-clouds-fancy`, `feature-sky-sunset` | missed on the two day scenes (no glow), caught `3.47x` at sunset | `roi-mean` glow | `2.0` | `0.320` | `45.8` (`22.9x`) | yes |
+| Water and ice blend pass | `water-ice-pass0`: `BlockFluid` and `BlockIce` `getRenderBlockPass` return `0` | `noise-water-horizon`, `block-closeup-fluids-fire-portal`, `noise-glass-sky`, `terrain-underwater` | caught `1.57x–80.7x`; missed under water (`0.11x`) | whole-frame | | `0.67` | | yes |
+| Fancy leaves | `leaves-fast`: `BlockLeaves.setGraphicsLevel(false)` under fancy graphics | `terrain-day-fancy`, `opt-sky-clouds-fancy` | caught `2.50x–3.17x` | whole-frame | | `0.67` | | yes |
+| Cloud height | `cloud-height`: `getCloudHeight` `128` instead of `108` | `opt-sky-clouds-fancy`, `opt-sky-clouds-fast` | caught `4.92x–6.33x` | whole-frame | | `0.67` | | yes |
+| Cloud drift speed | `cloud-speed`: cloud offset `0.06` instead of `0.03` per tick (after the 200 settle ticks) | `opt-sky-clouds-fancy`, `opt-sky-clouds-fast` | caught `1.75x–8.42x` | whole-frame | | `0.67` | | yes |
+| Dropped item spin speed | `item-spin`: `RenderItem.doRenderItem` spins at `age / 10` instead of `age / 20` | `entities-objects`, `anim-sheep-walk-shear`, `anim-item-spin-bob` | missed on both old scenes (`0x`, `0.42x`), `2.33x` on the new sequence | `roi-motion` diamond and log | `4.6` | `2.264` | `10.17` (`2.2x`) | yes (criterion) |
+| Dropped item bob speed | `item-bob`: bob at `sin(age / 5)` instead of `sin(age / 10)` | same | missed on both old scenes, `8.17x` on the new sequence | `roi-motion` diamond and log | `4.6` | `2.264` | `12.65` (`2.8x`) | yes |
+| Hotbar selection position | `hotbar-offset`: the `- 1` of `w / 2 - 91 - 1 + 20 * slot` dropped (2 pixels right) | `hud-gameplay`, `hud-overlays`, `terrain-day-fancy`, `feature-hotbar-select` | missed everywhere (`0.33x–0.58x`) | `roi-dssim` frame | `0.10` | `0.0486` | `0.326` (`3.3x`) | yes (criterion) |
+| Font shadow | `font-shadow-off`: `drawStringWithShadow` skips its shadow `renderString` | `gui-main-menu`, `gui-options`, `hud-overlays`, `feature-hotbar-select` | caught `1.25x–2.25x`; missed on the chat line (`0.67x`) | `roi-profile` chat line | `8` | `0` | `43` (`5.4x`) | yes |
+| Vignette | `no-vignette` (`GL11`) | `terrain-day-fancy`, `opt-cave-ao-on` | caught `11.8x` in the cave (no vignette at full daylight) | whole-frame | | `0.67` | | yes |
+| Damage tint | `hurt-tint-off`: the `RenderLiving` red overlay alpha `0.4` becomes `0` | `entity-hurt-effects`, `anim-entity-hurt` | caught `3.11x–4.20x` | whole-frame | | `0.67` | | yes |
+| Block-break crack order | `crack-reverse`: crack texture `240 + (9 - stage)` | `anim-block-break` | caught `1.72x` | whole-frame | | `0.67` | | yes (thin margin) |
+
+Region metrics (`runner/RenderRegionMetrics.java`), each the worst over the listed regions and the
+frames of a sequence:
+
+- `face-ratio`: luma of each later region divided by the first region's luma (top face), largest
+  absolute ratio difference. Beta's GUI wool icon reads `0.736` (left) and `0.495` (right), the
+  world cube `0.783` and `0.600`; with the defects both become `1.0`.
+- `roi-mean`: largest absolute R, G or B mean difference (`0..255`).
+- `roi-profile`: largest absolute luma difference of one grid cell (`0..255`).
+- `roi-dssim`: `1 -` mean SSIM over every 3x3 window of the cell grid (`C1 = (0.01 * 255)^2`,
+  `C2 = (0.03 * 255)^2`).
+- `roi-motion`: mean absolute difference between the two cell-wise frame-to-frame luma deltas,
+  worst frame pair. A constant offset cancels; a different speed does not.
+
+The six whole-frame gates miss four defects entirely (hotbar position, item spin, item bob, and the
+biome sky colour outside sky-filled frames) and catch three only near the noise floor (GUI block
+lighting by `LumaMax` alone, `1.75x` on `gui-chest`; font shadow `1.25x` on the HUD; crack order
+`1.72x`). The region criteria catch each with a gap of `2.2x` to `16.5x` over the threshold while
+the noise floor stays at or under half of it. The sky criterion is the weakest real defect
+(`2.7x`): Beta's sky changes little with temperature. Crack order has no region criterion yet.
 
 ## JaCoCo 0.8.12 render & GUI coverage (before vs after)
 
@@ -705,6 +799,18 @@ pixels.
 | `noise-water-horizon` | Still water to the horizon against the sky | `408440` | `ed2447430c19399ede4a0d4fc55d77ca2cebafa54822d987d7e5858ca1b2be21` |
 | `noise-glass-sky` | Glass blocks and a water tank from below against the sky | `408440` | `b244489d8baf12e590d47c28b603e96bcbb94d2303d9283176cc3edd4591bd89` |
 
+## Visual criteria scenes
+
+Frozen 4/4 for the region criteria of Visual acceptance criteria; each carries `roi` lines.
+
+| Scene | Regions | Non-black px | Frozen digest |
+| --- | --- | ---: | --- |
+| `feature-gui-block-light` | Inventory with white wool, planks and stone icons: top, left and right face of each | `397902` | `rgba_sha256` `b838a3a4bf64ee5b81a98ade078f44d45bb4150031cd7261c0d719189569396e` |
+| `feature-face-light` | 3x3x3 white wool cube, full sky light, fast graphics: top and two side faces | `408440` | `rgba_sha256` `1cfaace5a53a8f2726bb48e623819152c548e8c378009c0f7c12f0a11b8c6969` |
+| `feature-hotbar-select` | Hotbar slot 4 selected and a chat line, flat clear colour behind (Tiny render distance) | `406132` | `rgba_sha256` `51a4dc296c562b9e384a49f83e21988da518586b1d73520d7ba020557bdfebcc` |
+| `feature-sky-sunset` | Time 12000: sky band and sunset glow | `408440` | `rgba_sha256` `1054e729dd3665222ac8dd2aa070a5b00495204ac3541530372b261c72d4cf4a` |
+| `anim-item-spin-bob` | Dropped log and diamond, `ticks=40 step=2 partials=0.00` (20 frames, `19/19` active pairs, max cell delta `108`) | | `sequence_sha256` `1797d379e4f44d1766a48dffbe15e69bc4b24185e10635c5823920c63a76287a` |
+
 ## Animation sequence suite and frozen digests (16 scenes, 640 frames)
 
 Every sequence advances `ticks=40` consecutive Beta 1.7.3 game ticks and samples every 2 ticks at
@@ -807,7 +913,11 @@ Findings a reimplementation can get wrong:
 - **Exact `rgba_sha256` portability:** Raw framebuffer hashes are bit-exact for the pinned software
   stack (`Mesa 26.3.1-arch3.1` / `llvmpipe LLVM 23.1.5` / `LP_NUM_THREADS=1`). Cross-GPU or Vulkan
   reimplementations (Lazuli) should compare against the calibrated `channel_mean`, `hist_*_16`, and
-  `luma_grid` thresholds above.
+  `luma_grid` thresholds and the region criteria above.
+- **Noise model:** llvmpipe is deterministic under every setting tried, so the criteria noise floor
+  comes from sub-pixel projection offsets. A GPU whose differences go beyond edge placement
+  (texture filtering, blending precision) is not modelled; a criterion it fails is to be
+  re-measured, not relaxed without a note.
 - **Interactive GUI events:** `flow-*` scenes drive button clicks, slot clicks, typing and
   `GuiSlot` selection through the screens' own input methods (see Scene probes);
   `anim-stats-sort` and `anim-achievements-drag` hold the mouse button across frames. Not driven:

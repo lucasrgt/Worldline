@@ -23,7 +23,7 @@ reader tools/harness/crosscheck/CrossCheckTraceOverlay.java subset startsWith\("
 enum game-id 1.2.5
 enum mode real-start
 # TerrainConfig passes any --type value through to the game; these are the frozen ones.
-enum world-type DEFAULT FLAT
+enum world-type DEFAULT FLAT default_1_1
 enum dimension 0 -1 1
 type mask16 /[0-9a-f]{4}/
 

@@ -21,6 +21,19 @@ final class WireSessionSupport {
                 run.clientState().getBytes(StandardCharsets.UTF_8))));
   }
 
+  /** ObservedHashes of one session, before it is compared, so a differing run still records both hashes. */
+  static void observe(Path root, String game, String command, String session, WireRunner.SessionRun run,
+      WireEvidence.Frozen frozen, TwinJava twin) throws Exception {
+    String trace = HexDigest.sha256Hex(run.norm().traceText.getBytes(StandardCharsets.UTF_8));
+    String state = HexDigest.sha256Hex(run.clientState().getBytes(StandardCharsets.UTF_8));
+    Map<String, String> differ = new java.util.TreeMap<>();
+    if (frozen != null && !frozen.traceSha().equals(trace)) differ.put("session.trace", frozen.traceSha());
+    if (frozen != null && !frozen.stateSha().equals(state)) differ.put("client-state.txt", frozen.stateSha());
+    ObservedHashes.write(root, ("1.2.5".equals(game) ? "1.2.5/" : "") + "vanilla/wire",
+        command + ("base".equals(session) ? "" : "-" + session), twin.version(),
+        Map.of("session.trace", trace, "client-state.txt", state), differ);
+  }
+
   static void compareFrozen(Path outDir, String game, String session, TwinJava twin,
       WireEvidence.Frozen frozen, WireRunner.SessionRun r1) throws Exception {
     WireDiff.Report report = WireDiff.compare("official-verify", frozen.trace(),
