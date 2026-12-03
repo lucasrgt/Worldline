@@ -50,7 +50,7 @@ final class UnreachableAnalyzer {
                     state.instantiated, state.ldcClasses, state.unboundedReflection, state.cfgs, nextGuards);
             UnreachableEscapeProofs.EscapeResult nextEsc = UnreachableEscapeProofs.analyze(
                     classes, state.reachable, state.instantiated, state.ldcClasses,
-                    state.unboundedReflection, escape);
+                    state.reflectedArities, state.unboundedReflection, escape);
             if (nextConst.equals(constFields) && nextDead.equals(deadTypes) && nextGuards.equals(allGuards)
                     && nextEsc.equals(escape) && nextExtra.equals(extra)) break;
             constFields = nextConst; fieldProofs = nextProofs; deadTypes = nextDead;

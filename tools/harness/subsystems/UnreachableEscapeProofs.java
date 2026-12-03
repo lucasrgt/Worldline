@@ -14,7 +14,7 @@ final class UnreachableEscapeProofs {
 
     static EscapeResult analyze(Map<String, UnreachableClassFile.Cls> classes,
             Set<String> reachable, Set<String> instantiated, Set<String> ldcClasses,
-            boolean unboundedReflection, EscapeResult prev) {
+            Set<Integer> reflectedArities, boolean unboundedReflection, EscapeResult prev) {
         if (unboundedReflection
                 || UnreachableFieldRangeProofs.usesReflectiveFieldWrite(classes, reachable)) {
             return EscapeResult.EMPTY;
@@ -22,8 +22,13 @@ final class UnreachableEscapeProofs {
         Set<String> blocked = new HashSet<>(prev.blockedMethods());
         blocked.addAll(UnreachableVirtualGuardProofs.findBlocked(classes, reachable, instantiated));
         blocked.addAll(UnreachableFieldTypeProofs.findBlocked(classes, reachable, instantiated, ldcClasses));
+        Set<String> hostLdc = reflectedCtors(classes, ldcClasses, reflectedArities);
+        blocked.addAll(UnreachableHostFieldProofs.findBlocked(
+                classes, reachable, instantiated, ldcClasses, hostLdc));
         Set<String> nonEscObj = new HashSet<>();
         Map<String, Set<String>> narrowIface = new HashMap<>();
+        UnreachableWrappedIfaceProofs.findNarrowSigs(
+                classes, reachable, instantiated, ldcClasses, narrowIface);
         for (String clsName : instantiated) {
             if (UnreachableAnalyzer.isThirdParty(clsName) || ldcClasses.contains(clsName)) continue;
             UnreachableClassFile.Cls c = classes.get(clsName);
@@ -197,6 +202,23 @@ final class UnreachableEscapeProofs {
         return ("equals".equals(name) && "(Ljava/lang/Object;)Z".equals(desc))
                 || ("hashCode".equals(name) && "()I".equals(desc))
                 || ("toString".equals(name) && "()Ljava/lang/String;".equals(desc));
+    }
+
+    private static Set<String> reflectedCtors(Map<String, UnreachableClassFile.Cls> classes,
+            Set<String> ldcClasses, Set<Integer> reflectedArities) {
+        Set<String> out = new HashSet<>();
+        for (String name : ldcClasses) {
+            UnreachableClassFile.Cls c = classes.get(name);
+            if (c == null) continue;
+            for (UnreachableClassFile.Mth m : c.methods()) {
+                if ("<init>".equals(m.name())
+                        && reflectedArities.contains(UnreachableHierarchy.countArgs(m.desc()))) {
+                    out.add(name);
+                    break;
+                }
+            }
+        }
+        return out;
     }
 
     private static boolean hasLiveSubtype(String cls, Set<String> instantiated,

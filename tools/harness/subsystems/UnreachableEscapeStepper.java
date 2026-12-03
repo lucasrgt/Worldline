@@ -18,6 +18,12 @@ final class UnreachableEscapeStepper {
 
     static boolean verifyMethod(String owner, UnreachableClassFile.Mth m, String clsName,
             String cDesc, String aDesc, String iface, String holder, Set<String> invoked) {
+        return verifyMethod(owner, m, clsName, cDesc, aDesc, iface, holder, invoked, null);
+    }
+
+    static boolean verifyMethod(String owner, UnreachableClassFile.Mth m, String clsName,
+            String cDesc, String aDesc, String iface, String holder, Set<String> invoked,
+            Set<String> ignoredArg0) {
         List<UnreachableClassFile.Insn> insns = m.insns();
         int n = insns.size();
         if (n == 0 || UnreachableBounds.hasWide(insns)) return false;
@@ -55,7 +61,7 @@ final class UnreachableEscapeStepper {
                 }
             }
             int mode = step(ins, ins.op(), loc, stk, clsName, cDesc, aDesc, retDesc,
-                    iface, holder, invoked);
+                    iface, holder, invoked, ignoredArg0);
             if (mode < 0) return false;
             if (mode == 1) continue;
             int[] outStk = new int[stk.size()];
@@ -75,7 +81,7 @@ final class UnreachableEscapeStepper {
 
     private static int step(UnreachableClassFile.Insn ins, int op, int[] loc, List<Integer> stk,
             String clsName, String cDesc, String aDesc, String retDesc, String iface, String holder,
-            Set<String> invoked) {
+            Set<String> invoked, Set<String> ignoredArg0) {
         if (op == 0 || op == 132 || (op >= 116 && op <= 119)
                 || op == 134 || op == 138 || op == 139 || op == 143 || (op >= 145 && op <= 147)) {
             return 0;
@@ -179,7 +185,9 @@ final class UnreachableEscapeStepper {
                     || (v == ARR && !aDesc.equals(ins.desc()))) ? -1 : 0;
         }
         return (op >= 182 && op <= 185)
-                ? stepInvoke(ins, op, stk, clsName, cDesc, aDesc, iface, holder, invoked) : -1;
+                ? stepInvoke(ins, op, stk, clsName, cDesc, aDesc, iface, holder,
+                        invoked, ignoredArg0)
+                : -1;
     }
 
     private static int stepLoad(UnreachableClassFile.Insn ins, int op, int[] loc, List<Integer> stk) {
@@ -205,7 +213,7 @@ final class UnreachableEscapeStepper {
 
     private static int stepInvoke(UnreachableClassFile.Insn ins, int op, List<Integer> stk,
             String clsName, String cDesc, String aDesc, String iface, String holder,
-            Set<String> invoked) {
+            Set<String> invoked, Set<String> ignoredArg0) {
         List<String> pds = UnreachableRefFieldProofs.paramDescs(ins.desc());
         for (int p = pds.size() - 1; p >= 0; p--) {
             String pd = pds.get(p);
@@ -214,7 +222,9 @@ final class UnreachableEscapeStepper {
             if (v == VAL && !cDesc.equals(pd)) {
                 boolean okCtor = holder != null && op == 183 && "<init>".equals(ins.name())
                         && holder.equals(ins.owner()) && ("L" + iface + ";").equals(pd);
-                if (!okCtor) return -1;
+                boolean okIgnored = p == 0 && ignoredArg0 != null && op != 184
+                        && ignoredArg0.contains(ins.owner() + "#" + ins.name() + ins.desc());
+                if (!okCtor && !okIgnored) return -1;
             }
         }
         if (op != 184) {
