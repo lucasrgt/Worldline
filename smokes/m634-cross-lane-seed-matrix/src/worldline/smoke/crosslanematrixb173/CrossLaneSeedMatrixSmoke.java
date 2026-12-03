@@ -50,7 +50,8 @@ public final class CrossLaneSeedMatrixSmoke {
 
   private static void captureSeed(Path jar, Path workspace, int port, long seed, String username,
       int[][] chunks, List<String> cases) throws Exception {
-    B173DedicatedServer server = new B173DedicatedServer(jar, workspace, port, seed, TIMEOUT, 3, true);
+    B173DedicatedServer server =
+        B173DedicatedServer.peaceful(jar, workspace, port, seed, TIMEOUT, 3, true);
     B173WireClient client = new B173WireClient("127.0.0.1", port, username, TIMEOUT);
     try {
       server.boot();
