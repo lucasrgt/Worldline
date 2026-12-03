@@ -23,10 +23,10 @@ def case_assertion(folder, runner_lines):
             line = lines[index]
             failure = re.fullmatch(r"Caused by: java\.lang\.IllegalStateException: (.+)", line)
             if not failure or not re.fullmatch(
-                r"\s+at SavesB173Cases\.require\(SavesB173Cases\.java:\d+\)", lines[index + 1]
+                r"\s+at Saves(?:B173|125)Cases\.require\(Saves(?:B173|125)Cases\.java:\d+\)", lines[index + 1]
             ):
                 continue
-            caller = re.fullmatch(r"\s+at (SavesB173\w*Cases\.\w+)\(\w+\.java:\d+\)", lines[index + 2])
+            caller = re.fullmatch(r"\s+at (Saves(?:B173|125)\w*Cases\.\w+)\(\w+\.java:\d+\)", lines[index + 2])
             if caller and any(s.startswith("\tat SavesCases.execute(") for s in lines[index + 3:]):
                 check = caller.group(1)
                 first = observation(source, index + 1, f"{check} completed in the pinned control",
@@ -48,7 +48,8 @@ def region_rejection(folder, runner_lines):
     start, count = map(int, match.groups())
     identified = None
     world = folder / "candidate/run/world"
-    for path in sorted(world.rglob("*.mcr")):
+    regions = sorted(list(world.rglob("*.mcr")) + list(world.rglob("*.mca")))
+    for path in regions:
         candidate_bytes = path.stat().st_size
         if valid_sector(start, count, candidate_bytes):
             continue
