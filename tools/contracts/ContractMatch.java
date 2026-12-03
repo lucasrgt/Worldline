@@ -84,6 +84,7 @@ final class ContractMatch {
     }
 
     Result check(Path file) throws IOException {
+        if (schema.kind == ContractSchema.Kind.JSON) return new ContractJson(schema, this).check(file);
         return schema.kind == ContractSchema.Kind.LINES ? checkLines(file) : checkProperties(file);
     }
 

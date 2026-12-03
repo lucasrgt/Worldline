@@ -57,6 +57,14 @@ final class ClientstepGame {
         : java.util.List.of();
   }
 
+  /**
+   * Extra agent policy lines for 1.2.5: ChunkCoordIntPair gets a synthetic Comparable over
+   * (x, z) so treeified HashMap bins match ClientstepRewriter.
+   */
+  java.util.List<String> policyLines() {
+    return is125() ? java.util.List.of("comparable sj a b") : java.util.List.of();
+  }
+
   Path out(Path root) {
     Path base = root.resolve(".worldline/clientstep");
     return outSubdir.isEmpty() ? base : base.resolve(outSubdir);

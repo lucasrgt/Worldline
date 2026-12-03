@@ -18,7 +18,11 @@ import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-/** Reproducibly builds the first-party b1.7.3 Ornithe (Calamus gen2) probe JAR. */
+/**
+ * Reproducibly builds the first-party Ornithe (Calamus gen2) probe JAR for b1.7.3, or with
+ * {@code --game 1.2.5} for 1.2.5: the same sources, where Calamus keeps the names, with the files
+ * under {@code src125/} replacing their b1.7.3 counterparts.
+ */
 public final class BuildOrnitheProbe {
     private static final LocalDateTime FIXED_TIME = LocalDateTime.of(2020, 1, 1, 0, 0, 0);
     private static final String SERVER_SHA =
@@ -36,23 +40,34 @@ public final class BuildOrnitheProbe {
     private static final String ASM_TREE_SHA =
             "3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b";
 
-    private final Path root;
+    private static final String SERVER_125_SHA =
+            "19285d7d16aee740f5a0584f0d80a4940f273a97f5a3eaf251fc1c6c3f2982d1";
+    private static final String CALAMUS_125_SHA =
+            "4cb7f0a46c883b71eac6754b62c21835ea8c4366cab85b971df5579a01b24969";
 
-    private BuildOrnitheProbe(Path root) {
+    private final Path root;
+    private final boolean mc125;
+
+    private BuildOrnitheProbe(Path root, boolean mc125) {
         this.root = root;
+        this.mc125 = mc125;
     }
 
     public static void main(String[] args) throws Exception {
         Path outDir = null;
         boolean verify = false;
+        boolean mc125 = false;
         for (int index = 0; index < args.length; index++) {
-            if ("--out".equals(args[index]) && index + 1 < args.length) {
+            if ("--game".equals(args[index]) && index + 1 < args.length
+                    && List.of("b1.7.3", "1.2.5").contains(args[index + 1])) {
+                mc125 = "1.2.5".equals(args[++index]);
+            } else if ("--out".equals(args[index]) && index + 1 < args.length) {
                 outDir = Paths.get(args[++index]).toAbsolutePath().normalize();
             } else if ("--verify-reproducible".equals(args[index])) {
                 verify = true;
             } else {
                 System.err.println("usage: java mods/probes/ornithe/BuildOrnitheProbe.java "
-                        + "[--out DIR] [--verify-reproducible]");
+                        + "[--game b1.7.3|1.2.5] [--out DIR] [--verify-reproducible]");
                 System.exit(2);
             }
         }
@@ -60,15 +75,16 @@ public final class BuildOrnitheProbe {
         if (outDir == null) {
             outDir = root.resolve(".worldline/probes");
         }
-        BuildOrnitheProbe builder = new BuildOrnitheProbe(root);
-        Path output = outDir.resolve("worldline-probe-ornithe-1.0.0.jar");
+        BuildOrnitheProbe builder = new BuildOrnitheProbe(root, mc125);
+        String stem = mc125 ? "worldline-probe-ornithe-125-1.0.0" : "worldline-probe-ornithe-1.0.0";
+        Path output = outDir.resolve(stem + ".jar");
         builder.buildOnce(output);
         String firstHash = builder.sha256(output);
         long firstBytes = Files.size(output);
         System.out.println("BUILT ornithe path=" + output
                 + " bytes=" + firstBytes + " sha256=" + firstHash);
         if (verify) {
-            Path second = outDir.resolve("worldline-probe-ornithe-1.0.0.check.jar");
+            Path second = outDir.resolve(stem + ".check.jar");
             Files.deleteIfExists(second);
             builder.buildOnce(second);
             String secondHash = builder.sha256(second);
@@ -86,8 +102,10 @@ public final class BuildOrnitheProbe {
     }
 
     private void buildOnce(Path outputJar) throws Exception {
-        Path serverJar = requireFile(root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"), SERVER_SHA);
-        Path calamus = requireModArchive(CALAMUS_SHA);
+        Path serverJar = mc125
+                ? requireFile(root.resolve("local/artifacts/minecraft-1.2.5-server.jar"), SERVER_125_SHA)
+                : requireFile(root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"), SERVER_SHA);
+        Path calamus = requireModArchive(mc125 ? CALAMUS_125_SHA : CALAMUS_SHA);
         Path fabricLoader = requireModArchive(FABRIC_LOADER_SHA);
         Path mixin = requireModArchive(MIXIN_SHA);
         Path asm = requireModArchive(ASM_SHA);
@@ -101,7 +119,15 @@ public final class BuildOrnitheProbe {
                     root.resolve("mods/probes/ornithe/RemapServerJar.java").toString(),
                     calamus.toString(), serverJar.toString(), remappedServer.toString()), 120);
             Path sourceDir = root.resolve("mods/probes/ornithe/src/main/java");
-            List<Path> sources = collectFiles(sourceDir, ".java");
+            List<Path> sources = new ArrayList<>(collectFiles(sourceDir, ".java"));
+            Path overlay = root.resolve("mods/probes/ornithe/src125/java");
+            if (mc125) {
+                for (Path file : collectFiles(overlay, ".java")) {
+                    Path replaced = sourceDir.resolve(overlay.relativize(file).toString());
+                    require(sources.remove(replaced), "src125 file replaces no b1.7.3 source: " + file);
+                    sources.add(file);
+                }
+            }
             require(!sources.isEmpty(), "no probe sources under " + sourceDir);
             Path classesDir = staging.resolve("classes");
             Files.createDirectories(classesDir);
@@ -114,13 +140,14 @@ public final class BuildOrnitheProbe {
             }
             run(javac, 120);
             Files.createDirectories(outputJar.getParent());
-            packageDeterministicJar(classesDir, root.resolve("mods/probes/ornithe/src/main/resources"), outputJar);
+            packageDeterministicJar(classesDir, root.resolve("mods/probes/ornithe/src/main/resources"),
+                    mc125 ? root.resolve("mods/probes/ornithe/src125/resources") : null, outputJar);
         } finally {
             deleteTree(staging);
         }
     }
 
-    private static void packageDeterministicJar(Path classesDir, Path resourcesDir,
+    private static void packageDeterministicJar(Path classesDir, Path resourcesDir, Path overlayResources,
             Path outputJar) throws IOException {
         Map<String, byte[]> entries = new TreeMap<>();
         String manifest = "Manifest-Version: 1.0\n"
@@ -130,6 +157,9 @@ public final class BuildOrnitheProbe {
         entries.put("META-INF/MANIFEST.MF", manifest.getBytes(StandardCharsets.UTF_8));
         addTree(entries, classesDir);
         addTree(entries, resourcesDir);
+        if (overlayResources != null) {
+            addTree(entries, overlayResources); // replaces the b1.7.3 resource of the same name
+        }
         try (OutputStream out = Files.newOutputStream(outputJar);
                 ZipOutputStream zip = new ZipOutputStream(out)) {
             zip.setLevel(Deflater.DEFAULT_COMPRESSION);
