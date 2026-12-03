@@ -27,6 +27,8 @@ public final class RenderProbe {
   final RenderProbeFiles files;
   final RenderProbeState state;
   final RenderProbeSlots slots;
+  final RenderProbeExtras extras;
+  final RenderProbeMedia media;
 
   RenderProbe(RenderNames names, Object mc, java.nio.file.Path runDir) {
     this.names = names;
@@ -35,6 +37,8 @@ public final class RenderProbe {
     this.files = new RenderProbeFiles(this);
     this.state = new RenderProbeState(this);
     this.slots = new RenderProbeSlots(this);
+    this.extras = new RenderProbeExtras(this);
+    this.media = new RenderProbeMedia(this);
   }
 
   /** Applies one {@code probe} directive line and records it before its output. */
@@ -58,7 +62,7 @@ public final class RenderProbe {
       case "slot": slot(Integer.parseInt(op[1]), Integer.parseInt(op[2])); break;
       case "threads": threads(); break;
       default:
-        if (!files.apply(op) && !state.apply(op)) {
+        if (!files.apply(op) && !state.apply(op) && !extras.apply(op, tail) && !media.apply(op)) {
           throw new IllegalArgumentException("unknown probe op: " + op[0]);
         }
         break;
@@ -106,7 +110,7 @@ public final class RenderProbe {
     dump();
   }
 
-  private void press(int x, int y, int button, String label) throws Exception {
+  void press(int x, int y, int button, String label) throws Exception {
     Object screen = requireScreen();
     String from = screenName();
     names.call(screen, SCREEN, "mouseClicked", "(III)V", x, y, button);

@@ -12,7 +12,19 @@ public final class Keyboard {
       "PERIOD", "SLASH", "RSHIFT", "MULTIPLY", "LMENU", "SPACE"
   };
 
+  private static final boolean[] KEYS = new boolean[256];
+
   private Keyboard() {
+  }
+
+  public static void worldlineKey(int key, boolean down) {
+    if (key >= 0 && key < KEYS.length) {
+      KEYS[key] = down;
+    }
+  }
+
+  public static void worldlineReset() {
+    java.util.Arrays.fill(KEYS, false);
   }
 
   public static void create() throws LWJGLException {
@@ -41,7 +53,7 @@ public final class Keyboard {
   }
 
   public static boolean isKeyDown(int key) {
-    return false;
+    return key >= 0 && key < KEYS.length && KEYS[key];
   }
 
   /** LWJGL 2.9.4 key names above {@code SPACE}; codes without a constant have no name. */

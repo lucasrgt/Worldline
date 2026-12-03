@@ -25,6 +25,7 @@ public final class RenderDriver {
     String sceneSha = HexDigest.sha256Hex(sceneBytes);
     RenderScene scene = RenderSceneParser.parse(scenePath);
     RenderClock.reset();
+    org.lwjgl.input.Keyboard.worldlineReset();
     RenderRandom.configure(game);
     Path outDir = Paths.get(outDirText);
     Files.createDirectories(outDir);
