@@ -39,14 +39,12 @@ public final class BlockLifecycleFixture {
         verifySlot(driver.inventory(), scenario.placementSlot(), false);
         driver.selectHeldSlot(scenario.placementSlot().hotbarSlot());
         driver.useHeldPlacementItem(scenario.support(), scenario.face());
-        verifyBlock(driver.awaitBlock(target, scenario.placedState()),
-                target, scenario.placedState(), "placement");
+        verifyPlaced(driver, target, scenario.placedState(), "placement");
         awaitSlot(driver, scenario.placementSlot(), true, scenario.observationTicks());
 
         driver.saveAndReload();
         BlockLifecycleDriver.ReloadBoundary boundary = driver.reloadBoundary();
-        verifyBlock(driver.awaitBlock(target, scenario.placedState()),
-                target, scenario.placedState(), "placed-state reload");
+        verifyPlaced(driver, target, scenario.placedState(), "placed-state reload");
         verifyOverhead(scenario, driver, "placed-state reload");
         verifyNeighbor(scenario, driver, "placed-state reload");
 
@@ -84,6 +82,27 @@ public final class BlockLifecycleFixture {
         if (scenario.neighbor() != null) verifyBlock(
                 driver.awaitBlock(scenario.neighborPosition(), scenario.neighbor().state()),
                 scenario.neighborPosition(), scenario.neighbor().state(), phase + " neighbor");
+    }
+
+    /**
+     * Cactus (81) and sugar cane (83) count random ticks in their metadata (0 to 15) without sending a
+     * block change, so a placed {@code 81:0} or {@code 83:0} may reload with any age. For those two the
+     * placed block is checked by id; every other block must keep its exact placed state.
+     */
+    private static void verifyPlaced(BlockLifecycleDriver driver, BlockPosition target,
+            BlockState placed, String phase) {
+        boolean aging = placed.metadata() == 0 && (placed.legacyId() == 81 || placed.legacyId() == 83);
+        if (!aging) {
+            verifyBlock(driver.awaitBlock(target, placed), target, placed, phase);
+            return;
+        }
+        for (int tick = 0; tick < 200; tick++) {
+            RemoteWorldView world = driver.sustainTicks(1);
+            if (world.containsChunk(Math.floorDiv(target.x(), 16), Math.floorDiv(target.z(), 16))
+                    && world.blockAt(target.x(), target.y(), target.z()).legacyId() == placed.legacyId())
+                return;
+        }
+        throw new IllegalStateException(phase + " block state drifted");
     }
 
     private static void verifyBlock(RemoteWorldView world, BlockPosition position,

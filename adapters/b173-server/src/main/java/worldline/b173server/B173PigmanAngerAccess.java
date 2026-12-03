@@ -62,9 +62,13 @@ public final class B173PigmanAngerAccess {
 
     public static void provoke(B173WireClient actor, RemoteMobSpawn struck, RemoteMobSpawn neighbor) {
         int hit = struck.entityId(), other = neighbor.entityId();
-        close(actor, struck.x(), struck.y(), struck.z());
-        strike(actor, hit);
-        if (!awaitHurt(actor, hit)) throw new IllegalStateException("struck pigman Packet38 status 2 absent");
+        boolean hurt = false;
+        for (int attempt = 0; attempt < 3 && !hurt; attempt++) {
+            close(actor, struck);
+            strike(actor, hit);
+            hurt = awaitHurt(actor, hit, attempt == 2);
+        }
+        if (!hurt) failHurt(actor, hit);
         if (peekDeath(actor, hit) != null || peekDeath(actor, other) != null)
             throw new IllegalStateException("pigman death after single Packet7");
         aggro(actor, other);
@@ -101,21 +105,27 @@ public final class B173PigmanAngerAccess {
         throw new IllegalStateException("nearby pigman did not pursue or hurt the actor");
     }
 
-    private static void close(B173WireClient actor, double x, double y, double z) {
-        for (int n = 0; n < 8; n++) {
+    private static void close(B173WireClient actor, RemoteMobSpawn target) {
+        B173MobTracker mobs = actor.channel().inbound().mobs();
+        for (int attempt = 0; attempt < 3; attempt++) {
+            double[] pos = mobs.position(target.entityId());
+            double x = pos == null ? target.x() : pos[0];
+            double y = pos == null ? target.y() : pos[1];
+            double z = pos == null ? target.z() : pos[2];
+            B173AirPath.moveNear(actor, x, y, z, 2.2D);
+            pos = mobs.position(target.entityId());
+            if (pos != null) { x = pos[0]; y = pos[1]; z = pos[2]; }
             PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
-            double dx = x - here.x(), dy = y + 1.0D - here.y(), dz = z - here.z();
-            double range = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (range <= 2.5D) return;
-            double s = Math.min(1D, 4D / range);
-            actor.moveAndObserve(dx * s, dy * s, dz * s, 2);
+            double dx = x - here.x(), dy = y - here.y(), dz = z - here.z();
+            if (Math.sqrt(dx * dx + dy * dy + dz * dz) <= 5.4D) return;
         }
     }
 
-    private static boolean awaitHurt(B173WireClient client, int entity) {
+    private static boolean awaitHurt(B173WireClient client, int entity, boolean fail) {
         B173PlayInbound inbound = client.channel().inbound();
         Thread pulse = inbound.pulse();
-        long deadline = System.nanoTime() + inbound.timeoutNanos();
+        long wait = fail ? inbound.timeoutNanos() : 1_000_000_000L;
+        long deadline = System.nanoTime() + wait;
         try {
             for (int count = 0; count < 8192 && System.nanoTime() < deadline; count++) {
                 try {
@@ -126,8 +136,17 @@ public final class B173PigmanAngerAccess {
                     throw new IllegalStateException("pigman Packet38 status 2 absent before deadline", error);
                 }
             }
-            throw new IllegalStateException("pigman Packet38 status 2 absent before deadline");
-        } finally { pulse.interrupt(); }
+            if (fail) failHurt(client, entity);
+            return false;
+        } finally { B173Pulse.stop(pulse); }
+    }
+
+    private static void failHurt(B173WireClient client, int entity) {
+        double[] pos = client.channel().inbound().mobs().position(entity);
+        PlayerPose here = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
+        throw new IllegalStateException("pigman Packet38 status 2 absent before deadline"
+                + " here=[" + here.x() + "," + here.y() + "," + here.z() + "]"
+                + " pos=" + java.util.Arrays.toString(pos));
     }
 
     private static boolean air(B173WireClient actor, BlockPosition p) {

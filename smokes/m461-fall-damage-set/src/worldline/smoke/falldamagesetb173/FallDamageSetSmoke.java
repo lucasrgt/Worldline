@@ -25,7 +25,7 @@ public final class FallDamageSetSmoke {
         "fall-damage-set identity drift");
     Duration timeout = Duration.ofSeconds(180);
     B173DedicatedServer server =
-        new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);
+        B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, user, timeout), reader = null;
     BlockPosition top, pad;
     int column, shortDrop, tallDrop, shortAfter, tallAfter;
@@ -33,6 +33,7 @@ public final class FallDamageSetSmoke {
     PlayerPose pose;
     try {
       server.boot();
+      server.setTime(6000L);
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, new int[] {0, 1},
           new int[] {1, 322}, new int[] {64, 2}, new int[] {0, 0});
       actor.connect();
@@ -59,6 +60,7 @@ public final class FallDamageSetSmoke {
         pose = actor.moveAndObserve(0D, 1D, 0D, 1).resulting();
         column++;
       }
+      worldline.test.WorldlineSmokeAwait.observe(actor, 65);
       pose = walkOff(actor, pose, top, pad);
       shortDrop = (int) Math.round(pose.y() - airY);
       require(shortDrop >= 4 && over(pose, pad) && actor.health() == 20,
@@ -127,14 +129,14 @@ public final class FallDamageSetSmoke {
     pose = a.moveAndObserve(top.x() + 0.5D - pose.x(), (top.y() + 1.0D) - pose.y(),
                 top.z() + 0.5D - pose.z(), 20)
                .resulting();
-    return a.moveAndObserve(pad.x() + 0.5D - pose.x(), 0D, pad.z() + 0.5D - pose.z(), 1)
-        .resulting();
+    pose = a.moveAndObserve(pad.x() + 0.5D - pose.x(), 0D, pad.z() + 0.5D - pose.z(), 1)
+               .resulting();
+    a.sustainTicks(2);
+    return pose;
   }
   private static PlayerPose land(B173WireClient a, PlayerPose pose, double y) throws Exception {
-    while (pose.y() > y + 0.01D) {
+    while (pose.y() > y + 0.01D)
       pose = B173Fall.air(a, 0D, Math.max(y - pose.y(), -0.5D), 0D);
-      Thread.sleep(50L);
-    }
     a.moveBy(0D, 0D, 0D);
     worldline.test.WorldlineSmokeAwait.observe(a, 5);
     return pose;

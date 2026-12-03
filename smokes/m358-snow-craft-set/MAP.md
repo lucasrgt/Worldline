@@ -13,6 +13,10 @@ snow layer `78` and snow block `80` to Packet21 snowball `332`. The crafted
 This map does not claim M194 snow-block place persistence or M203
 snow-layer place persistence.
 
+Determinism: the smoke crafts before it harvests, so picked-up snowballs never
+join the crafting stack, and it checks the crafted inventory both before and
+after the harvests.
+
 Frozen trace:
 
 ```text

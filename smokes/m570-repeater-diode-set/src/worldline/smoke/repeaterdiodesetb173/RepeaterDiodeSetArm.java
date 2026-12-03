@@ -61,15 +61,18 @@ public final class RepeaterDiodeSetArm {
   }
 
   RemoteWorldView reverse(B173WireClient actor, int ticks) throws Exception {
+    int limit = Math.max(ticks, 400);
     actor.activateBlock(rev, BlockFace.UP);
+    worldline.test.WorldlineSmokeAwait.awaitBlock(actor, out, new BlockState(55, 15), limit);
     RemoteWorldView live = worldline.test.WorldlineSmokeAwait.observe(actor, ticks);
     require(live.blockAt(rev.x(), rev.y(), rev.z()).equals(on(revOff))
             && live.blockAt(repeater.x(), repeater.y(), repeater.z()).equals(new BlockState(93, 3))
             && live.blockAt(in.x(), in.y(), in.z()).equals(new BlockState(55, 0))
             && live.blockAt(out.x(), out.y(), out.z()).equals(new BlockState(55, 15)),
-        "reverse isolation absent: " + cell(live, repeater) + "/" + cell(live, in) + "/" + cell(live, out) + "/"
-            + cell(live, rev));
+        "reverse isolation absent: " + cell(live, repeater) + "/" + cell(live, in) + "/"
+            + cell(live, out) + "/" + cell(live, rev));
     actor.activateBlock(rev, BlockFace.UP);
+    worldline.test.WorldlineSmokeAwait.awaitBlock(actor, out, new BlockState(55, 0), limit);
     live = worldline.test.WorldlineSmokeAwait.observe(actor, ticks);
     require(live.blockAt(rev.x(), rev.y(), rev.z()).equals(revOff)
             && live.blockAt(repeater.x(), repeater.y(), repeater.z()).equals(new BlockState(93, 3))
@@ -80,12 +83,14 @@ public final class RepeaterDiodeSetArm {
   }
 
   RemoteWorldView forward(B173WireClient actor, int ticks) throws Exception {
+    int polls = Math.max(ticks, 400);
     actor.activateBlock(fwd, BlockFace.UP);
-    RemoteWorldView live = worldline.test.WorldlineSmokeAwait.observe(actor, ticks);
-    require(live.blockAt(fwd.x(), fwd.y(), fwd.z()).equals(on(fwdOff))
-            && live.blockAt(in.x(), in.y(), in.z()).equals(new BlockState(55, 15)),
-        "forward input absent: " + cell(live, in) + "/" + cell(live, fwd));
-    return live;
+    return worldline.test.WorldlineSmokeAwait.awaitWorld(
+        actor, view -> view.blockAt(fwd.x(), fwd.y(), fwd.z()).equals(on(fwdOff))
+            && view.blockAt(in.x(), in.y(), in.z()).equals(new BlockState(55, 15))
+            && view.blockAt(repeater.x(), repeater.y(), repeater.z()).equals(new BlockState(94, 3))
+            && view.blockAt(out.x(), out.y(), out.z()).equals(new BlockState(55, 15)),
+        "forward conduction", polls);
   }
 
   void persist(RemoteChunkSnapshot after, int chunkX, int chunkZ) {

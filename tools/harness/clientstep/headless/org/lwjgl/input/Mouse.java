@@ -70,6 +70,8 @@ public final class Mouse {
         pendingDX = pendingDY = dx = dy = 0;
     }
 
+    public static void destroy() {}
+
     private static final class Event {
         private final int button;
         private final boolean pressed;

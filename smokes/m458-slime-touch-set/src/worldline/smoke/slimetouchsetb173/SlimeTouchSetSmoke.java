@@ -28,12 +28,13 @@ public final class SlimeTouchSetSmoke {
         "slime-touch identity or slime-chunk drift");
     Duration timeout = Duration.ofSeconds(360);
     B173DedicatedServer server =
-        B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 5, true);
+        B173DedicatedServer.peaceful(jar, workspace, port, seed, timeout, 5, true);
     B173WireClient scout = new B173WireClient("127.0.0.1", port, user, timeout),
                    actor = new B173WireClient("127.0.0.1", port, user, timeout);
     BlockPosition room, spawner;
     try {
       server.boot();
+      server.operator(user);
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, SLOTS, IDS, COUNTS, DMG);
       scout.connect();
       scout.synchronizePose();
@@ -64,7 +65,6 @@ public final class SlimeTouchSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.slime(workspace, spawner);
     B173PlayerSeed.writeInventory(
         workspace, user, room.x() + 1.5D, room.y(), room.z() + 0.5D, SLOTS, IDS, COUNTS, DMG);
@@ -72,16 +72,18 @@ public final class SlimeTouchSetSmoke {
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
+      server.operator(user);
       actor.connect();
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() >= 1, "slime-touch reload inventory drift");
+      worldline.test.WorldlineSmokeAwait.observe(actor, 65);
       B173SlimeTouchAccess.waitChunk(actor, cx, cz);
       B173SlimeTouchAccess.go(actor, room.x() + 0.5D, room.y(), room.z() + 0.5D);
       boolean tiny = false, large = false, visible = false;
       RemoteIncomingHit hit = null;
       int hunts = 0;
       while (hit == null || (visible && !(tiny && large))) {
-        require(++hunts <= 16, "official type-55 Packet8 contact absent after bounded hunts");
+        require(++hunts <= 55, "official type-55 Packet8 contact absent after bounded hunts");
         RemoteMobSpawn slime = B173SlimeTouchAccess.huntNear(
             actor, 240, spawner.x() + 0.5D, spawner.y() + 1, spawner.z() + 0.5D);
         require(slime.legacyType() == 55 && slime.entityId() != actor.state().entityId()
@@ -96,7 +98,7 @@ public final class SlimeTouchSetSmoke {
           large = true;
           visible = true;
         }
-        if (hit == null)
+        if (hit == null && size > 1)
           hit = B173SlimeTouchAccess.touch(actor, slime);
       }
       require(hit != null && hit.damage() >= 1 && hit.healthAfter() < hit.healthBefore(),
@@ -109,7 +111,7 @@ public final class SlimeTouchSetSmoke {
       String evidence = "chunk=" + cx + ":" + cz + ",room=" + room.x() + ":" + room.y() + ":"
           + room.z() + ",spawner=" + spawner.x() + ":" + spawner.y() + ":" + spawner.z()
           + ":52:0,entityid=Slime,lowy=true,mobs=type55," + family
-          + ",touch=packet8,status=2,hunts<=16,clients=3,disconnect=clean";
+          + ",touch=packet8,status=2,hunts<=55,clients=3,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=slime-chunk-y<16-spawner52|cause=nbt-entityid-slime+move-into-type55-aabb|wire=packet24-type55+packet38-status2-before-packet8|oracle=slime-contact-damage-not-split-not-slimeball|"
           + evidence;

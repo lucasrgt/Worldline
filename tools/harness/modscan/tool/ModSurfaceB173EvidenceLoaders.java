@@ -45,7 +45,19 @@ final class ModSurfaceB173EvidenceLoaders {
       Set<String> serverDeadMethods,
       Set<String> clientDeadClasses,
       Set<String> clientDeadMethods) throws IOException {
-    if (!Files.isRegularFile(tsv)) {
+    loadUnreachable(tsv, "b1.7.3", index == null ? null : index.inter,
+        serverDeadClasses, serverDeadMethods, clientDeadClasses, clientDeadMethods);
+  }
+
+  static void loadUnreachable(
+      Path tsv,
+      String game,
+      ModSurfaceB173Intermediary inter,
+      Set<String> serverDeadClasses,
+      Set<String> serverDeadMethods,
+      Set<String> clientDeadClasses,
+      Set<String> clientDeadMethods) throws IOException {
+    if (tsv == null || !Files.isRegularFile(tsv)) {
       return;
     }
     for (String line : Files.readAllLines(tsv, StandardCharsets.UTF_8)) {
@@ -53,7 +65,7 @@ final class ModSurfaceB173EvidenceLoaders {
         continue;
       }
       String[] c = line.split("\t", -1);
-      if (c.length < 8 || !"b1.7.3".equals(c[0])) {
+      if (c.length < 8 || !game.equals(c[0])) {
         continue;
       }
       boolean server = "server".equals(c[1]);
@@ -62,7 +74,7 @@ final class ModSurfaceB173EvidenceLoaders {
       } else if ("method".equals(c[2]) && c[7].startsWith("dead-method:rta-zero-callers")) {
         String norm = normalizeMethodSurface(c[4]);
         if (server) {
-          serverDeadMethods.add(index.inter.canonicalizeServerSurface(norm));
+          serverDeadMethods.add(inter != null ? inter.canonicalizeServerSurface(norm) : norm);
         } else {
           clientDeadMethods.add(norm);
         }

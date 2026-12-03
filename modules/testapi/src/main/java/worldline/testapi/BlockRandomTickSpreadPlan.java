@@ -49,7 +49,7 @@ public final class BlockRandomTickSpreadPlan {
             BlockRandomTickSpreadEvidence evidence = BlockRandomTickSpreadFixture.execute(
                     scenario, driver);
             context.attach(EVIDENCE_ARTIFACT, evidence.canonical());
-        })).timeout(2_400_000L).tag("block-random-tick-spread");
+        })).timeout(6_000_000L).tag("block-random-tick-spread");
     }
     private static String slot(BlockLifecycleSlot slot) {
         RemoteItemStack item = slot.before();

@@ -79,8 +79,9 @@ official bytecode without trusting RetroMCP source or mappings.
 `UnreachableNonNullOps`, `UnreachableNonNullStepper`, `UnreachableNonNullProofs`,
 `UnreachableConstRetProofs`, `UnreachableCatchProofs`, `UnreachableCatchHelpers`,
 `UnreachableNonTermProofs`, `UnreachableNewProofs`, `UnreachableFieldTypeProofs`,
-`UnreachableVirtualGuardProofs`, and `UnreachableVirtualGuardStepper` prove each row purely from
-official `.class` files:
+`UnreachableVirtualGuardProofs`, `UnreachableVirtualGuardStepper`, `UnreachableHostFieldProofs`,
+`UnreachableWrappedIfaceProofs`, `UnreachableWrappedIfaceStepper`, and
+`UnreachableButtonListProofs` prove each row purely from official `.class` files:
 
 1. **Rapid Type Analysis (RTA) reachability (`dead-class:rta-unreachable`, `dead-method:rta-zero-callers`):**
    - Entry points are every `public static void main(String[])`, every `Applet` subclass entry
@@ -264,28 +265,42 @@ official `.class` files:
       on `b1.7.3` server; `0` on `b1.7.3` client where `runTick` steps once per frame, and `0` on
       `1.2.5` where `MetadataChunkBlock` was replaced by bounded BFS).
 
+17. **Host-field narrowing, wrapped-interface narrowing, and closed button-list cascades (`dead-class:rta-unreachable`, `dead-method:rta-zero-callers`, `dead-branch:const-list-id`):**
+    - `UnreachableHostFieldProofs` blocks an override `Sub#m` when every call targeting it reads
+      a `this.field` whose constructors on live hosts inheriting the calling method only assign
+      unrelated concrete subtypes (proving `WorldProviderSky.getChunkProvider()` and
+      `ChunkProviderSky` unreachable in `b1.7.3` client while keeping `WorldClient` sound).
+    - `UnreachableWrappedIfaceProofs` and `UnreachableWrappedIfaceStepper` narrow single-interface
+      implementations created only by producers whose sole consumer passes them straight into a
+      leaf holder constructor/field (allowing calls whose first reference argument is unread across
+      all subtypes, narrowing `ChunkProviderGenerate`, `ChunkProviderHell`, and `ChunkProviderEnd`
+      to `provideChunk`, `populate`, and `unload100OldestChunks`).
+    - `UnreachableButtonListProofs` collects closed constant button-ID sets added to `GuiScreen`
+      `controlList` fields and prunes impossible `actionPerformed` `GuiButton.id` edges and
+      unreachable fall-through `GuiSlot#actionPerformed` calls.
+
 `UnreachableLedgerCheck` fails closed if any row in `unreachable.tsv` cannot be re-proved against
 the official JAR bytecode, if any row's dead method/branch counts disagree with the bytecode, or
 if the ledger drifts from the analyzer output.
 
-## Ledger summary (1,640 rows across 4 official JARs)
+## Ledger summary (1,685 rows across 4 official JARs)
 
 ### Totals by game and side
 
 | Game | Side | Ledger rows | Dead classes | Dead methods (rows) | Dead branch guards (rows) | Dead handlers (rows) | Nonterm guards (rows) | Total dead methods | Total dead branches | Nonterm branches |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `b1.7.3` | `server` | 379 | 5 | 102 | 264 | 4 | 4 | 129 | 812 | 4 |
-| `b1.7.3` | `client` | 294 | 6 | 119 | 165 | 4 | 0 | 144 | 403 | 0 |
-| `1.2.5` | `server` | 562 | 3 | 147 | 409 | 3 | 0 | 164 | 893 | 0 |
-| `1.2.5` | `client` | 405 | 6 | 153 | 243 | 3 | 0 | 178 | 459 | 0 |
-| **Total** | **4 JARs** | **1,640** | **20** | **521** | **1,081** | **14** | **4** | **615** | **2,567** | **4** |
+| `b1.7.3` | `server` | 387 | 5 | 110 | 264 | 4 | 4 | 137 | 812 | 4 |
+| `b1.7.3` | `client` | 318 | 7 | 131 | 176 | 4 | 0 | 168 | 564 | 0 |
+| `1.2.5` | `server` | 566 | 3 | 151 | 409 | 3 | 0 | 168 | 893 | 0 |
+| `1.2.5` | `client` | 414 | 6 | 153 | 252 | 3 | 0 | 178 | 468 | 0 |
+| **Total** | **4 JARs** | **1,685** | **21** | **545** | **1,101** | **14** | **4** | **651** | **2,737** | **4** |
 
 ### Totals by proof category
 
 | Proof category | Rows | Dead methods | Dead branches | Nonterm branches |
 | --- | ---: | ---: | ---: | ---: |
 | `dead-branch:const-field-zero` | 403 | 0 | 591 | 0 |
-| `dead-method:rta-zero-callers` | 313 | 313 | 590 | 0 |
+| `dead-method:rta-zero-callers` | 337 | 337 | 596 | 0 |
 | `dead-method:overridden-away` | 208 | 208 | 30 | 0 |
 | `dead-branch:nonnull-ref` | 139 | 0 | 139 | 0 |
 | `dead-branch:int-range` | 104 | 0 | 120 | 0 |
@@ -296,7 +311,8 @@ if the ledger drifts from the analyzer output.
 | `dead-branch:nonnull-field` | 30 | 0 | 34 | 0 |
 | `dead-branch:double-bound` | 22 | 0 | 22 | 0 |
 | `dead-branch:byte-array-value-set` | 20 | 0 | 36 | 0 |
-| `dead-class:rta-unreachable` | 19 | 89 | 530 | 0 |
+| `dead-branch:const-list-id` | 20 | 0 | 20 | 0 |
+| `dead-class:rta-unreachable` | 20 | 101 | 674 | 0 |
 | `dead-branch:dead-instanceof` | 17 | 0 | 17 | 0 |
 | `dead-handler:unthrowable-catch` | 14 | 0 | 0 | 0 |
 | `dead-branch:call-arg-range` | 12 | 0 | 12 | 0 |
@@ -313,9 +329,9 @@ if the ledger drifts from the analyzer output.
 | `dead-branch:load-excl-field` | 2 | 0 | 10 | 0 |
 | `dead-branch:const-factory-arg` | 1 | 0 | 1 | 0 |
 | `dead-class:const-factory-arg` | 1 | 5 | 2 | 0 |
-| **Total** | **1,640** | **615** | **2,567** | **4** |
+| **Total** | **1,685** | **651** | **2,737** | **4** |
 
-### Provably unreachable classes (20 total)
+### Provably unreachable classes (21 total)
 
 | Game | Side | Obf | Mapped class | Dead M | Dead B | Proof |
 | --- | --- | --- | --- | ---: | ---: | --- |
@@ -327,6 +343,7 @@ if the ledger drifts from the analyzer output.
 | `b1.7.3` | `client` | `ce` | `GuiUnused` | 3 | 0 | `dead-class:rta-unreachable` |
 | `b1.7.3` | `client` | `gw` | `Empty1` | 0 | 0 | `dead-class:rta-unreachable` |
 | `b1.7.3` | `client` | `ic` | `Empty2` | 0 | 0 | `dead-class:rta-unreachable` |
+| `b1.7.3` | `client` | `jd` | `ChunkProviderSky` | 12 | 144 | `dead-class:rta-unreachable` |
 | `b1.7.3` | `client` | `kw` | `Particle` | 4 | 4 | `dead-class:rta-unreachable` |
 | `b1.7.3` | `client` | `kx` | `ChunkProviderLoadOrGenerate` | 13 | 124 | `dead-class:rta-unreachable` |
 | `b1.7.3` | `client` | `pj` | `PlayerControllerTest` | 5 | 4 | `dead-class:rta-unreachable` |
@@ -347,8 +364,10 @@ Reachable denominators subtract only the provably dead methods/branches (`class`
 separate `nonterm-branch` category ("reachable only in a run that never finishes") are reported
 explicitly alongside dead-code counts rather than folded into ordinary dead code. Cross-checking
 against both committed per-class TSVs (`tools/harness/lockstep/evidence/coverage.tsv` and
-`evidence/1.2.5/vanilla/server-simulation/coverage.tsv`) produces **0 conflicts** (no covered
-method or branch in any class is ever marked dead or non-terminating).
+`evidence/1.2.5/vanilla/server-simulation/coverage.tsv`) produces 0 conflicts (no covered method
+or branch in any class is ever marked dead or non-terminating). The per-domain tables below record
+the committed 1,640-row domain snapshot prior to rule 17; the ledger summary tables above reflect
+all 1,685 current rows.
 
 ### Cross-domain summary
 

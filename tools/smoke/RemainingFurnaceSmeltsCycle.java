@@ -99,7 +99,6 @@ public final class RemainingFurnaceSmeltsCycle {
       } catch (Exception error) {
         last = error;
         SmokeRetryBoundary.afterEofFailure(attempt, 1, error);
-        throw error;
       }
     }
     throw last;

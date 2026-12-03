@@ -35,7 +35,6 @@ public final class ArmorReductionSetSmoke {
     Duration timeout = Duration.ofSeconds(300);
     Pad pad = build(jar, workspace, port, seed, user, timeout, cx, cz);
     B173SpawnerSeed.entity(workspace, pad.spawner, "Zombie");
-    Thread.sleep(1000L);
     B173DedicatedServer server =
         B173DedicatedServer.difficulty(jar, workspace, port, seed, timeout, 2);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, user, timeout);
@@ -46,6 +45,8 @@ public final class ArmorReductionSetSmoke {
       require(actor.awaitInventory().occupiedSlots() >= 12 && actor.awaitHealth(20) == 20,
           "armor-reduction reload inventory or health drift");
       RemoteIncomingHit bare = armedHit(server, actor, pad, null);
+      server.setTime(6000L);
+      B173ArmorReductionAccess.retreat(actor, pad.top);
       new B173ArmorReductionEquip().wear(actor, B173ArmorReductionAccess.LEATHER);
       RemoteIncomingHit leather = armedHit(server, actor, pad, null);
       actor =
@@ -113,14 +114,15 @@ public final class ArmorReductionSetSmoke {
 
   private static RemoteIncomingHit armedHit(
       B173DedicatedServer server, B173WireClient actor, Pad pad, int[] family) {
+    if (family != null)
+      new B173ArmorReductionEquip().wear(actor, family);
+    worldline.test.WorldlineSmokeAwait.observe(actor, 65);
     server.setTime(14000L);
     B173ArmorReductionAccess.go(actor, pad.spawner);
     RemoteMobSpawn zombie = B173ArmorReductionAccess.near(actor, pad.spawner);
     require(
         zombie.legacyType() == 54 && zombie.legacyType() != 90, "zombie Packet24 identity drift");
     double[] at = {zombie.x(), zombie.y(), zombie.z()};
-    if (family != null)
-      new B173ArmorReductionEquip().wear(actor, family);
     B173ArmorReductionAccess.heal(actor);
     B173ArmorReductionAccess.settle(actor);
     RemoteIncomingHit hit = B173ArmorReductionAccess.absorb(actor, zombie.entityId(), at);
@@ -135,7 +137,7 @@ public final class ArmorReductionSetSmoke {
     actor.close();
     awaitPlayers(server, 0);
     B173PlayerSeed.writeInventory(workspace, user, pad.top.x() + 0.5D, pad.top.y() + 1.0D,
-        pad.top.z() + 0.5D, new int[] {0, 1, 2, 4, 5, 6, 7},
+        pad.top.z() - 1.5D, new int[] {0, 1, 2, 4, 5, 6, 7},
         new int[] {1, 322, 320, armor[0], armor[1], armor[2], armor[3]},
         new int[] {16, 8, 8, 1, 1, 1, 1}, new int[] {0, 0, 0, 0, 0, 0, 0});
     B173WireClient next = new B173WireClient("127.0.0.1", port, user, timeout);

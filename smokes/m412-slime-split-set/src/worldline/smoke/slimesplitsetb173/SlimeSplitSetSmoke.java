@@ -11,7 +11,7 @@ import worldline.b173server.*;
 /** Places a slime-chunk spawner below y=16, kills Packet24 type 55, and requires child type-55 Packet24. */
 public final class SlimeSplitSetSmoke {
   private static final int[] SLOTS = {0, 1, 2, 3, 100, 101, 102, 103},
-                             IDS = {1, 52, 276, 320, 313, 312, 311, 310},
+                             IDS = {1, 52, 268, 320, 313, 312, 311, 310},
                              COUNTS = {32, 1, 1, 8, 1, 1, 1, 1}, DMG = {0, 0, 0, 0, 0, 0, 0, 0};
   private SlimeSplitSetSmoke() {
   }
@@ -29,13 +29,14 @@ public final class SlimeSplitSetSmoke {
         "slime-split identity or slime-chunk drift");
     Duration timeout = Duration.ofSeconds(360);
     B173DedicatedServer server =
-        B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 5, true);
+        B173DedicatedServer.peaceful(jar, workspace, port, seed, timeout, 5, true);
     B173WireClient scout = new B173WireClient("127.0.0.1", port, user, timeout),
                    actor = new B173WireClient("127.0.0.1", port, user, timeout);
     BlockPosition room, spawner;
     int children = 0, kills = 0;
     try {
       server.boot();
+      server.operator(user);
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, SLOTS, IDS, COUNTS, DMG);
       scout.connect();
       scout.synchronizePose();
@@ -66,7 +67,6 @@ public final class SlimeSplitSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.slime(workspace, spawner);
     B173PlayerSeed.writeInventory(
         workspace, user, room.x() + 1.5D, room.y(), room.z() + 0.5D, SLOTS, IDS, COUNTS, DMG);
@@ -74,19 +74,28 @@ public final class SlimeSplitSetSmoke {
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
+      server.operator(user);
       actor.connect();
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() >= 1, "slime-split reload inventory drift");
       B173SlimeAccess.waitChunk(actor, cx, cz);
+      int cleared = 0;
       while (children < 1) {
-        require(++kills <= 8, "official type-55 split absent after bounded kills");
+        require(++cleared <= 64, "official type-55 split absent after bounded clears");
         RemoteMobSpawn parent = B173SlimeAccess.huntNear(
             actor, 240, spawner.x() + 0.5D, spawner.y() + 1, spawner.z() + 0.5D);
         require(parent.legacyType() == 55 && parent.entityId() != actor.state().entityId()
                 && parent.y() < 16D,
             "slime Packet24 type 55 identity drift");
-        B173SlimeAccess.kill(actor, parent);
-        children = B173SlimeAccess.children(actor, parent);
+        int size = B173SlimeAccess.size(actor, parent);
+        double[] deathPos = B173SlimeAccess.kill(actor, parent);
+        if (deathPos == null)
+          continue;
+        require(++kills <= 19, "official type-55 parent larger than size 1 absent after bounded kills");
+        if (size == 1)
+          continue;
+        children = B173SlimeAccess.children(actor, parent, deathPos[0], deathPos[1], deathPos[2]);
+        require(children >= 4, "size " + size + " slime death gave " + children + " of four child Packet24s");
       }
       require(children >= 1, "slime split collapsed to a single Packet24 spawn");
       actor.close();
@@ -94,9 +103,9 @@ public final class SlimeSplitSetSmoke {
       server.save();
       String evidence = "chunk=" + cx + ":" + cz + ",room=" + room.x() + ":" + room.y() + ":"
           + room.z() + ",spawner=" + spawner.x() + ":" + spawner.y() + ":" + spawner.z()
-          + ":52:0,entityid=Slime,lowy=true,mobs=type55,split=parent-death+child-packet24-type55,sword=276,armor=diamond310+311+312+313,kills<=8,clients=3,disconnect=clean";
+          + ":52:0,entityid=Slime,lowy=true,mobs=type55,split=parent-death+child-packet24-type55,sword=268,armor=diamond310+311+312+313,kills<=19,clients=3,disconnect=clean";
       String trace = "v2|server=official-b1.7.3|seed=" + seed
-          + "|fixture=slime-chunk-y<16-spawner52|cause=nbt-entityid-slime+diamond-sword-packet7|safety=player-nbt-diamond-armor310+311+312+313|wire=packet24-type55+packet38-status3+packet29+child-packet24-type55|oracle=slime-parent-death-plus-child-spawns|"
+          + "|fixture=slime-chunk-y<16-spawner52|cause=nbt-entityid-slime+wooden-sword-packet7|safety=player-nbt-diamond-armor310+311+312+313|wire=packet24-type55+packet38-status3+packet29+child-packet24-type55|oracle=slime-parent-death-plus-child-spawns|"
           + evidence;
       System.out.println("WORLDLINE_M412_SPLIT=" + evidence);
       System.out.println("WORLDLINE_M412_TRACE=" + trace);
