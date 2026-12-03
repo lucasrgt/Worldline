@@ -1,0 +1,78 @@
+client-script 2
+seed 12567401
+world generated
+render frames
+rand-seed 12567411
+dist-seed 12567412
+math-seed 12567413
+entity-seed 12567414
+container-seed 12567415
+display-seed 12567416
+mod-seed 12567000
+difficulty 2
+ticks 90
+digest-every 30
+entity-radius 64
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod thaumcraft-client-2.1.6d-1.2.5 a6aa6cf8ea6b633ece8a8227b07a176c80199ecb403d886f398f6de9d769768c
+mod-config 3ddef5239aadd6c307550b4defea5378d390ed3a0f41c2bae8c0d134bdaf1658
+# Exercise Thaumcraft armor, goggles HUD, charms, wands, tools, research discovery items, potions, portable hole, and config defaults
+@ 0 fill -5 -1 -5 5 -1 5 1 0
+@ 0 fill -5 0 -5 5 4 5 0 0
+@ 0 fill -1 0 3 1 3 4 1 0
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 3.5
+# Equip Goggles of Revealing (helmet=39), Thaumium chest(38), Void legs(37), Boots of Striding(36)
+@ 0 give 39 thaumcraft-client-2.1.6d-1.2.5:tcivisgoggles 1 0
+@ 0 give 38 thaumcraft-client-2.1.6d-1.2.5:chestplateThaumium 1 0
+@ 0 give 37 thaumcraft-client-2.1.6d-1.2.5:leggingsVoid 1 0
+@ 0 give 36 thaumcraft-client-2.1.6d-1.2.5:bootsStriding 1 0
+# Place charms, research items, crystals, void compass, vis detector in inventory
+@ 0 give 1 thaumcraft-client-2.1.6d-1.2.5:tcivisdetector 1 0
+@ 0 give 2 thaumcraft-client-2.1.6d-1.2.5:tcicharmcleanse 1 0
+@ 0 give 3 thaumcraft-client-2.1.6d-1.2.5:tcicharmlife 1 0
+@ 0 give 4 thaumcraft-client-2.1.6d-1.2.5:tcicharmnecro 1 0
+@ 0 give 5 thaumcraft-client-2.1.6d-1.2.5:tcicharmvigor 1 0
+@ 0 give 6 thaumcraft-client-2.1.6d-1.2.5:tcicrystalball 1 0
+@ 0 give 7 thaumcraft-client-2.1.6d-1.2.5:tcivoidcompass 1 0
+@ 0 give 8 thaumcraft-client-2.1.6d-1.2.5:tcicrystals 4 0
+@ 0 give 9 thaumcraft-client-2.1.6d-1.2.5:tcifragment 1 0
+@ 0 give 10 thaumcraft-client-2.1.6d-1.2.5:tcidiscovery 1 0
+@ 0 give 11 thaumcraft-client-2.1.6d-1.2.5:tcidiscoverytome 1 0
+@ 0 give 12 thaumcraft-client-2.1.6d-1.2.5:tcitheory 1 0
+@ 0 give 13 thaumcraft-client-2.1.6d-1.2.5:tcidawnstone 1 0
+# Portable Hole on wall at (0, 1, 3) -> creates TileVoidHole + TileMemory
+@ 2 give 0 thaumcraft-client-2.1.6d-1.2.5:tciportablehole 1 0
+@ 3 mouse 1 down
+@ 4 mouse 1 up
+# Fire Wand & Water Wand channeling
+@ 10 give 0 thaumcraft-client-2.1.6d-1.2.5:tciwandfire 1 0
+@ 12 mouse 1 down
+@ 20 mouse 1 up
+@ 22 give 0 thaumcraft-client-2.1.6d-1.2.5:tciwandwater 1 0
+@ 24 mouse 1 down
+@ 32 mouse 1 up
+# Lightning Wand, Equal Trade, Reversal, Bone Wand, Sword of Zephyr, Magic Carpet, Custom Potion
+@ 34 give 0 thaumcraft-client-2.1.6d-1.2.5:tciwandlightning 1 0
+@ 35 mouse 1 down
+@ 36 mouse 1 up
+@ 38 give 0 thaumcraft-client-2.1.6d-1.2.5:tciwandreversal 1 0
+@ 39 mouse 1 down
+@ 40 mouse 1 up
+@ 42 give 0 thaumcraft-client-2.1.6d-1.2.5:swordzephyr 1 0
+@ 43 mouse 1 down
+@ 45 mouse 1 up
+@ 48 give 0 thaumcraft-client-2.1.6d-1.2.5:tcimagiccarpet 1 0
+@ 49 mouse 1 down
+@ 50 mouse 1 up
+@ 54 give 0 thaumcraft-client-2.1.6d-1.2.5:tcipotion 1 0
+@ 55 mouse 1 down
+@ 85 mouse 1 up
+# Swap to Boots of Seven Leagues and Mask of Cruelty
+@ 60 give 36 thaumcraft-client-2.1.6d-1.2.5:bootsSeven 1 0
+@ 60 give 39 thaumcraft-client-2.1.6d-1.2.5:tcimaskcruelty 1 0
+@ 62 key jump down
+@ 65 key jump up
+@ 66 key forward down
+@ 75 key forward up

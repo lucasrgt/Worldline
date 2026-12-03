@@ -1,0 +1,118 @@
+client-script 2
+seed 12567201
+world generated
+render frames
+rand-seed 12567211
+dist-seed 12567212
+math-seed 12567213
+entity-seed 12567214
+container-seed 12567215
+display-seed 12567216
+mod-seed 12567000
+difficulty 2
+ticks 100
+digest-every 25
+entity-radius 64
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod thaumcraft-client-2.1.6d-1.2.5 a6aa6cf8ea6b633ece8a8227b07a176c80199ecb403d886f398f6de9d769768c
+mod-config 3ddef5239aadd6c307550b4defea5378d390ed3a0f41c2bae8c0d134bdaf1658
+# Place and tick every Thaumcraft Block and TileEntity + exercise Vis network, Crucible smelting, and machine GUIs
+@ 0 fill -8 -1 -8 8 -1 8 1 0
+@ 0 fill -8 0 -8 8 4 8 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 3.5
+# ApparatusWood: Condenser(0), Duplicator(1), Repairer(2)
+@ 0 set -6 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 0
+@ 0 set -5 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 1
+@ 0 set -4 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 2
+# ApparatusMetal: Crucible tier1..4(0..3), ArcaneFurnace(4), Generator(5), Crystalizer(6), Bore(7), VoidChest(8), VoidInterface(9), Tank(10), SoulBrazier(11)
+@ 0 set -3 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 0
+@ 0 set -2 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 1
+@ 0 set -1 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 2
+@ 0 set 0 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 3
+@ 0 set 1 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 4
+@ 0 set 2 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 5
+@ 0 set 3 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 6
+@ 0 set 4 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 7
+@ 0 set 5 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 8
+@ 0 set 6 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 9
+@ 0 set 7 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 10
+@ 0 set -6 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 11
+# ApparatusFragile connected line: Tank(3)-Conduit(0)-Pump(9)-Filter(1)-Bellows(2)-Brain(4)-Valve(5)-Purifier(6)-ValveAdv(8)
+@ 0 set -5 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 3
+@ 0 set -4 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 0
+@ 0 set -3 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 9
+@ 0 set -2 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 1
+@ 0 set -1 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 2
+@ 0 set 0 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 4
+@ 0 set 1 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 5
+@ 0 set 2 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 6
+@ 0 set 3 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 8
+# ApparatusStone: Infuser(1), InfuserDark(2), Enchanter(3), Researcher(4), DarkGen(6), EnchanterAdv(7), Urn(8)
+@ 0 set 4 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 1
+@ 0 set 5 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 2
+@ 0 set 6 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 3
+@ 0 set 7 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 4
+@ 0 set -6 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 6
+@ 0 set -5 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 7
+@ 0 set -4 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 8
+# Hidden, OreCrystals, CustomOre, Wood, Leaves, Plants, Taint + TaintSeed
+@ 0 set -3 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 1
+@ 0 set -2 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 2
+@ 0 set -1 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 3
+@ 0 set 0 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 4
+@ 0 set 1 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 5
+@ 0 set 2 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbthaumore 0
+@ 0 set 3 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbthaumore 5
+@ 0 set 4 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbcinnabarore 0
+@ 0 set 5 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbcwood 0
+@ 0 set 6 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbcleaves 0
+@ 0 set 7 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbcplants 0
+@ 0 set -6 0 6 thaumcraft-client-2.1.6d-1.2.5:tcbtaint 10
+# Drop cobble into Crucible tier 1 (-3, 0, -4)
+@ 2 item -3 2 -4 4 4 0
+# Place TileSeal via ItemSeal onto stone pedestal at (0, 1, 2)
+@ 4 set 0 0 2 1 0
+@ 4 set 0 1 2 1 0
+@ 5 give 0 thaumcraft-client-2.1.6d-1.2.5:tciseal 4 0
+@ 6 look 0 3.5
+@ 7 mouse 1 down
+@ 8 mouse 1 up
+# Open GUIs for Infuser, Researcher, ArcaneFurnace, EnchanterAdvanced, Duplicator, Bore
+@ 15 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 1
+@ 16 give 0 0
+@ 17 mouse 1 down
+@ 18 mouse 1 up
+@ 22 key escape down
+@ 23 key escape up
+@ 25 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 4
+@ 26 mouse 1 down
+@ 27 mouse 1 up
+@ 31 key escape down
+@ 32 key escape up
+@ 34 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 7
+@ 35 mouse 1 down
+@ 36 mouse 1 up
+@ 40 key escape down
+@ 41 key escape up
+@ 43 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 4
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 49 key escape down
+@ 50 key escape up
+@ 52 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 1
+@ 53 mouse 1 down
+@ 54 mouse 1 up
+@ 58 key escape down
+@ 59 key escape up
+@ 61 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 7
+@ 62 mouse 1 down
+@ 63 mouse 1 up
+@ 67 key escape down
+@ 68 key escape up
+@ 70 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 8
+@ 71 mouse 1 down
+@ 72 mouse 1 up
+@ 76 key escape down
+@ 77 key escape up

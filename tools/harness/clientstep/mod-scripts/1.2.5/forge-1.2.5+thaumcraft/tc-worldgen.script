@@ -1,0 +1,39 @@
+client-script 2
+seed 12567101
+world generated
+render frames
+rand-seed 12567111
+dist-seed 12567112
+math-seed 12567113
+entity-seed 12567114
+container-seed 12567115
+display-seed 12567116
+mod-seed 12567000
+difficulty 2
+ticks 90
+digest-every 30
+entity-radius 64
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod thaumcraft-client-2.1.6d-1.2.5 a6aa6cf8ea6b633ece8a8227b07a176c80199ecb403d886f398f6de9d769768c
+mod-config 3ddef5239aadd6c307550b4defea5378d390ed3a0f41c2bae8c0d134bdaf1658
+# Exercise Thaumcraft worldgen (aura chunks, trees, monoliths, mounds, ores, flowers) and biome taint/aura ticks
+@ 0 gamemode 1
+@ 0 tp 0 80 0
+@ 10 tp 96 80 0
+@ 20 tp 0 80 96
+@ 30 tp -96 80 0
+@ 40 tp 192 80 192
+@ 50 tp -192 80 -192
+@ 60 tp 288 80 -144
+@ 70 tp 0.5 0 0.5
+@ 70 fill -4 -1 -4 4 -1 4 1 0
+@ 70 fill -4 0 -4 4 4 4 0 0
+@ 71 set -3 0 0 thaumcraft-client-2.1.6d-1.2.5:tcbthaumore 0
+@ 71 set -2 0 0 thaumcraft-client-2.1.6d-1.2.5:tcbthaumore 3
+@ 71 set -1 0 0 thaumcraft-client-2.1.6d-1.2.5:tcbcinnabarore 0
+@ 71 set 0 0 2 thaumcraft-client-2.1.6d-1.2.5:tcbcwood 0
+@ 71 set 1 0 2 thaumcraft-client-2.1.6d-1.2.5:tcbcleaves 0
+@ 71 set 2 0 2 thaumcraft-client-2.1.6d-1.2.5:tcbcplants 0
+@ 71 set 3 0 2 thaumcraft-client-2.1.6d-1.2.5:tcbtaint 0
+@ 71 set 3 0 3 thaumcraft-client-2.1.6d-1.2.5:tcbtaint 10
