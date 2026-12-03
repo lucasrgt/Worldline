@@ -1,0 +1,28 @@
+render-scene 1
+# Main menu keyTyped no-op (Escape/Enter stay on title screen), hideQuitButton layout, and
+# every calendar holiday splash branch in GuiMainMenu.initGui (ez, Notch, X-mas, New Year).
+name flow-main-menu-keys
+world none
+graphics fancy
+gui-scale 2
+screen main-menu
+probe key 1 0
+probe key 28 13
+probe clock-date 2011-11-10
+probe reopen-main-menu
+probe clock-date 2011-11-09
+probe reopen-main-menu
+probe clock-date 2011-06-02
+probe reopen-main-menu
+probe clock-date 2011-06-01
+probe reopen-main-menu
+probe clock-date 2011-12-25
+probe reopen-main-menu
+probe clock-date 2011-01-02
+probe reopen-main-menu
+probe clock-date 2011-01-01
+probe reopen-main-menu
+probe set mc Minecraft.hideQuitButton true
+probe clock-date 2011-12-24
+probe reopen-main-menu
+probe update 4
