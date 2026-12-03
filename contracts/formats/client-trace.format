@@ -44,7 +44,7 @@ enum render frames none
 enum state down up
 enum switch on off
 enum weather clear rain thunder
-enum screen - inventory crafting chest furnace dispenser enchant brewing gameover menu sign chat sleep mainmenu selectworld connecting terrain connectfailed other
+enum screen - inventory crafting chest furnace dispenser enchant brewing creative gameover menu sign chat sleep mainmenu selectworld connecting terrain connectfailed other
 enum positional-source entity world
 enum relative-source ui music
 enum stat-site pickup craft smelt kill pig rail ?
@@ -73,6 +73,8 @@ writer tools/harness/clientstep/driver125/ClientstepAnim.java StringBuilder\("([
 writer tools/harness/clientstep/driver125/ClientstepChunks.java line\("([a-z+=-]+)
 writer tools/harness/clientstep/driver125/ClientstepInputs.java "(i) "
 writer tools/harness/clientstep/driver125/ClientstepRejoin.java return "(i) rejoin
+writer tools/harness/clientstep/driver125/ClientstepConnect.java (?:line\(|String value = |echo = )"([a-z]+) "
+writer tools/harness/clientstep/driver125/ClientstepNet.java line\("([a-z]+) "
 reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset (?:probe\.startsWith\("|CLIENT_SIMULATION \|\| header\.startsWith\(")([a-z-]+) "
 reader tools/harness/crosscheck/CrossCheckLight.java subset line\.startsWith\("([a-z+-]+) "\)
 reader tools/harness/crosscheck/CrossCheckBlocks.java subset basicsJoined\.contains\("([a-z]+)
@@ -974,6 +976,19 @@ line i outside
 line i button
   'button'
   id integer
+  result click
+line i gui-move
+  'gui'
+  'move'
+  x integer
+  y integer
+  result click
+line i gui-button
+  'gui'
+  action /down|up|click/
+  x integer
+  y integer
+  button integer ?
   result click
 line i respawn
   'respawn'

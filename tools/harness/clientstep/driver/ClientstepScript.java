@@ -58,6 +58,12 @@ final class ClientstepScript {
         script.player = name;
       String fixture = header.remove("fixture");
       require(fixture == null || fixture.equals("wire"), "fixture is wire");
+      String nether = header.remove("nether");
+      require(nether == null || nether.equals("true") || nether.equals("false"), "nether is true or false");
+      String monsters = header.remove("monsters");
+      require(monsters == null || monsters.equals("true") || monsters.equals("false"), "monsters is true or false");
+      String gamemode = header.remove("gamemode");
+      require(gamemode == null || gamemode.equals("0") || gamemode.equals("1"), "gamemode is 0 or 1");
       String spawn = header.remove("spawn"), time = header.remove("time");
       require(spawn == null || spawn.matches("-?\\d+,-?\\d+,-?\\d+"), "spawn is X,Y,Z");
       require(time == null || spawn != null && time.matches("\\d+"), "time needs a spawn (a level.dat)");
