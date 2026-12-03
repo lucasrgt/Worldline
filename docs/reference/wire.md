@@ -510,8 +510,8 @@ The oracle starts the executable with `--step-port PORT`, the fixture world and 
 `server.properties`. `WORLDLINE_WIRE_SEEDS` holds the session's six server seeds (world, rand,
 dist, math, entity and container), the `wire.seeds` the official server of that session runs
 with; the rare sessions use a different rand seed. `WORLDLINE_CANDIDATE_STARTUP_SECONDS` (60 to
-3600, default 60) gives a slower candidate more time to print `Done (`; startup time is not part
-of the trace. The official client drives the same loopback control protocol as the
+3600, default 60) gives a slower candidate more time to print `Done (`, and the oracle's 600 s
+limit for the whole run grows by the same amount; startup time is not part of the trace. The official client drives the same loopback control protocol as the
 official stepped server. Every normalized byte, packet tick and client-state byte must match
 the frozen evidence, and the proxy must finish without errors. The runner keeps the captured
 trace, state and first differences under `.worldline/wire/stepped-single-record/` or
