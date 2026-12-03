@@ -56,8 +56,12 @@ def mod_rows(pack, facts, tiers, findings):
     return rows
 
 
+def check(ident, category, title, kind="static", status="ran", detail=""):
+    return {"id": ident, "kind": kind, "category": category, "title": title, "status": status, "detail": detail}
+
+
 def run(pack, java=52, client=None, vanilla=None):
-    """(findings, mods, checks, tables) for PACK; CLIENT is the client pack of the same mods."""
+    """(findings, mods, checks, era) for PACK; CLIENT is the client pack of the same mods."""
     facts = pack_facts(pack, vanilla)
     tables, vanilla_rows, target = pack_tables(pack, facts, vanilla)
     findings = static_checks.registry(tables, vanilla_rows)
@@ -65,13 +69,12 @@ def run(pack, java=52, client=None, vanilla=None):
     findings += static_checks.mixins(pack, facts)
     findings += dependency_checks.dependencies(pack, facts)
     findings += dependency_checks.java(pack, facts, java)
-    checks = [dict(id=c, kind="static", category=cat, title=t, status="ran", detail="") for c, cat, t in STATIC_CHECKS]
+    checks = [check(c, cat, t) for c, cat, t in STATIC_CHECKS]
     if not vanilla_rows:
         checks[0]["detail"] = "official JAR absent: collisions with vanilla ids are not checked"
     if client is not None:
         client_facts = pack_facts(client, vanilla)
         findings += agreement(tables, pack_tables(client, client_facts, vanilla)[0])
-        checks.append(dict(id="side-agreement", kind="static", category="network", status="ran", detail="",
-                           title="Client and server archives assign the same ids"))
+        checks.append(check("side-agreement", "network", "Client and server archives assign the same ids"))
     tiers = dependency_checks.tiers(pack)
-    return findings, mod_rows(pack, facts, tiers, findings), checks, {"era": target, "tables": tables}
+    return findings, mod_rows(pack, facts, tiers, findings), checks, target

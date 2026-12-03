@@ -1,0 +1,127 @@
+# The Pack Doctor report: pack-doctor check writes report.json beside the report.html built from it, and
+# pack-doctor report --author writes a copy with only one author's mods. Key paths join members with "."
+# and array elements with "[]" (kind json in docs/reference/contracts.md). The reports stay under the
+# ignored local/ tree; the evidence is the report of the first-party fixture pack.
+format pack-doctor-report
+status stable
+versions 1
+kind json
+version-key version
+doc docs/reference/pack-doctor.md#report-format-pack-doctor-report-1
+evidence tools/packdoctor/fixtures/report.json
+writer tools/packdoctor/report_data.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/findings.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/dependency_checks.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/checkup.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+reader tools/packdoctor/page/report.js subset (?<![\w"])(?:f|m|c|row)\.([a-zA-Z]+)\b
+
+type object /\{\}/
+type array /\[\]/
+type object-or-null /null|\{\}/
+type number /-?[0-9]+(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?/
+type mod-id /[A-Za-z0-9_.+@-]+/
+type finding-id /PD-[A-Z]+-[0-9a-f]{10}/
+type check-id /[a-z][a-z-]*(?:\.[a-z0-9][a-z0-9-]*)?/
+type tier /verified|surface covered|unverified/
+enum category render saves worldgen registry class-overlap network recipes performance crash dependencies
+enum severity broken warning info
+enum check-kind static runtime
+enum status new known fixed
+enum verdict ok warning broken
+enum check-status ran skipped failed
+enum era b1.7.3 1.2.5
+param severity /broken|warning|info/
+
+key format /pack-doctor-report/ required
+key pack object required
+key pack.name text required
+key pack.base text required
+key pack.era era required
+key pack.mods uint required
+key scope object-or-null required
+key scope.author text optional
+key categories array required
+key categories[] object optional
+key categories[].id category required
+key categories[].title text required
+key mods array required
+key mods[] object optional
+key mods[].id mod-id required
+key mods[].authors array required
+key mods[].authors[] text optional
+key mods[].archive text required
+key mods[].sha256 sha256 required
+key mods[].version text required
+key mods[].format text required
+key mods[].loader text required
+key mods[].side text required
+key mods[].java text required
+key mods[].tier tier required
+key mods[].detail text required
+key mods[].verdict verdict required
+key mods[].counts object required
+key mods[].counts.{severity} uint optional
+key checks array required
+key checks[] object optional
+key checks[].id check-id required
+key checks[].kind check-kind required
+key checks[].category category required
+key checks[].title text required
+key checks[].status check-status required
+key checks[].detail text required
+key costs array required
+key costs[] object optional
+key baseline object-or-null required
+key baseline.pack text optional
+key baseline.sha256 sha256 optional
+key baseline.findings uint optional
+key findings array required
+key findings[] object optional
+key findings[].id finding-id required
+key findings[].check check-id required
+key findings[].kind check-kind required
+key findings[].category category required
+key findings[].severity severity required
+key findings[].mod mod-id required
+key findings[].mods array required
+key findings[].mods[] mod-id optional
+key findings[].title text required
+key findings[].class text required
+key findings[].method text required
+key findings[].evidence array required
+key findings[].evidence[] text optional
+key findings[].repro object-or-null required
+key findings[].repro.mods array optional
+key findings[].repro.mods[] mod-id optional
+key findings[].repro.steps array optional
+key findings[].repro.steps[] text optional
+key findings[].fix text required
+key findings[].root hex16 required
+key findings[].related array required
+key findings[].related[] finding-id optional
+key findings[].status status required
+key fixed array required
+key fixed[] object optional
+key fixed[].id finding-id required
+key fixed[].check check-id required
+key fixed[].kind check-kind required
+key fixed[].category category required
+key fixed[].severity severity required
+key fixed[].mod mod-id required
+key fixed[].mods array required
+key fixed[].mods[] mod-id optional
+key fixed[].title text required
+key fixed[].class text required
+key fixed[].method text required
+key fixed[].evidence array required
+key fixed[].evidence[] text optional
+key fixed[].repro object-or-null required
+key fixed[].repro.mods array optional
+key fixed[].repro.mods[] mod-id optional
+key fixed[].repro.steps array optional
+key fixed[].repro.steps[] text optional
+key fixed[].fix text required
+key fixed[].root hex16 required
+key fixed[].related array required
+key fixed[].related[] finding-id optional
+key fixed[].status status required

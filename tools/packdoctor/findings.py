@@ -2,21 +2,20 @@
 
 from hashlib import sha256
 
-CATEGORIES = {
-    "render": "Render",
-    "saves": "Save and NBT",
-    "worldgen": "Worldgen",
-    "registry": "Registry and IDs",
-    "class-overlap": "Class overlap and mixins",
-    "network": "Network and multiplayer",
-    "recipes": "Recipes",
-    "performance": "Performance",
-    "crash": "Crash and boot",
-    "dependencies": "Dependencies and Java level",
-}
+CATEGORIES = dict([
+    ("render", "Render"),
+    ("saves", "Save and NBT"),
+    ("worldgen", "Worldgen"),
+    ("registry", "Registry and IDs"),
+    ("class-overlap", "Class overlap and mixins"),
+    ("network", "Network and multiplayer"),
+    ("recipes", "Recipes"),
+    ("performance", "Performance"),
+    ("crash", "Crash and boot"),
+    ("dependencies", "Dependencies and Java level"),
+])
 SEVERITIES = ("broken", "warning", "info")
-PREFIX = {"registry": "REG", "class-overlap": "CLS", "dependencies": "DEP", "network": "NET", "recipes": "RCP",
-          "performance": "PRF", "crash": "BOOT", "saves": "SAV", "worldgen": "GEN", "render": "RND"}
+PREFIX = dict(zip(CATEGORIES, ("RND", "SAV", "GEN", "REG", "CLS", "NET", "RCP", "PRF", "BOOT", "DEP")))
 
 
 def finding(check, category, severity, mod, title, *, root, kind="static", cls="-", method="-", evidence=(),

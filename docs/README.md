@@ -44,6 +44,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Worldgen](reference/worldgen.md): the terrain recorder, `terrain-trace 1`
 - [Saves](reference/saves.md): the save-format recorder, `saves-digest 1` and `saves-schema 1`
 - [Mod scan](reference/mod-scan.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
+- [Pack Doctor](reference/pack-doctor.md): pack checkup commands, checks and the report, manifest and heal formats
 - [Minecraft 1.2.5 mod variants](reference/mods-1.2.5.md): Forge 3.3.8.152 loader-neutral and 1.2.5 server mod variants
 - [Probe mods](reference/probe-mods.md): first-party ModLoader and StationAPI probe mods and loader descriptors
 - [Rendering](reference/rendering.md): the render recorder, `render-scene 1`, frame hashes and tolerance statistics

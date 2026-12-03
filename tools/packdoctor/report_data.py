@@ -11,8 +11,8 @@ FORMAT = "pack-doctor-report"
 def build(pack, era, mods, checks, findings, costs=(), baseline=None):
     link(findings)
     for row in mods:
-        row["verdict"] = verdict(row["id"], findings)
-        row["counts"] = {s: sum(f["mod"] == row["id"] and f["severity"] == s for f in findings) for s in SEVERITIES}
+        row.update({"verdict": verdict(row["id"], findings),
+                    "counts": {s: sum(f["mod"] == row["id"] and f["severity"] == s for f in findings) for s in SEVERITIES}})
     report = {
         "format": FORMAT,
         "version": 1,

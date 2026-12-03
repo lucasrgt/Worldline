@@ -60,6 +60,21 @@ def build(out):
     return paths
 
 
+def sample(scratch):
+    """Rewrite fixtures/report.json, the contract evidence of the report format, from the fixture pack."""
+    from pack_doctor import main
+    built = build(scratch)
+    code = main(["check", str(built["pack"]), "--vanilla", str(built["vanilla"]), "--out", str(scratch / "report")])
+    if code != 1:
+        raise SystemExit("the fixture pack must report broken mods")
+    (HERE / "report.json").write_bytes((scratch / "report/report.json").read_bytes())
+
+
 if __name__ == "__main__":
-    for key, value in build(Path(sys.argv[1])).items():
-        print(key, value)
+    if sys.argv[1:2] == ["--sample"]:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            sample(Path(tmp))
+    else:
+        for key, value in build(Path(sys.argv[1])).items():
+            print(key, value)

@@ -66,6 +66,14 @@ class StaticChecks(unittest.TestCase):
         code, report = check(BUILT["configured"], Path(SCRATCH.name) / "configured")
         self.assertEqual((code, report["findings"]), (0, []))
 
+    def test_contract_evidence_is_current(self):
+        def portable(value):
+            if isinstance(value, dict):
+                return {k: portable(v) for k, v in value.items() if k != "sha256"}
+            return [portable(v) for v in value] if isinstance(value, list) else value
+        sample = json.loads((fixtures.HERE / "report.json").read_text())
+        self.assertEqual(portable(self.report), portable(sample), "run fixtures.py --sample")
+
     def test_page_is_self_contained(self):
         page = (self.out / "report.html").read_text()
         self.assertNotRegex(page, r"(?i)(src|href)=\"(https?:)?//")

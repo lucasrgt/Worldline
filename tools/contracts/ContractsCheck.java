@@ -113,9 +113,13 @@ final class ContractsCheck {
         return result;
     }
 
-    /** Tags compare exactly; a key pattern also matches a captured literal segment of it ({@code .title}). */
+    /**
+     * Tags compare exactly; a key pattern also matches a captured literal segment of it ({@code .title}); a
+     * JSON key path matches the member name its writer spells.
+     */
     static boolean same(ContractSchema schema, String a, String b) {
         if (a.equals(b)) return true;
+        if (schema.kind == ContractSchema.Kind.JSON) return ContractJson.sameMember(a, b);
         if (schema.kind != ContractSchema.Kind.PROPERTIES) return false;
         return segmentOf(a, b) || segmentOf(b, a);
     }

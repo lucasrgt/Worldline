@@ -27,7 +27,7 @@ def cmd_check(args):
     pack = load_pack(args.pack, args.base)
     client = load_pack(args.client, args.base) if args.client else None
     vanilla = (args.vanilla, args.vanilla) if args.vanilla else None
-    findings, mods, checks, tables = checkup.run(pack, args.java + 44, client, vanilla)
+    findings, mods, checks, era = checkup.run(pack, args.java + 44, client, vanilla)
     costs = []
     if args.runtime:
         import runtime
@@ -35,7 +35,7 @@ def cmd_check(args):
         findings += extra
         checks += extra_checks
     baseline = report_data.load(Path(args.baseline)) if args.baseline else None
-    report = report_data.build(pack, tables["era"], mods, checks, findings, costs, baseline)
+    report = report_data.build(pack, era, mods, checks, findings, costs, baseline)
     page = report_page.write(out_dir(args, "reports", pack.name), report)
     counts = {s: sum(f["severity"] == s for f in report["findings"]) for s in ("broken", "warning", "info")}
     print(f"{len(mods)} mods; {counts['broken']} broken, {counts['warning']} warning, {counts['info']} info; {page}")

@@ -1,0 +1,597 @@
+{
+  "baseline": null,
+  "categories": [
+    {
+      "id": "render",
+      "title": "Render"
+    },
+    {
+      "id": "saves",
+      "title": "Save and NBT"
+    },
+    {
+      "id": "worldgen",
+      "title": "Worldgen"
+    },
+    {
+      "id": "registry",
+      "title": "Registry and IDs"
+    },
+    {
+      "id": "class-overlap",
+      "title": "Class overlap and mixins"
+    },
+    {
+      "id": "network",
+      "title": "Network and multiplayer"
+    },
+    {
+      "id": "recipes",
+      "title": "Recipes"
+    },
+    {
+      "id": "performance",
+      "title": "Performance"
+    },
+    {
+      "id": "crash",
+      "title": "Crash and boot"
+    },
+    {
+      "id": "dependencies",
+      "title": "Dependencies and Java level"
+    }
+  ],
+  "checks": [
+    {
+      "category": "registry",
+      "detail": "",
+      "id": "registry",
+      "kind": "static",
+      "status": "ran",
+      "title": "Block, item, entity and TileEntity id tables"
+    },
+    {
+      "category": "network",
+      "detail": "",
+      "id": "network-ids",
+      "kind": "static",
+      "status": "ran",
+      "title": "Packet and ModLoaderMP entity ids"
+    },
+    {
+      "category": "recipes",
+      "detail": "",
+      "id": "smelting",
+      "kind": "static",
+      "status": "ran",
+      "title": "Furnace inputs registered by more than one mod"
+    },
+    {
+      "category": "class-overlap",
+      "detail": "",
+      "id": "base-classes",
+      "kind": "static",
+      "status": "ran",
+      "title": "Official classes replaced by more than one archive"
+    },
+    {
+      "category": "class-overlap",
+      "detail": "",
+      "id": "mixins",
+      "kind": "static",
+      "status": "ran",
+      "title": "Mixin methods changed by more than one mod"
+    },
+    {
+      "category": "dependencies",
+      "detail": "",
+      "id": "dependencies",
+      "kind": "static",
+      "status": "ran",
+      "title": "Missing dependencies and load order"
+    },
+    {
+      "category": "dependencies",
+      "detail": "",
+      "id": "java-level",
+      "kind": "static",
+      "status": "ran",
+      "title": "Class file level against the pack's Java"
+    },
+    {
+      "category": "dependencies",
+      "detail": "",
+      "id": "tiers",
+      "kind": "static",
+      "status": "ran",
+      "title": "Mod-surface tier from the census and evidence PINs"
+    }
+  ],
+  "costs": [],
+  "findings": [
+    {
+      "category": "class-overlap",
+      "check": "class-overlap.base-class",
+      "class": "xq",
+      "evidence": [
+        "replaced by: pd-alpha, pd-beta",
+        "install order makes pd-beta win",
+        "different bytes"
+      ],
+      "fix": "Merge the edits into one copy, or move the change to a ModLoader hook or Mixin instead of a base-class edit.",
+      "id": "PD-CLS-5fa4b155d7",
+      "kind": "static",
+      "method": "-",
+      "mod": "pd-alpha",
+      "mods": [
+        "pd-alpha",
+        "pd-beta"
+      ],
+      "related": [
+        "PD-CLS-608afaafc3"
+      ],
+      "repro": {
+        "mods": [
+          "pd-alpha",
+          "pd-beta"
+        ],
+        "steps": [
+          "Install the listed archives in pack order.",
+          "Only pd-beta's copy of xq survives; the others' edits to it are lost."
+        ]
+      },
+      "root": "3d6a516607246b0d",
+      "severity": "broken",
+      "status": "new",
+      "title": "replaces official class xq that 1 other archive(s) also replace"
+    },
+    {
+      "category": "class-overlap",
+      "check": "class-overlap.base-class",
+      "class": "xq",
+      "evidence": [
+        "replaced by: pd-alpha, pd-beta",
+        "install order makes pd-beta win",
+        "different bytes"
+      ],
+      "fix": "Merge the edits into one copy, or move the change to a ModLoader hook or Mixin instead of a base-class edit.",
+      "id": "PD-CLS-608afaafc3",
+      "kind": "static",
+      "method": "-",
+      "mod": "pd-beta",
+      "mods": [
+        "pd-alpha",
+        "pd-beta"
+      ],
+      "related": [
+        "PD-CLS-5fa4b155d7"
+      ],
+      "repro": {
+        "mods": [
+          "pd-alpha",
+          "pd-beta"
+        ],
+        "steps": [
+          "Install the listed archives in pack order.",
+          "Only pd-beta's copy of xq survives; the others' edits to it are lost."
+        ]
+      },
+      "root": "3d6a516607246b0d",
+      "severity": "broken",
+      "status": "new",
+      "title": "replaces official class xq that 1 other archive(s) also replace"
+    },
+    {
+      "category": "class-overlap",
+      "check": "class-overlap.mixin-target",
+      "class": "PdMixinA",
+      "evidence": [
+        "pd-mixa: overwrite",
+        "pd-mixb: overwrite"
+      ],
+      "fix": "Replace the @Overwrite with an injector, or agree on one owner of the method.",
+      "id": "PD-CLS-a9c264e437",
+      "kind": "static",
+      "method": "value",
+      "mod": "pd-mixa",
+      "mods": [
+        "pd-mixa",
+        "pd-mixb"
+      ],
+      "related": [
+        "PD-CLS-596a05e0a5"
+      ],
+      "repro": null,
+      "root": "7f9dc0e04d1d5d0a",
+      "severity": "broken",
+      "status": "new",
+      "title": "overwrite on xq#value()I shared with 1 other mod(s)"
+    },
+    {
+      "category": "class-overlap",
+      "check": "class-overlap.mixin-target",
+      "class": "PdMixinB",
+      "evidence": [
+        "pd-mixa: overwrite",
+        "pd-mixb: overwrite"
+      ],
+      "fix": "Replace the @Overwrite with an injector, or agree on one owner of the method.",
+      "id": "PD-CLS-596a05e0a5",
+      "kind": "static",
+      "method": "value",
+      "mod": "pd-mixb",
+      "mods": [
+        "pd-mixa",
+        "pd-mixb"
+      ],
+      "related": [
+        "PD-CLS-a9c264e437"
+      ],
+      "repro": null,
+      "root": "7f9dc0e04d1d5d0a",
+      "severity": "broken",
+      "status": "new",
+      "title": "overwrite on xq#value()I shared with 1 other mod(s)"
+    },
+    {
+      "category": "dependencies",
+      "check": "dependencies.java-level",
+      "class": "PdGammaBlock",
+      "evidence": [
+        "class file major 61 in PdGammaBlock",
+        "majors in the archive: 61"
+      ],
+      "fix": "Build with --release 8, or ship the pack with Java 17.",
+      "id": "PD-DEP-c59aa9759b",
+      "kind": "static",
+      "method": "-",
+      "mod": "pd-gamma",
+      "mods": [
+        "pd-gamma"
+      ],
+      "related": [],
+      "repro": {
+        "steps": [
+          "Start the pack on Java 8: the class fails with UnsupportedClassVersionError."
+        ]
+      },
+      "root": "609d27b7f5ae27cc",
+      "severity": "broken",
+      "status": "new",
+      "title": "needs Java 17, the pack runs Java 8"
+    },
+    {
+      "category": "dependencies",
+      "check": "dependencies.missing",
+      "class": "-",
+      "evidence": [
+        "declared by metadata"
+      ],
+      "fix": "Add pd-core to the pack.",
+      "id": "PD-DEP-bd72f666e8",
+      "kind": "static",
+      "method": "-",
+      "mod": "pd-mixa",
+      "mods": [
+        "pd-mixa"
+      ],
+      "related": [],
+      "repro": null,
+      "root": "a9c6997c289b4699",
+      "severity": "broken",
+      "status": "new",
+      "title": "dependency pd-core is not in the pack"
+    },
+    {
+      "category": "registry",
+      "check": "registry.tile-collision",
+      "class": "mod_PdAlpha",
+      "evidence": [
+        "claims: pd-alpha (PdAlphaTE, named), pd-beta (PdAlphaTE, named)",
+        "TileEntity.addMapping throws on a duplicate id, so the game does not start."
+      ],
+      "fix": "Give PdAlphaTE a TileEntity id string unique to the mod, such as one prefixed with its name (pd-beta also uses PdAlphaTE).",
+      "id": "PD-REG-d2d6e4bf6a",
+      "kind": "static",
+      "method": "<init>()V",
+      "mod": "pd-alpha",
+      "mods": [
+        "pd-alpha",
+        "pd-beta"
+      ],
+      "related": [
+        "PD-REG-cca1a71f32"
+      ],
+      "repro": {
+        "mods": [
+          "pd-alpha",
+          "pd-beta"
+        ],
+        "steps": [
+          "Install only pd-alpha, pd-beta with this pack's config files.",
+          "Run pack-doctor check on that pack: the collision is reported again."
+        ]
+      },
+      "root": "676df2fc88e38055",
+      "severity": "broken",
+      "status": "new",
+      "title": "TileEntity id PdAlphaTE is claimed 2 times"
+    },
+    {
+      "category": "registry",
+      "check": "registry.block-collision",
+      "class": "mod_PdAlpha",
+      "evidence": [
+        "claims: pd-alpha (PdAlphaBlock, MLProp blockId default), pd-beta (PdBetaBlock, literal)",
+        "Beta throws 'Slot already occupied' from the Block constructor, so the game does not start."
+      ],
+      "fix": "Move PdAlphaBlock to a free block id (pd-beta also uses 200); change the config entry in the pack.",
+      "id": "PD-REG-de62736c98",
+      "kind": "static",
+      "method": "<init>()V",
+      "mod": "pd-alpha",
+      "mods": [
+        "pd-alpha",
+        "pd-beta"
+      ],
+      "related": [
+        "PD-REG-96f0ac8816"
+      ],
+      "repro": {
+        "mods": [
+          "pd-alpha",
+          "pd-beta"
+        ],
+        "steps": [
+          "Install only pd-alpha, pd-beta with this pack's config files.",
+          "Run pack-doctor check on that pack: the collision is reported again."
+        ]
+      },
+      "root": "56afe9ae2ba5e601",
+      "severity": "broken",
+      "status": "new",
+      "title": "block id 200 is claimed 2 times"
+    },
+    {
+      "category": "registry",
+      "check": "registry.block-collision",
+      "class": "PdBetaBlock",
+      "evidence": [
+        "claims: pd-alpha (PdAlphaBlock, MLProp blockId default), pd-beta (PdBetaBlock, literal)",
+        "Beta throws 'Slot already occupied' from the Block constructor, so the game does not start."
+      ],
+      "fix": "Move PdBetaBlock to a free block id (pd-alpha also uses 200); read it from an MLProp or config entry so packs can move it.",
+      "id": "PD-REG-96f0ac8816",
+      "kind": "static",
+      "method": "<init>()V",
+      "mod": "pd-beta",
+      "mods": [
+        "pd-alpha",
+        "pd-beta"
+      ],
+      "related": [
+        "PD-REG-de62736c98"
+      ],
+      "repro": {
+        "mods": [
+          "pd-alpha",
+          "pd-beta"
+        ],
+        "steps": [
+          "Install only pd-alpha, pd-beta with this pack's config files.",
+          "Run pack-doctor check on that pack: the collision is reported again."
+        ]
+      },
+      "root": "56afe9ae2ba5e601",
+      "severity": "broken",
+      "status": "new",
+      "title": "block id 200 is claimed 2 times"
+    },
+    {
+      "category": "registry",
+      "check": "registry.tile-collision",
+      "class": "mod_PdBeta",
+      "evidence": [
+        "claims: pd-alpha (PdAlphaTE, named), pd-beta (PdAlphaTE, named)",
+        "TileEntity.addMapping throws on a duplicate id, so the game does not start."
+      ],
+      "fix": "Give PdAlphaTE a TileEntity id string unique to the mod, such as one prefixed with its name (pd-alpha also uses PdAlphaTE).",
+      "id": "PD-REG-cca1a71f32",
+      "kind": "static",
+      "method": "<init>()V",
+      "mod": "pd-beta",
+      "mods": [
+        "pd-alpha",
+        "pd-beta"
+      ],
+      "related": [
+        "PD-REG-d2d6e4bf6a"
+      ],
+      "repro": {
+        "mods": [
+          "pd-alpha",
+          "pd-beta"
+        ],
+        "steps": [
+          "Install only pd-alpha, pd-beta with this pack's config files.",
+          "Run pack-doctor check on that pack: the collision is reported again."
+        ]
+      },
+      "root": "676df2fc88e38055",
+      "severity": "broken",
+      "status": "new",
+      "title": "TileEntity id PdAlphaTE is claimed 2 times"
+    },
+    {
+      "category": "registry",
+      "check": "registry.block-collision",
+      "class": "mod_PdGamma",
+      "evidence": [
+        "claims: pd-gamma (PdGammaBlock, literal); official JAR",
+        "Beta throws 'Slot already occupied' from the Block constructor, so the game does not start."
+      ],
+      "fix": "Move PdGammaBlock to a free block id (minecraft also uses 1); read it from an MLProp or config entry so packs can move it.",
+      "id": "PD-REG-12ced24a8b",
+      "kind": "static",
+      "method": "<init>()V",
+      "mod": "pd-gamma",
+      "mods": [
+        "pd-gamma"
+      ],
+      "related": [],
+      "repro": {
+        "mods": [
+          "pd-gamma"
+        ],
+        "steps": [
+          "Install only pd-gamma with this pack's config files.",
+          "Run pack-doctor check on that pack: the collision is reported again."
+        ]
+      },
+      "root": "12304875c9eb73df",
+      "severity": "broken",
+      "status": "new",
+      "title": "block id 1 is also used by the official game"
+    },
+    {
+      "category": "dependencies",
+      "check": "dependencies.missing",
+      "class": "-",
+      "evidence": [
+        "declared by isModLoaded"
+      ],
+      "fix": "Nothing to do unless the integration is wanted.",
+      "id": "PD-DEP-f767b96c9d",
+      "kind": "static",
+      "method": "-",
+      "mod": "pd-gamma",
+      "mods": [
+        "pd-gamma"
+      ],
+      "related": [],
+      "repro": null,
+      "root": "796e442fbaa6ff4c",
+      "severity": "info",
+      "status": "new",
+      "title": "optional dependency mod_PdMissing is not in the pack"
+    }
+  ],
+  "fixed": [],
+  "format": "pack-doctor-report",
+  "mods": [
+    {
+      "archive": "pd-alpha.jar",
+      "authors": [
+        "Fixture Author A"
+      ],
+      "counts": {
+        "broken": 3,
+        "info": 0,
+        "warning": 0
+      },
+      "detail": "not in the local mod-surface census",
+      "format": "jar-mod+modloader",
+      "id": "pd-alpha",
+      "java": "8",
+      "loader": "ModLoader",
+      "sha256": "bd8d69aec7193a87d63c75d0bab16a21324c1646fc15d8e7dc4db7aa80ecb9dd",
+      "side": "server",
+      "tier": "unverified",
+      "verdict": "broken",
+      "version": "1"
+    },
+    {
+      "archive": "pd-beta.jar",
+      "authors": [
+        "Fixture Author B"
+      ],
+      "counts": {
+        "broken": 3,
+        "info": 0,
+        "warning": 0
+      },
+      "detail": "not in the local mod-surface census",
+      "format": "jar-mod+modloader",
+      "id": "pd-beta",
+      "java": "8",
+      "loader": "ModLoader",
+      "sha256": "94c00bcd477932455fd20df2fbf5b3381938258b5c16168976895afcc9ef836b",
+      "side": "server",
+      "tier": "unverified",
+      "verdict": "broken",
+      "version": "1"
+    },
+    {
+      "archive": "pd-gamma.jar",
+      "authors": [
+        "Fixture Author A"
+      ],
+      "counts": {
+        "broken": 2,
+        "info": 1,
+        "warning": 0
+      },
+      "detail": "not in the local mod-surface census",
+      "format": "modloader",
+      "id": "pd-gamma",
+      "java": "17",
+      "loader": "ModLoader",
+      "sha256": "36fba0dab40f5401908fdf724db355e7a42f6f2d86d7293671ec88908f8d691e",
+      "side": "server",
+      "tier": "unverified",
+      "verdict": "broken",
+      "version": "1"
+    },
+    {
+      "archive": "pd-mixa.jar",
+      "authors": [
+        "Fixture Author A"
+      ],
+      "counts": {
+        "broken": 2,
+        "info": 0,
+        "warning": 0
+      },
+      "detail": "not in the local mod-surface census",
+      "format": "fabric",
+      "id": "pd-mixa",
+      "java": "8",
+      "loader": "Fabric/Babric",
+      "sha256": "383214d2855cefb1673f124d88d9e6a8b4a19469a8caecdededcd603ae46982d",
+      "side": "server",
+      "tier": "unverified",
+      "verdict": "broken",
+      "version": "1"
+    },
+    {
+      "archive": "pd-mixb.jar",
+      "authors": [
+        "Fixture Author B"
+      ],
+      "counts": {
+        "broken": 1,
+        "info": 0,
+        "warning": 0
+      },
+      "detail": "not in the local mod-surface census",
+      "format": "fabric",
+      "id": "pd-mixb",
+      "java": "8",
+      "loader": "Fabric/Babric",
+      "sha256": "da612fbe7b0045b995a0d889091281218ad26803ea89ed7e38e79f484b989006",
+      "side": "server",
+      "tier": "unverified",
+      "verdict": "broken",
+      "version": "1"
+    }
+  ],
+  "pack": {
+    "base": "-",
+    "era": "b1.7.3",
+    "mods": 5,
+    "name": "fixture-pack"
+  },
+  "scope": null,
+  "version": 1
+}
