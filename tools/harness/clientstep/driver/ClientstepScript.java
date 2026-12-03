@@ -19,7 +19,7 @@ final class ClientstepScript {
   String player = "Worldline";
   int difficulty, ticks, digestEvery, radius;
   int trace = 1;
-  boolean modded;
+  boolean modded, observeSoundParams;
   final List<String> loaders = new ArrayList<String>();
   final List<String> mods = new ArrayList<String>();
   private final Map<Integer, List<String[]>> inputs = new TreeMap<Integer, List<String[]>>();
@@ -93,6 +93,11 @@ final class ClientstepScript {
     if (traceVersion != null) {
       script.trace = Integer.parseInt(traceVersion);
       require(script.trace >= 1 && script.trace <= 5, "trace is 1 to 5");
+    }
+    String soundParams = header.remove("observe-sound-params");
+    if (soundParams != null) {
+      require(soundParams.equals("0") || soundParams.equals("1"), "observe-sound-params is 0 or 1");
+      script.observeSoundParams = soundParams.equals("1");
     }
     if (script.modded) {
       require(!script.loaders.isEmpty(), "client-script 2 needs at least one loader line");

@@ -506,13 +506,13 @@ line e v4
   fire int
   extra extra4
   rng= rand48
-line te v3-4
+line te
   x int
   y int
   z int
   name token
   hash hex16
-line te- v3-4
+line te-
   x int
   y int
   z int

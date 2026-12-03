@@ -56,6 +56,11 @@ interface TerrainGame {
 
   int blockId(Object block);
 
+  /** Optional digest of worldgen entities in a loaded chunk; null when unsupported. */
+  default String chunkEntities(int dimIndex, int cx, int cz) throws Exception {
+    return null;
+  }
+
   final class ChunkData {
     final int cx;
     final int cz;

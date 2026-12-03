@@ -94,6 +94,9 @@ line ticks once
 # Beta vanilla diagnostic. The first queued light pair in a tick is sampled after its first update.
 line observe-light-updates v1-2 once
   on bool01
+# Beta vanilla diagnostic. Emits tile-entity state (te/te-) on v1-2 scripts without altering legacy hashes.
+line observe-tiles v1-2 once noscan
+  on bool01
 line digest-every once
   every positive
 # Optional: emit a snapshot every N ticks (plus input and digest ticks); absent means 1. Only the
