@@ -56,6 +56,8 @@ public final class Protocol29Runner {
           throw new IllegalStateException("freeze requires the full suite on the canonical game JDK or JDK 21");
         }
         runFreeze(root, workDir, serverJar, actualSha, specs);
+      } else if ("coverage".equals(mode)) {
+        Protocol29Coverage.run(root, workDir, serverJar, specs);
       } else {
         throw new IllegalArgumentException("unknown mode: " + mode);
       }
@@ -66,18 +68,8 @@ public final class Protocol29Runner {
     }
   }
 
-  private static List<Protocol29Scenario.Spec> allScenarios() {
-    List<Protocol29Scenario.Spec> all = new ArrayList<Protocol29Scenario.Spec>();
-    all.addAll(ScenariosLogin.all());
-    all.addAll(ScenariosCustomPayload.all());
-    all.addAll(ScenariosEntities.all());
-    all.addAll(ScenariosWindows.all());
-    all.addAll(ScenariosTileEntities.all());
-    return all;
-  }
-
   private static List<Protocol29Scenario.Spec> selectScenarios(String only) {
-    List<Protocol29Scenario.Spec> all = allScenarios();
+    List<Protocol29Scenario.Spec> all = Protocol29Catalog.all();
     if (only == null) {
       return all;
     }
