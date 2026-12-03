@@ -175,10 +175,7 @@ public final class SmokePackDoctorProbes {
                 List.of("worldline-probe-pd-stationapi-collision-a",
                         "worldline-probe-pd-stationapi-collision-b"),
                 "shared_block");
-        assertStationApiCrash("stapi-mixin-overwrite",
-                List.of("worldline-probe-pd-stationapi-mixin-a",
-                        "worldline-probe-pd-stationapi-mixin-b"),
-                "method_1601");
+        assertStationApiMixinOverwriteShadow();
         assertStationApiCrash("stapi-missing-dep",
                 List.of("worldline-probe-pd-stationapi-missing-dep"),
                 "worldline-pd-stapi-missing-core");
@@ -307,19 +304,37 @@ public final class SmokePackDoctorProbes {
     }
 
     private void assertStationApiCrash(String label, List<String> modIds, String needle) throws Exception {
-        String out = launchStationApiServer(label, modIds, false, needle);
+        String out = launchStationApiServer(label, modIds, false, needle, List.of());
         require(out.contains(needle), label + " missing expected error '" + needle + "':\n" + out);
         System.out.println("RUNTIME_CRASH_OK label=" + label + " needle=" + needle);
     }
 
     private void assertStationApiBoot(String label, List<String> modIds) throws Exception {
-        String out = launchStationApiServer(label, modIds, true, null);
+        String out = launchStationApiServer(label, modIds, true, null, List.of());
         require(out.contains("Done ("), label + " failed to reach Done:\n" + out);
         System.out.println("RUNTIME_BOOT_OK label=" + label);
     }
 
+    private void assertStationApiMixinOverwriteShadow() throws Exception {
+        String label = "stapi-mixin-overwrite";
+        String out = launchStationApiServer(label,
+                List.of("worldline-probe-pd-stationapi-mixin-a",
+                        "worldline-probe-pd-stationapi-mixin-b"),
+                true, null, List.of("-Dmixin.debug.export=true"));
+        require(out.contains("Done ("), label + " failed to boot:\n" + out);
+        Path exported = root.resolve(".worldline/probes/packdoctor/smoke-" + label
+                + "/.mixin.out/class/net/minecraft/class_21.class");
+        require(Files.isRegularFile(exported), "missing exported Mixin class: " + exported);
+        String bytesText = new String(Files.readAllBytes(exported), StandardCharsets.ISO_8859_1);
+        boolean hasA = bytesText.contains("StapiStoneOverwriteAMixin");
+        boolean hasB = bytesText.contains("StapiStoneOverwriteBMixin");
+        require(hasA != hasB, label + " expected single surviving @Overwrite, hasA=" + hasA + " hasB=" + hasB);
+        System.out.println("RUNTIME_MIXIN_SHADOW_OK label=" + label + " hasA=" + hasA + " hasB=" + hasB);
+    }
+
     private String launchStationApiServer(
-            String label, List<String> modIds, boolean expectBoot, String stopNeedle) throws Exception {
+            String label, List<String> modIds, boolean expectBoot,
+            String stopNeedle, List<String> extraJvmArgs) throws Exception {
         Path dir = root.resolve(".worldline/probes/packdoctor/smoke-" + label);
         deleteTree(dir);
         Files.createDirectories(dir.resolve("mods"));
@@ -339,13 +354,14 @@ public final class SmokePackDoctorProbes {
         cp.add(root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"));
         String cpStr = String.join(File.pathSeparator, cp.stream().map(Path::toString).toList());
         String java21 = Paths.get(System.getProperty("java.home"), "bin", "java").toString();
-        return runServerProcess(
-                List.of(java21, "-Xmx1g", "-Djava.awt.headless=true", "-Dfabric.side=server",
-                        "--add-opens", "java.base/java.util=ALL-UNNAMED",
-                        "--add-opens", "java.base/java.lang=ALL-UNNAMED",
-                        "-Dfabric.gameJarPath=" + root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"),
-                        "-cp", cpStr, "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"),
-                dir, expectBoot, stopNeedle, 120);
+        List<String> cmd = new ArrayList<>(List.of(
+                java21, "-Xmx1g", "-Djava.awt.headless=true", "-Dfabric.side=server",
+                "--add-opens", "java.base/java.util=ALL-UNNAMED",
+                "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+                "-Dfabric.gameJarPath=" + root.resolve("local/artifacts/minecraft-b1.7.3-server.jar")));
+        cmd.addAll(extraJvmArgs);
+        cmd.addAll(List.of("-cp", cpStr, "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"));
+        return runServerProcess(cmd, dir, expectBoot, stopNeedle, 120);
     }
 
     private String runProcessFail(List<String> cmd, Path cwd, String needle) throws Exception {
