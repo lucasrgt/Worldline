@@ -40,7 +40,7 @@ public final class ServerLockstep {
   private FreezeProof proof = FreezeProof.NONE;
 
   TwinJava twin() { return twin; }
-  ServerLockstep() { this("b1.7.3"); }
+  void useTrial(TwinJava trialTwin, Path agent) { twin = trialTwin; agentJar = agent; } // Pack Doctor trials
 
   ServerLockstep(String gameId) {
     game = ServerLockstepGame.of(gameId);

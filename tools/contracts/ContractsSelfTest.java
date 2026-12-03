@@ -40,6 +40,19 @@ final class ContractsSelfTest {
             key game token required
             key coverage.{metric} /[0-9]+\\/[0-9]+/ optional
             """;
+    private static final String JSON = """
+            format demo-report
+            versions 1
+            kind json
+            version-key version
+            evidence demo/*.json
+            writer src/Report.py "([a-z]+)":\\x20
+            key format /demo-report/ required
+            key items /\\[\\]/ required
+            key items[] /\\{\\}/ optional
+            key items[].id uint required
+            """;
+    private static final String REPORT = "{\"format\": \"demo-report\", \"version\": 1, \"items\": [{\"id\": 3}]}";
     private static final String WRITER = "line(\"p \"); line(\"c+ \"); line(\"note \"); line(\"end \");"
             + " line(\"demo-trace \");";
 
@@ -70,7 +83,11 @@ final class ContractsSelfTest {
                     "schema=2\ngame=b1.7.3\nclaim=x\n", "key claim is not described", "undescribed key");
             change(root, "demo/a.pin", "schema=2\ngame=b1.7.3\ncoverage.lines=3/4\n", "demo/a.pin",
                     "schema=2\ncoverage.lines=3/4\n", "required key game is missing", "missing required key");
-            System.out.println("  contracts drift self-test: passed (9 one-sided changes rejected)");
+            change(root, "demo/a.json", REPORT, "demo/a.json", REPORT.replace("\"id\": 3", "\"name\": 3"),
+                    "required key items[].id is missing at items[0]", "json member missing in one element");
+            change(root, "demo/a.json", REPORT, "demo/a.json", REPORT.replace("\"id\": 3", "\"id\": 3, \"x\": 1"),
+                    "key items[].x is not described", "undescribed json member");
+            System.out.println("  contracts drift self-test: passed (11 one-sided changes rejected)");
         } finally {
             try (Stream<Path> stream = Files.walk(root)) {
                 for (Path path : stream.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
@@ -81,6 +98,9 @@ final class ContractsSelfTest {
     private static void setUp(Path root) throws IOException {
         write(root, "contracts/formats/demo-trace.format", SCHEMA);
         write(root, "contracts/formats/demo-pin.format", PROPERTIES);
+        write(root, "contracts/formats/demo-report.format", JSON);
+        write(root, "src/Report.py", "{\"format\": f, \"version\": 1, \"items\": [{\"id\": n}]}");
+        write(root, "demo/a.json", REPORT);
         write(root, "src/Writer.java", WRITER);
         write(root, "src/Reader.java", "case \"p\": case \"end\":");
         write(root, "src/Pin.java", "put(\"schema\"); put(\"game\"); put(\"coverage.\");");
