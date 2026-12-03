@@ -145,9 +145,9 @@ final class UnreachableListElemProofs {
         Map<Integer, Integer> pcToIdx = new HashMap<>(n * 2);
         for (int i = 0; i < n; i++) pcToIdx.put(insns.get(i).pc(), i);
         Set<Integer> targets = UnreachableHierarchy.allBranchTargets(m);
-        List<Set<Integer>> inSet = new java.util.ArrayList<>(java.util.Collections.nCopies(n, null));
+        Map<Integer, Set<Integer>> inSet = new HashMap<>(n * 2);
         Deque<Integer> q = new ArrayDeque<>();
-        inSet.set(0, new LinkedHashSet<>(initVals));
+        inSet.put(0, new LinkedHashSet<>(initVals));
         q.add(0);
         while (!q.isEmpty()) {
             int i = q.poll();
@@ -252,9 +252,10 @@ final class UnreachableListElemProofs {
         return false;
     }
 
-    private static void joinInto(int idx, Set<Integer> vals, List<Set<Integer>> inSet, Deque<Integer> q) {
-        if (inSet.get(idx) == null) { inSet.set(idx, new LinkedHashSet<>(vals)); q.add(idx); }
-        else if (inSet.get(idx).addAll(vals)) q.add(idx);
+    private static void joinInto(int idx, Set<Integer> vals, Map<Integer, Set<Integer>> inSet, Deque<Integer> q) {
+        Set<Integer> cur = inSet.get(idx);
+        if (cur == null) { inSet.put(idx, new LinkedHashSet<>(vals)); q.add(idx); }
+        else if (cur.addAll(vals)) q.add(idx);
     }
 
     private record Cmp(int op, int rhs) { }
