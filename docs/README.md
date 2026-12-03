@@ -66,6 +66,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Verifying changes quickly](guides/verifying-changes-quickly.md): verify-fast, the incremental gate and receipts
 - [How Lazuli consumes the evidence](guides/lazuli.md)
 - [Testing a mod with TestKit](guides/testing-a-mod.md)
+- [Checking a mod pack](guides/pack-doctor.md): Pack Doctor checkups, private author reports and world healing
 - [Protocol determinism audit](guides/protocol-determinism.md)
 - [Driving a mod's own UI](guides/foreign-ui.md): the foreign UI contract, with Butter as the reference consumer
 
