@@ -5,12 +5,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -59,7 +57,7 @@ public final class BuildForge125Probe {
         BuildForge125Probe builder = new BuildForge125Probe(root);
         Path output = outDir.resolve(JAR_NAME);
         builder.build(output);
-        String firstHash = sha256(output);
+        String firstHash = builder.sha256(output);
         long firstBytes = Files.size(output);
         System.out.println("BUILT forge125 path=" + output
                 + " bytes=" + firstBytes + " sha256=" + firstHash);
@@ -67,7 +65,7 @@ public final class BuildForge125Probe {
             Path second = outDir.resolve(JAR_NAME + ".check.jar");
             Files.deleteIfExists(second);
             builder.build(second);
-            String secondHash = sha256(second);
+            String secondHash = builder.sha256(second);
             long secondBytes = Files.size(second);
             boolean identical = firstHash.equals(secondHash) && firstBytes == secondBytes
                     && Arrays.equals(Files.readAllBytes(output), Files.readAllBytes(second));
@@ -142,14 +140,23 @@ public final class BuildForge125Probe {
         for (Path source : sources) {
             command.add(root.relativize(source).toString());
         }
-        Process process = new ProcessBuilder(command)
-                .directory(root.toFile()).redirectErrorStream(true).start();
+        runCommand(command, "javac");
+    }
+
+    private String runCommand(List<String> command, String label) throws Exception {
+        ProcessBuilder pb = new ProcessBuilder(command)
+                .directory(root.toFile()).redirectErrorStream(true);
+        pb.environment().remove("DISPLAY");
+        pb.environment().remove("WAYLAND_DISPLAY");
+        pb.environment().remove("XAUTHORITY");
+        Process process = pb.start();
         String output = new String(
                 process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        require(process.waitFor(60, TimeUnit.SECONDS), "javac timed out");
+        require(process.waitFor(60, TimeUnit.SECONDS), label + " timed out");
         if (process.exitValue() != 0) {
-            throw new IllegalStateException("javac failed:\n" + output);
+            throw new IllegalStateException(label + " failed:\n" + output);
         }
+        return output;
     }
 
     private static void packageDeterministicJar(Path classesDir, Path outputJar)
@@ -179,15 +186,19 @@ public final class BuildForge125Probe {
         }
     }
 
-    private static Path requireFile(Path path, String expectedSha) throws Exception {
+    private Path requireFile(Path path, String expectedSha) throws Exception {
         require(Files.isRegularFile(path), "missing required file: " + path);
         require(expectedSha.equals(sha256(path)), "SHA-256 mismatch for " + path);
         return path;
     }
 
-    private static String sha256(Path path) throws Exception {
-        byte[] digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path));
-        return HexFormat.of().formatHex(digest);
+    private String sha256(Path path) throws Exception {
+        return runCommand(List.of(
+                Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
+                "-Xmx256m",
+                root.resolve("tools/harness/HexDigest.java").toString(),
+                "--sha256-file",
+                path.toString()), "HexDigest").trim();
     }
 
     private static void deleteTree(Path dir) throws IOException {
