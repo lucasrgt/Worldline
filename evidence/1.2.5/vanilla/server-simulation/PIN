@@ -9,8 +9,8 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees (LockstepTickProbe) and equal hashes in a tree bin are ordered by identity hash.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=3523593c5ae4017d3c646d895d3d11ee795fcfc48fe5269b588c536174b3e656
-inputs=lockstep cases world-only, players-actions, nether, generated-12500001..12500004
+evidence.sha256=de4feaff0f1b44a7b9cda18904249c3460139740f36d5e874bae39093ce43e97
+inputs=lockstep cases world-only, players-actions, nether, generated-12500001..12500004, repeater-piston-race
 twins=official,mapped
 divergence=0
 # JaCoCo 0.8.12 over the mapped 1.2.5 twin, aggregate of the 7 frozen runs; see docs/SERVER_LOCKSTEP.md.

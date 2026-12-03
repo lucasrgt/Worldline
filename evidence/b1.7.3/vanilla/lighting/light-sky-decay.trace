@@ -1,0 +1,29 @@
+lockstep-trace 1
+script c8fc2e1adc960e32ada1d0b1de0e671888ce069c8c2e1c532e316e55ea820a9e
+seeds world=17320110707 rand=1 dist=2 math=3 entity=4 container=5
+config mobs=0 preload=0 ticks=4 digest-every=4
+spawn 6 64 -58
+setup time=0 rng=f6b55bba6523 math=5deece66e dist=-1154715079 cave=8985 rain=0:0 thunder=0:0 pending=0/e3b0c44298fc1c14 chunks=4 entities=0 next-id=0
+c+ 0 0
+c+ -2 0
+c+ -3 -1
+c+ 0 -4
+h -3 -1 d4d55fed1ce16c92
+h -2 0 2a5226062fa5fae0
+h 0 -4 65b971925ba3bc3a
+h 0 0 a42131c39070a951
+d 0 blocks=6cf3efb779d12bead32965b3f2189b28f80d4997c568dfc2cd6e298414bff9be meta=a94c280ff74bb1f2d5f54c4d96464ab82b3c16890fa11bd72c768795e5ef856b light=8404cee348a33f44b26d74e890cf766780cdd6891064839ccbbfa5d877ab017c
+t 1 time=1 rng=f09b04b4c015 math=5deece66e dist=-1154715079 cave=8984 rain=173562:0 thunder=151263:0 pending=0/e3b0c44298fc1c14 chunks=4 entities=0 next-id=0
+i set 6 102 -58 1 0 1
+i set 6 100 -58 89 0 1
+b 6 100 -58 89 0
+b 6 102 -58 1 0
+t 2 time=2 rng=f09b04b4c015 math=5deece66e dist=-1154715079 cave=8983 rain=173561:0 thunder=151262:0 pending=0/e3b0c44298fc1c14 chunks=4 entities=0 next-id=0
+midlight 0 6 100 -58 0 15
+midlight 0 6 102 -58 0 0
+t 3 time=3 rng=f09b04b4c015 math=5deece66e dist=-1154715079 cave=8982 rain=173560:0 thunder=151261:0 pending=0/e3b0c44298fc1c14 chunks=4 entities=0 next-id=0
+i set 6 100 -58 0 0 1
+b 6 100 -58 0 0
+t 4 time=4 rng=f09b04b4c015 math=5deece66e dist=-1154715079 cave=8981 rain=173559:0 thunder=151260:0 pending=0/e3b0c44298fc1c14 chunks=4 entities=0 next-id=0
+d 4 blocks=0efb6f711f21867e7d3704bf0d4bba2b67de46a3ee787a880f297f0a18bb45e9 meta=a94c280ff74bb1f2d5f54c4d96464ab82b3c16890fa11bd72c768795e5ef856b light=240c2d95c54019f37c892ebe11d51c2747dc9e9bad8455ebf8627f1b2b7b25ee
+end 29

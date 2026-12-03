@@ -1,0 +1,40 @@
+client-script 1
+# Minecraft 1.2.5 sound-parameter, hotbar-wheel, and swing coverage: exercises opt-in
+# observe-sound-params 1 (se volume/pitch lines), mouse-wheel hotbar selection, post-focus
+# arm swing + digging, and player movement/jump step sounds.
+world flat
+render frames
+trace 2
+observe-sound-params 1
+seed 12500007
+rand-seed 107
+dist-seed 208
+math-seed 309
+entity-seed 410
+container-seed 511
+display-seed 612
+difficulty 1
+ticks 40
+digest-every 40
+entity-radius 24
+
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 30
+@ 0 set 0 0 2 3 0
+@ 0 give 0 278 1 0
+@ 0 give 1 4 16 0
+@ 0 spawn Sheep 0 0 3
+
+# Wait 3 ticks so Minecraft.leftClickCounter resets to 0 after setIngameFocus, then swing and dig
+@ 4 mouse 0 down
+@ 10 mouse 0 up
+
+# Scroll hotbar via mouse wheel
+@ 14 wheel 120
+@ 16 wheel -120
+
+# Walk and jump to exercise player motion, food exhaustion, and step/ambient sound pitch
+@ 20 key forward down
+@ 24 key jump down
+@ 28 key jump up
+@ 34 key forward up
