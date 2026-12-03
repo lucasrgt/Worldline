@@ -61,21 +61,24 @@ public final class RepeaterDiodeSetArm {
   }
 
   RemoteWorldView reverse(B173WireClient actor, int ticks) throws Exception {
-    int polls = Math.max(ticks, 400);
+    int limit = Math.max(ticks, 400);
     actor.activateBlock(rev, BlockFace.UP);
-    RemoteWorldView live = worldline.test.WorldlineSmokeAwait.awaitWorld(
-        actor, view -> view.blockAt(rev.x(), rev.y(), rev.z()).equals(on(revOff))
-            && view.blockAt(repeater.x(), repeater.y(), repeater.z()).equals(new BlockState(93, 3))
-            && view.blockAt(in.x(), in.y(), in.z()).equals(new BlockState(55, 0))
-            && view.blockAt(out.x(), out.y(), out.z()).equals(new BlockState(55, 15)),
-        "reverse isolation", polls);
+    worldline.test.WorldlineSmokeAwait.awaitBlock(actor, out, new BlockState(55, 15), limit);
+    RemoteWorldView live = worldline.test.WorldlineSmokeAwait.observe(actor, ticks);
+    require(live.blockAt(rev.x(), rev.y(), rev.z()).equals(on(revOff))
+            && live.blockAt(repeater.x(), repeater.y(), repeater.z()).equals(new BlockState(93, 3))
+            && live.blockAt(in.x(), in.y(), in.z()).equals(new BlockState(55, 0))
+            && live.blockAt(out.x(), out.y(), out.z()).equals(new BlockState(55, 15)),
+        "reverse isolation absent: " + cell(live, repeater) + "/" + cell(live, in) + "/"
+            + cell(live, out) + "/" + cell(live, rev));
     actor.activateBlock(rev, BlockFace.UP);
-    live = worldline.test.WorldlineSmokeAwait.awaitWorld(
-        actor, view -> view.blockAt(rev.x(), rev.y(), rev.z()).equals(revOff)
-            && view.blockAt(repeater.x(), repeater.y(), repeater.z()).equals(new BlockState(93, 3))
-            && view.blockAt(in.x(), in.y(), in.z()).equals(new BlockState(55, 0))
-            && view.blockAt(out.x(), out.y(), out.z()).equals(new BlockState(55, 0)),
-        "reverse recovery", polls);
+    worldline.test.WorldlineSmokeAwait.awaitBlock(actor, out, new BlockState(55, 0), limit);
+    live = worldline.test.WorldlineSmokeAwait.observe(actor, ticks);
+    require(live.blockAt(rev.x(), rev.y(), rev.z()).equals(revOff)
+            && live.blockAt(repeater.x(), repeater.y(), repeater.z()).equals(new BlockState(93, 3))
+            && live.blockAt(in.x(), in.y(), in.z()).equals(new BlockState(55, 0))
+            && live.blockAt(out.x(), out.y(), out.z()).equals(new BlockState(55, 0)),
+        "reverse recovery drift");
     return live;
   }
 
