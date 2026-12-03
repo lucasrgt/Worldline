@@ -1,0 +1,22 @@
+client-script 1
+# Targeted headless client gaps: StatsSyncher + StatFileWriter + J_SajParser + J_CompactJsonFormatter,
+# offline 127.0.0.1 ThreadCheckHasPaid, CanvasIsomPreview headless render, Minecraft.loadScreen +
+# func_6274_a + setServer + func_28002_e, and UnexpectedThrowable fields.
+seed 17320110920
+world flat
+render frames
+rand-seed 921
+dist-seed 922
+math-seed 923
+entity-seed 924
+container-seed 925
+display-seed 926
+difficulty 1
+ticks 5
+digest-every 1
+entity-radius 12
+trace 2
+@ 2 tail stats-json
+@ 3 tail paid-check
+@ 4 tail isom-loadscreen
+@ 5 tail oom-free

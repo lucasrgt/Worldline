@@ -1,0 +1,19 @@
+client-script 1
+# Real-window startup, applet, crash-report, and shutdown gaps: PanelCrashReport, CanvasMojangLogo,
+# MinecraftImpl/MinecraftAppletImpl.displayUnexpectedThrowable, MinecraftApplet lifecycle
+# (init, mc, startMainThread, start, stop, destroy, shutdown, clearApplet), and Minecraft.run/shutdownMinecraftApplet.
+seed 17320110921
+world flat
+render frames
+rand-seed 931
+dist-seed 932
+math-seed 933
+entity-seed 934
+container-seed 935
+display-seed 936
+difficulty 1
+ticks 3
+digest-every 1
+entity-radius 8
+trace 2
+@ 2 window-tail
