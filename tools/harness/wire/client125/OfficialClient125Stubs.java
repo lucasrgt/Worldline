@@ -112,8 +112,7 @@ final class OfficialClient125Stubs {
   private static final class NoopSaveFormat implements kb {
     @Override public String a() { return "Anvil"; }
     @Override public akp a(String name, boolean create) { return null; }
-    @Override @SuppressWarnings("rawtypes")
-    public java.util.List b() { return java.util.Collections.emptyList(); }
+    @Override public java.util.List<?> b() { return java.util.Collections.emptyList(); }
     @Override public void d() {}
     @Override public wq b(String name) { return null; }
     @Override public void c(String name) {}
