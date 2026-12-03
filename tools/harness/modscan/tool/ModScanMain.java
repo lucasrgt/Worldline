@@ -26,10 +26,10 @@ public final class ModScanMain {
   }
 
   private static void execute(String[] args) throws Exception {
-    if (args.length < 2) {
+    if (args.length == 0 || (args.length < 2 && !"backport-surface".equals(args[0]))) {
       throw new IllegalArgumentException(
           "usage: <scan|inventory|conflicts|all|era-delta|mod-surface-1.2.5|mod-surface-b1.7.3"
-              + "|mod-surface-gaps|community-fetch>"
+              + "|mod-surface-gaps|community-fetch|backport-surface>"
               + " [options] <path...>");
     }
     String command = args[0];
@@ -56,6 +56,10 @@ public final class ModScanMain {
     }
     if ("mod-surface-gaps".equals(command)) {
       ModSurfaceGaps.run(args);
+      return;
+    }
+    if ("backport-surface".equals(command)) {
+      BackportSurfaceRunner.run(args, root);
       return;
     }
     Path outFile = null;
