@@ -25,8 +25,8 @@ import java.util.concurrent.TimeUnit;
  */
 public final class VerifyFastTest {
   private static final Path ROOT = Path.of("").toAbsolutePath().normalize();
-  private static final List<String> FAST = List.of("lighting", "server-simulation", "wire", "client-simulation",
-      "worldgen", "saves", "render", "census");
+  private static final List<String> FAST = List.of("lighting", "server-simulation", "wire", "client-seams",
+      "client-simulation", "worldgen", "saves", "render", "census");
 
   private VerifyFastTest() {
   }
