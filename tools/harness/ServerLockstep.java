@@ -32,12 +32,12 @@ public final class ServerLockstep {
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final ServerLockstepGame game;
   private final Path out;
-  private final Map<String, String> checked = new java.util.concurrent.ConcurrentHashMap<>(); // for the receipt
+  final Map<String, String> checked = new java.util.concurrent.ConcurrentHashMap<>(); // for the receipt
   private TwinJava twin;
   private Path mappedR8, agentJar;
-  private final Map<String, String> confirmed = new java.util.concurrent.ConcurrentHashMap<>(); // case -> 4/4 commit
-  private final Map<String, String> differ = new java.util.concurrent.ConcurrentHashMap<>(); // case -> frozen hash
-  private FreezeProof proof = FreezeProof.NONE;
+  final Map<String, String> confirmed = new java.util.concurrent.ConcurrentHashMap<>(); // case -> 4/4 commit
+  final Map<String, String> differ = new java.util.concurrent.ConcurrentHashMap<>(); // case -> frozen hash
+  FreezeProof proof = FreezeProof.NONE;
 
   TwinJava twin() { return twin; }
   ServerLockstep() { this("b1.7.3"); }
@@ -80,9 +80,7 @@ public final class ServerLockstep {
       return;
     }
     if (!game.is125() && (selector.equals("verify-lighting") || selector.equals("freeze-lighting"))) {
-      try { System.out.print(evidence(classes, ServerLockstepSensitivity.lightScript(root), freezes(selector))); }
-      finally { ObservedHashes.write(root, "vanilla/lighting", selector, twin.version(), checked, differ); }
-      if (twin.recordsEvidence()) VerifyReceipt.write(root, "vanilla/lighting", selector, "4/4 MATCH", checked);
+      ServerLockstepSensitivity.runLighting(this, root, out, game, classes, selector);
       return;
     }
     ServerLockstepSpawn.Launcher spawn = (script, trace, world) -> launch(classes, "official", script, trace, world,
@@ -164,7 +162,7 @@ public final class ServerLockstep {
    * the line "# lockstep: publish-trace" also publishes its full trace as NAME.trace. The agreed
    * trace is always left at .worldline/lockstep/NAME.trace for local consumers.
    */
-  private String evidence(Path classes, Path script, boolean freeze) throws Exception {
+  String evidence(Path classes, Path script, boolean freeze) throws Exception {
     String name = stem(script);
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
     String before = Files.isRegularFile(frozen) ? Files.readString(frozen, StandardCharsets.UTF_8).trim() : null;
@@ -336,7 +334,7 @@ public final class ServerLockstep {
 
   private static boolean freezes(String selector) { return selector.startsWith("freeze"); }
 
-  private static String stem(Path script) {
+  static String stem(Path script) {
     String name = script.getFileName().toString();
     return name.endsWith(".script") ? name.substring(0, name.length() - ".script".length()) : name;
   }
