@@ -1,0 +1,680 @@
+lockstep-script 4
+# Multi-player ocelots (tempt/tame/stand/sit on chest-bed-furnace/hunt/breed/follow), wolves (tame/stand/beg/heal/wet/breed/combat/teleport), followParent, mooshrooms, silverfish, endermen.
+seed 1254401007
+rand-seed 1254407001
+dist-seed 1254407002
+math-seed 1254407003
+entity-seed 1254407004
+container-seed 1254407005
+nether-rand-seed 1254407011
+nether-dist-seed 1254407012
+end-rand-seed 1254407021
+end-dist-seed 1254407022
+mobs 1
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type flat
+structures 0
+gamemode 0
+difficulty 2
+spawn 0 4 0
+time 6000
+ticks 460
+digest-every 60
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 1 login 3 dave 1
+@ 3 move 1 8.0 0.0 0.0 1
+@ 3 move 2 -8.0 0.0 0.0 1
+@ 3 move 3 0.0 0.0 8.0 1
+@ 4 move 1 8.0 0.0 0.0 1
+@ 4 move 2 -8.0 0.0 0.0 1
+@ 4 move 3 0.0 0.0 8.0 1
+@ 5 move 1 8.0 0.0 0.0 1
+@ 5 move 2 -8.0 0.0 0.0 1
+@ 5 move 3 0.0 0.0 8.0 1
+@ 6 move 1 8.0 0.0 0.0 1
+@ 6 move 2 -8.0 0.0 0.0 1
+@ 6 move 3 0.0 0.0 8.0 1
+@ 8 pset 3 -5 -1 -5 1 0
+@ 8 pset 3 -5 -1 -4 1 0
+@ 8 pset 3 -5 -1 -3 1 0
+@ 8 pset 3 -5 -1 -2 1 0
+@ 8 pset 3 -5 -1 -1 1 0
+@ 8 pset 3 -5 -1 0 1 0
+@ 8 pset 3 -5 -1 1 1 0
+@ 8 pset 3 -5 -1 2 1 0
+@ 8 pset 3 -5 -1 3 1 0
+@ 8 pset 3 -5 -1 4 1 0
+@ 8 pset 3 -5 -1 5 1 0
+@ 8 pset 3 -4 -1 -5 1 0
+@ 8 pset 3 -4 -1 -4 1 0
+@ 8 pset 3 -4 -1 -3 1 0
+@ 8 pset 3 -4 -1 -2 1 0
+@ 8 pset 3 -4 -1 -1 1 0
+@ 8 pset 3 -4 -1 0 1 0
+@ 8 pset 3 -4 -1 1 1 0
+@ 8 pset 3 -4 -1 2 1 0
+@ 8 pset 3 -4 -1 3 1 0
+@ 8 pset 3 -4 -1 4 1 0
+@ 8 pset 3 -4 -1 5 1 0
+@ 8 pset 3 -3 -1 -5 1 0
+@ 8 pset 3 -3 -1 -4 1 0
+@ 8 pset 3 -3 -1 -3 1 0
+@ 8 pset 3 -3 -1 -2 1 0
+@ 8 pset 3 -3 -1 -1 1 0
+@ 8 pset 3 -3 -1 0 1 0
+@ 8 pset 3 -3 -1 1 1 0
+@ 8 pset 3 -3 -1 2 1 0
+@ 8 pset 3 -3 -1 3 1 0
+@ 8 pset 3 -3 -1 4 1 0
+@ 8 pset 3 -3 -1 5 1 0
+@ 8 pset 3 -2 -1 -5 1 0
+@ 8 pset 3 -2 -1 -4 1 0
+@ 8 pset 3 -2 -1 -3 1 0
+@ 8 pset 3 -2 -1 -2 1 0
+@ 8 pset 3 -2 -1 -1 1 0
+@ 8 pset 3 -2 -1 0 1 0
+@ 8 pset 3 -2 -1 1 1 0
+@ 8 pset 3 -2 -1 2 1 0
+@ 8 pset 3 -2 -1 3 1 0
+@ 8 pset 3 -2 -1 4 1 0
+@ 8 pset 3 -2 -1 5 1 0
+@ 8 pset 3 -1 -1 -5 1 0
+@ 8 pset 3 -1 -1 -4 1 0
+@ 8 pset 3 -1 -1 -3 1 0
+@ 8 pset 3 -1 -1 -2 1 0
+@ 8 pset 3 -1 -1 -1 1 0
+@ 8 pset 3 -1 -1 0 1 0
+@ 8 pset 3 -1 -1 1 1 0
+@ 8 pset 3 -1 -1 2 1 0
+@ 8 pset 3 -1 -1 3 1 0
+@ 8 pset 3 -1 -1 4 1 0
+@ 8 pset 3 -1 -1 5 1 0
+@ 8 pset 3 0 -1 -5 1 0
+@ 8 pset 3 0 -1 -4 1 0
+@ 8 pset 3 0 -1 -3 1 0
+@ 8 pset 3 0 -1 -2 1 0
+@ 8 pset 3 0 -1 -1 1 0
+@ 8 pset 3 0 -1 0 1 0
+@ 8 pset 3 0 -1 1 1 0
+@ 8 pset 3 0 -1 2 1 0
+@ 8 pset 3 0 -1 3 1 0
+@ 8 pset 3 0 -1 4 1 0
+@ 8 pset 3 0 -1 5 1 0
+@ 8 pset 3 1 -1 -5 1 0
+@ 8 pset 3 1 -1 -4 1 0
+@ 8 pset 3 1 -1 -3 1 0
+@ 8 pset 3 1 -1 -2 1 0
+@ 8 pset 3 1 -1 -1 1 0
+@ 8 pset 3 1 -1 0 1 0
+@ 8 pset 3 1 -1 1 1 0
+@ 8 pset 3 1 -1 2 1 0
+@ 8 pset 3 1 -1 3 1 0
+@ 8 pset 3 1 -1 4 1 0
+@ 8 pset 3 1 -1 5 1 0
+@ 8 pset 3 2 -1 -5 1 0
+@ 8 pset 3 2 -1 -4 1 0
+@ 8 pset 3 2 -1 -3 1 0
+@ 8 pset 3 2 -1 -2 1 0
+@ 8 pset 3 2 -1 -1 1 0
+@ 8 pset 3 2 -1 0 1 0
+@ 8 pset 3 2 -1 1 1 0
+@ 8 pset 3 2 -1 2 1 0
+@ 8 pset 3 2 -1 3 1 0
+@ 8 pset 3 2 -1 4 1 0
+@ 8 pset 3 2 -1 5 1 0
+@ 8 pset 3 3 -1 -5 1 0
+@ 8 pset 3 3 -1 -4 1 0
+@ 8 pset 3 3 -1 -3 1 0
+@ 8 pset 3 3 -1 -2 1 0
+@ 8 pset 3 3 -1 -1 1 0
+@ 8 pset 3 3 -1 0 1 0
+@ 8 pset 3 3 -1 1 1 0
+@ 8 pset 3 3 -1 2 1 0
+@ 8 pset 3 3 -1 3 1 0
+@ 8 pset 3 3 -1 4 1 0
+@ 8 pset 3 3 -1 5 1 0
+@ 8 pset 3 4 -1 -5 1 0
+@ 8 pset 3 4 -1 -4 1 0
+@ 8 pset 3 4 -1 -3 1 0
+@ 8 pset 3 4 -1 -2 1 0
+@ 8 pset 3 4 -1 -1 1 0
+@ 8 pset 3 4 -1 0 1 0
+@ 8 pset 3 4 -1 1 1 0
+@ 8 pset 3 4 -1 2 1 0
+@ 8 pset 3 4 -1 3 1 0
+@ 8 pset 3 4 -1 4 1 0
+@ 8 pset 3 4 -1 5 1 0
+@ 8 pset 3 5 -1 -5 1 0
+@ 8 pset 3 5 -1 -4 1 0
+@ 8 pset 3 5 -1 -3 1 0
+@ 8 pset 3 5 -1 -2 1 0
+@ 8 pset 3 5 -1 -1 1 0
+@ 8 pset 3 5 -1 0 1 0
+@ 8 pset 3 5 -1 1 1 0
+@ 8 pset 3 5 -1 2 1 0
+@ 8 pset 3 5 -1 3 1 0
+@ 8 pset 3 5 -1 4 1 0
+@ 8 pset 3 5 -1 5 1 0
+@ 9 pset 0 -4 0 -4 4 0
+@ 9 pset 0 -4 0 4 4 0
+@ 9 pset 0 -4 0 -4 4 0
+@ 9 pset 0 4 0 -4 4 0
+@ 9 pset 0 -4 1 -4 4 0
+@ 9 pset 0 -4 1 4 4 0
+@ 9 pset 0 -4 1 -4 4 0
+@ 9 pset 0 4 1 -4 4 0
+@ 9 pset 0 -4 2 -4 4 0
+@ 9 pset 0 -4 2 4 4 0
+@ 9 pset 0 -4 2 -4 4 0
+@ 9 pset 0 4 2 -4 4 0
+@ 9 pset 0 -3 0 -4 4 0
+@ 9 pset 0 -3 0 4 4 0
+@ 9 pset 0 -4 0 -3 4 0
+@ 9 pset 0 4 0 -3 4 0
+@ 9 pset 0 -3 1 -4 4 0
+@ 9 pset 0 -3 1 4 4 0
+@ 9 pset 0 -4 1 -3 4 0
+@ 9 pset 0 4 1 -3 4 0
+@ 9 pset 0 -3 2 -4 4 0
+@ 9 pset 0 -3 2 4 4 0
+@ 9 pset 0 -4 2 -3 4 0
+@ 9 pset 0 4 2 -3 4 0
+@ 9 pset 0 -2 0 -4 4 0
+@ 9 pset 0 -2 0 4 4 0
+@ 9 pset 0 -4 0 -2 4 0
+@ 9 pset 0 4 0 -2 4 0
+@ 9 pset 0 -2 1 -4 4 0
+@ 9 pset 0 -2 1 4 4 0
+@ 9 pset 0 -4 1 -2 4 0
+@ 9 pset 0 4 1 -2 4 0
+@ 9 pset 0 -2 2 -4 4 0
+@ 9 pset 0 -2 2 4 4 0
+@ 9 pset 0 -4 2 -2 4 0
+@ 9 pset 0 4 2 -2 4 0
+@ 9 pset 0 -1 0 4 4 0
+@ 9 pset 0 -4 0 -1 4 0
+@ 9 pset 0 4 0 -1 4 0
+@ 9 pset 0 -1 1 4 4 0
+@ 9 pset 0 -4 1 -1 4 0
+@ 9 pset 0 4 1 -1 4 0
+@ 9 pset 0 -1 2 4 4 0
+@ 9 pset 0 -4 2 -1 4 0
+@ 9 pset 0 4 2 -1 4 0
+@ 9 pset 0 0 0 4 4 0
+@ 9 pset 0 -4 0 0 4 0
+@ 9 pset 0 4 0 0 4 0
+@ 9 pset 0 0 1 4 4 0
+@ 9 pset 0 -4 1 0 4 0
+@ 9 pset 0 4 1 0 4 0
+@ 9 pset 0 0 2 4 4 0
+@ 9 pset 0 -4 2 0 4 0
+@ 9 pset 0 4 2 0 4 0
+@ 9 pset 0 1 0 4 4 0
+@ 9 pset 0 -4 0 1 4 0
+@ 9 pset 0 4 0 1 4 0
+@ 9 pset 0 1 1 4 4 0
+@ 9 pset 0 -4 1 1 4 0
+@ 9 pset 0 4 1 1 4 0
+@ 9 pset 0 1 2 4 4 0
+@ 9 pset 0 -4 2 1 4 0
+@ 9 pset 0 4 2 1 4 0
+@ 9 pset 0 2 0 -4 4 0
+@ 9 pset 0 2 0 4 4 0
+@ 9 pset 0 -4 0 2 4 0
+@ 9 pset 0 4 0 2 4 0
+@ 9 pset 0 2 1 -4 4 0
+@ 9 pset 0 2 1 4 4 0
+@ 9 pset 0 -4 1 2 4 0
+@ 9 pset 0 4 1 2 4 0
+@ 9 pset 0 2 2 -4 4 0
+@ 9 pset 0 2 2 4 4 0
+@ 9 pset 0 -4 2 2 4 0
+@ 9 pset 0 4 2 2 4 0
+@ 9 pset 0 3 0 -4 4 0
+@ 9 pset 0 3 0 4 4 0
+@ 9 pset 0 -4 0 3 4 0
+@ 9 pset 0 4 0 3 4 0
+@ 9 pset 0 3 1 -4 4 0
+@ 9 pset 0 3 1 4 4 0
+@ 9 pset 0 -4 1 3 4 0
+@ 9 pset 0 4 1 3 4 0
+@ 9 pset 0 3 2 -4 4 0
+@ 9 pset 0 3 2 4 4 0
+@ 9 pset 0 -4 2 3 4 0
+@ 9 pset 0 4 2 3 4 0
+@ 9 pset 0 4 0 -4 4 0
+@ 9 pset 0 4 0 4 4 0
+@ 9 pset 0 -4 0 4 4 0
+@ 9 pset 0 4 0 4 4 0
+@ 9 pset 0 4 1 -4 4 0
+@ 9 pset 0 4 1 4 4 0
+@ 9 pset 0 -4 1 4 4 0
+@ 9 pset 0 4 1 4 4 0
+@ 9 pset 0 4 2 -4 4 0
+@ 9 pset 0 4 2 4 4 0
+@ 9 pset 0 -4 2 4 4 0
+@ 9 pset 0 4 2 4 4 0
+@ 9 pset 1 -4 0 -4 4 0
+@ 9 pset 1 -4 0 4 4 0
+@ 9 pset 1 -4 0 -4 4 0
+@ 9 pset 1 4 0 -4 4 0
+@ 9 pset 1 -4 1 -4 4 0
+@ 9 pset 1 -4 1 4 4 0
+@ 9 pset 1 -4 1 -4 4 0
+@ 9 pset 1 4 1 -4 4 0
+@ 9 pset 1 -4 2 -4 4 0
+@ 9 pset 1 -4 2 4 4 0
+@ 9 pset 1 -4 2 -4 4 0
+@ 9 pset 1 4 2 -4 4 0
+@ 9 pset 1 -3 0 -4 4 0
+@ 9 pset 1 -3 0 4 4 0
+@ 9 pset 1 -4 0 -3 4 0
+@ 9 pset 1 4 0 -3 4 0
+@ 9 pset 1 -3 1 -4 4 0
+@ 9 pset 1 -3 1 4 4 0
+@ 9 pset 1 -4 1 -3 4 0
+@ 9 pset 1 4 1 -3 4 0
+@ 9 pset 1 -3 2 -4 4 0
+@ 9 pset 1 -3 2 4 4 0
+@ 9 pset 1 -4 2 -3 4 0
+@ 9 pset 1 4 2 -3 4 0
+@ 9 pset 1 -2 0 -4 4 0
+@ 9 pset 1 -2 0 4 4 0
+@ 9 pset 1 -4 0 -2 4 0
+@ 9 pset 1 4 0 -2 4 0
+@ 9 pset 1 -2 1 -4 4 0
+@ 9 pset 1 -2 1 4 4 0
+@ 9 pset 1 -4 1 -2 4 0
+@ 9 pset 1 4 1 -2 4 0
+@ 9 pset 1 -2 2 -4 4 0
+@ 9 pset 1 -2 2 4 4 0
+@ 9 pset 1 -4 2 -2 4 0
+@ 9 pset 1 4 2 -2 4 0
+@ 9 pset 1 -1 0 -4 4 0
+@ 9 pset 1 -1 0 4 4 0
+@ 9 pset 1 -4 0 -1 4 0
+@ 9 pset 1 -1 1 -4 4 0
+@ 9 pset 1 -1 1 4 4 0
+@ 9 pset 1 -4 1 -1 4 0
+@ 9 pset 1 -1 2 -4 4 0
+@ 9 pset 1 -1 2 4 4 0
+@ 9 pset 1 -4 2 -1 4 0
+@ 9 pset 1 0 0 -4 4 0
+@ 9 pset 1 0 0 4 4 0
+@ 9 pset 1 -4 0 0 4 0
+@ 9 pset 1 0 1 -4 4 0
+@ 9 pset 1 0 1 4 4 0
+@ 9 pset 1 -4 1 0 4 0
+@ 9 pset 1 0 2 -4 4 0
+@ 9 pset 1 0 2 4 4 0
+@ 9 pset 1 -4 2 0 4 0
+@ 9 pset 1 1 0 -4 4 0
+@ 9 pset 1 1 0 4 4 0
+@ 9 pset 1 -4 0 1 4 0
+@ 9 pset 1 1 1 -4 4 0
+@ 9 pset 1 1 1 4 4 0
+@ 9 pset 1 -4 1 1 4 0
+@ 9 pset 1 1 2 -4 4 0
+@ 9 pset 1 1 2 4 4 0
+@ 9 pset 1 -4 2 1 4 0
+@ 9 pset 1 2 0 -4 4 0
+@ 9 pset 1 2 0 4 4 0
+@ 9 pset 1 -4 0 2 4 0
+@ 9 pset 1 4 0 2 4 0
+@ 9 pset 1 2 1 -4 4 0
+@ 9 pset 1 2 1 4 4 0
+@ 9 pset 1 -4 1 2 4 0
+@ 9 pset 1 4 1 2 4 0
+@ 9 pset 1 2 2 -4 4 0
+@ 9 pset 1 2 2 4 4 0
+@ 9 pset 1 -4 2 2 4 0
+@ 9 pset 1 4 2 2 4 0
+@ 9 pset 1 3 0 -4 4 0
+@ 9 pset 1 3 0 4 4 0
+@ 9 pset 1 -4 0 3 4 0
+@ 9 pset 1 4 0 3 4 0
+@ 9 pset 1 3 1 -4 4 0
+@ 9 pset 1 3 1 4 4 0
+@ 9 pset 1 -4 1 3 4 0
+@ 9 pset 1 4 1 3 4 0
+@ 9 pset 1 3 2 -4 4 0
+@ 9 pset 1 3 2 4 4 0
+@ 9 pset 1 -4 2 3 4 0
+@ 9 pset 1 4 2 3 4 0
+@ 9 pset 1 4 0 -4 4 0
+@ 9 pset 1 4 0 4 4 0
+@ 9 pset 1 -4 0 4 4 0
+@ 9 pset 1 4 0 4 4 0
+@ 9 pset 1 4 1 -4 4 0
+@ 9 pset 1 4 1 4 4 0
+@ 9 pset 1 -4 1 4 4 0
+@ 9 pset 1 4 1 4 4 0
+@ 9 pset 1 4 2 -4 4 0
+@ 9 pset 1 4 2 4 4 0
+@ 9 pset 1 -4 2 4 4 0
+@ 9 pset 1 4 2 4 4 0
+@ 9 pset 1 2 -1 2 9 0
+@ 9 pset 1 3 -1 2 9 0
+@ 9 pset 2 -4 0 -4 4 0
+@ 9 pset 2 -4 0 4 4 0
+@ 9 pset 2 -4 0 -4 4 0
+@ 9 pset 2 4 0 -4 4 0
+@ 9 pset 2 -4 1 -4 4 0
+@ 9 pset 2 -4 1 4 4 0
+@ 9 pset 2 -4 1 -4 4 0
+@ 9 pset 2 4 1 -4 4 0
+@ 9 pset 2 -4 2 -4 4 0
+@ 9 pset 2 -4 2 4 4 0
+@ 9 pset 2 -4 2 -4 4 0
+@ 9 pset 2 4 2 -4 4 0
+@ 9 pset 2 -3 0 -4 4 0
+@ 9 pset 2 -3 0 4 4 0
+@ 9 pset 2 -4 0 -3 4 0
+@ 9 pset 2 4 0 -3 4 0
+@ 9 pset 2 -3 1 -4 4 0
+@ 9 pset 2 -3 1 4 4 0
+@ 9 pset 2 -4 1 -3 4 0
+@ 9 pset 2 4 1 -3 4 0
+@ 9 pset 2 -3 2 -4 4 0
+@ 9 pset 2 -3 2 4 4 0
+@ 9 pset 2 -4 2 -3 4 0
+@ 9 pset 2 4 2 -3 4 0
+@ 9 pset 2 -2 0 -4 4 0
+@ 9 pset 2 -2 0 4 4 0
+@ 9 pset 2 -4 0 -2 4 0
+@ 9 pset 2 4 0 -2 4 0
+@ 9 pset 2 -2 1 -4 4 0
+@ 9 pset 2 -2 1 4 4 0
+@ 9 pset 2 -4 1 -2 4 0
+@ 9 pset 2 4 1 -2 4 0
+@ 9 pset 2 -2 2 -4 4 0
+@ 9 pset 2 -2 2 4 4 0
+@ 9 pset 2 -4 2 -2 4 0
+@ 9 pset 2 4 2 -2 4 0
+@ 9 pset 2 -1 0 4 4 0
+@ 9 pset 2 -4 0 -1 4 0
+@ 9 pset 2 4 0 -1 4 0
+@ 9 pset 2 -1 1 4 4 0
+@ 9 pset 2 -4 1 -1 4 0
+@ 9 pset 2 4 1 -1 4 0
+@ 9 pset 2 -1 2 4 4 0
+@ 9 pset 2 -4 2 -1 4 0
+@ 9 pset 2 4 2 -1 4 0
+@ 9 pset 2 0 0 4 4 0
+@ 9 pset 2 -4 0 0 4 0
+@ 9 pset 2 4 0 0 4 0
+@ 9 pset 2 0 1 4 4 0
+@ 9 pset 2 -4 1 0 4 0
+@ 9 pset 2 4 1 0 4 0
+@ 9 pset 2 0 2 4 4 0
+@ 9 pset 2 -4 2 0 4 0
+@ 9 pset 2 4 2 0 4 0
+@ 9 pset 2 1 0 4 4 0
+@ 9 pset 2 -4 0 1 4 0
+@ 9 pset 2 4 0 1 4 0
+@ 9 pset 2 1 1 4 4 0
+@ 9 pset 2 -4 1 1 4 0
+@ 9 pset 2 4 1 1 4 0
+@ 9 pset 2 1 2 4 4 0
+@ 9 pset 2 -4 2 1 4 0
+@ 9 pset 2 4 2 1 4 0
+@ 9 pset 2 2 0 -4 4 0
+@ 9 pset 2 2 0 4 4 0
+@ 9 pset 2 -4 0 2 4 0
+@ 9 pset 2 4 0 2 4 0
+@ 9 pset 2 2 1 -4 4 0
+@ 9 pset 2 2 1 4 4 0
+@ 9 pset 2 -4 1 2 4 0
+@ 9 pset 2 4 1 2 4 0
+@ 9 pset 2 2 2 -4 4 0
+@ 9 pset 2 2 2 4 4 0
+@ 9 pset 2 -4 2 2 4 0
+@ 9 pset 2 4 2 2 4 0
+@ 9 pset 2 3 0 -4 4 0
+@ 9 pset 2 3 0 4 4 0
+@ 9 pset 2 -4 0 3 4 0
+@ 9 pset 2 4 0 3 4 0
+@ 9 pset 2 3 1 -4 4 0
+@ 9 pset 2 3 1 4 4 0
+@ 9 pset 2 -4 1 3 4 0
+@ 9 pset 2 4 1 3 4 0
+@ 9 pset 2 3 2 -4 4 0
+@ 9 pset 2 3 2 4 4 0
+@ 9 pset 2 -4 2 3 4 0
+@ 9 pset 2 4 2 3 4 0
+@ 9 pset 2 4 0 -4 4 0
+@ 9 pset 2 4 0 4 4 0
+@ 9 pset 2 -4 0 4 4 0
+@ 9 pset 2 4 0 4 4 0
+@ 9 pset 2 4 1 -4 4 0
+@ 9 pset 2 4 1 4 4 0
+@ 9 pset 2 -4 1 4 4 0
+@ 9 pset 2 4 1 4 4 0
+@ 9 pset 2 4 2 -4 4 0
+@ 9 pset 2 4 2 4 4 0
+@ 9 pset 2 -4 2 4 4 0
+@ 9 pset 2 4 2 4 4 0
+@ 9 pset 3 -3 0 -2 97 0
+@ 9 pset 3 -3 0 -3 98 0
+@ 9 pset 3 -2 0 -2 97 1
+@ 9 pset 3 -2 0 -3 98 0
+@ 9 pset 3 -1 0 -2 97 2
+@ 9 pset 3 -1 0 -3 98 0
+@ 9 pset 3 0 0 -2 97 0
+@ 9 pset 3 0 0 -3 98 0
+@ 9 pset 3 2 -1 2 9 0
+@ 9 pset 3 2 0 -2 103 0
+@ 10 pset 0 -2 0 2 54 0
+@ 10 pset 0 0 0 2 62 2
+@ 10 pset 0 2 0 2 26 8
+@ 10 pset 0 2 0 3 26 0
+@ 10 pitem 0 0 0 0 349 64 0
+@ 10 pitem 1 0 0 0 352 32 0
+@ 10 pitem 2 0 0 0 281 4 0
+@ 10 pitem 3 0 0 0 278 1 0
+@ 12 pitem 0 0 0 0 383 4 98
+@ 12 pitem 1 0 0 0 319 16 0
+@ 12 pitem 2 0 0 0 281 1 0
+@ 12 pitem 3 0 0 0 86 1 0
+@ 14 slot 0 0
+@ 14 pitem 1 0 0 0 268 1 0
+@ 14 pitem 2 0 0 0 325 4 0
+@ 15 pspawn 0 -2 0 -2 Ozelot 0
+@ 15 pspawn 0 -1 0 -2 Ozelot 0
+@ 15 pspawn 0 0 0 -2 Ozelot 0
+@ 15 pspawn 0 1 0 -2 Ozelot 0
+@ 15 pspawn 0 2 0 -2 Ozelot 0
+@ 15 slot 1 0
+@ 16 pspawn 0 -2 0 -1 Ozelot 0
+@ 16 pspawn 0 0 0 -1 Ozelot 0
+@ 16 pspawn 0 2 0 -1 Ozelot 0
+@ 16 pspawn 1 -2 0 -2 Wolf 0
+@ 16 pspawn 1 -1 0 -2 Wolf 0
+@ 16 pspawn 1 0 0 -2 Wolf 0
+@ 16 pspawn 1 1 0 -2 Wolf 0
+@ 16 pitem 2 0 0 0 359 1 0
+@ 17 pspawn 0 0 0 -3 Chicken 0
+@ 17 pspawn 1 2 0 -2 Sheep 0
+@ 18 pitem 2 0 0 0 296 32 0
+@ 18 click 3 37 0 0
+@ 19 click 3 5 0 0
+@ 20 pitem 2 0 0 0 329 1 0
+@ 22 pitem 2 0 0 0 351 8 1
+@ 22 slot 3 0
+@ 24 pitem 2 0 0 0 344 8 0
+@ 24 dig-start 3 -3 0 -2 1
+@ 26 pspawn 2 -1 0 -2 MushroomCow 0
+@ 26 pspawn 2 1 0 -2 MushroomCow 0
+@ 28 pspawn 2 -2 0 2 Pig 0
+@ 28 pspawn 2 -1 0 2 Pig 0
+@ 30 pspawn 2 1 0 2 Sheep 0
+@ 30 pspawn 2 2 0 2 Sheep 0
+@ 32 pspawn 2 2 0 0 Cow 0
+@ 34 dig-finish 3 -3 0 -2 1
+@ 36 interact 1 Wolf
+@ 36 pspawn 3 -1 0 -3 Silverfish 0
+@ 36 pspawn 3 0 0 -3 Silverfish 0
+@ 40 interact 1 Wolf
+@ 40 slot 2 0
+@ 42 interact 0 Ozelot
+@ 42 interact 2 MushroomCow
+@ 42 attack 3 Silverfish
+@ 44 interact 1 Wolf
+@ 44 slot 2 1
+@ 45 interact 0 Ozelot
+@ 46 interact 2 MushroomCow
+@ 48 interact 0 Ozelot
+@ 48 interact 1 Wolf
+@ 48 slot 2 2
+@ 50 interact 2 MushroomCow
+@ 51 interact 0 Ozelot
+@ 52 interact 1 Wolf
+@ 52 slot 2 4
+@ 54 interact 0 Ozelot
+@ 54 interact 2 MushroomCow
+@ 56 interact 1 Wolf
+@ 57 interact 0 Ozelot
+@ 58 interact 2 MushroomCow
+@ 60 interact 0 Ozelot
+@ 60 interact 1 Wolf
+@ 60 pspawn 3 2 0 0 Enderman 0
+@ 60 pspawn 3 3 0 2 Enderman 0
+@ 62 slot 2 3
+@ 63 interact 0 Ozelot
+@ 64 interact 1 Wolf
+@ 64 interact 2 MushroomCow
+@ 66 interact 0 Ozelot
+@ 68 interact 1 Wolf
+@ 68 slot 2 5
+@ 69 interact 0 Ozelot
+@ 70 interact 2 Pig
+@ 70 attack 3 Enderman
+@ 72 interact 0 Ozelot
+@ 72 interact 1 Wolf
+@ 72 interact 2 Pig
+@ 74 steer 2 0.0 1.0 0 0
+@ 75 interact 0 Ozelot
+@ 76 interact 1 Wolf
+@ 78 interact 0 Ozelot
+@ 78 interact 2 Pig
+@ 80 interact 1 Wolf
+@ 81 interact 0 Ozelot
+@ 82 slot 2 6
+@ 84 interact 0 Ozelot
+@ 84 interact 1 Wolf
+@ 84 interact 2 Sheep
+@ 86 slot 2 3
+@ 87 interact 0 Ozelot
+@ 88 interact 1 Wolf
+@ 88 interact 2 Sheep
+@ 90 interact 0 Ozelot
+@ 90 slot 2 4
+@ 92 interact 2 Pig
+@ 93 interact 0 Ozelot
+@ 93 slot 1 3
+@ 94 interact 1 Wolf
+@ 95 move 1 -1.5 0.0 0.0 1
+@ 96 interact 0 Ozelot
+@ 96 interact 1 Wolf
+@ 96 interact 2 Pig
+@ 97 move 1 3.0 0.0 0.0 1
+@ 98 interact 1 Wolf
+@ 99 interact 0 Ozelot
+@ 99 move 1 -1.5 0.0 0.0 1
+@ 100 interact 1 Wolf
+@ 100 interact 2 Sheep
+@ 102 interact 0 Ozelot
+@ 102 slot 1 1
+@ 104 interact 1 Wolf
+@ 104 interact 2 Sheep
+@ 105 interact 0 Ozelot
+@ 105 pspawn 2 -2 0 -2 Cow 0
+@ 106 interact 2 Cow
+@ 108 interact 0 Ozelot
+@ 108 interact 1 Wolf
+@ 108 interact 2 Cow
+@ 110 slot 2 7
+@ 111 interact 0 Ozelot
+@ 112 interact 1 Wolf
+@ 112 use-air 2
+@ 114 interact 0 Ozelot
+@ 114 use-air 2
+@ 116 interact 1 Wolf
+@ 116 use-air 2
+@ 117 interact 0 Ozelot
+@ 118 use-air 2
+@ 120 interact 0 Ozelot
+@ 120 interact 1 Wolf
+@ 120 use-air 2
+@ 122 use-air 2
+@ 123 interact 0 Ozelot
+@ 124 interact 1 Wolf
+@ 130 slot 0 2
+@ 130 slot 1 2
+@ 132 interact 0 Ozelot
+@ 132 attack 1 Wolf
+@ 134 interact 0 Ozelot
+@ 134 slot 1 1
+@ 136 interact 0 Ozelot
+@ 136 interact 1 Wolf
+@ 138 interact 0 Ozelot
+@ 140 interact 0 Ozelot
+@ 140 interact 1 Wolf
+@ 142 interact 0 Ozelot
+@ 144 interact 0 Ozelot
+@ 144 interact 1 Wolf
+@ 146 interact 0 Ozelot
+@ 148 interact 0 Ozelot
+@ 148 interact 1 Wolf
+@ 150 interact 0 Ozelot
+@ 152 interact 0 Ozelot
+@ 152 interact 1 Wolf
+@ 160 slot 0 0
+@ 162 interact 0 Ozelot
+@ 165 interact 0 Ozelot
+@ 165 pspawn 1 2 0 2 Wolf 0
+@ 168 interact 0 Ozelot
+@ 171 interact 0 Ozelot
+@ 174 interact 0 Ozelot
+@ 175 pspawn 1 -2 0 2 Zombie 0
+@ 177 interact 0 Ozelot
+@ 177 slot 1 2
+@ 180 slot 0 2
+@ 180 attack 1 Zombie
+@ 182 interact 0 Ozelot
+@ 184 interact 0 Ozelot
+@ 185 slot 2 4
+@ 186 interact 0 Ozelot
+@ 188 interact 0 Ozelot
+@ 190 interact 0 Ozelot
+@ 190 move 2 0.0 0.0 -7.0 1
+@ 192 interact 0 Ozelot
+@ 360 move 1 5.0 0.0 0.0 1
+@ 361 move 1 5.0 0.0 0.0 1
+@ 362 move 1 5.0 0.0 0.0 1
+@ 363 move 1 5.0 0.0 0.0 1
+@ 370 pset 0 -2 -1 -7 9 0
+@ 370 pset 0 -1 -1 -7 9 0
+@ 370 pset 0 0 -1 -7 9 0
+@ 370 pset 0 1 -1 -7 9 0
+@ 370 pset 0 2 -1 -7 9 0
+@ 370 pset 0 -2 -1 -8 9 0
+@ 370 pset 0 -1 -1 -8 9 0
+@ 370 pset 0 0 -1 -8 9 0
+@ 370 pset 0 1 -1 -8 9 0
+@ 370 pset 0 2 -1 -8 9 0
+@ 370 pset 0 -2 -1 -9 9 0
+@ 370 pset 0 -1 -1 -9 9 0
+@ 370 pset 0 0 -1 -9 9 0
+@ 370 pset 0 1 -1 -9 9 0
+@ 370 pset 0 2 -1 -9 9 0
+@ 380 move 0 0.0 0.0 -5.0 1
+@ 381 move 0 0.0 0.0 -5.0 1
+@ 382 move 0 0.0 0.0 -5.0 1
+@ 383 move 0 0.0 0.0 -5.0 1
