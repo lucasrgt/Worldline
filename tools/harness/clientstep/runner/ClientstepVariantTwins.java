@@ -140,6 +140,7 @@ final class ClientstepVariantTwins {
     cmd.addAll(variant.jvmArgs);
     if ("1".equals(System.getenv("CLIENTSTEP_COLLECT")))
       cmd.add("-Dclientstep.collect=true");
+    cmd.add("-javaagent:" + agentJar + "=" + policy);
     if (covTag != null) {
       Path covDir = w.out.resolve("coverage");
       Path dump = covDir.resolve(covTag + "-classes");
@@ -150,7 +151,6 @@ final class ClientstepVariantTwins {
           + ",exclclassloader=sun.reflect.DelegatingClassLoader:jdk.internal.reflect.DelegatingClassLoader");
       cmd.add("-Dclientstep.dump=" + dump);
     }
-    cmd.add("-javaagent:" + agentJar + "=" + policy);
     cmd.add("-cp");
     cmd.add(classes.resolve("launcher").toString());
     cmd.add("ClientstepLauncher");
