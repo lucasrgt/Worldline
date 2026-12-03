@@ -1,0 +1,398 @@
+lockstep-script 4
+# Multi-player storage/furnace/rideable minecarts, sloped/curved/powered/detector rails, 6-dir pistons + 12/13 push limits + PistonMoving raytrace, 6-side redstone wire/torch burnout/button/lever, dispenser projectiles & double chests.
+seed 1254401016
+rand-seed 1254416001
+dist-seed 1254416002
+math-seed 1254416003
+entity-seed 1254416004
+container-seed 1254416005
+nether-rand-seed 1254416011
+nether-dist-seed 1254416012
+end-rand-seed 1254416021
+end-dist-seed 1254416022
+mobs 1
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type flat
+structures 0
+gamemode 0
+difficulty 2
+spawn 0 4 0
+time 6000
+ticks 520
+digest-every 60
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 1 login 3 dave 1
+@ 2 move 1 8.0 0.0 0.0 1
+@ 2 move 2 -8.0 0.0 0.0 1
+@ 2 move 3 0.0 0.0 8.0 1
+@ 3 move 1 8.0 0.0 0.0 1
+@ 3 move 2 -8.0 0.0 0.0 1
+@ 3 move 3 0.0 0.0 8.0 1
+@ 4 move 1 8.0 0.0 0.0 1
+@ 4 move 2 -8.0 0.0 0.0 1
+@ 4 move 3 0.0 0.0 8.0 1
+@ 5 move 1 8.0 0.0 0.0 1
+@ 5 move 2 -8.0 0.0 0.0 1
+@ 5 move 3 0.0 0.0 8.0 1
+@ 8 pitem 0 0 0 0 328 8 0
+@ 8 pitem 1 0 0 0 33 32 0
+@ 8 pitem 2 0 0 0 331 64 0
+@ 8 pitem 3 0 0 0 262 16 0
+@ 9 pitem 0 0 0 0 342 4 0
+@ 9 pitem 1 0 0 0 29 32 0
+@ 9 pitem 2 0 0 0 76 16 0
+@ 9 pitem 3 0 0 0 344 8 0
+@ 10 pitem 0 0 0 0 343 4 0
+@ 10 pitem 1 0 0 0 76 32 0
+@ 10 pitem 2 0 0 0 77 16 0
+@ 10 pitem 3 0 0 0 332 8 0
+@ 11 pitem 0 0 0 0 263 16 0
+@ 11 pitem 1 0 0 0 278 1 0
+@ 11 pitem 2 0 0 0 69 16 0
+@ 11 pitem 3 0 0 0 385 8 0
+@ 12 pitem 0 0 0 0 276 1 0
+@ 12 pitem 1 0 0 0 1 32 0
+@ 12 pitem 2 0 0 0 356 8 0
+@ 12 pitem 3 0 0 0 373 4 16388
+@ 13 pitem 0 0 0 0 66 32 0
+@ 13 pitem 1 0 0 0 261 1 0
+@ 13 pitem 2 0 0 0 278 1 0
+@ 13 pitem 3 0 0 0 383 4 90
+@ 14 pitem 0 0 0 0 27 16 0
+@ 14 pitem 1 0 0 0 262 16 0
+@ 14 pitem 3 0 0 0 263 16 0
+@ 15 pitem 0 0 0 0 28 16 0
+@ 15 pitem 3 0 0 0 278 1 0
+@ 16 pitem 0 0 0 0 69 4 0
+@ 16 pitem 3 0 0 0 349 16 0
+@ 28 pset 0 -4 0 4 66 0
+@ 28 pset 0 -4 0 -4 66 0
+@ 28 pset 0 -3 0 4 66 0
+@ 28 pset 0 -3 0 -4 66 0
+@ 28 pset 0 -2 0 4 66 0
+@ 28 pset 0 -2 0 -4 66 0
+@ 28 pset 0 -1 0 4 66 0
+@ 28 pset 0 -1 0 -4 66 0
+@ 28 pset 0 0 0 4 66 0
+@ 28 pset 0 0 0 -4 66 0
+@ 28 pset 0 1 0 4 66 0
+@ 28 pset 0 1 0 -4 66 0
+@ 28 pset 0 2 0 4 66 0
+@ 28 pset 0 2 0 -4 66 0
+@ 28 pset 0 3 0 4 66 0
+@ 28 pset 0 3 0 -4 66 0
+@ 28 pset 0 4 0 4 66 0
+@ 28 pset 0 4 0 -4 66 0
+@ 28 pset 0 -4 0 -3 66 0
+@ 28 pset 0 4 0 -3 66 0
+@ 28 pset 0 -4 0 -2 66 0
+@ 28 pset 0 4 0 -2 66 0
+@ 28 pset 0 -4 0 -1 66 0
+@ 28 pset 0 4 0 -1 66 0
+@ 28 pset 0 -4 0 0 66 0
+@ 28 pset 0 4 0 0 66 0
+@ 28 pset 0 -4 0 1 66 0
+@ 28 pset 0 4 0 1 66 0
+@ 28 pset 0 -4 0 2 66 0
+@ 28 pset 0 4 0 2 66 0
+@ 28 pset 0 -4 0 3 66 0
+@ 28 pset 0 4 0 3 66 0
+@ 28 slot 1 0
+@ 28 pset 2 -4 0 0 55 0
+@ 28 pset 2 -3 0 0 1 0
+@ 28 pset 2 -3 1 0 55 0
+@ 28 pset 2 -2 1 0 1 0
+@ 28 pset 2 -2 2 0 55 0
+@ 28 pset 2 -1 1 0 44 0
+@ 28 pset 2 -1 2 0 55 0
+@ 28 pset 2 0 1 0 89 0
+@ 28 pset 2 0 2 0 55 0
+@ 28 pset 2 -5 0 0 76 5
+@ 28 pset 2 -3 0 1 55 0
+@ 28 pset 2 -3 0 2 25 0
+@ 28 pset 2 -4 0 1 93 1
+@ 28 pset 2 -4 0 2 123 0
+@ 28 pset 2 3 1 0 1 0
+@ 28 pset 2 3 0 0 123 0
+@ 28 pset 3 2 0 0 23 4
+@ 28 pset 3 -2 0 0 23 5
+@ 28 pset 3 0 0 2 23 2
+@ 28 pset 3 0 0 -2 23 3
+@ 30 pset 0 -2 0 4 27 8
+@ 30 pset 0 -2 0 5 76 5
+@ 30 pset 0 -1 0 4 27 8
+@ 30 pset 0 0 0 4 27 0
+@ 30 pset 0 1 0 4 28 0
+@ 30 pset 0 1 0 5 123 0
+@ 30 pset 0 2 0 4 27 8
+@ 30 pset 0 2 0 5 76 5
+@ 30 look 1 0.0 85.0 1
+@ 31 pset 0 -1 0 -4 1 0
+@ 31 pset 0 0 0 -4 1 0
+@ 31 pset 0 1 0 -4 1 0
+@ 31 pset 0 0 1 -4 1 0
+@ 31 place 1 2 0 0 1
+@ 32 pset 0 -2 0 -4 66 0
+@ 32 pset 0 -1 1 -4 66 0
+@ 32 pset 0 0 2 -4 27 8
+@ 32 pset 0 0 1 -5 76 5
+@ 32 pset 0 1 1 -4 66 0
+@ 32 pset 0 2 0 -4 66 0
+@ 32 pset 0 5 0 0 66 0
+@ 32 pset 0 6 0 0 27 0
+@ 32 pset 0 7 1 0 1 0
+@ 32 pset 0 7 2 0 27 0
+@ 32 pset 0 4 0 1 69 5
+@ 32 pset 3 -3 0 0 76 5
+@ 33 pset 0 -2 1 -6 66 0
+@ 33 pset 0 -1 1 -6 66 0
+@ 33 pset 0 -2 0 -6 1 0
+@ 33 pset 0 -1 0 -6 1 0
+@ 33 look 1 0.0 -85.0 1
+@ 34 place 1 2 2 0 1
+@ 36 place 0 4 0 1 1
+@ 36 look 1 180.0 0.0 1
+@ 36 place 3 2 0 0 1
+@ 37 place 1 3 0 0 1
+@ 38 place 0 4 0 1 1
+@ 38 pset 2 -5 0 0 0 0
+@ 38 click 3 36 0 1
+@ 39 look 1 0.0 0.0 1
+@ 39 click 3 37 0 1
+@ 40 slot 0 1
+@ 40 place 1 3 0 2 1
+@ 40 click 3 38 0 1
+@ 41 click 3 39 0 1
+@ 42 place 0 1 0 4 1
+@ 42 look 1 90.0 0.0 1
+@ 42 click 3 40 0 1
+@ 43 place 1 3 0 -2 1
+@ 43 click 3 41 0 1
+@ 44 slot 0 2
+@ 44 pset 2 -3 -1 1 0 0
+@ 44 click 3 42 0 1
+@ 45 look 1 -90.0 0.0 1
+@ 46 place 0 2 0 4 1
+@ 46 place 1 -3 0 0 1
+@ 46 pset 2 -6 0 -5 76 5
+@ 46 pset 2 -5 0 -5 123 0
+@ 46 pset 2 -5 1 -5 55 0
+@ 46 pset 2 -5 1 -6 123 0
+@ 46 pset 2 -5 1 -4 123 0
+@ 46 pset 2 -6 1 -5 123 0
+@ 46 pset 2 -4 1 -5 123 0
+@ 48 slot 0 0
+@ 48 pset 2 -8 0 -2 76 5
+@ 48 pset 2 -8 0 -1 55 0
+@ 48 pset 2 -8 0 0 55 0
+@ 48 pset 2 -8 0 1 123 0
+@ 48 pset 2 -9 0 -1 123 0
+@ 48 pset 2 -7 0 -1 123 0
+@ 48 pset 2 -8 0 4 76 5
+@ 48 pset 2 -7 0 4 55 0
+@ 48 pset 2 -6 0 4 55 0
+@ 48 pset 2 -5 0 4 123 0
+@ 48 pset 2 -7 0 3 123 0
+@ 48 pset 2 -7 0 5 123 0
+@ 48 close 3
+@ 50 place 0 -2 0 4 1
+@ 50 pset 2 6 0 -5 94 0
+@ 50 pset 2 6 0 -6 55 0
+@ 50 pset 2 6 0 -7 123 0
+@ 50 pset 2 6 0 -3 94 2
+@ 50 pset 2 6 0 -2 55 0
+@ 50 pset 2 6 0 -3 123 0
+@ 50 pset 2 5 0 -4 94 3
+@ 50 pset 2 4 0 -4 55 0
+@ 50 pset 2 4 0 -5 123 0
+@ 50 pset 2 7 0 -4 94 1
+@ 50 pset 2 8 0 -4 55 0
+@ 50 pset 2 8 0 -5 123 0
+@ 50 pset 3 3 0 0 76 5
+@ 52 move 0 1.0 0.0 3.0 1
+@ 52 pset 1 -6 0 -5 29 5
+@ 52 pset 1 -5 0 -5 1 0
+@ 52 pset 1 -4 0 -5 1 0
+@ 52 pset 1 -3 0 -5 1 0
+@ 52 pset 1 -2 0 -5 1 0
+@ 52 pset 1 -1 0 -5 1 0
+@ 52 pset 1 0 0 -5 1 0
+@ 52 pset 1 1 0 -5 1 0
+@ 52 pset 1 2 0 -5 1 0
+@ 52 pset 1 3 0 -5 1 0
+@ 52 pset 1 4 0 -5 1 0
+@ 52 pset 1 5 0 -5 1 0
+@ 52 pset 1 6 0 -5 1 0
+@ 52 pset 1 7 0 -5 1 0
+@ 52 pset 1 -3 0 4 33 5
+@ 52 pset 1 -2 0 4 49 0
+@ 52 pset 1 -3 0 5 33 5
+@ 52 pset 1 -2 0 5 7 0
+@ 52 pset 1 -3 0 6 33 5
+@ 52 pset 1 -2 0 6 54 0
+@ 52 pset 1 -3 0 7 33 5
+@ 52 pset 1 -2 0 7 61 0
+@ 52 slot 2 2
+@ 54 place 2 3 1 0 2
+@ 54 pset 3 3 0 0 0 5
+@ 56 interact 0 Minecart
+@ 56 pset 1 -6 0 -4 76 5
+@ 56 place 2 3 1 0 3
+@ 58 place 2 3 1 0 4
+@ 58 pset 3 3 0 0 76 5
+@ 60 click 0 27 0 1
+@ 60 place 2 3 1 0 5
+@ 62 click 0 0 0 1
+@ 62 pset 1 7 0 -5 0 0
+@ 62 pset 1 -4 0 4 76 5
+@ 62 place 2 3 1 -1 1
+@ 62 pset 3 3 0 0 0 5
+@ 64 click 0 28 0 1
+@ 64 pset 1 -6 0 -4 0 0
+@ 64 pset 1 -4 0 5 76 5
+@ 64 place 2 3 1 1 1
+@ 66 close 0
+@ 66 pset 1 -4 0 6 76 5
+@ 66 place 2 2 1 0 1
+@ 66 pset 3 3 0 0 76 5
+@ 67 pset 1 -6 0 -4 76 5
+@ 68 slot 0 3
+@ 68 pset 1 -4 0 7 76 5
+@ 68 place 2 4 1 0 1
+@ 70 move 0 1.0 0.0 0.0 1
+@ 70 slot 2 3
+@ 70 pset 3 3 0 0 0 5
+@ 71 pset 2 -3 1 -3 1 0
+@ 72 interact 0 Minecart
+@ 72 place 2 -3 1 -3 2
+@ 74 pspawn 0 -2 1 0 Cow 0
+@ 74 pset 1 -6 0 -4 0 0
+@ 74 place 2 -3 1 -3 3
+@ 74 pset 3 3 0 0 76 5
+@ 76 move 0 -4.0 0.0 -3.0 1
+@ 76 place 2 -3 1 -3 4
+@ 78 pset 1 4 0 -3 33 5
+@ 78 pset 1 5 0 -3 9 0
+@ 78 pset 1 4 0 -2 33 5
+@ 78 pset 1 5 0 -2 11 0
+@ 78 pset 1 4 0 -1 33 5
+@ 78 pset 1 5 0 -1 50 0
+@ 78 pset 1 4 0 0 33 5
+@ 78 pset 1 5 0 0 37 0
+@ 78 pset 1 4 0 1 33 5
+@ 78 pset 1 5 0 1 6 0
+@ 78 pset 1 4 0 2 33 5
+@ 78 pset 1 5 0 2 78 0
+@ 78 place 2 -3 1 -3 5
+@ 78 pset 3 3 0 0 0 5
+@ 80 slot 0 0
+@ 80 pset 1 3 0 -3 76 5
+@ 80 place 2 -3 1 -3 1
+@ 82 place 0 -1 0 -6 1
+@ 82 pset 1 3 0 -2 76 5
+@ 82 place 2 -3 1 -4 1
+@ 82 pset 3 3 0 0 76 5
+@ 84 place 0 -2 0 4 1
+@ 84 pset 1 3 0 -1 76 5
+@ 84 place 2 -3 1 -2 1
+@ 86 pset 1 3 0 0 76 5
+@ 86 pset 3 3 0 0 0 5
+@ 88 interact 0 Minecart
+@ 88 pset 1 3 0 1 76 5
+@ 90 pset 1 3 0 2 76 5
+@ 90 pset 2 3 1 0 0 0
+@ 90 pset 2 -3 1 -3 0 0
+@ 93 move 0 0.5 0.0 0.0 1
+@ 94 pset 2 0 0 4 1 0
+@ 94 pset 2 0 0 5 76 3
+@ 94 pset 2 0 1 4 55 0
+@ 94 pset 2 0 1 5 1 0
+@ 94 slot 3 7
+@ 96 pset 1 0 0 3 29 1
+@ 96 pset 1 0 1 3 1 0
+@ 96 dig-start 3 2 0 0 1
+@ 97 pspawn 1 0 2 3 Pig 0
+@ 97 pitem 1 263 1 0 0 2 3
+@ 98 pset 1 1 0 3 76 5
+@ 98 pset 2 1 0 5 76 5
+@ 99 pset 1 1 0 3 0 0
+@ 100 pset 2 1 0 5 0 5
+@ 102 pset 2 1 0 5 76 5
+@ 104 pset 2 1 0 5 0 5
+@ 106 pset 1 1 0 3 76 5
+@ 106 pset 2 1 0 5 76 5
+@ 108 pset 2 1 0 5 0 5
+@ 110 pset 2 1 0 5 76 5
+@ 112 pset 1 1 0 3 0 0
+@ 112 pset 2 1 0 5 0 5
+@ 113 dig-finish 3 2 0 0 1
+@ 114 pset 2 1 0 5 76 5
+@ 116 pset 2 1 0 5 0 5
+@ 118 pset 1 -5 0 2 33 5
+@ 118 pset 2 1 0 5 76 5
+@ 118 pset 3 -4 0 4 54 0
+@ 118 pset 3 -3 0 4 54 0
+@ 118 pset 3 -4 0 -4 54 0
+@ 118 pset 3 -4 0 -3 54 0
+@ 119 pset 3 -4 0 5 1 0
+@ 119 pset 3 -5 0 -4 1 0
+@ 120 pset 1 -6 0 2 76 5
+@ 120 pset 2 1 0 5 0 5
+@ 120 pset 3 -4 0 3 54 0
+@ 120 pset 3 -4 0 3 0 0
+@ 121 place 1 -4 0 2 1
+@ 121 pset 3 5 0 6 1 0
+@ 121 pset 3 7 0 4 1 0
+@ 121 pset 3 6 0 -5 1 0
+@ 121 pset 3 6 0 -5 1 0
+@ 122 slot 1 3
+@ 122 pset 3 5 0 5 54 0
+@ 122 pset 3 7 0 5 54 0
+@ 122 pset 3 5 0 -5 54 0
+@ 122 pset 3 7 0 -5 54 0
+@ 123 pset 3 -4 1 4 1 0
+@ 124 dig-start 1 -5 0 2 1
+@ 125 place 3 -3 0 4 1
+@ 127 pset 3 -4 1 4 0 0
+@ 129 place 3 -3 0 4 1
+@ 131 click 3 89 0 1
+@ 133 close 3
+@ 134 pspawn 3 -4 1 -4 Ozelot 0
+@ 135 slot 3 8
+@ 136 interact 3 Ozelot
+@ 137 dig-finish 1 -5 0 2 1
+@ 137 interact 3 Ozelot
+@ 138 interact 3 Ozelot
+@ 139 interact 3 Ozelot
+@ 140 interact 3 Ozelot
+@ 141 interact 3 Ozelot
+@ 144 place 3 -4 0 -4 1
+@ 146 slot 3 7
+@ 148 sneak 0 1
+@ 148 dig-start 3 -3 0 4 1
+@ 152 sneak 0 0
+@ 154 slot 0 6
+@ 156 place 0 -6 -1 0 1
+@ 157 place 0 -5 -1 0 1
+@ 158 slot 0 7
+@ 159 place 0 -4 -1 0 1
+@ 160 pset 0 -7 0 0 76 5
+@ 166 pset 0 -7 0 0 0 0
+@ 166 dig-finish 3 -3 0 4 1
+@ 168 slot 0 4
+@ 172 attack 0 Minecart
+@ 176 attack 0 Minecart
+@ 180 attack 0 Minecart
+@ 184 attack 0 Minecart
+@ 188 attack 0 Minecart
+@ 192 attack 0 Minecart
+@ 196 attack 0 Minecart
+@ 200 attack 0 Minecart
+@ 204 attack 0 Minecart
+@ 208 attack 0 Minecart
