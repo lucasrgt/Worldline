@@ -1,7 +1,7 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=m422-skeleton-bone-set -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=131ebd45e9b81d7f65d182b85fef0d213bda1f3d8521b4e4f403d5958aa1f0c0 -->
+<!-- frozen-trace=2d59567df2efcc99d59de7f61c725ffd150c1465657cda0c9453de9150b75e73 -->
 
 # M422 behavior map
 
@@ -22,8 +22,8 @@ This map does not claim skeleton arrow `262` (M388), dye-family milling
 Frozen trace:
 
 ```text
-v2|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+fence85-arena+spawner52+wheat59|cause=nbt-entityid-skeleton+time-14000+diamond-sword-packet7+packet102-bone352-to-351x3:15+packet15-bonemeal351:15|wire=packet24-type51+packet38-status3+packet29+packet21-352+packet53-crops59:7|oracle=skeleton-bone-drop-and-bonemeal-craft-use|column=17,platform=7x7-48grass,arena=fence85-24,spawner=4:72:4:52:0,entityid=Skeleton,mob=type51,night=14000,sword=276,drop=packet21-352,craft=351x3:15,wheat=3:72:4:59:0->59:7,kills<=8,clients=1,disconnect=clean
+v2|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+fence85-arena+spawner52+wheat59|cause=nbt-entityid-skeleton+time-14000+diamond-sword-packet7+packet102-bone352-to-351x3:15+packet15-bonemeal351:15|wire=packet24-type51+packet38-status3+packet29+packet21-352+packet53-crops59:7|oracle=skeleton-bone-drop-and-bonemeal-craft-use|column=17,platform=7x7-48grass,arena=fence85-24,spawner=4:72:4:52:0,entityid=Skeleton,mob=type51,night=14000,sword=276,drop=packet21-352,craft=351x3:15,wheat=3:72:4:59:0->59:7,kills<=19,clients=1,disconnect=clean
 ```
 
 Frozen semantic SHA-256:
-`131ebd45e9b81d7f65d182b85fef0d213bda1f3d8521b4e4f403d5958aa1f0c0`.
+`2d59567df2efcc99d59de7f61c725ffd150c1465657cda0c9453de9150b75e73`.

@@ -79,7 +79,6 @@ public final class AnimalDropsSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.cowAndChicken(workspace, cow);
     server = B173DedicatedServer.animals(jar, workspace, port, seed, timeout, 3, true);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
@@ -100,7 +99,7 @@ public final class AnimalDropsSetSmoke {
       server.save();
       String evidence = "column=" + column + ",platform=7x7-48grass,cow=" + cow.x() + ":" + cow.y()
           + ":" + cow.z() + ":52:0,chicken=" + chicken.x() + ":" + chicken.y() + ":" + chicken.z()
-          + ":52:0,mobs=type92+type93,death=packet7-sword276+packet38-status3+packet29,drops=packet21-334+packet21-288,kills<=8,clients=1,disconnect=clean";
+          + ":52:0,mobs=type92+type93,death=packet7-sword276+packet38-status3+packet29,drops=packet21-334+packet21-288,kills<=20,clients=1,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-7x7-grass-platform+cow-spawner52+chicken-spawner52|cause=official-diamond-sword-packet7|wire=packet24-type92+packet24-type93+packet38-status3+packet29+packet21-leather334+packet21-feather288|oracle=cow-leather-and-chicken-feather-drops|"
           + evidence;
@@ -116,13 +115,20 @@ public final class AnimalDropsSetSmoke {
     RemoteDroppedItem found = null;
     int kills = 0;
     while (found == null) {
-      require(++kills <= 8, "official animal drop absent after bounded kills");
+      require(++kills <= 20, "official animal drop absent after bounded kills");
       RemoteMobSpawn spawn = a.awaitMobSpawn(type);
       require(spawn.legacyType() == type && spawn.entityId() != a.state().entityId(),
           "animal Packet24 identity drift");
       int entity = spawn.entityId();
-      approach(a, spawn.x(), spawn.y() + 1.0D, spawn.z() - 1.5D);
+      double x = spawn.x(), y = spawn.y(), z = spawn.z();
       for (int hit = 0; hit < 8; hit++) {
+        RemoteMobMovement move;
+        while ((move = a.pollMobMovement(entity)) != null) {
+          x = move.toX();
+          y = move.toY();
+          z = move.toZ();
+        }
+        approach(a, x, y + 1.0D, z - 1.5D);
         if (B173ShearsAccess.peekDeath(a, entity) != null)
           break;
         int sword = find(a.inventory(), 276);

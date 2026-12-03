@@ -54,7 +54,7 @@ public final class LeafSupportDistanceSmoke {
             server.boot();
             B173PlayerSeed.writeInventory(workspace, username, 4.5D, 60D, 4.5D,
                     new int[] {0, 1, 2}, new int[] {1, 17, 18},
-                    new int[] {64, 1, 2}, new int[] {0, 0, 0});
+                    new int[] {64, 1, 9}, new int[] {0, 0, 0});
             actor.connect();
             PlayerPose pose = actor.synchronizePose();
             require(actor.awaitInventory().occupiedSlots() == 3,
@@ -79,38 +79,49 @@ public final class LeafSupportDistanceSmoke {
             }
             require(column == 17, "leaf-support-distance column drift");
 
+            BlockPosition[] eastPad = new BlockPosition[4];
             BlockPosition nearSupport = top;
             for (int step = 0; step < 4; step++) {
                 nearSupport = place(actor, nearSupport, BlockFace.EAST, STONE);
+                eastPad[step] = nearSupport;
                 pose = step(actor, pose, 1D, 0D, 0D);
             }
             pose = go(actor, pose, top.x() + 0.5D, top.y() + 2.0D, top.z() + 0.5D);
+            BlockPosition[] southPad = new BlockPosition[5];
             BlockPosition farSupport = top;
             for (int step = 0; step < 5; step++) {
                 farSupport = place(actor, farSupport, BlockFace.SOUTH, STONE);
+                southPad[step] = farSupport;
                 pose = step(actor, pose, 0D, 0D, 1D);
             }
 
             pose = go(actor, pose, top.x() + 0.5D, top.y() + 2.0D, top.z() + 0.5D);
             actor.selectHeldSlot(1);
             BlockPosition log = place(actor, top, BlockFace.UP, LOG);
-            pose = go(actor, pose, nearSupport.x() + 0.5D, nearSupport.y() + 2.0D,
-                    nearSupport.z() + 0.5D);
             actor.selectHeldSlot(2);
-            BlockPosition nearLeaf = place(actor, nearSupport, BlockFace.UP, LEAF);
+            BlockPosition nearLeaf = null;
+            for (BlockPosition base : eastPad) {
+                pose = go(actor, pose, base.x() + 0.5D, base.y() + 2.0D, base.z() + 0.5D);
+                nearLeaf = place(actor, base, BlockFace.UP, LEAF);
+            }
             require(distance(log, nearLeaf) == 4, "near leaf distance drift");
 
-            pose = go(actor, pose, farSupport.x() + 0.5D, farSupport.y() + 2.0D,
-                    farSupport.z() + 0.5D);
-            RemoteWorldView placed = placeObserved(actor, farSupport, BlockFace.UP, LEAF);
-            BlockPosition farLeaf = BlockFace.UP.adjacent(farSupport);
+            pose = go(actor, pose, top.x() + 0.5D, top.y() + 2.0D, top.z() + 0.5D);
+            RemoteWorldView placed = null;
+            BlockPosition farLeaf = null;
+            for (BlockPosition base : southPad) {
+                pose = go(actor, pose, base.x() + 0.5D, base.y() + 2.0D, base.z() + 0.5D);
+                placed = placeObserved(actor, base, BlockFace.UP, LEAF);
+                farLeaf = BlockFace.UP.adjacent(base);
+            }
             require(distance(log, farLeaf) == 5 && distance(nearLeaf, farLeaf) == 5,
                     "far leaf isolation drift");
             require(at(placed, log).equals(LOG) && at(placed, nearLeaf).equals(LEAF)
                             && at(placed, farLeaf).equals(LEAF),
                     "leaf-support-distance placement drift");
 
-            RemoteWorldView settled = actor.awaitBlock(farLeaf, AIR);
+            RemoteWorldView settled = worldline.test.WorldlineSmokeAwait.awaitBlock(
+                actor, farLeaf, AIR, Math.max(windowTicks * distanceWindows, 9600));
             require(at(settled, log).equals(LOG) && leaf(at(settled, nearLeaf))
                             && at(settled, farLeaf).equals(AIR),
                     "live leaf-support-distance drift");
@@ -134,7 +145,7 @@ public final class LeafSupportDistanceSmoke {
                     + ",far=18:8@distance5->0:0,support-radius=4"
                     + ",persisted=true,clients=2,disconnect=clean";
             String trace = "v1|server=official-b1.7.3|seed=" + seed
-                    + "|fixture=raised-stone+oak17+isolated-leaves18-axis-distance4+distance5"
+                    + "|fixture=raised-stone+oak17+leaf-chain-distance4+distance5"
                     + "|cause=packet15-item17+packet15-item18+random-ticks"
                     + "|wire=packet53-leaves18:8->0:0+packet51-leaves18:8+packet51-log17:0"
                     + "|oracle=official-leaf-support-radius4+fresh-login|" + evidence;

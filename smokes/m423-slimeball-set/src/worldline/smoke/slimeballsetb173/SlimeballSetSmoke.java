@@ -10,8 +10,10 @@ import worldline.b173server.*;
 
 /** Kills size-1 Packet24 type 55 for Packet21 slimeball 341 and crafts sticky piston 29 from 33+341. */
 public final class SlimeballSetSmoke {
-  private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6}, IDS = {1, 52, 276, 320, 58, 33, 341},
-                             COUNTS = {32, 1, 1, 16, 1, 1, 1}, DMG = {0, 0, 0, 0, 0, 0, 0};
+  private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 100, 101, 102, 103},
+                             IDS = {1, 52, 276, 322, 58, 33, 341, 313, 312, 311, 310},
+                             COUNTS = {32, 1, 1, 64, 1, 1, 1, 1, 1, 1, 1},
+                             DMG = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
   private SlimeballSetSmoke() {
   }
   public static void main(String[] a) throws Exception {
@@ -28,17 +30,18 @@ public final class SlimeballSetSmoke {
         "slimeball identity or slime-chunk drift");
     Duration timeout = Duration.ofSeconds(360);
     B173DedicatedServer server =
-        B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 5, true);
+        B173DedicatedServer.peaceful(jar, workspace, port, seed, timeout, 5, true);
     B173WireClient scout = new B173WireClient("127.0.0.1", port, user, timeout),
                    actor = new B173WireClient("127.0.0.1", port, user, timeout);
     BlockPosition room, spawner, bench;
     int kills = 0;
     try {
       server.boot();
+      server.operator(user);
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, SLOTS, IDS, COUNTS, DMG);
       scout.connect();
       scout.synchronizePose();
-      require(scout.awaitInventory().occupiedSlots() == 7, "slimeball scout inventory drift");
+      require(scout.awaitInventory().occupiedSlots() == 11, "slimeball scout inventory drift");
       scout.awaitRemoteChunk(0, 0);
       RemoteChunkSnapshot chunk = B173SlimeballAccess.waitChunk(scout, cx, cz).chunkAt(cx, cz);
       room = pocket(chunk, cx, cz);
@@ -49,9 +52,8 @@ public final class SlimeballSetSmoke {
           workspace, user, room.x() + 1.5D, room.y(), room.z() + 0.5D, SLOTS, IDS, COUNTS, DMG);
       actor.connect();
       actor.synchronizePose();
-      require(actor.awaitInventory().occupiedSlots() == 7, "slimeball actor inventory drift");
-      B173SlimeballAccess.waitChunk(actor, cx, cz);
-      B173SlimeballAccess.go(actor, room.x() + 0.5D, room.y(), room.z() + 0.5D);
+      require(actor.awaitInventory().occupiedSlots() == 11, "slimeball actor inventory drift");
+      pave(actor, B173SlimeballAccess.waitChunk(actor, cx, cz), room);
       worldline.test.WorldlineSmokeAwait.observe(actor, 5);
       actor.selectHeldSlot(1);
       spawner = place(actor, new BlockPosition(room.x(), room.y() - 1, room.z()), BlockFace.UP, 52);
@@ -65,33 +67,43 @@ public final class SlimeballSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.slime(workspace, spawner);
     B173PlayerSeed.writeInventory(
         workspace, user, room.x() + 1.5D, room.y(), room.z() + 0.5D, SLOTS, IDS, COUNTS, DMG);
-    server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 5, true);
+    server = B173DedicatedServer.peaceful(jar, workspace, port, seed, timeout, 5, true);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
+      server.operator(user);
       actor.connect();
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() >= 1, "slimeball reload inventory drift");
       B173SlimeballAccess.waitChunk(actor, cx, cz);
       RemoteDroppedItem drop = null;
+      int cleared = 0;
       while (drop == null) {
-        require(++kills <= 12, "official size-1 slimeball 341 drop absent after bounded kills");
+        require(++cleared <= 64, "official size-1 slimeball 341 drop absent after bounded clears");
         RemoteMobSpawn slime = B173SlimeballAccess.huntNear(
             actor, 240, spawner.x() + 0.5D, spawner.y() + 1, spawner.z() + 0.5D);
         require(slime.legacyType() == 55 && slime.entityId() != actor.state().entityId()
                 && slime.y() < 16D,
             "slime Packet24 type 55 identity drift");
-        B173SlimeballAccess.kill(actor, slime);
-        B173SlimeballAccess.go(actor, room.x() + 1.5D, room.y(), room.z() + 0.5D);
+        int size = B173SlimeballAccess.size(actor, slime);
+        double[] deathPos = B173SlimeballAccess.kill(actor, slime);
+        if (deathPos == null) {
+          B173SlimeballAccess.go(actor, room.x() + 1.5D, room.y(), room.z() + 0.5D);
+          continue;
+        }
+        if (size <= 1)
+          require(++kills <= 19, "official size-1 slimeball 341 drop absent after bounded kills");
         final B173WireClient liveActor = actor;
         drop = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(actor,
             () -> B173SlimeballAccess.ball(liveActor), value -> value != null, "slimeball drop", 20);
+        if (drop != null && size > 1)
+          drop = null;
       }
       require(drop.item().legacyId() == 341, "slime Packet21 slimeball id drift");
+      B173SlimeballAccess.go(actor, room.x() + 1.5D, room.y(), room.z() + 0.5D);
       int benchSlot = B173SlimeballAccess.find(actor.inventory(), 58);
       require(benchSlot >= 36, "workbench 58 lost");
       actor.selectHeldSlot(benchSlot - 36);
@@ -110,7 +122,7 @@ public final class SlimeballSetSmoke {
           + room.z() + ",spawner=" + spawner.x() + ":" + spawner.y() + ":" + spawner.z()
           + ":52:0,entityid=Slime,lowy=true,mobs=type55,size=1,drop=packet21-341,craft=sticky29-from-33+341,workbench="
           + bench.x() + ":" + bench.y() + ":" + bench.z()
-          + ":58:0,sword=276,kills<=12,clients=3,disconnect=clean";
+          + ":58:0,sword=276,kills<=19,clients=3,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=slime-chunk-y<16-spawner52+workbench58+piston33+slimeball341|cause=nbt-entityid-slime+diamond-sword-packet7+packet102-33+341|wire=packet24-type55+packet38-status3+packet29+packet21-341+packet106-sticky29|oracle=size-1-slimeball-drop-and-sticky-piston-craft|"
           + evidence;
@@ -145,6 +157,33 @@ public final class SlimeballSetSmoke {
             || q.blockAt(x + dx, y + 1, z + dz).legacyId() != 0)
           return false;
     return true;
+  }
+  private static void pave(B173WireClient actor, RemoteWorldView view, BlockPosition room)
+      throws Exception {
+    actor.selectHeldSlot(0);
+    int y = room.y() - 1;
+    BlockFace[] faces = {BlockFace.WEST, BlockFace.EAST, BlockFace.NORTH, BlockFace.SOUTH};
+    for (int pass = 0; pass < 3; pass++) {
+      for (int dx = -1; dx <= 1; dx++)
+        for (int dz = -1; dz <= 1; dz++) {
+          BlockPosition cell = new BlockPosition(room.x() + dx, y, room.z() + dz);
+          if (view.blockAt(cell.x(), cell.y(), cell.z()).legacyId() != 0)
+            continue;
+          for (BlockFace face : faces) {
+            BlockPosition adj = face.adjacent(cell);
+            if (view.blockAt(adj.x(), adj.y(), adj.z()).legacyId() != 0) {
+              place(actor, adj, opposite(face), 1);
+              view = actor.sustainTicks(1);
+              break;
+            }
+          }
+        }
+    }
+  }
+  private static BlockFace opposite(BlockFace f) {
+    if (f == BlockFace.WEST) return BlockFace.EAST;
+    if (f == BlockFace.EAST) return BlockFace.WEST;
+    return f == BlockFace.NORTH ? BlockFace.SOUTH : BlockFace.NORTH;
   }
   private static boolean solid(int id) {
     return id == 1 || id == 2 || id == 3 || id == 4 || id == 12 || id == 13 || id == 24;

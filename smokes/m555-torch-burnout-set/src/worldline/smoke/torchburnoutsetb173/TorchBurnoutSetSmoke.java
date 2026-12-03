@@ -100,7 +100,11 @@ public final class TorchBurnoutSetSmoke {
       actor.placeHeldBlock(torch, BlockFace.UP);
       actor.awaitBlock(cap, TorchBurnoutSetSupport.WOOL);
       actor.selectHeldSlot(7);
-      RemoteWorldView burntView = worldline.test.WorldlineSmokeAwait.observe(actor, 6);
+      RemoteWorldView burntView = worldline.test.WorldlineSmokeAwait.awaitWorld(
+          actor,
+          view -> (view.blockAt(lever.x(), lever.y(), lever.z()).metadata() & 8) == 0
+              && view.blockAt(torch.x(), torch.y(), torch.z()).equals(off),
+          "burnout 75:4 after wool-up poke", 40);
       BlockState burnt = burntView.blockAt(torch.x(), torch.y(), torch.z());
       TorchBurnoutSetSupport.require(
           (burntView.blockAt(lever.x(), lever.y(), lever.z()).metadata() & 8) == 0

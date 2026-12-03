@@ -60,9 +60,11 @@ final class B173PlayChannel {
     void look(float yaw, float pitch) throws IOException {
         require(pose != null, "play channel is not synchronized");
         new PlayerPose(pose.x(), pose.y(), pose.z(), yaw, pitch);
-        output.writeByte(12);
-        output.writeFloat(yaw); output.writeFloat(pitch); output.writeBoolean(false);
-        output.flush();
+        synchronized (output) {
+            output.writeByte(12);
+            output.writeFloat(yaw); output.writeFloat(pitch); output.writeBoolean(false);
+            output.flush();
+        }
         pose = new PlayerPose(pose.x(), pose.y(), pose.z(), yaw, pitch);
     }
 
@@ -78,7 +80,7 @@ final class B173PlayChannel {
         require(pose != null, "play channel is not synchronized");
         if (message == null || message.trim().isEmpty() || message.length() > 100)
             throw new IllegalArgumentException("invalid chat message");
-        output.writeByte(3); B173InboundPacket.string(output, message); output.flush();
+        synchronized (output) { output.writeByte(3); B173InboundPacket.string(output, message); output.flush(); }
     }
 
     String awaitChat() throws IOException {
@@ -147,7 +149,7 @@ final class B173PlayChannel {
         boolean corrected = false;
         for (int tick = 1; tick <= ticks; tick++) {
             if (tick % 20 == 0) writePose(false);
-            else { output.writeByte(10); output.writeBoolean(false); output.flush(); }
+            else synchronized (output) { output.writeByte(10); output.writeBoolean(false); output.flush(); }
             Thread.sleep(50L); inbound.pumpAvailable(); corrected |= applyCorrection();
         }
         return corrected;
@@ -158,9 +160,13 @@ final class B173PlayChannel {
         if (value == null) return false; pose = value.pose; stanceHeight = value.stance; return true; }
 
     private void writePose(boolean grounded) throws IOException {
-        output.writeByte(13); output.writeDouble(pose.x()); output.writeDouble(pose.y());
-        output.writeDouble(pose.y() + stanceHeight); output.writeDouble(pose.z());
-        output.writeFloat(pose.yaw()); output.writeFloat(pose.pitch()); output.writeBoolean(grounded); output.flush(); }
+        synchronized (output) {
+            output.writeByte(13); output.writeDouble(pose.x()); output.writeDouble(pose.y());
+            output.writeDouble(pose.y() + stanceHeight); output.writeDouble(pose.z());
+            output.writeFloat(pose.yaw()); output.writeFloat(pose.pitch());
+            output.writeBoolean(grounded); output.flush();
+        }
+    }
 
     private static void require(boolean condition, String message) { if (!condition) throw new IllegalStateException(message); }
 }

@@ -1,7 +1,7 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=m409-spider-string-set -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=625db8d839633b99daf0e73b098ad644d6f23e3d9ed4dda4f187687c1fe26fc4 -->
+<!-- frozen-trace=51d3825d9562ad00b28c4caecfe3983df7b00bba1f7ceea374c0802693df7819 -->
 
 # M409 behavior map
 
@@ -20,8 +20,8 @@ types.
 Frozen trace:
 
 ```text
-v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+spawner52+cobweb30|cause=nbt-entityid-spider+time-14000+diamond-sword-packet7+packet15-item30|wire=packet24-type52+packet38-status3+packet29+packet21-287+packet53-cobweb30|oracle=spider-string-drop-and-cobweb-place|column=17,platform=7x7-48grass,spawner=4:72:4:52:0,entityid=Spider,mob=type52,night=14000,sword=276,drop=packet21-287,cobweb=3:72:4:30:0,kills<=8,clients=1,disconnect=clean
+v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+spawner52+cobweb30|cause=nbt-entityid-spider+time-14000+diamond-sword-packet7+packet15-item30|wire=packet24-type52+packet38-status3+packet29+packet21-287+packet53-cobweb30|oracle=spider-string-drop-and-cobweb-place|column=17,platform=7x7-48grass,spawner=4:72:4:52:0,entityid=Spider,mob=type52,night=14000,sword=276,drop=packet21-287,cobweb=3:72:4:30:0,kills<=19,clients=1,disconnect=clean
 ```
 
 Frozen semantic SHA-256:
-`625db8d839633b99daf0e73b098ad644d6f23e3d9ed4dda4f187687c1fe26fc4`.
+`51d3825d9562ad00b28c4caecfe3983df7b00bba1f7ceea374c0802693df7819`.

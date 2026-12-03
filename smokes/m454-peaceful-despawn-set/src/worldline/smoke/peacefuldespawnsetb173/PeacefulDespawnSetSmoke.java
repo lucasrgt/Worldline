@@ -78,7 +78,6 @@ public final class PeacefulDespawnSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, first, "Creeper");
     B173SpawnerSeed.entity(workspace, second, "Zombie");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
@@ -89,6 +88,7 @@ public final class PeacefulDespawnSetSmoke {
       actor.synchronizePose();
       require(
           actor.awaitInventory().occupiedSlots() >= 1, "peaceful-despawn-set easy inventory drift");
+      actor.moveAndObserve(0D, 8D, 0D, 8);
       server.setTime(14000L);
       RemoteMobSpawn creeper = actor.awaitMobSpawn(50), zombie = actor.awaitMobSpawn(54);
       require(creeper.legacyType() == 50 && zombie.legacyType() == 54

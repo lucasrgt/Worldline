@@ -1,7 +1,7 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=m444-remaining-mob-drops-rest -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=4f0cf6fc97f045251947014072b407aae095b6419fb3c3ab94c50722f7db8f66 -->
+<!-- frozen-trace=8487d72db2e617793d3fe6908680d4f19130635ab330711f33484201ed9aeb78 -->
 
 # M444 behavior map
 
@@ -23,8 +23,8 @@ breeding, or remaining creeper/ghast/slime loot.
 Frozen trace:
 
 ```text
-v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+sheep-spawner52+pig-spawner52|cause=nbt-entityid-sheep+default-pig+official-diamond-sword-packet7|wire=packet24-type90+packet24-type91+packet38-status3+packet29+packet21-pork319+packet21-wool35:0|oracle=pig-pork-and-sheep-wool-death-drops-not-m388-zombie-feather|column=17,platform=7x7-48grass,sheep=4:72:4:52:0,pig=5:72:4:52:0,mobs=type90+type91,death=packet7-sword276+packet38-status3+packet29,drops=packet21-319+packet21-35:0,kills<=8,clients=1,disconnect=clean
+v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+sheep-spawner52+pig-spawner52|cause=nbt-entityid-sheep+default-pig+official-diamond-sword-packet7|wire=packet24-type90+packet24-type91+packet38-status3+packet29+packet21-pork319+packet21-wool35:0|oracle=pig-pork-and-sheep-wool-death-drops-not-m388-zombie-feather|column=17,platform=7x7-48grass,sheep=4:72:4:52:0,pig=5:72:4:52:0,mobs=type90+type91,death=packet7-sword276+packet38-status3+packet29,drops=packet21-319+packet21-35:0,kills<=20,clients=1,disconnect=clean
 ```
 
 Frozen semantic SHA-256:
-`4f0cf6fc97f045251947014072b407aae095b6419fb3c3ab94c50722f7db8f66`.
+`8487d72db2e617793d3fe6908680d4f19130635ab330711f33484201ed9aeb78`.

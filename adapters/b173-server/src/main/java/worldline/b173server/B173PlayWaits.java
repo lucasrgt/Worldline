@@ -54,7 +54,7 @@ final class B173PlayWaits {
             catch (IOException error) { throw error; }
             catch (Exception error) { throw new IOException(error); }
             inbound.pumpOne();
-        } throw new IOException(absent); } finally { pulse.interrupt(); }
+        } throw new IOException(absent); } finally { B173Pulse.stop(pulse); }
     }
 
     RemoteMobMovement observedMovement() throws IOException {

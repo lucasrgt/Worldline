@@ -64,7 +64,12 @@ public final class FireFamilySetSmoke {
       require(actor.sustainTicks(40).blockAt(flame.x(), flame.y(), flame.z()).legacyId() == 51,
           "live netherrack fire extinguished");
       actor.moveAndObserve(8D, 0D, 0D, 8);
-      actor.sustainTicks(1200);
+      worldline.test.WorldlineSmokeAwait.awaitWorld(
+          actor,
+          view -> view.blockAt(flame.x(), flame.y(), flame.z()).legacyId() == 51
+              && (view.blockAt(wool.x(), wool.y(), wool.z()).legacyId() == 0
+                  || view.blockAt(wool.x(), wool.y(), wool.z()).legacyId() == 51),
+          "wool consumption while netherrack fire persists", 8000);
       actor.close();
       awaitPlayers(server, 0);
       server.save();

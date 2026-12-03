@@ -77,7 +77,6 @@ public final class WolfAngerSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173WolfAngerAccess.retarget(workspace, spawner);
     server = B173DedicatedServer.animals(jar, workspace, port, seed, timeout, 3, true);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
@@ -86,6 +85,7 @@ public final class WolfAngerSetSmoke {
       actor.connect();
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() >= 1, "wolf-anger-set reload inventory drift");
+      worldline.test.WorldlineSmokeAwait.observe(actor, 65);
       RemoteMobSpawn wolf = B173WolfAngerAccess.anger(actor, spawner, top);
       require(wolf.legacyType() == 95 && wolf.entityId() != actor.state().entityId(),
           "wolf Packet24 type 95 identity drift");

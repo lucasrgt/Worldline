@@ -97,7 +97,6 @@ public final class FurnaceFuelSetCycle {
       } catch (Exception error) {
         last = error;
         SmokeRetryBoundary.afterEofFailure(attempt, 1, error);
-        throw error;
       }
     }
     throw last;

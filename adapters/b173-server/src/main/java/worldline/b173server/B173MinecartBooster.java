@@ -44,7 +44,7 @@ public final class B173MinecartBooster {
             throw new IllegalStateException("forward minecart movement absent before deadline");
         } catch (IOException error) {
             throw new IllegalStateException("forward minecart movement absent", error);
-        } finally { pulse.interrupt(); }
+        } finally { B173Pulse.stop(pulse); }
     }
 
     private static boolean forward(RemoteObjectSpawn spawn, RemoteObjectMovement movement,

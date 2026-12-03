@@ -56,8 +56,10 @@ public final class PortalReentryCooldownSmoke {
             pose = move(actor, pose, activation.source.insideX(), activation.source.minY,
                     activation.source.insideZ(), 1);
             WorldlineSmokeAwait.observe(actor, residenceTicks);
-            require(actor.awaitDimension(-1) == -1, "outbound portal transition absent");
+            awaitDimensionChange(actor, -1, "outbound portal transition absent");
             pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+            actor.awaitRemoteChunk(Math.floorDiv((int) Math.floor(pose.x()), 16),
+                    Math.floorDiv((int) Math.floor(pose.z()), 16));
             RemoteWorldView netherWorld = WorldlineSmokeAwait.observe(actor, 20);
             PortalReentryWorld.Portal destination = PortalReentryWorld.find(netherWorld, pose);
             require(PortalReentryWorld.frame(netherWorld, destination) == 14,
@@ -82,8 +84,10 @@ public final class PortalReentryCooldownSmoke {
             boolean reenteredCollision = destination.contains(pose);
             require(reenteredCollision, "same player did not re-enter the arrival portal");
             WorldlineSmokeAwait.observe(actor, residenceTicks);
-            require(actor.awaitDimension(0) == 0, "released portal return absent");
+            awaitDimensionChange(actor, 0, "released portal return absent");
             pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+            actor.awaitRemoteChunk(Math.floorDiv((int) Math.floor(pose.x()), 16),
+                    Math.floorDiv((int) Math.floor(pose.z()), 16));
             RemoteWorldView overworld = WorldlineSmokeAwait.observe(actor, 20);
             PortalReentryWorld.Portal returned = PortalReentryWorld.find(overworld, pose);
             require(PortalReentryWorld.frame(overworld, returned) == 14,

@@ -72,7 +72,6 @@ public final class CreeperFuseSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Creeper");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);

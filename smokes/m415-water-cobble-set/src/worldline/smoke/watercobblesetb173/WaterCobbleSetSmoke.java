@@ -133,7 +133,7 @@ public final class WaterCobbleSetSmoke {
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-stone-paired-trenches+seeded-still-lava11+dirt-gates3|settle="
           + fixtureTicks + "+" + flowTicks
-          + "ticks|cause=packet14-open-flow-cells-then-packet15-still-water9-beside-flowing-lava|wire=packet53-air+packet53-flowing-lava10-as-11:2+packet53-water9+packet53-cobble4|oracle=two-cell-flowing-lava10-plus-water-to-cobble4-not-obsidian49|"
+          + "ticks|cause=packet14-open-flow-cells-then-packet15-still-water9-beside-flowing-lava|wire=packet53-air+packet51-flowing-lava10:2+packet53-water9+packet53-cobble4|oracle=two-cell-flowing-lava10-plus-water-to-cobble4-not-obsidian49|"
           + evidence;
       System.out.println("WORLDLINE_M415_SET=" + evidence);
       System.out.println("WORLDLINE_M415_TRACE=" + trace);
