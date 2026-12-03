@@ -1,0 +1,46 @@
+# A Pack Doctor pack manifest, also the minimizer's input (tools/packdoctor/README.md). Archive and config
+# file paths are relative to the manifest. Unversioned: every file is version 1. People write these by hand;
+# the first-party fixtures and the demo write theirs, and the minimizer gets one without loaders. A mod
+# names its archive, or the artifacts/mods descriptor that pins it under local/mods.
+format pack-doctor-pack
+status stable
+versions 1
+kind json
+fixed-version 1
+hand-edited
+doc docs/reference/pack-doctor.md#pack-manifest-format-pack-doctor-pack-1
+evidence tools/packdoctor/fixtures/pack.json
+writer tools/packdoctor/fixtures.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/demo_pack.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/pack_input.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+
+type object /\{\}/
+type array /\[\]/
+type mod-id /[A-Za-z0-9_.+-]+/
+param file /[A-Za-z0-9_\/+-]+\.[A-Za-z0-9]{1,12}/
+param property /[^.]+/
+
+key name text optional
+key base text optional
+key loaders array optional
+key loaders[] object optional
+key loaders[].id mod-id required
+key loaders[].archive text required
+key mods array required
+key mods[] object optional
+key mods[].id mod-id required
+key mods[].archive text optional
+key mods[].descriptor mod-id optional
+key mods[].sha256 sha256 optional
+key mods[].requires array optional
+key mods[].requires[] mod-id optional
+key mods[].author text optional
+key mods[].side /client|server/ optional
+key order array optional
+key order[] mod-id optional
+key config object optional
+key config.{file} object optional
+key config.{file}.properties object optional
+key config.{file}.properties.{property} text optional
+key config.{file}.file text optional
+key config.{file}.sha256 sha256 optional

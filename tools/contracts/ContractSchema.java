@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 /** The schema IR of one cross-project format, read from {@code contracts/formats/<id>.format}. */
 final class ContractSchema {
-    enum Kind { LINES, PROPERTIES }
+    enum Kind { LINES, PROPERTIES, JSON }
     enum Repeat { ONE, OPTIONAL, STAR, PLUS }
 
     /** A version set; {@code null} members means every version of the format. */
@@ -120,7 +120,7 @@ final class ContractSchema {
             case "format" -> id = one(words);
             case "status" -> status = choice(one(words), "stable", "draft");
             case "versions" -> { for (int i = 1; i < words.length; i++) versions.add(Integer.parseInt(words[i])); }
-            case "kind" -> kind = Kind.valueOf(choice(one(words), "lines", "properties").toUpperCase());
+            case "kind" -> kind = Kind.valueOf(choice(one(words), "lines", "properties", "json").toUpperCase());
             case "header" -> header = rest;
             case "version-key" -> {
                 versionKey = words[1];
@@ -213,6 +213,8 @@ final class ContractSchema {
             throw new IllegalArgumentException(file + ": a lines format needs header or fixed-version");
         if (kind == Kind.PROPERTIES && versionKey == null && fixedVersion == null)
             throw new IllegalArgumentException(file + ": a properties format needs version-key or fixed-version");
+        if (kind == Kind.JSON && versionKey == null && fixedVersion == null)
+            throw new IllegalArgumentException(file + ": a json format needs version-key or fixed-version");
         if (status.equals("stable") && !handEdited && scans.stream().noneMatch(scan -> scan.mode.equals("writer")))
             throw new IllegalArgumentException(file + ": a stable format names its writer");
         for (Line line : lines) {
@@ -237,7 +239,7 @@ final class ContractSchema {
     /** Every line tag (or key pattern) this format declares; {@code scanned} leaves out noscan tags. */
     TreeSet<String> tags(boolean scanned) {
         TreeSet<String> tags = new TreeSet<>();
-        if (kind == Kind.PROPERTIES) {
+        if (kind != Kind.LINES) {
             for (Key key : keys) tags.add(key.pattern);
             if (versionKey != null) tags.add(versionKey);
             return tags;

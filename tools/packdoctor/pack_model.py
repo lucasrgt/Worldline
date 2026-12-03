@@ -64,6 +64,8 @@ def parse_manifest(path, body):
         if not isinstance(requires, list) or not all(isinstance(dep, str) for dep in requires):
             raise InvalidPack(f"requires for {name} must be an array of mod IDs")
         requires = sorted(set(requires))
+        spec.pop("author", None)  # Pack Doctor report members; the minimizer ignores them
+        spec.pop("side", None)
         if spec:
             raise InvalidPack(f"unknown mod fields: {sorted(spec)}")
         mods[name] = {"archive": str(jar), "sha256": digest, "requires": requires}
