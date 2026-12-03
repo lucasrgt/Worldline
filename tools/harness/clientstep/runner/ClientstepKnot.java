@@ -162,4 +162,53 @@ final class ClientstepKnot {
     Files.writeString(staging.resolve(COMPLETE), mappings + "\n", StandardCharsets.UTF_8);
     Files.move(staging, twinDir, StandardCopyOption.ATOMIC_MOVE);
   }
+
+  /** The game's agent policy lines for a variant process: in intermediary names under Knot. */
+  static List<String> policy(ClientstepGame game, ClientstepVariant variant) throws IOException {
+    List<String> official = game.policyLines();
+    if (official.isEmpty() || !variant.launch.equals("knot"))
+      return official;
+    Map<String, String> classes = new java.util.HashMap<String, String>();
+    Map<String, String> fields = new java.util.HashMap<String, String>();
+    String owner = null;
+    int cCol = -1, mCol = -1;
+    try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(variant.mappings().toFile())) {
+      String text = new String(
+          zip.getInputStream(zip.getEntry("mappings/mappings.tiny")).readAllBytes(),
+          StandardCharsets.UTF_8);
+      for (String line : text.split("\n")) {
+        String[] p = line.split("\t", -1);
+        if (cCol < 0) {
+          List<String> ns = List.of(p).subList(3, p.length);
+          int idx = ns.indexOf("clientOfficial");
+          if (idx < 0)
+            idx = ns.indexOf("official");
+          ClientstepWorkspace.require(idx > 0,
+              variant.mappings() + " has no clientOfficial namespace");
+          cCol = 1 + idx;
+          mCol = 3 + idx;
+        } else if ("c".equals(p[0])) {
+          owner = p.length > cCol && !p[cCol].isEmpty() ? p[cCol] : null;
+          if (owner != null)
+            classes.put(owner, p[1]);
+        } else if (owner != null && p.length > mCol && p[0].isEmpty()
+            && "f".equals(p[1]) && !p[mCol].isEmpty()) {
+          fields.put(owner + "#" + p[mCol], p[3]);
+        }
+      }
+    }
+    List<String> out = new ArrayList<String>();
+    for (String line : official) {
+      String[] word = line.split(" ");
+      ClientstepWorkspace.require("comparable".equals(word[0]) && word.length == 4,
+          "unsupported client game policy line: " + line);
+      String mappedOwner = classes.get(word[1]);
+      String x = fields.get(word[1] + "#" + word[2]);
+      String z = fields.get(word[1] + "#" + word[3]);
+      ClientstepWorkspace.require(mappedOwner != null && x != null && z != null,
+          "missing intermediary names for " + line + " in " + variant.mappings());
+      out.add("comparable " + mappedOwner + " " + x + " " + z);
+    }
+    return out;
+  }
 }

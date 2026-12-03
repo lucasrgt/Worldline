@@ -94,6 +94,7 @@ final class ClientstepVariantTwins {
     policyLines.add("own " + classes.resolve("headless"));
     if (variant.launch.equals("jar-mod"))
       policyLines.add("game " + w.game.officialJar(w.root));
+    policyLines.addAll(ClientstepKnot.policy(w.game, variant));
     policyLines.addAll(variant.prepare(directory));
     Path policy = directory.resolve("clientstep.policy");
     StringBuilder policyText = new StringBuilder();
