@@ -1,0 +1,39 @@
+# The OLD-to-NEW id map that pack-doctor diff (from static tables) and pack-doctor integrity (from the
+# registry lines of an official boot of each pack) write as idmap.json, and pack-doctor heal --map reads.
+# Ids the map does not name stay as they are; unmapped lists the registrations the new pack lacks.
+format pack-doctor-idmap
+status stable
+versions 1
+kind json
+version-key version
+doc docs/reference/pack-doctor.md#id-map-format-pack-doctor-idmap-1
+evidence tools/packdoctor/fixtures/idmap.json
+writer tools/packdoctor/idmap.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+
+type object /\{\}/
+type array /\[\]/
+type numeric /[0-9]+/
+type name /[A-Za-z0-9_.:+-]+/
+enum source static runtime
+enum kind block item entity tile
+param id /[0-9]+/
+param name /[A-Za-z0-9_:+-]+/
+
+key format /pack-doctor-idmap/ required
+key from text required
+key to text required
+key source source required
+key blocks object required
+key blocks.{id} numeric optional
+key items object required
+key items.{id} numeric optional
+key entities object required
+key entities.{name} name optional
+key tiles object required
+key tiles.{name} name optional
+key unmapped array required
+key unmapped[] object optional
+key unmapped[].kind kind required
+key unmapped[].id /null|[0-9]+/ required
+key unmapped[].key text required
+key unmapped[].mod text required
