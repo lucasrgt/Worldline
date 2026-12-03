@@ -12,13 +12,16 @@ final class ClientstepInputs {
   private final net.minecraft.client.Minecraft mc;
   private final int[] origin;
   private final ClientstepScript script;
+  private final ClientstepModTrace modTrace;
   final ClientstepGuiInputs gui;
   private final ClientstepRejoin rejoin;
 
-  ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin, ClientstepScript script) {
+  ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin, ClientstepScript script,
+      ClientstepModTrace modTrace) {
     this.mc = mc;
     this.origin = origin;
     this.script = script;
+    this.modTrace = modTrace;
     this.gui = new ClientstepGuiInputs(mc);
     this.rejoin = new ClientstepRejoin(mc, script, gui);
   }
@@ -82,16 +85,17 @@ final class ClientstepInputs {
       EntityPlayerSP player, World world) {
     if ("set".equals(cmd)) {
       return echo + " " + flag(world.setBlockAndMetadataWithNotify(
-          x(op[1]), y(op[2]), z(op[3]), Integer.parseInt(op[4]), Integer.parseInt(op[5])));
+          x(op[1]), y(op[2]), z(op[3]), resolveId("block", op[4]), Integer.parseInt(op[5])));
     }
     if ("fill".equals(cmd)) {
       int changed = 0;
+      int fillId = resolveId("block", op[7]);
+      int fillMeta = Integer.parseInt(op[8]);
       // corners in either order, like the server's fill (ClientstepServer)
       for (int bx = Math.min(x(op[1]), x(op[4])); bx <= Math.max(x(op[1]), x(op[4])); bx++) {
         for (int by = Math.max(y(op[2]), y(op[5])); by >= Math.min(y(op[2]), y(op[5])); by--) {
           for (int bz = Math.min(z(op[3]), z(op[6])); bz <= Math.max(z(op[3]), z(op[6])); bz++) {
-            if (world.setBlockAndMetadataWithNotify(
-                bx, by, bz, Integer.parseInt(op[7]), Integer.parseInt(op[8]))) {
+            if (world.setBlockAndMetadataWithNotify(bx, by, bz, fillId, fillMeta)) {
               changed++;
             }
           }
@@ -101,7 +105,7 @@ final class ClientstepInputs {
     }
     if ("give".equals(cmd)) {
       int index = Integer.parseInt(op[1]);
-      int id = Integer.parseInt(op[2]);
+      int id = resolveId("item", op[2]);
       ItemStack stack = id == 0 ? null
           : new ItemStack(id, Integer.parseInt(op[3]), Integer.parseInt(op[4]));
       if (index < 36) {
@@ -170,7 +174,8 @@ final class ClientstepInputs {
   private String applyEntityOp(String cmd, String[] op, String echo,
       EntityPlayerSP player, World world) {
     if ("spawn".equals(cmd)) {
-      Entity entity = EntityList.createEntityByName(op[1], world);
+      String ename = modTrace != null ? modTrace.entity(op[1]) : op[1];
+      Entity entity = EntityList.createEntityByName(ename, world);
       ClientstepScript.require(entity != null, "unknown 1.2.5 entity " + op[1]);
       entity.setLocationAndAngles(x(op[2]) + 0.5D, y(op[3]), z(op[4]) + 0.5D, 0F, 0F);
       return echo + " " + flag(world.spawnEntityInWorld(entity)) + " id=" + entity.entityId;
@@ -182,7 +187,7 @@ final class ClientstepInputs {
     }
     if ("item".equals(cmd)) {
       EntityItem item = new EntityItem(world, x(op[1]) + 0.5D, y(op[2]) + 0.5D, z(op[3]) + 0.5D,
-          new ItemStack(Integer.parseInt(op[4]), Integer.parseInt(op[5]), Integer.parseInt(op[6])));
+          new ItemStack(resolveId("item", op[4]), Integer.parseInt(op[5]), Integer.parseInt(op[6])));
       item.delayBeforeCanPickup = 10;
       return echo + " " + flag(world.spawnEntityInWorld(item)) + " id=" + item.entityId;
     }
@@ -273,6 +278,10 @@ final class ClientstepInputs {
       sb.append(parts[i]);
     }
     return sb.toString();
+  }
+
+  private int resolveId(String kind, String token) {
+    return modTrace != null ? modTrace.id(kind, token) : Integer.parseInt(token);
   }
 
   private int x(String value) { return origin[0] + Integer.parseInt(value); }

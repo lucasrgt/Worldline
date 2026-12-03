@@ -1,5 +1,6 @@
 package net.minecraft.src;
 
+import java.lang.reflect.Field;
 import java.util.List;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -20,25 +21,67 @@ final class ClientstepGuiInputs {
    * that slot's tooltip.
    */
   String slot(int index, int button, boolean doClick) {
-    if (!(mc.currentScreen instanceof GuiContainer)) {
+    Container container = containerOf(mc.currentScreen);
+    if (container == null) {
       return "no-screen";
     }
-    GuiContainer screen = (GuiContainer) mc.currentScreen;
-    List<?> slots = screen.inventorySlots.inventorySlots;
+    List<?> slots = container.inventorySlots;
     if (index < 0 || index >= slots.size()) {
       return "missing";
     }
     Slot target = (Slot) slots.get(index);
-    int left = (screen.width - screen.xSize) / 2;
-    int top = (screen.height - screen.ySize) / 2;
-    int gx = left + target.xDisplayPosition + 8;
-    int gy = top + target.yDisplayPosition + 8;
+    int[] origin = originOf(mc.currentScreen);
+    int gx = origin[0] + target.xDisplayPosition + 8;
+    int gy = origin[1] + target.yDisplayPosition + 8;
     if (!doClick) {
       aim(gx, gy);
       Mouse.worldlinePush(-1, false, 0, pointerX, pointerY);
       return gx + "," + gy;
     }
     return click(gx, gy, button);
+  }
+
+  private static Container containerOf(GuiScreen screen) {
+    if (screen instanceof GuiContainer) {
+      return ((GuiContainer) screen).inventorySlots;
+    }
+    if (screen == null) {
+      return null;
+    }
+    Object found = screenField(screen, "inventorySlots");
+    return found instanceof Container ? (Container) found : null;
+  }
+
+  private static int[] originOf(GuiScreen screen) {
+    if (screen instanceof GuiContainer) {
+      GuiContainer gc = (GuiContainer) screen;
+      return new int[] {(screen.width - gc.xSize) / 2, (screen.height - gc.ySize) / 2};
+    }
+    Object left = screenField(screen, "guiLeft");
+    Object top = screenField(screen, "guiTop");
+    if (left instanceof Integer && top instanceof Integer) {
+      return new int[] {((Integer) left).intValue(), ((Integer) top).intValue()};
+    }
+    Object xs = screenField(screen, "xSize");
+    Object ys = screenField(screen, "ySize");
+    int xSize = xs instanceof Integer ? ((Integer) xs).intValue() : 176;
+    int ySize = ys instanceof Integer ? ((Integer) ys).intValue() : 166;
+    return new int[] {(screen.width - xSize) / 2, (screen.height - ySize) / 2};
+  }
+
+  private static Object screenField(Object obj, String name) {
+    for (Class<?> type = obj.getClass(); type != null && type != Object.class;
+        type = type.getSuperclass()) {
+      try {
+        Field field = type.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(obj);
+      } catch (NoSuchFieldException ignored) {
+      } catch (IllegalAccessException ignored) {
+        return null;
+      }
+    }
+    return null;
   }
 
   String enchantOption(int option) {

@@ -34,6 +34,7 @@ final class ClientstepObserver implements AutoCloseable {
   private final ClientstepBoundaries.Sound sound;
   private final ClientstepBoundaries.Recorder recorder;
   private final ClientstepFrame frame;
+  private final ClientstepModTrace modTrace;
   private final BufferedWriter out;
   private final ClientstepChunks chunks;
   private final ClientstepState state = new ClientstepState();
@@ -45,12 +46,13 @@ final class ClientstepObserver implements AutoCloseable {
 
   ClientstepObserver(net.minecraft.client.Minecraft mc, ClientstepScript script, Path trace,
       ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder,
-      ClientstepFrame frame) throws IOException {
+      ClientstepFrame frame, ClientstepModTrace modTrace) throws IOException {
     this.mc = mc;
     this.script = script;
     this.sound = sound;
     this.recorder = recorder;
     this.frame = frame;
+    this.modTrace = modTrace;
     this.chunks = new ClientstepChunks(mc);
     this.out = Files.newBufferedWriter(trace, StandardCharsets.UTF_8);
   }
@@ -101,14 +103,18 @@ final class ClientstepObserver implements AutoCloseable {
         + (script.render.equals("frames") ? " renders=" + WorldRenderer.chunksUpdated : ""));
     observePlayer(player);
     inventory(player);
-    state.tileEntities(world, player, script.radius, this);
+    if (modTrace != null) {
+      modTrace.observeTiles(world, this);
+    } else {
+      state.tileEntities(world, player, script.radius, this);
+    }
     if (ray == null) {
       captureRay();
     }
     line(ray);
     ray = null;
     dig();
-    ClientstepState.entities(world, player, script.radius, script.trace, this);
+    ClientstepState.entities(world, player, script.radius, script.trace, modTrace != null, this);
     chunks.blocks(world, this);
     events();
     if (script.trace >= 2) {
@@ -258,7 +264,7 @@ final class ClientstepObserver implements AutoCloseable {
   static String name(Entity entity) {
     String name = EntityList.getEntityString(entity);
     if (name != null) {
-      return name;
+      return ClientstepModTrace.safeToken(name);
     }
     for (Object[] row : ENTITIES) {
       if (entity.getClass() == row[0]) {

@@ -44,11 +44,16 @@ final class ClientstepBoundaries {
 
     @Override
     public int allocateAndSetupTexture(BufferedImage image) {
-      return 0;
+      return ClientstepLoaderHooks.isForge125() ? super.allocateAndSetupTexture(image) : 0;
     }
 
     @Override
     public void setupTexture(BufferedImage image, int id) {
+      if (!ClientstepLoaderHooks.isForge125()) {
+        return;
+      }
+      org.lwjgl.opengl.GL11.glBindTexture(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, id);
+      ClientstepLoaderHooks.onSetupTexture(id, image, this);
     }
 
     @Override

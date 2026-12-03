@@ -17,19 +17,21 @@ final class ClientstepBoot {
       ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder) {
     OpenGlHelper.initializeTextures();
     mc.session = new Session(script.player, "-");
-    mc.mcDataDir = directory;
+    File dataDir = ClientstepLoaderHooks.mcDir(directory);
+    mc.mcDataDir = dataDir;
     Class<?> mcType = net.minecraft.client.Minecraft.class;
-    File saves = new File(directory, "saves");
+    File saves = new File(dataDir, "saves");
     ClientstepReflect.set(mc, mcType, "@f:net/minecraft/client/Minecraft:saveLoader",
         script.world.equals("flat") ? new ClientstepFlatWorld.Saves(saves) : new AnvilSaveConverter(saves));
-    mc.gameSettings = new GameSettings(mc, directory);
+    mc.gameSettings = new GameSettings(mc, dataDir);
     mc.gameSettings.difficulty = script.difficulty;
-    mc.texturePackList = new TexturePackList(mc, directory);
+    mc.texturePackList = new TexturePackList(mc, dataDir);
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
     mc.fontRenderer = new FontRenderer(mc.gameSettings, "/font/default.png", mc.renderEngine,
         false);
     mc.standardGalacticFontRenderer = new FontRenderer(
         mc.gameSettings, "/font/alternate.png", mc.renderEngine, false);
+    ClientstepLoaderHooks.onPreLoad(mc);
     ColorizerWater.setWaterBiomeColorizer(mc.renderEngine.getTextureContents("/misc/watercolor.png"));
     ColorizerGrass.setGrassBiomeColorizer(mc.renderEngine.getTextureContents("/misc/grasscolor.png"));
     ColorizerFoliage.getFoilageBiomeColorizer(
@@ -46,6 +48,8 @@ final class ClientstepBoot {
     });
     mc.sndManager = sound;
     mc.loadingScreen = new ClientstepBoundaries.Loading(mc);
+    ClientstepLoaderHooks.onLoadComplete(mc);
+    mc.gameSettings.difficulty = script.difficulty;
     mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(
         mc, mcType, "@f:net/minecraft/client/Minecraft:textureLavaFX"));
     mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(
@@ -57,6 +61,7 @@ final class ClientstepBoot {
     mc.renderEngine.registerTextureFX(new TextureLavaFlowFX());
     mc.renderEngine.registerTextureFX(new TextureFlamesFX(0));
     mc.renderEngine.registerTextureFX(new TextureFlamesFX(1));
+    ClientstepLoaderHooks.afterTextureFX(mc);
     boolean frames = script.render.equals("frames");
     if (frames) {
       ClientstepReflect.set(mc, mcType, "@f:net/minecraft/client/Minecraft:glCapabilities",
