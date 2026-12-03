@@ -134,6 +134,8 @@ final class ClientstepVariantTwins {
     cmd.add("java.base/java.lang=ALL-UNNAMED");
     cmd.add("--add-opens");
     cmd.add("java.base/java.net=ALL-UNNAMED");
+    cmd.add("--add-opens");
+    cmd.add("java.base/jdk.internal.reflect=ALL-UNNAMED");
     cmd.add("-Djava.awt.headless=true");
     cmd.add("-Dclientstep.game=" + w.game.id);
     cmd.add("-Duser.home=" + directory);

@@ -157,7 +157,20 @@ final class ClientstepAgentRewriter {
     int replaced = 0;
     for (AbstractInsnNode insn = method.instructions.getFirst();
         insn != null; insn = insn.getNext()) {
-      if (insn.getOpcode() != Opcodes.INVOKEVIRTUAL)
+      int opcode = insn.getOpcode();
+      if (opcode == Opcodes.INVOKESTATIC) {
+        MethodInsnNode call = (MethodInsnNode) insn;
+        if (call.owner.equals("java/lang/Class") && call.name.equals("forName")
+            && call.desc.equals("(Ljava/lang/String;)Ljava/lang/Class;")) {
+          MethodInsnNode shim = new MethodInsnNode(Opcodes.INVOKESTATIC,
+              prefix + "ClientstepJava8Reflect", "forName", call.desc, false);
+          method.instructions.set(call, shim);
+          insn = shim;
+          replaced++;
+        }
+        continue;
+      }
+      if (opcode != Opcodes.INVOKEVIRTUAL)
         continue;
       MethodInsnNode call = (MethodInsnNode) insn;
       String desc = null;
