@@ -1,0 +1,250 @@
+lockstep-script 2
+# World-edge lighting: Y=0 & Y<0 void clamping, Y=127 & Y>=128 ceiling clamping,
+# and safe near-+/-32,000,000 border queries without entering the non-terminating loop.
+seed 17320110707
+rand-seed 17320610201
+dist-seed 17320610202
+math-seed 17320610203
+entity-seed 17320610204
+container-seed 17320610205
+nether-rand-seed 17320610211
+nether-dist-seed 17320610212
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 1000
+ticks 120
+digest-every 40
+observe-light-updates 1
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 3 set 2 0 -1 0 0
+@ 3 set 2 1 -1 0 0
+@ 3 set 2 2 -1 0 0
+@ 3 set 2 3 -1 0 0
+@ 3 set 2 4 -1 0 0
+@ 3 set 2 5 -1 0 0
+@ 3 set 2 6 -1 0 0
+@ 3 set 2 7 -1 0 0
+@ 3 set 2 0 0 0 0
+@ 3 set 2 1 0 0 0
+@ 3 set 2 2 0 0 0
+@ 3 set 2 3 0 0 0
+@ 3 set 2 4 0 0 0
+@ 3 set 2 5 0 0 0
+@ 3 set 2 6 0 0 0
+@ 3 set 2 7 0 0 0
+@ 3 set 2 0 1 0 0
+@ 3 set 2 1 1 0 0
+@ 3 set 2 2 1 0 0
+@ 3 set 2 3 1 0 0
+@ 3 set 2 4 1 0 0
+@ 3 set 2 5 1 0 0
+@ 3 set 2 6 1 0 0
+@ 3 set 2 7 1 0 0
+@ 3 set 3 0 -1 0 0
+@ 3 set 3 1 -1 0 0
+@ 3 set 3 2 -1 0 0
+@ 3 set 3 3 -1 0 0
+@ 3 set 3 4 -1 0 0
+@ 3 set 3 5 -1 0 0
+@ 3 set 3 6 -1 0 0
+@ 3 set 3 7 -1 0 0
+@ 3 set 3 0 0 0 0
+@ 3 set 3 1 0 0 0
+@ 3 set 3 2 0 0 0
+@ 3 set 3 3 0 0 0
+@ 3 set 3 4 0 0 0
+@ 3 set 3 5 0 0 0
+@ 3 set 3 6 0 0 0
+@ 3 set 3 7 0 0 0
+@ 3 set 3 0 1 0 0
+@ 3 set 3 1 1 0 0
+@ 3 set 3 2 1 0 0
+@ 3 set 3 3 1 0 0
+@ 3 set 3 4 1 0 0
+@ 3 set 3 5 1 0 0
+@ 3 set 3 6 1 0 0
+@ 3 set 3 7 1 0 0
+@ 3 set 4 0 -1 0 0
+@ 3 set 4 1 -1 0 0
+@ 3 set 4 2 -1 0 0
+@ 3 set 4 3 -1 0 0
+@ 3 set 4 4 -1 0 0
+@ 3 set 4 5 -1 0 0
+@ 3 set 4 6 -1 0 0
+@ 3 set 4 7 -1 0 0
+@ 3 set 4 0 0 0 0
+@ 3 set 4 1 0 0 0
+@ 3 set 4 2 0 0 0
+@ 3 set 4 3 0 0 0
+@ 3 set 4 4 0 0 0
+@ 3 set 4 5 0 0 0
+@ 3 set 4 6 0 0 0
+@ 3 set 4 7 0 0 0
+@ 3 set 4 0 1 0 0
+@ 3 set 4 1 1 0 0
+@ 3 set 4 2 1 0 0
+@ 3 set 4 3 1 0 0
+@ 3 set 4 4 1 0 0
+@ 3 set 4 5 1 0 0
+@ 3 set 4 6 1 0 0
+@ 3 set 4 7 1 0 0
+@ 5 set 3 0 0 0 0
+@ 5 set 3 1 0 0 0
+@ 5 set 3 2 0 0 0
+@ 5 set 3 3 0 0 0
+@ 5 set 3 4 0 0 0
+@ 5 set 3 5 0 0 0
+@ 5 set 3 6 0 0 0
+@ 5 set 3 7 0 0 0
+@ 5 set 3 8 0 0 0
+@ 5 set 3 9 0 0 0
+@ 5 set 3 10 0 0 0
+@ 5 set 3 11 0 0 0
+@ 5 set 3 12 0 0 0
+@ 5 set 3 13 0 0 0
+@ 5 set 3 14 0 0 0
+@ 5 set 3 15 0 0 0
+@ 5 set 3 16 0 0 0
+@ 5 set 3 17 0 0 0
+@ 5 set 3 18 0 0 0
+@ 5 set 3 19 0 0 0
+@ 5 set 3 20 0 0 0
+@ 5 set 3 21 0 0 0
+@ 5 set 3 22 0 0 0
+@ 5 set 3 23 0 0 0
+@ 5 set 3 24 0 0 0
+@ 5 set 3 25 0 0 0
+@ 5 set 3 26 0 0 0
+@ 5 set 3 27 0 0 0
+@ 5 set 3 28 0 0 0
+@ 5 set 3 29 0 0 0
+@ 5 set 3 30 0 0 0
+@ 5 set 3 31 0 0 0
+@ 5 set 3 32 0 0 0
+@ 5 set 3 33 0 0 0
+@ 5 set 3 34 0 0 0
+@ 5 set 3 35 0 0 0
+@ 5 set 3 36 0 0 0
+@ 5 set 3 37 0 0 0
+@ 5 set 3 38 0 0 0
+@ 5 set 3 39 0 0 0
+@ 5 set 3 40 0 0 0
+@ 5 set 3 41 0 0 0
+@ 5 set 3 42 0 0 0
+@ 5 set 3 43 0 0 0
+@ 5 set 3 44 0 0 0
+@ 5 set 3 45 0 0 0
+@ 5 set 3 46 0 0 0
+@ 5 set 3 47 0 0 0
+@ 5 set 3 48 0 0 0
+@ 5 set 3 49 0 0 0
+@ 5 set 3 50 0 0 0
+@ 5 set 3 51 0 0 0
+@ 5 set 3 52 0 0 0
+@ 5 set 3 53 0 0 0
+@ 5 set 3 54 0 0 0
+@ 5 set 3 55 0 0 0
+@ 5 set 3 56 0 0 0
+@ 5 set 3 57 0 0 0
+@ 5 set 3 58 0 0 0
+@ 5 set 3 59 0 0 0
+@ 5 set 3 60 0 0 0
+@ 5 set 3 61 0 0 0
+@ 5 set 3 62 0 0 0
+@ 5 set 3 63 0 0 0
+@ 5 set 3 64 0 0 0
+@ 5 set 3 65 0 0 0
+@ 5 set 3 66 0 0 0
+@ 5 set 3 67 0 0 0
+@ 5 set 3 68 0 0 0
+@ 5 set 3 69 0 0 0
+@ 5 set 3 70 0 0 0
+@ 5 set 3 71 0 0 0
+@ 5 set 3 72 0 0 0
+@ 5 set 3 73 0 0 0
+@ 5 set 3 74 0 0 0
+@ 5 set 3 75 0 0 0
+@ 5 set 3 76 0 0 0
+@ 5 set 3 77 0 0 0
+@ 5 set 3 78 0 0 0
+@ 5 set 3 79 0 0 0
+@ 5 set 3 80 0 0 0
+@ 5 set 3 81 0 0 0
+@ 5 set 3 82 0 0 0
+@ 5 set 3 83 0 0 0
+@ 5 set 3 84 0 0 0
+@ 5 set 3 85 0 0 0
+@ 5 set 3 86 0 0 0
+@ 5 set 3 87 0 0 0
+@ 5 set 3 88 0 0 0
+@ 5 set 3 89 0 0 0
+@ 5 set 3 90 0 0 0
+@ 5 set 3 91 0 0 0
+@ 5 set 3 92 0 0 0
+@ 5 set 3 93 0 0 0
+@ 5 set 3 94 0 0 0
+@ 5 set 3 95 0 0 0
+@ 5 set 3 96 0 0 0
+@ 5 set 3 97 0 0 0
+@ 5 set 3 98 0 0 0
+@ 5 set 3 99 0 0 0
+@ 5 set 3 100 0 0 0
+@ 5 set 3 101 0 0 0
+@ 5 set 3 102 0 0 0
+@ 5 set 3 103 0 0 0
+@ 5 set 3 104 0 0 0
+@ 5 set 3 105 0 0 0
+@ 5 set 3 106 0 0 0
+@ 5 set 3 107 0 0 0
+@ 5 set 3 108 0 0 0
+@ 5 set 3 109 0 0 0
+@ 5 set 3 110 0 0 0
+@ 5 set 3 111 0 0 0
+@ 5 set 3 112 0 0 0
+@ 5 set 3 113 0 0 0
+@ 5 set 3 114 0 0 0
+@ 5 set 3 115 0 0 0
+@ 5 set 3 116 0 0 0
+@ 5 set 3 117 0 0 0
+@ 5 set 3 118 0 0 0
+@ 5 set 3 119 0 0 0
+@ 5 set 3 120 0 0 0
+@ 5 set 3 121 0 0 0
+@ 5 set 3 122 0 0 0
+@ 5 set 3 123 0 0 0
+@ 5 set 3 124 0 0 0
+@ 5 set 3 125 0 0 0
+@ 5 set 3 126 0 0 0
+@ 5 set 3 127 0 0 0
+@ 8 set 2 0 0 1 0
+@ 8 set 4 0 0 89 0
+@ 8 set 2 1 0 50 5
+@ 12 set 4 0 0 0 0
+@ 12 set 2 1 0 0 0
+@ 14 set -2 126 0 2 0
+@ 14 set -2 127 0 2 0
+@ 14 set -3 127 0 89 0
+@ 14 set -1 127 0 1 0
+@ 18 set -3 127 0 0 0
+@ 18 set -1 127 0 0 0
+@ 20 tp 0 58.5 127 65.5
+@ 20 pitem 0 0 0 0 37 16 0
+@ 22 slot 0 0
+@ 24 place 0 0 0 1 1
+@ 26 spawn 3 2 0 Zombie 0
+@ 26 spawn 3 2 0 Pig 0
+@ 26 spawn -2 132 0 Zombie 0
+@ 26 spawn -2 132 0 Pig 0
+@ 28 tp 1 62.5 1 66.5
+@ 28 pitem 1 0 0 0 37 16 0
+@ 30 slot 1 0
+@ 32 place 1 0 -1 0 0
+@ 45 tp 0 31999832.5 100 66.5
+@ 65 tp 0 -31999832.5 100 66.5
+@ 85 tp 0 60.5 100 -31999832.5
+@ 105 tp 0 60.5 100 31999832.5
