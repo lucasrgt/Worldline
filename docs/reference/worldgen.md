@@ -268,7 +268,7 @@ counting exact `biomes=<sha256>` matches across the 40 generated `origin-halo` t
   - Every one of the **11 reachable vanilla Beta 1.7.3 biomes** (10 Overworld + `Hell`) appears in
     at least **20 pure single-biome chunks** across the 20 generated `origin-halo` seeds.
 
-## Frozen evidence suites and digests (61 traces)
+## Frozen evidence suites and digests (<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> traces)
 
 ### Base `origin-halo` evidence (`evidence/seeds.txt`, `evidence/digests.sha256` — unchanged)
 
@@ -415,8 +415,8 @@ Provably dead branches (`Dead B`) are mechanically verified directly from offici
 against standalone terrain, server-simulation lockstep, and union JaCoCo coverage). Reachable
 denominators equal `Raw B total - Dead B`.
 
-- **Standalone Terrain (`61` traces / `55` runs):** `1,400 / 1,427` (**`98.1%`** reachable; raw
-  `1,400 / 1,470` = `95.2%` vanilla-41, `1,400 / 1,614` = `86.7%` all-42; `1,995 / 2,046` = `97.5%`
+- **Standalone Terrain (<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> traces / `55` runs):** <!-- worldline:value cov.b173.worldgen.reach_branches -->1,400 / 1,427<!-- /worldline:value --> (**<!-- worldline:value cov.b173.worldgen.reach_branches.pct -->98.1%<!-- /worldline:value -->** reachable; raw
+  <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.branches.comma -->1,400 / 1,470<!-- /worldline:value --> = <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.branches.pct -->95.2%<!-- /worldline:value --> vanilla-41, <!-- worldline:value cov.b173.worldgen.all42_raw_branches -->1,400 / 1,614<!-- /worldline:value --> = <!-- worldline:value cov.b173.worldgen.all42_raw_branches.pct -->86.7%<!-- /worldline:value --> all-<!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value -->; <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.lines.comma -->1,995 / 2,046<!-- /worldline:value --> = <!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.lines.pct -->97.5%<!-- /worldline:value -->
   vanilla-41 lines).
 - **Union (`Frozen Terrain ∪ Frozen Server-Simulation Lockstep`, `61` terrain + `27` lockstep
   traces, including frozen `bigtree-ceiling`):** `1,407 / 1,427` (**`98.6%`** reachable; raw
@@ -469,8 +469,8 @@ denominators equal `Raw B total - Dead B`.
 | `BiomeGenSky` | 6 / 6 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
 | `BiomeGenSwamp` | 1 / 1 | 0 / 0 (n/a) | 0 / 0 (n/a) | 0 | n/a | n/a | 0 |
 | `BiomeGenTaiga` | 4 / 4 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 | 2 / 2 (100.0%) | 2 / 2 (100.0%) | 0 |
-| **TOTAL (vanilla 41)** | **1,995 -> 2,005 / 2,046 (98.0%)** | **1,400 / 1,470 (95.2%)** | **1,407 / 1,470 (95.7%)** | **43** | **1,400 / 1,427 (98.1%)** | **1,407 / 1,427 (98.6%)** | **20** |
-| **TOTAL (all 42)** | **1,995 -> 2,005 / 2,375 (84.4%)** | **1,400 / 1,614 (86.7%)** | **1,407 / 1,614 (87.2%)** | **187** | **1,400 / 1,427 (98.1%)** | **1,407 / 1,427 (98.6%)** | **20** |
+| **TOTAL (vanilla 41)** | **1,995 -> 2,005 / 2,046 (98.0%)** | **<!-- worldline:value pin.b173.vanilla.worldgen.cov.mapped.vanilla41.branches.ratio_pct -->1,400 / 1,470 (95.2%)<!-- /worldline:value -->** | **1,407 / 1,470 (95.7%)** | **<!-- worldline:value cov.b173.worldgen.dead_b_vanilla41 -->43<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.reach_branches_pct -->1,400 / 1,427 (98.1%)<!-- /worldline:value -->** | **1,407 / 1,427 (98.6%)** | **20** |
+| **TOTAL (all <!-- worldline:value worldgen.b173.classes -->42<!-- /worldline:value -->)** | **1,995 -> 2,005 / 2,375 (84.4%)** | **<!-- worldline:value cov.b173.worldgen.all42_raw_branches_pct -->1,400 / 1,614 (86.7%)<!-- /worldline:value -->** | **1,407 / 1,614 (87.2%)** | **<!-- worldline:value cov.b173.worldgen.dead_b -->187<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.worldgen.reach_branches_pct -->1,400 / 1,427 (98.1%)<!-- /worldline:value -->** | **1,407 / 1,427 (98.6%)** | **20** |
 
 ### Exhaustive reachability audit of all 214 raw missed branches (standalone & union)
 
@@ -673,13 +673,13 @@ end <chunk_count>
   1.2.5 traces (268 JVM checks: 2 mapped + 2 official per trace), **0 divergences** occur because
   no worldgen operand produces `NaN`.
 
-### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/worldgen/`, 67 traces, 23/23 biomes)
+### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/worldgen/`, <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> traces, 23/23 biomes)
 
 Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
-(`evidence.sha256=814f413e5194ff57f0742786c8badcc711d9ad2f8aefabe84fdfa6fc632afb53`, bound in
+(`evidence.sha256=`<!-- worldline:value pin.125.vanilla.worldgen.evidence_sha256 -->814f413e5194ff57f0742786c8badcc711d9ad2f8aefabe84fdfa6fc632afb53<!-- /worldline:value -->, bound in
 `evidence/manifest.properties`).
 
-#### Origin-halo suite (`seeds.txt` / `digests.sha256` — 10 seeds x 3 dims = 30 traces)
+#### Origin-halo suite (`seeds.txt` / `digests.sha256` — 10 seeds x 3 dims = <!-- worldline:value worldgen.125.seeds -->30<!-- /worldline:value --> traces)
 
 | Name | Seed | Dim 0 (`Overworld`) SHA-256 | Dim -1 (`Nether`) SHA-256 | Dim 1 (`The End`) SHA-256 |
 | --- | ---: | --- | --- | --- |
@@ -694,7 +694,7 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
 | `gen-20` | `911904334172579114` | `4b64a4a23e046ca9c5997ae9b85e055c1551d9d1f58fada22face99ba8873629` | `b7250f145e6a5dd761408ed13f160116280df79f03658d4c5a3f7c028c13df04` | `d4e6cf933761b3793e4ebcebc286552f1f8f1ee86ac8a5bfa3d103d0b4445fbb` |
 | `gen-30` | `-6170804135334894657` | `db0f6beb28b0cf7a3b4f5f342a39436b507e0454ae3065481256b96a597e6eec` | `75fb2bef69fc8f9f0a98f1474152e461d3ba79799ee976842365ce1a9b6d587f` | `962c4d997eb2691c9418c8fc5647eb08436b011a6d5a622fb46db725e1fee339` |
 
-#### Real-start suite (`real-start-seeds.txt` / `real-start-digests.sha256` — 3 traces)
+#### Real-start suite (`real-start-seeds.txt` / `real-start-digests.sha256` — <!-- worldline:value worldgen.125.real_start -->3<!-- /worldline:value --> traces)
 
 | Name | Seed | Dim | Frozen `terrain-trace 2` SHA-256 |
 | --- | ---: | ---: | --- |
@@ -702,7 +702,7 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
 | `real-start-gen-1` | `8787651006512074765` | `0` | `884592fe9df5ea980d1d065afb3f0c95a6f5f9e1919471d1c392e7bcb2a60b61` |
 | `real-start-gen-5` | `-4747530612147631737` | `0` | `b517154108a3e8705f68616873840ef5e0f52b316f1fe06ba38d0028325be4a8` |
 
-#### Targeted `WorldType` & structure suite (`targeted-cases.txt` / `targeted-digests.sha256` — 34 traces)
+#### Targeted `WorldType` & structure suite (`targeted-cases.txt` / `targeted-digests.sha256` — <!-- worldline:value worldgen.125.targeted -->34<!-- /worldline:value --> traces)
 
 | Name | Seed | `WorldType` | Dim | Target / Load region | Frozen `terrain-trace 2` SHA-256 |
 | --- | ---: | --- | ---: | --- | --- |
@@ -741,10 +741,10 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
 | `desert-tree-3` | `-8349611267538200419` | `DEFAULT` | `0` | `[-30..-23] x [9..15]` / `[-32..-21] x [7..17]` | `99c3c2ebf80535bc0564c892e8961f7b89da562943a6cf4dd3bfa08f3ca9e257` |
 | `sh5-lad-37-1` | `4927516822436584786` | `DEFAULT` | `0` | `[-42..-36] x [-30..-24]` / `[-44..-34] x [-32..-22]` | `6d88f2458c0e58a7b5156331859e106a15c2a02777ea6aafdcc2d80e9c54da4c` |
 
-### JaCoCo 0.8.12 worldgen coverage (Minecraft 1.2.5 mapped twin, 153 classes)
+### JaCoCo 0.8.12 worldgen coverage (Minecraft 1.2.5 mapped twin, <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes)
 
 Measured by `java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage --game 1.2.5` across
-all 67 mapped-twin runs (152 of 153 classes executed; `88` provably dead branches in
+all <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> mapped-twin runs (152 of <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes executed; <!-- worldline:value cov.125.worldgen.dead_b -->88<!-- /worldline:value --> provably dead branches in
 `tools/harness/subsystems/unreachable.tsv`, `0` conflicts):
 
 | Subsystem | Classes | Lines | Raw Branches | Dead B | Reach Branches | Instructions |
@@ -755,13 +755,13 @@ all 67 mapped-twin runs (152 of 153 classes executed; `88` provably dead branche
 | Noise, caves & ravines (`MapGen*`) | 12 | 576 / 647 (89.0%) | 408 / 454 (89.9%) | 15 | 408 / 439 (92.9%) | 3,995 / 4,274 (93.5%) |
 | Structures (Mineshaft / Stronghold / Village / Nether Fortress) | 68 | 2,833 / 2,915 (97.2%) | 1,365 / 1,521 (89.7%) | 16 | 1,365 / 1,505 (90.7%) | 25,145 / 25,537 (98.5%) |
 | `WorldGenerator` features | 30 | 1,150 / 1,187 (96.9%) | 1,231 / 1,304 (94.4%) | 26 | 1,231 / 1,278 (96.3%) | 8,519 / 8,664 (98.3%) |
-| **TOTAL (all 153 classes)** | **153** | **6,274 / 6,563 (95.6%)** | **3,802 / 4,173 (91.1%)** | **88** | **3,802 / 4,085 (93.1%)** | **48,984 / 50,273 (97.4%)** |
+| **TOTAL (all <!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value --> classes)** | **<!-- worldline:value worldgen.125.classes -->153<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.worldgen.cov.mapped.lines.ratio_pct -->6,274 / 6,563 (95.6%)<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.worldgen.cov.mapped.branches.ratio_pct -->3,802 / 4,173 (91.1%)<!-- /worldline:value -->** | **<!-- worldline:value cov.125.worldgen.dead_b -->88<!-- /worldline:value -->** | **<!-- worldline:value cov.125.worldgen.reach_branches_pct -->3,802 / 4,085 (93.1%)<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.worldgen.cov.mapped.instructions.ratio_pct -->48,984 / 50,273 (97.4%)<!-- /worldline:value -->** |
 
 - **Dead-class audit:** The sole class at `0%` is `ComponentStrongholdRightTurn` (`dead-class:rta-unreachable`
   in `unreachable.tsv`). In vanilla 1.2.5, `ComponentStrongholdRightTurn extends ComponentStrongholdLeftTurn`
   without overriding static `findValidPlacement(...)`, so `StructureStrongholdPieces` always
   constructs `ComponentStrongholdLeftTurn` instead.
-- **Remaining `283` uncovered reachable branches (`4,085 - 3,802`):**
+- **Remaining <!-- worldline:value cov.125.worldgen.rem_reach_branches -->283<!-- /worldline:value --> uncovered reachable branches (`4,085 - 3,802`):**
   - Tick-only / locator / harness-fixed paths: `MapGenStructure` (`24`, Eye of Ender / nearest
     structure lookup), `WorldChunkManagerHell` (`15`), `BiomeCache` (`10`), `WorldChunkManager`
     (`10`, non-null reuse arrays & ambient height temperature/rainfall), `BiomeGenBase` (`9`),

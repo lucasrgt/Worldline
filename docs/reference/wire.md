@@ -341,22 +341,22 @@ Wire baselines are bound under their own `wire` domain PINs in `evidence/manifes
 leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 
 - **`evidence/b1.7.3/vanilla/wire/PIN`** (`schema=2`, `game=b1.7.3`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=6384e172f53191d1b42a7837cc98e465cc49dd38321cfd38e6006c8a55bfba8b`,
-  `coverage.packet-dirs=64/71`, `coverage.reachable-packet-dirs=64/64`)
+  `evidence.sha256=`<!-- worldline:value pin.b173.vanilla.wire.evidence_sha256 -->6384e172f53191d1b42a7837cc98e465cc49dd38321cfd38e6006c8a55bfba8b<!-- /worldline:value -->,
+  `coverage.packet-dirs=`<!-- worldline:value pin.b173.vanilla.wire.cov.packet-dirs -->64/71<!-- /worldline:value -->, `coverage.reachable-packet-dirs=`<!-- worldline:value pin.b173.vanilla.wire.cov.reachable-packet-dirs -->64/64<!-- /worldline:value -->)
 - **`evidence/1.2.5/vanilla/wire/PIN`** (`schema=2`, `game=1.2.5`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=8d7ae272ede5f22cc42b558b306ef83b8bc2e4a0eeaf83e505269b358aff86c6`,
-  `coverage.packet-dirs=78/85`, `coverage.reachable-packet-dirs=78/78`)
+  `evidence.sha256=`<!-- worldline:value pin.125.vanilla.wire.evidence_sha256 -->8d7ae272ede5f22cc42b558b306ef83b8bc2e4a0eeaf83e505269b358aff86c6<!-- /worldline:value -->,
+  `coverage.packet-dirs=`<!-- worldline:value pin.125.vanilla.wire.cov.packet-dirs -->78/85<!-- /worldline:value -->, `coverage.reachable-packet-dirs=`<!-- worldline:value pin.125.vanilla.wire.cov.reachable-packet-dirs -->78/78<!-- /worldline:value -->)
 
 | Mode | Evidence path | Packets | Entities | Chunks | `session.sha256` | `client-state.sha256` |
 | --- | --- | ---: | ---: | ---: | --- | --- |
-| `b1.7.3` single | `tools/harness/wire/evidence/` | 953 | 11 | 150 | `682328e33a53442d3d742e46c2fce60eb493dcf124714c29d35266cd242dc219` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
-| `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | 626 | 3 | 98 | `5eb87d30c7c9ff5906db285a6cc62c1ef767aff18bbcac9853b1f088cee9337b` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
-| `b1.7.3 --session rare` | `tools/harness/wire/evidence/b1.7.3-rare/` | 1737 | 36 | 114 | `6cdd7068ca7786fbea20a108392994518ece7d79cbecfcece44a29c736db05b3` | `e233f4dcb353329768176f15b411caba56254e26a87e303a3615c2bda3ac440b` |
-| `b1.7.3 --session rare-multi` | `tools/harness/wire/evidence/b1.7.3-rare-multi/` | 515 | 4 | 98 | `5d68e53b50487220b0297b1d75f5d4c298da97ae65c8d16828db46abc5581ad8` | `9af9bab13ad6fa9f8a8546e63d6248c277023ddf34051f17f46ea81ba182b04f` |
-| `1.2.5` single | `tools/harness/wire/evidence/1.2.5/` | 1275 | 15 | 147 | `65a89dbbcb8b3c32287b39cfb3561f6c952b1f6fb6cf4ce6c954a5f0ae0b44ab` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
-| `1.2.5 --multi` | `tools/harness/wire/evidence/1.2.5-multi/` | 691 | 3 | 98 | `64fe416bfd236ad485b4c30de171ca2c800cde07fed95483e2f6a8ee1ac283a1` | `1d046421e69d660edd0648945c7f58ffc9162809d81e43a0f04a0e2f8bda479c` |
-| `1.2.5 --session rare` | `tools/harness/wire/evidence/1.2.5-rare/` | 2559 | 41 | 166 | `e7b85551cb944a3a16b9e0c3b7ae5b292a676b7c2a40c2585d6c91b05e05692e` | `f312773e145541c8d59c82f13d3365cc0e1c3fa31c1f6fac997e16916dd8a963` |
-| `1.2.5 --session rare-multi` | `tools/harness/wire/evidence/1.2.5-rare-multi/` | 711 | 4 | 98 | `80a0050649c82fbdb054fea597369f5d086419f0e17e3e1148daecd31bc5138f` | `91e7c889ce376aacdd1df7455402edec40e56d18cf34542c17849ccd7c70baf9` |
+| `b1.7.3` single | `tools/harness/wire/evidence/` | <!-- worldline:value wire.b173_single.packets -->953<!-- /worldline:value --> | <!-- worldline:value wire.b173_single.entities -->11<!-- /worldline:value --> | <!-- worldline:value wire.b173_single.chunks -->150<!-- /worldline:value --> | `682328e33a53442d3d742e46c2fce60eb493dcf124714c29d35266cd242dc219` | `3196b5914227f5ca8d318e1166cc26e76188bcf64a41dde226cfd1f8dce01589` |
+| `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | <!-- worldline:value wire.b173_multi.packets -->626<!-- /worldline:value --> | <!-- worldline:value wire.b173_multi.entities -->3<!-- /worldline:value --> | <!-- worldline:value wire.b173_multi.chunks -->98<!-- /worldline:value --> | `5eb87d30c7c9ff5906db285a6cc62c1ef767aff18bbcac9853b1f088cee9337b` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
+| `b1.7.3 --session rare` | `tools/harness/wire/evidence/b1.7.3-rare/` | <!-- worldline:value wire.b173_rare.packets -->1737<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare.entities -->36<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare.chunks -->114<!-- /worldline:value --> | `6cdd7068ca7786fbea20a108392994518ece7d79cbecfcece44a29c736db05b3` | `e233f4dcb353329768176f15b411caba56254e26a87e303a3615c2bda3ac440b` |
+| `b1.7.3 --session rare-multi` | `tools/harness/wire/evidence/b1.7.3-rare-multi/` | <!-- worldline:value wire.b173_rare_multi.packets -->515<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare_multi.entities -->4<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare_multi.chunks -->98<!-- /worldline:value --> | `5d68e53b50487220b0297b1d75f5d4c298da97ae65c8d16828db46abc5581ad8` | `9af9bab13ad6fa9f8a8546e63d6248c277023ddf34051f17f46ea81ba182b04f` |
+| `1.2.5` single | `tools/harness/wire/evidence/1.2.5/` | <!-- worldline:value wire.125_single.packets -->1275<!-- /worldline:value --> | <!-- worldline:value wire.125_single.entities -->15<!-- /worldline:value --> | <!-- worldline:value wire.125_single.chunks -->147<!-- /worldline:value --> | `65a89dbbcb8b3c32287b39cfb3561f6c952b1f6fb6cf4ce6c954a5f0ae0b44ab` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
+| `1.2.5 --multi` | `tools/harness/wire/evidence/1.2.5-multi/` | <!-- worldline:value wire.125_multi.packets -->691<!-- /worldline:value --> | <!-- worldline:value wire.125_multi.entities -->3<!-- /worldline:value --> | <!-- worldline:value wire.125_multi.chunks -->98<!-- /worldline:value --> | `64fe416bfd236ad485b4c30de171ca2c800cde07fed95483e2f6a8ee1ac283a1` | `1d046421e69d660edd0648945c7f58ffc9162809d81e43a0f04a0e2f8bda479c` |
+| `1.2.5 --session rare` | `tools/harness/wire/evidence/1.2.5-rare/` | <!-- worldline:value wire.125_rare.packets -->2559<!-- /worldline:value --> | <!-- worldline:value wire.125_rare.entities -->41<!-- /worldline:value --> | <!-- worldline:value wire.125_rare.chunks -->166<!-- /worldline:value --> | `e7b85551cb944a3a16b9e0c3b7ae5b292a676b7c2a40c2585d6c91b05e05692e` | `f312773e145541c8d59c82f13d3365cc0e1c3fa31c1f6fac997e16916dd8a963` |
+| `1.2.5 --session rare-multi` | `tools/harness/wire/evidence/1.2.5-rare-multi/` | <!-- worldline:value wire.125_rare_multi.packets -->711<!-- /worldline:value --> | <!-- worldline:value wire.125_rare_multi.entities -->4<!-- /worldline:value --> | <!-- worldline:value wire.125_rare_multi.chunks -->98<!-- /worldline:value --> | `80a0050649c82fbdb054fea597369f5d086419f0e17e3e1148daecd31bc5138f` | `91e7c889ce376aacdd1df7455402edec40e56d18cf34542c17849ccd7c70baf9` |
 
 Every mode was frozen from 2 identical sessions and then verified across 3 consecutive cold runs
 (`rm -rf .worldline/wire`, 2 fresh sessions per `verify`): 8 sessions per mode with identical trace
@@ -371,14 +371,14 @@ verifies, since their clicks already ran there.
 Packet coverage is measured over `(ID, direction)` pairs registered in `Packet.<clinit>` (`gt`/`ki` on
 Beta 1.7.3, `lx`/`abs` on Minecraft 1.2.5) and enforced by `WireCensusCheck`:
 
-- **Beta 1.7.3 (Protocol 14)**: 57 packet IDs, 71 registered `(ID, direction)` pairs (`21 C2S`,
-  `50 S2C`). Base (`base + multi`) covered `46/71` (`16 C2S`, `30 S2C`). With `rare + rare-multi`,
-  frozen sessions cover `64/71` (`19 C2S`, `45 S2C`) and `64/64` reachable pairs (`90%` total floor,
-  `100%` reachable floor).
-- **Minecraft 1.2.5 (Protocol 29)**: 68 packet IDs, 85 registered `(ID, direction)` pairs (`25 C2S`,
-  `60 S2C`). Base (`base + multi`) covered `58/85` (`18 C2S`, `40 S2C`). With `rare + rare-multi`,
-  frozen sessions cover `78/85` (`24 C2S`, `54 S2C`) and `78/78` reachable pairs (`91%` total floor,
-  `100%` reachable floor).
+- **Beta 1.7.3 (Protocol 14)**: 57 packet IDs, <!-- worldline:value wire.b173.pairs -->71<!-- /worldline:value --> registered `(ID, direction)` pairs (`21 C2S`,
+  `50 S2C`). Base (`base + multi`) covered <!-- worldline:value wire.b173.base_covered -->52<!-- /worldline:value -->/<!-- worldline:value wire.b173.pairs -->71<!-- /worldline:value --> (<!-- worldline:value wire.b173.base_c2s -->18<!-- /worldline:value --> C2S, <!-- worldline:value wire.b173.base_s2c -->34<!-- /worldline:value --> S2C). With `rare + rare-multi`,
+  frozen sessions cover <!-- worldline:value pin.b173.vanilla.wire.cov.packet-dirs -->64/71<!-- /worldline:value --> (<!-- worldline:value wire.b173.all_c2s -->19<!-- /worldline:value --> C2S, <!-- worldline:value wire.b173.all_s2c -->45<!-- /worldline:value --> S2C) and <!-- worldline:value pin.b173.vanilla.wire.cov.reachable-packet-dirs -->64/64<!-- /worldline:value --> reachable pairs (<!-- worldline:value pin.b173.vanilla.wire.floor.packet-dirs.pct -->90%<!-- /worldline:value --> total floor,
+  <!-- worldline:value pin.b173.vanilla.wire.floor.reachable-packet-dirs.pct -->100%<!-- /worldline:value --> reachable floor).
+- **Minecraft 1.2.5 (Protocol 29)**: 68 packet IDs, <!-- worldline:value wire.125.pairs -->85<!-- /worldline:value --> registered `(ID, direction)` pairs (`25 C2S`,
+  `60 S2C`). Base (`base + multi`) covered <!-- worldline:value wire.125.base_covered -->64<!-- /worldline:value -->/<!-- worldline:value wire.125.pairs -->85<!-- /worldline:value --> (<!-- worldline:value wire.125.base_c2s -->20<!-- /worldline:value --> C2S, <!-- worldline:value wire.125.base_s2c -->44<!-- /worldline:value --> S2C). With `rare + rare-multi`,
+  frozen sessions cover <!-- worldline:value pin.125.vanilla.wire.cov.packet-dirs -->78/85<!-- /worldline:value --> (<!-- worldline:value wire.125.all_c2s -->24<!-- /worldline:value --> C2S, <!-- worldline:value wire.125.all_s2c -->54<!-- /worldline:value --> S2C) and <!-- worldline:value pin.125.vanilla.wire.cov.reachable-packet-dirs -->78/78<!-- /worldline:value --> reachable pairs (<!-- worldline:value pin.125.vanilla.wire.floor.packet-dirs.pct -->91%<!-- /worldline:value --> total floor,
+  <!-- worldline:value pin.125.vanilla.wire.floor.reachable-packet-dirs.pct -->100%<!-- /worldline:value --> reachable floor).
 
 Rare field variants exercised across `rare` / `rare-multi` (and `base` where noted):
 

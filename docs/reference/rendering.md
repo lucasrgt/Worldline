@@ -11,15 +11,15 @@ The render & GUI oracle executes the real Minecraft Beta 1.7.3 client renderer a
 strictly offscreen on software Mesa `llvmpipe` with no visible window, no X11 or Wayland display
 connection, no wall clock, no background network or audio threads, and deterministically seeded
 randomness. It freezes raw framebuffer SHA-256 digests and perceptual-tolerant image statistics
-across **202 canonical scenes** and **1338 frames**: **167 still scenes** (`render-scene 1` /
+across **<!-- worldline:value render.b173.scenes -->202<!-- /worldline:value --> canonical scenes** and **<!-- worldline:value render.b173.total_frames.plain -->1338<!-- /worldline:value --> frames**: **<!-- worldline:value render.b173.still -->167<!-- /worldline:value --> still scenes** (`render-scene 1` /
 `render-evidence 1`; 19 baseline scenes, 49 coverage scenes, 76 probe scenes, 9 render noise
 scenes and 14 visual criteria scenes) covering Overworld
 & Nether terrain, the Beta 1.7.3 video options matrix, entity angle and hurt-effect closeups,
 first-person arm/item and F5 third-person views, block render-type closeups, every reachable
 `GuiScreen` subclass, container hover tooltips, a first-party procedural texture pack, GUI flows
 driven through real button, slot and key input, a frame per visible settings value, HUD and
-first-person overlays, client file paths and the vanilla pixel noise, plus **35 multi-tick animation sequences**
-(`render-scene 2` / `render-evidence 2`, 1171 frames) covering Beta 1.7.3 mob, player, damage and
+first-person overlays, client file paths and the vanilla pixel noise, plus **<!-- worldline:value render.b173.sequences -->35<!-- /worldline:value --> multi-tick animation sequences**
+(`render-scene 2` / `render-evidence 2`, <!-- worldline:value render.b173.seq_frames.plain -->1171<!-- /worldline:value --> frames) covering Beta 1.7.3 mob, player, damage and
 death animations, block cracks, the first-person swing, the portal texture, remote players,
 thrown, falling and primed entities, pistons, spawners, particles, weather, the held map and the
 statistics and achievement screens, with per-frame luminance delta grids. The `probe` scenes also write widget, field, slot and file dumps (see Scene
@@ -701,7 +701,7 @@ cave (`0.80x`); the blob and floor criteria catch them with gaps of `3.5x` to `2
 ## JaCoCo 0.8.12 render & GUI coverage (before vs after)
 
 Measured on the mapped client twin via `java -Xmx1g tools/harness/render/RenderOracle.java coverage`
-across all **143 Beta 1.7.3 client render, entity-renderer, tile-renderer, model, texture, GUI
+across all **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value --> Beta 1.7.3 client render, entity-renderer, tile-renderer, model, texture, GUI
 screen, HUD/widget, and settings classes** (rewritten bytecode dumped via `-Drender.dump` so every
 class ID matches without mismatch):
 

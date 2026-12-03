@@ -753,8 +753,8 @@ health, inventory and position, and then plays seeded or systematic input:
 `basics.trace` is published next to its script, because the script carries the comment line
 `# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
 bytes); the others are frozen by hash, and `verify`
-leaves each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all 45
-scripts runs 4 processes per case (2 mapped, 2 official).
+left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->45<!-- /worldline:value -->
+headless scripts runs 4 processes per case (2 mapped, 2 official).
 
 ## Coverage
 
@@ -1487,13 +1487,13 @@ leaves out the branches the ledger already holds.
 #### Beta 1.7.3 mod-surface recount
 
 The census in [mod-surface-b1.7.3](mod-surface-b1.7.3.md) was regenerated with the merged
-headless, connect and real-window client report (`merged-report.xml`, 74 cases) as its client
+headless, connect and real-window client report (`merged-report.xml`: <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->45<!-- /worldline:value --> headless, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->17<!-- /worldline:value --> connect, 12 real-window scripts / <!-- worldline:value manifest.b173.vanilla.client-simulation.window -->13<!-- /worldline:value --> window manifest entries) as its client
 JaCoCo input, the same 148-mod corpus and the same 192-scene render report:
 
-| Stage | Covered / 3,483 | Pct | Uncovered | Uncovered by status |
+| Stage | Covered / <!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value --> | Pct | Uncovered | Uncovered by status |
 | --- | ---: | ---: | ---: | --- |
 | 35 headless scripts + 192 render scenes | 3,426 / 3,483 | 98.4% | 57 | 41 client, 10 render-hook, 3 server, 3 unreachable-vanilla |
-| 74 client cases + 192 render scenes | **3,449 / 3,483** | **99.0%** | **34** | **21 client, 7 render-hook, 3 server, 3 unreachable-vanilla** |
+| 74 client cases + 192 render scenes | **<!-- worldline:value modsurface.b173.local.covered_ratio -->3,449 / 3,483<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.pct -->99.0%<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.uncovered -->34<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.status.uncovered_client -->21<!-- /worldline:value --> client, <!-- worldline:value modsurface.b173.local.status.uncovered_render_hook -->7<!-- /worldline:value --> render-hook, <!-- worldline:value modsurface.b173.local.status.uncovered_server -->3<!-- /worldline:value --> server, <!-- worldline:value modsurface.b173.local.status.uncovered_unreachable_vanilla -->3<!-- /worldline:value --> unreachable-vanilla** |
 
 23 surfaces moved to `covered-client` (20 `uncovered-client`, 3 `uncovered-render-hook`) and 26
 moved from `covered-render` to `covered-client`, because a non-render surface the client report
@@ -1577,16 +1577,16 @@ collecting new hazard call sites).
 
 ### Beta 1.7.3 client loader-neutrality results
 
-Every loader-neutral variant executes all 35 vanilla client-simulation cases in two isolated
+Every loader-neutral variant executes all <!-- worldline:value variant.b173.ornithe.client-simulation.cases -->35<!-- /worldline:value --> vanilla client-simulation cases in two isolated
 processes (2 official for `jar-mod`, 2 intermediary for `knot`) and diffs the agreed trace against
 the frozen vanilla reference.
 
 | Variant | Launch / Twins | 2-Proc MATCH | Byte-identical to vanilla | Divergent cases | Audited hazards |
 | --- | --- | --- | --- | --- | --- |
-| `modloadermp` | `jar-mod` (`official,official`) | 35/35 | 7/35 (`beds`, `exploring`, `feel-hazards`, `feel-weather-portal`, `fluids`, `portal`, `settings-keys`) | 28/35 | 10 sites |
-| `stationapi` | `knot` (`intermediary,intermediary`) | 35/35 | 4/35 (`basics`, `basics-logic-only`, `exploring`, `settings-keys`) | 31/35 | 198 sites + 8 archives |
-| `forge-1.0.6` | `jar-mod` (`official,official`) | 35/35 | 1/35 (`settings-keys`) | 34/35 | 24 sites |
-| `ornithe` | `knot` (`intermediary,intermediary`) | 35/35 | 35/35 (every headless vanilla client script, `trace 1..5`) | 0/35 | 6 sites |
+| `modloadermp` | `jar-mod` (`official,official`) | <!-- worldline:value variant.b173.modloadermp.client-simulation.cases -->35<!-- /worldline:value -->/<!-- worldline:value variant.b173.modloadermp.client-simulation.cases -->35<!-- /worldline:value --> | 7/<!-- worldline:value variant.b173.modloadermp.client-simulation.cases -->35<!-- /worldline:value --> (`beds`, `exploring`, `feel-hazards`, `feel-weather-portal`, `fluids`, `portal`, `settings-keys`) | 28/<!-- worldline:value variant.b173.modloadermp.client-simulation.cases -->35<!-- /worldline:value --> | 10 sites |
+| `stationapi` | `knot` (`intermediary,intermediary`) | <!-- worldline:value variant.b173.stationapi.client-simulation.cases -->35<!-- /worldline:value -->/<!-- worldline:value variant.b173.stationapi.client-simulation.cases -->35<!-- /worldline:value --> | 4/<!-- worldline:value variant.b173.stationapi.client-simulation.cases -->35<!-- /worldline:value --> (`basics`, `basics-logic-only`, `exploring`, `settings-keys`) | 31/<!-- worldline:value variant.b173.stationapi.client-simulation.cases -->35<!-- /worldline:value --> | 198 sites + 8 archives |
+| `forge-1.0.6` | `jar-mod` (`official,official`) | <!-- worldline:value variant.b173.forge-1.0.6.client-simulation.cases -->35<!-- /worldline:value -->/<!-- worldline:value variant.b173.forge-1.0.6.client-simulation.cases -->35<!-- /worldline:value --> | 1/<!-- worldline:value variant.b173.forge-1.0.6.client-simulation.cases -->35<!-- /worldline:value --> (`settings-keys`) | 34/<!-- worldline:value variant.b173.forge-1.0.6.client-simulation.cases -->35<!-- /worldline:value --> | 24 sites |
+| `ornithe` | `knot` (`intermediary,intermediary`) | <!-- worldline:value variant.b173.ornithe.client-simulation.cases -->35<!-- /worldline:value -->/<!-- worldline:value variant.b173.ornithe.client-simulation.cases -->35<!-- /worldline:value --> | <!-- worldline:value variant.b173.ornithe.client-simulation.cases -->35<!-- /worldline:value -->/<!-- worldline:value variant.b173.ornithe.client-simulation.cases -->35<!-- /worldline:value --> (every headless vanilla client script, `trace 1..5`) | 0/<!-- worldline:value variant.b173.ornithe.client-simulation.cases -->35<!-- /worldline:value --> | 6 sites |
 
 Exact bytecode-verified divergence causes (each case's exact first tick is recorded in its PIN):
 
@@ -1773,7 +1773,7 @@ every vanilla method a `driver125` boundary overrides, with one status column (`
 
 ### Frozen 1.2.5 scripts (`evidence/1.2.5/vanilla/client-simulation/`)
 
-Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all 26 headless and 6 connect
+Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all <!-- worldline:value manifest.125.vanilla.client-simulation.headless -->26<!-- /worldline:value --> headless and <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->6<!-- /worldline:value --> connect
 scripts verified 4/4 MATCH: 2 official + 2 mapped headless JVMs, `-Xmx1g`, max 2 concurrent game
 processes; connect mode pairs the client with the untouched 1.2.5 official server via
 `tools/harness/clientstep/server125/ClientstepServer125.java`):
@@ -1819,18 +1819,18 @@ processes; connect mode pairs the client with the untouched 1.2.5 official serve
 | --- | ---: | --- | --- | --- |
 | `gl` | 21 | `172/2,940` -> `208/3,101` (6.7%) | `9/212` -> `11/218` (5.0%) | `18/91` -> `21/94` |
 | `library` | 42 | `540/3,954` -> `0/2,830` (0.0%) | `36/269` -> `0/202` (0.0%) | `22/246` -> `0/208` |
-| `logic` | 694 | `117,621/241,540` -> `203,993/240,293` (48.7% -> 84.9%) | `9,333/23,845` -> `17,459/23,886` (39.1% -> 73.1%) | `3,257/5,725` -> `4,866/5,741` |
-| `network` | 89 | `393/12,883` -> `8,912/12,985` (3.1% -> 68.6%) | `6/843` -> `454/843` (0.7% -> 53.9%) | `3/639` -> `463/656` |
-| `render` | 150 | `49,201/79,540` -> `71,134/81,645` (61.9% -> 87.1%) | `2,076/3,885` -> `3,002/3,905` (53.4% -> 76.9%) | `545/742` -> `673/743` |
+| `logic` | 694 | `117,621/241,540` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.comma_compact -->203,993/240,293<!-- /worldline:value --> (48.7% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.pct -->84.9%<!-- /worldline:value -->) | `9,333/23,845` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.comma_compact -->17,459/23,886<!-- /worldline:value --> (39.1% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.pct -->73.1%<!-- /worldline:value -->) | `3,257/5,725` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.methods.comma_compact -->4,866/5,741<!-- /worldline:value --> |
+| `network` | 89 | `393/12,883` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.comma_compact -->8,912/12,985<!-- /worldline:value --> (3.1% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.pct -->68.6%<!-- /worldline:value -->) | `6/843` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.comma_compact -->454/843<!-- /worldline:value --> (0.7% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.pct -->53.9%<!-- /worldline:value -->) | `3/639` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.methods.comma_compact -->463/656<!-- /worldline:value --> |
+| `render` | 150 | `49,201/79,540` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.render.instructions.comma_compact -->71,134/81,645<!-- /worldline:value --> (61.9% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.render.instructions.pct -->87.1%<!-- /worldline:value -->) | `2,076/3,885` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.render.branches.comma_compact -->3,002/3,905<!-- /worldline:value --> (53.4% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.render.branches.pct -->76.9%<!-- /worldline:value -->) | `545/742` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.render.methods.comma_compact -->673/743<!-- /worldline:value --> |
 | `sound` | 80 | `63/43,482` -> `63/43,491` (0.1%) | `0/4,174` -> `0/4,174` (0.0%) | `3/913` -> `3/914` |
-| **`mod-used` (census)** | **204** | **`93,907/150,501` -> `128,903/151,204` (62.4% -> 85.3%)** | **`6,224/12,595` -> `9,658/12,986` (49.4% -> 74.4%)** | **`2,080/2,903` -> `2,648/2,975`** |
+| **`mod-used` (census)** | **204** | **`93,907/150,501` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.instructions.comma_compact -->128,903/151,204<!-- /worldline:value --> (62.4% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.instructions.pct -->85.3%<!-- /worldline:value -->)** | **`6,224/12,595` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.branches.comma_compact -->9,658/12,986<!-- /worldline:value --> (49.4% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.branches.pct -->74.4%<!-- /worldline:value -->)** | **`2,080/2,903` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.methods.comma_compact -->2,648/2,975<!-- /worldline:value -->** |
 
 Headless alone (`26` runs) covers `logic` `198,884 / 240,293` (82.8%) instructions and
-`16,922 / 23,886` (70.8%) branches (`network` 8.3% instructions / 5.2% branches). Adding the `6`
-connect runs brings `logic` to `203,993 / 240,293` (84.9%) instructions and `17,459 / 23,886` (73.1%)
-branches (`17,459 / 23,515` = **74.2%** after subtracting the 371 dead `logic` branches verified by
+`16,922 / 23,886` (70.8%) branches (`network` 8.3% instructions / 5.2% branches). Adding the <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->6<!-- /worldline:value -->
+connect runs brings `logic` to <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.comma -->203,993 / 240,293<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.pct -->84.9%<!-- /worldline:value -->) instructions and <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.comma -->17,459 / 23,886<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.pct -->73.1%<!-- /worldline:value -->)
+branches (<!-- worldline:value cov.125.client.cat.logic.reach_branches -->17,459 / 23,515<!-- /worldline:value --> = **<!-- worldline:value cov.125.client.cat.logic.reach_branches.pct -->74.2%<!-- /worldline:value -->** after subtracting the <!-- worldline:value cov.125.client.cat.logic.dead_b -->371<!-- /worldline:value --> dead `logic` branches verified by
 `UnreachableLedgerCheck --strict` in `tools/harness/subsystems/unreachable.tsv`), and `network` to
-`8,912 / 12,985` (68.6%) instructions and `454 / 843` (53.9%) branches:
+<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.comma -->8,912 / 12,985<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.instructions.pct -->68.6%<!-- /worldline:value -->) instructions and <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.comma -->454 / 843<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.network.branches.pct -->53.9%<!-- /worldline:value -->) branches:
 
 - Controllers & MP runtime: `PlayerControllerSP` 414/426 instr, 31/44 br; `PlayerControllerCreative`
   129/178 instr, 5/14 br; `PlayerControllerMP` 676/740 instr, 45/70 br; `NetClientHandler`
@@ -1850,7 +1850,7 @@ branches (`17,459 / 23,515` = **74.2%** after subtracting the 371 dead `logic` b
 
 Remaining uncovered official 1.2.5 client code falls into clear buckets:
 
-- **Dead code proven in `unreachable.tsv` (459 branches / 178 methods total; 371 branches / 91
+- **Dead code proven in `unreachable.tsv` (<!-- worldline:value unreachable.125.client.dead_branches -->459<!-- /worldline:value --> branches / <!-- worldline:value unreachable.125.client.dead_methods -->178<!-- /worldline:value --> methods total; <!-- worldline:value cov.125.client.cat.logic.dead_b -->371<!-- /worldline:value --> branches / <!-- worldline:value cov.125.client.cat.logic.dead_m -->91<!-- /worldline:value -->
   methods in `logic`):** closed-JAR RTA and bytecode constant proofs (`ChunkProviderLoadOrGenerate`
   84, `EntityRenderer` 22, `Entity` 21, `Minecraft` 17, `LongHashMapEntry` 14, `IntHashMapEntry`
   14, `ChunkProviderEnd` 11, `ComponentStrongholdRightTurn` 10, `World` 8, `ChunkProviderHell` 7,

@@ -10,8 +10,8 @@ since: 2.0
 Worldline pins a dedicated Protocol 29 (`1.2.5/vanilla/protocol`) wire suite under
 [`evidence/1.2.5/vanilla/protocol/`](../../evidence/1.2.5/vanilla/protocol/suite.tsv) executed by
 [`tools/harness/protocol125/Protocol29Oracle.java`](../../tools/harness/protocol125/Protocol29Oracle.java).
-Unlike Beta 1.7.3's 577-row general server suite (kept unchanged under
-`evidence/b1.7.3/vanilla/protocol/`), this 33-scenario suite targets every Protocol 29 packet,
+Unlike Beta 1.7.3's <!-- worldline:value protocol.b173.total -->577<!-- /worldline:value -->-row general server suite (kept unchanged under
+`evidence/b1.7.3/vanilla/protocol/`), this <!-- worldline:value protocol.125.total -->33<!-- /worldline:value -->-scenario suite targets every Protocol 29 packet,
 container, tile-entity, entity-metadata, world-event, explosion, weather, creative/abilities,
 kick, and dimension-respawn surface exercised by Minecraft 1.2.5 mods and mapped in
 [`tools/harness/subsystems/mod-surface-1.2.5.tsv`](../../tools/harness/subsystems/mod-surface-1.2.5.tsv).
@@ -22,7 +22,7 @@ host-wide `GameSlots` slot acquisition, `nogui`, fixed `level-seed=125290040`, i
 directory, ephemeral `127.0.0.1` port) **twice sequentially** (strictly one game JVM at a time),
 drives real TCP loopback sockets with polling-based bounded deadlines (no fixed sleeps), and fails
 if Run 1 and Run 2 diverge by a single byte. Full `verify` and `freeze` write receipts beside the
-PIN via `VerifyReceipt`. All 33 scenarios are frozen on canonical Temurin 8
+PIN via `VerifyReceipt`. All <!-- worldline:value protocol.125.total -->33<!-- /worldline:value --> scenarios are frozen on canonical Temurin 8
 (`temurin-1.8.0_514-b01`) and cross-verified byte-for-byte on secondary JDK 21 (`21.0.13+9`).
 
 ## Usage
@@ -46,24 +46,24 @@ The 1.2.5 mod-surface census identifies 27 network/packet/container/tile-entity 
 `DataWatcher`, `Container`, `EntityPlayerMP`, `TileEntity#getDescriptionPacket`, and
 `ServerConfigurationManager#sendPacketToPlayersAroundPoint`), plus 14 client-side multiplayer
 packet receiver hooks. With `Packet250CustomPayload` (5 rows) reclassified from `uncovered-other`
-to `covered-wire`, the census records `20` `covered-wire` rows and `0` `uncovered-other` rows.
-The 33 scenarios map all 68 Protocol 29 server `Packet*` classes across ten mod-surface pillars:
+to `covered-wire`, the census records <!-- worldline:value modsurface.125.local.status.covered_wire -->20<!-- /worldline:value --> `covered-wire` rows and `0` `uncovered-other` rows.
+The <!-- worldline:value protocol.125.total -->33<!-- /worldline:value --> scenarios map all 68 Protocol 29 server `Packet*` classes across <!-- worldline:value protocol.125.pillars -->11<!-- /worldline:value --> mod-surface pillars:
 
 | Pillar | Scenarios | Packet IDs exercised | `mod-surface-1.2.5.tsv` & server surfaces covered |
 | --- | ---: | --- | --- |
-| `login-handshake` | 4 | `0xFE`, `0xFF`, `0x02`, `0x01`, `0x06`, `0xCA`, `0xC9`, `0x32`, `0x33`, `0x0D`, `0x04`, `0x68`, `0x08`, `0x2B`, `0xFA` | Protocol 29 login/handshake, Anvil chunk stream, Forge `Packet1Login` `serverMode` flag and `REGISTER` handshake compatibility |
-| `custom-payload` | 4 | `0xFA`, `0x03`, `0x0C`, `0x0F`, `0x35` | `Packet250CustomPayload` (`class`, `<init>`, `channel`, `data`, `length`), `Packet`, `NetServerHandler#sendPacket`, fragmentation, bounds, pre/post-login interleaved multi-client traffic |
-| `tile-entities` | 3 | `0x84`, `0x82`, `0x35`, `0x36`, `0x3D`, `0x32`, `0x33` | `TileEntity#getDescriptionPacket` (`TileEntityMobSpawner` -> `0x84`, `TileEntitySign` -> `0x82`), post-reload sign edit lock, plus chest/furnace/dispenser/brewing/enchanting/note/jukebox/piston tile entities |
-| `windows` | 5 | `0x64`, `0x65`, `0x66`, `0x67`, `0x68`, `0x69`, `0x6A`, `0x6B`, `0x6C`, `0x36` | `Container` (`Workbench`, `Chest` & `InventoryLargeChest`, `Furnace`, `BrewingStand`, `Enchantment`, `Dispenser`, `Player`), `ICrafting#updateCraftingInventoryInfo`, shift-click, outside drop (`-999`), reject/resync, S2C forced close |
-| `items-nbt` | 1 | `0x67`, `0x68`, `0x66`, `0x6B`, `0x05`, `0x15`, `0x83` | Conditional GZIP `NBTTagCompound` (`CompressedStreamTools`), equipment broadcast (`0x05`), damaged tools/armor, dyed wool, potions, stack split/merge, filled map updates (`0x83`) |
-| `entities` | 8 | `0x14`, `0x15`, `0x16`, `0x17`, `0x18`, `0x19`, `0x1A`, `0x1C`, `0x1D`, `0x1F..0x23`, `0x26..0x2A`, `0x12`, `0x07`, `0x09` | `DataWatcher` types `0/1/2/4`, all 25 spawnable 1.2.5 mobs (passive, golems, hostiles, EnderDragon + EnderCrystal), all 16 vehicle/projectile/falling types, `EntityPainting`, `AttachEntity` (3 mounts), potion add/remove, motion/headYaw/collect/animations |
-| `block-events` | 1 | `0x36`, `0x35`, `0x34`, `0x3D`, `0x0E`, `0x0F` | Note block 5 instruments/pitch, normal & sticky piston extend/retract, chest viewer count, `MultiBlockChange`, `DoorChange` (`1001/1002/1003/2000/2001`), block dig `0/2/3` |
-| `explosions` | 1 | `0x3C`, `0x1C`, `0x08`, `0x17`, `0x18`, `0x28` | TNT (`r=4.0`) and Creeper (`r=3.0`) `Packet60Explosion` affected-block offset records, player `0x1C` velocity knockback, survival `0x08` damage |
-| `weather-time` | 2 | `0x04`, `0x46`, `0x47`, `0x11`, `0x12`, `0x13`, `0x09` | `UpdateTime`, `GameState` (`0` invalid bed, `1` rain start, `2` rain stop, `3` gamemode), live thunder `Packet71Weather` lightning bolt (`type=1`), bed sleep & wake |
-| `abilities-creative` | 1 | `0xCA`, `0x6B`, `0x2B`, `0x08`, `0x12`, `0x26`, `0xC8` | Creative/Survival `PlayerAbilities` flags & C2S toggle, `CreativeSetSlot` create/NBT/clear/drop-1 + survival rejection, XP bar/level/total, food/saturation drain & restore, `Statistic` `0xC8` |
-| `login-kicks` | 3 | `0xFE`, `0xFF`, `0x01..0x03`, `0x09..0x10`, `0x0D`, `0x33`, `0xC9` | Duplicate login, server full, admin kick + `0xC9` offline, ban/IP-ban, whitelist, chat long/illegal/spam, illegal stance/position/speed/flying, unexpected post-login packet, death & Overworld/Nether portal `Packet9Respawn` |
+| `login-handshake` | <!-- worldline:value protocol.125.pillar.login-handshake -->4<!-- /worldline:value --> | `0xFE`, `0xFF`, `0x02`, `0x01`, `0x06`, `0xCA`, `0xC9`, `0x32`, `0x33`, `0x0D`, `0x04`, `0x68`, `0x08`, `0x2B`, `0xFA` | Protocol 29 login/handshake, Anvil chunk stream, Forge `Packet1Login` `serverMode` flag and `REGISTER` handshake compatibility |
+| `custom-payload` | <!-- worldline:value protocol.125.pillar.custom-payload -->4<!-- /worldline:value --> | `0xFA`, `0x03`, `0x0C`, `0x0F`, `0x35` | `Packet250CustomPayload` (`class`, `<init>`, `channel`, `data`, `length`), `Packet`, `NetServerHandler#sendPacket`, fragmentation, bounds, pre/post-login interleaved multi-client traffic |
+| `tile-entities` | <!-- worldline:value protocol.125.pillar.tile-entities -->3<!-- /worldline:value --> | `0x84`, `0x82`, `0x35`, `0x36`, `0x3D`, `0x32`, `0x33` | `TileEntity#getDescriptionPacket` (`TileEntityMobSpawner` -> `0x84`, `TileEntitySign` -> `0x82`), post-reload sign edit lock, plus chest/furnace/dispenser/brewing/enchanting/note/jukebox/piston tile entities |
+| `windows` | <!-- worldline:value protocol.125.pillar.windows -->5<!-- /worldline:value --> | `0x64`, `0x65`, `0x66`, `0x67`, `0x68`, `0x69`, `0x6A`, `0x6B`, `0x6C`, `0x36` | `Container` (`Workbench`, `Chest` & `InventoryLargeChest`, `Furnace`, `BrewingStand`, `Enchantment`, `Dispenser`, `Player`), `ICrafting#updateCraftingInventoryInfo`, shift-click, outside drop (`-999`), reject/resync, S2C forced close |
+| `items-nbt` | <!-- worldline:value protocol.125.pillar.items-nbt -->1<!-- /worldline:value --> | `0x67`, `0x68`, `0x66`, `0x6B`, `0x05`, `0x15`, `0x83` | Conditional GZIP `NBTTagCompound` (`CompressedStreamTools`), equipment broadcast (`0x05`), damaged tools/armor, dyed wool, potions, stack split/merge, filled map updates (`0x83`) |
+| `entities` | <!-- worldline:value protocol.125.pillar.entities -->8<!-- /worldline:value --> | `0x14`, `0x15`, `0x16`, `0x17`, `0x18`, `0x19`, `0x1A`, `0x1C`, `0x1D`, `0x1F..0x23`, `0x26..0x2A`, `0x12`, `0x07`, `0x09` | `DataWatcher` types `0/1/2/4`, all 25 spawnable 1.2.5 mobs (passive, golems, hostiles, EnderDragon + EnderCrystal), all 16 vehicle/projectile/falling types, `EntityPainting`, `AttachEntity` (3 mounts), potion add/remove, motion/headYaw/collect/animations |
+| `block-events` | <!-- worldline:value protocol.125.pillar.block-events -->1<!-- /worldline:value --> | `0x36`, `0x35`, `0x34`, `0x3D`, `0x0E`, `0x0F` | Note block 5 instruments/pitch, normal & sticky piston extend/retract, chest viewer count, `MultiBlockChange`, `DoorChange` (`1001/1002/1003/2000/2001`), block dig `0/2/3` |
+| `explosions` | <!-- worldline:value protocol.125.pillar.explosions -->1<!-- /worldline:value --> | `0x3C`, `0x1C`, `0x08`, `0x17`, `0x18`, `0x28` | TNT (`r=4.0`) and Creeper (`r=3.0`) `Packet60Explosion` affected-block offset records, player `0x1C` velocity knockback, survival `0x08` damage |
+| `weather-time` | <!-- worldline:value protocol.125.pillar.weather-time -->2<!-- /worldline:value --> | `0x04`, `0x46`, `0x47`, `0x11`, `0x12`, `0x13`, `0x09` | `UpdateTime`, `GameState` (`0` invalid bed, `1` rain start, `2` rain stop, `3` gamemode), live thunder `Packet71Weather` lightning bolt (`type=1`), bed sleep & wake |
+| `abilities-creative` | <!-- worldline:value protocol.125.pillar.abilities-creative -->1<!-- /worldline:value --> | `0xCA`, `0x6B`, `0x2B`, `0x08`, `0x12`, `0x26`, `0xC8` | Creative/Survival `PlayerAbilities` flags & C2S toggle, `CreativeSetSlot` create/NBT/clear/drop-1 + survival rejection, XP bar/level/total, food/saturation drain & restore, `Statistic` `0xC8` |
+| `login-kicks` | <!-- worldline:value protocol.125.pillar.login-kicks -->3<!-- /worldline:value --> | `0xFE`, `0xFF`, `0x01..0x03`, `0x09..0x10`, `0x0D`, `0x33`, `0xC9` | Duplicate login, server full, admin kick + `0xC9` offline, ban/IP-ban, whitelist, chat long/illegal/spam, illegal stance/position/speed/flying, unexpected post-login packet, death & Overworld/Nether portal `Packet9Respawn` |
 
-## Frozen scenarios (33 scenarios, 2/2 official-JAR runs each)
+## Frozen scenarios (<!-- worldline:value protocol.125.total -->33<!-- /worldline:value --> scenarios, 2/2 official-JAR runs each)
 
 The first 13 rows are the original baseline scenarios; their frozen SHA-256 digests and trace
 files remain byte-for-byte unchanged. Rows 14–33 are the new mod-surface scenarios frozen on

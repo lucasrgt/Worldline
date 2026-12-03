@@ -38,19 +38,19 @@ same four columns ([`mod-surface`](../../contracts/formats/mod-surface.format) f
 
 | Corpus | `--corpus` | Ledger | Archives | Mods | Surfaces | Covered | Uncovered |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Local (MangoPack instance plus local StationAPI and server mods) | `local` | `mod-surface-b1.7.3.tsv` | 148 | 148 | 3,483 | 3,453 (99.1%) | 30 |
-| Community (Modrinth) | `community` | `mod-surface-b1.7.3-community.tsv` | 399 | 396 | 5,099 | 5,017 (98.4%) | 82 |
-| Union | `local,community` | `mod-surface-b1.7.3-union.tsv` | 539 | 531 | 5,588 | 5,494 (98.3%) | 94 |
+| Local (MangoPack instance plus local StationAPI and server mods) | `local` | `mod-surface-b1.7.3.tsv` | 148 | 148 | <!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.covered_pct -->3,463 (99.4%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.uncovered -->20<!-- /worldline:value --> |
+| Community (Modrinth) | `community` | `mod-surface-b1.7.3-community.tsv` | 399 | 396 | <!-- worldline:value modsurface.b173.community.total -->5,099<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.covered_pct -->5,063 (99.3%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.uncovered -->36<!-- /worldline:value --> |
+| Union | `local,community` | `mod-surface-b1.7.3-union.tsv` | 539 | 531 | <!-- worldline:value modsurface.b173.union.total -->5,588<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.covered_pct -->5,543 (99.2%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.uncovered -->45<!-- /worldline:value --> |
 
 | Uncovered status | Local | Community | Union |
 | --- | ---: | ---: | ---: |
-| `uncovered-client` | 14 | 53 | 59 |
-| `uncovered-render-hook` | 2 | 10 | 15 |
-| `uncovered-server` | 0 | 12 | 12 |
-| `uncovered-unreachable-vanilla` | 14 | 7 | 8 |
+| `uncovered-client` | <!-- worldline:value modsurface.b173.local.status.uncovered_client -->4<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.status.uncovered_client -->10<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.status.uncovered_client -->14<!-- /worldline:value --> |
+| `uncovered-render-hook` | <!-- worldline:value modsurface.b173.local.status.uncovered_render_hook -->2<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.status.uncovered_render_hook -->4<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.status.uncovered_render_hook -->7<!-- /worldline:value --> |
+| `uncovered-server` | <!-- worldline:value modsurface.b173.local.status.uncovered_server -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.status.uncovered_server -->12<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.status.uncovered_server -->12<!-- /worldline:value --> |
+| `uncovered-unreachable-vanilla` | <!-- worldline:value modsurface.b173.local.status.uncovered_unreachable_vanilla -->14<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.status.uncovered_unreachable_vanilla -->10<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.status.uncovered_unreachable_vanilla -->12<!-- /worldline:value --> |
 
-The community corpus reaches **2,105 surfaces** that the local corpus does not (union minus
-local); 60 of them are uncovered. The local corpus reaches 489 surfaces that the community corpus
+The community corpus reaches **<!-- worldline:value modsurface.b173.community_only -->2,105<!-- /worldline:value --> surfaces** that the local corpus does not (union minus
+local); <!-- worldline:value modsurface.b173.gaps.total -->23<!-- /worldline:value --> of them are uncovered. The local corpus reaches <!-- worldline:value modsurface.b173.local_only -->489<!-- /worldline:value --> surfaces that the community corpus
 does not. The local ledger keeps its earlier format and values: it is generated with
 `--corpus local`, the default.
 
@@ -171,40 +171,40 @@ Counting rules:
 
 ## Summary counts
 
-Across the 148-mod Beta 1.7.3 corpus, the census identifies **3,483 vanilla surfaces** across
-**372 unique vanilla Beta 1.7.3 classes** (out of 720 Mojang Beta 1.7.3 classes: 402 shared, 276
+Across the 148-mod Beta 1.7.3 corpus, the census identifies **<!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value --> vanilla surfaces** across
+**<!-- worldline:value modsurface.b173.local.kind.class -->372<!-- /worldline:value --> unique vanilla Beta 1.7.3 classes** (out of 720 Mojang Beta 1.7.3 classes: 402 shared, 276
 client-only, and 42 server-only; 348 vanilla classes have `calling_mods = 0`). Adding per-method
 official-client JaCoCo XML for the 192 render scenes and the 35 singleplayer client lockstep
 scripts raised covered surfaces from **2,823 / 3,483 (81.1%)** to **3,426 / 3,483 (98.4%)**.
 The merged client report of the 74 client cases (45 headless, 17 connect, 12 real-window) raised
 them to **3,449 / 3,483 (99.0%)**. Layering `flow-texture-packs-remove`, `window-coverage-official`
 (`Minecraft#run`), unconditional entry synthetic/enum propagation, and whole-JAR dead-code proofs
-yields **3,453 / 3,483 (99.1%)** covered surfaces and **30 (0.9%)** uncovered (`14`
-`uncovered-unreachable-vanilla` and `16` non-reachable entry/network/protocol-gap surfaces):
+yields **<!-- worldline:value modsurface.b173.local.covered_ratio -->3,463 / 3,483<!-- /worldline:value --> (<!-- worldline:value modsurface.b173.local.pct -->99.4%<!-- /worldline:value -->)** covered surfaces and **<!-- worldline:value modsurface.b173.local.uncovered -->20<!-- /worldline:value --> (<!-- worldline:value modsurface.b173.local.pct_uncov -->0.6%<!-- /worldline:value -->)** uncovered (<!-- worldline:value modsurface.b173.local.status.uncovered_unreachable_vanilla -->14<!-- /worldline:value -->
+`uncovered-unreachable-vanilla`, <!-- worldline:value modsurface.b173.local.status.uncovered_client -->4<!-- /worldline:value --> `uncovered-client`, and <!-- worldline:value modsurface.b173.local.status.uncovered_render_hook -->2<!-- /worldline:value --> `uncovered-render-hook` non-reachable entry/network/protocol-gap surfaces):
 
 | Kind | Total | Covered | Uncovered |
 | --- | ---: | ---: | ---: |
-| `class` | 372 | 367 | 5 |
-| `field` | 914 | 912 | 2 |
-| `method` | 1,247 | 1,238 | 9 |
-| `override` | 915 | 901 | 14 |
-| `reflect` | 35 | 35 | 0 |
-| **Total** | **3,483** | **3,453** | **30** |
+| `class` | <!-- worldline:value modsurface.b173.local.kind.class -->372<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.class.covered -->370<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.class.uncovered -->2<!-- /worldline:value --> |
+| `field` | <!-- worldline:value modsurface.b173.local.kind.field -->914<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.field.covered -->912<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.field.uncovered -->2<!-- /worldline:value --> |
+| `method` | <!-- worldline:value modsurface.b173.local.kind.method -->1,247<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.method.covered -->1,243<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.method.uncovered -->4<!-- /worldline:value --> |
+| `override` | <!-- worldline:value modsurface.b173.local.kind.override -->915<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.override.covered -->903<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.override.uncovered -->12<!-- /worldline:value --> |
+| `reflect` | <!-- worldline:value modsurface.b173.local.kind.reflect -->35<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.reflect.covered -->35<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.reflect.uncovered -->0<!-- /worldline:value --> |
+| **Total** | **<!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.covered -->3,463<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.uncovered -->20<!-- /worldline:value -->** |
 
 | Evidence status | Class-only | 35 client scripts | 74 client cases | Current | Share |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `covered-server` | 2,273 | 2,273 | 2,273 | 2,271 | 65.2% |
-| `covered-render` | 341 | 875 | 849 | 852 | 24.5% |
-| `covered-client` | 181 | 252 | 301 | 304 | 8.7% |
-| `covered-wire` | 24 | 22 | 22 | 22 | 0.6% |
-| `covered-saves` | 4 | 4 | 4 | 4 | 0.1% |
-| **Total covered** | **2,823 (81.1%)** | **3,426 (98.4%)** | **3,449 (99.0%)** | **3,453 (99.1%)** | **99.1%** |
-| `uncovered-client` | 204 | 41 | 21 | 14 | 0.4% |
-| `uncovered-render-hook` | 446 | 10 | 7 | 2 | 0.1% |
-| `uncovered-server` | 5 | 3 | 3 | 0 | 0.0% |
-| `uncovered-unreachable-vanilla` | 5 | 3 | 3 | 14 | 0.4% |
-| **Total uncovered** | **660 (18.9%)** | **57 (1.6%)** | **34 (1.0%)** | **30 (0.9%)** | **0.9%** |
-| **Grand total** | **3,483** | **3,483** | **3,483** | **3,483** | **100.0%** |
+| `covered-server` | 2,273 | 2,273 | 2,273 | <!-- worldline:value modsurface.b173.local.status.covered_server -->2,271<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_server.pct -->65.2%<!-- /worldline:value --> |
+| `covered-render` | 341 | 875 | 849 | <!-- worldline:value modsurface.b173.local.status.covered_render -->849<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_render.pct -->24.4%<!-- /worldline:value --> |
+| `covered-client` | 181 | 252 | 301 | <!-- worldline:value modsurface.b173.local.status.covered_client -->317<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_client.pct -->9.1%<!-- /worldline:value --> |
+| `covered-wire` | 24 | 22 | 22 | <!-- worldline:value modsurface.b173.local.status.covered_wire -->22<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_wire.pct -->0.6%<!-- /worldline:value --> |
+| `covered-saves` | 4 | 4 | 4 | <!-- worldline:value modsurface.b173.local.status.covered_saves -->4<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_saves.pct -->0.1%<!-- /worldline:value --> |
+| **Total covered** | **2,823 (81.1%)** | **3,426 (98.4%)** | **3,449 (99.0%)** | **<!-- worldline:value modsurface.b173.local.covered_pct -->3,463 (99.4%)<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.pct -->99.4%<!-- /worldline:value -->** |
+| `uncovered-client` | 204 | 41 | 21 | <!-- worldline:value modsurface.b173.local.status.uncovered_client -->4<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.uncovered_client.pct -->0.1%<!-- /worldline:value --> |
+| `uncovered-render-hook` | 446 | 10 | 7 | <!-- worldline:value modsurface.b173.local.status.uncovered_render_hook -->2<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.uncovered_render_hook.pct -->0.1%<!-- /worldline:value --> |
+| `uncovered-server` | 5 | 3 | 3 | <!-- worldline:value modsurface.b173.local.status.uncovered_server -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.uncovered_server.pct -->0.0%<!-- /worldline:value --> |
+| `uncovered-unreachable-vanilla` | 5 | 3 | 3 | <!-- worldline:value modsurface.b173.local.status.uncovered_unreachable_vanilla -->14<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.uncovered_unreachable_vanilla.pct -->0.4%<!-- /worldline:value --> |
+| **Total uncovered** | **660 (18.9%)** | **57 (1.6%)** | **34 (1.0%)** | **<!-- worldline:value modsurface.b173.local.uncovered_pct -->20 (0.6%)<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.pct_uncov -->0.6%<!-- /worldline:value -->** |
+| **Grand total** | **3,483** | **3,483** | **3,483** | **<!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value -->** | **100.0%** |
 
 With the 74 client cases, 23 surfaces moved to `covered-client` (20 `uncovered-client` and 3
 `uncovered-render-hook`) and 26 moved from `covered-render` to `covered-client`, because a

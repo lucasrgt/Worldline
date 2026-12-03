@@ -418,7 +418,7 @@ Readable, **value-free** NBT specifications committed under `tools/harness/saves
   (e.g. `Data.Player` in `level.dat`, `SpawnX/Y/Z` in `player.dat`, `Items`/`Fuel`/`PushX`/`PushZ`
   in `entity-Minecart`, `Items[].*` in `tile-Chest` due to the empty chest).
 
-### Committed schema files (25 total)
+### Committed schema files (<!-- worldline:value saves.b173.schemas -->26<!-- /worldline:value --> total)
 
 | File | Scope |
 | --- | --- |
@@ -589,8 +589,8 @@ does not alter the saved format or bytes under test:
 
 All frozen evidence files live under `tools/harness/saves/evidence/` (bound in
 `evidence/b1.7.3/vanilla/saves/PIN`,
-`evidence.sha256=b49ffbbc16e248c460dad859997c5aaf64ca8a3b56b0964c1d7d822e79fa9e3b`,
-`qualified.commit=34bb6adba`, 51 files in `evidence/manifest.properties`) and are verified from a
+`evidence.sha256=`<!-- worldline:value pin.b173.vanilla.saves.evidence_sha256 -->b49ffbbc16e248c460dad859997c5aaf64ca8a3b56b0964c1d7d822e79fa9e3b<!-- /worldline:value -->,
+`qualified.commit=`<!-- worldline:value pin.b173.vanilla.saves.qualified_commit -->34bb6adba<!-- /worldline:value -->, <!-- worldline:value manifest.b173.vanilla.saves.evidence_files -->51<!-- /worldline:value --> files in `evidence/manifest.properties`) and are verified from a
 cold start against 4 fresh JVM processes (2 mapped + 2 official) by
 `java tools/harness/saves/SavesOracle.java verify`:
 
@@ -621,20 +621,20 @@ cold start against 4 fresh JVM processes (2 mapped + 2 official) by
 | `roundtrip-diff.txt` | `save-all` | Case 2 vs Case 3 field-level diff (182 lines, 2 identical, 10 diff; committed whole) | `2da99d7606e95c34489d10b3b0520c83f6a7f7513a3d1ac00ca36f60f4b00620` |
 | `roundtrip-diff-stop.txt` | `stop` | Case 2-stop vs Case 3-stop diff (183 lines, 2 identical, 10 diff; committed whole) | `05015e5af79a270afadb5e6e1e6dee71b1931e738eb3342b10f039ba290ef138` |
 | `index.txt` | all | `saves-index 1` manifest of 22 cases + 2 diffs, `save-path=` tags, and SHA-256 hashes | `2308489007cb88e0c65d507e4c45356f22c84791252d5ee5b5805bfa3e43ff4f` |
-| `schemas/*.schema` | all | 26 value-free `saves-schema 1` specifications (8 TileEntities, `data-*`, 13 Entities including `FallingSand`) | Verified byte-for-byte across 4 processes |
+| `schemas/*.schema` | all | <!-- worldline:value saves.b173.schemas -->26<!-- /worldline:value --> value-free `saves-schema 1` specifications (8 TileEntities, `data-*`, 14 Entities including `FallingSand`) | Verified byte-for-byte across 4 processes |
 
 ### JaCoCo 0.8.12 saves coverage (Beta 1.7.3 mapped twin, 32 classes)
 
 Measured by `WORLDLINE_SAVES_JOBS=2 java -Xmx1g tools/harness/saves/SavesOracle.java coverage`
-across 22 mapped-twin cases vs the 7-case baseline (`1142e53c1`). Reachable totals exclude the
-15 bytecode-verified unreachable server methods (`93` lines, `28` branches, `358` instructions)
-plus `15` dead branch guards (`ChunkLoader` +4, `RegionFile` +6, `MapStorage` +5; `43` dead
+across <!-- worldline:value saves.b173.cases -->22<!-- /worldline:value --> mapped-twin cases vs the 7-case baseline (`1142e53c1`). Reachable totals exclude the
+<!-- worldline:value cov.b173.saves.dead_m -->15<!-- /worldline:value --> bytecode-verified unreachable server methods (`93` lines, `28` branches, `358` instructions)
+plus `15` dead branch guards (`ChunkLoader` +4, `RegionFile` +6, `MapStorage` +5; <!-- worldline:value cov.b173.saves.dead_b -->43<!-- /worldline:value --> dead
 branches total) in `tools/harness/subsystems/unreachable.tsv`:
 
-| Scope (32 classes) | Lines (7 -> 22 cases) | Branches (7 -> 22 cases) | Instructions (7 -> 22 cases) |
+| Scope (32 classes) | Lines (7 -> <!-- worldline:value saves.b173.cases -->22<!-- /worldline:value --> cases) | Branches (7 -> <!-- worldline:value saves.b173.cases -->22<!-- /worldline:value --> cases) | Instructions (7 -> <!-- worldline:value saves.b173.cases -->22<!-- /worldline:value --> cases) |
 | --- | ---: | ---: | ---: |
-| **Raw** | `598 -> 1,062 / 1,209` (`49.5% -> 87.8%`) | `142 -> 308 / 408` (`34.8% -> 75.5%`) | `2,400 -> 4,438 / 4,959` (`48.4% -> 89.5%`) |
-| **Reachable** (`-unreachable.tsv`) | `598 -> 1,062 / 1,116` (`53.6% -> 95.2%`) | `142 -> 308 / 365` (`38.9% -> 84.4%`) | `2,400 -> 4,438 / 4,601` (`52.2% -> 96.5%`) |
+| **Raw** | 598 -> <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.lines.comma -->1,062 / 1,209<!-- /worldline:value --> (49.5% -> <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.lines.pct -->87.8%<!-- /worldline:value -->) | 142 -> <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.branches.comma -->308 / 408<!-- /worldline:value --> (34.8% -> <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.branches.pct -->75.5%<!-- /worldline:value -->) | 2,400 -> <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.instructions.comma -->4,438 / 4,959<!-- /worldline:value --> (48.4% -> <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.instructions.pct -->89.5%<!-- /worldline:value -->) |
+| **Reachable** (`-unreachable.tsv`) | `598 -> 1,062 / 1,116` (`53.6% -> 95.2%`) | 142 -> <!-- worldline:value cov.b173.saves.reach_branches -->308 / 365<!-- /worldline:value --> (38.9% -> <!-- worldline:value cov.b173.saves.reach_branches.pct -->84.4%<!-- /worldline:value -->) | `2,400 -> 4,438 / 4,601` (`52.2% -> 96.5%`) |
 
 | Class | Raw Lines | Reachable Lines | Raw Branches | Reachable Branches | Raw Instructions |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -656,9 +656,9 @@ branches total) in `tools/harness/subsystems/unreachable.tsv`:
 | `MapCoord` / `MapData` / `MapDataBase` / `MapInfo` (4 classes) | 132 / 138 (95.7%) | 132 / 138 (95.7%) | 52 / 74 (70.3%) | 52 / 74 (70.3%) | 705 / 730 (96.6%) |
 | `MapStorage` | 89 / 99 (89.9%) | 89 / 99 (89.9%) | 32 / 40 (80.0%) | 32 / 35 (91.4%) | 335 / 357 (93.8%) |
 | `NBTBase` + 11 `NBTTag*` (12 classes) | 189 / 218 (86.7%) | 189 / 218 (86.7%) | 43 / 66 (65.2%) | 43 / 66 (65.2%) | 703 / 807 (87.1%) |
-| **TOTAL (32 classes)** | **1,062 / 1,209 (87.8%)** | **1,062 / 1,116 (95.2%)** | **308 / 408 (75.5%)** | **308 / 365 (84.4%)** | **4,438 / 4,959 (89.5%)** |
+| **TOTAL (32 classes)** | **<!-- worldline:value pin.b173.vanilla.saves.cov.mapped.lines.ratio_pct -->1,062 / 1,209 (87.8%)<!-- /worldline:value -->** | **1,062 / 1,116 (95.2%)** | **<!-- worldline:value pin.b173.vanilla.saves.cov.mapped.branches.ratio_pct -->308 / 408 (75.5%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.saves.reach_branches_pct -->308 / 365 (84.4%)<!-- /worldline:value -->** | **<!-- worldline:value pin.b173.vanilla.saves.cov.mapped.instructions.ratio_pct -->4,438 / 4,959 (89.5%)<!-- /worldline:value -->** |
 
-Remaining uncovered reachable lines/branches (`54` lines / `57` branches; `RegionFile.outOfBounds`,
+Remaining uncovered reachable lines/branches (`54` lines / <!-- worldline:value cov.b173.saves.rem_reach_branches -->57<!-- /worldline:value --> branches; `RegionFile.outOfBounds`,
 `MapStorage` null checks, and `ChunkLoader`'s `NibbleArray.isValid()` / `Chunk.heightMap` guards
 are now mechanically proved dead in `unreachable.tsv`) fall into three audited categories:
 (1) uninvoked debug/defensive code (`NBTBase.getTagName`, `NBTTag*.toString`,
@@ -719,7 +719,7 @@ java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5
 java -Xmx1g tools/harness/saves/SavesOracle.java mcregion-upgrade --game 1.2.5
 ```
 
-### Anvil format extensions and 1.2.5 cases (23 cases)
+### Anvil format extensions and 1.2.5 cases (<!-- worldline:value saves.125.cases -->23<!-- /worldline:value --> cases)
 
 - **Anvil `.mca` & NBT extensions:** `NbtModel`/`NbtCodec` add `TAG_Int_Array (11)` for
   `Level.HeightMap`. `RegionInspector` validates `Level.Sections` (`Y`, `Blocks`, optional `Add`,
@@ -808,8 +808,8 @@ behaviors:
 ### Frozen 1.2.5 evidence (`evidence/1.2.5/vanilla/saves/`)
 
 Schema-2 PIN: `evidence/1.2.5/vanilla/saves/PIN`
-(`evidence.sha256=e3fe6a6870e2da048953bd6b849a4030e0e1e610cc7c5131da5646db4ac64f24`,
-`qualified.commit=34bb6adba`, 58 files in `evidence/manifest.properties`, 33 `saves-schema 1`
+(`evidence.sha256=`<!-- worldline:value pin.125.vanilla.saves.evidence_sha256 -->e3fe6a6870e2da048953bd6b849a4030e0e1e610cc7c5131da5646db4ac64f24<!-- /worldline:value -->,
+`qualified.commit=`<!-- worldline:value pin.125.vanilla.saves.qualified_commit -->34bb6adba<!-- /worldline:value -->, <!-- worldline:value manifest.125.vanilla.saves.evidence_files -->59<!-- /worldline:value --> files in `evidence/manifest.properties`, <!-- worldline:value saves.125.schemas -->33<!-- /worldline:value --> `saves-schema 1`
 files under `schemas/`).
 
 | Evidence file | Save path | Frozen SHA-256 |
@@ -847,7 +847,7 @@ the SHA-256 above is the whole diff's, kept under `local/evidence/1.2.5/vanilla/
 ### JaCoCo 0.8.12 saves coverage (Minecraft 1.2.5 mapped twin, 34 classes)
 
 Measured by `WORLDLINE_SAVES_JOBS=2 java -Xmx1g tools/harness/saves/SavesOracle.java coverage --game 1.2.5`
-across 23 mapped-twin cases vs the 8-case baseline:
+across <!-- worldline:value saves.125.cases -->23<!-- /worldline:value --> mapped-twin cases vs the 8-case baseline:
 
 | Class | Lines | Branches | Instructions |
 | --- | ---: | ---: | ---: |
@@ -871,11 +871,11 @@ across 23 mapped-twin cases vs the 8-case baseline:
 | `WorldSavedData` | 8 / 8 (100.0%) | 0 / 0 (n/a) | 17 / 17 (100.0%) |
 | `MapCoord` / `MapData` / `MapInfo` (3 classes) | 124 / 130 (95.4%) | 52 / 74 (70.3%) | 688 / 713 (96.5%) |
 | `NBTBase` + 12 `NBTTag*` (13 classes) | 250 / 342 (73.1%) | 68 / 152 (44.7%) | 993 / 1,484 (66.9%) |
-| **TOTAL (34 classes)** | **1,337 / 1,494 (89.5%)** | **424 / 562 (75.4%)** | **5,867 / 6,539 (89.7%)** |
+| **TOTAL (34 classes)** | **<!-- worldline:value pin.125.vanilla.saves.cov.mapped.lines.ratio_pct -->1,337 / 1,494 (89.5%)<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.saves.cov.mapped.branches.ratio_pct -->424 / 562 (75.4%)<!-- /worldline:value -->** | **<!-- worldline:value pin.125.vanilla.saves.cov.mapped.instructions.ratio_pct -->5,867 / 6,539 (89.7%)<!-- /worldline:value -->** |
 
-Subtracting the `12` provably dead branches in `tools/harness/subsystems/unreachable.tsv`
-(`MapStorage` 5, `NBTTagIntArray` 4, `RegionFile` 2, `AnvilChunkLoader` 1; `9` dead methods) gives
-**`424 / 550 (77.1%)` reachable branches** (`126` remaining).
+Subtracting the <!-- worldline:value cov.125.saves.dead_b -->12<!-- /worldline:value --> provably dead branches in `tools/harness/subsystems/unreachable.tsv`
+(`MapStorage` 5, `NBTTagIntArray` 4, `RegionFile` 2, `AnvilChunkLoader` 1; <!-- worldline:value cov.125.saves.dead_m -->9<!-- /worldline:value --> dead methods) gives
+**<!-- worldline:value cov.125.saves.reach_branches_pct -->424 / 550 (77.1%)<!-- /worldline:value --> reachable branches** (<!-- worldline:value cov.125.saves.rem_reach_branches -->126<!-- /worldline:value --> remaining).
 
 (Remaining uncovered code: `NBTTag*` `equals`/`hashCode`/`toString`/`copy`, wire-only
 `CompressedStreamTools` byte-array helpers, live map canvas painting and `updateMPMapData` in
