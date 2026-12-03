@@ -9,11 +9,7 @@ final class PackOfficialTrial {
     private static void prepare(ServerLockstep server, Path classes) throws Exception {
         TwinJava twin = TwinJava.resolve();
         if (!twin.isModular()) throw new IllegalStateException("Pack Doctor trials run on a modular twin JDK");
-        for (var entry : Map.of("twin", twin, "agentJar", classes.resolve("lockstep-agent.jar")).entrySet()) {
-            var field = ServerLockstep.class.getDeclaredField(entry.getKey());
-            field.setAccessible(true);
-            field.set(server, entry.getValue());
-        }
+        server.useTrial(twin, classes.resolve("lockstep-agent.jar"));
     }
 
     public static void main(String[] args) throws Exception {
