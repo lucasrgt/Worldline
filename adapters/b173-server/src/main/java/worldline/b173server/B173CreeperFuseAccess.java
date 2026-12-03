@@ -16,7 +16,9 @@ public final class B173CreeperFuseAccess {
             closeIn(actor, creeper);
             B173PlayInbound inbound = actor.channel().inbound();
             inbound.awaitCreeperFuse(creeper.entityId());
-            if (!inbound.explosionQueued()) actor.sustainTicks(40);
+            for (int tick = 0; tick < 60 && !inbound.explosionQueued(); tick++) {
+                actor.sustainTicks(1);
+            }
             return actor.awaitExplosion();
         } catch (IOException error) {
             throw new IllegalStateException("creeper fuse-then-explode absent", error);

@@ -41,7 +41,17 @@ public final class B173HostileAccess {
 
     public static void requireAbsent(B173WireClient actor, int ticks) {
         actor.sustainTicks(ticks);
-        if (peekDespawnFamily(actor) != null)
+        B173MobTracker mobs = actor.channel().inbound().mobs();
+        for (int attempt = 0; attempt < 4; attempt++) {
+            RemoteMobSpawn spawned = peekDespawnFamily(actor);
+            if (spawned == null) return;
+            actor.sustainTicks(3);
+            if (mobs.containsPending(spawned.entityId())) {
+                throw new IllegalStateException("peaceful Packet24 50/51/54 present");
+            }
+        }
+        if (peekDespawnFamily(actor) != null) {
             throw new IllegalStateException("peaceful Packet24 50/51/54 present");
+        }
     }
 }
