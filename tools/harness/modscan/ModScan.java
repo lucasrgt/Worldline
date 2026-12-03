@@ -49,7 +49,6 @@ public final class ModScan {
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "--add-exports", ASM + ".tree.analysis=ALL-UNNAMED",
-          "-Xmx1g",
           "-cp", classes.toString(),
           "ModScanMain"));
       command.addAll(Arrays.asList(arguments));
