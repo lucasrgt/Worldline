@@ -10,6 +10,8 @@ import java.util.concurrent.TimeUnit;
 /** Launches isolated offscreen twin JVM processes with Mesa llvmpipe pinned and displays unset. */
 final class RenderProcess {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
+  private static final java.util.Set<String> NOISE_KEYS =
+      java.util.Set.of("LP_NUM_THREADS", "LP_NATIVE_VECTOR_WIDTH", "LP_PERF", "GALLIVM_PERF");
   private static final Path MESA_EGL_ICD =
       Path.of("/usr/share/glvnd/egl_vendor.d/50_mesa.json");
 
@@ -24,6 +26,18 @@ final class RenderProcess {
   static void runTwin(Path root, RenderBuilder.BuildOutput build, boolean official,
       Path outDir, Path dumpDir, List<Path> scenes, String label, List<String> extraJvmArgs)
       throws Exception {
+    runTwin(root, build, official, outDir, dumpDir, scenes, label, extraJvmArgs, Map.of());
+  }
+
+  /** {@code llvmpipe} keys replace the pinned values: calibrate's renderer-noise runs only. */
+  static void runTwin(Path root, RenderBuilder.BuildOutput build, boolean official,
+      Path outDir, Path dumpDir, List<Path> scenes, String label, List<String> extraJvmArgs,
+      Map<String, String> llvmpipeEnv) throws Exception {
+    for (String key : llvmpipeEnv.keySet()) {
+      if (!NOISE_KEYS.contains(key)) {
+        throw new IllegalArgumentException("not an llvmpipe noise key: " + key);
+      }
+    }
     RenderBuilder.cleanDir(outDir);
     Files.createDirectories(outDir);
     List<String> sceneCp = new ArrayList<>();
@@ -54,7 +68,7 @@ final class RenderProcess {
     for (Path scene : scenes) {
       cmd.add(scene.toString());
     }
-    runChecked(root, JvmThroughput.command(cmd), true, 2400, label);
+    runChecked(root, JvmThroughput.command(cmd), true, 2400, label, llvmpipeEnv);
   }
 
   static void runOptions(Path root, RenderBuilder.BuildOutput build, boolean official,
@@ -111,9 +125,15 @@ final class RenderProcess {
 
   static void runChecked(Path root, List<String> command, boolean offscreenGl,
       int timeoutSeconds, String label) throws Exception {
+    runChecked(root, command, offscreenGl, timeoutSeconds, label, Map.of());
+  }
+
+  private static void runChecked(Path root, List<String> command, boolean offscreenGl,
+      int timeoutSeconds, String label, Map<String, String> llvmpipeEnv) throws Exception {
     ProcessBuilder pb = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
     if (offscreenGl) {
       configureOffscreenEnv(pb.environment());
+      pb.environment().putAll(llvmpipeEnv);
     }
     Process process = offscreenGl ? GameSlots.start(pb, "render " + label) : pb.start();
     if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {

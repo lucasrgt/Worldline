@@ -78,7 +78,8 @@ final class RenderBuilder {
       List<Path> launcherSrc = new ArrayList<>();
       List<Path> rewriterSrc = new ArrayList<>();
       for (Path p : javaSources(renderDir.resolve("launcher"))) {
-        if ("RenderRewriter.java".equals(p.getFileName().toString())) {
+        String file = p.getFileName().toString();
+        if ("RenderRewriter.java".equals(file) || "RenderAblation.java".equals(file)) {
           rewriterSrc.add(p);
         } else {
           launcherSrc.add(p);
