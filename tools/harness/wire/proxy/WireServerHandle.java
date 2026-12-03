@@ -61,8 +61,8 @@ final class WireServerHandle implements AutoCloseable {
         + (arm == null ? serverJar : arm.mapped() + java.io.File.pathSeparator + arm.resources());
     List<String> extra = new ArrayList<>(WireSessions.seedOptions(session, game));
     if (arm != null) {
-      if (is125 || !lockstep || !twin.isModular())
-        throw new IllegalArgumentException("mapped wire needs Beta lockstep on the default JDK");
+      if (!lockstep || !twin.isModular())
+        throw new IllegalArgumentException("mapped wire needs lockstep on the default JDK");
       extra.add("-Dwire.mappedServer=true");
       extra.addAll(arm.options());
       // Mapped sensitivity starts from instrumented classes and prepares the world before capture.

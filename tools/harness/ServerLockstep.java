@@ -75,14 +75,12 @@ public final class ServerLockstep {
     Path[] r8 = twin.isModular() ? null : ServerLockstepBuild.prepareNonModular(root, classes, game, twin);
     mappedR8 = r8 == null ? null : r8[0];
     agentJar = r8 == null ? classes.resolve("lockstep-agent.jar") : r8[1];
-    if (selector.startsWith("sensitivity-") && !game.is125()) {
+    if (selector.startsWith("sensitivity-")) {
       ServerLockstepSensitivity.run(this, root, game, classes, selector);
       return;
     }
     if (!game.is125() && (selector.equals("verify-lighting") || selector.equals("freeze-lighting"))) {
-      try { System.out.print(evidence(classes, ServerLockstepSensitivity.lightScript(root), freezes(selector))); }
-      finally { ObservedHashes.write(root, "vanilla/lighting", selector, twin.version(), checked, differ); }
-      if (twin.recordsEvidence()) VerifyReceipt.write(root, "vanilla/lighting", selector, "4/4 MATCH", checked);
+      ServerLockstepSensitivity.runLighting(this, root, classes, selector, checked, differ, confirmed);
       return;
     }
     ServerLockstepSpawn.Launcher spawn = (script, trace, world) -> launch(classes, "official", script, trace, world,
@@ -102,9 +100,7 @@ public final class ServerLockstep {
     if (selector.equals("verify") || selector.equals("freeze")) {
       List<Path> scripts = evidenceScripts();
       String entry = (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation";
-      if (selector.equals("freeze") && !ServerLockstepCoverage.enabled() && twin.recordsEvidence())
-        proof = FreezeProof.load(root, VerifyReceipt.receipts(root, entry), List.of("artifacts",
-            "tools/harness/lockstep/" + game.mappedSources), twin.version()); // same game and host JDK only
+      if (selector.equals("freeze")) loadProof(entry);
       int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
       require(parallel >= 1 && parallel <= 4, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
       require(parallel == 1 || !ServerLockstepCoverage.enabled(), "coverage runs one script at a time");
@@ -164,7 +160,13 @@ public final class ServerLockstep {
    * the line "# lockstep: publish-trace" also publishes its full trace as NAME.trace. The agreed
    * trace is always left at .worldline/lockstep/NAME.trace for local consumers.
    */
-  private String evidence(Path classes, Path script, boolean freeze) throws Exception {
+  void loadProof(String entry) throws Exception {
+    if (!ServerLockstepCoverage.enabled() && twin.recordsEvidence())
+      proof = FreezeProof.load(root, VerifyReceipt.receipts(root, entry), List.of("artifacts",
+          "tools/harness/lockstep/" + game.mappedSources), twin.version());
+  }
+
+  String evidence(Path classes, Path script, boolean freeze) throws Exception {
     String name = stem(script);
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
     String before = Files.isRegularFile(frozen) ? Files.readString(frozen, StandardCharsets.UTF_8).trim() : null;
@@ -333,8 +335,6 @@ public final class ServerLockstep {
       return scripts;
     }
   }
-
-  private static boolean freezes(String selector) { return selector.startsWith("freeze"); }
 
   private static String stem(Path script) {
     String name = script.getFileName().toString();

@@ -30,7 +30,8 @@ public final class EntityItemCensus {
       }
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));
       boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
-      if (rest.size() != 1 || (!"verify".equals(rest.get(0)) && !"freeze".equals(rest.get(0)))) {
+      boolean sens = rest.size() == 1 && rest.get(0).startsWith("sensitivity-");
+      if (rest.size() != 1 || (!"verify".equals(rest.get(0)) && !"freeze".equals(rest.get(0)) && !sens)) {
         throw new IllegalArgumentException(
             "usage: java -Xmx1g tools/harness/census/EntityItemCensus.java verify|freeze");
       }
@@ -75,6 +76,7 @@ public final class EntityItemCensus {
     sources.add(root.resolve("tools/harness/TwinJava.java"));
     sources.add(root.resolve("tools/harness/GameJdk.java"));
     sources.add(root.resolve("tools/harness/ObservedHashes.java"));
+    sources.add(root.resolve("tools/harness/SensitivityRun.java"));
     Path out = root.resolve(".worldline/census/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

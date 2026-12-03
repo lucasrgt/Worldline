@@ -72,11 +72,12 @@ final class WireNetNames {
     if ("lg".equals(name)) return official("d", false, false);
     if ("net.minecraft.src.NetworkManager".equals(name)) {
       boolean mappedServer = Boolean.getBoolean("wire.mappedServer");
+      boolean sleep = !"1.2.5-server".equals(System.getProperty("wire.compat", ""));
       return new WireNetNames("sendQueueLock", "readPackets", "dataPackets", "chunkDataPackets",
           "isRunning", "isServerTerminating", "isTerminating", "terminationReason",
           "socketOutputStream", "writeThread", "networkSocket",
           mappedServer ? "field_20175_w" : "field_20100_w",
-          "sendPacket", "onNetworkError", "networkShutdown", true, mappedServer);
+          "sendPacket", "onNetworkError", "networkShutdown", sleep, mappedServer);
     }
     throw new IllegalStateException("unknown NetworkManager " + name);
   }

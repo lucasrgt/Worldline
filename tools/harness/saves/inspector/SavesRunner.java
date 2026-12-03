@@ -71,7 +71,7 @@ public final class SavesRunner {
       runAllAndCheck(command.equals("freeze"));
       return;
     }
-    if (command.startsWith("sensitivity-") && !game.is125()) {
+    if (command.startsWith("sensitivity-")) {
       SavesGameVersion.CaseSpec spec = findCase(SensitivityRun.caseName(command));
       if (spec == null)
         throw new IllegalArgumentException("unknown saves case: " + command);
@@ -84,7 +84,7 @@ public final class SavesRunner {
         }
         sensitivityLaunch(spec.name(), run, dir.resolve("observation.log"),
             spec.seedFrom() == null ? options : List.of());
-        var snapshot = WorldDigest.inspect(spec.name(), spec.savePath(), run.resolve("world"), false);
+        var snapshot = WorldDigest.inspect(spec.name(), spec.savePath(), run.resolve("world"), game.is125());
         Files.writeString(dir.resolve("observation"), snapshot.digestText());
       });
       return;

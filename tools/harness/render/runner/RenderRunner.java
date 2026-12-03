@@ -53,6 +53,10 @@ public final class RenderRunner {
           List.of(arguments).subList(1, arguments.length));
       return;
     }
+    if (command.startsWith("sensitivity-")) {
+      RenderSensitivity.run(root, workDir, scenesDir, command);
+      return;
+    }
     List<String> filters = new ArrayList<>();
     for (int i = 1; i < arguments.length; i++) {
       filters.add(arguments[i]);

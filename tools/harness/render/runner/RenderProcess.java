@@ -29,10 +29,22 @@ final class RenderProcess {
     runTwin(root, build, official, outDir, dumpDir, scenes, label, extraJvmArgs, Map.of());
   }
 
+  static void runTwinLogged(Path root, RenderBuilder.BuildOutput build, boolean official,
+      Path outDir, Path dumpDir, List<Path> scenes, String label, List<String> extraJvmArgs,
+      Path logFile) throws Exception {
+    runTwinCore(root, build, official, outDir, dumpDir, scenes, label, extraJvmArgs, Map.of(), logFile);
+  }
+
   /** {@code llvmpipe} keys replace the pinned values: calibrate's renderer-noise runs only. */
   static void runTwin(Path root, RenderBuilder.BuildOutput build, boolean official,
       Path outDir, Path dumpDir, List<Path> scenes, String label, List<String> extraJvmArgs,
       Map<String, String> llvmpipeEnv) throws Exception {
+    runTwinCore(root, build, official, outDir, dumpDir, scenes, label, extraJvmArgs, llvmpipeEnv, null);
+  }
+
+  private static void runTwinCore(Path root, RenderBuilder.BuildOutput build, boolean official,
+      Path outDir, Path dumpDir, List<Path> scenes, String label, List<String> extraJvmArgs,
+      Map<String, String> llvmpipeEnv, Path logFile) throws Exception {
     for (String key : llvmpipeEnv.keySet()) {
       if (!NOISE_KEYS.contains(key)) {
         throw new IllegalArgumentException("not an llvmpipe noise key: " + key);
@@ -68,11 +80,17 @@ final class RenderProcess {
     for (Path scene : scenes) {
       cmd.add(scene.toString());
     }
-    runChecked(root, JvmThroughput.command(cmd), true, 2400, label, llvmpipeEnv);
+    runChecked(root, JvmThroughput.command(cmd), true, 2400, label, llvmpipeEnv, logFile);
   }
 
   static void runOptions(Path root, RenderBuilder.BuildOutput build, boolean official,
       String mode, Path runDir, Path outDir, String label, List<String> extraJvmArgs)
+      throws Exception {
+    runOptionsLogged(root, build, official, mode, runDir, outDir, label, extraJvmArgs, null);
+  }
+
+  static void runOptionsLogged(Path root, RenderBuilder.BuildOutput build, boolean official,
+      String mode, Path runDir, Path outDir, String label, List<String> extraJvmArgs, Path logFile)
       throws Exception {
     Files.createDirectories(runDir);
     Files.createDirectories(outDir);
@@ -102,7 +120,7 @@ final class RenderProcess {
         mode,
         runDir.toString(),
         outDir.toString()));
-    runChecked(root, JvmThroughput.command(cmd), true, 300, label);
+    runChecked(root, JvmThroughput.command(cmd), true, 300, label, Map.of(), logFile);
   }
 
   private static String parentClasspath(RenderBuilder.BuildOutput build) {
@@ -125,12 +143,18 @@ final class RenderProcess {
 
   static void runChecked(Path root, List<String> command, boolean offscreenGl,
       int timeoutSeconds, String label) throws Exception {
-    runChecked(root, command, offscreenGl, timeoutSeconds, label, Map.of());
+    runChecked(root, command, offscreenGl, timeoutSeconds, label, Map.of(), null);
   }
 
   private static void runChecked(Path root, List<String> command, boolean offscreenGl,
-      int timeoutSeconds, String label, Map<String, String> llvmpipeEnv) throws Exception {
-    ProcessBuilder pb = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
+      int timeoutSeconds, String label, Map<String, String> llvmpipeEnv, Path logFile)
+      throws Exception {
+    ProcessBuilder pb = new ProcessBuilder(command).directory(root.toFile());
+    if (logFile != null) {
+      pb.redirectErrorStream(true).redirectOutput(logFile.toFile());
+    } else {
+      pb.inheritIO();
+    }
     if (offscreenGl) {
       configureOffscreenEnv(pb.environment());
       pb.environment().putAll(llvmpipeEnv);

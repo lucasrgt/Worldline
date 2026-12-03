@@ -46,6 +46,12 @@ public final class Protocol29Runner {
         runSelfTest();
         return;
       }
+      if (mode.startsWith("sensitivity-")) {
+        String id = mode.substring("sensitivity-".length());
+        List<Protocol29Scenario.Spec> one = selectScenarios(id);
+        Protocol29Sensitivity.run(root, workDir, serverJar, one.get(0));
+        return;
+      }
       List<Protocol29Scenario.Spec> specs = selectScenarios(only);
       if ("dry-run".equals(mode)) {
         runDryRun(workDir, serverJar, specs);
