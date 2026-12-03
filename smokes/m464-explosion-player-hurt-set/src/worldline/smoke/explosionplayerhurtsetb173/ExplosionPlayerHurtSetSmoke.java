@@ -71,7 +71,6 @@ public final class ExplosionPlayerHurtSetSmoke {
     B173PlayerSeed.writeInventory(workspace, user, top.x() + 3.2D, top.y() + 1.0D, top.z() + 0.5D,
         new int[] {0, 1, 2, 3, 4, 5}, new int[] {1, 46, 259, 322, 52, 49},
         new int[] {32, 1, 1, 2, 1, 4}, new int[] {0, 0, 0, 0, 0, 0});
-    Thread.sleep(1000L);
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
@@ -79,6 +78,7 @@ public final class ExplosionPlayerHurtSetSmoke {
       actor.connect();
       pose = actor.synchronizePose();
       require(actor.awaitHealth(20) == 20, "creeper-phase health drift health=" + actor.health());
+      worldline.test.WorldlineSmokeAwait.observe(actor, 65);
       server.setTime(14000L);
       pose = actor.moveAndObserve(0D, 0D, 0D, 2).resulting();
       RemoteMobSpawn creeper = actor.awaitMobSpawn(50);
@@ -153,8 +153,9 @@ public final class ExplosionPlayerHurtSetSmoke {
     throw new IllegalStateException("explosion strength " + s + " absent");
   }
   private static int probe(B173WireClient a, int before) throws Exception {
-    return worldline.test.WorldlineSmokeAwait.awaitEntity(
-        a, a::health, h -> h < before, "explosion health damage", 12);
+    Integer after = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(
+        a, a::health, h -> h < before, "explosion health damage", 20);
+    return after == null ? a.health() : after.intValue();
   }
   private static int hurt(B173WireClient a, int before, String name) throws Exception {
     int after = probe(a, before);

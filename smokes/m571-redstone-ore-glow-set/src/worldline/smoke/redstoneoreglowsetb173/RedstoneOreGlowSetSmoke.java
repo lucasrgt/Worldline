@@ -51,7 +51,8 @@ public final class RedstoneOreGlowSetSmoke {
       pose = RedstoneOreGlowSetArm.walk(actor, pose, perch.x() + 0.5D, perch.y() + 1.0D, perch.z() + 0.5D);
       actor.activateBlock(ore, BlockFace.WEST);
       RedstoneOreGlowSetArm.awaitOre(actor, ore, RedstoneOreGlowSetArm.GLOW, 40, "click glow 73:0->74:0");
-      worldline.test.WorldlineSmokeAwait.observe(actor, fade);
+      RedstoneOreGlowSetArm.awaitOre(
+          actor, ore, RedstoneOreGlowSetArm.UNLIT, Math.max(fade, 9600), "click dark 74:0->73:0");
       actor.close();
       RedstoneOreGlowSetArm.awaitPlayers(server, 0);
       server.save();
@@ -67,7 +68,8 @@ public final class RedstoneOreGlowSetSmoke {
       RedstoneOreGlowSetArm.stepOn(actor, ore);
       pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
       RedstoneOreGlowSetArm.walk(actor, pose, perch.x() + 0.5D, perch.y() + 1.0D, perch.z() + 0.5D);
-      worldline.test.WorldlineSmokeAwait.observe(actor, fade);
+      RedstoneOreGlowSetArm.awaitOre(
+          actor, ore, RedstoneOreGlowSetArm.UNLIT, Math.max(fade, 9600), "step dark 74:0->73:0");
       actor.close();
       RedstoneOreGlowSetArm.awaitPlayers(server, 0);
       server.save();

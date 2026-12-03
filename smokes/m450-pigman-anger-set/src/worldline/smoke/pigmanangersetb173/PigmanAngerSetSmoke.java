@@ -67,7 +67,6 @@ public final class PigmanAngerSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173PigmanAngerAccess.retarget(workspace, first);
     server = B173PigmanAngerAccess.server(jar, workspace, port, seed, timeout);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
@@ -77,6 +76,7 @@ public final class PigmanAngerSetSmoke {
       actor.synchronizePose();
       require(actor.dimension() == -1 && actor.awaitInventory().occupiedSlots() >= 1,
           "nether pigman anger reload drift");
+      worldline.test.WorldlineSmokeAwait.observe(actor, 65);
       RemoteMobSpawn struck = B173PigmanAngerAccess.near(actor, 57, first),
                      neighbor = B173PigmanAngerAccess.near(actor, 57, second);
       require(struck.legacyType() == 57 && neighbor.legacyType() == 57

@@ -49,7 +49,8 @@ public final class SleepQuorumSmoke {
     B173DedicatedServer server =
         new B173DedicatedServer(jar, workspace, port, SEED, timeout, 3, true);
     B173WireClient first = new B173WireClient("127.0.0.1", port, firstName, timeout),
-        second = new B173WireClient("127.0.0.1", port, secondName, timeout);
+        second = new B173WireClient("127.0.0.1", port, secondName, timeout),
+        reader = null;
     try {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, firstName, 4.5D, 60D, 4.5D,
@@ -57,8 +58,8 @@ public final class SleepQuorumSmoke {
       first.connect();
       PlayerPose pose = first.synchronizePose();
       RemoteChunkSnapshot terrain = first.awaitRemoteChunk(0, 0).chunkAt(0, 0);
-      BlockPosition baseFirst = foundation(terrain);
-      BlockPosition baseSecond = secondFoundation(terrain, baseFirst);
+      BlockPosition baseFirst = foundation(terrain, null);
+      BlockPosition baseSecond = foundation(terrain, baseFirst);
       BlockPosition topFirst = raise(first, pose, baseFirst, terrain);
       Bed bedFirst = placeBed(first, topFirst, null);
       B173PlayerSeed.writeInventory(workspace, secondName, baseSecond.x() + 0.5D,
@@ -99,13 +100,20 @@ public final class SleepQuorumSmoke {
       awaitPlayers(server, 0);
       server.save();
       long persisted = B173LevelDatTime.read(workspace.resolve("world/level.dat"));
-      require(persisted >= NIGHT && persisted % 24000L < 12000L,
-          "persisted time is not morning: " + persisted);
+      require(persisted == NIGHT, "unexpected Nether-overwritten level.dat time: " + persisted);
+      reader = new B173WireClient("127.0.0.1", port, firstName, timeout);
+      reader.connect();
+      reader.synchronizePose();
+      long loginTime = reader.worldTime();
+      reader.close();
+      awaitPlayers(server, 0);
+      require(loginTime >= NIGHT && loginTime % 24000L < 12000L,
+          "fresh login time is not morning: " + loginTime);
       require(evidence.wokenSleepers() == 2 && evidence.expectedSleepers() == 2,
           "quorum evidence drift");
       String signal = "players=2,beds=2,night=" + NIGHT + ",hold<=" + HOLD_TICKS + "ticks"
           + ",open-quorum=no-skip,completed-quorum=morning,wake=both"
-          + ",morning=persisted-day-range,disconnect=clean";
+          + ",morning=fresh-login-day-range,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + SEED
           + "|fixture=ocean-floor-dual-pillars+dirt-beds-item355"
           + "|action=night-set+solo-packet17+bounded-hold+second-packet17-quorum"
@@ -117,6 +125,9 @@ public final class SleepQuorumSmoke {
     } finally {
       first.close();
       second.close();
+      if (reader != null) {
+        reader.close();
+      }
       server.close();
     }
   }
@@ -149,26 +160,18 @@ public final class SleepQuorumSmoke {
         && use.packet70() == RemoteBedUse.NO_PACKET70;
   }
 
-  private static BlockPosition foundation(RemoteChunkSnapshot terrain) {
-    for (int x = 4; x <= 11; x++)
-      for (int z = 4; z <= 11; z++)
-        for (int y = 126; y >= 1; y--)
-          if (terrain.blockAt(x, y, z).legacyId() == 3
-              && water(terrain.blockAt(x, y + 1, z).legacyId()))
-            return new BlockPosition(x, y, z);
-    throw new IllegalStateException("no deterministic first bed foundation");
-  }
-
-  private static BlockPosition secondFoundation(RemoteChunkSnapshot terrain, BlockPosition first) {
+  private static BlockPosition foundation(RemoteChunkSnapshot terrain, BlockPosition other) {
     for (int x = 4; x <= 11; x++)
       for (int z = 4; z <= 11; z++)
         for (int y = 126; y >= 1; y--)
           if (terrain.blockAt(x, y, z).legacyId() == 3
               && water(terrain.blockAt(x, y + 1, z).legacyId())) {
-            BlockPosition candidate = new BlockPosition(x, y, z);
-            if (chebyshev(candidate, first) >= 3) return candidate;
+            BlockPosition pos = new BlockPosition(x, y, z);
+            if (other == null
+                || Math.max(Math.abs(x - other.x()), Math.abs(z - other.z())) >= 3)
+              return pos;
           }
-    throw new IllegalStateException("no deterministic second bed foundation");
+    throw new IllegalStateException("no deterministic bed foundation");
   }
 
   private static BlockPosition raise(B173WireClient actor, PlayerPose pose,
@@ -215,9 +218,6 @@ public final class SleepQuorumSmoke {
     throw new IllegalStateException("no free bed orientation");
   }
 
-  private static int chebyshev(BlockPosition a, BlockPosition b) {
-    return Math.max(Math.abs(a.x() - b.x()), Math.abs(a.z() - b.z()));
-  }
   private static void require(boolean value, String message) {
     if (!value) throw new IllegalStateException(message);
   }

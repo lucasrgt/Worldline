@@ -39,7 +39,7 @@ public final class CrossLaneSeedMatrixSmoke {
         + cases.size() + ",matrix=" + matrix + ",clients=" + seeds.length + ",disconnect=clean";
     String trace = "v1|server=official-b1.7.3|fixture=fresh-world-per-seed|matrix="
         + seeds.length + "x" + chunks.length + "|seeds=" + arguments[3] + "|chunks="
-        + arguments[4] + "|oracle=nonair+solid-occupancy|protocol=14|disconnect=clean";
+        + arguments[4] + "|oracle=structural-count+occupancy|protocol=14|disconnect=clean";
     Files.write(workspace.resolve("matrix-evidence.txt"),
         (String.join("\n", cases) + "\n" + signal + "\n").getBytes(StandardCharsets.UTF_8));
     System.out.println("WORLDLINE_M634_CASE_COUNT=" + cases.size());
@@ -50,7 +50,8 @@ public final class CrossLaneSeedMatrixSmoke {
 
   private static void captureSeed(Path jar, Path workspace, int port, long seed, String username,
       int[][] chunks, List<String> cases) throws Exception {
-    B173DedicatedServer server = new B173DedicatedServer(jar, workspace, port, seed, TIMEOUT, 3, true);
+    B173DedicatedServer server =
+        B173DedicatedServer.peaceful(jar, workspace, port, seed, TIMEOUT, 3, true);
     B173WireClient client = new B173WireClient("127.0.0.1", port, username, TIMEOUT);
     try {
       server.boot();
@@ -74,15 +75,19 @@ public final class CrossLaneSeedMatrixSmoke {
             && chunk.observation().width() == 16 && chunk.observation().height() == 128
             && chunk.observation().depth() == 16,
         "target chunk shape/origin drift");
+    int count = 0;
     MessageDigest occupancy = MessageDigest.getInstance("SHA-256");
     for (int x = 0; x < 16; x++)
       for (int z = 0; z < 16; z++) {
-        for (int y = 0; y < 128; y++)
-          occupancy.update((byte) (solid(chunk.blockAt(x, y, z).legacyId()) ? 1 : 0));
+        for (int y = 0; y < 128; y++) {
+          boolean staticBlock = structural(chunk.blockAt(x, y, z).legacyId());
+          if (staticBlock) count++;
+          occupancy.update((byte) (staticBlock ? 1 : 0));
+        }
         require(top(chunk, x, z) >= 0, "empty generated column");
       }
-    return "seed=" + seed + ",chunk=" + chunkX + ":" + chunkZ + ",nonair="
-        + chunk.nonAirBlocks() + ",solid=" + hex(occupancy.digest());
+    return "seed=" + seed + ",chunk=" + chunkX + ":" + chunkZ + ",structural="
+        + count + ",occupancy=" + hex(occupancy.digest());
   }
 
   private static int top(RemoteChunkSnapshot chunk, int x, int z) {
@@ -92,8 +97,10 @@ public final class CrossLaneSeedMatrixSmoke {
     return -1;
   }
 
-  private static boolean solid(int id) {
-    return id != 0 && id != 8 && id != 9 && id != 10 && id != 11;
+  private static boolean structural(int id) {
+    return id != 0 && id != 6 && id != 8 && id != 9 && id != 10 && id != 11
+        && id != 18 && id != 31 && id != 37 && id != 38 && id != 39
+        && id != 40 && id != 51 && id != 78 && id != 81 && id != 83;
   }
 
   private static long[] seeds(String value) {

@@ -25,7 +25,7 @@ public final class B173WolfAngerAccess {
     StringBuilder why = new StringBuilder();
     for (int n = 0; n < 16; n++) {
       RemoteMobSpawn spawn = near(client, spawner, top);
-      String result = strikeAndWait(client, spawn);
+      String result = strikeAndWait(client, spawn, top);
       if (result == null)
         return spawn;
       why.append(" n").append(n).append("=e").append(spawn.entityId()).append(':').append(result);
@@ -51,10 +51,11 @@ public final class B173WolfAngerAccess {
     throw new IllegalStateException("nearby wolf type 95 absent");
   }
 
-  private static String strikeAndWait(B173WireClient client, RemoteMobSpawn spawn) {
+  private static String strikeAndWait(
+      B173WireClient client, RemoteMobSpawn spawn, BlockPosition top) {
     int entity = spawn.entityId();
     double x = spawn.x(), y = spawn.y(), z = spawn.z();
-    close(client, x, y + 1.0D, z - 1.5D, 2.5D);
+    close(client, top, x, z, 1.5D);
     int before = client.health();
     if (before < 1 || before > 20)
       throw new IllegalStateException("actor health absent before wolf hostility");
@@ -74,7 +75,7 @@ public final class B173WolfAngerAccess {
       }
       if (dead(client, entity))
         return "dead-wait-h" + client.health();
-      close(client, x, y + 1.0D, z - 1.2D, 1.8D);
+      close(client, top, x, z, 1.2D);
       client.sustainTicks(10);
       if (tame(client, entity) >= 0)
         throw new IllegalStateException("wolf Packet38 status 6/7 during hostility wait");
@@ -99,17 +100,32 @@ public final class B173WolfAngerAccess {
     return B173ShearsAccess.peekDeath(client, entity) != null;
   }
 
-  private static void close(B173WireClient client, double x, double y, double z, double range) {
-    for (int n = 0; n < 16; n++) {
+  private static void close(
+      B173WireClient client, BlockPosition top, double wolfX, double wolfZ, double range) {
+    double tx = clamp(wolfX, top.x() - 1.5D, top.x() + 2.5D);
+    double tz = clamp(wolfZ, top.z() - 1.5D, top.z() + 2.5D);
+    double sx = top.x() + 0.5D, sz = top.z() + 0.5D, ty = top.y() + 1.1D, over = top.y() + 2.1D;
+    if (Math.abs(tx - sx) < 0.85D && Math.abs(tz - sz) < 0.85D)
+      tz = tz >= sz ? sz + 1.0D : sz - 1.0D;
+    for (int n = 0; n < 24; n++) {
       PlayerPose here = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
-      double dx = x - here.x(), dy = y - here.y(), dz = z - here.z();
-      double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (dist <= range)
+      double dx = tx - here.x(), dy = ty - here.y(), dz = tz - here.z();
+      if (Math.hypot(dx, dz) <= range && Math.abs(dy) <= 0.5D)
         return;
-      double s = Math.min(1D, 9.0D / dist);
-      client.moveAndObserve(dx * s, dy * s, dz * s, 2);
+      if (Math.abs(here.y() - over) > 0.2D && Math.hypot(dx, dz) > 0.7D) {
+        client.moveAndObserve(0D, Math.max(-0.8D, Math.min(0.8D, over - here.y())), 0D, 1);
+      } else if (Math.hypot(dx, dz) > 0.7D) {
+        double s = Math.min(1D, 0.7D / Math.hypot(dx, dz));
+        client.moveAndObserve(dx * s, 0D, dz * s, 1);
+      } else {
+        client.moveAndObserve(0D, Math.max(-0.8D, Math.min(0.8D, dy)), 0D, 1);
+      }
     }
     throw new IllegalStateException("movement cap missed arena-contained wolf");
+  }
+
+  private static double clamp(double v, double lo, double hi) {
+    return Math.max(lo, Math.min(hi, v));
   }
 
   private static int find(RemoteInventoryView view, int id) {

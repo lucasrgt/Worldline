@@ -76,10 +76,9 @@ public final class SpiderLeapSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Spider");
     B173PlayerSeed.writeInventory(workspace, user, top.x() + 0.5D, top.y() + 1.0D, top.z() - 2.5D,
-        new int[] {0}, new int[] {322}, new int[] {4}, new int[] {0});
+        new int[] {0}, new int[] {322}, new int[] {16}, new int[] {0});
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
@@ -88,6 +87,7 @@ public final class SpiderLeapSetSmoke {
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() >= 1 && actor.awaitHealth(20) == 20,
           "spider-leap reload inventory drift");
+      worldline.test.WorldlineSmokeAwait.observe(actor, 65);
       server.setTime(14000L);
       RemoteMobSpawn spider = B173SpiderLeapAccess.near(actor, spawner);
       require(spider.legacyType() == 52 && spider.entityId() != actor.state().entityId()
