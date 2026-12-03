@@ -168,7 +168,8 @@ final class ModSurfaceB173Evidence {
       String surface, String cls, String memberName,
       boolean inServer, boolean inClient, boolean memberInServer, boolean serverMethodDead) {
     if ((serverDeadClasses.contains(cls) && (!inClient || clientDeadClasses.contains(cls)))
-        || (clientDeadClasses.contains(cls) && !inServer)) {
+        || (clientDeadClasses.contains(cls) && !inServer)
+        || (inClient && (!inServer || !memberInServer) && clientDeadMethods.contains(surface))) {
       return "uncovered-unreachable-vanilla";
     }
     if (isRenderHook(cls, memberName, inServer)) {
