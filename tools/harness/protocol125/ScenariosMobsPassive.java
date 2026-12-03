@@ -107,7 +107,11 @@ final class ScenariosMobsPassive {
             5000, "Cat stand 0x28");
         trace.append("ocelot_0x18=type:98 tame_skin_1_to_3:true owner:ProtoPas stand:16:0=4\n");
 
-        // 6) Snowman (97) + IronGolem (99, playerCreated 16:0=1) built from blocks + Pumpkin
+        // 6) Snowman (97) + IronGolem (99, playerCreated 16:0=1) built on empty ground +24m away
+        //    so roaming passive mobs spawned above can never block Snow/Iron block placement.
+        Protocol29Helpers.moveTo(cli, cli.posX + 24.0D, 4.0D, cli.posZ, true);
+        int gx = cli.floorX() + 3, gz = cli.floorZ();
+        Protocol29Helpers.awaitChunk(cli, gx, gz + 3);
         Protocol29Packet.ItemSlot snow = Protocol29WireWrite.plainItem(80, 4, 0);
         Protocol29Packet.ItemSlot iron = Protocol29WireWrite.plainItem(42, 8, 0);
         Protocol29Packet.ItemSlot pump = Protocol29WireWrite.plainItem(86, 4, 0);
@@ -116,13 +120,12 @@ final class ScenariosMobsPassive {
         Protocol29Helpers.giveHotbar(cli, 6, pump);
         cli.chatFence("GOLEM_BLOCKS");
 
-        int gx = fx + 3, gz = fz;
         Protocol29Helpers.placeBlock(cli, 4, snow, gx, 3, gz, 1, 80);
         Protocol29Helpers.placeBlock(cli, 4, snow, gx, 4, gz, 1, 80);
         Protocol29Helpers.placeBlock(cli, 6, pump, gx, 5, gz, 1, -1);
         cli.readUntil(p -> p.id == 0x18 && p.intAt(1) == 97, 5000, "Snowman MobSpawn 0x18");
 
-        int ix = fx + 3, iz = fz + 3;
+        int ix = gx, iz = gz + 3;
         Protocol29Helpers.placeBlock(cli, 5, iron, ix, 3, iz, 1, 42);
         Protocol29Helpers.placeBlock(cli, 5, iron, ix, 4, iz, 1, 42);
         Protocol29Helpers.placeBlock(cli, 5, iron, ix, 5, iz, 2, 42);
