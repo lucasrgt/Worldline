@@ -1,0 +1,39 @@
+render-scene 1
+# GuiSlot scrollbar rendering, scrollbar thumb dragging, list dragging, out-of-bounds clamping,
+# empty world display-name fallback, Rename/Delete Cancel, and double-click launch on a 10-world
+# GuiSelectWorld list (exercises GuiSlot.drawScreen, bindAmountScrolled, GuiWorldSlot, GuiSelectWorld).
+name flow-gui-slot-scroll-drag
+world none
+graphics fancy
+gui-scale 2
+seed-save world-01 1310040000000 2097152 19132 World One
+seed-save world-02 1310030000000 1048576 19132 World Two
+seed-save world-03 1310020000000 1048576 19132 World Three
+seed-save world-04 1310010000000 1048576 19132 World Four
+seed-save world-05 1310000000000 1048576 19132 World Five
+seed-save world-06 1309990000000 1048576 19132 World Six
+seed-save world-07 1309980000000 1048576 19132 World Seven
+seed-save world-08 1309970000000 1048576 19132 World Eight
+seed-save world-09 1309960000000 1048576 19132 World Nine
+seed-save world-10 1309950000000 1048576 0 Legacy Ten
+probe-before home
+screen select-world
+probe slot-press 213 60
+probe clock-date 2011-07-10
+probe slot-drag 340 50 340 165
+probe clock-date 2011-07-11
+probe slot-drag 340 165 340 35
+probe clock-date 2011-07-12
+probe slot-drag 213 150 213 55
+probe clock-date 2011-07-13
+probe slot-drag 213 55 213 175
+probe clock-date 2011-07-14
+probe slot-press 213 15
+probe click 6
+probe click 1
+probe clock-date 2011-07-15
+probe slot-press 213 60
+probe click 2
+probe click 1
+probe clock-date 2011-07-16
+probe slot-dbl 213 60
