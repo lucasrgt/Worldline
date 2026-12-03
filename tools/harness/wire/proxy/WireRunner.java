@@ -89,9 +89,8 @@ public final class WireRunner {
         || (!"verify".equals(mode) && !"freeze".equals(mode)))) {
       throw new IllegalArgumentException("--all supports verify/freeze of official sessions only");
     }
-    if (free && !"record".equals(mode)) {
+    if (free && !"record".equals(mode))
       throw new IllegalArgumentException("--free records a free-running session only");
-    }
     VerifyMode.require("verify".equals(mode) && serverSpec == null && clientSpec == null, mode);
     runner.freeRunning = free;
     runner.run(mode, all ? null : session, serverSpec, clientSpec, recordOut);
@@ -107,9 +106,7 @@ public final class WireRunner {
     WireEvidence.verifyOfficialJar(root, "artifacts/minecraft-" + game + "-server.properties",
         serverJar);
     twin = TwinJava.resolve();
-    if ("freeze".equals(mode) && twin.isCustom()) {
-      throw new IllegalStateException("freeze requires default JDK 21");
-    }
+    if ("freeze".equals(mode) && !twin.recordsEvidence()) throw new IllegalStateException(GameJdk.FREEZE);
     Path[] jars = WireFixture.prepareJars(
         root, outDir, classesDir, serverJar, clientJar, game, twin);
     runServerJar = jars[0];
@@ -139,11 +136,13 @@ public final class WireRunner {
           arm -> execute("sensitivity-" + java.util.UUID.randomUUID(), session, null, null, fixtureWorld, arm));
       return;
     }
+    List<String> failed = new ArrayList<>(); // every session still runs (ObservedHashes); the run fails after
     for (String target : session == null ? WireSessions.ALL : List.of(session)) {
-      Path fixtureWorld = WireFixture.ensureFixtureWorld(
-          outDir, classesDir, runServerJar, game, target, twin);
-      runSession(mode, target, serverSpec, clientSpec, recordOut, fixtureWorld);
+      Path fixtureWorld = WireFixture.ensureFixtureWorld(outDir, classesDir, runServerJar, game, target, twin);
+      try { runSession(mode, target, serverSpec, clientSpec, recordOut, fixtureWorld); }
+      catch (IllegalStateException error) { failed.add(target + ": " + error.getMessage()); }
     }
+    if (!failed.isEmpty()) throw new IllegalStateException(String.join("; ", failed));
   }
 
   private void runSession(String mode, String session, String serverSpec, String clientSpec,
@@ -155,6 +154,7 @@ public final class WireRunner {
       SessionRun r1 = execute("freeze-1-" + session, session, null, null, fixtureWorld);
       SessionRun r2 = execute("freeze-2-" + session, session, null, null, fixtureWorld);
       WireDiff.requireIdenticalPair(outDir, r1, r2);
+      WireSessionSupport.observe(root, game, "freeze", session, r1, null, twin);
       new WireEvidence(root, game, session).write(r1.norm.traceText, r1.clientState);
       WireSessionSupport.writeReceipt(root, game, "freeze", session, r1);
       String sha = HexDigest.sha256Hex(r1.norm.traceText.getBytes(StandardCharsets.UTF_8));
@@ -195,8 +195,9 @@ public final class WireRunner {
     // fast mode: one official session; WireDiff still fails on its proxy errors
     WireDiff.requireIdenticalPair(outDir, r1, VerifyMode.fast() ? r1
         : execute("verify-2-" + session, session, null, null, fixtureWorld));
+    WireSessionSupport.observe(root, game, "verify", session, r1, frozen, twin);
     WireSessionSupport.compareFrozen(outDir, game, session, twin, frozen, r1);
-    if (!twin.isCustom()) WireSessionSupport.writeReceipt(root, game, "verify", session, r1);
+    if (twin.recordsEvidence()) WireSessionSupport.writeReceipt(root, game, "verify", session, r1);
     if (VerifyMode.fast()) System.out.println("wire oracle: " + VerifyMode.MARK
         + ", 1 official session, frozen evidence MATCH");
     System.out.println("WIRE_VERIFY=PASS game=" + game + " mode=" + session

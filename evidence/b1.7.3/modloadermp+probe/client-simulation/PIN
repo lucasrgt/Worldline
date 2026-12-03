@@ -10,6 +10,7 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 mapped.twin=none
 twins=official,official
 jdk=temurin-21.0.13+9
+jdk.secondary=client jar-mod twins launch on the harness JDK 21 (ClientstepVariantTwins has no Java 8 path yet)
 loader.launch=jar-mod
 loader.hooks=modloadermp
 loader.1=modloader-b1.7.3@78bc1107a2ae78334d1086c7f372601c141b53345f23ce73931ef318df5cf83e

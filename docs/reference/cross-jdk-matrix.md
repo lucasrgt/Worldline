@@ -21,6 +21,9 @@ receipt files were modified or resealed by this audit.
 - **Release-8 gate ratchet (`HarnessRelease8Check`)**: compiled/verified in `Gate.java` across **354 files** in **44 release-8 units** (`18` standalone including `protocol125` and `sensitivity`, `25` compiled twin units against local game JARs, `1` parsed twin unit `lockstep-agent`), leaving `303` JDK-21 host files on a closed allowlist.
 - **JDK 21 baseline check**: every domain ran in full mode on JDK 21 with default one-core `JvmThroughput` flags and matched 100% of frozen hashes (zero JDK 21 regressions).
 
+The canonical game JDK, the reseal command and how PINs and receipts record the JDK are in
+[Game JDK](game-jdk.md).
+
 ## Root-cause taxonomy
 
 Every difference between Temurin `1.8.0_514-b01` and JDK `21.0.13+9` across all domains reduces to eight empirically proven JDK runtime mechanisms:

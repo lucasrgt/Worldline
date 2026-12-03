@@ -15,7 +15,8 @@ import java.util.Map;
 public final class TerrainRunner {
   private final Path root = Paths.get("").toAbsolutePath().normalize();
   private final Map<String, String> checked = new java.util.TreeMap<String, String>(); // the receipt's cases
-  private final List<String> customDiffs = new ArrayList<String>();
+  private final List<String> customDiffs = new ArrayList<String>(); // traces that differ: reported, then failed
+  private final Map<String, String> differ = new java.util.TreeMap<String, String>(); // trace -> frozen hash
   private TwinJava twin;
 
   public static void main(String[] arguments) {
@@ -59,7 +60,7 @@ public final class TerrainRunner {
     TerrainTwinExec exec = new TerrainTwinExec(root, out, classes, game, jar, twin, pre);
     String cmd = pos.get(0);
     if ("freeze".equals(cmd))
-      TerrainProcess.require(!twin.isCustom(), "freeze requires default JDK 21");
+      TerrainProcess.require(twin.recordsEvidence(), GameJdk.FREEZE);
     if (cmd.startsWith("sensitivity-")) {
       TerrainSensitivity.run(root, game, exec, cmd);
     } else if ("verify".equals(cmd) || "freeze".equals(cmd)) {
@@ -102,8 +103,8 @@ public final class TerrainRunner {
     Path evidenceDir = game.evidenceDir(root);
     int totalTraces = 0;
     if (only == null || (game.is125() && "seeds".equals(only))) {
-      // Never overwrite Beta 1.7.3 base digests.sha256; allow freezing 1.2.5 base suite.
-      boolean freezeBase = freeze && game.is125();
+      // Beta 1.7.3 base digests.sha256 is rewritten only by a freeze on the canonical game JDK (the reseal).
+      boolean freezeBase = freeze && (game.is125() || twin.isCanonical());
       totalTraces += runPlanSuite(game, out, exec, evidenceDir.resolve("seeds.txt"),
           evidenceDir.resolve("digests.sha256"), freezeBase, !game.is125());
     }
@@ -122,12 +123,14 @@ public final class TerrainRunner {
       totalTraces += runTargetedSuite(game, exec, targeted,
           evidenceDir.resolve("targeted-digests.sha256"), freeze);
     }
-    if (only == null && !twin.isCustom())
-      VerifyReceipt.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/worldgen", freeze ? "freeze" : "verify",
-          "4/4 MATCH", checked);
+    ObservedHashes.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/worldgen", freeze ? "freeze" : "verify",
+        twin.version(), checked, differ);
     if (!customDiffs.isEmpty())
       throw new IllegalStateException("terrain oracle [" + game.id + "] jdk" + twin.major()
-          + ": " + customDiffs.size() + " of " + totalTraces + " traces differ from JDK 21 frozen digests");
+          + ": " + customDiffs.size() + " of " + totalTraces + " traces differ from their frozen digests");
+    if (only == null && twin.recordsEvidence()) // after every check passed
+      VerifyReceipt.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/worldgen", freeze ? "freeze" : "verify",
+          "4/4 MATCH", checked);
     System.out.println("terrain oracle [" + game.id + "]: "
         + (freeze ? "froze/verified " : "verified ") + totalTraces + " traces ("
         + (totalTraces * VerifyMode.count(4)) + " trace checks), ALL MATCH"
@@ -223,23 +226,23 @@ public final class TerrainRunner {
           + "): " + VerifyMode.agreement("4 processes MATCH") + ", frozen sha256 " + sha);
       return;
     }
-    if (twin.isCustom()) {
-      String norm = HexDigest.sha256Hex(TwinJava.normalizeJdkHeader(
-          Files.readString(trace, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8));
-      String kind = want.equals(norm) ? "HEADER_ONLY" : "PAYLOAD_DIFF";
-      System.out.println("  " + name + " (seed=" + seed + ", dim=" + dim + "): 4 processes MATCH, "
-          + "jdk" + twin.major() + " sha256 " + sha + ", frozen jdk21 " + want
-          + ", norm_jdk21 " + norm + " [" + kind + "]");
-      customDiffs.add(key + ":" + kind);
-      return;
-    }
-    TerrainProcess.require(false, key + " diverged from frozen sha256 " + want + ": " + sha);
+    String kind = "PAYLOAD_DIFF"; // every trace still runs; the run fails after the last one
+    for (String major : new String[] {"8", "21"}) // a frozen header of the other JDK is R1 of the cross-JDK matrix
+      if (want.equals(HexDigest.sha256Hex(TwinJava.normalizeJdkHeader(Files.readString(trace,
+          StandardCharsets.UTF_8), major).getBytes(StandardCharsets.UTF_8))))
+        kind = "HEADER_ONLY";
+    System.out.println("  " + name + " (seed=" + seed + ", dim=" + dim + "): 4 processes MATCH, "
+        + "jdk" + twin.major() + " sha256 " + sha + ", frozen " + want + " [" + kind + "]");
+    customDiffs.add(key + ":" + kind);
+    differ.put(key, want);
   }
 
   private void finishSuite(boolean freeze, Path digestsFile, String header,
       Map<String, String> expected, Map<String, String> actual) throws Exception {
-    if (freeze) {
-      TerrainSeeds.writeDigests(digestsFile, header, actual);
+    if (freeze) { // a frozen file keeps its own header line
+      List<String> old = Files.isRegularFile(digestsFile) ? Files.readAllLines(digestsFile) : List.of();
+      TerrainSeeds.writeDigests(digestsFile, !old.isEmpty() && old.get(0).startsWith("#") ? old.get(0) : header,
+          actual);
       System.out.println("  wrote " + actual.size() + " digests to "
           + root.relativize(digestsFile));
     } else {

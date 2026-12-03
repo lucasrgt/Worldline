@@ -36,7 +36,11 @@ key mode mode required
 key result text required
 key commit commit required
 key tree tree required
+# The harness JDK (java.runtime.version of the oracle).
 key jdk token required
+# The game JDK the twins ran on (TwinJava.version); for a seal, the PIN's jdk. Absent from receipts
+# written before it, which ran their twins on the harness JDK (GameJdk.receiptJdk reads jdk then).
+key game.jdk token optional
 # none, or the throughput flags of the game JVMs
 key jvm.flags text required
 key evidence.sha256 sha256 required

@@ -7,6 +7,9 @@ since: 2.0
 
 # Harness JVM flags
 
+The JDK the twins run on is a separate pin, the [game JDK](game-jdk.md); the flags below apply to
+both the canonical Temurin 8 and JDK 21.
+
 Every twin runs one game loop on one thread. A default HotSpot JVM on a 16-thread host still
 starts 13 G1 workers and 12 JIT compiler threads, so two twins side by side keep about four cores
 busy, and twins of other suites compete for the same cores. `JvmThroughput` gives each game JVM

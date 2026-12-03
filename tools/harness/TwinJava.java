@@ -25,7 +25,8 @@ import java.util.zip.ZipOutputStream;
 /**
  * Resolves {@code WORLDLINE_TWIN_JAVA} (or {@code WORLDLINE_GAME_JAVA}) for game child processes
  * while keeping the harness on JDK 21, compiles RetroMCP mapped sources for {@code --release 8}
- * into scratch output when needed, and pre-rewrites game classes on JDK 21 for Java 8 twins.
+ * into scratch output when needed, and pre-rewrites game classes on JDK 21 for Java 8 twins. A custom
+ * twin may freeze and write receipts only when it is the canonical game JDK ({@link GameJdk}).
  */
 public final class TwinJava {
   public static final String ENV = "WORLDLINE_TWIN_JAVA";
@@ -38,12 +39,14 @@ public final class TwinJava {
   private final int major;
   private final String version;
   private final boolean custom;
+  private final boolean canonical;
 
   private TwinJava(Path executable, int major, String version, boolean custom) {
     this.executable = executable;
     this.major = major;
     this.version = version;
     this.custom = custom;
+    this.canonical = custom && GameJdk.isCanonical(Path.of("").toAbsolutePath(), version);
   }
 
   public static TwinJava resolve() throws Exception {
@@ -67,6 +70,10 @@ public final class TwinJava {
   public String version() { return version; }
   public boolean isModular() { return major >= 9; }
   public boolean isCustom() { return custom; }
+  /** The canonical game JDK of artifacts/toolchains/game-jdk.properties (GameJdk). */
+  public boolean isCanonical() { return canonical; }
+  /** Whether a run may freeze and write receipts: the harness JDK 21 or the canonical game JDK. */
+  public boolean recordsEvidence() { return !custom || canonical; }
 
   public Path javac() {
     Path parent = executable.getParent();
@@ -104,10 +111,15 @@ public final class TwinJava {
   }
 
   public static String normalizeJdkHeader(String text) {
+    return normalizeJdkHeader(text, "21");
+  }
+
+  /** {@code text} with its {@code jdk N} trace header lines set to {@code jdk MAJOR}. */
+  public static String normalizeJdkHeader(String text, String major) {
     StringBuilder out = new StringBuilder(text.length());
     for (String line : text.split("\n", -1)) {
       if (out.length() > 0) out.append('\n');
-      out.append(line.startsWith("jdk ") ? "jdk 21" : line);
+      out.append(line.startsWith("jdk ") ? "jdk " + major : line);
     }
     return out.toString();
   }

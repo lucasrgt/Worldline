@@ -25,9 +25,13 @@ final class Protocol29Digest {
       boolean.class, String.class);
   private static final Method RECEIPT_WRITE = resolve("VerifyReceipt", "write",
       Path.class, String.class, String.class, String.class, Map.class);
+  private static final Method OBSERVED_WRITE = resolve("ObservedHashes", "write",
+      Path.class, String.class, String.class, String.class, Map.class, Map.class);
   private static final Method TWIN_RESOLVE = resolve("TwinJava", "resolve");
   private static final Method TWIN_EXE = resolve("TwinJava", "executable");
   private static final Method TWIN_CUSTOM = resolve("TwinJava", "isCustom");
+  private static final Method TWIN_RECORDS = resolve("TwinJava", "recordsEvidence");
+  private static final Method TWIN_VERSION = resolve("TwinJava", "version");
   private static final Method TWIN_MAJOR = resolve("TwinJava", "major");
   private static Object cachedTwin;
 
@@ -124,6 +128,12 @@ final class Protocol29Digest {
     }
   }
 
+  /** ObservedHashes.write: every scenario's hash, and the frozen one of each that differs. */
+  static void writeObserved(Path root, String command, Map<String, String> cases, Map<String, String> differ)
+      throws Exception {
+    OBSERVED_WRITE.invoke(null, root, "1.2.5/vanilla/protocol", command, twinVersion(), cases, differ);
+  }
+
   private static synchronized Object twin() throws Exception {
     if (cachedTwin == null) {
       cachedTwin = TWIN_RESOLVE.invoke(null);
@@ -137,6 +147,15 @@ final class Protocol29Digest {
 
   static boolean twinCustom() throws Exception {
     return ((Boolean) TWIN_CUSTOM.invoke(twin())).booleanValue();
+  }
+
+  /** Whether this twin may freeze and write receipts (the default JDK 21 or the canonical game JDK). */
+  static boolean twinRecords() throws Exception {
+    return ((Boolean) TWIN_RECORDS.invoke(twin())).booleanValue();
+  }
+
+  static String twinVersion() throws Exception {
+    return (String) TWIN_VERSION.invoke(twin());
   }
 
   static int twinMajor() throws Exception {

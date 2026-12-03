@@ -88,6 +88,8 @@ public final class ClientLockstep {
     sources.add(root.resolve("tools/harness/GameSlots.java"));
     sources.add(root.resolve("tools/harness/VerifyReceipt.java"));
     sources.add(root.resolve("tools/harness/TwinJava.java"));
+    sources.add(root.resolve("tools/harness/GameJdk.java"));
+    sources.add(root.resolve("tools/harness/ObservedHashes.java"));
     sources.add(root.resolve("tools/harness/FreezeProof.java"));
     Path output = root.resolve(".worldline/clientstep/runner");
     Path stamp = output.resolveSibling("runner.stamp");

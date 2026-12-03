@@ -121,6 +121,8 @@ public final class WireOracle {
     proxySrc.add(root.resolve("tools/harness/GameSlots.java"));
     proxySrc.add(root.resolve("tools/harness/VerifyReceipt.java"));
     proxySrc.add(root.resolve("tools/harness/TwinJava.java"));
+    proxySrc.add(root.resolve("tools/harness/GameJdk.java"));
+    proxySrc.add(root.resolve("tools/harness/ObservedHashes.java"));
     proxySrc.add(root.resolve("tools/harness/saves/inspector/NbtModel.java"));
     proxySrc.add(root.resolve("tools/harness/saves/inspector/NbtCodec.java"));
     proxySrc.add(root.resolve("tools/harness/saves/inspector/RegionInspector.java"));

@@ -47,8 +47,8 @@ final class RenderOptionsRunner {
 
   static void run(Path root, Path workDir, Path evidenceDir, boolean freeze) throws Exception {
     RenderBuilder.BuildOutput build = new RenderBuilder(root, workDir).build();
-    if (freeze && build.twin().isCustom()) {
-      throw new IllegalStateException("options-freeze requires default JDK 21");
+    if (freeze && !build.twin().recordsEvidence()) {
+      throw new IllegalStateException("options-" + GameJdk.FREEZE);
     }
     Path optWork = workDir.resolve("options-roundtrip");
     RenderBuilder.cleanDir(optWork);
@@ -102,6 +102,17 @@ final class RenderOptionsRunner {
     Path frozenTxt = evidenceDir.resolve("client-options.txt");
     Path frozenSchema = evidenceDir.resolve("client-options.schema");
     Path frozenEv = evidenceDir.resolve("client-options.evidence");
+    java.util.Map<String, String> observed = new java.util.TreeMap<>(), differ = new java.util.TreeMap<>();
+    observed.put("client-options.txt", optSha);
+    observed.put("client-options.evidence", HexDigest.sha256Hex(evidence.getBytes(StandardCharsets.UTF_8)));
+    for (Path file : List.of(frozenTxt, frozenEv)) {
+      String name = file.getFileName().toString();
+      String sha = Files.isRegularFile(file) ? HexDigest.sha256Hex(Files.readAllBytes(file)) : null;
+      if (!freeze && sha != null && !sha.equals(observed.get(name)))
+        differ.put(name, sha);
+    }
+    ObservedHashes.write(root, "render#options", freeze ? "options-freeze" : "options-verify",
+        build.twin().version(), observed, differ);
     if (freeze) {
       Files.createDirectories(evidenceDir);
       Files.writeString(frozenTxt, offTxt, StandardCharsets.UTF_8);

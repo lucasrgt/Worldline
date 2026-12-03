@@ -52,8 +52,8 @@ public final class Protocol29Runner {
       } else if ("verify".equals(mode)) {
         runVerify(root, workDir, serverJar, specs, only);
       } else if ("freeze".equals(mode)) {
-        if (only != null || Protocol29Digest.twinCustom()) {
-          throw new IllegalStateException("freeze requires the full suite on default JDK 21");
+        if (only != null || !Protocol29Digest.twinRecords()) {
+          throw new IllegalStateException("freeze requires the full suite on the canonical game JDK or JDK 21");
         }
         runFreeze(root, workDir, serverJar, actualSha, specs);
       } else {
@@ -143,6 +143,8 @@ public final class Protocol29Runner {
     Map<String, String[]> frozen = loadSuiteTsv(evDir.resolve("suite.tsv"));
     Map<String, String> digests = new LinkedHashMap<String, String>();
     List<String> diffs = new ArrayList<String>();
+    Map<String, String> observed = new LinkedHashMap<String, String>();
+    Map<String, String> differ = new LinkedHashMap<String, String>();
     System.out.println("Protocol 29 verify (" + specs.size() + " scenarios, "
         + runs + " sequential run" + (runs == 1 ? "" : "s") + " each"
         + (fast ? ", mode=fast" : "") + ")");
@@ -157,25 +159,24 @@ public final class Protocol29Runner {
       }
       Path tracePath = evDir.resolve("traces").resolve(spec.id + ".txt");
       String frozenTrace = new String(Files.readAllBytes(tracePath), StandardCharsets.UTF_8);
+      observed.put(spec.id, res.sha256);
       if (!res.sha256.equals(row[1]) || !res.signal.equals(row[2]) || !res.trace.equals(frozenTrace)) {
-        if (custom) {
-          diffs.add(spec.id);
-          System.out.println("  [DIFF jdk" + Protocol29Digest.twinMajor() + " " + runs + "/" + runs + " MATCH] "
-              + spec.id + " sha256=" + res.sha256 + " frozen=" + row[1] + " (" + res.elapsedMs + "ms)");
-          continue;
-        }
-        throw new IllegalStateException("frozen mismatch for " + spec.id
-            + ": actual=" + res.sha256 + " frozen=" + row[1]);
+        diffs.add(spec.id); // every scenario still runs; the verify fails after the last one
+        differ.put(spec.id, row[1]);
+        System.out.println("  [DIFF jdk" + Protocol29Digest.twinMajor() + " " + runs + "/" + runs + " MATCH] "
+            + spec.id + " sha256=" + res.sha256 + " frozen=" + row[1] + " (" + res.elapsedMs + "ms)");
+        continue;
       }
       digests.put(spec.id, res.sha256);
       System.out.println("  [VERIFIED " + runs + "/" + runs + "] " + spec.id
           + " sha256=" + res.sha256 + " (" + res.elapsedMs + "ms)");
     }
+    Protocol29Digest.writeObserved(root, "verify", observed, differ);
     if (!diffs.isEmpty()) {
       throw new IllegalStateException("protocol29 jdk" + Protocol29Digest.twinMajor() + ": "
-          + diffs.size() + " scenario(s) differed from JDK 21 frozen evidence: " + diffs);
+          + diffs.size() + " scenario(s) differed from their frozen evidence: " + diffs);
     }
-    if (!fast && !custom && only == null) {
+    if (!fast && Protocol29Digest.twinRecords() && only == null) {
       Protocol29Digest.writeReceipt(root, "1.2.5/vanilla/protocol", "verify",
           specs.size() + "/" + specs.size() + " scenarios, 2/2 official MATCH", digests);
     }
@@ -216,11 +217,13 @@ public final class Protocol29Runner {
         + "suite.sha256=" + suiteSha + "\n"
         + "official.server.sha256=" + serverSha + "\n"
         + "jdk=" + System.getProperty("java.runtime.version", "21") + "\n"
+        + "game.jdk=" + Protocol29Digest.twinVersion() + "\n"
         + "scenarios=" + specs.size() + "\n"
         + "runs.per.scenario=2\n"
         + "passed=" + specs.size() + "\n"
         + "failed=0\n";
     Files.write(evDir.resolve("receipt.properties"), receipt.getBytes(StandardCharsets.UTF_8));
+    Protocol29Digest.writeObserved(root, "freeze", digests, java.util.Collections.<String, String>emptyMap());
     Protocol29Digest.writeReceipt(root, "1.2.5/vanilla/protocol", "freeze",
         specs.size() + "/" + specs.size() + " scenarios, 2/2 official MATCH", digests);
     System.out.println("Protocol 29 freeze wrote " + evDir + " (suite.sha256=" + suiteSha + ")");

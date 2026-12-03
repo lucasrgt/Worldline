@@ -10,6 +10,7 @@ official.client.sha256=af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5b
 mapped.twin=none
 twins=intermediary,intermediary
 jdk=temurin-21.0.13+9
+jdk.secondary=the loader ships Java 17 bytecode (min JDK 17): frozen on the secondary JDK 21, not on Temurin 8
 loader.launch=knot
 loader.hooks=stationapi
 loader.entry=net/fabricmc/loader/impl/game/minecraft/applet/AppletMain

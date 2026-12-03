@@ -13,7 +13,8 @@ import java.util.concurrent.TimeUnit;
 /**
  * Receipts of full verifies, freezes and reseals: {@code receipts/COMMAND.properties} beside an
  * entry's PIN. A receipt names the commit and whether the tree had uncommitted changes, the command,
- * the result, the JDK, the game-JVM flags, the evidence hash it saw and every case hash. The gate
+ * the result, the harness JDK ({@code jdk}), the game JDK its twins ran on ({@code game.jdk}: TwinJava, or
+ * the PIN's {@code jdk} for a seal), the game-JVM flags, the evidence hash it saw and every case hash. The gate
  * requires each receipt's evidence hash, game, variant and domain to equal its PIN's
  * ({@code EvidencePin verify}), so a receipt can only describe the evidence that is sealed.
  * Integration can then trust a receipt instead of a new full verify when a merge did not touch the
@@ -63,6 +64,8 @@ final class VerifyReceipt {
         "mode=" + (command.equals("seal") ? "seal" : "full"), "result=" + result,
         "commit=" + git(root, "rev-parse", "HEAD"), "tree=" + tree(root),
         "jdk=" + System.getProperty("java.runtime.version"),
+        "game.jdk=" + (command.equals("seal") ? GameJdk.normalize(pinJdk(root.resolve(pin)))
+            : TwinJava.resolve().version()),
         "jvm.flags=" + (JvmThroughput.flags().isEmpty() ? "none" : String.join(" ", JvmThroughput.flags())),
         "evidence.sha256=" + evidenceHash(root, manifest.getProperty(key + ".evidence", ""),
             manifest.getProperty(key + ".evidence.legacy-prefix", "")),
@@ -102,6 +105,14 @@ final class VerifyReceipt {
     StringBuilder listing = new StringBuilder();
     sorted.forEach((file, hash) -> listing.append(file).append('\t').append(hash).append('\n'));
     return HexDigest.sha256Hex(listing.toString().getBytes(StandardCharsets.UTF_8));
+  }
+
+  private static String pinJdk(Path pin) throws IOException {
+    Properties values = new Properties();
+    try (InputStream in = Files.newInputStream(pin)) {
+      values.load(in);
+    }
+    return values.getProperty("jdk", "");
   }
 
   /** Whether anything but receipts differs from the commit (a freeze always leaves changes). */

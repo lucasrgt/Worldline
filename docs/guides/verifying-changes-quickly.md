@@ -65,6 +65,11 @@ variant server-simulation target, and a document selects none. `VerifyFastTest` 
 selections in the default gate. `protocol` is selected like the others but runs only in full
 mode, through `--qualify-changed`.
 
+Each selected oracle runs on the game JDK its evidence belongs to: the PIN's `jdk` (or
+`unpinned.jdk` of `artifacts/toolchains/game-jdk.properties` for render and census). Evidence on
+the canonical Temurin 8 runs with `WORLDLINE_TWIN_JAVA=local/toolchains/jdk8`, evidence on JDK 21
+without it; see [game JDK](../reference/game-jdk.md#verify-fast).
+
 Before the first selected oracle, a canary copies the `m1-world` lockstep case to
 `.worldline/verify-fast-canary/`, changes one digit of its frozen hash in the copy, and requires a
 fast verify of the copy to fail.
@@ -99,8 +104,8 @@ render, headless client lockstep, server lockstep and one variant) takes about 1
 ## Receipts
 
 A full verify, a freeze and `EvidencePin seal` write `receipts/COMMAND.properties` beside the
-entry's PIN: the commit, whether the tree had other changes, the command, the result, the JDK, the
-game-JVM flags, the evidence hash and every case hash. The default gate requires each receipt's
+entry's PIN: the commit, whether the tree had other changes, the command, the result, the harness JDK, the game
+JDK of the twins (`game.jdk`), the game-JVM flags, the evidence hash and every case hash. The default gate requires each receipt's
 game, variant, domain and evidence hash to equal its PIN's; a seal drops the receipts of the
 evidence it replaces. After a merge that left an entry's inputs alone, that entry's receipt still
 describes its evidence, so verify-fast is enough for it.
@@ -111,7 +116,8 @@ A freeze of the server lockstep (b1.7.3 and 1.2.5 vanilla) and of the client loc
 connect and real-window cases) runs the full 4/4 only for the cases that need it. A case whose
 proof still holds runs the official JAR once, and that run must reproduce its frozen hash. The
 proof holds when a full receipt of the entry lists the case with its current hash, was made on the
-running JDK at a commit in HEAD's history, and nothing has changed since that commit in:
+running harness JDK and the running [game JDK](../reference/game-jdk.md) (its `game.jdk`) at a
+commit in HEAD's history, and nothing has changed since that commit in:
 
 - the case's script;
 - `artifacts/` (the pinned game JARs, RetroMCP, patched Fernflower and mappings);
@@ -121,7 +127,7 @@ running JDK at a commit in HEAD's history, and nothing has changed since that co
 
 Uncommitted edits count as changes. The receipt records each confirmed case as
 `confirmed.NAME=COMMIT`, the commit of the 4/4 run that proves it, so proofs chain across freezes.
-`WORLDLINE_FREEZE_FULL=1` runs every case 4/4. A JDK or toolchain change, and the final release
+`WORLDLINE_FREEZE_FULL=1` runs every case 4/4. A harness or game JDK change, a toolchain change, and the final release
 seal, therefore run everything in full. The render oracle freezes single scenes with
 `RenderOracle.java freeze SCENE`. The other oracles still freeze every case.
 
