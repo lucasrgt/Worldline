@@ -157,11 +157,11 @@ public final class SmokePackDoctorProbes {
         assertB173Crash("mlmp-missing-dep",
                 List.of("worldline-probe-pd-mlmp-missing-dep-server"), List.of(), "Missing required dependency");
         assertB173Crash("mlmp-order-wrong",
-                List.of("worldline-probe-pd-mlmp-order-core-server"),
                 List.of("worldline-probe-pd-mlmp-order-dep-server"),
+                List.of("worldline-probe-pd-mlmp-order-core-server"),
                 List.of("NullPointerException", "NoClassDefFoundError"));
         assertB173Boot("mlmp-valid-pack",
-                List.of("worldline-probe-pd-mlmp-order-dep-server",
+                List.of("worldline-probe-pd-mlmp-order-core-server",
                         "worldline-probe-pd-mlmp-bad-tile-server",
                         "worldline-probe-pd-mlmp-slow-tick-server",
                         "worldline-probe-pd-mlmp-worldgen-server",
@@ -169,7 +169,7 @@ public final class SmokePackDoctorProbes {
                         "worldline-probe-pd-mlmp-recipe-b-server",
                         "worldline-probe-pd-mlmp-mismatch-server",
                         "worldline-probe-pd-mlmp-shift-v1-server"),
-                List.of("worldline-probe-pd-mlmp-order-core-server"));
+                List.of("worldline-probe-pd-mlmp-order-dep-server"));
 
         // 3. StationAPI runtime checks via Fabric Knot
         assertStationApiCrash("stapi-collision",
@@ -382,7 +382,7 @@ public final class SmokePackDoctorProbes {
             String line;
             while ((line = br.readLine()) != null) {
                 log.append(line).append('\n');
-                if (expectBoot && !stopped && line.contains("Done (")) {
+                if (!stopped && line.contains("Done (")) {
                     stopped = true;
                     OutputStream os = p.getOutputStream();
                     os.write("stop\n".getBytes(StandardCharsets.UTF_8));
