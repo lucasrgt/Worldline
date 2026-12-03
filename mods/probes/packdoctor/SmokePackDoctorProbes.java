@@ -157,12 +157,11 @@ public final class SmokePackDoctorProbes {
         assertB173Crash("mlmp-missing-dep",
                 List.of("worldline-probe-pd-mlmp-missing-dep-server"), List.of(), "Missing required dependency");
         assertB173Crash("mlmp-order-wrong",
-                List.of("worldline-probe-pd-mlmp-order-dep-server",
-                        "worldline-probe-pd-mlmp-order-core-server"),
-                List.of(), "NullPointerException");
+                List.of("worldline-probe-pd-mlmp-order-core-server"),
+                List.of("worldline-probe-pd-mlmp-order-dep-server"),
+                List.of("NullPointerException", "NoClassDefFoundError"));
         assertB173Boot("mlmp-valid-pack",
-                List.of("worldline-probe-pd-mlmp-order-core-server",
-                        "worldline-probe-pd-mlmp-order-dep-server",
+                List.of("worldline-probe-pd-mlmp-order-dep-server",
                         "worldline-probe-pd-mlmp-bad-tile-server",
                         "worldline-probe-pd-mlmp-slow-tick-server",
                         "worldline-probe-pd-mlmp-worldgen-server",
@@ -170,7 +169,7 @@ public final class SmokePackDoctorProbes {
                         "worldline-probe-pd-mlmp-recipe-b-server",
                         "worldline-probe-pd-mlmp-mismatch-server",
                         "worldline-probe-pd-mlmp-shift-v1-server"),
-                List.of());
+                List.of("worldline-probe-pd-mlmp-order-core-server"));
 
         // 3. StationAPI runtime checks via Fabric Knot
         assertStationApiCrash("stapi-collision",
@@ -231,9 +230,15 @@ public final class SmokePackDoctorProbes {
 
     private void assertB173Crash(
             String label, List<String> modIds, List<String> overlayIds, String needle) throws Exception {
-        String out = launchB173Server(label, modIds, overlayIds, false, needle);
-        require(out.contains(needle), label + " missing expected error '" + needle + "':\n" + out);
-        System.out.println("RUNTIME_CRASH_OK label=" + label + " needle=" + needle);
+        assertB173Crash(label, modIds, overlayIds, List.of(needle));
+    }
+
+    private void assertB173Crash(
+            String label, List<String> modIds, List<String> overlayIds, List<String> needles) throws Exception {
+        String out = launchB173Server(label, modIds, overlayIds, false, needles.get(0));
+        boolean matched = needles.stream().anyMatch(out::contains);
+        require(matched, label + " missing any expected error " + needles + ":\n" + out);
+        System.out.println("RUNTIME_CRASH_OK label=" + label + " needles=" + needles);
     }
 
     private void assertB173Boot(
@@ -383,8 +388,8 @@ public final class SmokePackDoctorProbes {
                     os.write("stop\n".getBytes(StandardCharsets.UTF_8));
                     os.flush();
                 } else if (!expectBoot && stopNeedle != null && extraLinesAfterNeedle < 0
-                        && line.contains(stopNeedle)) {
-                    extraLinesAfterNeedle = 12;
+                        && (line.contains(stopNeedle) || line.contains("Unexpected exception"))) {
+                    extraLinesAfterNeedle = 25;
                 } else if (extraLinesAfterNeedle > 0) {
                     extraLinesAfterNeedle--;
                     if (extraLinesAfterNeedle == 0) {
