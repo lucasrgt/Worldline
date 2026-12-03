@@ -9,7 +9,7 @@ import java.util.Properties;
 
 /**
  * CLI coordinator for {@code scan}, {@code inventory}, {@code conflicts}, {@code all},
- * {@code era-delta}, and {@code mod-surface-1.2.5}.
+ * {@code era-delta}, {@code mod-surface-1.2.5}, and {@code mod-surface-b1.7.3}.
  */
 public final class ModScanMain {
   private ModScanMain() {
@@ -27,7 +27,8 @@ public final class ModScanMain {
   private static void execute(String[] args) throws Exception {
     if (args.length < 2) {
       throw new IllegalArgumentException(
-          "usage: <scan|inventory|conflicts|all|era-delta|mod-surface-1.2.5> [options] <path...>");
+          "usage: <scan|inventory|conflicts|all|era-delta|mod-surface-1.2.5|mod-surface-b1.7.3>"
+              + " [options] <path...>");
     }
     String command = args[0];
     Path root = Paths.get("").toAbsolutePath().normalize();
@@ -37,6 +38,10 @@ public final class ModScanMain {
     }
     if ("mod-surface-1.2.5".equals(command)) {
       ModSurface125Runner.run(args, root);
+      return;
+    }
+    if ("mod-surface-b1.7.3".equals(command)) {
+      ModSurfaceB173Runner.run(args, root);
       return;
     }
     Path outFile = null;

@@ -95,6 +95,9 @@ public final class ClientstepRunner {
     if (selector.equals("verify") || selector.equals("freeze")) {
       for (Path script : evidenceScripts(evidence))
         evidence(twins, script, selector.equals("freeze"));
+    } else if (selector.equals("coverage-official") || selector.startsWith("coverage-official:")) {
+      runOfficialCoverage(twins, evidence, selector);
+      return;
     } else if (selector.equals("connect-verify") || selector.equals("connect-freeze")) {
       for (Path script : evidenceScripts(connect)) // connect mode: each run is a server and client pair
         evidence(twins, script, selector.equals("connect-freeze"));
@@ -240,6 +243,38 @@ public final class ClientstepRunner {
     System.out.println("  " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH") + ", frozen sha256 "
         + sha + " ("
         + Files.readAllLines(produced).size() + " lines)");
+  }
+
+  private void runOfficialCoverage(ClientstepTwins twins, Path evidence, String selector)
+      throws Exception {
+    Path covDir = w.out.resolve("coverage");
+    if (Files.exists(covDir)) {
+      w.delete(covDir);
+    }
+    List<Path> scripts;
+    if (selector.startsWith("coverage-official:")) {
+      Path one = evidence.resolve(selector.substring("coverage-official:".length()) + ".script");
+      require(Files.isRegularFile(one), "evidence script not found: " + one);
+      scripts = java.util.Collections.singletonList(one);
+    } else {
+      scripts = evidenceScripts(evidence);
+    }
+    for (Path script : scripts) {
+      String name = ClientstepWorkspace.stem(script);
+      String sha = twins.officialCoverageOnce(script);
+      Path produced = w.out.resolve(name + ".trace");
+      Path trace = script.resolveSibling(name + ".trace");
+      Path frozen = script.resolveSibling(name + ".sha256");
+      boolean publish = Files.readAllLines(script, StandardCharsets.UTF_8)
+          .contains("# clientstep: publish-trace");
+      require(Files.isRegularFile(frozen), "frozen hash is missing: " + w.root.relativize(frozen));
+      String expected = ClientstepWorkspace.readUtf8(frozen).trim();
+      require(expected.equals(sha), name + " diverged from frozen sha256 " + expected + ": " + sha);
+      require(!publish || Files.isRegularFile(trace) && ClientstepWorkspace.sameBytes(trace, produced),
+          "published " + w.root.relativize(trace) + " differs from the run");
+      System.out.println("  " + name + ": official coverage MATCH, frozen sha256 " + sha);
+    }
+    new ClientstepCoverage(w).report();
   }
 
   /**
