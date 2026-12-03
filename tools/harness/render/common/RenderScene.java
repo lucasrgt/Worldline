@@ -240,6 +240,7 @@ public final class RenderScene {
   public final List<SlotItem> craftItems = new ArrayList<>();
   public final List<SlotItem> dispenserItems = new ArrayList<>();
   public final List<String> chatMessages = new ArrayList<>();
+  public final List<RenderRoi.Region> rois = new ArrayList<>();
   public final List<String> probesBefore = new ArrayList<>();
   public final List<String> probes = new ArrayList<>();
   public final List<String> probesAfter = new ArrayList<>();
