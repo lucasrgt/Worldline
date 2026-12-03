@@ -35,7 +35,8 @@ A pack is a directory of archives (with an optional `config/` tree next to them)
 
 Archive paths are relative to the manifest. `base` names the Worldline variant whose loaders the pack runs
 on; its loader archives join the static checks as providers, and the runtime checks start on it. `loaders`
-lists loader archives directly instead. A mod can pin an expected `sha256`, a `side` (`client` or
+lists loader archives directly instead. A mod names its archive, or with `descriptor` the `artifacts/mods/` descriptor that pins it under
+`local/mods/`, as the first-party probes are. A mod can pin an expected `sha256`, a `side` (`client` or
 `server`) and an `author`, which the per-author export uses; without one, the archive's own
 `fabric.mod.json` or `mcmod.info` authors count. `order` overrides the order of the `mods` array. Use
 `{"file": "config/example.cfg"}` for a config compared as a whole file.

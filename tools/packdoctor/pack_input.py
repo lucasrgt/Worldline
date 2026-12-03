@@ -73,6 +73,8 @@ def from_manifest(path):
         raise ValueError(f"{path}: expected a JSON object with a mods array")
     mods, problems = [], []
     for spec in body["mods"]:
+        if "descriptor" in spec:  # a mod pinned by an artifacts/mods descriptor, as the probe fixtures are
+            spec = dict(spec, archive=str(descriptor_archive(spec.pop("descriptor"))))
         archive = (path.parent / spec["archive"]).resolve(strict=True)
         digest = file_hash(archive)
         if spec.get("sha256", digest) != digest:
@@ -112,6 +114,16 @@ def from_directory(path):
         for source in sorted(p for p in (path / "config").rglob("*") if p.is_file()):
             config[source.relative_to(path / "config").as_posix()] = {"file": str(source), "sha256": file_hash(source)}
     return Pack(path.name, mods, [m.id for m in mods], config)
+
+
+def descriptor_archive(name):
+    """The local archive an artifacts/mods/NAME.properties descriptor pins by its expected SHA-256."""
+    props = parse_properties((ROOT / "artifacts/mods" / f"{name}.properties").read_text())
+    folder = ROOT / "local/mods" / props["expected.sha256"]
+    files = sorted(folder.iterdir()) if folder.is_dir() else []
+    if len(files) != 1 or file_hash(files[0]) != props["expected.sha256"]:
+        raise ValueError(f"{name} is not under {folder}; fetch {props.get('source.url', 'it')}")
+    return files[0]
 
 
 def pin_lines(base, game="b1.7.3", domain="server-simulation"):

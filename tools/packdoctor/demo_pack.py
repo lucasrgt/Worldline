@@ -20,14 +20,13 @@ OUT = ROOT / "local/pack-doctor/demo"
 def manifests():
     """demo-old.json and demo-new.json under OUT: the probe and its config with each shift build."""
     OUT.mkdir(parents=True, exist_ok=True)
-    probe_id, digest = next(line.split("=", 1)[1].split("@") for line in pin_lines(BASE) if line.startswith("mod.1="))
-    (probe,) = (ROOT / "local/mods" / digest).iterdir()
+    probe_id = next(line.split("=", 1)[1].split("@")[0] for line in pin_lines(BASE) if line.startswith("mod.1="))
     config = ROOT / "mods/probes/modloader/config/mod_WorldlineProbe.cfg"
     paths = {}
     for version, name in ((1, "demo-old"), (2, "demo-new")):
         shift = probes.shift(BASE, version, OUT)
         body = {"name": name, "base": BASE,
-                "mods": [{"id": probe_id, "archive": str(probe), "sha256": digest, "author": "Worldline"},
+                "mods": [{"id": probe_id, "descriptor": probe_id, "author": "Worldline"},
                          {"id": "worldline-shift", "archive": str(shift), "author": "Worldline"}],
                 "config": {"mod_WorldlineProbe.cfg": {"file": str(config)}}}
         paths[name] = OUT / f"{name}.json"

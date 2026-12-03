@@ -137,6 +137,6 @@ world, `from` and `to`, `changed` counts per rewrite (`blocks`, `falling blocks`
 ## Pack manifest format (`pack-doctor-pack 1`)
 
 [`contracts/formats/pack-doctor-pack.format`](../../contracts/formats/pack-doctor-pack.format): `name`,
-`base`, `loaders` (id and archive), `mods` (id, archive, optional `sha256`, `requires`, `author` and
-`side`), `order`, and `config` (a relative file name to `properties` or a `file`). The minimizer reads the
+`base`, `loaders` (id and archive), `mods` (id, an archive or the `descriptor` under `artifacts/mods/`
+that pins one in `local/mods/`, optional `sha256`, `requires`, `author` and `side`), `order`, and `config` (a relative file name to `properties` or a `file`). The minimizer reads the
 same manifest; it ignores `author` and `side`, and its packs carry their loaders in the observer.

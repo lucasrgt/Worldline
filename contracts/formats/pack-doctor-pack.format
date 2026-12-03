@@ -1,6 +1,7 @@
 # A Pack Doctor pack manifest, also the minimizer's input (tools/packdoctor/README.md). Archive and config
 # file paths are relative to the manifest. Unversioned: every file is version 1. People write these by hand;
-# the first-party fixtures and the demo write theirs, and the minimizer gets one without loaders.
+# the first-party fixtures and the demo write theirs, and the minimizer gets one without loaders. A mod
+# names its archive, or the artifacts/mods descriptor that pins it under local/mods.
 format pack-doctor-pack
 status stable
 versions 1
@@ -28,7 +29,8 @@ key loaders[].archive text required
 key mods array required
 key mods[] object optional
 key mods[].id mod-id required
-key mods[].archive text required
+key mods[].archive text optional
+key mods[].descriptor mod-id optional
 key mods[].sha256 sha256 optional
 key mods[].requires array optional
 key mods[].requires[] mod-id optional
