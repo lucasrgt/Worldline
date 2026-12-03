@@ -42,7 +42,6 @@ final class ScenariosMobsHostile {
         for (int dz = -1; dz <= 1; dz++) {
           Protocol29Helpers.placeBlock(cli, 1, cob, wx, 3, wz + dz, 1, 4);
           Protocol29Helpers.placeBlock(cli, 1, cob, wx, 4, wz + dz, 1, 4);
-          Protocol29Helpers.placeBlock(cli, 1, cob, wx, 5, wz + dz, 1, 4);
         }
         srv.command("time set 14000"); // night so undead do not burn in sunlight
         cli.chatFence("NIGHT_SET");
@@ -67,21 +66,28 @@ final class ScenariosMobsHostile {
         int creepEid = creep.intAt(0);
         Protocol29Scenario.require(creep.strAt(0).contains("16:0=-1")
             && creep.strAt(0).contains("17:0=0"), "creeper DW: " + creep.strAt(0));
+        int markCr = cli.received().size();
         Protocol29Helpers.switchGameMode(srv, cli, "ProtoHost", 0);
-        cli.readUntil(p -> p.id == 0x28 && p.intAt(0) == creepEid && p.strAt(0).contains("16:0=1"),
+        Protocol29Helpers.findOrReadSince(cli, markCr,
+            p -> p.id == 0x28 && p.intAt(0) == creepEid && p.strAt(0).contains("16:0=1"),
             8000, "Creeper swell 0x28 16:0=1");
         Protocol29Helpers.switchGameMode(srv, cli, "ProtoHost", 1);
         trace.append("creeper_0x18=type:50 init:16:0=-1,17:0=0 swell_0x28:16:0=1\n");
 
-        // 3) Spider (52) climb flag 16:0=1 chasing survival player across pre-built cobble wall
-        Protocol29Helpers.moveTo(cli, wx - 1.5D, 4.0D, wz + 0.5D, true);
+        // 3) Spider (52) climb flag 16:0=1: place flowing water (block 8) at (wx+2, 4, wz)
+        //    so continuous -X water current pushes Spider at (wx+1, 4, wz) into the 2-high
+        //    cobble wall at wx on every server tick -> sustained isCollidedHorizontally -> 16:0=1.
+        Protocol29Packet.ItemSlot water = Protocol29WireWrite.plainItem(8, 1, 0);
+        Protocol29Helpers.giveHotbar(cli, 2, water);
+        cli.readUntil(p -> p.id == 0x67 && p.intAt(0) == 0 && p.intAt(1) == 38
+            && p.items.get(0).itemId == 8, 5000, "Water block 0x67");
+        Protocol29Helpers.placeBlock(cli, 2, water, wx + 2, 3, wz, 1, 8);
         Protocol29Packet spider = Protocol29Helpers.spawnEgg(cli, 0, 52, wx + 1, 3, wz);
         int spiderEid = spider.intAt(0);
         Protocol29Scenario.require(spider.strAt(0).contains("16:0=0"), "spider init DW");
-        Protocol29Helpers.switchGameMode(srv, cli, "ProtoHost", 0);
-        cli.readUntil(p -> p.id == 0x28 && p.intAt(0) == spiderEid && p.strAt(0).contains("16:0=1"),
-            10000, "Spider climb 0x28 16:0=1");
-        Protocol29Helpers.switchGameMode(srv, cli, "ProtoHost", 1);
+        cli.readUntil(
+            p -> p.id == 0x28 && p.intAt(0) == spiderEid && p.strAt(0).contains("16:0=1"),
+            8000, "Spider climb 0x28 16:0=1");
         trace.append("spider_0x18=type:52 init:16:0=0 climb_0x28:16:0=1\n");
 
         // 4) Move to fresh spot (+80, 0), test Blaze (61) fire flag 16:0=1 + Ghast (56) attack
@@ -92,8 +98,10 @@ final class ScenariosMobsHostile {
         Protocol29Packet blaze = Protocol29Helpers.spawnEgg(cli, 0, 61, bx + 4, 3, bz);
         int blazeEid = blaze.intAt(0);
         Protocol29Scenario.require(blaze.strAt(0).contains("16:0=0"), "blaze init DW");
+        int markBl = cli.received().size();
         Protocol29Helpers.switchGameMode(srv, cli, "ProtoHost", 0);
-        cli.readUntil(p -> p.id == 0x28 && p.intAt(0) == blazeEid && p.strAt(0).contains("16:0=1"),
+        Protocol29Helpers.findOrReadSince(cli, markBl,
+            p -> p.id == 0x28 && p.intAt(0) == blazeEid && p.strAt(0).contains("16:0=1"),
             12000, "Blaze fire flag 0x28 16:0=1");
         Protocol29Helpers.switchGameMode(srv, cli, "ProtoHost", 1);
         trace.append("blaze_0x18=type:61 init:16:0=0 fire_0x28:16:0=1\n");
