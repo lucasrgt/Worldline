@@ -193,6 +193,17 @@ to try every frozen root case in each of these domains. A single terrain case ap
 `-o` for overworld or `-n` for Nether to its published digest name. For example,
 `terrain-cave-seed --case gen-1-o` measures the overworld generation of gen-1.
 
+For the full 15-domain Beta 1.7.3 and Minecraft 1.2.5 fault-injection catalog (134 defects) and
+opt-in observation probes, run:
+
+```text
+python3 tools/harness/sensitivity/run.py atlas --out local/reports/sensitivity-atlas/run
+python3 tools/harness/sensitivity/atlas_probes.py --out local/reports/sensitivity-atlas/optin-probes
+```
+
+See [Sensitivity Atlas](../reference/sensitivity-atlas.md) for the per-domain detection table,
+blind-spot closures, and written reasons for surviving activations.
+
 The run directory holds both raw observations. `sensitivity-survivors.tsv` lists each
 exercised-equal case, its activation witness, what stayed equal and the next observation
 to try. An unactivated site and a failed control have separate statuses.
