@@ -59,11 +59,7 @@ final class ClientstepVariantTwins {
       String output = new String(Files.readAllBytes(log), StandardCharsets.UTF_8);
       ClientstepWorkspace.require(output.contains(HEADLESS),
           "headless proof is absent from " + log);
-      String expected = variant.launch.equals("knot")
-          ? "client-intermediary.jar!/net/minecraft/client/Minecraft.class"
-          : w.game.officialSourceMarker;
-      ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
-          && output.replace('\\', '/').contains(expected),
+      ClientstepWorkspace.require(clientSourceMatches(output, variant, directories.get(index)),
           "wrong Minecraft class source in " + log);
     }
     byte[] first = Files.readAllBytes(traces.get(0));
@@ -174,5 +170,20 @@ final class ClientstepVariantTwins {
         seen.add(lines.get(i));
     for (String line : seen)
       System.out.println("  " + line);
+  }
+
+  private boolean clientSourceMatches(String output, ClientstepVariant variant, Path directory) {
+    if (!output.contains("CLIENTSTEP_CLIENT_SOURCE="))
+      return false;
+    String normalized = output.replace('\\', '/');
+    if (variant.launch.equals("knot"))
+      return normalized.contains("client-intermediary.jar!/net/minecraft/client/Minecraft.class");
+    if (normalized.contains(w.game.officialSourceMarker))
+      return true;
+    List<Path> overlays = variant.overlays(directory);
+    for (int i = 0; i < overlays.size(); i++)
+      if (normalized.contains(overlays.get(i).getFileName() + "!/net/minecraft/client/Minecraft.class"))
+        return true;
+    return false;
   }
 }
