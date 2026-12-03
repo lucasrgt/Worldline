@@ -168,7 +168,8 @@ public final class TorchBurnoutSetSmoke {
   private static void countTurnOffs(B173WireClient actor, BlockPosition torch, BlockState on, BlockState off,
       BlockState[] seen, int[] turnOffs, int ticks) throws Exception {
     for (int tick = 0; tick < ticks; tick++) {
-      BlockState now = worldline.test.WorldlineSmokeAwait.observe(actor, 1).blockAt(torch.x(), torch.y(), torch.z());
+      RemoteWorldView view = worldline.test.WorldlineSmokeAwait.observe(actor, 1);
+      BlockState now = view.blockAt(torch.x(), torch.y(), torch.z());
       if (seen[0].equals(on) && now.equals(off))
         turnOffs[0]++;
       seen[0] = now;

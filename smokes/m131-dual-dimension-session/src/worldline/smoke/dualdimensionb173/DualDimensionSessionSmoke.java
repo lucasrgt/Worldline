@@ -99,7 +99,8 @@ public final class DualDimensionSessionSmoke {
       for (int z = 0; z < 16; z++)
         for (int y = 0; y < 128; y++) {
           BlockState s = q.blockAt(x, y, z);
-          int raw = s.legacyId(), id = raw == 10 || raw == 11 || raw == 13 || raw == 39 || raw == 40 || raw == 51 ? 0 : raw;
+          int raw = s.legacyId();
+          int id = raw == 10 || raw == 11 || raw == 13 || raw == 39 || raw == 40 || raw == 51 ? 0 : raw;
           row.clear();
           row.put((byte) x).put((byte) y).put((byte) z).put((byte) id).put(
               (byte) (id == 0 ? 0 : s.metadata()));
