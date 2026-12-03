@@ -107,7 +107,8 @@ public final class B173ArmorDurabilityAccess {
   public static RemoteIncomingHit absorb(B173WireClient actor, int entity, double[] at) {
     require(actor.health() == 20 && worn(actor).damage() == 0,
         "pre-watch zombie hit: health=" + actor.health() + " damage=" + worn(actor).damage());
-    approach(actor, at[0], at[1] + 1.0D, at[2] - 1.5D, 2.5D);
+    // From the waiting height a 2.5 reach could already count as arrived, out of zombie reach.
+    approach(actor, at[0], at[1] + 1.0D, at[2] - 1.5D, 0.8D);
     for (int n = 0; n < 640 && actor.health() >= 20; n++) {
       RemoteMobMovement step = actor.channel().inbound().mobs().takeMovement(entity);
       if (step != null) {
