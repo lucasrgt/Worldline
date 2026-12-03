@@ -76,6 +76,14 @@ final class CrossCheckVariants {
         List<CrossCheckModel.CheckResult> out = new ArrayList<>();
         out.add(checkVariantExact(root, "spawn.b173.ornithe-vs-vanilla", "ornithe",
                 "evidence/b1.7.3/ornithe/server-simulation/traces.sha256", vanilla, null));
+        Map<String, String> vanillaClient = new LinkedHashMap<>();
+        Path clientDir = root.resolve("tools/harness/clientstep/evidence");
+        for (String name : CrossCheckModel.listSortedNames(clientDir, ".sha256")) {
+            String stem = name.substring(0, name.length() - ".sha256".length());
+            vanillaClient.put(stem, CrossCheckModel.readLines(clientDir.resolve(name)).get(0).trim());
+        }
+        out.add(checkClientVariantExact(root, "spawn.b173.ornithe-client-vs-vanilla", "ornithe",
+                "evidence/b1.7.3/ornithe/client-simulation/traces.sha256", vanillaClient));
         Set<String> mlmpPure = Set.of("arrow-explosion", "block-physics", "generated-inputs",
                 "mushroom-spread", "world-only");
         out.add(checkVariantExact(root, "spawn.b173.modloadermp-nonplayer-vs-vanilla", "modloadermp",
@@ -120,6 +128,25 @@ final class CrossCheckVariants {
         return CrossCheckSpawn.result(id, "server-simulation vanilla vs " + variant + " (b1.7.3)",
                 "lockstep/evidence/*.sha256; " + relPath, issues,
                 checked + "/" + checked + " frozen trace SHA-256 hashes equal vanilla");
+    }
+
+    private static CrossCheckModel.CheckResult checkClientVariantExact(Path root, String id,
+            String variant, String relPath, Map<String, String> vanilla) throws IOException {
+        Map<String, String> hashes = parseTraceHashes(root.resolve(relPath));
+        List<String> issues = new ArrayList<>();
+        int checked = 0;
+        for (Map.Entry<String, String> entry : hashes.entrySet()) {
+            checked++;
+            if (!entry.getValue().equals(vanilla.get(entry.getKey()))) {
+                issues.add(variant + " client " + entry.getKey() + " differs from vanilla");
+            }
+        }
+        if (checked != vanilla.size()) {
+            issues.add(variant + " client checked " + checked + " of " + vanilla.size() + " cases");
+        }
+        return CrossCheckSpawn.result(id, "client-simulation vanilla vs " + variant + " (b1.7.3)",
+                "clientstep/evidence/*.sha256; " + relPath, issues,
+                checked + "/" + vanilla.size() + " frozen trace SHA-256 hashes equal vanilla");
     }
 
     private static Map<String, String> parseTraceHashes(Path path) throws IOException {
