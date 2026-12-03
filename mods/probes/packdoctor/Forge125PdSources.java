@@ -464,7 +464,7 @@ final class Forge125PdSources {
                 + "    @Override public String getVersion() { return VERSION; }\n"
                 + "    @Override public boolean onTickInGame(MinecraftServer server) {\n"
                 + "        long x = state;\n"
-                + "        for (int i = 0; i < 4000000; i++) {\n"
+                + "        for (int i = 0; i < 12000000; i++) {\n"
                 + "            x = (x * 6364136223846793005L + 1442695040888963407L) ^ (long) i;\n"
                 + "        }\n"
                 + "        state = x;\n"

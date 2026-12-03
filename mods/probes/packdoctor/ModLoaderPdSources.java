@@ -442,7 +442,7 @@ final class ModLoaderPdSources {
                 + "    @Override public String Version() { return VERSION; }\n"
                 + "    @Override public void OnTickInGame(MinecraftServer server) {\n"
                 + "        long x = state;\n"
-                + "        for (int i = 0; i < 4000000; i++) {\n"
+                + "        for (int i = 0; i < 12000000; i++) {\n"
                 + "            x = (x * 6364136223846793005L + 1442695040888963407L) ^ (long) i;\n"
                 + "        }\n"
                 + "        state = x;\n"
