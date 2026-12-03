@@ -148,8 +148,11 @@ final class ServerLockstepVariants {
       }
       String prefix = game.id.equals("b1.7.3") ? "vanilla/server-simulation"
           : game.id + "/vanilla/server-simulation";
-      String list = manifest.getProperty(variant.id + "/server-simulation.cases",
-          manifest.getProperty(prefix + ".cases"));
+      String variantPrefix = (game.id.equals("b1.7.3") ? "" : game.id + "/")
+          + variant.id + "/server-simulation";
+      String list = manifest.getProperty(variantPrefix + ".cases",
+          manifest.getProperty(variant.id + "/server-simulation.cases",
+              manifest.getProperty(prefix + ".cases")));
       for (String name : list.split(","))
         cases.put(name.trim(), root.resolve(manifest.getProperty(prefix + ".case." + name.trim())
             + ".script"));
