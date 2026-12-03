@@ -79,7 +79,7 @@ final class ClientstepTailOps {
 
       // Valid JSON syntax exercising all escapes/number productions while missing "stats-change"
       // so StatFileWriter triggers J_CompactJsonFormatter cleanly.
-      String badSchema = "{\"wrong\":[1.5e+2,-0.5,true,false,null,\"a\\\"\\/\\\\\\b\\f\\n\\r\\t\\u0041\"]}";
+      String badSchema = "{\"wrong\":[1.5E+2,-0.5,true,false,null,{\"k\":\"a\\\"\\/\\\\\\b\\f\\n\\r\\t\\u0041\"}]}";
       Files.write(sent.toPath(), badSchema.getBytes(StandardCharsets.UTF_8));
       Map<?, ?> badResult = StatsSyncher.func_27409_a(syncher, sent, sTmp, sOld);
 
