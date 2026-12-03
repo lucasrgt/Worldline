@@ -95,10 +95,11 @@ strictly under gitignored `local/reports/mod-surface-b1.7.3/`.
        options roundtrip verified against committed `.evidence`): **490 / 717 classes**,
        **2,721 / 5,518 methods** (`49.3%`), **138,716 / 255,072 instructions** (`54.4%`) executed
        on official `minecraft-b1.7.3-client.jar`.
-     - **Client lockstep XML** (`ClientLockstep.java coverage-official`, 35/35 frozen singleplayer
-       scripts verified against committed `.sha256`): **497 / 717 classes**, **3,235 / 5,518
-       methods** (`58.6%`), and **131,854 / 171,985 mod-used instructions** (`76.7%`) executed on
-       official `minecraft-b1.7.3-client.jar`.
+     - **Client lockstep XML** (`ClientLockstep.java` `coverage-official`,
+       `connect-coverage-official` and `window-coverage-official`, merged by `coverage-report`: 45
+       headless and 17 connect scripts verified against committed `.sha256`, plus the 12
+       real-window cases): **602 / 717 classes** and **3,985 / 5,518 methods** (`72.2%`) executed
+       on official `minecraft-b1.7.3-client.jar`.
      - Matching `mod-surface-1.2.5.tsv` soundness, `class`, `field`, and field-`reflect` rows are
        covered when their declaring class executes instructions (`covered > 0`), while `method`,
        `override`, and method-`reflect` rows require exact per-method execution `(name, desc)`
@@ -110,48 +111,53 @@ strictly under gitignored `local/reports/mod-surface-b1.7.3/`.
    - `uncovered-render-hook`: client render, GUI-draw, tessellator, model, TESR, texture, FX, or
      block/item/entity render-callback surfaces not executed by either official-client JaCoCo suite.
    - `uncovered-client`: non-render client-side surfaces not executed by either official-client
-     JaCoCo suite (notably multiplayer-only `NetClientHandler` callbacks because only the 35
-     singleplayer clientstep scripts were instrumented under single-JVM sequencing).
+     JaCoCo suite (crash and applet entry points, delegated chunk-provider wrappers and
+     synthetic accessors).
    - `uncovered-server`: server-present classes with zero method coverage in `coverage.tsv` and
      zero client JaCoCo execution (`ChunkProviderSky`).
    - `uncovered-unreachable-vanilla`: mod-touched surfaces proven dead in vanilla Beta 1.7.3 by
      `tools/harness/subsystems/unreachable.tsv` and unexecuted in client JaCoCo
      (`ChunkProviderLoadOrGenerate`, `CompressedStreamTools#<init>`).
 
-## Summary counts (before vs after official-client JaCoCo XML)
+## Summary counts
 
 Across the 148-mod Beta 1.7.3 corpus, the census identifies **3,483 vanilla surfaces** across
 **372 unique vanilla Beta 1.7.3 classes** (out of 720 Mojang Beta 1.7.3 classes: 402 shared, 276
 client-only, and 42 server-only; 348 vanilla classes have `calling_mods = 0`). Adding per-method
-official-client JaCoCo XML for the 192 render scenes and 35 singleplayer client lockstep scripts
-raises covered surfaces from **2,823 / 3,483 (81.1%)** to **3,426 / 3,483 (98.4%)**, reducing
-uncovered surfaces from **660 (18.9%)** to **57 (1.6%)**:
+official-client JaCoCo XML for the 192 render scenes and the 35 singleplayer client lockstep
+scripts raised covered surfaces from **2,823 / 3,483 (81.1%)** to **3,426 / 3,483 (98.4%)**.
+The merged client report of the 74 client cases (45 headless, 17 connect, 12 real-window) raises
+them to **3,449 / 3,483 (99.0%)**, with **34 (1.0%)** uncovered:
 
 | Kind | Total | Covered | Uncovered |
 | --- | ---: | ---: | ---: |
-| `class` | 372 | 366 | 6 |
+| `class` | 372 | 367 | 5 |
 | `field` | 914 | 912 | 2 |
-| `method` | 1,247 | 1,225 | 22 |
-| `override` | 915 | 888 | 27 |
+| `method` | 1,247 | 1,234 | 13 |
+| `override` | 915 | 901 | 14 |
 | `reflect` | 35 | 35 | 0 |
-| **Total** | **3,483** | **3,426** | **57** |
+| **Total** | **3,483** | **3,449** | **34** |
 
-| Evidence status | Before (class-only) | After (per-method JaCoCo) | Delta | Share (after) |
+| Evidence status | Class-only | 35 client scripts | 74 client cases | Share (74 cases) |
 | --- | ---: | ---: | ---: | ---: |
-| `covered-server` | 2,273 | 2,273 | 0 | 65.3% |
-| `covered-render` | 341 | 875 | +534 | 25.1% |
-| `covered-client` | 181 | 252 | +71 | 7.2% |
-| `covered-wire` | 24 | 22 | -2 | 0.6% |
-| `covered-saves` | 4 | 4 | 0 | 0.1% |
-| **Total covered** | **2,823 (81.1%)** | **3,426 (98.4%)** | **+603** | **98.4%** |
-| `uncovered-client` | 204 | 41 | -163 | 1.2% |
-| `uncovered-render-hook` | 446 | 10 | -436 | 0.3% |
-| `uncovered-server` | 5 | 3 | -2 | 0.1% |
-| `uncovered-unreachable-vanilla` | 5 | 3 | -2 | 0.1% |
-| **Total uncovered** | **660 (18.9%)** | **57 (1.6%)** | **-603** | **1.6%** |
-| **Grand total** | **3,483** | **3,483** | **0** | **100.0%** |
+| `covered-server` | 2,273 | 2,273 | 2,273 | 65.3% |
+| `covered-render` | 341 | 875 | 849 | 24.4% |
+| `covered-client` | 181 | 252 | 301 | 8.6% |
+| `covered-wire` | 24 | 22 | 22 | 0.6% |
+| `covered-saves` | 4 | 4 | 4 | 0.1% |
+| **Total covered** | **2,823 (81.1%)** | **3,426 (98.4%)** | **3,449 (99.0%)** | **99.0%** |
+| `uncovered-client` | 204 | 41 | 21 | 0.6% |
+| `uncovered-render-hook` | 446 | 10 | 7 | 0.2% |
+| `uncovered-server` | 5 | 3 | 3 | 0.1% |
+| `uncovered-unreachable-vanilla` | 5 | 3 | 3 | 0.1% |
+| **Total uncovered** | **660 (18.9%)** | **57 (1.6%)** | **34 (1.0%)** | **1.0%** |
+| **Grand total** | **3,483** | **3,483** | **3,483** | **100.0%** |
 
-Of the 446 previously `uncovered-render-hook` rows, **436 moved to covered** (433 `covered-render`
+With the 74 client cases, 23 surfaces moved to `covered-client` (20 `uncovered-client` and 3
+`uncovered-render-hook`) and 26 moved from `covered-render` to `covered-client`, because a
+non-render surface the client report executes prefers `covered-client`.
+
+At the 35-script stage, of the 446 class-only `uncovered-render-hook` rows, **436 moved to covered** (433 `covered-render`
 from the 192 render scenes + 3 `covered-client` from the 35 clientstep scripts), including
 `RenderEngine#bindTexture`, `Tessellator#draw` / `startDrawingQuads` / `addVertexWithUV` /
 `addVertex` / `setNormal`, `Gui#drawTexturedModalRect` / `drawCenteredString`,
@@ -169,54 +175,56 @@ Ranked descending by `calling_mods` after ingesting both official-client JaCoCo 
 
 | Rank | Surface | Kind | Calling mods | Evidence status |
 | ---: | --- | --- | ---: | --- |
-| 1 | `net/minecraft/src/Entity#setVelocity:(DDD)V` | `override` | 10 | `uncovered-client` |
-| 2 | `net/minecraft/src/Container#func_20112_a:(II)V` | `override` | 8 | `uncovered-client` |
-| 3 | `net/minecraft/src/GuiSlot#actionPerformed:(Lnet/minecraft/src/GuiButton;)V` | `method` | 5 | `uncovered-render-hook` |
-| 4 | `net/minecraft/src/Entity#performHurtAnimation:()V` | `override` | 3 | `uncovered-client` |
-| 5 | `net/minecraft/src/UnexpectedThrowable` | `class` | 3 | `uncovered-client` |
-| 6 | `net/minecraft/src/UnexpectedThrowable#<init>:(Ljava/lang/String;Ljava/lang/Throwable;)V` | `method` | 3 | `uncovered-client` |
-| 7 | `net/minecraft/client/Minecraft#displayUnexpectedThrowable:(Lnet/minecraft/src/UnexpectedThrowable;)V` | `method` | 2 | `uncovered-client` |
-| 8 | `net/minecraft/src/ChunkProviderGenerate#makeString:()Ljava/lang/String;` | `override` | 2 | `uncovered-client` |
-| 9 | `net/minecraft/src/Entity#setVelocity:(DDD)V` | `method` | 2 | `uncovered-client` |
-| 10 | `net/minecraft/src/InventoryBasic` | `class` | 2 | `uncovered-client` |
-| 11 | `net/minecraft/src/InventoryBasic#<init>:(Ljava/lang/String;I)V` | `method` | 2 | `uncovered-client` |
-| 12 | `net/minecraft/src/InventoryPlayer#setCurrentItem:(IZ)V` | `override` | 2 | `uncovered-client` |
-| 13 | `net/minecraft/src/RenderEngine#unwrapImageByColumns:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;` | `override` | 2 | `uncovered-render-hook` |
-| 14 | `net/minecraft/src/World#setChunkData:(IIIIII[B)V` | `override` | 2 | `uncovered-client` |
-| 15 | `net/minecraft/client/Minecraft#func_28002_e:()V` | `method` | 1 | `uncovered-client` |
-| 16 | `net/minecraft/client/Minecraft#func_28002_e:()V` | `override` | 1 | `uncovered-client` |
-| 17 | `net/minecraft/client/Minecraft#func_6269_a:(Ljava/lang/String;Ljava/lang/String;)V` | `override` | 1 | `uncovered-client` |
-| 18 | `net/minecraft/client/Minecraft#getSendQueue:()Lnet/minecraft/src/NetClientHandler;` | `method` | 1 | `uncovered-client` |
-| 19 | `net/minecraft/client/Minecraft#getSendQueue:()Lnet/minecraft/src/NetClientHandler;` | `override` | 1 | `uncovered-client` |
-| 20 | `net/minecraft/client/Minecraft#onMinecraftCrash:(Lnet/minecraft/src/UnexpectedThrowable;)V` | `method` | 1 | `uncovered-client` |
-| 21 | `net/minecraft/client/Minecraft#run:()V` | `override` | 1 | `uncovered-client` |
-| 22 | `net/minecraft/client/Minecraft#shutdownMinecraftApplet:()V` | `override` | 1 | `uncovered-client` |
-| 23 | `net/minecraft/client/Minecraft#startMainThread:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V` | `override` | 1 | `uncovered-client` |
-| 24 | `net/minecraft/client/MinecraftApplet` | `class` | 1 | `uncovered-client` |
-| 25 | `net/minecraft/src/ChunkProviderGenerate#canSave:()Z` | `override` | 1 | `uncovered-client` |
+| 1 | `net/minecraft/src/GuiSlot#actionPerformed:(Lnet/minecraft/src/GuiButton;)V` | `method` | 5 | `uncovered-render-hook` |
+| 2 | `net/minecraft/src/Entity#performHurtAnimation:()V` | `override` | 3 | `uncovered-client` |
+| 3 | `net/minecraft/src/UnexpectedThrowable` | `class` | 3 | `uncovered-client` |
+| 4 | `net/minecraft/src/UnexpectedThrowable#<init>:(Ljava/lang/String;Ljava/lang/Throwable;)V` | `method` | 3 | `uncovered-client` |
+| 5 | `net/minecraft/client/Minecraft#displayUnexpectedThrowable:(Lnet/minecraft/src/UnexpectedThrowable;)V` | `method` | 2 | `uncovered-client` |
+| 6 | `net/minecraft/src/ChunkProviderGenerate#makeString:()Ljava/lang/String;` | `override` | 2 | `uncovered-client` |
+| 7 | `net/minecraft/src/RenderEngine#unwrapImageByColumns:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;` | `override` | 2 | `uncovered-render-hook` |
+| 8 | `net/minecraft/client/Minecraft#func_28002_e:()V` | `method` | 1 | `uncovered-client` |
+| 9 | `net/minecraft/client/Minecraft#func_28002_e:()V` | `override` | 1 | `uncovered-client` |
+| 10 | `net/minecraft/client/Minecraft#func_6269_a:(Ljava/lang/String;Ljava/lang/String;)V` | `override` | 1 | `uncovered-client` |
+| 11 | `net/minecraft/client/Minecraft#onMinecraftCrash:(Lnet/minecraft/src/UnexpectedThrowable;)V` | `method` | 1 | `uncovered-client` |
+| 12 | `net/minecraft/client/Minecraft#run:()V` | `override` | 1 | `uncovered-client` |
+| 13 | `net/minecraft/client/Minecraft#shutdownMinecraftApplet:()V` | `override` | 1 | `uncovered-client` |
+| 14 | `net/minecraft/client/Minecraft#startMainThread:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V` | `override` | 1 | `uncovered-client` |
+| 15 | `net/minecraft/client/MinecraftApplet` | `class` | 1 | `uncovered-client` |
+| 16 | `net/minecraft/src/ChunkProviderGenerate#canSave:()Z` | `override` | 1 | `uncovered-client` |
+| 17 | `net/minecraft/src/ChunkProviderGenerate#prepareChunk:(II)Lnet/minecraft/src/Chunk;` | `override` | 1 | `uncovered-client` |
+| 18 | `net/minecraft/src/ChunkProviderHell#makeString:()Ljava/lang/String;` | `override` | 1 | `uncovered-client` |
+| 19 | `net/minecraft/src/ChunkProviderLoadOrGenerate` | `class` | 1 | `uncovered-unreachable-vanilla` |
+| 20 | `net/minecraft/src/ChunkProviderLoadOrGenerate#setCurrentChunkOver:(II)V` | `method` | 1 | `uncovered-unreachable-vanilla` |
+| 21 | `net/minecraft/src/ChunkProviderSky` | `class` | 1 | `uncovered-server` |
+| 22 | `net/minecraft/src/ChunkProviderSky#field_28081_p:Lnet/minecraft/src/World;` | `field` | 1 | `uncovered-server` |
+| 23 | `net/minecraft/src/ChunkProviderSky#field_28087_j:Ljava/util/Random;` | `field` | 1 | `uncovered-server` |
+| 24 | `net/minecraft/src/CompressedStreamTools#<init>:()V` | `method` | 1 | `uncovered-unreachable-vanilla` |
+| 25 | `net/minecraft/src/EnumOptions#values:()[Lnet/minecraft/src/EnumOptions;` | `method` | 1 | `uncovered-client` |
 
-### Remaining uncovered gap categories (57 total rows)
+### Remaining uncovered gap categories (34 rows)
 
-- **Multiplayer-only client callbacks (`uncovered-client`):** `Entity#setVelocity` (10 override,
-  2 call), `Container#func_20112_a` (8 override), `Entity#performHurtAnimation` (3 override),
-  `World#setChunkData` (2 override), `Minecraft#getSendQueue` (1 call, 1 override),
-  `Container#func_20113_a` (1 call, 1 override), `Container#putStackInSlot` (1 call, 1
-  override), and `EntityArrow#setVelocity` (1 override). These methods are invoked exclusively by
-  `NetClientHandler` in multiplayer and were not instrumented because only the 35 singleplayer
-  clientstep scripts ran under single-JVM JaCoCo sequencing.
-- **Remaining render hooks (`uncovered-render-hook`, 10 rows):** `GuiSlot#actionPerformed` (5),
-  `RenderEngine#unwrapImageByColumns` (2) and `averageColor` (1), `GuiMainMenu#keyTyped` (1),
-  `GuiScreen#getClipboardString` (1), `GuiSelectWorld#getSelectedWorld` and `getSize` (1 each),
-  `ItemTool#isFull3D` (1), `ModelBiped#renderCloak` (1), and `TexturePackBase#func_6484_b` (1).
-- **Crash, applet, resource-thread, and unused-class surfaces:** `UnexpectedThrowable` (3),
-  `Minecraft#displayUnexpectedThrowable` (2), `Minecraft#onMinecraftCrash` / `run` /
-  `shutdownMinecraftApplet` / `startMainThread` / `MinecraftApplet` / `MinecraftError` (1 each),
-  `ThreadDownloadResources` (1), `InventoryBasic` (2), `ChunkProviderSky` (3 `uncovered-server`
-  rows — unused Sky Dimension generator), and 3 `uncovered-unreachable-vanilla` rows
+- **Crash, applet and resource-download entry points (`uncovered-client`, 14 rows):**
+  `UnexpectedThrowable` (class and constructor), `Minecraft#displayUnexpectedThrowable`,
+  `Minecraft#onMinecraftCrash`, `Minecraft#run`, `Minecraft#shutdownMinecraftApplet`,
+  `Minecraft#startMainThread`, `Minecraft#func_28002_e` (call and override),
+  `Minecraft#func_6269_a`, `MinecraftApplet`, `MinecraftError` (class and constructor), and
+  `ThreadDownloadResources#downloadAndInstallResource` (an offline HTTP download).
+- **Delegated chunk-provider wrappers (`uncovered-client`, 4 rows):**
+  `ChunkProviderGenerate#makeString`, `canSave` and `prepareChunk`, and
+  `ChunkProviderHell#makeString`.
+- **Never-sent animation and synthetic enum accessor (`uncovered-client`, 3 rows):**
+  `Entity#performHurtAnimation` (the vanilla server never sends `Packet18Animation(2)`) and
+  `EnumOptions#values` (call and override).
+- **Remaining render hooks (`uncovered-render-hook`, 7 rows):** `GuiSlot#actionPerformed` (the
+  unreachable scroll buttons), `RenderEngine#unwrapImageByColumns` and `averageColor`,
+  `GuiSelectWorld#getSelectedWorld` and `getSize` (synthetic accessors), `ModelBiped#renderCloak`,
+  and `TexturePackBase#func_6484_b`.
+- **Unused generator and vanilla-dead surfaces:** `ChunkProviderSky` (3 `uncovered-server` rows,
+  the unused sky dimension generator) and 3 `uncovered-unreachable-vanilla` rows
   (`ChunkProviderLoadOrGenerate`, `ChunkProviderLoadOrGenerate#setCurrentChunkOver`,
   `CompressedStreamTools#<init>`).
-- **Reflection targets (`reflect`):** all 35 reflection/Mixin `@Accessor`/`@Invoker` targets are
-  covered (`0` uncovered).
+- **Reflection targets (`reflect`):** all 35 reflection and Mixin `@Accessor`/`@Invoker` targets
+  are covered (`0` uncovered).
 
 ## Corpus side-capability summary (counts only)
 
@@ -245,7 +253,9 @@ cp .worldline/render/coverage-official/render-official.xml \
   local/reports/mod-surface-b1.7.3/render-jacoco.xml
 
 java -Xmx1g tools/harness/clientstep/ClientLockstep.java coverage-official
-cp .worldline/clientstep/coverage/report.xml \
+CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java connect-coverage-official
+CLIENTSTEP_COVERAGE_KEEP=1 java -Xmx1g tools/harness/clientstep/ClientLockstep.java window-coverage-official
+cp .worldline/clientstep/coverage/merged-report.xml \
   local/reports/mod-surface-b1.7.3/client-jacoco.xml
 ```
 

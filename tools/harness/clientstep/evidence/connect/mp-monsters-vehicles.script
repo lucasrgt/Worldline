@@ -1,0 +1,78 @@
+client-script 1
+# Connect mode Wave 7B (monsters true): Ghast Fireball (Packet23 type 63!), Creeper fuse & explosion
+# (Packet24 + Packet40 + Packet60), Skeleton arrow, Spider, Slime, Boat (Packet23 type 1) + Minecart
+# (Packet23 type 10) spawn & mount/dismount (Packet39AttachEntity!), MP attack & damage!
+seed 17320110731
+world connect
+monsters true
+render frames
+rand-seed 401
+dist-seed 402
+math-seed 403
+entity-seed 404
+container-seed 405
+display-seed 406
+difficulty 2
+ticks 340
+digest-every 100
+entity-radius 28
+trace 5
+spawn 0,100,0
+time 14000
+@ 0 server fill -12 99 -12 40 99 16 1 0
+@ 0 server fill -12 100 -12 40 106 16 0 0
+# Water pool for Boat (Packet23 type 1) & rail for empty Minecart (Packet23 type 10)
+@ 0 server fill 20 99 4 26 99 10 9 0
+@ 0 server fill 20 100 -4 26 100 -4 66 1
+# Give full diamond armor + diamond sword + boat + minecart + bow + arrows
+@ 20 server armor Worldline 0 313 1 0
+@ 20 server armor Worldline 1 312 1 0
+@ 20 server armor Worldline 2 311 1 0
+@ 20 server armor Worldline 3 310 1 0
+@ 20 server give Worldline 0 276 1 0
+@ 20 server give Worldline 1 333 2 0
+@ 20 server give Worldline 2 328 2 0
+@ 20 server give Worldline 3 261 1 0
+@ 20 server give Worldline 4 262 16 0
+@ 24 server tp Worldline 22 100 0
+# Spawn Boat (type 1) in water, board, dismount -> Packet23(1) + Packet39AttachEntity!
+@ 28 server tp Worldline 22 100 3
+@ 30 key h2 down
+@ 30 key h2 up
+@ 32 look 0 45
+@ 34 mouse 1 down
+@ 35 mouse 1 up
+@ 40 mouse 1 down
+@ 41 mouse 1 up
+@ 48 mouse 1 down
+@ 49 mouse 1 up
+# Spawn empty Minecart (type 10) on rail, board, dismount!
+@ 54 server tp Worldline 22 100 -2
+@ 56 key h3 down
+@ 56 key h3 up
+@ 58 look 180 40
+@ 60 mouse 1 down
+@ 61 mouse 1 up
+@ 66 mouse 1 down
+@ 67 mouse 1 up
+@ 74 mouse 1 down
+@ 75 mouse 1 up
+# Spawn Ghast at (22, 104, 14) -> shoots EntityFireball (Packet23 type 63!!)
+@ 80 server tp Worldline 22 100 0
+@ 82 look 0 -10
+@ 84 server spawn Ghast 22 104 14
+# Wait 70 ticks so Ghast fires 1-2 fireballs at Worldline -> Packet23 type 63 + Packet60Explosion!
+@ 160 server spawn Creeper 22 100 3
+@ 160 server spawn Skeleton 25 100 4
+@ 160 server spawn Spider 19 100 4
+@ 160 server spawn Slime 22 100 -8
+# Hit Creeper & Skeleton with diamond sword (h1) -> Packet7UseEntity + Packet38 + Packet40 + Packet60!
+@ 164 key h1 down
+@ 164 key h1 up
+@ 166 look 0 15
+@ 170 mouse 0 down
+@ 171 mouse 0 up
+@ 180 mouse 0 down
+@ 181 mouse 0 up
+# Wait for Creeper swell/explode + Skeleton arrow + Spider jump!
+@ 280 statfile

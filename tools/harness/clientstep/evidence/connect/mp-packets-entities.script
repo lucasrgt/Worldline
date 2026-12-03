@@ -1,0 +1,197 @@
+client-script 1
+# Connect mode: all Packet23VehicleSpawn types, Packet25Painting, Packet40Metadata,
+# Packet38EntityStatus (hurt/death/wolf hearts/smoke/shake), Packet18Animation,
+# Packet28Velocity, Packet5PlayerInventory (armor+item), Packet60Explosion, Packet52MultiBlock,
+# Packet21PickupSpawn, Packet22Collect
+seed 17320110722
+world connect
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 340
+digest-every 100
+entity-radius 24
+trace 5
+spawn 0,100,0
+time 1000
+# Stone work platform
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# 3x3 stone wall for painting at x=25, y=100..102, z=-1..1
+@ 0 server fill 25 100 -1 25 102 1 1 0
+# Rails along z=5 from x=22..28
+@ 0 server fill 22 100 5 28 100 5 66 1
+# Small animal pen at x=28..34, z=-6..-2
+@ 0 server fill 28 100 -6 34 101 -6 1 0
+@ 0 server fill 28 100 -2 34 101 -2 1 0
+@ 0 server fill 28 100 -6 28 101 -2 1 0
+@ 0 server fill 34 100 -6 34 101 -2 1 0
+# Give items after login
+@ 20 server give Worldline 0 261 1 0
+@ 20 server give Worldline 1 332 4 0
+@ 20 server give Worldline 2 344 4 0
+@ 20 server give Worldline 3 346 1 0
+@ 20 server give Worldline 4 342 1 0
+@ 20 server give Worldline 5 343 1 0
+@ 20 server give Worldline 6 263 4 0
+@ 20 server give Worldline 7 321 2 0
+@ 20 server give Worldline 8 352 16 0
+@ 20 server give Worldline 9 262 16 0
+@ 20 server give Worldline 10 359 1 0
+@ 20 server give Worldline 11 329 1 0
+@ 20 server give Worldline 12 351 4 1
+@ 20 server give Worldline 13 276 1 0
+# Connect peer early, wait 25 ticks for login to complete, then give full armor + swords!
+@ 20 peer connect Peer1
+@ 24 server tp Worldline 22 100 0
+@ 46 server tp Peer1 22 100 2
+@ 48 server armor Peer1 0 313 1 0
+@ 48 server armor Peer1 1 312 1 0
+@ 48 server armor Peer1 2 311 1 0
+@ 48 server armor Peer1 3 310 1 0
+@ 48 server give Peer1 0 276 1 0
+@ 48 server give Peer1 1 261 1 0
+@ 50 peer slot 0
+@ 54 peer slot 1
+# Peer punches Worldline, Worldline punches Peer -> Packet18(1,2) + Packet28Velocity
+@ 58 peer aim 180 0
+@ 60 peer hit Worldline
+@ 64 look 0 10
+@ 66 mouse 0 down
+@ 66 mouse 0 up
+# Shoot arrow (type 60 + EntityArrow.setVelocity), throw snowball (61), throw egg (62), cast fish (90)
+@ 72 look -90 -10
+@ 73 key h1 down
+@ 73 key h1 up
+@ 74 mouse 1 down
+@ 74 mouse 1 up
+@ 80 key h2 down
+@ 80 key h2 up
+@ 81 mouse 1 down
+@ 81 mouse 1 up
+@ 86 key h3 down
+@ 86 key h3 up
+@ 87 mouse 1 down
+@ 87 mouse 1 up
+@ 92 key h4 down
+@ 92 key h4 up
+@ 93 mouse 1 down
+@ 93 mouse 1 up
+@ 104 mouse 1 down
+@ 104 mouse 1 up
+# Re-align Worldline & Peer1 AFTER 60-tick login invuln -> Packet18(2) -> Entity.performHurtAnimation!
+@ 105 server tp Worldline 22 100 0
+@ 105 server tp Peer1 22 100 2
+@ 106 look 0 10
+@ 107 mouse 0 down
+@ 108 mouse 0 up
+# Open GuiChat (key 20 = T): test backspace, empty enter, >100 char clamp, disallowed char, normal send!
+@ 280 key 20 down
+@ 280 key 20 up
+@ 282 type hello
+@ 284 key 14 down
+@ 284 key 14 up
+@ 286 key 28 down
+@ 286 key 28 up
+@ 290 key 20 down
+@ 290 key 20 up
+@ 292 key 28 down
+@ 292 key 28 up
+@ 296 key 20 down
+@ 296 key 20 up
+@ 298 type aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+@ 302 key 1 down
+@ 302 key 1 up
+# Place Painting (Packet25EntityPainting) on wall at x=25, y=101, z=0
+@ 110 server tp Worldline 23 100 0
+@ 112 look -90 0
+@ 113 key h8 down
+@ 113 key h8 up
+@ 114 mouse 1 down
+@ 114 mouse 1 up
+# Place chest minecart (type 11) and furnace minecart (type 12) on rails at (24,100,5) and (26,100,5)
+@ 120 server tp Worldline 24 100 3
+@ 122 look 0 35
+@ 123 key h5 down
+@ 123 key h5 up
+@ 124 mouse 1 down
+@ 124 mouse 1 up
+@ 130 server tp Worldline 26 100 3
+@ 132 look 0 35
+@ 133 key h6 down
+@ 133 key h6 up
+@ 134 mouse 1 down
+@ 134 mouse 1 up
+# Right-click furnace minecart with coal (h7) -> Packet40EntityMetadata (burning flag)!
+@ 140 key h7 down
+@ 140 key h7 up
+@ 142 mouse 1 down
+@ 142 mouse 1 up
+# Drop sand (type 70) and gravel (type 71) in air at x=22, y=105, z=-4..-5
+@ 148 server set 22 105 -4 12 0
+@ 148 server set 22 105 -5 13 0
+# Spawn item drop directly -> Packet21PickupSpawn, walk over -> Packet22Collect
+@ 150 server item 26 100 2 264 2 0
+@ 154 server tp Worldline 26 100 2
+# Ignite TNT at (36, 100, 6) with redstone torch -> Packet23(50) + Packet60Explosion + Packet52MultiBlock!
+@ 158 server fill 35 100 5 37 100 7 4 0
+@ 160 server set 36 101 6 46 0
+@ 162 server set 37 101 6 76 5
+# Spawn Sheep, Wolf, Pig inside pen at x=30..32, z=-4
+@ 168 server spawn Sheep 31 100 -4
+@ 168 server spawn Wolf 30 100 -4
+@ 168 server spawn Pig 32 100 -4
+# Tame wolf with bones (h9) -> Packet38(6 smoke, 7 hearts -> EntityWolf.handleHealthUpdate!) + Packet40
+@ 176 server tp Worldline 29 100 -4
+@ 178 look -90 25
+@ 179 key h9 down
+@ 179 key h9 up
+@ 180 mouse 1 down
+@ 180 mouse 1 up
+@ 184 mouse 1 down
+@ 184 mouse 1 up
+@ 188 mouse 1 down
+@ 188 mouse 1 up
+@ 192 mouse 1 down
+@ 192 mouse 1 up
+@ 196 mouse 1 down
+@ 196 mouse 1 up
+@ 200 mouse 1 down
+@ 200 mouse 1 up
+# Give shears(0), red dye(1), saddle(2), diamond sword(3) and interact with Sheep & Pig
+@ 206 server give Worldline 0 351 4 1
+@ 206 server give Worldline 1 359 1 0
+@ 206 server give Worldline 2 329 1 0
+@ 206 server give Worldline 3 276 1 0
+# Dye & shear sheep at (31,100,-4) -> Packet40EntityMetadata + Packet21 wool drops
+@ 212 server tp Worldline 31 100 -3
+@ 214 look 180 35
+@ 215 key h1 down
+@ 215 key h1 up
+@ 216 mouse 1 down
+@ 216 mouse 1 up
+@ 221 key h2 down
+@ 221 key h2 up
+@ 222 mouse 1 down
+@ 222 mouse 1 up
+# Saddle pig at (32,100,-4) -> Packet40EntityMetadata!
+@ 228 server tp Worldline 32 100 -3
+@ 230 look 180 35
+@ 231 key h3 down
+@ 231 key h3 up
+@ 232 mouse 1 down
+@ 232 mouse 1 up
+# Kill sheep with diamond sword -> Packet38(2 hurt, 3 death!)
+@ 238 key h4 down
+@ 238 key h4 up
+@ 240 mouse 0 down
+@ 240 mouse 0 up
+@ 250 mouse 0 down
+@ 250 mouse 0 up
+@ 260 mouse 0 down
+@ 260 mouse 0 up
+# Wait for TNT explosion (lit at 144 -> explodes around tick 224) + settle

@@ -1,0 +1,246 @@
+client-script 1
+# Targeted coverage: snowy Taiga biome (seed 2468596843302926430 -> EntityRenderer.renderRainSnow snow + ice/snow!),
+# EntityWolf (pack aggro, tame, heal, full-HP pork, sit/stand, teleport >14 blocks, water shake, alertWolves, die),
+# EntityCreeper (swell-abort, lightning charged creeper, skeleton-kill music disc), EntitySlime split,
+# EntityGhast + EntityFireball deflect, EntityFish (water/mob/land/>32-block snap/slot switch), EntityBoat crash,
+# EntityArrow (block/water/mob/pickup/rejoin), EntityPlayer hazards (drown/lava/suffocate), Overworld<->Nether roundtrip!
+seed 2468596843302926430
+world generated
+render frames
+rand-seed 341
+dist-seed 342
+math-seed 343
+entity-seed 344
+container-seed 345
+display-seed 346
+difficulty 2
+ticks 640
+digest-every 100
+entity-radius 24
+trace 5
+# === Phase 1 (ticks 0..70): Snowy Taiga rain/snow rendering + water freezing + Wolf full lifecycle ===
+# Build arena at y=+26 (safe <127) over Taiga chunk (4,8) near spawn
+@ 0 fill -16 25 -16 16 25 16 1 0
+@ 0 fill -16 26 -16 16 32 16 0 0
+@ 0 tp 0.5 26 0.5
+@ 0 weather rain 60
+@ 0 give 0 352 16 0
+@ 0 give 1 319 8 0
+@ 0 give 2 276 1 0
+@ 0 give 3 261 1 0
+@ 0 give 4 262 16 0
+@ 0 give 5 346 1 0
+@ 0 give 6 333 4 0
+@ 0 give 7 321 4 0
+@ 0 give 8 344 8 0
+# Water trough for wolf swim + shake off water!
+@ 2 fill 3 25 -2 5 25 2 9 0
+# Spawn 2 wild wolves: punch Wolf #1 -> pack aggro (Wolf #2 turns angry too!), then kill angry wolves & spawn tameable wolf!
+@ 4 spawn Wolf 0 26 2
+@ 4 spawn Wolf 1 26 2
+@ 6 look 0 25
+@ 7 mouse 0 down
+@ 8 mouse 0 up
+@ 18 kill 12
+# Spawn Wolf #3 at (0,26,2), tame with bones (h1), shoot with arrow (wolf takes half dmg!), heal with pork (h2),
+# try feeding pork at full HP, sit/stand, push into water trough -> shakes water, move 18 blocks away -> teleports!
+@ 20 spawn Wolf 0 26 2
+@ 22 key h1 down
+@ 22 key h1 up
+@ 22 look 0 25
+@ 24 mouse 1 down
+@ 25 mouse 1 up
+@ 27 mouse 1 down
+@ 28 mouse 1 up
+@ 30 mouse 1 down
+@ 31 mouse 1 up
+@ 33 mouse 1 down
+@ 34 mouse 1 up
+@ 36 mouse 1 down
+@ 37 mouse 1 up
+@ 39 mouse 1 down
+@ 40 mouse 1 up
+# Hit wolf gently with hand (or arrow) then heal with raw porkchop (h2), then click again at full HP!
+@ 43 key h4 down
+@ 43 key h4 up
+@ 44 mouse 1 down
+@ 45 mouse 1 up
+@ 49 key h2 down
+@ 49 key h2 up
+@ 50 mouse 1 down
+@ 51 mouse 1 up
+@ 53 mouse 1 down
+@ 54 mouse 1 up
+# Spawn Pig nearby and hit Pig -> EntityPlayer.alertWolves (tamed wolf attacks Pig!)
+@ 56 spawn Pig -2 26 2
+@ 57 look 45 25
+@ 58 mouse 0 down
+@ 59 mouse 0 up
+# Teleport 16 blocks away so wolf teleports to owner (EntityWolf.getPathOrWalkableBlock!)
+@ 62 tp -14.5 26 0.5
+# Also put wolf into water via spawn + walk out, and clear weather
+@ 68 weather clear 12000
+@ 72 kill 28
+# === Phase 2 (ticks 75..180): Creeper (swell+abort, lightning charged!), Slime split, Ghast Fireball deflect ===
+@ 75 tp 0.5 26 0.5
+# Charged Creeper via lightning bolt!
+@ 76 spawn Creeper 0 26 5
+@ 78 lightning 0 26 5
+# Walk near creeper so it swells, then back away so swell aborts, then kill it!
+@ 82 tp 0.5 26 3.5
+@ 94 tp 0.5 26 -6.5
+# Spawn Slime and kill it with diamond sword (h3) -> splits into smaller slimes!
+@ 98 spawn Slime 0 26 -4
+@ 100 key h3 down
+@ 100 key h3 up
+@ 100 look 0 25
+@ 102 mouse 0 down
+@ 103 mouse 0 up
+@ 108 mouse 0 down
+@ 109 mouse 0 up
+@ 114 mouse 0 down
+@ 115 mouse 0 up
+@ 120 mouse 0 down
+@ 121 mouse 0 up
+# Spawn Ghast nearby at (0, 29, 10) -> shoots EntityFireball -> punch to deflect!
+@ 125 tp 0.5 26 0.5
+@ 125 spawn Ghast 0 29 10
+@ 126 look 0 -10
+@ 140 mouse 0 down
+@ 141 mouse 0 up
+@ 150 mouse 0 down
+@ 151 mouse 0 up
+@ 160 mouse 0 down
+@ 161 mouse 0 up
+@ 170 kill 32
+# === Phase 3 (ticks 175..290): EntityFish (water/mob/land/>32-block snap/slot switch), EntityBoat crash, Paintings, Arrow+Egg ===
+# Water pool at (4..12, 25, 4..10) for Boat crash & Fishing!
+@ 175 fill 4 25 4 12 25 10 9 0
+@ 175 fill 13 26 4 13 27 10 1 0
+# Cast Fishing Rod (h6) into water, wait 10 ticks, reel in; cast onto Cow, reel in; cast & switch slot (despawn);
+# cast & teleport 36 blocks away (>32 block snap!)
+@ 178 tp 3.5 26 6.5
+@ 179 key h6 down
+@ 179 key h6 up
+@ 180 look -90 25
+@ 181 mouse 1 down
+@ 182 mouse 1 up
+@ 194 mouse 1 down
+@ 195 mouse 1 up
+# Hook Cow and reel!
+@ 198 spawn Cow 6 26 6
+@ 200 mouse 1 down
+@ 201 mouse 1 up
+@ 206 mouse 1 down
+@ 207 mouse 1 up
+# Cast and switch hotbar slot -> EntityFish despawns because held item != fishingRod!
+@ 210 mouse 1 down
+@ 211 mouse 1 up
+@ 214 key h1 down
+@ 214 key h1 up
+# Cast and teleport >32 blocks away -> EntityFish snaps (>1024 distSq!)
+@ 218 key h6 down
+@ 218 key h6 up
+@ 219 mouse 1 down
+@ 220 mouse 1 up
+@ 224 tp -34.5 26 6.5
+# Place Boat (h7) in water at (6,25,7), board it, row hard into stone wall at x=13 (crash!), then punch second boat!
+@ 230 tp 5.5 26 7.5
+@ 231 key h7 down
+@ 231 key h7 up
+@ 232 look -90 45
+@ 233 mouse 1 down
+@ 234 mouse 1 up
+@ 237 mouse 1 down
+@ 238 mouse 1 up
+@ 239 key forward down
+@ 268 key forward up
+@ 270 tp 5.5 26 7.5
+@ 271 mouse 1 down
+@ 272 mouse 1 up
+@ 274 key h3 down
+@ 274 key h3 up
+@ 275 mouse 0 down
+@ 276 mouse 0 up
+@ 278 mouse 0 down
+@ 279 mouse 0 up
+@ 281 mouse 0 down
+@ 282 mouse 0 up
+# Paintings (h8) on 4 walls + break backing wall (EntityPainting.onValidSurface -> drop!)
+@ 286 fill -6 26 -6 -4 28 -4 1 0
+@ 287 key h8 down
+@ 287 key h8 up
+@ 288 tp -5.5 26 -7.5
+@ 289 look 0 0
+@ 290 mouse 1 down
+@ 291 mouse 1 up
+@ 293 tp -5.5 26 -2.5
+@ 294 look 180 0
+@ 295 mouse 1 down
+@ 296 mouse 1 up
+@ 298 tp -7.5 26 -5.5
+@ 299 look -90 0
+@ 300 mouse 1 down
+@ 301 mouse 1 up
+@ 303 tp -2.5 26 -5.5
+@ 304 look 90 0
+@ 305 mouse 1 down
+@ 306 mouse 1 up
+@ 310 fill -6 26 -6 -4 28 -4 0 0
+# Shoot Arrow into stone wall + shoot Arrow into water + throw Eggs (h9) into water & into Pig!
+@ 314 set 0 26 -8 1 0
+@ 314 set 0 27 -8 1 0
+@ 315 tp 0.5 26 -5.5
+@ 316 key h4 down
+@ 316 key h4 up
+@ 317 look 180 0
+@ 318 mouse 1 down
+@ 319 mouse 1 up
+@ 322 tp 3.5 26 6.5
+@ 323 look -90 25
+@ 324 mouse 1 down
+@ 325 mouse 1 up
+@ 327 key h9 down
+@ 327 key h9 up
+@ 328 mouse 1 down
+@ 329 mouse 1 up
+# === Phase 4 (ticks 335..430): Player hazards (drown, suffocate, lava+extinguish) + Rejoin with stuck arrow! ===
+# Gravel suffocation (inWall!) + lava fire + water extinguish!
+@ 335 tp -10.5 26 -10.5
+@ 336 set -11 27 -11 13 0
+@ 342 set -11 27 -11 0 0
+@ 344 set -10 26 -12 11 0
+@ 346 tp -9.5 26 -11.5
+@ 350 tp 5.5 26 7.5
+@ 356 health 20
+# Rejoin with stuck arrow in ground at (0,27,-8) -> EntityArrow.readEntityFromNBT!
+@ 360 key escape down
+@ 360 key escape up
+@ 365 rejoin
+# === Phase 5 (ticks 385..635): Full Overworld <-> Nether ROUNDTRIP (both X & Z portals + Teleporter both ways!) ===
+# Build Z-axis portal frame at (-4, 26..30, -2..1) and ignite with flint & steel -> BlockPortal.tryToCreatePortal (Z-axis)!
+@ 385 clear
+@ 385 give 0 259 1 0
+@ 385 fill -4 26 -2 -4 30 1 49 0
+@ 385 fill -4 27 -1 -4 29 0 0 0
+# Also X-axis portal at (0..3, 26..30, -10) -> ignite with flint & steel -> enter -> Nether -> return to Overworld!
+@ 385 fill 0 26 -10 3 30 -10 49 0
+@ 385 fill 1 27 -10 2 29 -10 0 0
+@ 388 tp -2.5 26 -0.5
+@ 389 key h1 down
+@ 389 key h1 up
+@ 390 look 90 35
+@ 391 mouse 1 down
+@ 392 mouse 1 up
+@ 395 tp 1.5 26 -8.5
+@ 396 look 180 35
+@ 397 mouse 1 down
+@ 398 mouse 1 up
+# Step into X-axis portal -> ~82 ticks -> arrives in Nether around tick 485!
+@ 400 tp 1.5 27 -9.5
+# Wait in Nether until tick 500, step out of portal for 5 ticks so portal cooldown resets, then step back in -> returns to Overworld!
+@ 500 key forward down
+@ 510 key forward up
+@ 515 key back down
+@ 525 key back up
+@ 620 statfile

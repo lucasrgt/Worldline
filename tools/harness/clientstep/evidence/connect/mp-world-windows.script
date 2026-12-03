@@ -1,0 +1,152 @@
+client-script 1
+# Connect mode: all 4 Packet100OpenWindow types (chest, workbench, furnace+Packet105Progressbar,
+# dispenser), Packet101CloseWindow, Packet54NoteBlock, Packet61DoorChange (door/jukebox/dispenser),
+# Packet131MapData (ItemMap.func_28013_a + MapData.func_28171_a), Packet70Bed (0/1/2),
+# Packet71Weather (lightning), Packet200Statistic, Packet9Respawn dimension switch (-1 <-> 0),
+# WorldClient predicted block revert, middle-click pick, Packet255KickDisconnect
+seed 17320110723
+world connect
+nether true
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 460
+digest-every 100
+entity-radius 20
+trace 5
+spawn 0,100,0
+time 1000
+# Stone work platform
+@ 0 server fill -12 99 -12 44 99 12 1 0
+# Stations along z=-2 from x=20..30:
+# (20,100,-2) double chest (20 & 21), (23,100,-2) workbench, (25,100,-2) furnace,
+# (27,100,-2) dispenser + button on (27,100,-1) facing south, (29,100,-2) note block,
+# (31,100,-2) jukebox, (33,100,-2) wooden door
+@ 0 server set 20 100 -2 54 0
+@ 0 server set 21 100 -2 54 0
+@ 0 server set 23 100 -2 58 0
+@ 0 server set 25 100 -2 61 3
+@ 0 server set 27 100 -2 23 3
+@ 0 server set 29 100 -2 25 0
+@ 0 server set 31 100 -2 84 0
+@ 0 server set 33 100 -2 64 0
+@ 0 server set 33 101 -2 64 8
+# Nether portal frame at x=36..39, y=100..104, z=2 (obsidian 49 + portal 90)
+@ 0 server fill 36 100 2 39 104 2 49 0
+@ 0 server fill 37 101 2 38 103 2 90 0
+# Give items: map(358), record 13(2256), iron ore(15), coal(263), arrow(262), cobble(4), bed(355), pick(278)
+@ 20 server give Worldline 0 358 1 0
+@ 20 server give Worldline 1 2256 1 0
+@ 20 server give Worldline 2 15 4 0
+@ 20 server give Worldline 3 263 4 0
+@ 20 server give Worldline 4 262 4 0
+@ 20 server give Worldline 5 4 8 0
+@ 20 server give Worldline 6 355 1 0
+@ 20 server give Worldline 7 278 1 0
+# Hold Map (slot 0 = h1) for 20 ticks -> server sends Packet131MapData!
+@ 25 server tp Worldline 20 100 0
+@ 26 key h1 down
+@ 26 key h1 up
+# Open Double Chest at (20,100,-2) -> Packet100 type 0 (54 slots, InventoryBasic!)
+@ 44 look 180 28
+@ 46 mouse 1 down
+@ 46 mouse 1 up
+# Put cobble into chest, then server breaks chest while open -> Packet101CloseWindow!
+@ 54 slot 86 0
+@ 58 slot 0 0
+@ 64 server set 20 100 -2 0 0
+# Open Workbench at (23,100,-2) -> Packet100 type 1
+@ 72 server tp Worldline 23 100 0
+@ 74 look 180 28
+@ 76 mouse 1 down
+@ 76 mouse 1 up
+@ 84 key escape down
+@ 84 key escape up
+# Open Furnace at (25,100,-2) -> Packet100 type 2; put iron ore (slot 30) -> slot 0, coal (slot 31) -> slot 1
+# Furnace slots: 0=input, 1=fuel, 2=output, 3..29=main, 30..38=hotbar(0..8)
+@ 90 server tp Worldline 25 100 0
+@ 92 look 180 28
+@ 94 mouse 1 down
+@ 94 mouse 1 up
+@ 102 slot 32 0
+@ 106 slot 0 0
+@ 110 slot 33 0
+@ 114 slot 1 0
+# Wait 35 ticks with furnace open so Packet105UpdateProgressbar updates burnTime & cookTime!
+@ 150 key escape down
+@ 150 key escape up
+# Open Dispenser at (27,100,-2) -> Packet100 type 3; put arrows (slot 40) -> slot 0, close, trigger with torch!
+# Dispenser slots: 0..8=grid, 9..35=main, 36..44=hotbar(0..8)
+@ 156 server tp Worldline 27 100 0
+@ 158 look 180 28
+@ 160 mouse 1 down
+@ 160 mouse 1 up
+@ 168 slot 40 0
+@ 172 slot 0 0
+@ 176 key escape down
+@ 176 key escape up
+# Power dispenser with redstone torch -> Packet61DoorChange (1002 + 2000) + arrow spawn!
+@ 180 server set 27 100 -3 76 5
+# Click Note Block at (29,100,-2) -> Packet54PlayNoteBlock!
+@ 186 server tp Worldline 29 100 0
+@ 188 look 180 28
+@ 190 mouse 1 down
+@ 190 mouse 1 up
+@ 196 mouse 0 down
+@ 196 mouse 0 up
+# Play Jukebox record 13 (h2) at (31,100,-2) -> Packet61DoorChange (1005), then eject!
+@ 202 server tp Worldline 31 100 0
+@ 204 look 180 28
+@ 205 key h2 down
+@ 205 key h2 up
+@ 206 mouse 1 down
+@ 206 mouse 1 up
+@ 214 mouse 1 down
+@ 214 mouse 1 up
+# Toggle Wooden Door at (33,100,-2) -> Packet61DoorChange (1003) + middle-click pick block!
+@ 220 server tp Worldline 33 100 0
+@ 222 look 180 28
+@ 224 mouse 1 down
+@ 224 mouse 1 up
+@ 228 mouse 2 down
+@ 228 mouse 2 up
+# Weather rain -> Packet70Bed(1), Lightning -> Packet71Weather, Weather clear -> Packet70Bed(2)
+@ 232 server weather rain 300
+@ 240 server lightning 33 100 4
+@ 260 server weather clear 300
+# PlayerControllerMP: start digging stone with pick (h8), switch hotbar mid-dig, cancel dig
+@ 266 key h8 down
+@ 266 key h8 up
+@ 266 look 0 60
+@ 268 mouse 0 down
+@ 271 key h1 down
+@ 271 key h1 up
+@ 273 mouse 0 up
+# Bed missing on respawn -> Packet70Bed(0): place bed at night, sleep, break bed, /kill, respawn!
+@ 276 server time 14000
+@ 276 server tp Worldline 25 100 4
+@ 278 key h7 down
+@ 278 key h7 up
+@ 278 look 0 60
+@ 280 mouse 1 down
+@ 280 mouse 1 up
+@ 286 mouse 1 down
+@ 286 mouse 1 up
+@ 296 button 1
+@ 304 server fill 24 100 4 26 100 7 0 0
+@ 308 key 20 down
+@ 308 key 20 up
+@ 310 type /kill
+@ 312 key 28 down
+@ 312 key 28 up
+@ 322 respawn
+# Enter Nether portal at (37,101,2) -> Packet9Respawn dimension -1!
+@ 332 server tp Worldline 37 101 2
+# Stand in portal for ~95 ticks -> dimension switches to -1 (Nether WorldClient + GuiDownloadTerrain!)
+# Server kick at tick 445 -> Packet255KickDisconnect (NetClientHandler.handleKickDisconnect -> GuiConnectFailed!)
+@ 445 server kick Worldline end-of-test

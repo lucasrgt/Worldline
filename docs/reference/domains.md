@@ -14,7 +14,7 @@ variant and domain, and the same acceptance rule.
 | Domain | What it records | Beta 1.7.3 | 1.2.5 |
 | --- | --- | --- | --- |
 | `server-simulation` | The dedicated server's world simulation, tick by tick | 27 lockstep cases | 31 lockstep cases |
-| `client-simulation` | The client's tick, physics, movement and events | 35 client lockstep scripts, the controlled client tick and 12 real-window cases | 6 client lockstep cases |
+| `client-simulation` | The client's tick, physics, movement and events | 45 client lockstep scripts, 17 connect-mode scripts, the controlled client tick and 12 real-window cases | 6 client lockstep cases |
 | `protocol` | Dedicated-server behavior seen by a Protocol 14 client, as one receipt per scenario: its frozen signal and signature in `suite.tsv` | 577 server scenarios | none |
 | `wire` | Full packet transcripts of client and server sessions, both directions | single-client and two-client sessions (Protocol 14) | single-client and two-client sessions (Protocol 29) |
 | `lighting` | Stored sky and block light between two queued server updates | one glowstone placement | none |

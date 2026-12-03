@@ -1,0 +1,366 @@
+client-script 1
+# Targeted coverage: GuiAchievements, GuiStats/GuiSlotStats/Sorters, GuiOptions/GuiSlider,
+# GuiVideoSettings, GuiControls, GameSettings, GuiMainMenu, GuiTexturePacks, GuiMultiplayer,
+# GuiSelectWorld, GuiCreateWorld, GuiRenameWorld, GuiYesNo, GuiTextField, EntityRenderer modes
+seed 17320110721
+world flat
+render frames
+rand-seed 201
+dist-seed 202
+math-seed 203
+entity-seed 204
+container-seed 205
+display-seed 206
+difficulty 2
+ticks 440
+digest-every 100
+entity-radius 16
+trace 5
+# === Phase 1 (ticks 0..118): unlock achievements + rich block & item stats (incl. tool break!) ===
+@ 0 fill -4 0 -4 4 0 4 1 0
+@ 0 fill -4 1 -4 4 4 4 0 0
+@ 0 tp 0.5 1 0.5
+@ 0 set 0 1 2 17 0
+@ 0 set 1 1 2 1 0
+@ 0 set 2 1 2 3 0
+@ 0 set -1 1 2 4 0
+@ 0 set -2 1 2 5 0
+@ 0 set 0 1 -2 12 0
+@ 0 set 1 1 -2 13 0
+@ 0 set -1 1 -2 24 0
+@ 0 set 2 1 0 58 0
+# Give diamond tools + 1-durability wood shovel (id 269, dmg 59) to trigger stat.breakItem
+@ 0 give 0 278 1 0
+@ 0 give 1 269 1 59
+@ 0 give 2 279 1 0
+@ 0 give 3 17 16 0
+@ 0 give 4 4 16 0
+@ 0 give 5 265 8 0
+@ 0 give 6 296 6 0
+@ 0 give 7 44 4 1
+@ 0 give 8 3 4 0
+# Open inventory after tick 5 (RenderGlobal.renderEntities skips first 2 frames after loadRenderers)
+@ 6 key inventory down
+@ 6 key inventory up
+# Craft 8 planks from logs into main slot 0 (slot 9 in ContainerPlayer = slot 10 in ContainerWorkbench)
+@ 8 slot 39 0
+@ 9 slot 1 0
+@ 10 slot 0 0
+@ 11 slot 9 0
+@ 12 slot 0 0
+@ 13 slot 9 0
+@ 14 slot 1 0
+@ 15 slot 39 0
+@ 16 key escape down
+@ 16 key escape up
+# Dig log (0,1,2) with diamond axe (h3) and pick it up (unlocks mineWood!)
+@ 19 key h3 down
+@ 19 key h3 up
+@ 19 look 0 25
+@ 20 mouse 0 down
+@ 28 mouse 0 up
+@ 29 key forward down
+@ 36 key forward up
+@ 37 tp 0.5 1 0.5
+# Dig stone (1,1,2) & cobble (-1,1,2) with diamond pick (h1)
+@ 38 key h1 down
+@ 38 key h1 up
+@ 38 look -26 25
+@ 39 mouse 0 down
+@ 47 mouse 0 up
+@ 48 look 26 25
+@ 49 mouse 0 down
+@ 57 mouse 0 up
+# Dig dirt (2,1,2) with 1-durability wood shovel (h2 -> breaks wood shovel, stat.breakItem!)
+@ 58 key h2 down
+@ 58 key h2 up
+@ 58 look -45 25
+@ 59 mouse 0 down
+@ 67 mouse 0 up
+# Dig sand (0,1,-2) & gravel (1,1,-2) by hand
+@ 68 look 180 25
+@ 69 mouse 0 down
+@ 77 mouse 0 up
+@ 78 look -154 25
+@ 79 mouse 0 down
+@ 87 mouse 0 up
+# Middle-click pick block (mouse 2) on stone floor (InventoryPlayer.setCurrentItem!)
+@ 88 look 0 60
+@ 89 mouse 2 down
+@ 89 mouse 2 up
+# Place sandstone slab (h8 -> ItemSlab!) and dirt (h9)
+@ 90 key h8 down
+@ 90 key h8 up
+@ 90 look 180 60
+@ 91 mouse 1 down
+@ 91 mouse 1 up
+# Open workbench at (2,1,0) and craft sticks, wood pickaxe, stone pickaxe, bread, chest (5 crafted items!)
+@ 92 tp 1.2 1 0.5
+@ 93 look -90 25
+@ 94 mouse 1 down
+@ 94 mouse 1 up
+# Craft sticks (planks slot 10 -> grid 1,4 -> slot 11)
+@ 96 slot 10 0
+@ 97 slot 1 1
+@ 98 slot 4 1
+@ 99 slot 10 0
+@ 100 slot 0 0
+@ 101 slot 11 0
+# Craft wood pickaxe (planks 1,2,3 + sticks 5,8 -> unlocks buildPickaxe!)
+@ 102 slot 10 0
+@ 103 slot 1 1
+@ 104 slot 2 1
+@ 105 slot 3 1
+@ 106 slot 10 0
+@ 107 slot 11 0
+@ 108 slot 5 1
+@ 109 slot 8 1
+@ 110 slot 11 0
+@ 111 slot 0 0
+@ 112 slot 12 0
+# Craft bread (wheat hotbar 6 = slot 43 -> grid 4,5,6 -> unlocks makeBread!)
+@ 113 slot 43 0
+@ 114 slot 4 1
+@ 115 slot 5 1
+@ 116 slot 6 1
+@ 117 slot 43 0
+@ 118 slot 0 0
+@ 119 slot 13 0
+# Craft stone sword (cobble hotbar 4 = slot 41 -> grid 2,5 + stick slot 11 -> grid 8)
+@ 120 slot 41 0
+@ 121 slot 2 1
+@ 122 slot 5 1
+@ 123 slot 41 0
+@ 124 slot 11 0
+@ 125 slot 8 1
+@ 126 slot 11 0
+@ 127 slot 0 0
+@ 128 slot 14 0
+@ 130 key escape down
+@ 130 key escape up
+# === Phase 2 (ticks 132..176): GuiAchievements (hover unlocked/unlockable/locked/special + 4-way clamp) ===
+@ 132 key escape down
+@ 132 key escape up
+@ 134 button 5
+# Initial view centered on openInventory (0,0) at screen (193,116); mineWood (2,1) at (241,140);
+# buildWorkBench (4,-1) at (289,92); buildPickaxe (4,2) at (289,164); killEnemy (8,-1) locked
+@ 136 gui move 193 116
+@ 138 gui move 241 140
+@ 140 gui move 289 92
+@ 142 gui move 289 164
+# Drag in all 4 directions to hit all 4 boundary clamps, hover locked & special achievements
+@ 144 gui down 213 120 0
+@ 146 gui move 50 40
+@ 148 gui move 20 20
+@ 150 gui move 390 210
+@ 152 gui move 410 220
+@ 154 gui up 410 220 0
+@ 156 gui down 213 120 0
+@ 158 gui move 120 120
+@ 160 gui up 120 120 0
+@ 162 gui move 260 116
+@ 164 gui move 285 92
+@ 166 gui move 310 140
+# Close via inventory key (GuiAchievements.keyTyped branch), reopen and close via Done (button 1)
+@ 168 key inventory down
+@ 168 key inventory up
+@ 170 key escape down
+@ 170 key escape up
+@ 172 button 5
+@ 174 button 1
+# === Phase 3 (ticks 176..232): GuiStats + GuiSlotStats + SorterStatsBlock + SorterStatsItem ===
+@ 176 key escape down
+@ 176 key escape up
+@ 178 button 6
+# General tab: drag scrollbar
+@ 180 gui down 340 60 0
+@ 182 gui move 340 140
+@ 184 gui up 340 140 0
+# Blocks tab (button 2): click all 3 sort columns (x=208, 258, 308, y=42) x3 + hover tooltips
+@ 186 button 2
+@ 188 gui move 208 42
+@ 189 gui down 208 42 0
+@ 190 gui up 208 42 0
+@ 191 gui down 208 42 0
+@ 192 gui up 208 42 0
+@ 193 gui down 208 42 0
+@ 194 gui up 208 42 0
+@ 195 gui move 258 42
+@ 196 gui down 258 42 0
+@ 197 gui up 258 42 0
+@ 198 gui down 258 42 0
+@ 199 gui up 258 42 0
+@ 200 gui move 308 42
+@ 201 gui down 308 42 0
+@ 202 gui up 308 42 0
+@ 203 gui down 308 42 0
+@ 204 gui up 308 42 0
+@ 205 gui move 155 65
+# Items tab (button 3): now has 5+ crafted/used/broken items -> SorterStatsItem hits all 3 columns!
+@ 207 button 3
+@ 209 gui move 208 42
+@ 210 gui down 208 42 0
+@ 211 gui up 208 42 0
+@ 212 gui down 208 42 0
+@ 213 gui up 208 42 0
+@ 214 gui down 208 42 0
+@ 215 gui up 208 42 0
+@ 216 gui move 258 42
+@ 217 gui down 258 42 0
+@ 218 gui up 258 42 0
+@ 219 gui down 258 42 0
+@ 220 gui up 258 42 0
+@ 221 gui move 308 42
+@ 222 gui down 308 42 0
+@ 223 gui up 308 42 0
+@ 224 gui down 308 42 0
+@ 225 gui up 308 42 0
+@ 226 gui move 155 65
+# Back to General (button 1), Done (button 0 -> GuiIngameMenu)
+@ 228 button 1
+@ 230 button 0
+# === Phase 4 (ticks 232..294): GuiOptions, GuiSlider, GuiVideoSettings, GuiControls ===
+@ 232 button 0
+# Drag Music (0), Sound (1), Sensitivity (3) sliders across 0%, 50%, 100%
+@ 234 gui down 62 50 0
+@ 236 gui move 133 50
+@ 238 gui move 206 50
+@ 240 gui move 59 50
+@ 242 gui up 59 50 0
+@ 244 gui down 220 50 0
+@ 246 gui move 366 50
+@ 248 gui up 366 50 0
+@ 250 gui down 220 74 0
+@ 252 gui move 366 74
+@ 254 gui move 293 74
+@ 256 gui up 293 74 0
+# Toggle Invert Mouse (2) x2, Difficulty (9) x4
+@ 258 button 2
+@ 259 button 2
+@ 260 button 9
+@ 261 button 9
+@ 262 button 9
+@ 263 button 9
+# Video Settings (101): cycle all 8 options, leave Anaglyph ON & ViewBobbing OFF briefly
+@ 265 button 101
+@ 267 button 10
+@ 268 button 10
+@ 269 button 4
+@ 270 button 4
+@ 271 button 4
+@ 272 button 4
+@ 273 button 11
+@ 274 button 11
+@ 275 button 8
+@ 276 button 8
+@ 277 button 8
+@ 278 button 6
+@ 279 button 5
+@ 280 button 12
+@ 281 button 12
+@ 282 button 12
+@ 283 button 12
+@ 284 button 7
+@ 285 button 7
+@ 286 button 200
+# Controls (100): rebind two keys back to defaults and Done
+@ 288 button 100
+@ 290 button 0
+@ 291 key 17 down
+@ 291 key 17 up
+@ 292 button 1
+@ 293 key 30 down
+@ 293 key 30 up
+@ 294 button 200
+@ 296 button 200
+@ 298 button 4
+# === Phase 5 (ticks 300..324): EntityRenderer Anaglyph + Bobbing off + F5 wall collision + Fog ===
+@ 300 key 63 down
+@ 300 key 63 up
+@ 302 key forward down
+@ 306 key forward up
+@ 307 key 33 down
+@ 307 key 33 up
+@ 309 key 33 down
+@ 309 key 33 up
+@ 311 key 33 down
+@ 311 key 33 up
+@ 313 key 63 down
+@ 313 key 63 up
+# Turn Anaglyph OFF and ViewBobbing ON before title menu tour
+@ 315 key escape down
+@ 315 key escape up
+@ 317 button 0
+@ 319 button 101
+@ 321 button 6
+@ 322 button 5
+@ 323 button 200
+@ 325 button 200
+# === Phase 6 (ticks 327..436): Title menu, TexturePacks, Multiplayer, Create/Rename/Delete/Play ===
+@ 327 button 1
+# GuiMainMenu: keyTyped + TexturePacks (3)
+@ 330 key 30 down
+@ 330 key 30 up
+@ 332 button 3
+@ 334 gui down 213 106 0
+@ 335 gui up 213 106 0
+@ 337 button 6
+# GuiMultiplayer (2): type, backspace, Ctrl+V (GuiScreen.getClipboardString!), unfocus/refocus, Cancel
+@ 339 button 2
+@ 341 type 127.0.0.1:25565
+@ 343 key 14 down
+@ 343 key 14 up
+@ 345 key 29 down
+@ 346 key 47 down
+@ 346 key 47 up
+@ 347 key 29 up
+@ 349 gui click 50 50 0
+@ 351 gui click 213 118 0
+@ 353 button 1
+# GuiSelectWorld (1) -> Create New World (3): sanitize '/', Tab, numeric seed, Create (0)
+@ 355 button 1
+@ 357 button 3
+@ 359 type Demo/One
+@ 361 key 14 down
+@ 361 key 14 up
+@ 363 key 15 down
+@ 363 key 15 up
+@ 365 type 987654321
+@ 367 key 15 down
+@ 367 key 15 up
+@ 369 button 0
+# Inside created world -> Escape -> Save & Quit -> Singleplayer (now 2 worlds!)
+@ 374 key escape down
+@ 374 key escape up
+@ 376 button 1
+@ 378 button 1
+# Visit Create New World again: clear name (default "World"), string seed (hashCode), Enter/Cancel
+@ 380 button 3
+@ 382 key 15 down
+@ 382 key 15 up
+@ 384 type worldline-seed
+@ 386 button 1
+# On GuiSelectWorld with 2 worlds: amountScrolled=-34 -> row 0 is at y=88, row 1 is at y=124!
+# Select row 0 (y=88), click Rename (button 6) -> GuiRenameWorld: backspace, type, Save (button 0)
+@ 389 gui down 213 88 0
+@ 391 gui up 213 88 0
+@ 393 button 6
+@ 395 key 14 down
+@ 395 key 14 up
+@ 397 type Z
+@ 399 button 0
+# Select row 0 (y=88), click Delete (button 2) -> GuiYesNo Cancel (button 1)
+@ 402 gui down 213 88 0
+@ 404 gui up 213 88 0
+@ 406 button 2
+@ 408 button 1
+# Select row 0 (y=88), click Delete (button 2) -> GuiYesNo Yes (button 0) -> deletes created world!
+@ 411 gui down 213 88 0
+@ 413 gui up 213 88 0
+@ 415 button 2
+@ 417 button 0
+# Now 1 world left: amountScrolled=-52 -> row 0 is at y=106! Double-click row 0 -> loads world!
+@ 420 gui down 213 106 0
+@ 421 gui up 213 106 0
+@ 422 gui down 213 106 0
+@ 423 gui up 213 106 0

@@ -1,0 +1,287 @@
+client-script 1
+# Targeted coverage: Container.slotClick & mergeItemStack, InventoryPlayer (full/partial/armor/NBT),
+# ItemStack, BlockChest (4-dir/double/blocked), TileEntityFurnace (all 5 fuel types + canSmelt + NBT),
+# ItemMap & MapData (terrain/water/cave/NBT via rejoin) & MapStorage, BlockLockedChest, ItemSlab hover,
+# WorldGenDeadBush (desert seed 643624197790184391), ChunkLoader & SaveHandler reload
+seed 643624197790184391
+world generated
+render frames
+rand-seed 301
+dist-seed 302
+math-seed 303
+entity-seed 304
+container-seed 305
+display-seed 306
+difficulty 2
+ticks 520
+digest-every 100
+entity-radius 16
+trace 5
+# === Phase 1 (ticks 0..74): Desert DeadBush (-352,-352 = rel -569,-541) & Map exploration ===
+# Origin for seed 643624197790184391 is (217, 64, 189); relative y=28 -> world y=92 (< 127)
+@ 0 fill -574 27 -546 -564 27 -536 1 0
+@ 0 fill -574 28 -546 -564 33 -536 0 0
+@ 0 tp -569 28 -541
+@ 0 give 0 358 1 0
+@ 0 give 1 44 4 0
+@ 0 give 2 44 4 1
+@ 0 give 3 44 4 2
+@ 0 give 4 44 4 3
+@ 0 give 5 345 1 0
+@ 0 give 6 339 8 0
+@ 0 give 7 58 1 0
+@ 0 give 8 54 16 0
+# Walk across desert platform holding Map 0 (populates MapData + ItemMap.func_28011_a over desert!)
+@ 4 key forward down
+@ 20 key forward up
+@ 21 look 90 0
+@ 22 key forward down
+@ 36 key forward up
+# Build work platform near origin at relative y=28 (world y=92) and teleport back
+@ 40 fill -10 27 -10 10 27 10 1 0
+@ 40 fill -10 28 -10 10 34 10 0 0
+@ 42 tp 0.5 28 0.5
+# Place workbench at (2, 28, 0) and craft a second Map (Map 1) so MapStorage has 2 maps!
+@ 44 set 2 28 0 58 0
+@ 46 look -90 25
+@ 48 mouse 1 down
+@ 48 mouse 1 up
+# Workbench: 1..9 grid, 37..45 hotbar (hotbar 5=42 compass, hotbar 6=43 paper)
+@ 51 slot 42 0
+@ 52 slot 5 0
+@ 53 slot 43 0
+@ 54 slot 1 1
+@ 55 slot 2 1
+@ 56 slot 3 1
+@ 57 slot 4 1
+@ 58 slot 6 1
+@ 59 slot 7 1
+@ 60 slot 8 1
+@ 61 slot 9 1
+@ 62 slot 0 0
+@ 63 slot 10 0
+# Hover over sandstone slab in hotbar 2 (slot 39) -> GuiContainer tooltip -> ItemSlab.getItemNameIS!!
+@ 65 gui move 175 187
+@ 67 gui move 193 187
+@ 70 key escape down
+@ 70 key escape up
+# === Phase 2 (ticks 74..152): BlockChest (all 4 sides, N-S & E-W double, blocked, 3rd chest fail) + BlockLockedChest ===
+@ 74 set -4 28 2 1 0
+@ 74 set -4 28 1 54 0
+@ 74 set -6 28 2 1 0
+@ 74 set -6 28 3 54 0
+@ 74 set -4 28 5 1 0
+@ 74 set -3 28 5 54 0
+@ 74 set -4 28 7 1 0
+@ 74 set -5 28 7 54 0
+# Blocked double chests (E-W and N-S)
+@ 75 set 0 28 4 54 0
+@ 75 set 1 28 4 54 0
+@ 75 set 0 29 4 1 0
+@ 75 set 4 28 2 54 0
+@ 75 set 4 28 1 54 0
+@ 75 set 4 29 1 1 0
+# Unblocked double chests (E-W and N-S)
+@ 75 set 0 28 -2 54 0
+@ 75 set 1 28 -2 54 0
+@ 75 set -4 28 -2 54 0
+@ 75 set -4 28 -1 54 0
+# BlockLockedChest (id 95) surrounded on all 4 sides -> getBlockTexture (22 branches!)
+@ 76 set -1 28 2 95 0
+@ 76 set -1 28 3 1 0
+@ 76 set -2 28 4 95 0
+@ 76 set -3 28 4 1 0
+@ 76 set -1 28 6 95 0
+@ 76 set 0 28 6 1 0
+@ 76 set -1 28 8 95 0
+@ 76 set -1 28 7 1 0
+# Try opening blocked E-W double chest, blocked N-S double chest, and placing 3rd chest next to double chest
+@ 79 tp 0.5 28 6
+@ 81 look 180 28
+@ 83 mouse 1 down
+@ 83 mouse 1 up
+@ 86 tp 6 28 2.5
+@ 88 look 90 28
+@ 90 mouse 1 down
+@ 90 mouse 1 up
+@ 93 tp 3 28 -1.5
+@ 94 key h9 down
+@ 94 key h9 up
+@ 94 look 90 35
+@ 96 mouse 1 down
+@ 96 mouse 1 up
+# Open unblocked E-W double chest at (0..1, 28, -2) -> ALL Container.slotClick & mergeItemStack branches!
+@ 100 tp 0.5 28 0
+@ 101 clear
+@ 101 give 0 4 50 0
+@ 101 give 1 4 30 0
+@ 101 give 2 1 64 0
+@ 101 give 3 3 5 0
+@ 101 give 4 278 1 0
+@ 101 give 5 265 10 0
+@ 101 give 6 358 1 0
+@ 102 look 180 28
+@ 104 mouse 1 down
+@ 104 mouse 1 up
+# Double chest slots: 0..53=chest, 54..80=main, 81..89=hotbar(0..8)
+@ 108 slot 81 0
+@ 110 slot 82 0
+@ 112 slot 0 1
+@ 114 slot 0 1
+@ 116 slot 83 0
+@ 118 slot 1 0
+@ 120 slot 84 1
+@ 122 outside 1
+@ 124 outside 0
+@ 126 key sneak down
+@ 128 slot 82 0
+@ 130 slot 85 0
+@ 132 slot 86 0
+@ 134 slot 0 0
+@ 136 slot 1 0
+@ 138 key sneak up
+@ 140 slot 84 0
+@ 142 slot 5 0
+@ 145 key escape down
+@ 145 key escape up
+# === Phase 3 (ticks 148..232): TileEntityFurnace (ALL 5 fuel types + unsmeltable + output conflict) ===
+@ 148 set -2 28 -2 61 3
+@ 148 set -3 28 -2 61 3
+@ 150 tp -1.5 28 0
+@ 150 clear
+@ 150 give 0 280 2 0
+@ 150 give 1 5 2 0
+@ 150 give 2 6 2 0
+@ 150 give 3 263 2 0
+@ 150 give 4 327 1 0
+@ 150 give 5 15 4 0
+@ 150 give 6 3 2 0
+@ 150 give 7 12 4 0
+@ 150 give 8 319 2 0
+@ 152 look 180 28
+@ 154 mouse 1 down
+@ 154 mouse 1 up
+# Furnace slots: 0=input, 1=fuel, 2=output, 3..29=main, 30..38=hotbar(0..8)
+@ 156 slot 36 0
+@ 158 slot 0 0
+@ 160 slot 30 0
+@ 162 slot 1 0
+@ 164 slot 35 0
+@ 166 slot 0 0
+@ 168 slot 36 0
+@ 172 slot 31 0
+@ 174 slot 1 0
+@ 176 slot 30 0
+@ 182 slot 32 0
+@ 184 slot 1 0
+@ 186 slot 31 0
+@ 192 slot 33 0
+@ 194 slot 1 0
+@ 196 slot 32 0
+@ 202 slot 34 0
+@ 204 slot 1 0
+@ 206 slot 33 0
+@ 210 key escape down
+@ 210 key escape up
+# Open second furnace at (-3,28,-2) with stick fuel + sand
+@ 214 tp -2.5 28 0
+@ 216 look 180 28
+@ 218 mouse 1 down
+@ 218 mouse 1 up
+@ 220 slot 37 0
+@ 222 slot 0 0
+@ 224 slot 30 0
+@ 226 slot 1 0
+@ 228 key escape down
+@ 228 key escape up
+# === Phase 4 (ticks 233..298): Full InventoryPlayer + armor damage + armor break + drop & pickup ===
+@ 233 clear
+@ 233 give 36 301 1 32
+@ 233 give 37 308 1 0
+@ 233 give 38 315 1 0
+@ 233 give 39 310 1 0
+@ 233 give 0 4 60 0
+@ 233 give 1 268 1 0
+@ 233 give 2 268 1 0
+@ 233 give 3 268 1 0
+@ 233 give 4 268 1 0
+@ 233 give 5 268 1 0
+@ 233 give 6 268 1 0
+@ 233 give 7 268 1 0
+@ 233 give 8 268 1 0
+@ 233 give 9 268 1 0
+@ 233 give 10 268 1 0
+@ 233 give 11 268 1 0
+@ 233 give 12 268 1 0
+@ 233 give 13 268 1 0
+@ 233 give 14 268 1 0
+@ 233 give 15 268 1 0
+@ 233 give 16 268 1 0
+@ 233 give 17 268 1 0
+@ 233 give 18 268 1 0
+@ 233 give 19 268 1 0
+@ 233 give 20 268 1 0
+@ 233 give 21 268 1 0
+@ 233 give 22 268 1 0
+@ 233 give 23 268 1 0
+@ 233 give 24 268 1 0
+@ 233 give 25 268 1 0
+@ 233 give 26 268 1 0
+@ 233 give 27 268 1 0
+@ 233 give 28 268 1 0
+@ 233 give 29 268 1 0
+@ 233 give 30 268 1 0
+@ 233 give 31 268 1 0
+@ 233 give 32 268 1 0
+@ 233 give 33 268 1 0
+@ 233 give 34 268 1 0
+@ 233 give 35 268 1 0
+@ 238 item -2 28 0 4 10 0
+@ 238 item -2 28 0 3 5 0
+# Take cactus damage while wearing armor -> InventoryPlayer.damageArmor + getTotalArmorValue!
+@ 250 set -5 28 0 12 0
+@ 250 set -5 29 0 81 0
+@ 253 tp -4.4 29 0.5
+@ 268 tp 0.5 28 0.5
+@ 270 health 20
+# Open inventory to test SlotArmor (slots 5..8), shift-clicking armor & items
+@ 274 key inventory down
+@ 274 key inventory up
+@ 278 key sneak down
+@ 280 slot 5 0
+@ 282 slot 6 0
+@ 284 key sneak up
+@ 286 slot 7 0
+@ 288 slot 7 0
+@ 292 key escape down
+@ 292 key escape up
+# === Phase 5 (ticks 300..515): Rejoin to trigger full NBT reload (MapData, MapStorage, ChunkLoader, TileEntities)! ===
+@ 300 set -5 28 -3 63 4
+@ 300 set -6 28 -3 52 0
+@ 300 set -7 28 -3 25 0
+@ 300 set -8 28 -3 84 0
+@ 300 set -5 28 -4 23 3
+@ 300 spawn Minecart -6 28 -4
+@ 300 spawn Wolf -7 28 -4
+@ 300 spawn Pig -8 28 -4
+@ 305 give 0 358 1 0
+@ 305 give 1 358 1 1
+@ 310 key escape down
+@ 310 key escape up
+@ 315 rejoin
+# After rejoin (~tick 320): hold Map 0, hold Map 1, walk under stone roof (cave scan in ItemMap!)
+@ 330 key h1 down
+@ 330 key h1 up
+@ 335 key forward down
+@ 355 key forward up
+@ 360 key h2 down
+@ 360 key h2 up
+@ 365 key forward down
+@ 385 key forward up
+@ 390 tp 0.5 28 0.5
+@ 390 fill -6 32 -6 6 32 6 1 0
+@ 395 key h1 down
+@ 395 key h1 up
+@ 400 key forward down
+@ 430 key forward up
+@ 440 statfile
