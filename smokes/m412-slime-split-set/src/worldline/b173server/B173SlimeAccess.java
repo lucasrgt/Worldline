@@ -80,12 +80,15 @@ public final class B173SlimeAccess {
     return client.channel().inbound().mobs().size(spawn.entityId());
   }
 
+  /**
+   * Counts the split's child Packet24s. EntityLiving removes a dead slime, and so spawns its children, only
+   * after 20 death ticks, so the count polls past that window instead of sampling once at 20 ticks.
+   */
   public static int children(
       B173WireClient client, RemoteMobSpawn parent, double px, double py, double pz) {
     int count = 0;
-    for (int pass = 0; pass < 2; pass++) {
-      if (pass == 1)
-        client.sustainTicks(20);
+    for (int tick = 0; tick < 80 && count < 4; tick++) {
+      client.sustainTicks(1);
       RemoteMobSpawn child;
       while ((child = takeSpawn(client, TYPE)) != null) {
         if (child.entityId() != parent.entityId() && child.legacyType() == TYPE
