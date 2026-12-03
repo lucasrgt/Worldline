@@ -38,7 +38,7 @@ final class ModSurfaceB173Index {
   final Map<Integer, String> packetIdToNamed = new HashMap<Integer, String>();
 
   ModSurfaceB173Index(
-      Path clientJarPath, Path serverJarPath, Path retroTiny, Path babricIntermediaryJar)
+      Path clientJarPath, Path serverJarPath, Path retroTiny, List<Path> intermediaryJars)
       throws IOException {
     this.mappings = TinyMappings.loadRetroMcp(retroTiny);
     ModSurface125Index base = new ModSurface125Index(clientJarPath, serverJarPath, mappings);
@@ -54,7 +54,7 @@ final class ModSurfaceB173Index {
       serverNamedClasses.add(ModSurface125Index.mapOrSelf(mappings.serverToNamed, obf));
     }
     this.inter = new ModSurfaceB173Intermediary(
-        babricIntermediaryJar, mappings, clientJar, serverJar, clientMembers, serverMembers);
+        intermediaryJars, mappings, clientJar, serverJar, clientMembers, serverMembers);
     extractPacketIds();
   }
 
