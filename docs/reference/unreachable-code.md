@@ -340,6 +340,18 @@ already indexed in `unreachable.tsv` for future coverage runs.
 Over the full JaCoCo `report.xml` (`417` `logic` classes), `logic` branch coverage moves from
 `9,225 / 14,220` (64.9%) to `9,225 / 14,029` (65.8%, `+0.9pp`).
 
+### Minecraft 1.2.5 `client-simulation` per-category breakdown ([client simulation](client-simulation.md))
+
+| Category | Classes | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Reachable branches |
+| --- | ---: | --- | ---: | --- | --- | ---: | --- |
+| `logic` | 694 | `4,866 / 5,741` (84.8%) | 85 | `4,866 / 5,656` (86.0%) | `17,459 / 23,886` (73.1%) | 234 | `17,459 / 23,652` (73.8%) |
+| `network` | 89 | `463 / 656` (70.6%) | 54 | `463 / 602` (76.9%) | `454 / 843` (53.9%) | 8 | `454 / 835` (54.4%) |
+| `render` | 150 | `673 / 743` (90.6%) | 19 | `673 / 724` (93.0%) | `3,002 / 3,905` (76.9%) | 54 | `3,002 / 3,851` (78.0%) |
+| `gl` | 21 | `21 / 94` (22.3%) | 7 | `21 / 87` (24.1%) | `11 / 218` (5.0%) | 6 | `11 / 212` (5.2%) |
+| `sound` | 80 | `3 / 914` (0.3%) | 0 | `3 / 914` (0.3%) | `0 / 4,174` (0.0%) | 0 | `0 / 4,174` (0.0%) |
+| `library` | 42 | `0 / 208` (0.0%) | 5 | `0 / 203` (0.0%) | `0 / 202` (0.0%) | 4 | `0 / 198` (0.0%) |
+| **TOTAL** | **1,076** | **`6,026 / 7,356` (81.9%)** | **170** | **`6,026 / 7,186` (83.9%)** | **`20,926 / 33,428` (62.6%)** | **306** | **`20,926 / 33,122` (63.2%)** |
+
 ### Worldgen (`b1.7.3` & `1.2.5`, [worldgen](worldgen.md)) and `1.2.5` saves ([saves](saves.md))
 
 - **Beta 1.7.3 `worldgen` (42 classes):** `182` dead branches (`ChunkProviderSky` 144,
