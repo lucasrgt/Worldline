@@ -108,7 +108,7 @@ final class ClientstepObserver implements AutoCloseable {
     line(ray);
     ray = null;
     dig();
-    ClientstepState.entities(world, player, script.radius, script.trace, this);
+    ClientstepState.entities(world, player, script.radius, script.trace, script.modded, this);
     chunks.blocks(world, this);
     events();
     if (script.trace >= 2) {
@@ -258,7 +258,7 @@ final class ClientstepObserver implements AutoCloseable {
   static String name(Entity entity) {
     String name = EntityList.getEntityString(entity);
     if (name != null) {
-      return name;
+      return name.replace(' ', '_');
     }
     for (Object[] row : ENTITIES) {
       if (entity.getClass() == row[0]) {

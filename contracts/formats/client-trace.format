@@ -73,6 +73,7 @@ writer tools/harness/clientstep/driver/ClientstepWindowAudio.java new String\[\]
 writer tools/harness/clientstep/driver125/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
 writer tools/harness/clientstep/driver125/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
 writer tools/harness/clientstep/driver125/ClientstepState.java (?:line\(|StringBuilder\()"([a-z-]+)[ "]
+writer tools/harness/clientstep/driver125/ClientstepModTrace.java line\("([a-z-]+) "
 writer tools/harness/clientstep/driver125/ClientstepAnim.java StringBuilder\("([a-z]+) "
 writer tools/harness/clientstep/driver125/ClientstepChunks.java line\("([a-z+=-]+)
 writer tools/harness/clientstep/driver125/ClientstepInputs.java "(i) "

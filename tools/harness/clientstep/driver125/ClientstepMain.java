@@ -90,6 +90,12 @@ public final class ClientstepMain {
   }
 
   private void run(byte[] bytes, java.nio.file.Path trace, File directory) throws Exception {
+    ClientstepModTrace modTrace = script.modded ? new ClientstepModTrace() : null;
+    if (script.modded) {
+      ClientstepScript.require(ClientstepLoaderHooks.pinned().equals(
+          ClientstepLoaderHooks.pinned(script)),
+          "script loaders/mods do not match variant policy");
+    }
     ClientstepBoot.boot(mc, script, directory, sound, recorder);
     try (ClientstepObserver observer = new ClientstepObserver(
         mc, script, trace, sound, recorder, frame)) {
@@ -98,11 +104,20 @@ public final class ClientstepMain {
       observer.line("seeds world=" + script.seed + " rand=" + script.randSeed
           + " dist=" + script.distSeed + " math=" + script.mathSeed
           + " entity=" + script.entitySeed + " container=" + script.containerSeed
-          + " display=" + script.displaySeed);
+          + " display=" + script.displaySeed
+          + (script.modded ? " mod=" + script.modSeed : ""));
       observer.line("config game=1.2.5 world=" + script.world + " render=" + script.render
           + " difficulty=" + script.difficulty + " ticks=" + script.ticks
           + " digest-every=" + script.digestEvery + " entity-radius=" + script.radius
           + (script.trace > 1 ? " trace=" + script.trace : ""));
+      if (script.modded) {
+        List<String> pinned = ClientstepLoaderHooks.pinned(script);
+        for (int i = 0; i < pinned.size(); i++) {
+          observer.line(pinned.get(i));
+        }
+        observer.line("mod-config " + script.modConfig);
+        modTrace.snapshot(observer);
+      }
       int[] origin = new int[3];
       if (connect == null) {
         ClientstepBoot.load(mc, script);
@@ -111,7 +126,7 @@ public final class ClientstepMain {
       } else {
         connect.open();
       }
-      ClientstepInputs inputs = new ClientstepInputs(mc, origin, script);
+      ClientstepInputs inputs = new ClientstepInputs(mc, origin, script, modTrace);
       observer.connect = connect;
       observer.line("origin " + origin[0] + " " + origin[1] + " " + origin[2] + " player="
           + (mc.thePlayer == null ? "-" : Integer.toString(mc.thePlayer.entityId)));

@@ -41,7 +41,8 @@ final class ClientstepVariantTwins {
       Path trace = w.out.resolve(variant.id + "-" + name + "-" + twin + "-" + run + ".trace");
       Files.deleteIfExists(trace);
       traces.add(trace);
-      pair.add(launch(variant, agentJar, script, trace, directory));
+      String covTag = w.coverage && run == 1 ? variant.id + "-" + name : null;
+      pair.add(launch(variant, agentJar, script, trace, directory, covTag));
     }
     for (int index = 0; index < pair.size(); index++) {
       Process process = pair.get(index);
@@ -85,7 +86,7 @@ final class ClientstepVariantTwins {
   }
 
   private Process launch(ClientstepVariant variant, Path agentJar, Path script, Path trace,
-      Path directory) throws Exception {
+      Path directory, String covTag) throws Exception {
     Path ownTwin = variant.launch.equals("knot")
         ? ClientstepKnot.preparedTwin(variant) : classes.resolve(variant.twin());
     List<String> policyLines = new ArrayList<String>();
@@ -103,7 +104,7 @@ final class ClientstepVariantTwins {
     Files.write(policy, policyText.toString().getBytes(StandardCharsets.UTF_8));
     List<String> command = variant.launch.equals("knot")
         ? ClientstepKnot.command(w, classes, variant, agentJar, policy, script, trace, directory)
-        : jarModCommand(variant, agentJar, policy, script, trace, directory);
+        : jarModCommand(variant, agentJar, policy, script, trace, directory, covTag);
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command))
         .directory(directory.toFile())
         .redirectErrorStream(true).redirectOutput(ClientstepTwins.log(trace).toFile());
@@ -112,7 +113,7 @@ final class ClientstepVariantTwins {
   }
 
   private List<String> jarModCommand(ClientstepVariant variant, Path agentJar, Path policy,
-      Path script, Path trace, Path directory) throws Exception {
+      Path script, Path trace, Path directory, String covTag) throws Exception {
     String sep = File.pathSeparator;
     StringBuilder game = new StringBuilder();
     game.append(classes.resolve("official")).append(sep).append(classes.resolve("headless"));
@@ -141,6 +142,15 @@ final class ClientstepVariantTwins {
     cmd.addAll(variant.jvmArgs);
     if ("1".equals(System.getenv("CLIENTSTEP_COLLECT")))
       cmd.add("-Dclientstep.collect=true");
+    if (covTag != null) {
+      Path covDir = w.out.resolve("coverage");
+      Path dump = covDir.resolve(covTag + "-classes");
+      Files.createDirectories(dump);
+      cmd.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + covDir.resolve(covTag + ".exec")
+          + ",append=false,inclnolocationclasses=true,includes=*"
+          + ",excludes=Clientstep*:org.lwjgl.*");
+      cmd.add("-Dclientstep.dump=" + dump);
+    }
     cmd.add("-javaagent:" + agentJar + "=" + policy);
     cmd.add("-cp");
     cmd.add(classes.resolve("launcher").toString());

@@ -23,8 +23,8 @@ import java.util.zip.ZipInputStream;
  */
 final class ClientstepBuild {
   private static final List<String> SHARED_DRIVER = List.of(
-      "ClientstepClock.java", "ClientstepPeer.java", "ClientstepReflect.java",
-      "ClientstepScript.java", "ClientstepWire.java");
+      "ClientstepClock.java", "ClientstepJava8Reflect.java", "ClientstepPeer.java",
+      "ClientstepReflect.java", "ClientstepScript.java", "ClientstepWire.java");
   private final ClientstepWorkspace w;
 
   ClientstepBuild(ClientstepWorkspace workspace) {
