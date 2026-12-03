@@ -89,6 +89,8 @@ final class ClientstepVariantTwins {
     policyLines.add("clientstep-policy 1");
     policyLines.add("own " + ownTwin);
     policyLines.add("own " + classes.resolve("headless"));
+    if (covTag != null)
+      policyLines.add("own " + w.jacoco("agent").toRealPath());
     if (variant.launch.equals("jar-mod"))
       policyLines.add("game " + w.game.officialJar(w.root));
     policyLines.addAll(ClientstepKnot.policy(w.game, variant));
