@@ -40,8 +40,7 @@ public final class SleepQuorumSmoke {
     if (arguments.length != 6)
       throw new IllegalArgumentException(
           "usage: SleepQuorumSmoke server.jar workspace port seed firstName secondName");
-    Path jar = Paths.get(arguments[0]);
-    Path workspace = Paths.get(arguments[1]);
+    Path jar = Paths.get(arguments[0]), workspace = Paths.get(arguments[1]);
     int port = Integer.parseInt(arguments[2]);
     require(Long.parseLong(arguments[3]) == SEED, "fixture seed drift");
     String firstName = arguments[4], secondName = arguments[5];
@@ -49,8 +48,7 @@ public final class SleepQuorumSmoke {
     B173DedicatedServer server =
         new B173DedicatedServer(jar, workspace, port, SEED, timeout, 3, true);
     B173WireClient first = new B173WireClient("127.0.0.1", port, firstName, timeout),
-        second = new B173WireClient("127.0.0.1", port, secondName, timeout),
-        reader = null;
+        second = new B173WireClient("127.0.0.1", port, secondName, timeout), reader = null;
     try {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, firstName, 4.5D, 60D, 4.5D,
@@ -74,50 +72,52 @@ public final class SleepQuorumSmoke {
       WorldlineSmokeAwait.observe(first, 20);
       WorldlineSmokeAwait.observe(second, 20);
       first.selectHeldSlot(2);
-      first.activateBlock(bedFirst.foot(), BlockFace.UP);
-      require(matches(B173BedAccess.await(first), first, bedFirst.head()),
+      first.activateBlock(bedFirst.foot, BlockFace.UP);
+      require(matches(B173BedAccess.await(first), first, bedFirst.head),
           "first Packet17 sleep drift");
-      WorldlineSmokeAwait.awaitBlockMatching(first, bedFirst.head(), HEAD_OCCUPIED,
+      WorldlineSmokeAwait.awaitBlockMatching(first, bedFirst.head, HEAD_OCCUPIED,
           "occupied first head", 400);
-      require(matches(B173BedAccess.await(second), first, bedFirst.head()),
+      require(matches(B173BedAccess.await(second), first, bedFirst.head),
           "peer did not receive the solo sleeper broadcast");
       SleepQuorumFixture.Evidence evidence =
           SleepQuorumFixture.await(2, HOLD_TICKS, PROBE_TICKS,
               tick -> HEAD_OCCUPIED.test(
                   WorldlineSmokeAwait.observe(first, PROBE_TICKS).blockAt(
-                      bedFirst.head().x(), bedFirst.head().y(), bedFirst.head().z())),
+                      bedFirst.head.x(), bedFirst.head.y(), bedFirst.head.z())),
               () -> {
                 try { return complete(second, first, bedSecond, bedFirst); }
                 catch (RuntimeException error) { throw error; }
                 catch (Exception error) { throw new IllegalStateException("completion failed", error); }
               });
       RemoteWorldView peer = WorldlineSmokeAwait.observe(second, PROBE_TICKS);
-      require(FOOT.test(peer.blockAt(bedSecond.foot().x(), bedSecond.foot().y(), bedSecond.foot().z()))
-              && HEAD_FREE.test(peer.blockAt(bedSecond.head().x(), bedSecond.head().y(), bedSecond.head().z())),
+      require(FOOT.test(peer.blockAt(bedSecond.foot.x(), bedSecond.foot.y(), bedSecond.foot.z()))
+              && HEAD_FREE.test(peer.blockAt(bedSecond.head.x(), bedSecond.head.y(), bedSecond.head.z())),
           "second sleeper drifted during hold");
       first.close();
       second.close();
       awaitPlayers(server, 0);
       server.save();
       long persisted = B173LevelDatTime.read(workspace.resolve("world/level.dat"));
-      require(persisted == NIGHT, "unexpected Nether-overwritten level.dat time: " + persisted);
+      require(persisted == NIGHT,
+          "allow-nether=false saved level.dat time drifted from frozen nether copy: " + persisted);
       reader = new B173WireClient("127.0.0.1", port, firstName, timeout);
       reader.connect();
       reader.synchronizePose();
-      long loginTime = reader.worldTime();
+      long freshMorning = awaitDay(reader, 24000L, 60);
+      require(freshMorning >= 24000L && freshMorning % 24000L < 12000L,
+          "fresh-login Overworld Packet4 is not morning: " + freshMorning);
       reader.close();
       awaitPlayers(server, 0);
-      require(loginTime >= NIGHT && loginTime % 24000L < 12000L,
-          "fresh login time is not morning: " + loginTime);
       require(evidence.wokenSleepers() == 2 && evidence.expectedSleepers() == 2,
           "quorum evidence drift");
       String signal = "players=2,beds=2,night=" + NIGHT + ",hold<=" + HOLD_TICKS + "ticks"
           + ",open-quorum=no-skip,completed-quorum=morning,wake=both"
-          + ",morning=fresh-login-day-range,disconnect=clean";
+          + ",morning=packet4-day-range,saved-level-dat=" + NIGHT + ",disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + SEED
           + "|fixture=ocean-floor-dual-pillars+dirt-beds-item355"
           + "|action=night-set+solo-packet17+bounded-hold+second-packet17-quorum"
           + "|observation=open-hold-no-skip+completion-morning+dual-wake-clear-heads"
+          + "+packet4-day+saved-level-dat-18000"
           + "|oracle=multiplayer-sleep-quorum|" + signal;
       System.out.println("WORLDLINE_M643_SET=" + signal);
       System.out.println("WORLDLINE_M643_TRACE=" + trace);
@@ -125,9 +125,7 @@ public final class SleepQuorumSmoke {
     } finally {
       first.close();
       second.close();
-      if (reader != null) {
-        reader.close();
-      }
+      if (reader != null) reader.close();
       server.close();
     }
   }
@@ -135,23 +133,21 @@ public final class SleepQuorumSmoke {
   private static int complete(B173WireClient second, B173WireClient first, Bed bedSecond,
       Bed bedFirst) throws Exception {
     second.selectHeldSlot(2);
-    second.activateBlock(bedSecond.foot(), BlockFace.UP);
-    require(matches(B173BedAccess.await(second), second, bedSecond.head()),
+    second.activateBlock(bedSecond.foot, BlockFace.UP);
+    require(matches(B173BedAccess.await(second), second, bedSecond.head),
         "second Packet17 sleep drift");
-    int woken = 0;
-    WorldlineSmokeAwait.awaitBlockMatching(second, bedSecond.head(), HEAD_FREE,
+    WorldlineSmokeAwait.awaitBlockMatching(second, bedSecond.head, HEAD_FREE,
         "second wake", 800);
-    woken++;
-    WorldlineSmokeAwait.awaitBlockMatching(first, bedFirst.head(), HEAD_FREE,
+    WorldlineSmokeAwait.awaitBlockMatching(first, bedFirst.head, HEAD_FREE,
         "first wake", 800);
-    woken++;
     require(HEAD_FREE.test(WorldlineSmokeAwait.observe(second, 20).blockAt(
-            bedFirst.head().x(), bedFirst.head().y(), bedFirst.head().z())),
-        "second view of first wake drifted");
-    require(HEAD_FREE.test(WorldlineSmokeAwait.observe(first, 20).blockAt(
-            bedSecond.head().x(), bedSecond.head().y(), bedSecond.head().z())),
-        "first view of second wake drifted");
-    return woken;
+            bedFirst.head.x(), bedFirst.head.y(), bedFirst.head.z()))
+            && HEAD_FREE.test(WorldlineSmokeAwait.observe(first, 20).blockAt(
+                bedSecond.head.x(), bedSecond.head.y(), bedSecond.head.z())),
+        "peer wake view drifted");
+    awaitDay(first, 24000L, 60);
+    awaitDay(second, 24000L, 60);
+    return 2;
   }
 
   private static boolean matches(RemoteBedUse use, B173WireClient client, BlockPosition head) {
@@ -160,17 +156,15 @@ public final class SleepQuorumSmoke {
         && use.packet70() == RemoteBedUse.NO_PACKET70;
   }
 
-  private static BlockPosition foundation(RemoteChunkSnapshot terrain, BlockPosition other) {
+  private static BlockPosition foundation(RemoteChunkSnapshot terrain, BlockPosition exclude) {
     for (int x = 4; x <= 11; x++)
       for (int z = 4; z <= 11; z++)
         for (int y = 126; y >= 1; y--)
           if (terrain.blockAt(x, y, z).legacyId() == 3
-              && water(terrain.blockAt(x, y + 1, z).legacyId())) {
-            BlockPosition pos = new BlockPosition(x, y, z);
-            if (other == null
-                || Math.max(Math.abs(x - other.x()), Math.abs(z - other.z())) >= 3)
-              return pos;
-          }
+              && water(terrain.blockAt(x, y + 1, z).legacyId())
+              && (exclude == null
+                  || Math.max(Math.abs(x - exclude.x()), Math.abs(z - exclude.z())) >= 3))
+            return new BlockPosition(x, y, z);
     throw new IllegalStateException("no deterministic bed foundation");
   }
 
@@ -228,7 +222,16 @@ public final class SleepQuorumSmoke {
       this.foot = foot;
       this.head = head;
     }
-    BlockPosition foot() { return foot; }
-    BlockPosition head() { return head; }
+  }
+
+  /** Sustains ticks until a Packet4 time at or past {@code minTime} falls in the day half. */
+  private static long awaitDay(B173WireClient client, long minTime, int maxTicks) {
+    for (int tick = 0; tick < maxTicks; tick++) {
+      long time = client.worldTime();
+      if (time >= minTime && time % 24000L < 12000L)
+        return time;
+      client.sustainTicks(1);
+    }
+    throw new IllegalStateException("Packet4 day time absent: last=" + client.worldTime());
   }
 }
