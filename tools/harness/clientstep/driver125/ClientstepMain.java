@@ -129,6 +129,9 @@ public final class ClientstepMain {
         mc.runTick();
         observer.captureRay();
         frameEnd(script.render.equals("frames"));
+        if (connect == null) {
+          ClientstepBoot.drainIo();
+        }
         ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
         observer.observe("t " + tick, tick);
         for (String line : applied) {
