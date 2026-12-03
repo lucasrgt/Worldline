@@ -45,10 +45,10 @@ final class PackOfficialTrial {
         if (variant.launch.equals("knot")) ServerLockstepKnot.prepare(root, classes, variant, game.officialJar(root));
         var server = new ServerLockstep(game.id);
         prepare(server, classes);
-        // A Pack Doctor run is a diagnostic, never evidence: every hazard of the pack's own archives is allowed.
-        List<String> allow = variant.archives.stream().filter(archive -> archive.kind().equals("mod"))
-                .map(archive -> "allow-archive " + archive.id()).toList();
-        Process process = server.launch(classes, variant.twin(), script, trace, dir, List.of(), allow, variant, Map.of());
+        // A Pack Doctor run is a diagnostic, never evidence: the agent lists unlisted hazards instead of refusing,
+        // for the pack's archives and for loader modules the base's evidence never loaded.
+        Process process = server.launch(classes, variant.twin(), script, trace, dir,
+                List.of("-Dlockstep.collect=true"), List.of(), variant, Map.of());
         ServerLockstepProcesses.finish(List.of(process),List.of(trace),0);
     }
 }
