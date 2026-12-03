@@ -87,7 +87,11 @@ final class ClientstepSeamsRunner {
   }
 
   private static boolean hasManifestEntry(Path root, String entry) throws IOException {
-    return EvidencePin.load(root.resolve(EvidencePin.MANIFEST)).containsKey(entry + ".pin");
+    java.util.Properties manifest = new java.util.Properties();
+    try (java.io.InputStream in = Files.newInputStream(root.resolve("evidence/manifest.properties"))) {
+      manifest.load(in);
+    }
+    return manifest.containsKey(entry + ".pin");
   }
 
   private static List<Path> scripts(Path directory, Path root) throws IOException {
