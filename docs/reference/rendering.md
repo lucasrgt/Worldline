@@ -309,7 +309,7 @@ Not replayed:
 | `flow-multiplayer-connect` | Title -> Multiplayer; address editing; Connect -> GuiConnecting -> connect thread -> GuiConnectFailed `Connection refused`; `lastServer:127.0.0.1_1` |
 | `flow-world-rename` / `-delete` / `-old-backup` | World list selection, GuiRenameWorld, GuiYesNo Cancel and Delete, the list read from `level.dat_old` |
 | `flow-world-create` / `-create-play` / `-play` / `-convert` | Name and seed fields, the `-` folder suffix, Create (`startWorld`, the loading screen, the new world), Play on a McRegion save and on a version-0 save (conversion) |
-| `flow-texture-packs` / `-done` | Pack selection (`skin:` in `options.txt`), Open folder, Done |
+| `flow-texture-packs` / `-done` / `-remove` | Pack selection (`skin:` in `options.txt`), Open folder, Done, pack unload and default fallback after removal |
 | `flow-inventory-craft`, `flow-crafting-take`, `flow-furnace-take`, `flow-chest-move`, `flow-dispenser-move` | Left and right slot clicks, crafting results, closing the inventory |
 | `flow-chat-type` / `-send`, `flow-edit-sign`, `flow-sleep` | Typing, the 100- and 15-character caps, line moves, Enter, Done |
 
