@@ -1,0 +1,140 @@
+"""pack-doctor diff OLD NEW: every registration that moved, vanished or collides, the class and config changes
+per mod, the OLD-to-NEW id map for heal, and (with --minimize) the smallest pack change that moves an id."""
+
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import checkup
+from facts import ROOT, pack_facts
+from findings import finding, split_site
+import idmap
+from pack_input import load_pack, minimizer_manifest
+from registry import pack_tables
+import report_data
+import report_page
+
+HERE = Path(__file__).resolve().parent
+
+
+def keyed(tables):
+    rows = {}
+    for mod, entries in tables.items():
+        for row in entries:
+            rows.setdefault((mod, row["kind"], row["key"]), row)
+    return rows
+
+
+def registry_changes(old_tables, new_tables):
+    """(moved, vanished, added) registrations, keyed by mod, kind and the registering class or name."""
+    old, new = keyed(old_tables), keyed(new_tables)
+    moved = [(old[k], new[k]) for k in sorted(old.keys() & new.keys()) if old[k]["id"] != new[k]["id"]]
+    vanished = [old[k] for k in sorted(old.keys() - new.keys())]
+    added = [new[k] for k in sorted(new.keys() - old.keys())]
+    return moved, vanished, added
+
+
+def class_changes(old_pack, new_pack, old_facts, new_facts):
+    out = []
+    for mod in sorted({m.id for m in old_pack.mods} & {m.id for m in new_pack.mods}):
+        a, b = old_pack.mod(mod), new_pack.mod(mod)
+        if a.loader or a.sha256 == b.sha256:
+            continue
+        before = {c for u in old_facts.get(mod, []) for c in u["classes"]}
+        after = {c for u in new_facts.get(mod, []) for c in u["classes"]}
+        base_a = {o["class"]: o["sha256"] for u in old_facts.get(mod, []) for o in u["overrides"]}
+        base_b = {o["class"]: o["sha256"] for u in new_facts.get(mod, []) for o in u["overrides"]}
+        edits = sorted(c for c in base_a.keys() | base_b.keys() if base_a.get(c) != base_b.get(c))
+        out.append(finding("diff.archive", "class-overlap", "info", mod, "archive changed between the packs",
+                           root=f"archive:{mod}:{a.sha256}:{b.sha256}",
+                           evidence=[f"{Path(a.archive).name} -> {Path(b.archive).name}",
+                                     f"classes added {len(after - before)}, removed {len(before - after)}",
+                                     "official classes with new edits: " + (", ".join(edits) or "none")],
+                           fix="No action: listed so the registry changes below have their cause."))
+    names = sorted(old_pack.config.keys() | new_pack.config.keys())
+    for name in names:
+        left = old_pack.config_text(name) if name in old_pack.config else None
+        right = new_pack.config_text(name) if name in new_pack.config else None
+        if left == right:
+            continue
+        keys = sorted(k for k in (left or {}).keys() | (right or {}).keys() if (left or {}).get(k) != (right or {}).get(k))
+        out.append(finding("diff.config", "dependencies", "info", "pack", f"config {name} changed",
+                           root=f"config:{name}", evidence=[f"{k}: {(left or {}).get(k, '-')} -> "
+                                                            f"{(right or {}).get(k, '-')}" for k in keys],
+                           fix="No action: listed so the registry changes have their cause."))
+    return out
+
+
+WORLD_KINDS = ("block", "item", "entity", "tile", "packet", "entity-mp")
+
+
+def registry_findings(moved, vanished):
+    out = []
+    moved = [(a, b) for a, b in moved if a["kind"] in WORLD_KINDS]
+    vanished = [r for r in vanished if r["kind"] in WORLD_KINDS]
+    for before, after in moved:
+        cls, method = split_site(after["site"])
+        out.append(finding("diff.id-moved", "registry", "broken", after["mod"],
+                           f"{after['kind']} {after['key']} moved from {before['id']} to {after['id']}",
+                           root=f"moved:{after['mod']}:{after['kind']}:{after['key']}", cls=cls, method=method,
+                           evidence=[f"old: {before['id']} ({before['how']})", f"new: {after['id']} ({after['how']})",
+                                     "Beta saves store numeric ids, so worlds saved on the old pack load the wrong "
+                                     "block or item here."],
+                           repro={"steps": ["Save a world with this registration on the old pack.",
+                                            "Load it on the new pack: the cells and stacks keep the old id."],
+                                  "command": "pack-doctor heal WORLD --from OLD --to NEW"},
+                           fix="Keep the old id in the new version, or ship the id map so pack-doctor heal can "
+                               "rewrite worlds."))
+    for row in vanished:
+        cls, method = split_site(row["site"])
+        out.append(finding("diff.id-vanished", "registry", "broken", row["mod"],
+                           f"{row['kind']} {row['key']} ({row['id']}) is gone in the new pack",
+                           root=f"vanished:{row['mod']}:{row['kind']}:{row['key']}", cls=cls, method=method,
+                           evidence=["No registration in the new pack matches its class or name."],
+                           fix="Keep a placeholder registration, or tell players the blocks and items are lost."))
+    return out
+
+
+def main(args):
+    old_pack, new_pack = load_pack(args.old, args.base), load_pack(args.new, args.base)
+    vanilla = (args.vanilla, args.vanilla) if getattr(args, "vanilla", None) else None
+    old_facts, new_facts = pack_facts(old_pack, vanilla), pack_facts(new_pack, vanilla)
+    old_tables, _, era = pack_tables(old_pack, old_facts, vanilla)
+    new_tables, _, _ = pack_tables(new_pack, new_facts, vanilla)
+    moved, vanished, added = registry_changes(old_tables, new_tables)
+    findings, mods, checks, _ = checkup.run(new_pack, 52, None, vanilla)
+    findings = [f for f in findings if f["category"] in ("registry", "network", "recipes")]
+    findings += registry_findings(moved, vanished) + class_changes(old_pack, new_pack, old_facts, new_facts)
+    checks = [checkup.check("registry-diff", "registry", "Registrations that moved, vanished or collide")]
+    out = Path(args.out).resolve() if args.out else ROOT / "local/pack-doctor/diffs" / f"{old_pack.name}-vs-{new_pack.name}"
+    mapping = idmap.from_static(old_pack.name, new_pack.name, moved, vanished)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "idmap.json").write_text(json.dumps(mapping, indent=2, sort_keys=True) + "\n")
+    report = report_data.build(new_pack, era, mods, checks, findings)
+    report["pack"]["name"] = f"{old_pack.name} -> {new_pack.name}"
+    page = report_page.write(out, report, "diff")
+    counted = [len([r for r in rows if (r[0] if isinstance(r, tuple) else r)["kind"] in WORLD_KINDS])
+               for rows in (moved, vanished, added)]
+    print("{} moved, {} vanished, {} added; ".format(*counted) + f"{page}; {out / 'idmap.json'}")
+    if args.minimize and moved:
+        return minimize(args, old_pack, new_pack, moved[0][1], out)
+    return 1 if moved or vanished else 0
+
+
+def minimize(args, old_pack, new_pack, row, out):
+    """Hand the first moved registration to the minimizer: the observation is its registry line."""
+    if not args.base:
+        raise ValueError("--minimize needs --base VARIANT for the official server run")
+    lines = [line for line in (ROOT / "evidence/b1.7.3" / args.base / "server-simulation").glob("*.script")]
+    header = [l for l in sorted(lines)[0].read_text().splitlines() if not l.startswith(("@", "#"))]
+    script = out / "registry.script"
+    script.write_text("\n".join("ticks 1" if l.startswith("ticks ") else l for l in header) + "\n")
+    cls = row["key"]
+    pattern = rf"r {row['kind']} (\d+) [^ ]+ (?:[^ ]*/)?{cls}"
+    command = [sys.executable, str(HERE / "doctor.py"), str(minimizer_manifest(old_pack, out / "old.json")),
+               str(minimizer_manifest(new_pack, out / "new.json")), str(Path(args.minimize).resolve()), str(script),
+               "--observer", sys.executable, str(HERE / "official_server.py"), args.base, pattern]
+    print("minimizing the move of", cls, "with", " ".join(command[-4:]))
+    return subprocess.run(command, cwd=ROOT).returncode

@@ -82,6 +82,21 @@ class StaticChecks(unittest.TestCase):
         self.assertEqual(json.loads(embedded.replace("<\\/", "</")), self.report)
 
 
+class Diff(unittest.TestCase):
+    def test_moved_id_and_map(self):
+        out = Path(SCRATCH.name) / "diff"
+        code = main(["diff", str(BUILT["old"]), str(BUILT["new"]), "--vanilla", str(BUILT["vanilla"]),
+                     "--out", str(out)])
+        self.assertEqual(code, 1)
+        mapping = json.loads((out / "idmap.json").read_text())
+        self.assertEqual((mapping["blocks"], mapping["items"], mapping["unmapped"]), ({"200": 201}, {}, []))
+        report = json.loads((out / "diff.json").read_text())
+        moved = [f for f in report["findings"] if f["check"] == "diff.id-moved"]
+        self.assertEqual([f["title"] for f in moved], ["block PdAlphaBlock moved from 200 to 201"])
+        self.assertEqual(moved[0]["repro"]["command"], "pack-doctor heal WORLD --from OLD --to NEW")
+        self.assertIn("diff.archive", {f["check"] for f in report["findings"]})
+
+
 class Exports(unittest.TestCase):
     def test_author_export_drops_everything_else(self):
         out = Path(SCRATCH.name) / "author"

@@ -131,3 +131,11 @@ def add_loaders(pack):
             continue
         pack.mods.insert(0, ModInput(match[1], files[0], match[2], loader=True))
         pack.order.insert(0, match[1])
+
+
+def minimizer_manifest(pack, path):
+    """PACK as the minimizer's manifest: mods without loaders, their prerequisites and the pack's config."""
+    mods = [{"id": m.id, "archive": str(m.archive), "sha256": m.sha256, "requires": m.requires}
+            for m in pack.mods if not m.loader]
+    path.write_text(json.dumps({"mods": mods, "config": pack.config, "order": [m["id"] for m in mods]}, indent=2))
+    return path
