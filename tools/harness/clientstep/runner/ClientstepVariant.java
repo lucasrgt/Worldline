@@ -162,7 +162,6 @@ final class ClientstepVariant {
     Path configDir = runDir.resolve("config");
     Files.createDirectories(modsDir);
     Files.createDirectories(configDir);
-    Files.createDirectories(mcDir.resolve("resources/newsound"));
     writeConfigs(configDir);
     for (int i = 0; i < archives.size(); i++) {
       Archive archive = archives.get(i);
