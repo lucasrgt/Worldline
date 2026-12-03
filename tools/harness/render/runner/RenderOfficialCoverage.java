@@ -9,6 +9,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.TreeSet;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -31,7 +32,12 @@ final class RenderOfficialCoverage {
     Path cli = jacocoJar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar");
     RenderBuilder.BuildOutput build = new RenderBuilder(root, workDir).build();
     Path covDir = workDir.resolve("coverage-official");
-    RenderBuilder.cleanDir(covDir);
+    // WORLDLINE_RENDER_COVERAGE=append keeps earlier scene lists' exec data and dumped classes,
+    // so a pass split into scene lists ends with one report over every list.
+    boolean append = "append".equals(System.getenv("WORLDLINE_RENDER_COVERAGE"));
+    if (!append) {
+      RenderBuilder.cleanDir(covDir);
+    }
     Path outDir = covDir.resolve("runs");
     Path dumpDir = covDir.resolve("dumped");
     Path tmpDir = covDir.resolve("tmp");
@@ -41,11 +47,12 @@ final class RenderOfficialCoverage {
     Files.createDirectories(tmpDir);
 
     System.out.println("render official coverage: running " + scenes.size()
-        + " scene(s) + options roundtrip on official client JAR with JaCoCo " + VERSION
+        + (append ? " more" : "") + " scene(s) + options roundtrip on official client JAR with JaCoCo " + VERSION
         + " (-Xmx1g, windowless, 1 JVM at a time)");
     RenderProcess.runTwin(root, build, true, outDir, null, scenes, "official-coverage",
         jacocoArgs(agent, execFile, dumpDir, tmpDir));
     verifyFrozenEvidence(evidenceDir, outDir, scenes);
+    int covered = recordScenes(covDir.resolve("scenes.list"), scenes);
 
     Path optSaveExec = covDir.resolve("options-save.exec");
     Path optReloadExec = covDir.resolve("options-reload.exec");
@@ -74,7 +81,7 @@ final class RenderOfficialCoverage {
         "--classfiles", analysed.toString(),
         "--xml", xml.toString(),
         "--name", "b1.7.3 render oracle official"), false, 300, "jacoco report official");
-    summarizeOfficialXml(root, xml, scenes.size());
+    summarizeOfficialXml(root, xml, covered);
   }
 
   private static List<String> jacocoArgs(Path agent, Path execFile, Path dumpDir, Path tmpDir) {
@@ -108,6 +115,19 @@ final class RenderOfficialCoverage {
     }
     System.out.println("  verified " + matched + "/" + scenes.size()
         + " scenes match frozen render evidence");
+  }
+
+  /** Adds this list's scene names to the pass's scene list and returns how many it holds. */
+  private static int recordScenes(Path list, List<Path> scenes) throws IOException {
+    TreeSet<String> names = new TreeSet<>();
+    if (Files.isRegularFile(list)) {
+      names.addAll(Files.readAllLines(list, StandardCharsets.UTF_8));
+    }
+    for (Path scene : scenes) {
+      names.add(scene.getFileName().toString());
+    }
+    Files.write(list, names, StandardCharsets.UTF_8);
+    return names.size();
   }
 
   private static Path stageOfficialClasses(Path officialJar, Path dumped, Path target)
