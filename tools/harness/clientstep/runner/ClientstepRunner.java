@@ -12,8 +12,8 @@ import java.util.stream.Stream;
 /**
  * Client lockstep runner, started by ClientLockstep.java: checks the pinned inputs, builds the
  * twins, then verifies, freezes or runs the selected scripts. {@code --game b1.7.3} (the default)
- * or {@code --game 1.2.5} picks the client, its workspace, driver and evidence directory; connect
- * and window modes are b1.7.3 only. See docs/reference/client-simulation.md.
+ * or {@code --game 1.2.5} picks the client, its workspace, driver and evidence directory; window
+ * and generate modes are b1.7.3 only. See docs/reference/client-simulation.md.
  */
 public final class ClientstepRunner {
   private final ClientstepWorkspace w;
@@ -40,8 +40,8 @@ public final class ClientstepRunner {
             + "verify|freeze|run|NAME|generate-SEED[-TICKS]|connect...|window...");
       String selector = rest.get(0);
       ClientstepGame client = ClientstepGame.of(game);
-      require(!client.is125() || !selector.startsWith("window") && !selector.startsWith("connect")
-          && !selector.startsWith("generate-"), "window, connect and generate modes are b1.7.3 only");
+      require(!client.is125() || !selector.startsWith("window") && !selector.startsWith("generate-"),
+          "window and generate modes are b1.7.3 only");
       if (selector.startsWith("window"))
         ClientstepWindowDisplay.snapshot(); // the X sockets that exist before any private display starts
       new ClientstepRunner(client).execute(selector);
@@ -89,6 +89,26 @@ public final class ClientstepRunner {
       require(binary != null && Files.isExecutable(Path.of(binary)),
           "set WORLDLINE_CONNECT_CANDIDATE to a server executable");
       twins.candidate(connect.resolve(name + ".script"), Path.of(binary).toRealPath());
+      return;
+    }
+    if (selector.equals("coverage-report")) {
+      new ClientstepCoverage(w).report();
+      return;
+    }
+    if (selector.equals("coverage-run")) {
+      String path = System.getenv("CLIENTSTEP_SCRIPT");
+      require(path != null && !path.isBlank(), "coverage-run needs CLIENTSTEP_SCRIPT=PATH");
+      Path script = w.root.resolve(path).normalize();
+      require(Files.isRegularFile(script), "script not found: " + script);
+      String sha = twins.officialCoverageOnce(script);
+      System.out.println("  " + ClientstepWorkspace.stem(script) + ": official coverage sha256 " + sha);
+      new ClientstepCoverage(w).report();
+      return;
+    }
+    if (selector.equals("coverage-official") || selector.startsWith("coverage-official:")
+        || selector.equals("connect-coverage-official") || selector.startsWith("connect-coverage-official:")) {
+      boolean isConnect = selector.startsWith("connect-");
+      runOfficialCoverage(twins, isConnect ? connect : evidence, selector);
       return;
     }
     if (selector.equals("verify") || selector.equals("freeze")) {
@@ -182,6 +202,50 @@ public final class ClientstepRunner {
     return proof;
   }
 
+  private void runOfficialCoverage(ClientstepTwins twins, Path directory, String selector) throws Exception {
+    Path covDir = w.out.resolve("coverage");
+    int colon = selector.indexOf(':');
+    if (colon < 0 && !"1".equals(System.getenv("CLIENTSTEP_COVERAGE_KEEP")) && Files.exists(covDir))
+      w.delete(covDir);
+    List<Path> scripts = colon >= 0
+        ? List.of(directory.resolve(selector.substring(colon + 1) + ".script"))
+        : evidenceScripts(directory);
+    for (Path script : scripts) {
+      require(Files.isRegularFile(script), "evidence script not found: " + script);
+      String name = ClientstepWorkspace.stem(script);
+      String sha = twins.officialCoverageOnce(script);
+      verifyFrozen(script, name, sha, "official coverage MATCH");
+    }
+    new ClientstepCoverage(w).report();
+  }
+
+  private boolean verifyFrozen(Path script, String name, String sha, String label) throws IOException {
+    Path produced = w.out.resolve(name + ".trace");
+    Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
+    boolean publish = Files.readAllLines(script).contains("# clientstep: publish-trace");
+    boolean net = Files.readAllLines(script).contains("# clientstep: publish-net");
+    Path packets = script.resolveSibling(name + ".net");
+    require(Files.isRegularFile(frozen), "frozen hash is missing: " + w.root.relativize(frozen));
+    String expected = Files.readString(frozen, StandardCharsets.UTF_8).trim();
+    if (!expected.equals(sha)) {
+      if (w.twin.isCustom()) {
+        System.out.println("  [DIFF jdk" + w.twin.major() + "] " + name + ": 4 processes, twins MATCH, jdk"
+            + w.twin.major() + " sha256 " + sha + ", frozen jdk21 " + expected + " ("
+            + Files.readAllLines(produced).size() + " lines)");
+        customDiffs.add(name);
+        return false;
+      }
+      require(false, name + " diverged from its frozen sha256 " + expected + ": " + sha);
+    }
+    require(!publish || Files.isRegularFile(trace) && Files.mismatch(trace, produced) == -1,
+        "published " + w.root.relativize(trace) + " differs from the run");
+    require(!net || Files.isRegularFile(packets) && Files.readString(packets, StandardCharsets.UTF_8)
+        .equals(packets(produced)), "published " + w.root.relativize(packets) + " differs from the run");
+    System.out.println("  " + name + ": " + label + ", frozen sha256 " + sha + " ("
+        + Files.readAllLines(produced).size() + " lines)");
+    return true;
+  }
+
   /** Checks (or with freeze, rewrites) NAME.sha256; "# clientstep: publish-trace" also publishes NAME.trace. */
   private void evidence(ClientstepTwins twins, Path script, boolean freeze) throws Exception {
     String name = ClientstepWorkspace.stem(script);
@@ -211,25 +275,7 @@ public final class ClientstepRunner {
       System.out.println("  froze " + name + ": " + sha);
       return;
     }
-    require(Files.isRegularFile(frozen), "frozen hash is missing: " + w.root.relativize(frozen));
-    String expected = Files.readString(frozen, StandardCharsets.UTF_8).trim();
-    if (!expected.equals(sha)) {
-      if (w.twin.isCustom()) {
-        System.out.println("  [DIFF jdk" + w.twin.major() + "] " + name + ": 4 processes, twins MATCH, jdk"
-            + w.twin.major() + " sha256 " + sha + ", frozen jdk21 " + expected + " ("
-            + Files.readAllLines(produced).size() + " lines)");
-        customDiffs.add(name);
-        return;
-      }
-      require(false, name + " diverged from its frozen sha256 " + expected + ": " + sha);
-    }
-    require(!publish || Files.isRegularFile(trace) && Files.mismatch(trace, produced) == -1,
-        "published " + w.root.relativize(trace) + " differs from the run");
-    require(!net || Files.isRegularFile(packets) && Files.readString(packets, StandardCharsets.UTF_8)
-        .equals(packets(produced)), "published " + w.root.relativize(packets) + " differs from the run");
-    System.out.println("  " + name + ": " + VerifyMode.agreement("4 processes, twins MATCH") + ", frozen sha256 "
-        + sha + " ("
-        + Files.readAllLines(produced).size() + " lines)");
+    verifyFrozen(script, name, sha, VerifyMode.agreement("4 processes, twins MATCH"));
   }
 
   /**

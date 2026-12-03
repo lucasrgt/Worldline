@@ -41,7 +41,9 @@ final class ClientstepPeer {
         loader = (ClassLoader) ClientstepWire.call(null, host.loadClass("WireLauncher"), "open",
             new Class<?>[] {String.class}, spec[1]);
       }
-      type = loader.loadClass("OfficialClientMultiSession");
+      String cls = "1.2.5".equals(System.getProperty("clientstep.game"))
+          ? "OfficialClient125MultiSession" : "OfficialClientMultiSession";
+      type = loader.loadClass(cls);
     } catch (java.io.IOException | ClassNotFoundException error) {
       throw new IllegalStateException("cannot load the peer client", error);
     }

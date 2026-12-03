@@ -29,6 +29,13 @@ final class OfficialClient125Stubs {
     mc.A = new hu();
     mc.A.C = 1;
     mc.K = WireRandom.allocateWithoutConstructor(NoopStatWriter.class);
+    try {
+      java.lang.reflect.Field saveField = Minecraft.class.getDeclaredField("ad");
+      saveField.setAccessible(true);
+      saveField.set(mc, new NoopSaveFormat());
+    } catch (ReflectiveOperationException e) {
+      throw new IllegalStateException(e);
+    }
     mc.p = new NoopRenderEngine(mc.A);
     mc.q = WireRandom.allocateWithoutConstructor(NoopFontRenderer.class);
     mc.r = mc.q;
@@ -100,6 +107,19 @@ final class OfficialClient125Stubs {
     @Override
     public void a(ajw stat, int amount) {
     }
+  }
+
+  private static final class NoopSaveFormat implements kb {
+    @Override public String a() { return "Anvil"; }
+    @Override public akp a(String name, boolean create) { return null; }
+    @Override @SuppressWarnings("rawtypes")
+    public java.util.List b() { return java.util.Collections.emptyList(); }
+    @Override public void d() {}
+    @Override public wq b(String name) { return null; }
+    @Override public void c(String name) {}
+    @Override public void a(String name, String displayName) {}
+    @Override public boolean a(String name) { return false; }
+    @Override public boolean a(String name, rw progress) { return false; }
   }
 
   static final class NoopLoadingScreen extends jc {
