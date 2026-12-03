@@ -45,8 +45,32 @@ final class Protocol29Helpers {
   static void awaitChunk(Protocol29Client cli, int blockX, int blockZ) throws IOException {
     final int cx = blockX >> 4;
     final int cz = blockZ >> 4;
-    cli.findOrRead(p -> p.id == 0x33 && p.intAt(0) == cx && p.intAt(1) == cz,
-        8000, "MapChunk 0x33 (" + cx + "," + cz + ")");
+    for (Protocol29Packet p : cli.received()) {
+      if (p.id == 0x33 && p.intAt(0) == cx && p.intAt(1) == cz) {
+        return;
+      }
+    }
+    // EntityPlayerMP.onUpdateEntity(true) dequeues one chunk from loadedChunks per 0x0A packet.
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(12);
+    long nextFly = System.nanoTime();
+    while (System.nanoTime() < deadline) {
+      long now = System.nanoTime();
+      if (now >= nextFly) {
+        Protocol29WireWrite.sendFlying(cli.out(), true);
+        nextFly = now + TimeUnit.MILLISECONDS.toNanos(40);
+      }
+      try {
+        Protocol29Packet p = cli.readNext(45);
+        if (p == null) {
+          throw new IOException("EOF waiting for MapChunk 0x33 (" + cx + "," + cz + ")");
+        }
+        if (p.id == 0x33 && p.intAt(0) == cx && p.intAt(1) == cz) {
+          return;
+        }
+      } catch (java.net.SocketTimeoutException ignored) {
+      }
+    }
+    throw new IOException("timed out waiting for MapChunk 0x33 (" + cx + "," + cz + ")");
   }
 
   static void giveHotbar(Protocol29Client cli, int hotbarIdx, Protocol29Packet.ItemSlot item)
