@@ -40,6 +40,8 @@ type descriptor /[a-z0-9.+-]+/
 type blockref /-?[0-9]+|[a-z0-9.+-]+:[^ ]+/
 type itemref /-?[0-9]+|[a-z0-9.+-]+:[^ ]+/
 type cell /-?[0-9]+/
+type mpkt-channel /(?:modloadermp|stationapi|custom|raw):[^ ]+/
+type mpkt-payload /(?:[0-9a-fA-F]{2})*|-/
 enum anchor2 none client
 enum leveltype default flat default_1_1
 enum gamemode 0 1
@@ -374,6 +376,15 @@ line @ sprint v4
   'sprint'
   client uint
   on bool01
+# C2S custom payload through the server's packet codec (LockstepModPackets): CHANNEL is
+# modloadermp:MOD/TYPE, stationapi:ID, stationapi:TYPE/MESSAGE, custom:NAME or raw:HEXID;
+# PAYLOAD is lowercase hex, `-` for none
+line @ mpkt v3-4
+  tick positive
+  'mpkt'
+  client uint
+  channel mpkt-channel
+  payload mpkt-payload
 line @ creative-slot v4
   tick positive
   'creative-slot'

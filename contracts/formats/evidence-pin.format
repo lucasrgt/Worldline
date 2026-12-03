@@ -91,6 +91,9 @@ key loader.{n2} descriptor-ref optional v3
 key library.{n} descriptor-ref optional v3
 key mod.{n} descriptor-ref optional v3
 key loader.jvm.{n} jvm-property optional v3
+# Client Knot variants: the game entry class Knot launches; the variant agent redirects it to
+# loader.main (ClientstepVariant).
+key loader.entry token optional v3
 key loader.main token optional v3
 key loader.mappings token optional v3
 key loader.remapped path optional v3

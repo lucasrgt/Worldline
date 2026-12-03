@@ -14,6 +14,7 @@ final class ClientstepInputs {
   private final int[] origin;
   private final ClientstepScript script;
   private final ClientstepStats stats;
+  private final ClientstepModTrace modTrace;
   private int pointerX, pointerY;
   private final ClientstepRejoin rejoin;
   private Sink sink = STAND_IN;
@@ -51,12 +52,14 @@ final class ClientstepInputs {
     }
   };
 
-  ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin, ClientstepScript script, ClientstepStats stats) {
+  ClientstepInputs(net.minecraft.client.Minecraft mc, int[] origin, ClientstepScript script,
+      ClientstepStats stats, ClientstepModTrace modTrace) {
     this.mc = mc;
     this.origin = origin;
     this.script = script;
     this.stats = stats;
     rejoin = new ClientstepRejoin(mc, script, this);
+    this.modTrace = modTrace;
   }
 
   void sink(Sink value) {
@@ -117,20 +120,22 @@ final class ClientstepInputs {
         return echo;
       case "set":
         return echo + " " + flag(world.setBlockAndMetadataWithNotify(x(op[1]), y(op[2]), z(op[3]),
-            Integer.parseInt(op[4]), Integer.parseInt(op[5])));
+            resolveId("block", op[4]), Integer.parseInt(op[5])));
       case "fill":
         int changed = 0;
         // corners in either order, like the server's fill (ClientstepServer)
+        int fillId = resolveId("block", op[7]), fillMeta = Integer.parseInt(op[8]);
         for (int x = Math.min(x(op[1]), x(op[4])); x <= Math.max(x(op[1]), x(op[4])); x++)
           for (int y = Math.max(y(op[2]), y(op[5])); y >= Math.min(y(op[2]), y(op[5])); y--)
             for (int z = Math.min(z(op[3]), z(op[6])); z <= Math.max(z(op[3]), z(op[6])); z++)
-              if (world.setBlockAndMetadataWithNotify(x, y, z, Integer.parseInt(op[7]), Integer.parseInt(op[8])))
+              if (world.setBlockAndMetadataWithNotify(x, y, z, fillId, fillMeta))
                 changed++;
         return echo + " " + changed;
       case "give":
         int index = Integer.parseInt(op[1]);
-        ItemStack stack = Integer.parseInt(op[2]) == 0 ? null
-            : new ItemStack(Integer.parseInt(op[2]), Integer.parseInt(op[3]), Integer.parseInt(op[4]));
+        int giveId = resolveId("item", op[2]);
+        ItemStack stack = giveId == 0 ? null
+            : new ItemStack(giveId, Integer.parseInt(op[3]), Integer.parseInt(op[4]));
         if (index < 36)
           player.inventory.mainInventory[index] = stack;
         else
@@ -149,13 +154,13 @@ final class ClientstepInputs {
         player.health = Integer.parseInt(op[1]);
         return echo;
       case "spawn":
-        Entity entity = EntityList.createEntityInWorld(op[1], world);
+        Entity entity = EntityList.createEntityInWorld(modTrace != null ? modTrace.entity(op[1]) : op[1], world);
         ClientstepScript.require(entity != null, "unknown entity " + op[1]);
         entity.setLocationAndAngles(x(op[2]) + 0.5D, y(op[3]), z(op[4]) + 0.5D, 0F, 0F);
         return echo + " " + flag(world.entityJoinedWorld(entity)) + " id=" + entity.entityId;
       case "item":
         EntityItem item = new EntityItem(world, x(op[1]) + 0.5D, y(op[2]) + 0.5D, z(op[3]) + 0.5D,
-            new ItemStack(Integer.parseInt(op[4]), Integer.parseInt(op[5]), Integer.parseInt(op[6])));
+            new ItemStack(resolveId("item", op[4]), Integer.parseInt(op[5]), Integer.parseInt(op[6])));
         item.delayBeforeCanPickup = 10;
         return echo + " " + flag(world.entityJoinedWorld(item)) + " id=" + item.entityId;
       case "chat":
@@ -332,6 +337,10 @@ final class ClientstepInputs {
 
   private int z(String value) {
     return origin[2] + Integer.parseInt(value);
+  }
+
+  private int resolveId(String kind, String token) {
+    return modTrace != null ? modTrace.id(kind, token) : Integer.parseInt(token);
   }
 
   private static String flag(boolean value) {

@@ -117,6 +117,36 @@ final class ClientstepTwins {
     return sha;
   }
 
+  /** Runs one official vanilla process to produce a reference trace verified against its frozen hash. */
+  Path referenceVanilla(Path script, String expectedSha) throws Exception {
+    String name = ClientstepWorkspace.stem(script);
+    official = w.officialJar(); // launch puts it on the class path, as agree and candidate do
+    Path target = w.out.resolve(name + ".trace");
+    if (Files.isRegularFile(target)
+        && HexDigest.sha256Hex(Files.readAllBytes(target)).equals(expectedSha))
+      return target;
+    Path directory = w.out.resolve("runs/" + name + "-ref");
+    if (Files.exists(directory))
+      w.delete(directory);
+    Files.createDirectories(directory);
+    Path trace = w.out.resolve(name + "-ref.trace");
+    Files.deleteIfExists(trace);
+    Process process = launch("official", script, trace, directory, null, List.of(), List.of());
+    Path log = log(trace);
+    if (!process.waitFor(3600, TimeUnit.SECONDS)) {
+      process.destroyForcibly();
+      throw new IllegalStateException("vanilla reference timed out: " + log);
+    }
+    ClientstepWorkspace.require(process.exitValue() == 0, "vanilla reference failed: " + tail(log));
+    String sha = HexDigest.sha256Hex(Files.readAllBytes(trace));
+    ClientstepWorkspace.require(sha.equals(expectedSha),
+        name + " reference trace no longer matches frozen vanilla sha256 " + expectedSha + ": " + sha);
+    Files.move(trace, target, StandardCopyOption.REPLACE_EXISTING);
+    Files.deleteIfExists(log);
+    w.delete(directory);
+    return target;
+  }
+
   /** Run the official headless client once against an explicitly selected external server. */
   void candidate(Path script, Path binary) throws Exception {
     official = w.officialJar();
@@ -196,16 +226,16 @@ final class ClientstepTwins {
     return GameSlots.start(builder, "client " + trace.getFileName());
   }
 
-  private static Path log(Path trace) {
+  static Path log(Path trace) {
     return trace.resolveSibling(trace.getFileName() + ".log");
   }
 
-  private static String tail(Path log) throws IOException {
+  static String tail(Path log) throws IOException {
     List<String> lines = Files.readAllLines(log);
     return log + "\n" + String.join("\n", lines.subList(Math.max(0, lines.size() - 15), lines.size()));
   }
 
-  private static String firstDifference(Path left, Path right) throws IOException {
+  static String firstDifference(Path left, Path right) throws IOException {
     List<String> a = Files.readAllLines(left), b = Files.readAllLines(right);
     for (int index = 0; index < Math.min(a.size(), b.size()); index++)
       if (!a.get(index).equals(b.get(index)))

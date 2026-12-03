@@ -133,7 +133,7 @@ public final class ClientstepWindowHooks {
     ClientstepFeel feel = script.trace >= 2 ? new ClientstepFeel(mc, sound, effects) : null;
     perception = script.trace >= 4 ? new ClientstepPerception() : null;
     sound.perception = recorder.perception = effects.perception = perception;
-    observer = new ClientstepObserver(mc, script, trace, sound, recorder, feel, perception, null);
+    observer = new ClientstepObserver(mc, script, trace, sound, recorder, feel, perception, null, null);
     audio.bind(mc, observer);
     observer.line("client-trace " + script.trace);
     observer.line("script " + ClientstepObserver.hex(ClientstepObserver.digest().digest(bytes)));
@@ -181,7 +181,7 @@ public final class ClientstepWindowHooks {
     ClientstepBoot.load(mc, script);
     ChunkCoordinates spawn = mc.theWorld.getSpawnPoint();
     int[] origin = new int[] {spawn.x, spawn.y, spawn.z};
-    inputs = new ClientstepInputs(mc, origin, script, null);
+    inputs = new ClientstepInputs(mc, origin, script, null, null);
     inputs.sink(input);
     observer.line("origin " + origin[0] + " " + origin[1] + " " + origin[2] + " player=" + mc.thePlayer.entityId);
     for (String[] op : script.inputs(0))

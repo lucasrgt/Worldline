@@ -286,6 +286,7 @@ Block offsets `dx dy dz` are relative to the client's feet cell.
 | `close P`, `respawn P`, `swing P`, `sneak P 0\|1`, `wake P` | `Packet101`, `Packet9`, `Packet18`, `Packet19` 1/2, `Packet19` 3 |
 | `chat P text...` | `Packet3Chat` (slash commands included) |
 | `sign P dx dy dz l1 l2 l3 l4` | `Packet130UpdateSign` (`-` is an empty line) |
+| `mpkt P channel hex-payload` | C2S custom payload packet (see below; `-` for an empty payload) |
 | `pset` / `pitem` / `pspawn P dx dy dz ...` | world `set` / `item` / `spawn` at the client's feet cell |
 | `tp P X Y Z` | `NetServerHandler.teleportTo` (the server's own teleport, as respawn uses it) to absolute X Y Z with the player's yaw and pitch; the client echoes the `Packet13` as for any teleport |
 
@@ -318,6 +319,21 @@ memory, so an edited chunk must still fit its sectors and only chunks the game h
 unloaded are edited; the echo ends in 0 when the file, the chunk, the path or the space is
 missing. `LockstepNbtTree` is a first-party codec: it writes the entries back in the file's own
 order and never uses the game's NBT classes.
+
+`mpkt P channel hex-payload` sends a client-to-server custom payload through the real server
+packet codec (`Packet.readPacket`), echoing `i mpkt P <channel> <wire-bytes> <sha256-16> 1`:
+
+- `modloadermp:<modId>/<packetType>`: `Packet230ModLoader` (`0xE6`), writing `int modId`,
+  `int packetType`, then the decoded `<hex-payload>` bytes (`dataInt`, `dataFloat`, `dataString`).
+- `stationapi:<rawId|namespace:path>`: StationAPI `ManagedPacket` (`0xFE`), resolving a
+  namespaced `Identifier` through `PacketTypeRegistry.INSTANCE` (or taking a numeric raw id),
+  writing `int rawId`, then `<hex-payload>`.
+- `stationapi:<type>/<messageId>`: StationAPI `MessagePacket` (`0xFE`), resolving `<type>`
+  (`message` resolves `stationapi:message`), writing `int rawId`, Beta string `<messageId>`, then
+  `<hex-payload>` starting at the 2-byte array presence bitmask.
+- `custom:<name>`: Protocol 29 `Packet250CustomPayload` (`0xFA`), writing Beta string `<name>`,
+  `short length`, then `<hex-payload>`.
+- `raw:<hexId>`: packet byte `0x<hexId>` followed directly by `<hex-payload>`.
 
 ### Trace format (`lockstep-trace 2`)
 
@@ -544,6 +560,8 @@ Variant `modloadermp+probe` adds the first-party probe `worldline-probe-modloade
 
 The trace is about 9 MB (the worldgen tile entities tick every tick), so it is frozen by hash only.
 The probe creates no unseeded generator, so the `mod` Random role is not exercised by this case.
+Case `probe-c2s` (version 3, 20 ticks) exercises C2S `0xE6` delivery to
+`mod_WorldlineProbe.HandlePacket` via `mpkt` (both populated and empty payload arrays).
 
 ### StationAPI server (Knot)
 
@@ -670,7 +688,9 @@ Variant `stationapi+probe` adds the first-party probe `worldline-probe-stationap
 
 The scripted vanilla client's workbench placement places no block under StationAPI, so no
 workbench window opens and the recipe clicks act on the player inventory: the probe recipe is
-not crafted (open item, separate from the empty-`ItemTags` crafting divergence above).
+not crafted (open item, separate from the empty-`ItemTags` crafting divergence above). Case
+`probe-c2s` (version 3, 20 ticks) exercises C2S `0xFE` `MessagePacket` delivery to
+`WorldlineProbeMod.handleProbeMessage` via `mpkt` (both populated and all-null array payloads).
 
 ### Ornithe server (Knot, Calamus gen2)
 
