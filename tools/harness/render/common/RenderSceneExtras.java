@@ -48,6 +48,7 @@ final class RenderSceneExtras {
         scene.achievementToastMs = parts.length > 2 ? Integer.parseInt(parts[2]) : 1500;
         break;
       case "roi": scene.rois.add(RenderRoi.parse(parts, file, lineNo)); break;
+      case "blobs": scene.rois.add(RenderRoi.parseBlobs(parts, file, lineNo)); break;
       case "probe-before": scene.probesBefore.add(tail(line, file, lineNo)); break;
       case "probe": scene.probes.add(tail(line, file, lineNo)); break;
       case "probe-after": scene.probesAfter.add(tail(line, file, lineNo)); break;

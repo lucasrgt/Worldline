@@ -36,7 +36,7 @@ public final class RenderRunner {
   private void run(String[] arguments) throws Exception {
     if (arguments.length < 1) {
       throw new IllegalArgumentException("usage: verify|freeze|scenes|dump|coverage"
-          + "|options-verify|options-freeze|calibrate [scene...]");
+          + "|coverage-official|options-verify|options-freeze|calibrate [scene...]");
     }
     String command = arguments[0];
     VerifyMode.require(command.equals("verify") || command.equals("options-verify"), command);
@@ -64,6 +64,7 @@ public final class RenderRunner {
       case "freeze" -> runFourWay(scenes, true);
       case "verify" -> runFourWay(scenes, false);
       case "coverage" -> RenderCoverage.run(root, workDir, scenes);
+      case "coverage-official" -> RenderOfficialCoverage.run(root, workDir, evidenceDir, scenes);
       default -> throw new IllegalArgumentException("unknown command: " + command);
     }
   }

@@ -24,8 +24,8 @@ variants, and two Ornithe variants have `server-simulation` evidence.
 | `protocol` | 577 frozen server scenarios; 481 replayable by `--qualify protocol` | 481/577 rows replayable | official only | Last receipt (full replayable set, one job): 461/481 match. m643's frozen persisted-morning check is wrong for vanilla; m555 and m457 fail in every replay with the merged Packet51 sub-volumes; m599 needs a second replay to refreeze; m131 and m634 hash live chunk content; the other 14 are mob, random-drop or timing flakes. See [protocol open items](#protocol-open-items) | Lazuli server tests, external conformance, functional census |
 | `wire` | Protocol 14 single-client 14-stage and two-client 5-stage sessions | No coverage in the PIN | official only | Lockstep replay of a wire session (see other open items) | Cross-oracle checks |
 | `worldgen` | 9x9 chunks for six seeds, Overworld and Nether, generation, population and lighting | Mapped twin: 1400/1470 vanilla41 raw (1400/1427 reachable, 98.1%; union 1407/1427, 98.6%) | official and mapped match | Other dimensions' edge cases, tick-only biome spawns | Lazuli worldgen tests (`m111`, `m121` cross-check) |
-| `saves` | 22 save cases (fresh, scripted, round-trip, autosave/unload, recovery, regions, Nether, players, lock, Alpha convert, maps, 8 TileEntities, atomic swap, sector limits); 26 NBT schemas | Mapped twin 1062/1209 lines (87.8%), 308/408 branches (75.5%) | official and mapped match, 2 runs each | Dead `ChunkLoader[tmp_chunk.dat]` path, open-region `>= 256` cache eviction, client live map packet pixels | Lazuli persistence |
-| `rendering` | 172 render-oracle scenes, 831 frames (world, entities, HUD, screens, settings, overlays, renderers, pixel noise), and the `options.txt` round trip | Census renderer items 53/65 covered | official and mapped match, 2 runs each | Pixel-level consumers | None |
+| `saves` | 22 save cases (fresh, scripted, round-trip, autosave/unload, recovery, regions, Nether, players, lock, Alpha convert, maps, 8 TileEntities, atomic swap, sector limits); 26 NBT schemas | Mapped twin 1062/1209 lines (87.8%), 308/408 raw (308/365 reachable, 84.4%) branches | official and mapped match, 2 runs each | Dead `ChunkLoader[tmp_chunk.dat]` path, open-region `>= 256` cache eviction, client live map packet pixels | Lazuli persistence |
+| `rendering` | 202 render-oracle scenes, 1338 frames (world, entities, HUD, screens, settings, overlays, renderers, pixel noise, visual criteria), and the `options.txt` round trip | Census renderer items 53/65 covered | official and mapped match, 2 runs each | Pixel-level consumers | None |
 
 ## Minecraft 1.2.5
 
@@ -33,11 +33,11 @@ Each line is the `inputs` of the entry's PIN under `evidence/1.2.5/`.
 
 | Entry | Covered | Twins |
 | --- | --- | --- |
-| `vanilla/server-simulation` | 7 lockstep cases: world-only, players-actions, nether and four generated cases; mapped twin 3985/5639 methods | official and mapped |
-| `vanilla/client-simulation` | 6 client lockstep cases scoped to the mod surface | official and mapped |
+| `vanilla/server-simulation` | 31 lockstep cases: 7 baseline cases (`world-only`, `players-actions`, `nether`, `generated-12500001..04`) plus `desert-well-125` and 23 multi-player tail cases; official server JAR aggregate 4490/5587 methods, 181556/212417 instructions, 15990/21067 branches (simulation 12537/15339 raw, 12537/14649 reachable = 85.6%) | official and mapped |
+| `vanilla/client-simulation` | 26 headless and 6 connect-mode 1.2.5 client lockstep cases scoped to the mod surface; official JAR 17459/23886 logic branches (74.2% ledger-reachable), 8912/12985 network instructions | official and mapped |
 | `vanilla/wire` | Protocol 29 single-client 19-stage and two-client 5-stage sessions | official only |
-| `vanilla/worldgen` | The 1.2.5 terrain suites (67 traces); mapped twin 3802/4173 raw (3802/4095 reachable, 92.8%) branches | official and mapped |
-| `vanilla/saves` | 23 Anvil save cases (including McRegion upgrade, edge recovery, regions, maps, players, 11 TileEntities, lock, atomic swap); 33 NBT schemas | mapped twin 1337/1494 lines (89.5%), 424/562 branches (75.4%) | official and mapped |
+| `vanilla/worldgen` | The 1.2.5 terrain suites (67 traces); mapped twin 3802/4173 raw (3802/4085 reachable, 93.1%) branches | official and mapped |
+| `vanilla/saves` | 23 Anvil save cases (including McRegion upgrade, edge recovery, regions, maps, players, 11 TileEntities, lock, atomic swap); 33 NBT schemas | mapped twin 1337/1494 lines (89.5%), 424/562 raw (424/550 reachable, 77.1%) branches | official and mapped |
 | `forge-1.2.5/server-simulation` | The seven vanilla cases on Forge, unchanged | official twice |
 
 Every 1.2.5 lockstep, client, saves and wire JVM runs with `-XX:hashCode=2`, so tree-bin ties in

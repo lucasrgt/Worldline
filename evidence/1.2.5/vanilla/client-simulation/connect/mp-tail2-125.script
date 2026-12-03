@@ -1,0 +1,126 @@
+client-script 1
+# Targeted 1.2.5 connect-mode tail: PlayerControllerMP survival abort/complete/break tool + creative
+# blockHitDelay/drop/pick, GuiChat Tab/history/scroll/ChatClickData, Packet28EntityVelocity,
+# Overworld lethal fall -> GuiGameOver Respawn (Packet9Respawn dim 0), and clean unmounted
+# Nether Portal entry -> Packet9Respawn(dim -1) + WorldClient Nether & void-fog frames.
+seed 4916
+world connect
+render frames
+rand-seed 1351
+dist-seed 1352
+math-seed 1353
+entity-seed 1354
+container-seed 1355
+display-seed 1356
+difficulty 2
+nether true
+monsters true
+gamemode 0
+player WireMain
+spawn 0,100,0
+time 6000
+ticks 425
+digest-every 85
+entity-radius 24
+trace 2
+
+# 1. Arena + target blocks + peer WirePlayer2
+@ 2 server fill 12 99 12 36 99 36 1 0
+@ 2 server set 20 100 22 1 0  # stone to abort & break
+@ 2 server set 21 100 22 4 0  # cobble to creative break
+@ 2 server set 22 100 22 20 0 # glass to creative break
+@ 4 server give WireMain 0 278 1 1559 # diamond pickaxe 3 durability left -> breaks!
+@ 4 server give WireMain 1 261 1 0    # bow
+@ 4 server give WireMain 2 262 16 0   # arrows
+@ 4 server give WireMain 3 276 1 0    # diamond sword
+@ 4 server give WireMain 4 4 16 0     # cobble
+@ 4 server tp WireMain 20 100 20
+
+# Connect peer WirePlayer2 for Tab-complete + EntityOtherPlayerMP anim + bow velocity
+@ 8 peer connect WirePlayer2
+@ 24 server tp WirePlayer2 22 100 20
+@ 26 peer slot 1
+@ 28 peer aim 90 0
+@ 30 peer walk 0 on
+@ 35 peer walk 0 off
+
+# 2. GuiChat Tab-completion, history Up/Down, scroll PgUp/PgDn, URL link check
+@ 36 key 20 down # T -> GuiChat
+@ 37 key 20 up
+@ 38 type Wire
+@ 40 key 15 down # Tab-complete WirePlayer2!
+@ 41 key 15 up
+@ 42 key 28 down # send chat
+@ 43 key 28 up
+@ 44 key 20 down
+@ 45 key 20 up
+@ 46 type https://example.com
+@ 47 key 28 down
+@ 48 key 28 up
+@ 50 key 20 down
+@ 51 key 20 up
+@ 52 key 200 down # history up
+@ 53 key 200 up
+@ 54 key 208 down # history down
+@ 55 key 208 up
+@ 56 key 201 down # PgUp
+@ 57 key 201 up
+@ 58 key 209 down # PgDn
+@ 59 key 209 up
+@ 60 wheel 120
+@ 61 gui click 45 186 0 # URL check
+@ 63 key escape down
+@ 64 key escape up
+
+# 3. PlayerControllerMP Survival abort dig, finish dig & destroyCurrentEquippedItem, then Bow + Creeper knockback
+@ 66 look 0 38
+@ 68 key h1 down # pickaxe
+@ 69 key h1 up
+@ 70 mouse 0 down # partial dig abort
+@ 74 mouse 0 up
+@ 76 mouse 0 down # finish stone dig!
+@ 88 mouse 0 up
+@ 90 server tp WireMain 21 100 20
+@ 92 mouse 0 down # break cobble -> breaks pickaxe on MP!
+@ 108 mouse 0 up
+
+@ 112 server gamemode WireMain 1 # Creative MP: blockHitDelay + pick-block + creative item drop
+@ 114 look 0 38
+@ 116 mouse 0 down # hold 8 ticks across blockHitDelay=5
+@ 124 mouse 0 up
+@ 126 mouse 2 down # pick-block in MP creative
+@ 127 mouse 2 up
+@ 129 key inventory down
+@ 130 key inventory up
+@ 132 slot 0 0
+@ 133 outside 0 # PlayerControllerMP.func_35639_a(ItemStack) drop!
+@ 134 key escape down
+@ 135 key escape up
+@ 138 server gamemode WireMain 0
+
+# Bow draw/release + hit WirePlayer2 + Skeleton shoot -> Packet28EntityVelocity
+@ 140 server tp WireMain 18 100 20
+@ 142 server tp WirePlayer2 23 100 20
+@ 144 look -90 2
+@ 146 key h2 down # bow
+@ 147 key h2 up
+@ 148 mouse 1 down
+@ 162 mouse 1 up
+
+# 4. Lethal fall -> GuiGameOver -> wait 22+ ticks for cooldown -> Respawn (Packet9Respawn dim 0!)
+@ 166 server tp WireMain 18 152 20 # 53-block drop onto stone floor at y=99 (~tick 205 -> cooldown ready ~tick 226)
+@ 238 button 1 # GuiGameOver Respawn -> Packet9Respawn(dim=0)!
+
+# 5. Build Obsidian Nether Portal & enter on unmounted player AFTER timeUntilPortal=20 decays -> Packet9Respawn(dim=-1)!
+@ 264 server fill 29 99 20 32 103 20 49 0
+@ 264 server fill 30 100 20 31 102 20 0 0
+@ 264 server set 30 100 20 51 0
+@ 265 server tp WireMain 30 100 18 # 27 ticks after respawn -> timeUntilPortal == 0; stand NORTH of open portal!
+@ 268 look 0 0 # face +Z straight into portal opening at (30, 100, 20) (avoiding x=29 pillar!)
+@ 269 key forward down # walk straight into portal at (30, 100, 20) -> 4 ticks stops at z~20.2 inside portal!
+@ 272 key forward up
+@ 390 key forward down # step in DIM-1 & render void-fog frames!
+@ 405 key forward up
+@ 412 key escape down
+@ 413 key escape up
+@ 415 button 1 # Save & Quit -> sendQuittingDisconnectingPacket

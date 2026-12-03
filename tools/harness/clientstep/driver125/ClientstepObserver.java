@@ -18,13 +18,16 @@ final class ClientstepObserver implements AutoCloseable {
       {GuiInventory.class, "inventory"}, {GuiCrafting.class, "crafting"},
       {GuiChest.class, "chest"}, {GuiFurnace.class, "furnace"},
       {GuiDispenser.class, "dispenser"}, {GuiEnchantment.class, "enchant"},
-      {GuiBrewingStand.class, "brewing"}, {GuiGameOver.class, "gameover"},
-      {GuiIngameMenu.class, "menu"}, {GuiEditSign.class, "sign"},
-      {GuiChat.class, "chat"}, {GuiMainMenu.class, "mainmenu"},
-      {GuiSelectWorld.class, "selectworld"}};
+      {GuiBrewingStand.class, "brewing"}, {GuiContainerCreative.class, "creative"},
+      {GuiGameOver.class, "gameover"}, {GuiIngameMenu.class, "menu"},
+      {GuiEditSign.class, "sign"}, {GuiChat.class, "chat"}, {GuiSleepMP.class, "sleep"},
+      {GuiMainMenu.class, "mainmenu"}, {GuiSelectWorld.class, "selectworld"},
+      {GuiConnecting.class, "connecting"}, {GuiDownloadTerrain.class, "terrain"},
+      {GuiDisconnected.class, "connectfailed"}};
   private static final Object[][] ENTITIES = {
       {EntityPlayerSP.class, "PlayerSP"}, {EntityLightningBolt.class, "LightningBolt"},
-      {EntityFishHook.class, "FishHook"}, {EntityPotion.class, "ThrownPotion"}};
+      {EntityFishHook.class, "FishHook"}, {EntityPotion.class, "ThrownPotion"},
+      {EntityOtherPlayerMP.class, "OtherPlayerMP"}};
 
   private final net.minecraft.client.Minecraft mc;
   private final ClientstepScript script;
@@ -38,6 +41,7 @@ final class ClientstepObserver implements AutoCloseable {
   private String dig = "";
   private String ray;
   private long lines;
+  ClientstepConnect connect;
 
   ClientstepObserver(net.minecraft.client.Minecraft mc, ClientstepScript script, Path trace,
       ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder,
@@ -79,6 +83,9 @@ final class ClientstepObserver implements AutoCloseable {
           + (script.render.equals("frames") ? " renders=" + WorldRenderer.chunksUpdated : ""));
       ray = null;
       events();
+      if (connect != null) {
+        connect.observe(this, null, null, script.radius);
+      }
       return;
     }
     line(head + " time=" + world.getWorldTime()
@@ -112,6 +119,9 @@ final class ClientstepObserver implements AutoCloseable {
     }
     if (tick >= 0 && (tick % script.digestEvery == 0 || tick == script.ticks)) {
       chunks.digest(tick, this);
+    }
+    if (connect != null) {
+      connect.observe(this, world, player, script.radius);
     }
   }
 

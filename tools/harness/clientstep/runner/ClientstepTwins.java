@@ -60,6 +60,8 @@ final class ClientstepTwins {
     if (!w.twin.isModular())
       ensurePre(connect, server);
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
+    // CLIENTSTEP_SEQUENTIAL=1: one game JVM at a time (each run is awaited before the next starts)
+    boolean sequential = "1".equals(System.getenv("CLIENTSTEP_SEQUENTIAL"));
     for (String twin : confirm ? new String[] {"official"} : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<>();
       for (int run = 1; run <= (confirm ? 1 : VerifyMode.runs()); run++) {
@@ -71,36 +73,19 @@ final class ClientstepTwins {
         Path trace = w.out.resolve(name + "-" + twin + "-" + run + ".trace");
         Files.deleteIfExists(trace);
         traces.add(trace);
-        String agent = w.coverage && twin.equals("official") && run == 1 ? name : null;
-        if (connect) // server and client to completion, one pair at a time
-          pair.add(server.run(twin, script, directory,
-              (properties, arguments) -> launch(twin, script, trace, directory, agent, properties, arguments)));
-        else
-          pair.add(launch(twin, script, trace, directory, agent, List.of(), List.of()));
+        String agent = w.coverage && twin.equals("official") && run == 1
+            ? (connect ? "connect-" + name : name) : null;
+        Process process = connect // server and client to completion, one pair at a time
+            ? server.run(twin, script, directory,
+                (properties, arguments) -> launch(twin, script, trace, directory, agent, properties, arguments))
+            : launch(twin, script, trace, directory, agent, List.of(), List.of());
+        pair.add(process);
+        if (sequential)
+          awaitChecked(process, trace, twin, connect, pair);
       }
-      for (int index = 0; index < pair.size(); index++) {
-        Process process = pair.get(index);
-        Path log = log(traces.get(traces.size() - pair.size() + index));
-        if (!process.waitFor(3600, TimeUnit.SECONDS)) {
-          pair.forEach(Process::destroyForcibly);
-          throw new IllegalStateException("client twin timed out: " + log);
-        }
-        ClientstepWorkspace.require(process.exitValue() == 0, "client twin failed: " + tail(log));
-        String output = Files.readString(log, StandardCharsets.UTF_8);
-        ClientstepWorkspace.require(output.contains(HEADLESS), "headless proof is absent from " + log);
-        String source;
-        if (w.twin.isModular()) {
-          source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
-              : w.game.officialSourceMarker;
-        } else {
-          String tag = connect ? "connect" : "headless";
-          source = twin.equals("mapped")
-              ? "/pre-" + tag + "-mapped/net/minecraft/client/Minecraft.class"
-              : "/pre-" + tag + "-official.jar!/net/minecraft/client/Minecraft.class";
-        }
-        ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
-            && output.replace('\\', '/').contains(source), "wrong Minecraft class source in " + log);
-      }
+      if (!sequential)
+        for (int index = 0; index < pair.size(); index++)
+          awaitChecked(pair.get(index), traces.get(traces.size() - pair.size() + index), twin, connect, pair);
     }
     for (Path trace : traces)
       ClientstepWorkspace.require(Files.mismatch(traces.get(0), trace) == -1, "client traces differ: "
@@ -167,6 +152,59 @@ final class ClientstepTwins {
   }
 
   /**
+   * Runs one official client JVM (or connect server and client pair) instrumented with JaCoCo, one game
+   * process at a time, and returns its trace SHA-256 for the caller to check against the frozen evidence.
+   */
+  String officialCoverageOnce(Path script) throws Exception {
+    String name = ClientstepWorkspace.stem(script);
+    official = w.officialJar();
+    boolean connect = ClientstepConnectRun.connect(script);
+    String execName = connect ? "connect-" + name : name;
+    Path directory = w.out.resolve("runs/" + execName + "-official-cov");
+    if (Files.exists(directory))
+      w.delete(directory);
+    Files.createDirectories(directory);
+    Path trace = w.out.resolve(execName + "-official-cov.trace");
+    Files.deleteIfExists(trace);
+    Process process = connect
+        ? new ClientstepConnectRun(w, classes).run("official", script, directory,
+            (properties, arguments) -> launch("official", script, trace, directory, execName, properties, arguments))
+        : launch("official", script, trace, directory, execName, List.of(), List.of());
+    awaitChecked(process, trace, "official", connect, List.of(process));
+    String sha = HexDigest.sha256Hex(Files.readAllBytes(trace));
+    Files.move(trace, w.out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
+    Files.deleteIfExists(log(trace));
+    if (!"1".equals(System.getenv("CLIENTSTEP_KEEP")))
+      w.delete(directory);
+    return sha;
+  }
+
+  /** Waits for one twin JVM and checks its exit, its headless proof and its Minecraft class source. */
+  private void awaitChecked(Process process, Path trace, String twin, boolean connect, List<Process> group)
+      throws Exception {
+    Path log = log(trace);
+    if (!process.waitFor(3600, TimeUnit.SECONDS)) {
+      group.forEach(Process::destroyForcibly);
+      throw new IllegalStateException("client twin timed out: " + log);
+    }
+    ClientstepWorkspace.require(process.exitValue() == 0, "client twin failed: " + tail(log));
+    String output = Files.readString(log, StandardCharsets.UTF_8);
+    ClientstepWorkspace.require(output.contains(HEADLESS), "headless proof is absent from " + log);
+    String source;
+    if (w.twin.isModular()) {
+      source = twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
+          : w.game.officialSourceMarker;
+    } else {
+      String tag = connect ? "connect" : "headless";
+      source = twin.equals("mapped")
+          ? "/pre-" + tag + "-mapped/net/minecraft/client/Minecraft.class"
+          : "/pre-" + tag + "-official.jar!/net/minecraft/client/Minecraft.class";
+    }
+    ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
+        && output.replace('\\', '/').contains(source), "wrong Minecraft class source in " + log);
+  }
+
+  /**
    * One headless twin JVM: java.awt.headless, no DISPLAY/WAYLAND_DISPLAY/XAUTHORITY in its
    * environment, and a class path that holds no LWJGL, JInput or audio library, only the
    * driver, the Worldline LWJGL stand-ins and the client classes.
@@ -191,6 +229,7 @@ final class ClientstepTwins {
           "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.lang=ALL-UNNAMED",
           "-Djava.awt.headless=true", "-Dclientstep.game=" + w.game.id, "-Duser.home=" + directory, "-Xmx1g"));
       command.addAll(w.game.jvmOptions());
+      command.addAll(tmpDir());
       if (agent != null) {
         Path dump = w.out.resolve("coverage/classes");
         Files.createDirectories(dump);
@@ -215,6 +254,7 @@ final class ClientstepTwins {
       command = new ArrayList<>(List.of(w.twin.executable(), "-Djava.awt.headless=true",
           "-Dclientstep.game=" + w.game.id, "-Duser.home=" + directory, "-Xmx1g"));
       command.addAll(w.game.jvmOptions());
+      command.addAll(tmpDir());
       command.addAll(properties);
       command.addAll(List.of("-cp", game, mainClass,
           script.toString(), trace.toString(), directory.toString()));
@@ -224,6 +264,12 @@ final class ClientstepTwins {
         .redirectErrorStream(true).redirectOutput(log(trace).toFile());
     TwinJava.stripDisplay(builder);
     return GameSlots.start(builder, "client " + trace.getFileName());
+  }
+
+  /** TMPDIR, when set, becomes the twin's java.io.tmpdir. */
+  private static List<String> tmpDir() {
+    String tmpDir = System.getenv("TMPDIR");
+    return tmpDir == null || tmpDir.isEmpty() ? List.of() : List.of("-Djava.io.tmpdir=" + tmpDir);
   }
 
   static Path log(Path trace) {

@@ -23,7 +23,8 @@ import java.util.zip.ZipInputStream;
  */
 final class ClientstepBuild {
   private static final List<String> SHARED_DRIVER = List.of(
-      "ClientstepClock.java", "ClientstepReflect.java", "ClientstepScript.java");
+      "ClientstepClock.java", "ClientstepPeer.java", "ClientstepReflect.java",
+      "ClientstepScript.java", "ClientstepWire.java");
   private final ClientstepWorkspace w;
 
   ClientstepBuild(ClientstepWorkspace workspace) {
@@ -60,8 +61,7 @@ final class ClientstepBuild {
     extractResources(w.officialJar(), classes.resolve("resources"), false);
     if (w.game.is125())
       extractResources(w.workspace.resolve("minecraft/jars/deobfuscated.jar"), classes.resolve("resources"), true);
-    else
-      wire(classes, home);
+    wire(classes, home);
     stamp.write();
     return classes;
   }
@@ -72,16 +72,19 @@ final class ClientstepBuild {
     List<Path> inputs = new ArrayList<>(List.of(home.resolve("runner/ClientstepBuild.java"),
         home.resolve("headless"), home.resolve("launcher"), home.resolve("driver"), home.resolve("agent"),
         w.game.driver(w.root), w.root.resolve("tools/harness/HexDigest.java"),
-        w.root.resolve("tools/harness/SafeTreeDelete.java"), w.workspace.resolve("minecraft/bin"),
-        w.workspace.resolve("conf/mappings.tiny"), w.officialJar()));
+        w.root.resolve("tools/harness/SafeTreeDelete.java"),
+        w.root.resolve("tools/harness/BoundedSleep.java"),
+        w.root.resolve("adapters/b173-client/headless-src/org/lwjgl"),
+        w.workspace.resolve("minecraft/bin"),
+        w.workspace.resolve("conf/mappings.tiny"), w.officialJar(), w.serverJar()));
+    for (String part : List.of("sync", "launcher", "headless"))
+      inputs.add(wire.resolve(part));
     if (w.game.is125()) {
-      inputs.add(w.workspace.resolve("minecraft/jars/deobfuscated.jar"));
+      inputs.addAll(List.of(home.resolve("server125"), wire.resolve("client125"), wire.resolve("server125"),
+          w.workspace.resolve("minecraft/jars/deobfuscated.jar")));
     } else {
-      inputs.addAll(List.of(home.resolve("server"), w.root.resolve("tools/harness/BoundedSleep.java"),
-          w.root.resolve("adapters/b173-client/headless-src/org/lwjgl"), w.workspace.resolve("jars/minecraft.jar"),
-          w.serverJar()));
-      for (String part : List.of("sync", "launcher", "headless", "client", "server"))
-        inputs.add(wire.resolve(part));
+      inputs.addAll(List.of(home.resolve("server"), wire.resolve("client"), wire.resolve("server"),
+          w.workspace.resolve("jars/minecraft.jar")));
     }
     return inputs;
   }
@@ -90,6 +93,7 @@ final class ClientstepBuild {
   private void wire(Path classes, Path home) throws Exception {
     Path wire = w.root.resolve("tools/harness/wire");
     String sep = File.pathSeparator, asm = ClientstepWorkspace.ASM;
+    boolean mc125 = w.game.is125();
     List<Path> sync = sources(wire.resolve("sync"));
     sync.add(w.root.resolve("tools/harness/BoundedSleep.java"));
     javac(classes.resolve("wire-sync"), null, sync, List.of("--release", "8"));
@@ -101,10 +105,11 @@ final class ClientstepBuild {
     headless.addAll(sources(stubs.resolve("opengl")));
     headless.addAll(sources(wire.resolve("headless")));
     javac(classes.resolve("wire-headless"), null, headless, List.of("--release", "8"));
-    javac(classes.resolve("wire-client"), classes.resolve("wire-sync") + sep + classes.resolve("wire-headless") + sep
-        + w.workspace.resolve("jars/minecraft.jar"), sources(wire.resolve("client")), List.of("--release", "8"));
-    List<Path> server = sources(wire.resolve("server"));
-    server.addAll(sources(home.resolve("server")));
+    Path clientJar = mc125 ? w.officialJar() : w.workspace.resolve("jars/minecraft.jar");
+    javac(classes.resolve("wire-client"), classes.resolve("wire-sync") + sep + classes.resolve("wire-headless")
+        + sep + clientJar, sources(wire.resolve(mc125 ? "client125" : "client")), List.of("--release", "8"));
+    List<Path> server = sources(wire.resolve(mc125 ? "server125" : "server"));
+    server.addAll(sources(home.resolve(mc125 ? "server125" : "server")));
     javac(classes.resolve("server"), classes.resolve("wire-sync") + sep + w.serverJar(), server,
         List.of("--release", "8"));
   }

@@ -1,0 +1,168 @@
+client-script 1
+# Minecraft 1.2.5 connect mode: all 6 Packet100OpenWindow types (chest, workbench, furnace,
+# dispenser, enchanting table, brewing stand), Packet101/102/103/104/105/106/108,
+# Packet131MapData, Packet54PlayNoteBlock, Packet61DoorChange, Packet70Bed (0/1/2/3 gamemode),
+# Packet71Weather, Packet43Experience, Packet9Respawn (-1 Nether), Packet255KickDisconnect.
+seed 12500101
+world connect
+nether true
+render frames
+rand-seed 101
+dist-seed 102
+math-seed 103
+entity-seed 104
+container-seed 105
+display-seed 106
+difficulty 2
+ticks 460
+digest-every 100
+entity-radius 20
+trace 2
+spawn 0,100,0
+time 1000
+
+# Stone work platform and stations along z=-2 from x=20..38
+@ 0 server fill -12 99 -12 44 99 12 1 0
+@ 0 server set 20 100 -2 54 0
+@ 0 server set 21 100 -2 54 0
+@ 0 server set 23 100 -2 58 0
+@ 0 server set 25 100 -2 61 3
+@ 0 server set 27 100 -2 23 3
+@ 0 server set 29 100 -2 25 0
+@ 0 server set 31 100 -2 84 0
+@ 0 server set 33 100 -2 64 0
+@ 0 server set 33 101 -2 64 8
+# Enchanting table at (35,100,-2) with bookshelves + brewing stand at (38,100,-2)
+@ 0 server set 35 100 -2 116 0
+@ 0 server fill 34 100 -4 36 101 -4 47 0
+@ 0 server set 38 100 -2 117 0
+# Nether portal frame at x=40..43, y=100..104, z=2
+@ 0 server fill 40 100 2 43 104 2 49 0
+@ 0 server fill 41 101 2 42 103 2 90 0
+
+# Inventory on login
+@ 20 server give Worldline 0 358 1 0    # Map
+@ 20 server give Worldline 1 2256 1 0   # Music Disc 13
+@ 20 server give Worldline 2 15 4 0     # Iron Ore
+@ 20 server give Worldline 3 263 4 0    # Coal
+@ 20 server give Worldline 4 262 4 0    # Arrow
+@ 20 server give Worldline 5 4 8 0      # Cobblestone
+@ 20 server give Worldline 6 355 1 0    # Bed
+@ 20 server give Worldline 7 278 1 0    # Diamond Pickaxe
+@ 20 server give Worldline 8 276 1 0    # Diamond Sword
+@ 20 server give Worldline 9 372 2 0    # Nether Wart (inv slot 9)
+@ 20 server give Worldline 10 373 1 0   # Water Bottle (inv slot 10)
+@ 20 server xp Worldline 500
+
+# Hold Map (h1) -> Packet131MapData
+@ 25 server tp Worldline 20 100 0
+@ 26 key h1 down
+@ 26 key h1 up
+
+# Open Double Chest (Packet100 type 0), deposit cobble (86 -> 0), then break chest (Packet101CloseWindow)
+@ 44 look 180 28
+@ 46 mouse 1 down
+@ 46 mouse 1 up
+@ 54 slot 86 0
+@ 58 slot 0 0
+@ 64 server set 20 100 -2 0 0
+
+# Open Workbench (Packet100 type 1)
+@ 72 server tp Worldline 23 100 0
+@ 74 look 180 28
+@ 76 mouse 1 down
+@ 76 mouse 1 up
+@ 84 key escape down
+@ 84 key escape up
+
+# Open Furnace (Packet100 type 2): iron ore (32 -> 0), coal (33 -> 1), wait for Packet105UpdateProgressbar
+@ 90 server tp Worldline 25 100 0
+@ 92 look 180 28
+@ 94 mouse 1 down
+@ 94 mouse 1 up
+@ 102 slot 32 0
+@ 106 slot 0 0
+@ 110 slot 33 0
+@ 114 slot 1 0
+@ 142 key escape down
+@ 142 key escape up
+
+# Open Dispenser (Packet100 type 3): arrows (40 -> 0), close and power with torch (Packet61DoorChange)
+@ 148 server tp Worldline 27 100 0
+@ 150 look 180 28
+@ 152 mouse 1 down
+@ 152 mouse 1 up
+@ 160 slot 40 0
+@ 164 slot 0 0
+@ 168 key escape down
+@ 168 key escape up
+@ 172 server set 27 100 -3 76 5
+
+# Click Note Block -> Packet54PlayNoteBlock
+@ 178 server tp Worldline 29 100 0
+@ 180 look 180 28
+@ 182 mouse 1 down
+@ 182 mouse 1 up
+@ 188 mouse 0 down
+@ 188 mouse 0 up
+
+# Jukebox record 13 play & eject -> Packet61DoorChange
+@ 194 server tp Worldline 31 100 0
+@ 196 look 180 28
+@ 197 key h2 down
+@ 197 key h2 up
+@ 198 mouse 1 down
+@ 198 mouse 1 up
+@ 206 mouse 1 down
+@ 206 mouse 1 up
+
+# Wooden Door -> Packet61DoorChange + middle-click pick block
+@ 212 server tp Worldline 33 100 0
+@ 214 look 180 28
+@ 216 mouse 1 down
+@ 216 mouse 1 up
+@ 220 mouse 2 down
+@ 220 mouse 2 up
+
+# Open Enchanting Table (Packet100 type 4): diamond sword (slot 36 -> 0), enchant 0 -> Packet108EnchantItem
+@ 226 server tp Worldline 35 100 0
+@ 228 look 180 28
+@ 230 mouse 1 down
+@ 230 mouse 1 up
+@ 238 slot 36 0
+@ 242 slot 0 0
+@ 248 enchant 0
+@ 254 slot 0 0
+@ 258 slot 36 0
+@ 262 key escape down
+@ 262 key escape up
+
+# Open Brewing Stand (Packet100 type 5): water bottle (slot 5 -> 0), wart (slot 4 -> 3), Packet105 brewTime
+@ 268 server tp Worldline 38 100 0
+@ 270 look 180 28
+@ 272 mouse 1 down
+@ 272 mouse 1 up
+@ 280 slot 5 0
+@ 284 slot 0 0
+@ 288 slot 4 0
+@ 292 slot 3 0
+@ 304 key escape down
+@ 304 key escape up
+
+# Gamemode switch (Packet70Bed(3,1) / (3,0)) + Weather + Lightning + dig start/abort
+@ 310 server gamemode Worldline 1
+@ 316 server gamemode Worldline 0
+@ 320 server weather rain 300
+@ 326 server lightning 38 100 4
+@ 340 server weather clear 300
+@ 344 key h8 down
+@ 344 key h8 up
+@ 344 look 0 60
+@ 346 mouse 0 down
+@ 349 key h1 down
+@ 349 key h1 up
+@ 351 mouse 0 up
+
+# Enter Nether portal at (41,101,2) -> Packet9Respawn dimension -1, then server kick -> GuiDisconnected
+@ 356 server tp Worldline 41 101 2
+@ 450 server kick Worldline end-of-test

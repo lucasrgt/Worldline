@@ -1,0 +1,61 @@
+render-scene 1
+name feature-light-ramp
+world flat
+seed 17320110707
+preload 3
+camera 7.5 50.0 0.0 0.0 90.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 18000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -4 40 -7 19 52 7 0 0
+fill -4 40 -7 19 40 7 35 0
+block 0 41 -2 89 0
+block 0 41 2 50 5
+
+roi g14 611 280 16 16 1 1
+roi g15 665 280 28 28 1 1
+roi g13 579 280 16 16 1 1
+roi g12 547 280 16 16 1 1
+roi g11 515 280 16 16 1 1
+roi g10 483 280 16 16 1 1
+roi g9 451 280 16 16 1 1
+roi g8 419 280 16 16 1 1
+roi g7 387 280 16 16 1 1
+roi g6 355 280 16 16 1 1
+roi g5 323 280 16 16 1 1
+roi g4 291 280 16 16 1 1
+roi g3 259 280 16 16 1 1
+roi g2 227 280 16 16 1 1
+roi g1 195 280 16 16 1 1
+roi g0 163 280 16 16 1 1
+roi t14 638 165 8 8 1 1
+roi t13 611 152 16 16 1 1
+roi t12 579 152 16 16 1 1
+roi t11 547 152 16 16 1 1
+roi t10 515 152 16 16 1 1
+roi t9 483 152 16 16 1 1
+roi t8 451 152 16 16 1 1
+roi t7 419 152 16 16 1 1
+roi t6 387 152 16 16 1 1
+roi t5 355 152 16 16 1 1
+roi t4 323 152 16 16 1 1
+roi t3 291 152 16 16 1 1
+roi t2 259 152 16 16 1 1
+roi t1 227 152 16 16 1 1
+roi t0 195 152 16 16 1 1
+roi dark 32 368 64 64 2 2
+
+# Visual criterion: light curve, torch and glowstone levels, darkness at light 0. A closed hall
+# under the flat world (sky light 0) at midnight, seen from above with fast graphics (flat
+# lighting). The white wool floor beside a glowstone block (light 15) reads levels 14 to 0 along
+# one row, the floor beside a floor torch (light 14) levels 14 to 0 along another; g15 is the
+# glowstone top face and dark a floor corner out of reach of both.

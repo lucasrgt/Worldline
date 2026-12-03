@@ -1,0 +1,37 @@
+client-script 1
+# Targeted 1.2.5 plains + desert village structure generator sweep for ComponentVillageHall,
+# ComponentVillageWoodHut, ComponentVillageHouse4_Garden, Paths & Blacksmith.
+seed -3924399599557599251
+world generated
+render none
+rand-seed 1321
+dist-seed 1322
+math-seed 1323
+entity-seed 1324
+container-seed 1325
+display-seed 1326
+difficulty 2
+ticks 160
+digest-every 40
+entity-radius 16
+trace 1
+
+@ 2 gamemode 1
+# village-plains world coords (-224, -352) -> 3x3 grid with 220-step spacing covers full origin range!
+@ 4 tp -520 30 -640
+@ 12 tp -300 30 -640
+@ 20 tp -80 30 -640
+@ 28 tp -520 30 -420
+@ 36 tp -300 30 -420
+@ 44 tp -80 30 -420
+@ 52 tp -520 30 -200
+@ 60 tp -300 30 -200
+@ 68 tp -80 30 -200
+@ 76 tp -300 30 20
+@ 84 tp -520 30 20
+@ 92 tp -80 30 20
+# Second biome / village radius
+@ 102 tp 250 30 250
+@ 114 tp -700 30 300
+@ 126 tp 300 30 -700
+@ 140 gamemode 0

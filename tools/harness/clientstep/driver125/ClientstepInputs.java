@@ -68,6 +68,13 @@ final class ClientstepInputs {
     if ("respawn".equals(cmd)) {
       return echo + " " + gui.respawn();
     }
+    if ("gui".equals(cmd)) {
+      return echo + " " + gui.gui(op);
+    }
+    if ("type".equals(cmd)) {
+      ClientstepGuiInputs.type(op);
+      return echo;
+    }
     return applyWorldOp(cmd, op, echo, player, world);
   }
 

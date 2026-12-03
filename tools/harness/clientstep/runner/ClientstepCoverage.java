@@ -67,7 +67,7 @@ final class ClientstepCoverage {
 
   private void summarize(Path dir) throws IOException {
     Map<String, String> names = officialToNamed();
-    Set<String> modUsed = w.game.is125() ? loadModUsedClasses() : new HashSet<String>();
+    Set<String> modUsed = loadModUsedClasses();
     Map<String, long[]> totals = new TreeMap<String, long[]>();
     long[] modTotals = new long[7];
     StringBuilder table = new StringBuilder(
@@ -76,7 +76,18 @@ final class ClientstepCoverage {
     String xml = ClientstepWorkspace.readUtf8(dir.resolve("report.xml"));
     int at = 0;
     while ((at = xml.indexOf("<class name=\"", at)) >= 0) {
-      int end = xml.indexOf("</class>", at);
+      int openEnd = xml.indexOf('>', at);
+      if (openEnd < 0) {
+        break;
+      }
+      if (xml.charAt(openEnd - 1) == '/') {
+        at = openEnd + 1;
+        continue;
+      }
+      int end = xml.indexOf("</class>", openEnd);
+      if (end < 0) {
+        break;
+      }
       String body = xml.substring(at, end);
       String official = body.substring(13, body.indexOf('"', 13));
       String fullNamed = names.containsKey(official) ? names.get(official) : official;
@@ -146,7 +157,8 @@ final class ClientstepCoverage {
 
   private Set<String> loadModUsedClasses() throws IOException {
     Set<String> set = new HashSet<String>();
-    Path census = w.root.resolve("tools/harness/subsystems/mod-surface-1.2.5.tsv");
+    String file = w.game.is125() ? "mod-surface-1.2.5.tsv" : "mod-surface-b1.7.3.tsv";
+    Path census = w.root.resolve("tools/harness/subsystems/" + file);
     if (!Files.isRegularFile(census)) {
       return set;
     }

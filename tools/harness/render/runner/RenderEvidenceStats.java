@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * Reads {@code render-evidence 1} and {@code 2} files back into per-frame statistics and
- * {@code roi} lines, and computes the six whole-frame acceptance metrics of rendering.md.
+ * {@code roi} and {@code blobs} lines, and computes the six whole-frame acceptance metrics of rendering.md.
  */
 final class RenderEvidenceStats {
   static final double PIXELS = 854.0 * 480.0;
@@ -20,7 +20,10 @@ final class RenderEvidenceStats {
 
   record Roi(double[] mean, double luma, double sd, int gw, int gh, int[] cells) {}
 
-  record Evidence(List<Frame> frames, Map<String, List<Roi>> rois) {}
+  /** A {@code blobs} line: bright pixels, components, largest, mean luma, centroid. */
+  record Blob(long pixels, long count, long max, double luma, double cx, double cy) {}
+
+  record Evidence(List<Frame> frames, Map<String, List<Roi>> rois, Map<String, List<Blob>> blobs) {}
 
   private RenderEvidenceStats() {
   }
@@ -28,6 +31,7 @@ final class RenderEvidenceStats {
   static Evidence parse(Path file) throws Exception {
     List<Frame> frames = new ArrayList<>();
     Map<String, List<Roi>> rois = new LinkedHashMap<>();
+    Map<String, List<Blob>> blobs = new LinkedHashMap<>();
     double[] mean = null;
     int[][] hist = new int[3][];
     List<Integer> grid = new ArrayList<>();
@@ -60,9 +64,14 @@ final class RenderEvidenceStats {
       } else if (line.startsWith("roi ")) {
         String[] p = line.split(" ");
         rois.computeIfAbsent(p[1], k -> new ArrayList<>()).add(roi(line));
+      } else if (line.startsWith("blobs ")) {
+        blobs.computeIfAbsent(line.split(" ")[1], k -> new ArrayList<>()).add(new Blob(
+            Long.parseLong(value(line, "pixels=")), Long.parseLong(value(line, "count=")),
+            Long.parseLong(value(line, "max=")), Double.parseDouble(value(line, "luma=")),
+            Double.parseDouble(value(line, "cx=")), Double.parseDouble(value(line, "cy="))));
       }
     }
-    return new Evidence(frames, rois);
+    return new Evidence(frames, rois, blobs);
   }
 
   private static Roi roi(String line) {

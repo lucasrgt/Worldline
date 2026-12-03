@@ -27,6 +27,7 @@ evidence tools/harness/clientstep/evidence/*.script
 evidence tools/harness/clientstep/evidence/**/*.script
 evidence evidence/1.2.5/vanilla/client-simulation/*.script
 evidence evidence/b1.7.3/**/client-simulation/*.script
+evidence evidence/1.2.5/vanilla/client-simulation/**/*.script
 
 type comment / *#.*/
 type number /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?/
@@ -132,6 +133,17 @@ line mod-config v2 once noscan
   note comment ...
 line mod-seed v2 once noscan
   value long
+  note comment ...
+# world connect only: enable nether (allow-nether=true) or monsters (spawn-monsters=true)
+line nether once noscan
+  value bool
+  note comment ...
+line monsters once noscan
+  value bool
+  note comment ...
+# 1.2.5 world connect only: default server gamemode (0 survival, 1 creative)
+line gamemode once noscan
+  value /[01]/
   note comment ...
 
 # ---- input ops (`@ TICK OP ARGS...`); tick 0 ops run after the world loads ------------------
@@ -367,6 +379,22 @@ line @ item-ref v2
   count integer
   damage integer
   note comment ...
+# scaled GUI coordinates; button defaults to 0
+line @ gui-move
+  tick uint
+  'gui'
+  'move'
+  x integer
+  y integer
+  note comment ...
+line @ gui-button
+  tick uint
+  'gui'
+  action /down|up|click/
+  x integer
+  y integer
+  button integer ?
+  note comment ...
 
 # ---- 1.2.5 driver only ------------------------------------------------------------------------
 line @ hover
@@ -470,6 +498,81 @@ line @ server-time
   'server'
   'time'
   time integer
+  note comment ...
+line @ server-armor
+  tick uint
+  'server'
+  'armor'
+  player token
+  slot integer
+  id integer
+  count integer
+  damage integer
+  note comment ...
+line @ server-item
+  tick uint
+  'server'
+  'item'
+  x integer
+  y integer
+  z integer
+  id integer
+  count integer
+  damage integer
+  note comment ...
+line @ server-weather
+  tick uint
+  'server'
+  'weather'
+  kind weather
+  ticks integer ?
+  note comment ...
+line @ server-lightning
+  tick uint
+  'server'
+  'lightning'
+  x integer
+  y integer
+  z integer
+  note comment ...
+line @ server-kick
+  tick uint
+  'server'
+  'kick'
+  player token
+  reason text ...
+  note comment ...
+line @ server-xp
+  tick uint
+  'server'
+  'xp'
+  player token
+  amount integer
+  note comment ...
+line @ server-potion
+  tick uint
+  'server'
+  'potion'
+  player token
+  id integer
+  duration integer
+  amplifier integer
+  note comment ...
+line @ server-gamemode
+  tick uint
+  'server'
+  'gamemode'
+  player token
+  mode integer
+  note comment ...
+line @ server-xporb
+  tick uint
+  'server'
+  'xporb'
+  x integer
+  y integer
+  z integer
+  value integer
   note comment ...
 # each character as the US-layout key press that types it
 line @ type

@@ -1,0 +1,114 @@
+client-script 1
+seed 4908
+world generated
+render frames
+rand-seed 801
+dist-seed 802
+math-seed 803
+entity-seed 804
+container-seed 805
+display-seed 806
+difficulty 2
+ticks 640
+digest-every 40
+entity-radius 24
+trace 3
+
+# Overworld exploration, throw Eye of Ender, build & enter Nether portal (Teleporter, WorldProviderHell, ChunkProviderHell),
+# explore Nether briefly, return via Nether portal, activate & enter End portal (WorldProviderEnd, ChunkProviderEnd, EnderDragon)
+@ 3 give 0 381 8 0 # Eyes of Ender
+@ 4 give 1 276 1 0 # diamond sword
+@ 5 give 2 261 1 0 # bow
+@ 6 give 3 262 32 0 # arrows
+@ 7 give 4 122 1 0 # dragon egg item to place & interact with in The End!
+@ 8 key h1 down
+@ 9 key h1 up
+@ 11 mouse 1 down # throw Eye of Ender into air (locates stronghold -> ItemEnderEye + EntityEnderEye)
+@ 12 mouse 1 up
+
+# Build Nether portal right in front of player: Obsidian frame + empty interior + Fire (51) -> BlockPortal.tryToCreatePortal
+@ 20 fill -1 -1 1 2 3 1 49 0
+@ 21 fill 0 0 1 1 2 1 0 0
+@ 22 set 0 0 1 51 0
+@ 24 tp 0.5 0 1.5 # stand inside portal for ~90 ticks -> teleports to Nether (dim -1)!
+
+# Arrive in Nether around tick 112: step diagonally out to reset portal cooldown, explore, step diagonally back in
+@ 120 key forward down
+@ 120 key right down
+@ 132 key forward up
+@ 132 key right up
+@ 142 gamemode 1
+@ 145 key forward down
+@ 155 key forward up
+@ 160 key back down
+@ 170 key back up
+@ 172 gamemode 0
+@ 176 key back down
+@ 176 key left down
+@ 188 key back up
+@ 188 key left up
+# Wait ~90 ticks (188..278) inside Nether exit portal to return to Overworld (dim 0) via Teleporter!
+
+# Back in Overworld (~tick 275): set 12-block End Portal ring around (0,0,4..6) with 11 eyes filled + insert 12th eye with ItemEnderEye!
+@ 280 tp 0.5 0 2.0
+@ 281 fill -3 -1 2 3 -1 10 1 0 # clear stone platform
+@ 282 fill -3 0 2 3 3 10 0 0 # clear full 7x4x9 air room around End Portal & standing spot
+@ 283 set -1 0 3 120 4 # North frame (facing South=0 + eye=4)
+@ 284 set 0 0 3 120 4
+@ 285 set 1 0 3 120 4
+@ 286 set -1 0 7 120 6 # South frame (facing North=2 + eye=4)
+@ 287 set 0 0 7 120 2 # leave (0,0,7) WITHOUT eye!
+@ 288 set 1 0 7 120 6
+@ 289 set -2 0 4 120 7 # West frame (facing East=3 + eye=4)
+@ 290 set -2 0 5 120 7
+@ 291 set -2 0 6 120 7
+@ 292 set 2 0 4 120 5 # East frame (facing West=1 + eye=4)
+@ 293 set 2 0 5 120 5
+@ 294 set 2 0 6 120 5
+@ 295 set 0 -1 9 1 0 # standing support at z=9
+@ 296 tp 0.5 0 9.5 # eye y=1.62, dz=1.5 to z=8.0 face -> pitch 40 hits y=0.36 center of frame!
+@ 297 look 180 40
+@ 299 key h1 down # Eye of Ender
+@ 300 key h1 up
+@ 302 mouse 1 down # insert 12th eye -> activates 3x3 End Portal!
+@ 303 mouse 1 up
+
+# Teleport directly onto (0,0,5) End Portal (frame wall is 0.8125 tall!) -> enters The End (dim 1)
+@ 306 tp 0.5 0 5.5
+
+# Explore The End: place & interact with DragonEgg, fly to main island (0, 64, 0) for EnderDragon & EnderCrystal
+@ 320 look 0 60
+@ 321 key h5 down # dragon egg
+@ 322 key h5 up
+@ 324 mouse 1 down # place dragon egg
+@ 325 mouse 1 up
+@ 327 mouse 1 down # right-click teleports dragon egg
+@ 328 mouse 1 up
+@ 332 gamemode 1
+@ 335 key jump down
+@ 336 key jump up
+@ 338 key jump down
+@ 339 key jump up
+@ 342 look 90 -8 # fly west from (100,50,0) toward main End island (0,64,0)
+@ 345 key forward down
+@ 435 key forward up
+@ 445 look 0 -10
+@ 450 key h3 down # bow
+@ 451 key h3 up
+@ 455 mouse 1 down # shoot arrow toward dragon/crystal
+@ 475 mouse 1 up
+@ 480 key h2 down # diamond sword
+@ 481 key h2 up
+@ 485 mouse 0 down
+@ 486 mouse 0 up
+@ 495 key h3 down # keep shooting bow & fighting near main island (0, 68, 0)
+@ 496 key h3 up
+@ 500 mouse 1 down
+@ 520 mouse 1 up
+@ 525 key forward down
+@ 545 key forward up
+@ 550 mouse 1 down
+@ 570 mouse 1 up
+@ 580 key jump down
+@ 595 key jump up
+@ 600 gamemode 0

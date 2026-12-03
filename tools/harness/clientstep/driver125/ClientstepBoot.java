@@ -16,7 +16,7 @@ final class ClientstepBoot {
   static void boot(net.minecraft.client.Minecraft mc, ClientstepScript script, File directory,
       ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder) {
     OpenGlHelper.initializeTextures();
-    mc.session = new Session("Worldline", "-");
+    mc.session = new Session(script.player, "-");
     mc.mcDataDir = directory;
     Class<?> mcType = net.minecraft.client.Minecraft.class;
     File saves = new File(directory, "saves");

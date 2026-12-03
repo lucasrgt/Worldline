@@ -1,0 +1,634 @@
+lockstep-script 4
+# Large 74-door village + 21 villagers for EntityAIVillagerMate + baby EntityAIPlay + EntityAIFollowGolem + 20 midnight VillageSiege checks, Wolf/Ocelot teleport, Paintings, Saddle Pig, MagmaCube/PigZombie/Enderman, Arrow ricochet & survival edges.
+seed 1254401018
+rand-seed 1254418001
+dist-seed 1254418002
+math-seed 1254418003
+entity-seed 1254418004
+container-seed 1254418005
+nether-rand-seed 1254418011
+nether-dist-seed 1254418012
+end-rand-seed 1254418021
+end-dist-seed 1254418022
+mobs 1
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type flat
+structures 1
+gamemode 0
+difficulty 3
+spawn 0 4 0
+time 6000
+rain 1 1
+thunder 1 1
+ticks 940
+digest-every 60
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 1 login 3 dave 1
+@ 2 move 1 9.0 0.0 0.0 1
+@ 2 move 2 -9.0 0.0 0.0 1
+@ 2 move 3 0.0 0.0 9.0 1
+@ 3 move 1 9.0 0.0 0.0 1
+@ 3 move 2 -9.0 0.0 0.0 1
+@ 3 move 3 0.0 0.0 9.0 1
+@ 4 move 1 9.0 0.0 0.0 1
+@ 4 move 2 -9.0 0.0 0.0 1
+@ 4 move 3 0.0 0.0 9.0 1
+@ 5 move 1 9.0 0.0 0.0 1
+@ 5 move 2 -9.0 0.0 0.0 1
+@ 5 move 3 0.0 0.0 9.0 1
+@ 8 pitem 1 0 0 0 352 32 0
+@ 8 pitem 2 0 0 0 321 8 0
+@ 8 pitem 3 0 0 0 306 1 0
+@ 9 pitem 1 0 0 0 349 32 0
+@ 9 pitem 2 0 0 0 329 2 0
+@ 9 pitem 3 0 0 0 307 1 0
+@ 10 pset 0 -22 0 -4 64 1
+@ 10 pset 0 -22 1 -4 64 8
+@ 10 pset 0 -22 2 -5 1 0
+@ 10 pset 0 -22 0 4 64 3
+@ 10 pset 0 -22 1 4 64 8
+@ 10 pset 0 -22 2 5 1 0
+@ 10 pset 0 -21 0 -4 64 1
+@ 10 pset 0 -21 1 -4 64 8
+@ 10 pset 0 -21 2 -5 1 0
+@ 10 pset 0 -21 0 4 64 3
+@ 10 pset 0 -21 1 4 64 8
+@ 10 pset 0 -21 2 5 1 0
+@ 10 pset 0 -20 0 -4 64 1
+@ 10 pset 0 -20 1 -4 64 8
+@ 10 pset 0 -20 2 -5 1 0
+@ 10 pset 0 -20 0 4 64 3
+@ 10 pset 0 -20 1 4 64 8
+@ 10 pset 0 -20 2 5 1 0
+@ 10 pset 0 -19 0 -4 64 1
+@ 10 pset 0 -19 1 -4 64 8
+@ 10 pset 0 -19 2 -5 1 0
+@ 10 pset 0 -19 0 4 64 3
+@ 10 pset 0 -19 1 4 64 8
+@ 10 pset 0 -19 2 5 1 0
+@ 10 pset 0 -18 0 -4 64 1
+@ 10 pset 0 -18 1 -4 64 8
+@ 10 pset 0 -18 2 -5 1 0
+@ 10 pset 0 -18 0 4 64 3
+@ 10 pset 0 -18 1 4 64 8
+@ 10 pset 0 -18 2 5 1 0
+@ 10 pset 0 -17 0 -4 64 1
+@ 10 pset 0 -17 1 -4 64 8
+@ 10 pset 0 -17 2 -5 1 0
+@ 10 pset 0 -17 0 4 64 3
+@ 10 pset 0 -17 1 4 64 8
+@ 10 pset 0 -17 2 5 1 0
+@ 10 pset 0 -16 0 -4 64 1
+@ 10 pset 0 -16 1 -4 64 8
+@ 10 pset 0 -16 2 -5 1 0
+@ 10 pset 0 -16 0 4 64 3
+@ 10 pset 0 -16 1 4 64 8
+@ 10 pset 0 -16 2 5 1 0
+@ 10 pset 0 -15 0 -4 64 1
+@ 10 pset 0 -15 1 -4 64 8
+@ 10 pset 0 -15 2 -5 1 0
+@ 10 pset 0 -15 0 4 64 3
+@ 10 pset 0 -15 1 4 64 8
+@ 10 pset 0 -15 2 5 1 0
+@ 10 pset 0 -14 0 -4 64 1
+@ 10 pset 0 -14 1 -4 64 8
+@ 10 pset 0 -14 2 -5 1 0
+@ 10 pset 0 -14 0 4 64 3
+@ 10 pset 0 -14 1 4 64 8
+@ 10 pset 0 -14 2 5 1 0
+@ 10 pset 0 -13 0 -4 64 1
+@ 10 pset 0 -13 1 -4 64 8
+@ 10 pset 0 -13 2 -5 1 0
+@ 10 pset 0 -13 0 4 64 3
+@ 10 pset 0 -13 1 4 64 8
+@ 10 pset 0 -13 2 5 1 0
+@ 10 pset 0 -12 0 -4 64 1
+@ 10 pset 0 -12 1 -4 64 8
+@ 10 pset 0 -12 2 -5 1 0
+@ 10 pset 0 -12 0 4 64 3
+@ 10 pset 0 -12 1 4 64 8
+@ 10 pset 0 -12 2 5 1 0
+@ 10 pset 0 -11 0 -4 64 1
+@ 10 pset 0 -11 1 -4 64 8
+@ 10 pset 0 -11 2 -5 1 0
+@ 10 pset 0 -11 0 4 64 3
+@ 10 pset 0 -11 1 4 64 8
+@ 10 pset 0 -11 2 5 1 0
+@ 10 pset 0 -10 0 -4 64 1
+@ 10 pset 0 -10 1 -4 64 8
+@ 10 pset 0 -10 2 -5 1 0
+@ 10 pset 0 -10 0 4 64 3
+@ 10 pset 0 -10 1 4 64 8
+@ 10 pset 0 -10 2 5 1 0
+@ 10 pset 0 -9 0 -4 64 1
+@ 10 pset 0 -9 1 -4 64 8
+@ 10 pset 0 -9 2 -5 1 0
+@ 10 pset 0 -9 0 4 64 3
+@ 10 pset 0 -9 1 4 64 8
+@ 10 pset 0 -9 2 5 1 0
+@ 10 pset 0 -8 0 -4 64 1
+@ 10 pset 0 -8 1 -4 64 8
+@ 10 pset 0 -8 2 -5 1 0
+@ 10 pset 0 -8 0 4 64 3
+@ 10 pset 0 -8 1 4 64 8
+@ 10 pset 0 -8 2 5 1 0
+@ 10 pset 0 -7 0 -4 64 1
+@ 10 pset 0 -7 1 -4 64 8
+@ 10 pset 0 -7 2 -5 1 0
+@ 10 pset 0 -7 0 4 64 3
+@ 10 pset 0 -7 1 4 64 8
+@ 10 pset 0 -7 2 5 1 0
+@ 10 pset 0 -6 0 -4 64 1
+@ 10 pset 0 -6 1 -4 64 8
+@ 10 pset 0 -6 2 -5 1 0
+@ 10 pset 0 -6 0 4 64 3
+@ 10 pset 0 -6 1 4 64 8
+@ 10 pset 0 -6 2 5 1 0
+@ 10 pset 0 -5 0 -4 64 1
+@ 10 pset 0 -5 1 -4 64 8
+@ 10 pset 0 -5 2 -5 1 0
+@ 10 pset 0 -5 0 4 64 3
+@ 10 pset 0 -5 1 4 64 8
+@ 10 pset 0 -5 2 5 1 0
+@ 10 pset 0 -4 0 -4 64 1
+@ 10 pset 0 -4 1 -4 64 8
+@ 10 pset 0 -4 2 -5 1 0
+@ 10 pset 0 -4 0 4 64 3
+@ 10 pset 0 -4 1 4 64 8
+@ 10 pset 0 -4 2 5 1 0
+@ 10 pset 0 -3 0 -4 64 1
+@ 10 pset 0 -3 1 -4 64 8
+@ 10 pset 0 -3 2 -5 1 0
+@ 10 pset 0 -3 0 4 64 3
+@ 10 pset 0 -3 1 4 64 8
+@ 10 pset 0 -3 2 5 1 0
+@ 10 pset 0 -2 0 -4 64 1
+@ 10 pset 0 -2 1 -4 64 8
+@ 10 pset 0 -2 2 -5 1 0
+@ 10 pset 0 -2 0 4 64 3
+@ 10 pset 0 -2 1 4 64 8
+@ 10 pset 0 -2 2 5 1 0
+@ 10 pset 0 -1 0 -4 64 1
+@ 10 pset 0 -1 1 -4 64 8
+@ 10 pset 0 -1 2 -5 1 0
+@ 10 pset 0 -1 0 4 64 3
+@ 10 pset 0 -1 1 4 64 8
+@ 10 pset 0 -1 2 5 1 0
+@ 10 pset 0 0 0 -4 64 1
+@ 10 pset 0 0 1 -4 64 8
+@ 10 pset 0 0 2 -5 1 0
+@ 10 pset 0 0 0 4 64 3
+@ 10 pset 0 0 1 4 64 8
+@ 10 pset 0 0 2 5 1 0
+@ 10 pset 0 1 0 -4 64 1
+@ 10 pset 0 1 1 -4 64 8
+@ 10 pset 0 1 2 -5 1 0
+@ 10 pset 0 1 0 4 64 3
+@ 10 pset 0 1 1 4 64 8
+@ 10 pset 0 1 2 5 1 0
+@ 10 pset 0 2 0 -4 64 1
+@ 10 pset 0 2 1 -4 64 8
+@ 10 pset 0 2 2 -5 1 0
+@ 10 pset 0 2 0 4 64 3
+@ 10 pset 0 2 1 4 64 8
+@ 10 pset 0 2 2 5 1 0
+@ 10 pset 0 3 0 -4 64 1
+@ 10 pset 0 3 1 -4 64 8
+@ 10 pset 0 3 2 -5 1 0
+@ 10 pset 0 3 0 4 64 3
+@ 10 pset 0 3 1 4 64 8
+@ 10 pset 0 3 2 5 1 0
+@ 10 pset 0 4 0 -4 64 1
+@ 10 pset 0 4 1 -4 64 8
+@ 10 pset 0 4 2 -5 1 0
+@ 10 pset 0 4 0 4 64 3
+@ 10 pset 0 4 1 4 64 8
+@ 10 pset 0 4 2 5 1 0
+@ 10 pset 0 5 0 -4 64 1
+@ 10 pset 0 5 1 -4 64 8
+@ 10 pset 0 5 2 -5 1 0
+@ 10 pset 0 5 0 4 64 3
+@ 10 pset 0 5 1 4 64 8
+@ 10 pset 0 5 2 5 1 0
+@ 10 pset 0 6 0 -4 64 1
+@ 10 pset 0 6 1 -4 64 8
+@ 10 pset 0 6 2 -5 1 0
+@ 10 pset 0 6 0 4 64 3
+@ 10 pset 0 6 1 4 64 8
+@ 10 pset 0 6 2 5 1 0
+@ 10 pset 0 7 0 -4 64 1
+@ 10 pset 0 7 1 -4 64 8
+@ 10 pset 0 7 2 -5 1 0
+@ 10 pset 0 7 0 4 64 3
+@ 10 pset 0 7 1 4 64 8
+@ 10 pset 0 7 2 5 1 0
+@ 10 pset 0 8 0 -4 64 1
+@ 10 pset 0 8 1 -4 64 8
+@ 10 pset 0 8 2 -5 1 0
+@ 10 pset 0 8 0 4 64 3
+@ 10 pset 0 8 1 4 64 8
+@ 10 pset 0 8 2 5 1 0
+@ 10 pset 0 9 0 -4 64 1
+@ 10 pset 0 9 1 -4 64 8
+@ 10 pset 0 9 2 -5 1 0
+@ 10 pset 0 9 0 4 64 3
+@ 10 pset 0 9 1 4 64 8
+@ 10 pset 0 9 2 5 1 0
+@ 10 pset 0 10 0 -4 64 1
+@ 10 pset 0 10 1 -4 64 8
+@ 10 pset 0 10 2 -5 1 0
+@ 10 pset 0 10 0 4 64 3
+@ 10 pset 0 10 1 4 64 8
+@ 10 pset 0 10 2 5 1 0
+@ 10 pset 0 11 0 -4 64 1
+@ 10 pset 0 11 1 -4 64 8
+@ 10 pset 0 11 2 -5 1 0
+@ 10 pset 0 11 0 4 64 3
+@ 10 pset 0 11 1 4 64 8
+@ 10 pset 0 11 2 5 1 0
+@ 10 pset 0 12 0 -4 64 1
+@ 10 pset 0 12 1 -4 64 8
+@ 10 pset 0 12 2 -5 1 0
+@ 10 pset 0 12 0 4 64 3
+@ 10 pset 0 12 1 4 64 8
+@ 10 pset 0 12 2 5 1 0
+@ 10 pset 0 13 0 -4 64 1
+@ 10 pset 0 13 1 -4 64 8
+@ 10 pset 0 13 2 -5 1 0
+@ 10 pset 0 13 0 4 64 3
+@ 10 pset 0 13 1 4 64 8
+@ 10 pset 0 13 2 5 1 0
+@ 10 pset 0 14 0 -4 64 1
+@ 10 pset 0 14 1 -4 64 8
+@ 10 pset 0 14 2 -5 1 0
+@ 10 pset 0 14 0 4 64 3
+@ 10 pset 0 14 1 4 64 8
+@ 10 pset 0 14 2 5 1 0
+@ 10 pset 0 15 0 -4 64 1
+@ 10 pset 0 15 1 -4 64 8
+@ 10 pset 0 15 2 -5 1 0
+@ 10 pset 0 15 0 4 64 3
+@ 10 pset 0 15 1 4 64 8
+@ 10 pset 0 15 2 5 1 0
+@ 10 pset 0 16 0 -4 64 1
+@ 10 pset 0 16 1 -4 64 8
+@ 10 pset 0 16 2 -5 1 0
+@ 10 pset 0 16 0 4 64 3
+@ 10 pset 0 16 1 4 64 8
+@ 10 pset 0 16 2 5 1 0
+@ 10 pset 0 17 0 -4 64 1
+@ 10 pset 0 17 1 -4 64 8
+@ 10 pset 0 17 2 -5 1 0
+@ 10 pset 0 17 0 4 64 3
+@ 10 pset 0 17 1 4 64 8
+@ 10 pset 0 17 2 5 1 0
+@ 10 pset 0 18 0 -4 64 1
+@ 10 pset 0 18 1 -4 64 8
+@ 10 pset 0 18 2 -5 1 0
+@ 10 pset 0 18 0 4 64 3
+@ 10 pset 0 18 1 4 64 8
+@ 10 pset 0 18 2 5 1 0
+@ 10 pset 0 19 0 -4 64 1
+@ 10 pset 0 19 1 -4 64 8
+@ 10 pset 0 19 2 -5 1 0
+@ 10 pset 0 19 0 4 64 3
+@ 10 pset 0 19 1 4 64 8
+@ 10 pset 0 19 2 5 1 0
+@ 10 pset 0 20 0 -4 64 1
+@ 10 pset 0 20 1 -4 64 8
+@ 10 pset 0 20 2 -5 1 0
+@ 10 pset 0 20 0 4 64 3
+@ 10 pset 0 20 1 4 64 8
+@ 10 pset 0 20 2 5 1 0
+@ 10 pset 0 21 0 -4 64 1
+@ 10 pset 0 21 1 -4 64 8
+@ 10 pset 0 21 2 -5 1 0
+@ 10 pset 0 21 0 4 64 3
+@ 10 pset 0 21 1 4 64 8
+@ 10 pset 0 21 2 5 1 0
+@ 10 pset 0 22 0 -4 64 1
+@ 10 pset 0 22 1 -4 64 8
+@ 10 pset 0 22 2 -5 1 0
+@ 10 pset 0 22 0 4 64 3
+@ 10 pset 0 22 1 4 64 8
+@ 10 pset 0 22 2 5 1 0
+@ 10 pset 0 -23 0 -4 1 0
+@ 10 pset 0 -23 1 -4 1 0
+@ 10 pset 0 23 0 -4 1 0
+@ 10 pset 0 23 1 -4 1 0
+@ 10 pset 0 -23 0 -3 1 0
+@ 10 pset 0 -23 1 -3 1 0
+@ 10 pset 0 23 0 -3 1 0
+@ 10 pset 0 23 1 -3 1 0
+@ 10 pset 0 -23 0 -2 1 0
+@ 10 pset 0 -23 1 -2 1 0
+@ 10 pset 0 23 0 -2 1 0
+@ 10 pset 0 23 1 -2 1 0
+@ 10 pset 0 -23 0 -1 1 0
+@ 10 pset 0 -23 1 -1 1 0
+@ 10 pset 0 23 0 -1 1 0
+@ 10 pset 0 23 1 -1 1 0
+@ 10 pset 0 -23 0 0 1 0
+@ 10 pset 0 -23 1 0 1 0
+@ 10 pset 0 23 0 0 1 0
+@ 10 pset 0 23 1 0 1 0
+@ 10 pset 0 -23 0 1 1 0
+@ 10 pset 0 -23 1 1 1 0
+@ 10 pset 0 23 0 1 1 0
+@ 10 pset 0 23 1 1 1 0
+@ 10 pset 0 -23 0 2 1 0
+@ 10 pset 0 -23 1 2 1 0
+@ 10 pset 0 23 0 2 1 0
+@ 10 pset 0 23 1 2 1 0
+@ 10 pset 0 -23 0 3 1 0
+@ 10 pset 0 -23 1 3 1 0
+@ 10 pset 0 23 0 3 1 0
+@ 10 pset 0 23 1 3 1 0
+@ 10 pset 0 -23 0 4 1 0
+@ 10 pset 0 -23 1 4 1 0
+@ 10 pset 0 23 0 4 1 0
+@ 10 pset 0 23 1 4 1 0
+@ 10 pitem 1 0 0 0 320 16 0
+@ 10 pitem 2 0 0 0 333 2 0
+@ 10 pitem 3 0 0 0 308 1 0
+@ 11 pitem 1 0 0 0 267 1 0
+@ 11 pitem 2 0 0 0 261 1 0
+@ 11 pitem 3 0 0 0 309 1 0
+@ 12 pitem 1 0 0 0 261 1 0
+@ 12 pitem 2 0 0 0 262 16 0
+@ 12 pitem 3 0 0 0 373 2 16388
+@ 13 pitem 1 0 0 0 262 16 0
+@ 13 pitem 2 0 0 0 278 1 0
+@ 13 pitem 3 0 0 0 373 2 16385
+@ 14 pspawn 0 -6 0 -1 Villager 0
+@ 14 pspawn 0 -5 0 -1 Villager 0
+@ 14 pspawn 0 -4 0 -1 Villager 0
+@ 14 pspawn 0 -3 0 -1 Villager 0
+@ 14 pspawn 0 -2 0 -1 Villager 0
+@ 14 pitem 3 0 0 0 373 2 16387
+@ 15 pspawn 0 -1 0 -1 Villager 0
+@ 15 pspawn 0 0 0 -1 Villager 0
+@ 15 pspawn 0 1 0 -1 Villager 0
+@ 15 pspawn 0 2 0 -1 Villager 0
+@ 15 pspawn 0 3 0 -1 Villager 0
+@ 15 pitem 3 0 0 0 335 1 0
+@ 16 pspawn 0 4 0 -1 Villager 0
+@ 16 pspawn 0 5 0 -1 Villager 0
+@ 16 pspawn 0 6 0 -1 Villager 0
+@ 16 pspawn 0 -6 0 1 Villager 0
+@ 16 pspawn 0 -5 0 1 Villager 0
+@ 16 pitem 3 0 0 0 322 2 0
+@ 17 pspawn 0 -4 0 1 Villager 0
+@ 17 pspawn 0 -3 0 1 Villager 0
+@ 17 pspawn 0 -2 0 1 Villager 0
+@ 17 pspawn 0 -1 0 1 Villager 0
+@ 17 pspawn 0 0 0 1 Villager 0
+@ 18 pspawn 0 1 0 1 Villager 0
+@ 18 pspawn 0 2 0 1 Villager 0
+@ 18 pspawn 0 3 0 1 Villager 0
+@ 18 pspawn 0 4 0 1 Villager 0
+@ 18 pspawn 0 5 0 1 Villager 0
+@ 19 pspawn 0 6 0 1 Villager 0
+@ 22 pspawn 0 -4 0 2 VillagerGolem 0
+@ 22 pspawn 0 -2 0 2 VillagerGolem 0
+@ 22 pspawn 0 0 0 2 VillagerGolem 0
+@ 22 pspawn 0 2 0 2 VillagerGolem 0
+@ 22 pspawn 0 4 0 2 VillagerGolem 0
+@ 22 pspawn 0 6 0 2 VillagerGolem 0
+@ 28 pset 1 1 -1 1 9 0
+@ 28 pset 1 1 -1 2 9 0
+@ 28 pset 1 1 -1 3 9 0
+@ 28 pset 1 2 -1 1 9 0
+@ 28 pset 1 2 -1 2 9 0
+@ 28 pset 1 2 -1 3 9 0
+@ 28 pset 1 3 -1 1 9 0
+@ 28 pset 1 3 -1 2 9 0
+@ 28 pset 1 3 -1 3 9 0
+@ 28 pset 2 -2 0 -3 1 0
+@ 28 pset 2 -2 1 -3 1 0
+@ 28 pset 2 -2 2 -3 1 0
+@ 28 pset 2 -2 3 -3 1 0
+@ 28 pset 2 -1 0 -3 1 0
+@ 28 pset 2 -1 1 -3 1 0
+@ 28 pset 2 -1 2 -3 1 0
+@ 28 pset 2 -1 3 -3 1 0
+@ 28 pset 2 0 0 -3 1 0
+@ 28 pset 2 0 1 -3 1 0
+@ 28 pset 2 0 2 -3 1 0
+@ 28 pset 2 0 3 -3 1 0
+@ 28 pset 2 1 0 -3 1 0
+@ 28 pset 2 1 1 -3 1 0
+@ 28 pset 2 1 2 -3 1 0
+@ 28 pset 2 1 3 -3 1 0
+@ 28 pset 2 2 0 -3 1 0
+@ 28 pset 2 2 1 -3 1 0
+@ 28 pset 2 2 2 -3 1 0
+@ 28 pset 2 2 3 -3 1 0
+@ 28 slot 3 0
+@ 29 use-air 3
+@ 30 pspawn 1 2 0 2 Wolf 0
+@ 30 pspawn 1 -2 0 0 Ozelot 0
+@ 30 slot 3 1
+@ 31 use-air 3
+@ 32 slot 1 0
+@ 32 slot 2 0
+@ 32 slot 3 2
+@ 33 look 2 180.0 0.0 1
+@ 33 use-air 3
+@ 34 interact 1 Wolf
+@ 34 place 2 0 1 -3 3
+@ 34 slot 3 3
+@ 35 interact 1 Wolf
+@ 35 use-air 3
+@ 36 interact 1 Wolf
+@ 36 place 2 -2 1 -3 3
+@ 37 interact 1 Wolf
+@ 38 interact 1 Wolf
+@ 38 place 2 2 1 -3 3
+@ 38 look 3 0.0 85.0 1
+@ 39 interact 1 Wolf
+@ 39 slot 3 6
+@ 40 interact 1 Wolf
+@ 40 use-air 3
+@ 42 attack 2 Painting
+@ 42 slot 3 5
+@ 43 slot 1 1
+@ 43 use-air 3
+@ 44 slot 2 3
+@ 45 interact 1 Ozelot
+@ 45 slot 3 4
+@ 46 interact 1 Ozelot
+@ 46 use-air 2
+@ 46 use-air 3
+@ 47 interact 1 Ozelot
+@ 48 interact 1 Ozelot
+@ 49 interact 1 Ozelot
+@ 50 interact 1 Ozelot
+@ 51 interact 1 Ozelot
+@ 53 pspawn 1 0 0 1 Wolf 0
+@ 54 slot 1 0
+@ 54 stop-use 2
+@ 54 slot 3 7
+@ 55 interact 1 Wolf
+@ 55 use-air 3
+@ 56 interact 1 Wolf
+@ 57 interact 1 Wolf
+@ 58 interact 1 Wolf
+@ 58 pset 2 2 1 -3 0 0
+@ 60 slot 1 2
+@ 61 interact 1 Wolf
+@ 62 pspawn 1 -4 0 -4 LavaSlime 0
+@ 62 pspawn 1 -5 0 4 PigZombie 0
+@ 62 pspawn 1 4 0 -4 Enderman 0
+@ 64 pspawn 2 0 0 2 Pig 0
+@ 66 slot 1 3
+@ 66 slot 2 1
+@ 68 attack 1 PigZombie
+@ 68 interact 2 Pig
+@ 70 attack 1 Enderman
+@ 70 slot 2 5
+@ 72 attack 1 LavaSlime
+@ 72 interact 2 Pig
+@ 76 move 2 0.2 0.0 0.2 1
+@ 78 move 2 0.2 0.0 0.2 1
+@ 80 move 2 0.2 0.0 0.2 1
+@ 82 move 2 0.2 0.0 0.2 1
+@ 83 move 1 4.5 0.0 0.0 1
+@ 84 move 2 0.2 0.0 0.2 1
+@ 86 move 2 0.2 0.0 0.2 1
+@ 87 move 1 4.5 0.0 0.0 1
+@ 90 sneak 2 1
+@ 91 move 1 4.5 0.0 0.0 1
+@ 92 sneak 2 0
+@ 93 stop-use 3
+@ 94 pset 2 -4 -1 4 9 0
+@ 94 pset 2 -4 -1 5 9 0
+@ 94 pset 2 -4 -1 6 9 0
+@ 94 pset 2 -3 -1 4 9 0
+@ 94 pset 2 -3 -1 5 9 0
+@ 94 pset 2 -3 -1 6 9 0
+@ 94 pset 2 -2 -1 4 9 0
+@ 94 pset 2 -2 -1 5 9 0
+@ 94 pset 2 -2 -1 6 9 0
+@ 94 pset 2 -1 -1 4 9 0
+@ 94 pset 2 -1 -1 5 9 0
+@ 94 pset 2 -1 -1 6 9 0
+@ 94 pset 2 0 -1 4 9 0
+@ 94 pset 2 0 -1 5 9 0
+@ 94 pset 2 0 -1 6 9 0
+@ 94 pset 2 1 -1 4 9 0
+@ 94 pset 2 1 -1 5 9 0
+@ 94 pset 2 1 -1 6 9 0
+@ 94 pset 2 2 -1 4 9 0
+@ 94 pset 2 2 -1 5 9 0
+@ 94 pset 2 2 -1 6 9 0
+@ 94 pset 2 3 -1 4 9 0
+@ 94 pset 2 3 -1 5 9 0
+@ 94 pset 2 3 -1 6 9 0
+@ 94 pset 2 4 -1 4 9 0
+@ 94 pset 2 4 -1 5 9 0
+@ 94 pset 2 4 -1 6 9 0
+@ 95 move 1 4.5 0.0 0.0 1
+@ 96 slot 2 2
+@ 96 slot 3 8
+@ 97 look 2 0.0 30.0 1
+@ 97 use-air 3
+@ 98 place 2 0 -1 5 1
+@ 99 move 1 4.5 0.0 0.0 1
+@ 102 interact 2 Boat
+@ 106 steer 2 0.0 1.0 90.0 0
+@ 108 steer 2 0.0 1.0 90.0 0
+@ 110 steer 2 0.0 1.0 90.0 0
+@ 112 steer 2 0.0 1.0 90.0 0
+@ 114 steer 2 0.0 1.0 90.0 0
+@ 116 steer 2 0.0 1.0 90.0 0
+@ 118 steer 2 0.0 1.0 90.0 0
+@ 120 steer 2 0.0 1.0 90.0 0
+@ 122 steer 2 0.0 1.0 90.0 0
+@ 124 steer 2 0.0 1.0 90.0 0
+@ 130 sneak 2 1
+@ 132 sneak 2 0
+@ 136 stop-use 3
+@ 140 chat 3 /xp dave 500
+@ 142 pset 3 2 -1 0 12 0
+@ 142 pset 3 2 0 0 81 0
+@ 144 move 3 1.3 0.0 0.0 1
+@ 152 move 3 -1.3 0.0 0.0 1
+@ 158 pset 3 0 5 0 12 0
+@ 159 pset 3 0 6 0 12 0
+@ 173 move 1 -4.5 0.0 0.0 1
+@ 177 move 1 -4.5 0.0 0.0 1
+@ 181 move 1 -4.5 0.0 0.0 1
+@ 183 pset 3 0 -1 0 10 0
+@ 185 move 1 -4.5 0.0 0.0 1
+@ 189 move 1 -4.5 0.0 0.0 1
+@ 203 pset 3 0 -1 0 1 0
+@ 204 pset 3 -1 0 0 1 0
+@ 204 pset 3 -1 1 0 1 0
+@ 204 pset 3 1 0 0 1 0
+@ 204 pset 3 1 1 0 1 0
+@ 204 pset 3 0 0 -1 1 0
+@ 204 pset 3 0 1 -1 1 0
+@ 204 pset 3 0 0 1 1 0
+@ 204 pset 3 0 1 1 1 0
+@ 204 pset 3 0 2 0 1 0
+@ 205 pset 3 0 0 0 9 0
+@ 205 pset 3 0 1 0 9 0
+@ 228 chat 3 /toggledownfall
+@ 500 chat 0 /time set 6000
+@ 502 chat 0 /time set 18000
+@ 517 chat 0 /time set 6000
+@ 519 chat 0 /time set 18000
+@ 534 chat 0 /time set 6000
+@ 536 chat 0 /time set 18000
+@ 551 chat 0 /time set 6000
+@ 553 chat 0 /time set 18000
+@ 568 chat 0 /time set 6000
+@ 568 respawn 3
+@ 570 chat 0 /time set 18000
+@ 585 chat 0 /time set 6000
+@ 587 chat 0 /time set 18000
+@ 602 chat 0 /time set 6000
+@ 604 chat 0 /time set 18000
+@ 619 chat 0 /time set 6000
+@ 621 chat 0 /time set 18000
+@ 636 chat 0 /time set 6000
+@ 638 chat 0 /time set 18000
+@ 653 chat 0 /time set 6000
+@ 655 chat 0 /time set 18000
+@ 670 chat 0 /time set 6000
+@ 672 chat 0 /time set 18000
+@ 687 chat 0 /time set 6000
+@ 689 chat 0 /time set 18000
+@ 704 chat 0 /time set 6000
+@ 706 chat 0 /time set 18000
+@ 721 chat 0 /time set 6000
+@ 723 chat 0 /time set 18000
+@ 738 chat 0 /time set 6000
+@ 740 chat 0 /time set 18000
+@ 755 chat 0 /time set 6000
+@ 757 chat 0 /time set 18000
+@ 772 chat 0 /time set 6000
+@ 774 chat 0 /time set 18000
+@ 789 chat 0 /time set 6000
+@ 791 chat 0 /time set 18000
+@ 806 chat 0 /time set 6000
+@ 808 chat 0 /time set 18000
+@ 823 chat 0 /time set 6000
+@ 825 chat 0 /time set 18000
+@ 840 chat 0 /time set 6000
+@ 842 chat 0 /time set 18000
+@ 857 chat 0 /time set 6000
+@ 859 chat 0 /time set 18000
+@ 874 chat 0 /time set 6000
+@ 876 chat 0 /time set 18000
+@ 891 chat 0 /time set 6000
+@ 893 chat 0 /time set 18000
+@ 908 chat 0 /time set 6000
+@ 910 chat 0 /time set 18000

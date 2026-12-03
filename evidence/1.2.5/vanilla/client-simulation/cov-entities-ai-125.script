@@ -1,0 +1,182 @@
+client-script 1
+seed 4907
+world flat
+render frames
+rand-seed 701
+dist-seed 702
+math-seed 703
+entity-seed 704
+container-seed 705
+display-seed 706
+difficulty 2
+ticks 420
+digest-every 40
+entity-radius 24
+trace 3
+
+# Movement & stats: sprint, sneak, cobweb, ladder, vine, swim, dive/drown damage, sword block, crit
+@ 3 fill 0 0 3 4 0 8 9 0 # water pool for boat, squid, fishhook, swimming & drowning
+@ 4 fill -1 0 2 5 0 2 1 0
+@ 5 set 0 0 2 30 0 # cobweb
+@ 6 set -2 0 3 1 0
+@ 7 set -2 1 3 1 0
+@ 8 set -2 0 2 65 2 # ladder
+@ 9 set -2 1 2 65 2
+@ 10 clear
+@ 11 give 0 276 1 0 # diamond sword
+@ 12 give 1 333 1 0 # boat
+@ 13 give 2 346 1 0 # fishing rod
+@ 14 give 3 321 2 0 # painting
+@ 15 give 4 358 1 0 # map!
+@ 16 give 5 352 8 0 # bones
+@ 17 give 6 349 8 0 # raw fish
+@ 18 give 7 329 1 0 # saddle
+@ 19 give 8 296 8 0 # wheat
+@ 20 give 9 328 1 0 # minecart
+@ 21 give 10 342 1 0 # storage minecart
+@ 22 give 11 343 1 0 # powered minecart
+@ 23 give 12 263 8 0 # coal
+@ 24 give 13 359 1 0 # shears
+@ 25 give 14 281 4 0 # bowls
+
+# Double-tap W to sprint across cobweb & flat ground, climb ladder, jump-crit, sword block
+@ 27 key forward down
+@ 28 key forward up
+@ 29 key forward down
+@ 40 key forward up
+@ 42 tp -2.5 0 2.0
+@ 44 key forward down # climb ladder
+@ 55 key forward up
+@ 56 tp 0.5 0 4.5 # wade & dive in water
+@ 58 key sneak down
+@ 68 key sneak up
+@ 70 key jump down
+@ 76 key jump up
+
+# EntityBoat: place boat on water, mount, row, crash into stone wall at (5,0,4)
+@ 78 tp 1.5 0 1.5
+@ 80 look 0 35
+@ 82 key h2 down # boat
+@ 83 key h2 up
+@ 85 mouse 1 down # place boat on water
+@ 86 mouse 1 up
+@ 89 mouse 1 down # mount boat
+@ 90 mouse 1 up
+@ 92 key forward down # row boat
+@ 102 key left down
+@ 106 key left up
+@ 112 key forward up
+@ 115 key sneak down # dismount boat
+@ 116 key sneak up
+
+# EntityFishHook: cast rod into water, wait ticks, reel back
+@ 118 tp 1.5 0 1.5
+@ 119 key h3 down # fishing rod
+@ 120 key h3 up
+@ 121 look 0 25
+@ 123 mouse 1 down # cast
+@ 124 mouse 1 up
+@ 140 mouse 1 down # reel back
+@ 141 mouse 1 up
+
+# EntityMinecart (normal 328, storage 342, powered 343) on rail loop (powered 27 + detector 28 + normal 66)
+@ 145 fill -10 0 4 -4 0 4 66 0
+@ 146 set -9 0 4 27 0 # powered rail
+@ 147 set -8 0 4 76 5 # power under/beside? put redstone torch at -9 0 3
+@ 148 set -9 0 3 76 5
+@ 149 set -6 0 4 28 0 # detector rail
+@ 150 set -10 0 3 1 0
+@ 151 set -4 0 3 1 0
+@ 153 spawn Minecart -8 0 4
+@ 155 tp -7.5 0 2.5
+@ 156 look 20 40
+@ 158 mouse 1 down # mount minecart
+@ 159 mouse 1 up
+@ 168 key sneak down # dismount
+@ 169 key sneak up
+
+# EntityPainting + XPOrb pickup + ItemMap walk
+@ 172 fill -4 0 -4 -1 3 -4 1 0 # wall for painting
+@ 173 tp -2.5 0 -2.5
+@ 174 key h4 down # painting
+@ 175 key h4 up
+@ 176 look 180 0
+@ 178 mouse 1 down # place painting on wall
+@ 179 mouse 1 up
+@ 182 key h5 down # hold ItemMap -> MapData / MapItemRenderer
+@ 183 key h5 up
+@ 185 xporb -2 0 -2 15
+@ 186 xporb -2 0 -2 40
+@ 188 key forward down
+@ 198 key forward up
+
+# Taming & AI: Wolf, Ozelot, Pig + Saddle, Sheep, Cow, Chicken (@ egg), MushroomCow, Villager + Village doors, Golem, hostile AI
+@ 205 tp 8.0 0 0.0
+@ 206 spawn Wolf 8 0 2
+@ 207 spawn Ozelot 9 0 2
+@ 208 spawn Pig 10 0 2
+@ 209 spawn Chicken 11 0 2
+@ 210 spawn MushroomCow 12 0 2
+@ 212 look 0 20
+@ 214 key h6 down # bones -> tame wolf
+@ 215 key h6 up
+@ 217 mouse 1 down
+@ 218 mouse 1 up
+@ 220 mouse 1 down # sit/feed
+@ 221 mouse 1 up
+@ 224 tp 9.0 0 0.0
+@ 226 key h7 down # raw fish -> tame ocelot
+@ 227 key h7 up
+@ 229 mouse 1 down
+@ 230 mouse 1 up
+@ 232 tp 10.0 0 0.0
+@ 234 key h8 down # saddle -> pig
+@ 235 key h8 up
+@ 237 mouse 1 down # saddle pig
+@ 238 mouse 1 up
+@ 240 mouse 1 down # ride pig
+@ 241 mouse 1 up
+@ 244 key sneak down
+@ 245 key sneak up
+@ 247 egg 1 # chicken lay egg
+
+# Village doors (6 doors with sunlit sky on one side + roof on other) -> VillageCollection + Village + IronGolem + Zombie siege
+@ 250 fill 16 2 -3 22 2 -3 5 0 # roof behind doors
+@ 251 set 16 0 -2 64 1 # wooden doors
+@ 252 set 16 1 -2 64 8
+@ 253 set 18 0 -2 64 1
+@ 254 set 18 1 -2 64 8
+@ 255 set 20 0 -2 64 1
+@ 256 set 20 1 -2 64 8
+@ 257 set 22 0 -2 64 1
+@ 258 set 22 1 -2 64 8
+@ 260 spawn Villager 17 0 -1
+@ 261 spawn Villager 19 0 -1
+@ 262 spawn Villager 21 0 -1
+@ 263 spawn VillagerGolem 18 0 0
+@ 265 time 18000 # midnight -> VillageSiege + hostile mob AI!
+@ 266 spawn Zombie 18 0 2
+@ 267 spawn Enderman 24 0 2
+@ 268 spawn Slime 26 0 2
+@ 269 spawn Creeper 28 0 2
+@ 270 spawn Ghast 30 6 2
+@ 271 spawn Blaze 32 0 2
+@ 272 spawn CaveSpider 34 0 2
+@ 273 spawn PigZombie 36 0 2
+@ 274 spawn LavaSlime 38 0 2
+
+# Enderman stare + sword combat + lightning near creeper + drown check
+@ 280 tp 24.0 0 0.0
+@ 281 look 0 -5 # stare at enderman head
+@ 290 key h1 down # diamond sword
+@ 291 key h1 up
+@ 293 look 0 15
+@ 295 key jump down # sprint-jump crit attack!
+@ 296 mouse 0 down
+@ 297 mouse 0 up
+@ 298 key jump up
+@ 302 mouse 1 down # block with sword!
+@ 310 mouse 1 up
+@ 315 lightning 28 0 2 # strike creeper -> charged!
+@ 340 tp 2.5 -1 5.5 # submerge for air bubbles & water physics
+@ 405 time 6000 # day burns undead
