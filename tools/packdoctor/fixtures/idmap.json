@@ -1,0 +1,14 @@
+{
+  "blocks": {
+    "200": 201
+  },
+  "entities": {},
+  "format": "pack-doctor-idmap",
+  "from": "fixture-old",
+  "items": {},
+  "source": "static",
+  "tiles": {},
+  "to": "fixture-new",
+  "unmapped": [],
+  "version": 1
+}
