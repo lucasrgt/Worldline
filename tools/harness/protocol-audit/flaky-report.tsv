@@ -83,8 +83,7 @@ m131-dual-dimension-session	DualDimensionSessionSmoke.java:39#awaitDimension[awa
 m132-nether-portal-activation	NetherPortalActivationSmoke.java:80#observe[fixed-tick hold before assertion]	20	client-ticks	TIMING	timing-dependent	replace fixed observe(20) before assertion with predicate poll
 m133-nether-portal-traversal	NetherPortalTraversalSmoke.java:83#observe[fixed-tick hold before assertion]	120	client-ticks	TIMING	timing-dependent	replace fixed observe(120) before assertion with predicate poll
 m133-nether-portal-traversal	NetherPortalTraversalSmoke.java:42#awaitDimension[awaitDimension(0)]	8192/90s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
-m134-nether-portal-roundtrip	NetherPortalRoundtripSmoke.java:77#observe[fixed-tick hold before assertion]	120	client-ticks	TIMING	timing-dependent	replace fixed observe(120) before assertion with predicate poll
-m134-nether-portal-roundtrip	NetherPortalRoundtripSmoke.java:78#awaitDimension[awaitDimension(-1)]	8192/90s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
+m134-nether-portal-roundtrip	NetherPortalRoundtripSmoke.java:75#observe[tick observation window]	120	client-ticks	TIMING	timing-dependent	verify fixed observe(120) covers server TPS jitter
 m135-player-respawn	PlayerRespawnSmoke.java:38#observe[fixed-tick hold before assertion]	200	client-ticks	TIMING	timing-dependent	replace fixed observe(200) before assertion with predicate poll
 m136-nether-death-respawn	NetherDeathRespawnSmoke.java:40#observe[fixed-tick hold before assertion]	200	client-ticks	TIMING	timing-dependent	replace fixed observe(200) before assertion with predicate poll
 m137-tnt-explosion	TntExplosionSmoke.java:63#observe[fixed-tick hold before assertion]	100	client-ticks	TIMING	timing-dependent	replace fixed observe(100) before assertion with predicate poll
@@ -537,10 +536,11 @@ m45-event-batch-stop	EventBatchStopSmoke.java:130#sleep[fixed wall-clock sleep]	
 m45-event-batch-stop	EventBatchStopSmoke.java:126#currentTimeMillis[wall-clock deadline poll]	5000	ms	TIMING	timing-dependent	replace wall-clock deadline with tick-counted poll or lockstep
 m450-pigman-anger-set	PigmanAngerSetSmoke.java:79#observe[tick observation window]	65	client-ticks	TIMING	timing-dependent	replace fixed observe(65) before assertion with predicate poll
 m450-pigman-anger-set	PigmanAngerSetSmoke.java:36#awaitDimension[awaitDimension(-1)]	8192/180s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
-m450-pigman-anger-set	B173PigmanAngerAccess.java:118#nanoTime[wall-clock deadline poll]	0	ms	TIMING	timing-dependent	replace wall-clock deadline with tick-counted poll or lockstep
+m450-pigman-anger-set	B173PigmanAngerAccess.java:128#nanoTime[wall-clock deadline poll]	wait	ns	TIMING	timing-dependent	replace wall-clock deadline with tick-counted poll or lockstep
 m450-pigman-anger-set	B173PigmanAngerAccess.java:30#awaitMobSpawn[awaitMobSpawn(type)]	8192	packets	AI/COMBAT	non-analytic	use explicit tick-bounded poll or move to server-simulation lockstep, where Random is seeded
-m450-pigman-anger-set	B173PigmanAngerAccess.java:94#awaitMobMovement[awaitMobMovement(other)]	8192	packets	AI/COMBAT	non-analytic	use explicit tick-bounded poll or move to server-simulation lockstep, where Random is seeded
+m450-pigman-anger-set	B173PigmanAngerAccess.java:98#awaitMobMovement[awaitMobMovement(other)]	8192	packets	AI/COMBAT	non-analytic	use explicit tick-bounded poll or move to server-simulation lockstep, where Random is seeded
 m450-pigman-anger-set	B173PigmanAngerAccess.java:29#for(n<32)[bounded poll loop]	32	iterations	AI/COMBAT	non-analytic	move to server-simulation lockstep, where Random is seeded
+m450-pigman-anger-set	B173PigmanAngerAccess.java:66#for(attempt<3 && !hurt)[bounded poll loop]	3 && !hurt	iterations	AI/COMBAT	non-analytic	move to server-simulation lockstep, where Random is seeded
 m451-armor-reduction-set	B173ArmorReductionAccess.java:78#awaitMobSpawn[awaitMobSpawn(54)]	8192	packets	AI/COMBAT	non-analytic	use explicit tick-bounded poll or move to server-simulation lockstep, where Random is seeded
 m451-armor-reduction-set	B173ArmorReductionAccess.java:111#awaitIncomingHit[awaitIncomingHit(after)]	8192	packets	AI/COMBAT	non-analytic	use explicit tick-bounded poll or move to server-simulation lockstep, where Random is seeded
 m451-armor-reduction-set	B173ArmorReductionAccess.java:77#for(n<32)[bounded poll loop]	32	iterations	AI/COMBAT	non-analytic	move to server-simulation lockstep, where Random is seeded
@@ -787,8 +787,7 @@ m645-note-pitch-ladder	awaitPlayers(1x) + 6 deterministic waits[disconnect poll 
 m649-chest-access-constraints	ChestAccessConstraintsSmoke.java:75#observe[fixed-tick hold before assertion]	30	client-ticks	TIMING	timing-dependent	replace fixed observe(30) before assertion with predicate poll
 m65-peer-armor	PeerArmorSmoke.java:127#sustainTicks[tick observation window]	40	client-ticks	TIMING	timing-dependent	verify fixed sustainTicks(40) covers server TPS jitter
 m651-portal-invalid-frame	awaitPlayers(2x) + 7 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
-m652-portal-reentry-cooldown	PortalReentryCooldownSmoke.java:61#observe[fixed-tick hold before assertion]	20	client-ticks	TIMING	timing-dependent	replace fixed observe(20) before assertion with predicate poll
-m652-portal-reentry-cooldown	PortalReentryCooldownSmoke.java:59#awaitDimension[awaitDimension(-1)]	8192/90s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
+m652-portal-reentry-cooldown	PortalReentryCooldownSmoke.java:63#observe[fixed-tick hold before assertion]	20	client-ticks	TIMING	timing-dependent	replace fixed observe(20) before assertion with predicate poll
 m653-chunk-restart-persistence	ChunkRestartSmoke.java:89#observe[tick observation window]	100	client-ticks	TIMING	timing-dependent	verify fixed observe(100) covers server TPS jitter
 m653-chunk-restart-persistence	ChunkRestartSmoke.java:87#awaitRemoteChunkUnload[awaitRemoteChunkUnload(chunkX, chunkZ)]	8192/480s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
 m654-sky-brightness-cycle	Run(in-process/no-wait)[deterministic scenario actions]	0	none	DETERMINISTIC	0	none (deterministic)
