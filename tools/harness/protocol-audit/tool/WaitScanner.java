@@ -77,8 +77,8 @@ final class WaitScanner {
             int idx = source.indexOf("awaitSpread(");
             if (idx >= 0) {
                 out.add(new RawWait(scenario, name + ":" + SourceParsing.lineOf(source, idx) + "#awaitSpread",
-                        "MUSHROOM_SPREAD", "awaitSpread", "400*40", 16000L, "client-ticks",
-                        "brown+red mushroom random-tick spread (2 rows, 30 sources)", rel, true));
+                        "MUSHROOM_SPREAD", "awaitSpread", "1150*80", 92000L, "client-ticks",
+                        "brown+red mushroom random-tick spread (4 decks, 53 sources, 181 pairs)", rel, true));
             }
         }
     }
@@ -188,6 +188,7 @@ final class WaitScanner {
         while (m.find()) {
             String method = m.group(1), args = SourceParsing.extractArgs(src, m.end() - 1);
             if (SourceParsing.snippet(src, Math.max(0, m.start() - 35), 60).contains("void " + method)
+                    || SourceParsing.snippet(src, Math.max(0, m.start() - 25), 25).contains("WorldlineSmokeAwait")
                     || args.contains("BlockPosition ") || args.contains("int ")) continue;
             String bound = timeoutMs > 0 ? "8192/" + (timeoutMs / 1000L) + "s" : "8192";
             out.add(new RawWait(scenario, file + ":" + SourceParsing.lineOf(src, m.start()) + "#" + method,

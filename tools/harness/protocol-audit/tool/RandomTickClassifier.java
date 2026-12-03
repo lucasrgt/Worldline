@@ -11,10 +11,11 @@ final class RandomTickClassifier {
         int ticks = w.numericBound() > 0 ? (int) w.numericBound() : 0;
 
         if (w.kind().equals("MUSHROOM_SPREAD")) {
-            double pRow = RandomTickMath.anyHitFail(16000, 98.0D * RandomTickMath.DRAW_PROB / 1800.0D);
+            int windowTicks = ticks > 0 ? ticks : 92000;
+            double pRow = RandomTickMath.anyHitFail(windowTicks, 181.0D * RandomTickMath.DRAW_PROB / 1800.0D);
             double pTwo = -Math.expm1(2.0D * Math.log1p(-pRow));
-            long n9 = RandomTickMath.anyHitBound(98.0D * RandomTickMath.DRAW_PROB / 1800.0D);
-            return rt(w, "16000x2", "client-ticks", "2-row mushroom spread (98 pairs)", pTwo, n9,
+            long n9 = RandomTickMath.anyHitBound(181.0D * RandomTickMath.DRAW_PROB / 1800.0D);
+            return rt(w, windowTicks + "x2", "client-ticks", "4-deck mushroom spread (181 pairs)", pTwo, n9,
                     LOCKSTEP_FIX + " (or " + n9 + " ticks/row for <1e-9)");
         }
         if (s.equals("m574-mushroom-spread-set") && w.kind().equals("WSA") && ev.contains("mushroom")) {
@@ -30,11 +31,12 @@ final class RandomTickClassifier {
                     LOCKSTEP_FIX + " (or bound=" + n9 + " ticks, or pre-hydrate 3x3 wet farmland)");
         }
         if (s.equals("m571-redstone-ore-glow-set") && w.kind().equals("WSA")
-                && w.method().equals("observe") && ticks >= 1000) {
-            double p = RandomTickMath.singleStageAllFail(ticks, 1, RandomTickMath.DRAW_PROB);
+                && w.method().equals("awaitWorld") && w.site().contains("awaitOre") && ev.contains("dark")) {
+            int n = ticks > 0 ? ticks : 9600;
+            double p = RandomTickMath.singleStageAllFail(n, 1, RandomTickMath.DRAW_PROB);
             long n9 = RandomTickMath.singleStageAllBound(1, RandomTickMath.DRAW_PROB);
-            return rt(w, String.valueOf(ticks), "client-ticks", "glowing redstone ore 74->73 fade", p, n9,
-                    "replace fixed observe(" + ticks + ") with awaitBlock(" + n9 + ") or " + LOCKSTEP_FIX);
+            return rt(w, String.valueOf(n), "polls", "glowing redstone ore 74->73 fade", p, n9,
+                    "bound=" + n + " ticks (<1e-9); or " + LOCKSTEP_FIX);
         }
         if (s.equals("m609-sapling-dark-halt-set") && w.kind().equals("WSA") && ev.contains("sapling")) {
             double p = RandomTickMath.anyHitFail(ticks, 7.0D * RandomTickMath.DRAW_PROB / 30.0D);
@@ -86,20 +88,23 @@ final class RandomTickClassifier {
             return rt(w, String.valueOf(ticks), "polls", "2 cactus + 3 cane 16-stage growth", p, n9,
                     "raise bound to " + n9 + " ticks, or " + LOCKSTEP_FIX);
         }
-        if ((s.equals("m152-fire-wool-consumption") || s.equals("m343-fire-family-set"))
-                && w.kind().equals("SUSTAIN") && ticks >= 1000) {
-            int eff = s.equals("m343-fire-family-set") ? ticks + 48 : ticks + 8;
-            double[] res = RandomTickMath.fireWoolMarkov(eff);
+        if (s.equals("m343-fire-family-set") && w.kind().equals("WSA")
+                && w.method().equals("awaitWorld") && ev.contains("wool consumption")) {
+            double[] res = RandomTickMath.fireWoolMarkov(ticks + 48);
+            return rt(w, String.valueOf(ticks), "polls", "netherrack fire wool consumption",
+                    res[0], (long) res[1], "bound=" + ticks + " ticks (<1e-9); or " + LOCKSTEP_FIX);
+        }
+        if (s.equals("m152-fire-wool-consumption") && w.kind().equals("SUSTAIN") && ticks >= 1000) {
+            double[] res = RandomTickMath.fireWoolMarkov(ticks + 8);
             return rt(w, String.valueOf(ticks), "client-ticks", "netherrack fire wool consumption",
                     res[0], (long) res[1], "poll awaitBlock instead of fixed sustainTicks(" + ticks
                     + ") with bound=" + (long) res[1] + " ticks, or " + LOCKSTEP_FIX);
         }
         if (s.equals("m594-netherrack-fire-persist-set") && w.kind().equals("WSA")
-                && w.method().equals("observe") && ticks == 1200 && w.site().contains(":86#")) {
-            double[] res = RandomTickMath.firePlankExpire(2448);
-            return rt(w, "2448", "client-ticks", "plank fire expiry (2x1200 fixed observe)",
-                    res[0], (long) res[1], "poll awaitWorld until plank fire expires with bound="
-                    + (long) res[1] + " ticks, or " + LOCKSTEP_FIX);
+                && w.method().equals("awaitWorld") && ev.contains("plank fire")) {
+            double[] res = RandomTickMath.firePlankExpire(ticks + 48);
+            return rt(w, String.valueOf(ticks), "polls", "plank fire expiry",
+                    res[0], (long) res[1], "bound=" + ticks + " ticks (<1e-9); or " + LOCKSTEP_FIX);
         }
         if (s.equals("m413-fire-spread-set") && w.kind().equals("WSA") && ev.contains("fire spread")) {
             double[] res = RandomTickMath.firePlankSpreadMarkov(ticks);
@@ -132,13 +137,12 @@ final class RandomTickClassifier {
             return rt(w, String.valueOf(ticks), "polls", "3 unsupported leaves decay", p, n9,
                     "raise bound to " + n9 + " ticks, or " + LOCKSTEP_FIX);
         }
-        if (s.equals("m665-leaf-support-distance") && w.kind().equals("PROTO_AWAIT")
-                && w.method().equals("awaitBlock") && w.context().contains("farLeaf, AIR")) {
-            double p20m = RandomTickMath.singleStageAllFail(24000, 1, RandomTickMath.DRAW_PROB);
+        if (s.equals("m665-leaf-support-distance") && w.kind().equals("WSA")
+                && w.method().equals("awaitBlock") && ticks > 0) {
+            double p = RandomTickMath.singleStageAllFail(ticks, 1, RandomTickMath.DRAW_PROB);
             long n9 = RandomTickMath.singleStageAllBound(1, RandomTickMath.DRAW_PROB);
-            return rt(w, "8192/20m", "packets/s", "far leaf decay (unused windowTicks=7200; packet-bounded)",
-                    p20m, n9, "use WorldlineSmokeAwait.awaitBlock(farLeaf, AIR, " + n9
-                    + ") instead of packet-bounded awaitBlock");
+            return rt(w, String.valueOf(ticks), "polls", "far leaf decay at distance 5", p, n9,
+                    "bound=" + ticks + " ticks (<1e-9); or " + LOCKSTEP_FIX);
         }
         if (s.equals("m339-sapling-growth-set") && w.kind().equals("WSA")
                 && w.context().contains("random-tick sapling")) {
