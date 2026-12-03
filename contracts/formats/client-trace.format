@@ -29,6 +29,8 @@ kind lines
 header client-trace {version}
 doc docs/reference/client-simulation.md#trace-format-client-trace-1
 evidence tools/harness/clientstep/evidence/*.trace
+evidence evidence/b1.7.3/vanilla/client-seams/*.trace
+evidence evidence/1.2.5/vanilla/client-seams/*.trace
 type number /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?/
 type integer /[-+]?[0-9]+/
 type key-name /forward|back|left|right|jump|sneak|inventory|drop|escape|h[1-9]|[0-9]+/
