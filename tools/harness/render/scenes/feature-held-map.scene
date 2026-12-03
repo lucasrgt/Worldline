@@ -1,0 +1,28 @@
+render-scene 2
+# Visual criterion: first-person map canvas rendering. Camera player joins the world holding map_0
+# over a water-and-gold flat stage so MapItemRenderer paints colored terrain over the parchment.
+name feature-held-map
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 50.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+sequence ticks=4 step=2 partials=0.0
+held 0
+hotbar 0 358 1 0
+
+fill -16 63 -16 16 63 16 9 0
+fill -4 63 -4 4 63 4 41 0
+event 0 join-camera
+
+roi canvas 340 150 172 140 4 4

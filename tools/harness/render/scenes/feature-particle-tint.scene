@@ -1,0 +1,51 @@
+render-scene 2
+# Visual criterion: particle vertex color tint. Dense cluster of redstone dust particles spawned
+# at tick 0 against an obsidian wall and captured at ticks 1 and 2 (after onUpdate sets prevPos
+# and full puff texture index 7); particle-tint-white forces RGB=(1,1,1) turning crimson white.
+name feature-particle-tint
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.0 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+sequence ticks=3 step=1 from=1 partials=0.0
+
+fill -4 63 -2 4 63 6 49 0
+fill -4 64 4 4 68 4 49 0
+event 0 probe particle reddust 0.20 65.35 1.4 0 0 0
+event 0 probe particle reddust 0.35 65.35 1.4 0 0 0
+event 0 probe particle reddust 0.50 65.35 1.4 0 0 0
+event 0 probe particle reddust 0.65 65.35 1.4 0 0 0
+event 0 probe particle reddust 0.80 65.35 1.4 0 0 0
+event 0 probe particle reddust 0.20 65.48 1.4 0 0 0
+event 0 probe particle reddust 0.35 65.48 1.4 0 0 0
+event 0 probe particle reddust 0.50 65.48 1.4 0 0 0
+event 0 probe particle reddust 0.65 65.48 1.4 0 0 0
+event 0 probe particle reddust 0.80 65.48 1.4 0 0 0
+event 0 probe particle reddust 0.20 65.62 1.4 0 0 0
+event 0 probe particle reddust 0.35 65.62 1.4 0 0 0
+event 0 probe particle reddust 0.50 65.62 1.4 0 0 0
+event 0 probe particle reddust 0.65 65.62 1.4 0 0 0
+event 0 probe particle reddust 0.80 65.62 1.4 0 0 0
+event 0 probe particle reddust 0.20 65.76 1.4 0 0 0
+event 0 probe particle reddust 0.35 65.76 1.4 0 0 0
+event 0 probe particle reddust 0.50 65.76 1.4 0 0 0
+event 0 probe particle reddust 0.65 65.76 1.4 0 0 0
+event 0 probe particle reddust 0.80 65.76 1.4 0 0 0
+event 0 probe particle reddust 0.20 65.90 1.4 0 0 0
+event 0 probe particle reddust 0.35 65.90 1.4 0 0 0
+event 0 probe particle reddust 0.50 65.90 1.4 0 0 0
+event 0 probe particle reddust 0.65 65.90 1.4 0 0 0
+event 0 probe particle reddust 0.80 65.90 1.4 0 0 0
+
+roi dust 340 160 176 160 4 4

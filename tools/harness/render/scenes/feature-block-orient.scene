@@ -1,0 +1,26 @@
+render-scene 1
+# Visual criterion: metadata-driven block sub-box orientation. West-facing oak stair (meta=1)
+# against obsidian; stair-orient-flat forces meta=0 flipping the upper step to the opposite half.
+name feature-block-orient
+world flat
+seed 17320110707
+preload 3
+camera 0.5 63.1 -0.2 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -6 63 -4 6 63 8 49 0
+fill -6 64 6 6 70 6 49 0
+block 0 64 2 53 1
+
+roi left 360 190 50 50 2 2
+roi right 444 190 50 50 2 2

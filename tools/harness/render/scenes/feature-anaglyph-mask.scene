@@ -1,0 +1,28 @@
+render-scene 1
+# Visual criterion: anaglyph color-channel write mask. White wool pillar against obsidian in
+# anaglyph stereo; anaglyph-mask-off forces glColorMask(true,true,true,true) erasing the red/cyan
+# stereo fringes along the vertical edges.
+name feature-anaglyph-mask
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.5 -0.8 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+anaglyph 1
+health 20
+air 300
+
+fill -6 63 -2 6 63 8 49 0
+fill -6 64 6 6 70 6 49 0
+fill 0 64 2 0 67 2 35 0
+
+roi edge-l 335 160 56 160 2 4
+roi edge-r 465 160 56 160 2 4

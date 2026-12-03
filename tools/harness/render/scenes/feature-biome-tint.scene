@@ -1,0 +1,23 @@
+render-scene 1
+# Visual criterion: biome grass color multiplier. Looking straight down at a flat grass floor in
+# daylight; biome-tint-off returns 0xFFFFFF from BlockGrass.colorMultiplier turning green grey.
+name feature-biome-tint
+world flat
+seed 17320110707
+preload 3
+camera 0.5 68.0 0.5 0.0 90.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -4 63 -4 4 63 4 2 0
+
+roi grass 340 160 176 160 4 4
