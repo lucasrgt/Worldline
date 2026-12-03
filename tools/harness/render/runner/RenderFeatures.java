@@ -17,6 +17,10 @@ final class RenderFeatures {
   record Criterion(String feature, String ablation, String scene, String metric,
       List<String> rois, double threshold) {}
 
+  private static final List<String> VIGNETTE = List.of("centre", "top-left", "mid-left",
+      "bottom-left");
+  private static final List<String> AO = List.of("flat", "edge-z", "edge-x", "corner");
+
   static final List<Criterion> CRITERIA = List.of(
       new Criterion("GUI block icon lighting", "gui-item-light-flat", "feature-gui-block-light",
           "face-ratio", List.of("wool-top", "wool-left", "wool-right"), 0.03),
@@ -35,12 +39,61 @@ final class RenderFeatures {
       new Criterion("Dropped item spin speed", "item-spin", "anim-item-spin-bob",
           "roi-motion", List.of("diamond", "log"), 4.6),
       new Criterion("Dropped item bob speed", "item-bob", "anim-item-spin-bob",
-          "roi-motion", List.of("diamond", "log"), 4.6));
+          "roi-motion", List.of("diamond", "log"), 4.6),
+      new Criterion("Light curve (glowstone)", "light-linear", "feature-light-ramp",
+          "face-ratio", levels("g", 13, "g14"), 0.03),
+      new Criterion("Light curve (torch)", "light-linear", "feature-light-ramp",
+          "face-ratio", levels("t", 14, "g14"), 0.03),
+      new Criterion("Torch light level", "torch-light-15", "feature-light-ramp",
+          "face-ratio", levels("t", 14, "g14"), 0.03),
+      new Criterion("Darkness at light 0", "light-floor", "feature-light-ramp",
+          "roi-mean", List.of("g0", "t0", "dark"), 2.0),
+      new Criterion("Darkness at light 0", "light-floor", "feature-night-sky",
+          "roi-mean", List.of("ground"), 2.0),
+      new Criterion("Night sky light", "night-skylight", "feature-night-sky",
+          "roi-mean", List.of("ground"), 2.0),
+      new Criterion("Night fog and sky", "night-fog", "feature-night-sky",
+          "roi-mean", List.of("horizon"), 2.0),
+      new Criterion("Star count", "star-count", "feature-night-sky",
+          "blob-count", List.of("stars"), 0.15),
+      new Criterion("Star size", "star-size", "feature-night-sky",
+          "blob-size", List.of("stars"), 0.15),
+      new Criterion("Star brightness", "star-bright", "feature-night-sky",
+          "blob-luma", List.of("stars"), 8.0),
+      new Criterion("No stars by day", "stars-by-day", "feature-sun",
+          "blob-count", List.of("day-stars"), 0.15),
+      new Criterion("Sun size", "sun-size", "feature-sun",
+          "blob-pixels", List.of("sun"), 0.15),
+      new Criterion("Sun position", "celestial-linear", "feature-sun",
+          "blob-centroid", List.of("sun"), 3.0),
+      new Criterion("Moon size", "moon-size", "feature-moon",
+          "blob-pixels", List.of("moon"), 0.15),
+      new Criterion("Moon position", "celestial-linear", "feature-moon",
+          "blob-centroid", List.of("moon"), 3.0),
+      new Criterion("Vignette in the dark", "no-vignette", "feature-vignette-cave",
+          "face-ratio", VIGNETTE, 0.05),
+      new Criterion("Vignette follows light", "vignette-inverted", "feature-vignette-cave",
+          "face-ratio", VIGNETTE, 0.05),
+      new Criterion("Vignette follows light", "vignette-inverted", "feature-vignette-day",
+          "face-ratio", VIGNETTE, 0.05),
+      new Criterion("No vignette when fast", "vignette-fast", "feature-vignette-fast",
+          "face-ratio", VIGNETTE, 0.05),
+      new Criterion("Smooth lighting on", "ao-inverted", "feature-ao-on",
+          "face-ratio", AO, 0.03),
+      new Criterion("Smooth lighting off", "ao-inverted", "feature-ao-off",
+          "face-ratio", AO, 0.03),
+      new Criterion("Smooth lighting fast", "ao-inverted", "feature-ao-fast",
+          "face-ratio", AO, 0.03),
+      new Criterion("Smooth lighting weights", "ao-face-weight", "feature-ao-on",
+          "face-ratio", AO, 0.03));
 
   /** The scenes the noise runs render: every criterion scene and one scene per kind. */
   static final List<String> NOISE_SCENES = List.of("feature-gui-block-light",
       "feature-face-light", "feature-hotbar-select", "feature-sky-sunset", "anim-item-spin-bob",
-      "terrain-day-fancy", "opt-cave-ao-on", "gui-inventory", "gui-main-menu", "anim-block-break");
+      "terrain-day-fancy", "opt-cave-ao-on", "gui-inventory", "gui-main-menu", "anim-block-break",
+      "feature-light-ramp", "feature-night-sky", "feature-moon", "feature-sun",
+      "feature-vignette-day", "feature-vignette-cave", "feature-vignette-fast", "feature-ao-on",
+      "feature-ao-off", "feature-ao-fast");
 
   /**
    * Legitimate renderer noise: llvmpipe settings that change rasterization or shader code but
@@ -65,9 +118,30 @@ final class RenderFeatures {
           List.of("terrain-day-fancy", "terrain-day-fast", "blocks-showcase",
               "block-closeup-slabs-stairs", "feature-face-light")),
       new Defect("light-linear", "Light curve",
-          List.of("terrain-night", "opt-cave-ao-on", "terrain-nether")),
+          List.of("terrain-night", "opt-cave-ao-on", "terrain-nether", "feature-light-ramp")),
+      new Defect("torch-light-15", "Torch light level",
+          List.of("terrain-night", "opt-cave-ao-on", "feature-light-ramp")),
+      new Defect("light-floor", "Darkness at light 0",
+          List.of("opt-cave-ao-on", "hud-vignette-cave", "feature-light-ramp",
+              "feature-night-sky")),
+      new Defect("night-skylight", "Night sky light",
+          List.of("terrain-night", "opt-ao-night-on", "feature-night-sky")),
+      new Defect("night-fog", "Night fog and sky",
+          List.of("terrain-night", "feature-night-sky")),
+      new Defect("star-count", "Star count", List.of("feature-night-sky", "feature-moon")),
+      new Defect("star-size", "Star size", List.of("feature-night-sky", "feature-moon")),
+      new Defect("star-bright", "Star brightness", List.of("feature-night-sky", "feature-moon")),
+      new Defect("stars-by-day", "No stars by day",
+          List.of("terrain-day-fancy", "opt-sky-clouds-fancy", "feature-sun")),
+      new Defect("sun-size", "Sun size", List.of("feature-sun")),
+      new Defect("moon-size", "Moon size", List.of("feature-moon")),
+      new Defect("celestial-linear", "Sun and moon position",
+          List.of("terrain-night", "feature-sky-sunset", "feature-sun", "feature-moon")),
       new Defect("ao-inverted", "Smooth lighting follows the option",
-          List.of("opt-cave-ao-on", "opt-cave-ao-off", "noise-block-edges-seams")),
+          List.of("opt-cave-ao-on", "opt-cave-ao-off", "noise-block-edges-seams",
+              "feature-ao-on", "feature-ao-off", "feature-ao-fast")),
+      new Defect("ao-face-weight", "Smooth lighting weights",
+          List.of("opt-cave-ao-on", "noise-block-edges-seams", "feature-ao-on")),
       new Defect("no-fog", "Fog present",
           List.of("terrain-day-fancy", "terrain-nether", "terrain-underwater", "opt-lava-fog")),
       new Defect("fog-start", "Fog start distance",
@@ -97,13 +171,28 @@ final class RenderFeatures {
       new Defect("font-shadow-off", "Font shadow",
           List.of("gui-main-menu", "gui-options", "hud-overlays", "feature-hotbar-select")),
       new Defect("no-vignette", "Vignette",
-          List.of("terrain-day-fancy", "opt-cave-ao-on")),
+          List.of("terrain-day-fancy", "opt-cave-ao-on", "feature-vignette-day",
+              "feature-vignette-cave")),
+      new Defect("vignette-inverted", "Vignette follows light",
+          List.of("hud-vignette-day", "hud-vignette-cave", "feature-vignette-day",
+              "feature-vignette-cave")),
+      new Defect("vignette-fast", "No vignette when fast",
+          List.of("terrain-day-fast", "opt-cave-fast", "feature-vignette-fast")),
       new Defect("hurt-tint-off", "Damage tint",
           List.of("entity-hurt-effects", "anim-entity-hurt")),
       new Defect("crack-reverse", "Block-break crack stage order",
           List.of("anim-block-break")));
 
   private RenderFeatures() {
+  }
+
+  /** {@code head}, then {@code prefix + level} for each level from {@code top} down to 0. */
+  private static List<String> levels(String prefix, int top, String... head) {
+    List<String> out = new java.util.ArrayList<>(List.of(head));
+    for (int level = top; level >= 0; level--) {
+      out.add(prefix + level);
+    }
+    return List.copyOf(out);
   }
 
   /** Prints the criteria table; false when a criterion lacks its noise margin or signal gap. */

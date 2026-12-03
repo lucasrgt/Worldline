@@ -1,0 +1,30 @@
+render-scene 1
+name feature-ao-off
+world flat
+seed 17320110707
+preload 3
+camera 5.0 72.0 1.0 0.0 90.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+ambient-occlusion 0
+
+fill -6 63 -8 14 63 10 35 0
+fill 0 64 4 8 65 4 35 0
+fill 8 64 -4 8 65 4 35 0
+
+roi flat 467 280 16 16 1 1
+roi edge-z 467 136 16 16 1 1
+roi edge-x 323 280 16 16 1 1
+roi corner 323 136 16 16 1 1
+
+# Visual criterion: no smooth lighting with the option off. The feature-ao-on floor and walls,
+# fancy graphics, smooth lighting off: the floor beside the walls reads as the open floor.

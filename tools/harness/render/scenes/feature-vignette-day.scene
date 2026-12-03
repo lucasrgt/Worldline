@@ -1,0 +1,28 @@
+render-scene 1
+name feature-vignette-day
+world flat
+seed 17320110707
+preload 3
+camera 0.0 80.0 0.0 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+
+fill -32 64 18 32 96 18 35 0
+
+roi centre 300 160 96 96 1 1
+roi top-left 0 0 96 96 1 1
+roi mid-left 0 192 96 96 1 1
+roi bottom-left 0 384 96 96 1 1
+
+# Visual criterion: vignette by day. A white wool wall in full sky light at noon fills the view;
+# the player's brightness is 1.0, so the settled vignette is gone. Left regions only: the toast
+# and the arm cover the right corners.
