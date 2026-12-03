@@ -1,0 +1,333 @@
+client-script 1
+seed 4909
+world flat
+render frames
+rand-seed 901
+dist-seed 902
+math-seed 903
+entity-seed 904
+container-seed 905
+display-seed 906
+difficulty 2
+ticks 480
+digest-every 40
+entity-radius 16
+trace 3
+
+# BlockChest: all 4 facings, E/W + N/S double chests, 3-chest denial, obstructed halves, break/spill
+@ 3 clear
+@ 4 give 0 54 16 0 # chests
+@ 5 give 1 279 1 0 # diamond axe
+@ 6 give 2 1 16 0 # stone
+@ 7 give 3 77 16 0 # stone buttons
+@ 8 give 4 69 16 0 # levers
+@ 9 give 5 50 16 0 # torches
+@ 10 give 6 65 16 0 # ladders
+@ 11 give 7 96 16 0 # trapdoors
+@ 12 give 8 106 16 0 # vines
+
+# Place chests in 4 directions & test double-chest + 3rd-chest denial
+@ 14 key h1 down
+@ 15 key h1 up
+@ 16 tp 0.5 0 0.5
+@ 17 look 0 65
+@ 19 mouse 1 down # place chest at (0,0,1)
+@ 20 mouse 1 up
+@ 22 look -25 55
+@ 24 mouse 1 down # place chest at (1,0,1) -> E/W double chest
+@ 25 mouse 1 up
+@ 27 look -45 48
+@ 29 mouse 1 down # 3rd adjacent chest denied by canPlaceBlockAt!
+@ 30 mouse 1 up
+@ 32 look 0 65
+@ 34 mouse 1 down # open double chest
+@ 35 mouse 1 up
+@ 37 slot 54 0 # put stone inside chest
+@ 38 slot 0 0
+@ 40 key escape down
+@ 41 key escape up
+@ 43 set 1 1 1 1 0 # obstruct second half of double chest -> refused!
+@ 45 mouse 1 down
+@ 46 mouse 1 up
+@ 48 set 1 1 1 0 0
+@ 50 key h2 down # diamond axe break chest to spill contents
+@ 51 key h2 up
+@ 52 mouse 0 down
+@ 62 mouse 0 up
+
+# N/S double chest + all 4 facing chests via ItemBlock
+@ 64 key h1 down
+@ 65 key h1 up
+@ 66 tp 4.5 0 0.5
+@ 67 look 0 60
+@ 69 mouse 1 down # place N/S chest 1
+@ 70 mouse 1 up
+@ 71 tp 4.5 0 3.5
+@ 72 look 180 55
+@ 74 mouse 1 down # place N/S chest 2 adjacent -> N/S pair!
+@ 75 mouse 1 up
+@ 77 set 4 1 1 1 0 # block North half
+@ 79 mouse 1 down
+@ 80 mouse 1 up
+@ 82 set 4 1 1 0 0
+@ 83 mouse 1 down # open unobstructed N/S chest
+@ 84 mouse 1 up
+@ 86 key escape down
+@ 87 key escape up
+
+# 4-sided Stone Pillar at (10, 0..2, 2): Button (1..4), Lever (1..6), Torch (1..5), Ladder (2..5), Trapdoor, Vine
+@ 90 fill 10 0 2 10 2 2 1 0
+@ 92 tp 10.5 0 0.5
+@ 93 look 0 15 # South side -> North face of (10,1,2)
+@ 95 key h4 down # buttons
+@ 96 key h4 up
+@ 97 mouse 1 down
+@ 98 mouse 1 up
+@ 100 mouse 1 down # click button!
+@ 101 mouse 1 up
+@ 103 tp 10.5 0 4.5
+@ 104 look 180 15 # opposite face
+@ 106 mouse 1 down
+@ 107 mouse 1 up
+@ 109 mouse 1 down
+@ 110 mouse 1 up
+@ 112 tp 8.5 0 2.5
+@ 113 look -90 15 # West face
+@ 115 mouse 1 down
+@ 116 mouse 1 up
+@ 118 mouse 1 down
+@ 119 mouse 1 up
+@ 121 tp 12.5 0 2.5
+@ 122 look 90 15 # East face
+@ 124 mouse 1 down
+@ 125 mouse 1 up
+@ 127 mouse 1 down
+@ 128 mouse 1 up
+
+# Levers on all 4 walls + both floor orientations (X & Z), flip on/off
+@ 131 fill 10 0 2 10 2 2 1 0 # reset clean pillar? Put new pillar at (15,0..2,2)
+@ 132 fill 15 0 2 15 2 2 1 0
+@ 133 key h5 down # levers
+@ 134 key h5 up
+@ 135 tp 15.5 0 0.5
+@ 136 look 0 15
+@ 138 mouse 1 down # wall lever N
+@ 139 mouse 1 up
+@ 141 mouse 1 down # flip
+@ 142 mouse 1 up
+@ 144 tp 15.5 0 4.5
+@ 145 look 180 15
+@ 147 mouse 1 down # wall lever S
+@ 148 mouse 1 up
+@ 150 mouse 1 down # flip
+@ 151 mouse 1 up
+@ 153 tp 13.5 0 2.5
+@ 154 look -90 15
+@ 156 mouse 1 down # wall lever W
+@ 157 mouse 1 up
+@ 159 mouse 1 down
+@ 160 mouse 1 up
+@ 162 tp 17.5 0 2.5
+@ 163 look 90 15
+@ 165 mouse 1 down # wall lever E
+@ 166 mouse 1 up
+@ 168 look 90 70 # floor lever Z
+@ 170 mouse 1 down
+@ 171 mouse 1 up
+@ 173 mouse 1 down # flip
+@ 174 mouse 1 up
+@ 176 tp 19.5 0 2.5
+@ 177 look 0 70 # floor lever X
+@ 179 mouse 1 down
+@ 180 mouse 1 up
+@ 182 mouse 1 down # flip
+@ 183 mouse 1 up
+
+# Torches (4 walls + top), Ladders (4 walls), Trapdoors (4 walls), Vines (4 walls)
+@ 186 fill 20 0 2 20 2 2 1 0
+@ 187 key h6 down # torches
+@ 188 key h6 up
+@ 189 tp 20.5 0 0.5
+@ 190 look 0 15
+@ 191 mouse 1 down
+@ 192 mouse 1 up
+@ 194 tp 20.5 0 4.5
+@ 195 look 180 15
+@ 196 mouse 1 down
+@ 197 mouse 1 up
+@ 199 tp 18.5 0 2.5
+@ 200 look -90 15
+@ 201 mouse 1 down
+@ 202 mouse 1 up
+@ 204 tp 22.5 0 2.5
+@ 205 look 90 15
+@ 206 mouse 1 down
+@ 207 mouse 1 up
+@ 209 set 20 3 2 50 5 # standing torch on top
+
+@ 212 fill 25 0 2 25 2 2 1 0
+@ 213 key h7 down # ladders
+@ 214 key h7 up
+@ 215 tp 25.5 0 0.5
+@ 216 look 0 15
+@ 217 mouse 1 down
+@ 218 mouse 1 up
+@ 220 tp 25.5 0 4.5
+@ 221 look 180 15
+@ 222 mouse 1 down
+@ 223 mouse 1 up
+@ 225 tp 23.5 0 2.5
+@ 226 look -90 15
+@ 227 mouse 1 down
+@ 228 mouse 1 up
+@ 230 tp 27.5 0 2.5
+@ 231 look 90 15
+@ 232 mouse 1 down
+@ 233 mouse 1 up
+
+@ 236 fill 30 0 2 30 2 2 1 0
+@ 237 key h8 down # trapdoors
+@ 238 key h8 up
+@ 239 tp 30.5 0 0.5
+@ 240 look 0 15
+@ 241 mouse 1 down
+@ 242 mouse 1 up
+@ 244 mouse 1 down # open trapdoor
+@ 245 mouse 1 up
+@ 247 tp 30.5 0 4.5
+@ 248 look 180 15
+@ 249 mouse 1 down
+@ 250 mouse 1 up
+@ 252 mouse 1 down
+@ 253 mouse 1 up
+@ 255 key h9 down # vines on pillar
+@ 256 key h9 up
+@ 257 tp 28.5 0 2.5
+@ 258 look -90 15
+@ 259 mouse 1 down
+@ 260 mouse 1 up
+@ 262 tp 32.5 0 2.5
+@ 263 look 90 15
+@ 264 mouse 1 down
+@ 265 mouse 1 up
+
+# ItemSlab (bottom, top upside-down, double slab 43), Doors (4 orientations + top/bottom click), Panes, Pistons (UP/DOWN/N/S + block resist)
+@ 270 clear
+@ 271 give 0 44 16 0 # stone slab
+@ 272 give 1 44 8 4 # brick slab
+@ 273 give 2 324 8 0 # wooden door
+@ 274 give 3 330 4 0 # iron door
+@ 275 give 4 101 8 0 # iron bars
+@ 276 give 5 102 8 0 # glass panes
+@ 277 give 6 33 4 0 # pistons
+@ 278 give 7 29 4 0 # sticky pistons
+@ 279 give 8 325 1 0 # empty bucket
+
+@ 281 set 0 0 10 1 0
+@ 282 set 0 1 10 1 0
+@ 283 tp 0.5 0 8.5
+@ 284 key h1 down # stone slabs
+@ 285 key h1 up
+@ 286 look 0 5 # aim upper half of (0,1,10) -> upside-down slab!
+@ 288 mouse 1 down
+@ 289 mouse 1 up
+@ 291 look 0 65 # bottom slab on ground -> double slab
+@ 292 mouse 1 down
+@ 293 mouse 1 up
+@ 294 mouse 1 down
+@ 295 mouse 1 up
+
+# Wooden & Iron Doors: place all 4 yaws, click top half & bottom half, toggle with redstone
+@ 298 key h3 down # wooden door
+@ 299 key h3 up
+@ 300 tp 5.5 0 8.5
+@ 301 look 0 60
+@ 302 mouse 1 down
+@ 303 mouse 1 up
+@ 305 look 0 10 # top half of door
+@ 306 mouse 1 down
+@ 307 mouse 1 up
+@ 309 look 0 38 # bottom half of door
+@ 310 mouse 1 down
+@ 311 mouse 1 up
+@ 313 look 90 60
+@ 314 mouse 1 down
+@ 315 mouse 1 up
+@ 317 look -90 60
+@ 318 mouse 1 down
+@ 319 mouse 1 up
+@ 321 look 180 60
+@ 322 mouse 1 down
+@ 323 mouse 1 up
+@ 325 key h4 down # iron door click test (refuses manual open)
+@ 326 key h4 up
+@ 328 tp 8.5 0 8.5
+@ 329 look 0 60
+@ 330 mouse 1 down
+@ 331 mouse 1 up
+@ 333 look 0 38
+@ 334 mouse 1 down # iron door refuses manual toggle
+@ 335 mouse 1 up
+
+# Iron bars (101) & glass panes (102) in NSEW + cross patterns
+@ 338 set 12 0 10 101 0
+@ 339 set 13 0 10 101 0
+@ 340 set 11 0 10 101 0
+@ 341 set 12 0 9 101 0
+@ 342 set 12 0 11 101 0
+@ 343 set 16 0 10 102 0
+@ 344 set 17 0 10 102 0
+@ 345 set 15 0 10 102 0
+@ 346 set 16 0 9 102 0
+@ 347 set 16 0 11 102 0
+
+# Pistons (UP=1, DOWN=0, N=2, S=3, W=4, E=5): crush flower/tallgrass, block on chest/bedrock/extended piston
+@ 352 set -5 0 10 33 1 # facing UP
+@ 353 set -5 1 10 37 0 # yellow flower above -> crushed on extend!
+@ 354 set -5 0 9 76 5 # power UP piston
+@ 358 set -5 0 9 0 0
+@ 361 set -8 3 10 29 0 # sticky piston facing DOWN
+@ 362 set -8 2 10 4 0
+@ 363 set -8 3 9 76 5 # push down
+@ 367 set -8 3 9 0 0 # retract sticky UP
+@ 370 set -10 0 10 33 5 # facing +X into chest (TileEntity rejected)
+@ 371 set -9 0 10 54 0
+@ 372 set -11 0 10 76 5
+@ 376 set -13 0 10 33 5 # facing +X into bedrock (7 rejected)
+@ 377 set -12 0 10 7 0
+@ 378 set -14 0 10 76 5
+
+# Redstone Wire cross + staircase + Bed 4 orientations + bucket on water/lava/empty
+@ 385 fill 0 0 15 4 0 19 0 0
+@ 386 set 2 0 17 55 0 # center cross
+@ 387 set 1 0 17 55 0
+@ 388 set 3 0 17 55 0
+@ 389 set 2 0 16 55 0
+@ 390 set 2 0 18 55 0
+@ 391 set 4 0 17 1 0
+@ 392 set 4 1 17 55 0 # step up wire
+@ 393 set 0 0 17 76 5 # power wire cross
+@ 398 set 0 0 17 0 0 # unpower wire cross
+@ 405 set -2 0 17 11 0 # lava
+@ 406 set -4 0 17 9 0 # water
+@ 408 tp -2.5 0 15.5
+@ 409 look 0 50
+@ 411 key h9 down # empty bucket on lava
+@ 412 key h9 up
+@ 414 mouse 1 down # pick up lava
+@ 415 mouse 1 up
+@ 417 mouse 1 down # place lava back
+@ 418 mouse 1 up
+@ 422 set -2 0 17 0 0
+@ 425 mouse 1 down # empty bucket click air
+@ 426 mouse 1 up
+
+# Test remaining blocks: pumpkin, jack o lantern, cactus, reed, snow block/layer, fence, nether brick fence, web, soul sand, mycelium, end stone, bookshelf
+@ 430 set 0 0 22 86 0 # pumpkin
+@ 431 set 1 0 22 91 0 # jack o lantern
+@ 432 set 2 0 22 113 0 # nether brick fence
+@ 433 set 3 0 22 85 0 # wood fence
+@ 434 set 4 0 22 78 0 # snow layer
+@ 435 set 5 0 22 80 0 # snow block
+@ 436 set 6 0 22 121 0 # end stone
+@ 437 set 7 0 22 112 0 # nether brick

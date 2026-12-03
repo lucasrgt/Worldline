@@ -1,0 +1,450 @@
+client-script 1
+# Targeted 1.2.5 client logic tail Part 1: Chests (4 yaws/double/triple-reject/blocked/ocelot/break),
+# Furnaces (fuels/shift-click), Pickaxes vs Ores (full break), Pistons (6 dirs/push/pull/limits),
+# Buttons & Levers driving pistons/doors/wire/repeaters (+ timer auto-off + support break),
+# Redstone Wire & Repeaters, Dispensers (all classes + removal), Golems (with standing support!),
+# Vines/Shears, ItemReed, Buckets/Cow Milk/Fluids/Fire, Minecarts (Chest/Furnace/Empty/collisions/rails),
+# Boats (wall crash), Fishing (catch/entity/retract), Paintings, Arrows.
+seed 4911
+world flat
+render frames
+rand-seed 411
+dist-seed 412
+math-seed 413
+entity-seed 414
+container-seed 415
+display-seed 416
+difficulty 2
+ticks 580
+digest-every 116
+entity-radius 24
+trace 2
+
+# 0. Setup growing vines early so 250+ random ticks spread them
+@ 1 fill -2 -1 2 12 -1 12 1 0
+@ 1 fill 28 0 6 28 4 6 4 0
+@ 1 set 28 1 5 106 1
+@ 1 set 28 2 5 106 1
+@ 1 set 28 3 5 106 1
+@ 1 set 29 3 6 106 4
+@ 1 set 27 3 6 106 2
+
+# 1. Chest placement across ALL 4 yaws (0, 90, 180, -90), triple chest reject, opaque + ocelot block, slot ops, break
+@ 1 give 0 54 16 0
+@ 1 give 1 4 16 0
+@ 1 give 2 279 1 0 # diamond axe
+@ 2 tp 0.5 0 2.5
+@ 3 look 0 58
+@ 4 key h1 down
+@ 5 key h1 up
+@ 6 mouse 1 down # Chest 1 at (0,0,3) yaw 0
+@ 7 mouse 1 up
+@ 8 tp 1.5 0 2.5
+@ 9 mouse 1 down # Chest 2 at (1,0,3) -> double chest E-W
+@ 10 mouse 1 up
+@ 11 tp 2.5 0 2.5
+@ 12 mouse 1 down # try 3rd adjacent chest at (2,0,3) -> rejected by canPlaceBlockAt!
+@ 13 mouse 1 up
+@ 14 tp 0.5 0 4.5 # Chest facing yaw 180
+@ 15 look 180 58
+@ 16 mouse 1 down
+@ 17 mouse 1 up
+@ 18 tp -1.5 0 3.5 # Chest facing yaw -90
+@ 19 look -90 58
+@ 20 mouse 1 down
+@ 21 mouse 1 up
+@ 22 set 0 1 3 4 0 # opaque block over chest 1 -> blocked!
+@ 23 tp 0.5 0 1.5
+@ 24 look 0 38
+@ 25 mouse 1 down
+@ 26 mouse 1 up
+@ 27 set 0 1 3 0 0 # replace solid block with sitting Ocelot on chest!
+@ 28 spawn Ozelot 0 1 3
+@ 29 mouse 1 down
+@ 30 mouse 1 up
+@ 31 kill 4
+@ 32 mouse 1 down # open unblocked double chest
+@ 33 mouse 1 up
+@ 35 slot 81 0
+@ 36 slot 0 0
+@ 37 hover 0
+@ 38 slot 82 1 # half-stack via right click
+@ 39 slot 1 1
+@ 40 key 42 down
+@ 41 slot 82 0 # shift-click into chest
+@ 42 slot 0 0 # shift-click out of chest
+@ 43 key 42 up
+@ 44 slot 82 2 # middle-click
+@ 45 outside 1
+@ 46 outside 0
+@ 47 key escape down
+@ 48 key escape up
+@ 50 tp 4.5 0 5.5 # N-S double chest placed from yaw 90
+@ 51 look 90 58
+@ 52 mouse 1 down
+@ 53 mouse 1 up
+@ 54 tp 4.5 0 6.5
+@ 55 mouse 1 down
+@ 56 mouse 1 up
+@ 57 tp 0.5 0 1.5 # break chest (0,0,3) -> dropContents!
+@ 58 look 0 38
+@ 59 key h3 down
+@ 60 key h3 up
+@ 61 mouse 0 down
+@ 71 mouse 0 up
+
+# 2. Furnace: coal, charcoal, lava bucket, sapling, blaze rod + shift-clicks (smelts output!)
+@ 72 clear
+@ 73 set -4 0 4 61 0
+@ 74 set -6 0 4 61 0
+@ 75 give 0 263 4 0 # coal
+@ 76 give 1 263 2 1 # charcoal
+@ 77 give 2 327 1 0 # lava bucket
+@ 78 give 3 319 4 0 # raw porkchop
+@ 79 give 4 15 4 0 # iron ore
+@ 80 give 5 6 4 0 # sapling
+@ 81 give 6 369 2 0 # blaze rod
+@ 82 tp -3.5 0 2.5
+@ 83 look 0 40
+@ 84 mouse 1 down
+@ 85 mouse 1 up
+@ 87 key 42 down # shift-click iron ore & charcoal into furnace 1
+@ 88 slot 34 0
+@ 89 slot 31 0
+@ 90 key 42 up
+@ 91 slot 30 0 # fuel swap coal <-> lava bucket
+@ 92 slot 1 0
+@ 93 slot 32 0
+@ 94 slot 1 0
+@ 95 key escape down
+@ 96 key escape up
+@ 98 tp -5.5 0 2.5 # furnace 2: sapling + raw porkchop
+@ 99 mouse 1 down
+@ 100 mouse 1 up
+@ 102 slot 33 0
+@ 103 slot 0 0
+@ 104 slot 35 0
+@ 105 slot 1 0
+@ 106 key escape down
+@ 107 key escape up
+
+# 3. ItemPickaxe & BlockOre: wooden (fail/slow) & diamond (full break >= 18 ticks!) on Ores
+@ 108 clear
+@ 109 give 0 270 1 0 # wooden pickaxe
+@ 110 give 1 278 1 0 # diamond pickaxe
+@ 111 set -10 0 4 49 0 # obsidian
+@ 112 set -11 0 4 56 0 # diamond ore
+@ 113 set -12 0 4 21 0 # lapis ore
+@ 114 set -13 0 4 16 0 # coal ore
+@ 115 set -14 0 4 14 0 # gold ore
+@ 116 set -15 0 4 73 0 # redstone ore
+@ 117 tp -9.5 0 2.5
+@ 118 look 0 42
+@ 119 key h1 down
+@ 120 key h1 up
+@ 121 mouse 0 down
+@ 124 mouse 0 up
+@ 125 key h2 down
+@ 126 key h2 up
+@ 127 tp -10.5 0 2.5 # mine Diamond Ore (18 ticks)
+@ 128 mouse 0 down
+@ 146 mouse 0 up
+@ 147 tp -11.5 0 2.5 # mine Lapis Ore (18 ticks)
+@ 148 mouse 0 down
+@ 166 mouse 0 up
+@ 167 tp -12.5 0 2.5 # mine Coal Ore (16 ticks)
+@ 168 mouse 0 down
+@ 184 mouse 0 up
+@ 185 tp -13.5 0 2.5 # mine Gold Ore (16 ticks)
+@ 186 mouse 0 down
+@ 202 mouse 0 up
+@ 203 tp -14.5 0 2.5 # walk/punch Redstone Ore
+@ 204 mouse 0 down
+@ 220 mouse 0 up
+
+# 4. Buttons & Levers driving Pistons/Doors/Repeaters/Wire + Button 20-tick auto-off + support break!
+@ 221 clear
+@ 222 set 10 0 8 4 0 # button anchor block
+@ 223 set 10 1 8 4 0
+@ 224 set 10 -1 8 4 0
+@ 225 set 12 0 8 64 0 # wood door driven by button pillar / lever
+@ 226 set 12 1 8 64 8
+@ 227 set 10 0 10 33 3 # piston driven by redstone
+@ 228 set 9 0 9 55 0
+@ 229 set 11 0 9 55 0
+@ 230 set 8 0 8 93 1 # repeater adjacent to anchor
+@ 231 give 0 77 8 0 # button
+@ 232 give 1 69 8 0 # lever
+@ 233 give 2 338 4 0 # sugar cane (ItemReed)
+@ 234 give 3 354 2 0 # cake (ItemReed)
+@ 235 give 4 356 4 0 # repeater (ItemReed)
+@ 236 give 5 331 16 0 # redstone dust (ItemRedstone)
+@ 237 give 6 379 2 0 # brewing stand
+@ 238 give 7 380 2 0 # cauldron
+@ 239 give 8 278 1 0 # pickaxe
+
+# Place buttons on N, S, E, W of (10,1,8) & click E button -> waits 25 ticks for timer auto-off!
+@ 240 key h1 down
+@ 241 key h1 up
+@ 242 tp 10.5 0 6.5
+@ 243 look 0 18 # N face of (10,1,8)
+@ 244 mouse 1 down
+@ 245 mouse 1 up
+@ 246 tp 10.5 0 10.5
+@ 247 look 180 18 # S face
+@ 248 mouse 1 down
+@ 249 mouse 1 up
+@ 250 tp 8.5 0 8.5
+@ 251 look -90 18 # W face
+@ 252 mouse 1 down
+@ 253 mouse 1 up
+@ 254 tp 12.5 0 8.5
+@ 255 look 90 18 # E face
+@ 256 mouse 1 down
+@ 257 mouse 1 up
+@ 258 mouse 1 down # press E button -> powers piston/door/wire/repeater, then waits 25 ticks!
+@ 259 mouse 1 up
+@ 260 tp 11.5 0 6.5 # place wall & floor levers while button ticks down
+@ 261 key h2 down
+@ 262 key h2 up
+@ 263 look 180 58 # floor lever at (11,0,5) -> connect to repeater/door
+@ 264 mouse 1 down
+@ 265 mouse 1 up
+@ 266 look 180 42
+@ 267 mouse 1 down # flip lever ON
+@ 268 mouse 1 up
+@ 269 mouse 1 down # flip lever OFF
+@ 270 mouse 1 up
+
+# ItemReed on Snow/TallGrass/Water, Cake eat, Repeater 4 directions & delays, stepped RedstoneWire
+@ 271 set 14 -1 4 9 0
+@ 272 set 15 -1 4 2 0
+@ 273 set 15 0 5 78 0 # snow
+@ 274 set 16 0 5 31 1 # tallgrass
+@ 275 tp 15.5 0 2.5
+@ 276 look 0 58
+@ 277 key h3 down # sugar cane
+@ 278 key h3 up
+@ 279 mouse 1 down
+@ 280 mouse 1 up
+@ 281 key h4 down # cake
+@ 282 key h4 up
+@ 283 tp 14.5 0 2.5
+@ 284 mouse 1 down
+@ 285 mouse 1 up
+@ 286 look 0 42
+@ 287 mouse 1 down
+@ 288 mouse 1 up
+@ 289 key h6 down # redstone wire on snow & tallgrass & stair step
+@ 290 key h6 up
+@ 291 set 17 0 4 4 0
+@ 292 tp 15.5 0 3.5
+@ 293 look 0 58
+@ 294 mouse 1 down
+@ 295 mouse 1 up
+@ 296 tp 16.5 0 2.5
+@ 297 mouse 1 down
+@ 298 mouse 1 up
+@ 299 tp 17.5 1 2.5
+@ 300 mouse 1 down
+@ 301 mouse 1 up
+@ 302 key h5 down # repeaters in all 4 directions
+@ 303 key h5 up
+@ 304 tp 16.5 0 1.5
+@ 305 look 0 58
+@ 306 mouse 1 down
+@ 307 mouse 1 up
+@ 308 look 0 42
+@ 309 mouse 1 down # cycle delay 1..4
+@ 310 mouse 1 up
+@ 311 mouse 1 down
+@ 312 mouse 1 up
+@ 313 mouse 1 down
+@ 314 mouse 1 up
+@ 315 set 15 0 3 76 5
+@ 316 set 16 0 2 76 5
+
+# 5. Pistons (UP/DOWN/4 horiz, limits), Dispenser break, SnowMan & VillagerGolem WITH support blocks!
+@ 317 clear
+@ 318 give 0 33 8 0 # piston
+@ 319 give 1 29 8 0 # sticky piston
+@ 320 give 2 23 4 0 # dispenser
+@ 321 give 3 86 4 0 # pumpkin
+@ 322 give 4 385 4 0 # fire charge
+@ 323 give 5 359 1 0 # shears
+@ 324 give 6 325 4 0 # empty bucket
+@ 325 give 7 326 1 0 # water bucket
+@ 326 give 8 327 1 0 # lava bucket
+
+@ 327 set 20 0 4 4 0 # standing support at (20,0,4)!
+@ 328 tp 20.5 1 4.5
+@ 329 look 0 70
+@ 330 key h1 down # UP piston at (20,0,5)
+@ 331 key h1 up
+@ 332 mouse 1 down
+@ 333 mouse 1 up
+@ 334 set 20 3 6 4 0 # ceiling -> DOWN sticky piston at (20,2,6)
+@ 335 tp 20.5 0 6.5
+@ 336 look 0 -89
+@ 337 key h2 down
+@ 338 key h2 up
+@ 339 mouse 1 down
+@ 340 mouse 1 up
+@ 341 set 20 1 6 4 0
+@ 342 set 20 2 7 76 5 # extend sticky down, then break torch
+@ 343 set 20 2 7 0 0
+
+# Build SnowMan & IronGolem cleanly FROM HIGH PERCH (20,1,6) & (24,1,6) looking at y=2 top of column!
+@ 344 set 20 0 6 4 0
+@ 345 set 20 1 6 4 0
+@ 346 set 24 0 6 4 0
+@ 347 set 24 1 6 4 0
+@ 348 set 20 0 8 80 0
+@ 349 set 20 1 8 80 0
+@ 350 set 24 0 8 42 0
+@ 351 set 24 1 8 42 0
+@ 352 set 23 1 8 42 0
+@ 353 set 25 1 8 42 0
+@ 354 tp 20.5 2 6.5
+@ 355 look 0 40 # hits TOP face of (20,1,8) snow -> SnowMan!
+@ 356 key h4 down # pumpkin
+@ 357 key h4 up
+@ 358 mouse 1 down
+@ 359 mouse 1 up
+@ 360 tp 24.5 2 6.5 # hits TOP face of (24,1,8) iron -> VillagerGolem!
+@ 361 mouse 1 down
+@ 362 mouse 1 up
+
+# Break grown Vines with Shears + Milk Cow with Empty Bucket & Drink Milk + Water/Lava mix!
+@ 363 tp 28.5 0 3.5
+@ 364 look 0 12
+@ 365 key h6 down # shears
+@ 366 key h6 up
+@ 366 mouse 0 down # break vine
+@ 367 mouse 0 up
+@ 367 spawn Cow 32 0 4
+@ 368 tp 32.5 0 2.5
+@ 369 look 0 28
+@ 370 key h7 down # empty bucket on Cow -> Milk Bucket!
+@ 371 key h7 up
+@ 372 mouse 1 down
+@ 373 mouse 1 up
+@ 374 mouse 1 down # drink Milk Bucket (34 ticks!)
+@ 408 mouse 1 up
+@ 409 fill 35 -1 4 37 -1 5 9 0 # flowing water + lava collision -> cobble + obsidian
+@ 410 fill 35 1 4 35 1 4 11 0
+@ 411 fill 39 -1 4 40 -1 5 11 0
+@ 412 tp 36.5 0 2.5
+@ 413 look 0 58
+@ 414 key h8 down # water bucket
+@ 415 key h8 up
+@ 416 mouse 1 down
+@ 417 mouse 1 up
+@ 418 tp 39.5 0 2.5
+@ 419 key h7 down # scoop lava with empty bucket
+@ 420 key h7 up
+@ 421 mouse 1 down
+@ 422 mouse 1 up
+
+# 6. Minecart: Empty + ChestCart (open & load!) + FurnaceCart + 2-Cart Collision + All Rail Shapes & T-Switch!
+@ 423 fill -2 -1 -19 12 -1 -8 1 0
+@ 424 fill 0 0 -10 10 0 -10 66 0 # straight E-W
+@ 425 fill 10 0 -14 10 0 -10 66 0 # NE corner + N-S
+@ 426 set 10 1 -15 4 0 # slopes N/S
+@ 427 set 10 2 -15 66 0
+@ 428 set 10 2 -16 4 0
+@ 429 set 10 3 -16 66 0
+@ 430 set 10 1 -17 4 0
+@ 431 set 10 2 -17 66 0
+@ 432 fill 2 0 -18 10 0 -18 66 0 # NW/SE + W
+@ 433 fill 2 0 -18 2 0 -10 66 0 # full closed loop!
+@ 434 set 5 0 -10 27 0 # powered rail + torch
+@ 435 set 5 0 -9 76 5
+@ 436 set 4 0 -18 28 0 # detector rail
+@ 437 set 3 0 -18 27 0 # unpowered brake rail
+@ 438 set 4 0 -10 66 0 # lever T-switch
+@ 439 set 4 0 -11 66 0
+@ 440 set 4 0 -9 69 5
+@ 441 clear
+@ 442 give 0 328 2 0 # empty minecart
+@ 443 give 1 342 1 0 # chest cart
+@ 444 give 2 343 1 0 # furnace cart
+@ 445 give 3 263 4 0 # coal
+@ 446 give 4 333 2 0 # boat
+@ 447 give 5 346 1 0 # fishing rod
+@ 448 give 6 321 4 0 # painting
+@ 449 give 7 261 1 0 # bow
+@ 450 give 8 262 16 0 # arrows
+
+@ 451 tp 0.5 0 -10.5 # place Empty Minecart + ride around loop!
+@ 452 look 0 65
+@ 453 key h1 down
+@ 454 key h1 up
+@ 455 mouse 1 down
+@ 456 mouse 1 up
+@ 457 look -90 20
+@ 458 mouse 1 down # mount
+@ 459 mouse 1 up
+@ 460 key forward down
+@ 469 key forward up
+@ 470 mouse 1 down # dismount
+@ 471 mouse 1 up
+@ 472 tp 1.5 0 -10.5 # place ChestCart (342) + open UI + put Coal in slot 0!
+@ 473 look 0 65
+@ 474 key h2 down
+@ 475 key h2 up
+@ 476 mouse 1 down
+@ 477 mouse 1 up
+@ 478 look 0 52
+@ 479 mouse 1 down # opens GuiChest for ChestCart!
+@ 480 mouse 1 up
+@ 482 slot 57 0 # coal -> ChestCart slot 0
+@ 483 slot 0 0
+@ 484 key escape down
+@ 485 key escape up
+@ 486 tp 0.5 0 -10.5 # place FurnaceCart + refuel with Coal -> pushes & collides with ChestCart!
+@ 487 look 0 65
+@ 488 key h3 down
+@ 489 key h3 up
+@ 490 mouse 1 down
+@ 491 mouse 1 up
+@ 492 key h4 down
+@ 493 key h4 up
+@ 494 mouse 1 down
+@ 495 mouse 1 up
+
+# 7. Boat Canal Crash (1x16 water -> wall break!), Fishing Rod (40-tick catch + Pig pull), Paintings 4 sides, Arrows
+@ 496 fill 15 -1 -14 29 -1 -14 9 0
+@ 497 set 30 0 -14 4 0 # stone wall at east end of canal!
+@ 498 tp 15.5 0 -13.2
+@ 499 look 180 58
+@ 500 key h5 down # place boat
+@ 501 key h5 up
+@ 502 mouse 1 down
+@ 503 mouse 1 up
+@ 504 mouse 1 down # mount boat
+@ 505 mouse 1 up
+@ 506 look -90 0 # face +X straight toward wall (30,0,-14)!
+@ 507 key forward down
+@ 528 key forward up
+@ 529 mouse 1 down # dismount if intact
+@ 530 mouse 1 up
+@ 531 fill 15 -1 -18 19 -1 -15 9 0 # fishing pond + Pig
+@ 532 spawn Pig 17 0 -16
+@ 533 tp 15.5 0 -15.5
+@ 534 look -45 25
+@ 535 key h6 down # cast fishing rod, wait 30t, reel!
+@ 536 key h6 up
+@ 537 mouse 1 down
+@ 538 mouse 1 up
+@ 568 mouse 1 down # reel back after 30 ticks!
+@ 569 mouse 1 up
+@ 570 fill 32 0 -12 34 3 -10 1 0 # painting monolith + bow shots
+@ 571 tp 31.5 0 -11.5
+@ 572 look -90 0
+@ 573 key h7 down # place painting on W face
+@ 574 key h7 up
+@ 575 mouse 1 down
+@ 576 mouse 1 up
+@ 577 key h8 down
+@ 578 key h8 up

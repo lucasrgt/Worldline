@@ -36,6 +36,8 @@ public final class GL11 {
     public static final int GL_COMPILE = 4864;
     public static final int GL_MAX_TEXTURE_SIZE = 3379;
     private static int nextTextureId = 1;
+    public static final int GL_COLOR_LOGIC_OP = 3058;
+    public static final int GL_OR_REVERSE = 5387;
 
     private GL11() {}
 
@@ -214,6 +216,7 @@ public final class GL11 {
     public static void glVertex3f(float x, float y, float z) {}
     public static void glVertex2f(float x, float y) {}
     public static void glFlush() {}
+    public static void glLogicOp(int opcode) {}
     public static void glPushAttrib(int mask) {}
     public static void glPopAttrib() {}
     public static void glColor4ub(byte red, byte green, byte blue, byte alpha) {}

@@ -9,6 +9,10 @@ import java.util.Random;
  * Rewritten game {@code new Random()} sites invoke {@link #create(Object, String, int)}.
  */
 public final class WireRandom {
+  /**
+   * The wire fixture's seeds; {@code -Dwire.seeds=WORLD,RAND,DIST,MATH,ENTITY,CONTAINER} replaces
+   * them (the client lockstep's connect mode passes its script's seeds).
+   */
   private static final long[] SEEDS = WireTickServer.parseSeeds(System.getProperty("wire.seeds"));
   static final long WORLD_SEED = SEEDS[0];
   static final long RAND_SEED = SEEDS[1];

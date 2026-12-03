@@ -66,6 +66,52 @@ final class ClientstepGuiInputs {
     return "missing";
   }
 
+  /** Direct scaled GUI pointer ops: {@code gui move|down|up|click X Y [B]}. */
+  String gui(String[] op) {
+    if (mc.currentScreen == null) {
+      return "no-screen";
+    }
+    String mode = op[1];
+    int gx = Integer.parseInt(op[2]);
+    int gy = Integer.parseInt(op[3]);
+    int btn = op.length >= 5 ? Integer.parseInt(op[4]) : 0;
+    if ("move".equals(mode)) {
+      aim(gx, gy);
+      Mouse.worldlinePush(-1, false, 0, pointerX, pointerY);
+      return gx + "," + gy;
+    }
+    if ("down".equals(mode)) {
+      aim(gx, gy);
+      Mouse.worldlinePush(btn, true, 0, pointerX, pointerY);
+      return gx + "," + gy;
+    }
+    if ("up".equals(mode)) {
+      aim(gx, gy);
+      Mouse.worldlinePush(btn, false, 0, pointerX, pointerY);
+      return gx + "," + gy;
+    }
+    if ("click".equals(mode)) {
+      return click(gx, gy, btn);
+    }
+    throw new IllegalArgumentException("gui mode is move, down, up or click: " + mode);
+  }
+
+  /** Types US-layout characters via LWJGL Keyboard stand-in. */
+  static String type(String[] op) {
+    StringBuilder text = new StringBuilder();
+    for (int i = 1; i < op.length; i++) {
+      if (i > 1) {
+        text.append(' ');
+      }
+      text.append(op[i]);
+    }
+    for (int i = 0; i < text.length(); i++) {
+      char ch = text.charAt(i);
+      ClientstepScript.require(Keyboard.worldlineType(ch), "no key types '" + ch + "'");
+    }
+    return "typed";
+  }
+
   /** A press and release of {@code button} at GUI point (gx, gy). */
   String click(int gx, int gy, int button) {
     ClientstepScript.require(mc.currentScreen != null, "GUI click without a screen");

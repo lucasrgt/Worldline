@@ -1,0 +1,272 @@
+client-script 1
+seed 4905
+world flat
+render frames
+rand-seed 501
+dist-seed 502
+math-seed 503
+entity-seed 504
+container-seed 505
+display-seed 506
+difficulty 2
+ticks 460
+digest-every 40
+entity-radius 16
+trace 3
+
+# PlayerControllerSP: dig abort, wrong tool vs matching tier tools (wood, stone, iron, diamond), drop
+@ 3 set 0 0 2 1 0 # stone
+@ 4 set 1 0 2 49 0 # obsidian
+@ 5 set -1 0 2 5 0 # planks
+@ 6 give 0 278 1 0 # diamond pickaxe
+@ 7 give 1 271 1 0 # wooden axe
+@ 8 give 2 270 1 0 # wooden pickaxe
+@ 10 key h1 down
+@ 11 key h1 up
+@ 12 look 0 40
+@ 14 mouse 0 down # start digging stone
+@ 17 mouse 0 up # abort
+@ 19 mouse 0 down # finish stone
+@ 35 mouse 0 up
+@ 37 key h3 down # wrong tier on obsidian (wooden pick)
+@ 38 key h3 up
+@ 39 look -25 40
+@ 40 mouse 0 down
+@ 45 mouse 0 up
+
+# Redstone circuit: wire (step-up/cross/power), torch burnout, repeater delays, lamp, lever, button, plates
+@ 50 fill -4 0 3 6 0 12 0 0
+@ 52 set 0 0 3 55 0 # wire line
+@ 53 set 1 0 3 55 0
+@ 54 set 2 0 3 1 0
+@ 55 set 2 1 3 55 0 # step-up wire
+@ 56 set 3 0 3 55 0
+@ 57 set 4 0 3 123 0 # redstone lamp off
+@ 58 set 1 0 4 93 0 # repeater facing +X/-Z
+@ 59 set -1 0 3 76 5 # redstone torch powering circuit
+@ 61 tp 1.5 0 2.0
+@ 62 look 0 45
+@ 64 mouse 1 down # cycle repeater delay 1->2->3->4
+@ 65 mouse 1 up
+@ 67 mouse 1 down
+@ 68 mouse 1 up
+@ 70 mouse 1 down
+@ 71 mouse 1 up
+
+# Burnout redstone torch (fast toggle on block side)
+@ 74 set 0 0 5 1 0
+@ 75 set 0 0 6 76 3 # wall torch
+@ 76 set 0 1 5 55 0
+@ 77 set 0 1 6 1 0 # short-circuit feedback causes burnout!
+@ 85 set 1 0 5 69 5 # lever on floor
+@ 86 tp 1.5 0 4.0
+@ 87 look 0 45
+@ 89 mouse 1 down # flip lever ON
+@ 90 mouse 1 up
+@ 94 mouse 1 down # flip lever OFF
+@ 95 mouse 1 up
+
+# Stone Button (77) + Wood & Stone Pressure Plates (72, 70)
+@ 98 set 2 1 5 1 0
+@ 99 set 2 1 4 77 4 # button on side
+@ 100 tp 2.5 0 3.0
+@ 101 look 0 5 # aim directly at upper block y=1.5 from eye y=1.62
+@ 103 mouse 1 down # press button
+@ 104 mouse 1 up
+@ 128 set 3 0 4 72 0 # wooden pressure plate
+@ 129 set 4 0 4 70 0 # stone pressure plate
+@ 130 item 3 0 4 1 1 0 # item triggers wooden pressure plate
+@ 132 tp 4.5 0 4.0 # step onto stone pressure plate
+@ 137 tp 4.5 0 2.0
+
+# Pistons (normal 33 & sticky 29): push chain, retract sticky, obsidian block resist, >12 block push limit
+@ 140 set -2 0 6 33 5 # normal piston facing +X
+@ 141 set -1 0 6 1 0
+@ 142 set 0 0 6 12 0 # sand pushed
+@ 143 set -3 0 6 76 5 # power normal piston
+@ 148 set -3 0 6 0 0 # unpower normal piston
+@ 152 set -2 0 8 29 5 # sticky piston facing +X
+@ 153 set -1 0 8 4 0
+@ 154 set -3 0 8 76 5 # extend sticky
+@ 159 set -3 0 8 0 0 # retract sticky (pulls cobble!)
+@ 163 set 0 0 8 49 0 # obsidian blocks piston
+@ 164 set -3 0 8 76 5
+@ 168 fill -1 0 10 12 0 10 1 0 # 14 blocks (>12 limit)
+@ 169 set -2 0 10 33 5
+@ 170 set -3 0 10 76 5
+
+# Doors (wood 64 + iron 71), Trapdoor (96), FenceGate (107), NoteBlock (25) on 5 base blocks, Dispenser (23)
+@ 175 give 3 324 2 0 # wooden door item
+@ 176 give 4 330 2 0 # iron door item
+@ 177 give 5 96 2 0 # trapdoor
+@ 178 give 6 107 2 0 # fence gate
+@ 179 tp -4.5 0 1.5
+@ 180 look 0 50
+@ 181 key h4 down
+@ 182 key h4 up
+@ 184 mouse 1 down # place wooden door
+@ 185 mouse 1 up
+@ 187 look 0 35
+@ 188 mouse 1 down # open wooden door
+@ 189 mouse 1 up
+@ 191 mouse 1 down # close wooden door
+@ 192 mouse 1 up
+@ 194 key h5 down # place iron door next to it
+@ 195 key h5 up
+@ 196 look -20 50
+@ 197 mouse 1 down
+@ 198 mouse 1 up
+@ 200 set -5 0 3 76 5 # redstone toggles iron door
+
+@ 204 key h6 down # trapdoor
+@ 205 key h6 up
+@ 207 tp 5.5 0 -0.2
+@ 208 set 5 0 2 1 0
+@ 209 look 0 35
+@ 211 mouse 1 down # place trapdoor on side of stone
+@ 212 mouse 1 up
+@ 214 mouse 1 down # toggle trapdoor open
+@ 215 mouse 1 up
+@ 217 key h7 down # fence gate
+@ 218 key h7 up
+@ 219 look -25 45
+@ 220 mouse 1 down # place fence gate
+@ 221 mouse 1 up
+@ 223 mouse 1 down # open fence gate
+@ 224 mouse 1 up
+
+# Note Blocks on Stone, Sand, Glass, Wood, Dirt + tune clicks + redstone pulse
+@ 227 set 6 -1 2 1 0 # stone -> bass drum
+@ 228 set 7 -1 2 12 0 # sand -> snare
+@ 229 set 8 -1 2 20 0 # glass -> click
+@ 230 set 9 -1 2 5 0 # planks -> bass
+@ 231 set 6 0 2 25 0
+@ 232 set 7 0 2 25 0
+@ 233 set 8 0 2 25 0
+@ 234 set 9 0 2 25 0
+@ 235 tp 6.5 0 1.0
+@ 236 look 0 45
+@ 238 mouse 1 down # tune note block
+@ 239 mouse 1 up
+@ 241 set 6 0 1 76 5 # trigger note
+@ 243 set 7 0 1 76 5
+@ 245 set 8 0 1 76 5
+@ 247 set 9 0 1 76 5
+
+# Dispenser (23): open GUI, load arrows/egg/snowball/water bucket/fire charge/spawn egg/potion, pulse with torch
+@ 250 set -6 0 2 23 2 # dispenser facing -Z
+@ 252 clear
+@ 253 give 0 262 2 0 # arrow
+@ 254 give 1 344 2 0 # egg
+@ 255 give 2 332 2 0 # snowball
+@ 256 give 3 326 1 0 # water bucket
+@ 257 give 4 385 2 0 # fire charge
+@ 258 give 5 383 1 54 # zombie spawn egg
+@ 259 give 6 373 1 16385 # splash potion
+@ 260 give 7 328 1 0 # minecart (drop)
+@ 261 tp -5.5 0 1.0
+@ 262 look 0 45
+@ 264 mouse 1 down # open dispenser GUI
+@ 265 mouse 1 up
+@ 267 key 42 down
+@ 268 slot 36 0 # shift-click items into dispenser
+@ 269 slot 37 0
+@ 270 slot 38 0
+@ 271 slot 39 0
+@ 272 slot 40 0
+@ 273 slot 41 0
+@ 274 slot 42 0
+@ 275 slot 43 0
+@ 276 key 42 up
+@ 278 key escape down
+@ 279 key escape up
+@ 282 set -6 0 3 76 5 # fire #1
+@ 286 set -6 0 3 0 0
+@ 288 set -6 0 3 76 5 # fire #2
+@ 292 set -6 0 3 0 0
+@ 294 set -6 0 3 76 5 # fire #3
+@ 298 set -6 0 3 0 0
+@ 300 set -6 0 3 76 5 # fire #4
+@ 304 set -6 0 3 0 0
+@ 306 set -6 0 3 76 5 # fire #5
+@ 310 set -6 0 3 0 0
+@ 312 set -6 0 3 76 5 # fire #6
+@ 316 set -6 0 3 0 0
+@ 318 set -6 0 3 76 5 # fire #7
+@ 322 set -6 0 3 0 0
+@ 324 set -6 0 3 76 5 # fire #8
+
+# Cauldron (118) + Cake (92) + Bed (day vs night vs obstructed) + Slabs (44->43) + Stairs + Panes + Ladder + TNT
+@ 330 tp 0.5 0 -1.5
+@ 332 set 0 0 -3 118 0 # cauldron
+@ 333 give 0 326 1 0 # water bucket
+@ 334 give 1 374 4 0 # glass bottles
+@ 335 give 2 354 1 0 # cake
+@ 336 give 3 355 1 0 # bed
+@ 337 give 4 44 4 2 # wood slab (meta 2)
+@ 338 give 5 44 4 3 # cobble slab (meta 3)
+@ 339 give 6 259 1 0 # flint & steel
+@ 340 look 180 45
+@ 341 key h1 down
+@ 342 key h1 up
+@ 344 mouse 1 down # fill cauldron
+@ 345 mouse 1 up
+@ 347 key h2 down
+@ 348 key h2 up
+@ 350 mouse 1 down # bottle 1
+@ 351 mouse 1 up
+@ 352 mouse 1 down # bottle 2
+@ 353 mouse 1 up
+@ 354 mouse 1 down # bottle 3 (empty)
+@ 355 mouse 1 up
+
+@ 358 set 2 0 -3 92 0 # cake
+@ 359 food 10 0.0 # hungry to eat cake!
+@ 360 tp 2.5 0 -1.5
+@ 361 look 180 45
+@ 363 mouse 1 down # eat slices
+@ 364 mouse 1 up
+@ 365 mouse 1 down
+@ 366 mouse 1 up
+@ 367 mouse 1 down
+@ 368 mouse 1 up
+
+@ 372 tp -2.5 0 -1.5
+@ 373 key h4 down # bed during day
+@ 374 key h4 up
+@ 375 look 180 50
+@ 377 mouse 1 down # place bed
+@ 378 mouse 1 up
+@ 380 mouse 1 down # try sleep at daytime -> chat msg
+@ 381 mouse 1 up
+@ 384 time 15000 # night!
+@ 386 mouse 1 down # sleep in bed -> GuiSleepMP
+@ 387 mouse 1 up
+@ 390 button 1 # leave bed
+
+@ 395 key h5 down # double slab merge test
+@ 396 key h5 up
+@ 398 look 0 55
+@ 400 mouse 1 down
+@ 401 mouse 1 up
+@ 403 mouse 1 down # place second slab on top -> double slab (43)!
+@ 404 mouse 1 up
+
+# Iron bars (101), glass pane (102), wood stairs (53), ladder (65), TNT ignite
+@ 408 set 4 0 -4 101 0
+@ 409 set 5 0 -4 101 0
+@ 410 set 4 0 -5 102 0
+@ 411 set 5 0 -5 102 0
+@ 412 set 6 0 -4 53 0
+@ 413 set 6 1 -4 53 4 # upside-down stairs!
+@ 414 set 8 0 -4 1 0
+@ 415 set 8 1 -4 1 0
+@ 416 set 8 0 -3 65 3 # ladder on south face
+@ 417 set 8 1 -3 65 3
+@ 419 set 10 0 -5 46 0 # TNT
+@ 421 tp 10.5 0 -3.5
+@ 422 look 180 45
+@ 424 key h7 down # flint & steel
+@ 425 key h7 up
+@ 427 mouse 1 down # ignite TNT!
+@ 428 mouse 1 up

@@ -71,7 +71,8 @@ final class ClientstepTwins {
         Path trace = w.out.resolve(name + "-" + twin + "-" + run + ".trace");
         Files.deleteIfExists(trace);
         traces.add(trace);
-        String agent = w.coverage && twin.equals("official") && run == 1 ? name : null;
+        String agent = w.coverage && twin.equals("official") && run == 1
+            ? (connect ? "connect-" + name : name) : null;
         if (connect) // server and client to completion, one pair at a time
           pair.add(server.run(twin, script, directory,
               (properties, arguments) -> launch(twin, script, trace, directory, agent, properties, arguments)));
@@ -164,6 +165,45 @@ final class ClientstepTwins {
     System.out.println("CONNECT_CANDIDATE case=" + name + " expected=" + expected + " actual=" + actual
         + " server=" + HexDigest.sha256Hex(Files.readAllBytes(binary)) + " trace=" + trace);
     ClientstepWorkspace.require(actual.equals(expected), "candidate trace differs: " + directory);
+  }
+
+  /** Runs one official headless JVM (or connect server+client pair) under JaCoCo and returns its trace SHA-256. */
+  String officialCoverageOnce(Path script) throws Exception {
+    String name = ClientstepWorkspace.stem(script);
+    official = w.officialJar();
+    boolean connect = ClientstepConnectRun.connect(script);
+    String execName = connect ? "connect-" + name : name;
+    Path directory = w.out.resolve("runs/" + execName + "-official-cov");
+    if (Files.exists(directory))
+      w.delete(directory);
+    Files.createDirectories(directory);
+    Path trace = w.out.resolve(execName + "-official-cov.trace");
+    Files.deleteIfExists(trace);
+    Process process;
+    if (connect) {
+      ClientstepConnectRun server = new ClientstepConnectRun(w, classes);
+      process = server.run("official", script, directory,
+          (properties, arguments) -> launch("official", script, trace, directory, execName, properties, arguments));
+    } else {
+      process = launch("official", script, trace, directory, execName, List.of(), List.of());
+    }
+    Path log = log(trace);
+    if (!process.waitFor(3600, TimeUnit.SECONDS)) {
+      process.destroyForcibly();
+      throw new IllegalStateException("client official coverage failed (timeout): " + log);
+    }
+    ClientstepWorkspace.require(process.exitValue() == 0, "client official coverage failed: " + tail(log));
+    String output = Files.readString(log, StandardCharsets.UTF_8);
+    ClientstepWorkspace.require(output.contains(HEADLESS), "headless proof is absent from " + log);
+    ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
+        && output.replace('\\', '/').contains(w.game.officialSourceMarker),
+        "wrong Minecraft class source in " + log);
+    String sha = HexDigest.sha256Hex(Files.readAllBytes(trace));
+    Files.move(trace, w.out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
+    Files.deleteIfExists(log);
+    if (!"1".equals(System.getenv("CLIENTSTEP_KEEP")))
+      w.delete(directory);
+    return sha;
   }
 
   /**

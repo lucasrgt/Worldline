@@ -1,0 +1,51 @@
+client-script 1
+# Targeted 1.2.5 structure generator tail on seed 17320110707: StrongholdLibrary, RightTurn,
+# PortalRoom, DesertWell, MushroomIsland, MineShaft & Nether Fortress via grid sweeps across origin.
+seed 17320110707
+world generated
+render none
+rand-seed 1311
+dist-seed 1312
+math-seed 1313
+entity-seed 1314
+container-seed 1315
+display-seed 1316
+difficulty 2
+ticks 210
+digest-every 70
+entity-radius 16
+trace 1
+
+@ 2 gamemode 1
+# Stronghold-0 target world (-608, -160) -> grid covers origin in [-320..+320]
+@ 4 tp -760 20 -320
+@ 10 tp -500 20 -320
+@ 16 tp -760 20 -20
+@ 22 tp -500 20 -20
+
+# Stronghold-1 target world (720, -352)
+@ 30 tp 560 20 -510
+@ 36 tp 840 20 -510
+@ 42 tp 560 20 -200
+@ 48 tp 840 20 -200
+
+# Desert Well target world (-1520, -1328)
+@ 58 tp -1680 20 -1480
+@ 64 tp -1400 20 -1480
+@ 70 tp -1680 20 -1200
+@ 76 tp -1400 20 -1200
+
+# Mushroom Island target world (3584, 1792) + Nether Fortress (-1) via portal!
+@ 86 tp 3420 20 1630
+@ 92 tp 3700 20 1630
+@ 98 tp 3420 20 1910
+@ 104 tp 3700 20 1910
+
+@ 112 tp 0 20 0
+@ 114 fill -1 -1 -1 1 2 1 0 0
+@ 115 set 0 0 0 90 0 # step into Nether portal (dim -1)
+@ 125 tp -180 20 -180 # nether-fortress-0 & 1 sweep inside DIM-1
+@ 135 tp 40 20 140
+@ 148 tp -60 20 40
+@ 162 fill -1 -1 -1 1 2 1 0 0
+@ 164 gamemode 0

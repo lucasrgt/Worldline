@@ -1,7 +1,7 @@
 /**
  * Member names of one game's {@code NetworkManager}, so the barrier and the writer model attach to
  * the official classes ({@code jl} b1.7.3 server, {@code pf} b1.7.3 client, {@code qq} 1.2.5 server,
- * {@code lg} 1.2.5 client) and to the RetroMCP-mapped Beta 1.7.3 client
+ * {@code lg} 1.2.5 client) and to the RetroMCP-mapped client
  * ({@code net.minecraft.src.NetworkManager}) that the client lockstep's mapped twin runs.
  */
 final class WireNetNames {
@@ -72,11 +72,12 @@ final class WireNetNames {
     if ("lg".equals(name)) return official("d", false, false);
     if ("net.minecraft.src.NetworkManager".equals(name)) {
       boolean mappedServer = Boolean.getBoolean("wire.mappedServer");
+      boolean sleep = mappedServer || !"1.2.5".equals(System.getProperty("clientstep.game"));
       return new WireNetNames("sendQueueLock", "readPackets", "dataPackets", "chunkDataPackets",
           "isRunning", "isServerTerminating", "isTerminating", "terminationReason",
           "socketOutputStream", "writeThread", "networkSocket",
           mappedServer ? "field_20175_w" : "field_20100_w",
-          "sendPacket", "onNetworkError", "networkShutdown", true, mappedServer);
+          "sendPacket", "onNetworkError", "networkShutdown", sleep, mappedServer);
     }
     throw new IllegalStateException("unknown NetworkManager " + name);
   }

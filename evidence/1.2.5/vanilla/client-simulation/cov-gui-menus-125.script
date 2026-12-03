@@ -1,0 +1,269 @@
+client-script 1
+seed 4903
+world generated
+render frames
+rand-seed 301
+dist-seed 302
+math-seed 303
+entity-seed 304
+container-seed 305
+display-seed 306
+difficulty 2
+ticks 380
+digest-every 40
+entity-radius 16
+trace 3
+
+# Break 3+ distinct blocks, craft 3+ items, and break 3 tools to populate StatFileWriter + SorterStatsBlock/Item
+@ 1 set 0 0 2 58 0 # workbench
+@ 2 give 0 5 16 0 # planks -> hotbar 0 = ContainerWorkbench slot 37!
+@ 2 give 1 280 12 0 # sticks -> slot 38
+@ 2 give 2 270 1 58 # wooden pickaxe almost broken -> h3
+@ 2 give 3 4 4 0 # cobble -> h4
+@ 2 give 4 274 1 130 # stone pickaxe almost broken -> h5
+@ 2 give 5 269 1 58 # wooden shovel almost broken -> h6
+@ 4 look 0 32 # hit (0,0,2) workbench cleanly!
+@ 5 mouse 1 down
+@ 6 mouse 1 up
+@ 8 slot 37 0 # craft sticks (280)
+@ 9 slot 1 1
+@ 10 slot 4 1
+@ 11 slot 37 0
+@ 12 slot 0 0
+@ 13 slot 38 0
+@ 14 slot 37 0 # craft wooden pickaxe (270)
+@ 15 slot 1 1
+@ 16 slot 2 1
+@ 17 slot 3 1
+@ 18 slot 37 0
+@ 19 slot 38 0
+@ 20 slot 5 1
+@ 21 slot 8 1
+@ 22 slot 38 0
+@ 23 slot 0 0
+@ 24 slot 39 0
+@ 25 slot 37 0 # craft wooden pressure plate (block id 72 -> SorterStatsBlock!)
+@ 26 slot 1 1
+@ 27 slot 2 1
+@ 28 slot 37 0
+@ 29 slot 0 0
+@ 30 slot 41 0
+@ 31 key escape down
+@ 32 key escape up
+@ 33 set 0 0 2 50 0 # torch (instant break!)
+@ 34 look 0 42
+@ 35 key h6 down
+@ 36 key h6 up
+@ 37 mouse 0 down
+@ 39 mouse 0 up
+@ 40 set 0 0 2 87 0 # netherrack: breaks wooden pickaxe & records mined netherrack!
+@ 41 key h3 down
+@ 42 key h3 up
+@ 43 mouse 0 down
+@ 50 mouse 0 up
+@ 51 set 0 0 2 3 0 # dirt: breaks wooden shovel & records mined dirt!
+@ 52 key h6 down
+@ 53 key h6 up
+@ 54 mouse 0 down
+@ 59 mouse 0 up
+@ 60 key h4 down # place cobble
+@ 61 key h4 up
+@ 61 mouse 1 down
+@ 61 mouse 1 up
+
+# GuiAchievements: open pause menu -> button 5, drag map & close
+@ 62 key escape down
+@ 63 key escape up
+@ 64 button 5 # GuiAchievements
+@ 66 gui down 200 120 0
+@ 67 gui move 260 150
+@ 68 gui move 140 80
+@ 69 gui up 140 80 0
+@ 71 gui move 213 120
+@ 72 button 1 # Done -> returns to game (null)
+@ 73 key escape down # reopen GuiIngameMenu
+@ 74 key escape up
+
+# GuiStats: button 6 -> switch tabs (General=1, Blocks=2, Items=3), sort headers & scrollbar
+@ 75 button 6 # GuiStats
+@ 77 gui down 337 60 0 # GuiSlot scrollbar drag
+@ 78 gui move 337 130
+@ 79 gui up 337 130 0
+@ 80 button 2 # Blocks tab (GuiSlotStatsBlock)
+@ 81 gui down 195 40 0 # hold 1 tick for GuiSlot.drawScreen header sort col 0
+@ 82 gui up 195 40 0
+@ 83 gui down 245 40 0 # sort col 1
+@ 84 gui up 245 40 0
+@ 85 gui down 295 40 0 # sort col 2
+@ 86 gui up 295 40 0
+@ 87 gui down 295 40 0 # reverse col 2
+@ 88 gui up 295 40 0
+@ 89 button 3 # Items tab (GuiSlotStatsItem)
+@ 90 gui down 195 40 0
+@ 91 gui up 195 40 0
+@ 92 gui down 245 40 0
+@ 93 gui up 245 40 0
+@ 94 gui down 295 40 0
+@ 95 gui up 295 40 0
+@ 96 button 1 # General tab
+@ 97 button 0 # Done -> GuiIngameMenu
+
+# GuiOptions, GuiVideoSettings (incl. Gamma slider & GuiScale cycle), GuiControls, GuiLanguage
+@ 99 button 0 # GuiOptions
+@ 101 gui down 100 50 0 # Music slider
+@ 102 gui move 160 50
+@ 103 gui up 160 50 0
+@ 105 gui click 260 50 0 # Sound slider
+@ 107 button 2 # Invert Mouse
+@ 109 gui click 260 74 0 # Sensitivity slider
+@ 111 gui click 100 98 0 # FOV slider
+@ 113 button 11 # Difficulty cycle
+@ 115 button 101 # GuiVideoSettings
+@ 116 button 12 # Graphics
+@ 117 button 6 # Render Distance
+@ 118 button 13 # Smooth Lighting
+@ 119 button 10 # Framerate Limit
+@ 120 button 8 # 3D Anaglyph
+@ 121 button 7 # View Bobbing
+@ 122 button 14 # GuiScale -> 1
+@ 123 button 14 # GuiScale -> 2
+@ 124 button 14 # GuiScale -> 3
+@ 125 button 14 # GuiScale -> 0 (Auto 427x240 restored)
+@ 126 button 9 # Advanced OpenGL
+@ 128 gui click 110 146 0 # Gamma slider
+@ 129 button 15 # Clouds
+@ 130 button 16 # Particles
+@ 131 button 200 # Done -> GuiOptions
+@ 133 button 100 # GuiControls
+@ 135 button 0 # keybind Forward
+@ 137 key 17 down # bind W back
+@ 138 key 17 up
+@ 140 button 2 # bind Left to mouse button, then restore A
+@ 142 gui click 100 100 1
+@ 144 button 2
+@ 146 key 30 down # A
+@ 147 key 30 up
+@ 149 button 200 # Done -> GuiOptions
+@ 151 button 102 # GuiLanguage
+@ 153 gui down 213 70 0 # hold 1 tick for GuiSlot.drawScreen
+@ 155 gui up 213 70 0
+@ 157 wheel -120
+@ 159 button 6 # Done -> GuiOptions
+@ 161 button 200 # Done -> GuiIngameMenu
+
+# Return to Main Menu -> TexturePacks -> Multiplayer (Add/Edit/Delete/Direct, NO Refresh!) -> SelectWorld
+@ 167 button 1 # Save and Quit -> GuiMainMenu
+@ 170 button 3 # GuiTexturePacks (never click button 5!)
+@ 172 wheel -120
+@ 174 button 6 # Done -> GuiMainMenu
+@ 177 button 2 # GuiMultiplayer (never click button 8 Refresh!)
+@ 179 button 3 # GuiScreenAddServer
+@ 181 type TestSrv
+@ 183 key 15 down # Tab to serverAddress
+@ 184 key 15 up
+@ 186 type 127.0.0.1:25565
+@ 188 key 29 down # Ctrl+A then Backspace then retype
+@ 189 key 30 down
+@ 190 key 30 up
+@ 191 key 29 up
+@ 193 key 14 down
+@ 194 key 14 up
+@ 196 type 127.0.0.1:1
+@ 198 key 203 down # Left
+@ 199 key 203 up
+@ 201 button 0 # Add -> GuiMultiplayer (1 entry centered at y=106)
+@ 203 gui down 213 106 0 # select first server row (hold 1 tick)
+@ 204 gui up 213 106 0
+@ 207 button 7 # Edit -> GuiScreenAddServer
+@ 209 key 207 down # End
+@ 210 key 207 up
+@ 212 button 0 # Save Edit -> GuiMultiplayer
+@ 214 gui down 213 106 0
+@ 215 gui up 213 106 0
+@ 218 button 2 # Delete -> GuiYesNo
+@ 220 button 0 # Confirm Yes -> GuiMultiplayer
+@ 222 button 4 # Direct Connect (GuiScreenServerList)
+@ 224 gui click 213 126 0 # focus serverTextField
+@ 225 type 127.0.0.1
+@ 227 key 199 down # Home
+@ 228 key 199 up
+@ 230 key 42 down # Shift+End select
+@ 231 key 207 down
+@ 232 key 207 up
+@ 233 key 42 up
+@ 235 button 1 # Cancel -> GuiMultiplayer
+@ 237 button 0 # Cancel -> GuiMainMenu
+
+# GuiSelectWorld -> Rename existing "world" (1 entry -> y=106) -> Delete(Cancel) -> CreateWorld(modes/types/seed) -> Play
+@ 239 button 1 # GuiSelectWorld ("world" is entry 0 from ClientstepBoot)
+@ 241 gui down 213 106 0 # select entry 0 (hold 1 tick)
+@ 242 gui up 213 106 0
+@ 244 button 6 # Rename -> GuiRenameWorld
+@ 246 type WorldTwo
+@ 248 key 29 down # Ctrl+Left, Ctrl+Backspace, Delete, click inside text -> GuiTextField branches!
+@ 249 key 203 down
+@ 250 key 203 up
+@ 251 key 14 down
+@ 252 key 14 up
+@ 253 key 29 up
+@ 254 type X
+@ 255 key 211 down
+@ 256 key 211 up
+@ 257 gui click 150 70 0
+@ 258 gui click 50 70 0 # click outside box to unfocus, then refocus at center!
+@ 259 gui click 213 70 0
+@ 260 button 0 # Confirm Rename -> back to GuiSelectWorld
+@ 262 gui down 213 106 0
+@ 263 gui up 213 106 0
+@ 265 button 2 # Delete -> GuiYesNo
+@ 267 button 1 # Cancel Delete -> back to GuiSelectWorld
+@ 269 button 3 # GuiCreateWorld
+@ 271 type TailWorldVeryLongWorldNameForGuiTextFieldScroll
+@ 273 key 29 down # Ctrl+Shift+Left & Ctrl+C/V/X
+@ 274 key 42 down
+@ 275 key 203 down
+@ 276 key 203 up
+@ 277 key 42 up
+@ 278 key 46 down # Ctrl+C
+@ 279 key 46 up
+@ 280 key 47 down # Ctrl+V
+@ 281 key 47 up
+@ 282 key 45 down # Ctrl+X
+@ 283 key 45 up
+@ 284 key 29 up
+@ 286 button 2 # GameMode -> Hardcore
+@ 287 button 2 # GameMode -> Creative
+@ 288 button 2 # GameMode -> Survival
+@ 290 button 3 # More World Options
+@ 292 gui click 213 70 0 # focus Seed field
+@ 294 type 123456
+@ 296 button 4 # Map Structures toggle
+@ 298 button 5 # World Type -> SUPERFLAT (ChunkProviderFlat)
+@ 300 button 3 # Done more options
+@ 302 button 0 # Create New World (Superflat)
+@ 316 key escape down
+@ 317 key escape up
+@ 319 button 1 # Save & Quit -> GuiMainMenu
+@ 325 button 1 # GuiSelectWorld (2 worlds now -> row 0 centered at y=88)
+@ 328 gui down 213 88 0
+@ 329 gui up 213 88 0
+@ 331 button 1 # Play Selected World
+@ 338 chat Check https://example.com link
+@ 340 key 20 down # GuiChat
+@ 341 key 20 up
+@ 343 gui click 45 186 0 # click URL on bottom chat row (height-48..height-57 = 183..192)
+@ 346 button 2 # Copy link
+@ 349 gui click 45 188 0
+@ 352 button 1 # Cancel open browser
+@ 354 key 200 down # GuiChat Up/Down history & PgUp/PgDn & wheel
+@ 355 key 200 up
+@ 356 key 208 down
+@ 357 key 208 up
+@ 358 key 201 down
+@ 359 key 201 up
+@ 360 key 209 down
+@ 361 key 209 up
+@ 362 wheel 120
+@ 363 wheel -120
+@ 364 key escape down
+@ 365 key escape up
