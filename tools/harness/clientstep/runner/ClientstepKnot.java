@@ -33,7 +33,7 @@ final class ClientstepKnot {
   static synchronized void prepare(ClientstepWorkspace w, Path classes, ClientstepVariant variant)
       throws Exception {
     Path mappings = variant.mappings();
-    Path official = w.workspace.resolve("jars/minecraft.jar");
+    Path official = w.game.officialJar(w.root);
     Path twinDir = twinDir(w.root, classes, mappings, official);
     if (!Files.isRegularFile(twinDir.resolve(COMPLETE))) {
       Files.createDirectories(classes);
@@ -78,7 +78,7 @@ final class ClientstepKnot {
   }
 
   static List<String> command(ClientstepWorkspace w, Path classes, ClientstepVariant variant,
-      Path agentJar, Path policy, Path script, Path trace, Path directory) {
+      Path agentJar, Path policy, Path script, Path trace, Path directory) throws Exception {
     String asm = ClientstepWorkspace.ASM;
     List<String> cmd = new ArrayList<String>();
     cmd.add(w.twin.executable());
@@ -94,10 +94,12 @@ final class ClientstepKnot {
       cmd.add("java.base/java.lang=ALL-UNNAMED");
     }
     cmd.add("-Djava.awt.headless=true");
+    cmd.add("-Dclientstep.game=" + w.game.id);
     cmd.add("-Duser.home=" + directory);
     cmd.add("-Dclientstep.script=" + script);
     cmd.add("-Dclientstep.trace=" + trace);
     cmd.add("-Dclientstep.dir=" + directory);
+    cmd.addAll(w.game.jvmOptions());
     cmd.addAll(variant.jvmArgs);
     if (variant.hooks.equals("stationapi")) {
       Path bootstrap = stationApiAgent.resolveSibling("stationapi-bootstrap.jar");
@@ -115,7 +117,7 @@ final class ClientstepKnot {
     List<Path> extra = variant.classpath();
     for (int i = 0; i < extra.size(); i++)
       cp.append(File.pathSeparator).append(extra.get(i));
-    cp.append(File.pathSeparator).append(w.workspace.resolve("jars/minecraft.jar"));
+    cp.append(File.pathSeparator).append(w.game.officialJar(w.root));
     cmd.add("-cp");
     cmd.add(cp.toString());
     cmd.add("net.fabricmc.loader.impl.launch.knot.KnotClient");
