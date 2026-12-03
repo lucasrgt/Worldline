@@ -13,68 +13,70 @@ entity-seed 704
 container-seed 705
 display-seed 706
 difficulty 1
-ticks 102
-digest-every 100
+ticks 88
+digest-every 88
 entity-radius 16
 # Elevated walkway with planks, grass, stone, wool, sand.
-@ 0 fill -2 22 -1 2 23 12 1 0
-@ 0 fill -2 24 -1 2 30 12 0 0
-@ 0 fill -1 23 0 1 23 1 5 0          # planks: step.wood
-@ 0 fill -1 23 2 1 23 3 2 0          # grass: step.grass
-@ 0 fill -1 23 4 1 23 5 1 0          # stone: step.stone
-@ 0 fill -1 23 6 1 23 7 35 0         # wool: step.cloth
-@ 0 fill -1 23 8 1 23 10 12 0        # sand: step.sand
-@ 0 set 2 24 5 1 0                   # target stone to dig
+@ 0 fill -2 22 -1 2 23 13 1 0
+@ 0 fill -2 24 -1 2 30 13 0 0
+@ 0 fill -1 23 0 1 23 2 5 0          # planks: step.wood
+@ 0 fill -1 23 3 1 23 5 2 0          # grass: step.grass
+@ 0 fill -1 23 6 1 23 8 1 0          # stone: step.stone
+@ 0 fill -1 23 9 1 23 10 35 0        # wool: step.cloth
+@ 0 fill -1 23 11 1 23 13 12 0       # sand: step.sand
+@ 0 set 2 24 7 1 0                   # target stone to dig
 @ 0 give 0 278 1 0                   # diamond pickaxe
 @ 0 give 1 5 2 0                     # planks to place
 @ 0 give 2 2256 1 0                  # record 13
-@ 0 tp 0.5 24 0.5
+@ 0 tp 0.5 24 2.0
 @ 0 look 0 10
 @ 1 music 1                          # music timer reaches 0 at tick 2, plays BgMusic at tick 3
-@ 4 key forward down                 # walk across plank, grass, stone, wool, sand
+@ 4 key forward down                 # walk across planks, grass, stone
+@ 24 key forward up
+@ 26 tp 0.5 24 8.5
+@ 27 key forward down                # walk across stone, wool, sand
 @ 42 key forward up
 # Dig stone block, then place a plank block.
-@ 44 tp 0.5 24 5.5
+@ 44 tp 0.5 24 7.5
 @ 44 look -90 30
 @ 46 mouse 0 down
-@ 54 mouse 0 up
-@ 56 key h2 down
-@ 57 key h2 up
-@ 58 mouse 1 down
-@ 59 mouse 1 up
+@ 52 mouse 0 up
+@ 54 key h2 down
+@ 55 key h2 up
+@ 56 mouse 1 down
+@ 57 mouse 1 up
 # Wooden door open/close.
-@ 61 set 0 24 4 64 1
-@ 61 set 0 25 4 64 9
-@ 61 tp 0.5 24 2.5
-@ 61 look 0 20
+@ 59 set 0 24 4 64 1
+@ 59 set 0 25 4 64 9
+@ 59 tp 0.5 24 2.5
+@ 59 look 0 20
+@ 60 mouse 1 down
+@ 61 mouse 1 up
 @ 63 mouse 1 down
 @ 64 mouse 1 up
-@ 66 mouse 1 down
-@ 67 mouse 1 up
 # Pause menu click (playSoundFX random.click).
-@ 69 key escape down
-@ 70 key escape up
-@ 72 button 4
-# Jukebox streaming play + stop, then enclosed pig voice/hurt.
-@ 74 set 2 24 3 84 0                 # jukebox
-@ 74 tp 0.5 24 3.5
-@ 74 look -90 30
-@ 75 key h3 down
-@ 76 key h3 up
-@ 77 mouse 1 down                    # insert record 13 -> stops BgMusic, plays streaming
+@ 66 key escape down
+@ 67 key escape up
+@ 69 button 4
+# Jukebox streaming play + stop, then enclosed pig punch.
+@ 71 set 2 24 3 84 0                 # jukebox
+@ 71 tp 0.5 24 3.5
+@ 71 look -90 30
+@ 72 key h3 down
+@ 73 key h3 up
+@ 74 mouse 1 down                    # insert record 13 -> stops BgMusic, plays streaming
+@ 75 mouse 1 up
+@ 77 mouse 1 down                    # eject record -> stops streaming
 @ 78 mouse 1 up
-@ 80 mouse 1 down                    # eject record -> stops streaming
-@ 81 mouse 1 up
-@ 83 spawn Pig 0 24 5
-@ 84 tp 0.5 24 3.5
-@ 84 look 0 15
-@ 86 mouse 0 down                    # punch pig -> mob.pig + hurt sound
-@ 87 mouse 0 up
+@ 79 spawn Pig 0 24 5
+@ 80 tp 0.5 24 3.5
+@ 80 look 0 15
+@ 81 mouse 0 down                    # punch pig -> mob.pig + hurt sound
+@ 82 mouse 0 up
 # Direct SoundSystem below-paulscode seam checks: quickPlay, setPosition, attenuation/rolloff, stop, sound-opts, music restart.
-@ 90 paulscode quickplay random/pop.ogg 1 2.0 24.0 3.0 2 24.0
-@ 92 paulscode move quick_random/pop.ogg 5.0 25.0 -2.0
-@ 94 paulscode att quick_random/pop.ogg 1 32.0
-@ 96 paulscode stop quick_random/pop.ogg
-@ 98 sound-opts 0.5 0.0
-@ 99 sound-opts 1.0 0.75
-@ 100 music 0
+@ 83 paulscode quickplay random/pop.ogg 1 2.0 24.0 3.0 2 24.0
+@ 84 paulscode move quick_random/pop.ogg 5.0 25.0 -2.0
+@ 85 paulscode att quick_random/pop.ogg 1 32.0
+@ 86 paulscode stop quick_random/pop.ogg
+@ 87 sound-opts 0.5 0.0
+@ 88 sound-opts 1.0 0.75
