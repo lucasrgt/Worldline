@@ -99,7 +99,7 @@ final class ClientstepConnectRun {
       throw error;
     }
     try {
-      awaitListening(server, log);
+      awaitListening(server, log, candidate == null ? 180 : startupSeconds());
       Process process = client.start(List.of("-Dclientstep.connect=" + names(twin), "-Dclientstep.peer=" + peer),
           List.of(Integer.toString(port), Integer.toString(step)));
       if (!process.waitFor(3600, TimeUnit.SECONDS)) {
@@ -183,8 +183,17 @@ final class ClientstepConnectRun {
     return official.get("net/minecraft/src/GuiConnecting") + "," + official.get("net/minecraft/src/NetworkManager");
   }
 
-  private static void awaitListening(Process server, Path log) throws Exception {
-    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(180);
+  /** A candidate's startup budget: {@code WORLDLINE_CANDIDATE_STARTUP_SECONDS} (180 to 3600), else 180. */
+  private static int startupSeconds() {
+    String raw = System.getenv("WORLDLINE_CANDIDATE_STARTUP_SECONDS");
+    int seconds = raw == null || raw.isBlank() ? 180 : Integer.parseInt(raw.trim());
+    ClientstepWorkspace.require(seconds >= 180 && seconds <= 3600,
+        "WORLDLINE_CANDIDATE_STARTUP_SECONDS must be between 180 and 3600 for connect candidates");
+    return seconds;
+  }
+
+  private static void awaitListening(Process server, Path log, int seconds) throws Exception {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(seconds);
     while (System.nanoTime() < deadline) {
       if (Files.isRegularFile(log) && Files.readString(log, StandardCharsets.UTF_8).contains("Done ("))
         return;

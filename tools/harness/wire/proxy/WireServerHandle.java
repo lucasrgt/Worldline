@@ -115,8 +115,22 @@ final class WireServerHandle implements AutoCloseable {
     handle.reportExternalClock = stepped;
     handle.prepareDir(fixtureWorld, game, WireSessions.isMulti(session));
     if (stepped) handle.seeds = WireSessions.serverSeeds(session, game);
-    handle.launch(externalCommand(serverSpec, controlPort), 60);
+    handle.launch(externalCommand(serverSpec, controlPort), candidateStartupSeconds(60));
     return handle;
+  }
+
+  /**
+   * The startup budget of an external candidate: {@code WORLDLINE_CANDIDATE_STARTUP_SECONDS}
+   * (60 to 3600), otherwise {@code fallback}. Startup time is not part of any trace; the official
+   * server keeps its own budget.
+   */
+  static int candidateStartupSeconds(int fallback) {
+    String raw = System.getenv("WORLDLINE_CANDIDATE_STARTUP_SECONDS");
+    if (raw == null || raw.isBlank()) return fallback;
+    int seconds = Integer.parseInt(raw.trim());
+    if (seconds < 60 || seconds > 3600)
+      throw new IllegalArgumentException("WORLDLINE_CANDIDATE_STARTUP_SECONDS must be between 60 and 3600");
+    return seconds;
   }
 
   int port() {

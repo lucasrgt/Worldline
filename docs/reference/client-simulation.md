@@ -1215,7 +1215,13 @@ java tools/harness/clientstep/ClientLockstep.java connect-freeze[:NAME]
 java tools/harness/clientstep/ClientLockstep.java connect-verify:NAME
 java tools/harness/clientstep/ClientLockstep.java connect:NAME              # one script, unchecked
 CLIENTSTEP_KEEP=1 ...                                                       # keep the run directories (server.log)
+WORLDLINE_CONNECT_CANDIDATE=/path/to/server java tools/harness/clientstep/ClientLockstep.java connect-candidate:NAME
 ```
+
+`connect-candidate:NAME` runs the official client once against the executable named by
+`WORLDLINE_CONNECT_CANDIDATE`, started with `--step-port PORT --connect-script FILE` in the run's
+server directory, and compares the trace with the frozen hash. `WORLDLINE_CANDIDATE_STARTUP_SECONDS`
+(180 to 3600, default 180) bounds the candidate's startup.
 
 ### Connection
 
