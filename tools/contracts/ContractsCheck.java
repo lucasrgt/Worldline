@@ -87,7 +87,8 @@ final class ContractsCheck {
             TreeSet<String> captured = new TreeSet<>();
             for (Path source : sources) {
                 Matcher matcher = scan.regex().matcher(Files.readString(source, StandardCharsets.UTF_8));
-                while (matcher.find()) captured.add(matcher.group(1));
+                // A source spells a tab in a tag as the escape \t; the tag holds the tab itself.
+                while (matcher.find()) captured.add(matcher.group(1).replace("\\t", "\t"));
             }
             if (captured.isEmpty()) problems.add(where + " captures nothing");
             if (scan.mode().equals("writer")) { writers = true; written.addAll(captured); continue; }
@@ -113,9 +114,13 @@ final class ContractsCheck {
         return result;
     }
 
-    /** Tags compare exactly; a key pattern also matches a captured literal segment of it ({@code .title}). */
+    /**
+     * Tags compare exactly; a key pattern also matches a captured literal segment of it ({@code .title}); a
+     * JSON key path matches the member name its writer spells.
+     */
     static boolean same(ContractSchema schema, String a, String b) {
         if (a.equals(b)) return true;
+        if (schema.kind == ContractSchema.Kind.JSON) return ContractJson.sameMember(a, b);
         if (schema.kind != ContractSchema.Kind.PROPERTIES) return false;
         return segmentOf(a, b) || segmentOf(b, a);
     }

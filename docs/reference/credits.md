@@ -77,7 +77,7 @@ JARs, which Worldline checks by hash. Use of the game is governed by the
 - **[Babric](https://babric.github.io/)**: the intermediary, the Loom extension and the tooling that
   bring Fabric to Beta 1.7.3.
 - **[Ornithe](https://ornithemc.net/)**: Calamus and Feather, the other Fabric path into old
-  versions.
+  versions, which Worldline runs as the Ornithe twins.
 - **[Guava](https://github.com/google/guava)**, **[Gson](https://github.com/google/gson)**,
   **[Apache Commons](https://commons.apache.org/)**, **[Log4j](https://github.com/apache/logging-log4j2)**
   and **[SLF4J](https://github.com/qos-ch/slf4j)**. The libraries the loaders stand on.
@@ -90,7 +90,11 @@ JARs, which Worldline checks by hash. Use of the game is governed by the
 - **The original Minecraft Coder Pack** by Searge, ProfMobius, Fesh0r, IngisKahn and the MCP team.
   Almost every Beta-era name anyone uses today goes back to their work.
 - **[Calamus](https://github.com/OrnitheMC/calamus)** and **[Feather](https://github.com/OrnitheMC/feather)**
-  by OrnitheMC (CC0-1.0).
+  by OrnitheMC (CC0-1.0). Calamus gen2 keeps one name for a class or member across versions, which
+  lets the [era-delta](era-delta.md) match 1.2.5 to Beta 1.7.3 mechanically.
+- **[Nests](https://github.com/OrnitheMC/nests)** and
+  **[Sparrow and Raven](https://github.com/OrnitheMC/sparrow-and-raven)** by OrnitheMC (CC0-1.0):
+  the inner-class, generic-signature and exception data Ornithe restores to the obfuscated JARs.
 - **[Babric intermediary](https://github.com/babric/intermediary)** (CC0-1.0) and
   **[Biny](https://github.com/calmilamsy/biny-mappings)** by calmilamsy and contributors (CC0-1.0).
 - **[Nostalgia](https://github.com/McHistory/nostalgia)** by AlphaMode and contributors (CC0-1.0).

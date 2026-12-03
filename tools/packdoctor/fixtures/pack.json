@@ -1,0 +1,42 @@
+{
+  "name": "fixture-pack",
+  "loaders": [
+    {
+      "id": "pd-loader",
+      "archive": "pd-loader.jar"
+    }
+  ],
+  "config": {},
+  "mods": [
+    {
+      "id": "pd-alpha",
+      "archive": "pd-alpha.jar",
+      "side": "server",
+      "author": "Fixture Author A"
+    },
+    {
+      "id": "pd-beta",
+      "archive": "pd-beta.jar",
+      "side": "server",
+      "author": "Fixture Author B"
+    },
+    {
+      "id": "pd-gamma",
+      "archive": "pd-gamma.jar",
+      "side": "server",
+      "author": "Fixture Author A"
+    },
+    {
+      "id": "pd-mixa",
+      "archive": "pd-mixa.jar",
+      "side": "server",
+      "author": "Fixture Author A"
+    },
+    {
+      "id": "pd-mixb",
+      "archive": "pd-mixb.jar",
+      "side": "server",
+      "author": "Fixture Author B"
+    }
+  ]
+}

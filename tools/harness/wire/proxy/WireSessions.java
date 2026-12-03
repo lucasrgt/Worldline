@@ -32,8 +32,12 @@ final class WireSessions {
     if (!isRare(session)) {
       return List.of();
     }
-    String rand = "1.2.5".equals(game) ? "17320110739" : "17320110725";
-    return List.of("-Dwire.seeds=" + WireServerHandle.SEED + "," + rand
-        + ",17320110702,17320110703,17320110704,17320110705");
+    return List.of("-Dwire.seeds=" + serverSeeds(session, game));
+  }
+
+  /** The six server seeds of a session: world, rand, dist, math, entity and container. */
+  static String serverSeeds(String session, String game) {
+    String rand = !isRare(session) ? "17320110701" : "1.2.5".equals(game) ? "17320110739" : "17320110725";
+    return WireServerHandle.SEED + "," + rand + ",17320110702,17320110703,17320110704,17320110705";
   }
 }

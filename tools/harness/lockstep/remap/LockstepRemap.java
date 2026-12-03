@@ -48,6 +48,9 @@ public final class LockstepRemap extends Remapper {
   private final Map<String, Set<String>> fieldNames = new HashMap<>();
   private final Map<String, List<String>> parents = new HashMap<>();
   private final Set<String> official = new HashSet<>();
+  /** The Forge twin class names fields Forge adds; a name no official class has stays as it is there. */
+  private static final String FORGE = "OfficialLockstepForge";
+  private int kept;
 
   public static void main(String[] arguments) throws IOException {
     if (arguments.length != 4)
@@ -73,7 +76,8 @@ public final class LockstepRemap extends Remapper {
       Files.write(output.resolve(remap.map(node.name) + ".class"), writer.toByteArray());
       count++;
     }
-    System.out.println("LOCKSTEP_REMAP classes=" + count + " mapped=" + remap.classes.size());
+    System.out.println("LOCKSTEP_REMAP classes=" + count + " mapped=" + remap.classes.size() + " loader-fields="
+        + remap.kept);
   }
 
   private void mappings(Path jar) throws IOException {
@@ -156,6 +160,10 @@ public final class LockstepRemap extends Remapper {
             && insn.getNext() instanceof LdcInsnNode name && name.cst instanceof String field
             && classes.containsKey(owner.getInternalName())) {
           Set<String> names = fieldNames.get(owner.getInternalName() + "." + field);
+          if (names == null && node.name.startsWith(FORGE)) {
+            kept++; // a field only Forge adds to an official class; the twin reads it only under Forge
+            continue;
+          }
           require(names != null && names.size() == 1, node.name + "." + method.name + ": " + owner.getInternalName()
               + " has no single field named " + field);
           name.cst = names.iterator().next();

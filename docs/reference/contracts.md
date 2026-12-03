@@ -36,7 +36,7 @@ above them; every other statement starts in the first column.
 | `format <id>` | Format id, the file name without `.format` |
 | `status stable\|draft` | `draft` formats are not written by any code yet |
 | `versions <n> <n> ...` | Every version the schema describes |
-| `kind lines\|properties` | Line-oriented records, or a `.properties` key set |
+| `kind lines\|properties\|json` | Line-oriented records, a `.properties` key set, or a JSON document checked as key paths |
 | `header <text>` | `lines`: the exact first line; `{version}` stands for the version number |
 | `version-key <key> [<template>]` | `properties`: the key holding the version, as `{version}` or inside a template such as `worldline.neutrality.v{version}` |
 | `fixed-version <n>` | The format has no version marker; every file is version `n` |
@@ -97,6 +97,16 @@ param <name> /<regex>/
 `{param}` segments in a key name match the named parameter's regex (`{entry}.title`). A required
 key with a parameter cannot be checked for presence, only for its value.
 
+### JSON documents (`kind json`)
+
+A `json` format uses the same `key` and `param` statements, and `version-key` names the member that
+holds the version (or `fixed-version` gives it). The drift check reads the document as key paths: object members join with `.`
+and array elements are written `[]`, so every finding's id is `findings[].id`. An object reads `{}`
+and an array `[]` when its key is typed; a scalar reads as its JSON text without quotes, and `null`
+as `null`. A required key must appear in every object at its parent path, and nowhere else. A
+writer regex captures the member names a writer spells; a key path matches the name of its last
+segment, and a `{param}` segment matches any name.
+
 ## Formats
 
 | Schema | Versions | Status | Writers and evidence |
@@ -116,8 +126,14 @@ key with a parameter cannot be checked for presence, only for its value.
 | `evidence-pin` | 2–3 | stable, hand-edited | every `PIN` |
 | `evidence-manifest` | 1–2 | stable, hand-edited | `evidence/manifest.properties` |
 | `protocol-receipt`, `verify-receipt` | 1 | stable | the protocol suite receipt and the verify receipts |
+| `mod-surface` | 1 | stable | `tools/harness/modscan`; the six mod-surface ledgers (two games, three corpora) |
+| `mod-surface-gaps` | 1 | stable | `ModScan mod-surface-gaps`; the two community gap lists |
+| `era-correspondence` | 1 | stable | `ModScan era-delta --correspondence-out`; built from the official JARs, so no committed evidence |
 | `playtest-project`, `playtest-contract` | 1 | draft | none yet |
 | `neutrality` | 1 | draft | none yet |
+| `pack-doctor-report` | 1 | stable | `tools/packdoctor`; the fixture pack's `report.json` |
+| `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `tools/packdoctor`; the fixture `idmap.json` and `heal.json` |
+| `pack-doctor-pack` | 1 | stable, hand-edited | Pack Doctor and minimizer manifests; the fixture `pack.json` |
 
 ### Playtest project and contract
 
@@ -131,6 +147,12 @@ Playtest spec and no code reads or writes them yet. Their version is the `v<n>` 
 `neutrality` describes a `schema=worldline.neutrality.v1` declaration: an optimization variant
 whose claim is `behavior-neutral`. The proof it names is that every case of the `base` variant,
 run under the optimized variant in each listed domain, has the base trace hash. It is a draft.
+
+### Mod-surface ledgers
+
+`mod-surface` and `mod-surface-gaps` are tab-separated. The schema grammar separates fields with
+one space, so each row is one field whose type is the whole tab-separated row. The drift check
+reads a `\t` escape in a writer or reader source as the tab it stands for.
 
 ## Hook-surface IDL
 
@@ -213,7 +235,8 @@ The gate step `contracts` runs `java tools/contracts/Contracts.java check`:
   segments, so `.pin` matches `{entry}.pin`;
 - a self-test makes one-sided changes in a throwaway repository (an undescribed line, an unknown
   version, a field outside its version, a writer tag or key the schema lacks, a schema tag no
-  writer emits, a reader tag the schema lacks, a missing required key) and expects each to fail;
+  writer emits, a reader tag the schema lacks, a missing required key, a JSON member missing from one
+  array element, an undescribed JSON member) and expects each to fail;
 - the generator runs and its Java output compiles with `--release 8`.
 
 `java tools/contracts/Contracts.java drift <format>...` runs the drift check on some formats only.

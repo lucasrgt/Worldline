@@ -81,7 +81,7 @@ final class ModSurface125Evidence {
       String named = mappings.clientToNamed.get(obf);
       this.clientClasses.add(named != null ? named : obf);
     }
-    loadServerCoverage(serverCoverageTsv);
+    loadServerCoverage(serverCoverageTsv, mappings.serverToNamed);
     this.hasProtocolCustomPayload = hasProtocolPillar(protocolSuiteTsv, "custom-payload");
     if (clientJacocoXml != null && Files.isRegularFile(clientJacocoXml)) {
       ModSurface125Jacoco.load(clientJacocoXml, mappings, clientJar,
@@ -165,7 +165,7 @@ final class ModSurface125Evidence {
     return false;
   }
 
-  private void loadServerCoverage(Path tsv) throws IOException {
+  private void loadServerCoverage(Path tsv, Map<String, String> serverToNamed) throws IOException {
     if (tsv == null || !Files.isRegularFile(tsv)) {
       return;
     }
@@ -178,7 +178,7 @@ final class ModSurface125Evidence {
       if (cols.length < 4) {
         continue;
       }
-      String official = cols[1];
+      String official = ModSurface125Index.mapOrSelf(serverToNamed, cols[1]);
       String methods = cols[3];
       int slash = methods.indexOf('/');
       if (slash > 0) {

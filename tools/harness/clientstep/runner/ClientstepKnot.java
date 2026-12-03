@@ -33,7 +33,7 @@ final class ClientstepKnot {
   static synchronized void prepare(ClientstepWorkspace w, Path classes, ClientstepVariant variant)
       throws Exception {
     Path mappings = variant.mappings();
-    Path official = w.workspace.resolve("jars/minecraft.jar");
+    Path official = w.game.officialJar(w.root);
     Path twinDir = twinDir(w.root, classes, mappings, official);
     if (!Files.isRegularFile(twinDir.resolve(COMPLETE))) {
       Files.createDirectories(classes);
@@ -78,7 +78,7 @@ final class ClientstepKnot {
   }
 
   static List<String> command(ClientstepWorkspace w, Path classes, ClientstepVariant variant,
-      Path agentJar, Path policy, Path script, Path trace, Path directory) {
+      Path agentJar, Path policy, Path script, Path trace, Path directory) throws Exception {
     String asm = ClientstepWorkspace.ASM;
     List<String> cmd = new ArrayList<String>();
     cmd.add(w.twin.executable());
@@ -94,10 +94,12 @@ final class ClientstepKnot {
       cmd.add("java.base/java.lang=ALL-UNNAMED");
     }
     cmd.add("-Djava.awt.headless=true");
+    cmd.add("-Dclientstep.game=" + w.game.id);
     cmd.add("-Duser.home=" + directory);
     cmd.add("-Dclientstep.script=" + script);
     cmd.add("-Dclientstep.trace=" + trace);
     cmd.add("-Dclientstep.dir=" + directory);
+    cmd.addAll(w.game.jvmOptions());
     cmd.addAll(variant.jvmArgs);
     if (variant.hooks.equals("stationapi")) {
       Path bootstrap = stationApiAgent.resolveSibling("stationapi-bootstrap.jar");
@@ -115,7 +117,7 @@ final class ClientstepKnot {
     List<Path> extra = variant.classpath();
     for (int i = 0; i < extra.size(); i++)
       cp.append(File.pathSeparator).append(extra.get(i));
-    cp.append(File.pathSeparator).append(w.workspace.resolve("jars/minecraft.jar"));
+    cp.append(File.pathSeparator).append(w.game.officialJar(w.root));
     cmd.add("-cp");
     cmd.add(cp.toString());
     cmd.add("net.fabricmc.loader.impl.launch.knot.KnotClient");
@@ -159,5 +161,54 @@ final class ClientstepKnot {
     w.run(run, 180);
     Files.writeString(staging.resolve(COMPLETE), mappings + "\n", StandardCharsets.UTF_8);
     Files.move(staging, twinDir, StandardCopyOption.ATOMIC_MOVE);
+  }
+
+  /** The game's agent policy lines for a variant process: in intermediary names under Knot. */
+  static List<String> policy(ClientstepGame game, ClientstepVariant variant) throws IOException {
+    List<String> official = game.policyLines();
+    if (official.isEmpty() || !variant.launch.equals("knot"))
+      return official;
+    Map<String, String> classes = new java.util.HashMap<String, String>();
+    Map<String, String> fields = new java.util.HashMap<String, String>();
+    String owner = null;
+    int cCol = -1, mCol = -1;
+    try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(variant.mappings().toFile())) {
+      String text = new String(
+          zip.getInputStream(zip.getEntry("mappings/mappings.tiny")).readAllBytes(),
+          StandardCharsets.UTF_8);
+      for (String line : text.split("\n")) {
+        String[] p = line.split("\t", -1);
+        if (cCol < 0) {
+          List<String> ns = List.of(p).subList(3, p.length);
+          int idx = ns.indexOf("clientOfficial");
+          if (idx < 0)
+            idx = ns.indexOf("official");
+          ClientstepWorkspace.require(idx > 0,
+              variant.mappings() + " has no clientOfficial namespace");
+          cCol = 1 + idx;
+          mCol = 3 + idx;
+        } else if ("c".equals(p[0])) {
+          owner = p.length > cCol && !p[cCol].isEmpty() ? p[cCol] : null;
+          if (owner != null)
+            classes.put(owner, p[1]);
+        } else if (owner != null && p.length > mCol && p[0].isEmpty()
+            && "f".equals(p[1]) && !p[mCol].isEmpty()) {
+          fields.put(owner + "#" + p[mCol], p[3]);
+        }
+      }
+    }
+    List<String> out = new ArrayList<String>();
+    for (String line : official) {
+      String[] word = line.split(" ");
+      ClientstepWorkspace.require("comparable".equals(word[0]) && word.length == 4,
+          "unsupported client game policy line: " + line);
+      String mappedOwner = classes.get(word[1]);
+      String x = fields.get(word[1] + "#" + word[2]);
+      String z = fields.get(word[1] + "#" + word[3]);
+      ClientstepWorkspace.require(mappedOwner != null && x != null && z != null,
+          "missing intermediary names for " + line + " in " + variant.mappings());
+      out.add("comparable " + mappedOwner + " " + x + " " + z);
+    }
+    return out;
   }
 }

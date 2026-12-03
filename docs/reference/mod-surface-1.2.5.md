@@ -1,6 +1,6 @@
 ---
 title: Minecraft 1.2.5 mod-surface census
-description: Bytecode-derived census of vanilla Minecraft 1.2.5 classes, fields, methods, overrides, and reflection targets used by mods, with evidence status.
+description: Bytecode-derived census of vanilla Minecraft 1.2.5 classes, fields, methods, overrides, and reflection targets used by mods in a local and a community corpus, with evidence status.
 status: stable
 since: 2.0
 ---
@@ -24,7 +24,8 @@ ledger records only:
   `uncovered-render-hook`, or `uncovered-other`
 
 Per-mod and per-archive breakdowns are written strictly under gitignored
-`local/reports/client-1.2.5/`.
+`local/reports/client-1.2.5/`. Community-corpus files and their reports stay under gitignored
+`local/mods-community/` and `local/reports/mod-surface-community/`.
 
 ## Methodology
 
@@ -78,38 +79,67 @@ unique vanilla 1.2.5 classes** (out of 1,032 Mojang 1.2.5 classes):
 | `reflect` | 14 |
 | **Total** | **1,851** |
 
-| Evidence status | Before Phase 2 | After Phase 2 | After Protocol 29 | Delta vs Before |
-| --- | ---: | ---: | ---: | ---: |
-| `covered-server` | 1,380 | 1,380 | 1,380 | 0 |
-| `covered-wire` | 15 | 15 | 20 | +5 |
-| `covered-client-1.2.5` | 0 | 429 | 429 | +429 |
-| `uncovered-client` | 207 | 21 | 21 | -186 |
-| `uncovered-render-hook` | 244 | 1 | 1 | -243 |
-| `uncovered-other` | 5 | 5 | 0 | -5 |
-| **Total** | **1,851** | **1,851** | **1,851** | **0** |
+| Evidence status | Before Phase 2 | After Phase 2 | After Protocol 29 | Current | Delta vs Before |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `covered-server` | 1,380 | 1,380 | 1,380 | 1,391 | +11 |
+| `covered-wire` | 15 | 15 | 20 | 20 | +5 |
+| `covered-client-1.2.5` | 0 | 429 | 429 | 435 | +435 |
+| `uncovered-client` | 207 | 21 | 21 | 5 | -202 |
+| `uncovered-render-hook` | 244 | 1 | 1 | 0 | -244 |
+| `uncovered-other` | 5 | 5 | 0 | 0 | -5 |
+| **Total** | **1,851** | **1,851** | **1,851** | **1,851** | **0** |
+
+The `Current` column is the ledger regenerated with the merged 1.2.5 client simulation tail
+JaCoCo XML and the 31-case server coverage. The surfaces, kinds and counts did not change; 28 rows
+changed status. Since the server coverage moved to official class names in its `official` column,
+the census reader maps them to RetroMCP names before matching; without that mapping only 49 rows
+were `covered-server`. 11 rows moved from `covered-client-1.2.5` to `covered-server` and 17 rows
+(16 `uncovered-client`, 1 `uncovered-render-hook`) to `covered-client-1.2.5`.
 
 `EntityRenderer#renderWorld` (the frame runs the vanilla `updateCameraAndRender`) and
 `WorldInfo#getWorldName` (`rejoin` loads the world from the `GuiSelectWorld` list) moved to
-`covered-client-1.2.5` once the 1.2.5 driver replayed the vanilla run loop. All 59 previously
-uncovered client and render-hook classes (`59/59`) transitioned to `covered-client-1.2.5` via the
-six frozen scripts under `evidence/1.2.5/vanilla/client-simulation/`, and all five
-`Packet250CustomPayload` rows transitioned from `uncovered-other` to `covered-wire` via the
-frozen `custom-payload` scenarios under `evidence/1.2.5/vanilla/protocol/suite.tsv` (bringing
-total covered surfaces to **1,829 / 1,851**, `98.8%`). The 22 remaining uncovered rows break down
-into:
+`covered-client-1.2.5` once the 1.2.5 driver replayed the vanilla run loop, and all five
+`Packet250CustomPayload` rows moved from `uncovered-other` to `covered-wire` via the frozen
+`custom-payload` scenarios under `evidence/1.2.5/vanilla/protocol/suite.tsv`. Covered surfaces
+are **1,846 / 1,851** (`99.7%`). The 5 remaining uncovered rows are all `uncovered-client`:
 
-- **Multiplayer-packet-only client hooks (14 rows):** `Minecraft#getSendQueue`,
-  `Container#updateProgressBar` (call + override), `Entity#performHurtAnimation`,
-  `Entity#setPositionAndRotation2`, `Entity#setVelocity` (call + override),
-  `EntityArrow#setVelocity`, `EntityArrow#func_46023_b`, `EntityLiving#handleHealthUpdate` (call +
-  override), `EntityLiving#removePotionEffect`, `FoodStats#setFoodLevel`, and
-  `Item#func_46056_k` (packet serialization). Their server-side Protocol 29 wire producers
-  (`0x69`, `0x12`, `0x1F..0x22`, `0x1C`, `0x17`, `0x26`, `0x2A`, `0x08`, `0x67+NBT`) are exercised
-  in `1.2.5/vanilla/protocol`, while the client receiver methods remain client-multiplayer only.
-- **Launcher, menu, or full-loop hooks (8 rows):** `Minecraft#getMinecraftDir`,
-  `Minecraft#installResource`, `EntityPlayer#func_6420_o`, `ISaveHandler#getSaveDirectoryName`,
-  `StringTranslate#getCurrentLanguage`, `EntityMinecart#func_41030_m`, `ItemTool#isFull3D`, and
-  `Block#getBlockColor` (the single remaining `uncovered-render-hook` row).
+- **Multiplayer-packet-only client hooks:** `Entity#performHurtAnimation` and
+  `EntityArrow#func_46023_b`. Their server-side Protocol 29 producers are exercised in
+  `1.2.5/vanilla/protocol`, while the client receiver methods remain client-multiplayer only.
+- **Launcher and menu hooks:** `Minecraft#installResource`, `ISaveHandler#getSaveDirectoryName`
+  and `ItemTool#isFull3D`.
+
+## Corpora
+
+A census names the corpora it counts with `--corpus` (`local`, `community` or
+`local,community`). Each corpus has its own ledger in the
+[`mod-surface`](../../contracts/formats/mod-surface.format) format. The community corpus is each
+Modrinth project's newest 1.2.5 file, fetched and stored locally as the
+[Beta 1.7.3 community corpus](mod-surface-b1.7.3.md#community-corpus) describes.
+
+| Corpus | Ledger | Mods | Surfaces | Covered | `uncovered-client` | `uncovered-render-hook` |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `local` | `mod-surface-1.2.5.tsv` | 5 | 1,851 | 1,846 (99.7%) | 5 | 0 |
+| `community` | `mod-surface-1.2.5-community.tsv` | 65 | 4,357 | 4,274 (98.1%) | 67 | 16 |
+| `local,community` | `mod-surface-1.2.5-union.tsv` | 69 | 4,557 | 4,472 (98.1%) | 69 | 16 |
+
+The community corpus reaches **2,706 surfaces** that the local corpus does not; 80 of them are
+uncovered and listed in
+[`mod-surface-gaps-1.2.5.tsv`](../../tools/harness/subsystems/mod-surface-gaps-1.2.5.tsv)
+(64 `client-simulation`, 16 `rendering`), led by `SoundManager#playSoundFX` (4),
+`RenderEngine#allocateAndSetupTexture` (4) and `RenderEngine#setupTexture` (3).
+
+Counting rules:
+
+- On 2026-12-03 the search returned 147 1.2.5 mod projects and 144 files (189 MB) were fetched.
+- A community project counts as one mod group. It joins a local group or an earlier project when
+  its identity matches: the `fabric.mod.json` id, or else its default-package `mod_*` classes. An
+  archive already scanned with the same SHA-256 is not scanned again.
+- The 1.2.5 index resolves official names only, so community archives with `fabric.mod.json`
+  (Ornithe and Fabric builds on Calamus intermediary) are skipped: 69 archives, nested ones
+  included. Whole game builds (300 or more default-package obfuscated classes) are skipped too.
+- Community archives resolve against the client JAR. The 1.2.5 scanner does not diff jar-mod
+  overwrites against vanilla, so a jar-mod counts every vanilla reference its classes make.
 
 ## Vanilla-only 1.2.5 perception surfaces skipped
 
@@ -139,5 +169,15 @@ java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-1.2.5 \
   --local-dir local/reports/client-1.2.5 \
   --client-mods <path-to-1.2.5-client-mods> \
   --server-mods <path-to-1.2.5-server-mods> \
-  [--client-jacoco-xml .worldline/clientstep/1.2.5/coverage/report.xml]
+  [--client-jacoco-xml .worldline/clientstep/1.2.5/coverage/report.xml] \
+  [--community-dir local/mods-community/1.2.5 --corpus local|community|local,community]
+```
+
+The gap list compares the local and union ledgers:
+
+```text
+java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-gaps \
+  --base tools/harness/subsystems/mod-surface-1.2.5.tsv \
+  --with tools/harness/subsystems/mod-surface-1.2.5-union.tsv \
+  --out tools/harness/subsystems/mod-surface-gaps-1.2.5.tsv
 ```

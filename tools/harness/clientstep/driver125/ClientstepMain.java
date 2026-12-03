@@ -52,12 +52,22 @@ public final class ClientstepMain {
   }
 
   private static void runMain(String[] arguments) throws Exception {
-    ClientstepScript.require(arguments.length == 3 || arguments.length == 5,
-        "usage: SCRIPT TRACE RUN_DIR [PORT STEP_PORT]");
+    String scriptArg, traceArg, dirArg;
+    if (arguments.length == 3 || arguments.length == 5) {
+      scriptArg = arguments[0];
+      traceArg = arguments[1];
+      dirArg = arguments[2];
+    } else { // a loader's own main (Knot) owns argv: the run comes in as properties
+      scriptArg = System.getProperty("clientstep.script");
+      traceArg = System.getProperty("clientstep.trace");
+      dirArg = System.getProperty("clientstep.dir");
+      ClientstepScript.require(scriptArg != null && traceArg != null && dirArg != null,
+          "usage: SCRIPT TRACE RUN_DIR [PORT STEP_PORT]");
+    }
     ClientstepScript.require(javaFeature() >= 8, "the client lockstep requires JDK 8+");
     ClientstepScript.require(java.awt.GraphicsEnvironment.isHeadless(), "AWT must be headless");
     ClientstepScript.require(!Display.isCreated(), "a display exists before boot");
-    byte[] bytes = Files.readAllBytes(Paths.get(arguments[0]));
+    byte[] bytes = Files.readAllBytes(Paths.get(scriptArg));
     ClientstepScript script = ClientstepScript.parse(new String(bytes, StandardCharsets.UTF_8));
     ClientstepScript.require(script.connect() || script.seed != 0L,
         "a 1.2.5 world cannot have seed 0: GuiCreateWorld keeps its random seed when 0");
@@ -67,6 +77,8 @@ public final class ClientstepMain {
         "world connect needs PORT STEP_PORT");
     // the zone the date in a screenshot name is written in; nothing else formats a date
     java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
+    File runDir = new File(dirArg).getAbsoluteFile();
+    ClientstepLoaderHooks.beforeClient(runDir);
     ClientstepReflect.math().setSeed(script.mathSeed);
     ClientstepRandom.configure(script);
     ClientstepMain driver = new ClientstepMain(script);
@@ -74,7 +86,7 @@ public final class ClientstepMain {
       driver.connect = new ClientstepConnect(driver.mc, Integer.parseInt(arguments[3]),
           Integer.parseInt(arguments[4]));
     }
-    driver.run(bytes, Paths.get(arguments[1]), new File(arguments[2]).getAbsoluteFile());
+    driver.run(bytes, Paths.get(traceArg), runDir);
   }
 
   private void run(byte[] bytes, java.nio.file.Path trace, File directory) throws Exception {

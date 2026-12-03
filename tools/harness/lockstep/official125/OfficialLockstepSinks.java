@@ -105,19 +105,24 @@ final class OfficialLockstepSinks {
 
   Map<String, String> randomRoles() {
     Map<String, String> roles = new HashMap<>();
-    roles.put("ge", "world");
-    roles.put("tv", "entity");
-    roles.put("f", "block");
-    roles.put("uf", "block");
-    roles.put("zz", "block");
-    roles.put("gd", "block");
-    roles.put("id", "item");
-    roles.put("bm", "tile");
-    roles.put("sb", "explosion");
-    roles.put("ke", "enchant-table");
-    roles.put("vo", "enchant-helper");
-    roles.put("mm", "keepalive");
+    // class literals, so LockstepRemap renames them for an intermediary twin
+    roles.put(internal(ge.class), "world");
+    roles.put(internal(tv.class), "entity");
+    roles.put(internal(f.class), "block");
+    roles.put(internal(uf.class), "block");
+    roles.put(internal(zz.class), "block");
+    roles.put(internal(gd.class), "block");
+    roles.put(internal(id.class), "item");
+    roles.put(internal(bm.class), "tile");
+    roles.put(internal(sb.class), "explosion");
+    roles.put(internal(ke.class), "enchant-table");
+    roles.put(internal(vo.class), "enchant-helper");
+    roles.put(internal(mm.class), "keepalive");
     return roles;
+  }
+
+  private static String internal(Class<?> type) {
+    return type.getName().replace('.', '/');
   }
 
   int entityId(Object entity) {

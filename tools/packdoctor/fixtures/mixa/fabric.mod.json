@@ -1,0 +1,1 @@
+{"schemaVersion": 1, "id": "pd-mix-a", "version": "1", "authors": ["Fixture Author A"], "depends": {"pd-core": "*"}}

@@ -75,7 +75,14 @@ final class OfficialLockstepRegistry implements LockstepNbt.Access {
   @Override
   public void payload(Object tag, DataOutput out) throws IOException {
     try {
-      Method write = jz.class.getDeclaredMethod("a", DataOutput.class);
+      // NBTBase.write(DataOutput), found by signature: a name string would be read as a field by LockstepRemap
+      Method write = null;
+      for (Method method : jz.class.getDeclaredMethods())
+        if (method.getReturnType() == void.class && method.getParameterTypes().length == 1
+            && method.getParameterTypes()[0] == DataOutput.class)
+          write = method;
+      if (write == null)
+        throw new NoSuchMethodException("jz.a(DataOutput)");
       write.setAccessible(true);
       write.invoke(tag, out);
     } catch (InvocationTargetException error) {
