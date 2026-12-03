@@ -109,14 +109,16 @@ public final class B173SlimeAccess {
         y = move.toY();
         z = move.toZ();
       }
+      // Stop at Packet38 status 3: a hit inside the 20-tick death animation takes health below zero,
+      // and EntitySlime splits only at exactly zero.
+      if (client.channel().inbound().mobs().dying(entity) || B173ShearsAccess.peekDeath(client, entity) != null)
+        break;
       close(client, x, y, z);
-      if (B173ShearsAccess.peekDeath(client, entity) != null)
+      if (client.channel().inbound().mobs().dying(entity))
         break;
       strike(client, entity);
-      if (B173ShearsAccess.peekDeath(client, entity) != null)
-        break;
     }
-    if (B173ShearsAccess.peekDeath(client, entity) == null)
+    if (!client.channel().inbound().mobs().dying(entity) && B173ShearsAccess.peekDeath(client, entity) == null)
       return null;
     RemoteMobDeath death = client.awaitMobDeath(entity);
     if (death.entityId() != entity || !death.hurtObserved())
