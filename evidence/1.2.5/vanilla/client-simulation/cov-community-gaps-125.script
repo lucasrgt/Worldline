@@ -1,0 +1,59 @@
+client-script 1
+# Community gaps Part 1: ItemRecord tooltip (unshifted GuiInventory), Potion status icons,
+# F5 ItemTool.isFull3D, F2 ScreenShotHelper.saveScreenshot, and bed sleep / wake-up UI.
+seed 4917
+world flat
+render frames
+rand-seed 1401
+dist-seed 1402
+math-seed 1403
+entity-seed 1404
+container-seed 1405
+display-seed 1406
+difficulty 0
+ticks 80
+digest-every 40
+entity-radius 16
+trace 3
+
+# 1. Hover music disc in GuiInventory before potion shift (ItemRecord.addInformation)
+@ 1 give 0 278 1 0
+@ 1 give 1 355 1 0
+@ 1 give 9 2256 1 0
+@ 3 key inventory down
+@ 4 key inventory up
+@ 6 hover 9
+@ 9 key escape down
+@ 10 key escape up
+
+# 2. Active potion effect + GuiInventory (Potion.hasStatusIcon + Potion.getStatusIconIndex)
+@ 12 potion 1 200 0
+@ 14 key inventory down
+@ 15 key inventory up
+@ 18 key escape down
+@ 19 key escape up
+
+# 3. Third-person F5 (ItemTool.isFull3D) + F2 (ScreenShotHelper.saveScreenshot)
+@ 21 key h1 down
+@ 22 key h1 up
+@ 23 key 63 down
+@ 24 key 63 up
+@ 25 key 60 down
+@ 26 key 60 up
+
+# 4. Nighttime bed sleep in F5 view (RenderPlayer.rotatePlayer -> getBedOrientationInDegrees)
+@ 28 time 15000
+@ 29 tp 0.5 0 0.5
+@ 30 look 0 58
+@ 31 key h2 down
+@ 32 key h2 up
+@ 34 mouse 1 down
+@ 35 mouse 1 up
+@ 37 look 0 42
+@ 39 mouse 1 down
+@ 40 mouse 1 up
+@ 62 button 1
+@ 65 key 63 down
+@ 66 key 63 up
+@ 68 key 63 down
+@ 69 key 63 up

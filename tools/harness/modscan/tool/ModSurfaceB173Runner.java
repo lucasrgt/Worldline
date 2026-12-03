@@ -21,8 +21,8 @@ final class ModSurfaceB173Runner {
     ModSurfaceB173ProbesTest.run(root);
     Path outFile = null;
     Path localDir = null;
-    Path renderJacocoXml = null;
-    Path clientJacocoXml = null;
+    List<Path> renderJacocoXmls = new ArrayList<Path>();
+    List<Path> clientJacocoXmls = new ArrayList<Path>();
     boolean autoJacoco = true;
     List<Path> modpackDirs = new ArrayList<Path>();
     List<Path> stationApiDirs = new ArrayList<Path>();
@@ -38,9 +38,9 @@ final class ModSurfaceB173Runner {
       } else if ("--local-dir".equals(arg) && i + 1 < args.length) {
         localDir = Paths.get(args[++i]);
       } else if ("--render-jacoco-xml".equals(arg) && i + 1 < args.length) {
-        renderJacocoXml = Paths.get(args[++i]);
+        renderJacocoXmls.add(Paths.get(args[++i]));
       } else if ("--client-jacoco-xml".equals(arg) && i + 1 < args.length) {
-        clientJacocoXml = Paths.get(args[++i]);
+        clientJacocoXmls.add(Paths.get(args[++i]));
       } else if ("--no-auto-jacoco".equals(arg)) {
         autoJacoco = false;
       } else if ("--modpack-dir".equals(arg) && i + 1 < args.length) {
@@ -73,16 +73,16 @@ final class ModSurfaceB173Runner {
     }
     if (autoJacoco) {
       Path defaultDir = root.resolve("local/reports/mod-surface-b1.7.3");
-      if (renderJacocoXml == null) {
+      if (renderJacocoXmls.isEmpty()) {
         Path candidate = defaultDir.resolve("render-jacoco.xml");
         if (Files.isRegularFile(candidate)) {
-          renderJacocoXml = candidate;
+          renderJacocoXmls.add(candidate);
         }
       }
-      if (clientJacocoXml == null) {
+      if (clientJacocoXmls.isEmpty()) {
         Path candidate = defaultDir.resolve("client-jacoco.xml");
         if (Files.isRegularFile(candidate)) {
-          clientJacocoXml = candidate;
+          clientJacocoXmls.add(candidate);
         }
       }
     }
@@ -106,7 +106,7 @@ final class ModSurfaceB173Runner {
     index.addHierarchyBridge(corpus);
     ModSurfaceB173Scanner scanner = new ModSurfaceB173Scanner(index);
     ModSurfaceB173Evidence evidence = new ModSurfaceB173Evidence(
-        root, index, renderJacocoXml, clientJacocoXml);
+        root, index, renderJacocoXmls, clientJacocoXmls);
 
     Map<String, Set<String>> surfaceToMods = new TreeMap<String, Set<String>>();
     Map<String, Set<String>> surfaceToDisplay = new TreeMap<String, Set<String>>();
@@ -165,7 +165,7 @@ final class ModSurfaceB173Runner {
     System.out.println("  byStatus=" + byStatus);
   }
 
-  private static Path discoverIntermediary(Path root, String id, String jarName)
+  static Path discoverIntermediary(Path root, String id, String jarName)
       throws IOException {
     Path prop = root.resolve("artifacts/loaders/" + id + ".properties");
     if (!Files.isRegularFile(prop)) {

@@ -96,6 +96,28 @@ final class MappedRenderEvents {
         RenderReflect.setInt(slime, EntitySlime.class, "slimeJumpDelay", delay);
         break;
       }
+      case "local-skin": {
+        EntityOtherPlayerMP other = (EntityOtherPlayerMP) tracked.get(Integer.parseInt(a[0]));
+        String label = a.length > 1 ? a[1] : other.username;
+        try (RenderLocalSkin skin = RenderLocalSkin.start()) {
+          String url = skin.url(label);
+          other.skinUrl = url;
+          other.cloakUrl = null;
+          other.playerCloakUrl = null;
+          mc.renderEngine.obtainImageData(url, new net.minecraft.src.ImageBufferDownload());
+          RenderDeferred.drain();
+          skin.awaitServed();
+        }
+        break;
+      }
+      case "release-skin": {
+        EntityOtherPlayerMP other = (EntityOtherPlayerMP) tracked.get(Integer.parseInt(a[0]));
+        if (other.skinUrl != null) {
+          mc.renderEngine.releaseImageData(other.skinUrl);
+          other.skinUrl = null;
+        }
+        break;
+      }
       default:
         if (!RenderSceneEvents.apply(mc, world, tracked, event)) {
           throw new IllegalArgumentException("unknown event action: " + event.action());
