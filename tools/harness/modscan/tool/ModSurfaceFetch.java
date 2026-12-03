@@ -13,7 +13,6 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HexFormat;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -29,11 +28,11 @@ import java.util.TreeMap;
  * {@code local/}.
  *
  * <pre>
- * java tools/harness/modscan/CommunityCorpus.java fetch --era b1.7.3|1.2.5
+ * java tools/harness/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5
  *     [--out local/mods-community] [--max-bytes N] [--dry-run]
  * </pre>
  */
-public final class CommunityCorpus {
+final class ModSurfaceFetch {
   private static final String API = "https://api.modrinth.com/v2";
   private static final String AGENT = "worldline-census/1.0 (local research)";
   /** Loader tags whose builds run on the vanilla game; bta-babric targets Better Than Adventure. */
@@ -49,18 +48,14 @@ public final class CommunityCorpus {
       .followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(30)).build();
   private long nextCall;
 
-  private CommunityCorpus() {
+  private ModSurfaceFetch() {
   }
 
-  public static void main(String[] args) throws Exception {
+  static void run(String[] args) throws Exception {
     String era = null;
     Path out = Path.of("local/mods-community");
     long maxBytes = 64L << 20;
     boolean dryRun = false;
-    if (args.length == 0 || !"fetch".equals(args[0])) {
-      throw new IllegalArgumentException("usage: fetch --era b1.7.3|1.2.5 [--out DIR] "
-          + "[--max-bytes N] [--dry-run]");
-    }
     for (int i = 1; i < args.length; i++) {
       switch (args[i]) {
         case "--era" -> era = args[++i];
@@ -73,7 +68,7 @@ public final class CommunityCorpus {
     if (!LOADERS.containsKey(era)) {
       throw new IllegalArgumentException("--era must be b1.7.3 or 1.2.5");
     }
-    new CommunityCorpus().fetch(era, out.resolve(era), maxBytes, dryRun);
+    new ModSurfaceFetch().fetch(era, out.resolve(era), maxBytes, dryRun);
   }
 
   private void fetch(String era, Path dir, long maxBytes, boolean dryRun) throws Exception {
@@ -89,7 +84,7 @@ public final class CommunityCorpus {
         continue;
       }
       Map<?, ?> file = primaryFile(version);
-      long size = ((Number) file.get("size")).longValue();
+      long size = Long.parseLong(str(file.get("size")));
       String name = str(file.get("filename"));
       if (size > maxBytes) {
         counts.merge("skip:over-max-bytes", 1, Integer::sum);
@@ -128,7 +123,7 @@ public final class CommunityCorpus {
       for (Object hit : (List<?>) page.get("hits")) {
         hits.add((Map<?, ?>) hit);
       }
-      if (offset + 100 >= ((Number) page.get("total_hits")).intValue()) {
+      if (offset + 100 >= Integer.parseInt(str(page.get("total_hits")))) {
         return hits;
       }
     }
@@ -155,7 +150,7 @@ public final class CommunityCorpus {
   private static Map<?, ?> primaryFile(Map<?, ?> version) {
     List<?> files = (List<?>) version.get("files");
     for (Object f : files) {
-      if (Boolean.TRUE.equals(((Map<?, ?>) f).get("primary"))) {
+      if ("true".equals(str(((Map<?, ?>) f).get("primary")))) {
         return (Map<?, ?>) f;
       }
     }
@@ -169,11 +164,11 @@ public final class CommunityCorpus {
       HttpResponse<Path> response = send(url, HttpResponse.BodyHandlers.ofFile(tmp));
       if (response.statusCode() == 200) {
         byte[] data = Files.readAllBytes(tmp);
-        if (!hex("SHA-512", data).equalsIgnoreCase(sha512)) {
+        if (!sha512(data).equalsIgnoreCase(sha512)) {
           Files.delete(tmp);
           return null;
         }
-        String sha256 = hex("SHA-256", data);
+        String sha256 = HexDigest.sha256Hex(data);
         Path target = dir.resolve(sha256).resolve(name);
         Files.createDirectories(target.getParent());
         Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
@@ -188,7 +183,7 @@ public final class CommunityCorpus {
       HttpResponse<InputStream> response = send(url, HttpResponse.BodyHandlers.ofInputStream());
       try (InputStream in = response.body()) {
         if (response.statusCode() == 200) {
-          return new Json(new String(in.readAllBytes(), StandardCharsets.UTF_8)).value();
+          return JsonLite.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
       }
       backoff(response, attempt);
@@ -198,7 +193,7 @@ public final class CommunityCorpus {
   /** Sends one request at a time, at most about four a second, under the API's 300/minute. */
   private <T> HttpResponse<T> send(String url, HttpResponse.BodyHandler<T> handler)
       throws Exception {
-    Thread.sleep(Math.max(0, nextCall - System.currentTimeMillis()));
+    BoundedSleep.millis(Math.min(60_000L, Math.max(0L, nextCall - System.currentTimeMillis())));
     nextCall = System.currentTimeMillis() + 250;
     HttpRequest request = HttpRequest.newBuilder(URI.create(url)).header("User-Agent", AGENT)
         .timeout(Duration.ofMinutes(5)).GET().build();
@@ -217,7 +212,7 @@ public final class CommunityCorpus {
       throw new IOException("HTTP " + code + " for " + response.uri());
     }
     long retry = response.headers().firstValueAsLong("retry-after").orElse(0);
-    Thread.sleep(Math.max(retry * 1000, 2000L << attempt));
+    BoundedSleep.millis(Math.min(60_000L, Math.max(retry * 1000, 2000L << attempt)));
   }
 
   private static Map<String, String> readIndex(Path file) throws IOException {
@@ -240,8 +235,8 @@ public final class CommunityCorpus {
     Files.write(file, lines, StandardCharsets.UTF_8);
   }
 
-  private static String hex(String algorithm, byte[] data) throws Exception {
-    return HexFormat.of().formatHex(MessageDigest.getInstance(algorithm).digest(data));
+  private static String sha512(byte[] data) throws Exception {
+    return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-512").digest(data));
   }
 
   private static String str(Object o) {
@@ -254,85 +249,5 @@ public final class CommunityCorpus {
       out.add(str(item));
     }
     return out;
-  }
-
-  /** Minimal JSON reader for the API's responses: objects, arrays, strings, numbers, literals. */
-  private static final class Json {
-    private final String s;
-    private int i;
-
-    Json(String s) {
-      this.s = s;
-    }
-
-    Object value() {
-      skip();
-      char c = s.charAt(i);
-      if (c == '{') {
-        Map<String, Object> map = new LinkedHashMap<>();
-        i++;
-        for (skip(); s.charAt(i) != '}'; skip()) {
-          String key = (String) value();
-          skip();
-          i++;
-          map.put(key, value());
-          skip();
-          if (s.charAt(i) == ',') {
-            i++;
-          }
-        }
-        i++;
-        return map;
-      }
-      if (c == '[') {
-        List<Object> list = new ArrayList<>();
-        i++;
-        for (skip(); s.charAt(i) != ']'; skip()) {
-          list.add(value());
-          skip();
-          if (s.charAt(i) == ',') {
-            i++;
-          }
-        }
-        i++;
-        return list;
-      }
-      if (c == '"') {
-        StringBuilder sb = new StringBuilder();
-        for (i++; s.charAt(i) != '"'; i++) {
-          char ch = s.charAt(i);
-          if (ch == '\\') {
-            char e = s.charAt(++i);
-            if (e == 'u') {
-              sb.append((char) Integer.parseInt(s.substring(i + 1, i + 5), 16));
-              i += 4;
-            } else {
-              sb.append("\"\\/\b\f\n\r\t".charAt("\"\\/bfnrt".indexOf(e)));
-            }
-          } else {
-            sb.append(ch);
-          }
-        }
-        i++;
-        return sb.toString();
-      }
-      int start = i;
-      while (i < s.length() && ",}] \t\r\n".indexOf(s.charAt(i)) < 0) {
-        i++;
-      }
-      String word = s.substring(start, i);
-      return switch (word) {
-        case "true" -> Boolean.TRUE;
-        case "false" -> Boolean.FALSE;
-        case "null" -> null;
-        default -> Double.valueOf(word);
-      };
-    }
-
-    private void skip() {
-      while (i < s.length() && Character.isWhitespace(s.charAt(i))) {
-        i++;
-      }
-    }
   }
 }

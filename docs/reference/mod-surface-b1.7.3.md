@@ -285,7 +285,8 @@ Across the 148 scanned Beta 1.7.3 mod archives:
 ## Community corpus
 
 The community corpus is built locally from the public Modrinth API v2 by
-[`tools/harness/modscan/CommunityCorpus.java`](../../tools/harness/modscan/CommunityCorpus.java).
+`ModScan community-fetch`
+([`ModSurfaceFetch.java`](../../tools/harness/modscan/tool/ModSurfaceFetch.java)).
 No community file, file name or per-mod row is committed: the files, their `index.tsv` and the
 per-mod reports stay under the ignored `local/` tree.
 
@@ -302,8 +303,8 @@ id, version id, file name, SHA-256, the project's license field as reported, loa
 date and size. Files over 64 MiB are skipped (`--max-bytes`).
 
 ```text
-java tools/harness/modscan/CommunityCorpus.java fetch --era b1.7.3
-java tools/harness/modscan/CommunityCorpus.java fetch --era 1.2.5
+java -Xmx256m tools/harness/modscan/ModScan.java community-fetch --era b1.7.3
+java -Xmx256m tools/harness/modscan/ModScan.java community-fetch --era 1.2.5
 ```
 
 A rerun keeps the files it already has. A newer version of a project is fetched next to the older

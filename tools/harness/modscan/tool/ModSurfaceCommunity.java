@@ -13,7 +13,7 @@ import java.util.TreeSet;
 /**
  * Corpus selection for the mod-surface censuses. The {@code local} corpus is every archive given
  * by the older input flags (the MangoPack instance for Beta 1.7.3); the {@code community} corpus
- * is each project's newest file in a {@code CommunityCorpus.java} directory, read from its
+ * is each project's newest file in a {@code ModScan community-fetch} directory, read from its
  * {@code index.tsv}. A census names its corpora with {@code --corpus local,community}.
  */
 final class ModSurfaceCommunity {
