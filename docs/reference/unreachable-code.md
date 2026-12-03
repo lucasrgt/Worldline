@@ -27,9 +27,19 @@ official bytecode without trusting RetroMCP source or mappings.
 - Rare RNG paths, multiplayer-only code in client JARs, unscripted gameplay interactions,
   and error handlers triggered by I/O or malformed packets are left out.
 - Fields that are never set to `true` during gameplay but **are** writable via NBT deserialization
-  are left out. For example, `EntityEgg.inGround`, `EntitySnowball.inGroundSnowball`,
-  `EntityFireball.inGround`, and `EntityThrowable.inGround` are written from `nbt.getByte("inGround")`
-  in `readEntityFromNBT`, so they are reachable from a crafted save and are excluded.
+  on classes registered in `EntityList` are left out. For example, `EntitySnowball.inGroundSnowball`
+  (and `EntityThrowable.inGround` in `1.2.5`) is written from `nbt.getByte("inGround")` inside
+  `readEntityFromNBT` on a registered entity, so `EntitySnowball.onUpdate`'s `inGroundSnowball`
+  branches remain excluded as reachable from crafted saves. (By contrast, unregistered `Entity`
+  subclasses such as `EntityEgg`, `b1.7.3` `EntityFireball`, and `EntityFish` can never be
+  instantiated through `EntityList`, so their `readEntityFromNBT` methods are unreachable; and in
+  `EntitySnowball.onCollideWithPlayer`, the joint guard `inGroundSnowball && thrower == player` is
+  provably dead even under crafted saves because `thrower` is never persisted to NBT.)
+- `ChunkProvider.chunkLoader` null checks in `b1.7.3` client are left out because
+  `SaveHandlerMP.getChunkLoader` returns `null`.
+- `SpawnerAnimals` mob-constructor `catch (Exception)` blocks are left out because
+  `Constructor.newInstance` wraps any `RuntimeException` thrown during `EntityLiving.<init>` /
+  `DataWatcher.addObject` into `InvocationTargetException`.
 - `RenderEntity` in `b1.7.3` client is instantiated inside `RenderManager.<init>` and is excluded.
 - `Block.getBlockTextureFromSide(int)` in `b1.7.3` server is called by `ItemBlock.<init>` (only
   `getBlockTextureFromSideAndMetadata(int, int)` has zero callers); `Block.getRenderType()` in
@@ -46,8 +56,15 @@ official bytecode without trusting RetroMCP source or mappings.
   shared `temperature`/`humidity`/`field_4257_c` arrays, which are allocated at `1x1` on
   `getBiomeGenAt` and `16x16` on `provideChunk` — genuinely resizable on a reloaded save.
 - Branches behind the Beta 1.7.3 `±32,000,000` lighting-drain deadlock (`World.func_6156_d()` /
-  `MetadataChunkBlock.func_4107_a()` period-1 fixed-point loop) are a native vanilla fidelity fact,
-  not statically dead bytecode, and are excluded from `unreachable.tsv`.
+  `MetadataChunkBlock.func_4107_a()` period-1 fixed-point loop) are **never** classified as
+  ordinary dead code. `World.getBlockId` and `getBlockMetadata` past `±32M` are reached in
+  terminating runs (`mp-fault-border`); `World.setBlock*`, `getBlockLightValue_do`,
+  `getHeightValue`, `getSavedLightValue`, and `setLightValue` can still terminate in the Nether
+  (`hasNoSky = true`) or beside unloaded chunks and stay out of the ledger; and `WorldGen*`
+  `y <= 0` guards are reachable via crafted saves. Only `World.canExistingBlockSeeTheSky`'s four
+  XZ-border guards on `b1.7.3` server satisfy the mechanical `border-light-loop` proof, and they
+  are tracked under the **separate `nonterm-branch` ledger kind** ("reachable only in a run that
+  never finishes"), kept disjoint from dead-code counts and denominators.
 
 ## Mechanical proof rules
 
@@ -56,8 +73,13 @@ official bytecode without trusting RetroMCP source or mappings.
 `UnreachableCallRangeProofs`, `UnreachableFreshInstanceProofs`, `UnreachableBufferProofs`,
 `UnreachablePlaceProofs`, `UnreachableStaticIds`, `UnreachableByteArrayProofs`,
 `UnreachableFieldRangeProofs`, `UnreachableEscapeProofs`, `UnreachableEscapeStepper`,
-`UnreachableArgTypeProofs`, `UnreachableArgTypeStepper`, and `UnreachableBitmaskProofs` prove each
-row purely from official `.class` files:
+`UnreachableArgTypeProofs`, `UnreachableArgTypeStepper`, `UnreachableBitmaskProofs`,
+`UnreachableBitmaskInterval`, `UnreachableBitmaskArgs`, `UnreachableRegistryMaps`,
+`UnreachableRegistryProofs`, `UnreachableLifecycleProofs`, `UnreachableNonNullInit`,
+`UnreachableNonNullOps`, `UnreachableNonNullStepper`, `UnreachableNonNullProofs`,
+`UnreachableConstRetProofs`, `UnreachableCatchProofs`, `UnreachableCatchHelpers`,
+`UnreachableNonTermProofs`, and `UnreachableNewProofs` prove each row purely from official `.class`
+files:
 
 1. **Rapid Type Analysis (RTA) reachability (`dead-class:rta-unreachable`, `dead-method:rta-zero-callers`):**
    - Entry points are every `public static void main(String[])`, every `Applet` subclass entry
@@ -177,55 +199,120 @@ row purely from official `.class` files:
       never hold an instance of type `C` across every live call site in the JAR (e.g., `EntityArrow`
       passes `this.owner`, never `this`, into `attackEntityFrom`, proving `var1 instanceof EntityArrow`
       guards dead in `EntityPlayerMP`, `EntityPlayer`, and `EntityWolf`).
-    - Bitmask finite-set and exhaustive `tableswitch` elimination (`UnreachableBitmaskProofs`):
-      tracks `x & M` (`M in {1, 3, 7, 15, 31, 63}`) through equality/inequality chains and
-      exhaustive `0..M` `tableswitch` instructions (`bitmask-range`, `bitmask-switch`), proving
-      impossible fallthroughs and dead switch defaults (`BlockPistonBase`, `BlockRedstoneRepeater`).
+    - Bitmask finite-set and exhaustive `tableswitch` elimination (`UnreachableBitmaskProofs`,
+      `UnreachableBitmaskInterval`, `UnreachableBitmaskArgs`): tracks arbitrary non-negative
+      bitmasks `x & M` (such as `b & 255` in `TileEntityChest`, `TileEntityDispenser`,
+      `InventoryPlayer`, and `EntityMinecart`) and shifts `(x & M) >> k` through intraprocedural
+      `[lo, hi]` interval dataflow, small-mask exact finite-set chains, exhaustive `0..M`
+      `tableswitch` instructions (`bitmask-range`, `bitmask-switch`), and whole-JAR masked or
+      `0..C-1` loop-bounded call arguments (`RegionFile.outOfBounds` `& 31`, `InventoryCrafting`).
+11. **Non-null fields and whole-JAR non-null reference flow (`dead-branch:nonnull-field`, `dead-branch:nonnull-ref`):**
+    - `UnreachableNonNullInit`, `UnreachableNonNullOps`, `UnreachableNonNullStepper`, and
+      `UnreachableNonNullProofs` run a fail-closed two-state (`NONNULL` / `MAY_NULL`) whole-JAR
+      fixed point over field initializers, constructor/method parameter flow, `DataWatcher`
+      string slots (`addObject(id, "")` where every `updateObject` passes a provably non-null
+      string, proving `EntityWolf.getOwner` / `EntityTameable.getOwnerName` non-null), straight-line
+      caller post-initialization (`ChunkLoader` / `NBTTagByteArray`), dereference-refined locals,
+      and normal-exit `finally` checks.
+    - Proves `== null` / `!= null` guards dead on unconditionally initialized non-null fields
+      (`NibbleArray.data`, `Chunk.heightMap`, `ChunkProviderGenerate.strongholdGenerator`,
+      `NBTTagIntArray.intArray`) and on fields supplied non-null by every constructor/setter caller
+      in the JAR (`ChunkProviderServer.chunkLoader`/`chunkProvider`, `ChunkProvider.chunkProvider`,
+      `GuiDownloadTerrain.netHandler`), while staying fail-closed whenever any caller or override
+      can supply `null` (such as `ChunkProvider.chunkLoader` in `b1.7.3` client).
+12. **Whole-JAR constant boolean return propagation (`dead-branch:const-call-ret`):**
+    - `UnreachableConstRetProofs` identifies live methods whose live return edges (across both
+      fallthrough and `goto` predecessors) all return a single constant `0` or `1`, and proves
+      caller branches on that return value dead (including `NibbleArray.isValid() == true`
+      cascading into `ChunkLoader` and rendering `Chunk.func_348_a`/`EmptyChunk.func_348_a`
+      uncalled, `RegionFile.outOfBounds() == false`, `World.updatingLighting() == false` in
+      `1.2.5`, and `EntityLiving.isServerWorld() == true` in `1.2.5` server).
+13. **Closed `Class` registry dispatch narrowing (`dead-method:rta-zero-callers`, cascading `const-field-zero`):**
+    - `UnreachableRegistryMaps` and `UnreachableRegistryProofs` discover closed static `Class`
+      registries (`EntityList` mappings) and key-guarded `this` lookups; when a virtual hook is
+      only ever dispatched on instances instantiated from or validated against that closed registry,
+      RTA narrows dispatch strictly to registered subclasses.
+    - Proves `readEntityFromNBT` / `writeEntityToNBT` dead on unregistered `Entity` subclasses
+      (`EntityEgg`, `b1.7.3` `EntityFireball`, `EntityFish`/`EntityFishHook`,
+      `EntityLightningBolt`, `EntityFX`) and cascades their `inGround` fields to
+      `const-field-zero`.
+14. **Load-exclusive field mutual exclusion (`dead-branch:load-excl-field`):**
+    - `UnreachableLifecycleProofs` detects pairs of fields on the same class where field `A` is
+      only ever written inside a load hook (`readEntityFromNBT`) and field `B` is never written
+      there (only written in constructors / never saved to NBT); on any instance, `A` and `B`
+      cannot simultaneously hold non-default values, proving `EntitySnowball.onCollideWithPlayer`'s
+      `inGroundSnowball && thrower == player` guard dead even under crafted saves.
+15. **Unthrowable `catch` handlers (`dead-handler:unthrowable-catch`):**
+    - `UnreachableCatchProofs` and `UnreachableCatchHelpers` verify when no bytecode instruction or
+      reachable callee inside a `try` range `[startPc, endPc)` can throw an instance of the caught
+      exception type (tracking checked vs JVM runtime exceptions, callee-caught checked exceptions,
+      disjoint `athrow` types, fixed-length static array loops, and safe `Class.newInstance`
+      targets while preserving `Throwable`, `Error`, `finally`, and runtime-throwing constructors).
+    - Records `handler` rows (`0` dead methods, `0` dead branches) for `ChunkBlockMap.<clinit>`,
+      `BlockSign.getBlockEntity`, `ChunkProviderServer.saveExtraChunkData`,
+      `ChunkProviderServer`/`ChunkProvider.saveChunkData` `IOException`, and
+      `Minecraft.shutdownMinecraftApplet`, and prunes dead exception edges from the CFG.
+16. **Non-terminating-run-only branches (`nonterm-branch:border-light-loop`):**
+    - `UnreachableNonTermProofs` mechanically verifies the world-border lighting fixed-point loop
+      in a JAR: a sky-light query returning a constant `15` past `±R`, a light setter ignoring
+      writes past `±R`, a lighting drain re-queuing the same cell unchanged inside an unbounded
+      `while (!updatingLighting())` loop, and a sky-visibility helper (`canExistingBlockSeeTheSky`)
+      with `±R` border guards whose callers invoke it inside that loop.
+    - Emits rows with kind `nonterm-branch` ("reachable only in a run that never finishes"), kept
+      strictly separate from ordinary dead code (`4` branches in `World.canExistingBlockSeeTheSky`
+      on `b1.7.3` server; `0` on `b1.7.3` client where `runTick` steps once per frame, and `0` on
+      `1.2.5` where `MetadataChunkBlock` was replaced by bounded BFS).
 
 `UnreachableLedgerCheck` fails closed if any row in `unreachable.tsv` cannot be re-proved against
 the official JAR bytecode, if any row's dead method/branch counts disagree with the bytecode, or
 if the ledger drifts from the analyzer output.
 
-## Ledger summary (1,303 rows across 4 official JARs)
+## Ledger summary (1,663 rows across 4 official JARs)
 
 ### Totals by game and side
 
-| Game | Side | Ledger rows | Dead classes | Dead methods (rows) | Dead branch guards (rows) | Total dead methods | Total dead branches |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `b1.7.3` | `server` | 312 | 5 | 92 | 215 | 119 | 733 |
-| `b1.7.3` | `client` | 224 | 6 | 107 | 111 | 132 | 319 |
-| `1.2.5` | `server` | 483 | 3 | 108 | 372 | 125 | 616 |
-| `1.2.5` | `client` | 284 | 6 | 145 | 133 | 170 | 343 |
-| **Total** | **4 JARs** | **1,303** | **20** | **452** | **831** | **546** | **2,011** |
+| Game | Side | Ledger rows | Dead classes | Dead methods (rows) | Dead branch guards (rows) | Dead handlers (rows) | Nonterm guards (rows) | Total dead methods | Total dead branches | Nonterm branches |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `b1.7.3` | `server` | 379 | 5 | 102 | 264 | 4 | 4 | 129 | 812 | 4 |
+| `b1.7.3` | `client` | 294 | 6 | 119 | 165 | 4 | 0 | 144 | 403 | 0 |
+| `1.2.5` | `server` | 586 | 3 | 114 | 466 | 3 | 0 | 131 | 718 | 0 |
+| `1.2.5` | `client` | 404 | 6 | 153 | 242 | 3 | 0 | 178 | 458 | 0 |
+| **Total** | **4 JARs** | **1,663** | **20** | **488** | **1,137** | **14** | **4** | **582** | **2,391** | **4** |
 
 ### Totals by proof category
 
-| Proof category | Rows | Dead methods | Dead branches |
-| --- | ---: | ---: | ---: |
-| `dead-branch:const-field-zero` | 389 | 0 | 549 |
-| `dead-method:rta-zero-callers` | 244 | 244 | 294 |
-| `dead-method:overridden-away` | 208 | 208 | 30 |
-| `dead-branch:const-call-arg` | 139 | 0 | 193 |
-| `dead-branch:int-range` | 104 | 0 | 120 |
-| `dead-branch:const-field-init` | 63 | 0 | 119 |
-| `dead-branch:double-bound` | 22 | 0 | 22 |
-| `dead-branch:byte-array-value-set` | 20 | 0 | 36 |
-| `dead-class:rta-unreachable` | 19 | 89 | 530 |
-| `dead-branch:dead-instanceof` | 17 | 0 | 17 |
-| `dead-branch:call-arg-range` | 12 | 0 | 12 |
-| `dead-branch:const-ref-field` | 12 | 0 | 12 |
-| `dead-branch:arg-type` | 9 | 0 | 19 |
-| `dead-branch:bitmask-range` | 9 | 0 | 9 |
-| `dead-branch:const-nextint-range` | 8 | 0 | 8 |
-| `dead-branch:const-nextint1` | 8 | 0 | 8 |
-| `dead-branch:bitmask-switch` | 6 | 0 | 6 |
-| `dead-branch:const-size-buffer` | 6 | 0 | 6 |
-| `dead-branch:fresh-single-use-zero` | 2 | 0 | 2 |
-| `dead-branch:implied-can-place` | 2 | 0 | 2 |
-| `dead-branch:int-field-range` | 2 | 0 | 14 |
-| `dead-branch:const-factory-arg` | 1 | 0 | 1 |
-| `dead-class:const-factory-arg` | 1 | 5 | 2 |
-| **Total** | **1,303** | **546** | **2,011** |
+| Proof category | Rows | Dead methods | Dead branches | Nonterm branches |
+| --- | ---: | ---: | ---: | ---: |
+| `dead-branch:const-field-zero` | 403 | 0 | 591 | 0 |
+| `dead-method:rta-zero-callers` | 280 | 280 | 326 | 0 |
+| `dead-method:overridden-away` | 208 | 208 | 30 | 0 |
+| `dead-branch:nonnull-ref` | 140 | 0 | 140 | 0 |
+| `dead-branch:const-call-arg` | 139 | 0 | 193 | 0 |
+| `dead-branch:int-range` | 104 | 0 | 120 | 0 |
+| `dead-branch:const-call-ret` | 88 | 0 | 90 | 0 |
+| `dead-branch:const-field-init` | 63 | 0 | 119 | 0 |
+| `dead-branch:bitmask-range` | 41 | 0 | 41 | 0 |
+| `dead-branch:nonnull-field` | 30 | 0 | 34 | 0 |
+| `dead-branch:double-bound` | 22 | 0 | 22 | 0 |
+| `dead-branch:byte-array-value-set` | 20 | 0 | 36 | 0 |
+| `dead-class:rta-unreachable` | 19 | 89 | 530 | 0 |
+| `dead-branch:dead-instanceof` | 17 | 0 | 17 | 0 |
+| `dead-handler:unthrowable-catch` | 14 | 0 | 0 | 0 |
+| `dead-branch:call-arg-range` | 12 | 0 | 12 | 0 |
+| `dead-branch:const-ref-field` | 12 | 0 | 12 | 0 |
+| `dead-branch:arg-type` | 9 | 0 | 19 | 0 |
+| `dead-branch:const-nextint-range` | 8 | 0 | 8 | 0 |
+| `dead-branch:const-nextint1` | 8 | 0 | 8 | 0 |
+| `dead-branch:bitmask-switch` | 6 | 0 | 6 | 0 |
+| `dead-branch:const-size-buffer` | 6 | 0 | 6 | 0 |
+| `nonterm-branch:border-light-loop` | 4 | 0 | 0 | 4 |
+| `dead-branch:fresh-single-use-zero` | 2 | 0 | 2 | 0 |
+| `dead-branch:implied-can-place` | 2 | 0 | 2 | 0 |
+| `dead-branch:int-field-range` | 2 | 0 | 14 | 0 |
+| `dead-branch:load-excl-field` | 2 | 0 | 10 | 0 |
+| `dead-branch:const-factory-arg` | 1 | 0 | 1 | 0 |
+| `dead-class:const-factory-arg` | 1 | 5 | 2 | 0 |
+| **Total** | **1,663** | **582** | **2,391** | **4** |
 
 ### Provably unreachable classes (20 total)
 
@@ -254,93 +341,105 @@ if the ledger drifts from the analyzer output.
 
 ## Raw versus reachable coverage by domain
 
-Reachable denominators subtract only the provably unreachable methods/branches in `unreachable.tsv`
-from each domain's committed JaCoCo denominator. Cross-checking against both committed per-class
-TSVs (`evidence/minecraft-b1.7.3-server/coverage.tsv` and `evidence/minecraft-1.2.5-server/coverage.tsv`)
-produces **0 conflicts** (no covered method or branch in any class is ever marked unreachable).
+Reachable denominators subtract only the provably dead methods/branches (`class`, `method`, and
+`branch` rows) in `unreachable.tsv` from each domain's committed JaCoCo denominator. Rows in the
+separate `nonterm-branch` category ("reachable only in a run that never finishes") are reported
+explicitly alongside dead-code counts rather than folded into ordinary dead code. Cross-checking
+against both committed per-class TSVs (`tools/harness/lockstep/evidence/coverage.tsv` and
+`evidence/1.2.5/vanilla/server-simulation/coverage.tsv`) produces **0 conflicts** (no covered
+method or branch in any class is ever marked dead or non-terminating).
 
 ### Cross-domain summary
 
-| Game | Domain (committed source) | Raw branches | Dead B | Reachable branches | Delta | Raw methods | Dead M | Reachable methods | Delta |
-| --- | --- | --- | ---: | --- | ---: | --- | ---: | --- | ---: |
-| `b1.7.3` | `server-simulation` (all server, `coverage.tsv`) | `10,059 / 12,653` (79.5%) | 733 | `10,059 / 11,920` (84.4%) | +4.9pp | `2,665 / 3,288` (81.1%) | 119 | `2,665 / 3,169` (84.1%) | +3.0pp |
-| `b1.7.3` | `server-simulation` (simulation subset, `coverage.tsv`) | `7,673 / 8,879` (86.4%) | 441 | `7,673 / 8,438` (90.9%) | +4.5pp | `1,639 / 1,833` (89.4%) | 60 | `1,639 / 1,773` (92.4%) | +3.0pp |
-| `b1.7.3` | `worldgen` (42 classes, standalone, [worldgen](worldgen.md)) | `1,400 / 1,614` (86.7%) | 187 | `1,400 / 1,427` (98.1%) | +11.4pp | n/a | 14 | n/a | n/a |
-| `b1.7.3` | `worldgen` (42 classes, union w/ server-sim, [worldgen](worldgen.md)) | `1,407 / 1,614` (87.2%) | 187 | `1,407 / 1,427` (98.6%) | +11.4pp | n/a | 14 | n/a | n/a |
-| `b1.7.3` | `rendering` (143 classes, [rendering](rendering.md)) | `2,438 / 4,150` (58.7%) | 63 | `2,438 / 4,087` (59.7%) | +1.0pp | n/a | 18 | n/a | n/a |
-| `b1.7.3` | `client-simulation` (`logic` 406 cls, [client simulation](client-simulation.md)) | `9,146 / 14,138` (64.7%) | 196 | `9,146 / 13,942` (65.6%) | +0.9pp | `2,364 / 3,370` (70.1%) | 59 | `2,364 / 3,311` (71.4%) | +1.3pp |
-| `b1.7.3` | `client-simulation` (all 717 cls, [client simulation](client-simulation.md)) | `10,846 / 21,493` (50.5%) | 265 | `10,846 / 21,228` (51.1%) | +0.6pp | `2,729 / 5,518` (49.5%) | 127 | `2,729 / 5,391` (50.6%) | +1.1pp |
-| `1.2.5` | `server-simulation` (all server, `coverage.tsv`) | `12,365 / 21,043` (58.8%) | 616 | `12,365 / 20,427` (60.5%) | +1.7pp | `3,985 / 5,639` (70.7%) | 125 | `3,985 / 5,514` (72.3%) | +1.6pp |
-| `1.2.5` | `server-simulation` (simulation subset, `coverage.tsv`) | `9,626 / 15,313` (62.9%) | 472 | `9,626 / 14,841` (64.9%) | +2.0pp | `2,678 / 3,478` (77.0%) | 68 | `2,678 / 3,410` (78.5%) | +1.5pp |
-| `1.2.5` | `worldgen` (153 classes, [worldgen](worldgen.md)) | `3,802 / 4,173` (91.1%) | 78 | `3,802 / 4,095` (92.8%) | +1.7pp | n/a | 13 | n/a | n/a |
-| `1.2.5` | `saves` (34 classes, [saves](saves.md)) | `282 / 562` (50.2%) | 0 | `282 / 562` (50.2%) | +0.0pp | n/a | 9 | n/a | n/a |
+| Game | Domain (committed source) | Raw branches | Dead B | Nonterm B | Reachable branches | Delta | Raw methods | Dead M | Reachable methods | Delta |
+| --- | --- | --- | ---: | ---: | --- | ---: | --- | ---: | --- | ---: |
+| `b1.7.3` | `server-simulation` (all server, `coverage.tsv`) | `10,059 / 12,653` (79.5%) | 812 | 4 | `10,059 / 11,841` (85.0%) | +5.5pp | `2,665 / 3,288` (81.1%) | 129 | `2,665 / 3,159` (84.4%) | +3.3pp |
+| `b1.7.3` | `server-simulation` (simulation subset, `coverage.tsv`) | `7,673 / 8,879` (86.4%) | 498 | 4 | `7,673 / 8,381` (91.6%) | +5.2pp | `1,639 / 1,833` (89.4%) | 70 | `1,639 / 1,763` (93.0%) | +3.6pp |
+| `b1.7.3` | `worldgen` (42 classes, standalone, [worldgen](worldgen.md)) | `1,400 / 1,614` (86.7%) | 187 | 0 | `1,400 / 1,427` (98.1%) | +11.4pp | n/a | 14 | n/a | n/a |
+| `b1.7.3` | `worldgen` (42 classes, union w/ server-sim, [worldgen](worldgen.md)) | `1,407 / 1,614` (87.2%) | 187 | 0 | `1,407 / 1,427` (98.6%) | +11.4pp | n/a | 14 | n/a | n/a |
+| `b1.7.3` | `saves` (32 classes, 22 cases, [saves](saves.md)) | `308 / 408` (75.5%) | 43 | 0 | `308 / 365` (84.4%) | +8.9pp | n/a | 15 | n/a | n/a |
+| `b1.7.3` | `rendering` (143 classes, [rendering](rendering.md)) | `2,438 / 4,150` (58.7%) | 69 | 0 | `2,438 / 4,081` (59.7%) | +1.0pp | n/a | 18 | n/a | n/a |
+| `b1.7.3` | `client-simulation` (`logic` 406 cls, [client simulation](client-simulation.md)) | `9,146 / 14,138` (64.7%) | 327 | 0 | `9,146 / 13,811` (66.2%) | +1.5pp | `2,364 / 3,370` (70.1%) | 74 | `2,364 / 3,296` (71.7%) | +1.6pp |
+| `b1.7.3` | `client-simulation` (all 717 cls, [client simulation](client-simulation.md)) | `10,846 / 21,493` (50.5%) | 403 | 0 | `10,846 / 21,090` (51.4%) | +0.9pp | `2,729 / 5,518` (49.5%) | 144 | `2,729 / 5,374` (50.8%) | +1.3pp |
+| `1.2.5` | `server-simulation` (all server, `coverage.tsv`) | `12,365 / 21,043` (58.8%) | 718 | 0 | `12,365 / 20,325` (60.8%) | +2.0pp | `3,985 / 5,639` (70.7%) | 131 | `3,985 / 5,508` (72.3%) | +1.6pp |
+| `1.2.5` | `server-simulation` (simulation subset, `coverage.tsv`) | `9,626 / 15,313` (62.9%) | 515 | 0 | `9,626 / 14,798` (65.0%) | +2.1pp | `2,678 / 3,478` (77.0%) | 74 | `2,678 / 3,404` (78.7%) | +1.7pp |
+| `1.2.5` | `worldgen` (153 classes, [worldgen](worldgen.md)) | `3,802 / 4,173` (91.1%) | 87 | 0 | `3,802 / 4,086` (93.0%) | +1.9pp | n/a | 13 | n/a | n/a |
+| `1.2.5` | `saves` (34 classes, 23 cases, [saves](saves.md)) | `424 / 562` (75.4%) | 12 | 0 | `424 / 550` (77.1%) | +1.7pp | n/a | 9 | n/a | n/a |
 
-Domains without committed JaCoCo totals (`b1.7.3` saves, `1.2.5` client-simulation/rendering,
-`protocol`, and `wire`) have no raw denominator committed yet; their dead methods and branches are
-already indexed in `unreachable.tsv` for future coverage runs.
+If the `4` `nonterm-branch` guards in `World.canExistingBlockSeeTheSky` are also excluded from
+terminating-run denominators on `b1.7.3` `server-simulation`, terminating-reachable coverage is
+`10,059 / 11,837` (85.0%) all-server and `7,673 / 8,377` (91.6%) over the 44-run simulation subset
+(`7,771 / 8,377` = 92.8% over 51 runs; `7,825 / 8,377` = 93.4% over 59 runs).
+
+Domains without committed JaCoCo totals (`1.2.5` client-simulation/rendering, `protocol`, and
+`wire`) have no raw denominator committed yet; their dead methods and branches are already indexed
+in `unreachable.tsv` for future coverage runs.
 
 ### Beta 1.7.3 `server-simulation` per-bucket breakdown (`coverage.tsv`)
 
-| Bucket | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Reachable branches |
-| --- | --- | ---: | --- | --- | ---: | --- |
-| `block` | `643 / 726` (88.6%) | 24 | `643 / 702` (91.6%) | `2,503 / 2,929` (85.5%) | 224 | `2,503 / 2,705` (92.5%) |
-| `chunk` | `199 / 242` (82.2%) | 4 | `199 / 238` (83.6%) | `1,673 / 1,798` (93.0%) | 45 | `1,673 / 1,753` (95.4%) |
-| `entity` | `572 / 627` (91.2%) | 23 | `572 / 604` (94.7%) | `2,280 / 2,714` (84.0%) | 159 | `2,280 / 2,555` (89.2%) |
-| `spawner` | `7 / 8` (87.5%) | 1 | `7 / 7` (100.0%) | `91 / 114` (79.8%) | 0 | `91 / 114` (79.8%) |
-| `world` | `218 / 230` (94.8%) | 8 | `218 / 222` (98.2%) | `1,126 / 1,324` (85.0%) | 13 | `1,126 / 1,311` (85.9%) |
-| **SIMULATION** | **`1,639 / 1,833` (89.4%)** | **60** | **`1,639 / 1,773` (92.4%)** | **`7,673 / 8,879` (86.4%)** | **441** | **`7,673 / 8,438` (90.9%)** |
-| `items` | `387 / 423` (91.5%) | 3 | `387 / 420` (92.1%) | `1,013 / 1,466` (69.1%) | 16 | `1,013 / 1,450` (69.9%) |
-| `other` | `117 / 134` (87.3%) | 9 | `117 / 125` (93.6%) | `485 / 586` (82.8%) | 14 | `485 / 572` (84.8%) |
-| `server` | `99 / 114` (86.8%) | 0 | `99 / 114` (86.8%) | `517 / 614` (84.2%) | 0 | `517 / 614` (84.2%) |
-| `excluded` | `423 / 784` (54.0%) | 47 | `423 / 737` (57.4%) | `371 / 1,108` (33.5%) | 262 | `371 / 846` (43.9%) |
-| **ALL** | **`2,665 / 3,288` (81.1%)** | **119** | **`2,665 / 3,169` (84.1%)** | **`10,059 / 12,653` (79.5%)** | **733** | **`10,059 / 11,920` (84.4%)** |
+| Bucket | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Nonterm B | Reachable branches |
+| --- | --- | ---: | --- | --- | ---: | ---: | --- |
+| `block` | `643 / 726` (88.6%) | 24 | `643 / 702` (91.6%) | `2,503 / 2,929` (85.5%) | 224 | 0 | `2,503 / 2,705` (92.5%) |
+| `chunk` | `199 / 242` (82.2%) | 6 | `199 / 236` (84.3%) | `1,673 / 1,798` (93.0%) | 54 | 0 | `1,673 / 1,744` (95.9%) |
+| `entity` | `572 / 627` (91.2%) | 31 | `572 / 596` (96.0%) | `2,280 / 2,714` (84.0%) | 201 | 0 | `2,280 / 2,513` (90.7%) |
+| `spawner` | `7 / 8` (87.5%) | 1 | `7 / 7` (100.0%) | `91 / 114` (79.8%) | 0 | 0 | `91 / 114` (79.8%) |
+| `world` | `218 / 230` (94.8%) | 8 | `218 / 222` (98.2%) | `1,126 / 1,324` (85.0%) | 19 | 4 | `1,126 / 1,305` (86.3%) |
+| **SIMULATION** | **`1,639 / 1,833` (89.4%)** | **70** | **`1,639 / 1,763` (93.0%)** | **`7,673 / 8,879` (86.4%)** | **498** | **4** | **`7,673 / 8,381` (91.6%)** |
+| `items` | `387 / 423` (91.5%) | 3 | `387 / 420` (92.1%) | `1,013 / 1,466` (69.1%) | 22 | 0 | `1,013 / 1,444` (70.2%) |
+| `other` | `117 / 134` (87.3%) | 9 | `117 / 125` (93.6%) | `485 / 586` (82.8%) | 14 | 0 | `485 / 572` (84.8%) |
+| `server` | `99 / 114` (86.8%) | 0 | `99 / 114` (86.8%) | `517 / 614` (84.2%) | 0 | 0 | `517 / 614` (84.2%) |
+| `excluded` | `423 / 784` (54.0%) | 47 | `423 / 737` (57.4%) | `371 / 1,108` (33.5%) | 278 | 0 | `371 / 830` (44.7%) |
+| **ALL** | **`2,665 / 3,288` (81.1%)** | **129** | **`2,665 / 3,159` (84.4%)** | **`10,059 / 12,653` (79.5%)** | **812** | **4** | **`10,059 / 11,841` (85.0%)** |
+
+Excluding the `4` `nonterm-branch` guards in `world` gives `1,126 / 1,301` (86.5%) for `world`,
+`7,673 / 8,377` (91.6%) for `SIMULATION`, and `10,059 / 11,837` (85.0%) for `ALL`.
 
 ### Minecraft 1.2.5 `server-simulation` per-bucket breakdown (`coverage.tsv`)
 
 | Bucket | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Reachable branches |
 | --- | --- | ---: | --- | --- | ---: | --- |
 | `block` | `684 / 971` (70.4%) | 16 | `684 / 955` (71.6%) | `1,828 / 3,988` (45.8%) | 210 | `1,828 / 3,778` (48.4%) |
-| `chunk` | `629 / 752` (83.6%) | 14 | `629 / 738` (85.2%) | `3,661 / 4,689` (78.1%) | 84 | `3,661 / 4,605` (79.5%) |
-| `entity` | `1,061 / 1,408` (75.4%) | 31 | `1,061 / 1,377` (77.1%) | `2,861 / 4,830` (59.2%) | 166 | `2,861 / 4,664` (61.3%) |
-| `spawner` | `7 / 8` (87.5%) | 1 | `7 / 7` (100.0%) | `100 / 110` (90.9%) | 0 | `100 / 110` (90.9%) |
-| `world` | `297 / 339` (87.6%) | 6 | `297 / 333` (89.2%) | `1,176 / 1,696` (69.3%) | 12 | `1,176 / 1,684` (69.8%) |
-| **SIMULATION** | **`2,678 / 3,478` (77.0%)** | **68** | **`2,678 / 3,410` (78.5%)** | **`9,626 / 15,313` (62.9%)** | **472** | **`9,626 / 14,841` (64.9%)** |
-| `items` | `432 / 622` (69.5%) | 6 | `432 / 616` (70.1%) | `1,007 / 2,396` (42.0%) | 35 | `1,007 / 2,361` (42.7%) |
+| `chunk` | `629 / 752` (83.6%) | 14 | `629 / 738` (85.2%) | `3,661 / 4,689` (78.1%) | 101 | `3,661 / 4,588` (79.8%) |
+| `entity` | `1,061 / 1,408` (75.4%) | 37 | `1,061 / 1,371` (77.4%) | `2,861 / 4,830` (59.2%) | 182 | `2,861 / 4,648` (61.6%) |
+| `spawner` | `7 / 8` (87.5%) | 1 | `7 / 7` (100.0%) | `100 / 110` (90.9%) | 1 | `100 / 109` (91.7%) |
+| `world` | `297 / 339` (87.6%) | 6 | `297 / 333` (89.2%) | `1,176 / 1,696` (69.3%) | 21 | `1,176 / 1,675` (70.2%) |
+| **SIMULATION** | **`2,678 / 3,478` (77.0%)** | **74** | **`2,678 / 3,404` (78.7%)** | **`9,626 / 15,313` (62.9%)** | **515** | **`9,626 / 14,798` (65.0%)** |
+| `items` | `432 / 622` (69.5%) | 6 | `432 / 616` (70.1%) | `1,007 / 2,396` (42.0%) | 72 | `1,007 / 2,324` (43.3%) |
 | `other` | `280 / 375` (74.7%) | 19 | `280 / 356` (78.7%) | `635 / 1,114` (57.0%) | 28 | `635 / 1,086` (58.5%) |
 | `server` | `107 / 126` (84.9%) | 0 | `107 / 126` (84.9%) | `599 / 778` (77.0%) | 0 | `599 / 778` (77.0%) |
-| `excluded` | `488 / 1,038` (47.0%) | 32 | `488 / 1,006` (48.5%) | `498 / 1,442` (34.5%) | 81 | `498 / 1,361` (36.6%) |
-| **ALL** | **`3,985 / 5,639` (70.7%)** | **125** | **`3,985 / 5,514` (72.3%)** | **`12,365 / 21,043` (58.8%)** | **616** | **`12,365 / 20,427` (60.5%)** |
+| `excluded` | `488 / 1,038` (47.0%) | 32 | `488 / 1,006` (48.5%) | `498 / 1,442` (34.5%) | 103 | `498 / 1,339` (37.2%) |
+| **ALL** | **`3,985 / 5,639` (70.7%)** | **131** | **`3,985 / 5,508` (72.3%)** | **`12,365 / 21,043` (58.8%)** | **718** | **`12,365 / 20,325` (60.8%)** |
 
 ### Beta 1.7.3 `rendering` per-category breakdown ([rendering](rendering.md))
 
 | Category | Classes | Raw branches | Dead B | Reachable branches | Dead M |
 | --- | ---: | --- | ---: | --- | ---: |
-| `core-render` | 25 | `1,477 / 2,300` (64.2%) | 52 | `1,477 / 2,248` (65.7%) | 7 |
+| `core-render` | 25 | `1,477 / 2,300` (64.2%) | 54 | `1,477 / 2,246` (65.8%) | 7 |
 | `entity-render` | 27 | `227 / 342` (66.4%) | 0 | `227 / 342` (66.4%) | 0 |
 | `tile-render` | 5 | `37 / 52` (71.2%) | 0 | `37 / 52` (71.2%) | 0 |
 | `models` | 23 | `82 / 110` (74.5%) | 5 | `82 / 105` (78.1%) | 3 |
 | `textures` | 13 | `203 / 236` (86.0%) | 0 | `203 / 236` (86.0%) | 3 |
-| `gui-screens` | 30 | `128 / 520` (24.6%) | 0 | `128 / 520` (24.6%) | 4 |
-| `hud-widgets` | 16 | `176 / 464` (37.9%) | 6 | `176 / 458` (38.4%) | 0 |
+| `gui-screens` | 30 | `128 / 520` (24.6%) | 3 | `128 / 517` (24.8%) | 4 |
+| `hud-widgets` | 16 | `176 / 464` (37.9%) | 7 | `176 / 457` (38.5%) | 0 |
 | `settings` | 4 | `108 / 126` (85.7%) | 0 | `108 / 126` (85.7%) | 1 |
-| **TOTAL** | **143** | **`2,438 / 4,150` (58.7%)** | **63** | **`2,438 / 4,087` (59.7%)** | **18** |
+| **TOTAL** | **143** | **`2,438 / 4,150` (58.7%)** | **69** | **`2,438 / 4,081` (59.7%)** | **18** |
 
 ### Beta 1.7.3 `client-simulation` per-category breakdown ([client simulation](client-simulation.md))
 
 | Category | Classes | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Reachable branches |
 | --- | ---: | --- | ---: | --- | --- | ---: | --- |
-| `logic` | 406 | `2,364 / 3,370` (70.1%) | 59 | `2,364 / 3,311` (71.4%) | `9,146 / 14,138` (64.7%) | 196 | `9,146 / 13,942` (65.6%) |
-| `render` | 104 | `319 / 509` (62.7%) | 14 | `319 / 495` (64.4%) | `1,613 / 2,896` (55.7%) | 53 | `1,613 / 2,843` (56.7%) |
+| `logic` | 406 | `2,364 / 3,370` (70.1%) | 74 | `2,364 / 3,296` (71.7%) | `9,146 / 14,138` (64.7%) | 327 | `9,146 / 13,811` (66.2%) |
+| `render` | 104 | `319 / 509` (62.7%) | 16 | `319 / 493` (64.7%) | `1,613 / 2,896` (55.7%) | 55 | `1,613 / 2,841` (56.8%) |
 | `gl` | 17 | `13 / 79` (16.5%) | 5 | `13 / 74` (17.6%) | `3 / 188` (1.6%) | 6 | `3 / 182` (1.6%) |
 | `sound` | 71 | `1 / 783` (0.1%) | 0 | `1 / 783` (0.1%) | `0 / 3,281` (0.0%) | 0 | `0 / 3,281` (0.0%) |
-| `network` | 75 | `0 / 518` (0.0%) | 44 | `0 / 474` (0.0%) | `0 / 550` (0.0%) | 6 | `0 / 544` (0.0%) |
-| `library` | 44 | `32 / 259` (12.4%) | 5 | `32 / 254` (12.6%) | `84 / 440` (19.1%) | 4 | `84 / 436` (19.3%) |
-| **TOTAL** | **717** | **`2,729 / 5,518` (49.5%)** | **127** | **`2,729 / 5,391` (50.6%)** | **`10,846 / 21,493` (50.5%)** | **265** | **`10,846 / 21,228` (51.1%)** |
+| `network` | 75 | `0 / 518` (0.0%) | 44 | `0 / 474` (0.0%) | `0 / 550` (0.0%) | 10 | `0 / 540` (0.0%) |
+| `library` | 44 | `32 / 259` (12.4%) | 5 | `32 / 254` (12.6%) | `84 / 440` (19.1%) | 5 | `84 / 435` (19.3%) |
+| **TOTAL** | **717** | **`2,729 / 5,518` (49.5%)** | **144** | **`2,729 / 5,374` (50.8%)** | **`10,846 / 21,493` (50.5%)** | **403** | **`10,846 / 21,090` (51.4%)** |
 
 Over the full JaCoCo `report.xml` (`417` `logic` classes), `logic` branch coverage moves from
-`9,225 / 14,220` (64.9%) to `9,225 / 14,024` (65.8%, `+0.9pp`).
+`9,225 / 14,220` (64.9%) to `9,225 / 13,893` (66.4%, `+1.5pp`).
 
-### Worldgen (`b1.7.3` & `1.2.5`, [worldgen](worldgen.md)) and `1.2.5` saves ([saves](saves.md))
+### Worldgen (`b1.7.3` & `1.2.5`, [worldgen](worldgen.md)) and saves (`b1.7.3` & `1.2.5`, [saves](saves.md))
 
 - **Beta 1.7.3 `worldgen` (42 classes):** `187` dead branches (`ChunkProviderSky` 144,
   `WorldGenBigTree` 8 via `const-field-init`, `const-call-arg`, `double-bound`, `call-arg-range`,
@@ -356,26 +455,37 @@ Over the full JaCoCo `report.xml` (`417` `logic` classes), `logic` branch covera
   from **`1,400 / 1,614` (86.7%)** raw to **`1,400 / 1,427` (98.1%, +11.4pp)** reachable, and
   `terrain ∪ server-simulation` union branch coverage from **`1,407 / 1,614` (87.2%)** raw to
   **`1,407 / 1,427` (98.6%, +11.4pp)** reachable.
-- **Minecraft 1.2.5 `worldgen` (153 classes):** `78` dead branches (`ChunkProviderEnd` 11 via
+- **Minecraft 1.2.5 `worldgen` (153 classes):** `87` dead branches (`ChunkProviderEnd` 11 via
   `pos-half-frac` and `byte-array-value-set`, `ComponentStrongholdRightTurn` 10,
   `ChunkProviderHell` 7, `WorldGenBigTree` 7, `MapGenRavine` 7 via `const-call-arg`, `local-const`,
   `int-range`, and `byte-array-value-set`, `GenLayerZoom` 6 via `prior-clause-eq`, `MapGenCavesHell`
   5, `MapGenCaves` 3, `WorldGenBigMushroom` 3 via `int-range`, `WorldGenDungeons` 3,
   `WorldGenTrees`/`WorldGenForest`/`WorldGenHugeTrees`/`WorldGenSwamp`/`WorldGenTaiga1`/
-  `WorldGenTaiga2` 2 each via `int-range`, `BiomeDecorator` 1, `ChunkProviderGenerate` 1,
-  `ComponentNetherBridgeNetherStalkRoom` 1 via `int-range`, and `ComponentVillageWell` 1) and `13`
-  dead methods move standalone branch coverage over 67 runs from **`3,802 / 4,173` (91.1%)** raw to
-  **`3,802 / 4,095` (92.8%, +1.7pp)** reachable:
-  - Chunk providers & `WorldType` (5 cls): `294 / 336` (87.5%) -> `294 / 317` (92.7%)
+  `WorldGenTaiga2` 2 each via `int-range`, `ChunkProviderGenerate` 2 via `double-bound` and
+  `nonnull-field`, `WorldChunkManager` 2 via `nonnull-ref`, `WorldChunkManagerHell` 2 via
+  `nonnull-ref`, `BiomeDecorator` 1, `ComponentNetherBridgeNetherStalkRoom` 1 via `int-range`,
+  `ComponentNetherBridgePiece` 1 via `nonnull-ref`, `ComponentStronghold` 1 via `nonnull-ref`,
+  `ComponentStrongholdPortalRoom` 1 via `nonnull-ref`, `ComponentVillage` 1 via `nonnull-ref`, and
+  `ComponentVillageWell` 1) and `13` dead methods move standalone branch coverage over 67 runs from
+  **`3,802 / 4,173` (91.1%)** raw to **`3,802 / 4,086` (93.0%, +1.9pp)** reachable:
+  - Chunk providers & `WorldType` (5 cls): `294 / 336` (87.5%) -> `294 / 316` (93.0%)
   - `GenLayer` biome pipeline & `IntCache` (17 cls): `372 / 380` (97.9%) -> `372 / 374` (99.5%) (`-1` dead method)
-  - Biome definitions & decorators (21 cls): `132 / 178` (74.2%) -> `132 / 177` (74.6%)
+  - Biome definitions & decorators (21 cls): `132 / 178` (74.2%) -> `132 / 173` (76.3%)
   - Noise, caves & ravines (`MapGen*`, 12 cls): `408 / 454` (89.9%) -> `408 / 439` (92.9%) (`-2` dead methods)
-  - Structures (68 cls): `1,365 / 1,521` (89.7%) -> `1,365 / 1,509` (90.5%) (`-10` dead methods)
+  - Structures (68 cls): `1,365 / 1,521` (89.7%) -> `1,365 / 1,505` (90.7%) (`-10` dead methods)
   - `WorldGenerator` features (30 cls): `1,231 / 1,304` (94.4%) -> `1,231 / 1,279` (96.2%)
-- **Minecraft 1.2.5 `saves` (34 classes):** `0` provably unreachable branches (`282 / 562`, 50.2%
-  unchanged) and `9` provably unreachable methods (`ChunkLoader#<init>()`,
-  `CompressedStreamTools#<init>()`, `RegionFileCache#<init>()`, 3 overridden-away `SaveFormatOld`
-  methods, 2 overridden-away `SaveHandler` methods, and unused `WorldInfo(WorldInfo)`).
+- **Beta 1.7.3 `saves` (32 classes, 22 cases):** `43` dead branches (`ChunkLoader` 30 — `26` from
+  dead methods plus `4` via `const-call-ret` on `NibbleArray.isValid()` and `nonnull-field` on
+  `Chunk.heightMap`, `RegionFile` 6 via `bitmask-range` and `const-call-ret` on `outOfBounds`,
+  `MapStorage` 5 via `nonnull-ref`, `PlayerNBTManager` 2) and `15` dead methods move branch
+  coverage from **`308 / 408` (75.5%)** raw to **`308 / 365` (84.4%, +8.9pp)** reachable.
+- **Minecraft 1.2.5 `saves` (34 classes, 23 cases):** `12` dead branches (`MapStorage` 5 via
+  `nonnull-ref`, `NBTTagIntArray` 4 via `nonnull-field`, `RegionFile` 2 via `bitmask-range` on
+  `outOfBounds`, `AnvilChunkLoader` 1 via `nonnull-ref`) and `9` dead methods
+  (`ChunkLoader#<init>()`, `CompressedStreamTools#<init>()`, `RegionFileCache#<init>()`, 3
+  overridden-away `SaveFormatOld` methods, 2 overridden-away `SaveHandler` methods, and unused
+  `WorldInfo(WorldInfo)`) move branch coverage from **`424 / 562` (75.4%)** raw to
+  **`424 / 550` (77.1%, +1.7pp)** reachable.
 
 ## Regeneration and verification
 

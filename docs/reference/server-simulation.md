@@ -1085,29 +1085,30 @@ no client-only classes.
 
 Adding 17 targeted multi-player vanilla lockstep cases (every case contributing unique branches in
 greedy set-cover, with 0 diffs across all 27 prior `.sha256` files) alongside expanded mechanical
-bytecode proofs in `tools/harness/subsystems/unreachable.tsv` (`295 -> 436` dead simulation
-branches in `b1.7.3/server`, 0 runtime JaCoCo conflicts) raises official-JAR coverage as follows:
+bytecode proofs in `tools/harness/subsystems/unreachable.tsv` (`295 -> 498` dead simulation
+branches plus `4` separate `nonterm-branch` guards in `b1.7.3/server`, 0 runtime JaCoCo conflicts)
+raises official-JAR coverage as follows:
 
 - Simulation branches (raw): `7,258 / 8,879 (81.7%)` -> **`7,673 / 8,879 (86.4%)`** (`+415`, `+4.7pp`)
-- Simulation branches (reachable): `7,258 / 8,584 (84.6%)` -> **`7,673 / 8,443 (90.9%)`** (`+6.3pp`, `436` dead in `unreachable.tsv`, `770` remaining)
-- Simulation methods (raw / reachable): `1,592 / 1,833 (86.9%)` -> **`1,639 / 1,833 (89.4%)`** raw, **`1,639 / 1,773 (92.4%)`** reachable (`60` dead)
+- Simulation branches (reachable): `7,258 / 8,584 (84.6%)` -> **`7,673 / 8,381 (91.6%)`** (`+7.0pp`, `498` dead in `unreachable.tsv`, `708` remaining; `7,673 / 8,377` = `91.6%` excluding `4` `nonterm-branch` guards)
+- Simulation methods (raw / reachable): `1,592 / 1,833 (86.9%)` -> **`1,639 / 1,833 (89.4%)`** raw, **`1,639 / 1,763 (93.0%)`** reachable (`70` dead)
 - Simulation lines / instructions: **`11,809 / 12,730 (92.8%)`** lines, **`74,464 / 79,947 (93.1%)`** instructions
-- All server branches (raw / reachable): `9,586 / 12,653 (75.8%)` -> **`10,059 / 12,653 (79.5%)`** raw (`+473`), **`10,059 / 11,925 (84.4%)`** reachable (`728` dead)
-- All server methods / instructions: `2,603 -> 2,665 / 3,288 (81.1%)` raw (`84.1%` reachable), `103,920 -> 107,197 / 125,680 (85.3%)` instructions
+- All server branches (raw / reachable): `9,586 / 12,653 (75.8%)` -> **`10,059 / 12,653 (79.5%)`** raw (`+473`), **`10,059 / 11,841 (85.0%)`** reachable (`812` dead + `4` nonterm; `10,059 / 11,837` = `85.0%` excl. nonterm)
+- All server methods / instructions: `2,603 -> 2,665 / 3,288 (81.1%)` raw (`84.4%` reachable, `129` dead), `103,920 -> 107,197 / 125,680 (85.3%)` instructions
 
-| Subsystem (b1.7.3 official) | 27-run raw | 44-run raw | Delta | Dead B | 44-run reachable | Methods (raw / reach) |
-| --- | --- | --- | ---: | ---: | --- | --- |
-| `block` | 2,240 / 2,929 (76.5%) | **2,503 / 2,929 (85.5%)** | +263 | 224 | **2,503 / 2,705 (92.5%)** | 643 / 702 (91.6%) |
-| `chunk` | 1,670 / 1,798 (92.9%) | **1,673 / 1,798 (93.0%)** | +3 | 40 | **1,673 / 1,758 (95.2%)** | 199 / 238 (83.6%) |
-| `entity` | 2,145 / 2,714 (79.0%) | **2,280 / 2,714 (84.0%)** | +135 | 159 | **2,280 / 2,555 (89.2%)** | 572 / 604 (94.7%) |
-| `spawner` | 91 / 114 (79.8%) | **91 / 114 (79.8%)** | +0 | 0 | **91 / 114 (79.8%)** | 7 / 7 (100.0%) |
-| `world` | 1,112 / 1,324 (84.0%) | **1,126 / 1,324 (85.0%)** | +14 | 13 | **1,126 / 1,311 (85.9%)** | 218 / 222 (98.2%) |
-| **simulation** | **7,258 / 8,879 (81.7%)** | **7,673 / 8,879 (86.4%)** | **+415** | **436** | **7,673 / 8,443 (90.9%)** | **1,639 / 1,773 (92.4%)** |
-| `items` | 979 / 1,466 (66.8%) | 1,013 / 1,466 (69.1%) | +34 | 16 | 1,013 / 1,450 (69.9%) | 387 / 420 (92.1%) |
-| `server` | 514 / 614 (83.7%) | 517 / 614 (84.2%) | +3 | 0 | 517 / 614 (84.2%) | 99 / 114 (86.8%) |
-| `other` | 475 / 586 (81.1%) | 485 / 586 (82.8%) | +10 | 14 | 485 / 572 (84.8%) | 117 / 125 (93.6%) |
-| `excluded` | 360 / 1,108 (32.5%) | 371 / 1,108 (33.5%) | +11 | 262 | 371 / 846 (43.9%) | 423 / 737 (57.4%) |
-| **ALL** | **9,586 / 12,653 (75.8%)** | **10,059 / 12,653 (79.5%)** | **+473** | **728** | **10,059 / 11,925 (84.4%)** | **2,665 / 3,169 (84.1%)** |
+| Subsystem (b1.7.3 official) | 27-run raw | 44-run raw | Delta | Dead B | Nonterm B | 44-run reachable | Methods (raw / reach) |
+| --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| `block` | 2,240 / 2,929 (76.5%) | **2,503 / 2,929 (85.5%)** | +263 | 224 | 0 | **2,503 / 2,705 (92.5%)** | 643 / 702 (91.6%) |
+| `chunk` | 1,670 / 1,798 (92.9%) | **1,673 / 1,798 (93.0%)** | +3 | 54 | 0 | **1,673 / 1,744 (95.9%)** | 199 / 236 (84.3%) |
+| `entity` | 2,145 / 2,714 (79.0%) | **2,280 / 2,714 (84.0%)** | +135 | 201 | 0 | **2,280 / 2,513 (90.7%)** | 572 / 596 (96.0%) |
+| `spawner` | 91 / 114 (79.8%) | **91 / 114 (79.8%)** | +0 | 0 | 0 | **91 / 114 (79.8%)** | 7 / 7 (100.0%) |
+| `world` | 1,112 / 1,324 (84.0%) | **1,126 / 1,324 (85.0%)** | +14 | 19 | 4 | **1,126 / 1,305 (86.3%)** | 218 / 222 (98.2%) |
+| **simulation** | **7,258 / 8,879 (81.7%)** | **7,673 / 8,879 (86.4%)** | **+415** | **498** | **4** | **7,673 / 8,381 (91.6%)** | **1,639 / 1,763 (93.0%)** |
+| `items` | 979 / 1,466 (66.8%) | 1,013 / 1,466 (69.1%) | +34 | 22 | 0 | 1,013 / 1,444 (70.2%) | 387 / 420 (92.1%) |
+| `server` | 514 / 614 (83.7%) | 517 / 614 (84.2%) | +3 | 0 | 0 | 517 / 614 (84.2%) | 99 / 114 (86.8%) |
+| `other` | 475 / 586 (81.1%) | 485 / 586 (82.8%) | +10 | 14 | 0 | 485 / 572 (84.8%) | 117 / 125 (93.6%) |
+| `excluded` | 360 / 1,108 (32.5%) | 371 / 1,108 (33.5%) | +11 | 278 | 0 | 371 / 830 (44.7%) | 423 / 737 (57.4%) |
+| **ALL** | **9,586 / 12,653 (75.8%)** | **10,059 / 12,653 (79.5%)** | **+473** | **812** | **4** | **10,059 / 11,841 (85.0%)** | **2,665 / 3,159 (84.4%)** |
 
 Largest per-class simulation gains (27-run -> 44-run official JAR): `BlockLever` `99 -> 131 / 140`
 (`+32`, 100% vanilla-reachable), `BlockButton` `80 -> 111 / 138` (`+31`), `EntityWolf`
@@ -1125,19 +1126,23 @@ reachable), `EntityPlayer` `209 -> 222 / 264` (`+13`, `89.5%` reachable), `Entit
 `8 -> 14 / 16` (`+6`), `BlockSponge` `8 -> 14 / 14` (`+6`, `100.0%`), `BlockDoor` `54 -> 59 / 84`
 (`+5`), `BlockLadder` `48 -> 53 / 58` (`+5`), `BlockTNT` `11 -> 16 / 20` (`+5`).
 
-### Remaining 770 uncovered reachable simulation branches (honest breakdown)
+### Remaining 708 uncovered reachable simulation branches (honest breakdown)
 
-Out of `8,879` official b1.7.3 simulation branches, `7,673` are covered, `436` are mechanically
+Out of `8,879` official b1.7.3 simulation branches, `7,673` are covered and `498` are mechanically
 proved dead in `tools/harness/subsystems/unreachable.tsv` (including `getBlockTextureFromSide*`,
-`singleplayerWorld` interpolation, `EntityArrow` `attackEntityFrom` disjointness, `Entity.field_9077_F`
-guards, and exhaustive bitmask switches), leaving **`770` uncovered branches across `107` classes**:
+`singleplayerWorld` interpolation, `EntityArrow` `attackEntityFrom` disjointness,
+`Entity.field_9077_F` guards, exhaustive bitmask switches, unregistered `EntityList` NBT hooks and
+`inGround` guards on `EntityEgg`/`EntityFireball`/`EntityFish`, `EntitySnowball.onCollideWithPlayer`,
+`EntityWolf.getOwner() == null`, `NibbleArray.data`, and `ChunkProviderServer` null checks),
+leaving **`708` uncovered reachable branches** (`704` excluding the `4` `nonterm-branch` guards in
+`World.canExistingBlockSeeTheSky`):
 
-- **Non-vanilla / engine-boundary / Notch-bug / crafted-save paths (~285 branches, excluded from `unreachable.tsv` by strict honesty policy):**
-  - `World` (`dj`, ~78 of 144): `±32,000,000` XZ lighting-drain deadlock guards (~40 branches across `getBlockId`/`setBlock*`/`getBlockLightValue_do`/`setLightValue`/`getSavedLightValue`/`canExistingBlockSeeTheSky`/`getHeightValue`), `Double.isNaN` guards in `rayTraceBlocks_do` (6), `getChunkData` sub-chunk offsets (5; dedicated server only sends `16x128x16`), custom-provider/null-`WorldInfo` `<init>` (5), save-progress / reentrancy / null-chunk defensive guards (~22).
-  - Copy-pasted arrow `inGround` and non-`EntityList` NBT (`~62` branches): `EntityEgg` (28), `EntitySnowball` (20), `EntityFireball` (16 — `14` inGround/NBT), `EntityFish` (8 inGround/NBT); neither egg, snowball, nor fireball sets `inGround = true` during vanilla gameplay without a crafted NBT save, and egg/fireball/fish are not registered in `EntityList`.
+- **Non-vanilla / engine-boundary / Notch-bug / crafted-save paths (~223 branches, excluded from `unreachable.tsv` dead code by strict honesty policy):**
+  - `World` (`dj`, ~72 of 138): `±32,000,000` XZ lighting-drain deadlock guards (~40 branches across `getBlockId`/`setBlock*`/`getBlockLightValue_do`/`setLightValue`/`getSavedLightValue`/`canExistingBlockSeeTheSky`/`getHeightValue`; the `4` `canExistingBlockSeeTheSky` guards are tracked separately under `nonterm-branch` in `unreachable.tsv`), `Double.isNaN` guards in `rayTraceBlocks_do` (6), `getChunkData` sub-chunk offsets (5; dedicated server only sends `16x128x16`), custom-provider/null-`WorldInfo` `<init>` (5), save-progress / reentrancy / null-chunk defensive guards (~16).
+  - Crafted-save `EntitySnowball.inGroundSnowball` paths (`15` branches in `EntitySnowball.onUpdate`, reachable from a crafted NBT save because `EntitySnowball` is registered in `EntityList`; `EntitySnowball.onCollideWithPlayer`'s `5` branches and the unregistered `EntityEgg`/`EntityFireball`/`EntityFish` NBT/`inGround` paths are now mechanically proved dead in `unreachable.tsv`).
   - Placement-shadowed / corrupt-metadata / synchronous-redundant block guards (`~75` branches): `BlockButton` (21 of 26: `getOrientation` after `canPlaceBlockOnSide`, lever-copied floor orientation 5), `BlockLever` (8: `onBlockPlaced` shadowed fallthroughs and corrupt meta), `BlockPistonBase` (14 of 18: `canExtend`->`tryExtend` synchronous duplication, `playBlock` `var5 != 0,1`, invalid orientation `6..7`), `BlockDoor` (6 of 10: orphan/half mismatch), `BlockBed` (4 of 8: corrupt head/foot state), `BlockTorch` (5 of 6: shadowed `onBlockPlaced`), `BlockPistonMoving` (4 of 8: null-TE / self-ID `36` guards), `BlockPistonExtension` (2 of 3), `BlockFluid` (1: `tickRate` non-water/non-lava `: 0`), `Block` (4: base defaults / invalid harvest), `BlockChest` / `BlockFurnace` / `BlockCake` / `BlockPumpkin` / `BlockStep` / `BlockLog` / `BlockJukeBox` / `BlockTNT` / `BlockDetectorRail` / `BlockCactus` / `BlockNote` (~6).
   - `WorldChunkManagerHell` (`et`, 10): `loadBlockGeneratorData` / `getTemperatures` never invoked by `ChunkProviderHell` in Nether, retained for client/generic callers.
-  - `EmptyChunk` (`hg`, 4), `ChunkProviderServer` (`he`, 13: I/O exceptions, null chunk loader, `unload100OldestChunks` >100 queue), `EntityMinecart` (3 of 25: Notch double-drain bug in `attackEntityFrom`, which calls `setEntityDead()` draining `cargoItems` before checking `stackSize > 0`), `EntityPlayerMP` (1 of 13: `riddenByEntity != null`, nothing rides a player in vanilla b1.7.3), `Entity` (3 of 23: `Double.isNaN` NBT reload guards), `EntityList` (3: unknown NBT entity id / reflection exception), `WorldProvider` / `WorldProviderHell` / `WorldInfo` / `WorldServer` / `NibbleArray` / `NoiseGeneratorOctaves2` (10: error/corrupt-save/fallback edges), `NextTickListEntry` / `PathPoint` / `ChunkPosition` / `MCHash` / `Path` / `PathEntity` (19: `equals` non-matching types & hash-table resize edges).
+  - `EmptyChunk` (`hg`, 4), `ChunkProviderServer` (`he`, 6: I/O exceptions, `unload100OldestChunks` >100 queue; `chunkLoader`/`chunkProvider` null checks are now proved dead), `EntityMinecart` (2 of 24: Notch double-drain bug in `attackEntityFrom`, which calls `setEntityDead()` draining `cargoItems` before checking `stackSize > 0`), `EntityPlayerMP` (1 of 13: `riddenByEntity != null`, nothing rides a player in vanilla b1.7.3), `Entity` (3 of 23: `Double.isNaN` NBT reload guards), `EntityList` (3: unknown NBT entity id / reflection exception), `WorldProvider` / `WorldProviderHell` / `WorldInfo` / `WorldServer` / `NoiseGeneratorOctaves2` (8: error/corrupt-save/fallback edges), `NextTickListEntry` / `PathPoint` / `ChunkPosition` / `MCHash` / `Path` / `PathEntity` (19: `equals` non-matching types & hash-table resize edges).
 - **Remaining genuinely reachable but rare / long-horizon / combinatorial simulation tail (~485 branches across 107 classes):**
   - `World` (`dj`, ~66 of 144): `updateEntityWithOptionalForce` unforced/chunk-edge transitions (13), `updateEntities` dead/rider removal sub-branches (9), `doRandomUpdateTicks` ice/snow/cave-sound/lightning rare combinations (9), `getBlockLightValue_do` / `updateLightByType` / `computeLightValue` dark-step edges (~15), `rayTraceBlocks_do` grazing/step ties (2), `tickUpdates` >1000-entry clamp & remaining fluid/block-entity edge checks (~18).
   - `EntityPlayer` (`em`, 26) & `EntityPlayerMP` (`dl`, 12 of 13): `goToSleep` rare status/direction/blocked combinations (8), `EntityPlayer.onUpdate` / `readEntityFromNBT` sleeping-NBT & portal-countdown edges (7), `attackEntityFrom` / `alertWolves` / `addMountedMovementStat` / `wakeUpPlayer` edges (11), `EntityPlayerMP.onUpdateEntity` send-queue backpressure (`getNumChunkDataPackets >= 4`) and portal-while-riding race (12).
@@ -1173,7 +1178,8 @@ cases build relative to a player's feet (`pset`): a client climbs on ground with
 platform is laid under it, the others `/tp` to it, so the random ±10 login offset does not matter.
 
 Aggregate simulation branches, 44 frozen runs plus the seven: `7,673 -> 7,771 / 8,879`
-(`86.4% -> 87.5%` raw, `90.9% -> 92.0%` of the `8,443` reachable; `770 -> 672` uncovered reachable).
+(`86.4% -> 87.5%` raw, `91.6% -> 92.7%` of the `8,381` reachable; `708 -> 610` uncovered reachable;
+`92.8%` excluding the `4` `nonterm-branch` guards).
 Branches added (union): `SpawnerAnimals.performSleepSpawning` 13, `EntityBoat.onUpdate` 9,
 `World.getBlockLightValue_do` 4, `BlockStationary.updateTick` 4, the sapling tree generators 7
 (`WorldGenForest` 3, `WorldGenTaiga2` 3, `WorldGenTrees` 1), `BlockFarmland` 6, `EntityPlayer` 7
@@ -1237,7 +1243,8 @@ frozen runs by itself.
 | `mp-rare-riders` | 80 | `/kick` of a player riding a pig and of a sleeping player | +2 | `cbe69ede71cea7c4f66012d17aff1b41da06c327b6e829dc391b4df7965865f4` |
 
 Aggregate simulation branches over the 56 frozen runs, measured with the same per-instruction
-analyser: `7,776 -> 7,825 / 8,879` (`92.1% -> 92.7%` of the `8,443` reachable). Branches added
+analyser: `7,776 -> 7,825 / 8,879` (`92.8% -> 93.4%` of the `8,381` reachable; `93.4%` excluding
+the `4` `nonterm-branch` guards). Branches added
 (union, 49): `World.getBlockId` and `World.getBlockMetadata` past each of the four border edges
 (8, from `Packet53BlockChange` in `handlePlace`), `EntitySnowball` 11 (a resting snowball read
 from NBT: `readEntityFromNBT`, `writeEntityToNBT`, shake, in-ground, own and other tile, the
@@ -1274,13 +1281,15 @@ Not reachable through these inputs, with the reason:
   `canExistingBlockSeeTheSky` false, the computed value is 14, `setLightValue` ignores the cell and
   `neighborLightPropagationChanged` (whose `blockExists` has no border test) queues the cell
   again. A probe that teleported players to both corners spent minutes in one `World.tick` drain
-  without finishing the tick.
-- `ChunkProviderServer.func_373_b`'s `catch (IOException)`: `McRegionChunkLoader.saveChunk` catches
-  every exception after `checkSessionLock`, which throws only the unchecked `MinecraftException`.
-  `func_375_a`'s handler wraps `saveExtraChunkData`, which is empty.
-- `BlockSign.getBlockEntity` (`TileEntitySign.newInstance` cannot fail), the `SpawnerAnimals`
-  handlers (constructors of registered mobs), `ChunkBlockMap.<clinit>`, and the `World`
-  light-drain `finally` handlers (an exception there ends the tick).
+  without finishing the tick. `canExistingBlockSeeTheSky`'s four `±32M` guards are tracked under
+  the separate `nonterm-branch` kind in `unreachable.tsv`.
+- `ChunkProviderServer.func_373_b`'s `catch (IOException)` (`McRegionChunkLoader.saveChunk` catches
+  every exception after `checkSessionLock`, which throws only the unchecked `MinecraftException`),
+  `func_375_a`'s handler (`saveExtraChunkData` is empty), `BlockSign.getBlockEntity`
+  (`TileEntitySign.newInstance` cannot fail), and `ChunkBlockMap.<clinit>` are mechanically proved
+  in `unreachable.tsv` as `dead-handler:unthrowable-catch`. The `SpawnerAnimals` handlers
+  (where `Constructor.newInstance` can wrap a `RuntimeException` in `InvocationTargetException`)
+  and the `World` light-drain `finally` handlers remain outside the ledger.
 - `EntityItem` with infinite yaw or pitch: `Entity.readFromNBT` stores the rotation modulo 360, so
   an infinite value arrives as NaN and `updateEntityWithOptionalForce` only meets its `isNaN` test.
 - A full region file: `RegionFile` grows the file for every write and the format's 255-sector
