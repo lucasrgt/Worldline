@@ -58,11 +58,12 @@ public final class FireDamageSmoke {
       actor.selectHeldSlot(2);
       actor.useHeldItemOnBlock(rack, BlockFace.UP);
       actor.awaitBlock(flame, new BlockState(51, 0));
-      require(actor.health() == 20, "pre-fire Packet8 health drift");
+      pose = actor.moveAndObserve(2D, 0D, 0D, 1).resulting();
       worldline.test.WorldlineSmokeAwait.observe(actor, 65);
+      require(actor.health() == 20, "pre-fire Packet8 health drift");
       pose = actor
                  .moveAndObserve(flame.x() + 0.5D - pose.x(), flame.y() - pose.y(),
-                     flame.z() + 0.5D - pose.z(), 5)
+                     flame.z() + 0.5D - pose.z(), 1)
                  .resulting();
       int hurt = worldline.test.WorldlineSmokeAwait.awaitEntity(
           actor, actor::health, value -> value < 20, "fire damage", 80);

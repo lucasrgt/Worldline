@@ -255,9 +255,8 @@ m273-chain-boots	awaitPlayers(2x) + 5 deterministic waits[disconnect poll + dete
 m275-cactus-damage	CactusDamageSmoke.java:62#sustainTicks[block state observation]	65	client-ticks	TIMING	timing-dependent	verify fixed sustainTicks(65) covers server TPS jitter
 m275-cactus-damage	CactusDamageSmoke.java:66#moveAndObserve[hurt immunity / 60-tick spawn invuln / keepalive race: move and sustain]	6	client-ticks	AI/COMBAT	non-analytic	wait >60t spawn invuln + keepalive during awaitIncomingHit, or move to server-simulation lockstep, where Random is seeded
 m275-cactus-damage	CactusDamageSmoke.java:69#awaitIncomingHit[hurt immunity / 60-tick spawn invuln / keepalive race: awaitIncomingHit(19)]	8192/90s	packets	AI/COMBAT	non-analytic	wait >60t spawn invuln + keepalive during awaitIncomingHit, or move to server-simulation lockstep, where Random is seeded
-m276-fire-damage	FireDamageSmoke.java:62#observe[tick observation window]	65	client-ticks	TIMING	timing-dependent	verify fixed observe(65) covers server TPS jitter
-m276-fire-damage	FireDamageSmoke.java:67#awaitEntity[hurt immunity / 60-tick spawn invuln / keepalive race: fire damage]	80	polls	AI/COMBAT	non-analytic	wait >60t spawn invuln + keepalive during awaitIncomingHit, or move to server-simulation lockstep, where Random is seeded
-m276-fire-damage	FireDamageSmoke.java:64#moveAndObserve[hurt immunity / 60-tick spawn invuln / keepalive race: move and sustain]	5	client-ticks	AI/COMBAT	non-analytic	wait >60t spawn invuln + keepalive during awaitIncomingHit, or move to server-simulation lockstep, where Random is seeded
+m276-fire-damage	FireDamageSmoke.java:62#observe[fixed-tick hold before assertion]	65	client-ticks	TIMING	timing-dependent	replace fixed observe(65) before assertion with predicate poll
+m276-fire-damage	FireDamageSmoke.java:68#awaitEntity[hurt immunity / 60-tick spawn invuln / keepalive race: fire damage]	80	polls	AI/COMBAT	non-analytic	wait >60t spawn invuln + keepalive during awaitIncomingHit, or move to server-simulation lockstep, where Random is seeded
 m277-wooden-door-open	awaitPlayers(1x) + 7 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m278-trapdoor-toggle	awaitPlayers(1x) + 7 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m279-button-press	ButtonPressSmoke.java:65#observe[fixed-tick hold before assertion]	200	client-ticks	TIMING	timing-dependent	replace fixed observe(200) before assertion with predicate poll
@@ -719,8 +718,7 @@ m597-falling-sand-entity-set	FallingSandEntitySetSmoke.java:83#sleep[fixed wall-
 m598-gravel-fall-set	GravelFallSetSmoke.java:76#observe[fixed-tick hold before assertion]	40	client-ticks	TIMING	timing-dependent	replace fixed observe(40) before assertion with predicate poll
 m598-gravel-fall-set	GravelFallSetSmoke.java:84#sleep[fixed wall-clock sleep]	3000	ms	TIMING	timing-dependent	replace wall-clock sleep(3000L) with bounded state/tick poll
 m599-torch-wash-set	awaitPlayers(1x) + 14 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
-m60-furnace-smelt	FurnaceSmeltSmoke.java:177#observe[tick observation window]	40	client-ticks	TIMING	timing-dependent	verify fixed observe(40) covers server TPS jitter
-m60-furnace-smelt	FurnaceSmeltSmoke.java:111#awaitFurnaceSmelt[awaitFurnaceSmelt()]	8192/90s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
+m60-furnace-smelt	FurnaceSmeltSmoke.java:114#awaitFurnaceSmelt[awaitFurnaceSmelt()]	8192/90s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
 m600-ladder-climb-set	awaitPlayers(1x) + 14 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m603-suffocation-set	SuffocationSetSmoke.java:100#awaitIncomingHit[awaitIncomingHit(after)]	8192/180s	packets	AI/COMBAT	non-analytic	use explicit tick-bounded poll or move to server-simulation lockstep, where Random is seeded
 m604-drowning-set	DrowningSetSmoke.java:93#awaitIncomingHit[awaitIncomingHit(after)]	8192/1800s	packets	AI/COMBAT	non-analytic	use explicit tick-bounded poll or move to server-simulation lockstep, where Random is seeded
@@ -729,7 +727,7 @@ m606-fire-spread-wood-set	FireSpreadWoodSetArm.java:108#awaitWorld[fire spread t
 m607-sugar-cane-dry-break-set	awaitPlayers(1x) + 14 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m608-farmland-dry-set	FarmlandDrySetArm.java:69#awaitWorld[dry farmland 60:0->3:0]	42800	polls	RANDOM-TICK	8.393e-10	raise bound to 42442 ticks (or add dry plots), or move to server-simulation lockstep, where Random is seeded
 m609-sapling-dark-halt-set	SaplingDarkHaltSetArm.java:52#awaitWorld[7 lit saplings stage bit-8]	36400	polls	RANDOM-TICK	9.876e-10	move to server-simulation lockstep, where Random is seeded (or 36379 ticks for <1e-9)
-m61-furnace-output	FurnaceOutputSmoke.java:95#awaitFurnaceSmelt[awaitFurnaceSmelt()]	8192/90s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
+m61-furnace-output	FurnaceOutputSmoke.java:98#awaitFurnaceSmelt[awaitFurnaceSmelt()]	8192/90s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
 m610-ice-melt-light-set	IceMeltLightSetArm.java:58#awaitWorld[torch-adjacent ice melt 79->water]	9600	polls	RANDOM-TICK	6.623e-11	raise bound to 8489 ticks, or move to server-simulation lockstep, where Random is seeded
 m610-ice-melt-light-set	IceMeltLightSetArm.java:60#observe[fixed-tick hold before assertion]	20	client-ticks	TIMING	timing-dependent	replace fixed observe(20) before assertion with predicate poll
 m611-double-chest-merge-set	awaitPlayers(1x) + 9 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
@@ -749,7 +747,7 @@ m619-undead-sun-burn-set	UndeadSunBurnSetSmoke.java:110#observe[fixed-tick hold 
 m619-undead-sun-burn-set	UndeadSunBurnSetSmoke.java:82#sleep[fixed wall-clock sleep]	1000	ms	TIMING	timing-dependent	replace wall-clock sleep(1000L) with bounded state/tick poll
 m619-undead-sun-burn-set	UndeadSunBurnSetSupport.java:71#awaitMobSpawn[awaitMobSpawn(54)]	8192	packets	AI/COMBAT	non-analytic	use explicit tick-bounded poll or move to server-simulation lockstep, where Random is seeded
 m619-undead-sun-burn-set	B173UndeadSunBurn.java:16#awaitMobFire[awaitMobFire(spawn.entityId())]	8192	packets	AI/COMBAT	non-analytic	use explicit tick-bounded poll or move to server-simulation lockstep, where Random is seeded
-m62-workbench-window	awaitPlayers(1x) + 9 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
+m62-workbench-window	awaitPlayers(1x) + 6 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m621-save-worldgen-set	awaitPlayers(1x) + 2 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m622-pathfinding-matrix	Run(in-process/no-wait)[deterministic scenario actions]	0	none	DETERMINISTIC	0	none (deterministic)
 m623-lighting-engine-matrix	Run(in-process/no-wait)[deterministic scenario actions]	0	none	DETERMINISTIC	0	none (deterministic)
@@ -762,7 +760,7 @@ m627-chunk-unload-reload	ChunkUnloadReloadSmoke.java:91#awaitRemoteChunkUnload[a
 m627-chunk-unload-reload	ChunkUnloadReloadSmoke.java:152#awaitFurnaceSmelt[awaitFurnaceSmelt()]	8192/120s	packets	TIMING	timing-dependent	replace 8192-packet inbound bound with explicit tick-counted await
 m628-minecart-booster-bug	B173MinecartBooster.java:35#nanoTime[wall-clock deadline poll]	0	ms	TIMING	timing-dependent	replace wall-clock deadline with tick-counted poll or lockstep
 m629-door-sound-event	deterministic-waits(7 sites)[deterministic scenario actions]	bounded	protocol	DETERMINISTIC	0	none (deterministic)
-m63-workbench-prepare	awaitPlayers(1x) + 9 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
+m63-workbench-prepare	awaitPlayers(1x) + 6 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m630-server-acl-matrix	awaitPlayers(9x) + 0 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m631-protocol14-edge-packets	awaitPlayers(3x) + 7 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m632-map-data-content	awaitPlayers(1x) + 3 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
@@ -805,7 +803,7 @@ m661-spider-daylight-aggression	Run(in-process/no-wait)[deterministic scenario a
 m663-snow-layer-nonstacking	Run(in-process/no-wait)[deterministic scenario actions]	0	none	DETERMINISTIC	0	none (deterministic)
 m664-flowing-water-freeze	Run(in-process/no-wait)[deterministic scenario actions]	0	none	DETERMINISTIC	0	none (deterministic)
 m665-leaf-support-distance	LeafSupportDistanceSmoke.java:123#awaitBlock[far leaf decay at distance 5]	9600	polls	RANDOM-TICK	6.623e-11	bound=9600 ticks (<1e-9); or move to server-simulation lockstep, where Random is seeded
-m67-chest-retrieval	awaitPlayers(2x) + 11 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
+m67-chest-retrieval	awaitPlayers(2x) + 8 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m702-powered-rail-slope-propagation	awaitPlayers(1x) + 13 deterministic waits[disconnect poll + deterministic protocol waits]	5000	ms	TIMING	timing-dependent	replace 5000ms wall-clock awaitPlayers with explicit disconnect ack
 m743-redstone-ore-dust-drop	deterministic-waits(7 sites)[deterministic scenario actions]	bounded	protocol	DETERMINISTIC	0	none (deterministic)
 m747-shears-leaf-durability	deterministic-waits(9 sites)[deterministic scenario actions]	bounded	protocol	DETERMINISTIC	0	none (deterministic)
