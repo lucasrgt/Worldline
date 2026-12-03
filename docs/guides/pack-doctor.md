@@ -1,7 +1,7 @@
 ---
 title: Checking a mod pack
 description: Run a Pack Doctor checkup, read the report, send a private report to a mod author, and carry worlds across an ID change.
-status: draft
+status: stable
 since: 2.0
 ---
 
@@ -10,7 +10,8 @@ since: 2.0
 This guide checks a pack with Pack Doctor, sends each mod author a private report about their own mods,
 and moves a world across a pack update whose ids changed. Run every command from the repository root with
 Python 3.11 or later and JDK 21. The [Pack Doctor reference](../reference/pack-doctor.md) lists every
-check and format.
+check and format; see [Using Worldline for your mod](use-it-for-your-mod.md) for ModLoader, Forge,
+StationAPI, and Ornithe setup and scenario authoring.
 
 ## Keep third-party data local
 

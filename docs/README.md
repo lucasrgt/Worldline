@@ -11,6 +11,8 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 
 ## Start here
 
+- [Getting started](guides/getting-started.md): fresh clone to passing `verify-fast`, and every `local/` input.
+- [Using Worldline for your mod](guides/use-it-for-your-mod.md): Pack Doctor checkups, loader setup, and scenario scripts.
 - [Status](STATUS.md): what each domain covers today.
 - [Running the oracle](guides/running-the-oracle.md)
 
@@ -62,8 +64,10 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 
 ## Guides
 
+- [Getting started](guides/getting-started.md): fresh clone to passing `verify-fast`, and every `local/` input
 - [Running the oracle](guides/running-the-oracle.md)
 - [Verifying changes quickly](guides/verifying-changes-quickly.md): verify-fast, the incremental gate and receipts
+- [Using Worldline for your mod](guides/use-it-for-your-mod.md): Pack Doctor and scenario scripts across ModLoader, Forge, StationAPI, and Ornithe
 - [How Lazuli consumes the evidence](guides/lazuli.md)
 - [Testing a mod with TestKit](guides/testing-a-mod.md)
 - [Checking a mod pack](guides/pack-doctor.md): Pack Doctor checkups, private author reports and world healing
