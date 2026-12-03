@@ -49,7 +49,8 @@ public final class RenderRunner {
       return;
     }
     if ("calibrate".equals(command)) {
-      RenderCalibrate.run(root, workDir, scenesDir, evidenceDir);
+      RenderCalibrate.run(root, workDir, scenesDir, evidenceDir,
+          List.of(arguments).subList(1, arguments.length));
       return;
     }
     List<String> filters = new ArrayList<>();
