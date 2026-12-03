@@ -5,8 +5,10 @@ import jdk.internal.org.objectweb.asm.ClassWriter;
 import jdk.internal.org.objectweb.asm.Opcodes;
 import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
 import jdk.internal.org.objectweb.asm.tree.ClassNode;
+import jdk.internal.org.objectweb.asm.tree.FieldInsnNode;
 import jdk.internal.org.objectweb.asm.tree.InsnList;
 import jdk.internal.org.objectweb.asm.tree.InsnNode;
+import jdk.internal.org.objectweb.asm.tree.IntInsnNode;
 import jdk.internal.org.objectweb.asm.tree.LdcInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodNode;
@@ -65,8 +67,11 @@ final class ClientstepAgentRewriter {
   }
 
   static byte[] rewrite(ClassNode node, String prefix, String factory, boolean rewriteClock,
-      boolean reflection, Map<String, Integer> vanillaSites, Set<String> noops) {
+      boolean reflection, Map<String, Integer> vanillaSites, Set<String> noops,
+      String[] comparable) {
     int replaced = 0;
+    if (comparable != null)
+      replaced += comparable(node, comparable[0], comparable[1]);
     for (int i = 0; i < node.methods.size(); i++) {
       MethodNode method = node.methods.get(i);
       if (noops.contains(method.name + method.desc)) {
@@ -226,5 +231,40 @@ final class ClientstepAgentRewriter {
         && RANDOM.equals(((MethodInsnNode) init).owner)
         && ((MethodInsnNode) init).name.equals("<init>")
         && ((MethodInsnNode) init).desc.equals("()V");
+  }
+
+  /** Orders ChunkCoordIntPair by packed (x, z) so treeified HashMap bins match vanilla 1.2.5. */
+  private static int comparable(ClassNode node, String x, String z) {
+    if (!node.interfaces.contains("java/lang/Comparable"))
+      node.interfaces.add("java/lang/Comparable");
+    node.signature = "Ljava/lang/Object;Ljava/lang/Comparable<L" + node.name + ";>;";
+    int flags = Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNTHETIC;
+    MethodNode compare = new MethodNode(flags, "compareTo", "(Ljava/lang/Object;)I", null, null);
+    InsnList code = compare.instructions;
+    code.add(new VarInsnNode(Opcodes.ALOAD, 1));
+    code.add(new TypeInsnNode(Opcodes.CHECKCAST, node.name));
+    code.add(new VarInsnNode(Opcodes.ASTORE, 2));
+    packed(code, node.name, 0, x, z);
+    packed(code, node.name, 2, x, z);
+    code.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Long", "compare", "(JJ)I", false));
+    code.add(new InsnNode(Opcodes.IRETURN));
+    node.methods.add(compare);
+    return 1;
+  }
+
+  private static void packed(InsnList code, String owner, int slot, String x, String z) {
+    code.add(new VarInsnNode(Opcodes.ALOAD, slot));
+    code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, x, "I"));
+    code.add(new InsnNode(Opcodes.I2L));
+    code.add(new IntInsnNode(Opcodes.BIPUSH, 32));
+    code.add(new InsnNode(Opcodes.LSHL));
+    code.add(new VarInsnNode(Opcodes.ALOAD, slot));
+    code.add(new FieldInsnNode(Opcodes.GETFIELD, owner, z, "I"));
+    code.add(new LdcInsnNode(Integer.valueOf(Integer.MIN_VALUE)));
+    code.add(new InsnNode(Opcodes.IXOR));
+    code.add(new InsnNode(Opcodes.I2L));
+    code.add(new LdcInsnNode(Long.valueOf(0xFFFFFFFFL)));
+    code.add(new InsnNode(Opcodes.LAND));
+    code.add(new InsnNode(Opcodes.LOR));
   }
 }

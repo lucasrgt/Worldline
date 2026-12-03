@@ -206,3 +206,48 @@ The knot command also passes the game's twin options, so a 1.2.5 Knot twin runs 
 `-XX:hashCode=2` for the tree bins of `World.scheduledTickSet`, as the official twin does. With these
 fixes the vanilla 1.2.5 (31 cases), `forge-1.2.5` (7 cases) and Beta `ornithe` (19 cases) frozen
 hashes still verify.
+
+### 9.1 First-party 1.2.5 server probe (`1.2.5/ornithe+probe/server-simulation`)
+
+`BuildOrnitheProbe.java --game 1.2.5` builds `worldline-probe-ornithe-125` (`14,827` B,
+`752740763c7f6acd587d536c279437dbd8d852b72e963f870b6729abf725b86a`) deterministically offline from
+the shared Calamus gen2 probe sources plus `mods/probes/ornithe/src125/`. One Fabric Loader bug
+separated 1.2.5 server probes from Beta 1.7.3:
+
+- **Symptom:** Fabric reported patching `MinecraftServer.<init>()V`, yet neither
+  `WorldlineOrnitheProbe.onInitialize` nor `WorldlineOrnitheServerProbe.onInitializeServer` ran
+  (leaving block 210 and packet `0xE7` unregistered).
+- **Root cause:** In `fabric-loader-0.19.3`'s `GameTransformer.locateEntrypoints`, `output`
+  (`lambda$locateEntrypoints$1`) stores patched `ClassNode` objects by internal name
+  (`net/minecraft/server/MinecraftServer`), while `classSource` (`lambda$locateEntrypoints$0`) looks
+  them up by binary name (`net.minecraft.server.MinecraftServer`). On 1.2.5 server (unlike Beta
+  1.7.3 server or 1.2.5 client), `BrandingPatch` runs after `EntrypointPatch` because
+  `MinecraftServer.getServerModName()` exists; `classSource` missed the patched cache entry, reloaded
+  an unpatched `MinecraftServer` from disk, applied `Hooks.insertBranding`, and overwrote
+  `EntrypointPatch`'s `Hooks.startServer(null, this)` hook.
+- **Fix:** For Knot runs, `LockstepAgent` and `LockstepRewriter.fixGameTransformer` normalize
+  `ClassNode.name` from `'/'` to `'.'` in `lambda$locateEntrypoints$1`, matching
+  `GameTransformer.addPatchedClass`.
+
+With that fix, `probe-surfaces` (`181e6f26...`, `2/2 intermediary MATCH`, sealed `evidence.sha256`
+`fd2a104dbdafa7a6ced634e6a2ad51c9e7689a02eb6e643211ed4726d093b0ef`) registers block 210, item
+12010, entity 110, tile entity `WorldlineProbeTE` at `y=32`, crafting, and `0xE7` loopback packets;
+Beta `ornithe` (19/19), Beta `ornithe+probe` (1/1), and `1.2.5/ornithe` (31/31) still verify.
+
+### 9.2 Ornithe on 1.2.5 client (`1.2.5/ornithe/client-simulation`)
+
+`ClientstepVariant`, `ClientstepVariants`, `ClientstepVariantTwins`, and `ClientstepKnot` support
+`--game 1.2.5` alongside `driver125/ClientstepLoaderHooks.java` (setting `AppletLauncher.gameDir`
+before `Minecraft.<init>`). Under `KnotClient` with `calamus-intermediary-gen2-1.2.5`, Fabric
+remaps the 1.2.5 client JAR to `.fabric/remappedJars/minecraft-1.2.5-0.19.3/client-intermediary.jar`
+(`f5e93fbeca4809c7e1a91519c0e7d6e56446815a150dce251215368383c536d6`).
+
+Initial runs diverged from frozen vanilla in 10 of 26 headless cases (at ticks 1..366 in
+`SpawnerAnimals` entity counts and `rng`) because `ClientstepRewriter` gives `ChunkCoordIntPair`
+(`sj`) a synthetic `Comparable` over `(x, z)` for vanilla twins, whereas `ClientstepAgent` did not.
+Generalizing `ClientstepKnot.policy`, `ClientstepPolicy`, and `ClientstepAgentRewriter` to translate
+and apply `comparable sj a b` through `clientOfficial` mappings (`net/minecraft/unmapped/C_97313606`
+fields `f_77181208` and `f_93738510`) eliminated every divergence: all 26 headless 1.2.5
+`client-simulation` scripts pass `2/2 intermediary MATCH` and match frozen vanilla byte for byte
+(sealed `evidence.sha256` `89a174ee1ab318a57456736be5897bc0e7a4b8f5aa34acef28d59aed1767826f`), and
+Beta 1.7.3 `ornithe/client-simulation` (35/35) still verifies.

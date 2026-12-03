@@ -81,6 +81,23 @@ public final class ClientstepRandom {
     return new Random(seed(owner, role, method, ordinal));
   }
 
+  public static Random createMod(Object owner, String type, String method, int ordinal) {
+    Long base = script != null && script.modded
+        ? Long.valueOf(script.modSeed) : ClientstepLoaderHooks.modSeed();
+    ClientstepScript.require(base != null,
+        "1.2.5 mod Random needs mod-seed or loader.mod-seed: " + type + "." + method + " #" + ordinal);
+    return new Random(base.longValue() + fnv64(type + "#" + method) + ordinal);
+  }
+
+  private static long fnv64(String text) {
+    long hash = 0xcbf29ce484222325L;
+    for (int i = 0; i < text.length(); i++) {
+      hash ^= text.charAt(i);
+      hash *= 0x100000001b3L;
+    }
+    return hash;
+  }
+
   private static long seed(Object owner, String role, String method, int ordinal) {
     if ("world".equals(role)) {
       if (method.equals(DISPLAY)) {
