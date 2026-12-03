@@ -10,8 +10,7 @@ import java.util.TreeMap;
  * consistency axes, new unregistered findings, stale audited findings, and strict mode all fail.
  */
 public final class CrossCheckTest {
-    private CrossCheckTest() {
-    }
+    private CrossCheckTest() { }
 
     public static void main(String[] arguments) throws Exception {
         Path root = Path.of("").toAbsolutePath().normalize();
@@ -20,6 +19,7 @@ public final class CrossCheckTest {
         testBlocksAndCombatDisagreement(root);
         testPacketsDisagreement(root);
         testClientWireDisagreement(root);
+        CrossCheckWireReplay.test(root);
         testNbtSchemaDisagreement(root);
         testLightTorchBfsAndZeroDetection(root);
         testTileTicksNegativeDelayDetection(root);
