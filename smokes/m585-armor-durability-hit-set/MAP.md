@@ -19,6 +19,14 @@ This map does not claim incoming damage reduction (M451), armor crafts
 (M314/M320-M322), equip-only window proofs (M270-M273), or PvP Packet7
 (M66). Headless `B173WireClient` protocol-14 only. No GUI.
 
+Determinism: an official replay recorded after=10 with hit=20->18: hits that
+landed before the watch were healed away while their durability loss stayed on
+the chestplate. The actor now waits above zombie reach (3.2 blocks over the
+floor) while the zombie spawns, the watch starts only from health 20 and an
+undamaged chestplate, nothing heals before the measured hit, and the actor rises
+out of reach right after it so that no second hit lands before Packet103. The
+frozen values (one Easy zombie hit, 20->19, durability 0->2) are unchanged.
+
 Frozen trace:
 
 ```text

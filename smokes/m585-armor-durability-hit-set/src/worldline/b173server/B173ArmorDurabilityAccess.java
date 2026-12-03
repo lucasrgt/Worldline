@@ -99,47 +99,32 @@ public final class B173ArmorDurabilityAccess {
     throw new IllegalStateException("nearby zombie type 54 absent");
   }
 
+  /**
+   * Measures the first zombie hit after an undamaged baseline. Nothing heals between the baseline and the
+   * hit, so an earlier hit cannot be healed away while its durability loss stays on the chestplate, and the
+   * actor rises out of reach right after the hit so that no second hit lands before Packet103.
+   */
   public static RemoteIncomingHit absorb(B173WireClient actor, int entity, double[] at) {
-    int min = 1;
-    if (actor.health() < 20) {
-      heal(actor);
-    }
+    require(actor.health() == 20 && worn(actor).damage() == 0,
+        "pre-watch zombie hit: health=" + actor.health() + " damage=" + worn(actor).damage());
     approach(actor, at[0], at[1] + 1.0D, at[2] - 1.5D, 2.5D);
-    int attempt = 0;
-    while (attempt < 8) {
-      if (actor.health() < 20) {
-        heal(actor);
+    for (int n = 0; n < 640 && actor.health() >= 20; n++) {
+      RemoteMobMovement step = actor.channel().inbound().mobs().takeMovement(entity);
+      if (step != null) {
+        at[0] = step.toX();
+        at[1] = step.toY();
+        at[2] = step.toZ();
+        approach(actor, at[0], at[1] + 1.0D, at[2] - 1.5D, 1.2D);
+      } else {
+        worldline.test.WorldlineSmokeAwait.observe(actor, 1);
       }
-      if (actor.health() != 20) {
-        attempt++;
-        continue;
-      }
-      int n = 0;
-      while (n < 80 && actor.health() >= 20) {
-        RemoteMobMovement step = actor.channel().inbound().mobs().takeMovement(entity);
-        if (step != null) {
-          at[0] = step.toX();
-          at[1] = step.toY();
-          at[2] = step.toZ();
-          approach(actor, at[0], at[1] + 1.0D, at[2] - 1.5D, 1.2D);
-        } else {
-          worldline.test.WorldlineSmokeAwait.observe(actor, 1);
-        }
-        n++;
-      }
-      int after = actor.health();
-      if (after <= 0 || after >= 20) {
-        attempt++;
-        continue;
-      }
-      RemoteIncomingHit hit = actor.awaitIncomingHit(after);
-      if (hit.healthBefore() == 20 && hit.damage() >= min) {
-        return hit;
-      }
-      heal(actor);
-      attempt++;
     }
-    throw new IllegalStateException("zombie Packet8 melee absent health=" + actor.health());
+    int after = actor.health();
+    require(after > 0 && after < 20, "zombie Packet8 melee absent health=" + after);
+    RemoteIncomingHit hit = actor.awaitIncomingHit(after);
+    PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+    approach(actor, here.x(), at[1] + 3.2D, here.z(), 0.3D);
+    return hit;
   }
 
   public static RemoteItemStack worn(B173WireClient actor) {
@@ -150,27 +135,8 @@ public final class B173ArmorDurabilityAccess {
     return view.slot(SLOT).item();
   }
 
-  public static void heal(B173WireClient actor) {
-    if (actor.health() == 0) {
-      throw new IllegalStateException("actor died during armor durability");
-    }
-    int n = 0;
-    while (n < 6 && actor.health() < 20) {
-      int food = hotbar(actor, 322);
-      if (food < 36) {
-        food = hotbar(actor, 320);
-      }
-      require(food >= 36, "heal food 322/320 absent");
-      actor.selectHeldSlot(food - 36);
-      actor.useSelectedItemInAir();
-      worldline.test.WorldlineSmokeAwait.observe(actor, 4);
-      n++;
-    }
-    require(actor.awaitHealth(20) == 20, "heal failed health=" + actor.health());
-  }
-
   public static void go(B173WireClient actor, BlockPosition p) {
-    approach(actor, p.x() + 0.5D, p.y() + 0.0D, p.z() - 1.5D, 0.8D);
+    approach(actor, p.x() + 0.5D, p.y() + 3.2D, p.z() - 1.5D, 0.8D); // above zombie reach while it spawns
   }
 
   public static String cell(BlockPosition p) {
@@ -193,18 +159,6 @@ public final class B173ArmorDurabilityAccess {
       step++;
     }
     throw new IllegalStateException("movement cap missed armor-durability target");
-  }
-
-  private static int hotbar(B173WireClient actor, int id) {
-    RemoteInventoryView view = actor.inventory();
-    int slot = 36;
-    while (slot <= 44) {
-      if (!view.slot(slot).empty() && view.slot(slot).item().legacyId() == id) {
-        return slot;
-      }
-      slot++;
-    }
-    return -1;
   }
 
   private static void grass(B173WireClient actor, BlockPosition support, BlockFace face) throws Exception {
