@@ -116,6 +116,7 @@ key with a parameter cannot be checked for presence, only for its value.
 | `evidence-pin` | 2–3 | stable, hand-edited | every `PIN` |
 | `evidence-manifest` | 1–2 | stable, hand-edited | `evidence/manifest.properties` |
 | `protocol-receipt`, `verify-receipt` | 1 | stable | the protocol suite receipt and the verify receipts |
+| `era-correspondence` | 1 | stable | `ModScan era-delta --correspondence-out`; built from the official JARs, so no committed evidence |
 | `playtest-project`, `playtest-contract` | 1 | draft | none yet |
 | `neutrality` | 1 | draft | none yet |
 

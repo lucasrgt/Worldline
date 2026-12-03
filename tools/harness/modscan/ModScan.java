@@ -41,7 +41,7 @@ public final class ModScan {
       Path root = Path.of("").toAbsolutePath().normalize();
       Path classes = compileTool(root);
       List<String> command = new ArrayList<>(List.of(
-          javaTool("java"),
+          javaTool("java"), "-Xmx1g",
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "-cp", classes.toString(),
