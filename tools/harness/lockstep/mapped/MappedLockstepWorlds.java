@@ -87,6 +87,7 @@ final class MappedLockstepWorlds {
     SaveOldDir save = new SaveOldDir(directory, level, true);
     if (script.spawn != null) // the level.dat initWorld finds; every World constructor loads it
       save.func_22095_a(levelDat(script, seed, level), new java.util.ArrayList<>());
+    LockstepFaults.beforeWorlds(); // tick-0 fault inputs, before any World reads the save
     for (int index = 0; index < 2; index++) {
       server.worldMngr[index] = index == 0 ? new WorldServer(server, save, level, 0, seed)
           : new WorldServerMulti(server, save, level, -1, seed, server.worldMngr[0]);

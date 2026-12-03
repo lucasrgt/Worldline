@@ -61,6 +61,7 @@ host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1..4`)
 | `tools/harness/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
 | `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
 | `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
+| `tools/harness/lockstep/common/LockstepFaults.java`, `LockstepNbtTree.java` | Beta 1.7.3 fault inputs on the save and list files (`nbt`, `fault-file`, `fault-chunk`) and the first-party NBT codec they edit with |
 | `tools/harness/lockstep/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
 | `tools/harness/lockstep/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned intermediary mappings (Babric or Ornithe Calamus gen2) |
 | `tools/harness/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent when needed, starts `KnotServer` |
@@ -286,6 +287,37 @@ Block offsets `dx dy dz` are relative to the client's feet cell.
 | `chat P text...` | `Packet3Chat` (slash commands included) |
 | `sign P dx dy dz l1 l2 l3 l4` | `Packet130UpdateSign` (`-` is an empty line) |
 | `pset` / `pitem` / `pspawn P dx dy dz ...` | world `set` / `item` / `spawn` at the client's feet cell |
+| `tp P X Y Z` | `NetServerHandler.teleportTo` (the server's own teleport, as respawn uses it) to absolute X Y Z with the player's yaw and pitch; the client echoes the `Packet13` as for any teleport |
+
+### Fault inputs (Beta 1.7.3, versions 2 and 3)
+
+Fault inputs change the files the game itself opens in the run directory and never touch game
+state. Both twins meet the same bytes at the same tick, so they still agree. `nbt` and
+`fault-file` may also run at tick 0: the twin calls `LockstepFaults.beforeWorlds` after it has
+written the script's level.dat (when the script has `spawn`) and before any `World` constructor
+reads the save. Their echoes follow the `setup` line.
+
+| Op | Effect |
+| --- | --- |
+| `nbt TARGET PATH TYPE [VALUE]` | reads the saved compound, sets the tag at PATH to TYPE (`byte`, `short`, `int`, `long`, `float`, `double`, `string`, an empty `compound`, an empty `list`) or removes it (`del`), and writes it back |
+| `fault-file FILE block` | moves the file aside (when present) and puts an empty directory at its path: the game's next open throws `FileNotFoundException` |
+| `fault-file FILE restore` | removes that directory and moves the file back |
+| `fault-file FILE garbage` | overwrites every byte of the file with `0xEE`, so a gzip read fails |
+| `fault-chunk DX DZ MODE` | damages the region-file entry of the chunk holding the block offset DX DZ from spawn: `garbage` (compressed bytes), `version` (compression version 3), `length` (a length past its sectors), `truncate` (the file ends where the chunk starts) |
+
+TARGET is `level` (`world/level.dat`), `player:NAME` (`world/players/NAME.dat`), or
+`chunk:DX:DZ` (the region entry of the chunk holding block offset DX DZ from spawn; zlib or gzip
+as saved). FILE is `level`, `level-new` (`level.dat_new`, which every save writes first),
+`player:NAME`, `player-tmp` (`players/_tmp_.dat`, which every player write goes through), or one
+of the list files `ops`, `banned-players`, `banned-ips`, `white-list` (`*.txt` in the run
+directory). A PATH is
+`/`-separated: a compound key, a list index `#N` (N equal to the list's size appends), or
+`KEY=VALUE` for the first compound of a list whose tag KEY prints as VALUE
+(`Level/Entities/id=Minecart/id`). `RegionFile` keeps the region file open and its sector table in
+memory, so an edited chunk must still fit its sectors and only chunks the game has saved and
+unloaded are edited; the echo ends in 0 when the file, the chunk, the path or the space is
+missing. `LockstepNbtTree` is a first-party codec: it writes the entries back in the file's own
+order and never uses the game's NBT classes.
 
 ### Trace format (`lockstep-trace 2`)
 
@@ -311,7 +343,8 @@ schedule) and hashes their exact wire bytes. Player op echoes are
 `i <op> <P> <resolved args> <1|0>` (0 when the client is not playing). `attack` and `interact`
 echo the type and the chosen entity id (`-1` and result 0 when none is near); `click` and the
 1.2.5 `enchant` echo the client's open window as `w<windowId>` before their slot
-(`i click P w<windowId> slot button shift [bad] 1`).
+(`i click P w<windowId> slot button shift [bad] 1`). `tp` echoes the raw bits of X Y Z. A fault
+input echoes its script line and then its result (`i fault-chunk DX DZ MODE 1`).
 
 ## Version 3: loaders and mods
 

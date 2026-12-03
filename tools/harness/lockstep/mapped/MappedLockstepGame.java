@@ -89,6 +89,11 @@ final class MappedLockstepGame implements LockstepGame {
   }
 
   @Override
+  public boolean teleport(LockstepConnection connection, double x, double y, double z) {
+    return players.teleport(connection, x, y, z);
+  }
+
+  @Override
   public int[] heldItem(LockstepConnection connection) {
     return players.heldItem(connection);
   }
