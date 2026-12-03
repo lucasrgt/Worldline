@@ -90,6 +90,7 @@ final class LockstepDriver {
     if (v2) // read by the twin through PropertyManager, as MinecraftServer.startServer does
       Files.write(directory.toPath().resolve("server.properties"),
           serverProperties(v4).getBytes(StandardCharsets.UTF_8));
+    LockstepFaults.configure(script, directory);
     game.create(script, directory);
     spawn = game.spawn();
     trace.line("spawn " + spawn[0] + " " + spawn[1] + " " + spawn[2]);
@@ -133,6 +134,7 @@ final class LockstepDriver {
     LockstepObserver nether = script.nether ? new LockstepObserver(game, trace, modTrace, tiles) : null;
     LockstepObserver endObs = script.end ? new LockstepObserver(game, trace, modTrace, tiles) : null;
     trace.line("setup " + observer.summary());
+    LockstepFaults.setupEchoes().forEach(trace::line);
     observer.observe();
     observer.chunkHashes();
     observer.digest(0);
@@ -215,6 +217,8 @@ final class LockstepDriver {
   }
 
   private String apply(String[] input) {
+    if ((script.version == 2 || script.version == 3) && LockstepFaults.OPS.contains(input[0]))
+      return LockstepFaults.apply(input, spawn);
     if (script.version >= 2 && LockstepPlayerInputs.OPS.contains(input[0]))
       return players.apply(input);
     return worlds.apply(input);

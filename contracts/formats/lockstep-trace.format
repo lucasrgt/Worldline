@@ -20,6 +20,7 @@ writer tools/harness/lockstep/common/LockstepRegistry.java trace\.line\("([a-z][
 writer tools/harness/lockstep/common/LockstepModPackets.java lines\.add\("([a-z][a-z0-9+-]*)\x20"
 writer tools/harness/lockstep/common/LockstepPlayerLine.java new\x20StringBuilder\("([a-z][a-z0-9+-]*)\x20"\)
 writer tools/harness/lockstep/common/LockstepWorldInputs.java return\x20"([a-z][a-z0-9+-]*)\x20"\x20\+
+writer tools/harness/lockstep/common/LockstepFaults.java (?:return\x20|add\()"([a-z][a-z0-9+-]*)\x20"
 writer tools/harness/lockstep/common/LockstepPlayerInputs.java (?:new\x20StringBuilder\(|return\x20)"([a-z][a-z0-9+-]*)\x20"
 
 reader modules/testkit/src/main/java/worldline/testkit/DomainTraceDiff.java subset probe\.startsWith\("([a-z][a-z0-9+-]*)\x20"\)
@@ -72,9 +73,16 @@ enum simpleop logout look flying steer drop use-air close respawn wake swing abi
 enum moveop move movelook
 enum digop dig-start dig-finish dig-status
 enum targetop attack interact
-enum playerop logout move look movelook flying steer slot dig-start dig-finish dig-status drop place use-air attack interact click close respawn chat sneak wake swing sign pset pitem pspawn enchant stop-use sprint creative-slot abilities
+enum playerop tp logout move look movelook flying steer slot dig-start dig-finish dig-status drop place use-air attack interact click close respawn chat sneak wake swing sign pset pitem pspawn enchant stop-use sprint creative-slot abilities
 enum flagop sneak sprint
 enum difficulty 0 1 2 3
+type savefile /level|level-new|ops|banned-players|banned-ips|white-list|player-tmp|player:[A-Za-z0-9_]+/
+type savetarget /level|level-new|player:[A-Za-z0-9_]+|chunk:-?[0-9]+:-?[0-9]+/
+type nbtpath /[^ ]+/
+enum nbtscalar byte short int long float double string
+enum nbtbare compound list del
+enum filefault block restore garbage
+enum chunkfault garbage version length truncate
 
 # ---- preamble
 line script once
@@ -379,6 +387,39 @@ line i creative-slot v4
   slot int
   id int
   '1'
+
+line i tp v2-3
+  'tp'
+  client uint
+  x dbits
+  y dbits
+  z dbits
+  ok bool01
+# fault echoes repeat the script input (tick-0 ones follow the setup line) and add the result
+line i nbt v2-3
+  'nbt'
+  target savetarget
+  path nbtpath
+  type nbtscalar
+  value token
+  ok bool01
+line i nbt-bare v2-3
+  'nbt'
+  target savetarget
+  path nbtpath
+  type nbtbare
+  ok bool01
+line i fault-file v2-3
+  'fault-file'
+  target savefile
+  mode filefault
+  ok bool01
+line i fault-chunk v2-3
+  'fault-chunk'
+  dx int
+  dz int
+  mode chunkfault
+  ok bool01
 
 # ---- observations of one world
 line c+

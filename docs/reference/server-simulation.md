@@ -61,6 +61,7 @@ host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1..4`)
 | `tools/harness/ServerLockstepVariant.java`, `ServerLockstepVariants.java` | Mod variants: the PIN's loader and mod set, run directories, `verify-`/`freeze-VARIANT` |
 | `tools/harness/lockstep/common/LockstepLoaderHooks.java` | Loader entry points the driver calls, and which archive owns a class |
 | `tools/harness/lockstep/common/LockstepRegistry.java`, `LockstepTiles.java`, `LockstepNbt.java`, `LockstepModPackets.java` | Registry snapshot and namespaced ids (modded scripts), `te` lines (versions 3 and 4), canonical NBT hashes, `k` lines |
+| `tools/harness/lockstep/common/LockstepFaults.java`, `LockstepNbtTree.java` | Beta 1.7.3 fault inputs on the save and list files (`nbt`, `fault-file`, `fault-chunk`) and the first-party NBT codec they edit with |
 | `tools/harness/lockstep/{mapped,official}/*LockstepRegistry.java` | Name-dependent registry, tile-entity and NBT access |
 | `tools/harness/lockstep/remap/LockstepRemap.java` | Generates the intermediary twin from the compiled official twin and the pinned intermediary mappings (Babric or Ornithe Calamus gen2) |
 | `tools/harness/ServerLockstepKnot.java` | The `knot` launch of a variant: generates the intermediary twin, builds the StationAPI headless agent when needed, starts `KnotServer` |
@@ -286,6 +287,37 @@ Block offsets `dx dy dz` are relative to the client's feet cell.
 | `chat P text...` | `Packet3Chat` (slash commands included) |
 | `sign P dx dy dz l1 l2 l3 l4` | `Packet130UpdateSign` (`-` is an empty line) |
 | `pset` / `pitem` / `pspawn P dx dy dz ...` | world `set` / `item` / `spawn` at the client's feet cell |
+| `tp P X Y Z` | `NetServerHandler.teleportTo` (the server's own teleport, as respawn uses it) to absolute X Y Z with the player's yaw and pitch; the client echoes the `Packet13` as for any teleport |
+
+### Fault inputs (Beta 1.7.3, versions 2 and 3)
+
+Fault inputs change the files the game itself opens in the run directory and never touch game
+state. Both twins meet the same bytes at the same tick, so they still agree. `nbt` and
+`fault-file` may also run at tick 0: the twin calls `LockstepFaults.beforeWorlds` after it has
+written the script's level.dat (when the script has `spawn`) and before any `World` constructor
+reads the save. Their echoes follow the `setup` line.
+
+| Op | Effect |
+| --- | --- |
+| `nbt TARGET PATH TYPE [VALUE]` | reads the saved compound, sets the tag at PATH to TYPE (`byte`, `short`, `int`, `long`, `float`, `double`, `string`, an empty `compound`, an empty `list`) or removes it (`del`), and writes it back |
+| `fault-file FILE block` | moves the file aside (when present) and puts an empty directory at its path: the game's next open throws `FileNotFoundException` |
+| `fault-file FILE restore` | removes that directory and moves the file back |
+| `fault-file FILE garbage` | overwrites every byte of the file with `0xEE`, so a gzip read fails |
+| `fault-chunk DX DZ MODE` | damages the region-file entry of the chunk holding the block offset DX DZ from spawn: `garbage` (compressed bytes), `version` (compression version 3), `length` (a length past its sectors), `truncate` (the file ends where the chunk starts) |
+
+TARGET is `level` (`world/level.dat`), `player:NAME` (`world/players/NAME.dat`), or
+`chunk:DX:DZ` (the region entry of the chunk holding block offset DX DZ from spawn; zlib or gzip
+as saved). FILE is `level`, `level-new` (`level.dat_new`, which every save writes first),
+`player:NAME`, `player-tmp` (`players/_tmp_.dat`, which every player write goes through), or one
+of the list files `ops`, `banned-players`, `banned-ips`, `white-list` (`*.txt` in the run
+directory). A PATH is
+`/`-separated: a compound key, a list index `#N` (N equal to the list's size appends), or
+`KEY=VALUE` for the first compound of a list whose tag KEY prints as VALUE
+(`Level/Entities/id=Minecart/id`). `RegionFile` keeps the region file open and its sector table in
+memory, so an edited chunk must still fit its sectors and only chunks the game has saved and
+unloaded are edited; the echo ends in 0 when the file, the chunk, the path or the space is
+missing. `LockstepNbtTree` is a first-party codec: it writes the entries back in the file's own
+order and never uses the game's NBT classes.
 
 ### Trace format (`lockstep-trace 2`)
 
@@ -311,7 +343,8 @@ schedule) and hashes their exact wire bytes. Player op echoes are
 `i <op> <P> <resolved args> <1|0>` (0 when the client is not playing). `attack` and `interact`
 echo the type and the chosen entity id (`-1` and result 0 when none is near); `click` and the
 1.2.5 `enchant` echo the client's open window as `w<windowId>` before their slot
-(`i click P w<windowId> slot button shift [bad] 1`).
+(`i click P w<windowId> slot button shift [bad] 1`). `tp` echoes the raw bits of X Y Z. A fault
+input echoes its script line and then its result (`i fault-chunk DX DZ MODE 1`).
 
 ## Version 3: loaders and mods
 
@@ -1168,6 +1201,70 @@ the boat's snow-layer and dead-rider checks, wolf whining below 10 health, creep
 skeleton, slimes (natural spawning, seen once and lost when the seeds moved), and the `World`,
 `Chunk`, `ChunkProviderServer`, `MetadataChunkBlock`, `ChunkCache` and `Teleporter` edges listed
 above.
+
+### Fault and rare-tail cases (56-run BEFORE vs 59-run AFTER, unfrozen)
+
+Three Beta 1.7.3 cases use the fault inputs and the `tp` input. Like the rare-tail cases they are
+committed without `.sha256` files for the integration reseal. Each ran on a cloud VM as one
+unfrozen `--server-lockstep CASE` (4 processes, twins MATCH, the same hash on every rerun) under
+`WORLDLINE_LOCKSTEP_COVERAGE=1`. "Alone" counts the simulation branches the case adds to the 56
+frozen runs by itself.
+
+| Case | Ticks | Targets | Alone | Trace sha256 |
+| --- | ---: | --- | ---: | --- |
+| `mp-fault-saves` | 1820 | list-file, level.dat, player-file and region faults; edited entity, tile and chunk compounds | +35 | `bfc102146bf64bbdbc371d3b809ac2874a315a4131e0df60544f48f72623c1ba` |
+| `mp-fault-border` | 80 | block-place packets past the world border; chest placement beside a double chest; a non-op bucket at spawn | +12 | `89f3448ceb14db2afa2b673a2efa6b3d282d8a967f91de19993f5a9542c2ecdf` |
+| `mp-rare-riders` | 80 | `/kick` of a player riding a pig and of a sleeping player | +2 | `cbe69ede71cea7c4f66012d17aff1b41da06c327b6e829dc391b4df7965865f4` |
+
+Aggregate simulation branches over the 56 frozen runs, measured with the same per-instruction
+analyser: `7,776 -> 7,825 / 8,879` (`92.1% -> 92.7%` of the `8,443` reachable). Branches added
+(union, 49): `World.getBlockId` and `World.getBlockMetadata` past each of the four border edges
+(8, from `Packet53BlockChange` in `handlePlace`), `EntitySnowball` 11 (a resting snowball read
+from NBT: `readEntityFromNBT`, `writeEntityToNBT`, shake, in-ground, own and other tile, the
+1200-tick limit, `onCollideWithPlayer`), `BlockChest` 4 (`canPlaceBlockAt` beside a double chest,
+`isThereANeighborChest`, the 64-stack drop split in `onBlockRemoval`), `Entity.readFromNBT` 3
+(motion past 10 on each axis), `EntityPlayer.readEntityFromNBT` 2 (`SpawnX` without `SpawnY`, then
+without `SpawnZ`), `EntityList` 3 (unknown entity id from NBT and from a spawner, the skip after the
+handler), `Chunk.isAtLocation` 2 (wrong xPos, wrong zPos), `Chunk.addEntity` 2 (an entity outside
+its chunk in x, in z), `EntityPlayerMP.func_30002_A` 2, and one each in `WorldInfo.<init>` (a
+level.dat `Player` tag), `WorldServer.canMineBlock`, `EntityCreeper.readEntityFromNBT` (powered),
+`EntityWolf.readEntityFromNBT` (no owner), `EntityLiving.readEntityFromNBT` (no `Health`),
+`EntityMinecart.readEntityFromNBT` (slot past the chest cart), `EntityPainting.readEntityFromNBT`
+(unknown motive), `Entity.addEntityID`, `World.getCollidingBoundingBoxes`,
+`World.getTopSolidOrLiquidBlock`, `World.updateEntities`, `World.updateEntityWithOptionalForce`
+and `BlockFluid.checkForHarden`.
+
+Exception handlers the cases enter (none was entered by the 56 frozen runs): the `catch
+(Exception)` of `ServerConfigurationManager.saveOps`, `writeBannedPlayers`, `saveBannedList` and
+`saveWhiteList` (list files that are directories), `EntityList.createEntityFromNBT` and
+`TileEntity.createAndLoadEntity` (an `int` id: `ClassCastException` inside the try), and
+`ChunkProviderServer.func_4063_e` (the same chunk loads, then the skip message's second
+`getString` throws again; and a chunk whose compressed bytes are garbage). In excluded code:
+`PlayerNBTManager.writePlayerData` (blocked `_tmp_.dat`), `saveWorldInfoAndPlayer` (blocked
+`level.dat_new`), `getPlayerData` (a player file that is not gzip) and
+`RegionFile.getChunkDataInputStream` (a region file cut short).
+
+Not reachable through these inputs, with the reason:
+
+- The `±32,000,000` guards of `World.setBlock`, `setBlockAndMetadata`, `setBlockMetadata`,
+  `getBlockLightValue_do`, `getSavedLightValue`, `setLightValue`, `canExistingBlockSeeTheSky`,
+  `getHeightValue` (and `setBlockMetadataWithNotify`'s failed set): only world code near a loaded
+  chunk past the border calls them there, and such a chunk never lets the lighting drain end. For
+  a sky-light update of a cell past the border, `getSavedLightValue` answers 15,
+  `canExistingBlockSeeTheSky` false, the computed value is 14, `setLightValue` ignores the cell and
+  `neighborLightPropagationChanged` (whose `blockExists` has no border test) queues the cell
+  again. A probe that teleported players to both corners spent minutes in one `World.tick` drain
+  without finishing the tick.
+- `ChunkProviderServer.func_373_b`'s `catch (IOException)`: `McRegionChunkLoader.saveChunk` catches
+  every exception after `checkSessionLock`, which throws only the unchecked `MinecraftException`.
+  `func_375_a`'s handler wraps `saveExtraChunkData`, which is empty.
+- `BlockSign.getBlockEntity` (`TileEntitySign.newInstance` cannot fail), the `SpawnerAnimals`
+  handlers (constructors of registered mobs), `ChunkBlockMap.<clinit>`, and the `World`
+  light-drain `finally` handlers (an exception there ends the tick).
+- `EntityItem` with infinite yaw or pitch: `Entity.readFromNBT` stores the rotation modulo 360, so
+  an infinite value arrives as NaN and `updateEntityWithOptionalForce` only meets its `isNaN` test.
+- A full region file: `RegionFile` grows the file for every write and the format's 255-sector
+  chunk limit is out of reach of a Beta chunk; both are excluded save-format code.
 
 ### Historical server-gaps snapshot (19-run BEFORE vs 26-run AFTER)
 

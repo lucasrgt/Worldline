@@ -11,7 +11,7 @@ final class LockstepPlayerInputs {
       "logout", "move", "look", "movelook", "flying", "steer", "slot", "dig-start", "dig-finish",
       "dig-status", "drop", "place", "use-air", "attack", "interact", "click", "close", "respawn",
       "chat", "sneak", "wake", "swing", "sign", "pset", "pitem", "pspawn", "enchant", "stop-use",
-      "sprint", "creative-slot", "abilities"));
+      "sprint", "creative-slot", "abilities", "tp"));
 
   private final LockstepGame game;
   private final List<LockstepClient> clients;
@@ -68,6 +68,12 @@ final class LockstepPlayerInputs {
         line.append(' ').append(LockstepObserver.bits(x)).append(' ').append(LockstepObserver.bits(y))
             .append(' ').append(LockstepObserver.bits(z));
         break;
+      }
+      case "tp": { // absolute coordinates, through the server's own NetServerHandler.teleportTo
+        double x = d(op[2]), y = d(op[3]), z = d(op[4]);
+        line.append(' ').append(LockstepObserver.bits(x)).append(' ').append(LockstepObserver.bits(y)).append(' ')
+            .append(LockstepObserver.bits(z));
+        return line.append(game.teleport(client.connection, x, y, z) ? " 1" : " 0").toString();
       }
       case "flying":
         client.flying(op[2].equals("1"));

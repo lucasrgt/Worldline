@@ -106,6 +106,14 @@ final class OfficialLockstepPlayers {
     return stack(((el) player.k.e.get(slot)).a());
   }
 
+  boolean teleport(LockstepConnection connection, double x, double y, double z) {
+    dl player = playerOf(connection);
+    if (player == null)
+      return false;
+    ((ha) connections.get(connection).handler()).a(x, y, z, player.aV, player.aW); // teleportTo
+    return true;
+  }
+
   int[] heldItem(LockstepConnection connection) {
     dl player = playerOf(connection);
     return player == null ? null : stack(player.i.b()); // getCurrentItem

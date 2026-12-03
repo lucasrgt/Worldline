@@ -1,0 +1,220 @@
+lockstep-script 2
+# Kicks of a rider and a sleeper: on a torch-lit sky platform at spawn (night) bob saddles and
+# mounts a pig standing in a two-deep pit and carol sleeps in a bed; alice kicks carol asleep and
+# bob riding, and EntityPlayerMP.func_30002_A wakes one and dismounts the other.
+seed 17320110707
+rand-seed 17320998801
+dist-seed 17320998802
+math-seed 17320998803
+entity-seed 17320998804
+container-seed 17320998805
+nether-rand-seed 17320998811
+nether-dist-seed 17320998812
+mobs 1
+preload 196
+anchor none
+nether 0
+pvp 1
+spawn 60 64 66
+time 14000
+ticks 80
+digest-every 50
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 2 set -6 120 -6 1 0
+@ 2 set -6 120 -5 1 0
+@ 2 set -6 120 -4 1 0
+@ 2 set -6 120 -3 1 0
+@ 2 set -6 120 -2 1 0
+@ 2 set -6 120 -1 1 0
+@ 2 set -6 120 0 1 0
+@ 2 set -6 120 1 1 0
+@ 2 set -6 120 2 1 0
+@ 2 set -6 120 3 1 0
+@ 2 set -6 120 4 1 0
+@ 2 set -6 120 5 1 0
+@ 2 set -6 120 6 1 0
+@ 2 set -5 120 -6 1 0
+@ 2 set -5 120 -5 1 0
+@ 2 set -5 120 -4 1 0
+@ 2 set -5 120 -3 1 0
+@ 2 set -5 120 -2 1 0
+@ 2 set -5 120 -1 1 0
+@ 2 set -5 120 0 1 0
+@ 2 set -5 120 1 1 0
+@ 2 set -5 120 2 1 0
+@ 2 set -5 120 3 1 0
+@ 2 set -5 120 4 1 0
+@ 2 set -5 120 5 1 0
+@ 2 set -5 120 6 1 0
+@ 2 set -4 120 -6 1 0
+@ 2 set -4 120 -5 1 0
+@ 2 set -4 120 -4 1 0
+@ 2 set -4 120 -3 1 0
+@ 2 set -4 120 -2 1 0
+@ 2 set -4 120 -1 1 0
+@ 2 set -4 120 0 1 0
+@ 2 set -4 120 1 1 0
+@ 2 set -4 120 2 1 0
+@ 2 set -4 120 3 1 0
+@ 2 set -4 120 4 1 0
+@ 2 set -4 120 5 1 0
+@ 2 set -4 120 6 1 0
+@ 2 set -3 120 -6 1 0
+@ 2 set -3 120 -5 1 0
+@ 2 set -3 120 -4 1 0
+@ 2 set -3 120 -3 1 0
+@ 2 set -3 120 -2 1 0
+@ 2 set -3 120 -1 1 0
+@ 2 set -3 120 0 1 0
+@ 2 set -3 120 1 1 0
+@ 2 set -3 120 2 1 0
+@ 2 set -3 120 3 1 0
+@ 2 set -3 120 4 1 0
+@ 2 set -3 120 5 1 0
+@ 2 set -3 120 6 1 0
+@ 2 set -2 120 -6 1 0
+@ 2 set -2 120 -5 1 0
+@ 2 set -2 120 -4 1 0
+@ 2 set -2 120 -3 1 0
+@ 2 set -2 120 -2 1 0
+@ 2 set -2 120 -1 1 0
+@ 2 set -2 120 0 1 0
+@ 2 set -2 120 1 1 0
+@ 2 set -2 120 2 1 0
+@ 2 set -2 120 3 1 0
+@ 2 set -2 120 4 1 0
+@ 2 set -2 120 5 1 0
+@ 2 set -2 120 6 1 0
+@ 2 set -1 120 -6 1 0
+@ 2 set -1 120 -5 1 0
+@ 2 set -1 120 -4 1 0
+@ 2 set -1 120 -3 1 0
+@ 2 set -1 120 -2 1 0
+@ 2 set -1 120 -1 1 0
+@ 2 set -1 120 0 1 0
+@ 2 set -1 120 1 1 0
+@ 2 set -1 120 2 1 0
+@ 2 set -1 120 3 1 0
+@ 2 set -1 120 4 1 0
+@ 2 set -1 120 5 1 0
+@ 2 set -1 120 6 1 0
+@ 2 set 0 120 -6 1 0
+@ 2 set 0 120 -5 1 0
+@ 2 set 0 120 -4 1 0
+@ 2 set 0 120 -3 1 0
+@ 2 set 0 120 -2 1 0
+@ 2 set 0 120 -1 1 0
+@ 2 set 0 120 0 1 0
+@ 2 set 0 120 1 1 0
+@ 2 set 0 120 2 1 0
+@ 2 set 0 120 3 1 0
+@ 2 set 0 120 4 1 0
+@ 2 set 0 120 5 1 0
+@ 2 set 0 120 6 1 0
+@ 2 set 1 120 -6 1 0
+@ 2 set 1 120 -5 1 0
+@ 2 set 1 120 -4 1 0
+@ 2 set 1 120 -3 1 0
+@ 2 set 1 120 -2 1 0
+@ 2 set 1 120 -1 1 0
+@ 2 set 1 120 0 1 0
+@ 2 set 1 120 1 1 0
+@ 2 set 1 120 2 1 0
+@ 2 set 1 120 3 1 0
+@ 2 set 1 120 4 1 0
+@ 2 set 1 120 5 1 0
+@ 2 set 1 120 6 1 0
+@ 2 set 2 120 -6 1 0
+@ 2 set 2 120 -5 1 0
+@ 2 set 2 120 -4 1 0
+@ 2 set 2 120 -3 1 0
+@ 2 set 2 120 -2 1 0
+@ 2 set 2 120 -1 1 0
+@ 2 set 2 120 0 1 0
+@ 2 set 2 120 1 1 0
+@ 2 set 2 120 2 1 0
+@ 2 set 2 120 3 1 0
+@ 2 set 2 120 4 1 0
+@ 2 set 2 120 5 1 0
+@ 2 set 2 120 6 1 0
+@ 2 set 3 120 -6 1 0
+@ 2 set 3 120 -5 1 0
+@ 2 set 3 120 -4 1 0
+@ 2 set 3 120 -3 1 0
+@ 2 set 3 120 -2 1 0
+@ 2 set 3 120 -1 1 0
+@ 2 set 3 120 0 1 0
+@ 2 set 3 120 1 1 0
+@ 2 set 3 120 2 1 0
+@ 2 set 3 120 3 1 0
+@ 2 set 3 120 4 1 0
+@ 2 set 3 120 5 1 0
+@ 2 set 3 120 6 1 0
+@ 2 set 4 120 -6 1 0
+@ 2 set 4 120 -5 1 0
+@ 2 set 4 120 -4 1 0
+@ 2 set 4 120 -3 1 0
+@ 2 set 4 120 -2 1 0
+@ 2 set 4 120 -1 1 0
+@ 2 set 4 120 0 1 0
+@ 2 set 4 120 1 1 0
+@ 2 set 4 120 2 1 0
+@ 2 set 4 120 3 1 0
+@ 2 set 4 120 4 1 0
+@ 2 set 4 120 5 1 0
+@ 2 set 4 120 6 1 0
+@ 2 set 5 120 -6 1 0
+@ 2 set 5 120 -5 1 0
+@ 2 set 5 120 -4 1 0
+@ 2 set 5 120 -3 1 0
+@ 2 set 5 120 -2 1 0
+@ 2 set 5 120 -1 1 0
+@ 2 set 5 120 0 1 0
+@ 2 set 5 120 1 1 0
+@ 2 set 5 120 2 1 0
+@ 2 set 5 120 3 1 0
+@ 2 set 5 120 4 1 0
+@ 2 set 5 120 5 1 0
+@ 2 set 5 120 6 1 0
+@ 2 set 6 120 -6 1 0
+@ 2 set 6 120 -5 1 0
+@ 2 set 6 120 -4 1 0
+@ 2 set 6 120 -3 1 0
+@ 2 set 6 120 -2 1 0
+@ 2 set 6 120 -1 1 0
+@ 2 set 6 120 0 1 0
+@ 2 set 6 120 1 1 0
+@ 2 set 6 120 2 1 0
+@ 2 set 6 120 3 1 0
+@ 2 set 6 120 4 1 0
+@ 2 set 6 120 5 1 0
+@ 2 set 6 120 6 1 0
+@ 2 set 2 120 0 0 0
+@ 2 set 2 119 0 0 0
+@ 2 set 2 118 0 1 0
+@ 2 set 1 119 0 1 0
+@ 2 set 3 119 0 1 0
+@ 2 set 2 119 -1 1 0
+@ 2 set 2 119 1 1 0
+@ 2 set -4 121 0 26 0
+@ 2 set -4 121 1 26 8
+@ 2 set -4 121 -4 50 5
+@ 2 set 4 121 -4 50 5
+@ 2 set -4 121 5 50 5
+@ 2 set 4 121 6 50 5
+@ 2 set 0 121 -6 50 5
+@ 2 set 0 121 6 50 5
+@ 2 set -6 121 2 50 5
+@ 2 set 6 121 2 50 5
+@ 6 tp 0 61.5 121 67.5
+@ 6 tp 1 63.5 121 66.5
+@ 6 tp 2 58.5 121 66.5
+@ 8 spawn 2 119 0 Pig 0
+@ 10 pitem 1 0 0 0 329 1 0
+@ 24 interact 1 Pig
+@ 26 interact 1 Pig
+@ 32 place 2 -2 0 0 1
+@ 56 chat 0 /kick carol
+@ 60 chat 0 /kick bob

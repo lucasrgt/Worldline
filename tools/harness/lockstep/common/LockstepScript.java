@@ -195,7 +195,9 @@ final class LockstepScript {
     LockstepScript script = new LockstepScript(parsed, text, header, loaders, mods);
     for (String[] row : rows) {
       int tick = Integer.parseInt(row[0]);
-      require(tick >= 1 && tick <= script.ticks, "input tick out of range: " + tick);
+      // tick 0: the save-file fault inputs that run before any World reads the level.dat
+      boolean setup = tick == 0 && row.length > 1 && (row[1].equals("nbt") || row[1].equals("fault-file"));
+      require(setup || tick >= 1 && tick <= script.ticks, "input tick out of range: " + tick);
       String[] op = new String[row.length - 1];
       System.arraycopy(row, 1, op, 0, op.length);
       script.inputs.computeIfAbsent(tick, key -> new ArrayList<>()).add(op);

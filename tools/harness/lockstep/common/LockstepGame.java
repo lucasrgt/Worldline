@@ -86,6 +86,14 @@ interface LockstepGame {
   /** World cell for the scripted client's gravity: 0 passable, 1 Material.isSolid, 2 liquid. */
   int cell(int dimension, int x, int y, int z);
 
+  /**
+   * NetServerHandler.teleportTo (the server's own teleport, as /tp and respawn use it) of the
+   * connection's player to absolute x y z with its current yaw and pitch; false before login.
+   */
+  default boolean teleport(LockstepConnection connection, double x, double y, double z) {
+    throw new UnsupportedOperationException("tp needs a Beta 1.7.3 binding");
+  }
+
   /** {id, count, damage} of the player's current hotbar item, or null. */
   int[] heldItem(LockstepConnection connection);
 
