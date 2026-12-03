@@ -1,0 +1,528 @@
+client-script 1
+seed 4910
+world flat
+render frames
+rand-seed 1101
+dist-seed 1102
+math-seed 1103
+entity-seed 1104
+container-seed 1105
+display-seed 1106
+difficulty 2
+ticks 1560
+digest-every 120
+entity-radius 24
+trace 3
+
+# Direct-click Brewing Stands 1..6 across 3 stages (ContainerBrewingStand only swaps hotbar<->inv on shift-click;
+# direct pickup/place populates slots 0..3 -> TileEntityBrewingStand.brewPotions + all PotionHelper recipes!),
+# Splash potions, unobstructed Wolf & Ocelot 1x1 pens (after clearing hostile mobs!), Golems, Panes
+@ 3 set -6 0 2 117 0 # Stand 1: blaze directly onto water (Mundane) -> fermented eye
+@ 4 set -4 0 2 117 0 # Stand 2: wart -> magma cream -> redstone
+@ 5 set -2 0 2 117 0 # Stand 3: wart -> ghast tear -> glowstone
+@ 6 set 0 0 2 117 0 # Stand 4: wart -> spider eye -> fermented eye
+@ 7 set 2 0 2 117 0 # Stand 5: wart -> sugar -> gunpowder
+@ 8 set 4 0 2 117 0 # Stand 6: wart -> melon -> gunpowder
+
+@ 10 clear
+@ 11 give 0 373 1 0
+@ 12 give 1 373 1 0
+@ 13 give 2 373 1 0
+@ 14 give 3 373 1 0
+@ 15 give 4 373 1 0
+@ 16 give 5 373 1 0
+@ 17 give 6 373 1 0
+@ 18 give 7 373 1 0
+@ 19 give 8 373 1 0
+@ 20 give 9 377 1 0 # blaze powder (slot 4)
+@ 21 give 10 372 1 0 # wart Stand 2 (slot 5)
+@ 22 give 11 372 1 0 # wart Stand 3 (slot 6)
+@ 23 give 12 4 4 0 # cobble reject/shift test (slot 7)
+
+# Load Stands 1..3 via direct slot clicks (31->0, 32->1, 33->2, 4->3)!
+@ 24 tp -5.5 0 0.5
+@ 25 look 0 40
+@ 27 mouse 1 down
+@ 28 mouse 1 up
+@ 30 slot 31 0
+@ 31 slot 0 0
+@ 32 slot 32 0
+@ 33 slot 1 0
+@ 34 slot 33 0
+@ 35 slot 2 0
+@ 36 slot 4 0
+@ 37 slot 3 0 # ingredient slot 3!
+@ 38 key 42 down
+@ 39 slot 7 0 # transferStackInSlot hotbar<->inv branch
+@ 40 key 42 up
+@ 42 key escape down
+@ 43 key escape up
+
+@ 45 tp -3.5 0 0.5
+@ 47 mouse 1 down
+@ 48 mouse 1 up
+@ 50 slot 34 0
+@ 51 slot 0 0
+@ 52 slot 35 0
+@ 53 slot 1 0
+@ 54 slot 36 0
+@ 55 slot 2 0
+@ 56 slot 5 0
+@ 57 slot 3 0
+@ 59 key escape down
+@ 60 key escape up
+
+@ 62 tp -1.5 0 0.5
+@ 64 mouse 1 down
+@ 65 mouse 1 up
+@ 67 slot 37 0
+@ 68 slot 0 0
+@ 69 slot 38 0
+@ 70 slot 1 0
+@ 71 slot 39 0
+@ 72 slot 2 0
+@ 73 slot 6 0
+@ 74 slot 3 0
+@ 76 key escape down
+@ 77 key escape up
+
+# Give bottles + warts for Stands 4..6
+@ 79 clear
+@ 80 give 0 373 1 0
+@ 81 give 1 373 1 0
+@ 82 give 2 373 1 0
+@ 83 give 3 373 1 0
+@ 84 give 4 373 1 0
+@ 85 give 5 373 1 0
+@ 86 give 6 373 1 0
+@ 87 give 7 373 1 0
+@ 88 give 8 373 1 0
+@ 89 give 9 372 1 0 # wart Stand 4 (slot 4)
+@ 90 give 10 372 1 0 # wart Stand 5 (slot 5)
+@ 91 give 11 372 1 0 # wart Stand 6 (slot 6)
+
+@ 93 tp 0.5 0 0.5
+@ 95 mouse 1 down
+@ 96 mouse 1 up
+@ 98 slot 31 0
+@ 99 slot 0 0
+@ 100 slot 32 0
+@ 101 slot 1 0
+@ 102 slot 33 0
+@ 103 slot 2 0
+@ 104 slot 4 0
+@ 105 slot 3 0
+@ 107 key escape down
+@ 108 key escape up
+
+@ 110 tp 2.5 0 0.5
+@ 112 mouse 1 down
+@ 113 mouse 1 up
+@ 115 slot 34 0
+@ 116 slot 0 0
+@ 117 slot 35 0
+@ 118 slot 1 0
+@ 119 slot 36 0
+@ 120 slot 2 0
+@ 121 slot 5 0
+@ 122 slot 3 0
+@ 124 key escape down
+@ 125 key escape up
+
+@ 127 tp 4.5 0 0.5
+@ 129 mouse 1 down
+@ 130 mouse 1 up
+@ 132 slot 37 0
+@ 133 slot 0 0
+@ 134 slot 38 0
+@ 135 slot 1 0
+@ 136 slot 39 0
+@ 137 slot 2 0
+@ 138 slot 6 0
+@ 139 slot 3 0
+@ 141 key escape down
+@ 142 key escape up
+
+# Splash Heal/Harm/Poison vs Zombie, Pig, CaveSpider + Potion 1..19 (then kill 48 so they don't hit player later!)
+@ 145 clear
+@ 146 give 0 373 2 16389
+@ 147 give 1 373 2 16396
+@ 148 give 2 373 2 16388
+@ 149 spawn Zombie 0 0 -4
+@ 150 spawn Pig 2 0 -4
+@ 151 spawn CaveSpider -2 0 -4
+@ 153 tp 0.5 0 -6.5
+@ 154 look 0 18
+@ 155 key h1 down
+@ 156 key h1 up
+@ 158 mouse 1 down
+@ 159 mouse 1 up
+@ 161 key h2 down
+@ 162 key h2 up
+@ 164 mouse 1 down
+@ 165 mouse 1 up
+@ 167 tp -1.5 0 -6.5
+@ 168 key h3 down
+@ 169 key h3 up
+@ 171 mouse 1 down
+@ 172 mouse 1 up
+@ 175 potion 1 60 0
+@ 176 potion 2 60 0
+@ 177 potion 3 60 0
+@ 178 potion 4 60 0
+@ 179 potion 5 60 0
+@ 180 potion 8 60 0
+@ 181 potion 9 80 0
+@ 182 potion 10 60 0
+@ 183 potion 11 60 0
+@ 184 potion 12 60 0
+@ 185 potion 13 60 0
+@ 186 potion 15 60 0
+@ 187 potion 17 60 0
+@ 188 potion 18 60 0
+@ 189 potion 19 60 0
+@ 192 kill 48 # clear Zombie/CaveSpider/Pig before Wolves & Ocelots!
+
+# Debug Keys F1, F3, F5, F8
+@ 195 key 61 down
+@ 196 key 61 up
+@ 198 key 63 down
+@ 199 key 63 up
+@ 201 key 63 down
+@ 202 key 63 up
+@ 204 key 63 down
+@ 205 key 63 up
+@ 207 key 66 down
+@ 208 key 66 up
+@ 210 key 59 down
+@ 211 key 59 up
+@ 214 key 59 down
+@ 215 key 59 up
+@ 217 key 61 down
+@ 218 key 61 up
+@ 219 key 66 down
+@ 220 key 66 up
+
+# Build SnowGolem & IronGolem via Pumpkin placement (BlockPumpkin.onBlockAdded)
+@ 224 clear
+@ 225 give 0 86 4 0
+@ 226 set 6 0 -4 80 0
+@ 227 set 6 1 -4 80 0
+@ 228 set 8 0 -4 42 0
+@ 229 set 8 1 -4 42 0
+@ 230 set 7 1 -4 42 0
+@ 231 set 9 1 -4 42 0
+@ 233 tp 6.5 0 -6.0
+@ 234 look 0 -10
+@ 235 key h1 down
+@ 236 key h1 up
+@ 238 mouse 1 down
+@ 239 mouse 1 up
+@ 241 tp 8.5 0 -6.0
+@ 243 mouse 1 down
+@ 244 mouse 1 up
+
+# BlockPane collision (Iron Bars cross)
+@ 248 set 10 0 -10 101 0
+@ 249 set 11 0 -10 101 0
+@ 250 set 9 0 -10 101 0
+@ 251 set 10 0 -9 101 0
+@ 252 set 10 0 -11 101 0
+@ 253 tp 10.5 0 -12.0
+@ 254 look 0 0
+@ 255 key forward down
+@ 263 key forward up
+@ 264 tp 9.5 0 -10.5
+@ 265 key right down
+@ 269 key right up
+
+# Wolf 1 in flat stall; Wolf 2, Ocelot 1, Ocelot 2 in 2-deep pits (y=-2 floor, cobble walls) so none escape!
+@ 274 fill 14 0 -4 16 2 -3 4 0
+@ 275 fill 15 0 -4 15 1 -4 0 0
+@ 276 fill 16 -3 -5 24 -1 -3 4 0
+@ 277 fill 17 -2 -4 17 -1 -4 0 0
+@ 278 fill 21 -2 -4 21 -1 -4 0 0
+@ 279 fill 23 -2 -4 23 -1 -4 0 0
+@ 284 fill 41 0 -4 43 0 -3 54 0 # chests at follow-owner target (OcelotSit!)
+@ 286 spawn Wolf 15 0 -4
+@ 287 spawn Wolf 17 -2 -4
+@ 290 give 1 352 32 0 # bones
+@ 291 give 2 319 16 0 # raw porkchop
+@ 292 give 3 349 16 0 # raw fish
+@ 293 give 4 296 16 0 # wheat
+
+# Wolf 1: tame (10 bone clicks) -> punch once -> porkchop heal+love -> Wolf 2 in 2-deep pit: tame -> love -> release!
+@ 295 tp 15.5 0 -5.0
+@ 296 look 0 35
+@ 297 key h2 down
+@ 298 key h2 up
+@ 300 mouse 1 down
+@ 301 mouse 1 up
+@ 302 mouse 1 down
+@ 303 mouse 1 up
+@ 304 mouse 1 down
+@ 305 mouse 1 up
+@ 306 mouse 1 down
+@ 307 mouse 1 up
+@ 308 mouse 1 down
+@ 309 mouse 1 up
+@ 310 mouse 1 down
+@ 311 mouse 1 up
+@ 312 mouse 1 down
+@ 313 mouse 1 up
+@ 314 mouse 1 down
+@ 315 mouse 1 up
+@ 316 mouse 1 down
+@ 317 mouse 1 up
+@ 318 mouse 1 down
+@ 319 mouse 1 up
+@ 320 key h1 down # punch once empty hand to damage tamed wolf < 20 HP
+@ 321 key h1 up
+@ 322 mouse 0 down
+@ 323 mouse 0 up
+@ 324 key h3 down # porkchop -> heal + love wolf 1
+@ 325 key h3 up
+@ 326 mouse 1 down
+@ 327 mouse 1 up
+@ 328 mouse 1 down
+@ 329 mouse 1 up
+
+@ 331 tp 17.5 0 -4.2
+@ 332 look 0 77
+@ 333 key h2 down
+@ 334 key h2 up
+@ 335 mouse 1 down
+@ 336 mouse 1 up
+@ 337 mouse 1 down
+@ 338 mouse 1 up
+@ 339 mouse 1 down
+@ 340 mouse 1 up
+@ 341 mouse 1 down
+@ 342 mouse 1 up
+@ 343 mouse 1 down
+@ 344 mouse 1 up
+@ 345 mouse 1 down
+@ 346 mouse 1 up
+@ 347 mouse 1 down
+@ 348 mouse 1 up
+@ 349 mouse 1 down
+@ 350 mouse 1 up
+@ 351 mouse 1 down
+@ 352 mouse 1 up
+@ 353 mouse 1 down
+@ 354 mouse 1 up
+@ 355 key h3 down # love wolf 2
+@ 356 key h3 up
+@ 357 mouse 1 down
+@ 358 mouse 1 up
+
+# Ocelot 1 & 2 trapped in tight 1x3 walled stall (x=20..22, z=-4) WITH Chest/Lit Furnace/Bed right at (22, 0, -3)!
+@ 360 fill 19 -1 -5 24 2 -1 4 0
+@ 360 fill 20 0 -4 23 2 -4 0 0
+@ 360 fill 21 0 -3 23 2 -3 0 0
+@ 361 set 22 0 -2 54 0 # Chest at y=0 right next to stall!
+@ 361 set 23 0 -2 62 0 # Active Furnace
+@ 361 set 22 0 -3 54 0
+@ 361 set 23 0 -3 26 0 # Bed
+@ 362 tp 20.5 0 -3.5 # stand at west end of 1x3 corridor facing East (-90, pitch 32 into 0.8m Ocelot hitbox!)
+@ 363 key h1 down
+@ 364 key h1 up
+@ 365 look -90 32
+@ 366 spawn Ozelot 22 0 -4 # spawned at (22.5, 0, -3.5), boxed in 1-wide corridor -> cannot flee past player!
+@ 367 spawn Ozelot 22 0 -4
+@ 368 key h4 down # hold raw fish still for 15 ticks so EntityAITempt locks onto player!
+@ 369 key h4 up
+@ 384 mouse 1 down
+@ 385 mouse 1 up
+@ 387 mouse 1 down
+@ 388 mouse 1 up
+@ 390 mouse 1 down
+@ 391 mouse 1 up
+@ 393 mouse 1 down
+@ 394 mouse 1 up
+@ 396 mouse 1 down
+@ 397 mouse 1 up
+@ 399 mouse 1 down
+@ 400 mouse 1 up
+@ 402 mouse 1 down
+@ 403 mouse 1 up
+@ 405 tp 20.5 0 -3.5 # keep clean 2-block aim at second Ocelot -> tame!
+@ 408 mouse 1 down
+@ 409 mouse 1 up
+@ 411 mouse 1 down
+@ 412 mouse 1 up
+@ 414 mouse 1 down
+@ 415 mouse 1 up
+@ 417 mouse 1 down
+@ 418 mouse 1 up
+@ 420 mouse 1 down
+@ 421 mouse 1 up
+@ 423 mouse 1 down
+@ 424 mouse 1 up
+@ 426 key h1 down # empty hand -> stand BOTH Ocelots UP (!isSitting) right next to chest/furnace/bed!
+@ 427 key h1 up
+@ 429 tp 20.5 0 -3.5
+@ 431 mouse 1 down
+@ 432 mouse 1 up
+@ 434 tp 20.5 0 -3.5
+@ 436 mouse 1 down
+@ 437 mouse 1 up
+@ 439 key h4 down # feed both standing tamed Ocelots -> breed!
+@ 440 key h4 up
+@ 442 mouse 1 down
+@ 443 mouse 1 up
+@ 445 tp 20.5 0 -3.5
+@ 447 mouse 1 down
+@ 448 mouse 1 up
+@ 450 key h1 down # empty hand -> toggle wolf sit/stand at (15.5, 0, -5.0)
+@ 451 key h1 up
+@ 452 tp 15.5 0 -5.0
+@ 454 look 0 35
+@ 456 mouse 1 down
+@ 457 mouse 1 up
+
+# Breed 2 Cows + punch Sheep + place Bed & Active Furnace next to FollowOwner chests (x=41..43)
+@ 463 fill -8 0 -5 -4 1 -1 4 0
+@ 464 fill -7 0 -4 -5 1 -2 0 0
+@ 465 spawn Cow -7 0 -3
+@ 466 spawn Cow -6 0 -3
+@ 467 spawn Sheep -5 0 -3
+@ 468 tp -6.5 1 -5.5
+@ 469 look 0 42
+@ 470 key h5 down
+@ 471 key h5 up
+@ 472 mouse 1 down
+@ 473 mouse 1 up
+@ 474 tp -5.5 1 -5.5
+@ 475 mouse 1 down
+@ 476 mouse 1 up
+@ 477 tp -4.5 1 -5.5
+@ 478 mouse 0 down
+@ 479 mouse 0 up
+@ 480 set 40 0 -4 62 0 # lit furnace & bed foot next to chests for EntityAIOcelotSit!
+@ 481 set 39 0 -4 26 8
+@ 482 set 39 0 -3 26 0
+@ 485 tp 42.5 0 -6.0
+
+# Stage 2 brewing at ticks 560..660 (Stage 1 finished by 437..539!) -> direct clicks 31->3
+@ 560 clear
+@ 561 give 0 376 1 0 # Stand 1: fermented spider eye (onto Mundane)
+@ 562 give 1 378 1 0 # Stand 2: magma cream (onto Awkward -> Fire Resistance)
+@ 563 give 2 370 1 0 # Stand 3: ghast tear (onto Awkward -> Regeneration)
+@ 564 give 3 375 1 0 # Stand 4: spider eye (onto Awkward -> Poison)
+@ 565 give 4 353 1 0 # Stand 5: sugar (onto Awkward -> Speed)
+@ 566 give 5 382 1 0 # Stand 6: speckled melon (onto Awkward -> Healing)
+
+@ 568 tp -5.5 0 0.5
+@ 569 look 0 40
+@ 571 mouse 1 down
+@ 572 mouse 1 up
+@ 574 slot 31 0
+@ 575 slot 3 0
+@ 577 key escape down
+@ 578 key escape up
+
+@ 581 tp -3.5 0 0.5
+@ 583 mouse 1 down
+@ 584 mouse 1 up
+@ 586 slot 32 0
+@ 587 slot 3 0
+@ 589 key escape down
+@ 590 key escape up
+
+@ 593 tp -1.5 0 0.5
+@ 595 mouse 1 down
+@ 596 mouse 1 up
+@ 598 slot 33 0
+@ 599 slot 3 0
+@ 601 key escape down
+@ 602 key escape up
+
+@ 605 tp 0.5 0 0.5
+@ 607 mouse 1 down
+@ 608 mouse 1 up
+@ 610 slot 34 0
+@ 611 slot 3 0
+@ 613 key escape down
+@ 614 key escape up
+
+@ 617 tp 2.5 0 0.5
+@ 619 mouse 1 down
+@ 620 mouse 1 up
+@ 622 slot 35 0
+@ 623 slot 3 0
+@ 625 key escape down
+@ 626 key escape up
+
+@ 629 tp 4.5 0 0.5
+@ 631 mouse 1 down
+@ 632 mouse 1 up
+@ 634 slot 36 0
+@ 635 slot 3 0
+@ 637 key escape down
+@ 638 key escape up
+
+# Stage 3 brewing at ticks 1050..1125 (Stage 2 finishes by 975..1035!)
+@ 1050 clear
+@ 1051 give 0 331 1 0 # Stand 2: redstone (Extended Fire Resistance)
+@ 1052 give 1 348 1 0 # Stand 3: glowstone (Regen II)
+@ 1053 give 2 376 1 0 # Stand 4: fermented eye (Harming)
+@ 1054 give 3 289 1 0 # Stand 5: gunpowder (Splash Speed)
+@ 1055 give 4 289 1 0 # Stand 6: gunpowder (Splash Healing)
+
+@ 1058 tp -3.5 0 0.5
+@ 1060 mouse 1 down
+@ 1061 mouse 1 up
+@ 1063 slot 31 0
+@ 1064 slot 3 0
+@ 1066 key escape down
+@ 1067 key escape up
+
+@ 1070 tp -1.5 0 0.5
+@ 1072 mouse 1 down
+@ 1073 mouse 1 up
+@ 1075 slot 32 0
+@ 1076 slot 3 0
+@ 1078 key escape down
+@ 1079 key escape up
+
+@ 1082 tp 0.5 0 0.5
+@ 1084 mouse 1 down
+@ 1085 mouse 1 up
+@ 1087 slot 33 0
+@ 1088 slot 3 0
+@ 1090 key escape down
+@ 1091 key escape up
+
+@ 1094 tp 2.5 0 0.5
+@ 1096 mouse 1 down
+@ 1097 mouse 1 up
+@ 1099 slot 34 0
+@ 1100 slot 3 0
+@ 1102 key escape down
+@ 1103 key escape up
+
+@ 1106 tp 4.5 0 0.5
+@ 1108 mouse 1 down
+@ 1109 mouse 1 up
+@ 1111 slot 35 0
+@ 1112 slot 3 0
+@ 1114 key escape down
+@ 1115 key escape up
+
+# Wait past tick 1515 so Stage 3 finishes brewing, then take brewed potion out of Stand 6 and test drink!
+@ 1525 tp 4.5 0 0.5
+@ 1527 mouse 1 down
+@ 1528 mouse 1 up
+@ 1530 key 42 down
+@ 1531 slot 0 0 # shift-click brewed bottle out of slot 0 -> transferStackInSlot output branch!
+@ 1532 key 42 up
+@ 1534 slot 1 0 # direct pickup bottle from slot 1
+@ 1535 slot 32 0
+@ 1537 key escape down
+@ 1538 key escape up
+@ 1540 look 0 15
+@ 1542 key h2 down
+@ 1543 key h2 up
+@ 1545 mouse 1 down # throw brewed splash healing potion!
+@ 1546 mouse 1 up
