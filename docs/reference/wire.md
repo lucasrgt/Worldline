@@ -502,10 +502,14 @@ traces; `compare` reports the timing.
 ```text
 java -Xmx1g tools/harness/wire/WireOracle.java verify --stepped-server /path/to/server
 java -Xmx1g tools/harness/wire/WireOracle.java verify --multi --stepped-server /path/to/server
+java -Xmx1g tools/harness/wire/WireOracle.java verify --session rare --stepped-server /path/to/server
+java -Xmx1g tools/harness/wire/WireOracle.java verify --session rare-multi --stepped-server /path/to/server
 ```
 
 The oracle starts the executable with `--step-port PORT`, the fixture world and the usual
-`server.properties`. The official client drives the same loopback control protocol as the
+`server.properties`. `WORLDLINE_WIRE_SEEDS` holds the session's six server seeds (world, rand,
+dist, math, entity and container), the `wire.seeds` the official server of that session runs
+with; the rare sessions use a different rand seed. The official client drives the same loopback control protocol as the
 official stepped server. Every normalized byte, packet tick and client-state byte must match
 the frozen evidence, and the proxy must finish without errors. The runner keeps the captured
 trace, state and first differences under `.worldline/wire/stepped-single-record/` or

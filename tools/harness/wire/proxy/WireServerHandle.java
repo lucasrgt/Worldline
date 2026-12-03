@@ -30,6 +30,7 @@ final class WireServerHandle implements AutoCloseable {
   private boolean reportExternalClock;
   private Thread reader;
   private WireMappedArm mappedArm;
+  private String seeds;
 
   private WireServerHandle(Path runDir, int port, int stepPort) {
     this.runDir = runDir;
@@ -99,11 +100,21 @@ final class WireServerHandle implements AutoCloseable {
 
   static WireServerHandle startExternal(Path runDir, String serverSpec, Path fixtureWorld,
       String game, boolean multi, boolean stepped) throws Exception {
+    return startExternal(runDir, serverSpec, fixtureWorld, game, WireSessions.of(multi), stepped);
+  }
+
+  /**
+   * A stepped candidate also receives the session's server seeds in {@code WORLDLINE_WIRE_SEEDS}
+   * (the six {@code wire.seeds} values the official server of that session runs with).
+   */
+  static WireServerHandle startExternal(Path runDir, String serverSpec, Path fixtureWorld,
+      String game, String session, boolean stepped) throws Exception {
     int port = findFreePort();
     int controlPort = stepped ? separatePort(port) : 0;
     WireServerHandle handle = new WireServerHandle(runDir, port, controlPort);
     handle.reportExternalClock = stepped;
-    handle.prepareDir(fixtureWorld, game, multi);
+    handle.prepareDir(fixtureWorld, game, WireSessions.isMulti(session));
+    if (stepped) handle.seeds = WireSessions.serverSeeds(session, game);
     handle.launch(externalCommand(serverSpec, controlPort), 60);
     return handle;
   }
@@ -154,6 +165,7 @@ final class WireServerHandle implements AutoCloseable {
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
     pb.environment().remove("XAUTHORITY");
+    if (seeds != null) pb.environment().put("WORLDLINE_WIRE_SEEDS", seeds);
     process = GameSlots.start(pb, "wire server");
     reader = new Thread(this::pumpLog, "wire-server-log");
     reader.setDaemon(true);
