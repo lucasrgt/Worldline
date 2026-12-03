@@ -91,10 +91,11 @@ public final class SlimeSplitSetSmoke {
         double[] deathPos = B173SlimeAccess.kill(actor, parent);
         if (deathPos == null)
           continue;
+        require(++kills <= 19, "official type-55 parent larger than size 1 absent after bounded kills");
         if (size == 1)
           continue;
-        require(++kills <= 19, "official type-55 split absent after bounded kills");
         children = B173SlimeAccess.children(actor, parent, deathPos[0], deathPos[1], deathPos[2]);
+        require(children >= 1, "size " + size + " slime death without a child Packet24");
       }
       require(children >= 1, "slime split collapsed to a single Packet24 spawn");
       actor.close();

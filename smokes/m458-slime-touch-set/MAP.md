@@ -19,6 +19,15 @@ This map does not claim M412 parent-split children, M423 slimeball `341`,
 or the cave geometry as its own freeze. Movement packets stay at or under
 9 blocks.
 
+Determinism: only slimes larger than size 1 attack (onCollideWithPlayer), and
+the spawner gives size 1 with p = 1/3, so the smoke needs one slime of each
+size. Seeing both sizes within n hunts fails with (2/3)^n + (1/3)^n, below 1e-9
+from n = 52; the cap of 55 leaves three hunts for a contact attempt whose slime
+moves away. The touch is taken on a larger slime after the 60-tick login
+invulnerability. The scout phase runs at Peaceful; the contact phase keeps
+spawn-monsters=true, because the official getCanSpawnHere refuses larger slimes
+at Peaceful.
+
 Frozen trace:
 
 ```text

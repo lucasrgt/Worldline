@@ -18,6 +18,13 @@ stayed outside the hash.
 This map does not claim XP, loot-table counts, M371 machine-block crafts, or
 other hostile types.
 
+Determinism: only size 1 slimes drop slimeballs, and dropFewItems rolls
+nextInt(3). The slime phase runs at Peaceful, where the official getCanSpawnHere
+admits only size 1 slimes, so every kill is a size 1 kill and the only variation
+left is the drop roll: 19 kills miss with (1/3)^19 = 8.6e-10. Hunts whose slime
+escapes before it dies use the separate 64-hunt budget. The earlier proposal of
+30 kills was arbitrary.
+
 Frozen trace:
 
 ```text

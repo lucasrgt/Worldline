@@ -18,6 +18,17 @@ NBT so repeated bounded kills cannot terminate the actor between health checks.
 This map does not claim M363 zombie/skeleton identities, M388 hostile drops,
 XP, or other hostile types.
 
+Determinism: a spawner slime has size 1, 2 or 4 (1 << nextInt(3)), and
+EntitySlime.setEntityDead always spawns four half-size children when a slime
+larger than size 1 dies at zero health. Size 1 parents are the only vanilla
+variation, so the cap counts completed kills: 19 kills miss a larger parent with
+(1/3)^19 = 8.6e-10. The first larger parent that dies must produce a child
+Packet24 on that kill; a missing split fails instead of being retried. Hunts
+whose slime escapes before it dies use the separate 64-hunt budget. The scout
+phase that builds the room runs at Peaceful (no hostile spawns); the split phase
+runs with spawn-monsters=true (Easy), because the official getCanSpawnHere
+refuses slimes larger than size 1 at Peaceful.
+
 Frozen trace:
 
 ```text
