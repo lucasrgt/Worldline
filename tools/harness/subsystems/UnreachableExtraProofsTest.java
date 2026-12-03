@@ -45,6 +45,11 @@ final class UnreachableExtraProofsTest {
         require(hasProof(f, "PumpkinFixture#place(LWorldFixture;III)Z",
                         "implied-can-place:PumpkinBlk:never-taken"),
                 "missed implied-can-place proof: " + f);
+        require(hasProof(f, "PumpkinFixture#placeDelegated(LWorldFixture;III)Z",
+                        "implied-can-place:DelegatedPumpkinBlk:never-taken"),
+                "missed delegated implied-can-place proof: " + f);
+        require(noneTarget(f, "PumpkinFixture#placeBadDelegated"),
+                "non-array delegated cube helper falsely proved implied-can-place: " + f);
         require(hasProof(f, "CaveFixture#carve(II[B)I", "byte-array-value-set:absent=8:always-taken"),
                 "missed byte-array-value-set absent=8 proof: " + f);
         require(noneProof(f, "CaveFixture#carve(II[B)I", "absent=1"),
@@ -105,6 +110,8 @@ final class UnreachableExtraProofsTest {
                     BufferFixture bf = new BufferFixture();
                     bf.run(args.length);
                     PumpkinFixture.place(new WorldFixture(args.length), 1, 2, 3);
+                    PumpkinFixture.placeDelegated(new WorldFixture(args.length), 1, 2, 3);
+                    PumpkinFixture.placeBadDelegated(new WorldFixture(args.length), 1, 2, 3);
                     new ProviderFixture().provide(args.length);
                 }
             }
@@ -202,40 +209,62 @@ final class UnreachableExtraProofsTest {
                 static final GrassBlk GRASS = new GrassBlk(2);
                 static final BlkFixture WATER_MOV = new BlkFixture(8, MatFixture.GRASS);
                 static final BlkFixture PUMPKIN = new PumpkinBlk(9);
+                static final BlkFixture DELEGATED = new DelegatedPumpkinBlk(10);
+                static final BlkFixture BAD_DEL = new BadDelegatedPumpkinBlk(11);
                 final int id;
                 final MatFixture mat;
                 BlkFixture(int id, MatFixture mat) { this.id = id; this.mat = mat; LIST[id] = this; }
+                static boolean isNormalCube(int id) {
+                    BlkFixture b = LIST[id];
+                    if (b == null) return false;
+                    return b.mat.opaque() && b.isNormal();
+                }
+                static boolean badCube(int id) { return id != 0; }
                 boolean isNormal() { return true; }
                 boolean canPlace(WorldFixture w, int x, int y, int z) { return true; }
             }
-            class GrassBlk extends BlkFixture {
-                GrassBlk(int id) { super(id, MatFixture.GRASS); }
-            }
+            class GrassBlk extends BlkFixture { GrassBlk(int id) { super(id, MatFixture.GRASS); } }
             class PumpkinBlk extends BlkFixture {
                 PumpkinBlk(int id) { super(id, MatFixture.GRASS); }
                 @Override boolean canPlace(WorldFixture w, int x, int y, int z) {
-                    int cur = w.getId(x, y, z);
-                    return (cur == 0 || cur == 15) && w.isOpaque(x, y - 1, z);
+                    int c = w.getId(x, y, z); return (c == 0 || c == 15) && w.isOpaque(x, y - 1, z);
+                }
+            }
+            class DelegatedPumpkinBlk extends BlkFixture {
+                DelegatedPumpkinBlk(int id) { super(id, MatFixture.GRASS); }
+                @Override boolean canPlace(WorldFixture w, int x, int y, int z) {
+                    int c = w.getId(x, y, z); return (c == 0 || c == 15) && w.isOpaqueDelegated(x, y - 1, z);
+                }
+            }
+            class BadDelegatedPumpkinBlk extends BlkFixture {
+                BadDelegatedPumpkinBlk(int id) { super(id, MatFixture.GRASS); }
+                @Override boolean canPlace(WorldFixture w, int x, int y, int z) {
+                    int c = w.getId(x, y, z); return (c == 0 || c == 15) && w.isOpaqueBad(x, y - 1, z);
                 }
             }
             class WorldFixture {
-                int v;
-                WorldFixture(int v) { this.v = v; }
+                int v; WorldFixture(int v) { this.v = v; }
                 int getId(int x, int y, int z) { return (x + y + z + v) & 3; }
                 boolean isAir(int x, int y, int z) { return getId(x, y, z) == 0; }
                 boolean isOpaque(int x, int y, int z) {
                     BlkFixture b = BlkFixture.LIST[getId(x, y, z)];
-                    if (b == null) return false;
-                    return b.mat.opaque() && b.isNormal();
+                    return b != null && b.mat.opaque() && b.isNormal();
                 }
+                boolean isOpaqueDelegated(int x, int y, int z) { return BlkFixture.isNormalCube(getId(x, y, z)); }
+                boolean isOpaqueBad(int x, int y, int z) { return BlkFixture.badCube(getId(x, y, z)); }
             }
             class PumpkinFixture {
                 static boolean place(WorldFixture w, int x, int y, int z) {
-                    if (w.isAir(x, y, z) && w.getId(x, y - 1, z) == BlkFixture.GRASS.id
-                            && BlkFixture.PUMPKIN.canPlace(w, x, y, z)) {
-                        return true;
-                    }
-                    return false;
+                    return w.isAir(x, y, z) && w.getId(x, y - 1, z) == BlkFixture.GRASS.id
+                            && BlkFixture.PUMPKIN.canPlace(w, x, y, z);
+                }
+                static boolean placeDelegated(WorldFixture w, int x, int y, int z) {
+                    return w.isAir(x, y, z) && w.getId(x, y - 1, z) == BlkFixture.GRASS.id
+                            && BlkFixture.DELEGATED.canPlace(w, x, y, z);
+                }
+                static boolean placeBadDelegated(WorldFixture w, int x, int y, int z) {
+                    return w.isAir(x, y, z) && w.getId(x, y - 1, z) == BlkFixture.GRASS.id
+                            && BlkFixture.BAD_DEL.canPlace(w, x, y, z);
                 }
             }
             class CaveFixture {

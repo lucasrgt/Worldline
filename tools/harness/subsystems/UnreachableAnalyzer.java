@@ -49,7 +49,7 @@ final class UnreachableAnalyzer {
                     state.unboundedReflection, state.cfgs, nextConst, nextDead, allGuards));
             UnreachableEscapeProofs.EscapeResult nextEsc = UnreachableEscapeProofs.analyze(
                     classes, state.reachable, state.instantiated, state.ldcClasses,
-                    state.unboundedReflection);
+                    state.unboundedReflection, escape);
             if (nextConst.equals(constFields) && nextDead.equals(deadTypes)
                     && nextGuards.equals(allGuards) && nextEsc.equals(escape)) break;
             constFields = nextConst; fieldProofs = nextProofs; deadTypes = nextDead;
@@ -243,7 +243,7 @@ final class UnreachableAnalyzer {
 
         State(UnreachableEscapeProofs.EscapeResult escape) { this.escape = escape; }
 
-        void addMethod(String mkey) { if (reachable.add(mkey)) worklist.add(mkey); }
+        void addMethod(String mkey) { if (escape.allowMethod(mkey) && reachable.add(mkey)) worklist.add(mkey); }
 
         void initClass(String name, Map<String, UnreachableClassFile.Cls> classes) {
             for (String cur = name; cur != null && initialized.add(cur); ) {

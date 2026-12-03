@@ -77,6 +77,8 @@ final class UnreachablePlaceProofs {
                 opqCall.owner(), opqCall.name() + opqCall.desc(), classes);
         UnreachableClassFile.Mth opqM = opqRes != null
                 ? UnreachableFreshInstanceProofs.methodOf(opqRes, classes) : null;
+        if (opqM == null) return false;
+        opqM = unwrapStaticIdHelper(opqM, getId, classes);
         if (opqM == null || opqM.insns().size() < 10) return false;
         String matSig = null, blkSig = null, matOwner = null, blkOwner = null;
         for (UnreachableClassFile.Insn ins : opqM.insns()) {
@@ -107,6 +109,23 @@ final class UnreachablePlaceProofs {
             }
         }
         return null;
+    }
+
+    private static UnreachableClassFile.Mth unwrapStaticIdHelper(UnreachableClassFile.Mth opqM,
+            UnreachableClassFile.Insn getId, Map<String, UnreachableClassFile.Cls> classes) {
+        List<UnreachableClassFile.Insn> insns = opqM.insns();
+        if (insns.size() != 7 || insns.get(0).op() != 42 || insns.get(1).op() != 27
+                || insns.get(2).op() != 28 || insns.get(3).op() != 29) return opqM;
+        UnreachableClassFile.Insn idCall = insns.get(4), helper = insns.get(5);
+        if (idCall.op() != 182 || !(getId.name() + getId.desc()).equals(idCall.name() + idCall.desc())
+                || helper.op() != 184 || !"(I)Z".equals(helper.desc())
+                || insns.get(6).op() != 172) return opqM;
+        UnreachableClassFile.Mth target = UnreachableFreshInstanceProofs.methodOf(
+                helper.owner() + "#" + helper.name() + helper.desc(), classes);
+        if (target == null || target.insns().size() < 10) return null;
+        List<UnreachableClassFile.Insn> ti = target.insns();
+        if (ti.get(0).op() != 178 || ti.get(1).op() != 26 || ti.get(2).op() != 50) return null;
+        return target;
     }
 
     private static boolean belowMaterialIsOpaque(String belowCls, String matOwner, String matSig,

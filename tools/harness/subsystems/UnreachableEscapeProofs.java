@@ -14,11 +14,14 @@ final class UnreachableEscapeProofs {
 
     static EscapeResult analyze(Map<String, UnreachableClassFile.Cls> classes,
             Set<String> reachable, Set<String> instantiated, Set<String> ldcClasses,
-            boolean unboundedReflection) {
+            boolean unboundedReflection, EscapeResult prev) {
         if (unboundedReflection
                 || UnreachableFieldRangeProofs.usesReflectiveFieldWrite(classes, reachable)) {
             return EscapeResult.EMPTY;
         }
+        Set<String> blocked = new HashSet<>(prev.blockedMethods());
+        blocked.addAll(UnreachableVirtualGuardProofs.findBlocked(classes, reachable, instantiated));
+        blocked.addAll(UnreachableFieldTypeProofs.findBlocked(classes, reachable, instantiated, ldcClasses));
         Set<String> nonEscObj = new HashSet<>();
         Map<String, Set<String>> narrowIface = new HashMap<>();
         for (String clsName : instantiated) {
@@ -43,7 +46,7 @@ final class UnreachableEscapeProofs {
                 }
             }
         }
-        return new EscapeResult(nonEscObj, narrowIface);
+        return new EscapeResult(nonEscObj, narrowIface, Set.copyOf(blocked));
     }
 
     private static Set<String> findNarrowInterfaceSigs(String clsName, String iface,
@@ -204,8 +207,11 @@ final class UnreachableEscapeProofs {
         return false;
     }
 
-    record EscapeResult(Set<String> nonEscapingObjects, Map<String, Set<String>> narrowIfaceSigs) {
-        static final EscapeResult EMPTY = new EscapeResult(Set.of(), Map.of());
+    record EscapeResult(Set<String> nonEscapingObjects, Map<String, Set<String>> narrowIfaceSigs,
+            Set<String> blockedMethods) {
+        static final EscapeResult EMPTY = new EscapeResult(Set.of(), Map.of(), Set.of());
+
+        boolean allowMethod(String mkey) { return !blockedMethods.contains(mkey); }
 
         boolean allowExternal(String clsName, String name, String desc) {
             return !(nonEscapingObjects.contains(clsName) && isObjectMethod(name, desc));
