@@ -14,7 +14,8 @@ import java.util.TreeSet;
 /**
  * SHA-256 deduplicator and role/namespace classifier for the Beta 1.7.3 mod-surface census.
  * Excludes loaders, libraries, mappings, asset patches, non-b1.7.3 mods, and first-party probes
- * while retaining loaders for hierarchy-only supertype resolution.
+ * (by descriptor id or by {@link ModSurfaceB173Probes}) while retaining loaders for hierarchy-only
+ * supertype resolution.
  */
 final class ModSurfaceB173Corpus {
   static final String NS_CLIENT = "client";
@@ -121,9 +122,10 @@ final class ModSurfaceB173Corpus {
         return cmp != 0 ? cmp : a.sha256.compareTo(b.sha256);
       }
     });
+    ModSurfaceB173Probes probes = ModSurfaceB173Probes.load(root);
     LoadedCorpus corpus = new LoadedCorpus();
     for (CandidateGroup g : ordered) {
-      classifyGroup(g, ZipReader.readFile(g.primaryPath, false), artifacts, corpus);
+      classifyGroup(g, ZipReader.readFile(g.primaryPath, false), artifacts, probes, corpus);
     }
     assignModIds(corpus);
     return corpus;
@@ -188,7 +190,8 @@ final class ModSurfaceB173Corpus {
 
   private static void classifyGroup(
       CandidateGroup g, ZipReader.ZipContents contents,
-      Map<String, ModSurfaceB173ArchiveWalk.ArtifactMeta> artifacts, LoadedCorpus corpus) {
+      Map<String, ModSurfaceB173ArchiveWalk.ArtifactMeta> artifacts,
+      ModSurfaceB173Probes probes, LoadedCorpus corpus) {
     String lower = g.displayName.toLowerCase(Locale.ROOT);
     ModSurfaceB173ArchiveWalk.ArtifactMeta meta = artifacts.get(g.sha256);
     if (meta != null) {
@@ -204,6 +207,11 @@ final class ModSurfaceB173Corpus {
         addExcluded(g, "first-party-probe:" + meta.id, contents.classes().size(), corpus);
         return;
       }
+    }
+    String probe = probes.reason(g.primaryPath.getFileName().toString(), contents);
+    if (probe != null) {
+      addExcluded(g, probe, contents.classes().size(), corpus);
+      return;
     }
     if (contents.textEntries().containsKey("mappings/mappings.tiny")) {
       addExcluded(g, "mappings-archive", contents.classes().size(), corpus);

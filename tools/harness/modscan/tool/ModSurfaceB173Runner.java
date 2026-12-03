@@ -18,6 +18,7 @@ final class ModSurfaceB173Runner {
   }
 
   static void run(String[] args, Path root) throws Exception {
+    ModSurfaceB173ProbesTest.run(root);
     Path outFile = null;
     Path localDir = null;
     Path renderJacocoXml = null;
