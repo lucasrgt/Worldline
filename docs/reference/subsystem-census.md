@@ -66,13 +66,13 @@ java -Xmx1g -cp .worldline/gate/classes SubsystemCensus --dump
 ## Coverage summary
 
 Snapshot verified against official Beta 1.7.3 client and server JARs: **391 items total**
-(**375 COVERED**, **13 PARTIAL**, **3 UNCOVERED**).
+(**376 COVERED**, **12 PARTIAL**, **3 UNCOVERED**).
 
 | Kind | Total | COVERED | PARTIAL | UNCOVERED | Primary evidence today |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `gui-screen` | 29 | 27 | 1 | 1 | `render/evidence/gui-*.evidence` frames, `render/evidence/flow-*.evidence` clicks and widget dumps, `clientstep/evidence/gui.script`, the connect-mode scripts in `clientstep/evidence/connect/` |
 | `game-setting` | 29 | 27 | 2 | 0 | `flow-options-*` cycles and `options.txt`, `opt-*` frames, `client-options.evidence`, `clientstep/evidence/settings-keys.script` |
-| `renderer` | 65 | 63 | 1 | 1 | `render/evidence/*.evidence`, the `render-scene 2` `anim-*` sequences, `b173-native-{entity,special-world,tile-entity}-render-cycle`, `m703` |
+| `renderer` | 65 | 64 | 0 | 1 | `render/evidence/*.evidence`, the `render-scene 2` `anim-*` sequences (including `anim-player-cloak-ears-sleep`), `b173-native-{entity,special-world,tile-entity}-render-cycle`, `m703` |
 | `particle` | 31 | 27 | 4 | 0 | `client-trace 4` `x` lines in `clientstep/evidence/perc-*.script`; `footstep`/`snowshovel` only through the `particle` op |
 | `sound` | 72 | 72 | 0 | 0 | `client-trace 4` `s` and `n` lines in `clientstep/evidence/perc-*.script`, plus the server wire smokes; `music.background` runs with the real sound system in `clientstep/evidence/window/music-f3` |
 | `texture-fx` | 8 | 8 | 0 | 0 | `render/evidence/*.evidence` frames, `anim-portal-fx`, per-tick `tfx` hashes in `clientstep/evidence/feel-weather-portal.script` |
@@ -80,7 +80,7 @@ Snapshot verified against official Beta 1.7.3 client and server JARs: **391 item
 | `achievement-stat` | 43 | 43 | 0 | 0 | `client-trace 5` `st`, `au` and `ar` lines in `clientstep/evidence/stat-*.script`; `stat.joinMultiplayer` in `clientstep/evidence/connect/mp-login.script` |
 | `client-file` | 18 | 16 | 1 | 1 | `flow-world-*`, `flow-texture-packs`, `file-*` probe dumps; stats files in `clientstep/evidence/stat-*.script`; saves, maps, Nether, players, and region digests in `saves/evidence/` |
 | `server-periodic` | 72 | 68 | 4 | 0 | `lockstep/evidence/coverage.tsv`, `lockstep/evidence/mp-*.script`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
-| **Total** | **391** | **375** | **13** | **3** | |
+| **Total** | **391** | **376** | **12** | **3** | |
 
 ### Beta 1.7.3 server audio and particle boundary
 
@@ -106,7 +106,7 @@ controls, audio, and client-only persistence.
 | 3 | `gui:GuiSleepMP` | `COVERED` | Multiplayer bed sleep screen and `0x13 EntityAction(3)` leave-bed packet flow (`connect/mp-bed`). |
 | 4 | `gui:GuiDispenser` | `COVERED` | Dispenser container screen (`0x64` type 3), 3x3 slot layout, and `0x66`/`0x6A` window clicks. |
 | 5 | `gui:GuiMultiplayer`, `GuiConnecting`, `GuiDownloadTerrain`, `GuiConnectFailed` | `COVERED`/`PARTIAL` | Multiplayer connect dialog, `host:port` parsing, handshake/login flow, and kick screen; `GuiDownloadTerrain` opens and closes in one tick in every connect script, so its `updateScreen` never runs. |
-| 6 | `renderer:RenderPlayer` | `PARTIAL` | Remote player (`0x14 NamedEntitySpawn`) world rendering: armor, held item, crouch, swing, hurt tint and nameplate are frozen in `anim-remote-player-gear`; the cape and the `deadmau5` ears need a skin or cape downloaded over HTTP, and the sleeping pose (`Packet17`) is not driven. |
+| 6 | `renderer:RenderPlayer` | `COVERED` | Remote player (`0x14 NamedEntitySpawn`) world rendering: armor, held item, crouch, swing, hurt tint and nameplate are frozen in `anim-remote-player-gear`, and loopback skin/cape download (`ModelBiped#renderCloak`), `deadmau5` ears (`renderEars`), and sleeping bed orientation are frozen in `anim-player-cloak-ears-sleep`. |
 | 7 | `renderer:RenderFireball` | `COVERED` | Ghast fireball (`0x17` type 63) rendering in Nether multiplayer. |
 | 8 | `renderer:RenderFish` | `COVERED` | Fishing bobber and line (`0x17` type 90) visible to nearby players. |
 | 9 | `renderer:RenderLightningBolt` | `COVERED` | Lightning bolt (`0x47 Weather`) visual strike visible across 512m radius. |
@@ -170,8 +170,7 @@ controls, audio, and client-only persistence.
   spawners, particles, weather, the held map, statistics sorting and achievement map dragging
   through vanilla calls. `PARTIAL` rows say what is not driven: `GuiDownloadTerrain.updateScreen`
   (the connect-mode client gets the first `Packet13` with its login, so the screen closes in its
-  first tick), the volume values without a sound system, the `RenderPlayer` cape and `deadmau5`
-  ears (both need a texture downloaded over HTTP) and its sleeping pose, and the network half of
+  first tick), the volume values without a sound system, and the network half of
   `resources/`. `level.dat_new` is observed synchronously mid-swap between renames in
   `saves/evidence/level-dat-atomic-swap.digest`. See [Rendering and GUI oracle](rendering.md).
 - **Unreachable rows (3 `UNCOVERED`):** `gui:GuiUnused` has no constructor and no construction

@@ -135,9 +135,9 @@ Counting rules:
    - `covered-saves`: saves/NBT/MCRegion classes backed by `tools/harness/saves/evidence/` not
      already `covered-server` (primarily client `SaveHandler`).
    - `covered-render` and `covered-client` (per-method official-client JaCoCo 0.8.12 XML):
-     - **Render oracle XML** (`RenderOracle.java coverage-official`, 192/192 frozen scenes +
-       options roundtrip verified against committed `.evidence`): **490 / 717 classes**,
-       **2,721 / 5,518 methods** (`49.3%`), **138,716 / 255,072 instructions** (`54.4%`) executed
+     - **Render oracle XML** (`RenderOracle.java coverage-official`, 241/241 frozen scenes +
+       options roundtrip verified against committed `.evidence`): **498 / 717 classes**,
+       **2,823 / 5,518 methods** (`51.2%`), **150,482 / 255,072 instructions** (`59.0%`) executed
        on official `minecraft-b1.7.3-client.jar`.
      - **Client lockstep XML** (`ClientLockstep.java` `coverage-official`,
        `connect-coverage-official` and `window-coverage-official`, merged by `coverage-report`: 45
@@ -147,13 +147,16 @@ Counting rules:
      - Matching `mod-surface-1.2.5.tsv` soundness, `class`, `field`, and field-`reflect` rows are
        covered when their declaring class executes instructions (`covered > 0`), while `method`,
        `override`, and method-`reflect` rows require exact per-method execution `(name, desc)`
-       (propagating non-private, non-static overrides up declared supertypes and across synthetic
-       `ACC_BRIDGE` delegators). Render-hook surfaces prefer `covered-render` when executed in the
-       render oracle XML; non-render client surfaces prefer `covered-client` when executed in the
-       client lockstep XML. Three additional run-loop boundary methods replayed by real-window
-       clientstep (`quality/run-loop-census.tsv`) remain `covered-client`.
+       (propagating non-private, non-static overrides up declared supertypes, across synthetic
+       `ACC_BRIDGE` delegators, and to `ACC_SYNTHETIC | ACC_STATIC` outer-class accessors invoked
+       unconditionally in an executed method's entry basic block). Render-hook surfaces prefer
+       `covered-render` when executed in the render oracle XML; non-render client surfaces prefer
+       `covered-client` when executed in the client lockstep XML. Three additional run-loop
+       boundary methods replayed by real-window clientstep (`quality/run-loop-census.tsv`) remain
+       `covered-client`.
    - `uncovered-render-hook`: client render, GUI-draw, tessellator, model, TESR, texture, FX, or
-     block/item/entity render-callback surfaces not executed by either official-client JaCoCo suite.
+     block/item/entity render-callback surfaces not executed by either official-client JaCoCo suite
+     and not proven dead in `unreachable.tsv`.
    - `uncovered-client`: non-render client-side surfaces not executed by either official-client
      JaCoCo suite (crash and applet entry points, delegated chunk-provider wrappers and
      synthetic accessors).
@@ -161,7 +164,8 @@ Counting rules:
      zero client JaCoCo execution (`ChunkProviderSky`).
    - `uncovered-unreachable-vanilla`: mod-touched surfaces proven dead in vanilla Beta 1.7.3 by
      `tools/harness/subsystems/unreachable.tsv` and unexecuted in client JaCoCo
-     (`ChunkProviderLoadOrGenerate`, `CompressedStreamTools#<init>`).
+     (`ChunkProviderLoadOrGenerate`, `CompressedStreamTools#<init>`, `GuiSlot#actionPerformed`,
+     `RenderEngine#unwrapImageByColumns`, `RenderEngine#averageColor`).
 
 ## Summary counts
 
@@ -170,36 +174,45 @@ Across the 148-mod Beta 1.7.3 corpus, the census identifies **3,483 vanilla surf
 client-only, and 42 server-only; 348 vanilla classes have `calling_mods = 0`). Adding per-method
 official-client JaCoCo XML for the 192 render scenes and the 35 singleplayer client lockstep
 scripts raised covered surfaces from **2,823 / 3,483 (81.1%)** to **3,426 / 3,483 (98.4%)**.
-The merged client report of the 74 client cases (45 headless, 17 connect, 12 real-window) raises
-them to **3,449 / 3,483 (99.0%)**, with **34 (1.0%)** uncovered:
+With the 74 client cases (45 headless, 17 connect, 12 real-window), the 241 render scenes, and
+the mechanical dead-method proofs in `unreachable.tsv`, covered surfaces reach **3,453 / 3,483
+(99.1%)**, with **30 (0.9%)** uncovered and **0** `uncovered-render-hook` rows:
 
 | Kind | Total | Covered | Uncovered |
 | --- | ---: | ---: | ---: |
 | `class` | 372 | 367 | 5 |
 | `field` | 914 | 912 | 2 |
-| `method` | 1,247 | 1,234 | 13 |
+| `method` | 1,247 | 1,238 | 9 |
 | `override` | 915 | 901 | 14 |
 | `reflect` | 35 | 35 | 0 |
-| **Total** | **3,483** | **3,449** | **34** |
+| **Total** | **3,483** | **3,453** | **30** |
 
-| Evidence status | Class-only | 35 client scripts | 74 client cases | Share (74 cases) |
+| Evidence status | Class-only | 192 render + 35 client | 241 render + 74 client | Share |
 | --- | ---: | ---: | ---: | ---: |
 | `covered-server` | 2,273 | 2,273 | 2,273 | 65.3% |
-| `covered-render` | 341 | 875 | 849 | 24.4% |
-| `covered-client` | 181 | 252 | 301 | 8.6% |
+| `covered-render` | 341 | 875 | 858 | 24.6% |
+| `covered-client` | 181 | 252 | 296 | 8.5% |
 | `covered-wire` | 24 | 22 | 22 | 0.6% |
 | `covered-saves` | 4 | 4 | 4 | 0.1% |
-| **Total covered** | **2,823 (81.1%)** | **3,426 (98.4%)** | **3,449 (99.0%)** | **99.0%** |
+| **Total covered** | **2,823 (81.1%)** | **3,426 (98.4%)** | **3,453 (99.1%)** | **99.1%** |
 | `uncovered-client` | 204 | 41 | 21 | 0.6% |
-| `uncovered-render-hook` | 446 | 10 | 7 | 0.2% |
+| `uncovered-render-hook` | 446 | 10 | 0 | 0.0% |
 | `uncovered-server` | 5 | 3 | 3 | 0.1% |
-| `uncovered-unreachable-vanilla` | 5 | 3 | 3 | 0.1% |
-| **Total uncovered** | **660 (18.9%)** | **57 (1.6%)** | **34 (1.0%)** | **1.0%** |
+| `uncovered-unreachable-vanilla` | 5 | 3 | 6 | 0.2% |
+| **Total uncovered** | **660 (18.9%)** | **57 (1.6%)** | **30 (0.9%)** | **0.9%** |
 | **Grand total** | **3,483** | **3,483** | **3,483** | **100.0%** |
 
-With the 74 client cases, 23 surfaces moved to `covered-client` (20 `uncovered-client` and 3
-`uncovered-render-hook`) and 26 moved from `covered-render` to `covered-client`, because a
-non-render surface the client report executes prefers `covered-client`.
+All 10 `uncovered-render-hook` rows from the 192-scene stage are closed:
+
+- **Covered in official render XML (`covered-render`, 7 rows):** `GuiMainMenu#keyTyped`
+  (`flow-main-menu-keys`), `GuiScreen#getClipboardString` (`flow-clipboard-textfield`),
+  `ItemTool#isFull3D` (`cov-dropped-items-entities`, `anim-player-cloak-ears-sleep`),
+  `ModelBiped#renderCloak` (`anim-player-cloak-ears-sleep`), `TexturePackBase#func_6484_b`
+  (`flow-texture-pack-remove`), and the synthetic outer accessors `GuiSelectWorld#getSize` and
+  `GuiSelectWorld#getSelectedWorld` (executed in `GuiWorldSlot`).
+- **Proven unreachable in vanilla (`uncovered-unreachable-vanilla`, 3 rows):**
+  `GuiSlot#actionPerformed` (closed-list `controlList` proof), `RenderEngine#unwrapImageByColumns`
+  (string-prefix proof on `##`), and `RenderEngine#averageColor` (zero callers under RTA).
 
 At the 35-script stage, of the 446 class-only `uncovered-render-hook` rows, **436 moved to covered** (433 `covered-render`
 from the 192 render scenes + 3 `covered-client` from the 35 clientstep scripts), including
@@ -213,19 +226,19 @@ from the 192 render scenes + 3 `covered-client` from the 35 clientstep scripts),
 `RenderPlayer#armorFilenamePrefix`. Of the 204 previously `uncovered-client` rows, **163 moved to
 covered** (136 `covered-client` + 27 `covered-render`, including `Minecraft#getMinecraftDir`).
 
-## Top 25 genuinely uncovered vanilla Beta 1.7.3 surfaces
+## Top 25 uncovered vanilla Beta 1.7.3 surfaces
 
 Ranked descending by `calling_mods` after ingesting both official-client JaCoCo XML reports:
 
 | Rank | Surface | Kind | Calling mods | Evidence status |
 | ---: | --- | --- | ---: | --- |
-| 1 | `net/minecraft/src/GuiSlot#actionPerformed:(Lnet/minecraft/src/GuiButton;)V` | `method` | 5 | `uncovered-render-hook` |
+| 1 | `net/minecraft/src/GuiSlot#actionPerformed:(Lnet/minecraft/src/GuiButton;)V` | `method` | 5 | `uncovered-unreachable-vanilla` |
 | 2 | `net/minecraft/src/Entity#performHurtAnimation:()V` | `override` | 3 | `uncovered-client` |
 | 3 | `net/minecraft/src/UnexpectedThrowable` | `class` | 3 | `uncovered-client` |
 | 4 | `net/minecraft/src/UnexpectedThrowable#<init>:(Ljava/lang/String;Ljava/lang/Throwable;)V` | `method` | 3 | `uncovered-client` |
 | 5 | `net/minecraft/client/Minecraft#displayUnexpectedThrowable:(Lnet/minecraft/src/UnexpectedThrowable;)V` | `method` | 2 | `uncovered-client` |
 | 6 | `net/minecraft/src/ChunkProviderGenerate#makeString:()Ljava/lang/String;` | `override` | 2 | `uncovered-client` |
-| 7 | `net/minecraft/src/RenderEngine#unwrapImageByColumns:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;` | `override` | 2 | `uncovered-render-hook` |
+| 7 | `net/minecraft/src/RenderEngine#unwrapImageByColumns:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;` | `override` | 2 | `uncovered-unreachable-vanilla` |
 | 8 | `net/minecraft/client/Minecraft#func_28002_e:()V` | `method` | 1 | `uncovered-client` |
 | 9 | `net/minecraft/client/Minecraft#func_28002_e:()V` | `override` | 1 | `uncovered-client` |
 | 10 | `net/minecraft/client/Minecraft#func_6269_a:(Ljava/lang/String;Ljava/lang/String;)V` | `override` | 1 | `uncovered-client` |
@@ -245,7 +258,7 @@ Ranked descending by `calling_mods` after ingesting both official-client JaCoCo 
 | 24 | `net/minecraft/src/CompressedStreamTools#<init>:()V` | `method` | 1 | `uncovered-unreachable-vanilla` |
 | 25 | `net/minecraft/src/EnumOptions#values:()[Lnet/minecraft/src/EnumOptions;` | `method` | 1 | `uncovered-client` |
 
-### Remaining uncovered gap categories (34 rows)
+### Remaining uncovered gap categories (30 rows)
 
 - **Crash, applet and resource-download entry points (`uncovered-client`, 14 rows):**
   `UnexpectedThrowable` (class and constructor), `Minecraft#displayUnexpectedThrowable`,
@@ -259,14 +272,14 @@ Ranked descending by `calling_mods` after ingesting both official-client JaCoCo 
 - **Never-sent animation and synthetic enum accessor (`uncovered-client`, 3 rows):**
   `Entity#performHurtAnimation` (the vanilla server never sends `Packet18Animation(2)`) and
   `EnumOptions#values` (call and override).
-- **Remaining render hooks (`uncovered-render-hook`, 7 rows):** `GuiSlot#actionPerformed` (the
-  unreachable scroll buttons), `RenderEngine#unwrapImageByColumns` and `averageColor`,
-  `GuiSelectWorld#getSelectedWorld` and `getSize` (synthetic accessors), `ModelBiped#renderCloak`,
-  and `TexturePackBase#func_6484_b`.
+- **Render hooks (`uncovered-render-hook`, 0 rows):** all 10 former render-hook rows in the local
+  corpus are closed (7 covered in official render JaCoCo XML; 3 mechanically proven unreachable in
+  vanilla).
 - **Unused generator and vanilla-dead surfaces:** `ChunkProviderSky` (3 `uncovered-server` rows,
-  the unused sky dimension generator) and 3 `uncovered-unreachable-vanilla` rows
+  the unused sky dimension generator) and 6 `uncovered-unreachable-vanilla` rows
   (`ChunkProviderLoadOrGenerate`, `ChunkProviderLoadOrGenerate#setCurrentChunkOver`,
-  `CompressedStreamTools#<init>`).
+  `CompressedStreamTools#<init>`, `GuiSlot#actionPerformed`, `RenderEngine#unwrapImageByColumns`,
+  `RenderEngine#averageColor`).
 - **Reflection targets (`reflect`):** all 35 reflection and Mixin `@Accessor`/`@Invoker` targets
   are covered (`0` uncovered).
 
@@ -318,7 +331,7 @@ asset-only archives, runtime libraries and whole game builds.
 ### Uncovered surfaces the community corpus adds
 
 [`tools/harness/subsystems/mod-surface-gaps-b1.7.3.tsv`](../../tools/harness/subsystems/mod-surface-gaps-b1.7.3.tsv)
-lists the 60 uncovered union surfaces that the local ledger does not have
+lists the 53 uncovered union surfaces that the local ledger does not have
 ([`mod-surface-gaps`](../../contracts/formats/mod-surface-gaps.format) format), grouped by
 evidence domain and ranked by calling mods. A class listed in the
 [subsystem census](subsystem-census.md) takes its domain from there; any other row takes the
@@ -326,10 +339,10 @@ domain of its uncovered status. It holds surface names and counts only.
 
 | Domain | Rows | Top surfaces (calling mods) |
 | --- | ---: | --- |
-| `client-simulation` | 38 | `MinecraftApplet#init` override (17), `GameSettings#<init>` override (7), `ImageBuffer#parseUserSkin` override (7), `MinecraftApplet#mc` (6), `PanelCrashReport` (4) |
-| `rendering` | 10 | `RenderEngine#deleteTexture` (5), `GuiUnused` (2), `RenderEngine#weightedAverageColor` (2), `GuiSlot#actionPerformed` override (1) |
+| `client-simulation` | 34 | `MinecraftApplet#init` override (17), `MinecraftApplet#mc` (6), `PanelCrashReport` (4), `Minecraft#displayUnexpectedThrowable` override (3) |
 | `server-simulation` | 9 | `ChunkProviderSky#func_28071_a` and `populate` overrides (2 each), `ThreadLoginVerifier` and its fields (1) |
-| `unreachable-vanilla` | 3 | `Empty1` (1), `EmptyChunk#<init>` (1), `Particle` (1) |
+| `rendering` | 5 | `GuiUnused` (2, unreachable), `RenderEngine#weightedAverageColor` (2, unreachable), `GuiUnused#initGui` (1, unreachable), `RenderEngine#averageColor` (1, unreachable), `RenderEntity#doRender` override (1, unreachable fallback) |
+| `unreachable-vanilla` | 5 | `GameSettings#<init>` override (7), `Empty1` (1), `EmptyChunk#<init>` (1), `GuiSlot#actionPerformed` override (1), `Particle` (1) |
 
 ## Usage
 
