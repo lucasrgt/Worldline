@@ -37,6 +37,8 @@ final class ClientstepWindowTailOps {
   }
 
   static String apply(net.minecraft.client.Minecraft mc, String[] op) {
+    Object prevTheMc = ClientstepReflect.get(null, net.minecraft.client.Minecraft.class,
+        "@f:net/minecraft/client/Minecraft:theMinecraft");
     Frame crashFrame = new Frame("Minecraft Crash");
     try {
       MinecraftImpl mcImpl = new MinecraftImpl(crashFrame, new Canvas(), null, 854, 480, false, crashFrame);
@@ -63,6 +65,8 @@ final class ClientstepWindowTailOps {
       applet.clearApplet();
       return "window-tail panel=1 applet=" + (appletMc != null ? 1 : 0);
     } finally {
+      ClientstepReflect.set(null, net.minecraft.client.Minecraft.class,
+          "@f:net/minecraft/client/Minecraft:theMinecraft", prevTheMc);
       crashFrame.dispose();
     }
   }

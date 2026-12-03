@@ -42,7 +42,7 @@ enum render frames none
 enum state down up
 enum switch on off
 enum weather clear rain thunder
-enum tail-op stats-json paid-check isom-loadscreen oom-free
+enum tail-op stats-json paid-check isom-loadscreen
 
 # Writers: the scenario compiler (its client section; the same file also writes lockstep
 # scripts), the generated-script launcher (header in ClientstepScripts,

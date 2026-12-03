@@ -39,6 +39,7 @@ public final class ClientstepMain {
   private final ClientstepBoundaries.Recorder recorder = new ClientstepBoundaries.Recorder();
   private final ClientstepFrame frame;
   private File directory;
+  private boolean tailUsed;
   private ClientstepConnect connect;
 
   private ClientstepMain(ClientstepScript script) {
@@ -158,6 +159,8 @@ public final class ClientstepMain {
       }
       if (connect != null)
         connect.close();
+      if (tailUsed)
+        observer.line(ClientstepTailOps.finish(mc));
       if (stats != null)
         stats.file.shutdown(mc, observer, script.ticks);
       threads(observer);
@@ -200,6 +203,7 @@ public final class ClientstepMain {
   /** A connect-mode op (server, peer, type), tail probe op, else an input op. */
   private String apply(ClientstepInputs inputs, String[] op) {
     if ("tail".equals(op[0])) {
+      tailUsed = true;
       return ClientstepTailOps.apply(mc, directory, op);
     }
     String line = connect == null ? null : connect.apply(op);

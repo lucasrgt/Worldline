@@ -12,11 +12,10 @@ entity-seed 924
 container-seed 925
 display-seed 926
 difficulty 1
-ticks 5
+ticks 4
 digest-every 1
 entity-radius 12
 trace 2
 @ 2 tail stats-json
 @ 3 tail paid-check
 @ 4 tail isom-loadscreen
-@ 5 tail oom-free

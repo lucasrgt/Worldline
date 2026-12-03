@@ -41,12 +41,14 @@ final class ClientstepTailOps {
         return paidCheck(mc);
       case "isom-loadscreen":
         return isomAndLoadScreen(mc, new File(runDir, "isom-tail"));
-      case "oom-free":
-        mc.func_28002_e();
-        return "tail oom-free 1";
       default:
         throw new IllegalArgumentException("unknown tail op: " + op[1]);
     }
+  }
+
+  static String finish(net.minecraft.client.Minecraft mc) {
+    mc.func_28002_e();
+    return "tail oom-free 1";
   }
 
   private static String statsJson(File dir) {
@@ -82,7 +84,8 @@ final class ClientstepTailOps {
       Map<?, ?> badResult = StatsSyncher.func_27409_a(syncher, sent, sTmp, sOld);
 
       Map<StatBase, Integer> validMap = Collections.singletonMap(StatList.startGameStat, Integer.valueOf(2));
-      byte[] validBytes = StatFileWriter.func_27185_a("Worldline", "", validMap).getBytes(StandardCharsets.UTF_8);
+      byte[] validBytes = StatFileWriter.func_27185_a("Worldline", "local", validMap)
+          .getBytes(StandardCharsets.UTF_8);
       Files.write(unsent.toPath(), validBytes);
       Files.write(sent.toPath(), validBytes);
       Map<?, ?> unsentMap = StatsSyncher.func_27409_a(syncher, unsent, uTmp, uOld);
