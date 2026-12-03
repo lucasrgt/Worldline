@@ -1,0 +1,40 @@
+# Minecraft 1.2.5 ItemStack NBT contract (embedded in Inventory[], Items[], and EntityItem Item):
+# vanilla id/Count/Damage/Slot fields plus the stackTagCompound ("tag") compound carrying
+# enchantments ("tag.ench[]") and arbitrary mod-defined custom keys ("tag.<key>").
+format anvil-itemstack-nbt
+status draft
+versions 1
+kind lines
+comments
+header # saves-schema {version}
+doc docs/reference/saves.md#minecraft-125-anvil-saves-oracle
+
+type nbt-type /(?:TAG_(?:Byte|Short|Int|Long|Float|Double|Byte_Array|String|Compound|Int_Array)|TAG_List<TAG_[A-Za-z_]+>)/
+type optional-flag /\(optional\)/
+type custom-tag-path /tag\.[A-Za-z0-9_.\[\]-]+/
+
+line id once
+  'TAG_Short'
+line Count once
+  'TAG_Byte'
+line Damage once
+  'TAG_Short'
+line Slot once
+  'TAG_Byte'
+  optional optional-flag ?
+line tag once
+  'TAG_Compound'
+  optional optional-flag ?
+line tag.ench once
+  'TAG_List<TAG_Compound>'
+  optional optional-flag ?
+line tag.ench[].id once
+  'TAG_Short'
+  optional optional-flag ?
+line tag.ench[].lvl once
+  'TAG_Short'
+  optional optional-flag ?
+line - custom_tag
+  path custom-tag-path
+  nbt_type nbt-type
+  optional optional-flag ?
