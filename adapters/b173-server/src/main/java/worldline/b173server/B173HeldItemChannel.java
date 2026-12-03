@@ -21,12 +21,15 @@ final class B173HeldItemChannel {
 
     void select(int slot) throws IOException {
         if (slot < 0 || slot > 8) throw new IllegalArgumentException("invalid held hotbar slot");
-        output.writeByte(16); output.writeShort(slot); output.flush(); selectedSlot = slot;
+        synchronized (output) { output.writeByte(16); output.writeShort(slot); output.flush(); }
+        selectedSlot = slot;
     }
 
     void drop() throws IOException {
-        output.writeByte(14); output.writeByte(4); output.writeInt(0); output.writeByte(0);
-        output.writeInt(0); output.writeByte(0); output.flush();
+        synchronized (output) {
+            output.writeByte(14); output.writeByte(4); output.writeInt(0); output.writeByte(0);
+            output.writeInt(0); output.writeByte(0); output.flush();
+        }
     }
 
     void place(BlockPosition support, BlockFace face) throws IOException {
@@ -51,10 +54,12 @@ final class B173HeldItemChannel {
         if (item.legacyId() < 1 || item.legacyId() > (blockOnly ? 255 : 32767))
             throw new IllegalStateException(blockOnly ? "selected held item is not a legacy block"
                     : "selected held item is outside the protocol item range");
-        output.writeByte(16); output.writeShort(selectedSlot); output.writeByte(15);
-        output.writeInt(support.x()); output.writeByte(support.y()); output.writeInt(support.z());
-        output.writeByte(face(face)); output.writeShort(item.legacyId()); output.writeByte(item.count());
-        output.writeShort(item.damage()); output.flush();
+        synchronized (output) {
+            output.writeByte(16); output.writeShort(selectedSlot); output.writeByte(15);
+            output.writeInt(support.x()); output.writeByte(support.y()); output.writeInt(support.z());
+            output.writeByte(face(face)); output.writeShort(item.legacyId()); output.writeByte(item.count());
+            output.writeShort(item.damage()); output.flush();
+        }
     }
 
     void use(BlockPosition position, BlockFace face) throws IOException {
@@ -64,9 +69,11 @@ final class B173HeldItemChannel {
         if (inventory.windowId() != 0 || inventory.size() != 45
                 || !inventory.slot(36 + selectedSlot).empty())
             throw new IllegalStateException("block activation requires an empty selected hand");
-        output.writeByte(16); output.writeShort(selectedSlot); output.writeByte(15);
-        output.writeInt(position.x()); output.writeByte(position.y()); output.writeInt(position.z());
-        output.writeByte(face(face)); output.writeShort(-1); output.flush();
+        synchronized (output) {
+            output.writeByte(16); output.writeShort(selectedSlot); output.writeByte(15);
+            output.writeInt(position.x()); output.writeByte(position.y()); output.writeInt(position.z());
+            output.writeByte(face(face)); output.writeShort(-1); output.flush();
+        }
     }
 
     void useInAir() throws IOException {
@@ -78,9 +85,11 @@ final class B173HeldItemChannel {
         RemoteItemStack item = slot.item();
         if (item.legacyId() < 1 || item.legacyId() > 32767)
             throw new IllegalStateException("selected held item is outside the protocol item range");
-        output.writeByte(15); output.writeInt(-1); output.writeByte(255); output.writeInt(-1);
-        output.writeByte(255); output.writeShort(item.legacyId()); output.writeByte(item.count());
-        output.writeShort(item.damage()); output.flush();
+        synchronized (output) {
+            output.writeByte(15); output.writeInt(-1); output.writeByte(255); output.writeInt(-1);
+            output.writeByte(255); output.writeShort(item.legacyId()); output.writeByte(item.count());
+            output.writeShort(item.damage()); output.flush();
+        }
     }
 
     int closeWindow() throws IOException {
@@ -91,8 +100,9 @@ final class B173HeldItemChannel {
             for (int slot = 0; slot < active.descriptor().playerTailOffset(); slot++)
                 if (!active.inventory().slot(slot).empty())
                     throw new IllegalStateException("workbench close requires an empty result and matrix");
-        int windowId = inbound.activeWindowId(); output.writeByte(101); output.writeByte(windowId);
-        output.flush(); return windowId;
+        int windowId = inbound.activeWindowId();
+        synchronized (output) { output.writeByte(101); output.writeByte(windowId); output.flush(); }
+        return windowId;
     }
     boolean selectedEquals(RemoteItemStack expected) { RemoteInventoryView inventory = inbound.inventory();
         RemoteInventorySlot slot = inventory.slot(36 + selectedSlot); return !slot.empty() && slot.item().equals(expected); }

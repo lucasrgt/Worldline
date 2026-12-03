@@ -42,7 +42,7 @@ public final class B173SwordHurt {
       }
       throw new IllegalStateException("mob Packet38 status 2 absent before deadline");
     } finally {
-      pulse.interrupt();
+      B173Pulse.stop(pulse);
     }
   }
 

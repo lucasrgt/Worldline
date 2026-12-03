@@ -8,7 +8,6 @@ import java.time.Duration;
 import worldline.api.BlockFace;
 import worldline.api.BlockPosition;
 import worldline.api.BlockState;
-import worldline.api.MovementOutcome;
 import worldline.api.PlayerPose;
 import worldline.api.RemoteContainerWindow;
 import worldline.api.RemoteInventoryView;
@@ -19,6 +18,8 @@ import worldline.api.RemoteWindowKind;
 import worldline.api.RemoteWorldView;
 import worldline.api.WorkbenchSession;
 import worldline.b173server.B173DedicatedServer;
+import worldline.b173server.B173DryGround;
+import worldline.b173server.B173PlayerSeed;
 import worldline.b173server.B173WireClient;
 
 /** Proves the exceptional declared-nine/combined-46 workbench window layout. */
@@ -50,11 +51,13 @@ public final class WorkbenchWindowSmoke {
     try {
       server.boot();
       server.operator(actorName);
+      B173PlayerSeed.write(workspace, actorName, 4.5D, 100.0D, 4.5D);
       actor.connect();
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() == 0, "actor inventory was not empty");
       actor.look(0F, 90F);
-      PlayerPose pose = acquire(actor, actorName, 58, 1);
+      PlayerPose pose = B173DryGround.settle(actor);
+      acquire(actor, actorName, 58, 1);
       RemoteWorldView baseline =
           actor.awaitRemoteChunk((int) Math.floor(pose.x()) >> 4, (int) Math.floor(pose.z()) >> 4);
       BlockPosition support = placement(baseline, pose);
@@ -112,25 +115,15 @@ public final class WorkbenchWindowSmoke {
     System.out.println("WORLDLINE_M62_SIGNATURE=" + sha256(TRACE));
   }
 
-  private static PlayerPose acquire(WorkbenchSession client, String username, int id, int count) {
+  private static void acquire(WorkbenchSession client, String username, int id, int count) {
     int target = client.inventory().occupiedSlots() + count;
-    for (int step = 0; step < 10; step++)
-      client.moveAndObserve(0D, 5D, 0D, 3);
     client.sendChat("/give " + username + " " + id + " " + count);
     worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
-      client.moveAndObserve(0D, -1D, 0D, 1);
+      client.sustainTicks(1);
       return client.inventory();
     }, inventory -> inventory.occupiedSlots() >= target, "workbench grant", 100);
-    worldline.test.WorldlineSmokeAwait.observe(client, 10);
-    MovementOutcome settled = null;
-    for (int step = 0; step < 100; step++) {
-      settled = client.moveAndObserve(0D, -1D, 0D, 2);
-      if (settled.corrected())
-        break;
-    }
-    require(settled != null && settled.corrected(), "ground settlement correction absent");
-    return settled.resulting();
   }
+
   private static BlockPosition placement(RemoteWorldView view, PlayerPose pose) {
     int x = (int) Math.floor(pose.x()), y = (int) Math.floor(pose.y()),
         z = (int) Math.floor(pose.z());

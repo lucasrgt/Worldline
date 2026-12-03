@@ -12,7 +12,6 @@ import worldline.api.BlockFace;
 import worldline.api.BlockPosition;
 import worldline.api.BlockState;
 import worldline.api.FurnaceOutputSession;
-import worldline.api.MovementOutcome;
 import worldline.api.PlayerPose;
 import worldline.api.RemoteContainerWindow;
 import worldline.api.RemoteFurnaceExtraction;
@@ -22,6 +21,8 @@ import worldline.api.RemoteItemStack;
 import worldline.api.RemoteWindowClosure;
 import worldline.api.RemoteWorldView;
 import worldline.b173server.B173DedicatedServer;
+import worldline.b173server.B173DryGround;
+import worldline.b173server.B173PlayerSeed;
 import worldline.b173server.B173WireClient;
 
 /** Proves furnace glass extraction, crafted-stat side effect, and restart persistence. */
@@ -54,6 +55,7 @@ public final class FurnaceOutputSmoke {
       first = server(jar, workspace, port, seed, timeout);
       first.boot();
       first.operator(actorName);
+      B173PlayerSeed.write(workspace, actorName, 4.5D, 100.0D, 4.5D);
       actor = client(port, actorName, timeout);
       actor.connect();
       actor.synchronizePose();
@@ -63,11 +65,12 @@ public final class FurnaceOutputSmoke {
       pose = acquireIngredients(actor, actorName);
       RemoteWorldView baseline =
           actor.awaitRemoteChunk((int) Math.floor(pose.x()) >> 4, (int) Math.floor(pose.z()) >> 4);
-      BlockPosition support = placement(baseline, pose);
+      BlockPosition support = B173DryGround.nearbyPlacement(baseline, pose);
       target = BlockFace.UP.adjacent(support);
       require(baseline.blockAt(support.x(), support.y(), support.z()).legacyId() != 0
-              && replaceable(baseline.blockAt(target.x(), target.y(), target.z())),
+              && B173DryGround.replaceable(baseline.blockAt(target.x(), target.y(), target.z())),
           "furnace output anchor drifted");
+      B173PlayerSeed.write(workspace, observerName, pose.x(), pose.y() + 5.0D, pose.z());
       observer = client(port, observerName, timeout);
       observer.connect();
       observer.synchronizePose();
@@ -168,71 +171,28 @@ public final class FurnaceOutputSmoke {
     return new B173WireClient("127.0.0.1", port, name, timeout);
   }
   private static PlayerPose acquireFurnace(FurnaceOutputSession client, String username) {
-    for (int step = 0; step < 10; step++)
-      client.moveAndObserve(0D, 5D, 0D, 3);
+    PlayerPose pose = B173DryGround.settle(client);
     client.sendChat("/give " + username + " 61 1");
     worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
-      client.moveAndObserve(0D, -1D, 0D, 1);
+      client.sustainTicks(1);
       return client.inventory();
     }, inventory -> inventory.occupiedSlots() >= 1, "furnace grant", 100);
-    worldline.test.WorldlineSmokeAwait.observe(client, 10);
-    MovementOutcome settled = null;
-    for (int step = 0; step < 100; step++) {
-      settled = client.moveAndObserve(0D, -1D, 0D, 2);
-      if (settled.corrected())
-        break;
-    }
-    require(settled != null && settled.corrected(), "ground settlement correction absent");
-    return settled.resulting();
+    return pose;
   }
   private static PlayerPose acquireIngredients(FurnaceOutputSession client, String username) {
-    for (int step = 0; step < 10; step++)
-      client.moveAndObserve(0D, 5D, 0D, 3);
     client.sendChat("/give " + username + " 12 1");
     client.sendChat("/give " + username + " 263 1");
     worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
-      client.moveAndObserve(0D, -1D, 0D, 1);
+      client.sustainTicks(1);
       return client.inventory();
     }, inventory -> inventory.occupiedSlots() >= 3, "furnace ingredients", 100);
-    worldline.test.WorldlineSmokeAwait.observe(client, 10);
-    MovementOutcome settled = null;
-    for (int step = 0; step < 100; step++) {
-      settled = client.moveAndObserve(0D, -1D, 0D, 2);
-      if (settled.corrected())
-        break;
-    }
-    require(settled != null && settled.corrected(), "ingredient ground settlement absent");
-    return settled.resulting();
-  }
-  private static BlockPosition placement(RemoteWorldView view, PlayerPose pose) {
-    int x = (int) Math.floor(pose.x()), y = (int) Math.floor(pose.y()),
-        z = (int) Math.floor(pose.z());
-    for (int radius = 2; radius <= 5; radius++)
-      for (int dx = -radius; dx <= radius; dx++)
-        for (int dz = -radius; dz <= radius; dz++)
-          if (Math.max(Math.abs(dx), Math.abs(dz)) == radius)
-            for (int dy = 3; dy >= -5; dy--) {
-              BlockPosition support = new BlockPosition(x + dx, y + dy, z + dz);
-              BlockPosition target = BlockFace.UP.adjacent(support);
-              try {
-                if (support.y() >= 0 && target.y() < 128
-                    && view.blockAt(support.x(), support.y(), support.z()).legacyId() != 0
-                    && replaceable(view.blockAt(target.x(), target.y(), target.z())))
-                  return support;
-              } catch (IllegalArgumentException absent) {
-              }
-            }
-    throw new IllegalStateException("nearby furnace placement absent");
+    return client.moveAndObserve(0D, 0D, 0D, 1).resulting();
   }
   private static int find(worldline.api.RemoteInventoryView view, RemoteItemStack expected) {
     for (int slot = 9; slot <= 44; slot++)
       if (!view.slot(slot).empty() && view.slot(slot).item().equals(expected))
         return slot;
     return -1;
-  }
-  private static boolean replaceable(BlockState state) {
-    int id = state.legacyId();
-    return id == 0 || id == 8 || id == 9 || id == 78;
   }
   private static void requirePlayers(List<String> players, String first, String second) {
     Set<String> expected = new HashSet<>();

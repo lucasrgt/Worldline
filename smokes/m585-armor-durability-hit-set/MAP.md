@@ -8,7 +8,8 @@
 A raised `7x7` grass platform with a one-block stone rim seats iron
 chestplate `307` through player NBT slot `102`, which occupies personal
 window-0 slot `6` at damage `0`. One default spawner `52` is retargeted
-to `Zombie`. At explicit Normal difficulty `2`, the Packet24 type `54`
+to `Zombie`. At Easy difficulty `1` (Beta 1.7.3 ignores the `difficulty`
+key; `spawn-monsters=true` sets 1), the Packet24 type `54`
 melee is absorbed without a damaging Packet7 poke. Packet8 records the
 reduced health drop `20->19` (damage 1). Packet103 raises the worn
 chestplate damage from `0` to `2`, matching the unreduced incoming
@@ -17,6 +18,14 @@ durability cost.
 This map does not claim incoming damage reduction (M451), armor crafts
 (M314/M320-M322), equip-only window proofs (M270-M273), or PvP Packet7
 (M66). Headless `B173WireClient` protocol-14 only. No GUI.
+
+Determinism: an official replay recorded after=10 with hit=20->18: hits that
+landed before the watch were healed away while their durability loss stayed on
+the chestplate. The actor now waits above zombie reach (3.2 blocks over the
+floor) while the zombie spawns, the watch starts only from health 20 and an
+undamaged chestplate, nothing heals before the measured hit, and the actor rises
+out of reach right after it so that no second hit lands before Packet103. The
+frozen values (one Easy zombie hit, 20->19, durability 0->2) are unchanged.
 
 Frozen trace:
 
