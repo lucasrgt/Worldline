@@ -1,0 +1,37 @@
+render-scene 1
+name feature-gui-block-light
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen inventory
+mouse-gui 10 10
+health 20
+air 300
+held 0
+hotbar 0 35 1 0
+hotbar 1 5 1 0
+inv 9 35 1 0
+inv 10 5 1 0
+inv 11 1 1 0
+
+roi wool-top 274 246 14 6 1 1
+roi wool-left 270 257 8 10 1 1
+roi wool-right 284 257 8 8 1 1
+roi planks-top 310 246 14 6 1 1
+roi planks-left 306 257 8 10 1 1
+roi planks-right 320 257 8 8 1 1
+roi stone-top 346 246 14 6 1 1
+roi stone-left 342 257 8 10 1 1
+roi stone-right 356 257 8 8 1 1
+
+# Visual criterion: GUI block icon lighting. Beta lights GUI blocks with RenderHelper's two
+# directional lights under a 120-degree X rotation, so the top, left and right faces of a white
+# wool, plank and stone icon have three distinct brightnesses (no single counts, no stack text).

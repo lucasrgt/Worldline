@@ -1,0 +1,28 @@
+render-scene 1
+name feature-face-light
+world flat
+seed 17320110707
+preload 3
+camera -2.0 68.6 -1.0 -35.0 40.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -6 63 -4 8 63 10 1 0
+fill 0 64 2 2 66 4 35 0
+
+roi top 360 160 100 40 5 2
+roi left 320 250 80 60 4 3
+roi right 452 230 48 60 2 3
+
+# Visual criterion: world face shading. A 3x3x3 white wool cube in full sky light with fast
+# graphics (no smooth lighting): the top face and the two side faces in view carry Beta's per-face
+# multipliers 1.0, 0.8 and 0.6 on the same texture.
