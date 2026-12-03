@@ -25,7 +25,7 @@ variants, and two Ornithe variants have `server-simulation` evidence.
 | `wire` | Protocol 14 single-client 14-stage and two-client 5-stage sessions | No coverage in the PIN | official only | Lockstep replay of a wire session (see other open items) | Cross-oracle checks |
 | `worldgen` | 9x9 chunks for six seeds, Overworld and Nether, generation, population and lighting | Mapped twin: 1400/1470 vanilla41 raw (1400/1427 reachable, 98.1%; union 1407/1427, 98.6%) | official and mapped match | Other dimensions' edge cases, tick-only biome spawns | Lazuli worldgen tests (`m111`, `m121` cross-check) |
 | `saves` | 22 save cases (fresh, scripted, round-trip, autosave/unload, recovery, regions, Nether, players, lock, Alpha convert, maps, 8 TileEntities, atomic swap, sector limits); 26 NBT schemas | Mapped twin 1062/1209 lines (87.8%), 308/408 raw (308/365 reachable, 84.4%) branches | official and mapped match, 2 runs each | Dead `ChunkLoader[tmp_chunk.dat]` path, open-region `>= 256` cache eviction, client live map packet pixels | Lazuli persistence |
-| `rendering` | 172 render-oracle scenes, 831 frames (world, entities, HUD, screens, settings, overlays, renderers, pixel noise), and the `options.txt` round trip | Census renderer items 53/65 covered | official and mapped match, 2 runs each | Pixel-level consumers | None |
+| `rendering` | 202 render-oracle scenes, 1338 frames (world, entities, HUD, screens, settings, overlays, renderers, pixel noise, visual criteria), and the `options.txt` round trip | Census renderer items 53/65 covered | official and mapped match, 2 runs each | Pixel-level consumers | None |
 
 ## Minecraft 1.2.5
 
