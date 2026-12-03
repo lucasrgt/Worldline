@@ -8,8 +8,11 @@ import java.util.Set;
 import jdk.internal.org.objectweb.asm.Opcodes;
 import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
 import jdk.internal.org.objectweb.asm.tree.ClassNode;
+import jdk.internal.org.objectweb.asm.tree.JumpInsnNode;
+import jdk.internal.org.objectweb.asm.tree.LookupSwitchInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodInsnNode;
 import jdk.internal.org.objectweb.asm.tree.MethodNode;
+import jdk.internal.org.objectweb.asm.tree.TableSwitchInsnNode;
 
 /**
  * Loads official Beta 1.7.3 client JaCoCo 0.8.12 XML coverage into canonical RetroMCP class and
@@ -62,6 +65,7 @@ final class ModSurfaceB173Jacoco {
       pos = end + 8;
     }
     propagateBridgeMethods(mappings, clientJar, out.coveredClasses, out.coveredMethods);
+    propagateSyntheticAccessors(mappings, clientJar, out.coveredClasses, out.coveredMethods);
     return out;
   }
 
@@ -147,6 +151,67 @@ final class ModSurfaceB173Jacoco {
         }
       }
     }
+  }
+
+  /**
+   * Marks {@code ACC_SYNTHETIC | ACC_STATIC} outer-class accessors (omitted from JaCoCo XML) as
+   * covered when an executed method invokes them unconditionally in its entry basic block.
+   */
+  private static void propagateSyntheticAccessors(
+      TinyMappings mappings,
+      Map<String, ClassNode> clientJar,
+      Set<String> coveredClasses,
+      Set<String> coveredMethods) {
+    for (ClassNode node : clientJar.values()) {
+      String namedCls = ModSurface125Index.mapOrSelf(mappings.clientToNamed, node.name);
+      if (node.methods == null || !coveredClasses.contains(namedCls)) {
+        continue;
+      }
+      for (MethodNode mn : node.methods) {
+        if (mn.instructions == null) {
+          continue;
+        }
+        String cMethod = EraJarIndex.resolveMethodName(
+            node.name, mn.name, mn.desc, clientJar, mappings.clientMethodToNamed);
+        String cKey = namedCls + "#" + cMethod + ":"
+            + TinyMappings.remapDescriptor(mn.desc, mappings.clientToNamed);
+        if (!coveredMethods.contains(cKey)) {
+          continue;
+        }
+        for (AbstractInsnNode insn = mn.instructions.getFirst();
+            insn != null; insn = insn.getNext()) {
+          int op = insn.getOpcode();
+          if (insn instanceof JumpInsnNode || insn instanceof TableSwitchInsnNode
+              || insn instanceof LookupSwitchInsnNode
+              || (op >= Opcodes.IRETURN && op <= Opcodes.RETURN) || op == Opcodes.ATHROW) {
+            break;
+          }
+          if (op == Opcodes.INVOKESTATIC && insn instanceof MethodInsnNode) {
+            MethodInsnNode mi = (MethodInsnNode) insn;
+            if (isSyntheticStatic(clientJar.get(mi.owner), mi.name, mi.desc)) {
+              String tNamed = ModSurface125Index.mapOrSelf(mappings.clientToNamed, mi.owner);
+              String tMethod = EraJarIndex.resolveMethodName(
+                  mi.owner, mi.name, mi.desc, clientJar, mappings.clientMethodToNamed);
+              String tDesc = TinyMappings.remapDescriptor(mi.desc, mappings.clientToNamed);
+              coveredMethods.add(tNamed + "#" + tMethod + ":" + tDesc);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private static boolean isSyntheticStatic(ClassNode cn, String name, String desc) {
+    if (cn == null || cn.methods == null) {
+      return false;
+    }
+    int mask = Opcodes.ACC_SYNTHETIC | Opcodes.ACC_STATIC;
+    for (MethodNode mn : cn.methods) {
+      if (name.equals(mn.name) && desc.equals(mn.desc)) {
+        return (mn.access & mask) == mask;
+      }
+    }
+    return false;
   }
 
   private static boolean isOverridable(ClassNode cn, String obfName, String obfDesc) {
