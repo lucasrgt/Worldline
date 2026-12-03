@@ -199,7 +199,7 @@ final class UnreachableEscapeStepper {
         return 0;
     }
 
-    private static int stepStore(UnreachableClassFile.Insn ins, int op, int[] loc, List<Integer> stk) {
+    static int stepStore(UnreachableClassFile.Insn ins, int op, int[] loc, List<Integer> stk) {
         Integer as = UnreachableFreshInstanceProofs.astoreSlot(ins);
         if (as != null) {
             int v = pop1(stk);

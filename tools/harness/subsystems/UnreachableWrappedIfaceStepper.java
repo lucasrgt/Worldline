@@ -130,7 +130,7 @@ final class UnreachableWrappedIfaceStepper {
             return 0;
         }
         if (op >= 21 && op <= 45) return stepLoad(ins, op, loc, stk);
-        if (op >= 54 && op <= 78) return stepStore(ins, op, loc, stk);
+        if (op >= 54 && op <= 78) return UnreachableEscapeStepper.stepStore(ins, op, loc, stk);
         if (op >= 46 && op <= 53) {
             if (!pop(stk, 2)) return -1;
             stk.add(OTHER); if (op == 47 || op == 49) stk.add(OTHER); return 0;
@@ -224,13 +224,6 @@ final class UnreachableWrappedIfaceStepper {
         stk.add(OTHER);
         if (op == 22 || op == 24 || (op >= 30 && op <= 33) || (op >= 38 && op <= 41)) stk.add(OTHER);
         return 0;
-    }
-
-    private static int stepStore(UnreachableClassFile.Insn ins, int op, int[] loc, List<Integer> stk) {
-        Integer as = UnreachableFreshInstanceProofs.astoreSlot(ins);
-        if (as != null) { int v = pop1(stk); if (v < 0) return -1; if (as < loc.length) loc[as] = v; return 0; }
-        boolean w = op == 55 || op == 57 || (op >= 63 && op <= 66) || (op >= 71 && op <= 74);
-        return pop(stk, w ? 2 : 1) ? 0 : -1;
     }
 
     private static boolean pushHandlers(UnreachableClassFile.Mth m, UnreachableClassFile.Insn ins,
