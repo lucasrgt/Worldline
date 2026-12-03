@@ -26,8 +26,8 @@ final class ClientstepBoot {
     if (script.soundAbove() || script.soundBelow())
       sound.enableSeams(script.soundAbove(), script.soundBelow(), mc.gameSettings);
     if (script.soundBelow()) {
-      ClientstepSeamOps.installSoundPools(sound);
       sound.loadSoundSettings(mc.gameSettings);
+      ClientstepSeamOps.installSoundPools(sound);
     }
     mc.texturePackList = new TexturePackList(mc, directory);
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
