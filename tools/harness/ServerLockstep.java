@@ -36,6 +36,7 @@ public final class ServerLockstep {
   private TwinJava twin;
   private Path mappedR8, agentJar;
   private final Map<String, String> confirmed = new java.util.concurrent.ConcurrentHashMap<>(); // case -> 4/4 commit
+  private final Map<String, String> differ = new java.util.concurrent.ConcurrentHashMap<>(); // case -> frozen hash
   private FreezeProof proof = FreezeProof.NONE;
 
   TwinJava twin() { return twin; }
@@ -68,8 +69,8 @@ public final class ServerLockstep {
         && !ServerLockstepCoverage.enabled(), "--server-lockstep " + selector);
     Files.createDirectories(out);
     twin = TwinJava.resolve();
-    require(!(twin.isCustom() && (selector.equals("freeze") || selector.startsWith("freeze-"))),
-        "freeze requires default JDK 21");
+    require(twin.recordsEvidence() || !(selector.equals("freeze") || selector.startsWith("freeze-")),
+        GameJdk.FREEZE);
     Path classes = new ServerLockstepBuild(root, out, game).build();
     Path[] r8 = twin.isModular() ? null : ServerLockstepBuild.prepareNonModular(root, classes, game, twin);
     mappedR8 = r8 == null ? null : r8[0];
@@ -79,8 +80,9 @@ public final class ServerLockstep {
       return;
     }
     if (!game.is125() && (selector.equals("verify-lighting") || selector.equals("freeze-lighting"))) {
-      System.out.print(evidence(classes, ServerLockstepSensitivity.lightScript(root), selector.startsWith("freeze")));
-      if (!twin.isCustom()) VerifyReceipt.write(root, "vanilla/lighting", selector, "4/4 MATCH", checked);
+      try { System.out.print(evidence(classes, ServerLockstepSensitivity.lightScript(root), freezes(selector))); }
+      finally { ObservedHashes.write(root, "vanilla/lighting", selector, twin.version(), checked, differ); }
+      if (twin.recordsEvidence()) VerifyReceipt.write(root, "vanilla/lighting", selector, "4/4 MATCH", checked);
       return;
     }
     ServerLockstepSpawn.Launcher spawn = (script, trace, world) -> launch(classes, "official", script, trace, world,
@@ -100,9 +102,9 @@ public final class ServerLockstep {
     if (selector.equals("verify") || selector.equals("freeze")) {
       List<Path> scripts = evidenceScripts();
       String entry = (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation";
-      if (selector.equals("freeze") && !ServerLockstepCoverage.enabled() && !twin.isCustom()) // same JDK only
+      if (selector.equals("freeze") && !ServerLockstepCoverage.enabled() && twin.recordsEvidence())
         proof = FreezeProof.load(root, VerifyReceipt.receipts(root, entry), List.of("artifacts",
-            "tools/harness/lockstep/" + game.mappedSources));
+            "tools/harness/lockstep/" + game.mappedSources), twin.version()); // same game and host JDK only
       int parallel = Integer.parseInt(System.getenv().getOrDefault("WORLDLINE_LOCKSTEP_PARALLEL", "1"));
       require(parallel >= 1 && parallel <= 4, "WORLDLINE_LOCKSTEP_PARALLEL must be 1..4");
       require(parallel == 1 || !ServerLockstepCoverage.enabled(), "coverage runs one script at a time");
@@ -125,10 +127,11 @@ public final class ServerLockstep {
         } catch (java.util.concurrent.ExecutionException error) {
           failures.add(error.getCause().getMessage());
         }
+      ObservedHashes.write(root, entry, selector, twin.version(), checked, differ); // even when a case differs
       require(failures.isEmpty(), String.join("; ", failures));
       String proofs = confirmed.isEmpty() ? "" : " (" + (checked.size() - confirmed.size()) + " run 4/4, "
           + confirmed.size() + " confirmed against their 4/4 run)";
-      if (!twin.isCustom())
+      if (twin.recordsEvidence())
         VerifyReceipt.write(root, entry, selector, "4/4 MATCH" + proofs, checked, confirmed);
       if (ServerLockstepCoverage.enabled())
         ServerLockstepCoverage.aggregate(root, out, scripts.stream().map(ServerLockstep::stem).toList(),
@@ -169,6 +172,7 @@ public final class ServerLockstep {
     String sha = agree(classes, script, null, freeze && base == null ? null : before, base != null);
     checked.put(name, sha);
     if (base != null) {
+      if (!sha.equals(before)) differ.put(name, before);
       require(sha.equals(before), name + " diverged from its frozen sha256 " + before + ": " + sha);
       confirmed.put(name, base);
       return "  confirmed " + name + ": 1 official process, MATCH, 4/4 at " + base.substring(0, 9) + "\n";
@@ -184,6 +188,7 @@ public final class ServerLockstep {
     require(Files.isRegularFile(frozen), "frozen hash is missing: " + root.relativize(frozen));
     String expected = Files.readString(frozen, StandardCharsets.UTF_8).trim();
     if (!expected.equals(sha)) {
+      differ.put(name, expected);
       if (twin.isCustom())
         System.out.println("  [DIFF jdk" + twin.major() + "] " + name + ": 4 processes, twins MATCH, jdk"
             + twin.major() + " sha256 " + sha + ", frozen jdk21 " + expected);
@@ -235,8 +240,7 @@ public final class ServerLockstep {
           for (int index = 0; index < processes.size(); index++)
             ServerLockstepProcesses.finish(processes, traces, index);
         Path world = out.resolve("runs/" + name + "-" + twin + "-" + run), trace;
-        if (Files.exists(world))
-          SafeTreeDelete.delete(world);
+        if (Files.exists(world)) SafeTreeDelete.delete(world);
         Files.createDirectories(world);
         trace = out.resolve(name + "-" + twin + "-" + run + ".trace");
         Map<String, String> mode = reference ? ServerLockstepProcesses.reference(kept)
@@ -266,10 +270,8 @@ public final class ServerLockstep {
       }
     if (ServerLockstepCoverage.enabled())
       synchronized (ServerLockstep.class) {
-        if (variant == null)
-          ServerLockstepCoverage.report(root, out, name, game);
-        else
-          ServerLockstepModCoverage.report(root, out, name, game, variant);
+        if (variant == null) ServerLockstepCoverage.report(root, out, name, game);
+        else ServerLockstepModCoverage.report(root, out, name, game, variant);
       }
     // keep one agreed copy for local consumers (a fast reference already is one); drop the other runs
     if (!reference)
@@ -279,8 +281,7 @@ public final class ServerLockstep {
     for (String twin : twins)
       for (int run = 1; run <= 2; run++) {
         Path world = out.resolve("runs/" + name + "-" + twin + "-" + run);
-        if (Files.exists(world))
-          SafeTreeDelete.delete(world);
+        if (Files.exists(world)) SafeTreeDelete.delete(world);
       }
     return sha;
   }
@@ -292,8 +293,7 @@ public final class ServerLockstep {
         : official.toString();
     List<String> policy = new ArrayList<>(game.policyLines(side));
     policy.addAll(extraPolicy);
-    if (variant != null)
-      policy.addAll(variant.prepare(world));
+    if (variant != null) policy.addAll(variant.prepare(world));
     if (variant != null && variant.launch.equals("knot")) {
       Path twinDir = ServerLockstepKnot.preparedTwin(variant);
       List<String> options = ServerLockstepAgent.options(agentJar, twinDir, List.of(), policy, world);
@@ -334,13 +334,14 @@ public final class ServerLockstep {
     }
   }
 
+  private static boolean freezes(String selector) { return selector.startsWith("freeze"); }
+
   private static String stem(Path script) {
     String name = script.getFileName().toString();
     return name.endsWith(".script") ? name.substring(0, name.length() - ".script".length()) : name;
   }
 
   private static void require(boolean condition, String message) {
-    if (!condition)
-      throw new IllegalStateException(message);
+    if (!condition) throw new IllegalStateException(message);
   }
 }

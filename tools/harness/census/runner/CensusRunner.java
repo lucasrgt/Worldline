@@ -44,7 +44,7 @@ public final class CensusRunner {
     boolean freeze = "freeze".equals(args[0]);
     VerifyMode.require(!freeze, args[0]);
     twin = TwinJava.resolve();
-    CensusProcess.require(!(freeze && twin.isCustom()), "freeze requires default JDK 21");
+    CensusProcess.require(!freeze || twin.recordsEvidence(), GameJdk.FREEZE);
     Files.createDirectories(out);
     JarInfo jar = verifyOfficialJar();
     Path classes = buildTwins(jar.path());
@@ -58,13 +58,21 @@ public final class CensusRunner {
     }
     List<Path> runOutputs = runFourProcesses(classes, jar);
     CensusEvidence.agreeAll(runOutputs);
+    java.util.Map<String, String> observed = new java.util.TreeMap<>(), differ = new java.util.TreeMap<>();
+    for (String rel : CensusEvidence.RELATIVE_FILES) {
+      Path frozen = censusRoot.resolve(rel);
+      observed.put(rel, HexDigest.sha256Hex(Files.readAllBytes(runOutputs.get(0).resolve(rel))));
+      if (!freeze && Files.isRegularFile(frozen) && Files.mismatch(frozen, runOutputs.get(0).resolve(rel)) != -1L)
+        differ.put(rel, HexDigest.sha256Hex(Files.readAllBytes(frozen)));
+    }
+    ObservedHashes.write(root, "census", freeze ? "freeze" : "verify", twin.version(), observed, differ);
     if (freeze) {
       CensusEvidence.freeze(censusRoot, runOutputs.get(0));
       System.out.println("entity/item census: froze "
           + CensusEvidence.RELATIVE_FILES.size()
           + " TSV files (4 processes MATCH, max 2 concurrent JVMs)");
     } else {
-      CensusEvidence.verify(censusRoot, runOutputs.get(0), twin.isCustom());
+      CensusEvidence.verify(censusRoot, runOutputs.get(0), true); // lists every differing file, then fails
       System.out.println("entity/item census: verified "
           + CensusEvidence.RELATIVE_FILES.size()
           + " TSV files (" + VerifyMode.agreement("4 processes MATCH, max 2 concurrent JVMs") + "), ALL MATCH");

@@ -35,6 +35,7 @@ final class VerifyFastCanary {
         .redirectErrorStream(true).redirectOutput(log.toFile());
     builder.environment().put(VerifyMode.ENV, "fast");
     builder.environment().put(VerifyMode.EVIDENCE_ENV, copy.toString());
+    GameJdk.load(root).selectTwin(root, "vanilla/server-simulation", builder.environment());
     builder.environment().remove("DISPLAY");
     builder.environment().remove("WAYLAND_DISPLAY");
     Process process = builder.start();

@@ -56,9 +56,7 @@ public final class SavesRunner {
   private void execute(String command) throws Exception {
     VerifyMode.require(command.equals("verify"), command);
     twin = TwinJava.resolve();
-    if (command.equals("freeze") && twin.isCustom()) {
-      throw new IllegalStateException("freeze requires default JDK 21");
-    }
+    if (command.equals("freeze") && !twin.recordsEvidence()) throw new IllegalStateException(GameJdk.FREEZE);
     if (!twin.isModular()) {
       Path mappedR8 = TwinJava.compileMappedRelease8(root, game.id, classes.resolve("mapped-r8"), false);
       Path preMapped = TwinJava.runPreRewrite(root, classes.resolve("launcher"), List.of(),
@@ -154,22 +152,22 @@ public final class SavesRunner {
         outcomes.get("scripted-world-stop").snapshots,
         outcomes.get("roundtrip-reload-stop").snapshots));
     Path localDir = root.resolve("local/evidence").resolve(game.id).resolve("vanilla/saves");
-    if (freeze) {
-      SavesEvidence.freeze(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas);
-    } else {
-      SavesEvidence.verify(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas,
-          twin.isCustom());
-    }
     Map<String, String> cases = new TreeMap<String, String>();
     for (Map<String, String> group : Arrays.asList(digests, diffs, agreedSchemas)) {
       for (Map.Entry<String, String> entry : group.entrySet()) {
         cases.put(entry.getKey(), SavesEvidence.sha256(entry.getValue()));
       }
     }
-    if (!twin.isCustom()) {
+    ObservedHashes.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/saves", freeze ? "freeze" : "verify",
+        twin.version(), cases,
+        freeze ? Collections.<String, String>emptyMap() : ObservedHashes.differing(cases, name -> Arrays.asList(
+            evidenceDir.resolve(name + ".digest"), evidenceDir.resolve(name), evidenceDir.resolve("schemas/" + name)),
+            text -> !RoundTripDiffSummary.isSummary(text)));
+    if (freeze) SavesEvidence.freeze(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas);
+    else SavesEvidence.verify(root, evidenceDir, localDir, game.cases, digests, diffs, agreedSchemas, true); // all
+    if (twin.recordsEvidence())
       VerifyReceipt.write(root, (game.is125() ? "1.2.5/" : "") + "vanilla/saves", freeze ? "freeze" : "verify",
           "4/4 MATCH", cases);
-    }
   }
 
   private static final class CaseOutcome {

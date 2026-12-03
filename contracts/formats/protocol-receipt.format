@@ -2,7 +2,7 @@
 # written beside suite.tsv by a protocol replay and bound by the entry's PIN (it is one of the
 # 1.2.5 protocol entry's evidence files). The two games' writers record different counters:
 # b1.7.3 (ExternalConformance --qualify protocol) the suite rows it replayed, 1.2.5
-# (Protocol29Runner) its scenarios. No Worldline code reads its keys back.
+# (Protocol29Runner) its scenarios. Only EvidencePin.seal reads one key back: game.jdk (GameJdk.seal).
 format protocol-receipt
 status stable
 versions 1
@@ -26,6 +26,8 @@ key domain domain required
 key suite.sha256 sha256 required
 key official.server.sha256 sha256 required
 key jdk token required
+# The game JDK of the replayed server (TwinJava.version); absent before it (the harness JDK).
+key game.jdk token optional
 key passed uint required
 key failed uint required
 # b1.7.3

@@ -24,6 +24,8 @@ final class ClientstepVariants {
   static void run(ClientstepWorkspace w, ClientstepBuild build, ClientstepTwins twins,
       Path classes, String id, boolean freeze) throws Exception {
     ClientstepVariant variant = ClientstepVariant.load(w.root, id);
+    require(!w.twin.isCustom(), "client variant " + id + " launches on the harness JDK (ClientstepVariantTwins),"
+        + " never on WORLDLINE_TWIN_JAVA; it stays on the secondary JDK (jdk.secondary in its PIN)");
     Path agentJar = build.buildAgent(classes);
     ClientstepVariantTwins variantTwins = new ClientstepVariantTwins(w, classes);
     if (variant.launch.equals("knot"))
@@ -44,6 +46,7 @@ final class ClientstepVariants {
         w.root.relativize(traces) + " does not list the cases " + cases.keySet());
     Map<String, String> produced = new TreeMap<String, String>();
     List<String> failures = new ArrayList<String>();
+    Map<String, String> observed = new TreeMap<String, String>(), differ = new TreeMap<String, String>();
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
       String name = entry.getKey();
       Path script = entry.getValue();
@@ -53,6 +56,9 @@ final class ClientstepVariants {
             w.root.relativize(script) + " does not name mod-config " + variant.configHash());
       }
       String sha = variantTwins.agree(script, variant, agentJar);
+      observed.put(name, sha);
+      if (check && !expected.get(name).equals(sha))
+        differ.put(name, expected.get(name));
       if (variant.claim.equals("loader-neutral") && only == null) {
         try {
           checkNeutral(w, twins, variant, name, script, sha);
@@ -64,12 +70,17 @@ final class ClientstepVariants {
       } else if (variant.claim.equals("loader-neutral") && only != null) {
         reportNeutralSingle(w, twins, variant, name, script, sha);
       }
-      require(!check || expected.get(name).equals(sha),
-          id + " " + name + " diverged from its frozen sha256 " + expected.get(name) + ": " + sha);
+      if (check && !expected.get(name).equals(sha)) { // every case still runs; the run fails after the last
+        failures.add(id + " " + name + " diverged from its frozen sha256 " + expected.get(name) + ": " + sha);
+        System.out.println("  " + failures.get(failures.size() - 1));
+        continue;
+      }
       produced.put(name, sha);
       System.out.println("  " + id + " " + name + ": 2 " + variant.twin()
           + " processes, MATCH, sha256 " + sha);
     }
+    ObservedHashes.write(w.root, id + "/client-simulation", freeze ? "freeze" : "verify", w.twin.version(),
+        observed, differ);
     if (!failures.isEmpty()) {
       StringBuilder joined = new StringBuilder();
       for (int i = 0; i < failures.size(); i++) {
@@ -90,9 +101,7 @@ final class ClientstepVariants {
 
   private static void checkNeutral(ClientstepWorkspace w, ClientstepTwins twins,
       ClientstepVariant variant, String name, Path script, String sha) throws Exception {
-    String vanilla = new String(
-        Files.readAllBytes(script.resolveSibling(ClientstepWorkspace.stem(script) + ".sha256")),
-        StandardCharsets.UTF_8).trim();
+    String vanilla = vanilla(w, twins, script);
     String divergence = variant.properties.getProperty("neutral.divergence." + name, "").trim();
     String label = variant.id + " " + name;
     if (sha.equals(vanilla)) {
@@ -112,9 +121,7 @@ final class ClientstepVariants {
 
   private static void reportNeutralSingle(ClientstepWorkspace w, ClientstepTwins twins,
       ClientstepVariant variant, String name, Path script, String sha) throws Exception {
-    String vanilla = new String(
-        Files.readAllBytes(script.resolveSibling(ClientstepWorkspace.stem(script) + ".sha256")),
-        StandardCharsets.UTF_8).trim();
+    String vanilla = vanilla(w, twins, script);
     if (sha.equals(vanilla)) {
       System.out.println("  " + variant.id + " " + name + ": EXACT VANILLA MATCH");
       return;
@@ -123,6 +130,18 @@ final class ClientstepVariants {
     System.out.println("  " + variant.id + " " + name + ": differs from vanilla at tick "
         + diff.tick + " line " + diff.line + "\n    vanilla: " + diff.left
         + "\n    variant: " + diff.right);
+  }
+
+  /**
+   * The vanilla hash a variant is compared with: the frozen one, or, when the vanilla evidence is on another
+   * game JDK than this run (a variant on the secondary JDK after the canonical reseal), a vanilla run here.
+   */
+  private static String vanilla(ClientstepWorkspace w, ClientstepTwins twins, Path script) throws Exception {
+    String frozen = new String(Files.readAllBytes(script.resolveSibling(ClientstepWorkspace.stem(script)
+        + ".sha256")), StandardCharsets.UTF_8).trim();
+    if (GameJdk.major(GameJdk.load(w.root).evidenceJdk(w.root, "vanilla/client-simulation")) == w.twin.major())
+      return frozen;
+    return HexDigest.sha256Hex(Files.readAllBytes(twins.referenceVanilla(script, null)));
   }
 
   private static Diff diffWithVanilla(ClientstepWorkspace w, ClientstepTwins twins,

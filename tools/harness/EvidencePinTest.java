@@ -18,6 +18,7 @@ public final class EvidencePinTest {
         testWrongPinPathFailsClosed();
         testMissingGameArtifactDescriptorFailsClosed();
         testSchema3KeyRule();
+        testGameJdk();
         System.out.println("  evidence pin self-test: passed");
     }
 
@@ -80,8 +81,46 @@ public final class EvidencePinTest {
         }
     }
 
+    /**
+     * The game JDK: a seal takes the canonical build from a full receipt of the sealed evidence, a receipt of
+     * another game JDK fails the gate, and canonical evidence fails a PIN still on the secondary JDK.
+     */
+    private static void testGameJdk() throws Exception {
+        Path root = Files.createTempDirectory("worldline-pin-jdk-");
+        String java8 = "1.8.0_514-b01", key = "evidence/1.2.5/vanilla/protocol/";
+        try {
+            seedFixture(root, M125_SRV, M125_CLI, key + "PIN");
+            Files.writeString(root.resolve(key + "suite.tsv"), "java8-suite\n", StandardCharsets.UTF_8);
+            String hash = EvidencePin.evidenceHash(root, java.util.List.of(key + "suite.tsv"));
+            write(root, key + "receipts/freeze.properties", "schema=2\ngame=1.2.5\nvariant=vanilla\n"
+                    + "domain=protocol\nmode=full\njdk=21.0.13+9-LTS\ngame.jdk=" + java8 + "\nevidence.sha256="
+                    + hash + "\n");
+            write(root, key + "receipts/verify.properties", "schema=2\ngame=1.2.5\nvariant=vanilla\n"
+                    + "domain=protocol\nmode=full\njdk=21.0.13+9-LTS\nevidence.sha256=" + hash + "\n");
+            EvidencePin.seal(root, "1.2.5/vanilla/protocol");
+            String pin = Files.readString(root.resolve(key + "PIN"), StandardCharsets.UTF_8);
+            if (!pin.contains("\njdk=temurin-" + java8 + "\n"))
+                throw new IllegalStateException("a seal did not adopt the canonical game JDK: " + pin);
+            if (Files.exists(root.resolve(key + "receipts/verify.properties")))
+                throw new IllegalStateException("a seal kept a receipt of another game JDK");
+            EvidencePin.verify(root);
+            write(root, key + "receipts/verify.properties", "schema=2\ngame=1.2.5\nvariant=vanilla\n"
+                    + "domain=protocol\nmode=full\njdk=21.0.13+9-LTS\nevidence.sha256=" + hash + "\n");
+            expectFail(() -> EvidencePin.verify(root), "ran on game JDK 21.0.13+9");
+            Files.delete(root.resolve(key + "receipts/verify.properties"));
+            Path policy = root.resolve(GameJdk.FILE);
+            Files.writeString(policy, Files.readString(policy, StandardCharsets.UTF_8)
+                    .replace("evidence=pending", "evidence=canonical"), StandardCharsets.UTF_8);
+            expectFail(() -> EvidencePin.verify(root), "reseal it on temurin-" + java8);
+        } finally {
+            SafeTreeDelete.delete(root);
+        }
+    }
+
     private static void seedFixture(Path root, String pin125Srv, String pin125Cli,
             String pin125Path) throws Exception {
+        write(root, GameJdk.FILE, Files.readString(Path.of("").toAbsolutePath().resolve(GameJdk.FILE),
+                StandardCharsets.UTF_8).replace("evidence=canonical", "evidence=pending"));
         write(root, "artifacts/minecraft-b1.7.3-server.properties", "expected.sha256=" + B173_SRV + "\n");
         write(root, "artifacts/minecraft-b1.7.3-client.properties", "expected.sha256=" + B173_CLI + "\n");
         write(root, "artifacts/minecraft-1.2.5-server.properties", "expected.sha256=" + M125_SRV + "\n");
@@ -125,7 +164,7 @@ public final class EvidencePinTest {
                 "official.server.sha256=" + srv,
                 "official.client.sha256=" + cli,
                 "mapped.twin=retromcp",
-                "jdk=21",
+                "jdk=temurin-21.0.13+9",
                 "evidence.sha256=" + hash,
                 "inputs=synthetic",
                 "twins=official,mapped",

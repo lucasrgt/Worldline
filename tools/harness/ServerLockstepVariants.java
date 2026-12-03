@@ -45,6 +45,8 @@ final class ServerLockstepVariants {
         + " does not list the cases " + cases.keySet());
     List<String> failures = new java.util.ArrayList<>();
     List<String> completed = new java.util.ArrayList<>();
+    Map<String, String> observed = new TreeMap<>(), differ = new TreeMap<>(); // ObservedHashes, even on failure
+    String key = (game.id.equals("b1.7.3") ? "" : game.id + "/") + id + "/server-simulation";
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
       require(!variant.claim.equals("native-era")
           || Files.readAllLines(entry.getValue()).contains("mod-config " + variant.configHash()),
@@ -52,7 +54,10 @@ final class ServerLockstepVariants {
       String name = entry.getKey(), sha = lockstep.agree(classes, entry.getValue(), variant,
           check ? expected.get(name) : null);
       completed.add(id + "-" + stem(entry.getValue()));
-      if (variant.claim.equals("loader-neutral") && !lockstep.twin().isCustom())
+      observed.put(name, sha);
+      if (check && !expected.get(name).equals(sha))
+        differ.put(name, expected.get(name));
+      if (variant.claim.equals("loader-neutral") && lockstep.twin().recordsEvidence())
         try {
           neutral(lockstep, root, classes, game, variant, name, entry.getValue(), sha);
         } catch (IllegalStateException error) { // report every case before failing
@@ -83,6 +88,7 @@ final class ServerLockstepVariants {
       System.out.println("  " + id + " " + name + ": " + VerifyMode.agreement("2 " + variant.twin()
           + " processes, MATCH") + ", sha256 " + sha);
     }
+    ObservedHashes.write(root, key, freeze ? "freeze" : "verify", lockstep.twin().version(), observed, differ);
     require(failures.isEmpty(), String.join("; ", failures));
     if (ServerLockstepCoverage.enabled())
       ServerLockstepModCoverage.aggregate(root, game.out(root), completed, game, variant);
@@ -94,15 +100,17 @@ final class ServerLockstepVariants {
       if (variant.local)
         ServerLockstepBaseline.sealLocalPin(root, variant, traces, cases.values());
     }
-    if (only == null && !variant.local && !lockstep.twin().isCustom()) // after a freeze has written traces.sha256
-      VerifyReceipt.write(root, (game.id.equals("b1.7.3") ? "" : game.id + "/") + id + "/server-simulation",
-          freeze ? "freeze" : "verify", "2/2 " + variant.twin() + " MATCH", produced);
+    if (only == null && !variant.local && lockstep.twin().recordsEvidence()) // after a freeze wrote traces.sha256
+      VerifyReceipt.write(root, key, freeze ? "freeze" : "verify", "2/2 " + variant.twin() + " MATCH", produced);
   }
 
   private static void neutral(ServerLockstep lockstep, Path root, Path classes, ServerLockstepGame game,
       ServerLockstepVariant variant, String name, Path script, String sha) throws Exception {
     String vanilla = Files.readString(script.resolveSibling(stem(script) + ".sha256"),
         StandardCharsets.UTF_8).trim();
+    String vanillaKey = (game.id.equals("b1.7.3") ? "" : game.id + "/") + "vanilla/server-simulation";
+    if (GameJdk.major(GameJdk.load(root).evidenceJdk(root, vanillaKey)) != lockstep.twin().major())
+      vanilla = lockstep.agree(classes, script, null); // vanilla's frozen hashes are on another game JDK: run it here
     String difference = variant.properties.getProperty("neutral.difference." + name, "").trim();
     String divergence = variant.properties.getProperty("neutral.divergence." + name, "").trim();
     String label = variant.id + " " + name;

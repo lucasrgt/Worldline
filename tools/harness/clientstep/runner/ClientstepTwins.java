@@ -122,7 +122,7 @@ final class ClientstepTwins {
     String name = ClientstepWorkspace.stem(script);
     official = w.officialJar(); // launch puts it on the class path, as agree and candidate do
     Path target = w.out.resolve(name + ".trace");
-    if (Files.isRegularFile(target)
+    if (expectedSha != null && Files.isRegularFile(target) // null: a live vanilla run on this game JDK
         && HexDigest.sha256Hex(Files.readAllBytes(target)).equals(expectedSha))
       return target;
     Path directory = w.out.resolve("runs/" + name + "-ref");
@@ -139,7 +139,7 @@ final class ClientstepTwins {
     }
     ClientstepWorkspace.require(process.exitValue() == 0, "vanilla reference failed: " + tail(log));
     String sha = HexDigest.sha256Hex(Files.readAllBytes(trace));
-    ClientstepWorkspace.require(sha.equals(expectedSha),
+    ClientstepWorkspace.require(expectedSha == null || sha.equals(expectedSha),
         name + " reference trace no longer matches frozen vanilla sha256 " + expectedSha + ": " + sha);
     Files.move(trace, target, StandardCopyOption.REPLACE_EXISTING);
     Files.deleteIfExists(log);

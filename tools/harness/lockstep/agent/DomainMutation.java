@@ -1,5 +1,4 @@
 import java.util.Map;
-import static java.util.Map.entry;
 import jdk.internal.org.objectweb.asm.Opcodes;
 import jdk.internal.org.objectweb.asm.Type;
 import jdk.internal.org.objectweb.asm.tree.AbstractInsnNode;
@@ -37,30 +36,35 @@ final class DomainMutation {
   }
 
   private static final String WRITE = "(Ljava/io/DataOutputStream;)V";
-  private static final Map<String, Site> SITES = Map.ofEntries(
-      entry("client-swing", insn("EntityPlayer", "swingItem", "()V", "swingProgressInt", "integer")),
-      entry("client-wheel", arg("InventoryPlayer", "changeCurrentItem", "(I)V", 1, "integer")),
-      entry("client-jump", insn("EntityLiving", "jump", "()V", "motionY", "jump")),
-      entry("client-pitch", arg("World", "playSoundAtEntity",
-          "(L" + MC + "Entity;Ljava/lang/String;FF)V", 4, "pitch")),
-      entry("client-damage", arg("EntityPlayer", "damageEntity", "(I)V", 1, "integer")),
-      entry("wire-time", insn("Packet4UpdateTime", "writePacketData", WRITE, "time", "wide")),
-      entry("wire-spawn-y", insn("Packet6SpawnPosition", "writePacketData", WRITE, "yPosition", "integer")),
-      entry("wire-health", insn("Packet8UpdateHealth", "writePacketData", WRITE, "healthMP", "integer")),
-      entry("wire-prechunk-z", insn("Packet50PreChunk", "writePacketData", WRITE, "yPosition", "integer")),
-      entry("save-stack-count", arg("NBTTagCompound", "setByte", "(Ljava/lang/String;B)V", 2, "stackCount")),
-      entry("save-time", arg("NBTTagCompound", "setLong", "(Ljava/lang/String;J)V", 2, "timeTag")),
-      entry("save-key-order", insn("NBTTagCompound", "writeTagContents",
-          "(Ljava/io/DataOutput;)V", "iterator", "keys")),
-      entry("terrain-ore-size", arg("WorldGenMinable", "<init>", "(II)V", 2, "integer")),
-      entry("terrain-lake-material", arg("WorldGenLakes", "<init>", "(I)V", 1, "integer")),
-      entry("terrain-tree-height", insn("WorldGenTrees", "generate", GEN, "nextInt", "integer")),
-      entry("terrain-cave-seed", insn("MapGenBase", "func_667_a", "(L" + MC + "IChunkProvider;L" + MC
-          + "World;II[B)V", "nextLong", "wide")),
-      entry("terrain-surface", insn("ChunkProviderGenerate", "replaceBlocksForBiome", "(II[B[L"
-          + MC + "BiomeGenBase;)V", "topBlock", "integer")),
-      entry("terrain-decoration-rng", insn("ChunkProviderGenerate", "populate", "(L" + MC + "IChunkProvider;II)V",
-          "nextInt", "draw")));
+  private static final Map<String, Site> SITES = sites();
+
+  private static Map<String, Site> sites() { // Java 8 API: the agent also runs in Temurin 8 twins
+    Map<String, Site> sites = new java.util.HashMap<String, Site>();
+    sites.put("client-swing", insn("EntityPlayer", "swingItem", "()V", "swingProgressInt", "integer"));
+    sites.put("client-wheel", arg("InventoryPlayer", "changeCurrentItem", "(I)V", 1, "integer"));
+    sites.put("client-jump", insn("EntityLiving", "jump", "()V", "motionY", "jump"));
+    sites.put("client-pitch", arg("World", "playSoundAtEntity",
+          "(L" + MC + "Entity;Ljava/lang/String;FF)V", 4, "pitch"));
+    sites.put("client-damage", arg("EntityPlayer", "damageEntity", "(I)V", 1, "integer"));
+    sites.put("wire-time", insn("Packet4UpdateTime", "writePacketData", WRITE, "time", "wide"));
+    sites.put("wire-spawn-y", insn("Packet6SpawnPosition", "writePacketData", WRITE, "yPosition", "integer"));
+    sites.put("wire-health", insn("Packet8UpdateHealth", "writePacketData", WRITE, "healthMP", "integer"));
+    sites.put("wire-prechunk-z", insn("Packet50PreChunk", "writePacketData", WRITE, "yPosition", "integer"));
+    sites.put("save-stack-count", arg("NBTTagCompound", "setByte", "(Ljava/lang/String;B)V", 2, "stackCount"));
+    sites.put("save-time", arg("NBTTagCompound", "setLong", "(Ljava/lang/String;J)V", 2, "timeTag"));
+    sites.put("save-key-order", insn("NBTTagCompound", "writeTagContents",
+          "(Ljava/io/DataOutput;)V", "iterator", "keys"));
+    sites.put("terrain-ore-size", arg("WorldGenMinable", "<init>", "(II)V", 2, "integer"));
+    sites.put("terrain-lake-material", arg("WorldGenLakes", "<init>", "(I)V", 1, "integer"));
+    sites.put("terrain-tree-height", insn("WorldGenTrees", "generate", GEN, "nextInt", "integer"));
+    sites.put("terrain-cave-seed", insn("MapGenBase", "func_667_a", "(L" + MC + "IChunkProvider;L" + MC
+          + "World;II[B)V", "nextLong", "wide"));
+    sites.put("terrain-surface", insn("ChunkProviderGenerate", "replaceBlocksForBiome", "(II[B[L"
+          + MC + "BiomeGenBase;)V", "topBlock", "integer"));
+    sites.put("terrain-decoration-rng", insn("ChunkProviderGenerate", "populate", "(L" + MC + "IChunkProvider;II)V",
+          "nextInt", "draw"));
+    return sites;
+  }
 
   static boolean supports(String mutant) {
     return SITES.containsKey(mutant);

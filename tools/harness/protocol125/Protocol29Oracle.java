@@ -86,7 +86,9 @@ public final class Protocol29Oracle {
         root.resolve("tools/harness/GameSlots.java"),
         root.resolve("tools/harness/VerifyMode.java"),
         root.resolve("tools/harness/VerifyReceipt.java"),
-        root.resolve("tools/harness/TwinJava.java")));
+        root.resolve("tools/harness/TwinJava.java"),
+        root.resolve("tools/harness/GameJdk.java"),
+        root.resolve("tools/harness/ObservedHashes.java")));
 
     String cp = classes.toString() + File.pathSeparator + harnessClasses.toString();
     List<String> cmd = new ArrayList<String>();

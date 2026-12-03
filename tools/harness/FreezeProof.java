@@ -16,8 +16,10 @@ import java.util.stream.Stream;
  * <p>The twins only differ in how the game classes were made: the official JAR, or the RetroMCP decompile
  * recompiled. Their agreement proves the case deterministic and the decompile faithful. That proof stays
  * valid while the case's script, the pinned toolchain ({@code artifacts/}: game JARs, RetroMCP, patched
- * Fernflower, mappings), the mapped twin's sources and the JDK stay the same. A case keeps its proof when
- * a full receipt of its entry ({@code mode=full}, {@code 4/4 MATCH}, the running JDK, a commit in HEAD's
+ * Fernflower, mappings), the mapped twin's sources and both JDKs stay the same: the harness JDK, which
+ * hashes and compiles the mapped twin, and the game JDK the twins run on (artifacts/toolchains/game-jdk
+ * .properties, WORLDLINE_TWIN_JAVA). A case keeps its proof when a full receipt of its entry
+ * ({@code mode=full}, {@code 4/4 MATCH}, the running harness JDK, the running game JDK, a commit in HEAD's
  * history) lists it with its current frozen hash and none of those paths changed since that commit. Its
  * official run must then reproduce the frozen hash. Every other case, and every case when
  * {@code WORLDLINE_FREEZE_FULL=1}, runs the full 4/4. A receipt names each confirmed case with the
@@ -35,17 +37,20 @@ final class FreezeProof {
     this.toolchain = toolchain;
   }
 
-  /** Reads the full verify and freeze receipts in {@code receipts}; toolchain paths are repository-relative. */
-  static FreezeProof load(Path root, Path receipts, List<String> toolchain) throws Exception {
-    return load(root, receipts, toolchain, "", "4/4 MATCH");
+  /**
+   * Reads the full verify and freeze receipts in {@code receipts}; toolchain paths are repository-relative and
+   * {@code gameJdk} is the version of the twin JVM (TwinJava.version).
+   */
+  static FreezeProof load(Path root, Path receipts, List<String> toolchain, String gameJdk) throws Exception {
+    return load(root, receipts, toolchain, "", "4/4 MATCH", gameJdk);
   }
 
   /**
    * As above, for the receipts {@code PREFIXverify} and {@code PREFIXfreeze} (a mode such as
    * {@code connect-} shares the directory) whose result starts with {@code agreement}.
    */
-  static FreezeProof load(Path root, Path receipts, List<String> toolchain, String prefix, String agreement)
-      throws Exception {
+  static FreezeProof load(Path root, Path receipts, List<String> toolchain, String prefix, String agreement,
+      String gameJdk) throws Exception {
     FreezeProof proof = new FreezeProof(root, toolchain);
     if ("1".equals(System.getenv("WORLDLINE_FREEZE_FULL")) || !Files.isDirectory(receipts))
       return proof;
@@ -62,6 +67,7 @@ final class FreezeProof {
       String commit = receipt.getProperty("commit", "");
       if (!"full".equals(receipt.getProperty("mode")) || !receipt.getProperty("result", "").startsWith(agreement)
           || !System.getProperty("java.runtime.version").equals(receipt.getProperty("jdk"))
+          || !GameJdk.normalize(gameJdk).equals(GameJdk.receiptJdk(receipt))
           || !commit.matches("[0-9a-f]{40}") || !proof.ancestor(commit))
         continue;
       for (String key : receipt.stringPropertyNames())

@@ -81,7 +81,8 @@ final class HarnessRelease8Check {
         String relPath = rel(root, source);
         if (relPath.startsWith("tools/harness/")) checked.add(relPath);
       }
-      if (unit.syntaxOnly) { parseRelease8(compiler, root, unit.name, sources); twinParsed++; continue; }
+      if (unit.syntaxOnly) { parseRelease8(compiler, root, unit.name, sources); twinParsed++; // and, with the
+        GameJdk.compileOnCanonical(root, unit.name, sources, outRoot.resolve(unit.name)); continue; } // JDK 8 API
       List<Path> cp = new ArrayList<>();
       boolean ready = true;
       for (String dep : unit.deps) {

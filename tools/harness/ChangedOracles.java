@@ -152,6 +152,14 @@ public final class ChangedOracles {
     return failed.isEmpty() ? 0 : 1;
   }
 
+  /** The manifest entry whose PIN names the game JDK of {@code id}'s evidence, or "-" for unpinned evidence. */
+  static String evidenceKey(String id) {
+    for (String[] extra : EXTRA)
+      if (extra[0].equals(id))
+        return extra[1];
+    return id;
+  }
+
   private int execute(Target target) throws Exception {
     List<String> command = new ArrayList<>(target.command());
     command.set(0, Path.of(System.getProperty("java.home"), "bin", "java").toString());
@@ -162,6 +170,10 @@ public final class ChangedOracles {
         command.size())));
     ProcessBuilder builder = new ProcessBuilder(command).directory(root.toFile()).inheritIO();
     builder.environment().put(VerifyMode.ENV, "fast");
+    String evidence = evidenceKey(target.id());
+    GameJdk.load(root).selectTwin(root, evidence, builder.environment()); // the JDK the frozen hashes are on
+    System.out.println("changed oracles: " + target.id() + " game JDK "
+        + GameJdk.pinValue(GameJdk.load(root).evidenceJdk(root, evidence)));
     if (target.command().contains("--server-lockstep")) // one process per case: two cases at once, longest first
       builder.environment().putIfAbsent("WORLDLINE_LOCKSTEP_PARALLEL", "2");
     builder.environment().remove("DISPLAY");

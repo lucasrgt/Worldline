@@ -73,6 +73,8 @@ public final class EntityItemCensus {
     sources.add(root.resolve("tools/harness/GameSlots.java"));
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
     sources.add(root.resolve("tools/harness/TwinJava.java"));
+    sources.add(root.resolve("tools/harness/GameJdk.java"));
+    sources.add(root.resolve("tools/harness/ObservedHashes.java"));
     Path out = root.resolve(".worldline/census/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);
