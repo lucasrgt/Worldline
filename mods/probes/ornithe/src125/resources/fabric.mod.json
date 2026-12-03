@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "worldline-probe-ornithe",
+  "version": "1.0.0",
+  "name": "Worldline Ornithe Probe",
+  "description": "First-party deterministic Worldline probe exercising Ornithe 1.2.5 hooks.",
+  "authors": [
+    "Worldline"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "worldline.probe.ornithe.WorldlineOrnitheProbe"
+    ],
+    "server": [
+      "worldline.probe.ornithe.WorldlineOrnitheServerProbe"
+    ]
+  },
+  "mixins": [
+    "worldline-probe-ornithe.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "1.2.5"
+  }
+}

@@ -53,11 +53,21 @@ public final class LockstepAgent implements ClassFileTransformer {
   @Override
   public byte[] transform(ClassLoader loader, String name, Class<?> redefined, ProtectionDomain domain,
       byte[] bytes) {
-    if (loader == null || loader == platform || loader == system || name == null)
+    if (loader == null || loader == platform || name == null)
       return null;
     if (name.startsWith("sun/reflect/Generated")
         && "sun.reflect.DelegatingClassLoader".equals(loader.getClass().getName()))
       return null;
+    if (loader == system) {
+      if (!policy.remapped() || !"net/fabricmc/loader/impl/game/patch/GameTransformer".equals(name))
+        return null;
+      try {
+        return LockstepRewriter.fixGameTransformer(bytes);
+      } catch (Throwable error) {
+        refuse("transforming " + name + " failed: " + error);
+        return null;
+      }
+    }
     try {
       LockstepPolicy.Source source = policy.source(name, domain);
       if (source == null)
