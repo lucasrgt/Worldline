@@ -1,5 +1,7 @@
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
@@ -11,16 +13,22 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
- * Manages a single untouched official Minecraft 1.2.5 dedicated-server JVM in an isolated temp
- * directory on an ephemeral loopback port. Never runs more than one server process at once.
+ * Manages a single untouched official Minecraft 1.2.5 dedicated-server JVM (with optional Forge
+ * loader archive and first-party probe JAR overlay) in an isolated temp directory on an ephemeral
+ * loopback port. Never runs more than one server process at once.
  */
 final class Protocol29Server implements AutoCloseable {
   static final String SEED = "125290040";
   static final String MOTD = "Worldline Protocol 29 Smoke";
   static final int MAX_PLAYERS = 8;
+  private static volatile Path defaultForgeZip;
+  private static volatile Path defaultProbeModJar;
 
   private final Path runDir;
   private final int port;
@@ -47,6 +55,55 @@ final class Protocol29Server implements AutoCloseable {
     boolean whiteList = false;
     boolean preSeedThunderFlat = false;
     String[] ops = new String[0];
+    Path forgeZip = defaultForgeZip;
+    Path probeModJar = defaultProbeModJar;
+  }
+
+  static void configureForge(Path root) throws IOException {
+    defaultForgeZip = resolveDescriptorArchive(root,
+        "artifacts/loaders/forge-3.3.8.152-server-1.2.5.properties");
+    defaultProbeModJar = resolveDescriptorArchive(root,
+        "artifacts/mods/worldline-probe-forge-125.properties");
+    Protocol29CodecWorld.forge4096BlockChange = true;
+  }
+
+  static List<Path> activeExtraClassFiles() {
+    List<Path> out = new ArrayList<Path>();
+    if (defaultForgeZip != null) {
+      out.add(defaultForgeZip);
+    }
+    if (defaultProbeModJar != null) {
+      out.add(defaultProbeModJar);
+    }
+    return out;
+  }
+
+  private static Path resolveDescriptorArchive(Path root, String descriptorRel)
+      throws IOException {
+    Properties props = new Properties();
+    try (InputStream in = Files.newInputStream(root.resolve(descriptorRel))) {
+      props.load(in);
+    }
+    String expectedSha = props.getProperty("expected.sha256", "").trim();
+    Path bucket = root.resolve("local/mods").resolve(expectedSha);
+    if (!Files.isDirectory(bucket)) {
+      throw new IllegalStateException("missing artifact cache dir: " + bucket);
+    }
+    List<Path> files;
+    try (Stream<Path> stream = Files.list(bucket)) {
+      files = stream.filter(Files::isRegularFile)
+          .filter(p -> p.toString().endsWith(".zip") || p.toString().endsWith(".jar"))
+          .sorted().collect(Collectors.toList());
+    }
+    if (files.size() != 1) {
+      throw new IllegalStateException("expected 1 archive in " + bucket + ", found " + files.size());
+    }
+    Path archive = files.get(0);
+    String actualSha = Protocol29Digest.sha256File(archive);
+    if (!expectedSha.equals(actualSha)) {
+      throw new IllegalStateException("SHA-256 mismatch for " + archive + ": " + actualSha);
+    }
+    return archive;
   }
 
   static Protocol29Server start(Path baseWorkDir, String tag, Path serverJar, String levelType,
@@ -73,7 +130,12 @@ final class Protocol29Server implements AutoCloseable {
     if (cfg.preSeedThunderFlat) {
       Protocol29WireExtra.writeThunderFlatLevelDat(runDir);
     }
-    srv.launch(serverJar, tag);
+    if (cfg.probeModJar != null) {
+      Path modsDir = runDir.resolve("mods");
+      Files.createDirectories(modsDir);
+      Files.copy(cfg.probeModJar, modsDir.resolve(cfg.probeModJar.getFileName()));
+    }
+    srv.launch(serverJar, cfg, tag);
     return srv;
   }
 
@@ -157,7 +219,7 @@ final class Protocol29Server implements AutoCloseable {
     Files.write(runDir.resolve("ops.txt"), opBuf.toString().getBytes(StandardCharsets.UTF_8));
   }
 
-  private void launch(Path serverJar, String tag) throws Exception {
+  private void launch(Path serverJar, Config cfg, String tag) throws Exception {
     List<String> cmd = new ArrayList<String>();
     cmd.add(Protocol29Digest.twinExecutable());
     cmd.add("-Djava.awt.headless=true");
@@ -169,8 +231,14 @@ final class Protocol29Server implements AutoCloseable {
     if (jacoco != null) {
       cmd.add(jacoco);
     }
-    cmd.add("-jar");
-    cmd.add(serverJar.toString());
+    if (cfg.forgeZip != null) {
+      cmd.add("-cp");
+      cmd.add(cfg.forgeZip.toString() + File.pathSeparator + serverJar.toString());
+      cmd.add("net.minecraft.server.MinecraftServer");
+    } else {
+      cmd.add("-jar");
+      cmd.add(serverJar.toString());
+    }
     cmd.add("nogui");
     ProcessBuilder pb = new ProcessBuilder(Protocol29Digest.jvmCommand(cmd))
         .directory(runDir.toFile())
@@ -183,7 +251,10 @@ final class Protocol29Server implements AutoCloseable {
     Thread pump = new Thread(this::pumpOutput, "p29-server-log");
     pump.setDaemon(true);
     pump.start();
-    awaitLogSince(0, "Done (", 60);
+    if (cfg.probeModJar != null) {
+      awaitLogSince(0, "WORLDLINE_FORGE_PROTO_PROBE_LOADED", 60);
+    }
+    awaitLogSince(0, "Done (", cfg.forgeZip != null ? 90 : 60);
   }
 
   private void pumpOutput() {

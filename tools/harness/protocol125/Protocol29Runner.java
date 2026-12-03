@@ -18,8 +18,6 @@ import java.util.Map;
  * official 1.2.5 server JAR and fails hard if Run 1 SHA-256 != Run 2 SHA-256.
  */
 public final class Protocol29Runner {
-  private static final String EVIDENCE_DIR = "evidence/1.2.5/vanilla/protocol";
-
   private Protocol29Runner() {
   }
 
@@ -27,14 +25,16 @@ public final class Protocol29Runner {
     try {
       if (arguments.length < 5) {
         throw new IllegalArgumentException(
-            "expected <root> <workDir> <serverJar> <expectedSha> <mode> [--scenario <id>]");
+            "expected <root> <workDir> <serverJar> <expectedSha> <mode> "
+                + "[--variant <id>] [--scenario <id>]");
       }
       Path root = Paths.get(arguments[0]);
       Path workDir = Paths.get(arguments[1]);
       Path serverJar = Paths.get(arguments[2]);
       String expectedSha = arguments[3];
       String mode = arguments[4];
-      String only = parseScenarioFilter(arguments);
+      String variant = parseOption(arguments, "--variant", "vanilla");
+      String only = parseOption(arguments, "--scenario", null);
       Protocol29Digest.requireVerifyMode("verify".equals(mode), mode);
 
       String actualSha = Protocol29Digest.sha256File(serverJar);
@@ -46,18 +46,25 @@ public final class Protocol29Runner {
         runSelfTest();
         return;
       }
-      List<Protocol29Scenario.Spec> specs = selectScenarios(only);
+      if ("forge-1.2.5".equals(variant)) {
+        Protocol29Server.configureForge(root);
+      }
+      String manifestKey = "1.2.5/" + variant + "/protocol";
+      Path evDir = root.resolve("evidence").resolve(manifestKey);
+      List<Protocol29Scenario.Spec> specs = selectScenarios(variant, only);
       if ("dry-run".equals(mode)) {
         runDryRun(workDir, serverJar, specs);
       } else if ("verify".equals(mode)) {
-        runVerify(root, workDir, serverJar, specs, only);
+        runVerify(root, workDir, serverJar, manifestKey, evDir, specs, only);
       } else if ("freeze".equals(mode)) {
         if (only != null || !Protocol29Digest.twinRecords()) {
-          throw new IllegalStateException("freeze requires the full suite on the canonical game JDK or JDK 21");
+          throw new IllegalStateException(
+              "freeze requires the full suite on the canonical game JDK or JDK 21");
         }
-        runFreeze(root, workDir, serverJar, actualSha, specs);
+        runFreeze(root, workDir, serverJar, actualSha, variant, manifestKey, evDir, specs);
       } else if ("coverage".equals(mode)) {
-        Protocol29Coverage.run(root, workDir, serverJar, specs);
+        Protocol29Coverage.run(root, workDir, serverJar,
+            Protocol29Server.activeExtraClassFiles(), specs);
       } else {
         throw new IllegalArgumentException("unknown mode: " + mode);
       }
@@ -68,8 +75,8 @@ public final class Protocol29Runner {
     }
   }
 
-  private static List<Protocol29Scenario.Spec> selectScenarios(String only) {
-    List<Protocol29Scenario.Spec> all = Protocol29Catalog.all();
+  private static List<Protocol29Scenario.Spec> selectScenarios(String variant, String only) {
+    List<Protocol29Scenario.Spec> all = Protocol29Catalog.forVariant(variant);
     if (only == null) {
       return all;
     }
@@ -85,13 +92,13 @@ public final class Protocol29Runner {
     return out;
   }
 
-  private static String parseScenarioFilter(String[] args) {
+  private static String parseOption(String[] args, String flag, String fallback) {
     for (int i = 5; i < args.length; i++) {
-      if ("--scenario".equals(args[i]) && i + 1 < args.length) {
+      if (flag.equals(args[i]) && i + 1 < args.length) {
         return args[i + 1];
       }
     }
-    return null;
+    return fallback;
   }
 
   private static DualResult executeRuns(Path workDir, Path serverJar,
@@ -125,12 +132,11 @@ public final class Protocol29Runner {
         + " scenarios 2/2 byte-identical");
   }
 
-  private static void runVerify(Path root, Path workDir, Path serverJar,
-      List<Protocol29Scenario.Spec> specs, String only) throws Exception {
+  private static void runVerify(Path root, Path workDir, Path serverJar, String manifestKey,
+      Path evDir, List<Protocol29Scenario.Spec> specs, String only) throws Exception {
     boolean fast = Protocol29Digest.fastMode();
     boolean custom = Protocol29Digest.twinCustom();
     int runs = fast ? 1 : 2;
-    Path evDir = root.resolve(EVIDENCE_DIR);
     Path outTraces = custom ? Files.createDirectories(workDir.resolve("traces")) : null;
     Map<String, String[]> frozen = loadSuiteTsv(evDir.resolve("suite.tsv"));
     Map<String, String> digests = new LinkedHashMap<String, String>();
@@ -163,13 +169,13 @@ public final class Protocol29Runner {
       System.out.println("  [VERIFIED " + runs + "/" + runs + "] " + spec.id
           + " sha256=" + res.sha256 + " (" + res.elapsedMs + "ms)");
     }
-    Protocol29Digest.writeObserved(root, "verify", observed, differ);
+    Protocol29Digest.writeObserved(root, manifestKey, "verify", observed, differ);
     if (!diffs.isEmpty()) {
       throw new IllegalStateException("protocol29 jdk" + Protocol29Digest.twinMajor() + ": "
           + diffs.size() + " scenario(s) differed from their frozen evidence: " + diffs);
     }
     if (!fast && Protocol29Digest.twinRecords() && only == null) {
-      Protocol29Digest.writeReceipt(root, "1.2.5/vanilla/protocol", "verify",
+      Protocol29Digest.writeReceipt(root, manifestKey, "verify",
           specs.size() + "/" + specs.size() + " scenarios, 2/2 official MATCH", digests);
     }
     System.out.println("Protocol 29 verify passed: " + specs.size() + "/" + specs.size()
@@ -178,12 +184,13 @@ public final class Protocol29Runner {
   }
 
   private static void runFreeze(Path root, Path workDir, Path serverJar, String serverSha,
-      List<Protocol29Scenario.Spec> specs) throws Exception {
-    Path evDir = root.resolve(EVIDENCE_DIR);
+      String variant, String manifestKey, Path evDir, List<Protocol29Scenario.Spec> specs)
+      throws Exception {
     Path tracesDir = evDir.resolve("traces");
     Files.createDirectories(tracesDir);
     StringBuilder tsv = new StringBuilder();
-    tsv.append("# Protocol 29 suite (1.2.5, vanilla, mod-scoped): frozen official signals and digests.\n");
+    tsv.append("# Protocol 29 suite (1.2.5, " + variant
+        + ", mod-scoped): frozen official signals and digests.\n");
     tsv.append("# Every row ran twice sequentially against official minecraft-1.2.5-server.jar.\n");
     tsv.append("scenario\tpillar\tsignature\tsignal\n");
 
@@ -204,7 +211,7 @@ public final class Protocol29Runner {
     String suiteSha = Protocol29Digest.sha256(tsvBytes);
     String receipt = "schema=1\n"
         + "game=1.2.5\n"
-        + "variant=vanilla\n"
+        + "variant=" + variant + "\n"
         + "domain=protocol\n"
         + "suite.sha256=" + suiteSha + "\n"
         + "official.server.sha256=" + serverSha + "\n"
@@ -215,8 +222,9 @@ public final class Protocol29Runner {
         + "passed=" + specs.size() + "\n"
         + "failed=0\n";
     Files.write(evDir.resolve("receipt.properties"), receipt.getBytes(StandardCharsets.UTF_8));
-    Protocol29Digest.writeObserved(root, "freeze", digests, java.util.Collections.<String, String>emptyMap());
-    Protocol29Digest.writeReceipt(root, "1.2.5/vanilla/protocol", "freeze",
+    Protocol29Digest.writeObserved(root, manifestKey, "freeze", digests,
+        java.util.Collections.<String, String>emptyMap());
+    Protocol29Digest.writeReceipt(root, manifestKey, "freeze",
         specs.size() + "/" + specs.size() + " scenarios, 2/2 official MATCH", digests);
     System.out.println("Protocol 29 freeze wrote " + evDir + " (suite.sha256=" + suiteSha + ")");
   }

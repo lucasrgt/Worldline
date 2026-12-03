@@ -129,9 +129,9 @@ final class Protocol29Digest {
   }
 
   /** ObservedHashes.write: every scenario's hash, and the frozen one of each that differs. */
-  static void writeObserved(Path root, String command, Map<String, String> cases, Map<String, String> differ)
-      throws Exception {
-    OBSERVED_WRITE.invoke(null, root, "1.2.5/vanilla/protocol", command, twinVersion(), cases, differ);
+  static void writeObserved(Path root, String key, String command, Map<String, String> cases,
+      Map<String, String> differ) throws Exception {
+    OBSERVED_WRITE.invoke(null, root, key, command, twinVersion(), cases, differ);
   }
 
   private static synchronized Object twin() throws Exception {

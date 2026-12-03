@@ -75,6 +75,19 @@ final class Protocol29WireExtra {
     Protocol29WireWrite.sendPositionLook(out, mx, -999.0D, -999.0D, mz, yaw, pitch, onGround);
   }
 
+  static void sendTileEntityData(DataOutputStream out, int x, int y, int z, int action,
+      int c1, int c2, int c3) throws IOException {
+    out.writeByte(0x84);
+    out.writeInt(x);
+    out.writeShort(y);
+    out.writeInt(z);
+    out.writeByte(action);
+    out.writeInt(c1);
+    out.writeInt(c2);
+    out.writeInt(c3);
+    out.flush();
+  }
+
   /**
    * Parses GZIP-compressed ItemStack NBT and returns the number of valid enchantment entries
    * ({@code id >= 0}, {@code lvl >= 1}) inside {@code tag/ench}.
