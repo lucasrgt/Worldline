@@ -323,14 +323,12 @@ the descriptor guards on those counts did. One official replay of each matched.
 | `m608-farmland-dry-set` | dry farmland reverts to dirt | 12,000 | 42,800 | `8.39e-10` |
 | `m609-sapling-dark-halt-set` | 1 of 7 lit saplings stages | 8,000 | 36,400 | `9.88e-10` |
 
-`m571`, `m343` and `m594` keep their fixed windows (5.3% per wait, `1.2e-4` and `9.5e-5`). Polling
-their outcome over the wire used to fail: the client never saw the ore fade, the wool burn or the plank
-fire go out, while the region file the server saved right after held the changed block. The cause was
-the adapter. When ten or more blocks of one chunk change in one server tick, Beta 1.7.3 sends a
-Packet51 sub-volume (for example `pos=(0,62,0) size=(16,26,16)`) instead of Packet52, and the block
-cache dropped every sub-volume. The cache now merges them. Through the wire proxy, `m606` saw its
-spread cell turn to fire 51 only inside such a sub-volume, never in a Packet53 or Packet52, and now
-passes in 8 polls. Converting the three fixed windows to polling is still to do.
+`m571` and `m343` now poll their outcome (9,600 and 8,000 polls), and `m594` polls the plank
+fire's expiry after its fixed 2,400-tick netherrack hold. Polling over the wire works because the
+block cache merges Packet51 sub-volumes: when ten or more blocks of one chunk change in one server
+tick, Beta 1.7.3 sends a Packet51 sub-volume (for example `pos=(0,62,0) size=(16,26,16)`) instead
+of Packet52, and the cache used to drop it. Through the wire proxy, `m606` saw its spread cell
+turn to fire 51 only inside such a sub-volume.
 
 `m577` needs up to 3,600 s of polling, so `tools/smoke/DataDrivenCycle.java` accepts a child timeout
 up to 7,200 s.
@@ -340,7 +338,35 @@ movement, and a login is immune for 60 server ticks. When the six contact ticks 
 window, no damage came, the client sent nothing while it waited, and the server dropped it after
 its 30 s socket timeout. The scenario now sustains 65 ticks before the contact.
 
-`m574-mushroom-spread-set` moved to the lockstep case `mushroom-spread`. Also still open:
-`b173-mushroom-random-tick-conformance-cycle` (its signal names `bounded-windows=40x400`, and the
-functional census binds ten mushroom claims to it), the 8-kill drop loops (their signals name
-`kills<=8`), and `m360` fishing.
+`m574-mushroom-spread-set` moved to the lockstep case `mushroom-spread`.
+
+## Requalification fixes
+
+Each fix below removes or controls the source of variation; no expected value was loosened. A
+bound was raised only where vanilla itself varies, the bound is the derived `< 1e-9` value and
+the checked outcome stays exact. Each smoke's `MAP.md` gives its reason under `Determinism:`.
+
+| Scenario | Source of variation | Fix |
+| --- | --- | --- |
+| `b173-lifecycle-provider-cycle` | Every heartbeat told the server the actor was airborne, so `EntityPlayer` divided dig speed by 5; the obsidian row needed 1,500 ticks and the 26-row cycle used 637 to 648 s of its 660 s child budget on an idle host | Lifecycle digs send grounded ticks, as a standing client does, and poll the break on them |
+| `m555-torch-burnout-set` | The first invert stayed inside `BlockRedstoneTorch`'s 100-tick window, so the window closed near the wool poke and vanilla relit the torch | The invert ages out on Packet4 time; eight powered turn-offs are counted and the unlit torch is required on every tick |
+| `m594-netherrack-fire-persist-set` | The plank fire's lifetime is random | Fixed 2,400-tick netherrack hold, then a poll for the plank expiry (5,480 ticks in all) |
+| `m643-multiplayer-sleep-quorum` | `level.dat` is written from the Nether's frozen WorldInfo copy, so it always holds 18000 | Morning is the Packet4 time both sleepers and a fresh login receive; `level.dat` must hold 18000 |
+| `m634-cross-lane-seed-matrix` | The hash covered cells that ticks change | Tick-mutable blocks are left out, sand and gravel are projected to where they land, two equal snapshots are required |
+| `m599-torch-wash-set`, `m415-water-cobble-set` | Frozen with the lossy Packet51 cache | The flow cell's first state, `8:1` and `10:2`, arrives in a sub-volume |
+| `m570-repeater-diode-set` | Fixed sleeps | Forward conduction is polled; reverse isolation is checked after a hold past the repeater delay |
+| `m134`, `m652` portal smokes | The portal timer advances only while the client sends movement | Movement continues until Packet9 arrives |
+| `m60`, `m61`, `m62`, `m63`, `m67` | Fixed waits after `/give` and an undrained landing spot | Dry ground chosen from the seeded terrain; each grant awaited in the inventory |
+| `m276`, `m449`, `m450`, `m451`, `m452`, `m457`, `m458`, `m461`, `m464` | The 60-tick login invulnerability | The smoke waits 65 ticks before the contact |
+| Drop loops (`m150`, `m388`, `m389`, `m409`, `m411`, `m421`, `m422`, `m423`, `m444`) | `dropFewItems` rolls `nextInt(3)` | 19 kills (20 for two species) with an exact per-kill check; mobs are followed from their movement packets |
+| `m412-slime-split-set` | A spawner slime has size 1, 2 or 4 | Only size-1 parents are retried (19 kills); the first larger parent must split |
+| `b173-mushroom-random-tick-conformance-cycle` | Mushroom spread is a random tick (181 pairs per row) | 80 windows of 1,150 ticks per row (`1.6e-10`), child budget 7,200 s |
+| `b173-gold-shovel-harvest-lifecycle-cycle` | Gravel drops flint with p = 1/10 from the unseeded world RNG | The drop matrix accepts exactly gravel or flint |
+| `m360-fishing-catch-set` | Blind recasts | The reel waits for the bite velocity packet |
+
+Rejected proposals, each of which loosened a check: `m594` `hold<=5480` or `hold<=5600` (the poll
+could end before 2,400 ticks), `m555` accepting the first unlit sample, `m570` returning before the
+repeater delay, `m634` swapping in other chunks while still hashing ice and logs, `m423` 30 kills,
+`m412` and `m458` at Peaceful (the official `getCanSpawnHere` refuses slimes larger than size 1
+there). Proposed difficulty changes to `m307`, `m605`, `m585` and `m467` were not taken; those
+smokes keep their frozen values.

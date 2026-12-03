@@ -16,8 +16,8 @@ allow-nether=false the Nether world keeps its own WorldInfo copy at the time-set
 value and save-all writes level.dat from it last, so level.dat always holds
 18000. Morning is therefore checked on the Packet4 time both sleepers receive
 after the wake and the time a fresh login receives, and the smoke requires
-level.dat to hold exactly 18000. This takes the Prompt 30 resolution, which is
-stricter than the fresh-login-only check of Prompt 52.
+level.dat to hold exactly 18000. The live checks on both sleepers are
+stricter than a fresh-login check alone.
 
 Frozen signal: `players=2,beds=2,night=18000,hold<=400ticks,open-quorum=no-skip,completed-quorum=morning,wake=both,morning=packet4-day-range,saved-level-dat=18000,disconnect=clean`.
 

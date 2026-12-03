@@ -36,6 +36,6 @@ Determinism: each case hashes only cells that no tick changes. It leaves out
 fluids, logs, leaves, plants, fire, snow, ice, cactus and reeds, projects sand
 and gravel to the cell where they would land, and takes the occupancy only after
 two equal snapshots 15 ticks apart. The nonair count is the count of those tick-
-stable solid cells. This is the Prompt 30 resolution, frozen from two identical
-official runs. The Prompt 52 version was rejected: it swapped in other chunks
-and still hashed ice and logs, which water freezing and lava fire change.
+stable solid cells. It is frozen from two identical
+official runs. A version that swapped in other chunks was rejected: it
+still hashed ice and logs, which water freezing and lava fire change.
