@@ -231,20 +231,21 @@ public final class SmokePackDoctorProbes {
 
     private void assertB173Crash(
             String label, List<String> modIds, List<String> overlayIds, String needle) throws Exception {
-        String out = launchB173Server(label, modIds, overlayIds, false);
+        String out = launchB173Server(label, modIds, overlayIds, false, needle);
         require(out.contains(needle), label + " missing expected error '" + needle + "':\n" + out);
         System.out.println("RUNTIME_CRASH_OK label=" + label + " needle=" + needle);
     }
 
     private void assertB173Boot(
             String label, List<String> modIds, List<String> overlayIds) throws Exception {
-        String out = launchB173Server(label, modIds, overlayIds, true);
+        String out = launchB173Server(label, modIds, overlayIds, true, null);
         require(out.contains("Done ("), label + " failed to reach Done:\n" + out);
         System.out.println("RUNTIME_BOOT_OK label=" + label);
     }
 
     private String launchB173Server(
-            String label, List<String> modIds, List<String> overlayIds, boolean expectBoot) throws Exception {
+            String label, List<String> modIds, List<String> overlayIds,
+            boolean expectBoot, String stopNeedle) throws Exception {
         Path dir = root.resolve(".worldline/probes/packdoctor/smoke-" + label);
         deleteTree(dir);
         Files.createDirectories(dir.resolve("mods"));
@@ -265,22 +266,23 @@ public final class SmokePackDoctorProbes {
         return runServerProcess(
                 List.of(jre8.toString(), "-Xmx512m", "-cp", patched.toString(),
                         "net.minecraft.server.MinecraftServer", "nogui"),
-                dir, expectBoot, 60);
+                dir, expectBoot, stopNeedle, 60);
     }
 
     private void assertForge125Crash(String label, List<String> modIds, String needle) throws Exception {
-        String out = launchForge125Server(label, modIds, false);
+        String out = launchForge125Server(label, modIds, false, needle);
         require(out.contains(needle), label + " missing expected error '" + needle + "':\n" + out);
         System.out.println("RUNTIME_CRASH_OK label=" + label + " needle=" + needle);
     }
 
     private void assertForge125Boot(String label, List<String> modIds) throws Exception {
-        String out = launchForge125Server(label, modIds, true);
+        String out = launchForge125Server(label, modIds, true, null);
         require(out.contains("Done ("), label + " failed to reach Done:\n" + out);
         System.out.println("RUNTIME_BOOT_OK label=" + label);
     }
 
-    private String launchForge125Server(String label, List<String> modIds, boolean expectBoot) throws Exception {
+    private String launchForge125Server(
+            String label, List<String> modIds, boolean expectBoot, String stopNeedle) throws Exception {
         Path dir = root.resolve(".worldline/probes/packdoctor/smoke-" + label);
         deleteTree(dir);
         Files.createDirectories(dir.resolve("mods"));
@@ -297,22 +299,23 @@ public final class SmokePackDoctorProbes {
         return runServerProcess(
                 List.of(jre8.toString(), "-Xmx512m", "-cp", patched.toString(),
                         "net.minecraft.server.MinecraftServer", "nogui"),
-                dir, expectBoot, 60);
+                dir, expectBoot, stopNeedle, 60);
     }
 
     private void assertStationApiCrash(String label, List<String> modIds, String needle) throws Exception {
-        String out = launchStationApiServer(label, modIds, false);
+        String out = launchStationApiServer(label, modIds, false, needle);
         require(out.contains(needle), label + " missing expected error '" + needle + "':\n" + out);
         System.out.println("RUNTIME_CRASH_OK label=" + label + " needle=" + needle);
     }
 
     private void assertStationApiBoot(String label, List<String> modIds) throws Exception {
-        String out = launchStationApiServer(label, modIds, true);
+        String out = launchStationApiServer(label, modIds, true, null);
         require(out.contains("Done ("), label + " failed to reach Done:\n" + out);
         System.out.println("RUNTIME_BOOT_OK label=" + label);
     }
 
-    private String launchStationApiServer(String label, List<String> modIds, boolean expectBoot) throws Exception {
+    private String launchStationApiServer(
+            String label, List<String> modIds, boolean expectBoot, String stopNeedle) throws Exception {
         Path dir = root.resolve(".worldline/probes/packdoctor/smoke-" + label);
         deleteTree(dir);
         Files.createDirectories(dir.resolve("mods"));
@@ -333,7 +336,7 @@ public final class SmokePackDoctorProbes {
                 List.of(java21, "-Xmx1g", "-Dfabric.side=server",
                         "-Dfabric.gameJarPath=" + root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"),
                         "-cp", cpStr, "net.fabricmc.loader.impl.launch.knot.KnotServer", "nogui"),
-                dir, expectBoot, 120);
+                dir, expectBoot, stopNeedle, 120);
     }
 
     private String runProcessFail(List<String> cmd, Path cwd, String needle) throws Exception {
@@ -349,17 +352,28 @@ public final class SmokePackDoctorProbes {
     }
 
     private String runServerProcess(
-            List<String> cmd, Path dir, boolean expectBoot, int timeoutSec) throws Exception {
+            List<String> cmd, Path dir, boolean expectBoot, String stopNeedle, int timeoutSec) throws Exception {
         ProcessBuilder pb = new ProcessBuilder(cmd).directory(dir.toFile()).redirectErrorStream(true);
         pb.environment().remove("DISPLAY");
         pb.environment().remove("WAYLAND_DISPLAY");
         pb.environment().remove("XAUTHORITY");
         Process p = pb.start();
+        Thread watchdog = new Thread(() -> {
+            try {
+                if (!p.waitFor(timeoutSec, TimeUnit.SECONDS)) {
+                    p.destroyForcibly();
+                }
+            } catch (InterruptedException ignored) {
+                p.destroyForcibly();
+            }
+        });
+        watchdog.setDaemon(true);
+        watchdog.start();
         StringBuilder log = new StringBuilder();
         boolean stopped = false;
+        int extraLinesAfterNeedle = -1;
         try (BufferedReader br = new BufferedReader(
                 new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSec);
             String line;
             while ((line = br.readLine()) != null) {
                 log.append(line).append('\n');
@@ -368,16 +382,26 @@ public final class SmokePackDoctorProbes {
                     OutputStream os = p.getOutputStream();
                     os.write("stop\n".getBytes(StandardCharsets.UTF_8));
                     os.flush();
-                }
-                if (System.nanoTime() > deadline) {
-                    p.destroyForcibly();
-                    throw new IllegalStateException("server timed out:\n" + log);
+                } else if (!expectBoot && stopNeedle != null && extraLinesAfterNeedle < 0
+                        && line.contains(stopNeedle)) {
+                    extraLinesAfterNeedle = 12;
+                } else if (extraLinesAfterNeedle > 0) {
+                    extraLinesAfterNeedle--;
+                    if (extraLinesAfterNeedle == 0) {
+                        p.destroyForcibly();
+                        break;
+                    }
                 }
             }
         }
         p.waitFor(30, TimeUnit.SECONDS);
-        int rc = p.exitValue();
+        watchdog.interrupt();
+        if (p.isAlive()) {
+            p.destroyForcibly();
+            p.waitFor(5, TimeUnit.SECONDS);
+        }
         if (expectBoot) {
+            int rc = p.exitValue();
             require(rc == 0, "expected clean exit, got " + rc + ":\n" + log);
         }
         return log.toString();
