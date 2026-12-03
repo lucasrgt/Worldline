@@ -84,6 +84,28 @@ final class OfficialRenderEvents {
         RenderReflect.setInt(slime, uw.class, "c", delay);
         break;
       }
+      case "local-skin": {
+        xz other = (xz) tracked.get(Integer.parseInt(a[0]));
+        String label = a.length > 1 ? a[1] : other.l;
+        try (RenderLocalSkin skin = RenderLocalSkin.start()) {
+          String url = skin.url(label);
+          other.bA = url;
+          other.bB = null;
+          other.n = null;
+          mc.p.a(url, new rr());
+          RenderDeferred.drain();
+          skin.awaitServed();
+        }
+        break;
+      }
+      case "release-skin": {
+        xz other = (xz) tracked.get(Integer.parseInt(a[0]));
+        if (other.bA != null) {
+          mc.p.c(other.bA);
+          other.bA = null;
+        }
+        break;
+      }
       default:
         if (!RenderSceneEvents.apply(mc, world, tracked, event)) {
           throw new IllegalArgumentException("unknown event action: " + event.action());
