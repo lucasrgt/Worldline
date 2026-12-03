@@ -41,9 +41,8 @@ def _write_wrapper(path, java_bin, cp, extra_opts, agent_log):
             "-cp", cp, "net.minecraft.server.MinecraftServer", "nogui"]
     quoted = " ".join(f'"{a}"' for a in args)
     if agent_log is not None:
-        lines.append(
-            f'exec > >(awk -v f="{agent_log}" \'{{print; fflush(); if ($0 ~ /^SENSITIVITY_/) {{print >> f; fflush(f)}}}}\') 2>&1'
-        )
+        awk_prog = '{print; fflush(); if ($0 ~ /^SENSITIVITY_/) {print >> f; fflush(f)}}'
+        lines.append(f'exec > >(awk -v f="{agent_log}" \'{awk_prog}\') 2>&1')
     lines.append(f"exec {quoted}")
     path.write_text("\n".join(lines) + "\n")
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)

@@ -39,7 +39,8 @@ final class AtlasOps {
     if (k.equals("light-table")) return beforeVoidReturnThis(mutant, method, ORDER, "lightTable");
     if (k.equals("swap-height")) return beforeVoidReturnThis(mutant, method, ORDER, "swapHeightMap");
     if (k.equals("light-reverse-125")) return replaceLight125(mutant, method);
-    if (k.equals("light-set")) return wrapLightSet(mutant, method);
+    if (k.equals("light-prop")) return insertObjArg1(mutant, method, ORDER, "lightProp");
+    if (k.equals("light-skip-decay")) return replaceScheduleLight(mutant, method);
     if (k.equals("flush-sound")) return insertFlushSound(mutant, method);
     if (k.equals("tick-begin") || k.equals("tick-end")) return insertTickMark(method, k.equals("tick-begin"));
     return scanInsns(mutant, site, method);
@@ -202,18 +203,19 @@ final class AtlasOps {
     return 1;
   }
 
-  private static int wrapLightSet(String mutant, MethodNode m) {
+  private static int replaceScheduleLight(String mutant, MethodNode m) {
+    m.instructions.clear();
+    m.tryCatchBlocks.clear();
+    m.localVariables = null;
     InsnList c = new InsnList();
     c.add(new VarInsnNode(Opcodes.ALOAD, 0));
     c.add(new VarInsnNode(Opcodes.ALOAD, 1));
-    c.add(new VarInsnNode(Opcodes.ILOAD, 2));
-    c.add(new VarInsnNode(Opcodes.ILOAD, 3));
-    c.add(new VarInsnNode(Opcodes.ILOAD, 4));
-    c.add(new VarInsnNode(Opcodes.ILOAD, 5));
+    for (int i = 2; i <= 7; i++) c.add(new VarInsnNode(Opcodes.ILOAD, i));
     c.add(new LdcInsnNode(mutant));
-    c.add(hook(ORDER, "lightSet", "(Ljava/lang/Object;Ljava/lang/Object;IIIILjava/lang/String;)I"));
-    c.add(new VarInsnNode(Opcodes.ISTORE, 5));
-    m.instructions.insert(c);
+    c.add(hook(ORDER, "scheduleLightUpdate",
+        "(Ljava/lang/Object;Ljava/lang/Object;IIIIIILjava/lang/String;)V"));
+    c.add(new InsnNode(Opcodes.RETURN));
+    m.instructions.add(c);
     return 1;
   }
 

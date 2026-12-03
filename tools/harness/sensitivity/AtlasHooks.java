@@ -2,15 +2,18 @@ import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Single-shot candidate fault hooks with independent activation witnesses across all domains. */
 public final class AtlasHooks {
   private static final AtomicBoolean active = new AtomicBoolean();
+  private static final Set<Object> swapped = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
   private static volatile boolean inTick;
 
   static boolean take(String mutant, String detail) {
@@ -36,8 +39,7 @@ public final class AtlasHooks {
         || mutant.endsWith("-drop-block-meta") || mutant.endsWith("-drop-block-type")
         || mutant.endsWith("-mob-rot") || mutant.endsWith("-player-ping")
         || mutant.equals("save125-time") || mutant.endsWith("-last-played")
-        || mutant.equals("light-attenuation") || mutant.equals("light-sky-shadow")
-        || mutant.equals("light-block-emit") || mutant.equals("light-block-decay")
+        || mutant.equals("cli125-pitch") || mutant.equals("save125-swap-spawn-xy")
         || mutant.equals("terrain125-lake-material") || mutant.equals("terrain125-tree-height");
   }
 
@@ -140,6 +142,7 @@ public final class AtlasHooks {
 
   public static void swapIntFields(Object target, String a, String b, String mutant) {
     if (blocked(mutant) || target == null) return;
+    if (mutant.equals("save125-swap-spawn-xy") && !swapped.add(target)) return;
     try {
       Field fa = findField(target.getClass(), a);
       Field fb = findField(target.getClass(), b);

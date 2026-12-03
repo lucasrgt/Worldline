@@ -79,33 +79,44 @@ public final class AtlasOrderHooks {
     }
   }
 
-  public static int lightSet(Object chunk, Object skyBlock, int x, int y, int z, int value, String mutant)
-      throws ReflectiveOperationException {
-    if (AtlasHooks.blocked(mutant) || !AtlasHooks.ticking()) return value;
-    String kind = skyBlock.toString();
-    if (mutant.equals("light-block-emit") && "Block".equals(kind) && value == 15
-        && AtlasHooks.take(mutant, "clamped block emission 15 -> 14 at " + x + "," + y + "," + z)) {
-      return 14;
+  public static void lightProp(Object world, String mutant) throws ReflectiveOperationException {
+    if (AtlasHooks.isActive() || !AtlasHooks.ticking() || world == null) return;
+    Class<?> block = world.getClass().getClassLoader().loadClass("net.minecraft.src.Block");
+    if (mutant.equals("light-block-emit")) {
+      int[] vals = (int[]) AtlasHooks.findField(block, "lightValue").get(null);
+      if (vals[89] == 15 && AtlasHooks.take(mutant, "clamped glowstone lightValue[89] 15 -> 14")) vals[89] = 14;
+    } else if (mutant.equals("light-attenuation")) {
+      int[] opac = (int[]) AtlasHooks.findField(block, "lightOpacity").get(null);
+      if (opac[0] == 0 && AtlasHooks.take(mutant, "raised air lightOpacity[0] 0 -> 2")) opac[0] = 2;
+    } else if (mutant.equals("light-sky-shadow")) {
+      int[] opac = (int[]) AtlasHooks.findField(block, "lightOpacity").get(null);
+      if (opac[1] == 255 && AtlasHooks.take(mutant, "lowered stone lightOpacity[1] 255 -> 1")) opac[1] = 1;
     }
-    if (mutant.equals("light-attenuation") && "Block".equals(kind) && value > 1 && value < 15
-        && AtlasHooks.take(mutant, "attenuated block light " + value + " -> " + (value - 1))) {
-      return value - 1;
-    }
-    if (mutant.equals("light-sky-shadow") && "Sky".equals(kind) && value < 15
-        && AtlasHooks.take(mutant, "softened sky shadow " + value + " -> " + (value + 1))) {
-      return value + 1;
-    }
-    if (mutant.equals("light-block-decay") && "Block".equals(kind)) {
-      Method get = chunk.getClass().getMethod("getSavedLightValue", skyBlock.getClass(),
-          int.class, int.class, int.class);
-      int old = ((Integer) get.invoke(chunk, skyBlock, Integer.valueOf(x), Integer.valueOf(y),
-          Integer.valueOf(z))).intValue();
-      if (old > 0 && value < old
-          && AtlasHooks.take(mutant, "held decaying block light " + old + " -> " + (value + 1))) {
-        return Math.min(15, value + 1);
+  }
+
+  public static void scheduleLightUpdate(Object world, Object sky, int x0, int y0, int z0,
+      int x1, int y1, int z1, String mutant) throws Throwable {
+    ClassLoader cl = world.getClass().getClassLoader();
+    Class<?> wType = cl.loadClass("net.minecraft.src.World");
+    Class<?> skyEnum = cl.loadClass("net.minecraft.src.EnumSkyBlock");
+    if (!AtlasHooks.isActive() && "Block".equals(sky.toString())) {
+      int id = ((Integer) wType.getMethod("getBlockId", int.class, int.class, int.class)
+          .invoke(world, Integer.valueOf(x0), Integer.valueOf(y0), Integer.valueOf(z0))).intValue();
+      int saved = ((Integer) wType.getMethod("getSavedLightValue", skyEnum, int.class, int.class, int.class)
+          .invoke(world, sky, Integer.valueOf(x0), Integer.valueOf(y0), Integer.valueOf(z0))).intValue();
+      if (id == 0 && saved == 15
+          && AtlasHooks.take(mutant, "skipped block-light decay update at " + x0 + "," + y0 + "," + z0)) {
+        return;
       }
     }
-    return value;
+    Method m = wType.getMethod("func_484_a", skyEnum, int.class, int.class, int.class,
+        int.class, int.class, int.class, boolean.class);
+    try {
+      m.invoke(world, sky, Integer.valueOf(x0), Integer.valueOf(y0), Integer.valueOf(z0),
+          Integer.valueOf(x1), Integer.valueOf(y1), Integer.valueOf(z1), Boolean.TRUE);
+    } catch (InvocationTargetException failure) {
+      throw failure.getCause();
+    }
   }
 
   public static boolean decoSwap(Object gen, Object world, Random rand, int x, int y, int z, String mutant)

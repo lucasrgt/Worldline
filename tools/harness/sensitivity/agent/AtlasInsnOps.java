@@ -19,11 +19,13 @@ final class AtlasInsnOps {
     int hits = 0;
     for (AbstractInsnNode op : m.instructions.toArray()) {
       if (op instanceof FieldInsnNode) {
-        hits += fieldOp(mutant, s, m, (FieldInsnNode) op);
-        if (hits > 0 && !s.kind.equals("entity-id")) return hits;
+        int added = fieldOp(mutant, s, m, (FieldInsnNode) op);
+        hits += added;
+        if (added > 0 && !s.kind.equals("entity-id")) return hits;
       } else if (op instanceof MethodInsnNode) {
-        hits += callOp(mutant, s, m, (MethodInsnNode) op);
-        if (hits > 0 && !s.kind.equals("extra-rng") && !s.kind.equals("deco-swap")
+        int added = callOp(mutant, s, m, (MethodInsnNode) op);
+        hits += added;
+        if (added > 0 && !s.kind.equals("extra-rng") && !s.kind.equals("deco-swap")
             && !s.kind.equals("ore-swap-125") && !s.kind.equals("queue-sound")) return hits;
       }
     }

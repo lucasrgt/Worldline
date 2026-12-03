@@ -25,10 +25,10 @@ ATLAS_LEGACY_CASE_OVERRIDES = {
     "scheduled-order": "repeater-piston-race",
     "client-pitch": "perc-mobs",
     "terrain-ore-size": "real-start-m111-o",
-    "terrain-lake-material": "real-start-m111-o",
-    "terrain-tree-height": "real-start-m111-o",
-    "terrain-cave-seed": "real-start-m111-o",
-    "terrain-surface": "real-start-m111-o",
+    "terrain-lake-material": "real-start-gen-1-o",
+    "terrain-tree-height": "real-start-gen-1-o",
+    "terrain-cave-seed": "real-start-gen-1-o",
+    "terrain-surface": "real-start-gen-2-o",
     "terrain-decoration-rng": "real-start-m111-o",
 }
 
@@ -157,8 +157,8 @@ ATLAS_EXTRA = {
                           "Record raw on-disk NBT tag order alongside canonical NBT digest."),
     "save125-anvil-biome": ("1.2.5", "saves", "fresh-world", "nbt-tag",
                             "Record Anvil chunk Biomes byte array digest."),
-    "save125-swap-spawn-xz": ("1.2.5", "saves", "fresh-world", "swapped-field",
-                              "Record level.dat SpawnX and SpawnZ tags."),
+    "save125-swap-spawn-xy": ("1.2.5", "saves", "fresh-world", "swapped-field",
+                              "Record level.dat SpawnX and SpawnY tags."),
     "save125-extra-rng": ("1.2.5", "saves", "scripted-world", "rng-draw",
                           "Record RNG effects in 1.2.5 saved world."),
     "save125-last-played": ("1.2.5", "saves", "fresh-world", "nbt-tag",
@@ -275,7 +275,8 @@ ATLAS_EXTRA = {
 def terrain_manifest_for(directory, game):
     files = ("digests.sha256", "real-start-digests.sha256", "targeted-digests.sha256")
     if game == "b1.7.3":
-        files = ("digests.sha256", "origin-halo-digests.sha256", "real-start-digests.sha256", "targeted-digests.sha256")
+        files = ("digests.sha256", "origin-halo-digests.sha256",
+                 "real-start-digests.sha256", "targeted-digests.sha256")
     dim_map = {"0": "-o", "-1": "-n", "1": "-e"}
     entries = {}
     for filename in files:

@@ -35,15 +35,15 @@ final class AtlasCatalogA {
     addLightTick(map, "light-delay-tick", s(MC + "World", "func_6156_d", "()Z", "light-delay", "", "", 0));
     add(map, "light-swap-bounds", s(MC + "MetadataChunkBlock", "func_4107_a", "(L" + MC + "World;)V",
         "swap-int", "field_956_b", "field_962_c", 0));
-    addLightTick(map, "light-block-emit", s(MC + "Chunk", "setLightValue",
-        "(L" + MC + "EnumSkyBlock;IIII)V", "light-set", "", "", 0));
-    addLightTick(map, "light-attenuation", s(MC + "Chunk", "setLightValue",
-        "(L" + MC + "EnumSkyBlock;IIII)V", "light-set", "", "", 0));
+    addLightTick(map, "light-block-emit", s(MC + "MetadataChunkBlock", "func_4107_a", "(L" + MC + "World;)V",
+        "light-prop", "", "", 0));
+    addLightTick(map, "light-attenuation", s(MC + "MetadataChunkBlock", "func_4107_a", "(L" + MC + "World;)V",
+        "light-prop", "", "", 0));
     add(map, "light-extra-rng", s(MC + "World", "updateWeather", "()V", "extra-rng", "", "", 0));
-    addLightTick(map, "light-sky-shadow", s(MC + "Chunk", "setLightValue",
-        "(L" + MC + "EnumSkyBlock;IIII)V", "light-set", "", "", 0));
-    addLightTick(map, "light-block-decay", s(MC + "Chunk", "setLightValue",
-        "(L" + MC + "EnumSkyBlock;IIII)V", "light-set", "", "", 0));
+    addLightTick(map, "light-sky-shadow", s(MC + "MetadataChunkBlock", "func_4107_a", "(L" + MC + "World;)V",
+        "light-prop", "", "", 0));
+    addLightTick(map, "light-block-decay", s(MC + "World", "scheduleLightingUpdate",
+        "(L" + MC + "EnumSkyBlock;IIIIII)V", "light-skip-decay", "", "", 0));
 
     // Domain 4: b1.7.3 client-simulation (3 new + 6 legacy = 9)
     add(map, "cli-b173-extra-rng", s(MC + "World", "updateWeather", "()V", "extra-rng", "", "", 0));

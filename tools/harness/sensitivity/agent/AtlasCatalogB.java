@@ -27,8 +27,8 @@ final class AtlasCatalogB {
     add(map, "save125-key-order", s(MC + "NBTTagCompound", "write", D_OUT, "nbt-keys", "", "", 0));
     add(map, "save125-anvil-biome", s(MC + "NBTTagCompound", "setByteArray", "(Ljava/lang/String;[B)V",
         "nbt-biomes", "", "", 0));
-    add(map, "save125-swap-spawn-xz", s(MC + "WorldInfo", "updateTagCompound",
-        "(L" + MC + "NBTTagCompound;L" + MC + "NBTTagCompound;)V", "swap-int", "spawnX", "spawnZ", 0));
+    add(map, "save125-swap-spawn-xy", s(MC + "WorldInfo", "updateTagCompound",
+        "(L" + MC + "NBTTagCompound;L" + MC + "NBTTagCompound;)V", "swap-int", "spawnX", "spawnY", 0));
     add(map, "save125-extra-rng", s(MC + "World", "tickBlocksAndAmbiance", "()V", "extra-rng", "", "", 0));
     add(map, "save125-last-played", s(MC + "NBTTagCompound", "setLong", "(Ljava/lang/String;J)V",
         "nbt-long", "LastPlayed", "", 0));
