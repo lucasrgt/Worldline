@@ -1,0 +1,22 @@
+client-script 1
+# clientstep: publish-trace
+# Minecraft 1.2.5 AWT seam: captures RenderEngine missingtex drawString, missing-texture fallback, and PanelCrashReport.
+seed 12520120402
+world flat
+render frames
+trace 1
+awt-seam on
+rand-seed 741
+dist-seed 742
+math-seed 743
+entity-seed 744
+container-seed 745
+display-seed 746
+difficulty 1
+ticks 10
+digest-every 5
+entity-radius 8
+@ 0 tp 0.5 24 0.5
+@ 2 awt missing-tex /seam/nonexistent.png
+@ 4 awt crash general 1.2.5 client seam test crash
+@ 6 awt crash driver Mock 1.2.5 GL failure

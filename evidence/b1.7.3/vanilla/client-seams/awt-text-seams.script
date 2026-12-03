@@ -1,0 +1,22 @@
+client-script 1
+# clientstep: publish-trace
+# AWT seam: captures boot RenderEngine missingtex drawString, missing-texture fallback, and PanelCrashReport text.
+seed 17320110723
+world flat
+render frames
+trace 1
+awt-seam on
+rand-seed 721
+dist-seed 722
+math-seed 723
+entity-seed 724
+container-seed 725
+display-seed 726
+difficulty 1
+ticks 10
+digest-every 5
+entity-radius 8
+@ 0 tp 0.5 24 0.5
+@ 2 awt missing-tex /seam/nonexistent.png
+@ 4 awt crash general Client seam test crash
+@ 6 awt crash driver Mock GL failure

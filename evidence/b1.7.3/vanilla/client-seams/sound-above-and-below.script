@@ -1,0 +1,80 @@
+client-script 1
+# clientstep: publish-trace
+# Sound seam (both): exercises SoundManager (above) and headless paulscode.SoundSystem (below).
+seed 17320110721
+world flat
+render frames
+trace 1
+sound-seam both
+rand-seed 701
+dist-seed 702
+math-seed 703
+entity-seed 704
+container-seed 705
+display-seed 706
+difficulty 1
+ticks 160
+digest-every 80
+entity-radius 16
+# Elevated walkway with planks, grass, stone, wool, sand.
+@ 0 fill -2 22 -1 2 23 16 1 0
+@ 0 fill -2 24 -1 2 30 16 0 0
+@ 0 fill -1 23 0 1 23 2 5 0          # planks: step.wood
+@ 0 fill -1 23 3 1 23 5 2 0          # grass: step.grass
+@ 0 fill -1 23 6 1 23 8 1 0          # stone: step.stone
+@ 0 fill -1 23 9 1 23 11 35 0        # wool: step.cloth
+@ 0 fill -1 23 12 1 23 14 12 0       # sand: step.sand
+@ 0 set 2 24 7 1 0                   # target stone to dig
+@ 0 give 0 278 1 0                   # diamond pickaxe
+@ 0 give 1 5 2 0                     # planks to place
+@ 0 give 2 2256 1 0                  # record 13
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 10
+@ 1 music 1                          # music timer reaches 0 at tick 2, plays BgMusic at tick 3
+@ 4 key forward down                 # walk across plank, grass, stone, wool, sand
+@ 64 key forward up
+# Dig stone block, then place a plank block.
+@ 66 tp 0.5 24 7.5
+@ 66 look -90 30
+@ 68 mouse 0 down
+@ 78 mouse 0 up
+@ 80 key h2 down
+@ 81 key h2 up
+@ 82 mouse 1 down
+@ 83 mouse 1 up
+# Wooden door open/close.
+@ 85 set 0 24 5 64 1
+@ 85 set 0 25 5 64 9
+@ 85 tp 0.5 24 3.5
+@ 85 look 0 20
+@ 87 mouse 1 down
+@ 88 mouse 1 up
+@ 91 mouse 1 down
+@ 92 mouse 1 up
+# Pause menu click (playSoundFX random.click).
+@ 95 key escape down
+@ 96 key escape up
+@ 99 button 4
+# Enclosed pig voice / hurt, then jukebox streaming play + stop.
+@ 102 set 2 24 3 84 0                # jukebox
+@ 102 tp 0.5 24 3.5
+@ 102 look -90 30
+@ 103 key h3 down
+@ 104 key h3 up
+@ 105 mouse 1 down                   # insert record 13 -> stops BgMusic, plays streaming
+@ 106 mouse 1 up
+@ 110 mouse 1 down                   # eject record -> stops streaming
+@ 111 mouse 1 up
+@ 114 spawn Pig 0 24 6
+@ 115 tp 0.5 24 4.5
+@ 115 look 0 15
+@ 117 mouse 0 down                   # punch pig -> mob.pig + hurt sound
+@ 118 mouse 0 up
+# Direct SoundSystem below-paulscode seam checks: quickPlay, setPosition, attenuation/rolloff, stop, sound-opts.
+@ 122 paulscode quickplay random/pop.ogg 1 2.0 24.0 3.0 2 24.0
+@ 124 paulscode move quick_random/pop.ogg 5.0 25.0 -2.0
+@ 126 paulscode att quick_random/pop.ogg 1 32.0
+@ 128 paulscode stop quick_random/pop.ogg
+@ 130 sound-opts 0.5 0.0
+@ 132 sound-opts 1.0 0.75
+@ 134 music 0
