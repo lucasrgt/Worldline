@@ -1,0 +1,142 @@
+lockstep-script 4
+# Difficulty 0 peaceful, pvp 0, gamemode 1 creative-slot & abilities, spawn protection non-op check, y=255/y=0/y<-64 void edges, server commands.
+seed 1254401011
+rand-seed 1254412001
+dist-seed 1254412002
+math-seed 1254412003
+entity-seed 1254412004
+container-seed 1254412005
+nether-rand-seed 1254412011
+nether-dist-seed 1254412012
+end-rand-seed 1254412021
+end-dist-seed 1254412022
+mobs 1
+preload 196
+anchor none
+nether 1
+end 0
+pvp 0
+level-type flat
+structures 0
+gamemode 1
+difficulty 0
+spawn 0 4 0
+time 6000
+ticks 240
+digest-every 60
+@ 1 login 0 alice 1
+@ 1 login 1 bob 0
+@ 1 login 2 carol 1
+@ 5 creative-slot 1 36 1 16 0
+@ 5 creative-slot 0 36 4 64 0
+@ 6 slot 1 0
+@ 6 creative-slot 0 37 276 1 0
+@ 7 creative-slot 0 38 261 1 0
+@ 8 place 1 1 -1 1 1
+@ 8 creative-slot 0 39 262 64 0
+@ 9 creative-slot 0 40 326 1 0
+@ 10 dig-start 1 1 -1 1 1
+@ 10 creative-slot 0 41 327 1 0
+@ 11 creative-slot 0 42 325 1 0
+@ 12 dig-finish 1 1 -1 1 1
+@ 12 creative-slot 0 43 383 8 50
+@ 14 pspawn 0 2 0 2 Zombie 0
+@ 14 pspawn 0 -2 0 2 Ghast 0
+@ 16 slot 0 1
+@ 18 attack 0 Player
+@ 20 slot 0 7
+@ 22 place 0 2 -1 -2 1
+@ 24 abilities 0 1 1 1 1
+@ 24 abilities 2 1 1 1 1
+@ 26 move 0 0.0 9.0 0.0 0
+@ 28 move 0 0.0 9.0 0.0 0
+@ 30 move 0 0.0 9.0 0.0 0
+@ 32 move 0 0.0 9.0 0.0 0
+@ 34 move 0 0.0 9.0 0.0 0
+@ 36 move 0 0.0 9.0 0.0 0
+@ 38 move 0 0.0 9.0 0.0 0
+@ 40 move 0 0.0 9.0 0.0 0
+@ 42 move 0 0.0 9.0 0.0 0
+@ 44 move 0 0.0 9.0 0.0 0
+@ 46 move 0 0.0 9.0 0.0 0
+@ 48 move 0 0.0 9.0 0.0 0
+@ 50 move 0 0.0 9.0 0.0 0
+@ 52 move 0 0.0 9.0 0.0 0
+@ 54 move 0 0.0 9.0 0.0 0
+@ 56 move 0 0.0 9.0 0.0 0
+@ 58 move 0 0.0 9.0 0.0 0
+@ 60 move 0 0.0 9.0 0.0 0
+@ 62 move 0 0.0 9.0 0.0 0
+@ 64 move 0 0.0 9.0 0.0 0
+@ 66 move 0 0.0 9.0 0.0 0
+@ 68 move 0 0.0 9.0 0.0 0
+@ 70 move 0 0.0 9.0 0.0 0
+@ 72 move 0 0.0 9.0 0.0 0
+@ 74 move 0 0.0 9.0 0.0 0
+@ 76 move 0 0.0 9.0 0.0 0
+@ 78 move 0 0.0 9.0 0.0 0
+@ 80 move 0 0.0 9.0 0.0 0
+@ 84 slot 0 0
+@ 86 place 0 1 0 0 1
+@ 88 place 0 1 1 0 1
+@ 90 set 2 255 2 8 0
+@ 90 set 3 255 2 10 0
+@ 100 chat 2 /gamemode carol 0
+@ 102 set 0 0 0 0 0
+@ 102 set 0 1 0 0 0
+@ 102 set 0 2 0 0 0
+@ 102 set 0 3 0 0 0
+@ 104 chat 2 /tp carol alice
+@ 106 move 2 0.0 -9.0 0.0 0
+@ 108 move 2 0.0 -9.0 0.0 0
+@ 110 move 2 0.0 -9.0 0.0 0
+@ 112 move 2 0.0 -9.0 0.0 0
+@ 114 move 2 0.0 -9.0 0.0 0
+@ 116 move 2 0.0 -9.0 0.0 0
+@ 118 move 2 0.0 -9.0 0.0 0
+@ 120 move 2 0.0 -9.0 0.0 0
+@ 122 move 2 0.0 -9.0 0.0 0
+@ 124 move 2 0.0 -9.0 0.0 0
+@ 126 move 2 0.0 -9.0 0.0 0
+@ 128 move 2 0.0 -9.0 0.0 0
+@ 130 move 2 0.0 -9.0 0.0 0
+@ 132 move 2 0.0 -9.0 0.0 0
+@ 134 move 2 0.0 -9.0 0.0 0
+@ 136 move 2 0.0 -9.0 0.0 0
+@ 138 move 2 0.0 -9.0 0.0 0
+@ 140 move 2 0.0 -9.0 0.0 0
+@ 142 move 2 0.0 -9.0 0.0 0
+@ 144 move 2 0.0 -9.0 0.0 0
+@ 146 move 2 0.0 -9.0 0.0 0
+@ 148 move 2 0.0 -9.0 0.0 0
+@ 150 move 2 0.0 -9.0 0.0 0
+@ 152 move 2 0.0 -9.0 0.0 0
+@ 154 move 2 0.0 -9.0 0.0 0
+@ 156 move 2 0.0 -9.0 0.0 0
+@ 158 move 2 0.0 -9.0 0.0 0
+@ 160 move 2 0.0 -9.0 0.0 0
+@ 164 abilities 2 0 0 0 0
+@ 166 move 2 0.0 -8.0 0.0 0
+@ 168 move 2 0.0 -8.0 0.0 0
+@ 170 move 2 0.0 -8.0 0.0 0
+@ 172 move 2 0.0 -8.0 0.0 0
+@ 174 move 2 0.0 -8.0 0.0 0
+@ 176 move 2 0.0 -8.0 0.0 0
+@ 178 move 2 0.0 -8.0 0.0 0
+@ 180 move 2 0.0 -8.0 0.0 0
+@ 182 move 2 0.0 -8.0 0.0 0
+@ 184 move 2 0.0 -8.0 0.0 0
+@ 186 move 2 0.0 -8.0 0.0 0
+@ 188 move 2 0.0 -8.0 0.0 0
+@ 190 chat 0 /op bob
+@ 192 chat 0 /deop bob
+@ 194 chat 0 /time add 1000
+@ 196 chat 0 /save-off
+@ 198 chat 0 /save-all
+@ 200 chat 0 /save-on
+@ 202 chat 0 /list
+@ 204 chat 0 /tell bob hello
+@ 210 respawn 2
+@ 220 chat 0 /kill
+@ 225 respawn 0
+@ 230 logout 1

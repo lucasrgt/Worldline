@@ -1,0 +1,204 @@
+client-script 1
+# Targeted 1.2.5 client logic tail Part 2: Beds (day/monster/singleplayer sleep + wake),
+# Enchanting Table (15 bookshelves, Sword/Pickaxe/Bow/Armor types), EnchantmentDamage/Protection,
+# Enderman (stare/pumpkin/water), Silverfish + MonsterEgg, Giant, The End (EnderCrystal +
+# EnderDragon kill at known DIM1 platform (-48,0,-252) for seed 4912 + 200t death + XP split
+# 20/20 + BlockDragonEgg 24/24 + GuiWinGame 32/32), F3 Profiler keys.
+seed 4912
+world flat
+render frames
+rand-seed 421
+dist-seed 422
+math-seed 423
+entity-seed 424
+container-seed 425
+display-seed 426
+difficulty 2
+ticks 520
+digest-every 104
+entity-radius 24
+trace 2
+
+# 1. Bed: day fail (NOT_POSSIBLE_NOW), zombie fail (NOT_SAFE), singleplayer sleep (~105 ticks -> wakes at dawn + ay()!)
+@ 1 give 0 355 2 0 # bed
+@ 2 tp 0.5 0 0.5
+@ 3 look 0 58
+@ 4 key h1 down
+@ 5 key h1 up
+@ 6 mouse 1 down # place bed at (0,0,2)
+@ 7 mouse 1 up
+@ 8 time 6000
+@ 9 look 0 42
+@ 10 mouse 1 down # fail daytime bed
+@ 11 mouse 1 up
+@ 12 time 18000
+@ 13 spawn Zombie 1 0 3
+@ 14 mouse 1 down # fail monster nearby
+@ 15 mouse 1 up
+@ 16 kill 16
+@ 17 mouse 1 down # sleep cleanly for 105 ticks!
+@ 18 mouse 1 up
+
+# 2. Enchantment Table (after waking around tick 122!) surrounded by 15 bookshelves
+@ 124 set 0 0 2 0 0
+@ 125 fill 8 -1 0 12 -1 4 1 0
+@ 126 set 10 0 2 116 0
+@ 127 fill 8 0 4 12 1 4 47 0
+@ 128 fill 12 0 0 12 1 3 47 0
+@ 129 fill 8 0 0 11 0 0 47 0
+@ 130 xp 3000
+@ 131 clear
+@ 132 give 0 276 1 0 # diamond sword
+@ 133 give 1 278 1 0 # diamond pickaxe
+@ 134 give 2 261 1 0 # bow
+@ 135 give 3 310 1 0 # helmet
+@ 136 give 4 311 1 0 # chestplate
+@ 137 give 5 312 1 0 # leggings
+@ 138 give 6 313 1 0 # boots
+@ 139 give 7 259 1 0 # flint & steel
+@ 140 give 8 86 1 0 # pumpkin
+
+@ 142 tp 10.5 0 1.2
+@ 143 look 0 55
+@ 144 mouse 1 down # open enchanting table
+@ 145 mouse 1 up
+@ 147 slot 28 0 # sword
+@ 148 slot 0 0
+@ 149 enchant 2
+@ 150 slot 0 0
+@ 151 slot 28 0
+@ 152 slot 29 0 # pickaxe
+@ 153 slot 0 0
+@ 154 enchant 1
+@ 155 slot 0 0
+@ 156 slot 29 0
+@ 157 slot 30 0 # bow
+@ 158 slot 0 0
+@ 159 enchant 2
+@ 160 slot 0 0
+@ 161 slot 30 0
+@ 162 slot 31 0 # helmet
+@ 163 slot 0 0
+@ 164 enchant 0
+@ 165 slot 0 0
+@ 166 slot 31 0
+@ 167 slot 32 0 # chestplate
+@ 168 slot 0 0
+@ 169 enchant 2
+@ 170 slot 0 0
+@ 171 slot 32 0
+@ 172 slot 33 0 # leggings
+@ 173 slot 0 0
+@ 174 enchant 1
+@ 175 slot 0 0
+@ 176 slot 33 0
+@ 177 slot 34 0 # boots
+@ 178 slot 0 0
+@ 179 enchant 2
+@ 180 slot 0 0
+@ 181 slot 34 0
+@ 182 key escape down
+@ 183 key escape up
+
+# Equip enchanted armor via Inventory (E -> 39..42 -> 5..8)
+@ 185 key inventory down
+@ 186 key inventory up
+@ 187 slot 39 0
+@ 188 slot 5 0
+@ 189 slot 40 0
+@ 190 slot 6 0
+@ 191 slot 41 0
+@ 192 slot 7 0
+@ 193 slot 42 0
+@ 194 slot 8 0
+@ 195 key escape down
+@ 196 key escape up
+
+# Combat, Silverfish, Enderman, Giant
+@ 198 tp 20.5 0 0.5
+@ 199 look 0 20
+@ 200 spawn Zombie 20 0 2
+@ 201 spawn Spider 21 0 2
+@ 202 spawn Creeper 19 0 2
+@ 203 spawn Giant 24 0 5
+@ 204 key h1 down
+@ 205 key h1 up
+@ 206 key forward down
+@ 208 key jump down
+@ 209 mouse 0 down
+@ 210 mouse 0 up
+@ 211 key jump up
+@ 212 key forward up
+@ 214 key h8 down # flint & steel -> ignite Creeper
+@ 215 key h8 up
+@ 216 look 25 25
+@ 217 mouse 1 down
+@ 218 mouse 1 up
+@ 220 fill 28 0 0 30 1 2 97 0
+@ 221 spawn Silverfish 29 0 -1
+@ 222 tp 29.5 0 -2.5
+@ 223 look 0 32
+@ 224 key h9 down
+@ 225 key h9 up
+@ 226 mouse 0 down
+@ 227 mouse 0 up
+@ 230 tp 36.5 0 -4.5
+@ 231 spawn Enderman 36 0 2
+@ 232 look 0 -8
+@ 238 set 36 0 2 9 0 # water hurts enderman
+@ 240 key inventory down # put on Pumpkin Helmet
+@ 241 key inventory up
+@ 242 slot 44 0
+@ 243 slot 5 0
+@ 244 key escape down
+@ 245 key escape up
+@ 246 spawn Enderman 36 0 4
+@ 247 look 0 -6
+
+# 3. Enter DIM1 (The End) via End Portal at (0,0,-22)! For seed 4912 origin=(148,64,252),
+# DIM1 (100,64,0) is relative (-48, 0, -252). Destroy crystal, 1-shot EnderDragon -> 200t death -> Egg -> GuiWinGame!
+@ 252 set 0 0 -22 119 0
+@ 254 tp 0.5 0 -21.5
+@ 258 fill -52 -1 -256 -44 -1 -246 49 0 # obsidian platform at (100,63,0) in DIM1!
+@ 259 health 20
+@ 260 potion 10 600 5 # Regeneration VI
+@ 260 potion 11 600 4 # Resistance V (immune to dragon/crystal hits)
+@ 260 potion 5 600 280 # lethal Strength -> 1-shot EnderDragon on any part!
+@ 261 key h1 down
+@ 262 key h1 up
+@ 263 tp -46.5 0 -249.5
+@ 264 spawn EnderCrystal -45 0 -248
+@ 265 look -35 12
+@ 266 mouse 0 down # detonate EnderCrystal before dragon spawns
+@ 267 mouse 0 up
+@ 268 set -48 0 -252 49 0
+@ 269 tp -47.5 1 -251.5
+@ 270 look 0 0
+@ 271 spawn EnderDragon -48 1 -248
+@ 272 mouse 0 down # 1 tick after spawn while still at y=1 -> 1-shot kill!
+@ 273 mouse 0 up
+@ 274 set -48 -1 -248 49 0 # ensure solid bedrock/obsidian beneath!
+
+# F3 profiler slice keys while EnderDragon 200t death runs (completes ~tick 474 -> Egg & Exit Portal around -48,0,-248!)
+@ 290 key 61 down
+@ 291 key 61 up
+@ 293 key 2 down
+@ 294 key 2 up
+@ 296 key 3 down
+@ 297 key 3 up
+@ 299 key 61 down
+@ 300 key 61 up
+
+# After 205+ ticks (~tick 482): click spawned BlockDragonEgg near (-48, 4, -248), test fall, step onto (-46.5, 0, -248.5) Exit Portal!
+@ 484 tp -47.5 4 -249.5
+@ 485 look 0 38
+@ 486 mouse 1 down
+@ 487 mouse 1 up
+@ 488 set -48 4 -248 122 0
+@ 489 mouse 0 down
+@ 490 mouse 0 up
+@ 492 set -48 4 -248 122 0
+@ 493 set -48 3 -248 0 0 # drop below egg -> EntityFallingSand!
+@ 496 tp -46.5 0 -248.5 # intersect DIM1 Exit Portal (119) -> opens GuiWinGame!
+@ 506 key escape down # dismiss GuiWinGame -> respawn in Overworld!
+@ 507 key escape up

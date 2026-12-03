@@ -1,0 +1,342 @@
+client-script 1
+# Targeted 1.2.5 block/vehicle/mob tail Part 2: Pistons edge-cases, N/S/E/W Buttons (depressed
+# removal & indirect power), Chest placement across 4 walls (unifyAdjacentChests & blocked halves),
+# Nether Portal via Fire Charge + Nether Map (hasNoSky) + Bed explosion in Nether, Upside-Down
+# & Double Slabs, FurnaceCart + ChestCart + rejoin NBT, Paintings, PigZombie/Silverfish/Slime/Ghast.
+seed 4914
+world flat
+render frames
+rand-seed 1341
+dist-seed 1342
+math-seed 1343
+entity-seed 1344
+container-seed 1345
+display-seed 1346
+difficulty 2
+ticks 520
+digest-every 104
+entity-radius 24
+trace 2
+
+# 1. Pistons edge-cases (obsidian, bedrock, chest, fragile flower, 12-push, 13-reject, y=1, y=254, sticky)
+@ 1 fill -4 -1 -4 26 -1 20 1 0
+@ 1 set 0 0 2 33 5
+@ 1 set 1 0 2 49 0
+@ 1 set -1 0 2 76 5
+@ 1 set 0 0 4 33 5
+@ 1 set 1 0 4 54 0
+@ 1 set -1 0 4 76 5
+@ 1 set 0 0 6 33 5
+@ 1 set 1 0 6 7 0
+@ 1 set -1 0 6 76 5
+@ 1 set 0 0 8 33 5
+@ 1 set 1 -1 8 2 0
+@ 1 set 1 0 8 37 0
+@ 1 set -1 0 8 76 5
+@ 1 set 0 0 10 33 5
+@ 1 fill 1 0 10 12 0 10 4 0
+@ 1 set -1 0 10 76 5
+@ 1 set 0 0 12 33 5
+@ 1 fill 1 0 12 13 0 12 4 0
+@ 1 set -1 0 12 76 5
+@ 1 set 0 -63 0 33 0 # y=1 DOWN piston
+@ 1 set 1 -63 0 76 5
+@ 1 set 0 190 0 33 1 # y=254 UP piston
+@ 1 set 1 190 0 76 5
+@ 1 set 0 0 14 29 5 # sticky piston + cobble
+@ 1 set 1 0 14 4 0
+@ 1 set -1 0 14 76 5
+@ 6 set -1 0 14 0 0
+
+# 2. Depressed N/S/E/W Buttons -> wall-break while pressed & left-click press + power 5 faces + Levers
+@ 8 set 5 0 4 1 0
+@ 8 set 6 0 4 77 1
+@ 8 set 4 0 4 77 2
+@ 8 set 5 0 5 77 3
+@ 8 set 5 0 3 77 4
+@ 8 set 7 0 4 55 0
+@ 8 set 3 0 4 93 0
+@ 8 set 5 0 6 64 0
+@ 8 set 5 1 6 64 8
+@ 8 set 5 0 2 33 4
+@ 10 give 0 278 1 0
+@ 10 give 1 77 4 0
+@ 10 give 2 69 4 0
+@ 12 tp 6.5 0 2.5
+@ 13 look 0 38
+@ 14 mouse 0 down # left-click E button (onBlockClicked)
+@ 15 mouse 0 up
+@ 16 tp 5.5 0 1.5
+@ 17 look 0 38
+@ 18 mouse 1 down # N button
+@ 19 mouse 1 up
+@ 20 tp 3.5 0 2.5
+@ 21 look 0 38
+@ 22 mouse 1 down # W button (powers repeater)
+@ 23 mouse 1 up
+@ 24 tp 5.5 0 6.5
+@ 25 look 180 38
+@ 26 mouse 1 down # S button (powers door)
+@ 27 mouse 1 up
+@ 28 set 5 0 2 0 0
+@ 28 set 5 0 4 0 0 # break support while W & S depressed -> onBlockRemoval & drop!
+
+# Levers on floor metas 5 & 6 + invalid button on glass + Redstone wire diode/glowstone/slab
+@ 29 set 8 0 4 20 0
+@ 30 tp 8.5 0 2.5
+@ 31 look 0 38
+@ 32 key h2 down
+@ 33 key h2 up
+@ 34 mouse 1 down
+@ 35 mouse 1 up
+@ 36 set 9 0 4 69 5
+@ 37 set 10 0 4 69 6
+@ 38 tp 9.5 0 2.5
+@ 39 look 0 52
+@ 40 mouse 1 down
+@ 41 mouse 1 up
+@ 42 set 11 0 4 1 0
+@ 42 set 11 1 5 89 0
+@ 42 set 12 1 5 44 0
+@ 42 set 11 0 5 55 0
+@ 42 set 11 2 5 55 0
+@ 42 set 12 2 5 55 0
+@ 42 set 11 0 3 76 5
+
+# 3. Real right-click Chests surrounded by opaque walls (onBlockPlacedBy + unifyAdjacentChests + blocked half!)
+@ 45 fill 14 0 2 18 1 6 4 0
+@ 46 fill 15 0 3 17 0 5 0 0
+@ 47 give 3 54 8 0
+@ 48 key h4 down
+@ 49 key h4 up
+@ 50 tp 15.5 1 1.5
+@ 51 look 0 40
+@ 52 mouse 1 down # place chest 1 at (15,0,3)
+@ 53 mouse 1 up
+@ 54 tp 16.5 1 1.5
+@ 55 mouse 1 down # place chest 2 at (16,0,3) -> double chest E-W!
+@ 56 mouse 1 up
+@ 57 set 16 1 3 4 0 # block RIGHT half of E-W double chest!
+@ 58 tp 15.5 0 2.2
+@ 59 look 0 58
+@ 60 mouse 1 down # fail open E-W chest because right half blocked!
+@ 61 mouse 1 up
+@ 62 set 16 1 3 0 0
+@ 63 tp 15.5 1 6.5 # N-S chest + blocked second half
+@ 64 look 180 40
+@ 65 mouse 1 down # chest at (15,0,5)
+@ 66 mouse 1 up
+@ 67 tp 14.5 1 4.5
+@ 68 look -90 40
+@ 69 mouse 1 down # chest at (15,0,4)
+@ 70 mouse 1 up
+
+# 4. Fluids, Buckets, Nether Portal Obsidian Frame lit from perched pos (-3.5, 1, 10.5)!
+@ 72 fill -10 1 10 -6 4 14 0 0
+@ 73 set -8 3 12 8 0
+@ 74 set -8 0 13 11 0
+@ 75 set -6 1 12 10 0
+@ 76 set -6 0 11 8 0
+@ 77 clear
+@ 78 give 0 325 2 0 # empty bucket
+@ 79 give 1 326 1 0 # water bucket
+@ 80 give 2 327 1 0 # lava bucket
+@ 81 give 3 385 4 0 # fire charge (ItemFireball!)
+@ 82 give 4 355 2 0 # beds (to explode in Nether!)
+@ 83 give 5 358 1 0 # Map -> Nether hasNoSky!
+@ 84 tp -8.5 0 10.5
+@ 85 look 0 38
+@ 86 key h1 down
+@ 87 key h1 up
+@ 88 mouse 1 down # fail scoop flowing water
+@ 89 mouse 1 up
+@ 90 set -4 0 12 49 0
+@ 91 set -3 0 12 49 0
+@ 92 set -5 1 12 49 0
+@ 93 set -5 2 12 49 0
+@ 94 set -5 3 12 49 0
+@ 95 set -2 1 12 49 0
+@ 96 set -2 2 12 49 0
+@ 97 set -2 3 12 49 0
+@ 98 set -4 4 12 49 0
+@ 99 set -3 4 12 49 0
+@ 100 set -6 0 14 5 0
+@ 101 set -7 0 14 46 0
+@ 102 set -3 0 10 4 0
+@ 103 tp -3.5 1 10.5 # perch at y=1 -> look 0 36 hits TOP face of (-4,0,12) inside portal!
+@ 104 look 0 36
+@ 105 key h4 down # fire charge onto obsidian portal floor!
+@ 106 key h4 up
+@ 107 mouse 1 down
+@ 108 mouse 1 up
+@ 109 tp -6.5 0 12.5
+@ 110 look 0 38
+@ 111 mouse 1 down # fire charge onto wood -> fire spread!
+@ 112 mouse 1 up
+
+# 5. Upside-down Slabs (-11 deg), Double Slabs (30 deg), Iron/Wood Doors, Trapdoors, Panes
+@ 115 clear
+@ 116 give 0 44 8 0
+@ 117 give 1 44 8 4
+@ 118 give 2 96 4 0
+@ 119 set 12 2 14 1 0
+@ 120 set 13 0 14 44 0
+@ 121 tp 12.5 0 12.5
+@ 122 look 0 -11 # hits bottom face of (12,2,14) -> places upside-down slab (meta | 8)!
+@ 123 key h1 down
+@ 124 key h1 up
+@ 125 mouse 1 down
+@ 126 mouse 1 up
+@ 127 tp 13.5 0 12.5
+@ 128 look 0 30 # hits top face of (13,0,14) slab -> double slab (43)!
+@ 129 mouse 1 down
+@ 130 mouse 1 up
+@ 132 set 15 0 14 1 0
+@ 133 tp 15.5 0 12.5
+@ 134 look 0 38
+@ 135 key h3 down
+@ 136 key h3 up
+@ 137 mouse 1 down
+@ 138 mouse 1 up
+@ 139 mouse 1 down
+@ 140 mouse 1 up
+@ 141 set 15 0 13 76 5
+@ 142 set 16 0 14 102 0
+@ 143 set 17 0 14 102 0
+@ 144 set 16 0 15 102 0
+@ 145 set 16 0 13 102 0
+@ 146 set 18 0 14 71 0
+@ 147 set 18 1 14 71 8
+@ 148 set 19 0 14 69 5
+
+# 6. Paintings on 4 walls + suffocate, Boat Lilypad crash, FurnaceCart Coal push ChestCart!
+@ 150 clear
+@ 151 give 0 321 8 0
+@ 152 give 1 333 2 0
+@ 153 give 2 343 1 0
+@ 154 give 3 342 1 0
+@ 155 give 4 263 4 0
+@ 156 fill 20 0 2 22 3 4 1 0
+@ 157 tp 18.5 0 3.5
+@ 158 look -90 0
+@ 159 key h1 down
+@ 160 key h1 up
+@ 161 mouse 1 down
+@ 162 mouse 1 up
+@ 163 tp 24.5 0 3.5
+@ 164 look 90 0
+@ 165 mouse 1 down
+@ 166 mouse 1 up
+@ 167 tp 21.5 0 0.5
+@ 168 look 0 0
+@ 169 mouse 1 down
+@ 170 mouse 1 up
+@ 171 tp 21.5 0 6.5
+@ 172 look 180 0
+@ 173 mouse 1 down
+@ 174 mouse 1 up
+@ 175 set 19 0 3 1 0
+
+@ 176 fill 15 -1 -4 25 -1 -4 9 0
+@ 177 set 20 0 -4 111 0
+@ 178 set 26 0 -4 4 0
+@ 179 tp 15.5 0 -3.2
+@ 180 look 180 58
+@ 181 key h2 down
+@ 182 key h2 up
+@ 183 mouse 1 down
+@ 184 mouse 1 up
+@ 185 mouse 1 down
+@ 186 mouse 1 up
+@ 187 look -90 0
+@ 188 key forward down
+@ 215 key forward up
+@ 217 mouse 1 down
+@ 218 mouse 1 up
+
+# FurnaceCart fueled by Coal pushing ChestCart along sloped + curved track + Cow collision + punch-break!
+@ 220 fill 14 0 -10 24 0 -10 66 0
+@ 220 set 24 0 -11 66 0
+@ 220 set 24 0 -12 66 0
+@ 221 spawn Cow 20 0 -10
+@ 222 tp 14.5 0 -10.5
+@ 223 look 0 65
+@ 224 key h4 down # ChestCart
+@ 225 key h4 up
+@ 226 mouse 1 down
+@ 227 mouse 1 up
+@ 228 tp 15.5 0 -10.5
+@ 229 key h3 down # FurnaceCart
+@ 230 key h3 up
+@ 231 mouse 1 down
+@ 232 mouse 1 up
+@ 233 look 90 48 # aim at FurnaceCart & fuel with Coal!
+@ 234 key h5 down
+@ 235 key h5 up
+@ 236 mouse 1 down
+@ 237 mouse 1 up
+@ 238 tp 14.5 0 -11.5 # place static ChestCart & FurnaceCart right here, rejoin in Overworld FIRST so EntityMinecart.a(NBTTagCompound) loads them!
+@ 239 key h4 down
+@ 239 key h4 up
+@ 240 look 0 58
+@ 240 mouse 1 down
+@ 241 mouse 1 up
+@ 242 key escape down
+@ 242 key escape up
+@ 243 rejoin
+@ 250 tp 14.5 0 -11.5
+@ 251 look 0 42
+@ 252 mouse 0 down # break Cart in Survival -> drops & tests damage > 40!
+@ 258 mouse 0 up
+
+# 7. Mobs: PigZombie pack anger, bare-hand Silverfish waking Monster Egg (97), Slime & MagmaCube split
+@ 260 clear
+@ 260 give 0 276 1 0
+@ 260 give 2 358 1 0 # Map
+@ 260 give 3 355 2 0 # Bed
+@ 261 potion 5 400 20
+@ 261 potion 11 400 4 # Resistance V so Nether bed explosion & mobs never kill player!
+@ 262 spawn PigZombie 0 0 -10
+@ 262 spawn PigZombie 2 0 -10
+@ 262 fill 4 0 -12 6 1 -9 97 0
+@ 262 spawn Silverfish 5 0 -13
+@ 263 spawn Slime -4 0 -10
+@ 263 spawn LavaSlime -6 0 -10
+@ 264 tp 0.5 0 -12.0
+@ 264 look 0 18
+@ 265 key h1 down
+@ 265 key h1 up
+@ 266 mouse 0 down
+@ 267 mouse 0 up
+@ 268 tp 5.5 0 -15.0
+@ 268 look 0 25
+@ 269 key h2 down # BARE HAND hit Silverfish -> survives & awakens all Monster Egg 97 blocks!
+@ 269 key h2 up
+@ 270 mouse 0 down
+@ 271 mouse 0 up
+@ 272 tp -4.5 0 -12.5
+@ 272 key h1 down
+@ 273 key h1 up
+@ 274 mouse 0 down # split Slime
+@ 275 mouse 0 up
+@ 276 tp -6.5 0 -12.5
+@ 277 mouse 0 down # split MagmaCube
+@ 278 mouse 0 up
+
+# 8. Enter Nether Portal (lit at tick 107!) -> Nether ItemMap (hasNoSky!) + Bed explode + return + rejoin!
+@ 280 key h3 down # hold Map 358!
+@ 281 key h3 up
+@ 285 tp -3.5 1 12.5 # enter portal at (-4..-3, 1..3, 12) -> travels to DIM-1!
+@ 395 key forward down # walk in Nether holding Map (hasNoSky)
+@ 425 key forward up
+@ 430 key h4 down # place & click Bed inside DIM-1 -> explodes in Nether!
+@ 431 key h4 up
+@ 432 look 0 58
+@ 433 mouse 1 down
+@ 434 mouse 1 up
+@ 436 look 0 42
+@ 437 mouse 1 down
+@ 438 mouse 1 up
+@ 460 key escape down
+@ 461 key escape up
+@ 462 rejoin # saves & loads all Minecart, Chest, TileEntity, MapData NBT!

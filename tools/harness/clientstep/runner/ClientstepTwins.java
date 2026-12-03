@@ -73,7 +73,8 @@ final class ClientstepTwins {
         Path trace = w.out.resolve(name + "-" + twin + "-" + run + ".trace");
         Files.deleteIfExists(trace);
         traces.add(trace);
-        String agent = w.coverage && twin.equals("official") && run == 1 ? name : null;
+        String agent = w.coverage && twin.equals("official") && run == 1
+            ? (connect ? "connect-" + name : name) : null;
         Process process = connect // server and client to completion, one pair at a time
             ? server.run(twin, script, directory,
                 (properties, arguments) -> launch(twin, script, trace, directory, agent, properties, arguments))
@@ -151,23 +152,25 @@ final class ClientstepTwins {
   }
 
   /**
-   * Runs one headless official client JVM instrumented with JaCoCo (one game process at a time) and
-   * returns its trace SHA-256 for the caller to check against the frozen evidence.
+   * Runs one official client JVM (or connect server and client pair) instrumented with JaCoCo, one game
+   * process at a time, and returns its trace SHA-256 for the caller to check against the frozen evidence.
    */
   String officialCoverageOnce(Path script) throws Exception {
     String name = ClientstepWorkspace.stem(script);
     official = w.officialJar();
-    ClientstepWorkspace.require(!ClientstepConnectRun.connect(script),
-        "officialCoverageOnce is for singleplayer scripts only: " + name);
-    ClientstepWorkspace.require(w.twin.isModular(), "official coverage runs on the JDK 21 twin only");
-    Path directory = w.out.resolve("runs/" + name + "-official-cov");
+    boolean connect = ClientstepConnectRun.connect(script);
+    String execName = connect ? "connect-" + name : name;
+    Path directory = w.out.resolve("runs/" + execName + "-official-cov");
     if (Files.exists(directory))
       w.delete(directory);
     Files.createDirectories(directory);
-    Path trace = w.out.resolve(name + "-official-cov.trace");
+    Path trace = w.out.resolve(execName + "-official-cov.trace");
     Files.deleteIfExists(trace);
-    Process process = launch("official", script, trace, directory, name, List.of(), List.of());
-    awaitChecked(process, trace, "official", false, List.of(process));
+    Process process = connect
+        ? new ClientstepConnectRun(w, classes).run("official", script, directory,
+            (properties, arguments) -> launch("official", script, trace, directory, execName, properties, arguments))
+        : launch("official", script, trace, directory, execName, List.of(), List.of());
+    awaitChecked(process, trace, "official", connect, List.of(process));
     String sha = HexDigest.sha256Hex(Files.readAllBytes(trace));
     Files.move(trace, w.out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
     Files.deleteIfExists(log(trace));

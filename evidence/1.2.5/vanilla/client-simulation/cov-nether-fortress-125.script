@@ -1,0 +1,26 @@
+client-script 1
+seed 4908
+world generated
+render none
+rand-seed 1301
+dist-seed 1302
+math-seed 1303
+entity-seed 1304
+container-seed 1305
+display-seed 1306
+difficulty 2
+ticks 160
+digest-every 40
+entity-radius 16
+trace 1
+
+# Enter Nether via Obsidian portal + fire and load Nether Fortress (MapGenNetherBridge) at (-128, 128) on seed 4908
+@ 4 fill -1 -1 1 2 3 1 49 0
+@ 5 fill 0 0 1 1 2 1 0 0
+@ 6 set 0 0 1 51 0
+@ 8 tp 0.5 0 1.5 # wait inside Nether portal ~85 ticks -> arrives dim -1 around tick 95
+
+@ 105 gamemode 1
+@ 110 tp -364 10 -120 # (-128, 128) Nether Fortress given seed 4908 origin (236,64,248)
+@ 125 tp -92 10 -104 # (144, 144) Nether Fortress
+@ 140 gamemode 0

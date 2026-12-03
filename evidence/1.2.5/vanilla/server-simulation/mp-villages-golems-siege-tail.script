@@ -1,0 +1,390 @@
+lockstep-script 4
+# Multi-player flat-village, 24 sunlit doors, 4 adult villagers mating (< cap 8) into daytime baby villagers (AIPlay + FollowGolem), midnight VillageSiege & Zombies breaking doors (diff 3).
+seed 8787651006512074765
+rand-seed 1254406001
+dist-seed 1254406002
+math-seed 1254406003
+entity-seed 1254406004
+container-seed 1254406005
+nether-rand-seed 1254406011
+nether-dist-seed 1254406012
+end-rand-seed 1254406021
+end-dist-seed 1254406022
+mobs 1
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type flat
+structures 1
+gamemode 0
+difficulty 3
+spawn 0 4 0
+time 6000
+ticks 600
+digest-every 60
+@ 1 login 0 alice 1
+@ 1 login 1 bob 1
+@ 1 login 2 carol 1
+@ 3 move 1 5.0 0.0 0.0 1
+@ 3 move 2 -5.0 0.0 0.0 1
+@ 4 move 1 5.0 0.0 0.0 1
+@ 4 move 2 -5.0 0.0 0.0 1
+@ 8 pset 0 -6 0 -3 0 0
+@ 8 pset 0 -6 0 3 0 0
+@ 8 pset 0 -6 1 -3 0 0
+@ 8 pset 0 -6 1 3 0 0
+@ 8 pset 0 -6 2 -3 0 0
+@ 8 pset 0 -6 2 3 0 0
+@ 8 pset 0 -6 3 -3 0 0
+@ 8 pset 0 -6 3 3 0 0
+@ 8 pset 0 -6 4 -3 0 0
+@ 8 pset 0 -6 4 3 0 0
+@ 8 pset 0 -6 5 -3 0 0
+@ 8 pset 0 -6 5 3 0 0
+@ 8 pset 0 -6 6 -3 0 0
+@ 8 pset 0 -6 6 3 0 0
+@ 8 pset 0 -6 7 -3 0 0
+@ 8 pset 0 -6 7 3 0 0
+@ 8 pset 0 -6 0 -5 0 0
+@ 8 pset 0 -6 1 -5 0 0
+@ 8 pset 0 -6 0 5 0 0
+@ 8 pset 0 -6 1 5 0 0
+@ 8 pset 0 -5 0 -3 0 0
+@ 8 pset 0 -5 0 3 0 0
+@ 8 pset 0 -5 1 -3 0 0
+@ 8 pset 0 -5 1 3 0 0
+@ 8 pset 0 -5 2 -3 0 0
+@ 8 pset 0 -5 2 3 0 0
+@ 8 pset 0 -5 3 -3 0 0
+@ 8 pset 0 -5 3 3 0 0
+@ 8 pset 0 -5 4 -3 0 0
+@ 8 pset 0 -5 4 3 0 0
+@ 8 pset 0 -5 5 -3 0 0
+@ 8 pset 0 -5 5 3 0 0
+@ 8 pset 0 -5 6 -3 0 0
+@ 8 pset 0 -5 6 3 0 0
+@ 8 pset 0 -5 7 -3 0 0
+@ 8 pset 0 -5 7 3 0 0
+@ 8 pset 0 -5 0 -5 0 0
+@ 8 pset 0 -5 1 -5 0 0
+@ 8 pset 0 -5 0 5 0 0
+@ 8 pset 0 -5 1 5 0 0
+@ 8 pset 0 -4 0 -3 0 0
+@ 8 pset 0 -4 0 3 0 0
+@ 8 pset 0 -4 1 -3 0 0
+@ 8 pset 0 -4 1 3 0 0
+@ 8 pset 0 -4 2 -3 0 0
+@ 8 pset 0 -4 2 3 0 0
+@ 8 pset 0 -4 3 -3 0 0
+@ 8 pset 0 -4 3 3 0 0
+@ 8 pset 0 -4 4 -3 0 0
+@ 8 pset 0 -4 4 3 0 0
+@ 8 pset 0 -4 5 -3 0 0
+@ 8 pset 0 -4 5 3 0 0
+@ 8 pset 0 -4 6 -3 0 0
+@ 8 pset 0 -4 6 3 0 0
+@ 8 pset 0 -4 7 -3 0 0
+@ 8 pset 0 -4 7 3 0 0
+@ 8 pset 0 -4 0 -5 0 0
+@ 8 pset 0 -4 1 -5 0 0
+@ 8 pset 0 -4 0 5 0 0
+@ 8 pset 0 -4 1 5 0 0
+@ 8 pset 0 -3 0 -3 0 0
+@ 8 pset 0 -3 0 3 0 0
+@ 8 pset 0 -3 1 -3 0 0
+@ 8 pset 0 -3 1 3 0 0
+@ 8 pset 0 -3 2 -3 0 0
+@ 8 pset 0 -3 2 3 0 0
+@ 8 pset 0 -3 3 -3 0 0
+@ 8 pset 0 -3 3 3 0 0
+@ 8 pset 0 -3 4 -3 0 0
+@ 8 pset 0 -3 4 3 0 0
+@ 8 pset 0 -3 5 -3 0 0
+@ 8 pset 0 -3 5 3 0 0
+@ 8 pset 0 -3 6 -3 0 0
+@ 8 pset 0 -3 6 3 0 0
+@ 8 pset 0 -3 7 -3 0 0
+@ 8 pset 0 -3 7 3 0 0
+@ 8 pset 0 -3 0 -5 0 0
+@ 8 pset 0 -3 1 -5 0 0
+@ 8 pset 0 -3 0 5 0 0
+@ 8 pset 0 -3 1 5 0 0
+@ 8 pset 0 -2 0 -3 0 0
+@ 8 pset 0 -2 0 3 0 0
+@ 8 pset 0 -2 1 -3 0 0
+@ 8 pset 0 -2 1 3 0 0
+@ 8 pset 0 -2 2 -3 0 0
+@ 8 pset 0 -2 2 3 0 0
+@ 8 pset 0 -2 3 -3 0 0
+@ 8 pset 0 -2 3 3 0 0
+@ 8 pset 0 -2 4 -3 0 0
+@ 8 pset 0 -2 4 3 0 0
+@ 8 pset 0 -2 5 -3 0 0
+@ 8 pset 0 -2 5 3 0 0
+@ 8 pset 0 -2 6 -3 0 0
+@ 8 pset 0 -2 6 3 0 0
+@ 8 pset 0 -2 7 -3 0 0
+@ 8 pset 0 -2 7 3 0 0
+@ 8 pset 0 -2 0 -5 0 0
+@ 8 pset 0 -2 1 -5 0 0
+@ 8 pset 0 -2 0 5 0 0
+@ 8 pset 0 -2 1 5 0 0
+@ 8 pset 0 -1 0 -3 0 0
+@ 8 pset 0 -1 0 3 0 0
+@ 8 pset 0 -1 1 -3 0 0
+@ 8 pset 0 -1 1 3 0 0
+@ 8 pset 0 -1 2 -3 0 0
+@ 8 pset 0 -1 2 3 0 0
+@ 8 pset 0 -1 3 -3 0 0
+@ 8 pset 0 -1 3 3 0 0
+@ 8 pset 0 -1 4 -3 0 0
+@ 8 pset 0 -1 4 3 0 0
+@ 8 pset 0 -1 5 -3 0 0
+@ 8 pset 0 -1 5 3 0 0
+@ 8 pset 0 -1 6 -3 0 0
+@ 8 pset 0 -1 6 3 0 0
+@ 8 pset 0 -1 7 -3 0 0
+@ 8 pset 0 -1 7 3 0 0
+@ 8 pset 0 -1 0 -5 0 0
+@ 8 pset 0 -1 1 -5 0 0
+@ 8 pset 0 -1 0 5 0 0
+@ 8 pset 0 -1 1 5 0 0
+@ 8 pset 0 0 0 -3 0 0
+@ 8 pset 0 0 0 3 0 0
+@ 8 pset 0 0 1 -3 0 0
+@ 8 pset 0 0 1 3 0 0
+@ 8 pset 0 0 2 -3 0 0
+@ 8 pset 0 0 2 3 0 0
+@ 8 pset 0 0 3 -3 0 0
+@ 8 pset 0 0 3 3 0 0
+@ 8 pset 0 0 4 -3 0 0
+@ 8 pset 0 0 4 3 0 0
+@ 8 pset 0 0 5 -3 0 0
+@ 8 pset 0 0 5 3 0 0
+@ 8 pset 0 0 6 -3 0 0
+@ 8 pset 0 0 6 3 0 0
+@ 8 pset 0 0 7 -3 0 0
+@ 8 pset 0 0 7 3 0 0
+@ 8 pset 0 0 0 -5 0 0
+@ 8 pset 0 0 1 -5 0 0
+@ 8 pset 0 0 0 5 0 0
+@ 8 pset 0 0 1 5 0 0
+@ 8 pset 0 1 0 -3 0 0
+@ 8 pset 0 1 0 3 0 0
+@ 8 pset 0 1 1 -3 0 0
+@ 8 pset 0 1 1 3 0 0
+@ 8 pset 0 1 2 -3 0 0
+@ 8 pset 0 1 2 3 0 0
+@ 8 pset 0 1 3 -3 0 0
+@ 8 pset 0 1 3 3 0 0
+@ 8 pset 0 1 4 -3 0 0
+@ 8 pset 0 1 4 3 0 0
+@ 8 pset 0 1 5 -3 0 0
+@ 8 pset 0 1 5 3 0 0
+@ 8 pset 0 1 6 -3 0 0
+@ 8 pset 0 1 6 3 0 0
+@ 8 pset 0 1 7 -3 0 0
+@ 8 pset 0 1 7 3 0 0
+@ 8 pset 0 1 0 -5 0 0
+@ 8 pset 0 1 1 -5 0 0
+@ 8 pset 0 1 0 5 0 0
+@ 8 pset 0 1 1 5 0 0
+@ 8 pset 0 2 0 -3 0 0
+@ 8 pset 0 2 0 3 0 0
+@ 8 pset 0 2 1 -3 0 0
+@ 8 pset 0 2 1 3 0 0
+@ 8 pset 0 2 2 -3 0 0
+@ 8 pset 0 2 2 3 0 0
+@ 8 pset 0 2 3 -3 0 0
+@ 8 pset 0 2 3 3 0 0
+@ 8 pset 0 2 4 -3 0 0
+@ 8 pset 0 2 4 3 0 0
+@ 8 pset 0 2 5 -3 0 0
+@ 8 pset 0 2 5 3 0 0
+@ 8 pset 0 2 6 -3 0 0
+@ 8 pset 0 2 6 3 0 0
+@ 8 pset 0 2 7 -3 0 0
+@ 8 pset 0 2 7 3 0 0
+@ 8 pset 0 2 0 -5 0 0
+@ 8 pset 0 2 1 -5 0 0
+@ 8 pset 0 2 0 5 0 0
+@ 8 pset 0 2 1 5 0 0
+@ 8 pset 0 3 0 -3 0 0
+@ 8 pset 0 3 0 3 0 0
+@ 8 pset 0 3 1 -3 0 0
+@ 8 pset 0 3 1 3 0 0
+@ 8 pset 0 3 2 -3 0 0
+@ 8 pset 0 3 2 3 0 0
+@ 8 pset 0 3 3 -3 0 0
+@ 8 pset 0 3 3 3 0 0
+@ 8 pset 0 3 4 -3 0 0
+@ 8 pset 0 3 4 3 0 0
+@ 8 pset 0 3 5 -3 0 0
+@ 8 pset 0 3 5 3 0 0
+@ 8 pset 0 3 6 -3 0 0
+@ 8 pset 0 3 6 3 0 0
+@ 8 pset 0 3 7 -3 0 0
+@ 8 pset 0 3 7 3 0 0
+@ 8 pset 0 3 0 -5 0 0
+@ 8 pset 0 3 1 -5 0 0
+@ 8 pset 0 3 0 5 0 0
+@ 8 pset 0 3 1 5 0 0
+@ 8 pset 0 4 0 -3 0 0
+@ 8 pset 0 4 0 3 0 0
+@ 8 pset 0 4 1 -3 0 0
+@ 8 pset 0 4 1 3 0 0
+@ 8 pset 0 4 2 -3 0 0
+@ 8 pset 0 4 2 3 0 0
+@ 8 pset 0 4 3 -3 0 0
+@ 8 pset 0 4 3 3 0 0
+@ 8 pset 0 4 4 -3 0 0
+@ 8 pset 0 4 4 3 0 0
+@ 8 pset 0 4 5 -3 0 0
+@ 8 pset 0 4 5 3 0 0
+@ 8 pset 0 4 6 -3 0 0
+@ 8 pset 0 4 6 3 0 0
+@ 8 pset 0 4 7 -3 0 0
+@ 8 pset 0 4 7 3 0 0
+@ 8 pset 0 4 0 -5 0 0
+@ 8 pset 0 4 1 -5 0 0
+@ 8 pset 0 4 0 5 0 0
+@ 8 pset 0 4 1 5 0 0
+@ 8 pset 0 5 0 -3 0 0
+@ 8 pset 0 5 0 3 0 0
+@ 8 pset 0 5 1 -3 0 0
+@ 8 pset 0 5 1 3 0 0
+@ 8 pset 0 5 2 -3 0 0
+@ 8 pset 0 5 2 3 0 0
+@ 8 pset 0 5 3 -3 0 0
+@ 8 pset 0 5 3 3 0 0
+@ 8 pset 0 5 4 -3 0 0
+@ 8 pset 0 5 4 3 0 0
+@ 8 pset 0 5 5 -3 0 0
+@ 8 pset 0 5 5 3 0 0
+@ 8 pset 0 5 6 -3 0 0
+@ 8 pset 0 5 6 3 0 0
+@ 8 pset 0 5 7 -3 0 0
+@ 8 pset 0 5 7 3 0 0
+@ 8 pset 0 5 0 -5 0 0
+@ 8 pset 0 5 1 -5 0 0
+@ 8 pset 0 5 0 5 0 0
+@ 8 pset 0 5 1 5 0 0
+@ 10 pset 0 -6 2 -5 4 0
+@ 10 pset 0 -6 0 -4 64 1
+@ 10 pset 0 -6 1 -4 64 8
+@ 10 pset 0 -6 2 5 4 0
+@ 10 pset 0 -6 0 4 64 3
+@ 10 pset 0 -6 1 4 64 8
+@ 10 pset 0 -5 2 -5 4 0
+@ 10 pset 0 -5 0 -4 64 1
+@ 10 pset 0 -5 1 -4 64 8
+@ 10 pset 0 -5 2 5 4 0
+@ 10 pset 0 -5 0 4 64 3
+@ 10 pset 0 -5 1 4 64 8
+@ 10 pset 0 -4 2 -5 4 0
+@ 10 pset 0 -4 0 -4 64 1
+@ 10 pset 0 -4 1 -4 64 8
+@ 10 pset 0 -4 2 5 4 0
+@ 10 pset 0 -4 0 4 64 3
+@ 10 pset 0 -4 1 4 64 8
+@ 10 pset 0 -3 2 -5 4 0
+@ 10 pset 0 -3 0 -4 64 1
+@ 10 pset 0 -3 1 -4 64 8
+@ 10 pset 0 -3 2 5 4 0
+@ 10 pset 0 -3 0 4 64 3
+@ 10 pset 0 -3 1 4 64 8
+@ 10 pset 0 -2 2 -5 4 0
+@ 10 pset 0 -2 0 -4 64 1
+@ 10 pset 0 -2 1 -4 64 8
+@ 10 pset 0 -2 2 5 4 0
+@ 10 pset 0 -2 0 4 64 3
+@ 10 pset 0 -2 1 4 64 8
+@ 10 pset 0 -1 2 -5 4 0
+@ 10 pset 0 -1 0 -4 64 1
+@ 10 pset 0 -1 1 -4 64 8
+@ 10 pset 0 -1 2 5 4 0
+@ 10 pset 0 -1 0 4 64 3
+@ 10 pset 0 -1 1 4 64 8
+@ 10 pset 0 0 2 -5 4 0
+@ 10 pset 0 0 0 -4 64 1
+@ 10 pset 0 0 1 -4 64 8
+@ 10 pset 0 0 2 5 4 0
+@ 10 pset 0 0 0 4 64 3
+@ 10 pset 0 0 1 4 64 8
+@ 10 pset 0 1 2 -5 4 0
+@ 10 pset 0 1 0 -4 64 1
+@ 10 pset 0 1 1 -4 64 8
+@ 10 pset 0 1 2 5 4 0
+@ 10 pset 0 1 0 4 64 3
+@ 10 pset 0 1 1 4 64 8
+@ 10 pset 0 2 2 -5 4 0
+@ 10 pset 0 2 0 -4 64 1
+@ 10 pset 0 2 1 -4 64 8
+@ 10 pset 0 2 2 5 4 0
+@ 10 pset 0 2 0 4 64 3
+@ 10 pset 0 2 1 4 64 8
+@ 10 pset 0 3 2 -5 4 0
+@ 10 pset 0 3 0 -4 64 1
+@ 10 pset 0 3 1 -4 64 8
+@ 10 pset 0 3 2 5 4 0
+@ 10 pset 0 3 0 4 64 3
+@ 10 pset 0 3 1 4 64 8
+@ 10 pset 0 4 2 -5 4 0
+@ 10 pset 0 4 0 -4 64 1
+@ 10 pset 0 4 1 -4 64 8
+@ 10 pset 0 4 2 5 4 0
+@ 10 pset 0 4 0 4 64 3
+@ 10 pset 0 4 1 4 64 8
+@ 10 pset 0 5 2 -5 4 0
+@ 10 pset 0 5 0 -4 64 1
+@ 10 pset 0 5 1 -4 64 8
+@ 10 pset 0 5 2 5 4 0
+@ 10 pset 0 5 0 4 64 3
+@ 10 pset 0 5 1 4 64 8
+@ 10 pitem 0 0 0 0 276 1 0
+@ 12 pspawn 0 -1 0 0 Villager 0
+@ 12 pspawn 0 0 0 0 Villager 90
+@ 12 pspawn 0 1 0 0 Villager 180
+@ 12 pspawn 0 2 0 0 Villager 270
+@ 12 pitem 0 0 0 0 86 4 0
+@ 14 pitem 1 0 0 0 276 1 0
+@ 22 pset 0 -3 0 0 42 0
+@ 22 pset 0 -3 1 0 42 0
+@ 22 pset 0 -4 1 0 42 0
+@ 22 pset 0 -2 1 0 42 0
+@ 22 pset 0 3 0 0 42 0
+@ 22 pset 0 3 1 0 42 0
+@ 22 pset 0 2 1 0 42 0
+@ 22 pset 0 4 1 0 42 0
+@ 23 pset 0 0 0 2 80 0
+@ 23 pset 0 0 1 2 80 0
+@ 24 slot 0 1
+@ 25 place 0 -3 1 0 1
+@ 26 place 0 3 1 0 1
+@ 27 place 0 0 1 2 1
+@ 440 chat 0 /time set 17940
+@ 455 pspawn 1 -2 0 -3 Zombie 0
+@ 455 pspawn 2 2 0 3 Zombie 0
+@ 480 pspawn 1 -2 0 -3 Zombie 0
+@ 480 pspawn 2 2 0 3 Zombie 0
+@ 505 pspawn 1 -2 0 -3 Zombie 0
+@ 505 pspawn 2 2 0 3 Zombie 0
+@ 520 slot 0 0
+@ 522 attack 0 Villager
+@ 530 slot 1 0
+@ 535 attack 1 VillagerGolem
+@ 539 attack 1 VillagerGolem
+@ 543 attack 1 VillagerGolem
+@ 547 attack 1 VillagerGolem
+@ 551 attack 1 VillagerGolem
+@ 555 attack 1 VillagerGolem
+@ 559 attack 1 VillagerGolem
+@ 563 attack 1 VillagerGolem
+@ 567 attack 1 VillagerGolem
+@ 571 attack 1 VillagerGolem
+@ 575 attack 1 VillagerGolem
+@ 579 attack 1 VillagerGolem
+@ 583 attack 1 VillagerGolem
+@ 587 attack 1 VillagerGolem

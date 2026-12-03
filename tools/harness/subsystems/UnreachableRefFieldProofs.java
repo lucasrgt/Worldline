@@ -87,7 +87,7 @@ final class UnreachableRefFieldProofs {
         return false;
     }
 
-    private static boolean returnsThisOnly(String owner, String sig,
+    static boolean returnsThisOnly(String owner, String sig,
             Map<String, UnreachableClassFile.Cls> classes) {
         String res = UnreachableHierarchy.resolveMethod(owner, sig, classes);
         UnreachableClassFile.Mth m = res != null
@@ -152,7 +152,7 @@ final class UnreachableRefFieldProofs {
         return sites > 0 ? vals : null;
     }
 
-    private static int locateArg(List<UnreachableClassFile.Insn> insns, int callIdx, int pIdx,
+    static int locateArg(List<UnreachableClassFile.Insn> insns, int callIdx, int pIdx,
             int arity, Set<Integer> targets) {
         int pos = callIdx - 1;
         for (int a = arity - 1; a > pIdx; a--) {
@@ -232,7 +232,7 @@ final class UnreachableRefFieldProofs {
         }
     }
 
-    private static boolean singleWrite(UnreachableClassFile.Mth m, String fk,
+    static boolean singleWrite(UnreachableClassFile.Mth m, String fk,
             Map<String, UnreachableClassFile.Cls> classes) {
         int c = 0;
         for (UnreachableClassFile.Insn ins : m.insns()) {
@@ -242,7 +242,7 @@ final class UnreachableRefFieldProofs {
         return c == 1;
     }
 
-    private static boolean hasOtherWrite(String fk, String allowedInit,
+    static boolean hasOtherWrite(String fk, String allowedInit,
             Map<String, UnreachableClassFile.Cls> classes, Set<String> reachable,
             Map<String, UnreachableCfg.CfgResult> cfgs) {
         String sub = allowedInit.substring(0, allowedInit.indexOf('#'));
@@ -301,7 +301,7 @@ final class UnreachableRefFieldProofs {
         }
     }
 
-    private static boolean hasLiveSubtype(String cls, Set<String> instantiated,
+    static boolean hasLiveSubtype(String cls, Set<String> instantiated,
             Map<String, UnreachableClassFile.Cls> classes) {
         return instantiated.stream().anyMatch(
                 ic -> !ic.equals(cls) && UnreachableHierarchy.isSubtype(ic, cls, classes));

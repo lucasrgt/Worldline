@@ -744,7 +744,7 @@ Schema-2 PIN: `evidence/1.2.5/vanilla/worldgen/PIN`
 ### JaCoCo 0.8.12 worldgen coverage (Minecraft 1.2.5 mapped twin, 153 classes)
 
 Measured by `java -Xmx1g tools/harness/terrain/TerrainOracle.java coverage --game 1.2.5` across
-all 67 mapped-twin runs (152 of 153 classes executed; `87` provably dead branches in
+all 67 mapped-twin runs (152 of 153 classes executed; `88` provably dead branches in
 `tools/harness/subsystems/unreachable.tsv`, `0` conflicts):
 
 | Subsystem | Classes | Lines | Raw Branches | Dead B | Reach Branches | Instructions |
@@ -754,14 +754,14 @@ all 67 mapped-twin runs (152 of 153 classes executed; `87` provably dead branche
 | Biome definitions & decorators | 21 | 503 / 540 (93.1%) | 132 / 178 (74.2%) | 5 | 132 / 173 (76.3%) | 3,242 / 3,484 (93.1%) |
 | Noise, caves & ravines (`MapGen*`) | 12 | 576 / 647 (89.0%) | 408 / 454 (89.9%) | 15 | 408 / 439 (92.9%) | 3,995 / 4,274 (93.5%) |
 | Structures (Mineshaft / Stronghold / Village / Nether Fortress) | 68 | 2,833 / 2,915 (97.2%) | 1,365 / 1,521 (89.7%) | 16 | 1,365 / 1,505 (90.7%) | 25,145 / 25,537 (98.5%) |
-| `WorldGenerator` features | 30 | 1,150 / 1,187 (96.9%) | 1,231 / 1,304 (94.4%) | 25 | 1,231 / 1,279 (96.2%) | 8,519 / 8,664 (98.3%) |
-| **TOTAL (all 153 classes)** | **153** | **6,274 / 6,563 (95.6%)** | **3,802 / 4,173 (91.1%)** | **87** | **3,802 / 4,086 (93.0%)** | **48,984 / 50,273 (97.4%)** |
+| `WorldGenerator` features | 30 | 1,150 / 1,187 (96.9%) | 1,231 / 1,304 (94.4%) | 26 | 1,231 / 1,278 (96.3%) | 8,519 / 8,664 (98.3%) |
+| **TOTAL (all 153 classes)** | **153** | **6,274 / 6,563 (95.6%)** | **3,802 / 4,173 (91.1%)** | **88** | **3,802 / 4,085 (93.1%)** | **48,984 / 50,273 (97.4%)** |
 
 - **Dead-class audit:** The sole class at `0%` is `ComponentStrongholdRightTurn` (`dead-class:rta-unreachable`
   in `unreachable.tsv`). In vanilla 1.2.5, `ComponentStrongholdRightTurn extends ComponentStrongholdLeftTurn`
   without overriding static `findValidPlacement(...)`, so `StructureStrongholdPieces` always
   constructs `ComponentStrongholdLeftTurn` instead.
-- **Remaining `284` uncovered reachable branches (`4,086 - 3,802`):**
+- **Remaining `283` uncovered reachable branches (`4,085 - 3,802`):**
   - Tick-only / locator / harness-fixed paths: `MapGenStructure` (`24`, Eye of Ender / nearest
     structure lookup), `WorldChunkManagerHell` (`15`), `BiomeCache` (`10`), `WorldChunkManager`
     (`10`, non-null reuse arrays & ambient height temperature/rainfall), `BiomeGenBase` (`9`),
@@ -776,6 +776,6 @@ all 67 mapped-twin runs (152 of 153 classes executed; `87` provably dead branche
     `canStrongholdGoDeeper` / `isLiquidInStructureBoundingBox` (`~20`), and weight loops (`8`).
   - Feature / terrain invariants: multi-loop tree & giant-mushroom placement checks (`~35`),
     bedrock-floored `y <= 0` short-circuits (`WorldGenTallGrass`, `WorldGenDeadBush`, `WorldGenShrub`),
-    and post-placement guards (`WorldGenPumpkin` `canPlaceBlockAt`, `WorldGenSpikes`,
+    and post-placement guards (`WorldGenSpikes`,
     `WorldGenDungeons` / tile-entity null checks, `GenLayerAddIsland` `nextInt(1)`,
     `GenLayerShore` river overwrite).

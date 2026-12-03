@@ -1,0 +1,155 @@
+client-script 1
+# Minecraft 1.2.5 connect mode tail: all remaining Packet23VehicleSpawn types, EnderDragon
+# multipart mob spawn (Packet24MobSpawn), EntityOtherPlayerMP equip/hurt/crit (Packet18Animation),
+# Packet132TileEntityData (MobSpawner), Packet130UpdateSign, Packet70Bed (day/rain/clear/gamemode),
+# Packet39AttachEntity mount/dismount, WorldClient distant unload, PlayerControllerMP break/abort/pick.
+seed 4915
+world connect
+render frames
+rand-seed 431
+dist-seed 432
+math-seed 433
+entity-seed 434
+container-seed 435
+display-seed 436
+difficulty 2
+nether false
+monsters true
+gamemode 0
+player WireMain
+spawn 0,100,0
+time 6000
+ticks 280
+digest-every 70
+entity-radius 24
+trace 2
+
+@ 2 server fill -12 99 -12 36 99 36 1 0
+@ 2 server set 20 100 20 1 0
+@ 2 server set 20 101 20 4 0
+@ 2 server set 22 100 20 52 0 # TileEntityMobSpawner -> Packet132TileEntityData
+@ 2 server set 24 100 20 66 0 # rail for Minecart
+@ 2 server fill 26 99 20 28 99 22 9 0 # water for Boat & FishHook
+@ 2 server set 30 100 20 13 0 # gravel? spawn FallingSand above
+@ 2 server set 30 105 20 12 0
+@ 2 server set 31 105 20 13 0
+
+@ 4 server give WireMain 0 278 1 0 # diamond pickaxe
+@ 4 server give WireMain 1 276 1 0 # diamond sword
+@ 4 server give WireMain 2 355 2 0 # bed
+@ 4 server give WireMain 3 323 2 0 # sign
+@ 4 server give WireMain 4 344 4 0 # egg
+@ 4 server give WireMain 5 346 1 0 # fishing rod
+@ 4 server give WireMain 6 332 4 0 # snowball
+@ 4 server give WireMain 7 368 4 0 # enderpearl
+@ 4 server give WireMain 8 381 2 0 # eye of ender
+@ 4 server tp WireMain 20 100 18
+
+# Connect peer WirePlayer2 and exercise Packet20/18/5/34/30/40/201
+@ 10 peer connect WirePlayer2
+@ 28 server tp WirePlayer2 20 100 22
+@ 32 peer slot 1
+@ 34 peer aim 180 0
+@ 36 peer walk 90 on
+@ 42 peer walk 90 off
+@ 44 peer hit WireMain
+@ 46 key 15 down # GuiIngame player tab list
+@ 49 key 15 up
+
+# PlayerControllerMP survival: partial dig (resetBlockRemoving), complete dig, sprint crit hit peer
+@ 52 key h1 down
+@ 53 key h1 up
+@ 54 look 0 38 # hit stone (20,100,20)
+@ 56 mouse 0 down
+@ 60 mouse 0 up # abort dig mid-way!
+@ 63 mouse 0 down # full dig to break!
+@ 75 mouse 0 up
+@ 77 key h2 down # diamond sword -> hit WirePlayer2
+@ 78 key h2 up
+@ 80 look 0 15
+@ 82 key forward down
+@ 84 key jump down
+@ 85 mouse 0 down
+@ 86 mouse 0 up
+@ 87 key jump up
+@ 88 key forward up
+
+# Mount Minecart & Boat via server spawn + right click (Packet39AttachEntity attach/detach)
+@ 92 server tp WireMain 24 100 18
+@ 94 server spawn Minecart 24 100 20
+@ 96 look 0 42
+@ 98 mouse 1 down # mount Minecart -> Packet39AttachEntity
+@ 99 mouse 1 up
+@ 104 mouse 1 down # dismount
+@ 105 mouse 1 up
+@ 108 server tp WireMain 26 100 19
+@ 110 server spawn Boat 27 100 21
+@ 112 look -35 35
+@ 114 mouse 1 down # mount Boat
+@ 115 mouse 1 up
+@ 120 mouse 1 down # dismount
+@ 121 mouse 1 up
+
+# Throw Egg, Snowball, EnderPearl, EyeOfEnder, cast FishingRod + EnderDragon/Crystal Packet24/23!
+@ 124 look 0 -10
+@ 126 key h5 down # Egg (Packet23 type 62)
+@ 127 key h5 up
+@ 128 mouse 1 down
+@ 129 mouse 1 up
+@ 131 key h6 down # Fishing rod (Packet23 type 90)
+@ 132 key h6 up
+@ 134 mouse 1 down
+@ 135 mouse 1 up
+@ 139 mouse 1 down # retract rod
+@ 140 mouse 1 up
+@ 142 key h8 down # EnderPearl (Packet23 type 65)
+@ 143 key h8 up
+@ 144 mouse 1 down
+@ 145 mouse 1 up
+@ 148 key h9 down # EyeOfEnder (Packet23 type 72)
+@ 149 key h9 up
+@ 150 mouse 1 down
+@ 151 mouse 1 up
+@ 154 server spawn EnderCrystal 25 100 25 # Packet23 type 51
+@ 156 server spawn EnderDragon 30 112 30 # Packet24 multi-part!
+@ 158 server spawn PrimedTnt 34 100 28
+
+# Bed daytime fail (Packet70Bed 0), then night sleep + GuiSleepMP button 1 wake (Packet18 anim 3)
+@ 162 server tp WireMain 20 100 18
+@ 164 key h3 down # bed
+@ 165 key h3 up
+@ 166 look 0 58
+@ 168 mouse 1 down # place bed at (20,100,19)
+@ 169 mouse 1 up
+@ 171 look 0 42
+@ 172 mouse 1 down # daytime click bed
+@ 173 mouse 1 up
+@ 176 server time 18000
+@ 178 mouse 1 down # sleep in bed -> GuiSleepMP
+@ 179 mouse 1 up
+@ 186 button 1 # Leave Bed -> Packet19EntityAction(3) -> Packet18(3) wake animation!
+
+# Sign place + edit + submit (GuiEditSign -> Packet130UpdateSign)
+@ 190 key h4 down # sign
+@ 191 key h4 up
+@ 192 server tp WireMain 18 100 18
+@ 194 look 0 58
+@ 196 mouse 1 down # open GuiEditSign
+@ 197 mouse 1 up
+@ 200 type Protocol 29 Sign
+@ 202 button 0 # Done -> Packet130UpdateSign
+
+# Creative pickBlock + Weather rain/clear + Distant chunk unload/prechunk false (WorldClient)
+@ 206 server gamemode WireMain 1
+@ 208 look 0 58
+@ 210 mouse 2 down # pick block in creative (PlayerControllerMP)
+@ 211 mouse 2 up
+@ 214 server gamemode WireMain 0
+@ 216 server weather rain 200
+@ 220 server lightning 24 100 24
+@ 226 server weather clear 1200
+@ 232 server tp WireMain 400 100 400 # force distant chunk load/unload (doPreChunk false!)
+@ 250 server tp WireMain 20 100 18
+@ 268 key escape down
+@ 269 key escape up
+@ 271 button 1 # Save & Quit

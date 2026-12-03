@@ -107,9 +107,7 @@ final class HarnessRelease8Check {
           compileRelease8(compiler, root, unit.name, sources, cp, out);
           outputs.put(unit.name, out);
           twinCompiled++;
-        } else {
-          twinParsed++;
-        }
+        } else twinParsed++;
       }
     }
     int hostOnly = verifyClosedCoverage(root, checked);
@@ -238,10 +236,14 @@ final class HarnessRelease8Check {
             List.of(bMapC), "tools/harness/clientstep/driver"),
         u("clientstep-driver125", List.of("shared", "clientstep-headless"), List.of(mMapC),
             "tools/harness/clientstep/driver125", "tools/harness/clientstep/driver/ClientstepClock.java",
+            "tools/harness/clientstep/driver/ClientstepPeer.java",
             "tools/harness/clientstep/driver/ClientstepReflect.java",
-            "tools/harness/clientstep/driver/ClientstepScript.java"),
+            "tools/harness/clientstep/driver/ClientstepScript.java",
+            "tools/harness/clientstep/driver/ClientstepWire.java"),
         u("clientstep-server", List.of("shared", "wire-sync", "wire-server"), List.of(bSrv),
             "tools/harness/clientstep/server"),
+        u("clientstep-server125", List.of("shared", "wire-sync", "wire-server125"), List.of(mSrv),
+            "tools/harness/clientstep/server125"),
         u("terrain-common", sh, none, "tools/harness/terrain/common"),
         u("terrain-mapped", tc, List.of(bMapS), "tools/harness/terrain/mapped"),
         u("terrain-official", tc, List.of(bSrv), "tools/harness/terrain/official"),

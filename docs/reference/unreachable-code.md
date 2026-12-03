@@ -78,8 +78,9 @@ official bytecode without trusting RetroMCP source or mappings.
 `UnreachableRegistryProofs`, `UnreachableLifecycleProofs`, `UnreachableNonNullInit`,
 `UnreachableNonNullOps`, `UnreachableNonNullStepper`, `UnreachableNonNullProofs`,
 `UnreachableConstRetProofs`, `UnreachableCatchProofs`, `UnreachableCatchHelpers`,
-`UnreachableNonTermProofs`, and `UnreachableNewProofs` prove each row purely from official `.class`
-files:
+`UnreachableNonTermProofs`, `UnreachableNewProofs`, `UnreachableFieldTypeProofs`,
+`UnreachableVirtualGuardProofs`, and `UnreachableVirtualGuardStepper` prove each row purely from
+official `.class` files:
 
 1. **Rapid Type Analysis (RTA) reachability (`dead-class:rta-unreachable`, `dead-method:rta-zero-callers`):**
    - Entry points are every `public static void main(String[])`, every `Applet` subclass entry
@@ -267,7 +268,7 @@ files:
 the official JAR bytecode, if any row's dead method/branch counts disagree with the bytecode, or
 if the ledger drifts from the analyzer output.
 
-## Ledger summary (1,663 rows across 4 official JARs)
+## Ledger summary (1,640 rows across 4 official JARs)
 
 ### Totals by game and side
 
@@ -275,22 +276,22 @@ if the ledger drifts from the analyzer output.
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `b1.7.3` | `server` | 379 | 5 | 102 | 264 | 4 | 4 | 129 | 812 | 4 |
 | `b1.7.3` | `client` | 294 | 6 | 119 | 165 | 4 | 0 | 144 | 403 | 0 |
-| `1.2.5` | `server` | 586 | 3 | 114 | 466 | 3 | 0 | 131 | 718 | 0 |
-| `1.2.5` | `client` | 404 | 6 | 153 | 242 | 3 | 0 | 178 | 458 | 0 |
-| **Total** | **4 JARs** | **1,663** | **20** | **488** | **1,137** | **14** | **4** | **582** | **2,391** | **4** |
+| `1.2.5` | `server` | 562 | 3 | 147 | 409 | 3 | 0 | 164 | 893 | 0 |
+| `1.2.5` | `client` | 405 | 6 | 153 | 243 | 3 | 0 | 178 | 459 | 0 |
+| **Total** | **4 JARs** | **1,640** | **20** | **521** | **1,081** | **14** | **4** | **615** | **2,567** | **4** |
 
 ### Totals by proof category
 
 | Proof category | Rows | Dead methods | Dead branches | Nonterm branches |
 | --- | ---: | ---: | ---: | ---: |
 | `dead-branch:const-field-zero` | 403 | 0 | 591 | 0 |
-| `dead-method:rta-zero-callers` | 280 | 280 | 326 | 0 |
+| `dead-method:rta-zero-callers` | 313 | 313 | 590 | 0 |
 | `dead-method:overridden-away` | 208 | 208 | 30 | 0 |
-| `dead-branch:nonnull-ref` | 140 | 0 | 140 | 0 |
-| `dead-branch:const-call-arg` | 139 | 0 | 193 | 0 |
+| `dead-branch:nonnull-ref` | 139 | 0 | 139 | 0 |
 | `dead-branch:int-range` | 104 | 0 | 120 | 0 |
 | `dead-branch:const-call-ret` | 88 | 0 | 90 | 0 |
-| `dead-branch:const-field-init` | 63 | 0 | 119 | 0 |
+| `dead-branch:const-call-arg` | 83 | 0 | 105 | 0 |
+| `dead-branch:const-field-init` | 62 | 0 | 118 | 0 |
 | `dead-branch:bitmask-range` | 41 | 0 | 41 | 0 |
 | `dead-branch:nonnull-field` | 30 | 0 | 34 | 0 |
 | `dead-branch:double-bound` | 22 | 0 | 22 | 0 |
@@ -305,14 +306,14 @@ if the ledger drifts from the analyzer output.
 | `dead-branch:const-nextint1` | 8 | 0 | 8 | 0 |
 | `dead-branch:bitmask-switch` | 6 | 0 | 6 | 0 |
 | `dead-branch:const-size-buffer` | 6 | 0 | 6 | 0 |
+| `dead-branch:implied-can-place` | 4 | 0 | 4 | 0 |
 | `nonterm-branch:border-light-loop` | 4 | 0 | 0 | 4 |
 | `dead-branch:fresh-single-use-zero` | 2 | 0 | 2 | 0 |
-| `dead-branch:implied-can-place` | 2 | 0 | 2 | 0 |
 | `dead-branch:int-field-range` | 2 | 0 | 14 | 0 |
 | `dead-branch:load-excl-field` | 2 | 0 | 10 | 0 |
 | `dead-branch:const-factory-arg` | 1 | 0 | 1 | 0 |
 | `dead-class:const-factory-arg` | 1 | 5 | 2 | 0 |
-| **Total** | **1,663** | **582** | **2,391** | **4** |
+| **Total** | **1,640** | **615** | **2,567** | **4** |
 
 ### Provably unreachable classes (20 total)
 
@@ -361,9 +362,9 @@ method or branch in any class is ever marked dead or non-terminating).
 | `b1.7.3` | `rendering` (143 classes, [rendering](rendering.md)) | `2,438 / 4,150` (58.7%) | 69 | 0 | `2,438 / 4,081` (59.7%) | +1.0pp | n/a | 18 | n/a | n/a |
 | `b1.7.3` | `client-simulation` (`logic` 406 cls, [client simulation](client-simulation.md)) | `9,146 / 14,138` (64.7%) | 327 | 0 | `9,146 / 13,811` (66.2%) | +1.5pp | `2,364 / 3,370` (70.1%) | 74 | `2,364 / 3,296` (71.7%) | +1.6pp |
 | `b1.7.3` | `client-simulation` (all 717 cls, [client simulation](client-simulation.md)) | `10,846 / 21,493` (50.5%) | 403 | 0 | `10,846 / 21,090` (51.4%) | +0.9pp | `2,729 / 5,518` (49.5%) | 144 | `2,729 / 5,374` (50.8%) | +1.3pp |
-| `1.2.5` | `server-simulation` (all server, `coverage.tsv`) | `12,365 / 21,043` (58.8%) | 718 | 0 | `12,365 / 20,325` (60.8%) | +2.0pp | `3,985 / 5,639` (70.7%) | 131 | `3,985 / 5,508` (72.3%) | +1.6pp |
-| `1.2.5` | `server-simulation` (simulation subset, `coverage.tsv`) | `9,626 / 15,313` (62.9%) | 515 | 0 | `9,626 / 14,798` (65.0%) | +2.1pp | `2,678 / 3,478` (77.0%) | 74 | `2,678 / 3,404` (78.7%) | +1.7pp |
-| `1.2.5` | `worldgen` (153 classes, [worldgen](worldgen.md)) | `3,802 / 4,173` (91.1%) | 87 | 0 | `3,802 / 4,086` (93.0%) | +1.9pp | n/a | 13 | n/a | n/a |
+| `1.2.5` | `server-simulation` (all server, `coverage.tsv`) | `15,990 / 21,067` (75.9%) | 893 | 0 | `15,990 / 20,174` (79.3%) | +3.4pp | `4,490 / 5,587` (80.4%) | 164 | `4,490 / 5,423` (82.8%) | +2.4pp |
+| `1.2.5` | `server-simulation` (simulation subset, `coverage.tsv`) | `12,537 / 15,339` (81.7%) | 690 | 0 | `12,537 / 14,649` (85.6%) | +3.8pp | `3,031 / 3,463` (87.5%) | 107 | `3,031 / 3,356` (90.3%) | +2.8pp |
+| `1.2.5` | `worldgen` (153 classes, [worldgen](worldgen.md)) | `3,802 / 4,173` (91.1%) | 88 | 0 | `3,802 / 4,085` (93.1%) | +2.0pp | n/a | 13 | n/a | n/a |
 | `1.2.5` | `saves` (34 classes, 23 cases, [saves](saves.md)) | `424 / 562` (75.4%) | 12 | 0 | `424 / 550` (77.1%) | +1.7pp | n/a | 9 | n/a | n/a |
 
 If the `4` `nonterm-branch` guards in `World.canExistingBlockSeeTheSky` are also excluded from
@@ -398,17 +399,17 @@ Excluding the `4` `nonterm-branch` guards in `world` gives `1,126 / 1,301` (86.5
 
 | Bucket | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Reachable branches |
 | --- | --- | ---: | --- | --- | ---: | --- |
-| `block` | `684 / 971` (70.4%) | 16 | `684 / 955` (71.6%) | `1,828 / 3,988` (45.8%) | 210 | `1,828 / 3,778` (48.4%) |
-| `chunk` | `629 / 752` (83.6%) | 14 | `629 / 738` (85.2%) | `3,661 / 4,689` (78.1%) | 101 | `3,661 / 4,588` (79.8%) |
-| `entity` | `1,061 / 1,408` (75.4%) | 37 | `1,061 / 1,371` (77.4%) | `2,861 / 4,830` (59.2%) | 182 | `2,861 / 4,648` (61.6%) |
-| `spawner` | `7 / 8` (87.5%) | 1 | `7 / 7` (100.0%) | `100 / 110` (90.9%) | 1 | `100 / 109` (91.7%) |
-| `world` | `297 / 339` (87.6%) | 6 | `297 / 333` (89.2%) | `1,176 / 1,696` (69.3%) | 21 | `1,176 / 1,675` (70.2%) |
-| **SIMULATION** | **`2,678 / 3,478` (77.0%)** | **74** | **`2,678 / 3,404` (78.7%)** | **`9,626 / 15,313` (62.9%)** | **515** | **`9,626 / 14,798` (65.0%)** |
-| `items` | `432 / 622` (69.5%) | 6 | `432 / 616` (70.1%) | `1,007 / 2,396` (42.0%) | 72 | `1,007 / 2,324` (43.3%) |
-| `other` | `280 / 375` (74.7%) | 19 | `280 / 356` (78.7%) | `635 / 1,114` (57.0%) | 28 | `635 / 1,086` (58.5%) |
-| `server` | `107 / 126` (84.9%) | 0 | `107 / 126` (84.9%) | `599 / 778` (77.0%) | 0 | `599 / 778` (77.0%) |
-| `excluded` | `488 / 1,038` (47.0%) | 32 | `488 / 1,006` (48.5%) | `498 / 1,442` (34.5%) | 103 | `498 / 1,339` (37.2%) |
-| **ALL** | **`3,985 / 5,639` (70.7%)** | **131** | **`3,985 / 5,508` (72.3%)** | **`12,365 / 21,043` (58.8%)** | **718** | **`12,365 / 20,325` (60.8%)** |
+| `block` | `821 / 970` (84.6%) | 44 | `821 / 926` (88.7%) | `3,070 / 4,004` (76.7%) | 325 | `3,070 / 3,679` (83.4%) |
+| `chunk` | `663 / 740` (89.6%) | 14 | `663 / 726` (91.3%) | `4,219 / 4,691` (89.9%) | 102 | `4,219 / 4,589` (91.9%) |
+| `entity` | `1,225 / 1,407` (87.1%) | 42 | `1,225 / 1,365` (89.7%) | `3,771 / 4,834` (78.0%) | 241 | `3,771 / 4,593` (82.1%) |
+| `spawner` | `7 / 8` (87.5%) | 1 | `7 / 7` (100.0%) | `105 / 110` (95.5%) | 1 | `105 / 109` (96.3%) |
+| `world` | `315 / 338` (93.2%) | 6 | `315 / 332` (94.9%) | `1,372 / 1,700` (80.7%) | 21 | `1,372 / 1,679` (81.7%) |
+| **SIMULATION** | **`3,031 / 3,463` (87.5%)** | **107** | **`3,031 / 3,356` (90.3%)** | **`12,537 / 15,339` (81.7%)** | **690** | **`12,537 / 14,649` (85.6%)** |
+| `items` | `527 / 620` (85.0%) | 6 | `527 / 614` (85.8%) | `1,530 / 2,396` (63.9%) | 72 | `1,530 / 2,324` (65.8%) |
+| `other` | `307 / 366` (83.9%) | 19 | `307 / 347` (88.5%) | `752 / 1,116` (67.4%) | 28 | `752 / 1,088` (69.1%) |
+| `server` | `109 / 124` (87.9%) | 0 | `109 / 124` (87.9%) | `630 / 778` (81.0%) | 0 | `630 / 778` (81.0%) |
+| `excluded` | `516 / 1,014` (50.9%) | 32 | `516 / 982` (52.5%) | `541 / 1,438` (37.6%) | 103 | `541 / 1,335` (40.5%) |
+| **ALL** | **`4,490 / 5,587` (80.4%)** | **164** | **`4,490 / 5,423` (82.8%)** | **`15,990 / 21,067` (75.9%)** | **893** | **`15,990 / 20,174` (79.3%)** |
 
 ### Beta 1.7.3 `rendering` per-category breakdown ([rendering](rendering.md))
 
@@ -439,6 +440,18 @@ Excluding the `4` `nonterm-branch` guards in `world` gives `1,126 / 1,301` (86.5
 Over the full JaCoCo `report.xml` (`417` `logic` classes), `logic` branch coverage moves from
 `9,225 / 14,220` (64.9%) to `9,225 / 13,893` (66.4%, `+1.5pp`).
 
+### Minecraft 1.2.5 `client-simulation` per-category breakdown ([client simulation](client-simulation.md))
+
+| Category | Classes | Raw methods | Dead M | Reachable methods | Raw branches | Dead B | Reachable branches |
+| --- | ---: | --- | ---: | --- | --- | ---: | --- |
+| `logic` | 694 | `4,866 / 5,741` (84.8%) | 91 | `4,866 / 5,650` (86.1%) | `17,459 / 23,886` (73.1%) | 371 | `17,459 / 23,515` (74.2%) |
+| `network` | 89 | `463 / 656` (70.6%) | 54 | `463 / 602` (76.9%) | `454 / 843` (53.9%) | 18 | `454 / 825` (55.0%) |
+| `render` | 150 | `673 / 743` (90.6%) | 21 | `673 / 722` (93.2%) | `3,002 / 3,905` (76.9%) | 58 | `3,002 / 3,847` (78.0%) |
+| `gl` | 21 | `21 / 94` (22.3%) | 7 | `21 / 87` (24.1%) | `11 / 218` (5.0%) | 7 | `11 / 211` (5.2%) |
+| `sound` | 80 | `3 / 914` (0.3%) | 0 | `3 / 914` (0.3%) | `0 / 4,174` (0.0%) | 0 | `0 / 4,174` (0.0%) |
+| `library` | 42 | `0 / 208` (0.0%) | 5 | `0 / 203` (0.0%) | `0 / 202` (0.0%) | 5 | `0 / 197` (0.0%) |
+| **TOTAL** | **1,076** | **`6,026 / 8,356` (72.1%)** | **178** | **`6,026 / 8,178` (73.7%)** | **`20,926 / 33,228` (63.0%)** | **459** | **`20,926 / 32,769` (63.9%)** |
+
 ### Worldgen (`b1.7.3` & `1.2.5`, [worldgen](worldgen.md)) and saves (`b1.7.3` & `1.2.5`, [saves](saves.md))
 
 - **Beta 1.7.3 `worldgen` (42 classes):** `187` dead branches (`ChunkProviderSky` 144,
@@ -455,7 +468,7 @@ Over the full JaCoCo `report.xml` (`417` `logic` classes), `logic` branch covera
   from **`1,400 / 1,614` (86.7%)** raw to **`1,400 / 1,427` (98.1%, +11.4pp)** reachable, and
   `terrain ∪ server-simulation` union branch coverage from **`1,407 / 1,614` (87.2%)** raw to
   **`1,407 / 1,427` (98.6%, +11.4pp)** reachable.
-- **Minecraft 1.2.5 `worldgen` (153 classes):** `87` dead branches (`ChunkProviderEnd` 11 via
+- **Minecraft 1.2.5 `worldgen` (153 classes):** `88` dead branches (`ChunkProviderEnd` 11 via
   `pos-half-frac` and `byte-array-value-set`, `ComponentStrongholdRightTurn` 10,
   `ChunkProviderHell` 7, `WorldGenBigTree` 7, `MapGenRavine` 7 via `const-call-arg`, `local-const`,
   `int-range`, and `byte-array-value-set`, `GenLayerZoom` 6 via `prior-clause-eq`, `MapGenCavesHell`
@@ -466,14 +479,14 @@ Over the full JaCoCo `report.xml` (`417` `logic` classes), `logic` branch covera
   `nonnull-ref`, `BiomeDecorator` 1, `ComponentNetherBridgeNetherStalkRoom` 1 via `int-range`,
   `ComponentNetherBridgePiece` 1 via `nonnull-ref`, `ComponentStronghold` 1 via `nonnull-ref`,
   `ComponentStrongholdPortalRoom` 1 via `nonnull-ref`, `ComponentVillage` 1 via `nonnull-ref`, and
-  `ComponentVillageWell` 1) and `13` dead methods move standalone branch coverage over 67 runs from
-  **`3,802 / 4,173` (91.1%)** raw to **`3,802 / 4,086` (93.0%, +1.9pp)** reachable:
+  `ComponentVillageWell` 1, `WorldGenPumpkin` 1 via `implied-can-place`) and `13` dead methods move standalone branch coverage over 67 runs from
+  **`3,802 / 4,173` (91.1%)** raw to **`3,802 / 4,085` (93.1%, +2.0pp)** reachable:
   - Chunk providers & `WorldType` (5 cls): `294 / 336` (87.5%) -> `294 / 316` (93.0%)
   - `GenLayer` biome pipeline & `IntCache` (17 cls): `372 / 380` (97.9%) -> `372 / 374` (99.5%) (`-1` dead method)
   - Biome definitions & decorators (21 cls): `132 / 178` (74.2%) -> `132 / 173` (76.3%)
   - Noise, caves & ravines (`MapGen*`, 12 cls): `408 / 454` (89.9%) -> `408 / 439` (92.9%) (`-2` dead methods)
   - Structures (68 cls): `1,365 / 1,521` (89.7%) -> `1,365 / 1,505` (90.7%) (`-10` dead methods)
-  - `WorldGenerator` features (30 cls): `1,231 / 1,304` (94.4%) -> `1,231 / 1,279` (96.2%)
+  - `WorldGenerator` features (30 cls): `1,231 / 1,304` (94.4%) -> `1,231 / 1,278` (96.3%)
 - **Beta 1.7.3 `saves` (32 classes, 22 cases):** `43` dead branches (`ChunkLoader` 30 — `26` from
   dead methods plus `4` via `const-call-ret` on `NibbleArray.isValid()` and `nonnull-field` on
   `Chunk.heightMap`, `RegionFile` 6 via `bitmask-range` and `const-call-ret` on `outOfBounds`,
