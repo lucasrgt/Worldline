@@ -120,17 +120,25 @@ final class ClientstepAgentRewriter {
         init.desc = "(J)V";
         replaced++;
       }
+      if (rewriteClock && calendar(insn)) {
+        MethodInsnNode call = (MethodInsnNode) insn;
+        call.owner = prefix + "ClientstepClock";
+        call.name = "calendar";
+        replaced++;
+        continue;
+      }
+      if (shuffle(insn)) {
+        MethodInsnNode call = (MethodInsnNode) insn;
+        code.insertBefore(call,
+            randomCall(ready, owner, method.name, ordinal++, vanillaLimit, factory, prefix));
+        call.desc = "(Ljava/util/List;Ljava/util/Random;)V";
+        replaced++;
+        continue;
+      }
       if (site(insn)) {
         AbstractInsnNode dup = insn.getNext(), init = dup.getNext();
-        int siteIndex = ordinal++;
-        String target = (vanillaLimit >= 0 && siteIndex >= vanillaLimit) ? "createMod" : factory;
-        InsnList call = new InsnList();
-        call.add(ready ? new VarInsnNode(Opcodes.ALOAD, 0) : new InsnNode(Opcodes.ACONST_NULL));
-        call.add(new LdcInsnNode(owner));
-        call.add(new LdcInsnNode(method.name));
-        call.add(new LdcInsnNode(Integer.valueOf(siteIndex)));
-        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, prefix + "ClientstepRandom", target,
-            "(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;I)Ljava/util/Random;", false));
+        InsnList call =
+            randomCall(ready, owner, method.name, ordinal++, vanillaLimit, factory, prefix);
         AbstractInsnNode last = call.getLast();
         code.insert(init, call);
         code.remove(insn);
@@ -151,6 +159,19 @@ final class ClientstepAgentRewriter {
       }
     }
     return replaced;
+  }
+
+  private static InsnList randomCall(boolean ready, String owner, String method, int siteIndex,
+      int vanillaLimit, String factory, String prefix) {
+    String target = (vanillaLimit >= 0 && siteIndex >= vanillaLimit) ? "createMod" : factory;
+    InsnList call = new InsnList();
+    call.add(ready ? new VarInsnNode(Opcodes.ALOAD, 0) : new InsnNode(Opcodes.ACONST_NULL));
+    call.add(new LdcInsnNode(owner));
+    call.add(new LdcInsnNode(method));
+    call.add(new LdcInsnNode(Integer.valueOf(siteIndex)));
+    call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, prefix + "ClientstepRandom", target,
+        "(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;I)Ljava/util/Random;", false));
+    return call;
   }
 
   private static int reflection(MethodNode method, String prefix) {
@@ -198,38 +219,44 @@ final class ClientstepAgentRewriter {
 
   private static void clearMethod(MethodNode method) {
     method.instructions.clear();
-    if (method.tryCatchBlocks != null)
-      method.tryCatchBlocks.clear();
-    if (method.localVariables != null)
-      method.localVariables.clear();
+    if (method.tryCatchBlocks != null) method.tryCatchBlocks.clear();
+    if (method.localVariables != null) method.localVariables.clear();
   }
 
   private static boolean clock(AbstractInsnNode insn) {
-    if (insn.getOpcode() != Opcodes.INVOKESTATIC)
-      return false;
+    if (insn.getOpcode() != Opcodes.INVOKESTATIC) return false;
     MethodInsnNode call = (MethodInsnNode) insn;
     return call.owner.equals("java/lang/System") && call.desc.equals("()J")
         && (call.name.equals("currentTimeMillis") || call.name.equals("nanoTime"));
   }
 
   private static boolean date(AbstractInsnNode insn) {
-    if (insn.getOpcode() != Opcodes.INVOKESPECIAL)
-      return false;
+    if (insn.getOpcode() != Opcodes.INVOKESPECIAL) return false;
     MethodInsnNode call = (MethodInsnNode) insn;
-    return call.owner.equals("java/util/Date") && call.name.equals("<init>")
-        && call.desc.equals("()V");
+    return call.owner.equals("java/util/Date") && call.name.equals("<init>") && call.desc.equals("()V");
+  }
+
+  private static boolean calendar(AbstractInsnNode insn) {
+    if (insn.getOpcode() != Opcodes.INVOKESTATIC) return false;
+    MethodInsnNode call = (MethodInsnNode) insn;
+    return call.owner.equals("java/util/Calendar") && call.name.equals("getInstance")
+        && call.desc.equals("()Ljava/util/Calendar;");
+  }
+
+  private static boolean shuffle(AbstractInsnNode insn) {
+    if (insn.getOpcode() != Opcodes.INVOKESTATIC) return false;
+    MethodInsnNode call = (MethodInsnNode) insn;
+    return call.owner.equals("java/util/Collections") && call.name.equals("shuffle")
+        && call.desc.equals("(Ljava/util/List;)V");
   }
 
   private static boolean site(AbstractInsnNode insn) {
-    if (insn.getOpcode() != Opcodes.NEW || !RANDOM.equals(((TypeInsnNode) insn).desc))
-      return false;
+    if (insn.getOpcode() != Opcodes.NEW || !RANDOM.equals(((TypeInsnNode) insn).desc)) return false;
     AbstractInsnNode dup = insn.getNext();
-    if (dup == null || dup.getOpcode() != Opcodes.DUP)
-      return false;
+    if (dup == null || dup.getOpcode() != Opcodes.DUP) return false;
     AbstractInsnNode init = dup.getNext();
     return init instanceof MethodInsnNode && init.getOpcode() == Opcodes.INVOKESPECIAL
-        && RANDOM.equals(((MethodInsnNode) init).owner)
-        && ((MethodInsnNode) init).name.equals("<init>")
+        && RANDOM.equals(((MethodInsnNode) init).owner) && ((MethodInsnNode) init).name.equals("<init>")
         && ((MethodInsnNode) init).desc.equals("()V");
   }
 

@@ -41,7 +41,8 @@ final class ClientstepVariantTwins {
       Path trace = w.out.resolve(variant.id + "-" + name + "-" + twin + "-" + run + ".trace");
       Files.deleteIfExists(trace);
       traces.add(trace);
-      pair.add(launch(variant, agentJar, script, trace, directory));
+      String covAgent = w.coverage && run == 1 ? variant.id + "-" + name : null;
+      pair.add(launch(variant, agentJar, script, trace, directory, covAgent));
     }
     for (int index = 0; index < pair.size(); index++) {
       Process process = pair.get(index);
@@ -58,9 +59,8 @@ final class ClientstepVariantTwins {
       String output = new String(Files.readAllBytes(log), StandardCharsets.UTF_8);
       ClientstepWorkspace.require(output.contains(HEADLESS),
           "headless proof is absent from " + log);
-      String expected = variant.launch.equals("knot")
-          ? "client-intermediary.jar!/net/minecraft/client/Minecraft.class"
-          : w.game.officialSourceMarker;
+      String expected = ClientstepVariantPin.expectedClientSource(
+          variant, w.game, directories.get(index));
       ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
           && output.replace('\\', '/').contains(expected),
           "wrong Minecraft class source in " + log);
@@ -85,13 +85,15 @@ final class ClientstepVariantTwins {
   }
 
   private Process launch(ClientstepVariant variant, Path agentJar, Path script, Path trace,
-      Path directory) throws Exception {
+      Path directory, String covAgent) throws Exception {
     Path ownTwin = variant.launch.equals("knot")
         ? ClientstepKnot.preparedTwin(variant) : classes.resolve(variant.twin());
     List<String> policyLines = new ArrayList<String>();
     policyLines.add("clientstep-policy 1");
     policyLines.add("own " + ownTwin);
     policyLines.add("own " + classes.resolve("headless"));
+    if (covAgent != null)
+      policyLines.add("own " + w.jacoco("agent").toRealPath());
     if (variant.launch.equals("jar-mod"))
       policyLines.add("game " + w.game.officialJar(w.root));
     policyLines.addAll(ClientstepKnot.policy(w.game, variant));
@@ -103,7 +105,7 @@ final class ClientstepVariantTwins {
     Files.write(policy, policyText.toString().getBytes(StandardCharsets.UTF_8));
     List<String> command = variant.launch.equals("knot")
         ? ClientstepKnot.command(w, classes, variant, agentJar, policy, script, trace, directory)
-        : jarModCommand(variant, agentJar, policy, script, trace, directory);
+        : jarModCommand(variant, agentJar, policy, script, trace, directory, covAgent);
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command))
         .directory(directory.toFile())
         .redirectErrorStream(true).redirectOutput(ClientstepTwins.log(trace).toFile());
@@ -112,7 +114,7 @@ final class ClientstepVariantTwins {
   }
 
   private List<String> jarModCommand(ClientstepVariant variant, Path agentJar, Path policy,
-      Path script, Path trace, Path directory) throws Exception {
+      Path script, Path trace, Path directory, String covAgent) throws Exception {
     String sep = File.pathSeparator;
     StringBuilder game = new StringBuilder();
     game.append(classes.resolve("official")).append(sep).append(classes.resolve("headless"));
@@ -142,6 +144,16 @@ final class ClientstepVariantTwins {
     if ("1".equals(System.getenv("CLIENTSTEP_COLLECT")))
       cmd.add("-Dclientstep.collect=true");
     cmd.add("-javaagent:" + agentJar + "=" + policy);
+    if (covAgent != null) {
+      Path dump = w.out.resolve("coverage/classes-" + variant.id);
+      Files.createDirectories(dump);
+      Files.createDirectories(w.out.resolve("coverage"));
+      cmd.add("-javaagent:" + w.jacoco("agent") + "=destfile="
+          + w.out.resolve("coverage/" + covAgent + ".exec")
+          + ",append=false,inclnolocationclasses=true,includes=*"
+          + ",excludes=Clientstep*:org.lwjgl.*:Wire*:NetworkWriterSchedule*:BoundedSleep");
+      cmd.add("-Dclientstep.dump=" + dump);
+    }
     cmd.add("-cp");
     cmd.add(classes.resolve("launcher").toString());
     cmd.add("ClientstepLauncher");

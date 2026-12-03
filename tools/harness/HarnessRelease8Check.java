@@ -206,6 +206,7 @@ final class HarnessRelease8Check {
     List<String> ls = List.of("shared", "wire-sync", "lockstep-common");
     List<String> ws = List.of("shared", "wire-sync"), wc = List.of("shared", "wire-sync", "wire-headless");
     List<String> tc = List.of("shared", "terrain-common"), sc = List.of("shared", "saves-common");
+    String cd = "tools/harness/clientstep/driver/Clientstep";
     return List.of(
         u("shared", none, none, "tools/harness/HexDigest.java", "tools/harness/BoundedSleep.java"),
         u("wire-sync", sh, none, "tools/harness/wire/sync"),
@@ -236,11 +237,8 @@ final class HarnessRelease8Check {
         u("clientstep-driver", List.of("shared", "clientstep-headless", "wire-sync", "wire-client"),
             List.of(bMapC), "tools/harness/clientstep/driver"),
         u("clientstep-driver125", List.of("shared", "clientstep-headless"), List.of(mMapC),
-            "tools/harness/clientstep/driver125", "tools/harness/clientstep/driver/ClientstepClock.java",
-            "tools/harness/clientstep/driver/ClientstepPeer.java",
-            "tools/harness/clientstep/driver/ClientstepReflect.java",
-            "tools/harness/clientstep/driver/ClientstepScript.java",
-            "tools/harness/clientstep/driver/ClientstepWire.java"),
+            "tools/harness/clientstep/driver125", cd + "Clock.java", cd + "Java8Reflect.java",
+            cd + "Peer.java", cd + "Reflect.java", cd + "Script.java", cd + "Wire.java"),
         u("clientstep-server", List.of("shared", "wire-sync", "wire-server"), List.of(bSrv),
             "tools/harness/clientstep/server"),
         u("clientstep-server125", List.of("shared", "wire-sync", "wire-server125"), List.of(mSrv),

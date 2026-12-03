@@ -49,6 +49,12 @@ final class ClientstepVariants {
         w.root.relativize(traces) + " does not list the cases " + cases.keySet());
     Map<String, String> produced = new TreeMap<String, String>();
     List<String> failures = new ArrayList<String>();
+    List<String> completed = new ArrayList<String>();
+    if (w.coverage) {
+      Path dump = w.out.resolve("coverage/classes-" + variant.id);
+      if (Files.exists(dump))
+        w.delete(dump);
+    }
     Map<String, String> observed = new TreeMap<String, String>(), differ = new TreeMap<String, String>();
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
       String name = entry.getKey();
@@ -60,6 +66,7 @@ final class ClientstepVariants {
       }
       String sha = variantTwins.agree(script, variant, agentJar);
       observed.put(name, sha);
+      completed.add(name);
       if (check && !expected.get(name).equals(sha))
         differ.put(name, expected.get(name));
       if (variant.claim.equals("loader-neutral") && only == null) {
@@ -94,16 +101,43 @@ final class ClientstepVariants {
       }
       throw new IllegalStateException(joined.toString());
     }
+    if (w.coverage)
+      ClientstepModCoverage.aggregate(w, variant, completed);
     if (freeze) {
       StringBuilder text = new StringBuilder();
       for (Map.Entry<String, String> entry : produced.entrySet())
         text.append(entry.getKey()).append(' ').append(entry.getValue()).append('\n');
       Files.write(traces, text.toString().getBytes(StandardCharsets.UTF_8));
       System.out.println("  froze " + w.root.relativize(traces));
+      if (variant.local)
+        sealLocalPin(w.root, variant, traces, cases.values());
     }
-    if (only == null && !w.twin.isCustom())
+    if (!variant.local && only == null && !w.twin.isCustom())
       VerifyReceipt.write(w.root, entryKey, freeze ? "freeze" : "verify",
           "2/2 " + variant.twin() + " MATCH", produced);
+  }
+
+  private static void sealLocalPin(Path root, ClientstepVariant variant, Path traces,
+      java.util.Collection<Path> scripts) throws Exception {
+    Map<String, String> sorted = new TreeMap<String, String>();
+    List<Path> files = new ArrayList<Path>();
+    files.add(traces);
+    files.addAll(scripts);
+    Path base = root.toAbsolutePath().normalize();
+    for (int i = 0; i < files.size(); i++) {
+      Path path = files.get(i).toAbsolutePath().normalize();
+      String rel = base.relativize(path).toString().replace('\\', '/');
+      sorted.put(rel, HexDigest.sha256Hex(Files.readAllBytes(path)));
+    }
+    StringBuilder manifest = new StringBuilder();
+    for (Map.Entry<String, String> entry : sorted.entrySet())
+      manifest.append(entry.getKey()).append('\t').append(entry.getValue()).append('\n');
+    String hash = HexDigest.sha256Hex(manifest.toString().getBytes(StandardCharsets.UTF_8));
+    List<String> lines = new ArrayList<String>(Files.readAllLines(variant.pin, StandardCharsets.UTF_8));
+    lines.removeIf(line -> line.startsWith("evidence.sha256="));
+    lines.add("evidence.sha256=" + hash);
+    Files.writeString(variant.pin, String.join("\n", lines) + "\n", StandardCharsets.UTF_8);
+    System.out.println("  sealed local PIN " + root.relativize(variant.pin) + " evidence.sha256=" + hash);
   }
 
   private static void checkNeutral(ClientstepWorkspace w, ClientstepTwins twins,

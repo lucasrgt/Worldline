@@ -7,11 +7,15 @@ package org.lwjgl.opengl;
  * the mouse motion queued since the previous poll to {@code Mouse.getDX} and {@code getDY}.
  */
 public final class Display {
+    private static String title = "Minecraft Minecraft 1.2.5";
+
     private Display() {}
 
     public static boolean isCreated() { return false; }
     public static boolean isActive() { return true; }
     public static boolean isCloseRequested() { return false; }
+    public static String getTitle() { return title; }
+    public static void setTitle(String title) { if (title != null) Display.title = title; }
     public static int getWidth() { return 854; }
     public static int getHeight() { return 480; }
     public static void update() { org.lwjgl.input.Mouse.worldlinePoll(); }
