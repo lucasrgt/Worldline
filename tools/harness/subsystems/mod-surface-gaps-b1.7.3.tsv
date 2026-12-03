@@ -1,7 +1,5 @@
 domain	surface	kind	calling_mods	evidence_status
 client-simulation	net/minecraft/client/MinecraftApplet#init:()V	override	17	uncovered-client
-client-simulation	net/minecraft/src/GameSettings#<init>:()V	override	7	uncovered-client
-client-simulation	net/minecraft/src/ImageBuffer#parseUserSkin:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;	override	7	uncovered-client
 client-simulation	net/minecraft/client/MinecraftApplet#mc:Lnet/minecraft/client/Minecraft;	field	6	uncovered-client
 client-simulation	net/minecraft/src/PanelCrashReport	class	4	uncovered-client
 client-simulation	net/minecraft/client/Minecraft#displayUnexpectedThrowable:(Lnet/minecraft/src/UnexpectedThrowable;)V	override	3	uncovered-client
@@ -24,8 +22,6 @@ client-simulation	net/minecraft/src/CanvasIsomPreview#loadWorld:(Ljava/lang/Stri
 client-simulation	net/minecraft/src/EntityMinecart#performHurtAnimation:()V	override	1	uncovered-client
 client-simulation	net/minecraft/src/EnumOS2#values:()[Lnet/minecraft/src/EnumOS2;	method	1	uncovered-client
 client-simulation	net/minecraft/src/EnumOptionsMappingHelper	class	1	uncovered-client
-client-simulation	net/minecraft/src/ImageBuffer#parseUserSkin:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;	method	1	uncovered-client
-client-simulation	net/minecraft/src/ImageBufferDownload#func_885_a:(IIII)V	method	1	uncovered-client
 client-simulation	net/minecraft/src/J_CompactJsonFormatter	class	1	uncovered-client
 client-simulation	net/minecraft/src/J_CompactJsonFormatter#func_27328_a:(Lnet/minecraft/src/J_JsonNode;Ljava/io/Writer;)V	override	1	uncovered-client
 client-simulation	net/minecraft/src/J_SajParser#func_27457_j:(Lnet/minecraft/src/J_PositionTrackingPushbackReader;)C	override	1	uncovered-client
@@ -37,16 +33,6 @@ client-simulation	net/minecraft/src/StatsSyncher#func_27408_a:(Ljava/io/File;)Lj
 client-simulation	net/minecraft/src/ThreadCheckHasPaid	class	1	uncovered-client
 client-simulation	net/minecraft/src/ThreadCheckHasPaid#run:()V	override	1	uncovered-client
 client-simulation	net/minecraft/src/UnexpectedThrowable#description:Ljava/lang/String;	field	1	uncovered-client
-rendering	net/minecraft/src/RenderEngine#deleteTexture:(I)V	method	5	uncovered-render-hook
-rendering	net/minecraft/src/GuiUnused	class	2	uncovered-unreachable-vanilla
-rendering	net/minecraft/src/RenderEngine#weightedAverageColor:(II)I	method	2	uncovered-render-hook
-rendering	net/minecraft/src/GuiSlot#actionPerformed:(Lnet/minecraft/src/GuiButton;)V	override	1	uncovered-render-hook
-rendering	net/minecraft/src/GuiUnused#initGui:()V	override	1	uncovered-unreachable-vanilla
-rendering	net/minecraft/src/ModelBiped#renderEars:(F)V	method	1	uncovered-render-hook
-rendering	net/minecraft/src/ModelBiped#renderEars:(F)V	override	1	uncovered-render-hook
-rendering	net/minecraft/src/RenderEngine#averageColor:(II)I	method	1	uncovered-render-hook
-rendering	net/minecraft/src/RenderEntity#doRender:(Lnet/minecraft/src/Entity;DDDFF)V	override	1	uncovered-render-hook
-rendering	net/minecraft/src/TexturePackBase#func_6484_b:(Lnet/minecraft/client/Minecraft;)V	override	1	uncovered-render-hook
 server-simulation	net/minecraft/src/ChunkProviderSky#func_28071_a:(II[B[Lnet/minecraft/src/BiomeGenBase;[D)V	override	2	uncovered-server
 server-simulation	net/minecraft/src/ChunkProviderSky#populate:(Lnet/minecraft/src/IChunkProvider;II)V	override	2	uncovered-server
 server-simulation	net/minecraft/src/ThreadLoginVerifier	class	1	uncovered-server
@@ -56,6 +42,13 @@ server-simulation	net/minecraft/src/ThreadLoginVerifier#run:()V	override	1	uncov
 server-simulation	net/minecraft/src/WorldProviderSky	class	1	uncovered-server
 server-simulation	net/minecraft/src/WorldProviderSky#<init>:()V	method	1	uncovered-server
 server-simulation	net/minecraft/src/WorldProviderSky#registerWorldChunkManager:()V	override	1	uncovered-server
+rendering	net/minecraft/src/GuiUnused	class	2	uncovered-unreachable-vanilla
+rendering	net/minecraft/src/RenderEngine#weightedAverageColor:(II)I	method	2	uncovered-unreachable-vanilla
+rendering	net/minecraft/src/GuiUnused#initGui:()V	override	1	uncovered-unreachable-vanilla
+rendering	net/minecraft/src/RenderEngine#averageColor:(II)I	method	1	uncovered-unreachable-vanilla
+rendering	net/minecraft/src/RenderEntity#doRender:(Lnet/minecraft/src/Entity;DDDFF)V	override	1	uncovered-render-hook
+unreachable-vanilla	net/minecraft/src/GameSettings#<init>:()V	override	7	uncovered-unreachable-vanilla
 unreachable-vanilla	net/minecraft/src/Empty1	class	1	uncovered-unreachable-vanilla
 unreachable-vanilla	net/minecraft/src/EmptyChunk#<init>:(Lnet/minecraft/src/World;II)V	method	1	uncovered-unreachable-vanilla
+unreachable-vanilla	net/minecraft/src/GuiSlot#actionPerformed:(Lnet/minecraft/src/GuiButton;)V	override	1	uncovered-unreachable-vanilla
 unreachable-vanilla	net/minecraft/src/Particle	class	1	uncovered-unreachable-vanilla

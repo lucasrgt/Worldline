@@ -746,7 +746,7 @@ net/minecraft/src/EffectRenderer	class	15	covered-render
 net/minecraft/src/EffectRenderer#<init>:(Lnet/minecraft/src/World;Lnet/minecraft/src/RenderEngine;)V	method	1	covered-render
 net/minecraft/src/EffectRenderer#addBlockDestroyEffects:(IIIII)V	method	6	covered-render
 net/minecraft/src/EffectRenderer#addBlockDestroyEffects:(IIIII)V	override	1	covered-render
-net/minecraft/src/EffectRenderer#addBlockHitEffects:(IIII)V	override	1	covered-client
+net/minecraft/src/EffectRenderer#addBlockHitEffects:(IIII)V	override	1	covered-render
 net/minecraft/src/EffectRenderer#addEffect:(Lnet/minecraft/src/EntityFX;)V	method	9	covered-render
 net/minecraft/src/EffectRenderer#clearEffects:(Lnet/minecraft/src/World;)V	override	1	covered-render
 net/minecraft/src/EffectRenderer#func_1187_b:(Lnet/minecraft/src/Entity;F)V	method	1	covered-render
@@ -1714,9 +1714,9 @@ net/minecraft/src/GuiMainMenu#<init>:()V	method	5	covered-render
 net/minecraft/src/GuiMainMenu#actionPerformed:(Lnet/minecraft/src/GuiButton;)V	override	3	covered-render
 net/minecraft/src/GuiMainMenu#drawScreen:(IIF)V	override	4	covered-render
 net/minecraft/src/GuiMainMenu#initGui:()V	override	3	covered-render
-net/minecraft/src/GuiMainMenu#keyTyped:(CI)V	override	1	covered-client
+net/minecraft/src/GuiMainMenu#keyTyped:(CI)V	override	1	covered-render
 net/minecraft/src/GuiMainMenu#multiplayerButton:Lnet/minecraft/src/GuiButton;	field	1	covered-render
-net/minecraft/src/GuiMainMenu#updateScreen:()V	override	2	covered-client
+net/minecraft/src/GuiMainMenu#updateScreen:()V	override	2	covered-render
 net/minecraft/src/GuiMultiplayer	class	4	covered-render
 net/minecraft/src/GuiMultiplayer#<init>:(Lnet/minecraft/src/GuiScreen;)V	method	3	covered-render
 net/minecraft/src/GuiMultiplayer#actionPerformed:(Lnet/minecraft/src/GuiButton;)V	method	2	covered-render
@@ -1739,7 +1739,7 @@ net/minecraft/src/GuiScreen#drawScreen:(IIF)V	override	23	covered-render
 net/minecraft/src/GuiScreen#drawWorldBackground:(I)V	method	2	covered-render
 net/minecraft/src/GuiScreen#field_948_f:Z	field	2	covered-render
 net/minecraft/src/GuiScreen#fontRenderer:Lnet/minecraft/src/FontRenderer;	field	41	covered-render
-net/minecraft/src/GuiScreen#getClipboardString:()Ljava/lang/String;	method	1	covered-client
+net/minecraft/src/GuiScreen#getClipboardString:()Ljava/lang/String;	method	1	covered-render
 net/minecraft/src/GuiScreen#handleMouseInput:()V	method	4	covered-client
 net/minecraft/src/GuiScreen#handleMouseInput:()V	override	4	covered-client
 net/minecraft/src/GuiScreen#height:I	field	46	covered-render
@@ -1763,8 +1763,8 @@ net/minecraft/src/GuiSelectWorld	class	3	covered-render
 net/minecraft/src/GuiSelectWorld#<init>:(Lnet/minecraft/src/GuiScreen;)V	method	2	covered-render
 net/minecraft/src/GuiSelectWorld#actionPerformed:(Lnet/minecraft/src/GuiButton;)V	method	2	covered-render
 net/minecraft/src/GuiSelectWorld#actionPerformed:(Lnet/minecraft/src/GuiButton;)V	override	2	covered-render
-net/minecraft/src/GuiSelectWorld#getSelectedWorld:(Lnet/minecraft/src/GuiSelectWorld;)I	method	1	uncovered-render-hook
-net/minecraft/src/GuiSelectWorld#getSize:(Lnet/minecraft/src/GuiSelectWorld;)Ljava/util/List;	method	1	uncovered-render-hook
+net/minecraft/src/GuiSelectWorld#getSelectedWorld:(Lnet/minecraft/src/GuiSelectWorld;)I	method	1	covered-render
+net/minecraft/src/GuiSelectWorld#getSize:(Lnet/minecraft/src/GuiSelectWorld;)Ljava/util/List;	method	1	covered-render
 net/minecraft/src/GuiSelectWorld#selectWorld:(I)V	method	2	covered-render
 net/minecraft/src/GuiSelectWorld#selectWorld:(I)V	override	2	covered-render
 net/minecraft/src/GuiSlider	class	1	covered-render
@@ -1775,7 +1775,7 @@ net/minecraft/src/GuiSlider#mousePressed:(Lnet/minecraft/client/Minecraft;II)Z	o
 net/minecraft/src/GuiSlider#sliderValue:F	field	1	covered-render
 net/minecraft/src/GuiSlot	class	5	covered-render
 net/minecraft/src/GuiSlot#<init>:(Lnet/minecraft/client/Minecraft;IIIII)V	method	5	covered-render
-net/minecraft/src/GuiSlot#actionPerformed:(Lnet/minecraft/src/GuiButton;)V	method	5	uncovered-render-hook
+net/minecraft/src/GuiSlot#actionPerformed:(Lnet/minecraft/src/GuiButton;)V	method	5	uncovered-unreachable-vanilla
 net/minecraft/src/GuiSlot#drawBackground:()V	override	5	covered-render
 net/minecraft/src/GuiSlot#drawScreen:(IIF)V	method	5	covered-render
 net/minecraft/src/GuiSlot#drawSlot:(IIIILnet/minecraft/src/Tessellator;)V	override	5	covered-render
@@ -2213,7 +2213,7 @@ net/minecraft/src/ItemTool#getDamageVsEntity:(Lnet/minecraft/src/Entity;)I	overr
 net/minecraft/src/ItemTool#getStrVsBlock:(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/Block;)F	method	3	covered-server
 net/minecraft/src/ItemTool#getStrVsBlock:(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/Block;)F	override	3	covered-server
 net/minecraft/src/ItemTool#hitEntity:(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityLiving;Lnet/minecraft/src/EntityLiving;)Z	override	2	covered-server
-net/minecraft/src/ItemTool#isFull3D:()Z	override	1	covered-client
+net/minecraft/src/ItemTool#isFull3D:()Z	override	1	covered-render
 net/minecraft/src/ItemTool#onBlockDestroyed:(Lnet/minecraft/src/ItemStack;IIIILnet/minecraft/src/EntityLiving;)Z	method	1	covered-client
 net/minecraft/src/ItemTool#onBlockDestroyed:(Lnet/minecraft/src/ItemStack;IIIILnet/minecraft/src/EntityLiving;)Z	override	3	covered-client
 net/minecraft/src/J_JdomParser	class	1	covered-client
@@ -2341,7 +2341,7 @@ net/minecraft/src/ModelBiped#field_1279_h:Z	field	3	covered-render
 net/minecraft/src/ModelBiped#isSneak:Z	field	2	covered-render
 net/minecraft/src/ModelBiped#render:(FFFFFF)V	method	5	covered-render
 net/minecraft/src/ModelBiped#render:(FFFFFF)V	override	4	covered-render
-net/minecraft/src/ModelBiped#renderCloak:(F)V	method	1	uncovered-render-hook
+net/minecraft/src/ModelBiped#renderCloak:(F)V	method	1	covered-render
 net/minecraft/src/ModelBiped#setRotationAngles:(FFFFFF)V	method	2	covered-render
 net/minecraft/src/ModelBiped#setRotationAngles:(FFFFFF)V	override	4	covered-render
 net/minecraft/src/ModelChicken	class	1	covered-render
@@ -2696,7 +2696,7 @@ net/minecraft/src/RenderCreeper#updateCreeperScale:(Lnet/minecraft/src/EntityCre
 net/minecraft/src/RenderEngine	class	53	covered-render
 net/minecraft/src/RenderEngine#<init>:(Lnet/minecraft/src/TexturePackList;Lnet/minecraft/src/GameSettings;)V	method	1	covered-render
 net/minecraft/src/RenderEngine#allocateAndSetupTexture:(Ljava/awt/image/BufferedImage;)I	method	3	covered-render
-net/minecraft/src/RenderEngine#averageColor:(II)I	override	1	uncovered-render-hook
+net/minecraft/src/RenderEngine#averageColor:(II)I	override	1	uncovered-unreachable-vanilla
 net/minecraft/src/RenderEngine#bindTexture:(I)V	method	40	covered-render
 net/minecraft/src/RenderEngine#bindTexture:(I)V	override	2	covered-render
 net/minecraft/src/RenderEngine#func_28149_a:(Ljava/lang/String;)[I	override	2	covered-render
@@ -2707,7 +2707,7 @@ net/minecraft/src/RenderEngine#getTextureForDownloadableImage:(Ljava/lang/String
 net/minecraft/src/RenderEngine#refreshTextures:()V	override	2	covered-render
 net/minecraft/src/RenderEngine#registerTextureFX:(Lnet/minecraft/src/TextureFX;)V	method	5	covered-render
 net/minecraft/src/RenderEngine#texturePack:Lnet/minecraft/src/TexturePackList;	reflect	3	covered-render
-net/minecraft/src/RenderEngine#unwrapImageByColumns:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;	override	2	uncovered-render-hook
+net/minecraft/src/RenderEngine#unwrapImageByColumns:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;	override	2	uncovered-unreachable-vanilla
 net/minecraft/src/RenderEngine#updateDynamicTextures:()V	method	1	covered-render
 net/minecraft/src/RenderEngine#updateDynamicTextures:()V	override	1	covered-render
 net/minecraft/src/RenderEngine#useMipmaps:Z	field	1	covered-render
@@ -3034,7 +3034,7 @@ net/minecraft/src/TextureFX#tileSize:I	field	3	covered-render
 net/minecraft/src/TexturePackBase	class	4	covered-render
 net/minecraft/src/TexturePackBase#field_6488_d:Ljava/lang/String;	field	1	covered-render
 net/minecraft/src/TexturePackBase#func_6482_a:()V	method	1	covered-render
-net/minecraft/src/TexturePackBase#func_6484_b:(Lnet/minecraft/client/Minecraft;)V	method	1	uncovered-render-hook
+net/minecraft/src/TexturePackBase#func_6484_b:(Lnet/minecraft/client/Minecraft;)V	method	1	covered-render
 net/minecraft/src/TexturePackBase#getResourceAsStream:(Ljava/lang/String;)Ljava/io/InputStream;	method	4	covered-render
 net/minecraft/src/TexturePackBase#getResourceAsStream:(Ljava/lang/String;)Ljava/io/InputStream;	override	1	covered-render
 net/minecraft/src/TexturePackBase#texturePackFileName:Ljava/lang/String;	field	1	covered-render
