@@ -57,6 +57,11 @@ class Readings(unittest.TestCase):
         self.assertIn("loader and mod lines", runtime_checks.harness_problem(trial(self.root / "h", [], log, 1)))
         crash = "java.lang.RuntimeException: boom\n\tat WorldlineShiftBlock.<init>(X.java)\n"
         self.assertIsNone(runtime_checks.harness_problem(trial(self.root / "c", ["setup time=0"], crash, 1)))
+        wrapped = ("Caused by: java.lang.IllegalStateException: ModLoader.Init failed\n"
+                   "\tat LockstepLoaderHooks.call(LockstepLoaderHooks.java:222)\n"
+                   "Caused by: java.lang.IllegalArgumentException: Slot 211 is already occupied\n"
+                   "\tat na.<init>(SourceFile:244)\n\tat WorldlinePdMlmpCollABlock.<init>(X.java:3)\n")
+        self.assertIsNone(runtime_checks.harness_problem(trial(self.root / "w", [], wrapped, 1)))
 
     def test_recipe_and_furnace_conflicts(self):
         log = ("PACKDOCTOR recipe shaped-1 213:0 12020:1:0\nPACKDOCTOR recipe shaped-1 213:0 4:1:0\n"
