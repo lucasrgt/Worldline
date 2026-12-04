@@ -20,7 +20,7 @@ variant and domain, and the same acceptance rule.
 | `lighting` | Stored sky and block light between two queued server updates | one glowstone placement | none |
 | `worldgen` | Chunk generation, population and lighting | <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> terrain traces | <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> terrain traces |
 | `saves` | Region files, level and player data, NBT schemas | <!-- worldline:value saves.b173.cases -->22<!-- /worldline:value --> save cases with digests and <!-- worldline:value saves.b173.schemas -->26<!-- /worldline:value --> schemas | <!-- worldline:value saves.125.cases -->23<!-- /worldline:value --> save cases with digests and <!-- worldline:value saves.125.schemas -->33<!-- /worldline:value --> schemas |
-| `rendering` | What the client draws | <!-- worldline:value render.b173.scenes -->202<!-- /worldline:value --> scenes (<!-- worldline:value render.b173.total_frames -->1,338<!-- /worldline:value --> frames), not pinned | none |
+| `rendering` | What the client draws | <!-- worldline:value render.b173.scenes -->205<!-- /worldline:value --> scenes (<!-- worldline:value render.b173.total_frames -->1,347<!-- /worldline:value --> frames), not pinned | none |
 
 `protocol` and `wire` both cover the network: `protocol` keeps the result of each scenario, and
 `wire` keeps every packet of a session. Each count above is the `inputs` line of the entry's PIN

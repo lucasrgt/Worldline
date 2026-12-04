@@ -19,7 +19,7 @@ compares its output with that record.
 | `wire` | Full packet transcripts of a session | [one and two clients](evidence/b1.7.3/vanilla/wire/PIN) | [one and two clients](evidence/1.2.5/vanilla/wire/PIN) |
 | `worldgen` | Chunk generation, population and lighting | [<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> traces](evidence/b1.7.3/vanilla/worldgen/PIN) | [<!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> traces](evidence/1.2.5/vanilla/worldgen/PIN) |
 | `saves` | Region, level and player files | [<!-- worldline:value saves.b173.cases -->22<!-- /worldline:value --> cases](evidence/b1.7.3/vanilla/saves/PIN) | [<!-- worldline:value saves.125.cases -->23<!-- /worldline:value --> cases](evidence/1.2.5/vanilla/saves/PIN) |
-| `rendering` | What the client draws | [<!-- worldline:value render.b173.scenes -->202<!-- /worldline:value --> scenes, not pinned yet](docs/STATUS.md) | none |
+| `rendering` | What the client draws | [<!-- worldline:value render.b173.scenes -->205<!-- /worldline:value --> scenes, not pinned yet](docs/STATUS.md) | none |
 
 `protocol` keeps one result line per scenario; `wire` keeps every packet. Mods are recorded the
 same way, on their real loader. What each domain covers today and what is missing is in

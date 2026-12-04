@@ -83,7 +83,16 @@ final class DocValueCensus {
             throws IOException {
         List<String[]> rows = DocValueFormat.readTsv(file, true);
         Map<String, Long> byStatus = new TreeMap<>();
+        for (String s : List.of("covered-server", "covered-render", "covered-client",
+                "covered-client-1.2.5", "covered-wire", "covered-saves",
+                "uncovered-client", "uncovered-render-hook", "uncovered-server",
+                "uncovered-other", "uncovered-unreachable-vanilla")) {
+            byStatus.put(s, Long.valueOf(0L));
+        }
         Map<String, long[]> byKind = new TreeMap<>();
+        for (String k : List.of("class", "field", "method", "override", "reflect")) {
+            byKind.put(k, new long[3]);
+        }
         long covered = 0, uncovered = 0;
         for (String[] r : rows) {
             long[] kArr = byKind.computeIfAbsent(r[1], unused -> new long[3]);
@@ -129,7 +138,15 @@ final class DocValueCensus {
             throws IOException {
         List<String[]> rows = DocValueFormat.readTsv(file, true);
         Map<String, Long> byDomain = new TreeMap<>();
+        for (String d : List.of("client-simulation", "rendering", "server-simulation",
+                "unreachable-vanilla")) {
+            byDomain.put(d, Long.valueOf(0L));
+        }
         Map<String, Long> byStatus = new TreeMap<>();
+        for (String s : List.of("uncovered-client", "uncovered-render-hook",
+                "uncovered-server", "uncovered-unreachable-vanilla")) {
+            byStatus.put(s, Long.valueOf(0L));
+        }
         for (String[] r : rows) {
             byDomain.merge(r[0], Long.valueOf(1L), Long::sum);
             byStatus.merge(r[4], Long.valueOf(1L), Long::sum);
