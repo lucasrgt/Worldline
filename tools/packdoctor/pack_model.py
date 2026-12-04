@@ -66,6 +66,7 @@ def parse_manifest(path, body):
         requires = sorted(set(requires))
         spec.pop("author", None)  # Pack Doctor report members; the minimizer ignores them
         spec.pop("side", None)
+        spec.pop("install", None)
         if spec:
             raise InvalidPack(f"unknown mod fields: {sorted(spec)}")
         mods[name] = {"archive": str(jar), "sha256": digest, "requires": requires}
