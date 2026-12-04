@@ -649,7 +649,7 @@ Measured by `WORLDLINE_SAVES_JOBS=2 WORLDLINE_SAVES_COVERAGE_TWIN=both java -Xmx
 across 27 cases vs the prior 22-case baseline (`308 / 365 = 84.4%` reachable branches). Reachable
 denominators subtract the `45` mechanically proved dead branches (`15` dead methods: `28` branches;
 plus `17` dead branch guards: `ChunkLoader` +4, `RegionFile` +6, `MapStorage` +5, `MapData` +2)
-verified directly from official bytecode in `tools/harness/subsystems/unreachable.tsv` (`1,672` rows
+verified directly from official bytecode in `tools/harness/subsystems/unreachable.tsv` (`1,717` rows
 total across all 4 official JARs):
 
 | Twin / Scope (32 classes) | Lines (22 -> 27 cases) | Branches (22 -> 27 cases) | Instructions (22 -> 27 cases) |
