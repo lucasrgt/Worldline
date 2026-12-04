@@ -5,12 +5,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
-import java.util.stream.Stream;
 
 /**
  * Loader and mod definition of one client-simulation variant, read from its schema-3 PIN
@@ -45,6 +43,7 @@ final class ClientstepVariant {
   final String hooks;
   final Path pin;
   final Path scriptsDir;
+  final boolean local;
   final Properties properties;
   final List<Archive> archives = new ArrayList<Archive>();
   final List<String> hazards = new ArrayList<String>();
@@ -57,8 +56,8 @@ final class ClientstepVariant {
     this.id = id;
     require(id.matches("[a-z0-9.-]+(?:\\+[a-z0-9.-]+)*") && !id.equals("vanilla"),
         "invalid client-simulation variant id: " + id);
-    pin = root.resolve("evidence/" + game + "/" + id + "/client-simulation/PIN");
-    require(Files.isRegularFile(pin), "missing variant PIN: " + pin);
+    pin = ClientstepLocalFiles.pin(root, game, id);
+    local = ClientstepLocalFiles.local(root, pin);
     properties = load(pin);
     require("3".equals(properties.getProperty("schema"))
         && game.equals(properties.getProperty("game"))
@@ -72,11 +71,12 @@ final class ClientstepVariant {
     require(launch.equals("jar-mod") || launch.equals("knot"),
         "loader.launch is jar-mod or knot: " + launch);
     hooks = value("loader.hooks");
+    String extraDesc = properties.getProperty("mod.descriptors.dir");
     String[] kinds = new String[] {"loader", "library", "mod"};
     for (int k = 0; k < kinds.length; k++) {
       String kind = kinds[k];
       for (int index = 1; properties.containsKey(kind + "." + index); index++)
-        archives.add(archive(root, kind, properties.getProperty(kind + "." + index)));
+        archives.add(archive(root, kind, properties.getProperty(kind + "." + index), extraDesc));
     }
     boolean hasLoader = false;
     for (int i = 0; i < archives.size(); i++)
@@ -104,20 +104,18 @@ final class ClientstepVariant {
           "loader.jvm." + index + " must be a -D property: " + arg);
       jvmArgs.add(arg);
     }
-    String directory = value("mod.config.dir");
-    if (!directory.equals("-")) {
-      Path configBase = root.resolve(directory);
-      List<Path> files = new ArrayList<Path>();
-      collectFiles(configBase, files);
-      for (int i = 0; i < files.size(); i++) {
-        Path file = files.get(i);
-        configs.put(configBase.relativize(file).toString().replace('\\', '/'),
-            Files.readAllBytes(file));
-      }
-    }
+    String pins = properties.getProperty("mod.config.pins", "").trim();
+    String directory = pins.isEmpty() ? value("mod.config.dir") : pins;
+    require(pins.isEmpty() || !properties.containsKey("mod.config.dir"),
+        pin + " names both mod.config.dir and mod.config.pins");
+    if (!pins.isEmpty())
+      configs.putAll(ServerLockstepModConfig.generate(root.resolve(pins)));
+    else if (!directory.equals("-"))
+      ClientstepLocalFiles.readConfigDir(root.resolve(directory), configs);
     require(configHash().equals(value("mod.config.sha256")),
         "mod.config.sha256 does not match " + directory + ": " + configHash());
-    scriptsDir = pin.getParent();
+    String scriptsProp = properties.getProperty("mod.scripts.dir", "").trim();
+    scriptsDir = scriptsProp.isEmpty() ? pin.getParent() : root.resolve(scriptsProp);
   }
 
   static ClientstepVariant load(Path root, String game, String id) throws IOException {
@@ -143,6 +141,7 @@ final class ClientstepVariant {
     Path configDir = mcDir.resolve("config");
     Files.createDirectories(modsDir);
     Files.createDirectories(configDir);
+    Files.createDirectories(mcDir.resolve("resources/newsound"));
     for (int i = 0; i < archives.size(); i++) {
       Archive archive = archives.get(i);
       Path dir = archive.kind.equals("loader") ? runDir : modsDir;
@@ -247,56 +246,21 @@ final class ClientstepVariant {
     return val;
   }
 
-  private static Archive archive(Path root, String kind, String value) throws IOException {
+  private static Archive archive(Path root, String kind, String value, String extraDir)
+      throws IOException {
     String[] part = value.split("@");
     require(part.length == 2 && part[1].matches("[0-9a-f]{64}"),
         kind + " entry is not id@sha256: " + value);
-    String dir = kind.equals("mod") ? "artifacts/mods" : "artifacts/loaders";
-    Path descriptor = root.resolve(dir).resolve(part[0] + ".properties");
-    require(Files.isRegularFile(descriptor), "no descriptor for " + part[0] + ": " + descriptor);
+    Path descriptor = ClientstepLocalFiles.descriptor(root, kind, part[0], extraDir);
+    require(descriptor != null && Files.isRegularFile(descriptor),
+        "no descriptor for " + part[0] + ": " + value);
     Properties props = load(descriptor);
     require(part[0].equals(props.getProperty("id"))
         && part[1].equals(props.getProperty("expected.sha256")),
         descriptor + " does not pin " + value);
-    Path bucket = root.resolve("local/mods").resolve(part[1]);
-    List<Path> files = new ArrayList<Path>();
-    if (Files.isDirectory(bucket)) {
-      Stream<Path> listing = Files.list(bucket);
-      try {
-        for (Object item : listing.toArray()) {
-          Path p = (Path) item;
-          if (Files.isRegularFile(p))
-            files.add(p);
-        }
-      } finally {
-        listing.close();
-      }
-    }
-    require(files.size() == 1 && sha256(Files.readAllBytes(files.get(0))).equals(part[1]),
-        part[0] + " is missing from " + root.relativize(bucket));
-    String bytes = props.getProperty("expected.bytes", "").trim();
-    require(bytes.isEmpty() || Files.size(files.get(0)) == Long.parseLong(bytes),
-        part[0] + " size differs from expected.bytes in " + descriptor);
-    return new Archive(kind, part[0], part[1], props.getProperty("loader", ""), files.get(0));
-  }
-
-  private static void collectFiles(Path dir, List<Path> out) throws IOException {
-    List<Path> children = new ArrayList<Path>();
-    Stream<Path> stream = Files.list(dir);
-    try {
-      for (Object item : stream.toArray())
-        children.add((Path) item);
-    } finally {
-      stream.close();
-    }
-    Collections.sort(children);
-    for (int i = 0; i < children.size(); i++) {
-      Path child = children.get(i);
-      if (Files.isDirectory(child))
-        collectFiles(child, out);
-      else if (Files.isRegularFile(child))
-        out.add(child);
-    }
+    Path file = ClientstepLocalFiles.resolveArchiveFile(
+        root, part[0], part[1], props.getProperty("expected.bytes", "").trim(), descriptor);
+    return new Archive(kind, part[0], part[1], props.getProperty("loader", ""), file);
   }
 
   private static Properties load(Path file) throws IOException {

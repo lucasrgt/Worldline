@@ -49,6 +49,7 @@ final class ClientstepVariants {
         w.root.relativize(traces) + " does not list the cases " + cases.keySet());
     Map<String, String> produced = new TreeMap<String, String>();
     List<String> failures = new ArrayList<String>();
+    List<String> completed = new ArrayList<String>();
     Map<String, String> observed = new TreeMap<String, String>(), differ = new TreeMap<String, String>();
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
       String name = entry.getKey();
@@ -59,6 +60,7 @@ final class ClientstepVariants {
             w.root.relativize(script) + " does not name mod-config " + variant.configHash());
       }
       String sha = variantTwins.agree(script, variant, agentJar);
+      completed.add(id + "-" + ClientstepWorkspace.stem(script));
       observed.put(name, sha);
       if (check && !expected.get(name).equals(sha))
         differ.put(name, expected.get(name));
@@ -94,14 +96,18 @@ final class ClientstepVariants {
       }
       throw new IllegalStateException(joined.toString());
     }
+    if (w.coverage && only == null)
+      ClientstepModCoverage.aggregate(w, variant, completed);
     if (freeze) {
       StringBuilder text = new StringBuilder();
       for (Map.Entry<String, String> entry : produced.entrySet())
         text.append(entry.getKey()).append(' ').append(entry.getValue()).append('\n');
       Files.write(traces, text.toString().getBytes(StandardCharsets.UTF_8));
       System.out.println("  froze " + w.root.relativize(traces));
+      if (variant.local)
+        ClientstepLocalFiles.sealLocalPin(w.root, variant, traces, cases.values());
     }
-    if (only == null && !w.twin.isCustom())
+    if (only == null && !variant.local && !w.twin.isCustom())
       VerifyReceipt.write(w.root, entryKey, freeze ? "freeze" : "verify",
           "2/2 " + variant.twin() + " MATCH", produced);
   }

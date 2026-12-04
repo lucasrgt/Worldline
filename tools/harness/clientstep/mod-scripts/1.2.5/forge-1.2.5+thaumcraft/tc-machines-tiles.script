@@ -1,0 +1,164 @@
+client-script 2
+seed 12567201
+world generated
+render frames
+rand-seed 12567211
+dist-seed 12567212
+math-seed 12567213
+entity-seed 12567214
+container-seed 12567215
+display-seed 12567216
+mod-seed 12567000
+difficulty 2
+ticks 130
+digest-every 26
+entity-radius 64
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod thaumcraft-client-2.1.6d-1.2.5 a6aa6cf8ea6b633ece8a8227b07a176c80199ecb403d886f398f6de9d769768c
+mod-config 3ddef5239aadd6c307550b4defea5378d390ed3a0f41c2bae8c0d134bdaf1658
+# Place and tick every Thaumcraft Block and TileEntity + exercise Vis network, Crucible smelting, and machine GUIs
+@ 0 fill -8 -1 -8 8 -1 8 1 0
+@ 0 fill -8 0 -8 8 4 8 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 10
+# ApparatusWood: Condenser(0), Duplicator(1), Repairer(2)
+@ 0 set -6 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 0
+@ 0 set -5 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 1
+@ 0 set -4 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 2
+# ApparatusMetal: Crucible tier1..4(0..3), ArcaneFurnace(4), Generator(5), Crystalizer(6), Bore(7), VoidChest(8), VoidInterface(9), Tank(10), SoulBrazier(11)
+@ 0 set -3 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 0
+@ 0 set -2 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 1
+@ 0 set -1 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 2
+@ 0 set 0 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 3
+@ 0 set 1 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 4
+@ 0 set 2 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 5
+@ 0 set 3 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 6
+@ 0 set 4 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 7
+@ 0 set 5 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 8
+@ 0 set 6 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 9
+@ 0 set 7 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 10
+@ 0 set -6 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 11
+# ApparatusFragile connected line: Tank(3)-Conduit(0)-Pump(9)-Filter(1)-Bellows(2)-Brain(4)-Valve(5)-Purifier(6)-ValveAdv(8)
+@ 0 set -5 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 3
+@ 0 set -4 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 0
+@ 0 set -3 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 9
+@ 0 set -2 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 1
+@ 0 set -1 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 2
+@ 0 set 0 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 4
+@ 0 set 1 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 5
+@ 0 set 2 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 6
+@ 0 set 3 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 8
+# ApparatusStone: Infuser(1), InfuserDark(2), Enchanter(3), Researcher(4), DarkGen(6), EnchanterAdv(7), Urn(8)
+@ 0 set 4 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 1
+@ 0 set 5 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 2
+@ 0 set 6 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 3
+@ 0 set 7 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 4
+@ 0 set -6 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 6
+@ 0 set -5 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 7
+@ 0 set -4 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 8
+# Hidden, OreCrystals, CustomOre, Wood, Leaves, Plants, Taint + TaintSeed
+@ 0 set -3 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 1
+@ 0 set -2 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 2
+@ 0 set -1 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 3
+@ 0 set 0 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 4
+@ 0 set 1 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 5
+@ 0 set 2 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbthaumore 0
+@ 0 set 3 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbthaumore 5
+@ 0 set 4 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbcinnabarore 0
+@ 0 set 5 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbcwood 0
+@ 0 set 6 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbcleaves 0
+@ 0 set 7 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbcplants 0
+@ 0 set -6 0 6 thaumcraft-client-2.1.6d-1.2.5:tcbtaint 10
+# Drop cobble into Crucible tier 1 (-3, 0, -4) and stone pedestal at (0, 0, 2)
+@ 2 item -3 2 -4 4 4 0
+@ 2 set 0 0 2 1 0
+# Place TileSeal off to the left at (-2, 1, 1) on stone (-2, 1, 2) without blocking center pedestal
+@ 3 set -2 1 2 1 0
+@ 4 look 45 10
+@ 5 give 0 thaumcraft-client-2.1.6d-1.2.5:tciseal 4 0
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+@ 8 give 0 0
+@ 9 look 0 10
+# Open and close each machine GUI cleanly on pedestal (0, 1, 2)
+@ 10 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 1
+@ 11 mouse 1 down
+@ 12 mouse 1 up
+@ 14 key escape down
+@ 15 key escape up
+@ 17 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 2
+@ 18 mouse 1 down
+@ 19 mouse 1 up
+@ 21 key escape down
+@ 22 key escape up
+@ 24 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 3
+@ 25 mouse 1 down
+@ 26 mouse 1 up
+@ 28 key escape down
+@ 29 key escape up
+@ 31 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 4
+@ 32 mouse 1 down
+@ 33 mouse 1 up
+@ 35 key escape down
+@ 36 key escape up
+@ 38 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 6
+@ 39 mouse 1 down
+@ 40 mouse 1 up
+@ 42 key escape down
+@ 43 key escape up
+@ 45 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 7
+@ 46 mouse 1 down
+@ 47 mouse 1 up
+@ 49 key escape down
+@ 50 key escape up
+@ 52 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 0
+@ 53 mouse 1 down
+@ 54 mouse 1 up
+@ 56 key escape down
+@ 57 key escape up
+@ 59 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 1
+@ 60 mouse 1 down
+@ 61 mouse 1 up
+@ 63 key escape down
+@ 64 key escape up
+@ 66 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 2
+@ 67 mouse 1 down
+@ 68 mouse 1 up
+@ 70 key escape down
+@ 71 key escape up
+@ 73 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 4
+@ 74 mouse 1 down
+@ 75 mouse 1 up
+@ 77 key escape down
+@ 78 key escape up
+@ 80 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 5
+@ 81 mouse 1 down
+@ 82 mouse 1 up
+@ 84 key escape down
+@ 85 key escape up
+@ 87 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 6
+@ 88 mouse 1 down
+@ 89 mouse 1 up
+@ 91 key escape down
+@ 92 key escape up
+@ 94 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 7
+@ 95 mouse 1 down
+@ 96 mouse 1 up
+@ 98 key escape down
+@ 99 key escape up
+@ 101 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 8
+@ 102 mouse 1 down
+@ 103 mouse 1 up
+@ 105 key escape down
+@ 106 key escape up
+@ 108 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 9
+@ 109 mouse 1 down
+@ 110 mouse 1 up
+@ 112 key escape down
+@ 113 key escape up
+@ 115 set 0 1 2 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 11
+@ 116 mouse 1 down
+@ 117 mouse 1 up
+@ 119 key escape down
+@ 120 key escape up

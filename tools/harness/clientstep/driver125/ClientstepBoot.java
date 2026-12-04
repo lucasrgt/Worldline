@@ -16,13 +16,14 @@ final class ClientstepBoot {
   static void boot(net.minecraft.client.Minecraft mc, ClientstepScript script, File directory,
       ClientstepBoundaries.Sound sound, ClientstepBoundaries.Recorder recorder) {
     OpenGlHelper.initializeTextures();
+    File dataDir = ClientstepLoaderHooks.dataDir(directory);
     mc.session = new Session(script.player, "-");
-    mc.mcDataDir = directory;
+    mc.mcDataDir = dataDir;
     Class<?> mcType = net.minecraft.client.Minecraft.class;
-    File saves = new File(directory, "saves");
+    File saves = new File(dataDir, "saves");
     ClientstepReflect.set(mc, mcType, "@f:net/minecraft/client/Minecraft:saveLoader",
         script.world.equals("flat") ? new ClientstepFlatWorld.Saves(saves) : new AnvilSaveConverter(saves));
-    mc.gameSettings = new GameSettings(mc, directory);
+    mc.gameSettings = new GameSettings(mc, dataDir);
     mc.gameSettings.difficulty = script.difficulty;
     if (script.soundAbove() || script.soundBelow()) {
       sound.enableSeams(script.soundAbove(), script.soundBelow(), mc.gameSettings);
@@ -31,10 +32,11 @@ final class ClientstepBoot {
       sound.loadSoundSettings(mc.gameSettings);
       ClientstepSeamOps.installSoundPools(sound);
     }
-    mc.texturePackList = new TexturePackList(mc, directory);
+    mc.texturePackList = new TexturePackList(mc, dataDir);
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
     mc.fontRenderer = new FontRenderer(mc.gameSettings, "/font/default.png", mc.renderEngine,
         false);
+    ClientstepLoaderHooks.onPreLoad(mc);
     mc.standardGalacticFontRenderer = new FontRenderer(
         mc.gameSettings, "/font/alternate.png", mc.renderEngine, false);
     ColorizerWater.setWaterBiomeColorizer(mc.renderEngine.getTextureContents("/misc/watercolor.png"));
@@ -53,6 +55,7 @@ final class ClientstepBoot {
     });
     mc.sndManager = sound;
     mc.loadingScreen = new ClientstepBoundaries.Loading(mc);
+    ClientstepLoaderHooks.onLoadComplete(mc);
     mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(
         mc, mcType, "@f:net/minecraft/client/Minecraft:textureLavaFX"));
     mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(

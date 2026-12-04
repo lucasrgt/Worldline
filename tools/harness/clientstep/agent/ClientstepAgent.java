@@ -73,6 +73,12 @@ public final class ClientstepAgent implements ClassFileTransformer {
       }
       if (loader == null || loader == platform || loader == system)
         return null;
+      String loaderName = loader.getClass().getName();
+      if ((name.startsWith("jdk/internal/reflect/Generated")
+          || name.startsWith("sun/reflect/Generated"))
+          && ("jdk.internal.reflect.DelegatingClassLoader".equals(loaderName)
+              || "sun.reflect.DelegatingClassLoader".equals(loaderName)))
+        return null;
       ClientstepPolicy.Source source = policy.source(name, domain);
       if (source == null)
         refuse("class " + name + " comes from an unpinned code source "

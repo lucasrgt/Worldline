@@ -33,7 +33,8 @@ final class ClientstepState {
       tile.writeToNBT(tag);
       String key = tile.xCoord + " " + tile.yCoord + " " + tile.zCoord;
       String tname = (String) names.get(tile.getClass());
-      current.put(key, (tname == null ? "other" : tname) + " " + ClientstepNbt.hash(tag));
+      current.put(key, (tname == null ? "other" : tname.replace(' ', '_')) + " "
+          + ClientstepNbt.hash(tag));
     }
     for (String removed : new ArrayList<String>(tileSnapshots.keySet())) {
       if (!current.containsKey(removed)) {
@@ -51,7 +52,7 @@ final class ClientstepState {
   }
 
   static void entities(World world, EntityPlayerSP player, int radius, int trace,
-      ClientstepObserver out) throws IOException {
+      boolean modded, ClientstepObserver out) throws IOException {
     double limit = (double) radius * radius;
     for (Object value : world.loadedEntityList) {
       Entity entity = (Entity) value;
@@ -59,13 +60,21 @@ final class ClientstepState {
         continue;
       }
       String extra = entityExtra(entity, trace);
+      String nbt = modded && hasTypedNbt(entity)
+          ? ClientstepModTrace.entityNbtSuffix(entity) : "";
       out.line("e " + entity.entityId + " " + ClientstepObserver.name(entity) + " "
           + ClientstepObserver.bits(entity.posX) + " " + ClientstepObserver.bits(entity.posY) + " "
           + ClientstepObserver.bits(entity.posZ) + " " + ClientstepObserver.bits(entity.motionX)
           + " " + ClientstepObserver.bits(entity.motionY) + " "
           + ClientstepObserver.bits(entity.motionZ) + extra
-          + (entity.riddenByEntity != null ? " rider=" + entity.riddenByEntity.entityId : ""));
+          + (entity.riddenByEntity != null ? " rider=" + entity.riddenByEntity.entityId : "")
+          + nbt);
     }
+  }
+
+  private static boolean hasTypedNbt(Entity entity) {
+    return !(entity instanceof EntityItem || entity instanceof EntityXPOrb
+        || entity instanceof EntityPotion || entity instanceof EntityMinecart);
   }
 
   private static String entityExtra(Entity entity, int trace) {

@@ -1,0 +1,74 @@
+client-script 2
+seed 12567501
+world generated
+render frames
+rand-seed 12567511
+dist-seed 12567512
+math-seed 12567513
+entity-seed 12567514
+container-seed 12567515
+display-seed 12567516
+mod-seed 12567000
+difficulty 2
+ticks 65
+digest-every 20
+entity-radius 64
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod thaumcraft-client-2.1.6d-1.2.5 a6aa6cf8ea6b633ece8a8227b07a176c80199ecb403d886f398f6de9d769768c
+mod-config 3ddef5239aadd6c307550b4defea5378d390ed3a0f41c2bae8c0d134bdaf1658
+# Save and load roundtrip of every Thaumcraft TileEntity class, mod save files (.au/.st/.re), and entities
+@ 0 fill -8 -1 -8 8 -1 8 1 0
+@ 0 fill -8 0 -8 8 4 8 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 time 14000
+@ 0 set -5 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 0
+@ 0 set -4 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 1
+@ 0 set -3 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappwood 2
+@ 0 set -2 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 0
+@ 0 set -1 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 4
+@ 0 set 0 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 5
+@ 0 set 1 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 6
+@ 0 set 2 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 7
+@ 0 set 3 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 8
+@ 0 set 4 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 9
+@ 0 set 5 0 -4 thaumcraft-client-2.1.6d-1.2.5:tcbappmetal 11
+@ 0 set -5 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 0
+@ 0 set -4 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 1
+@ 0 set -3 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 2
+@ 0 set -2 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 3
+@ 0 set -1 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 4
+@ 0 set 0 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 5
+@ 0 set 1 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 6
+@ 0 set 2 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 8
+@ 0 set 3 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappfragile 9
+@ 0 set 4 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 1
+@ 0 set 5 0 -2 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 2
+@ 0 set -5 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 3
+@ 0 set -4 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 4
+@ 0 set -3 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 6
+@ 0 set -2 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 7
+@ 0 set -1 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbappstone 8
+@ 0 set 0 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 1
+@ 0 set 1 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 2
+@ 0 set 2 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 3
+@ 0 set 3 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbhidden 4
+@ 0 set 4 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbthaumore 0
+@ 0 set 5 0 4 thaumcraft-client-2.1.6d-1.2.5:tcbtaint 10
+# Place TileSeal at (0, 1, 2) via ItemSeal before first rejoin
+@ 1 set 0 0 2 1 0
+@ 1 set 0 1 2 1 0
+@ 1 give 0 thaumcraft-client-2.1.6d-1.2.5:tciseal 2 0
+@ 1 look 0 3.5
+@ 2 mouse 1 down
+@ 3 mouse 1 up
+@ 4 spawn thaumcraft-client-2.1.6d-1.2.5:Brainy_Zombie -3 0 2
+@ 4 spawn thaumcraft-client-2.1.6d-1.2.5:Wisp 3 2 2
+@ 4 spawn thaumcraft-client-2.1.6d-1.2.5:Traveling_Trunk 2 0 1
+# Save and reload cycle 1 -> wait -> save and reload cycle 2
+@ 15 key escape down
+@ 16 key escape up
+@ 20 rejoin
+@ 40 key escape down
+@ 41 key escape up
+@ 45 rejoin

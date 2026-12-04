@@ -33,7 +33,9 @@ final class ClientstepFrame {
     if (mc.playerController != null) {
       mc.playerController.setPartialTime(partial);
     }
+    ClientstepLoaderHooks.onRenderTickStart(mc, partial);
     mc.entityRenderer.updateCameraAndRender(partial);
+    ClientstepLoaderHooks.onRenderTickEnd(mc, partial);
     entitiesRendered = (Integer) ClientstepReflect.get(mc.renderGlobal, RenderGlobal.class,
         "@f:net/minecraft/src/RenderGlobal:countEntitiesRendered");
     tileEntitiesCount = mc.renderGlobal.tileEntities.size();

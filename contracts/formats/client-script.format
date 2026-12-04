@@ -25,6 +25,7 @@ comments
 doc docs/reference/client-simulation.md#script-format-client-script-1
 evidence tools/harness/clientstep/evidence/*.script
 evidence tools/harness/clientstep/evidence/**/*.script
+evidence tools/harness/clientstep/mod-scripts/**/*.script
 evidence evidence/b1.7.3/vanilla/client-seams/*.script
 evidence evidence/1.2.5/vanilla/client-seams/*.script
 evidence evidence/1.2.5/vanilla/client-simulation/*.script
