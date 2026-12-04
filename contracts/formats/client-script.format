@@ -575,6 +575,75 @@ line @ server-xporb
   z integer
   value integer
   note comment ...
+line @ server-drop
+  tick uint
+  'server'
+  'drop'
+  mode /eof|rst|bad-packet|bad-dir|bad-str-neg|bad-str-long/
+  note comment ...
+line @ server-kick-login
+  tick uint
+  'server'
+  'kick-login'
+  reason text ...
+  note comment ...
+line @ server-access
+  tick uint
+  'server'
+  'access'
+  action /ban-player|unban-player|ban-ip|unban-ip|whitelist-on|whitelist-off|max-players|online-on|online-off/
+  arg token ?
+  note comment ...
+line @ server-s2c-edge
+  tick uint
+  'server'
+  's2c-edge'
+  player token
+  kind token
+  note comment ...
+# b1.7.3 harness-boundary fault ops
+line @ fault-options
+  tick uint
+  'fault'
+  'options'
+  mode /missing|corrupt|block|restore|reload|save/
+  note comment ...
+line @ fault-save
+  tick uint
+  'fault'
+  'save'
+  world token
+  mode /missing-level|corrupt-level|corrupt-old|corrupt-both|empty-name|alpha|corrupt-region|block-level-new|restore-level-new|tamper-lock|block-lock|restore-lock|block-region|restore-region|readonly|writable|corrupt-mapdata|block-mapdata|restore-mapdata|probe-errors/
+  note comment ...
+line @ fault-stats
+  tick uint
+  'fault'
+  'stats'
+  mode /bad-checksum|unknown-stat|bad-json|fallbacks|relocate|block-write/
+  note comment ...
+line @ fault-texpack
+  tick uint
+  'fault'
+  'texpack'
+  mode /clear|truncated|garbage|no-meta|bad-png|valid|probe/
+  note comment ...
+line @ fault-screen-info
+  tick uint
+  'fault'
+  'screen-info'
+  note comment ...
+line @ fault-auth-proxy
+  tick uint
+  'fault'
+  'auth-proxy'
+  mode /ok|deny|error|off/
+  note comment ...
+line @ fault-connect
+  tick uint
+  'fault'
+  'connect'
+  mode /reconnect|bad-port|bad-host|bad-arg|timeout|overflow/
+  note comment ...
 # each character as the US-layout key press that types it
 line @ type
   tick uint
