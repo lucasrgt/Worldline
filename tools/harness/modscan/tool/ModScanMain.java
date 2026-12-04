@@ -10,7 +10,7 @@ import java.util.Properties;
 /**
  * CLI coordinator for {@code scan}, {@code inventory}, {@code conflicts}, {@code all},
  * {@code era-delta}, {@code mod-surface-1.2.5}, {@code mod-surface-b1.7.3},
- * {@code mod-surface-gaps}, {@code community-fetch}, and {@code pack-facts}.
+ * {@code mod-surface-gaps}, {@code community-fetch}, {@code pack-facts}, and {@code backport-surface}.
  */
 public final class ModScanMain {
   private ModScanMain() {
@@ -26,10 +26,11 @@ public final class ModScanMain {
   }
 
   private static void execute(String[] args) throws Exception {
-    if (args.length == 0 || (!"self-test".equals(args[0]) && args.length < 2)) {
+    boolean singleArg = "self-test".equals(args[0]) || "backport-surface".equals(args[0]);
+    if (args.length == 0 || (!singleArg && args.length < 2)) {
       throw new IllegalArgumentException(
           "usage: <scan|inventory|conflicts|all|era-delta|mod-surface-1.2.5|mod-surface-b1.7.3"
-              + "|mod-surface-gaps|community-fetch|pack-facts|self-test>"
+              + "|mod-surface-gaps|community-fetch|pack-facts|backport-surface|self-test>"
               + " [options] <path...>");
     }
     String command = args[0];
@@ -60,6 +61,10 @@ public final class ModScanMain {
     }
     if ("mod-surface-gaps".equals(command)) {
       ModSurfaceGaps.run(args);
+      return;
+    }
+    if ("backport-surface".equals(command)) {
+      BackportSurfaceRunner.run(args, root);
       return;
     }
     Path outFile = null;
