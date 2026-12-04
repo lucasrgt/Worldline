@@ -42,8 +42,8 @@ public final class WireOracle {
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
             "usage: java tools/harness/wire/WireOracle.java "
-                + "<verify|freeze|replay-verify|replay-freeze|record|login-marker|selftest|compare|"
-                + "furnace-handoff|furnace-stepped>"
+                + "<verify|freeze|replay-verify|replay-freeze|replay-report|replay-case|record|"
+                + "login-marker|selftest|compare|furnace-handoff|furnace-stepped>"
                 + " [--game b1.7.3|1.2.5] [--multi|--session NAME|--all] [--free]"
                 + " [--server <exe>|--stepped-server <exe>] [--client <cmd>] [--out DIR]");
       }
@@ -71,12 +71,15 @@ public final class WireOracle {
     Path classes = build(clientJar, serverJar, game,
         "selftest".equals(mode) || "compare".equals(mode));
     boolean sensitivity = mode.startsWith("sensitivity-");
+    boolean reportMode = "replay-report".equals(mode) || "replay-case".equals(mode);
+    String runnerMain = reportMode ? "WireReportRunner"
+        : sensitivity ? "WireSensitivityRunner" : "WireRunner";
     List<String> cmd = new ArrayList<>(List.of(
         javaTool("java"),
         "-Xms64m", "-Xmx1g",
         "-Djava.awt.headless=true",
         "-cp", classes.resolve("proxy").toString(),
-        sensitivity ? "WireSensitivityRunner" : "WireRunner",
+        runnerMain,
         root.toString(),
         out.toString(),
         classes.toString(),
