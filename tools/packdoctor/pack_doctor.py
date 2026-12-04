@@ -70,6 +70,25 @@ def cmd_integrity(args):
     return integrity.main(args)
 
 
+def cmd_profile(args):
+    import profile_lab
+    import runtime_checks
+    import runtime_trial
+    import scripts
+    a, b = load_pack(args.a, args.base), load_pack(args.b, args.base)
+    if not a.base:
+        raise ValueError("profile needs --base VARIANT (the loader both builds run on)")
+    head = scripts.header(a.base, args.ticks)
+    script = Path(args.script).read_text() if args.script else scripts.Inputs().script(head)
+    args.out = str(out_dir(args, "profile", Path(args.a).stem, Path(args.b).stem))
+
+    def trial(pack, label):
+        ids = [m.id for m in pack.mods]
+        return runtime_trial.run(pack.base, runtime_trial.as_pack(pack, ids), Path(args.out) / label, script)
+
+    return profile_lab.run(a, b, args, trial, runtime_checks.measure)
+
+
 def parser():
     cli = argparse.ArgumentParser(prog="pack-doctor", description=__doc__)
     sub = cli.add_subparsers(dest="command", required=True)
@@ -112,6 +131,16 @@ def parser():
     integrity.add_argument("--base", required=True)
     integrity.add_argument("--out")
     integrity.set_defaults(run=cmd_integrity)
+    profile = sub.add_parser("profile", help="optimization lab: A/B two builds, behaviour identity and cost")
+    profile.add_argument("a", help="build A (the baseline): pack manifest JSON or a directory of archives")
+    profile.add_argument("b", help="build B (the candidate)")
+    profile.add_argument("--base", default="", help="Worldline variant whose loaders both builds run on")
+    profile.add_argument("--rounds", type=int, default=2, help="A,B,B,A rounds (default 2)")
+    profile.add_argument("--ticks", type=int, default=200, help="ticks per run (default 200)")
+    profile.add_argument("--script", help="a server-simulation script to run instead of the default smoke")
+    profile.add_argument("--activation", default="", help="regex every B run's log must contain")
+    profile.add_argument("--out", help="output directory")
+    profile.set_defaults(run=cmd_profile)
     return cli
 
 
