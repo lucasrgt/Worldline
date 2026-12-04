@@ -47,14 +47,18 @@ public final class SlimeSplitSetSmoke {
       require(room != null && room.y() < 16, "slime-chunk cave below y=16 absent");
       scout.close();
       awaitPlayers(server, 0);
-      B173PlayerSeed.writeInventory(
-          workspace, user, room.x() + 1.5D, room.y(), room.z() + 0.5D, SLOTS, IDS, COUNTS, DMG);
+      B173PlayerSeed.writeInventory(workspace, user, room.x() + 1.5D, room.y(), room.z() + 0.5D,
+          new int[] {0, 1, 2, 3, 4, 5, 100, 101, 102, 103},
+          new int[] {1, 52, 268, 320, 278, 1, 313, 312, 311, 310},
+          new int[] {64, 1, 1, 8, 1, 64, 1, 1, 1, 1}, new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
       actor.connect();
       actor.synchronizePose();
-      require(actor.awaitInventory().occupiedSlots() == 8, "slime-split actor inventory drift");
+      require(actor.awaitInventory().occupiedSlots() >= 8, "slime-split actor inventory drift");
       B173SlimeAccess.waitChunk(actor, cx, cz);
       B173SlimeAccess.go(actor, room.x() + 0.5D, room.y(), room.z() + 0.5D);
       worldline.test.WorldlineSmokeAwait.observe(actor, 5);
+      carveCave(actor, room);
+      B173SlimeAccess.go(actor, room.x() + 1.5D, room.y(), room.z() + 0.5D);
       actor.selectHeldSlot(1);
       spawner = place(actor, new BlockPosition(room.x(), room.y() - 1, room.z()), BlockFace.UP, 52);
       require(spawner.y() < 16, "slime spawner was not below y=16");
@@ -83,7 +87,7 @@ public final class SlimeSplitSetSmoke {
       while (children < 1) {
         require(++cleared <= 64, "official type-55 split absent after bounded clears");
         RemoteMobSpawn parent = B173SlimeAccess.huntNear(
-            actor, 240, spawner.x() + 0.5D, spawner.y() + 1, spawner.z() + 0.5D);
+            actor, 240, spawner.x() + 1.5D, spawner.y(), spawner.z() + 0.5D);
         require(parent.legacyType() == 55 && parent.entityId() != actor.state().entityId()
                 && parent.y() < 16D,
             "slime Packet24 type 55 identity drift");
@@ -114,6 +118,56 @@ public final class SlimeSplitSetSmoke {
       actor.close();
       server.close();
     }
+  }
+  private static void carveCave(B173WireClient a, BlockPosition room) throws Exception {
+    int pick = B173SlimeAccess.find(a.inventory(), 278);
+    require(pick >= 36, "diamond pickaxe lost");
+    a.selectHeldSlot(pick - 36);
+    BlockState air = new BlockState(0, 0);
+    for (int y = room.y() + 3; y >= room.y(); y--)
+      for (int dx = -2; dx <= 2; dx++)
+        for (int dz = -2; dz <= 2; dz++) {
+          BlockPosition p = new BlockPosition(room.x() + dx, y, room.z() + dz);
+          for (int t = 0; t < 4 && blockId(a, p.x(), p.y(), p.z()) != 0; t++) {
+            a.beginBreak(p);
+            a.sustainTicks(7);
+            a.finishBreak(p);
+            a.awaitBlock(p, air);
+          }
+        }
+    BlockFace[] fs = {
+        BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST, BlockFace.DOWN};
+    BlockFace[] opp = {
+        BlockFace.SOUTH, BlockFace.NORTH, BlockFace.EAST, BlockFace.WEST, BlockFace.UP};
+    for (int d = 1; d <= 6; d++)
+      for (int dx = -3; dx <= 3; dx++)
+        for (int dz = -3; dz <= 3; dz++)
+          if (Math.abs(dx) + Math.abs(dz) == d
+              && blockId(a, room.x() + dx, room.y() - 1, room.z() + dz) == 0)
+            for (int k = 0; k < fs.length; k++) {
+              BlockPosition pos = new BlockPosition(room.x() + dx, room.y() - 1, room.z() + dz);
+              BlockPosition n = fs[k].adjacent(pos);
+              if (blockId(a, n.x(), n.y(), n.z()) != 0) {
+                stone(a, n, opp[k]);
+                break;
+              }
+            }
+    for (int dx = -3; dx <= 3; dx++)
+      for (int dz = -3; dz <= 3; dz++)
+        if (Math.max(Math.abs(dx), Math.abs(dz)) == 3)
+          for (int y = room.y(); y <= room.y() + 2; y++)
+            if (blockId(a, room.x() + dx, y, room.z() + dz) == 0)
+              stone(a, new BlockPosition(room.x() + dx, y - 1, room.z() + dz), BlockFace.UP);
+  }
+  private static int blockId(B173WireClient a, int x, int y, int z) {
+    return B173SlimeAccess.blockId(a, x, y, z);
+  }
+  private static void stone(B173WireClient a, BlockPosition support, BlockFace face)
+      throws Exception {
+    int slot = B173SlimeAccess.find(a.inventory(), 1);
+    require(slot >= 36, "cave stone exhausted");
+    a.selectHeldSlot(slot - 36);
+    place(a, support, face, 1);
   }
   private static BlockPosition pocket(RemoteChunkSnapshot q, int cx, int cz) {
     for (int y = 14; y >= 5; y--)

@@ -36,7 +36,7 @@ public final class SkeletonBoneSetSmoke {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D,
           new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8}, new int[] {1, 2, 52, 276, 320, 85, 290, 295, 352},
-          new int[] {32, 48, 1, 1, 8, 24, 1, 8, 1}, new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0});
+          new int[] {64, 48, 1, 1, 8, 24, 1, 8, 1}, new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0});
       actor.connect();
       actor.synchronizePose();
       require(actor.awaitInventory().occupiedSlots() == 9, "skeleton-bone inventory drift");
@@ -95,7 +95,7 @@ public final class SkeletonBoneSetSmoke {
       B173BoneMealCraft.apply(actor);
       require(same(actor.inventory(), 44, MEAL), "crafted bone meal 351x3:15 absent");
       farm = new BlockPosition(top.x() - 1, top.y(), top.z());
-      step(actor, farm.x() + 0.5D, farm.y() + 1.0D, farm.z() + 0.5D);
+      step(actor, farm.x() + 0.5D, farm.y() + 1.0D, farm.z() + 0.5D, 2.2D);
       int hoe = find(actor.inventory(), 290);
       require(hoe >= 36, "hoe 290 lost");
       actor.selectHeldSlot(hoe - 36);
@@ -154,13 +154,13 @@ public final class SkeletonBoneSetSmoke {
     for (int n = 0; n < 32; n++) {
       RemoteMobSpawn s = a.awaitMobSpawn(type);
       double dx = s.x() - (top.x() + 0.5D), dz = s.z() - (top.z() + 0.5D);
-      if (Math.abs(dx) <= 2.5D && Math.abs(dz) <= 2.5D && Math.abs(s.y() - p.y()) <= 2D)
+      if (Math.abs(dx) <= 2.3D && Math.abs(dz) <= 2.3D && Math.abs(s.y() - p.y()) <= 2D)
         return s;
     }
     throw new IllegalStateException("arena-contained skeleton type " + type + " absent");
   }
   private static void go(B173WireClient a, BlockPosition p) {
-    step(a, p.x() + 0.5D, p.y() + 1.0D, p.z() - 1.5D);
+    step(a, p.x() + 0.5D, p.y() + 1.0D, p.z() - 1.5D, 2.0D);
   }
   private static void kill(B173WireClient a, RemoteMobSpawn spawn, BlockPosition top) {
     int entity = spawn.entityId();
@@ -181,22 +181,23 @@ public final class SkeletonBoneSetSmoke {
     require(death.entityId() == entity && death.hurtObserved(), "skeleton death drift");
   }
   private static void chase(B173WireClient a, double x, double z, BlockPosition top) {
-    double tx = clamp(x, top.x() - 1.5D, top.x() + 2.5D), tz = clamp(z - 1.5D, top.z() - 1.5D, top.z() + 2.5D);
-    step(a, tx, top.y() + 1.0D, tz);
+    double tx = clamp(x, top.x() - 1.5D, top.x() + 2.5D),
+           tz = clamp(z, top.z() - 1.5D, top.z() + 2.5D);
+    step(a, tx, top.y() + 1.0D, tz, 1.4D);
   }
   /**
    * Moves in short steps above the spawner top (ground y + 1.1): a straight ground-level move across the
    * arena hit the spawner or the fence (x and z = top +-3), the server corrected it, and the chase stalled.
    */
-  private static void step(B173WireClient a, double x, double y, double z) {
+  private static void step(B173WireClient a, double x, double y, double z, double stop) {
     double over = y + 1.1D;
     for (int n = 0; n < 32; n++) {
       heal(a);
       PlayerPose here = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
       double dx = x - here.x(), dz = z - here.z(), dist = Math.sqrt(dx * dx + dz * dz),
-             dy = here.y() < over - 0.1D ? Math.min(0.8D, over - here.y()) : 0D,
+             dy = Math.abs(over - here.y()) > 0.1D ? Math.max(-0.8D, Math.min(0.8D, over - here.y())) : 0D,
              f = dy != 0D ? 0D : Math.min(1D, 0.7D / dist);
-      if (dist <= 3.5D)
+      if (dy == 0D && dist <= stop)
         return;
       a.moveAndObserve(dx * f, dy, dz * f, 1);
     }
@@ -242,15 +243,15 @@ public final class SkeletonBoneSetSmoke {
         != null;
   }
   private static void arena(B173WireClient a, BlockPosition top, int slot) throws Exception {
-    a.selectHeldSlot(slot);
-    for (int x = -3; x <= 3; x++) {
-      place(a, new BlockPosition(top.x() + x, top.y(), top.z() - 3), BlockFace.UP, 85);
-      place(a, new BlockPosition(top.x() + x, top.y(), top.z() + 3), BlockFace.UP, 85);
-    }
-    for (int z = -2; z <= 2; z++) {
-      place(a, new BlockPosition(top.x() - 3, top.y(), top.z() + z), BlockFace.UP, 85);
-      place(a, new BlockPosition(top.x() + 3, top.y(), top.z() + z), BlockFace.UP, 85);
-    }
+    for (int x = -3; x <= 3; x++)
+      for (int z = -3; z <= 3; z++)
+        if (Math.max(Math.abs(x), Math.abs(z)) == 3) {
+          a.selectHeldSlot(slot);
+          BlockPosition w = place(
+              a, new BlockPosition(top.x() + x, top.y(), top.z() + z), BlockFace.UP, 85);
+          a.selectHeldSlot(0);
+          place(a, place(a, w, BlockFace.UP, 1), BlockFace.UP, 1);
+        }
   }
   private static void grass(B173WireClient a, BlockPosition support, BlockFace face)
       throws Exception {

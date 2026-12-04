@@ -26,7 +26,7 @@ public final class RemainingNaturalSpawnsSmoke {
     require(seed == 17320110707L && user.equals("NatSpawn435") && user.length() <= 16,
         "remaining-natural-spawns identity drift");
     B173DedicatedServer server =
-        B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
+        B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 5, true);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, user, timeout);
     BlockPosition top;
     int column;

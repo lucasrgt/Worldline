@@ -54,7 +54,7 @@ public final class B173SlimeAccess {
       RemoteMobSpawn spawn = takeSpawn(client, TYPE);
       if (ok(spawn, client)) {
         double dx = spawn.x() - x, dy = spawn.y() - y, dz = spawn.z() - z;
-        if (dx * dx + dy * dy + dz * dz <= 25D)
+        if (Math.abs(dy) <= 2.5D && dx * dx + dy * dy + dz * dz <= 25D)
           return spawn;
       }
     }
@@ -67,7 +67,9 @@ public final class B173SlimeAccess {
   }
 
   private static boolean boxFree(RemoteWorldView view, double x, double y, double z) {
-    return free(view, x - 0.31D, y, z - 0.31D) && free(view, x + 0.31D, y, z - 0.31D)
+    int bx = (int) Math.floor(x), by = (int) Math.floor(y), bz = (int) Math.floor(z);
+    return view.blockAt(bx, by - 1, bz).legacyId() != 0
+        && free(view, x - 0.31D, y, z - 0.31D) && free(view, x + 0.31D, y, z - 0.31D)
         && free(view, x - 0.31D, y, z + 0.31D) && free(view, x + 0.31D, y, z + 0.31D);
   }
 
@@ -132,18 +134,34 @@ public final class B173SlimeAccess {
     return new double[] {x, y, z};
   }
 
+  public static int blockId(B173WireClient client, int x, int y, int z) {
+    return client.channel().inbound().cache().snapshot().blockAt(x, y, z).legacyId();
+  }
+
   public static void go(B173WireClient client, double x, double y, double z) {
-    stepSafe(client, x, y, z, 32, 1.5D, 1);
+    stepSafe(client, x, y, z, 32, 0.15D, 1);
   }
 
   private static void strike(B173WireClient client, int entity) {
     heal(client);
     int sword = find(client.inventory(), 268);
     if (sword < 36)
-      throw new IllegalStateException("diamond sword lost");
+      throw new IllegalStateException("wooden sword lost");
     client.selectHeldSlot(sword - 36);
+    RemoteWorldView view = client.channel().inbound().cache().snapshot();
+    PlayerPose here = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
+    int bx = (int) Math.floor(here.x()), by = (int) Math.floor(here.y()), bz = (int) Math.floor(here.z());
+    while (by > 1 && view.blockAt(bx, by - 1, bz).legacyId() == 0)
+      by--;
+    for (int s = 0; s < 8 && here.y() - by > 0.02D; s++)
+      here = client.moveAndObserve(0D, -Math.min(0.45D, here.y() - by), 0D, 1).resulting();
+    boolean onFloor = Math.abs(here.y() - by) <= 0.02D;
+    if (onFloor)
+      client.moveBy(0D, -0.02D, 0D);
     client.attackMob(entity);
-    client.sustainTicks(12);
+    if (onFloor)
+      client.moveBy(0D, 0.02D, 0D);
+    client.sustainTicks(12, true);
   }
 
   private static void close(B173WireClient client, double x, double y, double z) {
@@ -160,18 +178,23 @@ public final class B173SlimeAccess {
       double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (dist <= stopDist)
         return;
-      double s = Math.min(1D, 0.65D / dist);
-      double mx = dx * s, my = Math.max(-0.5D, Math.min(0.5D, dy * s)), mz = dz * s;
+      double s = Math.min(1D, 0.45D / dist);
+      double rawMy = Math.abs(dy) < 0.05D ? 0D : dy * s;
+      double mx = dx * s, my = Math.max(-0.5D, Math.min(0.5D, rawMy)), mz = dz * s;
       if (boxFree(view, here.x() + mx, here.y() + my, here.z() + mz)) {
         client.moveAndObserve(mx, my, mz, wait);
       } else if (Math.abs(mx) > 0.05D && boxFree(view, here.x() + mx, here.y(), here.z())) {
         client.moveAndObserve(mx, 0D, 0D, wait);
       } else if (Math.abs(mz) > 0.05D && boxFree(view, here.x(), here.y(), here.z() + mz)) {
         client.moveAndObserve(0D, 0D, mz, wait);
-      } else if (boxFree(view, here.x(), here.y(), here.z() + 0.65D)) {
-        client.moveAndObserve(0D, 0D, 0.65D, wait);
-      } else if (boxFree(view, here.x() + 0.65D, here.y(), here.z())) {
-        client.moveAndObserve(0.65D, 0D, 0D, wait);
+      } else if (boxFree(view, here.x(), here.y(), here.z() + 0.45D)) {
+        client.moveAndObserve(0D, 0D, 0.45D, wait);
+      } else if (boxFree(view, here.x() + 0.45D, here.y(), here.z())) {
+        client.moveAndObserve(0.45D, 0D, 0D, wait);
+      } else if (boxFree(view, here.x(), here.y(), here.z() - 0.45D)) {
+        client.moveAndObserve(0D, 0D, -0.45D, wait);
+      } else if (boxFree(view, here.x() - 0.45D, here.y(), here.z())) {
+        client.moveAndObserve(-0.45D, 0D, 0D, wait);
       } else {
         return;
       }
