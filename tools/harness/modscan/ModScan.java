@@ -20,7 +20,9 @@ import java.util.stream.Stream;
  * java tools/harness/modscan/ModScan.java all --out-dir DIR [--prefix NAME] PATH...
  * java tools/harness/modscan/ModScan.java era-delta [--out-dir DIR] [--vanilla-out FILE] [PATH...]
  * java tools/harness/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5 [--dry-run]
+ * java tools/harness/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5 [--dry-run]
  * java tools/harness/modscan/ModScan.java pack-facts --out FILE ID=ARCHIVE...
+ * java tools/harness/modscan/ModScan.java self-test
  * </pre>
  */
 public final class ModScan {

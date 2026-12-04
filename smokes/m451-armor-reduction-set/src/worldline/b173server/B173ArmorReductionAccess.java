@@ -67,6 +67,7 @@ public final class B173ArmorReductionAccess {
       wall(actor, new BlockPosition(top.x() + d, top.y(), top.z() + 3));
     }
     actor.selectHeldSlot(2);
+    go(actor, BlockFace.UP.adjacent(top));
     BlockPosition spawner = place(actor, top, BlockFace.UP, 52);
     worldline.test.WorldlineSmokeAwait.observe(actor, 5);
     return new Pad(top, spawner, column);
@@ -87,7 +88,8 @@ public final class B173ArmorReductionAccess {
     int min = 1;
     if (actor.health() < 20)
       heal(actor);
-    approach(actor, at[0], at[1] + 1.0D, at[2] - 1.5D, 2.5D);
+    double floorY = actor.moveAndObserve(0D, 0D, 0D, 1).resulting().y();
+    approach(actor, at[0], floorY, at[2] - 1.5D, 2.5D, false);
     for (int attempt = 0; attempt < 8; attempt++) {
       if (actor.health() < 20)
         heal(actor);
@@ -99,7 +101,7 @@ public final class B173ArmorReductionAccess {
           at[0] = step.toX();
           at[1] = step.toY();
           at[2] = step.toZ();
-          approach(actor, at[0], at[1] + 1.0D, at[2] - 1.5D, 1.2D);
+          approach(actor, at[0], floorY, at[2] - 1.5D, 1.2D, false);
         } else
           worldline.test.WorldlineSmokeAwait.observe(actor, 1);
       }
@@ -122,11 +124,19 @@ public final class B173ArmorReductionAccess {
       if (food < 36)
         food = hotbar(actor, 320);
       require(food >= 36, "heal food 322/320 absent");
+      int before = actor.inventory().slot(food).item().count(), hp = actor.health();
       actor.selectHeldSlot(food - 36);
       actor.useSelectedItemInAir();
-      worldline.test.WorldlineSmokeAwait.observe(actor, 4);
+      for (int tick = 0; tick < 20; tick++) {
+        worldline.test.WorldlineSmokeAwait.observe(actor, 1);
+        if ((actor.inventory().slot(food).empty()
+                || actor.inventory().slot(food).item().count() < before)
+            && actor.health() > hp)
+          break;
+      }
     }
     require(actor.awaitHealth(20) == 20, "heal failed health=" + actor.health());
+    worldline.test.WorldlineSmokeAwait.observe(actor, 2);
   }
 
   public static void settle(B173WireClient actor) {
@@ -134,28 +144,44 @@ public final class B173ArmorReductionAccess {
   }
 
   public static void go(B173WireClient actor, BlockPosition p) {
-    approach(actor, p.x() + 0.5D, p.y() + 0.0D, p.z() - 1.5D, 0.8D);
+    PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+    if (here.y() > p.y() + 0.1D) {
+      approach(actor, p.x() + 0.5D, here.y(), p.z() - 1.5D, 0.8D, true);
+      while (here.y() > p.y() + 0.1D)
+        here = actor.moveAndObserve(0D, -Math.min(1.0D, here.y() - p.y()), 0D, 1).resulting();
+    }
+    approach(actor, p.x() + 0.5D, p.y() + 0.0D, p.z() - 1.5D, 0.8D, true);
   }
 
   public static void retreat(B173WireClient actor, BlockPosition top) {
-    approach(actor, top.x() + 0.5D, top.y() + 1.0D, top.z() + 2.5D, 1.2D);
+    double y = actor.moveAndObserve(0D, 0D, 0D, 1).resulting().y();
+    while (y < top.y() + 4.0D)
+      y = actor.moveAndObserve(0D, Math.min(1.0D, top.y() + 4.0D - y), 0D, 1).resulting().y();
+    approach(actor, top.x() + 0.5D, top.y() + 4.0D, top.z() - 12.5D, 0.8D, true);
   }
 
   public static String cell(BlockPosition p) {
     return p.x() + ":" + p.y() + ":" + p.z() + ":52:0";
   }
 
-  private static void approach(B173WireClient actor, double x, double y, double z, double reach) {
-    for (int step = 0; step < 16; step++) {
+  private static void approach(
+      B173WireClient actor, double x, double y, double z, double reach, boolean required) {
+    for (int step = 0; step < (required ? 48 : 16); step++) {
       PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
       double dx = x - here.x(), dy = y - here.y(), dz = z - here.z();
       double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (dist <= reach)
         return;
-      double scale = Math.min(1D, 9.0D / dist);
-      actor.moveAndObserve(dx * scale, dy * scale, dz * scale, 2);
+      double scale = Math.min(1D, 0.65D / dist);
+      PlayerPose next = actor.moveAndObserve(dx * scale, dy * scale, dz * scale, 1).resulting();
+      double moved = Math.hypot(next.x() - here.x(), next.z() - here.z());
+      if (moved < 0.05D && Math.hypot(dx, dz) > 0.1D) {
+        double hd = Math.hypot(dx, dz), sx = -dz / hd * 0.65D, sz = dx / hd * 0.65D;
+        actor.moveAndObserve(sx, 0D, sz, 1);
+      }
     }
-    throw new IllegalStateException("movement cap missed armor-reduction target");
+    if (required)
+      throw new IllegalStateException("movement cap missed armor-reduction target");
   }
 
   private static int hotbar(B173WireClient actor, int id) {

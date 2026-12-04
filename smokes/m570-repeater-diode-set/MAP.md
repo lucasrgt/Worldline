@@ -18,6 +18,13 @@ input-side lever then conducts `93:3 -> 94:3` with both dust cells at
 This map is distinct from M170 place/power and M341 delay-tune. It does
 not claim locking, BUD, or a generic redstone model.
 
+Determinism: forward conduction is polled on the wire until the repeater shows
+94:3 and the output dust 55:15. Reverse isolation waits for the output dust to
+change, then holds the fixed settle window (longer than the repeater delay)
+before it checks that the repeater stays 93:3 and the input dust stays 55:0. A
+poll that returned on the first matching tick was rejected: it could check
+isolation before the repeater delay had run.
+
 Frozen trace:
 
 ```text

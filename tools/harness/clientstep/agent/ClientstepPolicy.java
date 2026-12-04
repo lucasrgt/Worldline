@@ -44,6 +44,7 @@ final class ClientstepPolicy {
   private final Set<String> allowed = new HashSet<String>();
   private final Set<String> allowedArchives = new HashSet<String>();
   private final Map<String, Set<String>> noops = new HashMap<String, Set<String>>();
+  private final Map<String, String[]> comparables = new HashMap<String, String[]>();
   private final List<String> used = new ArrayList<String>();
   private final Map<String, Source> nestedHashes = new HashMap<String, Source>();
   private final List<Path> nestedDirs = new ArrayList<Path>();
@@ -77,6 +78,8 @@ final class ClientstepPolicy {
         policy.allowedArchives.add(part[1]);
       } else if (verb.equals("noop")) {
         policy.addNoop(line.substring(5));
+      } else if (verb.equals("comparable")) {
+        policy.addComparable(part);
       } else if (verb.equals("hooks") || verb.equals("mod-seed")) {
         // Consumed by ClientstepLoaderHooks inside the twin.
       } else if (verb.equals("remapped")) {
@@ -271,6 +274,15 @@ final class ClientstepPolicy {
   Set<String> noops(String name) {
     Set<String> set = noops.get(name);
     return set == null ? Collections.<String>emptySet() : set;
+  }
+
+  private void addComparable(String[] part) {
+    require(part.length == 4, "malformed comparable line");
+    comparables.put(part[1], new String[] {part[2], part[3]});
+  }
+
+  String[] comparable(String name) {
+    return comparables.get(name);
   }
 
   private static byte[] readFully(InputStream in) throws IOException {

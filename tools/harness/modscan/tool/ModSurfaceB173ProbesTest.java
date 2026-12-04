@@ -86,7 +86,7 @@ final class ModSurfaceB173ProbesTest {
     throw new AssertionError("probe tree accepted: " + label);
   }
 
-  private static void delete(Path dir) throws Exception {
+  static void delete(Path dir) throws Exception {
     List<Path> all = new ArrayList<Path>();
     Deque<Path> queue = new ArrayDeque<Path>();
     queue.add(dir);

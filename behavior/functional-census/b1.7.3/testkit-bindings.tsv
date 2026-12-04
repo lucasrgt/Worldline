@@ -362,7 +362,7 @@ b1.7.3:block/087	break-transition	five-fixed-seed-static-self-drop-rows	worldlin
 b1.7.3:block/087	drop-matrix	five-fixed-seed-static-self-drop-rows	worldline.testkit.BlockLifecycleFamilyCycle#run	b173-static-self-drop-lifecycle-cycle
 b1.7.3:block/002	tick-policy	lit-and-covered-dirt	worldline.testapi.BlockTickPolicyFixture#execute	m566-grass-spread-set
 b1.7.3:block/006	tick-policy	lit-and-covered-saplings	worldline.testapi.BlockTickPolicyFixture#execute	m609-sapling-dark-halt-set
-b1.7.3:block/018	tick-policy	isolated-leaves-at-four-and-five-blocks	worldline.testapi.BlockTickPolicyFixture#execute	m665-leaf-support-distance
+b1.7.3:block/018	tick-policy	leaf-chain-distance-four-and-five	worldline.testapi.BlockTickPolicyFixture#execute	m665-leaf-support-distance
 b1.7.3:block/051	tick-policy	netherrack-fire-wood-ring	worldline.testapi.BlockTickPolicyFixture#execute	m606-fire-spread-wood-set
 b1.7.3:block/060	tick-policy	raised-dry-farmland-rain-roof	worldline.testapi.BlockTickPolicyFixture#execute	m608-farmland-dry-set
 b1.7.3:block/073	tick-policy	placed-unlit-redstone-ore	worldline.testapi.BlockTickPolicyFixture#execute	m571-redstone-ore-glow-set

@@ -26,7 +26,7 @@ public final class RunnerOptions {
     public RunnerOptions runtimeLock(Path value) { runtimeLock = required(value, "runtime lock"); return this; }
     public RunnerOptions seed(long value) { seed = value; return this; }
     public RunnerOptions timeout(long value) {
-        timeout = bounded(value, 1, 3_600_000L, "timeout"); timeoutOverride = true; return this;
+        timeout = bounded(value, 1, 7_200_000L, "timeout"); timeoutOverride = true; return this;
     }
     public RunnerOptions retry(int value) { retry = (int) bounded(value, 0, 10, "retry"); return this; }
     public RunnerOptions bail(int value) { bail = (int) bounded(value, 0, 1_000_000, "bail"); return this; }

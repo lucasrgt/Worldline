@@ -19,13 +19,16 @@ final class B173MushroomRandomTickArena {
         B173WireClient client = new B173WireClient("127.0.0.1", port, USERNAME, timeout);
         try {
             client.connect(); client.synchronizePose();
-            require(client.awaitInventory().occupiedSlots() == 9,
+            require(client.awaitInventory().occupiedSlots() == 11,
                     "mushroom random-tick inventory drift");
             RemoteChunkSnapshot initial = client.awaitRemoteChunk(0, 0).chunkAt(0, 0);
             BlockPosition top = raise(client, initial);
-            B173MushroomRandomTickStructure.build(client, top);
+            int[] used = B173MushroomRandomTickStructure.build(client, top,
+                    y -> station(client, 4.5D, y, 4.5D));
+            station(client, 4.5D, 82D, 0.2D); station(client, 4.5D, 72D, 0.2D);
             PlayerPose origin = station(client, 4.5D, 72D, 3.2D);
-            B173MushroomRandomTickStructure.sealLowerDoorway(client);
+            B173MushroomRandomTickStructure.torch(client);
+            B173MushroomRandomTickStructure.sealLowerDoorway(client, used);
             client.sustainTicks(20);
             require(origin.y() >= 71.9D && origin.y() <= 72.1D,
                     "mushroom collision origin height drift");
@@ -38,13 +41,13 @@ final class B173MushroomRandomTickArena {
     private static void seed(Path workspace, B173MushroomRandomTickLoadout loadout) {
         B173PlayerSeed.writeInventory(workspace, USERNAME, 4.5D, 60D, 4.5D,
                 new int[] {0, 1, 2, 3, 4, loadout.placementHotbar, 6, 7,
-                        loadout.breakHotbar},
+                        loadout.breakHotbar, 9, 10},
                 new int[] {1, 1, 1, 1, 1, loadout.placement.legacyId(), 20, 50,
-                        loadout.tool.legacyId()},
+                        loadout.tool.legacyId(), 1, 1},
                 new int[] {64, 64, 64, 64, 64, loadout.placement.count(), 8, 8,
-                        loadout.tool.count()},
+                        loadout.tool.count(), 64, 64},
                 new int[] {0, 0, 0, 0, 0, loadout.placement.damage(), 0, 0,
-                        loadout.tool.damage()});
+                        loadout.tool.damage(), 0, 0});
     }
     private static BlockPosition raise(B173WireClient client, RemoteChunkSnapshot initial)
             throws Exception {
@@ -74,15 +77,22 @@ final class B173MushroomRandomTickArena {
     }
     private static PlayerPose station(B173WireClient client, double x, double y, double z) {
         PlayerPose pose = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
+        boolean verified = false;
         for (int attempt = 0; attempt < 16; attempt++) {
             double dx = x - pose.x(), dy = y - pose.y(), dz = z - pose.z();
             double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (distance <= 0.05D) return pose;
-            double scale = Math.min(1D, 4D / distance);
-            pose = client.moveAndObserve(dx * scale, dy * scale, dz * scale, 4).resulting();
+            if (distance <= 0.05D && verified) return pose;
+            double scale = distance <= 0.05D ? 0D : Math.min(1D, 4D / distance);
+            worldline.api.MovementOutcome outcome = client.moveAndObserve(
+                    dx * scale, dy * scale, dz * scale, 4);
+            pose = outcome.resulting();
+            verified = distance <= 0.05D && outcome.disposition()
+                    == worldline.api.MovementDisposition.UNCHALLENGED;
         }
-        require(Math.abs(pose.x() - x) <= 0.05D && Math.abs(pose.z() - z) <= 0.05D,
-                "mushroom arena station drift");
+        require(Math.abs(pose.x() - x) <= 0.05D && Math.abs(pose.y() - y) <= 0.1D
+                        && Math.abs(pose.z() - z) <= 0.05D,
+                "mushroom arena station drift: expected=" + x + "," + y + "," + z
+                        + " actual=" + pose.x() + "," + pose.y() + "," + pose.z());
         return pose;
     }
     static final class Start {

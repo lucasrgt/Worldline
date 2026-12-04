@@ -234,7 +234,7 @@ public final class WireRunner {
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, runServerJar, fixtureWorld, game,
             session, lockstep, tag.startsWith("login-") ? 300 : 60, twin, arm)
-        : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, false, steppedServer);
+        : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, session, steppedServer);
         WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol,
             needsPing ? 2 : 1, false, tag.equals("login-marked"));
         WireStepRelay relay = lockstep ? new WireStepRelay(server.stepPort()) : null) {

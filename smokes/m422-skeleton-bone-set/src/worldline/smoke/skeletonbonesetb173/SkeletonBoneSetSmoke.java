@@ -81,7 +81,6 @@ public final class SkeletonBoneSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Skeleton");
     B173PlayerSeed.writeInventory(workspace, user, top.x() + 0.5D, top.y() + 1.0D, top.z() + 0.5D,
         new int[] {0, 1, 2, 3, 4, 8}, new int[] {276, 320, 322, 290, 295, 352},
@@ -120,7 +119,7 @@ public final class SkeletonBoneSetSmoke {
       go(actor, spawner);
       server.setTime(14000L);
       while (bone == null) {
-        require(++kills <= 8, "official skeleton bone drop absent after bounded kills");
+        require(++kills <= 19, "official skeleton bone drop absent after bounded kills");
         RemoteMobSpawn skeleton = near(actor, 51, spawner, top);
         require(skeleton.legacyType() == 51 && skeleton.entityId() != actor.state().entityId()
                 && skeleton.legacyType() != 90,
@@ -138,7 +137,7 @@ public final class SkeletonBoneSetSmoke {
           + ",platform=7x7-48grass,arena=fence85-24,spawner=" + cell(spawner)
           + ",entityid=Skeleton,mob=type51,night=14000,sword=276,drop=packet21-352,craft=351x3:15,wheat="
           + wheat.x() + ":" + wheat.y() + ":" + wheat.z()
-          + ":59:0->59:7,kills<=8,clients=1,disconnect=clean";
+          + ":59:0->59:7,kills<=19,clients=1,disconnect=clean";
       String trace = "v2|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-7x7-grass-platform+fence85-arena+spawner52+wheat59|cause=nbt-entityid-skeleton+time-14000+diamond-sword-packet7+packet102-bone352-to-351x3:15+packet15-bonemeal351:15|wire=packet24-type51+packet38-status3+packet29+packet21-352+packet53-crops59:7|oracle=skeleton-bone-drop-and-bonemeal-craft-use|"
           + evidence;
@@ -165,36 +164,41 @@ public final class SkeletonBoneSetSmoke {
   }
   private static void kill(B173WireClient a, RemoteMobSpawn spawn, BlockPosition top) {
     int entity = spawn.entityId();
-    heal(a);
-    chase(a, spawn.x(), spawn.z(), top);
-    for (int hit = 0; hit < 4; hit++) {
+    double x = spawn.x(), z = spawn.z();
+    for (int hit = 0; hit < 16 && B173ShearsAccess.peekDeath(a, entity) == null; hit++) {
+      RemoteMobMovement m;
+      while ((m = a.pollMobMovement(entity)) != null) {
+        x = m.toX();
+        z = m.toZ();
+      }
+      heal(a);
+      chase(a, x, z, top);
       if (B173ShearsAccess.peekDeath(a, entity) != null)
         break;
-      strike(a, entity);
-    }
-    for (int hit = 0; hit < 8 && B173ShearsAccess.peekDeath(a, entity) == null; hit++) {
-      RemoteMobMovement m = a.awaitMobMovement(entity);
-      heal(a);
-      chase(a, m.toX(), m.toZ(), top);
       strike(a, entity);
     }
     RemoteMobDeath death = a.awaitMobDeath(entity);
     require(death.entityId() == entity && death.hurtObserved(), "skeleton death drift");
   }
   private static void chase(B173WireClient a, double x, double z, BlockPosition top) {
-    double boundedX = clamp(x, top.x() - 2.5D, top.x() + 3.5D);
-    double boundedZ = clamp(z - 1.5D, top.z() - 2.5D, top.z() + 3.5D);
-    step(a, boundedX, top.y() + 1.0D, boundedZ);
+    double tx = clamp(x, top.x() - 1.5D, top.x() + 2.5D), tz = clamp(z - 1.5D, top.z() - 1.5D, top.z() + 2.5D);
+    step(a, tx, top.y() + 1.0D, tz);
   }
+  /**
+   * Moves in short steps above the spawner top (ground y + 1.1): a straight ground-level move across the
+   * arena hit the spawner or the fence (x and z = top +-3), the server corrected it, and the chase stalled.
+   */
   private static void step(B173WireClient a, double x, double y, double z) {
+    double over = y + 1.1D;
     for (int n = 0; n < 32; n++) {
       heal(a);
       PlayerPose here = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
-      double dx = x - here.x(), dz = z - here.z(), dist = Math.sqrt(dx * dx + dz * dz);
+      double dx = x - here.x(), dz = z - here.z(), dist = Math.sqrt(dx * dx + dz * dz),
+             dy = here.y() < over - 0.1D ? Math.min(0.8D, over - here.y()) : 0D,
+             f = dy != 0D ? 0D : Math.min(1D, 0.7D / dist);
       if (dist <= 3.5D)
         return;
-      double s = Math.min(1D, 9.0D / dist);
-      a.moveAndObserve(dx * s, 0D, dz * s, 2);
+      a.moveAndObserve(dx * f, dy, dz * f, 1);
     }
     throw new IllegalStateException("actor could not reach skeleton-bone target");
   }

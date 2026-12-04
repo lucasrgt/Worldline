@@ -101,6 +101,8 @@ public final class Keyboard {
         return (shift ? SHIFTED : PLAIN).charAt(key);
     }
 
+    public static void destroy() {}
+
     private static final class Event {
         private final int key;
         private final boolean pressed;

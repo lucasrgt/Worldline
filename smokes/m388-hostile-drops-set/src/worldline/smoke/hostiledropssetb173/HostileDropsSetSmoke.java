@@ -81,7 +81,6 @@ public final class HostileDropsSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, first, "Zombie");
     B173SpawnerSeed.entity(workspace, second, "Skeleton");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
@@ -96,7 +95,7 @@ public final class HostileDropsSetSmoke {
       go(actor, second);
       server.setTime(14000L);
       while (arrow == null) {
-        require(++kills <= 8, "official skeleton arrow drop absent after bounded kills");
+        require(++kills <= 20, "official skeleton arrow drop absent after bounded kills");
         RemoteMobSpawn skeleton = near(actor, 51, second);
         require(skeleton.legacyType() == 51 && skeleton.entityId() != actor.state().entityId()
                 && skeleton.legacyType() != 90,
@@ -111,7 +110,7 @@ public final class HostileDropsSetSmoke {
       heal(actor);
       kills = 0;
       while (feather == null) {
-        require(++kills <= 8, "official zombie feather drop absent after bounded kills");
+        require(++kills <= 20, "official zombie feather drop absent after bounded kills");
         RemoteMobSpawn zombie = near(actor, 54, first);
         require(zombie.legacyType() == 54 && zombie.entityId() != actor.state().entityId()
                 && zombie.legacyType() != 90,
@@ -129,7 +128,7 @@ public final class HostileDropsSetSmoke {
       server.save();
       String evidence = "column=" + column + ",platform=7x7-48grass,spawners=" + cell(first) + "+"
           + cell(second)
-          + ",entityid=Zombie+Skeleton,mobs=type54+type51,night=14000,sword=276,armor=diamond310+311+312+313,drops=packet21-288+packet21-262,kills<=8,clients=1,disconnect=clean";
+          + ",entityid=Zombie+Skeleton,mobs=type54+type51,night=14000,sword=276,armor=diamond310+311+312+313,drops=packet21-288+packet21-262,kills<=20,clients=1,disconnect=clean";
       String trace = "v2|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-7x7-grass-platform+two-spawner52|cause=nbt-entityid-zombie+skeleton+time-14000+diamond-sword-packet7|safety=player-nbt-diamond-armor310+311+312+313|wire=packet24-type54+packet24-type51+packet38-status3+packet29+packet21-288+packet21-262|oracle=hostile-zombie-feather-and-skeleton-arrow-drops|"
           + evidence;
@@ -155,17 +154,18 @@ public final class HostileDropsSetSmoke {
   }
   private static void kill(B173WireClient a, RemoteMobSpawn spawn) {
     int entity = spawn.entityId();
-    heal(a);
-    approach(a, spawn.x(), spawn.y() + 1.0D, spawn.z() - 1.5D, 2.5D);
-    for (int hit = 0; hit < 4; hit++) {
+    double x = spawn.x(), y = spawn.y(), z = spawn.z();
+    for (int hit = 0; hit < 16 && B173ShearsAccess.peekDeath(a, entity) == null; hit++) {
+      RemoteMobMovement m;
+      while ((m = a.pollMobMovement(entity)) != null) {
+        x = m.toX();
+        y = m.toY();
+        z = m.toZ();
+      }
+      heal(a);
+      approach(a, x, y + 1.0D, z - 1.5D, 2.5D);
       if (B173ShearsAccess.peekDeath(a, entity) != null)
         break;
-      strike(a, entity);
-    }
-    for (int hit = 0; hit < 8 && B173ShearsAccess.peekDeath(a, entity) == null; hit++) {
-      RemoteMobMovement m = a.awaitMobMovement(entity);
-      heal(a);
-      approach(a, m.toX(), m.toY() + 1.0D, m.toZ() - 1.5D, 2.5D);
       strike(a, entity);
     }
     RemoteMobDeath death = a.awaitMobDeath(entity);

@@ -29,15 +29,17 @@ public final class B173PigmanAccess {
 
   public static void kill(B173WireClient actor, RemoteMobSpawn spawn) {
     int entity = spawn.entityId();
-    close(actor, spawn.x(), spawn.y(), spawn.z());
-    for (int hit = 0; hit < 4; hit++) {
+    double x = spawn.x(), y = spawn.y(), z = spawn.z();
+    for (int hit = 0; hit < 16 && peekDeath(actor, entity) == null; hit++) {
+      RemoteMobMovement move;
+      while ((move = actor.pollMobMovement(entity)) != null) {
+        x = move.toX();
+        y = move.toY();
+        z = move.toZ();
+      }
+      close(actor, x, y, z);
       if (peekDeath(actor, entity) != null)
         break;
-      strike(actor, entity);
-    }
-    for (int hit = 0; hit < 8 && peekDeath(actor, entity) == null; hit++) {
-      RemoteMobMovement move = actor.awaitMobMovement(entity);
-      close(actor, move.toX(), move.toY(), move.toZ());
       strike(actor, entity);
     }
     RemoteMobDeath death = actor.awaitMobDeath(entity);

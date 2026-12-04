@@ -40,6 +40,9 @@ Each line is the `inputs` of the entry's PIN under `evidence/1.2.5/`.
 | `vanilla/worldgen` | The 1.2.5 terrain suites (67 traces); mapped twin 3802/4173 raw (3802/4085 reachable, 93.1%) branches | official and mapped |
 | `vanilla/saves` | 29 Anvil save cases (including full 0..255 McRegion upgrade, edge recovery, regions, `>=256` cache eviction, maps & sync, players, 11 TileEntities, 41 entities + cold reload, NBT/region guards, lock, atomic swap); 57 NBT schemas + 7 Anvil NBT contracts | mapped twin 1401/1494 lines (93.8%), 518/562 raw (518/533 reachable, 97.2%) branches; official server 1366/1458 lines (93.7%), 518/562 raw (518/533 reachable, 97.2%) branches | official and mapped |
 | `forge-1.2.5/server-simulation` | The seven vanilla cases on Forge, unchanged | official twice |
+| `ornithe/server-simulation` | The 31 vanilla 1.2.5 server cases under Knot with Calamus intermediary gen2 (loader-neutral, 0 divergences) | intermediary twice |
+| `ornithe+probe/server-simulation` | First-party Ornithe 1.2.5 probe (`worldline-probe-ornithe-125`) in `probe-surfaces` (block 210, item 12010, entity 110, tile entity, crafting, `0xE7` packet) | intermediary twice |
+| `ornithe/client-simulation` | The 26 headless vanilla 1.2.5 client cases under Knot with Calamus intermediary gen2 (loader-neutral, 0 divergences) | intermediary twice |
 
 Every 1.2.5 lockstep, client, saves and wire JVM runs with `-XX:hashCode=2`, so tree-bin ties in
 `World.scheduledTickSet` fall the same way in every process; worldgen pins a `ChunkCoordIntPair`
@@ -55,8 +58,8 @@ ordering instead.
 | `modloadermp+probe` | `server-simulation`, native era: the first-party ModLoaderMP probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, tile entity, entity, item, recipe and 0xE6 packets; official twin twice. Mod-class coverage is not measured |
 | `stationapi` | `server-simulation`, loader-neutral: the nineteen vanilla cases on the official server under Knot with StationAPI, intermediary twin twice. Five cases equal vanilla, the others diverge as its PIN lists: the sky world StationAPI adds (at setup), its extra login packet, which overflows the 5120-byte writer buffer and lets every other client play a tick early (tick 3), and its bone meal on grass (`BonemealAPI`, tick 290 of `mp-blocks-containers-world`) |
 | `stationapi+probe` | `server-simulation`, native era: the first-party StationAPI probe in one version-3 case (`probe-surfaces`): registry, worldgen hook, block, block entity, entity, item and 0xFE messages |
-| `ornithe` | `server-simulation` (19/19) and `client-simulation` (35/35), loader-neutral: official server (`KnotServer`) and official client (`KnotClient`) with Fabric Loader 0.19.3 and Calamus intermediary gen2, intermediary twin twice. Every case equals frozen vanilla byte-for-byte with no neutral differences or divergences |
-| `ornithe+probe` | `server-simulation` (`worldline-probe-ornithe`) and `client-simulation` (`worldline-probe-ornithe-client`), native era: reproducible first-party Ornithe probes (`mods/probes/ornithe`) in `probe-surfaces` cases exercising Fabric entrypoints, Mixin hooks, block/item/entity/tile-entity surfaces, workbench crafting, 0xE7 packet loopback, and client HUD chat (`trace 2`) |
+| `ornithe` | Loader-neutral under Knot with Fabric Loader 0.19.3 and Calamus intermediary gen2, intermediary twin twice: Beta 1.7.3 `server-simulation` (19/19) and `client-simulation` (35/35); 1.2.5 `server-simulation` (31/31) and headless `client-simulation` (26/26), each matching frozen vanilla byte-for-byte with 0 divergences |
+| `ornithe+probe` | Native era with reproducible first-party Ornithe probes (`mods/probes/ornithe`): Beta 1.7.3 `server-simulation` (`worldline-probe-ornithe`) and `client-simulation` (`worldline-probe-ornithe-client`), plus 1.2.5 `server-simulation` (`worldline-probe-ornithe-125`), exercising Fabric entrypoints, Mixin hooks, block/item/entity/tile-entity surfaces, workbench crafting, `0xE7` packets, and Beta client HUD chat |
 | ModLoader client, Forge | TestKit providers exist; no variant evidence yet |
 
 ## Known gaps outside the domains

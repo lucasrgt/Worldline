@@ -90,15 +90,17 @@ public final class SquidInkSetSmoke {
   }
   private static void kill(B173WireClient a, RemoteMobSpawn spawn) {
     int entity = spawn.entityId();
-    close(a, spawn.x(), spawn.y(), spawn.z());
-    for (int hit = 0; hit < 4; hit++) {
+    double x = spawn.x(), y = spawn.y(), z = spawn.z();
+    for (int hit = 0; hit < 24 && B173ShearsAccess.peekDeath(a, entity) == null; hit++) {
+      RemoteMobMovement move;
+      while ((move = a.pollMobMovement(entity)) != null) {
+        x = move.toX();
+        y = move.toY();
+        z = move.toZ();
+      }
+      close(a, x, y, z);
       if (B173ShearsAccess.peekDeath(a, entity) != null)
         break;
-      strike(a, entity);
-    }
-    for (int hit = 0; hit < 8 && B173ShearsAccess.peekDeath(a, entity) == null; hit++) {
-      RemoteMobMovement move = a.awaitMobMovement(entity);
-      close(a, move.toX(), move.toY(), move.toZ());
       strike(a, entity);
     }
     RemoteMobDeath death = a.awaitMobDeath(entity);

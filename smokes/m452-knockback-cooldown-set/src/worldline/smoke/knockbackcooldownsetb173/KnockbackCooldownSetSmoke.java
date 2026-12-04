@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 import worldline.api.*;
 import worldline.b173server.*;
 
@@ -74,7 +76,6 @@ public final class KnockbackCooldownSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Zombie");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
@@ -85,27 +86,27 @@ public final class KnockbackCooldownSetSmoke {
       require(actor.awaitInventory().occupiedSlots() >= 1 && actor.awaitHealth(20) == 20,
           "knockback-cooldown reload drift");
       before = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+      worldline.test.WorldlineSmokeAwait.observe(actor, 65);
       server.setTime(14000L);
       zombie = actor.awaitMobSpawn(54);
       require(zombie.legacyType() == 54 && zombie.entityId() != actor.state().entityId()
               && zombie.legacyType() != 90,
           "zombie Packet24 type54 identity drift");
-      mobX = zombie.x();
-      mobZ = zombie.z();
-      RemoteMobMovement walk = actor.awaitMobMovement(zombie.entityId());
-      mobX = walk.toX();
-      mobZ = walk.toZ();
-      int afterHealth = worldline.test.WorldlineSmokeAwait.awaitEntity(
-          actor, actor::health, value -> value < 20, "zombie melee health", 800);
-      require(afterHealth >= 1,
-          "zombie melee Packet8 absent health=" + afterHealth + " pose=" + before.x() + ","
-              + before.y() + "," + before.z() + " mob=" + mobX + "," + mobZ);
+      final Map<Integer, double[]> zombies = new HashMap<Integer, double[]>();
+      zombies.put(zombie.entityId(), new double[] {zombie.x(), zombie.z()});
+      final B173WireClient liveActor = actor;
+      int afterHealth = worldline.test.WorldlineSmokeAwait.awaitEntity(actor, () -> {
+        track(liveActor, zombies);
+        return liveActor.health();
+      }, value -> value < 20, "zombie melee health", 800);
+      require(afterHealth >= 1, "zombie melee Packet8 absent health=" + afterHealth);
       hit = actor.awaitIncomingHit(afterHealth);
       require(hit.healthBefore() == 20 && hit.healthAfter() == afterHealth
               && hit.damage() == 20 - afterHealth && hit.victim().equals(user),
           "zombie Packet38/8 health drift");
       knockback = actor.awaitVelocity(actor.state().entityId());
-      require(knockback.awayFrom(before, mobX, mobZ),
+      track(actor, zombies);
+      require(pushed(knockback, before, zombies),
           "knockback Packet28 velocity was not away and upward from type54 mob: "
               + knockback.fixedX() + ":" + knockback.fixedY() + ":" + knockback.fixedZ());
       int held = actor.health();
@@ -167,6 +168,27 @@ public final class KnockbackCooldownSetSmoke {
       pose = a.moveAndObserve(0D, -1D, 0D, 1).resulting();
     step(a, top.x() + 0.5D, top.y() + 1.0D, top.z() + 1.5D, 0.4D);
     return a.moveAndObserve(0D, 0D, 0D, 1).resulting();
+  }
+  private static void track(B173WireClient a, Map<Integer, double[]> zombies) {
+    RemoteMobSpawn extra;
+    while ((extra = B173HostileAccess.pollType(a, 54)) != null)
+      zombies.put(extra.entityId(), new double[] {extra.x(), extra.z()});
+    for (Map.Entry<Integer, double[]> entry : zombies.entrySet()) {
+      RemoteMobMovement walk;
+      while ((walk = a.pollMobMovement(entry.getKey().intValue())) != null) {
+        entry.getValue()[0] = walk.toX();
+        entry.getValue()[1] = walk.toZ();
+      }
+    }
+  }
+  private static boolean pushed(
+      B173EntityVelocity v, PlayerPose before, Map<Integer, double[]> zombies) {
+    for (double[] pos : zombies.values()) {
+      double dx = before.x() - pos[0], dz = before.z() - pos[1];
+      if (dx * dx + dz * dz <= 25.0D && v.awayFrom(before, pos[0], pos[1]))
+        return true;
+    }
+    return false;
   }
   private static void step(B173WireClient a, double x, double y, double z, double reach) {
     for (int n = 0; n < 48; n++) {

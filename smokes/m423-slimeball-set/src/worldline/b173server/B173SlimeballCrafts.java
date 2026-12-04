@@ -39,10 +39,12 @@ public final class B173SlimeballCrafts {
       if (!active.inventory().slot(slot).empty())
         throw new IllegalStateException("slimeball matrix was not empty");
     windowId = active.inventory().windowId();
-    pickup(find(SLIME));
-    placeAll(2, null);
-    pickup(find(PISTON));
-    placeAll(5, item(STICKY, 1));
+    int slimeSlot = find(SLIME);
+    pickup(slimeSlot);
+    placeOne(2, slimeSlot, null);
+    int pistonSlot = find(PISTON);
+    pickup(pistonSlot);
+    placeOne(5, pistonSlot, item(STICKY, 1));
     finish(item(STICKY, 1));
     if (!has(STICKY))
       throw new IllegalStateException("sticky piston 29 craft result drifted");
@@ -55,9 +57,16 @@ public final class B173SlimeballCrafts {
         replace(personal(), combined - 1, null), stack);
   }
 
-  private void placeAll(int slot, RemoteItemStack result) throws IOException {
+  private void placeOne(int slot, int origin, RemoteItemStack result) throws IOException {
     RemoteItemStack cursor = inbound.cursor();
-    step(slot, 0, null, replace(replace(window(), slot, cursor), 0, result), personal(), null);
+    RemoteItemStack placed = item(cursor.legacyId(), 1);
+    RemoteItemStack left =
+        cursor.count() > 1 ? item(cursor.legacyId(), cursor.count() - 1) : null;
+    step(slot, left == null ? 0 : 1, null,
+        replace(replace(window(), slot, placed), 0, result), personal(), left);
+    if (left != null)
+      step(origin, 0, null, replace(window(), origin, left),
+          replace(personal(), origin - 1, left), null);
   }
 
   private void finish(RemoteItemStack result) throws IOException {

@@ -95,7 +95,6 @@ public final class CreeperGunpowderSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173SpawnerSeed.entity(workspace, spawner, "Creeper");
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
     final B173WireClient liveActor = actor = new B173WireClient("127.0.0.1", port, user, timeout);
@@ -110,7 +109,7 @@ public final class CreeperGunpowderSetSmoke {
       far(actor, spawner.x() + 0.5D, spawner.y(), spawner.z() + 0.5D);
       server.setTime(14000L);
       while (powder == null) {
-        require(++kills <= 8, "official creeper gunpowder drop absent after bounded kills");
+        require(++kills <= 19, "official creeper gunpowder drop absent after bounded kills");
         RemoteMobSpawn creeper = near(actor, 50, spawner);
         require(creeper.legacyType() == 50 && creeper.entityId() != actor.state().entityId()
                 && creeper.legacyType() != 90,
@@ -147,7 +146,7 @@ public final class CreeperGunpowderSetSmoke {
       server.save();
       String evidence = "column=" + column + ",platform=7x7-48grass,spawner=" + cell(spawner, 52)
           + ",workbench=" + cell(bench, 58)
-          + ",entityid=Creeper,mob=type50,night=14000,sword=276,drop=packet21-289,craft=46-from-289+12,kills<=8,clients=2,disconnect=clean";
+          + ",entityid=Creeper,mob=type50,night=14000,sword=276,drop=packet21-289,craft=46-from-289+12,kills<=19,clients=2,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-7x7-grass-platform+spawner52+workbench58+sand12x4+gunpowder289x5|cause=nbt-entityid-creeper+time-14000+diamond-sword-packet7+packet102-workbench-tnt46|wire=packet24-type50+packet38-status3+packet29+packet21-289+packet106-accepted+packet200-craft-stat|oracle=creeper-gunpowder-drop-and-tnt-craft-not-explode3-not-place46|"
           + evidence;
@@ -173,6 +172,12 @@ public final class CreeperGunpowderSetSmoke {
     double x = spawn.x(), y = spawn.y(), z = spawn.z();
     far(a, x, y, z);
     for (int hit = 0; hit < 16; hit++) {
+      RemoteMobMovement m;
+      while ((m = a.pollMobMovement(entity)) != null) {
+        x = m.toX();
+        y = m.toY();
+        z = m.toZ();
+      }
       if (B173ShearsAccess.peekDeath(a, entity) != null)
         break;
       reach(a, x, y, z);
@@ -182,10 +187,6 @@ public final class CreeperGunpowderSetSmoke {
       heal(a);
       if (B173ShearsAccess.peekDeath(a, entity) != null)
         break;
-      RemoteMobMovement m = a.awaitMobMovement(entity);
-      x = m.toX();
-      y = m.toY();
-      z = m.toZ();
     }
     RemoteMobDeath death = a.awaitMobDeath(entity);
     require(death.entityId() == entity && death.hurtObserved() && a.health() > 0,

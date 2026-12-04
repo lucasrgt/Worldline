@@ -30,7 +30,7 @@ public final class B173FurnaceCartPush {
     } catch (IOException error) {
       throw new IllegalStateException("minecart Packet23 type 10/11/12 absent", error);
     } finally {
-      pulse.interrupt();
+      B173Pulse.stop(pulse);
     }
   }
 

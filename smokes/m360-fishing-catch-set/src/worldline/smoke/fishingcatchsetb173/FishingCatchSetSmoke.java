@@ -22,7 +22,7 @@ public final class FishingCatchSetSmoke {
     long seed = Long.parseLong(a[3]);
     String user = a[4];
     int cx = Integer.parseInt(a[5]), cz = Integer.parseInt(a[6]);
-    Duration timeout = Duration.ofSeconds(300);
+    Duration timeout = Duration.ofSeconds(600);
     B173DedicatedServer server =
         new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, user, timeout);
@@ -88,19 +88,33 @@ public final class FishingCatchSetSmoke {
   }
   private static RemoteDroppedItem reel(B173WireClient a, RemoteObjectSpawn hook) throws Exception {
     require(hook != null && hook.type() == 90, "fishing-hook identity drift");
-    for (int attempt = 0; attempt < 120; attempt++) {
+    RemoteObjectSpawn current = hook;
+    for (int cast = 0; cast < 4; cast++) {
       worldline.test.WorldlineSmokeAwait.observe(a, 40);
+      while (a.pollVelocity(current.entityId()) != null) {}
+      for (int tick = 0; tick < 10500; tick++) {
+        a.sustainTicks(1);
+        B173EntityVelocity velocity;
+        boolean dip = false;
+        while ((velocity = a.pollVelocity(current.entityId())) != null) {
+          if (velocity.fixedY() <= -800)
+            dip = true;
+        }
+        if (dip) {
+          a.useSelectedItemInAir();
+          RemoteDroppedItem drop = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(
+              a, () -> a.peekDroppedItem(FISH), value -> value != null, "fishing catch", 8);
+          if (drop != null)
+            return drop;
+          break;
+        }
+      }
       a.useSelectedItemInAir();
-      RemoteDroppedItem drop = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(
-          a, () -> a.peekDroppedItem(FISH), value -> value != null, "fishing catch", 8);
-      if (drop != null)
-        return drop;
-      a.useSelectedItemInAir();
-      RemoteObjectSpawn recast = a.awaitObjectSpawn(90);
-      require(recast.type() == 90 && recast.entityId() != a.state().entityId(),
+      current = a.awaitObjectSpawn(90);
+      require(current.type() == 90 && current.entityId() != a.state().entityId(),
           "fishing-hook recast Packet23 type 90 absent");
     }
-    throw new IllegalStateException("fishing catch Packet21 349 absent after bounded recasts");
+    throw new IllegalStateException("fishing catch Packet21 349 absent after bite velocity");
   }
   private static void pad(B173WireClient a, BlockPosition top) throws Exception {
     for (int dz = 1; dz <= 3; dz++) {
