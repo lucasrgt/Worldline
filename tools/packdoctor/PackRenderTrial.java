@@ -75,6 +75,7 @@ final class PackRenderTrial {
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+          "--add-opens", "java.base/java.net=ALL-UNNAMED",
           "--add-opens", "java.base/java.util=ALL-UNNAMED",
           "--add-opens", "java.base/jdk.internal.reflect=ALL-UNNAMED"));
     } else {
