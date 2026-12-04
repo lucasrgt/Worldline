@@ -6,11 +6,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
 /** Computes doc values from evidence manifests, schema-2/3 PINs, variants, and protocol suites. */
 final class DocValueEvidence {
+    private static final Set<String> REPLAYABLE_RUNNERS = Set.of(
+            "DataDrivenCycle", "CompositeCycle", "FurnaceFuelSetCycle", "FurnaceRestSmeltsCycle",
+            "RemainingFurnaceSmeltsCycle", "NetherExitCreateSetCycle", "PistonPushLimitCycle",
+            "AtlasCycle", "ServerBootstrapCycle", "NativeInventoryRenderCycle", "Run");
+
     private DocValueEvidence() { }
 
     static void collect(Path root, Map<String, String> out) throws IOException {
@@ -144,7 +150,7 @@ final class DocValueEvidence {
                 root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv"), true);
         long replayable = 0, mRows = 0, bRowsCnt = 0, provRows = 0;
         for (String[] r : bRows) {
-            if ("DataDrivenCycle".equals(r[1])) {
+            if (REPLAYABLE_RUNNERS.contains(r[1])) {
                 replayable++;
                 if (r[0].startsWith("b173-")) {
                     bRowsCnt++;
