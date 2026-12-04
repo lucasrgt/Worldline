@@ -1,0 +1,102 @@
+client-script 2
+seed 125400501
+world flat
+render frames
+rand-seed 125400502
+dist-seed 125400503
+math-seed 125400504
+entity-seed 125400505
+container-seed 125400506
+display-seed 125400507
+mod-seed 1254005
+difficulty 1
+ticks 240
+digest-every 60
+entity-radius 24
+trace 1
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod buildcraft-core-client-3.1.5-1.2.5 37baebd2a66fa06c387401dc2582975ddc9bce02d1a6688d21988e346f164e9c
+mod buildcraft-builders-client-3.1.5-1.2.5 8bdc1bd2798ef1ead0570f19a61b1db3c776644ffeb2978da28941d976c0a085
+mod buildcraft-energy-client-3.1.5-1.2.5 6589a6a06296ee27438b89bc13d888f7954b93d72d20e10a4084647973474e5b
+mod buildcraft-factory-client-3.1.5-1.2.5 d0d6d13c971b326e1a77d55feb85a2bf47899b94a0a6fc81e4ab8c0d6ac8bd17
+mod buildcraft-transport-client-3.1.5-1.2.5 215e5db27347227055e30545925c359026c3a75646d322994ebbe12e05bfba50
+mod buildcraft-silicon-client-3.1.5-1.2.5 edb6c28956cff3880812d6aea0b00aa0077c043b3cba500de810f2048d975975
+mod forestry-client-1.4.8.6-1.2.5 945d9bf8fae160b7d6fa67c360de6281b45d951ed8fc4e68c7db14bb42ddb712
+mod-config 4d667a77e2c8338efdc7fc223c14de93c943ac6e3f5eff41e3da64742a4fae43
+
+# Cross-mod BuildCraft 3.1.5 + Forestry 1.4.8.6 interop: Forestry Peat-fired Engine powering BC
+# Quarry via Power Pipes, BuildCraft transport pipe extracting from Forestry Apiary to Chest,
+# Pump/liquid pipes feeding Forestry Fermenter & BC Tank, and rejoin save/reload.
+@ 0 time 1000
+@ 0 weather clear
+
+# Landmarks + Quarry + Forestry Peat-fired Engine + Power Pipes
+@ 0 set 2 0 4 154 0
+@ 0 set 2 0 8 154 0
+@ 0 set 6 0 4 154 0
+@ 2 tp 2.5 0 2.5
+@ 2 look 0 33
+@ 4 mouse 1 down
+@ 5 mouse 1 up
+@ 6 tp 1.5 0 2.5
+@ 6 look 0 39
+@ 6 give 0 153 1 0
+@ 8 mouse 1 down
+@ 9 mouse 1 up
+@ 10 set 1 0 3 54 0
+@ 12 tp 0.5 0 2.5
+@ 12 look 0 39
+@ 12 give 0 4324 1 0
+@ 14 mouse 1 down
+@ 15 mouse 1 up
+@ 16 tp -0.5 0 2.5
+@ 16 give 0 4320 1 0
+@ 18 mouse 1 down
+@ 19 mouse 1 up
+@ 20 set -2 0 4 204 1
+@ 20 set -3 0 4 76 5
+@ 20 give 0 5273 16 0
+@ 21 tp -1.5 0 2.5
+@ 21 look 0 33
+@ 23 mouse 1 down
+@ 24 mouse 1 up
+@ 26 slot 32 0
+@ 28 slot 0 0
+@ 30 key escape down
+@ 31 key escape up
+
+# Apiary + Wood/Gold transport pipes -> Chest + Redstone Engine
+@ 32 set 0 0 -4 205 7
+@ 32 set 3 0 -4 54 0
+@ 33 tp 1.5 0 -5.5
+@ 33 look 0 39
+@ 33 give 0 4306 1 0
+@ 35 mouse 1 down
+@ 36 mouse 1 up
+@ 37 tp 2.5 0 -5.5
+@ 37 give 0 4310 1 0
+@ 39 mouse 1 down
+@ 40 mouse 1 up
+@ 41 tp 1.5 0 -0.5
+@ 41 look 180 39
+@ 41 give 0 161 1 0
+@ 43 mouse 1 down
+@ 44 mouse 1 up
+@ 45 set 2 0 -3 76 5
+
+# Forestry Arboretum + Fermenter + BC Tank + Liquid Pipe
+@ 46 set -5 0 -4 201 0
+@ 46 set -5 1 -4 203 0
+@ 46 set -6 0 -4 205 0
+@ 46 set -8 0 -4 165 0
+@ 48 tp -6.5 0 -5.5
+@ 48 look 0 39
+@ 48 give 0 4313 1 0
+@ 50 mouse 1 down
+@ 51 mouse 1 up
+
+@ 54 tp 1 0 1
+@ 54 look 0 25
+@ 138 key escape down
+@ 139 key escape up
+@ 140 rejoin

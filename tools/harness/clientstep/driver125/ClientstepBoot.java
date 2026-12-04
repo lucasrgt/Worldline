@@ -36,9 +36,9 @@ final class ClientstepBoot {
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
     mc.fontRenderer = new FontRenderer(mc.gameSettings, "/font/default.png", mc.renderEngine,
         false);
-    ClientstepLoaderHooks.onPreLoad(mc);
     mc.standardGalacticFontRenderer = new FontRenderer(
         mc.gameSettings, "/font/alternate.png", mc.renderEngine, false);
+    ClientstepLoaderHooks.onPreLoad(mc);
     ColorizerWater.setWaterBiomeColorizer(mc.renderEngine.getTextureContents("/misc/watercolor.png"));
     ColorizerGrass.setGrassBiomeColorizer(mc.renderEngine.getTextureContents("/misc/grasscolor.png"));
     ColorizerFoliage.getFoilageBiomeColorizer(
@@ -56,6 +56,7 @@ final class ClientstepBoot {
     mc.sndManager = sound;
     mc.loadingScreen = new ClientstepBoundaries.Loading(mc);
     ClientstepLoaderHooks.onLoadComplete(mc);
+    mc.gameSettings.difficulty = script.difficulty;
     mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(
         mc, mcType, "@f:net/minecraft/client/Minecraft:textureLavaFX"));
     mc.renderEngine.registerTextureFX((TextureFX) ClientstepReflect.get(
@@ -67,6 +68,7 @@ final class ClientstepBoot {
     mc.renderEngine.registerTextureFX(new TextureLavaFlowFX());
     mc.renderEngine.registerTextureFX(new TextureFlamesFX(0));
     mc.renderEngine.registerTextureFX(new TextureFlamesFX(1));
+    ClientstepLoaderHooks.afterTextureFX(mc);
     boolean frames = script.render.equals("frames");
     if (frames) {
       ClientstepReflect.set(mc, mcType, "@f:net/minecraft/client/Minecraft:glCapabilities",

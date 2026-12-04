@@ -1,0 +1,61 @@
+render-evidence 1
+scene flow-pause-save-quit
+scene_sha256 8aaa13d730940c3c20f22503b9cfa3ef29fa603779081893c9c42b3ab05e6483
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 d92f169a23ecfba518fbce4456b6b2c8932ec56500d819f03739d258ecb54454
+non_black_pixels 401352
+channel_mean r=54.0627 g=46.9630 b=41.0532 a=255.0000
+hist_r_16 20336 156480 142027 5035 284 11210 31316 10400 890 36 22278 1330 0 16 3908 4374
+hist_g_16 57979 195111 65861 4975 488 11162 31112 11290 0 36 23556 52 0 1104 2820 4374
+hist_b_16 174709 122137 25102 3684 284 11162 31112 11290 0 11374 12218 52 0 1104 2820 2872
+hist_a_16 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 409920
+luma_grid 32 18
+35 33 32 31 37 31 32 30 25 26 25 25 26 24 26 25 25 25 25 26 42 42 64 66 54 58 60 67 64 62 59 41
+27 25 27 26 26 26 26 27 26 26 26 26 27 25 27 26 26 26 26 27 47 55 63 76 73 69 38 39 41 43 39 38
+26 25 26 26 25 26 73 50 88 87 86 71 88 103 84 93 88 79 106 88 103 85 111 72 83 100 41 41 34 34 34 34
+26 25 26 24 26 25 135 130 151 127 122 137 121 152 82 127 22 84 145 110 126 125 151 89 37 142 82 39 26 25 25 26
+27 25 27 26 26 39 90 57 104 119 102 58 91 117 88 99 99 85 98 98 107 121 129 48 66 110 33 26 26 27 25 26
+26 25 26 25 26 25 29 22 27 26 26 24 28 30 29 26 30 26 26 41 83 80 48 25 23 27 26 25 26 25 25 26
+26 25 26 25 26 25 25 26 25 26 25 26 26 25 26 25 26 27 82 61 26 26 25 26 26 25 26 25 26 25 25 26
+26 25 26 26 25 26 25 26 25 26 26 24 26 25 26 26 25 26 25 26 25 26 26 24 26 25 26 26 25 26 25 26
+27 25 26 26 26 26 26 27 58 97 97 97 98 102 108 109 107 108 98 97 97 97 97 51 26 26 26 26 26 26 26 27
+26 24 26 26 25 26 25 26 43 63 64 63 64 65 64 65 65 66 63 64 64 63 64 39 26 24 26 26 25 26 25 26
+26 25 26 25 26 25 25 27 67 115 115 115 115 117 127 127 128 124 115 115 115 115 115 58 26 25 26 25 26 25 25 27
+26 25 26 26 26 26 25 26 45 70 70 70 69 69 70 69 70 70 70 70 70 70 70 42 26 25 26 26 26 26 26 26
+26 24 26 25 25 25 25 26 66 111 111 120 123 119 120 121 122 122 118 124 117 110 110 56 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 28 33 32 33 33 32 33 33 33 33 33 33 32 33 33 29 27 25 27 26 26 26 26 27
+26 25 26 26 25 26 25 26 47 72 74 73 72 72 73 57 64 72 75 75 71 72 72 42 26 25 26 26 26 26 25 26
+26 25 26 24 26 25 25 26 56 92 96 103 102 96 92 72 81 92 102 98 105 96 92 50 26 25 26 24 26 25 25 26
+27 25 27 26 26 27 25 26 25 26 26 25 27 25 27 26 26 27 25 26 25 26 27 25 27 25 27 26 26 27 25 26
+26 25 26 25 26 25 25 26 25 25 26 25 26 25 26 25 26 60 71 70 59 68 70 60 81 59 55 56 72 64 68 63
+probe widgets
+gui screen GuiIngameMenu w=427 h=240
+gui button 1 GuiButton x=113 y=164 w=200 h=20 enabled=1 visible=1 label="Save and quit to title"
+gui button 4 GuiButton x=113 y=68 w=200 h=20 enabled=1 visible=1 label="Back to game"
+gui button 0 GuiButton x=113 y=140 w=200 h=20 enabled=1 visible=1 label="Options..."
+gui button 5 GuiButton x=113 y=92 w=98 h=20 enabled=1 visible=1 label="Achievements"
+gui button 6 GuiButton x=215 y=92 w=98 h=20 enabled=1 visible=1 label="Statistics"
+gui field updateCounter2=0
+gui field updateCounter=0
+probe update 25
+gui update 25 on=GuiIngameMenu
+gui field updateCounter=25
+probe click 1
+gui click 1 at=213,174 from=GuiIngameMenu to=GuiMainMenu
+gui screen GuiMainMenu w=427 h=240
+gui button 1 GuiButton x=113 y=108 w=200 h=20 enabled=1 visible=1 label="Singleplayer"
+gui button 2 GuiButton x=113 y=132 w=200 h=20 enabled=1 visible=1 label="Multiplayer"
+gui button 3 GuiButton x=113 y=156 w=200 h=20 enabled=1 visible=1 label="Mods and Texture Packs"
+gui button 0 GuiButton x=113 y=192 w=98 h=20 enabled=1 visible=1 label="Options..."
+gui button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+gui field splashText="Jag känner en bot!"
+gui field updateCounter=0.0
+probe widgets
+end 61

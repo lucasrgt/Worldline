@@ -1,0 +1,70 @@
+render-scene 1
+# Chest and inventory screen packed with every block render type (0, 1, 2, 6, 10, 11, 13, 16)
+# plus color-tinted blocks (grass, leaves, tall grass), damaged tools (durability bars), and
+# stacked counts to exercise RenderBlocks.renderBlockOnInventory and RenderItem GUI paths.
+name cov-inventory-block-types
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen chest
+hide-gui 0
+health 20
+air 300
+held 0
+
+# Chest slots 0..26 covering every RenderBlocks.renderBlockOnInventory branch
+chest-item 0 1 64 0
+chest-item 1 2 16 0
+chest-item 2 6 4 0
+chest-item 3 6 4 1
+chest-item 4 6 4 2
+chest-item 5 18 8 0
+chest-item 6 18 8 1
+chest-item 7 18 8 2
+chest-item 8 20 12 0
+chest-item 9 29 1 0
+chest-item 10 30 2 0
+chest-item 11 31 3 1
+chest-item 12 33 1 0
+chest-item 13 35 64 14
+chest-item 14 37 5 0
+chest-item 15 38 5 0
+chest-item 16 44 16 0
+chest-item 17 44 16 2
+chest-item 18 50 32 0
+chest-item 19 53 8 0
+chest-item 20 54 1 0
+chest-item 21 59 1 0
+chest-item 22 67 8 0
+chest-item 23 76 16 0
+chest-item 24 81 12 0
+chest-item 25 85 16 0
+chest-item 26 86 4 0
+
+# Hotbar & inventory: damaged tools (low, mid, high durability) + rails/ladders/levers/map
+hotbar 0 278 1 200
+hotbar 1 276 1 1200
+hotbar 2 257 1 220
+hotbar 3 270 1 50
+hotbar 4 65 16 0
+hotbar 5 66 16 0
+hotbar 6 69 4 0
+hotbar 7 358 1 0
+hotbar 8 91 2 0
+inv 9 61 1 0
+inv 10 39 8 0
+inv 11 40 8 0
+inv 12 32 2 0
+inv 13 78 16 0
+inv 14 79 4 0
+inv 15 49 64 0
+inv 16 261 1 0
+inv 17 346 1 30

@@ -1,0 +1,25 @@
+render-scene 1
+# Visual criterion: third-person player armor pass. Camera behind a player wearing full diamond
+# armor; armor-off skips RenderPlayer.setArmorModel so Steve skin replaces the cyan chestplate.
+name feature-entity-armor
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 5.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+third-person 1
+health 20
+air 300
+armor 310 311 312 313
+
+fill -6 63 -6 6 63 6 1 0
+
+roi torso 398 204 58 96 2 4

@@ -1,0 +1,19 @@
+render-scene 1
+# Texture pack removal and cleanup: select procedural pack, switch back to Default, delete the
+# zip on disk, let GuiTexturePacks refresh so TexturePackList calls TexturePackCustom.func_6484_b
+# (overriding TexturePackBase.func_6484_b) and RenderEngine.deleteTexture, then refresh and Done.
+name flow-texture-pack-remove
+world none
+graphics fancy
+gui-scale 2
+texture-pack procedural-available
+probe-before home
+screen main-menu
+probe click 3
+probe slot-press 213 130
+probe slot-press 213 94
+probe delete texturepacks/worldline-procedural.zip
+probe update 22
+probe slot-press 213 94
+probe refresh-textures
+probe click 6

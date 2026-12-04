@@ -1,0 +1,26 @@
+render-scene 1
+# Exercises GuiButton hover on a disabled button (Play Selected World on GuiSelectWorld before
+# selecting any save) and hovering enabled buttons via slot-press/drawScreen.
+name flow-hover-disabled-chat
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen select-world
+hide-gui 0
+health 20
+air 300
+seed-save world-alpha 1310040000000 2097152 19132 Worldline Alpha
+seed-save world-legacy 1309953600000 1048576 0 Legacy World
+
+probe widgets
+# Draw screen while hovering enabled Create New World (290, 198), then disabled Play (130, 198)
+probe slot-press 290 10
+probe mouse 130 198 0

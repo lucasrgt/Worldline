@@ -36,7 +36,8 @@ public final class GL11 {
     public static final int GL_COMPILE = 4864;
     public static final int GL_MAX_TEXTURE_SIZE = 3379;
     private static int nextTextureId = 1;
-    private static int boundTexture2d = 0;
+    private static int boundTexture2D = 0;
+    public static final int GL_TEXTURE_BINDING_2D = 32873;
     public static final int GL_COLOR_LOGIC_OP = 3058;
     public static final int GL_OR_REVERSE = 5387;
 
@@ -144,7 +145,9 @@ public final class GL11 {
     }
 
     public static void glBindTexture(int target, int texture) {
-        if (target == GL_TEXTURE_2D) boundTexture2d = texture;
+        if (target == GL_TEXTURE_2D) {
+            boundTexture2D = texture;
+        }
     }
     public static void glFinish() {}
     public static void glReadBuffer(int mode) {}
@@ -162,7 +165,8 @@ public final class GL11 {
     public static void glTexParameteri(int target, int name, int value) {}
     public static void glTexParameterf(int target, int name, float value) {}
     public static int glGetInteger(int pname) {
-        return pname == GL_MAX_TEXTURE_SIZE ? 4096 : pname == 32873 ? boundTexture2d : 0;
+        if (pname == GL_MAX_TEXTURE_SIZE) return 4096;
+        return pname == GL_TEXTURE_BINDING_2D ? boundTexture2D : 0;
     }
     public static int glGetTexLevelParameteri(int target, int level, int pname) { return 0; }
     public static void glGetTexImage(int target, int level, int format, int type, ByteBuffer pixels) {}
@@ -242,6 +246,8 @@ public final class GL11 {
             out.put(0);
             out.put(Display.getWidth());
             out.put(Display.getHeight());
+        } else if (name == GL_TEXTURE_BINDING_2D) {
+            out.put(boundTexture2D);
         } else {
             out.put(0);
         }

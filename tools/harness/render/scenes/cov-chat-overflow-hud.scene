@@ -1,0 +1,44 @@
+render-scene 1
+# Exercises GuiIngame chat overlay with 22 lines across fresh, fading (age 190), and expired
+# (age 210) states plus both closed-HUD (10-line cap) and open-GuiChat (20-line cap).
+name cov-chat-overflow-hud
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+
+probe chat-add line-01
+probe chat-add line-02
+probe chat-add line-03
+probe chat-add line-04
+probe chat-add line-05
+probe chat-add line-06
+probe chat-add line-07
+probe chat-add line-08
+probe chat-add line-09
+probe chat-add line-10
+probe chat-add line-11
+probe chat-add line-12
+probe chat-age 210
+probe chat-add line-13
+probe chat-add line-14
+probe chat-add line-15
+probe chat-age 190
+probe chat-add line-16
+probe chat-add line-17
+probe chat-add line-18
+probe chat-add line-19
+probe chat-add line-20
+probe chat-add line-21
+probe chat-add line-22

@@ -1,0 +1,31 @@
+render-scene 1
+# Underwater low-health hurt-blinking HUD with partial armor (half shield), popping air bubble,
+# formatted color chat lines, and F3 debug overlay (GuiIngame.renderGameOverlay + FontRenderer).
+name flow-hud-lowhealth-f3
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.2 0.5 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 3
+air 122
+hurt-time 6
+armor 310 0 312 0
+hotbar 0 278 1 200
+hotbar 1 358 1 0
+held 0
+
+fill -3 63 -3 3 63 3 1 0
+fill -2 64 -2 2 66 2 9 0
+probe set settings GameSettings.showDebugInfo true
+probe set player Entity.heartsLife 18
+probe set ingame GuiIngame.updateCounter 10
+probe chat-add \pcLow\shealth\s\peunderwater\s\paHUD\stest

@@ -1,0 +1,43 @@
+render-scene 1
+# Anaglyph 3D inventory + cloud-altitude fog coverage: camera at y=108 inside clouds (cloudFog in
+# EntityRenderer#setupFog and updateFogColor) with anaglyph=1 rendering grass, leaves, colored
+# wool, stairs, cactus, fence, and piston block icons in GuiInventory.
+name cov-anaglyph-inv-cloud-fog
+world flat
+seed 17320110707
+preload 3
+camera 0.5 108.0 0.5 0.0 0.0
+graphics fast
+ambient-occlusion 0
+anaglyph 1
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen inventory
+hide-gui 0
+health 20
+air 300
+held 0
+hotbar 0 2 1 0
+hotbar 1 18 1 0
+hotbar 2 35 1 14
+hotbar 3 53 1 0
+hotbar 4 81 1 0
+hotbar 5 85 1 0
+hotbar 6 33 1 0
+hotbar 7 54 1 0
+hotbar 8 37 1 0
+inv 9 6 1 0
+inv 10 31 1 1
+inv 11 50 1 0
+inv 12 66 1 0
+inv 13 278 1 200
+inv 14 261 1 0
+inv 15 358 1 0
+
+block 0 107 2 2 0
+block 1 107 2 18 0
+block 2 107 2 89 0

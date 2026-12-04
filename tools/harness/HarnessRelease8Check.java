@@ -35,17 +35,16 @@ import javax.tools.ToolProvider;
 final class HarnessRelease8Check {
   private static final List<String> HOST_ONLY_PREFIXES = List.of(
       "tools/harness/pins/", "tools/harness/crosscheck/", "tools/harness/subsystems/",
-      "tools/harness/modscan/", "tools/harness/protocol-audit/", "tools/harness/stationapi/",
-      "tools/harness/lockstep/remap/", "tools/harness/render/runner/",
+      "tools/harness/docvalues/", "tools/harness/modscan/", "tools/harness/protocol-audit/",
+      "tools/harness/stationapi/", "tools/harness/lockstep/remap/", "tools/harness/render/runner/",
       "tools/harness/clientstep/runner/", "tools/harness/terrain/runner/",
       "tools/harness/saves/inspector/", "tools/harness/wire/proxy/",
       "tools/harness/census/runner/", "tools/harness/mc125/runner/");
 
   private static final Set<String> HOST_ONLY_FILES = Set.of(
       "tools/harness/render/RenderOracle.java", "tools/harness/render/launcher/RenderRewriter.java",
-      "tools/harness/render/launcher/RenderAblation.java",
-      "tools/harness/render/launcher/RenderAblationSky.java",
-      "tools/harness/clientstep/ClientLockstep.java",
+      "tools/harness/render/launcher/RenderAblation.java", "tools/harness/render/launcher/RenderAblationSky.java",
+      "tools/harness/render/launcher/RenderAblationVulkan.java", "tools/harness/clientstep/ClientLockstep.java",
       "tools/harness/clientstep/launcher/ClientstepLauncher.java",
       "tools/harness/clientstep/launcher/ClientstepIntermediaryRemap.java",
       "tools/harness/clientstep/launcher/ClientstepRemap.java",

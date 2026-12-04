@@ -1,0 +1,26 @@
+render-scene 1
+# Combined advanced-OpenGL occlusion culling (ARBOcclusionQuery) and 3D anaglyph color-mask
+# rendering at Far render distance with an occluding stone wall, water, and mobs behind/in front
+# to exercise RenderGlobal.updateRenderers, sortAndRender, EntityRenderer.renderWorld, and
+# RenderEngine anaglyph texture conversion.
+name cov-advanced-opengl-anaglyph
+world overworld
+seed 17320110707
+preload 5
+camera 0.5 ~2.0 0.5 35.0 6.0
+graphics fancy
+render-distance 0
+gui-scale 2
+anaglyph 1
+advanced-opengl 1
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+hotbar 0 278 1 0
+held 0
+probe refresh-textures

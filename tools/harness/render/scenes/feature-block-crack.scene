@@ -1,0 +1,27 @@
+render-scene 1
+# Visual criterion: block-break crack stage order. Looking directly at a white wool block with
+# damage=0.05 (stage 0); crack-reverse turns stage 0 into stage 9 across the entire front face.
+name feature-block-crack
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 4.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -4 63 -2 4 63 6 1 0
+block 0 65 2 35 0
+probe partial-time
+probe set controller PlayerControllerSP.prevBlockDamage 0.05
+probe set controller PlayerControllerSP.curBlockDamage 0.05
+
+roi crack 352 164 150 150 5 5

@@ -1,5 +1,9 @@
 package net.minecraft.src;
 
+import java.util.Calendar;
+import java.util.Locale;
+import java.util.TimeZone;
+
 /**
  * Virtual clock for every {@code System.currentTimeMillis()} and {@code nanoTime()} call in client
  * game classes (ClientstepRewriter). It starts at a fixed instant and advances exactly 50 ms
@@ -24,6 +28,12 @@ public final class ClientstepClock {
 
   public static long nanos() {
     return (now - nanoOrigin) * 1000000L;
+  }
+
+  public static Calendar calendar() {
+    Calendar value = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.ROOT);
+    value.setTimeInMillis(now);
+    return value;
   }
 
   static void advance() {

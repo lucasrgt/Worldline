@@ -17,6 +17,10 @@ public final class RenderClock {
     nanos = 0L;
   }
 
+  public static void setMillis(long value) {
+    millis = value;
+  }
+
   public static void advanceTick() {
     millis += 50L;
     nanos += 50_000_000L;

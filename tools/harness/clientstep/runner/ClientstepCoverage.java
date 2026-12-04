@@ -66,8 +66,9 @@ final class ClientstepCoverage {
     if (Files.isDirectory(dumped)) {
       for (Path file : SafeTreeDelete.paths(dumped)) {
         if (Files.isRegularFile(file)) {
-          Files.copy(file, all.resolve(dumped.relativize(file).toString()),
-              StandardCopyOption.REPLACE_EXISTING);
+          Path dest = all.resolve(dumped.relativize(file).toString());
+          Files.createDirectories(dest.getParent());
+          Files.copy(file, dest, StandardCopyOption.REPLACE_EXISTING);
         }
       }
     }

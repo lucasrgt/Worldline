@@ -38,19 +38,19 @@ same four columns ([`mod-surface`](../../contracts/formats/mod-surface.format) f
 
 | Corpus | `--corpus` | Ledger | Archives | Mods | Surfaces | Covered | Uncovered |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Local (MangoPack instance plus local StationAPI and server mods) | `local` | `mod-surface-b1.7.3.tsv` | 148 | 148 | 3,483 | 3,453 (99.1%) | 30 |
-| Community (Modrinth) | `community` | `mod-surface-b1.7.3-community.tsv` | 399 | 396 | 5,099 | 5,017 (98.4%) | 82 |
-| Union | `local,community` | `mod-surface-b1.7.3-union.tsv` | 539 | 531 | 5,588 | 5,494 (98.3%) | 94 |
+| Local (MangoPack instance plus local StationAPI and server mods) | `local` | `mod-surface-b1.7.3.tsv` | 148 | 148 | <!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.covered_pct -->3,464 (99.5%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.uncovered -->19<!-- /worldline:value --> |
+| Community (Modrinth) | `community` | `mod-surface-b1.7.3-community.tsv` | 399 | 396 | <!-- worldline:value modsurface.b173.community.total -->5,099<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.covered_pct -->5,064 (99.3%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.uncovered -->35<!-- /worldline:value --> |
+| Union | `local,community` | `mod-surface-b1.7.3-union.tsv` | 539 | 531 | <!-- worldline:value modsurface.b173.union.total -->5,588<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.covered_pct -->5,546 (99.2%)<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.uncovered -->42<!-- /worldline:value --> |
 
 | Uncovered status | Local | Community | Union |
 | --- | ---: | ---: | ---: |
-| `uncovered-client` | 14 | 53 | 59 |
-| `uncovered-render-hook` | 2 | 10 | 15 |
-| `uncovered-server` | 0 | 12 | 12 |
-| `uncovered-unreachable-vanilla` | 14 | 7 | 8 |
+| `uncovered-client` | <!-- worldline:value modsurface.b173.local.status.uncovered_client -->4<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.status.uncovered_client -->10<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.status.uncovered_client -->14<!-- /worldline:value --> |
+| `uncovered-render-hook` | <!-- worldline:value modsurface.b173.local.status.uncovered_render_hook -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.status.uncovered_render_hook -->1<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.status.uncovered_render_hook -->1<!-- /worldline:value --> |
+| `uncovered-server` | <!-- worldline:value modsurface.b173.local.status.uncovered_server -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.status.uncovered_server -->12<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.status.uncovered_server -->12<!-- /worldline:value --> |
+| `uncovered-unreachable-vanilla` | <!-- worldline:value modsurface.b173.local.status.uncovered_unreachable_vanilla -->15<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.community.status.uncovered_unreachable_vanilla -->12<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.union.status.uncovered_unreachable_vanilla -->15<!-- /worldline:value --> |
 
-The community corpus reaches **2,105 surfaces** that the local corpus does not (union minus
-local); 60 of them are uncovered. The local corpus reaches 489 surfaces that the community corpus
+The community corpus reaches **<!-- worldline:value modsurface.b173.community_only -->2,105<!-- /worldline:value --> surfaces** that the local corpus does not (union minus
+local); <!-- worldline:value modsurface.b173.gaps.total -->23<!-- /worldline:value --> of them are uncovered. The local corpus reaches <!-- worldline:value modsurface.b173.local_only -->489<!-- /worldline:value --> surfaces that the community corpus
 does not. The local ledger keeps its earlier format and values: it is generated with
 `--corpus local`, the default.
 
@@ -135,9 +135,9 @@ Counting rules:
    - `covered-saves`: saves/NBT/MCRegion classes backed by `tools/harness/saves/evidence/` not
      already `covered-server` (primarily client `SaveHandler`).
    - `covered-render` and `covered-client` (per-method official-client JaCoCo 0.8.12 XML):
-     - **Render oracle XML** (`RenderOracle.java coverage-official`, 192/192 frozen scenes +
-       options roundtrip verified against committed `.evidence`): **490 / 717 classes**,
-       **2,721 / 5,518 methods** (`49.3%`), **138,716 / 255,072 instructions** (`54.4%`) executed
+     - **Render oracle XML** (`RenderOracle.java coverage-official`, 241/241 frozen scenes +
+       options roundtrip verified against committed `.evidence`): **498 / 717 classes**,
+       **2,823 / 5,518 methods** (`51.2%`), **150,482 / 255,072 instructions** (`59.0%`) executed
        on official `minecraft-b1.7.3-client.jar`.
      - **Client lockstep XML** (`ClientLockstep.java` `coverage-official`,
        `connect-coverage-official` and `window-coverage-official`, merged by `coverage-report`: 45
@@ -156,7 +156,8 @@ Counting rules:
        methods replayed by real-window clientstep (`quality/run-loop-census.tsv`) remain
        `covered-client`.
    - `uncovered-render-hook`: client render, GUI-draw, tessellator, model, TESR, texture, FX, or
-     block/item/entity render-callback surfaces not executed by either official-client JaCoCo suite.
+     block/item/entity render-callback surfaces not executed by either official-client JaCoCo suite
+     and not proven dead in `unreachable.tsv`.
    - `uncovered-client`: non-render client-side surfaces not executed by either official-client
      JaCoCo suite (crash, OOM, AWT/applet entry points, offline resource downloads, and server-unsent
      `Entity#performHurtAnimation`).
@@ -166,54 +167,56 @@ Counting rules:
    - `uncovered-unreachable-vanilla`: mod-touched surfaces proven dead in vanilla Beta 1.7.3 by
      `tools/harness/subsystems/unreachable.tsv` and unexecuted in client JaCoCo
      (`ChunkProviderLoadOrGenerate`, `ChunkProviderSky`, delegated `ChunkProviderGenerate` and
-     `ChunkProviderHell` methods, `GuiSlot#actionPerformed`, `RenderEngine#averageColor`, and
-     `CompressedStreamTools#<init>`).
+     `ChunkProviderHell` methods, `GuiSlot#actionPerformed`, `RenderEngine#unwrapImageByColumns`,
+     `RenderEngine#averageColor`, and `CompressedStreamTools#<init>`).
 
 ## Summary counts
 
-Across the 148-mod Beta 1.7.3 corpus, the census identifies **3,483 vanilla surfaces** across
-**372 unique vanilla Beta 1.7.3 classes** (out of 720 Mojang Beta 1.7.3 classes: 402 shared, 276
+Across the 148-mod Beta 1.7.3 corpus, the census identifies **<!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value --> vanilla surfaces** across
+**<!-- worldline:value modsurface.b173.local.kind.class -->372<!-- /worldline:value --> unique vanilla Beta 1.7.3 classes** (out of 720 Mojang Beta 1.7.3 classes: 402 shared, 276
 client-only, and 42 server-only; 348 vanilla classes have `calling_mods = 0`). Adding per-method
 official-client JaCoCo XML for the 192 render scenes and the 35 singleplayer client lockstep
 scripts raised covered surfaces from **2,823 / 3,483 (81.1%)** to **3,426 / 3,483 (98.4%)**.
-The merged client report of the 74 client cases (45 headless, 17 connect, 12 real-window) raised
-them to **3,449 / 3,483 (99.0%)**. Layering `flow-texture-packs-remove`, `window-coverage-official`
-(`Minecraft#run`), unconditional entry synthetic/enum propagation, and whole-JAR dead-code proofs
-yields **3,453 / 3,483 (99.1%)** covered surfaces and **30 (0.9%)** uncovered (`14`
-`uncovered-unreachable-vanilla` and `16` non-reachable entry/network/protocol-gap surfaces):
+With the 74 client cases (45 headless, 17 connect, 12 real-window), the 241 render scenes,
+synthetic/enum entry propagation, and mechanical dead-code proofs in `unreachable.tsv`, covered
+surfaces reach **<!-- worldline:value modsurface.b173.local.covered_ratio -->3,464 / 3,483<!-- /worldline:value --> (<!-- worldline:value modsurface.b173.local.pct -->99.5%<!-- /worldline:value -->)**, with **<!-- worldline:value modsurface.b173.local.uncovered -->19<!-- /worldline:value --> (<!-- worldline:value modsurface.b173.local.pct_uncov -->0.5%<!-- /worldline:value -->)** uncovered and **<!-- worldline:value modsurface.b173.local.status.uncovered_render_hook -->0<!-- /worldline:value -->**
+`uncovered-render-hook` rows:
 
 | Kind | Total | Covered | Uncovered |
 | --- | ---: | ---: | ---: |
-| `class` | 372 | 367 | 5 |
-| `field` | 914 | 912 | 2 |
-| `method` | 1,247 | 1,238 | 9 |
-| `override` | 915 | 901 | 14 |
-| `reflect` | 35 | 35 | 0 |
-| **Total** | **3,483** | **3,453** | **30** |
+| `class` | <!-- worldline:value modsurface.b173.local.kind.class -->372<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.class.covered -->370<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.class.uncovered -->2<!-- /worldline:value --> |
+| `field` | <!-- worldline:value modsurface.b173.local.kind.field -->914<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.field.covered -->912<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.field.uncovered -->2<!-- /worldline:value --> |
+| `method` | <!-- worldline:value modsurface.b173.local.kind.method -->1,247<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.method.covered -->1,244<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.method.uncovered -->3<!-- /worldline:value --> |
+| `override` | <!-- worldline:value modsurface.b173.local.kind.override -->915<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.override.covered -->903<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.override.uncovered -->12<!-- /worldline:value --> |
+| `reflect` | <!-- worldline:value modsurface.b173.local.kind.reflect -->35<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.reflect.covered -->35<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.kind.reflect.uncovered -->0<!-- /worldline:value --> |
+| **Total** | **<!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.covered -->3,464<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.uncovered -->19<!-- /worldline:value -->** |
 
-| Evidence status | Class-only | 35 client scripts | 74 client cases | Current | Share |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `covered-server` | 2,273 | 2,273 | 2,273 | 2,271 | 65.2% |
-| `covered-render` | 341 | 875 | 849 | 852 | 24.5% |
-| `covered-client` | 181 | 252 | 301 | 304 | 8.7% |
-| `covered-wire` | 24 | 22 | 22 | 22 | 0.6% |
-| `covered-saves` | 4 | 4 | 4 | 4 | 0.1% |
-| **Total covered** | **2,823 (81.1%)** | **3,426 (98.4%)** | **3,449 (99.0%)** | **3,453 (99.1%)** | **99.1%** |
-| `uncovered-client` | 204 | 41 | 21 | 14 | 0.4% |
-| `uncovered-render-hook` | 446 | 10 | 7 | 2 | 0.1% |
-| `uncovered-server` | 5 | 3 | 3 | 0 | 0.0% |
-| `uncovered-unreachable-vanilla` | 5 | 3 | 3 | 14 | 0.4% |
-| **Total uncovered** | **660 (18.9%)** | **57 (1.6%)** | **34 (1.0%)** | **30 (0.9%)** | **0.9%** |
-| **Grand total** | **3,483** | **3,483** | **3,483** | **3,483** | **100.0%** |
+| Evidence status | Class-only | 192 render + 35 client | 241 render + 74 client + ledger | Share |
+| --- | ---: | ---: | ---: | ---: |
+| `covered-server` | 2,273 | 2,273 | <!-- worldline:value modsurface.b173.local.status.covered_server -->2,271<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_server.pct -->65.2%<!-- /worldline:value --> |
+| `covered-render` | 341 | 875 | <!-- worldline:value modsurface.b173.local.status.covered_render -->855<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_render.pct -->24.5%<!-- /worldline:value --> |
+| `covered-client` | 181 | 252 | <!-- worldline:value modsurface.b173.local.status.covered_client -->312<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_client.pct -->9.0%<!-- /worldline:value --> |
+| `covered-wire` | 24 | 22 | <!-- worldline:value modsurface.b173.local.status.covered_wire -->22<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_wire.pct -->0.6%<!-- /worldline:value --> |
+| `covered-saves` | 4 | 4 | <!-- worldline:value modsurface.b173.local.status.covered_saves -->4<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.covered_saves.pct -->0.1%<!-- /worldline:value --> |
+| **Total covered** | **2,823 (81.1%)** | **3,426 (98.4%)** | **<!-- worldline:value modsurface.b173.local.covered_pct -->3,464 (99.5%)<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.pct -->99.5%<!-- /worldline:value -->** |
+| `uncovered-client` | 204 | 41 | <!-- worldline:value modsurface.b173.local.status.uncovered_client -->4<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.uncovered_client.pct -->0.1%<!-- /worldline:value --> |
+| `uncovered-render-hook` | 446 | 10 | <!-- worldline:value modsurface.b173.local.status.uncovered_render_hook -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.uncovered_render_hook.pct -->0.0%<!-- /worldline:value --> |
+| `uncovered-server` | 5 | 3 | <!-- worldline:value modsurface.b173.local.status.uncovered_server -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.uncovered_server.pct -->0.0%<!-- /worldline:value --> |
+| `uncovered-unreachable-vanilla` | 5 | 3 | <!-- worldline:value modsurface.b173.local.status.uncovered_unreachable_vanilla -->15<!-- /worldline:value --> | <!-- worldline:value modsurface.b173.local.status.uncovered_unreachable_vanilla.pct -->0.4%<!-- /worldline:value --> |
+| **Total uncovered** | **660 (18.9%)** | **57 (1.6%)** | **<!-- worldline:value modsurface.b173.local.uncovered_pct -->19 (0.5%)<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.pct_uncov -->0.5%<!-- /worldline:value -->** |
+| **Grand total** | **<!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value -->** | **<!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value -->** | **100.0%** |
 
-With the 74 client cases, 23 surfaces moved to `covered-client` (20 `uncovered-client` and 3
-`uncovered-render-hook`) and 26 moved from `covered-render` to `covered-client`, because a
-non-render surface the client report executes prefers `covered-client`. Adding `flow-texture-packs-remove`,
-`window-coverage-official` (`Minecraft#run`), and synthetic/enum entry propagation covered 6 more
-surfaces (`TexturePackBase#func_6484_b`, `GuiSelectWorld#getSize`, `GuiSelectWorld#getSelectedWorld`,
-`Minecraft#run`, and `EnumOptions#values` call + override), while updated dead-code proofs moved 9
-uncovered surfaces and 2 uncalled server `ChunkProviderGenerate` methods (`chunkExists`, `saveChunks`)
-to `uncovered-unreachable-vanilla`.
+All 10 `uncovered-render-hook` rows from the 192-scene stage are closed:
+
+- **Covered in official render XML (`covered-render`, 7 rows):** `GuiMainMenu#keyTyped`
+  (`flow-main-menu-keys`), `GuiScreen#getClipboardString` (`flow-clipboard-textfield`),
+  `ItemTool#isFull3D` (`cov-dropped-items-entities`, `anim-player-cloak-ears-sleep`),
+  `ModelBiped#renderCloak` (`anim-player-cloak-ears-sleep`), `TexturePackBase#func_6484_b`
+  (`flow-texture-pack-remove`), and the synthetic outer accessors `GuiSelectWorld#getSize` and
+  `GuiSelectWorld#getSelectedWorld` (executed in `GuiWorldSlot`).
+- **Proven unreachable in vanilla (`uncovered-unreachable-vanilla`, 3 rows):**
+  `GuiSlot#actionPerformed` (closed-list `controlList` proof), `RenderEngine#unwrapImageByColumns`
+  (string-prefix proof on `##`), and `RenderEngine#averageColor` (zero callers under RTA).
 
 At the 35-script stage, of the 446 class-only `uncovered-render-hook` rows, **436 moved to covered** (433 `covered-render`
 from the 192 render scenes + 3 `covered-client` from the 35 clientstep scripts), including
@@ -227,7 +230,7 @@ from the 192 render scenes + 3 `covered-client` from the 35 clientstep scripts),
 `RenderPlayer#armorFilenamePrefix`. Of the 204 previously `uncovered-client` rows, **163 moved to
 covered** (136 `covered-client` + 27 `covered-render`, including `Minecraft#getMinecraftDir`).
 
-## Top 30 uncovered vanilla Beta 1.7.3 surfaces
+## Remaining 19 uncovered vanilla Beta 1.7.3 surfaces
 
 Ranked descending by `calling_mods` after ingesting all official-client JaCoCo XML reports:
 
@@ -235,52 +238,37 @@ Ranked descending by `calling_mods` after ingesting all official-client JaCoCo X
 | ---: | --- | --- | ---: | --- |
 | 1 | `net/minecraft/src/GuiSlot#actionPerformed:(Lnet/minecraft/src/GuiButton;)V` | `method` | 5 | `uncovered-unreachable-vanilla` |
 | 2 | `net/minecraft/src/Entity#performHurtAnimation:()V` | `override` | 3 | `uncovered-client` |
-| 3 | `net/minecraft/src/UnexpectedThrowable` | `class` | 3 | `uncovered-client` |
-| 4 | `net/minecraft/src/UnexpectedThrowable#<init>:(Ljava/lang/String;Ljava/lang/Throwable;)V` | `method` | 3 | `uncovered-client` |
-| 5 | `net/minecraft/client/Minecraft#displayUnexpectedThrowable:(Lnet/minecraft/src/UnexpectedThrowable;)V` | `method` | 2 | `uncovered-client` |
-| 6 | `net/minecraft/src/ChunkProviderGenerate#makeString:()Ljava/lang/String;` | `override` | 2 | `uncovered-unreachable-vanilla` |
-| 7 | `net/minecraft/src/RenderEngine#unwrapImageByColumns:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;` | `override` | 2 | `uncovered-render-hook` |
-| 8 | `net/minecraft/client/Minecraft#func_28002_e:()V` | `method` | 1 | `uncovered-client` |
-| 9 | `net/minecraft/client/Minecraft#func_28002_e:()V` | `override` | 1 | `uncovered-client` |
-| 10 | `net/minecraft/client/Minecraft#func_6269_a:(Ljava/lang/String;Ljava/lang/String;)V` | `override` | 1 | `uncovered-client` |
-| 11 | `net/minecraft/client/Minecraft#onMinecraftCrash:(Lnet/minecraft/src/UnexpectedThrowable;)V` | `method` | 1 | `uncovered-client` |
-| 12 | `net/minecraft/client/Minecraft#shutdownMinecraftApplet:()V` | `override` | 1 | `uncovered-client` |
-| 13 | `net/minecraft/client/Minecraft#startMainThread:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V` | `override` | 1 | `uncovered-client` |
-| 14 | `net/minecraft/client/MinecraftApplet` | `class` | 1 | `uncovered-client` |
-| 15 | `net/minecraft/src/ChunkProviderGenerate#canSave:()Z` | `override` | 1 | `uncovered-unreachable-vanilla` |
-| 16 | `net/minecraft/src/ChunkProviderGenerate#chunkExists:(II)Z` | `override` | 1 | `uncovered-unreachable-vanilla` |
-| 17 | `net/minecraft/src/ChunkProviderGenerate#prepareChunk:(II)Lnet/minecraft/src/Chunk;` | `override` | 1 | `uncovered-unreachable-vanilla` |
-| 18 | `net/minecraft/src/ChunkProviderGenerate#saveChunks:(ZLnet/minecraft/src/IProgressUpdate;)Z` | `override` | 1 | `uncovered-unreachable-vanilla` |
-| 19 | `net/minecraft/src/ChunkProviderHell#makeString:()Ljava/lang/String;` | `override` | 1 | `uncovered-unreachable-vanilla` |
-| 20 | `net/minecraft/src/ChunkProviderLoadOrGenerate` | `class` | 1 | `uncovered-unreachable-vanilla` |
-| 21 | `net/minecraft/src/ChunkProviderLoadOrGenerate#setCurrentChunkOver:(II)V` | `method` | 1 | `uncovered-unreachable-vanilla` |
-| 22 | `net/minecraft/src/ChunkProviderSky` | `class` | 1 | `uncovered-unreachable-vanilla` |
-| 23 | `net/minecraft/src/ChunkProviderSky#field_28081_p:Lnet/minecraft/src/World;` | `field` | 1 | `uncovered-unreachable-vanilla` |
-| 24 | `net/minecraft/src/ChunkProviderSky#field_28087_j:Ljava/util/Random;` | `field` | 1 | `uncovered-unreachable-vanilla` |
-| 25 | `net/minecraft/src/CompressedStreamTools#<init>:()V` | `method` | 1 | `uncovered-unreachable-vanilla` |
-| 26 | `net/minecraft/src/MinecraftError` | `class` | 1 | `uncovered-client` |
-| 27 | `net/minecraft/src/MinecraftError#<init>:()V` | `method` | 1 | `uncovered-client` |
-| 28 | `net/minecraft/src/ModelBiped#renderCloak:(F)V` | `method` | 1 | `uncovered-render-hook` |
-| 29 | `net/minecraft/src/RenderEngine#averageColor:(II)I` | `override` | 1 | `uncovered-unreachable-vanilla` |
-| 30 | `net/minecraft/src/ThreadDownloadResources#downloadAndInstallResource:(Ljava/net/URL;Ljava/lang/String;JI)V` | `override` | 1 | `uncovered-client` |
+| 3 | `net/minecraft/src/ChunkProviderGenerate#makeString:()Ljava/lang/String;` | `override` | 2 | `uncovered-unreachable-vanilla` |
+| 4 | `net/minecraft/src/RenderEngine#unwrapImageByColumns:(Ljava/awt/image/BufferedImage;)Ljava/awt/image/BufferedImage;` | `override` | 2 | `uncovered-unreachable-vanilla` |
+| 5 | `net/minecraft/client/Minecraft#func_6269_a:(Ljava/lang/String;Ljava/lang/String;)V` | `override` | 1 | `uncovered-client` |
+| 6 | `net/minecraft/client/Minecraft#startMainThread:(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V` | `override` | 1 | `uncovered-client` |
+| 7 | `net/minecraft/src/ChunkProviderGenerate#canSave:()Z` | `override` | 1 | `uncovered-unreachable-vanilla` |
+| 8 | `net/minecraft/src/ChunkProviderGenerate#chunkExists:(II)Z` | `override` | 1 | `uncovered-unreachable-vanilla` |
+| 9 | `net/minecraft/src/ChunkProviderGenerate#prepareChunk:(II)Lnet/minecraft/src/Chunk;` | `override` | 1 | `uncovered-unreachable-vanilla` |
+| 10 | `net/minecraft/src/ChunkProviderGenerate#saveChunks:(ZLnet/minecraft/src/IProgressUpdate;)Z` | `override` | 1 | `uncovered-unreachable-vanilla` |
+| 11 | `net/minecraft/src/ChunkProviderHell#makeString:()Ljava/lang/String;` | `override` | 1 | `uncovered-unreachable-vanilla` |
+| 12 | `net/minecraft/src/ChunkProviderLoadOrGenerate` | `class` | 1 | `uncovered-unreachable-vanilla` |
+| 13 | `net/minecraft/src/ChunkProviderLoadOrGenerate#setCurrentChunkOver:(II)V` | `method` | 1 | `uncovered-unreachable-vanilla` |
+| 14 | `net/minecraft/src/ChunkProviderSky` | `class` | 1 | `uncovered-unreachable-vanilla` |
+| 15 | `net/minecraft/src/ChunkProviderSky#field_28081_p:Lnet/minecraft/src/World;` | `field` | 1 | `uncovered-unreachable-vanilla` |
+| 16 | `net/minecraft/src/ChunkProviderSky#field_28087_j:Ljava/util/Random;` | `field` | 1 | `uncovered-unreachable-vanilla` |
+| 17 | `net/minecraft/src/CompressedStreamTools#<init>:()V` | `method` | 1 | `uncovered-unreachable-vanilla` |
+| 18 | `net/minecraft/src/RenderEngine#averageColor:(II)I` | `override` | 1 | `uncovered-unreachable-vanilla` |
+| 19 | `net/minecraft/src/ThreadDownloadResources#downloadAndInstallResource:(Ljava/net/URL;Ljava/lang/String;JI)V` | `override` | 1 | `uncovered-client` |
 
-### Remaining uncovered gap categories (30 rows; 0 reachable gaps)
+### Remaining uncovered gap categories (19 rows; 0 reachable gaps)
 
-- **Crash, shutdown, AWT/applet and resource-download entry points (`uncovered-client`, 14 rows):**
-  `UnexpectedThrowable` (class and constructor), `Minecraft#displayUnexpectedThrowable`,
-  `Minecraft#onMinecraftCrash`, `Minecraft#shutdownMinecraftApplet`,
-  `Minecraft#startMainThread`, `Minecraft#func_28002_e` (call and override),
-  `Minecraft#func_6269_a` (two-argument desktop `Frame` launcher), `MinecraftApplet`,
-  `MinecraftError` (class and constructor), `ThreadDownloadResources#downloadAndInstallResource`
-  (offline HTTP download), and `Entity#performHurtAnimation` (invoked only on `Packet18Animation`
-  id `2`, never sent by `minecraft-b1.7.3-server.jar`).
-- **Remaining non-reachable render hooks (`uncovered-render-hook`, 2 rows):**
-  `ModelBiped#renderCloak` (inside HTTP cloak download path) and `RenderEngine#unwrapImageByColumns`
-  (private `##` prefix branch walked via `HashMap.keySet()` in `refreshTextures`).
-- **Vanilla-dead surfaces (`uncovered-unreachable-vanilla`, 14 rows):**
-  `GuiSlot#actionPerformed`, `RenderEngine#averageColor`, `ChunkProviderSky` (class and
-  `field_28081_p` / `field_28087_j`), `ChunkProviderGenerate#makeString` / `canSave` /
-  `prepareChunk` / `chunkExists` / `saveChunks`, `ChunkProviderHell#makeString`,
+- **Crash/startup entry points, offline download, and animation (`uncovered-client`, 4 rows):**
+  `Minecraft#func_6269_a`, `Minecraft#startMainThread`,
+  `ThreadDownloadResources#downloadAndInstallResource` (offline HTTP download), and
+  `Entity#performHurtAnimation` (the vanilla server never sends `Packet18Animation(2)`).
+- **Render hooks (`uncovered-render-hook`, 0 rows):** all 10 former render-hook rows in the local
+  corpus are closed (7 covered in official render JaCoCo XML; 3 mechanically proven unreachable in
+  vanilla).
+- **Vanilla-dead surfaces (`uncovered-unreachable-vanilla`, 15 rows):**
+  `GuiSlot#actionPerformed`, `RenderEngine#averageColor`, `RenderEngine#unwrapImageByColumns`,
+  `ChunkProviderSky` (class and `field_28081_p` / `field_28087_j`), `ChunkProviderGenerate#makeString` /
+  `canSave` / `prepareChunk` / `chunkExists` / `saveChunks`, `ChunkProviderHell#makeString`,
   `ChunkProviderLoadOrGenerate` (class and `setCurrentChunkOver`), and `CompressedStreamTools#<init>`.
 - **Reflection targets (`reflect`):** all 35 reflection and Mixin `@Accessor`/`@Invoker` targets
   are covered (`0` uncovered).
@@ -333,7 +321,7 @@ asset-only archives, runtime libraries and whole game builds.
 ### Uncovered surfaces the community corpus adds
 
 [`tools/harness/subsystems/mod-surface-gaps-b1.7.3.tsv`](../../tools/harness/subsystems/mod-surface-gaps-b1.7.3.tsv)
-lists the 60 uncovered union surfaces that the local ledger does not have
+lists the <!-- worldline:value modsurface.b173.gaps.total -->23<!-- /worldline:value --> uncovered union surfaces that the local ledger does not have
 ([`mod-surface-gaps`](../../contracts/formats/mod-surface-gaps.format) format), grouped by
 evidence domain and ranked by calling mods. A class listed in the
 [subsystem census](subsystem-census.md) takes its domain from there; any other row takes the
@@ -341,10 +329,10 @@ domain of its uncovered status. It holds surface names and counts only.
 
 | Domain | Rows | Top surfaces (calling mods) |
 | --- | ---: | --- |
-| `client-simulation` | 38 | `MinecraftApplet#init` override (17), `GameSettings#<init>` override (7), `ImageBuffer#parseUserSkin` override (7), `MinecraftApplet#mc` (6), `PanelCrashReport` (4) |
-| `rendering` | 10 | `RenderEngine#deleteTexture` (5), `GuiUnused` (2), `RenderEngine#weightedAverageColor` (2), `GuiSlot#actionPerformed` override (1) |
-| `server-simulation` | 9 | `ChunkProviderSky#func_28071_a` and `populate` overrides (2 each), `ThreadLoginVerifier` and its fields (1) |
-| `unreachable-vanilla` | 3 | `Empty1` (1), `EmptyChunk#<init>` (1), `Particle` (1) |
+| `server-simulation` | <!-- worldline:value modsurface.b173.gaps.domain.server_simulation -->9<!-- /worldline:value --> | `ChunkProviderSky#func_28071_a` and `populate` overrides (2 each), `ThreadLoginVerifier` and its fields (1) |
+| `rendering` | <!-- worldline:value modsurface.b173.gaps.domain.rendering -->5<!-- /worldline:value --> | `GuiUnused` (2, unreachable), `RenderEngine#weightedAverageColor` (2, unreachable), `GuiUnused#initGui` (1, unreachable), `RenderEngine#averageColor` (1, unreachable), `RenderEntity#doRender` override (1, unreachable fallback) |
+| `client-simulation` | <!-- worldline:value modsurface.b173.gaps.domain.client_simulation -->4<!-- /worldline:value --> | `EntityMinecart#performHurtAnimation` (1), `EnumOS2#values` (1), `EnumOptionsMappingHelper` (1), `StatFileWriter#func_27187_c` (1) |
+| `unreachable-vanilla` | <!-- worldline:value modsurface.b173.gaps.domain.unreachable_vanilla -->5<!-- /worldline:value --> | `GameSettings#<init>` override (7), `Empty1` (1), `EmptyChunk#<init>` (1), `GuiSlot#actionPerformed` override (1), `Particle` (1) |
 
 ## Usage
 

@@ -1,0 +1,76 @@
+render-scene 1
+# Populated GuiStats across General, Blocks, and Items tabs with 12+ mined/crafted/used/broken
+# entries, clicking all 3 column headers twice each (ascending and descending sort), scrolling,
+# and hovering entries for item tooltips (GuiSlotStats, GuiSlotStatsBlock, GuiSlotStatsItem).
+name flow-stats-sort-hover
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen pause
+hide-gui 0
+health 20
+air 300
+
+# Mined blocks (16777216 + blockId)
+probe-before stat 16777217 42
+probe-before stat 16777218 18
+probe-before stat 16777219 30
+probe-before stat 16777220 99
+probe-before stat 16777221 15
+probe-before stat 16777228 24
+probe-before stat 16777229 11
+probe-before stat 16777230 7
+probe-before stat 16777231 19
+probe-before stat 16777232 33
+probe-before stat 16777233 14
+probe-before stat 16777236 6
+# Crafted items (16842752 + itemId)
+probe-before stat 16842757 64
+probe-before stat 16842802 32
+probe-before stat 16842806 4
+probe-before stat 16842813 2
+probe-before stat 16843030 1
+probe-before stat 16843028 2
+probe-before stat 16843032 8
+# Used items (16908288 + itemId)
+probe-before stat 16908289 20
+probe-before stat 16908292 45
+probe-before stat 16908293 12
+probe-before stat 16908338 16
+probe-before stat 16908566 55
+probe-before stat 16908564 14
+probe-before stat 16908549 8
+probe-before stat 16908548 10
+probe-before stat 16908545 6
+probe-before stat 16908544 9
+# Broken tools (16973824 + itemId)
+probe-before stat 16974094 2
+probe-before stat 16974102 1
+
+probe click 6
+probe click 2
+probe slot-press 198 44
+probe slot-press 198 44
+probe slot-press 248 44
+probe slot-press 248 44
+probe slot-press 298 44
+probe slot-press 298 44
+probe slot-drag 340 60 340 150
+probe mouse 130 80 0
+probe click 3
+probe slot-press 198 44
+probe slot-press 198 44
+probe slot-press 248 44
+probe slot-press 248 44
+probe slot-press 298 44
+probe slot-press 298 44
+probe slot-drag 340 60 340 150
+probe mouse 130 80 0

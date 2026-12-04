@@ -1,0 +1,98 @@
+render-scene 1
+# Multiplayer address parser and GuiTextField input: unfocus/focus clicks, Ctrl+V calling
+# GuiScreen.getClipboardString, empty backspace, IPv6 brackets with/without port, unclosed
+# bracket, non-numeric port fallback, multi-colon host, and Cancel back to main menu.
+name flow-clipboard-textfield
+world none
+graphics fancy
+gui-scale 2
+last-server mc_1
+probe-before home
+screen main-menu
+probe click 2
+probe press 10 10
+probe type ignored
+probe press 213 128
+probe key 47 22
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe type [127.0.0.1]:1
+probe click 0
+probe click 0
+probe click 2
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe type [127.0.0.1]
+probe click 0
+probe click 0
+probe click 2
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe type [unclosed
+probe click 0
+probe click 0
+probe click 2
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe type 127.0.0.1:bad
+probe click 0
+probe click 0
+probe click 2
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe key 14 8
+probe type a:b:c
+probe click 0
+probe click 0
+probe click 2
+probe click 1
+probe click 1
+probe click 3
+probe key 47 22
+probe key 14 8
+probe click 1

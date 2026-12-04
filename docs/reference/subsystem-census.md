@@ -19,28 +19,28 @@ on every `java tools/harness/Gate.java` run.
 1. **Official JAR bytecode is the source of truth.** Every item in `census.tsv` is extracted from
    class hierarchies, fields, methods, constant-pool string literals, and JVM instructions in
    `local/artifacts/minecraft-b1.7.3-client.jar` and `local/artifacts/minecraft-b1.7.3-server.jar`.
-2. **Ten subsystem kinds:**
-   - `gui-screen`: every `GuiScreen` subclass in the client JAR (29).
+2. **<!-- worldline:value subsystems.kinds -->10<!-- /worldline:value --> subsystem kinds:**
+   - `gui-screen`: every `GuiScreen` subclass in the client JAR (<!-- worldline:value subsystems.kind.gui-screen.total -->29<!-- /worldline:value -->).
    - `game-setting`: every `EnumOptions` constant, `KeyBinding` field, persisted `options.txt`
-     string field, and `Minecraft.runTick` boolean toggle on `GameSettings` (29).
+     string field, and `Minecraft.runTick` boolean toggle on `GameSettings` (<!-- worldline:value subsystems.kind.game-setting.total -->29<!-- /worldline:value -->).
    - `renderer`: every `Render*` and `*Renderer*` class in `net/minecraft/` plus every
-     `RenderBlocks.renderBlockByRenderType` dispatch type `0..17` (65).
+     `RenderBlocks.renderBlockByRenderType` dispatch type `0..17` (<!-- worldline:value subsystems.kind.renderer.total -->65<!-- /worldline:value -->).
    - `particle`: every `EntityFX` subclass plus every particle name dispatched in
-     `RenderGlobal.spawnParticle` or passed to `World.spawnParticle` across client and server (31).
+     `RenderGlobal.spawnParticle` or passed to `World.spawnParticle` across client and server (<!-- worldline:value subsystems.kind.particle.total -->31<!-- /worldline:value -->).
    - `sound`: every sound identifier passed to `playSoundEffect`, `playSoundAtEntity`, `playSound`,
      `playSoundFX`, `BlockNote.playBlock` instruments, `StepSound*`, `ItemRecord`, `EntityLiving`
-     voice getters, and `SoundManager.playRandomMusicIfReady` across client and server (72).
-   - `texture-fx`: every `TextureFX` subclass in the client JAR (8).
+     voice getters, and `SoundManager.playRandomMusicIfReady` across client and server (<!-- worldline:value subsystems.kind.sound.total -->72<!-- /worldline:value -->).
+   - `texture-fx`: every `TextureFX` subclass in the client JAR (<!-- worldline:value subsystems.kind.texture-fx.total -->8<!-- /worldline:value -->).
    - `overlay`: every HUD, camera, fog, weather, block-highlight, and first-person overlay in
-     `GuiIngame`, `ItemRenderer`, `EntityRenderer`, `GuiAchievement`, and `RenderGlobal` (24).
+     `GuiIngame`, `ItemRenderer`, `EntityRenderer`, `GuiAchievement`, and `RenderGlobal` (<!-- worldline:value subsystems.kind.overlay.total -->24<!-- /worldline:value -->).
    - `achievement-stat`: every `Achievement` in `AchievementList` and every scalar `StatBase` and
-     `StatBase[]` family in `StatList` (43).
+     `StatBase[]` family in `StatList` (<!-- worldline:value subsystems.kind.achievement-stat.total -->43<!-- /worldline:value -->).
    - `client-file`: every file or directory constructed via `java.io.File`, stream, reader/writer,
-     or `RandomAccessFile` in the client JAR (18).
+     or `RandomAccessFile` in the client JAR (<!-- worldline:value subsystems.kind.client-file.total -->18<!-- /worldline:value -->).
    - `server-periodic`: core tick-loop stages called from `MinecraftServer.doTick`, `World.tick`,
      `World.doRandomUpdateTicks`, and `ServerConfigurationManager.sendPlayerToOtherDimension`, plus
      every server `Block*.updateTick`, `TileEntity*.updateEntity`, and `Entity*.onUpdate` /
-     `onLivingUpdate` override (72).
+     `onLivingUpdate` override (<!-- worldline:value subsystems.kind.server-periodic.total -->72<!-- /worldline:value -->).
 3. **Evidence statuses:**
    - `COVERED`: frozen Worldline oracle evidence directly exercises and checks the item's behavior.
    - `PARTIAL`: frozen evidence covers only a static frame without interaction/animation, only a
@@ -65,22 +65,22 @@ java -Xmx1g -cp .worldline/gate/classes SubsystemCensus --dump
 
 ## Coverage summary
 
-Snapshot verified against official Beta 1.7.3 client and server JARs: **391 items total**
-(**375 COVERED**, **13 PARTIAL**, **3 UNCOVERED**).
+Snapshot verified against official Beta 1.7.3 client and server JARs: **<!-- worldline:value subsystems.total -->391<!-- /worldline:value --> items total**
+(**<!-- worldline:value subsystems.covered -->376<!-- /worldline:value --> COVERED**, **<!-- worldline:value subsystems.partial -->12<!-- /worldline:value --> PARTIAL**, **<!-- worldline:value subsystems.uncovered -->3<!-- /worldline:value --> UNCOVERED**).
 
 | Kind | Total | COVERED | PARTIAL | UNCOVERED | Primary evidence today |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `gui-screen` | 29 | 27 | 1 | 1 | `render/evidence/gui-*.evidence` frames, `render/evidence/flow-*.evidence` clicks and widget dumps, `clientstep/evidence/gui.script`, the connect-mode scripts in `clientstep/evidence/connect/` |
-| `game-setting` | 29 | 27 | 2 | 0 | `flow-options-*` cycles and `options.txt`, `opt-*` frames, `client-options.evidence`, `clientstep/evidence/settings-keys.script` |
-| `renderer` | 65 | 63 | 1 | 1 | `render/evidence/*.evidence`, the `render-scene 2` `anim-*` sequences, `b173-native-{entity,special-world,tile-entity}-render-cycle`, `m703` |
-| `particle` | 31 | 27 | 4 | 0 | `client-trace 4` `x` lines in `clientstep/evidence/perc-*.script`; `footstep`/`snowshovel` only through the `particle` op |
-| `sound` | 72 | 72 | 0 | 0 | `client-trace 4` `s` and `n` lines in `clientstep/evidence/perc-*.script`, plus the server wire smokes; `music.background` runs with the real sound system in `clientstep/evidence/window/music-f3` |
-| `texture-fx` | 8 | 8 | 0 | 0 | `render/evidence/*.evidence` frames, `anim-portal-fx`, per-tick `tfx` hashes in `clientstep/evidence/feel-weather-portal.script` |
-| `overlay` | 24 | 24 | 0 | 0 | `render/evidence/{hud-*,opt-*,view-*,anim-*}.evidence` |
-| `achievement-stat` | 43 | 43 | 0 | 0 | `client-trace 5` `st`, `au` and `ar` lines in `clientstep/evidence/stat-*.script`; `stat.joinMultiplayer` in `clientstep/evidence/connect/mp-login.script` |
-| `client-file` | 18 | 16 | 1 | 1 | `flow-world-*`, `flow-texture-packs`, `file-*` probe dumps; stats files in `clientstep/evidence/stat-*.script`; saves, maps, Nether, players, and region digests in `saves/evidence/` |
-| `server-periodic` | 72 | 68 | 4 | 0 | `lockstep/evidence/coverage.tsv`, `lockstep/evidence/mp-*.script`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
-| **Total** | **391** | **375** | **13** | **3** | |
+| `gui-screen` | <!-- worldline:value subsystems.kind.gui-screen.total -->29<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.gui-screen.covered -->27<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.gui-screen.partial -->1<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.gui-screen.uncovered -->1<!-- /worldline:value --> | `render/evidence/gui-*.evidence` frames, `render/evidence/flow-*.evidence` clicks and widget dumps, `clientstep/evidence/gui.script`, the connect-mode scripts in `clientstep/evidence/connect/` |
+| `game-setting` | <!-- worldline:value subsystems.kind.game-setting.total -->29<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.game-setting.covered -->27<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.game-setting.partial -->2<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.game-setting.uncovered -->0<!-- /worldline:value --> | `flow-options-*` cycles and `options.txt`, `opt-*` frames, `client-options.evidence`, `clientstep/evidence/settings-keys.script` |
+| `renderer` | <!-- worldline:value subsystems.kind.renderer.total -->65<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.renderer.covered -->64<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.renderer.partial -->0<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.renderer.uncovered -->1<!-- /worldline:value --> | `render/evidence/*.evidence`, the `render-scene 2` `anim-*` sequences (including `anim-player-cloak-ears-sleep`), `b173-native-{entity,special-world,tile-entity}-render-cycle`, `m703` |
+| `particle` | <!-- worldline:value subsystems.kind.particle.total -->31<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.particle.covered -->27<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.particle.partial -->4<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.particle.uncovered -->0<!-- /worldline:value --> | `client-trace 4` `x` lines in `clientstep/evidence/perc-*.script`; `footstep`/`snowshovel` only through the `particle` op |
+| `sound` | <!-- worldline:value subsystems.kind.sound.total -->72<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.sound.covered -->72<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.sound.partial -->0<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.sound.uncovered -->0<!-- /worldline:value --> | `client-trace 4` `s` and `n` lines in `clientstep/evidence/perc-*.script`, plus the server wire smokes; `music.background` runs with the real sound system in `clientstep/evidence/window/music-f3` |
+| `texture-fx` | <!-- worldline:value subsystems.kind.texture-fx.total -->8<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.texture-fx.covered -->8<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.texture-fx.partial -->0<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.texture-fx.uncovered -->0<!-- /worldline:value --> | `render/evidence/*.evidence` frames, `anim-portal-fx`, per-tick `tfx` hashes in `clientstep/evidence/feel-weather-portal.script` |
+| `overlay` | <!-- worldline:value subsystems.kind.overlay.total -->24<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.overlay.covered -->24<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.overlay.partial -->0<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.overlay.uncovered -->0<!-- /worldline:value --> | `render/evidence/{hud-*,opt-*,view-*,anim-*}.evidence` |
+| `achievement-stat` | <!-- worldline:value subsystems.kind.achievement-stat.total -->43<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.achievement-stat.covered -->43<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.achievement-stat.partial -->0<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.achievement-stat.uncovered -->0<!-- /worldline:value --> | `client-trace 5` `st`, `au` and `ar` lines in `clientstep/evidence/stat-*.script`; `stat.joinMultiplayer` in `clientstep/evidence/connect/mp-login.script` |
+| `client-file` | <!-- worldline:value subsystems.kind.client-file.total -->18<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.client-file.covered -->16<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.client-file.partial -->1<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.client-file.uncovered -->1<!-- /worldline:value --> | `flow-world-*`, `flow-texture-packs`, `file-*` probe dumps; stats files in `clientstep/evidence/stat-*.script`; saves, maps, Nether, players, and region digests in `saves/evidence/` |
+| `server-periodic` | <!-- worldline:value subsystems.kind.server-periodic.total -->72<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.server-periodic.covered -->68<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.server-periodic.partial -->4<!-- /worldline:value --> | <!-- worldline:value subsystems.kind.server-periodic.uncovered -->0<!-- /worldline:value --> | `lockstep/evidence/coverage.tsv`, `lockstep/evidence/mp-*.script`, `saves/evidence/`, `wire/evidence/`, frozen server smokes |
+| **Total** | **<!-- worldline:value subsystems.total -->391<!-- /worldline:value -->** | **<!-- worldline:value subsystems.covered -->376<!-- /worldline:value -->** | **<!-- worldline:value subsystems.partial -->12<!-- /worldline:value -->** | **<!-- worldline:value subsystems.uncovered -->3<!-- /worldline:value -->** | |
 
 ### Beta 1.7.3 server audio and particle boundary
 
@@ -106,7 +106,7 @@ controls, audio, and client-only persistence.
 | 3 | `gui:GuiSleepMP` | `COVERED` | Multiplayer bed sleep screen and `0x13 EntityAction(3)` leave-bed packet flow (`connect/mp-bed`). |
 | 4 | `gui:GuiDispenser` | `COVERED` | Dispenser container screen (`0x64` type 3), 3x3 slot layout, and `0x66`/`0x6A` window clicks. |
 | 5 | `gui:GuiMultiplayer`, `GuiConnecting`, `GuiDownloadTerrain`, `GuiConnectFailed` | `COVERED`/`PARTIAL` | Multiplayer connect dialog, `host:port` parsing, handshake/login flow, and kick screen; `GuiDownloadTerrain` opens and closes in one tick in every connect script, so its `updateScreen` never runs. |
-| 6 | `renderer:RenderPlayer` | `PARTIAL` | Remote player (`0x14 NamedEntitySpawn`) world rendering: armor, held item, crouch, swing, hurt tint and nameplate are frozen in `anim-remote-player-gear`; the cape and the `deadmau5` ears need a skin or cape downloaded over HTTP, and the sleeping pose (`Packet17`) is not driven. |
+| 6 | `renderer:RenderPlayer` | `COVERED` | Remote player (`0x14 NamedEntitySpawn`) world rendering: armor, held item, crouch, swing, hurt tint and nameplate are frozen in `anim-remote-player-gear`, and loopback skin/cape download (`ModelBiped#renderCloak`), `deadmau5` ears (`renderEars`), and sleeping bed orientation are frozen in `anim-player-cloak-ears-sleep`. |
 | 7 | `renderer:RenderFireball` | `COVERED` | Ghast fireball (`0x17` type 63) rendering in Nether multiplayer. |
 | 8 | `renderer:RenderFish` | `COVERED` | Fishing bobber and line (`0x17` type 90) visible to nearby players. |
 | 9 | `renderer:RenderLightningBolt` | `COVERED` | Lightning bolt (`0x47 Weather`) visual strike visible across 512m radius. |
@@ -170,8 +170,7 @@ controls, audio, and client-only persistence.
   spawners, particles, weather, the held map, statistics sorting and achievement map dragging
   through vanilla calls. `PARTIAL` rows say what is not driven: `GuiDownloadTerrain.updateScreen`
   (the connect-mode client gets the first `Packet13` with its login, so the screen closes in its
-  first tick), the volume values without a sound system, the `RenderPlayer` cape and `deadmau5`
-  ears (both need a texture downloaded over HTTP) and its sleeping pose, and the network half of
+  first tick), the volume values without a sound system, and the network half of
   `resources/`. `level.dat_new` is observed synchronously mid-swap between renames in
   `saves/evidence/level-dat-atomic-swap.digest`. See [Rendering and GUI oracle](rendering.md).
 - **Unreachable rows (3 `UNCOVERED`):** `gui:GuiUnused` has no constructor and no construction

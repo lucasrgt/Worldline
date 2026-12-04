@@ -11,15 +11,16 @@ The render & GUI oracle executes the real Minecraft Beta 1.7.3 client renderer a
 strictly offscreen on software Mesa `llvmpipe` with no visible window, no X11 or Wayland display
 connection, no wall clock, no background network or audio threads, and deterministically seeded
 randomness. It freezes raw framebuffer SHA-256 digests and perceptual-tolerant image statistics
-across **202 canonical scenes** and **1338 frames**: **167 still scenes** (`render-scene 1` /
-`render-evidence 1`; 19 baseline scenes, 49 coverage scenes, 76 probe scenes, 9 render noise
-scenes and 14 visual criteria scenes) covering Overworld
+across **<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> canonical scenes** and **<!-- worldline:value render.b173.total_frames.plain -->1430<!-- /worldline:value --> frames**: **<!-- worldline:value render.b173.still -->203<!-- /worldline:value --> still scenes** (`render-scene 1` /
+`render-evidence 1`; 19 baseline scenes, 67 coverage scenes, 84 probe scenes, 9 render noise
+scenes and 23 visual criteria scenes) covering Overworld
 & Nether terrain, the Beta 1.7.3 video options matrix, entity angle and hurt-effect closeups,
 first-person arm/item and F5 third-person views, block render-type closeups, every reachable
 `GuiScreen` subclass, container hover tooltips, a first-party procedural texture pack, GUI flows
 driven through real button, slot and key input, a frame per visible settings value, HUD and
-first-person overlays, client file paths and the vanilla pixel noise, plus **35 multi-tick animation sequences**
-(`render-scene 2` / `render-evidence 2`, 1171 frames) covering Beta 1.7.3 mob, player, damage and
+first-person overlays, client file paths and the vanilla pixel noise, plus **<!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> multi-tick animation sequences**
+(`render-scene 2` / `render-evidence 2`, <!-- worldline:value render.b173.seq_frames.plain -->1227<!-- /worldline:value --> frames) covering Beta 1.7.3 mob, player (including
+loopback cloak, `deadmau5` ears, and bed sleep pose), damage and
 death animations, block cracks, the first-person swing, the portal texture, remote players,
 thrown, falling and primed entities, pistons, spawners, particles, weather, the held map and the
 statistics and achievement screens, with per-frame luminance delta grids. The `probe` scenes also write widget, field, slot and file dumps (see Scene
@@ -119,13 +120,13 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/native/worldline_render_gl.c` | Minimal Mesa EGL surfaceless + OpenGL + occlusion-query JNI shim |
 | `tools/harness/render/bridge/` | Parent-classloader JNI bridge (`worldline.render.bridge.WorldlineGlBridge`) |
 | `tools/harness/render/gl/` | Windowless `org.lwjgl.*` surface (`GL11`, `GLU`, `ARBOcclusionQuery`, `Display`, `Keyboard`, `Mouse`, `GLContext`) |
-| `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo), ASM `RenderRewriter`, and the calibrate-only mapped-twin defects `RenderAblation` and `RenderAblationSky` |
-| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderRoi`, `RenderAblationHooks`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
+| `tools/harness/render/launcher/` | Per-scene isolated `RenderLauncher` (with `-Drender.dump` for JaCoCo), ASM `RenderRewriter`, and the calibrate-only mapped-twin defects `RenderAblation`, `RenderAblationSky`, and `RenderAblationVulkan` |
+| `tools/harness/render/common/` | Name-independent `RenderGame`, `RenderDriver`, `RenderSceneEvents`, `RenderProbe`, `RenderProbeExtras`, `RenderProbeMedia`, `RenderProbeState`, `RenderProbeSlots`, `RenderProbeFiles`, `RenderNames`, `RenderRunLoop`, `RenderDeferred`, `RenderScene`, `RenderSceneParser`, `RenderSceneExtras`, `RenderStats`, `RenderRoi`, `RenderAblationHooks`, `RenderSequenceStats`, `RenderPng`, `RenderNoWindow`, `RenderClock`, `RenderRandom`, `RenderReflect`, `ProceduralTexturePack` |
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
-| `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures` (criteria catalog), `RenderEvidenceStats`, `RenderRegionMetrics` |
-| `tools/harness/render/scenes/` | Committed scene scripts: 167 `render-scene 1` stills + 35 `render-scene 2` animation sequences (202 files) |
-| `tools/harness/render/evidence/` | Committed evidence: 167 `render-evidence 1` stills + 35 `render-evidence 2` sequences (202 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderOfficialCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures`, `RenderFeaturesVulkan`, `RenderEvidenceStats`, `RenderRegionMetrics` |
+| `tools/harness/render/scenes/` | Committed scene scripts: 202 `render-scene 1` stills + 39 `render-scene 2` animation sequences (241 files) |
+| `tools/harness/render/evidence/` | Committed evidence: 202 `render-evidence 1` stills + 39 `render-evidence 2` sequences (241 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
@@ -586,7 +587,7 @@ to `127x` (missing vignette in the cave by `2.2x–12x`, missing fog by `3.5x–
 ### Renderer noise floor
 
 Legitimate noise is what another correct renderer changes. `calibrate` measures it with five
-mapped-twin runs over twenty scenes (the fifteen criteria scenes, `terrain-day-fancy`,
+mapped-twin runs over thirty-one scenes (the twenty-six criteria scenes, `terrain-day-fancy`,
 `opt-cave-ao-on`, `gui-inventory`, `gui-main-menu`, `anim-block-break`):
 
 | Run | Change | Whole-frame result | Worst gate ratio |
@@ -605,8 +606,9 @@ GPU's rasterization rules and precision do; they set the floor. Outside the glow
 the worst sub-pixel run stays under every whole-frame gate (gate ratio `0.67`,
 `anim-item-spin-bob`, `LumaMax 8`). `feature-vignette-cave` and `feature-vignette-fast` fill the
 frame with glowstone at about 1.2 pixels per texel; a sub-pixel offset moves that texture enough to
-exceed the 3D `LumaL1` and `LumaL2` gates (gate ratio `1.10` to `1.78`). The six whole-frame gates
-do not hold for those two scenes; their region criteria do.
+exceed the 3D `LumaL1` and `LumaL2` gates (gate ratio `1.10` to `1.78`), and `feature-entity-shadow`
+reaches `1.02` on `noise-subpixel-b` along the high-contrast spider legs; their region criteria
+stay far below threshold (`0.0024` vs `0.04` for `feature-entity-shadow`).
 
 ### Visual acceptance criteria
 
@@ -658,8 +660,17 @@ threshold, and the ablation signal must reach twice the threshold (`calibrate` f
 | Vignette follows light | `vignette-inverted`: `GuiIngame.renderVignette` takes `1 - brightness` of its argument first (full vignette in daylight, almost none in the dark) | `hud-vignette-day`, `hud-vignette-cave`, `feature-vignette-day`, `feature-vignette-cave` | caught `5.28x–71.5x` | `face-ratio` the same regions (dark) | `0.05` | `0.0123` | `0.545` (`10.9x`) | yes |
 | Vignette follows light | same | `feature-vignette-day` | (above) | `face-ratio` the same regions (day) | `0.05` | `0.0125` | `0.593` (`11.9x`) | yes |
 | No vignette when fast | `vignette-fast`: the `Minecraft.isFancyGraphicsEnabled` check of `GuiIngame.renderGameOverlay` reads true (the run loop does not settle a fast vignette, so it shows near `1.0`) | `terrain-day-fast`, `opt-cave-fast`, `feature-vignette-fast` | caught `16.7x–74.4x` | `face-ratio` the same regions (fast, dark) | `0.05` | `0.0249` | `0.604` (`12.1x`) | yes |
-| Damage tint | `hurt-tint-off`: the `RenderLiving` red overlay alpha `0.4` becomes `0` | `entity-hurt-effects`, `anim-entity-hurt` | caught `3.11x–4.20x` | whole-frame | | `0.67` | | yes |
-| Block-break crack order | `crack-reverse`: crack texture `240 + (9 - stage)` | `anim-block-break` | caught `1.72x` | whole-frame | | `0.67` | | yes (thin margin) |
+| Damage tint | `hurt-tint-off`: the `RenderLiving` red overlay alpha `0.4` becomes `0` | `entity-hurt-effects`, `anim-entity-hurt`, `feature-entity-hurt` | caught `3.11x–14.73x` | `roi-mean` `body` | `4.0` | `1.4561` | `63.6003` (`15.9x`) | yes |
+| Block-break crack order | `crack-reverse`: crack texture `240 + (9 - stage)` | `anim-block-break`, `feature-block-crack` | caught `1.72x–4.55x` | `roi-mean` `crack` | `5.0` | `0.2285` | `21.2335` (`4.2x`) | yes |
+| Player armor pass | `armor-off`: `RenderPlayer.setArmorModel` returns `false` | `feature-entity-armor` | caught `7.00x` | `roi-mean` `torso` | `4.0` | `0.8396` | `70.5004` (`17.6x`) | yes |
+| Held map canvas | `map-canvas-off`: drops `MapItemRenderer.func_28157_a` call in `ItemRenderer.renderItemInFirstPerson` | `feature-held-map` | caught `12.61x` | `roi-mean` `canvas` | `4.0` | `0.2685` | `20.2970` (`5.1x`) | yes |
+| Anaglyph colour mask | `anaglyph-mask-off`: every `glColorMask` in `EntityRenderer.renderWorld` forced to `(true,true,true,true)` | `feature-anaglyph-mask` | caught `15.72x` | `roi-mean` `edge-l`, `edge-r` | `4.0` | `0.9334` | `105.3093` (`26.3x`) | yes |
+| Entity ground shadow | `entity-shadow-off`: `this.shadowSize` forced to `0.0F` in `Render.doRenderShadowAndFire` | `feature-entity-shadow` | caught `6.92x` | `face-ratio` `floor`, `shadow` | `0.04` | `0.0024` | `0.3669` (`9.2x`) | yes |
+| Biome grass tint | `biome-tint-off`: `BlockGrass.colorMultiplier` returns `0xFFFFFF` | `feature-biome-tint` | caught `180.35x` | `roi-mean` `grass` | `4.0` | `0.3055` | `95.0022` (`23.8x`) | yes |
+| Redstone wire tint | `redstone-tint-off`: divides wire power by `10000.0F` instead of `15.0F` in `RenderBlocks.renderBlockRedstoneWire` | `feature-redstone-tint` | caught `30.52x` | `roi-mean` `wire` | `3.0` | `0.1367` | `12.4134` (`4.1x`) | yes |
+| Stair block orientation | `stair-orient-flat`: `getBlockMetadata` forced to `0` in `RenderBlocks.renderBlockStairs` | `feature-block-orient` | caught `7.25x` | `roi-mean` `left`, `right` | `5.0` | `1.0132` | `92.7224` (`18.5x`) | yes |
+| GUI tooltip backdrop | `gui-tooltip-bg-off`: replaces `0xC0000000` gradient backdrop with `0x00000000` in `GuiContainer.drawScreen` | `feature-gui-tooltip` | caught `4.92x` | `roi-mean` `tooltip` | `3.0` | `0.0000` | `76.1100` (`25.4x`) | yes |
+| Particle vertex tint | `particle-tint-white`: forces `EntityReddustFX` RGB to `(1, 1, 1)` | `feature-particle-tint` | caught `23.88x` | `roi-mean` `dust` | `4.0` | `0.6462` | `165.8315` (`41.5x`) | yes |
 
 Region metrics (`runner/RenderRegionMetrics.java`), each the worst over the listed regions and the
 frames of a sequence:
@@ -693,7 +704,11 @@ biome sky colour outside sky-filled frames) and catch three only near the noise 
 lighting by `LumaMax` alone, `1.75x` on `gui-chest`; font shadow `1.25x` on the HUD; crack order
 `1.72x`). The region criteria catch each with a gap of `2.2x` to `16.5x` over the threshold while
 the noise floor stays at or under half of it. The sky criterion is the weakest real defect
-(`2.7x`): Beta's sky changes little with temperature. Crack order has no region criterion yet.
+(`2.7x`): Beta's sky changes little with temperature. Eleven additional Vulkan-port region criteria
+(`RenderAblationVulkan` + `RenderFeaturesVulkan`) now also gate block-break crack order, damage
+tint, player armor, held map canvas, anaglyph colour masking, entity ground shadow, biome grass
+tint, redstone wire tint, stair orientation, GUI tooltip backdrop, and particle vertex tint with
+`4.1x` to `41.5x` signal gaps over threshold.
 The gates also miss every star defect (`0.17x–0.99x`) and the smooth-lighting weights in the
 cave (`0.80x`); the blob and floor criteria catch them with gaps of `3.5x` to `23.4x`.
 `feature-ao-fast` renders the same frame as `feature-ao-on`: smooth lighting is its own option.
@@ -701,7 +716,7 @@ cave (`0.80x`); the blob and floor criteria catch them with gaps of `3.5x` to `2
 ## JaCoCo 0.8.12 render & GUI coverage (before vs after)
 
 Measured on the mapped client twin via `java -Xmx1g tools/harness/render/RenderOracle.java coverage`
-across all **143 Beta 1.7.3 client render, entity-renderer, tile-renderer, model, texture, GUI
+across all **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value --> Beta 1.7.3 client render, entity-renderer, tile-renderer, model, texture, GUI
 screen, HUD/widget, and settings classes** (rewritten bytecode dumped via `-Drender.dump` so every
 class ID matches without mismatch):
 
@@ -735,6 +750,32 @@ The same command over the 172 scenes before the census tail sequences and over a
 
 `RenderPlayer` branches go from `48/88` to `66/88`, `RenderLiving` lines from `95/139` to
 `133/139`, and `EntityRenderer` branches from `198/276` to `207/276`.
+
+### Official-client JaCoCo coverage (241 scenes + `unreachable.tsv`)
+
+Measured on the untouched official `minecraft-b1.7.3-client.jar` via
+`RenderOracle.java coverage-official` (`WORLDLINE_RENDER_COVERAGE=append` across all **241**
+verified frozen scenes + options round-trip: `498/717` classes, `2823/5518` methods `51.2%`,
+`150482/255072` instructions `59.0%`), filtered to the **143 render & GUI classes** and
+subtracting the **98** mechanically proven dead client branches in
+`tools/harness/subsystems/unreachable.tsv`:
+
+| Category | Classes | Raw branches (192) | Raw branches (241) | Ledger dead | Reachable branches (241) | Instructions (241) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `core-render` | 25 | `1644/2302` (`71.4%`) | `1904/2302` (`82.7%`) | `64` | `1904/2238` (`85.1%`) | `37864/40605` (`93.2%`) |
+| `entity-render` | 27 | `276/342` (`80.7%`) | `310/342` (`90.6%`) | `0` | `310/342` (`90.6%`) | `6853/7336` (`93.4%`) |
+| `tile-render` | 5 | `42/52` (`80.8%`) | `45/52` (`86.5%`) | `0` | `45/52` (`86.5%`) | `791/795` (`99.5%`) |
+| `models` | 23 | `92/110` (`83.6%`) | `92/110` (`83.6%`) | `5` | `92/105` (`87.6%`) | `6051/6131` (`98.7%`) |
+| `textures` | 13 | `209/236` (`88.6%`) | `212/236` (`89.8%`) | `0` | `212/236` (`89.8%`) | `3628/3697` (`98.1%`) |
+| `gui-screens` | 30 | `332/520` (`63.8%`) | `395/520` (`76.0%`) | `16` | `395/504` (`78.4%`) | `7629/8318` (`91.7%`) |
+| `hud-widgets` | 16 | `309/464` (`66.6%`) | `380/464` (`81.9%`) | `13` | `380/451` (`84.3%`) | `5738/6230` (`92.1%`) |
+| `settings` | 4 | `119/126` (`94.4%`) | `119/126` (`94.4%`) | `0` | `119/126` (`94.4%`) | `1432/1664` (`86.1%`) |
+| **TOTAL** | **143** | **`3023/4152` (`72.8%`)** | **`3457/4152` (`83.3%`)** | **`98`** | **`3457/4054` (`85.3%`)** | **`69986/74776` (`93.6%`)** |
+
+Baseline reachable render branch coverage at 192 scenes was `3023/4054` (`74.6%`); the 39 added
+scenes lift it by `+434` branches (`+10.7` points) to **`3457/4054` (`85.3%`)**, with
+`RenderBlocks` at `874/990` (`88.3%`), `RenderPlayer` at `82/88` (`93.2%`), `ItemRenderer` at
+`66/72` (`91.7%`), `EffectRenderer` at `48/52` (`92.3%`), and `GuiSlotStats` at `63/68` (`92.6%`).
 
 ### Key class breakdown
 
@@ -873,6 +914,17 @@ Frozen 4/4 for the region criteria of Visual acceptance criteria; each carries `
 | `feature-ao-off` | The same, smooth lighting off | `408440` | `rgba_sha256` `de6f9d6d37d8e3fe5ca7dbb5845cbc3e7a92063987e1ac1ad20fd27cec0b2aa6` |
 | `feature-ao-fast` | The same, fast graphics with smooth lighting on (the same frame as `feature-ao-on`) | `408440` | `rgba_sha256` `a7f67ef1f2e2ce135a72d1aa98bf37be4e4b688cda1effad269627430edb03e2` |
 | `anim-item-spin-bob` | Dropped log and diamond, `ticks=40 step=2 partials=0.00` (20 frames, `19/19` active pairs, max cell delta `108`) | | `sequence_sha256` `1797d379e4f44d1766a48dffbe15e69bc4b24185e10635c5823920c63a76287a` |
+| `feature-block-crack` | Stone wall close-up with block-break crack stage 2 (`break-target`, `crack` ROI) | `408440` | `rgba_sha256` `8bec86b19126adb1e220e885325f3f204139c007ed436bbb287713350871331b` |
+| `feature-entity-hurt` | Close-up sheep with active `hurtTime` (`body` ROI) | `408440` | `rgba_sha256` `88cb5e221cba985e03a3bbc9b84fe2048a7bc19f881ceae73a1fd8881c0a60c5` |
+| `feature-entity-armor` | Third-person player wearing diamond armor (`torso` ROI) | `408440` | `rgba_sha256` `92da4b2bcc66fcaee66108cf3357ca401e46f271512055e32f92571065e4b719` |
+| `feature-held-map` | First-person `map_0` held over water/gold (`ticks=4 step=2 partials=0.00`, 2 frames, `canvas` ROI) | | `sequence_sha256` `ad58122ece74400d2f8f61a8842d56ff8368c15c3596c27ce3d51023db1c6cee` |
+| `feature-anaglyph-mask` | High-contrast wool pillar against dark obsidian with `anaglyph=1` (`edge-l`, `edge-r` ROIs) | `408440` | `rgba_sha256` `533dd86f2b30956a5e45ac7b8f67932235ed122b169b099d2251e3cc9fcdafe2` |
+| `feature-entity-shadow` | Spider on white wool floor casting circular ground shadow (`floor`, `shadow` ROIs) | `408440` | `rgba_sha256` `6743082fa89c3b349c0c9059fcf78fc29f21ef1d235dfc0cfc422c71fe3247ec` |
+| `feature-biome-tint` | Top-down flat grass field (`grass` ROI) | `408440` | `rgba_sha256` `49712137a465abb3a94fdfdfeb77b36365d10348cbe42970ca04bf2515633d05` |
+| `feature-redstone-tint` | Top-down powered redstone wire grid fed by a redstone torch on obsidian (`wire` ROI) | `408440` | `rgba_sha256` `c645f1dcdb140a08ac1c93cb2ce18e5080f0312a4eeb95fad4b4921a047cadbd` |
+| `feature-block-orient` | Opposite-facing cobblestone stairs (`meta=0` vs `meta=1`, `left`, `right` ROIs) | `408440` | `rgba_sha256` `1313c46a96e25fe36dbd511b893e8a17056e071dee65f4ee9f900c19e97fd19c` |
+| `feature-gui-tooltip` | `GuiInventory` hovering planks with translucent tooltip backdrop (`tooltip` ROI) | `397956` | `rgba_sha256` `834a64c6f2644bae8c7a5738ee1033529d1f1cdc18bdabfe8fce98521a124cc4` |
+| `feature-particle-tint` | Dense cluster of 25 redstone dust particles over obsidian (`ticks=3 step=1 from=1`, 2 frames, `dust` ROI) | | `sequence_sha256` `32b9f4b85b09f7a9c65a73944a2bd1b2616905e55b57f33212706cc748891e28` |
 
 ## Animation sequence suite and frozen digests (16 scenes, 640 frames)
 

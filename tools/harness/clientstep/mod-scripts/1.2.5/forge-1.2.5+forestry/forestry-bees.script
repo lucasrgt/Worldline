@@ -1,0 +1,66 @@
+client-script 2
+seed 125400211
+world flat
+render frames
+rand-seed 125400212
+dist-seed 125400213
+math-seed 125400214
+entity-seed 125400215
+container-seed 125400216
+display-seed 125400217
+mod-seed 1254003
+difficulty 1
+ticks 1400
+digest-every 200
+entity-radius 24
+trace 1
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod forestry-client-1.4.8.7-bc2.2-1.2.5 4a99553fcf676c20a69be16f94e8f56ac4067ac1ba2de42d97c3e6e93d9e7585
+mod-config f814081493d73c9ce4d9e237284be0b755377013cc382677ce41cfc34968c27c
+
+# Exercises Forestry bee breeding over multiple 550-tick cycles: scooping wild hives to obtain
+# NBT-initialized princess and drone bees, mating in an Apiary, and saving/reloading mid-cycle.
+@ 0 time 1000
+@ 0 weather clear
+@ 0 gamemode 0
+@ 0 set 0 0 4 205 7
+@ 0 set -1 0 4 37 0
+@ 0 set 1 0 4 38 0
+@ 0 set 0 0 5 37 0
+@ 0 set 2 0 4 199 1
+@ 0 set 3 0 4 199 2
+@ 0 give 8 13284 1 0
+@ 1 key h9 down
+@ 2 key h9 up
+
+# Scoop Forest Hive (2,0,4) and step onto drop
+@ 4 tp 2.5 0 2.5
+@ 4 look 0 33
+@ 6 mouse 0 down
+@ 26 mouse 0 up
+@ 28 tp 2.5 0 4.5
+
+# Scoop Meadows Hive (3,0,4) and step onto drop
+@ 34 tp 3.5 0 2.5
+@ 34 look 0 33
+@ 36 mouse 0 down
+@ 56 mouse 0 up
+@ 58 tp 3.5 0 4.5
+
+# Open Apiary (0,0,4) and place Princess + Drone, then run >1200 ticks with rejoin at 700
+@ 64 key h1 down
+@ 65 key h1 up
+@ 66 tp 0.5 0 2.5
+@ 66 look 0 33
+@ 68 mouse 1 down
+@ 69 mouse 1 up
+@ 72 slot 37 0
+@ 74 slot 0 0
+@ 76 slot 36 0
+@ 78 slot 1 0
+@ 80 key escape down
+@ 81 key escape up
+@ 698 key escape down
+@ 699 key escape up
+
+@ 700 rejoin

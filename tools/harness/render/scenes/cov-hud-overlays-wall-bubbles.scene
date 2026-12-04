@@ -1,0 +1,40 @@
+render-scene 1
+# HUD and first-person overlay coverage: player edge-clipping opaque stone from water (8-corner
+# loop in ItemRenderer#renderOverlays), burning fire overlay, underwater popping air bubble
+# (air=271), sleep fade-out (>100), rainbow record banner, F3 paid-check offset, damaged hotbar
+# tool, partial armor, low health hurt flash, and thunderstorm sky/rain.
+name cov-hud-overlays-wall-bubbles
+world flat
+seed 17320110707
+preload 3
+camera 0.85 64.0 0.5 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 18000
+weather thunder
+partial-ticks 0.5
+ticks 200
+screen none
+hide-gui 0
+health 3
+hurt-time 5
+air 271
+fire 20
+armor 298 0 0 0
+sleep 0 64 0 105
+held 0
+hotbar 0 278 1 500
+hotbar 1 267 1 120
+hotbar 2 259 1 30
+record-msg C418 - cat
+
+# Water column around player eye (0,65,0) with adjacent stone wall at (1,65,0) for edge clip
+fill -2 63 -2 3 63 3 1 0
+fill -2 64 -2 2 66 2 9 0
+block 1 64 0 1 0
+block 1 65 0 1 0
+block 1 66 0 1 0
+
+probe set ingame GuiIngame.field_22065_l true
+probe set settings GameSettings.showDebugInfo true

@@ -42,15 +42,17 @@ final class RepositoryVerify {
         report.step("oracle-consumers", () -> OracleConsumerCheck.execute(root));
         report.step("evidence-pins", () -> EvidencePin.verify(root));
         report.step("docs", () -> DocsCheck.execute(root));
+        report.step("doc-values", () -> DocValueSync.execute(root));
         report.step("responsibilities", () -> ResponsibilityCheck.execute(root));
         report.step("commit-policy", () -> CommitPolicy.execute(root));
         report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
             for (String test : List.of("AdapterKindCheckTest", "CollectionSwapCheckTest", "CrossCheckTest",
-                    "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest", "HarnessRelease8CheckTest",
-                    "MiniJsonTest", "OracleConsumerCheckTest", "RecompileDefectCheckTest", "SmokeRetryTest",
-                    "SubsystemCensusCheckTest", "TestReceiptCacheTest", "UnreachableLedgerCheckTest",
-                    "LockstepScriptTest", "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest"))
+                    "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
+                    "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
+                    "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest",
+                    "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
+                    "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest"))
                 harness(test);
             run(Arrays.asList("java", "-Xmx1g", "tools/harness/modscan/ModScan.java", "self-test")); });
         report.step("cross-oracle", () -> harness("CrossCheck"));

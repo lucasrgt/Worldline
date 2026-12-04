@@ -1,0 +1,111 @@
+render-scene 1
+# FontRenderer color codes (0..f, uppercase A..F, invalid code, trailing section sign, disallowed
+# chars), GuiIngame.addChatMessage word wrapping (>53 chars) and 50-line trimming, GuiChat
+# mouseClicked hovered-username insertion and 100-char clamp, and GuiEditSign wall-sign facings
+# 2/3/4/5 with cursor blink phase toggle.
+name flow-chat-colors-sign-wall
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.0 -1.5 0.0 10.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen chat
+hide-gui 0
+health 20
+air 300
+
+fill -3 63 0 3 63 5 1 0
+block 0 64 2 1 0
+sign 0 64 1 wall 2 WallN|Line2|Line3|Line4
+sign 0 64 3 wall 3 WallS|Line2|Line3|Line4
+sign -1 64 2 wall 4 WallW|Line2|Line3|Line4
+sign 1 64 2 wall 5 WallE|Line2|Line3|Line4
+
+# Color codes, uppercase hex, invalid code, trailing section sign, disallowed tilde, long wrap
+probe chat-add \p0a\p1b\p2c\p3d\p4e\p5f\p6g\p7h\p8i\p9j\pak\pbl\pcm\pdn\peo\pfp\pAq\pFr\pzs~tail\p
+probe chat-add This\sis\sa\svery\slong\sbeta\s1.7.3\schat\smessage\sthat\sexceeds\sfifty\sthree\scharacters\sand\swraps\sacross\slines
+probe chat-add line-01
+probe chat-add line-02
+probe chat-add line-03
+probe chat-add line-04
+probe chat-add line-05
+probe chat-add line-06
+probe chat-add line-07
+probe chat-add line-08
+probe chat-add line-09
+probe chat-add line-10
+probe chat-add line-11
+probe chat-add line-12
+probe chat-add line-13
+probe chat-add line-14
+probe chat-add line-15
+probe chat-add line-16
+probe chat-add line-17
+probe chat-add line-18
+probe chat-add line-19
+probe chat-add line-20
+probe chat-add line-21
+probe chat-add line-22
+probe chat-add line-23
+probe chat-add line-24
+probe chat-add line-25
+probe chat-add line-26
+probe chat-add line-27
+probe chat-add line-28
+probe chat-add line-29
+probe chat-add line-30
+probe chat-add line-31
+probe chat-add line-32
+probe chat-add line-33
+probe chat-add line-34
+probe chat-add line-35
+probe chat-add line-36
+probe chat-add line-37
+probe chat-add line-38
+probe chat-add line-39
+probe chat-add line-40
+probe chat-add line-41
+probe chat-add line-42
+probe chat-add line-43
+probe chat-add line-44
+probe chat-add line-45
+probe chat-add line-46
+probe chat-add line-47
+probe chat-add line-48
+probe chat-add line-49
+probe chat-add line-50
+probe chat-add line-51
+probe chat-add line-52
+
+# GuiChat.mouseClicked: button 1 ignored, button 0 inserts hovered username & clamps at 100 chars
+probe set ingame GuiIngame.field_933_a WorldlinePlayer
+probe press-btn 100 220 1
+probe press-btn 100 220 0
+probe press-btn 100 220 0
+probe press-btn 100 220 0
+probe press-btn 100 220 0
+probe press-btn 100 220 0
+probe press-btn 100 220 0
+probe press-btn 100 220 0
+probe key 14 8
+
+# Close chat after capture, then exercise GuiEditSign across wall sign rotations 2, 3, 4, 5
+probe-after key 1 0
+probe-after edit-sign-at 0 64 1
+probe-after slot-press 213 20
+probe-after update 7
+probe-after slot-press 213 20
+probe-after edit-sign-at 0 64 3
+probe-after slot-press 213 20
+probe-after edit-sign-at -1 64 2
+probe-after slot-press 213 20
+probe-after edit-sign-at 1 64 2
+probe-after slot-press 213 20
+probe-after update 7
+probe-after slot-press 213 20

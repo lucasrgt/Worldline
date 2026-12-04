@@ -1,0 +1,38 @@
+client-script 2
+seed 4
+world generated
+render frames
+rand-seed 125400131
+dist-seed 125400132
+math-seed 125400133
+entity-seed 125400134
+container-seed 125400135
+display-seed 125400136
+mod-seed 1254003
+difficulty 1
+ticks 140
+digest-every 70
+entity-radius 24
+trace 1
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod buildcraft-core-client-3.1.5-1.2.5 37baebd2a66fa06c387401dc2582975ddc9bce02d1a6688d21988e346f164e9c
+mod buildcraft-builders-client-3.1.5-1.2.5 8bdc1bd2798ef1ead0570f19a61b1db3c776644ffeb2978da28941d976c0a085
+mod buildcraft-energy-client-3.1.5-1.2.5 6589a6a06296ee27438b89bc13d888f7954b93d72d20e10a4084647973474e5b
+mod buildcraft-factory-client-3.1.5-1.2.5 d0d6d13c971b326e1a77d55feb85a2bf47899b94a0a6fc81e4ab8c0d6ac8bd17
+mod buildcraft-transport-client-3.1.5-1.2.5 215e5db27347227055e30545925c359026c3a75646d322994ebbe12e05bfba50
+mod buildcraft-silicon-client-3.1.5-1.2.5 edb6c28956cff3880812d6aea0b00aa0077c043b3cba500de810f2048d975975
+mod-config 829eb7aef6a7d7b75f9eeaa5e572794dcf6929c47a2a1b676fc10252910ff39e
+
+# Exercises BuildCraft default worldgen (oil springs across desert and overworld chunks) and save/load across rejoin.
+@ 0 time 1000
+@ 4 gamemode 1
+@ 8 tp -2117 80 2
+@ 24 tp -2209 80 -54
+@ 44 tp -2089 80 478
+@ 65 key escape down
+@ 66 key escape up
+@ 70 rejoin
+@ 75 tp -2117 80 2
+@ 85 key forward down
+@ 115 key forward up
+@ 120 gamemode 0

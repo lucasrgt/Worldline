@@ -1,0 +1,29 @@
+client-script 2
+seed 125400230
+world generated
+render frames
+rand-seed 125400231
+dist-seed 125400232
+math-seed 125400233
+entity-seed 125400234
+container-seed 125400235
+display-seed 125400236
+mod-seed 1254004
+difficulty 1
+ticks 120
+digest-every 60
+entity-radius 24
+trace 1
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod forestry-client-1.4.8.7-bc2.2-1.2.5 4a99553fcf676c20a69be16f94e8f56ac4067ac1ba2de42d97c3e6e93d9e7585
+mod-config f814081493d73c9ce4d9e237284be0b755377013cc382677ce41cfc34968c27c
+
+# Exercises Forestry default worldgen (apatite, copper, tin, beehives) across rejoin.
+@ 0 time 1000
+@ 5 key forward down
+@ 55 key forward up
+@ 58 key escape down
+@ 59 key escape up
+@ 60 rejoin
+@ 65 key left down
+@ 110 key left up

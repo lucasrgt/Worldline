@@ -1,0 +1,72 @@
+render-scene 1
+# Dropped EntityItem render types (blocks, tinted blocks, cactus, stairs, fence, torch, crops,
+# 2D items, tools, stack sizes 1/2/16/64 -> RenderItem.doRenderItem), paintings on all 4 wall
+# directions (0..3 -> RenderPainting), angled arrows, minecarts (0,1,2) on rails, and armed mobs
+# (skeleton, zombie, pigzombie -> RenderBiped + ModelRenderer.postRender).
+name cov-dropped-items-entities
+world flat
+seed 17320110707
+preload 4
+camera 0.5 67.5 -4.5 0.0 22.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -9 63 0 9 63 10 1 0
+
+# Painting support walls facing all 4 directions (0=S, 1=W, 2=N, 3=E)
+fill -8 64 7 -4 67 7 5 0
+fill -2 64 7 2 67 7 5 0
+fill 4 64 7 8 67 7 5 0
+fill -7 64 4 -7 67 6 5 0
+fill 7 64 4 7 67 6 5 0
+
+painting Kebab -6 65 6 2
+painting Aztec 0 65 8 0
+painting Alban -6 65 5 3
+painting Bomb 6 65 5 1
+
+# Dropped items covering RenderItem.doRenderItem stack count (1, 2, 16, 64) and render types
+drop 1 1 0 -5.5 64.2 1.5
+drop 2 2 0 -4.5 64.2 1.5
+drop 18 16 1 -3.5 64.2 1.5
+drop 35 64 14 -2.5 64.2 1.5
+drop 81 2 0 -1.5 64.2 1.5
+drop 53 16 0 -0.5 64.2 1.5
+drop 85 64 0 0.5 64.2 1.5
+drop 50 1 0 1.5 64.2 1.5
+drop 37 2 0 2.5 64.2 1.5
+drop 59 16 0 3.5 64.2 1.5
+drop 33 1 0 4.5 64.2 1.5
+drop 278 1 0 5.5 64.2 1.5
+drop 261 1 0 -4.5 64.2 3.0
+drop 264 64 0 -3.5 64.2 3.0
+drop 331 16 0 -2.5 64.2 3.0
+drop 358 1 0 -1.5 64.2 3.0
+drop 346 1 0 -0.5 64.2 3.0
+drop 322 2 0 0.5 64.2 3.0
+
+# Arrows at distinct yaw/pitch angles
+arrow -2.0 65.5 4.0 0.0 30.0
+arrow -1.0 65.5 4.0 90.0 -25.0
+arrow 0.0 65.5 4.0 180.0 15.0
+
+# Armed bipeds + hostile/passive variants in frame (shaded canopy for undead)
+fill -5 68 3 5 68 6 1 0
+mob Skeleton -3.5 64.0 4.5 180.0
+mob Zombie -1.5 64.0 4.5 180.0
+mob PigZombie 1.5 64.0 4.5 180.0
+mob Creeper 3.5 64.0 4.5 180.0 powered=1
+mob Wolf 5.0 64.0 3.0 180.0 tamed=1,sitting=1,health=10
+mob Sheep -5.0 64.0 3.0 180.0 color=11,sheared=0
+mob Pig 4.0 64.0 2.0 180.0 saddle=1
+mob Slime 2.0 64.0 2.5 180.0 size=2
+boat 0.0 64.0 2.5 45.0

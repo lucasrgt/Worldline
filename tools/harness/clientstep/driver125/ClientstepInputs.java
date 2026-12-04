@@ -174,8 +174,8 @@ final class ClientstepInputs {
   private String applyEntityOp(String cmd, String[] op, String echo,
       EntityPlayerSP player, World world) {
     if ("spawn".equals(cmd)) {
-      Entity entity = EntityList.createEntityByName(
-          modTrace != null ? modTrace.entity(op[1]) : op[1], world);
+      String ename = modTrace != null ? modTrace.entity(op[1]) : op[1];
+      Entity entity = EntityList.createEntityByName(ename, world);
       ClientstepScript.require(entity != null, "unknown 1.2.5 entity " + op[1]);
       entity.setLocationAndAngles(x(op[2]) + 0.5D, y(op[3]), z(op[4]) + 0.5D, 0F, 0F);
       return echo + " " + flag(world.spawnEntityInWorld(entity)) + " id=" + entity.entityId;

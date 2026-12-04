@@ -1,0 +1,151 @@
+render-scene 1
+# Comprehensive redstone wire, lever, button, and repeater orientation/state gallery:
+# isolated dust, straight N-S/E-W at power 0/5/10/15, all 4 corners, all 4 T-junctions, 4-way
+# cross, wire climbing solid blocks on all 4 sides, all 12 lever states (meta 1..6 off, 9..14 on),
+# all 8 button states, and repeaters across all 4 facings and 4 delays (idle and active).
+name cov-blocks-redstone-levers
+world flat
+seed 17320110707
+preload 4
+camera 0.5 72.5 -4.5 0.0 42.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+# Stone stage
+fill -10 63 0 10 63 14 1 0
+
+# Row z=1: isolated dust (0, 15) + N-S line + E-W line (power 0,5,10,15)
+block -9 64 1 55 0
+block -7 64 1 55 15
+block -5 64 1 55 0
+block -5 64 2 55 5
+block -5 64 3 55 10
+block -3 64 1 55 0
+block -2 64 1 55 5
+block -1 64 1 55 10
+block 0 64 1 55 15
+
+# Row z=3..5: all 4 L-corners (NE, NW, SE, SW)
+block -9 64 3 55 12
+block -9 64 4 55 12
+block -8 64 4 55 12
+
+block -6 64 3 55 8
+block -6 64 4 55 8
+block -7 64 4 55 8
+
+block -4 64 5 55 4
+block -4 64 4 55 4
+block -3 64 4 55 4
+
+block -1 64 5 55 0
+block -1 64 4 55 0
+block -2 64 4 55 0
+
+# Row z=3..5 right: all 4 T-junctions + 4-way cross
+block 2 64 4 55 15
+block 1 64 4 55 14
+block 3 64 4 55 14
+block 2 64 3 55 14
+
+block 5 64 4 55 10
+block 4 64 4 55 9
+block 6 64 4 55 9
+block 5 64 5 55 9
+
+block 8 64 4 55 6
+block 8 64 3 55 5
+block 8 64 5 55 5
+block 9 64 4 55 5
+
+block 2 64 7 55 12
+block 2 64 6 55 11
+block 2 64 8 55 11
+block 1 64 7 55 11
+
+# 4-way cross at (5, 64, 7)
+block 5 64 7 55 15
+block 4 64 7 55 14
+block 6 64 7 55 14
+block 5 64 6 55 14
+block 5 64 8 55 14
+
+# Wire climbing UP solid stone blocks on ALL 4 sides (N, S, E, W)
+# Central pillar at (-5, 64, 8) with wire on top and wires on all 4 sides
+block -5 64 8 1 0
+block -5 65 8 55 15
+block -6 64 8 55 14
+block -4 64 8 55 14
+block -5 64 7 55 14
+block -5 64 9 55 14
+# Second pillar at (-8, 64, 8) with wire on top and only 1 side each + glass non-cut block
+block -8 64 8 1 0
+block -8 65 8 55 0
+block -9 64 8 55 0
+block -8 64 7 55 0
+block -2 64 8 1 0
+block -2 65 8 55 10
+block -1 64 8 55 9
+block -2 64 9 55 9
+# Wire next to redstone torch, lever, pressure plate, repeater
+block 8 64 7 55 15
+block 9 64 7 76 5
+block 8 64 8 72 1
+
+# Stone wall at z=11 for wall-mounted levers (meta 1..4, 9..12) and buttons (meta 1..4, 9..12)
+fill -9 64 11 9 65 11 1 0
+# Levers on N/S/E/W wall faces (need pillars for E/W sides)
+block -8 64 10 69 4
+block -7 64 10 69 12
+block -6 64 12 69 3
+block -5 64 12 69 11
+# Pillars at x=-4,-2,0,2 for E (meta 1,9) and W (meta 2,10) wall levers
+block -4 64 10 1 0
+block -3 64 10 69 1
+block -5 64 10 69 2
+block -1 64 10 1 0
+block 0 64 10 69 9
+block -2 64 10 69 10
+# Floor levers: meta 5, 6 (off) and 13, 14 (on)
+block 2 64 10 69 5
+block 3 64 10 69 6
+block 4 64 10 69 13
+block 5 64 10 69 14
+# Wall buttons: all 4 facings unpressed (1..4) and pressed (9..12)
+block -8 65 10 77 4
+block -7 65 10 77 12
+block -6 65 12 77 3
+block -5 65 12 77 11
+block -4 65 10 1 0
+block -3 65 10 77 1
+block -5 65 10 77 2
+block -1 65 10 1 0
+block 0 65 10 77 9
+block -2 65 10 77 10
+
+# Repeaters: idle (93) and active (94), all 4 facings (0..3) x all 4 delays (0,4,8,12)
+block -8 64 13 93 0
+block -7 64 13 93 5
+block -6 64 13 93 10
+block -5 64 13 93 15
+block -4 64 13 94 0
+block -3 64 13 94 5
+block -2 64 13 94 10
+block -1 64 13 94 15
+block 0 64 13 93 1
+block 1 64 13 93 6
+block 2 64 13 93 11
+block 3 64 13 93 12
+block 4 64 13 94 2
+block 5 64 13 94 7
+block 6 64 13 94 8
+block 7 64 13 94 13

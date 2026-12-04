@@ -1,0 +1,101 @@
+render-scene 1
+# Fast-graphics non-AO standard-block color multiplier coverage (grass, leaves, glowstone, slabs,
+# cake, pressure plates, snow layers, redstone junctions, levers) plus minecarts on sloped and
+# end-of-line rails (RenderBlocks#renderStandardBlockWithColorMultiplier, RenderMinecart).
+name cov-blocks-fast-ao-minecarts
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.5 -4.0 0.0 18.0
+graphics fast
+ambient-occlusion 0
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -10 63 -6 10 63 12 1 0
+
+# Fast-graphics non-AO standard blocks with full/partial bounds, glowstone lightValue>0, occlusion
+block -5 64 2 2 0
+block -4 64 2 18 0
+block -3 64 2 89 0
+block -2 64 2 44 0
+block -1 64 2 92 3
+block 0 64 2 70 0
+block 1 64 2 72 0
+block 2 64 2 78 3
+block 3 64 2 96 0
+block 4 64 2 96 4
+block 5 64 2 96 5
+block 6 64 2 96 6
+block 7 64 2 96 7
+# Occluded fast-graphics grass/slab/cake/glowstone beside stone on all sides
+fill -5 64 4 4 64 4 1 0
+block -5 64 5 2 0
+block -4 64 5 44 0
+block -3 64 5 92 2
+block -2 64 5 89 0
+block -1 64 5 78 2
+block 0 64 5 70 1
+block 1 64 5 18 1
+fill -5 65 5 1 65 5 1 0
+
+# Redstone wire junctions (isolated, straight, corner, T, cross, climbing blocks) powered & unpowered
+block -5 64 7 55 0
+block -3 64 7 55 15
+block -2 64 7 55 15
+block -1 64 7 1 0
+block -1 65 7 55 15
+block -3 64 8 55 15
+block -3 64 6 1 0
+block -3 65 6 55 15
+block 1 64 7 55 15
+block 2 64 7 55 15
+block 2 64 8 55 15
+block 3 64 7 55 15
+block 2 64 6 55 15
+block 4 64 7 1 0
+block 4 65 7 55 15
+block 0 64 7 1 0
+block 0 65 7 55 15
+block 2 64 9 1 0
+block 2 65 9 55 15
+block 2 64 5 1 0
+block 2 65 5 55 15
+
+# Levers (id=69) in all metadata orientations 0..15 (wall, floor, ceiling, flipped)
+fill -6 65 10 6 65 10 1 0
+block -6 64 10 69 0
+block -5 64 10 69 5
+block -4 64 10 69 6
+block -3 64 10 69 13
+block -2 64 10 69 14
+block -1 65 9 69 4
+block 0 65 9 69 12
+block 1 65 11 69 3
+block 2 65 11 69 11
+block 3 66 10 69 5
+block 4 66 10 69 6
+block -7 65 10 69 2
+block 7 65 10 69 1
+block -6 65 9 69 10
+block 6 65 9 69 9
+
+# Minecarts on sloped rail, flat rail end-of-line, chest cart, furnace cart (RenderMinecart)
+block -2 64 0 66 2
+block -1 64 0 1 0
+block -1 65 0 66 0
+minecart 0 -1.5 64.5 0.5 0.0
+block 1 64 0 66 0
+minecart 1 1.5 64.5 0.5 0.0
+block 3 64 0 66 1
+minecart 2 3.5 64.5 0.5 90.0
+block 5 64 0 66 4
+minecart 0 5.5 64.5 0.5 0.0

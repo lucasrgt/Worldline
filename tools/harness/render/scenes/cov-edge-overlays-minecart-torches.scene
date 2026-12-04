@@ -1,0 +1,50 @@
+render-scene 1
+# Edge-clipping opaque block overlay (stone at -1,65,0 while player eye is at 0.15,65.62,0.5 in
+# air -> 8-corner loop in ItemRenderer#renderOverlays), floating fire with no flammable neighbors,
+# nighttime falling sand surrounded by 6 torches (all 6 neighbors brighter), and minecarts near
+# both ends of 1-block rails at partial-ticks 0.5.
+name cov-edge-overlays-minecart-torches
+world flat
+seed 17320110707
+preload 3
+camera 0.15 64.0 0.5 0.0 0.0
+graphics fast
+ambient-occlusion 0
+render-distance 1
+gui-scale 2
+time 18000
+weather clear
+partial-ticks 0.5
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+
+fill -6 63 -4 6 63 8 1 0
+
+# Solid stone at x=-1, y=65, z=0 so player at x=0.15 clips into it via 8-corner loop
+block -1 64 0 1 0
+block -1 65 0 1 0
+block -1 66 0 1 0
+
+# Floating fire with air on all 6 sides (all 5 canBlockCatchFire==false branches)
+block 0 66 4 51 0
+
+# Falling sand at (2.5, 65.5, 4.5) surrounded on all 6 faces by torches (brighter than center)
+block 2 64 4 50 5
+block 1 65 4 50 5
+block 3 65 4 50 5
+block 2 65 3 50 5
+block 2 65 5 50 5
+block 3 66 4 1 0
+block 2 66 4 50 2
+falling 12 2.5 65.5 4.5
+
+# Minecarts near +0.15 and +0.85 ends of single flat rails (func_515_a returning null on one side)
+block -3 64 3 66 0
+minecart 0 -2.5 64.5 3.15 0.0
+block -1 64 3 66 0
+minecart 1 -0.5 64.5 3.85 0.0
+block 4 64 3 66 1
+minecart 2 4.15 64.5 3.5 90.0
