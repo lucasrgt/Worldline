@@ -3,7 +3,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Orchestrates 2-client multi-client wire sessions using one dedicated server JVM and one
@@ -18,8 +17,8 @@ final class WireMultiRunner {
 
   static WireRunner.SessionRun execute(Path outDir, Path classesDir, Path clientJar,
       Path serverJar, String game, int protocol, String tag, String session, String serverSpec,
-      Path fixtureWorld, boolean freeRunning, boolean steppedServer, TwinJava twin,
-      WireMappedArm arm) throws Exception {
+      Path fixtureWorld, boolean freeRunning, boolean steppedServer, int clientTimeout,
+      TwinJava twin, WireMappedArm arm) throws Exception {
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
     Files.createDirectories(runDir);
@@ -37,7 +36,8 @@ final class WireMultiRunner {
         WireStepRelay relay = server.stepPort() > 0 ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
       int exit = runDualClientHost(classesDir, clientJar, game, session, "127.0.0.1",
-          recorder.listenPort(), relay == null ? 0 : relay.port(), stateC1, stateC2, runDir, twin);
+          recorder.listenPort(), relay == null ? 0 : relay.port(), stateC1, stateC2, runDir,
+          clientTimeout, twin);
       recorder.awaitFinished(exit == 0 ? 15 : 2);
       captured = relay != null ? WireStepRelay.tag(recorder.packets(), relay)
           : recorder.packetsWithArrivalTicks();
@@ -61,7 +61,7 @@ final class WireMultiRunner {
 
   private static int runDualClientHost(Path classesDir, Path clientJar, String game,
       String session, String host, int port, int stepPort, Path stateC1, Path stateC2,
-      Path runDir, TwinJava twin) throws Exception {
+      Path runDir, int clientTimeout, TwinJava twin) throws Exception {
     boolean is125 = "1.2.5".equals(game);
     String clientClasses = is125 ? "client125" : "client";
     String sessionClass = is125 ? "OfficialClient125MultiSession" : "OfficialClientMultiSession";
@@ -92,11 +92,7 @@ final class WireMultiRunner {
     ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(runDir.toFile()).inheritIO();
     TwinJava.stripDisplay(pb);
     Process proc = GameSlots.start(pb, "wire two-client host");
-    if (!proc.waitFor(120, TimeUnit.SECONDS)) {
-      proc.destroyForcibly();
-      return 124;
-    }
-    return proc.exitValue();
+    return WireClientTimeout.awaitClientExit(proc, clientTimeout);
   }
 
   private static String readState(Path path) throws Exception {

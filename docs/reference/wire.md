@@ -499,6 +499,11 @@ traces; `compare` reports the timing.
   `WORLDLINE_WIRE_USERNAME=WirePlayer`, `WORLDLINE_WIRE_GAME`, and `WORLDLINE_WIRE_STATE_OUT`
   (with `{host}`, `{port}`, `{state}` token expansion). Verified against an official Beta 1.7.3
   client wrapper (`status PASS`, 0 diffs across 905 lines).
+- **Client wall-clock limit (`120` s default)**: both the single-client runner and the two-client
+  host (`WireMultiRunner`) default to `120` s and return exit code `124` on expiry. Override it in
+  `1..3600` s with `--client-timeout SECONDS`, `-Dworldline.wire.client.timeout.seconds=SECONDS`, or
+  `WORLDLINE_WIRE_CLIENT_TIMEOUT_SECONDS=SECONDS` (CLI > system property > env); `WireOracle`'s
+  600 s outer budget grows automatically when the client limit exceeds 120 s.
 
 ### Lockstep Replay of a Recorded Protocol 14 Session
 

@@ -35,6 +35,11 @@ public final class WireCodecSelfTest {
   }
 
   private static void verifyCandidateTick() {
+    if (WireClientTimeout.resolve(null, null, null) != 120
+        || WireClientTimeout.resolve(null, null, "180") != 180
+        || WireClientTimeout.resolve(null, "240", "180") != 240
+        || WireClientTimeout.resolve(45, "240", "180") != 45)
+      throw new IllegalStateException("wire client timeout resolution drifted");
     if (!WireServerHandle.externalCommand("candidate", 0).equals(List.of("candidate"))
         || !WireServerHandle.externalCommand("candidate", 12001).equals(List.of("candidate", "--step-port", "12001")))
       throw new IllegalStateException("external server command lost its control port");

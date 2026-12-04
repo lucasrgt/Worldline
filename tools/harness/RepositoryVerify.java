@@ -54,7 +54,7 @@ final class RepositoryVerify {
                     "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
                     "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest",
                     "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
-                    "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest"))
+                    "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest", "WireClientTimeoutTest"))
                 harness(test);
             run(Arrays.asList("java", "-Xmx1g", "tools/harness/modscan/ModScan.java", "self-test")); });
         report.step("cross-oracle", () -> harness("CrossCheck"));

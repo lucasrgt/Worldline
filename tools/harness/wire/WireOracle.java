@@ -45,7 +45,8 @@ public final class WireOracle {
                 + "<verify|freeze|replay-verify|replay-freeze|record|login-marker|selftest|compare|"
                 + "furnace-handoff|furnace-stepped>"
                 + " [--game b1.7.3|1.2.5] [--multi|--session NAME|--all] [--free]"
-                + " [--server <exe>|--stepped-server <exe>] [--client <cmd>] [--out DIR]");
+                + " [--server <exe>|--stepped-server <exe>] [--client <cmd>]"
+                + " [--client-timeout SECONDS] [--out DIR]");
       }
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));
       boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
@@ -68,13 +69,19 @@ public final class WireOracle {
     String game = parseGame(arguments);
     Path clientJar = jarPath("artifacts/minecraft-" + game + "-client.properties");
     Path serverJar = jarPath("artifacts/minecraft-" + game + "-server.properties");
+    int clientWait = clientTimeout(arguments);
     Path classes = build(clientJar, serverJar, game,
         "selftest".equals(mode) || "compare".equals(mode));
     boolean sensitivity = mode.startsWith("sensitivity-");
     List<String> cmd = new ArrayList<>(List.of(
         javaTool("java"),
         "-Xms64m", "-Xmx1g",
-        "-Djava.awt.headless=true",
+        "-Djava.awt.headless=true"));
+    String timeoutProp = System.getProperty("worldline.wire.client.timeout.seconds");
+    if (timeoutProp != null && !timeoutProp.isBlank()) {
+      cmd.add("-Dworldline.wire.client.timeout.seconds=" + timeoutProp.trim());
+    }
+    cmd.addAll(List.of(
         "-cp", classes.resolve("proxy").toString(),
         sensitivity ? "WireSensitivityRunner" : "WireRunner",
         root.toString(),
@@ -93,9 +100,11 @@ public final class WireOracle {
     }
     Process process = pb.start();
     // Each furnace/replay leg bounds its own startup, client and save after acquiring host slots.
+    int extraClientWait = Math.max(0, clientWait - 120);
     int exit = sensitivity || "furnace-stepped".equals(mode) || mode.startsWith("replay-")
         ? process.waitFor()
-        : waitFor(process, "login-marker".equals(mode) ? 3600 : 600 + candidateStartup(arguments));
+        : waitFor(process, "login-marker".equals(mode)
+            ? 3600 : 600 + candidateStartup(arguments) + extraClientWait);
     if (exit != 0) {
       System.exit(exit);
     }
@@ -259,6 +268,39 @@ public final class WireOracle {
     boolean candidate = Arrays.asList(arguments).contains("--server")
         || Arrays.asList(arguments).contains("--stepped-server");
     return candidate && raw != null && !raw.isBlank() ? Integer.parseInt(raw.trim()) : 0;
+  }
+
+  private static int clientTimeout(String[] arguments) {
+    for (int i = 1; i < arguments.length; i++) {
+      if ("--client-timeout".equals(arguments[i])) {
+        if (i + 1 >= arguments.length) {
+          throw new IllegalArgumentException("--client-timeout requires SECONDS (1-3600)");
+        }
+        return parseClientTimeout(arguments[++i], "--client-timeout");
+      }
+    }
+    String prop = System.getProperty("worldline.wire.client.timeout.seconds");
+    if (prop != null && !prop.isBlank()) {
+      return parseClientTimeout(prop, "-Dworldline.wire.client.timeout.seconds");
+    }
+    String env = System.getenv("WORLDLINE_WIRE_CLIENT_TIMEOUT_SECONDS");
+    if (env != null && !env.isBlank()) {
+      return parseClientTimeout(env, "WORLDLINE_WIRE_CLIENT_TIMEOUT_SECONDS");
+    }
+    return 120;
+  }
+
+  private static int parseClientTimeout(String raw, String source) {
+    int seconds;
+    try {
+      seconds = Integer.parseInt(raw.trim());
+    } catch (NumberFormatException error) {
+      throw new IllegalArgumentException(source + " must be an integer between 1 and 3600: " + raw, error);
+    }
+    if (seconds < 1 || seconds > 3600) {
+      throw new IllegalArgumentException(source + " must be between 1 and 3600 (got " + seconds + ")");
+    }
+    return seconds;
   }
 
   private static int waitFor(Process process, int seconds) throws Exception {
