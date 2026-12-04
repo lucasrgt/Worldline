@@ -306,7 +306,7 @@ hazard.122=org/apache/commons/lang3/mutable/MutableObject#hashCode()I identity-h
 hazard.122.reason=StationAPI startup bookkeeping (identity-hash in commons-lang3-3.12.0); not reviewed site by site: the two processes of every case agree and the loader-neutral cases are compared with vanilla
 hazard.123=net/modificationstation/stationapi/api/registry/RegistryEntryList$Named#copyOf(Ljava/util/Map;)V hash-iteration:java/util/Map.keySet
 hazard.123.reason=StationAPI tag binding (hash-iteration in station-registry-api-v0-2.0.0-alpha.6.5-1.0.0.jar), reached since StatList init runs before stationapi_loadData: a bound tag copies its membership map and lists its keys, RegistryEntry references that hash by identity, 1 under -XX:hashCode=2; tag tests (isIn) do not depend on that order, the two processes of every case agree and the loader-neutral cases are compared with vanilla
-evidence.sha256=7e084a2c507929369d79db3f87c08c2ed8e7c20359012b816f1d1f7b21b46ede
+evidence.sha256=2db8fd0defcd1a96d7097beb22adae139fc4d6a5ea053ae5017e1df3a5a20257
 divergence=0
 neutral.differences=0
 neutral.divergences=14
