@@ -125,8 +125,10 @@ final class LockstepPlayerInputs {
         break;
       }
       case "click": {
+        LockstepScript.require(op.length == 5 || (op.length == 6 && "bad".equals(op[5])),
+            "click args: " + Arrays.toString(op));
         int slot = i(op[2]);
-        boolean bad = op.length > 5 && op[5].equals("bad");
+        boolean bad = op.length == 6;
         int[] predicted = slot == -999 ? null : game.containerSlot(client.connection, slot);
         byte[] nbt = bad || slot == -999 ? null : game.itemNbtWire(client.connection, false, slot);
         if (bad)

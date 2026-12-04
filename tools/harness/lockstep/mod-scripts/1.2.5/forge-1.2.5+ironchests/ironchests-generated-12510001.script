@@ -497,7 +497,7 @@ mod-seed 12510020
 @ 150 move 3 0.0 0 -0.2 1
 @ 150 set -11 ~-2 1 50 5
 @ 150 respawn 1
-@ 150 click 1 18 0 0 0 bad
+@ 150 click 1 18 0 0 bad
 @ 150 respawn 2
 @ 150 logout 2
 @ 150 respawn 3

@@ -477,14 +477,14 @@ digest-every 50
 @ 325 set 0 ~0 1 27 8
 @ 326 fluid -2 ~1 -10 water
 @ 327 set 2 ~-2 4 6 0
-@ 327 click 2 12 0 0 0 bad
+@ 327 click 2 12 0 0 bad
 @ 327 click 5 33 0 0
-@ 329 click 2 42 0 1 0 bad
+@ 329 click 2 42 0 1 bad
 @ 329 click 5 44 0 0
 @ 329 set -1 ~0 -4 56 0
 @ 331 click 5 33 0 0
 @ 333 slot 5 8
-@ 333 click 2 13 1 0 0 bad
+@ 333 click 2 13 1 0 bad
 @ 335 look 5 330 -46 1
 @ 335 use -6 ~0 -8 4 353 2 13
 @ 337 use-air 5
@@ -734,7 +734,7 @@ digest-every 50
 @ 584 click 2 38 0 1
 @ 587 click 2 31 0 0
 @ 587 set 6 ~-2 -12 52 0
-@ 589 click 2 2 1 1 0 bad
+@ 589 click 2 2 1 1 bad
 @ 589 use -12 ~-2 -8 5 305 4 12
 @ 591 click 5 2 0 1
 @ 593 close 5

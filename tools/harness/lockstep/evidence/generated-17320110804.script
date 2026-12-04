@@ -237,7 +237,7 @@ digest-every 50
 @ 183 click 2 22 1 0
 @ 185 click 2 24 1 0
 @ 185 set 7 ~-2 -3 96 0
-@ 187 click 2 21 1 0 0 bad
+@ 187 click 2 21 1 0 bad
 @ 189 close 2
 @ 189 set 5 ~0 -3 91 1
 @ 192 set 11 ~-1 11 30 0

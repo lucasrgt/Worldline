@@ -304,7 +304,6 @@ line @ target v2-4
   op targetop
   client uint
   type token
-# a sixth argument before bad shifts it out of the slot the parser reads (ignored)
 line @ click v2-4
   tick positive
   'click'
@@ -312,7 +311,6 @@ line @ click v2-4
   slot int
   button int
   shift bool01
-  stray int ?
   bad badflag ?
 line @ sneak v2-4
   tick positive

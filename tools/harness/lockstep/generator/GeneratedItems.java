@@ -63,7 +63,7 @@ final class GeneratedItems {
     for (int i = 0; i < 2 + random.nextInt(6); i++) {
       int slot = random.nextInt(12) == 0 ? -999 : random.nextInt(45);
       plan.at(t, "click" + plan.p(client) + " " + slot + " " + random.nextInt(2) + " "
-          + (random.nextInt(5) == 0 ? 1 : 0) + (random.nextInt(10) == 0 ? " 0 bad" : ""));
+          + (random.nextInt(5) == 0 ? 1 : 0) + (random.nextInt(10) == 0 ? " bad" : ""));
       t += 1 + random.nextInt(2);
     }
     // the model no longer knows the inventory exactly; keep it but stop trusting the hotbar 8 swap
