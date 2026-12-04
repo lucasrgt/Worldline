@@ -1,0 +1,24 @@
+render-scene 1
+# Fast-graphics thunderstorm at midnight with snow/rain biome boundary, held map, and active
+# lightning flash to exercise EntityRenderer.renderRainSnow, addRainParticles, setupFog,
+# getMouseOver, and RenderGlobal weather & sky passes.
+name cov-rain-snow-fog-ao
+world overworld
+seed 17320110707
+preload 4
+camera 48.5 ~2.0 48.5 120.0 10.0
+graphics fast
+ambient-occlusion 0
+render-distance 1
+gui-scale 2
+time 18000
+weather thunder
+partial-ticks 0.5
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+hotbar 0 358 1 0
+held 0
+projectile lightning 44.5 70.0 44.5

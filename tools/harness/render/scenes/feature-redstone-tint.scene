@@ -1,0 +1,25 @@
+render-scene 1
+# Visual criterion: metadata-driven redstone wire power color ramp. Looking straight down at a
+# fully powered (meta=15) redstone grid on obsidian; redstone-tint-off flattens power to dim red.
+name feature-redstone-tint
+world flat
+seed 17320110707
+preload 3
+camera 0.5 65.0 0.5 0.0 90.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -4 63 -4 4 63 4 49 0
+fill -2 64 -2 2 64 2 55 15
+block 0 64 0 76 5
+
+roi wire 310 120 232 240 4 4

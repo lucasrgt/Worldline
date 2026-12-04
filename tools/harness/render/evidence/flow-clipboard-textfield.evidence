@@ -1,0 +1,402 @@
+render-evidence 1
+scene flow-clipboard-textfield
+scene_sha256 24bdfad355dc9d26922ac1b26d256c0ef8561cb32f623ac5dc3bf2ca6952322e
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 8745b9964acc1cbbdee8f780596ce2dcea98ed69caa27461ff1623b1f7bbc45f
+non_black_pixels 404480
+channel_mean r=28.1399 g=22.9084 b=18.5530 a=253.5667
+hist_r_16 149096 168472 68268 1544 104 2352 11780 3940 0 0 2816 0 0 0 1016 532
+hist_g_16 229236 120120 36480 1544 104 2352 11780 3940 0 0 2816 0 0 0 1016 532
+hist_b_16 311912 53712 20212 1544 104 2352 11780 3940 0 0 2816 0 0 0 1016 532
+hist_a_16 0 0 0 0 0 0 0 0 0 0 0 0 6832 3416 0 399672
+luma_grid 32 18
+26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 26 26 26 26 27 41 68 58 59 58 39 27 26 26 26 26 27 25 27 26 26 26 26 27
+16 15 17 15 16 16 15 16 15 16 16 15 16 18 23 21 20 19 18 16 15 16 16 15 16 15 17 15 16 16 15 16
+13 12 13 12 12 12 12 13 12 12 13 12 13 12 13 12 12 12 12 13 12 12 13 12 13 12 13 12 12 12 12 13
+13 12 13 12 13 13 12 13 12 13 12 13 13 12 13 13 13 13 12 13 12 13 13 13 13 12 13 13 13 13 12 13
+13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 12 12 13 12 13 12 13 13 12 13 12 13 12 12 13 12 13
+13 12 13 12 13 12 13 13 12 13 13 13 13 12 13 12 13 12 13 13 12 13 13 13 13 12 13 12 13 12 13 13
+13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 13 12 13 12 13
+13 12 13 12 13 12 12 13 12 12 13 12 13 12 13 12 13 12 12 13 12 12 13 12 13 12 13 12 13 12 12 13
+13 12 13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 13 12 13 12 13 13 13 13 12 13 12 13 13 12 13
+13 12 13 12 12 12 12 13 12 13 13 12 13 12 13 12 12 12 12 13 12 13 13 12 13 12 13 12 12 12 12 13
+13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13
+13 12 13 12 12 12 12 13 12 13 12 12 13 12 13 12 12 12 12 12 12 13 12 12 13 12 13 12 12 12 12 12
+21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21
+26 25 26 26 29 38 51 51 51 53 53 51 53 50 39 31 74 97 101 106 108 106 105 109 105 100 98 54 26 26 25 26
+26 25 26 24 27 30 33 37 34 37 36 34 34 34 31 27 51 62 65 64 65 64 65 64 64 63 63 39 26 25 25 26
+27 25 27 26 32 52 64 61 52 34 33 48 65 63 48 34 86 115 115 115 120 126 127 116 115 115 115 61 26 27 25 26
+26 25 26 25 27 30 29 30 29 28 27 29 30 29 30 27 41 48 48 49 48 49 49 48 49 47 49 35 26 25 25 26
+probe home
+probe click 2
+gui click 2 at=213,142 from=GuiMainMenu to=GuiMultiplayer
+gui screen GuiMultiplayer w=427 h=240
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui button 1 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="mc:1"
+probe press 10 10
+gui press at=10,10 from=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=0 enabled=1 max=128 text="mc:1"
+probe type ignored
+gui type "ignored" on=GuiMultiplayer to=GuiMultiplayer
+probe press 213 128
+gui press at=213,128 from=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="mc:1"
+probe key 47 22
+gui key 47 char=22 on=GuiMultiplayer to=GuiMultiplayer
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="mc:"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="mc"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="m"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=0 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text=""
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+probe type [127.0.0.1]:1
+gui type "[127.0.0.1]:1" on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0.1]:1"
+probe click 0
+gui click 0 at=213,178 from=GuiMultiplayer to=GuiConnecting
+gui screen GuiConnecting w=427 h=240
+gui button 0 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui field cancelled=false
+probe click 0
+gui click 0 at=213,202 from=GuiConnecting to=GuiMainMenu
+gui screen GuiMainMenu w=427 h=240
+gui button 1 GuiButton x=113 y=108 w=200 h=20 enabled=1 visible=1 label="Singleplayer"
+gui button 2 GuiButton x=113 y=132 w=200 h=20 enabled=1 visible=1 label="Multiplayer"
+gui button 3 GuiButton x=113 y=156 w=200 h=20 enabled=1 visible=1 label="Mods and Texture Packs"
+gui button 0 GuiButton x=113 y=192 w=98 h=20 enabled=1 visible=1 label="Options..."
+gui button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+gui field splashText="The creeper is a spy!"
+gui field updateCounter=0.0
+probe click 2
+gui click 2 at=213,142 from=GuiMainMenu to=GuiMultiplayer
+gui screen GuiMultiplayer w=427 h=240
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui button 1 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0.1]:1"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0.1]:"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0.1]"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0.1"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0."
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0."
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127."
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[12"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[1"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="["
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=0 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text=""
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+probe type [127.0.0.1]
+gui type "[127.0.0.1]" on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0.1]"
+probe click 0
+gui click 0 at=213,178 from=GuiMultiplayer to=GuiConnecting
+gui screen GuiConnecting w=427 h=240
+gui button 0 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui field cancelled=false
+probe click 0
+gui click 0 at=213,202 from=GuiConnecting to=GuiMainMenu
+gui screen GuiMainMenu w=427 h=240
+gui button 1 GuiButton x=113 y=108 w=200 h=20 enabled=1 visible=1 label="Singleplayer"
+gui button 2 GuiButton x=113 y=132 w=200 h=20 enabled=1 visible=1 label="Multiplayer"
+gui button 3 GuiButton x=113 y=156 w=200 h=20 enabled=1 visible=1 label="Mods and Texture Packs"
+gui button 0 GuiButton x=113 y=192 w=98 h=20 enabled=1 visible=1 label="Options..."
+gui button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+gui field splashText="Limited edition!"
+gui field updateCounter=0.0
+probe click 2
+gui click 2 at=213,142 from=GuiMainMenu to=GuiMultiplayer
+gui screen GuiMultiplayer w=427 h=240
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui button 1 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0.1]"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0.1"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0."
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0.0"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0."
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127.0"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127."
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[127"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[12"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[1"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="["
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=0 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text=""
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+probe type [unclosed
+gui type "[unclosed" on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[unclosed"
+probe click 0
+gui click 0 at=213,178 from=GuiMultiplayer to=GuiConnecting
+gui screen GuiConnecting w=427 h=240
+gui button 0 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui field cancelled=false
+probe click 0
+gui click 0 at=213,202 from=GuiConnecting to=GuiMainMenu
+gui screen GuiMainMenu w=427 h=240
+gui button 1 GuiButton x=113 y=108 w=200 h=20 enabled=1 visible=1 label="Singleplayer"
+gui button 2 GuiButton x=113 y=132 w=200 h=20 enabled=1 visible=1 label="Multiplayer"
+gui button 3 GuiButton x=113 y=156 w=200 h=20 enabled=1 visible=1 label="Mods and Texture Packs"
+gui button 0 GuiButton x=113 y=192 w=98 h=20 enabled=1 visible=1 label="Options..."
+gui button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+gui field splashText="Superfragilisticexpialidocious!"
+gui field updateCounter=0.0
+probe click 2
+gui click 2 at=213,142 from=GuiMainMenu to=GuiMultiplayer
+gui screen GuiMultiplayer w=427 h=240
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui button 1 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[unclosed"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[unclose"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[unclos"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[unclo"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[uncl"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[unc"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[un"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="[u"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="["
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=0 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text=""
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+probe type 127.0.0.1:bad
+gui type "127.0.0.1:bad" on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0.0.1:bad"
+probe click 0
+gui click 0 at=213,178 from=GuiMultiplayer to=GuiConnecting
+gui screen GuiConnecting w=427 h=240
+gui button 0 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui field cancelled=false
+probe click 0
+gui click 0 at=213,202 from=GuiConnecting to=GuiMainMenu
+gui screen GuiMainMenu w=427 h=240
+gui button 1 GuiButton x=113 y=108 w=200 h=20 enabled=1 visible=1 label="Singleplayer"
+gui button 2 GuiButton x=113 y=132 w=200 h=20 enabled=1 visible=1 label="Multiplayer"
+gui button 3 GuiButton x=113 y=156 w=200 h=20 enabled=1 visible=1 label="Mods and Texture Packs"
+gui button 0 GuiButton x=113 y=192 w=98 h=20 enabled=1 visible=1 label="Options..."
+gui button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+gui field splashText="Survive!"
+gui field updateCounter=0.0
+probe click 2
+gui click 2 at=213,142 from=GuiMainMenu to=GuiMultiplayer
+gui screen GuiMultiplayer w=427 h=240
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui button 1 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0.0.1:bad"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0.0.1:ba"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0.0.1:b"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0.0.1:"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0.0.1"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0.0."
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0.0"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0."
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127.0"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127."
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="127"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="12"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="1"
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=0 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text=""
+probe key 14 8
+gui key 14 char=8 on=GuiMultiplayer to=GuiMultiplayer
+probe type a:b:c
+gui type "a:b:c" on=GuiMultiplayer to=GuiMultiplayer
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="a:b:c"
+probe click 0
+gui click 0 at=213,178 from=GuiMultiplayer to=GuiConnecting
+gui screen GuiConnecting w=427 h=240
+gui button 0 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui field cancelled=false
+probe click 0
+gui click 0 at=213,202 from=GuiConnecting to=GuiMainMenu
+gui screen GuiMainMenu w=427 h=240
+gui button 1 GuiButton x=113 y=108 w=200 h=20 enabled=1 visible=1 label="Singleplayer"
+gui button 2 GuiButton x=113 y=132 w=200 h=20 enabled=1 visible=1 label="Multiplayer"
+gui button 3 GuiButton x=113 y=156 w=200 h=20 enabled=1 visible=1 label="Mods and Texture Packs"
+gui button 0 GuiButton x=113 y=192 w=98 h=20 enabled=1 visible=1 label="Options..."
+gui button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+gui field splashText="Full of stars!"
+gui field updateCounter=0.0
+probe click 2
+gui click 2 at=213,142 from=GuiMainMenu to=GuiMultiplayer
+gui screen GuiMultiplayer w=427 h=240
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Connect"
+gui button 1 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui text field_22111_h x=113 y=118 w=200 h=20 focused=1 enabled=1 max=128 text="a:b:c"
+probe click 1
+gui click 1 at=213,202 from=GuiMultiplayer to=GuiMainMenu
+gui screen GuiMainMenu w=427 h=240
+gui button 1 GuiButton x=113 y=108 w=200 h=20 enabled=1 visible=1 label="Singleplayer"
+gui button 2 GuiButton x=113 y=132 w=200 h=20 enabled=1 visible=1 label="Multiplayer"
+gui button 3 GuiButton x=113 y=156 w=200 h=20 enabled=1 visible=1 label="Mods and Texture Packs"
+gui button 0 GuiButton x=113 y=192 w=98 h=20 enabled=1 visible=1 label="Options..."
+gui button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+gui field splashText="Full of stars!"
+gui field updateCounter=0.0
+probe click 1
+gui click 1 at=213,118 from=GuiMainMenu to=GuiSelectWorld
+gui screen GuiSelectWorld w=427 h=240
+gui button 1 GuiButton x=59 y=188 w=150 h=20 enabled=0 visible=1 label="Play Selected World"
+gui button 6 GuiButton x=59 y=212 w=70 h=20 enabled=0 visible=1 label="Rename"
+gui button 2 GuiButton x=139 y=212 w=70 h=20 enabled=0 visible=1 label="Delete"
+gui button 3 GuiButton x=217 y=188 w=150 h=20 enabled=1 visible=1 label="Create New World"
+gui button 0 GuiButton x=217 y=212 w=150 h=20 enabled=1 visible=1 label="Cancel"
+gui field deleting=false
+gui field field_22097_p="Must be converted!"
+gui field field_22098_o="World"
+gui field screenTitle="Select World"
+gui field selected=false
+gui field selectedWorld=-1
+gui slotlist worldSlotContainer amountScrolled=0.0 bottom=176 field_25123_p=true field_27261_r=0 field_27262_q=false height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=36 right=427 scrollDownButtonID=5 scrollMultiplier=0.0 scrollUpButtonID=4 selectedElement=-1 top=32 width=427
+probe click 3
+gui click 3 at=292,198 from=GuiSelectWorld to=GuiCreateWorld
+gui screen GuiCreateWorld w=427 h=240
+gui button 0 GuiButton x=113 y=168 w=200 h=20 enabled=1 visible=1 label="Create New World"
+gui button 1 GuiButton x=113 y=192 w=200 h=20 enabled=1 visible=1 label="Cancel"
+gui field createClicked=false
+gui field folderName="New World"
+gui text textboxSeed x=113 y=116 w=200 h=20 focused=0 enabled=1 max=0 text=""
+gui text textboxWorldName x=113 y=60 w=200 h=20 focused=1 enabled=1 max=32 text="New World"
+probe key 47 22
+gui key 47 char=22 on=GuiCreateWorld to=GuiCreateWorld
+probe key 14 8
+gui key 14 char=8 on=GuiCreateWorld to=GuiCreateWorld
+gui field folderName="New Worl"
+gui text textboxWorldName x=113 y=60 w=200 h=20 focused=1 enabled=1 max=32 text="New Worl"
+probe click 1
+gui click 1 at=213,202 from=GuiCreateWorld to=GuiSelectWorld
+gui screen GuiSelectWorld w=427 h=240
+gui button 1 GuiButton x=59 y=188 w=150 h=20 enabled=0 visible=1 label="Play Selected World"
+gui button 6 GuiButton x=59 y=212 w=70 h=20 enabled=0 visible=1 label="Rename"
+gui button 2 GuiButton x=139 y=212 w=70 h=20 enabled=0 visible=1 label="Delete"
+gui button 3 GuiButton x=217 y=188 w=150 h=20 enabled=1 visible=1 label="Create New World"
+gui button 0 GuiButton x=217 y=212 w=150 h=20 enabled=1 visible=1 label="Cancel"
+gui field deleting=false
+gui field field_22097_p="Must be converted!"
+gui field field_22098_o="World"
+gui field screenTitle="Select World"
+gui field selected=false
+gui field selectedWorld=-1
+gui slotlist worldSlotContainer amountScrolled=0.0 bottom=176 field_25123_p=true field_27261_r=0 field_27262_q=false height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=36 right=427 scrollDownButtonID=5 scrollMultiplier=0.0 scrollUpButtonID=4 selectedElement=-1 top=32 width=427
+end 402

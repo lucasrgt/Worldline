@@ -89,7 +89,7 @@ renderer:RenderManager	renderer	net/minecraft/src/RenderManager	rendering	COVERE
 renderer:RenderMinecart	renderer	net/minecraft/src/RenderMinecart	rendering	COVERED	tools/harness/render/evidence/entities-objects.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderPainting	renderer	net/minecraft/src/RenderPainting	rendering	COVERED	tools/harness/render/evidence/entities-objects.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderPig	renderer	net/minecraft/src/RenderPig	rendering	COVERED	tools/harness/render/evidence/entities-passive.evidence;smokes/b173-native-entity-render-cycle
-renderer:RenderPlayer	renderer	net/minecraft/src/RenderPlayer	rendering	PARTIAL	tools/harness/render/evidence/gui-inventory.evidence;tools/harness/render/evidence/anim-remote-player-gear.evidence
+renderer:RenderPlayer	renderer	net/minecraft/src/RenderPlayer	rendering	COVERED	tools/harness/render/evidence/gui-inventory.evidence;tools/harness/render/evidence/anim-remote-player-gear.evidence;tools/harness/render/evidence/anim-player-cloak-ears-sleep.evidence
 renderer:RenderSheep	renderer	net/minecraft/src/RenderSheep	rendering	COVERED	tools/harness/render/evidence/entities-passive.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderSlime	renderer	net/minecraft/src/RenderSlime	rendering	COVERED	tools/harness/render/evidence/entities-hostile.evidence;smokes/b173-native-entity-render-cycle
 renderer:RenderSnowball	renderer	net/minecraft/src/RenderSnowball	rendering	COVERED	smokes/b173-native-entity-render-cycle;tools/harness/render/evidence/anim-thrown-projectiles.evidence

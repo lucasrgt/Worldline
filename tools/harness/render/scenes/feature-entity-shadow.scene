@@ -1,0 +1,26 @@
+render-scene 1
+# Visual criterion: projected entity ground shadow on white wool. Spider (shadowSize=1.0,
+# height=0.9) casts a wide circular shadow onto the white wool floor in front of its legs,
+# darkening shadow relative to unshadowed floor to the side.
+name feature-entity-shadow
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 -0.2 0.0 35.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -8 63 -4 8 63 10 35 0
+mob Spider 0.5 64.0 2.2 180.0
+
+roi floor 70 268 84 44 2 2
+roi shadow 385 268 84 44 2 2

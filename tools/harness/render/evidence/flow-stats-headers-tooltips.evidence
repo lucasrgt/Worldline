@@ -1,0 +1,136 @@
+render-evidence 1
+scene flow-stats-headers-tooltips
+scene_sha256 6d23906c3ebb29dda45061d9366cd280c6f4e4705cab22318014486e20979664
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 f40054db42dce996fb3f1ebff99be3b700ff99f64621574f20aa51a2b8f99be6
+non_black_pixels 404176
+channel_mean r=32.8381 g=27.9292 b=23.6395 a=253.5667
+hist_r_16 144046 159294 61060 2760 400 6716 18632 5900 4448 284 1992 72 40 48 1164 3064
+hist_g_16 220356 112516 31468 2912 576 6748 18456 5808 4256 284 1992 104 96 48 1252 3048
+hist_b_16 298560 50528 16148 2628 300 6544 18324 5828 4236 316 2048 72 128 32 1180 3048
+hist_a_16 0 0 0 0 0 0 0 0 0 0 0 0 6832 3416 0 399672
+luma_grid 32 18
+26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26 42 42 64 66 54 58 60 67 64 62 59 41
+27 25 27 26 26 26 26 27 26 26 26 26 27 25 57 65 66 47 26 27 47 55 63 76 73 69 38 39 41 43 39 38
+16 15 16 16 16 16 16 16 15 16 16 15 16 15 20 22 21 21 16 16 24 24 24 24 24 24 24 24 24 24 24 25
+13 12 13 12 13 12 13 13 12 13 13 13 13 12 13 12 13 12 13 13 12 13 13 13 13 12 13 12 13 12 13 13
+13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 13 12 13 12 13 12 13 13 12 13 12 13 13 12 13 12 13
+13 12 13 12 13 12 12 13 12 12 13 12 13 12 13 119 74 12 34 129 40 23 68 129 13 12 13 12 13 12 12 13
+13 12 13 12 13 13 12 13 12 13 13 57 32 12 13 52 39 13 20 50 23 13 28 61 13 12 13 12 13 13 12 13
+13 12 13 12 12 12 12 13 12 13 14 117 54 12 13 12 36 12 12 19 20 13 13 46 13 12 13 12 12 12 12 13
+13 13 13 13 13 13 13 13 13 13 14 112 54 13 13 13 29 13 13 19 20 13 13 35 13 13 13 13 13 13 13 13
+13 12 13 13 12 12 12 13 12 13 14 100 52 12 13 13 20 12 12 16 16 13 13 19 13 12 13 13 12 12 12 13
+13 12 13 12 13 12 12 13 12 13 14 116 52 12 13 12 32 12 12 24 24 13 12 35 13 12 13 12 13 12 12 13
+13 12 13 13 13 13 12 13 12 13 13 13 13 12 13 13 13 13 12 13 12 13 13 13 13 12 13 13 13 13 12 13
+13 12 12 12 12 12 12 13 12 12 12 12 13 12 12 12 12 12 12 13 12 12 12 12 12 12 12 12 12 12 12 13
+21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21 21
+26 25 26 26 61 97 100 108 105 105 97 83 55 97 97 109 107 101 97 92 48 98 97 104 108 100 97 96 26 26 25 26
+26 25 26 24 46 65 67 67 66 67 65 58 42 65 66 67 65 63 63 60 34 63 63 65 65 63 63 63 26 25 25 26
+27 25 27 26 26 27 25 26 25 26 26 25 27 25 27 26 86 115 115 115 115 129 123 115 115 115 115 61 26 27 25 26
+26 25 26 25 26 25 25 26 25 25 26 25 26 25 26 25 41 48 48 49 48 49 49 48 49 47 49 35 26 25 25 26
+probe stat 16777217 42
+extra stat 16777217 +42
+probe stat 16777218 18
+extra stat 16777218 +18
+probe stat 16777219 30
+extra stat 16777219 +30
+probe stat 16777220 99
+extra stat 16777220 +99
+probe stat 16777221 15
+extra stat 16777221 +15
+probe stat 16777228 24
+extra stat 16777228 +24
+probe stat 16842757 64
+extra stat 16842757 +64
+probe stat 16842802 32
+extra stat 16842802 +32
+probe stat 16843030 1
+extra stat 16843030 +1
+probe stat 16843028 2
+extra stat 16843028 +2
+probe stat 16908289 20
+extra stat 16908289 +20
+probe stat 16908292 45
+extra stat 16908292 +45
+probe stat 16908566 55
+extra stat 16908566 +55
+probe stat 16908564 14
+extra stat 16908564 +14
+probe stat 16974094 2
+extra stat 16974094 +2
+probe click 6
+gui click 6 at=264,102 from=GuiIngameMenu to=GuiStats
+gui screen GuiStats w=427 h=240
+gui button 0 GuiButton x=217 y=212 w=150 h=20 enabled=1 visible=1 label="Done"
+gui button 1 GuiButton x=59 y=188 w=100 h=20 enabled=1 visible=1 label="General"
+gui button 2 GuiButton x=167 y=188 w=100 h=20 enabled=1 visible=1 label="Blocks"
+gui button 3 GuiButton x=275 y=188 w=100 h=20 enabled=1 visible=1 label="Items"
+gui field field_27154_i="Statistics"
+gui slotlist field_27150_m amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=0.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+gui slotlist field_27151_l amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=0 field_27262_q=false height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=10 right=427 scrollDownButtonID=1 scrollMultiplier=0.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+gui slotlist field_27155_p amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=0 field_27262_q=false height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=10 right=427 scrollDownButtonID=1 scrollMultiplier=0.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+gui slotlist field_27157_n amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=0.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+probe click 2
+gui click 2 at=217,198 from=GuiStats to=GuiStats
+gui slotlist field_27155_p amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=0.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+probe slot-drag 198 42 198 42
+extra slot-drag 198,42->198,42
+gui slotlist field_27155_p amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-1.0 lastClicked=0 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=1.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+gui slotlist field_27157_n amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-1.0 lastClicked=0 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=1.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+probe slot-drag 198 42 198 42
+extra slot-drag 198,42->198,42
+probe slot-drag 248 42 248 42
+extra slot-drag 248,42->248,42
+probe slot-drag 248 42 248 42
+extra slot-drag 248,42->248,42
+probe slot-drag 298 42 298 42
+extra slot-drag 298,42->298,42
+probe slot-drag 298 42 298 42
+extra slot-drag 298,42->298,42
+probe slot-drag 210 42 210 42
+extra slot-drag 210,42->210,42
+probe slot-drag 260 42 260 42
+extra slot-drag 260,42->260,42
+probe slot-drag 310 42 310 42
+extra slot-drag 310,42->310,42
+probe slot-drag 155 66 155 66
+extra slot-drag 155,66->155,66
+gui slotlist field_27155_p amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-1.0 lastClicked=1310040000000 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=1.0 scrollUpButtonID=1 selectedElement=0 top=32 width=427
+gui slotlist field_27157_n amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-1.0 lastClicked=1310040000000 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=1.0 scrollUpButtonID=1 selectedElement=0 top=32 width=427
+probe slot-drag 210 80 210 130
+extra slot-drag 210,80->210,130
+gui slotlist field_27155_p amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-1.0 lastClicked=1310040000000 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=1.0 scrollUpButtonID=1 selectedElement=1 top=32 width=427
+gui slotlist field_27157_n amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-1.0 lastClicked=1310040000000 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=1.0 scrollUpButtonID=1 selectedElement=1 top=32 width=427
+probe slot-drag 210 10 210 10
+extra slot-drag 210,10->210,10
+probe click 3
+gui click 3 at=325,198 from=GuiStats to=GuiStats
+gui slotlist field_27155_p amountScrolled=0.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-2.0 lastClicked=0 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=0.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+probe slot-drag 198 42 198 42
+extra slot-drag 198,42->198,42
+gui slotlist field_27150_m amountScrolled=-30.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-1.0 lastClicked=0 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=1.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+gui slotlist field_27155_p amountScrolled=-30.0 bottom=176 field_25123_p=false field_27261_r=20 field_27262_q=true height=240 initialClickY=-1.0 lastClicked=0 left=0 posZ=20 right=427 scrollDownButtonID=1 scrollMultiplier=1.0 scrollUpButtonID=1 selectedElement=-1 top=32 width=427
+probe slot-drag 198 42 198 42
+extra slot-drag 198,42->198,42
+probe slot-drag 248 42 248 42
+extra slot-drag 248,42->248,42
+probe slot-drag 298 42 298 42
+extra slot-drag 298,42->298,42
+probe slot-drag 210 42 210 42
+extra slot-drag 210,42->210,42
+probe slot-drag 260 42 260 42
+extra slot-drag 260,42->260,42
+probe slot-drag 310 42 310 42
+extra slot-drag 310,42->310,42
+probe slot-drag 155 66 155 66
+extra slot-drag 155,66->155,66
+probe mouse 155 66 0
+state mouse 155 66 button=0
+end 136

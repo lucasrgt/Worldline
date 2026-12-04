@@ -1,0 +1,97 @@
+render-evidence 1
+scene flow-main-menu-keys
+scene_sha256 f3c2a3813a16242392d1fd8b6abe2d69c132c69f9d13d024688aca7dbb952d5d
+resolution 854 480
+egl_platform EGL_PLATFORM_SURFACELESS_MESA
+gl_vendor Mesa
+gl_renderer llvmpipe (LLVM 23.1.5, 256 bits)
+gl_version 4.6 (Compatibility Profile) Mesa 26.3.1-arch3.1
+jdk 21
+client_jar_sha256 af1fa04b8006d3ef78c7e24f8de4aa56f439a74d7f314827529062d5bab6db4c
+no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0
+rgba_sha256 82f48d8a66704fb724f4ee3d9e4dcc11a02238510ffbbe1b854a07c921477aa5
+non_black_pixels 402944
+channel_mean r=53.2233 g=45.6951 b=39.3392 a=255.0000
+hist_r_16 18986 168198 135384 4775 272 8227 31696 11024 898 0 22317 1274 0 0 3506 3363
+hist_g_16 59748 208158 54662 4775 272 8227 31696 11922 0 0 23591 0 0 1094 2412 3363
+hist_b_16 185106 129407 11217 3344 272 8227 31696 11922 0 11397 12194 0 0 1094 2412 1632
+hist_a_16 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 409920
+luma_grid 32 18
+35 33 32 31 37 31 32 30 25 26 25 25 26 24 26 25 25 25 25 26 25 26 25 25 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 26 26 26 26 27 25 27 26 26 26 26 27 26 26 26 26 27 25 27 26 26 26 26 27
+26 25 26 26 25 26 73 50 88 87 86 71 88 103 84 93 88 79 106 88 101 82 111 70 82 99 39 26 26 26 25 26
+26 25 26 24 26 25 135 130 151 127 122 137 121 152 82 127 22 84 145 110 126 125 151 89 49 145 87 24 26 25 25 26
+27 25 27 26 26 39 90 57 104 119 102 58 91 117 88 99 99 85 98 98 107 126 120 69 53 109 33 26 26 27 25 26
+26 25 26 25 26 25 29 22 27 26 26 24 28 30 29 26 30 26 58 79 75 72 41 25 23 27 26 25 26 25 25 26
+26 25 26 25 26 25 25 26 25 26 25 26 26 25 26 25 26 25 63 60 27 26 25 26 26 25 26 25 26 25 25 26
+26 25 26 26 25 26 25 26 25 26 26 24 26 25 26 26 25 26 25 26 25 26 26 24 26 25 26 26 25 26 25 26
+27 25 26 26 26 26 26 27 58 97 97 97 98 102 108 109 107 108 98 97 97 97 97 51 26 26 26 26 26 26 26 27
+26 24 26 26 25 26 25 26 43 63 64 63 64 65 64 65 65 66 63 64 64 63 64 39 26 24 26 26 25 26 25 26
+26 25 26 25 26 25 25 27 67 115 115 115 115 117 127 127 128 124 115 115 115 115 115 58 26 25 26 25 26 25 25 27
+26 25 26 26 26 26 25 26 45 70 70 70 69 69 70 69 70 70 70 70 70 70 70 42 26 25 26 26 26 26 26 26
+26 24 26 25 25 25 25 26 66 111 111 120 123 119 120 121 122 122 118 124 117 110 110 56 26 24 26 25 25 25 25 26
+27 25 27 26 26 26 26 27 45 70 68 70 69 69 71 69 70 69 70 70 69 70 69 42 27 25 27 26 26 26 26 27
+26 25 26 26 25 26 25 26 60 99 99 99 99 99 108 109 110 101 99 99 99 98 99 52 26 25 26 26 26 26 25 26
+26 25 26 24 26 25 25 26 24 26 25 26 26 25 26 24 26 25 25 27 24 26 25 26 26 25 26 24 26 25 25 26
+27 25 27 26 26 27 25 26 25 26 26 25 27 25 27 26 26 27 25 26 25 26 27 25 27 25 27 26 26 27 25 26
+26 25 26 25 26 25 25 26 25 25 26 25 26 25 26 25 26 60 71 70 59 68 70 60 81 59 55 56 72 64 68 63
+probe key 1 0
+gui key 1 char=0 on=GuiMainMenu to=GuiMainMenu
+gui screen GuiMainMenu w=427 h=240
+gui button 1 GuiButton x=113 y=108 w=200 h=20 enabled=1 visible=1 label="Singleplayer"
+gui button 2 GuiButton x=113 y=132 w=200 h=20 enabled=1 visible=1 label="Multiplayer"
+gui button 3 GuiButton x=113 y=156 w=200 h=20 enabled=1 visible=1 label="Mods and Texture Packs"
+gui button 0 GuiButton x=113 y=192 w=98 h=20 enabled=1 visible=1 label="Options..."
+gui button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+gui field splashText="Jag känner en bot!"
+gui field updateCounter=0.0
+probe key 28 13
+gui key 28 char=13 on=GuiMainMenu to=GuiMainMenu
+probe clock-date 2011-11-10
+extra clock-date 2011-11-10
+probe reopen-main-menu
+extra reopen-main-menu
+gui field splashText="The creeper is a spy!"
+probe clock-date 2011-11-09
+extra clock-date 2011-11-09
+probe reopen-main-menu
+extra reopen-main-menu
+gui field splashText="Happy birthday, ez!"
+probe clock-date 2011-06-02
+extra clock-date 2011-06-02
+probe reopen-main-menu
+extra reopen-main-menu
+gui field splashText="Superfragilisticexpialidocious!"
+probe clock-date 2011-06-01
+extra clock-date 2011-06-01
+probe reopen-main-menu
+extra reopen-main-menu
+gui field splashText="Happy birthday, Notch!"
+probe clock-date 2011-12-25
+extra clock-date 2011-12-25
+probe reopen-main-menu
+extra reopen-main-menu
+gui field splashText="Full of stars!"
+probe clock-date 2011-01-02
+extra clock-date 2011-01-02
+probe reopen-main-menu
+extra reopen-main-menu
+gui field splashText="Wow!"
+probe clock-date 2011-01-01
+extra clock-date 2011-01-01
+probe reopen-main-menu
+extra reopen-main-menu
+gui field splashText="Happy new year!"
+probe set mc Minecraft.hideQuitButton true
+state mc Minecraft.hideQuitButton=true
+probe clock-date 2011-12-24
+extra clock-date 2011-12-24
+probe reopen-main-menu
+extra reopen-main-menu
+gui button 0 GuiButton x=113 y=180 w=200 h=20 enabled=1 visible=1 label="Options..."
+gui field splashText="Merry X-mas!"
+gui gone button 4 GuiButton x=215 y=192 w=98 h=20 enabled=1 visible=1 label="Quit Game"
+probe update 4
+gui update 4 on=GuiMainMenu
+gui field updateCounter=4.0
+end 97

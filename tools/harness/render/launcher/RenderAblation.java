@@ -90,9 +90,12 @@ final class RenderAblation {
 
   private static Map<String, List<Site>> merged() {
     Map<String, List<Site>> all = new java.util.HashMap<>(CORE);
-    for (Map.Entry<String, List<Site>> entry : RenderAblationSky.ENTRIES.entrySet()) {
-      if (all.put(entry.getKey(), entry.getValue()) != null) {
-        throw new IllegalStateException("duplicate ablation " + entry.getKey());
+    for (Map<String, List<Site>> extra : List.of(RenderAblationSky.ENTRIES,
+        RenderAblationVulkan.ENTRIES)) {
+      for (Map.Entry<String, List<Site>> entry : extra.entrySet()) {
+        if (all.put(entry.getKey(), entry.getValue()) != null) {
+          throw new IllegalStateException("duplicate ablation " + entry.getKey());
+        }
       }
     }
     return Map.copyOf(all);

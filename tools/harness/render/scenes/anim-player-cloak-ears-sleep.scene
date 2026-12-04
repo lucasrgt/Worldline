@@ -1,0 +1,60 @@
+render-scene 2
+# Remote player full feature closure: deadmau5 skin/ears and procedural cape downloaded strictly
+# via localhost loopback through ThreadDownloadImage and ImageBufferDownload, ItemTool (pickaxe/
+# shovel), ItemHoe, fishing rod, pumpkin helmet, cloak releaseImageData, and two sleeping players
+# in orthogonal beds (RenderPlayer sleeping pose + ModelBiped.renderCloak + renderEars).
+name anim-player-cloak-ears-sleep
+world flat
+seed 17320110707
+preload 4
+camera 0.0 65.5 -2.2 0.0 14.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 18000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 0
+health 20
+air 300
+sequence ticks=24 step=2 partials=0.0,0.5
+
+# Lit flat stage with two beds (south-facing and west-facing)
+fill -6 63 0 6 63 8 43 0
+block -4 63 2 89 0
+block 0 63 2 89 0
+block 4 63 2 89 0
+block -4 63 6 89 0
+block 0 63 6 89 0
+block 4 63 6 89 0
+block 1 64 5 26 0
+block 1 64 6 26 8
+block 3 64 5 26 1
+block 2 64 5 26 9
+
+# 0: deadmau5 with Diamond Pickaxe (ItemTool), procedural skin+ears and cape
+other-player deadmau5 -2.5 64.0 4.5 180.0 held=278
+# 1: ToolBearer with Iron Shovel (ItemTool), pumpkin helmet, cape, switching tools
+other-player ToolBearer -0.8 64.0 4.5 180.0 held=256
+# 2..3: Sleepers in the two beds
+other-player SleeperA 1.5 64.0 5.5 180.0
+other-player SleeperB 3.5 64.0 5.5 180.0
+
+event 0 probe download-skin deadmau5 skin
+event 0 probe download-skin deadmau5 cloak
+event 0 probe download-skin ToolBearer cloak
+event 0 equip 1 4 86
+event 0 probe sleep-other SleeperA 1 64 5
+event 0 probe sleep-other SleeperB 3 64 5
+event 4 move-player 0 -2.5 64.0 3.0 180.0 6
+event 6 equip 1 0 290
+event 8 swing 0
+event 10 sneak 0 1
+event 12 equip 1 0 346
+event 14 move-player 0 -2.5 64.0 4.8 0.0 6
+event 16 equip 1 0 345
+event 18 probe release-skin ToolBearer cloak
+event 20 sneak 0 0
+event 20 equip 1 0 17

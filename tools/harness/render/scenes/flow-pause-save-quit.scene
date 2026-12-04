@@ -1,0 +1,24 @@
+render-scene 1
+# Exercises GuiIngameMenu updateScreen past 20 frames (hiding Saving level..) and clicking Save
+# and quit to title (id=1 -> changeWorld1(null) -> GuiMainMenu).
+name flow-pause-save-quit
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen pause
+hide-gui 0
+health 20
+air 300
+
+probe widgets
+probe update 25
+probe click 1
+probe widgets

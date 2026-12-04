@@ -1,0 +1,41 @@
+render-scene 1
+# Achievement tree with chained unlocks, special gold-border achievement (flyPig), locked
+# child/grandchild states, map dragging to boundary clamps, and hovering unlocked/locked nodes
+# (GuiAchievements + FontRenderer word wrapping func_27277_a / func_27278_a).
+name flow-achievements-edges-wrap
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen achievements
+hide-gui 0
+health 20
+air 300
+
+# Unlock openInventory (5242880), mineWood (5242881), buildWorkBench (5242882),
+# buildPickaxe (5242883), buildFurnace (5242884), acquireIron (5242885),
+# buildSword (5242892), killEnemy (5242893), killCow (5242894), flyPig (5242895)
+probe-before stat 5242880 1
+probe-before stat 5242881 1
+probe-before stat 5242882 1
+probe-before stat 5242883 1
+probe-before stat 5242884 1
+probe-before stat 5242885 1
+probe-before stat 5242892 1
+probe-before stat 5242893 1
+probe-before stat 5242894 1
+probe-before stat 5242895 1
+
+probe slot-drag 200 120 50 120
+probe slot-drag 50 120 380 120
+probe slot-drag 200 50 200 190
+probe slot-drag 200 190 200 40
+probe mouse 213 117 0
+probe update 6

@@ -1,0 +1,151 @@
+render-scene 1
+# Block coverage: floating fire on 4 walls and ceiling (both parities), cactus face culling,
+# beds in all 4 directions (head/foot, exposed/occluded), all 10 rail shapes plus powered and
+# detector rails, wood/iron doors across metadata, and falling sand in dark vs bright boxes.
+name cov-blocks-fire-cactus-beds-rails
+world flat
+seed 17320110707
+preload 3
+camera 0.5 66.0 -3.5 0.0 18.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -12 63 -6 12 63 14 1 0
+
+# Floating fire at y=65 (air at y=64) surrounded on -X/+X/-Z/+Z/+Y by wooden planks (5)
+# Across x=-3..0 covering both parities of (x+y+z)&1, (x/2+y/2+z/2)&1, and ceiling parity
+fill -4 65 2 1 65 4 5 0
+fill -4 66 2 1 66 4 5 0
+block -3 65 3 51 0
+block -2 65 3 51 0
+block -1 65 3 51 0
+block 0 65 3 51 0
+block -3 64 3 0 0
+block -2 64 3 0 0
+block -1 64 3 0 0
+block 0 64 3 0 0
+# Separate isolated floating fire surrounded on all 4 sides + ceiling individually
+fill 2 65 2 4 66 4 5 0
+block 3 65 3 51 0
+block 3 64 3 0 0
+fill 5 65 2 7 66 4 5 0
+block 6 65 3 51 0
+block 6 64 3 0 0
+
+# Cactus exposed and occluded on all 6 faces (RenderBlocks#func_1230_b)
+block -6 64 3 12 0
+block -6 65 3 81 0
+block -6 66 3 81 0
+block -8 64 3 1 0
+block -8 66 3 1 0
+block -9 65 3 1 0
+block -7 65 3 1 0
+block -8 65 2 1 0
+block -8 65 4 1 0
+block -8 65 3 81 0
+
+# Beds (id=26) in all 4 directions (head 0..3, foot 8..11) both exposed and flanked by stone
+block -6 64 6 26 0
+block -5 64 6 26 8
+block -4 64 6 26 1
+block -3 64 6 26 9
+block -2 64 6 26 2
+block -1 64 6 26 10
+block 0 64 6 26 3
+block 1 64 6 26 11
+# Stone blocks adjacent to occluded beds in all 4 directions
+fill -6 64 8 2 64 8 1 0
+fill -6 64 10 2 64 10 1 0
+block -7 64 9 1 0
+block -6 64 9 26 0
+block -5 64 9 1 0
+block -4 64 9 26 1
+block -3 64 9 1 0
+block -2 64 9 26 2
+block -1 64 9 1 0
+block 0 64 9 26 3
+block 1 64 9 1 0
+
+# Rails: regular (66) meta 0..9, powered (27) meta 0..5 & 8..13, detector (28) meta 0..5 & 8..13
+block -6 64 1 66 0
+block -5 64 1 66 1
+block -4 64 1 66 2
+block -3 64 1 66 3
+block -2 64 1 66 4
+block -1 64 1 66 5
+block 0 64 1 66 6
+block 1 64 1 66 7
+block 2 64 1 66 8
+block 3 64 1 66 9
+block -6 64 0 27 0
+block -5 64 0 27 1
+block -4 64 0 27 2
+block -3 64 0 27 3
+block -2 64 0 27 4
+block -1 64 0 27 5
+block 0 64 0 27 8
+block 1 64 0 27 9
+block 2 64 0 27 10
+block 3 64 0 27 11
+block 4 64 0 27 12
+block 5 64 0 27 13
+block -6 64 -1 28 0
+block -5 64 -1 28 1
+block -4 64 -1 28 2
+block -3 64 -1 28 3
+block -2 64 -1 28 4
+block -1 64 -1 28 5
+block 0 64 -1 28 8
+block 1 64 -1 28 9
+block 2 64 -1 28 10
+block 3 64 -1 28 11
+block 4 64 -1 28 12
+block 5 64 -1 28 13
+
+# Wood (64) and iron (71) doors across open/closed/top/bottom facings
+block 6 64 6 64 0
+block 6 65 6 64 8
+block 7 64 6 64 1
+block 7 65 6 64 9
+block 8 64 6 64 2
+block 8 65 6 64 10
+block 9 64 6 64 3
+block 9 65 6 64 11
+block 6 64 8 64 4
+block 6 65 8 64 12
+block 7 64 8 64 5
+block 7 65 8 64 13
+block 8 64 8 71 6
+block 8 65 8 71 14
+block 9 64 8 71 7
+block 9 65 8 71 15
+
+# Falling sand in bright daylight surrounded by solid stone (var12 < var11)
+block 5 64 11 1 0
+block 5 66 11 1 0
+block 4 65 11 1 0
+block 6 65 11 1 0
+block 5 65 10 1 0
+block 5 65 12 1 0
+falling 12 5.5 65.5 11.5
+
+# Falling sand in dark stone enclosure with glowstone on all 6 faces (var12 > var11)
+fill -10 64 9 -6 68 13 1 0
+fill -9 65 10 -7 67 12 0 0
+block -8 65 11 89 0
+block -8 67 11 89 0
+block -9 66 11 89 0
+block -7 66 11 89 0
+block -8 66 10 89 0
+block -8 66 12 89 0
+falling 12 -7.5 66.5 11.5
+falling 13 2.5 66.5 5.5

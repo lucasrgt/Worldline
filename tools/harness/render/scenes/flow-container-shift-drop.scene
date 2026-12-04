@@ -1,0 +1,39 @@
+render-scene 1
+# GuiContainer mouse & keyboard branches: left/right shift-click transfers, right-click split,
+# clicking outside container bounds (-999 drop stack / drop one), middle-click no-op, clicking
+# non-slot background (-1), inventory close via E key, and GuiIngameMenu Save/Pause/Back paths.
+name flow-container-shift-drop
+world flat
+seed 17320110707
+preload 3
+camera 0.5 64.0 0.5 0.0 0.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen inventory
+hide-gui 0
+health 20
+air 300
+hotbar 0 1 64 0
+hotbar 1 5 32 0
+hotbar 2 278 1 50
+inv 9 4 48 0
+inv 10 35 16 14
+
+probe key-hold 42 1
+probe slot 9 0
+probe key-hold 42 0
+probe key-hold 54 1
+probe slot 36 0
+probe key-hold 54 0
+probe slot 37 1
+probe press-btn 20 20 0
+probe slot 38 0
+probe press-btn 20 20 1
+probe press-btn 20 20 2
+probe press-btn 140 50 0
+probe key 18 101

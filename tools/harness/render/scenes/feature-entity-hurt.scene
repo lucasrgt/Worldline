@@ -1,0 +1,25 @@
+render-scene 1
+# Visual criterion: entity damage red overlay tint. White sheep broadside at hurt=7 in daylight;
+# hurt-tint-off removes the 0.4 alpha red overlay on the wool flank.
+name feature-entity-hurt
+world flat
+seed 17320110707
+preload 3
+camera 0.5 63.2 0.2 0.0 0.0
+graphics fast
+render-distance 1
+gui-scale 2
+time 6000
+weather clear
+partial-ticks 0.0
+ticks 200
+screen none
+hide-gui 1
+health 20
+air 300
+
+fill -4 63 -2 4 63 6 1 0
+fill -4 64 5 4 68 5 49 0
+mob Sheep 0.5 64.0 2.2 90.0 hurt=7
+
+roi body 370 210 112 70 4 2
