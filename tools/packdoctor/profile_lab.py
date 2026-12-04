@@ -52,6 +52,36 @@ class Verdict:
     notes: list = field(default_factory=list)
 
 
+LAB_KEYS = {"name", "base", "a", "b", "rounds", "ticks", "script", "activation"}
+
+
+def load_lab(path):
+    """A declarative lab file: a `worldline-lab 1` header, then `key value` lines (# comments). Paths are
+    relative to the file. Unknown keys fail closed."""
+    path = Path(path).resolve()
+    lines = [l.strip() for l in path.read_text().splitlines() if l.strip() and not l.strip().startswith("#")]
+    if not lines or lines[0] != "worldline-lab 1":
+        raise ValueError(f"{path}: the first line must be 'worldline-lab 1'")
+    lab = {}
+    for line in lines[1:]:
+        key, _, value = line.partition(" ")
+        if key not in LAB_KEYS or not value.strip():
+            raise ValueError(f"{path}: unknown or empty key: {line}")
+        if key in lab:
+            raise ValueError(f"{path}: duplicate key: {key}")
+        lab[key] = value.strip()
+    for key in ("a", "b", "base"):
+        if key not in lab:
+            raise ValueError(f"{path}: missing key: {key}")
+    for key in ("a", "b", "script"):
+        if key in lab:
+            lab[key] = str((path.parent / lab[key]).resolve())
+    for key in ("rounds", "ticks"):
+        if key in lab:
+            lab[key] = int(lab[key])
+    return lab
+
+
 def relative(new, old):
     return (new - old) / old if old else 0.0
 

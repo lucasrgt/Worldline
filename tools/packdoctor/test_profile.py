@@ -1,8 +1,10 @@
 """The optimization lab's verdicts on synthetic samples (no game run)."""
 
+from pathlib import Path
+import tempfile
 import unittest
 
-from profile_lab import ORDER, Sample, judge
+from profile_lab import ORDER, Sample, judge, load_lab
 
 
 def samples(a_ms, b_ms, rounds=2, hash_a="h", hash_b="h", activated=True, jitter=0.0):
@@ -52,6 +54,24 @@ class ProfileVerdicts(unittest.TestCase):
         s = samples(10.0, 8.0)
         s[1].ok = False
         self.assertEqual(judge(s).behaviour, "failed")
+
+
+class LabFiles(unittest.TestCase):
+    def write(self, text):
+        directory = Path(tempfile.mkdtemp())
+        (directory / "x.lab").write_text(text)
+        return directory / "x.lab"
+
+    def test_lab_file_resolves_paths(self):
+        lab = load_lab(self.write("worldline-lab 1\n# coral reef\nbase modloadermp\na v1\nb v2\nrounds 3\n"))
+        self.assertEqual((lab["base"], lab["rounds"]), ("modloadermp", 3))
+        self.assertTrue(lab["a"].endswith("/v1"))
+
+    def test_lab_file_fails_closed(self):
+        for text in ("base x\n", "worldline-lab 1\nbase x\na v1\nb v2\nspeed fast\n",
+                     "worldline-lab 1\na v1\nb v2\n", "worldline-lab 1\nbase x\na 1\na 2\nb v\n"):
+            with self.assertRaises(ValueError):
+                load_lab(self.write(text))
 
 
 if __name__ == "__main__":

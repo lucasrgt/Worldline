@@ -106,3 +106,37 @@ tools/packdoctor/pack-doctor heal saves/MyWorld --from old/pack.json --to new/pa
 
 Heal always writes a copy. Ids it cannot map, such as the blocks of a removed mod, are counted in
 `heal.json` and left as they are.
+
+## Compare two builds (optimization lab)
+
+`pack-doctor profile` runs build A and build B of a mod or pack on the official server with the same script, in
+counterbalanced rounds (A, B, B, A), and reports two verdicts:
+
+- **Behaviour:** `identical` when every run of both builds produced the same trace, `changed` with the first
+  differing trace line, `unstable` when two runs of one build disagree.
+- **Cost:** `robust` when every round moves the same way and the median tick change is more than twice the
+  noise, `contextual` when the direction holds within the noise, `inconclusive` otherwise.
+
+A cost win with changed behaviour is reported as a change, not as an optimization. With `activation`, every B run's
+log must match the pattern, so a fast path that never ran cannot count.
+
+Write the comparison as a lab file and run it:
+
+```text
+worldline-lab 1
+# Does the ocean-only generation check keep the world and make ticks faster?
+name coral-reef-ocean-check
+base modloadermp
+a builds/coral-reef-1.0
+b builds/coral-reef-1.1
+rounds 3
+ticks 400
+activation ocean-only generation
+```
+
+```sh
+python3 tools/packdoctor/pack_doctor.py profile --lab coral-reef.lab
+```
+
+Paths are relative to the lab file; unknown keys are refused. The report is `profile.json` under
+`local/pack-doctor/profile/`, with every run's trace hash, tick median, p99, RSS and boot time.

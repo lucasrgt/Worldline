@@ -75,12 +75,17 @@ def cmd_profile(args):
     import runtime_checks
     import runtime_trial
     import scripts
+    if args.lab:
+        for key, value in profile_lab.load_lab(args.lab).items():
+            setattr(args, key, value)
+    if not (args.a and args.b):
+        raise ValueError("profile needs builds A and B, or --lab FILE")
     a, b = load_pack(args.a, args.base), load_pack(args.b, args.base)
     if not a.base:
         raise ValueError("profile needs --base VARIANT (the loader both builds run on)")
     head = scripts.header(a.base, args.ticks)
     script = Path(args.script).read_text() if args.script else scripts.Inputs().script(head)
-    args.out = str(out_dir(args, "profile", Path(args.a).stem, Path(args.b).stem))
+    args.out = str(out_dir(args, "profile", getattr(args, "name", "") or Path(args.a).stem, Path(args.b).stem))
 
     def trial(pack, label):
         ids = [m.id for m in pack.mods]
@@ -132,8 +137,9 @@ def parser():
     integrity.add_argument("--out")
     integrity.set_defaults(run=cmd_integrity)
     profile = sub.add_parser("profile", help="optimization lab: A/B two builds, behaviour identity and cost")
-    profile.add_argument("a", help="build A (the baseline): pack manifest JSON or a directory of archives")
-    profile.add_argument("b", help="build B (the candidate)")
+    profile.add_argument("a", nargs="?", help="build A (the baseline): pack manifest JSON or a directory")
+    profile.add_argument("b", nargs="?", help="build B (the candidate)")
+    profile.add_argument("--lab", help="a declarative lab file (worldline-lab 1) instead of the arguments")
     profile.add_argument("--base", default="", help="Worldline variant whose loaders both builds run on")
     profile.add_argument("--rounds", type=int, default=2, help="A,B,B,A rounds (default 2)")
     profile.add_argument("--ticks", type=int, default=200, help="ticks per run (default 200)")
