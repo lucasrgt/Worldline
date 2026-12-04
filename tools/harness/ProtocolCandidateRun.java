@@ -3,9 +3,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 /** Isolate a consumer's protocol replay and preserve its stdout and executable launch provenance. */
 final class ProtocolCandidateRun {
@@ -43,8 +45,12 @@ final class ProtocolCandidateRun {
   }
 
   DataDrivenCyclePlan plan(String id) throws Exception {
+    return plan(id, false);
+  }
+
+  DataDrivenCyclePlan plan(String id, boolean forceAdapter) throws Exception {
     Path adapter = adapter(id);
-    if (!external || !Files.isRegularFile(adapter)) return DataDrivenCyclePlan.load(root, id);
+    if ((!external && !forceAdapter) || !Files.isRegularFile(adapter)) return DataDrivenCyclePlan.load(root, id);
     Properties original = new Properties(), extra = new Properties();
     DataDrivenSupport.load(root.resolve("smokes").resolve(id).resolve("smoke.properties"), original);
     DataDrivenSupport.load(adapter, extra);
@@ -69,12 +75,20 @@ final class ProtocolCandidateRun {
     return new DataDrivenCyclePlan(original, composite);
   }
 
+  Path adapterPath(String id) {
+    return adapter(id);
+  }
+
   private Path adapter(String id) {
     return root.resolve("tools/harness/protocol-adapters").resolve(id + ".properties");
   }
 
   void checkOutput(DataDrivenCyclePlan plan, String output) {
-    if (!external || !Files.isRegularFile(adapter(plan.id))) return;
+    checkOutput(plan, output, false);
+  }
+
+  void checkOutput(DataDrivenCyclePlan plan, String output, boolean forceAdapter) {
+    if ((!external && !forceAdapter) || !Files.isRegularFile(adapter(plan.id))) return;
     for (String marker : plan.outputContains)
       if (!output.contains(marker)) throw new IllegalStateException("missing scenario output: " + marker);
   }
@@ -146,5 +160,34 @@ final class ProtocolCandidateRun {
     } catch (Exception error) {
       return "unknown";
     }
+  }
+
+  /** Every declarative official-server smoke. */
+  List<String> serverSmokes() throws Exception {
+    List<String> ids = new ArrayList<>();
+    try (Stream<Path> dirs = Files.list(root.resolve("smokes"))) {
+      for (Path dir : dirs.sorted().toList()) {
+        Path file = dir.resolve("smoke.properties");
+        if (!Files.isRegularFile(file)) continue;
+        Properties p = new Properties();
+        DataDrivenSupport.load(file, p);
+        if ("tools/smoke/DataDrivenCycle.java".equals(p.getProperty("runner.source"))
+            && "server".equals(p.getProperty("atlas.artifact")))
+          ids.add(dir.getFileName().toString());
+      }
+    }
+    return ids;
+  }
+
+  /** The exception and cause lines of a failed smoke, then its last lines. */
+  static String tail(String output) {
+    String[] lines = output.strip().split("\n");
+    List<String> picked = new ArrayList<>();
+    for (String line : lines)
+      if ((line.contains("Exception") || line.startsWith("Caused by")) && picked.size() < 4)
+        picked.add(line.trim());
+    for (String line : Arrays.asList(lines).subList(Math.max(0, lines.length - 3), lines.length))
+      picked.add(line.trim());
+    return String.join(" | ", picked);
   }
 }
