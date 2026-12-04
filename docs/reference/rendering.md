@@ -12,8 +12,8 @@ strictly offscreen on software Mesa `llvmpipe` with no visible window, no X11 or
 connection, no wall clock, no background network or audio threads, and deterministically seeded
 randomness. It freezes raw framebuffer SHA-256 digests and perceptual-tolerant image statistics
 across **<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> canonical scenes** and **<!-- worldline:value render.b173.total_frames.plain -->1430<!-- /worldline:value --> frames**: **<!-- worldline:value render.b173.still -->203<!-- /worldline:value --> still scenes** (`render-scene 1` /
-`render-evidence 1`; 19 baseline scenes, 67 coverage scenes, 84 probe scenes, 9 render noise
-scenes and 23 visual criteria scenes) covering Overworld
+`render-evidence 1`; 18 world/entity/pack scenes, 13 coverage scenes, 140 GUI/options/HUD/view/flow/file probe
+scenes, 9 render noise scenes, and 23 still visual criteria scenes) covering Overworld
 & Nether terrain, the Beta 1.7.3 video options matrix, entity angle and hurt-effect closeups,
 first-person arm/item and F5 third-person views, block render-type closeups, every reachable
 `GuiScreen` subclass, container hover tooltips, a first-party procedural texture pack, GUI flows
@@ -125,8 +125,8 @@ Before and after every scene and options round-trip, each twin process fails clo
 | `tools/harness/render/mapped/` | RetroMCP-mapped client twin (`MappedRenderGame`, `MappedRenderWorld`, `MappedRenderEntities`, `MappedRenderEvents`, `MappedRenderScreens`, `MappedRenderSupport`, `MappedRenderMain`, `MappedOptionsMain`) |
 | `tools/harness/render/official/` | Untouched official-JAR client twin (`OfficialRenderGame`, `OfficialRenderWorld`, `OfficialRenderEntities`, `OfficialRenderEvents`, `OfficialRenderScreens`, `OfficialRenderSupport`, `OfficialRenderMain`, `OfficialOptionsMain`) |
 | `tools/harness/render/runner/` | `RenderRunner`, `RenderBuilder`, `RenderProcess`, `RenderCoverage`, `RenderOfficialCoverage`, `RenderCoverageReport`, `RenderOptionsRunner`, `RenderCalibrate`, `RenderFeatures`, `RenderFeaturesVulkan`, `RenderEvidenceStats`, `RenderRegionMetrics` |
-| `tools/harness/render/scenes/` | Committed scene scripts: 202 `render-scene 1` stills + 39 `render-scene 2` animation sequences (241 files) |
-| `tools/harness/render/evidence/` | Committed evidence: 202 `render-evidence 1` stills + 39 `render-evidence 2` sequences (241 files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
+| `tools/harness/render/scenes/` | Committed scene scripts: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-scene 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-scene 2` animation sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) |
+| `tools/harness/render/evidence/` | Committed evidence: <!-- worldline:value render.b173.still -->203<!-- /worldline:value --> `render-evidence 1` stills + <!-- worldline:value render.b173.sequences -->41<!-- /worldline:value --> `render-evidence 2` sequences (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> files) plus `client-options.{txt,schema,evidence}` (no pixels or PNGs committed) |
 
 ## Scene script formats (`render-scene 1` and `render-scene 2`)
 
@@ -751,33 +751,33 @@ The same command over the 172 scenes before the census tail sequences and over a
 `RenderPlayer` branches go from `48/88` to `66/88`, `RenderLiving` lines from `95/139` to
 `133/139`, and `EntityRenderer` branches from `198/276` to `207/276`.
 
-### Official-client JaCoCo coverage (241 scenes + `unreachable.tsv`)
+### Official-client JaCoCo coverage (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> scenes + `unreachable.tsv`)
 
 Measured on the untouched official `minecraft-b1.7.3-client.jar` via
-`RenderOracle.java coverage-official` (`WORLDLINE_RENDER_COVERAGE=append` across all **241**
-verified frozen scenes + options round-trip: `498/717` classes, `2823/5518` methods `51.2%`,
-`150482/255072` instructions `59.0%`), filtered to the **143 render & GUI classes** and
-subtracting the **98** mechanically proven dead client branches in
+`RenderOracle.java coverage-official` (`WORLDLINE_RENDER_COVERAGE=append` across all **<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->**
+verified frozen scenes + options round-trip: <!-- worldline:value cov.b173.render.all.exec_classes -->498<!-- /worldline:value -->/<!-- worldline:value cov.b173.render.all.classes -->717<!-- /worldline:value --> classes, <!-- worldline:value cov.b173.render.all.raw_methods_pct -->2,823 / 5,518 (51.2%)<!-- /worldline:value --> methods,
+<!-- worldline:value cov.b173.render.all.raw_instr_pct -->150,482 / 255,072 (59.0%)<!-- /worldline:value --> instructions), filtered to the **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value --> render & GUI classes** and
+subtracting the **<!-- worldline:value cov.b173.render.dead_b -->100<!-- /worldline:value -->** mechanically proven dead client branches in
 `tools/harness/subsystems/unreachable.tsv`:
 
-| Category | Classes | Raw branches (192) | Raw branches (241) | Ledger dead | Reachable branches (241) | Instructions (241) |
+| Category | Classes | Raw branches (192) | Raw branches (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->) | Ledger dead | Reachable branches (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->) | Instructions (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `core-render` | 25 | `1644/2302` (`71.4%`) | `1904/2302` (`82.7%`) | `64` | `1904/2238` (`85.1%`) | `37864/40605` (`93.2%`) |
-| `entity-render` | 27 | `276/342` (`80.7%`) | `310/342` (`90.6%`) | `0` | `310/342` (`90.6%`) | `6853/7336` (`93.4%`) |
-| `tile-render` | 5 | `42/52` (`80.8%`) | `45/52` (`86.5%`) | `0` | `45/52` (`86.5%`) | `791/795` (`99.5%`) |
-| `models` | 23 | `92/110` (`83.6%`) | `92/110` (`83.6%`) | `5` | `92/105` (`87.6%`) | `6051/6131` (`98.7%`) |
-| `textures` | 13 | `209/236` (`88.6%`) | `212/236` (`89.8%`) | `0` | `212/236` (`89.8%`) | `3628/3697` (`98.1%`) |
-| `gui-screens` | 30 | `332/520` (`63.8%`) | `395/520` (`76.0%`) | `16` | `395/504` (`78.4%`) | `7629/8318` (`91.7%`) |
-| `hud-widgets` | 16 | `309/464` (`66.6%`) | `380/464` (`81.9%`) | `13` | `380/451` (`84.3%`) | `5738/6230` (`92.1%`) |
-| `settings` | 4 | `119/126` (`94.4%`) | `119/126` (`94.4%`) | `0` | `119/126` (`94.4%`) | `1432/1664` (`86.1%`) |
-| **TOTAL** | **143** | **`3023/4152` (`72.8%`)** | **`3457/4152` (`83.3%`)** | **`98`** | **`3457/4054` (`85.3%`)** | **`69986/74776` (`93.6%`)** |
+| `core-render` | <!-- worldline:value cov.b173.render.cat.core-render.classes -->25<!-- /worldline:value --> | `1644/2302` (`71.4%`) | <!-- worldline:value cov.b173.render.cat.core-render.raw_branches_pct -->1,904 / 2,302 (82.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.core-render.dead_b -->64<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.core-render.reach_branches_pct -->1,904 / 2,238 (85.1%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.core-render.raw_instr_pct -->37,864 / 40,605 (93.2%)<!-- /worldline:value --> |
+| `entity-render` | <!-- worldline:value cov.b173.render.cat.entity-render.classes -->27<!-- /worldline:value --> | `276/342` (`80.7%`) | <!-- worldline:value cov.b173.render.cat.entity-render.raw_branches_pct -->311 / 342 (90.9%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.entity-render.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.entity-render.reach_branches_pct -->311 / 342 (90.9%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.entity-render.raw_instr_pct -->6,853 / 7,336 (93.4%)<!-- /worldline:value --> |
+| `tile-render` | <!-- worldline:value cov.b173.render.cat.tile-render.classes -->5<!-- /worldline:value --> | `42/52` (`80.8%`) | <!-- worldline:value cov.b173.render.cat.tile-render.raw_branches_pct -->45 / 52 (86.5%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.tile-render.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.tile-render.reach_branches_pct -->45 / 52 (86.5%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.tile-render.raw_instr_pct -->791 / 795 (99.5%)<!-- /worldline:value --> |
+| `models` | <!-- worldline:value cov.b173.render.cat.models.classes -->23<!-- /worldline:value --> | `92/110` (`83.6%`) | <!-- worldline:value cov.b173.render.cat.models.raw_branches_pct -->92 / 110 (83.6%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.models.dead_b -->5<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.models.reach_branches_pct -->92 / 105 (87.6%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.models.raw_instr_pct -->6,051 / 6,131 (98.7%)<!-- /worldline:value --> |
+| `textures` | <!-- worldline:value cov.b173.render.cat.textures.classes -->13<!-- /worldline:value --> | `209/236` (`88.6%`) | <!-- worldline:value cov.b173.render.cat.textures.raw_branches_pct -->212 / 236 (89.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.textures.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.textures.reach_branches_pct -->212 / 236 (89.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.textures.raw_instr_pct -->3,628 / 3,697 (98.1%)<!-- /worldline:value --> |
+| `gui-screens` | <!-- worldline:value cov.b173.render.cat.gui-screens.classes -->30<!-- /worldline:value --> | `332/520` (`63.8%`) | <!-- worldline:value cov.b173.render.cat.gui-screens.raw_branches_pct -->395 / 520 (76.0%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.gui-screens.dead_b -->18<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.gui-screens.reach_branches_pct -->395 / 502 (78.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.gui-screens.raw_instr_pct -->7,629 / 8,318 (91.7%)<!-- /worldline:value --> |
+| `hud-widgets` | <!-- worldline:value cov.b173.render.cat.hud-widgets.classes -->16<!-- /worldline:value --> | `309/464` (`66.6%`) | <!-- worldline:value cov.b173.render.cat.hud-widgets.raw_branches_pct -->380 / 464 (81.9%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.hud-widgets.dead_b -->13<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.hud-widgets.reach_branches_pct -->380 / 451 (84.3%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.hud-widgets.raw_instr_pct -->5,738 / 6,230 (92.1%)<!-- /worldline:value --> |
+| `settings` | <!-- worldline:value cov.b173.render.cat.settings.classes -->4<!-- /worldline:value --> | `119/126` (`94.4%`) | <!-- worldline:value cov.b173.render.cat.settings.raw_branches_pct -->119 / 126 (94.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.settings.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.settings.reach_branches_pct -->119 / 126 (94.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.render.cat.settings.raw_instr_pct -->1,432 / 1,664 (86.1%)<!-- /worldline:value --> |
+| **TOTAL** | **<!-- worldline:value render.b173.classes -->143<!-- /worldline:value -->** | **`3023/4152` (`72.8%`)** | **<!-- worldline:value cov.b173.render.raw_branches_pct -->3,458 / 4,152 (83.3%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.render.dead_b -->100<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.render.reach_branches_pct -->3,458 / 4,052 (85.3%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.render.raw_instr_pct -->69,986 / 74,776 (93.6%)<!-- /worldline:value -->** |
 
-Baseline reachable render branch coverage at 192 scenes was `3023/4054` (`74.6%`); the 39 added
-scenes lift it by `+434` branches (`+10.7` points) to **`3457/4054` (`85.3%`)**, with
-`RenderBlocks` at `874/990` (`88.3%`), `RenderPlayer` at `82/88` (`93.2%`), `ItemRenderer` at
+Baseline reachable render branch coverage at 192 scenes was `3023/4052` (`74.6%`); the added
+scenes lift it by `+435` branches (`+10.7` points) to **<!-- worldline:value cov.b173.render.reach_branches_pct -->3,458 / 4,052 (85.3%)<!-- /worldline:value -->**, with
+`RenderBlocks` at `874/997` (`87.7%`), `RenderPlayer` at `83/88` (`94.3%`), `ItemRenderer` at
 `66/72` (`91.7%`), `EffectRenderer` at `48/52` (`92.3%`), and `GuiSlotStats` at `63/68` (`92.6%`).
 
-### Key class breakdown
+### Key class breakdown (19 -> 67 scenes, mapped)
 
 | Class | Lines BEFORE | Lines AFTER | Branches BEFORE | Branches AFTER |
 | --- | ---: | ---: | ---: | ---: |

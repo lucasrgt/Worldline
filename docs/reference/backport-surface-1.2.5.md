@@ -25,36 +25,36 @@ java -Xmx1g tools/harness/modscan/ModScan.java backport-surface \
   --local-report-dir local/reports/backport-surface-1.2.5
 ```
 
-From the `4,557` raw rows in
+From the <!-- worldline:value modsurface.125.union.total -->4,307<!-- /worldline:value --> raw rows in
 [`mod-surface-1.2.5-union.tsv`](../../tools/harness/subsystems/mod-surface-1.2.5-union.tsv):
 
-1. `579` `class` entries are excluded because classification operates at member granularity.
+1. <!-- worldline:value modsurface.125.union.kind.class -->501<!-- /worldline:value --> `class` entries are excluded because classification operates at member granularity.
 2. `6` bundled JSON parser members under `argo/jdom/*` (across `6` raw rows) are excluded via
    `EraJarIndex.isBundledLibrary`: those library classes live in `minecraft-1.2.5-client.jar`
    under obfuscated names (`fw`, `pu`, `fd`, `kq`) and exist in Beta 1.7.3 as `net/minecraft/src/J_*`.
-3. `459` overlapping `(method, override)` rows sharing the same `mc125_member` signature are merged
+3. <!-- worldline:value backport.merged_overlaps -->519<!-- /worldline:value --> overlapping `(method, override)` rows sharing the same `mc125_member` signature are merged
    into one row (`member_kind = method+override`), while calling-mod counts are deduplicated over
    per-corpus `mod_groups` sets so `local_mods`, `community_mods`, and `union_mods` never
    double-count a mod that both calls and overrides a method.
 
-This yields **`3,513` unique Mojang vanilla 1.2.5 members** across `61` distinct union mod groups.
+This yields **<!-- worldline:value backport.total -->3,281<!-- /worldline:value --> unique Mojang vanilla 1.2.5 members** across `69` distinct union mod groups.
 
 ## Classification counts
 
-Each of the `3,513` members is assigned to one primary category in priority order
+Each of the <!-- worldline:value backport.total -->3,281<!-- /worldline:value --> members is assigned to one primary category in priority order
 (`1.2.5-only` -> `signature-changed` -> `behaviour-changed` -> `same-in-b1.7.3` / `renamed`):
 
 | Classification | Members | Bridge action |
 | --- | ---: | --- |
-| `same-in-b1.7.3` | 2,083 | Direct match in Beta 1.7.3 (identical name, descriptor, and semantics) |
-| `renamed` | 314 | Remapped owner or member name; compatible descriptor and semantics |
-| `signature-changed` | 84 | Matching counterpart with altered descriptor, parameters, or return type |
-| `behaviour-changed` | 73 | Matching signature whose runtime semantics or data layout shifted between eras |
-| `1.2.5-only` | 959 | Absent in Beta 1.7.3 (or RetroMCP screen collision); requires translated 1.2.5 logic |
-| **Total** | **3,513** | |
+| `same-in-b1.7.3` | <!-- worldline:value backport.cls.same-in-b1.7.3 -->1,979<!-- /worldline:value --> | Direct match in Beta 1.7.3 (identical name, descriptor, and semantics) |
+| `renamed` | <!-- worldline:value backport.cls.renamed -->266<!-- /worldline:value --> | Remapped owner or member name; compatible descriptor and semantics |
+| `signature-changed` | <!-- worldline:value backport.cls.signature-changed -->80<!-- /worldline:value --> | Matching counterpart with altered descriptor, parameters, or return type |
+| `behaviour-changed` | <!-- worldline:value backport.cls.behaviour-changed -->75<!-- /worldline:value --> | Matching signature whose runtime semantics or data layout shifted between eras |
+| `1.2.5-only` | <!-- worldline:value backport.cls.1.2.5-only -->881<!-- /worldline:value --> | Absent in Beta 1.7.3 (or RetroMCP screen collision); requires translated 1.2.5 logic |
+| **Total** | **<!-- worldline:value backport.total -->3,281<!-- /worldline:value -->** | |
 
-By raw `era-correspondence 1` check status: `agree` (`2,318`), `agree-override` (`2`),
-`calamus-only` (`194`), `disagree` (`6`), `retromcp-only` (`37`), and `absent` (`956`).
+By raw `era-correspondence 1` check status: `agree` (<!-- worldline:value backport.corr.agree -->2,198<!-- /worldline:value -->), `agree-override` (<!-- worldline:value backport.corr.agree-override -->4<!-- /worldline:value -->),
+`calamus-only` (<!-- worldline:value backport.corr.calamus-only -->164<!-- /worldline:value -->), `disagree` (<!-- worldline:value backport.corr.disagree -->5<!-- /worldline:value -->), `retromcp-only` (<!-- worldline:value backport.corr.retromcp-only -->32<!-- /worldline:value -->), and `absent` (<!-- worldline:value backport.corr.absent -->878<!-- /worldline:value -->).
 
 ### Boundary cases handled explicitly
 
@@ -63,17 +63,17 @@ By raw `era-correspondence 1` check status: `agree` (`2,318`), `agree-override` 
   fallback in the generic table because `<init>` is not inherited in JVM bytecode. The classifier
   resolves them directly to `BlockFence#<init>:(II)V` and `BlockFlower#<init>:(II)V` under
   `signature-changed`.
-- **RetroMCP `GuiMultiplayer` screen collision (`3` members):** RetroMCP reused
+- **RetroMCP `GuiMultiplayer` screen collision (<!-- worldline:value backport.shift.retromcp-screen-collision -->3<!-- /worldline:value --> members):** RetroMCP reused
   `net/minecraft/src/GuiMultiplayer` for the 1.2.5 server list (`acp`), whereas Beta 1.7.3 uses
-  that RetroMCP name for direct-connect (`GuiScreenServerList` in 1.2.5). Those `3` `retromcp-only`
+  that RetroMCP name for direct-connect (`GuiScreenServerList` in 1.2.5). Those <!-- worldline:value backport.shift.retromcp-screen-collision -->3<!-- /worldline:value --> `retromcp-only`
   members (`<init>`, `actionPerformed`, `onGuiClosed`) are classified as `1.2.5-only` with
   `shift_kinds = retromcp-screen-collision` in bucket `networking-1.2.5`.
-- **Subclass-inherited Beta 1.7.3 methods (`11` members):** Entries whose 1.2.5 owner keeps its
+- **Subclass-inherited Beta 1.7.3 methods (<!-- worldline:value backport.shift.inherited-in-b1.7.3 -->14<!-- /worldline:value --> members):** Entries whose 1.2.5 owner keeps its
   Beta 1.7.3 class name while Calamus points to the defining superclass (`BlockFence#setBlockBoundsBasedOnState`,
   `EntityAnimal#canDespawn`, etc.) carry `inherited-in-b1.7.3` in `shift_kinds` and are classified
   by member name/behaviour equivalence (`same-in-b1.7.3`, `renamed`, or `behaviour-changed`) rather
   than treated as renamed classes.
-- **Combined signature + semantic shifts (`9` members):** Nine `signature-changed` entries also
+- **Combined signature + semantic shifts (<!-- worldline:value backport.combined_sig_shifts -->7<!-- /worldline:value --> members):** <!-- worldline:value backport.combined_sig_shifts -->7<!-- /worldline:value --> `signature-changed` entries also
   exhibit `anvil-vs-mcregion-semantics` (`2` `Chunk` methods) or `1.2.5-subsystem-semantics` (`7`
   `DamageSource` / `EntityLiving` / `ItemStack` / `Tessellator` methods); both facts are recorded
   in `shift_kinds` while `classification` stays `signature-changed`.
@@ -83,48 +83,48 @@ By raw `era-correspondence 1` check status: `agree` (`2,318`), `agree-override` 
 Semantic shift detection combines `EraDeltaClassifier` checks with bytecode field/class reference
 analysis (`ItemStack#stackTagCompound`, `ExtendedBlockStorage`, `Chunk#storageArrays`,
 `Chunk#blockBiomeArray`, Protocol 29 changed packets, and 1.2.5 subsystem classes) across both
-`behaviour-changed` (`73`) and `signature-changed` (`9`) rows:
+`behaviour-changed` (<!-- worldline:value backport.cls.behaviour-changed -->75<!-- /worldline:value -->) and `signature-changed` (<!-- worldline:value backport.combined_sig_shifts -->7<!-- /worldline:value -->) rows:
 
 | `shift_kinds` token | Occurrence count | Meaning |
 | --- | ---: | --- |
-| `1.2.5-subsystem-semantics` | 46 | Touches 1.2.5-era subsystems (`DamageSource`, potions, food, AI, `OpenGlHelper`) |
-| `height-256-vs-128` | 14 | Height constants or coordinates shifted from 128 to 256 |
-| `anvil-vs-mcregion-semantics` | 11 | Anvil 16x16x16 section storage, biome arrays, or `Packet51` layout |
-| `block-ids-4096-vs-256` | 7 | Extended block ID array/range semantics vs 8-bit Beta 1.7.3 block IDs |
-| `item-nbt-semantics` | 4 | Reads/writes `ItemStack.stackTagCompound` (absent on Beta 1.7.3 stacks) |
-| `protocol-29-vs-14` | 2 | Protocol 29 wire payload changes (`Packet51MapChunk#chunkData`, `Packet52MultiBlockChange#metadataArray`) |
-| `inherited-in-b1.7.3` | 11 | Target resolves via superclass inheritance in Beta 1.7.3 (structural note) |
-| `retromcp-screen-collision` | 3 | RetroMCP `GuiMultiplayer` collision; forces `1.2.5-only` (structural note) |
+| `1.2.5-subsystem-semantics` | <!-- worldline:value backport.shift.1.2.5-subsystem-semantics -->49<!-- /worldline:value --> | Touches 1.2.5-era subsystems (`DamageSource`, potions, food, AI, `OpenGlHelper`) |
+| `height-256-vs-128` | <!-- worldline:value backport.shift.height-256-vs-128 -->16<!-- /worldline:value --> | Height constants or coordinates shifted from 128 to 256 |
+| `anvil-vs-mcregion-semantics` | <!-- worldline:value backport.shift.anvil-vs-mcregion-semantics -->7<!-- /worldline:value --> | Anvil 16x16x16 section storage, biome arrays, or `Packet51` layout |
+| `block-ids-4096-vs-256` | <!-- worldline:value backport.shift.block-ids-4096-vs-256 -->5<!-- /worldline:value --> | Extended block ID array/range semantics vs 8-bit Beta 1.7.3 block IDs |
+| `item-nbt-semantics` | <!-- worldline:value backport.shift.item-nbt-semantics -->4<!-- /worldline:value --> | Reads/writes `ItemStack.stackTagCompound` (absent on Beta 1.7.3 stacks) |
+| `protocol-29-vs-14` | <!-- worldline:value backport.shift.protocol-29-vs-14 -->1<!-- /worldline:value --> | Protocol 29 wire payload changes (`Packet51MapChunk#chunkData`, `Packet52MultiBlockChange#metadataArray`) |
+| `inherited-in-b1.7.3` | <!-- worldline:value backport.shift.inherited-in-b1.7.3 -->14<!-- /worldline:value --> | Target resolves via superclass inheritance in Beta 1.7.3 (structural note) |
+| `retromcp-screen-collision` | <!-- worldline:value backport.shift.retromcp-screen-collision -->3<!-- /worldline:value --> | RetroMCP `GuiMultiplayer` collision; forces `1.2.5-only` (structural note) |
 
 ## Feature buckets for `1.2.5-only` members
 
-Every `1.2.5-only` member (`959` total) is partitioned deterministically across `20` feature buckets.
+Every `1.2.5-only` member (<!-- worldline:value backport.cls.1.2.5-only -->881<!-- /worldline:value --> total) is partitioned deterministically across <!-- worldline:value backport.buckets -->20<!-- /worldline:value --> feature buckets.
 Calling-mod counts below are distinct set unions per bucket (`local` max `5`, `community` max `65`,
 `union` max `69` mods across `61` union mod groups):
 
 | Feature bucket | Members | Local mods | Community mods | Union mods |
 | --- | ---: | ---: | ---: | ---: |
-| `enchanting` | 94 | 1 | 15 | 16 |
-| `potions` | 87 | 3 | 21 | 23 |
-| `xp` | 25 | 1 | 7 | 8 |
-| `the-end` | 17 | 3 | 16 | 18 |
-| `hunger` | 33 | 2 | 20 | 22 |
-| `anvil-chunks` | 31 | 2 | 13 | 15 |
-| `height-256` | 5 | 2 | 10 | 12 |
-| `ids-4096` | 3 | 0 | 3 | 3 |
-| `biomes-worldgen` | 103 | 2 | 14 | 16 |
-| `entity-ai` | 138 | 2 | 12 | 14 |
-| `villages-npcs` | 13 | 1 | 4 | 5 |
-| `creative-mode` | 24 | 2 | 14 | 16 |
-| `damage-sources` | 24 | 2 | 9 | 11 |
-| `rendering-lightmap-models` | 76 | 5 | 27 | 31 |
-| `networking-1.2.5` | 46 | 3 | 13 | 16 |
-| `item-nbt-and-actions` | 47 | 5 | 28 | 32 |
-| `blocks-items-1.2.5` | 69 | 4 | 23 | 26 |
-| `mobs-entities-1.2.5` | 66 | 3 | 20 | 22 |
-| `gui-inventory-1.2.5` | 31 | 4 | 31 | 34 |
-| `core-world-math-1.2.5` | 27 | 2 | 11 | 13 |
-| **Distinct `1.2.5-only` union** | **959** | **5** | **47** | **51** |
+| `enchanting` | <!-- worldline:value backport.bucket.enchanting.members -->82<!-- /worldline:value --> | 1 | 14 | 15 |
+| `potions` | <!-- worldline:value backport.bucket.potions.members -->66<!-- /worldline:value --> | 3 | 20 | 22 |
+| `xp` | <!-- worldline:value backport.bucket.xp.members -->19<!-- /worldline:value --> | 1 | 7 | 8 |
+| `the-end` | <!-- worldline:value backport.bucket.the-end.members -->12<!-- /worldline:value --> | 3 | 17 | 19 |
+| `hunger` | <!-- worldline:value backport.bucket.hunger.members -->31<!-- /worldline:value --> | 2 | 20 | 22 |
+| `anvil-chunks` | <!-- worldline:value backport.bucket.anvil-chunks.members -->18<!-- /worldline:value --> | 2 | 13 | 15 |
+| `height-256` | <!-- worldline:value backport.bucket.height-256.members -->4<!-- /worldline:value --> | 2 | 9 | 11 |
+| `ids-4096` | <!-- worldline:value backport.bucket.ids-4096.members -->2<!-- /worldline:value --> | 0 | 1 | 1 |
+| `biomes-worldgen` | <!-- worldline:value backport.bucket.biomes-worldgen.members -->88<!-- /worldline:value --> | 2 | 13 | 15 |
+| `entity-ai` | <!-- worldline:value backport.bucket.entity-ai.members -->125<!-- /worldline:value --> | 2 | 10 | 12 |
+| `villages-npcs` | <!-- worldline:value backport.bucket.villages-npcs.members -->10<!-- /worldline:value --> | 1 | 4 | 5 |
+| `creative-mode` | <!-- worldline:value backport.bucket.creative-mode.members -->15<!-- /worldline:value --> | 2 | 14 | 16 |
+| `damage-sources` | <!-- worldline:value backport.bucket.damage-sources.members -->21<!-- /worldline:value --> | 2 | 10 | 12 |
+| `rendering-lightmap-models` | <!-- worldline:value backport.bucket.rendering-lightmap-models.members -->84<!-- /worldline:value --> | 5 | 29 | 33 |
+| `networking-1.2.5` | <!-- worldline:value backport.bucket.networking-1.2.5.members -->33<!-- /worldline:value --> | 3 | 13 | 16 |
+| `item-nbt-and-actions` | <!-- worldline:value backport.bucket.item-nbt-and-actions.members -->47<!-- /worldline:value --> | 5 | 28 | 32 |
+| `blocks-items-1.2.5` | <!-- worldline:value backport.bucket.blocks-items-1.2.5.members -->66<!-- /worldline:value --> | 4 | 23 | 26 |
+| `mobs-entities-1.2.5` | <!-- worldline:value backport.bucket.mobs-entities-1.2.5.members -->66<!-- /worldline:value --> | 3 | 20 | 22 |
+| `gui-inventory-1.2.5` | <!-- worldline:value backport.bucket.gui-inventory-1.2.5.members -->36<!-- /worldline:value --> | 4 | 35 | 38 |
+| `core-world-math-1.2.5` | <!-- worldline:value backport.bucket.core-world-math-1.2.5.members -->56<!-- /worldline:value --> | 2 | 16 | 18 |
+| **Distinct `1.2.5-only` union** | **<!-- worldline:value backport.cls.1.2.5-only -->881<!-- /worldline:value -->** | **5** | **52** | **56** |
 
 Detailed per-mod and per-archive breakdowns are emitted only to gitignored paths via
 `--local-report-dir` (for example `local/reports/backport-surface-1.2.5/`).
