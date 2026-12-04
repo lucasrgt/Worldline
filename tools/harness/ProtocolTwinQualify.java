@@ -142,6 +142,7 @@ final class ProtocolTwinQualify {
     String module = config.getProperty("control.contract.module", "api").trim();
     if (twin.major() >= 21 || !"testkit".equals(module))
       return DataDrivenSupport.product(root, module);
+    Path testkitDir = root.resolve("modules/testkit/src/main/java/worldline/testkit");
     Set<String> names = new LinkedHashSet<>();
     Path smokeDir = root.resolve("smokes").resolve(id);
     for (String folder : List.of("src", "oracle-src")) {
@@ -150,9 +151,20 @@ final class ProtocolTwinQualify {
         while (m.find()) names.add(m.group(1));
       }
     }
+    List<String> allSiblings = DataDrivenSupport.javaFiles(testkitDir);
+    Set<String> added = new LinkedHashSet<>();
+    while (added.addAll(names)) {
+      for (String name : List.copyOf(added)) {
+        String text = Files.readString(testkitDir.resolve(name + ".java"), StandardCharsets.UTF_8);
+        for (String sib : allSiblings) {
+          String base = Path.of(sib).getFileName().toString().replaceFirst("\\.java$", "");
+          if (Pattern.compile("\\b" + Pattern.quote(base) + "\\b").matcher(text).find()) names.add(base);
+        }
+      }
+    }
     List<String> sources = new ArrayList<>();
-    for (String name : names) {
-      Path src = root.resolve("modules/testkit/src/main/java/worldline/testkit/" + name + ".java");
+    for (String name : added) {
+      Path src = testkitDir.resolve(name + ".java");
       if (!Files.isRegularFile(src)) throw new IllegalStateException("missing testkit src: " + src);
       sources.add(src.toString());
     }
@@ -178,8 +190,8 @@ final class ProtocolTwinQualify {
     cmd.addAll(JvmThroughput.flags());
     cmd.addAll(List.of("-Djava.awt.headless=true", "-classpath", cp, mainClass));
     String output = host.run(cmd, timeout, build, 1);
-    return new String[] {DataDrivenSupport.line(output, "WORLDLINE_TRACE="),
-        DataDrivenSupport.line(output, "WORLDLINE_SIGNATURE=")};
+    return new String[] {DataDrivenSupport.line(output, "WORLDLINE_SMOKE_TRACE="),
+        DataDrivenSupport.line(output, "WORLDLINE_SMOKE_SIGNATURE=")};
   }
 
   private void verifyControlPath(Properties config, String cp) throws Exception {
