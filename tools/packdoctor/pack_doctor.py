@@ -29,14 +29,26 @@ def cmd_check(args):
     vanilla = (Path(args.vanilla).resolve(),) * 2 if args.vanilla else None
     findings, mods, checks, era = checkup.run(pack, args.java + 44 if args.java else None, client, vanilla)
     costs = []
+    server_registry = None
     if args.runtime:
         import runtime
         extra, extra_checks, costs = runtime.run(pack, facts_mods(mods), args)
         findings += extra
         checks += extra_checks
+        server_registry = getattr(args, "_server_registry", None)
+    if getattr(args, "client_runtime", False):
+        import client_runtime
+        target = client if client else pack
+        c_findings, c_checks = client_runtime.run(target, args, server_registry)
+        findings += c_findings
+        checks += c_checks
     baseline = report_data.load(Path(args.baseline)) if args.baseline else None
     report = report_data.build(pack, era, mods, checks, findings, costs, baseline)
-    page = report_page.write(out_dir(args, "reports", pack.name), report)
+    out = out_dir(args, "reports", pack.name)
+    page = report_page.write(out, report)
+    if getattr(args, "_matrix_data", None) is not None:
+        import json
+        (out / "matrix.json").write_text(json.dumps(args._matrix_data, indent=2, sort_keys=True) + "\n")
     counts = {s: sum(f["severity"] == s for f in report["findings"]) for s in ("broken", "warning", "info")}
     print(f"{len(mods)} mods; {counts['broken']} broken, {counts['warning']} warning, {counts['info']} info; {page}")
     return 1 if counts["broken"] else 0
@@ -105,6 +117,10 @@ def parser():
                        "and StationAPI packs, else 8)")
     check.add_argument("--baseline", help="an earlier report.json to mark findings new, known or fixed")
     check.add_argument("--runtime", action="store_true", help="also run the runtime checks on the official JAR")
+    check.add_argument("--client-runtime", action="store_true", help="run ClientLockstep boot and scripted smoke")
+    check.add_argument("--client-base", help="client base variant when different from --base")
+    check.add_argument("--render", action="store_true", help="render offscreen Mesa scenes with client mods")
+    check.add_argument("--matrix", action="store_true", help="pool subsets via group testing to isolate single/pair regressions")
     check.add_argument("--ticks", type=int, default=60, help="ticks per runtime smoke (default 60)")
     check.add_argument("--vanilla", help="a stand-in official JAR for both sides (first-party fixtures)")
     check.add_argument("--out", help="output directory")
@@ -124,16 +140,18 @@ def parser():
     diff.set_defaults(run=cmd_diff)
     heal = sub.add_parser("heal", help="rewrite a copy of WORLD from OLD's ids to NEW's")
     heal.add_argument("world")
-    heal.add_argument("--from", dest="old", required=True)
-    heal.add_argument("--to", dest="new", required=True)
+    heal.add_argument("--from", dest="old")
+    heal.add_argument("--to", dest="new")
     heal.add_argument("--base", default="")
     heal.add_argument("--map", help="registry map JSON written by diff or integrity instead of static tables")
+    heal.add_argument("--meta-map", help="JSON metadata map (blockMeta/itemMeta 'id:meta' -> 'newId:newMeta')")
     heal.add_argument("--out")
     heal.set_defaults(run=cmd_heal)
     integrity = sub.add_parser("integrity", help="corpus world on OLD, loaded on NEW, healed and proven")
     integrity.add_argument("old")
     integrity.add_argument("new")
     integrity.add_argument("--base", required=True)
+    integrity.add_argument("--meta-map", help="JSON metadata map applied alongside runtime ID mappings")
     integrity.add_argument("--out")
     integrity.set_defaults(run=cmd_integrity)
     profile = sub.add_parser("profile", help="optimization lab: A/B two builds, behaviour identity and cost")

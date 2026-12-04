@@ -84,6 +84,11 @@ final class ClientstepVariantTwins {
     return sha;
   }
 
+  Process launchTrial(ClientstepVariant variant, Path agentJar, Path script, Path trace,
+      Path directory) throws Exception {
+    return launch(variant, agentJar, script, trace, directory, null);
+  }
+
   private Process launch(ClientstepVariant variant, Path agentJar, Path script, Path trace,
       Path directory, String covAgent) throws Exception {
     Path ownTwin = variant.launch.equals("knot")
