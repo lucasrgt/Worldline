@@ -6,7 +6,23 @@ FORMAT = "pack-doctor-idmap"
 
 def empty(old_name, new_name, source):
     return {"format": FORMAT, "version": 1, "from": old_name, "to": new_name, "source": source,
-            "blocks": {}, "items": {}, "entities": {}, "tiles": {}, "unmapped": []}
+            "blocks": {}, "items": {}, "blockMeta": {}, "itemMeta": {}, "entities": {}, "tiles": {}, "unmapped": []}
+
+
+def merge_meta(mapping, extra):
+    """Merge standalone blockMeta/itemMeta rules (or shorthand blocks/items 'id:meta' rules) into MAPPING."""
+    b_dst = mapping.setdefault("blockMeta", {})
+    i_dst = mapping.setdefault("itemMeta", {})
+    for src_key, dst in (("blockMeta", b_dst), ("itemMeta", i_dst), ("blocks", b_dst), ("items", i_dst)):
+        for raw_k, raw_v in extra.get(src_key, {}).items():
+            key = str(raw_k)
+            if ":" not in key:
+                continue
+            dst[key] = raw_v if isinstance(raw_v, str) else str(int(raw_v))
+    for item in extra.get("unmapped", []):
+        if item not in mapping["unmapped"]:
+            mapping["unmapped"].append(item)
+    return mapping
 
 
 def gone(row, mod):
