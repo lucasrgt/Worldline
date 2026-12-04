@@ -1,46 +1,78 @@
 # Worldline
 
-Worldline runs the official Minecraft and records exactly what happens, so you can compare
-anything against it.
+Worldline runs the official Minecraft Beta 1.7.3 and 1.2.5 JARs without a window and freezes
+what they do as evidence, so reimplementations and mods can verify against the original game.
 
-It starts the untouched client and server of Minecraft Beta 1.7.3 and 1.2.5 without a window,
-plays scripted players and inputs, and keeps what the game did: the world after every tick, the
-packets of a session, generated chunks, saved files. A reimplementation such as
-[Lazuli](https://github.com/lucasrgt/lazuli-mc), or a mod's own tests, runs the same script and
-compares its output with that record.
+## What it proves
 
-## What it records
+A domain recorder runs each scripted world, player, network session, save or render scene in fresh
+JVMs on the untouched official JAR and on a mapped RetroMCP or intermediary twin
+([twins](docs/concepts/twins.md)). Dual-twin domains require four byte-identical outputs (`2` official,
+`2` mapped/intermediary); `protocol` and `wire` run the official server twice (`twins=official`).
+
+Each frozen entry has one `PIN` sealing the `evidence.sha256` hash, the SHA-256 of the official JARs
+(plus loader, mod and config hashes for variants), `divergence=0`, and JaCoCo coverage floors
+([evidence policy](docs/concepts/evidence-policy.md)). Together with loader and first-party probe
+variants (`ModLoaderMP`, `Forge`, `StationAPI`, `Ornithe`),
+[evidence/manifest.properties](evidence/manifest.properties) seals `<!-- worldline:value manifest.entries -->36<!-- /worldline:value -->` entries (`<!-- worldline:value manifest.b173.entries -->23<!-- /worldline:value -->` Beta 1.7.3,
+`<!-- worldline:value manifest.125.entries -->13<!-- /worldline:value -->` Minecraft 1.2.5). Reimplementations such as [Lazuli](https://github.com/lucasrgt/lazuli-mc) and
+mod tests replay the same scripts and compare against that record.
+
+## Evidence domains
 
 | Domain | What is recorded | Beta 1.7.3 | 1.2.5 |
 | --- | --- | --- | --- |
-| `server-simulation` | The server's world, tick by tick | [<!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> cases](evidence/b1.7.3/vanilla/server-simulation/PIN) | [<!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> cases](evidence/1.2.5/vanilla/server-simulation/PIN) |
-| `client-simulation` | The client's ticks, movement and events | [<!-- worldline:value manifest.b173.vanilla.client-simulation.cases -->75<!-- /worldline:value --> cases](evidence/b1.7.3/vanilla/client-simulation/PIN) | [<!-- worldline:value manifest.125.vanilla.client-simulation.cases -->33<!-- /worldline:value --> cases](evidence/1.2.5/vanilla/client-simulation/PIN) |
-| `protocol` | Server scenarios played by a client, one result line each | [<!-- worldline:value protocol.b173.total -->577<!-- /worldline:value --> scenarios](evidence/b1.7.3/vanilla/protocol/suite.tsv) | [<!-- worldline:value protocol.125.total -->33<!-- /worldline:value --> scenarios](evidence/1.2.5/vanilla/protocol/suite.tsv) |
-| `wire` | Full packet transcripts of a session | [one and two clients](evidence/b1.7.3/vanilla/wire/PIN) | [one and two clients](evidence/1.2.5/vanilla/wire/PIN) |
-| `worldgen` | Chunk generation, population and lighting | [<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> traces](evidence/b1.7.3/vanilla/worldgen/PIN) | [<!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> traces](evidence/1.2.5/vanilla/worldgen/PIN) |
-| `saves` | Region, level and player files | [<!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases](evidence/b1.7.3/vanilla/saves/PIN) | [<!-- worldline:value saves.125.cases -->29<!-- /worldline:value --> cases](evidence/1.2.5/vanilla/saves/PIN) |
-| `rendering` | What the client draws | [<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> scenes, not pinned yet](docs/STATUS.md) | none |
+| `server-simulation` | Dedicated server world, tick by tick | [<!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> frozen cases](evidence/b1.7.3/vanilla/server-simulation/receipts/freeze.properties) (`evidence/manifest.properties`; [PIN](evidence/b1.7.3/vanilla/server-simulation/PIN): `44`-case coverage `<!-- worldline:value cov.b173.server.all.raw_methods.compact -->2665/3288<!-- /worldline:value -->` methods) | [<!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> cases](evidence/1.2.5/vanilla/server-simulation/PIN) (`<!-- worldline:value cov.125.server.all.raw_methods.compact -->4490/5587<!-- /worldline:value -->` methods, `<!-- worldline:value cov.125.server.sim.reach_branches.compact -->12537/14649<!-- /worldline:value -->` reachable simulation branches) |
+| `client-simulation` | Client tick, movement, physics and events | [controlled-client-tick, <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->45<!-- /worldline:value --> headless scripts, <!-- worldline:value manifest.b173.vanilla.client-simulation.window -->13<!-- /worldline:value --> window entries, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->17<!-- /worldline:value --> connect scripts](evidence/b1.7.3/vanilla/client-simulation/PIN) (`<!-- worldline:value manifest.b173.vanilla.client-simulation.cases -->75<!-- /worldline:value -->` cases in `evidence/manifest.properties`, plus `client-seams`) | [<!-- worldline:value manifest.125.vanilla.client-simulation.headless -->27<!-- /worldline:value --> headless and <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->6<!-- /worldline:value --> connect cases](evidence/1.2.5/vanilla/client-simulation/PIN) (`<!-- worldline:value manifest.125.vanilla.client-simulation.cases -->33<!-- /worldline:value -->` cases, plus `client-seams`) |
+| `protocol` | Server scenarios checked against client receipts | [<!-- worldline:value protocol.b173.total -->577<!-- /worldline:value --> frozen scenarios](evidence/b1.7.3/vanilla/protocol/PIN) (`<!-- worldline:value pin.b173.vanilla.protocol.cov.replayable -->481/577<!-- /worldline:value -->` replayable; `<!-- worldline:value protocol.b173.receipt.passed_of_replayed -->461/481<!-- /worldline:value -->` pass in [receipt](evidence/b1.7.3/vanilla/protocol/receipt.properties)) | [<!-- worldline:value protocol.125.total -->33<!-- /worldline:value --> Protocol 29 scenarios](evidence/1.2.5/vanilla/protocol/PIN) (`<!-- worldline:value protocol.125.receipt.passed_of_scenarios -->33/33<!-- /worldline:value -->` pass in [receipt](evidence/1.2.5/vanilla/protocol/receipt.properties), `<!-- worldline:value pin.125.vanilla.protocol.jdk -->temurin-1.8.0_514-b01<!-- /worldline:value -->`) |
+| `wire` | Full packet transcripts of client and server sessions | [Protocol 14 base and rare single/two-client sessions](evidence/b1.7.3/vanilla/wire/PIN) (`<!-- worldline:value pin.b173.vanilla.wire.cov.packet-dirs -->64/71<!-- /worldline:value -->` dirs, `<!-- worldline:value pin.b173.vanilla.wire.cov.reachable-packet-dirs -->64/64<!-- /worldline:value -->` reachable; single-client lockstep replay) | [Protocol 29 base and rare single/two-client sessions](evidence/1.2.5/vanilla/wire/PIN) (`<!-- worldline:value pin.125.vanilla.wire.cov.packet-dirs -->78/85<!-- /worldline:value -->` dirs, `<!-- worldline:value pin.125.vanilla.wire.cov.reachable-packet-dirs -->78/78<!-- /worldline:value -->` reachable) |
+| `lighting` | Stored sky and block light between queued updates | [<!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> lighting cases](evidence/b1.7.3/vanilla/lighting/PIN) | none |
+| `worldgen` | Chunk generation, population and lighting | [<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> terrain traces](evidence/b1.7.3/vanilla/worldgen/PIN) (`<!-- worldline:value cov.b173.worldgen.reach_branches.compact -->1400/1427<!-- /worldline:value -->` reachable branches) | [<!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> terrain traces](evidence/1.2.5/vanilla/worldgen/PIN) (`<!-- worldline:value cov.125.worldgen.reach_branches.compact -->3802/4085<!-- /worldline:value -->` reachable branches) |
+| `saves` | Region/Anvil files, level and player data, NBT schemas | [<!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> save cases, <!-- worldline:value saves.b173.schemas -->36<!-- /worldline:value --> schemas](evidence/b1.7.3/vanilla/saves/PIN) (`tools/harness/saves/evidence/`) | [<!-- worldline:value saves.125.cases -->29<!-- /worldline:value --> save cases, <!-- worldline:value saves.125.schemas -->57<!-- /worldline:value --> schemas](evidence/1.2.5/vanilla/saves/PIN) (`evidence/1.2.5/vanilla/saves/`) |
+| `rendering` | Headless client frame pixels and `options.txt` round-trip | [recorded, not pinned](docs/reference/rendering.md) (`<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->` scenes, `<!-- worldline:value render.b173.total_frames -->1,430<!-- /worldline:value -->` frames) | none |
 
-`protocol` keeps one result line per scenario; `wire` keeps every packet. Mods are recorded the
-same way, on their real loader. What each domain covers today and what is missing is in
-[status](docs/STATUS.md); how a record is made and checked is in
-[evidence domains](docs/reference/domains.md).
+See [evidence domains](docs/reference/domains.md) and [status](docs/STATUS.md) for coverage, mod
+variants (`modloadermp`, `forge-1.0.6`, `forge-1.2.5`, `stationapi`, `ornithe`, `+probe`), and open items.
 
-## Quick start
+## Run `verify-fast` in five minutes
+
+1. Check the repository without game JARs (needs JDK 21 and `tokei` on `PATH`):
 
 ```text
-java tools/harness/Gate.java                 # checks the repository, no game needed
-java tools/harness/Gate.java install-hooks   # versioned git hooks
+java -Xmx1g tools/contracts/Contracts.java check
+java -Xmx1g tools/harness/Gate.java
+java tools/harness/Gate.java install-hooks
 ```
 
-Running the game needs the official JARs in the ignored `local/` tree; see
-[running the oracle](docs/guides/running-the-oracle.md). The [docs index](docs/README.md) lists
-every page.
+2. Supply official JARs, toolchain checkouts, mappings and loader archives in gitignored `local/`,
+then verify runtime descriptors (full `local/` inventory in
+[getting started](docs/guides/getting-started.md)):
+
+```text
+java tools/artifacts/Acquire.java b1.7.3 all
+java tools/artifacts/Acquire.java 1.2.5 all
+java tools/toolchains/Bootstrap.java workspace
+java -Xmx1g tools/harness/Gate.java --runtime
+```
+
+3. Run `verify-fast` (official JAR once per case against frozen SHA-256 hashes, preceded by a
+fail-closed canary; see [verifying changes quickly](docs/guides/verifying-changes-quickly.md)):
+
+```text
+WORLDLINE_LOCKSTEP_PARALLEL=2 WORLDLINE_EXTERNAL_JOBS=2 \
+  java -Xmx1g tools/harness/Gate.java --changed
+WORLDLINE_VERIFY=fast WORLDLINE_LOCKSTEP_CASE=world-only \
+  java -Xmx1g tools/harness/Gate.java --server-lockstep verify
+```
+
+Mod and pack authors can start with [using Worldline for your mod](docs/guides/use-it-for-your-mod.md).
+The [docs index](docs/README.md) lists every page, and [CHANGELOG](CHANGELOG.md) records the 2.0 release.
 
 ## Legal
 
-Worldline never distributes Mojang JARs, assets or decompiled sources. It commits only its own
-code, mappings and records. See [LICENSE](LICENSE) and [security](SECURITY.md).
+Worldline never distributes Mojang JARs, assets, decompiled sources or third-party mod archives. It
+commits only its own code, descriptors, hashes and records. See [LICENSE](LICENSE) and
+[security](SECURITY.md).
 
 ## Credits and licenses
 

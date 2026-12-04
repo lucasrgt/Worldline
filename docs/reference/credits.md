@@ -44,76 +44,98 @@ JARs, which Worldline checks by hash. Use of the game is governed by the
 
 ## Running the game
 
-- **[LWJGL 2](https://github.com/LWJGL/lwjgl)** (BSD-3-Clause). The display, input and OpenAL
-  binding the client is written against. Some of Worldline's headless runs replace it
-  with small API-compatible stand-ins.
-- **[OpenAL Soft](https://github.com/kcat/openal-soft)** by Chris Robinson (LGPL-2.0-or-later).
-  The audio library inside the LWJGL natives.
-- **[JInput](https://github.com/jinput/jinput)** (BSD-3-Clause). Controller input for the client.
-- **Paulscode SoundSystem** and its codecs by Paul Lamb, with
-  **[JOrbis](https://github.com/ymnk/jorbis)** by JCraft (LGPL-2.0-or-later). The client's sound
-  engine.
-- **[LaunchWrapper](https://github.com/MCPHackers/LaunchWrapper)** by MCPHackers (MIT). Starts the
-  client in the mapped twin.
+- **[LWJGL 2](https://github.com/LWJGL/lwjgl)** `2.9.4-nightly-20150209` (BSD-3-Clause). The display,
+  input and OpenAL binding the client is written against (`artifacts/retromcp-*-version.json`).
+  Headless client runs substitute small API-compatible stand-ins written for Worldline.
+- **[OpenAL Soft](https://github.com/kcat/openal-soft)** `1.15.1` by Chris Robinson
+  (LGPL-2.0-or-later). The audio library inside the LWJGL natives.
+- **[JInput](https://github.com/jinput/jinput)** `2.0.5` and **JUtils** `1.0.0` (BSD-3-Clause).
+  Controller input and platform helpers for the client.
+- **Paulscode SoundSystem** `20120107` (`LibraryLWJGLOpenAL`, `LibraryJavaSound`, `CodecWav`, and
+  MCPHackers' `CodecJOrbis 20230120`) by Paul Lamb, with **[JOrbis](https://github.com/ymnk/jorbis)**
+  by JCraft (LGPL-2.0-or-later). The client's sound engine.
+- **[LaunchWrapper](https://github.com/MCPHackers/LaunchWrapper)** `1.3.0` by MCPHackers (MIT).
+  Starts the client in mapped and legacy loader runs.
 - **[Eclipse Temurin](https://adoptium.net/)** by Eclipse Adoptium (GPL-2.0 with Classpath
-  Exception). The JDKs for CI, the gate and the legacy loaders.
+  Exception). JDK 21 (`21.0.12+8` in `quality/jdk-pins.properties`) runs the harness and CI; JDK 8
+  (`1.8.0_514-b01`, canonical game JDK in `artifacts/toolchains/game-jdk.properties`) and JRE 8 run
+  2011-2012 twins.
 
 ## Mod loaders
 
-- **ModLoader** by Risugami, and **ModLoaderMP** by SDK and the server-port authors. The loaders
-  most Beta mods were written for. Their releases carry no license, so Worldline only describes and
-  verifies them; users fetch them themselves.
+Loader descriptors live in `artifacts/loaders/*.properties`; every archive is verified by byte size
+and SHA-256 under `local/mods/` and is never redistributed.
+
+- **ModLoader** by Risugami, and **ModLoaderMP** Unofficial v2 by SDK and community authors. The
+  Beta 1.7.3 loaders most Beta mods target (`artifacts/loaders/modloader-b1.7.3.properties`,
+  `modloadermp-client-b1.7.3.properties`, `modloadermp-server-b1.7.3.properties`). Their archives
+  state no license, so users supply them locally.
 - **[Minecraft Forge](https://github.com/MinecraftForge/MinecraftForge)** by LexManos, Eloraam,
-  SpaceToad, FlowerChild and contributors (Minecraft Forge Public Licence 1.0), with
-  **[Forge Mod Loader](https://github.com/cpw/FML)** by cpw (LGPL-2.1-or-later). The 1.0.6 client
-  for b1.7.3 and the 3.3.8.152 server for 1.2.5.
-- **[Fabric Loader](https://github.com/FabricMC/fabric-loader)** by FabricMC (Apache-2.0),
-  **[Mixin](https://github.com/SpongePowered/Mixin)** by SpongePowered and its
-  [Fabric fork](https://github.com/FabricMC/Mixin) (MIT), and
-  **[MixinExtras](https://github.com/LlamaLad7/MixinExtras)** by LlamaLad7 (MIT). The loader under
-  both the Babric and the Ornithe twins.
-- **[StationAPI](https://github.com/ModificationStation/StationAPI)** by Modification Station (MIT).
-  The Babric-era modding API Worldline records as a loader variant.
-- **[Babric](https://babric.github.io/)**: the intermediary, the Loom extension and the tooling that
-  bring Fabric to Beta 1.7.3.
-- **[Ornithe](https://ornithemc.net/)**: Calamus and Feather, the other Fabric path into old
-  versions, which Worldline runs as the Ornithe twins.
-- **[Guava](https://github.com/google/guava)**, **[Gson](https://github.com/google/gson)**,
-  **[Apache Commons](https://commons.apache.org/)**, **[Log4j](https://github.com/apache/logging-log4j2)**
-  and **[SLF4J](https://github.com/qos-ch/slf4j)**. The libraries the loaders stand on.
+  SpaceToad, FlowerChild and contributors (`LicenseRef-MFPL-1.0`), with
+  **[Forge Mod Loader](https://github.com/cpw/FML)** by cpw (LGPL-2.1-or-later). Client `1.0.6` for
+  Beta 1.7.3 and server `3.3.8.152` for 1.2.5 (`artifacts/loaders/forge-*.properties`).
+- **[Fabric Loader](https://github.com/FabricMC/fabric-loader)** `0.19.3` by FabricMC (Apache-2.0),
+  **[Mixin](https://github.com/SpongePowered/Mixin)** by SpongePowered via its
+  [Fabric fork](https://github.com/FabricMC/Mixin) `0.17.3+mixin.0.8.7` (MIT), and
+  **[MixinExtras](https://github.com/LlamaLad7/MixinExtras)** `0.5.4` by LlamaLad7 (MIT). The
+  runtime loader under both Babric/StationAPI and Ornithe twins.
+- **[StationAPI](https://github.com/ModificationStation/StationAPI)** `2.0.0-alpha.6.5` by
+  Modification Station (MIT), including `UnsafeEvents` and nested runtime dependencies kept under
+  `local/`. Recorded as a Beta 1.7.3 loader variant (`artifacts/loaders/stationapi-2.0.0-alpha.6.5.properties`).
+- **[Babric](https://babric.github.io/)**: `babric-intermediary` for Beta 1.7.3 (CC0-1.0) and
+  `babric-loom-extension 1.17.4` (upstream states no license; `artifacts/loaders/babric-*.properties`).
+- **[Ornithe](https://ornithemc.net/)**: Fabric Loader with Calamus intermediary gen2 and Ornithe's
+  auxiliary metadata across both Beta 1.7.3 and Minecraft 1.2.5 (`ornithe` and `ornithe+probe`
+  twins).
+- **[Guava](https://github.com/google/guava)** `33.2.1-jre` (and `failureaccess 1.0.2`),
+  **[Gson](https://github.com/google/gson)** `2.10.1`,
+  **[Apache Commons](https://commons.apache.org/)** (`commons-io 2.11.0`, `commons-lang3 3.12.0`),
+  **[Log4j](https://github.com/apache/logging-log4j2)** `2.17.2` and
+  **[SLF4J](https://github.com/qos-ch/slf4j)** `2.0.9`. Pinned in `artifacts/loaders/*.properties`
+  for the Fabric-based twins.
 
 ## Mappings
 
+Descriptors in `mappings/b1.7.3/*.properties` and `mappings/1.2.5/*.properties` pin public
+mappings downloaded into `local/mappings/`.
+
 - **RetroMCP mappings** by MCPHackers, published through
-  [mcphackers.org](https://github.com/MCPHackers/MCPHackers.github.io). The names the mapped twin
-  and most of Worldline's documentation use.
+  [mcphackers.org](https://github.com/MCPHackers/MCPHackers.github.io) (MIT repository; names
+  descend from MCP). Provides the names for the Beta 1.7.3 and 1.2.5 mapped twins, pinned at
+  `mappings/b1.7.3/retromcp-generated.properties`.
 - **The original Minecraft Coder Pack** by Searge, ProfMobius, Fesh0r, IngisKahn and the MCP team.
-  Almost every Beta-era name anyone uses today goes back to their work.
-- **[Calamus](https://github.com/OrnitheMC/calamus)** and **[Feather](https://github.com/OrnitheMC/feather)**
-  by OrnitheMC (CC0-1.0). Calamus gen2 keeps one name for a class or member across versions, which
-  lets the [era-delta](era-delta.md) match 1.2.5 to Beta 1.7.3 mechanically.
+  Shared Beta-era class and member names go back to their work.
+- **[Calamus](https://github.com/OrnitheMC/calamus)** gen2 (`b1.7.3` and `1.2.5`) and
+  **[Feather](https://github.com/OrnitheMC/feather)** gen2 (`b1.7.3+build.1`, `b1.7.3+build.2`,
+  `1.2.5+build.2`) by OrnitheMC (CC0-1.0). Calamus gen2 shares intermediary IDs across versions, which
+  lets [era-delta](era-delta.md) match 1.2.5 to Beta 1.7.3 mechanically.
 - **[Nests](https://github.com/OrnitheMC/nests)** and
-  **[Sparrow and Raven](https://github.com/OrnitheMC/sparrow-and-raven)** by OrnitheMC (CC0-1.0):
-  the inner-class, generic-signature and exception data Ornithe restores to the obfuscated JARs.
-- **[Babric intermediary](https://github.com/babric/intermediary)** (CC0-1.0) and
-  **[Biny](https://github.com/calmilamsy/biny-mappings)** by calmilamsy and contributors (CC0-1.0).
-- **[Nostalgia](https://github.com/McHistory/nostalgia)** by AlphaMode and contributors (CC0-1.0).
+  **[Sparrow and Raven](https://github.com/OrnitheMC/sparrow-and-raven)** (`b1.7.3` and `1.2.5`,
+  client and server) by OrnitheMC (CC0-1.0): inner-class, generic-signature and exception metadata.
+- **[Babric intermediary](https://github.com/babric/intermediary)** `b1.7.3` (CC0-1.0) and
+  **[Biny](https://github.com/calmilamsy/biny-mappings)** `b1.7.3+e1fe071` by calmilamsy and
+  contributors (CC0-1.0).
+- **[Nostalgia](https://github.com/McHistory/nostalgia)** `b1.7.3+build.60` by AlphaMode and
+  contributors (CC0-1.0).
 
 ## Tooling
 
-- **[Gradle](https://github.com/gradle/gradle)** (Apache-2.0) and
-  **[Fabric Loom](https://github.com/FabricMC/fabric-loom)** (MIT). Build the probe mods and the
-  TestKit Gradle plugin.
-- **[JaCoCo](https://github.com/jacoco/jacoco)** by Mountainminds and contributors (EPL-2.0).
-  Measures how much of the game each recorder reaches.
-- **[tokei](https://github.com/XAMPPRocky/tokei)** by Erin Power (MIT OR Apache-2.0). Counts code
-  lines for the gate's size budgets.
-- **[JUnit](https://github.com/junit-team/junit-framework)** (EPL-2.0). Tests the TestKit Gradle
-  plugin.
+- **[Gradle](https://github.com/gradle/gradle)** (`9.5.1` for probe builds, `8.14.4` wrapper for
+  `worldline init`; Apache-2.0), **[Gradle Plugin Publish](https://plugins.gradle.org/plugin/com.gradle.plugin-publish)**
+  `2.1.1` (Apache-2.0, TestKit plugin build) and
+  **[Fabric Loom](https://github.com/FabricMC/fabric-loom)** `1.17.20` (MIT).
+- **[JaCoCo](https://github.com/jacoco/jacoco)** `0.8.12` by Mountainminds and contributors (EPL-2.0).
+  Measures how much of each game or mod archive the recorders reach.
+- **[tokei](https://github.com/XAMPPRocky/tokei)** `14.0.0` by Erin Power and contributors
+  (MIT OR Apache-2.0). Counts code lines for the gate's size budgets (`quality/tokei-pins.properties`).
+- **[JUnit Jupiter](https://github.com/junit-team/junit-framework)** `5.12.2` (EPL-2.0). Tests the
+  TestKit Gradle plugin (`testkit/gradle-plugin/`).
 - **[Vitest](https://github.com/vitest-dev/vitest)** (MIT). The TestKit console reporter and spec
   style borrow its ideas; no code.
-- **[Mesa](https://www.mesa3d.org/)**, Xwayland, Xvfb and KWin. Used locally for windowed and
-  software-rendered runs; not distributed.
+- **[Mesa](https://www.mesa3d.org/)**, Xwayland, Xvfb and KWin. Used locally for windowed,
+  surfaceless EGL and software-rendered runs; not distributed.
+- **[GitHub Actions](https://github.com/actions)** (`actions/checkout`, `actions/setup-java`, MIT).
+  CI only.
 
 ## Sibling projects
 
@@ -141,12 +163,14 @@ honest.
 - **The Babric and Ornithe teams.** Two independent routes for modern Fabric tooling into Beta, both
   under CC0 mappings.
 - **Modification Station and StationAPI.** A living modding API for Beta 1.7.3.
-- **The mapping projects**: Calamus, Feather, Biny, Nostalgia and the Babric intermediary, all
-  given to the public domain.
+- **The mapping projects**: Calamus, Feather, Nests, Sparrow and Raven, Biny, Nostalgia and the
+  Babric intermediary, all given to the public domain.
 - **The preservation community.** BetaCraft, [Omniarchive](https://omniarchive.uk/),
-  [MCArchive](https://mcarchive.net/), the [Internet Archive](https://archive.org/) collections and
-  everyone who kept old launchers, JARs, loaders and mods downloadable. Several of Worldline's
-  descriptors point at files that exist today only because they saved them.
+  [MCArchive](https://mcarchive.net/), the [Internet Archive](https://archive.org/) collections,
+  [BetterJSONs](https://github.com/MCPHackers/BetterJSONs), the
+  [MCPHackers library mirror](https://mcphackers.org/libraries/), and everyone who kept old
+  launchers, JARs, version JSONs, loaders and mods downloadable. Several of Worldline's descriptors
+  point at files that exist today only because they saved them.
 
 ## Fixes sent upstream
 
