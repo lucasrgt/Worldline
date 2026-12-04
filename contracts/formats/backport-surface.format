@@ -1,0 +1,23 @@
+# The deterministic 1.2.5-to-Beta-1.7.3 static backport surface ledger: one line per unique
+# Mojang vanilla member called across the union 1.2.5 mod corpus, classified against Calamus era
+# correspondence and era-delta semantic shift rules with aggregate calling-mod counts.
+
+format backport-surface
+versions 1
+status stable
+kind lines
+header backport-surface {version}
+doc docs/reference/backport-surface-1.2.5.md#format-backport-surface-1
+evidence tools/harness/subsystems/backport-surface-1.2.5.tsv
+sample-over 2097152
+
+writer tools/harness/modscan/tool/BackportSurfaceWriter.java sb\.append\("(backport-surface) 1\\n"\)
+
+type header_row /mc125_member\tmember_kind\tclassification\tb173_target\tcorrespondence_check\tshift_kinds\tfeature_bucket\tevidence_status\tlocal_mods\tcommunity_mods\tunion_mods/
+type row /net\/minecraft\/[^\t #]+#[^\t :]+:[^\t ]+\t(?:field|method|override|reflect|method\+override|field\+reflect)\t(?:same-in-b1\.7\.3|renamed|signature-changed|behaviour-changed|1\.2\.5-only)\t(?:-|net\/minecraft\/[^\t #]+#[^\t ]+)\t(?:agree|agree-override|calamus-only|retromcp-only|disagree|absent)\t(?:-|[^\t ;]+(?:;[^\t ;]+)*)\t(?:-|enchanting|potions|xp|the-end|hunger|anvil-chunks|height-256|ids-4096|biomes-worldgen|entity-ai|villages-npcs|creative-mode|damage-sources|rendering-lightmap-models|networking-1\.2\.5|item-nbt-and-actions|blocks-items-1\.2\.5|mobs-entities-1\.2\.5|gui-inventory-1\.2\.5|core-world-math-1\.2\.5)\t(?:covered|uncovered)-[a-z0-9.-]+\t[0-9]+\t[0-9]+\t[1-9][0-9]*/
+
+line - header first once noscan
+  header_row header_row
+
+line - entry noscan
+  row row

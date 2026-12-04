@@ -23,6 +23,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Minecraft 1.2.5 to Beta 1.7.3 era-delta census](reference/era-delta.md)
 - [Minecraft Beta 1.7.3 mod-surface census](reference/mod-surface-b1.7.3.md)
 - [Minecraft 1.2.5 mod-surface census](reference/mod-surface-1.2.5.md)
+- [Minecraft 1.2.5 bridge backport surface](reference/backport-surface-1.2.5.md)
 - [Minecraft 1.2.5 mod-scoped Protocol 29 suite](reference/protocol-1.2.5.md)
 - [Oracle interface](reference/oracle-interface.md)
 - [Gate CLI](reference/gate.md)
@@ -35,6 +36,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Unreachable code ledger](reference/unreachable-code.md): provably dead bytecode across b1.7.3 and 1.2.5 and raw vs reachable coverage
 - [Float and double recompile defects](reference/recompile-fp-arithmetic.md): constant-unfolding and FP reassociation audit across b1.7.3 and 1.2.5
 - [Cross-oracle consistency checks](reference/cross-oracle-checks.md): automated cross-domain checks, audited findings and artifact gaps
+- [Sensitivity Atlas](reference/sensitivity-atlas.md): 15-domain fault-injection sensitivity campaign, blind-spot closures and survivor reasons
 - [Credits](reference/credits.md): the projects Worldline stands on, their licenses and the fixes sent upstream
 - [Entity and item census](reference/census-entities-items.md): observed entity and item behavior TSVs
 - [Server simulation](reference/server-simulation.md): the server lockstep recorder, `lockstep-script 1` and `lockstep-trace 1`

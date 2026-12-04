@@ -1,0 +1,73 @@
+# Minecraft 1.2.5 Anvil chunk NBT contract (region/*.mca): exact keys and NBT tag types under
+# Level, including 16x16x16 Sections, optional 4-bit Add extended block-ID nibble arrays, Biomes,
+# Int_Array HeightMap, Entities, TileEntities, and TileTicks that mods read and mutate.
+format anvil-chunk-nbt
+status stable
+versions 1
+kind lines
+hand-edited
+comments
+header # saves-schema {version}
+doc docs/reference/saves.md#minecraft-125-anvil-saves-oracle
+evidence evidence/1.2.5/vanilla/saves/schemas/chunk.schema
+
+type empty-hint /\(empty:TAG_[A-Za-z_]+(?:\|TAG_[A-Za-z_]+)*\)/
+type optional-flag /\(optional\)/
+
+line Level once
+  'TAG_Compound'
+line Level.Biomes once
+  'TAG_Byte_Array'
+line Level.Entities once
+  'TAG_List<TAG_Compound>'
+  empty_hint empty-hint ?
+  optional optional-flag ?
+line Level.HeightMap once
+  'TAG_Int_Array'
+line Level.LastUpdate once
+  'TAG_Long'
+line Level.Sections once
+  'TAG_List<TAG_Compound>'
+  empty_hint empty-hint ?
+line Level.Sections[].Add once
+  'TAG_Byte_Array'
+  optional optional-flag ?
+line Level.Sections[].BlockLight once
+  'TAG_Byte_Array'
+line Level.Sections[].Blocks once
+  'TAG_Byte_Array'
+line Level.Sections[].Data once
+  'TAG_Byte_Array'
+line Level.Sections[].SkyLight once
+  'TAG_Byte_Array'
+line Level.Sections[].Y once
+  'TAG_Byte'
+line Level.TerrainPopulated once
+  'TAG_Byte'
+line Level.TileEntities once
+  'TAG_List<TAG_Compound>'
+  empty_hint empty-hint ?
+  optional optional-flag ?
+line Level.TileTicks once
+  'TAG_List<TAG_Compound>'
+  empty_hint empty-hint ?
+  optional optional-flag ?
+line Level.TileTicks[].i once
+  'TAG_Int'
+  optional optional-flag ?
+line Level.TileTicks[].t once
+  'TAG_Int'
+  optional optional-flag ?
+line Level.TileTicks[].x once
+  'TAG_Int'
+  optional optional-flag ?
+line Level.TileTicks[].y once
+  'TAG_Int'
+  optional optional-flag ?
+line Level.TileTicks[].z once
+  'TAG_Int'
+  optional optional-flag ?
+line Level.xPos once
+  'TAG_Int'
+line Level.zPos once
+  'TAG_Int'

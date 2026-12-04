@@ -1,15 +1,20 @@
 """Measure a mapped twin against a frozen official observation. Run from the repository root."""
 import argparse
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import os
 from pathlib import Path
-from collections import Counter
-import subprocess
 import re
+import subprocess
 import tempfile
+import threading
 
+import atlas_catalog
+import atlas_rejections
 import domain_catalog
+import protocol_b173
 import save_rejection
 import wire_rejection
 
@@ -48,13 +53,29 @@ OBSERVATIONS = {
     "chunk-nibble": "Compare the metadata nibble after decompressing the outgoing chunk.",
 }
 OBSERVATIONS.update({name: item[2] for name, item in domain_catalog.DEFECTS.items()})
+OBSERVATIONS.update({name: item[4] for name, item in atlas_catalog.ATLAS_EXTRA.items()})
 ENTRY = {
     "terrain": ["tools/harness/terrain/TerrainOracle.java"],
     "wire": ["tools/harness/wire/WireOracle.java"],
     "saves": ["tools/harness/saves/SavesOracle.java"],
     "lockstep": ["tools/harness/Gate.java", "--server-lockstep"],
+    "lighting": ["tools/harness/Gate.java", "--server-lockstep"],
     "clientstep": ["tools/harness/clientstep/ClientLockstep.java"],
+    "render": ["tools/harness/render/RenderOracle.java"],
+    "census": ["tools/harness/census/EntityItemCensus.java"],
+    "protocol125": ["tools/harness/protocol125/Protocol29Oracle.java"],
 }
+
+
+def atlas_items():
+    items = [
+        (m, "b1.7.3", dom, atlas_catalog.ATLAS_LEGACY_CASE_OVERRIDES.get(m, case))
+        for m, (dom, case) in CASES.items()
+    ]
+    items.append(("light-order", "b1.7.3", "lighting", "light-pair"))
+    for m, (game, dom, case, _, _) in atlas_catalog.ATLAS_EXTRA.items():
+        items.append((m, game, dom, case))
+    return items
 
 
 def build(folder):
@@ -63,14 +84,16 @@ def build(folder):
     exports = ["--add-exports", "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
                "--add-exports", "java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED"]
     agent_sources = sorted((HERE.parent / "lockstep/agent").glob("*.java"))
+    agent_sources += sorted((HERE / "agent").glob("*.java"))
     subprocess.run(["javac", "-J-Xmx1g", *exports, "-d", classes, HERE.parent / "HexDigest.java",
                     *agent_sources], check=True)
     manifest = folder / "manifest"
-    manifest.write_text("Premain-Class: LockstepAgent\n")
+    manifest.write_text("Premain-Class: AtlasAgent\n")
     subprocess.run(["jar", "cfm", folder / "lockstep-agent.jar", manifest, "-C", classes, "."], check=True)
-    subprocess.run(["javac", "-J-Xmx1g", "-d", classes, *sorted(HERE.glob("*Hooks.java"))], check=True)
-    subprocess.run(["jar", "cf", folder / "hooks.jar", "-C", classes,
-                    "MutationHooks.class", "-C", classes, "CatalogHooks.class", "-C", classes, "DomainHooks.class"], check=True)
+    hook_classes = folder / "hook-classes"
+    hook_classes.mkdir()
+    subprocess.run(["javac", "-J-Xmx1g", "-d", hook_classes, *sorted(HERE.glob("*Hooks.java"))], check=True)
+    subprocess.run(["jar", "cf", folder / "hooks.jar", "-C", hook_classes, "."], check=True)
 
 
 def digest(value):
@@ -81,8 +104,8 @@ def difference(left, right):
     tick = None
     a, b = left.splitlines(keepends=True), right.splitlines(keepends=True)
     for index in range(max(len(a), len(b))):
-        old = a[index].decode().rstrip("\n") if index < len(a) else None
-        new = b[index].decode().rstrip("\n") if index < len(b) else None
+        old = a[index].decode(errors="replace").rstrip("\n") if index < len(a) else None
+        new = b[index].decode(errors="replace").rstrip("\n") if index < len(b) else None
         line = old if old is not None else new
         if line and line.startswith("t "):
             tick = line.split()[1]
@@ -95,35 +118,94 @@ def difference(left, right):
     raise ValueError("different observations have no differing lines")
 
 
-def run(mutant, case, folder):
-    domain, _ = CASES[mutant]
-    ev = ROOT / "tools/harness" / domain / "evidence"
-    if domain == "lockstep" and case == "light-pair":
+def _pin_and_command(game, domain, case):
+    if domain == "lockstep":
+        ev = ROOT / ("evidence/1.2.5/vanilla/server-simulation" if game == "1.2.5" else "tools/harness/lockstep/evidence")
+        if game == "b1.7.3" and (ROOT / "evidence/b1.7.3/vanilla/lighting" / f"{case}.sha256").is_file():
+            ev = ROOT / "evidence/b1.7.3/vanilla/lighting"
+        pinned = ev / f"{case}.sha256"
+        expected = pinned.read_text().strip()
+        cmd = ["java", "-Xmx1g", *ENTRY["lockstep"], "sensitivity-" + case]
+        if game == "1.2.5":
+            cmd.extend(["--game", "1.2.5"])
+        return pinned, expected, cmd
+    if domain == "lighting":
         ev = ROOT / "evidence/b1.7.3/vanilla/lighting"
-    pinned = ev / (case + (".digest" if domain == "saves" else ".sha256"))
+        pinned = ev / f"{case}.sha256"
+        return pinned, pinned.read_text().strip(), ["java", "-Xmx1g", *ENTRY["lighting"], "sensitivity-" + case]
+    if domain == "clientstep":
+        ev = ROOT / ("evidence/1.2.5/vanilla/client-simulation" if game == "1.2.5" else "tools/harness/clientstep/evidence")
+        pinned = ev / f"{case}.sha256"
+        cmd = ["java", "-Xmx1g", *ENTRY["clientstep"], "sensitivity-" + case]
+        if game == "1.2.5":
+            cmd.extend(["--game", "1.2.5"])
+        return pinned, pinned.read_text().strip(), cmd
     if domain == "wire":
         if case not in ("single", "multi"):
             raise ValueError("wire cases are single and multi")
-        if case == "multi":
-            ev /= "b1.7.3-multi"
+        ev = ROOT / "tools/harness/wire/evidence"
+        if game == "1.2.5":
+            ev = ev / ("1.2.5-multi" if case == "multi" else "1.2.5")
+        elif case == "multi":
+            ev = ev / "b1.7.3-multi"
         pinned = ev / "session.sha256"
         trace, state = (ev / "session.trace").read_bytes(), (ev / "client-state.txt").read_bytes()
         if digest(trace) != pinned.read_text().strip() or digest(state) != (ev / "client-state.sha256").read_text().strip():
             raise ValueError("wire reference does not match its frozen digests")
-        expected = digest(trace + state)
-    elif domain == "terrain":
-        entries = domain_catalog.terrain_manifest(ev)
+        cmd = ["java", "-Xmx1g", *ENTRY["wire"], "sensitivity-" + case]
+        if game == "1.2.5":
+            cmd.extend(["--game", "1.2.5"])
+        if case == "multi":
+            cmd.append("--multi")
+        return pinned, digest(trace + state), cmd
+    if domain == "saves":
+        ev = ROOT / ("evidence/1.2.5/vanilla/saves" if game == "1.2.5" else "tools/harness/saves/evidence")
+        pinned = ev / f"{case}.digest"
+        cmd = ["java", "-Xmx1g", *ENTRY["saves"], "sensitivity-" + case]
+        if game == "1.2.5":
+            cmd.extend(["--game", "1.2.5"])
+        return pinned, digest(pinned.read_bytes()), cmd
+    if domain == "terrain":
+        ev = ROOT / ("evidence/1.2.5/vanilla/worldgen" if game == "1.2.5" else "tools/harness/terrain/evidence")
+        entries = atlas_catalog.terrain_manifest_for(ev, game)
         if case not in entries:
             raise ValueError("unknown frozen terrain case: " + case)
         pinned, expected = entries[case]
-    else:
-        expected = digest(pinned.read_bytes()) if domain == "saves" else pinned.read_text().strip()
+        cmd = ["java", "-Xmx1g", *ENTRY["terrain"], "sensitivity-" + case]
+        if game == "1.2.5":
+            cmd.extend(["--game", "1.2.5"])
+        return pinned, expected, cmd
+    if domain == "render":
+        ev = ROOT / "tools/harness/render/evidence"
+        pinned = ev / ("client-options.txt" if case == "options" else f"{case}.evidence")
+        return pinned, digest(pinned.read_bytes()), ["java", "-Xmx1g", *ENTRY["render"], "sensitivity-" + case]
+    if domain == "census":
+        pinned, expected = atlas_catalog.census_expected(ROOT)
+        return pinned, expected, ["java", "-Xmx1g", *ENTRY["census"], "sensitivity-" + case]
+    if domain == "protocol" and game == "1.2.5":
+        pinned, expected = atlas_catalog.protocol_125_expected(ROOT, case)
+        return pinned, expected, ["java", "-Xmx1g", *ENTRY["protocol125"], "sensitivity-" + case]
+    raise ValueError(f"unsupported target {game}/{domain}")
+
+
+def run(mutant, case, folder, game=None, domain=None):
+    if game is None or domain is None:
+        if mutant in CASES:
+            domain, _ = CASES[mutant]
+            game = "b1.7.3"
+        else:
+            game, domain, _, _, _ = atlas_catalog.ATLAS_EXTRA[mutant]
+    if domain == "protocol" and game == "b1.7.3":
+        pinned, expected, exit_code = protocol_b173.run_b173(ROOT, mutant, case, folder)
+        result = dict(game=game, domain=domain, case=case, mutant=mutant, status="inconclusive",
+                      expected=expected, reference=str(pinned.relative_to(ROOT)))
+        return classify(folder, result, exit_code)
+    pinned, expected, command = _pin_and_command(game, domain, case)
     env = dict(os.environ, WORLDLINE_SENSITIVITY_DIR=str(folder),
                WORLDLINE_SENSITIVITY_MUTANT=mutant, WORLDLINE_SENSITIVITY_SHA256=expected)
-    command = ["java", "-Xmx1g", *ENTRY[domain], "sensitivity-" + case]
-    if domain == "wire" and case == "multi":
-        command.append("--multi")
-    result = dict(game="b1.7.3", domain=domain, case=case, mutant=mutant, status="inconclusive",
+    for k in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"):
+        env.pop(k, None)
+    result = dict(game=game, domain=domain, case=case, mutant=mutant, status="inconclusive",
                   expected=expected, reference=str(pinned.relative_to(ROOT)))
     with (folder / "runner.log").open("w") as log:
         proc = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -162,10 +244,20 @@ def classify(folder, result, exit_code):
             if result["domain"] == "saves":
                 rejected = save_rejection.find(folder)
             elif result["domain"] == "wire":
-                if result["mutant"] == "wire-time":
+                if result["mutant"] in ("wire-time", "wire125-time"):
                     rejected = wire_rejection.find(folder)
-                elif result["mutant"] == "wire-prechunk-z":
+                elif result["mutant"] in ("wire-prechunk-z", "wire125-prechunk-z"):
                     rejected = wire_rejection.prechunk(folder)
+                if rejected is None:
+                    rejected = atlas_rejections.wire_error(folder)
+            elif result["domain"] == "protocol" and result.get("game") == "b1.7.3":
+                rejected = atlas_rejections.protocol_b173(folder, result["case"])
+            elif result["domain"] == "protocol" and result.get("game") == "1.2.5":
+                rejected = atlas_rejections.protocol_125(folder, result["case"])
+            elif result["domain"] == "census":
+                rejected = atlas_rejections.census(folder)
+            elif result["domain"] == "clientstep":
+                rejected = atlas_rejections.clientstep(folder)
             if rejected:
                 first, evidence = rejected
                 result.update(status="detected", first=first, rejection=evidence)
@@ -186,7 +278,6 @@ def classify(folder, result, exit_code):
 
 
 def write_atlas(directory, rows):
-    # Publish only complete rows. An interrupted campaign retains its completed case reports.
     names = {"detected": "detected", "survived": "exercised-equal",
              "not-exercised": "not-activated", "inconclusive": "inconclusive"}
     rows = [dict(row, classification=names[row["status"]]) for row in rows]
@@ -237,46 +328,107 @@ def write_atlas(directory, rows):
         temp.replace(directory / name)
 
 
+def _select_work(args):
+    if args.mutant == "atlas":
+        work = atlas_items()
+        if args.game:
+            work = [w for w in work if w[1] == args.game]
+        if args.domain:
+            work = [w for w in work if w[2] == args.domain]
+        return work
+    selected = {"all": tuple(CASES), "extended": EXTENDED, "cross-domain": CROSS_DOMAIN}.get(args.mutant, (args.mutant,))
+    work = []
+    for mutant in selected:
+        if mutant in CASES:
+            domain, default = CASES[mutant]
+            game = "b1.7.3"
+        else:
+            game, domain, default, _, _ = atlas_catalog.ATLAS_EXTRA[mutant]
+        if args.suite:
+            ev = ROOT / "tools/harness" / domain / "evidence"
+            ext = ".digest" if domain == "saves" else ".sha256"
+            cases = sorted(p.stem for p in ev.glob("*" + ext))
+            if domain == "terrain":
+                cases = sorted(atlas_catalog.terrain_manifest_for(ev, game))
+            if domain == "wire":
+                cases = ["single", "multi"]
+        else:
+            cases = args.case or [default]
+        for case in cases:
+            work.append((mutant, game, domain, case))
+    return work
+
+
 def main():
+    all_mutants = list(CASES) + list(atlas_catalog.ATLAS_EXTRA)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mutant", choices=[*CASES, "all", "extended", "cross-domain"])
+    parser.add_argument("mutant", choices=[*all_mutants, "all", "extended", "cross-domain", "atlas"])
     select = parser.add_mutually_exclusive_group()
     select.add_argument("--case", action="append", help="a frozen scenario from the mutant's domain (repeatable)")
     select.add_argument("--suite", action="store_true", help="run every frozen root scenario for the selected domain")
+    parser.add_argument("--game", choices=["b1.7.3", "1.2.5"], help="filter atlas by game")
+    parser.add_argument("--domain", help="filter atlas by domain")
+    parser.add_argument("--out", type=Path, help="output parent directory (under .worldline/sensitivity or local/reports/sensitivity-atlas)")
+    parser.add_argument("--jobs", type=int, default=1, help="parallel mutant workers (1..4, bounded by GameSlots)")
     args = parser.parse_args()
-    if args.case and (args.mutant not in CASES or any(not re.fullmatch("[a-z0-9-]+", n) for n in args.case)):
+    if args.case and (args.mutant not in all_mutants or any(not re.fullmatch("[a-z0-9-]+", n) for n in args.case)):
         parser.error("--case needs one mutant and frozen case names")
     if args.case and len(set(args.case)) != len(args.case):
         parser.error("duplicate case")
-    runs = ROOT / ".worldline/sensitivity"
+    if args.jobs < 1 or args.jobs > 4:
+        parser.error("--jobs must be 1..4")
+    runs = (ROOT / args.out) if args.out and not args.out.is_absolute() else (args.out or ROOT / ".worldline/sensitivity")
     runs.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="run-", dir=runs))
     build(directory)
+    work = _select_work(args)
     rows = []
-    selected = {"all": tuple(CASES), "extended": EXTENDED, "cross-domain": CROSS_DOMAIN}.get(args.mutant, (args.mutant,))
-    for mutant in selected:
-        domain, default = CASES[mutant]
-        ev = ROOT / "tools/harness" / domain / "evidence"
-        ext = ".digest" if domain == "saves" else ".sha256"
-        cases = sorted(p.stem for p in ev.glob("*" + ext)) if args.suite else args.case or [default]
-        if domain == "terrain" and args.suite:
-            cases = sorted(domain_catalog.terrain_manifest(ev))
-        if domain == "wire" and args.suite:
-            cases = ["single", "multi"]
-        for case in cases:
-            folder = directory / (mutant + "--" + case)
-            folder.mkdir()
-            for jar in ["lockstep-agent.jar", "hooks.jar"]:
-                (folder / jar).hardlink_to(directory / jar)
-            print(f"{mutant} {case} {folder}", flush=True)
+
+    locks = defaultdict(threading.Lock)
+
+    def lock_key(domain):
+        return "lockstep" if domain == "lighting" else domain
+
+    def exec_one(item):
+        mutant, game, domain, case = item
+        slug = f"{game}--{domain}--{mutant}--{case}"
+        folder = directory / slug
+        folder.mkdir()
+        for jar in ["lockstep-agent.jar", "hooks.jar"]:
+            (folder / jar).hardlink_to(directory / jar)
+        with locks[lock_key(domain)]:
             try:
-                row = run(mutant, case, folder)
-            except (OSError, ValueError) as error:
-                row = dict(game="b1.7.3", domain=domain, case=case, mutant=mutant,
-                           status="inconclusive", reason=str(error))
+                return run(mutant, case, folder, game=game, domain=domain)
+            except (OSError, ValueError, RuntimeError) as error:
+                return dict(game=game, domain=domain, case=case, mutant=mutant,
+                            status="inconclusive", reason=str(error))
+
+    if args.jobs == 1:
+        for item in work:
+            row = exec_one(item)
             rows.append(row)
             print(json.dumps(row), flush=True)
             write_atlas(directory, rows)
+    else:
+        ordered = [None] * len(work)
+        by_lock = defaultdict(list)
+        for idx, item in enumerate(work):
+            by_lock[lock_key(item[2])].append((idx, item))
+        interleaved = []
+        while any(by_lock.values()):
+            for key in list(by_lock):
+                if by_lock[key]:
+                    interleaved.append(by_lock[key].pop(0))
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            futs = {pool.submit(exec_one, item): idx for idx, item in interleaved}
+            for fut in as_completed(futs):
+                idx = futs[fut]
+                ordered[idx] = fut.result()
+                print(json.dumps(ordered[idx]), flush=True)
+                write_atlas(directory, [r for r in ordered if r is not None])
+        rows = ordered
+        write_atlas(directory, rows)
+    print(f"ATLAS_DIR={directory}", flush=True)
     return int(any(r["status"] == "inconclusive" for r in rows))
 
 

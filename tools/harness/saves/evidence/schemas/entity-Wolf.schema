@@ -1,0 +1,17 @@
+# saves-schema 1
+# target: entity-Wolf
+Air TAG_Short
+Angry TAG_Byte
+AttackTime TAG_Short
+DeathTime TAG_Short
+FallDistance TAG_Float
+Fire TAG_Short
+Health TAG_Short
+HurtTime TAG_Short
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Owner TAG_String
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+Sitting TAG_Byte
+id TAG_String

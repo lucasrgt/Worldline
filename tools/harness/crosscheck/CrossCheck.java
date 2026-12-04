@@ -45,6 +45,7 @@ public final class CrossCheck {
         results.addAll(CrossCheckBlocks.run(root));
         results.addAll(CrossCheckPackets.run(root));
         results.add(CrossCheckClientWire.run(root));
+        results.add(CrossCheckWireReplay.run(root));
         results.addAll(CrossCheckNbt.run(root));
         results.addAll(CrossCheckLight.run(root));
         results.addAll(CrossCheckTileTicks.run(root));

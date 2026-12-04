@@ -1,0 +1,5 @@
+scenario=p29-forge-tile-entity-0x84
+initial_0x84=action:1,c1:101,c2:202,c3:303
+c2s_update_0x84=action:7,c1:11,c2:22,c3:1033
+missing_te_warn=logged
+viewer_sync_0x84=action:7,c1:11,c2:22,c3:1033

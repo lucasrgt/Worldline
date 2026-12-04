@@ -1,0 +1,119 @@
+# Minecraft 1.2.5 player.dat NBT contract (players/<name>.dat): Inventory with enchanted
+# ItemStack tag.ench[], ActiveEffects[], abilities.*, food stats, XP, bed SpawnX/Y/Z, Sleeping,
+# Dimension, and playerGameType.
+format anvil-player-dat-nbt
+status stable
+versions 1
+kind lines
+hand-edited
+comments
+header # saves-schema {version}
+doc docs/reference/saves.md#minecraft-125-anvil-saves-oracle
+evidence evidence/1.2.5/vanilla/saves/schemas/player.dat.schema
+
+type empty-hint /\(empty:TAG_[A-Za-z_]+(?:\|TAG_[A-Za-z_]+)*\)/
+type optional-flag /\(optional\)/
+
+line ActiveEffects once
+  'TAG_List<TAG_Compound>'
+  empty_hint empty-hint ?
+  optional optional-flag ?
+line ActiveEffects[].Amplifier once
+  'TAG_Byte'
+  optional optional-flag ?
+line ActiveEffects[].Duration once
+  'TAG_Int'
+  optional optional-flag ?
+line ActiveEffects[].Id once
+  'TAG_Byte'
+  optional optional-flag ?
+line Air once
+  'TAG_Short'
+line AttackTime once
+  'TAG_Short'
+line DeathTime once
+  'TAG_Short'
+line Dimension once
+  'TAG_Int'
+line FallDistance once
+  'TAG_Float'
+line Fire once
+  'TAG_Short'
+line Health once
+  'TAG_Short'
+line HurtTime once
+  'TAG_Short'
+line Inventory once
+  'TAG_List<TAG_Compound>'
+  empty_hint empty-hint ?
+line Inventory[].Count once
+  'TAG_Byte'
+  optional optional-flag ?
+line Inventory[].Damage once
+  'TAG_Short'
+  optional optional-flag ?
+line Inventory[].Slot once
+  'TAG_Byte'
+  optional optional-flag ?
+line Inventory[].id once
+  'TAG_Short'
+  optional optional-flag ?
+line Inventory[].tag once
+  'TAG_Compound'
+  optional optional-flag ?
+line Inventory[].tag.ench once
+  'TAG_List<TAG_Compound>'
+  optional optional-flag ?
+line Inventory[].tag.ench[].id once
+  'TAG_Short'
+  optional optional-flag ?
+line Inventory[].tag.ench[].lvl once
+  'TAG_Short'
+  optional optional-flag ?
+line Motion once
+  'TAG_List<TAG_Double>'
+line OnGround once
+  'TAG_Byte'
+line Pos once
+  'TAG_List<TAG_Double>'
+line Rotation once
+  'TAG_List<TAG_Float>'
+line SleepTimer once
+  'TAG_Short'
+line Sleeping once
+  'TAG_Byte'
+line SpawnX once
+  'TAG_Int'
+  optional optional-flag ?
+line SpawnY once
+  'TAG_Int'
+  optional optional-flag ?
+line SpawnZ once
+  'TAG_Int'
+  optional optional-flag ?
+line XpLevel once
+  'TAG_Int'
+line XpP once
+  'TAG_Float'
+line XpTotal once
+  'TAG_Int'
+line abilities once
+  'TAG_Compound'
+line abilities.flying once
+  'TAG_Byte'
+line abilities.instabuild once
+  'TAG_Byte'
+line abilities.invulnerable once
+  'TAG_Byte'
+line abilities.mayfly once
+  'TAG_Byte'
+line foodExhaustionLevel once
+  'TAG_Float'
+line foodLevel once
+  'TAG_Int'
+line foodSaturationLevel once
+  'TAG_Float'
+line foodTickTimer once
+  'TAG_Int'
+line playerGameType once
+  'TAG_Int'

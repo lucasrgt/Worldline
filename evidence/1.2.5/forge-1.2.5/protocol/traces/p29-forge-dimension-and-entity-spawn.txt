@@ -1,0 +1,5 @@
+scenario=p29-forge-dimension-and-entity-spawn
+forge_entity_spawn=typeId:200,modIdMatch:true,eidDelta:1,throwerMatch:true,vel:2000,800,-1000,dw:0:0=0,16:2=77,1:1=300,spawnData:0x125f0125:forge-spawn-probe
+entity_destroy_0x1D=true
+nether_transfer=dim:-1,fml_dim_changed:true,chunk_0x33:true
+overworld_return=dim:0,fml_dim_changed:true

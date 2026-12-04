@@ -36,6 +36,7 @@ public final class GL11 {
     public static final int GL_COMPILE = 4864;
     public static final int GL_MAX_TEXTURE_SIZE = 3379;
     private static int nextTextureId = 1;
+    private static int boundTexture2d = 0;
     public static final int GL_COLOR_LOGIC_OP = 3058;
     public static final int GL_OR_REVERSE = 5387;
 
@@ -142,7 +143,9 @@ public final class GL11 {
         out.position(position);
     }
 
-    public static void glBindTexture(int target, int texture) {}
+    public static void glBindTexture(int target, int texture) {
+        if (target == GL_TEXTURE_2D) boundTexture2d = texture;
+    }
     public static void glFinish() {}
     public static void glReadBuffer(int mode) {}
     public static void glReadPixels(int x, int y, int width, int height,
@@ -158,7 +161,9 @@ public final class GL11 {
     public static void glDepthMask(boolean enabled) {}
     public static void glTexParameteri(int target, int name, int value) {}
     public static void glTexParameterf(int target, int name, float value) {}
-    public static int glGetInteger(int pname) { return pname == GL_MAX_TEXTURE_SIZE ? 4096 : 0; }
+    public static int glGetInteger(int pname) {
+        return pname == GL_MAX_TEXTURE_SIZE ? 4096 : pname == 32873 ? boundTexture2d : 0;
+    }
     public static int glGetTexLevelParameteri(int target, int level, int pname) { return 0; }
     public static void glGetTexImage(int target, int level, int format, int type, ByteBuffer pixels) {}
     public static void glTexImage2D(int target, int level, int internalFormat,
@@ -169,7 +174,7 @@ public final class GL11 {
     public static int glGenTextures() { return nextTextureId++; }
 
     public static void glGenTextures(IntBuffer textures) {
-        while (textures.hasRemaining()) textures.put(0);
+        while (textures.hasRemaining()) textures.put(nextTextureId++);
         textures.flip();
     }
 
@@ -222,6 +227,8 @@ public final class GL11 {
     public static void glColor4ub(byte red, byte green, byte blue, byte alpha) {}
     public static void glTexGen(int coord, int name, java.nio.FloatBuffer params) {}
     public static void glTexGeni(int coord, int name, int param) {}
+    public static void glStencilFunc(int func, int ref, int mask) {}
+    public static void glStencilOp(int fail, int zfail, int zpass) {}
     public static void glTexCoordPointer(int size, int stride, java.nio.ShortBuffer pointer) {}
     public static void glTexCoordPointer(int size, int type, int stride, long offset) {}
     public static void glVertexPointer(int size, int type, int stride, long offset) {}

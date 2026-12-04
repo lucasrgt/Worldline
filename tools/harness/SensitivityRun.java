@@ -17,10 +17,14 @@ final class SensitivityRun {
 
   static Path directory() throws Exception {
     Path base = Path.of(System.getenv("WORLDLINE_SENSITIVITY_DIR")).toRealPath();
-    Path runs = Path.of(".worldline/sensitivity").toRealPath();
-    if (!base.startsWith(runs) || base.equals(runs))
-      throw new IllegalArgumentException("run sensitivity through tools/harness/sensitivity/run.py");
-    return base;
+    for (String root : List.of(".worldline/sensitivity", "local/reports/sensitivity-atlas")) {
+      Path dir = Path.of(root);
+      if (Files.isDirectory(dir)) {
+        Path runs = dir.toRealPath();
+        if (base.startsWith(runs) && !base.equals(runs)) return base;
+      }
+    }
+    throw new IllegalArgumentException("run sensitivity through tools/harness/sensitivity/run.py");
   }
 
   static void pair(Path mapped, Arm launch) throws Exception {

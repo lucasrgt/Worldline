@@ -120,6 +120,16 @@ final class UnreachableNonNullOps {
             push(vals, srcs, vals.get(sz - 1), srcs.get(sz - 1));
             return 0;
         }
+        if (op == 93 || op == 94) {
+            int need = op == 93 ? 3 : 4;
+            if (sz < need) return -1;
+            int v1 = vals.get(sz - 1), v2 = vals.get(sz - 2);
+            int s1 = srcs.get(sz - 1), s2 = srcs.get(sz - 2);
+            int pos = sz - need;
+            vals.add(pos, v2); vals.add(pos + 1, v1);
+            srcs.add(pos, s2); srcs.add(pos + 1, s1);
+            return 0;
+        }
         if (sz < 2) return -1;
         int av = vals.get(sz - 1), bv = vals.get(sz - 2), as = srcs.get(sz - 1), bs = srcs.get(sz - 2);
         vals.set(sz - 1, bv); vals.set(sz - 2, av); srcs.set(sz - 1, bs); srcs.set(sz - 2, as);

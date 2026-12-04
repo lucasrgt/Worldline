@@ -32,6 +32,10 @@ final class ClientstepBoundaries {
 
     @Override
     public void displayUnexpectedThrowable(UnexpectedThrowable error) {
+      if (ClientstepAwt.inCrashProbe()) {
+        ClientstepAwt.recordCrashPanel(new PanelCrashReport(error));
+        return;
+      }
       throw new IllegalStateException("client crashed: " + error.description, error.exception);
     }
   }
@@ -171,25 +175,11 @@ final class ClientstepBoundaries {
       super(mc);
     }
 
-    @Override
-    public void printText(String text) {
-    }
-
-    @Override
-    public void func_594_b(String text) {
-    }
-
-    @Override
-    public void func_597_c(String text) {
-    }
-
-    @Override
-    public void displayLoadingString(String text) {
-    }
-
-    @Override
-    public void setLoadingProgress(int progress) {
-    }
+    @Override public void printText(String text) {}
+    @Override public void func_594_b(String text) {}
+    @Override public void func_597_c(String text) {}
+    @Override public void displayLoadingString(String text) {}
+    @Override public void setLoadingProgress(int progress) {}
   }
 
   /**
@@ -202,7 +192,10 @@ final class ClientstepBoundaries {
   static final class Sound extends SoundManager {
     final Map<String, Integer> events = new LinkedHashMap<>();
     final List<String> detailed = new ArrayList<>();
+    final List<String> above = new ArrayList<>();
     private boolean feel;
+    boolean seamAbove;
+    boolean seamBelow;
     private GameSettings settings;
     ClientstepPerception perception;
     ClientstepWindowAudio window;
@@ -212,40 +205,42 @@ final class ClientstepBoundaries {
       settings = options;
     }
 
-    @Override
-    public void loadSoundSettings(GameSettings settings) {
-      if (window != null) super.loadSoundSettings(settings);
+    void enableSeams(boolean aboveEvents, boolean belowEvents, GameSettings options) {
+      seamAbove = aboveEvents;
+      seamBelow = belowEvents;
+      settings = options;
     }
 
-    @Override
-    public void onSoundOptionsChanged() {
-      if (window != null) super.onSoundOptionsChanged();
+    @Override public void loadSoundSettings(GameSettings settings) {
+      if (window != null || seamBelow) super.loadSoundSettings(settings);
     }
 
-    @Override
-    public void closeMinecraft() {
-      if (window != null) super.closeMinecraft();
+    @Override public void onSoundOptionsChanged() {
+      if (window != null || seamBelow) super.onSoundOptionsChanged();
     }
 
-    @Override
-    public void playRandomMusicIfReady() {
+    @Override public void closeMinecraft() {
+      if (window != null || seamBelow) super.closeMinecraft();
+    }
+
+    @Override public void playRandomMusicIfReady() {
       boolean chosen = window != null ? window.music(() -> super.playRandomMusicIfReady())
+          : seamBelow ? ClientstepSeamOps.playMusic(this, () -> super.playRandomMusicIfReady())
           : feel && ClientstepFeel.tickMusic(this, settings);
-      if (!chosen || !feel)
-        return;
-      if (perception != null)
-        perception.relative("music", "music:random", settings.musicVolume, 1.0F);
-      else
-        detailed.add(ClientstepFeel.soundEvent("music:random", 0F, 0F, 0F, settings.musicVolume, 1.0F));
+      if (!chosen) return;
+      if (seamAbove) ClientstepSeamOps.recordAboveRel(above, "music", "music:random", settings.musicVolume, 1.0F);
+      if (!feel) return;
+      if (perception != null) perception.relative("music", "music:random", settings.musicVolume, 1.0F);
+      else detailed.add(ClientstepFeel.soundEvent("music:random", 0F, 0F, 0F, settings.musicVolume, 1.0F));
     }
 
-    @Override
-    public void func_338_a(EntityLiving listener, float partial) {
-      if (window != null) super.func_338_a(listener, partial);
+    @Override public void func_338_a(EntityLiving listener, float partial) {
+      if (window != null || seamBelow) super.func_338_a(listener, partial);
     }
 
     @Override
     public void playStreaming(String name, float x, float y, float z, float volume, float pitch) {
+      if (seamAbove) ClientstepSeamOps.recordAbovePos(above, "stream", name, x, y, z, volume, pitch);
       if (perception != null)
         perception.positional("stream:" + (name == null ? "-" : name), x, y, z, volume, pitch);
       if (name != null) {
@@ -253,29 +248,31 @@ final class ClientstepBoundaries {
         if (feel && perception == null)
           detailed.add(ClientstepFeel.soundEvent("stream:" + name, x, y, z, volume, pitch));
       }
-      if (window != null && window.sound("stream", name, volume > 0.0F))
+      if ((window != null && window.sound("stream", name, volume > 0.0F)) || seamBelow)
         super.playStreaming(name, x, y, z, volume, pitch);
     }
 
     @Override
     public void playSound(String name, float x, float y, float z, float volume, float pitch) {
+      if (seamAbove) ClientstepSeamOps.recordAbovePos(above, "sound", name, x, y, z, volume, pitch);
       count(name);
       if (perception != null)
         perception.positional(name, x, y, z, volume, pitch);
       else if (feel)
         detailed.add(ClientstepFeel.soundEvent(name, x, y, z, volume, pitch));
-      if (window != null && window.sound("sound", name, volume > 0.0F))
+      if ((window != null && window.sound("sound", name, volume > 0.0F)) || seamBelow)
         super.playSound(name, x, y, z, volume, pitch);
     }
 
     @Override
     public void playSoundFX(String name, float volume, float pitch) {
+      if (seamAbove) ClientstepSeamOps.recordAboveRel(above, "fx", name, volume, pitch);
       count("fx:" + name);
       if (perception != null)
         perception.relative("ui", name, volume, pitch);
       else if (feel)
         detailed.add(ClientstepFeel.soundEvent("fx:" + name, 0F, 0F, 0F, volume, pitch));
-      if (window != null && window.sound("fx", name, true))
+      if ((window != null && window.sound("fx", name, true)) || seamBelow)
         super.playSoundFX(name, volume, pitch);
     }
 
@@ -350,11 +347,8 @@ final class ClientstepBoundaries {
     final Map<String, Integer> aux = new LinkedHashMap<>();
     ClientstepPerception perception;
 
-    public void markBlockAndNeighborsNeedsUpdate(int x, int y, int z) {
-    }
-
-    public void markBlockRangeNeedsUpdate(int x0, int y0, int z0, int x1, int y1, int z1) {
-    }
+    public void markBlockAndNeighborsNeedsUpdate(int x, int y, int z) {}
+    public void markBlockRangeNeedsUpdate(int x0, int y0, int z0, int x1, int y1, int z1) {}
 
     public void playSound(String name, double x, double y, double z, float volume, float pitch) {
       if (perception != null)

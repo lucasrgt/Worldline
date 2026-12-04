@@ -1,0 +1,11 @@
+# saves-schema 1
+# target: entity-PrimedTnt
+Air TAG_Short
+FallDistance TAG_Float
+Fire TAG_Short
+Fuse TAG_Byte
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+id TAG_String

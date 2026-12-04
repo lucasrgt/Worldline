@@ -1,5 +1,6 @@
 import java.io.File;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -229,5 +230,25 @@ final class OfficialTerrain125Game implements TerrainGame {
   @Override
   public int blockId(Object block) {
     return ((vz) block).bO; // Block.blockID
+  }
+
+  @Override
+  public String chunkEntities(int dimIndex, int cx, int cz) throws Exception {
+    my c = worlds[dimIndex].G.b(cx, cz); // chunkProviderServer.provideChunk
+    StringBuilder sb = new StringBuilder();
+    int count = 0;
+    for (int s = 0; s < c.j.length; s++) { // Chunk.entityLists
+      for (Object obj : c.j[s]) {
+        tv e = (tv) obj; // Entity
+        String name = kr.b(e); // EntityList.getEntityString
+        sb.append(name == null ? "unknown" : name).append('@')
+            .append(Long.toHexString(Double.doubleToRawLongBits(e.bm))).append(',')
+            .append(Long.toHexString(Double.doubleToRawLongBits(e.bn))).append(',')
+            .append(Long.toHexString(Double.doubleToRawLongBits(e.bo))).append('\n');
+        count++;
+      }
+    }
+    return count == 0 ? "0" : count + "/"
+        + HexDigest.sha256Hex(sb.toString().getBytes(StandardCharsets.UTF_8)).substring(0, 16);
   }
 }

@@ -1,0 +1,59 @@
+client-script 1
+# clientstep: publish-trace
+# Minecraft 1.2.5 sound seam (both): records SoundManager (above) and headless paulscode.SoundSystem (below).
+seed 12520120401
+world flat
+render frames
+trace 1
+sound-seam both
+rand-seed 731
+dist-seed 732
+math-seed 733
+entity-seed 734
+container-seed 735
+display-seed 736
+difficulty 1
+ticks 100
+digest-every 100
+entity-radius 16
+@ 0 fill -2 22 -1 2 23 11 1 0
+@ 0 fill -2 24 -1 2 30 11 0 0
+@ 0 fill -1 23 0 1 23 2 5 0
+@ 0 fill -1 23 3 1 23 5 2 0
+@ 0 fill -1 23 6 1 23 8 1 0
+@ 0 set 2 24 4 1 0
+@ 0 give 0 278 1 0
+@ 0 give 1 5 2 0
+@ 0 give 2 2256 1 0
+@ 0 tp 0.5 24 0.5
+@ 0 look 0 10
+@ 1 music 1
+@ 4 key forward down
+@ 36 key forward up
+@ 38 tp 0.5 24 4.5
+@ 38 look -90 30
+@ 40 mouse 0 down
+@ 48 mouse 0 up
+@ 50 key h2 down
+@ 51 key h2 up
+@ 52 mouse 1 down
+@ 53 mouse 1 up
+@ 55 key escape down
+@ 56 key escape up
+@ 58 button 4
+@ 62 set 2 24 3 84 0
+@ 62 tp 0.5 24 3.5
+@ 62 look -90 30
+@ 63 key h3 down
+@ 64 key h3 up
+@ 65 mouse 1 down
+@ 66 mouse 1 up
+@ 70 mouse 1 down
+@ 71 mouse 1 up
+@ 75 paulscode quickplay random/pop.ogg 1 2.0 24.0 3.0 2 24.0
+@ 77 paulscode move quick_random/pop.ogg 5.0 25.0 -2.0
+@ 79 paulscode att quick_random/pop.ogg 1 32.0
+@ 81 paulscode stop quick_random/pop.ogg
+@ 84 sound-opts 0.5 0.0
+@ 86 sound-opts 1.0 0.75
+@ 88 music 0

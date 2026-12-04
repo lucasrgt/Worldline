@@ -73,6 +73,18 @@ final class SavesCases {
       SavesEdgeCases.levelDatAtomicSwap(game, runDirectory);
     } else if ("region-edge-limits".equals(caseName)) {
       SavesEdgeCases.regionEdgeLimits(game, runDirectory);
+    } else if ("region-cache-eviction".equals(caseName)) {
+      SavesPersistCases.regionCacheEviction(game, runDirectory);
+    } else if ("all-entities-roundtrip".equals(caseName)) {
+      SavesPersistCases.allEntitiesRoundtrip(game, runDirectory);
+    } else if ("all-entities-reload".equals(caseName)) {
+      SavesPersistCases.allEntitiesReload(game, runDirectory);
+    } else if ("nbt-edge-and-guards".equals(caseName)) {
+      SavesPersistCases.nbtEdgeAndGuards(game, runDirectory);
+    } else if ("maps-bounds-and-sync".equals(caseName)) {
+      SavesPersistCases.mapsBoundsAndSync(game, runDirectory);
+    } else if ("mcregion-upgrade-full-blocks".equals(caseName)) {
+      SavesPersistCases.mcRegionUpgradeFullBlocks(game, runDirectory);
     } else {
       throw new IllegalArgumentException("unknown save case: " + caseName);
     }

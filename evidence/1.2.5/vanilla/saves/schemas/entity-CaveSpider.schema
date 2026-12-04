@@ -1,0 +1,14 @@
+# saves-schema 1
+# target: entity-CaveSpider
+Air TAG_Short
+AttackTime TAG_Short
+DeathTime TAG_Short
+FallDistance TAG_Float
+Fire TAG_Short
+Health TAG_Short
+HurtTime TAG_Short
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+id TAG_String

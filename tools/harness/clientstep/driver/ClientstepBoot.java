@@ -23,6 +23,12 @@ final class ClientstepBoot {
     mc.gameSettings.difficulty = script.difficulty;
     if (script.trace >= 2)
       sound.enableFeel(mc.gameSettings);
+    if (script.soundAbove() || script.soundBelow())
+      sound.enableSeams(script.soundAbove(), script.soundBelow(), mc.gameSettings);
+    if (script.soundBelow()) {
+      sound.loadSoundSettings(mc.gameSettings);
+      ClientstepSeamOps.installSoundPools(sound);
+    }
     mc.texturePackList = new TexturePackList(mc, directory);
     mc.renderEngine = new ClientstepBoundaries.Textures(mc.texturePackList, mc.gameSettings);
     ClientstepLoaderHooks.afterTextures(mc);

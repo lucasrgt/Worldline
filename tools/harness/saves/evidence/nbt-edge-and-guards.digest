@@ -1,0 +1,22 @@
+saves-digest 1
+case nbt-edge-and-guards
+save-path=save-all
+dirs 5
+files 5
+chunks 4
+dir DIM-1
+dir DIM-1/region
+dir data
+dir players
+dir region
+file DIM-1/region/r.0.0.mcr category=region size=8192 raw_mode=normalized(region-timestamps) raw_sha256=9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47 nbt_sha256=-
+file level.dat category=level.dat size=175 raw_mode=normalized(Data.LastPlayed) raw_sha256=aadc98b2dc8123e18c791c2a5a7bfe7e34288ba8ff6ac8fb4374856aa18bc6a2 nbt_sha256=a8531e6f69ecf8375ae95bb23d2e51de75a8ff46e8bee3aeab34e2a4a4fffb14
+file level.dat_old category=level.dat size=182 raw_mode=normalized(Data.LastPlayed) raw_sha256=bca0348429d0249c13c42509527301b844d7f3512455cc991c8296a9d7d296f2 nbt_sha256=5ba42536a8f02e49f504cdd568d8b5b6b5898a9fb75b2fbaab05950b5bec4997
+file region/r.0.0.mcr category=region size=24576 raw_mode=normalized(region-timestamps) raw_sha256=167c83c4822d56054f824767a1de72048673b56a83beb41fc480acc220cfeb71 nbt_sha256=-
+chunk 0 0 sector=2 count=1 ts=normalized comp=2 comp_len=998 comp_sha256=8e50903761c6e6f9a1c3805da7e80e1746a41ab05829a37d97745f49572388be nbt_sha256=44cc164b9825f3020a582b2227fb3bb7637fc6a06cf158379c701020cc7f8416
+chunk 2 0 sector=3 count=1 ts=normalized comp=2 comp_len=1372 comp_sha256=3f6d26a902c3e2f6cadb62f3632c5c548e88712eacc314a5b992a40c6b99da6f nbt_sha256=62fc1a045456e235a44fa95405ff8d43c8bb7ae05e1a8aeaf1c89ed2d85f8ef0
+chunk 3 4 sector=5 count=1 ts=normalized comp=2 comp_len=1803 comp_sha256=326677d0aeaf9319cfe1edb56d9553f4a45572096da76552f12107b6c5b2bc70 nbt_sha256=3dca12a350e2a270cafd22dc301513c84e6387e8a69db4842083bf0552ffef06
+chunk 4 1 sector=4 count=1 ts=normalized comp=2 comp_len=1708 comp_sha256=14856cd66cfdef3427fe630947d6ea2cdbf183be8825cf4ba493c82850c6da54 nbt_sha256=e0872476da55186646646f84e528c0458a6a7d52b629a723d4cbbfca33939e99
+file session.lock category=session.lock size=8 raw_mode=normalized(session.lock) raw_sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc nbt_sha256=-
+guard nbt_edges=ok=true:tagNames=12:teEmpty=8:teWrong=8:clamped=true:truncLock=true:truncOob=1
+end 22

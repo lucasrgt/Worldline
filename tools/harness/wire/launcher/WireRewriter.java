@@ -49,14 +49,20 @@ final class WireRewriter {
     if (!srv125 && !cli125) {
       return 0;
     }
+    boolean mapped = srv125 && Boolean.getBoolean("wire.mappedServer");
     int changes = 0;
     if ((srv125 && "abl".equals(node.name)) || (cli125 && "sj".equals(node.name))) {
-      installChunkPairComparable(node);
+      installChunkPairComparable(node, "a", "b");
+      changes++;
+    } else if (mapped && "net/minecraft/src/ChunkCoordIntPair".equals(node.name)) {
+      installChunkPairComparable(node, "chunkXPos", "chunkZPos");
       changes++;
     }
-    if ((srv125 && "abn".equals(node.name)) || (cli125 && "vt".equals(node.name))) {
+    String noopOwner = mapped ? "net/minecraft/src/PlayerUsageSnooper" : srv125 ? "abn" : "vt";
+    String noopMethod = mapped ? "func_52012_a" : "a";
+    if (noopOwner.equals(node.name)) {
       for (MethodNode method : node.methods) {
-        if ("a".equals(method.name) && "()V".equals(method.desc)) {
+        if (noopMethod.equals(method.name) && "()V".equals(method.desc)) {
           method.instructions.clear();
           if (method.tryCatchBlocks != null) {
             method.tryCatchBlocks.clear();
@@ -72,7 +78,7 @@ final class WireRewriter {
     return changes;
   }
 
-  private static void installChunkPairComparable(ClassNode node) {
+  private static void installChunkPairComparable(ClassNode node, String fx, String fz) {
     if (!node.interfaces.contains("java/lang/Comparable")) {
       node.interfaces.add("java/lang/Comparable");
     }
@@ -83,21 +89,21 @@ final class WireRewriter {
     ins.add(new VarInsnNode(Opcodes.ALOAD, 1));
     ins.add(new TypeInsnNode(Opcodes.CHECKCAST, node.name));
     ins.add(new VarInsnNode(Opcodes.ASTORE, 2));
-    emitPackedCoords(ins, node.name, 0);
-    emitPackedCoords(ins, node.name, 2);
+    emitPackedCoords(ins, node.name, 0, fx, fz);
+    emitPackedCoords(ins, node.name, 2, fx, fz);
     ins.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Long", "compare", "(JJ)I", false));
     ins.add(new InsnNode(Opcodes.IRETURN));
     node.methods.add(cmp);
   }
 
-  private static void emitPackedCoords(InsnList ins, String owner, int localSlot) {
+  private static void emitPackedCoords(InsnList ins, String owner, int localSlot, String fx, String fz) {
     ins.add(new VarInsnNode(Opcodes.ALOAD, localSlot));
-    ins.add(new FieldInsnNode(Opcodes.GETFIELD, owner, "a", "I"));
+    ins.add(new FieldInsnNode(Opcodes.GETFIELD, owner, fx, "I"));
     ins.add(new InsnNode(Opcodes.I2L));
     ins.add(new IntInsnNode(Opcodes.BIPUSH, 32));
     ins.add(new InsnNode(Opcodes.LSHL));
     ins.add(new VarInsnNode(Opcodes.ALOAD, localSlot));
-    ins.add(new FieldInsnNode(Opcodes.GETFIELD, owner, "b", "I"));
+    ins.add(new FieldInsnNode(Opcodes.GETFIELD, owner, fz, "I"));
     ins.add(new LdcInsnNode(Integer.valueOf(Integer.MIN_VALUE)));
     ins.add(new InsnNode(Opcodes.IXOR));
     ins.add(new InsnNode(Opcodes.I2L));

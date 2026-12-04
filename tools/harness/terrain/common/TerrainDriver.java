@@ -97,7 +97,7 @@ final class TerrainDriver {
       writeLine(out, "jdk " + javaFeature());
       writeLine(out, "jar_sha256 " + config.jarSha256);
       for (TerrainGame.ChunkData chunk : chunks)
-        writeChunkRecord(out, game, dimIndex, chunk, null);
+        writeChunkRecord(out, game, dimIndex, chunk, null, config.observeEntities);
       writeLine(out, "end " + chunks.size());
     }
     String traceSha = HexDigest.sha256Hex(Files.readAllBytes(tracePath));
@@ -155,7 +155,7 @@ final class TerrainDriver {
         for (int cz = config.minCz; cz <= config.maxCz; cz++) {
           TerrainGame.ChunkData chunk = game.chunk(cx, cz);
           TerrainConfig.require(chunk.populated, "target chunk not populated: " + cx + "," + cz);
-          writeChunkRecord(out, game, 0, chunk, biomeCounts);
+          writeChunkRecord(out, game, 0, chunk, biomeCounts, config.observeEntities);
           count++;
         }
       writeLine(out, "end " + count);
@@ -167,7 +167,8 @@ final class TerrainDriver {
   }
 
   private static void writeChunkRecord(BufferedWriter out, TerrainGame game, int dimIndex,
-      TerrainGame.ChunkData chunk, Map<String, Integer> biomeCounts) throws Exception {
+      TerrainGame.ChunkData chunk, Map<String, Integer> biomeCounts, boolean observeEntities)
+      throws Exception {
     if (chunk.anvil) {
       validateAnvilChunk(chunk);
       byte[] expectedBiomes = game.biomeIds(dimIndex, chunk.cx, chunk.cz);
@@ -187,6 +188,10 @@ final class TerrainDriver {
           .append(" height=").append(HexDigest.sha256Hex(chunk.height))
           .append(" biomes=").append(HexDigest.sha256Hex(chunk.biomeBytes))
           .append(" populated=").append(chunk.populated ? 1 : 0);
+      if (observeEntities) {
+        String ents = game.chunkEntities(dimIndex, chunk.cx, chunk.cz);
+        if (ents != null) line.append(" entities=").append(ents);
+      }
       writeLine(out, line.toString());
       return;
     }

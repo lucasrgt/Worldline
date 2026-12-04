@@ -25,8 +25,8 @@ import java.util.concurrent.TimeUnit;
  */
 public final class VerifyFastTest {
   private static final Path ROOT = Path.of("").toAbsolutePath().normalize();
-  private static final List<String> FAST = List.of("lighting", "server-simulation", "wire", "client-simulation",
-      "worldgen", "saves", "render", "census");
+  private static final List<String> FAST = List.of("lighting", "server-simulation", "wire", "client-seams",
+      "client-simulation", "worldgen", "saves", "render", "census");
 
   private VerifyFastTest() {
   }
@@ -59,7 +59,8 @@ public final class VerifyFastTest {
     expect(oracles, targets, "tools/harness/saves/inspector/RegionInspector.java", "saves", "wire");
     expect(oracles, targets, "tools/harness/wire/proxy/WireRunner.java", "wire");
     expect(oracles, targets, "tools/harness/census/runner/CensusRunner.java", "census");
-    expect(oracles, targets, "tools/harness/clientstep/runner/ClientstepRunner.java", "client-simulation");
+    expect(oracles, targets, "tools/harness/clientstep/runner/ClientstepRunner.java", "client-seams",
+        "client-simulation");
     expect(oracles, targets, "docs/STATUS.md");
     expect(oracles, targets, "tools/harness/Gate.java");
     List<String> every = new ArrayList<>(FAST);
@@ -128,12 +129,14 @@ public final class VerifyFastTest {
     require(classpath != null && !classpath.isBlank(), "WORLDLINE_HARNESS_CP is not set");
     List<List<String>> commands = new ArrayList<>();
     for (String[] entry : new String[][] {{"terrain/TerrainOracle", "freeze"}, {"saves/SavesOracle", "freeze"},
-        {"saves/SavesOracle", "coverage"}, {"wire/WireOracle", "freeze"}, {"wire/WireOracle", "record"},
-        {"render/RenderOracle", "freeze"}, {"render/RenderOracle", "options-freeze"},
+        {"saves/SavesOracle", "coverage"}, {"wire/WireOracle", "freeze"}, {"wire/WireOracle", "replay-freeze"},
+        {"wire/WireOracle", "record"}, {"render/RenderOracle", "freeze"}, {"render/RenderOracle", "options-freeze"},
         {"census/EntityItemCensus", "freeze"}, {"clientstep/ClientLockstep", "freeze"},
+        {"clientstep/ClientLockstep", "seams-freeze"},
         {"clientstep/ClientLockstep", "connect-freeze"}, {"clientstep/ClientLockstep", "window-freeze"},
         {"clientstep/ClientLockstep", "freeze-ornithe"},
-        {"Gate", "--server-lockstep", "freeze"}, {"Gate", "--server-lockstep", "freeze-ornithe"},
+        {"Gate", "--server-lockstep", "freeze"}, {"Gate", "--server-lockstep", "freeze-lighting"},
+        {"Gate", "--server-lockstep", "freeze-ornithe"},
         {"Gate", "--qualify", "protocol"}, {"Gate", "--qualify-changed"}})
       commands.add(source(entry));
     commands.add(List.of(java(), "-cp", classpath, "EvidencePin", "seal", "vanilla/saves"));

@@ -1,0 +1,38 @@
+lockstep-script 4
+# Same-tick competing scheduled-update race on Minecraft 1.2.5 (flat world, zero background
+# ticks): two opposing pistons face one empty cell at (1,100,1). Two repeaters (meta 2, reading
+# z=-1 and powering z=1) are powered on tick 1 by redstone torches and schedule their updates for
+# tick 3. Reversing scheduled-update tie order flips which piston extends into the shared cell.
+seed 12520120404
+rand-seed 12520120401
+dist-seed 12520120402
+math-seed 12520120403
+entity-seed 12520120405
+container-seed 12520120406
+nether-rand-seed 12520120411
+nether-dist-seed 12520120412
+end-rand-seed 12520120421
+end-dist-seed 12520120422
+mobs 0
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type flat
+structures 0
+gamemode 0
+difficulty 1
+time 0
+ticks 8
+digest-every 1
+@ 1 set 0 99 -1 1 0
+@ 1 set 2 99 -1 1 0
+@ 1 set 0 99 0 1 0
+@ 1 set 2 99 0 1 0
+@ 1 set 0 100 1 33 5
+@ 1 set 2 100 1 33 4
+@ 1 set 0 100 0 93 2
+@ 1 set 2 100 0 93 2
+@ 1 set 0 100 -1 76 5
+@ 1 set 2 100 -1 76 5

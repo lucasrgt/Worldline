@@ -95,5 +95,6 @@ line - chunk v2 noscan
   height= sha256
   biomes= sha256
   populated= bool01
+  entities= token ?
 line end last once
   chunks uint

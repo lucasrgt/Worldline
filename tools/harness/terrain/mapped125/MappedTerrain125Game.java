@@ -1,5 +1,6 @@
 import java.io.File;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,6 +13,7 @@ import net.minecraft.src.Chunk;
 import net.minecraft.src.ChunkCoordinates;
 import net.minecraft.src.ChunkProviderServer;
 import net.minecraft.src.Entity;
+import net.minecraft.src.EntityList;
 import net.minecraft.src.EntityTracker;
 import net.minecraft.src.ExtendedBlockStorage;
 import net.minecraft.src.NibbleArray;
@@ -256,5 +258,25 @@ final class MappedTerrain125Game implements TerrainGame {
   @Override
   public int blockId(Object block) {
     return ((Block) block).blockID;
+  }
+
+  @Override
+  public String chunkEntities(int dimIndex, int cx, int cz) throws Exception {
+    Chunk c = worlds[dimIndex].chunkProviderServer.provideChunk(cx, cz);
+    StringBuilder sb = new StringBuilder();
+    int count = 0;
+    for (int s = 0; s < c.entityLists.length; s++) {
+      for (Object obj : c.entityLists[s]) {
+        Entity e = (Entity) obj;
+        String name = EntityList.getEntityString(e);
+        sb.append(name == null ? "unknown" : name).append('@')
+            .append(Long.toHexString(Double.doubleToRawLongBits(e.posX))).append(',')
+            .append(Long.toHexString(Double.doubleToRawLongBits(e.posY))).append(',')
+            .append(Long.toHexString(Double.doubleToRawLongBits(e.posZ))).append('\n');
+        count++;
+      }
+    }
+    return count == 0 ? "0" : count + "/"
+        + HexDigest.sha256Hex(sb.toString().getBytes(StandardCharsets.UTF_8)).substring(0, 16);
   }
 }

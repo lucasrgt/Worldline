@@ -62,12 +62,12 @@ final class WireServerHandle implements AutoCloseable {
         + (arm == null ? serverJar : arm.mapped() + java.io.File.pathSeparator + arm.resources());
     List<String> extra = new ArrayList<>(WireSessions.seedOptions(session, game));
     if (arm != null) {
-      if (is125 || !lockstep || !twin.isModular())
-        throw new IllegalArgumentException("mapped wire needs Beta lockstep on the default JDK");
+      if (!lockstep)
+        throw new IllegalArgumentException("mapped wire needs lockstep");
       extra.add("-Dwire.mappedServer=true");
       extra.addAll(arm.options());
       // Mapped sensitivity starts from instrumented classes and prepares the world before capture.
-      startupSeconds = Math.max(startupSeconds, 300);
+      if (!arm.options().isEmpty()) startupSeconds = Math.max(startupSeconds, 300);
     }
     List<String> cmd = launchCmd(twin, classesDir, cp, mainClass, is125, "1.2.5-server", extra);
     if (lockstep) {
@@ -200,7 +200,7 @@ final class WireServerHandle implements AutoCloseable {
       String line;
       while ((line = br.readLine()) != null) {
         logLines.add(line);
-        if (mappedArm != null && line.startsWith("SENSITIVITY_"))
+        if (mappedArm != null && mappedArm.observation() != null && line.startsWith("SENSITIVITY_"))
           Files.writeString(mappedArm.observation().resolve("agent.log"), line + "\n",
               java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
       }

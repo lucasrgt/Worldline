@@ -16,6 +16,8 @@ import java.util.stream.Stream;
  * <pre>
  * java tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
  * java tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+ * java tools/harness/wire/WireOracle.java replay-verify [--fast]
+ * java tools/harness/wire/WireOracle.java replay-freeze
  * java tools/harness/wire/WireOracle.java furnace-handoff [--server EXE]
  * java tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
  * java tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
@@ -40,14 +42,16 @@ public final class WireOracle {
       if (arguments.length == 0) {
         throw new IllegalArgumentException(
             "usage: java tools/harness/wire/WireOracle.java "
-                + "<verify|freeze|record|login-marker|selftest|compare|furnace-handoff|furnace-stepped>"
+                + "<verify|freeze|replay-verify|replay-freeze|record|login-marker|selftest|compare|"
+                + "furnace-handoff|furnace-stepped>"
                 + " [--game b1.7.3|1.2.5] [--multi|--session NAME|--all] [--free]"
                 + " [--server <exe>|--stepped-server <exe>] [--client <cmd>] [--out DIR]");
       }
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));
       boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
-      if (fast && (!"verify".equals(rest.get(0)) || rest.contains("--server")
-          || rest.contains("--stepped-server") || rest.contains("--client"))) {
+      if (fast && ((!"verify".equals(rest.get(0)) && !"replay-verify".equals(rest.get(0)))
+          || rest.contains("--server") || rest.contains("--stepped-server")
+          || rest.contains("--client"))) {
         throw new IllegalArgumentException(String.join(" ", rest)
             + " refuses WORLDLINE_VERIFY=fast (official verify only)");
       }
@@ -88,8 +92,9 @@ public final class WireOracle {
       pb.environment().put("WORLDLINE_VERIFY", "fast");
     }
     Process process = pb.start();
-    // Each furnace leg bounds its own startup, client and save after acquiring host slots.
-    int exit = sensitivity || "furnace-stepped".equals(mode) ? process.waitFor()
+    // Each furnace/replay leg bounds its own startup, client and save after acquiring host slots.
+    int exit = sensitivity || "furnace-stepped".equals(mode) || mode.startsWith("replay-")
+        ? process.waitFor()
         : waitFor(process, "login-marker".equals(mode) ? 3600 : 600 + candidateStartup(arguments));
     if (exit != 0) {
       System.exit(exit);

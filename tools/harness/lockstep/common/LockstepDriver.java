@@ -129,7 +129,7 @@ final class LockstepDriver {
     }
     if (script.modded)
       LockstepRegistry.snapshot(game, trace);
-    boolean modTrace = script.modded, tiles = script.version >= 3;
+    boolean modTrace = script.modded, tiles = script.version >= 3 || script.observeTiles;
     LockstepObserver observer = new LockstepObserver(game, trace, modTrace, tiles);
     LockstepObserver nether = script.nether ? new LockstepObserver(game, trace, modTrace, tiles) : null;
     LockstepObserver endObs = script.end ? new LockstepObserver(game, trace, modTrace, tiles) : null;

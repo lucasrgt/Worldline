@@ -1,0 +1,397 @@
+client-trace 1
+script 74312f4361aa57e7d22cd9948bc33481c8a8be8dce7b49e0fdfe7e99063e4608
+seeds world=12520120402 rand=741 dist=742 math=743 entity=744 container=745 display=746
+config game=1.2.5 world=flat render=frames difficulty=1 ticks=10 digest-every=5 entity-radius=8 awt-seam=on
+origin -120 64 256 player=0
+i tp 0.5 24 0.5
+setup time=0 rng=b0015d8f7df3 math=a3662d8e5b12 display=0 next-id=1 entities=1 tiles=0 screen=- focus=1 dim=0 renders=0
+p c05de00000000000 405667ae14800000 4070080000000000 0 0 0 c3340000 0 g=0 fall=0 hp=20 air=300 fire=0 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+I - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - | - - - - | cursor - | window 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+r -
+m -1 -1 -1 damage=0 step=0 wait=0
+c+ -16 8 a297f6acb49c0947
+c+ -16 9 a297f6acb49c0947
+c+ -16 10 a297f6acb49c0947
+c+ -16 11 a297f6acb49c0947
+c+ -16 12 a297f6acb49c0947
+c+ -16 13 a297f6acb49c0947
+c+ -16 14 a297f6acb49c0947
+c+ -16 15 a297f6acb49c0947
+c+ -16 16 a297f6acb49c0947
+c+ -16 17 a297f6acb49c0947
+c+ -16 18 a297f6acb49c0947
+c+ -16 19 a297f6acb49c0947
+c+ -16 20 a297f6acb49c0947
+c+ -16 21 a297f6acb49c0947
+c+ -16 22 a297f6acb49c0947
+c+ -16 23 a297f6acb49c0947
+c+ -16 24 a297f6acb49c0947
+c+ -15 8 a297f6acb49c0947
+c+ -15 9 a297f6acb49c0947
+c+ -15 10 a297f6acb49c0947
+c+ -15 11 a297f6acb49c0947
+c+ -15 12 a297f6acb49c0947
+c+ -15 13 a297f6acb49c0947
+c+ -15 14 a297f6acb49c0947
+c+ -15 15 a297f6acb49c0947
+c+ -15 16 a297f6acb49c0947
+c+ -15 17 a297f6acb49c0947
+c+ -15 18 a297f6acb49c0947
+c+ -15 19 a297f6acb49c0947
+c+ -15 20 a297f6acb49c0947
+c+ -15 21 a297f6acb49c0947
+c+ -15 22 a297f6acb49c0947
+c+ -15 23 a297f6acb49c0947
+c+ -15 24 a297f6acb49c0947
+c+ -14 8 a297f6acb49c0947
+c+ -14 9 a297f6acb49c0947
+c+ -14 10 a297f6acb49c0947
+c+ -14 11 a297f6acb49c0947
+c+ -14 12 a297f6acb49c0947
+c+ -14 13 a297f6acb49c0947
+c+ -14 14 a297f6acb49c0947
+c+ -14 15 a297f6acb49c0947
+c+ -14 16 a297f6acb49c0947
+c+ -14 17 a297f6acb49c0947
+c+ -14 18 a297f6acb49c0947
+c+ -14 19 a297f6acb49c0947
+c+ -14 20 a297f6acb49c0947
+c+ -14 21 a297f6acb49c0947
+c+ -14 22 a297f6acb49c0947
+c+ -14 23 a297f6acb49c0947
+c+ -14 24 a297f6acb49c0947
+c+ -13 8 a297f6acb49c0947
+c+ -13 9 a297f6acb49c0947
+c+ -13 10 a297f6acb49c0947
+c+ -13 11 a297f6acb49c0947
+c+ -13 12 a297f6acb49c0947
+c+ -13 13 a297f6acb49c0947
+c+ -13 14 a297f6acb49c0947
+c+ -13 15 a297f6acb49c0947
+c+ -13 16 a297f6acb49c0947
+c+ -13 17 a297f6acb49c0947
+c+ -13 18 a297f6acb49c0947
+c+ -13 19 a297f6acb49c0947
+c+ -13 20 a297f6acb49c0947
+c+ -13 21 a297f6acb49c0947
+c+ -13 22 a297f6acb49c0947
+c+ -13 23 a297f6acb49c0947
+c+ -13 24 a297f6acb49c0947
+c+ -12 8 a297f6acb49c0947
+c+ -12 9 a297f6acb49c0947
+c+ -12 10 a297f6acb49c0947
+c+ -12 11 a297f6acb49c0947
+c+ -12 12 a297f6acb49c0947
+c+ -12 13 a297f6acb49c0947
+c+ -12 14 a297f6acb49c0947
+c+ -12 15 a297f6acb49c0947
+c+ -12 16 a297f6acb49c0947
+c+ -12 17 a297f6acb49c0947
+c+ -12 18 a297f6acb49c0947
+c+ -12 19 a297f6acb49c0947
+c+ -12 20 a297f6acb49c0947
+c+ -12 21 a297f6acb49c0947
+c+ -12 22 a297f6acb49c0947
+c+ -12 23 a297f6acb49c0947
+c+ -12 24 a297f6acb49c0947
+c+ -11 8 a297f6acb49c0947
+c+ -11 9 a297f6acb49c0947
+c+ -11 10 a297f6acb49c0947
+c+ -11 11 a297f6acb49c0947
+c+ -11 12 a297f6acb49c0947
+c+ -11 13 a297f6acb49c0947
+c+ -11 14 a297f6acb49c0947
+c+ -11 15 a297f6acb49c0947
+c+ -11 16 a297f6acb49c0947
+c+ -11 17 a297f6acb49c0947
+c+ -11 18 a297f6acb49c0947
+c+ -11 19 a297f6acb49c0947
+c+ -11 20 a297f6acb49c0947
+c+ -11 21 a297f6acb49c0947
+c+ -11 22 a297f6acb49c0947
+c+ -11 23 a297f6acb49c0947
+c+ -11 24 a297f6acb49c0947
+c+ -10 8 a297f6acb49c0947
+c+ -10 9 a297f6acb49c0947
+c+ -10 10 a297f6acb49c0947
+c+ -10 11 a297f6acb49c0947
+c+ -10 12 a297f6acb49c0947
+c+ -10 13 a297f6acb49c0947
+c+ -10 14 a297f6acb49c0947
+c+ -10 15 a297f6acb49c0947
+c+ -10 16 a297f6acb49c0947
+c+ -10 17 a297f6acb49c0947
+c+ -10 18 a297f6acb49c0947
+c+ -10 19 a297f6acb49c0947
+c+ -10 20 a297f6acb49c0947
+c+ -10 21 a297f6acb49c0947
+c+ -10 22 a297f6acb49c0947
+c+ -10 23 a297f6acb49c0947
+c+ -10 24 a297f6acb49c0947
+c+ -9 8 a297f6acb49c0947
+c+ -9 9 a297f6acb49c0947
+c+ -9 10 a297f6acb49c0947
+c+ -9 11 a297f6acb49c0947
+c+ -9 12 a297f6acb49c0947
+c+ -9 13 a297f6acb49c0947
+c+ -9 14 a297f6acb49c0947
+c+ -9 15 a297f6acb49c0947
+c+ -9 16 a297f6acb49c0947
+c+ -9 17 a297f6acb49c0947
+c+ -9 18 a297f6acb49c0947
+c+ -9 19 a297f6acb49c0947
+c+ -9 20 a297f6acb49c0947
+c+ -9 21 a297f6acb49c0947
+c+ -9 22 a297f6acb49c0947
+c+ -9 23 a297f6acb49c0947
+c+ -9 24 a297f6acb49c0947
+c+ -8 8 a297f6acb49c0947
+c+ -8 9 a297f6acb49c0947
+c+ -8 10 a297f6acb49c0947
+c+ -8 11 a297f6acb49c0947
+c+ -8 12 a297f6acb49c0947
+c+ -8 13 a297f6acb49c0947
+c+ -8 14 a297f6acb49c0947
+c+ -8 15 a297f6acb49c0947
+c+ -8 16 a297f6acb49c0947
+c+ -8 17 a297f6acb49c0947
+c+ -8 18 a297f6acb49c0947
+c+ -8 19 a297f6acb49c0947
+c+ -8 20 a297f6acb49c0947
+c+ -8 21 a297f6acb49c0947
+c+ -8 22 a297f6acb49c0947
+c+ -8 23 a297f6acb49c0947
+c+ -8 24 a297f6acb49c0947
+c+ -7 8 a297f6acb49c0947
+c+ -7 9 a297f6acb49c0947
+c+ -7 10 a297f6acb49c0947
+c+ -7 11 a297f6acb49c0947
+c+ -7 12 a297f6acb49c0947
+c+ -7 13 a297f6acb49c0947
+c+ -7 14 a297f6acb49c0947
+c+ -7 15 a297f6acb49c0947
+c+ -7 16 a297f6acb49c0947
+c+ -7 17 a297f6acb49c0947
+c+ -7 18 a297f6acb49c0947
+c+ -7 19 a297f6acb49c0947
+c+ -7 20 a297f6acb49c0947
+c+ -7 21 a297f6acb49c0947
+c+ -7 22 a297f6acb49c0947
+c+ -7 23 a297f6acb49c0947
+c+ -7 24 a297f6acb49c0947
+c+ -6 8 a297f6acb49c0947
+c+ -6 9 a297f6acb49c0947
+c+ -6 10 a297f6acb49c0947
+c+ -6 11 a297f6acb49c0947
+c+ -6 12 a297f6acb49c0947
+c+ -6 13 a297f6acb49c0947
+c+ -6 14 a297f6acb49c0947
+c+ -6 15 a297f6acb49c0947
+c+ -6 16 a297f6acb49c0947
+c+ -6 17 a297f6acb49c0947
+c+ -6 18 a297f6acb49c0947
+c+ -6 19 a297f6acb49c0947
+c+ -6 20 a297f6acb49c0947
+c+ -6 21 a297f6acb49c0947
+c+ -6 22 a297f6acb49c0947
+c+ -6 23 a297f6acb49c0947
+c+ -6 24 a297f6acb49c0947
+c+ -5 8 a297f6acb49c0947
+c+ -5 9 a297f6acb49c0947
+c+ -5 10 a297f6acb49c0947
+c+ -5 11 a297f6acb49c0947
+c+ -5 12 a297f6acb49c0947
+c+ -5 13 a297f6acb49c0947
+c+ -5 14 a297f6acb49c0947
+c+ -5 15 a297f6acb49c0947
+c+ -5 16 a297f6acb49c0947
+c+ -5 17 a297f6acb49c0947
+c+ -5 18 a297f6acb49c0947
+c+ -5 19 a297f6acb49c0947
+c+ -5 20 a297f6acb49c0947
+c+ -5 21 a297f6acb49c0947
+c+ -5 22 a297f6acb49c0947
+c+ -5 23 a297f6acb49c0947
+c+ -5 24 a297f6acb49c0947
+c+ -4 8 a297f6acb49c0947
+c+ -4 9 a297f6acb49c0947
+c+ -4 10 a297f6acb49c0947
+c+ -4 11 a297f6acb49c0947
+c+ -4 12 a297f6acb49c0947
+c+ -4 13 a297f6acb49c0947
+c+ -4 14 a297f6acb49c0947
+c+ -4 15 a297f6acb49c0947
+c+ -4 16 a297f6acb49c0947
+c+ -4 17 a297f6acb49c0947
+c+ -4 18 a297f6acb49c0947
+c+ -4 19 a297f6acb49c0947
+c+ -4 20 a297f6acb49c0947
+c+ -4 21 a297f6acb49c0947
+c+ -4 22 a297f6acb49c0947
+c+ -4 23 a297f6acb49c0947
+c+ -4 24 a297f6acb49c0947
+c+ -3 8 a297f6acb49c0947
+c+ -3 9 a297f6acb49c0947
+c+ -3 10 a297f6acb49c0947
+c+ -3 11 a297f6acb49c0947
+c+ -3 12 a297f6acb49c0947
+c+ -3 13 a297f6acb49c0947
+c+ -3 14 a297f6acb49c0947
+c+ -3 15 a297f6acb49c0947
+c+ -3 16 a297f6acb49c0947
+c+ -3 17 a297f6acb49c0947
+c+ -3 18 a297f6acb49c0947
+c+ -3 19 a297f6acb49c0947
+c+ -3 20 a297f6acb49c0947
+c+ -3 21 a297f6acb49c0947
+c+ -3 22 a297f6acb49c0947
+c+ -3 23 a297f6acb49c0947
+c+ -3 24 a297f6acb49c0947
+c+ -2 8 a297f6acb49c0947
+c+ -2 9 a297f6acb49c0947
+c+ -2 10 a297f6acb49c0947
+c+ -2 11 a297f6acb49c0947
+c+ -2 12 a297f6acb49c0947
+c+ -2 13 a297f6acb49c0947
+c+ -2 14 a297f6acb49c0947
+c+ -2 15 a297f6acb49c0947
+c+ -2 16 a297f6acb49c0947
+c+ -2 17 a297f6acb49c0947
+c+ -2 18 a297f6acb49c0947
+c+ -2 19 a297f6acb49c0947
+c+ -2 20 a297f6acb49c0947
+c+ -2 21 a297f6acb49c0947
+c+ -2 22 a297f6acb49c0947
+c+ -2 23 a297f6acb49c0947
+c+ -2 24 a297f6acb49c0947
+c+ -1 8 a297f6acb49c0947
+c+ -1 9 a297f6acb49c0947
+c+ -1 10 a297f6acb49c0947
+c+ -1 11 a297f6acb49c0947
+c+ -1 12 a297f6acb49c0947
+c+ -1 13 a297f6acb49c0947
+c+ -1 14 a297f6acb49c0947
+c+ -1 15 a297f6acb49c0947
+c+ -1 16 a297f6acb49c0947
+c+ -1 17 a297f6acb49c0947
+c+ -1 18 a297f6acb49c0947
+c+ -1 19 a297f6acb49c0947
+c+ -1 20 a297f6acb49c0947
+c+ -1 21 a297f6acb49c0947
+c+ -1 22 a297f6acb49c0947
+c+ -1 23 a297f6acb49c0947
+c+ -1 24 a297f6acb49c0947
+c+ 0 8 a297f6acb49c0947
+c+ 0 9 a297f6acb49c0947
+c+ 0 10 a297f6acb49c0947
+c+ 0 11 a297f6acb49c0947
+c+ 0 12 a297f6acb49c0947
+c+ 0 13 a297f6acb49c0947
+c+ 0 14 a297f6acb49c0947
+c+ 0 15 a297f6acb49c0947
+c+ 0 16 a297f6acb49c0947
+c+ 0 17 a297f6acb49c0947
+c+ 0 18 a297f6acb49c0947
+c+ 0 19 a297f6acb49c0947
+c+ 0 20 a297f6acb49c0947
+c+ 0 21 a297f6acb49c0947
+c+ 0 22 a297f6acb49c0947
+c+ 0 23 a297f6acb49c0947
+c+ 0 24 a297f6acb49c0947
+fx 0 0 0 0
+awt drawstring 1 10 missingtex
+d 0 blocks=679766b219b1d4bc054e142ce83b3c2af8786a0db6291e4345329b7ba4cc1268 meta=67b954f17e231270df16c0337bf454e5b7340ef92351a9c34392f3d731827157 light=e416d3584c2be20a648ec950a08212f202dd9bee691af2d454b2bc684a73417b biomes=3a99573fbd863ef8b04ebc4222a39cfdea4bb9bbc8b623babb16340c52905430
+t 1 time=1 rng=397cf74ccdf6 math=b823b255daa2 display=1 next-id=17 entities=5 tiles=0 screen=- focus=1 dim=0 renders=0
+p c05de00000000000 405667ae14800000 4070080000000000 0 bfb41205c28f5c29 0 c3340000 0 g=0 fall=0 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+c+ 1 15 a297f6acb49c0947
+c+ 1 16 a297f6acb49c0947
+c+ 1 17 a297f6acb49c0947
+fx 0 0 0 0
+t 2 time=2 rng=38cd0485816b math=6f9f69118e72 display=2 next-id=41 entities=5 tiles=0 screen=- focus=1 dim=0 renders=0
+p c05de00000000000 405662a9930f5c29 4070080000000000 0 bfc3dea46f587d71 0 c3340000 0 g=0 fall=3da0902e hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+fx 0 0 0 0
+awt drawstring 1 10 missingtex
+awt missing-tex /seam/nonexistent.png id=0
+i awt missing-tex /seam/nonexistent.png id=0
+t 3 time=3 rng=c3a8b9800db7 math=97fc0edf2de2 display=3 next-id=53 entities=5 tiles=0 screen=- focus=1 dim=0 renders=0
+p c05de00000000000 405658ba40d7afea 4070080000000000 0 bfcd81ebbb2834ac 0 c3340000 0 g=0 fall=3e6f3d3a hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+fx 0 0 0 0
+t 4 time=4 rng=988af297d2b math=b60fa1d0b152 display=4 next-id=65 entities=5 tiles=0 screen=- focus=1 dim=0 renders=0
+p c05de00000000000 405649f94afa1bd0 4070080000000000 0 bfd379ed49635e3f 0 c3340000 0 g=0 fall=3eeda64c hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+fx 0 0 0 0
+awt crash-line Minecraft has crashed!
+awt crash-line ----------------------
+awt crash-line Minecraft has stopped running because it encountered a problem.
+awt crash-line --- BEGIN ERROR REPORT <hash> --------
+awt crash-line Generated @1293840000200
+awt crash-line Minecraft: Minecraft 1.2.5
+awt crash-line OS: <normalized>
+awt crash-line Java: <normalized>
+awt crash-line VM: <normalized>
+awt crash-line LWJGL: headless
+awt crash-line OpenGL: headless version headless, headless
+awt crash-line java.lang.RuntimeException: 1.2.5 client seam test crash
+awt crash-line at <frame>
+awt crash-line --- END ERROR REPORT <hash> ----------
+awt crash-panel widgets=5
+i awt crash general 1.2.5 client seam test crash
+t 5 time=5 rng=55c3a6ace8e6 math=e900ab608062 display=5 next-id=65 entities=5 tiles=0 screen=- focus=1 dim=0 renders=0
+p c05de00000000000 4056367f5db0b872 4070080000000000 0 bfd81ab6ce271e0e 0 c3340000 0 g=0 fall=3f44badb hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+fx 0 0 0 0
+d 5 blocks=5501d86c0ec6f34ebd1126d81e350b1f6147f535b236167fc83416bfed823bc7 meta=a19cd8b03171df256e712583fb8cc4c12fbc608559de1ce3dd60cf3d796234cd light=e265b711dda1428e6626865cfc88309bad8c3e6b7edb6893f128e034ccd367f7 biomes=cc7b4300edaa91ef2d9bb709e3311f32279d062f9f4915d0b182b8932e2e9d16
+t 6 time=6 rng=6177c3bf1e60 math=8027d85e7492 display=6 next-id=101 entities=5 tiles=0 screen=- focus=1 dim=0 renders=1
+p c05de00000000000 40561e64a6e29154 4070080000000000 0 bfdca3ce3824a4c1 0 c3340000 0 g=0 fall=3f9292db hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+fx 0 0 0 0
+awt crash-line Bad video card drivers!
+awt crash-line -----------------------
+awt crash-line Minecraft was unable to start because it failed to find an accelerated OpenGL mode.
+awt crash-line This can usually be fixed by updating the video card drivers.
+awt crash-line --- BEGIN ERROR REPORT <hash> --------
+awt crash-line Generated @1293840000300
+awt crash-line Minecraft: Minecraft 1.2.5
+awt crash-line OS: <normalized>
+awt crash-line Java: <normalized>
+awt crash-line VM: <normalized>
+awt crash-line LWJGL: headless
+awt crash-line OpenGL: headless version headless, headless
+awt crash-line java.lang.RuntimeException: Pixel format not accelerated: Mock 1.2.5 GL failure
+awt crash-line at <frame>
+awt crash-line --- END ERROR REPORT <hash> ----------
+awt crash-panel widgets=5
+i awt crash driver Mock 1.2.5 GL failure
+t 7 time=7 rng=ae1856d6ba57 math=ee82f7a293a2 display=7 next-id=101 entities=5 tiles=0 screen=- focus=1 dim=0 renders=1
+p c05de00000000000 405601c0d8aa6caf 4070080000000000 0 bfe08ad66ce47bf7 0 c3340000 0 g=0 fall=3fcbda77 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+fx 0 0 0 0
+t 8 time=8 rng=8f8143938617 math=5f9f5c89a712 display=8 next-id=113 entities=5 tiles=0 screen=- focus=1 dim=0 renders=2
+p c05de00000000000 4055e0ab2bd0a3b7 4070080000000000 0 bfe2b864cc2b1005 0 c3340000 0 g=0 fall=400702e8 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+fx 0 0 0 0
+t 9 time=9 rng=b14d8e82fd12 math=30b096296622 display=9 next-id=113 entities=5 tiles=0 screen=- focus=1 dim=0 renders=2
+p c05de00000000000 4055bb3a62384d97 4070080000000000 0 bfe4dacc7c27c46f 0 c3340000 0 g=0 fall=402c73b2 hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+fx 0 0 0 0
+t 10 time=10 rng=bbbc22d7f7a3 math=9f1dbb09b72 display=10 next-id=185 entities=5 tiles=0 screen=- focus=1 dim=0 renders=3
+p c05de00000000000 40559184c93ffe0e 4070080000000000 0 bfe6f24694d36338 0 c3340000 0 g=0 fall=4056294b hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
+inv slot=0 hash=30545ad5f4871930
+r -
+fx 0 0 0 0
+d 10 blocks=5501d86c0ec6f34ebd1126d81e350b1f6147f535b236167fc83416bfed823bc7 meta=a19cd8b03171df256e712583fb8cc4c12fbc608559de1ce3dd60cf3d796234cd light=e265b711dda1428e6626865cfc88309bad8c3e6b7edb6893f128e034ccd367f7 biomes=cc7b4300edaa91ef2d9bb709e3311f32279d062f9f4915d0b182b8932e2e9d16
+threads Common-Cleaner,File_IO_Thread,Timer_hack_thread,main
+end 397

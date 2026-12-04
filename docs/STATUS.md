@@ -10,7 +10,8 @@ since: 2.0
 **Fast confirms, full freezes.** Day-to-day checks run verify-fast (the official JAR once per case
 against the frozen hash, `Gate.java --changed` or `--fast`); every freeze, reseal and release seal
 needs the full 4/4 verify, which stays the default. Fast mode cannot write evidence. See
-[Verifying changes quickly](guides/verifying-changes-quickly.md).
+[Verifying changes quickly](guides/verifying-changes-quickly.md) and the 15-domain
+[Sensitivity Atlas](reference/sensitivity-atlas.md).
 
 ## Beta 1.7.3
 
@@ -21,11 +22,12 @@ and Forge 1.0.6 has `client-simulation` evidence.
 | Domain | Covered | Coverage | Twins | Missing | Consumers |
 | --- | --- | --- | --- | --- | --- |
 | `server-simulation` | 27 lockstep cases: idle world, generated inputs, scripted players, Nether, explosions, block physics, mushroom spread, six generated suites, seven multi-player cases (rails, minecart collisions, redstone and pistons, PvP and wolves, boats, fishing and sleep, blocks and containers, Nether edges) six server-gap cases (difficulty 0 and 1, chunk unload and reload, world edges, a real lightning strike, the BlockPistonMoving window) and the big-tree ceiling case. Cases with an initial time or weather start from a level.dat | Official server JAR, aggregate over the 27 scripts: 2603/3288 methods, 103920/125680 instructions, 9586/12653 branches | official and mapped match, 2 runs each | Light beyond periodic digests; World 160, BlockPistonBase 59, BlockButton 58 missed simulation branches lead | Lazuli `lockstep.rs` |
+| `lighting` | 6 lighting lockstep cases (`light-pair`, `light-chunk-edges`, `light-population-nether`, `light-reload-cascade`, `light-sky-decay`, `light-world-edges`): mid-update queue order, sky shadow roof, block light emit/decay, chunk borders, population/Nether, chunk reload cascades, `Y=0`/`Y=127`/world edges | Official server JAR lighting methods: 317/380 raw (317/370 reachable, 85.7%; 2600/2690 instructions = 96.7%) | official and mapped match, 2 runs each | `±32M` deadlock bounds, dead `MetadataChunkBlock` `var8=true`, recursion/queue-cap guards | Sensitivity Atlas |
 | `client-simulation` | 45 client lockstep scripts, 17 connect-mode scripts and 12 real-window cases (client-trace 5: movement, animation, sound, particle and note events, statistics, achievements and settings keys) | Subsystem census: 375 of 391 client and periodic items covered, 13 partial, 3 uncovered; official JAR 11423/13893 ledger-reachable logic branches (82.2%) | official and mapped match, 2 runs each | The 3 uncovered and 13 partial census items | Lazuli movement oracle |
 | `protocol` | 577 frozen server scenarios; 481 replayable by `--qualify protocol` | 481/577 rows replayable | official only | Last receipt (full replayable set, one job): 461/481 match. m643's frozen persisted-morning check is wrong for vanilla; m555 and m457 fail in every replay with the merged Packet51 sub-volumes; m599 needs a second replay to refreeze; m131 and m634 hash live chunk content; the other 14 are mob, random-drop or timing flakes. See [protocol open items](#protocol-open-items) | Lazuli server tests, external conformance, functional census |
-| `wire` | Protocol 14 single-client 14-stage and two-client 5-stage sessions | No coverage in the PIN | official only | Lockstep replay of a wire session (see other open items) | Cross-oracle checks |
+| `wire` | Protocol 14 single-client 14-stage, 2-client 5-stage, rare single/multi sessions, plus 4/4 lockstep replay of the single-client session (`session.trace` + `replay-world-state.txt`) | 64/71 packet-dirs (64/64 reachable = 100%) | official only (live sessions); official and mapped match 4/4 (single-client replay) | Multi-client and 1.2.5 wire-to-lockstep replays | Cross-oracle checks |
 | `worldgen` | 9x9 chunks for six seeds, Overworld and Nether, generation, population and lighting | Mapped twin: 1400/1470 vanilla41 raw (1400/1427 reachable, 98.1%; union 1407/1427, 98.6%) | official and mapped match | Other dimensions' edge cases, tick-only biome spawns | Lazuli worldgen tests (`m111`, `m121` cross-check) |
-| `saves` | 22 save cases (fresh, scripted, round-trip, autosave/unload, recovery, regions, Nether, players, lock, Alpha convert, maps, 8 TileEntities, atomic swap, sector limits); 26 NBT schemas | Mapped twin 1062/1209 lines (87.8%), 308/408 raw (308/365 reachable, 84.4%) branches | official and mapped match, 2 runs each | Dead `ChunkLoader[tmp_chunk.dat]` path, open-region `>= 256` cache eviction, client live map packet pixels | Lazuli persistence |
+| `saves` | 27 save cases (fresh, scripted, round-trip, autosave/unload, recovery, regions, Nether, players, lock, Alpha convert, maps, 8 TileEntities, 23 entities + cold reload, `>=256` region cache eviction, NBT/region guards, map bounds/sync, atomic swap, sector limits); 36 NBT schemas | Mapped twin 1090/1209 lines (90.2%), 354/408 raw (354/363 reachable, 97.5%) branches; official server 1041/1157 lines (90.0%), 354/408 raw (354/363 reachable, 97.5%) branches | official and mapped match, 2 runs each | 9 remaining reachable branches (`RegionFileCache` `SoftReference` GC reclamation 2, `MapStorage` null `ISaveHandler` guards 3, `ChunkLoader` non-null `getTagList` guards 2, `MapInfo` icon-diff length/byte edges 2) | Lazuli persistence |
 | `rendering` | 202 render-oracle scenes, 1338 frames (world, entities, HUD, screens, settings, overlays, renderers, pixel noise, visual criteria), and the `options.txt` round trip | Census renderer items 53/65 covered | official and mapped match, 2 runs each | Pixel-level consumers | None |
 
 ## Minecraft 1.2.5
@@ -34,11 +36,11 @@ Each line is the `inputs` of the entry's PIN under `evidence/1.2.5/`.
 
 | Entry | Covered | Twins |
 | --- | --- | --- |
-| `vanilla/server-simulation` | 31 lockstep cases: 7 baseline cases (`world-only`, `players-actions`, `nether`, `generated-12500001..04`) plus `desert-well-125` and 23 multi-player tail cases; official server JAR aggregate 4490/5587 methods, 181556/212417 instructions, 15990/21067 branches (simulation 12537/15339 raw, 12537/14649 reachable = 85.6%) | official and mapped |
-| `vanilla/client-simulation` | 26 headless and 6 connect-mode 1.2.5 client lockstep cases scoped to the mod surface; official JAR 17459/23886 logic branches (74.2% ledger-reachable), 8912/12985 network instructions | official and mapped |
+| `vanilla/server-simulation` | 32 lockstep cases: 7 baseline cases (`world-only`, `players-actions`, `nether`, `generated-12500001..04`) plus `desert-well-125`, 23 multi-player tail cases, and `repeater-piston-race`; official server JAR aggregate 4490/5587 methods, 181556/212417 instructions, 15990/21067 branches (simulation 12537/15339 raw, 12537/14649 reachable = 85.6%) | official and mapped |
+| `vanilla/client-simulation` | 27 headless (including `sound-wheel-125`) and 6 connect-mode 1.2.5 client lockstep cases scoped to the mod surface; official JAR 17459/23886 logic branches (74.2% ledger-reachable), 8912/12985 network instructions | official and mapped |
 | `vanilla/wire` | Protocol 29 single-client 19-stage and two-client 5-stage sessions | official only |
 | `vanilla/worldgen` | The 1.2.5 terrain suites (67 traces); mapped twin 3802/4173 raw (3802/4085 reachable, 93.1%) branches | official and mapped |
-| `vanilla/saves` | 23 Anvil save cases (including McRegion upgrade, edge recovery, regions, maps, players, 11 TileEntities, lock, atomic swap); 33 NBT schemas | mapped twin 1337/1494 lines (89.5%), 424/562 raw (424/550 reachable, 77.1%) branches | official and mapped |
+| `vanilla/saves` | 29 Anvil save cases (including full 0..255 McRegion upgrade, edge recovery, regions, `>=256` cache eviction, maps & sync, players, 11 TileEntities, 41 entities + cold reload, NBT/region guards, lock, atomic swap); 57 NBT schemas + 7 Anvil NBT contracts | mapped twin 1401/1494 lines (93.8%), 518/562 raw (518/533 reachable, 97.2%) branches; official server 1366/1458 lines (93.7%), 518/562 raw (518/533 reachable, 97.2%) branches | official and mapped |
 | `forge-1.2.5/server-simulation` | The seven vanilla cases on Forge, unchanged | official twice |
 | `ornithe/server-simulation` | The 31 vanilla 1.2.5 server cases under Knot with Calamus intermediary gen2 (loader-neutral, 0 divergences) | intermediary twice |
 | `ornithe+probe/server-simulation` | First-party Ornithe 1.2.5 probe (`worldline-probe-ornithe-125`) in `probe-surfaces` (block 210, item 12010, entity 110, tile entity, crafting, `0xE7` packet) | intermediary twice |
@@ -115,8 +117,9 @@ ordering instead.
 
 ## Other open items
 
-- `packets.wire-vs-lockstep-pk-gap` stays a gap: no lockstep script replays a wire session, and
-  `pk` carries counts and hashes, not packet ids.
+- `packets.wire-vs-lockstep-pk-gap` stays a gap for `server-simulation` `pk` lines (counts and
+  hashes, not packet ids); Beta 1.7.3 single-client Protocol 14 wire-to-lockstep replay (S2C +
+  saved world state, 4/4 official and mapped) is now covered by `packets.wire-replay-b173`.
 - The local `stationapi+stonewall` and `stationapi+netherstorage` PINs name scripts and
   descriptors under `local/mods-wave-1/`, which this tree does not have, so they are not rerun.
 

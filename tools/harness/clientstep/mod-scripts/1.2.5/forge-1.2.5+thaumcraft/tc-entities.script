@@ -1,0 +1,46 @@
+client-script 2
+seed 12567301
+world generated
+render frames
+rand-seed 12567311
+dist-seed 12567312
+math-seed 12567313
+entity-seed 12567314
+container-seed 12567315
+display-seed 12567316
+mod-seed 12567000
+difficulty 2
+ticks 80
+digest-every 20
+entity-radius 64
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod thaumcraft-client-2.1.6d-1.2.5 a6aa6cf8ea6b633ece8a8227b07a176c80199ecb403d886f398f6de9d769768c
+mod-config 3ddef5239aadd6c307550b4defea5378d390ed3a0f41c2bae8c0d134bdaf1658
+# Spawn, tick, render, and interact with every registered Thaumcraft entity at night
+@ 0 time 14000
+@ 0 fill -10 -1 -10 10 -1 10 1 0
+@ 0 fill -10 0 -10 10 5 10 0 0
+@ 0 tp 0 0 0
+@ 0 gamemode 1
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Brainy_Zombie -4 0 4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Wisp -2 2 4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Thaumic_Slime 0 0 4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Traveling_Trunk 2 0 4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Tainted_Chicken 4 0 4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Tainted_Pig -4 0 -4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Tainted_Creeper -2 0 -4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Tainted_Sheep 0 0 -4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Tainted_Cow 2 0 -4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Tainted_Tree 4 0 -4
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Tainted_Villager -6 0 0
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Skeleton_Ally 6 0 0
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Flying_Carpet 0 0 2
+@ 1 spawn thaumcraft-client-2.1.6d-1.2.5:Bone_Arrow 2 1 2
+@ 15 health 20
+@ 15 give 0 thaumcraft-client-2.1.6d-1.2.5:swordzephyr 1 0
+@ 20 look 0 15
+@ 22 mouse 0 down
+@ 23 mouse 0 up
+@ 40 key forward down
+@ 50 key forward up

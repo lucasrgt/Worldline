@@ -1,0 +1,225 @@
+lockstep-script 2
+# Lighting during fresh chunk population (Overworld trees/lakes/lava/dungeons -> Chunk.setBlockID)
+# and Nether dimension (WorldProviderHell, hasNoSky=true sky-update skips, glowstone/lava/fire).
+seed 17320110707
+rand-seed 17320610301
+dist-seed 17320610302
+math-seed 17320610303
+entity-seed 17320610304
+container-seed 17320610305
+nether-rand-seed 17320610311
+nether-dist-seed 17320610312
+mobs 1
+preload 196
+anchor none
+nether 1
+pvp 1
+ticks 75
+digest-every 25
+@ 1 login 0 alice 1
+@ 5 tp 0 420.5 100 420.5
+@ 20 tp 0 -420.5 100 420.5
+@ 35 tp 0 420.5 100 -420.5
+@ 8 set -2 70 -2 87 0 dim=-1
+@ 8 set -2 71 -2 0 0 dim=-1
+@ 8 set -2 72 -2 0 0 dim=-1
+@ 8 set -2 70 -1 87 0 dim=-1
+@ 8 set -2 71 -1 0 0 dim=-1
+@ 8 set -2 72 -1 0 0 dim=-1
+@ 8 set -2 70 0 87 0 dim=-1
+@ 8 set -2 71 0 0 0 dim=-1
+@ 8 set -2 72 0 0 0 dim=-1
+@ 8 set -2 70 1 87 0 dim=-1
+@ 8 set -2 71 1 0 0 dim=-1
+@ 8 set -2 72 1 0 0 dim=-1
+@ 8 set -2 70 2 87 0 dim=-1
+@ 8 set -2 71 2 0 0 dim=-1
+@ 8 set -2 72 2 0 0 dim=-1
+@ 8 set -2 70 3 87 0 dim=-1
+@ 8 set -2 71 3 0 0 dim=-1
+@ 8 set -2 72 3 0 0 dim=-1
+@ 8 set -2 70 4 87 0 dim=-1
+@ 8 set -2 71 4 0 0 dim=-1
+@ 8 set -2 72 4 0 0 dim=-1
+@ 8 set -2 70 5 87 0 dim=-1
+@ 8 set -2 71 5 0 0 dim=-1
+@ 8 set -2 72 5 0 0 dim=-1
+@ 8 set -1 70 -2 87 0 dim=-1
+@ 8 set -1 71 -2 0 0 dim=-1
+@ 8 set -1 72 -2 0 0 dim=-1
+@ 8 set -1 70 -1 87 0 dim=-1
+@ 8 set -1 71 -1 0 0 dim=-1
+@ 8 set -1 72 -1 0 0 dim=-1
+@ 8 set -1 70 0 87 0 dim=-1
+@ 8 set -1 71 0 0 0 dim=-1
+@ 8 set -1 72 0 0 0 dim=-1
+@ 8 set -1 70 1 87 0 dim=-1
+@ 8 set -1 71 1 0 0 dim=-1
+@ 8 set -1 72 1 0 0 dim=-1
+@ 8 set -1 70 2 87 0 dim=-1
+@ 8 set -1 71 2 0 0 dim=-1
+@ 8 set -1 72 2 0 0 dim=-1
+@ 8 set -1 70 3 87 0 dim=-1
+@ 8 set -1 71 3 0 0 dim=-1
+@ 8 set -1 72 3 0 0 dim=-1
+@ 8 set -1 70 4 87 0 dim=-1
+@ 8 set -1 71 4 0 0 dim=-1
+@ 8 set -1 72 4 0 0 dim=-1
+@ 8 set -1 70 5 87 0 dim=-1
+@ 8 set -1 71 5 0 0 dim=-1
+@ 8 set -1 72 5 0 0 dim=-1
+@ 8 set 0 70 -2 87 0 dim=-1
+@ 8 set 0 71 -2 0 0 dim=-1
+@ 8 set 0 72 -2 0 0 dim=-1
+@ 8 set 0 70 -1 87 0 dim=-1
+@ 8 set 0 71 -1 0 0 dim=-1
+@ 8 set 0 72 -1 0 0 dim=-1
+@ 8 set 0 70 0 87 0 dim=-1
+@ 8 set 0 71 0 0 0 dim=-1
+@ 8 set 0 72 0 0 0 dim=-1
+@ 8 set 0 70 1 87 0 dim=-1
+@ 8 set 0 71 1 0 0 dim=-1
+@ 8 set 0 72 1 0 0 dim=-1
+@ 8 set 0 70 2 87 0 dim=-1
+@ 8 set 0 71 2 0 0 dim=-1
+@ 8 set 0 72 2 0 0 dim=-1
+@ 8 set 0 70 3 87 0 dim=-1
+@ 8 set 0 71 3 0 0 dim=-1
+@ 8 set 0 72 3 0 0 dim=-1
+@ 8 set 0 70 4 87 0 dim=-1
+@ 8 set 0 71 4 0 0 dim=-1
+@ 8 set 0 72 4 0 0 dim=-1
+@ 8 set 0 70 5 87 0 dim=-1
+@ 8 set 0 71 5 0 0 dim=-1
+@ 8 set 0 72 5 0 0 dim=-1
+@ 8 set 1 70 -2 87 0 dim=-1
+@ 8 set 1 71 -2 0 0 dim=-1
+@ 8 set 1 72 -2 0 0 dim=-1
+@ 8 set 1 70 -1 87 0 dim=-1
+@ 8 set 1 71 -1 0 0 dim=-1
+@ 8 set 1 72 -1 0 0 dim=-1
+@ 8 set 1 70 0 87 0 dim=-1
+@ 8 set 1 71 0 0 0 dim=-1
+@ 8 set 1 72 0 0 0 dim=-1
+@ 8 set 1 70 1 87 0 dim=-1
+@ 8 set 1 71 1 0 0 dim=-1
+@ 8 set 1 72 1 0 0 dim=-1
+@ 8 set 1 70 2 87 0 dim=-1
+@ 8 set 1 71 2 0 0 dim=-1
+@ 8 set 1 72 2 0 0 dim=-1
+@ 8 set 1 70 3 87 0 dim=-1
+@ 8 set 1 71 3 0 0 dim=-1
+@ 8 set 1 72 3 0 0 dim=-1
+@ 8 set 1 70 4 87 0 dim=-1
+@ 8 set 1 71 4 0 0 dim=-1
+@ 8 set 1 72 4 0 0 dim=-1
+@ 8 set 1 70 5 87 0 dim=-1
+@ 8 set 1 71 5 0 0 dim=-1
+@ 8 set 1 72 5 0 0 dim=-1
+@ 8 set 2 70 -2 87 0 dim=-1
+@ 8 set 2 71 -2 0 0 dim=-1
+@ 8 set 2 72 -2 0 0 dim=-1
+@ 8 set 2 70 -1 87 0 dim=-1
+@ 8 set 2 71 -1 0 0 dim=-1
+@ 8 set 2 72 -1 0 0 dim=-1
+@ 8 set 2 70 0 87 0 dim=-1
+@ 8 set 2 71 0 0 0 dim=-1
+@ 8 set 2 72 0 0 0 dim=-1
+@ 8 set 2 70 1 87 0 dim=-1
+@ 8 set 2 71 1 0 0 dim=-1
+@ 8 set 2 72 1 0 0 dim=-1
+@ 8 set 2 70 2 87 0 dim=-1
+@ 8 set 2 71 2 0 0 dim=-1
+@ 8 set 2 72 2 0 0 dim=-1
+@ 8 set 2 70 3 87 0 dim=-1
+@ 8 set 2 71 3 0 0 dim=-1
+@ 8 set 2 72 3 0 0 dim=-1
+@ 8 set 2 70 4 87 0 dim=-1
+@ 8 set 2 71 4 0 0 dim=-1
+@ 8 set 2 72 4 0 0 dim=-1
+@ 8 set 2 70 5 87 0 dim=-1
+@ 8 set 2 71 5 0 0 dim=-1
+@ 8 set 2 72 5 0 0 dim=-1
+@ 8 set 3 70 -2 87 0 dim=-1
+@ 8 set 3 71 -2 0 0 dim=-1
+@ 8 set 3 72 -2 0 0 dim=-1
+@ 8 set 3 70 -1 87 0 dim=-1
+@ 8 set 3 71 -1 0 0 dim=-1
+@ 8 set 3 72 -1 0 0 dim=-1
+@ 8 set 3 70 0 87 0 dim=-1
+@ 8 set 3 71 0 0 0 dim=-1
+@ 8 set 3 72 0 0 0 dim=-1
+@ 8 set 3 70 1 87 0 dim=-1
+@ 8 set 3 71 1 0 0 dim=-1
+@ 8 set 3 72 1 0 0 dim=-1
+@ 8 set 3 70 2 87 0 dim=-1
+@ 8 set 3 71 2 0 0 dim=-1
+@ 8 set 3 72 2 0 0 dim=-1
+@ 8 set 3 70 3 87 0 dim=-1
+@ 8 set 3 71 3 0 0 dim=-1
+@ 8 set 3 72 3 0 0 dim=-1
+@ 8 set 3 70 4 87 0 dim=-1
+@ 8 set 3 71 4 0 0 dim=-1
+@ 8 set 3 72 4 0 0 dim=-1
+@ 8 set 3 70 5 87 0 dim=-1
+@ 8 set 3 71 5 0 0 dim=-1
+@ 8 set 3 72 5 0 0 dim=-1
+@ 8 set 4 70 -2 87 0 dim=-1
+@ 8 set 4 71 -2 0 0 dim=-1
+@ 8 set 4 72 -2 0 0 dim=-1
+@ 8 set 4 70 -1 87 0 dim=-1
+@ 8 set 4 71 -1 0 0 dim=-1
+@ 8 set 4 72 -1 0 0 dim=-1
+@ 8 set 4 70 0 87 0 dim=-1
+@ 8 set 4 71 0 0 0 dim=-1
+@ 8 set 4 72 0 0 0 dim=-1
+@ 8 set 4 70 1 87 0 dim=-1
+@ 8 set 4 71 1 0 0 dim=-1
+@ 8 set 4 72 1 0 0 dim=-1
+@ 8 set 4 70 2 87 0 dim=-1
+@ 8 set 4 71 2 0 0 dim=-1
+@ 8 set 4 72 2 0 0 dim=-1
+@ 8 set 4 70 3 87 0 dim=-1
+@ 8 set 4 71 3 0 0 dim=-1
+@ 8 set 4 72 3 0 0 dim=-1
+@ 8 set 4 70 4 87 0 dim=-1
+@ 8 set 4 71 4 0 0 dim=-1
+@ 8 set 4 72 4 0 0 dim=-1
+@ 8 set 4 70 5 87 0 dim=-1
+@ 8 set 4 71 5 0 0 dim=-1
+@ 8 set 4 72 5 0 0 dim=-1
+@ 8 set 5 70 -2 87 0 dim=-1
+@ 8 set 5 71 -2 0 0 dim=-1
+@ 8 set 5 72 -2 0 0 dim=-1
+@ 8 set 5 70 -1 87 0 dim=-1
+@ 8 set 5 71 -1 0 0 dim=-1
+@ 8 set 5 72 -1 0 0 dim=-1
+@ 8 set 5 70 0 87 0 dim=-1
+@ 8 set 5 71 0 0 0 dim=-1
+@ 8 set 5 72 0 0 0 dim=-1
+@ 8 set 5 70 1 87 0 dim=-1
+@ 8 set 5 71 1 0 0 dim=-1
+@ 8 set 5 72 1 0 0 dim=-1
+@ 8 set 5 70 2 87 0 dim=-1
+@ 8 set 5 71 2 0 0 dim=-1
+@ 8 set 5 72 2 0 0 dim=-1
+@ 8 set 5 70 3 87 0 dim=-1
+@ 8 set 5 71 3 0 0 dim=-1
+@ 8 set 5 72 3 0 0 dim=-1
+@ 8 set 5 70 4 87 0 dim=-1
+@ 8 set 5 71 4 0 0 dim=-1
+@ 8 set 5 72 4 0 0 dim=-1
+@ 8 set 5 70 5 87 0 dim=-1
+@ 8 set 5 71 5 0 0 dim=-1
+@ 8 set 5 72 5 0 0 dim=-1
+@ 10 set 0 71 0 89 0 dim=-1
+@ 10 set 3 71 0 51 0 dim=-1
+@ 10 set 4 71 0 11 0 dim=-1
+@ 10 set 0 71 3 50 5 dim=-1
+@ 14 set 0 71 0 0 0 dim=-1
+@ 14 set 3 71 0 0 0 dim=-1
+@ 14 set 4 71 0 0 0 dim=-1
+@ 14 set 0 71 3 0 0 dim=-1
+@ 16 set 0 75 0 87 0 dim=-1
+@ 18 set 0 75 0 0 0 dim=-1
+@ 20 spawn 1 71 1 PigZombie 0 dim=-1

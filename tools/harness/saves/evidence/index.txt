@@ -21,5 +21,10 @@ case tile-entities-edge-values save-path=stop digest_sha256=89f1187f6811871fa93e
 case tile-entities-edge-reload save-path=stop digest_sha256=918982137055248e3fbc31cb40700bbbc32328fa169bdfdedd9da62bc94e1a26
 case level-dat-atomic-swap save-path=save-all digest_sha256=be6ba27951249d3ff3adf2365ef08bfbe328bffe5a1d744c11c30e07d233aeae
 case region-edge-limits save-path=save-all digest_sha256=69bc6b17fa8a18546f7087077eb2fa61a5435907e0563d69d653c3227468addd
+case region-cache-eviction save-path=save-all digest_sha256=fd94d625c836752ad3283304f7d8bb6c4727fea285f2aa3bdedc8303cf443e7f
+case all-entities-roundtrip save-path=stop digest_sha256=1e34db887da399d3bc846dcbb8ddfd98b56488c219a30d76ccec15f4945fb632
+case all-entities-reload save-path=stop digest_sha256=0f0f6af46c0f1b173b846a137e7ce71a51105d8e4a7756c372cd1732d3472d01
+case nbt-edge-and-guards save-path=save-all digest_sha256=f5a1616d7e062fb16165d73858f52f501b05c404fc88418ba47d8ca786e4995b
+case maps-bounds-and-sync save-path=save-all digest_sha256=bd8935fe70bcd92159fce350ff90bb9f20629978e041b7a085556df3e3ecd4cc
 diff roundtrip-diff.txt save-path=save-all sha256=2da99d7606e95c34489d10b3b0520c83f6a7f7513a3d1ac00ca36f60f4b00620
 diff roundtrip-diff-stop.txt save-path=stop sha256=05015e5af79a270afadb5e6e1e6dee71b1931e738eb3342b10f039ba290ef138

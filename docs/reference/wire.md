@@ -22,6 +22,8 @@ either side of the proxy and diffed against the frozen official baseline.
 ```text
 java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
 java -Xmx1g tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
+java -Xmx1g tools/harness/wire/WireOracle.java replay-verify [--fast]
+java -Xmx1g tools/harness/wire/WireOracle.java replay-freeze
 java -Xmx1g tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
 java -Xmx1g tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
 java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME] --server <exe>
@@ -52,7 +54,8 @@ unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pas
 | `tools/harness/wire/proxy/WireDiff.java` | Structured `wire-diff 1` report separating semantic diffs, raw-hash diffs, and state diffs |
 | `tools/harness/wire/proxy/WireEvidence.java` | Evidence reader/writer and official JAR SHA-256 checker |
 | `tools/harness/wire/proxy/WireServerHandle.java` | Launches official lockstep/free-running server or `--server <exe>` with fixture world and `server.properties` |
-| `tools/harness/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify` (`base`, `multi`, `rare`, `rare-multi`, `--all`, named in `WireSessions`), and single-client crossplay (`WireSessionSupport`) |
+| `tools/harness/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify` (`base`, `multi`, `rare`, `rare-multi`, `--all`, named in `WireSessions`), `replay-verify`, `replay-freeze`, and single-client crossplay (`WireSessionSupport`) |
+| `tools/harness/wire/proxy/WireReplay*.java` | 4/4 official+mapped Protocol 14 wire-to-lockstep replay (`WireReplayCodec`, `WireReplayClient`, `WireReplayWorldState`, `WireReplayRunner`) |
 | `tools/harness/wire/proxy/WireMultiRunner.java` | Orchestrator for 2-client multi-client sessions (`WireServerHandle` + `WireMultiHost` / `WireMultiRareHost`) |
 | `tools/harness/wire/server/` | Beta 1.7.3 fixture generators (`OfficialWireFixture`, `OfficialWireRareFixture`), official server main, server `WireRandom` |
 | `tools/harness/wire/client/` | Headless Beta 1.7.3 single-client (`base` 14 stages, `rare` 8 stages) and multi-client 5-stage peer drivers |
@@ -341,7 +344,7 @@ Wire baselines are bound under their own `wire` domain PINs in `evidence/manifes
 leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 
 - **`evidence/b1.7.3/vanilla/wire/PIN`** (`schema=2`, `game=b1.7.3`, `variant=vanilla`, `domain=wire`,
-  `evidence.sha256=6384e172f53191d1b42a7837cc98e465cc49dd38321cfd38e6006c8a55bfba8b`,
+  `evidence.sha256=21eb4cd732ef2cd321e7e09979edf070d025fea35c7c1914e05c0c7c948d1fc3`,
   `coverage.packet-dirs=64/71`, `coverage.reachable-packet-dirs=64/64`)
 - **`evidence/1.2.5/vanilla/wire/PIN`** (`schema=2`, `game=1.2.5`, `variant=vanilla`, `domain=wire`,
   `evidence.sha256=8d7ae272ede5f22cc42b558b306ef83b8bc2e4a0eeaf83e505269b358aff86c6`,
@@ -496,6 +499,37 @@ traces; `compare` reports the timing.
   `WORLDLINE_WIRE_USERNAME=WirePlayer`, `WORLDLINE_WIRE_GAME`, and `WORLDLINE_WIRE_STATE_OUT`
   (with `{host}`, `{port}`, `{state}` token expansion). Verified against an official Beta 1.7.3
   client wrapper (`status PASS`, 0 diffs across 905 lines).
+
+### Lockstep Replay of a Recorded Protocol 14 Session
+
+```text
+java -Xmx1g tools/harness/wire/WireOracle.java replay-verify [--fast]
+java -Xmx1g tools/harness/wire/WireOracle.java replay-freeze
+```
+
+`WireReplayRunner` replays the frozen Beta 1.7.3 single-client Protocol 14 transcript
+(`tools/harness/wire/evidence/session.trace`) directly against the lockstep server without running a
+Minecraft client:
+
+1. `WireReplayCodec` parses the frozen `C2S` stream, restores N5-collapsed consecutive `0x0A Flying`
+   runs across intervening ticks (`611` expanded C2S packets), verifies `raw_sha256` on all `605`
+   non-entity-normalized C2S packets, and substitutes live `S2C` entity IDs (`E1`, `E2`) at replay
+   time.
+2. `WireReplayClient` drives the lockstep server over TCP through `WireRecorder` and `WireStepRelay`
+   on the exact recorded server-tick schedule (`t=1..587` plus the post-disconnect `STEP`, `DROP 0`,
+   and `QUIT` matching `WireTickClient.logoutSingle`).
+3. `WireReplayWorldState` snapshots the stopped server save (`level.dat` minus wall-clock
+   `LastPlayed`/`SizeOnDisk`, `players/WirePlayer.dat`, all `625` Overworld McRegion chunks, and all
+   `616` Nether McRegion chunks via `NbtModel` and `RegionInspector`).
+4. `replay-verify` runs **4/4** across 2 official JAR processes and 2 RetroMCP mapped twin processes
+   (both running `StatList.init()` first and using `WireWriterModel`), asserting byte-identical
+   normalized `session.trace` (`682328e33a53442d3d742e46c2fce60eb493dcf124714c29d35266cd242dc219`)
+   and byte-identical `replay-world-state.txt`
+   (`deaa4808e4d7e31f66b8b7c967f3ce7b6db4e26d20f06667eafebee9395c1873`) across all 4 processes and
+   writing a full `VerifyReceipt` under `evidence/b1.7.3/vanilla/wire/receipts/`. `replay-freeze`
+   additionally checks the saved world against a fresh live official client+server session and
+   refuses `--fast`. Day-to-day `replay-verify --fast` checks one official process against the frozen
+   hashes without writing a receipt.
 
 ### Stepped Protocol 14 server
 

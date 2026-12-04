@@ -1,0 +1,19 @@
+lockstep-script 1
+# lockstep: publish-trace
+# Opaque stone roof under open sky plus glowstone placement and removal, exercising
+# sky-light shadow propagation, block-light emission/attenuation, and block-light decay.
+seed 17320110707
+rand-seed 1
+dist-seed 2
+math-seed 3
+entity-seed 4
+container-seed 5
+mobs 0
+preload 0
+anchor none
+ticks 4
+digest-every 4
+observe-light-updates 1
+@ 1 set 0 102 0 1 0
+@ 1 set 0 100 0 89 0
+@ 3 set 0 100 0 0 0

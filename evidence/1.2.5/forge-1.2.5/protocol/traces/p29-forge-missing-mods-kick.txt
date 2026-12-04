@@ -1,0 +1,5 @@
+scenario=p29-forge-missing-mods-kick
+empty_modlist_missing=mod_WorldlineForgeProto worldline-probe-forge-125-1.0.0
+wrong_ver_missing=mod_WorldlineForgeProto worldline-probe-forge-125-1.0.0
+watcher_saw_leave_chat=true
+server_healthy_after_kicks=true

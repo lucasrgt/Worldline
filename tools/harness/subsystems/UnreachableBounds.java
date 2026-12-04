@@ -29,6 +29,7 @@ final class UnreachableBounds {
         UnreachableLoopBounds.findAll(m, insns, targets, pcToIdx, out);
         UnreachableDoubleBounds.findLocalBounds(m, insns, targets, pcToIdx, out);
         UnreachableBitmaskProofs.findAll(m, insns, targets, pcToIdx, out);
+        UnreachableRangeTautologyProofs.findAll(insns, targets, out);
         return out;
     }
 

@@ -342,4 +342,5 @@ final class MappedSaves125Game implements SavesGame {
   @Override public void convertMcRegionEdge(File runDir) {
     MappedSaves125GapOps.convertMcRegionEdge(runDir);
   }
+  @Override public SavesPersistExt persistExt() { return new MappedSaves125PersistOps(server); }
 }

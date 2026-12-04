@@ -1,0 +1,15 @@
+# saves-schema 1
+# target: entity-Painting
+Air TAG_Short
+Dir TAG_Byte
+FallDistance TAG_Float
+Fire TAG_Short
+Motion TAG_List<TAG_Double>
+Motive TAG_String
+OnGround TAG_Byte
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+TileX TAG_Int
+TileY TAG_Int
+TileZ TAG_Int
+id TAG_String

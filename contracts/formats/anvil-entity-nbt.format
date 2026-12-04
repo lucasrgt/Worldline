@@ -1,0 +1,179 @@
+# Minecraft 1.2.5 Anvil Entity NBT contract: base Entity envelope, EntityLiving/Ageable/Tameable
+# fields, projectiles, vehicles, dropped ItemStack tag enchantments, and subtype fields across all
+# 41 instantiable vanilla 1.2.5 entity types.
+format anvil-entity-nbt
+status stable
+versions 1
+kind lines
+hand-edited
+comments
+header # saves-schema {version}
+doc docs/reference/saves.md#minecraft-125-anvil-saves-oracle
+evidence evidence/1.2.5/vanilla/saves/schemas/entity-*.schema
+
+type age-tag /TAG_(?:Int|Short)/
+type empty-hint /\(empty:TAG_[A-Za-z_]+(?:\|TAG_[A-Za-z_]+)*\)/
+type optional-flag /\(optional\)/
+
+line id once
+  'TAG_String'
+line Pos once
+  'TAG_List<TAG_Double>'
+line Motion once
+  'TAG_List<TAG_Double>'
+line Rotation once
+  'TAG_List<TAG_Float>'
+line FallDistance once
+  'TAG_Float'
+line Fire once
+  'TAG_Short'
+line Air once
+  'TAG_Short'
+line OnGround once
+  'TAG_Byte'
+line Health once
+  'TAG_Short'
+line HurtTime once
+  'TAG_Short'
+line AttackTime once
+  'TAG_Short'
+line DeathTime once
+  'TAG_Short'
+line ActiveEffects once
+  'TAG_List<TAG_Compound>'
+  optional optional-flag ?
+line ActiveEffects[].Id once
+  'TAG_Byte'
+  optional optional-flag ?
+line ActiveEffects[].Amplifier once
+  'TAG_Byte'
+  optional optional-flag ?
+line ActiveEffects[].Duration once
+  'TAG_Int'
+  optional optional-flag ?
+line Age once
+  tag age-tag
+line InLove once
+  'TAG_Int'
+line Anger once
+  'TAG_Short'
+line Angry once
+  'TAG_Byte'
+line CatType once
+  'TAG_Int'
+line Color once
+  'TAG_Byte'
+line Dir once
+  'TAG_Byte'
+line Fuel once
+  'TAG_Short'
+  optional optional-flag ?
+line Fuse once
+  'TAG_Byte'
+line Item once
+  'TAG_Compound'
+line Item.Count once
+  'TAG_Byte'
+line Item.Damage once
+  'TAG_Short'
+line Item.id once
+  'TAG_Short'
+line Item.tag once
+  'TAG_Compound'
+  optional optional-flag ?
+line Item.tag.ench once
+  'TAG_List<TAG_Compound>'
+  optional optional-flag ?
+line Item.tag.ench[].id once
+  'TAG_Short'
+  optional optional-flag ?
+line Item.tag.ench[].lvl once
+  'TAG_Short'
+  optional optional-flag ?
+line Items once
+  'TAG_List<TAG_Compound>'
+  empty_hint empty-hint ?
+  optional optional-flag ?
+line Items[].Count once
+  'TAG_Byte'
+  optional optional-flag ?
+line Items[].Damage once
+  'TAG_Short'
+  optional optional-flag ?
+line Items[].Slot once
+  'TAG_Byte'
+  optional optional-flag ?
+line Items[].id once
+  'TAG_Short'
+  optional optional-flag ?
+line Items[].tag once
+  'TAG_Compound'
+  optional optional-flag ?
+line Items[].tag.ench once
+  'TAG_List<TAG_Compound>'
+  optional optional-flag ?
+line Items[].tag.ench[].id once
+  'TAG_Short'
+  optional optional-flag ?
+line Items[].tag.ench[].lvl once
+  'TAG_Short'
+  optional optional-flag ?
+line Motive once
+  'TAG_String'
+line Owner once
+  'TAG_String'
+line PlayerCreated once
+  'TAG_Byte'
+line Profession once
+  'TAG_Int'
+line PushX once
+  'TAG_Double'
+  optional optional-flag ?
+line PushZ once
+  'TAG_Double'
+  optional optional-flag ?
+line Saddle once
+  'TAG_Byte'
+line Sheared once
+  'TAG_Byte'
+line Sitting once
+  'TAG_Byte'
+line Size once
+  'TAG_Int'
+line Tile once
+  'TAG_Byte'
+line TileX once
+  'TAG_Int'
+line TileY once
+  'TAG_Int'
+line TileZ once
+  'TAG_Int'
+line Type once
+  'TAG_Int'
+line Value once
+  'TAG_Short'
+line carried once
+  'TAG_Short'
+line carriedData once
+  'TAG_Short'
+line damage once
+  'TAG_Double'
+line inData once
+  'TAG_Byte'
+line inGround once
+  'TAG_Byte'
+line inTile once
+  'TAG_Byte'
+line player once
+  'TAG_Byte'
+line powered once
+  'TAG_Byte'
+  optional optional-flag ?
+line shake once
+  'TAG_Byte'
+line xTile once
+  'TAG_Short'
+line yTile once
+  'TAG_Short'
+line zTile once
+  'TAG_Short'

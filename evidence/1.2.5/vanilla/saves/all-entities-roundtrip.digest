@@ -1,0 +1,29 @@
+saves-digest 1
+case all-entities-roundtrip
+save-path=stop
+dirs 5
+files 7
+chunks 10
+dir DIM-1
+dir DIM1
+dir data
+dir players
+dir region
+file level.dat category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=8e9f04e81a45c069edc69770e897a9a306a46df3e675f3c5790aade896f69219 nbt_sha256=314c48f2c45eed9777d57163b24ddf01c083483e02f438c4ced235ded2d016da
+file level.dat_old category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=10cb6cda90c4e2739ac17408569235856133fce88add1e7d32b147623db80ff3 nbt_sha256=52edddabf6e5887dc14127e3937e95e93c12f9abff31fe9626fbcb8f1ad58ae5
+file region/r.-1.-1.mca category=region size=12288 raw_mode=normalized(region-timestamps) raw_sha256=f0d49779d5f5fb6e73044738e0183f67b462795e9d47c9b0f47633219717e8ae nbt_sha256=-
+chunk -1 -1 sector=2 count=1 ts=normalized comp=2 comp_len=1812 comp_sha256=ca54e525d8902974bdc4d6b2e667e87fac0e9dce11c5f220e46c3ca4b11cba38 nbt_sha256=f5bfd2dd8d4931099f6934285bfd33240a37fde208b3defcd41b5855a0fcaaf3
+file region/r.-1.0.mca category=region size=16384 raw_mode=normalized(region-timestamps) raw_sha256=49861183968b402323c62cf9b3e2373a247df54352f982c00cc95de64d6069f2 nbt_sha256=-
+chunk -1 0 sector=2 count=1 ts=normalized comp=2 comp_len=3062 comp_sha256=c95b8980425300e6bbde62290122653c5dc66470a7c671e1002877296cbf0d5d nbt_sha256=c2a066da35f1ede4a1eb8eae0e621715a124b33b0a8c79887f375f742e5e3c49
+chunk -1 1 sector=3 count=1 ts=normalized comp=2 comp_len=1488 comp_sha256=b52da296fa25b7c5fd82cbcb6c49b002f8a9d210eabcb2777c5752a710aaef0b nbt_sha256=fe8bbced1f249e7ab987132a95022d2beeb5d9482e2ff9be215f965d6f1f04e8
+file region/r.0.-1.mca category=region size=16384 raw_mode=normalized(region-timestamps) raw_sha256=e3ac423a68817ce9f364cba51341ec03d214a4d9edc10a1ab3572f3519a292fa nbt_sha256=-
+chunk 0 -1 sector=2 count=1 ts=normalized comp=2 comp_len=2453 comp_sha256=0e10b498b7b1b1035aafc13555a7acda679669c9a9ddae78e68fd72687684b55 nbt_sha256=9118c76efa982158674e45903728f2ae0d48e5433c153d851356ec4db8eae071
+chunk 1 -1 sector=3 count=1 ts=normalized comp=2 comp_len=1145 comp_sha256=8320d2d6c016e97fdbd9348424c9969b66220b96d9705850e8d7c2336dfeeaa9 nbt_sha256=07c368bf8b2b0535fa4c29146e0b51f1432088183df48f097c233ce37c311097
+file region/r.0.0.mca category=region size=32768 raw_mode=normalized(region-timestamps) raw_sha256=da7394584c281e1c9bab8b8c92ebbadeb4f12ac8a1d155f55951a7dd108d9f8a nbt_sha256=-
+chunk 0 0 sector=3 count=2 ts=normalized comp=2 comp_len=5249 comp_sha256=beda2c684e813008c081c1a0288b4ab42de21f09829314046a4dc2625cf6fdd6 nbt_sha256=e6f4c6085f22ebf56ca771ada4ff9886f0f60ed63e3217deca3bd8cdec273377
+chunk 0 1 sector=5 count=1 ts=normalized comp=2 comp_len=1858 comp_sha256=77faab4e07141f0386d3b60ad1ad9e33ae80d5d11508bd39f7f8c169ef54379d nbt_sha256=812e5d6a0e6b644334a7e367520610603d10e66f4004b309e6dc002c64b6be64
+chunk 1 0 sector=6 count=1 ts=normalized comp=2 comp_len=1947 comp_sha256=7177fc9ef1eff470335656ea0a401debac7811b4d10bc1cf22ba18e532f244d2 nbt_sha256=a06096662a173aac113c05a7fbc2bfc6d4f2b8b1d97ae02339a4c56e391dd734
+chunk 1 1 sector=7 count=1 ts=normalized comp=2 comp_len=1123 comp_sha256=1a03586dbcf5a24db390a737d6f24db329624292c65562c80ff31e1f2c71240a nbt_sha256=239bf944a6f455a24c4c6e75d5646d7b0cda769bceab7ccdc7864eae7b75364f
+chunk 15 9 sector=2 count=1 ts=normalized comp=2 comp_len=1036 comp_sha256=562a37a73f315a10d2494533dd3f89c1d3969c55f93c203f96d4daa821519e83 nbt_sha256=a92a80149b9a41feebf2b89d47a31c1e4c59c26c587f0d20fdcff314b1e3898e
+file session.lock category=session.lock size=8 raw_mode=normalized(session.lock) raw_sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc nbt_sha256=-
+end 29

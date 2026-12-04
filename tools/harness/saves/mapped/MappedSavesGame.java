@@ -305,4 +305,5 @@ final class MappedSavesGame implements SavesGame {
       boolean keepHeld) {
     MappedSavesGapOps.useMapAndUpdate(server, world(dim), mapId, user, updates, packets, keepHeld);
   }
+  @Override public SavesPersistExt persistExt() { return new MappedSavesPersistOps(server); }
 }

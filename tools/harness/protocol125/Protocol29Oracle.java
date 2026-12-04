@@ -18,10 +18,10 @@ import java.util.stream.Stream;
  * Single-file entry point for the Minecraft 1.2.5 (Protocol 29) mod-scoped protocol smoke oracle.
  *
  * <pre>
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java dry-run [--scenario &lt;id&gt;]
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--fast] [--scenario &lt;id&gt;]
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze
- * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java coverage [--scenario &lt;id&gt;]
+ * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java dry-run [--variant <id>]
+ * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--fast] [--variant <id>]
+ * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze [--variant <id>]
+ * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java coverage [--variant <id>]
  * java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java selftest
  * </pre>
  */
@@ -51,7 +51,8 @@ public final class Protocol29Oracle {
       if (rest.isEmpty()) {
         throw new IllegalArgumentException(
             "usage: java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java "
-                + "<dry-run|verify|freeze|coverage|selftest> [--fast] [--scenario <id>]");
+                + "<dry-run|verify|freeze|coverage|selftest> [--fast] [--variant <id>] "
+                + "[--scenario <id>]");
       }
       String mode = rest.get(0);
       if (fast && !"verify".equals(mode)) {

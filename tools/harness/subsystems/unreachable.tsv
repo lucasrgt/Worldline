@@ -210,6 +210,8 @@ b1.7.3	server	branch	fn#b(I)F@1	net/minecraft/src/WorldGenBigTree#func_429_b(I)F
 b1.7.3	server	branch	fn#b(I)F@9	net/minecraft/src/WorldGenBigTree#func_429_b(I)F@9	0	1	dead-branch:call-arg-range:arg0in[0,fn#n:I):always-taken
 b1.7.3	server	branch	fn#c()V@85	net/minecraft/src/WorldGenBigTree#func_432_c()V@85	0	1	dead-branch:const-field-init:fn#l:I=1:always-taken
 b1.7.3	server	branch	fu#a(Lem;)V@12	net/minecraft/src/ContainerWorkbench#onCraftGuiClosed(Lnet/minecraft/src/EntityPlayer;)V@12	0	1	dead-branch:const-field-zero:dj#B:Z:always-taken
+b1.7.3	server	branch	fv#a(Liq;)V@167	net/minecraft/src/MapData#func_28148_a(Lnet/minecraft/src/NBTTagCompound;)V@167	0	1	dead-branch:int-range:seq-slot8in[-2147483648,-1]:always-taken
+b1.7.3	server	branch	fv#a(Liq;)V@199	net/minecraft/src/MapData#func_28148_a(Lnet/minecraft/src/NBTTagCompound;)V@199	0	1	dead-branch:int-range:seq-slot10in[-2147483648,-1]:always-taken
 b1.7.3	server	branch	fx#b(Llr;)V@68	net/minecraft/src/InventoryPlayer#readFromNBT(Lnet/minecraft/src/NBTTagList;)V@68	0	1	dead-branch:bitmask-range:mask=255:never-taken
 b1.7.3	server	branch	gi#a(Ldj;IIILhl;)V@29	net/minecraft/src/BlockPistonBase#onBlockPlacedBy(Lnet/minecraft/src/World;IIILnet/minecraft/src/EntityLiving;)V@29	0	1	dead-branch:const-field-zero:dj#B:Z:never-taken
 b1.7.3	server	branch	gi#b(Ldj;IIII)V@4	net/minecraft/src/BlockPistonBase#onNeighborBlockChange(Lnet/minecraft/src/World;IIII)V@4	0	1	dead-branch:const-field-zero:dj#B:Z:never-taken
@@ -370,6 +372,7 @@ b1.7.3	server	branch	pr#a(Lem;)Z@67	net/minecraft/src/EntityMinecart#interact(Ln
 b1.7.3	server	branch	pr#a(Liq;)V@112	net/minecraft/src/EntityMinecart#readEntityFromNBT(Lnet/minecraft/src/NBTTagCompound;)V@112	0	1	dead-branch:bitmask-range:mask=255:never-taken
 b1.7.3	server	branch	pr#a(Llq;I)Z@7	net/minecraft/src/EntityMinecart#attackEntityFrom(Lnet/minecraft/src/Entity;I)Z@7	0	1	dead-branch:const-field-zero:dj#B:Z:never-taken
 b1.7.3	server	branch	pr#h(Llq;)V@7	net/minecraft/src/EntityMinecart#applyEntityCollision(Lnet/minecraft/src/Entity;)V@7	0	1	dead-branch:const-field-zero:dj#B:Z:always-taken
+b1.7.3	server	branch	pr#m_()V@2490	net/minecraft/src/EntityMinecart#onUpdate()V@2490	0	1	dead-branch:nonnull-ref:ref:never-taken
 b1.7.3	server	branch	pr#m_()V@41	net/minecraft/src/EntityMinecart#onUpdate()V@41	0	9	dead-branch:const-field-zero:dj#B:Z:always-taken
 b1.7.3	server	branch	ps#a(Lfy;Lem;Ldj;IIII)Z@75	net/minecraft/src/ItemPainting#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z@75	0	1	dead-branch:const-field-zero:dj#B:Z:never-taken
 b1.7.3	server	branch	pu#a(Lem;Ldj;Lfy;)Z@22	net/minecraft/src/ItemInWorldManager#func_6154_a(Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;Lnet/minecraft/src/ItemStack;)Z@22	0	1	dead-branch:nonnull-ref:ref:never-taken
@@ -580,6 +583,8 @@ b1.7.3	client	branch	ih#a(Lfd;Ljava/util/Random;III)Z@47	net/minecraft/src/World
 b1.7.3	client	branch	ih#b(I)F@1	net/minecraft/src/WorldGenBigTree#func_526_b(I)F@1	0	1	dead-branch:call-arg-range:arg0in[0,ih#n:I):never-taken
 b1.7.3	client	branch	ih#b(I)F@9	net/minecraft/src/WorldGenBigTree#func_526_b(I)F@9	0	1	dead-branch:call-arg-range:arg0in[0,ih#n:I):always-taken
 b1.7.3	client	branch	ih#c()V@85	net/minecraft/src/WorldGenBigTree#func_529_c()V@85	0	1	dead-branch:const-field-init:ih#l:I=1:always-taken
+b1.7.3	client	branch	iu#a(Lnu;)V@167	net/minecraft/src/MapData#readFromNBT(Lnet/minecraft/src/NBTTagCompound;)V@167	0	1	dead-branch:int-range:seq-slot8in[-2147483648,-1]:always-taken
+b1.7.3	client	branch	iu#a(Lnu;)V@199	net/minecraft/src/MapData#readFromNBT(Lnet/minecraft/src/NBTTagCompound;)V@199	0	1	dead-branch:int-range:seq-slot10in[-2147483648,-1]:always-taken
 b1.7.3	client	branch	ix#b(Lsp;)V@68	net/minecraft/src/InventoryPlayer#readFromNBT(Lnet/minecraft/src/NBTTagList;)V@68	0	1	dead-branch:bitmask-range:mask=255:never-taken
 b1.7.3	client	branch	iz#b(Liz;)Liz;@1	net/minecraft/src/ItemStack#copyItemStack(Lnet/minecraft/src/ItemStack;)Lnet/minecraft/src/ItemStack;@1	0	1	dead-branch:nonnull-ref:ref:always-taken
 b1.7.3	client	branch	ja#<init>(Ljava/lang/String;)V@5	net/minecraft/src/J_JsonNumberNode#<init>(Ljava/lang/String;)V@5	0	1	dead-branch:nonnull-ref:ref:always-taken
@@ -700,6 +705,7 @@ b1.7.3	client	branch	yf#a([DIIIIII)[D@433	net/minecraft/src/ChunkProviderGenerat
 b1.7.3	client	branch	yh#a(Lfd;Ljava/util/Random;III)Z@123	net/minecraft/src/WorldGenTrees#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z@123	0	1	dead-branch:int-range:slot8in[1,128]:never-taken
 b1.7.3	client	branch	yh#a(Lfd;Ljava/util/Random;III)Z@241	net/minecraft/src/WorldGenTrees#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z@241	0	1	dead-branch:int-range:slot4<127-h:always-taken
 b1.7.3	client	branch	yl#a(Lnu;)V@112	net/minecraft/src/EntityMinecart#readEntityFromNBT(Lnet/minecraft/src/NBTTagCompound;)V@112	0	1	dead-branch:bitmask-range:mask=255:never-taken
+b1.7.3	client	branch	yl#w_()V@2490	net/minecraft/src/EntityMinecart#onUpdate()V@2490	0	1	dead-branch:nonnull-ref:ref:never-taken
 b1.7.3	client	handler	net/minecraft/client/Minecraft#d()V@45	net/minecraft/client/Minecraft#shutdownMinecraftApplet()V@45	0	0	dead-handler:unthrowable-catch:java/lang/Exception
 b1.7.3	client	handler	ok#b(Llm;)V@36	net/minecraft/src/ChunkProvider#func_28062_b(Lnet/minecraft/src/Chunk;)V@36	0	0	dead-handler:unthrowable-catch:java/io/IOException
 b1.7.3	client	handler	uj#a_()Low;@11	net/minecraft/src/BlockSign#getBlockEntity()Lnet/minecraft/src/TileEntity;@11	0	0	dead-handler:unthrowable-catch:java/lang/Exception
@@ -1038,10 +1044,17 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	server	branch	jy#b(I)F@1	net/minecraft/src/WorldGenBigTree#leafSize(I)F@1	0	1	dead-branch:call-arg-range:arg0in[0,jy#n:I):never-taken
 1.2.5	server	branch	jy#b(I)F@9	net/minecraft/src/WorldGenBigTree#leafSize(I)F@9	0	1	dead-branch:call-arg-range:arg0in[0,jy#n:I):always-taken
 1.2.5	server	branch	jy#c()V@85	net/minecraft/src/WorldGenBigTree#generateTrunk()V@85	0	1	dead-branch:const-field-init:jy#l:I=1:always-taken
+1.2.5	server	branch	jz#c()Ljava/lang/String;@4	net/minecraft/src/NBTBase#getName()Ljava/lang/String;@4	0	1	dead-branch:nonnull-field:jz#a:Ljava/lang/String;:always-taken
+1.2.5	server	branch	jz#equals(Ljava/lang/Object;)Z@35	net/minecraft/src/NBTBase#equals(Ljava/lang/Object;)Z@35	0	3	dead-branch:nonnull-field:jz#a:Ljava/lang/String;:always-taken
+1.2.5	server	branch	jz#equals(Ljava/lang/Object;)Z@49	net/minecraft/src/NBTBase#equals(Ljava/lang/Object;)Z@49	0	1	dead-branch:nonnull-field:jz#a:Ljava/lang/String;:never-taken
+1.2.5	server	branch	jz#equals(Ljava/lang/Object;)Z@56	net/minecraft/src/NBTBase#equals(Ljava/lang/Object;)Z@56	0	1	dead-branch:nonnull-field:jz#a:Ljava/lang/String;:always-taken
+1.2.5	server	branch	jz#equals(Ljava/lang/Object;)Z@65	net/minecraft/src/NBTBase#equals(Ljava/lang/Object;)Z@65	0	1	dead-branch:nonnull-field:jz#a:Ljava/lang/String;:never-taken
 1.2.5	server	branch	ke#a(Lih;)V@12	net/minecraft/src/ContainerEnchantment#onCraftGuiClosed(Lnet/minecraft/src/EntityPlayer;)V@12	0	1	dead-branch:const-field-zero:ge#F:Z:always-taken
 1.2.5	server	branch	ke#a(Lih;I)Z@54	net/minecraft/src/ContainerEnchantment#enchantItem(Lnet/minecraft/src/EntityPlayer;I)Z@54	0	1	dead-branch:const-field-zero:ge#F:Z:never-taken
 1.2.5	server	branch	ke#a(Lni;)V@68	net/minecraft/src/ContainerEnchantment#onCraftMatrixChanged(Lnet/minecraft/src/IInventory;)V@68	0	1	dead-branch:const-field-zero:ge#F:Z:never-taken
 1.2.5	server	branch	kk#a(Lih;)V@12	net/minecraft/src/ContainerWorkbench#onCraftGuiClosed(Lnet/minecraft/src/EntityPlayer;)V@12	0	1	dead-branch:const-field-zero:ge#F:Z:always-taken
+1.2.5	server	branch	km#a(Lph;)V@167	net/minecraft/src/MapData#readFromNBT(Lnet/minecraft/src/NBTTagCompound;)V@167	0	1	dead-branch:int-range:seq-slot8in[-2147483648,-1]:always-taken
+1.2.5	server	branch	km#a(Lph;)V@199	net/minecraft/src/MapData#readFromNBT(Lnet/minecraft/src/NBTTagCompound;)V@199	0	1	dead-branch:int-range:seq-slot10in[-2147483648,-1]:always-taken
 1.2.5	server	branch	ko#b(Ltx;)V@61	net/minecraft/src/InventoryPlayer#readFromNBT(Lnet/minecraft/src/NBTTagList;)V@61	0	1	dead-branch:bitmask-range:mask=255:never-taken
 1.2.5	server	branch	kp#a(Lkp;Lkp;)Z@15	net/minecraft/src/ItemStack#func_46124_a(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/ItemStack;)Z@15	0	1	dead-branch:nonnull-ref:ref:always-taken
 1.2.5	server	branch	kp#a(Lkp;Lkp;)Z@5	net/minecraft/src/ItemStack#func_46124_a(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/ItemStack;)Z@5	0	1	dead-branch:nonnull-ref:ref:always-taken
@@ -1151,7 +1164,11 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	server	branch	re#a(Lge;Ljava/util/Random;III)Z@271	net/minecraft/src/WorldGenTaiga1#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z@271	0	1	dead-branch:int-range:slot4<127-h:always-taken
 1.2.5	server	branch	rj#a()V@3	net/minecraft/src/Profiler#endSection()V@3	0	7	dead-branch:const-field-zero:rj#a:Z:never-taken
 1.2.5	server	branch	rj#a(Ljava/lang/String;)V@3	net/minecraft/src/Profiler#startSection(Ljava/lang/String;)V@3	0	3	dead-branch:const-field-zero:rj#a:Z:never-taken
+1.2.5	server	branch	rm#a(II)Ljava/io/DataInputStream;@6	net/minecraft/src/RegionFile#getChunkDataInputStream(II)Ljava/io/DataInputStream;@6	0	1	dead-branch:const-call-ret:rm#d(II)Z=0:always-taken
+1.2.5	server	branch	rm#b(II)Ljava/io/DataOutputStream;@6	net/minecraft/src/RegionFile#getChunkDataOutputStream(II)Ljava/io/DataOutputStream;@6	0	1	dead-branch:const-call-ret:rm#d(II)Z=0:always-taken
 1.2.5	server	branch	rm#d(II)Z@1	net/minecraft/src/RegionFile#outOfBounds(II)Z@1	0	1	dead-branch:bitmask-range:arg0in[0,31]:never-taken
+1.2.5	server	branch	rm#d(II)Z@11	net/minecraft/src/RegionFile#outOfBounds(II)Z@11	0	1	dead-branch:bitmask-range:arg1in[0,31]:never-taken
+1.2.5	server	branch	rm#d(II)Z@17	net/minecraft/src/RegionFile#outOfBounds(II)Z@17	0	1	dead-branch:bitmask-range:arg1in[0,31]:always-taken
 1.2.5	server	branch	rm#d(II)Z@7	net/minecraft/src/RegionFile#outOfBounds(II)Z@7	0	1	dead-branch:bitmask-range:arg0in[0,31]:never-taken
 1.2.5	server	branch	rr#a(Ldf;II)V@441	net/minecraft/src/ChunkProviderHell#populate(Lnet/minecraft/src/IChunkProvider;II)V@441	0	1	dead-branch:const-nextint1:never-taken
 1.2.5	server	branch	rr#a(Ldf;II)V@529	net/minecraft/src/ChunkProviderHell#populate(Lnet/minecraft/src/IChunkProvider;II)V@529	0	1	dead-branch:const-nextint1:never-taken
@@ -1260,6 +1277,8 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	server	branch	zm#a(JII[BDDDFFFIID)V@747	net/minecraft/src/MapGenRavine#generateRavine(JII[BDDDFFFIID)V@747	0	1	dead-branch:int-range:slot43in[0,121]:never-taken
 1.2.5	server	branch	zm#a(JII[BDDDFFFIID)V@755	net/minecraft/src/MapGenRavine#generateRavine(JII[BDDDFFFIID)V@755	0	1	dead-branch:int-range:slot43in[0,121]:always-taken
 1.2.5	server	branch	zm#a(JII[BDDDFFFIID)V@772	net/minecraft/src/MapGenRavine#generateRavine(JII[BDDDFFFIID)V@772	0	1	dead-branch:byte-array-value-set:absent=8:never-taken
+1.2.5	server	branch	zo#equals(Ljava/lang/Object;)Z@17	net/minecraft/src/NBTTagString#equals(Ljava/lang/Object;)Z@17	0	3	dead-branch:nonnull-field:zo#a:Ljava/lang/String;:always-taken
+1.2.5	server	branch	zo#equals(Ljava/lang/Object;)Z@31	net/minecraft/src/NBTTagString#equals(Ljava/lang/Object;)Z@31	0	1	dead-branch:nonnull-field:zo#a:Ljava/lang/String;:never-taken
 1.2.5	server	branch	zp#d()V@50	net/minecraft/src/PathNavigate#onUpdateNavigation()V@50	0	1	dead-branch:nonnull-ref:ref:always-taken
 1.2.5	server	branch	zz#a(I)I@14	net/minecraft/src/BlockDispenser#getBlockTextureFromSide(I)I@14	0	1	dead-branch:const-call-arg:zz#a(I)I:arg0=2:always-taken
 1.2.5	server	branch	zz#a(I)I@2	net/minecraft/src/BlockDispenser#getBlockTextureFromSide(I)I@2	0	1	dead-branch:const-call-arg:zz#a(I)I:arg0=2:always-taken
@@ -1429,6 +1448,8 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	client	method	yw#ag()V	net/minecraft/src/EntityPlayer#respawnPlayer()V	1	0	dead-method:rta-zero-callers
 1.2.5	client	method	zt#<init>()V	net/minecraft/src/ColorizerWater#<init>()V	1	0	dead-method:rta-zero-callers
 1.2.5	client	method	zv#<init>()V	net/minecraft/src/ColorizerGrass#<init>()V	1	0	dead-method:rta-zero-callers
+1.2.5	client	branch	aaj#a(Lady;)V@167	net/minecraft/src/MapData#readFromNBT(Lnet/minecraft/src/NBTTagCompound;)V@167	0	1	dead-branch:int-range:seq-slot8in[-2147483648,-1]:always-taken
+1.2.5	client	branch	aaj#a(Lady;)V@199	net/minecraft/src/MapData#readFromNBT(Lnet/minecraft/src/NBTTagCompound;)V@199	0	1	dead-branch:int-range:seq-slot10in[-2147483648,-1]:always-taken
 1.2.5	client	branch	aak#b(Lno;)V@61	net/minecraft/src/InventoryPlayer#readFromNBT(Lnet/minecraft/src/NBTTagList;)V@61	0	1	dead-branch:bitmask-range:mask=255:never-taken
 1.2.5	client	branch	aam#<init>(Ljava/lang/String;)V@5	argo/jdom/JsonNumberNode#<init>(Ljava/lang/String;)V@5	0	1	dead-branch:nonnull-ref:ref:always-taken
 1.2.5	client	branch	aan#a(Laan;Laan;)Z@15	net/minecraft/src/ItemStack#func_46154_a(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/ItemStack;)Z@15	0	1	dead-branch:nonnull-ref:ref:always-taken
@@ -1497,6 +1518,8 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	client	branch	ajy#a(Labp;)V@4	net/minecraft/src/GuiConnecting#actionPerformed(Lnet/minecraft/src/GuiButton;)V@4	0	1	dead-branch:const-list-id:ajy:abp#f:I=0:never-taken
 1.2.5	client	branch	akh#a(IJ)V@3	net/minecraft/src/PacketCount#countPacket(IJ)V@3	0	1	dead-branch:const-field-init:akh#a:Z=1:always-taken
 1.2.5	client	branch	akv#a(Lxd;Ljava/util/Random;III)Z@108	net/minecraft/src/WorldGenPumpkin#generate(Lnet/minecraft/src/World;Ljava/util/Random;III)Z@108	0	1	dead-branch:implied-can-place:xa:never-taken
+1.2.5	client	branch	ald#equals(Ljava/lang/Object;)Z@17	net/minecraft/src/NBTTagString#equals(Ljava/lang/Object;)Z@17	0	3	dead-branch:nonnull-field:ald#a:Ljava/lang/String;:always-taken
+1.2.5	client	branch	ald#equals(Ljava/lang/Object;)Z@31	net/minecraft/src/NBTTagString#equals(Ljava/lang/Object;)Z@31	0	1	dead-branch:nonnull-field:ald#a:Ljava/lang/String;:never-taken
 1.2.5	client	branch	alf#a(Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/lang/String;@32	net/minecraft/src/StatFileWriter#func_27185_a(Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Ljava/lang/String;@32	0	1	dead-branch:nonnull-ref:ref:never-taken
 1.2.5	client	branch	als#i()V@13	net/minecraft/src/EntityAIMate#func_48257_i()V@13	0	1	dead-branch:nonnull-ref:ref:always-taken
 1.2.5	client	branch	alt#j_(I)V@84	net/minecraft/src/EntityPigZombie#dropRareDrop(I)V@84	0	1	dead-branch:const-nextint-range:nextInt(3):never-taken
@@ -1536,6 +1559,11 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	client	branch	fm#b([FIIII)[F@1	net/minecraft/src/WorldChunkManagerHell#getRainfall([FIIII)[F@1	0	1	dead-branch:nonnull-ref:ref:never-taken
 1.2.5	client	branch	gc#equals(Ljava/lang/Object;)Z@17	net/minecraft/src/NBTTagIntArray#equals(Ljava/lang/Object;)Z@17	0	3	dead-branch:nonnull-field:gc#a:[I:always-taken
 1.2.5	client	branch	gc#equals(Ljava/lang/Object;)Z@31	net/minecraft/src/NBTTagIntArray#equals(Ljava/lang/Object;)Z@31	0	1	dead-branch:nonnull-field:gc#a:[I:never-taken
+1.2.5	client	branch	gh#c()Ljava/lang/String;@4	net/minecraft/src/NBTBase#getName()Ljava/lang/String;@4	0	1	dead-branch:nonnull-field:gh#a:Ljava/lang/String;:always-taken
+1.2.5	client	branch	gh#equals(Ljava/lang/Object;)Z@35	net/minecraft/src/NBTBase#equals(Ljava/lang/Object;)Z@35	0	3	dead-branch:nonnull-field:gh#a:Ljava/lang/String;:always-taken
+1.2.5	client	branch	gh#equals(Ljava/lang/Object;)Z@49	net/minecraft/src/NBTBase#equals(Ljava/lang/Object;)Z@49	0	1	dead-branch:nonnull-field:gh#a:Ljava/lang/String;:never-taken
+1.2.5	client	branch	gh#equals(Ljava/lang/Object;)Z@56	net/minecraft/src/NBTBase#equals(Ljava/lang/Object;)Z@56	0	1	dead-branch:nonnull-field:gh#a:Ljava/lang/String;:always-taken
+1.2.5	client	branch	gh#equals(Ljava/lang/Object;)Z@65	net/minecraft/src/NBTBase#equals(Ljava/lang/Object;)Z@65	0	1	dead-branch:nonnull-field:gh#a:Ljava/lang/String;:never-taken
 1.2.5	client	branch	gx#a(Laan;Lyw;Lxd;IIII)Z@72	net/minecraft/src/ItemFireball#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z@72	0	1	dead-branch:const-call-ret:yw#e(III)Z=1:always-taken
 1.2.5	client	branch	hb#a(Lady;)V@58	net/minecraft/src/TileEntityChest#readFromNBT(Lnet/minecraft/src/NBTTagCompound;)V@58	0	1	dead-branch:bitmask-range:mask=255:never-taken
 1.2.5	client	branch	hm#a(Laan;Lyw;Lxd;IIII)Z@10	net/minecraft/src/ItemDye#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z@10	0	1	dead-branch:const-call-ret:yw#e(III)Z=1:always-taken
@@ -1568,7 +1596,11 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	client	branch	lr#f(F)V@128	net/minecraft/src/EntityRenderer#orientCamera(F)V@128	0	1	dead-branch:const-field-zero:hu#K:Z:never-taken
 1.2.5	client	branch	lr#f(F)V@320	net/minecraft/src/EntityRenderer#orientCamera(F)V@320	0	1	dead-branch:const-field-zero:hu#K:Z:always-taken
 1.2.5	client	branch	lr#f(F)V@777	net/minecraft/src/EntityRenderer#orientCamera(F)V@777	0	1	dead-branch:const-field-zero:hu#K:Z:never-taken
+1.2.5	client	branch	lz#a(II)Ljava/io/DataInputStream;@6	net/minecraft/src/RegionFile#getChunkDataInputStream(II)Ljava/io/DataInputStream;@6	0	1	dead-branch:const-call-ret:lz#d(II)Z=0:always-taken
+1.2.5	client	branch	lz#b(II)Ljava/io/DataOutputStream;@6	net/minecraft/src/RegionFile#getChunkDataOutputStream(II)Ljava/io/DataOutputStream;@6	0	1	dead-branch:const-call-ret:lz#d(II)Z=0:always-taken
 1.2.5	client	branch	lz#d(II)Z@1	net/minecraft/src/RegionFile#outOfBounds(II)Z@1	0	1	dead-branch:bitmask-range:arg0in[0,31]:never-taken
+1.2.5	client	branch	lz#d(II)Z@11	net/minecraft/src/RegionFile#outOfBounds(II)Z@11	0	1	dead-branch:bitmask-range:arg1in[0,31]:never-taken
+1.2.5	client	branch	lz#d(II)Z@17	net/minecraft/src/RegionFile#outOfBounds(II)Z@17	0	1	dead-branch:bitmask-range:arg1in[0,31]:always-taken
 1.2.5	client	branch	lz#d(II)Z@7	net/minecraft/src/RegionFile#outOfBounds(II)Z@7	0	1	dead-branch:bitmask-range:arg0in[0,31]:never-taken
 1.2.5	client	branch	mn#a(Lacq;Laan;I)V@273	net/minecraft/src/ItemRenderer#renderItem(Lnet/minecraft/src/EntityLiving;Lnet/minecraft/src/ItemStack;I)V@273	0	1	dead-branch:nonnull-ref:ref:never-taken
 1.2.5	client	branch	mt#a(Laan;Lyw;Lxd;IIII)Z@18	net/minecraft/src/ItemSeeds#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z@18	0	1	dead-branch:const-call-ret:yw#e(III)Z=1:never-taken

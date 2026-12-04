@@ -49,6 +49,7 @@ final class ClientstepObserver implements AutoCloseable {
     this.mc = mc;
     this.script = script;
     this.sound = sound;
+    this.sound.observeParams = script.observeSoundParams;
     this.recorder = recorder;
     this.frame = frame;
     this.chunks = new ClientstepChunks(mc);
@@ -108,7 +109,7 @@ final class ClientstepObserver implements AutoCloseable {
     line(ray);
     ray = null;
     dig();
-    ClientstepState.entities(world, player, script.radius, script.trace, this);
+    ClientstepState.entities(world, player, script.radius, script.trace, script.modded, this);
     chunks.blocks(world, this);
     events();
     if (script.trace >= 2) {
@@ -216,6 +217,11 @@ final class ClientstepObserver implements AutoCloseable {
     for (Map.Entry<String, Integer> entry : sound.events.entrySet()) {
       line("s " + entry.getKey() + " " + entry.getValue());
     }
+    if (script.observeSoundParams) {
+      for (String detail : sound.detailed) {
+        line("se " + detail);
+      }
+    }
     for (Map.Entry<String, Integer> entry : recorder.particles.entrySet()) {
       line("f " + entry.getKey() + " " + entry.getValue());
     }
@@ -223,12 +229,19 @@ final class ClientstepObserver implements AutoCloseable {
       line("x " + entry.getKey() + " " + entry.getValue());
     }
     sound.events.clear();
+    sound.detailed.clear();
     recorder.particles.clear();
     recorder.aux.clear();
     Object[] layers = (Object[]) ClientstepReflect.get(
         mc.effectRenderer, EffectRenderer.class, "@f:net/minecraft/src/EffectRenderer:fxLayers");
     line("fx " + ((List<?>) layers[0]).size() + " " + ((List<?>) layers[1]).size() + " "
         + ((List<?>) layers[2]).size() + " " + ((List<?>) layers[3]).size());
+    if (sound.seamAbove || sound.seamBelow || script.awtSeam) {
+      for (String s : ClientstepSeamOps.collect(
+          sound.above, sound.seamAbove, sound.seamBelow, script.awtSeam)) {
+        line(s);
+      }
+    }
   }
 
   long finish() throws IOException {
@@ -258,7 +271,7 @@ final class ClientstepObserver implements AutoCloseable {
   static String name(Entity entity) {
     String name = EntityList.getEntityString(entity);
     if (name != null) {
-      return name;
+      return name.replace(' ', '_');
     }
     for (Object[] row : ENTITIES) {
       if (entity.getClass() == row[0]) {

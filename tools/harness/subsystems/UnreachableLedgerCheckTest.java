@@ -28,6 +28,7 @@ public final class UnreachableLedgerCheckTest {
             UnreachableNewRulesTest.run(temp);
             UnreachableCatchNonTermTest.run(temp);
             UnreachableVirtualGuardProofsTest.run(temp);
+            UnreachableSavesRulesTest.run(temp);
             UnreachableModTailProofsTest.run(temp);
             System.out.println("  unreachable ledger self-test: passed");
         } finally {

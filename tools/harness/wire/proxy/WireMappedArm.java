@@ -10,13 +10,13 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
     WireRunner.SessionRun run(WireMappedArm arm) throws Exception;
   }
 
-  static void observe(String mode, boolean multi, String server, String client, Path root,
+  static void observe(String mode, String game, boolean multi, String server, String client, Path root,
       Path jar, Session session) throws Exception {
     String name = SensitivityRun.caseName(mode);
     if (!name.equals(multi ? "multi" : "single") || server != null || client != null) {
       throw new IllegalArgumentException("unknown sensitivity wire mode: " + name);
     }
-    Path mapped = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
+    Path mapped = root.resolve("local/workspaces/" + game + "/minecraft_server/bin");
     SensitivityRun.pair(mapped, (dir, options) -> {
       var result = session.run(create(mapped, jar, options, dir));
       if (!result.proxyErrors().isEmpty()) throw new IOException("wire errors: " + result.proxyErrors());
@@ -25,7 +25,7 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
   }
 
   static void capture(WireMappedArm arm, List<WirePacket> packets, List<String> errors) throws IOException {
-    if (arm == null || !errors.isEmpty()) return;
+    if (arm == null || arm.observation == null || !errors.isEmpty()) return;
     var out = new StringBuilder("client\tsequence\ttick\tpacket\tvalue\n");
     var chunks = new StringBuilder("client\tsequence\ttick\tfields\traw_sha256\n");
     for (WirePacket packet : packets) {
@@ -44,8 +44,13 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
     Files.writeString(arm.observation.resolve("prechunk.tsv"), chunks);
   }
 
-  private static WireMappedArm create(Path mapped, Path jar, List<String> options, Path arm) throws IOException {
-    Path resources = Files.createDirectory(arm.resolve("game-resources"));
+  static WireMappedArm forReplay(Path mapped, Path resources) {
+    return new WireMappedArm(mapped, resources, List.of(), null);
+  }
+
+  static Path extractResources(Path jar, Path resources) throws IOException {
+    if (Files.isDirectory(resources)) return resources;
+    Files.createDirectories(resources);
     try (JarFile game = new JarFile(jar.toFile())) {
       for (var entry : game.stream().toList()) {
         String name = entry.getName();
@@ -58,6 +63,11 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
         }
       }
     }
+    return resources;
+  }
+
+  private static WireMappedArm create(Path mapped, Path jar, List<String> options, Path arm) throws IOException {
+    Path resources = extractResources(jar, arm.resolve("game-resources"));
     return new WireMappedArm(mapped.toRealPath(), resources, options, arm);
   }
 }

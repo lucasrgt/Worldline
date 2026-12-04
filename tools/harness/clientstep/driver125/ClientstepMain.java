@@ -90,6 +90,14 @@ public final class ClientstepMain {
   }
 
   private void run(byte[] bytes, java.nio.file.Path trace, File directory) throws Exception {
+    paulscode.sound.HeadlessAudio.reset(script.soundBelow());
+    ClientstepAwt.reset(script.awtSeam);
+    ClientstepModTrace modTrace = script.modded ? new ClientstepModTrace() : null;
+    if (script.modded) {
+      ClientstepScript.require(ClientstepLoaderHooks.pinned().equals(
+          ClientstepLoaderHooks.pinned(script)),
+          "script loaders/mods do not match variant policy");
+    }
     ClientstepBoot.boot(mc, script, directory, sound, recorder);
     try (ClientstepObserver observer = new ClientstepObserver(
         mc, script, trace, sound, recorder, frame)) {
@@ -98,11 +106,22 @@ public final class ClientstepMain {
       observer.line("seeds world=" + script.seed + " rand=" + script.randSeed
           + " dist=" + script.distSeed + " math=" + script.mathSeed
           + " entity=" + script.entitySeed + " container=" + script.containerSeed
-          + " display=" + script.displaySeed);
+          + " display=" + script.displaySeed
+          + (script.modded ? " mod=" + script.modSeed : ""));
       observer.line("config game=1.2.5 world=" + script.world + " render=" + script.render
           + " difficulty=" + script.difficulty + " ticks=" + script.ticks
           + " digest-every=" + script.digestEvery + " entity-radius=" + script.radius
-          + (script.trace > 1 ? " trace=" + script.trace : ""));
+          + (script.trace > 1 ? " trace=" + script.trace : "")
+          + (script.soundSeam.equals("off") ? "" : " sound-seam=" + script.soundSeam)
+          + (script.awtSeam ? " awt-seam=on" : ""));
+      if (script.modded) {
+        List<String> pinned = ClientstepLoaderHooks.pinned(script);
+        for (int i = 0; i < pinned.size(); i++) {
+          observer.line(pinned.get(i));
+        }
+        observer.line("mod-config " + script.modConfig);
+        modTrace.snapshot(observer);
+      }
       int[] origin = new int[3];
       if (connect == null) {
         ClientstepBoot.load(mc, script);
@@ -111,7 +130,7 @@ public final class ClientstepMain {
       } else {
         connect.open();
       }
-      ClientstepInputs inputs = new ClientstepInputs(mc, origin, script);
+      ClientstepInputs inputs = new ClientstepInputs(mc, origin, script, modTrace);
       observer.connect = connect;
       observer.line("origin " + origin[0] + " " + origin[1] + " " + origin[2] + " player="
           + (mc.thePlayer == null ? "-" : Integer.toString(mc.thePlayer.entityId)));
@@ -156,10 +175,19 @@ public final class ClientstepMain {
       if (connect != null) {
         connect.close();
       }
+      if (script.soundBelow()) {
+        mc.sndManager.closeMinecraft();
+        for (String s : ClientstepSeamOps.collect(
+            sound.above, sound.seamAbove, sound.seamBelow, script.awtSeam)) {
+          observer.line(s);
+        }
+      }
       ClientstepBoot.drainIo();
       threads(observer);
       observer.finish();
     }
+    paulscode.sound.HeadlessAudio.reset(false);
+    ClientstepAwt.reset(false);
     System.out.println("CLIENTSTEP_HEADLESS=awt:" + java.awt.GraphicsEnvironment.isHeadless()
         + ",display:" + Display.isCreated() + ",lwjgl-natives:" + natives());
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepMain.class.getClassLoader()
@@ -207,6 +235,9 @@ public final class ClientstepMain {
 
   private String apply(ClientstepInputs inputs, String[] op) {
     String line = connect == null ? null : connect.apply(op);
+    if (line == null && op.length > 0 && ClientstepSeamOps.handles(op[0])) {
+      line = ClientstepSeamOps.apply(mc, script, op, "i " + String.join(" ", op));
+    }
     return line != null ? line : inputs.apply(op);
   }
 
