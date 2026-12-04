@@ -1,0 +1,75 @@
+client-script 1
+# Fault classes 2 & 7: missing/corrupt level.dat & level.dat_old fallback recovery, empty LevelName,
+# Alpha save conversion via GuiSelectWorld (Minecraft.convertMapFormat + SaveConverterMcRegion),
+# corrupt McRegion r.2.0.mcr, blocked/tampered session.lock, blocked level.dat_new, corrupt/blocked
+# MapStorage, ChunkLoader error catches, and read-only world directory save recovery.
+seed 17320110932
+world generated
+render frames
+rand-seed 941
+dist-seed 942
+math-seed 943
+entity-seed 944
+container-seed 945
+display-seed 946
+difficulty 1
+ticks 85
+digest-every 25
+entity-radius 12
+trace 2
+# Save & quit once, re-enter and save & quit again so world/ has BOTH level.dat and level.dat_old
+@ 3 key escape down
+@ 3 key escape up
+@ 5 button 1
+@ 7 button 1
+@ 9 gui down 213 106 0
+@ 10 gui up 213 106 0
+@ 11 gui down 213 106 0
+@ 12 gui up 213 106 0
+@ 15 key escape down
+@ 15 key escape up
+@ 17 button 1
+# === Fault 2a: missing level.dat -> fallback to level.dat_old in GuiSelectWorld ===
+@ 19 fault save world missing-level
+@ 21 button 1
+@ 23 button 0
+# === Fault 2b: corrupt level.dat -> catch & recover from level.dat_old during REAL world load! ===
+@ 25 fault save world corrupt-level
+@ 27 button 1
+@ 29 gui down 213 106 0
+@ 30 gui up 213 106 0
+@ 31 gui down 213 106 0
+@ 32 gui up 213 106 0
+@ 35 key escape down
+@ 35 key escape up
+@ 37 button 1
+# === Fault 2c & 2d: corrupt both level.dat/level.dat_old, empty LevelName, and Alpha world ===
+@ 39 fault save broken_save corrupt-both
+@ 39 fault save empty_save empty-name
+@ 39 fault save alpha_world alpha
+@ 41 button 1
+# Sorted order: row 0 = world (y=70), row 1 = alpha_world (y=106, "Must be converted!"), row 2 = empty_save
+@ 44 gui down 213 106 0
+@ 45 gui up 213 106 0
+@ 47 button 1
+# === Fault 7: corrupt McRegion, blocked level.dat_new/region/mapdata, tampered lock, read-only dir ===
+@ 53 fault save alpha_world corrupt-region
+@ 53 fault save alpha_world block-level-new
+@ 53 fault save alpha_world block-region
+@ 53 fault save alpha_world corrupt-mapdata
+@ 55 fault save alpha_world probe-errors
+@ 58 fault save alpha_world tamper-lock
+@ 58 fault save alpha_world block-mapdata
+@ 60 fault save alpha_world probe-errors
+@ 61 fault save alpha_world restore-lock
+@ 62 fault save alpha_world readonly
+# Pause & Save-and-Quit while world folder is read-only and level.dat_new is blocked!
+@ 63 key escape down
+@ 63 key escape up
+@ 65 button 1
+# Restore permissions and clean up fault directories so SafeTreeDelete always succeeds
+@ 68 fault save alpha_world writable
+@ 68 fault save alpha_world restore-level-new
+@ 68 fault save alpha_world restore-region
+@ 68 fault save alpha_world restore-mapdata
+@ 70 fault screen-info

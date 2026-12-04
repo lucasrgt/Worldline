@@ -1,0 +1,103 @@
+client-script 1
+# Rare multiplayer tail: all 15 NetClientHandler/WorldClient S2C edge packet bundles (including
+# Packet9Respawn dimension switch, unknown entity IDs, bad map/bed/window/sign/vehicle/stat/weather
+# packets, duplicate entity replacement), PlayerControllerMP instant-break & vanished-block &
+# target-switch & blockHitDelay & tool-break & use-air, EntityClientPlayerMP riding motion
+# with/without rotation, GuiSleepMP Escape wake, and GuiGameOver Title Menu disconnect in MP.
+seed 17320110937
+world connect
+nether true
+render frames
+rand-seed 991
+dist-seed 992
+math-seed 993
+entity-seed 994
+container-seed 995
+display-seed 996
+difficulty 2
+ticks 200
+digest-every 60
+entity-radius 24
+trace 5
+spawn 0,100,0
+time 14000
+@ 0 server fill -10 99 -10 30 99 10 1 0
+@ 0 server fill -10 100 -10 30 105 10 0 0
+# Unprotected area east of x=16: torch on pedestal (instant-break), obsidian (vanishes mid-dig),
+# obsidian + dirt + dirt behind it (target-switch, 1-durability tool break, blockHitDelay!)
+@ 0 server set 20 100 2 1 0
+@ 0 server set 20 101 2 50 5
+@ 0 server set 21 101 2 49 0
+@ 0 server set 19 101 2 49 0
+@ 0 server set 19 101 1 3 0
+@ 0 server set 19 100 1 3 0
+@ 0 server set 24 100 0 66 0
+@ 0 server set 26 100 0 26 0
+@ 0 server set 26 100 1 26 8
+@ 0 server spawn Minecart 24 100 0
+# Give 1-durability wood shovel (slot 0 -> breaks on dig) and bread (slot 1 -> right-click air)
+@ 18 server give Worldline 0 269 1 59
+@ 18 server give Worldline 1 297 1 0
+# === Phase 1 (ticks 20..46): 13 S2C edge packet bundles in Overworld ===
+@ 20 server s2c-edge Worldline named-held
+@ 22 server s2c-edge Worldline keepalive
+@ 24 server s2c-edge Worldline entity-look
+@ 26 server s2c-edge Worldline bad-map-item
+@ 28 server s2c-edge Worldline bed-oob
+@ 30 server s2c-edge Worldline collect-edge
+@ 32 server s2c-edge Worldline weather-nonlightning
+@ 34 server s2c-edge Worldline unknown-entity
+@ 36 server s2c-edge Worldline window-edge
+@ 38 server s2c-edge Worldline flying-idle
+@ 40 server s2c-edge Worldline sign-edge
+@ 42 server s2c-edge Worldline vehicle-edge
+@ 44 server s2c-edge Worldline stat-edge
+# === Phase 2 (ticks 48..98): PlayerControllerMP instant-break, vanished-block, target-switch, tool-break, delay, use-air ===
+@ 48 server tp Worldline 20 100 0
+# 2a. Instant-break torch at (20,101,2)
+@ 50 look 0 0
+@ 51 mouse 0 down
+@ 52 mouse 0 up
+# 2b. Start digging obsidian (21,101,2), server removes it mid-dig -> sendBlockRemoving var5 == 0!
+@ 54 look -26 0
+@ 55 mouse 0 down
+@ 58 server set 21 101 2 0 0
+@ 62 mouse 0 up
+# 2c. Start digging obsidian (19,101,2), switch to dirt (19,101,1) with 1-durability shovel -> breaks tool & triggers blockHitDelay!
+@ 65 look 26 0
+@ 66 mouse 0 down
+@ 69 look 45 5
+@ 86 mouse 0 up
+# 2d. Switch to bread (h2) and right-click air (sendUseItem -> stackSize 0!)
+@ 88 key h2 down
+@ 88 key h2 up
+@ 90 look 0 -45
+@ 91 mouse 1 down
+@ 92 mouse 1 up
+# === Phase 3 (ticks 96..118): EntityClientPlayerMP riding minecart (stationary & rotating) ===
+@ 96 server tp Worldline 24 100 -2
+@ 98 look 0 30
+@ 100 mouse 1 down
+@ 101 mouse 1 up
+@ 107 look 45 10
+@ 111 look 90 10
+@ 114 mouse 1 down
+@ 115 mouse 1 up
+# === Phase 4 (ticks 120..136): GuiSleepMP wake via Escape key ===
+@ 120 server tp Worldline 26 100 -1
+@ 122 look 0 35
+@ 124 mouse 1 down
+@ 125 mouse 1 up
+@ 130 key escape down
+@ 130 key escape up
+# === Phase 5 (ticks 138..162): Packet9Respawn dimension switch (Overworld -> Nether -> Overworld) ===
+@ 138 server s2c-edge Worldline respawn-nether
+@ 150 server s2c-edge Worldline respawn-overworld
+# === Phase 6 (ticks 164..192): /kill -> GuiGameOver Title Menu (button 2) in MP ===
+@ 164 key 20 down
+@ 164 key 20 up
+@ 166 type /kill
+@ 168 key 28 down
+@ 168 key 28 up
+@ 182 button 2
+@ 186 fault screen-info

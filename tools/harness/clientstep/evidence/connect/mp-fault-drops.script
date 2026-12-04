@@ -1,0 +1,159 @@
+client-script 1
+# Fault class 5 & network edge paths: GuiConnecting Cancel (NetClientHandler.disconnect),
+# ThreadConnectToServer catches (ConnectException/UnknownHostException/IllegalArgumentException),
+# GuiMultiplayer address parsing (IPv6 brackets, bad port, >2 colons, Enter), lost connection
+# mid-login (EOF, RST), online-mode auth handshake (deny, HTTP 500 error, OK), and lost connection
+# mid-play (EOF, RST, bad-packet, bad-dir, bad-str-neg, bad-str-long, timeout, overflow).
+seed 17320110935
+world connect
+render frames
+rand-seed 971
+dist-seed 972
+math-seed 973
+entity-seed 974
+container-seed 975
+display-seed 976
+difficulty 1
+ticks 235
+digest-every 100
+entity-radius 12
+trace 2
+spawn 0,100,0
+time 1000
+@ 0 server fill -8 99 -8 8 99 8 1 0
+@ 0 server fill -8 100 -8 8 104 8 0 0
+# === Phase 1: Mid-login Cancel on GuiConnecting -> NetClientHandler.disconnect() ===
+@ 1 button 0
+@ 2 fault screen-info
+# === Phase 2: ThreadConnectToServer all 3 catches + GuiConnectFailed Back to title ===
+@ 4 fault connect bad-port
+@ 5 fault screen-info
+@ 6 button 0
+@ 8 fault connect bad-host
+@ 9 fault screen-info
+@ 10 button 0
+@ 12 fault connect bad-arg
+@ 13 fault screen-info
+@ 14 button 0
+# === Phase 3: GuiMultiplayer address parser (IPv6 brackets, bad port, no port, >2 colons, Enter) ===
+@ 16 button 2
+@ 18 type [[]:bad
+@ 20 button 0
+@ 21 fault screen-info
+@ 22 button 0
+@ 24 button 2
+@ 25 key 14 down
+@ 25 key 14 up
+@ 26 key 14 down
+@ 26 key 14 up
+@ 27 key 14 down
+@ 27 key 14 up
+@ 28 key 14 down
+@ 28 key 14 up
+@ 29 key 14 down
+@ 29 key 14 up
+@ 30 key 14 down
+@ 30 key 14 up
+@ 31 key 14 down
+@ 31 key 14 up
+@ 32 key 14 down
+@ 32 key 14 up
+@ 33 type [[]:12345
+@ 35 key 28 down
+@ 35 key 28 up
+@ 36 fault screen-info
+@ 37 button 0
+@ 39 button 2
+@ 40 key 14 down
+@ 40 key 14 up
+@ 41 key 14 down
+@ 41 key 14 up
+@ 42 key 14 down
+@ 42 key 14 up
+@ 43 key 14 down
+@ 43 key 14 up
+@ 44 key 14 down
+@ 44 key 14 up
+@ 45 key 14 down
+@ 45 key 14 up
+@ 46 key 14 down
+@ 46 key 14 up
+@ 47 key 14 down
+@ 47 key 14 up
+@ 48 key 14 down
+@ 48 key 14 up
+@ 49 key 14 down
+@ 49 key 14 up
+@ 50 type [[]
+@ 52 button 0
+@ 53 fault screen-info
+@ 54 button 0
+@ 56 button 2
+@ 57 key 14 down
+@ 57 key 14 up
+@ 58 key 14 down
+@ 58 key 14 up
+@ 59 key 14 down
+@ 59 key 14 up
+@ 60 key 14 down
+@ 60 key 14 up
+@ 61 type [:b:c
+@ 63 button 0
+@ 64 fault screen-info
+@ 65 button 0
+# === Phase 4: Lost connection mid-login (EOF and TCP RST) ===
+@ 68 fault connect reconnect
+@ 69 server drop eof
+@ 70 fault screen-info
+@ 71 button 0
+@ 74 fault connect reconnect
+@ 75 server drop rst
+@ 76 fault screen-info
+@ 77 button 0
+# === Phase 5: NetClientHandler.handleHandshake online auth (deny, HTTP 500 error, OK -> play) ===
+@ 80 server access online-on
+@ 80 fault auth-proxy deny
+@ 80 fault connect reconnect
+@ 83 fault screen-info
+@ 84 button 0
+@ 87 fault auth-proxy error
+@ 87 fault connect reconnect
+@ 90 fault screen-info
+@ 91 button 0
+@ 94 fault auth-proxy ok
+@ 94 fault connect reconnect
+@ 95 server access online-off
+@ 98 fault auth-proxy off
+# === Phase 6: Lost connection mid-play (EOF, RST, bad packet/dir/strings, timeout, overflow) ===
+@ 108 server drop eof
+@ 109 fault screen-info
+@ 110 button 0
+@ 113 fault connect reconnect
+@ 125 server drop rst
+@ 126 fault screen-info
+@ 127 button 0
+@ 130 fault connect reconnect
+@ 142 server drop bad-packet
+@ 143 fault screen-info
+@ 144 button 0
+@ 147 fault connect reconnect
+@ 159 server drop bad-dir
+@ 160 fault screen-info
+@ 161 button 0
+@ 164 fault connect reconnect
+@ 176 server drop bad-str-neg
+@ 177 fault screen-info
+@ 178 button 0
+@ 181 fault connect reconnect
+@ 193 server drop bad-str-long
+@ 194 fault screen-info
+@ 195 button 0
+@ 198 fault connect reconnect
+@ 198 fault connect timeout
+@ 200 fault screen-info
+@ 201 button 0
+@ 204 fault connect reconnect
+@ 216 fault connect overflow
+@ 218 fault screen-info
+@ 219 button 0
+@ 222 fault screen-info

@@ -1,0 +1,131 @@
+client-script 1
+# Fault class 6: Server kick with every vanilla Beta 1.7.3 kick reason, both mid-login (real
+# ban/IP-ban/whitelist/server-full access controls + outdated client/server, protocol error, login
+# timeout, verify failure, internal server error) and mid-play (another location, illegal stance,
+# illegal position, moved too quickly, flying, unexpected packet, chat too long, illegal chat chars,
+# banned by admin, kicked by admin), verifying NetClientHandler.handleKickDisconnect -> GuiConnectFailed.
+seed 17320110936
+world connect
+render none
+rand-seed 981
+dist-seed 982
+math-seed 983
+entity-seed 984
+container-seed 985
+display-seed 986
+difficulty 1
+ticks 240
+digest-every 100
+entity-radius 12
+trace 2
+spawn 0,100,0
+time 1000
+@ 0 server fill -8 99 -8 8 99 8 1 0
+@ 0 server fill -8 100 -8 8 104 8 0 0
+# === Mid-login real access-control kicks (1..4) ===
+# 1. Banned player
+@ 0 server access ban-player Worldline
+@ 4 fault screen-info
+@ 5 button 0
+# 2. Banned IP
+@ 7 server access unban-player Worldline
+@ 7 server access ban-ip 127.0.0.1
+@ 7 fault connect reconnect
+@ 11 fault screen-info
+@ 12 button 0
+# 3. Not white-listed
+@ 14 server access unban-ip 127.0.0.1
+@ 14 server access whitelist-on
+@ 14 fault connect reconnect
+@ 18 fault screen-info
+@ 19 button 0
+# 4. Server full
+@ 21 server access whitelist-off
+@ 21 server access max-players 0
+@ 21 fault connect reconnect
+@ 25 fault screen-info
+@ 26 button 0
+@ 28 server access max-players 20
+# === Mid-login protocol/auth/timeout kicks (5..10) ===
+# 5. Outdated client!
+@ 28 fault connect reconnect
+@ 29 server kick-login Outdated client!
+@ 31 fault screen-info
+@ 32 button 0
+# 6. Outdated server!
+@ 34 fault connect reconnect
+@ 35 server kick-login Outdated server!
+@ 37 fault screen-info
+@ 38 button 0
+# 7. Protocol error
+@ 40 fault connect reconnect
+@ 41 server kick-login Protocol error
+@ 43 fault screen-info
+@ 44 button 0
+# 8. Took too long to log in
+@ 46 fault connect reconnect
+@ 47 server kick-login Took too long to log in
+@ 49 fault screen-info
+@ 50 button 0
+# 9. Failed to verify username!
+@ 52 fault connect reconnect
+@ 53 server kick-login Failed to verify username!
+@ 55 fault screen-info
+@ 56 button 0
+# 10. Internal server error
+@ 58 fault connect reconnect
+@ 59 server kick-login Internal server error
+@ 61 fault screen-info
+@ 62 button 0
+# === Mid-play server kicks (11..20) ===
+# 11. You logged in from another location
+@ 64 fault connect reconnect
+@ 76 server kick Worldline You logged in from another location
+@ 78 fault screen-info
+@ 79 button 0
+# 12. Illegal stance
+@ 81 fault connect reconnect
+@ 93 server kick Worldline Illegal stance
+@ 95 fault screen-info
+@ 96 button 0
+# 13. Illegal position
+@ 98 fault connect reconnect
+@ 110 server kick Worldline Illegal position
+@ 112 fault screen-info
+@ 113 button 0
+# 14. You moved too quickly :( (Hacking?)
+@ 115 fault connect reconnect
+@ 127 server kick Worldline You moved too quickly :( (Hacking?)
+@ 129 fault screen-info
+@ 130 button 0
+# 15. Flying is not enabled on this server
+@ 132 fault connect reconnect
+@ 144 server kick Worldline Flying is not enabled on this server
+@ 146 fault screen-info
+@ 147 button 0
+# 16. Protocol error, unexpected packet
+@ 149 fault connect reconnect
+@ 161 server kick Worldline Protocol error, unexpected packet
+@ 163 fault screen-info
+@ 164 button 0
+# 17. Chat message too long
+@ 166 fault connect reconnect
+@ 178 server kick Worldline Chat message too long
+@ 180 fault screen-info
+@ 181 button 0
+# 18. Illegal characters in chat
+@ 183 fault connect reconnect
+@ 195 server kick Worldline Illegal characters in chat
+@ 197 fault screen-info
+@ 198 button 0
+# 19. Banned by admin
+@ 200 fault connect reconnect
+@ 212 server kick Worldline Banned by admin
+@ 214 fault screen-info
+@ 215 button 0
+# 20. Kicked by admin
+@ 217 fault connect reconnect
+@ 229 server kick Worldline Kicked by admin
+@ 231 fault screen-info
+@ 232 button 0
+@ 235 fault screen-info
