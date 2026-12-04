@@ -59,11 +59,13 @@ final class ClientstepWindowTwins {
     List<Path> traces = new ArrayList<>(), directories = new ArrayList<>();
     List<String> audio = new ArrayList<>();
     Path logs = Files.createDirectories(out.resolve("logs"));
+    boolean serial = "1".equals(System.getenv("WORLDLINE_WINDOW_SERIAL"));
     for (String twin : confirm ? new String[] {"official"} : VerifyMode.twins(TWINS)) {
       List<Process> pair = new ArrayList<>();
       List<ClientstepWindowDisplay> displays = new ArrayList<>();
       try {
-        for (int run = 1; run <= (confirm ? 1 : VerifyMode.runs()); run++) {
+        int runs = confirm ? 1 : VerifyMode.runs();
+        for (int run = 1; run <= runs; run++) {
           Path directory = out.resolve("runs/" + name + "-" + twin + "-" + run);
           if (Files.exists(directory))
             w.delete(directory);
@@ -74,28 +76,17 @@ final class ClientstepWindowTwins {
           traces.add(trace);
           ClientstepWindowDisplay display = new ClientstepWindowDisplay(logs);
           displays.add(display);
-          pair.add(launch(display, twin, script, trace, directory, scene ? "scene" : null));
+          String agent = w.coverage && twin.equals("official") && run == 1 ? "window-" + name : null;
+          pair.add(launch(display, twin, script, trace, directory, scene ? "scene" : null, agent));
+          if (serial) {
+            awaitPair(pair, traces, displays, directories, audio, twin);
+            pair.clear();
+            for (ClientstepWindowDisplay used : displays)
+              used.close();
+            displays.clear();
+          }
         }
-        for (int index = 0; index < pair.size(); index++) {
-          Process process = pair.get(index);
-          Path trace = traces.get(traces.size() - pair.size() + index), log = log(trace);
-          if (!process.waitFor(3600, TimeUnit.SECONDS))
-            throw new IllegalStateException("window twin timed out: " + log);
-          ClientstepWorkspace.require(process.exitValue() == 0, "window twin failed: " + tail(log));
-          String output = Files.readString(log, StandardCharsets.UTF_8);
-          ClientstepWorkspace.require(output.contains("CLIENTSTEP_WINDOW=display:" + displays.get(index).display
-              + ",created:true"), "no private-display proof in " + log);
-          String source = w.twin.isModular()
-              ? (twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
-                  : "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class")
-              : (twin.equals("mapped") ? "/pre-window-mapped/net/minecraft/client/Minecraft.class"
-                  : "/pre-window-official.jar!/net/minecraft/client/Minecraft.class");
-          ClientstepWorkspace.require(output.replace('\\', '/').contains(source),
-              "wrong Minecraft class source in " + log);
-          Path wav = directories.get(directories.size() - pair.size() + index).resolve("mixed.wav");
-          audio.add(twin + "-" + (index + 1) + " " + displays.get(index).backend + " "
-              + ClientstepWindowWav.summary(wav));
-        }
+        awaitPair(pair, traces, displays, directories, audio, twin);
       } finally {
         for (Process process : pair)
           if (process.isAlive()) {
@@ -122,8 +113,76 @@ final class ClientstepWindowTwins {
     return sha;
   }
 
+  private void awaitPair(List<Process> pair, List<Path> traces, List<ClientstepWindowDisplay> displays,
+      List<Path> directories, List<String> audio, String twin) throws Exception {
+    for (int index = 0; index < pair.size(); index++) {
+      Process process = pair.get(index);
+      Path trace = traces.get(traces.size() - pair.size() + index), log = log(trace);
+      if (!process.waitFor(3600, TimeUnit.SECONDS))
+        throw new IllegalStateException("window twin timed out: " + log);
+      ClientstepWorkspace.require(process.exitValue() == 0, "window twin failed: " + tail(log));
+      String output = Files.readString(log, StandardCharsets.UTF_8);
+      ClientstepWorkspace.require(output.contains("CLIENTSTEP_WINDOW=display:" + displays.get(index).display
+          + ",created:true"), "no private-display proof in " + log);
+      String source = w.twin.isModular()
+          ? (twin.equals("mapped") ? "/minecraft/bin/net/minecraft/client/Minecraft.class"
+              : "/jars/minecraft.jar!/net/minecraft/client/Minecraft.class")
+          : (twin.equals("mapped") ? "/pre-window-mapped/net/minecraft/client/Minecraft.class"
+              : "/pre-window-official.jar!/net/minecraft/client/Minecraft.class");
+      ClientstepWorkspace.require(output.replace('\\', '/').contains(source),
+          "wrong Minecraft class source in " + log);
+      Path wav = directories.get(directories.size() - pair.size() + index).resolve("mixed.wav");
+      audio.add(twin + "-" + (index + 1) + " " + displays.get(index).backend + " "
+          + ClientstepWindowWav.summary(wav));
+    }
+  }
+
+  /** Runs one official real-window JVM under JaCoCo on a private display and returns its trace SHA-256. */
+  String officialCoverageOnce(Path script) throws Exception {
+    String name = ClientstepWorkspace.stem(script);
+    Path logs = Files.createDirectories(out.resolve("logs"));
+    Path directory = out.resolve("runs/" + name + "-official-cov");
+    if (Files.exists(directory))
+      w.delete(directory);
+    Files.createDirectories(directory);
+    Path trace = out.resolve(name + "-official-cov.trace");
+    Files.deleteIfExists(trace);
+    ClientstepWindowDisplay display = new ClientstepWindowDisplay(logs);
+    Process process = null;
+    try {
+      process = launch(display, "official", script, trace, directory, null, "window-" + name);
+      Path log = log(trace);
+      if (!process.waitFor(3600, TimeUnit.SECONDS))
+        throw new IllegalStateException("window official coverage timed out: " + log);
+      ClientstepWorkspace.require(process.exitValue() == 0, "window official coverage failed: " + tail(log));
+      String output = Files.readString(log, StandardCharsets.UTF_8);
+      ClientstepWorkspace.require(output.contains("CLIENTSTEP_WINDOW=display:" + display.display + ",created:true"),
+          "no private-display proof in " + log);
+      ClientstepWorkspace.require(output.replace('\\', '/')
+          .contains("/jars/minecraft.jar!/net/minecraft/client/Minecraft.class"),
+          "wrong Minecraft class source in " + log);
+      String sha = HexDigest.sha256Hex(Files.readAllBytes(trace));
+      Files.move(trace, out.resolve(name + ".trace"), StandardCopyOption.REPLACE_EXISTING);
+      Files.deleteIfExists(log);
+      return sha;
+    } finally {
+      if (process != null && process.isAlive()) {
+        process.descendants().forEach(ProcessHandle::destroyForcibly);
+        process.destroyForcibly();
+      }
+      display.close();
+      if (!"1".equals(System.getenv("CLIENTSTEP_WINDOW_KEEP")))
+        w.delete(directory);
+    }
+  }
+
   Process launch(ClientstepWindowDisplay display, String side, Path script, Path trace, Path directory,
       String mode) throws IOException {
+    return launch(display, side, script, trace, directory, mode, null);
+  }
+
+  private Process launch(ClientstepWindowDisplay display, String side, Path script, Path trace, Path directory,
+      String mode, String agent) throws IOException {
     String sep = File.pathSeparator;
     boolean mapped = side.equals("mapped");
     StringBuilder game = new StringBuilder(classes.resolve(mapped ? "mapped" : "official").toString());
@@ -152,6 +211,14 @@ final class ClientstepWindowTwins {
         // the resource thread's S3 index request fails at once, as offline, and it installs the local files
         "-Dhttp.proxyHost=127.0.0.1", "-Dhttp.proxyPort=9", "-Dhttp.nonProxyHosts=",
         "-Djinput.useDefaultPlugin=false", "-Dnet.java.games.input.useDefaultPlugin=false"));
+    if (agent != null) {
+      Path dump = w.out.resolve("coverage/window-classes");
+      Files.createDirectories(dump);
+      command.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + w.out.resolve("coverage/" + agent + ".exec")
+          + ",append=false,inclnolocationclasses=true,includes=*"
+          + ",excludes=Clientstep*:org.lwjgl.*:net.java.games.*:com.paulscode.*");
+      command.add("-Dclientstep.dump=" + dump);
+    }
     if (w.twin.isModular()) {
       command.addAll(List.of("-cp", classes.resolve("launcher").toString(), "ClientstepLauncher",
           mapped ? "net/minecraft/src/" : "-", game.toString(), mainClass,

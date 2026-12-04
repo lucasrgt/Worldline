@@ -23,7 +23,8 @@ final class ClientstepVariants {
 
   static void run(ClientstepWorkspace w, ClientstepBuild build, ClientstepTwins twins,
       Path classes, String id, boolean freeze) throws Exception {
-    ClientstepVariant variant = ClientstepVariant.load(w.root, id);
+    ClientstepVariant variant = ClientstepVariant.load(w.root, w.game.id, id);
+    String entryKey = entry(w.game.id, id);
     require(!w.twin.isCustom(), "client variant " + id + " launches on the harness JDK (ClientstepVariantTwins),"
         + " never on WORLDLINE_TWIN_JAVA; it stays on the secondary JDK (jdk.secondary in its PIN)");
     Path agentJar = build.buildAgent(classes);
@@ -37,12 +38,14 @@ final class ClientstepVariants {
         "CLIENTSTEP_CASE names no case: " + only);
     require(System.getenv("CLIENTSTEP_COLLECT") == null || only != null,
         "CLIENTSTEP_COLLECT requires CLIENTSTEP_CASE and is never verified or frozen");
+    VerifyMode.require(System.getenv("CLIENTSTEP_COLLECT") == null, "CLIENTSTEP_COLLECT");
     if (only != null)
       cases.keySet().retainAll(Collections.singleton(only));
-    boolean check = !freeze && only == null;
+    boolean check = !freeze && (only == null || VerifyMode.fast());
     Map<String, String> expected = check ? readHashes(traces)
         : Collections.<String, String>emptyMap();
-    require(!check || expected.keySet().equals(cases.keySet()),
+    require(!check || (only == null ? expected.keySet().equals(cases.keySet())
+        : expected.keySet().containsAll(cases.keySet())),
         w.root.relativize(traces) + " does not list the cases " + cases.keySet());
     Map<String, String> produced = new TreeMap<String, String>();
     List<String> failures = new ArrayList<String>();
@@ -76,10 +79,11 @@ final class ClientstepVariants {
         continue;
       }
       produced.put(name, sha);
-      System.out.println("  " + id + " " + name + ": 2 " + variant.twin()
-          + " processes, MATCH, sha256 " + sha);
+      System.out.println("  " + id + " " + name + ": "
+          + VerifyMode.agreement("2 " + variant.twin() + " processes, MATCH")
+          + ", sha256 " + sha);
     }
-    ObservedHashes.write(w.root, id + "/client-simulation", freeze ? "freeze" : "verify", w.twin.version(),
+    ObservedHashes.write(w.root, entryKey, freeze ? "freeze" : "verify", w.twin.version(),
         observed, differ);
     if (!failures.isEmpty()) {
       StringBuilder joined = new StringBuilder();
@@ -97,6 +101,9 @@ final class ClientstepVariants {
       Files.write(traces, text.toString().getBytes(StandardCharsets.UTF_8));
       System.out.println("  froze " + w.root.relativize(traces));
     }
+    if (only == null && !w.twin.isCustom())
+      VerifyReceipt.write(w.root, entryKey, freeze ? "freeze" : "verify",
+          "2/2 " + variant.twin() + " MATCH", produced);
   }
 
   private static void checkNeutral(ClientstepWorkspace w, ClientstepTwins twins,
@@ -139,7 +146,8 @@ final class ClientstepVariants {
   private static String vanilla(ClientstepWorkspace w, ClientstepTwins twins, Path script) throws Exception {
     String frozen = new String(Files.readAllBytes(script.resolveSibling(ClientstepWorkspace.stem(script)
         + ".sha256")), StandardCharsets.UTF_8).trim();
-    if (GameJdk.major(GameJdk.load(w.root).evidenceJdk(w.root, "vanilla/client-simulation")) == w.twin.major())
+    String vanillaEntry = entry(w.game.id, "vanilla");
+    if (GameJdk.major(GameJdk.load(w.root).evidenceJdk(w.root, vanillaEntry)) == w.twin.major())
       return frozen;
     return HexDigest.sha256Hex(Files.readAllBytes(twins.referenceVanilla(script, null)));
   }
@@ -193,8 +201,9 @@ final class ClientstepVariants {
       } finally {
         in.close();
       }
-      String prefix = "vanilla/client-simulation";
-      String list = manifest.getProperty(variant.id + "/client-simulation.cases",
+      String prefix = entry(variant.game, "vanilla");
+      String variantEntry = entry(variant.game, variant.id);
+      String list = manifest.getProperty(variantEntry + ".cases",
           manifest.getProperty(prefix + ".cases"));
       String[] names = list.split(",");
       for (int i = 0; i < names.length; i++) {
@@ -233,6 +242,10 @@ final class ClientstepVariants {
           "malformed line in " + traces + ": " + line);
     }
     return hashes;
+  }
+
+  private static String entry(String game, String variant) {
+    return ("b1.7.3".equals(game) ? "" : game + "/") + variant + "/client-simulation";
   }
 
   private static void require(boolean condition, String message) {

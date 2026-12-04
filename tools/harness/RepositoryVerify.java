@@ -51,10 +51,13 @@ final class RepositoryVerify {
                     "MiniJsonTest", "OracleConsumerCheckTest", "RecompileDefectCheckTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest", "TestReceiptCacheTest", "UnreachableLedgerCheckTest",
                     "LockstepScriptTest", "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest"))
-                harness(test); });
+                harness(test);
+            run(Arrays.asList("java", "-Xmx1g", "tools/harness/modscan/ModScan.java", "self-test")); });
         report.step("cross-oracle", () -> harness("CrossCheck"));
         report.step("contracts",
                 () -> run(Arrays.asList("java", "-Xmx1g", "tools/contracts/Contracts.java", "check")));
+        report.step("pack-doctor", () -> run(Arrays.asList("python3", "-B", "tools/packdoctor/run_tests.py",
+                System.getProperty("java.home"))));
         report.step("optimization", () -> {
             harness("OptimizationCatalogCheckTest"); harness("OptimizationCatalogCheck"); });
         report.step("behavior-contracts", () -> {

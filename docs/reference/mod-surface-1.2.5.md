@@ -1,6 +1,6 @@
 ---
 title: Minecraft 1.2.5 mod-surface census
-description: Bytecode-derived census of vanilla Minecraft 1.2.5 classes, fields, methods, overrides, and reflection targets used by mods, with evidence status.
+description: Bytecode-derived census of vanilla Minecraft 1.2.5 classes, fields, methods, overrides, and reflection or Mixin targets used by mods in a local and a community corpus, with evidence status.
 status: stable
 since: 2.0
 ---
@@ -21,21 +21,25 @@ ledger records only:
 - `kind`: `class`, `field`, `method`, `override`, or `reflect`
 - `calling_mods`: integer count of distinct mods touching that surface
 - `evidence_status`: `covered-server`, `covered-wire`, `covered-client-1.2.5`, `uncovered-client`,
-  `uncovered-render-hook`, or `uncovered-other`
+  `uncovered-render-hook`, `uncovered-server`, or `uncovered-unreachable-vanilla`
 
 Per-mod and per-archive breakdowns are written strictly under gitignored
-`local/reports/client-1.2.5/`.
+`local/reports/mod-surface-1.2.5/`. Community-corpus files and their reports stay under
+gitignored `local/mods-community/` and `local/reports/mod-surface-community/`.
 
 ## Methodology
 
 1. **Corpus:** Read-only static bytecode scan across 9 local 1.2.5 mod archives (5 client archives
    and 4 dedicated-server archives), grouped into 5 distinct mods so client and server builds of
-   the same mod count once in `calling_mods` (`1..5`).
-2. **Official JAR resolution:** Every client mod bytecode reference is resolved against official
-   `minecraft-1.2.5-client.jar` and every server mod bytecode reference against official
-   `minecraft-1.2.5-server.jar` (excluding bundled `com/jcraft/*`, `paulscode/*`, and `argo/*`),
-   then mapped to canonical RetroMCP 1.2.5 `named` symbols via
-   `local/workspaces/1.2.5/conf/mappings.tiny`.
+   the same mod count once in `calling_mods` (`1..5`), plus the Modrinth 1.2.5 community corpus.
+2. **Official JAR and Calamus intermediary resolution:** Direct jar-mod and obfuscated references
+   resolve against official `minecraft-1.2.5-client.jar` or `minecraft-1.2.5-server.jar`
+   (excluding bundled `com/jcraft/*`, `paulscode/*`, and `argo/*`) and map to canonical RetroMCP
+   1.2.5 `named` symbols via `local/workspaces/1.2.5/conf/mappings.tiny`, with client/server
+   `func_*`/`field_*` splits bridged via shared intermediary IDs. Archives carrying
+   `fabric.mod.json` resolve from `calamus-intermediary-gen2-1.2.5` (including Mixin annotations
+   and targets). Jar-mod class overwrites are method-diffed against official bytecode so unchanged
+   methods in copied vanilla classes are ignored.
 3. **Extracted surface kinds:**
    - `class`: every vanilla 1.2.5 class extended, implemented, instantiated, cast, referenced as a
      class literal, or declaring any touched member.
@@ -45,23 +49,24 @@ Per-mod and per-archive breakdowns are written strictly under gitignored
    - `override`: non-static, non-private mod methods overriding a vanilla supertype method.
    - `reflect`: static reflection targets extracted from `ModLoader.getPrivateValue`/
      `setPrivateValue`, `ReflectionHelper`, `ReflectionManager`, and `Class.getDeclaredField`/
-     `getField`, resolved by exact official JAR field index or member name.
+     `getField`, resolved by official JAR field index or member name, plus Mixin `@Shadow`,
+     `@Accessor`, and `@Invoker` targets.
 4. **Evidence classification:**
-   - `covered-wire`: Protocol 29 wire-exercised client/packet surfaces (`NetClientHandler`,
-     `WorldClient`, `Packet`, `Packet250CustomPayload`, `Packet3Chat`, `DataWatcher`).
+   - `covered-wire`: Protocol 29 wire- and protocol-exercised client/packet surfaces
+     (`NetClientHandler`, `WorldClient`, `Packet`, `Packet3Chat`, `DataWatcher`, and
+     `Packet250CustomPayload` via frozen `evidence/1.2.5/vanilla/protocol/suite.tsv`).
    - `covered-server`: server-present vanilla members whose declaring class has positive method
      coverage in `evidence/1.2.5/vanilla/server-simulation/coverage.tsv` (or covered vanilla
-     interfaces).
+     interfaces), matched across shared client/server canonical IDs.
    - `covered-client-1.2.5`: previously uncovered client-side surfaces confirmed executed by
      JaCoCo 0.8.12 on the official 1.2.5 client JAR during frozen `evidence/1.2.5/vanilla/client-simulation/`
      runs.
    - `uncovered-render-hook`: client-only rendering, model, TESR, texture, particle FX, font,
      OpenGL, or render-callback hooks not yet executed by frozen evidence.
-   - `uncovered-client`: non-render client-only surfaces (plus client-exercisable shared classes
-     with zero server coverage such as `InventoryLargeChest`, `SlotFurnace`, `MapData`, and
-     `WorldSavedData`) not yet executed by frozen evidence.
-   - `uncovered-other`: surfaces not exercisable in vanilla singleplayer client or vanilla wire
-     (currently `0` rows after Protocol 29 custom-payload coverage of `Packet250CustomPayload`).
+   - `uncovered-client`: non-render client-only surfaces not yet executed by frozen evidence.
+   - `uncovered-server`: server-present surfaces without coverage in frozen server runs.
+   - `uncovered-unreachable-vanilla`: surfaces inside classes or methods proven dead on vanilla by
+     [`tools/harness/subsystems/unreachable.tsv`](../../tools/harness/subsystems/unreachable.tsv).
 
 ## Summary counts (before vs after 1.2.5 client lockstep and Protocol 29)
 
@@ -77,55 +82,97 @@ unique vanilla 1.2.5 classes** (out of 1,032 Mojang 1.2.5 classes):
 | `reflect` | 14 |
 | **Total** | **1,851** |
 
-| Evidence status | Before Phase 2 | After Phase 2 + Protocol 29 | Delta |
-| --- | ---: | ---: | ---: |
-| `covered-server` | 1,380 | 1,380 | 0 |
-| `covered-wire` | 15 | 20 | +5 |
-| `covered-client-1.2.5` | 0 | 429 | +429 |
-| `uncovered-client` | 207 | 21 | -186 |
-| `uncovered-render-hook` | 244 | 1 | -243 |
-| `uncovered-other` | 5 | 0 | -5 |
-| **Total** | **1,851** | **1,851** | **0** |
+| Evidence status | Before Phase 2 | After Phase 2 | After Protocol 29 | Prior | Current | Delta vs Before |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `covered-server` | 1,380 | 1,380 | 1,380 | 1,391 | 1,402 | +22 |
+| `covered-wire` | 15 | 15 | 20 | 20 | 20 | +5 |
+| `covered-client-1.2.5` | 0 | 429 | 429 | 435 | 426 | +426 |
+| `uncovered-client` | 207 | 21 | 21 | 5 | 3 | -204 |
+| `uncovered-render-hook` | 244 | 1 | 1 | 0 | 0 | -244 |
+| `uncovered-other` | 5 | 5 | 0 | 0 | 0 | -5 |
+| **Total** | **1,851** | **1,851** | **1,851** | **1,851** | **1,851** | **0** |
 
-`EntityRenderer#renderWorld` (the frame runs the vanilla `updateCameraAndRender`) and
-`WorldInfo#getWorldName` (`rejoin` loads the world from the `GuiSelectWorld` list) moved to
-`covered-client-1.2.5` once the 1.2.5 driver replayed the vanilla run loop. All 59 previously
-uncovered client and render-hook classes (`59/59`) transitioned to
-`covered-client-1.2.5` via the six frozen scripts under `evidence/1.2.5/vanilla/client-simulation/`.
-The 5 `Packet250CustomPayload` entries moved from `uncovered-other` to `covered-wire` via the
-frozen `1.2.5/vanilla/protocol` custom-payload scenarios (`evidence/1.2.5/vanilla/protocol/`).
-The 22 remaining uncovered rows break down into:
+The `Current` column regenerates the local ledger using the merged 34-run 1.2.5 client JaCoCo XML
+(27 headless plus 7 multiplayer connect scripts), Calamus gen2 client/server canonical bridging,
+and the 31-case server coverage. Five `Packet250CustomPayload` rows stay `covered-wire` via
+frozen `evidence/1.2.5/vanilla/protocol/suite.tsv`, `ItemTool#isFull3D` moves to
+`covered-client-1.2.5` via third-person `F5` rendering in `cov-community-gaps-125`, and 11 rows
+(10 `covered-client-1.2.5` plus `EntityArrow#func_46023_b` from `uncovered-client`) resolve via
+shared canonical IDs to `covered-server`. Covered local surfaces are **1,848 / 1,851** (`99.8%`).
+The 3 remaining uncovered local rows are `uncovered-client`:
 
-- **Multiplayer-packet-only client hooks (14 rows):** `Minecraft#getSendQueue`,
-  `Container#updateProgressBar` (call + override), `Entity#performHurtAnimation`,
-  `Entity#setPositionAndRotation2`, `Entity#setVelocity` (call + override),
-  `EntityArrow#setVelocity`, `EntityArrow#func_46023_b`, `EntityLiving#handleHealthUpdate` (call +
-  override), `EntityLiving#removePotionEffect`, `FoodStats#setFoodLevel`, and
-  `Item#func_46056_k` (packet serialization). Their server-side Protocol 29 wire producers
-  (`0x69`, `0x12`, `0x1F..0x22`, `0x1C`, `0x17`, `0x26`, `0x2A`, `0x08`, `0x67+NBT`) are exercised
-  in `1.2.5/vanilla/protocol`, while the client receiver methods remain client-multiplayer only.
-- **Launcher, menu, or full-loop hooks (8 rows):** `Minecraft#getMinecraftDir`,
-  `Minecraft#installResource`, `EntityPlayer#func_6420_o`, `ISaveHandler#getSaveDirectoryName`,
-  `StringTranslate#getCurrentLanguage`, `EntityMinecart#func_41030_m`, `ItemTool#isFull3D`, and
-  `Block#getBlockColor` (the single remaining `uncovered-render-hook` row).
+- **Multiplayer animation override:** `Entity#performHurtAnimation` (living/boat/minecart hurt
+  packets dispatch to subclass overrides without `super`).
+- **Launcher and hardcore deletion hooks:** `Minecraft#installResource` and
+  `ISaveHandler#getSaveDirectoryName`.
 
-## Vanilla-only 1.2.5 perception surfaces skipped
+## Corpora
 
-The census confirms zero mod references (`calling_mods = 0`) to the following vanilla-only client
-perception and menu subsystems, so the 1.2.5 client lockstep explicitly excludes them:
+A census names the corpora it counts with `--corpus` (`local`, `community` or
+`local,community`). Each corpus has its own ledger in the
+[`mod-surface`](../../contracts/formats/mod-surface.format) format. The community corpus is each
+Modrinth project's newest 1.2.5 file, fetched and stored locally as the
+[Beta 1.7.3 community corpus](mod-surface-b1.7.3.md#community-corpus) describes.
 
-- **Audio engine and music/ambient perception:** `SoundManager`, `SoundPool`, `SoundPoolEntry`,
-  `CodecMus`, background music countdown, and cave ambient triggers (mods use `World.playSound*`
-  and `Block.stepSound` only).
-- **Standalone menu and settings screens:** `GuiMainMenu`, `GuiCreateWorld`, `GuiSelectWorld`,
-  `GuiOptions`, `GuiVideoSettings`, `GuiControls`, `GuiStats`, `GuiAchievements`,
-  `GuiAchievement`, `GuiMultiplayer`, `GuiConnecting`, `GuiChat`, and `GuiEditSign` (only
-  mod-referenced `GuiScreen` / `GuiButton` / `GuiContainer` surfaces are exercised via container
-  GUIs and gameplay screens).
-- **Achievements and stats persistence:** `Achievement`, `AchievementList`, `StatFileWriter`, and
-  `StatsSyncher` (only `StatList` has 1 mod reference).
-- **Unreferenced vanilla models and renderers:** vanilla entity models not touched by mods (for
-  example `ModelSheep1`, `ModelSheep2`, `ModelEnderman`, `ModelOcelot`, `ModelDragon`).
+| Corpus | Ledger | Mods | Surfaces | Covered | `uncovered-client` | `uncovered-render-hook` | `uncovered-server` | `uncovered-unreachable-vanilla` |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `local` | `mod-surface-1.2.5.tsv` | 5 | 1,851 | 1,848 (99.8%) | 3 | 0 | 0 | 0 |
+| `community` | `mod-surface-1.2.5-community.tsv` | 132 | 4,084 | 4,012 (98.2%) | 51 | 15 | 5 | 1 |
+| `local,community` | `mod-surface-1.2.5-union.tsv` | 136 | 4,307 | 4,234 (98.3%) | 52 | 15 | 5 | 1 |
+
+The community corpus reaches **2,456 surfaces** that the local corpus does not (union minus
+local); 70 of them are uncovered and listed in
+[`mod-surface-gaps-1.2.5.tsv`](../../tools/harness/subsystems/mod-surface-gaps-1.2.5.tsv)
+(49 `client-simulation`, 15 `rendering`, 5 `server-simulation`, 1 `unreachable-vanilla`), led by
+`SoundManager#playSoundFX` (5), `RenderEngine#allocateAndSetupTexture` (5),
+`RenderEngine#setupTexture` (3), `MinecraftApplet` (3) and `MinecraftApplet#init` (3). Eleven gap
+surfaces moved to `covered-client-1.2.5` via frozen `cov-community-gaps-125` and
+`connect/mp-community-gaps-125` (`ItemRecord#addInformation` method and override,
+`Potion#hasStatusIcon`, `Potion#getStatusIconIndex`, `ScreenShotHelper` and `#saveScreenshot`,
+`GuiConfirmOpenLink` plus `#<init>` and `#func_50052_d`, `GuiYesNo#<init>`, and
+`EntityPlayer#getBedOrientationInDegrees`), while unmodified vanilla methods in overwritten jar-mod
+classes (such as `ChunkProviderLoadOrGenerate` and `WorldInfo#setSpawnY`) dropped under
+method-level diffing.
+
+Counting rules:
+
+- On 2026-12-03 the search returned 147 1.2.5 mod projects and 144 files (189 MB) were fetched.
+- A community project counts as one mod group. It joins a local group or an earlier project when
+  its identity matches: the `fabric.mod.json` id, or else its default-package `mod_*` classes. An
+  archive already scanned with the same SHA-256 is not scanned again.
+- Every community `fabric.mod.json` archive (69 archives, including nested jars) maps from
+  `calamus-intermediary-gen2-1.2.5` via `artifacts/loaders/calamus-intermediary-gen2-1.2.5.properties`
+  (`intermediary-scanned=69`, `skipped-intermediary=0`). Whole game builds (300 or more
+  default-package obfuscated classes) are skipped (`skipped-game-builds=0`).
+- Jar-mod overwrites compare against the official client JAR at method granularity so unchanged
+  methods copied into overwritten classes are excluded, while modified and added methods are
+  scanned.
+
+## Boundary and unreferenced 1.2.5 surfaces
+
+When Calamus intermediary archives are included, community mods touch audio (`SoundManager`,
+`SoundPool`, `SoundPoolEntry`), settings/chat/sign GUIs, and `StatFileWriter`; remaining
+unreferenced (`calling_mods = 0`) perception subclasses include `CodecMus`, `StatsSyncher`,
+`ModelSheep1`, `ModelSheep2`, and `ModelDragon`. The 70 uncovered gap rows stay uncovered for
+structural reasons:
+
+- **Headless boundaries:** OpenAL sound playback (`SoundManager#playSound*`, `SoundPool*`, 5 rows),
+  applet/main-loop/crash/OOM lifecycle (`MinecraftApplet*`, `Minecraft#run`/`startGame`/`shutdown`/
+  `freeMemory`, `UnexpectedThrowable`, `MinecraftError`, `GuiConflictWarning`, `AxisAlignedBB` /
+  `Vec3D` pool clears, `RenderGlobal#func_28137_f`, `GLAllocation#deleteDisplayLists`, 22 rows),
+  background download/sync threads and stats JSON (`ThreadDownloadResources`, `ThreadDownloadImageData`,
+  `ThreadStatSyncherSend`, `ModelBiped#renderCloak`, `argo/jdom/*`, 17 rows), `LoadingScreenRenderer`
+  (6 rows), ARB occlusion query (`RenderGlobal#checkOcclusionQueryResult`, 1 row), and OpenGL
+  texture upload / pack-switch hooks (`RenderEngine#allocateAndSetupTexture`/`setupTexture`/
+  `deleteTexture`, `TexturePackList#setTexturePack`, `TexturePackBase#*`, 9 rows).
+- **Polymorphic unhit vanilla hooks:** `BlockChest#getBlockTexture` (`TileEntityChestRenderer`
+  renders chests), `BlockLeaves#getBlockColor` (leaf coloring uses `colorMultiplier`),
+  `EntityArrow#getShadowSize` (`RenderArrow` shadow size is `0.0F`), and `GuiSlot#actionPerformed`
+  (scroll buttons register outside `controlList`).
+- **Server simulation and unreachable vanilla:** 5 server-side utility/GUI rows
+  (`IProgressUpdate#displayLoadingString`/`displaySavingString`, `IUpdatePlayerListBox`,
+  `IUpdatePlayerListBox#update`, `MinecraftException`) plus `WorldBlockPositionType`
+  (`uncovered-unreachable-vanilla` in `unreachable.tsv`).
 
 ## Usage
 
@@ -134,8 +181,18 @@ Regenerate the census and local-only per-mod reports from local 1.2.5 mod archiv
 ```text
 java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-1.2.5 \
   --out tools/harness/subsystems/mod-surface-1.2.5.tsv \
-  --local-dir local/reports/client-1.2.5 \
+  --local-dir local/reports/mod-surface-1.2.5 \
   --client-mods <path-to-1.2.5-client-mods> \
   --server-mods <path-to-1.2.5-server-mods> \
-  [--client-jacoco-xml .worldline/clientstep/1.2.5/coverage/report.xml]
+  [--client-jacoco-xml .worldline/clientstep/1.2.5/coverage/report.xml] \
+  [--community-dir local/mods-community/1.2.5 --corpus local|community|local,community]
+```
+
+The gap list compares the local and union ledgers:
+
+```text
+java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-gaps \
+  --base tools/harness/subsystems/mod-surface-1.2.5.tsv \
+  --with tools/harness/subsystems/mod-surface-1.2.5-union.tsv \
+  --out tools/harness/subsystems/mod-surface-gaps-1.2.5.tsv
 ```

@@ -230,4 +230,39 @@ final class LockstepRewriter {
         && RANDOM.equals(((MethodInsnNode) init).owner) && ((MethodInsnNode) init).name.equals("<init>")
         && ((MethodInsnNode) init).desc.equals("()V");
   }
+
+  /**
+   * Normalizes Fabric Loader's {@code GameTransformer.locateEntrypoints} cache key from internal
+   * ({@code /}) to binary ({@code .}), so a second {@code GamePatch} sees edits made by an earlier
+   * one instead of reloading an unpatched class node from disk and overwriting the first patch.
+   */
+  static byte[] fixGameTransformer(byte[] bytes) {
+    ClassNode node = read(bytes);
+    int fixed = 0;
+    for (MethodNode method : node.methods) {
+      if ((method.access & Opcodes.ACC_STATIC) == 0
+          || !"(Ljava/util/Map;Lorg/objectweb/asm/tree/ClassNode;)V".equals(method.desc))
+        continue;
+      for (AbstractInsnNode insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+        if (insn instanceof FieldInsnNode && insn.getOpcode() == Opcodes.GETFIELD) {
+          FieldInsnNode field = (FieldInsnNode) insn;
+          if ("org/objectweb/asm/tree/ClassNode".equals(field.owner)
+              && "name".equals(field.name) && "Ljava/lang/String;".equals(field.desc)) {
+            InsnList patch = new InsnList();
+            patch.add(new IntInsnNode(Opcodes.BIPUSH, '/'));
+            patch.add(new IntInsnNode(Opcodes.BIPUSH, '.'));
+            patch.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/String",
+                "replace", "(CC)Ljava/lang/String;", false));
+            method.instructions.insert(insn, patch);
+            fixed++;
+          }
+        }
+      }
+    }
+    if (fixed != 1)
+      throw new IllegalStateException("expected 1 GameTransformer key put, got " + fixed);
+    ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+    node.accept(writer);
+    return writer.toByteArray();
+  }
 }

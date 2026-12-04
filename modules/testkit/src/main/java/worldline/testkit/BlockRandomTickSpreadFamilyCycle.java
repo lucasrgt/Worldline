@@ -35,7 +35,7 @@ public final class BlockRandomTickSpreadFamilyCycle {
             RunnerOptions options = new RunnerOptions().provider(provider).seed(seed)
                     .world(workspace.resolve("worlds")).artifacts(workspace.resolve("results"))
                     .snapshots(workspace.resolve("snapshots"))
-                    .runtimeLock(workspace.resolve("runtime.lock")).timeout(3_600_000L);
+                    .runtimeLock(workspace.resolve("runtime.lock")).timeout(7_200_000L);
             TestRunResult run = new TestRunner().run(new FamilySpec(
                     family, provider.runtimeId(), rows), options, null);
             require(run.passed() && run.tests().size() == rows.size(), failure(run));

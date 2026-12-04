@@ -1,0 +1,321 @@
+client-script 1
+# Targeted coverage: RailLogic (all 4 T-junctions powered & unpowered, 4-way cross, all 4 ascending slopes,
+# all 4 curves), BlockRail (9-block powered rail propagation N/S/E/W + ascending slopes + detector rails),
+# EntityMinecart (all 3 types: ride, collide, push, fuel 4 dirs, chest open/transfer, attack/destroy, water,
+# and rejoin NBT reload via ChunkLoader!)
+seed 17320110725
+world flat
+render frames
+rand-seed 321
+dist-seed 322
+math-seed 323
+entity-seed 324
+container-seed 325
+display-seed 326
+difficulty 1
+ticks 520
+digest-every 100
+entity-radius 24
+trace 5
+# Clear flat arena at y=10
+@ 0 fill -24 9 -24 24 9 24 1 0
+@ 0 fill -24 10 -24 24 18 24 0 0
+@ 0 tp 0.5 10 0.5
+# === Phase 1 (ticks 0..100): RailLogic ALL 4 T-junctions (powered & unpowered) + 4-way cross + 4 curves ===
+# T1 (N+S+E) centered at (4,10,0): neighbors (4,10,-1), (4,10,1), (5,10,0)
+@ 2 set 4 10 -1 66 0
+@ 2 set 4 10 1 66 0
+@ 2 set 5 10 0 66 1
+@ 4 set 4 10 0 66 0
+# T2 (N+S+W) centered at (8,10,0): neighbors (8,10,-1), (8,10,1), (7,10,0)
+@ 6 set 8 10 -1 66 0
+@ 6 set 8 10 1 66 0
+@ 6 set 7 10 0 66 1
+@ 8 set 8 10 0 66 0
+# T3 (E+W+N) centered at (12,10,0): neighbors (11,10,0), (13,10,0), (12,10,-1)
+@ 10 set 11 10 0 66 1
+@ 10 set 13 10 0 66 1
+@ 10 set 12 10 -1 66 0
+@ 12 set 12 10 0 66 0
+# T4 (E+W+S) centered at (16,10,0): neighbors (15,10,0), (17,10,0), (16,10,1)
+@ 14 set 15 10 0 66 1
+@ 14 set 17 10 0 66 1
+@ 14 set 16 10 1 66 0
+@ 16 set 16 10 0 66 0
+# 4-way cross (N+S+E+W) centered at (4,10,5)
+@ 18 set 4 10 4 66 0
+@ 18 set 4 10 6 66 0
+@ 18 set 3 10 5 66 1
+@ 18 set 5 10 5 66 1
+@ 20 set 4 10 5 66 0
+# Power all 4 T-junctions + 4-way cross with redstone torches (var1=true in RailLogic.func_792_a!), then remove!
+@ 24 set 3 10 0 76 5
+@ 24 set 9 10 0 76 5
+@ 24 set 12 10 1 76 5
+@ 24 set 16 10 -1 76 5
+@ 24 set 4 11 5 76 5
+@ 30 set 3 10 0 0 0
+@ 30 set 9 10 0 0 0
+@ 30 set 12 10 1 0 0
+@ 30 set 16 10 -1 0 0
+@ 30 set 4 11 5 0 0
+# Re-test T-junctions when placed ON ALREADY POWERED ground (torch placed first, rail placed second!)
+@ 34 set 3 10 0 76 5
+@ 34 set 9 10 0 76 5
+@ 34 set 12 10 1 76 5
+@ 34 set 16 10 -1 76 5
+@ 36 set 4 10 0 0 0
+@ 36 set 8 10 0 0 0
+@ 36 set 12 10 0 0 0
+@ 36 set 16 10 0 0 0
+@ 38 set 4 10 0 66 0
+@ 38 set 8 10 0 66 0
+@ 38 set 12 10 0 66 0
+@ 38 set 16 10 0 66 0
+# 4 isolated 2-neighbor curves (SE=6, SW=7, NW=8, NE=9) + connecting rail into already-connected curves
+@ 42 set -4 10 4 66 0
+@ 42 set -3 10 3 66 1
+@ 44 set -4 10 3 66 0
+@ 46 set -8 10 4 66 0
+@ 46 set -9 10 3 66 1
+@ 48 set -8 10 3 66 0
+@ 50 set -12 10 2 66 0
+@ 50 set -13 10 3 66 1
+@ 52 set -12 10 3 66 0
+@ 54 set -16 10 2 66 0
+@ 54 set -15 10 3 66 1
+@ 56 set -16 10 3 66 0
+# === Phase 2 (ticks 60..145): All 4 ascending slopes (E=2, W=3, N=4, S=5) + 9-block Powered Rail chains! ===
+# Normal rail ascending slopes in all 4 directions (step up at +X, -X, -Z, +Z) + break supporting block (pop-off!)
+@ 60 set 4 10 -6 1 0
+@ 60 set 4 11 -6 66 1
+@ 62 set 3 10 -6 66 1
+@ 64 set 2 10 -6 66 1
+@ 66 set -4 10 -6 1 0
+@ 66 set -4 11 -6 66 1
+@ 68 set -3 10 -6 66 1
+@ 70 set -2 10 -6 66 1
+@ 72 set 0 10 -10 1 0
+@ 72 set 0 11 -10 66 0
+@ 74 set 0 10 -9 66 0
+@ 76 set 0 10 -8 66 0
+@ 78 set 0 10 -4 1 0
+@ 78 set 0 11 -4 66 0
+@ 80 set 0 10 -5 66 0
+@ 82 set 0 10 -6 66 0
+# Break supporting block under each ascending slope -> BlockRail.onNeighborBlockChange pop-off all 4 slopes!
+@ 86 set 4 10 -6 0 0
+@ 86 set -4 10 -6 0 0
+@ 86 set 0 10 -10 0 0
+@ 86 set 0 10 -4 0 0
+# 10-block Powered Rail (id 27) chains: E-W flat + ascending E + ascending W, and N-S flat + ascending N + ascending S!
+# Tests BlockRail.func_27044_a & func_27043_a (limit=8 propagation, both dirs, flat & ascending, power ON & OFF!)
+@ 90 fill -14 10 -14 -5 10 -14 27 1
+@ 90 set -4 10 -14 1 0
+@ 90 set -4 11 -14 27 1
+@ 90 set -15 10 -14 1 0
+@ 90 set -15 11 -14 27 1
+@ 92 set -9 10 -15 76 5
+@ 98 set -9 10 -15 0 0
+@ 102 set -4 11 -15 76 5
+@ 108 set -4 11 -15 0 0
+@ 112 set -15 11 -15 76 5
+@ 118 set -15 11 -15 0 0
+# N-S 10-block Powered Rail chain along x=-18, z=-14..-5 + ascending N (-15) and ascending S (-4)
+@ 120 fill -18 10 -14 -18 10 -5 27 0
+@ 120 set -18 10 -15 1 0
+@ 120 set -18 11 -15 27 0
+@ 120 set -18 10 -4 1 0
+@ 120 set -18 11 -4 27 0
+@ 122 set -19 10 -9 76 5
+@ 128 set -19 10 -9 0 0
+@ 132 set -19 11 -15 76 5
+@ 138 set -19 11 -15 0 0
+@ 142 set -19 11 -4 76 5
+@ 148 set -19 11 -4 0 0
+# === Phase 3 (ticks 150..360): EntityMinecart ALL 3 types (ride, hill, booster, detector, chest, furnace, water, destroy) ===
+# Build track along z=10 from x=-12..14 with powered rails, detector rail (28), ascending hill, curve, water pool
+@ 150 fill -14 10 8 16 14 14 0 0
+@ 150 fill -12 10 10 6 10 10 66 1
+@ 150 set -10 10 10 27 1
+@ 150 set -10 10 11 76 5
+@ 150 set -6 10 10 28 1
+@ 150 set -5 10 10 27 1
+@ 150 set 2 10 10 1 0
+@ 150 set 2 11 10 66 1
+@ 150 set 3 10 10 1 0
+@ 150 set 3 11 10 66 1
+@ 150 set 4 10 10 66 1
+@ 150 set 5 10 10 66 1
+@ 150 set 6 10 10 66 1
+@ 150 set 6 10 11 66 0
+@ 150 set 6 10 12 66 0
+@ 150 set 7 10 12 66 1
+@ 150 set 8 10 12 66 1
+# Water pool at (10..12, 9, 10..12) for off-rail minecart water immersion!
+@ 150 fill 10 9 10 12 9 12 9 0
+@ 150 set 10 10 10 66 1
+# Give all 3 minecart items (328=empty, 342=chest, 343=furnace) + coal(263) + diamond sword(276) + cobble(4)
+@ 152 clear
+@ 152 give 0 328 2 0
+@ 152 give 1 342 2 0
+@ 152 give 2 343 2 0
+@ 152 give 3 263 8 0
+@ 152 give 4 276 1 0
+@ 152 give 5 4 16 0
+# Place empty minecart on powered rail at (-10,10,10), board it, ride across detector + hill + curve + off-rail!
+@ 154 tp -10.5 10 8.5
+@ 155 key h1 down
+@ 155 key h1 up
+@ 156 look 0 35
+@ 157 mouse 1 down
+@ 158 mouse 1 up
+@ 160 mouse 1 down
+@ 161 mouse 1 up
+@ 162 key forward down
+@ 215 key forward up
+# Dismount by right-clicking minecart while riding (EntityMinecart.interact riding branch!)
+@ 218 look 0 65
+@ 219 mouse 1 down
+@ 220 mouse 1 up
+# Place chest minecart at (-8,10,10), open its chest GUI, insert cobble, close, then place a second one to collide!
+@ 224 tp -8.5 10 8.5
+@ 225 key h2 down
+@ 225 key h2 up
+@ 226 look 0 35
+@ 227 mouse 1 down
+@ 228 mouse 1 up
+@ 232 mouse 1 down
+@ 233 mouse 1 up
+# Chest minecart container: 0..26 chest, 27..53 main, 54..62 hotbar (cobble=h6=slot 59)
+@ 236 slot 59 0
+@ 238 slot 0 0
+@ 240 slot 0 1
+@ 242 slot 1 0
+@ 244 key escape down
+@ 244 key escape up
+# Place furnace minecart at (-4,10,10), fuel it with coal (h4) from South -> pushes North/East, collides with carts!
+@ 248 tp -4.5 10 8.5
+@ 249 key h3 down
+@ 249 key h3 up
+@ 250 look 0 35
+@ 251 mouse 1 down
+@ 252 mouse 1 up
+@ 255 key h4 down
+@ 255 key h4 up
+@ 256 mouse 1 down
+@ 257 mouse 1 up
+# Place 3 stationary minecarts (empty, chest with items, furnace fueled) on isolated rails at z=16 for destroy + rejoin!
+@ 262 set -4 10 16 66 1
+@ 262 set 0 10 16 66 1
+@ 262 set 4 10 16 66 1
+@ 262 set -4 10 19 66 1
+@ 262 set 0 10 19 66 1
+@ 262 set 4 10 19 66 1
+# Place and DESTROY empty cart at (-4,10,16), chest cart at (0,10,16), furnace cart at (4,10,16) with diamond sword!
+@ 265 tp -4.5 10 14.5
+@ 266 key h1 down
+@ 266 key h1 up
+@ 267 look 0 35
+@ 268 mouse 1 down
+@ 269 mouse 1 up
+@ 271 key h5 down
+@ 271 key h5 up
+@ 272 mouse 0 down
+@ 273 mouse 0 up
+@ 275 mouse 0 down
+@ 276 mouse 0 up
+@ 278 mouse 0 down
+@ 279 mouse 0 up
+@ 281 mouse 0 down
+@ 282 mouse 0 up
+# Chest cart at (0,10,16): put cobble inside then smash it (drops cart + chest + cobble -> attackEntityFrom!)
+@ 285 tp 0.5 10 14.5
+@ 286 key h2 down
+@ 286 key h2 up
+@ 287 look 0 35
+@ 288 mouse 1 down
+@ 289 mouse 1 up
+@ 292 mouse 1 down
+@ 293 mouse 1 up
+@ 295 slot 59 0
+@ 296 slot 0 1
+@ 297 slot 59 0
+@ 298 key escape down
+@ 298 key escape up
+@ 300 key h5 down
+@ 300 key h5 up
+@ 301 mouse 0 down
+@ 302 mouse 0 up
+@ 304 mouse 0 down
+@ 305 mouse 0 up
+@ 307 mouse 0 down
+@ 308 mouse 0 up
+@ 310 mouse 0 down
+@ 311 mouse 0 up
+# Furnace cart at (4,10,16): fuel then smash it (drops cart + furnace!)
+@ 315 tp 4.5 10 14.5
+@ 316 key h3 down
+@ 316 key h3 up
+@ 317 look 0 35
+@ 318 mouse 1 down
+@ 319 mouse 1 up
+@ 321 key h4 down
+@ 321 key h4 up
+@ 322 mouse 1 down
+@ 323 mouse 1 up
+@ 325 key h5 down
+@ 325 key h5 up
+@ 326 mouse 0 down
+@ 327 mouse 0 up
+@ 329 mouse 0 down
+@ 330 mouse 0 up
+@ 332 mouse 0 down
+@ 333 mouse 0 up
+@ 335 mouse 0 down
+@ 336 mouse 0 up
+# === Phase 4 (ticks 340..515): Place all 3 minecart types at z=19, populate chest, fuel furnace, REJOIN (NBT reload!) ===
+@ 340 give 0 328 2 0
+@ 340 give 1 342 2 0
+@ 340 give 2 343 2 0
+@ 340 give 5 4 16 0
+@ 342 tp -4.5 10 17.5
+@ 343 key h1 down
+@ 343 key h1 up
+@ 344 look 0 35
+@ 345 mouse 1 down
+@ 346 mouse 1 up
+@ 350 tp 0.5 10 17.5
+@ 351 key h2 down
+@ 351 key h2 up
+@ 352 mouse 1 down
+@ 353 mouse 1 up
+@ 356 mouse 1 down
+@ 357 mouse 1 up
+@ 359 slot 59 0
+@ 360 slot 0 0
+@ 361 key escape down
+@ 361 key escape up
+@ 365 tp 4.5 10 17.5
+@ 366 key h3 down
+@ 366 key h3 up
+@ 367 mouse 1 down
+@ 368 mouse 1 up
+@ 371 key h4 down
+@ 371 key h4 up
+@ 372 mouse 1 down
+@ 373 mouse 1 up
+# Pause and rejoin so ChunkLoader calls EntityMinecart.readEntityFromNBT for ALL 3 minecart types!
+@ 380 key escape down
+@ 380 key escape up
+@ 385 rejoin
+# After rejoin: open reloaded chest minecart & walk around
+@ 405 tp 0.5 10 17.5
+@ 407 look 0 35
+@ 409 mouse 1 down
+@ 410 mouse 1 up
+@ 414 slot 0 0
+@ 416 slot 59 0
+@ 418 key escape down
+@ 418 key escape up
+@ 430 statfile

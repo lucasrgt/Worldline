@@ -1,9 +1,12 @@
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -24,8 +27,15 @@ final class ModSurface125Index {
   final Map<String, Set<String>> clientMembers;
   final Map<String, Set<String>> serverMembers;
   final Map<String, Set<String>> serverNamedMembers;
+  final ModSurfaceB173Intermediary inter;
 
   ModSurface125Index(Path clientJarPath, Path serverJarPath, TinyMappings mappings)
+      throws IOException {
+    this(clientJarPath, serverJarPath, mappings, Collections.<Path>emptyList());
+  }
+
+  ModSurface125Index(
+      Path clientJarPath, Path serverJarPath, TinyMappings mappings, List<Path> intermediaryJars)
       throws IOException {
     this.mappings = mappings;
     this.clientJar = loadVanillaJar(clientJarPath);
@@ -33,6 +43,10 @@ final class ModSurface125Index {
     this.clientMembers = indexRawMembers(this.clientJar);
     this.serverMembers = indexRawMembers(this.serverJar);
     this.serverNamedMembers = indexNamedMembers(this.serverJar, mappings);
+    this.inter = intermediaryJars == null || intermediaryJars.isEmpty()
+        ? null
+        : new ModSurfaceB173Intermediary(intermediaryJars, mappings,
+            this.clientJar, this.serverJar, this.clientMembers, this.serverMembers);
   }
 
   static String canonicalModGroup(String archiveId) {
@@ -87,9 +101,12 @@ final class ModSurface125Index {
     String cur = owner;
     Set<String> seen = new HashSet<String>();
     while (cur != null && seen.add(cur)) {
+      if (jar.containsKey(cur)) {
+        return cur;
+      }
       ClassNode cn = modNodes.get(cur);
       if (cn == null) {
-        return jar.containsKey(cur) ? cur : null;
+        return null;
       }
       if (rawKey.startsWith("f:") && cn.fields != null) {
         for (FieldNode f : cn.fields) {
@@ -129,7 +146,7 @@ final class ModSurface125Index {
         continue;
       }
       ClassNode mod = modNodes.get(cur);
-      if (mod != null) {
+      if (mod != null && !jar.containsKey(cur)) {
         if (mod.superName != null) {
           queue.add(mod.superName);
         }

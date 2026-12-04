@@ -35,7 +35,7 @@ public final class B173RainAccess {
         } catch (IOException error) {
             throw new IllegalStateException("rain stop receive failed", error);
         } finally {
-            pulse.interrupt();
+            B173Pulse.stop(pulse);
         }
     }
 }

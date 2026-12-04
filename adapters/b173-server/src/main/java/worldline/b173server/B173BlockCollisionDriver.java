@@ -35,7 +35,7 @@ public final class B173BlockCollisionDriver implements BlockCollisionDriver {
         session.useHeldItemOnBlock(support, face);
     }
     @Override public RemoteWorldView awaitBlock(BlockPosition position, BlockState expected) {
-        return session.awaitBlock(position, expected);
+        return B173FixtureSupport.awaitBlockOrAge(session, position, expected);
     }
     @Override public RemoteWorldView sustainTicks(int ticks) { return session.sustainTicks(ticks); }
     @Override public PlayerPose origin() { return origin; }

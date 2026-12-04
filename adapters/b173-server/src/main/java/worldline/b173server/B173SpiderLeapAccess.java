@@ -54,11 +54,18 @@ public final class B173SpiderLeapAccess {
             if (health == 0) throw new IllegalStateException("actor died during spider leap");
             if (hit == null && health >= 1 && health < 20) hit = takeHit(actor, health);
             if (leaped && hit != null) return hit;
+            if (hit != null && health <= 14) heal(actor);
             if (!leaped) hold(actor, spawner, x, z);
         }
         if (!leaped) throw new IllegalStateException("spider leap toward actor absent");
         if (hit != null) return hit;
-        return takeHit(actor, 18);
+        for (int n = 0; n < 40; n++) {
+            int health = actor.health();
+            if (health == 0) throw new IllegalStateException("actor died during spider leap");
+            if (health < 20) return takeHit(actor, health);
+            actor.sustainTicks(1);
+        }
+        throw new IllegalStateException("spider Packet8 touch absent after leap");
     }
 
     public static void heal(B173WireClient actor) {
@@ -83,11 +90,11 @@ public final class B173SpiderLeapAccess {
     private static void hold(B173WireClient actor, BlockPosition spawner, double sx, double sz) {
         PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
         double dx = here.x() - sx, dz = here.z() - sz, dist = Math.sqrt(dx * dx + dz * dz);
-        if (dist >= 2.2D && dist <= 5.0D) return;
+        if (dist >= 3.0D && dist <= 5.0D) return;
         if (dist < 0.05D) { dx = 0D; dz = -1D; dist = 1D; }
-        double scale = 3.0D / dist;
-        double tx = clamp(sx + dx * scale, spawner.x() - 2.5D, spawner.x() + 3.5D);
-        double tz = clamp(sz + dz * scale, spawner.z() - 2.5D, spawner.z() + 3.5D);
+        double scale = 3.5D / dist;
+        double tx = clamp(sx + dx * scale, spawner.x() - 2.0D, spawner.x() + 3.0D);
+        double tz = clamp(sz + dz * scale, spawner.z() - 2.0D, spawner.z() + 3.0D);
         step(actor, tx, here.y(), tz, 0.75D);
     }
 

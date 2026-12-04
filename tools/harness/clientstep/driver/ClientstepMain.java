@@ -38,6 +38,8 @@ public final class ClientstepMain {
   private final ClientstepBoundaries.Sound sound = new ClientstepBoundaries.Sound();
   private final ClientstepBoundaries.Recorder recorder = new ClientstepBoundaries.Recorder();
   private final ClientstepFrame frame;
+  private File directory;
+  private boolean tailUsed;
   private ClientstepConnect connect;
 
   private ClientstepMain(ClientstepScript script) {
@@ -79,6 +81,7 @@ public final class ClientstepMain {
   }
 
   private void run(byte[] bytes, Path trace, File directory) throws Exception {
+    this.directory = directory;
     ClientstepStats stats = script.trace >= 5 ? new ClientstepStats(directory) : null;
     ClientstepModTrace modTrace = script.modded ? new ClientstepModTrace() : null;
     if (script.modded)
@@ -156,6 +159,8 @@ public final class ClientstepMain {
       }
       if (connect != null)
         connect.close();
+      if (tailUsed)
+        observer.line(ClientstepTailOps.finish(mc));
       if (stats != null)
         stats.file.shutdown(mc, observer, script.ticks);
       threads(observer);
@@ -195,8 +200,12 @@ public final class ClientstepMain {
         "@m:net/minecraft/client/Minecraft:screenshotListener:()V");
   }
 
-  /** A connect-mode op (server, peer, type), else an input op. */
+  /** A connect-mode op (server, peer, type), tail probe op, else an input op. */
   private String apply(ClientstepInputs inputs, String[] op) {
+    if ("tail".equals(op[0])) {
+      tailUsed = true;
+      return ClientstepTailOps.apply(mc, directory, op);
+    }
     String line = connect == null ? null : connect.apply(op);
     return line != null ? line : inputs.apply(op);
   }

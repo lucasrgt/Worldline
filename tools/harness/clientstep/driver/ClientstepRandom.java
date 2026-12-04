@@ -45,7 +45,7 @@ public final class ClientstepRandom {
         "@c:net/minecraft/src/RenderItem", "@c:net/minecraft/src/RenderPainting",
         "@c:net/minecraft/src/GuiMainMenu", "@c:net/minecraft/src/Particle",
         "@c:net/minecraft/src/NetClientHandler", "@c:net/minecraft/src/GuiCreateWorld",
-        "@c:net/minecraft/src/GuiAchievements"})
+        "@c:net/minecraft/src/GuiAchievements", "@c:net/minecraft/src/CanvasIsomPreview"})
       role(zero, "0");
   }
 

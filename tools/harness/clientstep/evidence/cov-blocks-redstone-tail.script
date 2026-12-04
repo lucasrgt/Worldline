@@ -1,0 +1,476 @@
+client-script 1
+# Targeted coverage: BlockFire (all 6 faces + rain extinguish + punch), BlockSign (standing + 4-wall + pop-off),
+# BlockButton/BlockLever/BlockTorch/BlockLadder/BlockTrapDoor/BlockDoor (all 4-6 faces + pop-off),
+# BlockRedstoneWire (4-dir power/steps), BlockPistonBase/Moving/TileEntityPiston (+TNT blowup!),
+# BlockDispenser (4 dirs + arrow/egg/snowball/item/empty), BlockBed (4 dirs + F5 + obstructed + monsters + Nether),
+# BlockCake, BlockCactus, BlockSapling (all 3 species), ItemBucket (milk/water/lava/Nether)
+seed 17320110724
+world flat
+render frames
+rand-seed 311
+dist-seed 312
+math-seed 313
+entity-seed 314
+container-seed 315
+display-seed 316
+difficulty 2
+ticks 660
+digest-every 100
+entity-radius 20
+trace 4
+# Clear work arena at y=10 above spawn
+@ 0 fill -20 9 -20 20 9 20 1 0
+@ 0 fill -20 10 -20 20 18 20 0 0
+@ 0 tp 0.5 10 0.5
+# === Phase 1 (ticks 0..100): BlockSign (standing + 4-wall + pop-off) & BlockFire (all 6 faces + rain + punch) ===
+# Stone pillar at (3, 10..12, 0) for 4-wall signs, buttons, levers, torches, ladders, trapdoors
+@ 0 fill 3 10 0 3 12 0 1 0
+# Standing sign at (2,10,2), 4 wall signs (id 68 meta 2=N, 3=S, 4=W, 5=E) on pillar faces
+@ 0 set 2 10 2 63 4
+@ 0 set 3 11 -1 68 2
+@ 0 set 3 11 1 68 3
+@ 0 set 2 11 0 68 4
+@ 0 set 4 11 0 68 5
+# Place a sign by hand via ItemSign (323) on floor AND on wall -> ItemSign + GuiEditSign!
+@ 0 give 0 323 4 0
+@ 0 give 1 259 1 0
+@ 0 give 2 77 8 0
+@ 0 give 3 69 8 0
+@ 0 give 4 50 8 0
+@ 0 give 5 65 8 0
+@ 0 give 6 96 8 0
+@ 0 give 7 324 4 0
+@ 0 give 8 330 4 0
+@ 6 look 0 60
+@ 8 mouse 1 down
+@ 8 mouse 1 up
+@ 12 type Hi
+@ 14 button 0
+# Place wall sign on west face of pillar (3,10,0)
+@ 16 tp 1.5 10 0.5
+@ 18 look -90 15
+@ 20 mouse 1 down
+@ 20 mouse 1 up
+@ 24 button 0
+# Break pillar block (3,11,0) and floor under standing sign (2,9,2) -> BlockSign.onNeighborBlockChange (22 branches!)
+@ 28 set 3 11 0 0 0
+@ 28 set 2 9 2 0 0
+# Fire cube of flammable planks + wool + leaves + TNT surrounded on all 6 faces by fire (51) -> BlockFire.randomDisplayTick (28) + updateTick (70)!
+@ 30 fill -6 11 -4 -4 13 -2 5 0
+@ 30 fill -5 12 -3 -5 12 -3 0 0
+@ 30 set -5 12 -3 51 0
+@ 30 set -5 14 -3 51 0
+@ 30 set -5 10 -3 51 0
+@ 30 set -7 12 -3 51 0
+@ 30 set -3 12 -3 51 0
+@ 30 set -5 12 -5 51 0
+@ 30 set -5 12 -1 51 0
+@ 30 set -8 10 -3 35 0
+@ 30 set -8 11 -3 51 0
+@ 30 set -9 10 -3 18 0
+@ 30 set -9 11 -3 51 0
+# Punch out a fire block and rain-extinguish fire!
+@ 34 tp -8 10 -1
+@ 36 look 180 25
+@ 38 mouse 0 down
+@ 38 mouse 0 up
+@ 55 weather rain 40
+@ 96 weather clear 12000
+# === Phase 2 (ticks 100..210): Buttons, Levers, Torches, Ladders, Trapdoors, Doors on ALL 4-6 faces + pop-off ===
+# Rebuild 3x3 wall ring around (8, 10..11, 0) for placing on N/S/E/W + floor + ceiling
+@ 100 fill 8 10 0 8 12 0 1 0
+@ 100 fill 12 10 0 12 12 0 1 0
+# Buttons on all 4 wall faces (id 77 meta 1=E, 2=W, 3=S, 4=N) + redstone wire beside each + click all 4!
+@ 100 set 9 10 0 77 1
+@ 100 set 7 10 0 77 2
+@ 100 set 8 10 1 77 3
+@ 100 set 8 10 -1 77 4
+@ 100 set 10 10 0 55 0
+@ 100 set 6 10 0 55 0
+@ 100 set 8 10 2 55 0
+@ 100 set 8 10 -2 55 0
+# Click all 4 buttons so isPoweringTo/isIndirectlyPoweringTo check all 4 faces!
+@ 102 tp 10 10 0.5
+@ 103 look 90 15
+@ 104 mouse 1 down
+@ 104 mouse 1 up
+@ 106 tp 6 10 0.5
+@ 107 look -90 15
+@ 108 mouse 1 down
+@ 108 mouse 1 up
+@ 110 tp 8.5 10 2
+@ 111 look 180 15
+@ 112 mouse 1 down
+@ 112 mouse 1 up
+@ 114 tp 8.5 10 -2
+@ 115 look 0 15
+@ 116 mouse 1 down
+@ 116 mouse 1 up
+# Levers on all 4 wall faces + 2 floor orientations (meta 1..6) + toggle each + wire beside!
+@ 118 set 13 10 0 69 1
+@ 118 set 11 10 0 69 2
+@ 118 set 12 10 1 69 3
+@ 118 set 12 10 -1 69 4
+@ 118 set 12 10 3 69 5
+@ 118 set 12 10 -3 69 6
+@ 120 tp 14 10 0.5
+@ 121 look 90 15
+@ 122 mouse 1 down
+@ 122 mouse 1 up
+@ 124 tp 10 10 0.5
+@ 125 look -90 15
+@ 126 mouse 1 down
+@ 126 mouse 1 up
+@ 128 tp 12.5 10 2
+@ 129 look 180 15
+@ 130 mouse 1 down
+@ 130 mouse 1 up
+@ 132 tp 12.5 10 -2
+@ 133 look 0 15
+@ 134 mouse 1 down
+@ 134 mouse 1 up
+@ 136 tp 12.5 10 4
+@ 137 look 180 35
+@ 138 mouse 1 down
+@ 138 mouse 1 up
+# Place buttons/levers/torches/ladders/trapdoors/doors by hand on wall faces + invalid (glass) face!
+@ 140 set 14 10 4 20 0
+@ 140 set 14 10 6 1 0
+@ 142 tp 12.5 10 4.5
+@ 143 key h3 down
+@ 143 key h3 up
+@ 144 look -90 15
+@ 145 mouse 1 down
+@ 145 mouse 1 up
+@ 147 tp 12.5 10 6.5
+@ 148 mouse 1 down
+@ 148 mouse 1 up
+@ 150 key h4 down
+@ 150 key h4 up
+@ 151 mouse 1 down
+@ 151 mouse 1 up
+@ 153 key h5 down
+@ 153 key h5 up
+@ 154 mouse 1 down
+@ 154 mouse 1 up
+@ 156 key h6 down
+@ 156 key h6 up
+@ 157 mouse 1 down
+@ 157 mouse 1 up
+@ 159 key h7 down
+@ 159 key h7 up
+@ 160 mouse 1 down
+@ 160 mouse 1 up
+# Place wooden door (h8) and iron door (h9) in all 4 yaw directions + break floor beneath one
+@ 162 tp 15.5 10 8.5
+@ 163 key h8 down
+@ 163 key h8 up
+@ 164 look 0 60
+@ 165 mouse 1 down
+@ 165 mouse 1 up
+@ 167 look 90 60
+@ 168 mouse 1 down
+@ 168 mouse 1 up
+@ 170 key h9 down
+@ 170 key h9 up
+@ 171 look 180 60
+@ 172 mouse 1 down
+@ 172 mouse 1 up
+@ 174 look -90 60
+@ 175 mouse 1 down
+@ 175 mouse 1 up
+# Pop off buttons, levers, torches, ladders, trapdoors by removing supporting pillar (8,10,0) & (12,10,0)!
+@ 178 set 8 10 0 0 0
+@ 178 set 12 10 0 0 0
+# Redstone wire step-up/down in all 4 directions + repeater 4 dirs + strong/weak power grid (BlockRedstoneWire.c!)
+@ 180 fill 2 10 6 8 10 12 0 0
+@ 180 set 5 10 9 76 5
+@ 180 set 5 10 10 55 0
+@ 180 set 5 10 8 55 0
+@ 180 set 6 10 9 55 0
+@ 180 set 4 10 9 55 0
+@ 180 set 6 10 10 1 0
+@ 180 set 6 11 10 55 0
+@ 180 set 4 10 10 1 0
+@ 180 set 4 11 10 55 0
+@ 180 set 6 10 8 1 0
+@ 180 set 6 11 8 55 0
+@ 180 set 4 10 8 1 0
+@ 180 set 4 11 8 55 0
+@ 180 set 7 10 9 93 1
+@ 180 set 3 10 9 93 3
+@ 180 set 5 10 11 93 2
+@ 180 set 5 10 7 93 0
+@ 180 set 8 10 9 55 0
+@ 180 set 2 10 9 55 0
+@ 180 set 5 10 12 55 0
+@ 180 set 5 10 6 55 0
+# === Phase 3 (ticks 215..330): Pistons all 6 dirs (normal & sticky), 13-block limit, obsidian, squash, moving piston + TNT! ===
+@ 215 clear
+@ 215 give 0 33 8 0
+@ 215 give 1 29 8 0
+# Place pistons by hand facing Up (pitch 85), Down (pitch -85), N/S/E/W -> determineOrientation!
+@ 216 tp -10.5 10 6.5
+@ 217 key h1 down
+@ 217 key h1 up
+@ 218 look 0 85
+@ 219 mouse 1 down
+@ 219 mouse 1 up
+@ 221 set -10 13 6 1 0
+@ 222 look 0 -85
+@ 223 mouse 1 down
+@ 223 mouse 1 up
+@ 225 key h2 down
+@ 225 key h2 up
+@ 226 look 0 35
+@ 227 mouse 1 down
+@ 227 mouse 1 up
+@ 229 look 90 35
+@ 230 mouse 1 down
+@ 230 mouse 1 up
+@ 232 look 180 35
+@ 233 mouse 1 down
+@ 233 mouse 1 up
+@ 235 look -90 35
+@ 236 mouse 1 down
+@ 236 mouse 1 up
+# Piston edge cases: 13-block line (refused!), obsidian (refused!), chest (refused!), torch (squashed!), sticky retract!
+@ 240 set -14 10 10 33 5
+@ 240 fill -13 10 10 -1 10 10 1 0
+@ 242 set -15 10 10 76 5
+@ 246 set -14 10 12 33 5
+@ 246 set -13 10 12 49 0
+@ 248 set -15 10 12 76 5
+@ 250 set -14 10 14 33 5
+@ 250 set -13 10 14 54 0
+@ 252 set -15 10 14 76 5
+@ 254 set -14 10 16 29 5
+@ 254 set -13 10 16 1 0
+@ 254 set -12 10 16 50 5
+@ 256 set -15 10 16 76 5
+@ 264 set -15 10 16 0 0
+# Moving piston + TNT explosion right as piston extends -> BlockPistonMoving.dropBlockAsItemWithChance -> TileEntityPiston.getBlockMetadata()!!
+# TNT lit at tick 270 explodes at tick 350 (80 ticks); power piston at tick 349 so block 36 (TileEntityPiston) is mid-move at tick 350!
+@ 268 set -12 10 -12 29 5
+@ 268 set -11 10 -12 1 0
+@ 268 set -12 10 -11 29 5
+@ 268 set -11 10 -11 1 0
+@ 268 set -10 10 -12 46 0
+@ 270 set -9 10 -12 76 5
+@ 272 set -9 10 -12 0 0
+# Right-click a moving piston directly (BlockPistonMoving.blockActivated!)
+@ 280 set -12 10 -8 33 5
+@ 280 set -11 10 -8 1 0
+@ 280 tp -10 10 -6.5
+@ 282 look 180 25
+@ 283 set -13 10 -8 76 5
+@ 284 mouse 1 down
+@ 284 mouse 1 up
+@ 348 set -13 10 -11 76 5
+@ 349 set -13 10 -12 76 5
+# === Phase 4 (ticks 355..430): BlockDispenser (4 dirs + arrow/egg/snowball/item/empty) ===
+@ 355 clear
+@ 355 give 0 23 4 0
+@ 355 give 1 262 2 0
+@ 355 give 2 344 2 0
+@ 355 give 3 332 2 0
+@ 355 give 4 4 2 0
+# Place dispensers facing all 4 dirs next to walls (setDispenserDefaultDirection!)
+@ 356 set 0 10 -12 1 0
+@ 356 set 4 10 -12 1 0
+@ 356 set 2 10 -14 1 0
+@ 356 set 2 10 -10 1 0
+@ 358 tp 2.5 10 -11.5
+@ 359 key h1 down
+@ 359 key h1 up
+@ 360 look 180 35
+@ 361 mouse 1 down
+@ 361 mouse 1 up
+@ 363 look 0 35
+@ 364 mouse 1 down
+@ 364 mouse 1 up
+@ 366 look 90 35
+@ 367 mouse 1 down
+@ 367 mouse 1 up
+@ 369 look -90 35
+@ 370 mouse 1 down
+@ 370 mouse 1 up
+# Open dispenser at (6,10,-12), fill with arrow, egg, snowball, cobble; fire 5 times (last is empty!)
+@ 374 set 6 10 -12 23 3
+@ 376 tp 6.5 10 -10.5
+@ 378 look 180 28
+@ 380 mouse 1 down
+@ 380 mouse 1 up
+# Dispenser: 0..8 grid, 36..44 hotbar
+@ 382 slot 37 0
+@ 383 slot 0 0
+@ 384 slot 38 0
+@ 385 slot 1 0
+@ 386 slot 39 0
+@ 387 slot 2 0
+@ 388 slot 40 0
+@ 389 slot 3 0
+@ 390 key escape down
+@ 390 key escape up
+# Pulse dispenser 10 times so arrow, egg, snowball, cobble, AND empty fire!
+@ 392 set 6 10 -13 76 5
+@ 394 set 6 10 -13 0 0
+@ 398 set 6 10 -13 76 5
+@ 400 set 6 10 -13 0 0
+@ 404 set 6 10 -13 76 5
+@ 406 set 6 10 -13 0 0
+@ 410 set 6 10 -13 76 5
+@ 412 set 6 10 -13 0 0
+@ 416 set 6 10 -13 76 5
+@ 418 set 6 10 -13 0 0
+@ 422 set 6 10 -13 76 5
+@ 424 set 6 10 -13 0 0
+# === Phase 5 (ticks 430..615): BlockBed (4 dirs + F5 sleeping + monsters + obstructed + Nether explode), Cake, Cactus, Sapling, Bucket ===
+@ 430 clear
+@ 430 give 0 355 4 0
+@ 430 give 1 354 1 0
+@ 430 give 2 351 16 15
+@ 430 give 3 325 1 0
+@ 430 give 4 326 1 0
+@ 430 give 5 327 1 0
+# Cake (eat all 6 slices -> BlockCake!)
+@ 432 tp -4.5 10 4.5
+@ 433 key h2 down
+@ 433 key h2 up
+@ 434 look 0 60
+@ 435 mouse 1 down
+@ 435 mouse 1 up
+@ 436 health 10
+@ 438 mouse 1 down
+@ 438 mouse 1 up
+@ 440 mouse 1 down
+@ 440 mouse 1 up
+@ 442 mouse 1 down
+@ 442 mouse 1 up
+@ 444 mouse 1 down
+@ 444 mouse 1 up
+@ 446 mouse 1 down
+@ 446 mouse 1 up
+@ 448 mouse 1 down
+@ 448 mouse 1 up
+# Saplings (oak meta 0, spruce meta 1, birch meta 2) + bonemeal (h3) -> BlockSapling!
+@ 450 set -6 9 4 3 0
+@ 450 set -6 10 4 6 0
+@ 450 set -6 9 6 3 0
+@ 450 set -6 10 6 6 1
+@ 450 set -6 9 8 3 0
+@ 450 set -6 10 8 6 2
+@ 452 tp -4.5 10 4.5
+@ 453 key h3 down
+@ 453 key h3 up
+@ 454 look 90 25
+@ 455 mouse 1 down
+@ 455 mouse 1 up
+@ 457 tp -4.5 10 6.5
+@ 458 mouse 1 down
+@ 458 mouse 1 up
+@ 460 tp -4.5 10 8.5
+@ 461 mouse 1 down
+@ 461 mouse 1 up
+# Cactus invalid neighbor pop-off (BlockCactus!)
+@ 463 set -2 9 14 12 0
+@ 463 set -2 10 14 81 0
+@ 463 set -2 11 14 81 0
+@ 465 set -1 10 14 1 0
+# ItemBucket: milk cow (h4 empty), scoop water & lava, place water & lava
+@ 468 spawn Cow 0 10 -6
+@ 468 set 2 9 -6 9 0
+@ 468 set 4 9 -6 11 0
+@ 470 tp 0.5 10 -4.5
+@ 471 key h4 down
+@ 471 key h4 up
+@ 472 look 180 25
+@ 473 mouse 1 down
+@ 473 mouse 1 up
+@ 475 clear
+@ 475 give 0 325 1 0
+@ 476 tp 2.5 10 -5.5
+@ 477 key h1 down
+@ 477 key h1 up
+@ 478 look 0 80
+@ 479 mouse 1 down
+@ 479 mouse 1 up
+@ 481 tp 3.5 10 -5.5
+@ 482 mouse 1 down
+@ 482 mouse 1 up
+@ 484 tp 4.5 10 -5.5
+@ 485 mouse 1 down
+@ 485 mouse 1 up
+# Beds in all 4 orientations (N, S, E, W) at night + F5 third-person (EntityPlayer.getBedOrientationInDegrees 7/7!)
+# Plus monsters nearby check (Zombie), obstructed check, and daytime check!
+@ 490 time 14000
+@ 490 clear
+@ 490 give 0 355 4 0
+@ 490 give 1 326 1 0
+@ 490 set 10 10 -8 26 0
+@ 490 set 10 10 -7 26 8
+@ 490 set 14 10 -8 26 1
+@ 490 set 13 10 -8 26 9
+@ 490 set 10 10 -4 26 2
+@ 490 set 10 10 -5 26 10
+@ 490 set 14 10 -4 26 3
+@ 490 set 15 10 -4 26 11
+# Turn F5 ON so RenderPlayer renders sleeping player in all 4 orientations!
+@ 492 key 63 down
+@ 492 key 63 up
+# Spawn Zombie nearby -> try sleeping -> monsters nearby! Then kill zombie!
+@ 493 spawn Zombie 10 10 -10
+@ 494 tp 10.5 10 -9
+@ 495 look 0 35
+@ 496 mouse 1 down
+@ 496 mouse 1 up
+@ 498 kill 12
+# Sleep in Bed 0 (dir 0) -> wake up via Escape/Leave Bed (button 1 on GuiSleep? SP has no GuiSleep, wait 2 ticks -> wake!)
+@ 500 mouse 1 down
+@ 500 mouse 1 up
+# Surround bed 1 with stone (obstructed -> getNearestEmptyChunkCoordinates!), wake from bed 0 first by hurting player
+@ 504 tp 14.5 10 -9
+@ 504 set 10 10 -7 0 0
+@ 506 look 0 35
+@ 507 mouse 1 down
+@ 507 mouse 1 up
+@ 510 set 13 10 -8 0 0
+# Bed 2 (dir 2)
+@ 512 tp 10.5 10 -3
+@ 513 look 180 35
+@ 514 mouse 1 down
+@ 514 mouse 1 up
+@ 517 set 10 10 -5 0 0
+# Bed 3 (dir 3)
+@ 519 tp 14.5 10 -3
+@ 520 look 180 35
+@ 521 mouse 1 down
+@ 521 mouse 1 up
+@ 524 set 15 10 -4 0 0
+@ 526 key 63 down
+@ 526 key 63 up
+# Travel to Nether via portal -> place & click Bed in Nether (EXPLODES!) + place Water Bucket in Nether (VAPORIZES!)
+@ 528 fill 0 10 14 3 14 14 49 0
+@ 528 fill 1 11 14 2 13 14 90 0
+@ 530 tp 1.5 11 14.5
+# Wait ~82 ticks in portal -> arrives in Nether around tick 612
+@ 620 fill -4 10 -4 4 10 4 87 0
+@ 620 fill -4 11 -4 4 15 4 0 0
+@ 622 tp 0.5 11 0.5
+@ 624 clear
+@ 624 give 0 326 1 0
+@ 624 give 1 355 1 0
+# Water bucket in Nether -> vaporizes (WorldProviderHell / ItemBucket!)
+@ 626 key h1 down
+@ 626 key h1 up
+@ 628 look 0 60
+@ 630 mouse 1 down
+@ 630 mouse 1 up
+# Place bed in Nether and right-click it -> BlockBed explosion in Nether!
+@ 634 key h2 down
+@ 634 key h2 up
+@ 636 look 180 60
+@ 638 mouse 1 down
+@ 638 mouse 1 up
+@ 642 mouse 1 down
+@ 642 mouse 1 up

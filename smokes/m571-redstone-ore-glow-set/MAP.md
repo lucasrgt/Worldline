@@ -17,6 +17,11 @@ controlled trigger membership, redstone-dust drops, or scheduled updates.
 The trigger schedules nothing; glowing ore `74` is marked for random ticks.
 Exact fade wait length is not hashed.
 
+Determinism: the 74 to 73 fade is one vanilla random tick (p = 0.0024 per server
+tick). The smoke polls for it up to fade.ticks = 9600 polls, failure 6.6e-11 per
+wait, instead of observing a fixed 1200-tick window (5.3 percent failure). The
+checked states are unchanged.
+
 Frozen trace:
 
 ```text

@@ -20,6 +20,8 @@ final class EraDeltaRunner {
     Path mc125Mappings = null;
     Path b173Mappings = null;
     Path b173ExtraMappings = null;
+    Path correspondenceOut = null;
+    Path findingsOut = null;
     boolean skipLibs = false;
     List<Path> inputs = new ArrayList<>();
 
@@ -43,6 +45,10 @@ final class EraDeltaRunner {
         b173Mappings = Path.of(args[++i]);
       } else if ("--b173-extra-mappings".equals(arg) && i + 1 < args.length) {
         b173ExtraMappings = Path.of(args[++i]);
+      } else if ("--correspondence-out".equals(arg) && i + 1 < args.length) {
+        correspondenceOut = Path.of(args[++i]);
+      } else if ("--findings-out".equals(arg) && i + 1 < args.length) {
+        findingsOut = Path.of(args[++i]);
       } else if ("--skip-libs".equals(arg)) {
         skipLibs = true;
       } else if (arg.startsWith("--")) {
@@ -83,9 +89,17 @@ final class EraDeltaRunner {
     EraJarIndex jarB173 = EraJarIndex.load(b173Client, b173Server, mapB173);
     EraDeltaClassifier classifier = new EraDeltaClassifier(jar125, jarB173);
 
-    if (vanillaOut != null) {
-      List<EraDeltaModels.VanillaClassDelta> delta = classifier.computeVanillaDeltaTable();
-      TsvWriter.emit(vanillaOut, EraDeltaWriter.formatVanillaDelta(delta));
+    if (vanillaOut != null || correspondenceOut != null || findingsOut != null) {
+      EraCorrespondence correspondence = correspondence(root, mc125Client, mc125Server,
+          b173Client, b173Server, map125, mapB173, classifier);
+      System.out.print(correspondence.summary());
+      if (correspondenceOut != null) TsvWriter.emit(correspondenceOut, correspondence.format());
+      if (findingsOut != null) TsvWriter.emit(findingsOut, correspondence.findings());
+      if (vanillaOut != null) {
+        List<EraDeltaModels.VanillaClassDelta> delta = classifier.computeVanillaDeltaTable();
+        TsvWriter.emit(vanillaOut,
+            EraDeltaWriter.formatVanillaDelta(delta, correspondence.classChecks));
+      }
     }
     if (outDir != null) {
       ScanModels.WalkResult walk = ArchiveWalker.walk(inputs, skipLibs);
@@ -101,6 +115,26 @@ final class EraDeltaRunner {
       List<EraDeltaModels.AggregateApiRef> agg = EraDeltaAnalyzer.aggregate(perMod);
       TsvWriter.emit(outDir.resolve("aggregate.tsv"), EraDeltaWriter.formatAggregateReport(agg));
     }
+  }
+
+  /** Calamus gen2 identity matching; the pinned Ornithe data comes from tools/mappings/AcquireMappings. */
+  private static EraCorrespondence correspondence(Path root, Path mc125Client, Path mc125Server,
+      Path b173Client, Path b173Server, TinyMappings map125, TinyMappings mapB173,
+      EraDeltaClassifier classifier) throws java.io.IOException {
+    Path dir = root.resolve("local/mappings");
+    Path cal125 = dir.resolve("calamus-intermediary-gen2-1.2.5-v2.jar");
+    Path calB173 = dir.resolve("calamus-intermediary-gen2-b1.7.3-v2.jar");
+    Path fea125 = dir.resolve("feather-gen2-1.2.5-build.2-v2.jar");
+    Path feaB173 = dir.resolve("feather-gen2-b1.7.3-build.2-v2.jar");
+    for (Path jar : List.of(cal125, calB173, fea125, feaB173)) {
+      requireFile(jar, "pinned Ornithe mapping (java tools/mappings/AcquireMappings.java "
+          + "mappings/1.2.5/*.properties mappings/b1.7.3/*.properties)");
+    }
+    EraCalamusIndex idx125 = EraCalamusIndex.load(mc125Client, mc125Server, cal125, fea125,
+        map125);
+    EraCalamusIndex idxB173 = EraCalamusIndex.load(b173Client, b173Server, calB173, feaB173,
+        mapB173);
+    return new EraCorrespondence(idx125, idxB173, classifier).build();
   }
 
   private static String stripArchiveExtension(String archiveId) {

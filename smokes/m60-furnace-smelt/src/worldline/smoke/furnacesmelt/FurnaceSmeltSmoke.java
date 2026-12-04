@@ -12,7 +12,6 @@ import worldline.api.BlockFace;
 import worldline.api.BlockPosition;
 import worldline.api.BlockState;
 import worldline.api.FurnaceSession;
-import worldline.api.MovementOutcome;
 import worldline.api.PlayerPose;
 import worldline.api.RemoteContainerWindow;
 import worldline.api.RemoteFurnaceLoad;
@@ -23,6 +22,8 @@ import worldline.api.RemoteWindowClosure;
 import worldline.api.RemoteWindowKind;
 import worldline.api.RemoteWorldView;
 import worldline.b173server.B173DedicatedServer;
+import worldline.b173server.B173DryGround;
+import worldline.b173server.B173PlayerSeed;
 import worldline.b173server.B173WireClient;
 
 /** Proves exact sand and coal loading plus a complete official furnace smelt. */
@@ -55,6 +56,7 @@ public final class FurnaceSmeltSmoke {
       server = new B173DedicatedServer(jar, workspace, port, seed, timeout, 3, true);
       server.boot();
       server.operator(actorName);
+      B173PlayerSeed.write(workspace, actorName, 4.5D, 100.0D, 4.5D);
       actor = client(port, actorName, timeout);
       actor.connect();
       actor.synchronizePose();
@@ -70,6 +72,7 @@ public final class FurnaceSmeltSmoke {
               && replaceable(baseline.blockAt(target.x(), target.y(), target.z())),
           "furnace anchor drifted");
       require(!actor.moveAndObserve(0D, 3D, 0D, 3).corrected(), "furnace clearance failed");
+      B173PlayerSeed.write(workspace, observerName, pose.x(), pose.y() + 5.0D, pose.z());
       observer = client(port, observerName, timeout);
       observer.connect();
       observer.synchronizePose();
@@ -153,34 +156,25 @@ public final class FurnaceSmeltSmoke {
     return new B173WireClient("127.0.0.1", port, name, timeout);
   }
   private static PlayerPose acquireFurnace(FurnaceSession client, String username) {
-    for (int step = 0; step < 10; step++)
-      client.moveAndObserve(0D, 5D, 0D, 3);
+    PlayerPose pose = B173DryGround.settle(client);
     client.sendChat("/give " + username + " 61 1");
     worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
-      client.moveAndObserve(0D, -1D, 0D, 1);
+      client.sustainTicks(1);
       return client.inventory();
     }, inventory -> inventory.occupiedSlots() >= 1, "furnace grant", 100);
-    worldline.test.WorldlineSmokeAwait.observe(client, 10);
-    MovementOutcome settled = null;
-    for (int step = 0; step < 100; step++) {
-      settled = client.moveAndObserve(0D, -1D, 0D, 2);
-      if (settled.corrected())
-        break;
-    }
-    require(settled != null && settled.corrected(), "ground settlement correction absent");
-    return settled.resulting();
+    return pose;
   }
   private static void acquireIngredients(FurnaceSession client, String username) {
     client.sendChat("/give " + username + " 12 1");
-    client.sendChat("/give " + username + " 263 1");
-    // /give drops each stack with a 40-tick pickup delay; the frozen run waited it out first.
-    worldline.test.WorldlineSmokeAwait.observe(client, 40);
     worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
-      client.moveAndObserve(0D, -1D, 0D, 2);
+      client.sustainTicks(1);
       return client.inventory();
-    }, inventory -> inventory.occupiedSlots() >= 2, "furnace ingredients", 12);
-    worldline.test.WorldlineSmokeAwait.observe(client, 10);
-    worldline.test.WorldlineSmokeAwait.observe(client, 10);
+    }, inventory -> inventory.occupiedSlots() >= 1, "furnace sand", 100);
+    client.sendChat("/give " + username + " 263 1");
+    worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
+      client.sustainTicks(1);
+      return client.inventory();
+    }, inventory -> inventory.occupiedSlots() >= 2, "furnace coal", 100);
   }
   private static boolean replaceable(BlockState state) {
     int id = state.legacyId();

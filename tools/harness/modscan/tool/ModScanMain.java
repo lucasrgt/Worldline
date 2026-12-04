@@ -9,7 +9,8 @@ import java.util.Properties;
 
 /**
  * CLI coordinator for {@code scan}, {@code inventory}, {@code conflicts}, {@code all},
- * {@code era-delta}, {@code mod-surface-1.2.5}, and {@code mod-surface-b1.7.3}.
+ * {@code era-delta}, {@code mod-surface-1.2.5}, {@code mod-surface-b1.7.3},
+ * {@code mod-surface-gaps}, {@code community-fetch}, and {@code pack-facts}.
  */
 public final class ModScanMain {
   private ModScanMain() {
@@ -25,13 +26,18 @@ public final class ModScanMain {
   }
 
   private static void execute(String[] args) throws Exception {
-    if (args.length < 2) {
+    if (args.length == 0 || (!"self-test".equals(args[0]) && args.length < 2)) {
       throw new IllegalArgumentException(
-          "usage: <scan|inventory|conflicts|all|era-delta|mod-surface-1.2.5|mod-surface-b1.7.3>"
+          "usage: <scan|inventory|conflicts|all|era-delta|mod-surface-1.2.5|mod-surface-b1.7.3"
+              + "|mod-surface-gaps|community-fetch|pack-facts|self-test>"
               + " [options] <path...>");
     }
     String command = args[0];
     Path root = Paths.get("").toAbsolutePath().normalize();
+    if ("self-test".equals(command)) {
+      ModSurface125Test.run();
+      return;
+    }
     if ("era-delta".equals(command)) {
       EraDeltaRunner.run(args, root);
       return;
@@ -40,8 +46,20 @@ public final class ModScanMain {
       ModSurface125Runner.run(args, root);
       return;
     }
+    if ("pack-facts".equals(command)) {
+      PackFacts.run(args, root);
+      return;
+    }
     if ("mod-surface-b1.7.3".equals(command)) {
       ModSurfaceB173Runner.run(args, root);
+      return;
+    }
+    if ("community-fetch".equals(command)) {
+      ModSurfaceFetch.run(args);
+      return;
+    }
+    if ("mod-surface-gaps".equals(command)) {
+      ModSurfaceGaps.run(args);
       return;
     }
     Path outFile = null;

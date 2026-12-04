@@ -21,14 +21,16 @@ final class ModSurfaceB173Runner {
     ModSurfaceB173ProbesTest.run(root);
     Path outFile = null;
     Path localDir = null;
-    Path renderJacocoXml = null;
-    Path clientJacocoXml = null;
+    List<Path> renderJacocoXmls = new ArrayList<Path>();
+    List<Path> clientJacocoXmls = new ArrayList<Path>();
     boolean autoJacoco = true;
     List<Path> modpackDirs = new ArrayList<Path>();
     List<Path> stationApiDirs = new ArrayList<Path>();
     List<Path> localModDirs = new ArrayList<Path>();
     List<Path> extraClient = new ArrayList<Path>();
     List<Path> extraServer = new ArrayList<Path>();
+    List<Path> communityDirs = new ArrayList<Path>();
+    Set<String> corpora = ModSurfaceCommunity.parseCorpora(ModSurfaceCommunity.LOCAL);
     for (int i = 1; i < args.length; i++) {
       String arg = args[i];
       if ("--out".equals(arg) && i + 1 < args.length) {
@@ -36,9 +38,9 @@ final class ModSurfaceB173Runner {
       } else if ("--local-dir".equals(arg) && i + 1 < args.length) {
         localDir = Paths.get(args[++i]);
       } else if ("--render-jacoco-xml".equals(arg) && i + 1 < args.length) {
-        renderJacocoXml = Paths.get(args[++i]);
+        renderJacocoXmls.add(Paths.get(args[++i]));
       } else if ("--client-jacoco-xml".equals(arg) && i + 1 < args.length) {
-        clientJacocoXml = Paths.get(args[++i]);
+        clientJacocoXmls.add(Paths.get(args[++i]));
       } else if ("--no-auto-jacoco".equals(arg)) {
         autoJacoco = false;
       } else if ("--modpack-dir".equals(arg) && i + 1 < args.length) {
@@ -51,6 +53,10 @@ final class ModSurfaceB173Runner {
         extraClient.add(Paths.get(args[++i]));
       } else if ("--server-mods".equals(arg) && i + 1 < args.length) {
         extraServer.add(Paths.get(args[++i]));
+      } else if ("--community-dir".equals(arg) && i + 1 < args.length) {
+        communityDirs.add(Paths.get(args[++i]));
+      } else if ("--corpus".equals(arg) && i + 1 < args.length) {
+        corpora = ModSurfaceCommunity.parseCorpora(args[++i]);
       } else {
         throw new IllegalArgumentException("unknown mod-surface-b1.7.3 option: " + arg);
       }
@@ -59,21 +65,24 @@ final class ModSurfaceB173Runner {
       throw new IllegalArgumentException("mod-surface-b1.7.3 requires --out FILE");
     }
     if (modpackDirs.isEmpty() && stationApiDirs.isEmpty() && localModDirs.isEmpty()
-        && extraClient.isEmpty() && extraServer.isEmpty()) {
+        && extraClient.isEmpty() && extraServer.isEmpty() && communityDirs.isEmpty()) {
       throw new IllegalArgumentException("provide at least one mod input directory");
+    }
+    if (corpora.contains(ModSurfaceCommunity.COMMUNITY) && communityDirs.isEmpty()) {
+      throw new IllegalArgumentException("--corpus community needs --community-dir");
     }
     if (autoJacoco) {
       Path defaultDir = root.resolve("local/reports/mod-surface-b1.7.3");
-      if (renderJacocoXml == null) {
+      if (renderJacocoXmls.isEmpty()) {
         Path candidate = defaultDir.resolve("render-jacoco.xml");
         if (Files.isRegularFile(candidate)) {
-          renderJacocoXml = candidate;
+          renderJacocoXmls.add(candidate);
         }
       }
-      if (clientJacocoXml == null) {
+      if (clientJacocoXmls.isEmpty()) {
         Path candidate = defaultDir.resolve("client-jacoco.xml");
         if (Files.isRegularFile(candidate)) {
-          clientJacocoXml = candidate;
+          clientJacocoXmls.add(candidate);
         }
       }
     }
@@ -84,15 +93,20 @@ final class ModSurfaceB173Runner {
         root, "artifacts/minecraft-b1.7.3-server.properties"), "b1.7.3 server JAR");
     Path retroTiny = requireFile(
         root.resolve("local/workspaces/b1.7.3/conf/mappings.tiny"), "b1.7.3 mappings.tiny");
-    Path babricInter = requireFile(discoverBabricIntermediary(root), "babric intermediary JAR");
+    Path babricInter = requireFile(discoverIntermediary(root, "babric-intermediary-b1.7.3",
+        "intermediary-upstream-b1.7.3-v2.jar"), "babric intermediary JAR");
+    Path calamusInter = requireFile(discoverIntermediary(root, "calamus-intermediary-gen2-b1.7.3",
+        "calamus-intermediary-gen2-b1.7.3-v2.jar"), "calamus intermediary JAR");
 
     ModSurfaceB173Corpus.LoadedCorpus corpus = ModSurfaceB173Corpus.load(
-        root, modpackDirs, stationApiDirs, localModDirs, extraClient, extraServer);
-    ModSurfaceB173Index index = new ModSurfaceB173Index(clientJar, serverJar, retroTiny, babricInter);
+        root, modpackDirs, stationApiDirs, localModDirs, extraClient, extraServer,
+        communityDirs, corpora);
+    ModSurfaceB173Index index = new ModSurfaceB173Index(
+        clientJar, serverJar, retroTiny, List.of(babricInter, calamusInter));
     index.addHierarchyBridge(corpus);
     ModSurfaceB173Scanner scanner = new ModSurfaceB173Scanner(index);
     ModSurfaceB173Evidence evidence = new ModSurfaceB173Evidence(
-        root, index, renderJacocoXml, clientJacocoXml);
+        root, index, renderJacocoXmls, clientJacocoXmls);
 
     Map<String, Set<String>> surfaceToMods = new TreeMap<String, Set<String>>();
     Map<String, Set<String>> surfaceToDisplay = new TreeMap<String, Set<String>>();
@@ -135,7 +149,12 @@ final class ModSurfaceB173Runner {
       inc(bySide, t.sideClass());
       inc(byCat, t.entry.category);
     }
-    System.out.println("mod-surface-b1.7.3: mods=" + corpus.mods.size()
+    Set<String> counted = new java.util.TreeSet<String>();
+    for (ModSurfaceB173Corpus.ArchiveEntry mod : corpus.mods) {
+      counted.add(mod.modId);
+    }
+    System.out.println("mod-surface-b1.7.3: archives=" + corpus.mods.size()
+        + " mods=" + counted.size()
         + " excluded=" + corpus.excluded.size() + " surfaces=" + surfaceToMods.size());
     System.out.println("  jacoco: render(classes=" + evidence.renderJacoco.xmlClassesExecuted
         + " methods=" + evidence.renderJacoco.xmlMethodsExecuted
@@ -146,8 +165,9 @@ final class ModSurfaceB173Runner {
     System.out.println("  byStatus=" + byStatus);
   }
 
-  private static Path discoverBabricIntermediary(Path root) throws IOException {
-    Path prop = root.resolve("artifacts/loaders/babric-intermediary-b1.7.3.properties");
+  static Path discoverIntermediary(Path root, String id, String jarName)
+      throws IOException {
+    Path prop = root.resolve("artifacts/loaders/" + id + ".properties");
     if (!Files.isRegularFile(prop)) {
       return null;
     }
@@ -155,7 +175,7 @@ final class ModSurfaceB173Runner {
       if (line.startsWith("expected.sha256=")) {
         String sha = line.substring("expected.sha256=".length()).trim();
         Path jar = root.resolve("local/mods").resolve(sha)
-            .resolve("intermediary-upstream-b1.7.3-v2.jar");
+            .resolve(jarName);
         if (Files.isRegularFile(jar)) {
           return jar;
         }

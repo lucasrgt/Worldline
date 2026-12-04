@@ -85,27 +85,29 @@ public final class TorchBurnoutSetSmoke {
       RemoteWorldView family = TorchBurnoutSetSupport.pokePlace(actor, torch, cell);
       TorchBurnoutSetSupport.require(family.blockAt(torch.x(), torch.y(), torch.z()).equals(on),
           "family return 76:4 absent: " + family.blockAt(torch.x(), torch.y(), torch.z()));
-      for (int n = 0; n < 24; n++) {
+      // BlockRedstoneTorch counts powered turn-offs of the last 100 ticks; let the first invert age out.
+      long familyTime = actor.worldTime();
+      TorchBurnoutSetSupport.require(familyTime > 0L, "Packet4 world time absent");
+      while (actor.worldTime() < familyTime + 120L)
+        worldline.test.WorldlineSmokeAwait.observe(actor, 1);
+      BlockState[] seen = {on};
+      int[] turnOffs = {0};
+      for (int n = 0; n < 16; n++) {
         actor.activateBlock(lever, BlockFace.UP);
-        worldline.test.WorldlineSmokeAwait.observe(actor, 3);
+        countTurnOffs(actor, torch, on, off, seen, turnOffs, 3);
       }
-      TorchBurnoutSetSupport.require((worldline.test.WorldlineSmokeAwait.observe(actor, 4)
-                                             .blockAt(lever.x(), lever.y(), lever.z())
-                                             .metadata()
-                                         & 8)
-              == 0,
-          "spam lever did not end unpowered");
+      countTurnOffs(actor, torch, on, off, seen, turnOffs, 4);
+      TorchBurnoutSetSupport.require(turnOffs[0] == 8, "eight powered turn-offs expected, saw " + turnOffs[0]);
+      actor.awaitBlock(lever, leverOff);
+      actor.awaitBlock(repeater, new BlockState(93, 3));
+      requireUnlit(actor, torch, lever, off, 6, "burnout 75:4 unpowered");
       actor.selectHeldSlot(4);
       BlockPosition cap = BlockFace.UP.adjacent(torch);
       actor.placeHeldBlock(torch, BlockFace.UP);
       actor.awaitBlock(cap, TorchBurnoutSetSupport.WOOL);
       actor.selectHeldSlot(7);
-      RemoteWorldView burntView = worldline.test.WorldlineSmokeAwait.observe(actor, 6);
-      BlockState burnt = burntView.blockAt(torch.x(), torch.y(), torch.z());
-      TorchBurnoutSetSupport.require(
-          (burntView.blockAt(lever.x(), lever.y(), lever.z()).metadata() & 8) == 0
-              && burnt.equals(off) && !burnt.equals(on) && !burnt.equals(floor),
-          "burnout 75:4 after wool-up poke absent: " + burnt);
+      BlockState burnt = requireUnlit(actor, torch, lever, off, 6, "burnout 75:4 after wool-up poke");
+      TorchBurnoutSetSupport.require(burnt.equals(off) && !burnt.equals(floor), "burnout drift: " + burnt);
       worldline.test.WorldlineSmokeAwait.observe(actor, 400);
       TorchBurnoutSetSupport.pokeBreak(actor, cell);
       RemoteWorldView recoveredView = TorchBurnoutSetSupport.pokePlace(actor, torch, cell);
@@ -133,7 +135,7 @@ public final class TorchBurnoutSetSmoke {
           "persisted recovered redstone torch drift: " + placed);
       String evidence = "column=" + column[0] + ",support=" + top.x() + ":" + top.y() + ":"
           + top.z() + ":1:0,torch=" + torch.x() + ":" + torch.y() + ":" + torch.z()
-          + ":76:4->75:4->76:4,burnout=75:4,recovered=76:4,rapidActivations=24,recoveryWait=400,persisted=76:4,clients=2,disconnect=clean";
+          + ":76:4->75:4->76:4,burnout=75:4,recovered=76:4,rapidActivations=16,recoveryWait=400,persisted=76:4,clients=2,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|fixture=raised-stone+inverter+torch76-burnout|cause=packet15-item76-then-rapid-lever-toggles"
           + "|wire=packet53-torch76:4<->torch75:4|oracle=live-on+burnout-off-unpowered+recover-on+fresh-login|"
@@ -146,6 +148,31 @@ public final class TorchBurnoutSetSmoke {
       if (reader != null)
         reader.close();
       server.close();
+    }
+  }
+
+  /** Holds {@code ticks} client ticks and requires the unpowered torch unlit on every one. */
+  private static BlockState requireUnlit(B173WireClient actor, BlockPosition torch, BlockPosition lever,
+      BlockState off, int ticks, String what) throws Exception {
+    BlockState state = off;
+    for (int tick = 0; tick < ticks; tick++) {
+      RemoteWorldView view = worldline.test.WorldlineSmokeAwait.observe(actor, 1);
+      state = view.blockAt(torch.x(), torch.y(), torch.z());
+      TorchBurnoutSetSupport.require(state.equals(off)
+          && (view.blockAt(lever.x(), lever.y(), lever.z()).metadata() & 8) == 0, what + ": " + state);
+    }
+    return state;
+  }
+
+  /** Samples the torch every client tick and counts its lit-to-unlit transitions. */
+  private static void countTurnOffs(B173WireClient actor, BlockPosition torch, BlockState on, BlockState off,
+      BlockState[] seen, int[] turnOffs, int ticks) throws Exception {
+    for (int tick = 0; tick < ticks; tick++) {
+      RemoteWorldView view = worldline.test.WorldlineSmokeAwait.observe(actor, 1);
+      BlockState now = view.blockAt(torch.x(), torch.y(), torch.z());
+      if (seen[0].equals(on) && now.equals(off))
+        turnOffs[0]++;
+      seen[0] = now;
     }
   }
 }

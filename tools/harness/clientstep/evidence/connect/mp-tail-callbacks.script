@@ -1,0 +1,136 @@
+client-script 1
+# Connect mode Wave 5C: Peer1 sleeps in ALL 4 bed orientations while Worldline watches (Packet17Sleep +
+# RenderPlayer -> EntityPlayer.getBedOrientationInDegrees 7/7!! + Packet18Animation(3) wake!),
+# PlayerControllerMP dig-abort + finish + drop(Q) + eat + sneak/unsneak + GuiSleepMP Leave Bed +
+# MP Nether portal roundtrip + Map in Nether!
+seed 17320110728
+world connect
+nether true
+render frames
+rand-seed 371
+dist-seed 372
+math-seed 373
+entity-seed 374
+container-seed 375
+display-seed 376
+difficulty 2
+ticks 420
+digest-every 100
+entity-radius 24
+trace 5
+spawn 0,100,0
+time 14000
+@ 0 server fill -12 99 -12 40 99 12 1 0
+@ 0 server fill -12 100 -12 40 105 12 0 0
+# Place 4 beds in all 4 orientations (dir 0, 1, 2, 3) at x=22..31, z=0
+# Bed 0 (dir 0): foot (22,100,0) meta 0, head (22,100,1) meta 8
+@ 0 server set 22 100 0 26 0
+@ 0 server set 22 100 1 26 8
+# Bed 1 (dir 1): foot (26,100,0) meta 1, head (25,100,0) meta 9
+@ 0 server set 26 100 0 26 1
+@ 0 server set 25 100 0 26 9
+# Bed 2 (dir 2): foot (29,100,1) meta 2, head (29,100,0) meta 10
+@ 0 server set 29 100 1 26 2
+@ 0 server set 29 100 0 26 10
+# Bed 3 (dir 3): foot (32,100,0) meta 3, head (33,100,0) meta 11
+@ 0 server set 32 100 0 26 3
+@ 0 server set 33 100 0 26 11
+# Obsidian + dirt blocks for PlayerControllerMP dig-abort & finish at (18,100,-4) & (19,100,-4)
+@ 0 server set 18 100 -4 49 0
+@ 0 server set 19 100 -4 3 0
+# Bed for Worldline to open GuiSleepMP and click Leave Bed (button 0!) at (16,100,0..1)
+@ 0 server set 16 100 0 26 0
+@ 0 server set 16 100 1 26 8
+# Connect Peer1 at tick 18
+@ 18 peer connect Peer1
+@ 22 server give Worldline 0 320 2 0
+@ 22 server give Worldline 1 4 4 0
+@ 22 server give Worldline 2 358 1 0
+# === Phase 1 (ticks 45..185): Peer1 sleeps in ALL 4 bed orientations while Worldline watches (RenderPlayer!) ===
+@ 45 peer slot 8
+# Bed 0 (dir 0): Worldline at (22,100,-3) looking +Z (yaw 0, pitch 12) at Peer1!
+@ 46 server tp Worldline 22 100 -3
+@ 46 server tp Peer1 22 100 -1
+@ 48 look 0 12
+@ 50 peer place 22 100 1 1
+# Wait 10 ticks so RenderPlayer renders sleeping Peer1 (dir 0 -> 90 deg!), then break bed -> Packet18(3)!
+@ 64 server set 22 100 1 0 0
+@ 64 server set 22 100 0 0 0
+# Bed 1 (dir 1): Worldline at (26,100,-3) looking +Z at Peer1!
+@ 72 server tp Worldline 26 100 -3
+@ 72 server tp Peer1 26 100 -1
+@ 74 look 0 12
+@ 76 peer place 25 100 0 1
+@ 90 server set 25 100 0 0 0
+@ 90 server set 26 100 0 0 0
+# Bed 2 (dir 2): Worldline at (29,100,-3) looking +Z at Peer1!
+@ 98 server tp Worldline 29 100 -3
+@ 98 server tp Peer1 29 100 -1
+@ 100 look 0 12
+@ 102 peer place 29 100 0 1
+@ 116 server set 29 100 0 0 0
+@ 116 server set 29 100 1 0 0
+# Bed 3 (dir 3): Worldline at (32,100,-3) looking +Z at Peer1!
+@ 124 server tp Worldline 32 100 -3
+@ 124 server tp Peer1 32 100 -1
+@ 126 look 0 12
+@ 128 peer place 33 100 0 1
+@ 142 server set 33 100 0 0 0
+@ 142 server set 32 100 0 0 0
+# === Phase 2 (ticks 150..255): Worldline GuiSleepMP Leave Bed, PlayerControllerMP dig-abort, sneak, drop(Q), eat pork ===
+@ 150 server tp Worldline 16 100 -1
+@ 152 look 0 35
+@ 154 mouse 1 down
+@ 155 mouse 1 up
+# Click Leave Bed (button 1 on GuiSleepMP) -> Packet19EntityAction(3)!
+@ 162 button 1
+# Sneak & unsneak -> EntityClientPlayerMP Packet19EntityAction(1, 2)!
+@ 168 key sneak down
+@ 174 key sneak up
+# Start digging obsidian at (18,100,-4) then abort early -> PlayerControllerMP.resetBlockRemoving!
+@ 178 server tp Worldline 18 100 -2
+@ 180 look 180 25
+@ 182 mouse 0 down
+@ 188 mouse 0 up
+# Dig dirt at (19,100,-4) completely
+@ 192 server tp Worldline 19 100 -2
+@ 194 look 180 25
+@ 196 mouse 0 down
+@ 215 mouse 0 up
+# Drop 1 cobble with Q (key drop -> Packet14BlockDig status 4) + eat cooked porkchop (h1 -> Packet15Place item use!)
+@ 220 key h2 down
+@ 220 key h2 up
+@ 222 key drop down
+@ 222 key drop up
+@ 226 key h1 down
+@ 226 key h1 up
+@ 228 mouse 1 down
+@ 229 mouse 1 up
+# Peer1 walks + digs while Worldline watches (EntityOtherPlayerMP.onLivingUpdate!) + GuiChat click on chat line!
+@ 230 server tp Worldline 19 100 -2
+@ 230 server tp Peer1 19 100 0
+@ 231 look 0 10
+@ 231 peer walk 90 on
+@ 232 peer dig on
+@ 236 peer walk 90 off
+@ 236 peer dig off
+# Open GuiChat (key 20), send a message, reopen & click chat line at bottom-left (GuiChat.mouseClicked!)
+@ 237 key 20 down
+@ 237 key 20 up
+@ 238 type hi Peer1
+@ 239 key 28 down
+@ 239 key 28 up
+@ 240 key 20 down
+@ 240 key 20 up
+@ 241 gui click 20 205 0
+@ 242 gui click 20 215 0
+@ 243 key 1 down
+@ 243 key 1 up
+# === Phase 3 (ticks 245..410): Enter Nether portal in MP while holding Map 0 -> Packet9Respawn + MapData Nether! ===
+@ 245 server fill 12 100 -6 15 104 -6 49 0
+@ 245 server fill 13 101 -6 14 103 -6 90 0
+@ 247 key h3 down
+@ 247 key h3 up
+@ 250 server tp Worldline 13 101 -6
+# Arrives in Nether around tick 335, holds Map 0 for 60 ticks!
+@ 390 statfile

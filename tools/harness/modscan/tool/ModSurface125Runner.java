@@ -16,11 +16,14 @@ final class ModSurface125Runner {
   }
 
   static void run(String[] args, Path root) throws Exception {
+    ModSurface125Test.run();
     Path outFile = null;
     Path localDir = null;
     Path clientJacocoXml = null;
     List<Path> clientInputs = new ArrayList<Path>();
     List<Path> serverInputs = new ArrayList<Path>();
+    List<Path> communityDirs = new ArrayList<Path>();
+    Set<String> corpora = ModSurfaceCommunity.parseCorpora(ModSurfaceCommunity.LOCAL);
     for (int i = 1; i < args.length; i++) {
       String arg = args[i];
       if ("--out".equals(arg) && i + 1 < args.length) {
@@ -31,6 +34,10 @@ final class ModSurface125Runner {
         clientInputs.add(Paths.get(args[++i]));
       } else if ("--server-mods".equals(arg) && i + 1 < args.length) {
         serverInputs.add(Paths.get(args[++i]));
+      } else if ("--community-dir".equals(arg) && i + 1 < args.length) {
+        communityDirs.add(Paths.get(args[++i]));
+      } else if ("--corpus".equals(arg) && i + 1 < args.length) {
+        corpora = ModSurfaceCommunity.parseCorpora(args[++i]);
       } else if ("--client-jacoco-xml".equals(arg) && i + 1 < args.length) {
         clientJacocoXml = Paths.get(args[++i]);
       } else {
@@ -40,8 +47,11 @@ final class ModSurface125Runner {
     if (outFile == null) {
       throw new IllegalArgumentException("mod-surface-1.2.5 requires --out FILE");
     }
-    if (clientInputs.isEmpty() && serverInputs.isEmpty()) {
-      throw new IllegalArgumentException("provide --client-mods and/or --server-mods");
+    if (clientInputs.isEmpty() && serverInputs.isEmpty() && communityDirs.isEmpty()) {
+      throw new IllegalArgumentException("provide --client-mods, --server-mods or --community-dir");
+    }
+    if (corpora.contains(ModSurfaceCommunity.COMMUNITY) && communityDirs.isEmpty()) {
+      throw new IllegalArgumentException("--corpus community needs --community-dir");
     }
     Path mc125Client = requireFile(ModScanMain.discoverArtifact(
         root, "artifacts/minecraft-1.2.5-client.properties"), "1.2.5 client JAR");
@@ -49,19 +59,38 @@ final class ModSurface125Runner {
         root, "artifacts/minecraft-1.2.5-server.properties"), "1.2.5 server JAR");
     Path mc125Tiny = requireFile(root.resolve("local/workspaces/1.2.5/conf/mappings.tiny"),
         "1.2.5 mappings.tiny");
+    Path calamusInter = requireFile(ModSurfaceB173Runner.discoverIntermediary(
+        root, "calamus-intermediary-gen2-1.2.5", "calamus-intermediary-gen2-1.2.5-v2.jar"),
+        "1.2.5 calamus intermediary JAR");
     Path serverCov = root.resolve("evidence/1.2.5/vanilla/server-simulation/coverage.tsv");
+    Path protocolSuite = root.resolve("evidence/1.2.5/vanilla/protocol/suite.tsv");
+    Path unreachableTsv = root.resolve("tools/harness/subsystems/unreachable.tsv");
 
     TinyMappings mappings = TinyMappings.loadRetroMcp(mc125Tiny);
-    ModSurface125Index index = new ModSurface125Index(mc125Client, mc125Server, mappings);
+    ModSurface125Index index = new ModSurface125Index(
+        mc125Client, mc125Server, mappings, List.of(calamusInter));
     ModSurface125Scanner scanner = new ModSurface125Scanner(index);
     ModSurface125Evidence evidence = new ModSurface125Evidence(
-        serverCov, clientJacocoXml, mappings, index.clientJar, index.serverJar,
-        index.serverNamedMembers);
+        serverCov, protocolSuite, clientJacocoXml, unreachableTsv, mappings,
+        index.clientJar, index.serverJar, index.serverNamedMembers, index.inter);
 
     Map<String, Set<String>> surfaceToMods = new TreeMap<String, Set<String>>();
     Map<String, Set<String>> surfaceToArchives = new TreeMap<String, Set<String>>();
-    scanSide(scanner, clientInputs, true, surfaceToMods, surfaceToArchives);
-    scanSide(scanner, serverInputs, false, surfaceToMods, surfaceToArchives);
+    Corpus corpus = new Corpus();
+    if (corpora.contains(ModSurfaceCommunity.LOCAL)) {
+      scanSide(scanner, clientInputs, true, null, corpus, surfaceToMods, surfaceToArchives);
+      scanSide(scanner, serverInputs, false, null, corpus, surfaceToMods, surfaceToArchives);
+    }
+    if (corpora.contains(ModSurfaceCommunity.COMMUNITY)) {
+      for (Map.Entry<Path, String> e
+          : ModSurfaceCommunity.newestPerProject(communityDirs).entrySet()) {
+        scanSide(scanner, List.of(e.getKey()), true, e.getValue(), corpus,
+            surfaceToMods, surfaceToArchives);
+      }
+    }
+    System.out.println("mod-surface-1.2.5: corpora=" + corpora + " mods=" + corpus.groups.size()
+        + " intermediary-scanned=" + corpus.intermediary
+        + " skipped-intermediary=0 skipped-game-builds=" + corpus.gameBuilds);
 
     TsvWriter.emit(outFile, formatPublicTsv(surfaceToMods, evidence));
     if (localDir != null) {
@@ -73,10 +102,27 @@ final class ModSurface125Runner {
     printSummary(surfaceToMods, evidence);
   }
 
+  /** Mod groups seen so far: SHA-256s, identity keys and skipped community archives. */
+  private static final class Corpus {
+    final Set<String> shas = new java.util.TreeSet<String>();
+    final Map<String, String> groupOfKey = new TreeMap<String, String>();
+    final Set<String> groups = new java.util.TreeSet<String>();
+    int intermediary;
+    int gameBuilds;
+  }
+
+  /**
+   * Scans one side's archives. Local archives group by canonical file name; a community project
+   * ({@code project} set) counts as the local group or earlier project with its identity key.
+   * Archives carrying {@code fabric.mod.json} route through Calamus gen2 1.2.5 + Mixin
+   * resolution; whole game builds are skipped and counted.
+   */
   private static void scanSide(
       ModSurface125Scanner scanner,
       List<Path> inputs,
       boolean clientSide,
+      String project,
+      Corpus corpus,
       Map<String, Set<String>> surfaceToMods,
       Map<String, Set<String>> surfaceToArchives) throws Exception {
     if (inputs.isEmpty()) {
@@ -87,8 +133,27 @@ final class ModSurface125Runner {
       if (unit.classes().isEmpty()) {
         continue;
       }
-      String group = ModSurface125Index.canonicalModGroup(unit.archiveId());
-      scanner.scanArchive(unit, clientSide, group, surfaceToMods, surfaceToArchives);
+      if (project != null && ModSurfaceCommunity.isGameBuild(unit.classes().keySet())) {
+        corpus.gameBuilds++;
+        continue;
+      }
+      if (!corpus.shas.add(unit.sha256()) && project != null) {
+        continue;
+      }
+      boolean isInter = unit.textEntries().containsKey("fabric.mod.json");
+      String key = ModSurfaceCommunity.identityKey(unit.classes(), unit.textEntries());
+      String group = project == null ? ModSurface125Index.canonicalModGroup(unit.archiveId())
+          : key != null && corpus.groupOfKey.containsKey(key) ? corpus.groupOfKey.get(key) : project;
+      if (key != null && !corpus.groupOfKey.containsKey(key)) {
+        corpus.groupOfKey.put(key, group);
+      }
+      corpus.groups.add(group);
+      if (isInter) {
+        corpus.intermediary++;
+        scanner.scanIntermediaryArchive(unit, group, surfaceToMods, surfaceToArchives);
+      } else {
+        scanner.scanArchive(unit, clientSide, group, surfaceToMods, surfaceToArchives);
+      }
     }
   }
 

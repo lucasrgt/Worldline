@@ -47,7 +47,7 @@ public final class B173BoatCurrent {
                 } catch (IOException error) { throw new IllegalStateException(absent, error); }
             }
             throw new IllegalStateException(absent);
-        } finally { pulse.interrupt(); }
+        } finally { B173Pulse.stop(pulse); }
     }
 
     private interface Take<T> { T read(B173PlayInbound inbound) throws IOException; }

@@ -1,0 +1,58 @@
+lockstep-script 4
+# Exercises the safe Pack Doctor Forge 1.2.5 runtime-outcome fixture subset: bad-tile, mismatch-server,
+# recipe-a vs recipe-b conflict, shift-v1, slow-tick (12M LCG steps/tick), and worldgen.
+seed 12520120761
+rand-seed 12520120762
+dist-seed 12520120763
+math-seed 12520120764
+entity-seed 12520120765
+container-seed 12520120766
+nether-rand-seed 12520120767
+nether-dist-seed 12520120768
+end-rand-seed 12520120769
+end-dist-seed 12520120770
+mobs 0
+preload 196
+anchor none
+nether 0
+end 0
+pvp 1
+level-type default
+structures 1
+gamemode 0
+difficulty 1
+time 0
+ticks 45
+digest-every 45
+loader forge-3.3.8.152-server-1.2.5 1642ef6da593daf4da6a9b4f7e63e075f8c07c1bcc9146b4da886b733a975558
+mod worldline-probe-pd-forge125-bad-tile-server 3994264c91b62c2e852367d2d5bef3320b27136e392ae5c34e82327c79bc4256
+mod worldline-probe-pd-forge125-mismatch-server 9afa1838becdbc1e0b6d7494dbd5cda4ed6a4efb7d12e291eb6c6a486618a6a1
+mod worldline-probe-pd-forge125-recipe-a-server b1d412fc57bece3db11709a3f57ee4945f3d11ed36d2fd10b6ea5fb0b301c550
+mod worldline-probe-pd-forge125-recipe-b-server 041e3bcf8287e114b18d65cf170d613fa9464652dca84c286a92b0f6d8a4cff4
+mod worldline-probe-pd-forge125-shift-v1-server 407d3fac0c883a0deef167b086b3ca61dcebc8e0c22c86565b402ab427c2df09
+mod worldline-probe-pd-forge125-slow-tick-server 509d51f2414dafb3ff865cb80c20304b40783aeee674d8ec0754002f7e162b30
+mod worldline-probe-pd-forge125-worldgen-server b8a736ed2183b744443c8987968fd9f488d1985d71e9b93646b4554115cc5c02
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 12520120771
+@ 1 login 0 probe 1
+@ 5 pitem 0 0 0 0 4 4 0
+@ 6 pitem 0 0 0 0 331 1 0
+@ 7 pitem 0 0 0 0 58 1 0
+@ 20 pset 0 2 -1 0 1 0
+@ 21 pset 0 2 0 0 0 0
+@ 22 pset 0 -2 0 0 worldline-probe-pd-forge125-bad-tile-server:WorldlinePdF125BadTileBlock 0
+@ 23 pset 0 -2 0 2 worldline-probe-pd-forge125-shift-v1-server:WorldlinePdF125ShiftBlock 0
+@ 24 pset 0 0 0 2 worldline-probe-pd-forge125-mismatch-server:WorldlinePdF125MismatchBlock 0
+@ 26 slot 0 2
+@ 27 look 0 0 90 1
+@ 28 place 0 2 -1 0 1
+@ 30 place 0 2 0 0 4
+@ 32 click 0 37 0 0
+@ 33 click 0 2 1 0
+@ 34 click 0 4 1 0
+@ 35 click 0 6 1 0
+@ 36 click 0 8 1 0
+@ 37 click 0 38 0 0
+@ 38 click 0 5 1 0
+@ 39 click 0 0 0 1
+@ 40 close 0

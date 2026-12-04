@@ -41,10 +41,10 @@ final class ClientstepCategory {
     if (named.startsWith("com/jcraft/") || named.startsWith("paulscode/")) {
       return "sound";
     }
-    if (named.startsWith("J_") || named.startsWith("argo/")) {
+    String simple = named.substring(named.lastIndexOf('/') + 1);
+    if (simple.startsWith("J_") || named.startsWith("argo/")) {
       return "library";
     }
-    String simple = named.substring(named.lastIndexOf('/') + 1);
     if (simple.startsWith("Entity") && simple.endsWith("FX")) {
       return "render";
     }

@@ -90,7 +90,7 @@ public final class WireOracle {
     Process process = pb.start();
     // Each furnace leg bounds its own startup, client and save after acquiring host slots.
     int exit = sensitivity || "furnace-stepped".equals(mode) ? process.waitFor()
-        : waitFor(process, "login-marker".equals(mode) ? 3600 : 600);
+        : waitFor(process, "login-marker".equals(mode) ? 3600 : 600 + candidateStartup(arguments));
     if (exit != 0) {
       System.exit(exit);
     }
@@ -246,6 +246,14 @@ public final class WireOracle {
         Files.deleteIfExists(p);
       }
     }
+  }
+
+  /** The extra startup budget a candidate server run declares in WORLDLINE_CANDIDATE_STARTUP_SECONDS. */
+  private static int candidateStartup(String[] arguments) {
+    String raw = System.getenv("WORLDLINE_CANDIDATE_STARTUP_SECONDS");
+    boolean candidate = Arrays.asList(arguments).contains("--server")
+        || Arrays.asList(arguments).contains("--stepped-server");
+    return candidate && raw != null && !raw.isBlank() ? Integer.parseInt(raw.trim()) : 0;
   }
 
   private static int waitFor(Process process, int seconds) throws Exception {

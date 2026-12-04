@@ -104,14 +104,14 @@ public final class ClientstepAgent implements ClassFileTransformer {
             unlisted(source.id + " hazard not listed in the variant PIN: " + hazard);
         }
       }
-      String prefix = policy.remapped() ? "net/minecraft/" : "";
+      String prefix = policy.driverPrefix();
       boolean overrides = policy.overridesGame(name);
       String factory = game || overrides ? "create" : "createMod";
       boolean rewriteClock = game || overrides || source.kind == ClientstepPolicy.Kind.MOD
           || (!policy.remapped() && source.kind == ClientstepPolicy.Kind.LOADER);
       boolean reflection = !game && !policy.remapped();
       byte[] code = ClientstepAgentRewriter.rewrite(node, prefix, factory, rewriteClock,
-          reflection, vanillaSites, policy.noops(name));
+          reflection, vanillaSites, policy.noops(name), policy.comparable(name));
       dump(name, code == null ? bytes : code);
       return code;
     } catch (Throwable error) {

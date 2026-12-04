@@ -34,16 +34,13 @@ public final class B173WireClient implements PaintingObservationSession {
         this.timeoutMillis = Math.toIntExact(timeout.toMillis());
     }
 
-    @Override
-    public void connect() {
+    @Override public void connect() {
         require(connection == MultiplayerConnection.NEW, "session was already used");
         try {
             B173WireLogin.Result result = B173WireLogin.connect(
                     host, port, username, timeoutMillis);
-            socket = result.socket();
-            play = result.play();
-            entityId = result.entityId();
-            dimension = result.dimension();
+            socket = result.socket(); play = result.play();
+            entityId = result.entityId(); dimension = result.dimension();
             connection = MultiplayerConnection.CONNECTED;
         } catch (IOException error) {
             closeSocket();
@@ -65,42 +62,36 @@ public final class B173WireClient implements PaintingObservationSession {
         catch (IOException error) { throw new IllegalStateException("play look failed", error); }
     }
 
-    @Override
-    public PlayerPose moveBy(double deltaX, double deltaY, double deltaZ) {
+    @Override public PlayerPose moveBy(double deltaX, double deltaY, double deltaZ) {
         require(connection == MultiplayerConnection.CONNECTED, "session is not connected");
         try { return play.moveBy(deltaX, deltaY, deltaZ); }
         catch (IOException error) { throw new IllegalStateException("play movement failed", error); }
     }
 
-    @Override
-    public void sendChat(String message) {
+    @Override public void sendChat(String message) {
         require(connection == MultiplayerConnection.CONNECTED, "session is not connected");
         try { play.sendChat(message); }
         catch (IOException error) { throw new IllegalStateException("chat send failed", error); }
     }
 
-    @Override
-    public String awaitChat() {
+    @Override public String awaitChat() {
         require(connection == MultiplayerConnection.CONNECTED, "session is not connected");
         try { return play.awaitChat(); }
         catch (IOException error) { throw new IllegalStateException("chat receive failed", error); }
     }
 
-    @Override
-    public RemoteChunkObservation awaitChunk() {
+    @Override public RemoteChunkObservation awaitChunk() {
         require(connection == MultiplayerConnection.CONNECTED, "session is not connected");
         try { return play.awaitChunk(); }
         catch (IOException error) { throw new IllegalStateException("chunk receive failed", error); }
     }
 
-    @Override
-    public RemoteChunkSnapshot awaitChunkSnapshot() {
+    @Override public RemoteChunkSnapshot awaitChunkSnapshot() {
         require(connection == MultiplayerConnection.CONNECTED, "session is not connected");
         try { return play.awaitChunkSnapshot(); } catch (IOException error) { throw new IllegalStateException("chunk decode failed", error); }
     }
 
-    @Override
-    public RemoteWorldView awaitRemoteWorld(int minimumChunks) {
+    @Override public RemoteWorldView awaitRemoteWorld(int minimumChunks) {
         require(connection == MultiplayerConnection.CONNECTED, "session is not connected");
         try { return play.awaitRemoteWorld(minimumChunks); } catch (IOException error) { throw new IllegalStateException("remote world receive failed", error); }
     }
@@ -133,9 +124,12 @@ public final class B173WireClient implements PaintingObservationSession {
                     + " for " + expected, error); }
     }
 
-    @Override public RemoteWorldView sustainTicks(int ticks) {
+    @Override public RemoteWorldView sustainTicks(int ticks) { return sustainTicks(ticks, false); }
+
+    /** Heartbeat ticks whose movement packets report {@code onGround}, as a standing vanilla client does. */
+    public RemoteWorldView sustainTicks(int ticks, boolean grounded) {
         require(connection == MultiplayerConnection.CONNECTED, "session is not connected");
-        try { return play.sustainTicks(ticks); }
+        try { return play.sustainTicks(ticks, grounded); }
         catch (IOException error) { throw new IllegalStateException("play heartbeat failed", error); }
         catch (InterruptedException error) { Thread.currentThread().interrupt();
             throw new IllegalStateException("play heartbeat interrupted", error); }
@@ -158,6 +152,10 @@ public final class B173WireClient implements PaintingObservationSession {
     public java.util.List<worldline.api.RemoteDroppedItem> droppedItems() {
         return channel().inbound().dropped().snapshot();
     }
+    public long worldTime() { return channel().inbound().worldTime(); }
+    public B173EntityVelocity pollVelocity(int entity) { return channel().inbound().velocities().take(entity); }
+    public worldline.api.RemoteMobMovement pollMobMovement(int entity) {
+        return channel().inbound().mobs().takeMovement(entity); }
     @Override public worldline.api.RemoteItemCollection awaitItemCollection(worldline.api.RemoteDroppedItem expected, String username) { return B173ItemAccess.awaitItemCollection(channel(), expected, username); } public B173EntityVelocity awaitVelocity(int entity) { try { return channel().inbound().awaitVelocity(entity); } catch (IOException error) { throw new IllegalStateException("entity velocity observation absent", error); } }
 
     @Override public void close() { closeSocket(); if (connection != MultiplayerConnection.NEW) connection = MultiplayerConnection.DISCONNECTED; }

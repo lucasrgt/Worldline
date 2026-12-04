@@ -105,7 +105,7 @@ public final class B173RemainingFurnaceSmelts {
       }
       throw new IOException("remaining furnace Packet103 output absent");
     } finally {
-      pulse.interrupt();
+      B173Pulse.stop(pulse);
     }
   }
 
