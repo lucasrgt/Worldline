@@ -170,7 +170,7 @@ def run(pack, base, out_dir, mod_blocks=(), facts=None):
         results[name] = ev
         non_black = int(ev.get("non_black_pixels", "0"))
         no_win = ev.get("no_window", "")
-        if non_black <= 0 or "awt_headless=true" not in no_win or "display_created=false" not in no_win:
+        if non_black <= 0 or "awt_headless=1" not in no_win or "display_created=0" not in no_win:
             findings.append(finding(
                 "runtime.client-render", "render", "broken", pack.name,
                 f"invalid offscreen frame for {name}: non_black_pixels={non_black}",

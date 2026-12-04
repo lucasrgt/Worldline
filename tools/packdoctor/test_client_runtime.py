@@ -64,12 +64,13 @@ class ClientRuntimeUnitTests(unittest.TestCase):
             ev_path = d / "gui-main-menu.evidence"
             ev_path.write_text(
                 "render-evidence 1\nscene gui-main-menu\n"
-                "no_window awt_headless=true display_created=false\n"
-                "egl_platform mesa_surfaceless\nnon_black_pixels 123456\n"
+                "no_window display_created=0 env_display=unset env_wayland=unset awt_headless=1 x11_wayland_sockets=0\n"
+                "egl_platform EGL_PLATFORM_SURFACELESS_MESA\nnon_black_pixels 123456\n"
             )
             ev = client_render.parse_evidence(ev_path)
             self.assertEqual(ev["non_black_pixels"], "123456")
-            self.assertIn("mesa", ev["egl_platform"])
+            self.assertIn("SURFACELESS_MESA", ev["egl_platform"])
+            self.assertIn("awt_headless=1", ev["no_window"])
 
     def test_cli_accepts_client_runtime_render_and_matrix_flags(self):
         args = pack_doctor.parser().parse_args(
