@@ -14,6 +14,7 @@ final class DocValueCatalog {
         DocValueDomains.collect(root, values);
         DocValueCoverage.collect(root, values);
         DocValueCensus.collect(root, values);
+        DocValueBackport.collect(root, values);
         DocValueTables.collect(root, values);
         return Collections.unmodifiableMap(values);
     }

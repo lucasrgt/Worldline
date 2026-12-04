@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -95,7 +96,7 @@ final class DocValueDomainCoverage {
         for (String b : BUCKET_ORDER) {
             buckets.put(b, new long[9]);
         }
-        long[] sim = new long[9], all = new long[9];
+        long[] sim = new long[9], all = new long[9], wgLock = new long[2];
         List<String> simMissed = new ArrayList<>();
         List<long[]> simMissedNums = new ArrayList<>();
         for (String[] r : rows) {
@@ -106,6 +107,12 @@ final class DocValueDomainCoverage {
             long[] dead = deadByCls.getOrDefault(cls, new long[3]);
             addBucket(buckets.computeIfAbsent(sub, k -> new long[9]), m, b, ins, dead);
             addBucket(all, m, b, ins, dead);
+            if ("b1.7.3".equals(gk) || "b173".equals(gk)) {
+                if (DocValueClassSets.B173_WORLDGEN.contains(cls)) {
+                    wgLock[0] += b[0];
+                    wgLock[1] += b[1];
+                }
+            }
             if (ServerLockstepSubsystems.SIMULATION.contains(sub)) {
                 addBucket(sim, m, b, ins, dead);
                 simMissed.add(cls);
@@ -119,6 +126,12 @@ final class DocValueDomainCoverage {
         emitBucket("cov." + gk + ".server.sim", sim, out);
         emitBucket("cov." + gk + ".server.all", all, out);
         if ("b173".equals(gk)) {
+            DocValueFormat.put(out, "cov.b173.worldgen.lockstep_branches",
+                    DocValueFormat.ratio(wgLock[0], wgLock[1]));
+            DocValueFormat.put(out, "cov.b173.worldgen.lockstep_branches.pct",
+                    DocValueFormat.pct1(wgLock[0], wgLock[1]));
+            DocValueFormat.put(out, "cov.b173.worldgen.lockstep_branches_pct",
+                    DocValueFormat.ratioPct1(wgLock[0], wgLock[1]));
             List<Integer> order = new ArrayList<>();
             for (int i = 0; i < simMissed.size(); i++) {
                 order.add(Integer.valueOf(i));
@@ -160,6 +173,7 @@ final class DocValueDomainCoverage {
         DocValueFormat.put(out, prefix + ".reach_branches.pct2", DocValueFormat.pct2(bCov, bReach));
         DocValueFormat.put(out, prefix + ".reach_branches_pct", DocValueFormat.ratioPct1(bCov, bReach));
         DocValueFormat.put(out, prefix + ".reach_branches_pp", DocValueFormat.ppDiff1(bCov, bReach, bTot));
+        DocValueFormat.put(out, prefix + ".rem_reach_branches", DocValueFormat.comma(bReach - bCov));
         DocValueFormat.put(out, prefix + ".term_reach_branches",
                 DocValueFormat.ratio(bCov, bReach - nt));
         DocValueFormat.put(out, prefix + ".term_reach_branches_pct",
@@ -223,5 +237,47 @@ final class DocValueDomainCoverage {
                 DocValueFormat.ratioPct1(v41[0], reachTot));
         DocValueFormat.put(out, "cov.b173.worldgen.reach_pp_all42",
                 DocValueFormat.ppDiff1(v41[0], reachTot, allRawTot));
+        Path unionTsv = root.resolve("tools/harness/subsystems/worldgen-union-b173.tsv");
+        if (Files.isRegularFile(unionTsv)) {
+            long ulc = 0, ult = 0, ubc = 0, ubt = 0;
+            for (String[] r : DocValueFormat.readTsv(unionTsv, true)) {
+                if (!"ChunkProviderSky".equals(r[0])) {
+                    ulc += Long.parseLong(r[1]);
+                    ult += Long.parseLong(r[2]);
+                    ubc += Long.parseLong(r[3]);
+                    ubt += Long.parseLong(r[4]);
+                }
+            }
+            long uAllBt = ubt + skyB;
+            long uReachBt = uAllBt - db;
+            DocValueFormat.put(out, "cov.b173.worldgen.union_vanilla41_lines",
+                    DocValueFormat.ratio(ulc, ult));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_vanilla41_lines.pct",
+                    DocValueFormat.pct1(ulc, ult));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_vanilla41_lines_pct",
+                    DocValueFormat.ratioPct1(ulc, ult));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_vanilla41_branches",
+                    DocValueFormat.ratio(ubc, ubt));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_vanilla41_branches.pct",
+                    DocValueFormat.pct1(ubc, ubt));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_vanilla41_branches_pct",
+                    DocValueFormat.ratioPct1(ubc, ubt));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_all42_branches",
+                    DocValueFormat.ratio(ubc, uAllBt));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_all42_branches.pct",
+                    DocValueFormat.pct1(ubc, uAllBt));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_all42_branches_pct",
+                    DocValueFormat.ratioPct1(ubc, uAllBt));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_reach_branches",
+                    DocValueFormat.ratio(ubc, uReachBt));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_reach_branches.compact",
+                    ubc + "/" + uReachBt);
+            DocValueFormat.put(out, "cov.b173.worldgen.union_reach_branches.pct",
+                    DocValueFormat.pct1(ubc, uReachBt));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_reach_branches_pct",
+                    DocValueFormat.ratioPct1(ubc, uReachBt));
+            DocValueFormat.put(out, "cov.b173.worldgen.union_rem_reach_branches",
+                    DocValueFormat.plain(uReachBt - ubc));
+        }
     }
 }

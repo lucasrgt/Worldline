@@ -15,8 +15,13 @@ public final class DocValueTest {
         require(first.size() > 1500, "DocValueCatalog expected > 1500 computed keys");
         for (String key : java.util.List.of("subsystems.total", "unreachable.rows", "eradelta.classes",
                 "manifest.b173.vanilla.server-simulation.cases", "cov.125.client.cat.logic.dead_b",
+                "cov.b173.server.sim.rem_reach_branches", "cov.b173.worldgen.lockstep_branches",
                 "cov.b173.render.dead_b", "render.b173.scenes", "modsurface.b173.local.total")) {
             String v = first.get(key);
+            if ("cov.b173.worldgen.lockstep_branches".equals(key)) {
+                require(v != null && v.contains("/"), "Expected ratio for " + key + ", got: " + v);
+                continue;
+            }
             require(v != null && Integer.parseInt(v.replace(",", "")) > 0,
                     "Expected positive numeric value for key " + key + ", got: " + v);
         }
