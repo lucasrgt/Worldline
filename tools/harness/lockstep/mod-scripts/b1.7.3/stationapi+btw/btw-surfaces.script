@@ -1,0 +1,221 @@
+lockstep-script 3
+# Surface script for betterthanwolves-3.0.2-b1.7.3 on StationAPI:
+# All 55 BTW blocks & tile entities, HandCrank + MillStone wheat grinding, Hibachi + redstone
+# under Cauldron & Crucible cooking, Hopper & BlockDispenser & Dropper containers, Gearbox/Axle/
+# Turntable/Saw/Bellows/Pulley, HempCrop planting, CompositeBow + SteelMinecart, and /save-all.
+seed 17320132000
+rand-seed 17320132001
+dist-seed 17320132002
+math-seed 17320132003
+entity-seed 17320132004
+container-seed 17320132005
+nether-rand-seed 17320132006
+nether-dist-seed 17320132007
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+time 0
+ticks 260
+digest-every 50
+loader fabric-loader-0.19.3 73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958
+loader babric-intermediary-b1.7.3 c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15
+loader stationapi-2.0.0-alpha.6.5 2f398b25df588026bc9a53d3fcca7e55a449e5aeda670023f3ccd6acab2a1978
+loader asm-9.10.1 ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb
+loader asm-analysis-9.10.1 dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc
+loader asm-commons-9.10.1 6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895
+loader asm-tree-9.10.1 3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b
+loader asm-util-9.10.1 1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c
+loader sponge-mixin-0.17.3 9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12f53fae89d99d41
+loader log4j-api-2.17.2 09351b5a03828f369cdcff76f4ed39e6a6fc20f24f046935d0b28ef5152f8ce4
+loader log4j-core-2.17.2 5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646
+loader log4j-slf4j18-impl-2.17.2 1696ef4dd26a6c2b8a11646882e5210ccb9887600f317b153f9963b629f23c06
+loader slf4j-api-2.0.9 0818930dc8d7debb403204611691da58e49d42c50b6ffcfdce02dadb7c3c2b6c
+loader guava-33.2.1 452b2d9787b7d366fa8cf5ed9a1c40404542d05effa7a598da03bbbbb76d9f31
+loader failureaccess-1.0.2 8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064
+loader gson-2.10.1 4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593
+loader commons-lang3-3.12.0 d919d904486c037f8d193412da0c92e22a9fa24230b9d67a57855c5c31c7e94e
+loader commons-io-2.11.0 961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c723cea9bc210908
+mod betterthanwolves-3.0.2-b1.7.3 c38274bd063c893a69c990691bbf37cf9234df7874d3db351cf818f32b648075
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 17320132008
+@ 4 login 1 alice 1
+@ 7 login 2 bob 0
+@ 12 set -8 89 2 1 0
+@ 12 set -8 90 2 betterthanwolves-3.0.2-b1.7.3:wolves.anchor 0
+@ 13 set -6 89 2 1 0
+@ 13 set -6 90 2 betterthanwolves-3.0.2-b1.7.3:wolves.anvil 0
+@ 14 set -4 89 2 1 0
+@ 14 set -4 90 2 betterthanwolves-3.0.2-b1.7.3:wolves.anvil_frame 0
+@ 15 set -2 89 2 1 0
+@ 15 set -2 90 2 betterthanwolves-3.0.2-b1.7.3:wolves.automatic_anvil 0
+@ 16 set 0 89 2 1 0
+@ 16 set 0 90 2 betterthanwolves-3.0.2-b1.7.3:wolves.axle_block 0
+@ 17 set 2 89 2 1 0
+@ 17 set 2 90 2 betterthanwolves-3.0.2-b1.7.3:wolves.beamLight 0
+@ 18 set 4 89 2 1 0
+@ 18 set 4 90 2 betterthanwolves-3.0.2-b1.7.3:wolves.bellows 0
+@ 19 set 6 89 2 1 0
+@ 19 set 6 90 2 betterthanwolves-3.0.2-b1.7.3:wolves.block_dispenser 0
+@ 20 set -8 89 4 1 0
+@ 20 set -8 90 4 betterthanwolves-3.0.2-b1.7.3:wolves.block_of_grates 0
+@ 21 set -6 89 4 1 0
+@ 21 set -6 90 4 betterthanwolves-3.0.2-b1.7.3:wolves.block_of_steel 0
+@ 22 set -4 89 4 1 0
+@ 22 set -4 90 4 betterthanwolves-3.0.2-b1.7.3:wolves.block_of_wicker 0
+@ 23 set -2 89 4 1 0
+@ 23 set -2 90 4 betterthanwolves-3.0.2-b1.7.3:wolves.buddyBlock 0
+@ 24 set 0 89 4 1 0
+@ 24 set 0 90 4 betterthanwolves-3.0.2-b1.7.3:wolves.cauldron 0
+@ 25 set 2 89 4 1 0
+@ 25 set 2 90 4 betterthanwolves-3.0.2-b1.7.3:wolves.cement 0
+@ 26 set 4 89 4 1 0
+@ 26 set 4 90 4 betterthanwolves-3.0.2-b1.7.3:wolves.companion_cube 0
+@ 27 set 6 89 4 1 0
+@ 27 set 6 90 4 betterthanwolves-3.0.2-b1.7.3:wolves.converter 0
+@ 28 set -8 89 6 1 0
+@ 28 set -8 90 6 betterthanwolves-3.0.2-b1.7.3:wolves.conveyor 0
+@ 29 set -6 89 6 1 0
+@ 29 set -6 90 6 betterthanwolves-3.0.2-b1.7.3:wolves.conveyor_extender 0
+@ 30 set -4 89 6 1 0
+@ 30 set -4 90 6 betterthanwolves-3.0.2-b1.7.3:wolves.corner 0
+@ 31 set -2 89 6 1 0
+@ 31 set -2 90 6 betterthanwolves-3.0.2-b1.7.3:wolves.crucible 0
+@ 32 set 0 89 6 1 0
+@ 32 set 0 90 6 betterthanwolves-3.0.2-b1.7.3:wolves.detector_block 0
+@ 33 set 2 89 6 1 0
+@ 33 set 2 90 6 betterthanwolves-3.0.2-b1.7.3:wolves.detector_rail_obsidian 0
+@ 34 set 4 89 6 1 0
+@ 34 set 4 90 6 betterthanwolves-3.0.2-b1.7.3:wolves.detector_rail_wood 0
+@ 35 set 6 89 6 1 0
+@ 35 set 6 90 6 betterthanwolves-3.0.2-b1.7.3:wolves.dropper 0
+@ 36 set -8 89 8 1 0
+@ 36 set -8 90 8 betterthanwolves-3.0.2-b1.7.3:wolves.gear_box 0
+@ 37 set -6 89 8 1 0
+@ 37 set -6 90 8 betterthanwolves-3.0.2-b1.7.3:wolves.hand_crank 0
+@ 38 set -4 89 8 1 0
+@ 38 set -4 90 8 betterthanwolves-3.0.2-b1.7.3:wolves.hibachi 0
+@ 39 set -2 89 8 1 0
+@ 39 set -2 90 8 betterthanwolves-3.0.2-b1.7.3:wolves.hopper 0
+@ 40 set 0 89 8 1 0
+@ 40 set 0 90 8 betterthanwolves-3.0.2-b1.7.3:wolves.input_bus 0
+@ 41 set 2 89 8 1 0
+@ 41 set 2 90 8 betterthanwolves-3.0.2-b1.7.3:wolves.lens 0
+@ 42 set 4 89 8 1 0
+@ 42 set 4 90 8 betterthanwolves-3.0.2-b1.7.3:wolves.light_bulb_off 0
+@ 43 set 6 89 8 1 0
+@ 43 set 6 90 8 betterthanwolves-3.0.2-b1.7.3:wolves.light_bulb_on 0
+@ 44 set -8 89 10 1 0
+@ 44 set -8 90 10 betterthanwolves-3.0.2-b1.7.3:wolves.machine_power_input 0
+@ 45 set -6 89 10 1 0
+@ 45 set -6 90 10 betterthanwolves-3.0.2-b1.7.3:wolves.mill_stone 0
+@ 46 set -4 89 10 1 0
+@ 46 set -4 90 10 betterthanwolves-3.0.2-b1.7.3:wolves.moulding 0
+@ 47 set -2 89 10 1 0
+@ 47 set -2 90 10 betterthanwolves-3.0.2-b1.7.3:wolves.omni_slab 0
+@ 48 set 0 89 10 1 0
+@ 48 set 0 90 10 betterthanwolves-3.0.2-b1.7.3:wolves.output_bus 0
+@ 49 set 2 89 10 1 0
+@ 49 set 2 90 10 betterthanwolves-3.0.2-b1.7.3:wolves.panel_bricks 0
+@ 50 set 4 89 10 1 0
+@ 50 set 4 90 10 betterthanwolves-3.0.2-b1.7.3:wolves.panel_cbble 0
+@ 51 set 6 89 10 1 0
+@ 51 set 6 90 10 betterthanwolves-3.0.2-b1.7.3:wolves.panel_mossy 0
+@ 52 set -8 89 12 1 0
+@ 52 set -8 90 12 betterthanwolves-3.0.2-b1.7.3:wolves.panel_planks 0
+@ 53 set -6 89 12 1 0
+@ 53 set -6 90 12 betterthanwolves-3.0.2-b1.7.3:wolves.panel_sandstone 0
+@ 54 set -4 89 12 1 0
+@ 54 set -4 90 12 betterthanwolves-3.0.2-b1.7.3:wolves.panel_stone 0
+@ 55 set -2 89 12 1 0
+@ 55 set -2 90 12 betterthanwolves-3.0.2-b1.7.3:wolves.panel_stone_s 0
+@ 56 set 0 89 12 1 0
+@ 56 set 0 90 12 betterthanwolves-3.0.2-b1.7.3:wolves.planter 0
+@ 57 set 2 89 12 1 0
+@ 57 set 2 90 12 betterthanwolves-3.0.2-b1.7.3:wolves.platform 0
+@ 58 set 4 89 12 1 0
+@ 58 set 4 90 12 betterthanwolves-3.0.2-b1.7.3:wolves.pulley 0
+@ 59 set 6 89 12 1 0
+@ 59 set 6 90 12 betterthanwolves-3.0.2-b1.7.3:wolves.rope 0
+@ 60 set -8 89 14 1 0
+@ 60 set -8 90 14 betterthanwolves-3.0.2-b1.7.3:wolves.saw 0
+@ 61 set -6 89 14 1 0
+@ 61 set -6 90 14 betterthanwolves-3.0.2-b1.7.3:wolves.stone_slab_block 0
+@ 62 set -4 89 14 1 0
+@ 62 set -4 90 14 betterthanwolves-3.0.2-b1.7.3:wolves.turntable 0
+@ 63 set -2 89 14 1 0
+@ 63 set -2 90 14 betterthanwolves-3.0.2-b1.7.3:wolves.unfired_pottery 0
+@ 64 set 0 89 14 1 0
+@ 64 set 0 90 14 betterthanwolves-3.0.2-b1.7.3:wolves.vase 0
+@ 65 set 2 89 14 1 0
+@ 65 set 2 90 14 minecraft:wolves.pressure_plate_obsidian 0
+@ 70 pitem 1 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.composite_bow 1 0
+@ 71 pitem 1 0 0 0 minecraft:wolves.broad_head_arrow 16 0
+@ 72 pitem 1 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.bucket_cement 1 0
+@ 73 pitem 1 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.water_wheel_item 1 0
+@ 74 pitem 1 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.wind_mill_item 1 0
+@ 75 pitem 1 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.steel_minecart 1 0
+@ 76 pitem 1 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.refined_pick_axe 1 0
+@ 77 pitem 1 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.refined_mattock 1 0
+@ 78 pitem 1 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.foul_food 2 0
+@ 72 pitem 2 0 0 0 296 8 0
+@ 73 pitem 2 0 0 0 minecraft:wolves.nether_coal 4 0
+@ 74 pitem 2 0 0 0 minecraft:wolves.hemp_seeds 4 0
+@ 75 pitem 2 0 0 0 minecraft:wolves.gear 4 0
+@ 76 pitem 2 0 0 0 minecraft:wolves.dung 4 0
+@ 77 pitem 2 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.soul_filter 1 0
+@ 78 pitem 2 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.wicker_weaving 1 0
+@ 79 pitem 2 0 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.refined_battle_axe 1 0
+@ 85 pset 2 1 -1 0 betterthanwolves-3.0.2-b1.7.3:wolves.hibachi 0
+@ 86 pset 2 2 -1 0 76 5
+@ 87 pset 2 1 1 0 0 0
+@ 88 pset 2 1 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.cauldron 0
+@ 91 place 2 1 0 0 1
+@ 94 click 2 55 0 0
+@ 96 click 2 0 0 0
+@ 98 close 2
+@ 101 pset 2 -1 1 0 0 0
+@ 102 pset 2 -1 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.mill_stone 0
+@ 103 pset 2 -2 0 0 betterthanwolves-3.0.2-b1.7.3:wolves.hand_crank 0
+@ 106 place 2 -1 0 0 1
+@ 109 click 2 30 0 0
+@ 111 click 2 0 0 0
+@ 113 close 2
+@ 116 place 2 -2 0 0 1
+@ 124 place 2 -2 0 0 1
+@ 129 pset 2 0 0 2 0 0
+@ 130 pset 2 0 -1 2 betterthanwolves-3.0.2-b1.7.3:wolves.planter 0
+@ 132 slot 2 2
+@ 134 place 2 0 -1 2 1
+@ 137 pset 2 0 1 -2 0 0
+@ 138 pset 2 0 0 -2 betterthanwolves-3.0.2-b1.7.3:wolves.hopper 0
+@ 141 place 2 0 0 -2 1
+@ 144 click 2 58 0 0
+@ 146 click 2 0 0 0
+@ 148 close 2
+@ 151 pset 2 2 1 1 0 0
+@ 152 pset 2 2 0 1 betterthanwolves-3.0.2-b1.7.3:wolves.anvil 0
+@ 155 place 2 2 0 1 1
+@ 158 close 2
+@ 159 pset 2 2 1 -1 0 0
+@ 160 pset 2 2 0 -1 betterthanwolves-3.0.2-b1.7.3:wolves.crucible 0
+@ 161 place 2 2 0 -1 1
+@ 163 close 2
+@ 162 slot 1 0
+@ 164 look 1 90 -5 1
+@ 166 use-air 1
+@ 170 pset 1 1 -1 0 betterthanwolves-3.0.2-b1.7.3:wolves.detector_rail_obsidian 0
+@ 172 slot 1 5
+@ 174 place 1 1 -1 0 1
+@ 178 slot 1 2
+@ 180 place 1 -1 -1 0 1
+@ 184 pset 1 0 0 2 betterthanwolves-3.0.2-b1.7.3:wolves.block_of_steel 0
+@ 186 slot 1 6
+@ 188 dig-start 1 0 0 2 1
+@ 198 dig-finish 1 0 0 2 1
+@ 204 spawn 4 ~1 -4 betterthanwolves-3.0.2-b1.7.3:wolves:WaterWheel 0
+@ 206 spawn 6 ~1 -4 betterthanwolves-3.0.2-b1.7.3:wolves:WindMill 0
+@ 208 spawn 8 ~1 -4 betterthanwolves-3.0.2-b1.7.3:wolves:SteelMinecart 0
+@ 210 spawn 4 ~3 -6 betterthanwolves-3.0.2-b1.7.3:wolves:FallingAnvil 0
+@ 245 chat 1 /save-all
