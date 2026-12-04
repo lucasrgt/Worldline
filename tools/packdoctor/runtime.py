@@ -77,6 +77,10 @@ def run(pack, mods, args):
             args._matrix_data = matrix
             findings += m_findings
             checks += m_checks
+            if m_findings:
+                checks.append(check("boot", "crash", "Boot the pack on the official server", "runtime", "ran",
+                                    f"the pack does not boot; {runner.count} runs isolated problems via group testing"))
+                return findings, checks, []
         culprits = triage(runner, ids, head, boot)
         findings += runtime_checks.boot_findings(boot, culprits, facts)
         checks.append(check("boot", "crash", "Boot the pack on the official server", "runtime", "ran",

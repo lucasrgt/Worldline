@@ -57,13 +57,18 @@ def _driver():
     if not (runner_classes / "RenderRunner.class").is_file():
         subprocess.run(["java", "-Xmx1g", str(ROOT / "tools/harness/render/RenderOracle.java"),
                         "--compile-only"], cwd=ROOT, check=True)
-    source = HERE / "PackRenderTrial.java"
-    key = sha256(source.read_bytes() + str(runner_classes.stat().st_mtime_ns).encode()).hexdigest()[:16]
+    driver_src = [HERE / "PackRenderTrial.java", HERE / "OfficialPackRenderMain.java",
+                  HERE / "OfficialPackRenderGame.java", HERE / "OfficialPackRenderReflect.java"]
+    key = sha256(b"".join(p.read_bytes() for p in driver_src) + str(runner_classes.stat().st_mtime_ns).encode()).hexdigest()[:16]
     out = RENDER_DRIVER / key
     if not (out / "PackRenderTrial.class").is_file():
         out.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["javac", "-J-Xmx1g", "-cp", str(runner_classes), "-d", str(out), str(source)],
-                       cwd=ROOT, check=True)
+        subprocess.run([
+            "javac", "-J-Xmx1g",
+            "--add-exports", "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+            "--add-exports", "java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED",
+            "-cp", str(runner_classes), "-d", str(out), str(HERE / "PackRenderTrial.java")
+        ], cwd=ROOT, check=True)
     return out, runner_classes
 
 
@@ -140,7 +145,10 @@ def run(pack, base, out_dir, mod_blocks=(), facts=None):
 
     tools, runner_classes = _driver()
     proc = subprocess.run(
-        ["java", "-Xmx1g", "-cp", os.pathsep.join(map(str, (tools, runner_classes))),
+        ["java", "-Xmx1g",
+         "--add-exports", "java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED",
+         "--add-exports", "java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED",
+         "-cp", os.pathsep.join(map(str, (tools, runner_classes))),
          "PackRenderTrial", str(out_dir), str(props_path), *map(str, scenes)],
         cwd=ROOT, capture_output=True, text=True, timeout=1200)
     log_text = (out_dir / "render.log").read_text(errors="replace") if (out_dir / "render.log").is_file() else ""
