@@ -133,12 +133,12 @@ def run(pack, args, server_registry=None):
         culprits = [ids[i] for i in minimize(len(ids), fails, prove_smallest=False)]
         if not culprits:
             culprits = ids or [pack.name]
-        exc, msg, mod_name, method = cause
+        exc, msg, mod_name, cls, method = cause
         for mod in culprits:
             findings.append(finding(
                 "runtime.client-boot", "crash", "broken", mod,
                 f"client does not boot: {exc or 'exit ' + str(boot.returncode)} {msg}".strip(),
-                root=f"client-boot:{mod}", kind="runtime", cls=mod_name, method=method, mods=culprits,
+                root=f"client-boot:{mod}", kind="runtime", cls=cls, method=method, mods=culprits,
                 evidence=boot.log_text().splitlines()[-12:],
                 repro={"mods": culprits, "steps": [f"Run ClientLockstep on {base} with {', '.join(culprits)}."]},
                 fix="Inspect the client exception and ensure client/universal jars and configs match the base."))
@@ -158,11 +158,11 @@ def run(pack, args, server_registry=None):
     smoke_s = smoke_script(base, client_rows, ids, max(16, ticks))
     smoke = runner.trial(ids, smoke_s, "smoke")
     if not _client_booted(smoke, max(16, ticks)):
-        exc, msg, mod_name, method = runtime_checks.cause(smoke, facts)
+        exc, msg, mod_name, cls, method = runtime_checks.cause(smoke, facts)
         findings.append(finding(
             "runtime.client-smoke", "crash", "broken", mod_name if mod_name != "-" else pack.name,
             f"client smoke failed: {exc or 'exit ' + str(smoke.returncode)} {msg}".strip(),
-            root="client-smoke", kind="runtime", cls=mod_name, method=method,
+            root="client-smoke", kind="runtime", cls=cls, method=method,
             evidence=smoke.log_text().splitlines()[-12:],
             fix="Check mod rendering, tile-entity rendering, or tick exceptions under ClientLockstep."))
         checks.append(check("client-smoke", "crash", "Scripted client smoke with rendered frames",

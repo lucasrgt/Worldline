@@ -213,16 +213,16 @@ def run_server_matrix(runner, ids, head, registry=None):
         if runtime_checks.harness_problem(t):
             raise RuntimeError(f"harness refused matrix run: {runtime_checks.harness_problem(t)}")
         if not runtime_checks.booted(t):
-            exc, msg, culprit, method = runtime_checks.cause(t, runner.facts)
+            exc, msg, culprit, cls, method = runtime_checks.cause(t, runner.facts)
             reason = f"boot failed: {exc or 'crash'} {msg}".strip()
-            detail_map[frozenset(closed)] = (reason, t, culprit, method)
+            detail_map[frozenset(closed)] = (reason, t, culprit, cls, method)
             return False, reason
         if runner.inspector and registry is not None:
             r_rows = scripts.registry(t.lines("r ")) or registry
             r_finds = runtime_checks.recipes(t, r_rows, runner.facts)
             if r_finds:
                 reason = f"runtime recipe conflict: {r_finds[0]['title']}"
-                detail_map[frozenset(closed)] = (reason, t, r_finds[0]["mod"], r_finds[0]["method"])
+                detail_map[frozenset(closed)] = (reason, t, r_finds[0]["mod"], r_finds[0]["class"], r_finds[0]["method"])
                 return False, reason
         return True, "booted ok"
 
@@ -240,12 +240,11 @@ def matrix_findings(matrix, detail_map, closure_fn, facts=None):
     out = []
     for (single,) in matrix["isolatedSingles"]:
         key = frozenset(closure_fn([single]))
-        reason, t, _, method = detail_map.get(key, ("failed standalone runtime check", None, single, "-"))
-        cls = "-"
+        reason, t, _, cls, method = detail_map.get(key, ("failed standalone runtime check", None, single, "-", "-"))
         if t is not None:
-            _, _, culprit, method = runtime_checks.cause(t, facts or {})
-            if culprit != "-":
-                cls = culprit
+            _, _, _, caused_cls, caused_method = runtime_checks.cause(t, facts or {})
+            if caused_cls != "-":
+                cls, method = caused_cls, caused_method
         out.append(finding(
             "runtime.boot", "crash", "broken", single, f"isolated single-mod regression: {reason}",
             root=f"matrix:single:{single}", kind="runtime", cls=cls, method=method, mods=[single],
@@ -255,7 +254,7 @@ def matrix_findings(matrix, detail_map, closure_fn, facts=None):
     for pair in matrix["isolatedPairs"]:
         a, b = sorted(pair)
         key = frozenset(closure_fn(pair))
-        reason, _, _, _ = detail_map.get(key, ("mods pass alone but fail when combined", None, "-", "-"))
+        reason = detail_map[key][0] if key in detail_map else "mods pass alone but fail when combined"
         root = "matrix:pair:" + sha1(f"{a}\0{b}".encode()).hexdigest()[:10]
         for mod in (a, b):
             other = b if mod == a else a
@@ -269,7 +268,7 @@ def matrix_findings(matrix, detail_map, closure_fn, facts=None):
     for group in matrix["isolatedGroups"]:
         mods = sorted(group)
         key = frozenset(closure_fn(mods))
-        reason, _, _, _ = detail_map.get(key, ("group fails only when all members are present", None, "-", "-"))
+        reason = detail_map[key][0] if key in detail_map else "group fails only when all members are present"
         root = "matrix:group:" + sha1("\0".join(mods).encode()).hexdigest()[:10]
         for mod in mods:
             out.append(finding(
