@@ -1,0 +1,8 @@
+# Protocol 29 suite (1.2.5, forge-1.2.5, mod-scoped): frozen official signals and digests.
+# Every row ran twice sequentially against official minecraft-1.2.5-server.jar.
+scenario	pillar	signature	signal
+p29-forge-login-handshake	forge-login	60a1393adbc6a9b171aabc3c93609535281d9495a5e5f85412a95327683cfd2a	kicks=3(noForge+negLen+no4096),mods=2,has4096=true,login=dim0
+p29-forge-custom-payload-channels	forge-custom-payload	806a8fb6d57f678ddadc1db72d4f2b5b4babe7518534e04ab8100985cb7bcb42	channels=REGISTER+UNREGISTER(WL:FORGE+WL:FML),roundtrip=2handlers
+p29-forge-missing-mods-kick	forge-login	56809513834f9f76b811b1809f9a993640203996b6a385916a94f42f1c26bd47	missingMods=type3(empty+wrongVer)->disconnect,healthy=true
+p29-forge-tile-entity-0x84	forge-tile-entity	68af1eeb67c0cc9b081677134b18f70056dbf7223eb0a6299986a54056429b94	0x84=init(1,101,202,303)+c2s(7,11,22,1033)+viewerSync+warn
+p29-forge-dimension-and-entity-spawn	forge-dim-entity	4973fe7fc2756b167eeea5225487a9f5fb71f4afc25845ef13fa6bfeee644c63	entitySpawn=type200+thrower+ISpawnHandler,dimTransfer=0->-1->0+FML

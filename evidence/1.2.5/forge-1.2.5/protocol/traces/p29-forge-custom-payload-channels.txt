@@ -1,0 +1,6 @@
+scenario=p29-forge-custom-payload-channels
+register=ACTIVE:WL:FORGE:forge=true:fml=false|ACTIVE:WL:FML:forge=true:fml=true
+forge_roundtrip=PONG:alpha:forge=true:fml=true
+fml_roundtrip=FML_ECHO:beta:player=ForgeChan:active=true
+unregister_forge=ACTIVE:WL:FORGE:forge=false:fml=false|FML_ECHO:gamma:player=ForgeChan:active=true
+unregister_fml=FML_ECHO:delta:player=ForgeChan:active=false|ACTIVE:WL:FML:forge=true:fml=true

@@ -28,10 +28,10 @@ PIN via `VerifyReceipt`. All 33 scenarios are frozen on canonical Temurin 8
 ## Usage
 
 ```text
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--fast] [--scenario <id>]
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java dry-run [--scenario <id>]
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze
-WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java coverage [--scenario <id>]
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify [--variant vanilla|forge-1.2.5] [--fast] [--scenario <id>]
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java dry-run [--variant vanilla|forge-1.2.5] [--scenario <id>]
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java freeze [--variant vanilla|forge-1.2.5]
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java coverage [--variant vanilla|forge-1.2.5] [--scenario <id>]
 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java selftest
 ```
 
@@ -218,10 +218,11 @@ All 18 previously uncovered `Packet*` classes (`Packet9Respawn`, `Packet11Player
 
 ## Honest gaps
 
-- **Forge runtime responses on `0xFA`:** This PIN exercises the untouched vanilla 1.2.5 dedicated
-  server (`variant=vanilla`), where `NetHandler.a(gl)` is a no-op. Server-side `REGISTER`
-  channel tracking, S2C `0xFA` `"REGISTER"` / `"Forge"` mod-list negotiation, and mod-dispatched
-  custom payloads only fire when Forge 3.3.8.152 (and network mods) are installed on the server.
+- **Forge runtime responses on `0xFA`:** The vanilla PIN exercises the untouched 1.2.5 dedicated
+  server (`variant=vanilla`), where `NetHandler.a(gl)` is a no-op. Server-side `REGISTER`/
+  `UNREGISTER` tracking, S2C `0xFA` `"REGISTER"` / `"Forge"` mod-list negotiation, missing-mod kicks,
+  Forge `PacketEntitySpawn`, and mod-dispatched custom payloads run in the dedicated
+  [`1.2.5/forge-1.2.5/protocol`](#forge-125-protocol-suite-125forge-125protocol) variant below.
 - **Client-side multiplayer hooks (`14` rows in `mod-surface-1.2.5.tsv`):** While this suite drives
   the server-side wire producers (`0x69`, `0x12`, `0x1F..0x22`, `0x1C`, `0x17`, `0x26`, `0x2A`,
   `0x08`, `0x67+NBT`) on the official server JAR, the 14 client-only receiver methods
@@ -241,8 +242,8 @@ All 18 previously uncovered `Packet*` classes (`Packet9Respawn`, `Packet11Player
   1.2.5 entity registers those types via `DataWatcher.addObject`.
 - **Mod-extended `0x84` actions and NBT tile-entity payloads:** Vanilla 1.2.5 `Packet132TileEntityData`
   carries three fixed `int` fields (`c1..c3`) and only `TileEntityMobSpawner` (`action=1`) emits
-  it. Custom mod tile-entity actions and Forge-added tile-entity packet subclasses require a
-  modded server variant.
+  it. Forge 3.3.8.152 `TileEntity.onDataPacket(qq, vp)` dispatch for custom actions is covered in
+  [`1.2.5/forge-1.2.5/protocol`](#forge-125-protocol-suite-125forge-125protocol) (`p29-forge-tile-entity-0x84`).
 - **Online-mode authentication and RCON/Query:** All scenarios run with `online-mode=false` (`0x02`
   reply `"-"`) so no network access to Mojang auth servers is required, and without RCON/GS4 query
   sockets.
@@ -250,3 +251,104 @@ All 18 previously uncovered `Packet*` classes (`Packet9Respawn`, `Packet11Player
   `Packet*` classes, server-only methods run (`writePacketData` for S2C packets, `readPacketData`
   for C2S packets), while the unused opposite-direction serializer methods remain unexecuted on a
   dedicated server JAR.
+
+## Forge 1.2.5 protocol suite (`1.2.5/forge-1.2.5/protocol`)
+
+Worldline pins a dedicated Protocol 29 Forge variant (`1.2.5/forge-1.2.5/protocol`) under
+[`evidence/1.2.5/forge-1.2.5/protocol/`](../../evidence/1.2.5/forge-1.2.5/protocol/suite.tsv),
+leaving `1.2.5/vanilla/protocol` unchanged. Each scenario overlays
+`forge-3.3.8.152-server-1.2.5` (`1642ef6d...`) onto the official `minecraft-1.2.5-server.jar`
+with the reproducible first-party probe mod `worldline-probe-forge-125`
+(`639198ec...`, source under [`mods/probes/forge125/`](../../mods/probes/forge125/)) on canonical
+Temurin 8 (`temurin-1.8.0_514-b01`, `-XX:+UnlockExperimentalVMOptions -XX:hashCode=2`), running
+twice sequentially per scenario (`evidence.sha256=24005e19bebe9232e15468cc8217546cde84f8c06176223aed14279b29ef62e8`).
+
+```text
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java verify --variant forge-1.2.5 [--fast]
+WORLDLINE_TWIN_JAVA=local/toolchains/jdk8 java -Xmx1g tools/harness/protocol125/Protocol29Oracle.java coverage --variant forge-1.2.5
+```
+
+### Frozen Forge scenarios (5 scenarios, 2/2 runs each)
+
+| # | Scenario | Pillar | Forge packets and handlers exercised | Frozen SHA-256 |
+| ---: | --- | --- | --- | --- |
+| 1 | `p29-forge-login-handshake` | `forge-login` | Vanilla kick, `Size: -1` kick, non-4096 kick, `0xFA` `REGISTER` (`WL:FORGE`/`WL:FML`), `PacketModList` (`has4096=true`), `LOGIN_READY` | `60a1393adbc6a9b171aabc3c93609535281d9495a5e5f85412a95327683cfd2a` |
+| 2 | `p29-forge-custom-payload-channels` | `forge-custom-payload` | `REGISTER` / `UNREGISTER` sub-packets, `MessageManager` / `IPacketHandler` (`WL:FORGE`), `BaseMod.onPacket250Received` (`WL:FML`) | `806a8fb6d57f678ddadc1db72d4f2b5b4babe7518534e04ab8100985cb7bcb42` |
+| 3 | `p29-forge-missing-mods-kick` | `forge-login` | `PacketMissingMods` (`0xFA` `"Forge"` type `3`) on empty mod list and mismatched probe version, `left the game.` chat, post-kick login health | `56809513834f9f76b811b1809f9a993640203996b6a385916a94f42f1c26bd47` |
+| 4 | `p29-forge-tile-entity-0x84` | `forge-tile-entity` | Probe `TileEntity` initial `0x84` (`1,101,202,303`), C2S `0x84` -> `onDataPacket` (`7,11,22,1033`), missing-TE server warning, second-client chunk sync | `68af1eeb67c0cc9b081677134b18f70056dbf7223eb0a6299986a54056429b94` |
+| 5 | `p29-forge-dimension-and-entity-spawn` | `forge-dim-entity` | `0xFA` `"Forge"` type `1` `PacketEntitySpawn` (`typeID=200`, `DataWatcher`, `IThrowableEntity`, `ISpawnHandler`), `0x1D` destroy, Overworld <-> Nether `0x09` + `onClientDimensionChanged` | `4973fe7fc2756b167eeea5225487a9f5fb71f4afc25845ef13fa6bfeee644c63` |
+
+### Verified Forge 3.3.8.152 bytecode findings
+
+- **Forge 4096 block-change wire width (`vf.class` / `Packet53BlockChange`):** Forge build
+  `#136+` widens `Packet53BlockChange` (`0x35`) `blockId` on the wire from an unsigned byte to a
+  4-byte `int`, so `--variant forge-1.2.5` decodes `0x35` with a 4-byte block ID while `vanilla`
+  keeps the 1-byte layout.
+- **`0xFA` Forge/FML login negotiation (`PacketHandlerServer`, `PacketModList`,
+  `PacketMissingMods`):** `NetLoginHandler` expects `Packet1Login.serverMode == 68066119`
+  (`0x040EA547`), otherwise disconnecting with `"This server requires you to have Minecraft Forge
+  installed. http://MinecraftForge.net/"`. C2S `PacketModList` (`"Forge"` type `2`) checks
+  negative mod-list sizes (`"Invalid mod list response, Size: -1"`), rejects `has4096 == false`
+  (`"Must have Forge build #136+ (4096 fix) to connect to this server"`), and returns
+  `PacketMissingMods` (`"Forge"` type `3`) when required `NetworkMod.clientSideRequired()` entries
+  are missing or mismatched, closing the socket and broadcasting `§e<user> left the game.` to active
+  clients without emitting a disconnect log line.
+- **Custom channel registration (`MessageManager` vs `FMLServerHandler`):**
+  `MessageManager.getInstance().registerChannel` / `unregisterChannel` emit S2C `0xFA`
+  `"REGISTER"` / `"UNREGISTER"` payloads and track per-connection Forge `IPacketHandler` targets
+  independently of `ModLoader.registerPacketChannel` / `ModLoader.isChannelActive` (`WL:FML`).
+- **`0x84` tile-entity dispatch (`NetServerHandler.a(vp)` / `TileEntity.onDataPacket`):**
+  Forge hooks `NetServerHandler` to forward incoming `0x84` packets at existing loaded tile
+  entities to `TileEntity.onDataPacket(NetworkManager, Packet132TileEntityData)` while logging
+  `Received a TileEntityData packet for a location that did not have a TileEntity:` when no tile
+  entity exists at the target coordinates.
+- **Forge `PacketEntitySpawn` and Nether world height:** Entities registered via
+  `MinecraftForge.registerEntity` (`typeID=200`, `> 127`) emit `0xFA` `"Forge"` type `1` carrying
+  `(modId, entityId, typeId, posXYZ, yaw, pitch, yawHead, DataWatcher, throwerId, velocityXYZ)`
+  followed by custom `ISpawnHandler` data (`0x125f0125` and `"forge-spawn-probe"`). On dimension
+  transfer to Nether (`dim=-1`), `World.getHeight()` (`ge.y()`) returns `128` (`hasNoSky == true`)
+  in `Packet9Respawn (0x09)`, and `FMLServerHandler.announceDimensionChange` invokes
+  `IConnectionHandler.onClientDimensionChanged`.
+
+### JaCoCo 0.8.12 Forge protocol coverage
+
+Measured by `Protocol29Oracle.java coverage --variant forge-1.2.5` over the 5 frozen scenarios
+(`787` analyzed classes across official server, Forge 3.3.8.152, and `worldline-probe-forge-125`):
+- **Protocol and Forge handler slice (`105` classes):** `10,744 / 21,034` instructions (`51.1%`),
+  `697 / 1,662` branches (`41.9%`), `2,396 / 4,804` lines (`49.9%`), `417 / 907` methods
+  (`46.0%`), `42 / 74` packet classes.
+- **Total overlaid archive (`787` classes):** `69,867 / 232,253` instructions (`30.1%`),
+  `4,237 / 22,989` branches (`18.4%`), `12,132 / 39,278` lines (`30.9%`), `2,183 / 6,549`
+  methods (`33.3%`).
+
+| Class | Instructions | Branches | Lines | Methods |
+| --- | ---: | ---: | ---: | ---: |
+| `forge/ForgeHooksServer` | `150 / 168` | `11 / 12` | `39 / 43` | `5 / 6` |
+| `forge/PacketHandlerServer` | `360 / 413` | `24 / 28` | `68 / 78` | `6 / 7` |
+| `forge/MessageManager` | `185 / 241` | `16 / 28` | `46 / 61` | `10 / 13` |
+| `forge/MessageManager.ConnectionInstance` | `164 / 273` | `10 / 34` | `42 / 65` | `8 / 11` |
+| `forge/packets/PacketEntitySpawn` | `215 / 306` | `12 / 26` | `49 / 66` | `3 / 5` |
+| `forge/packets/PacketModList` | `120 / 238` | `11 / 24` | `28 / 45` | `4 / 5` |
+| `forge/packets/PacketMissingMods` | `8 / 10` | `1 / 2` | `3 / 3` | `2 / 2` |
+| `forge/packets/PacketOpenGUI` | `0 / 184` | `0 / 2` | `0 / 35` | `0 / 6` |
+| `cpw/mods/fml/server/FMLServerHandler` | `363 / 721` | `32 / 80` | `84 / 154` | `28 / 44` |
+| `cpw/mods/fml/common/FMLCommonHandler` | `449 / 842` | `27 / 54` | `105 / 186` | `26 / 37` |
+| `net/minecraft/src/Packet132TileEntityData` | `92 / 92` | `0 / 0` | `30 / 30` | `6 / 6` |
+| `net/minecraft/src/Packet250CustomPayload` | `63 / 63` | `3 / 6` | `16 / 16` | `5 / 5` |
+| `mod_WorldlineForgeProto` | `378 / 388` | `21 / 36` | `73 / 76` | `12 / 12` |
+| `WorldlineProbeForgeTileEntity` | `158 / 223` | `2 / 14` | `29 / 47` | `4 / 10` |
+| `WorldlineProbeForgeEntity` | `74 / 131` | `0 / 6` | `24 / 40` | `6 / 10` |
+
+### Remaining uncovered Forge protocol branches
+
+- **`forge/packets/PacketOpenGUI` (`0 / 184` instructions, `0 / 6` methods):** Server-side mod GUI
+  opening (`EntityPlayer.openGui` -> `"Forge"` type `4`) is not yet wired to a probe `IGuiHandler`
+  container scenario in the 5-scenario Forge baseline.
+- **Client-side deserializers (`PacketEntitySpawn`, `PacketModList`, `PacketMissingMods`):**
+  `readData` / `execute` halves and non-throwable (`throwerId == 0`) branches execute on a client
+  JVM rather than a dedicated server.
+- **Diagnostic and static-helper branches (`PacketHandlerServer`, `MessageManager`):** `DEBUG`
+  logging branches, static `sendPacket` helper overloads, and unused channel cleanup branches remain
+  unexercised in the current 5 scenarios.
+- **Vanilla packet baseline (`32 / 74` packet classes at `0` methods in the Forge run):** Unchanged
+  vanilla packet IDs remain covered by `1.2.5/vanilla/protocol` (`68 / 68` concrete vanilla packets).

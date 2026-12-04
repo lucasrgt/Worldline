@@ -4,18 +4,23 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
  * Runs Protocol 29 scenarios once each with the JaCoCo 0.8.12 runtime agent attached to the
- * untouched official 1.2.5 server JAR, generates CSV/XML reports, and summarizes protocol-class
- * coverage mapped via local RetroMCP 1.2.5 tiny mappings.
+ * untouched official 1.2.5 server JAR (plus optional Forge/probe archives), generates CSV/XML
+ * reports, and summarizes protocol-class coverage mapped via local RetroMCP 1.2.5 tiny mappings.
  */
 final class Protocol29Coverage {
   private static final String VERSION = "0.8.12";
@@ -30,6 +35,11 @@ final class Protocol29Coverage {
 
   static void run(Path root, Path workDir, Path serverJar, List<Protocol29Scenario.Spec> specs)
       throws Exception {
+    run(root, workDir, serverJar, Collections.<Path>emptyList(), specs);
+  }
+
+  static void run(Path root, Path workDir, Path serverJar, List<Path> extraClassFiles,
+      List<Protocol29Scenario.Spec> specs) throws Exception {
     Path agent = jacocoJar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
     Path cli = jacocoJar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar");
     Path covDir = workDir.resolve("coverage");
@@ -54,17 +64,54 @@ final class Protocol29Coverage {
       activeAgentArg = null;
     }
 
-    runCliReport(root, cli, exec, serverJar, csv, xml);
+    Path classTarget = extraClassFiles.isEmpty()
+        ? serverJar : stageOverlayClassFiles(covDir, serverJar, extraClassFiles);
+    try {
+      runCliReport(root, cli, exec, classTarget, csv, xml);
+    } finally {
+      if (!classTarget.equals(serverJar)) {
+        Protocol29Digest.deleteTree(classTarget);
+      }
+    }
     Map<String, String> obfToNamed = loadServerMappings(
         root.resolve("local/workspaces/1.2.5/conf/mappings.tiny"));
     summarize(csv, covDir.resolve("protocol-summary.tsv"), obfToNamed);
   }
 
-  private static void runCliReport(Path root, Path cli, Path exec, Path serverJar, Path csv,
+  private static Path stageOverlayClassFiles(Path covDir, Path serverJar, List<Path> extras)
+      throws IOException {
+    Path dir = Files.createDirectories(covDir.resolve("classfiles"));
+    unpackClasses(serverJar, dir);
+    for (Path extra : extras) {
+      if (extra != null) {
+        unpackClasses(extra, dir);
+      }
+    }
+    return dir;
+  }
+
+  private static void unpackClasses(Path archive, Path dir) throws IOException {
+    try (ZipInputStream zis = new ZipInputStream(Files.newInputStream(archive))) {
+      for (ZipEntry entry; (entry = zis.getNextEntry()) != null;) {
+        String name = entry.getName();
+        if (entry.isDirectory() || !name.endsWith(".class")) {
+          continue;
+        }
+        Path dest = dir.resolve(name).normalize();
+        if (!dest.startsWith(dir)) {
+          throw new IOException("unsafe archive entry: " + name);
+        }
+        Files.createDirectories(dest.getParent());
+        Files.copy(zis, dest, StandardCopyOption.REPLACE_EXISTING);
+      }
+    }
+  }
+
+  private static void runCliReport(Path root, Path cli, Path exec, Path classTarget, Path csv,
       Path xml) throws Exception {
     String javaExe = Paths.get(System.getProperty("java.home"), "bin", "java").toString();
     List<String> cmd = Arrays.asList(javaExe, "-Xmx1g", "-jar", cli.toString(), "report",
-        exec.toString(), "--classfiles", serverJar.toString(),
+        exec.toString(), "--classfiles", classTarget.toString(),
         "--csv", csv.toString(), "--xml", xml.toString());
     ProcessBuilder pb = new ProcessBuilder(cmd).directory(root.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
@@ -163,7 +210,10 @@ final class Protocol29Coverage {
         || s.equals("NetServerHandler") || s.startsWith("Network") || s.startsWith("EntityTracker")
         || s.equals("ServerConfigurationManager") || s.equals("PlayerManager")
         || s.equals("PlayerInstance") || s.equals("DataWatcher")
-        || s.equals("CompressedStreamTools");
+        || s.equals("CompressedStreamTools")
+        || s.startsWith("ForgeHooks") || s.equals("MessageManager")
+        || s.equals("FMLServerHandler") || s.equals("FMLCommonHandler")
+        || s.startsWith("mod_Worldline") || s.startsWith("WorldlineProbeForge");
   }
 
   private static Map<String, String> loadServerMappings(Path tiny) throws IOException {

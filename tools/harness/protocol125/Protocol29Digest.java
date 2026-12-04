@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -8,6 +9,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -129,9 +131,9 @@ final class Protocol29Digest {
   }
 
   /** ObservedHashes.write: every scenario's hash, and the frozen one of each that differs. */
-  static void writeObserved(Path root, String command, Map<String, String> cases, Map<String, String> differ)
-      throws Exception {
-    OBSERVED_WRITE.invoke(null, root, "1.2.5/vanilla/protocol", command, twinVersion(), cases, differ);
+  static void writeObserved(Path root, String key, String command, Map<String, String> cases,
+      Map<String, String> differ) throws Exception {
+    OBSERVED_WRITE.invoke(null, root, key, command, twinVersion(), cases, differ);
   }
 
   private static synchronized Object twin() throws Exception {
@@ -168,6 +170,33 @@ final class Protocol29Digest {
 
   static String sha256File(Path path) throws IOException {
     return sha256(Files.readAllBytes(path));
+  }
+
+  static Path resolveDescriptorArchive(Path root, String descriptorRel) throws IOException {
+    Properties props = new Properties();
+    try (InputStream in = Files.newInputStream(root.resolve(descriptorRel))) {
+      props.load(in);
+    }
+    String expectedSha = props.getProperty("expected.sha256", "").trim();
+    Path bucket = root.resolve("local/mods").resolve(expectedSha);
+    if (!Files.isDirectory(bucket)) {
+      throw new IllegalStateException("missing artifact cache dir: " + bucket);
+    }
+    List<Path> files;
+    try (Stream<Path> stream = Files.list(bucket)) {
+      files = stream.filter(Files::isRegularFile)
+          .filter(p -> p.toString().endsWith(".zip") || p.toString().endsWith(".jar"))
+          .sorted().collect(Collectors.toList());
+    }
+    if (files.size() != 1) {
+      throw new IllegalStateException("expected 1 archive in " + bucket + ", found " + files.size());
+    }
+    Path archive = files.get(0);
+    String actualSha = sha256File(archive);
+    if (!expectedSha.equals(actualSha)) {
+      throw new IllegalStateException("SHA-256 mismatch for " + archive + ": " + actualSha);
+    }
+    return archive;
   }
 
   static void deleteTree(Path target) throws IOException {

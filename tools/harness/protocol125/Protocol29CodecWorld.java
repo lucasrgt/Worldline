@@ -11,6 +11,7 @@ import java.util.zip.Inflater;
  */
 final class Protocol29CodecWorld {
   private static final int MAX_CHUNK_COMP = 2_000_000;
+  static volatile boolean forge4096BlockChange;
 
   private Protocol29CodecWorld() {
   }
@@ -37,9 +38,14 @@ final class Protocol29CodecWorld {
         return new Protocol29Packet(id, "MultiBlockChange", new int[] {cx, cz, count},
             new double[0], new float[0], new String[0], false, data, null);
       }
-      case 0x35:
-        return Protocol29Packet.ofInts(id, "BlockChange", in.readInt(), in.readUnsignedByte(),
-            in.readInt(), in.readUnsignedByte(), in.readUnsignedByte());
+      case 0x35: {
+        int x = in.readInt();
+        int y = in.readUnsignedByte();
+        int z = in.readInt();
+        int blockId = forge4096BlockChange ? in.readInt() : in.readUnsignedByte();
+        int meta = in.readUnsignedByte();
+        return Protocol29Packet.ofInts(id, "BlockChange", x, y, z, blockId, meta);
+      }
       case 0x36:
         return Protocol29Packet.ofInts(id, "PlayNoteBlock", in.readInt(), in.readShort(),
             in.readInt(), in.readUnsignedByte(), in.readUnsignedByte());
