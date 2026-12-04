@@ -21,6 +21,12 @@ public final class GameSlotsTest {
   private GameSlotsTest() {
   }
 
+  private static void pressureParsing() {
+    String psi = "some avg10=33.66 avg60=21.63 avg300=21.40 total=1\nfull avg10=0.00 total=0\n";
+    if (GameSlots.psiSomeAvg10(psi) != 33.66 || GameSlots.psiSomeAvg10("") != -1)
+      throw new IllegalStateException("PSI some avg10 parsing is wrong");
+  }
+
   public static void main(String[] arguments) throws Exception {
     if (arguments.length == 3 && arguments[0].equals("worker")) {
       worker(Integer.parseInt(arguments[1]), Long.parseLong(arguments[2]));
@@ -28,6 +34,8 @@ public final class GameSlotsTest {
     }
     if (arguments.length != 0)
       throw new IllegalArgumentException("no arguments expected");
+    System.setProperty("worldline.psi.max", "0"); // the self-test must not wait for host load
+    pressureParsing();
     Path directory = ROOT.resolve(".worldline/game-slots-test");
     if (Files.exists(directory))
       SafeTreeDelete.delete(directory);
@@ -78,6 +86,7 @@ public final class GameSlotsTest {
         "-Xmx64m", "-cp", System.getenv("WORLDLINE_HARNESS_CP"), "GameSlotsTest", "worker",
         Integer.toString(weight), Long.toString(holdMillis)).redirectErrorStream(true);
     builder.environment().put(GameSlots.ENV, "2");
+    builder.environment().put(GameSlots.PSI_ENV, "0");
     builder.environment().put(GameSlots.DIR_ENV, directory.toString());
     return builder.start();
   }

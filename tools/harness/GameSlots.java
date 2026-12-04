@@ -26,7 +26,12 @@ import java.util.concurrent.locks.ReentrantLock;
  * WORLDLINE_LOCKSTEP_PROCESSES, ...) stay as caps inside an oracle, under these slots.
  */
 final class GameSlots {
-  static final String ENV = "WORLDLINE_SLOTS", DIR_ENV = "WORLDLINE_SLOTS_DIR";
+  static final String ENV = "WORLDLINE_SLOTS", DIR_ENV = "WORLDLINE_SLOTS_DIR", PSI_ENV = "WORLDLINE_PSI_MAX";
+  /** Linux CPU pressure (PSI some avg10, percent) above which a free slot is not handed out. */
+  static final double PSI_DEFAULT = 40.0;
+  /** How long a start waits for pressure to fall before it proceeds anyway, logging that it did. */
+  static final long PSI_PATIENCE_MILLIS = 600_000;
+  static final Path PSI_FILE = Path.of("/proc/pressure/cpu");
   /** Eight 1 GB game JVMs, each about 1.5 of the 16 host threads; see docs/reference/gate.md. */
   static final int DEFAULT = 8;
   private static final ReentrantLock LOCAL = new ReentrantLock(); // one allocator per JVM
@@ -111,6 +116,57 @@ final class GameSlots {
     return slots;
   }
 
+  /** The pressure limit: {@code worldline.psi.max} or {@code WORLDLINE_PSI_MAX} percent; 0 turns it off. */
+  static double psiMax() {
+    String value = System.getProperty("worldline.psi.max", System.getenv(PSI_ENV));
+    double max = value == null || value.isBlank() ? PSI_DEFAULT : Double.parseDouble(value.trim());
+    if (max < 0 || max > 100)
+      throw new IllegalArgumentException(PSI_ENV + " must be between 0 and 100");
+    return max;
+  }
+
+  /** The {@code some avg10} value of a PSI file's text, or -1 when the text has none. */
+  static double psiSomeAvg10(String text) {
+    for (String line : text.split("\n")) {
+      if (!line.startsWith("some "))
+        continue;
+      for (String field : line.split(" "))
+        if (field.startsWith("avg10="))
+          return Double.parseDouble(field.substring(6));
+    }
+    return -1;
+  }
+
+  /** Waits while host CPU pressure is above the limit; a host without PSI is never held. */
+  private static void awaitPressure(String label) throws InterruptedException {
+    double max = psiMax();
+    if (max == 0 || !Files.isReadable(PSI_FILE))
+      return;
+    long started = System.nanoTime();
+    boolean logged = false;
+    while (true) {
+      double pressure;
+      try {
+        pressure = psiSomeAvg10(Files.readString(PSI_FILE));
+      } catch (IOException | NumberFormatException unreadable) {
+        return;
+      }
+      if (pressure < 0 || pressure <= max)
+        return;
+      if ((System.nanoTime() - started) / 1_000_000 > PSI_PATIENCE_MILLIS) {
+        System.err.println("worldline slots: " + label + " starts at CPU pressure " + pressure + "% after "
+            + PSI_PATIENCE_MILLIS / 1000 + " s");
+        return;
+      }
+      if (!logged) {
+        System.err.println("worldline slots: " + label + " waits for CPU pressure " + pressure + "% to fall to "
+            + max + "% (" + PSI_ENV + ")");
+        logged = true;
+      }
+      BoundedSleep.millis(1000);
+    }
+  }
+
   static Path directory() {
     String value = System.getenv(DIR_ENV);
     return value != null && !value.isBlank() ? Path.of(value).toAbsolutePath().normalize()
@@ -171,6 +227,7 @@ final class GameSlots {
     try (FileChannel alloc = FileChannel.open(directory.resolve("alloc.lock"), StandardOpenOption.CREATE,
         StandardOpenOption.WRITE)) {
       alloc.lock(); // released when the channel closes
+      awaitPressure(label); // under alloc.lock, so waiting starts are admitted one at a time
       List<FileLock> locks = new ArrayList<>();
       List<Integer> indices = new ArrayList<>();
       boolean logged = false;
