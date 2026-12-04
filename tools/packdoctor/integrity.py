@@ -38,17 +38,25 @@ def corpus(rows, mods):
     vanilla_blocks = {r["id"] for r in rows if r["ns"] == "minecraft" and r["kind"] == "block" and r["id"] is not None}
     v_cells = [(vid, meta) for vid, metas in VANILLA_CORPUS if vid in vanilla_blocks for meta in metas]
     if v_cells:
-        inputs.place([(-4 - 2 * (idx % 8), 2 * (idx // 8), vid, meta) for idx, (vid, meta) in enumerate(v_cells)])
+        inputs.place([(-4 - 2 * (idx % 8), 0 if idx < 8 else 10 + 2 * (idx // 8), vid, meta)
+                      for idx, (vid, meta) in enumerate(v_cells)])
     blocks = [r for r in mine if r["kind"] == "block"]
     for meta in range(16):
         inputs.place([(2 * i, 2 * meta, r["id"], meta) for i, r in enumerate(blocks)])
     inputs.spawn([r["key"] for r in mine if r["kind"] == "entity"], row=-8)
     v_items = [vid for vid, _ in VANILLA_CORPUS if vid in vanilla_blocks]
+    v_meta_items = [(vid, meta) for vid, meta in ((35, 14), (17, 2), (44, 2)) if vid in vanilla_blocks]
     items = [r["id"] for r in mine if r["kind"] == "item"] + [r["id"] for r in blocks] + v_items
-    for start in range(0, len(items), 36):
+    stacks = [(ident, None) for ident in items] + [(vid, meta) for vid, meta in v_meta_items]
+    for start in range(0, len(stacks), 36):
         client, _ = inputs.login()
-        for item in items[start:start + 36]:
-            inputs.at(f"chat {client} /give {scripts.PLAYERS[client]} {item} 1", 2)
+        inputs.pickup_pen(client)
+        for ident, damage in stacks[start:start + 36]:
+            if damage is None:
+                inputs.at(f"chat {client} /give {scripts.PLAYERS[client]} {ident} 1", 2)
+            else:
+                inputs.at(f"pitem {client} 0 0 0 {ident} 1 {damage}", 2)
+        inputs.tick += 45
         inputs.chest(client, 2, -2 - client, range(9, 36))
     inputs.save()
     return inputs

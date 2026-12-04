@@ -125,6 +125,8 @@ class Integrity(unittest.TestCase):
             self.assertRegex(text, rf"set -\d+ ~1 \d+ 35 {meta}\b")
         for meta in range(3):
             self.assertRegex(text, rf"set -\d+ ~1 \d+ 17 {meta}\b")
+        self.assertIn("pitem 0 0 0 0 35 1 14", text)
+        self.assertIn("pset 0 2 1 -2 0 0", text)
         # Overwriting vanilla block 35 in a world must be reported by semantic()
         root = Path(tempfile.mkdtemp(prefix="pd-van-"))
         self.addCleanup(lambda: __import__("shutil").rmtree(root, ignore_errors=True))
