@@ -1,14 +1,14 @@
 <!-- worldline-map-schema=1 -->
 <!-- boundary=m415-water-cobble-set -->
 <!-- nonclaims=bounded-to-qualified-evidence -->
-<!-- frozen-trace=a1b13bb35054d90b562a7e53cef8f6c2fe30ac6c819f6be139a5e0c3a1c09f97 -->
+<!-- frozen-trace=2368b5b5eb8186e4e8949ae0720b76069100aba24af08c4a494b48688083637a -->
 
 # M415 behavior map
 
 One official session builds two raised stone trenches and seeds still lava
 `11:0` behind dirt gates. Packet14 opens each flow cell onto air. Official
-fluid updates then publish flowing lava (moving block `10`, Packet53
-stationary-flow `11:2`) into those cells. Packet15 places still water `9:0`
+fluid updates then publish flowing lava (`10:2` via Packet51 sub-volume)
+into those cells. Packet15 places still water `9:0`
 beside each flowed cell. Vanilla neighbor processing hardens each flowing
 lava cell to cobblestone `4:0` while both lava sources remain lava sources.
 Both cobble cells and both water cells survive a clean save plus fresh login.
@@ -20,8 +20,8 @@ only.
 Frozen trace:
 
 ```text
-v1|server=official-b1.7.3|seed=17320110707|fixture=raised-stone-paired-trenches+seeded-still-lava11+dirt-gates3|settle=40+70ticks|cause=packet14-open-flow-cells-then-packet15-still-water9-beside-flowing-lava|wire=packet53-air+packet53-flowing-lava10-as-11:2+packet53-water9+packet53-cobble4|oracle=two-cell-flowing-lava10-plus-water-to-cobble4-not-obsidian49|column=17,east-source=4:72:6:11:0,east-flow=5:72:6:3:0->0:0->10:2->4:0,east-water=6:72:6:9:0,south-source=4:72:8:11:0,south-flow=5:72:8:3:0->0:0->10:2->4:0,south-water=6:72:8:9:0,flowing-lava=10,moving=10:0,water=9,cobble=4,persisted=true,clients=2,disconnect=clean
+v1|server=official-b1.7.3|seed=17320110707|fixture=raised-stone-paired-trenches+seeded-still-lava11+dirt-gates3|settle=40+70ticks|cause=packet14-open-flow-cells-then-packet15-still-water9-beside-flowing-lava|wire=packet53-air+packet51-flowing-lava10:2+packet53-water9+packet53-cobble4|oracle=two-cell-flowing-lava10-plus-water-to-cobble4-not-obsidian49|column=17,east-source=4:72:6:11:0,east-flow=5:72:6:3:0->0:0->10:2->4:0,east-water=6:72:6:9:0,south-source=4:72:8:11:0,south-flow=5:72:8:3:0->0:0->10:2->4:0,south-water=6:72:8:9:0,flowing-lava=10,moving=10:0,water=9,cobble=4,persisted=true,clients=2,disconnect=clean
 ```
 
 Frozen semantic SHA-256:
-`a1b13bb35054d90b562a7e53cef8f6c2fe30ac6c819f6be139a5e0c3a1c09f97`.
+`2368b5b5eb8186e4e8949ae0720b76069100aba24af08c4a494b48688083637a`.

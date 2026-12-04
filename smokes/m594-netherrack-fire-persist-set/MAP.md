@@ -11,6 +11,13 @@ ignited. After a 40-tick live check the actor holds 2400 ticks away from the
 flame. A fresh login must still see netherrack fire `51` while both plank-side
 cells are no longer fire.
 
+Determinism: the netherrack fire never ages out (`BlockFire` keeps fire on
+netherrack `87`), so the 2400-tick hold is exact. The plank fire's lifetime is
+random (age and burn rolls), so after the hold the actor polls for its expiry
+for up to 3080 more ticks (5480 in all, failure below 1e-9). The earlier
+`hold<=5480` proposal was rejected: it let the poll end before 2400 ticks and
+so no longer proved the long persistence window.
+
 This map does not claim stone-support ignition (M268), fire-support collapse
 (M515), wool consumption (M152/M343), or adjacent spread (M413).
 

@@ -1,0 +1,22 @@
+render-scene 2
+# Deleting an installed texture pack while GuiTexturePacks is open:
+# frame 0 renders with worldline-procedural selected and thumbnail bound;
+# tick 1 removes the zip, tick 2 runs updateScreen past the 20-tick poll,
+# triggering TexturePackCustom.func_6484_b and RenderEngine.deleteTexture.
+name anim-texture-pack-delete
+world flat
+seed 17320110707
+preload 1
+camera 0.5 64.0 0.5 0.0 8.0
+graphics fancy
+render-distance 1
+gui-scale 2
+time 3000
+weather clear
+partial-ticks 0.0
+ticks 1
+screen texture-packs
+texture-pack procedural
+sequence ticks=4 step=1 partials=0.0
+event 1 probe delete texturepacks/worldline-procedural.zip
+event 2 probe update 22

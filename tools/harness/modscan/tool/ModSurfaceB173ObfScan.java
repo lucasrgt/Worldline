@@ -125,12 +125,8 @@ final class ModSurfaceB173ObfScan {
     }
   }
 
-  private static Set<String> collectVanillaRefs(
+  static Set<String> collectVanillaRefs(
       MethodNode vm, boolean clientSide, ModSurfaceB173Index index) {
-    Set<String> refs = new HashSet<String>();
-    if (vm.instructions == null) {
-      return refs;
-    }
     Map<String, ClassNode> jar = clientSide ? index.clientJar : index.serverJar;
     Map<String, Set<String>> mems = clientSide ? index.clientMembers : index.serverMembers;
     Map<String, String> c2n = clientSide
@@ -139,6 +135,16 @@ final class ModSurfaceB173ObfScan {
         ? index.mappings.clientFieldToNamed : index.mappings.serverFieldToNamed;
     Map<String, String> m2n = clientSide
         ? index.mappings.clientMethodToNamed : index.mappings.serverMethodToNamed;
+    return collectVanillaRefs(vm, jar, mems, c2n, f2n, m2n);
+  }
+
+  static Set<String> collectVanillaRefs(
+      MethodNode vm, Map<String, ClassNode> jar, Map<String, Set<String>> mems,
+      Map<String, String> c2n, Map<String, String> f2n, Map<String, String> m2n) {
+    Set<String> refs = new HashSet<String>();
+    if (vm.instructions == null) {
+      return refs;
+    }
     for (AbstractInsnNode insn = vm.instructions.getFirst();
         insn != null; insn = insn.getNext()) {
       if (insn instanceof TypeInsnNode && jar.containsKey(((TypeInsnNode) insn).desc)) {
@@ -210,14 +216,14 @@ final class ModSurfaceB173ObfScan {
     }
   }
 
-  private static String formatField(
+  static String formatField(
       String decl, String name, String desc, Map<String, String> c2n, Map<String, String> f2n) {
     String nc = ModSurface125Index.mapOrSelf(c2n, decl);
     String nf = ModSurface125Index.mapOrSelf(f2n, decl + "#" + name + ":" + desc, name);
     return nc + "#" + nf + ":" + TinyMappings.remapDescriptor(desc, c2n);
   }
 
-  private static String formatMethod(
+  static String formatMethod(
       String decl, String name, String desc,
       Map<String, ClassNode> jar, Map<String, String> c2n, Map<String, String> m2n) {
     String nc = ModSurface125Index.mapOrSelf(c2n, decl);
@@ -225,7 +231,7 @@ final class ModSurfaceB173ObfScan {
     return nc + "#" + nm + ":" + TinyMappings.remapDescriptor(desc, c2n);
   }
 
-  private static String methodFingerprint(MethodNode mn) {
+  static String methodFingerprint(MethodNode mn) {
     if (mn.instructions == null) {
       return "";
     }

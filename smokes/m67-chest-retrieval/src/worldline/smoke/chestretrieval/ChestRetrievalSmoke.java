@@ -9,7 +9,6 @@ import worldline.api.BlockFace;
 import worldline.api.BlockPosition;
 import worldline.api.BlockState;
 import worldline.api.ChestRetrievalSession;
-import worldline.api.MovementOutcome;
 import worldline.api.PlayerPose;
 import worldline.api.RemoteChestRetrieval;
 import worldline.api.RemoteChestTransfer;
@@ -18,6 +17,8 @@ import worldline.api.RemoteItemStack;
 import worldline.api.RemoteWindowClosure;
 import worldline.api.RemoteWorldView;
 import worldline.b173server.B173DedicatedServer;
+import worldline.b173server.B173DryGround;
+import worldline.b173server.B173PlayerSeed;
 import worldline.b173server.B173WireClient;
 
 /** Proves exact chest-to-player retrieval and both final states after restart. */
@@ -49,6 +50,7 @@ public final class ChestRetrievalSmoke {
       first = server(jar, workspace, port, seed, timeout);
       first.boot();
       first.operator(name);
+      B173PlayerSeed.write(workspace, name, 4.5D, 100.0D, 4.5D);
       actor = client(port, name, timeout);
       actor.connect();
       actor.synchronizePose();
@@ -152,22 +154,13 @@ public final class ChestRetrievalSmoke {
     return new B173WireClient("127.0.0.1", port, name, timeout);
   }
   private static PlayerPose acquireChest(ChestRetrievalSession client, String name) {
-    for (int step = 0; step < 10; step++)
-      client.moveAndObserve(0D, 5D, 0D, 3);
+    PlayerPose pose = B173DryGround.settle(client);
     client.sendChat("/give " + name + " 54 1");
     worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
-      client.moveAndObserve(0D, -1D, 0D, 1);
+      client.sustainTicks(1);
       return client.inventory();
     }, inventory -> inventory.occupiedSlots() >= 1, "retrieval chest grant", 100);
-    worldline.test.WorldlineSmokeAwait.observe(client, 10);
-    MovementOutcome settled = null;
-    for (int step = 0; step < 100; step++) {
-      settled = client.moveAndObserve(0D, -1D, 0D, 2);
-      if (settled.corrected())
-        break;
-    }
-    require(settled != null && settled.corrected(), "ground settlement correction absent");
-    return settled.resulting();
+    return pose;
   }
   private static boolean replaceable(BlockState state) {
     int id = state.legacyId();

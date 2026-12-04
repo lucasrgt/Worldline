@@ -28,8 +28,9 @@ import jdk.internal.org.objectweb.asm.tree.VarInsnNode;
 final class RenderRewriter {
   private static final String RANDOM = "java/util/Random";
   private static final String DATE = "java/util/Date";
-  private static final java.util.Set<String> DEFERRED_STARTS =
-      java.util.Set.of("net/minecraft/src/GuiConnecting", "vx");
+  private static final java.util.Set<String> DEFERRED_STARTS = java.util.Set.of(
+      "net/minecraft/src/GuiConnecting", "vx",
+      "net/minecraft/src/ThreadDownloadImageData", "ek");
 
   private RenderRewriter() {
   }

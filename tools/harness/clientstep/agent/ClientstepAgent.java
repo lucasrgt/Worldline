@@ -111,7 +111,7 @@ public final class ClientstepAgent implements ClassFileTransformer {
           || (!policy.remapped() && source.kind == ClientstepPolicy.Kind.LOADER);
       boolean reflection = !game && !policy.remapped();
       byte[] code = ClientstepAgentRewriter.rewrite(node, prefix, factory, rewriteClock,
-          reflection, vanillaSites, policy.noops(name));
+          reflection, vanillaSites, policy.noops(name), policy.comparable(name));
       dump(name, code == null ? bytes : code);
       return code;
     } catch (Throwable error) {

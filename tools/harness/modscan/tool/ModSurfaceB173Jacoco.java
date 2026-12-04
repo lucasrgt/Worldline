@@ -2,7 +2,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import jdk.internal.org.objectweb.asm.Opcodes;
@@ -26,12 +28,34 @@ final class ModSurfaceB173Jacoco {
   }
 
   static ModSurfaceB173Jacoco load(Path xmlPath, ModSurfaceB173Index index) throws IOException {
+    return load(xmlPath == null ? Collections.<Path>emptyList() : Collections.singletonList(xmlPath),
+        index);
+  }
+
+  static ModSurfaceB173Jacoco load(List<Path> xmlPaths, ModSurfaceB173Index index)
+      throws IOException {
     ModSurfaceB173Jacoco out = new ModSurfaceB173Jacoco();
-    if (xmlPath == null || !Files.isRegularFile(xmlPath)) {
+    if (xmlPaths == null || xmlPaths.isEmpty()) {
       return out;
     }
     TinyMappings mappings = index.mappings;
     Map<String, ClassNode> clientJar = index.clientJar;
+    Set<String> executedObf = new HashSet<String>();
+    for (Path xmlPath : xmlPaths) {
+      if (xmlPath == null || !Files.isRegularFile(xmlPath)) {
+        continue;
+      }
+      parseXmlFile(xmlPath, mappings, clientJar, out, executedObf);
+    }
+    propagateBridgeMethods(mappings, clientJar, out.coveredClasses, out.coveredMethods);
+    ModSurfaceB173JacocoSynth.propagateEntrySynthCalls(
+        executedObf, mappings, clientJar, out.coveredClasses, out.coveredMethods);
+    return out;
+  }
+
+  private static void parseXmlFile(Path xmlPath, TinyMappings mappings,
+      Map<String, ClassNode> clientJar, ModSurfaceB173Jacoco out, Set<String> executedObf)
+      throws IOException {
     String xml = new String(Files.readAllBytes(xmlPath), StandardCharsets.UTF_8);
     int pos = 0;
     while ((pos = xml.indexOf("<class name=\"", pos)) >= 0) {
@@ -58,11 +82,10 @@ final class ModSurfaceB173Jacoco {
         out.xmlClassesExecuted++;
         markHierarchy(obfCls, mappings, clientJar, out.coveredClasses);
       }
-      parseClassMethods(body, openEnd - pos + 1, obfCls, namedCls, mappings, clientJar, out);
+      parseClassMethods(body, openEnd - pos + 1, obfCls, namedCls, mappings, clientJar, out,
+          executedObf);
       pos = end + 8;
     }
-    propagateBridgeMethods(mappings, clientJar, out.coveredClasses, out.coveredMethods);
-    return out;
   }
 
   boolean isEmpty() {
@@ -71,7 +94,8 @@ final class ModSurfaceB173Jacoco {
 
   private static void parseClassMethods(
       String body, int startPos, String obfCls, String namedCls,
-      TinyMappings mappings, Map<String, ClassNode> clientJar, ModSurfaceB173Jacoco out) {
+      TinyMappings mappings, Map<String, ClassNode> clientJar, ModSurfaceB173Jacoco out,
+      Set<String> executedObf) {
     ClassNode cn = clientJar.get(obfCls);
     int mpos = startPos;
     while ((mpos = body.indexOf("<method ", mpos)) >= 0) {
@@ -93,6 +117,7 @@ final class ModSurfaceB173Jacoco {
         String header = mbody.substring(0, mOpenEnd - mpos + 1);
         String obfName = attr(header, "name");
         String obfDesc = attr(header, "desc");
+        executedObf.add(obfCls + "#" + obfName + obfDesc);
         String namedMethod = EraJarIndex.resolveMethodName(
             obfCls, obfName, obfDesc, clientJar, mappings.clientMethodToNamed);
         String namedDesc = TinyMappings.remapDescriptor(obfDesc, mappings.clientToNamed);
@@ -149,7 +174,7 @@ final class ModSurfaceB173Jacoco {
     }
   }
 
-  private static boolean isOverridable(ClassNode cn, String obfName, String obfDesc) {
+  static boolean isOverridable(ClassNode cn, String obfName, String obfDesc) {
     if ("<init>".equals(obfName) || "<clinit>".equals(obfName)) {
       return false;
     }
@@ -164,7 +189,7 @@ final class ModSurfaceB173Jacoco {
     return true;
   }
 
-  private static void markHierarchy(
+  static void markHierarchy(
       String obfCls, TinyMappings mappings, Map<String, ClassNode> clientJar,
       Set<String> coveredClasses) {
     String named = ModSurface125Index.mapOrSelf(mappings.clientToNamed, obfCls);
@@ -187,7 +212,7 @@ final class ModSurfaceB173Jacoco {
     }
   }
 
-  private static void markSupers(
+  static void markSupers(
       String obfCls, String obfName, String obfDesc, String namedDesc,
       TinyMappings mappings, Map<String, ClassNode> clientJar,
       Set<String> seen, Set<String> coveredMethods) {

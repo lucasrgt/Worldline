@@ -1,0 +1,14 @@
+render-scene 1
+# Removing a custom texture pack zip while GuiTexturePacks refreshes invokes TexturePackCustom.func_6484_b.
+name flow-texture-packs-remove
+world none
+graphics fancy
+gui-scale 2
+texture-pack procedural-available
+probe-before home
+screen texture-packs
+probe slot-press 213 94
+probe delete texturepacks/worldline-procedural.zip
+probe update 20
+probe slot-press 213 94
+probe-after files texturepacks

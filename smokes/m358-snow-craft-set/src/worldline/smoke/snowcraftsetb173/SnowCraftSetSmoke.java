@@ -66,9 +66,10 @@ public final class SnowCraftSetSmoke {
       }
       BlockPosition east = place(actor, top, BlockFace.EAST, 1),
                     west = place(actor, top, BlockFace.WEST, 1);
+      B173SnowCraftClick.apply(actor);
+      requireCraft(actor.inventory());
       layer = harvest(actor, east, 2, 4, 78, DROP1, "layer");
       block = harvest(actor, west, 3, 4, 80, DROP1, "block");
-      B173SnowCraftClick.apply(actor);
       requireCraft(actor.inventory());
       actor.close();
       awaitPlayers(server, 0);

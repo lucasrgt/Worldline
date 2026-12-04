@@ -30,6 +30,13 @@ final class SourceParsing {
         String clean = expr.replace("L", "").replace("_", "").trim();
         if (clean.matches("\\d+")) return Long.parseLong(clean);
         if (vars.containsKey(clean)) return vars.get(clean);
+        if (clean.startsWith("Math.max(") && clean.endsWith(")")) {
+            List<String> parts = splitTopLevel(clean.substring("Math.max(".length(), clean.length() - 1));
+            if (parts.size() == 2) {
+                long a = evalBound(parts.get(0).trim(), vars), b = evalBound(parts.get(1).trim(), vars);
+                return Math.max(a, b);
+            }
+        }
         if (clean.contains("*")) {
             long product = 1L;
             for (String part : clean.split("\\*")) {

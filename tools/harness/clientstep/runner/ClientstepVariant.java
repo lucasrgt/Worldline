@@ -14,7 +14,7 @@ import java.util.stream.Stream;
 
 /**
  * Loader and mod definition of one client-simulation variant, read from its schema-3 PIN
- * ({@code evidence/b1.7.3/VARIANT/client-simulation/PIN}) and checked against descriptors under
+ * ({@code evidence/<game>/VARIANT/client-simulation/PIN}) and checked against descriptors under
  * {@code artifacts/{loaders,mods}/} and archives under {@code local/mods/SHA256/}.
  */
 final class ClientstepVariant {
@@ -38,6 +38,7 @@ final class ClientstepVariant {
     }
   }
 
+  final String game;
   final String id;
   final String claim;
   final String launch;
@@ -51,15 +52,16 @@ final class ClientstepVariant {
   final List<String> jvmArgs = new ArrayList<String>();
   private final TreeMap<String, byte[]> configs = new TreeMap<String, byte[]>();
 
-  private ClientstepVariant(Path root, String id) throws IOException {
+  private ClientstepVariant(Path root, String game, String id) throws IOException {
+    this.game = game;
     this.id = id;
     require(id.matches("[a-z0-9.-]+(?:\\+[a-z0-9.-]+)*") && !id.equals("vanilla"),
         "invalid client-simulation variant id: " + id);
-    pin = root.resolve("evidence/b1.7.3/" + id + "/client-simulation/PIN");
+    pin = root.resolve("evidence/" + game + "/" + id + "/client-simulation/PIN");
     require(Files.isRegularFile(pin), "missing variant PIN: " + pin);
     properties = load(pin);
     require("3".equals(properties.getProperty("schema"))
-        && "b1.7.3".equals(properties.getProperty("game"))
+        && game.equals(properties.getProperty("game"))
         && "client-simulation".equals(properties.getProperty("domain"))
         && id.equals(properties.getProperty("variant")),
         pin + " is not a schema-3 client-simulation PIN for " + id);
@@ -118,8 +120,8 @@ final class ClientstepVariant {
     scriptsDir = pin.getParent();
   }
 
-  static ClientstepVariant load(Path root, String id) throws IOException {
-    return new ClientstepVariant(root, id);
+  static ClientstepVariant load(Path root, String game, String id) throws IOException {
+    return new ClientstepVariant(root, game, id);
   }
 
   String configHash() {

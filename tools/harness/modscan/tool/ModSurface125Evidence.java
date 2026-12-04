@@ -59,6 +59,11 @@ final class ModSurface125Evidence {
   private final Set<String> clientClasses;
   private final Set<String> clientCoveredClasses = new HashSet<String>();
   private final Set<String> clientCoveredMethods = new HashSet<String>();
+  private final Set<String> serverDeadClasses = new HashSet<String>();
+  private final Set<String> serverDeadMethods = new HashSet<String>();
+  private final Set<String> clientDeadClasses = new HashSet<String>();
+  private final Set<String> clientDeadMethods = new HashSet<String>();
+  private final ModSurfaceB173Intermediary inter;
   private final boolean hasClientCoverage;
   private final boolean hasProtocolCustomPayload;
 
@@ -70,7 +75,22 @@ final class ModSurface125Evidence {
       Map<String, ClassNode> clientJar,
       Map<String, ClassNode> serverJar,
       Map<String, Set<String>> serverNamedMembers) throws IOException {
+    this(serverCoverageTsv, protocolSuiteTsv, clientJacocoXml, null, mappings,
+        clientJar, serverJar, serverNamedMembers, null);
+  }
+
+  ModSurface125Evidence(
+      Path serverCoverageTsv,
+      Path protocolSuiteTsv,
+      Path clientJacocoXml,
+      Path unreachableTsv,
+      TinyMappings mappings,
+      Map<String, ClassNode> clientJar,
+      Map<String, ClassNode> serverJar,
+      Map<String, Set<String>> serverNamedMembers,
+      ModSurfaceB173Intermediary inter) throws IOException {
     this.serverNamedMembers = serverNamedMembers;
+    this.inter = inter;
     this.serverClasses = new HashSet<String>();
     for (String obf : serverJar.keySet()) {
       String named = mappings.serverToNamed.get(obf);
@@ -82,6 +102,9 @@ final class ModSurface125Evidence {
       this.clientClasses.add(named != null ? named : obf);
     }
     loadServerCoverage(serverCoverageTsv, mappings.serverToNamed);
+    ModSurfaceB173EvidenceLoaders.loadUnreachable(
+        unreachableTsv, "1.2.5", inter,
+        serverDeadClasses, serverDeadMethods, clientDeadClasses, clientDeadMethods);
     this.hasProtocolCustomPayload = hasProtocolPillar(protocolSuiteTsv, "custom-payload");
     if (clientJacocoXml != null && Files.isRegularFile(clientJacocoXml)) {
       ModSurface125Jacoco.load(clientJacocoXml, mappings, clientJar,
@@ -115,8 +138,25 @@ final class ModSurface125Evidence {
     if (hasClientCoverage && inClient && isCoveredByClient125(cls, memberSpec, kind)) {
       return "covered-client-1.2.5";
     }
+    if ((serverDeadClasses.contains(cls) && (!inClient || clientDeadClasses.contains(cls)))
+        || (clientDeadClasses.contains(cls) && !inServer)) {
+      return "uncovered-unreachable-vanilla";
+    }
+    if (memberSpec != null
+        && ((inServer && serverDeadMethods.contains(surface)
+                && (!inClient || clientDeadMethods.contains(surface)))
+            || (clientDeadMethods.contains(surface) && !inServer))) {
+      return "uncovered-unreachable-vanilla";
+    }
     if (isRenderHook(cls, memberSpec, inServer)) {
       return "uncovered-render-hook";
+    }
+    if (inClient && (!inServer || !memberInServer)
+        && !"net/minecraft/src/Packet250CustomPayload".equals(cls)) {
+      return "uncovered-client";
+    }
+    if (inServer && !serverCoveredClasses.contains(cls)) {
+      return "uncovered-server";
     }
     if (inClient && !"net/minecraft/src/Packet250CustomPayload".equals(cls)) {
       return "uncovered-client";
@@ -138,6 +178,9 @@ final class ModSurface125Evidence {
   }
 
   private boolean memberExistsOnServer(String cls, String memberSpec) {
+    if (inter != null && inter.serverCanonicalSurfaces.contains(cls + "#" + memberSpec)) {
+      return true;
+    }
     Set<String> members = serverNamedMembers.get(cls);
     return members != null && members.contains(memberSpec);
   }

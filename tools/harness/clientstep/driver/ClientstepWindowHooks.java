@@ -51,6 +51,7 @@ public final class ClientstepWindowHooks {
   private String debug = "";
   private final boolean scene;
   private final ClientstepClickLatency latency;
+  private boolean windowTail;
   private int frame;
   private long wallStart;
 
@@ -230,9 +231,17 @@ public final class ClientstepWindowHooks {
     for (int index = 0; index < ops.size(); index++) {
       String[] op = ops.get(index);
       String own = op[0].equals("turn") ? "turn" : INPUT.contains(op[0]) ? "input" : "setup";
-      if (own.equals(kind))
-        echoes.computeIfAbsent(tick, key -> new String[ops.size()])[index] = inputs.apply(op);
+      if (own.equals(kind)) {
+        String echo = "window-tail".equals(op[0])
+            ? applyWindowTail(op) : inputs.apply(op);
+        echoes.computeIfAbsent(tick, key -> new String[ops.size()])[index] = echo;
+      }
     }
+  }
+
+  private String applyWindowTail(String[] op) {
+    windowTail = true;
+    return ClientstepWindowTailOps.apply(mc, op);
   }
 
   private void finish() throws IOException {
@@ -247,6 +256,13 @@ public final class ClientstepWindowHooks {
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepWindowHooks.class.getClassLoader()
         .getResource("net/minecraft/client/Minecraft.class"));
     System.out.flush();
+    if (windowTail) {
+      try {
+        ClientstepWindowTailOps.finishAppletRun(mc);
+      } catch (Exception error) {
+        throw new IOException("window-tail failed", error);
+      }
+    }
     dumpJacoco();
     Runtime.getRuntime().halt(0);
   }

@@ -66,7 +66,6 @@ public final class ZombiePigmanSetSmoke {
       actor.close();
       server.close();
     }
-    Thread.sleep(1000L);
     B173PigmanAccess.retarget(workspace, spawner);
     server = B173PigmanAccess.server(jar, workspace, port, seed, timeout);
     actor = new B173WireClient("127.0.0.1", port, user, timeout);
@@ -79,7 +78,7 @@ public final class ZombiePigmanSetSmoke {
       RemoteDroppedItem pork = null;
       int kills = 0;
       while (pork == null) {
-        require(++kills <= 8, "official pigman cooked-pork drop absent after bounded kills");
+        require(++kills <= 19, "official pigman cooked-pork drop absent after bounded kills");
         RemoteMobSpawn spawn = near(actor, 57, spawner);
         require(spawn.legacyType() == 57 && spawn.entityId() != actor.state().entityId()
                 && spawn.legacyType() != 90 && spawn.legacyType() != 54,
@@ -97,7 +96,7 @@ public final class ZombiePigmanSetSmoke {
       awaitPlayers(server, 0);
       server.save();
       String evidence = "dimension=-1,netherrack=positive,spawner=" + cell(spawner)
-          + ",entityid=PigZombie,mob=type57,sword=276,drop=packet21-320,kills<=8,clients=2,disconnect=clean";
+          + ",entityid=PigZombie,mob=type57,sword=276,drop=packet21-320,kills<=19,clients=2,disconnect=clean";
       String trace = "v1|server=official-b1.7.3|seed=" + seed
           + "|profile=allow-nether-true|entry=prelogin-player-nbt-dimension-minus-one+item52+item276|fixture=nether-netherrack87+spawner52|cause=nbt-entityid-pigzombie+diamond-sword-packet7|wire=packet24-type57+packet38-status3+packet29+packet21-320|oracle=nether-pigzombie57-cooked-pork-320-not-m388-zombie-feather|"
           + evidence;

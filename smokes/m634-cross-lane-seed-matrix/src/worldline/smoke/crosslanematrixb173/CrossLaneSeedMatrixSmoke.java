@@ -50,18 +50,35 @@ public final class CrossLaneSeedMatrixSmoke {
 
   private static void captureSeed(Path jar, Path workspace, int port, long seed, String username,
       int[][] chunks, List<String> cases) throws Exception {
-    B173DedicatedServer server = new B173DedicatedServer(jar, workspace, port, seed, TIMEOUT, 3, true);
+    B173DedicatedServer server =
+        B173DedicatedServer.peaceful(jar, workspace, port, seed, TIMEOUT, 3, true);
     B173WireClient client = new B173WireClient("127.0.0.1", port, username, TIMEOUT);
     try {
       server.boot();
       B173PlayerSeed.write(workspace, username, 8.5D, 120.0D, 8.5D);
       client.connect();
       client.synchronizePose();
-      for (int[] coordinate : chunks) {
-        RemoteWorldView world = client.awaitRemoteChunk(coordinate[0], coordinate[1]);
-        RemoteChunkSnapshot chunk = world.chunkAt(coordinate[0], coordinate[1]);
-        cases.add(caseRow(seed, chunk, coordinate[0], coordinate[1]));
+      for (int[] coordinate : chunks)
+        client.awaitRemoteChunk(coordinate[0], coordinate[1]);
+      List<String> previous = null;
+      int stablePasses = 0;
+      for (int pass = 0; pass < 16; pass++) {
+        RemoteWorldView world = worldline.test.WorldlineSmokeAwait.observe(client, 15);
+        List<String> current = new ArrayList<>();
+        for (int[] coordinate : chunks)
+          current.add(caseRow(seed, world.chunkAt(coordinate[0], coordinate[1]),
+              coordinate[0], coordinate[1]));
+        if (current.equals(previous)) {
+          if (++stablePasses >= 2) {
+            cases.addAll(current);
+            return;
+          }
+        } else {
+          stablePasses = 0;
+        }
+        previous = current;
       }
+      throw new IllegalStateException("terrain occupancy did not stabilize for seed " + seed);
     } finally {
       client.close();
       server.close();
@@ -75,14 +92,32 @@ public final class CrossLaneSeedMatrixSmoke {
             && chunk.observation().depth() == 16,
         "target chunk shape/origin drift");
     MessageDigest occupancy = MessageDigest.getInstance("SHA-256");
+    int stable = 0;
+    boolean[] column = new boolean[128];
     for (int x = 0; x < 16; x++)
       for (int z = 0; z < 16; z++) {
-        for (int y = 0; y < 128; y++)
-          occupancy.update((byte) (solid(chunk.blockAt(x, y, z).legacyId()) ? 1 : 0));
+        for (int y = 0; y < 128; y++) {
+          int id = chunk.blockAt(x, y, z).legacyId();
+          column[y] = solid(id);
+          if (id == 12 || id == 13) {
+            int land = y;
+            while (land > 0 && !column[land - 1])
+              land--;
+            if (land != y) {
+              column[y] = false;
+              column[land] = true;
+            }
+          }
+        }
+        for (int y = 0; y < 128; y++) {
+          if (column[y])
+            stable++;
+          occupancy.update((byte) (column[y] ? 1 : 0));
+        }
         require(top(chunk, x, z) >= 0, "empty generated column");
       }
     return "seed=" + seed + ",chunk=" + chunkX + ":" + chunkZ + ",nonair="
-        + chunk.nonAirBlocks() + ",solid=" + hex(occupancy.digest());
+        + stable + ",solid=" + hex(occupancy.digest());
   }
 
   private static int top(RemoteChunkSnapshot chunk, int x, int z) {
@@ -93,7 +128,9 @@ public final class CrossLaneSeedMatrixSmoke {
   }
 
   private static boolean solid(int id) {
-    return id != 0 && id != 8 && id != 9 && id != 10 && id != 11;
+    return id != 0 && id != 8 && id != 9 && id != 10 && id != 11 && id != 17 && id != 18
+        && id != 31 && id != 37 && id != 38 && id != 39 && id != 40 && id != 51 && id != 78
+        && id != 79 && id != 81 && id != 83;
   }
 
   private static long[] seeds(String value) {

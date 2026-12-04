@@ -49,6 +49,7 @@ public final class B173SlimeAccess {
   public static RemoteMobSpawn huntNear(
       B173WireClient client, int seconds, double x, double y, double z) {
     for (int n = 0; n < seconds * 20; n++) {
+      heal(client);
       client.sustainTicks(1);
       RemoteMobSpawn spawn = takeSpawn(client, TYPE);
       if (ok(spawn, client)) {
@@ -60,80 +61,120 @@ public final class B173SlimeAccess {
     throw new IllegalStateException("nearby Packet24 type 55 slime absent after " + seconds + "s");
   }
 
+  private static boolean free(RemoteWorldView view, double x, double y, double z) {
+    int bx = (int) Math.floor(x), by = (int) Math.floor(y), bz = (int) Math.floor(z);
+    return view.blockAt(bx, by, bz).legacyId() == 0 && view.blockAt(bx, by + 1, bz).legacyId() == 0;
+  }
+
+  private static boolean boxFree(RemoteWorldView view, double x, double y, double z) {
+    return free(view, x - 0.31D, y, z - 0.31D) && free(view, x + 0.31D, y, z - 0.31D)
+        && free(view, x - 0.31D, y, z + 0.31D) && free(view, x + 0.31D, y, z + 0.31D);
+  }
+
   private static boolean ok(RemoteMobSpawn spawn, B173WireClient client) {
     return spawn != null && spawn.legacyType() == TYPE
         && spawn.entityId() != client.state().entityId() && spawn.y() < 16D;
   }
 
-  public static int children(B173WireClient client, RemoteMobSpawn parent) {
+  public static int size(B173WireClient client, RemoteMobSpawn spawn) {
+    return client.channel().inbound().mobs().size(spawn.entityId());
+  }
+
+  /**
+   * Counts the split's child Packet24s. EntityLiving removes a dead slime, and so spawns its children, only
+   * after 20 death ticks, so the count polls past that window instead of sampling once at 20 ticks.
+   */
+  public static int children(
+      B173WireClient client, RemoteMobSpawn parent, double px, double py, double pz) {
     int count = 0;
-    for (int pass = 0; pass < 2; pass++) {
-      if (pass == 1)
-        client.sustainTicks(20);
+    for (int tick = 0; tick < 80 && count < 4; tick++) {
+      client.sustainTicks(1);
       RemoteMobSpawn child;
       while ((child = takeSpawn(client, TYPE)) != null) {
         if (child.entityId() != parent.entityId() && child.legacyType() == TYPE
-            && near(child, parent))
+            && near(child, px, py, pz))
           count++;
       }
     }
     return count;
   }
 
-  public static void kill(B173WireClient client, RemoteMobSpawn spawn) {
+  public static double[] kill(B173WireClient client, RemoteMobSpawn spawn) {
     int entity = spawn.entityId();
     double x = spawn.x(), y = spawn.y(), z = spawn.z();
-    for (int hit = 0; hit < 24; hit++) {
-      close(client, x, y, z);
-      if (B173ShearsAccess.peekDeath(client, entity) != null)
-        break;
-      strike(client, entity);
-      if (B173ShearsAccess.peekDeath(client, entity) != null)
-        break;
-      RemoteMobMovement move = client.channel().inbound().mobs().takeMovement(entity);
-      if (move != null) {
+    for (int hit = 0; hit < 16; hit++) {
+      RemoteMobMovement move;
+      while ((move = client.channel().inbound().mobs().takeMovement(entity)) != null) {
         x = move.toX();
         y = move.toY();
         z = move.toZ();
       }
+      // Stop at Packet38 status 3: a hit inside the 20-tick death animation takes health below zero,
+      // and EntitySlime splits only at exactly zero.
+      if (client.channel().inbound().mobs().dying(entity) || B173ShearsAccess.peekDeath(client, entity) != null)
+        break;
+      close(client, x, y, z);
+      if (client.channel().inbound().mobs().dying(entity))
+        break;
+      strike(client, entity);
     }
+    if (!client.channel().inbound().mobs().dying(entity) && B173ShearsAccess.peekDeath(client, entity) == null)
+      return null;
     RemoteMobDeath death = client.awaitMobDeath(entity);
     if (death.entityId() != entity || !death.hurtObserved())
-      throw new IllegalStateException("slime Packet38 status 3 death drift");
+      return null;
+    RemoteMobMovement move;
+    while ((move = client.channel().inbound().mobs().takeMovement(entity)) != null) {
+      x = move.toX();
+      y = move.toY();
+      z = move.toZ();
+    }
+    return new double[] {x, y, z};
   }
 
   public static void go(B173WireClient client, double x, double y, double z) {
-    for (int n = 0; n < 24; n++) {
-      PlayerPose here = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
-      double dx = x - here.x(), dy = y - here.y(), dz = z - here.z();
-      double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (dist < 1.5D)
-        return;
-      double scale = Math.min(6D, dist) / dist;
-      client.moveAndObserve(dx * scale, dy * scale, dz * scale, 8);
-    }
-    throw new IllegalStateException("failed to reach slime room");
+    stepSafe(client, x, y, z, 32, 1.5D, 1);
   }
 
   private static void strike(B173WireClient client, int entity) {
     heal(client);
-    int sword = find(client.inventory(), 276);
+    int sword = find(client.inventory(), 268);
     if (sword < 36)
       throw new IllegalStateException("diamond sword lost");
     client.selectHeldSlot(sword - 36);
     client.attackMob(entity);
-    client.sustainTicks(20);
+    client.sustainTicks(12);
   }
 
   private static void close(B173WireClient client, double x, double y, double z) {
-    for (int n = 0; n < 8; n++) {
+    stepSafe(client, x, y, z, 12, 1.8D, 1);
+  }
+
+  private static void stepSafe(
+      B173WireClient client, double x, double y, double z, int steps, double stopDist, int wait) {
+    RemoteWorldView view = client.channel().inbound().cache().snapshot();
+    for (int n = 0; n < steps; n++) {
+      heal(client);
       PlayerPose here = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
-      double dx = x - here.x(), dy = y + 0.2D - here.y(), dz = z - here.z();
+      double dx = x - here.x(), dy = y - here.y(), dz = z - here.z();
       double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (dist < 2D)
+      if (dist <= stopDist)
         return;
-      double scale = Math.min(1.5D, dist) / dist;
-      client.moveAndObserve(dx * scale, dy * scale, dz * scale, 4);
+      double s = Math.min(1D, 0.65D / dist);
+      double mx = dx * s, my = Math.max(-0.5D, Math.min(0.5D, dy * s)), mz = dz * s;
+      if (boxFree(view, here.x() + mx, here.y() + my, here.z() + mz)) {
+        client.moveAndObserve(mx, my, mz, wait);
+      } else if (Math.abs(mx) > 0.05D && boxFree(view, here.x() + mx, here.y(), here.z())) {
+        client.moveAndObserve(mx, 0D, 0D, wait);
+      } else if (Math.abs(mz) > 0.05D && boxFree(view, here.x(), here.y(), here.z() + mz)) {
+        client.moveAndObserve(0D, 0D, mz, wait);
+      } else if (boxFree(view, here.x(), here.y(), here.z() + 0.65D)) {
+        client.moveAndObserve(0D, 0D, 0.65D, wait);
+      } else if (boxFree(view, here.x() + 0.65D, here.y(), here.z())) {
+        client.moveAndObserve(0.65D, 0D, 0D, wait);
+      } else {
+        return;
+      }
     }
   }
 
@@ -158,8 +199,8 @@ public final class B173SlimeAccess {
     return -1;
   }
 
-  private static boolean near(RemoteMobSpawn child, RemoteMobSpawn parent) {
-    double dx = child.x() - parent.x(), dy = child.y() - parent.y(), dz = child.z() - parent.z();
+  private static boolean near(RemoteMobSpawn child, double px, double py, double pz) {
+    double dx = child.x() - px, dy = child.y() - py, dz = child.z() - pz;
     return dx * dx + dy * dy + dz * dz <= 36D;
   }
 }

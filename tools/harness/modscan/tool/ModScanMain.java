@@ -26,14 +26,18 @@ public final class ModScanMain {
   }
 
   private static void execute(String[] args) throws Exception {
-    if (args.length < 2) {
+    if (args.length == 0 || (!"self-test".equals(args[0]) && args.length < 2)) {
       throw new IllegalArgumentException(
           "usage: <scan|inventory|conflicts|all|era-delta|mod-surface-1.2.5|mod-surface-b1.7.3"
-              + "|mod-surface-gaps|community-fetch>"
+              + "|mod-surface-gaps|community-fetch|pack-facts|self-test>"
               + " [options] <path...>");
     }
     String command = args[0];
     Path root = Paths.get("").toAbsolutePath().normalize();
+    if ("self-test".equals(command)) {
+      ModSurface125Test.run();
+      return;
+    }
     if ("era-delta".equals(command)) {
       EraDeltaRunner.run(args, root);
       return;

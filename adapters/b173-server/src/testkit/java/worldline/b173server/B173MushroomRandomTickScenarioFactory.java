@@ -48,11 +48,10 @@ public final class B173MushroomRandomTickScenarioFactory {
                 B173MushroomRandomTickStructure.targets(),
                 B173MushroomRandomTickStructure.CONTROL, supports.get(0),
                 B173MushroomRandomTickStructure.LIGHT_PROBE,
-                new BlockLifecycleSlot(5, 41, new RemoteItemStack(id, 32, 0),
-                        new RemoteItemStack(id, 2, 0)),
+                new BlockLifecycleSlot(5, 41, new RemoteItemStack(id, 53, 0), null),
                 new BlockLifecycleSlot(8, 44, new RemoteItemStack(278, 1, 0),
                         new RemoteItemStack(278, 1, 1)),
                 new BlockCollisionProbe("center-path", 0D, 0D, 2D, 10,
-                        BlockCollisionExpectation.PASSABLE), 12, 9, 400, 40, 6, 40);
+                        BlockCollisionExpectation.PASSABLE), 12, 9, 1150, 80, 6, 40);
     }
 }

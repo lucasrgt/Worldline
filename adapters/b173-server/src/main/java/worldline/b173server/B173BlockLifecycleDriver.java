@@ -17,6 +17,7 @@ public final class B173BlockLifecycleDriver implements BlockLifecycleDriver {
     private final Supplier<B173WireClient> sessions;
     private B173WireClient session;
     private ReloadBoundary boundary;
+    private boolean breaking;
 
     public B173BlockLifecycleDriver(B173DedicatedServer server, B173WireClient connectedSession,
             Supplier<B173WireClient> sessions) {
@@ -33,12 +34,24 @@ public final class B173BlockLifecycleDriver implements BlockLifecycleDriver {
     @Override public void useHeldPlacementItem(BlockPosition support, BlockFace face) {
         session.useHeldItemOnBlock(support, face);
     }
-    @Override public void beginBreak(BlockPosition position) { session.beginBreak(position); }
+    @Override public void beginBreak(BlockPosition position) { session.beginBreak(position); breaking = true; }
     @Override public void finishBreak(BlockPosition position) { session.finishBreak(position); }
+    /**
+     * The actor stands on the arena, so every tick of a dig reports onGround as a standing vanilla client
+     * does: EntityPlayer divides dig speed by five while airborne, which made the obsidian row take 1500
+     * ticks instead of 300. A break transition is polled on such ticks rather than on the airborne pulse.
+     */
     @Override public RemoteWorldView awaitBlock(BlockPosition position, BlockState expected) {
+        if (!breaking) return session.awaitBlock(position, expected);
+        breaking = false;
+        for (int tick = 0; tick < 2400; tick++) {
+            RemoteWorldView view = session.sustainTicks(1, true);
+            if (view.containsChunk(Math.floorDiv(position.x(), 16), Math.floorDiv(position.z(), 16))
+                    && expected.equals(view.blockAt(position.x(), position.y(), position.z()))) return view;
+        }
         return session.awaitBlock(position, expected);
     }
-    @Override public RemoteWorldView sustainTicks(int ticks) { return session.sustainTicks(ticks); }
+    @Override public RemoteWorldView sustainTicks(int ticks) { return session.sustainTicks(ticks, breaking); }
     @Override public List<RemoteDroppedItem> droppedItems() { return session.droppedItems(); }
 
     @Override public void saveAndReload() {
