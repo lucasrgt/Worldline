@@ -97,6 +97,12 @@ public final class ClientstepAwt {
     EVENTS.add("awt missing-tex " + safeToken(path) + " id=" + id);
   }
 
+  static final class CrashProbe {
+    static void record(UnexpectedThrowable error) {
+      recordCrashPanel(new PanelCrashReport(error));
+    }
+  }
+
   public static void recordCrashPanel(Panel panel) {
     if (!enabled || panel == null) {
       return;
