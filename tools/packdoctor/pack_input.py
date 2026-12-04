@@ -126,9 +126,13 @@ def descriptor_archive(name):
     return files[0]
 
 
-def pin_lines(base, game="b1.7.3", domain="server-simulation"):
-    pin = ROOT / "evidence" / game / base / domain / "PIN"
-    return pin.read_text().splitlines()
+def pin_lines(base, game=None, domain="server-simulation"):
+    games = (game,) if game else ("b1.7.3", "1.2.5")
+    for candidate in games:
+        pin = ROOT / "evidence" / candidate / base / domain / "PIN"
+        if pin.is_file():
+            return pin.read_text().splitlines()
+    return (ROOT / "evidence" / games[0] / base / domain / "PIN").read_text().splitlines()
 
 
 def add_loaders(pack):
