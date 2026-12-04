@@ -29,9 +29,12 @@ the only vanilla variation left, so the cap counts completed kills: 19 kills
 miss a larger parent with (1/3)^19 = 8.6e-10. The first larger parent that dies
 must give four child Packet24s; a missing split fails instead of being retried.
 Hunts whose slime escapes before it dies use the separate 64-hunt budget. The
-scout phase that builds the room runs at Peaceful; the split phase keeps spawn-
-monsters=true (Easy), because the official getCanSpawnHere refuses slimes larger
-than size 1 at Peaceful.
+carved 9x9 chamber lines its floor with translucent glass below the y=16 gravel
+pocket to prevent wall/floor suffocation, grounds mining and sword hits so
+negative motionY crits do not overkill, and rejects pre-damaged parents before
+striking. The scout phase that builds the room runs at Peaceful; the split phase
+keeps spawn-monsters=true (Easy), because the official getCanSpawnHere refuses
+slimes larger than size 1 at Peaceful.
 
 Frozen trace:
 
