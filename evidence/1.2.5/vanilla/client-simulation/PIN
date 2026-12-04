@@ -9,8 +9,8 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees and equal hashes in a tree bin are ordered by identity hash, as in the 1.2.5 server lockstep.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=da9872a27218900a56cec5523d03f878c15688f2cae889984d028c165028860c
-inputs=mod-surface-scoped 1.2.5 client lockstep cases (27 headless cases including sound-wheel-125 and 6 connect cases under connect/)
+evidence.sha256=bc7c0aecddeeb5ebf575c6f234558cbcccd840b8e5da22dd274727c5d25e5b34
+inputs=mod-surface-scoped 1.2.5 client lockstep cases (28 headless cases including sound-wheel-125 and cov-community-gaps-125, and 7 connect cases under connect/)
 twins=official,mapped
 divergence=0
 # JaCoCo 0.8.12 over the official 1.2.5 client JAR, merged across the 26 headless and 6 connect frozen runs; see docs/reference/client-simulation.md.
