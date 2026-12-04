@@ -250,7 +250,9 @@ public final class SkeletonBoneSetSmoke {
           BlockPosition w = place(
               a, new BlockPosition(top.x() + x, top.y(), top.z() + z), BlockFace.UP, 85);
           a.selectHeldSlot(0);
-          place(a, place(a, w, BlockFace.UP, 1), BlockFace.UP, 1);
+          BlockPosition s = place(a, w, BlockFace.UP, 1);
+          if (Math.abs(x) + Math.abs(z) < 6)
+            place(a, s, BlockFace.UP, 1);
         }
   }
   private static void grass(B173WireClient a, BlockPosition support, BlockFace face)
