@@ -82,6 +82,45 @@ def mod_table(pack, mod, units):
     return rows
 
 
+def vanilla_paths(target, vanilla=None):
+    """Official (side, path) pairs available for TARGET, or resolved VANILLA override."""
+    if vanilla:
+        labels = ("client", "server") if target == "b1.7.3" else ("1.2.5", "1.2.5")
+        seen = []
+        for side, raw in zip(labels, vanilla):
+            path = Path(raw)
+            if path.is_file() and (side, path) not in seen:
+                seen.append((side, path))
+        return seen
+    descriptors = [("server", "artifacts/minecraft-b1.7.3-server.properties"),
+                   ("client", "artifacts/minecraft-b1.7.3-client.properties")] if target == "b1.7.3" else [VANILLA[target][::-1]]
+    out = []
+    for side, rel in descriptors:
+        props = ROOT / rel
+        if not props.is_file():
+            continue
+        for line in props.read_text().splitlines():
+            if line.startswith("local.path="):
+                path = ROOT / line.split("=", 1)[1].strip()
+                if path.is_file():
+                    out.append((side, path))
+    return out
+
+
+def vanilla_facts(target, vanilla=None):
+    """Cached PackFacts units for the official JARs of TARGET."""
+    paths = vanilla_paths(target, vanilla)
+    if not paths:
+        return []
+    from pack_input import ModInput, Pack
+    from pack_model import file_hash
+    units = []
+    for side, path in paths:
+        pack = Pack(f"vanilla-{side}", [ModInput("minecraft@" + side, path, file_hash(path))], [], {})
+        units.extend(pack_facts(pack).get("minecraft", []))
+    return units
+
+
 def vanilla_table(target, vanilla=None):
     """The official JAR's registrations (or VANILLA's server stand-in), empty when the JAR is not installed."""
     descriptor, side = VANILLA[target]

@@ -5,6 +5,7 @@ from pathlib import Path
 import dependency_checks
 from facts import pack_facts
 from findings import finding, split_site
+import recipe_checks
 from registry import pack_tables
 import static_checks
 
@@ -12,6 +13,7 @@ STATIC_CHECKS = [
     ("registry", "registry", "Block, item, entity and TileEntity id tables"),
     ("network-ids", "network", "Packet and ModLoaderMP entity ids"),
     ("smelting", "recipes", "Furnace inputs registered by more than one mod"),
+    ("shaped-recipes", "recipes", "Shaped crafting grid patterns and ingredients"),
     ("base-classes", "class-overlap", "Official classes replaced by more than one archive"),
     ("mixins", "class-overlap", "Mixin methods changed by more than one mod"),
     ("dependencies", "dependencies", "Missing dependencies and load order"),
@@ -75,7 +77,7 @@ def mark_providers(pack, facts):
         provides = {p for u in top for p in u["provides"]}
         entry = any(p.startswith(("mod:", "forge:")) or p not in LOADERS | {"CodeChickenCore"} for p in provides)
         if provides & LOADERS or all(u["role"] in SUPPORT for u in top) or (
-                not entry and not any(u["overrides"] or u["claims"] for u in units)):
+                not entry and not any(u["overrides"] or u["claims"] or u.get("shapedRecipes") for u in units)):
             mod.loader = True
 
 
@@ -92,6 +94,7 @@ def run(pack, java=None, client=None, vanilla=None):
     java = java or java_default(pack, facts)
     tables, vanilla_rows, target = pack_tables(pack, facts, vanilla)
     findings = static_checks.registry(tables, vanilla_rows)
+    findings += recipe_checks.shaped_conflicts(pack, facts, vanilla)
     findings += static_checks.overlaps(pack, facts)
     findings += static_checks.mixins(pack, facts)
     findings += dependency_checks.dependencies(pack, facts)
