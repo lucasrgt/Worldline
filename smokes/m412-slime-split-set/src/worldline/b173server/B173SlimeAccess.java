@@ -1,6 +1,9 @@
 package worldline.b173server;
 
 import java.util.Random;
+import worldline.api.BlockFace;
+import worldline.api.BlockPosition;
+import worldline.api.BlockState;
 import worldline.api.PlayerPose;
 import worldline.api.RemoteInventoryView;
 import worldline.api.RemoteMobDeath;
@@ -104,6 +107,8 @@ public final class B173SlimeAccess {
   public static double[] kill(B173WireClient client, RemoteMobSpawn spawn) {
     int entity = spawn.entityId();
     double x = spawn.x(), y = spawn.y(), z = spawn.z();
+    if (client.channel().inbound().mobs().hurtCount(entity) > 0)
+      return null;
     for (int hit = 0; hit < 16; hit++) {
       RemoteMobMovement move;
       while ((move = client.channel().inbound().mobs().takeMovement(entity)) != null) {
@@ -136,6 +141,33 @@ public final class B173SlimeAccess {
 
   public static int blockId(B173WireClient client, int x, int y, int z) {
     return client.channel().inbound().cache().snapshot().blockAt(x, y, z).legacyId();
+  }
+
+  public static void mineAir(B173WireClient client, BlockPosition p) {
+    int slot = find(client.inventory(), 278);
+    if (slot < 36)
+      throw new IllegalStateException("diamond pickaxe lost");
+    client.selectHeldSlot(slot - 36);
+    BlockState air = new BlockState(0, 0);
+    for (int t = 0; t < 4; t++) {
+      int id = blockId(client, p.x(), p.y(), p.z());
+      if (id == 0 || id == 7 || (id >= 8 && id <= 11))
+        return;
+      int ticks = (id == 1 || id == 4 || id == 20) ? 5 : (id == 3 || id == 13 ? 13 : 9);
+      client.beginBreak(p);
+      client.sustainTicks(ticks);
+      client.finishBreak(p);
+      worldline.test.WorldlineSmokeAwait.awaitBlockOrNull(client, p, air, 15);
+    }
+  }
+
+  public static void putBlock(
+      B173WireClient client, BlockPosition support, BlockFace face, int itemId) throws Exception {
+    int slot = find(client.inventory(), itemId);
+    if (slot < 36)
+      throw new IllegalStateException("cave block " + itemId + " exhausted");
+    client.selectHeldSlot(slot - 36);
+    B173FixtureSupport.place(client, support, face, itemId);
   }
 
   public static void go(B173WireClient client, double x, double y, double z) {
