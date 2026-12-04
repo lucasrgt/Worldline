@@ -3,7 +3,6 @@ package worldline.b173server;
 import java.util.Random;
 import worldline.api.BlockFace;
 import worldline.api.BlockPosition;
-import worldline.api.BlockState;
 import worldline.api.PlayerPose;
 import worldline.api.RemoteInventoryView;
 import worldline.api.RemoteMobDeath;
@@ -55,11 +54,9 @@ public final class B173SlimeAccess {
       heal(client);
       client.sustainTicks(1);
       RemoteMobSpawn spawn = takeSpawn(client, TYPE);
-      if (ok(spawn, client)) {
-        double dx = spawn.x() - x, dy = spawn.y() - y, dz = spawn.z() - z;
-        if (Math.abs(dy) <= 2.5D && dx * dx + dy * dy + dz * dz <= 25D)
-          return spawn;
-      }
+      if (ok(spawn, client) && spawn.x() >= x - 3.8D && spawn.x() <= x + 3.7D
+          && spawn.z() >= z - 3.8D && spawn.z() <= z + 3.7D && Math.abs(spawn.y() - y) <= 1.5D)
+        return spawn;
     }
     throw new IllegalStateException("nearby Packet24 type 55 slime absent after " + seconds + "s");
   }
@@ -105,7 +102,7 @@ public final class B173SlimeAccess {
   }
 
   public static double[] kill(B173WireClient client, RemoteMobSpawn spawn) {
-    int entity = spawn.entityId();
+    int entity = spawn.entityId(), hits = 0;
     double x = spawn.x(), y = spawn.y(), z = spawn.z();
     if (client.channel().inbound().mobs().hurtCount(entity) > 0)
       return null;
@@ -121,11 +118,26 @@ public final class B173SlimeAccess {
       if (client.channel().inbound().mobs().dying(entity) || B173ShearsAccess.peekDeath(client, entity) != null)
         break;
       close(client, x, y, z);
-      if (client.channel().inbound().mobs().dying(entity))
-        break;
+      if (hit == 0)
+        client.sustainTicks(1, true);
+      if (client.channel().inbound().mobs().hurtCount(entity) != hits)
+        return null;
+      if (client.channel().inbound().mobs().dying(entity)
+          || B173ShearsAccess.peekDeath(client, entity) != null)
+        return hits == 0 ? null : finishDeath(client, entity, x, y, z);
       strike(client, entity);
+      int after = client.channel().inbound().mobs().hurtCount(entity);
+      if (after > hits + 1)
+        return null;
+      hits = after;
     }
-    if (!client.channel().inbound().mobs().dying(entity) && B173ShearsAccess.peekDeath(client, entity) == null)
+    return finishDeath(client, entity, x, y, z);
+  }
+
+  private static double[] finishDeath(
+      B173WireClient client, int entity, double x, double y, double z) {
+    if (!client.channel().inbound().mobs().dying(entity)
+        && B173ShearsAccess.peekDeath(client, entity) == null)
       return null;
     RemoteMobDeath death = client.awaitMobDeath(entity);
     if (death.entityId() != entity || !death.hurtObserved())
@@ -148,16 +160,16 @@ public final class B173SlimeAccess {
     if (slot < 36)
       throw new IllegalStateException("diamond pickaxe lost");
     client.selectHeldSlot(slot - 36);
-    BlockState air = new BlockState(0, 0);
     for (int t = 0; t < 4; t++) {
       int id = blockId(client, p.x(), p.y(), p.z());
       if (id == 0 || id == 7 || (id >= 8 && id <= 11))
         return;
-      int ticks = (id == 1 || id == 4 || id == 20) ? 5 : (id == 3 || id == 13 ? 13 : 9);
+      int ticks = (id == 1 || id == 4) ? 5 : (id == 3 || id == 13 ? 13 : 9);
       client.beginBreak(p);
-      client.sustainTicks(ticks);
+      client.sustainTicks(ticks, true);
       client.finishBreak(p);
-      worldline.test.WorldlineSmokeAwait.awaitBlockOrNull(client, p, air, 15);
+      for (int w = 0; w < 15 && blockId(client, p.x(), p.y(), p.z()) != 0; w++)
+        client.sustainTicks(1, true);
     }
   }
 
@@ -185,14 +197,14 @@ public final class B173SlimeAccess {
     int bx = (int) Math.floor(here.x()), by = (int) Math.floor(here.y()), bz = (int) Math.floor(here.z());
     while (by > 1 && view.blockAt(bx, by - 1, bz).legacyId() == 0)
       by--;
-    for (int s = 0; s < 8 && here.y() - by > 0.02D; s++)
+    for (int s = 0; s < 8 && here.y() - by > 0.005D; s++)
       here = client.moveAndObserve(0D, -Math.min(0.45D, here.y() - by), 0D, 1).resulting();
-    boolean onFloor = Math.abs(here.y() - by) <= 0.02D;
+    boolean onFloor = Math.abs(here.y() - by) <= 0.01D;
     if (onFloor)
-      client.moveBy(0D, -0.02D, 0D);
+      client.moveBy(0D, -0.04D, 0D);
     client.attackMob(entity);
     if (onFloor)
-      client.moveBy(0D, 0.02D, 0D);
+      client.moveBy(0D, 0.04D, 0D);
     client.sustainTicks(12, true);
   }
 

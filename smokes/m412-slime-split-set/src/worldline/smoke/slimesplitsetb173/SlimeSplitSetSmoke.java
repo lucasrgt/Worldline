@@ -87,7 +87,7 @@ public final class SlimeSplitSetSmoke {
       while (children < 1) {
         require(++cleared <= 64, "official type-55 split absent after bounded clears");
         RemoteMobSpawn parent = B173SlimeAccess.huntNear(
-            actor, 240, spawner.x() + 1.5D, spawner.y(), spawner.z() + 0.5D);
+            actor, 240, spawner.x() + 0.5D, spawner.y(), spawner.z() + 0.5D);
         require(parent.legacyType() == 55 && parent.entityId() != actor.state().entityId()
                 && parent.y() < 16D,
             "slime Packet24 type 55 identity drift");
@@ -131,14 +131,22 @@ public final class SlimeSplitSetSmoke {
             glassCell(a, room.x() + dx, room.y() - 1, room.z() + dz);
     B173SlimeAccess.go(a, room.x() + 1.5D, room.y(), room.z() + 0.5D);
     glassCell(a, room.x(), room.y() - 1, room.z());
-    for (int dx = -4; dx <= 4; dx++)
-      for (int dz = -4; dz <= 4; dz++)
-        if (Math.max(Math.abs(dx), Math.abs(dz)) == 4)
-          for (int y = room.y(); y <= room.y() + 2; y++)
-            if (blockId(a, room.x() + dx, y, room.z() + dz) == 0
-                && blockId(a, room.x() + dx, y - 1, room.z() + dz) != 0)
-              B173SlimeAccess.putBlock(
-                  a, new BlockPosition(room.x() + dx, y - 1, room.z() + dz), BlockFace.UP, 20);
+    int[][] quads = {{-1, -1, -4, 0, -4, 0}, {2, -1, 1, 4, -4, 0},
+        {2, 2, 1, 4, 1, 4}, {-1, 2, -4, 0, 1, 4}};
+    for (int[] q : quads) {
+      B173SlimeAccess.go(a, room.x() + q[0] + 0.5D, room.y(), room.z() + q[1] + 0.5D);
+      for (int dx = q[2]; dx <= q[3]; dx++)
+        for (int dz = q[4]; dz <= q[5]; dz++)
+          if (Math.max(Math.abs(dx), Math.abs(dz)) == 4) {
+            for (int y = dz == -4 ? room.y() + 1 : room.y() + 2; y >= room.y(); y--) {
+              B173SlimeAccess.mineAir(a, new BlockPosition(room.x() + dx, y, room.z() + dz));
+              if (dx == 4 && dz <= -3 && blockId(a, room.x() + 5, y, room.z() + dz) == 0)
+                glassCell(a, room.x() + 5, y, room.z() + dz);
+            }
+            glassCell(a, room.x() + dx, room.y() - 1, room.z() + dz);
+          }
+    }
+    B173SlimeAccess.go(a, room.x() + 1.5D, room.y(), room.z() + 0.5D);
   }
   private static void glassCell(B173WireClient a, int x, int y, int z) throws Exception {
     if (blockId(a, x, y, z) == 20)
