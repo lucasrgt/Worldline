@@ -25,6 +25,8 @@ comments
 doc docs/reference/client-simulation.md#script-format-client-script-1
 evidence tools/harness/clientstep/evidence/*.script
 evidence tools/harness/clientstep/evidence/**/*.script
+evidence evidence/b1.7.3/vanilla/client-seams/*.script
+evidence evidence/1.2.5/vanilla/client-seams/*.script
 evidence evidence/1.2.5/vanilla/client-simulation/*.script
 evidence evidence/b1.7.3/**/client-simulation/*.script
 evidence evidence/1.2.5/vanilla/client-simulation/**/*.script
@@ -41,6 +43,7 @@ enum world flat generated connect
 enum render frames none
 enum state down up
 enum switch on off
+enum sound-seam off above below both
 enum weather clear rain thunder
 enum tail-op stats-json paid-check isom-loadscreen
 
@@ -108,6 +111,14 @@ line trace once noscan
 # Optional, default 0: emit sound event volume/pitch lines (`se`) on 1.2.5 without altering legacy traces.
 line observe-sound-params once noscan
   value bool01
+  note comment ...
+# Optional, default off: opt-in SoundManager (above) and headless paulscode (below) seams.
+line sound-seam once noscan
+  mode sound-seam
+  note comment ...
+# Optional, default off: opt-in Graphics.drawString / PanelCrashReport AWT text seam.
+line awt-seam once noscan
+  mode switch
   note comment ...
 # world connect only: the server's level.dat spawn and time (time needs spawn)
 line spawn once noscan
@@ -343,6 +354,61 @@ line @ statfile
 line @ settings
   tick uint
   'settings'
+  note comment ...
+# Opt-in sound/AWT boundary seam probes
+line @ sound-opts
+  tick uint
+  'sound-opts'
+  sound number
+  music number
+  note comment ...
+line @ paulscode-quickplay
+  tick uint
+  'paulscode'
+  'quickplay'
+  id token
+  loop /0|1|true|false/
+  x number
+  y number
+  z number
+  att integer
+  dist number
+  note comment ...
+line @ paulscode-move
+  tick uint
+  'paulscode'
+  'move'
+  source token
+  x number
+  y number
+  z number
+  note comment ...
+line @ paulscode-att
+  tick uint
+  'paulscode'
+  'att'
+  source token
+  att integer
+  dist number
+  note comment ...
+line @ paulscode-stop
+  tick uint
+  'paulscode'
+  'stop'
+  source token
+  note comment ...
+line @ awt-missing-tex
+  tick uint
+  'awt'
+  'missing-tex'
+  path token
+  note comment ...
+line @ awt-crash
+  tick uint
+  'awt'
+  'crash'
+  kind /general|driver/
+  reason text ...
   note comment ...
 # client-script 2 only: set, fill, give and item with namespaced mod ids
 line @ set-ref v2

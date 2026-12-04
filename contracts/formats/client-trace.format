@@ -29,6 +29,8 @@ kind lines
 header client-trace {version}
 doc docs/reference/client-simulation.md#trace-format-client-trace-1
 evidence tools/harness/clientstep/evidence/*.trace
+evidence evidence/b1.7.3/vanilla/client-seams/*.trace
+evidence evidence/1.2.5/vanilla/client-seams/*.trace
 type number /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?/
 type integer /[-+]?[0-9]+/
 type key-name /forward|back|left|right|jump|sneak|inventory|drop|escape|h[1-9]|[0-9]+/
@@ -52,6 +54,13 @@ enum positional-source entity world
 enum relative-source ui music
 enum stat-site pickup craft smelt kill pig rail ?
 enum sound-kind sound fx stream
+enum sound-seam off above below both
+enum sound-above-pos sound stream
+enum sound-above-rel fx music
+enum sb-source-op newSource newStreamingSource quickPlay quickStream backgroundMusic
+enum sb-action-op play stop pause rewind removeSource
+enum sb-scalar-op setVolume setPitch setDistOrRoll setMasterVolume
+enum sb-flag-op setPriority setLooping
 enum direction < >
 # Writers. The tag of a tick line is the observe() head ("setup", "t " + tick); the window audio
 # lines are queued as {"ws", ...} pairs.
@@ -70,6 +79,9 @@ writer tools/harness/clientstep/driver/ClientstepConnect.java (?:line\(|String v
 writer tools/harness/clientstep/driver/ClientstepNet.java line\("([a-z]+) "
 writer tools/harness/clientstep/driver/ClientstepWindowHooks.java line\("([a-z-]+)[ "]
 writer tools/harness/clientstep/driver/ClientstepWindowAudio.java new String\[\] \{"([a-z]+)"
+writer tools/harness/clientstep/driver/ClientstepAwt.java "(awt) [a-z]
+writer tools/harness/clientstep/driver/ClientstepSeamOps.java "(sa) "
+writer tools/harness/clientstep/headless/paulscode/sound/HeadlessAudio.java "(sb) "
 writer tools/harness/clientstep/driver125/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
 writer tools/harness/clientstep/driver125/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
 writer tools/harness/clientstep/driver125/ClientstepState.java (?:line\(|StringBuilder\()"([a-z-]+)[ "]
@@ -104,6 +116,8 @@ line config b173 once
   digest-every= uint
   entity-radius= uint
   trace= /[2-5]/ v2-5
+  sound-seam= sound-seam ?
+  awt-seam= switch ?
 line config 125 v1-3 once
   'game=1.2.5'
   world= world
@@ -113,6 +127,8 @@ line config 125 v1-3 once
   digest-every= uint
   entity-radius= uint
   trace= /[23]/ v2-3
+  sound-seam= sound-seam ?
+  awt-seam= switch ?
 # real window: GL renderer (spaces as _), display size and the sound pools
 line wh v1-4 once
   gl= token
@@ -968,6 +984,90 @@ line wp v1-4
 line wd v1-4
   tick uint
   text token
+# ---- boundary seams (opt-in sound-seam and awt-seam) ------------------------------------------
+line sa positional
+  kind sound-above-pos
+  name token
+  x bits32
+  y bits32
+  z bits32
+  volume bits32
+  pitch bits32
+line sa relative
+  kind sound-above-rel
+  name token
+  '-'
+  '-'
+  '-'
+  volume bits32
+  pitch bits32
+line sb source
+  op sb-source-op
+  source token
+  id= token
+  prio= bool01
+  loop= bool01
+  x= bits32
+  y= bits32
+  z= bits32
+  att= uint
+  dist= bits32
+line sb position
+  'setPosition'
+  source token
+  x bits32
+  y bits32
+  z bits32
+line sb action
+  op sb-action-op
+  source token
+line sb scalar
+  op sb-scalar-op
+  source token
+  value bits32
+line sb att
+  'setAttenuation'
+  source token
+  att uint
+line sb flag
+  op sb-flag-op
+  source token
+  value bool01
+line sb listener-pos
+  'setListenerPosition'
+  x bits32
+  y bits32
+  z bits32
+line sb listener-ori
+  'setListenerOrientation'
+  lx bits32
+  ly bits32
+  lz bits32
+  ux bits32
+  uy bits32
+  uz bits32
+line sb cleanup
+  'cleanup'
+line awt drawstring
+  'drawstring'
+  x integer
+  y integer
+  text text ...
+line awt drawstringf
+  'drawstringf'
+  x bits32
+  y bits32
+  text text ...
+line awt missing-tex
+  'missing-tex'
+  path token
+  id= integer
+line awt crash-panel
+  'crash-panel'
+  widgets= uint
+line awt crash-line
+  'crash-line'
+  text text ...
 # ---- inputs (`i OP ARGS... [RESULT]`), in script order after the tick's observation -------------
 # The op tokens are echoed as the script wrote them; RESULT is what applying the op returned.
 line i key
@@ -1223,6 +1323,48 @@ line i peer-place
   z integer
   face integer
   'ok'
+line i sound-opts
+  'sound-opts'
+  sound number
+  music number
+line i paulscode-quickplay
+  'paulscode'
+  'quickplay'
+  id token
+  loop /0|1|true|false/
+  x number
+  y number
+  z number
+  att integer
+  dist number
+  source token
+line i paulscode-move
+  'paulscode'
+  'move'
+  source token
+  x number
+  y number
+  z number
+line i paulscode-att
+  'paulscode'
+  'att'
+  source token
+  att integer
+  dist number
+line i paulscode-stop
+  'paulscode'
+  'stop'
+  source token
+line i awt-missing-tex
+  'awt'
+  'missing-tex'
+  path token
+  id= integer
+line i awt-crash
+  'awt'
+  'crash'
+  kind /general|driver/
+  reason text ...
 # ---- end --------------------------------------------------------------------------------------
 # thread names, spaces as _, comma-joined and sorted
 line threads once

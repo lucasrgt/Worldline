@@ -19,6 +19,8 @@ final class ClientstepScript {
   String player = "Worldline";
   int difficulty, ticks, digestEvery, radius;
   int trace = 1;
+  String soundSeam = "off";
+  boolean awtSeam;
   boolean modded, observeSoundParams;
   final List<String> loaders = new ArrayList<String>();
   final List<String> mods = new ArrayList<String>();
@@ -105,6 +107,18 @@ final class ClientstepScript {
       require(soundParams.equals("0") || soundParams.equals("1"), "observe-sound-params is 0 or 1");
       script.observeSoundParams = soundParams.equals("1");
     }
+    String soundSeam = header.remove("sound-seam");
+    if (soundSeam != null) {
+      require(soundSeam.equals("off") || soundSeam.equals("above")
+          || soundSeam.equals("below") || soundSeam.equals("both"),
+          "sound-seam is off, above, below or both");
+      script.soundSeam = soundSeam;
+    }
+    String awtSeam = header.remove("awt-seam");
+    if (awtSeam != null) {
+      require(awtSeam.equals("on") || awtSeam.equals("off"), "awt-seam is on or off");
+      script.awtSeam = awtSeam.equals("on");
+    }
     if (script.modded) {
       require(!script.loaders.isEmpty(), "client-script 2 needs at least one loader line");
       script.modConfig = text(header, "mod-config");
@@ -123,6 +137,14 @@ final class ClientstepScript {
   /** {@code world connect}: the client joins the official dedicated server instead of a save. */
   boolean connect() {
     return world.equals("connect");
+  }
+
+  boolean soundAbove() {
+    return soundSeam.equals("above") || soundSeam.equals("both");
+  }
+
+  boolean soundBelow() {
+    return soundSeam.equals("below") || soundSeam.equals("both");
   }
 
   List<String[]> inputs(int tick) {

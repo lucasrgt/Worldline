@@ -90,6 +90,8 @@ public final class ClientstepMain {
   }
 
   private void run(byte[] bytes, java.nio.file.Path trace, File directory) throws Exception {
+    paulscode.sound.HeadlessAudio.reset(script.soundBelow());
+    ClientstepAwt.reset(script.awtSeam);
     ClientstepBoot.boot(mc, script, directory, sound, recorder);
     try (ClientstepObserver observer = new ClientstepObserver(
         mc, script, trace, sound, recorder, frame)) {
@@ -102,7 +104,9 @@ public final class ClientstepMain {
       observer.line("config game=1.2.5 world=" + script.world + " render=" + script.render
           + " difficulty=" + script.difficulty + " ticks=" + script.ticks
           + " digest-every=" + script.digestEvery + " entity-radius=" + script.radius
-          + (script.trace > 1 ? " trace=" + script.trace : ""));
+          + (script.trace > 1 ? " trace=" + script.trace : "")
+          + (script.soundSeam.equals("off") ? "" : " sound-seam=" + script.soundSeam)
+          + (script.awtSeam ? " awt-seam=on" : ""));
       int[] origin = new int[3];
       if (connect == null) {
         ClientstepBoot.load(mc, script);
@@ -156,10 +160,19 @@ public final class ClientstepMain {
       if (connect != null) {
         connect.close();
       }
+      if (script.soundBelow()) {
+        mc.sndManager.closeMinecraft();
+        for (String s : ClientstepSeamOps.collect(
+            sound.above, sound.seamAbove, sound.seamBelow, script.awtSeam)) {
+          observer.line(s);
+        }
+      }
       ClientstepBoot.drainIo();
       threads(observer);
       observer.finish();
     }
+    paulscode.sound.HeadlessAudio.reset(false);
+    ClientstepAwt.reset(false);
     System.out.println("CLIENTSTEP_HEADLESS=awt:" + java.awt.GraphicsEnvironment.isHeadless()
         + ",display:" + Display.isCreated() + ",lwjgl-natives:" + natives());
     System.out.println("CLIENTSTEP_CLIENT_SOURCE=" + ClientstepMain.class.getClassLoader()
@@ -207,6 +220,9 @@ public final class ClientstepMain {
 
   private String apply(ClientstepInputs inputs, String[] op) {
     String line = connect == null ? null : connect.apply(op);
+    if (line == null && op.length > 0 && ClientstepSeamOps.handles(op[0])) {
+      line = ClientstepSeamOps.apply(mc, script, op, "i " + String.join(" ", op));
+    }
     return line != null ? line : inputs.apply(op);
   }
 

@@ -49,6 +49,7 @@ final class HarnessRelease8Check {
       "tools/harness/clientstep/launcher/ClientstepLauncher.java",
       "tools/harness/clientstep/launcher/ClientstepIntermediaryRemap.java",
       "tools/harness/clientstep/launcher/ClientstepRemap.java",
+      "tools/harness/clientstep/launcher/ClientstepAwtRewriter.java",
       "tools/harness/clientstep/launcher/ClientstepRewriter.java",
       "tools/harness/terrain/TerrainOracle.java",
       "tools/harness/terrain/launcher/TerrainLauncher.java",
@@ -198,7 +199,7 @@ final class HarnessRelease8Check {
     String mCli = m + "jars/minecraft.jar", mMapC = m + "minecraft/bin";
     String mSrv = m + "jars/minecraft_server.jar", mMapS = m + "minecraft_server/bin";
     String snd = b + "libraries/com/paulscode/soundsystem/20120107/soundsystem-20120107.jar";
-    String cs = "tools/harness/clientstep/", sn = "tools/harness/sensitivity/";
+    String cs = "tools/harness/clientstep/", sn = "tools/harness/sensitivity/", cd = cs + "driver/";
     List<String> none = List.of(), sh = List.of("shared"), rb = List.of("render-bridge");
     List<String> rc = List.of("shared", "render-bridge", "render-gl", "render-common");
     List<String> ls = List.of("shared", "wire-sync", "lockstep-common");
@@ -232,9 +233,9 @@ final class HarnessRelease8Check {
         u("clientstep-driver", List.of("shared", "clientstep-headless", "wire-sync", "wire-client"),
             List.of(bMapC), cs + "driver"),
         u("clientstep-driver125", List.of("shared", "clientstep-headless"), List.of(mMapC), cs + "driver125",
-            cs + "driver/ClientstepClock.java", cs + "driver/ClientstepPeer.java",
-            cs + "driver/ClientstepReflect.java", cs + "driver/ClientstepScript.java",
-            cs + "driver/ClientstepWire.java"),
+            cd + "ClientstepAwt.java", cd + "ClientstepAwtArea.java", cd + "ClientstepClock.java",
+            cd + "ClientstepPeer.java", cd + "ClientstepReflect.java", cd + "ClientstepScript.java",
+            cd + "ClientstepSeamOps.java", cd + "ClientstepWire.java"),
         u("clientstep-server", List.of("shared", "wire-sync", "wire-server"), List.of(bSrv),
             "tools/harness/clientstep/server"),
         u("clientstep-server125", List.of("shared", "wire-sync", "wire-server125"), List.of(mSrv),
