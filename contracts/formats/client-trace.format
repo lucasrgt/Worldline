@@ -69,6 +69,7 @@ writer tools/harness/clientstep/driver/ClientstepObserver.java (?:line\(|ray = |
 writer tools/harness/clientstep/driver/ClientstepModTrace.java (?:line\(|cell, )"([a-z-]+) "
 writer tools/harness/clientstep/driver/ClientstepChunks.java line\("([a-z+=-]+)
 writer tools/harness/clientstep/driver/ClientstepInputs.java "(i) "
+writer tools/harness/clientstep/driver/ClientstepFaults.java "(i) "
 writer tools/harness/clientstep/driver/ClientstepRejoin.java return "(i) rejoin
 writer tools/harness/clientstep/driver/ClientstepFeel.java (?:line\(|\(|StringBuilder\(|return )"([a-z]+)(?: |"\))
 writer tools/harness/clientstep/driver/ClientstepAnim.java StringBuilder\("([a-z]+) "
@@ -1281,6 +1282,9 @@ line i xporb v1-3
 line i server
   'server'
   op text ...
+line i fault
+  'fault'
+  args text ...
 line i type
   'type'
   text text ...

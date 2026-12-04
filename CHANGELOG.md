@@ -10,30 +10,30 @@ reproducible outputs as evidence.
 
 - **Manifest and layout:** Evidence is grouped under `evidence/<game>/<variant>/<domain>/` with
   one SHA-256 `PIN` per entry ([evidence format](docs/reference/evidence.md)).
-  [evidence/manifest.properties](evidence/manifest.properties) seals `<!-- worldline:value manifest.entries -->36<!-- /worldline:value -->` entries: `<!-- worldline:value manifest.b173.entries -->23<!-- /worldline:value -->` for
-  Beta 1.7.3 and `<!-- worldline:value manifest.125.entries -->13<!-- /worldline:value -->` for Minecraft 1.2.5.
+  [evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->36<!-- /worldline:value --> entries: <!-- worldline:value manifest.b173.entries -->23<!-- /worldline:value --> for
+  Beta 1.7.3 and <!-- worldline:value manifest.125.entries -->13<!-- /worldline:value --> for Minecraft 1.2.5.
 - **Eight domains** ([domains](docs/reference/domains.md)):
-  - `server-simulation`: `<!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value -->` Beta 1.7.3 cases (`evidence/manifest.properties`,
-    `receipts/freeze.properties`; `PIN` records `<!-- worldline:value cov.b173.server.all.raw_methods.compact -->2665/3288<!-- /worldline:value -->` official methods across `44` runs) and
-    `<!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value -->` Minecraft 1.2.5 cases (`<!-- worldline:value cov.125.server.all.raw_methods.compact -->4490/5587<!-- /worldline:value -->` official methods; `-XX:hashCode=2`).
-  - `client-simulation`: `<!-- worldline:value manifest.b173.vanilla.client-simulation.cases -->75<!-- /worldline:value -->` Beta 1.7.3 manifest entries (`controlled-client-tick`, `<!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->45<!-- /worldline:value -->` headless
-    scripts, `<!-- worldline:value manifest.b173.vanilla.client-simulation.window -->13<!-- /worldline:value -->` window entries, `<!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->17<!-- /worldline:value -->` connect-mode
-    multiplayer scripts), `<!-- worldline:value manifest.125.vanilla.client-simulation.cases -->33<!-- /worldline:value -->` Minecraft 1.2.5 cases (`<!-- worldline:value manifest.125.vanilla.client-simulation.headless -->27<!-- /worldline:value -->` headless, `<!-- worldline:value manifest.125.vanilla.client-simulation.connect -->6<!-- /worldline:value -->` connect-mode), plus `client-seams` in both versions.
-  - `protocol`: `<!-- worldline:value protocol.b173.total -->577<!-- /worldline:value -->` Beta 1.7.3 Protocol 14 scenarios (`<!-- worldline:value protocol.b173.replayable -->481<!-- /worldline:value -->` replayable; `<!-- worldline:value protocol.b173.receipt.passed_of_replayed -->461/481<!-- /worldline:value -->` pass in
-    [receipt.properties](evidence/b1.7.3/vanilla/protocol/receipt.properties)), `<!-- worldline:value protocol.125.total -->33<!-- /worldline:value -->` mod-scoped
-    Minecraft 1.2.5 Protocol 29 scenarios (`<!-- worldline:value protocol.125.receipt.passed_of_scenarios -->33/33<!-- /worldline:value -->` pass on canonical `<!-- worldline:value pin.125.vanilla.protocol.jdk -->temurin-1.8.0_514-b01<!-- /worldline:value -->` in
+  - `server-simulation`: <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> Beta 1.7.3 cases (`evidence/manifest.properties`,
+    `receipts/freeze.properties`; `PIN` records <!-- worldline:value cov.b173.server.all.raw_methods.compact -->2665/3288<!-- /worldline:value --> official methods across `44` runs) and
+    <!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> Minecraft 1.2.5 cases (<!-- worldline:value cov.125.server.all.raw_methods.compact -->4490/5587<!-- /worldline:value --> official methods; `-XX:hashCode=2`).
+  - `client-simulation`: <!-- worldline:value manifest.b173.vanilla.client-simulation.cases -->84<!-- /worldline:value --> Beta 1.7.3 manifest entries (`controlled-client-tick`, <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->50<!-- /worldline:value --> headless
+    scripts, <!-- worldline:value manifest.b173.vanilla.client-simulation.window -->14<!-- /worldline:value --> window entries, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect-mode
+    multiplayer scripts), <!-- worldline:value manifest.125.vanilla.client-simulation.cases -->33<!-- /worldline:value --> Minecraft 1.2.5 cases (<!-- worldline:value manifest.125.vanilla.client-simulation.headless -->27<!-- /worldline:value --> headless, <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->6<!-- /worldline:value --> connect-mode), plus `client-seams` in both versions.
+  - `protocol`: <!-- worldline:value protocol.b173.total -->577<!-- /worldline:value --> Beta 1.7.3 Protocol 14 scenarios (<!-- worldline:value protocol.b173.replayable -->481<!-- /worldline:value --> replayable; <!-- worldline:value protocol.b173.receipt.passed_of_replayed -->461/481<!-- /worldline:value --> pass in
+    [receipt.properties](evidence/b1.7.3/vanilla/protocol/receipt.properties)), <!-- worldline:value protocol.125.total -->33<!-- /worldline:value --> mod-scoped
+    Minecraft 1.2.5 Protocol 29 scenarios (<!-- worldline:value protocol.125.receipt.passed_of_scenarios -->33/33<!-- /worldline:value --> pass on canonical <!-- worldline:value pin.125.vanilla.protocol.jdk -->temurin-1.8.0_514-b01<!-- /worldline:value --> in
     [receipt.properties](evidence/1.2.5/vanilla/protocol/receipt.properties)), and Forge `1.2.5` protocol scenarios ([PIN](evidence/1.2.5/forge-1.2.5/protocol/PIN)).
-  - `wire`: Protocol 14 (`<!-- worldline:value pin.b173.vanilla.wire.cov.packet-dirs -->64/71<!-- /worldline:value -->` dirs, `<!-- worldline:value pin.b173.vanilla.wire.cov.reachable-packet-dirs -->64/64<!-- /worldline:value -->` reachable) and Protocol 29 (`<!-- worldline:value pin.125.vanilla.wire.cov.packet-dirs -->78/85<!-- /worldline:value -->` dirs, `<!-- worldline:value pin.125.vanilla.wire.cov.reachable-packet-dirs -->78/78<!-- /worldline:value -->`
+  - `wire`: Protocol 14 (<!-- worldline:value pin.b173.vanilla.wire.cov.packet-dirs -->64/71<!-- /worldline:value --> dirs, <!-- worldline:value pin.b173.vanilla.wire.cov.reachable-packet-dirs -->64/64<!-- /worldline:value --> reachable) and Protocol 29 (<!-- worldline:value pin.125.vanilla.wire.cov.packet-dirs -->78/85<!-- /worldline:value --> dirs, <!-- worldline:value pin.125.vanilla.wire.cov.reachable-packet-dirs -->78/78<!-- /worldline:value -->
     reachable) single-client and two-client session transcripts, plus crossplay, wire-barrier models, and Beta 1.7.3 single-client lockstep replay.
-  - `lighting`: `<!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value -->` Beta 1.7.3 server lighting cases
+  - `lighting`: <!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> Beta 1.7.3 server lighting cases
     ([PIN](evidence/b1.7.3/vanilla/lighting/PIN)).
-  - `worldgen`: `<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value -->` Beta 1.7.3 terrain traces (`<!-- worldline:value cov.b173.worldgen.reach_branches.compact -->1400/1427<!-- /worldline:value -->` reachable mapped branches in
-    [PIN](evidence/b1.7.3/vanilla/worldgen/PIN)) and `<!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value -->` Minecraft 1.2.5 terrain traces
-    (`<!-- worldline:value cov.125.worldgen.reach_branches.compact -->3802/4085<!-- /worldline:value -->` reachable mapped branches in [PIN](evidence/1.2.5/vanilla/worldgen/PIN)).
-  - `saves`: `<!-- worldline:value saves.b173.cases -->27<!-- /worldline:value -->` Beta 1.7.3 McRegion cases with `<!-- worldline:value saves.b173.schemas -->36<!-- /worldline:value -->` NBT schemas (`tools/harness/saves/evidence/`)
-    and `<!-- worldline:value saves.125.cases -->29<!-- /worldline:value -->` Minecraft 1.2.5 Anvil/McRegion-upgrade cases with `<!-- worldline:value saves.125.schemas -->57<!-- /worldline:value -->` NBT schemas
+  - `worldgen`: <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> Beta 1.7.3 terrain traces (<!-- worldline:value cov.b173.worldgen.reach_branches.compact -->1400/1427<!-- /worldline:value --> reachable mapped branches in
+    [PIN](evidence/b1.7.3/vanilla/worldgen/PIN)) and <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> Minecraft 1.2.5 terrain traces
+    (<!-- worldline:value cov.125.worldgen.reach_branches.compact -->3802/4085<!-- /worldline:value --> reachable mapped branches in [PIN](evidence/1.2.5/vanilla/worldgen/PIN)).
+  - `saves`: <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> Beta 1.7.3 McRegion cases with <!-- worldline:value saves.b173.schemas -->36<!-- /worldline:value --> NBT schemas (`tools/harness/saves/evidence/`)
+    and <!-- worldline:value saves.125.cases -->29<!-- /worldline:value --> Minecraft 1.2.5 Anvil/McRegion-upgrade cases with <!-- worldline:value saves.125.schemas -->57<!-- /worldline:value --> NBT schemas
     (`evidence/1.2.5/vanilla/saves/`).
-  - `rendering`: `<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value -->` Beta 1.7.3 render scenes (`<!-- worldline:value render.b173.total_frames -->1,430<!-- /worldline:value -->` frames), region statistics, light/sky/Vulkan visual
+  - `rendering`: <!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> Beta 1.7.3 render scenes (<!-- worldline:value render.b173.total_frames -->1,430<!-- /worldline:value --> frames), region statistics, light/sky/Vulkan visual
     criteria, and `options.txt` round-trip (`docs/reference/rendering.md`, unpinned).
 - **Loaders, probes and variants:** ModLoaderMP (`modloadermp`, `modloadermp+probe` server and
   client), Forge `1.0.6` client (`forge-1.0.6`), StationAPI (`stationapi`, `stationapi+probe` server
@@ -51,8 +51,8 @@ reproducible outputs as evidence.
 
 ### Toolchains and Tooling
 
-- **Default gate and CI:** `java tools/harness/Gate.java` validates consumer contracts, `<!-- worldline:value manifest.entries -->36<!-- /worldline:value -->` PIN
-  hashes, front-mattered doc indexing (`DocsCheck`), synchronized doc values (`DocValues`), `<!-- worldline:value repo.responsibilities -->31<!-- /worldline:value -->` package owners (`responsibilities`),
+- **Default gate and CI:** `java tools/harness/Gate.java` validates consumer contracts, <!-- worldline:value manifest.entries -->36<!-- /worldline:value --> PIN
+  hashes, front-mattered doc indexing (`DocsCheck`), synchronized doc values (`DocValues`), package owners (`responsibilities`),
   commit history (`CommitPolicy`), ratchets (`617` frozen smokes, `7` suppressions, `45` duplicated
   bodies), collection-swap checks, contract formats, `CrossCheck`, `UnreachableLedgerCheck`,
   Pack Doctor tests, module/adapter builds, TestKit release lock, and host tests.

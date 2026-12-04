@@ -75,7 +75,7 @@ public final class ClientstepMain {
     ClientstepScript.require(script.connect() == (arguments.length == 5), "world connect needs PORT STEP_PORT");
     ClientstepMain driver = new ClientstepMain(script);
     if (script.connect())
-      driver.connect = new ClientstepConnect(driver.mc, Integer.parseInt(arguments[3]),
+      driver.connect = new ClientstepConnect(driver.mc, script, Integer.parseInt(arguments[3]),
           Integer.parseInt(arguments[4]));
     driver.run(bytes, Paths.get(traceArg), runDir);
   }
@@ -94,86 +94,91 @@ public final class ClientstepMain {
     ClientstepFeel feel = script.trace >= 2 ? new ClientstepFeel(mc, sound, effects) : null;
     ClientstepPerception perception = script.trace >= 4 ? new ClientstepPerception() : null;
     sound.perception = recorder.perception = effects.perception = perception;
-    try (ClientstepObserver observer = new ClientstepObserver(mc, script, trace, sound, recorder, feel,
-        perception, stats, modTrace)) {
-      observer.line("client-trace " + script.trace);
-      observer.line("script " + ClientstepObserver.hex(ClientstepObserver.digest().digest(bytes)));
-      observer.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
-          + script.distSeed + " math=" + script.mathSeed + " entity=" + script.entitySeed
-          + " container=" + script.containerSeed + " display=" + script.displaySeed
-          + (script.modded ? " mod=" + script.modSeed : ""));
-      observer.line("config world=" + script.world + " render=" + script.render + " difficulty="
-          + script.difficulty + " ticks=" + script.ticks + " digest-every=" + script.digestEvery
-          + " entity-radius=" + script.radius + (script.trace > 1 ? " trace=" + script.trace : "")
-          + (script.soundSeam.equals("off") ? "" : " sound-seam=" + script.soundSeam)
-          + (script.awtSeam ? " awt-seam=on" : ""));
-      if (script.modded) {
-        List<String> pinned = ClientstepLoaderHooks.pinned(script);
-        for (int i = 0; i < pinned.size(); i++)
-          observer.line(pinned.get(i));
-        observer.line("mod-config " + script.modConfig);
-        modTrace.snapshot(observer);
-      }
-      int[] origin = new int[3];
-      if (connect == null) {
-        ClientstepBoot.load(mc, script);
-        ChunkCoordinates spawn = mc.theWorld.getSpawnPoint();
-        origin = new int[] {spawn.x, spawn.y, spawn.z};
-      } else {
-        connect.open(); // the server's world arrives by packets; coordinates are absolute
-      }
-      ClientstepInputs inputs = new ClientstepInputs(mc, origin, script, stats, modTrace);
-      observer.connect = connect;
-      observer.line("origin " + origin[0] + " " + origin[1] + " " + origin[2] + " player="
-          + (mc.thePlayer == null ? "-" : Integer.toString(mc.thePlayer.entityId)));
-      for (String[] op : script.inputs(0))
-        observer.line(apply(inputs, op));
-      observer.observe("setup", 0);
-      for (int tick = 1; tick <= script.ticks; tick++) {
-        if (perception != null)
-          perception.tick(tick);
+    try {
+      try (ClientstepObserver observer = new ClientstepObserver(mc, script, trace, sound, recorder, feel,
+          perception, stats, modTrace)) {
+        observer.line("client-trace " + script.trace);
+        observer.line("script " + ClientstepObserver.hex(ClientstepObserver.digest().digest(bytes)));
+        observer.line("seeds world=" + script.seed + " rand=" + script.randSeed + " dist="
+            + script.distSeed + " math=" + script.mathSeed + " entity=" + script.entitySeed
+            + " container=" + script.containerSeed + " display=" + script.displaySeed
+            + (script.modded ? " mod=" + script.modSeed : ""));
+        observer.line("config world=" + script.world + " render=" + script.render + " difficulty="
+            + script.difficulty + " ticks=" + script.ticks + " digest-every=" + script.digestEvery
+            + " entity-radius=" + script.radius + (script.trace > 1 ? " trace=" + script.trace : "")
+            + (script.soundSeam.equals("off") ? "" : " sound-seam=" + script.soundSeam)
+            + (script.awtSeam ? " awt-seam=on" : ""));
+        if (script.modded) {
+          List<String> pinned = ClientstepLoaderHooks.pinned(script);
+          for (int i = 0; i < pinned.size(); i++)
+            observer.line(pinned.get(i));
+          observer.line("mod-config " + script.modConfig);
+          modTrace.snapshot(observer);
+        }
+        int[] origin = new int[3];
+        if (connect == null) {
+          ClientstepBoot.load(mc, script);
+          ChunkCoordinates spawn = mc.theWorld.getSpawnPoint();
+          origin = new int[] {spawn.x, spawn.y, spawn.z};
+        } else {
+          connect.open(); // the server's world arrives by packets; coordinates are absolute
+        }
+        ClientstepInputs inputs = new ClientstepInputs(mc, origin, script, stats, modTrace);
+        observer.connect = connect;
+        observer.line("origin " + origin[0] + " " + origin[1] + " " + origin[2] + " player="
+            + (mc.thePlayer == null ? "-" : Integer.toString(mc.thePlayer.entityId)));
+        for (String[] op : script.inputs(0))
+          observer.line(apply(inputs, op));
+        observer.observe("setup", 0);
+        for (int tick = 1; tick <= script.ticks; tick++) {
+          if (perception != null)
+            perception.tick(tick);
+          if (stats != null)
+            stats.tick(tick);
+          ClientstepClock.advance();
+          // Minecraft.run, start of every frame: the AABB and Vec3D pools are recycled
+          AxisAlignedBB.clearBoundingBoxPool();
+          Vec3D.initialize();
+          List<String> applied = new ArrayList<>();
+          String rejoin = inputs.rejoinStep();
+          if (rejoin != null)
+            applied.add(rejoin);
+          for (String[] op : script.inputs(tick))
+            applied.add(apply(inputs, op));
+          // Minecraft.run recomputes isGamePaused once per frame, after that frame's ticks.
+          mc.isGamePaused = !mc.isMultiplayerWorld() && mc.currentScreen != null
+              && mc.currentScreen.doesGuiPauseGame();
+          setTicksRan(ticksRan() + 1);
+          if (connect != null)
+            connect.before();
+          mc.runTick();
+          ClientstepLoaderHooks.afterTick(mc);
+          observer.captureRay();
+          frameEnd(script.render.equals("frames"));
+          ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
+          observer.observe("t " + tick, tick);
+          for (String line : applied)
+            observer.line(line);
+          if (connect != null)
+            connect.after(tick);
+        }
+        if (connect != null)
+          connect.close();
+        if (script.soundBelow()) {
+          mc.sndManager.closeMinecraft();
+          for (String s : ClientstepSeamOps.collect(sound.above, sound.seamAbove, sound.seamBelow, script.awtSeam))
+            observer.line(s);
+        }
+        if (tailUsed)
+          observer.line(ClientstepTailOps.finish(mc));
         if (stats != null)
-          stats.tick(tick);
-        ClientstepClock.advance();
-        // Minecraft.run, start of every frame: the AABB and Vec3D pools are recycled
-        AxisAlignedBB.clearBoundingBoxPool();
-        Vec3D.initialize();
-        List<String> applied = new ArrayList<>();
-        String rejoin = inputs.rejoinStep();
-        if (rejoin != null)
-          applied.add(rejoin);
-        for (String[] op : script.inputs(tick))
-          applied.add(apply(inputs, op));
-        // Minecraft.run recomputes isGamePaused once per frame, after that frame's ticks.
-        mc.isGamePaused = !mc.isMultiplayerWorld() && mc.currentScreen != null
-            && mc.currentScreen.doesGuiPauseGame();
-        setTicksRan(ticksRan() + 1);
-        if (connect != null)
-          connect.before();
-        mc.runTick();
-        ClientstepLoaderHooks.afterTick(mc);
-        observer.captureRay();
-        frameEnd(script.render.equals("frames"));
-        ClientstepScript.require(!Display.isCreated(), "a display was created at tick " + tick);
-        observer.observe("t " + tick, tick);
-        for (String line : applied)
-          observer.line(line);
-        if (connect != null)
-          connect.after();
+          stats.file.shutdown(mc, observer, script.ticks);
+        ClientstepFaults.restoreAll();
+        threads(observer);
+        observer.finish();
       }
-      if (connect != null)
-        connect.close();
-      if (script.soundBelow()) {
-        mc.sndManager.closeMinecraft();
-        for (String s : ClientstepSeamOps.collect(sound.above, sound.seamAbove, sound.seamBelow, script.awtSeam))
-          observer.line(s);
-      }
-      if (tailUsed)
-        observer.line(ClientstepTailOps.finish(mc));
-      if (stats != null)
-        stats.file.shutdown(mc, observer, script.ticks);
-      threads(observer);
-      observer.finish();
+    } finally {
+      ClientstepFaults.restoreAll();
     }
     paulscode.sound.HeadlessAudio.reset(false);
     ClientstepAwt.reset(false);
@@ -211,8 +216,11 @@ public final class ClientstepMain {
         "@m:net/minecraft/client/Minecraft:screenshotListener:()V");
   }
 
-  /** A connect-mode op (server, peer, type), tail probe op, a seam op, else an input op. */
+  /** A connect-mode op (server, peer, type), fault/tail/seam op, else an input op. */
   private String apply(ClientstepInputs inputs, String[] op) {
+    if ("fault".equals(op[0])) {
+      return ClientstepFaults.apply(mc, directory, connect, op);
+    }
     if ("tail".equals(op[0])) {
       tailUsed = true;
       return ClientstepTailOps.apply(mc, directory, op);

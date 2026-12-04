@@ -1,0 +1,25 @@
+client-script 1
+# Fault class 3: StatFileWriter & StatsSyncher fault handling — bad MD5 checksum, unknown stat ID,
+# malformed JSON, .dat/.old/.tmp fallback chain + NumberFormatException + unreadable dir, legacy
+# file relocation & mixed-case username rename, and unwritable .tmp catch handlers + busy guards.
+seed 17320110933
+world flat
+render none
+rand-seed 951
+dist-seed 952
+math-seed 953
+entity-seed 954
+container-seed 955
+display-seed 956
+difficulty 1
+ticks 10
+digest-every 5
+entity-radius 12
+trace 5
+@ 2 fault stats bad-checksum
+@ 3 fault stats unknown-stat
+@ 4 fault stats bad-json
+@ 5 fault stats fallbacks
+@ 6 fault stats relocate
+@ 7 fault stats block-write
+@ 8 statfile

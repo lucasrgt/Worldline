@@ -162,7 +162,10 @@ public final class ClientstepServer {
           break;
         }
         default:
-          throw new IllegalArgumentException("unknown server op " + op[0]);
+          if (!ClientstepServerFaults.apply(server, op)) {
+            throw new IllegalArgumentException("unknown server op " + op[0]);
+          }
+          break;
       }
     }
   }

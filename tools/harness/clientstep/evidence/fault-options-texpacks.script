@@ -1,0 +1,81 @@
+client-script 1
+# Fault classes 1 & 4: corrupted/missing/blocked options.txt (GameSettings loadOptions/saveOptions
+# catch handlers) and truncated/garbage/no-meta/bad-png/valid/removed texture packs in texturepacks/
+# (TexturePackCustom & TexturePackList catch handlers, thumbnail binding, and fallback recovery).
+seed 17320110931
+world flat
+render frames
+rand-seed 931
+dist-seed 932
+math-seed 933
+entity-seed 934
+container-seed 935
+display-seed 936
+difficulty 1
+ticks 110
+digest-every 50
+entity-radius 12
+trace 2
+# === Fault 1: missing, corrupt, and blocked (unwritable) options.txt ===
+@ 2 fault options missing
+@ 2 fault options reload
+@ 4 fault options corrupt
+@ 4 fault options reload
+@ 6 fault options block
+@ 6 fault options reload
+@ 6 fault options save
+# Open pause menu -> Options -> toggle Invert Mouse while options.txt is blocked -> Done -> Title
+@ 8 key escape down
+@ 8 key escape up
+@ 10 button 0
+@ 12 button 2
+@ 13 button 200
+@ 14 button 1
+@ 16 fault options restore
+@ 16 fault options reload
+@ 16 fault options save
+# === Fault 4: truncated zip, non-zip garbage, no-meta zip, bad-png zip, valid zip + removal ===
+# 4a. Truncated zip (broken.zip): open TexturePacks, select broken pack, re-select same, switch back
+@ 18 fault texpack truncated
+@ 20 button 3
+@ 22 gui down 213 130 0
+@ 23 gui up 213 130 0
+@ 24 fault texpack probe
+@ 25 gui down 213 130 0
+@ 26 gui up 213 130 0
+@ 28 gui down 213 94 0
+@ 29 gui up 213 94 0
+@ 31 button 6
+@ 33 fault texpack clear
+# 4b. Non-zip file, directory named *.zip, and random garbage bytes in *.zip
+@ 34 fault texpack garbage
+@ 36 button 3
+@ 38 button 6
+@ 40 fault texpack clear
+# 4c. Valid zip missing pack.txt and pack.png (both inner catches in TexturePackCustom.func_6485_a)
+@ 41 fault texpack no-meta
+@ 43 button 3
+@ 45 gui down 213 130 0
+@ 46 gui up 213 130 0
+@ 48 gui down 213 94 0
+@ 49 gui up 213 94 0
+@ 51 button 6
+@ 53 fault texpack clear
+# 4d. Zip with >34-char pack.txt and corrupt pack.png (truncateString + unknown_pack fallback)
+@ 54 fault texpack bad-png
+@ 56 button 3
+@ 58 button 6
+@ 60 fault texpack clear
+# 4e. Valid zip with pack.txt, pack.png, misc/grasscolor.png + periodic refresh + deletion cleanup
+@ 61 fault texpack valid
+@ 63 button 3
+@ 65 gui down 213 130 0
+@ 66 gui up 213 130 0
+@ 67 fault texpack probe
+# Stay 22 ticks so GuiTexturePacks.field_6454_o reaches <= 0 and refreshes while open
+@ 88 button 6
+@ 90 fault texpack clear
+# Reopen TexturePacks after valid.zip deleted -> func_6484_b deletes thumbnail & restores Default
+@ 92 button 3
+@ 96 button 6
+@ 98 fault screen-info

@@ -1,0 +1,181 @@
+client-script 1
+# Rare client GUI & SP controller tail: PlayerControllerSP instant-break & target-switch, GuiEditSign
+# all 4 wall-sign orientations + arrows/backspace/15-char clamp, GuiSlotStats item hover tooltips,
+# GuiControls escape-exit, long wrapped GuiIngame chat, GuiGameOver Title Menu, GuiCreateWorld
+# duplicate-folder suffix + seed 0 + Enter, GuiRenameWorld Cancel, and GuiSelectWorld Cancel.
+seed 17320110934
+world flat
+render frames
+rand-seed 961
+dist-seed 962
+math-seed 963
+entity-seed 964
+container-seed 965
+display-seed 966
+difficulty 2
+ticks 180
+digest-every 60
+entity-radius 12
+trace 5
+@ 0 fill -4 0 -4 4 0 4 1 0
+@ 0 fill -4 1 -4 4 4 4 0 0
+@ 0 tp 0.5 1 0.5
+# Instant-break torch + stone & obsidian adjacent for target-switch mid-dig
+@ 0 set 0 1 2 50 5
+@ 0 set 1 1 2 49 0
+@ 0 set -1 1 2 3 0
+# Four wall blocks around player for placing wall signs in all 4 directions (meta 2, 3, 4, 5)
+@ 0 set 0 2 3 1 0
+@ 0 set 0 2 -3 1 0
+@ 0 set 3 2 0 1 0
+@ 0 set -3 2 0 1 0
+@ 0 give 0 323 8 0
+@ 0 give 1 1 4 0
+# === Phase 1: PlayerControllerSP instant-break (torch) & target-switch mid-dig + break dirt ===
+@ 2 look 0 25
+@ 3 mouse 0 down
+@ 4 mouse 0 up
+# Start digging obsidian at (1,1,2), switch look to dirt (-1,1,2) while holding mouse 0 -> resets dig!
+@ 6 look -26 25
+@ 7 mouse 0 down
+@ 10 look 26 25
+@ 20 mouse 0 up
+# Long wrapped chat message (>320px) in GuiIngame
+@ 22 chat Worldline rare tail long chat line designed to wrap cleanly across multiple rendered HUD chat rows in Beta 1.7.3
+# === Phase 2: GuiEditSign on all 4 wall-sign orientations (meta 2, 3, 4, 5) + key bounds ===
+@ 25 key h1 down
+@ 25 key h1 up
+# Wall sign 1 (against z=3 north face -> meta 2): type 16 chars (clamps at 15), backspace, up/down/Enter
+@ 26 look 0 0
+@ 27 mouse 1 down
+@ 28 mouse 1 up
+@ 30 key 16 down
+@ 30 key 16 up
+@ 31 key 17 down
+@ 31 key 17 up
+@ 32 key 18 down
+@ 32 key 18 up
+@ 33 key 19 down
+@ 33 key 19 up
+@ 34 key 20 down
+@ 34 key 20 up
+@ 35 key 21 down
+@ 35 key 21 up
+@ 36 key 22 down
+@ 36 key 22 up
+@ 37 key 23 down
+@ 37 key 23 up
+@ 38 key 24 down
+@ 38 key 24 up
+@ 39 key 25 down
+@ 39 key 25 up
+@ 40 key 30 down
+@ 40 key 30 up
+@ 41 key 31 down
+@ 41 key 31 up
+@ 42 key 32 down
+@ 42 key 32 up
+@ 43 key 33 down
+@ 43 key 33 up
+@ 44 key 34 down
+@ 44 key 34 up
+@ 45 key 35 down
+@ 45 key 35 up
+@ 46 key 14 down
+@ 46 key 14 up
+@ 47 key 208 down
+@ 47 key 208 up
+@ 48 key 28 down
+@ 48 key 28 up
+@ 49 key 200 down
+@ 49 key 200 up
+@ 50 button 0
+# Wall sign 2 (against z=-3 south face -> meta 3)
+@ 53 look 180 0
+@ 54 mouse 1 down
+@ 55 mouse 1 up
+@ 57 button 0
+# Wall sign 3 (against x=3 west face -> meta 4)
+@ 60 look -90 0
+@ 61 mouse 1 down
+@ 62 mouse 1 up
+@ 64 button 0
+# Wall sign 4 (against x=-3 east face -> meta 5)
+@ 67 look 90 0
+@ 68 mouse 1 down
+@ 69 mouse 1 up
+@ 71 button 0
+# === Phase 3: GuiStats / GuiSlotStats item hover tooltips (func_27267_a) & GuiControls Escape ===
+@ 74 key escape down
+@ 74 key escape up
+@ 76 button 6
+# Blocks tab (button 2): hover row 0 icon at x=155 across y=85, 105, 125
+@ 78 button 2
+@ 80 gui move 155 85
+@ 82 gui move 155 105
+@ 84 gui move 155 125
+# Items tab (button 3): hover row 0 icon at x=155 across y=85, 105, 125
+@ 86 button 3
+@ 88 gui move 155 85
+@ 90 gui move 155 105
+@ 92 gui move 155 125
+@ 94 button 0
+# Options (0) -> Controls (100) -> press Escape while buttonId == -1 -> super.keyTyped closes screen!
+@ 96 button 0
+@ 98 button 100
+@ 100 key escape down
+@ 100 key escape up
+# === Phase 4: GuiGameOver Title Menu button (button 2) ===
+@ 104 health 0
+@ 108 button 2
+# === Phase 5: GuiSelectWorld -> GuiCreateWorld (duplicate name '-', seed '0', Enter) + Cancel paths ===
+@ 112 button 1
+@ 114 button 3
+# Click seed textbox (213, 125), type '0' (seed == 0L branch)
+@ 116 gui click 213 125 0
+@ 118 key 11 down
+@ 118 key 11 up
+# Click world name textbox (213, 70), backspace default "New World" (9 chars) and type "world"
+@ 120 gui click 213 70 0
+@ 122 key 14 down
+@ 122 key 14 up
+@ 123 key 14 down
+@ 123 key 14 up
+@ 124 key 14 down
+@ 124 key 14 up
+@ 125 key 14 down
+@ 125 key 14 up
+@ 126 key 14 down
+@ 126 key 14 up
+@ 127 key 14 down
+@ 127 key 14 up
+@ 128 key 14 down
+@ 128 key 14 up
+@ 129 key 14 down
+@ 129 key 14 up
+@ 130 key 14 down
+@ 130 key 14 up
+@ 132 key 17 down
+@ 132 key 17 up
+@ 133 key 24 down
+@ 133 key 24 up
+@ 134 key 19 down
+@ 134 key 19 up
+@ 135 key 38 down
+@ 135 key 38 up
+@ 136 key 32 down
+@ 136 key 32 up
+# Press Enter (key 28) -> creates "world-" (duplicate folder name suffix '-'!)
+@ 138 key 28 down
+@ 138 key 28 up
+# Pause & Quit -> Singleplayer -> Rename Cancel (button 1) -> SelectWorld Cancel (button 0)
+@ 145 key escape down
+@ 145 key escape up
+@ 147 button 1
+@ 149 button 1
+@ 151 gui down 213 88 0
+@ 152 gui up 213 88 0
+@ 154 button 6
+@ 156 button 1
+@ 158 button 0
+@ 160 fault screen-info
