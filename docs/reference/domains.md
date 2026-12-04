@@ -13,14 +13,14 @@ variant and domain, and the same acceptance rule.
 
 | Domain | What it records | Beta 1.7.3 | 1.2.5 |
 | --- | --- | --- | --- |
-| `server-simulation` | The dedicated server's world simulation, tick by tick | 27 lockstep cases | 31 lockstep cases |
-| `client-simulation` | The client's tick, physics, movement and events | 45 client lockstep scripts, 17 connect-mode scripts, the controlled client tick and 12 real-window cases | 6 client lockstep cases |
-| `protocol` | Dedicated-server behavior seen by a Protocol 14 client, as one receipt per scenario: its frozen signal and signature in `suite.tsv` | 577 server scenarios | none |
+| `server-simulation` | The dedicated server's world simulation, tick by tick | <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> lockstep cases | <!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> lockstep cases |
+| `client-simulation` | The client's tick, physics, movement and events | <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->45<!-- /worldline:value --> client lockstep scripts, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->17<!-- /worldline:value --> connect-mode scripts, the controlled client tick and <!-- worldline:value manifest.b173.vanilla.client-simulation.window -->13<!-- /worldline:value --> real-window cases | <!-- worldline:value manifest.125.vanilla.client-simulation.headless -->27<!-- /worldline:value --> headless and <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->6<!-- /worldline:value --> connect-mode client lockstep cases |
+| `protocol` | Dedicated-server behavior seen by a client, as one receipt per scenario: its frozen signal and signature in `suite.tsv` | <!-- worldline:value protocol.b173.total -->577<!-- /worldline:value --> server scenarios | <!-- worldline:value protocol.125.total -->33<!-- /worldline:value --> Protocol 29 scenarios |
 | `wire` | Full packet transcripts of client and server sessions, both directions | single-client and two-client sessions (Protocol 14) | single-client and two-client sessions (Protocol 29) |
 | `lighting` | Stored sky and block light between two queued server updates | one glowstone placement | none |
-| `worldgen` | Chunk generation, population and lighting | 61 terrain traces | the 1.2.5 terrain suites |
-| `saves` | Region files, level and player data, NBT schemas | save cases with digests and schemas | save cases with digests and schemas |
-| `rendering` | What the client draws | recorded, not pinned | none |
+| `worldgen` | Chunk generation, population and lighting | <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> terrain traces | <!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> terrain traces |
+| `saves` | Region files, level and player data, NBT schemas | <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> save cases with digests and <!-- worldline:value saves.b173.schemas -->36<!-- /worldline:value --> schemas | <!-- worldline:value saves.125.cases -->29<!-- /worldline:value --> save cases with digests and <!-- worldline:value saves.125.schemas -->57<!-- /worldline:value --> schemas |
+| `rendering` | What the client draws | <!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> scenes (<!-- worldline:value render.b173.total_frames -->1,430<!-- /worldline:value --> frames), not pinned | none |
 
 `protocol` and `wire` both cover the network: `protocol` keeps the result of each scenario, and
 `wire` keeps every packet of a session. Each count above is the `inputs` line of the entry's PIN

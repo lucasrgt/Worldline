@@ -57,7 +57,7 @@ client and dedicated-server archives. Worldline records 1.2.5 mods in their nati
 
 The committed loader-neutral variant lives at
 `evidence/1.2.5/forge-1.2.5/server-simulation/` (registered in `evidence/manifest.properties`) and
-runs all seven vanilla 1.2.5 server-simulation cases unchanged with Forge 3.3.8.152 and zero
+runs all <!-- worldline:value variant.125.forge-1.2.5.server-simulation.cases -->7<!-- /worldline:value --> vanilla 1.2.5 server-simulation cases unchanged with Forge 3.3.8.152 and zero
 content mods (`java -Xmx1g tools/harness/Gate.java --server-lockstep verify-forge-1.2.5 --game 1.2.5`).
 
 Every case matches across two fresh official processes, and every case differs deterministically

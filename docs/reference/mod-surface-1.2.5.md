@@ -70,36 +70,36 @@ gitignored `local/mods-community/` and `local/reports/mod-surface-community/`.
 
 ## Summary counts (before vs after 1.2.5 client lockstep and Protocol 29)
 
-Across the 5-mod 1.2.5 corpus, the census identifies **1,851 vanilla surfaces** across **217
-unique vanilla 1.2.5 classes** (out of 1,032 Mojang 1.2.5 classes):
+Across the 5-mod 1.2.5 corpus, the census identifies **<!-- worldline:value modsurface.125.local.total -->1,851<!-- /worldline:value --> vanilla surfaces** across **<!-- worldline:value modsurface.125.local.kind.class -->217<!-- /worldline:value -->
+unique vanilla 1.2.5 classes** (out of <!-- worldline:value eradelta.classes -->1,032<!-- /worldline:value --> Mojang 1.2.5 classes):
 
 | Kind | Count |
 | --- | ---: |
-| `class` | 217 |
-| `field` | 565 |
-| `method` | 765 |
-| `override` | 290 |
-| `reflect` | 14 |
-| **Total** | **1,851** |
+| `class` | <!-- worldline:value modsurface.125.local.kind.class -->217<!-- /worldline:value --> |
+| `field` | <!-- worldline:value modsurface.125.local.kind.field -->565<!-- /worldline:value --> |
+| `method` | <!-- worldline:value modsurface.125.local.kind.method -->765<!-- /worldline:value --> |
+| `override` | <!-- worldline:value modsurface.125.local.kind.override -->290<!-- /worldline:value --> |
+| `reflect` | <!-- worldline:value modsurface.125.local.kind.reflect -->14<!-- /worldline:value --> |
+| **Total** | **<!-- worldline:value modsurface.125.local.total -->1,851<!-- /worldline:value -->** |
 
 | Evidence status | Before Phase 2 | After Phase 2 | After Protocol 29 | Prior | Current | Delta vs Before |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `covered-server` | 1,380 | 1,380 | 1,380 | 1,391 | 1,402 | +22 |
-| `covered-wire` | 15 | 15 | 20 | 20 | 20 | +5 |
-| `covered-client-1.2.5` | 0 | 429 | 429 | 435 | 426 | +426 |
-| `uncovered-client` | 207 | 21 | 21 | 5 | 3 | -204 |
-| `uncovered-render-hook` | 244 | 1 | 1 | 0 | 0 | -244 |
-| `uncovered-other` | 5 | 5 | 0 | 0 | 0 | -5 |
-| **Total** | **1,851** | **1,851** | **1,851** | **1,851** | **1,851** | **0** |
+| `covered-server` | 1,380 | 1,380 | 1,380 | 1,391 | <!-- worldline:value modsurface.125.local.status.covered_server -->1,402<!-- /worldline:value --> | +22 |
+| `covered-wire` | 15 | 15 | 20 | 20 | <!-- worldline:value modsurface.125.local.status.covered_wire -->20<!-- /worldline:value --> | +5 |
+| `covered-client-1.2.5` | 0 | 429 | 429 | 435 | <!-- worldline:value modsurface.125.local.status.covered_client_1.2.5 -->426<!-- /worldline:value --> | +426 |
+| `uncovered-client` | 207 | 21 | 21 | 5 | <!-- worldline:value modsurface.125.local.status.uncovered_client -->3<!-- /worldline:value --> | -204 |
+| `uncovered-render-hook` | 244 | 1 | 1 | 0 | <!-- worldline:value modsurface.125.local.status.uncovered_render_hook -->0<!-- /worldline:value --> | -244 |
+| `uncovered-other` | 5 | 5 | 0 | 0 | <!-- worldline:value modsurface.125.local.status.uncovered_other -->0<!-- /worldline:value --> | -5 |
+| **Total** | **1,851** | **1,851** | **1,851** | **1,851** | **<!-- worldline:value modsurface.125.local.total -->1,851<!-- /worldline:value -->** | **0** |
 
 The `Current` column regenerates the local ledger using the merged 34-run 1.2.5 client JaCoCo XML
 (27 headless plus 7 multiplayer connect scripts), Calamus gen2 client/server canonical bridging,
-and the 31-case server coverage. Five `Packet250CustomPayload` rows stay `covered-wire` via
+and the <!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value -->-case server coverage. Five `Packet250CustomPayload` rows stay `covered-wire` via
 frozen `evidence/1.2.5/vanilla/protocol/suite.tsv`, `ItemTool#isFull3D` moves to
 `covered-client-1.2.5` via third-person `F5` rendering in `cov-community-gaps-125`, and 11 rows
 (10 `covered-client-1.2.5` plus `EntityArrow#func_46023_b` from `uncovered-client`) resolve via
-shared canonical IDs to `covered-server`. Covered local surfaces are **1,848 / 1,851** (`99.8%`).
-The 3 remaining uncovered local rows are `uncovered-client`:
+shared canonical IDs to `covered-server`. Covered local surfaces are **<!-- worldline:value modsurface.125.local.covered_ratio -->1,848 / 1,851<!-- /worldline:value -->** (<!-- worldline:value modsurface.125.local.pct -->99.8%<!-- /worldline:value -->).
+The <!-- worldline:value modsurface.125.local.uncovered -->3<!-- /worldline:value --> remaining uncovered local rows are `uncovered-client`:
 
 - **Multiplayer animation override:** `Entity#performHurtAnimation` (living/boat/minecart hurt
   packets dispatch to subclass overrides without `super`).
@@ -116,14 +116,14 @@ Modrinth project's newest 1.2.5 file, fetched and stored locally as the
 
 | Corpus | Ledger | Mods | Surfaces | Covered | `uncovered-client` | `uncovered-render-hook` | `uncovered-server` | `uncovered-unreachable-vanilla` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `local` | `mod-surface-1.2.5.tsv` | 5 | 1,851 | 1,848 (99.8%) | 3 | 0 | 0 | 0 |
-| `community` | `mod-surface-1.2.5-community.tsv` | 132 | 4,084 | 4,012 (98.2%) | 51 | 15 | 5 | 1 |
-| `local,community` | `mod-surface-1.2.5-union.tsv` | 136 | 4,307 | 4,234 (98.3%) | 52 | 15 | 5 | 1 |
+| `local` | `mod-surface-1.2.5.tsv` | 5 | <!-- worldline:value modsurface.125.local.total -->1,851<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.covered_pct -->1,848 (99.8%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_client -->3<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_render_hook -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_server -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_unreachable_vanilla -->0<!-- /worldline:value --> |
+| `community` | `mod-surface-1.2.5-community.tsv` | 132 | <!-- worldline:value modsurface.125.community.total -->4,084<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.covered_pct -->4,012 (98.2%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_client -->51<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_render_hook -->15<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_server -->5<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_unreachable_vanilla -->1<!-- /worldline:value --> |
+| `local,community` | `mod-surface-1.2.5-union.tsv` | 136 | <!-- worldline:value modsurface.125.union.total -->4,307<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.covered_pct -->4,234 (98.3%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_client -->52<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_render_hook -->15<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_server -->5<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_unreachable_vanilla -->1<!-- /worldline:value --> |
 
-The community corpus reaches **2,456 surfaces** that the local corpus does not (union minus
-local); 70 of them are uncovered and listed in
+The community corpus reaches **<!-- worldline:value modsurface.125.community_only -->2,456<!-- /worldline:value --> surfaces** that the local corpus does not (union minus
+local); <!-- worldline:value modsurface.125.gaps.total -->70<!-- /worldline:value --> of them are uncovered and listed in
 [`mod-surface-gaps-1.2.5.tsv`](../../tools/harness/subsystems/mod-surface-gaps-1.2.5.tsv)
-(49 `client-simulation`, 15 `rendering`, 5 `server-simulation`, 1 `unreachable-vanilla`), led by
+(<!-- worldline:value modsurface.125.gaps.domain.client_simulation -->49<!-- /worldline:value --> `client-simulation`, <!-- worldline:value modsurface.125.gaps.domain.rendering -->15<!-- /worldline:value --> `rendering`, <!-- worldline:value modsurface.125.gaps.domain.server_simulation -->5<!-- /worldline:value --> `server-simulation`, <!-- worldline:value modsurface.125.gaps.domain.unreachable_vanilla -->1<!-- /worldline:value --> `unreachable-vanilla`), led by
 `SoundManager#playSoundFX` (5), `RenderEngine#allocateAndSetupTexture` (5),
 `RenderEngine#setupTexture` (3), `MinecraftApplet` (3) and `MinecraftApplet#init` (3). Eleven gap
 surfaces moved to `covered-client-1.2.5` via frozen `cov-community-gaps-125` and

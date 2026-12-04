@@ -190,7 +190,7 @@ are Ornithe Meta's generation-2 1.2.5 server profile: `-Dfabric.fixPackageAccess
 (`455a8f671b323ce9b7be1f49ab6bd5b988e1f820d2d8d77af5c122716ee37ab5`). The agent meets the same six
 MixinExtras sites as on Beta, and nothing else.
 
-All 31 vanilla 1.2.5 `server-simulation` cases equal the frozen vanilla traces byte for byte, with no
+All <!-- worldline:value variant.125.ornithe.server-simulation.cases -->31<!-- /worldline:value --> vanilla 1.2.5 `server-simulation` cases equal the frozen vanilla traces byte for byte, with no
 `neutral.difference` or `neutral.divergence`; both intermediary runs of each case are identical.
 
 The first runs diverged at `setup` in every case. The root causes were in the harness, not in Ornithe:
@@ -204,7 +204,7 @@ The first runs diverged at `setup` in every case. The root causes were in the ha
 
 The knot command also passes the game's twin options, so a 1.2.5 Knot twin runs with
 `-XX:hashCode=2` for the tree bins of `World.scheduledTickSet`, as the official twin does. With these
-fixes the vanilla 1.2.5 (31 cases), `forge-1.2.5` (7 cases) and Beta `ornithe` (19 cases) frozen
+fixes the vanilla 1.2.5 (<!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> cases), `forge-1.2.5` (<!-- worldline:value variant.125.forge-1.2.5.server-simulation.cases -->7<!-- /worldline:value --> cases) and Beta `ornithe` (<!-- worldline:value variant.b173.ornithe.server-simulation.cases -->19<!-- /worldline:value --> cases) frozen
 hashes still verify.
 
 ### 9.1 First-party 1.2.5 server probe (`1.2.5/ornithe+probe/server-simulation`)

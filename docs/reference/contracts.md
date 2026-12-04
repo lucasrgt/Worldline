@@ -109,6 +109,8 @@ segment, and a `{param}` segment matches any name.
 
 ## Formats
 
+Worldline tracks <!-- worldline:value repo.contracts.formats -->37<!-- /worldline:value --> format schemas under `contracts/formats/`:
+
 | Schema | Versions | Status | Writers and evidence |
 | --- | --- | --- | --- |
 | `lockstep-script` | 1–4 | stable | lockstep script generators; `tools/harness/lockstep/evidence/*.script`, variant and mod scripts |

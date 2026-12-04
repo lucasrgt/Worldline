@@ -138,10 +138,7 @@ header line. `--qualify protocol` replays the `DataDrivenCycle` rows and writes
 Every scenario boots its own official server in a fresh workspace. This is the isolation
 contract: a scenario may share a server with others only if its descriptor says
 `isolation=shared` and a replay shows the same signal and signature in shared and fresh mode.
-No scenario says so today. Of the 482 replayable rows, 441 restart their server, send console
-commands, write world files before boot, or build fixtures at fixed coordinates that appear in
-their signals; the other 41 are TestKit provider cycles, which do the same inside the provider,
-and session scenarios (m21 to m30, m65) whose signals depend on a fresh world's spawn.
+No scenario says so today. Of the <!-- worldline:value protocol.b173.replayable -->481<!-- /worldline:value --> replayable rows (<!-- worldline:value protocol.b173.replayable_m -->448<!-- /worldline:value --> legacy `m*` rows and <!-- worldline:value protocol.b173.replayable_b173 -->33<!-- /worldline:value --> `b173-*` conformance cycles, <!-- worldline:value protocol.b173.replayable_provider -->24<!-- /worldline:value --> with TestKit `provider=` fields), each restarts its server, sends console commands, writes world files before boot, builds fixtures at fixed coordinates that appear in signals, or runs inside a TestKit provider / fresh-world spawn session (m21 to m30, m65).
 
 A frozen value is replayed, never edited to make a replay pass. When the official server cannot
 produce a frozen value after a faithful repair, the value was frozen wrong: it is refrozen to the

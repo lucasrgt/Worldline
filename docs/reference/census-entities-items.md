@@ -89,31 +89,31 @@ Every data table and manifest under `behavior/functional-census/entities/` and
 
 | File | Rows | Columns | `table_evidence_id` |
 | --- | ---: | ---: | --- |
-| `attributes.tsv` | 29 | 21 | `census-b1.7.3-entities-attributes` |
-| `drops.tsv` | 35 | 15 | `census-b1.7.3-entities-drops` |
-| `combat.tsv` | 335 | 18 | `census-b1.7.3-entities-combat` |
-| `knockback.tsv` | 84 | 14 | `census-b1.7.3-entities-knockback` |
-| `despawn.tsv` | 28 | 13 | `census-b1.7.3-entities-despawn` |
-| `spawn_conditions.tsv` | 176 | 12 | `census-b1.7.3-entities-spawn-conditions` |
-| `biome_spawns.tsv` | 115 | 11 | `census-b1.7.3-entities-biome-spawns` |
-| `manifest.tsv` | 7 | 8 | `census-b1.7.3-entities-manifest` |
+| `attributes.tsv` | <!-- worldline:value census.entities.attributes.rows -->29<!-- /worldline:value --> | <!-- worldline:value census.entities.attributes.cols -->21<!-- /worldline:value --> | `census-b1.7.3-entities-attributes` |
+| `drops.tsv` | <!-- worldline:value census.entities.drops.rows -->35<!-- /worldline:value --> | <!-- worldline:value census.entities.drops.cols -->15<!-- /worldline:value --> | `census-b1.7.3-entities-drops` |
+| `combat.tsv` | <!-- worldline:value census.entities.combat.rows -->335<!-- /worldline:value --> | <!-- worldline:value census.entities.combat.cols -->18<!-- /worldline:value --> | `census-b1.7.3-entities-combat` |
+| `knockback.tsv` | <!-- worldline:value census.entities.knockback.rows -->84<!-- /worldline:value --> | <!-- worldline:value census.entities.knockback.cols -->14<!-- /worldline:value --> | `census-b1.7.3-entities-knockback` |
+| `despawn.tsv` | <!-- worldline:value census.entities.despawn.rows -->28<!-- /worldline:value --> | <!-- worldline:value census.entities.despawn.cols -->13<!-- /worldline:value --> | `census-b1.7.3-entities-despawn` |
+| `spawn_conditions.tsv` | <!-- worldline:value census.entities.spawn_conditions.rows -->176<!-- /worldline:value --> | <!-- worldline:value census.entities.spawn_conditions.cols -->12<!-- /worldline:value --> | `census-b1.7.3-entities-spawn-conditions` |
+| `biome_spawns.tsv` | <!-- worldline:value census.entities.biome_spawns.rows -->115<!-- /worldline:value --> | <!-- worldline:value census.entities.biome_spawns.cols -->11<!-- /worldline:value --> | `census-b1.7.3-entities-biome-spawns` |
+| `manifest.tsv` | <!-- worldline:value census.entities.manifest.rows -->7<!-- /worldline:value --> | <!-- worldline:value census.entities.manifest.cols -->8<!-- /worldline:value --> | `census-b1.7.3-entities-manifest` |
 
 ### Items (`behavior/functional-census/items/`)
 
 | File | Rows | Columns | `table_evidence_id` |
 | --- | ---: | ---: | --- |
-| `attributes.tsv` | 202 | 18 | `census-b1.7.3-items-attributes` |
-| `tool_mining.tsv` | 1260 | 12 | `census-b1.7.3-items-tool-mining` |
-| `use_behavior.tsv` | 203 | 16 | `census-b1.7.3-items-use-behavior` |
-| `crafting.tsv` | 151 | 14 | `census-b1.7.3-items-crafting` |
-| `crafting_summary.tsv` | 145 | 10 | `census-b1.7.3-items-crafting-summary` |
-| `manifest.tsv` | 5 | 8 | `census-b1.7.3-items-manifest` |
+| `attributes.tsv` | <!-- worldline:value census.items.attributes.rows -->202<!-- /worldline:value --> | <!-- worldline:value census.items.attributes.cols -->18<!-- /worldline:value --> | `census-b1.7.3-items-attributes` |
+| `tool_mining.tsv` | <!-- worldline:value census.items.tool_mining.rows -->1260<!-- /worldline:value --> | <!-- worldline:value census.items.tool_mining.cols -->12<!-- /worldline:value --> | `census-b1.7.3-items-tool-mining` |
+| `use_behavior.tsv` | <!-- worldline:value census.items.use_behavior.rows -->203<!-- /worldline:value --> | <!-- worldline:value census.items.use_behavior.cols -->16<!-- /worldline:value --> | `census-b1.7.3-items-use-behavior` |
+| `crafting.tsv` | <!-- worldline:value census.items.crafting.rows -->151<!-- /worldline:value --> | <!-- worldline:value census.items.crafting.cols -->14<!-- /worldline:value --> | `census-b1.7.3-items-crafting` |
+| `crafting_summary.tsv` | <!-- worldline:value census.items.crafting_summary.rows -->145<!-- /worldline:value --> | <!-- worldline:value census.items.crafting_summary.cols -->10<!-- /worldline:value --> | `census-b1.7.3-items-crafting-summary` |
+| `manifest.tsv` | <!-- worldline:value census.items.manifest.rows -->5<!-- /worldline:value --> | <!-- worldline:value census.items.manifest.cols -->8<!-- /worldline:value --> | `census-b1.7.3-items-manifest` |
 
 ## Schema and Observation Methodology
 
-### 1. `entities/attributes.tsv` (29 rows)
+### 1. `entities/attributes.tsv` (<!-- worldline:value census.entities.attributes.rows -->29<!-- /worldline:value --> rows)
 
-Covers all 24 `EntityList` registrations present in Beta 1.7.3 (`1, 9, 10, 11, 20, 21, 40, 41, 48,
+Covers all <!-- worldline:value func_census.b173.entity.subjects -->24<!-- /worldline:value --> `EntityList` registrations present in Beta 1.7.3 (`1, 9, 10, 11, 20, 21, 40, 41, 48,
 49, 50, 51, 52, 53, 54, 55, 56, 57, 90, 91, 92, 93, 94, 95`) plus `Player` (`-1`), expanding
 multi-state variants (`Slime` `size-1`/`size-2`/`size-4`, `PigZombie` `default`/`angry`, `Wolf`
 `wild`/`tamed`).
