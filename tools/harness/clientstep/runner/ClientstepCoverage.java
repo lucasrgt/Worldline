@@ -62,16 +62,10 @@ final class ClientstepCoverage {
         }
       }
     }
-    Path dumped = dir.resolve(dumpName);
-    if (Files.isDirectory(dumped)) {
-      for (Path file : SafeTreeDelete.paths(dumped)) {
-        if (Files.isRegularFile(file)) {
-          Path dest = all.resolve(dumped.relativize(file).toString());
-          Files.createDirectories(dest.getParent());
-          Files.copy(file, dest, StandardCopyOption.REPLACE_EXISTING);
-        }
-      }
+    if (mode.equals("all")) {
+      copyDumpedClasses(dir.resolve("window-classes"), all);
     }
+    copyDumpedClasses(dir.resolve(dumpName), all);
     List<Path> execs = execFiles(dir, mode);
     List<String> command = new ArrayList<String>(Arrays.asList(
         ClientstepWorkspace.java("java"), "-Xmx1g", "-jar",
@@ -86,7 +80,23 @@ final class ClientstepCoverage {
       command.addAll(Arrays.asList("--html", dir.resolve("html").toString()));
     }
     w.run(command, 600);
+    if (mode.equals("all")) {
+      ClientstepCoverageMerge.mergeXml(dir, xmlName,
+          ClientstepCoverageMerge.differingClasses(dir.resolve("classes"), dir.resolve("window-classes")));
+    }
     summarize(dir, xmlName, tsvName, execs);
+  }
+
+  private static void copyDumpedClasses(Path dumped, Path all) throws IOException {
+    if (Files.isDirectory(dumped)) {
+      for (Path file : SafeTreeDelete.paths(dumped)) {
+        if (Files.isRegularFile(file)) {
+          Path dest = all.resolve(dumped.relativize(file).toString());
+          Files.createDirectories(dest.getParent());
+          Files.copy(file, dest, StandardCopyOption.REPLACE_EXISTING);
+        }
+      }
+    }
   }
 
   private static List<Path> execFiles(Path dir, String mode) throws IOException {
