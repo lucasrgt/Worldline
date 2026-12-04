@@ -32,12 +32,12 @@ public final class ServerLockstep {
   private final Path root = Path.of("").toAbsolutePath().normalize();
   private final ServerLockstepGame game;
   private final Path out;
-  private final Map<String, String> checked = new java.util.concurrent.ConcurrentHashMap<>(); // for the receipt
+  final Map<String, String> checked = new java.util.concurrent.ConcurrentHashMap<>(); // for the receipt
   private TwinJava twin;
   private Path mappedR8, agentJar;
-  private final Map<String, String> confirmed = new java.util.concurrent.ConcurrentHashMap<>(); // case -> 4/4 commit
-  private final Map<String, String> differ = new java.util.concurrent.ConcurrentHashMap<>(); // case -> frozen hash
-  private FreezeProof proof = FreezeProof.NONE;
+  final Map<String, String> confirmed = new java.util.concurrent.ConcurrentHashMap<>(); // case -> 4/4 commit
+  final Map<String, String> differ = new java.util.concurrent.ConcurrentHashMap<>(); // case -> frozen hash
+  FreezeProof proof = FreezeProof.NONE;
 
   TwinJava twin() { return twin; }
   void useTrial(TwinJava trialTwin, Path agent) { twin = trialTwin; agentJar = agent; } // Pack Doctor trials
@@ -80,7 +80,7 @@ public final class ServerLockstep {
       return;
     }
     if (!game.is125() && (selector.equals("verify-lighting") || selector.equals("freeze-lighting"))) {
-      ServerLockstepSensitivity.runLighting(this, root, classes, selector, checked, differ, confirmed);
+      ServerLockstepSensitivity.runLighting(this, root, out, game, classes, selector);
       return;
     }
     ServerLockstepSpawn.Launcher spawn = (script, trace, world) -> launch(classes, "official", script, trace, world,
@@ -165,7 +165,6 @@ public final class ServerLockstep {
       proof = FreezeProof.load(root, VerifyReceipt.receipts(root, entry), List.of("artifacts",
           "tools/harness/lockstep/" + game.mappedSources), twin.version());
   }
-
   String evidence(Path classes, Path script, boolean freeze) throws Exception {
     String name = stem(script);
     Path trace = script.resolveSibling(name + ".trace"), frozen = script.resolveSibling(name + ".sha256");
@@ -336,7 +335,7 @@ public final class ServerLockstep {
     }
   }
 
-  private static String stem(Path script) {
+  static String stem(Path script) {
     String name = script.getFileName().toString();
     return name.endsWith(".script") ? name.substring(0, name.length() - ".script".length()) : name;
   }

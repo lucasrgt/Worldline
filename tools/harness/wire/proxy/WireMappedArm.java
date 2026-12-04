@@ -25,7 +25,7 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
   }
 
   static void capture(WireMappedArm arm, List<WirePacket> packets, List<String> errors) throws IOException {
-    if (arm == null || !errors.isEmpty()) return;
+    if (arm == null || arm.observation == null || !errors.isEmpty()) return;
     var out = new StringBuilder("client\tsequence\ttick\tpacket\tvalue\n");
     var chunks = new StringBuilder("client\tsequence\ttick\tfields\traw_sha256\n");
     for (WirePacket packet : packets) {
@@ -44,8 +44,13 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
     Files.writeString(arm.observation.resolve("prechunk.tsv"), chunks);
   }
 
-  private static WireMappedArm create(Path mapped, Path jar, List<String> options, Path arm) throws IOException {
-    Path resources = Files.createDirectory(arm.resolve("game-resources"));
+  static WireMappedArm forReplay(Path mapped, Path resources) {
+    return new WireMappedArm(mapped, resources, List.of(), null);
+  }
+
+  static Path extractResources(Path jar, Path resources) throws IOException {
+    if (Files.isDirectory(resources)) return resources;
+    Files.createDirectories(resources);
     try (JarFile game = new JarFile(jar.toFile())) {
       for (var entry : game.stream().toList()) {
         String name = entry.getName();
@@ -58,6 +63,11 @@ record WireMappedArm(Path mapped, Path resources, List<String> options, Path obs
         }
       }
     }
+    return resources;
+  }
+
+  private static WireMappedArm create(Path mapped, Path jar, List<String> options, Path arm) throws IOException {
+    Path resources = extractResources(jar, arm.resolve("game-resources"));
     return new WireMappedArm(mapped.toRealPath(), resources, options, arm);
   }
 }

@@ -36,6 +36,7 @@ public final class ChangedOracles {
       {"1.2.5/vanilla/client-simulation#connect", "1.2.5/vanilla/client-simulation",
           "java tools/harness/clientstep/ClientLockstep.java connect-verify --game 1.2.5"},
       {"vanilla/wire#multi", "vanilla/wire", "java tools/harness/wire/WireOracle.java verify --multi"},
+      {"vanilla/wire#replay", "vanilla/wire", "java tools/harness/wire/WireOracle.java replay-verify"},
       {"1.2.5/vanilla/wire#multi", "1.2.5/vanilla/wire",
           "java tools/harness/wire/WireOracle.java verify --game 1.2.5 --multi"},
       {"render", "-", "java tools/harness/render/RenderOracle.java verify"},

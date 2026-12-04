@@ -1,37 +1,61 @@
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-/** Selects frozen inputs or a staged lighting script for the mapped-twin sensitivity command. */
+/** Selects frozen inputs or staged lighting scripts for lighting verification and sensitivity. */
 final class ServerLockstepSensitivity {
+  private static final String LIGHTING_DIR = "evidence/b1.7.3/vanilla/lighting";
+
   interface Arm {
     void launch(String side, Path script, Path dir, List<String> options) throws Exception;
   }
 
-  static List<Path> lightScripts(Path root) throws java.io.IOException {
-    try (java.util.stream.Stream<Path> files = Files.list(root.resolve("evidence/b1.7.3/vanilla/lighting"))) {
-      return files.filter(path -> path.toString().endsWith(".script")).sorted().toList();
+  static Path lightScript(Path root) {
+    return root.resolve(LIGHTING_DIR + "/light-pair.script");
+  }
+
+  static List<Path> lightingScripts(Path root) throws IOException {
+    Path dir = VerifyMode.evidence(root.resolve(LIGHTING_DIR));
+    try (Stream<Path> files = Files.list(dir)) {
+      List<Path> scripts = files.filter(path -> path.toString().endsWith(".script")).sorted().toList();
+      if (scripts.isEmpty()) throw new IllegalStateException("no lighting scripts under " + LIGHTING_DIR);
+      return scripts;
     }
   }
 
-  static void runLighting(ServerLockstep server, Path root, Path classes, String selector,
-      Map<String, String> checked, Map<String, String> differ, Map<String, String> confirmed) throws Exception {
+  static void runLighting(ServerLockstep server, Path root, Path out, ServerLockstepGame game,
+      Path classes, String selector) throws Exception {
     boolean freeze = selector.startsWith("freeze");
-    if (freeze) server.loadProof("vanilla/lighting");
+    List<Path> scripts = lightingScripts(root);
+    String entry = "vanilla/lighting";
+    if (freeze) server.loadProof(entry);
+    List<String> failures = new ArrayList<>();
     try {
-      for (Path script : lightScripts(root)) System.out.print(server.evidence(classes, script, freeze));
+      for (Path script : scripts)
+        try {
+          System.out.print(server.evidence(classes, script, freeze));
+        } catch (Exception error) {
+          failures.add(error.getMessage());
+        }
     } finally {
-      ObservedHashes.write(root, "vanilla/lighting", selector, server.twin().version(), checked, differ);
+      ObservedHashes.write(root, entry, selector, server.twin().version(), server.checked, server.differ);
     }
-    String proofs = confirmed.isEmpty() ? "" : " (" + (checked.size() - confirmed.size()) + " run 4/4, "
-        + confirmed.size() + " confirmed against their 4/4 run)";
+    if (!failures.isEmpty()) throw new IllegalStateException(String.join("; ", failures));
+    String proofs = server.confirmed.isEmpty() ? "" : " (" + (server.checked.size() - server.confirmed.size())
+        + " run 4/4, " + server.confirmed.size() + " confirmed against their 4/4 run)";
     if (server.twin().recordsEvidence())
-      VerifyReceipt.write(root, "vanilla/lighting", selector, "4/4 MATCH" + proofs, checked, confirmed);
+      VerifyReceipt.write(root, entry, selector, "4/4 MATCH" + proofs, server.checked, server.confirmed);
+    if (ServerLockstepCoverage.enabled())
+      ServerLockstepCoverage.aggregate(root, out, scripts.stream().map(ServerLockstep::stem).toList(),
+          game, out.resolve("coverage/lighting-coverage.tsv"));
   }
 
   /** A script line "observe-light-updates 1" turns on the agent's light probe. */
-  static boolean observesLight(Path script) throws java.io.IOException {
+  static boolean observesLight(Path script) throws IOException {
     return Files.readAllLines(script).stream().map(String::trim).anyMatch(s -> s.matches("observe-light-updates +1"));
   }
 

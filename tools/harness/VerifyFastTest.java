@@ -128,12 +128,13 @@ public final class VerifyFastTest {
     require(classpath != null && !classpath.isBlank(), "WORLDLINE_HARNESS_CP is not set");
     List<List<String>> commands = new ArrayList<>();
     for (String[] entry : new String[][] {{"terrain/TerrainOracle", "freeze"}, {"saves/SavesOracle", "freeze"},
-        {"saves/SavesOracle", "coverage"}, {"wire/WireOracle", "freeze"}, {"wire/WireOracle", "record"},
-        {"render/RenderOracle", "freeze"}, {"render/RenderOracle", "options-freeze"},
+        {"saves/SavesOracle", "coverage"}, {"wire/WireOracle", "freeze"}, {"wire/WireOracle", "replay-freeze"},
+        {"wire/WireOracle", "record"}, {"render/RenderOracle", "freeze"}, {"render/RenderOracle", "options-freeze"},
         {"census/EntityItemCensus", "freeze"}, {"clientstep/ClientLockstep", "freeze"},
         {"clientstep/ClientLockstep", "connect-freeze"}, {"clientstep/ClientLockstep", "window-freeze"},
         {"clientstep/ClientLockstep", "freeze-ornithe"},
-        {"Gate", "--server-lockstep", "freeze"}, {"Gate", "--server-lockstep", "freeze-ornithe"},
+        {"Gate", "--server-lockstep", "freeze"}, {"Gate", "--server-lockstep", "freeze-lighting"},
+        {"Gate", "--server-lockstep", "freeze-ornithe"},
         {"Gate", "--qualify", "protocol"}, {"Gate", "--qualify-changed"}})
       commands.add(source(entry));
     commands.add(List.of(java(), "-cp", classpath, "EvidencePin", "seal", "vanilla/saves"));
