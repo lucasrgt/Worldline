@@ -877,10 +877,10 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `nether` | Both worlds ticked, 236 ticks: nether world inputs, a lit obsidian frame, portal travel through the `Teleporter`, digging there, `/kill` and respawn in the overworld | `eb091ea32a79250d088dfbe3cbc64d9fe6f3db9db5123bae3b6426a72792f7d2` |
 | `arrow-explosion` | Version 2, 90 ticks: bare `EntityArrow` resting on a block face hit by `PrimedTnt` explosion (`AxisAlignedBB.intersectsWith` NaN-AABB knockback regression) | `2151344762d9ac0d50b2aea7f2d751c3bfe696b338325a70994f9bce31ef63c0` |
 | `generated-17320110800` | Generated, 718 ticks | `5e74603cd0f780937a1a07b45263e9b23e9bce0da0bb00816286db90d4398f06` |
-| `generated-17320110801` | Generated, 694 ticks | `3beea4696cf4ab8981b12382d31a813d14334d0d4ad98a50bd2ee354a77e2ba7` |
+| `generated-17320110801` | Generated, 694 ticks | `72554732db98d5ac6f3935cc5484d988c5e71a50e4edc754e7e560810cf35e38` |
 | `generated-17320110802` | Generated, 640 ticks | `a2fb79fa369a81daed05d49cfa42193f62f5aec28192c88842421aa0a424adbb` |
-| `generated-17320110803` | Generated, 632 ticks | `19aef967092c376cadb0ab545309758a2425c9782834259c51fd80cdb86aade1` |
-| `generated-17320110804` | Generated, 607 ticks | `42db64f006c198b903958416f8eeed64ff0c7eaea57425b252840ca35d6958ce` |
+| `generated-17320110803` | Generated, 632 ticks | `a36e7a2124edce93582d2dba9fe5ba9480d1eacb9ad127aa2c8a0ca182bc1c87` |
+| `generated-17320110804` | Generated, 607 ticks | `276c4239a336b5d79874e016e82e6089165180855e59e1052800a10c3c7e7b69` |
 | `block-physics` | Version 1. Mobs off, 36-block preload, idle anchor, 1600 ticks; 329 inputs build fixtures on a stone floor at y=89: hoe and seeds, farmland hydration beside a crop-held dry plot, fire over planks, wool and leaves, netherrack fire, falling sand and gravel, lava meeting water, sapling, sugar cane, cactus and grass random ticks. Replaces nine protocol scenarios (see `docs/history/1.x/REMOVED.md`) | `8ad7a807c36051ba1b75b88f58adafa10f7bb39b8b9eee64344ce78e86d271a1` |
 | `mushroom-spread` | Version 1. Mobs off, 36-block preload, idle anchor, 6000 ticks; a roofed and walled stone room at y=100..102 with 113 brown and red mushrooms in a checkerboard and three glass floor cells. Five spreads in the trace, none onto glass. Replaces `m574-mushroom-spread-set` | `3bede5f7b01c72017a2849962193c1775915014990856ee35333cc9acbcd6549` |
 | `generated-17320110900` | Generated (seed 17320110900, 453 ticks) with expanded redstone/piston, rail/minecart, boat/fishing, wolf pack and PvP handoff generator themes | `4675e6234662881dcdb3e6f5b3f445efeac9498c3cefd4adb1452354b06847c0` |
@@ -1521,7 +1521,7 @@ Auditing all 744 classes of `minecraft-1.2.5-server.jar` found 22 no-arg `new Ra
 ### Frozen 1.2.5 vanilla evidence
 
 Bound under `evidence/1.2.5/vanilla/server-simulation/PIN` (`schema=2`,
-`evidence.sha256=`<!-- worldline:value pin.125.vanilla.server-simulation.evidence_sha256 -->056695a458bef776c36eb11717aa93e5b964391ff3e281ffdc2b431b7d79daa7<!-- /worldline:value -->) and registered
+`evidence.sha256=`<!-- worldline:value pin.125.vanilla.server-simulation.evidence_sha256 -->e7647abc068bb286d92f450ed008a3d09e4475a2b15d5965343a685419858512<!-- /worldline:value -->) and registered
 as `1.2.5/vanilla/server-simulation` in `evidence/manifest.properties`. Every case matches across
 all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 
@@ -1530,8 +1530,8 @@ all 4 processes (2 official JAR + 2 RetroMCP-recompiled mapped):
 | `world-only` | Version 4. Mobs off, default Anvil 256-height worldgen with structures, 196-block preload (625 chunks), client anchor, 100 ticks | `49fffdcc922bdb009c26b4e6d089ebba7304efea6136872b7c7fd663b4538b27` |
 | `players-actions` | Version 4. Three Protocol 29 clients for 240 ticks: Anvil y=160/161 stone brick and lit redstone lamp, digging, crafting, `/xp` and enchanting table (`Packet108EnchantItem` + wire GZIP NBT enchanted sword), Swiftness and Splash Harming potions, brewing stand, cauldron, fence gate, bed, minecart, sign, `/gamemode 1` + `creative-slot`, sprinting/hunger exhaustion, 1.2.5 mobs, charged bow (`stop-use`), ender pearl, XP bottle, golden apple regeneration, `/kill` and respawn, rejected click, speed kick, logout | `8b006f0a7da88e1b3e9be5c9d93073983f4bda80d4cd59c031d1d2490e0013e9` |
 | `nether` | Version 4. All three Anvil dimensions (Overworld 0, Nether -1, End 1) ticked for 220 ticks, only the Overworld preloaded: obsidian portal travel via `Teleporter`, Nether world inputs, Nether digging/combat, `/kill` and Overworld respawn, End portal travel and End world inputs | `8c44cc8b1c9ba5ff34b3ca58c15981683a1db2ea648960c87b7c29f3c88728f4` |
-| `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `9902440c92f5fbc3ad71dfa791fa2224ba79b57c8f6f9d03e2bedd44fb40ece4` |
-| `generated-12500002` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `d40acdd5978ec4725030f694d4a53aec0882e6e8ba88c43eda64da552c06b16f` |
+| `generated-12500001` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `e9e88a0f32b39660e1c4cd66d471c41a00a4c633f85cba029440827e1fb52340` |
+| `generated-12500002` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `f5a1a55b840b2394f9cc67c4fe2f77a3c0bd79fc828fc55fd743b303a755d729` |
 | `generated-12500003` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `dd48e12b75def177db67cf9be2c1f2cc5a104b540893b849531108bdac774eac` |
 | `generated-12500004` | Version 4 generated (`suite-12500001-4-300`), 300 ticks | `9a34dfe5ebe8faf4e7da87e17924978f020c4e3bd9fef2a2d9c0ba9c50173689` |
 | `desert-well-125` | `WorldGenDesertWells` and desert biome generation at seed `17320110707` `(-1520, 70, -1328)` | `f0f4a190968e0a18523b49395192a5746d24112fc38859905c30a048f66952a8` |
@@ -1610,8 +1610,8 @@ draws and login handshake):
 | `world-only` | `41f53310fffac9fc5856389162f88d1d5fb3f20e07dd16860cb0846ba43137bf` |
 | `players-actions` | `c71137d66fcbe122ae0390791ba3d343a21c0363bc71b328caa0c939117b9bc5` |
 | `nether` | `133d18bb170eb9c75091e405a7dcc80ff6cb174087ecf1004e65573db56b4793` |
-| `generated-12500001` | `60b582551f75bd1aaf59f5552665b8c4ae16e54e6aeadd1ae1318d813c2e57a6` |
-| `generated-12500002` | `43ec6d0e80259ec3edb3f3e52f708a8b03ad5bc8e4263fb6682dac367fa1b6fa` |
+| `generated-12500001` | `84550e948085853a902c8f67defdde32c0788140ec63226fa35571dc21377ff9` |
+| `generated-12500002` | `1b7b2582d81acc8d681c790e1c1fc13ce56893ff437eb5cdeb2dcc614627047e` |
 | `generated-12500003` | `30e3512a8a385d1d5329941485deaa8a57ce1f49b0e8e9c1d9d7612454471ebb` |
 | `generated-12500004` | `4f1e59da77f7ab5a323e08b7912159800aea2585bae20d1ca2ebb876c2f28090` |
 

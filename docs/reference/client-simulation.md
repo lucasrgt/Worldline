@@ -1900,7 +1900,7 @@ every vanilla method a `driver125` boundary overrides, with one status column (`
 
 ### Frozen 1.2.5 scripts (`evidence/1.2.5/vanilla/client-simulation/`)
 
-Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all <!-- worldline:value manifest.125.vanilla.client-simulation.headless -->27<!-- /worldline:value --> headless and <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->6<!-- /worldline:value --> connect
+Bound in schema-2 `evidence/1.2.5/vanilla/client-simulation/PIN` (all <!-- worldline:value manifest.125.vanilla.client-simulation.headless -->28<!-- /worldline:value --> headless and <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->7<!-- /worldline:value --> connect
 scripts verified 4/4 MATCH: 2 official + 2 mapped headless JVMs, `-Xmx1g`, max 2 concurrent game
 processes; connect mode pairs the client with the untouched 1.2.5 official server via
 `tools/harness/clientstep/server125/ClientstepServer125.java`):
@@ -1915,6 +1915,7 @@ processes; connect mode pairs the client with the untouched 1.2.5 official serve
 | `cov-blocks-tail-125` | Trapdoors, fence gates, ladders, slabs/stairs, sand/gravel fall, beds, fire | `39bc7ac077d52a6e681337911c8eedf036800525d516217ffc78d23c72d2d2f2` |
 | `cov-blocks-tail2-125` | Nether portal ignition, chests/large chests, detector/powered rails, rejoin | `459902804704ac5c3e143949f87fcdfbd0c6c0077e57dde4b0e73997519da5b1` |
 | `cov-brewing-gui-tail-125` | `PotionHelper` ingredient chains, `TileEntityBrewingStand`, `GuiBrewingStand` shift-clicks | `c4c78a972262e85b5e4ad60234c68b1494851eff5a7be9569840d126f90a5c6d` |
+| `cov-community-gaps-125` | `ItemRecord.addInformation`, `Potion` status icons, F5 `ItemTool.isFull3D`, F2 `ScreenShotHelper.saveScreenshot`, `RenderPlayer.rotatePlayer` bed orientation | `20e145fd9e74b32c2635e07f1d450e6fa65ba68436fb480cd22483843d37ddde` |
 | `cov-creative-containers-125` | `PlayerControllerCreative`, `GuiContainerCreative`, `ContainerCreative`, armor/crafting slots | `a77ef57a0f4237047719880d2d7029ce55b6a208013983d886c8257b02a547e8` |
 | `cov-end-mechanics-125` | `EntityDragon` phases/damage, `EntityEnderCrystal`, `BlockDragonEgg`, `EntityXPOrb`, `GuiWinGame` | `290d533674b76ee61c49b97774a73374f98af38ec5d50e6ffb85c2aed327a72e` |
 | `cov-entities-ai-125` | New 1.x AI tasks (`PathNavigate`, melee/ranged/panic/tempt), wolves, mobs | `1fb89423009d3af22af6103dc1588d074e9efc8111303595be88cb7a7237da0c` |
@@ -1933,6 +1934,7 @@ processes; connect mode pairs the client with the untouched 1.2.5 official serve
 | `entities-anim-render-125` | Mod-referenced 1.2.5 models, renderers, `RenderBiped`, `PathNavigate`/AI, `EntitySheep` grazing/dye/shear, projectiles (`EntityArrow`, `EntityThrowable`, `EntityPotion`), `GuiButton`/`GuiGameOver` respawn | `4d5d683fe26ef2b7de64366ce9fb687bf1d495dd3b616b7faabf8a8a5290b3ac` |
 | `generated-world-125` | Generated Anvil world (`WorldChunkManager`, `BiomeGenBase`, `GenLayer`, `ChunkProviderGenerate`), sky/clouds/moon phase, rain/thunder/lightning, real Anvil region save/rejoin | `af4e2dc8a97597ba1fb8cf127c6371d78fc56f4d3f2f06580149b52c29593643` |
 | `minecarts-rails-125` | `BlockRail`, `RailLogic`, normal/chest/furnace `EntityMinecart`, `ModelMinecart`, `RenderMinecart`, powered/detector/curved/sloped rails, riding | `6ecec2825585b80cbaea552c6a63c97361f9aee50a10356f0814a8e005712274` |
+| `connect/mp-community-gaps-125` | `GuiChat` link confirm (`GuiConfirmOpenLink`), clipboard helper, sleeping `EntityOtherPlayerMP` bed orientation | `7a853d433a2344f2a1d1012a00cab9d79d09ed28b3787b6bdb0520de0e9c6757` |
 | `connect/mp-nether-world-125` | `WorldClient`, `Packet9Respawn`, `Packet54PlayNoteBlock`, `Packet61DoorChange`, `Packet39AttachEntity`, `Packet131MapData`, `Packet25EntityPainting`, `Packet60Explosion` | `fb6d01a3382373f0b5cb67b7446bea5925244b2c4dd5f9a706dadeef8e338cae` |
 | `connect/mp-packets-entities-125` | `NetClientHandler` Protocol 29 mob/object/experience/effect/weather/health/velocity/equipment packets | `035bc4575c3b1c250862860787145d6b268a418d1f771d2645861db95639e4aa` |
 | `connect/mp-peer-creative-125` | `EntityOtherPlayerMP`, peer animations, `PlayerControllerMP` creative inventory packets | `571379b401460edde16eed5679f35056fd00851a63b3363040747dfde5ae6934` |
@@ -1953,7 +1955,7 @@ processes; connect mode pairs the client with the untouched 1.2.5 official serve
 | **`mod-used` (census)** | **204** | **`93,907/150,501` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.instructions.comma_compact -->128,903/151,204<!-- /worldline:value --> (62.4% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.instructions.pct -->85.3%<!-- /worldline:value -->)** | **`6,224/12,595` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.branches.comma_compact -->9,658/12,986<!-- /worldline:value --> (49.4% -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.branches.pct -->74.4%<!-- /worldline:value -->)** | **`2,080/2,903` -> <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.mod-used.methods.comma_compact -->2,648/2,975<!-- /worldline:value -->** |
 
 Headless alone (`26` runs) covers `logic` `198,884 / 240,293` (82.8%) instructions and
-`16,922 / 23,886` (70.8%) branches (`network` 8.3% instructions / 5.2% branches). Adding the <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->6<!-- /worldline:value -->
+`16,922 / 23,886` (70.8%) branches (`network` 8.3% instructions / 5.2% branches). Adding the <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->7<!-- /worldline:value -->
 connect runs brings `logic` to <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.comma -->203,993 / 240,293<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.instructions.pct -->84.9%<!-- /worldline:value -->) instructions and <!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.comma -->17,459 / 23,886<!-- /worldline:value --> (<!-- worldline:value pin.125.vanilla.client-simulation.cov.official.logic.branches.pct -->73.1%<!-- /worldline:value -->)
 branches (<!-- worldline:value cov.125.client.cat.logic.reach_branches -->17,459 / 23,486<!-- /worldline:value --> = **<!-- worldline:value cov.125.client.cat.logic.reach_branches.pct -->74.3%<!-- /worldline:value -->** after subtracting the <!-- worldline:value cov.125.client.cat.logic.dead_b -->400<!-- /worldline:value --> dead `logic` branches verified by
 `UnreachableLedgerCheck --strict` in `tools/harness/subsystems/unreachable.tsv`), and `network` to
