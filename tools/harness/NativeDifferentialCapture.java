@@ -73,6 +73,8 @@ public final class NativeDifferentialCapture {
         long subjectsCount = Files.readAllLines(subjects, StandardCharsets.UTF_8).stream()
                 .skip(1).filter(line -> !line.isBlank()).count();
         Path binDir = mappedBin != null ? mappedBin : workspace.resolve(game + "/bin");
+        Path toolShim = twin.major() < 21 && twin.javac() != null
+                ? compileToolShim(root, build, twin) : null;
         int timeout = Integer.parseInt(config.getProperty("child.timeout.seconds", "300").trim());
         String prefix = value(config, "native.output.prefix"), baseline = null;
         for (String role : List.of("mapped", "official")) for (int attempt = 1; attempt <= 2; attempt++) {
@@ -82,6 +84,7 @@ public final class NativeDifferentialCapture {
             List<String> command = new ArrayList<>();
             command.add(twin.executable());
             command.addAll(JvmThroughput.flags());
+            if (toolShim != null) command.add("-Xbootclasspath/p:" + toolShim);
             command.addAll(options);
             command.addAll(List.of("-classpath", classes + separator + nativePath
                     + (extra.isEmpty() ? "" : separator + extra), main, role, mappings.toString(),
@@ -131,6 +134,54 @@ public final class NativeDifferentialCapture {
     }
     private static void verify(Path path, String expected) throws Exception {
         require(SmokeSupport.digest(path, "SHA-256").equals(expected), "native input drift: " + path);
+    }
+    private static Path compileToolShim(Path root, Path build, TwinJava twin) throws Exception {
+        Path shim = build.resolve("tool-shim");
+        Path src = shim.resolve("src/javax/tools/ToolProvider.java");
+        Files.createDirectories(src.getParent());
+        String code = String.join("\n",
+                "package javax.tools;",
+                "import java.io.File;",
+                "import java.lang.reflect.*;",
+                "import java.net.*;",
+                "import java.util.*;",
+                "public final class ToolProvider {",
+                "    private ToolProvider() {}",
+                "    public static JavaCompiler getSystemJavaCompiler() {",
+                "        try {",
+                "            File home = new File(System.getProperty(\"java.home\"));",
+                "            File jar = new File(home, \"../lib/tools.jar\");",
+                "            if (!jar.isFile()) jar = new File(home, \"lib/tools.jar\");",
+                "            URLClassLoader l = new URLClassLoader(",
+                "                    new URL[] {jar.toURI().toURL()}, ToolProvider.class.getClassLoader());",
+                "            final JavaCompiler c = (JavaCompiler) Class.forName(",
+                "                    \"com.sun.tools.javac.api.JavacTool\", true, l)",
+                "                    .getConstructor().newInstance();",
+                "            return (JavaCompiler) Proxy.newProxyInstance(JavaCompiler.class.getClassLoader(),",
+                "                    new Class<?>[] {JavaCompiler.class}, new InvocationHandler() {",
+                "                public Object invoke(Object p, Method m, Object[] a) throws Throwable {",
+                "                    if (\"run\".equals(m.getName()) && a != null && a.length == 4",
+                "                            && a[3] instanceof String[]) {",
+                "                        String[] raw = (String[]) a[3];",
+                "                        List<String> clean = new ArrayList<String>(raw.length);",
+                "                        for (int i = 0; i < raw.length; i++) {",
+                "                            if (\"--release\".equals(raw[i]) && i + 1 < raw.length) i++;",
+                "                            else clean.add(raw[i]);",
+                "                        }",
+                "                        a[3] = clean.toArray(new String[0]);",
+                "                    }",
+                "                    try { return m.invoke(c, a); }",
+                "                    catch (InvocationTargetException e) { throw e.getCause(); }",
+                "                }",
+                "            });",
+                "        } catch (Throwable t) { return null; }",
+                "    }",
+                "    public static DocumentationTool getSystemDocumentationTool() { return null; }",
+                "    public static ClassLoader getSystemToolClassLoader() { return null; }",
+                "}");
+        Files.writeString(src, code + "\n", StandardCharsets.UTF_8);
+        SmokeSupport.capture(root, List.of(twin.javac().toString(), "-d", shim.toString(), src.toString()));
+        return shim;
     }
     private static String value(Properties values, String key) { return SmokeSupport.value(values, key); }
     private static void require(boolean value, String message) {
