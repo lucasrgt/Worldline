@@ -90,6 +90,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `driver/ClientstepMain.java` | Tick loop |
 | `driver/ClientstepBoot.java` | Headless boot and world load |
 | `driver/ClientstepInputs.java`, `ClientstepGuiOps.java` | Input, GUI pointer, typing and setup op application |
+| `driver/ClientstepFaults.java`, `ClientstepFaultTexpack.java`, `ClientstepFaultSaves.java`, `ClientstepFaultNbt.java`, `ClientstepFaultStats.java` | Harness-boundary client fault ops (`options.txt`, saves/Alpha/read-only dirs, stats JSON/MD5, texture pack zips, auth proxy, connect error probes) |
 | `driver/ClientstepRejoin.java` | The `rejoin` op: quit and reload through the menus, one click per tick |
 | `driver/ClientstepFrame.java` | The frame: `setPartialTime` and the vanilla `EntityRenderer.updateCameraAndRender` |
 | `driver/ClientstepBoundaries.java` | The only substituted vanilla objects (render/audio/file boundaries) |
@@ -112,7 +113,7 @@ runner requires `minecraft/bin` for mapped processes and `jars/minecraft.jar!` f
 | `evidence/window/` | Frozen real-window hashes and the sound manifest |
 | `driver/ClientstepConnect.java`, `ClientstepNet.java` | Connect mode: the connection, the barrier and the `ei`/`mp`/`net` lines (Connect mode) |
 | `driver/ClientstepPeer.java`, `ClientstepWire.java` | Connect mode: the second client, the calls into the wire oracle's barrier classes |
-| `runner/ClientstepConnectRun.java`, `server/ClientstepServer.java` | Connect mode: the official server process of each run and its main (level.dat, server ops) |
+| `runner/ClientstepConnectRun.java`, `server/ClientstepServer.java`, `server/ClientstepServerFaults.java` | Connect mode: the official server process of each run, its main (`level.dat`, server ops) and fault/edge-packet ops (`drop`, `kick-login`, `access`, `s2c-edge`) |
 | `evidence/connect/` | Frozen connect-mode scripts and hashes, the published `mp-wire-login.net` |
 | `evidence/` | Frozen scripts, SHA-256 files and the published `basics.trace` |
 | `quality/run-loop-census.tsv`, `quality/run-loop-census-1.2.5.tsv`, `tools/harness/RunLoopCensusCheck.java` | Run-loop censuses (b1.7.3, 1.2.5) and their gate check (Run loop) |
@@ -325,6 +326,13 @@ loaded and before tick 1. Block coordinates `x y z` are integers relative to the
 | `settings` | writes, in its `i` line, the `GameSettings` values `runTick` keys change: `hideGUI` (F1), `showDebugInfo` (F3), `thirdPersonView` (F5), `smoothCamera` (F8), `renderDistance` and the chat and fog key codes |
 | `gui move\|down\|up\|click X Y [B]` | moves or clicks the pointer at GUI coordinates `(X, Y)` on the open `GuiScreen` (button `B`, default `0`), used for sliders, scrollbars, hover tooltips and list rows |
 | `type TEXT...` | queues US-layout key press/release events (with Shift for capitals/symbols) for the joined text into the active text field or sign editor |
+| `fault options missing\|malformed\|readonly\|unreadable\|restore\|reload\|save` | harness-boundary `options.txt` fault injection and `GameSettings.loadOptions`/`saveOptions` probes |
+| `fault save ...` | harness-boundary save-directory faults: `corrupt-leveldat`, `corrupt-both`, `missing-leveldat`, `empty-name`, `alpha-world`, `corrupt-region`, `lock-tamper`, `lock-block`, `levelnew-block`, `map-corrupt`, `map-block`, `readonly-dir`, `restore`, `probe-errors`, `probe-alpha-loader`, `delete-world`, `clear-worlds` (permissions are always restored before run-directory cleanup) |
+| `fault stats ...` | harness-boundary `stats/` faults (`bad-checksum`, `unknown-stat`, `malformed-json`, `fallback-old`, `fallback-tmp`, `bad-number`, `unreadable-dir`, `legacy-relocate`, `block-unsent`, `block-sent`, `restore`, `probe`) exercising `StatFileWriter` and `StatsSyncher` recovery |
+| `fault texpack ...` | harness-boundary `texturepacks/` faults (`truncated`, `garbage`, `no-meta`, `bad-png`, `valid`, `remove`, `clear`, `refresh`, `probe`) exercising `TexturePackCustom` and `TexturePackList` |
+| `fault screen-info` | logs the canonical open screen tag and `GuiConnectFailed` message/detail with local ports and server hashes normalized |
+| `fault auth-proxy ok\|deny\|error\|off` | loopback HTTP `checkserver` responder for online-mode `NetClientHandler.handleHandshake` |
+| `fault connect cancel\|refused\|unknown-host\|bad-port\|timeout\|overflow` | client-side connect/disconnect probes (`GuiConnecting` Cancel, `ThreadConnectToServer` catches, `NetworkManager` read timeout and send-queue overflow) |
 
 Attack and use target whatever `EntityRenderer.getMouseOver` finds along the player's look, so
 aiming is done with `look`/`turn` and the trace records the ray result. Riding a minecart or
@@ -749,11 +757,16 @@ health, inventory and position, and then plays seeded or systematic input:
 | `cov-entities-world-tail2` | generated, frames, trace 5, 580 ticks | snowy Taiga (`2468596843302926430`, chunk `(4,8)`) snow rendering (`EntityRenderer.renderRainSnow`), F8/F5/water-fog/lava-fog, all 4 difficulties (Peaceful/Easy/Normal/Hard), standing wolf/skeleton/teleport, Nether Map & water/lava buckets | `08d3053ac3af172e8998edc576c5a73ca9bcee97191aaee01bfc9532673c2746` |
 | `cov-tail-sweep` | flat, frames, trace 5, 620 ticks | normal & charged creeper explosions, lava ignition, mob spawner, falling sand onto torch/floor/void, bonemeal/dye, double doors, snow-layer reed/redstone, `GuiEditSign` keys/clamp, arrow wall-break & skeleton arrow, boat shatter, occupied minecart, rain+Nether (`WorldChunkManagerHell`) | `1b7a317c95993d70f5fdb7f7e0e967bd2acd0bf19105417353dc7c45f4e3264a` |
 | `cov-tail-precision` | flat, frames, trace 5, 620 ticks | standing wolf teleport & water shake, 15 mined block types overflowing `GuiStats` & 5 worlds overflowing `GuiSelectWorld` (`GuiSlot` wheel & scrollbar drag), `GuiAchievements` combat unlocks, invalid glass/ceiling clicks, 6-dir `BlockPistonMoving` entity push, F1/F3 | `e87a49b0de199806482dfebfa67f1a93839bb698056fb4975bbaebfe6ee498a8` |
+| `cov-client-tail` | flat, frames, trace 2, 4 ticks | `StatsSyncher`/`StatFileWriter`/`J_SajParser`/`J_CompactJsonFormatter`, offline `ThreadCheckHasPaid`, `CanvasIsomPreview` headless render, `Minecraft` tail helpers, `UnexpectedThrowable` | `36525d9c66e82fa42139ce976b25d8ccf1337c36ae6bfcab2839501e3d9dab73` |
+| `fault-options-texpacks` | flat, frames, trace 2, 110 ticks | missing/malformed/read-only/unreadable `options.txt` (`GameSettings.loadOptions`/`saveOptions` catches), truncated/garbage/no-meta/bad-png/valid/removed texture pack zips (`TexturePackCustom`/`TexturePackList` catches, `GuiTexturePacks` recovery) | `7f86419031e5ff428496de6958aaae395b42d0d43491efa356f5827559751ebc` |
+| `fault-saves-alpha` | generated, frames, trace 2, 85 ticks | missing/corrupt `level.dat`/`level.dat_old` fallback, empty `LevelName`, Alpha save conversion (`SaveConverterMcRegion`), corrupt `r.2.0.mcr`, blocked/tampered `session.lock`, blocked `level.dat_new`, corrupt/blocked `MapStorage`, `ChunkLoader` catches, read-only world directory | `9ad3f5d84fd379347c22b6c5d5b6787767675be739ad463bfeca2a5c3d6d4e2e` |
+| `fault-stats` | flat, none, trace 5, 10 ticks | `StatFileWriter`/`StatsSyncher` bad MD5 checksum, unknown stat ID, malformed JSON, `.dat`/`.old`/`.tmp` fallback chain, `NumberFormatException`, unreadable dir, legacy relocation, mixed-case rename, blocked `.tmp` send/receive catch handlers | `c33eac5807b3e2c8ee600fdb617cc1dedb89d153215770f47740600e8a917bc7` |
+| `cov-gui-rare-tail` | flat, frames, trace 5, 180 ticks | `PlayerControllerSP` instant-break & target-switch, `GuiEditSign` 4 wall orientations & arrow/backspace/15-char clamp, `GuiSlotStats` hover tooltips, `GuiControls` Escape, long wrapped `GuiIngame` chat, `GuiGameOver` Title Menu, `GuiCreateWorld` duplicate-folder suffix & seed 0, `GuiRenameWorld`/`GuiSelectWorld` Cancel | `def102391517784755a89e1ec3654eb65cfc37c9faf6a5b4bd9b2a95d8045ea4` |
 
 `basics.trace` is published next to its script, because the script carries the comment line
 `# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
 bytes); the others are frozen by hash, and `verify`
-left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->45<!-- /worldline:value -->
+left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->50<!-- /worldline:value -->
 headless scripts runs 4 processes per case (2 mapped, 2 official).
 
 ## Coverage
@@ -1202,6 +1215,7 @@ differ because of the splash.
 | `feel-hazards` | headless `feel-hazards` | `c8c474f663a81e2d3bb7640a7f117ac5b35cbc1e851a024562b77dcc38eadf4b` |
 | `cov-mobs-anim` | headless `cov-mobs-anim` | `b5c5464b9294113a95fa0f4cc6ae16642602abd99438c63d1a8fb3d35c5f87d7` |
 | `gui` | headless `gui` (XTest slot clicks, 5675 ticks) | `0b4eba85ea03b853fbb1ba726156799d01eba92e9d64ff6dfa7c84ba70c17a73` |
+| `startup-crash` | window script, trace 2, 3 ticks: `PanelCrashReport`, `CanvasMojangLogo`, `MinecraftImpl`/`MinecraftAppletImpl` crash & applet lifecycle | `20d33d12a523d4c2c470f84debeaf9f6abef61605ae1d719fef34365ce95a860` |
 | `resources` | sound manifest of the local resource set | `b298cf25da0aba6f69ccd4ff3fbb8eb47c2cec1b2fa6db6d2d2a33a74300726e` |
 
 `sound-variants` covers the step variants of nine materials walked twice, digging and breaking
@@ -1322,6 +1336,11 @@ absolute (`origin 0 0 0`). Additional ops:
 | `server weather clear\|rain\|thunder [TICKS]` | sets `WorldInfo` weather flags on the server (`Packet70Bed` rain events) |
 | `server lightning x y z` | adds a server `EntityLightningBolt` (`Packet71Weather`) |
 | `server kick NAME [REASON...]` | kicks the player via `NetServerHandler.kickPlayer` (`Packet255KickDisconnect` / `GuiConnectFailed`) |
+| `server kick-login REASON...` | arms the next `NetLoginHandler` handshake to disconnect mid-login with `Packet255KickDisconnect` and `REASON` |
+| `server drop eof\|rst\|bad-packet\|bad-dir\|bad-str-neg\|bad-str-long [login\|play]` | terminates the TCP connection cleanly (EOF), abruptly (`SO_LINGER=0` RST), or injects a malformed packet header/direction/string bound on the wire mid-login or mid-play |
+| `server access ban\|unban\|ban-ip\|unban-ip\|whitelist-on\|whitelist-off\|max-players\|online-on\|online-off [ARG]` | toggles vanilla server access controls (player/IP bans, whitelist, `maxPlayers`, `onlineMode`) to exercise real mid-login rejection kicks and online-mode auth handshakes |
+| `server s2c-edge KIND` | sends targeted S2C edge packet bundles (15 kinds: `vehicle-edges`, `entity-look`, `bad-entity-ids`, `duplicate-entity`, `open-window-bad`, `set-slot-edges`, `window-items-edges`, `sign-bad`, `map-bad`, `bed-edges`, `stat-bad`, `respawn-nether`, `weather-edges`, `keepalive`, `explosion-zero`) |
+| `reconnect [PLAYER]` | opens a fresh `GuiConnecting` to the connect-mode server after a drop or kick (optionally overriding session username) |
 | `type TEXT...` | each character as the key press and release that types it on a US layout, inside Shift when shifted |
 | `peer connect NAME` / `peer walk YAW on\|off` / `peer aim YAW PITCH` / `peer dig on\|off` / `peer slot N` / `peer hit NAME` / `peer place x y z FACE` | the second client |
 
@@ -1380,6 +1399,9 @@ step is about the protection.
 | `mp-world-windows` | 460 | all 4 `Packet100OpenWindow` types (double chest, workbench, furnace + `Packet105UpdateProgressbar`, dispenser), `Packet101`/`104`, `Packet54PlayNoteBlock`, `Packet61DoorChange`, `Packet131MapData` (`ItemMap.func_28013_a`), `Packet70Bed`, `Packet71Weather`, `Packet9Respawn` dim `-1` (`nether true`), middle-click pick, `Packet255KickDisconnect` (`GuiConnectFailed`) | `a915ad2ff60bf2dbe154c54187b4ba37ae2de195b7dd34a2abeab7634ec7571a` |
 | `mp-tail-callbacks` | 420 | peer sleeping in all 4 bed orientations (`Packet17Sleep`, `RenderPlayer` -> `EntityPlayer.getBedOrientationInDegrees`, `Packet18Animation(3)` wake), `GuiSleepMP` Leave Bed, `PlayerControllerMP` dig-abort & finish, sneak/drop/eat, `EntityOtherPlayerMP` walk/dig, `GuiChat` click, MP Nether Map | `eef347b8c5cb66ce303e723e13c2718abde09acacb90e82a089a14cd882a1d7f` |
 | `mp-monsters-vehicles` | 340 | `monsters true`: Ghast fireball (`Packet23` type 63), Creeper/Skeleton/Spider/Slime MP combat & explosion, Boat (`Packet23` type 1) & empty Minecart (`Packet23` type 10) spawn + mount/dismount (`Packet39AttachEntity`) | `340cd96e84700a6fcb6faf2f28dc2b55caaba28fafde644781cff6a384b19082` |
+| `mp-fault-drops` | 235 | `GuiConnecting` Cancel, `ThreadConnectToServer` catches (`ConnectException`, `UnknownHostException`, bad port), `GuiMultiplayer` IPv6/port parsing, mid-login EOF & RST drops, online-mode auth handshake (deny, HTTP 500 error, OK), mid-play EOF, RST, `bad-packet`, `bad-dir`, `bad-str-neg`, `bad-str-long`, `timeout`, `overflow` | `1e4181c054f3d024b7d66e66cae50ef2f95ac4d49d298e0b88b3508fb776efb1` |
+| `mp-fault-kicks` | 240 | `Packet255KickDisconnect` -> `GuiConnectFailed` for every vanilla Beta 1.7.3 kick reason, mid-login (real ban, IP-ban, whitelist, server-full, outdated client/server, protocol error, login timeout, verify failure, internal error) and mid-play (another location, illegal stance/position, moved too quickly, flying, unexpected packet, chat length/chars, admin ban/kick) | `1c84aa1f840390505e8205b12662e44c2a26edeec5b642bff5011260825e689a` |
+| `mp-rare-tail` | 200 | all 15 `NetClientHandler`/`WorldClient` S2C edge packet bundles (`Packet9Respawn` dim switch, unknown entity IDs, bad map/bed/window/sign/vehicle/stat/weather packets, duplicate entity replacement), `PlayerControllerMP` instant-break/vanished-block/target-switch/tool-break/use-air, `EntityClientPlayerMP` riding motion, `GuiSleepMP` Escape, `GuiGameOver` Title Menu in MP | `880abaa130d1dede156ca9c19ea7e310bbf713318b310eb9e3c4e8c0da4cb0ea` |
 
 Every hash was frozen from four matching runs (two pairs per twin) and verified again by a second
 `connect-verify` run. `mp-peer` and `mp-wire-login` were refrozen when the wire
@@ -1487,7 +1509,8 @@ leaves out the branches the ledger already holds.
 #### Beta 1.7.3 mod-surface recount
 
 The census in [mod-surface-b1.7.3](mod-surface-b1.7.3.md) was regenerated with the merged
-headless, connect and real-window client report (`merged-report.xml`: <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->45<!-- /worldline:value --> headless, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->17<!-- /worldline:value --> connect, 12 real-window scripts / <!-- worldline:value manifest.b173.vanilla.client-simulation.window -->13<!-- /worldline:value --> window manifest entries) as its client
+headless, connect and real-window client report (`merged-report.xml`: 45 headless, 17 connect,
+12 real-window scripts at that snapshot) as its client
 JaCoCo input, the same 148-mod corpus and the same 192-scene render report:
 
 | Stage | Covered / <!-- worldline:value modsurface.b173.local.total -->3,483<!-- /worldline:value --> | Pct | Uncovered | Uncovered by status |
@@ -1505,6 +1528,109 @@ executes prefers `covered-client`. The newly covered surfaces are the multiplaye
 `ItemMap#func_28013_a`), `ItemSlab#getItemNameIS`, `TileEntityPiston#getBlockMetadata`,
 `GuiMainMenu#keyTyped`, `GuiScreen#getClipboardString`, `ItemTool#isFull3D` and
 `ThreadDownloadResources#run`. The 34 uncovered rows are listed in the census page.
+
+### Client fault inputs and rare-tail coverage (official client JAR, JaCoCo 0.8.12)
+
+Official-client JaCoCo 0.8.12 merged across all headless, connect and real-window runs
+(`merged-report.xml` + `report.xml` + `window-report.xml`, unioning `Minecraft` across headless
+and real-window class rewrites) against the <!-- worldline:value unreachable.b173.client.rows -->334<!-- /worldline:value --> `b1.7.3 client` rows
+(<!-- worldline:value unreachable.b173.client.dead_branches -->581<!-- /worldline:value --> dead branches, <!-- worldline:value unreachable.b173.client.dead_methods -->169<!-- /worldline:value --> dead methods) in `tools/harness/subsystems/unreachable.tsv`.
+BEFORE is the 76-case post-tail baseline (46 headless including `cov-client-tail`, 17 connect,
+13 real-window including `startup-crash`); AFTER adds the 7 new fault-input and rare-tail cases
+(`fault-options-texpacks`, `fault-saves-alpha`, `fault-stats`, `cov-gui-rare-tail`,
+`connect/mp-fault-drops`, `connect/mp-fault-kicks`, `connect/mp-rare-tail`) for
+<!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->50<!-- /worldline:value --> headless,
+<!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect and
+13 real-window cases (<!-- worldline:value manifest.b173.vanilla.client-simulation.window -->14<!-- /worldline:value --> window manifest entries including `window-resources`):
+
+| Category | Classes | Instructions BEFORE -> AFTER | Raw Branches BEFORE -> AFTER | DeadB | Reachable Branches BEFORE -> AFTER | Reachable Methods BEFORE -> AFTER |
+| --- | ---: | --- | --- | ---: | --- | --- |
+| `logic` | 414 | 126,549 -> 127,867 / 142,664 (88.7% -> 89.6%) | 11,491 -> <!-- worldline:value pin.b173.vanilla.client-simulation.cov.official.logic.branches.comma_compact -->11,606/14,220<!-- /worldline:value --> (80.8% -> <!-- worldline:value pin.b173.vanilla.client-simulation.cov.official.logic.branches.pct -->81.6%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.logic.dead_b -->491<!-- /worldline:value --> | 11,491 -> <!-- worldline:value pin.b173.vanilla.client-simulation.cov.official.logic.reachable-branches.comma_compact -->11,606/13,729<!-- /worldline:value --> (83.70% -> 84.54%) | 2,980 -> 3,008 / 3,255 (91.6% -> 92.4%) |
+| `network` | 79 | 7,936 -> 8,607 / 10,644 (74.6% -> 80.9%) | 385 -> <!-- worldline:value pin.b173.vanilla.client-simulation.cov.official.network.branches.comma_compact -->473/622<!-- /worldline:value --> (61.9% -> <!-- worldline:value pin.b173.vanilla.client-simulation.cov.official.network.branches.pct -->76.0%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.network.dead_b -->14<!-- /worldline:value --> | 385 -> <!-- worldline:value pin.b173.vanilla.client-simulation.cov.official.network.reachable-branches.comma_compact -->473/608<!-- /worldline:value --> (63.32% -> 77.80%) | 406 -> 423 / 512 (79.3% -> 82.6%) |
+| `logic+network` | 493 | 134,485 -> 136,474 / 153,308 (87.7% -> 89.0%) | 11,876 -> 12,079 / 14,842 (80.0% -> 81.4%) | 505 | 11,876 -> 12,079 / 14,337 (82.83% -> 84.25%) | 3,386 -> 3,431 / 3,767 (89.9% -> 91.1%) |
+| `render` | 109 | 53,458 -> 53,773 / 58,258 (91.8% -> 92.3%) | 2,347 -> <!-- worldline:value pin.b173.vanilla.client-simulation.cov.official.render.branches.comma_compact -->2,374/2,900<!-- /worldline:value --> (80.9% -> <!-- worldline:value pin.b173.vanilla.client-simulation.cov.official.render.branches.pct -->81.9%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.render.dead_b -->65<!-- /worldline:value --> | 2,347 -> <!-- worldline:value pin.b173.vanilla.client-simulation.cov.official.render.reachable-branches.comma_compact -->2,374/2,835<!-- /worldline:value --> (82.79% -> 83.74%) | 480 -> 490 / 506 (94.9% -> 96.8%) |
+| `gl` | 18 | 1,625 -> 1,625 / 2,841 (57.2%) | 50 -> 50 / 194 (25.8%) | <!-- worldline:value cov.b173.client.cat.gl.dead_b -->6<!-- /worldline:value --> | 50 -> 50 / 188 (26.60%) | 51 -> 51 / 77 (66.2%) |
+| `sound` | 73 | 617 -> 617 / 37,950 (1.6%) | 47 -> 47 / 3,355 (1.4%) | <!-- worldline:value cov.b173.client.cat.sound.dead_b -->0<!-- /worldline:value --> | 47 -> 47 / 3,355 (1.40%) | 17 -> 17 / 797 (2.1%) |
+| `library` | 47 | 1,916 -> 1,966 / 2,756 (69.5% -> 71.3%) | 125 -> 126 / 202 (61.9% -> 62.4%) | <!-- worldline:value cov.b173.client.cat.library.dead_b -->5<!-- /worldline:value --> | 125 -> 126 / 197 (63.45% -> 63.96%) | 161 -> 164 / 202 (79.7% -> 81.2%) |
+| `ALL` | 740 | 192,101 -> 194,455 / 255,113 (75.3% -> 76.2%) | 14,445 -> 14,676 / 21,493 (67.2% -> 68.3%) | <!-- worldline:value unreachable.b173.client.dead_branches -->581<!-- /worldline:value --> | 14,445 -> 14,676 / 20,912 (69.08% -> 70.18%) | 4,095 -> 4,153 / 5,349 (76.6% -> 77.6%) |
+
+Per-class gains across the 7 new scripts (raw branches): `NetClientHandler` (`116 -> 151/162`,
+99.3% instr), `SaveConverterMcRegion` (`10 -> 29/34`, 99.8% instr), `StatFileWriter`
+(`32 -> 48/51`, 99.6% instr), `GuiMultiplayer` (`5 -> 20/24`, 99.8% instr), `StatsSyncher`
+(`24 -> 38/44`), `TexturePackCustom` (`0 -> 13/14`, 100% instr, 8/8 methods), `TexturePackList`
+(`8 -> 20/22`), `ChunkLoader` (`29 -> 40/50`), `RegionFile` (`57 -> 66/68`), `SaveHandler`
+(`10 -> 16/22`), `McRegionChunkLoader` (`5 -> 8/8`, 100% instr), `GuiConnecting` (`2 -> 7/7`),
+`GuiControls` (`9 -> 10/10`, 100% instr), `GuiEditSign` (`25 -> 28/29`), `GuiSlotStats`
+(`55 -> 58/68`), `NetworkManager` (`25 -> 29/34`), `Packet` (`21 -> 25/34`),
+`ThreadConnectToServer` (`2 -> 4/8`), and `PlayerControllerMP` (`30 -> 32/43`). All 110 earlier
+b1.7.3 and 1.2.5 client cases keep their frozen SHA-256 hashes with zero diff lines.
+
+#### Exception handlers and catch blocks newly entered (38 catch blocks across 23 methods)
+
+Bytecode-verified from the baseline-76 vs after-83 official JaCoCo XML diff and `javap -c`:
+
+- **`options.txt` faults (`fault-options-texpacks`):** `GameSettings.loadOptions()` (`kv#a`: inner
+  malformed-line catch `@pc454` + outer unreadable-file catch `@pc490`); `GameSettings.saveOptions()`
+  (`kv#b`: unwritable-file catch `@pc481`).
+- **Save, Alpha conversion, and read-only folder faults (`fault-saves-alpha`):**
+  `SaveHandler.loadWorldInfo()` (`fm#c`: corrupt `level.dat` catch `@pc49` -> `level.dat_old`
+  fallback + corrupt `level.dat_old` catch `@pc103`); `SaveHandler.saveWorldInfo(WorldInfo)`
+  (`fm#a`: blocked `level.dat_new` catch `@pc139`); `SaveHandler.saveWorldInfoAndPlayer`
+  (`fm#a`: blocked `level.dat_new` catch `@pc143`); `SaveFormatOld.func_22173_b` (`tq#b`: corrupt
+  `level.dat` catch `@pc72` + corrupt `level.dat_old` catch `@pc129`);
+  `SaveConverterMcRegion.func_22181_a` (`hi#a`: corrupt Alpha chunk `IOException` catch `@pc169`);
+  `RegionFile.<init>` (`qj#<init>`: blocked region file `IOException` catch `@pc431`);
+  `RegionFile.getChunkDataInputStream` (`qj#a`: truncated EOF sector `IOException` catch `@pc291`);
+  `McRegionChunkLoader.saveChunk` (`ld#a`: blocked region save catch `@pc100`);
+  `ChunkLoader.loadChunk` (`to#a`: corrupt Alpha chunk catch `@pc289`);
+  `ChunkLoader.saveChunk` (`to#a`: blocked `tmp_chunk.dat` catch `@pc160`);
+  `MapStorage.loadData` (`hc#a`: corrupt `map_0.dat` catch `@pc83`);
+  `MapStorage.saveData` (`hc#a`: blocked `map_0.dat` catch `@pc81`);
+  `MapStorage.loadIdCounts` (`hc#b`: corrupt `idcounts.dat` catch `@pc150`);
+  `MapStorage.getUniqueDataId` (`hc#a`: blocked `idcounts.dat` catch `@pc194`).
+- **Stats JSON and checksum faults (`fault-stats`):** `StatFileWriter.func_27177_a` (`xi#a`:
+  malformed JSON `J_InvalidSyntaxException` catch `@pc288`, plus bad MD5 checksum & unknown stat ID);
+  `StatsSyncher.syncStatsFileWithMap` (`cj#b`: blocked `_unsent.tmp` catch `@pc64`);
+  `ThreadStatSyncherSend.run` (`vj#run`: blocked `_unsent.tmp` catch `@pc44`);
+  `ThreadStatSyncherReceive.run` (`vk#run`: blocked `.tmp` catch `@pc109`).
+- **Texture pack zip faults (`fault-options-texpacks`):** `TexturePackCustom.func_6485_a` (`vp#a`:
+  all 7 catch blocks — missing `pack.txt` `@pc82`, missing `pack.png` `@pc110`, normal finally
+  closes `@pc123`/`@pc132`, outer truncated/garbage `ZipException` `@pc137`, null-resource finally
+  closes `@pc151`/`@pc160`); `TexturePackCustom.func_6482_a` (`vp#a`: selecting truncated zip catch
+  `@pc18`); `TexturePackCustom.closeTexturePackFile` (`vp#b`: null `ZipFile` close catch `@pc10`);
+  `TexturePackCustom.getResourceAsStream` (`vp#a`: broken pack resource catch `@pc29` -> JAR fallback).
+- **Network drops, malformed wire packets, online auth, and address parsing (`mp-fault-drops`,
+  `mp-fault-kicks`):** `NetworkManager.readPacket` (`pf#e`: TCP RST and malformed packet `Exception`
+  catch `@pc67` -> `onNetworkError`); `Packet.readPacket` (`ki#a`: clean TCP `EOFException` catch
+  `@pc125`, plus bad packet ID/direction and `readString` bounds `IOException`);
+  `NetClientHandler.handleHandshake` (`nb#a`: HTTP 500 auth-server error catch `@pc196`, plus
+  `"Bad login"` denial and `"OK"` auth); `ThreadConnectToServer.run` (`wz#run`: all 3 catch blocks —
+  `UnknownHostException` `@pc68`, `ConnectException` `@pc135`, general `Exception` `@pc179` on port
+  `-1`); `GuiMultiplayer.parseIntWithDefault` (`lq#a`: non-numeric port catch `@pc8`).
+
+#### What stays uncovered and why
+
+After subtracting the <!-- worldline:value unreachable.b173.client.dead_branches -->581<!-- /worldline:value --> dead branches in `unreachable.tsv`,
+`2,123` `logic` branches and `135` `network` branches remain missed (`2,258` `logic+network`):
+
+- **Non-vanilla/standalone client code (`244` `logic`):** `ChunkProviderSky` (`144`) and
+  `WorldProviderSky` (`6`) are dead on the dedicated server and only live in the client JAR via
+  `WorldClient`'s dimension byte; `TerrainTextureManager` (`94`) is only used by standalone
+  `IsomPreviewApplet`.
+- **Shadowed, unassigned, or server-only client code (`~64` `logic+network`):**
+  `WorldClient.updateWeather` (`16`) is never called because `WorldClient.tick` shadows
+  `World.tick`; `GuiIngame.field_933_a` is never assigned; `Container.updateCraftingResults`,
+  `ContainerFurnace.updateCraftingResults`, `ItemStack.areItemStacksEqual` and
+  `Packet28EntityVelocity(Entity)` (`~46`) are dedicated-server sync paths shipped in the client JAR.
+- **OS/windowing/OOM and real OpenAL codecs:** `Minecraft` OS detection, fullscreen toggling,
+  canvas resize and `OutOfMemoryError` recovery (`135` missed reachable branches), `EntityRenderer`
+  inactive-window/GL timing guards (`47`), `gl` (`138` missed reachable), and `sound`
+  (`3,308 / 3,355` bundled `paulscode`/`jorbis` codec and mixer branches).
+- **Long-horizon gameplay, collision, and UI corner branches:** `World` out-of-world/unloaded/light-queue
+  edges (`171`), `EntityMinecart` (`52`), `BlockPistonBase` (`41`), `EntityPlayer` (`39`),
+  `EntityWolf` (`37`), `BlockButton` (`36`), `Entity` (`28`), `BlockRedstoneWire` (`27`),
+  `Container`/`InventoryPlayer`/`MapData` (`26` each), `WorldClient` (`21`), `PlayerControllerMP`
+  (`11`), `NetClientHandler` (`11`), and `NetworkManager` (`5`).
 
 ### Crosscheck with the wire oracle
 
