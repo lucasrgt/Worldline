@@ -47,9 +47,13 @@ final class B173PlayWaits {
                 "expected Packet28 velocity absent before deadline");
     }
 
+    worldline.api.RemoteExplosion explosion() throws IOException {
+        return until(inbound::pollExplosion, "expected explosion observation absent before deadline");
+    }
+
     private <T> T until(java.util.concurrent.Callable<T> take, String absent) throws IOException {
         Thread pulse = inbound.pulse(); long deadline = System.nanoTime() + inbound.timeoutNanos();
-        try { for (int count = 0; count < 8192 && System.nanoTime() < deadline; count++) {
+        try { for (int count = 0; count < 131072 && System.nanoTime() < deadline; count++) {
             try { T value = take.call(); if (value != null) return value; }
             catch (IOException error) { throw error; }
             catch (Exception error) { throw new IOException(error); }

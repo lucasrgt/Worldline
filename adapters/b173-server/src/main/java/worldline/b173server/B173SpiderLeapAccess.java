@@ -40,22 +40,28 @@ public final class B173SpiderLeapAccess {
         double x = spider.x(), z = spider.z();
         boolean leaped = false;
         RemoteIncomingHit hit = null;
+        B173MobTracker mobs = actor.channel().inbound().mobs();
         hold(actor, spawner, x, z);
         for (int n = 0; n < 320; n++) {
             PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
-            RemoteMobMovement move = actor.awaitMobMovement(entity);
-            x = move.toX(); z = move.toZ();
-            double before = hypot(move.fromX() - here.x(), move.fromZ() - here.z());
-            double after = hypot(move.toX() - here.x(), move.toZ() - here.z());
-            int rise = move.toFixedY() - move.fromFixedY();
-            if (rise >= 4 && after + 0.05D < before && (move.packetId() == 31 || move.packetId() == 33))
-                leaped = true;
+            RemoteMobMovement move;
+            while ((move = mobs.takeMovement(entity)) != null) {
+                x = move.toX(); z = move.toZ();
+                double before = hypot(move.fromX() - here.x(), move.fromZ() - here.z());
+                double after = hypot(move.toX() - here.x(), move.toZ() - here.z());
+                int rise = move.toFixedY() - move.fromFixedY();
+                if (rise >= 4 && after + 0.05D < before && (move.packetId() == 31 || move.packetId() == 33))
+                    leaped = true;
+            }
             int health = actor.health();
             if (health == 0) throw new IllegalStateException("actor died during spider leap");
             if (hit == null && health >= 1 && health < 20) hit = takeHit(actor, health);
             if (leaped && hit != null) return hit;
             if (hit != null && health <= 14) heal(actor);
             if (!leaped) hold(actor, spawner, x, z);
+            else if (hit == null && hypot(x - here.x(), z - here.z()) > 1.2D)
+                step(actor, clamp(x, spawner.x() - 2.0D, spawner.x() + 3.0D), here.y(),
+                        clamp(z, spawner.z() - 2.0D, spawner.z() + 3.0D), 0.9D);
         }
         if (!leaped) throw new IllegalStateException("spider leap toward actor absent");
         if (hit != null) return hit;
