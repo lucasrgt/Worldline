@@ -25,7 +25,7 @@ public final class SquidInkSetSmoke {
         "squid-ink-set identity drift");
     Duration timeout = Duration.ofSeconds(600);
     B173DedicatedServer server =
-        B173DedicatedServer.animals(jar, workspace, port, seed, timeout, 3, true);
+        B173DedicatedServer.animals(jar, workspace, port, seed, timeout, 7, true);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, user, timeout);
     BlockPosition top, water;
     int column, fluid;
@@ -76,13 +76,13 @@ public final class SquidInkSetSmoke {
     int kills = 0;
     while (found == null) {
       require(++kills <= 8, "official squid ink 351:0 absent after bounded kills");
-      surface(a, top);
+      breathe(a, top);
       RemoteMobSpawn spawn = a.awaitMobSpawn(94);
       require(spawn.legacyType() == 94 && spawn.entityId() != a.state().entityId(),
           "squid Packet24 type 94 identity drift");
       require(wet(a, spawn), "squid Packet24 spawn escaped water habitat");
       kill(a, spawn, top);
-      surface(a, top);
+      breathe(a, top);
       found = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(
           a, () -> ink(a), value -> value != null, "squid ink drop", 20);
     }
@@ -105,9 +105,9 @@ public final class SquidInkSetSmoke {
         break;
       strike(a, entity);
       if (hit % 4 == 3)
-        surface(a, top);
+        breathe(a, top);
     }
-    surface(a, top);
+    breathe(a, top);
     RemoteMobDeath death = a.awaitMobDeath(entity);
     require(death.entityId() == entity && death.deathStatus() == 3 && death.destroyPacket() == 29,
         "squid Packet38/29 death drift");
@@ -115,14 +115,16 @@ public final class SquidInkSetSmoke {
   private static void close(B173WireClient a, double x, double y, double z, BlockPosition top) {
     go(a, top, x, y, z, 2.5D, 2.2D);
   }
-  private static void surface(B173WireClient a, BlockPosition top) {
-    go(a, top, top.x() + 0.5D, top.y() + 1.0D, top.z() + 0.5D, 0.45D, 0.05D);
+  private static void breathe(B173WireClient a, BlockPosition top) {
+    PlayerPose p = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
+    go(a, top, p.x(), Math.max(p.y(), top.y() + 1.0D), p.z(), 0.1D, 0.05D);
+    if (a.moveAndObserve(0D, 0D, 0D, 1).resulting().y() < top.y() + 0.5D)
+      go(a, top, top.x() + 0.5D, top.y() + 1.0D, top.z() + 0.5D, 0.45D, 0.05D);
   }
   private static void go(B173WireClient a, BlockPosition top, double tx, double ty, double tz,
       double stop, double diveHoriz) {
     RemoteWorldView view = worldline.test.WorldlineSmokeAwait.observe(a, 1);
-    double deck = top.y() + 1.0D;
-    for (int n = 0; n < 72; n++) {
+    for (int n = 0; n < 280; n++) {
       heal(a);
       PlayerPose here = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
       double dx = tx - here.x(), dy = ty - here.y(), dz = tz - here.z();
@@ -130,15 +132,15 @@ public final class SquidInkSetSmoke {
       if (dist <= stop)
         return;
       if (horiz > diveHoriz) {
-        if (here.y() < deck - 0.1D && clear(view, here.x(), here.y() + 0.75D, here.z())) {
-          a.moveAndObserve(0D, Math.min(0.75D, deck - here.y()), 0D, 1);
+        if (here.y() < top.y() + 0.9D && clear(view, here.x(), here.y() + 0.75D, here.z())) {
+          a.moveAndObserve(0D, Math.min(0.75D, top.y() + 1.0D - here.y()), 0D, 1);
           continue;
         }
         double s = Math.min(1D, 0.75D / horiz);
         double mx = dx * s, mz = dz * s;
         if (clear(view, here.x() + mx, here.y(), here.z() + mz))
           a.moveAndObserve(mx, 0D, mz, 1);
-        else if (here.y() < deck + 6D && clear(view, here.x(), here.y() + 0.8D, here.z()))
+        else if (here.y() < 120D && clear(view, here.x(), here.y() + 0.8D, here.z()))
           a.moveAndObserve(0D, 0.8D, 0D, 1);
         else
           return;
