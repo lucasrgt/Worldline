@@ -74,6 +74,8 @@ public final class B173SpiderLeapAccess {
     }
 
     public static void heal(B173WireClient actor) {
+        if (actor.health() == 0) throw new IllegalStateException("actor died during spider leap");
+        for (int step = 0; step < 7; step++) actor.moveAndObserve(0D, 0.8D, 0D, 1);
         int health = actor.health();
         if (health == 0) throw new IllegalStateException("actor died during spider leap");
         if (health >= 20) return;
@@ -81,7 +83,6 @@ public final class B173SpiderLeapAccess {
         if (food < 36) throw new IllegalStateException("golden apple 322 lost");
         actor.selectHeldSlot(food - 36);
         actor.useSelectedItemInAir();
-        actor.sustainTicks(5);
         if (actor.awaitHealth(20) != 20) throw new IllegalStateException("golden apple 322 heal drift");
     }
 
