@@ -1,0 +1,152 @@
+# Minecraft 1.2.5 Anvil level.dat NBT contract: world metadata under Data.* (including
+# generatorName, generatorVersion, GameType, MapFeatures, hardcore, version=19133) and the
+# optional singleplayer Data.Player.* snapshot.
+format anvil-level-dat-nbt
+status stable
+versions 1
+kind lines
+hand-edited
+comments
+header # saves-schema {version}
+doc docs/reference/saves.md#minecraft-125-anvil-saves-oracle
+evidence evidence/1.2.5/vanilla/saves/schemas/level.dat.schema
+
+type optional-flag /\(optional\)/
+
+line Data once
+  'TAG_Compound'
+line Data.GameType once
+  'TAG_Int'
+line Data.LastPlayed once
+  'TAG_Long'
+line Data.LevelName once
+  'TAG_String'
+line Data.MapFeatures once
+  'TAG_Byte'
+line Data.Player once
+  'TAG_Compound'
+  optional optional-flag ?
+line Data.Player.Air once
+  'TAG_Short'
+  optional optional-flag ?
+line Data.Player.AttackTime once
+  'TAG_Short'
+  optional optional-flag ?
+line Data.Player.DeathTime once
+  'TAG_Short'
+  optional optional-flag ?
+line Data.Player.Dimension once
+  'TAG_Int'
+  optional optional-flag ?
+line Data.Player.FallDistance once
+  'TAG_Float'
+  optional optional-flag ?
+line Data.Player.Fire once
+  'TAG_Short'
+  optional optional-flag ?
+line Data.Player.Health once
+  'TAG_Short'
+  optional optional-flag ?
+line Data.Player.HurtTime once
+  'TAG_Short'
+  optional optional-flag ?
+line Data.Player.Inventory once
+  'TAG_List<TAG_Compound>'
+  optional optional-flag ?
+line Data.Player.Inventory[].Count once
+  'TAG_Byte'
+  optional optional-flag ?
+line Data.Player.Inventory[].Damage once
+  'TAG_Short'
+  optional optional-flag ?
+line Data.Player.Inventory[].Slot once
+  'TAG_Byte'
+  optional optional-flag ?
+line Data.Player.Inventory[].id once
+  'TAG_Short'
+  optional optional-flag ?
+line Data.Player.Motion once
+  'TAG_List<TAG_Double>'
+  optional optional-flag ?
+line Data.Player.OnGround once
+  'TAG_Byte'
+  optional optional-flag ?
+line Data.Player.Pos once
+  'TAG_List<TAG_Double>'
+  optional optional-flag ?
+line Data.Player.Rotation once
+  'TAG_List<TAG_Float>'
+  optional optional-flag ?
+line Data.Player.SleepTimer once
+  'TAG_Short'
+  optional optional-flag ?
+line Data.Player.Sleeping once
+  'TAG_Byte'
+  optional optional-flag ?
+line Data.Player.XpLevel once
+  'TAG_Int'
+  optional optional-flag ?
+line Data.Player.XpP once
+  'TAG_Float'
+  optional optional-flag ?
+line Data.Player.XpTotal once
+  'TAG_Int'
+  optional optional-flag ?
+line Data.Player.abilities once
+  'TAG_Compound'
+  optional optional-flag ?
+line Data.Player.abilities.flying once
+  'TAG_Byte'
+  optional optional-flag ?
+line Data.Player.abilities.instabuild once
+  'TAG_Byte'
+  optional optional-flag ?
+line Data.Player.abilities.invulnerable once
+  'TAG_Byte'
+  optional optional-flag ?
+line Data.Player.abilities.mayfly once
+  'TAG_Byte'
+  optional optional-flag ?
+line Data.Player.foodExhaustionLevel once
+  'TAG_Float'
+  optional optional-flag ?
+line Data.Player.foodLevel once
+  'TAG_Int'
+  optional optional-flag ?
+line Data.Player.foodSaturationLevel once
+  'TAG_Float'
+  optional optional-flag ?
+line Data.Player.foodTickTimer once
+  'TAG_Int'
+  optional optional-flag ?
+line Data.Player.playerGameType once
+  'TAG_Int'
+  optional optional-flag ?
+line Data.RandomSeed once
+  'TAG_Long'
+line Data.SizeOnDisk once
+  'TAG_Long'
+line Data.SpawnX once
+  'TAG_Int'
+line Data.SpawnY once
+  'TAG_Int'
+line Data.SpawnZ once
+  'TAG_Int'
+line Data.Time once
+  'TAG_Long'
+line Data.generatorName once
+  'TAG_String'
+line Data.generatorVersion once
+  'TAG_Int'
+line Data.hardcore once
+  'TAG_Byte'
+line Data.rainTime once
+  'TAG_Int'
+line Data.raining once
+  'TAG_Byte'
+line Data.thunderTime once
+  'TAG_Int'
+line Data.thundering once
+  'TAG_Byte'
+line Data.version once
+  'TAG_Int'

@@ -1,0 +1,86 @@
+# Minecraft 1.2.5 Anvil TileEntity NBT contract: base id/x/y/z envelope plus all 11 vanilla
+# TileEntity schemas (Chest, Furnace, Sign, MobSpawner, Trap/Dispenser, Music/Note,
+# RecordPlayer, Piston, Cauldron/BrewingStand, EnchantTable, Airportal) and nested ItemStack tag
+# enchantments that Forge/ModLoader mods inspect and extend.
+format anvil-tile-entity-nbt
+status stable
+versions 1
+kind lines
+hand-edited
+comments
+header # saves-schema {version}
+doc docs/reference/saves.md#minecraft-125-anvil-saves-oracle
+evidence evidence/1.2.5/vanilla/saves/schemas/tile-*.schema
+
+type empty-hint /\(empty:TAG_[A-Za-z_]+(?:\|TAG_[A-Za-z_]+)*\)/
+type optional-flag /\(optional\)/
+
+line id once
+  'TAG_String'
+line x once
+  'TAG_Int'
+line y once
+  'TAG_Int'
+line z once
+  'TAG_Int'
+line BrewTime once
+  'TAG_Short'
+line BurnTime once
+  'TAG_Short'
+line CookTime once
+  'TAG_Short'
+line Delay once
+  'TAG_Short'
+line EntityId once
+  'TAG_String'
+line Items once
+  'TAG_List<TAG_Compound>'
+  empty_hint empty-hint ?
+  optional optional-flag ?
+line Items[].Count once
+  'TAG_Byte'
+  optional optional-flag ?
+line Items[].Damage once
+  'TAG_Short'
+  optional optional-flag ?
+line Items[].Slot once
+  'TAG_Byte'
+  optional optional-flag ?
+line Items[].id once
+  'TAG_Short'
+  optional optional-flag ?
+line Items[].tag once
+  'TAG_Compound'
+  optional optional-flag ?
+line Items[].tag.ench once
+  'TAG_List<TAG_Compound>'
+  optional optional-flag ?
+line Items[].tag.ench[].id once
+  'TAG_Short'
+  optional optional-flag ?
+line Items[].tag.ench[].lvl once
+  'TAG_Short'
+  optional optional-flag ?
+line Record record_id once
+  'TAG_Int'
+  optional optional-flag ?
+line Text1 once
+  'TAG_String'
+line Text2 once
+  'TAG_String'
+line Text3 once
+  'TAG_String'
+line Text4 once
+  'TAG_String'
+line blockData once
+  'TAG_Int'
+line blockId once
+  'TAG_Int'
+line extending once
+  'TAG_Byte'
+line facing once
+  'TAG_Int'
+line note once
+  'TAG_Byte'
+line progress once
+  'TAG_Float'

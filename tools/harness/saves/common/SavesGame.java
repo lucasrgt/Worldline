@@ -223,4 +223,8 @@ interface SavesGame {
   default void convertMcRegionEdge(File runDir) {
     throw new UnsupportedOperationException("1.2.5 only");
   }
+
+  default SavesPersistExt persistExt() {
+    throw new UnsupportedOperationException("persist ext");
+  }
 }

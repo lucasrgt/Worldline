@@ -46,7 +46,12 @@ final class SavesGameVersion {
       new CaseSpec("tile-entities-edge-values", "stop", null),
       new CaseSpec("tile-entities-edge-reload", "stop", "tile-entities-edge-values"),
       new CaseSpec("level-dat-atomic-swap", "save-all", null),
-      new CaseSpec("region-edge-limits", "save-all", null)));
+      new CaseSpec("region-edge-limits", "save-all", null),
+      new CaseSpec("region-cache-eviction", "save-all", null),
+      new CaseSpec("all-entities-roundtrip", "stop", null),
+      new CaseSpec("all-entities-reload", "stop", "all-entities-roundtrip"),
+      new CaseSpec("nbt-edge-and-guards", "save-all", null),
+      new CaseSpec("maps-bounds-and-sync", "save-all", null)));
 
   private static final List<CaseSpec> MC125_CASES = Collections.unmodifiableList(Arrays.asList(
       new CaseSpec("fresh-world", "save-all", null),
@@ -71,7 +76,13 @@ final class SavesGameVersion {
       new CaseSpec("maps-worldsaveddata-reload", "save-all", "maps-worldsaveddata"),
       new CaseSpec("tile-entities-edge-values", "stop", null),
       new CaseSpec("tile-entities-edge-reload", "stop", "tile-entities-edge-values"),
-      new CaseSpec("mcregion-upgrade-flat", "convert", null)));
+      new CaseSpec("mcregion-upgrade-flat", "convert", null),
+      new CaseSpec("region-cache-eviction", "save-all", null),
+      new CaseSpec("all-entities-roundtrip", "stop", null),
+      new CaseSpec("all-entities-reload", "stop", "all-entities-roundtrip"),
+      new CaseSpec("nbt-edge-and-guards", "save-all", null),
+      new CaseSpec("maps-bounds-and-sync", "save-all", null),
+      new CaseSpec("mcregion-upgrade-full-blocks", "convert", null)));
 
   final String id;
   final String evidenceRel;

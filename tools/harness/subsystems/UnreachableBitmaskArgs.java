@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,7 +35,7 @@ final class UnreachableBitmaskArgs {
                 }
             }
         }
-        Map<String, Map<Integer, int[]>> localBounds = collectBoundedLocals(classes, reachable);
+        Map<String, Map<Integer, List<int[]>>> localBounds = collectBoundedLocals(classes, reachable);
         Map<String, List<String>> dispatchCache = new HashMap<>();
         for (int iter = 0; iter < 6; iter++) {
             boolean changed = false;
@@ -72,7 +73,7 @@ final class UnreachableBitmaskArgs {
 
     private static boolean scanCaller(String ck, UnreachableClassFile.Mth cm,
             UnreachableCfg.CfgResult cfg, Map<String, UnreachableClassFile.Cls> classes,
-            Set<String> instantiated, Map<Integer, int[]> localBounds,
+            Set<String> instantiated, Map<Integer, List<int[]>> localBounds,
             Map<String, List<String>> dispatchCache, Map<String, int[]> paramRange) {
         boolean changed = false;
         List<UnreachableClassFile.Insn> insns = cm.insns();
@@ -135,8 +136,8 @@ final class UnreachableBitmaskArgs {
     }
 
     private static int[] evalArgRange(String ck, List<UnreachableClassFile.Insn> insns, int pos,
-            Set<Integer> targets, Map<Integer, Integer> slotToParam, Map<Integer, int[]> localBounds,
-            Map<String, int[]> paramRange) {
+            Set<Integer> targets, Map<Integer, Integer> slotToParam,
+            Map<Integer, List<int[]>> localBounds, Map<String, int[]> paramRange) {
         Integer cv = UnreachableHierarchy.intConstOf(insns.get(pos));
         if (cv != null) return new int[] { cv, cv };
         Integer mask = UnreachableBitmaskProofs.bitmaskUpperAt(insns, pos, targets);
@@ -145,31 +146,48 @@ final class UnreachableBitmaskArgs {
         if (slot != null) {
             Integer pIdx = slotToParam.get(slot);
             if (pIdx != null) return paramRange.get(ck + "#" + pIdx);
-            int[] lb = localBounds.get(slot);
-            if (lb != null && pos >= lb[0] && pos < lb[1]) return new int[] { 0, lb[2] };
+            List<int[]> lbs = localBounds.get(slot);
+            if (lbs != null) {
+                for (int[] lb : lbs) {
+                    if (pos >= lb[0] && pos < lb[1]) return new int[] { 0, lb[2] };
+                }
+            }
         }
         return TOP;
     }
 
-    private static Map<String, Map<Integer, int[]>> collectBoundedLocals(
+    private static Map<String, Map<Integer, List<int[]>>> collectBoundedLocals(
             Map<String, UnreachableClassFile.Cls> classes, Set<String> reachable) {
-        Map<String, Map<Integer, int[]>> out = new HashMap<>();
+        Map<String, Map<Integer, List<int[]>>> out = new HashMap<>();
         for (String mk : reachable) {
             UnreachableClassFile.Mth m = UnreachableFreshInstanceProofs.methodOf(mk, classes);
             if (m == null || UnreachableBounds.hasWide(m.insns())) continue;
-            Map<Integer, int[]> bounds = findLoopBounds(m);
+            Map<Integer, List<int[]>> bounds = findAllLoopBounds(m);
             if (!bounds.isEmpty()) out.put(mk, bounds);
         }
         return out;
     }
 
     static Map<Integer, int[]> findLoopBounds(UnreachableClassFile.Mth m) {
+        Map<Integer, int[]> single = new HashMap<>();
+        for (Map.Entry<Integer, List<int[]>> e : findAllLoopBounds(m).entrySet()) {
+            if (e.getValue().size() == 1) single.put(e.getKey(), e.getValue().get(0));
+        }
+        return single;
+    }
+
+    static Map<Integer, List<int[]>> findAllLoopBounds(UnreachableClassFile.Mth m) {
         List<UnreachableClassFile.Insn> insns = m.insns();
+        Set<Integer> targets = UnreachableHierarchy.allBranchTargets(m);
         Map<Integer, Integer> pcToIdx = new HashMap<>(insns.size() * 2);
         for (int i = 0; i < insns.size(); i++) pcToIdx.put(insns.get(i).pc(), i);
-        Map<Integer, int[]> bounds = new HashMap<>();
+        Map<Integer, List<int[]>> bounds = new HashMap<>();
         for (int i = 0; i + 4 < insns.size(); i++) {
-            if (insns.get(i).op() != 3) continue;
+            if (insns.get(i).op() != 3 || targets.contains(insns.get(i + 1).pc())
+                    || targets.contains(insns.get(i + 3).pc())
+                    || targets.contains(insns.get(i + 4).pc())) {
+                continue;
+            }
             Integer slot = UnreachableHierarchy.intStoreSlot(insns.get(i + 1));
             if (slot == null || !slot.equals(UnreachableHierarchy.intLoadSlot(insns.get(i + 2)))) {
                 continue;
@@ -184,20 +202,21 @@ final class UnreachableBitmaskArgs {
             }
             UnreachableClassFile.Insn inc = insns.get(back - 1);
             if (inc.op() == 132 && inc.intVal() == slot && inc.aux() == 1
-                    && onlyInitZeroAndSingleInc(insns, slot, i + 1, back - 1)
-                    && !UnreachableBounds.hasExternalEntry(m, insns, pcToIdx, i + 5, back - 1)) {
-                bounds.put(slot, new int[] { i + 5, back - 1, lim - 1 });
+                    && noWritesInRange(insns, slot, i + 2, back - 1)
+                    && !UnreachableBounds.hasExternalEntry(m, insns, pcToIdx, i + 2, back)) {
+                bounds.computeIfAbsent(slot, k -> new ArrayList<>())
+                        .add(new int[] { i + 5, back - 1, lim - 1 });
             }
         }
         return bounds;
     }
 
-    private static boolean onlyInitZeroAndSingleInc(List<UnreachableClassFile.Insn> insns,
-            int slot, int initIdx, int incIdx) {
-        for (int i = 0; i < insns.size(); i++) {
-            if (insns.get(i).op() == 132 && insns.get(i).intVal() == slot && i != incIdx) return false;
+    private static boolean noWritesInRange(List<UnreachableClassFile.Insn> insns,
+            int slot, int from, int to) {
+        for (int i = from; i < to; i++) {
+            if (insns.get(i).op() == 132 && insns.get(i).intVal() == slot) return false;
             Integer st = UnreachableHierarchy.intStoreSlot(insns.get(i));
-            if (st != null && st == slot && i != initIdx) return false;
+            if (st != null && st == slot) return false;
         }
         return true;
     }

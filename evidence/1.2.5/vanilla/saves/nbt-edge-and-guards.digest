@@ -1,0 +1,19 @@
+saves-digest 1
+case nbt-edge-and-guards
+save-path=save-all
+dirs 5
+files 4
+chunks 2
+dir DIM-1
+dir DIM1
+dir data
+dir players
+dir region
+file level.dat category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=8e9f04e81a45c069edc69770e897a9a306a46df3e675f3c5790aade896f69219 nbt_sha256=314c48f2c45eed9777d57163b24ddf01c083483e02f438c4ced235ded2d016da
+file level.dat_old category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=10cb6cda90c4e2739ac17408569235856133fce88add1e7d32b147623db80ff3 nbt_sha256=52edddabf6e5887dc14127e3937e95e93c12f9abff31fe9626fbcb8f1ad58ae5
+file region/r.0.0.mca category=region size=16384 raw_mode=normalized(region-timestamps) raw_sha256=b2fc3ce583d5b564bebfbe30558192bc6cc48cd0d8bdeb33d5babe61ac0896e0 nbt_sha256=-
+chunk 0 0 sector=3 count=1 ts=normalized comp=2 comp_len=686 comp_sha256=1a8a01c4ef134e8900b0f573ffd89bd3b6bad87c73843917b69dcb6475e5ce52 nbt_sha256=56d4638b4535db680d8725b1072cebd57c829aaa0f990542936d741bef2522f2
+chunk 15 9 sector=2 count=1 ts=normalized comp=2 comp_len=1036 comp_sha256=562a37a73f315a10d2494533dd3f89c1d3969c55f93c203f96d4daa821519e83 nbt_sha256=a92a80149b9a41feebf2b89d47a31c1e4c59c26c587f0d20fdcff314b1e3898e
+file session.lock category=session.lock size=8 raw_mode=normalized(session.lock) raw_sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc nbt_sha256=-
+guard nbt_edges=ok=true:tagNames=13:eq=true:add=true:teEmpty=11:teWrong=11:noGen=true:truncOob=1
+end 19

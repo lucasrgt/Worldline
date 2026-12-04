@@ -59,7 +59,7 @@ final class UnreachableNonNullInit {
         return seen > 0;
     }
 
-    private static boolean isSuperChainSafe(String sup,
+    static boolean isSuperChainSafe(String sup,
             Map<String, UnreachableClassFile.Cls> classes, Map<String, Boolean> cache) {
         if (sup == null || "java/lang/Object".equals(sup)) return true;
         Boolean cached = cache.get(sup);
@@ -126,6 +126,10 @@ final class UnreachableNonNullInit {
             }
             if (op == getOp && fk.equals(UnreachableHierarchy.resolveField(
                     ins.owner(), ins.name(), ins.desc(), classes))) return false;
+            if (((op >= 153 && op <= 166) || op == 198 || op == 199) && seenSuper
+                    && UnreachableNonNullGuards.setsInDiamond(insns, i, fk, isStatic, owner, classes, targets)) {
+                return true;
+            }
             if ((op >= 153 && op <= 177) || op == 198 || op == 199 || op == 200 || op == 191) return false;
             if (seenSuper && mayObserveOwner(ins, owner, isStatic, classes)) return false;
         }
@@ -145,7 +149,7 @@ final class UnreachableNonNullInit {
         return UnreachableNonNullOps.isSlotPutField(insns, putIdx, 0, targets);
     }
 
-    private static boolean mayObserveOwner(UnreachableClassFile.Insn ins, String owner,
+    static boolean mayObserveOwner(UnreachableClassFile.Insn ins, String owner,
             boolean isStatic, Map<String, UnreachableClassFile.Cls> classes) {
         int op = ins.op();
         if (op == 182 || op == 185) {

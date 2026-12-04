@@ -1,0 +1,16 @@
+# saves-schema 1
+# target: entity-Snowball
+Air TAG_Short
+FallDistance TAG_Float
+Fire TAG_Short
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+id TAG_String
+inGround TAG_Byte
+inTile TAG_Byte
+shake TAG_Byte
+xTile TAG_Short
+yTile TAG_Short
+zTile TAG_Short

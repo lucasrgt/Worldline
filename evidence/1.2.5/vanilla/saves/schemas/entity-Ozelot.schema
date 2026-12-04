@@ -1,0 +1,19 @@
+# saves-schema 1
+# target: entity-Ozelot
+Age TAG_Int
+Air TAG_Short
+AttackTime TAG_Short
+CatType TAG_Int
+DeathTime TAG_Short
+FallDistance TAG_Float
+Fire TAG_Short
+Health TAG_Short
+HurtTime TAG_Short
+InLove TAG_Int
+Motion TAG_List<TAG_Double>
+OnGround TAG_Byte
+Owner TAG_String
+Pos TAG_List<TAG_Double>
+Rotation TAG_List<TAG_Float>
+Sitting TAG_Byte
+id TAG_String

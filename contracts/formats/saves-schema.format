@@ -1,0 +1,24 @@
+# Value-free NBT schema files emitted by SchemaCollector for Beta 1.7.3 and Minecraft 1.2.5
+# saves evidence: one line per NBT key path with its observed tag type(s), empty-list element
+# type hint, and optionality flag.
+format saves-schema
+status stable
+versions 1
+kind lines
+hand-edited
+comments
+header # saves-schema {version}
+doc docs/reference/saves.md#value-free-nbt-schemas
+evidence tools/harness/saves/evidence/schemas/*.schema
+evidence evidence/*/vanilla/saves/schemas/*.schema
+
+type nbt-path /[A-Za-z0-9_.\[\]-]+/
+type nbt-type /(?:TAG_(?:Byte|Short|Int|Long|Float|Double|Byte_Array|String|Compound|Int_Array)|TAG_List<(?:empty:)?TAG_[A-Za-z_]+(?:\|TAG_[A-Za-z_]+)*>)(?:\|(?:TAG_(?:Byte|Short|Int|Long|Float|Double|Byte_Array|String|Compound|Int_Array)|TAG_List<TAG_[A-Za-z_]+>))*/
+type empty-hint /\(empty:TAG_[A-Za-z_]+(?:\|TAG_[A-Za-z_]+)*\)/
+type optional-flag /\(optional\)/
+
+line - field
+  path nbt-path
+  nbt_type nbt-type
+  empty_hint empty-hint ?
+  optional optional-flag ?

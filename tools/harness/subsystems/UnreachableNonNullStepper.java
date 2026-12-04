@@ -68,7 +68,7 @@ final class UnreachableNonNullStepper {
                 }
             }
             int[] brSrc = { -1 };
-            int mode = stepInsn(mkey, ins, i, loc, vals, srcs, brSrc, classes, instantiated,
+            int mode = stepInsn(mkey, m, insns, ins, i, loc, vals, srcs, brSrc, classes, instantiated,
                     dispatchCache, mayFields, mayReturns, nextFields, nextParams, nextReturns,
                     hit, sawMay);
             if (mode < 0) {
@@ -103,7 +103,8 @@ final class UnreachableNonNullStepper {
         return true;
     }
 
-    private static int stepInsn(String mkey, UnreachableClassFile.Insn ins, int idx, int[] loc,
+    private static int stepInsn(String mkey, UnreachableClassFile.Mth m,
+            List<UnreachableClassFile.Insn> insns, UnreachableClassFile.Insn ins, int idx, int[] loc,
             List<Integer> vals, List<Integer> srcs, int[] brSrc,
             Map<String, UnreachableClassFile.Cls> classes, Set<String> instantiated,
             Map<String, List<String>> dispatchCache, Set<String> mayFields, Set<String> mayReturns,
@@ -159,7 +160,7 @@ final class UnreachableNonNullStepper {
             return 0;
         }
         if (op == 87 || op == 88) return UnreachableNonNullOps.pop(vals, srcs, op == 88 ? 2 : 1) ? 0 : -1;
-        if (op == 89 || op == 90 || op == 91 || op == 92 || op == 95) {
+        if (op >= 89 && op <= 95) {
             return UnreachableNonNullOps.stepStack(op, vals, srcs);
         }
         if ((op >= 96 && op <= 115) || (op >= 120 && op <= 131)) {
@@ -206,15 +207,19 @@ final class UnreachableNonNullStepper {
         }
         if (op == 179 || op == 181) {
             boolean w = "J".equals(ins.desc()) || "D".equals(ins.desc());
+            int vSrc = (!w && !vals.isEmpty()) ? srcs.get(srcs.size() - 1) : -1;
             int v = w ? (UnreachableNonNullOps.pop(vals, srcs, 2) ? NN : -1)
                     : (vals.isEmpty() ? -1 : UnreachableNonNullOps.popV(vals, srcs));
             if (v < 0) return -1;
+            int rSrc = -1;
             if (op == 181) {
                 if (vals.isEmpty()) return -1;
-                int rSrc = UnreachableNonNullOps.popS(vals, srcs);
+                rSrc = UnreachableNonNullOps.popS(vals, srcs);
                 if (rSrc >= 0) loc[rSrc] = NN;
             }
-            if (v == MAY && (ins.desc().startsWith("L") || ins.desc().startsWith("["))) {
+            if (v == MAY && (ins.desc().startsWith("L") || ins.desc().startsWith("["))
+                    && !(op == 181 && UnreachableNonNullGuards.isThrowGuardedCtorPut(
+                            mkey, m, insns, idx, rSrc, vSrc, classes))) {
                 String fk = UnreachableHierarchy.resolveField(ins.owner(), ins.name(), ins.desc(), classes);
                 if (fk != null) nextFields.add(fk);
             }

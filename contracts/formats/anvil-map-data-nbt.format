@@ -1,0 +1,31 @@
+# Minecraft 1.2.5 WorldSavedData map contracts (data/map_*.dat and data/idcounts.dat):
+# MapData colors/dimension/scale/width/height/xCenter/zCenter and MapStorage idcounts map counter.
+format anvil-map-data-nbt
+status stable
+versions 1
+kind lines
+hand-edited
+comments
+header # saves-schema {version}
+doc docs/reference/saves.md#minecraft-125-anvil-saves-oracle
+evidence evidence/1.2.5/vanilla/saves/schemas/data-map.schema
+evidence evidence/1.2.5/vanilla/saves/schemas/data-idcounts.schema
+
+line data once
+  'TAG_Compound'
+line data.colors once
+  'TAG_Byte_Array'
+line data.dimension once
+  'TAG_Byte'
+line data.height once
+  'TAG_Short'
+line data.scale once
+  'TAG_Byte'
+line data.width once
+  'TAG_Short'
+line data.xCenter once
+  'TAG_Int'
+line data.zCenter once
+  'TAG_Int'
+line map once
+  'TAG_Short'

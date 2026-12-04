@@ -9,17 +9,27 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees and equal hashes in a tree bin are ordered by identity hash.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=e3fe6a6870e2da048953bd6b849a4030e0e1e610cc7c5131da5646db4ac64f24
+evidence.sha256=4b1301d13f68dce3298f56f97ecae1294b704b760157c9c25e1bb791de1e4572
 inputs=1.2.5 saves scenarios (evidence/1.2.5/vanilla/saves)
 twins=official,mapped
 divergence=0
-# JaCoCo 0.8.12 over the mapped 1.2.5 twin across 34 Anvil/NBT/saves classes (23 runs); see docs/reference/saves.md.
-coverage.mapped.lines=1337/1494
-coverage.mapped.branches=424/562
-coverage.mapped.instructions=5867/6539
-coverage.floor.mapped.lines=86
-coverage.floor.mapped.branches=72
-coverage.floor.mapped.instructions=86
+# JaCoCo 0.8.12 over mapped and official 1.2.5 twins across 34 Anvil/NBT/saves classes (29 runs); see docs/reference/saves.md.
+coverage.mapped.lines=1401/1494
+coverage.mapped.branches=518/562
+coverage.mapped.reachable.branches=518/533
+coverage.mapped.instructions=6149/6539
+coverage.official.lines=1366/1458
+coverage.official.branches=518/562
+coverage.official.reachable.branches=518/533
+coverage.official.instructions=6342/6805
+coverage.floor.mapped.lines=92
+coverage.floor.mapped.branches=90
+coverage.floor.mapped.reachable.branches=95
+coverage.floor.mapped.instructions=92
+coverage.floor.official.lines=92
+coverage.floor.official.branches=90
+coverage.floor.official.reachable.branches=95
+coverage.floor.official.instructions=91
 # JVM hooks of SavesRewriter and the saves driver, each with why it only removes JVM nondeterminism;
 # the official twin's lines match the 1.2.5 LockstepAgent policy and the 1.2.5 wire PIN.
 hazard.1=abl comparable a b
@@ -34,4 +44,4 @@ hazard.5=dk#a()V drain
 hazard.5.reason=ThreadedFileIOBase writes chunks on its own thread; waiting for it (after each server tick, save-all and stop; the mapped twin calls ThreadedFileIOBase.waitForFinish) fixes the thread timing to one the real server can have (lockstep: waitForFinish after every tick)
 hazard.6=java/util/Random#<init>()V seeded
 hazard.6.reason=every game new Random() site gets a fixed seed by owner class (SavesRandom roles) and Math.random() is seeded; the unseeded constructor reads the clock
-qualified.commit=34bb6adba
+qualified.commit=92f5f4dec

@@ -90,7 +90,7 @@ public final class SavesRunner {
       return;
     }
     if (command.equals("coverage")) {
-      SavesCoverage.runAll(root, out, game, this);
+      SavesCoverage.runAll(root, out, officialJar, game, this);
       return;
     }
     SavesGameVersion.CaseSpec spec = findCase(command);

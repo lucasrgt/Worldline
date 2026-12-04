@@ -44,10 +44,16 @@ final class SavesCoverage {
   private SavesCoverage() {
   }
 
-  static void runAll(Path root, Path out, SavesGameVersion game, SavesRunner runner)
-      throws Exception {
+  static void runAll(Path root, Path out, Path officialJar, SavesGameVersion game,
+      SavesRunner runner) throws Exception {
     Path agent = jar(root, "org.jacoco.agent-" + VERSION + "-runtime.jar");
     Path cli = jar(root, "org.jacoco.cli-" + VERSION + "-nodeps.jar");
+    List<String> classes = game.is125() ? MC125_CLASSES : B173_CLASSES;
+    String twinMode = System.getenv("WORLDLINE_SAVES_COVERAGE_TWIN");
+    if ("official".equals(twinMode)) {
+      SavesOfficialCoverage.run(root, out, officialJar, game, runner, classes, agent, cli);
+      return;
+    }
     Path covDir = out.resolve("coverage");
     SavesEvidence.deleteTree(covDir);
     Path execDir = covDir.resolve("exec");
@@ -83,7 +89,6 @@ final class SavesCoverage {
 
     Path merged = covDir.resolve("merged.exec");
     mergeExec(root, cli, execFiles, merged);
-    List<String> classes = game.is125() ? MC125_CLASSES : B173_CLASSES;
     Path staged = stageClasses(root, game, classes, dumpDir, covDir.resolve("saves-classes"));
     Path xml = covDir.resolve("saves.xml");
     Path html = covDir.resolve("html");
@@ -91,10 +96,13 @@ final class SavesCoverage {
         "report", merged.toString(), "--classfiles", staged.toString(),
         "--sourcefiles", game.mappedSrc(root).toString(),
         "--xml", xml.toString(), "--html", html.toString()));
-    summarize(root, game, classes, covDir, xml);
+    summarizeXml(root, game, classes, null, covDir, xml, "Mapped-Twin");
+    if ("both".equals(twinMode)) {
+      SavesOfficialCoverage.run(root, out, officialJar, game, runner, classes, agent, cli);
+    }
   }
 
-  private static void mergeExec(Path root, Path cli, List<Path> execFiles, Path merged)
+  static void mergeExec(Path root, Path cli, List<Path> execFiles, Path merged)
       throws Exception {
     List<String> cmd = new ArrayList<String>(Arrays.asList(
         javaTool("java"), "-Xmx1g", "-jar", cli.toString(), "merge"));
@@ -122,8 +130,8 @@ final class SavesCoverage {
     return target;
   }
 
-  private static void summarize(Path root, SavesGameVersion game, List<String> names,
-      Path covDir, Path xml) throws Exception {
+  static void summarizeXml(Path root, SavesGameVersion game, List<String> names,
+      Map<String, String> obfToNamed, Path covDir, Path xml, String label) throws Exception {
     DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
     factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
     Element doc = factory.newDocumentBuilder().parse(xml.toFile()).getDocumentElement();
@@ -134,7 +142,11 @@ final class SavesCoverage {
     for (int i = 0; i < nodes.getLength(); i++) {
       Element el = (Element) nodes.item(i);
       String full = el.getAttribute("name");
-      String simple = full.substring(full.lastIndexOf('/') + 1);
+      String simple = obfToNamed != null ? obfToNamed.get(full)
+          : full.substring(full.lastIndexOf('/') + 1);
+      if (simple == null) {
+        continue;
+      }
       lines.put(simple, counter(el, "LINE"));
       branches.put(simple, counter(el, "BRANCH"));
       insns.put(simple, counter(el, "INSTRUCTION"));
@@ -144,7 +156,7 @@ final class SavesCoverage {
         + "\tinstructions_covered\tinstructions_total\tinstruction_pct\n");
     int lc = 0, lt = 0, bc = 0, bt = 0, ic = 0, it = 0;
     int[] zero = {0, 0};
-    System.out.println("\n=== JaCoCo 0.8.12 Mapped-Twin Saves Coverage (" + game.id + ") ===");
+    System.out.println("\n=== JaCoCo 0.8.12 " + label + " Saves Coverage (" + game.id + ") ===");
     System.out.printf("%-30s %17s %18s %19s%n", "Class", "Lines", "Branches", "Instructions");
     for (String name : names) {
       int[] l = lines.containsKey(name) ? lines.get(name) : zero;
@@ -190,7 +202,7 @@ final class SavesCoverage {
     return tot == 0 ? 100.0 : cov * 100.0 / tot;
   }
 
-  private static void runCli(Path root, List<String> cmd) throws Exception {
+  static void runCli(Path root, List<String> cmd) throws Exception {
     ProcessBuilder pb = new ProcessBuilder(cmd).directory(root.toFile()).inheritIO();
     pb.environment().remove("DISPLAY");
     pb.environment().remove("WAYLAND_DISPLAY");
@@ -213,7 +225,7 @@ final class SavesCoverage {
     return p;
   }
 
-  private static String javaTool(String name) {
+  static String javaTool(String name) {
     return Paths.get(System.getProperty("java.home"), "bin", name).toString();
   }
 }

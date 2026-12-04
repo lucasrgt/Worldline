@@ -1,0 +1,30 @@
+saves-digest 1
+case all-entities-reload
+save-path=stop
+dirs 5
+files 7
+chunks 10
+dir DIM-1
+dir DIM1
+dir data
+dir players
+dir region
+file level.dat category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=8e9f04e81a45c069edc69770e897a9a306a46df3e675f3c5790aade896f69219 nbt_sha256=314c48f2c45eed9777d57163b24ddf01c083483e02f438c4ced235ded2d016da
+file level.dat_old category=level.dat size=225 raw_mode=normalized(Data.LastPlayed) raw_sha256=8e9f04e81a45c069edc69770e897a9a306a46df3e675f3c5790aade896f69219 nbt_sha256=314c48f2c45eed9777d57163b24ddf01c083483e02f438c4ced235ded2d016da
+file region/r.-1.-1.mca category=region size=12288 raw_mode=normalized(region-timestamps) raw_sha256=48703a5a2c6e8b9984639304223e47bc1696ead56b5ff6cbabfcb78436bdf987 nbt_sha256=-
+chunk -1 -1 sector=2 count=1 ts=normalized comp=2 comp_len=1809 comp_sha256=481e8396833d025449fd77e27d65aaf236d50690e086e27a225bb44685ec3a0d nbt_sha256=011224493673c504baf315327b745978e8de9dfaec7f0cbaf736d3583036cc36
+file region/r.-1.0.mca category=region size=16384 raw_mode=normalized(region-timestamps) raw_sha256=96adeecc4a45ebe42356b9c3a3eeb0fcbcda9d41c2c15293aa5689d19f582c3b nbt_sha256=-
+chunk -1 0 sector=2 count=1 ts=normalized comp=2 comp_len=3058 comp_sha256=5f7e0a9a6fd18b4104ec215b7db0ee4fb5a22a4c1e62d44f07d8ccae49544566 nbt_sha256=f3a99c10b89073598e94adde70c942d1a2f442e9d7b1ca0ff1e0948e8cd36dd6
+chunk -1 1 sector=3 count=1 ts=normalized comp=2 comp_len=1488 comp_sha256=b1d134a91f201aa8513298852b6c290d1e3b73e4563291cc5d125a3afa2abc8b nbt_sha256=3522a987e27f148958fc249d6eabe666c7eb83498e4ffc5fa3c3ccef22e537f7
+file region/r.0.-1.mca category=region size=16384 raw_mode=normalized(region-timestamps) raw_sha256=c2e02a312069cb5466db82fc2de43adc42c336926c95b9d5022084fef4122303 nbt_sha256=-
+chunk 0 -1 sector=2 count=1 ts=normalized comp=2 comp_len=2467 comp_sha256=c64d0add55cecb043c77c50d5d3f1ba4fe21876390b15db43257b85d4b549b37 nbt_sha256=e67b33e824f2ec1edd29490aad7b2f43a8e68900461cba9398ff85c679d1b995
+chunk 1 -1 sector=3 count=1 ts=normalized comp=2 comp_len=1144 comp_sha256=524fdf430c484c26e079fbfd031f42c5a07ec3e6200f64e81256c60d5fd39a23 nbt_sha256=52d239dd7ec7eec9ebb0cf14089222926afe2686443c9b5c9ed69f7a036ed345
+file region/r.0.0.mca category=region size=32768 raw_mode=normalized(region-timestamps) raw_sha256=37bd74a26a323ee273cf2d2c22db63285c23f1b4a948f5a8007d3b73cefe50ff nbt_sha256=-
+chunk 0 0 sector=3 count=2 ts=normalized comp=2 comp_len=5250 comp_sha256=24524da6f50d83b23f18fbe589885bc346e7d698e56fdfd0b18ae8837269bcb7 nbt_sha256=ab2d70d0d4437201d425674d2260a2fdd2687bf20ff26ef22e7f19c31dff36a3
+chunk 0 1 sector=5 count=1 ts=normalized comp=2 comp_len=1855 comp_sha256=f006eab213918e316b6364888b618ca9a64cc91a3cb4e1d33baa30e8398e519c nbt_sha256=dce42cdb17d6d31df7fa0868a4f236c55a607ed44f5b6d2b241ca2c90e7bfbbd
+chunk 1 0 sector=6 count=1 ts=normalized comp=2 comp_len=1945 comp_sha256=152b826d0af36a20fea76e363e78f4fac442b977b5b3cf01470e9a0e888a7c01 nbt_sha256=c36c82744d0e6e570f66541a1ab0584b695bd97fd0e1fdecf426d050a107ab82
+chunk 1 1 sector=7 count=1 ts=normalized comp=2 comp_len=1122 comp_sha256=e592a742f8c55ac3993a71512c72f1a61502f05bb61da49c5aba870be70a8851 nbt_sha256=c284de969e8a5ca036f3b7f0dc3e9afa29316506017a00a0d6672ce141be288d
+chunk 15 9 sector=2 count=1 ts=normalized comp=2 comp_len=1036 comp_sha256=562a37a73f315a10d2494533dd3f89c1d3969c55f93c203f96d4daa821519e83 nbt_sha256=a92a80149b9a41feebf2b89d47a31c1e4c59c26c587f0d20fdcff314b1e3898e
+file session.lock category=session.lock size=8 raw_mode=normalized(session.lock) raw_sha256=af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc nbt_sha256=-
+guard entities=types=41 {Arrow=1, Blaze=1, Boat=1, CaveSpider=1, Chicken=1, Cow=1, Creeper=1, EnderCrystal=1, EnderDragon=1, Enderman=1, EyeOfEnderSignal=1, FallingSand=1, Fireball=1, Ghast=1, Giant=1, Item=1, LavaSlime=1, Minecart=3, MushroomCow=1, Ozelot=1, Painting=1, Pig=1, PigZombie=1, PrimedTnt=1, Sheep=1, Silverfish=1, Skeleton=1, Slime=1, SmallFireball=1, SnowMan=1, Snowball=1, Spider=1, Squid=1, ThrownEnderpearl=1, ThrownExpBottle=1, ThrownPotion=1, Villager=1, VillagerGolem=1, Wolf=2, XPOrb=1, Zombie=1}
+end 30

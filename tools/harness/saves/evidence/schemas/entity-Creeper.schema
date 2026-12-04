@@ -12,3 +12,4 @@ OnGround TAG_Byte
 Pos TAG_List<TAG_Double>
 Rotation TAG_List<TAG_Float>
 id TAG_String
+powered TAG_Byte (optional)
