@@ -9,8 +9,25 @@ final class ServerLockstepSensitivity {
     void launch(String side, Path script, Path dir, List<String> options) throws Exception;
   }
 
-  static Path lightScript(Path root) {
-    return root.resolve("evidence/b1.7.3/vanilla/lighting/light-pair.script");
+  static List<Path> lightScripts(Path root) throws java.io.IOException {
+    try (java.util.stream.Stream<Path> files = Files.list(root.resolve("evidence/b1.7.3/vanilla/lighting"))) {
+      return files.filter(path -> path.toString().endsWith(".script")).sorted().toList();
+    }
+  }
+
+  static void runLighting(ServerLockstep server, Path root, Path classes, String selector,
+      Map<String, String> checked, Map<String, String> differ, Map<String, String> confirmed) throws Exception {
+    boolean freeze = selector.startsWith("freeze");
+    if (freeze) server.loadProof("vanilla/lighting");
+    try {
+      for (Path script : lightScripts(root)) System.out.print(server.evidence(classes, script, freeze));
+    } finally {
+      ObservedHashes.write(root, "vanilla/lighting", selector, server.twin().version(), checked, differ);
+    }
+    String proofs = confirmed.isEmpty() ? "" : " (" + (checked.size() - confirmed.size()) + " run 4/4, "
+        + confirmed.size() + " confirmed against their 4/4 run)";
+    if (server.twin().recordsEvidence())
+      VerifyReceipt.write(root, "vanilla/lighting", selector, "4/4 MATCH" + proofs, checked, confirmed);
   }
 
   /** A script line "observe-light-updates 1" turns on the agent's light probe. */
@@ -37,7 +54,9 @@ final class ServerLockstepSensitivity {
       SensitivityRun.pair(game.mappedBin(root),
           (output, options) -> arm.launch("mapped", script, output, options), sha);
     } else {
-      Path script = name.equals("light-pair") ? lightScript(root) : game.evidence(root).resolve(name + ".script");
+      Path light = root.resolve("evidence/b1.7.3/vanilla/lighting/" + name + ".script");
+      Path script = !game.is125() && Files.isRegularFile(light)
+          ? light : game.evidence(root).resolve(name + ".script");
       SensitivityRun.pair(game.mappedBin(root), (output, options) -> arm.launch("mapped", script, output, options));
     }
   }

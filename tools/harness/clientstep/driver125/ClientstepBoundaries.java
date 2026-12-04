@@ -168,9 +168,11 @@ final class ClientstepBoundaries {
     }
   }
 
-  /** Headless sound boundary: counts sound names only (OpenAL and music timer omitted). */
+  /** Headless sound boundary: counts sound names and optionally captures volume/pitch params. */
   static final class Sound extends SoundManager {
     final Map<String, Integer> events = new LinkedHashMap<String, Integer>();
+    final java.util.List<String> detailed = new java.util.ArrayList<String>();
+    boolean observeParams;
 
     @Override
     public void loadSoundSettings(GameSettings settings) {
@@ -196,17 +198,28 @@ final class ClientstepBoundaries {
     public void playStreaming(String name, float x, float y, float z, float volume, float pitch) {
       if (name != null) {
         count("stream:" + name);
+        record("stream:" + name, x, y, z, volume, pitch);
       }
     }
 
     @Override
     public void playSound(String name, float x, float y, float z, float volume, float pitch) {
       count(name);
+      record(name, x, y, z, volume, pitch);
     }
 
     @Override
     public void playSoundFX(String name, float volume, float pitch) {
       count("fx:" + name);
+      record("fx:" + name, 0.0F, 0.0F, 0.0F, volume, pitch);
+    }
+
+    private void record(String name, float x, float y, float z, float volume, float pitch) {
+      if (observeParams && name != null) {
+        detailed.add(name + " " + ClientstepObserver.bits(x) + " " + ClientstepObserver.bits(y)
+            + " " + ClientstepObserver.bits(z) + " " + ClientstepObserver.bits(volume) + " "
+            + ClientstepObserver.bits(pitch));
+      }
     }
 
     private void count(String name) {

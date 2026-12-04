@@ -192,15 +192,13 @@ final class HarnessRelease8Check {
   }
 
   private static List<Unit> units() {
-    String bCli = "local/workspaces/b1.7.3/jars/minecraft.jar";
-    String bSrv = "local/workspaces/b1.7.3/jars/minecraft_server.jar";
-    String bMapC = "local/workspaces/b1.7.3/minecraft/bin";
-    String bMapS = "local/workspaces/b1.7.3/minecraft_server/bin";
-    String mCli = "local/workspaces/1.2.5/jars/minecraft.jar";
-    String mSrv = "local/workspaces/1.2.5/jars/minecraft_server.jar";
-    String mMapC = "local/workspaces/1.2.5/minecraft/bin";
-    String mMapS = "local/workspaces/1.2.5/minecraft_server/bin";
-    String snd = "local/workspaces/b1.7.3/libraries/com/paulscode/soundsystem/20120107/soundsystem-20120107.jar";
+    String b = "local/workspaces/b1.7.3/", m = "local/workspaces/1.2.5/";
+    String bCli = b + "jars/minecraft.jar", bMapC = b + "minecraft/bin";
+    String bSrv = b + "jars/minecraft_server.jar", bMapS = b + "minecraft_server/bin";
+    String mCli = m + "jars/minecraft.jar", mMapC = m + "minecraft/bin";
+    String mSrv = m + "jars/minecraft_server.jar", mMapS = m + "minecraft_server/bin";
+    String snd = b + "libraries/com/paulscode/soundsystem/20120107/soundsystem-20120107.jar";
+    String cs = "tools/harness/clientstep/", sn = "tools/harness/sensitivity/";
     List<String> none = List.of(), sh = List.of("shared"), rb = List.of("render-bridge");
     List<String> rc = List.of("shared", "render-bridge", "render-gl", "render-common");
     List<String> ls = List.of("shared", "wire-sync", "lockstep-common");
@@ -228,19 +226,15 @@ final class HarnessRelease8Check {
         u("render-official", rc, List.of(bCli, snd), "tools/harness/render/official"),
         u("clientstep-headless", none, none, "tools/harness/clientstep/headless"),
         new Unit("clientstep-agent", none, List.of("tools/harness/clientstep/agent"), none, true),
-        u("clientstep-scripts", none, none, "tools/harness/clientstep/launcher/ClientstepBlockEpisodes.java",
-            "tools/harness/clientstep/launcher/ClientstepPlayerEpisodes.java",
-            "tools/harness/clientstep/launcher/ClientstepScriptCatalog.java",
-            "tools/harness/clientstep/launcher/ClientstepScripts.java",
-            "tools/harness/clientstep/launcher/ClientstepTimeline.java"),
+        u("clientstep-scripts", none, none, cs + "launcher/ClientstepBlockEpisodes.java",
+            cs + "launcher/ClientstepPlayerEpisodes.java", cs + "launcher/ClientstepScriptCatalog.java",
+            cs + "launcher/ClientstepScripts.java", cs + "launcher/ClientstepTimeline.java"),
         u("clientstep-driver", List.of("shared", "clientstep-headless", "wire-sync", "wire-client"),
-            List.of(bMapC), "tools/harness/clientstep/driver"),
-        u("clientstep-driver125", List.of("shared", "clientstep-headless"), List.of(mMapC),
-            "tools/harness/clientstep/driver125", "tools/harness/clientstep/driver/ClientstepClock.java",
-            "tools/harness/clientstep/driver/ClientstepPeer.java",
-            "tools/harness/clientstep/driver/ClientstepReflect.java",
-            "tools/harness/clientstep/driver/ClientstepScript.java",
-            "tools/harness/clientstep/driver/ClientstepWire.java"),
+            List.of(bMapC), cs + "driver"),
+        u("clientstep-driver125", List.of("shared", "clientstep-headless"), List.of(mMapC), cs + "driver125",
+            cs + "driver/ClientstepClock.java", cs + "driver/ClientstepPeer.java",
+            cs + "driver/ClientstepReflect.java", cs + "driver/ClientstepScript.java",
+            cs + "driver/ClientstepWire.java"),
         u("clientstep-server", List.of("shared", "wire-sync", "wire-server"), List.of(bSrv),
             "tools/harness/clientstep/server"),
         u("clientstep-server125", List.of("shared", "wire-sync", "wire-server125"), List.of(mSrv),
@@ -271,12 +265,13 @@ final class HarnessRelease8Check {
         u("mc125-probe", List.of("mc125-gl", "render-gl", "render-bridge"), List.of(mCli),
             "tools/harness/mc125/probe"),
         u("protocol125", sh, none, "tools/harness/protocol125"),
-        u("sensitivity", none, none, "tools/harness/sensitivity/CatalogHooks.java",
-            "tools/harness/sensitivity/DomainHooks.java", "tools/harness/sensitivity/MutationHooks.java"));
+        new Unit("sensitivity-agent", none, List.of("tools/harness/lockstep/agent", sn + "agent"), none, true),
+        u("sensitivity", none, none, sn + "AtlasHooks.java", sn + "AtlasOrderHooks.java",
+            sn + "CatalogHooks.java", sn + "DomainHooks.java", sn + "MutationHooks.java"));
   }
 
-  private static Unit u(String name, List<String> deps, List<String> localCp, String... sources) {
-    return new Unit(name, deps, List.of(sources), localCp, false);
+  private static Unit u(String n, List<String> d, List<String> cp, String... s) {
+    return new Unit(n, d, List.of(s), cp, false);
   }
 
   private static List<Path> resolveSources(Path root, List<String> entries) throws IOException {
@@ -313,9 +308,7 @@ final class HarnessRelease8Check {
         + ": " + d.getKind() + ": " + d.getMessage(Locale.ROOT);
   }
 
-  private static String rel(Path root, Path file) {
-    return root.relativize(file).toString().replace('\\', '/');
-  }
+  private static String rel(Path root, Path file) { return root.relativize(file).toString().replace('\\', '/'); }
 
   private record Unit(String name, List<String> deps, List<String> sources, List<String> localCp,
       boolean syntaxOnly) { }

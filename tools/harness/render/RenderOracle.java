@@ -75,6 +75,7 @@ public final class RenderOracle {
     sources.add(root.resolve("tools/harness/TwinJava.java"));
     sources.add(root.resolve("tools/harness/GameJdk.java"));
     sources.add(root.resolve("tools/harness/ObservedHashes.java"));
+    sources.add(root.resolve("tools/harness/SensitivityRun.java"));
     Path out = root.resolve(".worldline/render/classes/runner");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);

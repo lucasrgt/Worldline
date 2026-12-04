@@ -72,7 +72,8 @@ final class WireNetNames {
     if ("lg".equals(name)) return official("d", false, false);
     if ("net.minecraft.src.NetworkManager".equals(name)) {
       boolean mappedServer = Boolean.getBoolean("wire.mappedServer");
-      boolean sleep = mappedServer || !"1.2.5".equals(System.getProperty("clientstep.game"));
+      boolean sleep = !"1.2.5-server".equals(System.getProperty("wire.compat", ""))
+          && (mappedServer || !"1.2.5".equals(System.getProperty("clientstep.game")));
       return new WireNetNames("sendQueueLock", "readPackets", "dataPackets", "chunkDataPackets",
           "isRunning", "isServerTerminating", "isTerminating", "terminationReason",
           "socketOutputStream", "writeThread", "networkSocket",

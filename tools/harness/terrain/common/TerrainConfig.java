@@ -29,10 +29,11 @@ final class TerrainConfig {
   final Path worldDir;
   final boolean emitM111Metrics;
   final boolean biomeSummary;
+  final boolean observeEntities;
 
   private TerrainConfig(boolean realStart, long seed, int dimension, String worldType,
       int[] region, int[] load, String jarSha256, Path tracePath, Path netherTracePath,
-      Path worldDir, boolean emitM111Metrics, boolean biomeSummary) {
+      Path worldDir, boolean emitM111Metrics, boolean biomeSummary, boolean observeEntities) {
     this.realStart = realStart;
     this.seed = seed;
     this.dimension = dimension;
@@ -51,12 +52,14 @@ final class TerrainConfig {
     this.worldDir = worldDir;
     this.emitM111Metrics = emitM111Metrics;
     this.biomeSummary = biomeSummary;
+    this.observeEntities = observeEntities;
   }
 
   static TerrainConfig parse(String[] args) {
     String worldType = "DEFAULT";
     boolean metrics = false;
     boolean summary = false;
+    boolean entities = "1".equals(System.getenv("WORLDLINE_TERRAIN_ENTITIES"));
     List<String> pos = new ArrayList<String>();
     for (int i = 0; i < args.length; i++) {
       if ("--type".equals(args[i]) && i + 1 < args.length) {
@@ -65,6 +68,8 @@ final class TerrainConfig {
         metrics = true;
       } else if ("--biome-summary".equals(args[i])) {
         summary = true;
+      } else if ("--observe-entities".equals(args[i])) {
+        entities = true;
       } else {
         pos.add(args[i]);
       }
@@ -79,7 +84,7 @@ final class TerrainConfig {
       Path nether = hasNether ? Paths.get(pos.get(4)) : null;
       Path world = Paths.get(pos.get(hasNether ? 5 : 4));
       return new TerrainConfig(true, seed, 0, worldType, zero, zero, pos.get(2),
-          ow, nether, world, false, summary);
+          ow, nether, world, false, summary, entities);
     }
     require(pos.size() == 13,
         "usage: SEED DIM MINX MAXX MINZ MAXZ LMINX LMAXX LMINZ LMAXZ JAR_SHA TRACE WORLD");
@@ -99,7 +104,7 @@ final class TerrainConfig {
     require(load[0] <= region[0] && load[1] >= region[1]
         && load[2] <= region[2] && load[3] >= region[3], "load region must contain target region");
     return new TerrainConfig(false, seed, dim, worldType, region, load, pos.get(10),
-        Paths.get(pos.get(11)), null, Paths.get(pos.get(12)), metrics, summary);
+        Paths.get(pos.get(11)), null, Paths.get(pos.get(12)), metrics, summary, entities);
   }
 
   static void require(boolean condition, String message) {

@@ -22,8 +22,27 @@ final class Protocol29Server implements AutoCloseable {
   static final String MOTD = "Worldline Protocol 29 Smoke";
   static final int MAX_PLAYERS = 8;
 
+  static final class MappedArm {
+    final String classpath;
+    final List<String> options;
+    final Path agentLog;
+
+    MappedArm(String classpath, List<String> options, Path agentLog) {
+      this.classpath = classpath;
+      this.options = options;
+      this.agentLog = agentLog;
+    }
+  }
+
+  private static volatile MappedArm activeMappedArm;
+
+  static void setMappedArm(MappedArm arm) {
+    activeMappedArm = arm;
+  }
+
   private final Path runDir;
   private final int port;
+  private final MappedArm mappedArm = activeMappedArm;
   private final List<String> logLines = Collections.synchronizedList(new ArrayList<String>());
   private Process process;
   private Writer console;
@@ -165,12 +184,23 @@ final class Protocol29Server implements AutoCloseable {
     cmd.add("-XX:hashCode=2");
     cmd.add("-Xms64m");
     cmd.add("-Xmx1g");
-    String jacoco = Protocol29Coverage.agentArg();
-    if (jacoco != null) {
-      cmd.add(jacoco);
+    if (mappedArm != null) {
+      cmd.add("--add-exports");
+      cmd.add("java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED");
+      cmd.add("--add-exports");
+      cmd.add("java.base/jdk.internal.org.objectweb.asm.tree=ALL-UNNAMED");
+      cmd.addAll(mappedArm.options);
+      cmd.add("-cp");
+      cmd.add(mappedArm.classpath);
+      cmd.add("net.minecraft.server.MinecraftServer");
+    } else {
+      String jacoco = Protocol29Coverage.agentArg();
+      if (jacoco != null) {
+        cmd.add(jacoco);
+      }
+      cmd.add("-jar");
+      cmd.add(serverJar.toString());
     }
-    cmd.add("-jar");
-    cmd.add(serverJar.toString());
     cmd.add("nogui");
     ProcessBuilder pb = new ProcessBuilder(Protocol29Digest.jvmCommand(cmd))
         .directory(runDir.toFile())
@@ -192,6 +222,10 @@ final class Protocol29Server implements AutoCloseable {
       String line;
       while ((line = br.readLine()) != null) {
         logLines.add(line);
+        if (mappedArm != null && line.startsWith("SENSITIVITY_")) {
+          Files.write(mappedArm.agentLog, (line + "\n").getBytes(StandardCharsets.UTF_8),
+              java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+        }
       }
     } catch (IOException ignored) {
     }

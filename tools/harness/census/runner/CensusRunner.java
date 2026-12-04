@@ -38,16 +38,22 @@ public final class CensusRunner {
   private void execute(String[] args) throws Exception {
     CensusProcess.require(Runtime.version().feature() == 21,
         "entity/item census is pinned to JDK 21");
+    boolean sensitivity = args.length == 1 && args[0].startsWith("sensitivity-");
     CensusProcess.require(args.length == 1
-        && ("verify".equals(args[0]) || "freeze".equals(args[0])),
-        "usage: CensusRunner verify|freeze");
+        && ("verify".equals(args[0]) || "freeze".equals(args[0]) || sensitivity),
+        "usage: CensusRunner verify|freeze|sensitivity-all");
     boolean freeze = "freeze".equals(args[0]);
-    VerifyMode.require(!freeze, args[0]);
+    VerifyMode.require(!freeze && !sensitivity, args[0]);
     twin = TwinJava.resolve();
     CensusProcess.require(!freeze || twin.recordsEvidence(), GameJdk.FREEZE);
     Files.createDirectories(out);
     JarInfo jar = verifyOfficialJar();
     Path classes = buildTwins(jar.path());
+    if (sensitivity) {
+      CensusSensitivity.run(root, args[0], (workDir, outputDir, log, options) ->
+          launchTwin(classes, jar, "mapped", workDir, outputDir, log, options));
+      return;
+    }
     if (!twin.isModular()) {
       Path mappedR8 = TwinJava.compileMappedRelease8(root, "b1.7.3", classes.resolve("mapped-r8"), false);
       Path preMapped = TwinJava.runPreRewrite(root, classes.resolve("launcher"), List.of(),
@@ -121,41 +127,50 @@ public final class CensusRunner {
 
   private Process launchTwin(Path classes, JarInfo jar, String side, Path workDir,
       Path outputDir, Path log) throws IOException {
+    return launchTwin(classes, jar, side, workDir, outputDir, log, List.of());
+  }
+
+  private Process launchTwin(Path classes, JarInfo jar, String side, Path workDir,
+      Path outputDir, Path log, List<String> extraJvmArgs) throws IOException {
     String sep = File.pathSeparator;
     String main = "mapped".equals(side) ? "MappedCensusMain" : "OfficialCensusMain";
-    List<String> cmd;
+    List<String> cmd = new ArrayList<>();
     if (twin.isModular()) {
       Path mappedBin = root.resolve("local/workspaces/b1.7.3/minecraft_server/bin");
       String gameCp = "mapped".equals(side)
           ? mappedBin + sep + classes.resolve("resources")
           : jar.path().toString();
-      cmd = List.of(
+      cmd.addAll(List.of(
           twin.executable(),
           "-Xmx1g",
           "--add-exports", ASM + "=ALL-UNNAMED",
           "--add-exports", ASM + ".tree=ALL-UNNAMED",
           "--add-opens", "java.base/java.lang=ALL-UNNAMED",
-          "-Djava.awt.headless=true",
+          "-Djava.awt.headless=true"));
+      cmd.addAll(extraJvmArgs);
+      cmd.addAll(List.of(
           "-cp", classes.resolve("launcher").toString(),
           "CensusLauncher",
           classes.resolve(side) + sep + gameCp,
           main,
           workDir.toString(),
           outputDir.toString(),
-          jar.sha256());
+          jar.sha256()));
     } else {
       String gameCp = "mapped".equals(side)
           ? preRewritten[0] + sep + classes.resolve("resources")
           : preRewritten[1].toString();
-      cmd = List.of(
+      cmd.addAll(List.of(
           twin.executable(),
           "-Xmx1g",
-          "-Djava.awt.headless=true",
+          "-Djava.awt.headless=true"));
+      cmd.addAll(extraJvmArgs);
+      cmd.addAll(List.of(
           "-cp", classes.resolve(side) + sep + gameCp,
           main,
           workDir.toString(),
           outputDir.toString(),
-          jar.sha256());
+          jar.sha256()));
     }
     return CensusProcess.startHeadless(workDir, cmd, log);
   }

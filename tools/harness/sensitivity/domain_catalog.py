@@ -41,7 +41,9 @@ def terrain_manifest(directory):
 def survivor(row, observation):
     output = {"terrain": "terrain trace for the frozen observation window", "saves": "save digest",
               "wire": "normalized packet trace and client state", "clientstep": "client state trace",
-              "lockstep": "server state trace"}[row["domain"]]
+              "lockstep": "server state trace", "lighting": "mid-update lighting trace",
+              "render": "render evidence and options output", "protocol": "protocol smoke trace and signature",
+              "census": "entity and item census TSVs"}[row["domain"]]
     return dict(game=row["game"], domain=row["domain"], case=row["case"], mutant=row["mutant"],
                 activation=row["activation"], control=row["control"], candidate=row["candidate"],
                 reason=f"The witness confirms an effect. The {output} matched the control byte for byte.",

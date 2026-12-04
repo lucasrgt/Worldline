@@ -105,6 +105,10 @@ line entity-radius once
 line trace once noscan
   value /[1-5]/
   note comment ...
+# Optional, default 0: emit sound event volume/pitch lines (`se`) on 1.2.5 without altering legacy traces.
+line observe-sound-params once noscan
+  value bool01
+  note comment ...
 # world connect only: the server's level.dat spawn and time (time needs spawn)
 line spawn once noscan
   value xyz

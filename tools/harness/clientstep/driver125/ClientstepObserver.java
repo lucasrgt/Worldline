@@ -49,6 +49,7 @@ final class ClientstepObserver implements AutoCloseable {
     this.mc = mc;
     this.script = script;
     this.sound = sound;
+    this.sound.observeParams = script.observeSoundParams;
     this.recorder = recorder;
     this.frame = frame;
     this.chunks = new ClientstepChunks(mc);
@@ -216,6 +217,11 @@ final class ClientstepObserver implements AutoCloseable {
     for (Map.Entry<String, Integer> entry : sound.events.entrySet()) {
       line("s " + entry.getKey() + " " + entry.getValue());
     }
+    if (script.observeSoundParams) {
+      for (String detail : sound.detailed) {
+        line("se " + detail);
+      }
+    }
     for (Map.Entry<String, Integer> entry : recorder.particles.entrySet()) {
       line("f " + entry.getKey() + " " + entry.getValue());
     }
@@ -223,6 +229,7 @@ final class ClientstepObserver implements AutoCloseable {
       line("x " + entry.getKey() + " " + entry.getValue());
     }
     sound.events.clear();
+    sound.detailed.clear();
     recorder.particles.clear();
     recorder.aux.clear();
     Object[] layers = (Object[]) ClientstepReflect.get(
