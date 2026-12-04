@@ -316,8 +316,8 @@ inv slot=0 hash=30545ad5f4871930
 r -
 fx 0 0 0 0
 awt drawstring 1 10 missingtex
-awt missing-tex /seam/nonexistent.png id=0
-i awt missing-tex /seam/nonexistent.png id=0
+awt missing-tex /seam/nonexistent.png id=11
+i awt missing-tex /seam/nonexistent.png id=11
 t 3 time=3 rng=c3a8b9800db7 math=97fc0edf2de2 display=3 next-id=53 entities=5 tiles=0 screen=- focus=1 dim=0 renders=0
 p c05de00000000000 405658ba40d7afea 4070080000000000 0 bfcd81ebbb2834ac 0 c3340000 0 g=0 fall=3e6f3d3a hp=20 air=300 fire=-20 hurt=0 sneak=0 sprint=0 ride=- sleep=0:0 portal=0 dead=0 food=20:40a00000:0:0 xp=0:0:0 cap=0000
 inv slot=0 hash=30545ad5f4871930

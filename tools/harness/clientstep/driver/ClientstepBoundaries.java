@@ -33,7 +33,7 @@ final class ClientstepBoundaries {
     @Override
     public void displayUnexpectedThrowable(UnexpectedThrowable error) {
       if (ClientstepAwt.inCrashProbe()) {
-        ClientstepAwt.recordCrashPanel(new PanelCrashReport(error));
+        ClientstepAwt.CrashProbe.record(error);
         return;
       }
       throw new IllegalStateException("client crashed: " + error.description, error.exception);

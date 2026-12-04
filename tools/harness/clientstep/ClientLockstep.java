@@ -47,7 +47,7 @@ public final class ClientLockstep {
         throw new IllegalStateException("the client lockstep is pinned to JDK 21 (HashMap order)");
       List<String> rest = new ArrayList<>(Arrays.asList(arguments));
       boolean fast = rest.remove("--fast") || "fast".equals(System.getenv("WORLDLINE_VERIFY"));
-      if (fast && !rest.stream().anyMatch(word -> word.matches("(connect-|window-)?verify([:-].+)?")))
+      if (fast && !rest.stream().anyMatch(word -> word.matches("(connect-|window-|seams-)?verify([:-].+)?")))
         throw new IllegalArgumentException(String.join(" ", rest) + " refuses WORLDLINE_VERIFY=fast (verify only)");
       Path root = Path.of("").toAbsolutePath().normalize();
       if (!Files.isDirectory(root.resolve("tools/harness/clientstep/runner")))
