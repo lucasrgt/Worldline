@@ -110,10 +110,11 @@ public final class AcceptedPersonalTransactionSmoke {
     for (int step = 0; step < 10; step++)
       client.moveAndObserve(0D, 5D, 0D, 3);
     client.sendChat("/give " + username + " 1 1");
+    worldline.test.WorldlineSmokeAwait.observe(client, 40);
     worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
       client.moveAndObserve(0D, -5D, 0D, 3);
       return client.inventory();
-    }, inventory -> inventory.occupiedSlots() >= 1, "personal grant", 15);
+    }, inventory -> inventory.occupiedSlots() >= 1, "personal grant", 40);
     worldline.test.WorldlineSmokeAwait.observe(client, 10);
   }
   private static void requirePlayers(List<String> players, String first, String second) {

@@ -4,6 +4,7 @@ net/minecraft/src/World	f	Ljava/util/List;	playerEntities	d	d
 net/minecraft/src/World	f	Ljava/util/List;	loadedEntityList	b	b
 net/minecraft/src/World	f	Ljava/util/Random;	rand	r	r
 net/minecraft/src/World	f	I	distHashCounter		g
+net/minecraft/src/World	f	I	ambientTickCountdown		Q
 net/minecraft/src/World	m	(IIII)Z	setBlockWithNotify	f	e
 net/minecraft/src/World	m	()V	tick	l	h
 net/minecraft/src/World	m	()J	getWorldTime	t	m
