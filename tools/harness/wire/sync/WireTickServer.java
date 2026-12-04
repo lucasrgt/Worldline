@@ -114,6 +114,11 @@ public final class WireTickServer {
         if (trimmed.isEmpty()) {
           continue;
         }
+        if (line.startsWith("COMMAND ")) {
+          handleCommand(line.substring("COMMAND ".length()));
+          out.println("OK");
+          continue;
+        }
         String[] parts = trimmed.split("\\s+");
         String cmd = parts[0];
         if ("ACCEPT".equals(cmd) && parts.length == 2) {
@@ -140,6 +145,22 @@ public final class WireTickServer {
 
   private static String member(String official, String mapped) {
     return Boolean.getBoolean("wire.mappedServer") ? mapped : official;
+  }
+
+  private void handleCommand(String text) throws Exception {
+    String name = member("a", "addCommand");
+    Method[] methods = server.getClass().getDeclaredMethods();
+    for (int i = 0; i < methods.length; i++) {
+      Method m = methods[i];
+      Class<?>[] params = m.getParameterTypes();
+      if (name.equals(m.getName()) && params.length == 2
+          && params[0] == String.class && params[1].isInstance(server)) {
+        m.setAccessible(true);
+        m.invoke(server, text, server);
+        return;
+      }
+    }
+    throw new IllegalStateException("missing MinecraftServer command method " + name);
   }
 
   private void handleAccept(int slot) throws Exception {

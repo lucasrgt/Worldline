@@ -69,10 +69,16 @@ final class WireStepRelay implements AutoCloseable {
           int slot = Integer.parseInt(line.trim().split("\\s+")[1]);
           if (slot >= 0 && slot < baseC2s.length) {
             if (!c2s.isEmpty() && slot < c2s.get(c2s.size() - 1).length) {
-              baseC2s[slot] = c2s.get(c2s.size() - 1)[slot];
+              long last = c2s.get(c2s.size() - 1)[slot];
+              if (last >= 0) {
+                baseC2s[slot] = last;
+              }
             }
             if (!s2c.isEmpty() && slot < s2c.get(s2c.size() - 1).length) {
-              baseS2c[slot] = s2c.get(s2c.size() - 1)[slot];
+              long last = s2c.get(s2c.size() - 1)[slot];
+              if (last >= 0) {
+                baseS2c[slot] = last;
+              }
             }
           }
         } else if (!commands && stepPending && line.startsWith("OK")) {
