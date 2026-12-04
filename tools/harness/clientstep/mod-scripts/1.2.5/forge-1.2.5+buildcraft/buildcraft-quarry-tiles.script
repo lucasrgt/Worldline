@@ -1,0 +1,122 @@
+client-script 2
+seed 125400111
+world flat
+render frames
+rand-seed 125400112
+dist-seed 125400113
+math-seed 125400114
+entity-seed 125400115
+container-seed 125400116
+display-seed 125400117
+mod-seed 1254002
+difficulty 1
+ticks 280
+digest-every 70
+entity-radius 32
+trace 1
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod buildcraft-core-client-3.1.5-1.2.5 37baebd2a66fa06c387401dc2582975ddc9bce02d1a6688d21988e346f164e9c
+mod buildcraft-builders-client-3.1.5-1.2.5 8bdc1bd2798ef1ead0570f19a61b1db3c776644ffeb2978da28941d976c0a085
+mod buildcraft-energy-client-3.1.5-1.2.5 6589a6a06296ee27438b89bc13d888f7954b93d72d20e10a4084647973474e5b
+mod buildcraft-factory-client-3.1.5-1.2.5 d0d6d13c971b326e1a77d55feb85a2bf47899b94a0a6fc81e4ab8c0d6ac8bd17
+mod buildcraft-transport-client-3.1.5-1.2.5 215e5db27347227055e30545925c359026c3a75646d322994ebbe12e05bfba50
+mod buildcraft-silicon-client-3.1.5-1.2.5 edb6c28956cff3880812d6aea0b00aa0077c043b3cba500de810f2048d975975
+mod-config 829eb7aef6a7d7b75f9eeaa5e572794dcf6929c47a2a1b676fc10252910ff39e
+
+# Exercises BuildCraft Landmark + Quarry active frame/excavation into pipes + chest, plus every
+# remaining BuildCraft TileEntity class saved and reloaded deterministically across rejoin.
+@ 0 time 1000
+@ 0 weather clear
+# Markers defining a 5x5 quarry area: (2,0,4), (2,0,8), (6,0,4)
+@ 0 set 2 0 4 154 0
+@ 0 set 2 0 8 154 0
+@ 0 set 6 0 4 154 0
+@ 2 tp 2.5 0 2.5
+@ 2 look 0 33
+@ 4 mouse 1 down
+@ 5 mouse 1 up
+
+# Place Quarry at (1,0,4) adjacent to Marker (2,0,4), chest at (1,0,3)
+@ 6 tp 1.5 0 2.5
+@ 6 look 0 39
+@ 6 give 0 153 1 0
+@ 8 mouse 1 down
+@ 9 mouse 1 up
+@ 10 set 1 0 3 54 0
+
+# Power Quarry via Power Pipes at (0,0,4) & (-1,0,4) + Steam Engine at (-2,0,4) & (-1,0,5)
+@ 12 tp 0.5 0 2.5
+@ 12 look 0 39
+@ 12 give 0 4324 1 0
+@ 14 mouse 1 down
+@ 15 mouse 1 up
+@ 16 tp -0.5 0 2.5
+@ 16 give 0 4320 1 0
+@ 18 mouse 1 down
+@ 19 mouse 1 up
+@ 20 tp -1.5 0 2.5
+@ 20 look 0 39
+@ 20 give 0 161 1 1
+@ 22 mouse 1 down
+@ 23 mouse 1 up
+@ 24 look 0 33
+@ 24 give 0 263 32 0
+@ 26 mouse 1 down
+@ 27 mouse 1 up
+@ 29 slot 28 0
+@ 31 slot 0 0
+@ 33 key escape down
+@ 34 key escape up
+@ 35 set -2 0 5 76 5
+
+@ 36 tp -0.5 0 7.5
+@ 36 look 180 39
+@ 36 give 0 161 1 1
+@ 38 mouse 1 down
+@ 39 mouse 1 up
+@ 40 look 180 33
+@ 40 give 0 263 32 0
+@ 42 mouse 1 down
+@ 43 mouse 1 up
+@ 45 slot 28 0
+@ 47 slot 0 0
+@ 49 key escape down
+@ 50 key escape up
+@ 51 set -1 0 6 76 5
+
+# Place every remaining BuildCraft TileEntity along z=-4:
+# AutoWorkbench (152), MiningWell (150)+Steam, Filler (155), Builder (157), Architect (158),
+# BlueprintLibrary (168), PathMarker (171), Tank (165), Pump (164), Refinery (167),
+# AssemblyTable (170), Laser (169)+Steam
+@ 52 set 0 0 -4 152 0
+@ 52 set 1 0 -4 150 0
+@ 52 set 2 0 -4 155 0
+@ 52 set 3 0 -4 157 0
+@ 52 set 4 0 -4 158 0
+@ 52 set 5 0 -4 168 0
+@ 52 set 6 0 -4 171 0
+@ 52 set 7 0 -4 165 0
+@ 52 set 8 0 -4 164 0
+@ 52 set 9 0 -4 167 0
+@ 52 set 10 0 -4 170 0
+@ 52 set 10 0 -6 169 0
+@ 54 tp 1.5 0 -6.5
+@ 54 look 0 39
+@ 54 give 0 161 1 1
+@ 56 mouse 1 down
+@ 57 mouse 1 up
+@ 58 look 0 33
+@ 58 give 0 263 16 0
+@ 60 mouse 1 down
+@ 61 mouse 1 up
+@ 63 slot 28 0
+@ 65 slot 0 0
+@ 67 key escape down
+@ 68 key escape up
+@ 69 set 1 0 -6 76 5
+
+@ 72 tp 3 0 1
+@ 72 look 0 20
+@ 198 key escape down
+@ 199 key escape up
+@ 200 rejoin

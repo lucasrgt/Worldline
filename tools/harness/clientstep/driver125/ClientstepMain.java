@@ -100,7 +100,7 @@ public final class ClientstepMain {
     }
     ClientstepBoot.boot(mc, script, directory, sound, recorder);
     try (ClientstepObserver observer = new ClientstepObserver(
-        mc, script, trace, sound, recorder, frame)) {
+        mc, script, trace, sound, recorder, frame, modTrace)) {
       observer.line("client-trace " + script.trace);
       observer.line("script " + ClientstepNbt.sha(bytes));
       observer.line("seeds world=" + script.seed + " rand=" + script.randSeed

@@ -41,8 +41,8 @@ final class ClientstepVariantTwins {
       Path trace = w.out.resolve(variant.id + "-" + name + "-" + twin + "-" + run + ".trace");
       Files.deleteIfExists(trace);
       traces.add(trace);
-      String covTag = w.coverage && run == 1 ? variant.id + "-" + name : null;
-      pair.add(launch(variant, agentJar, script, trace, directory, covTag));
+      String covAgent = w.coverage && run == 1 ? variant.id + "-" + name : null;
+      pair.add(launch(variant, agentJar, script, trace, directory, covAgent));
     }
     for (int index = 0; index < pair.size(); index++) {
       Process process = pair.get(index);
@@ -59,7 +59,10 @@ final class ClientstepVariantTwins {
       String output = new String(Files.readAllBytes(log), StandardCharsets.UTF_8);
       ClientstepWorkspace.require(output.contains(HEADLESS),
           "headless proof is absent from " + log);
-      ClientstepWorkspace.require(clientSourceMatches(output, variant, directories.get(index)),
+      String expected = ClientstepLocalFiles.expectedClientSource(
+          variant, w.game, directories.get(index));
+      ClientstepWorkspace.require(output.contains("CLIENTSTEP_CLIENT_SOURCE=")
+          && output.replace('\\', '/').contains(expected),
           "wrong Minecraft class source in " + log);
     }
     byte[] first = Files.readAllBytes(traces.get(0));
@@ -82,14 +85,14 @@ final class ClientstepVariantTwins {
   }
 
   private Process launch(ClientstepVariant variant, Path agentJar, Path script, Path trace,
-      Path directory, String covTag) throws Exception {
+      Path directory, String covAgent) throws Exception {
     Path ownTwin = variant.launch.equals("knot")
         ? ClientstepKnot.preparedTwin(variant) : classes.resolve(variant.twin());
     List<String> policyLines = new ArrayList<String>();
     policyLines.add("clientstep-policy 1");
     policyLines.add("own " + ownTwin);
     policyLines.add("own " + classes.resolve("headless"));
-    if (covTag != null)
+    if (covAgent != null)
       policyLines.add("own " + w.jacoco("agent").toRealPath());
     if (variant.launch.equals("jar-mod"))
       policyLines.add("game " + w.game.officialJar(w.root));
@@ -102,7 +105,7 @@ final class ClientstepVariantTwins {
     Files.write(policy, policyText.toString().getBytes(StandardCharsets.UTF_8));
     List<String> command = variant.launch.equals("knot")
         ? ClientstepKnot.command(w, classes, variant, agentJar, policy, script, trace, directory)
-        : jarModCommand(variant, agentJar, policy, script, trace, directory, covTag);
+        : jarModCommand(variant, agentJar, policy, script, trace, directory, covAgent);
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command))
         .directory(directory.toFile())
         .redirectErrorStream(true).redirectOutput(ClientstepTwins.log(trace).toFile());
@@ -111,7 +114,7 @@ final class ClientstepVariantTwins {
   }
 
   private List<String> jarModCommand(ClientstepVariant variant, Path agentJar, Path policy,
-      Path script, Path trace, Path directory, String covTag) throws Exception {
+      Path script, Path trace, Path directory, String covAgent) throws Exception {
     String sep = File.pathSeparator;
     StringBuilder game = new StringBuilder();
     game.append(classes.resolve("official")).append(sep).append(classes.resolve("headless"));
@@ -143,13 +146,14 @@ final class ClientstepVariantTwins {
     if ("1".equals(System.getenv("CLIENTSTEP_COLLECT")))
       cmd.add("-Dclientstep.collect=true");
     cmd.add("-javaagent:" + agentJar + "=" + policy);
-    if (covTag != null) {
-      Path covDir = w.out.resolve("coverage");
-      Path dump = covDir.resolve(covTag + "-classes");
+    if (covAgent != null) {
+      Path dump = w.out.resolve("coverage/classes-" + variant.id);
       Files.createDirectories(dump);
-      cmd.add("-javaagent:" + w.jacoco("agent") + "=destfile=" + covDir.resolve(covTag + ".exec")
+      Files.createDirectories(w.out.resolve("coverage"));
+      cmd.add("-javaagent:" + w.jacoco("agent") + "=destfile="
+          + w.out.resolve("coverage/" + covAgent + ".exec")
           + ",append=false,inclnolocationclasses=true,includes=*"
-          + ",excludes=Clientstep*:org.lwjgl.*:jdk.internal.*:sun.reflect.*"
+          + ",excludes=Clientstep*:org.lwjgl.*:jdk.internal.*:sun.reflect.*:Wire*:NetworkWriterSchedule*:BoundedSleep"
           + ",exclclassloader=sun.reflect.DelegatingClassLoader:jdk.internal.reflect.DelegatingClassLoader");
       cmd.add("-Dclientstep.dump=" + dump);
     }
@@ -173,20 +177,5 @@ final class ClientstepVariantTwins {
         seen.add(lines.get(i));
     for (String line : seen)
       System.out.println("  " + line);
-  }
-
-  private boolean clientSourceMatches(String output, ClientstepVariant variant, Path directory) {
-    if (!output.contains("CLIENTSTEP_CLIENT_SOURCE="))
-      return false;
-    String normalized = output.replace('\\', '/');
-    if (variant.launch.equals("knot"))
-      return normalized.contains("client-intermediary.jar!/net/minecraft/client/Minecraft.class");
-    if (normalized.contains(w.game.officialSourceMarker))
-      return true;
-    List<Path> overlays = variant.overlays(directory);
-    for (int i = 0; i < overlays.size(); i++)
-      if (normalized.contains(overlays.get(i).getFileName() + "!/net/minecraft/client/Minecraft.class"))
-        return true;
-    return false;
   }
 }

@@ -26,16 +26,18 @@ final class ClientstepFrame {
     float partial = 0F;
     if (!frames) {
       mc.skipRenderWorld = true;
+      ClientstepLoaderHooks.onRenderTickStart(partial);
       mc.entityRenderer.updateCameraAndRender(partial);
+      ClientstepLoaderHooks.onRenderTickEnd(partial);
       mc.skipRenderWorld = false;
       return;
     }
     if (mc.playerController != null) {
       mc.playerController.setPartialTime(partial);
     }
-    ClientstepLoaderHooks.onRenderTickStart(mc, partial);
+    ClientstepLoaderHooks.onRenderTickStart(partial);
     mc.entityRenderer.updateCameraAndRender(partial);
-    ClientstepLoaderHooks.onRenderTickEnd(mc, partial);
+    ClientstepLoaderHooks.onRenderTickEnd(partial);
     entitiesRendered = (Integer) ClientstepReflect.get(mc.renderGlobal, RenderGlobal.class,
         "@f:net/minecraft/src/RenderGlobal:countEntitiesRendered");
     tileEntitiesCount = mc.renderGlobal.tileEntities.size();

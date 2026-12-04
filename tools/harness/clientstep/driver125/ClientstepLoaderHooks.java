@@ -29,8 +29,9 @@ public final class ClientstepLoaderHooks {
   private static Long modSeed;
   private static final Map<Path, String> OWNERS = new HashMap<Path, String>();
   private static final List<String> PINNED = new ArrayList<String>();
-  private static Class<?> fmlHandlerType;
-  private static Object fmlHandlerInstance;
+  private static Object fml;
+  private static Method fmlRenderStart;
+  private static Method fmlRenderEnd;
 
   static {
     Path policy = Paths.get("clientstep.policy");
@@ -39,13 +40,13 @@ public final class ClientstepLoaderHooks {
         List<String> lines = Files.readAllLines(policy, StandardCharsets.UTF_8);
         for (int i = 0; i < lines.size(); i++) {
           String[] part = lines.get(i).split(" ", 4);
-          if (part[0].equals("hooks"))
+          if (part[0].equals("hooks")) {
             hooks = part[1];
-          else if (part[0].equals("remapped"))
+          } else if (part[0].equals("remapped")) {
             knot = true;
-          else if (part[0].equals("mod-seed"))
+          } else if (part[0].equals("mod-seed")) {
             modSeed = Long.valueOf(part[1]);
-          else if (part[0].equals("loader") || part[0].equals("mod")) {
+          } else if (part[0].equals("loader") || part[0].equals("mod")) {
             OWNERS.put(real(Paths.get(part[3])), part[1]);
             PINNED.add(part[0] + " " + part[1] + " " + part[2]);
           }
@@ -86,75 +87,87 @@ public final class ClientstepLoaderHooks {
     }
   }
 
-  static void onPreLoad(net.minecraft.client.Minecraft mc) {
-    if (!isForge125())
+  static void onSetupTexture(int id, BufferedImage image, RenderEngine engine) {
+    if (!isForge125() || image == null) {
       return;
-    invokeFml(mc.getClass().getClassLoader(), "onPreLoad",
-        new Class<?>[] {net.minecraft.client.Minecraft.class}, mc);
+    }
+    List<?> textures = (List<?>) ClientstepReflect.get(
+        engine, RenderEngine.class, "@f:net/minecraft/src/RenderEngine:textureList");
+    invokeFml("setTextureDimensions", new Class<?>[] {int.class, int.class, int.class, List.class},
+        Integer.valueOf(id), Integer.valueOf(image.getWidth()), Integer.valueOf(image.getHeight()),
+        textures);
+  }
+
+  static void onPreLoad(net.minecraft.client.Minecraft mc) {
+    if (!isForge125()) {
+      return;
+    }
+    invokeFml("onPreLoad", new Class<?>[] {net.minecraft.client.Minecraft.class}, mc);
   }
 
   static void onLoadComplete(net.minecraft.client.Minecraft mc) {
-    if (!isForge125())
+    if (!isForge125()) {
       return;
-    invokeFml(mc.getClass().getClassLoader(), "onLoadComplete", new Class<?>[0]);
+    }
+    invokeFml("onLoadComplete", new Class<?>[0]);
   }
 
-  static void onSetupTexture(RenderEngine engine, BufferedImage image, int id) {
-    if (!isForge125() || image == null)
-      return;
-    List<?> list = (List<?>) ClientstepReflect.get(
-        engine, RenderEngine.class, "@f:net/minecraft/src/RenderEngine:textureList");
-    invokeFml(engine.getClass().getClassLoader(), "setTextureDimensions",
-        new Class<?>[] {int.class, int.class, int.class, List.class},
-        Integer.valueOf(id), Integer.valueOf(image.getWidth()),
-        Integer.valueOf(image.getHeight()), list);
+  static void afterTextureFX(net.minecraft.client.Minecraft mc) {
+    if (isForge125()) {
+      mc.renderEngine.refreshTextures();
+    }
   }
 
-  static void onRenderTickStart(net.minecraft.client.Minecraft mc, float partial) {
-    if (!isForge125())
+  static void onRenderTickStart(float partial) {
+    if (!isForge125()) {
       return;
-    invokeFml(mc.getClass().getClassLoader(), "onRenderTickStart",
-        new Class<?>[] {float.class}, Float.valueOf(partial));
+    }
+    try {
+      if (fmlRenderStart == null) {
+        fmlRenderStart = fmlInstance().getClass().getMethod("onRenderTickStart", float.class);
+      }
+      fmlRenderStart.invoke(fmlInstance(), Float.valueOf(partial));
+    } catch (InvocationTargetException error) {
+      throw new IllegalStateException("FML onRenderTickStart failed", error.getCause());
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("FML onRenderTickStart unreachable", error);
+    }
   }
 
-  static void onRenderTickEnd(net.minecraft.client.Minecraft mc, float partial) {
-    if (!isForge125())
+  static void onRenderTickEnd(float partial) {
+    if (!isForge125()) {
       return;
-    invokeFml(mc.getClass().getClassLoader(), "onRenderTickEnd",
-        new Class<?>[] {float.class}, Float.valueOf(partial));
+    }
+    try {
+      if (fmlRenderEnd == null) {
+        fmlRenderEnd = fmlInstance().getClass().getMethod("onRenderTickEnd", float.class);
+      }
+      fmlRenderEnd.invoke(fmlInstance(), Float.valueOf(partial));
+    } catch (InvocationTargetException error) {
+      throw new IllegalStateException("FML onRenderTickEnd failed", error.getCause());
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("FML onRenderTickEnd unreachable", error);
+    }
   }
 
   static Long modSeed() {
     return modSeed;
   }
 
-  static List<String> pinned() {
-    List<String> copy = new ArrayList<String>(PINNED);
-    Collections.sort(copy);
-    return copy;
-  }
-
-  static List<String> pinned(ClientstepScript script) {
-    List<String> lines = new ArrayList<String>();
-    for (int i = 0; i < script.loaders.size(); i++)
-      lines.add("loader " + script.loaders.get(i));
-    for (int i = 0; i < script.mods.size(); i++)
-      lines.add("mod " + script.mods.get(i));
-    Collections.sort(lines);
-    return lines;
-  }
-
   static String owner(Class<?> type) {
-    if (type == null || OWNERS.isEmpty())
+    if (type == null || OWNERS.isEmpty()) {
       return "minecraft";
+    }
     CodeSource source = type.getProtectionDomain().getCodeSource();
-    if (source == null || source.getLocation() == null)
+    if (source == null || source.getLocation() == null) {
       return "minecraft";
+    }
     try {
       Path location = real(Paths.get(source.getLocation().toURI()));
       String id = OWNERS.get(location);
-      if (id == null)
+      if (id == null) {
         return "minecraft";
+      }
       String resource = type.getName().replace('.', '/') + ".class";
       int copies = Collections.list(type.getClassLoader().getResources(resource)).size();
       return copies > 1 ? "minecraft" : id;
@@ -165,19 +178,41 @@ public final class ClientstepLoaderHooks {
     }
   }
 
-  private static void invokeFml(ClassLoader loader, String name, Class<?>[] paramTypes,
-      Object... args) {
+  static List<String> pinned() {
+    List<String> copy = new ArrayList<String>(PINNED);
+    Collections.sort(copy);
+    return copy;
+  }
+
+  static List<String> pinned(ClientstepScript script) {
+    List<String> lines = new ArrayList<String>();
+    for (int i = 0; i < script.loaders.size(); i++) {
+      lines.add("loader " + script.loaders.get(i));
+    }
+    for (int i = 0; i < script.mods.size(); i++) {
+      lines.add("mod " + script.mods.get(i));
+    }
+    Collections.sort(lines);
+    return lines;
+  }
+
+  private static Object fmlInstance() throws ReflectiveOperationException {
+    if (fml == null) {
+      ClassLoader cl = ClientstepLoaderHooks.class.getClassLoader();
+      Class<?> handler = Class.forName("cpw.mods.fml.client.FMLClientHandler", true, cl);
+      fml = handler.getMethod("instance").invoke(null);
+    }
+    return fml;
+  }
+
+  private static void invokeFml(String name, Class<?>[] types, Object... args) {
     try {
-      if (fmlHandlerType == null) {
-        fmlHandlerType = Class.forName("cpw.mods.fml.client.FMLClientHandler", true, loader);
-        fmlHandlerInstance = fmlHandlerType.getMethod("instance").invoke(null);
-      }
-      Method method = fmlHandlerType.getMethod(name, paramTypes);
-      method.invoke(fmlHandlerInstance, args);
+      Object instance = fmlInstance();
+      instance.getClass().getMethod(name, types).invoke(instance, args);
     } catch (InvocationTargetException error) {
       throw new IllegalStateException("FMLClientHandler." + name + " failed", error.getCause());
     } catch (ReflectiveOperationException error) {
-      throw new IllegalStateException("FMLClientHandler." + name + " is unreachable", error);
+      throw new IllegalStateException("FMLClientHandler." + name + " unreachable", error);
     }
   }
 

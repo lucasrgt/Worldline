@@ -50,6 +50,11 @@ final class ClientstepVariants {
     Map<String, String> produced = new TreeMap<String, String>();
     List<String> failures = new ArrayList<String>();
     List<String> completed = new ArrayList<String>();
+    if (w.coverage) {
+      Path dump = w.out.resolve("coverage/classes-" + variant.id);
+      if (Files.exists(dump))
+        w.delete(dump);
+    }
     Map<String, String> observed = new TreeMap<String, String>(), differ = new TreeMap<String, String>();
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
       String name = entry.getKey();
@@ -60,8 +65,8 @@ final class ClientstepVariants {
             w.root.relativize(script) + " does not name mod-config " + variant.configHash());
       }
       String sha = variantTwins.agree(script, variant, agentJar);
-      completed.add(id + "-" + ClientstepWorkspace.stem(script));
       observed.put(name, sha);
+      completed.add(name);
       if (check && !expected.get(name).equals(sha))
         differ.put(name, expected.get(name));
       if (variant.claim.equals("loader-neutral") && only == null) {
@@ -107,7 +112,7 @@ final class ClientstepVariants {
       if (variant.local)
         ClientstepLocalFiles.sealLocalPin(w.root, variant, traces, cases.values());
     }
-    if (only == null && !variant.local && !w.twin.isCustom())
+    if (!variant.local && only == null && !w.twin.isCustom())
       VerifyReceipt.write(w.root, entryKey, freeze ? "freeze" : "verify",
           "2/2 " + variant.twin() + " MATCH", produced);
   }

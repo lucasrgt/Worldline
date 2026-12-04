@@ -1,0 +1,169 @@
+client-script 2
+seed 125400101
+world flat
+render frames
+rand-seed 125400102
+dist-seed 125400103
+math-seed 125400104
+entity-seed 125400105
+container-seed 125400106
+display-seed 125400107
+mod-seed 1254001
+difficulty 1
+ticks 240
+digest-every 60
+entity-radius 24
+trace 1
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod buildcraft-core-client-3.1.5-1.2.5 37baebd2a66fa06c387401dc2582975ddc9bce02d1a6688d21988e346f164e9c
+mod buildcraft-builders-client-3.1.5-1.2.5 8bdc1bd2798ef1ead0570f19a61b1db3c776644ffeb2978da28941d976c0a085
+mod buildcraft-energy-client-3.1.5-1.2.5 6589a6a06296ee27438b89bc13d888f7954b93d72d20e10a4084647973474e5b
+mod buildcraft-factory-client-3.1.5-1.2.5 d0d6d13c971b326e1a77d55feb85a2bf47899b94a0a6fc81e4ab8c0d6ac8bd17
+mod buildcraft-transport-client-3.1.5-1.2.5 215e5db27347227055e30545925c359026c3a75646d322994ebbe12e05bfba50
+mod buildcraft-silicon-client-3.1.5-1.2.5 edb6c28956cff3880812d6aea0b00aa0077c043b3cba500de810f2048d975975
+mod-config 829eb7aef6a7d7b75f9eeaa5e572794dcf6929c47a2a1b676fc10252910ff39e
+
+# Exercises BuildCraft engines (redstone/steam/combustion), transport/liquid/power pipes moving items
+# and liquids, obsidian pipe vacuum, water pump/tank/refinery, and NBT save/load across rejoin.
+@ 0 time 1000
+@ 0 weather clear
+@ 0 set 0 0 4 54 0
+@ 0 set 6 0 4 54 0
+@ 0 set 10 0 4 54 0
+@ 0 give 0 1 16 0
+@ 0 give 1 4 16 0
+@ 0 tp 0.5 0 2.5
+@ 0 look 0 33
+@ 2 mouse 1 down
+@ 3 mouse 1 up
+@ 5 slot 54 0
+@ 7 slot 0 0
+@ 9 slot 55 0
+@ 11 slot 1 0
+@ 13 key escape down
+@ 14 key escape up
+
+# Item pipe line: (1..5,0,4) wooden -> cobble -> stone -> gold -> iron -> Chest B (6,0,4), diamond branch (4,0,5)
+@ 16 tp 1.5 0 2.5
+@ 16 look 0 39
+@ 16 give 0 4306 1 0
+@ 18 mouse 1 down
+@ 19 mouse 1 up
+@ 20 tp 2.5 0 2.5
+@ 20 give 0 4307 1 0
+@ 22 mouse 1 down
+@ 23 mouse 1 up
+@ 24 tp 3.5 0 2.5
+@ 24 give 0 4308 1 0
+@ 26 mouse 1 down
+@ 27 mouse 1 up
+@ 28 tp 4.5 0 2.5
+@ 28 give 0 4310 1 0
+@ 30 mouse 1 down
+@ 31 mouse 1 up
+@ 32 tp 5.5 0 2.5
+@ 32 give 0 4309 1 0
+@ 34 mouse 1 down
+@ 35 mouse 1 up
+@ 36 tp 4.5 0 7.5
+@ 36 look 180 39
+@ 36 give 0 4311 1 0
+@ 38 mouse 1 down
+@ 39 mouse 1 up
+
+# Redstone Engine (1,0,5) extracting from wooden pipe + Redstone Torch (2,0,5)
+@ 40 tp 1.5 0 7.5
+@ 40 look 180 39
+@ 40 give 0 161 1 0
+@ 42 mouse 1 down
+@ 43 mouse 1 up
+@ 44 set 2 0 5 76 5
+
+# Obsidian pipe (8,0,4) -> cobble pipe (9,0,4) -> Chest C (10,0,4) + stripes/structure pipes
+@ 46 tp 8.5 0 2.5
+@ 46 look 0 39
+@ 46 give 0 4312 1 0
+@ 48 mouse 1 down
+@ 49 mouse 1 up
+@ 50 tp 9.5 0 2.5
+@ 50 give 0 4307 1 0
+@ 52 mouse 1 down
+@ 53 mouse 1 up
+@ 54 item 8 1 4 265 4 0
+@ 56 tp 11.5 0 2.5
+@ 56 give 0 4327 1 0
+@ 58 mouse 1 down
+@ 59 mouse 1 up
+@ 60 tp 12.5 0 2.5
+@ 60 give 0 4328 1 0
+@ 62 mouse 1 down
+@ 63 mouse 1 up
+
+# Water pool + Pump (0,0,-6) + Steam Engine (-1,0,-6) with coal + liquid pipes -> Tank (5,0,-5)
+@ 64 fill 0 -1 -7 0 -1 -6 9 0
+@ 65 set 0 0 -6 164 0
+@ 66 tp -0.5 0 -3.5
+@ 66 look 180 39
+@ 66 give 0 161 1 1
+@ 68 mouse 1 down
+@ 69 mouse 1 up
+@ 70 look 180 33
+@ 70 give 0 263 16 0
+@ 72 mouse 1 down
+@ 73 mouse 1 up
+@ 75 slot 28 0
+@ 77 slot 0 0
+@ 79 key escape down
+@ 80 key escape up
+@ 81 set -2 0 -6 76 5
+
+@ 82 tp 0.5 0 -2.5
+@ 82 look 180 39
+@ 82 give 0 4313 1 0
+@ 84 mouse 1 down
+@ 85 mouse 1 up
+@ 86 tp 1.5 0 -2.5
+@ 86 give 0 4314 1 0
+@ 88 mouse 1 down
+@ 89 mouse 1 up
+@ 90 tp 2.5 0 -2.5
+@ 90 give 0 4315 1 0
+@ 92 mouse 1 down
+@ 93 mouse 1 up
+@ 94 tp 3.5 0 -2.5
+@ 94 give 0 4316 1 0
+@ 96 mouse 1 down
+@ 97 mouse 1 up
+@ 98 tp 4.5 0 -2.5
+@ 98 give 0 4317 1 0
+@ 100 mouse 1 down
+@ 101 mouse 1 up
+@ 102 set 5 0 -5 165 0
+@ 102 set 5 1 -5 165 0
+
+# Combustion Engine (6,0,-5) -> power pipes (7..9,0,-5) -> Refinery (10,0,-5)
+@ 104 tp 6.5 0 -2.5
+@ 104 look 180 39
+@ 104 give 0 161 1 2
+@ 106 mouse 1 down
+@ 107 mouse 1 up
+@ 108 set 6 0 -6 76 5
+@ 110 tp 7.5 0 -2.5
+@ 110 give 0 4320 1 0
+@ 112 mouse 1 down
+@ 113 mouse 1 up
+@ 114 tp 8.5 0 -2.5
+@ 114 give 0 4322 1 0
+@ 116 mouse 1 down
+@ 117 mouse 1 up
+@ 118 tp 9.5 0 -2.5
+@ 118 give 0 4324 1 0
+@ 120 mouse 1 down
+@ 121 mouse 1 up
+@ 122 set 10 0 -5 167 0
+
+@ 155 tp 3 0 1
+@ 155 look 0 25
+@ 158 key escape down
+@ 159 key escape up
+@ 160 rejoin

@@ -1,5 +1,4 @@
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -58,7 +57,7 @@ final class ClientstepVariant {
         "invalid client-simulation variant id: " + id);
     pin = ClientstepLocalFiles.pin(root, game, id);
     local = ClientstepLocalFiles.local(root, pin);
-    properties = load(pin);
+    properties = ClientstepLocalFiles.load(pin);
     require("3".equals(properties.getProperty("schema"))
         && game.equals(properties.getProperty("game"))
         && "client-simulation".equals(properties.getProperty("domain"))
@@ -71,12 +70,13 @@ final class ClientstepVariant {
     require(launch.equals("jar-mod") || launch.equals("knot"),
         "loader.launch is jar-mod or knot: " + launch);
     hooks = value("loader.hooks");
-    String extraDesc = properties.getProperty("mod.descriptors.dir");
+    String extraDescriptors = properties.getProperty("mod.descriptors.dir", "").trim();
     String[] kinds = new String[] {"loader", "library", "mod"};
     for (int k = 0; k < kinds.length; k++) {
       String kind = kinds[k];
       for (int index = 1; properties.containsKey(kind + "." + index); index++)
-        archives.add(archive(root, kind, properties.getProperty(kind + "." + index), extraDesc));
+        archives.add(ClientstepLocalFiles.archive(root, kind,
+            properties.getProperty(kind + "." + index), extraDescriptors));
     }
     boolean hasLoader = false;
     for (int i = 0; i < archives.size(); i++)
@@ -126,9 +126,9 @@ final class ClientstepVariant {
     StringBuilder text = new StringBuilder();
     for (Map.Entry<String, byte[]> entry : configs.entrySet()) {
       text.append(entry.getKey()).append('\t')
-          .append(sha256(entry.getValue())).append('\n');
+          .append(ClientstepLocalFiles.sha256(entry.getValue())).append('\n');
     }
-    return sha256(text.toString().getBytes(StandardCharsets.UTF_8));
+    return ClientstepLocalFiles.sha256(text.toString().getBytes(StandardCharsets.UTF_8));
   }
 
   List<String> prepare(Path runDir) throws IOException {
@@ -244,38 +244,6 @@ final class ClientstepVariant {
     String val = properties.getProperty(key, "").trim();
     require(!val.isEmpty(), pin + " lacks " + key);
     return val;
-  }
-
-  private static Archive archive(Path root, String kind, String value, String extraDir)
-      throws IOException {
-    String[] part = value.split("@");
-    require(part.length == 2 && part[1].matches("[0-9a-f]{64}"),
-        kind + " entry is not id@sha256: " + value);
-    Path descriptor = ClientstepLocalFiles.descriptor(root, kind, part[0], extraDir);
-    require(descriptor != null && Files.isRegularFile(descriptor),
-        "no descriptor for " + part[0] + ": " + value);
-    Properties props = load(descriptor);
-    require(part[0].equals(props.getProperty("id"))
-        && part[1].equals(props.getProperty("expected.sha256")),
-        descriptor + " does not pin " + value);
-    Path file = ClientstepLocalFiles.resolveArchiveFile(
-        root, part[0], part[1], props.getProperty("expected.bytes", "").trim(), descriptor);
-    return new Archive(kind, part[0], part[1], props.getProperty("loader", ""), file);
-  }
-
-  private static Properties load(Path file) throws IOException {
-    Properties props = new Properties();
-    InputStream in = Files.newInputStream(file);
-    try {
-      props.load(in);
-    } finally {
-      in.close();
-    }
-    return props;
-  }
-
-  private static String sha256(byte[] bytes) {
-    return HexDigest.hex(HexDigest.sha256().digest(bytes));
   }
 
   private static void require(boolean condition, String message) {

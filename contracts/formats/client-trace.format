@@ -84,8 +84,8 @@ writer tools/harness/clientstep/driver/ClientstepSeamOps.java "(sa) "
 writer tools/harness/clientstep/headless/paulscode/sound/HeadlessAudio.java "(sb) "
 writer tools/harness/clientstep/driver125/ClientstepMain.java (?:line\(|observe\()"([a-z-]+)[ "]
 writer tools/harness/clientstep/driver125/ClientstepObserver.java (?:line\(|ray = |value = |\? |: )"([a-zA-Z]+)[ ]
+writer tools/harness/clientstep/driver125/ClientstepModTrace.java (?:line\(|cell, )"([a-z-]+) "
 writer tools/harness/clientstep/driver125/ClientstepState.java (?:line\(|StringBuilder\()"([a-z-]+)[ "]
-writer tools/harness/clientstep/driver125/ClientstepModTrace.java line\("([a-z-]+) "
 writer tools/harness/clientstep/driver125/ClientstepAnim.java StringBuilder\("([a-z]+) "
 writer tools/harness/clientstep/driver125/ClientstepChunks.java line\("([a-z+=-]+)
 writer tools/harness/clientstep/driver125/ClientstepInputs.java "(i) "

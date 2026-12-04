@@ -32,8 +32,8 @@ final class ClientstepState {
       NBTTagCompound tag = new NBTTagCompound();
       tile.writeToNBT(tag);
       String key = tile.xCoord + " " + tile.yCoord + " " + tile.zCoord;
-      String tname = (String) names.get(tile.getClass());
-      current.put(key, (tname == null ? "other" : tname.replace(' ', '_')) + " "
+      String raw = (String) names.get(tile.getClass());
+      current.put(key, (raw == null ? "other" : ClientstepModTrace.safeToken(raw)) + " "
           + ClientstepNbt.hash(tag));
     }
     for (String removed : new ArrayList<String>(tileSnapshots.keySet())) {

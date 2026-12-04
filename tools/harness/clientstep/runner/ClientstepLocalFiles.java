@@ -1,16 +1,21 @@
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.TreeMap;
+import java.util.stream.Stream;
+import java.util.zip.ZipFile;
 
 /**
- * Resolves committed or {@code local/} PINs and descriptors for client-simulation mod variants,
- * and seals local PIN {@code evidence.sha256} hashes on freeze.
+ * Resolves committed or {@code local/} PINs, descriptors, config trees, and client JAR markers for
+ * client-simulation mod variants, and seals local PIN {@code evidence.sha256} hashes on freeze.
  */
 final class ClientstepLocalFiles {
   private ClientstepLocalFiles() {
@@ -30,13 +35,39 @@ final class ClientstepLocalFiles {
       return committed;
     Path local = root.resolve("local/evidence").resolve(gameId).resolve(id)
         .resolve("client-simulation/PIN");
-    require(Files.isRegularFile(local), "missing variant PIN: " + committed + " or " + local);
+    require(Files.isRegularFile(local),
+        "missing variant PIN: " + root.relativize(committed) + " or " + root.relativize(local));
     return local;
   }
 
   static boolean local(Path root, Path pin) {
     return pin.toAbsolutePath().normalize()
         .startsWith(root.resolve("local").toAbsolutePath().normalize());
+  }
+
+  static Properties load(Path file) throws IOException {
+    Properties props = new Properties();
+    try (InputStream in = Files.newInputStream(file)) {
+      props.load(in);
+    }
+    return props;
+  }
+
+  static ClientstepVariant.Archive archive(Path root, String kind, String value, String extraDir)
+      throws IOException {
+    String[] part = value.split("@");
+    require(part.length == 2 && part[1].matches("[0-9a-f]{64}"),
+        kind + " entry is not id@sha256: " + value);
+    Path descriptor = descriptor(root, kind, part[0], extraDir);
+    require(descriptor != null && Files.isRegularFile(descriptor),
+        "no descriptor for " + part[0] + ": " + value);
+    Properties props = load(descriptor);
+    require(part[0].equals(props.getProperty("id"))
+        && part[1].equals(props.getProperty("expected.sha256")),
+        descriptor + " does not pin " + value);
+    Path file = resolveArchiveFile(
+        root, part[0], part[1], props.getProperty("expected.bytes", "").trim(), descriptor);
+    return new ClientstepVariant.Archive(kind, part[0], part[1], props.getProperty("loader", ""), file);
   }
 
   static Path descriptor(Path root, String kind, String id, String extraDir) {
@@ -55,12 +86,12 @@ final class ClientstepLocalFiles {
     return null;
   }
 
-  static Path resolveArchiveFile(Path root, String id, String sha256, String expectedBytes,
+  private static Path resolveArchiveFile(Path root, String id, String sha256, String expectedBytes,
       Path descriptor) throws IOException {
     Path bucket = root.resolve("local/mods").resolve(sha256);
     List<Path> files = new ArrayList<Path>();
     if (Files.isDirectory(bucket)) {
-      try (var listing = Files.list(bucket)) {
+      try (Stream<Path> listing = Files.list(bucket)) {
         listing.filter(Files::isRegularFile).forEach(files::add);
       }
     }
@@ -75,7 +106,7 @@ final class ClientstepLocalFiles {
   static void readConfigDir(Path configBase, Map<String, byte[]> configs) throws IOException {
     List<Path> files = new ArrayList<Path>();
     collectFiles(configBase, files);
-    files.sort(null);
+    Collections.sort(files);
     for (int i = 0; i < files.size(); i++) {
       Path file = files.get(i);
       configs.put(configBase.relativize(file).toString().replace('\\', '/'),
@@ -85,10 +116,10 @@ final class ClientstepLocalFiles {
 
   private static void collectFiles(Path dir, List<Path> files) throws IOException {
     List<Path> children = new ArrayList<Path>();
-    try (var listing = Files.list(dir)) {
+    try (Stream<Path> listing = Files.list(dir)) {
       listing.forEach(children::add);
     }
-    children.sort(null);
+    Collections.sort(children);
     for (int i = 0; i < children.size(); i++) {
       Path child = children.get(i);
       if (Files.isSymbolicLink(child))
@@ -120,13 +151,27 @@ final class ClientstepLocalFiles {
         + " evidence.sha256=" + hash);
   }
 
-  private static void addHash(Path root, Map<String, String> sorted, Path file)
+  static String expectedClientSource(ClientstepVariant variant, ClientstepGame game, Path runDir)
       throws IOException {
-    String key = rel(root, file);
-    sorted.put(key, sha256(Files.readAllBytes(file)));
+    if (variant.launch.equals("knot"))
+      return "client-intermediary.jar!/net/minecraft/client/Minecraft.class";
+    String entry = "net/minecraft/client/Minecraft.class";
+    List<Path> overlays = variant.overlays(runDir);
+    for (int i = 0; i < overlays.size(); i++) {
+      try (ZipFile zip = new ZipFile(overlays.get(i).toFile())) {
+        if (zip.getEntry(entry) != null)
+          return overlays.get(i).toString().replace('\\', '/') + "!/" + entry;
+      }
+    }
+    return game.officialSourceMarker;
   }
 
-  private static String sha256(byte[] bytes) {
+  private static void addHash(Path root, Map<String, String> sorted, Path file)
+      throws IOException {
+    sorted.put(rel(root, file), sha256(Files.readAllBytes(file)));
+  }
+
+  static String sha256(byte[] bytes) {
     return HexDigest.hex(HexDigest.sha256().digest(bytes));
   }
 
