@@ -22,17 +22,29 @@ import runtime
 import scripts
 
 VOLATILE = {"LastUpdate", "LastPlayed", "SizeOnDisk"}
+# Stable non-falling, non-flowing, non-decaying vanilla blocks and their metadata variants for the corpus.
+VANILLA_CORPUS = (
+    (1, (0,)), (4, (0,)), (5, (0,)), (17, (0, 1, 2)), (20, (0,)), (24, (0,)),
+    (35, tuple(range(16))), (43, (0, 1, 2, 3)), (44, (0, 1, 2, 3)),
+    (45, (0,)), (48, (0,)), (49, (0,)), (53, (0, 1, 2, 3)),
+    (67, (0, 1, 2, 3)), (87, (0,)), (89, (0,)),
+)
 
 
 def corpus(rows, mods):
-    """The same logical inputs on either pack: entries in class order, so cell i holds the same registration."""
+    """The same logical inputs on either pack: entries in class order, plus vanilla blocks and metadata."""
     mine = sorted((r for r in rows if r["ns"] in mods), key=lambda r: (r["kind"], r["class"]))
     inputs = scripts.Inputs()
+    vanilla_blocks = {r["id"] for r in rows if r["ns"] == "minecraft" and r["kind"] == "block" and r["id"] is not None}
+    v_cells = [(vid, meta) for vid, metas in VANILLA_CORPUS if vid in vanilla_blocks for meta in metas]
+    if v_cells:
+        inputs.place([(-4 - 2 * (idx % 8), 2 * (idx // 8), vid, meta) for idx, (vid, meta) in enumerate(v_cells)])
     blocks = [r for r in mine if r["kind"] == "block"]
     for meta in range(16):
         inputs.place([(2 * i, 2 * meta, r["id"], meta) for i, r in enumerate(blocks)])
     inputs.spawn([r["key"] for r in mine if r["kind"] == "entity"], row=-8)
-    items = [r["id"] for r in mine if r["kind"] == "item"] + [r["id"] for r in blocks]
+    v_items = [vid for vid, _ in VANILLA_CORPUS if vid in vanilla_blocks]
+    items = [r["id"] for r in mine if r["kind"] == "item"] + [r["id"] for r in blocks] + v_items
     for start in range(0, len(items), 36):
         client, _ = inputs.login()
         for item in items[start:start + 36]:
@@ -136,6 +148,8 @@ def main(args):
             raise RuntimeError(f"the {side} pack does not boot; run pack-doctor check --runtime on it")
         rows[side] = scripts.registry(boot.lines("r "))
     mapping = idmap.from_runtime(old_pack.name, new_pack.name, rows["old"], rows["new"])
+    if getattr(args, "meta_map", None):
+        idmap.merge_meta(mapping, json.loads(Path(args.meta_map).read_text()))
     (out / "idmap.json").write_text(json.dumps(mapping, indent=2, sort_keys=True) + "\n")
 
     def build(runner, ids, side):
