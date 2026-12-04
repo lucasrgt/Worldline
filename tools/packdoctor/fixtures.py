@@ -61,6 +61,14 @@ def build(out):
     return paths
 
 
+def write_jarmod_pack(path, name, mods, config=None, agent="none"):
+    body = {"name": name, "agent": agent, "config": config or {},
+            "mods": [{"id": mid, "archive": arc.name, "side": "server", "install": inst}
+                     for mid, arc, inst in mods]}
+    path.write_text(json.dumps(body, indent=2) + "\n")
+    return path
+
+
 def sample(scratch):
     """Rewrite fixtures/report.json, the contract evidence of the report format, from the fixture pack."""
     from pack_doctor import main
