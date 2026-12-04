@@ -391,8 +391,8 @@ c+ -2 10 6bed0ee1f6236a48
 c+ 10 2 6bed0ee1f6236a48
 fx 0 0 0 0
 awt drawstring 1 10 missingtex
-awt missing-tex /seam/nonexistent.png id=0
-i awt missing-tex /seam/nonexistent.png id=0
+awt missing-tex /seam/nonexistent.png id=1
+i awt missing-tex /seam/nonexistent.png id=1
 t 3 time=3 rng=889f15f39367 math=947e189f8f66 display=3 next-id=149 entities=17 screen=- focus=1 dim=0 renders=7
 p 3fe0000000000000 405658ba40d7afea 3fe0000000000000 0 bfcd81ebbb2834ac 0 c3340000 0 g=0 fall=3e6f3d3a hp=20 air=300 fire=-20 hurt=0 sneak=0 ride=- sleep=0:0 portal=0 dead=0
 inv slot=0 hash=30545ad5f4871930
