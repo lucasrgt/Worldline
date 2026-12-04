@@ -226,7 +226,7 @@ def measure(trial):
         elif line.startswith("PACKDOCTOR boot-ms "):
             boot_ms = int(parts[2])
     chunks = {tuple(line.split()[1:3]): line.split()[3] for line in trial.lines("h ")}
-    return {"ok": booted(trial), "tickMs": median(ticks) if ticks else 0.0, "rssMb": trial.rss_mb,
+    return {"ok": booted(trial), "tickMs": median(ticks) if ticks else 0.0, "ticks": ticks, "rssMb": trial.rss_mb,
             "heapMb": heap, "bootMs": boot_ms or 0, "chunks": chunks}
 
 

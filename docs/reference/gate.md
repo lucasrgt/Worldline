@@ -73,6 +73,11 @@ line.
   4235 CPU-s over 1492 s with two JVMs, server lockstep 2940 over 1038 s, terrain 1108 over 348 s).
   Eight JVMs keep 11 to 14 threads busy and leave the rest for runners, javac and the desktop; at
   about 1.3 GB each they hold about 11 GB of memory.
+- On Linux a free slot is also held back while host CPU pressure is high: the allocator reads
+  `/proc/pressure/cpu` (`some avg10`) and waits while it is above `WORLDLINE_PSI_MAX` percent
+  (default 40; `0` turns it off), logging one `waits for CPU pressure` line. Slots alone do not see
+  load from other tools on the machine. After 10 minutes the start goes ahead and logs the pressure.
+  Hosts without PSI use slots only.
 - The per-oracle settings (`WORLDLINE_SAVES_JOBS`, `WORLDLINE_EXTERNAL_JOBS`,
   `WORLDLINE_LOCKSTEP_PROCESSES`, `WORLDLINE_LOCKSTEP_PARALLEL`) stay as
   caps inside one oracle, under the host-wide slots.
