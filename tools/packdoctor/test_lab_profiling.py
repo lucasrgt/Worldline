@@ -61,6 +61,8 @@ class Attribution(unittest.TestCase):
         folded = profiling.folded(self.parsed, owner_table(), "server", (), {TE: "World.tickEntities"})
         self.assertIn("minecraft:World.tickEntities;slowmod:SlowTE.g_;slowmod:SlowTE.spin 60", folded)
         self.assertNotIn("JFR_Periodic", folded)
+        hidden = DIGEST.replace("dj.h:()V", "java.lang.invoke.LambdaForm$MH.0x00007efddc00f800.invoke:()V")
+        self.assertIn("LambdaForm$MH.0x.invoke", profiling.folded(profiling.parse(hidden), owner_table(), "server"))
         svg = flame.svg(folded + "harness:<b> 1\n", "Build A")
         self.assertTrue(svg.startswith("<svg"))
         self.assertIn("&lt;b&gt;", svg)

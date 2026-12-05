@@ -167,7 +167,7 @@ def folded(parsed, table, side, mod_ids=(), names=None):
         labels = []
         for frame in frames:
             cls, method, _ = split(frame)
-            label = names.get(frame) or f"{cls}.{method}"
+            label = names.get(frame) or re.sub(r"0x[0-9a-f]+", "0x", f"{cls}.{method}")  # hidden-class ids
             labels.append(f"{owner(frame, table, mod_ids)}:{label}".replace(";", ","))
         lines[";".join(labels)] += count
     return "".join(f"{stack} {count}\n" for stack, count in sorted(lines.items()))
