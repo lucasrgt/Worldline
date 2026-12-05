@@ -32,3 +32,5 @@ v1|server=official-b1.7.3|seed=17320110707|profile=allow-nether-true+spawn-monst
 
 Frozen semantic SHA-256:
 `ccf294e6ee17b1c7670374e4d95dc9de2b663e720f0b137c14a1c6436e89bdbb`.
+
+Determinism: `B173EntityEvents.destroy` forwards `Packet29` to `B173ObjectTracker`, and `B173GhastFireballPunch.awaitRedirect` accepts any tracked type-`56` ghast thrower, aborts `punchOne` immediately once a fireball is destroyed or superseded after 20 ticks, and allows up to 12 shots to tolerate Gaussian fireball scatter.

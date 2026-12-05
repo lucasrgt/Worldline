@@ -17,7 +17,7 @@ final class B173PlayInbound {
     B173PlayInbound(DataInputStream input, DataOutputStream output, int timeoutMillis,
             int localEntityId, String localUsername, int dimension) throws IOException { this.input = input;
         this.output = output; this.timeoutNanos = timeoutMillis * 1_000_000L;
-        this.items = new B173ItemInbound(localEntityId, localUsername, output, mobs, paintings); if (dimension != 0 && dimension != -1) throw new IOException("invalid initial dimension"); this.dimension = dimension; }
+        this.items = new B173ItemInbound(localEntityId, localUsername, output, mobs, paintings, objects); if (dimension != 0 && dimension != -1) throw new IOException("invalid initial dimension"); this.dimension = dimension; }
 
     void skip(int packet) throws IOException {
         int sequence = protocol.next();
@@ -153,7 +153,7 @@ final class B173PlayInbound {
         correction = new Correction(new PlayerPose(x, feetY, z, yaw, pitch), clientY - feetY);
     }
 
-    Thread pulse() { return B173Pulse.start(output); }
+    Thread pulse() { return B173Pulse.start(output); } Thread keepAlive() { return B173Pulse.startKeepAlive(output); }
     B173MobTracker mobs() { return mobs; } B173DroppedItemTracker dropped() { return items.dropped(); }
     B173ObjectTracker objects() { return objects; } B173VelocityTracker velocities() { return velocities; } B173BedTracker beds() { return beds; } B173NoteEvent notes() { return notes; } B173SignTracker signs() { return signs; } B173Protocol14Tracker protocol() { return protocol; } B173PaintingTracker paintings() { return paintings; }
     long timeoutNanos() { return timeoutNanos; }

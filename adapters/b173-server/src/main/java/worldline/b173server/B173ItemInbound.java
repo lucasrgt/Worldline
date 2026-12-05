@@ -26,8 +26,8 @@ final class B173ItemInbound {
     private final DataOutputStream output; private final B173EntityEvents entities;
 
     B173ItemInbound(int localEntityId, String localUsername, DataOutputStream output, B173MobTracker mobs,
-            B173PaintingTracker paintings) throws IOException {
-        this.output = output; identities.bind(localEntityId, localUsername); this.combat = new B173CombatTracker(identities, localEntityId, localUsername); this.entities = new B173EntityEvents(combat, dropped, mobs, paintings); }
+            B173PaintingTracker paintings, B173ObjectTracker objects) throws IOException {
+        this.output = output; identities.bind(localEntityId, localUsername); this.combat = new B173CombatTracker(identities, localEntityId, localUsername); this.entities = new B173EntityEvents(combat, dropped, mobs, paintings, objects); }
 
     boolean accept(int packet, DataInputStream input) throws IOException {
         if (packet == 5) equipment.equipment(input);

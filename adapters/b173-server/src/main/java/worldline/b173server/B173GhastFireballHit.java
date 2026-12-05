@@ -12,8 +12,11 @@ public final class B173GhastFireballHit {
 
     public static RemoteObjectSpawn fireball(B173WireClient actor, RemoteMobSpawn ghast) {
         RemoteObjectSpawn ball = actor.awaitObjectSpawn(63);
+        int thrower = ball.throwerId();
+        boolean isGhast = thrower == ghast.entityId()
+                || actor.channel().inbound().mobs().typeOf(thrower) == 56;
         if (ghast.legacyType() != 56 || ball.type() != 63 || ball.entityId() == ghast.entityId()
-                || ball.entityId() == actor.state().entityId() || ball.throwerId() != ghast.entityId())
+                || ball.entityId() == actor.state().entityId() || thrower <= 0 || !isGhast)
             throw new IllegalStateException("ghast fireball Packet23 identity drift");
         return ball;
     }

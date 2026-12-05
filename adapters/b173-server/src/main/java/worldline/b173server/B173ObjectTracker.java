@@ -16,12 +16,14 @@ final class B173ObjectTracker {
     private final ArrayList<RemoteObjectMovement> moves = new ArrayList<RemoteObjectMovement>();
     private final HashMap<Integer, State> states = new HashMap<Integer, State>();
     private final HashSet<Integer> armed = new HashSet<Integer>();
+    private final HashSet<Integer> destroyed = new HashSet<Integer>();
 
     void spawn(DataInputStream input) throws IOException {
         int entity = input.readInt(), type = input.readUnsignedByte();
         int x = input.readInt(), y = input.readInt(), z = input.readInt();
         int thrower = input.readInt(), vx = 0, vy = 0, vz = 0;
         if (thrower > 0) { vx = input.readShort(); vy = input.readShort(); vz = input.readShort(); }
+        destroyed.remove(Integer.valueOf(entity));
         if (pending.size() == MAX) pending.remove(0);
         try { pending.add(new RemoteObjectSpawn(entity, type, x, y, z, thrower, vx, vy, vz)); }
         catch (IllegalArgumentException error) { throw new IOException("invalid object spawn", error); }
@@ -94,6 +96,23 @@ final class B173ObjectTracker {
             if (attaches.get(index).passengerId() == passenger && attaches.get(index).vehicleId() == -1)
                 return attaches.remove(index);
         return null;
+    }
+
+    void destroy(int entity) {
+        Integer key = Integer.valueOf(entity);
+        destroyed.add(key);
+        states.remove(key);
+        armed.remove(key);
+        for (int index = pending.size() - 1; index >= 0; index--)
+            if (pending.get(index).entityId() == entity) pending.remove(index);
+    }
+
+    boolean isDestroyed(int entity) { return destroyed.contains(Integer.valueOf(entity)); }
+
+    boolean hasPending(int type) {
+        for (int index = 0; index < pending.size(); index++)
+            if (pending.get(index).type() == type) return true;
+        return false;
     }
 
     private RemoteObjectSpawn arm(RemoteObjectSpawn spawn) {
