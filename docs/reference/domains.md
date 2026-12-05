@@ -24,7 +24,7 @@ variant and domain, and the same acceptance rule.
 
 `protocol` and `wire` both cover the network: `protocol` keeps the result of each scenario, and
 `wire` keeps every packet of a session. Together with loader variants in `evidence/manifest.properties`,
-the repository pins <!-- worldline:value manifest.entries -->36<!-- /worldline:value --> entries (<!-- worldline:value manifest.b173.entries -->23<!-- /worldline:value --> for Beta 1.7.3 and <!-- worldline:value manifest.125.entries -->13<!-- /worldline:value --> for 1.2.5); [status](../STATUS.md) says
+the repository pins <!-- worldline:value manifest.entries -->37<!-- /worldline:value --> entries (<!-- worldline:value manifest.b173.entries -->23<!-- /worldline:value --> for Beta 1.7.3 and <!-- worldline:value manifest.125.entries -->14<!-- /worldline:value --> for 1.2.5); [status](../STATUS.md) says
 what each covers.
 
 ## How a record is made
