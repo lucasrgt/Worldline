@@ -86,7 +86,8 @@ final class LockstepWorldInputs {
   private String fill(String[] op, int x1, int y1, int z1, int[] origin) {
     int x2 = origin[0] + i(op[4]), y2 = i(op[5]), z2 = origin[2] + i(op[6]);
     LockstepScript.require(x1 <= x2 && y1 <= y2 && z1 <= z2, "fill corners go from low to high");
-    LockstepScript.require((long) (x2 - x1 + 1) * (y2 - y1 + 1) * (z2 - z1 + 1) <= 65536, "fill box over 65536 cells");
+    LockstepScript.require((long) (x2 - x1 + 1) * (y2 - y1 + 1) * (z2 - z1 + 1) <= 65536,
+        "fill box over 65536 cells");
     int block = LockstepRegistry.id("block", op[7]), meta = i(op[8]), changed = 0;
     for (int x = x1; x <= x2; x++)
       for (int z = z1; z <= z2; z++)

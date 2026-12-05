@@ -32,7 +32,8 @@ public final class WireMultiCrowdHost {
 
   public static void main(String[] arguments) throws Exception {
     if (arguments.length != 6)
-      throw new IllegalArgumentException("usage: WireMultiCrowdHost CLASSPATH SESSION_CLASS HOST PORT STEP_PORT STATE_DIR");
+      throw new IllegalArgumentException(
+          "usage: WireMultiCrowdHost CLASSPATH SESSION_CLASS HOST PORT STEP_PORT STATE_DIR");
     Path stateDir = Paths.get(arguments[5]).toAbsolutePath().normalize();
     Files.createDirectories(stateDir);
     try (WireTickClient tick = WireTickClient.connect(Integer.parseInt(arguments[4]))) {

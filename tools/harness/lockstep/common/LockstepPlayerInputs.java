@@ -43,8 +43,11 @@ final class LockstepPlayerInputs {
     StringBuilder line = new StringBuilder("i ").append(op[0]).append(' ').append(index);
     if (op[0].equals("eof")) { // the socket closes without Packet255, in any state, as a crashed client's does
       boolean open = client.state != LockstepClient.State.CLOSED;
-      if (open)
-        client.lose();
+      if (open) { // the reader meets the end of the stream; packets the client had not sent are lost
+        client.connection.inbox.clear();
+        client.connection.shutdown("disconnect.endOfStream", new Object[0]);
+        client.state = LockstepClient.State.CLOSED;
+      }
       return line.append(open ? " 1" : " 0").toString();
     }
     if (!client.playing())

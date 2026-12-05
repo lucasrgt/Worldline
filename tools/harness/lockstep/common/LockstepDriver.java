@@ -205,7 +205,8 @@ final class LockstepDriver {
   private String serverProperties(boolean v4) {
     String base = "level-name=world\nlevel-seed=" + script.seed + "\nonline-mode=false\nallow-nether="
         + script.nether + "\npvp=" + script.pvp + "\nspawn-monsters=" + script.mobs + "\nspawn-animals="
-        + script.mobs + "\nallow-flight=false\nview-distance=10\nmax-players=" + script.maxPlayers + "\nwhite-list=false\n"
+        + script.mobs + "\nallow-flight=false\nview-distance=10\nmax-players=" + script.maxPlayers
+        + "\nwhite-list=false\n"
         + "server-ip=\nserver-port=25565\n";
     if (!v4)
       return base;
