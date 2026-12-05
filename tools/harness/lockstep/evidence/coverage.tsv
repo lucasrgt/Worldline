@@ -103,13 +103,13 @@ ChunkProviderHell	ka	chunk	7/11	99/106	1465/1505
 ChunkProviderServer	he	chunk	12/12	85/98	546/562
 ChunkProviderSky	gb	excluded	0/11	0/144	0/2367
 CompressedStreamTools	ag	excluded	4/5	1/2	42/50
-ConsoleCommandHandler	mc	excluded	6/7	71/112	696/1172
+ConsoleCommandHandler	mc	excluded	6/7	75/112	744/1172
 ConsoleLogFormatter	oh	excluded	0/2	0/16	0/122
 ConsoleLogManager	ev	excluded	0/3	0/0	0/44
-Container	cl	items	13/14	89/148	486/681
-ContainerChest	bh	items	3/3	15/18	176/178
+Container	cl	items	13/14	100/148	545/681
+ContainerChest	bh	items	3/3	16/18	176/178
 ContainerDispenser	ll	items	2/2	10/10	103/103
-ContainerFurnace	au	items	5/5	16/32	218/286
+ContainerFurnace	au	items	5/5	20/32	250/286
 ContainerPlayer	o	items	5/6	22/34	245/286
 ContainerWorkbench	fu	items	5/5	21/38	250/294
 ConvertProgressUpdater	br	excluded	0/4	0/2	0/34
@@ -144,7 +144,7 @@ EntityPlayer	em	entity	45/59	231/264	1877/2051
 EntityPlayerMP	dl	entity	40/41	81/94	972/1021
 EntitySheep	ce	entity	16/17	25/26	544/547
 EntitySkeleton	dv	entity	10/11	16/16	212/215
-EntitySlime	nb	entity	13/15	44/48	476/500
+EntitySlime	nb	entity	13/15	45/48	478/500
 EntitySnowball	be	entity	9/9	49/60	955/1013
 EntitySpider	bn	entity	12/12	14/14	155/155
 EntitySquid	pf	entity	12/14	22/26	436/440
@@ -186,8 +186,8 @@ IUpdatePlayerListBox	dg	excluded	0/0	0/0	0/0
 IWorldAccess	jp	world	0/0	0/0	0/0
 InventoryCraftResult	of	items	4/9	0/2	19/46
 InventoryCrafting	hz	items	8/10	7/12	92/122
-InventoryLargeChest	iy	items	9/9	8/10	108/109
-InventoryPlayer	fx	items	27/29	115/142	810/912
+InventoryLargeChest	iy	items	9/9	9/10	109/109
+InventoryPlayer	fx	items	27/29	116/142	823/912
 Item	ej	items	29/30	6/10	1355/1375
 ItemArmor	nx	items	2/2	0/0	70/70
 ItemAxe	ly	items	2/2	0/0	27/27
@@ -266,7 +266,7 @@ NBTTagLong	hv	excluded	5/6	0/0	21/31
 NBTTagShort	mv	excluded	5/6	0/0	21/31
 NBTTagString	ou	excluded	5/6	1/2	23/38
 NetHandler	me	excluded	1/53	0/0	3/202
-NetLoginHandler	ee	excluded	6/11	7/16	229/364
+NetLoginHandler	ee	excluded	8/11	9/16	279/364
 NetServerHandler	ha	server	25/28	190/226	1938/2099
 NetworkAcceptThread	ld	excluded	0/2	0/10	0/89
 NetworkListenThread	cu	excluded	3/5	8/10	87/166
@@ -351,7 +351,7 @@ PlayerInstance	y	server	7/7	47/52	524/557
 PlayerListBox	i	excluded	0/2	0/4	0/52
 PlayerManager	oo	server	10/10	47/50	545/555
 PlayerNBTManager	dq	excluded	12/15	15/28	324/466
-PropertyManager	ky	excluded	7/8	4/4	102/182
+PropertyManager	ky	excluded	8/8	4/4	118/182
 RailLogic	nq	other	12/12	219/252	1247/1274
 RecipeSorter	gx	items	2/2	12/12	38/38
 RecipesArmor	n	items	2/2	4/4	260/260
@@ -369,7 +369,7 @@ SaveConverterMcRegion	ex	excluded	0/7	0/22	0/365
 SaveFormatOld	mi	excluded	0/6	0/12	0/116
 SaveOldDir	ie	excluded	3/4	2/2	39/41
 ServerCommand	af	excluded	1/1	0/0	9/9
-ServerConfigurationManager	fc	server	40/48	57/90	1183/1471
+ServerConfigurationManager	fc	server	41/48	62/90	1222/1471
 ServerGUI	nf	excluded	0/8	0/0	0/191
 ServerGuiCommandListener	r	excluded	0/2	0/2	0/29
 ServerGuiFocusAdapter	s	excluded	0/2	0/0	0/7
@@ -377,9 +377,9 @@ ServerWindowAdapter	q	excluded	0/2	0/2	0/23
 ShapedRecipes	ft	items	6/6	36/40	181/185
 ShapelessRecipes	ml	items	4/5	10/16	68/88
 Slot	el	items	10/10	6/6	69/69
-SlotArmor	js	items	3/3	4/8	37/45
+SlotArmor	js	items	3/3	5/8	38/45
 SlotCrafting	py	items	2/3	14/22	93/146
-SlotFurnace	nr	items	1/3	0/4	10/43
+SlotFurnace	nr	items	2/3	2/4	36/43
 SpawnListEntry	aq	spawner	1/1	0/0	9/9
 SpawnerAnimals	bp	spawner	6/7	104/114	858/873
 StatBase	ns	excluded	5/6	1/2	71/102
@@ -401,9 +401,9 @@ ThreadMonitorConnection	ox	excluded	0/2	0/2	0/27
 ThreadServerApplication	bq	excluded	0/2	0/0	0/11
 ThreadSleepForever	bt	excluded	1/2	0/0	11/16
 TileEntity	jh	items	12/13	7/10	162/197
-TileEntityChest	gk	items	10/10	16/24	201/216
+TileEntityChest	gk	items	10/10	17/24	203/216
 TileEntityDispenser	ak	items	11/11	19/32	181/257
-TileEntityFurnace	ln	items	14/15	63/92	471/559
+TileEntityFurnace	ln	items	14/15	64/92	471/559
 TileEntityMobSpawner	bx	items	7/7	21/24	399/401
 TileEntityNote	mf	items	5/5	11/14	94/101
 TileEntityPiston	mu	items	10/13	19/22	262/328
@@ -411,7 +411,7 @@ TileEntityRecordPlayer	cr	items	3/3	1/2	19/24
 TileEntitySign	pq	items	6/6	5/6	133/144
 Vec3D	ba	other	15/16	25/28	437/459
 WatchableObject	ht	other	7/7	0/0	35/35
-World	dj	world	131/135	813/940	6129/6341
+World	dj	world	131/135	815/940	6144/6341
 WorldChunkManager	ph	chunk	7/7	24/28	372/376
 WorldChunkManagerHell	et	chunk	3/6	0/12	18/117
 WorldGenBigTree	fn	chunk	16/16	83/92	1404/1476
