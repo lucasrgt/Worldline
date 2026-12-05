@@ -46,6 +46,8 @@ type percent /[0-9]+(?:\.[0-9]+)?/
 type descriptor-ref /[a-z0-9][a-z0-9.+_-]*@[0-9a-f]{64}/
 type jvm-property /-D[^ ]+/
 type path-or-dash /[^ ]+/
+# loader.file.N: DEST|SOURCE|SHA256, a run-relative destination, a repo-relative source and its hash.
+type run-file /[^ |/][^ |]*\|[^ |]+\|[0-9a-f]{64}/
 enum schema 2 3
 enum claim loader-neutral native-era
 enum launch jar-mod knot
@@ -88,7 +90,7 @@ key hazard.archive.{n}.reason text optional
 key claim claim required v3
 # The two launch kinds EvidencePin.modSetKeys accepts.
 key loader.launch launch required v3
-# The agent's loader hook family (none, modloadermp, stationapi, forge125).
+# The agent's loader hook family (none, modloadermp, stationapi, forge125, lazuli).
 key loader.hooks token required v3
 key loader.1 descriptor-ref required v3
 key loader.{n2} descriptor-ref optional v3
@@ -103,6 +105,10 @@ key loader.mappings token optional v3
 key loader.remapped path optional v3
 key loader.remapped.sha256 sha256 optional v3
 key loader.mod-seed long optional v3
+# Knot launches of the lazuli-loader: local inputs copied into the run directory after their hash
+# is checked, and the run-relative directory of archives the loader derives (cross-era-bridge.md).
+key loader.file.{n} run-file optional v3
+key loader.derived path optional v3
 # Exactly one of mod.config.dir (a directory or -) and mod.config.pins. No committed PIN has
 # mod.config.pins; the local-only third-party PINs under local/evidence use it (mods-1.2.5.md).
 key mod.config.dir path-or-dash optional v3

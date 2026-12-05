@@ -51,6 +51,8 @@ final class LockstepPolicy {
   private final List<String> used = new ArrayList<>();
   private final Map<String, Source> nestedHashes = new HashMap<>();
   private final List<Path> nestedDirs = new ArrayList<>();
+  /** Directories where a pinned loader writes archives it derives at run time (rewritten mods). */
+  private final List<Path> derivedDirs = new ArrayList<>();
   private Path remapped;
   private String remappedSha;
   private ZipFile remappedZip;
@@ -100,6 +102,9 @@ final class LockstepPolicy {
           break;
         case "main":
           policy.main = part[1];
+          break;
+        case "derived":
+          policy.derivedDirs.add(Paths.get(line.substring(8)).toAbsolutePath().normalize());
           break;
         case "allow-archive":
           policy.allowedArchives.add(part[1]);
@@ -164,12 +169,27 @@ final class LockstepPolicy {
           + path + " " + contentHash(path));
       remappedZip = new ZipFile(path.toFile());
       sources.put(path, new Source(Kind.GAME, "minecraft"));
+    } else if (derived(path) != null && Files.isRegularFile(path)) {
+      String id = "derived:" + derived(path).relativize(path).toString().replace('\\', '/');
+      Source source = new Source(Kind.MOD, id);
+      System.out.println("LOCKSTEP_AGENT_DERIVED " + source.id() + " "
+          + HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(path))));
+      sources.put(path, source);
     } else if (nestedDirs.contains(path.getParent()) && Files.isRegularFile(path)) {
       Source source = nestedHashes.get(HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(path))));
       require(source != null, "extracted archive matches no archive nested in a pinned one: " + path);
       sources.put(path, source);
     }
     return sources.get(path);
+  }
+
+  private Path derived(Path path) throws IOException {
+    for (Path dir : derivedDirs) {
+      Path real = Files.exists(dir) ? dir.toRealPath() : dir;
+      if (path.startsWith(real))
+        return real;
+    }
+    return null;
   }
 
   /** HexDigest SHA-256 over {@code name<TAB>sha256\n} of every entry in name order. */

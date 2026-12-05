@@ -32,6 +32,7 @@ final class ServerLockstepVariant {
 
   final String id, game, claim, launch, hooks;
   final Path pin, scriptsDir;
+  private final Path root;
   final boolean local;
   /** The baseline variant's mod seed, for a baseline run of a variant that names none. */
   Long fallbackModSeed;
@@ -44,6 +45,7 @@ final class ServerLockstepVariant {
   private final TreeMap<String, byte[]> configs = new TreeMap<>();
 
   private ServerLockstepVariant(Path root, ServerLockstepGame game, String id) throws IOException {
+    this.root = root;
     this.id = id;
     this.game = game.id;
     require(id.matches("[a-z0-9.-]+(?:\\+[a-z0-9.-]+)*") && !id.equals("vanilla"),
@@ -133,9 +135,35 @@ final class ServerLockstepVariant {
       lines.add(archive.kind() + " " + archive.id() + " " + archive.sha256() + " " + target);
     }
     writeConfigs(world);
+    addRunFiles(world, lines);
     addModSeed(lines);
     hazards.forEach(hazard -> lines.add("allow " + hazard));
     return lines;
+  }
+
+  /**
+   * {@code loader.file.N=DEST|SOURCE|SHA256}: a local input a loader reads from the run directory
+   * (a cross-era bridge's official JAR of the other era, its correspondence table), copied in after
+   * its hash is checked. {@code loader.derived=DIR}: where a pinned loader writes the archives it
+   * derives at run time; the agent accepts their classes as mod classes and logs each archive's hash.
+   */
+  private void addRunFiles(Path world, List<String> lines) throws IOException {
+    for (int index = 1; properties.containsKey("loader.file." + index); index++) {
+      String[] part = properties.getProperty("loader.file." + index).trim().split("\\|");
+      require(part.length == 3 && part[2].matches("[0-9a-f]{64}") && !part[0].startsWith("/")
+          && !part[0].contains(".."), "loader.file." + index + " is not DEST|SOURCE|SHA256");
+      Path source = root.resolve(part[1]);
+      require(Files.isRegularFile(source) && sha256(source).equals(part[2]),
+          "loader.file." + index + " " + part[1] + " is missing or does not hash to " + part[2]);
+      Path target = world.resolve(part[0]);
+      Files.createDirectories(target.getParent());
+      Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+    }
+    String derived = properties.getProperty("loader.derived", "").trim();
+    if (!derived.isEmpty()) {
+      require(!derived.startsWith("/") && !derived.contains(".."), "loader.derived must be run-relative");
+      lines.add("derived " + world.resolve(derived).toAbsolutePath().normalize());
+    }
   }
 
   /**
@@ -159,6 +187,7 @@ final class ServerLockstepVariant {
     lines.add("remapped " + value("loader.remapped.sha256") + " " + world.resolve(value("loader.remapped")));
     lines.add("nested " + world.resolve(".fabric/processedMods"));
     lines.add("main " + value("loader.main"));
+    addRunFiles(world, lines);
     addModSeed(lines);
     hazards.forEach(hazard -> lines.add(hazard.startsWith("archive ") ? "allow-" + hazard : "allow " + hazard));
     return lines;

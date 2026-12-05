@@ -37,6 +37,9 @@ final class LockstepLoaderHooks {
   private static Long modSeed;
   private static final Map<Path, String> OWNERS = new HashMap<>();
   private static final List<String> PINNED = new java.util.ArrayList<>();
+  /** Directories of archives a pinned loader derives at run time; their classes are a mod's. */
+  private static final List<Path> DERIVED = new java.util.ArrayList<>();
+  private static final String LAZULI_HOOKS = "lazuli.loader.core.Hooks";
 
   static {
     Path policy = Paths.get("lockstep.policy");
@@ -48,6 +51,8 @@ final class LockstepLoaderHooks {
             hooks = part[1];
           else if (part[0].equals("mod-seed"))
             modSeed = Long.valueOf(part[1]);
+          else if (part[0].equals("derived"))
+            DERIVED.add(Paths.get(line.substring(8)).toAbsolutePath().normalize());
           else if (part[0].equals("loader") || part[0].equals("mod")) {
             OWNERS.put(real(Paths.get(part[3])), part[1]);
             PINNED.add(part[0] + " " + part[1] + " " + part[2]);
@@ -77,11 +82,31 @@ final class LockstepLoaderHooks {
   static void init(Object server) {
     if (hooks.equals("modloadermp"))
       call(server, "Init");
+    else if (hooks.equals("lazuli"))
+      lazuli(server, "server.started");
   }
 
   static void tick(Object server) {
     if (hooks.equals("modloadermp"))
       call(server, "OnTick");
+    else if (hooks.equals("lazuli"))
+      lazuli(server, "server.tick");
+  }
+
+  /**
+   * The lazuli-loader sites in MinecraftServer.init and run, which the driver replaces: fired
+   * through the core's driver entry, and only when the core injected the site.
+   */
+  private static void lazuli(Object server, String site) {
+    try {
+      Class<?> entry = Class.forName(LAZULI_HOOKS, true, server.getClass().getClassLoader());
+      if ((Boolean) entry.getMethod("injected", String.class).invoke(null, site))
+        entry.getMethod("fire", String.class, Object[].class).invoke(null, site, new Object[] {server});
+    } catch (InvocationTargetException error) {
+      throw new IllegalStateException("lazuli-loader " + site + " failed", error.getCause());
+    } catch (ReflectiveOperationException error) {
+      throw new IllegalStateException("lazuli-loader " + site + " is unreachable", error);
+    }
   }
 
   static void trackers(Object server) {
@@ -185,12 +210,44 @@ final class LockstepLoaderHooks {
     try {
       Path location = real(Paths.get(source.getLocation().toURI()));
       String owner = OWNERS.getOrDefault(location, "minecraft");
+      for (Path dir : DERIVED)
+        if (location.startsWith(real(dir)))
+          owner = derivedOwner(location);
       String resource = type.getName().replace('.', '/') + ".class";
       int copies = Collections.list(type.getClassLoader().getResources(resource)).size();
       return copies > 1 ? "minecraft" : owner;
     } catch (java.net.URISyntaxException | IOException error) {
       throw new IllegalStateException(error);
     }
+  }
+
+  /**
+   * A derived archive whose {@code META-INF/lazuli-derived-from} names the SHA-256 of a pinned
+   * archive (a cross-era bridge writes one rewritten archive per mod archive) belongs to that
+   * archive's descriptor id; any other derived archive (the 1.2.5 classes a bridge translates) to
+   * {@code derived}.
+   */
+  private static String derivedOwner(Path location) {
+    String source = null;
+    try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(location.toFile())) {
+      java.util.zip.ZipEntry entry = zip.getEntry("META-INF/lazuli-derived-from");
+      if (entry != null)
+        try (java.io.InputStream in = zip.getInputStream(entry)) {
+          java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+          byte[] buffer = new byte[256];
+          for (int read; (read = in.read(buffer)) > 0; )
+            bytes.write(buffer, 0, read);
+          source = new String(bytes.toByteArray(), StandardCharsets.UTF_8).trim();
+        }
+    } catch (IOException error) {
+      throw new IllegalStateException("derived archive " + location + " is unreadable", error);
+    }
+    for (String line : PINNED) {
+      String[] part = line.split(" ");
+      if (part[2].equals(source))
+        return part[1];
+    }
+    return "derived";
   }
 
   private static Path real(Path path) throws IOException {
