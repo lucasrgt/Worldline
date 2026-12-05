@@ -26,8 +26,16 @@ def values(samples, key):
 
 
 def noise_of(groups):
+    """The larger of the median spread between runs of one build in one round and the spread of one build's
+    round medians across rounds (machine drift that a single round cannot see)."""
     spreads = [relative(max(v), min(v)) for v in groups.values() if len(v) > 1 and min(v) > 0]
-    return median(spreads) if spreads else 0.0
+    within = median(spreads) if spreads else 0.0
+    between = []
+    for side in ("A", "B"):
+        rounds = [median(v) for (s, _), v in groups.items() if s == side]
+        if len(rounds) > 1 and min(rounds) > 0:
+            between.append(relative(max(rounds), min(rounds)))
+    return max([within] + between)
 
 
 def verdict(samples, key, floor=FLOOR_MS):

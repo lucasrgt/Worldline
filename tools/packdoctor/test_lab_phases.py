@@ -100,6 +100,19 @@ class MetricVerdicts(unittest.TestCase):
         self.assertEqual(lab_metrics.verdict(samples("m.meanMs", 0.001, 0.0005), "m.meanMs")["cost"], "negligible")
         self.assertEqual(lab_metrics.table(samples("gcPer1000", 0.0, 0.0))[0]["cost"], "negligible")
 
+    def test_drift_between_rounds_counts_as_noise(self):
+        s = samples("m.meanMs", 2.0, 2.0)
+        for x in s:
+            x.metrics["m.meanMs"] *= 1.10 if x.round == 2 else 1.0
+            x.metrics["m.meanMs"] *= 1.05 if x.side == "B" else 1.0
+        row = lab_metrics.verdict(s, "m.meanMs")
+        self.assertAlmostEqual(row["noise"], 0.10, places=3)
+        self.assertEqual(row["cost"], "contextual")
+
+    def test_one_round_is_never_robust(self):
+        self.assertEqual(lab_metrics.verdict(samples("m.meanMs", 4.0, 1.0, rounds=1), "m.meanMs")["cost"],
+                         "contextual")
+
     def test_mixed_rounds_are_inconclusive(self):
         s = samples("m.meanMs", 2.0, 1.0)
         for x in s:

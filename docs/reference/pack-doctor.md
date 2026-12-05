@@ -147,8 +147,9 @@ drops `types` rows owned by other mods, and relabels other mods' frames in the f
 (A, B, B, A) and judges behaviour and cost (the [guide](../guides/pack-doctor.md#compare-two-builds-optimization-lab)
 shows a run). Behaviour compares trace hashes without the lines that name the build (`script`, `mod`).
 Every metric is judged over the rounds: `robust` when every round moves the same way, the median change
-is more than twice the noise (the median spread between the two runs of one build in one round) and
-there are two or more rounds; `contextual` when the direction holds otherwise; `inconclusive` when it
+is more than twice the noise and there are two or more rounds; the noise is the larger of the median
+spread between the two runs of one build in one round and the spread of one build's round medians across
+rounds; `contextual` when the direction holds otherwise; `inconclusive` when it
 does not; `negligible` when both sides are under 0.01 ms (or zero, for counts).
 
 `--phases` adds the phase clock, a Java agent (`PhaseClockAgent.java`, `PhaseClock.java`) that wraps
