@@ -80,6 +80,8 @@ final class ModSurfaceB173Corpus {
     boolean fromPackMod;
     boolean forcedServer;
     boolean local;
+    boolean community;
+    boolean mcarchive;
     String project;
 
     CandidateGroup(String sha256, Path primaryPath, String tag) {
@@ -97,7 +99,8 @@ final class ModSurfaceB173Corpus {
   static LoadedCorpus load(
       Path root, List<Path> modpackDirs, List<Path> stationApiDirs,
       List<Path> localModDirs, List<Path> extraClient, List<Path> extraServer,
-      List<Path> communityDirs, Set<String> corpora) throws Exception {
+      List<Path> communityDirs, List<Path> mcarchiveDirs, Set<String> corpora)
+      throws Exception {
     Map<String, ModSurfaceB173ArchiveWalk.ArtifactMeta> artifacts =
         ModSurfaceB173ArchiveWalk.loadArtifactMetadata(root);
     Map<String, String> mmcNames = new HashMap<String, String>();
@@ -114,6 +117,11 @@ final class ModSurfaceB173Corpus {
     for (Path file : community.keySet()) {
       candidates.add(new ModSurfaceB173ArchiveWalk.Candidate(file, "community"));
     }
+    Map<Path, ModSurfaceCommunity.McArchiveFile> mcarchive =
+        ModSurfaceCommunity.mcarchiveFiles(mcarchiveDirs);
+    for (Path file : mcarchive.keySet()) {
+      candidates.add(new ModSurfaceB173ArchiveWalk.Candidate(file, "mcarchive"));
+    }
     Collections.sort(candidates, new Comparator<ModSurfaceB173ArchiveWalk.Candidate>() {
       @Override
       public int compare(
@@ -122,7 +130,7 @@ final class ModSurfaceB173Corpus {
       }
     });
 
-    Map<String, CandidateGroup> bySha = deduplicate(candidates, mmcNames, community);
+    Map<String, CandidateGroup> bySha = deduplicate(candidates, mmcNames, community, mcarchive);
     List<CandidateGroup> ordered = new ArrayList<CandidateGroup>(bySha.values());
     Collections.sort(ordered, new Comparator<CandidateGroup>() {
       @Override
@@ -135,8 +143,10 @@ final class ModSurfaceB173Corpus {
     ModSurfaceB173Probes probes = ModSurfaceB173Probes.load(root);
     LoadedCorpus corpus = new LoadedCorpus();
     for (CandidateGroup g : ordered) {
-      classifyGroup(g, ZipReader.readFile(g.primaryPath, false), artifacts, probes, corpus,
-          corpora);
+      boolean mcarchiveOnly = g.mcarchive && !g.local && !g.community;
+      ZipReader.ZipContents contents = ZipReader.readFile(g.primaryPath, mcarchiveOnly);
+      classifyGroup(g, mcarchiveOnly ? ModSurfaceCommunity.unwrapPackage(contents) : contents,
+          artifacts, probes, corpus, corpora);
     }
     assignModIds(corpus, corpora);
     return corpus;
@@ -152,7 +162,8 @@ final class ModSurfaceB173Corpus {
 
   private static Map<String, CandidateGroup> deduplicate(
       List<ModSurfaceB173ArchiveWalk.Candidate> candidates, Map<String, String> mmcNames,
-      Map<Path, String> community) throws Exception {
+      Map<Path, String> community, Map<Path, ModSurfaceCommunity.McArchiveFile> mcarchive)
+      throws Exception {
     Map<String, CandidateGroup> bySha = new LinkedHashMap<String, CandidateGroup>();
     for (ModSurfaceB173ArchiveWalk.Candidate c : candidates) {
       String sha = HexDigest.sha256Hex(Files.readAllBytes(c.path));
@@ -164,8 +175,16 @@ final class ModSurfaceB173Corpus {
       String fn = c.path.getFileName().toString();
       group.sources.add(c.sourceTag + ":" + fn);
       boolean fromCommunity = "community".equals(c.sourceTag);
+      boolean fromMcArchive = "mcarchive".equals(c.sourceTag);
       group.project = fromCommunity ? community.get(c.path) : group.project;
-      group.local |= !fromCommunity;
+      if (fromMcArchive) {
+        ModSurfaceCommunity.McArchiveFile file = mcarchive.get(c.path);
+        group.project = group.project == null ? file.label() : group.project;
+        group.forcedServer |= file.server();
+      }
+      group.local |= !fromCommunity && !fromMcArchive;
+      group.community |= fromCommunity;
+      group.mcarchive |= fromMcArchive;
       if ("jarmod".equals(c.sourceTag)) {
         group.fromJarMod = true;
       } else if ("pack-mod".equals(c.sourceTag)) {
@@ -201,7 +220,7 @@ final class ModSurfaceB173Corpus {
       ModSurfaceCommunity.putIfSet(project, e.sha256, e.project);
       ModSurfaceCommunity.putIfSet(key, e.sha256, e.key);
     }
-    Map<String, String> labels = corpora.contains(ModSurfaceCommunity.COMMUNITY)
+    Map<String, String> labels = ModSurfaceCommunity.labelled(corpora)
         ? ModSurfaceCommunity.labels(own, project, key) : own;
     for (int i = 0; i < corpus.mods.size(); i++) {
       ArchiveEntry e = corpus.mods.get(i);
@@ -240,18 +259,19 @@ final class ModSurfaceB173Corpus {
     }
     if (contents.textEntries().containsKey("mappings/mappings.tiny")) {
       addExcluded(g, "mappings-archive", contents.classes().size(), corpus);
-    } else if (isStationApiShell(lower, contents)) {
+    } else if (ModSurfaceB173ArchiveRoles.isStationApiShell(lower, contents)) {
       addLoader(g, contents, "loader:stationapi", corpus);
     } else if (contents.classes().isEmpty()) {
       addExcluded(g, "asset-only", 0, corpus);
-    } else if (isLoaderArchive(lower, contents)) {
+    } else if (ModSurfaceB173ArchiveRoles.isLoaderArchive(lower, contents)) {
       addLoader(g, contents, "loader-or-api", corpus);
-    } else if (isRuntimeLibOnly(contents.classes().keySet())) {
+    } else if (ModSurfaceB173ArchiveRoles.isRuntimeLibOnly(contents.classes().keySet())) {
       addExcluded(g, "runtime-lib", contents.classes().size(), corpus);
     } else if (ModSurfaceCommunity.isGameBuild(contents.classes().keySet())) {
       addExcluded(g, "game-build", contents.classes().size(), corpus);
     } else if (g.local && corpora.contains(ModSurfaceCommunity.LOCAL)
-        || g.project != null && corpora.contains(ModSurfaceCommunity.COMMUNITY)) {
+        || g.community && corpora.contains(ModSurfaceCommunity.COMMUNITY)
+        || g.mcarchive && corpora.contains(ModSurfaceCommunity.MCARCHIVE)) {
       boolean isFabric = contents.textEntries().containsKey("fabric.mod.json");
       boolean isServer = g.forcedServer || (meta != null && "server".equals(meta.side));
       String ns = isFabric ? NS_INTERMEDIARY : (isServer ? NS_SERVER : NS_CLIENT);
@@ -281,46 +301,5 @@ final class ModSurfaceB173Corpus {
     ExcludedEntry ex = new ExcludedEntry(g.displayName, reason, g.sha256, classes);
     ex.sourcePaths.addAll(g.sources);
     corpus.excluded.add(ex);
-  }
-
-  private static boolean isStationApiShell(String lower, ZipReader.ZipContents contents) {
-    if (lower.startsWith("stationapi-")) {
-      return true;
-    }
-    String fj = contents.textEntries().get("fabric.mod.json");
-    if (fj != null) {
-      Map<?, ?> root = JsonLite.asObject(JsonLite.parse(fj));
-      String id = root == null ? null : JsonLite.asString(root.get("id"));
-      return "stationapi".equals(id) || "fabricloader".equals(id);
-    }
-    return false;
-  }
-
-  private static boolean isLoaderArchive(String lower, ZipReader.ZipContents contents) {
-    if (lower.startsWith("modloader") || lower.startsWith("minecraftforge")
-        || lower.startsWith("audiomod") || lower.startsWith("shockahpi")
-        || lower.startsWith("playerapi") || lower.startsWith("guiapi")
-        || lower.contains("overrideapi") || lower.startsWith("id resolver")
-        || lower.startsWith("forgesapimp_") || lower.startsWith("fabric-loader")
-        || lower.startsWith("sponge-mixin") || lower.startsWith("babric-loom")
-        || lower.contains("toolbase.class-sapi")) {
-      return true;
-    }
-    String manifest = contents.textEntries().get("META-INF/MANIFEST.MF");
-    return manifest != null && manifest.contains("Premain-Class:");
-  }
-
-  private static boolean isRuntimeLibOnly(Set<String> classEntries) {
-    for (String entry : classEntries) {
-      if (!entry.startsWith("org/objectweb/asm/") && !entry.startsWith("org/apache/logging/")
-          && !entry.startsWith("org/slf4j/") && !entry.startsWith("com/google/")
-          && !entry.startsWith("org/apache/commons/") && !entry.startsWith("org/spongepowered/")
-          && !entry.startsWith("net/fabricmc/") && !entry.startsWith("de/matthiasmann/twl/")
-          && !entry.startsWith("org/simpleyaml/") && !entry.startsWith("com/sk89q/")
-          && !entry.startsWith("META-INF/")) {
-        return false;
-      }
-    }
-    return true;
   }
 }
