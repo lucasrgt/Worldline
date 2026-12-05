@@ -25,6 +25,8 @@ public final class WorldlineCli {
         try {
             if ("init".equals(arguments[0]))
                 return WorldlineProjectInit.run(Arrays.copyOfRange(arguments, 1, arguments.length), output);
+            if (DoctorCommand.handles(arguments))
+                return DoctorCommand.run(arguments);
             if ("doctor".equals(arguments[0]))
                 return WorldlineProjectDoctor.run(Arrays.copyOfRange(arguments, 1, arguments.length), output);
             if ("migrate".equals(arguments[0]))
@@ -125,6 +127,7 @@ public final class WorldlineCli {
     static int usage(PrintStream error) {
         error.println("usage: worldline init [--runtime=b1.7.3] [--loader=NAME] [--template=NAME] [--host-only]");
         error.println("   or: worldline doctor [tests/worldline]");
+        error.println("   or: worldline doctor <check|diff|profile|heal|report|integrity|triage> TARGET ...");
         error.println("   or: worldline migrate [--root=PATH]");
         error.println("   or: worldline verify-install [distribution-directory]");
         error.println("usage: worldline replay <bundle.wlrb>");

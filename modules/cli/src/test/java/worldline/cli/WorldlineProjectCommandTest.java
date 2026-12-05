@@ -15,9 +15,15 @@ public final class WorldlineProjectCommandTest {
         Path root = Files.createTempDirectory("worldline-project-command-");
         try { initializesAndDiagnoses(root); diagnosesPackageManagerFixture(root);
             diagnosesProductionPackageManagerInstance(root);
-            initializesGuiTemplate(root); migratesLegacySpecs(root); }
+            initializesGuiTemplate(root); migratesLegacySpecs(root); routesDoctorSubcommands(); }
         finally { delete(root); }
         System.out.println("WorldlineProjectCommandTest passed");
+    }
+    private static void routesDoctorSubcommands() {
+        for (String sub : new String[] {"check", "diff", "profile", "heal", "report", "integrity"})
+            require(DoctorCommand.handles(new String[] {"doctor", sub, "pack"}), "doctor " + sub + " routes");
+        require(!DoctorCommand.handles(new String[] {"doctor"}), "bare doctor stays the project diagnosis");
+        require(!DoctorCommand.handles(new String[] {"doctor", "tests/worldline"}), "project path stays");
     }
     private static void initializesGuiTemplate(Path root) throws Exception {
         Path target = root.resolve("gui/tests/worldline");
