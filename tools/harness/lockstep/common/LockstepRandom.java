@@ -46,9 +46,11 @@ public final class LockstepRandom {
   }
 
   public static Random createMod(Object owner, String type, int ordinal) {
-    if (script == null)
+    // A loader can run mod initializers before the twin reads the script (StationAPI's preLaunch
+    // event bus). Such a generator takes the PIN's loader.mod-seed, which is fixed before launch.
+    if (script == null && LockstepLoaderHooks.modSeed() == null)
       throw new IllegalStateException("mod Random created before the lockstep script: " + type);
-    Long base = script.modSeed != null ? script.modSeed : LockstepLoaderHooks.modSeed();
+    Long base = script != null && script.modSeed != null ? script.modSeed : LockstepLoaderHooks.modSeed();
     LockstepScript.require(base != null, "a mod Random needs the script header mod-seed: " + type);
     return new Random(base + fnv64(type) + ordinal);
   }
