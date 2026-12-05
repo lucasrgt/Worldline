@@ -41,12 +41,13 @@ public final class Protocol14EdgeSmoke {
     try {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, ACTOR, 4.5D, 60D, 4.5D,
-          new int[] {0, 1, 2}, new int[] {1, 323, 358},
-          new int[] {32, 1, 1}, new int[] {0, 0, 0});
+          new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8},
+          new int[] {1, 323, 358, 323, 323, 323, 323, 323, 323},
+          new int[] {64, 1, 1, 1, 1, 1, 1, 1, 1}, new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0});
       B173PlayerSeed.write(workspace, SILENT, 4.5D, 60D, 4.5D);
       actor.connect();
       actor.synchronizePose();
-      require(actor.awaitInventory().occupiedSlots() == 3, "edge inventory seed drift");
+      require(actor.awaitInventory().occupiedSlots() == 9, "edge inventory seed drift");
       RemoteChunkSnapshot initial = actor.awaitRemoteChunk(0, 0).chunkAt(0, 0);
       BlockPosition top = foundation(initial);
       actor.selectHeldSlot(0);
@@ -61,17 +62,26 @@ public final class Protocol14EdgeSmoke {
         actor.moveAndObserve(0D, 1D, 0D, 1);
         column++;
       }
-      actor.selectHeldSlot(1);
-      actor.look(-90F, 0F);
-      BlockPosition signCell = BlockFace.UP.adjacent(top);
-      actor.useHeldItemOnBlock(top, BlockFace.UP);
-      worldline.test.WorldlineSmokeAwait.awaitBlockMatching(
-          actor, signCell, value -> value.legacyId() == 63, "standing sign", 40);
-      RemoteSignText expectedSign = new RemoteSignText(
-          signCell, "World", "line", "M631", "edge");
-      B173Protocol14Access.reset(actor);
-      B173SignAccess.update(actor, expectedSign);
-      B173SignAccess.await(actor, expectedSign);
+      actor.sustainTicks(SETTLE_TICKS);
+      RemoteSignText expectedSign = null;
+      BlockPosition support = top;
+      for (int attempt = 0; attempt < SIGNS.length && expectedSign == null; attempt++) {
+        if (attempt > 0) {
+          actor.selectHeldSlot(0);
+          support = place(actor, support, BlockFace.EAST, 1);
+        }
+        actor.selectHeldSlot(SIGNS[attempt]);
+        actor.look(-90F, 0F);
+        BlockPosition signCell = BlockFace.UP.adjacent(support);
+        actor.useHeldItemOnBlock(support, BlockFace.UP);
+        worldline.test.WorldlineSmokeAwait.awaitBlockMatching(
+            actor, signCell, value -> value.legacyId() == 63, "standing sign", 40);
+        RemoteSignText edit = new RemoteSignText(signCell, "World", "line", "M631", "edge");
+        B173Protocol14Access.reset(actor);
+        B173SignAccess.update(actor, edit);
+        if (echoed(actor, edit)) expectedSign = edit;
+      }
+      require(expectedSign != null, "Packet130 sign update echo absent on every sign");
       actor.selectHeldSlot(2);
       actor.moveAndObserve(1D, 0D, 0D, 20);
       RemoteProtocol14Chain chain = B173Protocol14Access.awaitSignThenMap(actor, expectedSign);
@@ -110,6 +120,27 @@ public final class Protocol14EdgeSmoke {
       silent.close();
       server.close();
     }
+  }
+
+  /**
+   * Beta 1.7.3's PlayerInstance sends a changed block's TileEntity only when it is the chunk's
+   * one change that tick: with 2 to 9 changes its TileEntity loop reads the change count, not
+   * the changed positions, so the edited sign's Packet130 is never sent. A sign is edited once
+   * (the server then marks it non-editable), so a lost echo is retried on a fresh sign. Edits
+   * made right after the column is built were the ones that lost their echo, so the fixture
+   * first settles for 200 ticks.
+   */
+  private static final int SETTLE_TICKS = 200;
+  private static final int[] SIGNS = {1, 3, 4, 5, 6, 7, 8};
+
+  private static boolean echoed(B173WireClient actor, RemoteSignText edit) {
+    for (int tick = 0; tick < 40; tick++) {
+      for (RemoteSignText seen = B173SignAccess.poll(actor); seen != null;
+          seen = B173SignAccess.poll(actor))
+        if (seen.equals(edit)) return true;
+      actor.sustainTicks(1);
+    }
+    return false;
   }
 
   private static B173WireClient client(int port, String username, Duration timeout) {

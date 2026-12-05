@@ -30,3 +30,13 @@ rendering, a keep-alive nonce, Packet255 on timeout, or any packet format after 
 FRONT-07 owns deterministic map contents by seed and position.
 
 Frozen trace SHA-256: `222d8c1c1f4e3a309412c8ee0a503bf578887f121efcad6faac35285c67f48bc`.
+
+Determinism: Beta 1.7.3's `PlayerInstance.onUpdate` sends a changed block's TileEntity only
+when that block is the chunk's single change in the tick. With 2 to 9 changes its TileEntity
+loop decodes the change count instead of each changed position, so the edited sign's Packet130
+is never sent, although the saved sign holds the edited lines (1 of 577 rows in a qualify; 4 of
+12 first edits in replays). The lost echoes all came from edits made right after the stone
+column was built; after a 200-tick settle, 15 of 15 first edits were echoed. The smoke settles
+for 200 ticks, waits 40 ticks for the echo, and, since the server accepts one edit per sign,
+places a fresh sign one block east when vanilla drops the echo, up to 7 signs. The edited lines,
+the Packet130-before-Packet131 order and the frozen signal are unchanged.

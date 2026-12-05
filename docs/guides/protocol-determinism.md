@@ -366,6 +366,7 @@ the checked outcome stays exact. Each smoke's `MAP.md` gives its reason under `D
 | `m302-shovel-soft-breaks` | Gravel drops flint with p = 1/10 from the unseeded world RNG, and the signal names gravel `13` | 12 gravel in the inventory; the harvest repeats only on a flint drop until `13:1:0` arrives (`1e-12`) |
 | `m455-melee-pursuit-set` | A spawner places mobs up to 4 blocks away without ground, so a spawn past the 7x7 platform edge falls into the ocean and bobs with vertical steps only | Only a zombie and a skeleton whose Packet24 spawn lies over the platform are followed |
 | `m130-nether-login` | The unseeded first spawn moves the preloaded area, and `ChunkProviderHell.populate` does not reseed `hellRNG`, so Nether decorations follow the neighbour load order | `level.dat` spawn pinned to `(24, 64, 0)` before boot, as in m133 and m134 |
+| `m631-protocol14-edge-packets` | `PlayerInstance` sends a changed block's TileEntity only when it is the chunk's one change that tick (with 2 to 9 changes its loop reads the change count, not the positions), so the edited sign's Packet130 can be lost | A 200-tick settle before the edit, then a lost echo is retried on a fresh sign, up to 7 signs; each sign accepts one edit |
 
 Rejected proposals, each of which loosened a check: `m594` `hold<=5480` or `hold<=5600` (the poll
 could end before 2,400 ticks), `m555` accepting the first unlit sample, `m570` returning before the
