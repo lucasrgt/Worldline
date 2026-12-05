@@ -390,8 +390,9 @@ java -Xmx1g tools/harness/modscan/ModScan.java launcherpacks-fetch --era 1.2.5
 A rerun reads the build manifests back and downloads only files it does not have yet.
 
 On 2026-12-05 the fetcher found 5 Beta 1.7.3 builds (one excluded: its bundled game JAR is not
-Beta 1.7.3) and 62 1.2.5 builds from 32 packs. It downloaded 225 MB for Beta 1.7.3 and 1.7 GB for
-1.2.5 in about 1,000 requests and kept 28 and 373 distinct archives. Two 1.2.5 pack downloads were
+Beta 1.7.3) and 62 1.2.5 builds from 36 pack entries (the legacy and current Technic launchers
+list some packs twice). It downloaded 225 MB for Beta 1.7.3 and 1.7 GB for 1.2.5 in about 1,000
+requests and kept 28 and 373 distinct archives. Two 1.2.5 pack downloads were
 not zip archives and one was over 512 MiB. The censuses count 26 Beta 1.7.3 archives as 20 mods
 and 369 1.2.5 archives as 133 mods.
 
