@@ -363,6 +363,9 @@ the checked outcome stays exact. Each smoke's `MAP.md` gives its reason under `D
 | `b173-mushroom-random-tick-conformance-cycle` | Mushroom spread is a random tick (181 pairs per row) | 80 windows of 1,150 ticks per row (`1.6e-10`), child budget 7,200 s |
 | `b173-gold-shovel-harvest-lifecycle-cycle` | Gravel drops flint with p = 1/10 from the unseeded world RNG | The drop matrix accepts exactly gravel or flint |
 | `m360-fishing-catch-set` | Blind recasts | The reel waits for the bite velocity packet |
+| `m302-shovel-soft-breaks` | Gravel drops flint with p = 1/10 from the unseeded world RNG, and the signal names gravel `13` | 12 gravel in the inventory; the harvest repeats only on a flint drop until `13:1:0` arrives (`1e-12`) |
+| `m455-melee-pursuit-set` | A spawner places mobs up to 4 blocks away without ground, so a spawn past the 7x7 platform edge falls into the ocean and bobs with vertical steps only | Only a zombie and a skeleton whose Packet24 spawn lies over the platform are followed |
+| `m130-nether-login` | The unseeded first spawn moves the preloaded area, and `ChunkProviderHell.populate` does not reseed `hellRNG`, so Nether decorations follow the neighbour load order | `level.dat` spawn pinned to `(24, 64, 0)` before boot, as in m133 and m134 |
 
 Rejected proposals, each of which loosened a check: `m594` `hold<=5480` or `hold<=5600` (the poll
 could end before 2,400 ticks), `m555` accepting the first unlit sample, `m570` returning before the
