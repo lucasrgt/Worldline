@@ -208,8 +208,8 @@ final class LockstepScript {
         boolean setup = tick == 0 && op.length > 0 && (op[0].equals("nbt") || op[0].equals("fault-file"));
         require(setup || tick >= 1 && tick <= script.ticks, "input tick out of range: " + tick);
         List<String[]> list = script.inputs.computeIfAbsent(tick, key -> new ArrayList<>());
-        if (script.version < 2 || op.length < 2 || !LockstepPlayerInputs.OPS.contains(op[0])
-            || !op[1].contains("..")) {
+        // a client range: world inputs never have one, their first argument is an x offset
+        if (script.version < 2 || op.length < 2 || !op[1].contains("..")) {
           list.add(op);
           continue;
         }

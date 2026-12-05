@@ -69,11 +69,11 @@ enum otherdim -1 1
 enum fluidid 8 10
 enum badflag bad
 enum leveltype default flat default_1_1
-enum simpleop logout look flying steer drop use-air close respawn wake swing abilities stop-use
+enum simpleop logout look flying steer drop use-air close respawn wake swing abilities stop-use eof
 enum moveop move movelook
 enum digop dig-start dig-finish dig-status
 enum targetop attack interact
-enum playerop tp logout move look movelook flying steer slot dig-start dig-finish dig-status drop place use-air attack interact click close respawn chat sneak wake swing sign pset pitem pspawn enchant stop-use sprint creative-slot abilities
+enum playerop tp logout eof move look movelook flying steer slot dig-start dig-finish dig-status drop place use-air attack interact click close respawn chat sneak wake swing sign pset pitem pspawn enchant stop-use sprint creative-slot abilities
 enum flagop sneak sprint
 enum difficulty 0 1 2 3
 type savefile /level|level-new|ops|banned-players|banned-ips|white-list|player-tmp|player:[A-Za-z0-9_]+/
@@ -111,6 +111,7 @@ line config2 v2-3 once
   time= longs
   rain= longs
   thunder= longs
+  max-players= uint ?
 line config2 v4 once
   nether= bool01
   end= bool01
@@ -122,6 +123,7 @@ line config2 v4 once
   time= longs
   rain= longs
   thunder= longs
+  max-players= uint ?
 line loader v3-4
   id descriptor
   sha sha256
@@ -216,6 +218,21 @@ line i set
   z int
   id int
   meta int
+  dim= nether ? v2-3
+  dim= otherdim ? v4
+  ok bool01
+# fill: the absolute box, the block, and how many cells changed; ok when any did
+line i fill noscan
+  'fill'
+  x1 int
+  y1 int
+  z1 int
+  x2 int
+  y2 int
+  z2 int
+  id int
+  meta int
+  changed uint
   dim= nether ? v2-3
   dim= otherdim ? v4
   ok bool01

@@ -118,7 +118,7 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->37<!-- /worldlin
 | `client-script` | 1–5 | stable | client script generators; `tools/harness/clientstep/evidence`, 1.2.5 client cases |
 | `client-trace` | 1–5 | stable | `tools/harness/clientstep`; `basics.trace` |
 | `client-net` | 1 | stable | the connect-mode transcript; `clientstep/evidence/connect/*.net` |
-| `wire-trace` | 2 | stable | `tools/harness/wire`; the four `session.trace` files |
+| `wire-trace` | 2 | stable | `tools/harness/wire`; every `session.trace` file |
 | `wire-client-state` | 1 | stable | the wire client stage lines; `client-state.txt` |
 | `terrain-trace` | 1–2 | stable | `tools/harness/terrain`; no frozen body, only hashes |
 | `terrain-seeds`, `terrain-cases` | 1 | stable | the worldgen seed and targeted-case lists |
