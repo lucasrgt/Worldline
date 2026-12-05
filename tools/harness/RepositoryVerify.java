@@ -58,6 +58,8 @@ final class RepositoryVerify {
                 harness(test);
             run(Arrays.asList("java", "-Xmx1g", "tools/harness/modscan/ModScan.java", "self-test")); });
         report.step("cross-oracle", () -> harness("CrossCheck"));
+        report.step("realtime-bands",
+                () -> run(Arrays.asList("java", "-Xmx1g", "tools/harness/realtime/RealtimeOracle.java", "check")));
         report.step("contracts",
                 () -> run(Arrays.asList("java", "-Xmx1g", "tools/contracts/Contracts.java", "check")));
         report.step("pack-doctor", () -> run(Arrays.asList("python3", "-B", "tools/packdoctor/run_tests.py",
