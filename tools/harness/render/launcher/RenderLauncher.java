@@ -220,7 +220,8 @@ public final class RenderLauncher extends URLClassLoader {
         || name.startsWith("org.xml.")
         || name.startsWith("org.ietf.")
         || name.startsWith("org.jacoco.")
-        || name.startsWith("worldline.render.bridge.");
+        || name.startsWith("worldline.render.bridge.")
+        || (!name.contains(".") && name.endsWith("Hooks")); // sensitivity hooks on the boot class path
   }
 
   private static boolean own(String name) {

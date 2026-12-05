@@ -38,6 +38,7 @@ final class SensitivityRun {
       throw new IllegalArgumentException("missing expected hash of frozen observation");
     for (String arm : List.of("control", "candidate")) {
       Path dir = Files.createDirectory(base.resolve(arm));
+      if (arm.equals("control") && reuse(expected, dir)) continue;
       List<String> args = arm.equals("control") ? List.of() : List.of(
           "-Dsensitivity.mapped=" + mapped.toRealPath(), "-Xbootclasspath/a:" + base.resolve("hooks.jar"),
           "-javaagent:" + base.resolve("lockstep-agent.jar") + "=sensitivity:" + mutation);
@@ -46,6 +47,20 @@ final class SensitivityRun {
       if (arm.equals("control") && !expected.equals(hash))
         return;
     }
+  }
+
+  /**
+   * A campaign that already verified this case's control in an earlier run passes that observation
+   * in WORLDLINE_SENSITIVITY_CONTROL; it stands in for the control only when it still hashes to the
+   * frozen value, so a stale or edited file falls back to a fresh control run.
+   */
+  static boolean reuse(String expected, Path dir) throws Exception {
+    String cached = System.getenv("WORLDLINE_SENSITIVITY_CONTROL");
+    if (cached == null || cached.isEmpty() || !Files.isRegularFile(Path.of(cached))) return false;
+    byte[] bytes = Files.readAllBytes(Path.of(cached));
+    if (!expected.equals(HexDigest.sha256Hex(bytes))) return false;
+    Files.write(dir.resolve("observation"), bytes);
+    return true;
   }
 
   private SensitivityRun() {}

@@ -26,6 +26,7 @@ final class AtlasOps {
   static int apply(String mutant, Site site, MethodNode method) {
     if (!method.name.equals(site.method) || !method.desc.equals(site.desc)) return 0;
     String k = site.kind;
+    if (k.startsWith("lz-")) return AtlasLazuliOps.apply(mutant, site, method);
     if (k.equals("arg-int") || k.equals("arg-int-nz"))
       return wrapArgInt(mutant, site, method, k.equals("arg-int-nz"));
     if (k.equals("arg-flt")) return wrapArgFloat(mutant, site, method);

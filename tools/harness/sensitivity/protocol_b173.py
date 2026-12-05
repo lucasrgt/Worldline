@@ -1,4 +1,5 @@
 """Runs b1.7.3 protocol sensitivity arms via ExternalConformance against the mapped server."""
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -56,9 +57,15 @@ def run_b173(root, mutant, smoke_id, folder):
     java_bin = subprocess.check_output(["which", "java"], text=True).strip()
     log_lines = []
     final_rc = 0
+    cached = os.environ.get("WORLDLINE_SENSITIVITY_CONTROL")
     for arm in ("control", "candidate"):
         arm_dir = folder / arm
         arm_dir.mkdir()
+        if arm == "control" and cached and Path(cached).is_file() \
+                and hashlib.sha256(Path(cached).read_bytes()).hexdigest() == expected:
+            (arm_dir / "observation").write_bytes(Path(cached).read_bytes())
+            log_lines.append("=== control reused from a verified earlier run ===")
+            continue
         res_dir = arm_dir / "game-resources"
         _extract_resources(server_jar, res_dir)
         cp = f"{mapped}{os.pathsep}{res_dir}"

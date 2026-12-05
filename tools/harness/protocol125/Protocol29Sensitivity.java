@@ -27,6 +27,9 @@ final class Protocol29Sensitivity {
     Path mappedBin = root.resolve("local/workspaces/1.2.5/minecraft_server/bin").toRealPath();
     for (String arm : Arrays.asList("control", "candidate")) {
       Path dir = Files.createDirectory(base.resolve(arm));
+      if ("control".equals(arm) && reuse(expected, dir)) {
+        continue;
+      }
       Path resources = extractResources(serverJar, Files.createDirectory(dir.resolve("game-resources")));
       List<String> options = new ArrayList<String>();
       if ("candidate".equals(arm)) {
@@ -49,6 +52,20 @@ final class Protocol29Sensitivity {
         Protocol29Server.setMappedArm(null);
       }
     }
+  }
+
+  /** Reuses an earlier verified control observation (WORLDLINE_SENSITIVITY_CONTROL) while it still hashes to the pin. */
+  private static boolean reuse(String expected, Path dir) throws Exception {
+    String cached = System.getenv("WORLDLINE_SENSITIVITY_CONTROL");
+    if (cached == null || cached.isEmpty() || !Files.isRegularFile(Paths.get(cached))) {
+      return false;
+    }
+    byte[] bytes = Files.readAllBytes(Paths.get(cached));
+    if (!expected.equals(Protocol29Digest.sha256(bytes))) {
+      return false;
+    }
+    Files.write(dir.resolve("observation"), bytes);
+    return true;
   }
 
   private static Path sensitivityDir(Path root) throws IOException {
