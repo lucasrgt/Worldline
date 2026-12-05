@@ -1,0 +1,355 @@
+lockstep-script 3
+# First-party surface script: every registered mod block placed on a support, activated and dug,
+# every mod item given and used, every mod entity spawned and hit, player save and /save-all.
+seed 17320189000
+rand-seed 17320189001
+dist-seed 17320189002
+math-seed 17320189003
+entity-seed 17320189004
+container-seed 17320189005
+nether-rand-seed 17320189006
+nether-dist-seed 17320189007
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+time 0
+ticks 409
+digest-every 50
+loader fabric-loader-0.19.3 73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958
+loader babric-intermediary-b1.7.3 c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15
+loader stationapi-2.0.0-alpha.6.5 2f398b25df588026bc9a53d3fcca7e55a449e5aeda670023f3ccd6acab2a1978
+loader asm-9.10.1 ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb
+loader asm-analysis-9.10.1 dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc
+loader asm-commons-9.10.1 6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895
+loader asm-tree-9.10.1 3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b
+loader asm-util-9.10.1 1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c
+loader sponge-mixin-0.17.3 9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12f53fae89d99d41
+loader log4j-api-2.17.2 09351b5a03828f369cdcff76f4ed39e6a6fc20f24f046935d0b28ef5152f8ce4
+loader log4j-core-2.17.2 5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646
+loader log4j-slf4j18-impl-2.17.2 1696ef4dd26a6c2b8a11646882e5210ccb9887600f317b153f9963b629f23c06
+loader slf4j-api-2.0.9 0818930dc8d7debb403204611691da58e49d42c50b6ffcfdce02dadb7c3c2b6c
+loader guava-33.2.1 452b2d9787b7d366fa8cf5ed9a1c40404542d05effa7a598da03bbbbb76d9f31
+loader failureaccess-1.0.2 8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064
+loader gson-2.10.1 4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593
+loader commons-lang3-3.12.0 d919d904486c037f8d193412da0c92e22a9fa24230b9d67a57855c5c31c7e94e
+loader commons-io-2.11.0 961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c723cea9bc210908
+mod spookysquashlands-0.3.0-b1.7.3 6d883583f2405dba4c6d1e20ee9c5bd714bf7194f72f811a5de9b0e6e8f97f70
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 17320189008
+@ 4 login 1 alice 1
+@ 7 login 2 bob 0
+@ 10 pitem 1 0 0 0 278 1 0
+@ 10 pitem 2 0 0 0 279 1 0
+@ 10 set -8 ~0 3 3 0
+@ 11 set -8 ~1 3 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.giant_pumpkin_top 0
+@ 11 set -6 ~0 3 3 0
+@ 12 set -6 ~1 3 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.giant_pumpkin_middle 0
+@ 12 set -4 ~0 3 3 0
+@ 13 set -7 ~1 3 4 0
+@ 13 set -4 ~1 3 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.giant_pumpkin_bottom 0
+@ 13 set -2 ~0 3 3 0
+@ 14 set -5 ~1 3 4 0
+@ 14 set -2 ~1 3 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_log 0
+@ 14 set 0 ~0 3 3 0
+@ 15 set -3 ~1 3 4 0
+@ 15 set 0 ~1 3 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_leaves 0
+@ 15 set 2 ~0 3 3 0
+@ 16 set -1 ~1 3 4 0
+@ 16 set 2 ~1 3 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_planks 0
+@ 16 set 4 ~0 3 3 0
+@ 17 set 1 ~1 3 4 0
+@ 17 set 4 ~1 3 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_sapling 0
+@ 17 set 6 ~0 3 3 0
+@ 18 set 3 ~1 3 4 0
+@ 18 set 6 ~1 3 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.spike_pumpkin 0
+@ 18 set -8 ~0 5 3 0
+@ 19 set 5 ~1 3 4 0
+@ 19 set -8 ~1 5 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_log 0
+@ 19 set -6 ~0 5 3 0
+@ 20 set 7 ~1 3 4 0
+@ 20 set -6 ~1 5 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_leaves 0
+@ 20 set -4 ~0 5 3 0
+@ 21 set -7 ~1 5 4 0
+@ 21 set -4 ~1 5 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_planks 0
+@ 21 set -2 ~0 5 3 0
+@ 22 set -5 ~1 5 4 0
+@ 22 set -2 ~1 5 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_sapling 0
+@ 22 set 0 ~0 5 3 0
+@ 23 set -3 ~1 5 4 0
+@ 23 set 0 ~1 5 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.solid_ice 0
+@ 23 set 2 ~0 5 3 0
+@ 24 set -1 ~1 5 4 0
+@ 24 set 2 ~1 5 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.frozen_pumpkin 0
+@ 24 set 4 ~0 5 3 0
+@ 25 set 1 ~1 5 4 0
+@ 25 set 4 ~1 5 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_pumpkin 0
+@ 25 set 6 ~0 5 3 0
+@ 26 set 3 ~1 5 4 0
+@ 26 set 6 ~1 5 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_log 0
+@ 26 set -8 ~0 7 3 0
+@ 27 set 5 ~1 5 4 0
+@ 27 set -8 ~1 7 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_leaves 0
+@ 27 set -6 ~0 7 3 0
+@ 28 set 7 ~1 5 4 0
+@ 28 set -6 ~1 7 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_planks 0
+@ 28 set -4 ~0 7 3 0
+@ 29 set -7 ~1 7 4 0
+@ 29 set -4 ~1 7 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_sapling 0
+@ 30 set -5 ~1 7 4 0
+@ 31 set -3 ~1 7 4 0
+@ 35 pset 2 1 1 0 0 0
+@ 35 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.giant_pumpkin_top 0
+@ 37 place 2 1 0 0 1
+@ 39 click 2 0 0 0
+@ 40 close 2
+@ 42 pset 2 1 1 0 0 0
+@ 42 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.giant_pumpkin_middle 0
+@ 44 place 2 1 0 0 1
+@ 46 click 2 0 0 0
+@ 47 close 2
+@ 49 pset 2 1 1 0 0 0
+@ 49 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.giant_pumpkin_bottom 0
+@ 51 place 2 1 0 0 1
+@ 53 click 2 0 0 0
+@ 54 close 2
+@ 56 pset 2 1 1 0 0 0
+@ 56 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_log 0
+@ 58 place 2 1 0 0 1
+@ 60 click 2 0 0 0
+@ 61 close 2
+@ 63 pset 2 1 1 0 0 0
+@ 63 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_leaves 0
+@ 65 place 2 1 0 0 1
+@ 67 click 2 0 0 0
+@ 68 close 2
+@ 70 pset 2 1 1 0 0 0
+@ 70 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_planks 0
+@ 72 place 2 1 0 0 1
+@ 74 click 2 0 0 0
+@ 75 close 2
+@ 77 pset 2 1 1 0 0 0
+@ 77 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_sapling 0
+@ 79 place 2 1 0 0 1
+@ 81 click 2 0 0 0
+@ 82 close 2
+@ 84 pset 2 1 1 0 0 0
+@ 84 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.spike_pumpkin 0
+@ 86 place 2 1 0 0 1
+@ 88 click 2 0 0 0
+@ 89 close 2
+@ 91 pset 2 1 1 0 0 0
+@ 91 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_log 0
+@ 93 place 2 1 0 0 1
+@ 95 click 2 0 0 0
+@ 96 close 2
+@ 98 pset 2 1 1 0 0 0
+@ 98 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_leaves 0
+@ 100 place 2 1 0 0 1
+@ 102 click 2 0 0 0
+@ 103 close 2
+@ 105 pset 2 1 1 0 0 0
+@ 105 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_planks 0
+@ 107 place 2 1 0 0 1
+@ 109 click 2 0 0 0
+@ 110 close 2
+@ 112 pset 2 1 1 0 0 0
+@ 112 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_sapling 0
+@ 114 place 2 1 0 0 1
+@ 116 click 2 0 0 0
+@ 117 close 2
+@ 119 pset 2 1 1 0 0 0
+@ 119 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.solid_ice 0
+@ 121 place 2 1 0 0 1
+@ 123 click 2 0 0 0
+@ 124 close 2
+@ 126 pset 2 1 1 0 0 0
+@ 126 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.frozen_pumpkin 0
+@ 128 place 2 1 0 0 1
+@ 130 click 2 0 0 0
+@ 131 close 2
+@ 133 pset 2 1 1 0 0 0
+@ 133 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_pumpkin 0
+@ 135 place 2 1 0 0 1
+@ 137 click 2 0 0 0
+@ 138 close 2
+@ 140 pset 2 1 1 0 0 0
+@ 140 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_log 0
+@ 142 place 2 1 0 0 1
+@ 144 click 2 0 0 0
+@ 145 close 2
+@ 147 pset 2 1 1 0 0 0
+@ 147 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_leaves 0
+@ 149 place 2 1 0 0 1
+@ 151 click 2 0 0 0
+@ 152 close 2
+@ 154 pset 2 1 1 0 0 0
+@ 154 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_planks 0
+@ 156 place 2 1 0 0 1
+@ 158 click 2 0 0 0
+@ 159 close 2
+@ 161 pset 2 1 1 0 0 0
+@ 161 pset 2 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_sapling 0
+@ 163 place 2 1 0 0 1
+@ 165 click 2 0 0 0
+@ 166 close 2
+@ 168 slot 1 0
+@ 170 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.giant_pumpkin_top 0
+@ 171 dig-start 1 1 0 0 1
+@ 175 dig-finish 1 1 0 0 1
+@ 177 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.giant_pumpkin_middle 0
+@ 178 dig-start 1 1 0 0 1
+@ 182 dig-finish 1 1 0 0 1
+@ 184 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.giant_pumpkin_bottom 0
+@ 185 dig-start 1 1 0 0 1
+@ 189 dig-finish 1 1 0 0 1
+@ 191 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_log 0
+@ 192 dig-start 1 1 0 0 1
+@ 196 dig-finish 1 1 0 0 1
+@ 198 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_leaves 0
+@ 199 dig-start 1 1 0 0 1
+@ 203 dig-finish 1 1 0 0 1
+@ 205 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_planks 0
+@ 206 dig-start 1 1 0 0 1
+@ 210 dig-finish 1 1 0 0 1
+@ 212 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.plains_sapling 0
+@ 213 dig-start 1 1 0 0 1
+@ 217 dig-finish 1 1 0 0 1
+@ 219 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.spike_pumpkin 0
+@ 220 dig-start 1 1 0 0 1
+@ 224 dig-finish 1 1 0 0 1
+@ 226 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_log 0
+@ 227 dig-start 1 1 0 0 1
+@ 231 dig-finish 1 1 0 0 1
+@ 233 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_leaves 0
+@ 234 dig-start 1 1 0 0 1
+@ 238 dig-finish 1 1 0 0 1
+@ 240 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_planks 0
+@ 241 dig-start 1 1 0 0 1
+@ 245 dig-finish 1 1 0 0 1
+@ 247 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.swamp_sapling 0
+@ 248 dig-start 1 1 0 0 1
+@ 252 dig-finish 1 1 0 0 1
+@ 254 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.solid_ice 0
+@ 255 dig-start 1 1 0 0 1
+@ 259 dig-finish 1 1 0 0 1
+@ 261 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.frozen_pumpkin 0
+@ 262 dig-start 1 1 0 0 1
+@ 266 dig-finish 1 1 0 0 1
+@ 268 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_pumpkin 0
+@ 269 dig-start 1 1 0 0 1
+@ 273 dig-finish 1 1 0 0 1
+@ 275 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_log 0
+@ 276 dig-start 1 1 0 0 1
+@ 280 dig-finish 1 1 0 0 1
+@ 282 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_leaves 0
+@ 283 dig-start 1 1 0 0 1
+@ 287 dig-finish 1 1 0 0 1
+@ 289 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_planks 0
+@ 290 dig-start 1 1 0 0 1
+@ 294 dig-finish 1 1 0 0 1
+@ 296 pset 1 1 0 0 spookysquashlands-0.3.0-b1.7.3:spookysquashlands.jungle_sapling 0
+@ 297 dig-start 1 1 0 0 1
+@ 301 dig-finish 1 1 0 0 1
+@ 303 pitem 2 0 0 0 minecraft:tile.spookysquashlands.giant_pumpkin_top 4 0
+@ 304 slot 2 1
+@ 305 use-air 2
+@ 306 use -4 ~0 -3 1 minecraft:tile.spookysquashlands.giant_pumpkin_top 1 0
+@ 306 pitem 2 0 0 0 minecraft:tile.spookysquashlands.giant_pumpkin_middle 4 0
+@ 307 item -4 ~1 -3 minecraft:tile.spookysquashlands.giant_pumpkin_top 1 0
+@ 307 slot 2 1
+@ 308 use-air 2
+@ 309 use -3 ~0 -3 1 minecraft:tile.spookysquashlands.giant_pumpkin_middle 1 0
+@ 309 pitem 2 0 0 0 minecraft:tile.spookysquashlands.giant_pumpkin_bottom 4 0
+@ 310 item -3 ~1 -3 minecraft:tile.spookysquashlands.giant_pumpkin_middle 1 0
+@ 310 slot 2 1
+@ 311 use-air 2
+@ 312 use -2 ~0 -3 1 minecraft:tile.spookysquashlands.giant_pumpkin_bottom 1 0
+@ 312 pitem 2 0 0 0 minecraft:tile.spookysquashlands.plains_log 4 0
+@ 313 item -2 ~1 -3 minecraft:tile.spookysquashlands.giant_pumpkin_bottom 1 0
+@ 313 slot 2 1
+@ 314 use-air 2
+@ 315 use -1 ~0 -3 1 minecraft:tile.spookysquashlands.plains_log 1 0
+@ 315 pitem 2 0 0 0 minecraft:tile.spookysquashlands.plains_leaves 4 0
+@ 316 item -1 ~1 -3 minecraft:tile.spookysquashlands.plains_log 1 0
+@ 316 slot 2 1
+@ 317 use-air 2
+@ 318 use 0 ~0 -3 1 minecraft:tile.spookysquashlands.plains_leaves 1 0
+@ 318 pitem 2 0 0 0 minecraft:tile.spookysquashlands.plains_planks 4 0
+@ 319 item 0 ~1 -3 minecraft:tile.spookysquashlands.plains_leaves 1 0
+@ 319 slot 2 1
+@ 320 use-air 2
+@ 321 use 1 ~0 -3 1 minecraft:tile.spookysquashlands.plains_planks 1 0
+@ 321 pitem 2 0 0 0 minecraft:tile.spookysquashlands.plains_sapling 4 0
+@ 322 item 1 ~1 -3 minecraft:tile.spookysquashlands.plains_planks 1 0
+@ 322 slot 2 1
+@ 323 use-air 2
+@ 324 use 2 ~0 -3 1 minecraft:tile.spookysquashlands.plains_sapling 1 0
+@ 324 pitem 2 0 0 0 minecraft:tile.spookysquashlands.spike_pumpkin 4 0
+@ 325 item 2 ~1 -3 minecraft:tile.spookysquashlands.plains_sapling 1 0
+@ 325 slot 2 1
+@ 326 use-air 2
+@ 327 use 3 ~0 -3 1 minecraft:tile.spookysquashlands.spike_pumpkin 1 0
+@ 327 pitem 2 0 0 0 minecraft:tile.spookysquashlands.swamp_log 4 0
+@ 328 item 3 ~1 -3 minecraft:tile.spookysquashlands.spike_pumpkin 1 0
+@ 328 slot 2 1
+@ 329 use-air 2
+@ 330 use -4 ~0 -4 1 minecraft:tile.spookysquashlands.swamp_log 1 0
+@ 330 pitem 2 0 0 0 minecraft:tile.spookysquashlands.swamp_leaves 4 0
+@ 331 item -4 ~1 -4 minecraft:tile.spookysquashlands.swamp_log 1 0
+@ 331 slot 2 1
+@ 332 use-air 2
+@ 333 use -3 ~0 -4 1 minecraft:tile.spookysquashlands.swamp_leaves 1 0
+@ 333 pitem 2 0 0 0 minecraft:tile.spookysquashlands.swamp_planks 4 0
+@ 334 item -3 ~1 -4 minecraft:tile.spookysquashlands.swamp_leaves 1 0
+@ 334 slot 2 1
+@ 335 use-air 2
+@ 336 use -2 ~0 -4 1 minecraft:tile.spookysquashlands.swamp_planks 1 0
+@ 336 pitem 2 0 0 0 minecraft:tile.spookysquashlands.swamp_sapling 4 0
+@ 337 item -2 ~1 -4 minecraft:tile.spookysquashlands.swamp_planks 1 0
+@ 337 slot 2 1
+@ 338 use-air 2
+@ 339 use -1 ~0 -4 1 minecraft:tile.spookysquashlands.swamp_sapling 1 0
+@ 339 pitem 2 0 0 0 minecraft:tile.spookysquashlands.solid_ice 4 0
+@ 340 item -1 ~1 -4 minecraft:tile.spookysquashlands.swamp_sapling 1 0
+@ 340 slot 2 1
+@ 341 use-air 2
+@ 342 use 0 ~0 -4 1 minecraft:tile.spookysquashlands.solid_ice 1 0
+@ 342 pitem 2 0 0 0 minecraft:tile.spookysquashlands.frozen_pumpkin 4 0
+@ 343 item 0 ~1 -4 minecraft:tile.spookysquashlands.solid_ice 1 0
+@ 343 slot 2 1
+@ 344 use-air 2
+@ 345 use 1 ~0 -4 1 minecraft:tile.spookysquashlands.frozen_pumpkin 1 0
+@ 345 pitem 2 0 0 0 minecraft:tile.spookysquashlands.jungle_pumpkin 4 0
+@ 346 item 1 ~1 -4 minecraft:tile.spookysquashlands.frozen_pumpkin 1 0
+@ 346 slot 2 1
+@ 347 use-air 2
+@ 348 use 2 ~0 -4 1 minecraft:tile.spookysquashlands.jungle_pumpkin 1 0
+@ 348 pitem 2 0 0 0 minecraft:tile.spookysquashlands.jungle_log 4 0
+@ 349 item 2 ~1 -4 minecraft:tile.spookysquashlands.jungle_pumpkin 1 0
+@ 349 slot 2 1
+@ 350 use-air 2
+@ 351 use 3 ~0 -4 1 minecraft:tile.spookysquashlands.jungle_log 1 0
+@ 351 pitem 2 0 0 0 minecraft:tile.spookysquashlands.jungle_leaves 4 0
+@ 352 item 3 ~1 -4 minecraft:tile.spookysquashlands.jungle_log 1 0
+@ 352 slot 2 1
+@ 353 use-air 2
+@ 354 use -4 ~0 -5 1 minecraft:tile.spookysquashlands.jungle_leaves 1 0
+@ 354 pitem 2 0 0 0 minecraft:tile.spookysquashlands.jungle_planks 4 0
+@ 355 item -4 ~1 -5 minecraft:tile.spookysquashlands.jungle_leaves 1 0
+@ 355 slot 2 1
+@ 356 use-air 2
+@ 357 use -3 ~0 -5 1 minecraft:tile.spookysquashlands.jungle_planks 1 0
+@ 357 pitem 2 0 0 0 minecraft:tile.spookysquashlands.jungle_sapling 4 0
+@ 358 item -3 ~1 -5 minecraft:tile.spookysquashlands.jungle_planks 1 0
+@ 358 slot 2 1
+@ 359 use-air 2
+@ 360 use -2 ~0 -5 1 minecraft:tile.spookysquashlands.jungle_sapling 1 0
+@ 361 item -2 ~1 -5 minecraft:tile.spookysquashlands.jungle_sapling 1 0
+@ 368 spawn -8 ~1 -12 spookysquashlands-0.3.0-b1.7.3:spookysquashlands:spooky_scary_skeleton 0
+@ 373 pspawn 1 1 0 1 spookysquashlands-0.3.0-b1.7.3:spookysquashlands:spooky_scary_skeleton 0
+@ 375 attack 1 spooky_scary_skeleton
+@ 377 interact 2 spooky_scary_skeleton
+@ 389 logout 2
+@ 393 chat 1 /save-all
