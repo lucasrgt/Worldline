@@ -11,8 +11,8 @@ PAGE = Path(__file__).resolve().parent / "page"
 def html(report):
     data = json.dumps(report, sort_keys=True, ensure_ascii=True).replace("</", "<\\/")
     scope = report["scope"]
-    title = f"Pack Doctor · {report['pack']['name']}" + (f" · {scope['author']}" if scope else "")
-    subtitle = (f"Private report for {scope['author']}" if scope else "Pack checkup") + \
+    title = f"Doctor · {report['pack']['name']}" + (f" · {scope['author']}" if scope else "")
+    subtitle = (f"Private report for {scope['author']}" if scope else ("Optimization lab" if report.get("profile") else "Checkup")) + \
         f" · {report['pack']['era']} · base {report['pack']['base']}"
     if report["baseline"]:
         subtitle += f" · compared with {report['baseline']['pack']}"
@@ -21,11 +21,12 @@ def html(report):
             "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; "
             "style-src 'unsafe-inline'; script-src 'unsafe-inline'\">"
             f"<title>{escape(title)}</title><style>{(PAGE / 'report.css').read_text()}</style></head><body>"
-            f"<header><div class=\"wrap\"><div><small>Worldline Pack Doctor</small><h1>{escape(report['pack']['name'])}"
+            f"<header><div class=\"wrap\"><div><small>Worldline Doctor</small><h1>{escape(report['pack']['name'])}"
             f"</h1><div>{escape(subtitle)}</div></div><button id=\"theme\" type=\"button\">Theme</button></div></header>"
             "<div class=\"wrap\"><main id=\"main\"><noscript>This report needs JavaScript; report.json holds the same "
             "data.</noscript></main></div>"
             f"<script type=\"application/json\" id=\"report-data\">{data}</script>"
+            f"<script>{(PAGE / 'profile.js').read_text()}</script>"
             f"<script>{(PAGE / 'report.js').read_text()}</script></body></html>\n")
 
 

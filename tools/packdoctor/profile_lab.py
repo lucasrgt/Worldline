@@ -6,11 +6,12 @@ its trace hash and per-tick times. The verdict has two parts:
   differing trace line), unstable when two runs of the same build disagree;
 - cost: robust when every round moves the same way and the median change is larger than twice the noise,
   contextual when the direction holds but the change is within the noise, inconclusive otherwise.
-An optional activation pattern must appear in every B run's log, so a fast path that never ran cannot count."""
+An optional activation pattern must appear in every B run's log, so a fast path that never ran cannot count.
+With the phase clock or JFR on, every run also gives per-phase, allocation and GC metrics, judged the same way
+(lab_metrics), and a mod and type attribution with a flame graph (profiling, flame)."""
 
 from dataclasses import dataclass, field
 from hashlib import sha256
-import json
 from pathlib import Path
 import re
 from statistics import median
@@ -28,6 +29,7 @@ class Sample:
     boot_ms: int
     activated: bool = True
     ok: bool = True
+    metrics: dict = field(default_factory=dict)
 
     def tick_median(self):
         return median(self.ticks_ms) if self.ticks_ms else 0.0
@@ -50,9 +52,11 @@ class Verdict:
     boot_change_ms: float
     activation: str
     notes: list = field(default_factory=list)
+    instrumentation: str = "n/a"
 
 
-LAB_KEYS = {"name", "base", "a", "b", "rounds", "ticks", "script", "activation"}
+LAB_KEYS = {"name", "base", "a", "b", "rounds", "ticks", "script", "activation", "journey", "phases", "flame"}
+LAB_CHOICES = {"journey": ("server", "client"), "phases": ("on", "off"), "flame": ("on", "off")}
 
 
 def load_lab(path):
@@ -73,6 +77,9 @@ def load_lab(path):
     for key in ("a", "b", "base"):
         if key not in lab:
             raise ValueError(f"{path}: missing key: {key}")
+    for key, choices in LAB_CHOICES.items():
+        if key in lab and lab[key] not in choices:
+            raise ValueError(f"{path}: {key} must be one of {', '.join(choices)}: {lab[key]}")
     for key in ("a", "b", "script"):
         if key in lab:
             lab[key] = str((path.parent / lab[key]).resolve())
@@ -137,18 +144,35 @@ def judge(samples, first_difference=None, activation_wanted=False):
     return Verdict(behaviour, cost, change, noise, p99, rss, boot, activation, notes)
 
 
+# Trace lines that name the build rather than describe what it did: the run script's hash (the script lists the
+# archives) and the archive lines. Two builds of a mod always differ there, so behaviour is compared without them.
+BUILD_LINES = ("script ", "mod ")
+
+
+def behaviour_lines(path):
+    with Path(path).open(errors="replace") as source:
+        for number, line in enumerate(source, 1):
+            if not line.startswith(BUILD_LINES):
+                yield number, line
+
+
 def first_difference(trace_a, trace_b):
-    """The first line where two traces differ, as 'line N: A | B'."""
-    with Path(trace_a).open(errors="replace") as fa, Path(trace_b).open(errors="replace") as fb:
-        for number, (la, lb) in enumerate(zip(fa, fb), 1):
-            if la != lb:
-                return f"line {number}: {la.strip()[:120]} | {lb.strip()[:120]}"
+    """The first behaviour line where two traces differ, as 'line N: A | B'."""
+    for (number, la), (_, lb) in zip(behaviour_lines(trace_a), behaviour_lines(trace_b)):
+        if la != lb:
+            return f"line {number}: {la.strip()[:120]} | {lb.strip()[:120]}"
     return "one trace is a prefix of the other"
 
 
 def trace_hash(path):
+    """SHA-256 of a trace's behaviour lines (BUILD_LINES left out), or '' when the run wrote none."""
     path = Path(path)
-    return sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
+    if not path.is_file():
+        return ""
+    digest = sha256()
+    for _, line in behaviour_lines(path):
+        digest.update(line.encode())
+    return digest.hexdigest()
 
 
 def sample_of(side, round_, trial, measured, pattern):
@@ -158,30 +182,51 @@ def sample_of(side, round_, trial, measured, pattern):
                   activated, bool(measured.get("ok")) and trial.returncode == 0)
 
 
-def run(pack_a, pack_b, args, trial_fn, measure_fn):
-    """Run the rounds with TRIAL_FN(pack, label) -> Trial and MEASURE_FN(trial) -> dict; write the report."""
+def neutrality(verdict, samples, plain):
+    """Compare one run of A without the phase clock and JFR (PLAIN, a Trial) with the instrumented A runs."""
+    hashes = {s.trace_hash for s in samples if s.side == "A"}
+    verdict.instrumentation = "neutral" if hashes == {trace_hash(plain.trace)} else "changed"
+    if verdict.instrumentation == "changed":
+        verdict.notes.append("the uninstrumented run of A wrote a different trace: the measurement is not neutral")
+
+
+def run(pack_a, pack_b, args, trial_fn, measure_fn, extra_fn=None, plain_fn=None):
+    """Run the rounds with TRIAL_FN(pack, label) -> Trial, MEASURE_FN(trial) -> dict and, with the phase clock
+    or JFR on, EXTRA_FN(trial, side) -> (metrics, attribution, folded, ticks) and one PLAIN_FN(pack, label) run of
+    A without them; write profile.json and the page."""
+    import profile_report
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    samples, trials = [], {}
+    samples, trials, runs = [], {}, []
     for round_ in range(1, args.rounds + 1):
         for index, side in enumerate(ORDER):
             trial = trial_fn(pack_a if side == "A" else pack_b, f"r{round_}-{index}-{side}")
             trials.setdefault(side, trial)
-            samples.append(sample_of(side, round_, trial, measure_fn(trial), args.activation))
+            sample = sample_of(side, round_, trial, measure_fn(trial), args.activation)
+            if extra_fn:
+                metrics, attribution, folded, ticks = extra_fn(trial, side)
+                sample.metrics.update(metrics)
+                if ticks:  # the phase clock's tick roots: game time without the harness between ticks
+                    sample.ticks_ms = ticks
+                runs.append({"side": side, "attribution": attribution, "folded": folded})
+            samples.append(sample)
     difference = None
     if {s.trace_hash for s in samples if s.side == "A"} != {s.trace_hash for s in samples if s.side == "B"}:
         difference = first_difference(trials["A"].trace, trials["B"].trace)
     verdict = judge(samples, difference, bool(args.activation))
-    report = {"verdict": verdict.__dict__,
-              "samples": [{**s.__dict__, "ticks_ms": None, "tickMedianMs": s.tick_median(),
-                           "tickP99Ms": s.tick_p99()} for s in samples]}
-    (out / "profile.json").write_text(json.dumps(report, indent=1) + "\n")
+    if plain_fn:
+        neutrality(verdict, samples, plain_fn(pack_a, "plain-A"))
+    report = profile_report.build(args, verdict, samples, runs)
+    page = profile_report.write(out, report)
     print(summary(verdict))
+    for line in profile_report.phase_lines(report):
+        print(line)
+    print(page)
     return 0 if verdict.behaviour != "failed" else 1
 
 
 def summary(v):
     lines = [f"behaviour: {v.behaviour}", f"cost: {v.cost}  tick {v.tick_change:+.1%} (noise {v.noise:.1%}), "
              f"p99 {v.p99_change:+.1%}, RSS {v.rss_change_mb:+.0f} MB, boot {v.boot_change_ms:+.0f} ms",
-             f"activation: {v.activation}"]
+             f"activation: {v.activation}", f"instrumentation: {v.instrumentation}"]
     return "\n".join(lines + [f"note: {n}" for n in v.notes])
