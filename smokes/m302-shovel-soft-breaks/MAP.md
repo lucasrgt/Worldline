@@ -25,3 +25,5 @@ v1|server=official-b1.7.3|seed=17320110707|fixture=raised-stone+dirt3+sand12+gra
 
 Frozen semantic SHA-256:
 `83e1acd8df0e978483bdfe1199d46021b2f5b8a4908c646ca1045c002e7228d9`.
+
+Determinism: `BlockGravel` drops flint `318` instead of gravel `13` with `p = 1/10`, so `ShovelSoftBreaksSmoke` seeds 12 gravel and repeats the gravel harvest only when `318` drops until `13:1:0` is observed (`(1/10)^12 = 1e-12`).
