@@ -108,17 +108,20 @@ The <!-- worldline:value modsurface.125.local.uncovered -->3<!-- /worldline:valu
 
 ## Corpora
 
-A census names the corpora it counts with `--corpus` (`local`, `community` or
-`local,community`). Each corpus has its own ledger in the
+A census names the corpora it counts with `--corpus` (`local`, `community`, `mcarchive` or a
+comma-separated list such as `local,community`). Each corpus has its own ledger in the
 [`mod-surface`](../../contracts/formats/mod-surface.format) format. The community corpus is each
 Modrinth project's newest 1.2.5 file, fetched and stored locally as the
-[Beta 1.7.3 community corpus](mod-surface-b1.7.3.md#community-corpus) describes.
+[Beta 1.7.3 community corpus](mod-surface-b1.7.3.md#community-corpus) describes. The MCArchive
+corpus is every 1.2.5 file of every MCArchive mod, fetched and counted as the
+[Beta 1.7.3 MCArchive corpus](mod-surface-b1.7.3.md#mcarchive-corpus) describes.
 
 | Corpus | Ledger | Mods | Surfaces | Covered | `uncovered-client` | `uncovered-render-hook` | `uncovered-server` | `uncovered-unreachable-vanilla` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `local` | `mod-surface-1.2.5.tsv` | 5 | <!-- worldline:value modsurface.125.local.total -->1,851<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.covered_pct -->1,848 (99.8%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_client -->3<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_render_hook -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_server -->0<!-- /worldline:value --> | <!-- worldline:value modsurface.125.local.status.uncovered_unreachable_vanilla -->0<!-- /worldline:value --> |
 | `community` | `mod-surface-1.2.5-community.tsv` | 132 | <!-- worldline:value modsurface.125.community.total -->4,084<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.covered_pct -->4,012 (98.2%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_client -->51<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_render_hook -->15<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_server -->5<!-- /worldline:value --> | <!-- worldline:value modsurface.125.community.status.uncovered_unreachable_vanilla -->1<!-- /worldline:value --> |
 | `local,community` | `mod-surface-1.2.5-union.tsv` | 136 | <!-- worldline:value modsurface.125.union.total -->4,307<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.covered_pct -->4,234 (98.3%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_client -->52<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_render_hook -->15<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_server -->5<!-- /worldline:value --> | <!-- worldline:value modsurface.125.union.status.uncovered_unreachable_vanilla -->1<!-- /worldline:value --> |
+| `mcarchive` | `mod-surface-1.2.5-mcarchive.tsv` | 55 | <!-- worldline:value modsurface.125.mcarchive.total -->4,844<!-- /worldline:value --> | <!-- worldline:value modsurface.125.mcarchive.covered_pct -->4,787 (98.8%)<!-- /worldline:value --> | <!-- worldline:value modsurface.125.mcarchive.status.uncovered_client -->39<!-- /worldline:value --> | <!-- worldline:value modsurface.125.mcarchive.status.uncovered_render_hook -->8<!-- /worldline:value --> | <!-- worldline:value modsurface.125.mcarchive.status.uncovered_server -->9<!-- /worldline:value --> | <!-- worldline:value modsurface.125.mcarchive.status.uncovered_unreachable_vanilla -->1<!-- /worldline:value --> |
 
 The community corpus reaches **<!-- worldline:value modsurface.125.community_only -->2,456<!-- /worldline:value --> surfaces** that the local corpus does not (union minus
 local); <!-- worldline:value modsurface.125.gaps.total -->70<!-- /worldline:value --> of them are uncovered and listed in
@@ -133,6 +136,15 @@ surfaces moved to `covered-client-1.2.5` via frozen `cov-community-gaps-125` and
 `EntityPlayer#getBedOrientationInDegrees`), while unmodified vanilla methods in overwritten jar-mod
 classes (such as `ChunkProviderLoadOrGenerate` and `WorldInfo#setSpawnY`) dropped under
 method-level diffing.
+
+The MCArchive corpus reaches **<!-- worldline:value modsurface.125.mcarchive_only -->1,527<!-- /worldline:value --> surfaces** that neither the local nor the community
+corpus reaches. With them, the union of all three corpora holds <!-- worldline:value modsurface.125.all.total -->5,834<!-- /worldline:value --> surfaces,
+<!-- worldline:value modsurface.125.all.covered_pct -->5,725 (98.1%)<!-- /worldline:value --> covered and <!-- worldline:value modsurface.125.all.uncovered -->109<!-- /worldline:value --> uncovered. The <!-- worldline:value modsurface.125.mcarchive.gaps.total -->36<!-- /worldline:value --> uncovered ones are listed in
+[`mod-surface-gaps-1.2.5-mcarchive.tsv`](../../tools/harness/subsystems/mod-surface-gaps-1.2.5-mcarchive.tsv)
+(<!-- worldline:value modsurface.125.mcarchive.gaps.domain.client_simulation -->22<!-- /worldline:value --> `client-simulation`, <!-- worldline:value modsurface.125.mcarchive.gaps.domain.server_simulation -->8<!-- /worldline:value --> `server-simulation`, <!-- worldline:value modsurface.125.mcarchive.gaps.domain.rendering -->5<!-- /worldline:value --> `rendering`, <!-- worldline:value modsurface.125.mcarchive.gaps.domain.unreachable_vanilla -->1<!-- /worldline:value --> `unreachable-vanilla`), led by
+`SoundPool#addSound` (2), `Packet254ServerPing` (2) and `ModelBiped#renderCloak` overrides (2),
+then `ICommandListener`, the `IProgressUpdate` overrides, `ModelBiped#renderEars`,
+`RenderEngine#createTextureFromBytes` and `NibbleArrayReader` (1 each).
 
 Counting rules:
 
@@ -186,6 +198,7 @@ java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-1.2.5 \
   --server-mods <path-to-1.2.5-server-mods> \
   [--client-jacoco-xml .worldline/clientstep/1.2.5/coverage/report.xml] \
   [--community-dir local/mods-community/1.2.5 --corpus local|community|local,community]
+  [--mcarchive-dir local/mods-mcarchive/1.2.5 --corpus mcarchive]
 ```
 
 The gap list compares the local and union ledgers:
@@ -195,4 +208,18 @@ java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-gaps \
   --base tools/harness/subsystems/mod-surface-1.2.5.tsv \
   --with tools/harness/subsystems/mod-surface-1.2.5-union.tsv \
   --out tools/harness/subsystems/mod-surface-gaps-1.2.5.tsv
+```
+
+The MCArchive ledger and its gap list against the union:
+
+```text
+java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-1.2.5 --corpus mcarchive \
+  --mcarchive-dir local/mods-mcarchive/1.2.5 \
+  --client-jacoco-xml .worldline/clientstep/1.2.5/coverage/report.xml \
+  --out tools/harness/subsystems/mod-surface-1.2.5-mcarchive.tsv \
+  --local-dir local/reports/mod-surface-mcarchive/1.2.5-mcarchive
+java -Xmx1g tools/harness/modscan/ModScan.java mod-surface-gaps \
+  --base tools/harness/subsystems/mod-surface-1.2.5-union.tsv \
+  --with tools/harness/subsystems/mod-surface-1.2.5-mcarchive.tsv \
+  --out tools/harness/subsystems/mod-surface-gaps-1.2.5-mcarchive.tsv
 ```

@@ -75,8 +75,43 @@ final class DocValueCensus {
         DocValueFormat.put(out, "modsurface.125.local_only",
                 DocValueFormat.comma(mUnion - mComm));
 
+        collectMcArchive(base, "b1.7.3", "modsurface.b173", out);
+        collectMcArchive(base, "1.2.5", "modsurface.125", out);
+
         emitGaps(base.resolve("mod-surface-gaps-b1.7.3.tsv"), "modsurface.b173.gaps", out);
         emitGaps(base.resolve("mod-surface-gaps-1.2.5.tsv"), "modsurface.125.gaps", out);
+    }
+
+    /**
+     * The MCArchive corpus ledger, its gap list against the local plus community union, and the
+     * union of all three corpora as a surface set: the union ledger's rows plus the MCArchive
+     * rows it lacks. A surface keeps one evidence status, so the set union is exact for surfaces,
+     * covered and uncovered; it carries no {@code calling_mods}.
+     */
+    private static void collectMcArchive(Path base, String game, String prefix,
+            Map<String, String> out) throws IOException {
+        Path mca = base.resolve("mod-surface-" + game + "-mcarchive.tsv");
+        emitLedger(mca, prefix + ".mcarchive", out);
+        emitGaps(base.resolve("mod-surface-gaps-" + game + "-mcarchive.tsv"),
+                prefix + ".mcarchive.gaps", out);
+        Map<String, String> all = new TreeMap<>();
+        Path union = base.resolve("mod-surface-" + game + "-union.tsv");
+        for (String[] r : DocValueFormat.readTsv(union, true)) {
+            all.put(r[0] + "\t" + r[1], r[3]);
+        }
+        long only = 0;
+        for (String[] r : DocValueFormat.readTsv(mca, true)) {
+            if (all.putIfAbsent(r[0] + "\t" + r[1], r[3]) == null) {
+                only++;
+            }
+        }
+        long covered = all.values().stream().filter(v -> v.startsWith("covered-")).count();
+        DocValueFormat.put(out, prefix + ".mcarchive_only", DocValueFormat.comma(only));
+        DocValueFormat.put(out, prefix + ".all.total", DocValueFormat.comma(all.size()));
+        DocValueFormat.put(out, prefix + ".all.uncovered",
+                DocValueFormat.comma(all.size() - covered));
+        DocValueFormat.put(out, prefix + ".all.covered_pct", DocValueFormat.comma(covered)
+                + " (" + DocValueFormat.pct1(covered, all.size()) + ")");
     }
 
     private static long emitLedger(Path file, String prefix, Map<String, String> out)
