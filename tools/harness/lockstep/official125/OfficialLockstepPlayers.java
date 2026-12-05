@@ -57,6 +57,14 @@ final class OfficialLockstepPlayers {
     return (gi) LockstepSeeds.read(handler, mm.class, "e");
   }
 
+  boolean teleport(LockstepConnection connection, double x, double y, double z) {
+    gi player = playerOf(connection);
+    if (player == null)
+      return false;
+    ((mm) connections.get(connection).handler()).a(x, y, z, player.bs, player.bt); // teleportTo
+    return true;
+  }
+
   LockstepGame.PlayerView player(LockstepConnection connection) {
     gi player = playerOf(connection);
     if (player == null)
