@@ -24,7 +24,7 @@ reproducible outputs as evidence.
     Minecraft 1.2.5 Protocol 29 scenarios (<!-- worldline:value protocol.125.receipt.passed_of_scenarios -->33/33<!-- /worldline:value --> pass on canonical <!-- worldline:value pin.125.vanilla.protocol.jdk -->temurin-1.8.0_514-b01<!-- /worldline:value --> in
     [receipt.properties](evidence/1.2.5/vanilla/protocol/receipt.properties)), and Forge `1.2.5` protocol scenarios ([PIN](evidence/1.2.5/forge-1.2.5/protocol/PIN)).
   - `wire`: Protocol 14 (<!-- worldline:value pin.b173.vanilla.wire.cov.packet-dirs -->64/71<!-- /worldline:value --> dirs, <!-- worldline:value pin.b173.vanilla.wire.cov.reachable-packet-dirs -->64/64<!-- /worldline:value --> reachable) and Protocol 29 (<!-- worldline:value pin.125.vanilla.wire.cov.packet-dirs -->78/85<!-- /worldline:value --> dirs, <!-- worldline:value pin.125.vanilla.wire.cov.reachable-packet-dirs -->78/78<!-- /worldline:value -->
-    reachable) single-client and two-client session transcripts, plus crossplay, wire-barrier models, and Beta 1.7.3 single-client lockstep replay.
+    reachable) single-client, two-client and 16-client session transcripts, plus crossplay, wire-barrier models, and Beta 1.7.3 single-client lockstep replay.
   - `lighting`: <!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> Beta 1.7.3 server lighting cases
     ([PIN](evidence/b1.7.3/vanilla/lighting/PIN)).
   - `worldgen`: <!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> Beta 1.7.3 terrain traces (<!-- worldline:value cov.b173.worldgen.reach_branches.compact -->1400/1427<!-- /worldline:value --> reachable mapped branches in
