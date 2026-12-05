@@ -23,6 +23,9 @@ final class UnreachableLocalConstProofsTest {
         check(f, "LocalProofFixture#frac([DIIIIII)[D", "pos-half-frac<=1:always-taken");
         checkNoneProof(f, "LocalProofFixture#openFrac([DIIIIII)[D", "pos-half-frac<=1");
         check(f, "LocalProofFixture#reuse(Z)I", "local-const:0:never-taken");
+        check(f, "LocalProofFixture#onlyConst(I)I", "local-const-only:0:always-taken");
+        checkNoneProof(f, "LocalProofFixture#setLater(I)I", "local-const");
+        checkNoneProof(f, "LocalProofFixture#bumped(I)I", "local-const");
         check(f, "CtorHost#multi(ZIII)I", "const-call-arg:CtorHost#multi(ZIII)I:arg3=0");
         checkInitBound(classes);
     }
@@ -102,6 +105,9 @@ final class UnreachableLocalConstProofsTest {
                     inst.frac(null, n, 0, n, 5, m, 5);
                     inst.openFrac(null, n, 0, n, 5, hi, 5);
                     inst.reuse(n > 0);
+                    inst.onlyConst(n);
+                    inst.setLater(n);
+                    inst.bumped(n);
                 }
                 static int zoom(int a, int b, int c, int d) {
                     if (a == b && c != d) return a;
@@ -143,6 +149,31 @@ final class UnreachableLocalConstProofsTest {
                     int x = 0;
                     if (this.deadFlag) { x = f ? 1 : 2; }
                     return x == 0 ? 7 : 9;
+                }
+                int onlyConst(int n) {
+                    boolean seen = false;
+                    int acc = 0;
+                    for (int i = 0; i < n; i++) {
+                        if (seen && i > 2) acc += i;
+                        acc++;
+                    }
+                    return acc;
+                }
+                int setLater(int n) {
+                    boolean seen = false;
+                    for (int i = 0; i < n; i++) {
+                        if (seen) return i;
+                        seen = i > 3;
+                    }
+                    return -1;
+                }
+                int bumped(int n) {
+                    int k = 0;
+                    for (int i = 0; i < n; i++) {
+                        if (k == 0) n--;
+                        k++;
+                    }
+                    return n;
                 }
             }
             class CtorHost {
