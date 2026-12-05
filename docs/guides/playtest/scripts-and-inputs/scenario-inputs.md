@@ -1,12 +1,12 @@
 ---
-title: Scripts and inputs
+title: Inputs
 description: Schedule world edits, player packets, key presses and several clients on exact ticks, in scenarios, lockstep scripts and Java specs.
 status: stable
 since: 2.0
 order: 1
 ---
 
-# Scripts and inputs
+# Inputs
 
 An input is one thing that happens to the game on one tick. Scenarios and scripts list inputs as
 `@ TICK OP ARGS` lines; Java specs call methods between `context.tick()` calls. This page covers
