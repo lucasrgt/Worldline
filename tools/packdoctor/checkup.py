@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import dependency_checks
+from classmap import block_array_limit, resolve_classes
 from facts import pack_facts
 from findings import finding, split_site
 from registry import pack_tables
@@ -61,21 +62,21 @@ def check(ident, category, title, kind="static", status="ran", detail=""):
 
 
 LOADERS = {"ModLoader", "ModLoaderMp", "Forge", "fabricloader", "stationapi"}
-SUPPORT = {"loader", "runtime-lib", "bundled-lib", "loader-module", "agent"}
+SUPPORT = {"loader", "runtime-lib", "bundled-lib", "loader-module", "agent", "resource-pack", "asset-patch"}
 
 
 def mark_providers(pack, facts):
-    """Archives that carry a loader, or a library with no mod entry point and no official class edits, provide
-    for the mods and are not checked as mods themselves."""
+    """Pure loaders, runtime libraries, agents, and asset packs provide for mods and are not checked as mods;
+    patch archives and API mods with entrypoints or own classes stay checked."""
     for mod in pack.mods:
         units = facts.get(mod.id, [])
         if mod.loader or not units:
             continue
         top = [u for u in units if not u["parent"]]
         provides = {p for u in top for p in u["provides"]}
-        entry = any(p.startswith(("mod:", "forge:")) or p not in LOADERS | {"CodeChickenCore"} for p in provides)
-        if provides & LOADERS or all(u["role"] in SUPPORT for u in top) or (
-                not entry and not any(u["overrides"] or u["claims"] for u in units)):
+        has_entry = any(p.startswith(("mod:", "forge:")) for p in provides)
+        has_classes = any(u["classes"] or u["overrides"] for u in units)
+        if all(u["role"] in SUPPORT for u in top) or (provides & LOADERS and not has_entry) or not has_classes:
             mod.loader = True
 
 
@@ -90,18 +91,24 @@ def run(pack, java=None, client=None, vanilla=None):
     facts = pack_facts(pack, vanilla)
     mark_providers(pack, facts)
     java = java or java_default(pack, facts)
-    tables, vanilla_rows, target = pack_tables(pack, facts, vanilla)
-    findings = static_checks.registry(tables, vanilla_rows)
-    findings += static_checks.overlaps(pack, facts)
+    classmap = resolve_classes(pack, facts)
+    block_limit = block_array_limit(pack, classmap)
+    tables, vanilla_rows, target = pack_tables(pack, facts, vanilla, classmap)
+    findings = static_checks.registry(tables, vanilla_rows, block_limit)
+    findings += static_checks.overlaps(pack, facts, classmap)
     findings += static_checks.mixins(pack, facts)
     findings += dependency_checks.dependencies(pack, facts)
     findings += dependency_checks.java(pack, facts, java)
     checks = [check(c, cat, t) for c, cat, t in STATIC_CHECKS]
     if not vanilla_rows:
         checks[0]["detail"] = "official JAR absent: collisions with vanilla ids are not checked"
+    elif block_limit is not None:
+        checks[0]["detail"] = f"block ids 1..{block_limit}"
     if client is not None:
         client_facts = pack_facts(client, vanilla)
-        findings += agreement(tables, pack_tables(client, client_facts, vanilla)[0])
+        mark_providers(client, client_facts)
+        client_map = resolve_classes(client, client_facts)
+        findings += agreement(tables, pack_tables(client, client_facts, vanilla, client_map)[0])
         checks.append(check("side-agreement", "network", "Client and server archives assign the same ids"))
     tiers = dependency_checks.tiers(pack)
     return findings, mod_rows(pack, facts, tiers, findings), checks, target

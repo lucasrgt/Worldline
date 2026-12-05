@@ -16,9 +16,10 @@ private report to a mod author.
 
 | Command | Output | Exit code |
 | --- | --- | --- |
-| `pack-doctor check PACK [--base V] [--client PACK] [--java N] [--baseline REPORT] [--runtime] [--ticks N]` | `reports/<pack>/report.json` and `report.html` | 1 when a mod is broken |
+| `pack-doctor check PACK [--base V] [--client PACK] [--java N] [--baseline REPORT] [--suppressions FILE] [--runtime] [--ticks N]` | `reports/<pack>/report.json` and `report.html` | 1 when an unsuppressed mod is broken |
 | `pack-doctor report REPORT --author NAME` | `authors/report-<name>.json` and `.html` beside REPORT | 2 when no mod names the author |
-| `pack-doctor diff OLD NEW [--base V] [--minimize WORLD]` | `diffs/<old>-vs-<new>/diff.json`, `diff.html` and `idmap.json` | 1 when an id moved or vanished |
+| `pack-doctor triage REPORT --suppressions FILE [--out DIR]` | updated `report.json` and `report.html` | 0 |
+| `pack-doctor diff OLD NEW [--base V] [--suppressions FILE] [--minimize WORLD]` | `diffs/<old>-vs-<new>/diff.json`, `diff.html` and `idmap.json` | 1 when an id moved or vanished |
 | `pack-doctor heal WORLD --from OLD --to NEW [--map IDMAP] [--out DIR]` | `DIR/world` and `DIR/heal.json` | 3 when some ids could not be mapped |
 | `pack-doctor integrity OLD NEW --base V [--out DIR]` | `integrity.html`, `idmap.json`, `heal.json` and the run directories | 1 when the proof fails |
 
@@ -34,19 +35,16 @@ injectors. Facts are cached under `local/pack-doctor/cache/` by archive digest.
 
 | Check | Category | Detects |
 | --- | --- | --- |
-| `registry.<kind>-collision` | registry, network, recipes | two registrations with one block, item, entity, TileEntity, packet or ModLoaderMP entity id, or a mod id equal to an official one; two mods smelting one input (warning) |
-| `registry.<kind>-range` | registry, network | an id outside the game's array (blocks 1–255, items 256–31999, packets 0–255) |
-| `class-overlap.base-class` | class-overlap | official classes replaced by more than one archive: broken when two mods ship different bytes, warning when a mod replaces a loader's copy |
-| `class-overlap.duplicate-class` | class-overlap | the same non-official class in more than one mod |
+| `registry.<kind>-collision` | registry, network, recipes | two effective registrations with one block, item, entity, TileEntity, packet or ModLoaderMP entity id, or a mod id equal to an official one; two mods smelting one input (warning) |
+| `registry.<kind>-range` | registry, network | an id outside the game's array (blocks 1–255 or 1–31999 with Block ID Expansion, items 256–31999, packets 0–255) |
+| `class-overlap.base-class` | class-overlap | official classes replaced by more than one non-loader archive: broken when two mods ship different bytes, warning when a mod replaces a loader's copy |
+| `class-overlap.duplicate-class` | class-overlap | the same non-official class in more than one non-loader archive: broken when `mods/` defeats a jar-mod or multiple `mods/` differ under `jarmod-agent`, warning when differing in jar-mod/classpath order, info when bytes match |
 | `class-overlap.mixin-target` | class-overlap | one target method changed by Mixins of more than one mod: broken for two `@Overwrite`s or an overwrite and an injector, warning for `@Redirect`s, info for stacked injectors |
 | `dependencies.missing`, `dependencies.order` | dependencies | a declared dependency (manifest, `fabric.mod.json`, `mcmod.info`, loader API calls) no archive provides; a mod before its dependency; `isModLoaded` probes are info |
 | `dependencies.java-level` | dependencies | a class file newer than the pack's Java |
 | `network.side-agreement` | network | with `--client`, a mod whose client and server archives assign different ids |
 
-Ids are effective ids: a literal, a static constant, or an `MLProp` field with the pack's config file
-(`config/<mod class>.cfg`) over the archive's own config and the field's default. Block and item ids are
-followed through constructors that pass the id on, so `new ProbeBlock(mod.blockId)` resolves to the field;
-item ids add the game's 256 offset. Collisions with official ids need the official JAR under `local/`.
+Ids are effective ids: a literal, a static constant, or an `MLProp` or mod config entry (`config/<mod class>.cfg`, `.properties`, `.props`), followed by `IDResolverknownIDs.properties` and `IDResolver.txt` remapping when present. Vanilla registrations carried inside replaced official `Block` and `Item` classes and registrations inside overwritten class copies are excluded, using `jarmod-agent` precedence (`mods/` over jar-mods when unique; fallback to the game jar or first `mods/` on conflict) or last-jar-mod-wins order. Collisions with official ids need the official JAR under `local/`.
 
 Each mod gets a tier: `verified` when an evidence PIN binds its archive digest, `surface covered` when
 the local mod-surface census (`local/reports/**/mod-side-classification.tsv` or `per-mod-surfaces.tsv`)
@@ -106,7 +104,8 @@ its evidence is the report of the first-party fixture pack, `tools/packdoctor/fi
 | `categories` | the ten categories with their titles |
 | `mods` | id, authors, archive name, SHA-256, version, format, loader, side, Java level, tier and tier detail, verdict and counts per severity |
 | `checks` | every check that ran: id, static or runtime, category, title, status and detail |
-| `findings` | the open findings |
+| `findings` | the open unsuppressed findings |
+| `suppressed` | findings suppressed by `--suppressions` or `pack-doctor triage` |
 | `fixed` | the baseline's findings that are gone, with status `fixed` |
 | `costs` | per-mod tick, memory and worldgen cost from the runtime checks |
 | `baseline` | `null`, or the baseline pack's name, digest and finding count |
@@ -115,8 +114,9 @@ A finding has an `id` (`PD-<CATEGORY>-<10 hex>`, stable across runs because it h
 the mod and the cause), `check`, `kind` (`static` or `runtime`), `category`, `severity` (`broken`,
 `warning` or `info`), `mod` and every mod involved in `mods`, `title`, `class` and `method`,
 `evidence` lines, `repro` (steps, and a command or script when one exists, or `null`), `fix`,
-`root` (the cause digest it shares with related findings), `related` ids and `status` (`new`,
-`known` or `fixed`). Reports carry names, ids and repro steps only, never game or decompiled code.
+`root` (the cause digest it shares with related findings), `related` ids, `status` (`new`,
+`known` or `fixed`), `triage` (`untriaged`, `confirmed`, `review` or `suppressed`), and `note`.
+Reports carry names, ids and repro steps only, never game or decompiled code.
 
 The per-author export keeps the mods that name the author and their findings, prunes `related` to those
 findings, and keeps only the baseline's pack name.
@@ -137,6 +137,8 @@ world, `from` and `to`, `changed` counts per rewrite (`blocks`, `falling blocks`
 ## Pack manifest format (`pack-doctor-pack 1`)
 
 [`contracts/formats/pack-doctor-pack.format`](../../contracts/formats/pack-doctor-pack.format): `name`,
-`base`, `loaders` (id and archive), `mods` (id, an archive or the `descriptor` under `artifacts/mods/`
-that pins one in `local/mods/`, optional `sha256`, `requires`, `author` and `side`), `order`, and `config` (a relative file name to `properties` or a `file`). The minimizer reads the
-same manifest; it ignores `author` and `side`, and its packs carry their loaders in the observer.
+`base`, `agent` (`jarmod-agent` or `none`), `loaders` (id and archive), `mods` (id, an archive or the
+`descriptor` under `artifacts/mods/` that pins one in `local/mods/`, optional `sha256`, `requires`,
+`author`, `side` and `install`), `order`, and `config` (a relative file name to `properties` or a `file`).
+The minimizer reads the same manifest; it ignores `author`, `side` and `install`, and its packs carry
+their loaders in the observer.

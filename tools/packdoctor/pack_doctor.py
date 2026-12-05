@@ -10,6 +10,7 @@ from facts import ROOT
 from pack_input import load_pack
 import report_data
 import report_page
+import triage
 
 LOCAL = ROOT / "local/pack-doctor"
 
@@ -35,10 +36,13 @@ def cmd_check(args):
         findings += extra
         checks += extra_checks
     baseline = report_data.load(Path(args.baseline)) if args.baseline else None
-    report = report_data.build(pack, era, mods, checks, findings, costs, baseline)
+    rules = triage.load_rules(args.suppressions) if args.suppressions else ()
+    report = report_data.build(pack, era, mods, checks, findings, costs, baseline, rules)
     page = report_page.write(out_dir(args, "reports", pack.name), report)
     counts = {s: sum(f["severity"] == s for f in report["findings"]) for s in ("broken", "warning", "info")}
-    print(f"{len(mods)} mods; {counts['broken']} broken, {counts['warning']} warning, {counts['info']} info; {page}")
+    sup = len(report["suppressed"])
+    tail = f", {sup} suppressed" if sup else ""
+    print(f"{len(mods)} mods; {counts['broken']} broken, {counts['warning']} warning, {counts['info']} info{tail}; {page}")
     return 1 if counts["broken"] else 0
 
 
@@ -52,6 +56,20 @@ def cmd_report(args):
     directory = Path(args.out).resolve() if args.out else Path(args.report).resolve().parent / "authors"
     page = report_page.write(directory, scoped, "report-" + slug(args.author))
     print(f"{len(scoped['mods'])} mods, {len(scoped['findings'])} findings for {args.author}; {page}")
+    return 0
+
+
+def cmd_triage(args):
+    report_path = Path(args.report).resolve()
+    report = report_data.load(report_path)
+    rules = triage.load_rules(args.suppressions) if args.suppressions else ()
+    report_data.apply_triage(report, rules)
+    directory = Path(args.out).resolve() if args.out else report_path.parent
+    stem = report_path.stem if args.out is None else "report"
+    page = report_page.write(directory, report, stem)
+    counts = {s: sum(f["severity"] == s for f in report["findings"]) for s in ("broken", "warning", "info")}
+    print(f"{counts['broken']} broken, {counts['warning']} warning, {counts['info']} info, "
+          f"{len(report['suppressed'])} suppressed; {page}")
     return 0
 
 
@@ -104,6 +122,8 @@ def parser():
     check.add_argument("--java", type=int, help="Java feature release the pack runs on (default 17 for Fabric "
                        "and StationAPI packs, else 8)")
     check.add_argument("--baseline", help="an earlier report.json to mark findings new, known or fixed")
+    check.add_argument("--suppressions", action="append", default=[],
+                       help="JSON file of suppression rules and triage notes")
     check.add_argument("--runtime", action="store_true", help="also run the runtime checks on the official JAR")
     check.add_argument("--ticks", type=int, default=60, help="ticks per runtime smoke (default 60)")
     check.add_argument("--vanilla", help="a stand-in official JAR for both sides (first-party fixtures)")
@@ -114,10 +134,18 @@ def parser():
     report.add_argument("--author", required=True)
     report.add_argument("--out")
     report.set_defaults(run=cmd_report)
+    triage_cmd = sub.add_parser("triage", help="apply suppressions and triage notes to a report.json")
+    triage_cmd.add_argument("report")
+    triage_cmd.add_argument("--suppressions", action="append", default=[], required=True,
+                            help="JSON file of suppression rules and triage notes")
+    triage_cmd.add_argument("--out")
+    triage_cmd.set_defaults(run=cmd_triage)
     diff = sub.add_parser("diff", help="registry, class and config diff of two packs")
     diff.add_argument("old")
     diff.add_argument("new")
     diff.add_argument("--base", default="")
+    diff.add_argument("--suppressions", action="append", default=[],
+                      help="JSON file of suppression rules and triage notes")
     diff.add_argument("--minimize", metavar="WORLD", help="minimize the first moved id on this world")
     diff.add_argument("--vanilla", help="a stand-in official JAR for both sides (first-party fixtures)")
     diff.add_argument("--out")
