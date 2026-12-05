@@ -11,7 +11,7 @@ writer tools/packdoctor/heal.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 
 type object /\{\}/
 type array /\[\]/
-param change /blocks|stacks|tiles|entities|falling blocks/
+param change /blocks|block metadata|stacks|stack damage|tiles|entities|falling blocks/
 param lost /(?:block|item|entity|tile) [^ ]+/
 
 key format /pack-doctor-heal/ required

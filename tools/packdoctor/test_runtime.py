@@ -57,6 +57,11 @@ class Readings(unittest.TestCase):
         self.assertIn("loader and mod lines", runtime_checks.harness_problem(trial(self.root / "h", [], log, 1)))
         crash = "java.lang.RuntimeException: boom\n\tat WorldlineShiftBlock.<init>(X.java)\n"
         self.assertIsNone(runtime_checks.harness_problem(trial(self.root / "c", ["setup time=0"], crash, 1)))
+        wrapped = ("Caused by: java.lang.IllegalStateException: ModLoader.Init failed\n"
+                   "\tat LockstepLoaderHooks.call(LockstepLoaderHooks.java:222)\n"
+                   "Caused by: java.lang.IllegalArgumentException: Slot 211 is already occupied\n"
+                   "\tat na.<init>(SourceFile:244)\n\tat WorldlinePdMlmpCollABlock.<init>(X.java:3)\n")
+        self.assertIsNone(runtime_checks.harness_problem(trial(self.root / "w", [], wrapped, 1)))
 
     def test_recipe_and_furnace_conflicts(self):
         log = ("PACKDOCTOR recipe shaped-1 213:0 12020:1:0\nPACKDOCTOR recipe shaped-1 213:0 4:1:0\n"
@@ -100,10 +105,36 @@ class Integrity(unittest.TestCase):
     def test_corpus_places_every_meta_and_fills_chests(self):
         inputs = integrity.corpus(scripts.registry(REGISTRY), ["pd-shift"])
         text = inputs.script(["lockstep-script 3"])
-        self.assertEqual(text.count(" set "), 16)
+        self.assertEqual(text.count(" set "), 17)
+        self.assertIn("set -4 ~1 0 1 0", text)
         self.assertIn("/give probe 12020 1", text)
+        self.assertIn("/give probe 1 1", text)
         self.assertIn("pset 0 2 0 -2 54 0", text)
         self.assertTrue(text.rstrip().endswith("/save-all"))
+
+    def test_corpus_places_vanilla_metadata_variants_and_catches_override(self):
+        rows = scripts.registry(REGISTRY + [
+            "r block 17 minecraft:log uu",
+            "r block 35 minecraft:cloth uu",
+            "r block 44 minecraft:slab uu",
+        ])
+        inputs = integrity.corpus(rows, ["pd-shift"])
+        text = inputs.script(["lockstep-script 3"])
+        self.assertEqual(text.count(" set "), 16 + 1 + 3 + 16 + 4)
+        for meta in range(16):
+            self.assertRegex(text, rf"set -\d+ ~1 \d+ 35 {meta}\b")
+        for meta in range(3):
+            self.assertRegex(text, rf"set -\d+ ~1 \d+ 17 {meta}\b")
+        self.assertIn("pitem 0 0 0 0 35 1 14", text)
+        self.assertIn("pset 0 2 1 -2 0 0", text)
+        # Overwriting vanilla block 35 in a world must be reported by semantic()
+        root = Path(tempfile.mkdtemp(prefix="pd-van-"))
+        self.addCleanup(lambda: __import__("shutil").rmtree(root, ignore_errors=True))
+        w = world(root / "w", 35, 12020, "ShiftTE")
+        overwritten = [l.replace("35 minecraft:cloth", "35 pd-other:badCloth") for l in (
+            REGISTRY + ["r block 17 minecraft:log uu", "r block 35 minecraft:cloth uu", "r block 44 minecraft:slab uu"])]
+        meaning = integrity.semantic(w, rows, scripts.registry(overwritten))
+        self.assertIn("cell 35: minecraft:cloth -> pd-other:badCloth", meaning)
 
     def test_differences_and_meaning(self):
         tmp = tempfile.TemporaryDirectory()

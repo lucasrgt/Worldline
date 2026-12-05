@@ -241,6 +241,43 @@ def mod_table(pack, mod, units, classmap=None, vanilla_taken=None, idr=None, sha
     return rows
 
 
+def official_path(descriptor):
+    """The local official JAR a descriptor names, or None when it is not installed."""
+    props = ROOT / descriptor
+    if not props.is_file():
+        return None
+    for line in props.read_text().splitlines():
+        if line.startswith("local.path="):
+            path = ROOT / line.split("=", 1)[1].strip()
+            return path if path.is_file() else None
+    return None
+
+
+def vanilla_paths(target, vanilla=None):
+    """Official (fact side, path) pairs available for TARGET, or the VANILLA stand-ins."""
+    sides = VANILLA[target]
+    if vanilla:
+        pairs = [(sides["client"][1], Path(vanilla[0])), (sides["server"][1], Path(vanilla[1]))]
+    else:
+        pairs = [(fact_side, official_path(d)) for d, fact_side in (sides["server"], sides["client"])]
+    seen = []
+    for side, path in pairs:
+        if path and path.is_file() and (side, path) not in seen and path not in {p for _, p in seen}:
+            seen.append((side, path))
+    return seen
+
+
+def vanilla_facts(target, vanilla=None):
+    """Cached PackFacts units for the official JARs of TARGET."""
+    from pack_input import ModInput, Pack
+    from pack_model import file_hash
+    units = []
+    for side, path in vanilla_paths(target, vanilla):
+        pack = Pack("vanilla", [ModInput("minecraft", path, file_hash(path), side=side)], [], {})
+        units.extend(pack_facts(pack).get("minecraft", []))
+    return units
+
+
 def vanilla_table(target, vanilla=None, side=None):
     """The official JAR's registrations (or VANILLA's stand-in), empty when the JAR is not installed."""
     from pack_input import ModInput, Pack
@@ -256,13 +293,8 @@ def vanilla_table(target, vanilla=None, side=None):
     rows, seen = [], set()
     for s in sides:
         descriptor, fact_side = VANILLA[target][s]
-        props = ROOT / descriptor
-        path = None
-        if props.is_file():
-            for line in props.read_text().splitlines():
-                if line.startswith("local.path="):
-                    path = ROOT / line.split("=", 1)[1].strip()
-        if not path or not path.is_file():
+        path = official_path(descriptor)
+        if not path:
             continue
         pack = Pack("vanilla", [ModInput("minecraft", path, file_hash(path), side=fact_side)], [], {})
         for row in mod_table(Pack("vanilla", [], [], {}), "minecraft", pack_facts(pack)["minecraft"]):

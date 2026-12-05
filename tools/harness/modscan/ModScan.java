@@ -1,7 +1,11 @@
 import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -27,6 +31,7 @@ import java.util.stream.Stream;
  */
 public final class ModScan {
   private static final String ASM = "java.base/jdk.internal.org.objectweb.asm";
+  private static final Object COMPILE_LOCK = new Object();
 
   private ModScan() {
   }
@@ -74,31 +79,50 @@ public final class ModScan {
     }
     sources.add(root.resolve("tools/harness/HexDigest.java"));
     sources.add(root.resolve("tools/harness/BoundedSleep.java"));
-    Path out = root.resolve(".worldline/modscan/classes");
+    String override = System.getenv("WORLDLINE_MODSCAN_CLASSES");
+    Path out = override != null && !override.isBlank()
+        ? Path.of(override).toAbsolutePath().normalize()
+        : root.resolve(".worldline/modscan/classes");
     Path stamp = out.resolve(".stamp");
     String key = stampKey(root, sources);
-    if (Files.isRegularFile(out.resolve("ModScanMain.class")) && Files.isRegularFile(stamp)
-        && Files.readString(stamp, StandardCharsets.UTF_8).equals(key)) {
-      return out;
+    Files.createDirectories(out.getParent());
+    Path lockFile = out.getParent().resolve(out.getFileName() + ".lock");
+    synchronized (COMPILE_LOCK) {
+      try (FileChannel channel = FileChannel.open(
+          lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+          FileLock lock = channel.lock()) {
+        if (!lock.isValid()) {
+          throw new IllegalStateException("modscan compile lock is invalid");
+        }
+        if (Files.isRegularFile(out.resolve("ModScanMain.class")) && Files.isRegularFile(stamp)
+            && Files.readString(stamp, StandardCharsets.UTF_8).equals(key)) {
+          return out;
+        }
+        Path staging = Files.createTempDirectory(out.getParent(), out.getFileName() + ".staging-");
+        try {
+          List<String> javac = new ArrayList<>(List.of(
+              javaTool("javac"), "-encoding", "UTF-8", "-Xlint:all", "-Werror",
+              "--add-exports", ASM + "=ALL-UNNAMED",
+              "--add-exports", ASM + ".tree=ALL-UNNAMED",
+              "--add-exports", ASM + ".tree.analysis=ALL-UNNAMED",
+              "-d", staging.toString()));
+          for (Path source : sources) {
+            javac.add(source.toString());
+          }
+          Process process = new ProcessBuilder(javac).directory(root.toFile()).inheritIO().start();
+          int exit = waitFor(process, 180);
+          if (exit != 0) {
+            throw new IllegalStateException("javac modscan exited " + exit);
+          }
+          Files.writeString(staging.resolve(".stamp"), key, StandardCharsets.UTF_8);
+          cleanDir(out);
+          Files.move(staging, out, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+          cleanDir(staging);
+        }
+        return out;
+      }
     }
-    cleanDir(out);
-    Files.createDirectories(out);
-    List<String> javac = new ArrayList<>(List.of(
-        javaTool("javac"), "-encoding", "UTF-8", "-Xlint:all", "-Werror",
-        "--add-exports", ASM + "=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree=ALL-UNNAMED",
-        "--add-exports", ASM + ".tree.analysis=ALL-UNNAMED",
-        "-d", out.toString()));
-    for (Path source : sources) {
-      javac.add(source.toString());
-    }
-    Process process = new ProcessBuilder(javac).directory(root.toFile()).inheritIO().start();
-    int exit = waitFor(process, 180);
-    if (exit != 0) {
-      throw new IllegalStateException("javac modscan exited " + exit);
-    }
-    Files.writeString(stamp, key, StandardCharsets.UTF_8);
-    return out;
   }
 
   private static String stampKey(Path root, List<Path> sources) throws IOException {

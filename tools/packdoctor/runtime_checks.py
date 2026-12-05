@@ -14,20 +14,27 @@ THROWN = re.compile(r"^(?:Exception in thread \"[^\"]*\" |Caused by: )?([\w$.]+(
 THRESHOLDS = {"tickMs": 0.5, "rssMb": 48.0, "bootMs": 1500.0}
 
 
-HARNESS = re.compile(r"^(?:Caused by: |Exception in thread \"main\" )?([\w$.]+(?:Exception|Error)[^\n]*)\n\s+at "
-                     r"(?:Lockstep|ServerLockstep|OfficialLockstep|PackOfficialTrial)", re.M)
+HARNESS = re.compile(r"^(?:Caused by: |Exception in thread \"[^\"]*\" )?([\w$.]+(?:Exception|Error)[^\n]*)\n\s+at "
+                     r"((?:Lockstep|ServerLockstep|OfficialLockstep|PackOfficialTrial|"
+                     r"Clientstep|ClientLockstep|PackClientTrial)[\w$.]*)\.", re.M)
+ANY_THROWN = re.compile(r"^(?:Caused by: |Exception in thread \"[^\"]*\" )?[\w$.]+(?:Exception|Error)[^\n]*", re.M)
 
 
 def harness_problem(trial):
     """The harness's own refusal of a run (a script it rejects, an agent refusal), which is not a pack crash."""
     text = trial.log_text()  # the driver log always ends with "lockstep twin failed" when the game fails
-    refused = re.search(r"LOCKSTEP_AGENT_REFUSED .*", text)
+    refused = re.search(r"(?:LOCKSTEP|CLIENTSTEP)_AGENT_REFUSED .*", text)
     if refused:
         return refused[0]
     if any(line.startswith("setup ") for line in trial.lines("setup ")):
         return None
-    found = HARNESS.findall(text)
-    return found[-1] if found else None
+    # Only the innermost exception determines whether the harness itself refused vs wrapped a mod crash.
+    blocks = list(ANY_THROWN.finditer(text))
+    if not blocks:
+        return None
+    tail = text[blocks[-1].start():]
+    match = HARNESS.match(tail)
+    return match[1] if match else None
 
 
 def booted(trial):

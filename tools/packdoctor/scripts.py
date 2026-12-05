@@ -70,7 +70,11 @@ class Inputs:
                 self.at(f"chat {self.players - 1} /give {name} {item} 1", 2)
 
     def chest(self, client, dx, dz, slots):
-        """Place a chest next to CLIENT's feet and shift-click inventory SLOTS (0-35) into it."""
+        """Clear chest clearance, place a chest next to CLIENT's feet and shift-click SLOTS (0-35)."""
+        self.lines.append(f"@ {self.tick} pset {client} {dx} -1 {dz} 1 0")
+        self.lines.append(f"@ {self.tick} pset {client} {dx} 1 {dz} 0 0")
+        self.lines.append(f"@ {self.tick} pset {client} {dx - 1} 0 {dz} 0 0")
+        self.lines.append(f"@ {self.tick} pset {client} {dx + 1} 0 {dz} 0 0")
         self.lines.append(f"@ {self.tick} pset {client} {dx} 0 {dz} {CHEST} 0")
         self.tick += 3
         self.at(f"place {client} {dx} 0 {dz} 1", 4)
@@ -78,6 +82,17 @@ class Inputs:
             window = 27 + slot if slot >= 9 else 54 + slot
             self.at(f"click {client} {window} 0 1", 2)
         self.at(f"close {client}", 2)
+
+    def pickup_pen(self, client):
+        """Settle CLIENT on ground and enclose feet in a 1-block stone rim so /give drops land nearby."""
+        self.tick += 14
+        self.lines.append(f"@ {self.tick} pset {client} 0 -1 0 1 0")
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                if dx or dz:
+                    for dy in (0, 1, 2):
+                        self.lines.append(f"@ {self.tick} pset {client} {dx} {dy} {dz} 1 0")
+        self.tick += 2
 
     def save(self, client=0):
         self.at(f"chat {client} /save-all", 4)

@@ -9,10 +9,10 @@ Use Python 3.11 or later and JDK 21, from the repository root.
 
 | Command | What it does |
 | --- | --- |
-| `pack-doctor check PACK` | Static checks; `--runtime` adds the checks on the official server |
+| `pack-doctor check PACK` | Static checks; `--runtime`, `--matrix`, `--client-runtime`, `--render` add server and client checks |
 | `pack-doctor report REPORT --author NAME` | One author's private copy of a report |
 | `pack-doctor diff OLD NEW` | Registry, class and config diff, and the id map for heal |
-| `pack-doctor heal WORLD --from OLD --to NEW` | Rewrites a copy of a world from OLD's ids to NEW's |
+| `pack-doctor heal WORLD` | Rewrites a copy of a world using `--from`/`--to`, `--map`, and `--meta-map` |
 | `pack-doctor integrity OLD NEW --base VARIANT` | Corpus world across the two packs, healed and proven |
 | `doctor.py OLD NEW WORLD ACTION --observer ...` | The minimizer: the smallest change that reproduces an observation |
 

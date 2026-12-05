@@ -3,11 +3,14 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Method;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.CodeSource;
+import java.security.cert.Certificate;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -131,10 +134,11 @@ public final class RenderLauncher extends URLClassLoader {
   @Override
   protected Class<?> findClass(String name) throws ClassNotFoundException {
     String path = name.replace('.', '/') + ".class";
-    try (InputStream in = getResourceAsStream(path)) {
-      if (in == null) {
-        throw new ClassNotFoundException(name);
-      }
+    URL resource = findResource(path);
+    if (resource == null) {
+      throw new ClassNotFoundException(name);
+    }
+    try (InputStream in = resource.openStream()) {
       ByteArrayOutputStream out = new ByteArrayOutputStream();
       byte[] buf = new byte[8192];
       int read;
@@ -146,10 +150,26 @@ public final class RenderLauncher extends URLClassLoader {
       byte[] code = isOwn || Boolean.getBoolean("worldline.render.prerewritten")
           ? raw : ablate(rewriteBytes(raw));
       dumpClass(path, code, isOwn);
-      return defineClass(name, code, 0, code.length);
+      return defineClass(name, code, 0, code.length, codeSource(resource, path));
     } catch (IOException error) {
       throw new ClassNotFoundException(name, error);
     }
+  }
+
+  private static CodeSource codeSource(URL resource, String path) {
+    try {
+      String text = resource.toString();
+      if (text.startsWith("jar:") && text.contains("!/")) {
+        return new CodeSource(URI.create(text.substring(4, text.indexOf("!/"))).toURL(),
+            (Certificate[]) null);
+      }
+      if (text.endsWith("/" + path)) {
+        return new CodeSource(URI.create(text.substring(0, text.length() - path.length())).toURL(),
+            (Certificate[]) null);
+      }
+    } catch (Exception ignored) {
+    }
+    return null;
   }
 
   private static byte[] rewriteBytes(byte[] raw) {
