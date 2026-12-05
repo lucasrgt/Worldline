@@ -1,0 +1,75 @@
+---
+title: Install Playtest
+description: Add Playtest to your mod project and run its tests on the official Beta 1.7.3 game.
+status: draft
+since: 2.0
+order: 0
+---
+
+# Install Playtest
+
+Add Playtest to your mod and run your first test on the real game.
+
+## Quick start
+
+1. Add the Playtest plugin to your build.
+2. Run the tests.
+3. Read the report.
+
+### Gradle
+
+```kotlin title="build.gradle.kts"
+plugins {
+    id("org.lazuria.playtest") version "1.0.0"
+}
+```
+
+```bash
+./gradlew playtest
+```
+
+### Command line
+
+```bash
+playtest test build/libs/my-mod.jar
+```
+
+Download the command line from the [releases page](https://github.com/lazuria-org/worldline/releases). Use it
+when your mod has no Gradle build, such as a ModLoader or jar-mod.
+
+## System requirements
+
+- JDK 21 to run Playtest.
+- Gradle 8 or newer, if you use the plugin.
+- Linux, macOS or Windows.
+
+The game itself runs on Java 8. Playtest downloads that JDK for you.
+
+## The game files
+
+On the first run, Playtest downloads the official Beta 1.7.3 client and server from Mojang and checks them by
+hash. Nothing from Mojang is shipped with Playtest.
+
+To use your own copy instead, point Playtest at it:
+
+```kotlin title="build.gradle.kts"
+playtest {
+    gameDir = file("/path/to/.minecraft")
+}
+```
+
+## Your mod's loader
+
+Playtest reads your mod and picks the loader: ModLoader, ModLoaderMP, StationAPI or a jar-mod. To choose it
+yourself:
+
+```kotlin title="build.gradle.kts"
+playtest {
+    loader = stationApi()
+}
+```
+
+## Next
+
+- [Your first test](first-spec.md)
+- [Test a modpack](../testing-a-modpack/modpacks.md)
