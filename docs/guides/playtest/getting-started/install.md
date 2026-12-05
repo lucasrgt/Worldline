@@ -72,13 +72,22 @@ playtest {
 
 ## Your mod's loader
 
-Playtest reads your mod and picks the loader: ModLoader, ModLoaderMP, StationAPI or a jar-mod. To choose it
-yourself:
+The loader is the game your mods run in. Playtest picks it from your mod:
 
-```kotlin title="build.gradle.kts"
-playtest {
-    loader = stationApi()
-}
+| Your mod | Loader |
+| --- | --- |
+| ModLoader or ModLoaderMP mod | `modloader` |
+| StationAPI mod | `stationapi` |
+| Jar-mod | `vanilla` |
+
+To test mods of different kinds together, use `lazuli`. It loads ModLoader, StationAPI and jar-mods in one game:
+
+```toml title="playtest.toml"
+loader = "lazuli"
+mods = [
+  "build/libs/my-mod.jar",
+  "libs/other-mod.zip",
+]
 ```
 
 ## Next
