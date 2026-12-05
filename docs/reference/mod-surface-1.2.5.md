@@ -92,8 +92,8 @@ unique vanilla 1.2.5 classes** (out of <!-- worldline:value eradelta.classes -->
 | `uncovered-other` | 5 | 5 | 0 | 0 | <!-- worldline:value modsurface.125.local.status.uncovered_other -->0<!-- /worldline:value --> | -5 |
 | **Total** | **1,851** | **1,851** | **1,851** | **1,851** | **<!-- worldline:value modsurface.125.local.total -->1,851<!-- /worldline:value -->** | **0** |
 
-The `Current` column regenerates the local ledger using the merged 34-run 1.2.5 client JaCoCo XML
-(27 headless plus 7 multiplayer connect scripts), Calamus gen2 client/server canonical bridging,
+The `Current` column regenerates the local ledger using the merged <!-- worldline:value manifest.125.vanilla.client-simulation.cases -->35<!-- /worldline:value -->-run 1.2.5 client JaCoCo XML
+(<!-- worldline:value manifest.125.vanilla.client-simulation.headless -->28<!-- /worldline:value --> headless plus <!-- worldline:value manifest.125.vanilla.client-simulation.connect -->7<!-- /worldline:value --> multiplayer connect scripts), Calamus gen2 client/server canonical bridging,
 and the <!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value -->-case server coverage. Five `Packet250CustomPayload` rows stay `covered-wire` via
 frozen `evidence/1.2.5/vanilla/protocol/suite.tsv`, `ItemTool#isFull3D` moves to
 `covered-client-1.2.5` via third-person `F5` rendering in `cov-community-gaps-125`, and 11 rows
@@ -123,7 +123,7 @@ Modrinth project's newest 1.2.5 file, fetched and stored locally as the
 The community corpus reaches **<!-- worldline:value modsurface.125.community_only -->2,456<!-- /worldline:value --> surfaces** that the local corpus does not (union minus
 local); <!-- worldline:value modsurface.125.gaps.total -->70<!-- /worldline:value --> of them are uncovered and listed in
 [`mod-surface-gaps-1.2.5.tsv`](../../tools/harness/subsystems/mod-surface-gaps-1.2.5.tsv)
-(<!-- worldline:value modsurface.125.gaps.domain.client_simulation -->49<!-- /worldline:value --> `client-simulation`, <!-- worldline:value modsurface.125.gaps.domain.rendering -->15<!-- /worldline:value --> `rendering`, <!-- worldline:value modsurface.125.gaps.domain.server_simulation -->5<!-- /worldline:value --> `server-simulation`, <!-- worldline:value modsurface.125.gaps.domain.unreachable_vanilla -->1<!-- /worldline:value --> `unreachable-vanilla`), led by
+(<!-- worldline:value modsurface.125.gaps.domain.client_simulation -->42<!-- /worldline:value --> `client-simulation`, <!-- worldline:value modsurface.125.gaps.domain.rendering -->22<!-- /worldline:value --> `rendering`, <!-- worldline:value modsurface.125.gaps.domain.server_simulation -->5<!-- /worldline:value --> `server-simulation`, <!-- worldline:value modsurface.125.gaps.domain.unreachable_vanilla -->1<!-- /worldline:value --> `unreachable-vanilla`), led by
 `SoundManager#playSoundFX` (5), `RenderEngine#allocateAndSetupTexture` (5),
 `RenderEngine#setupTexture` (3), `MinecraftApplet` (3) and `MinecraftApplet#init` (3). Eleven gap
 surfaces moved to `covered-client-1.2.5` via frozen `cov-community-gaps-125` and
@@ -153,7 +153,7 @@ Counting rules:
 When Calamus intermediary archives are included, community mods touch audio (`SoundManager`,
 `SoundPool`, `SoundPoolEntry`), settings/chat/sign GUIs, and `StatFileWriter`; remaining
 unreferenced (`calling_mods = 0`) perception subclasses include `CodecMus`, `StatsSyncher`,
-`ModelSheep1`, `ModelSheep2`, and `ModelDragon`. The 70 uncovered gap rows stay uncovered for
+`ModelSheep1`, `ModelSheep2`, and `ModelDragon`. The <!-- worldline:value modsurface.125.gaps.total -->70<!-- /worldline:value --> uncovered gap rows stay uncovered for
 structural reasons:
 
 - **Headless boundaries:** OpenAL sound playback (`SoundManager#playSound*`, `SoundPool*`, 5 rows),

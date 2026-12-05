@@ -649,15 +649,15 @@ Measured by `WORLDLINE_SAVES_JOBS=2 WORLDLINE_SAVES_COVERAGE_TWIN=both java -Xmx
 across <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases vs the prior 22-case baseline (`308 / 365 = 84.4%` reachable branches). Reachable
 denominators subtract the <!-- worldline:value cov.b173.saves.dead_b -->45<!-- /worldline:value --> mechanically proved dead branches (<!-- worldline:value cov.b173.saves.dead_m -->15<!-- /worldline:value --> dead methods: `28` branches;
 plus `17` dead branch guards: `ChunkLoader` +4, `RegionFile` +6, `MapStorage` +5, `MapData` +2)
-verified directly from official bytecode in `tools/harness/subsystems/unreachable.tsv` (`<!-- worldline:value unreachable.total -->1,747<!-- /worldline:value -->` rows
+verified directly from official bytecode in `tools/harness/subsystems/unreachable.tsv` (<!-- worldline:value unreachable.rows -->1,747<!-- /worldline:value --> rows
 total across all 4 official JARs):
 
 | Twin / Scope (32 classes) | Lines (22 -> <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases) | Branches (22 -> <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases) | Instructions (22 -> <!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> cases) |
 | --- | ---: | ---: | ---: |
 | **Mapped twin (raw)** | `1,062 ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.lines.comma -->1,090 / 1,209<!-- /worldline:value --> (`87.8% ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.lines.pct -->90.2%<!-- /worldline:value -->) | `308 ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.branches.comma -->354 / 408<!-- /worldline:value --> (`75.5% ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.branches.pct -->86.8%<!-- /worldline:value -->) | `4,438 ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.instructions.comma -->4,536 / 4,959<!-- /worldline:value --> (`89.5% ->` <!-- worldline:value pin.b173.vanilla.saves.cov.mapped.instructions.pct -->91.5%<!-- /worldline:value -->) |
 | **Mapped twin (reachable)** | `1,062 -> 1,090 / 1,116` (`95.2% -> 97.7%`) | `308/365 ->` <!-- worldline:value cov.b173.saves.reach_branches_pct -->354 / 363 (97.5%)<!-- /worldline:value --> (`84.4% ->` <!-- worldline:value cov.b173.saves.reach_branches.pct -->97.5%<!-- /worldline:value -->) | `4,438 -> 4,536 / 4,601` (`96.5% -> 98.6%`) |
-| **Official server JAR (raw)** | `1,041 / 1,157` (`90.0%`) | `354 / 408` (`86.8%`) | `4,708 / 5,253` (`89.6%`) |
-| **Official server JAR (reachable)** | n/a | **`354 / 363` (`97.5%`)** | n/a |
+| **Official server JAR (raw)** | <!-- worldline:value pin.b173.vanilla.saves.cov.official.lines.ratio_pct -->1,041 / 1,157 (90.0%)<!-- /worldline:value --> | <!-- worldline:value pin.b173.vanilla.saves.cov.official.branches.ratio_pct -->354 / 408 (86.8%)<!-- /worldline:value --> | <!-- worldline:value pin.b173.vanilla.saves.cov.official.instructions.ratio_pct -->4,708 / 5,253 (89.6%)<!-- /worldline:value --> |
+| **Official server JAR (reachable)** | n/a | **<!-- worldline:value pin.b173.vanilla.saves.cov.official.reachable.branches.ratio_pct -->354 / 363 (97.5%)<!-- /worldline:value -->** | n/a |
 
 Both the untouched official server JAR and the RetroMCP-mapped twin cover the exact same `354 / 408`
 raw branches (`354 / 363 = 97.52%` reachable) across all 32 classes:
@@ -907,8 +907,8 @@ branch guards: `NBTBase` +7, `RegionFile` +6, `MapStorage` +5, `NBTTagIntArray` 
 | --- | ---: | ---: | ---: |
 | **Mapped twin (raw)** | `1,337 ->` <!-- worldline:value pin.125.vanilla.saves.cov.mapped.lines.comma -->1,401 / 1,494<!-- /worldline:value --> (`89.5% ->` <!-- worldline:value pin.125.vanilla.saves.cov.mapped.lines.pct -->93.8%<!-- /worldline:value -->) | `424 ->` <!-- worldline:value pin.125.vanilla.saves.cov.mapped.branches.comma -->518 / 562<!-- /worldline:value --> (`75.4% ->` <!-- worldline:value pin.125.vanilla.saves.cov.mapped.branches.pct -->92.2%<!-- /worldline:value -->) | `5,867 ->` <!-- worldline:value pin.125.vanilla.saves.cov.mapped.instructions.comma -->6,149 / 6,539<!-- /worldline:value --> (`89.7% ->` <!-- worldline:value pin.125.vanilla.saves.cov.mapped.instructions.pct -->94.0%<!-- /worldline:value -->) |
 | **Mapped twin (reachable)** | n/a | **`424/550 ->` <!-- worldline:value cov.125.saves.reach_branches_pct -->518 / 533 (97.2%)<!-- /worldline:value -->** | n/a |
-| **Official server JAR (raw)** | `1,366 / 1,458` (`93.7%`) | `518 / 562` (`92.2%`) | `6,342 / 6,805` (`93.2%`) |
-| **Official server JAR (reachable)** | n/a | **`518 / 533` (`97.2%`)** | n/a |
+| **Official server JAR (raw)** | <!-- worldline:value pin.125.vanilla.saves.cov.official.lines.ratio_pct -->1,366 / 1,458 (93.7%)<!-- /worldline:value --> | <!-- worldline:value pin.125.vanilla.saves.cov.official.branches.ratio_pct -->518 / 562 (92.2%)<!-- /worldline:value --> | <!-- worldline:value pin.125.vanilla.saves.cov.official.instructions.ratio_pct -->6,342 / 6,805 (93.2%)<!-- /worldline:value --> |
+| **Official server JAR (reachable)** | n/a | **<!-- worldline:value pin.125.vanilla.saves.cov.official.reachable.branches.ratio_pct -->518 / 533 (97.2%)<!-- /worldline:value -->** | n/a |
 
 Both the untouched official server JAR and the RetroMCP-mapped twin cover the exact same `518 / 562`
 raw branches (`518 / 533 = 97.19%` reachable) across all 34 classes:

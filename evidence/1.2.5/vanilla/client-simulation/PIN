@@ -9,23 +9,35 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees and equal hashes in a tree bin are ordered by identity hash, as in the 1.2.5 server lockstep.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=da9872a27218900a56cec5523d03f878c15688f2cae889984d028c165028860c
-inputs=mod-surface-scoped 1.2.5 client lockstep cases (27 headless cases including sound-wheel-125 and 6 connect cases under connect/)
+evidence.sha256=bc7c0aecddeeb5ebf575c6f234558cbcccd840b8e5da22dd274727c5d25e5b34
+inputs=mod-surface-scoped 1.2.5 client lockstep cases (28 headless cases including cov-community-gaps-125 and sound-wheel-125 plus 7 connect cases under connect/)
 twins=official,mapped
 divergence=0
-# JaCoCo 0.8.12 over the official 1.2.5 client JAR, merged across the 26 headless and 6 connect frozen runs; see docs/reference/client-simulation.md.
-coverage.official.logic.instructions=203993/240293
-coverage.official.logic.branches=17459/23886
-coverage.official.logic.methods=4866/5741
+# JaCoCo 0.8.12 over the official 1.2.5 client JAR, merged across the 28 headless and 7 connect frozen runs; see docs/reference/client-simulation.md.
+coverage.official.logic.instructions=204399/240293
+coverage.official.logic.branches=17477/23886
+coverage.official.logic.methods=4880/5741
 coverage.official.network.instructions=8912/12985
 coverage.official.network.branches=454/843
 coverage.official.network.methods=463/656
-coverage.official.render.instructions=71134/81645
-coverage.official.render.branches=3002/3905
-coverage.official.render.methods=673/743
-coverage.official.mod-used.instructions=128903/151204
-coverage.official.mod-used.branches=9658/12986
-coverage.official.mod-used.methods=2648/2975
+coverage.official.render.instructions=71397/81646
+coverage.official.render.branches=3014/3905
+coverage.official.render.methods=676/743
+coverage.official.gl.instructions=208/3101
+coverage.official.gl.branches=11/218
+coverage.official.gl.methods=21/94
+coverage.official.sound.instructions=63/43491
+coverage.official.sound.branches=0/4174
+coverage.official.sound.methods=3/914
+coverage.official.library.instructions=0/2830
+coverage.official.library.branches=0/202
+coverage.official.library.methods=0/208
+coverage.official.all.instructions=284979/384346
+coverage.official.all.branches=20956/33228
+coverage.official.all.methods=6043/8356
+coverage.official.mod-used.instructions=128922/151204
+coverage.official.mod-used.branches=9659/12986
+coverage.official.mod-used.methods=2652/2975
 coverage.floor.official.logic.instructions=84
 coverage.floor.official.logic.branches=72
 coverage.floor.official.logic.methods=84
