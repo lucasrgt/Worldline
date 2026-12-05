@@ -3,7 +3,7 @@ title: Playtest CLI
 description: Every worldline command Playtest uses, with its arguments, flags, defaults, output keys and exit codes.
 status: stable
 since: 2.0
-order: 2
+order: 3
 ---
 
 # Playtest CLI
@@ -87,7 +87,7 @@ With no subcommand, `worldline test` reads `worldline-test.properties` from the 
 and expands it to `worldline test run`. `worldline test SPEC` does the same and runs only `SPEC`.
 Any two-word form is read this way, so `worldline test run` with no source asks for the
 properties file.
-See [file formats](file-formats.md#worldline-testproperties).
+See [project files](project-files.md#worldline-testproperties).
 
 ### Exit codes
 

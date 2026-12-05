@@ -34,8 +34,10 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Cross-JDK verification matrix](reference/cross-jdk-matrix.md): Temurin 8 versus JDK 21 full-mode hash comparison and root-cause ledger
 - [Playtest API](reference/testkit.md): index of the Playtest reference
 - [Playtest Java spec API](reference/playtest/api-reference/java-api.md): specs, `TestContext`, assertions, selectors, UI and providers
+- [Playtest UI, providers and runner](reference/playtest/api-reference/ui-and-runtime-api.md): the UI tree, waits, runtime providers and `TestRunner`
 - [Playtest CLI](reference/playtest/api-reference/cli.md): `worldline test`, `worldline testkit` and project commands
-- [Playtest file formats](reference/playtest/api-reference/file-formats.md): `worldline-scenario 2`, compiled targets, reports and project files
+- [Playtest scenario and trace formats](reference/playtest/api-reference/file-formats.md): `worldline-scenario 2`, compiled targets, `probe-trace` and `worldline-diff`
+- [Playtest project files](reference/playtest/api-reference/project-files.md): configuration, snapshots, artifacts and reports
 - [Playtest scenario API](reference/playtest/api-reference/scenario-api.md): building, compiling and running scenarios from Java
 - [Playtest Gradle plugin](reference/playtest/api-reference/gradle-plugin.md): tasks, extension and discovery
 - [Playtest error codes](reference/playtest/api-reference/error-codes.md)
@@ -82,6 +84,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [What Playtest is](guides/playtest/overview/what-is-playtest.md)
 - [Playtest runtimes](guides/playtest/overview/runtimes.md)
 - [Your first spec](guides/playtest/getting-started/first-spec.md)
+- [Run a spec on the game](guides/playtest/getting-started/first-game-run.md)
 - [Your first scenario](guides/playtest/getting-started/first-scenario.md)
 - [Mods in Java specs](guides/playtest/testing-your-mod/java-specs.md)
 - [Mods on their real loader](guides/playtest/testing-your-mod/loader-variants.md)

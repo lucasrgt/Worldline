@@ -3,7 +3,7 @@ title: Gradle plugin
 description: Tasks, extension properties, Gradle properties and discovery rules of the io.github.lucasrgt.worldline.test plugin.
 status: stable
 since: 2.0
-order: 5
+order: 7
 ---
 
 # Gradle plugin

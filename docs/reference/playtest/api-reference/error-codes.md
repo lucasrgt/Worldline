@@ -3,7 +3,7 @@ title: Error codes
 description: Every coded Playtest error, the condition that raises it and where it comes from.
 status: stable
 since: 2.0
-order: 6
+order: 8
 ---
 
 # Error codes

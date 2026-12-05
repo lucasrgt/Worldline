@@ -157,7 +157,7 @@ first divergence.
 | `toBeLessThan(long)`, `toBeLessThanOrEqual(long)` | a `Number` compared as `long` |
 | `toHaveSize(int)`, `toBeEmpty()` | size of a `Collection`, `Map`, array or `String` |
 | `toBeInstanceOf(Class<?>)` | non-null and an instance |
-| `toMatchSnapshot(String name)` | equals the stored snapshot `name`; see [snapshots](file-formats.md#snapshots) |
+| `toMatchSnapshot(String name)` | equals the stored snapshot `name`; see [snapshots](project-files.md#snapshots) |
 
 A failure throws `WorldlineAssertionError` with `expected()`, `received()` and `divergence()`.
 
@@ -227,126 +227,7 @@ For any other block, read and write through the runtime directly:
 context.runtime().world().setBlock(pos(8, 65, 8), new worldline.api.BlockState(1, 0));
 ```
 
-## WorldlineAwait
+## Next
 
-`awaitPolls(n)` returns a `WorldlineAwait` that calls a probe up to `n` times (1 to 100,000).
-
-| Method | Description |
-| --- | --- |
-| `awaitSlot(Supplier<RemoteInventoryView>, int slot, RemoteItemStack expected)` | Polls until the slot holds the stack |
-| `awaitBlock(Supplier<RemoteWorldView>, BlockPosition, BlockState)` | Polls until the chunk is loaded and the block matches |
-| `awaitEntity(Supplier<T>, Predicate<T>, String description)` | Polls until the predicate accepts the value |
-| `observeWindow(Supplier<T>, int ticks)` | Records an observation window and returns the probe value |
-| `telemetry()` | `AwaitTelemetry` counters: waits, polls, failures, observed ticks |
-
-A wait that runs out throws `IllegalStateException("<description> after <n> polls")`.
-
-## Game UI
-
-`context.ui()` returns a `worldline.api.GameUi`.
-
-| Method | Description |
-| --- | --- |
-| `screen()` | Current screen id, for example `inventory` |
-| `nodes()` | Every node of the semantic tree |
-| `capabilities()`, `supports(c)`, `require(c)` | Optional operations; `require` fails with `E2302` |
-| `openInventory()`, `close()` | Open the player inventory, close the screen |
-| `getByRole(role)`, `getByRole(role, name)`, `getByName`, `getById`, `getByLabel`, `getByText`, `getSlot(index)` | Lazy `GameUiQuery` locators |
-| `press(GameUiKey key)` | Keyboard input (`KEYBOARD`) |
-| `viewport()` | Screen bounds (`GEOMETRY`) |
-| `screenshot()` | ARGB capture (`SCREENSHOT`) |
-
-`GameUiQuery` reads with `all()`, `count()`, `exists()`, `first()`, `at(i)`, `single()` and
-`bounds()`; acts with `click()`, `rightClick()`, `focus()`, `type(text)`, `fill(text)`,
-`setValue(n)`, `press(key)`, `hover()` and `dragTo(query)`; and asserts with `shouldExist()`,
-`shouldNotExist()`, `shouldHaveCount(n)`, `shouldBeVisible()`, `shouldBeEnabled()`,
-`shouldBeDisabled()`, `shouldBeFocused()`, `shouldHaveTabIndex(n)`, `shouldHaveLabel(s)`,
-`shouldHaveText(s)`, `shouldHaveValue(s)`, `shouldBeChecked()`, `shouldBeSelected()`,
-`shouldBeExpanded()`, `shouldBeReadOnly()`, `shouldBeEmpty()`, `shouldHaveItem(id, count)`,
-`shouldContainItem(id)`, `shouldBeWithinViewport()` and `shouldNotOverlap(query)`.
-
-Node roles are constants on `GameUiNode`: `screen`, `slot`, `inventory`, `workbench`,
-`progress`, `energy`, `tank`, `search`, `scroll`, `button`, `textbox`, `label`, `panel`, `text`,
-`slider`, `tab`, `tablist`, `scrollbar`, `separator`, `checkbox`, `radio`, `toggle`.
-
-Capabilities (`GameUiCapability`): `SEMANTIC_TREE`, `INVENTORY_LIFECYCLE`, `NODE_CLICK`,
-`SECONDARY_CLICK`, `KEYBOARD`, `TEXT_INPUT`, `TEXT_REPLACE`, `VALUE_INPUT`, `POINTER`, `FOCUS`,
-`DRAG_DROP`, `GEOMETRY`, `SCREENSHOT`. Keys (`GameUiKey`): `TAB`, `REVERSE_TAB`, `ENTER`,
-`SPACE`, `ESCAPE`, `BACKSPACE`, `DELETE`, `HOME`, `END`, `LEFT`, `RIGHT`, `UP`, `DOWN`.
-
-`GameUiImage` has `width()`, `height()`, `argb(x, y)`, `sha256()`, `ppm()` and
-`difference(expected)`, which returns a `GameUiImageDiff` with `changedPixels()`,
-`maximumChannelDelta()`, `totalChannelDelta()`, `exact()` and `within(pixels, channelDelta)`.
-
-## Runtime providers
-
-A provider opens one fresh game for each test attempt. It implements
-`worldline.test.TestRuntimeProvider`:
-
-```java
-public interface TestRuntimeProvider {
-    String runtimeId();
-    TestRuntimeSession open(TestRuntimeRequest request) throws Exception;
-}
-```
-
-`TestRuntimeRequest` carries `seed()`, `worldPath()`, `modPath()`, `testPath()`,
-`runtimeOptions()` and `runtimeOption(key)`. `TestRuntimeSession` is `AutoCloseable` and returns
-the game from `runtime()`.
-
-The runner finds a provider by `--provider`. It first asks `ServiceLoader` for a provider whose
-`runtimeId()` equals the value, then loads the value as a class name. Two providers with the same
-id fail with `multiple providers advertise runtime`.
-
-| Runtime id | Class | Module |
-| --- | --- | --- |
-| `b1.7.3` | `worldline.b173.B173TestRuntimeProvider` | `adapters/b173-client` |
-| `modloader-b1.7.3` | `worldline.modloader.testkit.ModLoaderTestRuntimeProvider` | `adapters/modloader-forge` |
-| `forge-b1.7.3` | `worldline.modloader.testkit.ForgeTestRuntimeProvider` | `adapters/modloader-forge` |
-| `stationapi-b1.7.3` | `worldline.stationapi.StationApiTestRuntimeProvider` | `adapters/stationapi` |
-| `b1.7.3-server-lifecycle` | `worldline.b173server.B173ServerLifecycleTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-collision` | `worldline.b173server.B173ServerCollisionTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-light` | `worldline.b173server.B173ServerLightTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-state-domain` | `worldline.b173server.B173ServerStateDomainTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-fluid-dynamics` | `worldline.b173server.B173ServerFluidDynamicsTestRuntimeProvider` | `adapters/b173-server` |
-| `b1.7.3-server-mushroom-random-tick` | `worldline.b173server.B173ServerMushroomRandomTickTestRuntimeProvider` | `adapters/b173-server` |
-
-What each runtime can do is on [runtimes](../../../guides/playtest/overview/runtimes.md).
-
-## Running specs from Java
-
-`worldline.testkit.TestRunner` runs specs without the CLI.
-
-```java title="src/main/java/example/RunSpecs.java"
-package example;
-
-import java.nio.file.Paths;
-import java.util.Arrays;
-import worldline.testkit.DefaultReporter;
-import worldline.testkit.RunnerOptions;
-import worldline.testkit.TestRunResult;
-import worldline.testkit.TestRunner;
-
-public final class RunSpecs {
-    public static void main(String[] arguments) {
-        TestRunResult result = new TestRunner().run(
-                Arrays.asList(new FirstSpec()),
-                new RunnerOptions().provider(null).seed(173L)
-                        .artifacts(Paths.get("build/results")),
-                new DefaultReporter(System.out, true));
-        System.exit(result.passed() ? 0 : 1);
-    }
-}
-```
-
-The runner classes need Java 21; specs stay Java 8.
-
-`RunnerOptions` has one setter per CLI option: `provider`, `mod`, `world`, `artifacts`,
-`snapshots`, `runtimeLock`, `seed`, `timeout`, `retry`, `bail`, `line`, `minimizeBudget` (1 to
-10,000, default 64), `ci`, `allowOnly`, `updateSnapshots`, `minimize`, `shuffle`,
-`passWithNoTests`, `unicode`, `overlay`, `name`, `file` and `tag`.
-
-Reporters implement `worldline.testkit.TestReporter`, whose callbacks are `runStarted`,
-`fileCollected`, `testQueued`, `testStarted`, `artifactRecorded`, `testFinished`, `runFinished`
-and `close`. The built-in ones are `DefaultReporter`, `VerboseReporter`, `DotReporter`,
-`AgentReporter`, `JsonReporter`, `JUnitReporter` and `CompositeReporter`.
+- [UI, providers and the runner](ui-and-runtime-api.md): `WorldlineAwait`, the UI tree, runtime
+  providers and running specs from Java.

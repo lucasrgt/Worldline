@@ -11,12 +11,15 @@ This page was the single TestKit 2.0 reference. Playtest is the same kit; its re
 split by area:
 
 - [Java spec API](playtest/api-reference/java-api.md): `WorldlineSpec`, the collection DSL,
-  `TestContext`, assertions, selectors, the UI tree and runtime providers.
+  `TestContext`, assertions and selectors.
+- [UI, providers and the runner](playtest/api-reference/ui-and-runtime-api.md): the UI tree,
+  waits, runtime providers and `TestRunner`.
 - [Playtest CLI](playtest/api-reference/cli.md): `worldline test`, `worldline testkit`,
   `worldline init`, the project `doctor` and `migrate`, with every flag and exit code.
-- [File formats](playtest/api-reference/file-formats.md): `worldline-scenario 2`, compiled
-  targets, `probe-trace 1`, `worldline-diff 2`, project configuration, snapshots, artifacts and
-  reports.
+- [Scenario and trace formats](playtest/api-reference/file-formats.md): `worldline-scenario 2`,
+  compiled targets, `probe-trace 1` and `worldline-diff 2`.
+- [Project files](playtest/api-reference/project-files.md): project configuration, snapshots,
+  artifacts and reports.
 - [Scenario API](playtest/api-reference/scenario-api.md): `Scenarios`, `ScenarioFormat`,
   `ScenarioCompiler`, `DomainScenarioRunner` and the model classes.
 - [Gradle plugin](playtest/api-reference/gradle-plugin.md): tasks, extension and discovery.
