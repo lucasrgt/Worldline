@@ -24,6 +24,8 @@ java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--m
 java -Xmx1g tools/harness/wire/WireOracle.java freeze [--game b1.7.3|1.2.5] [--multi|--session NAME|--all]
 java -Xmx1g tools/harness/wire/WireOracle.java replay-verify [--fast]
 java -Xmx1g tools/harness/wire/WireOracle.java replay-freeze
+java -Xmx1g tools/harness/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
+java -Xmx1g tools/harness/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
 java -Xmx1g tools/harness/wire/WireOracle.java record [--game b1.7.3|1.2.5] [--multi|--session NAME] [--free] [--out DIR]
 java -Xmx1g tools/harness/wire/WireOracle.java compare A/session.trace B/session.trace
 java -Xmx1g tools/harness/wire/WireOracle.java verify [--game b1.7.3|1.2.5] [--multi|--session NAME] --server <exe>
@@ -56,6 +58,7 @@ unset `DISPLAY`, `WAYLAND_DISPLAY`, and `XAUTHORITY` on all child processes, pas
 | `tools/harness/wire/proxy/WireServerHandle.java` | Launches official lockstep/free-running server or `--server <exe>` with fixture world and `server.properties` |
 | `tools/harness/wire/proxy/WireRunner.java` | Orchestrator for `selftest`, `record`, `freeze`, `verify` (`base`, `multi`, `rare`, `rare-multi`, `--all`, named in `WireSessions`), `replay-verify`, `replay-freeze`, and single-client crossplay (`WireSessionSupport`) |
 | `tools/harness/wire/proxy/WireReplay*.java` | 4/4 official+mapped Protocol 14 wire-to-lockstep replay (`WireReplayCodec`, `WireReplayClient`, `WireReplayWorldState`, `WireReplayRunner`) |
+| `tools/harness/wire/proxy/WireReport*.java` | Playtest report lockstep replay, official judgement, and frozen regression case verification (`WireReportFrames`, `WireReportBundle`, `WireReportCase`, `WireReportClient`, `WireReportRunner`) |
 | `tools/harness/wire/proxy/WireMultiRunner.java` | Orchestrator for 2-client multi-client sessions (`WireServerHandle` + `WireMultiHost` / `WireMultiRareHost`) |
 | `tools/harness/wire/server/` | Beta 1.7.3 fixture generators (`OfficialWireFixture`, `OfficialWireRareFixture`), official server main, server `WireRandom` |
 | `tools/harness/wire/client/` | Headless Beta 1.7.3 single-client (`base` 14 stages, `rare` 8 stages) and multi-client 5-stage peer drivers |
@@ -510,6 +513,8 @@ traces; `compare` reports the timing.
 ```text
 java -Xmx1g tools/harness/wire/WireOracle.java replay-verify [--fast]
 java -Xmx1g tools/harness/wire/WireOracle.java replay-freeze
+java -Xmx1g tools/harness/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
+java -Xmx1g tools/harness/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
 ```
 
 `WireReplayRunner` replays the frozen Beta 1.7.3 single-client Protocol 14 transcript
@@ -535,6 +540,34 @@ Minecraft client:
    additionally checks the saved world against a fresh live official client+server session and
    refuses `--fast`. Day-to-day `replay-verify --fast` checks one official process against the frozen
    hashes without writing a receipt.
+
+### Playtest Report Replay & Frozen Regression Cases
+
+```text
+java -Xmx1g tools/harness/wire/WireOracle.java replay-report <report-dir> [--out DIR] [--promote <case-dir>]
+java -Xmx1g tools/harness/wire/WireOracle.java replay-case <case-dir> [--stepped-server <exe>] [--out DIR]
+```
+
+`WireReportRunner` connects external playtest report bundles (`lazuli report`) to the lockstep
+official Beta 1.7.3 server:
+
+1. Boots the server from the report's `start/` directory (`server.properties`, `level-name`, world
+   copy, `ops.txt`) instead of the fixed wire fixture, rewriting only `server-ip` and `server-port`.
+2. Passes the report's six `wire-seeds` values as `-Dwire.seeds=...` (official) or
+   `WORLDLINE_WIRE_SEEDS` (external `--stepped-server`).
+3. Preserves pre-connection idle ticks (`STEP -1`), sequential or 2-client concurrent connections
+   (`C1`/`C2`), console lines (`COMMAND`), stream EOF (`ENDED`), and connection drops (`DROP`) from
+   `events.bin` or `events.tsv` (falling back to `firstC2sTick - 1` idle ticks when absent).
+4. Replays lossless Protocol 14 C2S bytes from `wire/frames.tsv` (with live S2C entity-ID patching
+   on `0x07`, `0x12`, `0x13` when live entity IDs differ), compares the official JAR's normalized
+   `wire-trace 2` stream against the recorded report via `WireDiff`, and reports `MATCH` or
+   `DIVERGED`.
+5. With `--promote <case-dir>`, verifies two consecutive official replays agree on both trace and
+   saved world state (`WireReplayWorldState`) and writes a self-contained regression case
+   (`case.properties`, `start/`, `frames.tsv`, `events.tsv`, `official-session.trace`,
+   `official-world-state.txt`, SHA-256 files, and `judgement.txt`). `replay-case` replays that
+   frozen case against the official JAR or `--stepped-server <exe>` and fails on any trace, world,
+   or proxy diff.
 
 ### Stepped Protocol 14 server
 

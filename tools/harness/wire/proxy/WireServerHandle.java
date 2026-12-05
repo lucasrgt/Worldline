@@ -47,33 +47,43 @@ final class WireServerHandle implements AutoCloseable {
 
   /** A non-null arm runs the mapped server classes with the official JAR's resources instead. */
   static WireServerHandle startOfficial(Path runDir, Path classesDir, Path serverJar,
-      Path fixtureWorld, String game, String session, boolean lockstep, int startupSeconds, TwinJava twin,
-      WireMappedArm arm) throws Exception {
-    int port = findFreePort();
-    int stepPort = lockstep ? findFreePort() : 0;
-    WireServerHandle handle = new WireServerHandle(runDir, port, stepPort);
-    handle.mappedArm = arm;
+      Path fixtureWorld, String game, String session, boolean lockstep, int startupSeconds,
+      TwinJava twin, WireMappedArm arm) throws Exception {
+    WireServerHandle handle = new WireServerHandle(runDir, findFreePort(),
+        lockstep ? findFreePort() : 0);
     handle.prepareDir(fixtureWorld, game, WireSessions.isMulti(session));
+    return launchOfficial(handle, classesDir, serverJar, game, lockstep, startupSeconds, twin,
+        arm, new ArrayList<>(WireSessions.seedOptions(session, game)));
+  }
+
+  /** Launches a lockstep b1.7.3 official server in an already-prepared run directory. */
+  static WireServerHandle startOfficialPrepared(Path runDir, int port, Path classesDir,
+      Path serverJar, String wireSeeds, int startupSeconds, TwinJava twin, WireMappedArm arm)
+      throws Exception {
+    WireServerHandle handle = new WireServerHandle(runDir, port, separatePort(port));
+    List<String> extra = new ArrayList<>();
+    if (wireSeeds != null && !wireSeeds.isBlank()) extra.add("-Dwire.seeds=" + wireSeeds);
+    return launchOfficial(handle, classesDir, serverJar, "b1.7.3", true, startupSeconds,
+        twin, arm, extra);
+  }
+
+  private static WireServerHandle launchOfficial(WireServerHandle handle, Path classesDir,
+      Path serverJar, String game, boolean lockstep, int startupSeconds, TwinJava twin,
+      WireMappedArm arm, List<String> extra) throws Exception {
+    handle.mappedArm = arm;
     boolean is125 = "1.2.5".equals(game);
-    String serverClasses = is125 ? "server125" : "server";
-    String mainClass = is125 ? "OfficialWire125ServerMain" : "OfficialWireServerMain";
-    String cp = classesDir.resolve(serverClasses) + java.io.File.pathSeparator
+    String cp = classesDir.resolve(is125 ? "server125" : "server") + java.io.File.pathSeparator
         + classesDir.resolve("sync") + java.io.File.pathSeparator
         + (arm == null ? serverJar : arm.mapped() + java.io.File.pathSeparator + arm.resources());
-    List<String> extra = new ArrayList<>(WireSessions.seedOptions(session, game));
     if (arm != null) {
-      if (!lockstep)
-        throw new IllegalArgumentException("mapped wire needs lockstep");
+      if (!lockstep) throw new IllegalArgumentException("mapped wire needs lockstep");
       extra.add("-Dwire.mappedServer=true");
       extra.addAll(arm.options());
-      // Mapped sensitivity starts from instrumented classes and prepares the world before capture.
       if (!arm.options().isEmpty()) startupSeconds = Math.max(startupSeconds, 300);
     }
+    String mainClass = is125 ? "OfficialWire125ServerMain" : "OfficialWireServerMain";
     List<String> cmd = launchCmd(twin, classesDir, cp, mainClass, is125, "1.2.5-server", extra);
-    if (lockstep) {
-      cmd.add("--step-port");
-      cmd.add(Integer.toString(stepPort));
-    }
+    if (lockstep) cmd.addAll(List.of("--step-port", Integer.toString(handle.stepPort)));
     handle.launch(JvmThroughput.command(cmd), startupSeconds);
     return handle;
   }
@@ -115,6 +125,17 @@ final class WireServerHandle implements AutoCloseable {
     handle.reportExternalClock = stepped;
     handle.prepareDir(fixtureWorld, game, WireSessions.isMulti(session));
     if (stepped) handle.seeds = WireSessions.serverSeeds(session, game);
+    handle.launch(externalCommand(serverSpec, controlPort), candidateStartupSeconds(60));
+    return handle;
+  }
+
+  /** Launches an external stepped candidate in an already-prepared run directory. */
+  static WireServerHandle startExternalPrepared(Path runDir, int port, String serverSpec,
+      String wireSeeds) throws Exception {
+    int controlPort = separatePort(port);
+    WireServerHandle handle = new WireServerHandle(runDir, port, controlPort);
+    handle.reportExternalClock = true;
+    handle.seeds = wireSeeds;
     handle.launch(externalCommand(serverSpec, controlPort), candidateStartupSeconds(60));
     return handle;
   }
@@ -278,15 +299,15 @@ final class WireServerHandle implements AutoCloseable {
     if (reportExternalClock) System.out.println("stepped server console:\n" + tail());
   }
 
-  private static int findFreePort() throws IOException {
+  static int findFreePort() throws IOException {
     try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
       return socket.getLocalPort();
     }
   }
 
   private static int separatePort(int gamePort) throws IOException {
-    int fresh;
-    do { fresh = findFreePort(); } while (fresh == gamePort);
+    int fresh = findFreePort();
+    while (fresh == gamePort) fresh = findFreePort();
     return fresh;
   }
 
@@ -299,10 +320,10 @@ final class WireServerHandle implements AutoCloseable {
   static void copyTree(Path source, Path target) throws IOException {
     try (var walk = Files.walk(source)) {
       for (Path p : walk.toList()) {
+        if ("session.lock".equals(p.getFileName().toString())) continue;
         Path dest = target.resolve(source.relativize(p));
-        if (Files.isDirectory(p)) {
-          Files.createDirectories(dest);
-        } else {
+        if (Files.isDirectory(p)) Files.createDirectories(dest);
+        else {
           Files.createDirectories(dest.getParent());
           Files.copy(p, dest);
         }
