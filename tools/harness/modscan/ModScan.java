@@ -24,6 +24,7 @@ import java.util.stream.Stream;
  * java tools/harness/modscan/ModScan.java all --out-dir DIR [--prefix NAME] PATH...
  * java tools/harness/modscan/ModScan.java era-delta [--out-dir DIR] [--vanilla-out FILE] [PATH...]
  * java tools/harness/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5 [--dry-run]
+ * java tools/harness/modscan/ModScan.java mcarchive-fetch --era b1.7.3|1.2.5 [--dry-run]
  * java tools/harness/modscan/ModScan.java pack-facts --out FILE ID=ARCHIVE...
  * java tools/harness/modscan/ModScan.java backport-surface [--out FILE] [--local-report-dir DIR]
  * java tools/harness/modscan/ModScan.java self-test
@@ -60,8 +61,11 @@ public final class ModScan {
           "ModScanMain"));
       command.addAll(Arrays.asList(arguments));
       Process process = new ProcessBuilder(command).directory(root.toFile()).inheritIO().start();
-      // A community fetch downloads hundreds of files one at a time under the API rate limit.
-      int exit = waitFor(process, "community-fetch".equals(arguments[0]) ? 7200 : 600);
+      // A community or MCArchive fetch downloads hundreds of files one at a time under a rate
+      // limit.
+      boolean fetch = "community-fetch".equals(arguments[0])
+          || "mcarchive-fetch".equals(arguments[0]);
+      int exit = waitFor(process, fetch ? 7200 : 600);
       if (exit != 0) {
         System.exit(exit);
       }
