@@ -82,6 +82,9 @@ def for_author(report, name):
         item["related"] = [r for r in item["related"] if r in sup_ids]
     out = dict(report, mods=mods, findings=findings, suppressed=suppressed, fixed=fixed,
                costs=[c for c in report["costs"] if c["mod"] in keep], scope={"author": name})
+    if report.get("profile"):
+        import profile_report
+        out["profile"] = profile_report.for_author(report["profile"], keep)
     out["pack"] = dict(report["pack"], mods=len(mods))
     if report["baseline"]:
         out["baseline"] = {"pack": report["baseline"]["pack"]}

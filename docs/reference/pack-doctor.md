@@ -1,27 +1,32 @@
 ---
-title: Pack Doctor
-description: The pack checkup commands, what each check detects, and the pack manifest, report, ID map and heal report formats.
+title: Doctor
+description: The worldline doctor commands, what each check detects, the optimization lab, and the pack manifest, report, ID map and heal report formats.
 status: draft
 since: 2.0
 ---
 
-# Pack Doctor
+# Doctor
 
-Pack Doctor checks a mod pack before players meet its problems. It lives in `tools/packdoctor/` and
-runs with Python 3.11 or later and JDK 21. Every input, run directory and report stays in the
-ignored `local/pack-doctor/` tree. The [guide](../guides/pack-doctor.md) walks through a checkup and a
+The Doctor checks one mod or a whole pack before players meet its problems, and compares two builds
+of a mod in its optimization lab. It lives in `tools/packdoctor/` and runs with Python 3.11 or later
+and JDK 21. `worldline doctor SUBCOMMAND` runs it from a Worldline checkout (or the checkout named by
+`WORLDLINE_HOME`); `tools/packdoctor/pack-doctor` is the older alias with the same subcommands. The
+target decides the scope: one mod archive (`.jar`, `.zip`, `.litemod`), a folder of archives or an
+instance, or a pack manifest. Every input, run directory and report stays in the ignored
+`local/pack-doctor/` tree. The [guide](../guides/pack-doctor.md) walks through a checkup and a
 private report to a mod author.
 
 ## Commands
 
 | Command | Output | Exit code |
 | --- | --- | --- |
-| `pack-doctor check PACK [--base V] [--client PACK] [--java N] [--baseline REPORT] [--suppressions FILE] [--runtime] [--matrix] [--client-runtime] [--client-base V] [--render] [--ticks N]` | `reports/<pack>/report.json`, `report.html`, and `matrix.json` with `--matrix` | 1 when an unsuppressed mod is broken |
-| `pack-doctor report REPORT --author NAME` | `authors/report-<name>.json` and `.html` beside REPORT | 2 when no mod names the author |
-| `pack-doctor triage REPORT --suppressions FILE [--out DIR]` | updated `report.json` and `report.html` | 0 |
-| `pack-doctor diff OLD NEW [--base V] [--suppressions FILE] [--minimize WORLD]` | `diffs/<old>-vs-<new>/diff.json`, `diff.html` and `idmap.json` | 1 when an id moved or vanished |
-| `pack-doctor heal WORLD [--from OLD --to NEW] [--map IDMAP] [--meta-map MAP] [--out DIR]` | `DIR/world` and `DIR/heal.json` | 3 when some ids could not be mapped |
-| `pack-doctor integrity OLD NEW --base V [--meta-map MAP] [--out DIR]` | `integrity.html`, `idmap.json`, `heal.json` and the run directories | 1 when the proof fails |
+| `worldline doctor check TARGET [--base V] [--client PACK] [--java N] [--baseline REPORT] [--suppressions FILE] [--runtime] [--matrix] [--client-runtime] [--client-base V] [--render] [--ticks N]` | `reports/<pack>/report.json`, `report.html`, and `matrix.json` with `--matrix` | 1 when an unsuppressed mod is broken |
+| `worldline doctor report REPORT --author NAME` | `authors/report-<name>.json` and `.html` beside REPORT | 2 when no mod names the author |
+| `worldline doctor triage REPORT --suppressions FILE [--out DIR]` | updated `report.json` and `report.html` | 0 |
+| `worldline doctor diff OLD NEW [--base V] [--suppressions FILE] [--minimize WORLD]` | `diffs/<old>-vs-<new>/diff.json`, `diff.html` and `idmap.json` | 1 when an id moved or vanished |
+| `worldline doctor heal WORLD [--from OLD --to NEW] [--map IDMAP] [--meta-map MAP] [--out DIR]` | `DIR/world` and `DIR/heal.json` | 3 when some ids could not be mapped |
+| `worldline doctor integrity OLD NEW --base V [--meta-map MAP] [--out DIR]` | `integrity.html`, `idmap.json`, `heal.json` and the run directories | 1 when the proof fails |
+| `worldline doctor profile A B --base V [--rounds N] [--ticks N] [--script FILE] [--activation RE] [--journey server\|client] [--phases] [--flame] [--baseline PROFILE]`, or `profile --lab FILE` | `profile/<lab>/report.json`, `report.html`, `profile.json`, `flame-a.svg` and `flame-b.svg` with their `.folded` stacks | 1 when a run failed |
 
 `--base` names the Worldline variant whose loaders the pack runs on; a manifest's `base` does the same.
 `--java` is the Java feature release the pack runs on (default 8). `--vanilla JAR` replaces the official
@@ -84,8 +89,8 @@ and mod-block scenes.
 
 ## World integrity and healing
 
-`pack-doctor diff` pairs registrations by mod, kind and class or name and writes `idmap.json`: the moved
-block and item ids, and the registrations the new pack lacks. `pack-doctor integrity` pairs the
+`worldline doctor diff` pairs registrations by mod, kind and class or name and writes `idmap.json`: the moved
+block and item ids, and the registrations the new pack lacks. `worldline doctor integrity` pairs the
 registry lines of an official boot of each pack by class instead, which also maps renamed TileEntity and
 entity ids. It then:
 
@@ -98,14 +103,14 @@ entity ids. It then:
    and saves both on NEW, and compares them value by value (chunk `LastUpdate` and `level.dat` `LastPlayed`
    and `SizeOnDisk` aside).
 
-`pack-doctor heal` rewrites block cells, block `Data` nibbles via `blockMeta`, falling blocks, item stacks
+`worldline doctor heal` rewrites block cells, block `Data` nibbles via `blockMeta`, falling blocks, item stacks
 and `Damage` fields via `itemMeta`, `level.dat` and player files, and TileEntity and entity ids. `--from`
 and `--to` are optional when `--map` or `--meta-map` is given. It always writes a copy and never guesses:
 ids of registrations the new pack lacks are counted and left as they are.
 
 ## Report format (`pack-doctor-report 1`)
 
-`pack-doctor check` writes `report.json` and a `report.html` that embeds it with its stylesheet and script.
+`worldline doctor check` and `worldline doctor profile` write `report.json` and a `report.html` that embeds it with its stylesheet and script.
 The schema is [`contracts/formats/pack-doctor-report.format`](../../contracts/formats/pack-doctor-report.format);
 its evidence is the report of the first-party fixture pack, `tools/packdoctor/fixtures/report.json`.
 
@@ -118,10 +123,11 @@ its evidence is the report of the first-party fixture pack, `tools/packdoctor/fi
 | `mods` | id, authors, archive name, SHA-256, version, format, loader, side, Java level, tier and tier detail, verdict and counts per severity |
 | `checks` | every check that ran: id, static or runtime, category, title, status and detail |
 | `findings` | the open unsuppressed findings |
-| `suppressed` | findings suppressed by `--suppressions` or `pack-doctor triage` |
+| `suppressed` | findings suppressed by `--suppressions` or `worldline doctor triage` |
 | `fixed` | the baseline's findings that are gone, with status `fixed` |
 | `costs` | per-mod tick, memory and worldgen cost from the runtime checks |
 | `baseline` | `null`, or the baseline pack's name, digest and finding count |
+| `profile` | only in a `profile` report: `lab`, `verdict`, `metrics`, `mods`, `types`, `gc` and `flame` (Optimization lab) |
 
 A finding has an `id` (`PD-<CATEGORY>-<10 hex>`, stable across runs because it hashes the check,
 the mod and the cause), `check`, `kind` (`static` or `runtime`), `category`, `severity` (`broken`,
@@ -132,7 +138,70 @@ the mod and the cause), `check`, `kind` (`static` or `runtime`), `category`, `se
 Reports carry names, ids and repro steps only, never game or decompiled code.
 
 The per-author export keeps the mods that name the author and their findings, prunes `related` to those
-findings, and keeps only the baseline's pack name.
+findings, and keeps only the baseline's pack name. In a `profile` it keeps the author's rows in `mods`,
+drops `types` rows owned by other mods, and relabels other mods' frames in the flame graphs `other-mod`.
+
+## Optimization lab
+
+`worldline doctor profile` runs build A and build B with the same script in counterbalanced rounds
+(A, B, B, A) and judges behaviour and cost (the [guide](../guides/pack-doctor.md#compare-two-builds-optimization-lab)
+shows a run). Behaviour compares trace hashes without the lines that name the build (`script`, `mod`).
+Every metric is judged over the rounds: `robust` when every round moves the same way, the median change
+is more than twice the noise and there are two or more rounds; the noise is the larger of the median
+spread between the two runs of one build in one round and the spread of one build's round medians across
+rounds; `contextual` when the direction holds otherwise; `inconclusive` when it
+does not; `negligible` when both sides are under 0.01 ms (or zero, for counts).
+
+`--phases` adds the phase clock, a Java agent (`PhaseClockAgent.java`, `PhaseClock.java`) that wraps
+named official methods and call sites with static calls and records, per server tick or client frame,
+the exclusive wall time of each phase, the game thread's allocated bytes and the collectors' counts.
+Time outside every phase is `other`; with it on, the tick verdict uses the time inside the tick roots,
+without the harness work between ticks. The rules are in `phases.py`; a rule that matched no method
+is printed. With `--phases` or `--flame` one more run of A without them must give A's trace hash
+(`instrumentation: neutral`).
+
+| Server phase | Official method or call site |
+| --- | --- |
+| `mod-hooks` | the loader's run-loop hooks (`OnTickInGame`) |
+| `entities` | `World.tickEntities` bookkeeping and `World.tickEntity` |
+| `tile-entities` | the `BlockEntity.tick` call inside `World.tickEntities` |
+| `scheduled-ticks`, `block-ticks` | `World.doScheduledTicks`, `World.tickChunks` |
+| `chunk-generation`, `population` | the generators' `getChunk`, `ServerChunkCache.populateChunk` |
+| `lighting` | `World.doLightUpdates`, `LightUpdate.run` |
+| `network` | `PlayerManager.tick`, `EntityTracker.tick`, the play handler's and connection's ticks |
+| `saves` | chunk saves, chunk reads from disk and `World.save` |
+
+| Client phase | Official method |
+| --- | --- |
+| `world` | `WorldRenderer.render` (chunk layers), sky and clouds |
+| `chunk-rebuild` | `WorldRenderer.compileChunks` |
+| `entities`, `tesr` | `WorldRenderer.renderEntities` and the entity dispatcher; the BlockEntity renderer dispatcher |
+| `particles`, `gui` | `ParticleManager.render` and `renderLit`; `GameGui.render` |
+
+Metrics are `phase.<name>.meanMs` and `.p99Ms` per tick or frame, `total.meanMs` and `.p99Ms`,
+`allocKbPerRecord`, `gcPer1000` and `gcMsPer1000`. `--baseline` compares build B of each metric with
+build B of an earlier `profile.json` and marks it `better`, `worse` or `same` (the change must exceed
+twice the larger noise and the floor); runs on different machines or days add drift the noise does not
+measure.
+
+`--flame` records JFR (execution samples every 2 ms with `DebugNonSafepoints`, allocation samples and
+GC pauses). Samples inside the tick or frame roots go to the mod whose archive holds the innermost mod
+frame, or to the mod named in a Mixin handler (`handler$...$modid$...`), with the frame it was entered
+through; the class a `World.tickEntities` or `World.tickEntity` call runs gives the TileEntity and
+entity type (time in a shared superclass stays with that superclass). Official frames carry Feather names
+when the pinned Calamus and Feather mappings are in `local/mappings`. Flame graphs are SVG, coloured by
+owner, with the folded stacks beside them.
+
+`--journey client` runs the client lockstep on the base's client variant with `render frames`: ten
+30-frame phases on a cleared arena (settle, a full pan, ground, sky, a walk, a fast turn, four mobs,
+chests, a furnace and a sign, torches in rain, the inventory screen). The phase clock always runs, and
+the frame times are the tick values. The client lockstep's GL calls go to its stand-in, so frame times
+are the CPU side of rendering, not GPU work. JFR cannot run there: the client lockstep fails closed on
+threads the game did not start.
+
+Lab files (`worldline-lab 1`) take `name`, `base`, `a`, `b`, `rounds`, `ticks`, `script`, `activation`,
+`journey` (`server` or `client`), `phases` and `flame` (`on` or `off`); paths are relative to the file
+and any other key or value fails.
 
 ## ID map format (`pack-doctor-idmap 1`)
 

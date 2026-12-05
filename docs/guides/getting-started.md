@@ -19,7 +19,7 @@ Install these tools on `PATH` and run commands from the repository root:
   `quality/jdk-pins.properties`).
 - **`tokei`**: code-line counter required by the default gate's size budgets (version pinned in
   `quality/tokei-pins.properties`).
-- **Python 3.11+**: runs Pack Doctor (`tools/packdoctor/pack-doctor`) and the sensitivity suite.
+- **Python 3.11+**: runs the Doctor (`worldline doctor`) and the sensitivity suite.
 - **Git**: repository history checks (`CommitPolicy`) need full commit history, not a shallow clone.
 
 ## 1. Run the static gate on a fresh clone
@@ -128,5 +128,5 @@ gate, `10 s` canary, `29 s` fast `saves` verifies). Single-suite fast runs take 
 
 - [Running the oracle](running-the-oracle.md): full `4/4` recorder runs and freezes.
 - [Verifying changes quickly](verifying-changes-quickly.md): oracle input discovery, sensitivity runner and receipts.
-- [Using Worldline for your mod](use-it-for-your-mod.md): Pack Doctor checkups, ModLoader/Forge/StationAPI/Ornithe testing, and scenario scripts.
+- [Using Worldline for your mod](use-it-for-your-mod.md): Doctor checkups, ModLoader/Forge/StationAPI/Ornithe testing, and scenario scripts.
 - [Game JDK](../reference/game-jdk.md): canonical Temurin 8 vs JDK 21 rules.

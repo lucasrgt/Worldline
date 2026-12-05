@@ -16,7 +16,10 @@ writer tools/packdoctor/checkup.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 writer tools/packdoctor/runtime_checks.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 writer tools/packdoctor/pack_diff.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 writer tools/packdoctor/integrity.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/profile_report.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
+writer tools/packdoctor/lab_metrics.py "([a-zA-Z][a-zA-Z0-9]*)":\x20
 reader tools/packdoctor/page/report.js subset (?<![\w"])(?:f|m|c|row)\.([a-zA-Z]+)\b
+reader tools/packdoctor/page/profile.js subset (?<![\w"])(?:p|v|r)\.([a-zA-Z]+)\b
 
 type object /\{\}/
 type array /\[\]/
@@ -34,6 +37,11 @@ enum triage untriaged confirmed review suppressed
 enum verdict ok warning broken
 enum check-status ran skipped failed
 enum era b1.7.3 1.2.5
+enum behaviour identical changed unstable failed
+enum lab-cost robust contextual inconclusive negligible
+enum baseline-mark better worse same new
+enum journey server client
+enum lab-side a b
 param severity /broken|warning|info/
 
 key format /pack-doctor-report/ required
@@ -172,3 +180,63 @@ key fixed[].related[] finding-id optional
 key fixed[].status status required
 key fixed[].triage triage required
 key fixed[].note text required
+key profile object optional
+key profile.lab object required
+key profile.lab.name text required
+key profile.lab.base text required
+key profile.lab.journey journey required
+key profile.lab.a text required
+key profile.lab.b text required
+key profile.lab.rounds uint required
+key profile.lab.ticks uint required
+key profile.verdict object required
+key profile.verdict.behaviour behaviour required
+key profile.verdict.cost lab-cost required
+key profile.verdict.tickChange number required
+key profile.verdict.noise number required
+key profile.verdict.p99Change number required
+key profile.verdict.rssChangeMb number required
+key profile.verdict.bootChangeMs number required
+key profile.verdict.activation text required
+key profile.verdict.instrumentation text required
+key profile.verdict.notes array required
+key profile.verdict.notes[] text optional
+key profile.metrics array required
+key profile.metrics[] object optional
+key profile.metrics[].metric text required
+key profile.metrics[].a number required
+key profile.metrics[].b number required
+key profile.metrics[].deltaMs number required
+key profile.metrics[].change number required
+key profile.metrics[].noise number required
+key profile.metrics[].cost lab-cost required
+key profile.metrics[].baseline baseline-mark optional
+key profile.metrics[].baselineChange number optional
+key profile.mods array required
+key profile.mods[] object optional
+key profile.mods[].mod text required
+key profile.mods[].side lab-side required
+key profile.mods[].share number required
+key profile.mods[].allocShare number required
+key profile.mods[].hooks array required
+key profile.mods[].hooks[] text optional
+key profile.types array required
+key profile.types[] object optional
+key profile.types[].side lab-side required
+key profile.types[].kind text required
+key profile.types[].class text required
+key profile.types[].owner text required
+key profile.types[].share number required
+key profile.gc array required
+key profile.gc[] object optional
+key profile.gc[].side lab-side required
+key profile.gc[].count number required
+key profile.gc[].pauseMs number required
+key profile.gc[].maxPauseMs number required
+key profile.flame object required
+key profile.flame.a object optional
+key profile.flame.a.folded text required
+key profile.flame.a.svg text required
+key profile.flame.b object optional
+key profile.flame.b.folded text required
+key profile.flame.b.svg text required

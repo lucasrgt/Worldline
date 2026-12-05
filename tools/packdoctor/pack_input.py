@@ -66,9 +66,18 @@ def mod_id(stem):
     return re.sub(r"[^a-z0-9.+-]+", "-", stem.lower()).strip("-.") or "mod"
 
 
+def from_archive(path):
+    """One mod archive is a pack of one mod: the Doctor's scope follows its target."""
+    return Pack(mod_id(path.stem), [ModInput(mod_id(path.stem), path, file_hash(path))], [mod_id(path.stem)], {})
+
+
 def load_pack(path, base=""):
+    """The pack a Doctor target names: a manifest, a folder of archives (or an instance), or one mod archive."""
     path = Path(path).resolve(strict=True)
-    pack = from_directory(path) if path.is_dir() else from_manifest(path)
+    if path.is_dir():
+        pack = from_directory(path)
+    else:
+        pack = from_archive(path) if ARCHIVE.fullmatch(path.name) else from_manifest(path)
     pack.base = base or pack.base
     if pack.base:
         add_loaders(pack)

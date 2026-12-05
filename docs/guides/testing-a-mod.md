@@ -8,7 +8,7 @@ since: 2.0
 # Testing a mod with TestKit
 
 TestKit is the scenario API over the oracle. See [Using Worldline for your mod](use-it-for-your-mod.md)
-for the end-to-end Pack Doctor and mod scripting workflow, and [TestKit 2.0](../reference/testkit.md)
+for the end-to-end Doctor and mod scripting workflow, and [TestKit 2.0](../reference/testkit.md)
 for the Java 8 scenario builder, `worldline-scenario 2` plain-text format, twin runner, and
 external candidate diffing. A scenario describes a fixture, actions and observations once; a runner
 executes it against the official JAR (with the mod on its real loader) or an external candidate, and

@@ -201,7 +201,8 @@
   function render() {
     const s = readState();
     const main = document.getElementById("main");
-    main.replaceChildren(summary(s), filters(s), el("div", {}, body(s)));
+    const lab = window.profileSection ? window.profileSection(data, el) : null;
+    main.replaceChildren(summary(s), ...(lab ? [lab] : []), filters(s), el("div", {}, body(s)));
     if (s.focus) {
       const target = document.getElementById("f-" + s.focus);
       if (target) target.scrollIntoView({ block: "center" });

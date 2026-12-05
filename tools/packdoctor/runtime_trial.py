@@ -91,10 +91,13 @@ def peak_rss(pid):
     return best / 1024
 
 
-def run(base, pack, directory, script, world=None, timeout=3600):
-    """Run SCRIPT (text) for PACK (an as_pack dict) on BASE; WORLD is copied in when given."""
+def run(base, pack, directory, script, world=None, timeout=3600, options=None):
+    """Run SCRIPT (text) for PACK (an as_pack dict) on BASE; WORLD is copied in when given. OPTIONS(directory)
+    gives extra game JVM options (the optimization lab's phase clock and JFR), written to jvm.options."""
     directory = Path(directory).resolve()
     directory.mkdir(parents=True)
+    if options:
+        (directory / "jvm.options").write_text("".join(o + "\n" for o in options(directory)))
     if world:
         shutil.copytree(world, directory / "world", symlinks=False)
     configs, digest = write_configs(pack, directory)

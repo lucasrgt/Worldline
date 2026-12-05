@@ -1,13 +1,13 @@
 ---
 title: Using Worldline for your mod
-description: Scan mods, run Pack Doctor on ModLoader, Forge, StationAPI, and Ornithe packs, and author scenario scripts.
+description: Scan mods, run the Doctor on ModLoader, Forge, StationAPI, and Ornithe packs, and author scenario scripts.
 status: stable
 since: 2.0
 ---
 
 # Using Worldline for your mod
 
-This guide covers verifying a mod or modpack with Pack Doctor and writing deterministic scenarios
+This guide covers verifying a mod or modpack with the Doctor and writing deterministic scenarios
 across ModLoader/ModLoaderMP, Forge, StationAPI, and Ornithe.
 
 Prerequisites: complete [Getting started](getting-started.md) so `Gate.java --runtime` passes and
@@ -50,11 +50,11 @@ java -Xmx1g tools/harness/modscan/ModScan.java scan \
 Look up loader/game coverage for each era in [b1.7.3 mod surface](../reference/mod-surface-b1.7.3.md)
 and [1.2.5 mod surface](../reference/mod-surface-1.2.5.md).
 
-## 2. Check a mod or pack with Pack Doctor
+## 2. Check a mod or pack with the Doctor
 
-Pack Doctor (`tools/packdoctor/pack-doctor`) runs Python 3.11+ static analysis across both Beta 1.7.3
+The Doctor (`worldline doctor`, or the `tools/packdoctor/pack-doctor` alias) runs Python 3.11+ static analysis across both Beta 1.7.3
 and Minecraft 1.2.5 packs, and runs official-server runtime checks on Beta 1.7.3 base variants. Read
-[Pack Doctor reference](../reference/pack-doctor.md) for JSON schemas and [Checking a mod pack](pack-doctor.md)
+[Doctor reference](../reference/pack-doctor.md) for JSON schemas and [Checking a mod or pack](pack-doctor.md)
 for maintainer workflow.
 
 ### Choose the loader base
@@ -86,11 +86,11 @@ Run static checks over a folder of archives (`mods/` + optional `config/`) or a 
 
 ```bash
 # Static checkup (writes HTML/JSON under local/pack-doctor/reports/my-pack/)
-tools/packdoctor/pack-doctor check local/pack-doctor/my-pack/pack.json
+worldline doctor check local/pack-doctor/my-pack/pack.json
 
 # Or pass a raw mod directory directly with a loader base and client pack comparison
-tools/packdoctor/pack-doctor check local/pack-doctor/my-pack-dir --base modloadermp
-tools/packdoctor/pack-doctor check local/pack-doctor/server.json --client local/pack-doctor/client.json
+worldline doctor check local/pack-doctor/my-pack-dir --base modloadermp
+worldline doctor check local/pack-doctor/server.json --client local/pack-doctor/client.json
 ```
 
 Static checks diagnose block/item/entity/TileEntity ID collisions, Packet/ModLoaderMP ID collisions,
@@ -105,14 +105,14 @@ on any Beta 1.7.3 base variant (`modloadermp`, `stationapi`, `ornithe`, or `+pro
 
 ```bash
 WORLDLINE_LOCKSTEP_PARALLEL=2 \
-  tools/packdoctor/pack-doctor check local/pack-doctor/my-pack/pack.json --runtime
+  worldline doctor check local/pack-doctor/my-pack/pack.json --runtime
 
 # Compare against an earlier release's report.json (classifies new, still open, and fixed)
-tools/packdoctor/pack-doctor check local/pack-doctor/my-pack/pack.json \
+worldline doctor check local/pack-doctor/my-pack/pack.json \
   --baseline local/pack-doctor/reports/my-pack-1.0/report.json
 
 # Export one author's private HTML + JSON report under authors/
-tools/packdoctor/pack-doctor report local/pack-doctor/reports/my-pack/report.json \
+worldline doctor report local/pack-doctor/reports/my-pack/report.json \
   --author "Author Name"
 ```
 
@@ -123,18 +123,18 @@ integrity on a generated corpus, and heal existing saves:
 
 ```bash
 # Registry, class and config diff (writes idmap.json under local/pack-doctor/)
-tools/packdoctor/pack-doctor diff local/pack-doctor/old/pack.json local/pack-doctor/new/pack.json
+worldline doctor diff local/pack-doctor/old/pack.json local/pack-doctor/new/pack.json
 
 # Optional: find minimum mod/config delta causing an observed shift on WORLD
-tools/packdoctor/pack-doctor diff local/pack-doctor/old/pack.json local/pack-doctor/new/pack.json \
+worldline doctor diff local/pack-doctor/old/pack.json local/pack-doctor/new/pack.json \
   --minimize local/pack-doctor/MyWorld
 
 # Build corpus world on OLD, load on NEW, heal and prove NBT equality against a world built on NEW
-tools/packdoctor/pack-doctor integrity local/pack-doctor/old/pack.json local/pack-doctor/new/pack.json \
+worldline doctor integrity local/pack-doctor/old/pack.json local/pack-doctor/new/pack.json \
   --base modloadermp
 
 # Rewrite a copy of a player or server world (McRegion or Anvil) from OLD IDs to NEW IDs
-tools/packdoctor/pack-doctor heal local/pack-doctor/MyWorld \
+worldline doctor heal local/pack-doctor/MyWorld \
   --from local/pack-doctor/old/pack.json \
   --to local/pack-doctor/new/pack.json \
   --out local/pack-doctor/healed/MyWorld

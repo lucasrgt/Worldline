@@ -1,7 +1,9 @@
-"""Pack Doctor: check a pack, export a private report per author, diff two packs, run the runtime checks on
-the official JAR, and heal a world across an ID change. Every output stays under local/pack-doctor/."""
+"""Worldline Doctor: check a mod or a pack (one archive, a folder or a manifest), export a private report per
+author, diff two builds, run the runtime checks on the official JAR, heal a world across an ID change, and A/B two
+builds in the optimization lab. Every output stays under local/pack-doctor/."""
 
 import argparse
+import os
 from pathlib import Path
 import re
 import sys
@@ -101,34 +103,21 @@ def cmd_integrity(args):
 
 
 def cmd_profile(args):
-    import profile_lab
-    import runtime_checks
-    import runtime_trial
-    import scripts
-    if args.lab:
-        for key, value in profile_lab.load_lab(args.lab).items():
-            setattr(args, key, value)
-    if not (args.a and args.b):
-        raise ValueError("profile needs builds A and B, or --lab FILE")
-    a, b = load_pack(args.a, args.base), load_pack(args.b, args.base)
-    if not a.base:
-        raise ValueError("profile needs --base VARIANT (the loader both builds run on)")
-    head = scripts.header(a.base, args.ticks)
-    script = Path(args.script).read_text() if args.script else scripts.Inputs().script(head)
-    args.out = str(out_dir(args, "profile", getattr(args, "name", "") or Path(args.a).stem, Path(args.b).stem))
+    import lab_run
 
-    def trial(pack, label):
-        ids = [m.id for m in pack.mods]
-        return runtime_trial.run(pack.base, runtime_trial.as_pack(pack, ids), Path(args.out) / label, script)
+    def base_report(pack):
+        import checkup
+        findings, mods, checks, era = checkup.run(pack)
+        return report_data.build(pack, era, mods, checks, findings)
 
-    return profile_lab.run(a, b, args, trial, runtime_checks.measure)
+    return lab_run.run(args, out_dir, base_report)
 
 
-def parser():
-    cli = argparse.ArgumentParser(prog="pack-doctor", description=__doc__)
+def parser(prog="worldline doctor"):
+    cli = argparse.ArgumentParser(prog=prog, description=__doc__)
     sub = cli.add_subparsers(dest="command", required=True)
     check = sub.add_parser("check", help="static checks, and runtime checks with --runtime")
-    check.add_argument("pack", help="pack manifest JSON or a directory of archives")
+    check.add_argument("pack", metavar="TARGET", help="one mod archive, a folder of archives or a pack manifest")
     check.add_argument("--base", default="", help="Worldline variant whose loaders the pack runs on")
     check.add_argument("--client", help="the client pack of the same mods, for id agreement")
     check.add_argument("--java", type=int, help="Java feature release the pack runs on (default 17 for Fabric "
@@ -183,25 +172,32 @@ def parser():
     integrity.add_argument("--out")
     integrity.set_defaults(run=cmd_integrity)
     profile = sub.add_parser("profile", help="optimization lab: A/B two builds, behaviour identity and cost")
-    profile.add_argument("a", nargs="?", help="build A (the baseline): pack manifest JSON or a directory")
+    profile.add_argument("a", nargs="?", help="build A (the baseline): a mod archive, a folder or a manifest")
     profile.add_argument("b", nargs="?", help="build B (the candidate)")
     profile.add_argument("--lab", help="a declarative lab file (worldline-lab 1) instead of the arguments")
     profile.add_argument("--base", default="", help="Worldline variant whose loaders both builds run on")
     profile.add_argument("--rounds", type=int, default=2, help="A,B,B,A rounds (default 2)")
     profile.add_argument("--ticks", type=int, default=200, help="ticks per run (default 200)")
-    profile.add_argument("--script", help="a server-simulation script to run instead of the default smoke")
+    profile.add_argument("--script", help="a lockstep script to run instead of the default smoke or journey")
     profile.add_argument("--activation", default="", help="regex every B run's log must contain")
+    profile.add_argument("--journey", choices=("server", "client"), default="server",
+                         help="official server ticks, or the client lockstep's ten-phase camera journey")
+    profile.add_argument("--phases", action="store_true", help="time each tick or frame phase (phase clock)")
+    profile.add_argument("--flame", action="store_true", help="JFR sampling: mods, types, GC and flame graphs")
+    profile.add_argument("--baseline", help="an earlier profile.json (or its directory): mark each metric "
+                         "better, worse or same")
     profile.add_argument("--out", help="output directory")
     profile.set_defaults(run=cmd_profile)
     return cli
 
 
-def main(argv=None):
-    args = parser().parse_args(argv)
+def main(argv=None, prog=None):
+    prog = prog or os.environ.get("WORLDLINE_DOCTOR_PROG") or "worldline doctor"
+    args = parser(prog).parse_args(argv)
     try:
         return args.run(args)
     except (OSError, ValueError, RuntimeError, KeyError) as error:
-        print(f"pack-doctor: {error}", file=sys.stderr)
+        print(f"{prog}: {error}", file=sys.stderr)
         return 2
 
 

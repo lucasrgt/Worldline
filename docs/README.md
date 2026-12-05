@@ -12,7 +12,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 ## Start here
 
 - [Getting started](guides/getting-started.md): fresh clone to passing `verify-fast`, and every `local/` input.
-- [Using Worldline for your mod](guides/use-it-for-your-mod.md): Pack Doctor checkups, loader setup, and scenario scripts.
+- [Using Worldline for your mod](guides/use-it-for-your-mod.md): Doctor checkups, loader setup, and scenario scripts.
 - [Status](STATUS.md): what each domain covers today.
 - [Running the oracle](guides/running-the-oracle.md)
 
@@ -48,7 +48,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Worldgen](reference/worldgen.md): the terrain recorder, `terrain-trace 1`
 - [Saves](reference/saves.md): the save-format recorder, `saves-digest 1` and `saves-schema 1`
 - [Mod scan](reference/mod-scan.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
-- [Pack Doctor](reference/pack-doctor.md): pack checkup commands, checks and the report, manifest and heal formats
+- [Doctor](reference/pack-doctor.md): `worldline doctor` commands, checks, the optimization lab, and the report, manifest and heal formats
 - [Minecraft 1.2.5 mod variants](reference/mods-1.2.5.md): Forge 3.3.8.152 loader-neutral and 1.2.5 server mod variants
 - [Probe mods](reference/probe-mods.md): first-party ModLoader and StationAPI probe mods and loader descriptors
 - [Rendering](reference/rendering.md): the render recorder, `render-scene 1`, frame hashes and tolerance statistics
@@ -69,10 +69,10 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Getting started](guides/getting-started.md): fresh clone to passing `verify-fast`, and every `local/` input
 - [Running the oracle](guides/running-the-oracle.md)
 - [Verifying changes quickly](guides/verifying-changes-quickly.md): verify-fast, the incremental gate and receipts
-- [Using Worldline for your mod](guides/use-it-for-your-mod.md): Pack Doctor and scenario scripts across ModLoader, Forge, StationAPI, and Ornithe
+- [Using Worldline for your mod](guides/use-it-for-your-mod.md): the Doctor and scenario scripts across ModLoader, Forge, StationAPI, and Ornithe
 - [How Lazuli consumes the evidence](guides/lazuli.md)
 - [Testing a mod with TestKit](guides/testing-a-mod.md)
-- [Checking a mod pack](guides/pack-doctor.md): Pack Doctor checkups, private author reports and world healing
+- [Checking a mod or pack](guides/pack-doctor.md): Doctor checkups, private author reports, world healing and the optimization lab
 - [Protocol determinism audit](guides/protocol-determinism.md)
 - [Driving a mod's own UI](guides/foreign-ui.md): the foreign UI contract, with Butter as the reference consumer
 
