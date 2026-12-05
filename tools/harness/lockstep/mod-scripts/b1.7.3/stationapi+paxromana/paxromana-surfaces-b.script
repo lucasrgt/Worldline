@@ -1,0 +1,519 @@
+lockstep-script 3
+# First-party surface script: every registered mod block placed on a support, activated and dug,
+# every mod item given and used, every mod entity spawned and hit, player save and /save-all.
+seed 17320179100
+rand-seed 17320179101
+dist-seed 17320179102
+math-seed 17320179103
+entity-seed 17320179104
+container-seed 17320179105
+nether-rand-seed 17320179106
+nether-dist-seed 17320179107
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+time 0
+ticks 548
+digest-every 50
+loader fabric-loader-0.19.3 73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958
+loader babric-intermediary-b1.7.3 c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15
+loader stationapi-2.0.0-alpha.6.5 2f398b25df588026bc9a53d3fcca7e55a449e5aeda670023f3ccd6acab2a1978
+loader asm-9.10.1 ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb
+loader asm-analysis-9.10.1 dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc
+loader asm-commons-9.10.1 6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895
+loader asm-tree-9.10.1 3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b
+loader asm-util-9.10.1 1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c
+loader sponge-mixin-0.17.3 9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12f53fae89d99d41
+loader log4j-api-2.17.2 09351b5a03828f369cdcff76f4ed39e6a6fc20f24f046935d0b28ef5152f8ce4
+loader log4j-core-2.17.2 5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646
+loader log4j-slf4j18-impl-2.17.2 1696ef4dd26a6c2b8a11646882e5210ccb9887600f317b153f9963b629f23c06
+loader slf4j-api-2.0.9 0818930dc8d7debb403204611691da58e49d42c50b6ffcfdce02dadb7c3c2b6c
+loader guava-33.2.1 452b2d9787b7d366fa8cf5ed9a1c40404542d05effa7a598da03bbbbb76d9f31
+loader failureaccess-1.0.2 8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064
+loader gson-2.10.1 4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593
+loader commons-lang3-3.12.0 d919d904486c037f8d193412da0c92e22a9fa24230b9d67a57855c5c31c7e94e
+loader commons-io-2.11.0 961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c723cea9bc210908
+mod paxromana-1.0.2-b1.7.3 3cc049d02a91cc08971996ea2a311d2c871447813294302bcd1f1f4a0d00ff45
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 17320179108
+@ 4 login 1 alice 1
+@ 7 login 2 bob 0
+@ 10 pitem 1 0 0 0 278 1 0
+@ 10 pitem 2 0 0 0 279 1 0
+@ 10 set -8 ~0 3 3 0
+@ 11 set -8 ~1 3 paxromana-1.0.2-b1.7.3:paxromana.concrete_yellow 0
+@ 11 set -6 ~0 3 3 0
+@ 12 set -6 ~1 3 paxromana-1.0.2-b1.7.3:paxromana.concrete_lime 0
+@ 12 set -4 ~0 3 3 0
+@ 13 set -7 ~1 3 4 0
+@ 13 set -4 ~1 3 paxromana-1.0.2-b1.7.3:paxromana.concrete_green 0
+@ 13 set -2 ~0 3 3 0
+@ 14 set -5 ~1 3 4 0
+@ 14 set -2 ~1 3 paxromana-1.0.2-b1.7.3:paxromana.concrete_cyan 0
+@ 14 set 0 ~0 3 3 0
+@ 15 set -3 ~1 3 4 0
+@ 15 set 0 ~1 3 paxromana-1.0.2-b1.7.3:paxromana.concrete_lightblue 0
+@ 15 set 2 ~0 3 3 0
+@ 16 set -1 ~1 3 4 0
+@ 16 set 2 ~1 3 paxromana-1.0.2-b1.7.3:paxromana.concrete_blue 0
+@ 16 set 4 ~0 3 3 0
+@ 17 set 1 ~1 3 4 0
+@ 17 set 4 ~1 3 paxromana-1.0.2-b1.7.3:paxromana.concrete_purple 0
+@ 17 set 6 ~0 3 3 0
+@ 18 set 3 ~1 3 4 0
+@ 18 set 6 ~1 3 paxromana-1.0.2-b1.7.3:paxromana.concrete_magenta 0
+@ 18 set -8 ~0 5 3 0
+@ 19 set 5 ~1 3 4 0
+@ 19 set -8 ~1 5 paxromana-1.0.2-b1.7.3:paxromana.concrete_pink 0
+@ 19 set -6 ~0 5 3 0
+@ 20 set 7 ~1 3 4 0
+@ 20 set -6 ~1 5 paxromana-1.0.2-b1.7.3:paxromana.roman_glass 0
+@ 20 set -4 ~0 5 3 0
+@ 21 set -7 ~1 5 4 0
+@ 21 set -4 ~1 5 paxromana-1.0.2-b1.7.3:paxromana.cypress_log 0
+@ 21 set -2 ~0 5 3 0
+@ 22 set -5 ~1 5 4 0
+@ 22 set -2 ~1 5 paxromana-1.0.2-b1.7.3:paxromana.cypress_leaves 0
+@ 22 set 0 ~0 5 3 0
+@ 23 set -3 ~1 5 4 0
+@ 23 set 0 ~1 5 paxromana-1.0.2-b1.7.3:paxromana.cypress_sapling 0
+@ 23 set 2 ~0 5 3 0
+@ 24 set -1 ~1 5 4 0
+@ 24 set 2 ~1 5 paxromana-1.0.2-b1.7.3:paxromana.amphora 0
+@ 24 set 4 ~0 5 3 0
+@ 25 set 1 ~1 5 4 0
+@ 25 set 4 ~1 5 paxromana-1.0.2-b1.7.3:paxromana.amphora_red_wine 0
+@ 25 set 6 ~0 5 3 0
+@ 26 set 3 ~1 5 4 0
+@ 26 set 6 ~1 5 paxromana-1.0.2-b1.7.3:paxromana.amphora_white_wine 0
+@ 26 set -8 ~0 7 3 0
+@ 27 set 5 ~1 5 4 0
+@ 27 set -8 ~1 7 paxromana-1.0.2-b1.7.3:paxromana.dolium 0
+@ 27 set -6 ~0 7 3 0
+@ 28 set 7 ~1 5 4 0
+@ 28 set -6 ~1 7 paxromana-1.0.2-b1.7.3:paxromana.grapes_black_block 0
+@ 28 set -4 ~0 7 3 0
+@ 29 set -7 ~1 7 4 0
+@ 29 set -4 ~1 7 paxromana-1.0.2-b1.7.3:paxromana.grapes_white_block 0
+@ 29 set -2 ~0 7 3 0
+@ 30 set -5 ~1 7 4 0
+@ 30 set -2 ~1 7 paxromana-1.0.2-b1.7.3:paxromana.grapes_black_juice 0
+@ 30 set 0 ~0 7 3 0
+@ 31 set -3 ~1 7 4 0
+@ 31 set 0 ~1 7 paxromana-1.0.2-b1.7.3:paxromana.grapes_white_juice 0
+@ 31 set 2 ~0 7 3 0
+@ 32 set -1 ~1 7 4 0
+@ 32 set 2 ~1 7 paxromana-1.0.2-b1.7.3:paxromana.grapes_black_plant 0
+@ 32 set 4 ~0 7 3 0
+@ 33 set 1 ~1 7 4 0
+@ 33 set 4 ~1 7 paxromana-1.0.2-b1.7.3:paxromana.grapes_white_plant 0
+@ 33 set 6 ~0 7 3 0
+@ 34 set 3 ~1 7 4 0
+@ 34 set 6 ~1 7 paxromana-1.0.2-b1.7.3:paxromana.standard_gold 0
+@ 34 set -8 ~0 9 3 0
+@ 35 set 5 ~1 7 4 0
+@ 35 set -8 ~1 9 paxromana-1.0.2-b1.7.3:paxromana.standard_cloth 0
+@ 36 set 7 ~1 7 4 0
+@ 37 set -7 ~1 9 4 0
+@ 41 pset 2 1 1 0 0 0
+@ 41 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_yellow 0
+@ 43 place 2 1 0 0 1
+@ 45 click 2 0 0 0
+@ 46 close 2
+@ 48 pset 2 1 1 0 0 0
+@ 48 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_lime 0
+@ 50 place 2 1 0 0 1
+@ 52 click 2 0 0 0
+@ 53 close 2
+@ 55 pset 2 1 1 0 0 0
+@ 55 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_green 0
+@ 57 place 2 1 0 0 1
+@ 59 click 2 0 0 0
+@ 60 close 2
+@ 62 pset 2 1 1 0 0 0
+@ 62 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_cyan 0
+@ 64 place 2 1 0 0 1
+@ 66 click 2 0 0 0
+@ 67 close 2
+@ 69 pset 2 1 1 0 0 0
+@ 69 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_lightblue 0
+@ 71 place 2 1 0 0 1
+@ 73 click 2 0 0 0
+@ 74 close 2
+@ 76 pset 2 1 1 0 0 0
+@ 76 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_blue 0
+@ 78 place 2 1 0 0 1
+@ 80 click 2 0 0 0
+@ 81 close 2
+@ 83 pset 2 1 1 0 0 0
+@ 83 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_purple 0
+@ 85 place 2 1 0 0 1
+@ 87 click 2 0 0 0
+@ 88 close 2
+@ 90 pset 2 1 1 0 0 0
+@ 90 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_magenta 0
+@ 92 place 2 1 0 0 1
+@ 94 click 2 0 0 0
+@ 95 close 2
+@ 97 pset 2 1 1 0 0 0
+@ 97 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_pink 0
+@ 99 place 2 1 0 0 1
+@ 101 click 2 0 0 0
+@ 102 close 2
+@ 104 pset 2 1 1 0 0 0
+@ 104 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.roman_glass 0
+@ 106 place 2 1 0 0 1
+@ 108 click 2 0 0 0
+@ 109 close 2
+@ 111 pset 2 1 1 0 0 0
+@ 111 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.cypress_log 0
+@ 113 place 2 1 0 0 1
+@ 115 click 2 0 0 0
+@ 116 close 2
+@ 118 pset 2 1 1 0 0 0
+@ 118 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.cypress_leaves 0
+@ 120 place 2 1 0 0 1
+@ 122 click 2 0 0 0
+@ 123 close 2
+@ 125 pset 2 1 1 0 0 0
+@ 125 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.cypress_sapling 0
+@ 127 place 2 1 0 0 1
+@ 129 click 2 0 0 0
+@ 130 close 2
+@ 132 pset 2 1 1 0 0 0
+@ 132 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.amphora 0
+@ 134 place 2 1 0 0 1
+@ 136 click 2 0 0 0
+@ 137 close 2
+@ 139 pset 2 1 1 0 0 0
+@ 139 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.amphora_red_wine 0
+@ 141 place 2 1 0 0 1
+@ 143 click 2 0 0 0
+@ 144 close 2
+@ 146 pset 2 1 1 0 0 0
+@ 146 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.amphora_white_wine 0
+@ 148 place 2 1 0 0 1
+@ 150 click 2 0 0 0
+@ 151 close 2
+@ 153 pset 2 1 1 0 0 0
+@ 153 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.dolium 0
+@ 155 place 2 1 0 0 1
+@ 157 click 2 0 0 0
+@ 158 close 2
+@ 160 pset 2 1 1 0 0 0
+@ 160 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_black_block 0
+@ 162 place 2 1 0 0 1
+@ 164 click 2 0 0 0
+@ 165 close 2
+@ 167 pset 2 1 1 0 0 0
+@ 167 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_white_block 0
+@ 169 place 2 1 0 0 1
+@ 171 click 2 0 0 0
+@ 172 close 2
+@ 174 pset 2 1 1 0 0 0
+@ 174 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_black_juice 0
+@ 176 place 2 1 0 0 1
+@ 178 click 2 0 0 0
+@ 179 close 2
+@ 181 pset 2 1 1 0 0 0
+@ 181 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_white_juice 0
+@ 183 place 2 1 0 0 1
+@ 185 click 2 0 0 0
+@ 186 close 2
+@ 188 pset 2 1 1 0 0 0
+@ 188 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_black_plant 0
+@ 190 place 2 1 0 0 1
+@ 192 click 2 0 0 0
+@ 193 close 2
+@ 195 pset 2 1 1 0 0 0
+@ 195 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_white_plant 0
+@ 197 place 2 1 0 0 1
+@ 199 click 2 0 0 0
+@ 200 close 2
+@ 202 pset 2 1 1 0 0 0
+@ 202 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.standard_gold 0
+@ 204 place 2 1 0 0 1
+@ 206 click 2 0 0 0
+@ 207 close 2
+@ 209 pset 2 1 1 0 0 0
+@ 209 pset 2 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.standard_cloth 0
+@ 211 place 2 1 0 0 1
+@ 213 click 2 0 0 0
+@ 214 close 2
+@ 216 slot 1 0
+@ 218 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_yellow 0
+@ 219 dig-start 1 1 0 0 1
+@ 223 dig-finish 1 1 0 0 1
+@ 225 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_lime 0
+@ 226 dig-start 1 1 0 0 1
+@ 230 dig-finish 1 1 0 0 1
+@ 232 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_green 0
+@ 233 dig-start 1 1 0 0 1
+@ 237 dig-finish 1 1 0 0 1
+@ 239 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_cyan 0
+@ 240 dig-start 1 1 0 0 1
+@ 244 dig-finish 1 1 0 0 1
+@ 246 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_lightblue 0
+@ 247 dig-start 1 1 0 0 1
+@ 251 dig-finish 1 1 0 0 1
+@ 253 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_blue 0
+@ 254 dig-start 1 1 0 0 1
+@ 258 dig-finish 1 1 0 0 1
+@ 260 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_purple 0
+@ 261 dig-start 1 1 0 0 1
+@ 265 dig-finish 1 1 0 0 1
+@ 267 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_magenta 0
+@ 268 dig-start 1 1 0 0 1
+@ 272 dig-finish 1 1 0 0 1
+@ 274 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.concrete_pink 0
+@ 275 dig-start 1 1 0 0 1
+@ 279 dig-finish 1 1 0 0 1
+@ 281 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.roman_glass 0
+@ 282 dig-start 1 1 0 0 1
+@ 286 dig-finish 1 1 0 0 1
+@ 288 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.cypress_log 0
+@ 289 dig-start 1 1 0 0 1
+@ 293 dig-finish 1 1 0 0 1
+@ 295 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.cypress_leaves 0
+@ 296 dig-start 1 1 0 0 1
+@ 300 dig-finish 1 1 0 0 1
+@ 302 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.cypress_sapling 0
+@ 303 dig-start 1 1 0 0 1
+@ 307 dig-finish 1 1 0 0 1
+@ 309 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.amphora 0
+@ 310 dig-start 1 1 0 0 1
+@ 314 dig-finish 1 1 0 0 1
+@ 316 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.amphora_red_wine 0
+@ 317 dig-start 1 1 0 0 1
+@ 321 dig-finish 1 1 0 0 1
+@ 323 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.amphora_white_wine 0
+@ 324 dig-start 1 1 0 0 1
+@ 328 dig-finish 1 1 0 0 1
+@ 330 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.dolium 0
+@ 331 dig-start 1 1 0 0 1
+@ 335 dig-finish 1 1 0 0 1
+@ 337 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_black_block 0
+@ 338 dig-start 1 1 0 0 1
+@ 342 dig-finish 1 1 0 0 1
+@ 344 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_white_block 0
+@ 345 dig-start 1 1 0 0 1
+@ 349 dig-finish 1 1 0 0 1
+@ 351 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_black_juice 0
+@ 352 dig-start 1 1 0 0 1
+@ 356 dig-finish 1 1 0 0 1
+@ 358 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_white_juice 0
+@ 359 dig-start 1 1 0 0 1
+@ 363 dig-finish 1 1 0 0 1
+@ 365 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_black_plant 0
+@ 366 dig-start 1 1 0 0 1
+@ 370 dig-finish 1 1 0 0 1
+@ 372 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.grapes_white_plant 0
+@ 373 dig-start 1 1 0 0 1
+@ 377 dig-finish 1 1 0 0 1
+@ 379 pset 1 1 0 0 paxromana-1.0.2-b1.7.3:paxromana.standard_gold 0
+@ 380 dig-start 1 1 0 0 1
+@ 384 dig-finish 1 1 0 0 1
+@ 386 pitem 2 0 0 0 minecraft:tile.paxromana.stone_bricks_stairs 4 0
+@ 387 slot 2 1
+@ 388 use-air 2
+@ 389 use -4 ~0 -3 1 minecraft:tile.paxromana.stone_bricks_stairs 1 0
+@ 389 pitem 2 0 0 0 minecraft:tile.paxromana.big_stone_bricks 4 0
+@ 390 item -4 ~1 -3 minecraft:tile.paxromana.stone_bricks_stairs 1 0
+@ 390 slot 2 1
+@ 391 use-air 2
+@ 392 use -3 ~0 -3 1 minecraft:tile.paxromana.big_stone_bricks 1 0
+@ 392 pitem 2 0 0 0 minecraft:tile.paxromana.big_stone_bricks_slab 4 0
+@ 393 item -3 ~1 -3 minecraft:tile.paxromana.big_stone_bricks 1 0
+@ 393 slot 2 1
+@ 394 use-air 2
+@ 395 use -2 ~0 -3 1 minecraft:tile.paxromana.big_stone_bricks_slab 1 0
+@ 395 pitem 2 0 0 0 minecraft:tile.paxromana.big_stone_bricks_stairs 4 0
+@ 396 item -2 ~1 -3 minecraft:tile.paxromana.big_stone_bricks_slab 1 0
+@ 396 slot 2 1
+@ 397 use-air 2
+@ 398 use -1 ~0 -3 1 minecraft:tile.paxromana.big_stone_bricks_stairs 1 0
+@ 398 pitem 2 0 0 0 minecraft:tile.paxromana.roof_tiles 4 0
+@ 399 item -1 ~1 -3 minecraft:tile.paxromana.big_stone_bricks_stairs 1 0
+@ 399 slot 2 1
+@ 400 use-air 2
+@ 401 use 0 ~0 -3 1 minecraft:tile.paxromana.roof_tiles 1 0
+@ 401 pitem 2 0 0 0 minecraft:tile.paxromana.roof_tiles_slab 4 0
+@ 402 item 0 ~1 -3 minecraft:tile.paxromana.roof_tiles 1 0
+@ 402 slot 2 1
+@ 403 use-air 2
+@ 404 use 1 ~0 -3 1 minecraft:tile.paxromana.roof_tiles_slab 1 0
+@ 404 pitem 2 0 0 0 minecraft:tile.paxromana.roof_tiles_stairs 4 0
+@ 405 item 1 ~1 -3 minecraft:tile.paxromana.roof_tiles_slab 1 0
+@ 405 slot 2 1
+@ 406 use-air 2
+@ 407 use 2 ~0 -3 1 minecraft:tile.paxromana.roof_tiles_stairs 1 0
+@ 407 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_rough 4 0
+@ 408 item 2 ~1 -3 minecraft:tile.paxromana.roof_tiles_stairs 1 0
+@ 408 slot 2 1
+@ 409 use-air 2
+@ 410 use 3 ~0 -3 1 minecraft:tile.paxromana.concrete_rough 1 0
+@ 410 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_white 4 0
+@ 411 item 3 ~1 -3 minecraft:tile.paxromana.concrete_rough 1 0
+@ 411 slot 2 1
+@ 412 use-air 2
+@ 413 use -4 ~0 -4 1 minecraft:tile.paxromana.concrete_white 1 0
+@ 413 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_lightgrey 4 0
+@ 414 item -4 ~1 -4 minecraft:tile.paxromana.concrete_white 1 0
+@ 414 slot 2 1
+@ 415 use-air 2
+@ 416 use -3 ~0 -4 1 minecraft:tile.paxromana.concrete_lightgrey 1 0
+@ 416 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_grey 4 0
+@ 417 item -3 ~1 -4 minecraft:tile.paxromana.concrete_lightgrey 1 0
+@ 417 slot 2 1
+@ 418 use-air 2
+@ 419 use -2 ~0 -4 1 minecraft:tile.paxromana.concrete_grey 1 0
+@ 419 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_black 4 0
+@ 420 item -2 ~1 -4 minecraft:tile.paxromana.concrete_grey 1 0
+@ 420 slot 2 1
+@ 421 use-air 2
+@ 422 use -1 ~0 -4 1 minecraft:tile.paxromana.concrete_black 1 0
+@ 422 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_brown 4 0
+@ 423 item -1 ~1 -4 minecraft:tile.paxromana.concrete_black 1 0
+@ 423 slot 2 1
+@ 424 use-air 2
+@ 425 use 0 ~0 -4 1 minecraft:tile.paxromana.concrete_brown 1 0
+@ 425 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_red 4 0
+@ 426 item 0 ~1 -4 minecraft:tile.paxromana.concrete_brown 1 0
+@ 426 slot 2 1
+@ 427 use-air 2
+@ 428 use 1 ~0 -4 1 minecraft:tile.paxromana.concrete_red 1 0
+@ 428 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_orange 4 0
+@ 429 item 1 ~1 -4 minecraft:tile.paxromana.concrete_red 1 0
+@ 429 slot 2 1
+@ 430 use-air 2
+@ 431 use 2 ~0 -4 1 minecraft:tile.paxromana.concrete_orange 1 0
+@ 431 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_yellow 4 0
+@ 432 item 2 ~1 -4 minecraft:tile.paxromana.concrete_orange 1 0
+@ 432 slot 2 1
+@ 433 use-air 2
+@ 434 use 3 ~0 -4 1 minecraft:tile.paxromana.concrete_yellow 1 0
+@ 434 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_lime 4 0
+@ 435 item 3 ~1 -4 minecraft:tile.paxromana.concrete_yellow 1 0
+@ 435 slot 2 1
+@ 436 use-air 2
+@ 437 use -4 ~0 -5 1 minecraft:tile.paxromana.concrete_lime 1 0
+@ 437 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_green 4 0
+@ 438 item -4 ~1 -5 minecraft:tile.paxromana.concrete_lime 1 0
+@ 438 slot 2 1
+@ 439 use-air 2
+@ 440 use -3 ~0 -5 1 minecraft:tile.paxromana.concrete_green 1 0
+@ 440 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_cyan 4 0
+@ 441 item -3 ~1 -5 minecraft:tile.paxromana.concrete_green 1 0
+@ 441 slot 2 1
+@ 442 use-air 2
+@ 443 use -2 ~0 -5 1 minecraft:tile.paxromana.concrete_cyan 1 0
+@ 443 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_lightblue 4 0
+@ 444 item -2 ~1 -5 minecraft:tile.paxromana.concrete_cyan 1 0
+@ 444 slot 2 1
+@ 445 use-air 2
+@ 446 use -1 ~0 -5 1 minecraft:tile.paxromana.concrete_lightblue 1 0
+@ 446 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_blue 4 0
+@ 447 item -1 ~1 -5 minecraft:tile.paxromana.concrete_lightblue 1 0
+@ 447 slot 2 1
+@ 448 use-air 2
+@ 449 use 0 ~0 -5 1 minecraft:tile.paxromana.concrete_blue 1 0
+@ 449 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_purple 4 0
+@ 450 item 0 ~1 -5 minecraft:tile.paxromana.concrete_blue 1 0
+@ 450 slot 2 1
+@ 451 use-air 2
+@ 452 use 1 ~0 -5 1 minecraft:tile.paxromana.concrete_purple 1 0
+@ 452 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_magenta 4 0
+@ 453 item 1 ~1 -5 minecraft:tile.paxromana.concrete_purple 1 0
+@ 453 slot 2 1
+@ 454 use-air 2
+@ 455 use 2 ~0 -5 1 minecraft:tile.paxromana.concrete_magenta 1 0
+@ 455 pitem 2 0 0 0 minecraft:tile.paxromana.concrete_pink 4 0
+@ 456 item 2 ~1 -5 minecraft:tile.paxromana.concrete_magenta 1 0
+@ 456 slot 2 1
+@ 457 use-air 2
+@ 458 use 3 ~0 -5 1 minecraft:tile.paxromana.concrete_pink 1 0
+@ 458 pitem 2 0 0 0 minecraft:tile.paxromana.roman_glass 4 0
+@ 459 item 3 ~1 -5 minecraft:tile.paxromana.concrete_pink 1 0
+@ 459 slot 2 1
+@ 460 use-air 2
+@ 461 use -4 ~0 -6 1 minecraft:tile.paxromana.roman_glass 1 0
+@ 461 pitem 2 0 0 0 minecraft:tile.paxromana.cypress_log 4 0
+@ 462 item -4 ~1 -6 minecraft:tile.paxromana.roman_glass 1 0
+@ 462 slot 2 1
+@ 463 use-air 2
+@ 464 use -3 ~0 -6 1 minecraft:tile.paxromana.cypress_log 1 0
+@ 464 pitem 2 0 0 0 minecraft:tile.paxromana.cypress_leaves 4 0
+@ 465 item -3 ~1 -6 minecraft:tile.paxromana.cypress_log 1 0
+@ 465 slot 2 1
+@ 466 use-air 2
+@ 467 use -2 ~0 -6 1 minecraft:tile.paxromana.cypress_leaves 1 0
+@ 467 pitem 2 0 0 0 minecraft:tile.paxromana.cypress_sapling 4 0
+@ 468 item -2 ~1 -6 minecraft:tile.paxromana.cypress_leaves 1 0
+@ 468 slot 2 1
+@ 469 use-air 2
+@ 470 use -1 ~0 -6 1 minecraft:tile.paxromana.cypress_sapling 1 0
+@ 470 pitem 2 0 0 0 minecraft:tile.paxromana.amphora 4 0
+@ 471 item -1 ~1 -6 minecraft:tile.paxromana.cypress_sapling 1 0
+@ 471 slot 2 1
+@ 472 use-air 2
+@ 473 use 0 ~0 -6 1 minecraft:tile.paxromana.amphora 1 0
+@ 473 pitem 2 0 0 0 minecraft:tile.paxromana.amphora_red_wine 4 0
+@ 474 item 0 ~1 -6 minecraft:tile.paxromana.amphora 1 0
+@ 474 slot 2 1
+@ 475 use-air 2
+@ 476 use 1 ~0 -6 1 minecraft:tile.paxromana.amphora_red_wine 1 0
+@ 476 pitem 2 0 0 0 minecraft:tile.paxromana.amphora_white_wine 4 0
+@ 477 item 1 ~1 -6 minecraft:tile.paxromana.amphora_red_wine 1 0
+@ 477 slot 2 1
+@ 478 use-air 2
+@ 479 use 2 ~0 -6 1 minecraft:tile.paxromana.amphora_white_wine 1 0
+@ 479 pitem 2 0 0 0 minecraft:tile.paxromana.dolium 4 0
+@ 480 item 2 ~1 -6 minecraft:tile.paxromana.amphora_white_wine 1 0
+@ 480 slot 2 1
+@ 481 use-air 2
+@ 482 use 3 ~0 -6 1 minecraft:tile.paxromana.dolium 1 0
+@ 482 pitem 2 0 0 0 minecraft:tile.paxromana.grapes_black_block 4 0
+@ 483 item 3 ~1 -6 minecraft:tile.paxromana.dolium 1 0
+@ 483 slot 2 1
+@ 484 use-air 2
+@ 485 use -4 ~0 -7 1 minecraft:tile.paxromana.grapes_black_block 1 0
+@ 485 pitem 2 0 0 0 minecraft:tile.paxromana.grapes_white_block 4 0
+@ 486 item -4 ~1 -7 minecraft:tile.paxromana.grapes_black_block 1 0
+@ 486 slot 2 1
+@ 487 use-air 2
+@ 488 use -3 ~0 -7 1 minecraft:tile.paxromana.grapes_white_block 1 0
+@ 488 pitem 2 0 0 0 minecraft:tile.paxromana.grapes_black_juice 4 0
+@ 489 item -3 ~1 -7 minecraft:tile.paxromana.grapes_white_block 1 0
+@ 489 slot 2 1
+@ 490 use-air 2
+@ 491 use -2 ~0 -7 1 minecraft:tile.paxromana.grapes_black_juice 1 0
+@ 491 pitem 2 0 0 0 minecraft:tile.paxromana.grapes_white_juice 4 0
+@ 492 item -2 ~1 -7 minecraft:tile.paxromana.grapes_black_juice 1 0
+@ 492 slot 2 1
+@ 493 use-air 2
+@ 494 use -1 ~0 -7 1 minecraft:tile.paxromana.grapes_white_juice 1 0
+@ 494 pitem 2 0 0 0 minecraft:tile.paxromana.grapes_black_plant 4 0
+@ 495 item -1 ~1 -7 minecraft:tile.paxromana.grapes_white_juice 1 0
+@ 495 slot 2 1
+@ 496 use-air 2
+@ 497 use 0 ~0 -7 1 minecraft:tile.paxromana.grapes_black_plant 1 0
+@ 497 pitem 2 0 0 0 minecraft:tile.paxromana.grapes_white_plant 4 0
+@ 498 item 0 ~1 -7 minecraft:tile.paxromana.grapes_black_plant 1 0
+@ 498 slot 2 1
+@ 499 use-air 2
+@ 500 use 1 ~0 -7 1 minecraft:tile.paxromana.grapes_white_plant 1 0
+@ 500 pitem 2 0 0 0 minecraft:tile.paxromana.standard_gold 4 0
+@ 501 item 1 ~1 -7 minecraft:tile.paxromana.grapes_white_plant 1 0
+@ 501 slot 2 1
+@ 502 use-air 2
+@ 503 use 2 ~0 -7 1 minecraft:tile.paxromana.standard_gold 1 0
+@ 503 pitem 2 0 0 0 minecraft:tile.paxromana.standard_cloth 4 0
+@ 504 item 2 ~1 -7 minecraft:tile.paxromana.standard_gold 1 0
+@ 504 slot 2 1
+@ 505 use-air 2
+@ 506 use 3 ~0 -7 1 minecraft:tile.paxromana.standard_cloth 1 0
+@ 507 item 3 ~1 -7 minecraft:tile.paxromana.standard_cloth 1 0
+@ 528 logout 2
+@ 532 chat 1 /save-all
