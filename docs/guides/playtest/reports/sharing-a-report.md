@@ -8,9 +8,8 @@ order: 2
 
 # Sharing a report
 
-A console log is enough for you. Someone else needs the run in a form they can open without
-Worldline: an offline HTML page, a JSON file and a JUnit file. This page builds one, then shows
-what to attach to a bug report.
+Turn your traces into an offline report (an HTML page, a JSON file and a JUnit file) that
+someone without Worldline can open, and attach the right files to a bug.
 
 ## 1. Collect the inputs
 

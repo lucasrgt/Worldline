@@ -8,11 +8,9 @@ order: 1
 
 # Screenshots and renders
 
-Worldline renders frames with the real Beta 1.7.3 client, offscreen, on the software Mesa
-`llvmpipe` driver: no window, no display connection, no wall clock. A frame is evidence like a
-trace: the official and mapped clients render it twice each and all four must be byte-identical.
-This page runs a render through Playtest, captures frames as images, compares two frames and
-accepts a new one.
+Render a game frame headlessly on the official Beta 1.7.3 client, save it as an image, compare it
+with another frame, and accept a new one. Frames are drawn offscreen by the software Mesa
+`llvmpipe` driver, with no window and no display.
 
 ```text
 scene file ──▶ 4 fresh JVMs ──▶ framebuffer ──▶ render-evidence ──▶ compare ──▶ freeze

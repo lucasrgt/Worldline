@@ -12,6 +12,11 @@ To test a real mod archive, run it as a **variant** of the server recorder: the 
 dedicated server, the real loader, your archive, and a script of what players do. The run is
 deterministic, so you freeze its trace once and verify every later build against it.
 
+Three terms recur below. A **variant** is a loader plus a set of mods, named
+`<loader>+<mod>`. Its **PIN** is a properties file that names every archive by SHA-256 and holds
+the frozen trace hashes. A **lockstep script** lists what players and the world do on each tick of
+the server recorder (the *lockstep* recorder steps the server one tick at a time).
+
 ```text
 descriptor + archive ──▶ variant PIN ──▶ lockstep script ──▶ verify-VARIANT ──▶ freeze ──▶ verify --fast
 local/artifacts/mods     loader + mods     inputs per tick    two runs agree      hashes     each build

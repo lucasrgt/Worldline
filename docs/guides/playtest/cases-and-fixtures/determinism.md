@@ -8,9 +8,8 @@ order: 3
 
 # Determinism
 
-A case is only useful if it gives the same result every time. Playtest enforces that instead of
-assuming it: recorders run a case more than once and fail when the runs differ. This page lists
-the rules, what breaks them and what you see when they break.
+Keep your case giving the same trace on every run, and know what it looks like when it does not.
+Recorders run each case more than once and fail when the runs differ.
 
 ## The rules
 

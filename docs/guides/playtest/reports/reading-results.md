@@ -8,8 +8,8 @@ order: 1
 
 # Reading results
 
-Every run ends with a verdict, a first divergence when there is one, and files you can keep. This
-page shows each output and how to read it.
+Read a run's verdict, find the first tick where it went wrong, and open the files a failed test
+leaves behind.
 
 ## Spec reporters
 
@@ -74,7 +74,7 @@ One symbol per test, then `PASS` or `FAIL`. For large tables.
 
 Files, not console output: `--json=FILE` (default `.worldline/reports/worldline-test.json`) and
 `--junit=FILE` (default `.worldline/reports/worldline-test.xml`). Their fields are in
-[file formats](../../../reference/playtest/api-reference/file-formats.md#json-report).
+[project files](../../../reference/playtest/api-reference/project-files.md#json-report).
 
 ```bash
 worldline test run build/spec-classes --no-runtime --reporter=agent,json,junit \

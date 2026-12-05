@@ -8,9 +8,9 @@ order: 1
 
 # Case anatomy
 
-A case is everything one run needs, written down so that two runs of it are the same run. This
-page shows the parts of a case in each of the three forms Playtest reads, then the fixture
-options that set the start state.
+Write a case so that every run of it starts from the same state and gets the same inputs. A
+case is a Java test, a scenario file or a lockstep script; each names its fixture (seed, world,
+loader and start state) and its inputs.
 
 ```text
 case ──▶ fixture ──▶ inputs ──▶ trace ──▶ evidence

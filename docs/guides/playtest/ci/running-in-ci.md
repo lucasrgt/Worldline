@@ -8,9 +8,8 @@ order: 1
 
 # Running in CI
 
-Playtest never opens a window, so it runs on any CI machine with JDK 21. This page turns the
-[first spec](../getting-started/first-spec.md) into a script, runs it in a workflow, and caches
-the inputs that must not enter Git.
+Run your specs on every push. Playtest never opens a window, so any CI machine with JDK 21 runs
+the [first spec](../getting-started/first-spec.md) as a script.
 
 ## 1. Put the run in a script
 
