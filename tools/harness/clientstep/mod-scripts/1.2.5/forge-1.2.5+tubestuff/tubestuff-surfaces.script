@@ -1,0 +1,74 @@
+client-script 2
+seed 12596500
+world flat
+render frames
+rand-seed 12596501
+dist-seed 12596502
+math-seed 12596503
+entity-seed 12596504
+container-seed 12596505
+display-seed 12596506
+mod-seed 12596000
+difficulty 2
+ticks 127
+digest-every 40
+entity-radius 48
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod immibiscore-client-50.2.4-1.2.5 6a24f958c41962be6e9b22e1c416e734a8bad8fa190c89e11137ba9a3e87f5f0
+mod tubestuff-client-50.1.4-1.2.5 2cfd3baa420e4dc2ed148f5459691a2e3f05cfb715e61c95562698a8d7964d0a
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# First-party surface scenario: every mod block set, activated and dug, every mod item given
+# and used, every mod entity spawned and hit, then two save and reload cycles.
+@ 0 time 1000
+@ 0 weather clear
+@ 0 fill -14 -1 -14 14 -1 14 1 0
+@ 0 fill -14 0 -14 14 6 14 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 gamemode 0
+@ 12 tp 0.5 0 0.5
+@ 12 look 0 60
+@ 12 give 0 tubestuff-client-50.1.4-1.2.5:unnamed 4 0
+@ 13 mouse 1 down
+@ 14 mouse 1 up
+@ 15 key escape down
+@ 16 key escape up
+@ 17 button 4
+@ 18 tp 0.5 0 0.5
+@ 18 look 0 60
+@ 18 give 0 tubestuff-client-50.1.4-1.2.5:tubestuff.uselessItem 4 0
+@ 19 mouse 1 down
+@ 20 mouse 1 up
+@ 21 key escape down
+@ 22 key escape up
+@ 23 button 4
+@ 24 fill -14 0 -14 14 6 14 0 0
+@ 24 tp 0.5 0 0.5
+@ 24 time 14000
+@ 36 health 20
+@ 36 give 0 276 1 0
+@ 36 look 180 10
+@ 38 mouse 0 down
+@ 39 mouse 0 up
+@ 42 mouse 0 down
+@ 43 mouse 0 up
+@ 46 mouse 0 down
+@ 47 mouse 0 up
+@ 50 mouse 0 down
+@ 51 mouse 0 up
+@ 54 mouse 0 down
+@ 55 mouse 0 up
+@ 58 mouse 0 down
+@ 59 mouse 0 up
+@ 66 key escape down
+@ 67 key escape up
+@ 68 button 4
+@ 69 key escape down
+@ 70 key escape up
+@ 74 rejoin
+@ 94 key escape down
+@ 95 key escape up
+@ 96 button 4
+@ 97 key escape down
+@ 98 key escape up
+@ 102 rejoin

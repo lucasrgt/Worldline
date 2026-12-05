@@ -1,0 +1,748 @@
+client-script 2
+seed 12587500
+world flat
+render frames
+rand-seed 12587501
+dist-seed 12587502
+math-seed 12587503
+entity-seed 12587504
+container-seed 12587505
+display-seed 12587506
+mod-seed 12587000
+difficulty 2
+ticks 733
+digest-every 40
+entity-radius 48
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod forestry-client-1.4.8.6-1.2.5 945d9bf8fae160b7d6fa67c360de6281b45d951ed8fc4e68c7db14bb42ddb712
+mod extrabees-client-1.3.2d-1.2.5 d3cbae5c17ba6ad1c591aaab1953528eb6236e6f126b1f0c088c6a852abd2a3c
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# First-party surface scenario: every mod block set, activated and dug, every mod item given
+# and used, every mod entity spawned and hit, then two save and reload cycles.
+@ 0 time 1000
+@ 0 weather clear
+@ 0 fill -14 -1 -14 14 -1 14 1 0
+@ 0 fill -14 0 -14 14 6 14 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 gamemode 0
+@ 2 set -12 0 2 forestry-client-1.4.8.6-1.2.5:soil 0
+@ 2 set -10 0 2 forestry-client-1.4.8.6-1.2.5:apatite 0
+@ 2 set -8 0 2 forestry-client-1.4.8.6-1.2.5:oreCopper 0
+@ 2 set -6 0 2 forestry-client-1.4.8.6-1.2.5:planter 0
+@ 3 set -4 0 2 forestry-client-1.4.8.6-1.2.5:firsapling 0
+@ 3 set -2 0 2 forestry-client-1.4.8.6-1.2.5:harvester 0
+@ 3 set 0 0 2 forestry-client-1.4.8.6-1.2.5:engine 0
+@ 3 set 2 0 2 forestry-client-1.4.8.6-1.2.5:machine 0
+@ 4 set 4 0 2 forestry-client-1.4.8.6-1.2.5:mill 0
+@ 4 set 6 0 2 forestry-client-1.4.8.6-1.2.5:candle 0
+@ 4 set 8 0 2 forestry-client-1.4.8.6-1.2.5:stump 0
+@ 4 set 10 0 2 extrabees-client-1.3.2d-1.2.5:BlockExtraBeeHive 0
+@ 5 set -12 0 4 extrabees-client-1.3.2d-1.2.5:ectoplasm 0
+@ 5 set -10 0 4 extrabees-client-1.3.2d-1.2.5:geneticMachine 0
+@ 5 set -8 0 4 extrabees-client-1.3.2d-1.2.5:advGeneticMachine 0
+@ 11 fill -1 0 -3 1 2 -1 0 0
+@ 11 tp 0.5 0 0.5
+@ 11 look 180 30
+@ 12 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:soil 0
+@ 13 give 0 0 1 0
+@ 14 mouse 1 down
+@ 15 mouse 1 up
+@ 17 key escape down
+@ 18 key escape up
+@ 19 button 4
+@ 19 give 0 278 1 0
+@ 20 mouse 0 down
+@ 26 mouse 0 up
+@ 28 fill -1 0 -3 1 2 -1 0 0
+@ 28 tp 0.5 0 0.5
+@ 28 look 180 30
+@ 29 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:apatite 0
+@ 30 give 0 0 1 0
+@ 31 mouse 1 down
+@ 32 mouse 1 up
+@ 34 key escape down
+@ 35 key escape up
+@ 36 button 4
+@ 36 give 0 278 1 0
+@ 37 mouse 0 down
+@ 43 mouse 0 up
+@ 45 fill -1 0 -3 1 2 -1 0 0
+@ 45 tp 0.5 0 0.5
+@ 45 look 180 30
+@ 46 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:oreCopper 0
+@ 47 give 0 0 1 0
+@ 48 mouse 1 down
+@ 49 mouse 1 up
+@ 51 key escape down
+@ 52 key escape up
+@ 53 button 4
+@ 53 give 0 278 1 0
+@ 54 mouse 0 down
+@ 60 mouse 0 up
+@ 62 fill -1 0 -3 1 2 -1 0 0
+@ 62 tp 0.5 0 0.5
+@ 62 look 180 30
+@ 63 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:planter 0
+@ 64 give 0 0 1 0
+@ 65 mouse 1 down
+@ 66 mouse 1 up
+@ 68 key escape down
+@ 69 key escape up
+@ 70 button 4
+@ 70 give 0 278 1 0
+@ 71 mouse 0 down
+@ 77 mouse 0 up
+@ 79 fill -1 0 -3 1 2 -1 0 0
+@ 79 tp 0.5 0 0.5
+@ 79 look 180 30
+@ 80 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:firsapling 0
+@ 81 give 0 0 1 0
+@ 82 mouse 1 down
+@ 83 mouse 1 up
+@ 85 key escape down
+@ 86 key escape up
+@ 87 button 4
+@ 87 give 0 278 1 0
+@ 88 mouse 0 down
+@ 94 mouse 0 up
+@ 96 fill -1 0 -3 1 2 -1 0 0
+@ 96 tp 0.5 0 0.5
+@ 96 look 180 30
+@ 97 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:harvester 0
+@ 98 give 0 0 1 0
+@ 99 mouse 1 down
+@ 100 mouse 1 up
+@ 102 key escape down
+@ 103 key escape up
+@ 104 button 4
+@ 104 give 0 278 1 0
+@ 105 mouse 0 down
+@ 111 mouse 0 up
+@ 113 fill -1 0 -3 1 2 -1 0 0
+@ 113 tp 0.5 0 0.5
+@ 113 look 180 30
+@ 114 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:engine 0
+@ 115 give 0 0 1 0
+@ 116 mouse 1 down
+@ 117 mouse 1 up
+@ 119 key escape down
+@ 120 key escape up
+@ 121 button 4
+@ 121 give 0 278 1 0
+@ 122 mouse 0 down
+@ 128 mouse 0 up
+@ 130 fill -1 0 -3 1 2 -1 0 0
+@ 130 tp 0.5 0 0.5
+@ 130 look 180 30
+@ 131 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:machine 0
+@ 132 give 0 0 1 0
+@ 133 mouse 1 down
+@ 134 mouse 1 up
+@ 136 key escape down
+@ 137 key escape up
+@ 138 button 4
+@ 138 give 0 278 1 0
+@ 139 mouse 0 down
+@ 145 mouse 0 up
+@ 147 fill -1 0 -3 1 2 -1 0 0
+@ 147 tp 0.5 0 0.5
+@ 147 look 180 30
+@ 148 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:mill 0
+@ 149 give 0 0 1 0
+@ 150 mouse 1 down
+@ 151 mouse 1 up
+@ 153 key escape down
+@ 154 key escape up
+@ 155 button 4
+@ 155 give 0 278 1 0
+@ 156 mouse 0 down
+@ 162 mouse 0 up
+@ 164 fill -1 0 -3 1 2 -1 0 0
+@ 164 tp 0.5 0 0.5
+@ 164 look 180 30
+@ 165 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:candle 0
+@ 166 give 0 0 1 0
+@ 167 mouse 1 down
+@ 168 mouse 1 up
+@ 170 key escape down
+@ 171 key escape up
+@ 172 button 4
+@ 172 give 0 278 1 0
+@ 173 mouse 0 down
+@ 179 mouse 0 up
+@ 181 fill -1 0 -3 1 2 -1 0 0
+@ 181 tp 0.5 0 0.5
+@ 181 look 180 30
+@ 182 set 0 0 -2 forestry-client-1.4.8.6-1.2.5:stump 0
+@ 183 give 0 0 1 0
+@ 184 mouse 1 down
+@ 185 mouse 1 up
+@ 187 key escape down
+@ 188 key escape up
+@ 189 button 4
+@ 189 give 0 278 1 0
+@ 190 mouse 0 down
+@ 196 mouse 0 up
+@ 198 fill -1 0 -3 1 2 -1 0 0
+@ 198 tp 0.5 0 0.5
+@ 198 look 180 30
+@ 199 set 0 0 -2 extrabees-client-1.3.2d-1.2.5:BlockExtraBeeHive 0
+@ 200 give 0 0 1 0
+@ 201 mouse 1 down
+@ 202 mouse 1 up
+@ 204 key escape down
+@ 205 key escape up
+@ 206 button 4
+@ 206 give 0 278 1 0
+@ 207 mouse 0 down
+@ 213 mouse 0 up
+@ 215 fill -1 0 -3 1 2 -1 0 0
+@ 215 tp 0.5 0 0.5
+@ 215 look 180 30
+@ 216 set 0 0 -2 extrabees-client-1.3.2d-1.2.5:ectoplasm 0
+@ 217 give 0 0 1 0
+@ 218 mouse 1 down
+@ 219 mouse 1 up
+@ 221 key escape down
+@ 222 key escape up
+@ 223 button 4
+@ 223 give 0 278 1 0
+@ 224 mouse 0 down
+@ 230 mouse 0 up
+@ 232 fill -1 0 -3 1 2 -1 0 0
+@ 232 tp 0.5 0 0.5
+@ 232 look 180 30
+@ 233 set 0 0 -2 extrabees-client-1.3.2d-1.2.5:geneticMachine 0
+@ 234 give 0 0 1 0
+@ 235 mouse 1 down
+@ 236 mouse 1 up
+@ 238 key escape down
+@ 239 key escape up
+@ 240 button 4
+@ 240 give 0 278 1 0
+@ 241 mouse 0 down
+@ 247 mouse 0 up
+@ 249 fill -1 0 -3 1 2 -1 0 0
+@ 249 tp 0.5 0 0.5
+@ 249 look 180 30
+@ 250 set 0 0 -2 extrabees-client-1.3.2d-1.2.5:advGeneticMachine 0
+@ 251 give 0 0 1 0
+@ 252 mouse 1 down
+@ 253 mouse 1 up
+@ 255 key escape down
+@ 256 key escape up
+@ 257 button 4
+@ 257 give 0 278 1 0
+@ 258 mouse 0 down
+@ 264 mouse 0 up
+@ 270 tp 0.5 0 0.5
+@ 270 look 0 60
+@ 270 give 0 forestry-client-1.4.8.6-1.2.5:tile.candle 4 0
+@ 271 mouse 1 down
+@ 272 mouse 1 up
+@ 273 key escape down
+@ 274 key escape up
+@ 275 button 4
+@ 276 tp 0.5 0 0.5
+@ 276 look 0 60
+@ 276 give 0 forestry-client-1.4.8.6-1.2.5:tile.stump 4 0
+@ 277 mouse 1 down
+@ 278 mouse 1 up
+@ 279 key escape down
+@ 280 key escape up
+@ 281 button 4
+@ 282 tp 0.5 0 0.5
+@ 282 look 0 60
+@ 282 give 0 extrabees-client-1.3.2d-1.2.5:tile.BlockExtraBeeHive 4 0
+@ 283 mouse 1 down
+@ 284 mouse 1 up
+@ 285 key escape down
+@ 286 key escape up
+@ 287 button 4
+@ 288 tp 0.5 0 0.5
+@ 288 look 0 60
+@ 288 give 0 extrabees-client-1.3.2d-1.2.5:tile.geneticMachine 4 0
+@ 289 mouse 1 down
+@ 290 mouse 1 up
+@ 291 key escape down
+@ 292 key escape up
+@ 293 button 4
+@ 294 tp 0.5 0 0.5
+@ 294 look 0 60
+@ 294 give 0 extrabees-client-1.3.2d-1.2.5:tile.advGeneticMachine 4 0
+@ 295 mouse 1 down
+@ 296 mouse 1 up
+@ 297 key escape down
+@ 298 key escape up
+@ 299 button 4
+@ 300 tp 0.5 0 0.5
+@ 300 look 0 60
+@ 300 give 0 forestry-client-1.4.8.6-1.2.5:fertilizerBio 4 0
+@ 301 mouse 1 down
+@ 302 mouse 1 up
+@ 303 key escape down
+@ 304 key escape up
+@ 305 button 4
+@ 306 tp 0.5 0 0.5
+@ 306 look 0 60
+@ 306 give 0 forestry-client-1.4.8.6-1.2.5:fertilizerCompound 4 0
+@ 307 mouse 1 down
+@ 308 mouse 1 up
+@ 309 key escape down
+@ 310 key escape up
+@ 311 button 4
+@ 312 tp 0.5 0 0.5
+@ 312 look 0 60
+@ 312 give 0 forestry-client-1.4.8.6-1.2.5:apatite 4 0
+@ 313 mouse 1 down
+@ 314 mouse 1 up
+@ 315 key escape down
+@ 316 key escape up
+@ 317 button 4
+@ 318 tp 0.5 0 0.5
+@ 318 look 0 60
+@ 318 give 0 forestry-client-1.4.8.6-1.2.5:ingotCopper 4 0
+@ 319 mouse 1 down
+@ 320 mouse 1 up
+@ 321 key escape down
+@ 322 key escape up
+@ 323 button 4
+@ 324 tp 0.5 0 0.5
+@ 324 look 0 60
+@ 324 give 0 forestry-client-1.4.8.6-1.2.5:ingotTin 4 0
+@ 325 mouse 1 down
+@ 326 mouse 1 up
+@ 327 key escape down
+@ 328 key escape up
+@ 329 button 4
+@ 330 tp 0.5 0 0.5
+@ 330 look 0 60
+@ 330 give 0 forestry-client-1.4.8.6-1.2.5:ingotBronze 4 0
+@ 331 mouse 1 down
+@ 332 mouse 1 up
+@ 333 key escape down
+@ 334 key escape up
+@ 335 button 4
+@ 336 tp 0.5 0 0.5
+@ 336 look 0 60
+@ 336 give 0 forestry-client-1.4.8.6-1.2.5:wrench 4 0
+@ 337 mouse 1 down
+@ 338 mouse 1 up
+@ 339 key escape down
+@ 340 key escape up
+@ 341 button 4
+@ 342 tp 0.5 0 0.5
+@ 342 look 0 60
+@ 342 give 0 forestry-client-1.4.8.6-1.2.5:gearBronze 4 0
+@ 343 mouse 1 down
+@ 344 mouse 1 up
+@ 345 key escape down
+@ 346 key escape up
+@ 347 button 4
+@ 348 tp 0.5 0 0.5
+@ 348 look 0 60
+@ 348 give 0 forestry-client-1.4.8.6-1.2.5:bucketBiomass 4 0
+@ 349 mouse 1 down
+@ 350 mouse 1 up
+@ 351 key escape down
+@ 352 key escape up
+@ 353 button 4
+@ 354 tp 0.5 0 0.5
+@ 354 look 0 60
+@ 354 give 0 forestry-client-1.4.8.6-1.2.5:sturdyMachine 4 0
+@ 355 mouse 1 down
+@ 356 mouse 1 up
+@ 357 key escape down
+@ 358 key escape up
+@ 359 button 4
+@ 360 tp 0.5 0 0.5
+@ 360 look 0 60
+@ 360 give 0 forestry-client-1.4.8.6-1.2.5:vialCatalyst 4 0
+@ 361 mouse 1 down
+@ 362 mouse 1 up
+@ 363 key escape down
+@ 364 key escape up
+@ 365 button 4
+@ 366 tp 0.5 0 0.5
+@ 366 look 0 60
+@ 366 give 0 forestry-client-1.4.8.6-1.2.5:bioFuel 4 0
+@ 367 mouse 1 down
+@ 368 mouse 1 up
+@ 369 key escape down
+@ 370 key escape up
+@ 371 button 4
+@ 372 tp 0.5 0 0.5
+@ 372 look 0 60
+@ 372 give 0 forestry-client-1.4.8.6-1.2.5:bioMass 4 0
+@ 373 mouse 1 down
+@ 374 mouse 1 up
+@ 375 key escape down
+@ 376 key escape up
+@ 377 button 4
+@ 378 tp 0.5 0 0.5
+@ 378 look 0 60
+@ 378 give 0 forestry-client-1.4.8.6-1.2.5:bucketBiofuel 4 0
+@ 379 mouse 1 down
+@ 380 mouse 1 up
+@ 381 key escape down
+@ 382 key escape up
+@ 383 button 4
+@ 384 tp 0.5 0 0.5
+@ 384 look 0 60
+@ 384 give 0 forestry-client-1.4.8.6-1.2.5:liquidMilk 4 0
+@ 385 mouse 1 down
+@ 386 mouse 1 up
+@ 387 key escape down
+@ 388 key escape up
+@ 389 button 4
+@ 390 tp 0.5 0 0.5
+@ 390 look 0 60
+@ 390 give 0 forestry-client-1.4.8.6-1.2.5:peat 4 0
+@ 391 mouse 1 down
+@ 392 mouse 1 up
+@ 393 key escape down
+@ 394 key escape up
+@ 395 button 4
+@ 396 tp 0.5 0 0.5
+@ 396 look 0 60
+@ 396 give 0 forestry-client-1.4.8.6-1.2.5:ash 4 0
+@ 397 mouse 1 down
+@ 398 mouse 1 up
+@ 399 key escape down
+@ 400 key escape up
+@ 401 button 4
+@ 402 tp 0.5 0 0.5
+@ 402 look 0 60
+@ 402 give 0 forestry-client-1.4.8.6-1.2.5:gearCopper 4 0
+@ 403 mouse 1 down
+@ 404 mouse 1 up
+@ 405 key escape down
+@ 406 key escape up
+@ 407 button 4
+@ 408 tp 0.5 0 0.5
+@ 408 look 0 60
+@ 408 give 0 forestry-client-1.4.8.6-1.2.5:waterCan 4 0
+@ 409 mouse 1 down
+@ 410 mouse 1 up
+@ 411 key escape down
+@ 412 key escape up
+@ 413 button 4
+@ 414 tp 0.5 0 0.5
+@ 414 look 0 60
+@ 414 give 0 forestry-client-1.4.8.6-1.2.5:canEmpty 4 0
+@ 415 mouse 1 down
+@ 416 mouse 1 up
+@ 417 key escape down
+@ 418 key escape up
+@ 419 button 4
+@ 420 tp 0.5 0 0.5
+@ 420 look 0 60
+@ 420 give 0 forestry-client-1.4.8.6-1.2.5:biomassCan 4 0
+@ 421 mouse 1 down
+@ 422 mouse 1 up
+@ 423 key escape down
+@ 424 key escape up
+@ 425 button 4
+@ 426 tp 0.5 0 0.5
+@ 426 look 0 60
+@ 426 give 0 forestry-client-1.4.8.6-1.2.5:biofuelCan 4 0
+@ 427 mouse 1 down
+@ 428 mouse 1 up
+@ 429 key escape down
+@ 430 key escape up
+@ 431 button 4
+@ 432 tp 0.5 0 0.5
+@ 432 look 0 60
+@ 432 give 0 forestry-client-1.4.8.6-1.2.5:gearTin 4 0
+@ 433 mouse 1 down
+@ 434 mouse 1 up
+@ 435 key escape down
+@ 436 key escape up
+@ 437 button 4
+@ 438 tp 0.5 0 0.5
+@ 438 look 0 60
+@ 438 give 0 forestry-client-1.4.8.6-1.2.5:hardenedMachine 4 0
+@ 439 mouse 1 down
+@ 440 mouse 1 up
+@ 441 key escape down
+@ 442 key escape up
+@ 443 button 4
+@ 444 tp 0.5 0 0.5
+@ 444 look 0 60
+@ 444 give 0 forestry-client-1.4.8.6-1.2.5:iodineCapsule 4 0
+@ 445 mouse 1 down
+@ 446 mouse 1 up
+@ 447 key escape down
+@ 448 key escape up
+@ 449 button 4
+@ 450 tp 0.5 0 0.5
+@ 450 look 0 60
+@ 450 give 0 forestry-client-1.4.8.6-1.2.5:carton 4 0
+@ 451 mouse 1 down
+@ 452 mouse 1 up
+@ 453 key escape down
+@ 454 key escape up
+@ 455 button 4
+@ 456 tp 0.5 0 0.5
+@ 456 look 0 60
+@ 456 give 0 forestry-client-1.4.8.6-1.2.5:crate 4 0
+@ 457 mouse 1 down
+@ 458 mouse 1 up
+@ 459 key escape down
+@ 460 key escape up
+@ 461 button 4
+@ 462 tp 0.5 0 0.5
+@ 462 look 0 60
+@ 462 give 0 forestry-client-1.4.8.6-1.2.5:oakStick 4 0
+@ 463 mouse 1 down
+@ 464 mouse 1 up
+@ 465 key escape down
+@ 466 key escape up
+@ 467 button 4
+@ 468 tp 0.5 0 0.5
+@ 468 look 0 60
+@ 468 give 0 forestry-client-1.4.8.6-1.2.5:woodPulp 4 0
+@ 469 mouse 1 down
+@ 470 mouse 1 up
+@ 471 key escape down
+@ 472 key escape up
+@ 473 button 4
+@ 474 tp 0.5 0 0.5
+@ 474 look 0 60
+@ 474 give 0 forestry-client-1.4.8.6-1.2.5:kitPickaxe 4 0
+@ 475 mouse 1 down
+@ 476 mouse 1 up
+@ 477 key escape down
+@ 478 key escape up
+@ 479 button 4
+@ 480 tp 0.5 0 0.5
+@ 480 look 0 60
+@ 480 give 0 forestry-client-1.4.8.6-1.2.5:bronzePickaxe 4 0
+@ 481 mouse 1 down
+@ 482 mouse 1 up
+@ 483 key escape down
+@ 484 key escape up
+@ 485 button 4
+@ 486 tp 0.5 0 0.5
+@ 486 look 0 60
+@ 486 give 0 forestry-client-1.4.8.6-1.2.5:brokenBronzePickaxe 4 0
+@ 487 mouse 1 down
+@ 488 mouse 1 up
+@ 489 key escape down
+@ 490 key escape up
+@ 491 button 4
+@ 492 tp 0.5 0 0.5
+@ 492 look 0 60
+@ 492 give 0 forestry-client-1.4.8.6-1.2.5:kitShovel 4 0
+@ 493 mouse 1 down
+@ 494 mouse 1 up
+@ 495 key escape down
+@ 496 key escape up
+@ 497 button 4
+@ 498 tp 0.5 0 0.5
+@ 498 look 0 60
+@ 498 give 0 forestry-client-1.4.8.6-1.2.5:bronzeShovel 4 0
+@ 499 mouse 1 down
+@ 500 mouse 1 up
+@ 501 key escape down
+@ 502 key escape up
+@ 503 button 4
+@ 504 tp 0.5 0 0.5
+@ 504 look 0 60
+@ 504 give 0 forestry-client-1.4.8.6-1.2.5:brokenBronzeShovel 4 0
+@ 505 mouse 1 down
+@ 506 mouse 1 up
+@ 507 key escape down
+@ 508 key escape up
+@ 509 button 4
+@ 510 tp 0.5 0 0.5
+@ 510 look 0 60
+@ 510 give 0 forestry-client-1.4.8.6-1.2.5:tent 4 0
+@ 511 mouse 1 down
+@ 512 mouse 1 up
+@ 513 key escape down
+@ 514 key escape up
+@ 515 button 4
+@ 516 tp 0.5 0 0.5
+@ 516 look 0 60
+@ 516 give 0 forestry-client-1.4.8.6-1.2.5:mouldyWheat 4 0
+@ 517 mouse 1 down
+@ 518 mouse 1 up
+@ 519 key escape down
+@ 520 key escape up
+@ 521 button 4
+@ 522 tp 0.5 0 0.5
+@ 522 look 0 60
+@ 522 give 0 forestry-client-1.4.8.6-1.2.5:decayingWheat 4 0
+@ 523 mouse 1 down
+@ 524 mouse 1 up
+@ 525 key escape down
+@ 526 key escape up
+@ 527 button 4
+@ 528 tp 0.5 0 0.5
+@ 528 look 0 60
+@ 528 give 0 forestry-client-1.4.8.6-1.2.5:mulch 4 0
+@ 529 mouse 1 down
+@ 530 mouse 1 up
+@ 531 key escape down
+@ 532 key escape up
+@ 533 button 4
+@ 534 tp 0.5 0 0.5
+@ 534 look 0 60
+@ 534 give 0 forestry-client-1.4.8.6-1.2.5:beeQueen 4 0
+@ 535 mouse 1 down
+@ 536 mouse 1 up
+@ 537 key escape down
+@ 538 key escape up
+@ 539 button 4
+@ 540 tp 0.5 0 0.5
+@ 540 look 0 60
+@ 540 give 0 forestry-client-1.4.8.6-1.2.5:beeDrone 4 0
+@ 541 mouse 1 down
+@ 542 mouse 1 up
+@ 543 key escape down
+@ 544 key escape up
+@ 545 button 4
+@ 546 tp 0.5 0 0.5
+@ 546 look 0 60
+@ 546 give 0 forestry-client-1.4.8.6-1.2.5:beePrincess 4 0
+@ 547 mouse 1 down
+@ 548 mouse 1 up
+@ 549 key escape down
+@ 550 key escape up
+@ 551 button 4
+@ 552 tp 0.5 0 0.5
+@ 552 look 0 60
+@ 552 give 0 forestry-client-1.4.8.6-1.2.5:honeyDrop 4 0
+@ 553 mouse 1 down
+@ 554 mouse 1 up
+@ 555 key escape down
+@ 556 key escape up
+@ 557 button 4
+@ 558 tp 0.5 0 0.5
+@ 558 look 0 60
+@ 558 give 0 forestry-client-1.4.8.6-1.2.5:scoop 4 0
+@ 559 mouse 1 down
+@ 560 mouse 1 up
+@ 561 key escape down
+@ 562 key escape up
+@ 563 button 4
+@ 564 tp 0.5 0 0.5
+@ 564 look 0 60
+@ 564 give 0 forestry-client-1.4.8.6-1.2.5:beeswax 4 0
+@ 565 mouse 1 down
+@ 566 mouse 1 up
+@ 567 key escape down
+@ 568 key escape up
+@ 569 button 4
+@ 570 tp 0.5 0 0.5
+@ 570 look 0 60
+@ 570 give 0 forestry-client-1.4.8.6-1.2.5:pollen 4 0
+@ 571 mouse 1 down
+@ 572 mouse 1 up
+@ 573 key escape down
+@ 574 key escape up
+@ 575 button 4
+@ 576 tp 0.5 0 0.5
+@ 576 look 0 60
+@ 576 give 0 forestry-client-1.4.8.6-1.2.5:propolis 4 0
+@ 577 mouse 1 down
+@ 578 mouse 1 up
+@ 579 key escape down
+@ 580 key escape up
+@ 581 button 4
+@ 582 tp 0.5 0 0.5
+@ 582 look 0 60
+@ 582 give 0 forestry-client-1.4.8.6-1.2.5:royalJelly 4 0
+@ 583 mouse 1 down
+@ 584 mouse 1 up
+@ 585 key escape down
+@ 586 key escape up
+@ 587 button 4
+@ 588 tp 0.5 0 0.5
+@ 588 look 0 60
+@ 588 give 0 forestry-client-1.4.8.6-1.2.5:honeydew 4 0
+@ 589 mouse 1 down
+@ 590 mouse 1 up
+@ 591 key escape down
+@ 592 key escape up
+@ 593 button 4
+@ 594 tp 0.5 0 0.5
+@ 594 look 0 60
+@ 594 give 0 forestry-client-1.4.8.6-1.2.5:waxCapsule 4 0
+@ 595 mouse 1 down
+@ 596 mouse 1 up
+@ 597 key escape down
+@ 598 key escape up
+@ 599 button 4
+@ 600 tp 0.5 0 0.5
+@ 600 look 0 60
+@ 600 give 0 forestry-client-1.4.8.6-1.2.5:honeyedSlice 4 0
+@ 601 mouse 1 down
+@ 602 mouse 1 up
+@ 603 key escape down
+@ 604 key escape up
+@ 605 button 4
+@ 606 tp 0.5 0 0.5
+@ 606 look 0 60
+@ 606 give 0 forestry-client-1.4.8.6-1.2.5:shortMead 4 0
+@ 607 mouse 1 down
+@ 608 mouse 1 up
+@ 609 key escape down
+@ 610 key escape up
+@ 611 button 4
+@ 612 tp 0.5 0 0.5
+@ 612 look 0 60
+@ 612 give 0 forestry-client-1.4.8.6-1.2.5:ambrosia 4 0
+@ 613 mouse 1 down
+@ 614 mouse 1 up
+@ 615 key escape down
+@ 616 key escape up
+@ 617 button 4
+@ 618 tp 0.5 0 0.5
+@ 618 look 0 60
+@ 618 give 0 forestry-client-1.4.8.6-1.2.5:waxCapsuleWater 4 0
+@ 619 mouse 1 down
+@ 620 mouse 1 up
+@ 621 key escape down
+@ 622 key escape up
+@ 623 button 4
+@ 624 tp 0.5 0 0.5
+@ 624 look 0 60
+@ 624 give 0 forestry-client-1.4.8.6-1.2.5:waxCapsuleBiomass 4 0
+@ 625 mouse 1 down
+@ 626 mouse 1 up
+@ 627 key escape down
+@ 628 key escape up
+@ 629 button 4
+@ 630 fill -14 0 -14 14 6 14 0 0
+@ 630 tp 0.5 0 0.5
+@ 630 time 14000
+@ 642 health 20
+@ 642 give 0 276 1 0
+@ 642 look 180 10
+@ 644 mouse 0 down
+@ 645 mouse 0 up
+@ 648 mouse 0 down
+@ 649 mouse 0 up
+@ 652 mouse 0 down
+@ 653 mouse 0 up
+@ 656 mouse 0 down
+@ 657 mouse 0 up
+@ 660 mouse 0 down
+@ 661 mouse 0 up
+@ 664 mouse 0 down
+@ 665 mouse 0 up
+@ 672 key escape down
+@ 673 key escape up
+@ 674 button 4
+@ 675 key escape down
+@ 676 key escape up
+@ 680 rejoin
+@ 700 key escape down
+@ 701 key escape up
+@ 702 button 4
+@ 703 key escape down
+@ 704 key escape up
+@ 708 rejoin
