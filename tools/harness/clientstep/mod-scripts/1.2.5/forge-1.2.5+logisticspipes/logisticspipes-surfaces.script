@@ -1,0 +1,737 @@
+client-script 2
+seed 12595500
+world flat
+render frames
+rand-seed 12595501
+dist-seed 12595502
+math-seed 12595503
+entity-seed 12595504
+container-seed 12595505
+display-seed 12595506
+mod-seed 12595000
+difficulty 2
+ticks 748
+digest-every 40
+entity-radius 48
+trace 2
+loader forge-3.3.8.152-client-1.2.5 606e7e860725a3beac211c8814377be05fce2f0d4d31e6591a08a56124883e68
+mod buildcraft-core-client-3.1.5-1.2.5 37baebd2a66fa06c387401dc2582975ddc9bce02d1a6688d21988e346f164e9c
+mod buildcraft-builders-client-3.1.5-1.2.5 8bdc1bd2798ef1ead0570f19a61b1db3c776644ffeb2978da28941d976c0a085
+mod buildcraft-energy-client-3.1.5-1.2.5 6589a6a06296ee27438b89bc13d888f7954b93d72d20e10a4084647973474e5b
+mod buildcraft-factory-client-3.1.5-1.2.5 d0d6d13c971b326e1a77d55feb85a2bf47899b94a0a6fc81e4ab8c0d6ac8bd17
+mod buildcraft-transport-client-3.1.5-1.2.5 215e5db27347227055e30545925c359026c3a75646d322994ebbe12e05bfba50
+mod buildcraft-silicon-client-3.1.5-1.2.5 edb6c28956cff3880812d6aea0b00aa0077c043b3cba500de810f2048d975975
+mod logisticspipes-client-bc3-0.2.5b-1.2.5 f61fc5e2ad079a8821d74754a1479b9123092e7ec88b3ad5aa929fea010b7777
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+# First-party surface scenario: every mod block set, activated and dug, every mod item given
+# and used, every mod entity spawned and hit, then two save and reload cycles.
+@ 0 time 1000
+@ 0 weather clear
+@ 0 fill -14 -1 -14 14 -1 14 1 0
+@ 0 fill -14 0 -14 14 6 14 0 0
+@ 0 tp 0.5 0 0.5
+@ 0 gamemode 0
+@ 2 set -12 0 2 buildcraft-factory-client-3.1.5-1.2.5:miningWellBlock 0
+@ 2 set -10 0 2 buildcraft-factory-client-3.1.5-1.2.5:plainPipeBlock 0
+@ 2 set -8 0 2 buildcraft-factory-client-3.1.5-1.2.5:autoWorkbenchBlock 0
+@ 2 set -6 0 2 buildcraft-factory-client-3.1.5-1.2.5:machineBlock 0
+@ 3 set -4 0 2 buildcraft-builders-client-3.1.5-1.2.5:markerBlock 0
+@ 3 set -2 0 2 buildcraft-builders-client-3.1.5-1.2.5:fillerBlock 0
+@ 3 set 0 0 2 buildcraft-builders-client-3.1.5-1.2.5:builderBlock 0
+@ 3 set 2 0 2 buildcraft-builders-client-3.1.5-1.2.5:architectBlock 0
+@ 4 set 4 0 2 buildcraft-factory-client-3.1.5-1.2.5:frameBlock 0
+@ 4 set 6 0 2 buildcraft-energy-client-3.1.5-1.2.5:unnamed 0
+@ 4 set 8 0 2 buildcraft-energy-client-3.1.5-1.2.5:oilMoving 0
+@ 4 set 10 0 2 buildcraft-energy-client-3.1.5-1.2.5:oilStill 0
+@ 5 set -12 0 4 buildcraft-factory-client-3.1.5-1.2.5:pumpBlock 0
+@ 5 set -10 0 4 buildcraft-factory-client-3.1.5-1.2.5:tankBlock 0
+@ 5 set -8 0 4 buildcraft-factory-client-3.1.5-1.2.5:refineryBlock 0
+@ 5 set -6 0 4 buildcraft-builders-client-3.1.5-1.2.5:libraryBlock 0
+@ 6 set -4 0 4 buildcraft-silicon-client-3.1.5-1.2.5:laserBlock 0
+@ 6 set -2 0 4 buildcraft-silicon-client-3.1.5-1.2.5:assemblyTableBlock 0
+@ 6 set 0 0 4 buildcraft-builders-client-3.1.5-1.2.5:pathMarkerBlock 0
+@ 12 fill -1 0 -3 1 2 -1 0 0
+@ 12 tp 0.5 0 0.5
+@ 12 look 180 30
+@ 13 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:miningWellBlock 0
+@ 14 give 0 0 1 0
+@ 15 mouse 1 down
+@ 16 mouse 1 up
+@ 18 key escape down
+@ 19 key escape up
+@ 20 button 4
+@ 20 give 0 278 1 0
+@ 21 mouse 0 down
+@ 27 mouse 0 up
+@ 29 fill -1 0 -3 1 2 -1 0 0
+@ 29 tp 0.5 0 0.5
+@ 29 look 180 30
+@ 30 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:plainPipeBlock 0
+@ 31 give 0 0 1 0
+@ 32 mouse 1 down
+@ 33 mouse 1 up
+@ 35 key escape down
+@ 36 key escape up
+@ 37 button 4
+@ 37 give 0 278 1 0
+@ 38 mouse 0 down
+@ 44 mouse 0 up
+@ 46 fill -1 0 -3 1 2 -1 0 0
+@ 46 tp 0.5 0 0.5
+@ 46 look 180 30
+@ 47 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:autoWorkbenchBlock 0
+@ 48 give 0 0 1 0
+@ 49 mouse 1 down
+@ 50 mouse 1 up
+@ 52 key escape down
+@ 53 key escape up
+@ 54 button 4
+@ 54 give 0 278 1 0
+@ 55 mouse 0 down
+@ 61 mouse 0 up
+@ 63 fill -1 0 -3 1 2 -1 0 0
+@ 63 tp 0.5 0 0.5
+@ 63 look 180 30
+@ 64 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:machineBlock 0
+@ 65 give 0 0 1 0
+@ 66 mouse 1 down
+@ 67 mouse 1 up
+@ 69 key escape down
+@ 70 key escape up
+@ 71 button 4
+@ 71 give 0 278 1 0
+@ 72 mouse 0 down
+@ 78 mouse 0 up
+@ 80 fill -1 0 -3 1 2 -1 0 0
+@ 80 tp 0.5 0 0.5
+@ 80 look 180 30
+@ 81 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:markerBlock 0
+@ 82 give 0 0 1 0
+@ 83 mouse 1 down
+@ 84 mouse 1 up
+@ 86 key escape down
+@ 87 key escape up
+@ 88 button 4
+@ 88 give 0 278 1 0
+@ 89 mouse 0 down
+@ 95 mouse 0 up
+@ 97 fill -1 0 -3 1 2 -1 0 0
+@ 97 tp 0.5 0 0.5
+@ 97 look 180 30
+@ 98 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:fillerBlock 0
+@ 99 give 0 0 1 0
+@ 100 mouse 1 down
+@ 101 mouse 1 up
+@ 103 key escape down
+@ 104 key escape up
+@ 105 button 4
+@ 105 give 0 278 1 0
+@ 106 mouse 0 down
+@ 112 mouse 0 up
+@ 114 fill -1 0 -3 1 2 -1 0 0
+@ 114 tp 0.5 0 0.5
+@ 114 look 180 30
+@ 115 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:builderBlock 0
+@ 116 give 0 0 1 0
+@ 117 mouse 1 down
+@ 118 mouse 1 up
+@ 120 key escape down
+@ 121 key escape up
+@ 122 button 4
+@ 122 give 0 278 1 0
+@ 123 mouse 0 down
+@ 129 mouse 0 up
+@ 131 fill -1 0 -3 1 2 -1 0 0
+@ 131 tp 0.5 0 0.5
+@ 131 look 180 30
+@ 132 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:architectBlock 0
+@ 133 give 0 0 1 0
+@ 134 mouse 1 down
+@ 135 mouse 1 up
+@ 137 key escape down
+@ 138 key escape up
+@ 139 button 4
+@ 139 give 0 278 1 0
+@ 140 mouse 0 down
+@ 146 mouse 0 up
+@ 148 fill -1 0 -3 1 2 -1 0 0
+@ 148 tp 0.5 0 0.5
+@ 148 look 180 30
+@ 149 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:frameBlock 0
+@ 150 give 0 0 1 0
+@ 151 mouse 1 down
+@ 152 mouse 1 up
+@ 154 key escape down
+@ 155 key escape up
+@ 156 button 4
+@ 156 give 0 278 1 0
+@ 157 mouse 0 down
+@ 163 mouse 0 up
+@ 165 fill -1 0 -3 1 2 -1 0 0
+@ 165 tp 0.5 0 0.5
+@ 165 look 180 30
+@ 166 set 0 0 -2 buildcraft-energy-client-3.1.5-1.2.5:unnamed 0
+@ 167 give 0 0 1 0
+@ 168 mouse 1 down
+@ 169 mouse 1 up
+@ 171 key escape down
+@ 172 key escape up
+@ 173 button 4
+@ 173 give 0 278 1 0
+@ 174 mouse 0 down
+@ 180 mouse 0 up
+@ 182 fill -1 0 -3 1 2 -1 0 0
+@ 182 tp 0.5 0 0.5
+@ 182 look 180 30
+@ 183 set 0 0 -2 buildcraft-energy-client-3.1.5-1.2.5:oilMoving 0
+@ 184 give 0 0 1 0
+@ 185 mouse 1 down
+@ 186 mouse 1 up
+@ 188 key escape down
+@ 189 key escape up
+@ 190 button 4
+@ 190 give 0 278 1 0
+@ 191 mouse 0 down
+@ 197 mouse 0 up
+@ 199 fill -1 0 -3 1 2 -1 0 0
+@ 199 tp 0.5 0 0.5
+@ 199 look 180 30
+@ 200 set 0 0 -2 buildcraft-energy-client-3.1.5-1.2.5:oilStill 0
+@ 201 give 0 0 1 0
+@ 202 mouse 1 down
+@ 203 mouse 1 up
+@ 205 key escape down
+@ 206 key escape up
+@ 207 button 4
+@ 207 give 0 278 1 0
+@ 208 mouse 0 down
+@ 214 mouse 0 up
+@ 216 fill -1 0 -3 1 2 -1 0 0
+@ 216 tp 0.5 0 0.5
+@ 216 look 180 30
+@ 217 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:pumpBlock 0
+@ 218 give 0 0 1 0
+@ 219 mouse 1 down
+@ 220 mouse 1 up
+@ 222 key escape down
+@ 223 key escape up
+@ 224 button 4
+@ 224 give 0 278 1 0
+@ 225 mouse 0 down
+@ 231 mouse 0 up
+@ 233 fill -1 0 -3 1 2 -1 0 0
+@ 233 tp 0.5 0 0.5
+@ 233 look 180 30
+@ 234 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:tankBlock 0
+@ 235 give 0 0 1 0
+@ 236 mouse 1 down
+@ 237 mouse 1 up
+@ 239 key escape down
+@ 240 key escape up
+@ 241 button 4
+@ 241 give 0 278 1 0
+@ 242 mouse 0 down
+@ 248 mouse 0 up
+@ 250 fill -1 0 -3 1 2 -1 0 0
+@ 250 tp 0.5 0 0.5
+@ 250 look 180 30
+@ 251 set 0 0 -2 buildcraft-factory-client-3.1.5-1.2.5:refineryBlock 0
+@ 252 give 0 0 1 0
+@ 253 mouse 1 down
+@ 254 mouse 1 up
+@ 256 key escape down
+@ 257 key escape up
+@ 258 button 4
+@ 258 give 0 278 1 0
+@ 259 mouse 0 down
+@ 265 mouse 0 up
+@ 267 fill -1 0 -3 1 2 -1 0 0
+@ 267 tp 0.5 0 0.5
+@ 267 look 180 30
+@ 268 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:libraryBlock 0
+@ 269 give 0 0 1 0
+@ 270 mouse 1 down
+@ 271 mouse 1 up
+@ 273 key escape down
+@ 274 key escape up
+@ 275 button 4
+@ 275 give 0 278 1 0
+@ 276 mouse 0 down
+@ 282 mouse 0 up
+@ 284 fill -1 0 -3 1 2 -1 0 0
+@ 284 tp 0.5 0 0.5
+@ 284 look 180 30
+@ 285 set 0 0 -2 buildcraft-silicon-client-3.1.5-1.2.5:laserBlock 0
+@ 286 give 0 0 1 0
+@ 287 mouse 1 down
+@ 288 mouse 1 up
+@ 290 key escape down
+@ 291 key escape up
+@ 292 button 4
+@ 292 give 0 278 1 0
+@ 293 mouse 0 down
+@ 299 mouse 0 up
+@ 301 fill -1 0 -3 1 2 -1 0 0
+@ 301 tp 0.5 0 0.5
+@ 301 look 180 30
+@ 302 set 0 0 -2 buildcraft-silicon-client-3.1.5-1.2.5:assemblyTableBlock 0
+@ 303 give 0 0 1 0
+@ 304 mouse 1 down
+@ 305 mouse 1 up
+@ 307 key escape down
+@ 308 key escape up
+@ 309 button 4
+@ 309 give 0 278 1 0
+@ 310 mouse 0 down
+@ 316 mouse 0 up
+@ 318 fill -1 0 -3 1 2 -1 0 0
+@ 318 tp 0.5 0 0.5
+@ 318 look 180 30
+@ 319 set 0 0 -2 buildcraft-builders-client-3.1.5-1.2.5:pathMarkerBlock 0
+@ 320 give 0 0 1 0
+@ 321 mouse 1 down
+@ 322 mouse 1 up
+@ 324 key escape down
+@ 325 key escape up
+@ 326 button 4
+@ 326 give 0 278 1 0
+@ 327 mouse 0 down
+@ 333 mouse 0 up
+@ 339 tp 0.5 0 0.5
+@ 339 look 0 60
+@ 339 give 0 buildcraft-core-client-3.1.5-1.2.5:woodenGearItem 4 0
+@ 340 mouse 1 down
+@ 341 mouse 1 up
+@ 342 key escape down
+@ 343 key escape up
+@ 344 button 4
+@ 345 tp 0.5 0 0.5
+@ 345 look 0 60
+@ 345 give 0 buildcraft-core-client-3.1.5-1.2.5:stoneGearItem 4 0
+@ 346 mouse 1 down
+@ 347 mouse 1 up
+@ 348 key escape down
+@ 349 key escape up
+@ 350 button 4
+@ 351 tp 0.5 0 0.5
+@ 351 look 0 60
+@ 351 give 0 buildcraft-core-client-3.1.5-1.2.5:ironGearItem 4 0
+@ 352 mouse 1 down
+@ 353 mouse 1 up
+@ 354 key escape down
+@ 355 key escape up
+@ 356 button 4
+@ 357 tp 0.5 0 0.5
+@ 357 look 0 60
+@ 357 give 0 buildcraft-core-client-3.1.5-1.2.5:goldGearItem 4 0
+@ 358 mouse 1 down
+@ 359 mouse 1 up
+@ 360 key escape down
+@ 361 key escape up
+@ 362 button 4
+@ 363 tp 0.5 0 0.5
+@ 363 look 0 60
+@ 363 give 0 buildcraft-core-client-3.1.5-1.2.5:diamondGearItem 4 0
+@ 364 mouse 1 down
+@ 365 mouse 1 up
+@ 366 key escape down
+@ 367 key escape up
+@ 368 button 4
+@ 369 tp 0.5 0 0.5
+@ 369 look 0 60
+@ 369 give 0 buildcraft-builders-client-3.1.5-1.2.5:templateItem 4 0
+@ 370 mouse 1 down
+@ 371 mouse 1 up
+@ 372 key escape down
+@ 373 key escape up
+@ 374 button 4
+@ 375 tp 0.5 0 0.5
+@ 375 look 0 60
+@ 375 give 0 buildcraft-core-client-3.1.5-1.2.5:wrenchItem 4 0
+@ 376 mouse 1 down
+@ 377 mouse 1 up
+@ 378 key escape down
+@ 379 key escape up
+@ 380 button 4
+@ 381 tp 0.5 0 0.5
+@ 381 look 0 60
+@ 381 give 0 buildcraft-energy-client-3.1.5-1.2.5:bucketOil 4 0
+@ 382 mouse 1 down
+@ 383 mouse 1 up
+@ 384 key escape down
+@ 385 key escape up
+@ 386 button 4
+@ 387 tp 0.5 0 0.5
+@ 387 look 0 60
+@ 387 give 0 buildcraft-energy-client-3.1.5-1.2.5:fuel 4 0
+@ 388 mouse 1 down
+@ 389 mouse 1 up
+@ 390 key escape down
+@ 391 key escape up
+@ 392 button 4
+@ 393 tp 0.5 0 0.5
+@ 393 look 0 60
+@ 393 give 0 buildcraft-core-client-3.1.5-1.2.5:pipeWaterproof 4 0
+@ 394 mouse 1 down
+@ 395 mouse 1 up
+@ 396 key escape down
+@ 397 key escape up
+@ 398 button 4
+@ 399 tp 0.5 0 0.5
+@ 399 look 0 60
+@ 399 give 0 buildcraft-core-client-3.1.5-1.2.5:bucketFuel 4 0
+@ 400 mouse 1 down
+@ 401 mouse 1 up
+@ 402 key escape down
+@ 403 key escape up
+@ 404 button 4
+@ 405 tp 0.5 0 0.5
+@ 405 look 0 60
+@ 405 give 0 buildcraft-transport-client-3.1.5-1.2.5:pipeGate 4 0
+@ 406 mouse 1 down
+@ 407 mouse 1 up
+@ 408 key escape down
+@ 409 key escape up
+@ 410 button 4
+@ 411 tp 0.5 0 0.5
+@ 411 look 0 60
+@ 411 give 0 buildcraft-core-client-3.1.5-1.2.5:redPipeWire 4 0
+@ 412 mouse 1 down
+@ 413 mouse 1 up
+@ 414 key escape down
+@ 415 key escape up
+@ 416 button 4
+@ 417 tp 0.5 0 0.5
+@ 417 look 0 60
+@ 417 give 0 buildcraft-core-client-3.1.5-1.2.5:bluePipeWire 4 0
+@ 418 mouse 1 down
+@ 419 mouse 1 up
+@ 420 key escape down
+@ 421 key escape up
+@ 422 button 4
+@ 423 tp 0.5 0 0.5
+@ 423 look 0 60
+@ 423 give 0 buildcraft-core-client-3.1.5-1.2.5:greenPipeWire 4 0
+@ 424 mouse 1 down
+@ 425 mouse 1 up
+@ 426 key escape down
+@ 427 key escape up
+@ 428 button 4
+@ 429 tp 0.5 0 0.5
+@ 429 look 0 60
+@ 429 give 0 buildcraft-core-client-3.1.5-1.2.5:yellowPipeWire 4 0
+@ 430 mouse 1 down
+@ 431 mouse 1 up
+@ 432 key escape down
+@ 433 key escape up
+@ 434 button 4
+@ 435 tp 0.5 0 0.5
+@ 435 look 0 60
+@ 435 give 0 buildcraft-core-client-3.1.5-1.2.5:redstoneChipset 4 0
+@ 436 mouse 1 down
+@ 437 mouse 1 up
+@ 438 key escape down
+@ 439 key escape up
+@ 440 button 4
+@ 441 tp 0.5 0 0.5
+@ 441 look 0 60
+@ 441 give 0 buildcraft-builders-client-3.1.5-1.2.5:blueprintItem 4 0
+@ 442 mouse 1 down
+@ 443 mouse 1 up
+@ 444 key escape down
+@ 445 key escape up
+@ 446 button 4
+@ 447 tp 0.5 0 0.5
+@ 447 look 0 60
+@ 447 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsWood 4 0
+@ 448 mouse 1 down
+@ 449 mouse 1 up
+@ 450 key escape down
+@ 451 key escape up
+@ 452 button 4
+@ 453 tp 0.5 0 0.5
+@ 453 look 0 60
+@ 453 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsCobblestone 4 0
+@ 454 mouse 1 down
+@ 455 mouse 1 up
+@ 456 key escape down
+@ 457 key escape up
+@ 458 button 4
+@ 459 tp 0.5 0 0.5
+@ 459 look 0 60
+@ 459 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsStone 4 0
+@ 460 mouse 1 down
+@ 461 mouse 1 up
+@ 462 key escape down
+@ 463 key escape up
+@ 464 button 4
+@ 465 tp 0.5 0 0.5
+@ 465 look 0 60
+@ 465 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsIron 4 0
+@ 466 mouse 1 down
+@ 467 mouse 1 up
+@ 468 key escape down
+@ 469 key escape up
+@ 470 button 4
+@ 471 tp 0.5 0 0.5
+@ 471 look 0 60
+@ 471 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsGold 4 0
+@ 472 mouse 1 down
+@ 473 mouse 1 up
+@ 474 key escape down
+@ 475 key escape up
+@ 476 button 4
+@ 477 tp 0.5 0 0.5
+@ 477 look 0 60
+@ 477 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsDiamond 4 0
+@ 478 mouse 1 down
+@ 479 mouse 1 up
+@ 480 key escape down
+@ 481 key escape up
+@ 482 button 4
+@ 483 tp 0.5 0 0.5
+@ 483 look 0 60
+@ 483 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsObsidian 4 0
+@ 484 mouse 1 down
+@ 485 mouse 1 up
+@ 486 key escape down
+@ 487 key escape up
+@ 488 button 4
+@ 489 tp 0.5 0 0.5
+@ 489 look 0 60
+@ 489 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLiquidsWood 4 0
+@ 490 mouse 1 down
+@ 491 mouse 1 up
+@ 492 key escape down
+@ 493 key escape up
+@ 494 button 4
+@ 495 tp 0.5 0 0.5
+@ 495 look 0 60
+@ 495 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLiquidsCobblestone 4 0
+@ 496 mouse 1 down
+@ 497 mouse 1 up
+@ 498 key escape down
+@ 499 key escape up
+@ 500 button 4
+@ 501 tp 0.5 0 0.5
+@ 501 look 0 60
+@ 501 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLiquidsStone 4 0
+@ 502 mouse 1 down
+@ 503 mouse 1 up
+@ 504 key escape down
+@ 505 key escape up
+@ 506 button 4
+@ 507 tp 0.5 0 0.5
+@ 507 look 0 60
+@ 507 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLiquidsIron 4 0
+@ 508 mouse 1 down
+@ 509 mouse 1 up
+@ 510 key escape down
+@ 511 key escape up
+@ 512 button 4
+@ 513 tp 0.5 0 0.5
+@ 513 look 0 60
+@ 513 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLiquidsGold 4 0
+@ 514 mouse 1 down
+@ 515 mouse 1 up
+@ 516 key escape down
+@ 517 key escape up
+@ 518 button 4
+@ 519 tp 0.5 0 0.5
+@ 519 look 0 60
+@ 519 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipePowerWood 4 0
+@ 520 mouse 1 down
+@ 521 mouse 1 up
+@ 522 key escape down
+@ 523 key escape up
+@ 524 button 4
+@ 525 tp 0.5 0 0.5
+@ 525 look 0 60
+@ 525 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipePowerStone 4 0
+@ 526 mouse 1 down
+@ 527 mouse 1 up
+@ 528 key escape down
+@ 529 key escape up
+@ 530 button 4
+@ 531 tp 0.5 0 0.5
+@ 531 look 0 60
+@ 531 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipePowerGold 4 0
+@ 532 mouse 1 down
+@ 533 mouse 1 up
+@ 534 key escape down
+@ 535 key escape up
+@ 536 button 4
+@ 537 tp 0.5 0 0.5
+@ 537 look 0 60
+@ 537 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsStripes 4 0
+@ 538 mouse 1 down
+@ 539 mouse 1 up
+@ 540 key escape down
+@ 541 key escape up
+@ 542 button 4
+@ 543 tp 0.5 0 0.5
+@ 543 look 0 60
+@ 543 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeStructureCobblestone 4 0
+@ 544 mouse 1 down
+@ 545 mouse 1 up
+@ 546 key escape down
+@ 547 key escape up
+@ 548 button 4
+@ 549 tp 0.5 0 0.5
+@ 549 look 0 60
+@ 549 give 0 logisticspipes-client-bc3-0.2.5b-1.2.5:itemModule 4 0
+@ 550 mouse 1 down
+@ 551 mouse 1 up
+@ 552 key escape down
+@ 553 key escape up
+@ 554 button 4
+@ 555 tp 0.5 0 0.5
+@ 555 look 0 60
+@ 555 give 0 logisticspipes-client-bc3-0.2.5b-1.2.5:remoteOrdererItem 4 0
+@ 556 mouse 1 down
+@ 557 mouse 1 up
+@ 558 key escape down
+@ 559 key escape up
+@ 560 button 4
+@ 561 tp 0.5 0 0.5
+@ 561 look 0 60
+@ 561 give 0 logisticspipes-client-bc3-0.2.5b-1.2.5:networkMonitorItem 4 0
+@ 562 mouse 1 down
+@ 563 mouse 1 up
+@ 564 key escape down
+@ 565 key escape up
+@ 566 button 4
+@ 567 tp 0.5 0 0.5
+@ 567 look 0 60
+@ 567 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsBasicLogistics 4 0
+@ 568 mouse 1 down
+@ 569 mouse 1 up
+@ 570 key escape down
+@ 571 key escape up
+@ 572 button 4
+@ 573 tp 0.5 0 0.5
+@ 573 look 0 60
+@ 573 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsRequestLogistics 4 0
+@ 574 mouse 1 down
+@ 575 mouse 1 up
+@ 576 key escape down
+@ 577 key escape up
+@ 578 button 4
+@ 579 tp 0.5 0 0.5
+@ 579 look 0 60
+@ 579 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsProviderLogistics 4 0
+@ 580 mouse 1 down
+@ 581 mouse 1 up
+@ 582 key escape down
+@ 583 key escape up
+@ 584 button 4
+@ 585 tp 0.5 0 0.5
+@ 585 look 0 60
+@ 585 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsCraftingLogistics 4 0
+@ 586 mouse 1 down
+@ 587 mouse 1 up
+@ 588 key escape down
+@ 589 key escape up
+@ 590 button 4
+@ 591 tp 0.5 0 0.5
+@ 591 look 0 60
+@ 591 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsSatelliteLogistics 4 0
+@ 592 mouse 1 down
+@ 593 mouse 1 up
+@ 594 key escape down
+@ 595 key escape up
+@ 596 button 4
+@ 597 tp 0.5 0 0.5
+@ 597 look 0 60
+@ 597 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsSupplierLogistics 4 0
+@ 598 mouse 1 down
+@ 599 mouse 1 up
+@ 600 key escape down
+@ 601 key escape up
+@ 602 button 4
+@ 603 tp 0.5 0 0.5
+@ 603 look 0 60
+@ 603 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsBuilderSupplierLogistics 4 0
+@ 604 mouse 1 down
+@ 605 mouse 1 up
+@ 606 key escape down
+@ 607 key escape up
+@ 608 button 4
+@ 609 tp 0.5 0 0.5
+@ 609 look 0 60
+@ 609 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLogisticsChassiMk1 4 0
+@ 610 mouse 1 down
+@ 611 mouse 1 up
+@ 612 key escape down
+@ 613 key escape up
+@ 614 button 4
+@ 615 tp 0.5 0 0.5
+@ 615 look 0 60
+@ 615 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLogisticsChassiMk2 4 0
+@ 616 mouse 1 down
+@ 617 mouse 1 up
+@ 618 key escape down
+@ 619 key escape up
+@ 620 button 4
+@ 621 tp 0.5 0 0.5
+@ 621 look 0 60
+@ 621 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLogisticsChassiMk3 4 0
+@ 622 mouse 1 down
+@ 623 mouse 1 up
+@ 624 key escape down
+@ 625 key escape up
+@ 626 button 4
+@ 627 tp 0.5 0 0.5
+@ 627 look 0 60
+@ 627 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLogisticsChassiMk4 4 0
+@ 628 mouse 1 down
+@ 629 mouse 1 up
+@ 630 key escape down
+@ 631 key escape up
+@ 632 button 4
+@ 633 tp 0.5 0 0.5
+@ 633 look 0 60
+@ 633 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeLogisticsChassiMk5 4 0
+@ 634 mouse 1 down
+@ 635 mouse 1 up
+@ 636 key escape down
+@ 637 key escape up
+@ 638 button 4
+@ 639 tp 0.5 0 0.5
+@ 639 look 0 60
+@ 639 give 0 buildcraft-transport-client-3.1.5-1.2.5:PipeItemsLiquidSupplier 4 0
+@ 640 mouse 1 down
+@ 641 mouse 1 up
+@ 642 key escape down
+@ 643 key escape up
+@ 644 button 4
+@ 645 fill -14 0 -14 14 6 14 0 0
+@ 645 tp 0.5 0 0.5
+@ 645 time 14000
+@ 657 health 20
+@ 657 give 0 276 1 0
+@ 657 look 180 10
+@ 659 mouse 0 down
+@ 660 mouse 0 up
+@ 663 mouse 0 down
+@ 664 mouse 0 up
+@ 667 mouse 0 down
+@ 668 mouse 0 up
+@ 671 mouse 0 down
+@ 672 mouse 0 up
+@ 675 mouse 0 down
+@ 676 mouse 0 up
+@ 679 mouse 0 down
+@ 680 mouse 0 up
+@ 687 key escape down
+@ 688 key escape up
+@ 689 button 4
+@ 690 key escape down
+@ 691 key escape up
+@ 695 rejoin
+@ 715 key escape down
+@ 716 key escape up
+@ 717 button 4
+@ 718 key escape down
+@ 719 key escape up
+@ 723 rejoin
