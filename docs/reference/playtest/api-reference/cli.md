@@ -54,7 +54,7 @@ worldline test <run|watch|list|inspect|minimize> <spec.jar|classes> [spec.class]
 | `--provider=ID\|CLASS` | `worldline.b173.B173TestRuntimeProvider` | Runtime provider, by stable runtime id or class name |
 | `--no-runtime` | off | Run without a runtime provider (`--provider=none`) |
 | `--mod=JAR` | none | Mod archive handed to the provider for every test |
-| `--world=DIR` | `worldline-test-world` | World directory handed to the provider |
+| `--world=DIR` | `worldline-test-world` | World path handed to the provider; b1.7.3 uses only its last name, the others create session folders under it |
 | `--seed=N` | `173` | Seed for tests that do not set their own |
 | `--timeout=MS` | per test, `5000` | Overrides every test's timeout (1 to 7,200,000) |
 | `--retry=N` | `0` | Extra attempts for a failing test (0 to 10) |

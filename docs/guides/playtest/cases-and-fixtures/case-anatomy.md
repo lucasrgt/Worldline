@@ -27,7 +27,7 @@ or script start state  clicks
 test("glass survives a tick", worldline()
         .runtime("b1.7.3")            // which game
         .seed(173L)                   // fixture: seed
-        .world("worlds/flat")         // fixture: world directory
+        .world("worlds/flat")         // fixture: world path (b1.7.3 uses its name)
         .run(context -> {
             context.setBlock(pos(8, 65, 8), block("b1.7.3:glass"));   // input
             context.tick();                                         // time
@@ -114,14 +114,14 @@ Write every seed out in a case you plan to keep: the defaults can change, your f
 
 | Form | World |
 | --- | --- |
-| Spec, `b1.7.3` | The directory from `--world` or `worldline().world(...)`, loaded once per attempt |
+| Spec, `b1.7.3` | A fresh in-memory world from the seed per attempt; `--world` only names it |
 | Spec, other runtimes | A fresh directory per attempt under `--world` (`<loader>-<session>/`) |
 | Server scenario or script | A new world from `seed`, with `preload` blocks of spawn chunks loaded |
 | Client scenario | `world flat` (a flat test world) or `world generated` (from `seed`) |
 | Saves scenario | The named case, for example `fresh-world` or `roundtrip-reload` |
 
-A spec that writes to its world changes it for the next run. Point `--world` at a scratch copy,
-or at a directory your build recreates.
+No spec run can leak world changes into the next attempt: the b1.7.3 world lives in memory and
+the other runtimes create a new directory for every session.
 
 ## Start states
 

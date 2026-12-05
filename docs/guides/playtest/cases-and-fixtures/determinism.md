@@ -79,4 +79,3 @@ Some deterministic behavior still surprises a case author:
   login.
 - ModLoader ticks its hooked mods from a map keyed by object identity; two hooked mods tick in a
   different order per JVM.
-- A spec that writes to `--world` leaves the change for the next run.

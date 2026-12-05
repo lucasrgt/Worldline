@@ -197,7 +197,7 @@ index from 0 and `%s` the value. `it` is the same as `test`.
 | `runtime(String id)` | Require a provider with this runtime id (`[A-Za-z0-9._-]{1,64}`); a different provider fails the test with `WLTEST E2202` |
 | `seed(long value)` | Seed for this test |
 | `mod(String path)`, `mod(Path path)` | Mod archive for this test |
-| `world(String path)`, `world(Path path)` | World directory for this test |
+| `world(String path)`, `world(Path path)` | World path handed to the provider; b1.7.3 uses only its last name |
 | `runtimeOption(String key, String value)` | Provider option; key `[a-z0-9][a-z0-9._-]{0,63}`, visible ASCII value up to 256 characters, at most 32 options |
 | `run(TestBody body)` | Builds the test |
 

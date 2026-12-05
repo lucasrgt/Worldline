@@ -38,8 +38,9 @@ checks, and to try the runner. Tests that call `context.tick()`, `context.block(
 ## b1.7.3
 
 The default provider, `worldline.b173.B173TestRuntimeProvider`. It boots the Beta 1.7.3 client
-headless inside the test JVM, loads the world from `--world`, and steps it one tick per
-`context.tick()`. The client is the RetroMCP-mapped build that the `controlled-client-tick` smoke
+headless inside the test JVM, generates a fresh in-memory world from the seed (the spawn chunks
+from -2 to 2 in each direction, the player at 8.5, 66, 8.5), and steps it one tick per
+`context.tick()`. Nothing is read from or written to disk; `--world` only names the world. The client is the RetroMCP-mapped build that the `controlled-client-tick` smoke
 proves equal to the hash-pinned official JAR, tick by tick.
 
 - Reads: `context.block`, `context.player()`, `context.runtime().world().entities()`, world time.
