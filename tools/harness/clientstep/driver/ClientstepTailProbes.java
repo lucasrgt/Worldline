@@ -92,13 +92,8 @@ final class ClientstepTailProbes {
     List<?> queue = (List<?>) ClientstepReflect.get(isom, CanvasIsomPreview.class,
         "@f:net/minecraft/src/CanvasIsomPreview:imageBufferList");
     Thread watcher = new Thread(() -> {
-      while (!queue.isEmpty()) {
-        try {
-          Thread.sleep(5L);
-        } catch (InterruptedException stop) {
-          return;
-        }
-      }
+      while (!queue.isEmpty()) // the driver classes live in the game's class loader, without BoundedSleep
+        java.util.concurrent.locks.LockSupport.parkNanos(5_000_000L);
       isom.exit();
     }, "worldline-isom-watch");
     watcher.setDaemon(true);
