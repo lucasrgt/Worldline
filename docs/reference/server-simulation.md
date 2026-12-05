@@ -1710,4 +1710,30 @@ Five additional `vanilla/lighting` cases (`light-chunk-edges`, `light-population
 coverage over chunk borders (`x=0/15`, `z=0/15`), chunk population and Nether skylight suppression
 (`hasNoSky`), chunk unload/reload cascades and `MetadataChunkBlock` overlap coalescing, sky decay,
 and `Y=0`/`Y=127` plus safe near-world-edge light updates without modifying `light-pair`. Across all
-<!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> `vanilla/lighting` cases (`tools/harness/subsystems/lighting-coverage.tsv`), official-JAR JaCoCo coverage across the <!-- worldline:value cov.b173.lighting.methods -->43<!-- /worldline:value --> pure lighting methods (`World`, `Chunk`, `MetadataChunkBlock`, `NibbleArray`, `WorldProvider`, `WorldProviderHell`) is <!-- worldline:value cov.b173.lighting.raw_methods_pct -->41 / 43 (95.3%)<!-- /worldline:value --> methods, <!-- worldline:value cov.b173.lighting.raw_instr_pct -->2,170 / 2,247 (96.6%)<!-- /worldline:value --> instructions, and <!-- worldline:value cov.b173.lighting.raw_branches.compact -->275/330<!-- /worldline:value --> raw (<!-- worldline:value cov.b173.lighting.reach_branches.compact -->275/322<!-- /worldline:value --> = <!-- worldline:value cov.b173.lighting.reach_branches.pct -->85.4%<!-- /worldline:value --> ledger-reachable) branches. Remaining unhit lighting branches are dead or unreachable in vanilla bytecode (e.g., `MetadataChunkBlock.func_4107_a` never sets `var8 = true`, 2-value `EnumSkyBlock` default fallbacks, `WorldProvider.calculateCelestialAngle > 1.0F`, `World.func_484_a` `var8 == false`, `field_4265_J >= 50` / `field_4268_y == 50` recursion caps, and `±32,000,000` border guards behind the vanilla lighting deadlock).
+<!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> `vanilla/lighting` cases (`tools/harness/subsystems/lighting-coverage.tsv`), official-JAR JaCoCo coverage across the <!-- worldline:value cov.b173.lighting.methods -->43<!-- /worldline:value --> pure lighting methods (`World`, `Chunk`, `MetadataChunkBlock`, `NibbleArray`, `WorldProvider`, `WorldProviderHell`) is <!-- worldline:value cov.b173.lighting.raw_methods_pct -->41 / 43 (95.3%)<!-- /worldline:value --> methods, <!-- worldline:value cov.b173.lighting.raw_instr_pct -->2,170 / 2,247 (96.6%)<!-- /worldline:value --> instructions, and <!-- worldline:value cov.b173.lighting.raw_branches.compact -->275/330<!-- /worldline:value --> raw (<!-- worldline:value cov.b173.lighting.reach_branches.compact -->275/322<!-- /worldline:value --> = <!-- worldline:value cov.b173.lighting.reach_branches.pct -->85.4%<!-- /worldline:value --> ledger-reachable) branches. The `var8` flag of `MetadataChunkBlock.func_4107_a`, written `false` once and never again, is in
+the ledger (`local-const-only`, 5 branches). The branches still unhit, by method:
+
+- `±32,000,000` guards of `getBlockLightValue_do` (4), `getHeightValue` (1), `getSavedLightValue`
+  (4) and `setLightValue` (4): they need loaded chunks past the border. On the server a chunk past
+  the border loads only around a player; an Overworld player there never finishes the light drain
+  (sky light past the border reads 15, the period-1 loop of `canExistingBlockSeeTheSky`, whose 4
+  guards are `nonterm-branch` rows), and the lighting scripts have no player in the Nether.
+- `y < 0`, `y >= 128` and missing-chunk guards of `setLightValue` (3), `getSavedLightValue` (1)
+  and `canExistingBlockSeeTheSky` (3): their only callers in the drain, `func_4107_a` and
+  `neighborLightPropagationChanged`, clamp the box to `0..127` and skip cells near a missing
+  chunk first.
+- `EnumSkyBlock` has two values: the third outcome of `Chunk.getSavedLightValue`,
+  `Chunk.setLightValue`, `neighborLightPropagationChanged` and `func_4107_a` (4).
+- Sky updates in a world without sky (`hasNoSky` with `EnumSkyBlock.Sky`) in
+  `neighborLightPropagationChanged` and `func_484_a` (6): the Nether cases queue no sky update.
+- Caps: a box over 32,768 cells in `func_4107_a` (the largest box queued is 3 x 128 x 3), more than
+  1,000,000 queued boxes in `func_484_a`, recursion 50 deep in `func_6156_d` and `func_484_a`, and
+  a box reaching below y 0 (5).
+- The boolean parameter of `func_484_a` (1): its only caller, `scheduleLightingUpdate`, passes
+  `true`.
+- Empty chunks (`func_21101_g`) in `func_4107_a` and `func_484_a` (2): the server never lights an
+  `EmptyChunk`.
+- `Chunk.func_353_b` (3): a generated column transparent down to y 1, or Nether skylight
+  generation; generation always places bedrock at y 0 and stone above it.
+- `Chunk.func_339_g` (1), a block change that leaves the column height unchanged in that branch,
+  and `WorldProvider.calculateCelestialAngle` `> 1.0F` (1), which the angle formula cannot exceed.

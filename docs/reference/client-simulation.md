@@ -763,11 +763,16 @@ health, inventory and position, and then plays seeded or systematic input:
 | `fault-saves-alpha` | generated, frames, trace 2, 85 ticks | missing/corrupt `level.dat`/`level.dat_old` fallback, empty `LevelName`, Alpha save conversion (`SaveConverterMcRegion`), corrupt `r.2.0.mcr`, blocked/tampered `session.lock`, blocked `level.dat_new`, corrupt/blocked `MapStorage`, `ChunkLoader` catches, read-only world directory | `9ad3f5d84fd379347c22b6c5d5b6787767675be739ad463bfeca2a5c3d6d4e2e` |
 | `fault-stats` | flat, none, trace 5, 10 ticks | `StatFileWriter`/`StatsSyncher` bad MD5 checksum, unknown stat ID, malformed JSON, `.dat`/`.old`/`.tmp` fallback chain, `NumberFormatException`, unreadable dir, legacy relocation, mixed-case rename, blocked `.tmp` send/receive catch handlers | `c33eac5807b3e2c8ee600fdb617cc1dedb89d153215770f47740600e8a917bc7` |
 | `cov-gui-rare-tail` | flat, frames, trace 5, 180 ticks | `PlayerControllerSP` instant-break & target-switch, `GuiEditSign` 4 wall orientations & arrow/backspace/15-char clamp, `GuiSlotStats` hover tooltips, `GuiControls` Escape, long wrapped `GuiIngame` chat, `GuiGameOver` Title Menu, `GuiCreateWorld` duplicate-folder suffix & seed 0, `GuiRenameWorld`/`GuiSelectWorld` Cancel | `def102391517784755a89e1ec3654eb65cfc37c9faf6a5b4bd9b2a95d8045ea4` |
+| `cov-tail-probes` | flat, none, 3 ticks | `tail isom-run`: the isometric preview's render worker (`CanvasIsomPreview.run`, `TerrainTextureManager`) over a fresh save, without a world and with a dragged view; `tail os-dirs`: `Minecraft.getAppDir` under seven operating-system names and a blocked folder | `11438f436281ba4eb08567720469cd31fe6503a4e8197059ed3b08f440152164` |
+| `cov-world-edges` | flat, frames, 520 ticks | the four 32,000,000 borders (blocks, torches, flowing water and lava, fire, walking past and falling), fire at y 127 under the build height, flowing water over a hole through the bedrock into the void | `0589f6d7487486e5dfd8dfea92eb9481cd6045c8eb514569f6a37b3117f7a447` |
+| `cov-place-faces` | flat, none, 408 ticks | lever, button, torch, redstone torch, ladder, trapdoor, sign, repeater and rail used on each face of a stone and a glass target standing on the ground, then the target removed (generated) | `41d15591c3436ad604e4f1c26c5d1cf835d7eb3fe09225d8c6684e63762bbd16` |
+| `cov-projectile-tail` | flat, frames, 1720 ticks | arrows into water and into a pig in its hurt cooldown, arrows whose wall block is broken, an arrow and a hook in the ground past 1200 ticks, a hook pulled 40 blocks away, a snowball and an arrow saved in flight by a rejoin, a full inventory refusing an arrow, sand falling into the void | `31c82a5417f5692e905405056fc8383d0c59b4dde648091f3bd04b2f24a226c1` |
+| `cov-block-neighbours` | flat, none, 290 ticks | dispensers taking their default direction from one opaque neighbour and firing each way, doors losing a half or their floor and powered at the upper half, portals in both orientations losing a frame block, pistons facing each way powered from each other side and pushing to y 0 and y 127, against 13 blocks, bedrock and a furnace, a sticky piston pulling a torch, redstone wire stepping up and down (generated) | `eb2dd886d14930a126b551798ddaa234d35927ff2c4b9eed202ce067acbc66c2` |
 
 `basics.trace` is published next to its script, because the script carries the comment line
 `# clientstep: publish-trace` (a directive the runner reads; as a comment it changes no script
 bytes); the others are frozen by hash, and `verify`
-left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->54<!-- /worldline:value -->
+left each agreed trace at `.worldline/clientstep/<name>.trace`. A full `verify` over all <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->55<!-- /worldline:value -->
 headless scripts runs 4 processes per case (2 mapped, 2 official).
 
 ## Coverage
@@ -1534,26 +1539,26 @@ executes prefers `covered-client`. The newly covered surfaces are the multiplaye
 
 Official-client JaCoCo 0.8.12 merged across all headless, connect and real-window runs
 (`merged-report.xml` + `report.xml` + `window-report.xml`, unioning `Minecraft` across headless
-and real-window class rewrites) against the <!-- worldline:value unreachable.b173.client.rows -->345<!-- /worldline:value --> `b1.7.3 client` rows
-(<!-- worldline:value unreachable.b173.client.dead_branches -->622<!-- /worldline:value --> dead branches, <!-- worldline:value unreachable.b173.client.dead_methods -->175<!-- /worldline:value --> dead methods) in `tools/harness/subsystems/unreachable.tsv`.
+and real-window class rewrites) against the 334 `b1.7.3 client` rows
+(581 dead branches, 169 dead methods) in `tools/harness/subsystems/unreachable.tsv`.
 BEFORE is the 76-case post-tail baseline (46 headless including `cov-client-tail`, 17 connect,
 13 real-window including `startup-crash`); AFTER adds the 7 new fault-input and rare-tail cases
 (`fault-options-texpacks`, `fault-saves-alpha`, `fault-stats`, `cov-gui-rare-tail`,
 `connect/mp-fault-drops`, `connect/mp-fault-kicks`, `connect/mp-rare-tail`) for
-<!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->54<!-- /worldline:value --> headless,
-<!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect and
-13 real-window cases (<!-- worldline:value manifest.b173.vanilla.client-simulation.window -->14<!-- /worldline:value --> window manifest entries including `window-resources`):
+50 headless,
+20 connect and
+13 real-window cases (14 window manifest entries including `window-resources`):
 
 | Category | Classes | Instructions BEFORE -> AFTER | Raw Branches BEFORE -> AFTER | DeadB | Reachable Branches BEFORE -> AFTER | Reachable Methods BEFORE -> AFTER |
 | --- | ---: | --- | --- | ---: | --- | --- |
-| `logic` | <!-- worldline:value cov.b173.client.cat.logic.classes -->399<!-- /worldline:value --> | 126,549 -> <!-- worldline:value cov.b173.client.cat.logic.raw_instr -->127,867 / 142,664<!-- /worldline:value --> (88.7% -> <!-- worldline:value cov.b173.client.cat.logic.raw_instr.pct -->89.6%<!-- /worldline:value -->) | 11,491 -> <!-- worldline:value cov.b173.client.cat.logic.raw_branches -->11,606 / 14,220<!-- /worldline:value --> (80.8% -> <!-- worldline:value cov.b173.client.cat.logic.raw_branches.pct -->81.6%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.logic.dead_b -->496<!-- /worldline:value --> | 11,491 -> <!-- worldline:value cov.b173.client.cat.logic.reach_branches -->11,606 / 13,724<!-- /worldline:value --> (83.70% -> <!-- worldline:value cov.b173.client.cat.logic.reach_branches.pct2 -->84.57%<!-- /worldline:value -->) | 2,980 -> <!-- worldline:value cov.b173.client.cat.logic.reach_methods_pct -->3,008 / 3,251 (92.5%)<!-- /worldline:value --> |
-| `network` | <!-- worldline:value cov.b173.client.cat.network.classes -->79<!-- /worldline:value --> | 7,936 -> <!-- worldline:value cov.b173.client.cat.network.raw_instr -->8,607 / 10,644<!-- /worldline:value --> (74.6% -> <!-- worldline:value cov.b173.client.cat.network.raw_instr.pct -->80.9%<!-- /worldline:value -->) | 385 -> <!-- worldline:value cov.b173.client.cat.network.raw_branches -->473 / 622<!-- /worldline:value --> (61.9% -> <!-- worldline:value cov.b173.client.cat.network.raw_branches.pct -->76.0%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.network.dead_b -->30<!-- /worldline:value --> | 385 -> <!-- worldline:value cov.b173.client.cat.network.reach_branches -->473 / 592<!-- /worldline:value --> (63.32% -> <!-- worldline:value cov.b173.client.cat.network.reach_branches.pct2 -->79.90%<!-- /worldline:value -->) | 406 -> <!-- worldline:value cov.b173.client.cat.network.reach_methods_pct -->423 / 510 (82.9%)<!-- /worldline:value --> |
-| `logic+network` | <!-- worldline:value cov.b173.client.logic_network.classes -->478<!-- /worldline:value --> | 134,485 -> <!-- worldline:value cov.b173.client.logic_network.raw_instr -->136,474 / 153,308<!-- /worldline:value --> (87.7% -> <!-- worldline:value cov.b173.client.logic_network.raw_instr.pct -->89.0%<!-- /worldline:value -->) | 11,876 -> <!-- worldline:value cov.b173.client.logic_network.raw_branches -->12,079 / 14,842<!-- /worldline:value --> (80.0% -> <!-- worldline:value cov.b173.client.logic_network.raw_branches.pct -->81.4%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.logic_network.dead_b -->526<!-- /worldline:value --> | 11,876 -> <!-- worldline:value cov.b173.client.logic_network.reach_branches -->12,079 / 14,316<!-- /worldline:value --> (82.83% -> <!-- worldline:value cov.b173.client.logic_network.reach_branches.pct2 -->84.37%<!-- /worldline:value -->) | 3,386 -> <!-- worldline:value cov.b173.client.logic_network.reach_methods_pct -->3,431 / 3,761 (91.2%)<!-- /worldline:value --> |
-| `render` | <!-- worldline:value cov.b173.client.cat.render.classes -->108<!-- /worldline:value --> | 53,458 -> <!-- worldline:value cov.b173.client.cat.render.raw_instr -->53,773 / 58,258<!-- /worldline:value --> (91.8% -> <!-- worldline:value cov.b173.client.cat.render.raw_instr.pct -->92.3%<!-- /worldline:value -->) | 2,347 -> <!-- worldline:value cov.b173.client.cat.render.raw_branches -->2,374 / 2,900<!-- /worldline:value --> (80.9% -> <!-- worldline:value cov.b173.client.cat.render.raw_branches.pct -->81.9%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.render.dead_b -->85<!-- /worldline:value --> | 2,347 -> <!-- worldline:value cov.b173.client.cat.render.reach_branches -->2,374 / 2,815<!-- /worldline:value --> (82.79% -> <!-- worldline:value cov.b173.client.cat.render.reach_branches.pct2 -->84.33%<!-- /worldline:value -->) | 480 -> <!-- worldline:value cov.b173.client.cat.render.reach_methods_pct -->490 / 506 (96.8%)<!-- /worldline:value --> |
-| `gl` | <!-- worldline:value cov.b173.client.cat.gl.classes -->18<!-- /worldline:value --> | 1,625 -> <!-- worldline:value cov.b173.client.cat.gl.raw_instr_pct -->1,625 / 2,841 (57.2%)<!-- /worldline:value --> | 50 -> <!-- worldline:value cov.b173.client.cat.gl.raw_branches_pct -->50 / 194 (25.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.client.cat.gl.dead_b -->6<!-- /worldline:value --> | 50 -> <!-- worldline:value cov.b173.client.cat.gl.reach_branches -->50 / 188<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.gl.reach_branches.pct2 -->26.60%<!-- /worldline:value -->) | 51 -> <!-- worldline:value cov.b173.client.cat.gl.reach_methods_pct -->51 / 77 (66.2%)<!-- /worldline:value --> |
-| `sound` | <!-- worldline:value cov.b173.client.cat.sound.classes -->72<!-- /worldline:value --> | 617 -> <!-- worldline:value cov.b173.client.cat.sound.raw_instr_pct -->617 / 37,950 (1.6%)<!-- /worldline:value --> | 47 -> <!-- worldline:value cov.b173.client.cat.sound.raw_branches_pct -->47 / 3,355 (1.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.client.cat.sound.dead_b -->0<!-- /worldline:value --> | 47 -> <!-- worldline:value cov.b173.client.cat.sound.reach_branches -->47 / 3,355<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.sound.reach_branches.pct2 -->1.40%<!-- /worldline:value -->) | 17 -> <!-- worldline:value cov.b173.client.cat.sound.reach_methods_pct -->17 / 797 (2.1%)<!-- /worldline:value --> |
-| `library` | <!-- worldline:value cov.b173.client.cat.library.classes -->41<!-- /worldline:value --> | 1,916 -> <!-- worldline:value cov.b173.client.cat.library.raw_instr -->1,966 / 2,756<!-- /worldline:value --> (69.5% -> <!-- worldline:value cov.b173.client.cat.library.raw_instr.pct -->71.3%<!-- /worldline:value -->) | 125 -> <!-- worldline:value cov.b173.client.cat.library.raw_branches -->126 / 202<!-- /worldline:value --> (61.9% -> <!-- worldline:value cov.b173.client.cat.library.raw_branches.pct -->62.4%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.library.dead_b -->5<!-- /worldline:value --> | 125 -> <!-- worldline:value cov.b173.client.cat.library.reach_branches -->126 / 197<!-- /worldline:value --> (63.45% -> <!-- worldline:value cov.b173.client.cat.library.reach_branches.pct2 -->63.96%<!-- /worldline:value -->) | 161 -> <!-- worldline:value cov.b173.client.cat.library.reach_methods_pct -->164 / 202 (81.2%)<!-- /worldline:value --> |
-| `ALL` | <!-- worldline:value cov.b173.client.all.classes -->717<!-- /worldline:value --> | 192,101 -> <!-- worldline:value cov.b173.client.all.raw_instr -->194,455 / 255,113<!-- /worldline:value --> (75.3% -> <!-- worldline:value cov.b173.client.all.raw_instr.pct -->76.2%<!-- /worldline:value -->) | 14,445 -> <!-- worldline:value cov.b173.client.all.raw_branches -->14,676 / 21,493<!-- /worldline:value --> (67.2% -> <!-- worldline:value cov.b173.client.all.raw_branches.pct -->68.3%<!-- /worldline:value -->) | <!-- worldline:value unreachable.b173.client.dead_branches -->622<!-- /worldline:value --> | 14,445 -> <!-- worldline:value cov.b173.client.all.reach_branches -->14,676 / 20,871<!-- /worldline:value --> (69.08% -> <!-- worldline:value cov.b173.client.all.reach_branches.pct2 -->70.32%<!-- /worldline:value -->) | 4,095 -> <!-- worldline:value cov.b173.client.all.reach_methods_pct -->4,153 / 5,343 (77.7%)<!-- /worldline:value --> |
+| `logic` | 399 | 126,549 -> 127,867 / 142,664 (88.7% -> 89.6%) | 11,491 -> 11,606 / 14,220 (80.8% -> 81.6%) | 491 | 11,491 -> 11,606 / 13,729 (83.70% -> 84.54%) | 2,980 -> 3,008 / 3,255 (92.4%) |
+| `network` | 79 | 7,936 -> 8,607 / 10,644 (74.6% -> 80.9%) | 385 -> 473 / 622 (61.9% -> 76.0%) | 14 | 385 -> 473 / 608 (63.32% -> 77.80%) | 406 -> 423 / 512 (82.6%) |
+| `logic+network` | 478 | 134,485 -> 136,474 / 153,308 (87.7% -> 89.0%) | 11,876 -> 12,079 / 14,842 (80.0% -> 81.4%) | 505 | 11,876 -> 12,079 / 14,337 (82.83% -> 84.25%) | 3,386 -> 3,431 / 3,767 (91.1%) |
+| `render` | 108 | 53,458 -> 53,773 / 58,258 (91.8% -> 92.3%) | 2,347 -> 2,374 / 2,900 (80.9% -> 81.9%) | 65 | 2,347 -> 2,374 / 2,835 (82.79% -> 83.74%) | 480 -> 490 / 506 (96.8%) |
+| `gl` | 18 | 1,625 -> 1,625 / 2,841 (57.2%) | 50 -> 50 / 194 (25.8%) | 6 | 50 -> 50 / 188 (26.60%) | 51 -> 51 / 77 (66.2%) |
+| `sound` | 72 | 617 -> 617 / 37,950 (1.6%) | 47 -> 47 / 3,355 (1.4%) | 0 | 47 -> 47 / 3,355 (1.40%) | 17 -> 17 / 797 (2.1%) |
+| `library` | 41 | 1,916 -> 1,966 / 2,756 (69.5% -> 71.3%) | 125 -> 126 / 202 (61.9% -> 62.4%) | 5 | 125 -> 126 / 197 (63.45% -> 63.96%) | 161 -> 164 / 202 (81.2%) |
+| `ALL` | 717 | 192,101 -> 194,455 / 255,113 (75.3% -> 76.2%) | 14,445 -> 14,676 / 21,493 (67.2% -> 68.3%) | 581 | 14,445 -> 14,676 / 20,912 (69.08% -> 70.18%) | 4,095 -> 4,153 / 5,349 (77.6%) |
 
 Per-class gains across the 7 new scripts (raw branches): `NetClientHandler` (`116 -> 151/162`,
 99.3% instr), `SaveConverterMcRegion` (`10 -> 29/34`, 99.8% instr), `StatFileWriter`
@@ -1611,7 +1616,7 @@ Bytecode-verified from the baseline-76 vs after-83 official JaCoCo XML diff and 
 
 #### What stays uncovered and why
 
-After subtracting the <!-- worldline:value unreachable.b173.client.dead_branches -->622<!-- /worldline:value --> dead branches in `unreachable.tsv`,
+After subtracting the 581 dead branches in `unreachable.tsv`,
 `2,123` `logic` branches and `135` `network` branches remain missed (`2,258` `logic+network`):
 
 - **Non-vanilla/standalone client code (`244` `logic`):** `ChunkProviderSky` (`144`) and
@@ -1632,6 +1637,63 @@ After subtracting the <!-- worldline:value unreachable.b173.client.dead_branches
   `EntityWolf` (`37`), `BlockButton` (`36`), `Entity` (`28`), `BlockRedstoneWire` (`27`),
   `Container`/`InventoryPlayer`/`MapData` (`26` each), `WorldClient` (`21`), `PlayerControllerMP`
   (`11`), `NetClientHandler` (`11`), and `NetworkManager` (`5`).
+
+### Client tail round 3 (official client JAR, JaCoCo 0.8.12)
+
+Official-client JaCoCo 0.8.12 merged across the headless, connect and real-window runs as above.
+BEFORE is the 83 cases of the fault-tail round against the ledger of that time (491 dead `logic`
+and 14 dead `network` branches). AFTER adds five headless cases (`cov-tail-probes`,
+`cov-world-edges`, `cov-place-faces`, `cov-projectile-tail`, `cov-block-neighbours`) for <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->55<!-- /worldline:value --> headless, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect and
+13 real-window cases, and subtracts the ledger with two new rules (`local-const-only` and the
+shadowed caller, [unreachable code](unreachable-code.md) rules 18 and 19): <!-- worldline:value unreachable.b173.client.rows -->345<!-- /worldline:value --> `b1.7.3 client` rows,
+<!-- worldline:value unreachable.b173.client.dead_branches -->622<!-- /worldline:value --> dead branches. The real-window execution data is that of the fault-tail round; the window
+cases were verified 4/4 again with the driver of this round and their traces did not change.
+
+| Category | Raw branches AFTER | DeadB BEFORE -> AFTER | Reachable branches BEFORE -> AFTER | Reachable methods AFTER |
+| --- | --- | ---: | --- | --- |
+| `logic` | <!-- worldline:value cov.b173.client.cat.logic.raw_branches -->11,810 / 14,220<!-- /worldline:value --> | 491 -> <!-- worldline:value cov.b173.client.cat.logic.dead_b -->496<!-- /worldline:value --> | 11,606 / 13,729 (84.54%) -> <!-- worldline:value cov.b173.client.cat.logic.reach_branches -->11,810 / 13,724<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.logic.reach_branches.pct2 -->86.05%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.logic.reach_methods_pct -->3,016 / 3,251 (92.8%)<!-- /worldline:value --> |
+| `network` | <!-- worldline:value cov.b173.client.cat.network.raw_branches -->473 / 622<!-- /worldline:value --> | 14 -> <!-- worldline:value cov.b173.client.cat.network.dead_b -->30<!-- /worldline:value --> | 473 / 608 (77.80%) -> <!-- worldline:value cov.b173.client.cat.network.reach_branches -->473 / 592<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.network.reach_branches.pct2 -->79.90%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.network.reach_methods_pct -->423 / 510 (82.9%)<!-- /worldline:value --> |
+| `logic+network` | 12,264 / 14,842 | 505 -> <!-- worldline:value cov.b173.client.logic_network.dead_b -->526<!-- /worldline:value --> | 12,079 / 14,337 (84.25%) -> <!-- worldline:value cov.b173.client.logic_network.reach_branches -->12,283 / 14,316<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.logic_network.reach_branches.pct2 -->85.80%<!-- /worldline:value -->) | |
+| `render` | <!-- worldline:value cov.b173.client.cat.render.raw_branches -->2,375 / 2,900<!-- /worldline:value --> | 65 -> <!-- worldline:value cov.b173.client.cat.render.dead_b -->85<!-- /worldline:value --> | 2,374 / 2,835 (83.74%) -> <!-- worldline:value cov.b173.client.cat.render.reach_branches -->2,375 / 2,815<!-- /worldline:value --> (<!-- worldline:value cov.b173.client.cat.render.reach_branches.pct2 -->84.37%<!-- /worldline:value -->) | <!-- worldline:value cov.b173.client.cat.render.reach_methods_pct -->490 / 506 (96.8%)<!-- /worldline:value --> |
+
+Per-class branch gains (raw): `TerrainTextureManager` (`0 -> 79/94`), `World` (`805 -> 840/984`),
+`Minecraft` (`367 -> 379/516`, `getOs` and `getAppDir`), `BlockTorch` (`72 -> 83/88`),
+`BlockLever` (`115 -> 121/140`), `EntityArrow` (`54 -> 59/74`), `EntitySnowball` (`36 -> 41/66`),
+`BlockButton` (`102 -> 106/138`), `ChunkCache` (`51 -> 55/66`), `BlockLadder` (`51 -> 54/66`),
+`Chunk` (`190 -> 193/212`), `EntityRenderer` (`222 -> 225/276`), `BlockDoor`, `BlockDispenser`
+and `BlockPistonBase` (5 each). The 83 earlier cases kept
+their frozen SHA-256 hashes (4/4 at this round's driver).
+
+#### What stays uncovered in round 3
+
+`logic` keeps 1,914 reachable branches unhit and `network` 119. An instruction-level reading of
+the same execution data (each unhit branch with its method and source condition) gives these
+groups; the counts are of that reading, which differs from JaCoCo's report by its filters:
+
+- **Gameplay corners (`~1,080` `logic`, `~52` `network`):** one outcome of a condition the frozen
+  cases evaluate but never decide the other way, for example a door half or a portal frame block
+  removed in one order only, rail and minecart junctions, wolf and player AI, container clicks
+  and GUI hit tests; each needs its own scripted situation.
+- **Null, type and side guards (`~320` `logic`, `~16` `network`):** a `null` or non-`null`
+  value, an `instanceof` outcome or the other side of `multiplayerWorld` at a call the cases
+  never produce (for example `GuiIngame.field_933_a`, never assigned, or a singleplayer path
+  inside a connect run).
+- **Blocks never entered (`~160` `logic`, `~21` `network`):** conditions nested under a branch
+  the cases never take (the first of the group decides the rest).
+- **Window, launcher and shutdown code (`~24` `logic`):** `Minecraft.toggleFullscreen`, `resize`,
+  `startMainThread`, `main`, the crash, close-request and out-of-memory paths of `run`, and the
+  applet shutdown; the real-window driver keeps one 854 x 480 canvas and ends without a shutdown.
+- **Server-side window sync (`15` `logic`):** `Container.updateCraftingResults`,
+  `ContainerFurnace.updateCraftingResults`, `ItemStack.areItemStacksEqual` and
+  `isItemStackEqual` run only from `Container.onCraftMatrixChanged`, which both
+  `InventoryCrafting` hosts (`ContainerPlayer`, `ContainerWorkbench`) override.
+- **Interval-dead (`15` `logic`):** `TerrainTextureManager.func_799_a` tests a column offset in
+  `0..30` and a row in `2..159` against bounds outside those ranges.
+- **Angle wraps, NaN guards, long horizons and save flags (`~51` `logic`):** interpolated
+  rotations never step by 180 degrees, `World.func_28105_a` NaN vectors, objects resting 1,200
+  ticks, and the `inGround` flag of a saved projectile, which only crafted NBT sets.
+- **World border (`8` `logic`):** `setBlock` and `setBlockMetadata` past `±32,000,000` and above
+  y 127, which no vanilla caller reaches with such coordinates in the scripted situations.
 
 ### Crosscheck with the wire oracle
 
