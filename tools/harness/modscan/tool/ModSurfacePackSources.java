@@ -54,8 +54,12 @@ final class ModSurfacePackSources {
   }
 
   private final ModSurfacePackHttp http;
-  private final String era;
+  final String era;
   final List<String> skipped = new ArrayList<>();
+  /** Legacy launcher checksums by lower-case mirror path, and server pack URLs by pack key. */
+  final Map<String, String> checksums = new TreeMap<>();
+  final Map<String, String> checksumNames = new TreeMap<>();
+  final Map<String, String> serverPacks = new TreeMap<>();
 
   ModSurfacePackSources(ModSurfacePackHttp http, String era) {
     this.http = http;
@@ -76,16 +80,20 @@ final class ModSurfacePackSources {
     if (sources.contains("atlauncher")) {
       out.addAll(atLauncher());
     }
+    if (sources.contains("servers")) {
+      out.addAll(new ModSurfacePackServers(this).plan(out));
+    }
     return out;
   }
 
   private List<PackBuild> technicLegacy() throws Exception {
-    Map<String, String> md5 = new TreeMap<>();
+    Map<String, String> md5 = checksums;
     for (String line : http.text(LEGACY + "/CHECKSUM.md5").split("\r?\n")) {
       int bar = line.indexOf('|');
       if (bar > 0) {
-        md5.put(line.substring(bar + 1).replace('\\', '/').toLowerCase(Locale.ROOT),
-            line.substring(0, bar).toLowerCase(Locale.ROOT));
+        String path = line.substring(bar + 1).replace('\\', '/');
+        md5.put(path.toLowerCase(Locale.ROOT), line.substring(0, bar).toLowerCase(Locale.ROOT));
+        checksumNames.put(path.toLowerCase(Locale.ROOT), path);
       }
     }
     List<PackBuild> out = new ArrayList<>();
@@ -177,8 +185,12 @@ final class ModSurfacePackSources {
       String solder = str(p.get("solder"));
       String url = str(p.get("url"));
       if (!solder.isEmpty() && versionAtMost(mc, "1.4.7")) {
-        out.addAll(solderBuilds(solder.endsWith("/") ? solder : solder + "/", slug, title));
+        List<PackBuild> builds = solderBuilds(solder.endsWith("/") ? solder : solder + "/", slug,
+            title);
+        out.addAll(builds);
+        serverPacks.put("technic\t" + slug, builds.isEmpty() ? "" : str(p.get("serverPackUrl")));
       } else if (solder.isEmpty() && !url.isEmpty() && platformEra(mc, slug + " " + title)) {
+        serverPacks.put("technic\t" + slug, str(p.get("serverPackUrl")));
         out.add(new PackBuild("technic", slug, str(p.get("version")).isEmpty() ? "1"
             : str(p.get("version")).replaceAll("[^A-Za-z0-9._-]", "_"), title, mc, "",
             List.of(new ModRef(slug, str(p.get("version")), url, null, -1, "", "pack-zip"))));
@@ -237,6 +249,9 @@ final class ModSurfacePackSources {
         for (String v : versions) {
           String url = FTB + "/modpacks/" + e.getAttribute("dir") + "/" + v.replace('.', '_')
               + "/" + e.getAttribute("url");
+          serverPacks.put("ftb\t" + e.getAttribute("dir") + "\t" + v, e.getAttribute("serverPack")
+              .isEmpty() ? "" : url.substring(0, url.lastIndexOf('/') + 1)
+              + e.getAttribute("serverPack"));
           out.add(new PackBuild("ftb", e.getAttribute("dir"), v, e.getAttribute("name"), era,
               "", List.of(new ModRef(e.getAttribute("dir"), v, url, null, -1, "", "pack-zip"))));
         }

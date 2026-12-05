@@ -29,10 +29,12 @@ final class ModSurfacePackStore {
   private static final Pattern LIBRARY = Pattern.compile("(?i)^(lwjgl|jinput|jutils"
       + "|codec(jorbis|wav|ibxm)|library(lwjgl|javasound)|soundsystem|guava|asm-|scala-|argo-"
       + "|bcprov|commons-|trove4j|jopt|log4j|netty|gson|joda-|snakeyaml|slick|natives).*");
+  /** An optional top folder that cannot be a Java package (such as a pack or instance name). */
+  private static final String TOP = "(?:(?:[^/]*[^a-z0-9_/][^/]*|minecraft)/)?";
   private static final Pattern LAYOUT =
-      Pattern.compile("^([^/]+/)?(mods|coremods|bin|instMods|jarmods)/");
+      Pattern.compile("^" + TOP + "(?i:mods|coremods|bin|instMods|jarmods)/");
   private static final Pattern FOLDER_MOD =
-      Pattern.compile("^((?:[^/]+/)?(?:mods|coremods)/[^/]+/).+");
+      Pattern.compile("^(" + TOP + "(?i:mods|coremods)/[^/]+/).+");
   private static final Pattern OBFUSCATED = Pattern.compile("[a-z]{1,3}\\.class");
   private static final byte[] CLIENT_MAIN = bytes("net/minecraft/client/Minecraft");
   private static final byte[] SERVER_MAIN = bytes("net/minecraft/server/MinecraftServer");
@@ -50,6 +52,7 @@ final class ModSurfacePackStore {
   private final Path localRoot;
   private final Map<String, String> vanilla = new TreeMap<>();
   private final Map<String, String> others = new TreeMap<>();
+  private boolean serverPack;
 
   ModSurfacePackStore(String era, Path out, Path localRoot, List<Path> vanillaJars,
       List<String> otherCorpora) throws Exception {
@@ -102,7 +105,9 @@ final class ModSurfacePackStore {
     return path == null ? null : path.substring(0, path.indexOf('/'));
   }
 
-  Result units(Path download, String name) throws Exception {
+  /** Units of one download; {@code side} "server" marks a server pack's archives as server. */
+  Result units(Path download, String name, String side) throws Exception {
+    serverPack = "server".equals(side);
     List<Unit> units = new ArrayList<>();
     List<String> notes = new ArrayList<>();
     String mismatch = explore(download, "", name, units, notes);
@@ -180,7 +185,9 @@ final class ModSurfacePackStore {
       try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(tmp))) {
         for (ZipEntry e : entries) {
           if (!e.isDirectory()) {
-            zos.putNextEntry(new ZipEntry(e.getName().substring(prefix.length())));
+            ZipEntry copy = new ZipEntry(e.getName().substring(prefix.length()));
+            copy.setTime(e.getTime());
+            zos.putNextEntry(copy);
             try (InputStream in = zip.getInputStream(e)) {
               in.transferTo(zos);
             }
@@ -201,6 +208,20 @@ final class ModSurfacePackStore {
 
   private String unit(ZipFile zip, Path archive, String entry, String name, List<Unit> units,
       List<String> notes) throws Exception {
+    String at0 = entry.isEmpty() ? "(download)" : entry;
+    if (zip.getEntry("plugin.yml") != null) {
+      notes.add("bukkit-plugin " + at0);
+      return null;
+    }
+    long serverImpl = Collections.list(zip.entries()).stream().map(ZipEntry::getName)
+        .filter(n -> n.startsWith("org/bukkit/craftbukkit/")
+            || n.startsWith("net/minecraft/server/") && n.endsWith(".class")
+            && !n.startsWith("net/minecraft/server/MinecraftServer"))
+        .count();
+    if (serverImpl >= 50) {
+      notes.add("server-jar-dropped " + at0);
+      return null;
+    }
     List<ZipEntry> keep = new ArrayList<>();
     int dropped = 0;
     int obfuscated = 0;
@@ -252,7 +273,7 @@ final class ModSurfacePackStore {
       note = (note.isEmpty() ? "" : note + ",") + "dup:" + path.substring(0, path.indexOf('/'));
     }
     String side = client && server ? "universal"
-        : client ? "client" : server ? "server" : "unknown";
+        : client ? "client" : server || serverPack ? "server" : "unknown";
     units.add(new Unit(file, sha256, path, entry, side, note, data.length));
     return null;
   }

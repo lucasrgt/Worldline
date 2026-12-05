@@ -13,15 +13,18 @@ import java.util.TreeSet;
 /**
  * Local-only fetcher for the launcher-pack mod corpus of the mod-surface census. It plans the
  * Beta 1.7.3 or 1.2.5 builds of classic launcher modpacks ({@link ModSurfacePackSources}),
- * downloads exactly the mod files each build's launcher downloads (never the game, its libraries
- * or a server pack), verifies each against the launcher's MD5 when the API gives one, and stores
- * the mod archives inside ({@link ModSurfacePackStore}) as {@code <out>/<era>/<sha256>/<file>}.
+ * downloads exactly the mod files each build's launcher downloads (never the game or its
+ * libraries) plus the build's dedicated-server pack from a launcher host
+ * ({@link ModSurfacePackServers}), verifies each against the launcher's MD5 when the API gives
+ * one, and stores the mod archives inside ({@link ModSurfacePackStore}) as
+ * {@code <out>/<era>/<sha256>/<file>}; bundled server JARs keep only changed jar-mod classes.
  * It writes {@code <out>/<era>/index.tsv}, one manifest per pack build under
  * {@code <out>/packs/} and {@code <out>/<era>/skipped.tsv}. Nothing it writes may be committed.
  *
  * <pre>
  * java tools/harness/modscan/ModScan.java launcherpacks-fetch --era b1.7.3|1.2.5
- *     [--out local/mods-launcherpacks] [--sources technic,technic-legacy,ftb-legacy,atlauncher]
+ *     [--out local/mods-launcherpacks]
+ *     [--sources technic,technic-legacy,ftb-legacy,atlauncher,servers]
  *     [--max-bytes N] [--dry-run]
  * </pre>
  */
@@ -42,7 +45,8 @@ final class ModSurfacePackFetch {
   static void run(String[] args, Path root) throws Exception {
     String era = null;
     Path out = root.resolve("local/mods-launcherpacks");
-    List<String> sources = List.of("technic", "technic-legacy", "ftb-legacy", "atlauncher");
+    List<String> sources = List.of("technic", "technic-legacy", "ftb-legacy", "atlauncher",
+        "servers");
     long maxBytes = 512L << 20;
     boolean dryRun = false;
     for (int i = 1; i < args.length; i++) {
@@ -75,7 +79,7 @@ final class ModSurfacePackFetch {
     List<ModSurfacePackSources.PackBuild> builds = planner.plan(sources);
     ModSurfacePackStore store = new ModSurfacePackStore(era, out, localRoot, vanilla,
         OTHER_CORPORA);
-    Map<String, Download> cache = ModSurfacePackManifest.readCache(out.resolve("packs"));
+    Map<String, Download> cache = ModSurfacePackManifest.readCache(out.resolve("packs"), era);
     List<String> index = new ArrayList<>();
     List<String> skipped = new ArrayList<>(planner.skipped);
     TreeSet<String> uniqueUnits = new TreeSet<>();
@@ -176,7 +180,7 @@ final class ModSurfacePackFetch {
           StandardCharsets.UTF_8);
       ModSurfacePackStore.Result r;
       try {
-        r = store.units(tmp, name);
+        r = store.units(tmp, name, m.side());
       } catch (java.util.zip.ZipException notZip) {
         return new Download("not-an-archive", size, sha256, List.of(), List.of(), null);
       }

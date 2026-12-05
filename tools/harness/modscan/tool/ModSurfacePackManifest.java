@@ -11,8 +11,9 @@ import java.util.stream.Stream;
 /**
  * Pack-build manifests of {@code ModScan launcherpacks-fetch}: one JSON file per build with the
  * exact mod list the launcher installs (name, version, URL, MD5), what each download produced and
- * where each stored unit lives. A rerun reads them back as a download cache, so a file is fetched
- * once however many builds list it; downloads that failed with a transient error are retried.
+ * where each stored unit lives. A rerun reads its era's manifests back as a download cache, so a
+ * file is fetched once however many builds list it; downloads that failed with a transient error
+ * are retried.
  */
 final class ModSurfacePackManifest {
   private ModSurfacePackManifest() {
@@ -75,7 +76,8 @@ final class ModSurfacePackManifest {
   }
 
   /** Download outcomes recorded by earlier runs, keyed like {@link ModSurfacePackFetch#key}. */
-  static Map<String, ModSurfacePackFetch.Download> readCache(Path dir) throws IOException {
+  static Map<String, ModSurfacePackFetch.Download> readCache(Path dir, String era)
+      throws IOException {
     Map<String, ModSurfacePackFetch.Download> cache = new TreeMap<>();
     if (!Files.isDirectory(dir)) {
       return cache;
@@ -87,6 +89,9 @@ final class ModSurfacePackManifest {
     Path localRoot = dir.getParent().getParent();
     for (Path f : files) {
       Map<?, ?> root = JsonLite.asObject(JsonLite.parse(Files.readString(f)));
+      if (!era.equals(ModSurfacePackSources.str(root.get("era")))) {
+        continue;
+      }
       for (Object o : ModSurfacePackSources.list(root.get("mods"))) {
         Map<?, ?> m = JsonLite.asObject(o);
         String status = ModSurfacePackSources.str(m.get("status"));
