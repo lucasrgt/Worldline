@@ -40,7 +40,8 @@ final class UnreachableShadowedCallerProofs {
                     if (ins.op() == 182 || ins.op() == 185) virtualSites.computeIfAbsent(
                             ins.name() + ins.desc(), k -> new ArrayList<>()).add(new Site(c, m, i));
                     else if (ins.op() == 183) {
-                        String res = UnreachableHierarchy.resolveMethod(ins.owner(), ins.name() + ins.desc(), classes);
+                        String res = UnreachableHierarchy.resolveMethod(
+                                ins.owner(), ins.name() + ins.desc(), classes);
                         specialTargets.add(res != null ? res : ins.owner() + "#" + ins.name() + ins.desc());
                     }
                 }
@@ -91,7 +92,9 @@ final class UnreachableShadowedCallerProofs {
             if (specialTargets.contains(caller)) return false;
             for (String x : receivers) {
                 if (UnreachableHierarchy.isSubtype(x, s.cls().name(), classes)
-                        && caller.equals(UnreachableHierarchy.resolveMethod(x, s.mth().sig(), classes))) return false;
+                        && caller.equals(UnreachableHierarchy.resolveMethod(x, s.mth().sig(), classes))) {
+                    return false;
+                }
             }
         }
         return anySite;

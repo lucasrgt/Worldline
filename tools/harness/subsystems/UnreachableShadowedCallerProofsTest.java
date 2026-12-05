@@ -18,8 +18,8 @@ final class UnreachableShadowedCallerProofsTest {
         Map<String, UnreachableAnalyzer.Finding> f = UnreachableAnalyzer.analyze(compile(temp)).findings();
         require(f.containsKey("method\tScClient#weather()V"), "missed shadowed ScClient#weather: " + f);
         require(!f.containsKey("method\tScSuper#weather()V"), "super-called ScSuper#weather marked dead: " + f);
-        require(!f.containsKey("method\tScOther#weather()V"), "ScOther#weather, called on a field, marked dead: " + f);
-        require(!f.containsKey("method\tScInherit#weather()V"), "ScInherit#weather, inherited tick, marked dead: " + f);
+        require(!f.containsKey("method\tScOther#weather()V"), "field-called ScOther#weather marked dead: " + f);
+        require(!f.containsKey("method\tScInherit#weather()V"), "inherited-tick ScInherit#weather marked dead: " + f);
         require(!f.containsKey("method\tScBase#weather()V"), "live ScBase#weather marked dead: " + f);
     }
 
