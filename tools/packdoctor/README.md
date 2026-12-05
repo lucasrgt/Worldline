@@ -1,6 +1,6 @@
-# Pack Doctor
+# Doctor
 
-Pack Doctor checks a Beta 1.7.3 or 1.2.5 mod pack and writes one report a pack maintainer can read and
+The Doctor (`worldline doctor`) checks a Beta 1.7.3 or 1.2.5 mod or mod pack and writes one report a pack maintainer can read and
 send on, mod by mod, to the mod's author. It also diffs two versions of a pack, carries worlds across an
 ID change, and finds the smallest pack change behind an observed difference. Inputs, run directories and
 reports stay in the ignored `local/pack-doctor/` tree.
@@ -9,14 +9,15 @@ Use Python 3.11 or later and JDK 21, from the repository root.
 
 | Command | What it does |
 | --- | --- |
-| `pack-doctor check PACK` | Static checks; `--runtime`, `--matrix`, `--client-runtime`, `--render` add server and client checks |
-| `pack-doctor report REPORT --author NAME` | One author's private copy of a report |
-| `pack-doctor diff OLD NEW` | Registry, class and config diff, and the id map for heal |
-| `pack-doctor heal WORLD` | Rewrites a copy of a world using `--from`/`--to`, `--map`, and `--meta-map` |
-| `pack-doctor integrity OLD NEW --base VARIANT` | Corpus world across the two packs, healed and proven |
+| `worldline doctor check TARGET` | Static checks; `--runtime`, `--matrix`, `--client-runtime`, `--render` add server and client checks |
+| `worldline doctor report REPORT --author NAME` | One author's private copy of a report |
+| `worldline doctor diff OLD NEW` | Registry, class and config diff, and the id map for heal |
+| `worldline doctor heal WORLD` | Rewrites a copy of a world using `--from`/`--to`, `--map`, and `--meta-map` |
+| `worldline doctor integrity OLD NEW --base VARIANT` | Corpus world across the two packs, healed and proven |
+| `worldline doctor profile A B --base VARIANT` | Optimization lab: behaviour identity and cost of two builds; `--phases`, `--flame`, `--journey client`, `--baseline` |
 | `doctor.py OLD NEW WORLD ACTION --observer ...` | The minimizer: the smallest change that reproduces an observation |
 
-`tools/packdoctor/pack-doctor` runs `pack_doctor.py`. The [Pack Doctor reference](../../docs/reference/pack-doctor.md)
+`worldline doctor` (the Java CLI) and the `tools/packdoctor/pack-doctor` alias run `pack_doctor.py`; the target (one mod archive, a folder or a manifest) sets the scope. The [Doctor reference](../../docs/reference/pack-doctor.md)
 lists every check and format; the [guide](../../docs/guides/pack-doctor.md) walks through a checkup and a
 private report.
 
@@ -51,7 +52,7 @@ python3 tools/packdoctor/demo_probe.py /path/to/beta-world
 The minimizer tries dependency-valid combinations of archive, setting and order changes and checks smaller
 combinations to prove minimum cardinality; `--one-minimal` stops at a 1-minimal set. `demo_probe.py` builds
 a dependent first-party probe and shows `probeBlockId` moving the observed block from 210 to 211.
-`pack-doctor diff --minimize WORLD` hands the first moved id to the minimizer. [Observer protocol](OBSERVER.md)
+`worldline doctor diff --minimize WORLD` hands the first moved id to the minimizer. [Observer protocol](OBSERVER.md)
 
 ## Tests and demos
 

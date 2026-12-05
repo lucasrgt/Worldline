@@ -1,7 +1,7 @@
 # Pack Doctor probe mod family
 
-`mods/probes/packdoctor/` builds 107 first-party probe archives reproducing 12 failure and runtime
-behavior classes detected by Pack Doctor across Beta 1.7.3 ModLoader (`mods/` folder and `jar-mod`),
+`mods/probes/packdoctor/` builds 109 first-party probe archives reproducing 12 failure and runtime
+behavior classes, plus the optimization lab's TileEntity pair, detected by Pack Doctor across Beta 1.7.3 ModLoader (`mods/` folder and `jar-mod`),
 Beta 1.7.3 ModLoaderMP, Beta 1.7.3 StationAPI, and Minecraft 1.2.5 Forge 3.3.8.152.
 
 Every archive builds deterministically on pinned Eclipse Temurin JDK 21.0.13+9 using a fixed DOS
@@ -16,7 +16,7 @@ Descriptors live in `artifacts/mods/worldline-probe-pd-*.properties` and binarie
 | --- | --- | --- | --- | ---: |
 | `modloader` | Beta 1.7.3 | `BaseMod`, `mods/` ZIP/JAR (`server`, `client`) | `worldline-probe-pd-ml-` | 23 |
 | `ml-jarmod` | Beta 1.7.3 | `BaseMod`, `jar-mod` overlay (`server`, `client` for base override) | `worldline-probe-pd-ml-jarmod-` | 20 |
-| `modloadermp` | Beta 1.7.3 | `BaseModMp`, ModLoaderMP server/client (`server`, `client`) | `worldline-probe-pd-mlmp-` | 24 |
+| `modloadermp` | Beta 1.7.3 | `BaseModMp`, ModLoaderMP server/client (`server`, `client`) | `worldline-probe-pd-mlmp-` | 26 |
 | `stationapi` | Beta 1.7.3 | Babric Intermediary + `fabric.mod.json` (`universal`, `server`, `client`) | `worldline-probe-pd-stationapi-` | 20 |
 | `forge125` | 1.2.5 | `BaseMod` + FML `mcmod.info` (`server`, `client`) | `worldline-probe-pd-forge125-` | 20 |
 
@@ -42,6 +42,7 @@ Suffix key in `worldline-probe-pd-<prefix><case>`:
 | Slow per-tick hook | `slow-tick-server`, `slow-tick` | `ml`, `ml-jarmod`, `mlmp`, `stationapi`, `forge125` | Hooks server tick (`ModLoader.SetInGameHook` / `onTickInGame` / `GameTickEvent.End`) and runs a deterministic 12,000,000-step 64-bit LCG loop feeding `deterministicSink`, adding >5 ms/tick without RNG or clock non-determinism. |
 | Worldgen modification | `worldgen-server`, `worldgen` | `ml`, `ml-jarmod`, `mlmp`, `stationapi`, `forge125` | `GenerateSurface` / `generateSurface` / `WorldGenEvent.ChunkDecoration` replaces stone at `(chunkX+7, 32+floorMod(chunkX*31+chunkZ*17,16), chunkZ+7)` with custom ore block ID `217` (StationAPI `worldline_pd_stapi_worldgen:ore`). |
 | Client / server registry mismatch | `mismatch-server`, `mismatch-client` | `ml`, `ml-jarmod`, `mlmp`, `stationapi`, `forge125` | Same mod class / identifier pair registering diverging block and item IDs between client and server (`218`/`12180` server vs `219`/`12190` client; StationAPI `mismatch:client_pad` + `client_pad_item` shifts client-only IDs). |
+| Optimization lab TileEntity pair | `lab-te-slow-server`, `lab-te-fast-server` | `mlmp` | Two builds of `mod_WorldlinePdLab`: block `224` with a TileEntity that writes the top bits of a 400,000-step position hash, mixed with the world time, into its metadata every 20 ticks; the slow build recomputes the hash every tick, the fixed build caches it (`ModLoaderPdLabSources.java`). |
 | ID shift across versions (world healing) | `shift-v1-*`, `shift-v2-*` | `ml`, `ml-jarmod`, `mlmp`, `stationapi`, `forge125` | Same mod and TileEntity (`*ShiftTE`) / entity registration moving block `220 -> 230` and item `12200 -> 12300` (StationAPI inserts `v2_pad_block` and `v2_pad_item` before `shift_block` / `shift_item`) between `1.0.0` and `2.0.0`. |
 
 ## Runtime notes on loaders
@@ -67,7 +68,7 @@ Suffix key in `worldline-probe-pd-<prefix><case>`:
 ```bash
 export PATH="$HOME/.local/share/jdk/jdk-21.0.13+9/bin:$PATH"
 
-# Build all 107 descriptors reproducibly (double build + byte compare) and install to local/mods/
+# Build all 109 descriptors reproducibly (double build + byte compare) and install to local/mods/
 java -Xmx1g mods/probes/packdoctor/BuildPackDoctorProbes.java \
   --loader all --install --verify-reproducible
 

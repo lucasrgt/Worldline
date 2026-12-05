@@ -140,7 +140,7 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->37<!-- /worldlin
 | `neutrality` | 1 | draft | none yet |
 | `pack-doctor-report` | 1 | stable | `tools/packdoctor`; the fixture pack's `report.json` |
 | `pack-doctor-idmap`, `pack-doctor-heal` | 1 | stable | `tools/packdoctor`; the fixture `idmap.json` and `heal.json` |
-| `pack-doctor-pack` | 1 | stable, hand-edited | Pack Doctor and minimizer manifests; the fixture `pack.json` |
+| `pack-doctor-pack` | 1 | stable, hand-edited | Doctor and minimizer manifests; the fixture `pack.json` |
 
 ### Playtest project and contract
 
