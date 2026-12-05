@@ -74,11 +74,11 @@ final class LockstepDriver {
           + (script.pvp ? 1 : 0) + " level-type=" + script.levelType + " structures="
           + (script.structures ? 1 : 0) + " gamemode=" + script.gamemode + " difficulty=" + script.difficulty
           + " time=" + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
-          + Arrays.toString(script.thunder));
+          + Arrays.toString(script.thunder) + maxPlayersSuffix());
     else if (v2)
       trace.line("config2 nether=" + (script.nether ? 1 : 0) + " pvp=" + (script.pvp ? 1 : 0) + " time="
           + Arrays.toString(script.time) + " rain=" + Arrays.toString(script.rain) + " thunder="
-          + Arrays.toString(script.thunder));
+          + Arrays.toString(script.thunder) + maxPlayersSuffix());
     if (script.modded) {
       LockstepScript.require(LockstepLoaderHooks.pinned().equals(LockstepLoaderHooks.pinned(script)),
           "the script's loader and mod lines differ from the run's pinned archives " + LockstepLoaderHooks.pinned());
@@ -197,10 +197,15 @@ final class LockstepDriver {
     game.select(0);
   }
 
+  /** {@code max-players} other than the server's default 20 ends the config2 line. */
+  private String maxPlayersSuffix() {
+    return script.maxPlayers != 20 ? " max-players=" + script.maxPlayers : "";
+  }
+
   private String serverProperties(boolean v4) {
     String base = "level-name=world\nlevel-seed=" + script.seed + "\nonline-mode=false\nallow-nether="
         + script.nether + "\npvp=" + script.pvp + "\nspawn-monsters=" + script.mobs + "\nspawn-animals="
-        + script.mobs + "\nallow-flight=false\nview-distance=10\nmax-players=20\nwhite-list=false\n"
+        + script.mobs + "\nallow-flight=false\nview-distance=10\nmax-players=" + script.maxPlayers + "\nwhite-list=false\n"
         + "server-ip=\nserver-port=25565\n";
     if (!v4)
       return base;

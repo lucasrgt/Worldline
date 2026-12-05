@@ -1,8 +1,8 @@
 import java.util.Arrays;
 
 /**
- * World inputs of a lockstep script ({@code set}, {@code fluid}, {@code use}, {@code ignite},
- * {@code break}, {@code spawn}, {@code item}) at offsets from the spawn of their dimension; each
+ * World inputs of a lockstep script ({@code set}, {@code fill}, {@code fluid}, {@code use},
+ * {@code ignite}, {@code break}, {@code spawn}, {@code item}) at offsets from the spawn of their dimension; each
  * returns its {@code i} trace line ending in the input's result.
  */
 final class LockstepWorldInputs {
@@ -37,7 +37,7 @@ final class LockstepWorldInputs {
       int y = op[2].startsWith("~") ? game.height(x, z) + Integer.parseInt(op[2].substring(1))
           : Integer.parseInt(op[2]);
       String suffix = dimension == 0 ? "" : " dim=" + dimension;
-      String line = world(op, x, y, z, dimension);
+      String line = op[0].equals("fill") ? fill(op, x, y, z, origin) : world(op, x, y, z, dimension);
       return line.substring(0, line.length() - 2) + suffix + line.substring(line.length() - 2);
     } finally {
       game.select(0);
@@ -77,6 +77,24 @@ final class LockstepWorldInputs {
       default:
         throw new IllegalArgumentException("unknown input op: " + op[0]);
     }
+  }
+
+  /**
+   * {@code fill dx1 y1 dz1 dx2 y2 dz2 id meta}: {@code set} on every cell of the box, x outermost,
+   * then z, then y, each ascending; echoes the absolute box and how many cells changed.
+   */
+  private String fill(String[] op, int x1, int y1, int z1, int[] origin) {
+    int x2 = origin[0] + i(op[4]), y2 = i(op[5]), z2 = origin[2] + i(op[6]);
+    LockstepScript.require(x1 <= x2 && y1 <= y2 && z1 <= z2, "fill corners go from low to high");
+    LockstepScript.require((long) (x2 - x1 + 1) * (y2 - y1 + 1) * (z2 - z1 + 1) <= 65536, "fill box over 65536 cells");
+    int block = LockstepRegistry.id("block", op[7]), meta = i(op[8]), changed = 0;
+    for (int x = x1; x <= x2; x++)
+      for (int z = z1; z <= z2; z++)
+        for (int y = y1; y <= y2; y++)
+          if (game.set(x, y, z, block, meta))
+            changed++;
+    return echo("fill " + x1 + " " + y1 + " " + z1 + " " + x2 + " " + y2 + " " + z2 + " " + block + " " + meta
+        + " " + changed, changed > 0);
   }
 
   private static String echo(String text, boolean result) {

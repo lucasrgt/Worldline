@@ -23,7 +23,7 @@ final class LockstepScript {
   final int version;
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
   final long netherRandSeed, netherDistSeed, endRandSeed, endDistSeed;
-  final int preload, ticks, digestEvery, observeEvery, gamemode, difficulty;
+  final int preload, ticks, digestEvery, observeEvery, gamemode, difficulty, maxPlayers;
   final boolean observeLight, observeTiles, mobs, anchored, nether, end, pvp, structures, modded;
   final String levelType;
   /**
@@ -77,6 +77,8 @@ final class LockstepScript {
       netherDistSeed = Long.parseLong(required(header, "nether-dist-seed"));
       nether = flag(header.getOrDefault("nether", "0"));
       pvp = flag(header.getOrDefault("pvp", "1"));
+      maxPlayers = Integer.parseInt(header.getOrDefault("max-players", "20"));
+      require(maxPlayers >= 1 && maxPlayers <= 256, "max-players must be 1..256");
       time = longs(header.get("time"), 1);
       rain = longs(header.get("rain"), 2);
       thunder = longs(header.get("thunder"), 2);
@@ -88,6 +90,7 @@ final class LockstepScript {
     } else {
       netherRandSeed = netherDistSeed = 0L;
       nether = pvp = false;
+      maxPlayers = 20;
       time = rain = thunder = spawn = null;
     }
     if (version >= 4) {
@@ -143,7 +146,7 @@ final class LockstepScript {
       "observe-every");
   /** Keys each version adds; a header key no version up to the script's own adds fails the parse. */
   private static final java.util.Set<String> V2_KEYS = keySet("nether-rand-seed", "nether-dist-seed",
-      "nether", "pvp", "time", "rain", "thunder", "spawn"),
+      "nether", "pvp", "time", "rain", "thunder", "spawn", "max-players"),
       V3_KEYS = keySet("mod-config", "mod-seed"),
       V4_KEYS = keySet("end-rand-seed", "end-dist-seed", "end", "structures", "level-type", "gamemode",
           "difficulty");
@@ -197,15 +200,50 @@ final class LockstepScript {
     int parsed = magic.equals(MAGIC) ? 1 : magic.equals(MAGIC_2) ? 2 : magic.equals(MAGIC_3) ? 3 : 4;
     LockstepScript script = new LockstepScript(parsed, text, header, loaders, mods);
     for (String[] row : rows) {
-      int tick = Integer.parseInt(row[0]);
-      // tick 0: the save-file fault inputs that run before any World reads the level.dat
-      boolean setup = tick == 0 && row.length > 1 && (row[1].equals("nbt") || row[1].equals("fault-file"));
-      require(setup || tick >= 1 && tick <= script.ticks, "input tick out of range: " + tick);
+      int[] ticks = range(row[0], true);
       String[] op = new String[row.length - 1];
       System.arraycopy(row, 1, op, 0, op.length);
-      script.inputs.computeIfAbsent(tick, key -> new ArrayList<>()).add(op);
+      for (int tick = ticks[0]; tick <= ticks[1]; tick += ticks[2]) {
+        // tick 0: the save-file fault inputs that run before any World reads the level.dat
+        boolean setup = tick == 0 && op.length > 0 && (op[0].equals("nbt") || op[0].equals("fault-file"));
+        require(setup || tick >= 1 && tick <= script.ticks, "input tick out of range: " + tick);
+        List<String[]> list = script.inputs.computeIfAbsent(tick, key -> new ArrayList<>());
+        if (script.version < 2 || op.length < 2 || !LockstepPlayerInputs.OPS.contains(op[0])
+            || !op[1].contains("..")) {
+          list.add(op);
+          continue;
+        }
+        int[] players = range(op[1], false);
+        for (int player = players[0]; player <= players[1]; player++) {
+          String[] each = op.clone();
+          each[1] = Integer.toString(player);
+          if (op[0].equals("login"))
+            each[2] = op[2] + player;
+          list.add(each);
+        }
+      }
     }
     return script;
+  }
+
+  /**
+   * A tick or client field: {@code N}, {@code A..B} or, for ticks, {@code A..B/S}. A range expands
+   * to one input per value in ascending order, in the file position of its line; a client range
+   * of {@code login} appends each index to the name. Returns first, last and step.
+   */
+  private static int[] range(String field, boolean tick) {
+    int dots = field.indexOf("..");
+    if (dots < 0) {
+      int value = Integer.parseInt(field);
+      return new int[] {value, value, 1};
+    }
+    int slash = field.indexOf('/');
+    require(tick || slash < 0, "a client range has no step: " + field);
+    int first = Integer.parseInt(field.substring(0, dots));
+    int last = Integer.parseInt(field.substring(dots + 2, slash < 0 ? field.length() : slash));
+    int step = slash < 0 ? 1 : Integer.parseInt(field.substring(slash + 1));
+    require(first <= last && step > 0, "empty range: " + field);
+    return new int[] {first, last, step};
   }
 
   List<String[]> inputs(int tick) {

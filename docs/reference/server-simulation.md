@@ -120,6 +120,7 @@ Inputs are `@ TICK OP ...`; `x`/`z` are relative to the spawn point and `y` is a
 | Op | Effect |
 | --- | --- |
 | `set x y z id meta` | `setBlockAndMetadataWithNotify` |
+| `fill x1 y1 z1 x2 y2 z2 id meta` | `set` on every cell of the box (at most 65,536), x outermost, then z, then y, each ascending; `y1` and `y2` are absolute. The echo is `i fill <box> id meta <cells changed> <1 when any changed>` |
 | `fluid x y z water\|lava` | `setBlockAndMetadataWithNotify(8 or 10, 0)`, the bucket's write |
 | `use x y z side item count damage` | puts that stack in the hand, `ItemInWorldManager.activeBlockOrUseItem`, then empties the hand if the use used the stack up, as `NetServerHandler.handlePlace` does; the stack stays in the hand and the per-tick container sync sends it to the client |
 | `ignite x y z side` | `use` with flint and steel (259) |
@@ -248,7 +249,9 @@ sends within the tick, so 1.2.5 scripts need no slack.
 ### Script format (`lockstep-script 2`)
 
 Additional header keys: `nether-rand-seed`, `nether-dist-seed` (required), `nether 0|1`, `pvp 0|1`
-(default 1), `time T`, `rain T R`, `thunder T R` and `spawn X Y Z`. There is no `difficulty` key:
+(default 1), `max-players N` (1..256, default 20, written to `server.properties`; the server
+refuses a login once `N` players are online), `time T`, `rain T R`, `thunder T R` and
+`spawn X Y Z`. There is no `difficulty` key:
 Beta 1.7.3 `initWorld` sets `difficultySetting` to `spawn-monsters ? 1 : 0` and nothing else
 writes it, so a script with one is rejected. `anchor` is `none` or `client`; `preload` must be 196.
 
@@ -271,10 +274,17 @@ with ` dim=<dim>` before its result flag; an overworld echo has no suffix.
 Client inputs are `@ TICK OP P ...` with `P` the client index (the anchor is 0 when present).
 Block offsets `dx dy dz` are relative to the client's feet cell.
 
+Ranges keep crowd scripts short; the parser expands them, so the driver and the trace see one
+input per value. A tick field `A..B` or `A..B/S` repeats the line on ticks `A`, `A+S`, ... up to
+`B` (step 1 without `/S`). In a version-2 or later script a client field `A..B` repeats a client
+input for clients `A` to `B` in ascending order; `login A..B name op` logs in `nameA` .. `nameB`.
+Expanded inputs take the place of their line among the inputs of each tick.
+
 | Op | Packet or effect |
 | --- | --- |
 | `login P name op` | new connection; `op 1` runs `opPlayer` first. `anchor` is reserved |
 | `logout P` | `Packet255KickDisconnect` |
+| `eof P` | the client's socket closes without `Packet255`: packets it had queued are lost and the server's reader calls `networkShutdown("disconnect.endOfStream")`, which `processReadPackets` hands to the handler's `handleErrorMessage`. It acts in every connection state (also during login) and echoes 0 once the connection is closed |
 | `move P dx dy dz ground` / `look P yaw pitch ground` / `movelook P dx dy dz yaw pitch ground` / `flying P ground` | `Packet11` / `12` / `13` / `10` |
 | `steer P mx mz yaw pitch` | riding `Packet13` (y and stance -999) |
 | `slot P n` | `Packet16BlockItemSwitch` |
@@ -338,7 +348,7 @@ packet codec (`Packet.readPacket`), echoing `i mpkt P <channel> <wire-bytes> <sh
 ### Trace format (`lockstep-trace 2`)
 
 As version 1, plus `seeds2 nether-rand=.. nether-dist=..`, `config2 nether=.. pvp=.. time=..
-rain=.. thunder=..`, `spawn-1 x y z` (nether spawn), and no `anchor` line for a client anchor. With
+rain=.. thunder=..` (ending in ` max-players=N` when the script sets another value than 20), `spawn-1 x y z` (nether spawn), and no `anchor` line for a client anchor. With
 `nether 1` every tick (and the setup) adds a nether section after the overworld lines:
 `w -1 <summary>`, its `c+`/`c-`/`b`/`e` lines, its `h` lines at setup and its `d` lines. Then one
 line per client in index order:

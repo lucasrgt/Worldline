@@ -348,6 +348,16 @@ final class LockstepClient {
     send(0xFF, out -> LockstepWire.string(out, "Quitting"));
   }
 
+  /**
+   * The connection is lost: NetworkManager's reader meets the end of the stream and calls
+   * networkShutdown("disconnect.endOfStream"); packets the client had not sent are lost with it.
+   */
+  void lose() {
+    connection.inbox.clear();
+    connection.shutdown("disconnect.endOfStream", new Object[0]);
+    state = State.CLOSED;
+  }
+
   void send(int id, LockstepWire.Body body) {
     raw(LockstepWire.packet(id, body));
   }
