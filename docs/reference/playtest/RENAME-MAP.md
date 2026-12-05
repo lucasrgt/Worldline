@@ -76,3 +76,16 @@ as they are so every example runs. Each row gives the proposed name for the rena
 `tools/replay/playtest_report.py`, the `worldline.playtest.report.v1` schema, the
 `playtest-project` and `playtest-contract` formats, and the doc-value keys `playtest.*` need no
 change.
+
+## Project configuration (owner decision, 2026-12-05)
+
+Playtest gets one project file, `playtest.toml`, at the project root. The CLI and the Gradle plugin both read it,
+and the plugin's `playtest {}` block only overrides it.
+
+| Today | Becomes |
+| --- | --- |
+| `worldline-test.properties` (project) | `playtest.toml` |
+| `worldline.toml` (project) | merged into `playtest.toml` |
+| `~/.worldline/config.toml` (user) | `~/.config/playtest/config.toml` (game files, cache, JDK); on Windows, `%APPDATA%\playtest\config.toml` |
+
+Old files keep working for one release, with a warning pointing at `playtest migrate`.
