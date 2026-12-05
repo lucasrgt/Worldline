@@ -16,11 +16,23 @@ Add Playtest to your mod and run your first test on the real game.
 2. Run the tests.
 3. Read the report.
 
-### Gradle
+### Gradle (Kotlin)
 
 ```kotlin title="build.gradle.kts"
 plugins {
     id("org.lazuria.playtest") version "1.0.0"
+}
+```
+
+```bash
+./gradlew playtest
+```
+
+### Gradle (Groovy)
+
+```groovy title="build.gradle"
+plugins {
+    id 'org.lazuria.playtest' version '1.0.0'
 }
 ```
 
