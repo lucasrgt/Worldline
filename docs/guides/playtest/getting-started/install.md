@@ -46,8 +46,8 @@ plugins {
 playtest test build/libs/my-mod.jar
 ```
 
-Download the command line from the [releases page](https://github.com/lazuria-org/worldline/releases). Use it
-when your mod has no Gradle build, such as a ModLoader or jar-mod.
+No Gradle build, as with most ModLoader mods and jar-mods? Download the command line from the
+[releases page](https://github.com/lazuria-org/worldline/releases).
 
 ## System requirements
 
