@@ -30,6 +30,7 @@ enum category render saves worldgen registry class-overlap network recipes perfo
 enum severity broken warning info
 enum check-kind static runtime
 enum status new known fixed
+enum triage untriaged confirmed review suppressed
 enum verdict ok warning broken
 enum check-status ran skipped failed
 enum era b1.7.3 1.2.5
@@ -111,6 +112,37 @@ key findings[].root hex16 required
 key findings[].related array required
 key findings[].related[] finding-id optional
 key findings[].status status required
+key findings[].triage triage required
+key findings[].note text required
+key suppressed array required
+key suppressed[] object optional
+key suppressed[].id finding-id required
+key suppressed[].check check-id required
+key suppressed[].kind check-kind required
+key suppressed[].category category required
+key suppressed[].severity severity required
+key suppressed[].mod mod-id required
+key suppressed[].mods array required
+key suppressed[].mods[] mod-id optional
+key suppressed[].title text required
+key suppressed[].class text required
+key suppressed[].method text required
+key suppressed[].evidence array required
+key suppressed[].evidence[] text optional
+key suppressed[].repro object-or-null required
+key suppressed[].repro.mods array optional
+key suppressed[].repro.mods[] mod-id optional
+key suppressed[].repro.steps array optional
+key suppressed[].repro.steps[] text optional
+key suppressed[].repro.command text optional
+key suppressed[].repro.script text optional
+key suppressed[].fix text required
+key suppressed[].root hex16 required
+key suppressed[].related array required
+key suppressed[].related[] finding-id optional
+key suppressed[].status status required
+key suppressed[].triage triage required
+key suppressed[].note text required
 key fixed array required
 key fixed[] object optional
 key fixed[].id finding-id required
@@ -138,3 +170,5 @@ key fixed[].root hex16 required
 key fixed[].related array required
 key fixed[].related[] finding-id optional
 key fixed[].status status required
+key fixed[].triage triage required
+key fixed[].note text required

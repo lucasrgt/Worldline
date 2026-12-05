@@ -15,26 +15,59 @@ from pack_input import load_pack, minimizer_manifest
 from registry import pack_tables
 import report_data
 import report_page
+import triage
 
 HERE = Path(__file__).resolve().parent
 
 
-def keyed(tables):
-    rows = {}
+def _base_key(mod, row):
+    return (mod, row["kind"], row.get("type", row["key"]))
+
+
+def _group_rows(tables, multi):
+    groups = {}
     for mod, entries in tables.items():
         for row in entries:
-            rows.setdefault((mod, row["kind"], row.get("type", row["key"])), row)
-    return rows
+            base = _base_key(mod, row)
+            stem = base + (row["key"],) if base in multi else base
+            groups.setdefault(stem, []).append(row)
+    return groups
 
 
 def registry_changes(old_tables, new_tables):
     """(moved, vanished, added) registrations, paired by mod, kind and registered class: a moved row has a new
     numeric id, or a new name for a TileEntity or entity."""
-    old, new = keyed(old_tables), keyed(new_tables)
-    moved = [(old[k], new[k]) for k in sorted(old.keys() & new.keys())
-             if (old[k]["id"], old[k]["key"]) != (new[k]["id"], new[k]["key"])]
-    vanished = [old[k] for k in sorted(old.keys() - new.keys())]
-    added = [new[k] for k in sorted(new.keys() - old.keys())]
+    seen = {}
+    for tables in (old_tables, new_tables):
+        local = {}
+        for mod, entries in tables.items():
+            for row in entries:
+                base = _base_key(mod, row)
+                local[base] = local.get(base, 0) + 1
+        for base, n in local.items():
+            seen[base] = max(seen.get(base, 0), n)
+    multi = {base for base, n in seen.items() if n > 1}
+    old_groups, new_groups = _group_rows(old_tables, multi), _group_rows(new_tables, multi)
+    moved, vanished, added = [], [], []
+    for k in sorted(old_groups.keys() | new_groups.keys()):
+        old_rows = list(old_groups.get(k, ()))
+        new_rows = list(new_groups.get(k, ()))
+        if k[0:3] in multi:
+            rem_old = []
+            for row in old_rows:
+                match = next((i for i, nr in enumerate(new_rows)
+                              if (nr["id"], nr["key"]) == (row["id"], row["key"])), None)
+                if match is not None:
+                    new_rows.pop(match)
+                else:
+                    rem_old.append(row)
+            old_rows = rem_old
+        pairs = min(len(old_rows), len(new_rows))
+        for i in range(pairs):
+            if (old_rows[i]["id"], old_rows[i]["key"]) != (new_rows[i]["id"], new_rows[i]["key"]):
+                moved.append((old_rows[i], new_rows[i]))
+        vanished.extend(old_rows[pairs:])
+        added.extend(new_rows[pairs:])
     return moved, vanished, added
 
 
@@ -85,7 +118,8 @@ def registry_findings(moved, vanished):
         was, now = (before["key"], after["key"]) if renamed else (before["id"], after["id"])
         out.append(finding("diff.id-moved", "registry" if saved else "network", "broken" if saved else "warning",
                            after["mod"], f"{after['kind']} {after['type']} moved from {was} to {now}",
-                           root=f"moved:{after['mod']}:{after['kind']}:{after['type']}", cls=cls, method=method,
+                           root=f"moved:{after['mod']}:{after['kind']}:{after['type']}:{after['key']}:{after['id']}",
+                           cls=cls, method=method,
                            evidence=[f"old: {before['key']} {'' if before['id'] is None else before['id']} "
                                      f"({before['how']})",
                                      f"new: {after['key']} {'' if after['id'] is None else after['id']} "
@@ -101,7 +135,8 @@ def registry_findings(moved, vanished):
         cls, method = split_site(row["site"])
         out.append(finding("diff.id-vanished", "registry", "broken", row["mod"],
                            f"{row['kind']} {row['key']} ({row['id']}) is gone in the new pack",
-                           root=f"vanished:{row['mod']}:{row['kind']}:{row['key']}", cls=cls, method=method,
+                           root=f"vanished:{row['mod']}:{row['kind']}:{row['key']}:{row['id']}",
+                           cls=cls, method=method,
                            evidence=["No registration in the new pack matches its class or name."],
                            fix="Keep a placeholder registration, or tell players the blocks and items are lost."))
     return out
@@ -111,6 +146,8 @@ def main(args):
     old_pack, new_pack = load_pack(args.old, args.base), load_pack(args.new, args.base)
     vanilla = (Path(args.vanilla).resolve(),) * 2 if getattr(args, "vanilla", None) else None
     old_facts, new_facts = pack_facts(old_pack, vanilla), pack_facts(new_pack, vanilla)
+    checkup.mark_providers(old_pack, old_facts)
+    checkup.mark_providers(new_pack, new_facts)
     old_tables, _, era = pack_tables(old_pack, old_facts, vanilla)
     new_tables, _, _ = pack_tables(new_pack, new_facts, vanilla)
     moved, vanished, added = registry_changes(old_tables, new_tables)
@@ -122,7 +159,8 @@ def main(args):
     mapping = idmap.from_static(old_pack.name, new_pack.name, moved, vanished)
     out.mkdir(parents=True, exist_ok=True)
     (out / "idmap.json").write_text(json.dumps(mapping, indent=2, sort_keys=True) + "\n")
-    report = report_data.build(new_pack, era, mods, checks, findings)
+    rules = triage.load_rules(args.suppressions) if getattr(args, "suppressions", None) else ()
+    report = report_data.build(new_pack, era, mods, checks, findings, rules=rules)
     report["pack"]["name"] = f"{old_pack.name} -> {new_pack.name}"
     page = report_page.write(out, report, "diff")
     counted = [len([r for r in rows if (r[0] if isinstance(r, tuple) else r)["kind"] in WORLD_KINDS])

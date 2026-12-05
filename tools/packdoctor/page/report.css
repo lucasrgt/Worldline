@@ -39,6 +39,7 @@ button { cursor: pointer }
 button.link { border: 0; background: none; padding: 0; text-decoration: underline }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .6rem; margin: 1rem 0 }
 .stat { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: .55rem .8rem }
+.stat-btn { display: block; width: 100%; border: 0; background: none; padding: 0; text-align: left; color: inherit }
 .stat strong { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums }
 .stat span { color: var(--muted); font-size: .9rem }
 .filters { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--line);
@@ -61,11 +62,16 @@ td.cell button { width: 100%; border: 0; border-radius: 3px; padding: .2rem; fon
 .ok { color: var(--ok); background: var(--ok-bg) }
 .none { color: var(--muted); background: var(--none) }
 .tag { color: var(--muted); background: var(--soft); font-weight: 500 }
+.triage-confirmed { color: var(--broken); background: var(--broken-bg); font-weight: 650 }
+.triage-review { color: var(--warning); background: var(--warning-bg); font-weight: 650 }
+.triage-suppressed { color: var(--ok); background: var(--ok-bg); font-weight: 650 }
 .finding { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line);
   border-radius: 4px; padding: .7rem 1rem; margin: .6rem 0 }
 .finding.sev-broken { border-left-color: var(--broken) }
 .finding.sev-warning { border-left-color: var(--warning) }
 .finding.sev-info { border-left-color: var(--info) }
+.finding.is-suppressed { border-left-color: var(--muted); opacity: .9 }
+.finding dd.note { font-weight: 600 }
 .finding.focus { box-shadow: 0 0 0 3px var(--focus) }
 .finding .meta { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .85rem }
 .finding code, .mono { font-family: ui-monospace, monospace; font-size: .85rem; overflow-wrap: anywhere }

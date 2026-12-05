@@ -22,6 +22,7 @@ param property /[^.]+/
 
 key name text optional
 key base text optional
+key agent /jarmod-agent|none/ optional
 key loaders array optional
 key loaders[] object optional
 key loaders[].id mod-id required
@@ -36,6 +37,7 @@ key mods[].requires array optional
 key mods[].requires[] mod-id optional
 key mods[].author text optional
 key mods[].side /client|server/ optional
+key mods[].install /jarmod|mods/ optional
 key order array optional
 key order[] mod-id optional
 key config object optional

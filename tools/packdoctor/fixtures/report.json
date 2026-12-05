@@ -128,6 +128,7 @@
         "pd-alpha",
         "pd-beta"
       ],
+      "note": "",
       "related": [
         "PD-CLS-608afaafc3"
       ],
@@ -144,7 +145,8 @@
       "root": "3d6a516607246b0d",
       "severity": "broken",
       "status": "new",
-      "title": "replaces official class xq that 1 other archive(s) also replace"
+      "title": "replaces official class xq that 1 other archive(s) also replace",
+      "triage": "untriaged"
     },
     {
       "category": "class-overlap",
@@ -164,6 +166,7 @@
         "pd-alpha",
         "pd-beta"
       ],
+      "note": "",
       "related": [
         "PD-CLS-5fa4b155d7"
       ],
@@ -180,7 +183,8 @@
       "root": "3d6a516607246b0d",
       "severity": "broken",
       "status": "new",
-      "title": "replaces official class xq that 1 other archive(s) also replace"
+      "title": "replaces official class xq that 1 other archive(s) also replace",
+      "triage": "untriaged"
     },
     {
       "category": "class-overlap",
@@ -199,6 +203,7 @@
         "pd-mixa",
         "pd-mixb"
       ],
+      "note": "",
       "related": [
         "PD-CLS-596a05e0a5"
       ],
@@ -206,7 +211,8 @@
       "root": "7f9dc0e04d1d5d0a",
       "severity": "broken",
       "status": "new",
-      "title": "overwrite on xq#value()I shared with 1 other mod(s)"
+      "title": "overwrite on xq#value()I shared with 1 other mod(s)",
+      "triage": "untriaged"
     },
     {
       "category": "class-overlap",
@@ -225,6 +231,7 @@
         "pd-mixa",
         "pd-mixb"
       ],
+      "note": "",
       "related": [
         "PD-CLS-a9c264e437"
       ],
@@ -232,7 +239,8 @@
       "root": "7f9dc0e04d1d5d0a",
       "severity": "broken",
       "status": "new",
-      "title": "overwrite on xq#value()I shared with 1 other mod(s)"
+      "title": "overwrite on xq#value()I shared with 1 other mod(s)",
+      "triage": "untriaged"
     },
     {
       "category": "dependencies",
@@ -250,6 +258,7 @@
       "mods": [
         "pd-gamma"
       ],
+      "note": "",
       "related": [],
       "repro": {
         "steps": [
@@ -259,7 +268,8 @@
       "root": "609d27b7f5ae27cc",
       "severity": "broken",
       "status": "new",
-      "title": "needs Java 17, the pack runs Java 8"
+      "title": "needs Java 17, the pack runs Java 8",
+      "triage": "untriaged"
     },
     {
       "category": "dependencies",
@@ -276,12 +286,14 @@
       "mods": [
         "pd-mixa"
       ],
+      "note": "",
       "related": [],
       "repro": null,
       "root": "a9c6997c289b4699",
       "severity": "broken",
       "status": "new",
-      "title": "dependency pd-core is not in the pack"
+      "title": "dependency pd-core is not in the pack",
+      "triage": "untriaged"
     },
     {
       "category": "registry",
@@ -300,6 +312,7 @@
         "pd-alpha",
         "pd-beta"
       ],
+      "note": "",
       "related": [
         "PD-REG-cca1a71f32"
       ],
@@ -316,7 +329,8 @@
       "root": "676df2fc88e38055",
       "severity": "broken",
       "status": "new",
-      "title": "TileEntity id PdAlphaTE is claimed 2 times"
+      "title": "TileEntity id PdAlphaTE is claimed 2 times",
+      "triage": "untriaged"
     },
     {
       "category": "registry",
@@ -335,6 +349,7 @@
         "pd-alpha",
         "pd-beta"
       ],
+      "note": "",
       "related": [
         "PD-REG-96f0ac8816"
       ],
@@ -351,7 +366,8 @@
       "root": "56afe9ae2ba5e601",
       "severity": "broken",
       "status": "new",
-      "title": "block id 200 is claimed 2 times"
+      "title": "block id 200 is claimed 2 times",
+      "triage": "untriaged"
     },
     {
       "category": "registry",
@@ -370,6 +386,7 @@
         "pd-alpha",
         "pd-beta"
       ],
+      "note": "",
       "related": [
         "PD-REG-de62736c98"
       ],
@@ -386,7 +403,8 @@
       "root": "56afe9ae2ba5e601",
       "severity": "broken",
       "status": "new",
-      "title": "block id 200 is claimed 2 times"
+      "title": "block id 200 is claimed 2 times",
+      "triage": "untriaged"
     },
     {
       "category": "registry",
@@ -405,6 +423,7 @@
         "pd-alpha",
         "pd-beta"
       ],
+      "note": "",
       "related": [
         "PD-REG-d2d6e4bf6a"
       ],
@@ -421,7 +440,8 @@
       "root": "676df2fc88e38055",
       "severity": "broken",
       "status": "new",
-      "title": "TileEntity id PdAlphaTE is claimed 2 times"
+      "title": "TileEntity id PdAlphaTE is claimed 2 times",
+      "triage": "untriaged"
     },
     {
       "category": "registry",
@@ -439,6 +459,7 @@
       "mods": [
         "pd-gamma"
       ],
+      "note": "",
       "related": [],
       "repro": {
         "mods": [
@@ -452,7 +473,8 @@
       "root": "12304875c9eb73df",
       "severity": "warning",
       "status": "new",
-      "title": "replaces the official block with id 1"
+      "title": "replaces the official block with id 1",
+      "triage": "untriaged"
     },
     {
       "category": "dependencies",
@@ -469,12 +491,14 @@
       "mods": [
         "pd-gamma"
       ],
+      "note": "",
       "related": [],
       "repro": null,
       "root": "796e442fbaa6ff4c",
       "severity": "info",
       "status": "new",
-      "title": "optional dependency mod_PdMissing is not in the pack"
+      "title": "optional dependency mod_PdMissing is not in the pack",
+      "triage": "untriaged"
     }
   ],
   "fixed": [],
@@ -593,5 +617,6 @@
     "name": "fixture-pack"
   },
   "scope": null,
+  "suppressed": [],
   "version": 1
 }
