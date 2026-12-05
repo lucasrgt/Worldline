@@ -1,0 +1,134 @@
+client-script 1
+# Projectile and falling-block tails: arrows into water and into a pig still in its hurt
+# cooldown, arrows whose wall block is broken, an arrow and a fishing hook left in the ground past
+# 1200 ticks, a hook pulled 40 blocks away, a snowball and an arrow saved in flight by a rejoin, a
+# full inventory refusing an arrow, and sand falling into the void for more than 100 ticks.
+seed 17320111004
+world flat
+render frames
+rand-seed 1041
+dist-seed 1042
+math-seed 1043
+entity-seed 1044
+container-seed 1045
+display-seed 1046
+difficulty 1
+ticks 1720
+digest-every 100
+entity-radius 40
+@ 0 give 0 261 1 0          # bow
+@ 0 give 1 262 64 0         # arrows
+@ 0 give 2 332 16 0         # snowballs
+@ 0 give 3 346 1 0          # fishing rod
+@ 0 time 1000
+@ 0 fill -2 -1 6 2 -1 10 9 0    # a pool ahead
+@ 0 fill -3 0 14 3 3 14 3 0     # a dirt wall behind it
+@ 0 tp 0.5 0 0.5
+@ 0 look 0 40
+# arrows into the water
+@ 2 mouse 1 down
+@ 3 mouse 1 up
+@ 6 mouse 1 down
+@ 7 mouse 1 up
+# two arrows into the wall; the block under the second is broken later
+@ 10 look 0 0
+@ 12 mouse 1 down
+@ 13 mouse 1 up
+@ 16 look 8 -3
+@ 18 mouse 1 down
+@ 19 mouse 1 up
+@ 40 set 1 1 14 0 0
+@ 41 set 0 1 14 0 0
+@ 42 set 2 1 14 0 0
+# a pig hit twice inside its hurt cooldown
+@ 50 spawn Pig 0 0 4
+@ 51 look 0 10
+@ 52 mouse 1 down
+@ 53 mouse 1 up
+@ 54 mouse 1 down
+@ 55 mouse 1 up
+@ 56 mouse 1 down
+@ 57 mouse 1 up
+@ 60 key h3 down
+@ 61 key h3 up
+@ 62 mouse 1 down           # snowballs at the pig
+@ 63 mouse 1 up
+@ 64 mouse 1 down
+@ 65 mouse 1 up
+@ 90 kill 30
+# a snowball and an arrow in flight when the world is saved and reloaded
+@ 100 look 0 -30
+@ 101 mouse 1 down
+@ 102 mouse 1 up
+@ 102 key h1 down
+@ 103 key h1 up
+@ 103 mouse 1 down
+@ 104 mouse 1 up
+@ 104 key escape down
+@ 105 key escape up
+@ 106 rejoin
+@ 130 look 0 0
+# the fishing hook pulled from 40 blocks away; an arrow and a hook left in the ground
+@ 132 key h4 down
+@ 133 key h4 up
+@ 134 look 0 30
+@ 135 mouse 1 down
+@ 136 mouse 1 up
+@ 145 tp 40.5 0 0.5
+@ 150 tp 0.5 0 0.5
+@ 151 key h1 down
+@ 152 key h1 up
+@ 153 look 0 70
+@ 155 mouse 1 down
+@ 156 mouse 1 up
+@ 160 key h4 down
+@ 161 key h4 up
+@ 162 look 90 60
+@ 164 mouse 1 down
+@ 165 mouse 1 up
+# sand falling into the void
+@ 210 fill 20 -64 20 20 59 20 0 0
+@ 211 set 20 60 20 12 0
+@ 212 set 20 59 20 0 0
+# a full inventory refuses the arrow lying at the player's feet
+@ 1420 key h1 down
+@ 1421 key h1 up
+@ 1462 look 0 90
+@ 1464 mouse 1 down
+@ 1465 mouse 1 up
+@ 1466 give 0 1 64 0
+@ 1466 give 1 1 64 0
+@ 1466 give 2 1 64 0
+@ 1466 give 3 1 64 0
+@ 1466 give 4 1 64 0
+@ 1466 give 5 1 64 0
+@ 1466 give 6 1 64 0
+@ 1466 give 7 1 64 0
+@ 1466 give 8 1 64 0
+@ 1466 give 9 1 64 0
+@ 1466 give 10 1 64 0
+@ 1466 give 11 1 64 0
+@ 1466 give 12 1 64 0
+@ 1466 give 13 1 64 0
+@ 1466 give 14 1 64 0
+@ 1466 give 15 1 64 0
+@ 1466 give 16 1 64 0
+@ 1466 give 17 1 64 0
+@ 1466 give 18 1 64 0
+@ 1466 give 19 1 64 0
+@ 1466 give 20 1 64 0
+@ 1466 give 21 1 64 0
+@ 1466 give 22 1 64 0
+@ 1466 give 23 1 64 0
+@ 1466 give 24 1 64 0
+@ 1466 give 25 1 64 0
+@ 1466 give 26 1 64 0
+@ 1466 give 27 1 64 0
+@ 1466 give 28 1 64 0
+@ 1466 give 29 1 64 0
+@ 1466 give 30 1 64 0
+@ 1466 give 31 1 64 0
+@ 1466 give 32 1 64 0
+@ 1466 give 33 1 64 0
+@ 1466 give 34 1 64 0
+@ 1466 give 35 1 64 0

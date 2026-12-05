@@ -1,0 +1,20 @@
+client-script 1
+# Two tail probes: the isometric preview's render worker (CanvasIsomPreview.run and
+# TerrainTextureManager) over a fresh generated save, first without a world and then with a
+# dragged view whose first buffers go stale; and Minecraft.getAppDir under each operating-system
+# name getOs tells apart, plus a folder a plain file blocks.
+seed 17320111001
+world flat
+render none
+rand-seed 1011
+dist-seed 1012
+math-seed 1013
+entity-seed 1014
+container-seed 1015
+display-seed 1016
+difficulty 1
+ticks 3
+digest-every 1
+entity-radius 12
+@ 1 tail isom-run 3927306 256
+@ 2 tail os-dirs
