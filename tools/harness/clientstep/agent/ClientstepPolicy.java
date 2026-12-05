@@ -48,6 +48,7 @@ final class ClientstepPolicy {
   private final List<String> used = new ArrayList<String>();
   private final Map<String, Source> nestedHashes = new HashMap<String, Source>();
   private final List<Path> nestedDirs = new ArrayList<Path>();
+  private final Map<Path, String[]> bridged = new HashMap<Path, String[]>(); // path -> {id, sha256}
   private Path remapped;
   private String remappedSha;
   private ZipFile remappedZip;
@@ -85,6 +86,8 @@ final class ClientstepPolicy {
       } else if (verb.equals("remapped")) {
         policy.remappedSha = part[1];
         policy.remapped = real(Paths.get(line.substring(10 + part[1].length())));
+      } else if (verb.equals("bridged")) { // an archive a loader bridge writes at launch: verified when used
+        policy.bridged.put(real(Paths.get(part[3])), new String[] {part[1], part[2]});
       } else if (verb.equals("nested")) {
         policy.nestedDirs.add(real(Paths.get(line.substring(7))));
       } else if (verb.equals("entry")) {
@@ -155,6 +158,13 @@ final class ClientstepPolicy {
     Source known = sources.get(path);
     if (known != null)
       return known;
+    for (Path archive : new ArrayList<Path>(bridged.keySet()))
+      if (archive.equals(path) || nestedDirs.contains(path.getParent())) {
+        String[] pinned = bridged.remove(archive);
+        put(archive.toString(), new Source(Kind.MOD, pinned[0]), pinned[1]);
+      }
+    if (sources.containsKey(path))
+      return sources.get(path);
     if (path.equals(remapped)) {
       String actual = contentHash(path);
       require(actual.equals(remappedSha),

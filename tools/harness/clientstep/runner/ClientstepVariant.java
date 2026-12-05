@@ -50,6 +50,8 @@ final class ClientstepVariant {
   final Path scriptsDir;
   final boolean local;
   final Properties properties;
+  /** The Lazuli loader's StationAPI bridge, or null (see ServerLockstepBridge). */
+  final ServerLockstepBridge bridge;
   final List<Archive> archives = new ArrayList<Archive>();
   final List<String> hazards = new ArrayList<String>();
   final List<String> noops = new ArrayList<String>();
@@ -89,6 +91,7 @@ final class ClientstepVariant {
       if (archives.get(i).kind.equals("loader"))
         hasLoader = true;
     require(hasLoader, pin + " names no loader");
+    bridge = ServerLockstepBridge.load(properties);
     for (int index = 1; properties.containsKey("hazard." + index); index++) {
       require(!properties.getProperty("hazard." + index + ".reason", "").trim().isEmpty(),
           "hazard." + index + " has no reason");
@@ -179,6 +182,12 @@ final class ClientstepVariant {
       String kind = archive.kind.equals("mod") ? "mod " : "loader ";
       lines.add(kind + archive.id + " " + archive.sha256 + " " + target);
     }
+    if (bridge != null) {
+      Map<String, Path> files = new java.util.HashMap<String, Path>();
+      for (Archive archive : archives)
+        files.put(archive.id, archive.file);
+      lines.addAll(bridge.policy(runDir, files));
+    }
     lines.add("remapped " + value("loader.remapped.sha256") + " "
         + runDir.resolve(value("loader.remapped")));
     lines.add("nested " + runDir.resolve(".fabric/processedMods"));
@@ -230,10 +239,18 @@ final class ClientstepVariant {
     List<Path> result = new ArrayList<Path>();
     for (int i = 0; i < archives.size(); i++) {
       Archive archive = archives.get(i);
-      if (!archive.fabricMod())
-        result.add(archive.file);
+      if (!archive.fabricMod() && (bridge == null || !archive.id.equals(bridge.mappings)))
+        result.add(archive.file); // never the bridge's mappings, which Fabric would read as the game's
     }
     return result;
+  }
+
+  /** The archive a PIN key names by id. */
+  Path archive(String archiveId) {
+    for (Archive archive : archives)
+      if (archive.id.equals(archiveId))
+        return archive.file;
+    throw new IllegalStateException(pin + " pins no archive " + archiveId);
   }
 
   Path mappings() {

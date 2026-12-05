@@ -120,7 +120,11 @@ final class ClientstepKnot {
     cp.append(File.pathSeparator).append(w.game.officialJar(w.root));
     cmd.add("-cp");
     cmd.add(cp.toString());
-    cmd.add("net.fabricmc.loader.impl.launch.knot.KnotClient");
+    String host = "net.fabricmc.loader.impl.launch.knot.KnotClient";
+    if (variant.bridge != null)
+      cmd.addAll(variant.bridge.launch(directory, variant.archive(variant.bridge.mappings), host));
+    else
+      cmd.add(host);
     cmd.add("--gameDir");
     cmd.add(directory.toString());
     return cmd;

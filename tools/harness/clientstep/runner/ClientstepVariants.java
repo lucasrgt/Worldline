@@ -56,6 +56,10 @@ final class ClientstepVariants {
         w.delete(dump);
     }
     Map<String, String> observed = new TreeMap<String, String>(), differ = new TreeMap<String, String>();
+    ClientstepVariant nativeVariant = variant.bridge == null ? null
+        : ClientstepVariant.load(w.root, w.game.id, variant.bridge.nativeVariant);
+    Map<String, String> names = nativeVariant == null ? null
+        : ServerLockstepBridge.calamusToBabric(variant.mappings(), variant.archive(variant.bridge.mappings));
     for (Map.Entry<String, Path> entry : cases.entrySet()) {
       String name = entry.getKey();
       Path script = entry.getValue();
@@ -67,6 +71,17 @@ final class ClientstepVariants {
       String sha = variantTwins.agree(script, variant, agentJar);
       observed.put(name, sha);
       completed.add(name);
+      if (nativeVariant != null) { // the bridged run must be the native run, read in Babric names
+        Path nativeScript = nativeVariant.claim.equals("loader-neutral") ? script
+            : nativeVariant.scriptsDir.resolve(script.getFileName());
+        String translated = ServerLockstepBridge.nativeHash(w.out.resolve(variant.id + "-"
+            + ClientstepWorkspace.stem(script) + ".trace"), script, nativeScript, names);
+        String frozen = readHashes(nativeVariant.pin.resolveSibling("traces.sha256")).get(name);
+        System.out.println("  " + id + " " + name + ": " + (translated.equals(frozen) ? "equals " : "DIFFERS from ")
+            + nativeVariant.id + " " + frozen + " in Babric names");
+        if (!translated.equals(frozen))
+          failures.add(id + " " + name + " differs from " + nativeVariant.id + " in Babric names: " + translated);
+      }
       if (check && !expected.get(name).equals(sha))
         differ.put(name, expected.get(name));
       if (variant.claim.equals("loader-neutral") && only == null) {

@@ -27,6 +27,9 @@ final class StationApiTransformer implements ClassFileTransformer, Opcodes {
   private static final String MC_RUNNABLE_INT = "net/minecraft/client/Minecraft$class_640";
   private static final String MOUSE = "net/minecraft/client/Mouse";
   private static final String MOUSE_INT = "net/minecraft/class_596";
+  // Calamus gen2 names of the same classes, for StationAPI on the Ornithe host (the Lazuli loader bridge)
+  private static final String MC_RUNNABLE_CALAMUS = "net/minecraft/unmapped/C_40594244";
+  private static final String MOUSE_CALAMUS = "net/minecraft/unmapped/C_49760106";
   private static final String APPLET_MAIN =
       "net/fabricmc/loader/impl/game/minecraft/applet/AppletMain";
   private static final String APPLET_LAUNCHER =
@@ -47,8 +50,8 @@ final class StationApiTransformer implements ClassFileTransformer, Opcodes {
         case StationApiReloadRewriter.TAG_LOADER ->
             StationApiReloadRewriter.rewriteTagManagerLoader(bytes);
         case MINECRAFT -> rewriteMinecraft(bytes);
-        case MC_RUNNABLE, MC_RUNNABLE_INT -> rewriteRunnableMinecraft(bytes);
-        case MOUSE, MOUSE_INT -> rewriteMouse(bytes);
+        case MC_RUNNABLE, MC_RUNNABLE_INT, MC_RUNNABLE_CALAMUS -> rewriteRunnableMinecraft(bytes);
+        case MOUSE, MOUSE_INT, MOUSE_CALAMUS -> rewriteMouse(bytes);
         default -> null;
       };
     } catch (Throwable error) {
@@ -86,24 +89,24 @@ final class StationApiTransformer implements ClassFileTransformer, Opcodes {
     ClassNode cn = StationApiReloadRewriter.read(cr);
     boolean sawStart = false, sawInit = false, sawStop = false;
     for (MethodNode mn : cn.methods) {
-      if (("startAndConnect".equals(mn.name) || "method_2121".equals(mn.name))
+      if (("startAndConnect".equals(mn.name) || "method_2121".equals(mn.name) || "m_45269355".equals(mn.name))
           && "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V".equals(mn.desc)) {
         rewriteStartAndConnect(mn);
         sawStart = true;
-      } else if (("init".equals(mn.name) || "method_2106".equals(mn.name))
+      } else if (("init".equals(mn.name) || "method_2106".equals(mn.name) || "m_81815981".equals(mn.name))
           && "()V".equals(mn.desc)) {
         rewriteInit(mn);
         sawInit = true;
-      } else if (("stop".equals(mn.name) || "method_2129".equals(mn.name))
+      } else if (("stop".equals(mn.name) || "method_2129".equals(mn.name) || "m_42765535".equals(mn.name))
           && "()V".equals(mn.desc)) {
         mn.instructions.insert(new MethodInsnNode(INVOKESTATIC, HOOKS,
             "destroyOffscreenContext", "()V", false));
         sawStop = true;
-      } else if (("tick".equals(mn.name) || "method_2133".equals(mn.name))
+      } else if (("tick".equals(mn.name) || "method_2133".equals(mn.name) || "m_57091929".equals(mn.name))
           && "()V".equals(mn.desc)) {
         mn.instructions.insert(new MethodInsnNode(INVOKESTATIC, HOOKS,
             "onMinecraftTickHead", "()V", false));
-      } else if (("startSessionCheck".equals(mn.name) || "method_2104".equals(mn.name))
+      } else if (("startSessionCheck".equals(mn.name) || "method_2104".equals(mn.name) || "m_54848678".equals(mn.name))
           && "()V".equals(mn.desc)) {
         StationApiReloadRewriter.clearMethod(mn);
         mn.instructions.add(new InsnNode(RETURN));
@@ -210,7 +213,7 @@ final class StationApiTransformer implements ClassFileTransformer, Opcodes {
     ClassNode cn = StationApiReloadRewriter.read(cr);
     boolean patched = false;
     for (MethodNode mn : cn.methods) {
-      if ("handleCrash".equals(mn.name) || "method_2102".equals(mn.name)) {
+      if ("handleCrash".equals(mn.name) || "method_2102".equals(mn.name) || "m_49334482".equals(mn.name)) {
         StationApiReloadRewriter.clearMethod(mn);
         mn.instructions.add(new VarInsnNode(ALOAD, 1));
         mn.instructions.add(new MethodInsnNode(INVOKESTATIC, HOOKS,
@@ -228,7 +231,7 @@ final class StationApiTransformer implements ClassFileTransformer, Opcodes {
     ClassNode cn = StationApiReloadRewriter.read(cr);
     boolean patched = false;
     for (MethodNode mn : cn.methods) {
-      if (("unlockCursor".equals(mn.name) || "method_1971".equals(mn.name))
+      if (("unlockCursor".equals(mn.name) || "method_1971".equals(mn.name) || "m_53328103".equals(mn.name))
           && "()V".equals(mn.desc)) {
         StationApiReloadRewriter.clearMethod(mn);
         mn.instructions.add(new InsnNode(ICONST_0));

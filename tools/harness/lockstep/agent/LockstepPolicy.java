@@ -51,6 +51,8 @@ final class LockstepPolicy {
   private final List<String> used = new ArrayList<>();
   private final Map<String, Source> nestedHashes = new HashMap<>();
   private final List<Path> nestedDirs = new ArrayList<>();
+  /** Archives a loader bridge writes at launch, by path: {id, sha256}, verified when first used. */
+  private final Map<Path, String[]> bridged = new HashMap<>();
   private Path remapped;
   private String remappedSha;
   private ZipFile remappedZip;
@@ -77,6 +79,10 @@ final class LockstepPolicy {
           break;
         case "allow":
           policy.allowed.add(line.substring(6));
+          break;
+        case "bridged":
+          require(policy.bridged.put(real(Paths.get(part[3])), new String[] {part[1], part[2]}) == null,
+              "a policy names one bridged path twice: " + part[3]);
           break;
         case "noop":
           policy.addNoop(line.substring(5));
@@ -159,6 +165,13 @@ final class LockstepPolicy {
     Source known = sources.get(path);
     if (known != null)
       return known;
+    for (Path archive : new ArrayList<>(bridged.keySet())) // written by a loader bridge after this policy was read
+      if (archive.equals(path) || nestedDirs.contains(path.getParent())) {
+        String[] pinned = bridged.remove(archive);
+        put(archive.toString(), new Source(Kind.MOD, pinned[0]), pinned[1]);
+      }
+    if (sources.containsKey(path))
+      return sources.get(path);
     if (path.equals(remapped)) {
       require(contentHash(path).equals(remappedSha), "remapped game JAR does not match its pinned content hash: "
           + path + " " + contentHash(path));

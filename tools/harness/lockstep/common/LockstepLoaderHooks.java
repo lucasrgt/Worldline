@@ -51,7 +51,8 @@ final class LockstepLoaderHooks {
           else if (part[0].equals("loader") || part[0].equals("mod")) {
             OWNERS.put(real(Paths.get(part[3])), part[1]);
             PINNED.add(part[0] + " " + part[1] + " " + part[2]);
-          }
+          } else if (part[0].equals("bridged")) // the archive a loader bridge writes keeps its mod's id
+            OWNERS.put(real(Paths.get(part[3])), part[1]);
         }
     } catch (IOException error) {
       throw new ExceptionInInitializerError(error);

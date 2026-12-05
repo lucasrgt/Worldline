@@ -27,6 +27,7 @@ reader tools/harness/pins/EvidencePin.java subset pin\.(?:getProperty|containsKe
 # those are excluded.
 reader tools/harness/ServerLockstepVariant.java subset (?:value|properties\.(?:getProperty|containsKey))\("((?!id"|expected\.|source\.url"|loader"|overlay")[a-z0-9.+-]+)"
 reader tools/harness/ServerLockstepVariants.java subset variant\.(?:value|properties\.getProperty)\("([a-z0-9.+-]+)"
+reader tools/harness/ServerLockstepBridge.java subset (?:value\(pin, |pin\.(?:getProperty|containsKey)\()"([a-z0-9.+-]+)"
 reader tools/harness/RatchetCheck.java subset pin\.getProperty\("([a-z0-9.+-]+)"
 reader tools/harness/pins/ChangedDomains.java subset pin\.getProperty\("([a-z0-9.+-]+)"
 reader tools/harness/crosscheck/CrossCheckTileTicks.java subset (?:(?:[pP]in|getValue\(\))\.getProperty\(|key\.startsWith\()"([a-z0-9.+-]+)"
@@ -103,6 +104,14 @@ key loader.mappings token optional v3
 key loader.remapped path optional v3
 key loader.remapped.sha256 sha256 optional v3
 key loader.mod-seed long optional v3
+# A knot variant that runs Babric-built mods on the Ornithe host through the Lazuli loader's
+# StationAPI bridge (ServerLockstepBridge): the bridge archive, the Babric mappings it reads (kept
+# off the class path), the bytes it must write for each bridged mod (id@sha256 of the output), and
+# the native Babric variant whose frozen traces every case must equal in Babric names.
+key loader.bridge token optional v3
+key loader.bridge.mappings token optional v3
+key loader.bridged.{n} descriptor-ref optional v3
+key bridge.native variant-id optional v3
 # Exactly one of mod.config.dir (a directory or -) and mod.config.pins. No committed PIN has
 # mod.config.pins; the local-only third-party PINs under local/evidence use it (mods-1.2.5.md).
 key mod.config.dir path-or-dash optional v3
