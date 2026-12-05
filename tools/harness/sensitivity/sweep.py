@@ -177,6 +177,24 @@ def write(out, summaries):
     (out / "domains.tsv").write_text("\n".join(table) + "\n")
 
 
+def merge(out, work, folders):
+    """Summaries of the selected defects from rows recorded by several campaigns (each case once)."""
+    rows = {}
+    for folder in folders:
+        for line in (folder / "rows.jsonl").read_text().splitlines():
+            row = json.loads(line)
+            rows.setdefault((row["mutant"], row["game"], row["domain"]), {})[row["case"]] = row
+    summaries = []
+    for item in work:
+        found = rows.get(item[:3])
+        if found:
+            ordered = sorted(found.values(), key=lambda r: r["status"] != "detected")
+            summaries.append(summarize(item, ordered, len(found)))
+    write(out, summaries)
+    print(f"merged {len(summaries)} of {len(work)} defects into {out}")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="campaign directory (resumes when it exists)")
@@ -188,6 +206,7 @@ def main():
     parser.add_argument("--shard", default="0/1", help="K/N: this process takes every Nth defect")
     parser.add_argument("--jobs", type=int, default=1, help="domains swept at once (1..8)")
     parser.add_argument("--list", action="store_true", help="print the selected defects and exit")
+    parser.add_argument("--merge", type=Path, nargs="+", help="campaign directories whose rows.jsonl to combine into --out")
     args = parser.parse_args()
     k, n = (int(x) for x in args.shard.split("/"))
     work = [i for i in items() if (not args.game or i[1] == args.game) and (not args.domain or i[2] == args.domain)
@@ -199,6 +218,8 @@ def main():
         return 0
     out = args.out if args.out.is_absolute() else atlas.ROOT / args.out
     out.mkdir(parents=True, exist_ok=True)
+    if args.merge:
+        return merge(out, work, args.merge)
     campaign = Campaign(out, args.case, args.limit)
     locks = defaultdict(threading.Lock)
     summaries = []

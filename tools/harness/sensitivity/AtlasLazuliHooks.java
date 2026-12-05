@@ -38,7 +38,7 @@ public final class AtlasLazuliHooks {
     return true;
   }
 
-  /** Order modes: 0 reversed, 1 a 65536-bucket table, 2 the first two equal-hash elements exchanged. */
+  /** Order modes: 0 reversed, 1 a 65536-bucket table, 2 every group of equal-hash elements reversed in place. */
   static List<Object> reorder(Collection<?> source, int mode) {
     List<Object> list = new ArrayList<Object>(source);
     if (list.size() < 2) return null;
@@ -50,13 +50,15 @@ public final class AtlasLazuliHooks {
       wide.addAll(list);
       out = new ArrayList<Object>(wide);
     } else {
-      for (int i = 0; i < out.size(); i++)
-        for (int j = i + 1; j < out.size(); j++)
-          if (out.get(i).hashCode() == out.get(j).hashCode()) {
-            Collections.swap(out, i, j);
-            return out;
-          }
-      return null;
+      Map<Integer, List<Integer>> ties = new HashMap<Integer, List<Integer>>();
+      for (int i = 0; i < out.size(); i++) {
+        Integer h = out.get(i).hashCode();
+        List<Integer> at = ties.get(h);
+        if (at == null) ties.put(h, at = new ArrayList<Integer>());
+        at.add(i);
+      }
+      for (List<Integer> at : ties.values())
+        for (int i = 0, j = at.size() - 1; i < j; i++, j--) Collections.swap(out, at.get(i), at.get(j));
     }
     for (int i = 0; i < out.size(); i++) if (out.get(i) != list.get(i)) return out;
     return null;

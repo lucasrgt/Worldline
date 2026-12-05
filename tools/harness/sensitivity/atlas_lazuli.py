@@ -136,7 +136,9 @@ def cases(root, game, domain):
         return sorted(p.stem for p in (root / "evidence/1.2.5/vanilla/protocol/traces").glob("*.txt"))
     if domain == "protocol":
         rows = (root / "evidence/b1.7.3/vanilla/protocol/suite.tsv").read_text().splitlines()
-        return [r.split("\t", 1)[0] for r in rows if r and not r.startswith(("#", "smoke\t"))]
+        # ExternalConformance replays the data-driven smokes (the receipt's replayed rows) one at a time.
+        return [r.split("\t", 1)[0] for r in rows if r and not r.startswith(("#", "smoke\t"))
+                and r.split("\t")[1] == "DataDrivenCycle"]
     if domain == "census":
         return ["all"]
     raise ValueError(f"unknown domain {game}/{domain}")
