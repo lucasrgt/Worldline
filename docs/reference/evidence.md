@@ -80,6 +80,7 @@ the one rule for these keys: the PIN verify (`EvidencePin.modSet`) and the serve
 | `mod.config.sha256` | Required: SHA-256 of the sorted `path<TAB>sha256<LF>` lines of the configuration files |
 | `hazard.N`, `hazard.N.reason` | Each nondeterminism hazard the agent may meet, with its reason |
 | `loader.jvm.N`, `loader.main`, `loader.mappings`, `loader.remapped`, `loader.remapped.sha256`, `loader.mod-seed` | Launch details of a Knot or seeded run |
+| `loader.bridge`, `loader.bridge.mappings`, `loader.bridged.N`, `bridge.native` | A knot variant whose Babric-built mods reach the Ornithe host through the Lazuli loader's StationAPI bridge: the bridge archive, the Babric mappings it reads off the class path, the bytes it must write per mod, and the native variant whose traces each case must equal in Babric names ([the bridge](babric-vs-ornithe.md#10-stationapi-on-ornithe-through-the-lazuli-loader-bridge)) |
 | `neutral.mask`, `neutral.difference.<case>`, `neutral.divergence.<case>`, `neutral.divergence.<case>.tick` | How a loader-neutral case may differ from frozen vanilla |
 | `mod.descriptors.dir`, `mod.scripts.dir`, `baseline.variant` | Optional, for local-only variants; no committed PIN has `baseline.variant` |
 | `build.reproducible`, `neutral.differences`, `neutral.divergences` | Informational: the probe's reproducible build command (or `-`) and the counts of `neutral.difference.<case>` and `neutral.divergence.<case>` keys. No code reads them |

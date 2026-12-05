@@ -30,7 +30,7 @@ java -Xmx1g tools/harness/Gate.java
 java tools/harness/Gate.java install-hooks
 ```
 
-`Gate.java` needs no Mojang JARs and starts zero game processes. It validates all <!-- worldline:value manifest.entries -->36<!-- /worldline:value --> PIN hashes
+`Gate.java` needs no Mojang JARs and starts zero game processes. It validates all <!-- worldline:value manifest.entries -->40<!-- /worldline:value --> PIN hashes
 and `evidence/manifest.properties`, builds every module and adapter, checks documentation frontmatter
 and link indexing, runs self-tests and `CrossCheck`, and checks bytecode proof ledgers against
 committed files. `install-hooks` points `core.hooksPath` at `.githooks/`.

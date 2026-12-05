@@ -14,7 +14,7 @@ Each frozen entry has one `PIN` sealing the `evidence.sha256` hash, the SHA-256 
 (plus loader, mod and config hashes for variants), `divergence=0`, and JaCoCo coverage floors
 ([evidence policy](docs/concepts/evidence-policy.md)). Together with loader and first-party probe
 variants (`ModLoaderMP`, `Forge`, `StationAPI`, `Ornithe`),
-[evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->36<!-- /worldline:value --> entries (<!-- worldline:value manifest.b173.entries -->23<!-- /worldline:value --> Beta 1.7.3,
+[evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->40<!-- /worldline:value --> entries (<!-- worldline:value manifest.b173.entries -->27<!-- /worldline:value --> Beta 1.7.3,
 <!-- worldline:value manifest.125.entries -->13<!-- /worldline:value --> Minecraft 1.2.5). Reimplementations such as [Lazuli](https://github.com/lucasrgt/lazuli-mc) and
 [mod tests](docs/guides/use-it-for-your-mod.md) replay the same scripts and compare against that record.
 
