@@ -28,7 +28,8 @@ final class ClientstepEquivalence {
     ClientstepVariant reference = ClientstepVariant.load(w.root, w.game.id, referenceId);
     String frozen = ClientstepVariants.readHashes(reference.pin.resolveSibling("traces.sha256")).get(name);
     if (variant.claim.equals("loader-neutral")) {
-      require(sha.equals(frozen), variant.id + " " + name + " " + sha + " differs from " + referenceId + " " + frozen);
+      require(sha.equals(frozen),
+          variant.id + " " + name + " " + sha + " differs from " + referenceId + " " + frozen);
       System.out.println("  " + variant.id + " " + name + ": the same trace as " + referenceId);
       return;
     }

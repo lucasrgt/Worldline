@@ -31,7 +31,8 @@ final class ServerLockstepEquivalence {
     if (variant.claim.equals("loader-neutral")) {
       ServerLockstepVariant reference = ServerLockstepVariant.load(root, game, variant.value("equivalent.variant"));
       String frozen = ServerLockstepVariants.read(reference.pin.resolveSibling("traces.sha256")).get(name);
-      require(sha.equals(frozen), variant.id + " " + name + " " + sha + " differs from " + reference.id + " " + frozen);
+      require(sha.equals(frozen),
+          variant.id + " " + name + " " + sha + " differs from " + reference.id + " " + frozen);
       System.out.println("  " + variant.id + " " + name + ": the same trace as " + reference.id);
       return;
     }
