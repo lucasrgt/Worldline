@@ -3,15 +3,17 @@ title: Your first scenario
 description: Write a worldline-scenario 2 file, run it on the official server twins, save the trace, and compare another implementation against it.
 status: stable
 since: 2.0
-order: 2
+order: 3
 ---
 
 # Your first scenario
 
-You will describe one server run in a text file, run it on the official Beta 1.7.3 server and
-its mapped twin, keep the trace, and use it to check a second implementation. This needs the
-`worldline` launcher from [your first spec](first-spec.md) and a Worldline checkout that passes
-`Gate.java --runtime`.
+Describe one server run in a text file, run it on the official Beta 1.7.3 server and its mapped
+[twin](../../../concepts/twins.md) (a RetroMCP recompile with readable names), keep the trace, and
+use it to check a second implementation.
+
+You need the `worldline` launcher from [your first spec](first-spec.md) and a Worldline checkout
+that passes `Gate.java --runtime`.
 
 ## 1. Write the scenario
 

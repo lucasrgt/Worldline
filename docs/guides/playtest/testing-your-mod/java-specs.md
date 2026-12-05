@@ -17,7 +17,7 @@ real loader archive on the official server, see [mods on their real loader](load
 ### b1.7.3
 
 Your mod implements `worldline.b173.B173Mod` and ships a `META-INF/worldline-mod.properties`
-descriptor (see [your first spec](../getting-started/first-spec.md)).
+descriptor (see [run a spec on the game](../getting-started/first-game-run.md)).
 runtime loads it into the controlled client and calls `onLoad` once, `onTick` every tick and
 `onDispose` at the end.
 

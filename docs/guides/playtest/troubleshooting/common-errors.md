@@ -22,7 +22,7 @@ worldline command failed: worldline-test.properties is required for shorthand 'w
 
 You ran `worldline test` or `worldline test run` with no spec source. Name the source:
 `worldline test run build/spec-classes`, or add a
-[`worldline-test.properties`](../../../reference/playtest/api-reference/file-formats.md#worldline-testproperties)
+[`worldline-test.properties`](../../../reference/playtest/api-reference/project-files.md#worldline-testproperties)
 to the current directory. `worldline test run` alone is read as the shorthand with a spec named
 `run`.
 
@@ -35,7 +35,7 @@ worldline command failed: no runtime provider for b1.7.3
 The runner looked for a provider with that runtime id and found none. Either the provider is not
 on the classpath (the runner JAR holds no adapters), or it does not register its id: the b1.7.3
 adapter does not. Pass the class name and put the adapter on the classpath, as in
-[your first spec](../getting-started/first-spec.md):
+[run a spec on the game](../getting-started/first-game-run.md):
 
 ```bash
 worldline-b173 test run build/spec-classes --provider=worldline.b173.B173TestRuntimeProvider

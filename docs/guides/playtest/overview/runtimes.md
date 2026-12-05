@@ -53,7 +53,7 @@ proves equal to the hash-pinned official JAR, tick by tick.
 
 It needs the classes the `controlled-client-tick` smoke builds under
 `.worldline/smokes/controlled-client-tick/` and the RetroMCP workspace in
-`local/workspaces/b1.7.3/`; [getting started](../getting-started/first-spec.md) lists the
+`local/workspaces/b1.7.3/`; [run a spec on the game](../getting-started/first-game-run.md) lists the
 classpath.
 
 ## modloader-b1.7.3 and forge-b1.7.3

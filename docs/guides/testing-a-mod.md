@@ -11,7 +11,7 @@ Playtest runs your tests on a controlled Minecraft Beta 1.7.3 and reports the fi
 packet or frame that differs from what you expect. The guides are in their own section:
 
 - [What Playtest is](playtest/overview/what-is-playtest.md) and its [runtimes](playtest/overview/runtimes.md).
-- [Your first spec](playtest/getting-started/first-spec.md) and
+- [Your first spec](playtest/getting-started/first-spec.md), [running it on the game](playtest/getting-started/first-game-run.md) and
   [your first scenario](playtest/getting-started/first-scenario.md).
 - [Mods in Java specs](playtest/testing-your-mod/java-specs.md) and
   [mods on their real loader](playtest/testing-your-mod/loader-variants.md).
