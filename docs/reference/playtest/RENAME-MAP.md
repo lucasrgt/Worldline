@@ -90,3 +90,16 @@ and the plugin's `playtest {}` block only overrides it.
 | Doctor pack settings | a `[doctor]` section in `playtest.toml` |
 
 Old files keep working for one release, with a warning pointing at `playtest migrate`.
+
+## Public Java API (owner decision, 2026-12-05)
+
+| Today | Becomes |
+| --- | --- |
+| package `worldline.test` (spec API) | `org.lazuria.playtest` |
+| `WorldlineSpec` | `PlaytestSpec` |
+| static entry `worldline.test.Worldline.*` (`block`, `item`, `pos`, `describe`, `test`, `each`) | `org.lazuria.playtest.Playtest.*` |
+| `worldline()` test-case builder | `game()` |
+| `worldline.test.Expect` | `org.lazuria.playtest.Expect` |
+| plugin id `io.github.lucasrgt.worldline.test` | `org.lazuria.playtest` (Maven group `org.lazuria`) |
+
+The engine keeps the Worldline name where users meet the evidence (`toMatchVanilla`, evidence ids).
