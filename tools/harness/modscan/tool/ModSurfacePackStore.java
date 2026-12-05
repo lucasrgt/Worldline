@@ -70,14 +70,28 @@ final class ModSurfacePackStore {
       if (!Files.isDirectory(dir)) {
         continue;
       }
-      try (Stream<Path> files = Files.walk(dir)) {
-        for (Path f : (Iterable<Path>) files.filter(Files::isRegularFile).sorted()::iterator) {
-          String n = f.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
-          if (n.endsWith(".jar") || n.endsWith(".zip") || n.endsWith(".litemod")) {
-            others.putIfAbsent(HexDigest.sha256Hex(Files.readAllBytes(f)),
-                localRoot.relativize(f).toString());
-          }
-        }
+      List<Path> files = new ArrayList<>();
+      listArchives(dir, 3, files);
+      for (Path f : files) {
+        others.putIfAbsent(HexDigest.sha256Hex(Files.readAllBytes(f)),
+            localRoot.relativize(f).toString());
+      }
+    }
+  }
+
+  /** Mod archives in {@code dir} and its subdirectories down to {@code depth} levels, sorted. */
+  private static void listArchives(Path dir, int depth, List<Path> out) throws IOException {
+    List<Path> entries;
+    try (Stream<Path> list = Files.list(dir)) {
+      entries = list.sorted().toList();
+    }
+    for (Path p : entries) {
+      String n = p.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+      if (Files.isDirectory(p) && depth > 0) {
+        listArchives(p, depth - 1, out);
+      } else if (Files.isRegularFile(p)
+          && (n.endsWith(".jar") || n.endsWith(".zip") || n.endsWith(".litemod"))) {
+        out.add(p);
       }
     }
   }
