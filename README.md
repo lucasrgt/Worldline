@@ -9,12 +9,13 @@ A domain recorder runs each scripted world, player, network session, save or ren
 JVMs on the untouched official JAR and on a mapped RetroMCP or intermediary twin
 ([twins](docs/concepts/twins.md)). Dual-twin domains require four byte-identical outputs (`2` official,
 `2` mapped/intermediary); `protocol` and `wire` run the official server twice (`twins=official`).
+`realtime` times the official JARs in wall-clock time and freezes tolerance bands instead of hashes.
 
 Each frozen entry has one `PIN` sealing the `evidence.sha256` hash, the SHA-256 of the official JARs
 (plus loader, mod and config hashes for variants), `divergence=0`, and JaCoCo coverage floors
 ([evidence policy](docs/concepts/evidence-policy.md)). Together with loader and first-party probe
 variants (`ModLoaderMP`, `Forge`, `StationAPI`, `Ornithe`),
-[evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->36<!-- /worldline:value --> entries (<!-- worldline:value manifest.b173.entries -->23<!-- /worldline:value --> Beta 1.7.3,
+[evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->37<!-- /worldline:value --> entries (<!-- worldline:value manifest.b173.entries -->24<!-- /worldline:value --> Beta 1.7.3,
 <!-- worldline:value manifest.125.entries -->13<!-- /worldline:value --> Minecraft 1.2.5). Reimplementations such as [Lazuli](https://github.com/lucasrgt/lazuli-mc) and
 [mod tests](docs/guides/use-it-for-your-mod.md) replay the same scripts and compare against that record.
 
@@ -29,6 +30,7 @@ variants (`ModLoaderMP`, `Forge`, `StationAPI`, `Ornithe`),
 | `lighting` | Stored sky and block light between queued updates | [<!-- worldline:value manifest.b173.vanilla.lighting.cases -->6<!-- /worldline:value --> lighting cases](evidence/b1.7.3/vanilla/lighting/PIN) | none |
 | `worldgen` | Chunk generation, population and lighting | [<!-- worldline:value worldgen.b173.traces -->61<!-- /worldline:value --> terrain traces](evidence/b1.7.3/vanilla/worldgen/PIN) (<!-- worldline:value cov.b173.worldgen.reach_branches.compact -->1400/1427<!-- /worldline:value --> reachable branches) | [<!-- worldline:value worldgen.125.traces -->67<!-- /worldline:value --> terrain traces](evidence/1.2.5/vanilla/worldgen/PIN) (<!-- worldline:value cov.125.worldgen.reach_branches.compact -->3802/4085<!-- /worldline:value --> reachable branches) |
 | `saves` | Region/Anvil files, level and player data, NBT schemas | [<!-- worldline:value saves.b173.cases -->27<!-- /worldline:value --> save cases, <!-- worldline:value saves.b173.schemas -->36<!-- /worldline:value --> schemas](evidence/b1.7.3/vanilla/saves/PIN) (`tools/harness/saves/evidence/`) | [<!-- worldline:value saves.125.cases -->29<!-- /worldline:value --> save cases, <!-- worldline:value saves.125.schemas -->57<!-- /worldline:value --> schemas](evidence/1.2.5/vanilla/saves/PIN) (`evidence/1.2.5/vanilla/saves/`) |
+| `realtime` | Wall-clock timing of the server and client, frozen as tolerance bands | [18 properties](evidence/b1.7.3/vanilla/realtime/PIN) ([real-time](docs/reference/realtime.md)) | none |
 | `rendering` | Headless client frame pixels and `options.txt` round-trip | [recorded, not pinned](docs/reference/rendering.md) (<!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> scenes, <!-- worldline:value render.b173.total_frames -->1,430<!-- /worldline:value --> frames) | none |
 
 See [evidence domains](docs/reference/domains.md) and [status](docs/STATUS.md) for coverage, mod

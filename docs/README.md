@@ -53,6 +53,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Probe mods](reference/probe-mods.md): first-party ModLoader and StationAPI probe mods and loader descriptors
 - [Rendering](reference/rendering.md): the render recorder, `render-scene 1`, frame hashes and tolerance statistics
 - [Wire](reference/wire.md): the wire-transcript recorder, `wire-trace` and the crossplay modes
+- [Real-time](reference/realtime.md): wall-clock timing of the server and client, `realtime-bands 1` and the candidate check
 - [StationAPI headless client](reference/stationapi-headless.md): windowless Mesa EGL client boot and inline resource and tag reloads
 
 ## Concepts
