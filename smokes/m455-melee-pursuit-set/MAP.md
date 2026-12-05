@@ -25,3 +25,11 @@ v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+two
 
 Frozen semantic SHA-256:
 `36fea72b3152e1d8b6245cfd8731ba14fa83aa5818bef04bab2ab838441de935`.
+
+Determinism: `TileEntityMobSpawner` places each mob up to 4 blocks from the spawner and
+`getCanSpawnHere` needs no ground under it, so about one spawn in eight lands past the platform's
+3-block edge in mid-air. That mob falls about nine blocks into the ocean and bobs there with only
+vertical Packet31 steps, so all 128 observed steps can miss the actor pose (qualify, 1 of 4
+replays; forced off-platform picks fail the same way). The smoke follows only a zombie and a
+skeleton whose Packet24 spawn lies over the 7x7 platform; the pursuit check and the frozen
+signal are unchanged.

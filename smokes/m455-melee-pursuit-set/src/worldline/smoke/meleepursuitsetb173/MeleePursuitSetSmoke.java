@@ -92,8 +92,8 @@ public final class MeleePursuitSetSmoke {
       stand(actor, first);
       B173MeleePursuit.heal(actor);
       server.setTime(14000L);
-      RemoteMobSpawn zombie = B173MeleePursuit.near(actor, 54, first),
-                     skeleton = B173MeleePursuit.near(actor, 51, second);
+      RemoteMobSpawn zombie = overPlatform(actor, 54, first, top),
+                     skeleton = overPlatform(actor, 51, second, top);
       require(zombie.legacyType() == 54 && skeleton.legacyType() == 51
               && zombie.entityId() != actor.state().entityId()
               && skeleton.entityId() != actor.state().entityId()
@@ -123,6 +123,21 @@ public final class MeleePursuitSetSmoke {
       actor.close();
       server.close();
     }
+  }
+  /**
+   * A spawner places a mob up to 4 blocks from itself and does not need ground under it, so a
+   * spawn past the 3-block platform edge falls into the ocean below and only bobs there. Follow a
+   * mob that spawned over the platform.
+   */
+  private static RemoteMobSpawn overPlatform(B173WireClient a, int type, BlockPosition spawner,
+      BlockPosition top) {
+    for (int count = 0; count < 32; count++) {
+      RemoteMobSpawn spawn = B173MeleePursuit.near(a, type, spawner);
+      if (spawn.x() >= top.x() - 3 && spawn.x() < top.x() + 4 && spawn.z() >= top.z() - 3
+          && spawn.z() < top.z() + 4 && spawn.y() > top.y())
+        return spawn;
+    }
+    throw new IllegalStateException("hostile type " + type + " over the platform absent");
   }
   private static void stand(B173WireClient a, BlockPosition p) {
     approach(a, p.x() - 2.5D, p.y(), p.z() - 2.5D, 1.5D);
