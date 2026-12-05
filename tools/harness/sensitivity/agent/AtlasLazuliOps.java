@@ -61,13 +61,15 @@ final class AtlasLazuliOps {
     if (k.equals("lz-lmul")) return code == Opcodes.LMUL;
     if (k.equals("lz-stale")) return code == Opcodes.FRETURN;
     if (k.equals("lz-tie")) return code == Opcodes.IRETURN;
-    if (k.equals("lz-eager")) return code == Opcodes.PUTSTATIC && ((FieldInsnNode) op).desc.equals("L" + s.owner + ";");
+    if (k.equals("lz-eager"))
+      return code == Opcodes.PUTSTATIC && ((FieldInsnNode) op).desc.equals("L" + s.owner + ";");
     if (!(op instanceof MethodInsnNode)) return false;
     MethodInsnNode call = (MethodInsnNode) op;
     if (k.equals("lz-cleared")) return call.name.equals("get") && call.desc.equals("()" + OBJ)
         && call.owner.startsWith("java/lang/ref/");
     if (k.equals("lz-text")) {
-      boolean thrown = call.owner.endsWith("Exception") || call.owner.endsWith("Throwable") || call.owner.endsWith("Error");
+      String o = call.owner;
+      boolean thrown = o.endsWith("Exception") || o.endsWith("Throwable") || o.endsWith("Error");
       return (thrown && call.name.equals("toString") && call.desc.equals("()" + STR))
           || (thrown && call.name.equals("printStackTrace") && call.desc.equals("(Ljava/io/PrintWriter;)V"))
           || (call.owner.equals("java/lang/StringBuilder") && call.name.equals("append")
@@ -148,7 +150,8 @@ final class AtlasLazuliOps {
       MethodInsnNode call = (MethodInsnNode) op;
       c.add(new LdcInsnNode(mutant));
       if (call.name.equals("toString")) c.add(hook("text", "(" + OBJ + STR + ")" + STR));
-      else if (call.name.equals("append")) c.add(hook("append", "(Ljava/lang/StringBuilder;" + OBJ + STR + ")Ljava/lang/StringBuilder;"));
+      else if (call.name.equals("append"))
+        c.add(hook("append", "(Ljava/lang/StringBuilder;" + OBJ + STR + ")Ljava/lang/StringBuilder;"));
       else c.add(hook("trace", "(Ljava/lang/Throwable;Ljava/io/PrintWriter;" + STR + ")V"));
       m.instructions.insertBefore(op, c);
       m.instructions.remove(op);

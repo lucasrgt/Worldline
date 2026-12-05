@@ -46,7 +46,8 @@ final class DocValueAtlas {
     private static void put(Map<String, String> out, String prefix, long[] counts) {
         DocValueFormat.put(out, prefix + ".defects", DocValueFormat.plain(counts[0]));
         for (int i = 0; i < STATUSES.size(); i++) {
-            DocValueFormat.put(out, prefix + "." + STATUSES.get(i).replace('-', '_'), DocValueFormat.plain(counts[i + 1]));
+            String key = prefix + "." + STATUSES.get(i).replace('-', '_');
+            DocValueFormat.put(out, key, DocValueFormat.plain(counts[i + 1]));
         }
     }
 }

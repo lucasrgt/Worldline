@@ -54,7 +54,7 @@ final class Protocol29Sensitivity {
     }
   }
 
-  /** Reuses an earlier verified control observation (WORLDLINE_SENSITIVITY_CONTROL) while it still hashes to the pin. */
+  /** Reuses an earlier verified control (WORLDLINE_SENSITIVITY_CONTROL) while it still hashes to the pin. */
   private static boolean reuse(String expected, Path dir) throws Exception {
     String cached = System.getenv("WORLDLINE_SENSITIVITY_CONTROL");
     if (cached == null || cached.isEmpty() || !Files.isRegularFile(Paths.get(cached))) {

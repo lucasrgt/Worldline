@@ -15,6 +15,13 @@ final class SensitivityRun {
     return name;
   }
 
+  /** The client case's script: from the client simulation evidence, else from the game's client seams. */
+  static Path script(String selector, Path evidence, Path root, String game) {
+    Path script = evidence.resolve(caseName(selector) + ".script");
+    Path seam = root.resolve("evidence/" + game + "/vanilla/client-seams/" + script.getFileName());
+    return Files.isRegularFile(script) || !Files.isRegularFile(seam) ? script : seam;
+  }
+
   static Path directory() throws Exception {
     Path base = Path.of(System.getenv("WORLDLINE_SENSITIVITY_DIR")).toRealPath();
     for (String root : List.of(".worldline/sensitivity", "local/reports/sensitivity-atlas")) {

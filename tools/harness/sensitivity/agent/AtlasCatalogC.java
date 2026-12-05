@@ -9,26 +9,30 @@ import java.util.Map;
 final class AtlasCatalogC {
   private static final String MC = AtlasOps.MC;
   private static final String D_OUT = "(Ljava/io/DataOutput;)V";
+  private static final String CORE = " tick-tie entity-order fma widen overflow clinit gc-ref";
   private static final String[][] DOMAINS = {
       // prefix, game, side, families
-      {"srv-b173", "b1.7.3", "server", "hash-iter resize tick-tie entity-order fma widen overflow clinit gc-ref string-hash exc-text"},
-      {"srv125", "1.2.5", "server", "hash-iter resize identity-hash tick-tie entity-order fma widen overflow clinit gc-ref string-hash exc-text"},
-      {"light", "b1.7.3", "server", "hash-iter tick-tie entity-order fma widen overflow clinit gc-ref string-hash"},
-      {"cli-b173", "b1.7.3", "client", "hash-iter resize identity-hash tick-tie entity-order fma widen overflow clinit gc-ref string-hash"},
-      {"cli125", "1.2.5", "client", "hash-iter resize identity-hash tick-tie entity-order fma widen overflow clinit gc-ref string-hash"},
+      {"srv-b173", "b1.7.3", "server", "hash-iter resize" + CORE + " string-hash exc-text"},
+      {"srv125", "1.2.5", "server", "hash-iter resize identity-hash" + CORE + " string-hash exc-text"},
+      {"light", "b1.7.3", "server", "hash-iter" + CORE + " string-hash"},
+      {"cli-b173", "b1.7.3", "client", "hash-iter resize identity-hash" + CORE + " string-hash"},
+      {"cli125", "1.2.5", "client", "hash-iter resize identity-hash" + CORE + " string-hash"},
       {"seams-b173", "b1.7.3", "client", "hash-iter identity-hash entity-order fma widen overflow clinit crash-text"},
       {"seams125", "1.2.5", "client", "hash-iter identity-hash entity-order fma widen overflow clinit crash-text"},
-      {"wire-b173", "b1.7.3", "server", "tracker-iter resize tick-tie entity-order fma widen overflow clinit gc-ref exc-text"},
-      {"wire125", "1.2.5", "server", "tracker-iter resize identity-hash tick-tie entity-order fma widen overflow clinit gc-ref exc-text"},
-      {"save-b173", "b1.7.3", "server", "hash-iter resize tick-tie entity-order fma widen overflow clinit gc-ref string-hash"},
-      {"save125", "1.2.5", "server", "hash-iter resize identity-hash tick-tie entity-order fma widen overflow clinit gc-ref string-hash"},
+      {"wire-b173", "b1.7.3", "server", "tracker-iter resize" + CORE + " exc-text"},
+      {"wire125", "1.2.5", "server", "tracker-iter resize identity-hash" + CORE + " exc-text"},
+      {"save-b173", "b1.7.3", "server", "hash-iter resize" + CORE + " string-hash"},
+      {"save125", "1.2.5", "server", "hash-iter resize identity-hash" + CORE + " string-hash"},
       {"terrain-b173", "b1.7.3", "terrain", "fma widen overflow clinit"},
       {"terrain125", "1.2.5", "terrain", "hash-iter fma widen overflow clinit"},
       {"render", "b1.7.3", "render", "hash-iter identity-hash entity-order fma widen overflow clinit"},
-      {"proto-b173", "b1.7.3", "server", "tracker-iter resize tick-tie entity-order fma overflow clinit gc-ref exc-text"},
-      {"proto125", "1.2.5", "server", "tracker-iter resize identity-hash tick-tie entity-order fma overflow clinit gc-ref string-hash exc-text"},
+      {"proto-b173", "b1.7.3", "server", "tracker-iter resize tick-tie entity-order fma overflow clinit gc-ref"
+          + " exc-text"},
+      {"proto125", "1.2.5", "server", "tracker-iter resize identity-hash tick-tie entity-order fma overflow clinit"
+          + " gc-ref string-hash exc-text"},
       {"census", "b1.7.3", "census", "fma widen clinit string-hash"},
   };
+
 
   /** Classic client defects reused on the client seam cases under seam names (name, existing mutant). */
   private static final String[][] ALIASES = {
@@ -72,11 +76,11 @@ final class AtlasCatalogC {
     } else if (f.equals("entity-order")) {
       add(map, key, world, "updateEntities", "()V", "lz-swap-list", "loadedEntityList", "", 0);
     } else if (f.equals("fma")) {
-      if (side.equals("terrain")) add(map, key, MC + "NoiseGeneratorPerlin", "func_646_a",
-          "([DDDDIIIDDDD)V", "lz-fma", "", "", -1);
+      if (side.equals("terrain")) add(map, key, MC + "NoiseGeneratorPerlin", "lerp", "(DDD)D", "lz-fma", "", "", -1);
       else if (side.equals("census")) add(map, key, MC + "EntityLiving", "knockBack",
           "(L" + MC + "Entity;IDD)V", "lz-fma", "", "", -1);
-      else if (side.equals("render")) add(map, key, MC + "EntityRenderer", "orientCamera", "(F)V", "lz-fma", "", "", -1);
+      else if (side.equals("render"))
+        add(map, key, MC + "EntityRenderer", "orientCamera", "(F)V", "lz-fma", "", "", -1);
       else add(map, key, MC + "Entity", "moveEntity", "(DDD)V", "lz-fma", "", "", -1);
     } else if (f.equals("widen")) {
       if (side.equals("terrain")) add(map, key, MC + "MapGenCaves", v125 ? "generateCaveNode" : "releaseEntitySkin",
@@ -87,20 +91,24 @@ final class AtlasCatalogC {
     } else if (f.equals("overflow")) {
       if (side.equals("terrain")) add(map, key, MC + "ChunkProviderGenerate", "populate",
           "(L" + MC + "IChunkProvider;II)V", "lz-lmul", "", "", -1);
-      else if (side.equals("render")) add(map, key, MC + "EntityRenderer", "renderRainSnow", "(F)V", "lz-mul", "", "", -1);
+      else if (side.equals("render"))
+        add(map, key, MC + "EntityRenderer", "renderRainSnow", "(F)V", "lz-mul", "", "", -1);
       else add(map, key, world, tick, "()V", "lz-mul", "", "", -1);
     } else if (f.equals("clinit")) {
       if (!v125 && (side.equals("server") || side.equals("client"))) {
-        add(map, key, MC + "Block", "<clinit>", "()V", "lz-eager", "net.minecraft.src.ChunkBlockMap", "blocksList", 0);
+        String blockMap = "net.minecraft.src.ChunkBlockMap";
+        add(map, key, MC + "Block", "<clinit>", "()V", "lz-eager", blockMap, "blocksList", 0);
         add(map, key, MC + "Chunk", client ? "func_25124_i" : "func_25083_h", "()V", "lz-eager-use", "", "", 0);
       } else {
         add(map, key, MC + "MathHelper", "sin", "(F)F", "lz-stale", "", "", -1);
       }
     } else if (f.equals("gc-ref")) {
       String method = v125 ? "createOrLoadRegionFile" : client ? "func_22193_a" : "func_22123_a";
-      add(map, key, MC + "RegionFileCache", method, "(Ljava/io/File;II)L" + MC + "RegionFile;", "lz-cleared", "", "", 0);
+      String desc = "(Ljava/io/File;II)L" + MC + "RegionFile;";
+      add(map, key, MC + "RegionFileCache", method, desc, "lz-cleared", "", "", 0);
     } else if (f.equals("string-hash")) {
-      add(map, key, MC + "NBTTagCompound", v125 ? "write" : "writeTagContents", D_OUT, "lz-strhash", "tagMap", "", -1);
+      String method = v125 ? "write" : "writeTagContents";
+      add(map, key, MC + "NBTTagCompound", method, D_OUT, "lz-strhash", "tagMap", "", -1);
     } else if (f.equals("exc-text")) {
       add(map, key, MC + "NetworkManager", "onNetworkError", "(Ljava/lang/Exception;)V", "lz-text", "", "", -1);
     } else if (f.equals("crash-text")) {

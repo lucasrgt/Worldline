@@ -61,7 +61,8 @@ def observation(mutant):
 
 
 class Campaign:
-    def __init__(self, out, names=None):
+    def __init__(self, out, names=None, limit=None):
+        self.limit = limit
         self.out = out
         self.controls = out / "controls"
         self.controls.mkdir(parents=True, exist_ok=True)
@@ -111,8 +112,8 @@ class Campaign:
 
     def sweep(self, item):
         mutant, game, domain, default, klass = item
-        names = self.names or atlas_lazuli.ordered(mutant, default, atlas_lazuli.cases(atlas.ROOT, game, domain),
-                                                   LIMIT.get((game, domain)))
+        names = [default] if self.names == ["default"] else self.names or atlas_lazuli.ordered(mutant, default, atlas_lazuli.cases(atlas.ROOT, game, domain),
+                                                   min(LIMIT.get((game, domain), 9999), self.limit or 9999))
         rows, activated = [], 0
         for case in names:
             row = self.one(mutant, game, domain, case)
@@ -182,7 +183,8 @@ def main():
     parser.add_argument("--game", choices=["b1.7.3", "1.2.5"])
     parser.add_argument("--domain")
     parser.add_argument("--mutant", help="regular expression over mutant names")
-    parser.add_argument("--case", action="append", help="run only these cases (verification of a new case)")
+    parser.add_argument("--case", action="append", help="run only these cases (verification of a new case); 'default' runs each defect's default case")
+    parser.add_argument("--limit", type=int, help="at most this many cases per defect (default: every case)")
     parser.add_argument("--shard", default="0/1", help="K/N: this process takes every Nth defect")
     parser.add_argument("--jobs", type=int, default=1, help="domains swept at once (1..8)")
     parser.add_argument("--list", action="store_true", help="print the selected defects and exit")
@@ -197,7 +199,7 @@ def main():
         return 0
     out = args.out if args.out.is_absolute() else atlas.ROOT / args.out
     out.mkdir(parents=True, exist_ok=True)
-    campaign = Campaign(out, args.case)
+    campaign = Campaign(out, args.case, args.limit)
     locks = defaultdict(threading.Lock)
     summaries = []
 

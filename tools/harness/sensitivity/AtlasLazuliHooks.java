@@ -83,15 +83,14 @@ public final class AtlasLazuliHooks {
   }
 
   /** Replaces a read of a hash set or map field with a copy in the reordered order (persistent). */
-  @SuppressWarnings({"unchecked", "rawtypes"})
   public static Object view(Object value, String mutant, int mode) {
     if (value == null || !hashed(value)) return value;
     if (value instanceof Map) {
-      Map map = (Map) value;
+      Map<?, ?> map = (Map<?, ?>) value;
       List<Object> keys = reorder(map.keySet(), mode);
       if (keys == null) return value;
       witness(mutant, "mode " + mode + " reordered " + keys.size() + " keys");
-      Map copy = new LinkedHashMap();
+      Map<Object, Object> copy = new LinkedHashMap<Object, Object>();
       for (Object key : keys) copy.put(key, map.get(key));
       return copy;
     }
@@ -102,13 +101,12 @@ public final class AtlasLazuliHooks {
   }
 
   /** A String-keyed HashMap read as if String.hashCode were another function (persistent). */
-  @SuppressWarnings({"unchecked", "rawtypes"})
   public static Object stringHash(Object value, String mutant) {
-    if (!(value instanceof HashMap) || ((Map) value).size() < 2) return value;
-    Map map = (Map) value;
+    if (!(value instanceof HashMap) || ((Map<?, ?>) value).size() < 2) return value;
+    Map<?, ?> map = (Map<?, ?>) value;
     Map<Object, Object> alt = new HashMap<Object, Object>();
     for (Object key : map.keySet()) alt.put(new AltKey(String.valueOf(key)), key);
-    Map copy = new LinkedHashMap();
+    Map<Object, Object> copy = new LinkedHashMap<Object, Object>();
     for (Object wrapped : alt.values()) copy.put(wrapped, map.get(wrapped));
     Iterator<?> a = map.keySet().iterator(), b = copy.keySet().iterator();
     while (a.hasNext()) {
@@ -132,12 +130,11 @@ public final class AtlasLazuliHooks {
   }
 
   /** Exchanges the first two elements of a List field once (an entity list kept in another order). */
-  @SuppressWarnings("unchecked")
   public static void swapList(Object owner, String name, String mutant) {
     if (shot.get()) return;
     try {
       Field field = field(owner.getClass(), name);
-      List<Object> list = (List<Object>) field.get(owner);
+      List<?> list = (List<?>) field.get(owner);
       if (list == null || list.size() < 2 || list.get(0) == list.get(1)) return;
       if (fire(mutant, name + " swapped " + list.get(0).getClass().getSimpleName() + " and "
           + list.get(1).getClass().getSimpleName() + " of " + list.size())) Collections.swap(list, 0, 1);
