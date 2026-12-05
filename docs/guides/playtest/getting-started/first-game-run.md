@@ -1,12 +1,12 @@
 ---
-title: Test your mod in the game
+title: Test in the game
 description: Load your own mod into Beta 1.7.3, change the world, tick the game and check the result.
 status: draft
 since: 2.0
 order: 2
 ---
 
-# Test your mod in the game
+# Test in the game
 
 Load your mod into the real Beta 1.7.3, change the world, tick the game and check the result.
 

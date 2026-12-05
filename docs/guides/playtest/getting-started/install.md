@@ -83,5 +83,5 @@ playtest {
 
 ## Next
 
-- [Your first test](first-spec.md)
+- [Write your first test](first-spec.md)
 - [Test a modpack](../testing-a-modpack/modpacks.md)

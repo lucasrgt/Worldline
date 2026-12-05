@@ -8,7 +8,7 @@ order: 0
 
 # Writing tests
 
-In [Your first test](../getting-started/first-spec.md) you wrote and ran a spec. This page goes deeper into how to
+In [Write your first test](../getting-started/first-spec.md) you wrote and ran a spec. This page goes deeper into how to
 write and organize tests.
 
 ## Anatomy of a test
@@ -186,5 +186,5 @@ use the game can run in parallel with `concurrent()`; tests that start the game 
 
 ## Next
 
-- [Test your mod in the game](../getting-started/first-game-run.md)
+- [Test in the game](../getting-started/first-game-run.md)
 - [Java spec API](../../../reference/playtest/api-reference/java-api.md)

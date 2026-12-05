@@ -1,12 +1,12 @@
 ---
-title: Your first test
+title: Write your first test
 description: Write a Playtest spec in your mod project, run it, and read a failure.
 status: draft
 since: 2.0
 order: 1
 ---
 
-# Your first test
+# Write your first test
 
 Write a test in your mod project, run it, and read a failure.
 
@@ -73,5 +73,5 @@ The build fails, and the full report is in `build/playtest/`. Change the value b
 
 ## Next
 
-- [Test your mod in the game](first-game-run.md)
+- [Test in the game](first-game-run.md)
 - [Reading results](../reports/reading-results.md)
