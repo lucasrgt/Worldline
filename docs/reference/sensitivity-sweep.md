@@ -73,10 +73,10 @@ The client seam domains also run the classic client defects under seam names (`l
 | `b1.7.3` | `worldgen` | <!-- worldline:value atlas.sweep.b173.terrain.defects -->13<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.terrain.detected -->10<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.terrain.closed -->1<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.terrain.survived -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.terrain.not_activated -->0<!-- /worldline:value --> |
 | `1.2.5` | `worldgen` | <!-- worldline:value atlas.sweep.125.terrain.defects -->14<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.terrain.detected -->10<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.terrain.closed -->1<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.terrain.survived -->3<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.terrain.not_activated -->0<!-- /worldline:value --> |
 | `b1.7.3` | `render` | <!-- worldline:value atlas.sweep.b173.render.defects -->16<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.render.detected -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.render.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.render.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.render.not_activated -->0<!-- /worldline:value --> |
-| `b1.7.3` | `protocol` | <!-- worldline:value atlas.sweep.b173.protocol.defects -->17<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.detected -->7<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.survived -->8<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.not_activated -->2<!-- /worldline:value --> |
+| `b1.7.3` | `protocol` | <!-- worldline:value atlas.sweep.b173.protocol.defects -->17<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.detected -->5<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.survived -->10<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.protocol.not_activated -->2<!-- /worldline:value --> |
 | `1.2.5` | `protocol` | <!-- worldline:value atlas.sweep.125.protocol.defects -->20<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.detected -->12<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.survived -->8<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.125.protocol.not_activated -->0<!-- /worldline:value --> |
 | `b1.7.3` | `functional census` | <!-- worldline:value atlas.sweep.b173.census.defects -->13<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.detected -->8<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.closed -->0<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.survived -->4<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.b173.census.not_activated -->1<!-- /worldline:value --> |
-| **Total** | <!-- worldline:value atlas.sweep.domains -->17<!-- /worldline:value --> domains | <!-- worldline:value atlas.sweep.defects -->294<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.detected -->193<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.closed -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.survived -->78<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.not_activated -->21<!-- /worldline:value --> |
+| **Total** | <!-- worldline:value atlas.sweep.domains -->17<!-- /worldline:value --> domains | <!-- worldline:value atlas.sweep.defects -->294<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.detected -->191<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.closed -->2<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.survived -->80<!-- /worldline:value --> | <!-- worldline:value atlas.sweep.not_activated -->21<!-- /worldline:value --> |
 
 `Closed now` counts defects that survived every frozen case and are detected through an opt-in
 observation key that leaves the frozen hashes unchanged. No pre-existing frozen hash or PIN changed.
@@ -87,8 +87,11 @@ Two former survivors are now detected (`cli-b173-light-order` by `cov-blocks-pla
 `proto-b173-tick-delay` delays a redstone tick by one, and `m116-redstone-wire-power` still passes
 because its signal waits for the outcome.
 
-The single `m444-remaining-mob-drops-rest` detection of `proto-b173-lz-fma` was a 75-second timeout.
-Three fresh reruns of control and candidate passed, so the table counts it as survived.
+Three Beta protocol detections did not reproduce, so the table counts them as survived:
+`proto-b173-lz-fma` (`m444-remaining-mob-drops-rest`, a 75-second timeout; three fresh reruns
+passed), `proto-b173-lz-tracker-iter` (`m115-lever-activation`; two reruns passed) and
+`proto-b173-lz-clinit` (`m127-cross-chunk-redstone-recovery`; one rerun passed). A data-driven
+smoke that fails once under a candidate is not a detection until it fails again.
 
 ## Blind-spot closures
 
@@ -127,7 +130,8 @@ instead of added:
   expose `cli125-lz-clinit`.
 - **Protocol 1.2.5.** `p29-custom-payload-bounds` should record the `0xFF` kick reason text
   (`proto125-lz-exc-text`), and one entity scenario should record S2C entity packet order per tick
-  (`proto125-lz-tracker-iter`, the only place 1.2.5 tracker order could show).
+  (`proto125-lz-tracker-iter`); the same record in a Beta smoke would cover
+  `proto-b173-lz-tracker-iter`.
 
 ## What Lazuli can rely on
 
@@ -151,8 +155,7 @@ change, so an optimization there needs its own proof.
   arithmetic in cave carving.
 - Density noise arithmetic, including fused multiply-add, through `WORLDLINE_TERRAIN_NOISE=1`.
 - Lighting propagation, decay, sky shadow and Beta mid-drain order.
-- Packet fields, packet order and chunk payloads on the wire and in protocol, Beta entity tracker
-  order (protocol `m115-lever-activation`).
+- Packet fields, packet order and chunk payloads on the wire and in protocol.
 - Client input, sound timing and parameters, food, swing, wheel and crash report text.
 - Rendering of camera, fog, light curve, ambient occlusion, sky angle, HUD, animation and entity
   order; widened float sky colour.
@@ -162,7 +165,7 @@ change, so an optimization there needs its own proof.
 - Fused or widened floating point in `Entity.moveEntity` (step-up test and walked distance), on the
   server and the client.
 - Float rounding in the render star field and other sub-pixel vertex math.
-- 1.2.5 entity tracker update order (normalized on the wire, unrecorded in protocol).
+- Entity tracker update order in both games (normalized on the wire, unrecorded in protocol).
 - Exception message text (kick reasons; only crash report text is seen).
 - Garbage collection timing of `RegionFileCache` soft references in 1.2.5 (the defect has no effect
   there; Beta sees it).

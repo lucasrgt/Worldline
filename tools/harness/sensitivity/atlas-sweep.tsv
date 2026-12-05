@@ -201,7 +201,7 @@ b1.7.3	protocol	proto-b173-drop-block-meta	dropped-packet-field	detected	m115-le
 b1.7.3	protocol	proto-b173-extra-rng	rng-draw	survived	m153-dispenser-eject	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
 b1.7.3	protocol	proto-b173-health-field	dropped-packet-field	detected	m258-bread-eat	-
 b1.7.3	protocol	proto-b173-light-order	light-order	survived	m112-fixed-seed-lighting	commutes-or-settled: 1.2.5 updates Sky and Block light synchronously and the two planes commute; Beta traces outside lighting hash settled light. Beta mid-drain order is detected by lighting (light-pair) and the opt-in observe-light-updates key.
-b1.7.3	protocol	proto-b173-lz-clinit	class-init-order	detected	m127-cross-chunk-redstone-recovery	-
+b1.7.3	protocol	proto-b173-lz-clinit	class-init-order	survived	m127-cross-chunk-redstone-recovery	non-reproducing: The one failing smoke (m115, m127) passed again on rerun; data-driven smokes assert outcomes, and server simulation, saves and lighting detect the same defect where it applies.
 b1.7.3	protocol	proto-b173-lz-entity-order	entity-list-order	survived	m115-lever-activation	covered-elsewhere: One swapped update order; these traces keep final saved state or normalize tracker motion (N6). server-simulation, lighting, render detect it.
 b1.7.3	protocol	proto-b173-lz-exc-text	exception-text	not-activated	m115-lever-activation	unreached-or-unrecorded: Exception text reaches play only through the kick reason sent to the failing connection; no case of this domain records it.
 b1.7.3	protocol	proto-b173-lz-fma	float-fma	survived	m444-remaining-mob-drops-rest	below-observation: Entity.moveEntity fuses x*x+z*z for the step-up test and distanceWalked; a last-bit change moves a decision only on an exact boundary, and no frozen state records the values.
@@ -209,7 +209,7 @@ b1.7.3	protocol	proto-b173-lz-gc-ref	gc-reference-timing	survived	m115-lever-act
 b1.7.3	protocol	proto-b173-lz-overflow	integer-overflow	survived	m115-lever-activation	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
 b1.7.3	protocol	proto-b173-lz-resize	collection-resize	not-activated	m115-lever-activation	not-reached-or-unrecorded: Mob spawning walks the eligible-chunk set only with mobs on; server-simulation and 1.2.5 saves detect it.
 b1.7.3	protocol	proto-b173-lz-tick-tie	scheduled-tick-tie	survived	m115-lever-activation	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
-b1.7.3	protocol	proto-b173-lz-tracker-iter	hash-iteration-order	detected	m115-lever-activation	-
+b1.7.3	protocol	proto-b173-lz-tracker-iter	hash-iteration-order	survived	m115-lever-activation	non-reproducing: The one failing smoke (m115, m127) passed again on rerun; data-driven smokes assert outcomes, and server simulation, saves and lighting detect the same defect where it applies.
 b1.7.3	protocol	proto-b173-slot-count	dropped-packet-field	detected	m67-chest-retrieval	-
 b1.7.3	protocol	proto-b173-swap-block-xz	swapped-field	detected	m115-lever-activation	-
 b1.7.3	protocol	proto-b173-tick-delay	off-by-one-tick	survived	m116-redstone-wire-power	black-box: Protocol and wire assert observable outcomes; server-simulation detects the same defect.
