@@ -30,6 +30,7 @@ public final class NetherPortalRoundtripSmoke {
     PlayerPose pose;
     int column;
     try {
+      B173LevelDatSpawn.seed(workspace.resolve("world/level.dat"), seed, 24, 64, 0);
       server.boot();
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, new int[] {0, 1, 2},
           new int[] {1, 49, 259}, new int[] {16, 14, 1}, new int[] {0, 0, 0});
@@ -81,12 +82,8 @@ public final class NetherPortalRoundtripSmoke {
       Portal portal = find(netherWorld, pose);
       require(
           frame(netherWorld, portal) == 14 && sky(nether) == 0, "generated Nether portal drift");
-      double tx = portal.minX + 0.5D, tz = portal.minZ + 0.5D, ty = portal.minY;
-      if (portal.maxX > portal.minX)
-        tz += 2.5D;
-      else
-        tx += 2.5D;
-      pose = B173FixtureSupport.stepMove(actor, pose, tx, ty, tz, 2, 4);
+      pose = B173FixtureSupport.leavePortal(
+          actor, netherWorld, pose, portal.minX, portal.maxX, portal.minY, portal.minZ, portal.maxZ);
       require(actor.dimension() == -1, "left portal changed dimension early");
       worldline.test.WorldlineSmokeAwait.observe(actor, cooldownTicks);
       double enterX = portal.minX + 0.5D, enterZ = portal.minZ + 0.5D;
