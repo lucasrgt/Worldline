@@ -1,0 +1,32 @@
+lockstep-script 3
+# Exercises C2S 0xE6 (Packet230ModLoader) delivery to mod_WorldlineProbe.HandlePacket via mpkt:
+# a populated payload (ints, float, strings) and an empty-arrays payload.
+seed 17320110707
+rand-seed 17320110751
+dist-seed 17320110752
+math-seed 17320110753
+entity-seed 17320110754
+container-seed 17320110755
+nether-rand-seed 17320110756
+nether-dist-seed 17320110757
+mobs 0
+preload 196
+anchor none
+ticks 20
+digest-every 20
+loader fabric-loader-0.19.3 73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958
+loader calamus-intermediary-gen2-b1.7.3 534b5afd5e53f1cfb9cdd40265eccd18915b959cbb4495271b6243553a9c3dd7
+loader asm-9.10.1 ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb
+loader asm-analysis-9.10.1 dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc
+loader asm-commons-9.10.1 6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895
+loader asm-tree-9.10.1 3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b
+loader asm-util-9.10.1 1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c
+loader sponge-mixin-0.17.3 9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12f53fae89d99d41
+mod lazuli-loader-server-b1.7.3 6796840ef602ba1d8a20e5517bf43689217a338530b9ef64bd458ef249736e52
+mod worldline-probe-modloader-server d45c274f4e00133c963e09587cbaa07defba9bfaf0d5e91a156bd4a45094154e
+mod-config a2e7a2e5b2f825f757018e41a698f4cff63465189030b89543296c16d07bf64c
+mod-seed 17320110758
+@ 1 login 0 probe 1
+@ 8 mpkt 0 modloadermp:1700460544/1 00000004000000d200002eea0000006e00000001000000013f8000000000000200000014776f726c646c696e653a70726f62655f70696e67000000086332735f74657374
+@ 12 mpkt 0 modloadermp:1700460544/1 000000000000000000000000
+@ 16 logout 0
