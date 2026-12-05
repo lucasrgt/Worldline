@@ -39,7 +39,7 @@ public final class ShovelSoftBreaksSmoke {
     try {
       server.boot();
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, new int[] {0, 1, 2, 3, 4, 5},
-          new int[] {1, 3, 12, 13, 82, 284}, new int[] {32, 1, 1, 1, 1, 1},
+          new int[] {1, 3, 12, 13, 82, 284}, new int[] {32, 1, 1, 12, 1, 1},
           new int[] {0, 0, 0, 0, 0, 0});
       actor.connect();
       actor.synchronizePose();
@@ -81,26 +81,37 @@ public final class ShovelSoftBreaksSmoke {
   }
   private static String harvest(B173WireClient a, BlockPosition support, int placeSlot,
       int shovelSlot, int id, RemoteItemStack expected) throws Exception {
-    a.selectHeldSlot(placeSlot);
-    BlockPosition cell = place(a, support, BlockFace.UP, id);
-    require(a.sustainTicks(5).blockAt(cell.x(), cell.y(), cell.z()).equals(new BlockState(id, 0)),
-        "live block " + id + " drift");
-    a.selectHeldSlot(shovelSlot);
-    a.beginBreak(cell);
-    a.sustainTicks(5);
-    a.finishBreak(cell);
-    a.awaitBlock(cell, AIR);
-    RemoteDroppedItem drop = worldline.test.WorldlineSmokeAwait.awaitEntity(a, () -> {
-      RemoteDroppedItem candidate = a.peekDroppedItem(expected);
-      return candidate == null && id == 13 ? a.peekDroppedItem(FLINT) : candidate;
-    }, value -> value != null, "shovel drop " + id, 40);
-    require(drop != null && drop.item().legacyId() > 0 && drop.item().count() >= 1
-            && a.sustainTicks(1).blockAt(cell.x(), cell.y(), cell.z()).equals(AIR),
-        "Packet21 drop or cell " + id + "->0 absent");
-    String name = id == 3 ? "dirt" : id == 12 ? "sand" : id == 13 ? "gravel" : "clay";
-    return name + "=" + cell.x() + ":" + cell.y() + ":" + cell.z() + ":" + id
-        + ":0->0:0,drop=packet21-" + drop.item().legacyId() + ":" + drop.item().count() + ":"
-        + drop.item().damage();
+    int[] seenFlint = {-1};
+    int maxTries = id == 13 ? 12 : 1;
+    for (int attempt = 0; attempt < maxTries; attempt++) {
+      a.selectHeldSlot(placeSlot);
+      BlockPosition cell = place(a, support, BlockFace.UP, id);
+      require(a.sustainTicks(5).blockAt(cell.x(), cell.y(), cell.z()).equals(new BlockState(id, 0)),
+          "live block " + id + " drift");
+      a.selectHeldSlot(shovelSlot);
+      a.beginBreak(cell);
+      a.sustainTicks(5);
+      a.finishBreak(cell);
+      a.awaitBlock(cell, AIR);
+      RemoteDroppedItem drop = worldline.test.WorldlineSmokeAwait.awaitEntity(a, () -> {
+        RemoteDroppedItem candidate = a.peekDroppedItem(expected);
+        if (candidate != null || id != 13)
+          return candidate;
+        RemoteDroppedItem flint = a.peekDroppedItem(FLINT);
+        return flint != null && flint.entityId() != seenFlint[0] ? flint : null;
+      }, value -> value != null, "shovel drop " + id, 40);
+      require(drop != null && drop.item().legacyId() > 0 && drop.item().count() >= 1
+              && a.sustainTicks(1).blockAt(cell.x(), cell.y(), cell.z()).equals(AIR),
+          "Packet21 drop or cell " + id + "->0 absent");
+      if (drop.item().equals(expected)) {
+        String name = id == 3 ? "dirt" : id == 12 ? "sand" : id == 13 ? "gravel" : "clay";
+        return name + "=" + cell.x() + ":" + cell.y() + ":" + cell.z() + ":" + id
+            + ":0->0:0,drop=packet21-" + drop.item().legacyId() + ":" + drop.item().count() + ":"
+            + drop.item().damage();
+      }
+      seenFlint[0] = drop.entityId();
+    }
+    throw new IllegalStateException("expected shovel drop absent after bounded gravel tries");
   }
   private static BlockPosition foundation(RemoteChunkSnapshot q, int cx, int cz) {
     for (int x = 4; x <= 11; x++)

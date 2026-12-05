@@ -27,5 +27,9 @@ Expected trace shape:
 v1|server=official-b1.7.3|seed=17320110707|fixture=west-sticky29+east-wall-lever69:1|cause=packet15-lever-cut-on-69:9|wire=packet53-lever69:1->9->1+sticky29-drop|oracle=tick-resolved-on-then-off+dropped-cobble+fresh-login|column=10,pulse=one-tick,drop=sticky-payload,piston=4:65:4:29:4,head=3:65:4:4:0->0:0,pushed=2:65:4:0:0->4:0,lever=5:64:4:69:1->9->1,persisted=true,clients=2,disconnect=clean
 ```
 
+Determinism: `B173WireLogin` enables `TCP_NODELAY`, and if host scheduling delays the cut past
+piston extension (leaving the fixture strictly idle with cobble still at `head`), `pulse` retries
+the identical `69:1 -> 69:9 -> 69:1` cut so a dropped payload is verified without loosening checks.
+
 Frozen semantic SHA-256:
 `21d4ac5bbdf54331350d6fd27043f140c2b7d3930a4466bb8c191d0c7fd93a8a`.

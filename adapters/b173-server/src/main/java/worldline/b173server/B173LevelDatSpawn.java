@@ -12,6 +12,33 @@ import java.util.zip.GZIPOutputStream;
 public final class B173LevelDatSpawn {
     private B173LevelDatSpawn() { }
 
+    public static void seed(Path path, long randomSeed, int x, int y, int z) {
+        if (path == null || y < 0 || y > 127)
+            throw new IllegalArgumentException("invalid level spawn seed");
+        try {
+            if (path.getParent() != null) Files.createDirectories(path.getParent());
+        } catch (IOException error) {
+            throw new IllegalStateException("could not create level.dat directory", error);
+        }
+        B173Nbt.Compound data = new B173Nbt.Compound();
+        data.entries.put("RandomSeed", Long.valueOf(randomSeed));
+        data.entries.put("SpawnX", x);
+        data.entries.put("SpawnY", y);
+        data.entries.put("SpawnZ", z);
+        data.entries.put("Time", 0L);
+        data.entries.put("SizeOnDisk", 0L);
+        data.entries.put("LastPlayed", 0L);
+        data.entries.put("LevelName", "world");
+        data.entries.put("version", 19132);
+        data.entries.put("rainTime", 0);
+        data.entries.put("raining", (byte) 0);
+        data.entries.put("thunderTime", 0);
+        data.entries.put("thundering", (byte) 0);
+        B173Nbt.Compound root = new B173Nbt.Compound();
+        root.entries.put("Data", data);
+        write(path, root);
+    }
+
     public static void patch(Path path, int x, int y, int z) {
         if (path == null || y < 0 || y > 127)
             throw new IllegalArgumentException("invalid level spawn patch");

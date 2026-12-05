@@ -25,7 +25,7 @@ public final class SquidInkSetSmoke {
         "squid-ink-set identity drift");
     Duration timeout = Duration.ofSeconds(600);
     B173DedicatedServer server =
-        B173DedicatedServer.animals(jar, workspace, port, seed, timeout, 3, true);
+        B173DedicatedServer.animals(jar, workspace, port, seed, timeout, 7, true);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, user, timeout);
     BlockPosition top, water;
     int column, fluid;
@@ -51,7 +51,7 @@ public final class SquidInkSetSmoke {
       }
       require(column >= 1 && actor.health() >= 8, "surface dock escaped water column");
       worldline.test.WorldlineSmokeAwait.observe(actor, 200);
-      RemoteDroppedItem ink = killUntil(actor);
+      RemoteDroppedItem ink = killUntil(actor, top);
       require(ink.item().legacyId() == 351 && ink.item().damage() == 0,
           "squid Packet21 ink sac 351:0 absent");
       actor.close();
@@ -71,16 +71,18 @@ public final class SquidInkSetSmoke {
       server.close();
     }
   }
-  private static RemoteDroppedItem killUntil(B173WireClient a) {
+  private static RemoteDroppedItem killUntil(B173WireClient a, BlockPosition top) {
     RemoteDroppedItem found = null;
     int kills = 0;
     while (found == null) {
       require(++kills <= 8, "official squid ink 351:0 absent after bounded kills");
+      breathe(a, top);
       RemoteMobSpawn spawn = a.awaitMobSpawn(94);
       require(spawn.legacyType() == 94 && spawn.entityId() != a.state().entityId(),
           "squid Packet24 type 94 identity drift");
       require(wet(a, spawn), "squid Packet24 spawn escaped water habitat");
-      kill(a, spawn);
+      kill(a, spawn, top);
+      breathe(a, top);
       found = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(
           a, () -> ink(a), value -> value != null, "squid ink drop", 20);
     }
@@ -88,7 +90,7 @@ public final class SquidInkSetSmoke {
         found.item().legacyId() == 351 && found.item().damage() == 0, "squid Packet21 351:0 drift");
     return found;
   }
-  private static void kill(B173WireClient a, RemoteMobSpawn spawn) {
+  private static void kill(B173WireClient a, RemoteMobSpawn spawn, BlockPosition top) {
     int entity = spawn.entityId();
     double x = spawn.x(), y = spawn.y(), z = spawn.z();
     for (int hit = 0; hit < 24 && B173ShearsAccess.peekDeath(a, entity) == null; hit++) {
@@ -98,26 +100,74 @@ public final class SquidInkSetSmoke {
         y = move.toY();
         z = move.toZ();
       }
-      close(a, x, y, z);
+      close(a, x, y, z, top);
       if (B173ShearsAccess.peekDeath(a, entity) != null)
         break;
       strike(a, entity);
+      if (hit % 4 == 3)
+        breathe(a, top);
     }
+    breathe(a, top);
     RemoteMobDeath death = a.awaitMobDeath(entity);
     require(death.entityId() == entity && death.deathStatus() == 3 && death.destroyPacket() == 29,
         "squid Packet38/29 death drift");
   }
-  private static void close(B173WireClient a, double x, double y, double z) {
-    for (int n = 0; n < 24; n++) {
+  private static void close(B173WireClient a, double x, double y, double z, BlockPosition top) {
+    go(a, top, x, y, z, 2.5D, 2.2D);
+  }
+  private static void breathe(B173WireClient a, BlockPosition top) {
+    PlayerPose p = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
+    go(a, top, p.x(), Math.max(p.y(), top.y() + 1.0D), p.z(), 0.1D, 0.05D);
+    if (a.moveAndObserve(0D, 0D, 0D, 1).resulting().y() < top.y() + 0.5D)
+      go(a, top, top.x() + 0.5D, top.y() + 1.0D, top.z() + 0.5D, 0.45D, 0.05D);
+  }
+  private static void go(B173WireClient a, BlockPosition top, double tx, double ty, double tz,
+      double stop, double diveHoriz) {
+    RemoteWorldView view = worldline.test.WorldlineSmokeAwait.observe(a, 1);
+    for (int n = 0; n < 280; n++) {
       heal(a);
       PlayerPose here = a.moveAndObserve(0D, 0D, 0D, 1).resulting();
-      double dx = x - here.x(), dy = y - here.y(), dz = z - here.z(),
-             dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (dist <= 2.5D)
+      double dx = tx - here.x(), dy = ty - here.y(), dz = tz - here.z();
+      double horiz = Math.sqrt(dx * dx + dz * dz), dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (dist <= stop)
         return;
-      double s = Math.min(1D, 2.0D / dist);
-      a.moveAndObserve(dx * s, dy * s, dz * s, 2);
+      if (horiz > diveHoriz) {
+        if (here.y() < top.y() + 0.9D && clear(view, here.x(), here.y() + 0.75D, here.z())) {
+          a.moveAndObserve(0D, Math.min(0.75D, top.y() + 1.0D - here.y()), 0D, 1);
+          continue;
+        }
+        double s = Math.min(1D, 0.75D / horiz);
+        double mx = dx * s, mz = dz * s;
+        if (clear(view, here.x() + mx, here.y(), here.z() + mz))
+          a.moveAndObserve(mx, 0D, mz, 1);
+        else if (here.y() < 120D && clear(view, here.x(), here.y() + 0.8D, here.z()))
+          a.moveAndObserve(0D, 0.8D, 0D, 1);
+        else
+          return;
+        continue;
+      }
+      double s = Math.min(1D, 0.75D / dist);
+      double mx = dx * s, my = dy * s, mz = dz * s;
+      if (clear(view, here.x() + mx, here.y() + my, here.z() + mz))
+        a.moveAndObserve(mx, my, mz, 1);
+      else if (Math.abs(my) > 0.05D && clear(view, here.x(), here.y() + my, here.z()))
+        a.moveAndObserve(0D, my, 0D, 1);
+      else
+        return;
     }
+  }
+  private static boolean clear(RemoteWorldView v, double x, double y, double z) {
+    return open(v, x - 0.3D, y, z - 0.3D) && open(v, x + 0.3D, y, z - 0.3D)
+        && open(v, x - 0.3D, y, z + 0.3D) && open(v, x + 0.3D, y, z + 0.3D);
+  }
+  private static boolean open(RemoteWorldView v, double x, double y, double z) {
+    int bx = (int) Math.floor(x), by = (int) Math.floor(y), bz = (int) Math.floor(z);
+    for (int dy = 0; dy <= 1; dy++) {
+      int id = by + dy < 0 || by + dy > 127 ? 1 : v.blockAt(bx, by + dy, bz).legacyId();
+      if (id != 0 && !water(id))
+        return false;
+    }
+    return true;
   }
   private static void strike(B173WireClient a, int entity) {
     heal(a);

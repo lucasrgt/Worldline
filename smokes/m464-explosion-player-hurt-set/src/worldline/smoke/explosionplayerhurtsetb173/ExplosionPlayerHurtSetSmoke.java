@@ -68,7 +68,7 @@ public final class ExplosionPlayerHurtSetSmoke {
       server.close();
     }
     B173SpawnerSeed.entity(workspace, spawner, "Creeper");
-    B173PlayerSeed.writeInventory(workspace, user, top.x() + 3.2D, top.y() + 1.0D, top.z() + 0.5D,
+    B173PlayerSeed.writeInventory(workspace, user, top.x() + 2.3D, top.y() + 1.0D, top.z() + 0.5D,
         new int[] {0, 1, 2, 3, 4, 5}, new int[] {1, 46, 259, 322, 52, 49},
         new int[] {32, 1, 1, 2, 1, 4}, new int[] {0, 0, 0, 0, 0, 0});
     server = B173DedicatedServer.monsters(jar, workspace, port, seed, timeout, 3, true);
@@ -80,10 +80,18 @@ public final class ExplosionPlayerHurtSetSmoke {
       require(actor.awaitHealth(20) == 20, "creeper-phase health drift health=" + actor.health());
       worldline.test.WorldlineSmokeAwait.observe(actor, 65);
       server.setTime(14000L);
-      pose = actor.moveAndObserve(0D, 0D, 0D, 2).resulting();
+      pose = actor.moveAndObserve(-0.8D, 0D, 0D, 2).resulting();
       RemoteMobSpawn creeper = actor.awaitMobSpawn(50);
       require(creeper.legacyType() == 50 && creeper.entityId() != actor.state().entityId(),
           "creeper Packet24 type50 identity drift");
+      if (creeper.y() >= top.y() + 0.5D) {
+        double cxTarget = Math.max(top.x() - 1.5D, Math.min(top.x() + 2.5D, creeper.x()));
+        double czTarget = Math.max(top.z() - 1.5D, Math.min(top.z() + 2.5D, creeper.z()));
+        double dx = cxTarget - pose.x(), dz = czTarget - pose.z(), dist = Math.hypot(dx, dz);
+        if (dist > 2.4D && dist <= 9D)
+          pose = actor.moveAndObserve(dx * (dist - 2.0D) / dist, 0D, dz * (dist - 2.0D) / dist, 2)
+                     .resulting();
+      }
       int before = actor.health();
       explosion = actor.awaitExplosion();
       require(

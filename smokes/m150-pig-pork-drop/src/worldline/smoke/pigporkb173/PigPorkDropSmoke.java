@@ -73,36 +73,41 @@ public final class PigPorkDropSmoke {
       observer.awaitRemoteChunk(cx, cz);
       actor.selectHeldSlot(2);
       place(actor, top, BlockFace.UP, 52);
-      while (pork == null) {
-        require(++kills <= 19, "official pork drop absent after bounded kills");
-        RemoteMobSpawn spawn = B173PigBehavior.spawn(actor), peer = B173PigBehavior.spawn(observer);
-        require(spawn.equals(peer), "peer pig spawn drift");
-        RemoteMobMovement move = B173PigBehavior.observedHorizontal(actor),
-                          peerMove = B173PigBehavior.observedHorizontal(observer);
-        require(move.entityId() == spawn.entityId() && peerMove.entityId() == spawn.entityId(),
-            "observed pig movement identity drift");
-        int sword = find(actor.inventory(), 276);
-        require(sword >= 36, "diamond sword absent");
-        actor.selectHeldSlot(sword - 36);
-        B173PigBehavior.approach(actor, spawn);
-        actor.attackObservedMob();
-        worldline.test.WorldlineSmokeAwait.observe(actor, 5);
-        actor.attackObservedMob();
-        RemoteMobDeath death = actor.awaitObservedMobDeath(),
-                       peerDeath = observer.awaitObservedMobDeath();
-        require(
-            death.equals(peerDeath) && death.entityId() == spawn.entityId() && death.hurtObserved(),
-            "peer pig death drift");
-        RemoteDroppedItem
-            found = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(
-                actor, () -> B173PigBehavior.pork(actor), value -> value != null, "pork drop", 20),
-            peerFound = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(observer,
-                () -> B173PigBehavior.pork(observer), value -> value != null, "peer pork drop", 20);
-        if (found != null) {
+      AutoCloseable keep = B173PigBehavior.keepAlive(observer);
+      try {
+        while (pork == null) {
+          require(++kills <= 19, "official pork drop absent after bounded kills");
+          RemoteMobSpawn spawn = B173PigBehavior.spawn(actor), peer = B173PigBehavior.spawn(observer);
+          require(spawn.equals(peer), "peer pig spawn drift");
+          RemoteMobMovement move = B173PigBehavior.observedHorizontal(actor),
+                            peerMove = B173PigBehavior.observedHorizontal(observer);
+          require(move.entityId() == spawn.entityId() && peerMove.entityId() == spawn.entityId(),
+              "observed pig movement identity drift");
+          int sword = find(actor.inventory(), 276);
+          require(sword >= 36, "diamond sword absent");
+          actor.selectHeldSlot(sword - 36);
+          B173PigBehavior.approach(actor, spawn);
+          actor.attackObservedMob();
+          worldline.test.WorldlineSmokeAwait.observe(actor, 5);
+          actor.attackObservedMob();
+          RemoteMobDeath death = actor.awaitObservedMobDeath(),
+                         peerDeath = observer.awaitObservedMobDeath();
           require(
-              found.equals(peerFound) && found.item().legacyId() == 319, "peer pork drop drift");
-          pork = found;
+              death.equals(peerDeath) && death.entityId() == spawn.entityId() && death.hurtObserved(),
+              "peer pig death drift");
+          RemoteDroppedItem
+              found = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(
+                  actor, () -> B173PigBehavior.pork(actor), value -> value != null, "pork drop", 20),
+              peerFound = worldline.test.WorldlineSmokeAwait.awaitEntityOrNull(observer,
+                  () -> B173PigBehavior.pork(observer), value -> value != null, "peer pork drop", 20);
+          if (found != null) {
+            require(
+                found.equals(peerFound) && found.item().legacyId() == 319, "peer pork drop drift");
+            pork = found;
+          }
         }
+      } finally {
+        keep.close();
       }
       actor.close();
       observer.close();

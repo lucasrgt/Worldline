@@ -18,13 +18,15 @@ public final class B173GhastFireballPunch {
 
     public static B173EntityVelocity awaitRedirect(B173WireClient actor, RemoteMobSpawn ghast) {
         int shot = 0;
-        while (shot < 4) {
+        while (shot < 12) {
             RemoteObjectSpawn ball = B173GhastFireballHit.fireball(actor, ghast);
-            B173EntityVelocity velocity = punchOne(actor, ball);
-            if (velocity != null) return velocity;
-            if (actor.health() <= 0)
-                throw new IllegalStateException("ghast fireball punch killed the actor");
-            shot++;
+            if (!actor.channel().inbound().objects().isDestroyed(ball.entityId())) {
+                B173EntityVelocity velocity = punchOne(actor, ball);
+                if (velocity != null) return velocity;
+                if (actor.health() <= 0)
+                    throw new IllegalStateException("ghast fireball punch killed the actor");
+                shot++;
+            }
         }
         throw new IllegalStateException("ghast fireball punch Packet28 redirect absent");
     }
@@ -34,7 +36,10 @@ public final class B173GhastFireballPunch {
             throw new IllegalStateException("ghast fireball punch identity drift");
         int health = actor.health();
         int tick = 0;
+        B173ObjectTracker objects = actor.channel().inbound().objects();
         while (tick < 80) {
+            if (objects.isDestroyed(ball.entityId()) || (tick >= 20 && objects.hasPending(63)))
+                return null;
             actor.look(0.0F, -90.0F);
             actor.attackMob(ball.entityId());
             actor.sustainTicks(1);

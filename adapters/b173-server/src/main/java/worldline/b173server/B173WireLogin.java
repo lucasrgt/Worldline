@@ -16,6 +16,7 @@ final class B173WireLogin {
         try {
             socket.connect(new InetSocketAddress(host, port), timeoutMillis);
             socket.setSoTimeout(timeoutMillis);
+            socket.setTcpNoDelay(true);
             DataInputStream input = new DataInputStream(socket.getInputStream());
             DataOutputStream output = new DataOutputStream(socket.getOutputStream());
             output.writeByte(2);

@@ -35,13 +35,17 @@ public final class B173PigmanAngerAccess {
     }
 
     public static void pad(B173WireClient actor, BlockPosition center) throws Exception {
-        BlockFace[] faces = { BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST };
-        for (int i = 0; i < faces.length; i++) {
-            BlockPosition next = faces[i].adjacent(center);
-            if (air(actor, next)) place(actor, center, faces[i], 87);
-            BlockPosition far = faces[i].adjacent(next);
-            if (air(actor, far)) place(actor, next, faces[i], 87);
+        extend(actor, center, BlockFace.NORTH, 2);
+        extend(actor, center, BlockFace.SOUTH, 2);
+        for (int dz = -2; dz <= 2; dz++) {
+            BlockPosition row = new BlockPosition(center.x(), center.y(), center.z() + dz);
+            extend(actor, row, BlockFace.WEST, 2);
+            extend(actor, row, BlockFace.EAST, 2);
         }
+    }
+
+    private static void extend(B173WireClient actor, BlockPosition p, BlockFace f, int n) throws Exception {
+        for (int i = 0; i < n; i++) p = air(actor, f.adjacent(p)) ? place(actor, p, f, 87) : f.adjacent(p);
     }
 
     public static BlockPosition place(B173WireClient actor, BlockPosition support, BlockFace face, int id)
@@ -91,16 +95,16 @@ public final class B173PigmanAngerAccess {
     }
 
     private static void aggro(B173WireClient actor, int other) {
-        PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
-        for (int n = 0; n < 32; n++) {
+        B173MobTracker mobs = actor.channel().inbound().mobs();
+        for (int n = 0; n < 240; n++) {
+            PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
             if (actor.health() == 0) throw new IllegalStateException("actor died during pigman anger");
             if (actor.health() < 20) return;
-            RemoteMobMovement move = actor.awaitMobMovement(other);
-            double from = dist(move.fromX(), move.fromZ(), here.x(), here.z());
-            double to = dist(move.toX(), move.toZ(), here.x(), here.z());
-            if (to + 0.15D < from || actor.health() < 20) return;
-            actor.sustainTicks(5);
-            here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+            RemoteMobMovement m = mobs.takeMovement(other);
+            if (m != null && dist(m.toX(), m.toZ(), here.x(), here.z()) + 0.15D
+                    < dist(m.fromX(), m.fromZ(), here.x(), here.z())) return;
+            double[] pos = mobs.position(other);
+            if (n % 30 == 25 && pos != null) B173AirPath.moveNear(actor, pos[0], pos[1], pos[2], 3D);
         }
         throw new IllegalStateException("nearby pigman did not pursue or hurt the actor");
     }

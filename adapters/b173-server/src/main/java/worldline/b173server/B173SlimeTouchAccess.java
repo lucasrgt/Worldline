@@ -12,6 +12,9 @@ import worldline.api.RemoteWorldView;
 public final class B173SlimeTouchAccess {
     public static final int TYPE = 55;
 
+    private static final java.util.WeakHashMap<B173WireClient, long[]> CLOCK =
+            new java.util.WeakHashMap<>();
+
     private B173SlimeTouchAccess() {}
 
     public static boolean slimeChunk(long seed, int cx, int cz) {
@@ -42,9 +45,29 @@ public final class B173SlimeTouchAccess {
     }
 
     public static RemoteMobSpawn pollNatural(B173WireClient client) {
-        client.sustainTicks(1);
+        long[] state = CLOCK.computeIfAbsent(client, ignored -> new long[] {worldTime(client), 0L});
+        if (state[1] <= 0L) {
+            for (int wait = 0; wait < 200; wait++) {
+                client.sustainTicks(1);
+                RemoteMobSpawn spawn = client.channel().inbound().mobs().take(TYPE);
+                if (ok(spawn, client)) return spawn;
+                long now = worldTime(client);
+                if (now > state[0]) {
+                    state[1] += Math.min(now - state[0], 40L);
+                    state[0] = now;
+                    break;
+                }
+            }
+            if (state[1] <= 0L) state[1] = 1L;
+        }
+        state[1]--;
         RemoteMobSpawn spawn = client.channel().inbound().mobs().take(TYPE);
-        return spawn != null && spawn.legacyType() == TYPE && spawn.y() < 16D ? spawn : null;
+        return ok(spawn, client) ? spawn : null;
+    }
+
+    private static long worldTime(B173WireClient client) {
+        try { return client.channel().inbound().worldTime(); }
+        catch (IllegalStateException absent) { return 0L; }
     }
 
     public static int size(B173WireClient client, RemoteMobSpawn spawn) {

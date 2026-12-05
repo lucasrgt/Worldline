@@ -20,4 +20,8 @@ region=-5:5:-5:5,chunks=121,dungeon=spawner+linked-chest,loot=nonempty-packet100
 The exact position and loot hashes are frozen by the qualified signature. This boundary does not
 generalize to arbitrary seeds, expose the spawner tile's `EntityId`, or claim a loot probability.
 
+Determinism: the generator server boots with `viewDistance=7` (`15x15 = 225 <= 256` chunks) and
+sustains ticks until `-5..5` arrives so outer-neighbor chunks (`±6`) always populate boundary
+dungeons (`(-5,-5)` and `(5,-5)`) regardless of random `World.generateSpawnPoint` offset.
+
 Frozen trace SHA-256: `546390d97d39a29b825727f8264038033d7e8144f284200a1a8819069ebd78a8`.

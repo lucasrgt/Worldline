@@ -1,6 +1,8 @@
 package worldline.b173server;
 
 import java.util.Random;
+import worldline.api.BlockFace;
+import worldline.api.BlockPosition;
 import worldline.api.PlayerPose;
 import worldline.api.RemoteInventoryView;
 import worldline.api.RemoteMobDeath;
@@ -52,11 +54,9 @@ public final class B173SlimeAccess {
       heal(client);
       client.sustainTicks(1);
       RemoteMobSpawn spawn = takeSpawn(client, TYPE);
-      if (ok(spawn, client)) {
-        double dx = spawn.x() - x, dy = spawn.y() - y, dz = spawn.z() - z;
-        if (dx * dx + dy * dy + dz * dz <= 25D)
-          return spawn;
-      }
+      if (ok(spawn, client) && spawn.x() >= x - 3.8D && spawn.x() <= x + 3.7D
+          && spawn.z() >= z - 3.8D && spawn.z() <= z + 3.7D && Math.abs(spawn.y() - y) <= 1.5D)
+        return spawn;
     }
     throw new IllegalStateException("nearby Packet24 type 55 slime absent after " + seconds + "s");
   }
@@ -67,7 +67,9 @@ public final class B173SlimeAccess {
   }
 
   private static boolean boxFree(RemoteWorldView view, double x, double y, double z) {
-    return free(view, x - 0.31D, y, z - 0.31D) && free(view, x + 0.31D, y, z - 0.31D)
+    int bx = (int) Math.floor(x), by = (int) Math.floor(y), bz = (int) Math.floor(z);
+    return view.blockAt(bx, by - 1, bz).legacyId() != 0
+        && free(view, x - 0.31D, y, z - 0.31D) && free(view, x + 0.31D, y, z - 0.31D)
         && free(view, x - 0.31D, y, z + 0.31D) && free(view, x + 0.31D, y, z + 0.31D);
   }
 
@@ -100,8 +102,10 @@ public final class B173SlimeAccess {
   }
 
   public static double[] kill(B173WireClient client, RemoteMobSpawn spawn) {
-    int entity = spawn.entityId();
+    int entity = spawn.entityId(), hits = 0;
     double x = spawn.x(), y = spawn.y(), z = spawn.z();
+    if (client.channel().inbound().mobs().hurtCount(entity) > 0)
+      return null;
     for (int hit = 0; hit < 16; hit++) {
       RemoteMobMovement move;
       while ((move = client.channel().inbound().mobs().takeMovement(entity)) != null) {
@@ -114,11 +118,26 @@ public final class B173SlimeAccess {
       if (client.channel().inbound().mobs().dying(entity) || B173ShearsAccess.peekDeath(client, entity) != null)
         break;
       close(client, x, y, z);
-      if (client.channel().inbound().mobs().dying(entity))
-        break;
+      if (hit == 0)
+        client.sustainTicks(1, true);
+      if (client.channel().inbound().mobs().hurtCount(entity) != hits)
+        return null;
+      if (client.channel().inbound().mobs().dying(entity)
+          || B173ShearsAccess.peekDeath(client, entity) != null)
+        return hits == 0 ? null : finishDeath(client, entity, x, y, z);
       strike(client, entity);
+      int after = client.channel().inbound().mobs().hurtCount(entity);
+      if (after > hits + 1)
+        return null;
+      hits = after;
     }
-    if (!client.channel().inbound().mobs().dying(entity) && B173ShearsAccess.peekDeath(client, entity) == null)
+    return finishDeath(client, entity, x, y, z);
+  }
+
+  private static double[] finishDeath(
+      B173WireClient client, int entity, double x, double y, double z) {
+    if (!client.channel().inbound().mobs().dying(entity)
+        && B173ShearsAccess.peekDeath(client, entity) == null)
       return null;
     RemoteMobDeath death = client.awaitMobDeath(entity);
     if (death.entityId() != entity || !death.hurtObserved())
@@ -132,18 +151,61 @@ public final class B173SlimeAccess {
     return new double[] {x, y, z};
   }
 
+  public static int blockId(B173WireClient client, int x, int y, int z) {
+    return client.channel().inbound().cache().snapshot().blockAt(x, y, z).legacyId();
+  }
+
+  public static void mineAir(B173WireClient client, BlockPosition p) {
+    int slot = find(client.inventory(), 278);
+    if (slot < 36)
+      throw new IllegalStateException("diamond pickaxe lost");
+    client.selectHeldSlot(slot - 36);
+    for (int t = 0; t < 4; t++) {
+      int id = blockId(client, p.x(), p.y(), p.z());
+      if (id == 0 || id == 7 || (id >= 8 && id <= 11))
+        return;
+      int ticks = (id == 1 || id == 4) ? 5 : (id == 3 || id == 13 ? 13 : 9);
+      client.beginBreak(p);
+      client.sustainTicks(ticks, true);
+      client.finishBreak(p);
+      for (int w = 0; w < 15 && blockId(client, p.x(), p.y(), p.z()) != 0; w++)
+        client.sustainTicks(1, true);
+    }
+  }
+
+  public static void putBlock(
+      B173WireClient client, BlockPosition support, BlockFace face, int itemId) throws Exception {
+    int slot = find(client.inventory(), itemId);
+    if (slot < 36)
+      throw new IllegalStateException("cave block " + itemId + " exhausted");
+    client.selectHeldSlot(slot - 36);
+    B173FixtureSupport.place(client, support, face, itemId);
+  }
+
   public static void go(B173WireClient client, double x, double y, double z) {
-    stepSafe(client, x, y, z, 32, 1.5D, 1);
+    stepSafe(client, x, y, z, 32, 0.15D, 1);
   }
 
   private static void strike(B173WireClient client, int entity) {
     heal(client);
     int sword = find(client.inventory(), 268);
     if (sword < 36)
-      throw new IllegalStateException("diamond sword lost");
+      throw new IllegalStateException("wooden sword lost");
     client.selectHeldSlot(sword - 36);
+    RemoteWorldView view = client.channel().inbound().cache().snapshot();
+    PlayerPose here = client.moveAndObserve(0D, 0D, 0D, 1).resulting();
+    int bx = (int) Math.floor(here.x()), by = (int) Math.floor(here.y()), bz = (int) Math.floor(here.z());
+    while (by > 1 && view.blockAt(bx, by - 1, bz).legacyId() == 0)
+      by--;
+    for (int s = 0; s < 8 && here.y() - by > 0.005D; s++)
+      here = client.moveAndObserve(0D, -Math.min(0.45D, here.y() - by), 0D, 1).resulting();
+    boolean onFloor = Math.abs(here.y() - by) <= 0.01D;
+    if (onFloor)
+      client.moveBy(0D, -0.04D, 0D);
     client.attackMob(entity);
-    client.sustainTicks(12);
+    if (onFloor)
+      client.moveBy(0D, 0.04D, 0D);
+    client.sustainTicks(12, true);
   }
 
   private static void close(B173WireClient client, double x, double y, double z) {
@@ -160,18 +222,23 @@ public final class B173SlimeAccess {
       double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (dist <= stopDist)
         return;
-      double s = Math.min(1D, 0.65D / dist);
-      double mx = dx * s, my = Math.max(-0.5D, Math.min(0.5D, dy * s)), mz = dz * s;
+      double s = Math.min(1D, 0.45D / dist);
+      double rawMy = Math.abs(dy) < 0.05D ? 0D : dy * s;
+      double mx = dx * s, my = Math.max(-0.5D, Math.min(0.5D, rawMy)), mz = dz * s;
       if (boxFree(view, here.x() + mx, here.y() + my, here.z() + mz)) {
         client.moveAndObserve(mx, my, mz, wait);
       } else if (Math.abs(mx) > 0.05D && boxFree(view, here.x() + mx, here.y(), here.z())) {
         client.moveAndObserve(mx, 0D, 0D, wait);
       } else if (Math.abs(mz) > 0.05D && boxFree(view, here.x(), here.y(), here.z() + mz)) {
         client.moveAndObserve(0D, 0D, mz, wait);
-      } else if (boxFree(view, here.x(), here.y(), here.z() + 0.65D)) {
-        client.moveAndObserve(0D, 0D, 0.65D, wait);
-      } else if (boxFree(view, here.x() + 0.65D, here.y(), here.z())) {
-        client.moveAndObserve(0.65D, 0D, 0D, wait);
+      } else if (boxFree(view, here.x(), here.y(), here.z() + 0.45D)) {
+        client.moveAndObserve(0D, 0D, 0.45D, wait);
+      } else if (boxFree(view, here.x() + 0.45D, here.y(), here.z())) {
+        client.moveAndObserve(0.45D, 0D, 0D, wait);
+      } else if (boxFree(view, here.x(), here.y(), here.z() - 0.45D)) {
+        client.moveAndObserve(0D, 0D, -0.45D, wait);
+      } else if (boxFree(view, here.x() - 0.45D, here.y(), here.z())) {
+        client.moveAndObserve(-0.45D, 0D, 0D, wait);
       } else {
         return;
       }

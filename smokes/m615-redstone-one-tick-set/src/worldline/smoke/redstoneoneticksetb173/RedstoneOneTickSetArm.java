@@ -63,12 +63,21 @@ public final class RedstoneOneTickSetArm {
 
   RemoteWorldView pulse(B173WireClient actor) {
     actor.selectHeldSlot(4);
-    actor.activateBlock(lever, BlockFace.UP);
-    RemoteWorldView on = actor.awaitBlock(lever, LEVER_ON);
-    actor.activateBlock(lever, BlockFace.UP);
-    worldline.test.WorldlineSmokeAwait.awaitBlock(actor, lever, LEVER_OFF, 8);
-    worldline.test.WorldlineSmokeAwait.awaitBlock(actor, pushed, COBBLE, 40);
-    RemoteWorldView live = worldline.test.WorldlineSmokeAwait.awaitBlock(actor, piston, PISTON, 20);
+    RemoteWorldView on = null;
+    RemoteWorldView live = null;
+    for (int attempt = 0; attempt < 5; attempt++) {
+      actor.activateBlock(lever, BlockFace.UP);
+      on = actor.awaitBlock(lever, LEVER_ON);
+      actor.activateBlock(lever, BlockFace.UP);
+      worldline.test.WorldlineSmokeAwait.awaitBlock(actor, lever, LEVER_OFF, 8);
+      live = worldline.test.WorldlineSmokeAwait.awaitBlockOrNull(actor, pushed, COBBLE, 16);
+      if (live != null) break;
+      actor.sustainTicks(4);
+      idle(actor.sustainTicks(1), "retrying missed one-tick pulse left fixture non-idle");
+    }
+    if (live == null)
+      worldline.test.WorldlineSmokeAwait.awaitBlock(actor, pushed, COBBLE, 40);
+    live = worldline.test.WorldlineSmokeAwait.awaitBlock(actor, piston, PISTON, 20);
     require(on.blockAt(lever.x(), lever.y(), lever.z()).equals(LEVER_ON)
             && live.blockAt(piston.x(), piston.y(), piston.z()).equals(PISTON)
             && live.blockAt(pushed.x(), pushed.y(), pushed.z()).equals(COBBLE)

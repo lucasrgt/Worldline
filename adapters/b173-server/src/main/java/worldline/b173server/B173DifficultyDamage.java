@@ -21,11 +21,20 @@ public final class B173DifficultyDamage {
     public static RemoteIncomingHit strike(B173WireClient actor, RemoteMobSpawn zombie, BlockPosition station) {
         if (zombie.legacyType() != 54 || zombie.entityId() == actor.state().entityId())
             throw new IllegalArgumentException("invalid zombie strike subject");
-        station(actor, station);
-        for (int count = 0; count < 80; count++) {
+        for (int tick = 0; tick < 1200; tick++) {
             if (actor.health() < 20) return actor.awaitIncomingHit(actor.health());
-            station(actor, station);
-            actor.sustainTicks(5);
+            PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+            if (actor.health() < 20) return actor.awaitIncomingHit(actor.health());
+            double dx = station.x() + 0.5D - here.x(), dy = station.y() + 1.1D - here.y(),
+                    dz = station.z() - 1.5D - here.z();
+            double dist = Math.hypot(dx, Math.hypot(dy, dz));
+            if (dist > 0.25D) {
+                double scale = Math.min(1D, 0.25D / dist);
+                actor.moveAndObserve(dx * scale, dy * scale, dz * scale, 1);
+            } else {
+                actor.sustainTicks(1);
+            }
+            if (actor.health() < 20) return actor.awaitIncomingHit(actor.health());
         }
         throw new IllegalStateException("zombie melee Packet8 absent");
     }

@@ -17,3 +17,5 @@ coordinate do not enter the frozen evidence.
 
 Frozen semantic SHA-256:
 `c2f903638b1e364b9781c247e61c22c77a28a036212dbe444db5c62498e2a74b`.
+
+Determinism: `B173LevelDatSpawn.seed` pins `world/level.dat` `(SpawnX, SpawnY, SpawnZ)=(24, 64, 0)` before boot so unseeded spawn generation does not shift `ChunkProviderHell`'s `hellRNG` into a `y=14` lava pocket, and `leavePortal` selects an unobstructed dry exit cell outside the Nether portal.

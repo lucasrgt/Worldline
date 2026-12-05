@@ -37,13 +37,18 @@ public final class B173NaturalSpawnRoom {
             require(length > 1 && length <= sectors * SECTOR - 4 && file[offset + 4] == 2,
                     "unsupported Beta region chunk encoding");
             byte[] raw = inflate(Arrays.copyOfRange(file, offset + 5, offset + 4 + length));
-            int blocks = blocks(raw);
+            int blocks = tag(raw, "Blocks", 32768), light = tag(raw, "BlockLight", 16384);
             for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++)
                 for (int y = 1; y <= solidY; y++) raw[blocks + blockIndex(x, y, z)] = 1;
-            if (room) for (int floor = floorY; floor + 4 <= Math.min(solidY, 15); floor += 5)
+            if (room) for (int floor = floorY; floor + 4 <= Math.min(solidY, 15); floor += 5) {
+                for (int gx : new int[] {3, 8, 12}) for (int gz : new int[] {3, 8, 12})
+                    raw[blocks + blockIndex(gx, floor, gz)] = 89;
                 for (int x = 1; x < 15; x++) for (int z = 1; z < 15; z++)
-                    for (int y = floor + 1; y <= floor + 4; y++)
+                    for (int y = floor + 1; y <= floor + 4; y++) {
                         raw[blocks + blockIndex(x, y, z)] = 0;
+                        setNibble(raw, light, x, y, z, roomLight(x, y - floor, z));
+                    }
+            }
             byte[] compressed = deflate(raw); int nextLength = compressed.length + 1;
             int required = Math.floorDiv(nextLength + 4 + SECTOR - 1, SECTOR);
             if (required > sectors) {
@@ -65,15 +70,28 @@ public final class B173NaturalSpawnRoom {
         }
     }
 
-    private static int blocks(byte[] raw) {
-        byte[] name = {'B', 'l', 'o', 'c', 'k', 's'};
-        for (int at = 0; at <= raw.length - 13 - 32768; at++) {
+    private static int tag(byte[] raw, String field, int expected) {
+        byte[] name = field.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        int header = 7 + name.length;
+        for (int at = 0; at <= raw.length - header - expected; at++) {
             if (raw[at] != 7 || raw[at + 1] != 0 || raw[at + 2] != name.length) continue;
             boolean equal = true;
             for (int n = 0; n < name.length; n++) equal &= raw[at + 3 + n] == name[n];
-            if (equal && integer(raw, at + 9) == 32768) return at + 13;
+            if (equal && integer(raw, at + 3 + name.length) == expected) return at + header;
         }
-        throw new IllegalStateException("chunk Blocks byte array absent");
+        throw new IllegalStateException("chunk " + field + " byte array absent");
+    }
+
+    private static int roomLight(int x, int dy, int z) {
+        int best = 15;
+        for (int gx : new int[] {3, 8, 12}) for (int gz : new int[] {3, 8, 12})
+            best = Math.min(best, Math.abs(x - gx) + Math.abs(z - gz) + dy);
+        return Math.max(9, 15 - best);
+    }
+
+    private static void setNibble(byte[] raw, int base, int x, int y, int z, int value) {
+        int index = blockIndex(x, y, z), at = base + (index >> 1);
+        raw[at] = (byte) ((index & 1) == 0 ? (raw[at] & 240 | value & 15) : (raw[at] & 15 | (value & 15) << 4));
     }
 
     private static byte[] inflate(byte[] compressed) throws Exception {

@@ -31,3 +31,5 @@ v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+spa
 
 Frozen semantic SHA-256:
 `b04b51a3cb23c8254f44a5a8fddd04c0066bb3be81e60bd7b8ffde3ae89b0897`.
+
+Determinism: `B173ArmorReductionAccess.go` climbs above the `7x7` stone rim to `p.y() + 3.0D` even when `observe(65)` drops the actor below platform height during retreat, horizontally clears the wall within `reach = 0.25D` of `p.z() - 1.4D`, and descends straight onto the grass pad.

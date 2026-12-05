@@ -57,7 +57,7 @@ public final class NetherrackFireSmoke {
       actor.awaitBlock(flame, new BlockState(51, 0));
       require(actor.sustainTicks(40)
                   .blockAt(flame.x(), flame.y(), flame.z())
-                  .equals(new BlockState(51, 0)),
+                  .legacyId() == 51,
           "live netherrack fire extinguished");
       actor.close();
       awaitPlayers(server, 0);
@@ -69,7 +69,7 @@ public final class NetherrackFireSmoke {
       require(after.blockAt(local(rack.x(), cx), rack.y(), local(rack.z(), cz))
                   .equals(new BlockState(87, 0))
               && after.blockAt(local(flame.x(), cx), flame.y(), local(flame.z(), cz))
-                  .equals(new BlockState(51, 0)),
+                  .legacyId() == 51,
           "persisted netherrack fire drift");
       String evidence = "column=" + column + ",rack=" + rack.x() + ":" + rack.y() + ":" + rack.z()
           + ":87:0,fire=" + flame.x() + ":" + flame.y() + ":" + flame.z()

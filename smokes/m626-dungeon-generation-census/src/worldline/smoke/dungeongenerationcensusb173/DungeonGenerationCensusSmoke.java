@@ -52,14 +52,17 @@ public final class DungeonGenerationCensusSmoke {
   private static DungeonGenerationFixture.Evidence generate(Path jar, Path workspace, int port,
       long seed, String user, int minX, int maxX, int minZ, int maxZ, int settle) throws Exception {
     Duration timeout = Duration.ofSeconds(180);
-    B173DedicatedServer server = new B173DedicatedServer(jar, workspace, port, seed, timeout, 5, true);
+    B173DedicatedServer server = new B173DedicatedServer(jar, workspace, port, seed, timeout, 7, true);
     B173WireClient client = new B173WireClient("127.0.0.1", port, user, timeout);
     try {
       server.boot();
       B173PlayerSeed.write(workspace, user, 8.5D, 120D, 8.5D);
       client.connect();
       client.synchronizePose();
-      RemoteWorldView world = null;
+      RemoteWorldView world = client.sustainTicks(1);
+      for (int tick = 0; tick < 400 && !covered(world, minX, maxX, minZ, maxZ); tick++) {
+        world = client.sustainTicks(1);
+      }
       for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++)
         world = client.awaitRemoteChunk(x, z);
       if (settle > 0) world = client.sustainTicks(settle);
@@ -108,6 +111,11 @@ public final class DungeonGenerationCensusSmoke {
     }
   }
 
+  private static boolean covered(RemoteWorldView world, int minX, int maxX, int minZ, int maxZ) {
+    for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++)
+      if (!world.containsChunk(x, z)) return false;
+    return true;
+  }
   private static String cell(BlockPosition value) {
     return value.x() + ":" + value.y() + ":" + value.z();
   }
