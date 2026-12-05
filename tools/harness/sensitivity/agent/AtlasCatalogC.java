@@ -80,7 +80,7 @@ final class AtlasCatalogC {
       else if (side.equals("census")) add(map, key, MC + "EntityLiving", "knockBack",
           "(L" + MC + "Entity;IDD)V", "lz-fma", "", "", -1);
       else if (side.equals("render"))
-        add(map, key, MC + "EntityRenderer", "orientCamera", "(F)V", "lz-fma", "", "", -1);
+        add(map, key, MC + "RenderGlobal", "renderStars", "()V", "lz-fma", "", "", -1);
       else add(map, key, MC + "Entity", "moveEntity", "(DDD)V", "lz-fma", "", "", -1);
     } else if (f.equals("widen")) {
       if (side.equals("terrain")) add(map, key, MC + "MapGenCaves", v125 ? "generateCaveNode" : "releaseEntitySkin",

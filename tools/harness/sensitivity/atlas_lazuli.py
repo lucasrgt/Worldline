@@ -59,11 +59,17 @@ FAMILIES = {
     "crash-text": ("exception-text", "Record crash report text rendered from an exception."),
 }
 
+# Defects whose site is reached first by another case than the domain default.
+DEFAULTS = {"render-lz-fma": "terrain-night", "render-lz-overflow": "anim-rain-snow-edge",
+            "save-b173-lz-clinit": "roundtrip-reload", "save125-lz-identity-hash": "roundtrip-reload",
+            "save-b173-lz-gc-ref": "region-cache-eviction"}
+
 LAZULI = {}
 for _prefix, (_game, _domain, _case, _families) in DOMAINS.items():
     for _family in _families.split():
         _klass, _observation = FAMILIES[_family]
-        LAZULI[f"{_prefix}-lz-{_family}"] = (_game, _domain, _case, _klass, _observation)
+        _name = f"{_prefix}-lz-{_family}"
+        LAZULI[_name] = (_game, _domain, DEFAULTS.get(_name, _case), _klass, _observation)
 
 # Classic client defects reused on the seam cases (AtlasCatalogC.ALIASES): seam name -> (default case, class).
 SEAM_CLASSICS = {
