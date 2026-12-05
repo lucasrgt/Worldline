@@ -4598,3 +4598,1153 @@ C8:C2S 100 0x0B PlayerPosition x=15.494289714395421 y=70.0 stance=71.62000000476
 C8:C2S 101 0x0B PlayerPosition x=15.494289714397315 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1132 raw_sha256=55b8a5e608e5d3ebcee84409173aa9f1bb0e30666a4036c5d7012c805257f19b
 C8:C2S 102 0x0B PlayerPosition x=15.494289714398349 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1133 raw_sha256=77379ccce292bab468f09676a10960de019f3665614e8f78ea0996b52afa42cb
 C8:C2S 103 0x0B PlayerPosition x=15.494289714398914 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1134 raw_sha256=d5f7ca606d7bb36db7dd607fee297e143db2ba742d03188985db49c5e78a9ffc
+C8:C2S 104 0x0B PlayerPosition x=15.494289714399223 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1135 raw_sha256=d2832084205b13295a9a9d4b37414c1198970977ca0e67525a229bf87e944520
+C8:C2S 105 0x0B PlayerPosition x=15.494289714399391 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1136 raw_sha256=6187d05371451f8d01d66f05330582613bcbc6a2b33ee412404420e16d0c1a38
+C8:C2S 106 0x0B PlayerPosition x=15.494289714399484 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1137 raw_sha256=7316d125cbdb56d7a7369c13a3c94ea12c273973839a362026861a2c0011a9c1
+C8:C2S 107 0x0B PlayerPosition x=15.494289714399534 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1138 raw_sha256=604d80db625633db4ac0aa6db607cdfea9770310add295060c47977c971e0f14
+C8:C2S 108 0x0B PlayerPosition x=15.49428971439956 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1139 raw_sha256=325b12d338dc6cfbdd683b516f7eee26b73d73c6389660644e7c79b08fb4217e
+C8:C2S 109 0x0B PlayerPosition x=15.494289714399574 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1140 raw_sha256=f344ed8414054fcbbe8b7853a8f54bf486499bc176333ec7629a2a5082ef8888
+C8:C2S 110 0x0B PlayerPosition x=15.494289714399583 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1141 raw_sha256=221151052de60dff83bb72ba863bd1c87aa1729bb5151e8de50bdff47b6d4133
+C8:C2S 111 0x0B PlayerPosition x=15.494289714399589 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1142 raw_sha256=8c264973807309852fb0c98a696c561731d802de583dfbfd7be9bac044023357
+C8:C2S 112 0x0B PlayerPosition x=15.49428971439959 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1143 raw_sha256=12180265b214be880cb521e04f6daaf5ee04f00a126ef5223790042bc3a501d9
+C8:C2S 113 0x0B PlayerPosition x=15.494289714399592 y=70.0 stance=71.62000000476837 z=6.499997491864449 onGround=true t=1144 raw_sha256=90ee1b7f4f6555a69f1066b258c5ec5637d9fa9006f8695a66a5eef67ee01200
+C8:C2S 114 0x0A Flying onGround=true t=1145 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C8:C2S 115 0xFF KickDisconnect reason="Quitting" t=1187 raw_sha256=9f5b60d7710b5c85dc288890ed0973372a6dfee44d03c6f0e8c9f9c27ee7fc98
+C8:S2C 1 0x02 Handshake str="-" t=430 raw_sha256=c96e3a714b555fab4ccd4e6f381b56b4d86420a107b70f62a5482decd7c798c6
+C8:S2C 2 0x01 Login entity=E8 user="" seed=17320110707 dim=0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 3 0x06 SpawnPosition x=8 y=70 z=8 t=433 raw_sha256=2e380281160db6e0988c73c8ccac23ffdc50541a4ceb71e88668a848013935ff
+C8:S2C 4 0x04 UpdateTime time=6432 t=433 raw_sha256=795158daa8b177913d0db75d99ef791a355bb1b1554f00a7d700b9b16c173729
+C8:S2C 5 0x14 NamedEntitySpawn entity=E5 name="WireCrowd05" pos=(80,2240,208) rot=(0,0) item=284 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 6 0x05 PlayerInventory entity=E5 slot=0 item=284:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 7 0x05 PlayerInventory entity=E5 slot=1 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 8 0x05 PlayerInventory entity=E5 slot=2 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 9 0x05 PlayerInventory entity=E5 slot=3 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 10 0x05 PlayerInventory entity=E5 slot=4 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 11 0x14 NamedEntitySpawn entity=E6 name="WireCrowd06" pos=(208,2240,208) rot=(0,0) item=284 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 12 0x05 PlayerInventory entity=E6 slot=0 item=284:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 13 0x05 PlayerInventory entity=E6 slot=1 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 14 0x05 PlayerInventory entity=E6 slot=2 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 15 0x05 PlayerInventory entity=E6 slot=3 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 16 0x05 PlayerInventory entity=E6 slot=4 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 17 0x14 NamedEntitySpawn entity=E7 name="WireCrowd07" pos=(336,2240,208) rot=(0,0) item=284 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 18 0x05 PlayerInventory entity=E7 slot=0 item=284:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 19 0x05 PlayerInventory entity=E7 slot=1 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 20 0x05 PlayerInventory entity=E7 slot=2 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 21 0x05 PlayerInventory entity=E7 slot=3 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 22 0x05 PlayerInventory entity=E7 slot=4 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 23 0x14 NamedEntitySpawn entity=E1 name="WireCrowd01" pos=(80,2240,80) rot=(0,0) item=284 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 24 0x05 PlayerInventory entity=E1 slot=0 item=284:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 25 0x05 PlayerInventory entity=E1 slot=1 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 26 0x05 PlayerInventory entity=E1 slot=2 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 27 0x05 PlayerInventory entity=E1 slot=3 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 28 0x05 PlayerInventory entity=E1 slot=4 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 29 0x14 NamedEntitySpawn entity=E2 name="WireCrowd02" pos=(208,2240,80) rot=(0,0) item=284 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 30 0x05 PlayerInventory entity=E2 slot=0 item=284:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 31 0x05 PlayerInventory entity=E2 slot=1 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 32 0x05 PlayerInventory entity=E2 slot=2 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 33 0x05 PlayerInventory entity=E2 slot=3 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 34 0x05 PlayerInventory entity=E2 slot=4 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 35 0x14 NamedEntitySpawn entity=E3 name="WireCrowd03" pos=(336,2240,80) rot=(0,0) item=284 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 36 0x05 PlayerInventory entity=E3 slot=0 item=284:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 37 0x05 PlayerInventory entity=E3 slot=1 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 38 0x05 PlayerInventory entity=E3 slot=2 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 39 0x05 PlayerInventory entity=E3 slot=3 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 40 0x05 PlayerInventory entity=E3 slot=4 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 41 0x14 NamedEntitySpawn entity=E4 name="WireCrowd04" pos=(464,2240,80) rot=(0,0) item=284 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 42 0x05 PlayerInventory entity=E4 slot=0 item=284:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 43 0x05 PlayerInventory entity=E4 slot=1 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 44 0x05 PlayerInventory entity=E4 slot=2 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 45 0x05 PlayerInventory entity=E4 slot=3 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 46 0x05 PlayerInventory entity=E4 slot=4 item=-1:0 t=433 raw_sha256=normalized(entity-id)
+C8:S2C 47 0x32 PreChunk cx=0 cz=0 load=true t=433 raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
+C8:S2C 48 0x32 PreChunk cx=1 cz=0 load=true t=433 raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
+C8:S2C 49 0x32 PreChunk cx=1 cz=1 load=true t=433 raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
+C8:S2C 50 0x32 PreChunk cx=0 cz=1 load=true t=433 raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
+C8:S2C 51 0x32 PreChunk cx=-1 cz=1 load=true t=433 raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
+C8:S2C 52 0x32 PreChunk cx=-1 cz=0 load=true t=433 raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
+C8:S2C 53 0x32 PreChunk cx=-1 cz=-1 load=true t=433 raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
+C8:S2C 54 0x32 PreChunk cx=0 cz=-1 load=true t=433 raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
+C8:S2C 55 0x32 PreChunk cx=1 cz=-1 load=true t=433 raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
+C8:S2C 56 0x32 PreChunk cx=2 cz=-1 load=true t=433 raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
+C8:S2C 57 0x32 PreChunk cx=2 cz=0 load=true t=433 raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
+C8:S2C 58 0x32 PreChunk cx=2 cz=1 load=true t=433 raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
+C8:S2C 59 0x32 PreChunk cx=2 cz=2 load=true t=433 raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
+C8:S2C 60 0x32 PreChunk cx=1 cz=2 load=true t=433 raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
+C8:S2C 61 0x32 PreChunk cx=0 cz=2 load=true t=433 raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
+C8:S2C 62 0x32 PreChunk cx=-1 cz=2 load=true t=433 raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
+C8:S2C 63 0x32 PreChunk cx=-2 cz=2 load=true t=433 raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
+C8:S2C 64 0x32 PreChunk cx=-2 cz=1 load=true t=433 raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
+C8:S2C 65 0x32 PreChunk cx=-2 cz=0 load=true t=433 raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
+C8:S2C 66 0x32 PreChunk cx=-2 cz=-1 load=true t=433 raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
+C8:S2C 67 0x32 PreChunk cx=-2 cz=-2 load=true t=433 raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
+C8:S2C 68 0x32 PreChunk cx=-1 cz=-2 load=true t=433 raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
+C8:S2C 69 0x32 PreChunk cx=0 cz=-2 load=true t=433 raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
+C8:S2C 70 0x32 PreChunk cx=1 cz=-2 load=true t=433 raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
+C8:S2C 71 0x32 PreChunk cx=2 cz=-2 load=true t=433 raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
+C8:S2C 72 0x32 PreChunk cx=3 cz=-2 load=true t=433 raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
+C8:S2C 73 0x32 PreChunk cx=3 cz=-1 load=true t=433 raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
+C8:S2C 74 0x32 PreChunk cx=3 cz=0 load=true t=433 raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
+C8:S2C 75 0x32 PreChunk cx=3 cz=1 load=true t=433 raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
+C8:S2C 76 0x32 PreChunk cx=3 cz=2 load=true t=433 raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
+C8:S2C 77 0x32 PreChunk cx=3 cz=3 load=true t=433 raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
+C8:S2C 78 0x32 PreChunk cx=2 cz=3 load=true t=433 raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
+C8:S2C 79 0x32 PreChunk cx=1 cz=3 load=true t=433 raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
+C8:S2C 80 0x32 PreChunk cx=0 cz=3 load=true t=433 raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
+C8:S2C 81 0x32 PreChunk cx=-1 cz=3 load=true t=433 raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
+C8:S2C 82 0x32 PreChunk cx=-2 cz=3 load=true t=433 raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
+C8:S2C 83 0x32 PreChunk cx=-3 cz=3 load=true t=433 raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
+C8:S2C 84 0x32 PreChunk cx=-3 cz=2 load=true t=433 raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
+C8:S2C 85 0x32 PreChunk cx=-3 cz=1 load=true t=433 raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
+C8:S2C 86 0x32 PreChunk cx=-3 cz=0 load=true t=433 raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
+C8:S2C 87 0x32 PreChunk cx=-3 cz=-1 load=true t=433 raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
+C8:S2C 88 0x32 PreChunk cx=-3 cz=-2 load=true t=433 raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
+C8:S2C 89 0x32 PreChunk cx=-3 cz=-3 load=true t=433 raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
+C8:S2C 90 0x32 PreChunk cx=-2 cz=-3 load=true t=433 raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
+C8:S2C 91 0x32 PreChunk cx=-1 cz=-3 load=true t=433 raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
+C8:S2C 92 0x32 PreChunk cx=0 cz=-3 load=true t=433 raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
+C8:S2C 93 0x32 PreChunk cx=1 cz=-3 load=true t=433 raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
+C8:S2C 94 0x32 PreChunk cx=2 cz=-3 load=true t=433 raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
+C8:S2C 95 0x32 PreChunk cx=3 cz=-3 load=true t=433 raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
+C8:S2C 96 0x0D PlayerLookMove x=14.5 stance=71.62000000476837 y=70.0 z=6.5 yaw=0.0 pitch=0.0 onGround=false t=433 raw_sha256=ca6164f620667b7ae4d2ca87049c16778c1908893c734f3f1faa3e2c9c6a3147
+C8:S2C 97 0x04 UpdateTime time=6432 t=433 raw_sha256=795158daa8b177913d0db75d99ef791a355bb1b1554f00a7d700b9b16c173729
+C8:S2C 98 0x68 WindowItems win=0 count=45 nonEmpty=[36=284:1:0,37=4:8:0,39=272:1:0] t=433 raw_sha256=bf47b817651506df093ccb17f5ae630ac92c8836e9e6adb93ce9e079cd849613
+C8:S2C 99 0x67 SetSlot win=-1 slot=-1 item=empty t=433 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+C8:S2C 100 0x67 SetSlot win=0 slot=36 item=284:1:0 t=433 raw_sha256=8e5fad3c639bfdabfbfc46483dbddfe28d55c2cf75bf8a8f3da4249f23e10aa1
+C8:S2C 101 0x67 SetSlot win=0 slot=37 item=4:8:0 t=433 raw_sha256=7fee5190ef760a7712f741ce30e83680e95413bbcad2e6cc353fa98ee16c98b1
+C8:S2C 102 0x67 SetSlot win=0 slot=39 item=272:1:0 t=433 raw_sha256=a726c4698a32047aa7d81a55a669a038673f6254903f3d3b897fadc9308e6470
+C8:S2C 103 0x08 UpdateHealth health=20 t=436 raw_sha256=fa9db72e82c3336a3e9927c1f4c810b13f6f7beb516d879621442bf3e8325c62
+C8:S2C 104 0x33 MapChunk pos=(0,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=9ea23290b82a8c7450e29c12abb44d6ef120cde19871edefd97cc1f56c109e21 t=436 raw_sha256=855beba3fdc23eb49f4edac15a1e648ea14bdb36e1a3bc5e210bd7f4eafe44e8
+C8:S2C 105 0x33 MapChunk pos=(16,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=b9f1c5f3786713bd7915ec8206ff7c2f5cca14af292efdc32037a7780b49b900 t=438 raw_sha256=8024b25b8bc443602484c5b8784fb2cc5fc324df3dac3fcd1298fb0b250351c6
+C8:S2C 106 0x0D PlayerLookMove x=14.5 stance=71.62000000476837 y=70.0 z=6.5 yaw=0.0 pitch=0.0 onGround=false t=439 raw_sha256=ca6164f620667b7ae4d2ca87049c16778c1908893c734f3f1faa3e2c9c6a3147
+C8:S2C 107 0x33 MapChunk pos=(16,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=c68d482867c140a9773ede2dfe3b341aec6ab6bc3d783aadbb02c04cb5e1305c t=439 raw_sha256=023f4c4bd152145c9cbf64d3ae036fc097bfcc1a17d1da37ae0db4ab18e487b7
+C8:S2C 108 0x04 UpdateTime time=6439 t=441 raw_sha256=529a04489d873fbb01893bbe450f5f20d8e8f1be05912a9683d405d3cf591d67
+C8:S2C 109 0x33 MapChunk pos=(0,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=904b138a3dbe0fd47901ed51988b4f531d08cf227735f42e9a759d0a27769a35 t=442 raw_sha256=4062610f2aa8845b893855010749e623e17a21a1e762abadbff77b3449a64c50
+C8:S2C 110 0x33 MapChunk pos=(-16,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=647dd74089ba0a0804fca951763981fc24b30c38a297e6a172f6a849be822acd t=443 raw_sha256=a526f304db04aba08b7a74bd0f9c501fbfc6abd892464f754a1c4cea85a99d5e
+C8:S2C 111 0x33 MapChunk pos=(-16,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=5d6496ee42b6493570d0e6a8e0e712b1c43a7287fdb4b7d6d70d49e1670a8d83 t=444 raw_sha256=a1366a05e109925eba2319f3681b9b8ddfb8ef80df92d59054e9d7726f354f90
+C8:S2C 112 0x33 MapChunk pos=(-16,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=84cff8d1c60ce6a979728a63554396f9161c9586788faeb5fbf5bc5014db506b t=445 raw_sha256=23cf486a1a8f642ad149fc779beb9b5b23cf60c0df2b8a5660c57553f8ebcd12
+C8:S2C 113 0x33 MapChunk pos=(0,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=bb5a86659ca8d279803ec3517b05e9206bef10a7110b3012b944e263fd675e0a t=446 raw_sha256=ab2274240247caf62c94a10fc2445d1fa07d4526a0cc15ce0d3fafd0e6f67794
+C8:S2C 114 0x33 MapChunk pos=(16,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=aec023b934cb75811d0ffaceed3855c33bf5a14e5c94c2b8c398939a99f7f460 t=447 raw_sha256=38142bdc655287e27f593e4fb2e3ac80f47b044e595a59a3ba3295a544137019
+C8:S2C 115 0x33 MapChunk pos=(32,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=7b48293a4a57cd160671a37b0e6607a30e4694b43dcd79e51a4a30c938cdbc91 t=448 raw_sha256=0893b9f0a13f98294e1ee1e6d262fbecdf8b277665148332e0b30c201ce2e605
+C8:S2C 116 0x33 MapChunk pos=(32,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=c7167ca68db68bd4246c760437a3329fbc937bb6d766d40de28f13b205a0e2d1 t=449 raw_sha256=58eaf2192b2be3de18cc8b86b85cac158f81e8d8dd151467a50ed9313df0e565
+C8:S2C 117 0x33 MapChunk pos=(32,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=5247f00108d28490496dc43b82821b5fcb97c9f7914ad743871c4a77e78cee80 t=450 raw_sha256=d6252af77071da2f25b3f982ddaec228569810a905c445063dd68be9d639a0b2
+C8:S2C 118 0x33 MapChunk pos=(32,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=7911143a92367a4c41819a46d196ff8c90f04c4a54f69e387c83cae17c325b06 t=451 raw_sha256=7a84e37531df3fc346d62241a09d15faa1674bc7c602ac59be7f3f17b8efd55b
+C8:S2C 119 0x33 MapChunk pos=(16,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=7333bb09406a16c60756dbfa8965e9013b5c9283030b139968ab64b7695c3147 t=452 raw_sha256=3d22f53500f8e60b32e47791ae6c87c05f7aacb754c81c87e2742d2428bd5671
+C8:S2C 120 0x33 MapChunk pos=(0,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=4f76d134db5537b25f677bbadd9a9cd980a6ea1e80fcda6c0ac08f84f1831982 t=453 raw_sha256=76f9b0631a37d463cce0c8be1ba0e59b2ac8e964c27af32d4397590846600396
+C8:S2C 121 0x33 MapChunk pos=(-16,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=02edfe96c427d57aa8f7389aba085c968b33568586ddd2de6b70aba1e48214b8 t=454 raw_sha256=88d583cdcf7c3de203507f7b65a77b1ed67dbd2b77321d59800cbcb23267f17a
+C8:S2C 122 0x33 MapChunk pos=(-32,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=13919c74a235da3684640d2f7853531c701e2924e11d2c869af41bd71bbb9dd2 t=455 raw_sha256=189f58d1f7ed888b050d4d654d5ac02506bf77c492972c796a041b5f52281ea7
+C8:S2C 123 0x33 MapChunk pos=(-32,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=a07718e67874f68da4b649321f453f5994333935ac6dc6fb0dab77bd80d9ea26 t=456 raw_sha256=6b8de07431d9a98b03d6f5a220311ab83200b41f9262c76c32d968f9918593a7
+C8:S2C 124 0x33 MapChunk pos=(-32,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=744a7eaa70622ce93d50e95e158acf369b1cd04617abf38db9723021ffe30665 t=457 raw_sha256=64af7cc6883ba104017156cdb9d5fd86724c94d98553798e28bd99d0515af16c
+C8:S2C 125 0x33 MapChunk pos=(-32,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=12ef1b5065c8582a4cec296ebb5302cfc56b145dbda2827de2ff9316243de04a t=458 raw_sha256=c17053e7bea7930d8e04df83ced8499d6e84e9991b0023c3c2b4478ad74e8927
+C8:S2C 126 0x33 MapChunk pos=(-32,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=11d1a87f987a78abfdc63370107a66a5c9e754a7655a7bcc112ae3a842543c34 t=459 raw_sha256=a0e4457c568e325dded59565845f466632c2b47cad4330bd3772d5147e2ace9c
+C8:S2C 127 0x33 MapChunk pos=(-16,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=e5fb9e5b885918e467539f1ed789ade0d473f4b6763f56cb2fd3fb1f46b82ae0 t=460 raw_sha256=9ef6b9a4d62bcc27768338fba3360030e211d77ab1412c4a7fb08b8fd88d9765
+C8:S2C 128 0x04 UpdateTime time=6459 t=461 raw_sha256=547f526be1ff56b51ca6d56f648449199eefc3b41e5c5b215196345503716da2
+C8:S2C 129 0x33 MapChunk pos=(0,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=8993f76f01e7828db518eb8586d1727b3a8fe34ecce8f7f2d78832c72abe577b t=461 raw_sha256=ca3aba7bf8c588b81142d6682a3857d2a083ac8a67d9543e53c036f58eaec908
+C8:S2C 130 0x33 MapChunk pos=(16,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=1b025cf4d1309087893776e54c19d31248fa45918b176d3b20c7e90f610db614 t=462 raw_sha256=da553ea95decfddc366ee8372decc0628a90f79c6c2a76581a439f9c53249365
+C8:S2C 131 0x33 MapChunk pos=(32,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=b4db1f2a62ace917f8adbdf8573aeab76de2ee6da61e3add7688fdc6db14fd9c t=463 raw_sha256=ae944ed7f824b356bf14cc8fef7bd091053ca79e5aef40650e21fdf805dc3ec2
+C8:S2C 132 0x33 MapChunk pos=(48,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=8c50c95a5a5bc179c0af31bea268aeaf2b612606710d1587215e31aea89d288e t=464 raw_sha256=a64c237fe437c56ab0dc8bc2ce9c0c7fc85291f303fe9201f01f08146f1581a2
+C8:S2C 133 0x33 MapChunk pos=(48,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=32449ad2dc193fff5c5ba7810c1ad26cde69f9d688c92e87b699173b1507f29a t=465 raw_sha256=28ed7018ec5f5bc7c93ebd2be48b5111f043dc65c9aa0cfc5687fec9043b4c9f
+C8:S2C 134 0x33 MapChunk pos=(48,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=376d06ae35ea6382b3bc88d8982de4d846fa381ee08161c34bcfe99b1f7ae6a8 t=466 raw_sha256=c485269d4d9c048bfd429a836ddaef29f7b98cf4dfa61556aa8d734556222a67
+C8:S2C 135 0x33 MapChunk pos=(48,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=a00190661e51e84c31e67645ba7a22eb7903330d263cb24df721c77c1829df54 t=467 raw_sha256=83799fbd14fd3519f5ce6537c10da4920a59241912be8f91e31bec8838b983a9
+C8:S2C 136 0x33 MapChunk pos=(48,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=be35dc40f4f8d1cee4c1c8ef01004cbe8949e98bc417f6ff30bbc633224e18c5 t=468 raw_sha256=22e276bf0ce8b4f517433ba6831d1cfe2f2bb3a36ede80e061a540b2ebee46e4
+C8:S2C 137 0x22 EntityTeleport entity=E2 pos=(208,2240,80) rot=(0,0) t=468 raw_sha256=normalized(peer-move)
+C8:S2C 138 0x33 MapChunk pos=(48,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=39bfcbde5c980fcd9dcb0f96b7dc087ea7ac06fb3c9358e73b79f3f773b658bc t=469 raw_sha256=934eab55e15ee332a5f549d291f66a1d31bec284882e19d94ad43921b7c46738
+C8:S2C 139 0x33 MapChunk pos=(32,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=ed4ef9b1d488ef718cd350aa7682931f0dd27e3aabf839109314705fe2ab13ae t=470 raw_sha256=0638b873b34f5d4c508c3bc3a4e5e571f2fa88da59af5bd62c2fbe53450f53f1
+C8:S2C 140 0x33 MapChunk pos=(16,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=c896f097418bb79edcc05266f66f82e4b49ee22616f8b0a0a562d89ac18ce87d t=471 raw_sha256=c31f8e72025fb903c4b1e5455f94f0f74b9ad41835025ddf17830cb661ee8470
+C8:S2C 141 0x33 MapChunk pos=(0,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=52228e0c5c88607d02773a2f62c53ff409a7e17b1fdcaf24ed0900e1519941f8 t=472 raw_sha256=40dd49915de146c50dd216cdf6a5c2ae3a0c18fa602509288f167cfbd813a790
+C8:S2C 142 0x33 MapChunk pos=(-16,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=3f72e30161c1f3f1083d65906bbe7d7f182a81761e9b1ca001b75addb11d5493 t=473 raw_sha256=61645aaeea519eddabd1997a0859430ca1cdbe6efc91ec1a03fbba1518f63901
+C8:S2C 143 0x33 MapChunk pos=(-32,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=83516d07f7f371954f9c65ca5a4385db2448f2fb8ad67b776acb9fe9e4fd8236 t=474 raw_sha256=3cf9465c7a54202c7d0a9f0c5a18e6ca97421867f3df6fadec64f0aa6e465387
+C8:S2C 144 0x33 MapChunk pos=(-48,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=2a303b72779e9a07eff858e2da795fe1b4863a4b85efa48724a8ae5580029747 t=475 raw_sha256=08cfa1803db8135f85767809456add9653d4ff46f5c7b443c9451ee5f9f4f702
+C8:S2C 145 0x33 MapChunk pos=(-48,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=a1387ac131d4fc16060cc212735e045b5dcf9ac812f4f6c5d09512aaf3330927 t=476 raw_sha256=cb6fd9199eb177b241b8b663830f36870552cde795f0f0886b5bee575e7028b8
+C8:S2C 146 0x33 MapChunk pos=(-48,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=d3db718749aa33fea420a660bbdddb0a42849d81673659953675f96b7d60baee t=477 raw_sha256=2605aea4362a3bcdbae8e3f240b7caa00e2bfc10d21400bffa9e4f40618523f1
+C8:S2C 147 0x33 MapChunk pos=(-48,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=0c0267e4f5b4325549a743e18a5b8a000f6d78aa52408011570e3cd267aeafd3 t=478 raw_sha256=ce22c31d98ac37db214e4b9aa3095413df0cfa8fb0b6d36b6dd756ca4c50bd45
+C8:S2C 148 0x33 MapChunk pos=(-48,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=d541fa0b67dcbc051b581e68f4bc57c071c83a3267ff6466d56d3c71183a66ee t=479 raw_sha256=2e6c3c7779fef9c41d94682823cab6c524b1b89e3faac8a36d16b63dc0664d61
+C8:S2C 149 0x33 MapChunk pos=(-48,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=eac0ca3107948c0aa08722775cc7495b63e3f8530a9c96ca3c0d21feb9c12e22 t=480 raw_sha256=c73c1462c48cdde089fa1c700f049c495488cac6d9a0621e74e7b7c4b5962192
+C8:S2C 150 0x04 UpdateTime time=6479 t=481 raw_sha256=ce98365f103dd8d904ce826abd4956099c32aa719af3f6974ff4e9a6cc88ba61
+C8:S2C 151 0x33 MapChunk pos=(-48,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=90c44a699fbf769c339e1fc6768deda853eb1788f8bec92ddcd08f6e0e2c0786 t=481 raw_sha256=c2afa4013613269bd12f72f2afdd2026ed28e120a849f73a9e1c44d4c16c7a00
+C8:S2C 152 0x33 MapChunk pos=(-32,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=acb1525d57fdbfd6cf3621272c3beadfd8dfc530a826a25865d4ea6d617f4247 t=482 raw_sha256=313bf97fa3d566b1521c86d4935dbd90a3253b1a2d21a77f77545579071cc931
+C8:S2C 153 0x33 MapChunk pos=(-16,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=f091fa1b2694efb2a0403260c90532dffda4c7e44a6ede92f48c5d5bb1791df3 t=483 raw_sha256=b513eb340e9132ec2a8e846377b680034e4605fdb4eb6f0aa8e7f3e48425156b
+C8:S2C 154 0x33 MapChunk pos=(0,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=7e93af773453549a215cbe54c1411eef567231284eb8d3cdcb5aaf20c1371969 t=484 raw_sha256=241d8e8a1e779a99b622a5c2787448d4d8c757794b8d7743998a4b2e4e6b6471
+C8:S2C 155 0x33 MapChunk pos=(16,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=2b5e3ee10fd74aa7993630cfcf5432a2f3fcee899752eef8ea30fc054261e24a t=485 raw_sha256=440559a82b43ac61ae9e97b94dc7dc36fccfde88e70bbad0dd383017f97a1e92
+C8:S2C 156 0x33 MapChunk pos=(32,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=fe1f8c4b8f5c79238b2d5bb3ff524d528a0f3d50e77f642773df70152a298577 t=486 raw_sha256=ae7e26780e000a31e6014c6ecff478c2b879a3ae0ba860b21e0e4c752cdfaa2b
+C8:S2C 157 0x33 MapChunk pos=(48,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=9bb84b78b8a574dad3bfe373dd03f5f0dd6ccaeeb502a30513ac3f37e9f5cca6 t=487 raw_sha256=d643ba540240d09192e178d71c9bb6429f7a7fdd22da986e6699a139a9e9b2f2
+C8:S2C 158 0x03 Chat msg="\u00a7eWireCrowd09 joined the game." t=494 raw_sha256=bf4503872dadff35d674dd01c311451e67891c88af4bf4160470fb1e6ac26e7a
+C8:S2C 159 0x14 NamedEntitySpawn entity=E9 name="WireCrowd09" pos=(80,2240,336) rot=(0,0) item=284 t=494 raw_sha256=normalized(entity-id)
+C8:S2C 160 0x05 PlayerInventory entity=E9 slot=0 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C8:S2C 161 0x05 PlayerInventory entity=E9 slot=1 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C8:S2C 162 0x05 PlayerInventory entity=E9 slot=2 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C8:S2C 163 0x05 PlayerInventory entity=E9 slot=3 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C8:S2C 164 0x05 PlayerInventory entity=E9 slot=4 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C8:S2C 165 0x05 PlayerInventory entity=E9 slot=0 item=284:0 t=495 raw_sha256=normalized(entity-id)
+C8:S2C 166 0x04 UpdateTime time=6499 t=501 raw_sha256=f0a618ac5b77ba6c7164fe0cfce6ac26f7489924af4c49eb90419d0996bba887
+C8:S2C 167 0x04 UpdateTime time=6519 t=521 raw_sha256=61d95511fab31176daa5a07425923e89bd2db62182e3116b6baf22e4b0758cb6
+C8:S2C 168 0x22 EntityTeleport entity=E3 pos=(336,2240,80) rot=(0,0) t=529 raw_sha256=normalized(peer-move)
+C8:S2C 169 0x04 UpdateTime time=6539 t=541 raw_sha256=8668928ada4d6b3a666c9db16a1f9b266ddf5843eed9c8a4d1fd49f5deba8472
+C8:S2C 170 0x03 Chat msg="\u00a7eWireCrowd10 joined the game." t=555 raw_sha256=876fec8ea2e9ec5371fb059092207ba64878728a5d33f0fa7e6eb593941cbc98
+C8:S2C 171 0x14 NamedEntitySpawn entity=E10 name="WireCrowd10" pos=(208,2240,336) rot=(0,0) item=284 t=555 raw_sha256=normalized(entity-id)
+C8:S2C 172 0x05 PlayerInventory entity=E10 slot=0 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C8:S2C 173 0x05 PlayerInventory entity=E10 slot=1 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C8:S2C 174 0x05 PlayerInventory entity=E10 slot=2 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C8:S2C 175 0x05 PlayerInventory entity=E10 slot=3 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C8:S2C 176 0x05 PlayerInventory entity=E10 slot=4 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C8:S2C 177 0x05 PlayerInventory entity=E10 slot=0 item=284:0 t=556 raw_sha256=normalized(entity-id)
+C8:S2C 178 0x04 UpdateTime time=6559 t=561 raw_sha256=6844a870e6069af8ec0ddf3683210d5d5b13f5383ec5c44b1f838d132817465a
+C8:S2C 179 0x04 UpdateTime time=6579 t=581 raw_sha256=6cf371d72339f3e194d6e12a0c21371b08e883d9692c82563ae3b82d2d5899fa
+C8:S2C 180 0x22 EntityTeleport entity=E4 pos=(464,2240,80) rot=(0,0) t=590 raw_sha256=normalized(peer-move)
+C8:S2C 181 0x04 UpdateTime time=6599 t=601 raw_sha256=f27e208f3adb417da067b20fbd3736465d642617733f62b4d6d48e7a99c5d4bc
+C8:S2C 182 0x03 Chat msg="\u00a7eWireCrowd11 joined the game." t=616 raw_sha256=f5d95a20ab97726c9612378e0cc782dd15d97b01ddc8d11e2629a2295a1e3b61
+C8:S2C 183 0x14 NamedEntitySpawn entity=E11 name="WireCrowd11" pos=(336,2240,336) rot=(0,0) item=284 t=616 raw_sha256=normalized(entity-id)
+C8:S2C 184 0x05 PlayerInventory entity=E11 slot=0 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C8:S2C 185 0x05 PlayerInventory entity=E11 slot=1 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C8:S2C 186 0x05 PlayerInventory entity=E11 slot=2 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C8:S2C 187 0x05 PlayerInventory entity=E11 slot=3 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C8:S2C 188 0x05 PlayerInventory entity=E11 slot=4 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C8:S2C 189 0x05 PlayerInventory entity=E11 slot=0 item=284:0 t=617 raw_sha256=normalized(entity-id)
+C8:S2C 190 0x04 UpdateTime time=6619 t=621 raw_sha256=0304427dec76f37952270d97344db76c6c7a88cbfe16d77c51ce43a601dd95b2
+C8:S2C 191 0x04 UpdateTime time=6639 t=641 raw_sha256=d681b846853131d952f4d42a971f1751a969b539fa3fa2a8d92cab97acdcf145
+C8:S2C 192 0x22 EntityTeleport entity=E5 pos=(80,2240,208) rot=(0,0) t=651 raw_sha256=normalized(peer-move)
+C8:S2C 193 0x04 UpdateTime time=6659 t=661 raw_sha256=187f210ca07811d952325894c8dd5497c549675b4912906155dda9fd2934a2be
+C8:S2C 194 0x03 Chat msg="\u00a7eWireCrowd12 joined the game." t=677 raw_sha256=4a4e89bb919cfc8bfd941d26d43b1d8396751eb3ed00cb191f5a7feb43271ab9
+C8:S2C 195 0x14 NamedEntitySpawn entity=E12 name="WireCrowd12" pos=(464,2240,336) rot=(0,0) item=284 t=677 raw_sha256=normalized(entity-id)
+C8:S2C 196 0x05 PlayerInventory entity=E12 slot=0 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C8:S2C 197 0x05 PlayerInventory entity=E12 slot=1 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C8:S2C 198 0x05 PlayerInventory entity=E12 slot=2 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C8:S2C 199 0x05 PlayerInventory entity=E12 slot=3 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C8:S2C 200 0x05 PlayerInventory entity=E12 slot=4 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C8:S2C 201 0x05 PlayerInventory entity=E12 slot=0 item=284:0 t=678 raw_sha256=normalized(entity-id)
+C8:S2C 202 0x04 UpdateTime time=6679 t=681 raw_sha256=a6bab360d82fc171e8fce1fb297e973a443e39f989c63120cf8ef971a69389fe
+C8:S2C 203 0x04 UpdateTime time=6699 t=701 raw_sha256=e32e8c87b7ddb22409cfe4d42bcf217317edd464fbdf9eb28842ac666e6d81fa
+C8:S2C 204 0x22 EntityTeleport entity=E6 pos=(208,2240,208) rot=(0,0) t=712 raw_sha256=normalized(peer-move)
+C8:S2C 205 0x04 UpdateTime time=6719 t=721 raw_sha256=54819a823b2d4004c4a94b21afe277342555afd69c07be6900291161308d6688
+C8:S2C 206 0x03 Chat msg="\u00a7eWireCrowd13 joined the game." t=738 raw_sha256=8af4c7b88a045dad66549fe619e73c7f65f021e13c5e826c71f7f18ee87d7177
+C8:S2C 207 0x14 NamedEntitySpawn entity=E13 name="WireCrowd13" pos=(80,2240,464) rot=(0,0) item=284 t=738 raw_sha256=normalized(entity-id)
+C8:S2C 208 0x05 PlayerInventory entity=E13 slot=0 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C8:S2C 209 0x05 PlayerInventory entity=E13 slot=1 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C8:S2C 210 0x05 PlayerInventory entity=E13 slot=2 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C8:S2C 211 0x05 PlayerInventory entity=E13 slot=3 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C8:S2C 212 0x05 PlayerInventory entity=E13 slot=4 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C8:S2C 213 0x05 PlayerInventory entity=E13 slot=0 item=284:0 t=739 raw_sha256=normalized(entity-id)
+C8:S2C 214 0x04 UpdateTime time=6739 t=741 raw_sha256=acf2944ddc3484b1aab75fdc20cde07dc10d8b719cb2600ebfe549a5d307e045
+C8:S2C 215 0x04 UpdateTime time=6759 t=761 raw_sha256=ffef826f7a4608e3eda3be8daba2f9ed79f16b2f62d6b701cb2cae200a62ee95
+C8:S2C 216 0x22 EntityTeleport entity=E7 pos=(336,2240,208) rot=(0,0) t=773 raw_sha256=normalized(peer-move)
+C8:S2C 217 0x04 UpdateTime time=6779 t=781 raw_sha256=1e9b8fa73fccc7a72ddbd33dec562353394d8b4ac17885bcd963a478e5cf112f
+C8:S2C 218 0x03 Chat msg="\u00a7eWireCrowd14 joined the game." t=799 raw_sha256=0dc8a2cc069035a04f2cbc3f6e5c52c41159f5e4e70b92e632f4917f5e235d1c
+C8:S2C 219 0x14 NamedEntitySpawn entity=E14 name="WireCrowd14" pos=(208,2240,464) rot=(0,0) item=284 t=799 raw_sha256=normalized(entity-id)
+C8:S2C 220 0x05 PlayerInventory entity=E14 slot=0 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C8:S2C 221 0x05 PlayerInventory entity=E14 slot=1 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C8:S2C 222 0x05 PlayerInventory entity=E14 slot=2 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C8:S2C 223 0x05 PlayerInventory entity=E14 slot=3 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C8:S2C 224 0x05 PlayerInventory entity=E14 slot=4 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C8:S2C 225 0x05 PlayerInventory entity=E14 slot=0 item=284:0 t=800 raw_sha256=normalized(entity-id)
+C8:S2C 226 0x04 UpdateTime time=6799 t=801 raw_sha256=03655b6aa6273bd7548226cfb65444431f327ced0d1a2dcca1f73ac729390f1e
+C8:S2C 227 0x22 EntityTeleport entity=E1 pos=(80,2240,80) rot=(0,0) t=809 raw_sha256=normalized(peer-move)
+C8:S2C 228 0x04 UpdateTime time=6819 t=821 raw_sha256=477f99321e2b602137fcee88b75e806ff64b6f7164986f9c3600a49c90d4edca
+C8:S2C 229 0x04 UpdateTime time=6839 t=841 raw_sha256=88e3d75e8ecc17cda23a7c7bd643f5006264d5d35db42c9b5e322b9100f50af6
+C8:S2C 230 0x03 Chat msg="\u00a7eWireCrowd15 joined the game." t=860 raw_sha256=65513992d934db1a7e1331aa6e1aecaa20020b4161bb2c966d6f3f1642d5be67
+C8:S2C 231 0x14 NamedEntitySpawn entity=E15 name="WireCrowd15" pos=(336,2240,464) rot=(0,0) item=284 t=860 raw_sha256=normalized(entity-id)
+C8:S2C 232 0x05 PlayerInventory entity=E15 slot=0 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C8:S2C 233 0x05 PlayerInventory entity=E15 slot=1 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C8:S2C 234 0x05 PlayerInventory entity=E15 slot=2 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C8:S2C 235 0x05 PlayerInventory entity=E15 slot=3 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C8:S2C 236 0x05 PlayerInventory entity=E15 slot=4 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C8:S2C 237 0x04 UpdateTime time=6859 t=861 raw_sha256=18054e7f6697b7f720f5df3ec179c56dd68edc5ad42a0eee98c1b4dfedb27a67
+C8:S2C 238 0x05 PlayerInventory entity=E15 slot=0 item=284:0 t=861 raw_sha256=normalized(entity-id)
+C8:S2C 239 0x22 EntityTeleport entity=E2 pos=(208,2240,80) rot=(0,0) t=870 raw_sha256=normalized(peer-move)
+C8:S2C 240 0x04 UpdateTime time=6879 t=881 raw_sha256=6af629e6605ecba8940e71f2caf202c27b646f374e7918f74b44bea55242cc3f
+C8:S2C 241 0x22 EntityTeleport entity=E9 pos=(80,2240,336) rot=(0,0) t=895 raw_sha256=normalized(peer-move)
+C8:S2C 242 0x04 UpdateTime time=6899 t=901 raw_sha256=32e82f2bfe81f069f4fc8c2e162c2e2d3a4d7103fb0cabc47ebf8877c946ab8d
+C8:S2C 243 0x04 UpdateTime time=6919 t=921 raw_sha256=70a26f1678206433e5bde3d7feea6d3ad7be5f3eadfb6abf9ce5a92680298774
+C8:S2C 244 0x03 Chat msg="\u00a7eWireCrowd16 joined the game." t=921 raw_sha256=cd9ab9a3beddc6ba3f1abe6515b85eb9f2c982074679cf92b078a8379549539d
+C8:S2C 245 0x14 NamedEntitySpawn entity=E16 name="WireCrowd16" pos=(464,2240,464) rot=(0,0) item=284 t=921 raw_sha256=normalized(entity-id)
+C8:S2C 246 0x05 PlayerInventory entity=E16 slot=0 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C8:S2C 247 0x05 PlayerInventory entity=E16 slot=1 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C8:S2C 248 0x05 PlayerInventory entity=E16 slot=2 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C8:S2C 249 0x05 PlayerInventory entity=E16 slot=3 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C8:S2C 250 0x05 PlayerInventory entity=E16 slot=4 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C8:S2C 251 0x05 PlayerInventory entity=E16 slot=0 item=284:0 t=922 raw_sha256=normalized(entity-id)
+C8:S2C 252 0x22 EntityTeleport entity=E3 pos=(336,2240,80) rot=(0,0) t=931 raw_sha256=normalized(peer-move)
+C8:S2C 253 0x04 UpdateTime time=6939 t=941 raw_sha256=eacc68c383a16dd458059aadd235814e17663c3487e1e42b3e30acab628957b7
+C8:S2C 254 0x22 EntityTeleport entity=E10 pos=(208,2240,336) rot=(0,0) t=956 raw_sha256=normalized(peer-move)
+C8:S2C 255 0x04 UpdateTime time=6959 t=961 raw_sha256=7c39a70d037c20c192a063207d98859a092846f966b45ee7e335501988597401
+C8:S2C 256 0x04 UpdateTime time=6979 t=981 raw_sha256=4d7310e014524f7216ca751f0f457fff3233e9ef6c8ef74ec37fe2683b1b1d88
+C8:S2C 257 0x22 EntityTeleport entity=E4 pos=(464,2240,80) rot=(0,0) t=992 raw_sha256=normalized(peer-move)
+C8:S2C 258 0x04 UpdateTime time=6999 t=1001 raw_sha256=2bbfc8a3287509339e75e0d7d7b9fd0fd08e93d53a6a72a97c92c9f08290f0e7
+C8:S2C 259 0x22 EntityTeleport entity=E11 pos=(336,2240,336) rot=(0,0) t=1017 raw_sha256=normalized(peer-move)
+C8:S2C 260 0x04 UpdateTime time=7019 t=1021 raw_sha256=8d47d359071e261d0e32a81463cbfaa1893aca8f14f1300dd4b0eb4dce781ac5
+C8:S2C 261 0x04 UpdateTime time=7039 t=1041 raw_sha256=ed6ae9b5b26e7e4dc14d0e6c4cdd9f86086b22c14f2b73d321f6d801c2ab0de3
+C8:S2C 262 0x21 RelEntityMoveLook entity=E6 d=(0,0,-4) rot=(-128,0) t=1044 raw_sha256=normalized(peer-move)
+C8:S2C 263 0x1F RelEntityMove entity=E10 d=(0,0,3) t=1044 raw_sha256=normalized(peer-move)
+C8:S2C 264 0x1F RelEntityMove entity=E12 d=(0,0,3) t=1044 raw_sha256=normalized(peer-move)
+C8:S2C 265 0x21 RelEntityMoveLook entity=E14 d=(0,0,-4) rot=(-128,0) t=1044 raw_sha256=normalized(peer-move)
+C8:S2C 266 0x21 RelEntityMoveLook entity=E16 d=(0,0,-4) rot=(-128,0) t=1044 raw_sha256=normalized(peer-move)
+C8:S2C 267 0x1F RelEntityMove entity=E2 d=(0,0,3) t=1044 raw_sha256=normalized(peer-move)
+C8:S2C 268 0x1F RelEntityMove entity=E4 d=(0,0,3) t=1044 raw_sha256=normalized(peer-move)
+C8:S2C 269 0x21 RelEntityMoveLook entity=E5 d=(0,0,-8) rot=(-128,0) t=1045 raw_sha256=normalized(peer-move)
+C8:S2C 270 0x21 RelEntityMoveLook entity=E7 d=(0,0,-8) rot=(-128,0) t=1045 raw_sha256=normalized(peer-move)
+C8:S2C 271 0x1F RelEntityMove entity=E9 d=(0,0,7) t=1045 raw_sha256=normalized(peer-move)
+C8:S2C 272 0x1F RelEntityMove entity=E11 d=(0,0,7) t=1045 raw_sha256=normalized(peer-move)
+C8:S2C 273 0x21 RelEntityMoveLook entity=E13 d=(0,0,-8) rot=(-128,0) t=1045 raw_sha256=normalized(peer-move)
+C8:S2C 274 0x21 RelEntityMoveLook entity=E15 d=(0,0,-8) rot=(-128,0) t=1045 raw_sha256=normalized(peer-move)
+C8:S2C 275 0x1F RelEntityMove entity=E1 d=(0,0,7) t=1045 raw_sha256=normalized(peer-move)
+C8:S2C 276 0x1F RelEntityMove entity=E3 d=(0,0,7) t=1045 raw_sha256=normalized(peer-move)
+C8:S2C 277 0x1F RelEntityMove entity=E6 d=(0,0,-10) t=1046 raw_sha256=normalized(peer-move)
+C8:S2C 278 0x1F RelEntityMove entity=E10 d=(0,0,10) t=1046 raw_sha256=normalized(peer-move)
+C8:S2C 279 0x1F RelEntityMove entity=E12 d=(0,0,10) t=1046 raw_sha256=normalized(peer-move)
+C8:S2C 280 0x1F RelEntityMove entity=E14 d=(0,0,-10) t=1046 raw_sha256=normalized(peer-move)
+C8:S2C 281 0x1F RelEntityMove entity=E16 d=(0,0,-10) t=1046 raw_sha256=normalized(peer-move)
+C8:S2C 282 0x1F RelEntityMove entity=E2 d=(0,0,10) t=1046 raw_sha256=normalized(peer-move)
+C8:S2C 283 0x1F RelEntityMove entity=E4 d=(0,0,10) t=1046 raw_sha256=normalized(peer-move)
+C8:S2C 284 0x1F RelEntityMove entity=E5 d=(0,0,-13) t=1047 raw_sha256=normalized(peer-move)
+C8:S2C 285 0x1F RelEntityMove entity=E7 d=(0,0,-13) t=1047 raw_sha256=normalized(peer-move)
+C8:S2C 286 0x1F RelEntityMove entity=E9 d=(0,0,13) t=1047 raw_sha256=normalized(peer-move)
+C8:S2C 287 0x1F RelEntityMove entity=E11 d=(0,0,13) t=1047 raw_sha256=normalized(peer-move)
+C8:S2C 288 0x1F RelEntityMove entity=E13 d=(0,0,-13) t=1047 raw_sha256=normalized(peer-move)
+C8:S2C 289 0x1F RelEntityMove entity=E15 d=(0,0,-13) t=1047 raw_sha256=normalized(peer-move)
+C8:S2C 290 0x1F RelEntityMove entity=E1 d=(0,0,13) t=1047 raw_sha256=normalized(peer-move)
+C8:S2C 291 0x1F RelEntityMove entity=E3 d=(0,0,13) t=1047 raw_sha256=normalized(peer-move)
+C8:S2C 292 0x1F RelEntityMove entity=E6 d=(0,0,-13) t=1048 raw_sha256=normalized(peer-move)
+C8:S2C 293 0x1F RelEntityMove entity=E10 d=(0,0,13) t=1048 raw_sha256=normalized(peer-move)
+C8:S2C 294 0x1F RelEntityMove entity=E12 d=(0,0,13) t=1048 raw_sha256=normalized(peer-move)
+C8:S2C 295 0x1F RelEntityMove entity=E14 d=(0,0,-13) t=1048 raw_sha256=normalized(peer-move)
+C8:S2C 296 0x1F RelEntityMove entity=E16 d=(0,0,-13) t=1048 raw_sha256=normalized(peer-move)
+C8:S2C 297 0x1F RelEntityMove entity=E2 d=(0,0,13) t=1048 raw_sha256=normalized(peer-move)
+C8:S2C 298 0x1F RelEntityMove entity=E4 d=(0,0,13) t=1048 raw_sha256=normalized(peer-move)
+C8:S2C 299 0x21 RelEntityMoveLook entity=E5 d=(0,0,-10) rot=(0,0) t=1049 raw_sha256=normalized(peer-move)
+C8:S2C 300 0x21 RelEntityMoveLook entity=E7 d=(0,0,-10) rot=(0,0) t=1049 raw_sha256=normalized(peer-move)
+C8:S2C 301 0x1F RelEntityMove entity=E9 d=(0,0,10) t=1049 raw_sha256=normalized(peer-move)
+C8:S2C 302 0x1F RelEntityMove entity=E11 d=(0,0,10) t=1049 raw_sha256=normalized(peer-move)
+C8:S2C 303 0x21 RelEntityMoveLook entity=E13 d=(0,0,-10) rot=(0,0) t=1049 raw_sha256=normalized(peer-move)
+C8:S2C 304 0x21 RelEntityMoveLook entity=E15 d=(0,0,-10) rot=(0,0) t=1049 raw_sha256=normalized(peer-move)
+C8:S2C 305 0x1F RelEntityMove entity=E1 d=(0,0,10) t=1049 raw_sha256=normalized(peer-move)
+C8:S2C 306 0x1F RelEntityMove entity=E3 d=(0,0,10) t=1049 raw_sha256=normalized(peer-move)
+C8:S2C 307 0x21 RelEntityMoveLook entity=E6 d=(0,0,-6) rot=(0,0) t=1050 raw_sha256=normalized(peer-move)
+C8:S2C 308 0x1F RelEntityMove entity=E10 d=(0,0,6) t=1050 raw_sha256=normalized(peer-move)
+C8:S2C 309 0x1F RelEntityMove entity=E12 d=(0,0,6) t=1050 raw_sha256=normalized(peer-move)
+C8:S2C 310 0x21 RelEntityMoveLook entity=E14 d=(0,0,-6) rot=(0,0) t=1050 raw_sha256=normalized(peer-move)
+C8:S2C 311 0x21 RelEntityMoveLook entity=E16 d=(0,0,-6) rot=(0,0) t=1050 raw_sha256=normalized(peer-move)
+C8:S2C 312 0x1F RelEntityMove entity=E2 d=(0,0,6) t=1050 raw_sha256=normalized(peer-move)
+C8:S2C 313 0x1F RelEntityMove entity=E4 d=(0,0,6) t=1050 raw_sha256=normalized(peer-move)
+C8:S2C 314 0x1F RelEntityMove entity=E5 d=(0,0,-3) t=1051 raw_sha256=normalized(peer-move)
+C8:S2C 315 0x1F RelEntityMove entity=E7 d=(0,0,-3) t=1051 raw_sha256=normalized(peer-move)
+C8:S2C 316 0x1F RelEntityMove entity=E9 d=(0,0,3) t=1051 raw_sha256=normalized(peer-move)
+C8:S2C 317 0x1F RelEntityMove entity=E11 d=(0,0,3) t=1051 raw_sha256=normalized(peer-move)
+C8:S2C 318 0x1F RelEntityMove entity=E13 d=(0,0,-3) t=1051 raw_sha256=normalized(peer-move)
+C8:S2C 319 0x1F RelEntityMove entity=E15 d=(0,0,-3) t=1051 raw_sha256=normalized(peer-move)
+C8:S2C 320 0x1F RelEntityMove entity=E1 d=(0,0,3) t=1051 raw_sha256=normalized(peer-move)
+C8:S2C 321 0x1F RelEntityMove entity=E3 d=(0,0,3) t=1051 raw_sha256=normalized(peer-move)
+C8:S2C 322 0x1F RelEntityMove entity=E6 d=(0,0,-1) t=1052 raw_sha256=normalized(peer-move)
+C8:S2C 323 0x1F RelEntityMove entity=E10 d=(0,0,1) t=1052 raw_sha256=normalized(peer-move)
+C8:S2C 324 0x1F RelEntityMove entity=E12 d=(0,0,1) t=1052 raw_sha256=normalized(peer-move)
+C8:S2C 325 0x1F RelEntityMove entity=E14 d=(0,0,-1) t=1052 raw_sha256=normalized(peer-move)
+C8:S2C 326 0x1F RelEntityMove entity=E16 d=(0,0,-1) t=1052 raw_sha256=normalized(peer-move)
+C8:S2C 327 0x1F RelEntityMove entity=E2 d=(0,0,1) t=1052 raw_sha256=normalized(peer-move)
+C8:S2C 328 0x1F RelEntityMove entity=E4 d=(0,0,1) t=1052 raw_sha256=normalized(peer-move)
+C8:S2C 329 0x22 EntityTeleport entity=E5 pos=(80,2240,173) rot=(0,0) t=1053 raw_sha256=normalized(peer-move)
+C8:S2C 330 0x1F RelEntityMove entity=E7 d=(0,0,-1) t=1053 raw_sha256=normalized(peer-move)
+C8:S2C 331 0x1F RelEntityMove entity=E9 d=(0,0,1) t=1053 raw_sha256=normalized(peer-move)
+C8:S2C 332 0x1F RelEntityMove entity=E11 d=(0,0,1) t=1053 raw_sha256=normalized(peer-move)
+C8:S2C 333 0x1F RelEntityMove entity=E13 d=(0,0,-1) t=1053 raw_sha256=normalized(peer-move)
+C8:S2C 334 0x1F RelEntityMove entity=E15 d=(0,0,-1) t=1053 raw_sha256=normalized(peer-move)
+C8:S2C 335 0x1F RelEntityMove entity=E1 d=(0,0,1) t=1053 raw_sha256=normalized(peer-move)
+C8:S2C 336 0x1F RelEntityMove entity=E3 d=(0,0,1) t=1053 raw_sha256=normalized(peer-move)
+C8:S2C 337 0x1F RelEntityMove entity=E6 d=(0,0,-1) t=1054 raw_sha256=normalized(peer-move)
+C8:S2C 338 0x1F RelEntityMove entity=E10 d=(0,0,1) t=1054 raw_sha256=normalized(peer-move)
+C8:S2C 339 0x1F RelEntityMove entity=E12 d=(0,0,1) t=1054 raw_sha256=normalized(peer-move)
+C8:S2C 340 0x1F RelEntityMove entity=E14 d=(0,0,-1) t=1054 raw_sha256=normalized(peer-move)
+C8:S2C 341 0x1F RelEntityMove entity=E16 d=(0,0,-1) t=1054 raw_sha256=normalized(peer-move)
+C8:S2C 342 0x1F RelEntityMove entity=E2 d=(0,0,1) t=1054 raw_sha256=normalized(peer-move)
+C8:S2C 343 0x1F RelEntityMove entity=E4 d=(0,0,1) t=1054 raw_sha256=normalized(peer-move)
+C8:S2C 344 0x04 UpdateTime time=7059 t=1061 raw_sha256=9a1ea7872a088b4d3403920638b297e4451a80d29246ab74d52560ac8b4d398b
+C8:S2C 345 0x1F RelEntityMove entity=E5 d=(0,0,3) t=1061 raw_sha256=normalized(peer-move)
+C8:S2C 346 0x1F RelEntityMove entity=E7 d=(0,0,3) t=1061 raw_sha256=normalized(peer-move)
+C8:S2C 347 0x21 RelEntityMoveLook entity=E9 d=(0,0,-3) rot=(-128,0) t=1061 raw_sha256=normalized(peer-move)
+C8:S2C 348 0x21 RelEntityMoveLook entity=E11 d=(0,0,-3) rot=(-128,0) t=1061 raw_sha256=normalized(peer-move)
+C8:S2C 349 0x1F RelEntityMove entity=E13 d=(0,0,3) t=1061 raw_sha256=normalized(peer-move)
+C8:S2C 350 0x1F RelEntityMove entity=E15 d=(0,0,3) t=1061 raw_sha256=normalized(peer-move)
+C8:S2C 351 0x21 RelEntityMoveLook entity=E1 d=(0,0,-3) rot=(-128,0) t=1061 raw_sha256=normalized(peer-move)
+C8:S2C 352 0x21 RelEntityMoveLook entity=E3 d=(0,0,-3) rot=(-128,0) t=1061 raw_sha256=normalized(peer-move)
+C8:S2C 353 0x1F RelEntityMove entity=E6 d=(0,0,8) t=1062 raw_sha256=normalized(peer-move)
+C8:S2C 354 0x21 RelEntityMoveLook entity=E10 d=(0,0,-8) rot=(-128,0) t=1062 raw_sha256=normalized(peer-move)
+C8:S2C 355 0x21 RelEntityMoveLook entity=E12 d=(0,0,-8) rot=(-128,0) t=1062 raw_sha256=normalized(peer-move)
+C8:S2C 356 0x1F RelEntityMove entity=E14 d=(0,0,8) t=1062 raw_sha256=normalized(peer-move)
+C8:S2C 357 0x1F RelEntityMove entity=E16 d=(0,0,8) t=1062 raw_sha256=normalized(peer-move)
+C8:S2C 358 0x21 RelEntityMoveLook entity=E2 d=(0,0,-8) rot=(-128,0) t=1062 raw_sha256=normalized(peer-move)
+C8:S2C 359 0x21 RelEntityMoveLook entity=E4 d=(0,0,-8) rot=(-128,0) t=1062 raw_sha256=normalized(peer-move)
+C8:S2C 360 0x1F RelEntityMove entity=E5 d=(0,0,11) t=1063 raw_sha256=normalized(peer-move)
+C8:S2C 361 0x1F RelEntityMove entity=E7 d=(0,0,11) t=1063 raw_sha256=normalized(peer-move)
+C8:S2C 362 0x1F RelEntityMove entity=E9 d=(0,0,-11) t=1063 raw_sha256=normalized(peer-move)
+C8:S2C 363 0x1F RelEntityMove entity=E11 d=(0,0,-11) t=1063 raw_sha256=normalized(peer-move)
+C8:S2C 364 0x1F RelEntityMove entity=E13 d=(0,0,11) t=1063 raw_sha256=normalized(peer-move)
+C8:S2C 365 0x1F RelEntityMove entity=E15 d=(0,0,11) t=1063 raw_sha256=normalized(peer-move)
+C8:S2C 366 0x1F RelEntityMove entity=E1 d=(0,0,-11) t=1063 raw_sha256=normalized(peer-move)
+C8:S2C 367 0x1F RelEntityMove entity=E3 d=(0,0,-11) t=1063 raw_sha256=normalized(peer-move)
+C8:S2C 368 0x1F RelEntityMove entity=E6 d=(0,0,12) t=1064 raw_sha256=normalized(peer-move)
+C8:S2C 369 0x1F RelEntityMove entity=E10 d=(0,0,-12) t=1064 raw_sha256=normalized(peer-move)
+C8:S2C 370 0x1F RelEntityMove entity=E12 d=(0,0,-12) t=1064 raw_sha256=normalized(peer-move)
+C8:S2C 371 0x1F RelEntityMove entity=E14 d=(0,0,12) t=1064 raw_sha256=normalized(peer-move)
+C8:S2C 372 0x1F RelEntityMove entity=E16 d=(0,0,12) t=1064 raw_sha256=normalized(peer-move)
+C8:S2C 373 0x1F RelEntityMove entity=E2 d=(0,0,-12) t=1064 raw_sha256=normalized(peer-move)
+C8:S2C 374 0x1F RelEntityMove entity=E4 d=(0,0,-12) t=1064 raw_sha256=normalized(peer-move)
+C8:S2C 375 0x1F RelEntityMove entity=E5 d=(0,0,13) t=1065 raw_sha256=normalized(peer-move)
+C8:S2C 376 0x1F RelEntityMove entity=E7 d=(0,0,13) t=1065 raw_sha256=normalized(peer-move)
+C8:S2C 377 0x1F RelEntityMove entity=E9 d=(0,0,-13) t=1065 raw_sha256=normalized(peer-move)
+C8:S2C 378 0x1F RelEntityMove entity=E11 d=(0,0,-13) t=1065 raw_sha256=normalized(peer-move)
+C8:S2C 379 0x1F RelEntityMove entity=E13 d=(0,0,13) t=1065 raw_sha256=normalized(peer-move)
+C8:S2C 380 0x1F RelEntityMove entity=E15 d=(0,0,13) t=1065 raw_sha256=normalized(peer-move)
+C8:S2C 381 0x1F RelEntityMove entity=E1 d=(0,0,-13) t=1065 raw_sha256=normalized(peer-move)
+C8:S2C 382 0x1F RelEntityMove entity=E3 d=(0,0,-13) t=1065 raw_sha256=normalized(peer-move)
+C8:S2C 383 0x1F RelEntityMove entity=E6 d=(0,0,10) t=1066 raw_sha256=normalized(peer-move)
+C8:S2C 384 0x21 RelEntityMoveLook entity=E10 d=(0,0,-10) rot=(0,0) t=1066 raw_sha256=normalized(peer-move)
+C8:S2C 385 0x21 RelEntityMoveLook entity=E12 d=(0,0,-10) rot=(0,0) t=1066 raw_sha256=normalized(peer-move)
+C8:S2C 386 0x1F RelEntityMove entity=E14 d=(0,0,10) t=1066 raw_sha256=normalized(peer-move)
+C8:S2C 387 0x1F RelEntityMove entity=E16 d=(0,0,10) t=1066 raw_sha256=normalized(peer-move)
+C8:S2C 388 0x21 RelEntityMoveLook entity=E2 d=(0,0,-10) rot=(0,0) t=1066 raw_sha256=normalized(peer-move)
+C8:S2C 389 0x21 RelEntityMoveLook entity=E4 d=(0,0,-10) rot=(0,0) t=1066 raw_sha256=normalized(peer-move)
+C8:S2C 390 0x1F RelEntityMove entity=E5 d=(0,0,5) t=1067 raw_sha256=normalized(peer-move)
+C8:S2C 391 0x1F RelEntityMove entity=E7 d=(0,0,5) t=1067 raw_sha256=normalized(peer-move)
+C8:S2C 392 0x21 RelEntityMoveLook entity=E9 d=(0,0,-5) rot=(0,0) t=1067 raw_sha256=normalized(peer-move)
+C8:S2C 393 0x21 RelEntityMoveLook entity=E11 d=(0,0,-5) rot=(0,0) t=1067 raw_sha256=normalized(peer-move)
+C8:S2C 394 0x1F RelEntityMove entity=E13 d=(0,0,5) t=1067 raw_sha256=normalized(peer-move)
+C8:S2C 395 0x1F RelEntityMove entity=E15 d=(0,0,5) t=1067 raw_sha256=normalized(peer-move)
+C8:S2C 396 0x21 RelEntityMoveLook entity=E1 d=(0,0,-5) rot=(0,0) t=1067 raw_sha256=normalized(peer-move)
+C8:S2C 397 0x21 RelEntityMoveLook entity=E3 d=(0,0,-5) rot=(0,0) t=1067 raw_sha256=normalized(peer-move)
+C8:S2C 398 0x1F RelEntityMove entity=E6 d=(0,0,3) t=1068 raw_sha256=normalized(peer-move)
+C8:S2C 399 0x1F RelEntityMove entity=E10 d=(0,0,-3) t=1068 raw_sha256=normalized(peer-move)
+C8:S2C 400 0x1F RelEntityMove entity=E12 d=(0,0,-3) t=1068 raw_sha256=normalized(peer-move)
+C8:S2C 401 0x1F RelEntityMove entity=E14 d=(0,0,3) t=1068 raw_sha256=normalized(peer-move)
+C8:S2C 402 0x1F RelEntityMove entity=E16 d=(0,0,3) t=1068 raw_sha256=normalized(peer-move)
+C8:S2C 403 0x1F RelEntityMove entity=E2 d=(0,0,-3) t=1068 raw_sha256=normalized(peer-move)
+C8:S2C 404 0x1F RelEntityMove entity=E4 d=(0,0,-3) t=1068 raw_sha256=normalized(peer-move)
+C8:S2C 405 0x1F RelEntityMove entity=E5 d=(0,0,2) t=1069 raw_sha256=normalized(peer-move)
+C8:S2C 406 0x1F RelEntityMove entity=E7 d=(0,0,2) t=1069 raw_sha256=normalized(peer-move)
+C8:S2C 407 0x1F RelEntityMove entity=E9 d=(0,0,-2) t=1069 raw_sha256=normalized(peer-move)
+C8:S2C 408 0x1F RelEntityMove entity=E11 d=(0,0,-2) t=1069 raw_sha256=normalized(peer-move)
+C8:S2C 409 0x1F RelEntityMove entity=E13 d=(0,0,2) t=1069 raw_sha256=normalized(peer-move)
+C8:S2C 410 0x1F RelEntityMove entity=E15 d=(0,0,2) t=1069 raw_sha256=normalized(peer-move)
+C8:S2C 411 0x1F RelEntityMove entity=E1 d=(0,0,-2) t=1069 raw_sha256=normalized(peer-move)
+C8:S2C 412 0x1F RelEntityMove entity=E3 d=(0,0,-2) t=1069 raw_sha256=normalized(peer-move)
+C8:S2C 413 0x1F RelEntityMove entity=E6 d=(0,0,1) t=1070 raw_sha256=normalized(peer-move)
+C8:S2C 414 0x1F RelEntityMove entity=E10 d=(0,0,-1) t=1070 raw_sha256=normalized(peer-move)
+C8:S2C 415 0x1F RelEntityMove entity=E12 d=(0,0,-1) t=1070 raw_sha256=normalized(peer-move)
+C8:S2C 416 0x1F RelEntityMove entity=E14 d=(0,0,1) t=1070 raw_sha256=normalized(peer-move)
+C8:S2C 417 0x1F RelEntityMove entity=E16 d=(0,0,1) t=1070 raw_sha256=normalized(peer-move)
+C8:S2C 418 0x1F RelEntityMove entity=E2 d=(0,0,-1) t=1070 raw_sha256=normalized(peer-move)
+C8:S2C 419 0x1F RelEntityMove entity=E4 d=(0,0,-1) t=1070 raw_sha256=normalized(peer-move)
+C8:S2C 420 0x22 EntityTeleport entity=E12 pos=(464,2240,336) rot=(0,0) t=1078 raw_sha256=normalized(peer-move)
+C8:S2C 421 0x05 PlayerInventory entity=E1 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C8:S2C 422 0x05 PlayerInventory entity=E3 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C8:S2C 423 0x05 PlayerInventory entity=E5 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C8:S2C 424 0x05 PlayerInventory entity=E7 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C8:S2C 425 0x05 PlayerInventory entity=E9 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C8:S2C 426 0x05 PlayerInventory entity=E11 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C8:S2C 427 0x05 PlayerInventory entity=E13 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C8:S2C 428 0x05 PlayerInventory entity=E15 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C8:S2C 429 0x04 UpdateTime time=7079 t=1081 raw_sha256=08c47b236e56cf2691574e3b24c8d0bff8f036ccc19e0f94d09af3da66596fc5
+C8:S2C 430 0x12 Animation entity=E1 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 431 0x26 EntityStatus entity=E2 status=2 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 432 0x12 Animation entity=E3 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 433 0x26 EntityStatus entity=E4 status=2 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 434 0x12 Animation entity=E5 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 435 0x26 EntityStatus entity=E6 status=2 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 436 0x12 Animation entity=E7 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 437 0xC8 Statistic stat=2021 delta=7 t=1081 raw_sha256=0d6089d100b00cce8a313b8e8895d4797bcd2f56735d30bf9278a3353d65e353
+C8:S2C 438 0x26 EntityStatus entity=E8 status=2 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 439 0x08 UpdateHealth health=13 t=1081 raw_sha256=e859b5554ec02d08d48e7ad185ff7e1e3107bca2a2015fdfbb40b53e2f47e73d
+C8:S2C 440 0x12 Animation entity=E9 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 441 0x26 EntityStatus entity=E10 status=2 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 442 0x12 Animation entity=E11 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 443 0x26 EntityStatus entity=E12 status=2 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 444 0x12 Animation entity=E13 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 445 0x26 EntityStatus entity=E14 status=2 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 446 0x12 Animation entity=E15 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 447 0x26 EntityStatus entity=E16 status=2 t=1081 raw_sha256=normalized(entity-id)
+C8:S2C 448 0x1C EntityVelocity entity=E6 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C8:S2C 449 0x1C EntityVelocity entity=E8 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C8:S2C 450 0x1C EntityVelocity entity=E10 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C8:S2C 451 0x1C EntityVelocity entity=E12 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C8:S2C 452 0x1C EntityVelocity entity=E14 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C8:S2C 453 0x1C EntityVelocity entity=E16 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C8:S2C 454 0x1C EntityVelocity entity=E2 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C8:S2C 455 0x1C EntityVelocity entity=E4 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C8:S2C 456 0x1F RelEntityMove entity=E6 d=(0,14,0) t=1086 raw_sha256=normalized(peer-move)
+C8:S2C 457 0x1F RelEntityMove entity=E10 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C8:S2C 458 0x1F RelEntityMove entity=E12 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C8:S2C 459 0x1F RelEntityMove entity=E14 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C8:S2C 460 0x1F RelEntityMove entity=E16 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C8:S2C 461 0x1F RelEntityMove entity=E2 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C8:S2C 462 0x1F RelEntityMove entity=E4 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C8:S2C 463 0x1F RelEntityMove entity=E6 d=(0,5,0) t=1088 raw_sha256=normalized(peer-move)
+C8:S2C 464 0x1F RelEntityMove entity=E10 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C8:S2C 465 0x1F RelEntityMove entity=E12 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C8:S2C 466 0x1F RelEntityMove entity=E14 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C8:S2C 467 0x1F RelEntityMove entity=E16 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C8:S2C 468 0x1F RelEntityMove entity=E2 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C8:S2C 469 0x1F RelEntityMove entity=E4 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C8:S2C 470 0x1F RelEntityMove entity=E6 d=(0,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C8:S2C 471 0x1F RelEntityMove entity=E10 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C8:S2C 472 0x1F RelEntityMove entity=E12 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C8:S2C 473 0x1F RelEntityMove entity=E14 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C8:S2C 474 0x1F RelEntityMove entity=E16 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C8:S2C 475 0x1F RelEntityMove entity=E2 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C8:S2C 476 0x1F RelEntityMove entity=E4 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C8:S2C 477 0x1F RelEntityMove entity=E6 d=(0,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C8:S2C 478 0x1F RelEntityMove entity=E10 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C8:S2C 479 0x1F RelEntityMove entity=E12 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C8:S2C 480 0x1F RelEntityMove entity=E14 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C8:S2C 481 0x1F RelEntityMove entity=E16 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C8:S2C 482 0x1F RelEntityMove entity=E2 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C8:S2C 483 0x1F RelEntityMove entity=E4 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C8:S2C 484 0x1F RelEntityMove entity=E10 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C8:S2C 485 0x1F RelEntityMove entity=E12 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C8:S2C 486 0x1F RelEntityMove entity=E14 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C8:S2C 487 0x1F RelEntityMove entity=E16 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C8:S2C 488 0x1F RelEntityMove entity=E2 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C8:S2C 489 0x1F RelEntityMove entity=E4 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C8:S2C 490 0x1F RelEntityMove entity=E10 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C8:S2C 491 0x1F RelEntityMove entity=E12 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C8:S2C 492 0x1F RelEntityMove entity=E14 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C8:S2C 493 0x1F RelEntityMove entity=E16 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C8:S2C 494 0x1F RelEntityMove entity=E2 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C8:S2C 495 0x1F RelEntityMove entity=E4 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C8:S2C 496 0x08 UpdateHealth health=14 t=1098 raw_sha256=e4e5fa38a2bfc4964a0c0bd6e7f8e8623232d6cabfd13dcf5d682282f163fa8d
+C8:S2C 497 0x04 UpdateTime time=7099 t=1101 raw_sha256=9e4ed620ac36fa5c658ac271706f78f57542627a5c24cfd9c2ddefc1cc23ee0f
+C8:S2C 498 0x22 EntityTeleport entity=E6 pos=(208,2240,207) rot=(0,0) t=1114 raw_sha256=normalized(peer-move)
+C8:S2C 499 0x08 UpdateHealth health=15 t=1118 raw_sha256=9d6d5ba72c6f3a701d8d6271430afd3e2cee630b9bfd889ce2e9e644ac303f2f
+C8:S2C 500 0x1F RelEntityMove entity=E5 d=(0,0,1) t=1119 raw_sha256=normalized(peer-move)
+C8:S2C 501 0x1F RelEntityMove entity=E7 d=(0,0,1) t=1119 raw_sha256=normalized(peer-move)
+C8:S2C 502 0x04 UpdateTime time=7119 t=1121 raw_sha256=310e9c76a6e68e980b89ad74f8b5f9f448509c8e9e5a5bef46ff03e662a03c8b
+C8:S2C 503 0x08 UpdateHealth health=16 t=1138 raw_sha256=fd2ad6bed64aed0a653608aad488593d1fc79de57bbae5cd3fb8ae002df9b506
+C8:S2C 504 0x22 EntityTeleport entity=E13 pos=(80,2240,463) rot=(0,0) t=1139 raw_sha256=normalized(peer-move)
+C8:S2C 505 0x04 UpdateTime time=7139 t=1141 raw_sha256=956b72403b4e852af5252abb2a5c42d32786bc11b8ba238fa2a0062e9e5a5015
+C8:S2C 506 0x03 Chat msg="\u00a7eWireCrowd09 left the game." t=1144 raw_sha256=ebec1409c6ecf5e6f0d43f1645f7e4dc8c8377670e370300ee42bab31e2c1196
+C8:S2C 507 0x03 Chat msg="\u00a7eWireCrowd10 left the game." t=1144 raw_sha256=df655eafa697e443891b9fde441ace72722460a99bcac1161382c7e26a2ddf2e
+C8:S2C 508 0x03 Chat msg="\u00a7eWireCrowd11 left the game." t=1144 raw_sha256=37e67327a6a426f2b018656f12e04854f456a76a5ab725f640185e6199c2b326
+C8:S2C 509 0x03 Chat msg="\u00a7eWireCrowd12 left the game." t=1144 raw_sha256=e03d3d45448332a47bb35e3841792a80ac8388485df6dd09c2d910ec427c7e5b
+C8:S2C 510 0x03 Chat msg="\u00a7eWireCrowd13 left the game." t=1144 raw_sha256=8faa25b36e6ef5bb00772fadd585680f4a285d7f794e0b4673422c780011c348
+C8:S2C 511 0x03 Chat msg="\u00a7eWireCrowd14 left the game." t=1144 raw_sha256=4c43c12b6ef9d23e62939968a49824cdc8de9abc37b7165ec80479541f912cd3
+C8:S2C 512 0x03 Chat msg="\u00a7eWireCrowd15 left the game." t=1144 raw_sha256=64a7b890799dfb22cba464d08681cb913f9a7a2c350dbfd18997fed588d4afc2
+C8:S2C 513 0x03 Chat msg="\u00a7eWireCrowd16 left the game." t=1144 raw_sha256=92bc0333044bb3c1a5009f5658bc90b2244e0c0a392a2021d1a2025c782b5f7a
+C8:S2C 514 0x1D DestroyEntity entity=E9 t=1145 raw_sha256=normalized(entity-id)
+C8:S2C 515 0x1D DestroyEntity entity=E10 t=1145 raw_sha256=normalized(entity-id)
+C8:S2C 516 0x1D DestroyEntity entity=E11 t=1145 raw_sha256=normalized(entity-id)
+C8:S2C 517 0x1D DestroyEntity entity=E12 t=1145 raw_sha256=normalized(entity-id)
+C8:S2C 518 0x1D DestroyEntity entity=E13 t=1145 raw_sha256=normalized(entity-id)
+C8:S2C 519 0x1D DestroyEntity entity=E14 t=1145 raw_sha256=normalized(entity-id)
+C8:S2C 520 0x1D DestroyEntity entity=E15 t=1145 raw_sha256=normalized(entity-id)
+C8:S2C 521 0x1D DestroyEntity entity=E16 t=1145 raw_sha256=normalized(entity-id)
+C8:S2C 522 0x04 UpdateTime time=7159 t=1161 raw_sha256=b02ddf30fa20ce8b3f755e05c24f95176789b2ce602d6952e04433dfb3f5c79e
+C8:S2C 523 0x22 EntityTeleport entity=E7 pos=(336,2240,208) rot=(0,0) t=1175 raw_sha256=normalized(peer-move)
+C8:S2C 524 0x04 UpdateTime time=7179 t=1181 raw_sha256=8dfb98561c267a01b8799946b88031eb6fbc593e8343dfc99e388076729c2bb9
+C9:C2S 1 0x02 Handshake str="WireCrowd09" t=490 raw_sha256=5921dd8984070a0b2a1712d34e9749b5af5378c03f93e360ad7d28afad4f0baa
+C9:C2S 2 0x01 Login proto=14 user="WireCrowd09" seed=0 dim=0 t=493 raw_sha256=a8270340cce18e5ac2465c1615993545ffff4906cfefa1e684555ce578baa9ff
+C9:C2S 3 0x0D PlayerLookMove x=2.5 y=70.0 stance=71.62000000476837 z=10.5 yaw=0.0 pitch=0.0 onGround=false t=496 raw_sha256=205448ced4d5ae4139f8f52824f38745deab842a83fa6de27fe7e4ff995098c9
+C9:C2S 4 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.5 onGround=false t=498 raw_sha256=edd372f08f6a413af608d2681986ea89f75e6107e83dff26ff521a3866c6906b
+C9:C2S 5 0x0B PlayerPosition x=2.5 y=69.92159999847412 stance=71.5416000032425 z=10.5 onGround=false t=499 raw_sha256=3ce967bd30b96c9f80997c75f5a85281aa0f134090a554be52f5d357ed1017e0
+C9:C2S 6 0x0B PlayerPosition x=2.5 y=69.76636799395752 stance=71.38636799872589 z=10.5 onGround=false t=500 raw_sha256=6288b9357082a6b119dbb5f3d3935a5a581c3f26b96be96bb26c66d3b315f4fe
+C9:C2S 7 0x0B PlayerPosition x=2.5 y=69.53584062504456 stance=71.15584062981293 z=10.5 onGround=false t=501 raw_sha256=f0aa2e5703a4d598c24ec6246089f759365cbbd9db5fc9c26a29dd367e8e5019
+C9:C2S 8 0x0B PlayerPosition x=2.5 y=69.23152379758702 stance=70.85152380235539 z=10.5 onGround=false t=502 raw_sha256=eaa4d2a46f695910c50719e46ff19985f1dcab3e8b70a051a862c75444a8bef2
+C9:C2S 9 0x0D PlayerLookMove x=2.5 y=70.0 stance=71.62000000476837 z=10.5 yaw=0.0 pitch=0.0 onGround=false t=502 raw_sha256=205448ced4d5ae4139f8f52824f38745deab842a83fa6de27fe7e4ff995098c9
+C9:C2S 10 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.5 onGround=false t=503 raw_sha256=edd372f08f6a413af608d2681986ea89f75e6107e83dff26ff521a3866c6906b
+C9:C2S 11 0x0A Flying onGround=true t=504 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C9:C2S 12 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.59799998998642 onGround=true t=1043 raw_sha256=18316aeb26f243544566a3e13b262d3c230d5ef8f9b8969686772cccc1e686e7
+C9:C2S 13 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.74950798072052 onGround=true t=1044 raw_sha256=d90398d2670d7eac137c755e34f913d97918275da1675d1c810f15c04147010d
+C9:C2S 14 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.930231343256295 onGround=true t=1045 raw_sha256=3812db28ae4965ffc8e288ff001185d370155d30fc2d03b2fc5191aaf2ba9902
+C9:C2S 15 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.126906300648605 onGround=true t=1046 raw_sha256=ea150f741ff46be63864c778981717bc70ddbad50d2ae003013796e472d713ad
+C9:C2S 16 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.332290829844222 onGround=true t=1047 raw_sha256=f36b04ea23fed491894bd7203656a42ae783f924858df3aab347aa3f0ac14bfa
+C9:C2S 17 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.444430795810382 onGround=true t=1048 raw_sha256=8bf67b949bf51766384736bbf0f29febaa06d737b0e876e5ebffe045faef9434
+C9:C2S 18 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.505659224339746 onGround=true t=1049 raw_sha256=6a9c3d4d15a8e890258221c37fb7080c444a7ad7be128c3ff139819d30e7f0f7
+C9:C2S 19 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.539089950199847 onGround=true t=1050 raw_sha256=43a4cec8e48a8236a6525d8fb114449d3e37298f4ccdd4bb668e93d45f4611bb
+C9:C2S 20 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.557343128639616 onGround=true t=1051 raw_sha256=1a3f5dc2d484eef4de0b3fba8126faeb05462da9244e0b96382a01266978ec95
+C9:C2S 21 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.567309365225334 onGround=true t=1052 raw_sha256=b68ae4eeb3745248176889969af95068f1f94b12205e1b87e38dd00346813820
+C9:C2S 22 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.57275093103319 onGround=true t=1053 raw_sha256=9052eea402a26cefbea11c93538674c10d721ed9daa28f1dd3875e48501c86a1
+C9:C2S 23 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.575722026309379 onGround=true t=1054 raw_sha256=5edcf4236a44f65ccfa13d1a06cc449058e15fe06d182908e2e2de0ec71d7635
+C9:C2S 24 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.577344244518603 onGround=true t=1055 raw_sha256=3139789517a84876f6056c5b900a3cd5741f22bc4e69a983082e97381703a6c1
+C9:C2S 25 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.578229975763719 onGround=true t=1056 raw_sha256=6cb063a903cd492c5c9404fc4d353aa99fbc3daae64b80d23ed36dc2de5162cd
+C9:C2S 26 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.578713585079726 onGround=true t=1057 raw_sha256=0679b82b3fac4d53aa9b2f19c28e7e16d45364a9fa71400f3552800e4bfaa910
+C9:C2S 27 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.578977635796935 onGround=true t=1058 raw_sha256=5c4faf8ddedfe737555eb852d9caa7c030d9905dd9565be42ff2b14ce763d5cd
+C9:C2S 28 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.579121807505278 onGround=true t=1059 raw_sha256=0f079a1bf5a09ffbbb06f8c0500fa12705a6ad09e951a01694e45684bf496a90
+C9:C2S 29 0x0D PlayerLookMove x=2.5 y=70.0 stance=71.62000000476837 z=11.481200535280756 yaw=180.0 pitch=0.0 onGround=true t=1060 raw_sha256=033062a4c5fba2e93ac21b54bf70b721bc9755a1474e770d0f83b5c7c7a75c7f
+C9:C2S 30 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.329735524449646 onGround=true t=1061 raw_sha256=4ac908409ab5e1ddd7dbd6f8f39b689392590e77226af9c2508e90814a528ca1
+C9:C2S 31 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=11.149035628943627 onGround=true t=1062 raw_sha256=274f2fa01a89d045d623a6c55276fd2c8f5ebf5fd5a102a9ce47baf330d341e2
+C9:C2S 32 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.952373484551053 onGround=true t=1063 raw_sha256=04e135c8eebc6d4ba1add04565915896038ad6546fec62945b5ffb1869321d52
+C9:C2S 33 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.746995951254105 onGround=true t=1064 raw_sha256=9dc49a4419cbcfac7a7b1355225b94e8eca14bb4b5296760753d46847cd47cd7
+C9:C2S 34 0x0D PlayerLookMove x=2.5 y=70.0 stance=71.62000000476837 z=10.634859805049063 yaw=0.0 pitch=0.0 onGround=true t=1065 raw_sha256=c7f6d9b1508356ba485c43cc1c505856c9855665074840b50dce49bdf7d2f32d
+C9:C2S 35 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.573633462109509 onGround=true t=1066 raw_sha256=a415b4f7c2901a0e31df7e7139c898d77230193d9eb642ca498e5fb816c92781
+C9:C2S 36 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.540203874981579 onGround=true t=1067 raw_sha256=0bd0968237e0e8ea4f4c8ba8807d4ea56381b3cbaf728c31350822d6a5edecac
+C9:C2S 37 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.521951318289647 onGround=true t=1068 raw_sha256=9ffe3b02f5270f110eb83355ac9c49a250a67736c9f0c1f6e17f99a5c305654e
+C9:C2S 38 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.511985421178286 onGround=true t=1069 raw_sha256=d0a0924b6aa9f6e67418ce114626c5fb55076f4d2edafe360f1205108b698dd9
+C9:C2S 39 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.506544040723453 onGround=true t=1070 raw_sha256=0bdd1ac68c6f950789c6919fe604f2fe417719a8c0de3689a64c9d2b08e575f4
+C9:C2S 40 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.503573046650025 onGround=true t=1071 raw_sha256=d8b25dfb02b44fc5176660ad8d2a59ac38883c569aa92deac9b5ab365d1638fd
+C9:C2S 41 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.501950883697516 onGround=true t=1072 raw_sha256=62e45e79f786881f34dfd3814cb4bd1643f67a901e958df95c3d621b9e145a19
+C9:C2S 42 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.501065182622568 onGround=true t=1073 raw_sha256=c60532c64fcdb9567331bd36b16350384918b38dc093da795865c65fd171fff2
+C9:C2S 43 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500581589779477 onGround=true t=1074 raw_sha256=fb4ed5d93e40b58f11b4e203099faefe9f58f19ecbdb6d5d2d7ea4495fbaaa53
+C9:C2S 44 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.50031754805648 onGround=true t=1075 raw_sha256=e164216c20cb365256c7d90d87d5e12a775d5cc1ffd29302e57a79c695757e02
+C9:C2S 45 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500173381258977 onGround=true t=1076 raw_sha256=e0500cce01d93b8cd433607fe990f3b26cccf94beca32503c2843d79ae47e424
+C9:C2S 46 0x10 BlockItemSwitch slot=3 t=1077 raw_sha256=aa00c2d9afab43ac64eaf75dada9b3d221b0929cc909e6eaf3d28ada03753ffa
+C9:C2S 47 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500094666178398 onGround=true t=1077 raw_sha256=7e5ff9482dd2aeeea00f75751621048de753bacf8accea9a99f9c28f7bd1c538
+C9:C2S 48 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.50005168773941 onGround=true t=1078 raw_sha256=a0c3f50ccb4039621a5d65e0184b8920a52b5d485d9d81bebaa476ac56a1e78a
+C9:C2S 49 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500028221508996 onGround=true t=1079 raw_sha256=acdebecb36dd3380010a110ae63c4cc3f4c71f6f7f59a4be55bbc34f2bfe9912
+C9:C2S 50 0x12 Animation entity=E9 anim=1 t=1080 raw_sha256=normalized(entity-id)
+C9:C2S 51 0x07 UseEntity user=E9 target=E10 leftClick=1 t=1080 raw_sha256=normalized(entity-id)
+C9:C2S 52 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500015408945703 onGround=true t=1080 raw_sha256=9ee3613bec81e36fa5427486ee0e4970996c4e8a6a908d994d848ba05b6382eb
+C9:C2S 53 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500008413285332 onGround=true t=1081 raw_sha256=e743bbbacfcb72b5f6cde92f59d156d83f694a8478dd4e869a917419e63f4933
+C9:C2S 54 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500004593654326 onGround=true t=1082 raw_sha256=5a965258dae8e89557835eb94cb5fe8c796e762732a7431f1e165f4a3895cc0f
+C9:C2S 55 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500002508135555 onGround=true t=1083 raw_sha256=b913d7ff5b2ff827d3e49bbd5175f2f8eeb9224f179589b4c4faa5c0b8b7de8d
+C9:C2S 56 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500001369442174 onGround=true t=1084 raw_sha256=a4cee2e25535308a736a9be2c4ed9d474049bb0a20e3ea81b0a9a9173c4fd27b
+C9:C2S 57 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000747715516 onGround=true t=1085 raw_sha256=aada771918c21d7f79d5cf16306f298a0d360fd7a9d6d218d5bd59000ddc8761
+C9:C2S 58 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.50000040825272 onGround=true t=1086 raw_sha256=c6e6de88fd9e007a8680b25606ac196313e69ab4e188fcfa326cc0ad4ab763aa
+C9:C2S 59 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000222906014 onGround=true t=1087 raw_sha256=a9240bd309c66207d36177a1fd9e363ed04963487e53fcf4bc5f9a200b932de2
+C9:C2S 60 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.5000001217067 onGround=true t=1088 raw_sha256=de17ab4848501ac3d7f43c8f2b33836237dc26ead9af288eedcb6d40f85b3ed2
+C9:C2S 61 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000066451868 onGround=true t=1089 raw_sha256=a68f609824dd6da20723470fad49e05092561ab3f96f5fb01e8c0c267be12bea
+C9:C2S 62 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000036282726 onGround=true t=1090 raw_sha256=c5a8dbcc1933689d7a776fb0524436403b7e19c28e7204155a0340c4ca77a0f6
+C9:C2S 63 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000019810372 onGround=true t=1091 raw_sha256=3e2f60e1be7f511ebda9b36fe4c7fb17fa48f00bd28e994580486f08436383e5
+C9:C2S 64 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000010816466 onGround=true t=1092 raw_sha256=515393636b76665ed9888d4730874d632287a3d18b0cc9189335ad3c2100bc0f
+C9:C2S 65 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000005905793 onGround=true t=1093 raw_sha256=32508b905ac3c5a59c7a4c02c46b5a2244cd53f978558488c75fd35b0b21c38a
+C9:C2S 66 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000003224566 onGround=true t=1094 raw_sha256=ea8e024b3b5872ee7a3bf63b5754a95d0d8c90a24355c1163d2c24fc458fdcd4
+C9:C2S 67 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000001760615 onGround=true t=1095 raw_sha256=b1dfdae9689d74a48d3f0155c2c6e170c277497086765550f49e97868aff5e9f
+C9:C2S 68 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000000961297 onGround=true t=1096 raw_sha256=183ca9511e510b16ee1b16654a5e7504111c735389bc26737a64573fb7c918f8
+C9:C2S 69 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000000524869 onGround=true t=1097 raw_sha256=0485711cab22072c3d75d1f7e88dd8c8c3356ac266060b5ae30857fca10db8dd
+C9:C2S 70 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.50000000028658 onGround=true t=1098 raw_sha256=9e79626613a8303dc47f3d79e5ab1d38b0aca31015d4bc7deac28b501d7da02c
+C9:C2S 71 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000000156474 onGround=true t=1099 raw_sha256=d3f1bb84622814ffe40304abd3ff26e1157d2c6ff78b2475aa2f58d2adf67fb0
+C9:C2S 72 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000000085436 onGround=true t=1100 raw_sha256=7c59df41eb5862cb2fb791986a49a529b034218b7fedb644d6ca17197d55032f
+C9:C2S 73 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000000046649 onGround=true t=1101 raw_sha256=aeffc662d851eca412eef7d115c9e3454ad1fcbd1472985f996abb442f27c177
+C9:C2S 74 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000000025471 onGround=true t=1102 raw_sha256=f34cf50a2270c7a058610c4a8a0706db9603f031ef04c30e1e60b396208a55d3
+C9:C2S 75 0x0B PlayerPosition x=2.5 y=70.0 stance=71.62000000476837 z=10.500000000013909 onGround=true t=1103 raw_sha256=d729b0f5396dbf6f78a666f9f86a03fd6ede9f8da6bd4f6e0ebfb19ab74fc24a
+C9:C2S 76 0xFF KickDisconnect reason="Quitting" t=1143 raw_sha256=9f5b60d7710b5c85dc288890ed0973372a6dfee44d03c6f0e8c9f9c27ee7fc98
+C9:S2C 1 0x02 Handshake str="-" t=491 raw_sha256=c96e3a714b555fab4ccd4e6f381b56b4d86420a107b70f62a5482decd7c798c6
+C9:S2C 2 0x01 Login entity=E9 user="" seed=17320110707 dim=0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 3 0x06 SpawnPosition x=8 y=70 z=8 t=494 raw_sha256=2e380281160db6e0988c73c8ccac23ffdc50541a4ceb71e88668a848013935ff
+C9:S2C 4 0x04 UpdateTime time=6493 t=494 raw_sha256=296b2f86767943358123eb4026a5029c9cc0025c4a18a85299ace6c98dffbba3
+C9:S2C 5 0x14 NamedEntitySpawn entity=E5 name="WireCrowd05" pos=(80,2240,208) rot=(0,0) item=284 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 6 0x05 PlayerInventory entity=E5 slot=0 item=284:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 7 0x05 PlayerInventory entity=E5 slot=1 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 8 0x05 PlayerInventory entity=E5 slot=2 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 9 0x05 PlayerInventory entity=E5 slot=3 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 10 0x05 PlayerInventory entity=E5 slot=4 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 11 0x14 NamedEntitySpawn entity=E6 name="WireCrowd06" pos=(208,2240,208) rot=(0,0) item=284 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 12 0x05 PlayerInventory entity=E6 slot=0 item=284:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 13 0x05 PlayerInventory entity=E6 slot=1 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 14 0x05 PlayerInventory entity=E6 slot=2 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 15 0x05 PlayerInventory entity=E6 slot=3 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 16 0x05 PlayerInventory entity=E6 slot=4 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 17 0x14 NamedEntitySpawn entity=E7 name="WireCrowd07" pos=(336,2240,208) rot=(0,0) item=284 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 18 0x05 PlayerInventory entity=E7 slot=0 item=284:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 19 0x05 PlayerInventory entity=E7 slot=1 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 20 0x05 PlayerInventory entity=E7 slot=2 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 21 0x05 PlayerInventory entity=E7 slot=3 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 22 0x05 PlayerInventory entity=E7 slot=4 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 23 0x14 NamedEntitySpawn entity=E8 name="WireCrowd08" pos=(464,2240,208) rot=(0,0) item=284 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 24 0x05 PlayerInventory entity=E8 slot=0 item=284:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 25 0x05 PlayerInventory entity=E8 slot=1 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 26 0x05 PlayerInventory entity=E8 slot=2 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 27 0x05 PlayerInventory entity=E8 slot=3 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 28 0x05 PlayerInventory entity=E8 slot=4 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 29 0x14 NamedEntitySpawn entity=E1 name="WireCrowd01" pos=(80,2240,80) rot=(0,0) item=284 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 30 0x05 PlayerInventory entity=E1 slot=0 item=284:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 31 0x05 PlayerInventory entity=E1 slot=1 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 32 0x05 PlayerInventory entity=E1 slot=2 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 33 0x05 PlayerInventory entity=E1 slot=3 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 34 0x05 PlayerInventory entity=E1 slot=4 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 35 0x14 NamedEntitySpawn entity=E2 name="WireCrowd02" pos=(208,2240,80) rot=(0,0) item=284 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 36 0x05 PlayerInventory entity=E2 slot=0 item=284:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 37 0x05 PlayerInventory entity=E2 slot=1 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 38 0x05 PlayerInventory entity=E2 slot=2 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 39 0x05 PlayerInventory entity=E2 slot=3 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 40 0x05 PlayerInventory entity=E2 slot=4 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 41 0x14 NamedEntitySpawn entity=E3 name="WireCrowd03" pos=(336,2240,80) rot=(0,0) item=284 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 42 0x05 PlayerInventory entity=E3 slot=0 item=284:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 43 0x05 PlayerInventory entity=E3 slot=1 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 44 0x05 PlayerInventory entity=E3 slot=2 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 45 0x05 PlayerInventory entity=E3 slot=3 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 46 0x05 PlayerInventory entity=E3 slot=4 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 47 0x14 NamedEntitySpawn entity=E4 name="WireCrowd04" pos=(464,2240,80) rot=(0,0) item=284 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 48 0x05 PlayerInventory entity=E4 slot=0 item=284:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 49 0x05 PlayerInventory entity=E4 slot=1 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 50 0x05 PlayerInventory entity=E4 slot=2 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 51 0x05 PlayerInventory entity=E4 slot=3 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 52 0x05 PlayerInventory entity=E4 slot=4 item=-1:0 t=494 raw_sha256=normalized(entity-id)
+C9:S2C 53 0x32 PreChunk cx=0 cz=0 load=true t=494 raw_sha256=163a238d55e9700260e72028aa9b46d514fa27df56e762cbcc542077a7b76cdc
+C9:S2C 54 0x32 PreChunk cx=1 cz=0 load=true t=494 raw_sha256=b02bfa1235d1c13b67e3c3d24596c33b14bcbc9a3b994b2e8887bf6dc508f6eb
+C9:S2C 55 0x32 PreChunk cx=1 cz=1 load=true t=494 raw_sha256=fc33e56e2ddf1cc84cc4930977ac3321f8b82915bfd86ada25592068d019453d
+C9:S2C 56 0x32 PreChunk cx=0 cz=1 load=true t=494 raw_sha256=7b96cc386438ee6e2182022cae9522eb95890a34624d982c41a23f637e6f3ce2
+C9:S2C 57 0x32 PreChunk cx=-1 cz=1 load=true t=494 raw_sha256=67edab08a02deb9eac7c52482f773c7d0c022f1c1da6bc704a0d261465538387
+C9:S2C 58 0x32 PreChunk cx=-1 cz=0 load=true t=494 raw_sha256=8e8f0f6fd4d66cdb39a11d5adb5d40f428e8010f44830fe84498735631b34847
+C9:S2C 59 0x32 PreChunk cx=-1 cz=-1 load=true t=494 raw_sha256=c33a99e55a6a1537c9308d3df6d06107d4afc34400d4e47dc3b187a816853ada
+C9:S2C 60 0x32 PreChunk cx=0 cz=-1 load=true t=494 raw_sha256=6de512eabbb12d07a0fea4617b62749f1213160c377fc3a811fd40b40e6c3047
+C9:S2C 61 0x32 PreChunk cx=1 cz=-1 load=true t=494 raw_sha256=cbbb80b578ce04a8fce15299cd1f3d2b684ffd4a2f31228c0f812ff69e2866e3
+C9:S2C 62 0x32 PreChunk cx=2 cz=-1 load=true t=494 raw_sha256=4c47c1322036029f9a3144e85d213afedd691848e9ae33adf6f6a8cc6218f313
+C9:S2C 63 0x32 PreChunk cx=2 cz=0 load=true t=494 raw_sha256=c7a8c82ae5fb2a58416bfd9a1ee5dd6b9810eecdef1d956878e529d7d995f7a8
+C9:S2C 64 0x32 PreChunk cx=2 cz=1 load=true t=494 raw_sha256=fb26aba9712565129c501b7e46e41b19eb1ab777c311d3c053bbf42f92a35127
+C9:S2C 65 0x32 PreChunk cx=2 cz=2 load=true t=494 raw_sha256=2cb4313c0d348fab1c0868dc0c1bd4e9f971dca72510a823c9ee173b49e71bca
+C9:S2C 66 0x32 PreChunk cx=1 cz=2 load=true t=494 raw_sha256=947ffd5e38b10c65505d82bb6d4b7f9cb9aa8227f7446af15396947b231d6f16
+C9:S2C 67 0x32 PreChunk cx=0 cz=2 load=true t=494 raw_sha256=9272fad9e66f183734dbfc699bbe3a518c3beec0a85e9f3f61ae2b1e9acf5f25
+C9:S2C 68 0x32 PreChunk cx=-1 cz=2 load=true t=494 raw_sha256=65b7ed1775c26659f53883df6421193ba9de3fbd17b178a0d1e9dd852e017377
+C9:S2C 69 0x32 PreChunk cx=-2 cz=2 load=true t=494 raw_sha256=4ae56ea8c6ead954a9204b42ab93995dfa857d89af04552b03748760325145e5
+C9:S2C 70 0x32 PreChunk cx=-2 cz=1 load=true t=494 raw_sha256=f888a0024cb9475dbc2cb8ceeeb065b63a26bfaae1ba1468835bf256d9d97ef8
+C9:S2C 71 0x32 PreChunk cx=-2 cz=0 load=true t=494 raw_sha256=22c02a5318b58113f297809cd7110b9b81862fe121a0fe0cf413b7497e22de3b
+C9:S2C 72 0x32 PreChunk cx=-2 cz=-1 load=true t=494 raw_sha256=e2a051341dc36bf8c7dc0058052974703345a426bb255244f41bfe931ce06e5e
+C9:S2C 73 0x32 PreChunk cx=-2 cz=-2 load=true t=494 raw_sha256=5024633aa8f3027f4ed4adf4f02de4c703e10aaf52a71fa1a588667e3b6d931d
+C9:S2C 74 0x32 PreChunk cx=-1 cz=-2 load=true t=494 raw_sha256=7db74d4032e1cb72bf65f6225d36a73a7b71ab121777221ff560f9c31edb6d7e
+C9:S2C 75 0x32 PreChunk cx=0 cz=-2 load=true t=494 raw_sha256=1bde3ca17ee889a5b90599fb9fa650e54df1acb66f22d1404895498fc86df5ec
+C9:S2C 76 0x32 PreChunk cx=1 cz=-2 load=true t=494 raw_sha256=140968119fd609469ddf3044d4debb6c129a625d3f97e3ae0912b009e0503e99
+C9:S2C 77 0x32 PreChunk cx=2 cz=-2 load=true t=494 raw_sha256=a8110d62e23e9ec40b5bed8aced1254d688c5f2fd94007254fba64f96302e702
+C9:S2C 78 0x32 PreChunk cx=3 cz=-2 load=true t=494 raw_sha256=8e61998c6ce5a8447f46ee75ab721275a951f2fe377b41579a8350e5753747ba
+C9:S2C 79 0x32 PreChunk cx=3 cz=-1 load=true t=494 raw_sha256=9002338b333ccc7ddc892299a4299820d5145050f00d7e55fbc93e64a23c5c25
+C9:S2C 80 0x32 PreChunk cx=3 cz=0 load=true t=494 raw_sha256=fa71a9c6d43b7acdb74e44f20de3cc1492b852f7978ecb4b03afedac1df2a830
+C9:S2C 81 0x32 PreChunk cx=3 cz=1 load=true t=494 raw_sha256=3d0aab5f4e204fa219a54cd226455d90d30b61e365d937795fb2baab3fd9fe39
+C9:S2C 82 0x32 PreChunk cx=3 cz=2 load=true t=494 raw_sha256=a25c3918004c9a9b2995940ef6c8e8785b4afc428a7128c582b42d8d4f07b244
+C9:S2C 83 0x32 PreChunk cx=3 cz=3 load=true t=494 raw_sha256=9824783520ab47bb53072842107e88c373879c93c9a08cdcce2f6ec6a6359eac
+C9:S2C 84 0x32 PreChunk cx=2 cz=3 load=true t=494 raw_sha256=f90cd59dc072050d2273b7fed4ca36f7cc4c6e37a227d387c73d25715f9698a9
+C9:S2C 85 0x32 PreChunk cx=1 cz=3 load=true t=494 raw_sha256=bd42d2ffa3cb8e1aeb6822fc9fec8c1d3e64d7cd3ac0e995b35153a0e5163c88
+C9:S2C 86 0x32 PreChunk cx=0 cz=3 load=true t=494 raw_sha256=41a7733397ac04f6e0140590ea1c88cdaa25fea98648f0b48238045dd93494ef
+C9:S2C 87 0x32 PreChunk cx=-1 cz=3 load=true t=494 raw_sha256=fdc2578c0d624f150da0b9639d6eb3095de63c3a986b1e31d9efefa8dc70e310
+C9:S2C 88 0x32 PreChunk cx=-2 cz=3 load=true t=494 raw_sha256=44fae9b4411529f251870d79fee906d700ee4bf16f010994763095422338be45
+C9:S2C 89 0x32 PreChunk cx=-3 cz=3 load=true t=494 raw_sha256=682a9177f8a495ab8c57d6141727f2282257a3e8ff86b6331c38f6135b7f4af6
+C9:S2C 90 0x32 PreChunk cx=-3 cz=2 load=true t=494 raw_sha256=5cc7f84a2f61db44604635bfa38f2a233e62c4f8ac41b9d1754363733f1e143d
+C9:S2C 91 0x32 PreChunk cx=-3 cz=1 load=true t=494 raw_sha256=d96cb5ab4b8528445b0a5ff88c3af39557c8b8b0c2e97484583f5dd6a4c96787
+C9:S2C 92 0x32 PreChunk cx=-3 cz=0 load=true t=494 raw_sha256=c58c08e59b10fc22dae7daaa374979935138d9ad2a380729d4e7d1efe3cf68fc
+C9:S2C 93 0x32 PreChunk cx=-3 cz=-1 load=true t=494 raw_sha256=afd123cb9d31e660378974304d59854bb2c11e9e22ba01b41bc15b91888dd60f
+C9:S2C 94 0x32 PreChunk cx=-3 cz=-2 load=true t=494 raw_sha256=ff734e6c06454149e9c7b61be9e513583c6613db7dc43e2bbcc760071ae39443
+C9:S2C 95 0x32 PreChunk cx=-3 cz=-3 load=true t=494 raw_sha256=59c9d086997173a46cd6f690c22e78c2182992784f98a121b1150d8537a1579c
+C9:S2C 96 0x32 PreChunk cx=-2 cz=-3 load=true t=494 raw_sha256=87c79d4985529908cc329b7de4b5050f0dcfa524177ac0586826ecc90cdb2772
+C9:S2C 97 0x32 PreChunk cx=-1 cz=-3 load=true t=494 raw_sha256=d95c96123600db38d5b8e27ca85cccd67b2a02041da6e11aaf3fb92dedc6857e
+C9:S2C 98 0x32 PreChunk cx=0 cz=-3 load=true t=494 raw_sha256=c0ebec5a031017c2e0ab90f1f629dbca55a68102b7712864f18f01d5ffe72e86
+C9:S2C 99 0x32 PreChunk cx=1 cz=-3 load=true t=494 raw_sha256=7e250ba6c219e7cde4236162a7779276e85a3004490c7bbc5e0cd467debd3a72
+C9:S2C 100 0x32 PreChunk cx=2 cz=-3 load=true t=494 raw_sha256=12c72f25f679fac1c9b899dd4a2aec80d3fc0bae6c0bb3df73a9630cc836fdde
+C9:S2C 101 0x32 PreChunk cx=3 cz=-3 load=true t=494 raw_sha256=e8185cb51a8152350f73252030482a5c6ef3e85d9a1d03832a2e70ab590c8a46
+C9:S2C 102 0x0D PlayerLookMove x=2.5 stance=71.62000000476837 y=70.0 z=10.5 yaw=0.0 pitch=0.0 onGround=false t=494 raw_sha256=fe900c1c6469414117c673b26a56e1b1d95b932a2484e878bcb2fe45d6afd0fe
+C9:S2C 103 0x04 UpdateTime time=6493 t=494 raw_sha256=296b2f86767943358123eb4026a5029c9cc0025c4a18a85299ace6c98dffbba3
+C9:S2C 104 0x68 WindowItems win=0 count=45 nonEmpty=[36=284:1:0,37=4:8:0,39=272:1:0] t=494 raw_sha256=bf47b817651506df093ccb17f5ae630ac92c8836e9e6adb93ce9e079cd849613
+C9:S2C 105 0x67 SetSlot win=-1 slot=-1 item=empty t=494 raw_sha256=0f664bd07eed2986a77625cfe6d3e6c8adab49a9a006bf4ca22f362e00f49278
+C9:S2C 106 0x67 SetSlot win=0 slot=36 item=284:1:0 t=494 raw_sha256=8e5fad3c639bfdabfbfc46483dbddfe28d55c2cf75bf8a8f3da4249f23e10aa1
+C9:S2C 107 0x67 SetSlot win=0 slot=37 item=4:8:0 t=494 raw_sha256=7fee5190ef760a7712f741ce30e83680e95413bbcad2e6cc353fa98ee16c98b1
+C9:S2C 108 0x67 SetSlot win=0 slot=39 item=272:1:0 t=494 raw_sha256=a726c4698a32047aa7d81a55a669a038673f6254903f3d3b897fadc9308e6470
+C9:S2C 109 0x08 UpdateHealth health=20 t=497 raw_sha256=fa9db72e82c3336a3e9927c1f4c810b13f6f7beb516d879621442bf3e8325c62
+C9:S2C 110 0x33 MapChunk pos=(0,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=9ea23290b82a8c7450e29c12abb44d6ef120cde19871edefd97cc1f56c109e21 t=497 raw_sha256=855beba3fdc23eb49f4edac15a1e648ea14bdb36e1a3bc5e210bd7f4eafe44e8
+C9:S2C 111 0x33 MapChunk pos=(16,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=b9f1c5f3786713bd7915ec8206ff7c2f5cca14af292efdc32037a7780b49b900 t=499 raw_sha256=8024b25b8bc443602484c5b8784fb2cc5fc324df3dac3fcd1298fb0b250351c6
+C9:S2C 112 0x0D PlayerLookMove x=2.5 stance=71.62000000476837 y=70.0 z=10.5 yaw=0.0 pitch=0.0 onGround=false t=500 raw_sha256=fe900c1c6469414117c673b26a56e1b1d95b932a2484e878bcb2fe45d6afd0fe
+C9:S2C 113 0x33 MapChunk pos=(16,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=c68d482867c140a9773ede2dfe3b341aec6ab6bc3d783aadbb02c04cb5e1305c t=500 raw_sha256=023f4c4bd152145c9cbf64d3ae036fc097bfcc1a17d1da37ae0db4ab18e487b7
+C9:S2C 114 0x04 UpdateTime time=6499 t=501 raw_sha256=f0a618ac5b77ba6c7164fe0cfce6ac26f7489924af4c49eb90419d0996bba887
+C9:S2C 115 0x33 MapChunk pos=(0,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=904b138a3dbe0fd47901ed51988b4f531d08cf227735f42e9a759d0a27769a35 t=503 raw_sha256=4062610f2aa8845b893855010749e623e17a21a1e762abadbff77b3449a64c50
+C9:S2C 116 0x33 MapChunk pos=(-16,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=647dd74089ba0a0804fca951763981fc24b30c38a297e6a172f6a849be822acd t=504 raw_sha256=a526f304db04aba08b7a74bd0f9c501fbfc6abd892464f754a1c4cea85a99d5e
+C9:S2C 117 0x33 MapChunk pos=(-16,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=5d6496ee42b6493570d0e6a8e0e712b1c43a7287fdb4b7d6d70d49e1670a8d83 t=505 raw_sha256=a1366a05e109925eba2319f3681b9b8ddfb8ef80df92d59054e9d7726f354f90
+C9:S2C 118 0x33 MapChunk pos=(-16,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=84cff8d1c60ce6a979728a63554396f9161c9586788faeb5fbf5bc5014db506b t=506 raw_sha256=23cf486a1a8f642ad149fc779beb9b5b23cf60c0df2b8a5660c57553f8ebcd12
+C9:S2C 119 0x33 MapChunk pos=(0,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=bb5a86659ca8d279803ec3517b05e9206bef10a7110b3012b944e263fd675e0a t=507 raw_sha256=ab2274240247caf62c94a10fc2445d1fa07d4526a0cc15ce0d3fafd0e6f67794
+C9:S2C 120 0x33 MapChunk pos=(16,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=aec023b934cb75811d0ffaceed3855c33bf5a14e5c94c2b8c398939a99f7f460 t=508 raw_sha256=38142bdc655287e27f593e4fb2e3ac80f47b044e595a59a3ba3295a544137019
+C9:S2C 121 0x33 MapChunk pos=(32,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=7b48293a4a57cd160671a37b0e6607a30e4694b43dcd79e51a4a30c938cdbc91 t=509 raw_sha256=0893b9f0a13f98294e1ee1e6d262fbecdf8b277665148332e0b30c201ce2e605
+C9:S2C 122 0x33 MapChunk pos=(32,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=c7167ca68db68bd4246c760437a3329fbc937bb6d766d40de28f13b205a0e2d1 t=510 raw_sha256=58eaf2192b2be3de18cc8b86b85cac158f81e8d8dd151467a50ed9313df0e565
+C9:S2C 123 0x33 MapChunk pos=(32,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=5247f00108d28490496dc43b82821b5fcb97c9f7914ad743871c4a77e78cee80 t=511 raw_sha256=d6252af77071da2f25b3f982ddaec228569810a905c445063dd68be9d639a0b2
+C9:S2C 124 0x33 MapChunk pos=(32,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=7911143a92367a4c41819a46d196ff8c90f04c4a54f69e387c83cae17c325b06 t=512 raw_sha256=7a84e37531df3fc346d62241a09d15faa1674bc7c602ac59be7f3f17b8efd55b
+C9:S2C 125 0x33 MapChunk pos=(16,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=7333bb09406a16c60756dbfa8965e9013b5c9283030b139968ab64b7695c3147 t=513 raw_sha256=3d22f53500f8e60b32e47791ae6c87c05f7aacb754c81c87e2742d2428bd5671
+C9:S2C 126 0x33 MapChunk pos=(0,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=4f76d134db5537b25f677bbadd9a9cd980a6ea1e80fcda6c0ac08f84f1831982 t=514 raw_sha256=76f9b0631a37d463cce0c8be1ba0e59b2ac8e964c27af32d4397590846600396
+C9:S2C 127 0x33 MapChunk pos=(-16,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=02edfe96c427d57aa8f7389aba085c968b33568586ddd2de6b70aba1e48214b8 t=515 raw_sha256=88d583cdcf7c3de203507f7b65a77b1ed67dbd2b77321d59800cbcb23267f17a
+C9:S2C 128 0x33 MapChunk pos=(-32,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=13919c74a235da3684640d2f7853531c701e2924e11d2c869af41bd71bbb9dd2 t=516 raw_sha256=189f58d1f7ed888b050d4d654d5ac02506bf77c492972c796a041b5f52281ea7
+C9:S2C 129 0x33 MapChunk pos=(-32,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=a07718e67874f68da4b649321f453f5994333935ac6dc6fb0dab77bd80d9ea26 t=517 raw_sha256=6b8de07431d9a98b03d6f5a220311ab83200b41f9262c76c32d968f9918593a7
+C9:S2C 130 0x33 MapChunk pos=(-32,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=744a7eaa70622ce93d50e95e158acf369b1cd04617abf38db9723021ffe30665 t=518 raw_sha256=64af7cc6883ba104017156cdb9d5fd86724c94d98553798e28bd99d0515af16c
+C9:S2C 131 0x33 MapChunk pos=(-32,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=12ef1b5065c8582a4cec296ebb5302cfc56b145dbda2827de2ff9316243de04a t=519 raw_sha256=c17053e7bea7930d8e04df83ced8499d6e84e9991b0023c3c2b4478ad74e8927
+C9:S2C 132 0x33 MapChunk pos=(-32,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=11d1a87f987a78abfdc63370107a66a5c9e754a7655a7bcc112ae3a842543c34 t=520 raw_sha256=a0e4457c568e325dded59565845f466632c2b47cad4330bd3772d5147e2ace9c
+C9:S2C 133 0x04 UpdateTime time=6519 t=521 raw_sha256=61d95511fab31176daa5a07425923e89bd2db62182e3116b6baf22e4b0758cb6
+C9:S2C 134 0x33 MapChunk pos=(-16,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=e5fb9e5b885918e467539f1ed789ade0d473f4b6763f56cb2fd3fb1f46b82ae0 t=521 raw_sha256=9ef6b9a4d62bcc27768338fba3360030e211d77ab1412c4a7fb08b8fd88d9765
+C9:S2C 135 0x33 MapChunk pos=(0,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=8993f76f01e7828db518eb8586d1727b3a8fe34ecce8f7f2d78832c72abe577b t=522 raw_sha256=ca3aba7bf8c588b81142d6682a3857d2a083ac8a67d9543e53c036f58eaec908
+C9:S2C 136 0x33 MapChunk pos=(16,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=1b025cf4d1309087893776e54c19d31248fa45918b176d3b20c7e90f610db614 t=523 raw_sha256=da553ea95decfddc366ee8372decc0628a90f79c6c2a76581a439f9c53249365
+C9:S2C 137 0x33 MapChunk pos=(32,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=b4db1f2a62ace917f8adbdf8573aeab76de2ee6da61e3add7688fdc6db14fd9c t=524 raw_sha256=ae944ed7f824b356bf14cc8fef7bd091053ca79e5aef40650e21fdf805dc3ec2
+C9:S2C 138 0x33 MapChunk pos=(48,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=8c50c95a5a5bc179c0af31bea268aeaf2b612606710d1587215e31aea89d288e t=525 raw_sha256=a64c237fe437c56ab0dc8bc2ce9c0c7fc85291f303fe9201f01f08146f1581a2
+C9:S2C 139 0x33 MapChunk pos=(48,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=32449ad2dc193fff5c5ba7810c1ad26cde69f9d688c92e87b699173b1507f29a t=526 raw_sha256=28ed7018ec5f5bc7c93ebd2be48b5111f043dc65c9aa0cfc5687fec9043b4c9f
+C9:S2C 140 0x33 MapChunk pos=(48,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=376d06ae35ea6382b3bc88d8982de4d846fa381ee08161c34bcfe99b1f7ae6a8 t=527 raw_sha256=c485269d4d9c048bfd429a836ddaef29f7b98cf4dfa61556aa8d734556222a67
+C9:S2C 141 0x33 MapChunk pos=(48,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=a00190661e51e84c31e67645ba7a22eb7903330d263cb24df721c77c1829df54 t=528 raw_sha256=83799fbd14fd3519f5ce6537c10da4920a59241912be8f91e31bec8838b983a9
+C9:S2C 142 0x33 MapChunk pos=(48,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=be35dc40f4f8d1cee4c1c8ef01004cbe8949e98bc417f6ff30bbc633224e18c5 t=529 raw_sha256=22e276bf0ce8b4f517433ba6831d1cfe2f2bb3a36ede80e061a540b2ebee46e4
+C9:S2C 143 0x22 EntityTeleport entity=E3 pos=(336,2240,80) rot=(0,0) t=529 raw_sha256=normalized(peer-move)
+C9:S2C 144 0x33 MapChunk pos=(48,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=39bfcbde5c980fcd9dcb0f96b7dc087ea7ac06fb3c9358e73b79f3f773b658bc t=530 raw_sha256=934eab55e15ee332a5f549d291f66a1d31bec284882e19d94ad43921b7c46738
+C9:S2C 145 0x33 MapChunk pos=(32,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=ed4ef9b1d488ef718cd350aa7682931f0dd27e3aabf839109314705fe2ab13ae t=531 raw_sha256=0638b873b34f5d4c508c3bc3a4e5e571f2fa88da59af5bd62c2fbe53450f53f1
+C9:S2C 146 0x33 MapChunk pos=(16,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=c896f097418bb79edcc05266f66f82e4b49ee22616f8b0a0a562d89ac18ce87d t=532 raw_sha256=c31f8e72025fb903c4b1e5455f94f0f74b9ad41835025ddf17830cb661ee8470
+C9:S2C 147 0x33 MapChunk pos=(0,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=52228e0c5c88607d02773a2f62c53ff409a7e17b1fdcaf24ed0900e1519941f8 t=533 raw_sha256=40dd49915de146c50dd216cdf6a5c2ae3a0c18fa602509288f167cfbd813a790
+C9:S2C 148 0x33 MapChunk pos=(-16,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=3f72e30161c1f3f1083d65906bbe7d7f182a81761e9b1ca001b75addb11d5493 t=534 raw_sha256=61645aaeea519eddabd1997a0859430ca1cdbe6efc91ec1a03fbba1518f63901
+C9:S2C 149 0x33 MapChunk pos=(-32,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=83516d07f7f371954f9c65ca5a4385db2448f2fb8ad67b776acb9fe9e4fd8236 t=535 raw_sha256=3cf9465c7a54202c7d0a9f0c5a18e6ca97421867f3df6fadec64f0aa6e465387
+C9:S2C 150 0x33 MapChunk pos=(-48,0,48) size=(16,128,16) decomp_len=81920 decomp_sha256=2a303b72779e9a07eff858e2da795fe1b4863a4b85efa48724a8ae5580029747 t=536 raw_sha256=08cfa1803db8135f85767809456add9653d4ff46f5c7b443c9451ee5f9f4f702
+C9:S2C 151 0x33 MapChunk pos=(-48,0,32) size=(16,128,16) decomp_len=81920 decomp_sha256=a1387ac131d4fc16060cc212735e045b5dcf9ac812f4f6c5d09512aaf3330927 t=537 raw_sha256=cb6fd9199eb177b241b8b663830f36870552cde795f0f0886b5bee575e7028b8
+C9:S2C 152 0x33 MapChunk pos=(-48,0,16) size=(16,128,16) decomp_len=81920 decomp_sha256=d3db718749aa33fea420a660bbdddb0a42849d81673659953675f96b7d60baee t=538 raw_sha256=2605aea4362a3bcdbae8e3f240b7caa00e2bfc10d21400bffa9e4f40618523f1
+C9:S2C 153 0x33 MapChunk pos=(-48,0,0) size=(16,128,16) decomp_len=81920 decomp_sha256=0c0267e4f5b4325549a743e18a5b8a000f6d78aa52408011570e3cd267aeafd3 t=539 raw_sha256=ce22c31d98ac37db214e4b9aa3095413df0cfa8fb0b6d36b6dd756ca4c50bd45
+C9:S2C 154 0x33 MapChunk pos=(-48,0,-16) size=(16,128,16) decomp_len=81920 decomp_sha256=d541fa0b67dcbc051b581e68f4bc57c071c83a3267ff6466d56d3c71183a66ee t=540 raw_sha256=2e6c3c7779fef9c41d94682823cab6c524b1b89e3faac8a36d16b63dc0664d61
+C9:S2C 155 0x04 UpdateTime time=6539 t=541 raw_sha256=8668928ada4d6b3a666c9db16a1f9b266ddf5843eed9c8a4d1fd49f5deba8472
+C9:S2C 156 0x33 MapChunk pos=(-48,0,-32) size=(16,128,16) decomp_len=81920 decomp_sha256=eac0ca3107948c0aa08722775cc7495b63e3f8530a9c96ca3c0d21feb9c12e22 t=541 raw_sha256=c73c1462c48cdde089fa1c700f049c495488cac6d9a0621e74e7b7c4b5962192
+C9:S2C 157 0x33 MapChunk pos=(-48,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=90c44a699fbf769c339e1fc6768deda853eb1788f8bec92ddcd08f6e0e2c0786 t=542 raw_sha256=c2afa4013613269bd12f72f2afdd2026ed28e120a849f73a9e1c44d4c16c7a00
+C9:S2C 158 0x33 MapChunk pos=(-32,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=acb1525d57fdbfd6cf3621272c3beadfd8dfc530a826a25865d4ea6d617f4247 t=543 raw_sha256=313bf97fa3d566b1521c86d4935dbd90a3253b1a2d21a77f77545579071cc931
+C9:S2C 159 0x33 MapChunk pos=(-16,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=f091fa1b2694efb2a0403260c90532dffda4c7e44a6ede92f48c5d5bb1791df3 t=544 raw_sha256=b513eb340e9132ec2a8e846377b680034e4605fdb4eb6f0aa8e7f3e48425156b
+C9:S2C 160 0x33 MapChunk pos=(0,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=7e93af773453549a215cbe54c1411eef567231284eb8d3cdcb5aaf20c1371969 t=545 raw_sha256=241d8e8a1e779a99b622a5c2787448d4d8c757794b8d7743998a4b2e4e6b6471
+C9:S2C 161 0x33 MapChunk pos=(16,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=2b5e3ee10fd74aa7993630cfcf5432a2f3fcee899752eef8ea30fc054261e24a t=546 raw_sha256=440559a82b43ac61ae9e97b94dc7dc36fccfde88e70bbad0dd383017f97a1e92
+C9:S2C 162 0x33 MapChunk pos=(32,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=fe1f8c4b8f5c79238b2d5bb3ff524d528a0f3d50e77f642773df70152a298577 t=547 raw_sha256=ae7e26780e000a31e6014c6ecff478c2b879a3ae0ba860b21e0e4c752cdfaa2b
+C9:S2C 163 0x33 MapChunk pos=(48,0,-48) size=(16,128,16) decomp_len=81920 decomp_sha256=9bb84b78b8a574dad3bfe373dd03f5f0dd6ccaeeb502a30513ac3f37e9f5cca6 t=548 raw_sha256=d643ba540240d09192e178d71c9bb6429f7a7fdd22da986e6699a139a9e9b2f2
+C9:S2C 164 0x03 Chat msg="\u00a7eWireCrowd10 joined the game." t=555 raw_sha256=876fec8ea2e9ec5371fb059092207ba64878728a5d33f0fa7e6eb593941cbc98
+C9:S2C 165 0x14 NamedEntitySpawn entity=E10 name="WireCrowd10" pos=(208,2240,336) rot=(0,0) item=284 t=555 raw_sha256=normalized(entity-id)
+C9:S2C 166 0x05 PlayerInventory entity=E10 slot=0 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C9:S2C 167 0x05 PlayerInventory entity=E10 slot=1 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C9:S2C 168 0x05 PlayerInventory entity=E10 slot=2 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C9:S2C 169 0x05 PlayerInventory entity=E10 slot=3 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C9:S2C 170 0x05 PlayerInventory entity=E10 slot=4 item=-1:0 t=555 raw_sha256=normalized(entity-id)
+C9:S2C 171 0x05 PlayerInventory entity=E10 slot=0 item=284:0 t=556 raw_sha256=normalized(entity-id)
+C9:S2C 172 0x04 UpdateTime time=6559 t=561 raw_sha256=6844a870e6069af8ec0ddf3683210d5d5b13f5383ec5c44b1f838d132817465a
+C9:S2C 173 0x04 UpdateTime time=6579 t=581 raw_sha256=6cf371d72339f3e194d6e12a0c21371b08e883d9692c82563ae3b82d2d5899fa
+C9:S2C 174 0x22 EntityTeleport entity=E4 pos=(464,2240,80) rot=(0,0) t=590 raw_sha256=normalized(peer-move)
+C9:S2C 175 0x04 UpdateTime time=6599 t=601 raw_sha256=f27e208f3adb417da067b20fbd3736465d642617733f62b4d6d48e7a99c5d4bc
+C9:S2C 176 0x03 Chat msg="\u00a7eWireCrowd11 joined the game." t=616 raw_sha256=f5d95a20ab97726c9612378e0cc782dd15d97b01ddc8d11e2629a2295a1e3b61
+C9:S2C 177 0x14 NamedEntitySpawn entity=E11 name="WireCrowd11" pos=(336,2240,336) rot=(0,0) item=284 t=616 raw_sha256=normalized(entity-id)
+C9:S2C 178 0x05 PlayerInventory entity=E11 slot=0 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C9:S2C 179 0x05 PlayerInventory entity=E11 slot=1 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C9:S2C 180 0x05 PlayerInventory entity=E11 slot=2 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C9:S2C 181 0x05 PlayerInventory entity=E11 slot=3 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C9:S2C 182 0x05 PlayerInventory entity=E11 slot=4 item=-1:0 t=616 raw_sha256=normalized(entity-id)
+C9:S2C 183 0x05 PlayerInventory entity=E11 slot=0 item=284:0 t=617 raw_sha256=normalized(entity-id)
+C9:S2C 184 0x04 UpdateTime time=6619 t=621 raw_sha256=0304427dec76f37952270d97344db76c6c7a88cbfe16d77c51ce43a601dd95b2
+C9:S2C 185 0x04 UpdateTime time=6639 t=641 raw_sha256=d681b846853131d952f4d42a971f1751a969b539fa3fa2a8d92cab97acdcf145
+C9:S2C 186 0x22 EntityTeleport entity=E5 pos=(80,2240,208) rot=(0,0) t=651 raw_sha256=normalized(peer-move)
+C9:S2C 187 0x04 UpdateTime time=6659 t=661 raw_sha256=187f210ca07811d952325894c8dd5497c549675b4912906155dda9fd2934a2be
+C9:S2C 188 0x03 Chat msg="\u00a7eWireCrowd12 joined the game." t=677 raw_sha256=4a4e89bb919cfc8bfd941d26d43b1d8396751eb3ed00cb191f5a7feb43271ab9
+C9:S2C 189 0x14 NamedEntitySpawn entity=E12 name="WireCrowd12" pos=(464,2240,336) rot=(0,0) item=284 t=677 raw_sha256=normalized(entity-id)
+C9:S2C 190 0x05 PlayerInventory entity=E12 slot=0 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C9:S2C 191 0x05 PlayerInventory entity=E12 slot=1 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C9:S2C 192 0x05 PlayerInventory entity=E12 slot=2 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C9:S2C 193 0x05 PlayerInventory entity=E12 slot=3 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C9:S2C 194 0x05 PlayerInventory entity=E12 slot=4 item=-1:0 t=677 raw_sha256=normalized(entity-id)
+C9:S2C 195 0x05 PlayerInventory entity=E12 slot=0 item=284:0 t=678 raw_sha256=normalized(entity-id)
+C9:S2C 196 0x04 UpdateTime time=6679 t=681 raw_sha256=a6bab360d82fc171e8fce1fb297e973a443e39f989c63120cf8ef971a69389fe
+C9:S2C 197 0x04 UpdateTime time=6699 t=701 raw_sha256=e32e8c87b7ddb22409cfe4d42bcf217317edd464fbdf9eb28842ac666e6d81fa
+C9:S2C 198 0x22 EntityTeleport entity=E6 pos=(208,2240,208) rot=(0,0) t=712 raw_sha256=normalized(peer-move)
+C9:S2C 199 0x04 UpdateTime time=6719 t=721 raw_sha256=54819a823b2d4004c4a94b21afe277342555afd69c07be6900291161308d6688
+C9:S2C 200 0x03 Chat msg="\u00a7eWireCrowd13 joined the game." t=738 raw_sha256=8af4c7b88a045dad66549fe619e73c7f65f021e13c5e826c71f7f18ee87d7177
+C9:S2C 201 0x14 NamedEntitySpawn entity=E13 name="WireCrowd13" pos=(80,2240,464) rot=(0,0) item=284 t=738 raw_sha256=normalized(entity-id)
+C9:S2C 202 0x05 PlayerInventory entity=E13 slot=0 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C9:S2C 203 0x05 PlayerInventory entity=E13 slot=1 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C9:S2C 204 0x05 PlayerInventory entity=E13 slot=2 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C9:S2C 205 0x05 PlayerInventory entity=E13 slot=3 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C9:S2C 206 0x05 PlayerInventory entity=E13 slot=4 item=-1:0 t=738 raw_sha256=normalized(entity-id)
+C9:S2C 207 0x05 PlayerInventory entity=E13 slot=0 item=284:0 t=739 raw_sha256=normalized(entity-id)
+C9:S2C 208 0x04 UpdateTime time=6739 t=741 raw_sha256=acf2944ddc3484b1aab75fdc20cde07dc10d8b719cb2600ebfe549a5d307e045
+C9:S2C 209 0x04 UpdateTime time=6759 t=761 raw_sha256=ffef826f7a4608e3eda3be8daba2f9ed79f16b2f62d6b701cb2cae200a62ee95
+C9:S2C 210 0x22 EntityTeleport entity=E7 pos=(336,2240,208) rot=(0,0) t=773 raw_sha256=normalized(peer-move)
+C9:S2C 211 0x04 UpdateTime time=6779 t=781 raw_sha256=1e9b8fa73fccc7a72ddbd33dec562353394d8b4ac17885bcd963a478e5cf112f
+C9:S2C 212 0x03 Chat msg="\u00a7eWireCrowd14 joined the game." t=799 raw_sha256=0dc8a2cc069035a04f2cbc3f6e5c52c41159f5e4e70b92e632f4917f5e235d1c
+C9:S2C 213 0x14 NamedEntitySpawn entity=E14 name="WireCrowd14" pos=(208,2240,464) rot=(0,0) item=284 t=799 raw_sha256=normalized(entity-id)
+C9:S2C 214 0x05 PlayerInventory entity=E14 slot=0 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C9:S2C 215 0x05 PlayerInventory entity=E14 slot=1 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C9:S2C 216 0x05 PlayerInventory entity=E14 slot=2 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C9:S2C 217 0x05 PlayerInventory entity=E14 slot=3 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C9:S2C 218 0x05 PlayerInventory entity=E14 slot=4 item=-1:0 t=799 raw_sha256=normalized(entity-id)
+C9:S2C 219 0x05 PlayerInventory entity=E14 slot=0 item=284:0 t=800 raw_sha256=normalized(entity-id)
+C9:S2C 220 0x04 UpdateTime time=6799 t=801 raw_sha256=03655b6aa6273bd7548226cfb65444431f327ced0d1a2dcca1f73ac729390f1e
+C9:S2C 221 0x22 EntityTeleport entity=E1 pos=(80,2240,80) rot=(0,0) t=809 raw_sha256=normalized(peer-move)
+C9:S2C 222 0x04 UpdateTime time=6819 t=821 raw_sha256=477f99321e2b602137fcee88b75e806ff64b6f7164986f9c3600a49c90d4edca
+C9:S2C 223 0x22 EntityTeleport entity=E8 pos=(464,2240,208) rot=(0,0) t=834 raw_sha256=normalized(peer-move)
+C9:S2C 224 0x04 UpdateTime time=6839 t=841 raw_sha256=88e3d75e8ecc17cda23a7c7bd643f5006264d5d35db42c9b5e322b9100f50af6
+C9:S2C 225 0x03 Chat msg="\u00a7eWireCrowd15 joined the game." t=860 raw_sha256=65513992d934db1a7e1331aa6e1aecaa20020b4161bb2c966d6f3f1642d5be67
+C9:S2C 226 0x14 NamedEntitySpawn entity=E15 name="WireCrowd15" pos=(336,2240,464) rot=(0,0) item=284 t=860 raw_sha256=normalized(entity-id)
+C9:S2C 227 0x05 PlayerInventory entity=E15 slot=0 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C9:S2C 228 0x05 PlayerInventory entity=E15 slot=1 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C9:S2C 229 0x05 PlayerInventory entity=E15 slot=2 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C9:S2C 230 0x05 PlayerInventory entity=E15 slot=3 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C9:S2C 231 0x05 PlayerInventory entity=E15 slot=4 item=-1:0 t=860 raw_sha256=normalized(entity-id)
+C9:S2C 232 0x04 UpdateTime time=6859 t=861 raw_sha256=18054e7f6697b7f720f5df3ec179c56dd68edc5ad42a0eee98c1b4dfedb27a67
+C9:S2C 233 0x05 PlayerInventory entity=E15 slot=0 item=284:0 t=861 raw_sha256=normalized(entity-id)
+C9:S2C 234 0x22 EntityTeleport entity=E2 pos=(208,2240,80) rot=(0,0) t=870 raw_sha256=normalized(peer-move)
+C9:S2C 235 0x04 UpdateTime time=6879 t=881 raw_sha256=6af629e6605ecba8940e71f2caf202c27b646f374e7918f74b44bea55242cc3f
+C9:S2C 236 0x04 UpdateTime time=6899 t=901 raw_sha256=32e82f2bfe81f069f4fc8c2e162c2e2d3a4d7103fb0cabc47ebf8877c946ab8d
+C9:S2C 237 0x04 UpdateTime time=6919 t=921 raw_sha256=70a26f1678206433e5bde3d7feea6d3ad7be5f3eadfb6abf9ce5a92680298774
+C9:S2C 238 0x03 Chat msg="\u00a7eWireCrowd16 joined the game." t=921 raw_sha256=cd9ab9a3beddc6ba3f1abe6515b85eb9f2c982074679cf92b078a8379549539d
+C9:S2C 239 0x14 NamedEntitySpawn entity=E16 name="WireCrowd16" pos=(464,2240,464) rot=(0,0) item=284 t=921 raw_sha256=normalized(entity-id)
+C9:S2C 240 0x05 PlayerInventory entity=E16 slot=0 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C9:S2C 241 0x05 PlayerInventory entity=E16 slot=1 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C9:S2C 242 0x05 PlayerInventory entity=E16 slot=2 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C9:S2C 243 0x05 PlayerInventory entity=E16 slot=3 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C9:S2C 244 0x05 PlayerInventory entity=E16 slot=4 item=-1:0 t=921 raw_sha256=normalized(entity-id)
+C9:S2C 245 0x05 PlayerInventory entity=E16 slot=0 item=284:0 t=922 raw_sha256=normalized(entity-id)
+C9:S2C 246 0x22 EntityTeleport entity=E3 pos=(336,2240,80) rot=(0,0) t=931 raw_sha256=normalized(peer-move)
+C9:S2C 247 0x04 UpdateTime time=6939 t=941 raw_sha256=eacc68c383a16dd458059aadd235814e17663c3487e1e42b3e30acab628957b7
+C9:S2C 248 0x22 EntityTeleport entity=E10 pos=(208,2240,336) rot=(0,0) t=956 raw_sha256=normalized(peer-move)
+C9:S2C 249 0x04 UpdateTime time=6959 t=961 raw_sha256=7c39a70d037c20c192a063207d98859a092846f966b45ee7e335501988597401
+C9:S2C 250 0x04 UpdateTime time=6979 t=981 raw_sha256=4d7310e014524f7216ca751f0f457fff3233e9ef6c8ef74ec37fe2683b1b1d88
+C9:S2C 251 0x22 EntityTeleport entity=E4 pos=(464,2240,80) rot=(0,0) t=992 raw_sha256=normalized(peer-move)
+C9:S2C 252 0x04 UpdateTime time=6999 t=1001 raw_sha256=2bbfc8a3287509339e75e0d7d7b9fd0fd08e93d53a6a72a97c92c9f08290f0e7
+C9:S2C 253 0x22 EntityTeleport entity=E11 pos=(336,2240,336) rot=(0,0) t=1017 raw_sha256=normalized(peer-move)
+C9:S2C 254 0x04 UpdateTime time=7019 t=1021 raw_sha256=8d47d359071e261d0e32a81463cbfaa1893aca8f14f1300dd4b0eb4dce781ac5
+C9:S2C 255 0x04 UpdateTime time=7039 t=1041 raw_sha256=ed6ae9b5b26e7e4dc14d0e6c4cdd9f86086b22c14f2b73d321f6d801c2ab0de3
+C9:S2C 256 0x21 RelEntityMoveLook entity=E6 d=(0,0,-4) rot=(-128,0) t=1044 raw_sha256=normalized(peer-move)
+C9:S2C 257 0x21 RelEntityMoveLook entity=E8 d=(0,0,-4) rot=(-128,0) t=1044 raw_sha256=normalized(peer-move)
+C9:S2C 258 0x1F RelEntityMove entity=E10 d=(0,0,3) t=1044 raw_sha256=normalized(peer-move)
+C9:S2C 259 0x1F RelEntityMove entity=E12 d=(0,0,3) t=1044 raw_sha256=normalized(peer-move)
+C9:S2C 260 0x21 RelEntityMoveLook entity=E14 d=(0,0,-4) rot=(-128,0) t=1044 raw_sha256=normalized(peer-move)
+C9:S2C 261 0x21 RelEntityMoveLook entity=E16 d=(0,0,-4) rot=(-128,0) t=1044 raw_sha256=normalized(peer-move)
+C9:S2C 262 0x1F RelEntityMove entity=E2 d=(0,0,3) t=1044 raw_sha256=normalized(peer-move)
+C9:S2C 263 0x1F RelEntityMove entity=E4 d=(0,0,3) t=1044 raw_sha256=normalized(peer-move)
+C9:S2C 264 0x21 RelEntityMoveLook entity=E5 d=(0,0,-8) rot=(-128,0) t=1045 raw_sha256=normalized(peer-move)
+C9:S2C 265 0x21 RelEntityMoveLook entity=E7 d=(0,0,-8) rot=(-128,0) t=1045 raw_sha256=normalized(peer-move)
+C9:S2C 266 0x1F RelEntityMove entity=E11 d=(0,0,7) t=1045 raw_sha256=normalized(peer-move)
+C9:S2C 267 0x21 RelEntityMoveLook entity=E13 d=(0,0,-8) rot=(-128,0) t=1045 raw_sha256=normalized(peer-move)
+C9:S2C 268 0x21 RelEntityMoveLook entity=E15 d=(0,0,-8) rot=(-128,0) t=1045 raw_sha256=normalized(peer-move)
+C9:S2C 269 0x1F RelEntityMove entity=E1 d=(0,0,7) t=1045 raw_sha256=normalized(peer-move)
+C9:S2C 270 0x1F RelEntityMove entity=E3 d=(0,0,7) t=1045 raw_sha256=normalized(peer-move)
+C9:S2C 271 0x1F RelEntityMove entity=E6 d=(0,0,-10) t=1046 raw_sha256=normalized(peer-move)
+C9:S2C 272 0x1F RelEntityMove entity=E8 d=(0,0,-10) t=1046 raw_sha256=normalized(peer-move)
+C9:S2C 273 0x1F RelEntityMove entity=E10 d=(0,0,10) t=1046 raw_sha256=normalized(peer-move)
+C9:S2C 274 0x1F RelEntityMove entity=E12 d=(0,0,10) t=1046 raw_sha256=normalized(peer-move)
+C9:S2C 275 0x1F RelEntityMove entity=E14 d=(0,0,-10) t=1046 raw_sha256=normalized(peer-move)
+C9:S2C 276 0x1F RelEntityMove entity=E16 d=(0,0,-10) t=1046 raw_sha256=normalized(peer-move)
+C9:S2C 277 0x1F RelEntityMove entity=E2 d=(0,0,10) t=1046 raw_sha256=normalized(peer-move)
+C9:S2C 278 0x1F RelEntityMove entity=E4 d=(0,0,10) t=1046 raw_sha256=normalized(peer-move)
+C9:S2C 279 0x1F RelEntityMove entity=E5 d=(0,0,-13) t=1047 raw_sha256=normalized(peer-move)
+C9:S2C 280 0x1F RelEntityMove entity=E7 d=(0,0,-13) t=1047 raw_sha256=normalized(peer-move)
+C9:S2C 281 0x1F RelEntityMove entity=E11 d=(0,0,13) t=1047 raw_sha256=normalized(peer-move)
+C9:S2C 282 0x1F RelEntityMove entity=E13 d=(0,0,-13) t=1047 raw_sha256=normalized(peer-move)
+C9:S2C 283 0x1F RelEntityMove entity=E15 d=(0,0,-13) t=1047 raw_sha256=normalized(peer-move)
+C9:S2C 284 0x1F RelEntityMove entity=E1 d=(0,0,13) t=1047 raw_sha256=normalized(peer-move)
+C9:S2C 285 0x1F RelEntityMove entity=E3 d=(0,0,13) t=1047 raw_sha256=normalized(peer-move)
+C9:S2C 286 0x1F RelEntityMove entity=E6 d=(0,0,-13) t=1048 raw_sha256=normalized(peer-move)
+C9:S2C 287 0x1F RelEntityMove entity=E8 d=(0,0,-13) t=1048 raw_sha256=normalized(peer-move)
+C9:S2C 288 0x1F RelEntityMove entity=E10 d=(0,0,13) t=1048 raw_sha256=normalized(peer-move)
+C9:S2C 289 0x1F RelEntityMove entity=E12 d=(0,0,13) t=1048 raw_sha256=normalized(peer-move)
+C9:S2C 290 0x1F RelEntityMove entity=E14 d=(0,0,-13) t=1048 raw_sha256=normalized(peer-move)
+C9:S2C 291 0x1F RelEntityMove entity=E16 d=(0,0,-13) t=1048 raw_sha256=normalized(peer-move)
+C9:S2C 292 0x1F RelEntityMove entity=E2 d=(0,0,13) t=1048 raw_sha256=normalized(peer-move)
+C9:S2C 293 0x1F RelEntityMove entity=E4 d=(0,0,13) t=1048 raw_sha256=normalized(peer-move)
+C9:S2C 294 0x21 RelEntityMoveLook entity=E5 d=(0,0,-10) rot=(0,0) t=1049 raw_sha256=normalized(peer-move)
+C9:S2C 295 0x21 RelEntityMoveLook entity=E7 d=(0,0,-10) rot=(0,0) t=1049 raw_sha256=normalized(peer-move)
+C9:S2C 296 0x1F RelEntityMove entity=E11 d=(0,0,10) t=1049 raw_sha256=normalized(peer-move)
+C9:S2C 297 0x21 RelEntityMoveLook entity=E13 d=(0,0,-10) rot=(0,0) t=1049 raw_sha256=normalized(peer-move)
+C9:S2C 298 0x21 RelEntityMoveLook entity=E15 d=(0,0,-10) rot=(0,0) t=1049 raw_sha256=normalized(peer-move)
+C9:S2C 299 0x1F RelEntityMove entity=E1 d=(0,0,10) t=1049 raw_sha256=normalized(peer-move)
+C9:S2C 300 0x1F RelEntityMove entity=E3 d=(0,0,10) t=1049 raw_sha256=normalized(peer-move)
+C9:S2C 301 0x21 RelEntityMoveLook entity=E6 d=(0,0,-6) rot=(0,0) t=1050 raw_sha256=normalized(peer-move)
+C9:S2C 302 0x21 RelEntityMoveLook entity=E8 d=(0,0,-6) rot=(0,0) t=1050 raw_sha256=normalized(peer-move)
+C9:S2C 303 0x1F RelEntityMove entity=E10 d=(0,0,6) t=1050 raw_sha256=normalized(peer-move)
+C9:S2C 304 0x1F RelEntityMove entity=E12 d=(0,0,6) t=1050 raw_sha256=normalized(peer-move)
+C9:S2C 305 0x21 RelEntityMoveLook entity=E14 d=(0,0,-6) rot=(0,0) t=1050 raw_sha256=normalized(peer-move)
+C9:S2C 306 0x21 RelEntityMoveLook entity=E16 d=(0,0,-6) rot=(0,0) t=1050 raw_sha256=normalized(peer-move)
+C9:S2C 307 0x1F RelEntityMove entity=E2 d=(0,0,6) t=1050 raw_sha256=normalized(peer-move)
+C9:S2C 308 0x1F RelEntityMove entity=E4 d=(0,0,6) t=1050 raw_sha256=normalized(peer-move)
+C9:S2C 309 0x1F RelEntityMove entity=E5 d=(0,0,-3) t=1051 raw_sha256=normalized(peer-move)
+C9:S2C 310 0x1F RelEntityMove entity=E7 d=(0,0,-3) t=1051 raw_sha256=normalized(peer-move)
+C9:S2C 311 0x1F RelEntityMove entity=E11 d=(0,0,3) t=1051 raw_sha256=normalized(peer-move)
+C9:S2C 312 0x1F RelEntityMove entity=E13 d=(0,0,-3) t=1051 raw_sha256=normalized(peer-move)
+C9:S2C 313 0x1F RelEntityMove entity=E15 d=(0,0,-3) t=1051 raw_sha256=normalized(peer-move)
+C9:S2C 314 0x1F RelEntityMove entity=E1 d=(0,0,3) t=1051 raw_sha256=normalized(peer-move)
+C9:S2C 315 0x1F RelEntityMove entity=E3 d=(0,0,3) t=1051 raw_sha256=normalized(peer-move)
+C9:S2C 316 0x1F RelEntityMove entity=E6 d=(0,0,-1) t=1052 raw_sha256=normalized(peer-move)
+C9:S2C 317 0x1F RelEntityMove entity=E8 d=(0,0,-1) t=1052 raw_sha256=normalized(peer-move)
+C9:S2C 318 0x1F RelEntityMove entity=E10 d=(0,0,1) t=1052 raw_sha256=normalized(peer-move)
+C9:S2C 319 0x1F RelEntityMove entity=E12 d=(0,0,1) t=1052 raw_sha256=normalized(peer-move)
+C9:S2C 320 0x1F RelEntityMove entity=E14 d=(0,0,-1) t=1052 raw_sha256=normalized(peer-move)
+C9:S2C 321 0x1F RelEntityMove entity=E16 d=(0,0,-1) t=1052 raw_sha256=normalized(peer-move)
+C9:S2C 322 0x1F RelEntityMove entity=E2 d=(0,0,1) t=1052 raw_sha256=normalized(peer-move)
+C9:S2C 323 0x1F RelEntityMove entity=E4 d=(0,0,1) t=1052 raw_sha256=normalized(peer-move)
+C9:S2C 324 0x22 EntityTeleport entity=E5 pos=(80,2240,173) rot=(0,0) t=1053 raw_sha256=normalized(peer-move)
+C9:S2C 325 0x1F RelEntityMove entity=E7 d=(0,0,-1) t=1053 raw_sha256=normalized(peer-move)
+C9:S2C 326 0x1F RelEntityMove entity=E11 d=(0,0,1) t=1053 raw_sha256=normalized(peer-move)
+C9:S2C 327 0x1F RelEntityMove entity=E13 d=(0,0,-1) t=1053 raw_sha256=normalized(peer-move)
+C9:S2C 328 0x1F RelEntityMove entity=E15 d=(0,0,-1) t=1053 raw_sha256=normalized(peer-move)
+C9:S2C 329 0x1F RelEntityMove entity=E1 d=(0,0,1) t=1053 raw_sha256=normalized(peer-move)
+C9:S2C 330 0x1F RelEntityMove entity=E3 d=(0,0,1) t=1053 raw_sha256=normalized(peer-move)
+C9:S2C 331 0x1F RelEntityMove entity=E6 d=(0,0,-1) t=1054 raw_sha256=normalized(peer-move)
+C9:S2C 332 0x1F RelEntityMove entity=E8 d=(0,0,-1) t=1054 raw_sha256=normalized(peer-move)
+C9:S2C 333 0x1F RelEntityMove entity=E10 d=(0,0,1) t=1054 raw_sha256=normalized(peer-move)
+C9:S2C 334 0x1F RelEntityMove entity=E12 d=(0,0,1) t=1054 raw_sha256=normalized(peer-move)
+C9:S2C 335 0x1F RelEntityMove entity=E14 d=(0,0,-1) t=1054 raw_sha256=normalized(peer-move)
+C9:S2C 336 0x1F RelEntityMove entity=E16 d=(0,0,-1) t=1054 raw_sha256=normalized(peer-move)
+C9:S2C 337 0x1F RelEntityMove entity=E2 d=(0,0,1) t=1054 raw_sha256=normalized(peer-move)
+C9:S2C 338 0x1F RelEntityMove entity=E4 d=(0,0,1) t=1054 raw_sha256=normalized(peer-move)
+C9:S2C 339 0x04 UpdateTime time=7059 t=1061 raw_sha256=9a1ea7872a088b4d3403920638b297e4451a80d29246ab74d52560ac8b4d398b
+C9:S2C 340 0x1F RelEntityMove entity=E5 d=(0,0,3) t=1061 raw_sha256=normalized(peer-move)
+C9:S2C 341 0x1F RelEntityMove entity=E7 d=(0,0,3) t=1061 raw_sha256=normalized(peer-move)
+C9:S2C 342 0x21 RelEntityMoveLook entity=E11 d=(0,0,-3) rot=(-128,0) t=1061 raw_sha256=normalized(peer-move)
+C9:S2C 343 0x1F RelEntityMove entity=E13 d=(0,0,3) t=1061 raw_sha256=normalized(peer-move)
+C9:S2C 344 0x1F RelEntityMove entity=E15 d=(0,0,3) t=1061 raw_sha256=normalized(peer-move)
+C9:S2C 345 0x21 RelEntityMoveLook entity=E1 d=(0,0,-3) rot=(-128,0) t=1061 raw_sha256=normalized(peer-move)
+C9:S2C 346 0x21 RelEntityMoveLook entity=E3 d=(0,0,-3) rot=(-128,0) t=1061 raw_sha256=normalized(peer-move)
+C9:S2C 347 0x1F RelEntityMove entity=E6 d=(0,0,8) t=1062 raw_sha256=normalized(peer-move)
+C9:S2C 348 0x1F RelEntityMove entity=E8 d=(0,0,8) t=1062 raw_sha256=normalized(peer-move)
+C9:S2C 349 0x21 RelEntityMoveLook entity=E10 d=(0,0,-8) rot=(-128,0) t=1062 raw_sha256=normalized(peer-move)
+C9:S2C 350 0x21 RelEntityMoveLook entity=E12 d=(0,0,-8) rot=(-128,0) t=1062 raw_sha256=normalized(peer-move)
+C9:S2C 351 0x1F RelEntityMove entity=E14 d=(0,0,8) t=1062 raw_sha256=normalized(peer-move)
+C9:S2C 352 0x1F RelEntityMove entity=E16 d=(0,0,8) t=1062 raw_sha256=normalized(peer-move)
+C9:S2C 353 0x21 RelEntityMoveLook entity=E2 d=(0,0,-8) rot=(-128,0) t=1062 raw_sha256=normalized(peer-move)
+C9:S2C 354 0x21 RelEntityMoveLook entity=E4 d=(0,0,-8) rot=(-128,0) t=1062 raw_sha256=normalized(peer-move)
+C9:S2C 355 0x1F RelEntityMove entity=E5 d=(0,0,11) t=1063 raw_sha256=normalized(peer-move)
+C9:S2C 356 0x1F RelEntityMove entity=E7 d=(0,0,11) t=1063 raw_sha256=normalized(peer-move)
+C9:S2C 357 0x1F RelEntityMove entity=E11 d=(0,0,-11) t=1063 raw_sha256=normalized(peer-move)
+C9:S2C 358 0x1F RelEntityMove entity=E13 d=(0,0,11) t=1063 raw_sha256=normalized(peer-move)
+C9:S2C 359 0x1F RelEntityMove entity=E15 d=(0,0,11) t=1063 raw_sha256=normalized(peer-move)
+C9:S2C 360 0x1F RelEntityMove entity=E1 d=(0,0,-11) t=1063 raw_sha256=normalized(peer-move)
+C9:S2C 361 0x1F RelEntityMove entity=E3 d=(0,0,-11) t=1063 raw_sha256=normalized(peer-move)
+C9:S2C 362 0x1F RelEntityMove entity=E6 d=(0,0,12) t=1064 raw_sha256=normalized(peer-move)
+C9:S2C 363 0x1F RelEntityMove entity=E8 d=(0,0,12) t=1064 raw_sha256=normalized(peer-move)
+C9:S2C 364 0x1F RelEntityMove entity=E10 d=(0,0,-12) t=1064 raw_sha256=normalized(peer-move)
+C9:S2C 365 0x1F RelEntityMove entity=E12 d=(0,0,-12) t=1064 raw_sha256=normalized(peer-move)
+C9:S2C 366 0x1F RelEntityMove entity=E14 d=(0,0,12) t=1064 raw_sha256=normalized(peer-move)
+C9:S2C 367 0x1F RelEntityMove entity=E16 d=(0,0,12) t=1064 raw_sha256=normalized(peer-move)
+C9:S2C 368 0x1F RelEntityMove entity=E2 d=(0,0,-12) t=1064 raw_sha256=normalized(peer-move)
+C9:S2C 369 0x1F RelEntityMove entity=E4 d=(0,0,-12) t=1064 raw_sha256=normalized(peer-move)
+C9:S2C 370 0x1F RelEntityMove entity=E5 d=(0,0,13) t=1065 raw_sha256=normalized(peer-move)
+C9:S2C 371 0x1F RelEntityMove entity=E7 d=(0,0,13) t=1065 raw_sha256=normalized(peer-move)
+C9:S2C 372 0x1F RelEntityMove entity=E11 d=(0,0,-13) t=1065 raw_sha256=normalized(peer-move)
+C9:S2C 373 0x1F RelEntityMove entity=E13 d=(0,0,13) t=1065 raw_sha256=normalized(peer-move)
+C9:S2C 374 0x1F RelEntityMove entity=E15 d=(0,0,13) t=1065 raw_sha256=normalized(peer-move)
+C9:S2C 375 0x1F RelEntityMove entity=E1 d=(0,0,-13) t=1065 raw_sha256=normalized(peer-move)
+C9:S2C 376 0x1F RelEntityMove entity=E3 d=(0,0,-13) t=1065 raw_sha256=normalized(peer-move)
+C9:S2C 377 0x1F RelEntityMove entity=E6 d=(0,0,10) t=1066 raw_sha256=normalized(peer-move)
+C9:S2C 378 0x1F RelEntityMove entity=E8 d=(0,0,10) t=1066 raw_sha256=normalized(peer-move)
+C9:S2C 379 0x21 RelEntityMoveLook entity=E10 d=(0,0,-10) rot=(0,0) t=1066 raw_sha256=normalized(peer-move)
+C9:S2C 380 0x21 RelEntityMoveLook entity=E12 d=(0,0,-10) rot=(0,0) t=1066 raw_sha256=normalized(peer-move)
+C9:S2C 381 0x1F RelEntityMove entity=E14 d=(0,0,10) t=1066 raw_sha256=normalized(peer-move)
+C9:S2C 382 0x1F RelEntityMove entity=E16 d=(0,0,10) t=1066 raw_sha256=normalized(peer-move)
+C9:S2C 383 0x21 RelEntityMoveLook entity=E2 d=(0,0,-10) rot=(0,0) t=1066 raw_sha256=normalized(peer-move)
+C9:S2C 384 0x21 RelEntityMoveLook entity=E4 d=(0,0,-10) rot=(0,0) t=1066 raw_sha256=normalized(peer-move)
+C9:S2C 385 0x1F RelEntityMove entity=E5 d=(0,0,5) t=1067 raw_sha256=normalized(peer-move)
+C9:S2C 386 0x1F RelEntityMove entity=E7 d=(0,0,5) t=1067 raw_sha256=normalized(peer-move)
+C9:S2C 387 0x21 RelEntityMoveLook entity=E11 d=(0,0,-5) rot=(0,0) t=1067 raw_sha256=normalized(peer-move)
+C9:S2C 388 0x1F RelEntityMove entity=E13 d=(0,0,5) t=1067 raw_sha256=normalized(peer-move)
+C9:S2C 389 0x1F RelEntityMove entity=E15 d=(0,0,5) t=1067 raw_sha256=normalized(peer-move)
+C9:S2C 390 0x21 RelEntityMoveLook entity=E1 d=(0,0,-5) rot=(0,0) t=1067 raw_sha256=normalized(peer-move)
+C9:S2C 391 0x21 RelEntityMoveLook entity=E3 d=(0,0,-5) rot=(0,0) t=1067 raw_sha256=normalized(peer-move)
+C9:S2C 392 0x1F RelEntityMove entity=E6 d=(0,0,3) t=1068 raw_sha256=normalized(peer-move)
+C9:S2C 393 0x1F RelEntityMove entity=E8 d=(0,0,3) t=1068 raw_sha256=normalized(peer-move)
+C9:S2C 394 0x1F RelEntityMove entity=E10 d=(0,0,-3) t=1068 raw_sha256=normalized(peer-move)
+C9:S2C 395 0x1F RelEntityMove entity=E12 d=(0,0,-3) t=1068 raw_sha256=normalized(peer-move)
+C9:S2C 396 0x1F RelEntityMove entity=E14 d=(0,0,3) t=1068 raw_sha256=normalized(peer-move)
+C9:S2C 397 0x1F RelEntityMove entity=E16 d=(0,0,3) t=1068 raw_sha256=normalized(peer-move)
+C9:S2C 398 0x1F RelEntityMove entity=E2 d=(0,0,-3) t=1068 raw_sha256=normalized(peer-move)
+C9:S2C 399 0x1F RelEntityMove entity=E4 d=(0,0,-3) t=1068 raw_sha256=normalized(peer-move)
+C9:S2C 400 0x1F RelEntityMove entity=E5 d=(0,0,2) t=1069 raw_sha256=normalized(peer-move)
+C9:S2C 401 0x1F RelEntityMove entity=E7 d=(0,0,2) t=1069 raw_sha256=normalized(peer-move)
+C9:S2C 402 0x1F RelEntityMove entity=E11 d=(0,0,-2) t=1069 raw_sha256=normalized(peer-move)
+C9:S2C 403 0x1F RelEntityMove entity=E13 d=(0,0,2) t=1069 raw_sha256=normalized(peer-move)
+C9:S2C 404 0x1F RelEntityMove entity=E15 d=(0,0,2) t=1069 raw_sha256=normalized(peer-move)
+C9:S2C 405 0x1F RelEntityMove entity=E1 d=(0,0,-2) t=1069 raw_sha256=normalized(peer-move)
+C9:S2C 406 0x1F RelEntityMove entity=E3 d=(0,0,-2) t=1069 raw_sha256=normalized(peer-move)
+C9:S2C 407 0x1F RelEntityMove entity=E6 d=(0,0,1) t=1070 raw_sha256=normalized(peer-move)
+C9:S2C 408 0x1F RelEntityMove entity=E8 d=(0,0,1) t=1070 raw_sha256=normalized(peer-move)
+C9:S2C 409 0x1F RelEntityMove entity=E10 d=(0,0,-1) t=1070 raw_sha256=normalized(peer-move)
+C9:S2C 410 0x1F RelEntityMove entity=E12 d=(0,0,-1) t=1070 raw_sha256=normalized(peer-move)
+C9:S2C 411 0x1F RelEntityMove entity=E14 d=(0,0,1) t=1070 raw_sha256=normalized(peer-move)
+C9:S2C 412 0x1F RelEntityMove entity=E16 d=(0,0,1) t=1070 raw_sha256=normalized(peer-move)
+C9:S2C 413 0x1F RelEntityMove entity=E2 d=(0,0,-1) t=1070 raw_sha256=normalized(peer-move)
+C9:S2C 414 0x1F RelEntityMove entity=E4 d=(0,0,-1) t=1070 raw_sha256=normalized(peer-move)
+C9:S2C 415 0x22 EntityTeleport entity=E12 pos=(464,2240,336) rot=(0,0) t=1078 raw_sha256=normalized(peer-move)
+C9:S2C 416 0x05 PlayerInventory entity=E1 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C9:S2C 417 0x05 PlayerInventory entity=E3 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C9:S2C 418 0x05 PlayerInventory entity=E5 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C9:S2C 419 0x05 PlayerInventory entity=E7 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C9:S2C 420 0x05 PlayerInventory entity=E11 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C9:S2C 421 0x05 PlayerInventory entity=E13 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C9:S2C 422 0x05 PlayerInventory entity=E15 slot=0 item=272:0 t=1079 raw_sha256=normalized(entity-id)
+C9:S2C 423 0x04 UpdateTime time=7079 t=1081 raw_sha256=08c47b236e56cf2691574e3b24c8d0bff8f036ccc19e0f94d09af3da66596fc5
+C9:S2C 424 0x12 Animation entity=E1 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 425 0x26 EntityStatus entity=E2 status=2 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 426 0x12 Animation entity=E3 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 427 0x26 EntityStatus entity=E4 status=2 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 428 0x12 Animation entity=E5 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 429 0x26 EntityStatus entity=E6 status=2 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 430 0x12 Animation entity=E7 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 431 0x26 EntityStatus entity=E8 status=2 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 432 0x26 EntityStatus entity=E10 status=2 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 433 0xC8 Statistic stat=16908560 delta=1 t=1081 raw_sha256=070ee7d9bbddbfa8cf9ef30ee865dda122adf663b4affcbe58fbf73d204eeded
+C9:S2C 434 0xC8 Statistic stat=2020 delta=7 t=1081 raw_sha256=076851e440da39ec632538b1caca68d6263a4d286a95cd24401f11feb4de6747
+C9:S2C 435 0x12 Animation entity=E11 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 436 0x26 EntityStatus entity=E12 status=2 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 437 0x12 Animation entity=E13 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 438 0x26 EntityStatus entity=E14 status=2 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 439 0x12 Animation entity=E15 anim=1 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 440 0x26 EntityStatus entity=E16 status=2 t=1081 raw_sha256=normalized(entity-id)
+C9:S2C 441 0x1C EntityVelocity entity=E6 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C9:S2C 442 0x1C EntityVelocity entity=E8 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C9:S2C 443 0x1C EntityVelocity entity=E10 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C9:S2C 444 0x1C EntityVelocity entity=E12 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C9:S2C 445 0x1C EntityVelocity entity=E14 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C9:S2C 446 0x1C EntityVelocity entity=E16 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C9:S2C 447 0x1C EntityVelocity entity=E2 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C9:S2C 448 0x1C EntityVelocity entity=E4 vel=(NORM) t=1081 raw_sha256=normalized(entity-vel)
+C9:S2C 449 0x67 SetSlot win=0 slot=39 item=272:1:1 t=1082 raw_sha256=54b6ff8fa753d75fb10d8376776faf0260574886290bc54c914138bfd96cc9c7
+C9:S2C 450 0x1F RelEntityMove entity=E6 d=(0,14,0) t=1086 raw_sha256=normalized(peer-move)
+C9:S2C 451 0x1F RelEntityMove entity=E8 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C9:S2C 452 0x1F RelEntityMove entity=E10 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C9:S2C 453 0x1F RelEntityMove entity=E12 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C9:S2C 454 0x1F RelEntityMove entity=E14 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C9:S2C 455 0x1F RelEntityMove entity=E16 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C9:S2C 456 0x1F RelEntityMove entity=E2 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C9:S2C 457 0x1F RelEntityMove entity=E4 d=(10,14,0) t=1086 raw_sha256=normalized(peer-move)
+C9:S2C 458 0x1F RelEntityMove entity=E6 d=(0,5,0) t=1088 raw_sha256=normalized(peer-move)
+C9:S2C 459 0x1F RelEntityMove entity=E8 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C9:S2C 460 0x1F RelEntityMove entity=E10 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C9:S2C 461 0x1F RelEntityMove entity=E12 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C9:S2C 462 0x1F RelEntityMove entity=E14 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C9:S2C 463 0x1F RelEntityMove entity=E16 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C9:S2C 464 0x1F RelEntityMove entity=E2 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C9:S2C 465 0x1F RelEntityMove entity=E4 d=(7,5,0) t=1088 raw_sha256=normalized(peer-move)
+C9:S2C 466 0x1F RelEntityMove entity=E6 d=(0,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C9:S2C 467 0x1F RelEntityMove entity=E8 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C9:S2C 468 0x1F RelEntityMove entity=E10 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C9:S2C 469 0x1F RelEntityMove entity=E12 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C9:S2C 470 0x1F RelEntityMove entity=E14 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C9:S2C 471 0x1F RelEntityMove entity=E16 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C9:S2C 472 0x1F RelEntityMove entity=E2 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C9:S2C 473 0x1F RelEntityMove entity=E4 d=(5,-6,0) t=1090 raw_sha256=normalized(peer-move)
+C9:S2C 474 0x1F RelEntityMove entity=E6 d=(0,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C9:S2C 475 0x1F RelEntityMove entity=E8 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C9:S2C 476 0x1F RelEntityMove entity=E10 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C9:S2C 477 0x1F RelEntityMove entity=E12 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C9:S2C 478 0x1F RelEntityMove entity=E14 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C9:S2C 479 0x1F RelEntityMove entity=E16 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C9:S2C 480 0x1F RelEntityMove entity=E2 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C9:S2C 481 0x1F RelEntityMove entity=E4 d=(5,-13,0) t=1092 raw_sha256=normalized(peer-move)
+C9:S2C 482 0x1F RelEntityMove entity=E8 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C9:S2C 483 0x1F RelEntityMove entity=E10 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C9:S2C 484 0x1F RelEntityMove entity=E12 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C9:S2C 485 0x1F RelEntityMove entity=E14 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C9:S2C 486 0x1F RelEntityMove entity=E16 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C9:S2C 487 0x1F RelEntityMove entity=E2 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C9:S2C 488 0x1F RelEntityMove entity=E4 d=(3,0,0) t=1094 raw_sha256=normalized(peer-move)
+C9:S2C 489 0x1F RelEntityMove entity=E8 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C9:S2C 490 0x1F RelEntityMove entity=E10 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C9:S2C 491 0x1F RelEntityMove entity=E12 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C9:S2C 492 0x1F RelEntityMove entity=E14 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C9:S2C 493 0x1F RelEntityMove entity=E16 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C9:S2C 494 0x1F RelEntityMove entity=E2 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C9:S2C 495 0x1F RelEntityMove entity=E4 d=(1,0,0) t=1096 raw_sha256=normalized(peer-move)
+C9:S2C 496 0x04 UpdateTime time=7099 t=1101 raw_sha256=9e4ed620ac36fa5c658ac271706f78f57542627a5c24cfd9c2ddefc1cc23ee0f
+C9:S2C 497 0x22 EntityTeleport entity=E6 pos=(208,2240,207) rot=(0,0) t=1114 raw_sha256=normalized(peer-move)
+C9:S2C 498 0x1F RelEntityMove entity=E5 d=(0,0,1) t=1119 raw_sha256=normalized(peer-move)
+C9:S2C 499 0x1F RelEntityMove entity=E7 d=(0,0,1) t=1119 raw_sha256=normalized(peer-move)
+C9:S2C 500 0x04 UpdateTime time=7119 t=1121 raw_sha256=310e9c76a6e68e980b89ad74f8b5f9f448509c8e9e5a5bef46ff03e662a03c8b
+C9:S2C 501 0x22 EntityTeleport entity=E13 pos=(80,2240,463) rot=(0,0) t=1139 raw_sha256=normalized(peer-move)
+C9:S2C 502 0x04 UpdateTime time=7139 t=1141 raw_sha256=956b72403b4e852af5252abb2a5c42d32786bc11b8ba238fa2a0062e9e5a5015
+C10:C2S 1 0x02 Handshake str="WireCrowd10" t=551 raw_sha256=2e3ad1df18fd9be77d87ff5e512b306e71e3c51236a272f059696bba3efb923d
+C10:C2S 2 0x01 Login proto=14 user="WireCrowd10" seed=0 dim=0 t=554 raw_sha256=aed8470dce24d9991b78356dc23be35b95a1f422a6ae6f7acc4fc9b00d7f40a8
+C10:C2S 3 0x0D PlayerLookMove x=6.5 y=70.0 stance=71.62000000476837 z=10.5 yaw=0.0 pitch=0.0 onGround=false t=558 raw_sha256=9bb8d120000f140b67e69002d8764c540d6934fddafac9991fd623f709860a3e
+C10:C2S 4 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=10.5 onGround=false t=559 raw_sha256=b528225e984ae3eef8b63f7bf4767fa19f023eb2df3f3f844d491d32a592a3ee
+C10:C2S 5 0x0B PlayerPosition x=6.5 y=69.92159999847412 stance=71.5416000032425 z=10.5 onGround=false t=560 raw_sha256=ebfca845b4948ca1e90f8eeb3395dd26af39851bed2881f16f64cb14d52da0e7
+C10:C2S 6 0x0B PlayerPosition x=6.5 y=69.76636799395752 stance=71.38636799872589 z=10.5 onGround=false t=561 raw_sha256=474c42cf5c0764197856b377d5f37dffb4c3112b20811f8fc9a97c0a6f15caaf
+C10:C2S 7 0x0B PlayerPosition x=6.5 y=69.53584062504456 stance=71.15584062981293 z=10.5 onGround=false t=562 raw_sha256=02c237a94ee64d494ff6d86eb8a193c22d3d342b293607cf3ead74629004bbd5
+C10:C2S 8 0x0B PlayerPosition x=6.5 y=69.23152379758702 stance=70.85152380235539 z=10.5 onGround=false t=563 raw_sha256=e31e75ee062a132932dfc16ee737c6baf7d24e51b5ae13e9d68d87a83e41af64
+C10:C2S 9 0x0D PlayerLookMove x=6.5 y=70.0 stance=71.62000000476837 z=10.5 yaw=0.0 pitch=0.0 onGround=false t=563 raw_sha256=9bb8d120000f140b67e69002d8764c540d6934fddafac9991fd623f709860a3e
+C10:C2S 10 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=10.5 onGround=false t=564 raw_sha256=b528225e984ae3eef8b63f7bf4767fa19f023eb2df3f3f844d491d32a592a3ee
+C10:C2S 11 0x0A Flying onGround=true t=565 raw_sha256=426e75c2b5c719ae46005abc57144fde1b70294c0d2adf82a36a4de6e0578830
+C10:C2S 12 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=10.59799998998642 onGround=true t=1043 raw_sha256=b32da30eb75f816e9271f64980ecc0a1869cabd580066e1502f071f8b7329e48
+C10:C2S 13 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=10.74950798072052 onGround=true t=1044 raw_sha256=6de796e2e9c8e37c7665feeedc84971d5c03649cecbcf2282d525f56e2b71538
+C10:C2S 14 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=10.930231343256295 onGround=true t=1045 raw_sha256=a8c866297039b689895c0d3b8f0aa9046815e6c54f3bf68ea5335e84c807eb72
+C10:C2S 15 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.126906300648605 onGround=true t=1046 raw_sha256=af7e77368a1c9f5d063e83f47846ae0c9095a17b85aa23119ff31f3971b456a6
+C10:C2S 16 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.332290829844222 onGround=true t=1047 raw_sha256=9fa1a9445b5710e670df13e16c617bcf2b89f8662ac898e7b72456f2cf3409ea
+C10:C2S 17 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.444430795810382 onGround=true t=1048 raw_sha256=21740aac8d884061097cbea378fd3b9610347a06b3466aa905317165fb5313c6
+C10:C2S 18 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.505659224339746 onGround=true t=1049 raw_sha256=447a65467f51886c16593324b0cfb820401962aa1577742de2cf766ffafb9e87
+C10:C2S 19 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.539089950199847 onGround=true t=1050 raw_sha256=d976e8a2a52c20dd16a8e533c9fc56d3c793ea320797b2ac318f41cfd1a79e0e
+C10:C2S 20 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.557343128639616 onGround=true t=1051 raw_sha256=77f8d79e67fbe069530beaf1af403dd1f9456b02438aee1af65483c2d2f896dd
+C10:C2S 21 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.567309365225334 onGround=true t=1052 raw_sha256=199960fa4c399edb23bb7fdae5d5da0b08cb66d58a79f89926253b2af2a6fd11
+C10:C2S 22 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.57275093103319 onGround=true t=1053 raw_sha256=78cc2548effc7972b00bb580b82181f7e4d5dd90b21dc70af6f0489bc8f1df19
+C10:C2S 23 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.575722026309379 onGround=true t=1054 raw_sha256=238b89472e6ec4f11d91f06b98a088b0ebf4a542db243735730d77d56cbdadfc
+C10:C2S 24 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.577344244518603 onGround=true t=1055 raw_sha256=a4f9d2b6bb9a8b3cd23c127ecf72283e09c7579fce423c38f9a8a56f9854f455
+C10:C2S 25 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.578229975763719 onGround=true t=1056 raw_sha256=4894bc23235da10d6d962101ef22c6ecc23e631d6635a3e2c7dff4769411afab
+C10:C2S 26 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.578713585079726 onGround=true t=1057 raw_sha256=f1379869d6f7600480c4c6f16a6163ebfabdd52e65b3a6caf696c6ea10817fdd
+C10:C2S 27 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.578977635796935 onGround=true t=1058 raw_sha256=6a727743b170c969365a1658151f6e3e83f2568751add0d49f99ca65368efd3f
+C10:C2S 28 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.579121807505278 onGround=true t=1059 raw_sha256=ebb9f5d6f638b0f895f6bc56cea3f3b316db382b6c17a7ab4ba25efd0216b13d
+C10:C2S 29 0x0D PlayerLookMove x=6.5 y=70.0 stance=71.62000000476837 z=11.481200535280756 yaw=180.0 pitch=0.0 onGround=true t=1060 raw_sha256=2b601e73c4cd1f4303f2b02af65b56e802f2e2391b53095b22b5c90014c650bb
+C10:C2S 30 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.329735524449646 onGround=true t=1061 raw_sha256=cc52e315d767e852851452acb0c091fc4b76897bb3c8828abb33687040a6f21a
+C10:C2S 31 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=11.149035628943627 onGround=true t=1062 raw_sha256=27bdd45b247e3ef17d12a476d6c9f9805de4262cf0c94834f87d06d8f5cb379b
+C10:C2S 32 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=10.952373484551053 onGround=true t=1063 raw_sha256=5bcbab8f9614729bc24b372130cdadb23fee3918c7e46ac838c9b70158eaa0bf
+C10:C2S 33 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=10.746995951254105 onGround=true t=1064 raw_sha256=9f455ae7f3f113d4653e85b584701135daea5c0af47a471ac5deeef63a1cc51f
+C10:C2S 34 0x0D PlayerLookMove x=6.5 y=70.0 stance=71.62000000476837 z=10.634859805049063 yaw=0.0 pitch=0.0 onGround=true t=1065 raw_sha256=10018ba7ab0780980a28fb10d65bf05a7cb1016f25d2b27a77483ed3696f1d51
+C10:C2S 35 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=10.573633462109509 onGround=true t=1066 raw_sha256=b6f822fbf53876fda444a958c79474e3995474b7bd110b86ebc036601cf1c497
+C10:C2S 36 0x0B PlayerPosition x=6.5 y=70.0 stance=71.62000000476837 z=10.540203874981579 onGround=true t=1067 raw_sha256=1f7db6b688c08ed5fe286c30878eef6266535e2e2e3813ce0ebe80967faa2813
