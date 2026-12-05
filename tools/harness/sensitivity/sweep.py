@@ -83,6 +83,9 @@ class Campaign:
                 shutil.copy(temp / jar, jars / jar)
             shutil.rmtree(temp)
 
+    def broken(self, game, domain, case):
+        return (self.controls / f"{game}--{domain}--{case}.failed").is_file()
+
     def one(self, mutant, game, domain, case):
         key = (mutant, game, domain, case)
         if key in self.done:
@@ -99,6 +102,8 @@ class Campaign:
             row = atlas.run(mutant, case, folder, game=game, domain=domain, control=cache if cache.is_file() else None)
         except (OSError, ValueError, RuntimeError) as error:
             row = dict(game=game, domain=domain, case=case, mutant=mutant, status="inconclusive", reason=str(error))
+        if str(row.get("reason", "")).endswith("before a control observation"):
+            (self.controls / f"{game}--{domain}--{case}.failed").write_text(row["reason"] + "\n")
         control = folder / "control/observation"
         if not cache.is_file() and control.is_file() and row.get("control") == row.get("expected"):
             shutil.copy(control, cache)
@@ -116,6 +121,8 @@ class Campaign:
                                                    min(LIMIT.get((game, domain), 9999), self.limit or 9999))
         rows, activated = [], 0
         for case in names:
+            if self.broken(game, domain, case) and (mutant, game, domain, case) not in self.done:
+                continue  # its unmodified control fails: no evidence either way
             row = self.one(mutant, game, domain, case)
             rows.append(row)
             activated += bool(row.get("activation"))
@@ -123,7 +130,8 @@ class Campaign:
                 break
             if mutant in atlas_lazuli.NORMALIZED and activated >= 3:
                 break
-            if len(rows) >= 3 and all(r["status"] == "inconclusive" for r in rows[-3:]):
+            failed = [r for r in rows if not str(r.get("reason", "")).endswith("before a control observation")]
+            if len(failed) >= 3 and all(r["status"] == "inconclusive" for r in failed[-3:]):
                 break  # a broken arm, not evidence: stop and report it
         return summarize(item, rows, len(names))
 
@@ -138,6 +146,8 @@ def prune(folder):
 
 def summarize(item, rows, planned):
     mutant, game, domain, default, klass = item
+    usable = [r for r in rows if not str(r.get("reason", "")).endswith("before a control observation")]
+    rows = usable or rows
     detected = [r for r in rows if r["status"] == "detected"]
     active = [r for r in rows if r.get("activation")]
     if detected:

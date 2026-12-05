@@ -240,12 +240,13 @@ def classify(folder, result, exit_code):
     sites = [s for s in logs if s.startswith("SENSITIVITY_INSTALLED ")]
     activations = [s for s in logs if s.startswith("SENSITIVITY_EXERCISED ")]
     witness = activations[0] if activations else None
-    armed = ("SENSITIVITY_ARMED " + result["mutant"]) in logs
+    starts = logs.count("SENSITIVITY_ARMED " + result["mutant"])
+    armed = starts > 0
     result.update(armed=armed, installed=sites, activation=witness)
     if not armed:
         result["reason"] = "candidate agent startup was not observed"
         return result
-    if len(activations) > 1:
+    if len(activations) > starts:  # a scenario that restarts its server arms one agent per JVM
         result["reason"] = f"expected one intervention, saw {len(activations)}"
         return result
     if exit_code:
