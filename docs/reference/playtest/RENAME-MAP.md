@@ -87,5 +87,6 @@ and the plugin's `playtest {}` block only overrides it.
 | `worldline-test.properties` (project) | `playtest.toml` |
 | `worldline.toml` (project) | merged into `playtest.toml` |
 | `~/.worldline/config.toml` (user) | `~/.config/playtest/config.toml` (game files, cache, JDK); on Windows, `%APPDATA%\playtest\config.toml` |
+| Doctor pack settings | a `[doctor]` section in `playtest.toml` |
 
 Old files keep working for one release, with a warning pointing at `playtest migrate`.
