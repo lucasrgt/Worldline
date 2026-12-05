@@ -16,7 +16,10 @@ nextInt(3), so a kill drops nothing with p = 1/3). The cap is a retry budget,
 not a measured value: each completed kill is checked exactly (Packet38 status 3
 for the tracked entity, then Packet21 of the expected item), and 19 kills is the
 smallest bound with (1/3)^19 = 8.6e-10 below 1e-9. The actor follows the mob
-from its movement packets instead of its spawn position.
+from its movement packets instead of its spawn position. `B173PigBehavior.keepAlive`
+sends zero-op Packet0 keepalives on `observer` during the multi-kill loop so
+`TileEntityMobSpawner` cooldowns above 30s (`600..800` ticks) cannot hit
+`SocketTimeoutException` while `observer` waits on `actor`.
 
 Frozen trace:
 

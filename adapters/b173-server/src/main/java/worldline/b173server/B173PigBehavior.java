@@ -14,6 +14,11 @@ public final class B173PigBehavior {
 
     private B173PigBehavior() {}
 
+    public static AutoCloseable keepAlive(B173WireClient client) {
+        Thread pulse = client.channel().inbound().keepAlive();
+        return () -> B173Pulse.stop(pulse);
+    }
+
     public static RemoteMobSpawn spawn(B173WireClient client) {
         RemoteMobSpawn spawn = client.awaitMobSpawn(PIG_TYPE);
         if (spawn.legacyType() != PIG_TYPE || spawn.entityId() <= 0)
