@@ -1,0 +1,78 @@
+---
+title: Playtest rename map
+description: Every identifier, path, command, flag and format name the Playtest docs use that still says TestKit, with the proposed Playtest name.
+status: draft
+since: 2.0
+---
+
+# Playtest rename map
+
+The product is Playtest. The code still says TestKit in the names below, and the docs quote them
+as they are so every example runs. Each row gives the proposed name for the rename. Rows marked
+"keep" are released or published names that need a compatibility alias rather than a rename.
+
+## Commands and output
+
+| Current | Proposed | Notes |
+| --- | --- | --- |
+| `worldline testkit validate\|compile\|run\|diff` | `worldline playtest validate\|compile\|run\|diff` | keep `testkit` as an alias for one release |
+| `WORLDLINE_TESTKIT_VALIDATE=PASS` | `WORLDLINE_PLAYTEST_VALIDATE=PASS` | parsed by scripts |
+| `WORLDLINE_TESTKIT_COMPILE=PASS` | `WORLDLINE_PLAYTEST_COMPILE=PASS` | |
+| `WORLDLINE_TESTKIT_RUN=PASS\|FAIL` | `WORLDLINE_PLAYTEST_RUN=PASS\|FAIL` | |
+| `WORLDLINE_TESTKIT_DIFF=MATCH\|DIVERGED` | `WORLDLINE_PLAYTEST_DIFF=MATCH\|DIVERGED` | |
+| `WORLDLINE_TESTKIT_PACKAGE=PASS` | `WORLDLINE_PLAYTEST_PACKAGE=PASS` | |
+| usage text `worldline testkit <validate\|compile\|run\|diff>` | `worldline playtest ...` | `WorldlineCli.usage` |
+
+## Java packages and classes
+
+| Current | Proposed |
+| --- | --- |
+| package `worldline.testkit` (`TestRunner`, `RunnerOptions`, `DefaultReporter`, `VerboseReporter`, `DotReporter`, `AgentReporter`, `JsonReporter`, `JUnitReporter`, `CompositeReporter`, `DomainScenarioRunner`, `ScenarioRunnerOptions`, `ObservationEvaluator`, `DomainTraceDiff`) | `worldline.playtest` |
+| package `worldline.testkit` in `modules/testmodel` (`TestReporter`, `TestResult`, `TestRunResult`, `TestStatus`) | `worldline.playtest` |
+| package `worldline.modloader.testkit` (`ModLoaderTestRuntimeProvider`, `ForgeTestRuntimeProvider`) | `worldline.modloader.playtest` |
+| `worldline.cli.TestKitCommand` | `worldline.cli.PlaytestCommand` |
+| `TestKitPackage`, `TestKitReleaseCheck` | `PlaytestPackage`, `PlaytestReleaseCheck` |
+| `TestKit2CliTest`, `TestKitContractTest`, `TestKitGuiContractTest`, `TestKit2RunnerTest` | `Playtest...Test` |
+| `TestKitMaturityFixture`, `TestKitMaturityEvidence` | `PlaytestMaturity...` |
+
+## Paths
+
+| Current | Proposed |
+| --- | --- |
+| `modules/testkit/` | `modules/playtest/` |
+| `testkit/` (`examples/`, `gradle-plugin/`, `packaging/`, `release/`, `templates/`) | `playtest/` |
+| `testkit/examples/*/scenario.wlscenario` | `playtest/examples/*/scenario.wlscenario` |
+| `testkit/release/testkit.properties` | `playtest/release/playtest.properties` |
+| `testkit/release/testkit-artifacts.lock` | `playtest/release/playtest-artifacts.lock` |
+| `testkit/packaging/TestKitPackage.java` | `playtest/packaging/PlaytestPackage.java` |
+| `adapters/b173-server/src/testkit/` | `adapters/b173-server/src/playtest/` |
+| `adapters/modloader-forge/testkit-src/` | `adapters/modloader-forge/playtest-src/` |
+| `.worldline/dist/testkit/` | `.worldline/dist/playtest/` |
+| `.worldline/testkit2/` (default `--work`) | `.worldline/playtest/` |
+| `.worldline/smokes/testkit-cycle/` | `.worldline/smokes/playtest-cycle/` |
+| `smokes/testkit-cycle/`, `tools/smoke/TestKitCycle.java` | `smokes/playtest-cycle/`, `tools/smoke/PlaytestCycle.java` |
+| `smokes/m620-stationapi-testkit-driver/`, `tools/smoke/M620StationapiTestkitDriverCycle.java` | `...-playtest-driver`, `...PlaytestDriverCycle.java` |
+| `tools/smoke/M767ModloaderForgeTestkitProviderCycle.java` | `...PlaytestProviderCycle.java` |
+| `~/.gradle/caches/worldline-testkit/<version>/` | `~/.gradle/caches/worldline-playtest/<version>/` |
+| `docs/reference/testkit.md` | keep as the index page; links point here |
+
+## Flags, properties and formats
+
+| Current | Proposed | Notes |
+| --- | --- | --- |
+| `LegacyProfilerQualificationLauncher --prepare-testkit-all` | `--prepare-playtest-all` | |
+| prepared-client file `worldline-testkit.properties` | `worldline-playtest.properties` | re-prepare the clients |
+| schema `worldline.legacy-testkit-client.v1` | `worldline.legacy-playtest-client.v1` | |
+| system property `worldline.legacy.testkit.hud.capture` | `worldline.legacy.playtest.hud.capture` | |
+| smoke descriptor keys `testkit.contract`, `testkit.fixture`, `testkit.actions`, `testkit.observations`, `testkit.binding`, `testkit.evidence` | `playtest.*` | read by the gate's surface check |
+| `qualification.testkit`, `qualification.testkit.reason` | `qualification.playtest...` | |
+| GitHub release tag `testkit-v<version>` | keep | the published plugin resolves this URL |
+| Gradle plugin display name `Worldline TestKit` | `Worldline Playtest` | plugin id `io.github.lucasrgt.worldline.test` stays |
+| JAR manifest `Implementation-Title: Worldline TestKit` | `Worldline Playtest` | changes the release lock |
+| POM `<name>Worldline TestKit</name>` | `Worldline Playtest` | changes the release lock |
+
+## Already named Playtest
+
+`tools/replay/playtest_report.py`, the `worldline.playtest.report.v1` schema, the
+`playtest-project` and `playtest-contract` formats, and the doc-value keys `playtest.*` need no
+change.
