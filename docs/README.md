@@ -84,7 +84,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [What Playtest is](guides/playtest/overview/what-is-playtest.md)
 - [Playtest runtimes](guides/playtest/overview/runtimes.md)
 - [Install Playtest](guides/playtest/getting-started/install.md)
-- [Your first spec](guides/playtest/getting-started/first-spec.md)
+- [Your first test](guides/playtest/getting-started/first-spec.md)
 - [Run a spec on the game](guides/playtest/getting-started/first-game-run.md)
 - [Your first scenario](guides/playtest/getting-started/first-scenario.md)
 - [Mods in Java specs](guides/playtest/testing-your-mod/java-specs.md)
