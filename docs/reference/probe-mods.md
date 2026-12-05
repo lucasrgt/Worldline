@@ -145,6 +145,7 @@ and `local/toolchains/`:
 | `worldline-probe-modloader-client.properties` | `modloadermp` | `client` | `6597` | `41a718f5427d77bdddf87647b7ac35780da096708be05f352ac3bf63719b0010` | `true` |
 | `worldline-probe-stationapi.properties` | `stationapi` | `universal` | `10720` | `811ac3579ab51306041a5888883bf5c817838ad39fce6502a60c17da6a46440a` | `true` |
 | `worldline-probe-ornithe.properties` | `ornithe` | `server` | `14835` | `3a73ac00e76a1e26acf3d5f3b23b0902e304d2e8cdff71e2e66879501cc5ea53` | `true` |
+| `worldline-probe-forge-125-bridge.properties` | `forge` (1.2.5) | `server` | `6050` | `ad26dd3b098c3b8509527460ce44ee89512f0266cdb54ed05bf80ac80eab3ae4` | `true` |
 
 ## 4. Fail-Closed Verification (`VerifyArtifacts.java`)
 
@@ -238,4 +239,4 @@ Using JDK `21.0.13+9` (`-Xmx1g`, `--no-daemon`, `--max-workers=1`, server JVM
 The probes run in the `modloadermp+probe`, `stationapi+probe` and `ornithe+probe`
 `server-simulation` variants, and the StationAPI probe also drives
 `m620-stationapi-testkit-driver` and `b173-stationapi-world-controls-cycle`. Each
-variant PIN binds the probe JAR hash; [status](../STATUS.md) says what each covers.
+variant PIN binds the probe JAR hash; the Forge 1.2.5 bridge probe runs in `forge-1.2.5+bridgeprobe` (1.2.5) and, through the lazuli-loader bridge, on Beta 1.7.3 ([cross-era bridge evidence](cross-era-bridge.md)); [status](../STATUS.md) says what each covers.

@@ -49,6 +49,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Saves](reference/saves.md): the save-format recorder, `saves-digest 1` and `saves-schema 1`
 - [Mod scan](reference/mod-scan.md): `modscan-report 1`, `mod-inventory 1` and `mod-conflicts 1`
 - [Doctor](reference/pack-doctor.md): `worldline doctor` commands, checks, the optimization lab, and the report, manifest and heal formats
+- [Cross-era bridge evidence](reference/cross-era-bridge.md): a 1.2.5 mod on Beta 1.7.3 through the lazuli-loader bridge, compared with its native era
 - [Minecraft 1.2.5 mod variants](reference/mods-1.2.5.md): Forge 3.3.8.152 loader-neutral and 1.2.5 server mod variants
 - [Probe mods](reference/probe-mods.md): first-party ModLoader and StationAPI probe mods and loader descriptors
 - [Rendering](reference/rendering.md): the render recorder, `render-scene 1`, frame hashes and tolerance statistics
