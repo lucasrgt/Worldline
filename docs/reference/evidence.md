@@ -132,13 +132,13 @@ written. It writes three files:
 
 `evidence/b1.7.3/vanilla/protocol/suite.tsv` has one row per frozen server scenario:
 `smoke`, `runner`, `signature`, `signal`, separated by tabs, after two `#` comment lines and a
-header line. `--qualify protocol` replays the `DataDrivenCycle` rows and writes
+header line. `--qualify protocol` replays all qualified suite runners and writes
 `receipt.properties` beside the suite.
 
 Every scenario boots its own official server in a fresh workspace. This is the isolation
 contract: a scenario may share a server with others only if its descriptor says
 `isolation=shared` and a replay shows the same signal and signature in shared and fresh mode.
-No scenario says so today. Of the <!-- worldline:value protocol.b173.replayable -->481<!-- /worldline:value --> replayable rows (<!-- worldline:value protocol.b173.replayable_m -->448<!-- /worldline:value --> legacy `m*` rows and <!-- worldline:value protocol.b173.replayable_b173 -->33<!-- /worldline:value --> `b173-*` conformance cycles, <!-- worldline:value protocol.b173.replayable_provider -->24<!-- /worldline:value --> with TestKit `provider=` fields), each restarts its server, sends console commands, writes world files before boot, builds fixtures at fixed coordinates that appear in signals, or runs inside a TestKit provider / fresh-world spawn session (m21 to m30, m65).
+No scenario says so today. Of the <!-- worldline:value protocol.b173.replayable -->577<!-- /worldline:value --> replayable rows (<!-- worldline:value protocol.b173.replayable_m -->520<!-- /worldline:value --> legacy/redstone/atlas rows and <!-- worldline:value protocol.b173.replayable_b173 -->57<!-- /worldline:value --> `b173-*` conformance cycles, <!-- worldline:value protocol.b173.replayable_provider -->24<!-- /worldline:value --> with TestKit `provider=` fields), each restarts its server, sends console commands, writes world files before boot, builds fixtures at fixed coordinates that appear in signals, runs inside a TestKit provider / fresh-world spawn session (m21 to m30, m65), or runs a twin differential / bootstrap / atlas check.
 
 A frozen value is replayed, never edited to make a replay pass. When the official server cannot
 produce a frozen value after a faithful repair, the value was frozen wrong: it is refrozen to the

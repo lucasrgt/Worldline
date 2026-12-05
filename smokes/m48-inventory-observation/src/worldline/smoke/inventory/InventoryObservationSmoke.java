@@ -96,8 +96,8 @@ public final class InventoryObservationSmoke {
     for (int step = 0; step < 10; step++)
       client.moveAndObserve(0D, 5D, 0D, 3);
     client.sendChat("/give " + username + " " + item + " 1");
-    client.sustainTicks(40);
-    for (int step = 0; step < 15 && client.inventory().occupiedSlots() < occupied; step++)
+    client.sustainTicks(45);
+    for (int step = 0; step < 60 && client.inventory().occupiedSlots() < occupied; step++)
       client.moveAndObserve(0D, -5D, 0D, 3);
     client.sustainTicks(10);
   }

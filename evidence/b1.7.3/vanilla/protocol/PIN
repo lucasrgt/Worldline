@@ -10,7 +10,7 @@ evidence.sha256=ae13402504958e95ff4efeed9ef084990e123cd06d18ffe76c82f2761e20ad04
 inputs=577 frozen server smokes (evidence/b1.7.3/vanilla/protocol/suite.tsv)
 twins=official
 divergence=0
-# Rows --qualify protocol can replay against the official server JAR (DataDrivenCycle runners).
-coverage.replayable=481/577
-coverage.floor.replayable=83
+# Rows --qualify protocol can replay against the official server JAR (all 11 suite runners).
+coverage.replayable=577/577
+coverage.floor.replayable=100
 qualified.commit=f5d92df4b

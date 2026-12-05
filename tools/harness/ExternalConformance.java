@@ -13,7 +13,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
 
 /**
  * Runs frozen black-box server smokes against a reimplementation instead of the official JAR.
@@ -24,12 +23,17 @@ import java.util.stream.Stream;
  * records qualification proofs, never touches the smoke cache, and never writes into smokes/.
  */
 public final class ExternalConformance {
-  private final Path root = Path.of("").toAbsolutePath().normalize();
-  private final ProtocolCandidateRun capture = new ProtocolCandidateRun(root);
-  private final Path out = capture.out;
+  final Path root = Path.of("").toAbsolutePath().normalize();
+  final ProtocolCandidateRun capture = new ProtocolCandidateRun(root);
+  final Path out = capture.out;
+  private final ProtocolQualifyRunner qualifyRunner = new ProtocolQualifyRunner(this);
   private boolean qualifying;
   private Path twinServerWrapper;
   private final Map<String, Path> sharedInputs = new ConcurrentHashMap<>();
+
+  static boolean isQualifiableRunner(String runner) {
+    return ProtocolQualifyRunner.supports(runner);
+  }
 
   public static void main(String[] arguments) {
     try {
@@ -55,7 +59,7 @@ public final class ExternalConformance {
 
   private int execute(String selector) throws Exception {
     List<String> ids = capture.enabled && selector.equals("selection") ? capture.selection()
-        : selector.equals("server") ? serverSmokes() : List.of(selector.split(","));
+        : selector.equals("server") ? capture.serverSmokes() : List.of(selector.split(","));
     Files.createDirectories(out);
     capture.prepare();
     StringBuilder report = new StringBuilder("smoke\tresult\tdetail\n");
@@ -89,22 +93,16 @@ public final class ExternalConformance {
     Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
     String only = System.getenv().getOrDefault("WORLDLINE_QUALIFY_ONLY", ".*");
     List<String> ids = new ArrayList<>();
-    int rows = 0;
-    for (String line : Files.readAllLines(suite, StandardCharsets.UTF_8)) {
-      String[] cells = line.split("\t", 4);
-      if (line.startsWith("#") || cells[0].equals("smoke")) continue;
-      rows++;
-      if (cells[1].equals("DataDrivenCycle") && cells[0].matches(only)) ids.add(cells[0]);
-      if (!cells[2].equals(DataDrivenSupport.value(descriptor(cells[0]), "expected.signature")))
-        throw new IllegalStateException("suite row drifted from its smoke: " + cells[0]);
-    }
+    int rows = qualifyRunner.collectQualifyIds(suite, only, ids);
     if (ids.isEmpty()) throw new IllegalStateException("WORLDLINE_QUALIFY_ONLY selects no rows");
     String commit = head();
     TwinJava twin = TwinJava.resolve();
+    boolean compileOnly = "1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"));
     if (twin.isCustom())
       twinServerWrapper = twin.writeServerLauncher(out.resolve("twin-server.sh"),
           root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"), JvmThroughput.flags());
     qualifying = true;
+    qualifyRunner.prepare(ids, compileOnly, twin, out);
     int exit = execute(String.join(",", ids));
     String report = Files.readString(out.resolve("report.tsv"), StandardCharsets.UTF_8);
     long passed = report.lines().filter(line -> line.contains("\tPASS\t")).count();
@@ -153,37 +151,26 @@ public final class ExternalConformance {
     return id + "\t" + (ok ? "PASS" : "FAIL") + "\t" + detail;
   }
 
-  /** Every declarative official-server smoke. */
-  private List<String> serverSmokes() throws Exception {
-    List<String> ids = new ArrayList<>();
-    try (Stream<Path> dirs = Files.list(root.resolve("smokes"))) {
-      for (Path dir : dirs.sorted().toList()) {
-        Path file = dir.resolve("smoke.properties");
-        if (!Files.isRegularFile(file)) continue;
-        Properties p = new Properties();
-        DataDrivenSupport.load(file, p);
-        if ("tools/smoke/DataDrivenCycle.java".equals(p.getProperty("runner.source"))
-            && "server".equals(p.getProperty("atlas.artifact")))
-          ids.add(dir.getFileName().toString());
-      }
-    }
-    return ids;
-  }
-
   /** Empty string on a match, otherwise what differed. */
   private String check(String id) throws Exception {
     Properties config = descriptor(id);
     boolean bootstrap = capture.bootstrap(id, config);
-    DataDrivenCyclePlan plan = bootstrap ? null : capture.plan(id);
+    boolean compileOnly = "1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"));
     Path build = out.resolve(id);
     DataDrivenSupport.recreate(root, build);
+    if (qualifying) {
+      String runner = runnerName(config);
+      if (!runner.equals("DataDrivenCycle") && !ProtocolQualifyRunner.usesAdapterPlan(runner))
+        return qualifyRunner.check(id, runner, config, build, compileOnly);
+    }
+    DataDrivenCyclePlan plan = bootstrap ? null : capture.plan(id, qualifying);
     if (bootstrap) {
       Path workspace = Files.createDirectory(build.resolve("run"));
       String output = run(capture.bootstrapCommand(id, workspace), timeout(config), build);
       return capture.compare(config, output, "WORLDLINE_M20_OBSERVED=", "WORLDLINE_M20_SIGNATURE=");
     }
     Path classes = compile(plan, id, build);
-    if ("1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"))) return linkRuntime(plan, id, build, classes);
+    if (compileOnly) return linkRuntime(plan, id, build, classes);
     Path workspace = build.resolve("run");
     DataDrivenSupport.recreate(root, workspace);
     Properties artifact = new Properties();
@@ -194,23 +181,32 @@ public final class ExternalConformance {
         workspace.toString(), Integer.toString(DataDrivenSupport.freePort())));
     for (String key : plan.arguments) command.add(DataDrivenSupport.value(config, key));
     String output = run(command, timeout(config), build);
-    capture.checkOutput(plan, output);
+    capture.checkOutput(plan, output, qualifying);
     return capture.compare(config, output, plan.signalPrefix, plan.signaturePrefix);
+  }
+
+  private static String runnerName(Properties config) {
+    String source = DataDrivenSupport.value(config, "runner.source");
+    return Path.of(source).getFileName().toString().replaceFirst("\\.java$", "");
+  }
+
+  String run(List<String> command, int timeout, Path build) throws Exception {
+    return run(command, timeout, build, 2);
   }
 
   /**
    * Runs one smoke child. On timeout the detail names where the adapter's main thread was blocked
    * (its worldline frames, read with jstack) before the process tree is killed.
    */
-  private String run(List<String> command, int timeout, Path build) throws Exception {
+  String run(List<String> command, int timeout, Path build, int weight) throws Exception {
     Path log = capture.log(build);
     ProcessBuilder builder = capture.child(command, build, log);
     if (twinServerWrapper != null)
       builder.environment().put("WORLDLINE_EXTERNAL_SERVER", twinServerWrapper.toString());
-    // the smoke JVM and the official server the adapter starts from it
+    // the smoke JVM and any official server JVM it launches
     String label = capture.enabled ? "protocol smoke " + build.getFileName() : "protocol smoke";
     long queued = System.nanoTime(), started = 0, finished = 0;
-    GameSlots.Reservation slots = GameSlots.reserve(2, label);
+    GameSlots.Reservation slots = GameSlots.reserve(weight, label);
     long reserved = System.nanoTime();
     boolean expired = false;
     try {
@@ -227,25 +223,14 @@ public final class ExternalConformance {
         throw new IllegalStateException("timed out after " + timeout + "s at " + stuck);
       }
       String output = Files.readString(log, StandardCharsets.UTF_8);
-      if (process.exitValue() != 0) throw new IllegalStateException("smoke failed: " + tail(output));
+      if (process.exitValue() != 0)
+        throw new IllegalStateException("smoke failed: " + ProtocolCandidateRun.tail(output));
       return output;
     } finally {
       slots.close();
       if (capture.enabled) capture.timing(build, reserved - queued, finished - started, timeout, expired);
       else Files.deleteIfExists(log);
     }
-  }
-
-  /** The exception and cause lines of a failed smoke, then its last lines. */
-  private static String tail(String output) {
-    String[] lines = output.strip().split("\n");
-    List<String> picked = new ArrayList<>();
-    for (String line : lines)
-      if ((line.contains("Exception") || line.startsWith("Caused by")) && picked.size() < 4)
-        picked.add(line.trim());
-    for (String line : Arrays.asList(lines).subList(Math.max(0, lines.length - 3), lines.length))
-      picked.add(line.trim());
-    return String.join(" | ", picked);
   }
 
 
@@ -282,7 +267,7 @@ public final class ExternalConformance {
     }
   }
 
-  private void javac(String classpath, Path output, List<String> files) throws Exception {
+  void javac(String classpath, Path output, List<String> files) throws Exception {
     List<String> command = new ArrayList<>(Arrays.asList(
         "javac", "-encoding", "UTF-8", "--release", "8", "-Xlint:all,-options", "-Werror"));
     if (!classpath.isEmpty()) command.addAll(List.of("-classpath", classpath));
@@ -293,17 +278,21 @@ public final class ExternalConformance {
 
   /** Recompiles the smoke sources against the runtime classpath alone: a missing product fails here. */
   private String linkRuntime(DataDrivenCyclePlan plan, String id, Path build, Path classes) throws Exception {
+    return linkSources(classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)), build,
+        DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+  }
+
+  String linkSources(String runtimeClasspath, Path build, List<String> files) throws Exception {
     Path output = build.resolve("runtime-link");
     Files.createDirectories(output);
     List<String> command = new ArrayList<>(Arrays.asList("javac", "-encoding", "UTF-8", "--release", "8",
-        "-nowarn", "-classpath", classpath(products(plan, plan.runtimeProducts), classes, inputs(plan)),
-        "-d", output.toString()));
-    command.addAll(DataDrivenSupport.javaFiles(root.resolve("smokes").resolve(id).resolve("src")));
+        "-nowarn", "-classpath", runtimeClasspath, "-d", output.toString()));
+    command.addAll(files);
     try { DataDrivenSupport.capture(root, command); return ""; }
     catch (Exception error) { return "runtime classpath: " + oneLine(error.getMessage()); }
   }
 
-  private String classpath(List<String> products, Path classes, Path inputs) {
+  String classpath(List<String> products, Path classes, Path inputs) {
     List<String> values = new ArrayList<>();
     if (classes != null) values.add(classes.toString());
     if (inputs != null) values.add(inputs.toString());
@@ -312,8 +301,12 @@ public final class ExternalConformance {
   }
 
   private static List<String> products(DataDrivenCyclePlan plan, List<String> declared) {
+    return products(plan.inputs, declared);
+  }
+
+  static List<String> products(List<String> inputs, List<String> declared) {
     LinkedHashSet<String> values = new LinkedHashSet<>(declared);
-    if (plan.inputs.contains("modules/smoketest/src/main/java")) values.add("testapi");
+    if (inputs.contains("modules/smoketest/src/main/java")) values.add("testapi");
     return List.copyOf(values);
   }
 
@@ -321,7 +314,7 @@ public final class ExternalConformance {
    * The smoke's own budget, capped by WORLDLINE_EXTERNAL_TIMEOUT_SECONDS (default 120): an external
    * server that never sends an expected packet would otherwise hold each smoke for its full budget.
    */
-  private int timeout(Properties config) {
+  int timeout(Properties config) {
     int declared = Integer.parseInt(config.getProperty("child.timeout.seconds", "300").trim());
     return qualifying ? declared : Math.min(declared, envInt(
         "WORLDLINE_EXTERNAL_TIMEOUT_SECONDS", 120, 1, 3600));

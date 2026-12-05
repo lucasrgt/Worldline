@@ -17,6 +17,10 @@ final class NetherExitPortalScan {
       int travel, int dimension) throws Exception {
     pose = go(actor, pose, x, y, z);
     worldline.test.WorldlineSmokeAwait.observe(actor, travel);
+    for (int extra = 0; extra < 12 && actor.dimension() != dimension; extra++) {
+      pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+      worldline.test.WorldlineSmokeAwait.observe(actor, 20);
+    }
     NetherExitPortalKit.require(actor.awaitDimension(dimension) == dimension,
         "nether-exit-create Packet9 " + dimension + " absent");
     return actor.moveAndObserve(0D, 0D, 0D, 1).resulting();

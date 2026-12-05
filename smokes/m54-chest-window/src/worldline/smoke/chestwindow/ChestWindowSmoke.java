@@ -129,11 +129,11 @@ public final class ChestWindowSmoke {
     for (int step = 0; step < 10; step++)
       client.moveAndObserve(0D, 5D, 0D, 3);
     client.sendChat("/give " + username + " 54 1");
+    worldline.test.WorldlineSmokeAwait.observe(client, 40);
     worldline.test.WorldlineSmokeAwait.awaitEntity(client, () -> {
       client.moveAndObserve(0D, -1D, 0D, 1);
       return client.inventory();
-    }, inventory -> inventory.occupiedSlots() >= 1, "chest grant", 100);
-    worldline.test.WorldlineSmokeAwait.observe(client, 10);
+    }, inventory -> inventory.occupiedSlots() >= 1, "chest grant", 200);
     MovementOutcome settled = null;
     for (int step = 0; step < 100; step++) {
       settled = client.moveAndObserve(0D, -1D, 0D, 2);

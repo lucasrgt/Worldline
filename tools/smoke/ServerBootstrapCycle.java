@@ -33,29 +33,41 @@ public final class ServerBootstrapCycle {
   private final Properties artifact = new Properties();
 
   public static void main(String[] arguments) {
-    boolean external = arguments.length == 3 && ID.equals(arguments[0]) && "--candidate".equals(arguments[1]);
-    if (!external && !Arrays.equals(arguments, new String[] {ID})) {
+    boolean external = arguments.length == 3 && ID.equals(arguments[0])
+        && "--candidate".equals(arguments[1]);
+    boolean qualify = arguments.length == 3 && ID.equals(arguments[0])
+        && "--qualify".equals(arguments[1]);
+    if (!external && !qualify && !Arrays.equals(arguments, new String[] {ID})) {
       System.err.println("usage: java tools/smoke/ServerBootstrapCycle.java " + ID);
       System.exit(2);
     }
     try {
-      new ServerBootstrapCycle().execute(external ? Path.of(arguments[2]) : null);
+      new ServerBootstrapCycle().execute(
+          external || qualify ? Path.of(arguments[2]) : null, qualify);
     } catch (Exception error) {
       System.err.println("server bootstrap cycle failed: " + error.getMessage());
       System.exit(1);
     }
   }
 
-  private void execute(Path workspace) throws Exception {
+  private void execute(Path workspace, boolean qualify) throws Exception {
     load(root.resolve("smokes").resolve(ID).resolve("smoke.properties"), smoke);
     load(root.resolve("artifacts/minecraft-b1.7.3-server.properties"), artifact);
     require(ID.equals(value(smoke, "id")), "smoke descriptor id mismatch");
     if (workspace != null) {
       Path directory = workspace.toRealPath();
       Path external = root.resolve(".worldline/external-conformance").toRealPath();
-      require(directory.startsWith(external) && directory.endsWith(Path.of(ID, "run")), "invalid candidate workspace");
-      require(System.getenv("WORLDLINE_EXTERNAL_SERVER") != null, "candidate executable required");
-      String trace = observe(directory, null);
+      require(directory.startsWith(external) && directory.endsWith(Path.of(ID, "run")),
+          "invalid candidate workspace");
+      Path official = null;
+      if (qualify) {
+        Path verified = localArtifact();
+        verifyArtifact(verified);
+        if (System.getenv("WORLDLINE_EXTERNAL_SERVER") == null) official = verified;
+      } else {
+        require(System.getenv("WORLDLINE_EXTERNAL_SERVER") != null, "candidate executable required");
+      }
+      String trace = observe(directory, official);
       String signal = trace.substring(3).replace("Beta ", "Beta-").replace('|', ',') + ",processes=2";
       System.out.println("WORLDLINE_M20_OBSERVED=" + signal);
       System.out.println("WORLDLINE_M20_SIGNATURE=" + digest(trace.getBytes(StandardCharsets.UTF_8)));
