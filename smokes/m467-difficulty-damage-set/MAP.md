@@ -23,5 +23,9 @@ Frozen trace:
 v1|server=official-b1.7.3|seed=17320110707|fixture=raised-7x7-grass-platform+spawner52-zombie|cause=nbt-entityid-zombie+time-14000+difficulty-1-then-3|wire=packet24-type54+packet38-status2+packet8-easy-then-hard|oracle=difficulty-property-zombie-melee-not-armor-not-peaceful-not-door|column=17,support=4:71:4:1:0,platform=7x7-48grass,mob=type54,difficulty=1+3,easy=20->18,hard=20->18,delta=2+2,armor=none,night=14000,heal=health20,clients=2,disconnect=clean
 ```
 
+Determinism: `B173DifficultyDamage#strike` polls `actor.health()` every single tick rather than
+waiting 15 ticks blind across `station` + `sustainTicks(5)`, so the first `20 -> 18` zombie hit
+is captured before `hurtResistantTime` expires and a second bite drops health to `16`.
+
 Frozen semantic SHA-256:
 `61e1ac15b1e84c70af6ec58f615e81db3d5a6ae0c3deaac931da803a16f459d7`.
