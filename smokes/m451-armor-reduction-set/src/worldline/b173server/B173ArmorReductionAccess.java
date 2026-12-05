@@ -145,12 +145,13 @@ public final class B173ArmorReductionAccess {
 
   public static void go(B173WireClient actor, BlockPosition p) {
     PlayerPose here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
-    if (here.y() > p.y() + 0.1D) {
-      approach(actor, p.x() + 0.5D, here.y(), p.z() - 1.5D, 0.8D, true);
-      while (here.y() > p.y() + 0.1D)
-        here = actor.moveAndObserve(0D, -Math.min(1.0D, here.y() - p.y()), 0D, 1).resulting();
-    }
-    approach(actor, p.x() + 0.5D, p.y() + 0.0D, p.z() - 1.5D, 0.8D, true);
+    while (here.y() < p.y() + 3.0D)
+      here = actor.moveAndObserve(0D, Math.min(1.0D, p.y() + 3.0D - here.y()), 0D, 1).resulting();
+    approach(actor, p.x() + 0.5D, p.y() + 3.0D, p.z() - 1.4D, 0.25D, true);
+    here = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+    while (here.y() > p.y() + 0.1D)
+      here = actor.moveAndObserve(0D, -Math.min(1.0D, here.y() - p.y()), 0D, 1).resulting();
+    approach(actor, p.x() + 0.5D, p.y() + 0.0D, p.z() - 1.4D, 0.8D, true);
   }
 
   public static void retreat(B173WireClient actor, BlockPosition top) {
