@@ -8,10 +8,10 @@ order: 0
 
 # Writing tests
 
-In [Install Playtest](../getting-started/install.md) you added Playtest and ran your first test. This page goes
-deeper into how to write and organize tests.
+In [Your first test](../getting-started/first-spec.md) you wrote and ran a spec. This page goes deeper into how to
+write and organize tests.
 
-## Your first test
+## Anatomy of a test
 
 A test checks that something in the game, or in your mod, ends up the way you expect. You declare it with
 `test`, and you check values with `expect`. Each test has a name and a body with one or more assertions. If any
