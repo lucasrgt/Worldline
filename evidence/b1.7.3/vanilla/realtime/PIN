@@ -12,4 +12,4 @@ twins=official
 divergence=0
 # Bands, not hashes: each property is median +- max(2 x run-to-run spread, floor), and each
 # ablation lands at least 2 tolerances away (RealtimeBands.problems, gate step realtime-bands).
-qualified.commit=1ce337c13
+qualified.commit=1d78c92eb
