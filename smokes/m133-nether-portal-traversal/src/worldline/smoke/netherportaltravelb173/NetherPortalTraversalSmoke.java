@@ -33,6 +33,7 @@ public final class NetherPortalTraversalSmoke {
     RemoteChunkSnapshot nether;
     int column;
     try {
+      B173LevelDatSpawn.seed(workspace.resolve("world/level.dat"), seed, 24, 64, 0);
       server.boot();
       B173PlayerSeed.writeInventory(workspace, user, 4.5D, 60D, 4.5D, new int[] {0, 1, 2},
           new int[] {1, 49, 259}, new int[] {16, 14, 1}, new int[] {0, 0, 0});
@@ -81,11 +82,10 @@ public final class NetherPortalTraversalSmoke {
                  .resulting();
       require(actor.dimension() == 0, "dimension changed before portal residence");
       worldline.test.WorldlineSmokeAwait.observe(actor, travelTicks);
-      require(actor.awaitDimension(-1) == -1, "official Packet9 transition absent");
+      awaitDimensionChange(actor, -1, "official Packet9 transition absent");
       destination = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
-      RemoteWorldView world = worldline.test.WorldlineSmokeAwait.observe(actor, 20);
       int dcx = floor(destination.x()) >> 4, dcz = floor(destination.z()) >> 4;
-      nether = world.chunkAt(dcx, dcz);
+      nether = actor.awaitRemoteChunk(dcx, dcz).chunkAt(dcx, dcz);
       require(sky(nether) == 0 && count(nether, 87) > 0 && count(nether, 7) > 0,
           "portal destination is not decoded Nether terrain");
       actor.close();

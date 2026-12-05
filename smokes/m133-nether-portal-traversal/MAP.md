@@ -18,3 +18,5 @@ worlds and are deliberately excluded. The saved player remains in dimension
 
 Frozen semantic SHA-256:
 `5c8ac40f2065949243c4a0e77c0ae9f5757aa4d89247915f6878de01cb72ed5d`.
+
+Determinism: `B173LevelDatSpawn.seed` fixes `world/level.dat` `(SpawnX, SpawnY, SpawnZ)=(24, 64, 0)` before server boot so Beta 1.7.3 does not pick a random unseeded spawn that shifts `prepareSpawnArea` and `ChunkProviderHell`'s unseeded `hellRNG` stream in `(-1,0)`, and awaits Packet9 plus destination chunk `(-1,0)` directly.
