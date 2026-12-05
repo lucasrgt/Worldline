@@ -51,6 +51,8 @@ final class LockstepPolicy {
   private final List<String> used = new ArrayList<>();
   private final Map<String, Source> nestedHashes = new HashMap<>();
   private final List<Path> nestedDirs = new ArrayList<>();
+  /** Archives a loader derives at run time (the lazuli-loader's remapped mods), by path: id and content hash. */
+  private final Map<Path, String[]> derived = new HashMap<>();
   private Path remapped;
   private String remappedSha;
   private ZipFile remappedZip;
@@ -97,6 +99,10 @@ final class LockstepPolicy {
           break;
         case "nested":
           policy.nestedDirs.add(real(Paths.get(line.substring(7))));
+          break;
+        case "derived":
+          require(part.length == 4 && part[2].matches("[0-9a-f]{64}"), "malformed derived line: " + line);
+          policy.derived.put(real(Paths.get(part[3])), new String[] {part[1], part[2]});
           break;
         case "main":
           policy.main = part[1];
@@ -154,7 +160,10 @@ final class LockstepPolicy {
     return Files.exists(absolute) ? absolute.toRealPath() : absolute;
   }
 
-  /** A class from the remapped game JAR or an extracted nested archive, verified on first use. */
+  /**
+   * A class from the remapped game JAR, a loader-derived archive or an extracted nested archive,
+   * verified on first use.
+   */
   private synchronized Source lazy(Path path) throws IOException {
     Source known = sources.get(path);
     if (known != null)
@@ -164,6 +173,11 @@ final class LockstepPolicy {
           + path + " " + contentHash(path));
       remappedZip = new ZipFile(path.toFile());
       sources.put(path, new Source(Kind.GAME, "minecraft"));
+    } else if (derived.containsKey(path)) {
+      String[] pinned = derived.get(path);
+      require(contentHash(path).equals(pinned[1]), "derived archive does not match its pinned content hash: "
+          + path + " " + contentHash(path));
+      sources.put(path, new Source(Kind.MOD, pinned[0]));
     } else if (nestedDirs.contains(path.getParent()) && Files.isRegularFile(path)) {
       Source source = nestedHashes.get(HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(path))));
       require(source != null, "extracted archive matches no archive nested in a pinned one: " + path);

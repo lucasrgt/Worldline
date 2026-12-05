@@ -102,6 +102,7 @@ key loader.main token optional v3
 key loader.mappings token optional v3
 key loader.remapped path optional v3
 key loader.remapped.sha256 sha256 optional v3
+key loader.derived.{n} text optional v3
 key loader.mod-seed long optional v3
 # Exactly one of mod.config.dir (a directory or -) and mod.config.pins. No committed PIN has
 # mod.config.pins; the local-only third-party PINs under local/evidence use it (mods-1.2.5.md).
@@ -114,6 +115,10 @@ key mod.scripts.dir path optional v3
 # Reserved for local-only PINs (server-simulation.md, local-only mod variants): no committed PIN
 # has it; ServerLockstepVariant.baselineId falls back to the id before "+".
 key baseline.variant token optional v3
+# Cross-loader equivalence (ServerLockstepEquivalence): the reference variant and, per case, the
+# SHA-256 of its trace without loader, mod and mod-config lines.
+key equivalent.variant token optional v3
+key equivalent.{case}.sha256 sha256 optional v3
 # Informational: the command that rebuilds a first-party mod reproducibly, or -. No code reads it.
 key build.reproducible text optional v3
 key neutral.mask mask optional v3
