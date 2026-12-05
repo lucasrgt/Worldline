@@ -140,7 +140,7 @@ Counting rules:
        **<!-- worldline:value cov.b173.render.all.raw_methods -->2,823 / 5,518<!-- /worldline:value --> methods** (`<!-- worldline:value cov.b173.render.all.raw_methods.pct -->51.2%<!-- /worldline:value -->`), **<!-- worldline:value cov.b173.render.all.raw_instr -->150,482 / 255,072<!-- /worldline:value --> instructions** (`<!-- worldline:value cov.b173.render.all.raw_instr.pct -->59.0%<!-- /worldline:value -->`) executed
        on official `minecraft-b1.7.3-client.jar`.
      - **Client lockstep XML** (`ClientLockstep.java` `coverage-official`,
-       `connect-coverage-official` and `window-coverage-official`, merged by `coverage-report`: <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->50<!-- /worldline:value -->
+       `connect-coverage-official` and `window-coverage-official`, merged by `coverage-report`: <!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->54<!-- /worldline:value -->
        headless and <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect scripts verified against committed `.sha256`, plus the 13
        real-window cases): **<!-- worldline:value cov.b173.client.all.exec_classes -->631<!-- /worldline:value --> / <!-- worldline:value cov.b173.client.all.classes -->717<!-- /worldline:value --> classes** and **<!-- worldline:value cov.b173.client.all.raw_methods -->4,153 / 5,518<!-- /worldline:value --> methods** (`<!-- worldline:value cov.b173.client.all.raw_methods.pct -->75.3%<!-- /worldline:value -->`) executed
        on official `minecraft-b1.7.3-client.jar`.
@@ -177,7 +177,7 @@ Across the 148-mod Beta 1.7.3 corpus, the census identifies **<!-- worldline:val
 client-only, and 42 server-only; 348 vanilla classes have `calling_mods = 0`). Adding per-method
 official-client JaCoCo XML for the 192 render scenes and the 35 singleplayer client lockstep
 scripts raised covered surfaces from **2,823 / 3,483 (81.1%)** to **3,426 / 3,483 (98.4%)**.
-With the 83 client cases (<!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->50<!-- /worldline:value --> headless, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect, 13 real-window), the <!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> render scenes,
+With the 83 client cases (<!-- worldline:value manifest.b173.vanilla.client-simulation.headless -->54<!-- /worldline:value --> headless, <!-- worldline:value manifest.b173.vanilla.client-simulation.connect -->20<!-- /worldline:value --> connect, 13 real-window), the <!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> render scenes,
 synthetic/enum entry propagation, and mechanical dead-code proofs in `unreachable.tsv`, covered
 surfaces reach **<!-- worldline:value modsurface.b173.local.covered_ratio -->3,464 / 3,483<!-- /worldline:value --> (<!-- worldline:value modsurface.b173.local.pct -->99.5%<!-- /worldline:value -->)**, with **<!-- worldline:value modsurface.b173.local.uncovered -->19<!-- /worldline:value --> (<!-- worldline:value modsurface.b173.local.pct_uncov -->0.5%<!-- /worldline:value -->)** uncovered and **<!-- worldline:value modsurface.b173.local.status.uncovered_render_hook -->0<!-- /worldline:value -->**
 `uncovered-render-hook` rows:
