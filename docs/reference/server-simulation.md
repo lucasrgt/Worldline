@@ -729,6 +729,58 @@ eight Sponge Mixins directly targeting Calamus gen2:
 | recipe | the shaped recipe crafted in a workbench by window clicks; the result (`12010:1:0`) lands in the hotbar (`p` line on tick 110) |
 | packets | `k` lines: the probe's `0xE7` login packet (`PlayerManagerMixin`, 73 bytes) and item-use packets (79 bytes each) |
 
+### lazuli-loader (Knot, Ornithe host)
+
+The lazuli-loader is the Java loader that runs the mods Lazuli runs (ModLoader and ModLoaderMP mods,
+jar-mods) on the official JAR. It is a Fabric mod for the Ornithe host: its archive goes into
+`mods/` beside the game under Knot (Calamus gen2), and the loader runs everything else through its
+adapters. Its variants use `loader.launch=knot` and `loader.hooks=lazuli-loader`:
+
+- The loader patches its own hook sites into game classes, through one Mixin config whose plugin
+  runs the loader's transform pipeline, and only the sites some adapter listens to. Two sites sit in
+  bodies the driver replaces: `server.started` (in `startServer`, where ModLoaderMP's `Init` is) and
+  `server.tick` (at the top of each run-loop pass, where `OnTick` is). `LockstepLoaderHooks` fires
+  each through `lazuli.loader.core.Hooks` at the same points it calls ModLoaderMP's, when the loader
+  injected it.
+- The loader remaps a ModLoader mod from official names and puts the copy on Knot's class path from
+  `.lazuli/classpath/`. The agent accepts classes from such an archive only when the PIN pins its
+  content hash (`loader.derived.N=ID SHA256 PATH`); `ID` owns its classes, so `r` lines keep the
+  mod's namespace.
+- A mod whose descriptor says `overlay=true` is a jar-mod: under the lazuli-loader it goes into
+  `jarmods/` and `jarmods.list` in PIN order, the order the loader's jar-mod adapter installs it in.
+
+| Variant | Claim | Cases | Reference |
+| --- | --- | --- | --- |
+| `lazuli-loader` | `loader-neutral` | the nineteen vanilla cases | vanilla |
+| `lazuli-loader+probe` | `native-era` | `probe-surfaces`: the Ornithe probe beside the loader | `ornithe+probe` |
+| `lazuli-loader+modloadermp` | `loader-neutral` | the nineteen vanilla cases, the ModLoaderMP adapter on with no mod (`mods/probes/lazuli-loader/modloadermp-config`) | `modloadermp`, byte for byte |
+| `lazuli-loader+modloadermp+probe` | `native-era` | `probe-surfaces`, `probe-c2s` | `modloadermp+probe` |
+| `lazuli-loader+modloadermp+packdoctor` | `native-era` | `outcomes`: the seven Pack Doctor ModLoaderMP probes together | `modloadermp+packdoctor` |
+| `modloadermp+jarmod` | `native-era` | `jarmod-surfaces`: the first-party jar-mod pair (`mods/probes/jarmod`) merged by hand, on the ModLoaderMP jar-mod | none: the reference |
+| `lazuli-loader+modloadermp+jarmod` | `native-era` | `jarmod-surfaces`: the same pair, installed A then B by the jar-mod adapter | `modloadermp+jarmod` |
+
+The ModLoaderMP adapter reproduces the ModLoaderMP jar-mod's behaviour, including what its
+recompiled classes change: the login mod check, and `/time` through `World.setTime`
+(`modloader.quirk.time-set`, on by default). So `lazuli-loader+modloadermp` lists the same
+`neutral.difference` and `neutral.divergence` cases and ticks as `modloadermp`, and each of its
+traces hashes like `modloadermp`'s.
+
+Local-only PINs run the same way for third-party ModLoaderMP mods: each
+`local/evidence/b1.7.3/lazuli-loader+modloadermp+<mod>` names `equivalent.variant=modloadermp+<mod>`
+and runs copies of its scripts (`mod.scripts.dir`).
+
+### Cross-loader equivalence
+
+`equivalent.variant` names the variant that runs the same cases under another loader
+(`ServerLockstepEquivalence`). A `loader-neutral` variant's trace must hash like that variant's
+frozen trace of the case. A `native-era` variant runs copies of its scripts that may differ only in
+`loader`, `mod`, `mod-config` and comment lines; the trace repeats those lines, its `script` hash and
+`end` line count follow from them, and `r` lines name a game class by its runtime name (obfuscated
+under a jar-mod, intermediary under Knot). The mask drops those lines and the class name of
+`minecraft`-owned `r` lines; every other line must be the same. `equivalent.<case>.sha256` pins the
+SHA-256 of the reference's masked trace: a freeze runs the reference case, checks it against the
+reference's frozen hash and prints the key, and a verify checks the run's masked hash against it.
+
 ## Fidelity to a real server
 
 | Real server | Version-2 oracle |

@@ -251,3 +251,12 @@ fields `f_77181208` and `f_93738510`) eliminated every divergence: all 26 headle
 `client-simulation` scripts pass `2/2 intermediary MATCH` and match frozen vanilla byte for byte
 (sealed `evidence.sha256` `89a174ee1ab318a57456736be5897bc0e7a4b8f5aa34acef28d59aed1767826f`), and
 Beta 1.7.3 `ornithe/client-simulation` (35/35) still verifies.
+
+## 10. The lazuli-loader on the Ornithe host
+
+The lazuli-loader (the Java loader of the Lazuli project) runs as a Fabric mod on the same Ornithe
+stack: Fabric Loader 0.19.3, Calamus gen2 and Knot. Its `lazuli-loader` variants (server and client)
+add only its archive to `ornithe`'s, and its `+probe` variants add it to `ornithe+probe`'s; the
+[server](server-simulation.md#lazuli-loader-knot-ornithe-host) and
+[client](client-simulation.md#loader-variants) references give the cases and the equivalence check.
+

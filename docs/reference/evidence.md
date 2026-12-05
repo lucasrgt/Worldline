@@ -80,7 +80,9 @@ the one rule for these keys: the PIN verify (`EvidencePin.modSet`) and the serve
 | `mod.config.sha256` | Required: SHA-256 of the sorted `path<TAB>sha256<LF>` lines of the configuration files |
 | `hazard.N`, `hazard.N.reason` | Each nondeterminism hazard the agent may meet, with its reason |
 | `loader.jvm.N`, `loader.main`, `loader.mappings`, `loader.remapped`, `loader.remapped.sha256`, `loader.mod-seed` | Launch details of a Knot or seeded run |
+| `loader.derived.N` | `ID CONTENT-SHA256 PATH`: an archive a loader writes at run time (the lazuli-loader's remapped mods), pinned by the content hash of its entries; `ID` owns its classes |
 | `neutral.mask`, `neutral.difference.<case>`, `neutral.divergence.<case>`, `neutral.divergence.<case>.tick` | How a loader-neutral case may differ from frozen vanilla |
+| `equivalent.variant`, `equivalent.<case>.sha256` | Cross-loader equivalence: the reference variant, and for a native-era case the masked hash of its trace ([equivalence](server-simulation.md#cross-loader-equivalence)) |
 | `mod.descriptors.dir`, `mod.scripts.dir`, `baseline.variant` | Optional, for local-only variants; no committed PIN has `baseline.variant` |
 | `build.reproducible`, `neutral.differences`, `neutral.divergences` | Informational: the probe's reproducible build command (or `-`) and the counts of `neutral.difference.<case>` and `neutral.divergence.<case>` keys. No code reads them |
 
