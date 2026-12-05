@@ -53,6 +53,8 @@ public final class ClientLockstep {
       if (!Files.isDirectory(root.resolve("tools/harness/clientstep/runner")))
         throw new IllegalStateException("run from the Worldline repository root");
       Path classes = compileRunner(root);
+      if (rest.size() == 1 && "--compile-only".equals(rest.get(0)))
+        return;
       List<String> command = new ArrayList<>(List.of(javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true",
           "-cp", classes.toString(), "ClientstepRunner"));
       command.addAll(rest);

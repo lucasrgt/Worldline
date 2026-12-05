@@ -68,6 +68,14 @@
       "title": "Furnace inputs registered by more than one mod"
     },
     {
+      "category": "recipes",
+      "detail": "",
+      "id": "shaped-recipes",
+      "kind": "static",
+      "status": "ran",
+      "title": "Shaped crafting grid patterns and ingredients"
+    },
+    {
       "category": "class-overlap",
       "detail": "",
       "id": "base-classes",

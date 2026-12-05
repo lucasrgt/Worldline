@@ -20,13 +20,19 @@ final class ClientstepVariant {
     final String id;
     final String sha256;
     final String family;
+    final boolean overlay;
     final Path file;
 
     Archive(String kind, String id, String sha256, String family, Path file) {
+      this(kind, id, sha256, family, false, file);
+    }
+
+    Archive(String kind, String id, String sha256, String family, boolean overlay, Path file) {
       this.kind = kind;
       this.id = id;
       this.sha256 = sha256;
       this.family = family;
+      this.overlay = overlay;
       this.file = file;
     }
 
@@ -214,6 +220,8 @@ final class ClientstepVariant {
       Archive archive = archives.get(i);
       if (archive.kind.equals("loader"))
         result.add(runDir.resolve(archive.file.getFileName()));
+      else if (archive.kind.equals("mod") && archive.overlay)
+        result.add(runDir.resolve(".minecraft/mods").resolve(archive.file.getFileName()));
     }
     return result;
   }

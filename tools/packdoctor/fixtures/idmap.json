@@ -1,10 +1,12 @@
 {
+  "blockMeta": {},
   "blocks": {
     "200": 201
   },
   "entities": {},
   "format": "pack-doctor-idmap",
   "from": "fixture-old",
+  "itemMeta": {},
   "items": {},
   "source": "static",
   "tiles": {},

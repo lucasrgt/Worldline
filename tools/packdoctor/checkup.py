@@ -6,6 +6,7 @@ import dependency_checks
 from classmap import block_array_limit, resolve_classes
 from facts import pack_facts
 from findings import finding, split_site
+import recipe_checks
 from registry import pack_tables
 import static_checks
 
@@ -13,6 +14,7 @@ STATIC_CHECKS = [
     ("registry", "registry", "Block, item, entity and TileEntity id tables"),
     ("network-ids", "network", "Packet and ModLoaderMP entity ids"),
     ("smelting", "recipes", "Furnace inputs registered by more than one mod"),
+    ("shaped-recipes", "recipes", "Shaped crafting grid patterns and ingredients"),
     ("base-classes", "class-overlap", "Official classes replaced by more than one archive"),
     ("mixins", "class-overlap", "Mixin methods changed by more than one mod"),
     ("dependencies", "dependencies", "Missing dependencies and load order"),
@@ -95,6 +97,7 @@ def run(pack, java=None, client=None, vanilla=None):
     block_limit = block_array_limit(pack, classmap)
     tables, vanilla_rows, target = pack_tables(pack, facts, vanilla, classmap)
     findings = static_checks.registry(tables, vanilla_rows, block_limit)
+    findings += recipe_checks.shaped_conflicts(pack, facts, vanilla)
     findings += static_checks.overlaps(pack, facts, classmap)
     findings += static_checks.mixins(pack, facts)
     findings += dependency_checks.dependencies(pack, facts)

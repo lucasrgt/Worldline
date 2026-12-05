@@ -16,16 +16,18 @@ private report to a mod author.
 
 | Command | Output | Exit code |
 | --- | --- | --- |
-| `pack-doctor check PACK [--base V] [--client PACK] [--java N] [--baseline REPORT] [--suppressions FILE] [--runtime] [--ticks N]` | `reports/<pack>/report.json` and `report.html` | 1 when an unsuppressed mod is broken |
+| `pack-doctor check PACK [--base V] [--client PACK] [--java N] [--baseline REPORT] [--suppressions FILE] [--runtime] [--matrix] [--client-runtime] [--client-base V] [--render] [--ticks N]` | `reports/<pack>/report.json`, `report.html`, and `matrix.json` with `--matrix` | 1 when an unsuppressed mod is broken |
 | `pack-doctor report REPORT --author NAME` | `authors/report-<name>.json` and `.html` beside REPORT | 2 when no mod names the author |
 | `pack-doctor triage REPORT --suppressions FILE [--out DIR]` | updated `report.json` and `report.html` | 0 |
 | `pack-doctor diff OLD NEW [--base V] [--suppressions FILE] [--minimize WORLD]` | `diffs/<old>-vs-<new>/diff.json`, `diff.html` and `idmap.json` | 1 when an id moved or vanished |
-| `pack-doctor heal WORLD --from OLD --to NEW [--map IDMAP] [--out DIR]` | `DIR/world` and `DIR/heal.json` | 3 when some ids could not be mapped |
-| `pack-doctor integrity OLD NEW --base V [--out DIR]` | `integrity.html`, `idmap.json`, `heal.json` and the run directories | 1 when the proof fails |
+| `pack-doctor heal WORLD [--from OLD --to NEW] [--map IDMAP] [--meta-map MAP] [--out DIR]` | `DIR/world` and `DIR/heal.json` | 3 when some ids could not be mapped |
+| `pack-doctor integrity OLD NEW --base V [--meta-map MAP] [--out DIR]` | `integrity.html`, `idmap.json`, `heal.json` and the run directories | 1 when the proof fails |
 
 `--base` names the Worldline variant whose loaders the pack runs on; a manifest's `base` does the same.
 `--java` is the Java feature release the pack runs on (default 8). `--vanilla JAR` replaces the official
-JARs with a stand-in, which only the first-party fixtures use.
+JARs with a stand-in, which only the first-party fixtures use. ModScan coordinates concurrent runs on its
+shared compile directory with an exclusive file lock (`.worldline/modscan/.lock`) and atomic directory
+replacement.
 
 ## Static checks
 
@@ -37,6 +39,7 @@ injectors. Facts are cached under `local/pack-doctor/cache/` by archive digest.
 | --- | --- | --- |
 | `registry.<kind>-collision` | registry, network, recipes | two effective registrations with one block, item, entity, TileEntity, packet or ModLoaderMP entity id, or a mod id equal to an official one; two mods smelting one input (warning) |
 | `registry.<kind>-range` | registry, network | an id outside the game's array (blocks 1–255 or 1–31999 with Block ID Expansion, items 256–31999, packets 0–255) |
+| `recipes.shaped-conflict`, `recipes.shaped-shadow` | recipes | trimmed and horizontally mirrored shaped crafting grid conflicts across mods and official recipes; `shaped-shadow` flags wildcard (`-1`) ingredients overlapping subtype-specific `ItemStack`s |
 | `class-overlap.base-class` | class-overlap | official classes replaced by more than one non-loader archive: broken when two mods ship different bytes, warning when a mod replaces a loader's copy |
 | `class-overlap.duplicate-class` | class-overlap | the same non-official class in more than one non-loader archive: broken when `mods/` defeats a jar-mod or multiple `mods/` differ under `jarmod-agent`, warning when differing in jar-mod/classpath order, info when bytes match |
 | `class-overlap.mixin-target` | class-overlap | one target method changed by Mixins of more than one mod: broken for two `@Overwrite`s or an overwrite and an injector, warning for `@Redirect`s, info for stacked injectors |
@@ -66,10 +69,18 @@ the crafting and furnace tables to the twin log.
 | `runtime.round-trip` | saves | a mod TileEntity or entity whose saved compound differs from the one the reloaded game writes back (canonical NBT hash, as in the trace's `te` and `nbt=` values) |
 | `runtime.recipe-conflict`, `runtime.furnace-replaced` | recipes | one crafting pattern with several outputs; a mod's furnace input that smelts into another mod's item |
 | `runtime.tick-cost`, `runtime.memory`, `runtime.worldgen` | performance, worldgen | the median tick time, peak RSS and setup time a mod adds, and the preloaded chunks it changes, against the same seed without it |
+| `runtime.pair-regression`, `runtime.group-regression` | crash | failing mod pairs and minimal multi-mod groups isolated across subsets by `--matrix` |
+| `runtime.client-boot`, `runtime.client-smoke`, `runtime.client-agreement`, `runtime.client-render` | crash, network, render | client boot triage via `ClientLockstep`, scripted smoke frames, live client-vs-server registry agreement, and headless Mesa offscreen scene rendering with `--render` |
 
 Costs are found by group testing: one run of the inspector alone, then the whole pack, then each half of
 every group that costs more than the thresholds (0.5 ms per tick, 48 MB of RSS, 1.5 s of setup, or any
 changed chunk) until single mods remain. The report's `costs` lists each charged mod and the run count.
+With `--matrix`, `group_matrix.py` pools subsets across `2 * ceil(log2 N)` bit-slice pools, bisects
+failing witnesses, peels interacting defects with transitive dependency closure, and writes `matrix.json`.
+`--client-runtime` runs client packs (`--client` or the main pack on `--client-base` / `--base`) through
+`ClientLockstep` (`PackClientTrial.java`) for boot, registry extraction, and a scripted render-frame smoke;
+`--render` adds headless Mesa offscreen EGL checks (`PackRenderTrial.java`) over GUI, terrain, closeup,
+and mod-block scenes.
 
 ## World integrity and healing
 
@@ -78,16 +89,18 @@ block and item ids, and the registrations the new pack lacks. `pack-doctor integ
 registry lines of an official boot of each pack by class instead, which also maps renamed TileEntity and
 entity ids. It then:
 
-1. builds a corpus world on OLD: every mod block in all 16 metadata values, every mod item and block item
-   given to op players and shift-clicked into chests, every mod entity spawned, saved with `save-all`;
+1. builds a corpus world on OLD: each mod block in metadata values 0 through 15, curated stable vanilla
+   blocks and metadata variants (stone, cobble, planks, logs, cloth, slabs, stairs, netherrack, glowstone),
+   items and block items collected into player inventories and chests, and mod entities spawned before `save-all`;
 2. loads and saves it on NEW, and reports every NBT value that differs per chunk, tile entity, entity and
    slot, and every saved id that names another registration on NEW;
-3. heals a copy with the id map, builds the same corpus on NEW, loads, ticks and saves both on NEW, and
-   compares them value by value (chunk `LastUpdate` and `level.dat` `LastPlayed` and `SizeOnDisk`
-   aside).
+3. heals a copy with the id map (and optional `--meta-map`), builds the same corpus on NEW, loads, ticks
+   and saves both on NEW, and compares them value by value (chunk `LastUpdate` and `level.dat` `LastPlayed`
+   and `SizeOnDisk` aside).
 
-`pack-doctor heal` rewrites block cells, falling blocks, item stacks in chunks, tile entities, entities,
-`level.dat` and player files, and TileEntity and entity ids. It always writes a copy and never guesses:
+`pack-doctor heal` rewrites block cells, block `Data` nibbles via `blockMeta`, falling blocks, item stacks
+and `Damage` fields via `itemMeta`, `level.dat` and player files, and TileEntity and entity ids. `--from`
+and `--to` are optional when `--map` or `--meta-map` is given. It always writes a copy and never guesses:
 ids of registrations the new pack lacks are counted and left as they are.
 
 ## Report format (`pack-doctor-report 1`)
@@ -124,15 +137,17 @@ findings, and keeps only the baseline's pack name.
 ## ID map format (`pack-doctor-idmap 1`)
 
 [`contracts/formats/pack-doctor-idmap.format`](../../contracts/formats/pack-doctor-idmap.format):
-`from`, `to`, `source` (`static` or `runtime`), `blocks` and `items` (old numeric id to new), `entities`
+`from`, `to`, `source` (`static` or `runtime`), `blocks` and `items` (old numeric id to new), optional
+`blockMeta` and `itemMeta` maps (`"id:meta"` or `"id:*"` to `"newId:newMeta"` or `"newId"`), `entities`
 and `tiles` (old name to new), and `unmapped` (kind, id, key and mod of each registration the new pack
 lacks). Ids the map does not name keep their value.
 
 ## Heal report format (`pack-doctor-heal 1`)
 
 [`contracts/formats/pack-doctor-heal.format`](../../contracts/formats/pack-doctor-heal.format): the
-world, `from` and `to`, `changed` counts per rewrite (`blocks`, `falling blocks`, `stacks`, `tiles`,
-`entities`), `unmapped` counts per id, up to 50 `samples` with their place, and the `healed` folder.
+world, `from` and `to`, `changed` counts per rewrite (`blocks`, `block metadata`, `falling blocks`, `stacks`,
+`stack damage`, `tiles`, `entities`), `unmapped` counts per id, up to 50 `samples` with their place, and
+the `healed` folder.
 
 ## Pack manifest format (`pack-doctor-pack 1`)
 

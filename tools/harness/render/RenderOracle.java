@@ -41,6 +41,9 @@ public final class RenderOracle {
       }
       Path root = Path.of("").toAbsolutePath().normalize();
       Path classes = compileRunner(root);
+      if (rest.size() == 1 && "--compile-only".equals(rest.get(0))) {
+        return;
+      }
       List<String> command = new ArrayList<>(List.of(
           javaTool("java"), "-Xmx1g", "-Djava.awt.headless=true",
           "-cp", classes.toString(), "RenderRunner"));

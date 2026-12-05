@@ -130,6 +130,7 @@ final class PackFacts {
     Map<String, Object> holders = new TreeMap<>();
     bytecode.holders.forEach((field, claim) -> holders.put(field, claim(claim)));
     row.put("holders", holders);
+    row.put("shapedRecipes", bytecode.recipes.list);
     row.put("configs", new ArrayList<>(record.configFiles()));
     row.put("packets", new ArrayList<>(record.packets()));
     return row;

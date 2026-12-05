@@ -71,6 +71,16 @@ def run(pack, mods, args):
     if refused:
         raise RuntimeError(f"the harness refused the run, not the pack: {refused} (see {boot.log})")
     if not runtime_checks.booted(boot):
+        if getattr(args, "matrix", False) and len(ids) >= 2:
+            import group_matrix
+            matrix, m_findings, m_checks = group_matrix.run_server_matrix(runner, ids, head)
+            args._matrix_data = matrix
+            findings += m_findings
+            checks += m_checks
+            if m_findings:
+                checks.append(check("boot", "crash", "Boot the pack on the official server", "runtime", "ran",
+                                    f"the pack does not boot; {runner.count} runs isolated problems via group testing"))
+                return findings, checks, []
         culprits = triage(runner, ids, head, boot)
         findings += runtime_checks.boot_findings(boot, culprits, facts)
         checks.append(check("boot", "crash", "Boot the pack on the official server", "runtime", "ran",
@@ -78,6 +88,13 @@ def run(pack, mods, args):
         return findings, checks, []
     checks.append(check("boot", "crash", "Boot the pack on the official server", "runtime"))
     registry = scripts.registry(boot.lines("r "))
+    args._server_registry = registry
+    if getattr(args, "matrix", False) and len(ids) >= 2:
+        import group_matrix
+        matrix, m_findings, m_checks = group_matrix.run_server_matrix(runner, ids, head, registry)
+        args._matrix_data = matrix
+        findings += m_findings
+        checks += m_checks
     if getattr(args, "client", None):
         from pack_input import load_pack
         from registry import pack_tables

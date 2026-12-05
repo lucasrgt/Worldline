@@ -43,6 +43,7 @@ final class PackFactsBytecode {
   final Map<String, Integer> constants = new TreeMap<>();
   /** Static fields that hold a constructed block or item, by owner.name. */
   final Map<String, Claim> holders = new TreeMap<>();
+  final PackFactsRecipes recipes = new PackFactsRecipes(this);
   private final Map<String, ClassNode> classes;
   private final Map<String, String> supers;
   private final Map<String, String> roots;
@@ -137,6 +138,7 @@ final class PackFactsBytecode {
           constructor(node, method, call, args, frame, base, site, created);
         } else {
           registration(call, args, frame, base, site, created);
+          propagateHolder(call, frame, base, created);
         }
       } else if (insn.getOpcode() == Opcodes.PUTSTATIC && insn instanceof FieldInsnNode put) {
         AbstractInsnNode source = single(frame.getStack(frame.getStackSize() - 1));
@@ -144,6 +146,18 @@ final class PackFactsBytecode {
         if (claim != null) holders.put(put.owner + "." + put.name, claim);
       }
     }
+    recipes.scan(node, method, frames, site, created);
+  }
+
+  private void propagateHolder(MethodInsnNode call, Frame<SourceValue> frame, int base,
+      Map<AbstractInsnNode, Claim> created) {
+    Type ret = Type.getReturnType(call.desc);
+    if (call.getOpcode() != Opcodes.INVOKEVIRTUAL || base <= 0 || ret.getSort() != Type.OBJECT
+        || kind(ret.getInternalName()) == null) return;
+    AbstractInsnNode recv = single(frame.getStack(base - 1));
+    if (recv != null && recv.getOpcode() == Opcodes.DUP) recv = recv.getPrevious();
+    Claim claim = recv == null ? null : created.get(recv);
+    if (claim != null) created.put(call, claim);
   }
 
   private void constructor(ClassNode node, MethodNode method, MethodInsnNode call, Type[] args,
@@ -258,7 +272,7 @@ final class PackFactsBytecode {
     claims.add(new Claim(kind, key == null ? "?" : key, value, site));
   }
 
-  private Map<String, Object> value(SourceValue source, Map<AbstractInsnNode, Claim> created) {
+  Map<String, Object> value(SourceValue source, Map<AbstractInsnNode, Claim> created) {
     AbstractInsnNode insn = single(source);
     if (insn == null) return null;
     Map<String, Object> value = new LinkedHashMap<>();
@@ -295,7 +309,7 @@ final class PackFactsBytecode {
     return null;
   }
 
-  private static AbstractInsnNode single(SourceValue source) {
+  static AbstractInsnNode single(SourceValue source) {
     return source != null && source.insns.size() == 1 ? source.insns.iterator().next() : null;
   }
 

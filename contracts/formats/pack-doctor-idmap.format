@@ -14,10 +14,12 @@ type object /\{\}/
 type array /\[\]/
 type numeric /[0-9]+/
 type name /[A-Za-z0-9_.:+-]+/
+type meta-target /[0-9]+(?::[0-9]+)?/
 enum source static runtime
 enum kind block item entity tile
 param id /[0-9]+/
 param name /[A-Za-z0-9_:+-]+/
+param meta-key /[0-9]+:(?:[0-9]+|\*)/
 
 key format /pack-doctor-idmap/ required
 key from text required
@@ -27,6 +29,10 @@ key blocks object required
 key blocks.{id} numeric optional
 key items object required
 key items.{id} numeric optional
+key blockMeta object optional
+key blockMeta.{meta-key} meta-target optional
+key itemMeta object optional
+key itemMeta.{meta-key} meta-target optional
 key entities object required
 key entities.{name} name optional
 key tiles object required
