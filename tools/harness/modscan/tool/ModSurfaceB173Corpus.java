@@ -79,7 +79,7 @@ final class ModSurfaceB173Corpus {
     boolean fromJarMod;
     boolean fromPackMod;
     boolean forcedServer;
-    boolean local;
+    final Set<String> corpora = new TreeSet<String>();
     String project;
 
     CandidateGroup(String sha256, Path primaryPath, String tag) {
@@ -97,7 +97,7 @@ final class ModSurfaceB173Corpus {
   static LoadedCorpus load(
       Path root, List<Path> modpackDirs, List<Path> stationApiDirs,
       List<Path> localModDirs, List<Path> extraClient, List<Path> extraServer,
-      List<Path> communityDirs, Set<String> corpora) throws Exception {
+      List<Path> communityDirs, List<Path> packDirs, Set<String> corpora) throws Exception {
     Map<String, ModSurfaceB173ArchiveWalk.ArtifactMeta> artifacts =
         ModSurfaceB173ArchiveWalk.loadArtifactMetadata(root);
     Map<String, String> mmcNames = new HashMap<String, String>();
@@ -114,15 +114,11 @@ final class ModSurfaceB173Corpus {
     for (Path file : community.keySet()) {
       candidates.add(new ModSurfaceB173ArchiveWalk.Candidate(file, "community"));
     }
-    Collections.sort(candidates, new Comparator<ModSurfaceB173ArchiveWalk.Candidate>() {
-      @Override
-      public int compare(
-          ModSurfaceB173ArchiveWalk.Candidate a, ModSurfaceB173ArchiveWalk.Candidate b) {
-        return a.path.toString().compareTo(b.path.toString());
-      }
-    });
+    Map<Path, ModSurfacePackCorpus.Archive> packs = ModSurfacePackCorpus.candidates(packDirs,
+        candidates);
+    candidates.sort(Comparator.comparing(c -> c.path.toString()));
 
-    Map<String, CandidateGroup> bySha = deduplicate(candidates, mmcNames, community);
+    Map<String, CandidateGroup> bySha = deduplicate(candidates, mmcNames, community, packs);
     List<CandidateGroup> ordered = new ArrayList<CandidateGroup>(bySha.values());
     Collections.sort(ordered, new Comparator<CandidateGroup>() {
       @Override
@@ -152,7 +148,8 @@ final class ModSurfaceB173Corpus {
 
   private static Map<String, CandidateGroup> deduplicate(
       List<ModSurfaceB173ArchiveWalk.Candidate> candidates, Map<String, String> mmcNames,
-      Map<Path, String> community) throws Exception {
+      Map<Path, String> community, Map<Path, ModSurfacePackCorpus.Archive> packs)
+      throws Exception {
     Map<String, CandidateGroup> bySha = new LinkedHashMap<String, CandidateGroup>();
     for (ModSurfaceB173ArchiveWalk.Candidate c : candidates) {
       String sha = HexDigest.sha256Hex(Files.readAllBytes(c.path));
@@ -163,9 +160,12 @@ final class ModSurfaceB173Corpus {
       }
       String fn = c.path.getFileName().toString();
       group.sources.add(c.sourceTag + ":" + fn);
-      boolean fromCommunity = "community".equals(c.sourceTag);
-      group.project = fromCommunity ? community.get(c.path) : group.project;
-      group.local |= !fromCommunity;
+      boolean fromPack = ModSurfaceCommunity.LAUNCHERPACKS.equals(c.sourceTag);
+      boolean fromCommunity = ModSurfaceCommunity.COMMUNITY.equals(c.sourceTag);
+      group.corpora.add(fromPack || fromCommunity ? c.sourceTag : ModSurfaceCommunity.LOCAL);
+      group.project = fromCommunity ? community.get(c.path) : group.project == null && fromPack
+          ? packs.get(c.path).label() : group.project;
+      group.forcedServer |= fromPack && packs.get(c.path).server();
       if ("jarmod".equals(c.sourceTag)) {
         group.fromJarMod = true;
       } else if ("pack-mod".equals(c.sourceTag)) {
@@ -183,14 +183,8 @@ final class ModSurfaceB173Corpus {
   }
 
   private static void assignModIds(LoadedCorpus corpus, Set<String> corpora) {
-    Collections.sort(corpus.mods, new Comparator<ArchiveEntry>() {
-      @Override
-      public int compare(ArchiveEntry a, ArchiveEntry b) {
-        int cmp = a.displayName.toLowerCase(Locale.ROOT)
-            .compareTo(b.displayName.toLowerCase(Locale.ROOT));
-        return cmp != 0 ? cmp : a.sha256.compareTo(b.sha256);
-      }
-    });
+    corpus.mods.sort(Comparator.comparing(
+        (ArchiveEntry e) -> e.displayName.toLowerCase(Locale.ROOT)).thenComparing(e -> e.sha256));
     Map<String, String> own = new TreeMap<String, String>();
     Map<String, String> project = new TreeMap<String, String>();
     Map<String, String> key = new TreeMap<String, String>();
@@ -201,7 +195,7 @@ final class ModSurfaceB173Corpus {
       ModSurfaceCommunity.putIfSet(project, e.sha256, e.project);
       ModSurfaceCommunity.putIfSet(key, e.sha256, e.key);
     }
-    Map<String, String> labels = corpora.contains(ModSurfaceCommunity.COMMUNITY)
+    Map<String, String> labels = !corpora.equals(Set.of(ModSurfaceCommunity.LOCAL))
         ? ModSurfaceCommunity.labels(own, project, key) : own;
     for (int i = 0; i < corpus.mods.size(); i++) {
       ArchiveEntry e = corpus.mods.get(i);
@@ -250,8 +244,7 @@ final class ModSurfaceB173Corpus {
       addExcluded(g, "runtime-lib", contents.classes().size(), corpus);
     } else if (ModSurfaceCommunity.isGameBuild(contents.classes().keySet())) {
       addExcluded(g, "game-build", contents.classes().size(), corpus);
-    } else if (g.local && corpora.contains(ModSurfaceCommunity.LOCAL)
-        || g.project != null && corpora.contains(ModSurfaceCommunity.COMMUNITY)) {
+    } else if (!Collections.disjoint(g.corpora, corpora)) {
       boolean isFabric = contents.textEntries().containsKey("fabric.mod.json");
       boolean isServer = g.forcedServer || (meta != null && "server".equals(meta.side));
       String ns = isFabric ? NS_INTERMEDIARY : (isServer ? NS_SERVER : NS_CLIENT);

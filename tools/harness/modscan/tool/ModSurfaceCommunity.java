@@ -14,11 +14,13 @@ import java.util.TreeSet;
  * Corpus selection for the mod-surface censuses. The {@code local} corpus is every archive given
  * by the older input flags (the MangoPack instance for Beta 1.7.3); the {@code community} corpus
  * is each project's newest file in a {@code ModScan community-fetch} directory, read from its
- * {@code index.tsv}. A census names its corpora with {@code --corpus local,community}.
+ * {@code index.tsv}; the {@code launcherpacks} corpus is read by {@link ModSurfacePackCorpus}. A
+ * census names its corpora with {@code --corpus local,community,launcherpacks}.
  */
 final class ModSurfaceCommunity {
   static final String LOCAL = "local";
   static final String COMMUNITY = "community";
+  static final String LAUNCHERPACKS = "launcherpacks";
   static final int GAME_BUILD_CLASSES = 300;
 
   private ModSurfaceCommunity() {
@@ -28,8 +30,9 @@ final class ModSurfaceCommunity {
   static Set<String> parseCorpora(String value) {
     Set<String> corpora = new TreeSet<String>(Arrays.asList(value.split(",")));
     for (String corpus : corpora) {
-      if (!LOCAL.equals(corpus) && !COMMUNITY.equals(corpus)) {
-        throw new IllegalArgumentException("unknown corpus " + corpus + " (local or community)");
+      if (!LOCAL.equals(corpus) && !COMMUNITY.equals(corpus) && !LAUNCHERPACKS.equals(corpus)) {
+        throw new IllegalArgumentException(
+            "unknown corpus " + corpus + " (local, community or launcherpacks)");
       }
     }
     return corpora;
