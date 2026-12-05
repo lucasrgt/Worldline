@@ -101,6 +101,7 @@ public final class BuildPackDoctorRunner {
     private static List<ProbeSpec> collectSpecs(String loaderFilter, String idFilter) {
         List<ProbeSpec> candidates = new ArrayList<>();
         candidates.addAll(ModLoaderPdSources.specs());
+        candidates.addAll(ModLoaderPdLabSources.specs());
         candidates.addAll(StationApiPdSources.specs());
         candidates.addAll(Forge125PdSources.specs());
 

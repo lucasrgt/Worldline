@@ -51,6 +51,7 @@ public final class BuildPackDoctorProbes {
         for (String file : List.of(
                 "ProbeJarBuilder.java",
                 "ModLoaderPdSources.java",
+                "ModLoaderPdLabSources.java",
                 "StationApiPdSources.java",
                 "Forge125PdSources.java",
                 "BuildPackDoctorRunner.java")) {
