@@ -23,3 +23,5 @@ v1|server=official-b1.7.3|seed=17320110707|fixture=raised-farmland60|cause=packe
 
 Frozen semantic SHA-256:
 `460485cad949455638ecc3bf33174cb4a4e28e8d8a0ef7c1f26a829cfdfe72ba`.
+
+Determinism: `live farmland 60:0 drift` is asserted immediately after `till` and before stepping onto `dirt`, because `BlockFarmland.onEntityWalking` can convert `60:0` to `3:0` (`nextInt(4) == 0`) on the setup step itself.

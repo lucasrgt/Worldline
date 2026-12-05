@@ -39,12 +39,12 @@ public final class FarmlandTrampleSetSmoke {
       dirt = FarmlandTrampleSetArm.place(actor, top, BlockFace.UP, 3);
       actor.selectHeldSlot(2);
       FarmlandTrampleSetArm.till(actor, dirt);
-      pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
-      pose = actor.moveAndObserve(dirt.x() + 0.5D - pose.x(), dirt.y() + 1.0D - pose.y(), dirt.z() + 0.5D - pose.z(), 2)
-                 .resulting();
       FarmlandTrampleSetArm.require(
           worldline.test.WorldlineSmokeAwait.observe(actor, 1).blockAt(dirt.x(), dirt.y(), dirt.z()).equals(farm),
           "live farmland 60:0 drift");
+      pose = actor.moveAndObserve(0D, 0D, 0D, 1).resulting();
+      pose = actor.moveAndObserve(dirt.x() + 0.5D - pose.x(), dirt.y() + 1.0D - pose.y(), dirt.z() + 0.5D - pose.z(), 2)
+                 .resulting();
       FarmlandTrampleSetArm.trample(actor, dirt);
       FarmlandTrampleSetArm.require(
           worldline.test.WorldlineSmokeAwait.observe(actor, 2).blockAt(dirt.x(), dirt.y(), dirt.z()).equals(trampled),
