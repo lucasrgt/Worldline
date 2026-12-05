@@ -92,8 +92,14 @@ ticks 60
 observe min-ticks 60
 ```
 
-Every client receives the server's packets, and the trace's `p` lines summarize them per player
-and tick.
+Running it on the official twins passes (`WORLDLINE_TESTKIT_RUN=PASS`). Every client receives
+the server's packets, and the trace's `p` lines summarize them per player and tick:
+
+```text
+p 0 alice handshake cdim=0 cwin=0 chp=20 - pk=0:e3b0c44298fc1c14
+p 1 bob handshake cdim=0 cwin=0 chp=20 - pk=0:e3b0c44298fc1c14
+p 0 alice login cdim=0 cwin=0 chp=20 - pk=1:c96e3a714b555fab
+```
 
 ## Client inputs
 
