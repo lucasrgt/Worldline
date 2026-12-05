@@ -38,6 +38,7 @@ final class RepositoryVerify {
 
     private void execute() throws Exception {
         System.out.println("Worldline repository verification");
+        report.step("conflict-markers", () -> ConflictMarkerCheck.execute(root));
         report.step("configuration", config::load);
         report.step("oracle-consumers", () -> OracleConsumerCheck.execute(root));
         report.step("evidence-pins", () -> EvidencePin.verify(root));
@@ -47,12 +48,13 @@ final class RepositoryVerify {
         report.step("commit-policy", () -> CommitPolicy.execute(root));
         report.step("ratchets", () -> RatchetCheck.execute(root));
         report.step("harness-self-tests", () -> {
-            for (String test : List.of("AdapterKindCheckTest", "CollectionSwapCheckTest", "CrossCheckTest",
+            for (String test : List.of("AdapterKindCheckTest", "CollectionSwapCheckTest",
+                    "ConflictMarkerCheckTest", "CrossCheckTest",
                     "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
                     "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest",
                     "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
-                    "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest"))
+                    "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest", "WireClientTimeoutTest"))
                 harness(test);
             run(Arrays.asList("java", "-Xmx1g", "tools/harness/modscan/ModScan.java", "self-test")); });
         report.step("cross-oracle", () -> harness("CrossCheck"));

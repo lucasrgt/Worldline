@@ -569,7 +569,7 @@ mod-seed 12530020
 @ 161 click 2 25 1 1
 @ 162 click 1 21 0 0
 @ 162 click 3 4 1 0
-@ 162 click 2 36 0 0 0 bad
+@ 162 click 2 36 0 0 bad
 @ 162 fluid -3 65 -5 lava dim=-1
 @ 162 spawn -7 ~1 -1 VillagerGolem 296
 @ 162 set -6 ~0 -9 railcraft-server-5.3.3-1.2.5:cartDetector 9

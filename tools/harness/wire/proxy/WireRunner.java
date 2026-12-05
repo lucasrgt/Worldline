@@ -4,7 +4,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Orchestrates the Worldline Wire-Transcript Oracle for Beta 1.7.3 (Protocol 14) and Minecraft
@@ -25,6 +24,7 @@ public final class WireRunner {
   private boolean freeRunning;
   private boolean steppedServer;
   private boolean steppedFurnace;
+  private int clientTimeout = WireClientTimeout.resolve(null);
 
   private WireRunner(Path root, Path outDir, Path classesDir, Path clientJar, Path serverJar,
       String game) {
@@ -64,6 +64,8 @@ public final class WireRunner {
         sessionSet = true;
       } else if ("--all".equals(a)) all = true;
       else if ("--free".equals(a)) free = true;
+      else if ("--client-timeout".equals(a) && i + 1 < arguments.length)
+        runner.clientTimeout = WireClientTimeout.parse(arguments[++i], "--client-timeout");
       else if ("--game".equals(a) && i + 1 < arguments.length) i++;
       else throw new IllegalArgumentException("unrecognized argument: " + a);
     }
@@ -214,7 +216,7 @@ public final class WireRunner {
       if (clientSpec != null)
         throw new IllegalArgumentException("--client is only supported in single-client mode");
       return WireMultiRunner.execute(outDir, classesDir, runClientJar, runServerJar, game, protocol,
-          tag, session, serverSpec, fixtureWorld, freeRunning, steppedServer, twin, arm);
+          tag, session, serverSpec, fixtureWorld, freeRunning, steppedServer, clientTimeout, twin, arm);
     }
     Path runDir = outDir.resolve("runs").resolve(tag);
     WireEvidence.deleteTree(runDir);
@@ -304,11 +306,7 @@ public final class WireRunner {
     pb.environment().put("WORLDLINE_WIRE_GAME", game);
     pb.environment().put("WORLDLINE_WIRE_STATE_OUT", stateOut.toString());
     Process proc = GameSlots.start(pb, "wire client");
-    if (!proc.waitFor(120, TimeUnit.SECONDS)) {
-      proc.destroyForcibly();
-      return 124;
-    }
-    return proc.exitValue();
+    return WireClientTimeout.awaitClientExit(proc, clientTimeout);
   }
 
   record SessionRun(List<WirePacket> rawPackets, WireNormalizer.Result norm,

@@ -551,7 +551,7 @@ digest-every 50
 @ 594 move 2 0.0 0 -0.2 1
 @ 596 sneak 2 1
 @ 596 set 11 ~-1 9 31 1
-@ 598 click 2 17 1 0 0 bad
+@ 598 click 2 17 1 0 bad
 @ 601 click 2 32 1 1
 @ 601 set -9 ~-1 -6 41 0
 @ 603 click 2 44 0 1

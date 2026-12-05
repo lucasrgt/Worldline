@@ -61,3 +61,6 @@ step. The tests build first-party fixtures (`fixtures.py`) and never need the of
 `python3 tools/packdoctor/demo_pack.py` runs the runtime checks, the diff and world integrity on the
 ModLoaderMP probe with two builds of the first-party ID-shift probe; it needs the official server JAR and
 the variant's loader under `local/`.
+`python3 tools/packdoctor/demo_probe_pairs.py` runs `pack-doctor check` across deterministic pairs of the
+first-party `worldline-probe-pd-*` probes (`artifacts/mods/`) covering collisions, base edits, duplicate
+classes, Mixin conflicts, load order, and side mismatches; it uses the local probe and loader archives.

@@ -276,8 +276,8 @@ digest-every 50
 @ 102 set 6 ~-2 9 6 3
 @ 103 set -6 ~-1 -6 70 1
 @ 103 item 9 ~-1 -6 371 1 0
-@ 104 click 3 27 0 1 0 bad
-@ 105 click 3 6 0 0 0 bad
+@ 104 click 3 27 0 1 bad
+@ 105 click 3 6 0 0 bad
 @ 106 place 1 0 0 2 1
 @ 106 click 3 16 0 1
 @ 107 spawn -6 ~0 -11 Skeleton 112
@@ -506,7 +506,7 @@ digest-every 50
 @ 200 respawn 1
 @ 200 respawn 2
 @ 200 respawn 3
-@ 201 click 1 -999 0 0 0 bad
+@ 201 click 1 -999 0 0 bad
 @ 201 use -2 ~-1 0 2 43 4 6
 @ 201 item 7 ~-1 4 362 1 0
 @ 202 drop 1

@@ -9,7 +9,7 @@ jdk=temurin-21.0.13+9
 # Every twin JVM runs with -XX:hashCode=2 (identity hash 1): World.scheduledTickSet bins turn into
 # trees (LockstepTickProbe) and equal hashes in a tree bin are ordered by identity hash.
 jvm.options=-XX:+UnlockExperimentalVMOptions -XX:hashCode=2
-evidence.sha256=2c241ccf650c2675f5c7e6e4940696ec1e77c3b36b8ae77ecd3b79ed0c538d37
+evidence.sha256=4d89e3670878ae3a234259b49a2a4b84f07e047212a540a2ed34e8891addc1b6
 inputs=32 lockstep cases (7 earlier vanilla cases plus desert-well-125, 23 server-simulation tail cases, and repeater-piston-race)
 twins=official,mapped
 divergence=0

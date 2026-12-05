@@ -43,9 +43,10 @@ resolve replays the whole domain. `WORLDLINE_QUALIFY_CHANGED_PLAN=1` prints the 
 The default gate runs these steps in order and stops at the first failure; `--runtime` adds the
 JAR, mapping and toolchain checks and `mapping-batches`.
 
-1. `configuration`, `oracle-consumers`, `evidence-pins`, `docs`, `doc-values`, `responsibilities`,
-   `commit-policy`, `ratchets`: configuration, the consumer contract, PIN hashes, the docs index,
-   computed documentation values, package owners, commit history and one-way counts.
+1. `conflict-markers`, `configuration`, `oracle-consumers`, `evidence-pins`, `docs`, `doc-values`,
+   `responsibilities`, `commit-policy`, `ratchets`: conflict marker hygiene, configuration, the
+   consumer contract, PIN hashes, the docs index, computed documentation values, package owners,
+   commit history and one-way counts.
 2. `harness-self-tests`, `cross-oracle`, `contracts`, `pack-doctor`, `optimization`: the harness's
    own tests, the cross-oracle checks, the [contracts drift check](contracts.md#drift-check), the
    [Pack Doctor](pack-doctor.md) tests on first-party fixtures and the optimization catalog.
