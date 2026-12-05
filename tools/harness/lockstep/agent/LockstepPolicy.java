@@ -202,6 +202,8 @@ final class LockstepPolicy {
   /** The source of a class being defined; null when its code source is none of the policy's. */
   Source source(String name, ProtectionDomain domain) {
     URL location = domain == null || domain.getCodeSource() == null ? null : domain.getCodeSource().getLocation();
+    if (location == null && remapped() && mixinSynthetic(name)) // Mixin builds these from pinned mod mixins
+      return new Source(Kind.MOD, "mixin-synthetic");
     if (location == null)
       return name.startsWith("jdk/proxy") || name.startsWith("com/sun/proxy") ? new Source(Kind.OWN, "jdk") : null;
     try {
@@ -209,6 +211,15 @@ final class LockstepPolicy {
     } catch (URISyntaxException | IllegalArgumentException | IOException error) {
       return null;
     }
+  }
+
+  /**
+   * Classes Mixin defines without a code source on a Knot launch: synthetic argument holders and
+   * the copies of a mixin's anonymous inner classes. Their bytes come from the pinned Mixin library
+   * and pinned mod mixins; they are scanned like mod classes, so every hazard must still be listed.
+   */
+  static boolean mixinSynthetic(String name) {
+    return name.startsWith("org/spongepowered/asm/synthetic/") || name.contains("$Anonymous$");
   }
 
   boolean overridesGame(String name) { return gameClasses.contains(name); }
