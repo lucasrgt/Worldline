@@ -1,0 +1,88 @@
+[C1]
+stage.01_join_see_crowd pos=(2.50,2.50) health=20 seen=15
+stage.02_crowd_move pos=(2.50,2.50) health=20 seen=15
+stage.03_crowd_pvp pos=(2.50,2.50) health=20 seen=15
+stage.04_half_quit pos=(2.50,2.50) health=20 seen=7
+stage.05_logout clean=true headless=true
+[C2]
+stage.01_join_see_crowd pos=(6.50,2.50) health=20 seen=15
+stage.02_crowd_move pos=(6.50,2.50) health=20 seen=15
+stage.03_crowd_pvp pos=(7.49,2.50) health=14 seen=15
+stage.04_half_quit pos=(7.49,2.50) health=16 seen=7
+stage.05_logout clean=true headless=true
+[C3]
+stage.01_join_see_crowd pos=(10.50,2.50) health=20 seen=15
+stage.02_crowd_move pos=(10.50,2.50) health=20 seen=15
+stage.03_crowd_pvp pos=(10.50,2.50) health=20 seen=15
+stage.04_half_quit pos=(10.50,2.50) health=20 seen=7
+stage.05_logout clean=true headless=true
+[C4]
+stage.01_join_see_crowd pos=(14.50,2.50) health=20 seen=15
+stage.02_crowd_move pos=(14.50,2.50) health=20 seen=15
+stage.03_crowd_pvp pos=(15.49,2.50) health=14 seen=15
+stage.04_half_quit pos=(15.49,2.50) health=16 seen=7
+stage.05_logout clean=true headless=true
+[C5]
+stage.01_join_see_crowd pos=(2.50,6.50) health=20 seen=15
+stage.02_crowd_move pos=(2.50,6.50) health=20 seen=15
+stage.03_crowd_pvp pos=(2.50,6.50) health=20 seen=15
+stage.04_half_quit pos=(2.50,6.50) health=20 seen=7
+stage.05_logout clean=true headless=true
+[C6]
+stage.01_join_see_crowd pos=(6.50,6.50) health=20 seen=15
+stage.02_crowd_move pos=(6.50,6.50) health=20 seen=15
+stage.03_crowd_pvp pos=(6.50,6.50) health=14 seen=15
+stage.04_half_quit pos=(6.50,6.50) health=16 seen=7
+stage.05_logout clean=true headless=true
+[C7]
+stage.01_join_see_crowd pos=(10.50,6.50) health=20 seen=15
+stage.02_crowd_move pos=(10.50,6.50) health=20 seen=15
+stage.03_crowd_pvp pos=(10.50,6.50) health=20 seen=15
+stage.04_half_quit pos=(10.50,6.50) health=20 seen=7
+stage.05_logout clean=true headless=true
+[C8]
+stage.01_join_see_crowd pos=(14.50,6.50) health=20 seen=15
+stage.02_crowd_move pos=(14.50,6.50) health=20 seen=15
+stage.03_crowd_pvp pos=(15.49,6.50) health=14 seen=15
+stage.04_half_quit pos=(15.49,6.50) health=16 seen=7
+stage.05_logout clean=true headless=true
+[C9]
+stage.01_join_see_crowd pos=(2.50,10.50) health=20 seen=15
+stage.02_crowd_move pos=(2.50,10.50) health=20 seen=15
+stage.03_crowd_pvp pos=(2.50,10.50) health=20 seen=15
+stage.05_logout clean=true headless=true
+[C10]
+stage.01_join_see_crowd pos=(6.50,10.50) health=20 seen=15
+stage.02_crowd_move pos=(6.50,10.50) health=20 seen=15
+stage.03_crowd_pvp pos=(7.49,10.50) health=14 seen=15
+stage.05_logout clean=true headless=true
+[C11]
+stage.01_join_see_crowd pos=(10.50,10.50) health=20 seen=15
+stage.02_crowd_move pos=(10.50,10.50) health=20 seen=15
+stage.03_crowd_pvp pos=(10.50,10.50) health=20 seen=15
+stage.05_logout clean=true headless=true
+[C12]
+stage.01_join_see_crowd pos=(14.50,10.50) health=20 seen=15
+stage.02_crowd_move pos=(14.50,10.50) health=20 seen=15
+stage.03_crowd_pvp pos=(15.49,10.50) health=14 seen=15
+stage.05_logout clean=true headless=true
+[C13]
+stage.01_join_see_crowd pos=(2.50,14.50) health=20 seen=15
+stage.02_crowd_move pos=(2.50,14.50) health=20 seen=15
+stage.03_crowd_pvp pos=(2.50,14.50) health=20 seen=15
+stage.05_logout clean=true headless=true
+[C14]
+stage.01_join_see_crowd pos=(6.50,14.50) health=20 seen=15
+stage.02_crowd_move pos=(6.50,14.50) health=20 seen=15
+stage.03_crowd_pvp pos=(7.49,14.50) health=14 seen=15
+stage.05_logout clean=true headless=true
+[C15]
+stage.01_join_see_crowd pos=(10.50,14.50) health=20 seen=15
+stage.02_crowd_move pos=(10.50,14.50) health=20 seen=15
+stage.03_crowd_pvp pos=(10.50,14.50) health=20 seen=15
+stage.05_logout clean=true headless=true
+[C16]
+stage.01_join_see_crowd pos=(14.50,14.50) health=20 seen=15
+stage.02_crowd_move pos=(14.50,14.50) health=20 seen=15
+stage.03_crowd_pvp pos=(15.49,14.50) health=14 seen=15
+stage.05_logout clean=true headless=true

@@ -8,8 +8,8 @@ since: 2.0
 # Wire
 
 The Wire-Transcript Oracle is Worldline's network-level crossplay oracle for **Minecraft Beta 1.7.3**
-(Protocol 14) and **Minecraft 1.2.5** (Protocol 29), supporting both single-client and 2-client
-multi-client sessions. It runs the untouched official client and dedicated server JARs completely
+(Protocol 14) and **Minecraft 1.2.5** (Protocol 29), supporting single-client and 2-client
+multi-client sessions, and on Beta 1.7.3 a 16-client crowd session. It runs the untouched official client and dedicated server JARs completely
 headless through a transparent TCP proxy (`WireRecorder`), frames and decodes every packet in both
 directions, drives official runs in per-tick lockstep on the game's own network writer schedule
 (`WireWriterModel`, `WireTickServer`, `WireTickClient`), writes each stream in wire order with a
@@ -279,6 +279,27 @@ confirmation, `C1` digging the Chest while `C2` holds it open to trigger server-
 CloseWindow`, `C2` equipping armor slots `1..4` (`S2C 0x05`) and sneaking (`S2C 0x28`), `/tp
 WirePlayer2 WirePlayer1` (`S2C 0x22 EntityTeleport`), and `/kick WirePlayer2` (`S2C 0xFF` disconnect).
 
+### 16-client crowd session (`--session crowd`, `WireMultiCrowdHost`, Beta 1.7.3)
+
+Sixteen official clients (`WireCrowd01`..`WireCrowd16`, tags `C1`..`C16`) run in one host JVM,
+each in its own `WireLauncher` class loader, against one stepped official server. The fixture
+seeds them on a 4 x 4 grid, 4 blocks apart, inside chunk `(0, 0)` of the multi arena, each with a
+Gold Shovel, 8 Cobblestone and a Stone Sword. Each round every connected client ticks in index
+order, the server ticks once and every client waits for its packets; the tick server takes up to
+16 slots.
+
+1. `stage.01_join_see_crowd`: one login at a time; each client waits for its 49 chunks before the
+   next connects, then every client must see the other fifteen (`0x14` per peer, `0x05` equipment).
+2. `stage.02_crowd_move`: even rows walk south and odd rows north for 5 ticks, then back.
+3. `stage.03_crowd_pvp`: the eight even clients hit their east neighbours in one tick.
+4. `stage.04_half_quit`: `C9`..`C16` quit in one tick through `GuiIngameMenu`'s packet; the first
+   half keeps playing through the close timer and sees all eight despawn.
+5. `stage.05_logout`: `C1`..`C8` quit together.
+
+The normalizer writes each client's `C2S` and `S2C` streams in tag order (`mode multi-client
+clients=16`), with the multi-client entity mapping and peer movement coalescing of the
+2-client sessions.
+
 ## Normalization (`wire-trace 2`)
 
 Each stream is in the order its writer put the packets on the wire, and each line carries `t=`, the
@@ -359,12 +380,17 @@ leaving `evidence/b1.7.3/vanilla/protocol/PIN` completely untouched:
 | `b1.7.3 --multi` | `tools/harness/wire/evidence/b1.7.3-multi/` | <!-- worldline:value wire.b173_multi.packets -->626<!-- /worldline:value --> | <!-- worldline:value wire.b173_multi.entities -->3<!-- /worldline:value --> | <!-- worldline:value wire.b173_multi.chunks -->98<!-- /worldline:value --> | `5eb87d30c7c9ff5906db285a6cc62c1ef767aff18bbcac9853b1f088cee9337b` | `cad302501c79055d4efd275254133208586697a8a80589ff963099d8164ac9ec` |
 | `b1.7.3 --session rare` | `tools/harness/wire/evidence/b1.7.3-rare/` | <!-- worldline:value wire.b173_rare.packets -->1737<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare.entities -->36<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare.chunks -->114<!-- /worldline:value --> | `6cdd7068ca7786fbea20a108392994518ece7d79cbecfcece44a29c736db05b3` | `e233f4dcb353329768176f15b411caba56254e26a87e303a3615c2bda3ac440b` |
 | `b1.7.3 --session rare-multi` | `tools/harness/wire/evidence/b1.7.3-rare-multi/` | <!-- worldline:value wire.b173_rare_multi.packets -->515<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare_multi.entities -->4<!-- /worldline:value --> | <!-- worldline:value wire.b173_rare_multi.chunks -->98<!-- /worldline:value --> | `5d68e53b50487220b0297b1d75f5d4c298da97ae65c8d16828db46abc5581ad8` | `9af9bab13ad6fa9f8a8546e63d6248c277023ddf34051f17f46ea81ba182b04f` |
+| `b1.7.3 --session crowd` | `tools/harness/wire/evidence/b1.7.3-crowd/` | 9552 | 16 | 784 | `d022bcc44d7f5ddf6a389623ed7f854c87877bee2b7028669d52bcd9a1dd1e64` | `04f1e0917fa4dce8b72a8bdf0747fecfc3c146e1500b1bb621fb6a3ba3e3fc6e` |
 | `1.2.5` single | `tools/harness/wire/evidence/1.2.5/` | <!-- worldline:value wire.125_single.packets -->1275<!-- /worldline:value --> | <!-- worldline:value wire.125_single.entities -->15<!-- /worldline:value --> | <!-- worldline:value wire.125_single.chunks -->147<!-- /worldline:value --> | `65a89dbbcb8b3c32287b39cfb3561f6c952b1f6fb6cf4ce6c954a5f0ae0b44ab` | `f0210199449b1703a307c57034a3c46d0a8b5a9c988436079e2bf0e5484d5688` |
 | `1.2.5 --multi` | `tools/harness/wire/evidence/1.2.5-multi/` | <!-- worldline:value wire.125_multi.packets -->691<!-- /worldline:value --> | <!-- worldline:value wire.125_multi.entities -->3<!-- /worldline:value --> | <!-- worldline:value wire.125_multi.chunks -->98<!-- /worldline:value --> | `64fe416bfd236ad485b4c30de171ca2c800cde07fed95483e2f6a8ee1ac283a1` | `1d046421e69d660edd0648945c7f58ffc9162809d81e43a0f04a0e2f8bda479c` |
 | `1.2.5 --session rare` | `tools/harness/wire/evidence/1.2.5-rare/` | <!-- worldline:value wire.125_rare.packets -->2559<!-- /worldline:value --> | <!-- worldline:value wire.125_rare.entities -->41<!-- /worldline:value --> | <!-- worldline:value wire.125_rare.chunks -->166<!-- /worldline:value --> | `e7b85551cb944a3a16b9e0c3b7ae5b292a676b7c2a40c2585d6c91b05e05692e` | `f312773e145541c8d59c82f13d3365cc0e1c3fa31c1f6fac997e16916dd8a963` |
 | `1.2.5 --session rare-multi` | `tools/harness/wire/evidence/1.2.5-rare-multi/` | <!-- worldline:value wire.125_rare_multi.packets -->711<!-- /worldline:value --> | <!-- worldline:value wire.125_rare_multi.entities -->4<!-- /worldline:value --> | <!-- worldline:value wire.125_rare_multi.chunks -->98<!-- /worldline:value --> | `80a0050649c82fbdb054fea597369f5d086419f0e17e3e1148daecd31bc5138f` | `91e7c889ce376aacdd1df7455402edec40e56d18cf34542c17849ccd7c70baf9` |
 
-Every mode was frozen from 2 identical sessions and then verified across 3 consecutive cold runs
+The crowd session was frozen from 2 identical sessions on a cloud VM and verified by 2 more there
+and by a recording on a workstation, all with the same trace and state hashes. Its trace (9,562
+lines) was committed in nine parts, as one commit may add at most 1,200 lines.
+
+Every other mode was frozen from 2 identical sessions and then verified across 3 consecutive cold runs
 (`rm -rf .worldline/wire`, 2 fresh sessions per `verify`): 8 sessions per mode with identical trace
 and state hashes. The 1.2.5 single-client trace was committed in two parts (C2S, then S2C), since
 it is longer than one commit may add. The b1.7.3 traces were refrozen when the scripted clicks moved to the
