@@ -30,7 +30,7 @@ final class TerrainNoise {
         Method noise = noiseMethod(generator.getClass());
         if (noise == null) continue;
         double[] field = (double[]) noise.invoke(generator, null, cx * 4, 0, cz * 4, 5, 17, 5);
-        MessageDigest sha = MessageDigest.getInstance("SHA-256");
+        MessageDigest sha = HexDigest.sha256();
         for (double value : field) {
           long bits = Double.doubleToRawLongBits(value);
           for (int shift = 56; shift >= 0; shift -= 8) sha.update((byte) (bits >>> shift));
