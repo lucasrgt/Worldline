@@ -41,6 +41,11 @@ final class ClientstepTailOps {
         return paidCheck(mc);
       case "isom-loadscreen":
         return isomAndLoadScreen(mc, new File(runDir, "isom-tail"));
+      case "os-dirs":
+        return ClientstepTailProbes.osDirs(runDir);
+      case "isom-run":
+        ClientstepScript.require(op.length == 4, "tail isom-run SEED SIZE");
+        return ClientstepTailProbes.run(new File(runDir, "isom-run"), Long.parseLong(op[2]), Integer.parseInt(op[3]));
       default:
         throw new IllegalArgumentException("unknown tail op: " + op[1]);
     }
