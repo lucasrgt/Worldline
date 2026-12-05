@@ -28,6 +28,7 @@ public final class NetherLoginSmoke {
     RemoteChunkSnapshot chunk;
     PlayerPose pose;
     try {
+      worldline.b173server.B173LevelDatSpawn.seed(workspace.resolve("world/level.dat"), seed, 24, 64, 0);
       server.boot();
       B173PlayerSeed.writeDimension(workspace, user, 0.5D, 64D, 0.5D, -1);
       client.connect();
