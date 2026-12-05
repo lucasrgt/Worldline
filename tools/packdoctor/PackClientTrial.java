@@ -46,7 +46,12 @@ final class PackClientTrial {
     if ("knot".equals(variant.launch)) {
       ClientstepKnot.prepare(w, classes, variant);
     }
-    Process process = new ClientstepVariantTwins(w, classes).launchTrial(variant, agentJar, script, trace, dir);
+    // The optimization lab's phase clock and JFR options, one per line; absent for every other run.
+    Path extra = dir.resolve("jvm.options");
+    java.util.List<String> options = Files.isRegularFile(extra)
+        ? Files.readAllLines(extra).stream().filter(line -> !line.isBlank()).toList() : java.util.List.of();
+    Process process = new ClientstepVariantTwins(w, classes).launchTrial(variant, agentJar, script, trace, dir,
+        options);
     if (!process.waitFor(1800, TimeUnit.SECONDS)) {
       process.destroyForcibly();
       throw new IllegalStateException("client trial timed out: " + trace);

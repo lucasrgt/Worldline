@@ -43,8 +43,13 @@ final class PackOfficialTrial {
         prepare(server, classes);
         // A Pack Doctor run is a diagnostic, never evidence: the agent lists unlisted hazards instead of refusing,
         // for the pack's archives and for loader modules the base's evidence never loaded.
-        Process process = server.launch(classes, variant.twin(), script, trace, dir,
-                List.of("-Dlockstep.collect=true"), List.of(), variant, Map.of());
+        // The optimization lab's phase clock and JFR options, one per line; absent for every other run.
+        var options = new java.util.ArrayList<>(List.of("-Dlockstep.collect=true"));
+        Path extra = dir.resolve("jvm.options");
+        if (Files.isRegularFile(extra))
+            options.addAll(Files.readAllLines(extra).stream().filter(line -> !line.isBlank()).toList());
+        Process process = server.launch(classes, variant.twin(), script, trace, dir, options, List.of(), variant,
+                Map.of());
         ServerLockstepProcesses.finish(List.of(process),List.of(trace),0);
     }
 }

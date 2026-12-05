@@ -86,11 +86,22 @@ final class ClientstepVariantTwins {
 
   Process launchTrial(ClientstepVariant variant, Path agentJar, Path script, Path trace,
       Path directory) throws Exception {
-    return launch(variant, agentJar, script, trace, directory, null);
+    return launch(variant, agentJar, script, trace, directory, null, List.of());
+  }
+
+  /** A diagnostic trial with extra JVM options (Pack Doctor's profiling agents), placed after the executable. */
+  Process launchTrial(ClientstepVariant variant, Path agentJar, Path script, Path trace,
+      Path directory, List<String> jvmOptions) throws Exception {
+    return launch(variant, agentJar, script, trace, directory, null, jvmOptions);
   }
 
   private Process launch(ClientstepVariant variant, Path agentJar, Path script, Path trace,
       Path directory, String covAgent) throws Exception {
+    return launch(variant, agentJar, script, trace, directory, covAgent, List.of());
+  }
+
+  private Process launch(ClientstepVariant variant, Path agentJar, Path script, Path trace,
+      Path directory, String covAgent, List<String> jvmOptions) throws Exception {
     Path ownTwin = variant.launch.equals("knot")
         ? ClientstepKnot.preparedTwin(variant) : classes.resolve(variant.twin());
     List<String> policyLines = new ArrayList<String>();
@@ -111,6 +122,8 @@ final class ClientstepVariantTwins {
     List<String> command = variant.launch.equals("knot")
         ? ClientstepKnot.command(w, classes, variant, agentJar, policy, script, trace, directory)
         : jarModCommand(variant, agentJar, policy, script, trace, directory, covAgent);
+    command = new ArrayList<String>(command);
+    command.addAll(1, jvmOptions);
     ProcessBuilder builder = new ProcessBuilder(JvmThroughput.command(command))
         .directory(directory.toFile())
         .redirectErrorStream(true).redirectOutput(ClientstepTwins.log(trace).toFile());

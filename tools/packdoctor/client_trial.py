@@ -70,11 +70,14 @@ def driver():
     return out, runner_classes
 
 
-def run(base, pack, directory, script, timeout=1800):
-    """Run client lockstep SCRIPT for PACK on client variant BASE; return runtime_trial.Trial."""
+def run(base, pack, directory, script, timeout=1800, options=None):
+    """Run client lockstep SCRIPT for PACK on client variant BASE; return runtime_trial.Trial. OPTIONS(directory)
+    gives extra game JVM options (the optimization lab's phase clock and JFR), written to jvm.options."""
     game = game_of(base)
     directory = Path(directory).resolve()
     directory.mkdir(parents=True, exist_ok=True)
+    if options:
+        (directory / "jvm.options").write_text("".join(o + "\n" for o in options(directory)))
     configs, digest = runtime_trial.write_configs(pack, directory)
     pin = client_pin(base, game).read_text()
     lines = [l for l in pin.splitlines() if not re.match(r"^(mod\.\d+=|mod\.config\.(dir|pins|sha256)=)", l)]
