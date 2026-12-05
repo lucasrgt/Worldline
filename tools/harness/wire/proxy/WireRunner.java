@@ -128,7 +128,7 @@ public final class WireRunner {
       return;
     }
     List<String> failed = new ArrayList<>(); // every session still runs (ObservedHashes); the run fails after
-    for (String target : session == null ? WireSessions.ALL : List.of(session)) {
+    for (String target : session == null ? WireSessions.all(game) : List.of(session)) {
       Path fixtureWorld = WireFixture.ensureFixtureWorld(outDir, classesDir, runServerJar, game, target, twin);
       try { runSession(mode, target, serverSpec, clientSpec, recordOut, fixtureWorld); }
       catch (IllegalStateException error) { failed.add(target + ": " + error.getMessage()); }

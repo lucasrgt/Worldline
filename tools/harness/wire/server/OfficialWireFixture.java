@@ -15,22 +15,23 @@ public final class OfficialWireFixture {
 
   public static void main(String[] arguments) throws Exception {
     if (arguments.length < 1 || arguments.length > 2) {
-      throw new IllegalArgumentException("usage: OfficialWireFixture OUTPUT_DIR [--multi]");
+      throw new IllegalArgumentException("usage: OfficialWireFixture OUTPUT_DIR [--multi|--crowd]");
     }
-    boolean multi = arguments.length == 2 && "--multi".equals(arguments[1]);
+    boolean crowd = arguments.length == 2 && "--crowd".equals(arguments[1]);
+    boolean multi = crowd || arguments.length == 2 && "--multi".equals(arguments[1]);
     Path dir = Paths.get(arguments[0]).toAbsolutePath().normalize();
     Files.createDirectories(dir);
     String props = "level-name=world\nlevel-seed=" + WireRandom.WORLD_SEED + "\nview-distance=3\n"
         + "allow-nether=true\nspawn-monsters=false\nspawn-animals=true\n";
     Files.write(dir.resolve("server.properties"), props.getBytes(StandardCharsets.UTF_8));
     WireRandom.seedMathRandom();
-    buildWorld(dir, multi, arguments.length == 2 && "--furnace".equals(arguments[1]));
+    buildWorld(dir, multi, crowd, arguments.length == 2 && "--furnace".equals(arguments[1]));
     Files.deleteIfExists(dir.resolve("world/level.dat_old"));
     Files.deleteIfExists(dir.resolve("world/session.lock"));
     System.exit(0);
   }
 
-  private static void buildWorld(Path dir, boolean multi, boolean furnace) throws Exception {
+  private static void buildWorld(Path dir, boolean multi, boolean crowd, boolean furnace) throws Exception {
     gg.a(); // StatList.func_27092_a: MinecraftServer.main offset 0 (Block, Item <clinit>)
     MinecraftServer server = new MinecraftServer();
     server.d = new ky(dir.resolve("server.properties").toFile());
@@ -68,7 +69,10 @@ public final class OfficialWireFixture {
     buildNetherLanding(nether);
     drainLighting(overworld);
     drainLighting(nether);
-    if (multi) {
+    if (crowd) { // WireCrowd01..16 on a 4 x 4 grid, 4 blocks apart, all inside chunk (0, 0)
+      for (int i = 0; i < CROWD; i++)
+        seedMultiPlayer(server, overworld, crowdName(i), 2.5D + 4 * (i % 4), 2.5D + 4 * (i / 4), 0.0F);
+    } else if (multi) {
       seedMultiPlayer(server, overworld, "WirePlayer1", 7.5D, 8.5D, -90.0F);
       seedMultiPlayer(server, overworld, "WirePlayer2", 11.5D, 8.5D, 90.0F);
     } else {
@@ -79,6 +83,13 @@ public final class OfficialWireFixture {
     nether.a(true, null);
     overworld.a(true, null);
     kq.a();
+  }
+
+  /** Players of the crowd session. */
+  public static final int CROWD = 16;
+
+  public static String crowdName(int index) {
+    return String.format(java.util.Locale.ROOT, "WireCrowd%02d", index + 1);
   }
 
   static void preload(dp world, int minChunk, int maxChunk) {

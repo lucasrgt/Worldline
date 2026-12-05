@@ -9,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Normalizes a 2-client multi-client capture ({@code C1} and {@code C2} on the same server) into
+ * Normalizes a multi-client capture ({@code C1}..{@code Cn} on the same server) into
  * canonical {@code wire-trace 2} multi-client format with shared global entity ID remapping and
  * peer-player movement coalescing (preserving cumulative displacement and head rotation).
  */
@@ -23,36 +23,43 @@ public final class WireMultiNormalizer {
 
   public static WireNormalizer.Result normalize(List<WirePacket> rawPackets, int protocol,
       String version) {
+    return normalize(rawPackets, protocol, version, 2);
+  }
+
+  /** {@code clients} capture tags {@code C1..Cn}; each client's streams in tag order. */
+  public static WireNormalizer.Result normalize(List<WirePacket> rawPackets, int protocol,
+      String version, int clients) {
     String rawDump = WireNormalizer.formatRaw(rawPackets);
     Map<Integer, String> entityMap = new LinkedHashMap<>();
-    List<WireNormalizer.NormalizedEntry> c1S2c = new ArrayList<>();
-    List<WireNormalizer.NormalizedEntry> c2S2c = new ArrayList<>();
-    List<WireNormalizer.NormalizedEntry> c1C2s = new ArrayList<>();
-    List<WireNormalizer.NormalizedEntry> c2C2s = new ArrayList<>();
+    List<List<WireNormalizer.NormalizedEntry>> s2c = new ArrayList<>(), c2s = new ArrayList<>();
     int[] st = new int[2]; // 0=chunks,1=unknown
-
-    normalizeClientS2C("C1", rawPackets, protocol, entityMap, c1S2c, st);
-    normalizeClientS2C("C2", rawPackets, protocol, entityMap, c2S2c, st);
-    int[] c1c = new int[2];
-    WireNormalizer.normalizeC2SFiltered(rawPackets, "C1", protocol, entityMap, c1C2s, c1c);
-    st[1] += c1c[1];
-    int[] c2c = new int[2];
-    WireNormalizer.normalizeC2SFiltered(rawPackets, "C2", protocol, entityMap, c2C2s, c2c);
-    st[1] += c2c[1];
-
-    int total = c1C2s.size() + c1S2c.size() + c2C2s.size() + c2S2c.size();
+    for (int i = 1; i <= clients; i++) {
+      s2c.add(new ArrayList<>());
+      normalizeClientS2C("C" + i, rawPackets, protocol, entityMap, s2c.get(i - 1), st);
+    }
+    for (int i = 1; i <= clients; i++) {
+      c2s.add(new ArrayList<>());
+      int[] counts = new int[2];
+      WireNormalizer.normalizeC2SFiltered(rawPackets, "C" + i, protocol, entityMap, c2s.get(i - 1), counts);
+      st[1] += counts[1];
+    }
+    int total = 0;
+    StringBuilder sizes = new StringBuilder();
+    for (int i = 1; i <= clients; i++) {
+      total += c2s.get(i - 1).size() + s2c.get(i - 1).size();
+      sizes.append(" c").append(i).append("_c2s=").append(c2s.get(i - 1).size())
+          .append(" c").append(i).append("_s2c=").append(s2c.get(i - 1).size());
+    }
     StringBuilder sb = new StringBuilder();
     sb.append("wire-trace 2\nprotocol ").append(protocol).append("\nversion ").append(version)
-        .append("\nmode multi-client clients=2\nseed ").append(WireServerHandle.SEED)
-        .append("\npackets ").append(total)
-        .append(" c1_c2s=").append(c1C2s.size()).append(" c1_s2c=").append(c1S2c.size())
-        .append(" c2_c2s=").append(c2C2s.size()).append(" c2_s2c=").append(c2S2c.size())
+        .append("\nmode multi-client clients=").append(clients).append("\nseed ").append(WireServerHandle.SEED)
+        .append("\npackets ").append(total).append(sizes)
         .append("\nentities ").append(entityMap.size())
         .append("\nchunks ").append(st[0]).append("\nunknown ").append(st[1]).append('\n');
-    WireNormalizer.appendStream(sb, "C1:C2S", c1C2s);
-    WireNormalizer.appendStream(sb, "C1:S2C", c1S2c);
-    WireNormalizer.appendStream(sb, "C2:C2S", c2C2s);
-    WireNormalizer.appendStream(sb, "C2:S2C", c2S2c);
+    for (int i = 1; i <= clients; i++) {
+      WireNormalizer.appendStream(sb, "C" + i + ":C2S", c2s.get(i - 1));
+      WireNormalizer.appendStream(sb, "C" + i + ":S2C", s2c.get(i - 1));
+    }
     sb.append("end ").append(total + 10).append('\n');
     return new WireNormalizer.Result(sb.toString(), rawDump, total, entityMap.size(), st[0], st[1]);
   }
