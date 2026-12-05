@@ -16,6 +16,7 @@ final class DocValueCatalog {
         DocValueCensus.collect(root, values);
         DocValueBackport.collect(root, values);
         DocValueTables.collect(root, values);
+        DocValuePlaytest.collect(root, values);
         return Collections.unmodifiableMap(values);
     }
 }
