@@ -66,7 +66,8 @@ Counting rules:
   archives, as before.
 - A community project counts once, with its newest Beta 1.7.3 file. When the community corpus is
   selected, archives with the same mod identity count as one mod: the `fabric.mod.json` id, or
-  else the sorted set of default-package `mod_*` ModLoader classes. A local archive whose
+  else the sorted set of default-package `mod_*` ModLoader classes (an MCPC server port's
+  `net/minecraft/server/mod_*` classes count as default-package). A local archive whose
   identity matches a community project counts as that project in the union.
 - Loader and loader-API archives from every input still bridge the class hierarchy, also for
   corpora that do not count them.
@@ -78,7 +79,7 @@ Counting rules:
   names do not overlap, so one bridge holds both.
 - Community archives without `fabric.mod.json` resolve against the client JAR. A dedicated-server
   build published on Modrinth is not told apart.
-- Every distinct launcher-pack archive counts, from every pack build. It counts under the mod name
+- Every distinct launcher-pack archive counts, from every pack build, server packs included. It counts under the mod name
   the launcher gives (an archive from a pack zip under its file name without version), and
   archives with the same mod identity count as one mod, as in the community corpus. Archives whose
   classes reference only `MinecraftServer` resolve against the server JAR.
@@ -363,8 +364,13 @@ A build is fetched when its launcher metadata names Minecraft 1.2.5 (or `b1.7.3`
 Platform lists Beta packs as Minecraft 1.0, so a Beta build there must also name Beta 1.7.3 in its
 title. For each build the fetcher downloads exactly the mod files that launcher downloads for it:
 the Solder or legacy mod zips, the pack zip, or the files ATLauncher hosts. It never downloads the
-game, its libraries, a server pack, or a file ATLauncher asks the player to download by hand, and
-it skips packs that are not public. Requests go one at a time, at most one a second, with backoff
+game, its libraries, or a file ATLauncher asks the player to download by hand, and it skips packs
+that are not public. It also fetches the dedicated-server pack of a fetched build when the legacy
+Technic `CHECKSUM.md5` lists one for that build, the Technic Platform API gives a
+`serverPackUrl`, or the legacy FTB list gives a `serverPack`, and only from the launchers' own
+hosts (`technicpack.net`, `creeper.host`); a server pack elsewhere is skipped and listed. Its
+archives are stored with side `server` (sources `technic-server`, `technic-legacy-server`,
+`ftb-server`). Requests go one at a time, at most one a second, with backoff
 on HTTP 429 and 5xx and the generic User-Agent `worldline-census/1.0 (local research)`. A file
 whose MD5 does not match the launcher's is dropped. Downloads over 512 MiB are skipped
 (`--max-bytes`).
@@ -374,7 +380,8 @@ launcher wrapper or pack zip is opened and each archive inside is examined the s
 unpacked mod folder under `mods/` or `coremods/` is zipped on its own. Entries byte-identical to
 the official client or server JAR and Mojang's signature files are dropped, so a bundled modded
 game JAR keeps only the classes a jar-mod changed or added, and an archive left without classes
-is not kept. A build whose bundled game JAR matches the official JAR of the era in fewer than half
+is not kept. A bundled Bukkit server JAR (CraftBukkit or MCPC classes) is dropped whole, and a
+Bukkit plugin (`plugin.yml`) is not kept. A build whose bundled game JAR matches the official JAR of the era in fewer than half
 of its obfuscated classes is excluded. Archives are stored as
 `local/mods-launcherpacks/<era>/<sha256>/<file>`; one that another local corpus (`local/mods`,
 `local/mods-community`, `local/mods-mcarchive`) already holds is not stored again and the index
@@ -390,11 +397,18 @@ java -Xmx1g tools/harness/modscan/ModScan.java launcherpacks-fetch --era 1.2.5
 A rerun reads the build manifests back and downloads only files it does not have yet.
 
 On 2026-12-05 the fetcher found 5 Beta 1.7.3 builds (one excluded: its bundled game JAR is not
-Beta 1.7.3) and 62 1.2.5 builds from 36 pack entries (the legacy and current Technic launchers
-list some packs twice). It downloaded 225 MB for Beta 1.7.3 and 1.7 GB for 1.2.5 in about 1,000
-requests and kept 28 and 373 distinct archives. Two 1.2.5 pack downloads were
-not zip archives and one was over 512 MiB. The censuses count 26 Beta 1.7.3 archives as 20 mods
-and 369 1.2.5 archives as 133 mods.
+Beta 1.7.3) and 62 1.2.5 client builds from 36 pack entries (the legacy and current Technic
+launchers list some packs twice), plus 5 1.2.5 server packs for 4 of those builds. No Beta 1.7.3
+build has a server pack. It downloaded 225 MB for Beta 1.7.3 and 1.8 GB for 1.2.5 in about 1,000
+requests and kept 28 and 400 distinct archives, 38 of the 1.2.5 archives from server packs. Two
+1.2.5 pack downloads were not zip archives and one was over 512 MiB. The censuses count 26 Beta
+1.7.3 archives as 20 mods and 396 1.2.5 archives as 137 mods.
+
+The 1.2.5 server-pack archives are MCPC/Bukkit ports: their classes live in
+`net/minecraft/server/` under CraftBukkit names, not the official server JAR's obfuscated names.
+Against the official server JAR they reach almost no vanilla surface, so they add no surface to
+the launcher-pack ledgers; they count as the same mod as their client half when both declare the
+same ModLoader `mod_*` classes.
 
 [`mod-surface-gaps-b1.7.3-launcherpacks.tsv`](../../tools/harness/subsystems/mod-surface-gaps-b1.7.3-launcherpacks.tsv)
 and
