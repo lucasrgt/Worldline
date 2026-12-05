@@ -73,7 +73,8 @@ public final class PigPorkDropSmoke {
       observer.awaitRemoteChunk(cx, cz);
       actor.selectHeldSlot(2);
       place(actor, top, BlockFace.UP, 52);
-      try (AutoCloseable keep = B173PigBehavior.keepAlive(observer)) {
+      AutoCloseable keep = B173PigBehavior.keepAlive(observer);
+      try {
         while (pork == null) {
           require(++kills <= 19, "official pork drop absent after bounded kills");
           RemoteMobSpawn spawn = B173PigBehavior.spawn(actor), peer = B173PigBehavior.spawn(observer);
@@ -105,6 +106,8 @@ public final class PigPorkDropSmoke {
             pork = found;
           }
         }
+      } finally {
+        keep.close();
       }
       actor.close();
       observer.close();

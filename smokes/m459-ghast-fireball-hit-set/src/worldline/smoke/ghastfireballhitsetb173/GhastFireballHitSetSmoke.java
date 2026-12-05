@@ -31,6 +31,7 @@ public final class GhastFireballHitSetSmoke {
     BlockPosition land, top, spawner;
     int pads, cobbles, clients = 2;
     try {
+      B173LevelDatSpawn.seed(workspace.resolve("world/level.dat"), seed, -243, 64, 146);
       server.boot();
       B173PlayerSeed.writeDimension(workspace, user, 4.5D, 64D, 4.5D, -1);
       scout.connect();
@@ -212,24 +213,6 @@ public final class GhastFireballHitSetSmoke {
       throw new IllegalStateException("no deterministic nether ghast cavern run=" + bestRun
           + " chunk=" + targetCx + ":" + targetCz);
     return best;
-  }
-  private static int cratered(RemoteWorldView before, RemoteExplosion e, int id) {
-    int n = 0;
-    for (BlockPosition p : e.destroyed()) {
-      if (!before.containsChunk(Math.floorDiv(p.x(), 16), Math.floorDiv(p.z(), 16)))
-        continue;
-      if (before.blockAt(p.x(), p.y(), p.z()).legacyId() == id)
-        n++;
-    }
-    return n;
-  }
-  private static int nearby(RemoteExplosion e, BlockPosition t) {
-    int n = 0;
-    for (BlockPosition p : e.destroyed())
-      if (Math.abs(p.x() - t.x()) <= 8 && Math.abs(p.y() - t.y()) <= 8
-          && Math.abs(p.z() - t.z()) <= 8)
-        n++;
-    return n;
   }
   private static boolean lavaAt(RemoteWorldView v, BlockPosition t) {
     for (int dy = 0; dy <= 2; dy++) {

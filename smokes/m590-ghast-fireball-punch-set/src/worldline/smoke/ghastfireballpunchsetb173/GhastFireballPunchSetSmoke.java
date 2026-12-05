@@ -44,6 +44,8 @@ public final class GhastFireballPunchSetSmoke {
     int cobbles;
     int clients = 2;
     try {
+      worldline.b173server.B173LevelDatSpawn.seed(
+          workspace.resolve("world/level.dat"), seed, -243, 64, 146);
       server.boot();
       B173PlayerSeed.writeDimension(workspace, user, 4.5D, 64D, 4.5D, -1);
       scout.connect();

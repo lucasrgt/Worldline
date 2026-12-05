@@ -31,4 +31,4 @@ v1|server=official-b1.7.3|seed=17320110707|profile=allow-nether-true+spawn-monst
 Frozen semantic SHA-256:
 `491a34451873fea634086ff4a8c83a68e25ff5a8ed43d75033d4ed22b63f5042`.
 
-Determinism: `B173GhastFireballHit.fireball` verifies that `Packet23` type `63` `throwerId` belongs to any official `Packet24` type-`56` ghast tracked by `B173MobTracker`, because `spawn-monsters=true` in dimension `-1` can spawn a second ghast that fires first.
+Determinism: `B173LevelDatSpawn.seed` pins `world/level.dat` `(SpawnX, SpawnY, SpawnZ)=(-243, 64, 146)` before boot so unseeded spawn generation does not advance `ChunkProviderHell`'s `hellRNG` stream in `(2,-1)`, and `B173GhastFireballHit.fireball` verifies that `Packet23` type `63` `throwerId` belongs to any official `Packet24` type-`56` ghast tracked by `B173MobTracker`, because `spawn-monsters=true` in dimension `-1` can spawn a second ghast that fires first.
