@@ -1,0 +1,101 @@
+lockstep-script 3
+# First-party surface script: every registered mod block placed on a support, activated and dug,
+# every mod item given and used, every mod entity spawned and hit, player save and /save-all.
+seed 17320190000
+rand-seed 17320190001
+dist-seed 17320190002
+math-seed 17320190003
+entity-seed 17320190004
+container-seed 17320190005
+nether-rand-seed 17320190006
+nether-dist-seed 17320190007
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+time 0
+ticks 120
+digest-every 50
+loader fabric-loader-0.19.3 73eed8c34bbad0320a2a3cba5346351e822f74f82b3f3c060574068474132958
+loader babric-intermediary-b1.7.3 c042865157f4c6adb957b7b191b757419542d8cabbf5b1971125cc19d4566d15
+loader stationapi-2.0.0-alpha.6.5 2f398b25df588026bc9a53d3fcca7e55a449e5aeda670023f3ccd6acab2a1978
+loader asm-9.10.1 ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb
+loader asm-analysis-9.10.1 dede75a21306b65974ecd8f87114ff6970f09fb794157a4ca09ab25c888c2bfc
+loader asm-commons-9.10.1 6d0abefb7cbf972ea16edb37ec14835372505063a45f976ab7ea889ed9497895
+loader asm-tree-9.10.1 3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b
+loader asm-util-9.10.1 1bb99d091fba2597dc6d51193e9bbcf0d8447e7ed96bd8f0198b18152f09655c
+loader sponge-mixin-0.17.3 9e90efec71d2bad5b96c9089f019d14a8603227d3c5f408d12f53fae89d99d41
+loader log4j-api-2.17.2 09351b5a03828f369cdcff76f4ed39e6a6fc20f24f046935d0b28ef5152f8ce4
+loader log4j-core-2.17.2 5adb34ff4197cd16a8d24f63035856a933cb59562a6888dde86e9450fcfef646
+loader log4j-slf4j18-impl-2.17.2 1696ef4dd26a6c2b8a11646882e5210ccb9887600f317b153f9963b629f23c06
+loader slf4j-api-2.0.9 0818930dc8d7debb403204611691da58e49d42c50b6ffcfdce02dadb7c3c2b6c
+loader guava-33.2.1 452b2d9787b7d366fa8cf5ed9a1c40404542d05effa7a598da03bbbbb76d9f31
+loader failureaccess-1.0.2 8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064
+loader gson-2.10.1 4241c14a7727c34feea6507ec801318a3d4a90f070e4525681079fb94ee4c593
+loader commons-lang3-3.12.0 d919d904486c037f8d193412da0c92e22a9fa24230b9d67a57855c5c31c7e94e
+loader commons-io-2.11.0 961b2f6d87dbacc5d54abf45ab7a6e2495f89b75598962d8c723cea9bc210908
+mod elementalarrows-1.2.0-b1.7.3 2d9e931d1fb254ae895c13a01accbffc4653f07d62720a0094c2f1b30771bc21
+mod-config e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+mod-seed 17320190008
+@ 4 login 1 alice 1
+@ 7 login 2 bob 0
+@ 10 pitem 1 0 0 0 278 1 0
+@ 10 pitem 2 0 0 0 279 1 0
+@ 16 slot 1 0
+@ 18 pitem 2 0 0 0 elementalarrows-1.2.0-b1.7.3:elementalarrows.explosive_arrow 4 0
+@ 19 slot 2 1
+@ 20 use-air 2
+@ 21 use -4 ~0 -3 1 elementalarrows-1.2.0-b1.7.3:elementalarrows.explosive_arrow 1 0
+@ 21 pitem 2 0 0 0 elementalarrows-1.2.0-b1.7.3:elementalarrows.fire_arrow 4 0
+@ 22 item -4 ~1 -3 elementalarrows-1.2.0-b1.7.3:elementalarrows.explosive_arrow 1 0
+@ 22 slot 2 1
+@ 23 use-air 2
+@ 24 use -3 ~0 -3 1 elementalarrows-1.2.0-b1.7.3:elementalarrows.fire_arrow 1 0
+@ 24 pitem 2 0 0 0 elementalarrows-1.2.0-b1.7.3:elementalarrows.lighting_arrow 4 0
+@ 25 item -3 ~1 -3 elementalarrows-1.2.0-b1.7.3:elementalarrows.fire_arrow 1 0
+@ 25 slot 2 1
+@ 26 use-air 2
+@ 27 use -2 ~0 -3 1 elementalarrows-1.2.0-b1.7.3:elementalarrows.lighting_arrow 1 0
+@ 27 pitem 2 0 0 0 elementalarrows-1.2.0-b1.7.3:elementalarrows.ice_arrow 4 0
+@ 28 item -2 ~1 -3 elementalarrows-1.2.0-b1.7.3:elementalarrows.lighting_arrow 1 0
+@ 28 slot 2 1
+@ 29 use-air 2
+@ 30 use -1 ~0 -3 1 elementalarrows-1.2.0-b1.7.3:elementalarrows.ice_arrow 1 0
+@ 30 pitem 2 0 0 0 elementalarrows-1.2.0-b1.7.3:elementalarrows.torch_arrow 4 0
+@ 31 item -1 ~1 -3 elementalarrows-1.2.0-b1.7.3:elementalarrows.ice_arrow 1 0
+@ 31 slot 2 1
+@ 32 use-air 2
+@ 33 use 0 ~0 -3 1 elementalarrows-1.2.0-b1.7.3:elementalarrows.torch_arrow 1 0
+@ 33 pitem 2 0 0 0 elementalarrows-1.2.0-b1.7.3:elementalarrows.egg_arrow 4 0
+@ 34 item 0 ~1 -3 elementalarrows-1.2.0-b1.7.3:elementalarrows.torch_arrow 1 0
+@ 34 slot 2 1
+@ 35 use-air 2
+@ 36 use 1 ~0 -3 1 elementalarrows-1.2.0-b1.7.3:elementalarrows.egg_arrow 1 0
+@ 37 item 1 ~1 -3 elementalarrows-1.2.0-b1.7.3:elementalarrows.egg_arrow 1 0
+@ 44 spawn -8 ~1 -12 elementalarrows-1.2.0-b1.7.3:elementalarrows:egg_arrow 0
+@ 45 spawn -5 ~1 -12 elementalarrows-1.2.0-b1.7.3:elementalarrows:explosive_arrow 45
+@ 46 spawn -2 ~1 -12 elementalarrows-1.2.0-b1.7.3:elementalarrows:fire_arrow 90
+@ 47 spawn 1 ~1 -12 elementalarrows-1.2.0-b1.7.3:elementalarrows:ice_arrow 135
+@ 48 spawn 4 ~1 -12 elementalarrows-1.2.0-b1.7.3:elementalarrows:lighting_arrow 180
+@ 49 spawn 7 ~1 -12 elementalarrows-1.2.0-b1.7.3:elementalarrows:torch_arrow 225
+@ 54 pspawn 1 1 0 1 elementalarrows-1.2.0-b1.7.3:elementalarrows:egg_arrow 0
+@ 56 attack 1 egg_arrow
+@ 58 interact 2 egg_arrow
+@ 60 pspawn 1 1 0 1 elementalarrows-1.2.0-b1.7.3:elementalarrows:explosive_arrow 0
+@ 62 attack 1 explosive_arrow
+@ 64 interact 2 explosive_arrow
+@ 66 pspawn 1 1 0 1 elementalarrows-1.2.0-b1.7.3:elementalarrows:fire_arrow 0
+@ 68 attack 1 fire_arrow
+@ 70 interact 2 fire_arrow
+@ 72 pspawn 1 1 0 1 elementalarrows-1.2.0-b1.7.3:elementalarrows:ice_arrow 0
+@ 74 attack 1 ice_arrow
+@ 76 interact 2 ice_arrow
+@ 78 pspawn 1 1 0 1 elementalarrows-1.2.0-b1.7.3:elementalarrows:lighting_arrow 0
+@ 80 attack 1 lighting_arrow
+@ 82 interact 2 lighting_arrow
+@ 84 pspawn 1 1 0 1 elementalarrows-1.2.0-b1.7.3:elementalarrows:torch_arrow 0
+@ 86 attack 1 torch_arrow
+@ 88 interact 2 torch_arrow
+@ 100 logout 2
+@ 104 chat 1 /save-all
