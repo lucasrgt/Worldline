@@ -26,7 +26,7 @@ def _extract_resources(jar_path, dest):
 
 def _ensure_gate_classes(root):
     classes = root / ".worldline/gate/classes"
-    products = root / ".worldline/gate/products"
+    products = root / ".worldline/build/classes"
     if (classes / "ExternalConformance.class").is_file() and products.is_dir():
         return classes
     proc = subprocess.run(["java", "-Xmx1g", "tools/harness/Gate.java"], cwd=root,
