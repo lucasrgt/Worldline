@@ -65,9 +65,11 @@ final class RealtimeBands {
   }
 
   static Band band(RealtimeCatalog.Property property, java.util.Collection<Double> official, double ablated) {
-    double center = round(median(new ArrayList<>(official))), spread = 0;
-    for (double value : official)
-      spread = Math.max(spread, Math.abs(round(value) - center));
+    List<Double> recorded = new ArrayList<>(); // the values as bands.txt records them
+    official.forEach(value -> recorded.add(round(value)));
+    double center = round(median(new ArrayList<>(recorded))), spread = 0;
+    for (double value : recorded)
+      spread = Math.max(spread, Math.abs(value - center));
     spread = round(spread);
     double tolerance = round(Math.max(2 * spread, property.floor()));
     return new Band(property.id(), property.side(), center, tolerance, spread, official.size(),

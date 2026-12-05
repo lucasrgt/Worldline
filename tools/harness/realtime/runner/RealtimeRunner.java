@@ -126,7 +126,8 @@ public final class RealtimeRunner {
     Map<String, Double> medians = new LinkedHashMap<>();
     measured.forEach((id, values) -> medians.put(id, RealtimeBands.median(new ArrayList<>(values))));
     int failed = report(bands, medians);
-    String result = (bands.bands.size() - failed) + "/" + bands.bands.size() + " properties within band";
+    long checked = bands.bands.keySet().stream().filter(medians::containsKey).count();
+    String result = (checked - failed) + "/" + checked + " measured properties within band";
     System.out.println("real-time verify: " + result + (server == null ? " (official)" : " (candidate " + server + ")"));
     if (server == null && failed == 0)
       VerifyReceipt.write(root, ENTRY, "verify", result, Map.of());
