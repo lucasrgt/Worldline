@@ -74,7 +74,8 @@ final class ModSurfaceCommunity {
 
   /**
    * The mod identity an archive declares: its {@code fabric.mod.json} id, else its sorted
-   * default-package {@code mod_*} ModLoader classes, else null.
+   * default-package (or MCPC {@code net/minecraft/server/}) {@code mod_*} ModLoader classes,
+   * else null.
    */
   static String identityKey(Map<String, byte[]> classes, Map<String, String> textEntries) {
     String fabric = textEntries.get("fabric.mod.json");
@@ -87,8 +88,11 @@ final class ModSurfaceCommunity {
     }
     Set<String> mods = new TreeSet<String>();
     for (String entry : classes.keySet()) {
-      if (entry.startsWith("mod_") && entry.indexOf('/') < 0) {
-        mods.add(entry);
+      // An MCPC/Bukkit server port keeps its ModLoader classes in net/minecraft/server/.
+      String name = entry.startsWith("net/minecraft/server/mod_")
+          ? entry.substring("net/minecraft/server/".length()) : entry;
+      if (name.startsWith("mod_") && name.indexOf('/') < 0) {
+        mods.add(name);
       }
     }
     return mods.isEmpty() ? null : "modloader:" + String.join(",", mods);
