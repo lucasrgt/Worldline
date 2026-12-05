@@ -74,25 +74,43 @@ final class RealtimeMeasures {
     values.put("kick.close-ms", kick == null || closed == 0 ? 120_000 : millis(closed - kick.nanos()));
   }
 
+  /**
+   * For the flooding probe: login to its 49th distinct whole view chunk, and the most whole chunks in
+   * one flush.
+   */
   private void chunks() {
-    RealtimeProbe.Arrival login = first(session.observer, 0x01, -1);
-    int seen = 0;
+    RealtimeProbe.Arrival login = first(session.chunks, 0x01, -1);
+    java.util.Set<Long> seen = new java.util.HashSet<>();
     double initial = 60_000;
-    for (RealtimeProbe.Arrival arrival : session.observer.arrivals())
-      if (arrival.id() == 0x33 && ++seen == RealtimeSession.VIEW_CHUNKS) {
+    for (RealtimeProbe.Arrival arrival : session.chunks.arrivals())
+      if (fullChunk(arrival) && seen.add(chunkKey(arrival)) && seen.size() == RealtimeSession.VIEW_CHUNKS) {
         initial = millis(arrival.nanos() - login.nanos());
         break;
       }
-    values.put("chunks.initial-ms", initial);
+    values.put("chunks.flood.initial-ms", initial);
     long from = session.chunks.connectNanos;
     int most = 0;
     for (List<RealtimeProbe.Arrival> burst : bursts(window(session.chunks.arrivals(), from, from + 8_000 * MS))) {
       int count = 0;
       for (RealtimeProbe.Arrival arrival : burst)
-        count += arrival.id() == 0x33 ? 1 : 0;
+        count += fullChunk(arrival) ? 1 : 0;
       most = Math.max(most, count);
     }
     values.put("chunks.flood.burst-max", (double) most);
+  }
+
+  /**
+   * A whole 16x128x16 MapChunk; the server also sends MapChunk for a region of ten or more changed
+   * blocks, which these counts leave out.
+   */
+  static long chunkKey(RealtimeProbe.Arrival arrival) {
+    ByteBuffer raw = ByteBuffer.wrap(arrival.raw());
+    return (long) raw.getInt(1) << 32 | (raw.getInt(7) & 0xFFFFFFFFL);
+  }
+
+  static boolean fullChunk(RealtimeProbe.Arrival arrival) {
+    byte[] raw = arrival.raw();
+    return arrival.id() == 0x33 && raw.length > 13 && raw[11] == 15 && raw[12] == 127 && raw[13] == 15;
   }
 
   private void peer() {

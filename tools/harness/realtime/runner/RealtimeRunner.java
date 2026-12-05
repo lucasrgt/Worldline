@@ -214,7 +214,8 @@ public final class RealtimeRunner {
       }
       List<String> arrivals = new ArrayList<>();
       for (RealtimeProbe.Arrival arrival : session.observer.arrivals())
-        arrivals.add((arrival.nanos() - session.start) + "\t" + arrival.id());
+        arrivals.add((arrival.nanos() - session.start) + "\t" + arrival.id() + (arrival.id() != 0x33 ? ""
+            : "\t" + java.util.HexFormat.of().formatHex(arrival.raw(), 1, Math.min(14, arrival.raw().length))));
       Files.write(directory.resolve("observer.tsv"), arrivals, StandardCharsets.UTF_8);
       return RealtimeMeasures.of(session);
     }

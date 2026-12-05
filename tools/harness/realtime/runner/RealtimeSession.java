@@ -52,7 +52,7 @@ final class RealtimeSession {
     thread("chunks", () -> {
       for (long next = System.nanoTime(); !done && chunks.eofNanos() == 0;) {
         chunks.flying(true);
-        boolean flood = count(chunks, 0x33) < VIEW_CHUNKS && next - chunkStart < 6_000 * MS;
+        boolean flood = fullChunks(chunks) < VIEW_CHUNKS && next - chunkStart < 6_000 * MS;
         next += (flood ? 5 : 50) * MS;
         waitUntil(next);
       }
@@ -106,6 +106,13 @@ final class RealtimeSession {
       walker.moveTo(x, y, origin[2]);
       walkerMoves.add(new double[] {System.nanoTime(), x});
     }
+  }
+
+  private static int fullChunks(RealtimeProbe probe) {
+    int count = 0;
+    for (RealtimeProbe.Arrival arrival : probe.arrivals())
+      count += RealtimeMeasures.fullChunk(arrival) ? 1 : 0;
+    return count;
   }
 
   static int count(RealtimeProbe probe, int id) {
