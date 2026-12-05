@@ -88,8 +88,8 @@ public final class RealtimeRunner {
   private void measure(int count, String ablation, String server) throws Exception {
     RealtimeCatalog.Property property = ablation == null ? null : byAblation(ablation);
     for (int i = 1; i <= count; i++) {
-      Map<String, Double> values = run((server != null ? "candidate-" : property != null ? "ablation-" : "official-") + i,
-          server, property);
+      String kind = server != null ? "candidate-" : property != null ? "ablation-" : "official-";
+      Map<String, Double> values = run(kind + i, server, property);
       values.forEach((id, value) -> System.out.println(id + " " + RealtimeBands.number(value)));
     }
   }
@@ -128,7 +128,8 @@ public final class RealtimeRunner {
     int failed = report(bands, medians);
     long checked = bands.bands.keySet().stream().filter(medians::containsKey).count();
     String result = (checked - failed) + "/" + checked + " measured properties within band";
-    System.out.println("real-time verify: " + result + (server == null ? " (official)" : " (candidate " + server + ")"));
+    System.out.println("real-time verify: " + result
+        + (server == null ? " (official)" : " (candidate " + server + ")"));
     if (server == null && failed == 0)
       VerifyReceipt.write(root, ENTRY, "verify", result, Map.of());
     return failed == 0 ? 0 : 1;
@@ -180,7 +181,8 @@ public final class RealtimeRunner {
     boolean serverSide = ablation == null || !ablation.client();
     boolean clientSide = candidate == null && (ablation == null || ablation.client());
     Process client = clientSide ? GameSlots.start(new ProcessBuilder(clientCommand(ablation))
-        .redirectErrorStream(true).redirectOutput(directory.resolve("client.log").toFile()), "realtime client") : null;
+        .redirectErrorStream(true).redirectOutput(directory.resolve("client.log").toFile()), "realtime client")
+        : null;
     Map<String, Double> values = new LinkedHashMap<>();
     if (serverSide)
       values.putAll(serverSession(directory, candidate, ablation));
