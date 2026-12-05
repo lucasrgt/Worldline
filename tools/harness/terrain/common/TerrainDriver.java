@@ -192,7 +192,7 @@ final class TerrainDriver {
         String ents = game.chunkEntities(dimIndex, chunk.cx, chunk.cz);
         if (ents != null) line.append(" entities=").append(ents);
       }
-      writeLine(out, line.toString());
+      writeLine(out, line + noise(game, dimIndex, chunk));
       return;
     }
     validateLegacyChunk(chunk);
@@ -206,7 +206,12 @@ final class TerrainDriver {
         + " blocklight=" + HexDigest.sha256Hex(chunk.blocklight)
         + " height=" + HexDigest.sha256Hex(chunk.height)
         + " biomes=" + hashBiomes(biomes)
-        + " populated=" + (chunk.populated ? 1 : 0));
+        + " populated=" + (chunk.populated ? 1 : 0) + noise(game, dimIndex, chunk));
+  }
+
+  private static String noise(TerrainGame game, int dimIndex, TerrainGame.ChunkData chunk) throws Exception {
+    String digest = TerrainNoise.enabled() ? TerrainNoise.digest(game, dimIndex, chunk.cx, chunk.cz) : null;
+    return digest == null ? "" : " noise=" + digest;
   }
 
   private static void tallyBiomes(TerrainGame game, byte[] ids, Map<String, Integer> counts) {

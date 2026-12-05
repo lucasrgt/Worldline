@@ -39,7 +39,7 @@ final class TerrainSensitivity {
 
   private static void pair(Path root, TerrainGameVersion game, TerrainTwinExec exec, long seed, int dim,
       String type, int[] region, int[] load, boolean real, boolean metrics) throws Exception {
-    if ("1".equals(System.getenv("WORLDLINE_TERRAIN_ENTITIES"))) {
+    if ("1".equals(System.getenv("WORLDLINE_TERRAIN_ENTITIES")) || "1".equals(System.getenv(NOISE))) {
       Path official = Files.createDirectory(SensitivityRun.directory().resolve("official"));
       launchSide("official", exec, seed, dim, type, region, load, real, metrics, official, List.of());
       String sha = HexDigest.hex(HexDigest.sha256().digest(Files.readAllBytes(official.resolve("observation"))));
@@ -65,6 +65,9 @@ final class TerrainSensitivity {
     }
     exec.waitPair(List.of(child), List.of(trace));
   }
+
+  /** Opt-in noise token key (common/TerrainNoise); like the entity key, compared with an official run. */
+  private static final String NOISE = "WORLDLINE_TERRAIN_NOISE";
 
   private TerrainSensitivity() {}
 }
