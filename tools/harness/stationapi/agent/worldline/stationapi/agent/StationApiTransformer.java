@@ -106,7 +106,8 @@ final class StationApiTransformer implements ClassFileTransformer, Opcodes {
           && "()V".equals(mn.desc)) {
         mn.instructions.insert(new MethodInsnNode(INVOKESTATIC, HOOKS,
             "onMinecraftTickHead", "()V", false));
-      } else if (("startSessionCheck".equals(mn.name) || "method_2104".equals(mn.name) || "m_54848678".equals(mn.name))
+      } else if (("startSessionCheck".equals(mn.name) || "method_2104".equals(mn.name)
+          || "m_54848678".equals(mn.name))
           && "()V".equals(mn.desc)) {
         StationApiReloadRewriter.clearMethod(mn);
         mn.instructions.add(new InsnNode(RETURN));

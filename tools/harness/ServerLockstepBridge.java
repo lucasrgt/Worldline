@@ -57,7 +57,8 @@ final class ServerLockstepBridge {
     for (Map.Entry<String, String> entry : bridged.entrySet()) {
       Path file = files.get(entry.getKey());
       require(file != null, "loader.bridged.N names " + entry.getKey() + ", which the variant does not pin");
-      lines.add("bridged " + entry.getKey() + " " + entry.getValue() + " " + world.resolve(OUT).resolve(file.getFileName()));
+      lines.add("bridged " + entry.getKey() + " " + entry.getValue() + " "
+          + world.resolve(OUT).resolve(file.getFileName()));
     }
     return lines;
   }

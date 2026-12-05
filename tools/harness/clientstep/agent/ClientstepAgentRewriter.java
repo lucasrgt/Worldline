@@ -89,8 +89,10 @@ final class ClientstepAgentRewriter {
       if (reflection)
         replaced += reflection(method, prefix);
       if (node.name.equals(FLATTENED_STORAGE) // Babric or Calamus gen2 (the Lazuli loader bridge) names
-          && (method.name.equals("method_1009") && method.desc.equals("(Ljava/lang/String;Z)Lnet/minecraft/class_52;")
-          || method.name.equals("m_46878601") && method.desc.equals("(Ljava/lang/String;Z)Lnet/minecraft/unmapped/C_08489468;")))
+          && (method.name.equals("method_1009")
+              && method.desc.equals("(Ljava/lang/String;Z)Lnet/minecraft/class_52;")
+          || method.name.equals("m_46878601")
+              && method.desc.equals("(Ljava/lang/String;Z)Lnet/minecraft/unmapped/C_08489468;")))
         replaced += wrapSaveHandler(method, prefix);
     }
     if (replaced == 0)
