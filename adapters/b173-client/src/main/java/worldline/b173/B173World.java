@@ -40,6 +40,15 @@ final class B173World implements GameWorld {
                 state.legacyId(), state.metadata());
     }
 
+    @Override public boolean setMetadata(BlockPosition position, int metadata) {
+        require(position);
+        if (metadata < 0 || metadata > 15) throw new IllegalArgumentException("metadata must be 0..15");
+        World world = world();
+        if (world.getBlockId(position.x(), position.y(), position.z()) == 0) return false;
+        world.setBlockMetadataWithNotify(position.x(), position.y(), position.z(), metadata);
+        return true;
+    }
+
     @Override public List<GameEntity> entities() {
         List<GameEntity> result = new ArrayList<>();
         result.add(player);
@@ -94,6 +103,23 @@ final class B173World implements GameWorld {
 
     @Override public ItemCensus itemsAt(BlockPosition position) {
         return B173Entities.itemsAt(world(), position);
+    }
+
+    @Override public int containerSize(BlockPosition position) {
+        return B173Containers.size(world(), position);
+    }
+
+    @Override public worldline.api.RemoteItemStack containerSlot(BlockPosition position, int slot) {
+        return B173Containers.slot(world(), position, slot);
+    }
+
+    @Override public void setContainerSlot(BlockPosition position, int slot,
+            worldline.api.RemoteItemStack stack) {
+        B173Containers.set(world(), position, slot, stack);
+    }
+
+    @Override public String tileEntityId(BlockPosition position) {
+        return B173Containers.tileEntityId(world(), position);
     }
 
     private static void require(BlockPosition position) {
