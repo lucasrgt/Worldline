@@ -123,10 +123,11 @@ public final class Gate {
         boolean valid = arguments.length == 0 || Arrays.equals(arguments, new String[] {"--runtime"})
                 || directTool(arguments) != null;
         if (!valid) throw new IllegalArgumentException("usage: java tools/harness/Gate.java [--runtime"
-                + " | --qualify DOMAIN [--variant ID] | --qualify-changed"
+                + " | --qualify DOMAIN [--variant ID] | --qualify-changed | --qualify-import REPORT COMMIT GAME-JDK"
                 + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF]"
                 + " | --external-conformance SELECTOR | --reseal-jdk [--plan|--local|--seal|STEP...]]");
-        for (int index = 1; index < arguments.length && !"--reseal-jdk".equals(arguments[0]); index += 2)
+        for (int index = 1; index < arguments.length && !"--reseal-jdk".equals(arguments[0])
+                && !"--qualify-import".equals(arguments[0]); index += 2)
             if (!arguments[index].matches("[a-z0-9.]+(?:[-+][a-z0-9.]+)*"))
                 throw new IllegalArgumentException("invalid selector: " + arguments[index]);
     }
@@ -136,6 +137,9 @@ public final class Gate {
                 && "--variant".equals(arguments[2]);
         if (Arrays.equals(arguments, new String[] {"--qualify-changed"}))
             return new DirectTool("ChangedDomains", List.of("run"), 86400);
+        if (arguments.length == 4 && "--qualify-import".equals(arguments[0])) // ProtocolQualify checks them
+            return new DirectTool("ProtocolQualify", List.of("--import", arguments[1], arguments[2], arguments[3]),
+                    3600);
         if (arguments.length > 0 && "--reseal-jdk".equals(arguments[0])) // GameJdkReseal checks its arguments
             return new DirectTool("GameJdkReseal", List.of(arguments).subList(1, arguments.length), 259200);
         boolean game = arguments.length == 4 && "--server-lockstep".equals(arguments[0])

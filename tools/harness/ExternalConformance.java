@@ -7,12 +7,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 /**
  * Runs frozen black-box server smokes against a reimplementation instead of the official JAR.
@@ -26,7 +26,7 @@ public final class ExternalConformance {
   final Path root = Path.of("").toAbsolutePath().normalize();
   final ProtocolCandidateRun capture = new ProtocolCandidateRun(root);
   final Path out = capture.out;
-  private final ProtocolQualifyRunner qualifyRunner = new ProtocolQualifyRunner(this);
+  final ProtocolQualifyRunner qualifyRunner = new ProtocolQualifyRunner(this);
   private boolean qualifying;
   private Path twinServerWrapper;
   private final Map<String, Path> sharedInputs = new ConcurrentHashMap<>();
@@ -43,7 +43,7 @@ public final class ExternalConformance {
           throw new IllegalStateException("--qualify runs the official JAR; unset WORLDLINE_EXTERNAL_SERVER");
         if (!arguments[0].equals("--qualify=vanilla/protocol"))
           throw new IllegalArgumentException("only the vanilla protocol domain is qualifiable here");
-        System.exit(new ExternalConformance().qualify());
+        System.exit(ProtocolQualify.qualify(new ExternalConformance()));
       }
       if (arguments.length != 1)
         throw new IllegalArgumentException("usage: ExternalConformance <smoke-id|server|--qualify=vanilla/protocol>");
@@ -60,18 +60,34 @@ public final class ExternalConformance {
   private int execute(String selector) throws Exception {
     List<String> ids = capture.enabled && selector.equals("selection") ? capture.selection()
         : selector.equals("server") ? capture.serverSmokes() : List.of(selector.split(","));
+    long passed = execute(ids, line -> { }).stream()
+        .filter(line -> line.split("\t", 3)[1].equals("PASS")).count();
+    System.out.println("external conformance: " + passed + "/" + ids.size() + " passed; report "
+        + root.relativize(out.resolve("report.tsv")));
+    return passed == ids.size() ? 0 : 1;
+  }
+
+  /**
+   * Runs each scenario once, hands each report line to {@code finished} on the worker thread as soon as
+   * the scenario ends, and writes report.tsv. Returns the lines in {@code ids} order.
+   */
+  List<String> execute(List<String> ids, Consumer<String> finished) throws Exception {
     Files.createDirectories(out);
     capture.prepare();
     StringBuilder report = new StringBuilder("smoke\tresult\tdetail\n");
-    int passed = 0;
+    List<String> results = new ArrayList<>();
     ExecutorService pool = Executors.newFixedThreadPool(envInt(
         "WORLDLINE_EXTERNAL_JOBS", 1, 1, 16));
     try {
       List<Future<String>> lines = new ArrayList<>();
-      for (String id : ids) lines.add(pool.submit(() -> result(id)));
+      for (String id : ids) lines.add(pool.submit(() -> {
+        String line = result(id);
+        finished.accept(line);
+        return line;
+      }));
       for (Future<String> future : lines) {
         String line = future.get();
-        if (line.split("\t", 3)[1].equals("PASS")) passed++;
+        results.add(line);
         report.append(line).append('\n');
         System.out.println("WORLDLINE_EXTERNAL_CONFORMANCE=" + line);
       }
@@ -79,56 +95,16 @@ public final class ExternalConformance {
       pool.shutdownNow();
     }
     Files.writeString(out.resolve("report.tsv"), report.toString(), StandardCharsets.UTF_8);
-    System.out.println("external conformance: " + passed + "/" + ids.size() + " passed; report "
-        + root.relativize(out.resolve("report.tsv")));
-    return passed == ids.size() ? 0 : 1;
+    return results;
   }
 
-  /**
-   * Replays the protocol suite against the official server JAR and writes one receipt for it. Rows come
-   * from {@code evidence/b1.7.3/vanilla/protocol/suite.tsv}; {@code WORLDLINE_QUALIFY_ONLY} (a regex over
-   * smoke IDs) runs a representative subset, which the receipt records as such.
-   */
-  private int qualify() throws Exception {
-    Path suite = root.resolve("evidence/b1.7.3/vanilla/protocol/suite.tsv");
-    String only = System.getenv().getOrDefault("WORLDLINE_QUALIFY_ONLY", ".*");
-    List<String> ids = new ArrayList<>();
-    int rows = qualifyRunner.collectQualifyIds(suite, only, ids);
-    if (ids.isEmpty()) throw new IllegalStateException("WORLDLINE_QUALIFY_ONLY selects no rows");
-    String commit = head();
-    TwinJava twin = TwinJava.resolve();
-    boolean compileOnly = "1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"));
+  /** Switches this run to qualify mode for {@code ids}: the official JAR, its twin JVM, full budgets. */
+  void beginQualify(TwinJava twin, boolean compileOnly, List<String> ids) throws Exception {
     if (twin.isCustom())
       twinServerWrapper = twin.writeServerLauncher(out.resolve("twin-server.sh"),
           root.resolve("local/artifacts/minecraft-b1.7.3-server.jar"), JvmThroughput.flags());
     qualifying = true;
     qualifyRunner.prepare(ids, compileOnly, twin, out);
-    int exit = execute(String.join(",", ids));
-    String report = Files.readString(out.resolve("report.tsv"), StandardCharsets.UTF_8);
-    long passed = report.lines().filter(line -> line.contains("\tPASS\t")).count();
-    Map<String, String> results = new TreeMap<>(), failed = new TreeMap<>(); // a smoke checks a signature
-    report.lines().skip(1).map(line -> line.split("\t", 3)).forEach(cell -> results.put(cell[0], cell[1]));
-    results.forEach((id, result) -> { if (!result.equals("PASS")) failed.put(id, "PASS"); });
-    ObservedHashes.write(root, "vanilla/protocol", "qualify", twin.version(), results, failed);
-    List<String> receipt = List.of("schema=1", "game=b1.7.3", "variant=vanilla", "domain=protocol",
-        "suite.sha256=" + HexDigest.sha256Hex(Files.readAllBytes(suite)),
-        "official.server.sha256=" + HexDigest.sha256Hex(Files.readAllBytes(root.resolve(
-            "local/artifacts/minecraft-b1.7.3-server.jar"))),
-        "jdk=" + System.getProperty("java.runtime.version"), "game.jdk=" + twin.version(), "rows=" + rows,
-        "replayed=" + ids.size(), "passed=" + passed, "failed=" + (ids.size() - passed),
-        "subset=" + (only.equals(".*") ? "none" : only), "commit=" + commit);
-    if (!"1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY")) && twin.recordsEvidence())
-      Files.write(root.resolve("evidence/b1.7.3/vanilla/protocol/receipt.properties"), receipt,
-          StandardCharsets.UTF_8);
-    System.out.println("protocol receipt: " + passed + "/" + ids.size() + " replayed rows match");
-    return exit;
-  }
-
-  private String head() throws Exception {
-    Process git = new ProcessBuilder("git", "rev-parse", "HEAD").directory(root.toFile()).start();
-    String sha = new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
-    if (git.waitFor() != 0 || !sha.matches("[0-9a-f]{40}")) throw new IllegalStateException("no HEAD");
-    return sha;
   }
 
   private Properties descriptor(String id) throws Exception {
@@ -138,7 +114,7 @@ public final class ExternalConformance {
   }
 
   /** One report line: id, PASS or FAIL, and what differed. */
-  private String result(String id) {
+  String result(String id) {
     String detail;
     boolean ok;
     try {

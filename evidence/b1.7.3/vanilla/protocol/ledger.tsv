@@ -1,0 +1,3 @@
+# Protocol qualification ledger (b1.7.3, vanilla): the latest result of each suite row.
+# Written by --qualify protocol row by row; see docs/reference/evidence.md#protocol-ledger.
+row	result	key	commit	game.jdk	time	attempts	detail

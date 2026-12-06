@@ -52,7 +52,7 @@ final class RepositoryVerify {
                     "ConflictMarkerCheckTest", "CrossCheckTest",
                     "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
-                    "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest",
+                    "ProtocolLedgerTest", "RecompileDefectCheckTest", "SmokeRetryTest", "SubsystemCensusCheckTest",
                     "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
                     "VerifyFastTest", "FreezeProofTest", "WireCensusCheckTest", "WireClientTimeoutTest"))
                 harness(test);

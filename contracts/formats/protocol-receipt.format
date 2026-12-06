@@ -1,8 +1,9 @@
 # The protocol qualification receipt: evidence/<game>/vanilla/protocol/receipt.properties,
 # written beside suite.tsv by a protocol replay and bound by the entry's PIN (it is one of the
 # 1.2.5 protocol entry's evidence files). The two games' writers record different counters:
-# b1.7.3 (ExternalConformance --qualify protocol) the suite rows it replayed, 1.2.5
-# (Protocol29Runner) its scenarios. Only EvidencePin.seal reads one key back: game.jdk (GameJdk.seal).
+# b1.7.3 (ProtocolReceipt, derived from the ledger.tsv beside it after each --qualify protocol or
+# --qualify-import) the state of every suite row, 1.2.5 (Protocol29Runner) its scenarios. Only
+# EvidencePin.seal reads one key back: game.jdk (GameJdk.seal).
 format protocol-receipt
 status stable
 versions 1
@@ -10,7 +11,7 @@ kind properties
 version-key schema
 doc docs/reference/evidence.md#protocol-suite
 evidence evidence/*/*/protocol/receipt.properties
-writer tools/harness/ExternalConformance.java (?<!diffs\.add\()"([a-z][a-z0-9.]*)=(?:" \+|[a-z0-9.]+")
+writer tools/harness/ProtocolReceipt.java (?<!diffs\.add\()"([a-z][a-z0-9.]*)=(?:" \+|[a-z0-9.]+")
 writer tools/harness/protocol125/Protocol29Runner.java (?:\+ |receipt = )"([a-z][a-z0-9.]*)=(?:[a-z0-9.]+\\n)?"
 
 type game-id /[a-z0-9]+(?:\.[a-z0-9]+)*/
@@ -30,10 +31,14 @@ key jdk token required
 key game.jdk token optional
 key passed uint required
 key failed uint required
-# b1.7.3
+# b1.7.3: rows of the suite; replayed is passed + flaky + failed under each row's current key
 key rows uint optional
 key replayed uint optional
-# none, or the WORLDLINE_QUALIFY_ONLY row selection
+key flaky uint optional
+key stale uint optional
+key missing uint optional
+key sealed bool optional
+# none since the receipt is derived from the ledger; older receipts name a WORLDLINE_QUALIFY_ONLY selection
 key subset token optional
 key commit commit optional
 # 1.2.5
