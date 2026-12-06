@@ -128,12 +128,20 @@ public final class Gate {
                 + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF]"
                 + " | --external-conformance SELECTOR | --reseal-jdk [--plan|--local|--seal|STEP...]]");
         for (int index = 1; index < arguments.length && !"--reseal-jdk".equals(arguments[0])
-                && !"--qualify-import".equals(arguments[0]); index += 2)
+                && !"--qualify-import".equals(arguments[0]) && !"--package-engine".equals(arguments[0])
+                && !"package-engine".equals(arguments[0]); index += 2)
             if (!arguments[index].matches("[a-z0-9.]+(?:[-+][a-z0-9.]+)*"))
                 throw new IllegalArgumentException("invalid selector: " + arguments[index]);
     }
 
     private static DirectTool directTool(String[] arguments) {
+        if (arguments.length >= 1 && ("--package-engine".equals(arguments[0])
+                || "package-engine".equals(arguments[0]))) {
+            List<String> args = new ArrayList<>();
+            args.add("--compile");
+            for (int i = 1; i < arguments.length; i++) args.add(arguments[i]);
+            return new DirectTool("EnginePackage", args, 600);
+        }
         boolean variant = arguments.length == 4 && "--qualify".equals(arguments[0])
                 && "--variant".equals(arguments[2]);
         if (Arrays.equals(arguments, new String[] {"--qualify-changed"}))

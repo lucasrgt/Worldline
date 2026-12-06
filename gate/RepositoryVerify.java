@@ -52,7 +52,8 @@ final class RepositoryVerify {
                     "ConflictMarkerCheckTest", "CrossCheckTest",
                     "DocValueTest", "EvidencePinTest", "EvidencePinLegacyTest", "GameSlotsTest",
                     "HarnessRelease8CheckTest", "MiniJsonTest", "OracleConsumerCheckTest",
-                    "PlaytestParityCheckTest", "ProtocolLedgerTest", "ProtocolPreflightTest",
+                    "PlaytestParityCheckTest", "NoticesCheckTest", "PublishGraphCheckTest",
+                    "ProtocolLedgerTest", "ProtocolPreflightTest",
                     "RecompileDefectCheckTest", "SmokeRetryTest",
                     "SubsystemCensusCheckTest",
                     "TestReceiptCacheTest", "UnreachableLedgerCheckTest", "LockstepScriptTest",
@@ -104,7 +105,19 @@ final class RepositoryVerify {
                 SafeTreeDelete.delete(distribution);
             run(Arrays.asList("java", "playtest/packaging/PlaytestPackage.java"));
             PlaytestRelease.validateDirectory(root, distribution);
+            PublishGraphCheck.execute(root);
+            Path engineDist = root.resolve(".worldline/dist/engine");
+            if (Files.exists(engineDist, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                SafeTreeDelete.delete(engineDist);
+            EnginePackage.validate(root);
+            Path cliDist = root.resolve(".worldline/dist/cli");
+            if (Files.exists(cliDist, java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                SafeTreeDelete.delete(cliDist);
+            run(Arrays.asList("java", "-Xmx1g", "release/packaging/CliDistPackage.java"));
+            run(Arrays.asList("java", "-Xmx1g", "release/packaging/CliDistPackage.java", "--self-test"));
+            run(Arrays.asList("java", "-Xmx1g", "release/central/CentralBundleTool.java", "--self-test"));
         });
+        report.step("notices", () -> NoticesCheck.execute(root));
         if (runtime) report.step("mapping-batches", () -> verifyMappingBatches(outputs, modules));
         report.step("atlas-synchronization", () -> MilestoneContract.validateAllCompiledAtlas(root, build));
         report.step("milestone-surfaces", () -> {
