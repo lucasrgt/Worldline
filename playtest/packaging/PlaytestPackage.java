@@ -3,24 +3,29 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.PosixFilePermission;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 import java.util.stream.Stream;
+import javax.tools.JavaCompiler;
+import javax.tools.ToolProvider;
 
 /** Builds deterministic ignored Playtest 0.x authoring and runner distributions. */
 public final class PlaytestPackage {
     private static final String VERSION = "0.3.1";
     private static final String GROUP = "org.lazuria";
+    private static final String PROVIDER_SERVICE = "META-INF/services/org.lazuria.playtest.TestRuntimeProvider";
     private static final List<String> API = Arrays.asList("api", "extensions", "testmodel", "testapi");
-    private static final List<String> RUNNER = Arrays.asList("optimization", "projectconfig", "api", "extensions", "invariants",
-            "semantics", "trace", "kernel", "reproduction", "mods", "analysis", "modtest",
+    private static final List<String> RUNNER = Arrays.asList("optimization", "projectconfig", "api", "extensions",
+            "invariants", "semantics", "trace", "kernel", "reproduction", "mods", "analysis", "modtest",
             "minimization", "testmodel", "testapi", "testkit", "cli");
     private PlaytestPackage() {}
 
@@ -39,7 +44,18 @@ public final class PlaytestPackage {
         Path runner = output.resolve("worldline-test-runner-" + VERSION + ".jar");
         Path provider = output.resolve(
                 "worldline-test-provider-b173-server-lifecycle-" + VERSION + ".jar");
-        build(api, classes, API, null); build(runner, classes, RUNNER, "worldline.cli.WorldlineCli");
+        build(api, classes, API, null, List.of(), List.of());
+        Path stationApi = compileStationApi(root, classes);
+        try {
+            List<Path> runnerAdapters = Arrays.asList(
+                    adapters.resolve("b173-server"),
+                    adapters.resolve("b173-server-testkit"),
+                    adapters.resolve("modloader-forge-testkit"),
+                    root.resolve("loaders/modloader-forge/adapter/src/main/resources"),
+                    stationApi);
+            build(runner, classes, RUNNER, "worldline.cli.WorldlineCli", runnerAdapters,
+                    List.of("worldline.stationapi.StationApiTestRuntimeProvider"));
+        } finally { deleteTree(stationApi); }
         buildRoots(provider, Arrays.asList(adapters.resolve("b173-server"),
                 adapters.resolve("b173-server-testkit")));
         maven(output.resolve("maven"), api, "worldline-test-api");
@@ -51,12 +67,7 @@ public final class PlaytestPackage {
                 "format=1", api.getFileName() + "=" + apiHash,
                 runner.getFileName() + "=" + runnerHash,
                 provider.getFileName() + "=" + providerHash), StandardCharsets.US_ASCII);
-        Files.write(output.resolve("worldline-test.ps1"), Arrays.asList(
-                "$ErrorActionPreference = 'Stop'",
-                "java -jar (Join-Path $PSScriptRoot '" + runner.getFileName() + "') @args",
-                "exit $LASTEXITCODE"), StandardCharsets.UTF_8);
-        Files.write(output.resolve("worldline-test.cmd"), Arrays.asList("@echo off",
-                "java -jar \"%~dp0" + runner.getFileName() + "\" %*"), StandardCharsets.US_ASCII);
+        writeLaunchers(output, runner.getFileName().toString());
         System.out.println("WORLDLINE_PLAYTEST_PACKAGE=PASS");
         System.out.println("api=" + api); System.out.println("runner=" + runner);
         System.out.println("provider=" + provider);
@@ -65,7 +76,8 @@ public final class PlaytestPackage {
         System.out.println("provider.sha256=" + providerHash);
     }
 
-    private static void build(Path target, Path classes, List<String> modules, String main) throws Exception {
+    private static void build(Path target, Path classes, List<String> modules, String main,
+            List<Path> extraRoots, List<String> extraProviders) throws Exception {
         Set<String> names = new LinkedHashSet<>(); List<Entry> entries = new ArrayList<>();
         for (String module : modules) {
             Path moduleRoot = classes.resolve(module).toRealPath();
@@ -85,11 +97,109 @@ public final class PlaytestPackage {
             }
             require(entries.size() > before, "compiled module contains no distribution entries: " + module);
         }
+        Set<String> services = new LinkedHashSet<>(extraProviders);
+        for (Path extra : extraRoots) {
+            Path source = extra.toRealPath();
+            List<Path> files = new ArrayList<>();
+            collectFiles(source, files);
+            for (Path path : files) {
+                String name = source.relativize(path).toString().replace('\\', '/');
+                byte[] bytes = Files.readAllBytes(path);
+                if (PROVIDER_SERVICE.equals(name)) {
+                    for (String line : new String(bytes, StandardCharsets.UTF_8).split("\\R")) {
+                        String trimmed = line.trim();
+                        if (!trimmed.isEmpty() && !trimmed.startsWith("#")) services.add(trimmed);
+                    }
+                    continue;
+                }
+                require(names.add(name), "duplicate distribution entry: " + name);
+                require(entries.size() < 20_000, "distribution contains too many entries");
+                require(bytes.length <= 8_388_608, "entry too large: " + name);
+                entries.add(new Entry(name, bytes));
+            }
+        }
+        if (!services.isEmpty()) {
+            List<String> sorted = new ArrayList<>(services);
+            Collections.sort(sorted);
+            entries.add(new Entry(PROVIDER_SERVICE,
+                    (String.join("\n", sorted) + "\n").getBytes(StandardCharsets.UTF_8)));
+        }
         Collections.sort(entries); Files.createDirectories(target.getParent());
         try (JarOutputStream jar = new JarOutputStream(Files.newOutputStream(target))) {
             write(jar, "META-INF/MANIFEST.MF", manifest(main));
             for (Entry entry : entries) write(jar, entry.name, entry.bytes);
         }
+    }
+
+    private static Path compileStationApi(Path root, Path classes) throws Exception {
+        Path srcDir = root.resolve("loaders/stationapi/adapter/src/main/java");
+        List<Path> sources = new ArrayList<>();
+        collectFiles(srcDir, sources);
+        sources.removeIf(p -> !p.toString().endsWith(".java"));
+        Collections.sort(sources);
+        Path out = Files.createTempDirectory("playtest-stationapi-");
+        JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
+        require(compiler != null, "JDK compiler unavailable");
+        String cp = String.join(java.io.File.pathSeparator,
+                classes.resolve("api").toString(),
+                classes.resolve("testmodel").toString(),
+                classes.resolve("testapi").toString());
+        List<String> args = new ArrayList<>(Arrays.asList("--release", "21", "-Xlint:all,-options", "-Werror",
+                "-classpath", cp, "-d", out.toString()));
+        for (Path s : sources) args.add(s.toString());
+        java.io.ByteArrayOutputStream diag = new java.io.ByteArrayOutputStream();
+        require(compiler.run(null, diag, diag, args.toArray(new String[0])) == 0,
+                "stationapi adapter compile failed:\n" + diag.toString(StandardCharsets.UTF_8));
+        return out;
+    }
+
+    private static void writeLaunchers(Path output, String runnerJar) throws IOException {
+        Files.write(output.resolve("worldline-test.ps1"), Arrays.asList(
+                "$ErrorActionPreference = 'Stop'",
+                "java -jar (Join-Path $PSScriptRoot '" + runnerJar + "') @args",
+                "exit $LASTEXITCODE"), StandardCharsets.UTF_8);
+        Files.write(output.resolve("worldline-test.cmd"), Arrays.asList("@echo off",
+                "java -jar \"%~dp0" + runnerJar + "\" %*"), StandardCharsets.US_ASCII);
+        Files.write(output.resolve("playtest.ps1"), Arrays.asList(
+                "$ErrorActionPreference = 'Stop'",
+                "java -cp (Join-Path $PSScriptRoot '" + runnerJar + "') worldline.cli.SpecRun @args",
+                "exit $LASTEXITCODE"), StandardCharsets.UTF_8);
+        Files.write(output.resolve("playtest.cmd"), Arrays.asList("@echo off",
+                "java -cp \"%~dp0" + runnerJar + "\" worldline.cli.SpecRun %*"), StandardCharsets.US_ASCII);
+        writePosix(output.resolve("worldline-test"),
+                "#!/usr/bin/env sh\nset -eu\nDIR=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\n"
+                + "exec java -jar \"$DIR/" + runnerJar + "\" \"$@\"\n");
+        writePosix(output.resolve("playtest"),
+                "#!/usr/bin/env sh\nset -eu\nDIR=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\n"
+                + "exec java -cp \"$DIR/" + runnerJar + "\" worldline.cli.SpecRun \"$@\"\n");
+    }
+
+    private static void writePosix(Path target, String text) throws IOException {
+        Files.writeString(target, text, StandardCharsets.US_ASCII);
+        try {
+            Files.setPosixFilePermissions(target, EnumSet.of(
+                    PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE,
+                    PosixFilePermission.OWNER_EXECUTE, PosixFilePermission.GROUP_READ,
+                    PosixFilePermission.GROUP_EXECUTE, PosixFilePermission.OTHERS_READ,
+                    PosixFilePermission.OTHERS_EXECUTE));
+        } catch (UnsupportedOperationException ignored) { }
+    }
+
+    private static void collectFiles(Path dir, List<Path> out) throws IOException {
+        try (Stream<Path> list = Files.list(dir)) {
+            for (Path p : list.sorted().toList()) {
+                if (Files.isDirectory(p)) collectFiles(p, out);
+                else if (Files.isRegularFile(p)) out.add(p);
+            }
+        }
+    }
+
+    private static void deleteTree(Path dir) throws IOException {
+        if (!Files.exists(dir)) return;
+        if (Files.isDirectory(dir)) try (Stream<Path> list = Files.list(dir)) {
+            for (Path p : list.toList()) deleteTree(p);
+        }
+        Files.deleteIfExists(dir);
     }
     private static void buildRoots(Path target, List<Path> roots) throws Exception {
         Set<String> names = new LinkedHashSet<>(); List<Entry> entries = new ArrayList<>();
