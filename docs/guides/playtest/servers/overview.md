@@ -90,9 +90,10 @@ When a client disagrees with the server, the failure names the side that holds e
  Seed  173    Tick  2
 ```
 
-## Not covered yet
+## Plugin servers
 
-Plugin servers, which load server plugins on top of Beta 1.7.3, are not covered yet.
+Plugin servers, which load Bukkit and Poseidon plugins on top of Beta 1.7.3, are planned through
+`lazuli-plugin-loader`, on the Iron, Lapis and Gold servers.
 
 ## Next
 
