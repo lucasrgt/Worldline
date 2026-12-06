@@ -1,6 +1,6 @@
 ---
 title: Setup and teardown
-description: Run code before and after tests with the six hooks, know which scope each covers and in which order they run, and save evidence when a test fails.
+description: Run code before and after tests, and save evidence when a test fails.
 status: draft
 since: 2.0
 order: 5
@@ -34,8 +34,7 @@ To share one world between tests on purpose, use a [batch](environments-and-batc
 
 ## Set up the world with beforeEach
 
-`beforeEach` gets the same `ctx` as the test, the [test context](../authoring/test-context.md) that is your handle to
-the running game:
+`beforeEach` gets the same [`ctx`](../authoring/test-context.md) as the test:
 
 ```java
 describe("pump", () -> {
@@ -45,18 +44,14 @@ describe("pump", () -> {
     });
 
     test("fills a bucket", game().run(ctx -> {
-        // Act
         ctx.useBlock(ctx.block(8, 65, 8), Items.BUCKET);
 
-        // Assert
         expect(ctx.player()).holds(Items.WATER_BUCKET);
     }));
 
     test("does nothing with a full bucket", game().run(ctx -> {
-        // Act
         ctx.useBlock(ctx.block(8, 65, 8), Items.WATER_BUCKET);
 
-        // Assert
         expect(ctx.block(8, 64, 8)).toBe(Blocks.WATER);
     }));
 });
