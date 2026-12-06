@@ -75,8 +75,9 @@ def journey_metrics(analysis):
 
 
 def extra_for(args, side, packs):
-    """EXTRA_FN for profile_lab.run: phase-clock metrics, JFR attribution and folded stacks of one run, and on a
-    client or render journey its frames (`journey-frames 1`) and their per-phase metrics."""
+    """EXTRA_FN for profile_lab.run: phase-clock metrics, JFR attribution and folded stacks of one run, on a
+    client or render journey its frames (`journey-frames 1`) and their per-phase metrics, and on a render journey
+    the driver's per-frame render health."""
     tables = {k: profiling.owners(owner_rows(p)) for k, p in packs.items()}
     ids = {k: {m.id for m in p.mods} for k, p in packs.items()}
     frames, classes = names.table(side) if args.flame else ({}, {})
@@ -102,12 +103,18 @@ def extra_for(args, side, packs):
             metrics.update(journey_metrics(labtools.frames(frames, journey_render.PHASE_TICKS)))
             ticks = [float(l.split()[2]) / 1e6 for l in frames.splitlines() if l.startswith("f ")
                      and 0 <= int(l.split()[1]) < journey_render.JOURNEY_TICKS] or ticks
+        health = None
+        if args.journey == "render" and (trial.directory / "journey.health").is_file():
+            import health_verdict
+            import render_health
+            health = health_verdict.judge(render_health.parse((trial.directory / "journey.health").read_text()),
+                                          tables[label])
         if args.flame:
             parsed = profiling.parse(profiling.digest(trial.directory))
             attribution = profiling.attribute(parsed, tables[label], side, ids[label])
             folded = profiling.folded(parsed, tables[label], side, ids[label], frames)
         return {"metrics": metrics, "attribution": attribution, "folded": folded, "ticks": ticks,
-                "frames": frames}
+                "frames": frames, "health": health}
     return extra
 
 

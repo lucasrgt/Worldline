@@ -198,8 +198,9 @@ final class PackRenderTrial {
     Path srcGame = root.resolve("loaders/packdoctor/OfficialPackRenderGame.java");
     Path srcRefl = root.resolve("loaders/packdoctor/OfficialPackRenderReflect.java");
     Path srcJourney = root.resolve("loaders/packdoctor/PackJourneyMain.java");
+    Path srcHealth = root.resolve("loaders/packdoctor/RenderHealthFrame.java");
     CompileStamp stamp = new CompileStamp(driverDir,
-        List.of(srcMain, srcGame, srcRefl, srcJourney, build.officialDir()));
+        List.of(srcMain, srcGame, srcRefl, srcJourney, srcHealth, build.officialDir()));
     if (stamp.current() && Files.isRegularFile(driverDir.resolve("PackJourneyMain.class"))) {
       return driverDir;
     }
@@ -213,7 +214,7 @@ final class PackRenderTrial {
         Path.of(System.getProperty("java.home"), "bin/javac").toString(),
         "-J-Xmx1g", "-encoding", "UTF-8", "--release", "8", "-nowarn",
         "-cp", cp, "-d", driverDir.toString(), srcMain.toString(), srcGame.toString(), srcRefl.toString(),
-        srcJourney.toString());
+        srcJourney.toString(), srcHealth.toString());
     Process p = new ProcessBuilder(javac).directory(root.toFile()).inheritIO().start();
     if (!p.waitFor(120, TimeUnit.SECONDS) || p.exitValue() != 0) {
       throw new IllegalStateException("failed to compile OfficialPackRender*");

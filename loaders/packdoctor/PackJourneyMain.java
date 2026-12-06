@@ -17,7 +17,11 @@ import org.lwjgl.opengl.GL11;
  * worldline.profiling.CameraJourney) one tick and one frame per pose. Per frame it writes `journey.timing`
  * (`t TICK TICK_NS FRAME_NS FINISH_NS`: the game tick with its chunk and light work, the frame through
  * updateCameraAndRender, and glFinish, which waits for llvmpipe's rasterization) and `journey.trace` (one
- * SHA-256 of the frame's pixels per tick, read after the timed part), the behaviour the lab compares.
+ * SHA-256 of the frame's pixels per tick, read after the timed part), the behaviour the lab compares. Its render
+ * health probe (RenderHealthFrame, off with -Dworldline.render.health=off) reads glGetError and the stack depths
+ * around each frame outside the timed part and writes `journey.health`. A lab journey fails at the end when a
+ * frame raised a GL error; a health run (-Dworldline.render.health set) records it, and a frame's exception,
+ * and goes on.
  */
 public final class PackJourneyMain {
   private static final String MC = "net/minecraft/client/Minecraft";
@@ -40,6 +44,8 @@ public final class PackJourneyMain {
   public static void runScene(String scenePath, String outDir, String dumpDir, String clientJarSha)
       throws Exception {
     List<String[]> poses = poses(Paths.get(scenePath + ".journey"));
+    String mode = System.getProperty("worldline.render.health", "");
+    RenderHealthFrame health = mode.equals("off") ? null : new RenderHealthFrame();
     RenderScene scene = RenderSceneParser.parse(Paths.get(scenePath));
     RenderClock.reset();
     org.lwjgl.input.Keyboard.worldlineReset();
@@ -72,16 +78,25 @@ public final class PackJourneyMain {
         place(names, mc, pose);
         game.advanceTick(scene);
         place(names, mc, pose); // the tick's physics moved the player: the frame shows the journey's pose
+        if (health != null) {
+          health.before(); // before the clock starts: the probe's reads stay out of the frame time
+        }
         long ticked = wall();
-        game.renderPartial(0.0F);
+        try {
+          game.renderPartial(0.0F);
+        } catch (RuntimeException | LinkageError error) {
+          if (mode.isEmpty() || health == null) {
+            throw error;
+          }
+          health.thrown(tick, error);
+        }
         long framed = wall();
         GL11.glFinish();
         long finished = wall();
         timing.append("t ").append(tick).append(' ').append(ticked - start).append(' ').append(framed - ticked)
             .append(' ').append(finished - framed).append('\n');
-        int error = GL11.glGetError();
-        if (error != GL11.GL_NO_ERROR) {
-          throw new IllegalStateException("OpenGL error 0x" + Integer.toHexString(error) + " at tick " + tick);
+        if (health != null) {
+          health.after(tick);
         }
         pixels.clear();
         GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, 1);
@@ -90,6 +105,12 @@ public final class PackJourneyMain {
         pixels.get(raw);
         trace.append("frame ").append(tick).append(' ').append(pose[2]).append(' ').append(HexDigest.sha256Hex(raw))
             .append('\n');
+      }
+      if (health != null) {
+        health.write(out.resolve("journey.health"));
+        if (mode.isEmpty() && !health.clean()) {
+          throw new IllegalStateException("OpenGL errors in the journey: " + health.summary());
+        }
       }
       RenderNoWindow.Proof proof = RenderNoWindow.verify();
       trace.append("no-window ").append(proof.summaryLine()).append('\n');

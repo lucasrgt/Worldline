@@ -117,6 +117,12 @@ def build(args, verdict, samples, runs):
     """The Doctor report of build B (its static checkup when cmd_profile made one) with the profile section."""
     base = args.base_report() if hasattr(args, "base_report") else minimal(args)
     base.update({"profile": section(args, verdict, samples, runs, getattr(args, "frame_names", None))})
+    health = [dict(r["health"], label=f"Build {r['side']}, frame probe") for r in runs if r.get("health")]
+    first = {}
+    for run in health:  # the first run of each build: every run draws the same frames
+        first.setdefault(run["label"], run)
+    if first:
+        base["health"] = {"runs": list(first.values()), "proof": None}
     base["samples"] = [dict(s.__dict__, ticks_ms=None, tickMedianMs=s.tick_median(), tickP99Ms=s.tick_p99())
                        for s in samples]
     return base

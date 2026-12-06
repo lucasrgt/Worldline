@@ -212,7 +212,7 @@ def run(pack_a, pack_b, args, trial_fn, measure_fn, extra_fn=None, plain_fn=None
                 if extra["ticks"]:  # the phase clock's roots, or the journey's frames: no harness time between
                     sample.ticks_ms = extra["ticks"]
                 runs.append({"side": side, "attribution": extra["attribution"], "folded": extra["folded"],
-                             "frames": extra.get("frames", "")})
+                             "frames": extra.get("frames", ""), "health": extra.get("health")})
             samples.append(sample)
     difference = None
     if {s.trace_hash for s in samples if s.side == "A"} != {s.trace_hash for s in samples if s.side == "B"}:
