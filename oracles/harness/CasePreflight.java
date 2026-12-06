@@ -20,7 +20,7 @@ final class CasePreflight {
       if (arguments.length != 0) throw new IllegalArgumentException("usage: CasePreflight");
       Path root = Path.of("").toAbsolutePath().normalize();
       long started = System.nanoTime();
-      List<String> client = ManifestCaseKeys.clientClosure(root), server = ManifestCaseKeys.serverClosure(root);
+      List<String> client = CaseSelection.clientClosure(root), server = ManifestCaseKeys.serverClosure(root);
       int count = 0;
       for (String entry : List.of("vanilla/client-simulation", "1.2.5/vanilla/client-simulation",
           "vanilla/server-simulation", "1.2.5/vanilla/server-simulation")) {

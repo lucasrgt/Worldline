@@ -36,8 +36,12 @@ import java.util.stream.Stream;
  * </pre>
  */
 public final class ClientLockstep {
-  private static final List<String> CASE_LEDGER = List.of("CaseLedger", "CaseKeys", "CaseRun", "CaseEvents",
-      "CaseStore", "CaseCache", "CaseDurations", "CaseSuiteRun", "ManifestCaseKeys", "CaseDependencies");
+  private static final List<String> CASE_LEDGER = List.of("oracles/harness/CaseLedger.java",
+      "oracles/harness/CaseKeys.java", "oracles/harness/CaseRun.java", "oracles/harness/CaseEvents.java",
+      "oracles/harness/CaseStore.java", "oracles/harness/CaseCache.java", "oracles/harness/CaseDurations.java",
+      "oracles/harness/CaseSuiteRun.java", "oracles/harness/ManifestCaseKeys.java",
+      "oracles/harness/CaseDependencies.java", "oracles/harness/CaseSelection.java",
+      "oracles/harness/HarnessLayout.java");
 
   private ClientLockstep() {
   }
@@ -116,7 +120,7 @@ public final class ClientLockstep {
     sources.add(root.resolve("oracles/harness/ObservedHashes.java"));
     sources.add(root.resolve("oracles/harness/FreezeProof.java"));
     for (String ledger : CASE_LEDGER) // the per-case ledger (CaseSuiteRun) and its dependencies
-      sources.add(root.resolve("oracles/harness/" + ledger + ".java"));
+      sources.add(root.resolve(ledger));
     sources.add(root.resolve("oracles/server-simulation/ServerLockstepModConfig.java"));
     sources.add(root.resolve("oracles/server-simulation/ServerLockstepBridge.java"));
     Path output = root.resolve(".worldline/clientstep/runner");

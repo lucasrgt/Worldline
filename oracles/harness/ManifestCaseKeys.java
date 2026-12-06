@@ -157,18 +157,12 @@ final class ManifestCaseKeys {
     return List.copyOf(sources);
   }
 
-  /** The client lockstep runner, the harness sources it reaches and its entry point. */
-  static List<String> clientClosure(Path root) throws Exception {
-    List<String> closure = new ArrayList<>(runnerClosure(root, List.of("oracles/client-simulation/runner"),
-        List.of("oracles/harness", "oracles/server-simulation")));
-    closure.add("oracles/client-simulation/ClientLockstep.java");
-    return closure;
-  }
-
-  /** The server lockstep sources and the harness sources they reach. */
+  /**
+   * The server lockstep: every top-level harness source that {@code ServerLockstep} reaches by class name.
+   * Built from class names and {@link HarnessLayout} only, so OracleInputs reads no path from this file.
+   */
   static List<String> serverClosure(Path root) throws Exception {
-    return runnerClosure(root, List.of("oracles/server-simulation"), List.of("gate", "oracles/harness",
-        "oracles/server-simulation", "oracles/protocol"));
+    return new CaseKeys(root, null).closure(HarnessLayout.TOP_LEVEL, List.of("ServerLockstep"), BOOKKEEPING);
   }
 
   /** The cases of the {@code *.script} files in {@code directory}, ids prefixed with {@code prefix}. */

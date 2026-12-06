@@ -60,8 +60,15 @@ final class CaseSelection {
 
   /** The runner closure of a ledger-backed entry. */
   static List<String> closure(Path root, String entry) throws Exception {
-    return entry.endsWith("/client-simulation") ? ManifestCaseKeys.clientClosure(root)
-        : ManifestCaseKeys.serverClosure(root);
+    return entry.endsWith("/client-simulation") ? clientClosure(root) : ManifestCaseKeys.serverClosure(root);
+  }
+
+  /** The client lockstep runner, the top-level harness sources it reaches, and its entry point. */
+  static List<String> clientClosure(Path root) throws Exception {
+    List<String> closure = new ArrayList<>(ManifestCaseKeys.runnerClosure(root,
+        List.of("oracles/client-simulation/runner"), HarnessLayout.TOP_LEVEL));
+    closure.add("oracles/client-simulation/ClientLockstep.java");
+    return closure;
   }
 
   /** The ids of the cases whose key at {@code base} differs from their key now (or that are new). */

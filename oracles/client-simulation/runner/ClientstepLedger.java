@@ -32,7 +32,7 @@ final class ClientstepLedger {
 
   /** The harness sources the client runner reaches, and the runner itself. */
   static List<String> closure(Path root) throws Exception {
-    return ManifestCaseKeys.clientClosure(root);
+    return CaseSelection.clientClosure(root);
   }
 
   /**
