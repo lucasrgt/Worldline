@@ -12,12 +12,12 @@ import java.util.jar.JarFile;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Binds a TestKit release to exact deterministic archive contents. */
-public final class TestKitReleaseCheck {
+/** Binds a Playtest release to exact deterministic archive contents. */
+public final class PlaytestReleaseCheck {
     private static final Pattern VERSION = Pattern.compile(
             "private static final String VERSION = \\\"([^\\\"]+)\\\";");
-    private static final String LOCK = "playtest/release/testkit-artifacts.lock";
-    private TestKitReleaseCheck() { }
+    private static final String LOCK = "playtest/release/playtest-artifacts.lock";
+    private PlaytestReleaseCheck() { }
 
     public static void main(String[] arguments) {
         try {
@@ -27,39 +27,39 @@ public final class TestKitReleaseCheck {
                 validate(root, Path.of(arguments[1]).toAbsolutePath().normalize(), null); return;
             }
             if (arguments.length != 1 || !arguments[0].matches("testkit-v[0-9]+(?:[.][0-9]+){2}"))
-                throw new IllegalArgumentException("usage: TestKitReleaseCheck.java "
+                throw new IllegalArgumentException("usage: PlaytestReleaseCheck.java "
                         + "testkit-vX.Y.Z|--write-lock|--verify-directory DIR");
-            validate(root, root.resolve(".worldline/dist/testkit"), arguments[0]);
+            validate(root, root.resolve(".worldline/dist/playtest"), arguments[0]);
         } catch (Exception error) {
-            System.err.println("TestKit release check failed: " + error.getMessage()); System.exit(1);
+            System.err.println("Playtest release check failed: " + error.getMessage()); System.exit(1);
         }
     }
 
     private static void validate(Path root, Path output, String tag) throws Exception {
-        Properties release = load(root.resolve("playtest/release/testkit.properties"));
+        Properties release = load(root.resolve("playtest/release/playtest.properties"));
         String version = required(release, "version");
         require(tag == null || tag.equals(required(release, "tag")),
                 "tag does not match the release manifest");
-        require("release-ready".equals(release.getProperty("status")), "TestKit is not release-ready");
+        require("release-ready".equals(release.getProperty("status")), "Playtest is not release-ready");
         Matcher source = VERSION.matcher(Files.readString(
-                root.resolve("playtest/packaging/TestKitPackage.java"), StandardCharsets.UTF_8));
-        require(source.find() && version.equals(source.group(1)), "TestKit source version drifted");
+                root.resolve("playtest/packaging/PlaytestPackage.java"), StandardCharsets.UTF_8));
+        require(source.find() && version.equals(source.group(1)), "Playtest source version drifted");
         Properties lock = load(root.resolve(LOCK));
         require("1".equals(lock.getProperty("schema")) && version.equals(lock.getProperty("version")),
-                "TestKit artifact lock version drifted");
+                "Playtest artifact lock version drifted");
         List<String> artifacts = List.of("api", "runner", "provider");
         for (String artifact : artifacts) verify(output, lock, artifact);
         require(lock.size() == 17 + artifacts.stream().mapToInt(artifact ->
                         integer(lock, "artifact." + artifact + ".entry.count")).sum(),
-                "unexpected TestKit artifact lock entries");
+                "unexpected Playtest artifact lock entries");
         try (var paths = Files.list(output)) {
             List<String> jars = paths.filter(path -> path.getFileName().toString().endsWith(".jar"))
                     .map(path -> path.getFileName().toString()).sorted().toList();
             require(jars.equals(artifacts.stream().map(artifact ->
                     required(lock, "artifact." + artifact + ".file")).sorted().toList()),
-                    "unexpected TestKit release artifacts: " + jars);
+                    "unexpected Playtest release artifacts: " + jars);
         }
-        System.out.println("WORLDLINE_TESTKIT_RELEASE=PASS version=" + version
+        System.out.println("WORLDLINE_PLAYTEST_RELEASE=PASS version=" + version
                 + " api.classes=" + required(lock, "artifact.api.class.count")
                 + " runner.classes=" + required(lock, "artifact.runner.class.count")
                 + " provider.classes=" + required(lock, "artifact.provider.class.count"));
@@ -92,18 +92,18 @@ public final class TestKitReleaseCheck {
     }
 
     private static void writeLock(Path root) throws Exception {
-        String version = required(load(root.resolve("playtest/release/testkit.properties")), "version");
-        Path output = root.resolve(".worldline/dist/testkit");
+        String version = required(load(root.resolve("playtest/release/playtest.properties")), "version");
+        Path output = root.resolve(".worldline/dist/playtest");
         TreeMap<String, String> rows = new TreeMap<>();
         rows.put("schema", "1"); rows.put("version", version);
         capture(output.resolve("worldline-test-api-" + version + ".jar"), rows, "api");
         capture(output.resolve("worldline-test-runner-" + version + ".jar"), rows, "runner");
         capture(output.resolve("worldline-test-provider-b173-server-lifecycle-" + version + ".jar"),
                 rows, "provider");
-        StringBuilder text = new StringBuilder("# Exact deterministic Worldline TestKit artifacts\n");
+        StringBuilder text = new StringBuilder("# Exact deterministic Worldline Playtest artifacts\n");
         rows.forEach((key, value) -> text.append(key).append('=').append(value).append('\n'));
         Files.writeString(root.resolve(LOCK), text, StandardCharsets.UTF_8);
-        System.out.println("WORLDLINE_TESTKIT_ARTIFACT_LOCK=WRITTEN");
+        System.out.println("WORLDLINE_PLAYTEST_ARTIFACT_LOCK=WRITTEN");
     }
 
     private static void capture(Path path, TreeMap<String, String> rows, String artifact)

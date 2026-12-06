@@ -14,20 +14,20 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 import java.util.stream.Stream;
 
-/** Builds deterministic ignored TestKit 0.x authoring and runner distributions. */
-public final class TestKitPackage {
+/** Builds deterministic ignored Playtest 0.x authoring and runner distributions. */
+public final class PlaytestPackage {
     private static final String VERSION = "0.3.1";
-    private static final String GROUP = "io.github.lucasrgt.worldline";
+    private static final String GROUP = "org.lazuria";
     private static final List<String> API = Arrays.asList("api", "extensions", "testmodel", "testapi");
     private static final List<String> RUNNER = Arrays.asList("optimization", "projectconfig", "api", "extensions", "invariants",
             "semantics", "trace", "kernel", "reproduction", "mods", "analysis", "modtest",
             "minimization", "testmodel", "testapi", "testkit", "cli");
-    private TestKitPackage() {}
+    private PlaytestPackage() {}
 
     public static void main(String[] arguments) throws Exception {
-        if (arguments.length > 1) throw new IllegalArgumentException("usage: TestKitPackage.java [output]");
+        if (arguments.length > 1) throw new IllegalArgumentException("usage: PlaytestPackage.java [output]");
         Path root = Paths.get("").toAbsolutePath().normalize();
-        Path output = root.resolve(arguments.length == 0 ? ".worldline/dist/testkit" : arguments[0])
+        Path output = root.resolve(arguments.length == 0 ? ".worldline/dist/playtest" : arguments[0])
                 .normalize();
         require(output.startsWith(root.resolve(".worldline")), "output must stay under .worldline");
         Path classes = root.resolve(".worldline/build/classes");
@@ -57,7 +57,7 @@ public final class TestKitPackage {
                 "exit $LASTEXITCODE"), StandardCharsets.UTF_8);
         Files.write(output.resolve("worldline-test.cmd"), Arrays.asList("@echo off",
                 "java -jar \"%~dp0" + runner.getFileName() + "\" %*"), StandardCharsets.US_ASCII);
-        System.out.println("WORLDLINE_TESTKIT_PACKAGE=PASS");
+        System.out.println("WORLDLINE_PLAYTEST_PACKAGE=PASS");
         System.out.println("api=" + api); System.out.println("runner=" + runner);
         System.out.println("provider=" + provider);
         System.out.println("api.sha256=" + apiHash);
