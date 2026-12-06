@@ -132,8 +132,39 @@ written. It writes three files:
 
 `evidence/b1.7.3/vanilla/protocol/suite.tsv` has one row per frozen server scenario:
 `smoke`, `runner`, `signature`, `signal`, separated by tabs, after two `#` comment lines and a
-header line. `--qualify protocol` replays all qualified suite runners and writes
-`receipt.properties` beside the suite.
+header line. `--qualify protocol` replays the suite rows against the official server JAR, records
+each row in `ledger.tsv` and writes `receipt.properties` beside the suite.
+
+## Protocol ledger
+
+`evidence/b1.7.3/vanilla/protocol/ledger.tsv` holds the latest result of each suite row:
+`row`, `result`, `key`, `commit`, `game.jdk`, `time`, `attempts`, `detail`, separated by tabs,
+after two `#` comment lines and a header line. It is committed but sits outside the PIN, so a run
+never changes a frozen hash.
+
+- **Input key.** A row's key is a SHA-256 over its `smokes/<id>/` files, the shared inputs, the
+  official server JAR hash from `artifacts/minecraft-b1.7.3-server.properties` and the game JDK.
+  The shared inputs are the entry's `producers` without `suite.tsv`, `tools/smoke/`,
+  `tools/toolchains/`, `tools/harness/protocol-adapters/`, the b1.7.3 client and RetroMCP
+  descriptors, `mappings/b1.7.3/`, `docs/architecture/layers.properties`, and every top-level
+  harness source that `ExternalConformance.java` reaches by class name. Files enter by path and git
+  blob id. The ledger and receipt classes are left out: they record results and never produce them.
+- **Replay.** `--qualify protocol` skips a row whose entry is `PASS` under its current key and
+  replays every missing, failed, flaky or stale row. `WORLDLINE_QUALIFY_FORCE=1` replays all
+  selected rows. A stopped run keeps every row it finished, so the next run resumes.
+- **Record.** Each row is written the moment it finishes. A row that fails is replayed alone up to
+  `WORLDLINE_QUALIFY_RETRIES` more times (default 2). A first-attempt pass is `PASS`, a later pass
+  is `FLAKY`, no pass is `FAIL`; `attempts` lists every attempt and `detail` the last failure.
+- **Seal.** `receipt.properties` is derived from the whole ledger, not from one run. `passed`,
+  `flaky` and `failed` count rows whose entry has the current key, `stale` rows whose entry has
+  another key, `missing` rows with no entry. `sealed=true` only when every suite row is `PASS`. A
+  `FLAKY` row keeps the seal open and is replayed by the next run; it never discards other rows.
+- **Subsets.** `WORLDLINE_QUALIFY_ONLY` narrows the rows a run may replay. Only those entries
+  change, and the receipt still states every row.
+- **Import.** `java tools/harness/Gate.java --qualify-import REPORT COMMIT GAME-JDK` records each
+  `PASS` row of an earlier run's `.worldline/external-conformance/report.tsv` under the row's key at
+  `COMMIT`. A row whose inputs changed since then is recorded but counts as stale. An entry that
+  already has the current key is kept.
 
 Every scenario boots its own official server in a fresh workspace. This is the isolation
 contract: a scenario may share a server with others only if its descriptor says
