@@ -35,6 +35,10 @@ public final class MapDataContentSmoke {
     B173WireClient loader = new B173WireClient("127.0.0.1", port, LOADER, timeout);
     B173WireClient actor = new B173WireClient("127.0.0.1", port, ACTOR, timeout);
     try {
+      // A new world searches for spawn with an unseeded random walk from 0:0 and generates the
+      // start region around wherever the walk stops. Seeding level.dat first keeps both the walk
+      // and the start region fixed, so chunk population order cannot vary between runs.
+      B173LevelDatSpawn.seed(workspace.resolve("world/level.dat"), seed, 4, 60, 4);
       creator.boot();
       creator.close();
       B173LevelDatSpawn.patch(workspace.resolve("world/level.dat"), 4, 60, 4);
