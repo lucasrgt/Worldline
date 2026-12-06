@@ -109,7 +109,8 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Debugging failing tests](guides/playtest/learn/debugging-tests.md): reading a failure, running one test, usual causes and tools
 - [Writing tests with AI](guides/playtest/learn/writing-tests-with-ai.md): context, prompts, reviewing and common mistakes
 - [Setup and teardown](guides/playtest/learn/setup-and-teardown.md): hooks by scope, their order and saving evidence on failure
-- [Worlds and fixtures](guides/playtest/learn/worlds-and-fixtures.md): seeds, structure and code fixtures, rotations, sealed areas
+- [Worlds and fixtures](guides/playtest/learn/worlds-and-fixtures.md): seeds, structure and code fixtures, named and group fixtures
+- [Rotations and sealed areas](guides/playtest/learn/rotations-and-sealed-areas.md): four rotations, `--verify` across seeds and sealed fixtures
 - [Environments and batches](guides/playtest/learn/environments-and-batches.md): named world conditions and tests that share a world
 - [World actions](guides/playtest/learn/world-actions.md): use blocks, redstone, breaking with tools, forced ticks and spawning
 - [Client input](guides/playtest/learn/client-input.md): keys, typing, cursor, scroll, screens and buttons
