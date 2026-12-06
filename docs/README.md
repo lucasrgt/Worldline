@@ -38,7 +38,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest Java spec API](reference/playtest/api-reference/java-api.md): specs, `TestContext`, assertions, selectors, UI and providers
 - [Playtest UI, providers and runner](reference/playtest/api-reference/ui-and-runtime-api.md): the UI tree, waits, runtime providers and `TestRunner`
 - [Playtest CLI](reference/playtest/api-reference/cli.md): Gradle tasks, `playtest` commands, run options and exit codes
-- [Playtest scenario and trace formats](reference/playtest/api-reference/file-formats.md): `.scenario` files (`playtest-scenario 1`), and today's `worldline-scenario 2`, compiled targets and `worldline-diff`
+- [Playtest scenario and trace formats](reference/playtest/api-reference/file-formats.md): `.scenario` files (`playtest-scenario 1`), `.fixture` files, and today's `worldline-scenario 2`, compiled targets and `worldline-diff`
 - [Playtest project files](reference/playtest/api-reference/project-files.md): snapshots, artifacts and reports
 - [Playtest scenario API](reference/playtest/api-reference/scenario-api.md): building, parsing and running scenarios from your own Java tools
 - [Playtest Gradle plugin](reference/playtest/api-reference/gradle-plugin.md): the 2.0 tasks and `playtest {}` block, and today's tasks, extension and discovery
