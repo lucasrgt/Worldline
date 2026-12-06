@@ -1,0 +1,182 @@
+---
+title: Ticking the game
+description: Move the game forward tick by tick, assert on values that change over time with within, atTick and throughout, check at the end or on every tick, and chain waits with sequences.
+status: draft
+since: 2.0
+order: 2
+---
+
+# Ticking the game
+
+Move the game forward one tick at a time and assert on things that take time: a sapling growing, a furnace
+finishing, a machine that must never overheat. A tick is one step of the game loop, 1/20 of a second in normal play.
+
+## The game moves only when you tick it
+
+`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. Between your calls,
+the game is stopped. `ctx.tick()` runs one tick and `ctx.tick(n)` runs `n`:
+
+```java
+test("water flows one block in 5 ticks", game().run(ctx -> {
+    // Arrange
+    ctx.setBlock(pos(8, 65, 8), Blocks.FLOWING_WATER);
+
+    // Act
+    ctx.tick(5);
+
+    // Assert
+    expect(ctx.at(pos(9, 65, 8))).toBe(Blocks.FLOWING_WATER.meta(1));
+}));
+```
+
+With the same seed and the same calls, every run reaches the same state on every machine. A test that passes once
+passes every time. What makes this hold, and what breaks it, is on [determinism](../workflow/determinism.md).
+
+`ctx.ticks()` returns how many ticks the test has run. It starts at 0 when the body starts.
+
+## Wait for a value with within
+
+Exact tick counts make a test brittle: if a tree grows at tick 1,903 today, a change in your mod can move it to
+tick 1,950 without anything being wrong. `within(n)` ticks until the assertion passes, up to `n` ticks:
+
+```java
+test("a sapling grows into a tree", game().seed(173).run(ctx -> {
+    // Arrange
+    ctx.setBlock(pos(8, 65, 8), Blocks.SAPLING);
+
+    // Act and assert
+    expect(() -> ctx.at(pos(8, 65, 8))).within(2400).toBe(Blocks.LOG);
+}));
+```
+
+Pass the value as a lambda, `() -> ctx.at(...)`, so Playtest can read it again after every tick. The check runs
+before the first tick and after each one, and the test goes on from the tick where it passed. When it never passes,
+the failure shows the last value:
+
+```playtest-output
+ FAIL SaplingSpec > a sapling grows into a tree
+ did not pass within 2400 ticks
+
+ - Expected  b1.7.3:log [17:0]
+ + Received  b1.7.3:sapling [6:8] at tick 2400
+
+ ❯ SaplingSpec.java:7
+
+ Seed  173    Tick  2400
+```
+
+## Check one tick with atTick
+
+`atTick(t)` ticks until `ctx.ticks()` is `t`, then checks once. Use it when the exact tick is the behaviour, such as
+a repeater delay:
+
+```java
+test("a 4-tick repeater powers the wire on tick 8", game().run(ctx -> {
+    // Arrange
+    ctx.setBlock(pos(8, 65, 8), Blocks.REPEATER.meta(12));
+
+    // Act
+    ctx.pulseRedstone(pos(7, 65, 8), 10);
+
+    // Assert
+    expect(() -> ctx.at(pos(9, 65, 8))).atTick(8).toBe(Blocks.REDSTONE_WIRE.meta(15));
+}));
+```
+
+A tick that has already passed fails with `tick 8 is in the past; the test is at tick 12`.
+
+## Check every tick with throughout
+
+`throughout(n)` ticks `n` times and checks after every tick. The failure names the first tick that broke the rule,
+which is where to start looking:
+
+```java
+test("the reactor never melts its casing", game().run(ctx -> {
+    // Arrange
+    ctx.setBlock(pos(8, 65, 8), block("examplemod:reactor"));
+
+    // Act and assert
+    expect(() -> ctx.at(pos(8, 66, 8))).throughout(1200).toBe(block("examplemod:casing"));
+}));
+```
+
+```playtest-output
+ FAIL ReactorSpec > the reactor never melts its casing
+ broke at tick 731 of 1200
+
+ - Expected  examplemod:casing
+ + Received  b1.7.3:lava [10:0]
+
+ ❯ ReactorSpec.java:7
+
+ Seed  173    Tick  731
+```
+
+## Check at the end or on every tick
+
+`expectAtEnd` checks once, when the test body returns, however many ticks it ran:
+
+```java
+test("the vacuum leaves no items on the ground", game().run(ctx -> {
+    expectAtEnd(() -> ctx.entities(Entities.ITEM)).toBeEmpty();
+    ctx.setBlock(pos(8, 65, 8), block("examplemod:vacuum"));
+    ctx.spawnItem(Items.COAL, 3, pos(10, 65, 8));
+    ctx.tick(100);
+}));
+```
+
+`ctx.onEachTick` runs a check after every tick from then on, including the ticks that `within`, `atTick` and
+`throughout` run. Use it for rules that hold for the whole test:
+
+```java
+ctx.onEachTick(() -> expect(ctx.player()).hasHealth(20));
+```
+
+A failure in either names the tick, like `throughout`.
+
+## Chain waits with a sequence
+
+A sequence is a list of steps that run in order, each one after the last has finished. It suits machines that move
+through stages:
+
+```java
+test("the door opens and closes", game().run(ctx -> {
+    // Arrange
+    Pos lever = pos(7, 65, 8);
+    Pos door = pos(8, 65, 8);
+    ctx.setBlock(door, Blocks.IRON_DOOR);
+    ctx.setBlock(lever, Blocks.LEVER.meta(1));
+
+    // Act and assert
+    ctx.sequence()
+        .run(() -> ctx.toggleLever(lever))
+        .waitUntil(() -> expect(ctx.at(door)).toBe(Blocks.IRON_DOOR.meta(4)), 5)
+        .idle(20)
+        .run(() -> ctx.toggleLever(lever))
+        .waitUntil(() -> expect(ctx.at(door)).toBe(Blocks.IRON_DOOR), 5);
+}));
+```
+
+| Step | Does |
+| --- | --- |
+| `run(action)` | Runs the action without ticking |
+| `idle(n)` | Ticks `n` times |
+| `waitUntil(check, max)` | Ticks until the check passes, up to `max` ticks |
+| `thenExpect(check)` | Checks once, without ticking |
+
+Each step runs as soon as you chain it. When one fails, the failure names it:
+
+```playtest-output
+ FAIL DoorSpec > the door opens and closes
+ step 5 of 5 (waitUntil) did not pass within 5 ticks
+
+ - Expected  b1.7.3:iron_door [71:0]
+ + Received  b1.7.3:iron_door [71:4] at tick 27
+
+ ❯ DoorSpec.java:16
+```
+
+## Next
+
+- [Setup and teardown](setup-and-teardown.md)
+- [Determinism](../workflow/determinism.md)
