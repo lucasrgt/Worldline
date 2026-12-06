@@ -5,8 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Orchestrates 2-client multi-client wire sessions using one dedicated server JVM and one
- * single-JVM dual-client host ({@code WireMultiHost}, max 2 concurrent game processes total)
+ * Orchestrates multi-client wire sessions using one dedicated server JVM and one single-JVM
+ * client host ({@code WireMultiHost} or {@code WireMultiRareHost} with two clients,
+ * {@code WireMultiCrowdHost} with sixteen; max 2 concurrent game processes total)
  * synchronized per tick through {@code WireTickServer} and {@link WireRecorder}.
  */
 final class WireMultiRunner {
@@ -23,21 +24,19 @@ final class WireMultiRunner {
     WireEvidence.deleteTree(runDir);
     Files.createDirectories(runDir);
     Path serverDir = runDir.resolve("server");
-    Path stateC1 = runDir.resolve("client-c1-state.txt");
-    Path stateC2 = runDir.resolve("client-c2-state.txt");
+    int clients = WireSessions.clients(session);
     List<WirePacket> captured;
     List<String> proxyErrors;
-    GameSlots.Reservation slots = GameSlots.reserve(2, "wire two-client session " + tag); // server, host
+    GameSlots.Reservation slots = GameSlots.reserve(2, "wire " + clients + "-client session " + tag); // server, host
     try (WireServerHandle server = serverSpec == null
         ? WireServerHandle.startOfficial(serverDir, classesDir, serverJar, fixtureWorld,
             game, session, !freeRunning, 60, twin, arm)
         : WireServerHandle.startExternal(serverDir, serverSpec, fixtureWorld, game, session, steppedServer);
-        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, 2);
+        WireRecorder recorder = new WireRecorder("127.0.0.1", server.port(), protocol, clients);
         WireStepRelay relay = server.stepPort() > 0 ? new WireStepRelay(server.stepPort()) : null) {
       recorder.start();
       int exit = runDualClientHost(classesDir, clientJar, game, session, "127.0.0.1",
-          recorder.listenPort(), relay == null ? 0 : relay.port(), stateC1, stateC2, runDir,
-          clientTimeout, twin);
+          recorder.listenPort(), relay == null ? 0 : relay.port(), runDir, clientTimeout, twin);
       recorder.awaitFinished(exit == 0 ? 15 : 2);
       captured = relay != null ? WireStepRelay.tag(recorder.packets(), relay)
           : recorder.packetsWithArrivalTicks();
@@ -53,19 +52,23 @@ final class WireMultiRunner {
     } finally {
       slots.close();
     }
-    String combinedState = "[C1]\n" + readState(stateC1) + "[C2]\n" + readState(stateC2);
+    StringBuilder combinedState = new StringBuilder();
+    for (int i = 1; i <= clients; i++)
+      combinedState.append("[C").append(i).append("]\n")
+          .append(readState(runDir.resolve("client-c" + i + "-state.txt")));
     WireEvidence.deleteTree(runDir);
-    WireNormalizer.Result norm = WireMultiNormalizer.normalize(captured, protocol, game);
-    return new WireRunner.SessionRun(captured, norm, combinedState, proxyErrors);
+    WireNormalizer.Result norm = WireMultiNormalizer.normalize(captured, protocol, game, clients);
+    return new WireRunner.SessionRun(captured, norm, combinedState.toString(), proxyErrors);
   }
 
   private static int runDualClientHost(Path classesDir, Path clientJar, String game,
-      String session, String host, int port, int stepPort, Path stateC1, Path stateC2,
-      Path runDir, int clientTimeout, TwinJava twin) throws Exception {
+      String session, String host, int port, int stepPort, Path runDir, int clientTimeout,
+      TwinJava twin) throws Exception {
     boolean is125 = "1.2.5".equals(game);
     String clientClasses = is125 ? "client125" : "client";
     String sessionClass = is125 ? "OfficialClient125MultiSession" : "OfficialClientMultiSession";
-    String hostMain = "rare-multi".equals(session) ? "WireMultiRareHost" : "WireMultiHost";
+    String hostMain = WireSessions.isCrowd(session) ? "WireMultiCrowdHost"
+        : "rare-multi".equals(session) ? "WireMultiRareHost" : "WireMultiHost";
     String sep = java.io.File.pathSeparator;
     String peerCp = classesDir.resolve(clientClasses) + sep
         + classesDir.resolve("sync") + sep
@@ -88,7 +91,12 @@ final class WireMultiRunner {
     cmd.addAll(List.of(
         "-cp", hostCp,
         hostMain, peerCp, sessionClass, host, Integer.toString(port),
-        Integer.toString(stepPort), stateC1.toString(), stateC2.toString()));
+        Integer.toString(stepPort)));
+    if (WireSessions.isCrowd(session))
+      cmd.add(runDir.toString());
+    else
+      cmd.addAll(List.of(runDir.resolve("client-c1-state.txt").toString(),
+          runDir.resolve("client-c2-state.txt").toString()));
     ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(runDir.toFile()).inheritIO();
     TwinJava.stripDisplay(pb);
     Process proc = GameSlots.start(pb, "wire two-client host");

@@ -212,6 +212,7 @@ final class HarnessRelease8Check {
         u("wire-multihost", List.of("wire-sync"), none,
             "tools/harness/wire/launcher/WireMultiHost.java",
             "tools/harness/wire/launcher/WireMultiRareHost.java",
+            "tools/harness/wire/launcher/WireMultiCrowdHost.java",
             "tools/harness/wire/launcher/WireMultiPeer.java"),
         u("wire-server", ws, List.of(bSrv), "tools/harness/wire/server"),
         u("wire-server125", ws, List.of(mSrv), "tools/harness/wire/server125"),

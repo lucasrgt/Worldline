@@ -12,7 +12,7 @@ final class LockstepPlayerInputs {
       "move", "look", "movelook", "flying", "steer", "slot", "dig-start", "dig-finish",
       "dig-status", "drop", "place", "use-air", "attack", "interact", "click", "close",
       "respawn", "chat", "sneak", "wake", "swing", "sign", "pset", "pitem", "pspawn",
-      "enchant", "stop-use", "sprint", "creative-slot", "abilities", "tp", "mpkt"));
+      "enchant", "stop-use", "sprint", "creative-slot", "abilities", "tp", "mpkt", "eof"));
 
   private final LockstepGame game;
   private final List<LockstepClient> clients;
@@ -41,6 +41,15 @@ final class LockstepPlayerInputs {
     LockstepScript.require(index >= 0 && index < clients.size(), "no client " + index);
     LockstepClient client = clients.get(index);
     StringBuilder line = new StringBuilder("i ").append(op[0]).append(' ').append(index);
+    if (op[0].equals("eof")) { // the socket closes without Packet255, in any state, as a crashed client's does
+      boolean open = client.state != LockstepClient.State.CLOSED;
+      if (open) { // the reader meets the end of the stream; packets the client had not sent are lost
+        client.connection.inbox.clear();
+        client.connection.shutdown("disconnect.endOfStream", new Object[0]);
+        client.state = LockstepClient.State.CLOSED;
+      }
+      return line.append(open ? " 1" : " 0").toString();
+    }
     if (!client.playing())
       return line.append(" 0").toString();
     int bx = LockstepClient.floor(client.x), by = LockstepClient.floor(client.y),

@@ -39,7 +39,7 @@ processes (`OfficialLockstepMain`, compiled against the untouched server JAR nam
 byte-identical. Two runs per twin prove run-to-run determinism; mapped against official proves the
 driver does not depend on decompiler artifacts. After agreement one copy is kept at
 `.worldline/lockstep/<name>.trace`; the other runs and their world directories are deleted.
-`verify` of the <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> vanilla evidence scripts runs four processes per case under the shared 8-slot
+`verify` of the <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> vanilla evidence scripts runs four processes per case under the shared 8-slot
 host pool (`WORLDLINE_LOCKSTEP_PROCESSES=2`, `WORLDLINE_LOCKSTEP_PARALLEL=1..4`).
 
 ## Layout
@@ -120,6 +120,7 @@ Inputs are `@ TICK OP ...`; `x`/`z` are relative to the spawn point and `y` is a
 | Op | Effect |
 | --- | --- |
 | `set x y z id meta` | `setBlockAndMetadataWithNotify` |
+| `fill x1 y1 z1 x2 y2 z2 id meta` | `set` on every cell of the box (at most 65,536), x outermost, then z, then y, each ascending; `y1` and `y2` are absolute. The echo is `i fill <box> id meta <cells changed> <1 when any changed>` |
 | `fluid x y z water\|lava` | `setBlockAndMetadataWithNotify(8 or 10, 0)`, the bucket's write |
 | `use x y z side item count damage` | puts that stack in the hand, `ItemInWorldManager.activeBlockOrUseItem`, then empties the hand if the use used the stack up, as `NetServerHandler.handlePlace` does; the stack stays in the hand and the per-tick container sync sends it to the client |
 | `ignite x y z side` | `use` with flint and steel (259) |
@@ -248,7 +249,9 @@ sends within the tick, so 1.2.5 scripts need no slack.
 ### Script format (`lockstep-script 2`)
 
 Additional header keys: `nether-rand-seed`, `nether-dist-seed` (required), `nether 0|1`, `pvp 0|1`
-(default 1), `time T`, `rain T R`, `thunder T R` and `spawn X Y Z`. There is no `difficulty` key:
+(default 1), `max-players N` (1..256, default 20, written to `server.properties`; the server
+refuses a login once `N` players are online), `time T`, `rain T R`, `thunder T R` and
+`spawn X Y Z`. There is no `difficulty` key:
 Beta 1.7.3 `initWorld` sets `difficultySetting` to `spawn-monsters ? 1 : 0` and nothing else
 writes it, so a script with one is rejected. `anchor` is `none` or `client`; `preload` must be 196.
 
@@ -271,10 +274,17 @@ with ` dim=<dim>` before its result flag; an overworld echo has no suffix.
 Client inputs are `@ TICK OP P ...` with `P` the client index (the anchor is 0 when present).
 Block offsets `dx dy dz` are relative to the client's feet cell.
 
+Ranges keep crowd scripts short; the parser expands them, so the driver and the trace see one
+input per value. A tick field `A..B` or `A..B/S` repeats the line on ticks `A`, `A+S`, ... up to
+`B` (step 1 without `/S`). In a version-2 or later script a client field `A..B` repeats a client
+input for clients `A` to `B` in ascending order; `login A..B name op` logs in `nameA` .. `nameB`.
+Expanded inputs take the place of their line among the inputs of each tick.
+
 | Op | Packet or effect |
 | --- | --- |
 | `login P name op` | new connection; `op 1` runs `opPlayer` first. `anchor` is reserved |
 | `logout P` | `Packet255KickDisconnect` |
+| `eof P` | the client's socket closes without `Packet255`: packets it had queued are lost and the server's reader calls `networkShutdown("disconnect.endOfStream")`, which `processReadPackets` hands to the handler's `handleErrorMessage`. It acts in every connection state (also during login) and echoes 0 once the connection is closed |
 | `move P dx dy dz ground` / `look P yaw pitch ground` / `movelook P dx dy dz yaw pitch ground` / `flying P ground` | `Packet11` / `12` / `13` / `10` |
 | `steer P mx mz yaw pitch` | riding `Packet13` (y and stance -999) |
 | `slot P n` | `Packet16BlockItemSwitch` |
@@ -338,7 +348,7 @@ packet codec (`Packet.readPacket`), echoing `i mpkt P <channel> <wire-bytes> <sh
 ### Trace format (`lockstep-trace 2`)
 
 As version 1, plus `seeds2 nether-rand=.. nether-dist=..`, `config2 nether=.. pvp=.. time=..
-rain=.. thunder=..`, `spawn-1 x y z` (nether spawn), and no `anchor` line for a client anchor. With
+rain=.. thunder=..` (ending in ` max-players=N` when the script sets another value than 20), `spawn-1 x y z` (nether spawn), and no `anchor` line for a client anchor. With
 `nether 1` every tick (and the setup) adds a nether section after the overworld lines:
 `w -1 <summary>`, its `c+`/`c-`/`b`/`e` lines, its `h` lines at setup and its `d` lines. Then one
 line per client in index order:
@@ -922,6 +932,13 @@ JVM-wide `Math.random()` sequence from `math-seed`.
 | `save-cycles` | Two clients, 3,200 ticks (`digest-every 200`, `observe-every 20`, fresh world): `alice` builds an outpost 256 blocks east of spawn (outside `+-128` spawn protection and `bob`'s 10-chunk radius) with chest, smelting furnace (`61->62`), sign, dispenser, tuned note block, mob spawner, three minecart types, saddled pig, sheep, tamed wolf, creeper, boat, dropped item, and active repeater clocks; six `/save-all` + `logout` + 341-chunk unload + `/save-off`/`/save-on` + `login` + McRegion reload cycles plus movement-driven unload/reload | pending reseal |
 | `rare-events` | Two clients, 12,000 ticks (`digest-every 1000`, `observe-every 40`, biome-border seed `17320110808`, level.dat `spawn -132 64 -165`, `time 13500`, `rain 12000 1`, `thunder 12000 1`): real `World.doRandomUpdateTicks` lightning strike at `(-134, 64, -35)` charging two creepers and converting two pigs to `PigZombie`, two natural `1%` `SpawnerAnimals` Spider Jockeys, six `1/8` and one `1/256` (4-chicken) `EntityEgg` hatches, `TileEntityMobSpawner` pig cycles, oak/spruce/birch sapling growth to full trees, wheat maturity (stage 7), and natural snow and ice formation | pending reseal |
 | `float-drift` | Three clients, 6,000 ticks (`mobs=0`, `digest-every 500`, `observe-every 25`, fresh world): sustained 3D minecart roller-coaster loop (powered, curved, sloped, and detector rails) with ridden and unridden carts, fueled furnace minecart on a parallel oval loop, player-steered and current-driven boats in a water basin, and 30 waves of falling sand (torch/slab), cobweb-slowed falling gravel (`fallTime > 100`), and ballistic bow arrows | pending reseal |
+| `mp-crowd-spawns-64` | 64 clients, 260 ticks (`max-players 64`): 32 log in together and stay where the server spawns them, 32 log in in the same tick and are sent to pads on an 8 x 4 grid 64 blocks apart, pace there, then return in two groups of 16 to one platform beside spawn | `deb1b4a13b794eef5981277aa9df1699f865d840984e18795fd56c84b10a8e90` |
+| `mp-crowd-march-32` | 32 clients, 380 ticks: two squads of 16 march 210 blocks east and north on sky roads at 1.4 blocks a tick and back, across chunk borders, out of each other's view and into it again | `0de132f5112a61469d821fcf5797148a7b1602c8f72d43f133c0749edd0cf6c5` |
+| `mp-crowd-mobfarm-32` | 32 clients, 400 ticks from dusk: a ring of sword-holding players around three waves of 48 mobs and the night spawner, each attacking the nearest mob of a rotating type | `6d39668ccb9bd613b4ae8c67b00cfe763a4151674c1aa0b5a5eedc9e02f7d3fa` |
+| `mp-crowd-pvp-32` | 32 clients, 320 ticks: a glass-walled arena with swords, window-equipped iron armor and eight archers; deaths drop whole inventories, rounds every 60 ticks respawn and return everyone | `76241f44370d6822f1dd25bf681c1fa19f762b023f5eb62acdefb393c09aae0a` |
+| `mp-crowd-containers-16` | 16 clients, 420 ticks: each places a double chest and a furnace, fills the chest by window clicks and smelts iron; then all 16 keep one double chest open, one loses its connection with a stack on its cursor and one breaks the chest | `8527362f0cd136deccb1885f5ac2c71aae50e3a0ae6475555c0974bcfc8242c8` |
+| `mp-crowd-churn-64` | 80 connections, 330 ticks (`max-players 64`): staggered logins and logouts, mid-action disconnects, reconnections, full-server refusals, a command-line whitelist, ban, pardon, kick and a second login under an online name | `ef5c7454e9a2adc1da4b864c20b54bd25b9d103ae9b41ba5edec576e4db749ec` |
+| `mp-crowd-join-64` | 66 connections, 220 ticks (`max-players 64`): 63 players log in in one tick, then a 64th joins and walks through them; a 65th is refused while 64 are online and accepted once one has left | `1fee0860af1e5838187cc58b333c900b4f936892595cc621614865d7ea118bb0` |
 
 `m1-world.trace` (about 1.5 MB) is published next to its script; the others are frozen by hash.
 `m1-world` exercises worldgen scheduled ticks (about 235,000 pending at setup), lava and water
@@ -934,6 +951,62 @@ javadoc for the activity list), all retimed by `LockstepRetime` for the writer s
 committed as text, so changing the generator never changes frozen evidence; regenerate and
 refreeze deliberately. Today's generator writes `generated-17320110900` again for its seed (apart
 from the spawn line); the five older suites came from an earlier generator.
+
+### Crowd cases (`mp-crowd-*`)
+
+The seven crowd cases run 16, 32 and 64 socketless clients on the official server and its
+mapped twin with the same driver as every other version-2 case. They use the crowd inputs:
+`max-players 64` (above the server's default 20), tick and client ranges, `fill` for sky
+platforms at y 100 (above any terrain of seed `17320110707`, so players stand and walk on known
+ground), and `eof`. A teleported client echoes the server's `Packet13` with `onGround` false and
+keeps it, so each `tp` is followed two ticks later by `flying P 1`, as the vanilla client's next
+physics tick would claim the ground; without it the server's player stays airborne and digs at a
+fifth of its speed.
+
+What the traces show:
+
+- Each new player is sent one `MapChunk` per tick while fewer than 4 wait, so a player that keeps
+  moving never holds its full 21 x 21 view; the squads of `mp-crowd-march-32` leave chunks past
+  the 128-block spawn keep unloaded and saved behind them.
+- The joining player of `mp-crowd-join-64` reaches the socket with 997 packets in one tick: its
+  chunks, 63 `NamedEntitySpawn` and their equipment.
+- A login with 64 players online is refused with `The server is full!`. The full-server check
+  runs before the check for a player of the same name, so a second login under an online name is
+  refused while the server is full and kicks the first one only below the limit.
+- `whitelist on` from the console writes `white-list` to `server.properties` but does not enforce
+  it: `ServerConfigurationManager.whiteListEnforced` is read once, in its constructor, so a player
+  not on the list still joins until the server restarts.
+- `eof` during a login closes the `NetLoginHandler` without a player; `eof` while digging, with a
+  chest open and a stack on the cursor, or in the air removes the player through
+  `handleErrorMessage`, and the same names log in again later.
+
+Coverage (JaCoCo 0.8.12 over the official server JAR, 59-run aggregate before, 66-run after; the
+crowd classes have no other entries in the unreachable ledger than the two shown):
+
+| Class | Branches before | Branches after | Reachable |
+| --- | --- | --- | --- |
+| `EntityTracker` | 57 / 60 | 57 / 60 | 60 |
+| `EntityTrackerEntry` | 122 / 136 | 122 / 136 | 136 |
+| `PlayerManager` | 47 / 50 | 47 / 50 | 50 |
+| `PlayerInstance` | 47 / 52 | 47 / 52 | 52 |
+| `ServerConfigurationManager` | 57 / 90 | 62 / 90 | 90 |
+| `NetServerHandler` | 190 / 226 | 190 / 226 | 226 |
+| `NetLoginHandler` | 7 / 16 | 9 / 16 | 16 |
+| `NetworkListenThread` | 8 / 10 | 8 / 10 | 9 |
+| `EntityPlayerMP` | 81 / 94 | 81 / 94 | 91 |
+| `ConsoleCommandHandler` | 71 / 112 | 75 / 112 | 112 |
+| `Container` | 89 / 148 | 100 / 148 | 148 |
+| `ContainerFurnace` | 16 / 32 | 20 / 32 | 32 |
+| all classes | 10,289 / 12,653 | 10,326 / 12,653 | |
+
+The crowd cases add 37 branches, 5 methods and 304 instructions. The tracker and player-manager
+classes were already covered by the 2-4 client cases: their remaining branches are the
+`equals` type checks of `EntityTrackerEntry`, the view-distance checks of the `PlayerManager`
+constructor (the driver always writes `view-distance=10`), and in `NetServerHandler` mostly
+`handleFlying` (13 of its 36 missed branches), whose guards answer packets a vanilla client does
+not send. What the crowd cases add is evidence of the same
+paths under load: 64 tracked players per tracker update, overlapping and diverging chunk views,
+and many containers with many viewers, byte for byte in each client's `pk` hash.
 
 ### Offline lightning seed search (`mp-thunder-lightning`)
 
@@ -1299,30 +1372,30 @@ Not reachable through these inputs, with the reason:
 - A full region file: `RegionFile` grows the file for every write and the format's 255-sector
   chunk limit is out of reach of a Beta chunk; both are excluded save-format code.
 
-### Current <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value -->-case aggregate (official server JAR)
+### Current <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value -->-case aggregate (official server JAR)
 
 Clean aggregate merge (`tools/harness/lockstep/evidence/coverage.tsv`,
-`evidence/b1.7.3/vanilla/server-simulation/PIN`) across all <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> frozen Beta 1.7.3 lockstep
+`evidence/b1.7.3/vanilla/server-simulation/PIN`) across all <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> frozen Beta 1.7.3 lockstep
 scripts against `tools/harness/subsystems/unreachable.tsv`:
 
-- Simulation branches (raw / reachable): **<!-- worldline:value cov.b173.server.sim.raw_branches_pct -->7,825 / 8,879 (88.1%)<!-- /worldline:value -->** raw, **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->7,825 / 8,380 (93.4%)<!-- /worldline:value -->** reachable (<!-- worldline:value cov.b173.server.sim.dead_b -->499<!-- /worldline:value --> dead in `unreachable.tsv`, <!-- worldline:value cov.b173.server.sim.rem_reach_branches -->555<!-- /worldline:value --> remaining; <!-- worldline:value cov.b173.server.sim.term_reach_branches_pct -->7,825 / 8,376 (93.4%)<!-- /worldline:value --> excluding <!-- worldline:value cov.b173.server.sim.nonterm_b -->4<!-- /worldline:value --> `nonterm-branch` guards in `World.canExistingBlockSeeTheSky`)
-- Simulation methods / instructions: **<!-- worldline:value cov.b173.server.sim.raw_methods_pct -->1,644 / 1,833 (89.7%)<!-- /worldline:value -->** raw methods (**<!-- worldline:value cov.b173.server.sim.reach_methods_pct -->1,644 / 1,755 (93.7%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.sim.dead_m -->78<!-- /worldline:value --> dead), **<!-- worldline:value cov.b173.server.sim.raw_instr_pct -->75,062 / 79,947 (93.9%)<!-- /worldline:value -->** instructions
-- All server branches / methods / instructions: **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->10,289 / 12,653 (81.3%)<!-- /worldline:value -->** raw branches (**<!-- worldline:value cov.b173.server.all.reach_branches_pct -->10,289 / 11,838 (86.9%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.all.dead_b -->815<!-- /worldline:value --> dead + <!-- worldline:value cov.b173.server.all.nonterm_b -->4<!-- /worldline:value --> nonterm; <!-- worldline:value cov.b173.server.all.term_reach_branches_pct -->10,289 / 11,834 (86.9%)<!-- /worldline:value --> excl. nonterm), **<!-- worldline:value cov.b173.server.all.raw_methods_pct -->2,678 / 3,288 (81.4%)<!-- /worldline:value -->** methods (**<!-- worldline:value cov.b173.server.all.reach_methods_pct -->2,678 / 3,151 (85.0%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.all.dead_m -->137<!-- /worldline:value --> dead), **<!-- worldline:value cov.b173.server.all.raw_instr_pct -->108,520 / 125,680 (86.3%)<!-- /worldline:value -->** instructions (`1,639 / 1,866` unstripped debug-line entries in the official JAR)
-- Largest uncovered simulation classes (missed raw branches): <!-- worldline:value cov.b173.server.top_missed_raw -->World 127, Entity 42, BlockPistonBase 41, EntityMinecart 35<!-- /worldline:value -->
+- Simulation branches (raw / reachable): **<!-- worldline:value cov.b173.server.sim.raw_branches_pct -->7,828 / 8,879 (88.2%)<!-- /worldline:value -->** raw, **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->7,828 / 8,380 (93.4%)<!-- /worldline:value -->** reachable (<!-- worldline:value cov.b173.server.sim.dead_b -->499<!-- /worldline:value --> dead in `unreachable.tsv`, <!-- worldline:value cov.b173.server.sim.rem_reach_branches -->552<!-- /worldline:value --> remaining; <!-- worldline:value cov.b173.server.sim.term_reach_branches_pct -->7,828 / 8,376 (93.5%)<!-- /worldline:value --> excluding <!-- worldline:value cov.b173.server.sim.nonterm_b -->4<!-- /worldline:value --> `nonterm-branch` guards in `World.canExistingBlockSeeTheSky`)
+- Simulation methods / instructions: **<!-- worldline:value cov.b173.server.sim.raw_methods_pct -->1,644 / 1,833 (89.7%)<!-- /worldline:value -->** raw methods (**<!-- worldline:value cov.b173.server.sim.reach_methods_pct -->1,644 / 1,755 (93.7%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.sim.dead_m -->78<!-- /worldline:value --> dead), **<!-- worldline:value cov.b173.server.sim.raw_instr_pct -->75,079 / 79,947 (93.9%)<!-- /worldline:value -->** instructions
+- All server branches / methods / instructions: **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->10,326 / 12,653 (81.6%)<!-- /worldline:value -->** raw branches (**<!-- worldline:value cov.b173.server.all.reach_branches_pct -->10,326 / 11,838 (87.2%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.all.dead_b -->815<!-- /worldline:value --> dead + <!-- worldline:value cov.b173.server.all.nonterm_b -->4<!-- /worldline:value --> nonterm; <!-- worldline:value cov.b173.server.all.term_reach_branches_pct -->10,326 / 11,834 (87.3%)<!-- /worldline:value --> excl. nonterm), **<!-- worldline:value cov.b173.server.all.raw_methods_pct -->2,683 / 3,288 (81.6%)<!-- /worldline:value -->** methods (**<!-- worldline:value cov.b173.server.all.reach_methods_pct -->2,683 / 3,151 (85.1%)<!-- /worldline:value -->** reachable, <!-- worldline:value cov.b173.server.all.dead_m -->137<!-- /worldline:value --> dead), **<!-- worldline:value cov.b173.server.all.raw_instr_pct -->108,824 / 125,680 (86.6%)<!-- /worldline:value -->** instructions (`1,639 / 1,866` unstripped debug-line entries in the official JAR)
+- Largest uncovered simulation classes (missed raw branches): <!-- worldline:value cov.b173.server.top_missed_raw -->World 125, Entity 42, BlockPistonBase 41, EntityMinecart 35<!-- /worldline:value -->
 
-| Subsystem (b1.7.3 official, <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->59<!-- /worldline:value --> runs) | Raw branches | Dead B | Nonterm B | Reachable branches | Methods (raw / reach) |
+| Subsystem (b1.7.3 official, <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> runs) | Raw branches | Dead B | Nonterm B | Reachable branches | Methods (raw / reach) |
 | --- | --- | ---: | ---: | --- | --- |
 | `block` | <!-- worldline:value cov.b173.server.bucket.block.raw_branches_pct -->2,543 / 2,929 (86.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.block.dead_b -->224<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.block.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.block.reach_branches_pct -->2,543 / 2,705 (94.0%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.block.raw_methods -->644 / 726<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.block.reach_methods_pct -->644 / 702 (91.7%)<!-- /worldline:value --> |
 | `chunk` | <!-- worldline:value cov.b173.server.bucket.chunk.raw_branches_pct -->1,684 / 1,798 (93.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.chunk.dead_b -->54<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.chunk.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.chunk.reach_branches_pct -->1,684 / 1,744 (96.6%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.chunk.raw_methods -->199 / 242<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.chunk.reach_methods_pct -->199 / 228 (87.3%)<!-- /worldline:value --> |
-| `entity` | <!-- worldline:value cov.b173.server.bucket.entity.raw_branches_pct -->2,345 / 2,714 (86.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.dead_b -->202<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.reach_branches_pct -->2,345 / 2,512 (93.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.raw_methods -->576 / 627<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.entity.reach_methods_pct -->576 / 596 (96.6%)<!-- /worldline:value --> |
+| `entity` | <!-- worldline:value cov.b173.server.bucket.entity.raw_branches_pct -->2,346 / 2,714 (86.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.dead_b -->202<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.reach_branches_pct -->2,346 / 2,512 (93.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.entity.raw_methods -->576 / 627<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.entity.reach_methods_pct -->576 / 596 (96.6%)<!-- /worldline:value --> |
 | `spawner` | <!-- worldline:value cov.b173.server.bucket.spawner.raw_branches_pct -->104 / 114 (91.2%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.spawner.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.spawner.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.spawner.reach_branches_pct -->104 / 114 (91.2%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.spawner.raw_methods -->7 / 8<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.spawner.reach_methods_pct -->7 / 7 (100.0%)<!-- /worldline:value --> |
-| `world` | <!-- worldline:value cov.b173.server.bucket.world.raw_branches_pct -->1,149 / 1,324 (86.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.dead_b -->19<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.nonterm_b -->4<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.reach_branches_pct -->1,149 / 1,305 (88.0%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.raw_methods -->218 / 230<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.world.reach_methods_pct -->218 / 222 (98.2%)<!-- /worldline:value --> |
-| **simulation** | **<!-- worldline:value cov.b173.server.sim.raw_branches_pct -->7,825 / 8,879 (88.1%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.dead_b -->499<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.nonterm_b -->4<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->7,825 / 8,380 (93.4%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.raw_methods -->1,644 / 1,833<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.sim.reach_methods_pct -->1,644 / 1,755 (93.7%)<!-- /worldline:value -->** |
-| `items` | <!-- worldline:value cov.b173.server.bucket.items.raw_branches_pct -->1,050 / 1,466 (71.6%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.dead_b -->24<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.reach_branches_pct -->1,050 / 1,442 (72.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.raw_methods -->389 / 423<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.items.reach_methods_pct -->389 / 420 (92.6%)<!-- /worldline:value --> |
-| `server` | <!-- worldline:value cov.b173.server.bucket.server.raw_branches_pct -->520 / 614 (84.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.reach_branches_pct -->520 / 614 (84.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.raw_methods -->102 / 114<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.server.reach_methods_pct -->102 / 114 (89.5%)<!-- /worldline:value --> |
+| `world` | <!-- worldline:value cov.b173.server.bucket.world.raw_branches_pct -->1,151 / 1,324 (86.9%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.dead_b -->19<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.nonterm_b -->4<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.reach_branches_pct -->1,151 / 1,305 (88.2%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.world.raw_methods -->218 / 230<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.world.reach_methods_pct -->218 / 222 (98.2%)<!-- /worldline:value --> |
+| **simulation** | **<!-- worldline:value cov.b173.server.sim.raw_branches_pct -->7,828 / 8,879 (88.2%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.dead_b -->499<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.nonterm_b -->4<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.reach_branches_pct -->7,828 / 8,380 (93.4%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.sim.raw_methods -->1,644 / 1,833<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.sim.reach_methods_pct -->1,644 / 1,755 (93.7%)<!-- /worldline:value -->** |
+| `items` | <!-- worldline:value cov.b173.server.bucket.items.raw_branches_pct -->1,073 / 1,466 (73.2%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.dead_b -->24<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.reach_branches_pct -->1,073 / 1,442 (74.4%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.items.raw_methods -->390 / 423<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.items.reach_methods_pct -->390 / 420 (92.9%)<!-- /worldline:value --> |
+| `server` | <!-- worldline:value cov.b173.server.bucket.server.raw_branches_pct -->525 / 614 (85.5%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.dead_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.reach_branches_pct -->525 / 614 (85.5%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.server.raw_methods -->103 / 114<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.server.reach_methods_pct -->103 / 114 (90.4%)<!-- /worldline:value --> |
 | `other` | <!-- worldline:value cov.b173.server.bucket.other.raw_branches_pct -->487 / 586 (83.1%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.other.dead_b -->14<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.other.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.other.reach_branches_pct -->487 / 572 (85.1%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.other.raw_methods -->117 / 134<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.other.reach_methods_pct -->117 / 125 (93.6%)<!-- /worldline:value --> |
-| `excluded` | <!-- worldline:value cov.b173.server.bucket.excluded.raw_branches_pct -->407 / 1,108 (36.7%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.dead_b -->278<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.reach_branches_pct -->407 / 830 (49.0%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.raw_methods -->426 / 784<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.excluded.reach_methods_pct -->426 / 737 (57.8%)<!-- /worldline:value --> |
-| **ALL** | **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->10,289 / 12,653 (81.3%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.dead_b -->815<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.nonterm_b -->4<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.reach_branches_pct -->10,289 / 11,838 (86.9%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.raw_methods -->2,678 / 3,288<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.all.reach_methods_pct -->2,678 / 3,151 (85.0%)<!-- /worldline:value -->** |
+| `excluded` | <!-- worldline:value cov.b173.server.bucket.excluded.raw_branches_pct -->413 / 1,108 (37.3%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.dead_b -->278<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.nonterm_b -->0<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.reach_branches_pct -->413 / 830 (49.8%)<!-- /worldline:value --> | <!-- worldline:value cov.b173.server.bucket.excluded.raw_methods -->429 / 784<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.bucket.excluded.reach_methods_pct -->429 / 737 (58.2%)<!-- /worldline:value --> |
+| **ALL** | **<!-- worldline:value cov.b173.server.all.raw_branches_pct -->10,326 / 12,653 (81.6%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.dead_b -->815<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.nonterm_b -->4<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.reach_branches_pct -->10,326 / 11,838 (87.2%)<!-- /worldline:value -->** | **<!-- worldline:value cov.b173.server.all.raw_methods -->2,683 / 3,288<!-- /worldline:value --> / <!-- worldline:value cov.b173.server.all.reach_methods_pct -->2,683 / 3,151 (85.1%)<!-- /worldline:value -->** |
 
 ### Historical server-gaps snapshot (19-run BEFORE vs 26-run AFTER)
 

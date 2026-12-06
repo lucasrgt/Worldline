@@ -21,7 +21,7 @@ import java.util.function.Consumer;
  * TCP so server ticks execute strictly lock-step with scripted client(s).
  */
 public final class WireTickServer {
-  private static final int MAX_SLOTS = 4;
+  private static final int MAX_SLOTS = 16;
   private final Object server;
   private final Method doTick;
   private final Method stopServer;

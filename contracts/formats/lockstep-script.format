@@ -34,6 +34,10 @@ reader tools/harness/ServerLockstepVariants.java subset contains\("([a-z][a-z0-9
 # ---- value types
 type preload1 /[0-9]|[1-9][0-9]|1[0-8][0-9]|19[0-6]/
 type positive /[1-9][0-9]*/
+# a tick, or ticks A..B or A..B/S that the parser expands into one input per tick
+type ticks /[1-9][0-9]*(?:\.\.[1-9][0-9]*(?:\/[1-9][0-9]*)?)?/
+# a client, or clients A..B (v2+) that the parser expands into one input per client
+type clients /[0-9]+(?:\.\.[0-9]+)?/
 type decimal /[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?[fFdD]?/
 type ycoord /-?[0-9]+|~-?[0-9]+/
 type descriptor /[a-z0-9.+-]+/
@@ -51,7 +55,7 @@ enum dim2 0 -1
 enum dim4 0 -1 1
 enum overworld 0
 enum badflag bad
-enum simpleop logout drop use-air close respawn swing wake
+enum simpleop logout drop use-air close respawn swing wake eof
 enum digop dig-start dig-finish
 enum targetop attack interact
 type savefile /level|level-new|ops|banned-players|banned-ips|white-list|player-tmp|player:[A-Za-z0-9_]+/
@@ -111,6 +115,10 @@ line nether v2-4 once
   on bool01
 line pvp v2-4 once
   on bool01
+# Optional: the server.properties max-players (default 20); only the hand-written crowd cases
+# set it, so no generator writes it: noscan.
+line max-players v2-4 once noscan
+  players positive
 line time v2-4 once
   time long
 line rain v2-4 once
@@ -151,7 +159,7 @@ line mod-seed v3-4 once
 
 # ---- world inputs (v1+); a trailing dim= selects the nether (v2+) or the End (v4)
 line @ set
-  tick positive
+  tick ticks
   'set'
   dx cell
   y ycoord
@@ -161,8 +169,23 @@ line @ set
   meta int
   dim= dim2 ? v2-3
   dim= dim4 ? v4
+# a box of set inputs: x, then z, then y ascending; y1 and y2 absolute
+line @ fill noscan
+  tick ticks
+  'fill'
+  dx1 cell
+  y1 int
+  dz1 cell
+  dx2 cell
+  y2 int
+  dz2 cell
+  id int v1-2
+  id blockref v3-4
+  meta int
+  dim= dim2 ? v2-3
+  dim= dim4 ? v4
 line @ fluid
-  tick positive
+  tick ticks
   'fluid'
   dx cell
   y ycoord
@@ -171,7 +194,7 @@ line @ fluid
   dim= dim2 ? v2-3
   dim= dim4 ? v4
 line @ use
-  tick positive
+  tick ticks
   'use'
   dx cell
   y ycoord
@@ -183,7 +206,7 @@ line @ use
   damage int
   dim= overworld ? v2-4
 line @ ignite
-  tick positive
+  tick ticks
   'ignite'
   dx cell
   y ycoord
@@ -191,14 +214,14 @@ line @ ignite
   side int
   dim= overworld ? v2-4
 line @ break
-  tick positive
+  tick ticks
   'break'
   dx cell
   y ycoord
   dz cell
   dim= overworld ? v2-4
 line @ spawn
-  tick positive
+  tick ticks
   'spawn'
   dx cell
   y ycoord
@@ -208,7 +231,7 @@ line @ spawn
   dim= dim2 ? v2-3
   dim= dim4 ? v4
 line @ item
-  tick positive
+  tick ticks
   'item'
   dx cell
   y ycoord
@@ -222,34 +245,34 @@ line @ item
 
 # ---- client inputs (v2+): @ TICK OP P ARGS
 line @ login v2-4
-  tick positive
+  tick ticks
   'login'
-  client uint
+  client clients
   name token
   op bool01
 line @ simple v2-4
-  tick positive
+  tick ticks
   op simpleop
-  client uint
+  client clients
 line @ move v2-4
-  tick positive
+  tick ticks
   'move'
-  client uint
+  client clients
   dx decimal
   dy decimal
   dz decimal
   ground bool01
 line @ look v2-4
-  tick positive
+  tick ticks
   'look'
-  client uint
+  client clients
   yaw decimal
   pitch decimal
   ground bool01
 line @ movelook v2-4
-  tick positive
+  tick ticks
   'movelook'
-  client uint
+  client clients
   dx decimal
   dy decimal
   dz decimal
@@ -257,75 +280,75 @@ line @ movelook v2-4
   pitch decimal
   ground bool01
 line @ flying v2-4
-  tick positive
+  tick ticks
   'flying'
-  client uint
+  client clients
   ground bool01
 line @ steer v2-4
-  tick positive
+  tick ticks
   'steer'
-  client uint
+  client clients
   strafe decimal
   forward decimal
   yaw decimal
   pitch decimal
 line @ slot v2-4
-  tick positive
+  tick ticks
   'slot'
-  client uint
+  client clients
   slot int
 line @ dig v2-4
-  tick positive
+  tick ticks
   op digop
-  client uint
+  client clients
   dx int
   dy int
   dz int
   face int
 line @ dig-status v2-4
-  tick positive
+  tick ticks
   'dig-status'
-  client uint
+  client clients
   status int
   dx int
   dy int
   dz int
   face int
 line @ place v2-4
-  tick positive
+  tick ticks
   'place'
-  client uint
+  client clients
   dx int
   dy int
   dz int
   face int
 line @ target v2-4
-  tick positive
+  tick ticks
   op targetop
-  client uint
+  client clients
   type token
 line @ click v2-4
-  tick positive
+  tick ticks
   'click'
-  client uint
+  client clients
   slot int
   button int
   shift bool01
   bad badflag ?
 line @ sneak v2-4
-  tick positive
+  tick ticks
   'sneak'
-  client uint
+  client clients
   on bool01
 line @ chat v2-4
-  tick positive
+  tick ticks
   'chat'
-  client uint
+  client clients
   message text ...
 line @ sign v2-4
-  tick positive
+  tick ticks
   'sign'
-  client uint
+  client clients
   dx int
   dy int
   dz int
@@ -334,9 +357,9 @@ line @ sign v2-4
   line3 token ?
   line4 token ?
 line @ pset v2-4
-  tick positive
+  tick ticks
   'pset'
-  client uint
+  client clients
   dx int
   dy int
   dz int
@@ -344,9 +367,9 @@ line @ pset v2-4
   id blockref v3-4
   meta int
 line @ pitem v2-4
-  tick positive
+  tick ticks
   'pitem'
-  client uint
+  client clients
   dx int
   dy int
   dz int
@@ -355,63 +378,63 @@ line @ pitem v2-4
   count int
   damage int
 line @ pspawn v2-4
-  tick positive
+  tick ticks
   'pspawn'
-  client uint
+  client clients
   dx int
   dy int
   dz int
   name token
   yaw decimal
 line @ enchant v4
-  tick positive
+  tick ticks
   'enchant'
-  client uint
+  client clients
   button int
 line @ stop-use v4
-  tick positive
+  tick ticks
   'stop-use'
-  client uint
+  client clients
 line @ sprint v4
-  tick positive
+  tick ticks
   'sprint'
-  client uint
+  client clients
   on bool01
 # C2S custom payload through the server's packet codec (LockstepModPackets): CHANNEL is
 # modloadermp:MOD/TYPE, stationapi:ID, stationapi:TYPE/MESSAGE, custom:NAME or raw:HEXID;
 # PAYLOAD is lowercase hex, `-` for none
 line @ mpkt v3-4
-  tick positive
+  tick ticks
   'mpkt'
-  client uint
+  client clients
   channel mpkt-channel
   payload mpkt-payload
 line @ creative-slot v4
-  tick positive
+  tick ticks
   'creative-slot'
-  client uint
+  client clients
   slot int
   id itemref
   count int
   damage int
 line @ creative-clear v4
-  tick positive
+  tick ticks
   'creative-slot'
-  client uint
+  client clients
   slot int
   '-1'
 line @ abilities v4
-  tick positive
+  tick ticks
   'abilities'
-  client uint
+  client clients
   invulnerable bool01
   flying bool01
   allow-flying bool01
   creative bool01
 line @ tp v2-3
-  tick positive
+  tick ticks
   'tp'
-  client uint
+  client clients
   x decimal
   y decimal
   z decimal
@@ -437,7 +460,7 @@ line @ fault-file v2-3
   target savefile
   mode filefault
 line @ fault-chunk v2-3
-  tick positive
+  tick ticks
   'fault-chunk'
   dx cell
   dz cell

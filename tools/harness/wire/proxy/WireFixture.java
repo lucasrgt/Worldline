@@ -52,7 +52,7 @@ final class WireFixture {
     cmd.add(fixtureDir.toString());
     if (furnace) cmd.add("--furnace");
     if (WireSessions.isMulti(session)) {
-      cmd.add("--multi");
+      cmd.add(WireSessions.isCrowd(session) ? "--crowd" : "--multi");
     }
     ProcessBuilder pb = new ProcessBuilder(JvmThroughput.command(cmd)).directory(fixtureDir.toFile()).inheritIO();
     TwinJava.stripDisplay(pb);

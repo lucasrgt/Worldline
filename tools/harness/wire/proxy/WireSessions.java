@@ -3,7 +3,12 @@ import java.util.List;
 /** Names the frozen wire sessions and the launch options that select each one. */
 final class WireSessions {
   /** Every official session that {@code verify --all} and {@code freeze --all} run, in order. */
-  static final List<String> ALL = List.of("base", "multi", "rare", "rare-multi");
+  static final List<String> ALL = List.of("base", "multi", "rare", "rare-multi", "crowd");
+
+  /** The sessions of one game: the 16-client crowd session is Beta 1.7.3 only. */
+  static List<String> all(String game) {
+    return "b1.7.3".equals(game) ? ALL : ALL.subList(0, 4);
+  }
 
   private WireSessions() {
   }
@@ -20,7 +25,17 @@ final class WireSessions {
   }
 
   static boolean isMulti(String session) {
-    return "multi".equals(session) || "rare-multi".equals(session);
+    return "multi".equals(session) || "rare-multi".equals(session) || isCrowd(session);
+  }
+
+  /** Sixteen official clients in one host ({@code WireMultiCrowdHost}). */
+  static boolean isCrowd(String session) {
+    return "crowd".equals(session);
+  }
+
+  /** Clients of a session: 16 for crowd, 2 for the multi sessions, else 1. */
+  static int clients(String session) {
+    return isCrowd(session) ? 16 : isMulti(session) ? 2 : 1;
   }
 
   static boolean isRare(String session) {
