@@ -48,7 +48,7 @@ five ticks for the inventory to draw its slots; see [waiting for the game](../le
 ## Run it
 
 ```bash
-./gradlew playtest --tests InventorySpec
+./gradlew playtest --file=InventorySpec
 ```
 
 ```playtest-output

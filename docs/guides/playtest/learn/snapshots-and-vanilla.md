@@ -63,7 +63,7 @@ Then read the snapshot's diff in Git before you commit. `--update-snapshots` acc
 wrong ones too, so narrow the run to the spec you changed:
 
 ```bash
-./gradlew playtest --update-snapshots --tests RubyOreSpec
+./gradlew playtest --update-snapshots --file=RubyOreSpec
 ```
 
 ## Snapshots never drift
