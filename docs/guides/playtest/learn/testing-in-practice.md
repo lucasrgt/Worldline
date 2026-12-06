@@ -35,13 +35,10 @@ A test that checks one behaviour fails for one reason, and its name tells you wh
 
 ```java
 test("drops a ruby when broken", game().run(ctx -> {
-    // Arrange
     BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
 
-    // Act
     ruby.breakWith(Items.IRON_PICKAXE);
 
-    // Assert
     expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
 }));
 ```

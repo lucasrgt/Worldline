@@ -30,13 +30,10 @@ Server-only logic, such as a machine that runs while nobody is near, needs no cl
 
 ```java
 test("the quarry runs with no player online", game().server().run(ctx -> {
-    // Arrange
     BlockAt quarry = ctx.place(block("examplemod:quarry")).at(8, 65, 8);
 
-    // Act
     ctx.tick(200);
 
-    // Assert
     expect(quarry.below()).toBe(Blocks.AIR);
 }));
 ```
@@ -51,14 +48,11 @@ the world as that client sees it:
 
 ```java
 test("both players see the door open", game().server().players(2).run(ctx -> {
-    // Arrange
     BlockAt door = ctx.place(Blocks.WOODEN_DOOR).at(8, 65, 8);
 
-    // Act
     ctx.player(0).useBlock(door);
     ctx.tick(2);
 
-    // Assert
     expect(ctx.server().at(door.pos())).toBe(Blocks.WOODEN_DOOR.meta(4));
     expect(ctx.player(1).client().at(door.pos())).toBe(Blocks.WOODEN_DOOR.meta(4));
 }));
@@ -104,14 +98,11 @@ that save. Use it to check that your mod writes and reads its data:
 
 ```java
 test("the tank keeps its water after a restart", game().run(ctx -> {
-    // Arrange
     BlockAt tank = ctx.place(block("examplemod:tank")).at(8, 65, 8);
     ctx.useBlock(tank, Items.WATER_BUCKET);
 
-    // Act
     ctx.save().reopen();
 
-    // Assert
     expect(tank.tileEntity().nbt("fluid")).toBe(1000);
 }));
 ```

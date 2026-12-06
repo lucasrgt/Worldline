@@ -32,13 +32,10 @@ constants:
 
 ```java
 test("a stick smelts iron ore", game().run(ctx -> {
-    // Arrange
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
 
-    // Act
     furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
 
-    // Assert
     expect(furnace.container().get(Furnace.OUTPUT)).toBe(Items.IRON_INGOT).within(400);
 }));
 ```
@@ -148,14 +145,11 @@ import static org.lazuria.playtest.Playtest.*;
 public final class BoilerSpec extends PlaytestSpec {
     @Override protected void define() {
         test("the boiler turns water into steam", game().run(ctx -> {
-            // Arrange
             BlockAt boiler = ctx.place(block("examplemod:boiler")).at(8, 65, 8);
             boiler.tank("water").fill(Fluids.WATER, 1000);
 
-            // Act
             boiler.energy().charge(500);
 
-            // Assert
             expect(boiler.tank("steam")).contains(fluid("examplemod:steam"), 500).within(200);
             expect(boiler.tank("water")).contains(Fluids.WATER, 500);
         }));

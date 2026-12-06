@@ -36,13 +36,10 @@ block handle, such as `ctx.place(…).at(x, y, z)` returns, or a plain `Pos`. Ac
 
 ```java
 test("a bucket takes water from the pump", game().run(ctx -> {
-    // Arrange
     BlockAt pump = ctx.place(block("examplemod:pump")).at(8, 65, 8);
 
-    // Act
     ctx.useBlock(pump, Items.BUCKET);
 
-    // Assert
     expect(ctx.player()).holds(Items.WATER_BUCKET);
 }));
 ```
@@ -57,14 +54,11 @@ for 20 ticks, as in the game. `pulseRedstone` powers any block, like a redstone 
 
 ```java
 test("a pulse opens the gate", game().run(ctx -> {
-    // Arrange
     BlockAt gate = ctx.place(block("examplemod:gate")).at(8, 65, 8);
 
-    // Act
     ctx.pulseRedstone(gate.west(), 4);
     ctx.tick(2);
 
-    // Assert
     expect(gate).toBe(block("examplemod:gate").meta(1));
 }));
 ```
@@ -85,15 +79,12 @@ pickaxe drops cobblestone. `ctx.droppedItems()` lists what the break dropped:
 
 ```java
 test("ruby ore needs an iron pickaxe", game().run(ctx -> {
-    // Arrange
     BlockAt first = ctx.place(block("examplemod:ruby_ore")).at(8, 65, 8);
     BlockAt second = ctx.place(block("examplemod:ruby_ore")).at(9, 65, 8);
 
-    // Act
     ctx.breakBlock(first, Items.STONE_PICKAXE);
     ctx.breakBlock(second, Items.IRON_PICKAXE);
 
-    // Assert
     expect(ctx.droppedItems()).toContainExactly(item("examplemod:ruby"));
 }));
 ```
@@ -105,14 +96,11 @@ that block only:
 
 ```java
 test("crops grow one stage per random tick", game().run(ctx -> {
-    // Arrange
     ctx.place(Blocks.FARMLAND).meta(7).at(8, 64, 8);
     BlockAt wheat = ctx.place(Blocks.CROPS).at(8, 65, 8);
 
-    // Act
     ctx.forceRandomTick(wheat);
 
-    // Assert
     expect(wheat).toBe(Blocks.CROPS.meta(1));
 }));
 ```
@@ -126,14 +114,11 @@ random, so the result stays the same on every run.
 
 ```java
 test("a creeper near the shield block does nothing", game().run(ctx -> {
-    // Arrange
     BlockAt shield = ctx.place(block("examplemod:shield_block")).at(8, 65, 8);
     Entity creeper = ctx.spawn(Entities.CREEPER, shield.offset(2, 0, 0));
 
-    // Act
     ctx.tick(100);
 
-    // Assert
     expect(creeper).isAlive();
     expect(shield).toBe(block("examplemod:shield_block"));
 }));

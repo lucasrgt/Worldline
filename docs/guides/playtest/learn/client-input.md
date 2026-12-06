@@ -34,13 +34,10 @@ the running game. Inputs that don't tick are read by the game on your next tick.
 
 ```java
 test("walking forward for a second moves about four blocks", game().run(ctx -> {
-    // Arrange
     double start = ctx.player().position().z();
 
-    // Act
     ctx.input().holdKey(Key.W, 20);
 
-    // Assert
     expect(ctx.player().position().z() - start).toBeCloseTo(4.3, 0.2);
 }));
 ```
@@ -52,13 +49,11 @@ with `ctx.player().teleport(pos)`.
 
 ```java
 test("the chat sends what you type", game().run(ctx -> {
-    // Act
     ctx.input().pressKey(Key.T);
     ctx.input().awaitScreen(Screens.CHAT, 5);
     ctx.input().typeChars("hello");
     ctx.input().pressKey(Key.RETURN);
 
-    // Assert
     expect(ctx.chat().lastLine()).toEndWith("hello");
 }));
 ```
@@ -91,16 +86,13 @@ ctx.input().awaitScreen(screen("examplemod:pump"), 5);
 
 ```java
 test("the pump screen starts the pump", game().run(ctx -> {
-    // Arrange
     BlockAt pump = ctx.place(block("examplemod:pump")).at(8, 65, 8);
     ctx.useBlock(pump);
     ctx.input().awaitScreen(screen("examplemod:pump"), 5);
 
-    // Act
     ctx.input().clickButton("Start");
     ctx.tick();
 
-    // Assert
     expect(pump).toBe(block("examplemod:pump").meta(1));
 }));
 ```

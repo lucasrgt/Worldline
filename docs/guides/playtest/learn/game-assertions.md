@@ -29,14 +29,11 @@ the same subject, so you can chain them; the chain stops at the first one that f
 
 ```java
 test("mining stone keeps the pickaxe in hand", game().run(ctx -> {
-    // Arrange
     ctx.player().give(Items.DIAMOND_PICKAXE);
     BlockAt stone = ctx.place(Blocks.STONE).at(8, 65, 9);
 
-    // Act
     ctx.breakBlock(stone, Items.DIAMOND_PICKAXE);
 
-    // Assert
     expect(ctx.player()).hasHealth(20).isOnGround().holds(Items.DIAMOND_PICKAXE);
 }));
 ```
@@ -61,13 +58,10 @@ The failure names the property, so you don't have to work out which call in the 
 
 ```java
 test("coal stacks in one slot", game().run(ctx -> {
-    // Arrange
     ctx.player().give(Items.COAL, 3);
 
-    // Act
     ctx.player().give(Items.COAL, 2);
 
-    // Assert
     expect(ctx.player().inventory()).contains(Items.COAL, 5);
 }));
 ```
@@ -92,14 +86,11 @@ counts every dye.
 
 ```java
 test("the explosion clears the room", game().run(ctx -> {
-    // Arrange
     BlockAt tnt = ctx.block(8, 65, 8);
     ctx.spawn(Entities.PRIMED_TNT, tnt);
 
-    // Act
     ctx.tick(80);
 
-    // Assert
     expect(ctx.region(tnt.offset(-1, 0, -1), tnt.offset(1, 1, 1))).isAll(Blocks.AIR);
 }));
 ```
@@ -126,20 +117,15 @@ fills a slot and returns the container, so puts chain; `get(slot)` reads a slot.
 
 ```java
 test("a stick burns for 100 ticks", game().run(ctx -> {
-    // Arrange
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
     furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
 
-    // Act
     ctx.tickTo(100);
 
-    // Assert
     expect(furnace).toBe(Blocks.LIT_FURNACE);
 
-    // Act
     ctx.tick();
 
-    // Assert
     expect(furnace).toBe(Blocks.FURNACE);
 }));
 ```
@@ -166,15 +152,12 @@ what the test needed, so Playtest reports a setup failure instead of a test fail
 
 ```java
 test("the pump drains the pool", game().run(ctx -> {
-    // Arrange
     Region pool = ctx.region(pos(6, 64, 6), pos(10, 64, 10));
     given(pool).isAll(Blocks.WATER);
     ctx.place(block("examplemod:pump")).at(8, 65, 8);
 
-    // Act
     ctx.tick(400);
 
-    // Assert
     expect(pool).isAll(Blocks.AIR);
 }));
 ```

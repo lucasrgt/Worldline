@@ -18,14 +18,11 @@ feature that depends on another mod being present:
 
 ```java
 test("the pump pushes into pipes", game().run(ctx -> {
-    // Arrange
     ctx.place(block("examplemod:pump")).at(8, 65, 8);
     BlockAt pipe = ctx.place(block("examplemod:pipe")).at(9, 65, 8);
 
-    // Act
     ctx.tick(100);
 
-    // Assert
     expect(pipe).toBe(block("examplemod:pipe").meta(1));
 })).optional();
 ```
@@ -57,13 +54,10 @@ do. `requiredSuccesses(k).attempts(n)` runs the test on `n` seeds and passes whe
 
 ```java
 test("ruby ore usually drops a gem", game().seed(173).run(ctx -> {
-    // Arrange
     BlockAt ore = ctx.place(block("examplemod:ruby_ore")).at(8, 65, 8);
 
-    // Act
     ctx.breakBlock(ore, Items.IRON_PICKAXE);
 
-    // Assert
     expect(ctx.droppedItems()).toContain(item("examplemod:ruby"));
 })).requiredSuccesses(3).attempts(5);
 ```

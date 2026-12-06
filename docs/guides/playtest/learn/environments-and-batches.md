@@ -20,13 +20,10 @@ Declare it once in `define()`, then name it in any test:
     environment("night_rain", time(13000).rain());
 
     test("the street lamp lights at night", game().environment("night_rain").run(ctx -> {
-        // Arrange
         BlockAt lamp = ctx.place(block("examplemod:street_lamp")).at(8, 65, 8);
 
-        // Act
         ctx.tick(20);
 
-        // Assert
         expect(lamp).toBe(block("examplemod:street_lamp").meta(1));
     }));
 }
@@ -75,10 +72,8 @@ Tests in a batch run on one world, one after another, in the order you declared 
 ```java
 batch("rail line", game().fixture("rail_line").setupTicks(600), () -> {
     test("the cart leaves the station", ctx -> {
-        // Act
         ctx.pushButton(ctx.rel(0, 1, 0));
 
-        // Assert
         expect(ctx.entity(Entities.MINECART)).isAt(ctx.rel(4, 1, 0)).within(40);
     });
 

@@ -163,16 +163,13 @@ the same way every run and doesn't depend on the generator:
 
 ```java
 test("the iron furnace never loses items, run 37", game().seed(1738821).run(ctx -> {
-    // Arrange
     IronFurnaceModel model = new IronFurnaceModel(ctx);
 
-    // Act
     model.putOre(3);
     model.putFuel(1);
     ctx.tick(17);
     model.breakBlock();
 
-    // Assert
     model.itemsBalance();
 }));
 ```
