@@ -134,6 +134,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Move to playtest.toml](guides/playtest/configuration/migrate.md): from `worldline-test.properties` and `worldline.toml`
 - [Mods in Java specs](guides/playtest/testing-your-mod/java-specs.md)
 - [Test a modpack](guides/playtest/testing-a-modpack/modpacks.md)
+- [Maintain a modpack](guides/playtest/modpacks/maintain-a-modpack.md): pick mods, download them, budgets, updates and CI
 - [Checks before the game starts](guides/playtest/modpacks/loader-preflight.md): the lazuli loader's preflight conflicts and their fixes
 - [Case anatomy](guides/playtest/cases-and-fixtures/case-anatomy.md)
 - [Freezing and verifying](guides/playtest/cases-and-fixtures/freezing-and-verifying.md)
