@@ -24,11 +24,13 @@ test("the world has a bedrock floor", game().seed(42).run(ctx -> {
 
 ```toml title="playtest.toml"
 [runtime]
-seed = 42
+seed = 42             # a number
+# seed = "gargamel"   # text needs quotes
 ```
 
 A text seed works like the Create World screen in Beta 1.7.3: text that isn't a number becomes the seed through
-Java's `String.hashCode()`, so `"gargamel"` gives the same world as typing it in the game:
+Java's `String.hashCode()`, so `"gargamel"` gives the same world as typing it in the game. Quoted text that is a
+whole number is read as that number, so `"42"` equals `42`:
 
 ```java
 test("the gargamel world has a bedrock floor", game().seed("gargamel").run(ctx -> {
