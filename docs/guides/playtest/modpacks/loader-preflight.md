@@ -9,7 +9,7 @@ order: 2
 # Checks before the game starts
 
 The `lazuli` loader runs ModLoader, ModLoaderMP, StationAPI and jar-mods in one game. Before that game starts, it runs
-the [Doctor](../../pack-doctor.md)'s static checks on every mod, and stops with a plain message instead of crashing
+the [Doctor](../testing-a-modpack/modpacks.md)'s checks from the mod files on every mod, and stops with a plain message instead of crashing
 halfway through loading.
 
 ## What a stop looks like
@@ -26,8 +26,8 @@ Each message names both mods, the loader each one uses, what they fight over and
    Check: registry.block-collision
 ```
 
-The game doesn't start, so no world is touched. Fix the cause and start again. The `Check:` line is the Doctor check
-id; `worldline doctor check` on the same folder prints the same finding with more detail.
+The game doesn't start, so no world is touched. Fix the cause and start again. The `Check:` line names the Doctor check;
+`./gradlew playtestDoctor` on the same pack prints the same finding.
 
 ## Shared block or item ids
 
@@ -110,4 +110,4 @@ wrong game. A Playtest run with a finding stops before any test, with the same m
 ## Next
 
 - [Testing a modpack](../testing-a-modpack/modpacks.md)
-- [Doctor reference](../../../reference/pack-doctor.md#static-checks)
+- [What the Doctor checks](maintain-a-modpack.md#what-the-doctor-checks)

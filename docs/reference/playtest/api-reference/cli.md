@@ -18,7 +18,7 @@ run the same commands with the `playtest` command line from the
 ./gradlew playtest [options]                # run specs, scenarios and checks
 ./gradlew playtestMinimize --name="..."     # shrink a failing test to its fewest named steps
 ./gradlew playtestInit                      # write a short, commented playtest.toml
-./gradlew playtestDoctor [--run]            # check a modpack's mods
+./gradlew playtestDoctor [--run] [--against REF]   # check a modpack's mods
 ./gradlew playtestLock                      # rewrite playtest.lock from the modpack's current mod files
 ./gradlew playtestHeal                      # write a copy of your world with moved ids fixed
 playtest test [mod.jar] [options]           # ./gradlew playtest, without Gradle
@@ -28,8 +28,9 @@ playtest export --world DIR --from X Y Z --to X Y Z --name NAME   # capture a fi
 playtest migrate [--root=DIR]               # write playtest.toml from the old config files
 ```
 
-The modpack tasks are covered in [test a modpack](../../../guides/playtest/testing-a-modpack/modpacks.md) and
-[maintain a modpack](../../../guides/playtest/modpacks/maintain-a-modpack.md).
+`playtestDoctor` reads the mods without starting the game. `--run` also starts the game with the pack, and
+`--against REF` compares the pack with its version at a Git ref, such as `origin/main`. The modpack tasks are
+covered in [test a modpack](../../../guides/playtest/testing-a-modpack/modpacks.md) and [maintain a modpack](../../../guides/playtest/modpacks/maintain-a-modpack.md).
 
 ## Options
 

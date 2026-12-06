@@ -126,14 +126,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/playtest
+          key: playtest-${{ runner.os }}-${{ hashFiles('playtest.lock') }}
       - run: ./gradlew playtestDoctor --run --against origin/main playtest
 ```
 
-The findings show in the job summary on GitHub. Mods listed in `[modpack.download]` are cached between runs.
+`fetch-depth: 0` fetches `main`, so `--against` can compare with it. The cache keeps the game files and the mods
+from `[modpack.download]`, and its key changes when `playtest.lock` does. The findings show in the job summary on
+GitHub; the rest of the setup is in [GitHub Actions](../workflow/github-actions.md).
 
 ## What the Doctor checks
 
@@ -170,5 +179,5 @@ When two mods break only together, the Doctor narrows it down to the smallest gr
 
 ## Next
 
-- [Doctor guide](../../pack-doctor.md)
+- [Checks before the game starts](loader-preflight.md)
 - [GitHub Actions](../workflow/github-actions.md)
