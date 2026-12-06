@@ -43,8 +43,8 @@ SHA-256(spec, path, index). Files written there:
 The canonical trace records `tick`, `time`, `health`, `slot`, `x_bits`, `y_bits`, `z_bits` and
 `entities` at start and after every tick.
 
-Output paths under `testkit/release/`, `smokes/` or `artifacts/` are refused with `cannot target
-protected evidence path`.
+Planned for 2.0: `playtestMinimize` writes `minimized.scenario`, a [scenario file](file-formats.md#scenario-files),
+and screenshots are `.png`; today the files are `minimized.wlscenario` and `failure.gui.ppm`.
 
 ## JSON report
 
@@ -67,8 +67,10 @@ protected evidence path`.
 `classname` the spec class and `name` the test path, and a `seed` property. Failed, interrupted
 and flaky tests get `<failure>`; skipped and todo tests get `<skipped>`.
 
-## worldline.playtest.report.v1
+## HTML report
 
-`tools/replay/playtest_report.py` writes `report.json`, `junit.xml` and `index.html`. The JSON has
-`schema`, `summary` (passed, failed and skipped counts per game, variant and domain), `checks`,
-`coverage` and `contracts`. See [sharing a report](../../../guides/playtest/reports/sharing-a-report.md).
+Every run writes `build/playtest/report.html`, one offline page with every test, its output and its failure files.
+See [sharing a report](../../../guides/playtest/reports/sharing-a-report.md).
+
+Planned for 2.0; today a separate report tool in the Worldline repository writes the page as `index.html`, next to a
+`report.json` with the schema `worldline.playtest.report.v1`.
