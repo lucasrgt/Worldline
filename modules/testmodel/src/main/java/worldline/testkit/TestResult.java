@@ -12,7 +12,7 @@ public final class TestResult {
     private final String divergenceField, divergenceRole;
     private final TestStatus status;
     private final long durationMillis, seed, divergenceTick;
-    private final int attempts;
+    private final int attempts, failureLine;
     private final TestLocation location;
     private final List<String> tags;
     private final List<Path> artifacts;
@@ -22,6 +22,7 @@ public final class TestResult {
         note = builder.note; errorType = builder.errorType; errorMessage = builder.errorMessage;
         expected = builder.expected; received = builder.received; durationMillis = builder.durationMillis;
         seed = builder.seed; attempts = builder.attempts; location = builder.location;
+        failureLine = builder.failureLine;
         divergenceTick = builder.divergenceTick; divergenceField = builder.divergenceField;
         divergenceRole = builder.divergenceRole;
         tags = Collections.unmodifiableList(new ArrayList<>(builder.tags));
@@ -41,6 +42,8 @@ public final class TestResult {
     public long seed() { return seed; }
     public int attempts() { return attempts; }
     public TestLocation location() { return location; }
+    /** Line of the spec file where the failure was thrown, or -1. */
+    public int failureLine() { return failureLine; }
     public long divergenceTick() { return divergenceTick; }
     public String divergenceField() { return divergenceField; }
     public String divergenceRole() { return divergenceRole; }
@@ -55,7 +58,7 @@ public final class TestResult {
         final String id, spec, path; final TestLocation location;
         TestStatus status = TestStatus.QUEUED;
         String note, errorType, errorMessage, expected, received, divergenceField, divergenceRole;
-        long durationMillis, seed, divergenceTick = -1; int attempts;
+        long durationMillis, seed, divergenceTick = -1; int attempts, failureLine = -1;
         final List<String> tags = new ArrayList<>();
         final List<Path> artifacts = new ArrayList<>();
         Builder(String id, String spec, String path, TestLocation location) {

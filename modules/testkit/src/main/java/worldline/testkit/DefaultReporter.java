@@ -46,6 +46,8 @@ public class DefaultReporter implements TestReporter {
             output.println("     role  " + result.divergenceRole());
             output.println("     at    " + result.divergenceField());
         }
+        if (result.failureLine() > 0)
+            output.println("   Source  " + result.location().file() + ":" + result.failureLine());
         output.println("   Seed  " + result.seed());
     }
     private static String duration(TestResult result) {

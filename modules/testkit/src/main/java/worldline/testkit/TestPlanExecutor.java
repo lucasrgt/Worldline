@@ -126,6 +126,7 @@ final class TestPlanExecutor {
         builder.attempts = attempts; builder.seed = seed; builder.tags.addAll(test.definition.tags());
         if (failure != null) {
             builder.errorType = failure.getClass().getName(); builder.errorMessage = failure.getMessage();
+            builder.failureLine = line(failure, test.definition.location().file());
             if (failure instanceof worldline.test.WorldlineAssertionError) {
                 worldline.test.WorldlineAssertionError assertion = (worldline.test.WorldlineAssertionError) failure;
                 builder.expected = assertion.expected(); builder.received = assertion.received();
@@ -137,6 +138,11 @@ final class TestPlanExecutor {
             }
         }
         if (artifacts != null) builder.artifacts.addAll(artifacts.files()); return builder.build();
+    }
+    private static int line(Throwable failure, String file) {
+        for (StackTraceElement frame : failure.getStackTrace())
+            if (file.equals(frame.getFileName()) && frame.getLineNumber() > 0) return frame.getLineNumber();
+        return -1;
     }
     private static boolean interrupted(Throwable failure) {
         for (Throwable value = failure; value != null; value = value.getCause())
