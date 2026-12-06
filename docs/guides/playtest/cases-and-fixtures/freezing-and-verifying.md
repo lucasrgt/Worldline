@@ -111,4 +111,4 @@ The same as for a spec: `-u` on that scenario, then review the diff in Git.
 
 ## Next
 
-- [Determinism](determinism.md): why a snapshot never drifts, and what breaks that.
+- [Determinism](../workflow/determinism.md): why a snapshot never drifts, and what breaks that.

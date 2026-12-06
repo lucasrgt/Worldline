@@ -46,7 +46,7 @@ java -Xmx1g tools/harness/modscan/ModScan.java scan --out local/reports/my-mod-s
 ```
 
 Each `BLOCKING` finding stops a run unless the PIN lists it with a reason; see
-[determinism](playtest/cases-and-fixtures/determinism.md#what-breaks-them).
+[determinism](playtest/cases-and-fixtures/determinism.md#what-the-scan-flags).
 
 ## 3. Write the variant PIN
 

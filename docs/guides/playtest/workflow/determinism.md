@@ -40,7 +40,7 @@ Mod code breaks the contract when its result depends on something outside that l
 | Reads a file or the network at run time | The content can change between runs | Ship the data in the mod JAR |
 
 `new Random()` and `Math.random()` are safe: Playtest seeds them. The exact calls that count, and the traps that are
-deterministic but still surprise, are listed in [determinism for cases](../cases-and-fixtures/determinism.md).
+deterministic but still surprise, are listed in [determinism hazards](../cases-and-fixtures/determinism.md).
 
 ## Catch a break before the run
 
@@ -105,4 +105,4 @@ With the contract kept, the same seed can't give two results, so a flaky test al
 ## Next
 
 - [Waiting for the game](../learn/ticking-the-game.md)
-- [Determinism for cases](../cases-and-fixtures/determinism.md)
+- [Determinism hazards](../cases-and-fixtures/determinism.md)

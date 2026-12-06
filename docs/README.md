@@ -138,7 +138,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Checks before the game starts](guides/playtest/modpacks/loader-preflight.md): the lazuli loader's preflight conflicts and their fixes
 - [Case anatomy](guides/playtest/cases-and-fixtures/case-anatomy.md)
 - [Freezing and verifying](guides/playtest/cases-and-fixtures/freezing-and-verifying.md)
-- [Determinism](guides/playtest/cases-and-fixtures/determinism.md)
+- [Determinism hazards](guides/playtest/cases-and-fixtures/determinism.md): the calls the scan flags, allowing a safe one and the traps
 - [Inputs](guides/playtest/scripts-and-inputs/scenario-inputs.md)
 - [Driving a UI](guides/playtest/scripts-and-inputs/driving-a-ui.md)
 - [Screenshots and visual regression](guides/playtest/screenshots-and-renders/renders.md)

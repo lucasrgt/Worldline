@@ -94,4 +94,4 @@ first tick. Nothing a case changes reaches the next one, so cases pass in any or
 ## Next
 
 - [Freezing and verifying](freezing-and-verifying.md): keep what a run produced, and check every later run against it.
-- [Determinism](determinism.md): what makes two runs differ, and how Playtest stops it.
+- [Determinism](../workflow/determinism.md): what makes two runs differ, and how Playtest stops it.
