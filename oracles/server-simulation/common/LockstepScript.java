@@ -24,7 +24,8 @@ final class LockstepScript {
   final long seed, randSeed, distSeed, mathSeed, entitySeed, containerSeed;
   final long netherRandSeed, netherDistSeed, endRandSeed, endDistSeed;
   final int preload, ticks, digestEvery, observeEvery, gamemode, difficulty, maxPlayers;
-  final boolean observeLight, observeTiles, mobs, anchored, nether, end, pvp, structures, modded;
+  final boolean observeLight, observeTiles, mobs, animals, anchored, nether, end, pvp, structures,
+      modded;
   final String levelType;
   /**
    * Initial world info, read from a level.dat the driver writes before the worlds are built
@@ -56,6 +57,7 @@ final class LockstepScript {
     observeLight = flag(header.getOrDefault("observe-light-updates", "0"));
     observeTiles = flag(header.getOrDefault("observe-tiles", "0"));
     mobs = flag(required(header, "mobs"));
+    animals = version >= 2 && header.containsKey("animals") ? flag(header.get("animals")) : mobs;
     preload = Integer.parseInt(required(header, "preload"));
     ticks = Integer.parseInt(required(header, "ticks"));
     digestEvery = Integer.parseInt(required(header, "digest-every"));
@@ -146,7 +148,7 @@ final class LockstepScript {
       "observe-every");
   /** Keys each version adds; a header key no version up to the script's own adds fails the parse. */
   private static final java.util.Set<String> V2_KEYS = keySet("nether-rand-seed", "nether-dist-seed",
-      "nether", "pvp", "time", "rain", "thunder", "spawn", "max-players"),
+      "nether", "pvp", "animals", "time", "rain", "thunder", "spawn", "max-players"),
       V3_KEYS = keySet("mod-config", "mod-seed"),
       V4_KEYS = keySet("end-rand-seed", "end-dist-seed", "end", "structures", "level-type", "gamemode",
           "difficulty");

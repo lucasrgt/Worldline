@@ -115,6 +115,8 @@ line nether v2-4 once
   on bool01
 line pvp v2-4 once
   on bool01
+line animals v2-4 once noscan
+  on bool01
 # Optional: the server.properties max-players (default 20); only the hand-written crowd cases
 # set it, so no generator writes it: noscan.
 line max-players v2-4 once noscan
@@ -363,6 +365,19 @@ line @ pset v2-4
   dx int
   dy int
   dz int
+  id int v2
+  id blockref v3-4
+  meta int
+line @ pfill v2-4 noscan
+  tick ticks
+  'pfill'
+  client clients
+  dx1 int
+  dy1 int
+  dz1 int
+  dx2 int
+  dy2 int
+  dz2 int
   id int v2
   id blockref v3-4
   meta int

@@ -11,7 +11,7 @@ final class LockstepPlayerInputs {
   static final List<String> OPS = Collections.unmodifiableList(Arrays.asList("login", "logout",
       "move", "look", "movelook", "flying", "steer", "slot", "dig-start", "dig-finish",
       "dig-status", "drop", "place", "use-air", "attack", "interact", "click", "close",
-      "respawn", "chat", "sneak", "wake", "swing", "sign", "pset", "pitem", "pspawn",
+      "respawn", "chat", "sneak", "wake", "swing", "sign", "pset", "pfill", "pitem", "pspawn",
       "enchant", "stop-use", "sprint", "creative-slot", "abilities", "tp", "mpkt", "eof"));
 
   private final LockstepGame game;
@@ -209,6 +209,23 @@ final class LockstepPlayerInputs {
         line.append(' ').append(op[2]).append(' ').append(wire.length).append(' ')
             .append(HexDigest.hex(HexDigest.sha256().digest(wire)).substring(0, 16));
         break;
+      }
+      case "pfill": {
+        int x1 = bx + i(op[2]), y1 = by + i(op[3]), z1 = bz + i(op[4]);
+        int x2 = bx + i(op[5]), y2 = by + i(op[6]), z2 = bz + i(op[7]);
+        int fb = LockstepRegistry.id("block", op[8]), fm = i(op[9]);
+        boolean any = false;
+        game.select(client.dimension);
+        try {
+          for (int fx = x1; fx <= x2; fx++)
+            for (int fy = y1; fy <= y2; fy++)
+              for (int fz = z1; fz <= z2; fz++)
+                any |= game.set(fx, fy, fz, fb, fm);
+        } finally {
+          game.select(0);
+        }
+        return "i pfill " + index + " " + x1 + " " + y1 + " " + z1 + " " + x2 + " " + y2 + " " + z2
+            + " " + fb + " " + fm + " " + (any ? 1 : 0);
       }
       case "pset":
       case "pitem":
