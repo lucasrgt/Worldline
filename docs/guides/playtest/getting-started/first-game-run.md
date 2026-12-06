@@ -79,7 +79,7 @@ In Beta 1.7.3 a lit furnace is a different block from an idle one, so the test c
 ```
 
 ```text
- PLAYTEST  1 file | 1 test
+ PLAYTEST  v2.0.0 · b1.7.3 · modloader
 
  ✓ FurnaceSpec (1 test) 372ms
    ✓ a stick burns for 100 ticks 372ms

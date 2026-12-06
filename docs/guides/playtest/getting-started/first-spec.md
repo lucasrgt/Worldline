@@ -56,7 +56,7 @@ public final class GlassSpec extends PlaytestSpec {
 ```
 
 ```text
- PLAYTEST  1 file | 3 tests
+ PLAYTEST  v2.0.0 · b1.7.3 · modloader
 
  ✓ GlassSpec (3 tests) 12ms
    ✓ glass

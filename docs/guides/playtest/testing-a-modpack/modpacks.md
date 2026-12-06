@@ -13,16 +13,15 @@ the pack, and your tests run with all of them loaded.
 
 ## Quick start
 
-1. List the pack's mods in `playtest.toml`.
+1. Describe the modpack in `playtest.toml`.
 2. Run the Doctor.
-3. Fix what it finds, then run your tests with the whole pack.
+3. Fix what it finds, then run your tests with the whole modpack.
 
 ```toml title="playtest.toml"
+[modpack]
+name = "Skyblock Classic"
 loader = "lazuli"
-mods = [
-  "pack/mods/*.jar",
-  "pack/mods/*.zip",
-]
+mods = ["pack/mods/*.jar", "pack/mods/*.zip"]
 ```
 
 ```bash
@@ -34,7 +33,7 @@ mods = [
 The Doctor reads the mods without starting the game, so it takes seconds:
 
 ```text
- DOCTOR  12 mods
+ DOCTOR  v2.0.0 · b1.7.3 · lazuli · 12 mods
 
  ✗ Block ID conflict: 211
    Mod A and Mod B both register block 211.
@@ -81,6 +80,57 @@ it's gone.
 | A mod changes the world | The same seed generates different chunks with the mod | warning |
 
 When two mods break only together, the Doctor narrows it down to the smallest group of mods that still fails.
+
+## Describe the modpack
+
+Everything about the modpack lives in `[modpack]`: which mods, in what order, with which config.
+
+```toml title="playtest.toml"
+[modpack]
+name = "Skyblock Classic"
+loader = "lazuli"
+mods = ["pack/mods/*.jar"]
+
+[modpack.order]
+"better-arrows" = { after = ["arrow-fix"] }
+
+[modpack.config]
+"mod_IronChests.cfg" = "pack/config/mod_IronChests.cfg"
+```
+
+- `mods` takes paths and globs. You never write a hash.
+- `order` says which mod loads after which. Mods without a rule keep the order their loader gives them.
+- `config` copies each config file into the game's `config/` folder before it starts.
+
+A repository that is only a modpack, with no mod of its own, uses the same `playtest.toml`.
+
+## Lock the modpack
+
+The first run writes `playtest.lock` next to `playtest.toml`, with the exact file of every mod. Commit it, the way
+you commit `package-lock.json` or `Cargo.lock`. You never edit it by hand.
+
+If a mod's file changes and the lock doesn't, the Doctor stops:
+
+```text
+ DOCTOR  v2.0.0 · b1.7.3 · lazuli · 12 mods
+
+ ✗ Mod changed: better-arrows
+   pack/mods/better-arrows.jar is not the file in playtest.lock.
+   Fix: run ./gradlew playtestLock if you meant to update it.
+
+ Findings  1 broken
+```
+
+## Accept a warning on purpose
+
+When you keep a warning by choice, write it down with the reason, and the Doctor stops reporting it:
+
+```toml title="playtest.toml"
+[doctor.allow]
+"class-overlap:EntityArrow" = "arrow-fix replaces the arrow on purpose"
+```
+
+The reason shows in the report, so whoever reads it later knows why.
 
 ## Run your tests with the pack
 
