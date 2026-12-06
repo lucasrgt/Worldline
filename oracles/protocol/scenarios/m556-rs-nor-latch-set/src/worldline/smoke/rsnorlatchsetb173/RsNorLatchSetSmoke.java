@@ -54,6 +54,9 @@ public final class RsNorLatchSetSmoke {
       actor.moveAndObserve(2D, 0D, 0D, 2);
       pulse(actor, f.set);
       worldline.test.WorldlineSmokeAwait.awaitBlock(actor, f.qbar, barOff, 10);
+      // Q turns on a few ticks after Q-bar turns off. Beta 1.7.3 does not save scheduled
+      // ticks, so relogging before Q's torch tick runs can leave Q off for good.
+      worldline.test.WorldlineSmokeAwait.awaitBlock(actor, f.q, qOn, 40);
       actor = relog(actor, server, port, user, timeout);
       require(pair(actor, f, cx, cz, qOn, barOff), "SET did not latch Q on");
       go(actor, f.set);
