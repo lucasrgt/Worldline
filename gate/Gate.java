@@ -123,7 +123,8 @@ public final class Gate {
         boolean valid = arguments.length == 0 || Arrays.equals(arguments, new String[] {"--runtime"})
                 || directTool(arguments) != null;
         if (!valid) throw new IllegalArgumentException("usage: java gate/Gate.java [--runtime"
-                + " | --qualify DOMAIN [--variant ID] | --qualify-changed | --qualify-import REPORT COMMIT GAME-JDK"
+                + " | --qualify DOMAIN [--variant ID] | --qualify protocol --preflight | --qualify-changed"
+                + " | --qualify-import REPORT COMMIT GAME-JDK"
                 + " | --server-lockstep NAME [--game ID] [--fast] | --changed [BASE-REF]"
                 + " | --external-conformance SELECTOR | --reseal-jdk [--plan|--local|--seal|STEP...]]");
         for (int index = 1; index < arguments.length && !"--reseal-jdk".equals(arguments[0])
@@ -140,6 +141,8 @@ public final class Gate {
         if (arguments.length == 4 && "--qualify-import".equals(arguments[0])) // ProtocolQualify checks them
             return new DirectTool("ProtocolQualify", List.of("--import", arguments[1], arguments[2], arguments[3]),
                     3600);
+        if (Arrays.equals(arguments, new String[] {"--qualify", "protocol", "--preflight"}))
+            return new DirectTool("ProtocolPreflight", List.of(), 600);
         if (arguments.length > 0 && "--reseal-jdk".equals(arguments[0])) // GameJdkReseal checks its arguments
             return new DirectTool("GameJdkReseal", List.of(arguments).subList(1, arguments.length), 259200);
         boolean game = arguments.length == 4 && "--server-lockstep".equals(arguments[0])

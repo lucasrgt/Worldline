@@ -51,19 +51,8 @@ public final class NativeDifferentialCapture {
         List<String> compile = new ArrayList<>(List.of("javac", "--release", "8", "-encoding", "UTF-8",
                 "-Xlint:all,-options", "-Werror", "-classpath", extra.isEmpty() ? "." : extra,
                 "-d", classes.toString()));
-        int count = Integer.parseInt(value(config, "native.sources.count"));
-        require(count > 0 && count <= 64, "native source closure count differs");
-        HashSet<String> unique = new HashSet<>();
-        for (int index = 1; index <= count; index++) {
-            String source = value(config, "native.source." + index);
-            require(sourcePath(source) && unique.add(source), "invalid native source closure: " + source);
-            Path path = root.resolve(source);
-            require(Files.isRegularFile(path), "native source is absent");
-            compile.add(path.toString());
-        }
+        for (Path source : sources(root, id, config)) compile.add(source.toString());
         String main = value(config, "native.main");
-        require(main.matches("worldline[.][A-Za-z0-9_.]+"), "invalid native capture main");
-        compile.add(smoke.resolve("src/" + main.replace('.', '/') + ".java").toString());
         SmokeSupport.capture(root, compile);
         Path subjects = smoke.resolve("subjects.tsv");
         require(Files.isRegularFile(subjects), "native subjects.tsv absent: " + id);
@@ -111,6 +100,28 @@ public final class NativeDifferentialCapture {
         System.out.println(prefix + "SET=" + value(config, "expected.signal"));
         System.out.println(prefix + "TRACE=" + value(config, "expected.trace"));
         System.out.println(prefix + "SIGNATURE=" + signature);
+    }
+
+    /** The row's native source closure and capture main, checked without compiling: the qualify preflight. */
+    static List<Path> sources(Path root, String id, Properties config) {
+        int count = Integer.parseInt(value(config, "native.sources.count"));
+        require(count > 0 && count <= 64, "native source closure count differs");
+        HashSet<String> unique = new HashSet<>();
+        List<Path> sources = new ArrayList<>();
+        for (int index = 1; index <= count; index++) {
+            String source = value(config, "native.source." + index);
+            require(sourcePath(source) && unique.add(source), "invalid native source closure: " + source);
+            Path path = root.resolve(source);
+            require(Files.isRegularFile(path), "native source is absent: " + source);
+            sources.add(path);
+        }
+        String main = value(config, "native.main");
+        require(main.matches("worldline[.][A-Za-z0-9_.]+"), "invalid native capture main");
+        Path entry = root.resolve("evidence/b1.7.3/vanilla/protocol/smokes").resolve(id)
+                .resolve("src/" + main.replace('.', '/') + ".java");
+        require(Files.isRegularFile(entry), "native capture main is absent: " + main);
+        sources.add(entry);
+        return sources;
     }
 
     static void selfTest() {

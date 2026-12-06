@@ -15,6 +15,7 @@ Run every command from the repository root on JDK 21.
 | `java gate/Gate.java --changed [BASE]` | Default gate, then verify-fast of each oracle whose inputs changed since `BASE`; see [verifying changes quickly](../guides/verifying-changes-quickly.md) | Yes, when an oracle is selected |
 | `java gate/Gate.java --runtime` | Static gate plus local JAR, mapping and toolchain verification | Yes |
 | `java gate/Gate.java --qualify DOMAIN [--variant ID]` | Replays a domain's evidence against the official JAR and writes a receipt; `protocol` on `vanilla` today | Yes |
+| `java gate/Gate.java --qualify protocol --preflight` | Builds the plan of every protocol row without starting a JVM; see below | No |
 | `java gate/Gate.java --qualify-import REPORT COMMIT GAME-JDK` | Records the passing rows of an earlier protocol run's `report.tsv` in the [protocol ledger](evidence.md#protocol-ledger) | No |
 | `java gate/Gate.java --qualify-changed` | Runs the `qualify` command of each domain whose `producers` changed since its PIN's `qualified.commit`; see below | Yes |
 | `java gate/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](server-simulation.md); `verify[-VARIANT] --fast` runs the official JAR once per case | Yes |
@@ -34,6 +35,20 @@ and ad-hoc commands refuse it.
 [protocol ledger](evidence.md#protocol-ledger) as it finishes and skips rows that already pass
 under their current input key; `WORLDLINE_QUALIFY_FORCE=1` replays them anyway, and
 `WORLDLINE_QUALIFY_RETRIES` (default 2) sets how often a failed row is replayed alone.
+
+Before it starts any JVM, `--qualify protocol` runs the protocol preflight on the selected rows and
+stops if one fails. For each row the preflight:
+
+- loads `smoke.properties` and resolves `runner.source`;
+- builds the runner's plan, which validates `cycle.inputs`, the composite nested sources and the
+  native source closure;
+- checks that every repository path in the descriptor exists, and that no value names a
+  pre-restructure root (`adapters/`, `modules/`, `smokes/`, `artifacts/`, `testkit/`);
+- checks the declared products against the configured modules;
+- computes the row key.
+
+It lists every bad row and takes seconds. `--qualify protocol --preflight` runs it alone on every
+row, and the default gate runs it as the `protocol-preflight` step.
 
 The default gate never starts Minecraft. It writes `reports/verify.json`.
 
@@ -57,8 +72,9 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    the [contracts drift check](contracts.md#drift-check), the
    [Doctor](pack-doctor.md) tests on first-party fixtures and the optimization catalog.
 3. `behavior-contracts`, `subsystem-census`, `run-loop-census`, `server-main-census`,
-   `unreachable-ledger`, `playtest-parity`: the functional census, the bytecode-verified census
-   tables and the [Playtest capability matrix](playtest/capability-parity.md).
+   `unreachable-ledger`, `playtest-parity`, `protocol-preflight`: the functional census, the
+   bytecode-verified census tables, the [Playtest capability matrix](playtest/capability-parity.md)
+   and the protocol preflight.
 4. `adapter-kinds`, `runtime-inputs`, `recompile-defects`, `collection-swaps`, `source-policy`:
    adapter manifests, runtime input descriptors, recompile defects, collection type swaps in
    harness code, and file budgets and source quality.

@@ -45,6 +45,7 @@ final class ProtocolQualify {
     host.qualifyRunner.collectQualifyIds(suite, System.getenv().getOrDefault("WORLDLINE_QUALIFY_ONLY", ".*"),
         selected);
     if (selected.isEmpty()) throw new IllegalStateException("WORLDLINE_QUALIFY_ONLY selects no rows");
+    ProtocolPreflight.require(host, selected);
     boolean compileOnly = "1".equals(System.getenv("WORLDLINE_QUALIFY_COMPILE_ONLY"));
     boolean force = "1".equals(System.getenv("WORLDLINE_QUALIFY_FORCE"));
     int retries = compileOnly ? 0 : retries();
