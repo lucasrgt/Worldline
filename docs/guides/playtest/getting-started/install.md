@@ -80,6 +80,12 @@ The loader is the game your mods run in. Playtest picks it from your mod:
 | StationAPI mod | `stationapi` |
 | Jar-mod | `vanilla` |
 
+To choose it yourself:
+
+```toml title="playtest.toml"
+loader = "stationapi"
+```
+
 To test mods of different kinds together, use `lazuli`. It loads ModLoader, StationAPI and jar-mods in one game:
 
 ```toml title="playtest.toml"
