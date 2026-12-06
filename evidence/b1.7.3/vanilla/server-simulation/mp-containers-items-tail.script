@@ -1,0 +1,262 @@
+lockstep-script 2
+# Containers, recipes, furnace, armor, double-chest, dispenser, and item-use edge tail:
+# Container (outside drop, shift-click merges/overflow/mismatch, swap, crafting result cursor),
+# TileEntityFurnace (all fuels + smelt + SlotFurnace), ContainerWorkbench (shaped/shapeless/SlotCrafting),
+# ContainerPlayer/SlotArmor, InventoryLargeChest, TileEntityDispenser, ItemSword/Shears/Pickaxe/Spade/Hoe/
+# Bucket/Door/Redstone/Sign/Bed/Reed/Seeds/Boat/Record/Saddle/Dye/Map.
+seed 17320110707
+rand-seed 17320580801
+dist-seed 17320580802
+math-seed 17320580803
+entity-seed 17320580804
+container-seed 17320580805
+nether-rand-seed 17320580811
+nether-dist-seed 17320580812
+mobs 0
+preload 196
+anchor client
+nether 0
+pvp 1
+spawn -34 64 -19
+time 6000
+observe-every 5
+ticks 280
+digest-every 70
+@ 1 login 1 crafter 1
+@ 1 login 2 smelter 1
+@ 1 login 3 armorer 1
+@ 1 login 4 tooler 1
+@ 1 login 5 smelter2 1
+@ 8 fill -20 117 -20 20 117 20 1 0
+@ 9 set -10 118 -11 58 0
+@ 9 set -11 118 -10 1 0
+@ 9 set -10 118 -9 1 0
+@ 9 set -9 118 -10 1 0
+@ 9 set 0 118 -11 61 0
+@ 9 set -1 118 -10 1 0
+@ 9 set 0 118 -9 1 0
+@ 9 set 1 118 -10 1 0
+@ 9 set 2 118 -11 61 0
+@ 9 set 4 118 -11 61 0
+@ 9 set 6 118 -11 61 0
+@ 9 fill 10 118 -11 12 118 -11 61 0
+@ 9 fill -10 118 9 -9 118 9 54 0
+@ 9 set -11 118 9 23 3
+@ 9 set -11 118 10 1 0
+@ 9 set -10 118 11 1 0
+@ 9 set -9 118 10 1 0
+@ 9 set 9 118 10 30 0
+@ 9 set 11 118 10 18 0
+@ 9 set 10 118 9 35 0
+@ 9 set 10 118 11 1 0
+@ 9 set 10 118 12 2 0
+@ 10 tp 1 -43.5 118 -28.5
+@ 10 tp 2 -33.5 118 -28.5
+@ 10 tp 5 -22.5 118 -28.5
+@ 10 tp 3 -43.5 118 -8.5
+@ 10 tp 4 -23.5 118 -8.5
+@ 16 pitem 1 0 0 0 5 10 0
+@ 16 pitem 2 0 0 0 15 8 0
+@ 16 pitem 5 0 0 0 15 6 0
+@ 16 pitem 3 0 0 0 298 1 0
+@ 16 pitem 4 0 0 0 267 1 0
+@ 17 pitem 1 0 0 0 280 10 0
+@ 17 pitem 2 0 0 0 280 2 0
+@ 17 pitem 5 0 0 0 6 2 0
+@ 17 pitem 3 0 0 0 299 1 0
+@ 17 pitem 4 0 0 0 359 1 0
+@ 18 pitem 1 0 0 0 4 10 0
+@ 18 pitem 2 0 0 0 5 2 0
+@ 18 pitem 5 0 0 0 263 2 0
+@ 18 pitem 3 0 0 0 300 1 0
+@ 18 pitem 4 0 0 0 278 1 0
+@ 19 pitem 1 0 0 0 35 4 0
+@ 19 pitem 2 0 0 0 6 2 0
+@ 19 pitem 5 0 0 0 327 1 0
+@ 19 pitem 3 0 0 0 301 1 0
+@ 19 pitem 4 0 0 0 277 1 0
+@ 20 pitem 1 0 0 0 35 4 1
+@ 20 pitem 2 0 0 0 263 2 0
+@ 20 pitem 3 0 0 0 86 1 0
+@ 20 pitem 4 0 0 0 293 1 0
+@ 21 pitem 1 0 0 0 268 1 0
+@ 21 pitem 2 0 0 0 327 1 0
+@ 21 pitem 3 0 0 0 1 4 0
+@ 21 pitem 4 0 0 0 325 1 0
+@ 22 pitem 1 0 0 0 265 8 0
+@ 22 pitem 2 0 0 0 1 2 0
+@ 22 pitem 4 0 0 0 326 1 0
+@ 23 pitem 1 0 0 0 40 2 0
+@ 23 pitem 4 0 0 0 327 1 0
+@ 24 pitem 1 0 0 0 39 2 0
+@ 25 pitem 1 0 0 0 281 2 0
+@ 36 place 5 -1 0 -1 1
+@ 36 click 3 41 0 0
+@ 38 place 2 0 0 -1 1
+@ 38 click 3 5 0 0
+@ 38 slot 4 0
+@ 40 place 1 0 0 -1 1
+@ 40 click 5 30 0 0
+@ 40 click 3 41 0 0
+@ 40 dig-start 4 -1 0 0 5
+@ 42 click 2 30 0 0
+@ 42 click 5 0 1 0
+@ 42 click 3 40 0 0
+@ 44 click 1 15 0 1
+@ 44 click 2 0 0 0
+@ 44 click 5 30 0 0
+@ 44 click 3 5 0 0
+@ 44 dig-finish 4 -1 0 0 5
+@ 46 click 1 37 0 0
+@ 46 click 2 36 0 0
+@ 46 click 5 31 0 0
+@ 46 click 3 5 0 0
+@ 48 click 1 -999 1 0
+@ 48 click 2 1 0 0
+@ 48 click 5 1 1 0
+@ 48 click 3 40 0 0
+@ 48 set 9 118 10 30 0
+@ 50 click 1 1 1 0
+@ 50 click 5 31 0 0
+@ 50 click 3 36 0 0
+@ 50 slot 4 1
+@ 52 click 1 2 1 0
+@ 52 click 2 1 0 0
+@ 52 close 5
+@ 52 click 3 5 0 0
+@ 52 dig-start 4 -1 0 0 5
+@ 54 click 1 3 0 0
+@ 54 click 2 36 0 0
+@ 54 click 3 37 0 0
+@ 56 click 1 3 1 0
+@ 56 click 2 31 0 0
+@ 56 place 5 0 0 -1 1
+@ 56 click 3 6 0 0
+@ 56 dig-finish 4 -1 0 0 5
+@ 58 click 1 37 0 0
+@ 58 click 2 1 1 0
+@ 58 click 3 38 0 0
+@ 60 click 1 3 0 0
+@ 60 click 2 31 0 0
+@ 60 click 5 30 0 0
+@ 60 click 3 7 0 0
+@ 60 dig-start 4 1 0 0 4
+@ 62 click 1 37 1 0
+@ 62 click 5 0 1 0
+@ 62 click 3 39 0 0
+@ 64 click 1 37 0 0
+@ 64 click 5 30 0 0
+@ 64 click 3 8 0 0
+@ 64 dig-finish 4 1 0 0 4
+@ 66 click 1 40 0 0
+@ 66 click 5 32 0 0
+@ 68 click 1 41 0 0
+@ 68 click 5 1 1 0
+@ 68 place 3 0 0 -1 1
+@ 68 dig-start 4 0 0 -1 3
+@ 70 click 1 40 0 0
+@ 70 click 5 32 0 0
+@ 72 click 1 1 0 1
+@ 72 close 5
+@ 72 click 3 86 0 0
+@ 74 click 1 2 0 1
+@ 74 click 3 0 1 0
+@ 76 click 1 39 0 0
+@ 76 place 5 1 0 -1 1
+@ 76 click 3 30 1 0
+@ 76 dig-finish 4 0 0 -1 3
+@ 78 click 1 1 1 0
+@ 78 click 3 0 0 1
+@ 80 click 1 2 1 0
+@ 80 click 5 30 0 0
+@ 80 click 3 30 0 1
+@ 80 dig-start 4 0 0 1 2
+@ 82 click 1 3 1 0
+@ 82 click 5 0 1 0
+@ 82 close 3
+@ 82 dig-finish 4 0 0 1 2
+@ 84 click 1 39 0 0
+@ 84 click 5 30 0 0
+@ 84 set 10 118 11 49 0
+@ 86 click 1 38 0 0
+@ 86 click 5 33 0 0
+@ 86 place 3 -1 0 -1 1
+@ 86 slot 4 2
+@ 88 click 1 5 1 0
+@ 88 click 5 1 0 0
+@ 88 dig-start 4 0 0 1 2
+@ 90 click 1 8 1 0
+@ 90 close 5
+@ 90 click 3 41 0 0
+@ 92 click 1 38 0 0
+@ 92 click 3 0 1 0
+@ 92 set 10 118 11 78 0
+@ 94 click 1 0 0 0
+@ 94 click 3 0 1 0
+@ 94 slot 4 3
+@ 96 click 1 11 0 0
+@ 96 click 3 41 0 0
+@ 96 dig-start 4 0 0 1 2
+@ 98 click 1 10 0 0
+@ 98 close 3
+@ 98 dig-finish 4 0 0 1 2
+@ 100 click 1 1 1 0
+@ 100 spawn 10 118 8 Cow 0
+@ 102 click 1 10 0 0
+@ 102 set -11 119 9 76 5
+@ 102 slot 4 5
+@ 104 click 1 44 0 0
+@ 104 interact 4 Cow
+@ 106 click 1 2 1 0
+@ 108 click 1 44 0 0
+@ 110 click 1 45 0 0
+@ 110 use 0 117 15 0 324 1 0
+@ 110 use 0 117 15 1 330 1 0
+@ 110 set 2 119 15 1 0
+@ 110 set 5 118 15 1 0
+@ 110 set 8 118 15 78 0
+@ 110 set 12 118 15 1 0
+@ 110 use 16 117 15 0 355 1 0
+@ 110 set 16 118 16 1 0
+@ 110 set -4 118 15 78 0
+@ 110 set -14 117 15 2 0
+@ 110 set -14 118 15 1 0
+@ 112 click 1 3 1 0
+@ 112 use 2 117 15 1 324 1 0
+@ 112 use 5 118 15 0 331 1 0
+@ 112 use 8 118 15 1 331 1 0
+@ 112 use 12 118 15 0 323 1 0
+@ 112 use 16 117 15 1 355 1 0
+@ 112 use -4 118 15 1 356 1 0
+@ 112 use -10 117 15 0 295 1 0
+@ 112 use -10 117 15 1 295 1 0
+@ 112 use -14 117 15 1 293 1 0
+@ 112 use -15 117 15 1 293 1 0
+@ 112 use -16 117 15 1 351 1 15
+@ 113 use 5 118 15 1 331 1 0
+@ 113 use 12 118 15 1 323 1 0
+@ 114 click 1 45 0 0
+@ 114 use 5 118 15 2 331 1 0
+@ 114 use 12 118 15 2 323 1 0
+@ 114 use -6 118 15 0 356 1 0
+@ 115 use 5 118 15 3 331 1 0
+@ 115 use 12 118 15 3 323 1 0
+@ 115 use -6 118 15 1 356 1 0
+@ 116 click 1 0 0 1
+@ 116 use 5 118 15 4 331 1 0
+@ 116 use 12 118 15 4 323 1 0
+@ 116 use -6 118 15 2 356 1 0
+@ 117 use 5 118 15 5 331 1 0
+@ 117 use 12 118 15 5 323 1 0
+@ 117 use -6 118 15 3 356 1 0
+@ 118 use -6 118 15 4 356 1 0
+@ 119 use -6 118 15 5 356 1 0
+@ 120 click 1 1 0 0 bad
+@ 124 close 1
+@ 160 click 2 32 0 0
+@ 162 click 2 1 1 0
+@ 164 click 2 32 0 0
+@ 264 click 2 2 0 1
+@ 266 click 2 0 0 1
+@ 268 click 2 1 0 1
+@ 270 close 2
