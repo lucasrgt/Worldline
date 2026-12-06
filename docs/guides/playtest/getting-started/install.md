@@ -70,6 +70,17 @@ playtest {
 }
 ```
 
+## The playtest.toml file
+
+You don't need one to start: Playtest works with its defaults and reads the rest from your mod. Create one when you
+want to change a setting:
+
+```bash
+./gradlew playtestInit
+```
+
+This writes a short, commented `playtest.toml` at the root of your project. Without Gradle, run `playtest init`.
+
 ## Your mod's loader
 
 The loader is the game your mods run in. Playtest picks it from your mod:
