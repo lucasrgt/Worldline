@@ -105,6 +105,10 @@ test("the pump line fills the tank", game().fixture("pump_line").run(ctx -> {
 }));
 ```
 
+<!-- diagram: fixture-rel -->
+
+_Positions count from the fixture's lowest corner, wherever the fixture is placed in the world._
+
 Playtest places the fixture on flat ground at the same spot in every run. A missing file fails with
 `fixture pump_line not found in src/playtest/fixtures`.
 
