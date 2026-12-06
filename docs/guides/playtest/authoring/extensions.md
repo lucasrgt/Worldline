@@ -100,7 +100,7 @@ java {
 }
 
 dependencies {
-    compileOnly("org.lazuria:playtest-api:1.0.0")
+    compileOnly("org.lazuria:playtest-api:2.0.0")
 }
 ```
 

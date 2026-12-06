@@ -20,7 +20,7 @@ Add Playtest to your mod and run your first test on the real game.
 
 ```kotlin title="build.gradle.kts"
 plugins {
-    id("org.lazuria.playtest") version "1.0.0"
+    id("org.lazuria.playtest") version "2.0.0"
 }
 ```
 
@@ -32,7 +32,7 @@ plugins {
 
 ```groovy title="build.gradle"
 plugins {
-    id 'org.lazuria.playtest' version '1.0.0'
+    id 'org.lazuria.playtest' version '2.0.0'
 }
 ```
 
