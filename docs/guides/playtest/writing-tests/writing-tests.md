@@ -39,6 +39,13 @@ public final class GlassSpec extends PlaytestSpec {
 Every spec is a class that extends `PlaytestSpec`. Tests are declared inside `define()`, which runs once to
 collect them; nothing runs while it is being read.
 
+The two static imports bring in everything a spec uses: `Playtest.*` gives `test`, `describe`, `game`, `block` and
+`item`, and `Expect.expect` gives `expect`. If you prefer the BDD style, `it` is the same as `test`:
+
+```java
+it("can be placed", game().run(ctx -> { /* ... */ }));
+```
+
 `ctx` is the [test context](../authoring/test-context.md), your handle to the running game. A test that doesn't
 use the game takes no `ctx`: `test("…", () -> { … })`.
 
@@ -149,7 +156,7 @@ The groups show up in the output as a tree, and in the name of a failing test:
 Keep it to two levels at most. A third level usually means the spec is testing two features and wants to be two
 specs.
 
-## Where specs live
+## Spec files
 
 Playtest runs every class in `src/playtest/java` that extends `PlaytestSpec`. Name them after what they test,
 ending in `Spec`:
@@ -176,18 +183,8 @@ Playtest then compiles and runs the specs in `src/gametest/java` instead. See
 
 ## Read the output
 
-When one spec runs, the output is a tree of groups and tests with their duration:
-
-```text
- ✓ RubyBlockSpec (2 tests) 1.2s
-   ✓ ruby block
-     ✓ can be placed 640ms
-     ✓ drops a ruby when broken 580ms
-
- Tests  2 passed
-```
-
-When several specs run, each one collapses to a single line:
+When one spec runs, the output is the tree of groups and tests shown above. When several specs run, each one
+collapses to a single line:
 
 ```text
  ✓ RubyBlockSpec (2 tests) 1.2s
