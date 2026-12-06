@@ -30,6 +30,21 @@ public final class GlassSpec extends WorldlineSpec {
 }
 ```
 
+## Names in 2.0
+
+This page lists the API that ships today. The guides use the 2.0 names, which are planned; each one maps to a name
+below:
+
+| Today | 2.0 |
+| --- | --- |
+| `worldline.test.WorldlineSpec` | `org.lazuria.playtest.PlaytestSpec` |
+| `import static worldline.test.Worldline.*` | `import static org.lazuria.playtest.Playtest.*` |
+| `import static worldline.test.Expect.expect` | `import static org.lazuria.playtest.Expect.expect` |
+| `worldline()` | `game()` |
+| `context.setBlock(pos(x, y, z), state)` | `ctx.place(block).at(x, y, z)` |
+| Specs in `src/test/java` | Specs in `src/playtest/java` |
+| `./gradlew worldlineTest` | `./gradlew playtest` |
+
 ## WorldlineSpec
 
 `worldline.test.WorldlineSpec`
@@ -129,6 +144,9 @@ provider`.
 | `screenshot(String name)` | `GameUiImage` | Captures the UI and attaches `<name>.ppm`; needs the `SCREENSHOT` capability |
 | `awaitUi(GameUiQuery query, int maximumTicks)` | `GameUiQuery` | Ticks until the query matches a node |
 | `awaitUi(GameUiQuery query, int maximumTicks, UiAssertion assertion)` | `GameUiQuery` | Ticks until the assertion passes |
+
+Planned for 2.0: `screenshot(name)` attaches `<name>.png`, and `toMatchScreenshot` compares it; today it attaches
+`<name>.ppm`. See [screenshots](../../../guides/playtest/screenshots-and-renders/renders.md).
 
 The reads above also record the tick, field and role that a failing assertion reports as its
 first divergence.
