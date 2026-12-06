@@ -12,7 +12,7 @@ final class TestSurfaceCheck {
     }
 
     private static void remoteTests(Path root, List<Path> tracked) throws Exception {
-        Path suite = root.resolve("modules/api/src/test/java/worldline/api/DomainApiTest.java");
+        Path suite = root.resolve("platform/api/src/test/java/worldline/api/DomainApiTest.java");
         String registry = Files.readString(suite, StandardCharsets.UTF_8); int count = 0;
         for (Path path : tracked) {
             String name = path.getFileName().toString();
