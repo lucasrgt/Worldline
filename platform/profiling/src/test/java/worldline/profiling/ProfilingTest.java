@@ -17,6 +17,7 @@ public final class ProfilingTest {
         budgetGating();
         reportFraming();
         WorldlineProfilerTest.main(arguments);
+        LabJourneyTest.run();
         System.out.println("ProfilingTest passed");
     }
 
