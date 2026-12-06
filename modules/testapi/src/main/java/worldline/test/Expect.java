@@ -8,6 +8,9 @@ public final class Expect {
     public static BehaviorExpectation expect(WorldlineEvidence actual) {
         return new BehaviorExpectation(actual);
     }
+    public static BlockExpectation expect(BlockAt actual) { return new BlockExpectation(actual); }
+    /** A precondition: a miss reports a setup failure. */
+    public static GivenBlock given(BlockAt actual) { return new GivenBlock(actual); }
     public static <T> Expectation<T> expect(T actual) { return new Expectation<>(actual); }
     public static <T> ChangeExpectation<T> expect(CheckedValue<T> sample) {
         if (sample == null) throw new NullPointerException("sample");

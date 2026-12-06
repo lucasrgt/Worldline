@@ -2,7 +2,6 @@ package worldline.test;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import worldline.api.BlockPosition;
 import worldline.api.BlockState;
 import worldline.test.SemanticSelector.Kind;
 
@@ -48,7 +47,9 @@ public final class Worldline {
     public static void onTestFinished(TestHook hook) { require(hook, "onTestFinished"); active().current().onFinished(hook); }
     public static <T> Each<T> each(Iterable<T> values) { return new Each<>(values); }
     public static TestCaseBuilder worldline() { return new TestCaseBuilder(); }
-    public static BlockPosition pos(int x, int y, int z) { return new BlockPosition(x, y, z); }
+    /** Playtest name for {@link #worldline()}: the body gets a {@link GameContext}. */
+    public static GameCaseBuilder game() { return new GameCaseBuilder(new TestCaseBuilder()); }
+    public static Pos pos(int x, int y, int z) { return new Pos(x, y, z); }
     public static BlockState block(String key) {
         SemanticSelector value = SemanticSelectors.require(key, Kind.BLOCK);
         BlockState state = new BlockState(value.legacyId(), value.metadata());
