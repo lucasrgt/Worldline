@@ -85,6 +85,9 @@ def for_author(report, name):
     if report.get("profile"):
         import profile_report
         out["profile"] = profile_report.for_author(report["profile"], keep)
+    if report.get("health"):
+        import health_verdict
+        out["health"] = health_verdict.for_author(report["health"], keep)
     out["pack"] = dict(report["pack"], mods=len(mods))
     if report["baseline"]:
         out["baseline"] = {"pack": report["baseline"]["pack"]}
