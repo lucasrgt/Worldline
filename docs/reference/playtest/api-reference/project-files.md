@@ -14,13 +14,13 @@ in the [config file reference](../config-reference.md). Scenario and trace forma
 
 ## Snapshots
 
-`toMatchSnapshot(name)` stores one file per test and name: `<snapshots>/<test path>--<name>.wlsnap`,
-with characters outside `[A-Za-z0-9._-]` replaced by `-` and the file name cut to 96 characters.
-A test `snapshot` with `toMatchSnapshot("greeting")` writes `snapshot--greeting.wlsnap`. The
-file holds the rendered value, for example `"hello"` with its quotes. Without
+`toMatchSnapshot(name)` stores the snapshots of a spec in one file, `__snapshots__/<SpecName>.snap` next to the
+spec, with one entry per test and name. A test `snapshot` in `GreetingSpec` with `toMatchSnapshot("greeting")`
+writes the entry `snapshot > greeting` in `GreetingSpec.snap`. The entry holds the rendered value, for example
+`"hello"` with its quotes. Without
 `--update-snapshots`, a missing file fails with `snapshot is missing; rerun with
 --update-snapshots` and a different value with `snapshot does not match`. Renaming a test or a
-`describe` block orphans its snapshot.
+`describe` block orphans its entry.
 
 ## Artifacts
 

@@ -149,7 +149,7 @@ The key exists, but as another kind. Use `entity("b1.7.3:pig")`.
 
 ```text
    worldline.test.WorldlineAssertionError: snapshot is missing; rerun with --update-snapshots
-   Expected  snapshot--greeting.wlsnap
+   Expected  GreetingSpec.snap > snapshot > greeting
    Received  "hello"
 ```
 
