@@ -109,7 +109,7 @@ segment, and a `{param}` segment matches any name.
 
 ## Formats
 
-Worldline tracks <!-- worldline:value repo.contracts.formats -->38<!-- /worldline:value --> format schemas under `contracts/formats/`:
+Worldline tracks <!-- worldline:value repo.contracts.formats -->39<!-- /worldline:value --> format schemas under `contracts/formats/`:
 
 | Schema | Versions | Status | Writers and evidence |
 | --- | --- | --- | --- |

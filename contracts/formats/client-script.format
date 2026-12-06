@@ -46,7 +46,7 @@ enum state down up
 enum switch on off
 enum sound-seam off above below both
 enum weather clear rain thunder
-enum tail-op stats-json paid-check isom-loadscreen
+enum tail-op stats-json paid-check isom-loadscreen os-dirs
 
 # Writers: the scenario compiler (its client section; the same file also writes lockstep
 # scripts), the generated-script launcher (header in ClientstepScripts,
@@ -773,6 +773,14 @@ line @ tail
   tick uint
   'tail'
   op tail-op
+  note comment ...
+# b1.7.3 isometric preview render worker over a fresh save: SEED SIZE
+line @ tail-isom-run
+  tick uint
+  'tail'
+  'isom-run'
+  seed integer
+  size uint
   note comment ...
 # b1.7.3 real-window startup/applet/crash tail probe
 line @ window-tail

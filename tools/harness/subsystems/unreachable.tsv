@@ -17,6 +17,7 @@ b1.7.3	server	method	bp#<init>()V	net/minecraft/src/SpawnerAnimals#<init>()V	1	0
 b1.7.3	server	method	by#a(II)I	net/minecraft/src/BlockRedstoneTorch#getBlockTextureFromSideAndMetadata(II)I	1	2	dead-method:rta-zero-callers
 b1.7.3	server	method	c#a(Liq;)V	net/minecraft/src/EntityLightningBolt#readEntityFromNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	0	dead-method:rta-zero-callers
 b1.7.3	server	method	c#b(Liq;)V	net/minecraft/src/EntityLightningBolt#writeEntityToNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	0	dead-method:rta-zero-callers
+b1.7.3	server	method	ce#j()I	net/minecraft/src/EntitySheep#getDropItemId()I	1	0	dead-method:rta-zero-callers
 b1.7.3	server	method	ch#<init>()V	net/minecraft/src/StatCollector#<init>()V	1	0	dead-method:rta-zero-callers
 b1.7.3	server	method	cq#a(II)I	net/minecraft/src/BlockCloth#getBlockTextureFromSideAndMetadata(II)I	1	2	dead-method:rta-zero-callers
 b1.7.3	server	method	ct#<init>(Lct;)V	net/minecraft/src/WorldInfo#<init>(Lnet/minecraft/src/WorldInfo;)V	1	0	dead-method:rta-zero-callers
@@ -31,6 +32,7 @@ b1.7.3	server	method	dj#a(Llq;DDDFZ)Lkh;	net/minecraft/src/World#newExplosion(Ln
 b1.7.3	server	method	dj#b()Lbl;	net/minecraft/src/World#getChunkProvider()Lnet/minecraft/src/IChunkProvider;	1	0	dead-method:overridden-away
 b1.7.3	server	method	dq#a(Los;)Lan;	net/minecraft/src/PlayerNBTManager#func_22092_a(Lnet/minecraft/src/WorldProvider;)Lnet/minecraft/src/IChunkLoader;	1	2	dead-method:overridden-away
 b1.7.3	server	method	dq#e()V	net/minecraft/src/PlayerNBTManager#func_22093_e()V	1	0	dead-method:overridden-away
+b1.7.3	server	method	dv#j()I	net/minecraft/src/EntitySkeleton#getDropItemId()I	1	0	dead-method:rta-zero-callers
 b1.7.3	server	method	dy#a(Ldj;IIII[B)V	net/minecraft/src/MapGenBase#func_666_a(Lnet/minecraft/src/World;IIII[B)V	1	0	dead-method:overridden-away
 b1.7.3	server	method	em#a(Lak;)V	net/minecraft/src/EntityPlayer#displayGUIDispenser(Lnet/minecraft/src/TileEntityDispenser;)V	1	0	dead-method:overridden-away
 b1.7.3	server	method	em#a(Lfy;)V	net/minecraft/src/EntityPlayer#onItemStackChanged(Lnet/minecraft/src/ItemStack;)V	1	0	dead-method:overridden-away
@@ -110,6 +112,7 @@ b1.7.3	server	method	og#b()Ljava/lang/Object;	net/minecraft/src/MCHashEntry#getV
 b1.7.3	server	method	og#equals(Ljava/lang/Object;)Z	net/minecraft/src/MCHashEntry#equals(Ljava/lang/Object;)Z	1	14	dead-method:rta-zero-callers
 b1.7.3	server	method	og#hashCode()I	net/minecraft/src/MCHashEntry#hashCode()I	1	0	dead-method:rta-zero-callers
 b1.7.3	server	method	og#toString()Ljava/lang/String;	net/minecraft/src/MCHashEntry#toString()Ljava/lang/String;	1	0	dead-method:rta-zero-callers
+b1.7.3	server	method	pf#j()I	net/minecraft/src/EntitySquid#getDropItemId()I	1	0	dead-method:rta-zero-callers
 b1.7.3	server	method	pk#a(II)Z	net/minecraft/src/ChunkProviderGenerate#chunkExists(II)Z	1	0	dead-method:rta-zero-callers
 b1.7.3	server	method	pk#a(ZLpj;)Z	net/minecraft/src/ChunkProviderGenerate#saveChunks(ZLnet/minecraft/src/IProgressUpdate;)Z	1	0	dead-method:rta-zero-callers
 b1.7.3	server	method	pk#b()Z	net/minecraft/src/ChunkProviderGenerate#func_364_b()Z	1	0	dead-method:rta-zero-callers
@@ -313,6 +316,7 @@ b1.7.3	server	branch	lq#a(DDD)V@989	net/minecraft/src/Entity#moveEntity(DDD)V@98
 b1.7.3	server	branch	lt#a(II[BDDDFFFIID)V@795	net/minecraft/src/MapGenCaves#releaseEntitySkin(II[BDDDFFFIID)V@795	0	1	dead-branch:int-range:slot42in[0,121]:never-taken
 b1.7.3	server	branch	lt#a(II[BDDDFFFIID)V@803	net/minecraft/src/MapGenCaves#releaseEntitySkin(II[BDDDFFFIID)V@803	0	1	dead-branch:int-range:slot42in[0,121]:always-taken
 b1.7.3	server	branch	lt#a(II[BDDDFFFIID)V@819	net/minecraft/src/MapGenCaves#releaseEntitySkin(II[BDDDFFFIID)V@819	0	1	dead-branch:byte-array-value-set:absent=8:never-taken
+b1.7.3	server	branch	lv#a(Ldj;)V@120	net/minecraft/src/MetadataChunkBlock#func_4107_a(Lnet/minecraft/src/World;)V@120	0	5	dead-branch:int-range:local-const-only:0:always-taken
 b1.7.3	server	branch	lz#a(I)I@14	net/minecraft/src/BlockFurnace#getBlockTextureFromSide(I)I@14	0	1	dead-branch:const-call-arg:lz#a(I)I:arg0=2:always-taken
 b1.7.3	server	branch	lz#a(I)I@2	net/minecraft/src/BlockFurnace#getBlockTextureFromSide(I)I@2	0	1	dead-branch:const-call-arg:lz#a(I)I:arg0=2:always-taken
 b1.7.3	server	branch	lz#a(I)I@27	net/minecraft/src/BlockFurnace#getBlockTextureFromSide(I)I@27	0	1	dead-branch:const-call-arg:lz#a(I)I:arg0=2:always-taken
@@ -408,9 +412,11 @@ b1.7.3	client	method	cc#<init>()V	net/minecraft/src/NoiseGenerator2#<init>()V	1	
 b1.7.3	client	method	cf#a(Lnu;)V	net/minecraft/src/EntityFireball#readEntityFromNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	2	dead-method:rta-zero-callers
 b1.7.3	client	method	cf#b(Lnu;)V	net/minecraft/src/EntityFireball#writeEntityToNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	2	dead-method:rta-zero-callers
 b1.7.3	client	method	cq#<init>()V	net/minecraft/src/SpawnerAnimals#<init>()V	1	0	dead-method:rta-zero-callers
+b1.7.3	client	method	dl#j()I	net/minecraft/src/EntitySheep#getDropItemId()I	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	do#<init>()V	net/minecraft/src/StatCollector#<init>()V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	ep#<init>()V	net/minecraft/src/AchievementList#<init>()V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	ez#b(FFFFFF)V	net/minecraft/src/ModelBoat#setRotationAngles(FFFFFF)V	1	0	dead-method:rta-zero-callers
+b1.7.3	client	method	fr#j()I	net/minecraft/src/EntitySkeleton#getDropItemId()I	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	fv#a(Lfd;IIII[B)V	net/minecraft/src/MapGenBase#func_868_a(Lnet/minecraft/src/World;IIII[B)V	1	0	dead-method:overridden-away
 b1.7.3	client	method	ge#<init>()V	net/minecraft/src/GLAllocation#<init>()V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	gs#p_()V	net/minecraft/src/EntityPlayer#respawnPlayer()V	1	0	dead-method:rta-zero-callers
@@ -434,9 +440,12 @@ b1.7.3	client	method	kv#<init>()V	net/minecraft/src/GameSettings#<init>()V	1	0	d
 b1.7.3	client	method	lg#a(Lke;)V	net/minecraft/src/GuiSlot#actionPerformed(Lnet/minecraft/src/GuiButton;)V	1	6	dead-method:rta-zero-callers
 b1.7.3	client	method	li#<init>(Lfd;II)V	net/minecraft/src/EmptyChunk#<init>(Lnet/minecraft/src/World;II)V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	li#a()V	net/minecraft/src/EmptyChunk#func_1014_a()V	1	0	dead-method:rta-zero-callers
+b1.7.3	client	method	li#b()V	net/minecraft/src/EmptyChunk#generateHeightMap()V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	lm#a()V	net/minecraft/src/Chunk#func_1014_a()V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	lx#a(Lnu;)V	net/minecraft/src/EntityFish#readEntityFromNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	2	dead-method:rta-zero-callers
 b1.7.3	client	method	lx#b(Lnu;)V	net/minecraft/src/EntityFish#writeEntityToNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	2	dead-method:rta-zero-callers
+b1.7.3	client	method	mm#m()V	net/minecraft/src/WorldClient#updateWeather()V	1	16	dead-method:rta-zero-callers
+b1.7.3	client	method	mm#n()V	net/minecraft/src/WorldClient#updateBlocksAndPlayCaveSounds()V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	nq#b(FFFFFF)V	net/minecraft/src/ModelMinecart#setRotationAngles(FFFFFF)V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	nr#c()Z	net/minecraft/src/BlockLeavesBase#isOpaqueCube()Z	1	0	dead-method:overridden-away
 b1.7.3	client	method	ob#a()V	net/minecraft/src/PlayerController#resetBlockRemoving()V	1	0	dead-method:overridden-away
@@ -521,6 +530,7 @@ b1.7.3	client	method	wm#b()Ljava/lang/Object;	net/minecraft/src/MCHashEntry#getV
 b1.7.3	client	method	wm#equals(Ljava/lang/Object;)Z	net/minecraft/src/MCHashEntry#equals(Ljava/lang/Object;)Z	1	14	dead-method:rta-zero-callers
 b1.7.3	client	method	wm#hashCode()I	net/minecraft/src/MCHashEntry#hashCode()I	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	wm#toString()Ljava/lang/String;	net/minecraft/src/MCHashEntry#toString()Ljava/lang/String;	1	0	dead-method:rta-zero-callers
+b1.7.3	client	method	xt#j()I	net/minecraft/src/EntitySquid#getDropItemId()I	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	xw#a(Lnu;)V	net/minecraft/src/EntityFX#readEntityFromNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	xw#b(Lnu;)V	net/minecraft/src/EntityFX#writeEntityToNBT(Lnet/minecraft/src/NBTTagCompound;)V	1	0	dead-method:rta-zero-callers
 b1.7.3	client	method	yf#a(II)Z	net/minecraft/src/ChunkProviderGenerate#chunkExists(II)Z	1	0	dead-method:rta-zero-callers
@@ -540,6 +550,9 @@ b1.7.3	client	branch	ch#a(Lke;)V@4	net/minecraft/src/GuiGameOver#actionPerformed
 b1.7.3	client	branch	cj#a(Ljava/io/File;)Ljava/util/Map;@60	net/minecraft/src/StatsSyncher#func_27408_a(Ljava/io/File;)Ljava/util/Map;@60	0	1	dead-branch:nonnull-ref:ref:never-taken
 b1.7.3	client	branch	cj#c()V@21	net/minecraft/src/StatsSyncher#func_27425_c()V@21	0	1	dead-branch:const-field-zero:cj#m:I:always-taken
 b1.7.3	client	branch	cv#a(Luu;IIIFFF)Z@1211	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@1211	0	1	dead-branch:const-field-init:cv#O:I=1:never-taken
+b1.7.3	client	branch	cv#a(Luu;IIIFFF)Z@1592	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@1592	0	1	dead-branch:int-range:local-const-only:1:never-taken
+b1.7.3	client	branch	cv#a(Luu;IIIFFF)Z@1622	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@1622	0	1	dead-branch:int-range:local-const-only:1:never-taken
+b1.7.3	client	branch	cv#a(Luu;IIIFFF)Z@1652	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@1652	0	1	dead-branch:int-range:local-const-only:1:never-taken
 b1.7.3	client	branch	cv#a(Luu;IIIFFF)Z@1865	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@1865	0	1	dead-branch:const-field-init:cv#O:I=1:never-taken
 b1.7.3	client	branch	cv#a(Luu;IIIFFF)Z@2697	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@2697	0	1	dead-branch:const-field-init:cv#O:I=1:never-taken
 b1.7.3	client	branch	cv#a(Luu;IIIFFF)Z@3540	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@3540	0	1	dead-branch:const-field-init:cv#O:I=1:never-taken
@@ -616,6 +629,7 @@ b1.7.3	client	branch	ls#o()V@486	net/minecraft/src/EntityLiving#onLivingUpdate()
 b1.7.3	client	branch	lx#w_()V@363	net/minecraft/src/EntityFish#onUpdate()V@363	0	1	dead-branch:const-field-zero:lx#a:I:always-taken
 b1.7.3	client	branch	mq#b(II)Liz;@1	net/minecraft/src/InventoryCrafting#func_21103_b(II)Lnet/minecraft/src/ItemStack;@1	0	1	dead-branch:bitmask-range:arg0in[0,2]:never-taken
 b1.7.3	client	branch	n#a(Lfd;)V@61	net/minecraft/src/RenderGlobal#changeWorld(Lnet/minecraft/src/World;)V@61	0	1	dead-branch:nonnull-ref:ref:never-taken
+b1.7.3	client	branch	n#a(Lls;Z)Z@3	net/minecraft/src/RenderGlobal#updateRenderers(Lnet/minecraft/src/EntityLiving;Z)Z@3	0	17	dead-branch:int-range:local-const-only:0:always-taken
 b1.7.3	client	branch	net/minecraft/client/Minecraft#a(I)V@43	net/minecraft/client/Minecraft#clickMouse(I)V@43	0	1	dead-branch:dead-instanceof:pj:never-taken
 b1.7.3	client	branch	net/minecraft/client/Minecraft#a(IZ)V@7	net/minecraft/client/Minecraft#func_6254_a(IZ)V@7	0	1	dead-branch:const-field-zero:ob#b:Z:always-taken
 b1.7.3	client	branch	net/minecraft/client/Minecraft#a(Lda;)V@7	net/minecraft/client/Minecraft#displayGuiScreen(Lnet/minecraft/src/GuiScreen;)V@7	0	1	dead-branch:dead-instanceof:ce:always-taken
@@ -688,6 +702,7 @@ b1.7.3	client	branch	sn#b(DDD)V@989	net/minecraft/src/Entity#moveEntity(DDD)V@98
 b1.7.3	client	branch	sq#a(II[BDDDFFFIID)V@795	net/minecraft/src/MapGenCaves#releaseEntitySkin(II[BDDDFFFIID)V@795	0	1	dead-branch:int-range:slot42in[0,121]:never-taken
 b1.7.3	client	branch	sq#a(II[BDDDFFFIID)V@803	net/minecraft/src/MapGenCaves#releaseEntitySkin(II[BDDDFFFIID)V@803	0	1	dead-branch:int-range:slot42in[0,121]:always-taken
 b1.7.3	client	branch	sq#a(II[BDDDFFFIID)V@819	net/minecraft/src/MapGenCaves#releaseEntitySkin(II[BDDDFFFIID)V@819	0	1	dead-branch:byte-array-value-set:absent=8:never-taken
+b1.7.3	client	branch	st#a(Lfd;)V@120	net/minecraft/src/MetadataChunkBlock#func_4127_a(Lnet/minecraft/src/World;)V@120	0	5	dead-branch:int-range:local-const-only:0:always-taken
 b1.7.3	client	branch	to#a(Lfd;Lnu;)Llm;@121	net/minecraft/src/ChunkLoader#loadChunkIntoWorldFromCompound(Lnet/minecraft/src/World;Lnet/minecraft/src/NBTTagCompound;)Lnet/minecraft/src/Chunk;@121	0	1	dead-branch:const-call-ret:wi#a()Z=1:always-taken
 b1.7.3	client	branch	to#a(Lfd;Lnu;)Llm;@147	net/minecraft/src/ChunkLoader#loadChunkIntoWorldFromCompound(Lnet/minecraft/src/World;Lnet/minecraft/src/NBTTagCompound;)Lnet/minecraft/src/Chunk;@147	0	1	dead-branch:nonnull-field:lm#h:[B:never-taken
 b1.7.3	client	branch	to#a(Lfd;Lnu;)Llm;@158	net/minecraft/src/ChunkLoader#loadChunkIntoWorldFromCompound(Lnet/minecraft/src/World;Lnet/minecraft/src/NBTTagCompound;)Lnet/minecraft/src/Chunk;@158	0	1	dead-branch:const-call-ret:wi#a()Z=1:always-taken
@@ -1146,6 +1161,7 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	server	branch	oa#e()V@628	net/minecraft/src/EntityEnderman#onLivingUpdate()V@628	0	1	dead-branch:const-field-zero:ge#F:Z:never-taken
 1.2.5	server	branch	of#e()V@7	net/minecraft/src/EntityBlaze#onLivingUpdate()V@7	0	1	dead-branch:const-field-zero:ge#F:Z:never-taken
 1.2.5	server	branch	os#a(Lge;IIIIFI)V@18	net/minecraft/src/BlockCrops#dropBlockAsItemWithChance(Lnet/minecraft/src/World;IIIIFI)V@18	0	1	dead-branch:const-field-zero:ge#F:Z:always-taken
+1.2.5	server	branch	oz#a()V@3	net/minecraft/src/VillageSiege#tick()V@3	0	3	dead-branch:int-range:local-const-only:0:always-taken
 1.2.5	server	branch	pe#a(Lwu;)V@95	net/minecraft/src/EntityEnderPearl#onImpact(Lnet/minecraft/src/MovingObjectPosition;)V@95	0	1	dead-branch:const-field-zero:ge#F:Z:never-taken
 1.2.5	server	branch	pq#a(Lge;IIIIFI)V@19	net/minecraft/src/BlockStem#dropBlockAsItemWithChance(Lnet/minecraft/src/World;IIIIFI)V@19	0	1	dead-branch:const-field-zero:ge#F:Z:always-taken
 1.2.5	server	branch	pu#a(Lge;IIILjava/util/Random;)V@4	net/minecraft/src/BlockButton#updateTick(Lnet/minecraft/src/World;IIILjava/util/Random;)V@4	0	1	dead-branch:const-field-zero:ge#F:Z:always-taken
@@ -1363,6 +1379,7 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	client	method	hu#<init>()V	net/minecraft/src/GameSettings#<init>()V	1	0	dead-method:rta-zero-callers
 1.2.5	client	method	hx#<init>()V	net/minecraft/src/PotionHelper#<init>()V	1	0	dead-method:rta-zero-callers
 1.2.5	client	method	iu#<init>()V	net/minecraft/src/StructureNetherBridgePieces#<init>()V	1	0	dead-method:rta-zero-callers
+1.2.5	client	method	je#h()V	net/minecraft/src/WorldClient#updateWeather()V	1	16	dead-method:rta-zero-callers
 1.2.5	client	method	jt#a()I	net/minecraft/src/Enchantment#getMaxLevel()I	1	0	dead-method:overridden-away
 1.2.5	client	method	jt#b(I)I	net/minecraft/src/Enchantment#getMaxEnchantability(I)I	1	0	dead-method:overridden-away
 1.2.5	client	method	kg#a()Z	net/minecraft/src/BlockLeavesBase#isOpaqueCube()Z	1	0	dead-method:overridden-away
@@ -1501,6 +1518,7 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	client	branch	ade#b(II)Laan;@1	net/minecraft/src/InventoryCrafting#getStackInRowAndColumn(II)Lnet/minecraft/src/ItemStack;@1	0	1	dead-branch:bitmask-range:arg0in[0,2]:never-taken
 1.2.5	client	branch	adl#a(Lsz;)V@101	net/minecraft/src/NetClientHandler#func_48487_a(Lnet/minecraft/src/Packet51MapChunk;)V@101	0	1	dead-branch:nonnull-ref:ref:never-taken
 1.2.5	client	branch	adl#a(Lsz;)V@65	net/minecraft/src/NetClientHandler#func_48487_a(Lnet/minecraft/src/Packet51MapChunk;)V@65	0	1	dead-branch:nonnull-ref:ref:always-taken
+1.2.5	client	branch	adq#a()V@3	net/minecraft/src/VillageSiege#tick()V@3	0	3	dead-branch:int-range:local-const-only:0:always-taken
 1.2.5	client	branch	adz#<init>(I)V@124	net/minecraft/src/Tessellator#<init>(I)V@124	0	3	dead-branch:const-field-zero:adz#c:Z:always-taken
 1.2.5	client	branch	adz#<init>(I)V@148	net/minecraft/src/Tessellator#<init>(I)V@148	0	1	dead-branch:const-field-zero:adz#A:Z:always-taken
 1.2.5	client	branch	adz#a()I@137	net/minecraft/src/Tessellator#draw()I@137	0	1	dead-branch:const-field-zero:adz#A:Z:always-taken
@@ -1605,6 +1623,7 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	client	branch	ko#c(II)Lack;@90	net/minecraft/src/ChunkProvider#loadChunk(II)Lnet/minecraft/src/Chunk;@90	0	1	dead-branch:nonnull-field:ko#c:Lca;:always-taken
 1.2.5	client	branch	kt#<init>(ILacn;)V@16	net/minecraft/src/BlockTrapDoor#<init>(ILnet/minecraft/src/Material;)V@16	0	1	dead-branch:const-ref-field:kt#<init>(ILacn;)V:p2:never=acn#f:Lacn;:always-taken
 1.2.5	client	branch	kt#b(Lxd;IIILyw;)Z@7	net/minecraft/src/BlockTrapDoor#blockActivated(Lnet/minecraft/src/World;IIILnet/minecraft/src/EntityPlayer;)Z@7	0	1	dead-branch:const-ref-field:kt.pb#cd:Lacn;:never=acn#f:Lacn;:always-taken
+1.2.5	client	branch	l#a(Lacq;Z)Z@3	net/minecraft/src/RenderGlobal#updateRenderers(Lnet/minecraft/src/EntityLiving;Z)Z@3	0	17	dead-branch:int-range:local-const-only:0:always-taken
 1.2.5	client	branch	l#a(Lxd;)V@61	net/minecraft/src/RenderGlobal#changeWorld(Lnet/minecraft/src/World;)V@61	0	1	dead-branch:nonnull-ref:ref:never-taken
 1.2.5	client	branch	lg#d()Z@155	net/minecraft/src/NetworkManager#sendPacket()Z@155	0	3	dead-branch:const-field-zero:lg#f:I:always-taken
 1.2.5	client	branch	lg#d()Z@18	net/minecraft/src/NetworkManager#sendPacket()Z@18	0	3	dead-branch:const-field-zero:lg#f:I:always-taken
@@ -1690,6 +1709,9 @@ b1.7.3	client	handler	vi#<clinit>()V@53	net/minecraft/src/ChunkBlockMap#<clinit>
 1.2.5	client	branch	vd#a(Laan;Lyw;Lxd;IIII)Z@137	net/minecraft/src/ItemBlock#onItemUse(Lnet/minecraft/src/ItemStack;Lnet/minecraft/src/EntityPlayer;Lnet/minecraft/src/World;IIII)Z@137	0	1	dead-branch:const-call-ret:yw#e(III)Z=1:always-taken
 1.2.5	client	branch	vf#a(Lxd;II)Lqo;@28	net/minecraft/src/SpawnerAnimals#getRandomSpawningPointInChunk(Lnet/minecraft/src/World;II)Lnet/minecraft/src/ChunkPosition;@28	0	1	dead-branch:nonnull-ref:ref:always-taken
 1.2.5	client	branch	vl#a(Lpb;IIIFFF)Z@1724	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@1724	0	1	dead-branch:const-field-init:vl#ai:I=1:never-taken
+1.2.5	client	branch	vl#a(Lpb;IIIFFF)Z@2416	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@2416	0	1	dead-branch:int-range:local-const-only:1:never-taken
+1.2.5	client	branch	vl#a(Lpb;IIIFFF)Z@2446	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@2446	0	1	dead-branch:int-range:local-const-only:1:never-taken
+1.2.5	client	branch	vl#a(Lpb;IIIFFF)Z@2476	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@2476	0	1	dead-branch:int-range:local-const-only:1:never-taken
 1.2.5	client	branch	vl#a(Lpb;IIIFFF)Z@2689	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@2689	0	1	dead-branch:const-field-init:vl#ai:I=1:never-taken
 1.2.5	client	branch	vl#a(Lpb;IIIFFF)Z@3832	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@3832	0	1	dead-branch:const-field-init:vl#ai:I=1:never-taken
 1.2.5	client	branch	vl#a(Lpb;IIIFFF)Z@4986	net/minecraft/src/RenderBlocks#renderStandardBlockWithAmbientOcclusion(Lnet/minecraft/src/Block;IIIFFF)Z@4986	0	1	dead-branch:const-field-init:vl#ai:I=1:never-taken

@@ -25,6 +25,7 @@ final class UnreachableEscapeProofs {
         Set<String> hostLdc = reflectedCtors(classes, ldcClasses, reflectedArities);
         blocked.addAll(UnreachableHostFieldProofs.findBlocked(
                 classes, reachable, instantiated, ldcClasses, hostLdc));
+        blocked.addAll(UnreachableShadowedCallerProofs.findBlocked(classes));
         Set<String> nonEscObj = new HashSet<>();
         Map<String, Set<String>> narrowIface = new HashMap<>();
         UnreachableWrappedIfaceProofs.findNarrowSigs(

@@ -52,6 +52,8 @@ final class UnreachableLocalConstProofs {
                     }
                 }
             }
+            UnreachableLocalConstOnly.find(m, insns, targets, cfg,
+                    out.computeIfAbsent(mkey, x -> new LinkedHashMap<>()));
             findImpliedEqReturns(m, insns, targets,
                     out.computeIfAbsent(mkey, x -> new LinkedHashMap<>()));
             if ("([DIIIIII)[D".equals(m.desc())) {
@@ -61,7 +63,7 @@ final class UnreachableLocalConstProofs {
         }
     }
 
-    private static void propConst(UnreachableClassFile.Mth m,
+    static void propConst(UnreachableClassFile.Mth m,
             List<UnreachableClassFile.Insn> insns, Set<Integer> targets,
             Map<Integer, Integer> pcToIdx, UnreachableCfg.CfgResult cfg,
             int slot, int kVal, Map<Integer, UnreachableCfg.GuardReason> out) {
