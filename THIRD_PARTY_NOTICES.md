@@ -164,3 +164,266 @@ Today no descriptor declares `upstream=`, and these also lack `license=`:
 `toolchains/artifacts/fernflower.properties`, `toolchains/artifacts/retromcp.properties`.
 Outside `artifacts/`, `games/b1.7.3/mappings/calamus-intermediary-gen2.properties` and
 `games/b1.7.3/mappings/retromcp-generated.properties` carry `license.url=` but no `license=`.
+
+## Pinned descriptor URL index
+
+Every external `http://` and `https://` URL referenced in tracked descriptors under
+`games/*/artifacts`, `toolchains/`, `games/*/mappings`, `loaders/artifacts`, and
+`loaders/mods`.
+
+### Game artifacts and version manifests
+
+| Descriptor | License | Pinned URL |
+| --- | --- | --- |
+| `games/1.2.5/artifacts/minecraft-1.2.5-client.properties` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://launcher.mojang.com/v1/objects/4a2fac7504182a97dcbcd7560c6392d7c8139928/client.jar` |
+| `games/1.2.5/artifacts/minecraft-1.2.5-client.properties` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://piston-meta.mojang.com/v1/packages/5158765caf1ca14958cb6c45d52c8e09ed9b046c/1.2.5.json` |
+| `games/1.2.5/artifacts/minecraft-1.2.5-server.properties` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://launcher.mojang.com/v1/objects/d8321edc9470e56b8ad5c67bbd16beba25843336/server.jar` |
+| `games/1.2.5/artifacts/minecraft-1.2.5-server.properties` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://piston-meta.mojang.com/v1/packages/5158765caf1ca14958cb6c45d52c8e09ed9b046c/1.2.5.json` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/MinecraftMachina/lwjgl/releases/download/2.9.4-20150209-mmachina.2/lwjgl-platform-2.9.4-nightly-20150209-natives-osx.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/r58Playz/jinput-m1/raw/main/plugins/OSX/bin/jinput-platform-2.0.5.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/theofficialgman/lwjgl3-binaries-arm32/raw/lwjgl-2.9.4/jinput-platform-2.0.5-natives-linux.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/theofficialgman/lwjgl3-binaries-arm32/raw/lwjgl-2.9.4/lwjgl-platform-2.9.4-nightly-20150209-natives-linux.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/theofficialgman/lwjgl3-binaries-arm64/raw/lwjgl-2.9.4/jinput-platform-2.0.5-natives-linux.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/theofficialgman/lwjgl3-binaries-arm64/raw/lwjgl-2.9.4/lwjgl-platform-2.9.4-nightly-20150209-natives-linux.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://launcher.mojang.com/v1/objects/4a2fac7504182a97dcbcd7560c6392d7c8139928/client.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://launcher.mojang.com/v1/objects/8eaf5909489d9b54fd9748ddbbb4b6870a1d3de6/windows_server.exe` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://launcher.mojang.com/v1/objects/d8321edc9470e56b8ad5c67bbd16beba25843336/server.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/codecwav/20101023/codecwav-20101023-sources.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/codecwav/20101023/codecwav-20101023.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/libraryjavasound/20101123/libraryjavasound-20101123-sources.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/libraryjavasound/20101123/libraryjavasound-20101123.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824-sources.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/soundsystem/20120107/soundsystem-20120107-sources.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/soundsystem/20120107/soundsystem-20120107.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-linux.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-osx.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-windows.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-linux.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-osx.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-windows.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl/2.9.4-nightly-20150209/lwjgl-2.9.4-nightly-20150209.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl_util/2.9.4-nightly-20150209/lwjgl_util-2.9.4-nightly-20150209.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (OW2 ASM) / FabricMC Maven | `https://maven.fabricmc.net/` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (OW2 ASM) / FabricMC Maven | `https://maven.fabricmc.net/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (OW2 ASM) / FabricMC Maven | `https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | BSD-3-Clause (OW2 ASM) / FabricMC Maven | `https://maven.fabricmc.net/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | MIT (LaunchWrapper) / Glass Launcher Maven | `https://maven.glass-launcher.net/releases/` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Not stated upstream (MCPHackers BetterJSONs) | `https://maven.glass-launcher.net/releases/org/mcphackers/launchwrapper/1.3.0/launchwrapper-1.3.0.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | LGPL-2.0-or-later (JOrbis) + SoundSystem License | `https://mcphackers.github.io/libraries/com/paulscode/codecjorbis/20230120/codecjorbis-20230120-sources.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | LGPL-2.0-or-later (JOrbis) + SoundSystem License | `https://mcphackers.github.io/libraries/com/paulscode/codecjorbis/20230120/codecjorbis-20230120.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Not stated upstream (MCPHackers BetterJSONs) | `https://mcphackers.org/BetterJSONs/jsons/assets/1.2.json` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Not stated upstream (MCPHackers BetterJSONs) | `https://mcphackers.org/libraries/` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Public domain (JSON-java) | `https://mcphackers.org/libraries/org/json/json/20230311/json-20230311.jar` |
+| `games/1.2.5/artifacts/retromcp-1.2.5-version.json` | Minecraft EULA (binary) / Not stated (schema host) | `https://meta.omniarchive.uk/schemas/v1/client.schema.json` |
+| `games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://launcher.mojang.com/v1/objects/43db9b498cb67058d2e12d394e6507722e71bb45/client.jar` |
+| `games/b1.7.3/artifacts/minecraft-b1.7.3-client.properties` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://piston-meta.mojang.com/v1/packages/44f6969326bd45aa00dcd3c4ca3a7c05ebb24c04/b1.7.3.json` |
+| `games/b1.7.3/artifacts/minecraft-b1.7.3-server.properties` | Minecraft EULA (binary) / Not stated (schema host) | `https://vault.omniarchive.uk/archive/java/server-beta/b1.7/b1.7.3.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/MinecraftMachina/lwjgl/releases/download/2.9.4-20150209-mmachina.2/lwjgl-platform-2.9.4-nightly-20150209-natives-osx.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/r58Playz/jinput-m1/raw/main/plugins/OSX/bin/jinput-platform-2.0.5.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/theofficialgman/lwjgl3-binaries-arm32/raw/lwjgl-2.9.4/jinput-platform-2.0.5-natives-linux.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/theofficialgman/lwjgl3-binaries-arm32/raw/lwjgl-2.9.4/lwjgl-platform-2.9.4-nightly-20150209-natives-linux.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/theofficialgman/lwjgl3-binaries-arm64/raw/lwjgl-2.9.4/jinput-platform-2.0.5-natives-linux.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Not stated upstream (ARM/Apple Silicon native fork) | `https://github.com/theofficialgman/lwjgl3-binaries-arm64/raw/lwjgl-2.9.4/lwjgl-platform-2.9.4-nightly-20150209-natives-linux.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Proprietary (Mojang AB / Microsoft, Minecraft EULA) | `https://launcher.mojang.com/v1/objects/43db9b498cb67058d2e12d394e6507722e71bb45/client.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/codecwav/20101023/codecwav-20101023-sources.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/codecwav/20101023/codecwav-20101023.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/libraryjavasound/20101123/libraryjavasound-20101123-sources.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/libraryjavasound/20101123/libraryjavasound-20101123.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824-sources.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/soundsystem/20120107/soundsystem-20120107-sources.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | SoundSystem License (LibraryLWJGLOpenAL also carries LWJGL BSD-3-Clause) | `https://libraries.minecraft.net/com/paulscode/soundsystem/20120107/soundsystem-20120107.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-linux.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-osx.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-windows.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-linux.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-osx.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-windows.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl/2.9.4-nightly-20150209/lwjgl-2.9.4-nightly-20150209.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (natives include OpenAL Soft LGPL-2.0-or-later) | `https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl_util/2.9.4-nightly-20150209/lwjgl_util-2.9.4-nightly-20150209.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (OW2 ASM) / FabricMC Maven | `https://maven.fabricmc.net/` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (OW2 ASM) / FabricMC Maven | `https://maven.fabricmc.net/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (OW2 ASM) / FabricMC Maven | `https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | BSD-3-Clause (OW2 ASM) / FabricMC Maven | `https://maven.fabricmc.net/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | MIT (LaunchWrapper) / Glass Launcher Maven | `https://maven.glass-launcher.net/releases/` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Not stated upstream (MCPHackers BetterJSONs) | `https://maven.glass-launcher.net/releases/org/mcphackers/launchwrapper/1.3.0/launchwrapper-1.3.0.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | LGPL-2.0-or-later (JOrbis) + SoundSystem License | `https://mcphackers.github.io/libraries/com/paulscode/codecjorbis/20230120/codecjorbis-20230120-sources.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | LGPL-2.0-or-later (JOrbis) + SoundSystem License | `https://mcphackers.github.io/libraries/com/paulscode/codecjorbis/20230120/codecjorbis-20230120.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Not stated upstream (MCPHackers BetterJSONs) | `https://mcphackers.org/BetterJSONs/jsons/assets/b1.7.json` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Not stated upstream (MCPHackers BetterJSONs) | `https://mcphackers.org/libraries/` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Public domain (JSON-java) | `https://mcphackers.org/libraries/org/json/json/20230311/json-20230311.jar` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Minecraft EULA (binary) / Not stated (schema host) | `https://meta.omniarchive.uk/schemas/v1/client.schema.json` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Minecraft EULA (binary) / Not stated (schema host) | `https://vault.omniarchive.uk/archive/java/server-beta/b1.7/b1.7.3.exe` |
+| `games/b1.7.3/artifacts/retromcp-b1.7.3-version.json` | Minecraft EULA (binary) / Not stated (schema host) | `https://vault.omniarchive.uk/archive/java/server-beta/b1.7/b1.7.3.jar` |
+
+### Toolchain descriptors
+
+| Descriptor | License | Pinned URL |
+| --- | --- | --- |
+| `toolchains/artifacts/fernflower.properties` | Apache-2.0 (per-file headers) | `https://github.com/lassebq/fernflower.git` |
+| `toolchains/artifacts/game-jdk.properties` | GPL-2.0-only WITH Classpath-exception-2.0 (Temurin JDK 8) | `https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u514-b01/OpenJDK8U-jdk_x64_linux_hotspot_8u514b01.tar.gz` |
+| `toolchains/artifacts/retromcp.properties` | MIT | `https://github.com/MCPHackers/RetroMCP-Java.git` |
+
+### Mapping descriptors
+
+| Descriptor | License | Pinned URL |
+| --- | --- | --- |
+| `games/1.2.5/mappings/calamus-intermediary-gen2.properties` | CC0-1.0 | `https://github.com/OrnitheMC/calamus` |
+| `games/1.2.5/mappings/calamus-intermediary-gen2.properties` | CC0-1.0 | `https://github.com/OrnitheMC/calamus/blob/gen2/LICENSE` |
+| `games/1.2.5/mappings/calamus-intermediary-gen2.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary-gen2/1.2.5/calamus-intermediary-gen2-1.2.5-v2.jar` |
+| `games/1.2.5/mappings/feather-gen2.properties` | CC0-1.0 | `https://github.com/OrnitheMC/feather` |
+| `games/1.2.5/mappings/feather-gen2.properties` | CC0-1.0 | `https://github.com/OrnitheMC/feather/blob/gen2/LICENSE` |
+| `games/1.2.5/mappings/feather-gen2.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/feather-gen2/1.2.5%2Bbuild.2/feather-gen2-1.2.5%2Bbuild.2-v2.jar` |
+| `games/1.2.5/mappings/nests-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/nests` |
+| `games/1.2.5/mappings/nests-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/nests/blob/main/LICENSE` |
+| `games/1.2.5/mappings/nests-client.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/nests/1.2.5-client%2Bbuild.10/nests-1.2.5-client%2Bbuild.10.jar` |
+| `games/1.2.5/mappings/nests-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/nests` |
+| `games/1.2.5/mappings/nests-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/nests/blob/main/LICENSE` |
+| `games/1.2.5/mappings/nests-server.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/nests/1.2.5-server%2Bbuild.4/nests-1.2.5-server%2Bbuild.4.jar` |
+| `games/1.2.5/mappings/raven-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven` |
+| `games/1.2.5/mappings/raven-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven/blob/main/LICENSE` |
+| `games/1.2.5/mappings/raven-client.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/raven/1.2.5-client%2Bbuild.3/raven-1.2.5-client%2Bbuild.3.jar` |
+| `games/1.2.5/mappings/raven-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven` |
+| `games/1.2.5/mappings/raven-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven/blob/main/LICENSE` |
+| `games/1.2.5/mappings/raven-server.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/raven/1.2.5-server%2Bbuild.1/raven-1.2.5-server%2Bbuild.1.jar` |
+| `games/1.2.5/mappings/sparrow-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven` |
+| `games/1.2.5/mappings/sparrow-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven/blob/main/LICENSE` |
+| `games/1.2.5/mappings/sparrow-client.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/sparrow/1.2.5-client%2Bbuild.1/sparrow-1.2.5-client%2Bbuild.1.jar` |
+| `games/1.2.5/mappings/sparrow-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven` |
+| `games/1.2.5/mappings/sparrow-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven/blob/main/LICENSE` |
+| `games/1.2.5/mappings/sparrow-server.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/sparrow/1.2.5-server%2Bbuild.1/sparrow-1.2.5-server%2Bbuild.1.jar` |
+| `games/b1.7.3/mappings/calamus-intermediary-gen2.properties` | CC0-1.0 (see upstream LICENSE) | `https://github.com/OrnitheMC/calamus-intermediary-gen2` |
+| `games/b1.7.3/mappings/calamus-intermediary-gen2.properties` | CC0-1.0 (see upstream LICENSE) | `https://github.com/OrnitheMC/calamus-intermediary-gen2/blob/main/LICENSE` |
+| `games/b1.7.3/mappings/calamus-intermediary-gen2.properties` | CC0-1.0 (see upstream LICENSE) | `https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary-gen2/b1.7.3/calamus-intermediary-gen2-b1.7.3-v2.jar` |
+| `games/b1.7.3/mappings/feather-gen2-build.2.properties` | CC0-1.0 | `https://github.com/OrnitheMC/feather` |
+| `games/b1.7.3/mappings/feather-gen2-build.2.properties` | CC0-1.0 | `https://github.com/OrnitheMC/feather/blob/gen2/LICENSE` |
+| `games/b1.7.3/mappings/feather-gen2-build.2.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/feather-gen2/b1.7.3%2Bbuild.2/feather-gen2-b1.7.3%2Bbuild.2-v2.jar` |
+| `games/b1.7.3/mappings/feather-gen2.properties` | CC0-1.0 | `https://github.com/OrnitheMC/feather` |
+| `games/b1.7.3/mappings/feather-gen2.properties` | CC0-1.0 | `https://github.com/OrnitheMC/feather/blob/main/LICENSE` |
+| `games/b1.7.3/mappings/feather-gen2.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/feather-gen2/b1.7.3+build.1/feather-gen2-b1.7.3+build.1-v2.jar` |
+| `games/b1.7.3/mappings/nests-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/nests` |
+| `games/b1.7.3/mappings/nests-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/nests/blob/main/LICENSE` |
+| `games/b1.7.3/mappings/nests-client.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/nests/b1.7.3-client%2Bbuild.7/nests-b1.7.3-client%2Bbuild.7.jar` |
+| `games/b1.7.3/mappings/nests-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/nests` |
+| `games/b1.7.3/mappings/nests-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/nests/blob/main/LICENSE` |
+| `games/b1.7.3/mappings/nests-server.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/nests/b1.7.3-server%2Bbuild.4/nests-b1.7.3-server%2Bbuild.4.jar` |
+| `games/b1.7.3/mappings/nostalgia.properties` | CC0-1.0 | `https://github.com/AlphaMode/Nostalgia` |
+| `games/b1.7.3/mappings/nostalgia.properties` | CC0-1.0 | `https://github.com/AlphaMode/Nostalgia/blob/7e60ac33973c21553b5e40e94ad2773453b9153d/LICENSE` |
+| `games/b1.7.3/mappings/nostalgia.properties` | CC0-1.0 | `https://mvn.devos.one/releases/me/alphamode/nostalgia/b1.7.3+build.60/nostalgia-b1.7.3+build.60-v2.jar` |
+| `games/b1.7.3/mappings/raven-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven` |
+| `games/b1.7.3/mappings/raven-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven/blob/main/LICENSE` |
+| `games/b1.7.3/mappings/raven-client.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/raven/b1.7.3-client%2Bbuild.2/raven-b1.7.3-client%2Bbuild.2.jar` |
+| `games/b1.7.3/mappings/raven-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven` |
+| `games/b1.7.3/mappings/raven-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven/blob/main/LICENSE` |
+| `games/b1.7.3/mappings/raven-server.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/raven/b1.7.3-server%2Bbuild.2/raven-b1.7.3-server%2Bbuild.2.jar` |
+| `games/b1.7.3/mappings/retromcp-generated.properties` | MIT (RetroMCP-Java repository; MCP names unstated) | `https://github.com/MCPHackers/RetroMCP-Java` |
+| `games/b1.7.3/mappings/retromcp-generated.properties` | MIT (RetroMCP-Java repository; MCP names unstated) | `https://github.com/MCPHackers/RetroMCP-Java/blob/9ece383d9bfe993d763d75b503e913f0dfbd8852/LICENSE` |
+| `games/b1.7.3/mappings/retromcp-generated.properties` | MIT (RetroMCP-Java repository; MCP names unstated) | `https://github.com/MCPHackers/RetroMCP-Java/blob/9ece383d9bfe993d763d75b503e913f0dfbd8852/MCP-CREDITS.TXT` |
+| `games/b1.7.3/mappings/sparrow-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven` |
+| `games/b1.7.3/mappings/sparrow-client.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven/blob/main/LICENSE` |
+| `games/b1.7.3/mappings/sparrow-client.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/sparrow/b1.7.3-client%2Bbuild.2/sparrow-b1.7.3-client%2Bbuild.2.jar` |
+| `games/b1.7.3/mappings/sparrow-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven` |
+| `games/b1.7.3/mappings/sparrow-server.properties` | CC0-1.0 | `https://github.com/OrnitheMC/sparrow-and-raven/blob/main/LICENSE` |
+| `games/b1.7.3/mappings/sparrow-server.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/sparrow/b1.7.3-server%2Bbuild.2/sparrow-b1.7.3-server%2Bbuild.2.jar` |
+
+### Loader and library descriptors
+
+| Descriptor | License | Pinned URL |
+| --- | --- | --- |
+| `loaders/artifacts/asm-9.10.1.properties` | BSD-3-Clause | `https://repo1.maven.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar` |
+| `loaders/artifacts/asm-analysis-9.10.1.properties` | BSD-3-Clause | `https://repo1.maven.org/maven2/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar` |
+| `loaders/artifacts/asm-commons-9.10.1.properties` | BSD-3-Clause | `https://repo1.maven.org/maven2/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar` |
+| `loaders/artifacts/asm-tree-9.10.1.properties` | BSD-3-Clause | `https://repo1.maven.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar` |
+| `loaders/artifacts/asm-util-9.10.1.properties` | BSD-3-Clause | `https://repo1.maven.org/maven2/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar` |
+| `loaders/artifacts/babric-intermediary-b1.7.3.properties` | CC0-1.0 | `https://maven.glass-launcher.net/babric/babric/intermediary-upstream/b1.7.3/intermediary-upstream-b1.7.3-v2.jar` |
+| `loaders/artifacts/babric-loom-extension-1.17.4.properties` | MIT | `https://maven.glass-launcher.net/babric/babric/babric-loom-extension/1.17.4/babric-loom-extension-1.17.4.jar` |
+| `loaders/artifacts/biny-b1.7.3-e1fe071.properties` | CC0-1.0 | `https://maven.glass-launcher.net/releases/net/glasslauncher/biny/b1.7.3+e1fe071/biny-b1.7.3+e1fe071-v2.jar` |
+| `loaders/artifacts/calamus-intermediary-gen2-1.2.5.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary-gen2/1.2.5/calamus-intermediary-gen2-1.2.5-v2.jar` |
+| `loaders/artifacts/calamus-intermediary-gen2-b1.7.3.properties` | CC0-1.0 | `https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary-gen2/b1.7.3/calamus-intermediary-gen2-b1.7.3-v2.jar` |
+| `loaders/artifacts/commons-io-2.11.0.properties` | Apache-2.0 | `https://repo1.maven.org/maven2/commons-io/commons-io/2.11.0/commons-io-2.11.0.jar` |
+| `loaders/artifacts/commons-lang3-3.12.0.properties` | Apache-2.0 | `https://repo1.maven.org/maven2/org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar` |
+| `loaders/artifacts/fabric-loader-0.19.3.properties` | Apache-2.0 | `https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.19.3/fabric-loader-0.19.3.jar` |
+| `loaders/artifacts/failureaccess-1.0.2.properties` | Apache-2.0 | `https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2.jar` |
+| `loaders/artifacts/forge-1.0.6-client-b1.7.3.properties` | Minecraft-Forge-Public-License-1.0 | `https://downloads.sourceforge.net/project/minecraftforge/1.0.6/minecraftforge-client-1.0.6.zip` |
+| `loaders/artifacts/forge-3.3.8.152-client-1.2.5.properties` | Minecraft-Forge-Public-License-1.0 | `https://maven.minecraftforge.net/net/minecraftforge/forge/1.2.5-3.3.8.152/forge-1.2.5-3.3.8.152-client.zip` |
+| `loaders/artifacts/forge-3.3.8.152-server-1.2.5.properties` | Minecraft-Forge-Public-License-1.0 | `https://maven.minecraftforge.net/net/minecraftforge/forge/1.2.5-3.3.8.152/forge-1.2.5-3.3.8.152-server.zip` |
+| `loaders/artifacts/gson-2.10.1.properties` | Apache-2.0 | `https://repo1.maven.org/maven2/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar` |
+| `loaders/artifacts/guava-33.2.1.properties` | Apache-2.0 | `https://repo1.maven.org/maven2/com/google/guava/guava/33.2.1-jre/guava-33.2.1-jre.jar` |
+| `loaders/artifacts/log4j-api-2.17.2.properties` | Apache-2.0 | `https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-api/2.17.2/log4j-api-2.17.2.jar` |
+| `loaders/artifacts/log4j-core-2.17.2.properties` | Apache-2.0 | `https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-core/2.17.2/log4j-core-2.17.2.jar` |
+| `loaders/artifacts/log4j-slf4j18-impl-2.17.2.properties` | Apache-2.0 | `https://repo1.maven.org/maven2/org/apache/logging/log4j/log4j-slf4j18-impl/2.17.2/log4j-slf4j18-impl-2.17.2.jar` |
+| `loaders/artifacts/modloader-b1.7.3.properties` | All-Rights-Reserved (Risugami) | `https://archive.org/download/minecraftbeta1.7.3modarchive/Minecraft%20Beta%201.7.3%20Mod%20Archive.zip/ModLoader_B1.7.3_b173.zip` |
+| `loaders/artifacts/modloadermp-client-b1.7.3.properties` | All-Rights-Reserved (SDK/Jamioflan) | `https://mcarchive.net/mods/modloadermp?gvsn=b1.7.3` |
+| `loaders/artifacts/modloadermp-server-b1.7.3.properties` | All-Rights-Reserved (SDK/Jamioflan) | `https://archive.org/download/minecraftbeta1.7.3modarchive/Minecraft%20Beta%201.7.3%20Mod%20Archive.zip/ModLoaderMp_1.7.3_Unofficial_Server_v2_b173.zip` |
+| `loaders/artifacts/slf4j-api-2.0.9.properties` | MIT | `https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar` |
+| `loaders/artifacts/sponge-mixin-0.17.3.properties` | MIT | `https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.3+mixin.0.8.7/sponge-mixin-0.17.3+mixin.0.8.7.jar` |
+| `loaders/artifacts/stationapi-2.0.0-alpha.6.5.properties` | MIT | `https://maven.glass-launcher.net/releases/net/modificationstation/StationAPI/2.0.0-alpha.6.5/StationAPI-2.0.0-alpha.6.5.jar` |
+
+### Tracked third-party mod descriptors
+
+| Descriptor | License | Pinned URL |
+| --- | --- | --- |
+| `loaders/mods/accessoryapi-0.9.1-b1.7.3.properties` | CC0-1.0 | `https://cdn.modrinth.com/data/K9k9gNxR/versions/jM7Qrpuf/accessoryapi-0.9.1%2Bmcb1.7.3-babric.jar` |
+| `loaders/mods/aether-1.6.0-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/9XSScuqN/versions/zHL8yOyT/aether-1.6.0.jar` |
+| `loaders/mods/animalbreeding-1.2.2-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/QM2ZiCZT/versions/jbEPJ3P4/animal_breeding-1.2.2.jar` |
+| `loaders/mods/battletower-1.1-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/CSIAD7FR/versions/NliiD4Oc/stapi-battletower-1.1.jar` |
+| `loaders/mods/betatweaks-server-1.0-b1.7.3.properties` | All-Rights-Reserved (rekadoodle) | `https://github.com/rekadoodle/BetaTweaks/releases/download/v1.2/b1.7.3.BetaTweaks.v1.SERVER.zip` |
+| `loaders/mods/betterthanwolves-3.0.2-b1.7.3.properties` | CC-BY-4.0 | `https://cdn.modrinth.com/data/BYWGyRsH/versions/BgcH58Ix/fabric-betterthanwolves-3.0.2.jar` |
+| `loaders/mods/bhcreative-0.4.9-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/MTea0HEh/versions/reBNQY2O/BHCreative-0.4.9.jar` |
+| `loaders/mods/buildcraft-builders-client-3.1.5-1.2.5.properties` | MMPL-1.0 (SpaceToad) | `https://cdn.modrinth.com/data/UU9bGx2s/versions/5VZxmWah/buildcraft-client-B-builders-3.1.5.zip` |
+| `loaders/mods/buildcraft-core-client-3.1.5-1.2.5.properties` | MMPL-1.0 (SpaceToad) | `https://cdn.modrinth.com/data/2YsMgHdw/versions/Q4FdXkdl/buildcraft-client-A-core-3.1.5.zip` |
+| `loaders/mods/buildcraft-energy-client-3.1.5-1.2.5.properties` | MMPL-1.0 (SpaceToad) | `https://cdn.modrinth.com/data/dIwAzrx4/versions/nsH6fBVi/buildcraft-client-B-energy-3.1.5.zip` |
+| `loaders/mods/buildcraft-factory-client-3.1.5-1.2.5.properties` | MMPL-1.0 (SpaceToad) | `https://cdn.modrinth.com/data/6ZxBsmnh/versions/F9wkKfpO/buildcraft-client-B-factory-3.1.5.zip` |
+| `loaders/mods/buildcraft-silicon-client-3.1.5-1.2.5.properties` | MMPL-1.0 (SpaceToad) | `https://cdn.modrinth.com/data/ZV2Zwqln/versions/yEzHMFM6/buildcraft-client-C-silicon-3.1.5.zip` |
+| `loaders/mods/buildcraft-transport-client-3.1.5-1.2.5.properties` | MMPL-1.0 (SpaceToad) | `https://cdn.modrinth.com/data/qhId80ii/versions/W7Gqgnwg/buildcraft-client-B-transport-3.1.5.zip` |
+| `loaders/mods/campfire-2.0.1-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/txDuuimu/versions/OIYNJ2hU/CampFireBlock-2.0.1-babric.jar` |
+| `loaders/mods/codechickencore-server-0.5.3-1.2.5.properties` | All-Rights-Reserved (ChickenBones) | `https://chickenbones.net/Files/Old_Versions/1.2.5/CodeChickenCore-Server%200.5.3.zip` |
+| `loaders/mods/cosmeticarmor-1.0.1-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/Q7PMutRR/versions/honmc4iU/cosmetic-armor-1.0.1-b1.7.3.jar` |
+| `loaders/mods/customplayermodels-0.6.27a-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/h1E7sQNL/versions/Lam1mD8D/CustomPlayerModels-b1.7.3-0.6.27a.jar` |
+| `loaders/mods/dragonmount-client-0.83-1.2.5.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/Yd8aqaKC/versions/U8FLUXik/dragonmount_v0.83_mc1.2.5.jar` |
+| `loaders/mods/dungeonsdelight-1.0.0-b1.7.3.properties` | LicenseRef-AZURUNE-License | `https://cdn.modrinth.com/data/qPfNr476/versions/4aMGBBJy/dungeonsdelight-beta-1.0.0.jar` |
+| `loaders/mods/ee2-client-1.4.6.7-1.2.5.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/B7nASDS6/versions/PqhlxyfZ/EE2ClientV1.4.6.7.jar` |
+| `loaders/mods/elementalarrows-1.2.0-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/zLoRiLFh/versions/WFRKKX59/elementalarrows-1.2.0.jar` |
+| `loaders/mods/elementalcreepers-1.9.0-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/pspD5n3C/versions/6miYTmSY/elementalcreepers-1.9.0.jar` |
+| `loaders/mods/elevators-1.1.1-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/OkNRCaLp/versions/lZB74ZRH/elevators-1.1.1.jar` |
+| `loaders/mods/enderstorage-client-1.1.5-1.2.5.properties` | MIT | `https://cdn.modrinth.com/data/BbrHg80P/versions/gLlv1GPr/EnderStorage-Client%201.1.5.zip` |
+| `loaders/mods/enderstorage-server-1.1.3-1.2.5.properties` | All-Rights-Reserved (ChickenBones) | `https://chickenbones.net/Files/Old_Versions/1.2.5/EnderStorage-Server%201.1.3.zip` |
+| `loaders/mods/extrabees-client-1.3.2d-1.2.5.properties` | LGPL-3.0-only | `https://cdn.modrinth.com/data/jcZf13lh/versions/YQfb9dct/extrabees-1.3.2d_exp.jar` |
+| `loaders/mods/farnutil-3.7.2-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/mHleZJCf/versions/p3aofkF2/FarnUtil-3.7.2-babric.jar` |
+| `loaders/mods/finalbeta-3.0.0-b1.7.3.properties` | GPL-3.0-only | `https://cdn.modrinth.com/data/8FPGZ8ua/versions/GfHYBOlY/FinalBeta-3.0.0.jar` |
+| `loaders/mods/forestry-client-1.4.8.6-1.2.5.properties` | All-Rights-Reserved (SirSengir) | `https://cdn.modrinth.com/data/MHni9gjy/versions/zbGklbl8/forestry-client-A-1.4.8.6.jar` |
+| `loaders/mods/forestry-client-1.4.8.7-bc2.2-1.2.5.properties` | All-Rights-Reserved (SirSengir) | `https://cdn.modrinth.com/data/MHni9gjy/versions/bnJncEUr/forestry-client-A-1.4.8.7_bc2.2.jar` |
+| `loaders/mods/honeybees-1.0.3-b1.7.3.properties` | LGPL-3.0-or-later | `https://cdn.modrinth.com/data/apyVxna8/versions/83Nkdt8k/honeybees-1.0.3.jar` |
+| `loaders/mods/ic2-client-1.103-1.2.5.properties` | All-Rights-Reserved (IC2 Dev Team) | `http://wiki.industrial-craft.net/Downloadfiles/IndustrialCraft%C2%B2/industrialcraft-2-client_1.103.jar` |
+| `loaders/mods/immibiscore-client-50.2.4-1.2.5.properties` | MIT | `https://cdn.modrinth.com/data/iwfxqPXL/versions/8Z6PBNVE/immibis-core_50.2.4_for_1.2.5-client.jar` |
+| `loaders/mods/ironchests-server-3.8.0.40-1.2.5.properties` | GPL-3.0 (cpw) | `https://archive.org/download/minecraft-1.2.5-mods-archive-20221007-t-205836-z-001/Minecraft%201.2.5%20Mods%20Archive-20221007T205836Z-001.zip/Minecraft%201.2.5%20Mods%20Archive%2Fmod_ironchests-server-3.8.0.40.zip` |
+| `loaders/mods/logisticspipes-client-bc3-0.2.5b-1.2.5.properties` | All-Rights-Reserved | `https://b2.mcarchive.net/file/mcarchive/f61fc5e2ad079a8821d74754a1479b9123092e7ec88b3ad5aa929fea010b7777/LogisticsPipes-BC3-0.2.5B.zip` |
+| `loaders/mods/mapsandframes-0.3.0-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/4emckuTX/versions/rzMT9y1Y/maps-and-frames-0.3.0.jar` |
+| `loaders/mods/mocreatures-1.0.7-b1.7.3.properties` | GPL-3.0-only | `https://cdn.modrinth.com/data/brNHDqQ2/versions/T6uXgx8K/stapi-mocreatures-1.0.7.jar` |
+| `loaders/mods/oldandornate-1.3.0-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/UlmNW8EX/versions/El9IZLVj/OldAndOrnate-1.3.0.jar` |
+| `loaders/mods/paxromana-1.0.2-b1.7.3.properties` | LGPL-3.0-or-later | `https://cdn.modrinth.com/data/EPCZyBP2/versions/xfPmqRA8/paxromana-1.0.2.jar` |
+| `loaders/mods/railcraft-server-5.3.3-1.2.5.properties` | All-Rights-Reserved (CovertJaguar) | `https://b2.mcarchive.net/file/mcarchive/d10f0bcd96501d51e6ba9515fe9c64070e351cd7824aafca36d80df91400c7ce/Railcraft_Server_5.3.3.zip` |
+| `loaders/mods/redpower-control-client-2.0pr5b2-1.2.5.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/DOZx3646/versions/hi8LQP7o/RedPowerControl-2.0pr5b2.zip` |
+| `loaders/mods/redpower-core-client-2.0pr5b2-1.2.5.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/MOPtsKHD/versions/WUJy08Hy/RedPowerCore-2.0pr5b2.zip` |
+| `loaders/mods/redpower-lighting-client-2.0pr5b2-1.2.5.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/5WfAV8yL/versions/8RXXEoL6/RedPowerLighting-2.0pr5b2.zip` |
+| `loaders/mods/redpower-logic-client-2.0pr5b2-1.2.5.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/gZ5BXQmu/versions/pIz3Ex91/RedPowerLogic-2.0pr5b2.zip` |
+| `loaders/mods/redpower-machine-client-2.0pr5b2-1.2.5.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/9UjIHiNY/versions/S1D7pFhJ/RedPowerMachine-2.0pr5b2.zip` |
+| `loaders/mods/redpower-wiring-client-2.0pr5b2-1.2.5.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/suyT5PA6/versions/hiLkFFSB/RedPowerWiring-2.0pr5b2.zip` |
+| `loaders/mods/redpower-world-client-2.0pr5b2-1.2.5.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/3QhbRV3Y/versions/DdaIcAX6/RedPowerWorld-2.0pr5b2.zip` |
+| `loaders/mods/retrotweaks-0.1.2-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/eNkKSCqt/versions/gOpMLh4j/retrotweaks-0.1.2-babric.jar` |
+| `loaders/mods/sdk-0.4.4-b1.7.3.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/EhszA3F4/versions/21gYNGDP/SDK-MOD-0.4.4.jar` |
+| `loaders/mods/sdk-api-0.9.0-b1.7.3.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/vOYueNHd/versions/daNSOAWO/sdk-api-0.9.0.jar` |
+| `loaders/mods/snowgolem-1.1-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/UBNwGlxX/versions/MIiFsVyv/SnowGolemStationAPI-1.1.jar` |
+| `loaders/mods/spookysquashlands-0.3.0-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/5ZkIYC9Z/versions/KHxHDOzX/spookysquashlands-0.3.0.jar` |
+| `loaders/mods/tropicraft-0.13.4-b1.7.3.properties` | LicenseRef-MIT-MPL-2.0 | `https://cdn.modrinth.com/data/NyAJw76z/versions/oqx9d1PL/Tropicraft-0.13.4.jar` |
+| `loaders/mods/tubestuff-client-50.1.4-1.2.5.properties` | MIT | `https://cdn.modrinth.com/data/LUTnCekN/versions/74fijYcb/tubestuff_50.1.4_for_1.2.5-client.jar` |
+| `loaders/mods/uncraftingtable-1.3-b1.7.3.properties` | All-Rights-Reserved | `https://cdn.modrinth.com/data/tRtQjNO2/versions/TpTTwcEX/Arda%27s%20Uncrafting%20Table%201.3%20%5BBABRIC%5D%20%5BB1.7.3%5D.jar` |
+| `loaders/mods/vbe-0.2.19-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/JaNNlkAd/versions/SgdcCBBu/vbe-0.2.19.jar` |
+| `loaders/mods/zastavkaapi-1.1.2-b1.7.3.properties` | MIT | `https://cdn.modrinth.com/data/KOFg5p9n/versions/OQqQF9jG/ZastavkaAPI-1.1.2.jar` |
