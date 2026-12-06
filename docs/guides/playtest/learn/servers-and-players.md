@@ -1,6 +1,6 @@
 ---
 title: Servers and players
-description: Run a test in singleplayer, on the official dedicated server, or on a server with several connected clients, and save and reopen the world in the middle of a test.
+description: Run a test in singleplayer, on the dedicated server or with several players, and reopen the world mid-test.
 status: draft
 since: 2.0
 order: 10
@@ -21,8 +21,8 @@ a save.
 | `game().server()` | The official dedicated server, with no client | None; fails with `game().server() has no players` |
 | `game().server().players(n)` | The dedicated server and `n` connected clients | Player 0 |
 
-With a server, `ctx.at`,
-`ctx.place`, block handles and the [world actions](world-actions.md) work on the server's world, which decides what is true.
+With a server, `ctx.at`, `ctx.place`, block handles and the [world actions](world-actions.md) work on the server's
+world, which decides what is true.
 
 ## Test on the dedicated server
 
@@ -85,8 +85,12 @@ Each player has its own actions and its own input. `ctx.player(i).input()` drive
 in [client input](client-input.md):
 
 ```java
+BlockAt start = ctx.block(8, 65, 8);
+ctx.player(1).moveTo(8, 65, 8);
+
 ctx.player(1).input().holdKey(Key.W, 20);
-expect(ctx.player(1)).isOnGround();
+
+expect(ctx.player(1)).isAt(start.offset(0, 0, 4));
 ```
 
 `ctx.player()`, `ctx.player().inventory()` and `ctx.input()` without a number are player 0.
