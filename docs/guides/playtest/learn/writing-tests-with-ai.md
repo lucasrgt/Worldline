@@ -105,6 +105,8 @@ the End and hoppers all came later. A test built on one of them can't pass.
 
 An assistant often checks right after an action, before the game has run a tick, and the check reads the old world.
 See [tick before you check](ticking-the-game.md#tick-before-you-check).
+[Auto-tick](ticking-the-game.md#let-playtest-tick-for-you), planned for 2.0, avoids this mistake: each check waits
+for the result.
 
 ### Counting ticks
 
