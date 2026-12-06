@@ -335,6 +335,7 @@ page that uses it.
 | `[doctor.budget]` `tick`, `memory` | strings | The cost each mod may add | [Maintain a modpack](../../guides/playtest/modpacks/maintain-a-modpack.md#set-a-performance-budget) |
 | `[determinism]` `allow` | array of strings | Calls the determinism scan may ignore | [Determinism hazards](../../guides/playtest/cases-and-fixtures/determinism.md#allow-a-safe-call) |
 | `[server]` | table | `server.properties` keys for server tests | [Server properties](../../guides/playtest/servers/server-properties.md) |
+| `auto_tick` | integer | Turns on auto-tick: the bound, in ticks, that each game assertion waits | [Waiting for the game](../../guides/playtest/learn/ticking-the-game.md#let-playtest-tick-for-you) |
 
 `loader = "forge"` and a text `runtime.seed` are planned with them.
 
