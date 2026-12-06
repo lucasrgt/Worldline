@@ -77,6 +77,9 @@ public final class CrossChunkLightRecoverySmoke {
       Thread.sleep(3000L);
       actor.finishBreak(target);
       actor.awaitBlock(target, new BlockState(0, 0));
+      // The ocean refills the cell through scheduled water ticks. Beta 1.7.3 does not save
+      // scheduled ticks, so leaving before the cell settles can freeze it as flowing 8:1.
+      actor.awaitBlock(target, new BlockState(9, 0));
       actor.sustainTicks(settle);
       actor.close();
       awaitPlayers(server, 0);
