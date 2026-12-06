@@ -228,6 +228,21 @@ expect(pump.below())
  ❯ PumpSpec.java:15
 ```
 
+## Write your own matcher
+
+When your mod has its own kind of value, such as stored energy, write the check once as a matcher and call it with
+`to`:
+
+```java
+expect(cell).to(EnergyMatchers::storesEnergy, 500);
+```
+
+The failure reads in your mod's words, with your expected and received values. See
+[custom matchers](../authoring/custom-matchers.md).
+
+To check simple world state without Java, such as "after 200 ticks this block is a full tank", write a few lines of
+TOML instead; see [declarative checks](../authoring/declarative-checks.md).
+
 ## Next
 
 - [Game assertions](game-assertions.md)
