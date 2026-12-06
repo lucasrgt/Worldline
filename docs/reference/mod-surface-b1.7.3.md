@@ -68,7 +68,7 @@ Counting rules:
   archives, as before.
 - A community project counts once, with its newest Beta 1.7.3 file. When the community corpus is
   selected, archives with the same mod identity count as one mod: the `fabric.mod.json` id, or
-  else the sorted set of default-package `mod_*` ModLoader classes (an MCPC server port's
+  else the sorted set of default-package `mod_*` ModLoader classes (a Bukkit-based server port's
   `net/minecraft/server/mod_*` classes count as default-package). A local archive whose
   identity matches a community project counts as that project in the union.
 - Loader and loader-API archives from every input still bridge the class hierarchy, also for
@@ -382,7 +382,7 @@ launcher wrapper or pack zip is opened and each archive inside is examined the s
 unpacked mod folder under `mods/` or `coremods/` is zipped on its own. Entries byte-identical to
 the official client or server JAR and Mojang's signature files are dropped, so a bundled modded
 game JAR keeps only the classes a jar-mod changed or added, and an archive left without classes
-is not kept. A bundled Bukkit server JAR (CraftBukkit or MCPC classes) is dropped whole, and a
+is not kept. A bundled Bukkit-based server JAR is dropped whole, and a
 Bukkit plugin (`plugin.yml`) is not kept. A build whose bundled game JAR matches the official JAR of the era in fewer than half
 of its obfuscated classes is excluded. Archives are stored as
 `local/mods-launcherpacks/<era>/<sha256>/<file>`; one that another local corpus (`local/mods`,
@@ -406,8 +406,8 @@ requests and kept 28 and 400 distinct archives, 38 of the 1.2.5 archives from se
 1.2.5 pack downloads were not zip archives and one was over 512 MiB. The censuses count 26 Beta
 1.7.3 archives as 20 mods and 396 1.2.5 archives as 137 mods.
 
-The 1.2.5 server-pack archives are MCPC/Bukkit ports: their classes live in
-`net/minecraft/server/` under CraftBukkit names, not the official server JAR's obfuscated names.
+The 1.2.5 server-pack archives are Bukkit-based server ports: their classes live in
+`net/minecraft/server/` under Bukkit names, not the official server JAR's obfuscated names.
 Against the official server JAR they reach almost no vanilla surface, so they add no surface to
 the launcher-pack ledgers; they count as the same mod as their client half when both declare the
 same ModLoader `mod_*` classes.
