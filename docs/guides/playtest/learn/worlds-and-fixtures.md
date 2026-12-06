@@ -78,7 +78,7 @@ Each line after the header is one block. Take the chest line:
 | --- | --- | --- |
 | `x y z` | `3 1 0` | Position from the fixture's lowest corner, y up |
 | `namespace:block` | `b1.7.3:chest` | The block: `b1.7.3:` for vanilla, your mod id for yours |
-| `:meta` | `:1` in `b1.7.3:lever:1` | Optional, 0 when left out; its meaning depends on the block, such as a lever's direction or a wool colour |
+| `:meta` | `:1` | Optional, 0 when left out; its meaning depends on the block, such as a lever's direction or a wool colour |
 | `{…}` | `{Items: [...]}` | Optional block entity data written like the game's NBT: chest items, furnace contents and burn time, sign text |
 
 The first line, `# pump_line 9 x 4 x 5`, names the fixture and gives its size along x, y and z. Air is never written:
