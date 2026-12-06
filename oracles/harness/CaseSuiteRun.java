@@ -62,6 +62,10 @@ final class CaseSuiteRun {
         }
       });
     }
+    boolean twins = entry.startsWith("vanilla/") || entry.contains("/vanilla/"); // a variant runs one twin
+    if (records && twins && CaseSides.enabled() && !CaseDependencies.recording())
+      run.sides(new CaseSides(ledger.file(), manifest.sideKeys(cases, closure, gameJdk, dependencies, "official"),
+          manifest.sideKeys(cases, closure, gameJdk, dependencies, "mapped"), CaseLedger.head(root), gameJdk));
     boolean force = !records || "1".equals(System.getenv("WORLDLINE_CASE_FORCE"));
     List<String> pending = run.pending(selected, force);
     List<String> skipped = selected.stream().filter(id -> !pending.contains(id)).toList();

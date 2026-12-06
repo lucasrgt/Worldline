@@ -50,6 +50,7 @@ final class CaseRun {
   private List<String> inputPaths;
   private java.util.function.Function<String, String> rekey;
   private Map<String, String> sources;
+  private CaseSides sides;
 
   CaseRun(String suite, CaseLedger ledger, Map<String, String> keys, String commit, String gameJdk,
       boolean records, CaseEvents events, CaseDurations durations, CaseCache cache) {
@@ -75,6 +76,11 @@ final class CaseRun {
     this.dependencies = dependencies;
     this.inputPaths = inputPaths;
     this.rekey = rekey;
+  }
+
+  /** Runs the first attempt of a case on its side under test alone when only one twin's inputs changed. */
+  void sides(CaseSides sides) {
+    this.sides = sides;
   }
 
   /** The cases of {@code selected} a run replays: all with {@code force}, else those without a current PASS. */
@@ -123,7 +129,7 @@ final class CaseRun {
     };
     if (!toRun.isEmpty()) {
       if (batch != null) batch.run(toRun, finished);
-      else for (String id : toRun) finished.accept(attempt(single, id));
+      else for (String id : toRun) finished.accept(first(single, id));
     }
     for (String id : toRun) {
       List<String> tried = attempts.get(id);
@@ -165,6 +171,24 @@ final class CaseRun {
       if (records && cache != null && result.equals(CaseLedger.PASS)) cache.publish(suite, entry);
     } catch (IOException error) {
       throw new UncheckedIOException(error);
+    }
+  }
+
+  /** A first attempt: on the side under test alone when {@link CaseSides} plans one; both twins otherwise. */
+  Attempt first(Single single, String id) {
+    String side = sides == null ? null : sides.plan(id);
+    if (side != null) {
+      events.emit("side", "case", id, "side", side);
+      VerifyMode.sides(side);
+    }
+    try {
+      Attempt attempt = attempt(single, id);
+      if (sides != null && attempt.result().equals(CaseLedger.PASS)) sides.passed(id, side);
+      return attempt;
+    } catch (IOException error) {
+      throw new UncheckedIOException(error);
+    } finally {
+      if (side != null) VerifyMode.sides();
     }
   }
 
@@ -225,7 +249,7 @@ final class CaseRun {
       java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
       try {
         List<java.util.concurrent.Future<?>> futures = new ArrayList<>();
-        for (String id : ids) futures.add(pool.submit(() -> finished.accept(attempt(single, id))));
+        for (String id : ids) futures.add(pool.submit(() -> finished.accept(first(single, id))));
         for (java.util.concurrent.Future<?> future : futures) future.get();
       } finally {
         pool.shutdownNow();

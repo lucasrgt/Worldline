@@ -105,6 +105,18 @@ final class ManifestCaseKeys {
   /** As above; when not {@code strict}, a case without files (absent in this tree) is left out. */
   Map<String, String> keys(List<Case> cases, List<String> closure, String gameJdk,
       CaseDependencies dependencies, boolean strict) throws Exception {
+    return keys(cases, closure, gameJdk, dependencies, strict, null, List.of());
+  }
+
+  /** The keys of one twin ({@link CaseSides}): without the paths only the other twin reads. */
+  Map<String, String> sideKeys(List<Case> cases, List<String> closure, String gameJdk,
+      CaseDependencies dependencies, String side) throws Exception {
+    return keys(cases, closure, gameJdk, dependencies, true, side,
+        side.equals("official") ? CaseSides.mappedOnly(entry) : CaseSides.officialOnly(entry));
+  }
+
+  private Map<String, String> keys(List<Case> cases, List<String> closure, String gameJdk,
+      CaseDependencies dependencies, boolean strict, String side, List<String> excluded) throws Exception {
     CaseKeys tree = new CaseKeys(root, commit);
     List<String> shared = new ArrayList<>(producers());
     shared.add(pin());
@@ -116,6 +128,7 @@ final class ManifestCaseKeys {
     List<String> inputPaths = new ArrayList<>(shared);
     inputPaths.addAll(closure);
     SortedMap<String, String> inputs = CaseKeys.under(blobs, inputPaths);
+    inputs.keySet().removeAll(CaseKeys.under(inputs, excluded).keySet());
     String whole = CaseKeys.digest(inputs);
     Map<String, String> keys = new LinkedHashMap<>();
     for (Case item : cases) {
@@ -128,6 +141,7 @@ final class ManifestCaseKeys {
       if (own.isEmpty()) throw new IllegalStateException(entry + " case " + item.id() + " has no files");
       Map<String, String> fields = new LinkedHashMap<>();
       fields.put("entry", entry);
+      if (side != null) fields.put("side", side);
       fields.put("inputs", dependencies == null ? whole : dependencies.digest(item.id(), inputs));
       fields.put("game.jdk", gameJdk);
       new TreeMap<>(item.values()).forEach((name, value) -> fields.put("value." + name, value));

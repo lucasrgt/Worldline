@@ -41,7 +41,7 @@ public final class ClientLockstep {
       "oracles/harness/CaseStore.java", "oracles/harness/CaseCache.java", "oracles/harness/CaseDurations.java",
       "oracles/harness/CaseSuiteRun.java", "oracles/harness/ManifestCaseKeys.java",
       "oracles/harness/CaseDependencies.java", "oracles/harness/CaseSelection.java",
-      "oracles/harness/HarnessLayout.java");
+      "oracles/harness/HarnessLayout.java", "oracles/harness/CaseSides.java");
 
   private ClientLockstep() {
   }

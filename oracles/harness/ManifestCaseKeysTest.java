@@ -22,7 +22,9 @@ public final class ManifestCaseKeysTest {
     Path root = Files.createTempDirectory("worldline-manifest-keys-");
     try {
       write(root, "evidence/manifest.properties", ENTRY + ".pin=evidence/b1.7.3/vanilla/demo/PIN\n"
-          + ENTRY + ".producers=oracles/demo/,games/b1.7.3/artifacts/demo.properties\n");
+          + ENTRY + ".producers=oracles/demo/,games/b1.7.3/artifacts/demo.properties,"
+          + "games/b1.7.3/artifacts/retromcp-b1.7.3-version.json\n");
+      write(root, "games/b1.7.3/artifacts/retromcp-b1.7.3-version.json", "{}\n");
       write(root, "evidence/b1.7.3/vanilla/demo/PIN", "evidence.sha256=x\n");
       write(root, "games/b1.7.3/artifacts/demo.properties", "expected.sha256=" + "a".repeat(64) + "\n");
       write(root, "oracles/demo/Runner.java", "class Runner { Helper h; }\n");
@@ -61,11 +63,43 @@ public final class ManifestCaseKeysTest {
       List<String> problems = keys.preflight(broken, closure, Map.of("alpha", "x", "beta", "x", "gamma", "x"));
       CaseLedgerTest.require(problems.size() == 3 && problems.get(0).equals("delta: no evidence/b1.7.3/vanilla/demo/"
           + "delta.script") && problems.get(1).equals("delta: no frozen hash"), "preflight drifted: " + problems);
+      sides(root, keys, cases, closure);
       suite(root, cases, closure);
     } finally {
       SafeTreeDelete.delete(root);
     }
     System.out.println("  manifest case keys self-test: passed");
+  }
+
+  /** A mapped-only edit moves the mapped side key and keeps the official one; the plan follows the ledger. */
+  private static void sides(Path root, ManifestCaseKeys keys, List<ManifestCaseKeys.Case> cases, List<String> closure)
+      throws Exception {
+    Map<String, String> official = keys.sideKeys(cases, closure, "8", null, "official");
+    Map<String, String> mapped = keys.sideKeys(cases, closure, "8", null, "mapped");
+    Map<String, String> full = keys.keys(cases, closure, "8", null);
+    CaseSides sides = new CaseSides(root.resolve("sides/ledger.tsv"), official, mapped, "c".repeat(40), "8");
+    CaseLedgerTest.require(sides.plan("alpha") == null, "a case without side passes ran one side");
+    sides.passed("alpha", null);
+    write(root, "games/b1.7.3/artifacts/retromcp-b1.7.3-version.json", "{\"changed\": 1}\n");
+    Map<String, String> official2 = keys.sideKeys(cases, closure, "8", null, "official");
+    Map<String, String> mapped2 = keys.sideKeys(cases, closure, "8", null, "mapped");
+    CaseLedgerTest.require(official2.equals(official) && !mapped2.get("alpha").equals(mapped.get("alpha"))
+        && !keys.keys(cases, closure, "8", null).get("alpha").equals(full.get("alpha")),
+        "a RetroMCP edit did not move exactly the mapped side and the full key");
+    CaseSides after = new CaseSides(root.resolve("sides/ledger.tsv"), official2, mapped2, "c".repeat(40), "8");
+    CaseLedgerTest.require("mapped".equals(after.plan("alpha")) && after.plan("beta") == null,
+        "the side plan drifted");
+    after.passed("alpha", "mapped");
+    CaseLedgerTest.require(after.plan("alpha") == null, "a side pass did not record its key");
+    VerifyMode.sides("mapped");
+    try {
+      CaseLedgerTest.require(List.of(VerifyMode.twins("mapped", "official")).equals(List.of("mapped"))
+          && List.of(VerifyMode.twins("official")).equals(List.of("official")), "VerifyMode ignored the side");
+    } finally {
+      VerifyMode.sides();
+    }
+    CaseLedgerTest.require(VerifyMode.twins("mapped", "official").length == 2, "the side outlived its thread");
+    write(root, "games/b1.7.3/artifacts/retromcp-b1.7.3-version.json", "{}\n");
   }
 
   /** Two runs: the first records alpha PASS, beta FLAKY and gamma FAIL; the second replays only beta and gamma. */
