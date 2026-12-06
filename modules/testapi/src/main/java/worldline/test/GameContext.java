@@ -3,7 +3,6 @@ package worldline.test;
 import java.nio.file.Path;
 import worldline.api.AutomatedMinecraftRuntime;
 import worldline.api.BlockPosition;
-import worldline.api.GamePlayer;
 import worldline.api.GameUi;
 
 /**
@@ -11,6 +10,7 @@ import worldline.api.GameUi;
  * count and checks at a chosen tick. {@link #testContext()} reaches every {@link TestContext} method.
  */
 public final class GameContext {
+    private static final ThreadLocal<GameContext> ACTIVE = new ThreadLocal<>();
     private final TestContext context;
     private int ticks;
     private BlockCheck pending;
@@ -26,6 +26,18 @@ public final class GameContext {
 
     /** A block to place: {@code ctx.place(Blocks.FURNACE).at(8, 65, 8)}. */
     public Placement place(BlockType type) { flush(); return new Placement(this, type); }
+
+    public Placement place(worldline.api.BlockState state) { return place(StateBlock.of(state)); }
+
+    /** Breaks the block at a position with an empty hand. */
+    public void breakBlock(BlockPosition position) { block(position).breakByHand(); }
+    public void breakBlock(BlockPosition position, ItemType tool) { block(position).breakWith(tool); }
+
+    /** An item entity to spawn: {@code ctx.spawnItem(item("examplemod:ruby")).at(8, 65, 10)}. */
+    public ItemSpawn spawnItem(ItemType item) { flush(); return new ItemSpawn(this, item); }
+
+    /** The item entities lying in the world now. */
+    public DroppedItems droppedItems() { flush(); return new DroppedItems(runtime().world().droppedItems()); }
 
     /** The same handle as {@link #block(BlockPosition)}, for computed positions. */
     public BlockAt at(BlockPosition position) { return block(position); }
@@ -54,13 +66,26 @@ public final class GameContext {
     public int attempt() { return context.attempt(); }
     public AutomatedMinecraftRuntime runtime() { return context.runtime(); }
     public <T> T capability(Class<T> type) { return context.capability(type); }
-    public GamePlayer player() { flush(); return context.player(); }
+    public Player player() { flush(); return new Player(this, context.player()); }
     public GameUi ui() { flush(); return context.ui(); }
     public Path artifactDirectory() { return context.artifactDirectory(); }
     public void attach(String name, String text) { context.attach(name, text); }
     public void skip(String reason) { flush(); context.skip(reason); }
     /** The underlying test context, for the methods this class does not repeat. */
     public TestContext testContext() { flush(); return context; }
+
+    static GameContext active() { return ACTIVE.get(); }
+    void activate() { ACTIVE.set(this); }
+    static void deactivate() { ACTIVE.remove(); }
+
+    SemanticSelector modSelector(String key, SemanticSelector.Kind kind) {
+        int id = kind == SemanticSelector.Kind.ITEM ? runtime().world().itemId(key) : -1;
+        if (id < 0) id = runtime().world().blockId(key);
+        if (id < 0) throw new IllegalArgumentException("WLTEST E2101: no promoted mapping or loaded mod key for "
+                + key);
+        return new SemanticSelector(key, kind, id, 0, "mod", SemanticSelector.Access.READ_ONLY,
+                SemanticSelector.Stability.EXPERIMENTAL);
+    }
 
     void defer(BlockCheck check) { flush(); pending = check; }
 

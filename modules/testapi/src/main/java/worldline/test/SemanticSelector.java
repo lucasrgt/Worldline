@@ -1,7 +1,7 @@
 package worldline.test;
 
 /** Evidence-backed versioned selector that never exposes obfuscated names. */
-public final class SemanticSelector {
+public final class SemanticSelector implements ItemType {
     public enum Kind { BLOCK, ITEM, ENTITY, PACKET }
     public enum Access { READ_ONLY, READ_WRITE }
     public enum Stability { EXPERIMENTAL, STABLE }

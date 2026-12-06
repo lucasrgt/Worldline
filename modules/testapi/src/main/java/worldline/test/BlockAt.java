@@ -30,6 +30,25 @@ public final class BlockAt {
         return this;
     }
 
+    public BlockAt set(BlockState state) { return set(StateBlock.of(state)); }
+
+    /** Breaks this block with an empty hand, as the player would; drops spawn as in the game. */
+    public BlockAt breakByHand() { return breakWith(0); }
+
+    /** Breaks this block holding {@code tool}, as the player would; drops spawn as in the game. */
+    public BlockAt breakWith(ItemType tool) {
+        if (tool == null) throw new NullPointerException("tool");
+        return breakWith(tool.legacyId());
+    }
+
+    private BlockAt breakWith(int toolItemId) {
+        context.flush();
+        if (!context.runtime().world().breakBlock(pos, toolItemId))
+            throw new IllegalStateException("no block to break at " + pos);
+        context.observe(pos);
+        return this;
+    }
+
     /** The container block entity here; fails when the block has none. */
     public Container container() { context.flush(); return new Container(context.runtime().world(), pos); }
 

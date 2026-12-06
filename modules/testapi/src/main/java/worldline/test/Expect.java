@@ -9,6 +9,10 @@ public final class Expect {
         return new BehaviorExpectation(actual);
     }
     public static BlockExpectation expect(BlockAt actual) { return new BlockExpectation(actual); }
+    public static DroppedItemsExpectation expect(DroppedItems actual) { return new DroppedItemsExpectation(actual); }
+    public static PlayerInventoryExpectation expect(PlayerInventory actual) {
+        return new PlayerInventoryExpectation(actual);
+    }
     /** A precondition: a miss reports a setup failure. */
     public static GivenBlock given(BlockAt actual) { return new GivenBlock(actual); }
     public static <T> Expectation<T> expect(T actual) { return new Expectation<>(actual); }

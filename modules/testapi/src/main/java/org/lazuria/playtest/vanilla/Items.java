@@ -8,7 +8,7 @@ import worldline.test.ItemType;
  * needs. The full list is generated from the census later.
  */
 public enum Items implements ItemType {
-    IRON_ORE(15), COAL(263), IRON_INGOT(265), STICK(280);
+    IRON_ORE(15), IRON_PICKAXE(257), COAL(263), IRON_INGOT(265), STICK(280);
 
     private final int legacyId;
 
