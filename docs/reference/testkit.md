@@ -1,29 +1,35 @@
 ---
-title: Playtest API
-description: Index of the Playtest reference, which replaces the single TestKit 2.0 page that used to live here.
-status: stable
+title: Playtest reference
+description: Every Playtest reference page, grouped by what you are looking up.
+status: draft
 since: 2.0
 ---
 
-# Playtest API
+# Playtest reference
 
-This page was the single TestKit 2.0 reference. Playtest is the same kit; its reference is now
-split by area:
+Find the reference page for the thing you're looking up. To learn Playtest step by step, start at
+[install Playtest](../guides/playtest/getting-started/install.md) instead.
 
-- [Java spec API](playtest/api-reference/java-api.md): `WorldlineSpec`, the collection DSL,
-  `TestContext`, assertions and selectors.
-- [UI, providers and the runner](playtest/api-reference/ui-and-runtime-api.md): the UI tree,
-  waits, runtime providers and `TestRunner`.
-- [Playtest CLI](playtest/api-reference/cli.md): the Gradle tasks and `playtest` commands, the
-  options of a run and the exit codes.
-- [Scenario and trace formats](playtest/api-reference/file-formats.md): `worldline-scenario 2`,
-  compiled targets, `probe-trace 1` and `worldline-diff 2`.
-- [Config file reference](playtest/config-reference.md): every key of `playtest.toml` and the
-  user config.
-- [Project files](playtest/api-reference/project-files.md): snapshots, artifacts and reports.
-- [Scenario API](playtest/api-reference/scenario-api.md): `Scenarios`, `ScenarioFormat`,
-  `ScenarioCompiler`, `DomainScenarioRunner` and the model classes.
-- [Gradle plugin](playtest/api-reference/gradle-plugin.md): tasks, extension and discovery.
-- [Error codes](playtest/api-reference/error-codes.md).
+## Writing tests
 
-The guides start at [what Playtest is](../guides/playtest/overview/what-is-playtest.md).
+| Page | Look up |
+| --- | --- |
+| [Java spec API](playtest/api-reference/java-api.md) | Spec classes, the test DSL, `ctx`, matchers and selectors, and their 2.0 names |
+| [UI, providers and the runner](playtest/api-reference/ui-and-runtime-api.md) | The UI tree, its locators and matchers, runtime providers, running specs from Java |
+| [Scenario and trace formats](playtest/api-reference/file-formats.md) | Every line of a `.scenario` file |
+| [Scenario API](playtest/api-reference/scenario-api.md) | Generating and running scenarios from your own Java tools |
+| [Machine map](playtest/machine-map.md) | The file that names a mod machine's slots, tanks and energy |
+| [Server matrix](playtest/server-matrix.md) | Every server command and `server.properties` key, and its Playtest call |
+| [Vanilla behaviours](playtest/vanilla-behaviours/index.md) | The behaviours `toMatchVanilla` replays, by family |
+
+## Running tests
+
+| Page | Look up |
+| --- | --- |
+| [Playtest CLI](playtest/api-reference/cli.md) | Every task and command, run options and exit codes |
+| [Gradle plugin](playtest/api-reference/gradle-plugin.md) | Plugin tasks, the `playtest {}` block and how it finds your mod |
+| [Config file reference](playtest/config-reference.md) | Every key of `playtest.toml` and the user config |
+| [Project files](playtest/api-reference/project-files.md) | Snapshots, failure files and the JSON, JUnit and HTML reports |
+| [Error codes](playtest/api-reference/error-codes.md) | Every coded error and what raises it |
+
+Uncoded messages, with their fixes, are in [common errors](../guides/playtest/troubleshooting/common-errors.md).
