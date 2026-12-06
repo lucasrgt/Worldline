@@ -13,18 +13,29 @@ you mean, and the failure tells you what went wrong without a debugger.
 
 ## Find a matcher
 
-| You check | Matcher |
+| Matcher | Passes when the value |
 | --- | --- |
-| Two values are the same | `toEqual(expected)`, `toBe(expected)`, `notToEqual(expected)` |
-| A boolean or a null | `toBeTrue()`, `toBeFalse()`, `toBeNull()`, `notToBeNull()` |
-| A number against a bound | `toBeGreaterThan(n)`, `toBeGreaterThanOrEqual(n)`, `toBeLessThan(n)`, `toBeLessThanOrEqual(n)` |
-| A float that may round | `toBeCloseTo(expected, delta)` |
-| Text | `toContain(part)`, `notToContain(part)`, `toStartWith(prefix)`, `toEndWith(suffix)` |
-| Size | `toHaveSize(n)`, `toBeEmpty()` |
-| A list or a set | `toContain(element)`, `toContainExactly(elements...)`, `toAllMatch(predicate)`, `extracting(function)` |
-| A type | `toBeInstanceOf(type)` |
-| A value that an action changes | `toChange().from(a).to(b).when(action)` |
-| A large value that rarely changes | `toMatchSnapshot(name)` |
+| `toBe(expected)` | is the expected block, item or value |
+| `toEqual(expected)` | equals the expected value |
+| `toBeTrue()` | is `true` |
+| `toBeFalse()` | is `false` |
+| `toBeNull()` | is `null` |
+| `toBeGreaterThan(n)` | is more than `n` |
+| `toBeLessThan(n)` | is less than `n` |
+| `toBeCloseTo(expected, delta)` | is within `delta` of a decimal number |
+| `toContain(part)` | holds that text or element |
+| `toStartWith(prefix)` | is text that starts with `prefix` |
+| `toEndWith(suffix)` | is text that ends with `suffix` |
+| `toHaveSize(n)` | has `n` elements or characters |
+| `toBeEmpty()` | has nothing in it |
+| `toContainExactly(a, b, …)` | holds those elements, in that order, and nothing else |
+| `toAllMatch(predicate)` | has only elements that pass `predicate` |
+| `toBeInstanceOf(type)` | is of that Java type |
+| `toChange()` | becomes something else when an action runs |
+| `toMatchSnapshot(name)` | is the same as the last stored run |
+
+Negative checks start with `notTo`: `notToEqual`, `notToBeNull`, `notToContain`. The number bounds also come in
+`OrEqual` forms, such as `toBeGreaterThanOrEqual(n)`.
 
 Blocks, items, players and regions have their own assertions; see [game assertions](game-assertions.md).
 
@@ -44,9 +55,6 @@ test("glass can be placed", game().run(ctx -> {
 }));
 ```
 
-`ctx` is the [test context](../authoring/test-context.md), your handle to the running game. `ctx.place(…).at(8, 65, 8)`
-places a block and returns a handle to it, and `expect` reads the block there now. A test that doesn't use the game takes no `ctx`.
-
 A block compares by id and metadata, so `Blocks.WOOL` and `Blocks.WOOL.meta(14)` are different values:
 
 ```playtest-output
@@ -65,8 +73,8 @@ Java has no truthy values, so these matchers pass only on the exact value: `toBe
 `toBeNull()` on `null`.
 
 ```java
-test("glass drops nothing", () -> {
-    expect(Blocks.GLASS.drops().isEmpty()).toBeTrue();
+test("glass is see-through", () -> {
+    expect(Blocks.GLASS.isTransparent()).toBeTrue();
 });
 ```
 
@@ -76,13 +84,8 @@ Bounds compare whole numbers. Use them when the exact value is not the point:
 
 ```java
 test("the player survives the fall", game().run(ctx -> {
-    // Arrange
     ctx.player().teleport(pos(8, 75, 8));
-
-    // Act
     ctx.tick(40);
-
-    // Assert
     expect(ctx.player().health()).toBeGreaterThan(0);
 }));
 ```
@@ -121,13 +124,8 @@ want to compare:
 
 ```java
 test("breaking a ruby block drops rubies only", game().run(ctx -> {
-    // Arrange
     BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
-
-    // Act
-    ctx.breakBlock(ruby, Items.IRON_PICKAXE);
-
-    // Assert
+    ruby.breakWith(Items.IRON_PICKAXE);
     expect(ctx.droppedItems())
         .extracting(stack -> stack.item())
         .toAllMatch(drop -> drop.equals(item("examplemod:ruby")));
@@ -151,10 +149,7 @@ A failure names the first element that broke the rule:
 
 ```java
 test("using a wooden door opens it", game().run(ctx -> {
-    // Arrange
     BlockAt door = ctx.place(Blocks.WOODEN_DOOR).at(8, 65, 8);
-
-    // Assert
     expect(door).toChange()
         .from(Blocks.WOODEN_DOOR)
         .to(Blocks.WOODEN_DOOR.meta(4))
@@ -190,7 +185,7 @@ test("a fresh player", game().run(ctx -> {
     softly(s -> {
         s.expect(ctx.player().health()).toBe(20);
         s.expect(ctx.player().selectedHotbarSlot()).toBe(0);
-        s.expect(ctx.player().inventory().isEmpty()).toBeTrue();
+        s.expect(ctx.player().inventory()).toBeEmpty();
     });
 }));
 ```
@@ -206,9 +201,9 @@ Every assertion runs, and the test fails once, at the end, with the whole list:
     + Received  10
     ❯ PlayerSpec.java:8
 
- 2) expected true
-    - Expected  true
-    + Received  false
+ 2) expected an empty inventory
+    - Expected  no items
+    + Received  1 b1.7.3:torch
     ❯ PlayerSpec.java:10
 ```
 
