@@ -90,6 +90,11 @@ Everything about the modpack lives in `[modpack]`: which mods, in what order, wi
 name = "Skyblock Classic"
 loader = "lazuli"
 mods = ["pack/mods/*.jar"]
+exclude = ["pack/mods/old-*.jar"]
+
+[modpack.side]
+"minimap" = "client"
+"backup-tool" = "server"
 
 [modpack.order]
 "better-arrows" = { after = ["arrow-fix"] }
@@ -99,10 +104,27 @@ mods = ["pack/mods/*.jar"]
 ```
 
 - `mods` takes paths and globs. You never write a hash.
+- `exclude` leaves out files that `mods` matched.
+- `side` marks a mod that runs only on the client or only on the server. Mods without a side run on both.
 - `order` says which mod loads after which. Mods without a rule keep the order their loader gives them.
 - `config` copies each config file into the game's `config/` folder before it starts.
 
 A repository that is only a modpack, with no mod of its own, uses the same `playtest.toml`.
+
+## Run with some of the mods
+
+To run with only some mods, or without some, name them when you run. `playtest.toml` doesn't change:
+
+```bash
+# Only these mods, plus the ones they need
+./gradlew playtest --only arrow-fix,better-arrows
+
+# Every mod except these
+./gradlew playtest --without minimap
+```
+
+Mods are named by their ID, the one the Doctor shows. `--only` also loads what the named mods depend on, so the
+game still starts. Both work with `playtestDoctor`, which makes them a quick way to find which mod breaks a test.
 
 ## Lock the modpack
 
