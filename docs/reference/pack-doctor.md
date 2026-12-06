@@ -26,7 +26,7 @@ private report to a mod author.
 | `worldline doctor diff OLD NEW [--base V] [--suppressions FILE] [--minimize WORLD]` | `diffs/<old>-vs-<new>/diff.json`, `diff.html` and `idmap.json` | 1 when an id moved or vanished |
 | `worldline doctor heal WORLD [--from OLD --to NEW] [--map IDMAP] [--meta-map MAP] [--out DIR]` | `DIR/world` and `DIR/heal.json` | 3 when some ids could not be mapped |
 | `worldline doctor integrity OLD NEW --base V [--meta-map MAP] [--out DIR]` | `integrity.html`, `idmap.json`, `heal.json` and the run directories | 1 when the proof fails |
-| `worldline doctor profile A B --base V [--rounds N] [--ticks N] [--script FILE] [--activation RE] [--journey server\|client] [--phases] [--flame] [--baseline PROFILE]`, or `profile --lab FILE` | `profile/<lab>/report.json`, `report.html`, `profile.json`, `flame-a.svg` and `flame-b.svg` with their `.folded` stacks | 1 when a run failed |
+| `worldline doctor profile A B --base V [--rounds N] [--ticks N] [--script FILE] [--activation RE] [--journey server\|client\|render] [--scene FILE] [--focus 'X Y Z'] [--phases] [--flame] [--baseline PROFILE]`, or `profile --lab FILE` | `profile/<lab>/report.json`, `report.html`, `profile.json`, `flame-a.svg` and `flame-b.svg` with their `.folded` stacks | 1 when a run failed |
 
 `--base` names the Worldline variant whose loaders the pack runs on; a manifest's `base` does the same.
 `--java` is the Java feature release the pack runs on (default 8). `--vanilla JAR` replaces the official
@@ -127,7 +127,7 @@ its evidence is the report of the first-party fixture pack, `loaders/packdoctor/
 | `fixed` | the baseline's findings that are gone, with status `fixed` |
 | `costs` | per-mod tick, memory and worldgen cost from the runtime checks |
 | `baseline` | `null`, or the baseline pack's name, digest and finding count |
-| `profile` | only in a `profile` report: `lab`, `verdict`, `metrics`, `mods`, `types`, `gc` and `flame` (Optimization lab) |
+| `profile` | only in a `profile` report: `lab`, `verdict`, `metrics`, `mods`, `modPhases`, `types`, `gc`, `journey` and `flame` (Optimization lab) |
 
 A finding has an `id` (`PD-<CATEGORY>-<10 hex>`, stable across runs because it hashes the check,
 the mod and the cause), `check`, `kind` (`static` or `runtime`), `category`, `severity` (`broken`,
@@ -138,8 +138,9 @@ the mod and the cause), `check`, `kind` (`static` or `runtime`), `category`, `se
 Reports carry names, ids and repro steps only, never game or decompiled code.
 
 The per-author export keeps the mods that name the author and their findings, prunes `related` to those
-findings, and keeps only the baseline's pack name. In a `profile` it keeps the author's rows in `mods`,
-drops `types` rows owned by other mods, and relabels other mods' frames in the flame graphs `other-mod`.
+findings, and keeps only the baseline's pack name. In a `profile` it keeps the author's rows in `mods`
+and `modPhases`, drops `types` rows owned by other mods, and relabels other mods' frames in the flame
+graphs `other-mod`. The frame journey names no mod and stays as it is.
 
 ## Optimization lab
 
@@ -187,21 +188,55 @@ measure.
 `--flame` records JFR (execution samples every 2 ms with `DebugNonSafepoints`, allocation samples and
 GC pauses). Samples inside the tick or frame roots go to the mod whose archive holds the innermost mod
 frame, or to the mod named in a Mixin handler (`handler$...$modid$...`), with the frame it was entered
-through; the class a `World.tickEntities` or `World.tickEntity` call runs gives the TileEntity and
+through, and to the innermost phase on the stack under the phase clock's rules (`modPhases`: share of
+all in-root samples per mod and phase). Allocation is a share of the in-root allocation and a rate
+in MB/s over the recording (`allocMBps`); the class a `World.tickEntities` or `World.tickEntity` call runs gives the TileEntity and
 entity type (time in a shared superclass stays with that superclass). Official frames carry Feather names
 when the pinned Calamus and Feather mappings are in `local/mappings`. Flame graphs are SVG, coloured by
-owner, with the folded stacks beside them.
+owner (the game, the JDK, the harness, loaders, one hue per mod), drawn by
+`worldline.profiling.FlameGraph` with no external tool, with the folded stacks beside them.
 
-`--journey client` runs the client lockstep on the base's client variant with `render frames`: ten
-30-frame phases on a cleared arena (settle, a full pan, ground, sky, a walk, a fast turn, four mobs,
-chests, a furnace and a sign, torches in rain, the inventory screen). The phase clock always runs, and
-the frame times are the tick values. The client lockstep's GL calls go to its stand-in, so frame times
-are the CPU side of rendering, not GPU work. JFR cannot run there: the client lockstep fails closed on
-threads the game did not start.
+### Frame journey
+
+`--journey client` and `--journey render` fly `worldline.profiling.CameraJourney`: ten phases of 40
+ticks, one frame per tick, around a focus point. The camera's pose is set on every tick, so no frame
+depends on physics.
+
+| Journey phase | Camera |
+| --- | --- |
+| `static` | still, 12 blocks from the focus, looking at it |
+| `yaw`, `pitch` | a full turn; a sweep from 70 degrees up to 70 degrees down |
+| `strafe`, `dolly` | sideways across the focus; from twice the distance in to 0.4 of it and back |
+| `orbit`, `vertical-scan` | a circle around the focus; up 12 blocks and back down |
+| `occlusion` | sideways at ground level behind a wall between camera and focus |
+| `chunk-teleports` | four hops 256 blocks away and back home |
+| `recovery` | home, with a small sway |
+
+The default arena (stone floor, four mobs, a spawner, two signs, a furnace, a chest, torches in rain
+and the wall) is built at tick 1; a `render` lab may replace it with `scene` (a `render-scene 1`
+file) and `focus` (`X Y Z`, the point the camera circles).
+
+| Journey | Driver | Frame time | Behaviour |
+| --- | --- | --- | --- |
+| `client` | the client lockstep with `render frames`; GL calls go to its stand-in | the phase clock's frame | trace hash; JFR is refused (the lockstep fails closed on threads it did not start) |
+| `render` | `PackJourneyMain` on headless Mesa llvmpipe (EGL, no window) | game tick, frame and `glFinish` | SHA-256 of every frame's pixels, read after the timed part |
+
+The phase clock always runs on a journey. A `mark` rule ties each record to a tick: the lockstep
+marks `Minecraft.runTick`, the Mesa driver marks its own journey steps. `JourneyFrames` then reports,
+per journey phase, frames, mean, p50, p99 and worst frame, the same per render phase, and hitches
+(frames over twice the phase's p50 and at least 1 ms). Per transition it reports the worst of the
+first 5 frames after the change, its ratio to the steady p50 that follows, and the render phase that
+rose most in that frame. Each run adds `journey.<phase>.p50Ms`, `journey.<phase>.p99Ms` and
+`transition.<phase>.worstMs` to the metrics, judged like every other metric.
+
+### Lab files
 
 Lab files (`worldline-lab 1`) take `name`, `base`, `a`, `b`, `rounds`, `ticks`, `script`, `activation`,
-`journey` (`server` or `client`), `phases` and `flame` (`on` or `off`); paths are relative to the file
-and any other key or value fails.
+`journey` (`server`, `client` or `render`), `phases` and `flame` (`on` or `off`), and for `render`
+`scene` and `focus`; paths are relative to the file and any other key or value fails.
+
+The lab generalises the ablation matrix and camera journey of
+[AeroModelLib](https://github.com/lucasrgt/AeroModelLib) to any mod (see [credits](credits.md)).
 
 ## ID map format (`pack-doctor-idmap 1`)
 

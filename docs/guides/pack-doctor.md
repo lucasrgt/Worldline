@@ -127,12 +127,32 @@ Three switches say where the cost went:
 - `--phases` times every tick phase (entities, TileEntities, scheduled and random ticks, chunk
   generation, population, lighting, network, saves and the loaders' tick hooks) and the game thread's
   allocation and GC, and judges each one like the tick.
-- `--flame` samples with JFR: the share of each mod and the hook it was entered through, each entity
-  and TileEntity type, GC pauses, and a flame graph per build.
-- `--journey client` runs a ten-phase camera journey through the client lockstep and times each frame's
-  render phases (world, chunk rebuilds, entities, TileEntity renderers, particles, GUI).
+- `--flame` samples with JFR: each mod's share of the tick, split by the phase it ran in, the hook it
+  was entered through, its allocation rate, each entity and TileEntity type, GC pauses, and a flame
+  graph per build.
+- `--journey` picks what runs. `server` (the default) ticks the official server with your script.
+  `client` and `render` fly a camera through a ten-phase journey (still view, yaw, pitch, strafe,
+  dolly, orbit, vertical scan, a pass behind a wall, chunk teleports and recovery) and time every
+  frame by render phase (world, chunk rebuilds, entities, TileEntity renderers, particles, GUI).
 
-With either of the first two, one more run of A without them must write A's trace
+The two camera journeys differ in what they measure:
+
+| Journey | Runs on | Frame time | Behaviour compared |
+| --- | --- | --- | --- |
+| `client` | the client lockstep, GL calls to a stand-in | the CPU side of each frame | the lockstep trace |
+| `render` | headless Mesa llvmpipe, one client process | tick, frame and `glFinish` | a hash of every frame's pixels |
+
+Use `render` for renderers and anything the GPU path touches; it also takes `--flame`. By default the
+camera circles an arena with mobs, signs, a spawner, torches in rain and the wall. To fly around your
+own blocks, give it a render scene and the point to circle:
+
+```text
+journey render
+scene my-machines.scene
+focus 0.5 64 8.5
+```
+
+With either of the first two, one more run of A without them must reproduce A's behaviour
 (`instrumentation: neutral`). Write the comparison as a lab file and run it:
 
 ```text
@@ -155,7 +175,9 @@ worldline doctor profile --lab lab-te.lab
 
 Paths are relative to the lab file; unknown keys and values are refused. The output under
 `local/pack-doctor/profile/` is the Doctor report of build B with an Optimization lab section
-(`report.html`, `report.json`), `profile.json` with every run, and the flame graphs. The CLI prints the
-phase with the largest change and every robust metric. `worldline doctor report REPORT --author NAME`
+(`report.html`, `report.json`), `profile.json` with every run, and the flame graphs. A camera journey
+adds frame time along the journey, p50 and p99 per journey phase, and the worst frame after each
+phase change with the render phase that caused it. The CLI prints the phase with the largest change
+and every robust metric. `worldline doctor report REPORT --author NAME`
 exports the section with only that author's mods. A later profile run with `--baseline
 local/pack-doctor/profile/<lab>/profile.json` marks each metric better, worse or the same.
