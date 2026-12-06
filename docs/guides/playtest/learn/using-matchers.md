@@ -51,11 +51,23 @@ Negative checks start with `notTo`: `notToEqual`, `notToBeNull`, `notToContain`.
 | `isAt(block)` | is a player or entity standing at that block |
 | `toHaveItem(item, count)` | is a UI slot holding that stack; see [driving a UI](../scripts-and-inputs/driving-a-ui.md) |
 
-The scenes `toMatchVanilla` can compare with are listed in [vanilla behaviours](../../../reference/playtest/vanilla-behaviours/index.md).
-The other player, inventory, region and entity checks are in [game assertions](game-assertions.md#find-an-assertion).
+```java
+test("mining a ruby block keeps the player safe", game().run(ctx -> {
+    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+    BlockAt furnace = ctx.place(Blocks.FURNACE).at(10, 65, 8);
+    furnace.container().put(Furnace.FUEL, Items.COAL).put(Furnace.INPUT, Items.IRON_ORE);
 
-`.within(n)` and `.throughout(n)` can follow most matchers, to wait for the value or to check it on every tick; see
-[waiting for the game](ticking-the-game.md#wait-for-a-condition).
+    ruby.breakWith(Items.IRON_PICKAXE);
+
+    expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
+    expect(ctx.player()).hasHealth(20);
+    expect(furnace).toBe(Blocks.LIT_FURNACE).within(20);
+}));
+```
+
+`.within(n)` and `.throughout(n)` follow most matchers, to wait for a value or check it on every tick. See also:
+[waiting for the game](ticking-the-game.md#wait-for-a-condition), [game assertions](game-assertions.md#find-an-assertion)
+and the [vanilla behaviours](../../../reference/playtest/vanilla-behaviours/index.md) `toMatchVanilla` compares with.
 
 ## Compare values with toEqual and toBe
 
