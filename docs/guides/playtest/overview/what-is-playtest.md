@@ -24,8 +24,8 @@ It is for three kinds of work:
 
 | | Java specs | Scenarios |
 | --- | --- | --- |
-| File | A class that extends `WorldlineSpec` | A `worldline-scenario 2` text file |
-| Runs with | `worldline test run` | `worldline testkit run` |
+| File | A class that extends `PlaytestSpec` | A `worldline-scenario 2` text file |
+| Runs with | `worldline test run` | `worldline playtest run` |
 | The game | One fresh runtime per test, driven tick by tick from Java | One recorder run of an evidence domain |
 | You assert | Any Java value: blocks, player, UI tree, snapshots | Observations on the recorded trace, or a diff against a candidate |
 | Best for | Unit-style checks of your mod's logic and UI | Comparing a whole run with the official game or another implementation |

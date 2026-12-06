@@ -69,7 +69,7 @@ probe, and drives it over a loopback socket, one world tick per command.
 Prepare the clients once, with Java 8 and the loader archives:
 
 ```bash
-java loaders/tools/LegacyProfilerQualificationLauncher.java --prepare-testkit-all \
+java loaders/tools/LegacyProfilerQualificationLauncher.java --prepare-playtest-all \
   local/workspaces/b1.7.3 /path/to/loader-zips /path/to/java8
 ```
 
@@ -89,7 +89,7 @@ mod, waits for login, pose and chunks, then gates the client one tick per comman
 
 Its settings are system properties under `worldline.stationapi.*` (project, Gradle, server and
 client JARs, the Mesa library and the agent JARs) that
-`oracles/protocol/runners/M620StationapiTestkitDriverCycle.java` builds and passes. Use that cycle as the
+`oracles/protocol/runners/M620StationapiPlaytestDriverCycle.java` builds and passes. Use that cycle as the
 recipe.
 
 ## b1.7.3-server providers

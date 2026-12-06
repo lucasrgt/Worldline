@@ -24,19 +24,18 @@ or script start state  clicks
 ### Java spec
 
 ```java title="src/test/java/example/GlassSpec.java"
-test("glass survives a tick", worldline()
+test("glass survives a tick", game()
         .runtime("b1.7.3")            // which game
         .seed(173L)                   // fixture: seed
         .world("worlds/flat")         // fixture: world path (b1.7.3 uses its name)
-        .run(context -> {
-            context.setBlock(pos(8, 65, 8), block("b1.7.3:glass"));   // input
-            context.tick();                                         // time
-            expect(context.block(pos(8, 65, 8)))                    // assertion
-                    .toEqual(block("b1.7.3:glass"));
+        .run(ctx -> {
+            BlockAt glass = ctx.place(block("b1.7.3:glass")).at(8, 65, 8);   // input
+            ctx.tick();                                                     // time
+            expect(glass).toBe(block("b1.7.3:glass"));                      // assertion
         }));
 ```
 
-The fixture is the provider, seed, world and mod. Settings left out of `worldline()` come from
+The fixture is the provider, seed, world and mod. Settings left out of `game()` come from
 the command line (`--seed`, `--world`, `--mod`). The evidence is the assertion, plus a snapshot
 file when you use `toMatchSnapshot`.
 
@@ -97,7 +96,7 @@ the order of unrelated events.
 
 | Seed | Used for | Spec | Scenario and script key |
 | --- | --- | --- | --- |
-| World seed | terrain, spawn point | `--seed`, `worldline().seed(...)` (default 173) | `seed` |
+| World seed | terrain, spawn point | `--seed`, `game().seed(...)` (default 173) | `seed` |
 | `World.rand` | random ticks, weather, mob AI | from the runtime | `rand-seed` |
 | `distHashCounter` | world hash counter | from the runtime | `dist-seed` |
 | `Math.random()` | item, living entity and TNT constructors | from the runtime | `math-seed` |

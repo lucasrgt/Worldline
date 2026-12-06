@@ -60,9 +60,9 @@ worldline-b173 test run build/spec-classes --provider=worldline.b173.B173TestRun
 The same message appears without `--provider`, because the default provider is the b1.7.3 one.
 Add `--no-runtime` for specs that do not need the game.
 
-### no WorldlineSpec classes discovered
+### no PlaytestSpec classes discovered
 
-The spec source holds no concrete class that extends `WorldlineSpec`. Check the `-d` folder of
+The spec source holds no concrete class that extends `PlaytestSpec`. Check the `-d` folder of
 your `javac` call, and that spec classes are not abstract or nested.
 
 ### worldline command failed: example.Nope
@@ -118,12 +118,12 @@ The test called `context.tick()`, `context.block(...)` or another game method in
 
 ### WLTEST E2201: test requires a runtime provider for b1.7.3
 
-The test set `worldline().runtime(...)`, `.mod(...)` or `.world(...)`, and the run has no
+The test set `game().runtime(...)`, `.mod(...)` or `.world(...)`, and the run has no
 provider. Drop `--no-runtime`.
 
 ### WLTEST E2202: test requires runtime ... but provider is ...
 
-`worldline().runtime(id)` names a different runtime than `--provider` started. Run the test with
+`game().runtime(id)` names a different runtime than `--provider` started. Run the test with
 that provider, or filter it out with `--tag` or `--name`.
 
 ### WLTEST E2101: no promoted mapping for b1.7.3:stone
@@ -148,7 +148,7 @@ The key exists, but as another kind. Use `entity("b1.7.3:pig")`.
 ### snapshot is missing; rerun with --update-snapshots
 
 ```text
-   worldline.test.WorldlineAssertionError: snapshot is missing; rerun with --update-snapshots
+   org.lazuria.playtest.WorldlineAssertionError: snapshot is missing; rerun with --update-snapshots
    Expected  snapshot--greeting.wlsnap
    Received  "hello"
 ```

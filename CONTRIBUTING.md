@@ -38,5 +38,5 @@ The gate audits every commit after the baseline in `gate/architecture/commit-pol
 
 ## Shared helpers
 
-Use `oracles/harness/HexDigest.java` for SHA-256 and `worldline.test.WorldlineAwait` for TestKit
+Use `oracles/harness/HexDigest.java` for SHA-256 and `org.lazuria.playtest.WorldlineAwait` for Playtest
 waits. New copies of these patterns fail the duplication ratchet.

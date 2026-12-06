@@ -57,14 +57,13 @@ loader = "stationapi"
 ### build.gradle.kts
 
 ```kotlin title="build.gradle.kts"
-worldline {
+playtest {
     loader = stationApi()
 }
 ```
 
-The block is `worldline {}` until the rename to `playtest {}`. Settings win in this order:
-defaults, then the [user config](user-config.md), then `playtest.toml`, then the Gradle block or a
-CLI flag.
+Settings win in this order: defaults, then the [user config](user-config.md), then
+`playtest.toml`, then the `playtest {}` block or a CLI flag.
 
 ## Pick the loader
 

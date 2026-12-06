@@ -37,7 +37,7 @@ Without `-u`, a changed value fails:
 
 ```text
  × snapshot 15ms
-   worldline.test.WorldlineAssertionError: snapshot does not match
+   org.lazuria.playtest.WorldlineAssertionError: snapshot does not match
    Expected  "hello"
    Received  "hello world"
    Seed  173
@@ -58,8 +58,8 @@ A scenario's evidence is its trace. Keep the trace, or only its hash.
 ### Keep the trace
 
 ```bash
-worldline testkit run cases/world-idle.wlscenario --root=/path/to/Worldline --out=build/world-idle.trace
-worldline testkit run cases/world-idle.wlscenario --root=/path/to/Worldline \
+worldline playtest run cases/world-idle.wlscenario --root=/path/to/Worldline --out=build/world-idle.trace
+worldline playtest run cases/world-idle.wlscenario --root=/path/to/Worldline \
   --baseline=build/world-idle.trace --candidate="$PWD/candidate.sh {input} {output}"
 ```
 

@@ -21,9 +21,9 @@ A script runs the same way on your machine and in CI:
 set -eu
 : "${WORLDLINE:?set WORLDLINE to the Worldline checkout}"
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY
-DIST="$WORLDLINE/.worldline/dist/testkit"
+DIST="$WORLDLINE/.worldline/dist/playtest"
 if [ ! -f "$DIST/worldline-test-runner-0.3.1.jar" ]; then
-  (cd "$WORLDLINE" && java -Xmx1g gate/Gate.java && java -Xmx1g playtest/packaging/TestKitPackage.java)
+  (cd "$WORLDLINE" && java -Xmx1g gate/Gate.java && java -Xmx1g playtest/packaging/PlaytestPackage.java)
 fi
 cd "$(dirname "$0")/.."
 rm -rf build/spec-classes
@@ -121,7 +121,7 @@ artifact: the cache stays private to your repository.
 | `unset DISPLAY WAYLAND_DISPLAY XAUTHORITY` | Recorders refuse to touch a display; the scenario runner removes them from every child |
 | `-Xmx1g` on every JVM | Recorders and the scenario runner start game JVMs with `-Xmx1g`; give the runner the same |
 | `WORLDLINE_SLOTS=1` | One game JVM at a time on a small runner |
-| `--timeout=SECONDS` on `worldline testkit run` | Bounds each recorder and candidate process (default 900) |
+| `--timeout=SECONDS` on `worldline playtest run` | Bounds each recorder and candidate process (default 900) |
 | `--bail=1` on `worldline test run` | Stops after the first failure |
 
 ## The Worldline gate
@@ -134,5 +134,5 @@ java -Xmx1g gate/Gate.java
 ```
 
 The gate checks, among much else, that every smoke descriptor names the Playtest contract it
-exercises and that the packaged Playtest artifacts match `playtest/release/testkit-artifacts.lock`.
+exercises and that the packaged Playtest artifacts match `playtest/release/playtest-artifacts.lock`.
 See the [Gate CLI](../../../reference/gate.md).

@@ -39,11 +39,11 @@ trace.
 ## 2. Validate it
 
 ```bash
-worldline testkit validate cases/world-idle.wlscenario
+worldline playtest validate cases/world-idle.wlscenario
 ```
 
 ```text
-WORLDLINE_TESTKIT_VALIDATE=PASS
+WORLDLINE_PLAYTEST_VALIDATE=PASS
 scenario=world-idle
 game=b1.7.3
 variant=vanilla
@@ -57,7 +57,7 @@ compiled.sha256=1054832441e593a620e879515dedd0e9bdca9794d0cc9036bf76f1548ea8da28
 ## 3. See what it compiles to
 
 ```bash
-worldline testkit compile cases/world-idle.wlscenario
+worldline playtest compile cases/world-idle.wlscenario
 ```
 
 ```text
@@ -85,12 +85,12 @@ recorder and any other implementation receive.
 current directory:
 
 ```bash
-worldline testkit run cases/world-idle.wlscenario --root=/path/to/Worldline \
+worldline playtest run cases/world-idle.wlscenario --root=/path/to/Worldline \
   --out=build/world-idle.trace
 ```
 
 ```text
-WORLDLINE_TESTKIT_RUN=PASS
+WORLDLINE_PLAYTEST_RUN=PASS
 scenario=world-idle
 game=b1.7.3
 variant=vanilla
@@ -137,12 +137,12 @@ Each tick adds a `t` line and one `b` line per changed block. The format is in
 The same run is frozen in Worldline as `m1-world`. Compare:
 
 ```bash
-worldline testkit diff server-simulation \
+worldline playtest diff server-simulation \
   /path/to/Worldline/tools/harness/lockstep/evidence/m1-world.trace build/world-idle.trace
 ```
 
 ```text
-WORLDLINE_TESTKIT_DIFF=DIVERGED
+WORLDLINE_PLAYTEST_DIFF=DIVERGED
 worldline-diff 2
 domain=server-simulation
 status=DIVERGED
@@ -173,7 +173,7 @@ exec my-server --replay "$1" --trace "$2"
 ```
 
 ```bash
-worldline testkit run cases/world-idle.wlscenario --root=/path/to/Worldline \
+worldline playtest run cases/world-idle.wlscenario --root=/path/to/Worldline \
   --baseline=build/world-idle.trace --candidate="$PWD/candidate.sh {input} {output}" --diff-out=build/world-idle.diff
 ```
 

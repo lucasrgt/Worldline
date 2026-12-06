@@ -36,7 +36,7 @@ game_jdk = "/usr/lib/jvm/java-21"
 | Key | Default |
 | --- | --- |
 | `game_files` | `.local/oracles/b1.7.3` in the project |
-| `cache` | `~/.gradle/caches/worldline-testkit` |
+| `cache` | `~/.gradle/caches/worldline-playtest` |
 | `game_jdk` | the JDK that runs Gradle |
 
 Any other key fails and names the file, for example `game belongs in playtest.toml`. The
@@ -46,7 +46,7 @@ each key.
 To write `game_files` from Gradle:
 
 ```bash
-./gradlew worldlineConfigure -PworldlineGameFiles="$HOME/minecraft/b1.7.3"
+./gradlew worldlineConfigure -PplaytestGameFiles="$HOME/minecraft/b1.7.3"
 ```
 
 It refuses to replace a `game_files` that is already there.
@@ -55,7 +55,7 @@ It refuses to replace a `game_files` that is already there.
 
 Each setting takes the first value it finds, high to low:
 
-1. A flag: a CLI option, a `worldline {}` block in `build.gradle.kts`, or a Gradle property such
+1. A flag: a CLI option, a `playtest {}` block in `build.gradle.kts`, or a Gradle property such
    as `-Pworldline.clientJar=PATH`.
 2. `playtest.toml` in the project.
 3. The user config.

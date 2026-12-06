@@ -19,7 +19,7 @@ Pick one or more with `--reporter`, comma-separated.
 
 ```text
  × expects the mod to leave the block alone 343ms
-   worldline.test.WorldlineAssertionError: values are not equal
+   org.lazuria.playtest.WorldlineAssertionError: values are not equal
    Expected  b1.7.3:air [0:0]
    Received  b1.7.3:glass [20:0]
    First divergence
@@ -53,7 +53,7 @@ program reads the output:
 
 ```text
 FAILED expects the mod to leave the block alone @ BrokenSpec.java:9
-error=worldline.test.WorldlineAssertionError:values are not equal
+error=org.lazuria.playtest.WorldlineAssertionError:values are not equal
 expected=b1.7.3:air [0:0]
 received=b1.7.3:glass [20:0]
 seed=173
@@ -84,7 +84,7 @@ worldline test run build/spec-classes --no-runtime --reporter=agent,json,junit \
 ```xml title="build/report.xml"
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuite name="Worldline Test" tests="5" failures="1" skipped="0" time="0.059">
-  <testcase classname="example.FirstSpec" name="selectors &gt; glass is block 20" time="0.006"><properties><property name="seed" value="173"/></properties><failure type="worldline.test.WorldlineAssertionError">values are not equal</failure></testcase>
+  <testcase classname="example.FirstSpec" name="selectors &gt; glass is block 20" time="0.006"><properties><property name="seed" value="173"/></properties><failure type="org.lazuria.playtest.WorldlineAssertionError">values are not equal</failure></testcase>
   <testcase classname="example.FirstSpec" name="selectors &gt; the diamond sword is read only" time="0.0"><properties><property name="seed" value="173"/></properties></testcase>
   ...
 </testsuite>
@@ -159,11 +159,11 @@ reproducing, and writes the smallest set that still fails to `minimized.wlscenar
 
 ## Scenario results
 
-`worldline testkit run` prints the verdict, the hashes of both sides, and a `worldline-diff 2`
+`worldline playtest run` prints the verdict, the hashes of both sides, and a `worldline-diff 2`
 report:
 
 ```text
-WORLDLINE_TESTKIT_RUN=FAIL
+WORLDLINE_PLAYTEST_RUN=FAIL
 scenario=world-idle
 game=b1.7.3
 variant=vanilla
@@ -199,7 +199,7 @@ missing or extra line makes every later line differ: trust the first divergence,
 Two traces you already have compare without running anything:
 
 ```bash
-worldline testkit diff server-simulation expected.trace actual.trace
+worldline playtest diff server-simulation expected.trace actual.trace
 ```
 
 ## Next

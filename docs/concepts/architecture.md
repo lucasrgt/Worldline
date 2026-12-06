@@ -56,4 +56,4 @@ the evidence hash to the official JAR hashes, and the default gate checks it on 
 
 TestKit is the test SDK over the oracle. One scenario API runs against the official JAR (with or
 without a mod) or against Lazuli through its bridge, and compares the two. Its release artifacts
-are locked entry by entry in `playtest/release/testkit-artifacts.lock`.
+are locked entry by entry in `playtest/release/playtest-artifacts.lock`.

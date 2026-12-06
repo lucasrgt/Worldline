@@ -61,12 +61,12 @@ observe line-prefix rgba_sha256 ea818198a1cfc1fc5e5e128ce6cd46dbaec6e8b36fb05fa8
 ```
 
 ```bash
-worldline testkit run cases/main-menu.wlscenario --root=/path/to/Worldline \
+worldline playtest run cases/main-menu.wlscenario --root=/path/to/Worldline \
   --out=build/main-menu.evidence
 ```
 
 ```text
-WORLDLINE_TESTKIT_RUN=PASS
+WORLDLINE_PLAYTEST_RUN=PASS
 scenario=main-menu
 game=b1.7.3
 variant=vanilla
@@ -90,7 +90,7 @@ and twice on the mapped client, and all four frames were byte-identical. The thr
 then held on the evidence.
 
 The run renders the committed scene named by `scene`. A rendering scenario's own options and
-`step` lines go into the compiled `render-scene 1` text (see `worldline testkit compile`) but the
+`step` lines go into the compiled `render-scene 1` text (see `worldline playtest compile`) but the
 official run does not read them: to render a new scene, add its file under
 `oracles/rendering/scenes/` first.
 
@@ -140,7 +140,7 @@ of Git and out of public bug reports.
 Compare two evidence files field by field:
 
 ```bash
-worldline testkit diff rendering expected.evidence actual.evidence
+worldline playtest diff rendering expected.evidence actual.evidence
 ```
 
 The first divergence names the frame and the field (`rgba_sha256`, `luma_grid[row]`, a histogram

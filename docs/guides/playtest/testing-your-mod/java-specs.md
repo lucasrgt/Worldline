@@ -22,13 +22,14 @@ runtime loads it into the controlled client and calls `onLoad` once, `onTick` ev
 `onDispose` at the end.
 
 ```java title="tests/src/test/java/example/MyModSpec.java"
-test("places glass on the first tick", worldline()
+test("places glass on the first tick", game()
         .runtime("b1.7.3")
         .mod("../my-mod-1.0.0.jar")
-        .run(context -> {
-            expect(context.block(pos(8, 65, 8))).toEqual(block("b1.7.3:air"));
-            context.tick();
-            expect(context.block(pos(8, 65, 8))).toEqual(block("b1.7.3:glass"));
+        .run(ctx -> {
+            BlockAt cell = ctx.block(8, 65, 8);
+            expect(cell).toBe(block("b1.7.3:air"));
+            ctx.tick();
+            expect(cell).toBe(block("b1.7.3:glass"));
         }));
 ```
 
@@ -44,14 +45,14 @@ own blocks or items in `onLoad` names them with `nameBlock("modid:name", id)` an
 first-party probe. Specs read lifecycle, world time, player identity, health, selected slot and
 position; they cannot write or click. Use them to check that the loader boots and ticks, and to
 draw the progress HUD with `--overlay`. The prepared client does not load `--mod`.
-`oracles/protocol/runners/M767ModloaderForgeTestkitProviderCycle.java` runs both providers with the
+`oracles/protocol/runners/M767ModloaderForgePlaytestProviderCycle.java` runs both providers with the
 HUD on and is the reference setup.
 
 ### StationAPI
 
 `stationapi-b1.7.3` starts a fresh official server and a StationAPI client with the first-party
 probe for every test, and exposes the same read-only state. The client does not load `--mod`.
-`oracles/protocol/runners/M620StationapiTestkitDriverCycle.java` builds its settings and runs two isolated
+`oracles/protocol/runners/M620StationapiPlaytestDriverCycle.java` builds its settings and runs two isolated
 cases; use it as the reference setup.
 
 ## What to assert
@@ -84,7 +85,7 @@ context.runtime().world().setBlock(pos(8, 65, 8), new worldline.api.BlockState(1
 
 ## Keep tests stable
 
-- Give every test the seed it needs with `worldline().seed(n)`, or pass `--seed`.
+- Give every test the seed it needs with `game().seed(n)`, or pass `--seed`.
 - Do the work in named steps (`context.step("place", step -> ...)`) so `worldline test
   minimize` can shrink a failure.
 - Do not use `retry` to hide a flaky test: a pass after a retry is `FLAKY`, which fails the run.

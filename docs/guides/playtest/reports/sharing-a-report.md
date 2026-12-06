@@ -17,7 +17,7 @@ The report reads files you already have:
 
 | Input | Option | From |
 | --- | --- | --- |
-| Two traces of one case | `--trace GAME VARIANT DOMAIN CASE BASELINE_LABEL CANDIDATE_LABEL BASELINE CANDIDATE` | `worldline testkit run --out`, or `--baseline` and the candidate's output |
+| Two traces of one case | `--trace GAME VARIANT DOMAIN CASE BASELINE_LABEL CANDIDATE_LABEL BASELINE CANDIDATE` | `worldline playtest run --out`, or `--baseline` and the candidate's output |
 | The frozen hash of the baseline | `--baseline-pin GAME VARIANT DOMAIN CASE SHA256_FILE` | the evidence `.sha256` file of the case |
 | A gate run | `--verify FILE` | `reports/verify.json` |
 | A qualify receipt | `--receipt FILE` | `evidence/<game>/<variant>/<domain>/receipts/*.properties` |
@@ -102,7 +102,7 @@ when no mod names that author. Send it privately, with the pack maintainer's agr
 | Bug in | Attach |
 | --- | --- |
 | Your mod, found by a spec | the spec source, `failure.txt`, `failure.wltrace`, `failure.wlscenario`, `failure.wlmtest`, the seed and the command line |
-| A reimplementation, found by a scenario | the `.wlscenario`, the compiled input (`worldline testkit compile --out`), both traces and the `worldline-diff 2` report from `--diff-out` |
+| A reimplementation, found by a scenario | the `.wlscenario`, the compiled input (`worldline playtest compile --out`), both traces and the `worldline-diff 2` report from `--diff-out` |
 | A pack | the Doctor's per-author report, the variant PIN and the first divergent case from `verify` |
 | Anything | the Playtest report folder |
 

@@ -1,6 +1,6 @@
-# TestKit examples
+# Playtest examples
 
-## TestKit 2.0 scenarios (`worldline-scenario 2`)
+## Scenarios (`worldline-scenario 2`)
 
 Three worked plain-text scenarios target Worldline's evidence domains and first-party probe mods:
 
@@ -10,20 +10,20 @@ Three worked plain-text scenarios target Worldline's evidence domains and first-
 | [`worldgen-seed-check/`](worldgen-seed-check/scenario.wlscenario) | `worldgen` | `vanilla` | 9x9 Overworld origin-halo generation, population, and lighting for seed `17320110707` |
 | [`probe-mod-scenario/`](probe-mod-scenario/scenario.wlscenario) | `server-simulation` | `modloadermp+worldline-probe` | First-party ModLoaderMP server probe artifact verification, reproducible build, and deterministic headless boot |
 
-Validate, compile, or execute any example with the packaged TestKit runner:
+Validate, compile, or execute any example with the packaged Playtest runner:
 
 ```text
-java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit validate playtest/examples/vanilla-redstone-clock/scenario.wlscenario
-java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit compile playtest/examples/vanilla-redstone-clock/scenario.wlscenario
-java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit run playtest/examples/vanilla-redstone-clock/scenario.wlscenario
-java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit run playtest/examples/worldgen-seed-check/scenario.wlscenario
-java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit run playtest/examples/probe-mod-scenario/scenario.wlscenario
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar playtest validate playtest/examples/vanilla-redstone-clock/scenario.wlscenario
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar playtest compile playtest/examples/vanilla-redstone-clock/scenario.wlscenario
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar playtest run playtest/examples/vanilla-redstone-clock/scenario.wlscenario
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar playtest run playtest/examples/worldgen-seed-check/scenario.wlscenario
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar playtest run playtest/examples/probe-mod-scenario/scenario.wlscenario
 ```
 
 Compare an external reimplementation against the official twin output:
 
 ```text
-java -Xmx1g -jar worldline-test-runner-0.3.1.jar testkit run playtest/examples/vanilla-redstone-clock/scenario.wlscenario \
+java -Xmx1g -jar worldline-test-runner-0.3.1.jar playtest run playtest/examples/vanilla-redstone-clock/scenario.wlscenario \
   --candidate="./my-candidate {input} {output}"
 ```
 

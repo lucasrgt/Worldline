@@ -20,11 +20,11 @@ package example;
 import worldline.api.GameUi;
 import worldline.api.GameUiCapability;
 import worldline.api.GameUiNode;
-import worldline.test.WorldlineSpec;
-import static worldline.test.Expect.expect;
-import static worldline.test.Worldline.*;
+import org.lazuria.playtest.PlaytestSpec;
+import static org.lazuria.playtest.Expect.expect;
+import static org.lazuria.playtest.Playtest.*;
 
-public final class InventorySpec extends WorldlineSpec {
+public final class InventorySpec extends PlaytestSpec {
     @Override protected void define() {
         test("moves a stack with two clicks", context -> {
             context.player().give(4, 16);                  // 16 cobblestone

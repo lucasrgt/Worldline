@@ -92,7 +92,7 @@ ticks 60
 observe min-ticks 60
 ```
 
-Running it on the official twins passes (`WORLDLINE_TESTKIT_RUN=PASS`). Every client receives
+Running it on the official twins passes (`WORLDLINE_PLAYTEST_RUN=PASS`). Every client receives
 the server's packets, and the trace's `p` lines summarize them per player and tick:
 
 ```text
