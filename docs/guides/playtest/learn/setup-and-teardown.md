@@ -86,17 +86,15 @@ The files land next to the test's report, in `build/playtest/artifacts/<test id>
 
 ## Know the order
 
-For one attempt, the hooks run in this order:
-
 ```text
-beforeEach (outer group first) ──▶ test ──▶ onTestFailed ──▶ afterEach ──▶ onTestFinished
-                                            (only if failed)  (inner group first)
+beforeAll ──▶ beforeEach ──▶ test ──▶ afterEach ──▶ onTestFinished ──▶ afterAll
+                              │           ▲
+                              └──▶ onTestFailed (only if failed)
 ```
 
-- `beforeEach` hooks of an outer `describe` run before those of an inner one, in the order you declared them.
-- `onTestFailed`, `afterEach` and `onTestFinished` run inner group first, in reverse order of declaration, so
-  teardown undoes setup.
-- If a hook after the test fails, the test fails too, and the report lists both errors.
+`beforeEach` hooks run outer group first, in the order you declare them; the hooks after the test run inner group
+first, in reverse, so teardown undoes setup. A failing hook after the test fails the test too, and the report lists
+both errors.
 
 ## Next
 
