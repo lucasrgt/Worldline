@@ -35,7 +35,7 @@ public final class GlassSpec extends PlaytestSpec {
                 expect(Blocks.GLASS.legacyId()).toEqual(20);
             });
 
-            test("breaks in one hit", () -> {
+            test("has hardness 0.3", () -> {
                 expect(Blocks.GLASS.hardness()).toEqual(0.3f);
             });
 
@@ -61,7 +61,7 @@ public final class GlassSpec extends PlaytestSpec {
  ✓ GlassSpec (3 tests) 12ms
    ✓ glass
      ✓ is block 20 4ms
-     ✓ breaks in one hit 3ms
+     ✓ has hardness 0.3 3ms
      ✓ drops nothing 3ms
 
  Tests  3 passed
