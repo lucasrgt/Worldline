@@ -118,6 +118,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Reading results](guides/playtest/reports/reading-results.md)
 - [Sharing a report](guides/playtest/reports/sharing-a-report.md)
 - [Running Playtest in CI](guides/playtest/ci/running-in-ci.md)
+- [Playtest on GitHub Actions](guides/playtest/workflow/github-actions.md): the workflow, cached game files, reports and annotations
 - [Playtest common errors](guides/playtest/troubleshooting/common-errors.md)
 - [Checking a mod or pack](guides/pack-doctor.md): Doctor checkups, private author reports, world healing and the optimization lab
 - [Protocol determinism audit](guides/protocol-determinism.md)
