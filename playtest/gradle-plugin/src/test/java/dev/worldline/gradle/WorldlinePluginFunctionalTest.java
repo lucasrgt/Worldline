@@ -19,12 +19,44 @@ final class WorldlinePluginFunctionalTest {
                 "plugins { id(\"org.lazuria.playtest\") }\n"
                 + "playtest {\n    noRuntime.set(true)\n    loader = stationApi()\n"
                 + "    matrix { loader(modLoader(), lazuliLoader()) }\n}\n");
-        Files.createDirectories(project.resolve("src/test/java"));
+        Files.createDirectories(project.resolve("src/playtest/java"));
         BuildResult result = GradleRunner.create().withProjectDir(project.toFile())
                 .withPluginClasspath().withArguments("tasks", "--all", "--stacktrace").build();
-        assertTrue(result.getOutput().contains("worldlineTest"));
+        assertTrue(result.getOutput().contains("playtest"));
+        assertTrue(result.getOutput().contains("playtestDoctor"));
+        assertTrue(result.getOutput().contains("playtestLock"));
         assertTrue(result.getOutput().contains("worldlineScenario"));
-        assertTrue(result.getOutput().contains("worldlineDoctor"));
+    }
+
+    @Test void runsPlaytestTaskEndToEndAgainstPackagedDistribution() throws Exception {
+        Path dist = Paths.get("../../.worldline/dist/playtest").toAbsolutePath().normalize();
+        if (!Files.isRegularFile(dist.resolve("worldline-test-runner-"
+                + WorldlineDistribution.VERSION + ".jar"))) {
+            return;
+        }
+        Files.writeString(project.resolve("settings.gradle.kts"), "rootProject.name = \"consumer\"\n");
+        Files.writeString(project.resolve("build.gradle.kts"),
+                "plugins { id(\"org.lazuria.playtest\") }\n");
+        Path specDir = project.resolve("src/playtest/java/example");
+        Files.createDirectories(specDir);
+        Files.writeString(specDir.resolve("SampleSpec.java"),
+                "package example;\nimport org.lazuria.playtest.PlaytestSpec;\n"
+                + "import static org.lazuria.playtest.Playtest.*;\n"
+                + "import static org.lazuria.playtest.Expect.expect;\n"
+                + "public final class SampleSpec extends PlaytestSpec {\n"
+                + "  @Override protected void define() {\n"
+                + "    test(\"addition works\", ctx -> expect(2 + 2).toEqual(4));\n"
+                + "    test(\"skipped\", ctx -> expect(1).toEqual(2)).skip();\n"
+                + "  }\n}\n");
+        BuildResult result = GradleRunner.create().withProjectDir(project.toFile())
+                .withPluginClasspath()
+                .withArguments("playtest", "--name=addition", "--reporter=default",
+                        "-Pplaytest.offline=true", "-Pworldline.distributionDir=" + dist, "--stacktrace")
+                .build();
+        assertTrue(result.getOutput().contains("PLAYTEST  v0.3.1"), result.getOutput());
+        assertTrue(result.getOutput().contains("1 passed"), result.getOutput());
+        assertTrue(result.getOutput().contains("sha256="), result.getOutput());
+        assertTrue(Files.isRegularFile(project.resolve("build/playtest/report.html")), "html report missing");
     }
 
     @Test void validatesAndRunsScenarioAgainstPackagedTestKit() throws Exception {
