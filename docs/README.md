@@ -113,6 +113,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Mods in Java specs](guides/playtest/testing-your-mod/java-specs.md)
 - [Mods on their real loader](guides/playtest/testing-your-mod/loader-variants.md)
 - [Testing a modpack](guides/playtest/testing-a-modpack/modpacks.md)
+- [Checks before the game starts](guides/playtest/modpacks/loader-preflight.md): the lazuli loader's preflight conflicts and their fixes
 - [Case anatomy](guides/playtest/cases-and-fixtures/case-anatomy.md)
 - [Freezing and verifying](guides/playtest/cases-and-fixtures/freezing-and-verifying.md)
 - [Determinism](guides/playtest/cases-and-fixtures/determinism.md)
