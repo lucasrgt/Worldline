@@ -25,6 +25,7 @@ import java.util.stream.Stream;
  * java tools/harness/modscan/ModScan.java era-delta [--out-dir DIR] [--vanilla-out FILE] [PATH...]
  * java tools/harness/modscan/ModScan.java community-fetch --era b1.7.3|1.2.5 [--dry-run]
  * java tools/harness/modscan/ModScan.java launcherpacks-fetch --era b1.7.3|1.2.5 [--dry-run]
+ * java tools/harness/modscan/ModScan.java mcarchive-fetch --era b1.7.3|1.2.5 [--dry-run]
  * java tools/harness/modscan/ModScan.java pack-facts --out FILE ID=ARCHIVE...
  * java tools/harness/modscan/ModScan.java backport-surface [--out FILE] [--local-report-dir DIR]
  * java tools/harness/modscan/ModScan.java self-test

@@ -97,7 +97,8 @@ final class ModSurfaceB173Corpus {
   static LoadedCorpus load(
       Path root, List<Path> modpackDirs, List<Path> stationApiDirs,
       List<Path> localModDirs, List<Path> extraClient, List<Path> extraServer,
-      List<Path> communityDirs, List<Path> packDirs, Set<String> corpora) throws Exception {
+      List<Path> communityDirs, List<Path> packDirs, List<Path> mcarchiveDirs,
+      Set<String> corpora) throws Exception {
     Map<String, ModSurfaceB173ArchiveWalk.ArtifactMeta> artifacts =
         ModSurfaceB173ArchiveWalk.loadArtifactMetadata(root);
     Map<String, String> mmcNames = new HashMap<String, String>();
@@ -116,9 +117,15 @@ final class ModSurfaceB173Corpus {
     }
     Map<Path, ModSurfacePackCorpus.Archive> packs = ModSurfacePackCorpus.candidates(packDirs,
         candidates);
+    Map<Path, ModSurfaceCommunity.McArchiveFile> mcarchive =
+        ModSurfaceCommunity.mcarchiveFiles(mcarchiveDirs);
+    for (Path file : mcarchive.keySet()) {
+      candidates.add(new ModSurfaceB173ArchiveWalk.Candidate(file, ModSurfaceCommunity.MCARCHIVE));
+    }
     candidates.sort(Comparator.comparing(c -> c.path.toString()));
 
-    Map<String, CandidateGroup> bySha = deduplicate(candidates, mmcNames, community, packs);
+    Map<String, CandidateGroup> bySha = deduplicate(candidates, mmcNames, community, packs,
+        mcarchive);
     List<CandidateGroup> ordered = new ArrayList<CandidateGroup>(bySha.values());
     Collections.sort(ordered, new Comparator<CandidateGroup>() {
       @Override
@@ -131,8 +138,12 @@ final class ModSurfaceB173Corpus {
     ModSurfaceB173Probes probes = ModSurfaceB173Probes.load(root);
     LoadedCorpus corpus = new LoadedCorpus();
     for (CandidateGroup g : ordered) {
-      classifyGroup(g, ZipReader.readFile(g.primaryPath, false), artifacts, probes, corpus,
-          corpora);
+      boolean mcarchiveOnly = g.corpora.contains(ModSurfaceCommunity.MCARCHIVE)
+          && !g.corpora.contains(ModSurfaceCommunity.LOCAL)
+          && !g.corpora.contains(ModSurfaceCommunity.COMMUNITY);
+      ZipReader.ZipContents contents = ZipReader.readFile(g.primaryPath, mcarchiveOnly);
+      classifyGroup(g, mcarchiveOnly ? ModSurfaceCommunity.unwrapPackage(contents) : contents,
+          artifacts, probes, corpus, corpora);
     }
     assignModIds(corpus, corpora);
     return corpus;
@@ -148,7 +159,8 @@ final class ModSurfaceB173Corpus {
 
   private static Map<String, CandidateGroup> deduplicate(
       List<ModSurfaceB173ArchiveWalk.Candidate> candidates, Map<String, String> mmcNames,
-      Map<Path, String> community, Map<Path, ModSurfacePackCorpus.Archive> packs)
+      Map<Path, String> community, Map<Path, ModSurfacePackCorpus.Archive> packs,
+      Map<Path, ModSurfaceCommunity.McArchiveFile> mcarchive)
       throws Exception {
     Map<String, CandidateGroup> bySha = new LinkedHashMap<String, CandidateGroup>();
     for (ModSurfaceB173ArchiveWalk.Candidate c : candidates) {
@@ -162,10 +174,17 @@ final class ModSurfaceB173Corpus {
       group.sources.add(c.sourceTag + ":" + fn);
       boolean fromPack = ModSurfaceCommunity.LAUNCHERPACKS.equals(c.sourceTag);
       boolean fromCommunity = ModSurfaceCommunity.COMMUNITY.equals(c.sourceTag);
-      group.corpora.add(fromPack || fromCommunity ? c.sourceTag : ModSurfaceCommunity.LOCAL);
+      boolean fromMcArchive = ModSurfaceCommunity.MCARCHIVE.equals(c.sourceTag);
+      group.corpora.add(fromPack || fromCommunity || fromMcArchive ? c.sourceTag
+          : ModSurfaceCommunity.LOCAL);
       group.project = fromCommunity ? community.get(c.path) : group.project == null && fromPack
           ? packs.get(c.path).label() : group.project;
       group.forcedServer |= fromPack && packs.get(c.path).server();
+      if (fromMcArchive) {
+        ModSurfaceCommunity.McArchiveFile file = mcarchive.get(c.path);
+        group.project = group.project == null ? file.label() : group.project;
+        group.forcedServer |= file.server();
+      }
       if ("jarmod".equals(c.sourceTag)) {
         group.fromJarMod = true;
       } else if ("pack-mod".equals(c.sourceTag)) {
@@ -195,7 +214,7 @@ final class ModSurfaceB173Corpus {
       ModSurfaceCommunity.putIfSet(project, e.sha256, e.project);
       ModSurfaceCommunity.putIfSet(key, e.sha256, e.key);
     }
-    Map<String, String> labels = !corpora.equals(Set.of(ModSurfaceCommunity.LOCAL))
+    Map<String, String> labels = ModSurfaceCommunity.labelled(corpora)
         ? ModSurfaceCommunity.labels(own, project, key) : own;
     for (int i = 0; i < corpus.mods.size(); i++) {
       ArchiveEntry e = corpus.mods.get(i);
@@ -234,13 +253,13 @@ final class ModSurfaceB173Corpus {
     }
     if (contents.textEntries().containsKey("mappings/mappings.tiny")) {
       addExcluded(g, "mappings-archive", contents.classes().size(), corpus);
-    } else if (isStationApiShell(lower, contents)) {
+    } else if (ModSurfaceB173ArchiveRoles.isStationApiShell(lower, contents)) {
       addLoader(g, contents, "loader:stationapi", corpus);
     } else if (contents.classes().isEmpty()) {
       addExcluded(g, "asset-only", 0, corpus);
-    } else if (isLoaderArchive(lower, contents)) {
+    } else if (ModSurfaceB173ArchiveRoles.isLoaderArchive(lower, contents)) {
       addLoader(g, contents, "loader-or-api", corpus);
-    } else if (isRuntimeLibOnly(contents.classes().keySet())) {
+    } else if (ModSurfaceB173ArchiveRoles.isRuntimeLibOnly(contents.classes().keySet())) {
       addExcluded(g, "runtime-lib", contents.classes().size(), corpus);
     } else if (ModSurfaceCommunity.isGameBuild(contents.classes().keySet())) {
       addExcluded(g, "game-build", contents.classes().size(), corpus);
@@ -274,46 +293,5 @@ final class ModSurfaceB173Corpus {
     ExcludedEntry ex = new ExcludedEntry(g.displayName, reason, g.sha256, classes);
     ex.sourcePaths.addAll(g.sources);
     corpus.excluded.add(ex);
-  }
-
-  private static boolean isStationApiShell(String lower, ZipReader.ZipContents contents) {
-    if (lower.startsWith("stationapi-")) {
-      return true;
-    }
-    String fj = contents.textEntries().get("fabric.mod.json");
-    if (fj != null) {
-      Map<?, ?> root = JsonLite.asObject(JsonLite.parse(fj));
-      String id = root == null ? null : JsonLite.asString(root.get("id"));
-      return "stationapi".equals(id) || "fabricloader".equals(id);
-    }
-    return false;
-  }
-
-  private static boolean isLoaderArchive(String lower, ZipReader.ZipContents contents) {
-    if (lower.startsWith("modloader") || lower.startsWith("minecraftforge")
-        || lower.startsWith("audiomod") || lower.startsWith("shockahpi")
-        || lower.startsWith("playerapi") || lower.startsWith("guiapi")
-        || lower.contains("overrideapi") || lower.startsWith("id resolver")
-        || lower.startsWith("forgesapimp_") || lower.startsWith("fabric-loader")
-        || lower.startsWith("sponge-mixin") || lower.startsWith("babric-loom")
-        || lower.contains("toolbase.class-sapi")) {
-      return true;
-    }
-    String manifest = contents.textEntries().get("META-INF/MANIFEST.MF");
-    return manifest != null && manifest.contains("Premain-Class:");
-  }
-
-  private static boolean isRuntimeLibOnly(Set<String> classEntries) {
-    for (String entry : classEntries) {
-      if (!entry.startsWith("org/objectweb/asm/") && !entry.startsWith("org/apache/logging/")
-          && !entry.startsWith("org/slf4j/") && !entry.startsWith("com/google/")
-          && !entry.startsWith("org/apache/commons/") && !entry.startsWith("org/spongepowered/")
-          && !entry.startsWith("net/fabricmc/") && !entry.startsWith("de/matthiasmann/twl/")
-          && !entry.startsWith("org/simpleyaml/") && !entry.startsWith("com/sk89q/")
-          && !entry.startsWith("META-INF/")) {
-        return false;
-      }
-    }
-    return true;
   }
 }

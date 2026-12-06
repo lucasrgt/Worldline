@@ -1,7 +1,8 @@
 # The uncovered surfaces one mod-surface ledger adds to another: the community corpus's additions
-# to the local corpus, or the launcher-pack corpus's additions to both, ranked for evidence work. Rows are grouped by evidence domain (from the
-# subsystem census, else from the uncovered status) in descending row count, then ordered by
-# calling mods. Counts only, no mod names. Columns are tab-separated, so a row is one token here.
+# to the local corpus, the launcher-pack corpus's additions to both, or the MCArchive corpus's
+# additions to the local and community union, ranked for evidence work. Rows are grouped by
+# evidence domain (from the subsystem census, else from the uncovered status) in descending row
+# count, then ordered by calling mods. Counts only, no mod names. Columns are tab-separated, so a row is one token here.
 format mod-surface-gaps
 status stable
 versions 1
@@ -14,6 +15,9 @@ evidence tools/harness/subsystems/mod-surface-gaps-b1.7.3.tsv
 evidence tools/harness/subsystems/mod-surface-gaps-1.2.5.tsv
 evidence tools/harness/subsystems/mod-surface-gaps-b1.7.3-launcherpacks.tsv
 evidence tools/harness/subsystems/mod-surface-gaps-1.2.5-launcherpacks.tsv
+doc docs/reference/mod-surface-b1.7.3.md#mcarchive-corpus
+evidence tools/harness/subsystems/mod-surface-gaps-b1.7.3-mcarchive.tsv
+evidence tools/harness/subsystems/mod-surface-gaps-1.2.5-mcarchive.tsv
 writer tools/harness/modscan/tool/ModSurfaceGaps.java HEADER = "(domain\\tsurface\\tkind\\tcalling_mods\\tevidence_status)"
 
 # DOMAIN<TAB>SURFACE<TAB>KIND<TAB>CALLING_MODS<TAB>STATUS.

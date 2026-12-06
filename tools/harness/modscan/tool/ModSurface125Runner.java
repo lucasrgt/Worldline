@@ -24,6 +24,7 @@ final class ModSurface125Runner {
     List<Path> serverInputs = new ArrayList<Path>();
     List<Path> communityDirs = new ArrayList<Path>();
     List<Path> packDirs = new ArrayList<Path>();
+    List<Path> mcarchiveDirs = new ArrayList<Path>();
     Set<String> corpora = ModSurfaceCommunity.parseCorpora(ModSurfaceCommunity.LOCAL);
     for (int i = 1; i < args.length; i++) {
       String arg = args[i];
@@ -39,6 +40,8 @@ final class ModSurface125Runner {
         communityDirs.add(Paths.get(args[++i]));
       } else if ("--launcherpacks-dir".equals(arg) && i + 1 < args.length) {
         packDirs.add(Paths.get(args[++i]));
+      } else if ("--mcarchive-dir".equals(arg) && i + 1 < args.length) {
+        mcarchiveDirs.add(Paths.get(args[++i]));
       } else if ("--corpus".equals(arg) && i + 1 < args.length) {
         corpora = ModSurfaceCommunity.parseCorpora(args[++i]);
       } else if ("--client-jacoco-xml".equals(arg) && i + 1 < args.length) {
@@ -51,15 +54,18 @@ final class ModSurface125Runner {
       throw new IllegalArgumentException("mod-surface-1.2.5 requires --out FILE");
     }
     if (clientInputs.isEmpty() && serverInputs.isEmpty() && communityDirs.isEmpty()
-        && packDirs.isEmpty()) {
-      throw new IllegalArgumentException(
-          "provide --client-mods, --server-mods, --community-dir or --launcherpacks-dir");
+        && packDirs.isEmpty() && mcarchiveDirs.isEmpty()) {
+      throw new IllegalArgumentException("provide --client-mods, --server-mods, --community-dir,"
+          + " --launcherpacks-dir or --mcarchive-dir");
     }
     if (corpora.contains(ModSurfaceCommunity.LAUNCHERPACKS) && packDirs.isEmpty()) {
       throw new IllegalArgumentException("--corpus launcherpacks needs --launcherpacks-dir");
     }
     if (corpora.contains(ModSurfaceCommunity.COMMUNITY) && communityDirs.isEmpty()) {
       throw new IllegalArgumentException("--corpus community needs --community-dir");
+    }
+    if (corpora.contains(ModSurfaceCommunity.MCARCHIVE) && mcarchiveDirs.isEmpty()) {
+      throw new IllegalArgumentException("--corpus mcarchive needs --mcarchive-dir");
     }
     Path mc125Client = requireFile(ModScanMain.discoverArtifact(
         root, "artifacts/minecraft-1.2.5-client.properties"), "1.2.5 client JAR");
@@ -103,6 +109,13 @@ final class ModSurface125Runner {
             corpus, surfaceToMods, surfaceToArchives);
       }
     }
+    if (corpora.contains(ModSurfaceCommunity.MCARCHIVE)) {
+      for (Map.Entry<Path, ModSurfaceCommunity.McArchiveFile> e
+          : ModSurfaceCommunity.mcarchiveFiles(mcarchiveDirs).entrySet()) {
+        scanSide(scanner, List.of(e.getKey()), !e.getValue().server(), e.getValue().label(),
+            corpus, surfaceToMods, surfaceToArchives);
+      }
+    }
     System.out.println("mod-surface-1.2.5: corpora=" + corpora + " mods=" + corpus.groups.size()
         + " intermediary-scanned=" + corpus.intermediary
         + " skipped-intermediary=0 skipped-game-builds=" + corpus.gameBuilds);
@@ -128,7 +141,8 @@ final class ModSurface125Runner {
 
   /**
    * Scans one side's archives. Local archives group by canonical file name; a community project
-   * ({@code project} set) counts as the local group or earlier project with its identity key.
+   * or MCArchive mod ({@code project} set) counts as the local group or earlier project with its
+   * identity key.
    * Archives carrying {@code fabric.mod.json} route through Calamus gen2 1.2.5 + Mixin
    * resolution; whole game builds are skipped and counted.
    */

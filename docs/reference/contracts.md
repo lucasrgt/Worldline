@@ -132,8 +132,8 @@ Worldline tracks <!-- worldline:value repo.contracts.formats -->39<!-- /worldlin
 | `evidence-pin` | 2–3 | stable, hand-edited | every `PIN` |
 | `evidence-manifest` | 1–2 | stable, hand-edited | `evidence/manifest.properties` |
 | `protocol-receipt`, `verify-receipt` | 1 | stable | the protocol suite receipt and the verify receipts |
-| `mod-surface` | 1 | stable | `tools/harness/modscan`; the six mod-surface ledgers (two games, three corpora) |
-| `mod-surface-gaps` | 1 | stable | `ModScan mod-surface-gaps`; the two community gap lists |
+| `mod-surface` | 1 | stable | `tools/harness/modscan`; the eight mod-surface ledgers (two games; local, community, union and MCArchive) |
+| `mod-surface-gaps` | 1 | stable | `ModScan mod-surface-gaps`; the two community and two MCArchive gap lists |
 | `backport-surface` | 1 | stable | `ModScan backport-surface`; 1.2.5-to-b1.7.3 bridge classification of called vanilla members |
 | `era-correspondence` | 1 | stable | `ModScan era-delta --correspondence-out`; built from the official JARs, so no committed evidence |
 | `playtest-project`, `playtest-contract` | 1 | draft | none yet |

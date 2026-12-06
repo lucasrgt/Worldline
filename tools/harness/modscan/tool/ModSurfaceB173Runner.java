@@ -31,6 +31,7 @@ final class ModSurfaceB173Runner {
     List<Path> extraServer = new ArrayList<Path>();
     List<Path> communityDirs = new ArrayList<Path>();
     List<Path> packDirs = new ArrayList<Path>();
+    List<Path> mcarchiveDirs = new ArrayList<Path>();
     Set<String> corpora = ModSurfaceCommunity.parseCorpora(ModSurfaceCommunity.LOCAL);
     for (int i = 1; i < args.length; i++) {
       String arg = args[i];
@@ -58,6 +59,8 @@ final class ModSurfaceB173Runner {
         communityDirs.add(Paths.get(args[++i]));
       } else if ("--launcherpacks-dir".equals(arg) && i + 1 < args.length) {
         packDirs.add(Paths.get(args[++i]));
+      } else if ("--mcarchive-dir".equals(arg) && i + 1 < args.length) {
+        mcarchiveDirs.add(Paths.get(args[++i]));
       } else if ("--corpus".equals(arg) && i + 1 < args.length) {
         corpora = ModSurfaceCommunity.parseCorpora(args[++i]);
       } else {
@@ -69,7 +72,7 @@ final class ModSurfaceB173Runner {
     }
     if (modpackDirs.isEmpty() && stationApiDirs.isEmpty() && localModDirs.isEmpty()
         && extraClient.isEmpty() && extraServer.isEmpty() && communityDirs.isEmpty()
-        && packDirs.isEmpty()) {
+        && packDirs.isEmpty() && mcarchiveDirs.isEmpty()) {
       throw new IllegalArgumentException("provide at least one mod input directory");
     }
     if (corpora.contains(ModSurfaceCommunity.COMMUNITY) && communityDirs.isEmpty()) {
@@ -77,6 +80,9 @@ final class ModSurfaceB173Runner {
     }
     if (corpora.contains(ModSurfaceCommunity.LAUNCHERPACKS) && packDirs.isEmpty()) {
       throw new IllegalArgumentException("--corpus launcherpacks needs --launcherpacks-dir");
+    }
+    if (corpora.contains(ModSurfaceCommunity.MCARCHIVE) && mcarchiveDirs.isEmpty()) {
+      throw new IllegalArgumentException("--corpus mcarchive needs --mcarchive-dir");
     }
     if (autoJacoco) {
       Path defaultDir = root.resolve("local/reports/mod-surface-b1.7.3");
@@ -107,7 +113,7 @@ final class ModSurfaceB173Runner {
 
     ModSurfaceB173Corpus.LoadedCorpus corpus = ModSurfaceB173Corpus.load(
         root, modpackDirs, stationApiDirs, localModDirs, extraClient, extraServer,
-        communityDirs, packDirs, corpora);
+        communityDirs, packDirs, mcarchiveDirs, corpora);
     ModSurfaceB173Index index = new ModSurfaceB173Index(
         clientJar, serverJar, retroTiny, List.of(babricInter, calamusInter));
     index.addHierarchyBridge(corpus);
