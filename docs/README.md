@@ -90,6 +90,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Getting started](guides/getting-started.md): fresh clone to passing `verify-fast`, and every `local/` input
 - [Running the oracle](guides/running-the-oracle.md)
 - [Verifying changes quickly](guides/verifying-changes-quickly.md): verify-fast, the incremental gate and receipts
+- [Rendering frames on the oracle](guides/rendering-frames.md): render scenes on the official client, read render evidence and freeze a frame
 - [Using Worldline for your mod](guides/use-it-for-your-mod.md): the Doctor and scenario scripts across ModLoader, Forge, StationAPI, and Ornithe
 - [How Lazuli consumes the evidence](guides/lazuli.md)
 - [Testing a mod with Playtest](guides/testing-a-mod.md)
@@ -139,7 +140,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Determinism](guides/playtest/cases-and-fixtures/determinism.md)
 - [Inputs](guides/playtest/scripts-and-inputs/scenario-inputs.md)
 - [Driving a UI](guides/playtest/scripts-and-inputs/driving-a-ui.md)
-- [Screenshots and renders](guides/playtest/screenshots-and-renders/renders.md)
+- [Screenshots and visual regression](guides/playtest/screenshots-and-renders/renders.md)
 - [Reading results](guides/playtest/reports/reading-results.md)
 - [Sharing a report](guides/playtest/reports/sharing-a-report.md)
 - [Running Playtest in CI](guides/playtest/ci/running-in-ci.md)
