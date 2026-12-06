@@ -65,6 +65,7 @@ public final class VerifyFastTest {
     expect(oracles, targets, "tools/harness/Gate.java");
     List<String> every = new ArrayList<>(FAST);
     every.add("protocol"); // --qualify refuses fast mode through VerifyMode too
+    every.add("realtime"); // the real-time runner reads the mode for its run count
     expect(oracles, targets, "tools/harness/VerifyMode.java", every.toArray(String[]::new));
     Map<ChangedOracles.Target, String> all = oracles.select(targets,
         List.of("tools/harness/lockstep/common/LockstepClient.java"));
@@ -134,7 +135,7 @@ public final class VerifyFastTest {
         {"census/EntityItemCensus", "freeze"}, {"clientstep/ClientLockstep", "freeze"},
         {"clientstep/ClientLockstep", "seams-freeze"},
         {"clientstep/ClientLockstep", "connect-freeze"}, {"clientstep/ClientLockstep", "window-freeze"},
-        {"clientstep/ClientLockstep", "freeze-ornithe"},
+        {"clientstep/ClientLockstep", "freeze-ornithe"}, {"realtime/RealtimeOracle", "freeze"},
         {"Gate", "--server-lockstep", "freeze"}, {"Gate", "--server-lockstep", "freeze-lighting"},
         {"Gate", "--server-lockstep", "freeze-ornithe"},
         {"Gate", "--qualify", "protocol"}, {"Gate", "--qualify-changed"}})

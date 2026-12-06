@@ -22,6 +22,7 @@ Run every command from the repository root on JDK 21.
 | `java tools/harness/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
 | `java tools/harness/terrain/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
 | `java tools/harness/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |
+| `java tools/harness/realtime/RealtimeOracle.java verify [--server EXE]` | Wall-clock timing against the frozen tolerance bands; see [real-time](realtime.md) | Yes |
 
 Every oracle's `verify` takes `--fast` (or `WORLDLINE_VERIFY=fast`): the official JAR once per
 case, compared with the frozen hash, results marked `mode=fast`. Freeze, seal, qualify, coverage
@@ -47,8 +48,9 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    `responsibilities`, `commit-policy`, `ratchets`: conflict marker hygiene, configuration, the
    consumer contract, PIN hashes, the docs index, computed documentation values, package owners,
    commit history and one-way counts.
-2. `harness-self-tests`, `cross-oracle`, `contracts`, `pack-doctor`, `optimization`: the harness's
-   own tests, the cross-oracle checks, the [contracts drift check](contracts.md#drift-check), the
+2. `harness-self-tests`, `cross-oracle`, `realtime-bands`, `contracts`, `pack-doctor`, `optimization`:
+   the harness's own tests, the cross-oracle checks, the [real-time bands check](realtime.md#gate),
+   the [contracts drift check](contracts.md#drift-check), the
    [Doctor](pack-doctor.md) tests on first-party fixtures and the optimization catalog.
 3. `behavior-contracts`, `subsystem-census`, `run-loop-census`, `server-main-census`,
    `unreachable-ledger`, `playtest-parity`: the functional census, the bytecode-verified census

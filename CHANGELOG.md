@@ -10,9 +10,9 @@ reproducible outputs as evidence.
 
 - **Manifest and layout:** Evidence is grouped under `evidence/<game>/<variant>/<domain>/` with
   one SHA-256 `PIN` per entry ([evidence format](docs/reference/evidence.md)).
-  [evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->36<!-- /worldline:value --> entries: <!-- worldline:value manifest.b173.entries -->23<!-- /worldline:value --> for
+  [evidence/manifest.properties](evidence/manifest.properties) seals <!-- worldline:value manifest.entries -->37<!-- /worldline:value --> entries: <!-- worldline:value manifest.b173.entries -->24<!-- /worldline:value --> for
   Beta 1.7.3 and <!-- worldline:value manifest.125.entries -->13<!-- /worldline:value --> for Minecraft 1.2.5.
-- **Eight domains** ([domains](docs/reference/domains.md)):
+- **Nine domains** ([domains](docs/reference/domains.md)):
   - `server-simulation`: <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> Beta 1.7.3 cases (`evidence/manifest.properties`,
     `receipts/seal.properties`; `PIN` records <!-- worldline:value cov.b173.server.all.raw_methods.compact -->2683/3288<!-- /worldline:value --> official methods across <!-- worldline:value manifest.b173.vanilla.server-simulation.cases -->66<!-- /worldline:value --> runs) and
     <!-- worldline:value manifest.125.vanilla.server-simulation.cases -->32<!-- /worldline:value --> Minecraft 1.2.5 cases (<!-- worldline:value cov.125.server.all.raw_methods.compact -->4491/5587<!-- /worldline:value --> official methods; `-XX:hashCode=2`).
@@ -35,6 +35,8 @@ reproducible outputs as evidence.
     (`evidence/1.2.5/vanilla/saves/`).
   - `rendering`: <!-- worldline:value render.b173.scenes -->244<!-- /worldline:value --> Beta 1.7.3 render scenes (<!-- worldline:value render.b173.total_frames -->1,430<!-- /worldline:value --> frames), region statistics, light/sky/Vulkan visual
     criteria, and `options.txt` round-trip (`docs/reference/rendering.md`, unpinned).
+  - `realtime`: 18 wall-clock properties of the Beta 1.7.3 server and client frozen as tolerance
+    bands, each with an ablation that lands outside its band ([real-time](docs/reference/realtime.md)).
 - **Loaders, probes and variants:** ModLoaderMP (`modloadermp`, `modloadermp+probe` server and
   client), Forge `1.0.6` client (`forge-1.0.6`), StationAPI (`stationapi`, `stationapi+probe` server
   and client with headless Mesa EGL boot), Ornithe / Fabric Loader `0.19.3` + Calamus gen2
@@ -51,7 +53,7 @@ reproducible outputs as evidence.
 
 ### Toolchains and Tooling
 
-- **Default gate and CI:** `java tools/harness/Gate.java` validates consumer contracts, <!-- worldline:value manifest.entries -->36<!-- /worldline:value --> PIN
+- **Default gate and CI:** `java tools/harness/Gate.java` validates consumer contracts, <!-- worldline:value manifest.entries -->37<!-- /worldline:value --> PIN
   hashes, front-mattered doc indexing (`DocsCheck`), synchronized doc values (`DocValues`), package owners (`responsibilities`),
   commit history (`CommitPolicy`), ratchets (`617` frozen smokes, `7` suppressions, `45` duplicated
   bodies), collection-swap checks, contract formats, `CrossCheck`, `UnreachableLedgerCheck`,
