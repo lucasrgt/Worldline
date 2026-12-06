@@ -57,7 +57,7 @@ No Gradle build, as with most ModLoader mods and jar-mods? Download the command 
 
 The game itself runs on Java 8. Playtest downloads that JDK for you.
 
-## The game files
+## Game files
 
 On the first run, Playtest downloads the official Beta 1.7.3 client and server from Mojang and checks them by
 hash. Nothing from Mojang is shipped with Playtest.
@@ -70,7 +70,7 @@ playtest {
 }
 ```
 
-## The playtest.toml file
+## playtest.toml
 
 You don't need one to start: Playtest works with its defaults and reads the rest from your mod. Create one when you
 want to change a setting:
@@ -81,7 +81,7 @@ want to change a setting:
 
 This writes a short, commented `playtest.toml` at the root of your project. Without Gradle, run `playtest init`.
 
-## Your mod's loader
+## Loader
 
 The loader is the game your mods run in. Playtest picks it from your mod:
 
