@@ -100,6 +100,7 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Servers and players](guides/playtest/learn/servers-and-players.md): singleplayer, the dedicated server, several clients and `save().reopen()`
 - [Test context](guides/playtest/authoring/test-context.md): everything `ctx` gives a game test
 - [Custom matchers](guides/playtest/authoring/custom-matchers.md): `@Matcher` methods and failure messages that read well
+- [Extensions](guides/playtest/authoring/extensions.md): context extensions, packaging with ServiceLoader and publishing for addons
 - [Configure Playtest](guides/playtest/configuration/configure-playtest.md): `playtest.toml` recipes
 - [Playtest user config](guides/playtest/configuration/user-config.md): machine settings and which setting wins
 - [Move to playtest.toml](guides/playtest/configuration/migrate.md): from `worldline-test.properties` and `worldline.toml`
