@@ -22,6 +22,7 @@ public class WorldlineExtension {
     private final org.gradle.api.file.RegularFileProperty baselineTrace;
     private final Property<String> candidateCommand;
     private final Property<String> loader;
+    private final org.gradle.api.file.DirectoryProperty gameDir;
     private final Matrix matrix;
 
     @Inject public WorldlineExtension(ObjectFactory objects) {
@@ -37,6 +38,7 @@ public class WorldlineExtension {
         baselineTrace = objects.fileProperty();
         candidateCommand = objects.property(String.class);
         loader = objects.property(String.class).convention("auto");
+        gameDir = objects.directoryProperty();
         matrix = new Matrix(objects.listProperty(String.class).convention(java.util.Collections.<String>emptyList()));
     }
     /** The host that runs the game: {@code vanilla()}, {@code modLoader()}, {@code stationApi()} or
@@ -67,6 +69,8 @@ public class WorldlineExtension {
     public Property<Long> getSeed() { return seed; }
     public Property<Integer> getJavaRelease() { return javaRelease; }
     public Property<Boolean> getNoRuntime() { return noRuntime; }
+    /** Folder holding {@code minecraft.jar} and {@code minecraft_server.jar}, overriding {@code game_files}. */
+    public org.gradle.api.file.DirectoryProperty getGameDir() { return gameDir; }
     public ConfigurableFileCollection getProductClasspath() { return productClasspath; }
     public ConfigurableFileCollection getModFiles() { return modFiles; }
     public org.gradle.api.file.RegularFileProperty getScenarioFile() { return scenarioFile; }

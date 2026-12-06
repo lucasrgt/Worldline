@@ -28,6 +28,7 @@ public final class TestProjectConfigTest {
             runsOnDefaultsWithoutAFile(root); expandsTheProjectFile(root); flagsReplaceFileOptions(root); oldFilesRunTheSameAfterMigrate(root);
             initWritesTheProjectFile(root); migrateCommandWritesTheProjectFile(root); doctorReadsItsTable(root);
             ModpackCliTest.runAll();
+            CliDocPasteTest.runAll();
         } finally { delete(root); }
         System.out.println("TestProjectConfigTest passed");
     }

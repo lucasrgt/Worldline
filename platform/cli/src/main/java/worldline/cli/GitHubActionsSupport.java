@@ -29,7 +29,7 @@ final class GitHubActionsSupport {
                         : (test.location() != null ? test.location().line() : 1);
                 String msg = test.errorMessage() == null ? test.status().name() : test.errorMessage();
                 output.println("::" + kind + " file=" + escapeProp(file) + ",line=" + line
-                        + "::" + escapeData(test.path() + ": " + msg));
+                        + ",title=" + escapeProp(test.path()) + "::" + escapeData(test.path() + ": " + msg));
             }
         }
         String summaryPath = System.getenv("GITHUB_STEP_SUMMARY");

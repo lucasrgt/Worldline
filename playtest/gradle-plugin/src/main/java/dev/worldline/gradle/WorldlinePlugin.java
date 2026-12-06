@@ -128,6 +128,11 @@ public final class WorldlinePlugin implements Plugin<Project> {
             task.getLoader().set(extension.getLoader());
             task.getMatrixLoaders().set(extension.getMatrix().getLoaders());
             for (String mod : config.strings("mods")) task.getConfigMods().from(config.project().resolve(mod));
+            if (extension.getGameDir().isPresent()) {
+                Path dir = extension.getGameDir().get().getAsFile().toPath();
+                task.environment("WORLDLINE_CLIENT_JAR", dir.resolve("minecraft.jar").toString());
+                task.environment("WORLDLINE_SERVER_JAR", dir.resolve("minecraft_server.jar").toString());
+            }
             gameJdk(task, config);
             task.setClasspath(runner.plus(tests.getRuntimeClasspath()).plus(extension.getProductClasspath()));
             task.getMainClass().set("worldline.cli.SpecRun");
