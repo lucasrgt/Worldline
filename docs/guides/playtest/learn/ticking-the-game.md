@@ -69,6 +69,14 @@ test("a stick burns for 100 ticks", game().run(ctx -> {
 }));
 ```
 
+<!-- figure -->
+![Tick 0: a cold furnace](/media/playtest/ticking-furnace-tick-0.png "Tick 0")
+![Tick 1: the furnace lit](/media/playtest/ticking-furnace-tick-1.png "Tick 1")
+![Tick 120: the furnace cold again](/media/playtest/ticking-furnace-tick-120.png "Tick 120")
+
+_Cold at tick 0, lit from tick 1, and cold again once the stick burns out after tick 100. The frame is from tick
+120, which shows the same blocks as tick 101._
+
 A tick that has already passed fails with `tick 100 is in the past; the test is at tick 120`.
 
 ### What moves the game
@@ -170,13 +178,6 @@ test("peat burns out", game().run(ctx -> {
     expect(furnace).toPassThrough(Blocks.FURNACE, Blocks.LIT_FURNACE, Blocks.FURNACE).within(400);
 }));
 ```
-
-<!-- figure -->
-![Tick 0: a cold furnace](/media/playtest/ticking-furnace-tick-0.png "Tick 0")
-![Tick 1: the furnace lit](/media/playtest/ticking-furnace-tick-1.png "Tick 1")
-![Tick 120: the furnace cold again](/media/playtest/ticking-furnace-tick-120.png "Tick 120")
-
-_Tick 0, tick 1 and tick 120: with a stick as fuel, the furnace goes cold, lit, and cold again._
 
 A state may last any number of ticks, and the check passes on the tick the last state appears. A block that is none
 of the listed states in between fails at once. When the block gets stuck, the failure lists the tick each state was
