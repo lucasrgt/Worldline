@@ -45,6 +45,14 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Playtest error codes](reference/playtest/api-reference/error-codes.md)
 - [Playtest rename map](reference/playtest/RENAME-MAP.md): identifiers that still say TestKit
 - [Playtest capability matrix](reference/playtest/capability-parity.md): every engine capability, the Playtest surface that reaches it and its proof
+- [Vanilla behaviours](reference/playtest/vanilla-behaviours/index.md): what a behaviour and a family are, replaying one and what must match
+- [Vanilla behaviours: Mobs](reference/playtest/vanilla-behaviours/mobs.md)
+- [Vanilla behaviours: Player](reference/playtest/vanilla-behaviours/player.md)
+- [Vanilla behaviours: Items and tools](reference/playtest/vanilla-behaviours/items.md)
+- [Vanilla behaviours: Blocks](reference/playtest/vanilla-behaviours/blocks.md)
+- [Vanilla behaviours: Redstone](reference/playtest/vanilla-behaviours/redstone.md)
+- [Vanilla behaviours: Nature](reference/playtest/vanilla-behaviours/nature.md)
+- [Vanilla behaviours: World](reference/playtest/vanilla-behaviours/world.md)
 - [External-server conformance](reference/external-conformance.md)
 - [Subsystem census](reference/subsystem-census.md)
 - [Unreachable code ledger](reference/unreachable-code.md): provably dead bytecode across b1.7.3 and 1.2.5 and raw vs reachable coverage
