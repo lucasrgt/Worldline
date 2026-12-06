@@ -62,6 +62,7 @@ is the same.
 
 ## What happens, tick by tick
 
+<!-- walkthrough: furnace -->
 | Tick | In the game | |
 | --- | --- | --- |
 | 0 | The furnace is placed, with a stick as fuel and iron ore to smelt. | ![Idle furnace at tick 0](/media/playtest/furnace-step-placed.webp) ![Furnace screen with a stick and iron ore](/media/playtest/furnace-step-filled.webp) |
