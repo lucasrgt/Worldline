@@ -40,23 +40,23 @@ public final class ProtocolLedgerTest {
   }
 
   private static void decisions() {
-    require(ProtocolLedger.needsRun(null, A, false), "a missing row was skipped");
-    require(!ProtocolLedger.needsRun(entry("x", "PASS", A, "PASS"), A, false), "a current pass was replayed");
-    require(ProtocolLedger.needsRun(entry("x", "PASS", A, "PASS"), B, false), "a stale pass was skipped");
-    require(ProtocolLedger.needsRun(entry("x", "PASS", A, "PASS"), A, true), "force skipped a row");
-    require(ProtocolLedger.needsRun(entry("x", "FLAKY", A, "FAIL,PASS"), A, false), "a flaky row was skipped");
-    require(ProtocolLedger.needsRun(entry("x", "FAIL", A, "FAIL"), A, false), "a failed row was skipped");
-    require(ProtocolLedger.classify(List.of("PASS")).equals("PASS"), "first pass is not PASS");
-    require(ProtocolLedger.classify(List.of("FAIL", "PASS")).equals("FLAKY"), "late pass is not FLAKY");
-    require(ProtocolLedger.classify(List.of("FAIL", "FAIL", "PASS")).equals("FLAKY"), "last pass is not FLAKY");
-    require(ProtocolLedger.classify(List.of("FAIL", "FAIL", "FAIL")).equals("FAIL"), "steady fail is not FAIL");
+    require(CaseLedger.needsRun(null, A, false), "a missing row was skipped");
+    require(!CaseLedger.needsRun(entry("x", "PASS", A, "PASS"), A, false), "a current pass was replayed");
+    require(CaseLedger.needsRun(entry("x", "PASS", A, "PASS"), B, false), "a stale pass was skipped");
+    require(CaseLedger.needsRun(entry("x", "PASS", A, "PASS"), A, true), "force skipped a row");
+    require(CaseLedger.needsRun(entry("x", "FLAKY", A, "FAIL,PASS"), A, false), "a flaky row was skipped");
+    require(CaseLedger.needsRun(entry("x", "FAIL", A, "FAIL"), A, false), "a failed row was skipped");
+    require(CaseLedger.classify(List.of("PASS")).equals("PASS"), "first pass is not PASS");
+    require(CaseLedger.classify(List.of("FAIL", "PASS")).equals("FLAKY"), "late pass is not FLAKY");
+    require(CaseLedger.classify(List.of("FAIL", "FAIL", "PASS")).equals("FLAKY"), "last pass is not FLAKY");
+    require(CaseLedger.classify(List.of("FAIL", "FAIL", "FAIL")).equals("FAIL"), "steady fail is not FAIL");
     List<String> suite = List.of("p", "f", "k", "s", "m", "n");
     Map<String, String> keys = Map.of("p", A, "f", A, "k", A, "s", A, "m", A);
-    Map<String, ProtocolLedger.Entry> ledger = Map.of("p", entry("p", "PASS", A, "PASS"),
+    Map<String, CaseLedger.Entry> ledger = Map.of("p", entry("p", "PASS", A, "PASS"),
         "f", entry("f", "FLAKY", A, "FAIL,PASS"), "k", entry("k", "FAIL", A, "FAIL,FAIL,FAIL"),
         "s", entry("s", "PASS", B, "PASS"), "n", entry("n", "PASS", A, "PASS"));
-    ProtocolReceipt.Seal seal = ProtocolReceipt.derive(suite, keys, ledger);
-    require(seal.equals(new ProtocolReceipt.Seal(6, 1, 1, 1, 2, 1)) && seal.replayed() == 3 && !seal.sealed(),
+    CaseLedger.Seal seal = ProtocolReceipt.derive(suite, keys, ledger);
+    require(seal.equals(new CaseLedger.Seal(6, 1, 1, 1, 2, 1)) && seal.replayed() == 3 && !seal.sealed(),
         "seal counts drifted: " + seal);
     require(!ProtocolReceipt.derive(List.of("p", "f"), keys, ledger).sealed(), "a flaky row sealed the suite");
     require(ProtocolReceipt.derive(List.of("p"), keys, ledger).sealed(), "a passing suite is not sealed");
@@ -65,13 +65,13 @@ public final class ProtocolLedgerTest {
 
   /** A subset run rewrites only its rows; the file survives a reload byte for byte. */
   private static void ledgerFile(Path file) throws Exception {
-    ProtocolLedger ledger = ProtocolLedger.load(file);
+    CaseLedger ledger = ProtocolLedger.load(file);
     ledger.record(entry("a", "PASS", A, "PASS"));
     ledger.record(entry("b", "PASS", A, "PASS"));
-    ProtocolLedger subset = ProtocolLedger.load(file);
+    CaseLedger subset = ProtocolLedger.load(file);
     subset.record(entry("c", "FAIL", B, "FAIL,FAIL,FAIL"));
     subset.record(entry("b", "FLAKY", B, "FAIL,PASS"));
-    Map<String, ProtocolLedger.Entry> reread = ProtocolLedger.load(file).entries();
+    Map<String, CaseLedger.Entry> reread = ProtocolLedger.load(file).entries();
     require(reread.keySet().equals(java.util.Set.of("a", "b", "c")), "a subset run dropped rows: " + reread);
     require(reread.get("a").equals(entry("a", "PASS", A, "PASS")), "a subset run rewrote another row");
     require(reread.get("b").result().equals("FLAKY") && reread.get("b").detail().equals("why it failed"),
@@ -131,8 +131,8 @@ public final class ProtocolLedgerTest {
         "a producer edit did not move every row");
   }
 
-  private static ProtocolLedger.Entry entry(String row, String result, String key, String attempts) {
-    return new ProtocolLedger.Entry(row, result, key, "c".repeat(40), "21", "t", attempts,
+  private static CaseLedger.Entry entry(String row, String result, String key, String attempts) {
+    return new CaseLedger.Entry(row, result, key, "c".repeat(40), "21", "t", attempts,
         result.equals("PASS") ? "" : "why\tit failed".replace("\t", " "));
   }
 
