@@ -136,7 +136,7 @@ mod-seed 17320111300
 
 Copy the `loader` lines from the probe script of the same loader. `modgen-VARIANT-SEED-TICKS`
 writes a script that exercises every block, item and entity your mod registers. The ops are in
-[scripts and inputs](playtest/scripts-and-inputs/scenario-inputs.md).
+[server simulation](../reference/server-simulation.md#script-format-lockstep-script-2).
 
 ## 5. Run it
 
