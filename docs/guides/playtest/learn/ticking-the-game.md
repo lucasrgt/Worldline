@@ -1,6 +1,6 @@
 ---
 title: Waiting for the game
-description: Move the game forward with tick and tickTo, wait for values with within and throughout, check a sequence of block states, check at the end or on every tick, and chain waits with sequences.
+description: Move the game forward tick by tick and wait, with a bound, for things that take time.
 status: draft
 since: 2.0
 order: 3
@@ -38,6 +38,7 @@ Only these calls run ticks. Everything else, every other assertion included, rea
 | `.within(n)` | until the assertion passes, up to `n` |
 | `.throughout(n)` | `n` times, checking after each |
 | `ctx.sequence()` steps | as each step says |
+| `ctx.input()` key, mouse and screen waits | as listed in [Client input](client-input.md) |
 
 ## Go to an exact tick with tickTo
 
