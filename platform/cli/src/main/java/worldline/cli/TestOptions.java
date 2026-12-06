@@ -22,17 +22,18 @@ final class TestOptions {
     final Path source; final String spec;
     Path mod, world = Paths.get("worldline-test-world");
     Path artifacts = Paths.get("build/playtest/artifacts"), snapshots = Paths.get("snapshots");
-    Path runtimeLock = Paths.get(".local/official-runtime.lock");
+    Path runtimeLock = Paths.get(".worldline/official-runtime.lock");
     Path json = Paths.get("build/playtest/report.json"), junit = Paths.get("build/playtest/junit.xml");
-    Path html = Paths.get("build/playtest/report.html");
+    Path html;
     String providerName = DEFAULT_PROVIDER, reporterNames = "default", tag;
     String game = "b1.7.3", loaderName = "auto";
     final List<Path> classpath = new ArrayList<>();
     final List<String> only = new ArrayList<>(), without = new ArrayList<>();
+    final List<String> matrixHosts = new ArrayList<>();
     Pattern name, file; TestRuntimeProvider provider; long seed = 173L, timeout;
     int retry, bail, line, verify, repeat = 1, runs = 100;
     boolean ci, allowOnly, update, minimize, shuffle, allowEmpty, overlay, debugJvm, providerExplicit;
-    boolean autoRuntime, unicode = true;
+    boolean autoRuntime, acquireRuntime, useProjectMods, unicode = true;
 
     private TestOptions(Path source, String spec) { this.source = source; this.spec = spec; }
 
@@ -61,6 +62,7 @@ final class TestOptions {
             else if (option.equals("--only") && i + 1 < opts.length) splitCsv(opts[++i], parsed.only);
             else if (option.startsWith("--without=")) splitCsv(value(option), parsed.without);
             else if (option.equals("--without") && i + 1 < opts.length) splitCsv(opts[++i], parsed.without);
+            else if (option.startsWith("--matrix=")) splitCsv(value(option), parsed.matrixHosts);
             else if (option.startsWith("--name=")) parsed.name = Pattern.compile(value(option));
             else if (option.startsWith("--file=")) parsed.file = Pattern.compile(value(option));
             else if (option.startsWith("--tag=")) parsed.tag = value(option);
@@ -82,7 +84,9 @@ final class TestOptions {
             else if (option.equals("--no-unicode")) parsed.unicode = false;
             else if (option.equals("--overlay")) parsed.overlay = true;
             else if (option.equals("--debug-jvm")) parsed.debugJvm = true;
-            else if (option.equals("--auto-runtime")) parsed.autoRuntime = true;
+            else if (option.equals("--auto-runtime")) { parsed.autoRuntime = true; parsed.providerExplicit = false; }
+            else if (option.equals("--acquire-runtime")) parsed.acquireRuntime = true;
+            else if (option.equals("--use-project-mods")) parsed.useProjectMods = true;
             else if (option.equals("--no-runtime")) {
                 parsed.providerName = "none"; parsed.providerExplicit = true;
             } else throw new IllegalArgumentException("unknown test option: " + option);

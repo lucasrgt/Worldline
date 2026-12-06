@@ -50,11 +50,38 @@ final class TestCommand {
         }
         if ("watch".equals(arguments[1])) return TestWatch.run(parsed, output, error);
         if ("minimize".equals(arguments[1])) parsed.minimize = true;
-        return SpecRun.exitCode(execute(parsed, output), parsed.allowEmpty);
+        if (parsed.matrixHosts.size() <= 1) return SpecRun.exitCode(execute(parsed, output), parsed.allowEmpty);
+        int maxCode = 0;
+        java.util.List<String> summary = new java.util.ArrayList<>();
+        Path baseArtifacts = parsed.artifacts, baseHtml = parsed.html;
+        for (String host : parsed.matrixHosts) {
+            parsed.loaderName = host;
+            parsed.providerName = worldline.projectconfig.LoaderHosts.providerId(host);
+            parsed.artifacts = baseArtifacts.resolve(host);
+            if (baseHtml != null) parsed.html = baseHtml.resolveSibling("report-" + host + ".html");
+            int code = SpecRun.exitCode(execute(parsed, output), parsed.allowEmpty);
+            summary.add(host + "=" + (code == 0 ? "PASS" : "FAIL(" + code + ")"));
+            maxCode = Math.max(maxCode, code);
+        }
+        output.println(" Matrix  " + String.join(" | ", summary));
+        return maxCode;
     }
 
     static TestRunResult execute(TestOptions parsed, PrintStream output)
             throws IOException, ReflectiveOperationException {
+        if (parsed.useProjectMods) applyProjectModpack(parsed, output);
+        if (parsed.acquireRuntime && !"none".equals(parsed.providerName)) {
+            try {
+                Path root = java.nio.file.Paths.get("").toAbsolutePath().normalize();
+                var locs = worldline.projectconfig.ConfigLocations.current();
+                var cfg = worldline.projectconfig.ConfigLoader.load(root, locs);
+                Path client = RuntimeAcquisition.ensureClientJar(cfg, locs, output);
+                System.setProperty("WORLDLINE_CLIENT_JAR", client.toString());
+                RuntimeAcquisition.ensureTemurin8(cfg, locs, output);
+            } catch (Exception error) {
+                throw new IOException("runtime acquisition failed: " + error.getMessage(), error);
+            }
+        }
         try (TestSpecLoader loader = new TestSpecLoader(parsed.source, parsed.classpath)) {
             List<PlaytestSpec> specs = loader.loadAll(parsed.spec);
             parsed.provider = provider(parsed, specs, loader.classLoader());
@@ -72,7 +99,9 @@ final class TestCommand {
                 copyArtifactAliases(result);
                 if (!result.passed()) break;
             }
-            HtmlReportWriter.write(parsed.html, "v0.3.1", parsed.game, parsed.loaderName, result);
+            Path htmlTarget = parsed.html != null ? parsed.html
+                    : parsed.artifacts.toAbsolutePath().normalize().getParent().resolve("report.html");
+            HtmlReportWriter.write(htmlTarget, "v0.3.1", parsed.game, parsed.loaderName, result);
             GitHubActionsSupport.emitTestSummary(result, parsed.game, parsed.loaderName, output);
             return result;
         }
@@ -97,6 +126,31 @@ final class TestCommand {
             }
             if (parsed.autoRuntime && !parsed.providerExplicit && !needed) return null;
             throw missing;
+        }
+    }
+
+    private static void applyProjectModpack(TestOptions parsed, PrintStream output) throws IOException {
+        try {
+            Path root = java.nio.file.Paths.get("").toAbsolutePath().normalize();
+            var locs = worldline.projectconfig.ConfigLocations.current();
+            var cfg = worldline.projectconfig.ConfigLoader.load(root, locs);
+            if (!ModpackSupport.hasPackConfig(cfg)) return;
+            var allPack = ModpackSupport.resolve(cfg, locs, List.of(), List.of(), false);
+            List<String> problems = ModpackSupport.ensureOrCheckLock(cfg, allPack.mods(), true, output);
+            if (!problems.isEmpty()) throw new IllegalStateException(String.join("\n", problems));
+            var pack = (parsed.only.isEmpty() && parsed.without.isEmpty()) ? allPack
+                    : ModpackSupport.resolve(cfg, locs, parsed.only, parsed.without, false);
+            if (!pack.mods().isEmpty()) {
+                parsed.mod = pack.mods().get(0).archive();
+                for (int i = 1; i < pack.mods().size(); i++) parsed.classpath.add(pack.mods().get(i).archive());
+                parsed.loaderName = pack.loader();
+                if (!parsed.providerExplicit)
+                    parsed.providerName = worldline.projectconfig.LoaderHosts.providerId(pack.loader());
+            }
+        } catch (RuntimeException error) {
+            throw error;
+        } catch (Exception error) {
+            throw new IOException("modpack resolution failed: " + error.getMessage(), error);
         }
     }
 
