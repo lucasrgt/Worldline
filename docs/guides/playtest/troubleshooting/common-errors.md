@@ -36,7 +36,7 @@ ships.
 ### unknown key NAME; did you mean KEY?
 
 ```text
-worldline command failed: /home/you/my-mod/playtest.toml:2: unknown key runtime.sed; did you mean runtime.seed?
+worldline command failed: ~/my-mod/playtest.toml:2: unknown key runtime.sed; did you mean runtime.seed?
 ```
 
 `playtest.toml` or the user config has a key Playtest does not know. Fix the name at that line;

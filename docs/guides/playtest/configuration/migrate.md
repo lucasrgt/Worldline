@@ -21,7 +21,7 @@ worldline migrate
 
 ```text
 WORLDLINE_MIGRATE=PASS
-wrote=/home/you/my-mod/tests/worldline/playtest.toml
+wrote=~/my-mod/tests/worldline/playtest.toml
 old files kept; delete them after checking playtest.toml
 ```
 
@@ -78,7 +78,7 @@ The project is already migrated. Compare the files by hand, then delete the old 
 `playtest.toml` wins, and every run warns:
 
 ```text
-warning: playtest.toml wins; worldline-test.properties and worldline.toml in /home/you/my-mod are ignored and can be deleted
+warning: playtest.toml wins; worldline-test.properties and worldline.toml in ~/my-mod are ignored and can be deleted
 ```
 
 ## A worldline-tests folder

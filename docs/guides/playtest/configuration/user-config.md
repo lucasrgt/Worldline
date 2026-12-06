@@ -72,7 +72,7 @@ takes `clientJar` and `serverJar` from its `[profiles.b173-local]` table, or the
 old `worldline.toml` names, and prints:
 
 ```text
-/home/you/.worldline/config.toml is read for one more release; set game_files in /home/you/.config/playtest/config.toml
+~/.worldline/config.toml is read for one more release; set game_files in ~/.config/playtest/config.toml
 ```
 
 Once the new file exists, the old one is ignored with a warning, and you can delete it.
