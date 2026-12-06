@@ -120,7 +120,7 @@ when the test needs any of these:
 | A rule on every tick | `throughout` |
 | Your mod's own assertions | [Custom matchers](custom-matchers.md) |
 | The same check over many inputs | `each` |
-| Several players | `game().server().players(n)` |
+| Several players | Check files have one player; a [scenario](../scripts-and-inputs/scenario-inputs.md) takes `players N`, a spec `game().server().players(n)` |
 
 A check file and a spec can test the same fixture: start declarative, and move a check to Java when it grows.
 
