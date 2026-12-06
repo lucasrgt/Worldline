@@ -20,7 +20,7 @@ import java.util.TreeSet;
 final class ProtocolPreflight {
   /** Repository roots a descriptor value may name; each such value must exist. */
   private static final String ROOTS =
-      "(?:games|playtest|platform|loaders|oracles|evidence|census|toolchains|gate|contracts|tools)/[A-Za-z0-9_./+-]*";
+      "(?:games|playtest|platform|loaders|oracles|evidence|census|toolchains|gate|contracts)/[A-Za-z0-9_./+-]*";
   /** Top-level roots that the restructure moved under games/, platform/, playtest/ and evidence/. */
   private static final String OLD_ROOTS = "(?:adapters|modules|smokes|artifacts|testkit)/[A-Za-z0-9_./+-]*";
   /** Descriptor keys that record a historical value and are never resolved. */

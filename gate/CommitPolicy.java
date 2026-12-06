@@ -18,7 +18,7 @@ final class CommitPolicy {
             "(feat|fix|refactor|docs|test|chore|ci|perf|build)(\\([a-z0-9.-]+\\))?!?: [a-z0-9`].*");
     private static final List<String> HYPE = List.of("100%", "complete", "full", "zero", "all",
             "perfect", "exact", "identical", "parity", "massive", "huge", "ultimate");
-    private static final List<String> ARCHITECTURE = List.of("gate/", "oracles/", "census/", "tools/harness/",
+    private static final List<String> ARCHITECTURE = List.of("gate/", "oracles/", "census/",
             ".githooks/", ".github/", "AGENTS.md");
     private static final List<String> EVIDENCE = List.of("evidence/");
 

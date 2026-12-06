@@ -122,8 +122,7 @@ public final class OptimizationCatalogCheck {
             "playtest/runner", "playtest/await", "games/b1.7.3/adapters/client", "games/b1.7.3/adapters/server",
             "loaders/modloader-forge/adapter", "loaders/stationapi/adapter",
             "gate", "oracles", "census", "games/1.2.5/adapters/boot",
-            "loaders/stationapi/headless", "loaders/tools", "loaders/packdoctor", "toolchains", "contracts/tools",
-            "tools");
+            "loaders/stationapi/headless", "loaders/tools", "loaders/packdoctor", "toolchains", "contracts/tools");
 
     private void validateSymbols(Record record) throws IOException {
         List<Path> sources = new ArrayList<Path>();
@@ -148,7 +147,7 @@ public final class OptimizationCatalogCheck {
 
     private Map<String, List<String>> scanReferences() throws IOException {
         Map<String, List<String>> result = new LinkedHashMap<String, List<String>>();
-        for (String name : Arrays.asList("modules", "adapters", "oracles/protocol/scenarios", "tools")) {
+        for (String name : Arrays.asList("modules", "adapters", "oracles/protocol/scenarios")) {
             Path directory = root.resolve(name);
             if (!Files.isDirectory(directory)) continue;
             for (Path path : files(directory, ".java")) {

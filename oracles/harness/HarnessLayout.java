@@ -29,7 +29,7 @@ final class HarnessLayout {
     /** Every host tool tree (the former tools/): harness, runners, replay, loader tools, toolchains. */
     static final List<String> TOOLS = List.of("gate/", "oracles/", "census/", "games/1.2.5/adapters/boot/",
             "loaders/stationapi/headless/", "loaders/tools/", "loaders/packdoctor/", "toolchains/",
-            "contracts/tools/", "tools/");
+            "contracts/tools/");
     /** Game drivers. */
     static final List<String> ADAPTERS = List.of("games/b1.7.3/adapters/client", "games/b1.7.3/adapters/server",
             "loaders/modloader-forge/adapter", "loaders/stationapi/adapter");

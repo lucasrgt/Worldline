@@ -18,7 +18,7 @@ import java.util.stream.Stream;
  * docs/reference/client-simulation.md.
  *
  * <p>This single-file JDK 21 entry point compiles {@code oracles/client-simulation/runner/*.java}
- * (plus {@code tools/harness/HexDigest} and {@code SafeTreeDelete}) into
+ * (plus {@code oracles/harness/HexDigest} and {@code SafeTreeDelete}) into
  * {@code .worldline/clientstep/runner} and dispatches to {@code ClientstepRunner}.
  *
  * <pre>

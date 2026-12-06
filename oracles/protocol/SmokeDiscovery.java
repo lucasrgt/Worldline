@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 
 /** Discovers self-contained smoke milestones without a shared source catalog. */
 final class SmokeDiscovery {
-    /** The pre-restructure runner folder: frozen descriptors may still name it (a stub stays there). */
+    /** The pre-restructure runner folder: frozen descriptors may still name it; it resolves to RUNNERS. */
     static final String LEGACY_RUNNERS = "tools/" + "smoke/";
     static final String RUNNERS = "oracles/protocol/runners/";
 
@@ -73,7 +73,7 @@ final class SmokeDiscovery {
     private static Path configuredRunner(Path root, Path runnerRoot, Properties descriptor) {
         String configured = descriptor.getProperty("runner.source");
         if (configured == null || configured.isBlank()) return null;
-        // Frozen descriptors may still name the pre-restructure runner folder (a one-line stub there).
+        // Frozen descriptors may still name the pre-restructure runner folder; normalizeRunner maps it.
         configured = normalizeRunner(configured);
         Path runner = root.resolve(configured).toAbsolutePath().normalize();
         require(runner.startsWith(runnerRoot.toAbsolutePath().normalize()) && Files.isRegularFile(runner),

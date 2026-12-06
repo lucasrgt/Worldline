@@ -142,8 +142,7 @@ public final class DuplicatePatternCheck {
             census.sleep += sleepCount(relative, source);
             return;
         }
-        if (relative.equals("oracles/harness/BoundedSleep.java")
-                || relative.equals("tools/containers/BoundedSleep.java")) {
+        if (relative.equals("oracles/harness/BoundedSleep.java")) {
             census.sha256 += count(SHA, source);
             census.lift += count(LIFT, source);
             census.server += count(SERVER, source);
