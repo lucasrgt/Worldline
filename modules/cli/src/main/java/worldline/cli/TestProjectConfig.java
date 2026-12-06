@@ -1,61 +1,73 @@
 package worldline.cli;
 
+import java.io.File;
 import java.io.IOException;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
+import java.io.PrintStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Properties;
-import java.util.Set;
-import java.util.TreeSet;
+import worldline.projectconfig.ConfigLoader;
+import worldline.projectconfig.ConfigLocations;
+import worldline.projectconfig.LoaderHosts;
+import worldline.projectconfig.ProjectConfig;
 
-/** Strict convention file that makes plain {@code worldline test} deterministic. */
+/**
+ * Expands plain {@code worldline test [Spec] [options]} from playtest.toml in the current directory, or from
+ * the defaults when there is none, after checking the loader against the mods.
+ */
 final class TestProjectConfig {
-    private static final Set<String> KEYS = new TreeSet<>(Arrays.asList("format", "source", "spec",
-            "classpath", "mod", "world", "provider", "reporter", "artifacts", "snapshots", "runtime.lock", "overlay"));
     private TestProjectConfig() {}
 
-    static String[] expand(String[] arguments) throws IOException {
-        Path path = Paths.get("worldline-test.properties");
-        if (!Files.isRegularFile(path)) throw new IllegalArgumentException(
-                "worldline-test.properties is required for shorthand 'worldline test'");
-        Properties properties = new Properties();
-        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-            properties.load(reader);
-        }
-        for (String key : properties.stringPropertyNames())
-            if (!KEYS.contains(key)) throw new IllegalArgumentException("unknown test project property: " + key);
-        require("1".equals(properties.getProperty("format")), "test project format must be 1");
-        String source = required(properties, "source");
-        String spec = arguments.length == 2 ? arguments[1] : properties.getProperty("spec", "*").trim();
-        require(!spec.isEmpty(), "blank test project property: spec");
-        List<String> expanded = new ArrayList<>(Arrays.asList("test", "run", source, spec));
-        option(properties, expanded, "classpath", "--classpath=");
-        option(properties, expanded, "mod", "--mod="); option(properties, expanded, "world", "--world=");
-        option(properties, expanded, "provider", "--provider=");
-        option(properties, expanded, "reporter", "--reporter=");
-        option(properties, expanded, "artifacts", "--artifacts=");
-        option(properties, expanded, "snapshots", "--snapshots=");
-        option(properties, expanded, "runtime.lock", "--runtime-lock=");
-        String overlay = properties.getProperty("overlay", "false").trim();
-        require("true".equals(overlay) || "false".equals(overlay), "overlay must be true or false");
-        if ("true".equals(overlay)) expanded.add("--overlay");
+    static String[] expand(String[] arguments, PrintStream error) throws IOException {
+        Path folder = Paths.get("").toAbsolutePath().normalize();
+        ProjectConfig config = ConfigLoader.load(folder, ConfigLocations.current());
+        for (String warning : config.warnings()) error.println("warning: " + warning);
+        List<Path> mods = new ArrayList<>();
+        for (String mod : config.strings("mods")) mods.add(config.project().resolve(mod));
+        LoaderHosts.resolve(config.string("loader"), config.strings("matrix.loader"), mods);
+        int first = 1; String spec = config.string("spec_class");
+        if (arguments.length > 1 && !arguments[1].startsWith("-")) { spec = arguments[1]; first = 2; }
+        List<String> flags = Arrays.asList(arguments).subList(first, arguments.length);
+        return arguments(config, spec, flags);
+    }
+
+    /** The explicit {@code test run} arguments of {@code config}; {@code flags} replace options they name. */
+    static String[] arguments(ProjectConfig config, String spec, List<String> flags) {
+        List<String> options = new ArrayList<>();
+        if (!config.strings("classpath").isEmpty())
+            options.add("--classpath=" + String.join(File.pathSeparator, config.strings("classpath")));
+        for (String mod : config.strings("mods")) options.add("--mod=" + mod);
+        options.add("--world=" + config.string("world"));
+        options.add(config.flag("runtime.enabled") ? "--provider=" + config.string("runtime.provider")
+                : "--no-runtime");
+        options.add("--seed=" + config.integer("runtime.seed"));
+        options.add("--reporter=" + String.join(",", config.strings("report.reporters")));
+        options.add("--json=" + config.string("report.json"));
+        options.add("--junit=" + config.string("report.junit"));
+        options.add("--artifacts=" + config.string("report.artifacts"));
+        options.add("--snapshots=" + config.string("snapshots"));
+        options.add("--runtime-lock=" + config.string("runtime.lock"));
+        if (config.flag("runtime.overlay")) options.add("--overlay");
+        List<String> expanded = new ArrayList<>(Arrays.asList("test", "run", config.string("specs"), spec));
+        for (String option : options) if (!overridden(option, flags)) expanded.add(option);
+        expanded.addAll(flags);
         return expanded.toArray(new String[0]);
     }
-    private static void option(Properties source, List<String> target, String key, String prefix) {
-        String value = source.getProperty(key);
-        if (value != null) { require(!value.trim().isEmpty(), "blank test project property: " + key);
-            target.add(prefix + value.trim()); }
+
+    private static boolean overridden(String option, List<String> flags) {
+        String name = name(option);
+        for (String flag : flags) {
+            String other = name(flag);
+            if (other.equals(name) || runtimeChoice(name) && runtimeChoice(other)) return true;
+        }
+        return false;
     }
-    private static String required(Properties properties, String key) {
-        String value = properties.getProperty(key); require(value != null && !value.trim().isEmpty(),
-                "missing test project property: " + key); return value.trim();
+    private static boolean runtimeChoice(String name) {
+        return name.equals("--provider") || name.equals("--no-runtime");
     }
-    private static void require(boolean condition, String message) {
-        if (!condition) throw new IllegalArgumentException(message);
+    private static String name(String option) {
+        int split = option.indexOf('='); return split < 0 ? option : option.substring(0, split);
     }
 }
