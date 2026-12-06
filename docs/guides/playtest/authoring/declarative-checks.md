@@ -75,7 +75,7 @@ A failure points at the line of the check, like a Java failure points at its sou
 | `name` | string | The test name in the report; required |
 | `fixture` | string | The fixture to build; without it, the generated world |
 | `environment` | string | An [environment](../learn/environments-and-batches.md) to start in |
-| `seed` | integer | The world seed; defaults to `[runtime] seed` |
+| `seed` | integer | The world seed; defaults to `runtime.seed` in `playtest.toml` |
 | `ticks` | integer | Ticks to run, then check once |
 | `within` | integer | Instead of `ticks`: check after every tick, pass at the first match, up to this many |
 | `at` | array of 3 integers | The block to check |
@@ -100,9 +100,9 @@ name pump-fill
 seed 173
 ticks 200
 @ 1 set 8 64 8 examplemod:pump 0
-@ 2 set 9 64 8 examplemod:tank 0
+@ 1 set 9 64 8 examplemod:tank 0
+@ 2 fluid 7 64 8 water
 observe block 9 64 8 examplemod:tank 15
-observe slot player0 36 b1.7.3:bucket 1
 ```
 
 `observe block X Y Z ID META` checks a block, and `observe slot PLAYER SLOT ITEM COUNT` a player's inventory slot.
