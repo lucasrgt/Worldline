@@ -83,7 +83,71 @@ describe("ruby block", () -> {
 });
 ```
 
-You can nest `describe`, but keep it shallow. One level per feature of your mod is usually enough.
+A whole spec usually has one `describe` per feature of the block or item, side by side, with a few tests in
+each. A `describe` can hold another one, for cases of the same feature:
+
+```java title="src/playtest/java/example/RubyBlockSpec.java"
+public final class RubyBlockSpec extends PlaytestSpec {
+    @Override protected void define() {
+        describe("placing", () -> {
+            test("stays where it is placed", game().run(ctx -> {
+                BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+                ctx.tick(20);
+                expect(ruby).toBe(block("examplemod:ruby_block"));
+            }));
+
+            test("can be placed at the top of the world", game().run(ctx -> {
+                BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 127, 8);
+                expect(ruby).toBe(block("examplemod:ruby_block"));
+            }));
+        });
+
+        describe("breaking", () -> {
+            describe("with an iron pickaxe", () -> {
+                test("drops one ruby", game().run(ctx -> {
+                    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+                    ruby.breakWith(Items.IRON_PICKAXE);
+                    expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
+                }));
+
+                test("leaves air behind", game().run(ctx -> {
+                    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+                    ruby.breakWith(Items.IRON_PICKAXE);
+                    expect(ruby).toBe(Blocks.AIR);
+                }));
+            });
+
+            describe("with a stone pickaxe", () -> {
+                test("drops nothing", game().run(ctx -> {
+                    BlockAt ruby = ctx.place(block("examplemod:ruby_block")).at(8, 65, 8);
+                    ruby.breakWith(Items.STONE_PICKAXE);
+                    expect(ctx.droppedItems()).toBeEmpty();
+                }));
+            });
+        });
+    }
+}
+```
+
+The groups show up in the output as a tree, and in the name of a failing test:
+
+```text
+ ✓ RubyBlockSpec (5 tests) 1.9s
+   ✓ placing
+     ✓ stays where it is placed 410ms
+     ✓ can be placed at the top of the world 300ms
+   ✓ breaking
+     ✓ with an iron pickaxe
+       ✓ drops one ruby 320ms
+       ✓ leaves air behind 290ms
+     ✓ with a stone pickaxe
+       ✓ drops nothing 310ms
+
+ Tests  5 passed
+```
+
+Keep it to two levels at most. A third level usually means the spec is testing two features and wants to be two
+specs.
 
 ## Where specs live
 
