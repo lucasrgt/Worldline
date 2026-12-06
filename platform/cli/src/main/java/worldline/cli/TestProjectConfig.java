@@ -47,6 +47,8 @@ final class TestProjectConfig {
         options.add("--json=" + config.string("report.json"));
         options.add("--junit=" + config.string("report.junit"));
         options.add("--artifacts=" + config.string("report.artifacts"));
+        if (!"build/playtest/report.html".equals(config.string("report.html")))
+            options.add("--html=" + config.string("report.html"));
         options.add("--snapshots=" + config.string("snapshots"));
         options.add("--runtime-lock=" + config.string("runtime.lock"));
         if (config.flag("runtime.overlay")) options.add("--overlay");
