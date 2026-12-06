@@ -21,6 +21,7 @@ Run every command from the repository root on JDK 21.
 | `java gate/Gate.java --server-lockstep SELECTOR` | Server lockstep recorder; see [server lockstep](server-simulation.md); `verify[-VARIANT] --fast` runs the official JAR once per case | Yes |
 | `java gate/Gate.java --external-conformance SELECTOR` | Replays server scenarios against `WORLDLINE_EXTERNAL_SERVER`; see [external conformance](external-conformance.md) | Yes |
 | `java gate/Gate.java --reseal-jdk [--plan\|--local\|--seal\|STEP...]` | Freezes every domain again on the canonical game JDK and seals the finished entries; see [game JDK](game-jdk.md#reseal) | Yes |
+| `java gate/Gate.java --fleet COMMAND RUN ...` | Spreads ledger cases over workers; see below | Yes, for `work` |
 | `java gate/Gate.java install-hooks` | Points `core.hooksPath` at `.githooks/` | No |
 | `java oracles/worldgen/TerrainOracle.java verify` | World generation twins; see [terrain oracle](worldgen.md) | Yes |
 | `java oracles/saves/SavesOracle.java verify` | Save-format twins; see [saves oracle](saves.md) | Yes |
@@ -52,11 +53,41 @@ row, and the default gate runs it as the `protocol-preflight` step.
 
 The default gate never starts Minecraft. It writes `reports/verify.json`.
 
+A client or server lockstep entry keeps a [case ledger](evidence.md#case-ledgers):
+`--qualify-changed` replays it only when the ledger lacks a current `PASS`, and only those cases,
+through `WORLDLINE_CASE_ONLY`. For the other entries:
+
 `--qualify-changed` reads `<entry>.producers`, `<entry>.qualify` and the optional `<entry>.scoped`
 from `evidence/manifest.properties` for every entry of every game: the default game's `entries` and
 each other game's `<game>.entries`, keyed `<game>/<variant>/<domain>`. A change under a scoped prefix such as `evidence/b1.7.3/vanilla/protocol/smokes/<id>/` or
 `oracles/protocol/scenarios/<id>/` replays only scenario `<id>`; a change to any other producer replays the whole domain. A PIN commit git cannot
 resolve replays the whole domain. `WORLDLINE_QUALIFY_CHANGED_PLAN=1` prints the plan without running it.
+
+## Fleet
+
+`--fleet` runs the cases of several ledger-backed entries on many workers. The store is
+`WORLDLINE_CASE_STORE`: a directory for a test, or a private `gs://` prefix.
+
+```text
+java gate/Gate.java --fleet enqueue RUN ENTRY... --game-jdk V   # cases without a current or cached PASS
+java gate/Gate.java --fleet work RUN --game-jdk V               # one worker, until every task is done
+java gate/Gate.java --fleet status RUN
+java gate/Gate.java --fleet collect RUN --game-jdk V            # done results into the local ledgers
+java gate/Gate.java --fleet vm-plan RUN --vms N --hours H --game-jdk V [--usd-per-hour P]
+java gate/Gate.java --fleet vm-start RUN ...                    # refused above WORLDLINE_FLEET_CAP_BRL
+java gate/Gate.java --fleet vm-stop RUN
+```
+
+`ENTRY` is `vanilla/protocol` or a client or server lockstep entry. `enqueue` lists the cases in
+run order: last failures first, then the longest. A worker claims a task by creating its next lease
+epoch in the store, renews the lease while it works, runs up to `WORLDLINE_FLEET_BATCH` cases
+(default 4) of one entry through the entry's `qualify` command, and writes each case's ledger line
+once. A worker that stops renewing (a preempted spot VM) loses only its leased tasks: they are
+claimed again when the lease expires. A line whose key is not the task's key is written as `FAIL`,
+and `collect` records only lines under the current key. `vm-plan` writes the startup script, prints
+the upload and `gcloud compute instances create` commands (`--provisioning-model=SPOT`,
+`--max-run-duration`, `--instance-termination-action=DELETE`) and the cost bound `N x H x P`. Each
+VM runs `--jobs` workers (default 4), each in its own clone, and deletes itself when they exit.
 
 ## Default gate steps
 
@@ -72,9 +103,10 @@ JAR, mapping and toolchain checks and `mapping-batches`.
    the [contracts drift check](contracts.md#drift-check), the
    [Doctor](pack-doctor.md) tests on first-party fixtures and the optimization catalog.
 3. `behavior-contracts`, `subsystem-census`, `run-loop-census`, `server-main-census`,
-   `unreachable-ledger`, `playtest-parity`, `protocol-preflight`: the functional census, the
-   bytecode-verified census tables, the [Playtest capability matrix](playtest/capability-parity.md)
-   and the protocol preflight.
+   `unreachable-ledger`, `playtest-parity`, `protocol-preflight`, `case-preflight`: the functional
+   census, the bytecode-verified census tables, the
+   [Playtest capability matrix](playtest/capability-parity.md), the protocol preflight and the
+   lockstep case preflight.
 4. `adapter-kinds`, `runtime-inputs`, `recompile-defects`, `collection-swaps`, `source-policy`:
    adapter manifests, runtime input descriptors, recompile defects, collection type swaps in
    harness code, and file budgets and source quality.

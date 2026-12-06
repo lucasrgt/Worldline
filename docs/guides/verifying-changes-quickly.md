@@ -65,6 +65,11 @@ variant server-simulation target, and a document selects none. `VerifyFastTest` 
 selections in the default gate. `protocol` is selected like the others but runs only in full
 mode, through `--qualify-changed`.
 
+A selected client or server lockstep target then runs only the cases whose input key changed
+since `BASE` ([case ledgers](../reference/evidence.md#case-ledgers)), passed to the oracle as
+`WORLDLINE_CASE_ONLY`. A change to a shared input, such as a runner source or a producer, changes
+every key, and the whole target runs. Ledger and dependency files select nothing.
+
 Each selected oracle runs on the game JDK its evidence belongs to: the PIN's `jdk` (or
 `unpinned.jdk` of `toolchains/artifacts/game-jdk.properties` for render and census). Evidence on
 the canonical Temurin 8 runs with `WORLDLINE_TWIN_JAVA=local/toolchains/jdk8`, evidence on JDK 21
