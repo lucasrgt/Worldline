@@ -1,15 +1,24 @@
 ---
 title: Scenario API
-description: Java classes for building, parsing, compiling, running and diffing worldline-scenario 2 files.
-status: stable
+description: Java classes for tools that generate, parse, run or diff scenarios, and how they relate to the 2.0 .scenario files.
+status: draft
 since: 2.0
 order: 6
 ---
 
 # Scenario API
 
-The scenario classes let a Java program do what `worldline testkit` does. The authoring classes
-are in `worldline-test-api` (Java 8); the runner classes are in the runner JAR (Java 21).
+Build, parse or run scenarios from your own Java program, such as a tool that generates them. To write a scenario by
+hand and run it, you don't need these classes: write a [scenario file](file-formats.md#scenario-files) and run
+`./gradlew playtest`.
+
+## Formats today and in 2.0
+
+The classes on this page read and write today's [worldline-scenario 2](file-formats.md#today-worldline-scenario-2)
+format. Planned for 2.0: `ScenarioFormat` also reads and writes `playtest-scenario 1`, the format of `.scenario`
+files in `src/playtest/scenarios/`.
+
+The authoring classes are in `worldline-test-api` (Java 8); the runner classes are in the runner JAR (Java 21).
 
 ```java title="src/main/java/example/BuildScenario.java"
 package example;
@@ -114,7 +123,8 @@ Package `worldline.testmodel`:
 
 ## DomainScenarioRunner
 
-`worldline.testkit.DomainScenarioRunner` runs a scenario.
+`worldline.testkit.DomainScenarioRunner` runs a scenario on the official game. With a candidate, a command that runs
+the same scenario on your own server or client and writes its trace, it also compares the two runs.
 
 ```java title="src/main/java/example/RunScenario.java"
 package example;
