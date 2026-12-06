@@ -14,14 +14,14 @@ runner JAR has it as its main class, so `java -jar worldline-test-runner-<versio
 
 ```text
 worldline test <run|watch|list|inspect|minimize> <specs> [Spec] [options]  # run Java specs
-worldline test [Spec]                                                     # run with worldline-test.properties
+worldline test [Spec] [options]                                           # run with playtest.toml
 worldline testkit validate <scenario.wlscenario>                          # parse and compile a scenario
 worldline testkit compile <scenario.wlscenario> [--out=FILE]              # print or write the compiled input
 worldline testkit run <scenario.wlscenario> [options]                     # run a scenario
 worldline testkit diff <domain> <expected> <actual>                       # compare two traces
 worldline init [options]                                                  # create tests/worldline
 worldline doctor [tests/worldline]                                        # check a test project
-worldline migrate [--root=PATH] [--no-wrapper]                            # move worldline-tests/ to tests/worldline/
+worldline migrate [--root=PATH] [--no-wrapper]                            # write playtest.toml from the old files
 worldline verify-install [distribution-directory]                         # check a packaged distribution
 ```
 
@@ -83,11 +83,16 @@ one with `unknown test option`; both exit `1`, not `2`.
 
 ### Shorthand
 
-With no subcommand, `worldline test` reads `worldline-test.properties` from the current directory
-and expands it to `worldline test run`. `worldline test SPEC` does the same and runs only `SPEC`.
-Any two-word form is read this way, so `worldline test run` with no source asks for the
-properties file.
-See [project files](project-files.md#worldline-testproperties).
+With no subcommand, `worldline test` reads `playtest.toml` from the current directory and expands
+it to `worldline test run` with every setting as an option. `worldline test SPEC` runs only
+`SPEC`. Options after it replace the ones the file sets, so `worldline test --seed=9` runs with
+seed 9; `--no-runtime` and `--provider` replace each other. Any two-word form is read this way,
+so `worldline test run` with no source runs a spec named `run`.
+
+Without `playtest.toml`, an old `worldline-test.properties` is read for one release, with a
+warning. With neither, the run takes the defaults, so the specs come from
+`build/classes/java/worldlineTest`. Before the run, the [loader](../config-reference.md#loader) is
+checked against the mods. See the [config file reference](../config-reference.md).
 
 ### Exit codes
 
@@ -191,16 +196,16 @@ Creates a Gradle test project. It refuses a target that exists.
 | Option | Default | Effect |
 | --- | --- | --- |
 | `--target=DIR` | `tests/worldline` | Where to create the project |
-| `--loader=NAME` | `modloader` | Written to `worldline.toml` and the README; descriptive only |
+| `--loader=NAME` | `auto` | `auto`, `vanilla`, `modloader`, `stationapi` or `lazuli`; written to `playtest.toml` |
 | `--template=NAME` | `basic` | `basic`, `storage`, `gui`, `optimization` or `multiplayer`; picks the sample spec |
-| `--host-only` | off | Sets `noRuntime` so tests run without the game |
+| `--host-only` | off | Writes `enabled = false` under `[runtime]` so tests run without the game |
 | `--no-wrapper` | off | Skip the Gradle wrapper download |
 | `--runtime=b1.7.3` | `b1.7.3` | The only accepted runtime |
 
-It writes `settings.gradle.kts`, `build.gradle.kts`, `worldline.toml`, `README.md`, `.gitignore`,
-`src/test/java/example/ExampleWorldlineTest.java`, `snapshots/` and `.local/oracles/b1.7.3/`, and
-downloads a hash-pinned Gradle wrapper unless `--no-wrapper` is given. It prints
-`WORLDLINE_INIT=PASS`, `project=` and `next=`.
+It writes `settings.gradle.kts`, a `build.gradle.kts` with only the plugin, a commented
+`playtest.toml`, `README.md`, `.gitignore`, `src/test/java/example/ExampleWorldlineTest.java`,
+`snapshots/` and `.local/oracles/b1.7.3/`, and downloads a hash-pinned Gradle wrapper unless
+`--no-wrapper` is given. It prints `WORLDLINE_INIT=PASS`, `project=` and `next=`.
 
 ## worldline doctor (project)
 
@@ -209,12 +214,16 @@ worldline doctor [tests/worldline]
 ```
 
 With no argument or one path, checks a test project: JDK 21 or newer, `src/test/java`, the
-packaged distribution, the official client JAR (size and SHA-256; skipped in host-only mode), the
-optional server JAR, and that neither JAR is tracked by Git. Prints `+` for a pass, `x` for a
-failure and `o` for an absent optional input, then `WORLDLINE_DOCTOR=PASS` or `=FAIL` (exit `1`).
+packaged distribution, the official client JAR (size and SHA-256; skipped when `playtest.toml`
+sets `enabled = false` under `[runtime]`), the optional server JAR, and that neither JAR is
+tracked by Git. It finds the JARs through `game_files` and the
+[precedence](../config-reference.md#precedence). Prints `+` for a pass, `x` for a failure and `o`
+for an absent optional input or a configuration warning, then `WORLDLINE_DOCTOR=PASS` or `=FAIL`
+(exit `1`).
 
 `worldline doctor check|diff|profile|heal|report|integrity|triage ...` is the pack Doctor; see the
-[Doctor reference](../../pack-doctor.md).
+[Doctor reference](../../pack-doctor.md). It takes `--base` and `--suppressions` from the
+[`[doctor]` table](../config-reference.md#doctor) of `playtest.toml` in the current folder.
 
 ## worldline migrate
 
@@ -222,10 +231,17 @@ failure and `o` for an absent optional input, then `WORLDLINE_DOCTOR=PASS` or `=
 worldline migrate [--root=PATH] [--no-wrapper]
 ```
 
-Creates `tests/worldline/` as a host-only project, copies `worldline-tests/src/test/java` and
-`worldline-tests/src/test/snapshots` into it, and copies a root `worldline-test.properties` to
-`legacy-worldline-test.properties`. It refuses when `worldline-tests/` is absent or the target
-exists. Prints `WORLDLINE_MIGRATE=PASS`.
+Without a `worldline-tests/` folder, writes `playtest.toml` in the root from
+`worldline-test.properties` and `worldline.toml`, keeps the old files, and prints
+`WORLDLINE_MIGRATE=PASS` and `wrote=`. It refuses when `playtest.toml` exists, when neither old
+file exists, or when `worldline.toml` names a profile other than `b173-local`. See
+[move to playtest.toml](../../../guides/playtest/configuration/migrate.md). The rename map calls
+this command `playtest migrate`.
+
+With a `worldline-tests/` folder, creates `tests/worldline/` as a host-only project, copies
+`worldline-tests/src/test/java` and `worldline-tests/src/test/snapshots` into it, and copies a
+root `worldline-test.properties` to `legacy-worldline-test.properties`. It refuses when the
+target exists. Prints `WORLDLINE_MIGRATE=PASS`.
 
 ## Related commands
 

@@ -1,6 +1,6 @@
 ---
 title: Project files
-description: Fields of the files around a Playtest run, from worldline-test.properties and worldline.toml to snapshots, artifacts and the JSON, JUnit and offline reports.
+description: Fields of the files a Playtest run writes, from snapshots and artifacts to the JSON, JUnit and offline reports.
 status: stable
 since: 2.0
 order: 5
@@ -8,65 +8,9 @@ order: 5
 
 # Project files
 
-Look up a field of a configuration, snapshot, artifact or report file. Scenario and trace
-formats are in [scenario and trace formats](file-formats.md).
-
-## worldline-test.properties
-
-Read by `worldline test` with no subcommand from the current directory.
-
-```properties title="worldline-test.properties"
-format=1
-source=build/spec-classes
-spec=*
-classpath=libs/my-mod.jar
-provider=b1.7.3
-reporter=default,junit
-artifacts=build/worldline/results
-snapshots=snapshots
-runtime.lock=.worldline/official-runtime.lock
-overlay=false
-```
-
-| Key | Required | CLI option |
-| --- | --- | --- |
-| `format` | yes, `1` | none |
-| `source` | yes | the spec JAR or class directory |
-| `spec` | no, `*` | the spec class |
-| `classpath`, `mod`, `world`, `provider`, `reporter`, `artifacts`, `snapshots` | no | the option of the same name |
-| `runtime.lock` | no | `--runtime-lock` |
-| `overlay` | no, `false` | `--overlay` when `true` |
-
-Any other key fails with `unknown test project property`. A present key with a blank value fails.
-
-## worldline.toml
-
-Written by `worldline init` next to `build.gradle.kts`. A strict subset of TOML: `key = "value"`
-lines, `[section]` headers and `#` comments; every value is a double-quoted string.
-
-| Key | Default | Use |
-| --- | --- | --- |
-| `runtime` | `b1.7.3` | Gradle extension `runtime` |
-| `profile` | `b173-local` | Oracle profile in `~/.worldline/config.toml` |
-| `noRuntime` | `false` | Gradle extension `noRuntime` |
-| `loader` | `modloader` | Descriptive |
-
-## ~/.worldline/config.toml
-
-The same TOML subset. A profile names the official JARs once for every project:
-
-```toml title="~/.worldline/config.toml"
-[profiles.b173-local]
-clientJar = "/path/to/minecraft-b1.7.3-client.jar"
-serverJar = "/path/to/minecraft-b1.7.3-server.jar"
-retroMcp = "/path/to/retromcp"
-```
-
-The Gradle plugin resolves each JAR in this order: Gradle property (`worldline.clientJar`,
-`worldline.serverJar`, `worldline.retroMcpRoot`), environment variable (`WORLDLINE_CLIENT_JAR`,
-`WORLDLINE_SERVER_JAR`, `WORLDLINE_RETROMCP_ROOT`), the profile, then
-`.local/oracles/b1.7.3/minecraft.jar` and `minecraft_server.jar`. `WORLDLINE_ARTIFACT_ROOT`
-replaces the last step with `<root>/b1.7.3/`.
+Look up a field of a snapshot, artifact or report file. Settings live in `playtest.toml`, described
+in the [config file reference](../config-reference.md). Scenario and trace formats are in
+[scenario and trace formats](file-formats.md).
 
 ## Snapshots
 
