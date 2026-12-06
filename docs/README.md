@@ -96,6 +96,10 @@ Every page under `docs/` outside `docs/history/` is listed here; the gate fails 
 - [Machines: slots, tanks and energy](guides/playtest/learn/machines.md): slot roles, machine maps, tanks, energy and adapters
 - [Waiting for the game](guides/playtest/learn/ticking-the-game.md): ticks, time-aware assertions and sequences
 - [State machines and model testing](guides/playtest/learn/state-machines.md): models, generated action sequences and shrinking
+- [Snapshots and vanilla](guides/playtest/learn/snapshots-and-vanilla.md): saved values, updating them and `toMatchVanilla`
+- [Testing in practice](guides/playtest/learn/testing-in-practice.md): what to test, test shape, bug fixes test-first and a worked example
+- [Debugging failing tests](guides/playtest/learn/debugging-tests.md): reading a failure, running one test, usual causes and tools
+- [Writing tests with AI](guides/playtest/learn/writing-tests-with-ai.md): context, prompts, reviewing and common mistakes
 - [Setup and teardown](guides/playtest/learn/setup-and-teardown.md): hooks by scope, their order and saving evidence on failure
 - [Worlds and fixtures](guides/playtest/learn/worlds-and-fixtures.md): seeds, structure and code fixtures, rotations, sealed areas
 - [Environments and batches](guides/playtest/learn/environments-and-batches.md): named world conditions and tests that share a world
