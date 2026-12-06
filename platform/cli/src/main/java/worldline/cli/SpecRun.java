@@ -137,11 +137,12 @@ public final class SpecRun {
         return TestCommand.run(TestProjectConfig.arguments(config, spec, hostFlags), output, error);
     }
 
-    private static void acquireRuntimes(ProjectConfig config, ConfigLocations locs, PrintStream output)
+    static void acquireRuntimes(ProjectConfig config, ConfigLocations locs, PrintStream output)
             throws Exception {
         Path client = RuntimeAcquisition.ensureClientJar(config, locs, output);
         System.setProperty("WORLDLINE_CLIENT_JAR", client.toString());
-        RuntimeAcquisition.ensureTemurin8(config, locs, output);
+        Path java8 = RuntimeAcquisition.ensureTemurin8(config, locs, output);
+        if (java8 != null) System.setProperty("WORLDLINE_GAME_JDK", java8.toString());
     }
 
     /** Exit code per {@code cli.md}: 0 pass, 1..100 required failure count, 101 fatal or pre-test stop. */

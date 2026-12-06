@@ -75,9 +75,7 @@ final class TestCommand {
                 Path root = java.nio.file.Paths.get("").toAbsolutePath().normalize();
                 var locs = worldline.projectconfig.ConfigLocations.current();
                 var cfg = worldline.projectconfig.ConfigLoader.load(root, locs);
-                Path client = RuntimeAcquisition.ensureClientJar(cfg, locs, output);
-                System.setProperty("WORLDLINE_CLIENT_JAR", client.toString());
-                RuntimeAcquisition.ensureTemurin8(cfg, locs, output);
+                SpecRun.acquireRuntimes(cfg, locs, output);
             } catch (Exception error) {
                 throw new IOException("runtime acquisition failed: " + error.getMessage(), error);
             }

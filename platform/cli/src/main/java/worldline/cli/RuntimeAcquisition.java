@@ -1,6 +1,5 @@
 package worldline.cli;
 
-import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -133,7 +132,7 @@ final class RuntimeAcquisition {
         Files.move(staging, target, StandardCopyOption.REPLACE_EXISTING);
     }
 
-    private static void unpackZip(Path archive, Path target) throws Exception {
+    static void unpackZip(Path archive, Path target) throws Exception {
         try (ZipInputStream in = new ZipInputStream(Files.newInputStream(archive))) {
             for (ZipEntry entry; (entry = in.getNextEntry()) != null;) {
                 Path out = target.resolve(entry.getName()).normalize();
@@ -141,7 +140,7 @@ final class RuntimeAcquisition {
                 if (entry.isDirectory()) Files.createDirectories(out);
                 else {
                     Files.createDirectories(out.getParent());
-                    try (InputStream stream = in) { Files.copy(stream, out, StandardCopyOption.REPLACE_EXISTING); }
+                    Files.copy(in, out, StandardCopyOption.REPLACE_EXISTING);
                 }
             }
         }

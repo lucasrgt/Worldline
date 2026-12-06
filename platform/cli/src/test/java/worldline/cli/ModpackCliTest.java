@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import worldline.projectconfig.ProjectConfig;
 
 /** Covers Playtest 2.0 CLI, source compilation, lockfile, Doctor budgets, HTML/GHA reports and exit codes. */
@@ -19,6 +21,7 @@ final class ModpackCliTest {
         Path root = Files.createTempDirectory("playtest-modpack-cli-");
         try {
             testTemurinAssetSelection();
+            testMultiEntryZipUnpack(root);
             testSourceCompileExitCodesHtmlAndTraces(root);
             testLockDownloadAndBudgetChecks(root);
             testDoctorAllowAndAgainstDiff(root);
@@ -38,6 +41,26 @@ final class ModpackCliTest {
         require(linuxArm.sha256().length() == 64 && linuxArm.tag().equals("linux-aarch64"), "linux-arm");
         require(macArm.sha256().length() == 64 && macArm.tag().equals("macos-x64"), "mac arm64 Rosetta fallback");
         require(win.sha256().length() == 64 && win.zip() && win.tag().equals("windows-x64"), "win");
+    }
+
+    private static void testMultiEntryZipUnpack(Path root) throws Exception {
+        Path zip = root.resolve("temurin-win.zip");
+        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip))) {
+            out.putNextEntry(new ZipEntry("jdk8u/")); out.closeEntry();
+            out.putNextEntry(new ZipEntry("jdk8u/bin/")); out.closeEntry();
+            out.putNextEntry(new ZipEntry("jdk8u/bin/java.exe"));
+            out.write("exe-bytes".getBytes(StandardCharsets.UTF_8)); out.closeEntry();
+            out.putNextEntry(new ZipEntry("jdk8u/jre/lib/rt.jar"));
+            out.write("rt-bytes".getBytes(StandardCharsets.UTF_8)); out.closeEntry();
+            out.putNextEntry(new ZipEntry("jdk8u/release"));
+            out.write("JAVA_VERSION=1.8.0".getBytes(StandardCharsets.UTF_8)); out.closeEntry();
+        }
+        Path dest = root.resolve("unzipped");
+        Files.createDirectories(dest);
+        RuntimeAcquisition.unpackZip(zip, dest);
+        require("exe-bytes".equals(Files.readString(dest.resolve("jdk8u/bin/java.exe"))), "entry 1");
+        require("rt-bytes".equals(Files.readString(dest.resolve("jdk8u/jre/lib/rt.jar"))), "entry 2");
+        require("JAVA_VERSION=1.8.0".equals(Files.readString(dest.resolve("jdk8u/release"))), "entry 3");
     }
 
     private static void testSourceCompileExitCodesHtmlAndTraces(Path root) throws Exception {
