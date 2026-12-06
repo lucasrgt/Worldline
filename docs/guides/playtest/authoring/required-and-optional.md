@@ -27,8 +27,7 @@ test("the pump pushes into pipes", game().run(ctx -> {
 })).optional();
 ```
 
-An optional failure keeps its full
-output, with its own symbol and count:
+An optional failure keeps its whole output, with its own symbol and count:
 
 ```playtest-output
  ✓ PumpSpec > the pump fills a bucket 640ms
@@ -58,7 +57,7 @@ test("ruby ore usually drops a gem", game().seed(173).run(ctx -> {
 
     ore.breakWith(Items.IRON_PICKAXE);
 
-    expect(ctx.droppedItems()).toContain(item("examplemod:ruby"));
+    expect(ctx.droppedItems()).toContainItem(item("examplemod:ruby"));
 })).requiredSuccesses(3).attempts(5);
 ```
 
@@ -70,10 +69,10 @@ run stops as soon as the outcome is decided:
  2 of 5 attempts passed; 3 required
 
    seed 173  ✓
-   seed 174  ×  expected a list containing examplemod:ruby
+   seed 174  ×  dropped items do not contain examplemod:ruby
    seed 175  ✓
-   seed 176  ×  expected a list containing examplemod:ruby
-   seed 177  ×  expected a list containing examplemod:ruby
+   seed 176  ×  dropped items do not contain examplemod:ruby
+   seed 177  ×  dropped items do not contain examplemod:ruby
 
  ❯ RubySpec.java:8
 ```
