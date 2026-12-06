@@ -117,7 +117,10 @@ public final class NativeDifferentialCapture {
         require(sourcePath("playtest/api/src/main/java/worldline/testapi/Subject.java")
                 && sourcePath("games/b1.7.3/adapters/server/src/testkit/java/worldline/b173server/Native.java")
                 && !sourcePath("platform/api/src/test/java/Probe.java")
-                && !sourcePath("games/b1.7.3/adapters/server/src/main/java/../../Foreign.java"),
+                && sourcePath("platform/api/src/main/java/worldline/api/Probe.java")
+                && !sourcePath("games/b1.7.3/adapters/server/src/main/java/../../Foreign.java")
+                && !sourcePath("games/../adapters/server/src/main/java/Foreign.java")
+                && !sourcePath("adapters/b173-server/src/main/java/worldline/b173server/Native.java"),
                 "native source confinement drift");
         equivalent("subject=one\n", "subject=one\n");
         try {
@@ -130,7 +133,8 @@ public final class NativeDifferentialCapture {
             throw new IllegalArgumentException("native replica/oracle divergence");
     }
     private static boolean sourcePath(String path) {
-        return path.matches("(?:modules|adapters)/[a-z0-9-]+/src/(?:main|testkit)/java/[A-Za-z0-9_/]+[.]java");
+        return path.matches("(?:games/[a-z0-9]+(?:[.][a-z0-9]+)*/(?:adapters|modules)/[a-z0-9-]+/src/(?:main|testkit)"
+                + "|(?:platform|playtest)/[a-z0-9-]+/src/main)/java/[A-Za-z0-9_/]+[.]java");
     }
     private static void verify(Path path, String expected) throws Exception {
         require(SmokeSupport.digest(path, "SHA-256").equals(expected), "native input drift: " + path);

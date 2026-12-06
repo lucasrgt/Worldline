@@ -63,8 +63,7 @@ final class GameJdkReseal {
   }
 
   private static Step step(String id, String command, String... entries) {
-    return new Step(id, false, command.startsWith("tools/") ? command : "tools/harness/" + command,
-        List.of(entries));
+    return new Step(id, false, command, List.of(entries));
   }
 
   public static void main(String[] arguments) throws Exception {

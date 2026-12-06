@@ -64,7 +64,8 @@ public final class CompositeCyclePlan {
         require(!arguments.isEmpty() && arguments.stream().allMatch(CompositeCyclePlan::propertyName),
                 "invalid cycle arguments: " + id);
         require(!inputs.isEmpty() && inputs.stream().allMatch(value ->
-                value.matches("(?:adapters|modules)/[a-z0-9-]+/src/main/java")),
+                value.matches("(?:games/[a-z0-9]+(?:[.][a-z0-9]+)*/(?:adapters|modules)|platform|playtest)"
+                        + "/[a-z0-9-]+/src/main/java")),
                 "invalid cycle inputs: " + id);
         require(nestedSources.stream().allMatch(value -> value.matches(
                         "evidence/b1.7.3/vanilla/protocol/smokes/m[0-9]+-[a-z0-9-]+/src/[A-Za-z0-9_./-]+[.]java")),
