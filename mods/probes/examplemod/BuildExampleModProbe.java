@@ -3,11 +3,9 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -112,6 +110,12 @@ public final class BuildExampleModProbe {
   }
 
   static String sha256(Path path) throws Exception {
-    return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path)));
+    // The shared helper, as the other probe builders use it.
+    Path helper = Path.of("").toAbsolutePath().resolve("tools/harness/HexDigest.java");
+    Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+        "-Xmx256m", helper.toString(), "--sha256-file", path.toString()).redirectErrorStream(true).start();
+    String out = new String(process.getInputStream().readAllBytes()).trim();
+    if (process.waitFor() != 0) throw new IllegalStateException("HexDigest failed: " + out);
+    return out;
   }
 }
