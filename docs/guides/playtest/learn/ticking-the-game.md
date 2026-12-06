@@ -11,7 +11,9 @@ order: 3
 Move the game forward one tick at a time and assert on things that take time: a sapling growing, a furnace
 finishing, a machine that must never overheat. A tick is one step of the game loop, 1/20 of a second in normal play.
 
-## The game moves only when you tick it
+## Run ticks
+
+### The game moves only when you tick it
 
 Between two lines of a test the game is stopped. `ctx.tick()` runs one tick and `ctx.tick(n)` runs `n`:
 
@@ -25,9 +27,43 @@ test("water flows one block in 5 ticks", game().run(ctx -> {
 }));
 ```
 
-`ctx.ticks()` returns how many ticks the test has run. It starts at 0 when the body starts.
+`source.east()` is the block next to `source` on the east side. `ctx.ticks()` returns how many ticks the test has
+run, starting at 0. The game's clock is always simulated: it moves 50 milliseconds per tick, never with the wall
+clock.
 
-## What moves the game
+### Tick before you check
+
+An action changes the world now, but what follows from it, such as water spreading or a machine starting, happens
+on later ticks. Checking right after the action reads the world before any of that:
+
+```java
+BlockAt source = ctx.place(Blocks.FLOWING_WATER).at(8, 65, 8);
+
+expect(source.east()).toBe(Blocks.FLOWING_WATER.meta(1));              // fails: no tick has run
+expect(source.east()).toBe(Blocks.FLOWING_WATER.meta(1)).within(5);    // passes when the water arrives
+```
+
+### Go to an exact tick with tickTo
+
+`ctx.tickTo(t)` runs ticks until `ctx.ticks()` is `t`. Use it when the exact tick is the behaviour, such as how
+long a fuel burns:
+
+```java
+test("a stick burns for 100 ticks", game().run(ctx -> {
+    BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
+    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
+
+    ctx.tickTo(100);
+    expect(furnace).toBe(Blocks.LIT_FURNACE);
+
+    ctx.tick();
+    expect(furnace).toBe(Blocks.FURNACE);
+}));
+```
+
+A tick that has already passed fails with `tickTo(100): the test is already at tick 120`.
+
+### What moves the game
 
 Only these calls run ticks. Everything else, every other assertion included, reads the game once, where it is now:
 
@@ -40,33 +76,13 @@ Only these calls run ticks. Everything else, every other assertion included, rea
 | `ctx.sequence()` steps | as each step says |
 | `ctx.input()` key, mouse and screen waits | as listed in [Client input](client-input.md) |
 
-## Go to an exact tick with tickTo
+## Wait for a condition
 
-`ctx.tickTo(t)` runs ticks until `ctx.ticks()` is `t`. Use it when the exact tick is the behaviour, such as how
-long a fuel burns, then assert as usual:
+### Wait for a value with within
 
-```java
-test("a stick burns for 100 ticks", game().run(ctx -> {
-    BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
-    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
-
-    ctx.tickTo(100);
-
-    expect(furnace).toBe(Blocks.LIT_FURNACE);
-
-    ctx.tick();
-
-    expect(furnace).toBe(Blocks.FURNACE);
-}));
-```
-
-A tick that has already passed fails with `tickTo(100): the test is already at tick 120`.
-
-## Wait for a value with within
-
-Exact tick counts make a test brittle when the tick isn't the point: if a tree grows at tick 1,903 today, a change in
-your mod can move it to tick 1,950 without anything being wrong. `within(n)` is an explicit, bounded wait: add it
-after the matcher, and Playtest ticks until the assertion passes, up to `n` ticks:
+Exact tick counts make a test brittle when the tick isn't the point: a change in your mod can move a tree from tick
+1,903 to tick 1,950 without anything being wrong. Add `within(n)` after the matcher, and Playtest ticks until the
+assertion passes, up to `n` ticks:
 
 ```java
 test("a sapling grows into a tree", game().seed(173).run(ctx -> {
@@ -76,9 +92,8 @@ test("a sapling grows into a tree", game().seed(173).run(ctx -> {
 }));
 ```
 
-A block handle reads the world each time it is checked, so the same `sapling` is read again after every tick. The
-check runs before the first tick and after each one, and the test goes on from the tick where it passed. When it
-never passes, the failure shows the last value:
+The check runs before the first tick and after each one, and the test goes on from the tick where it passed. When
+it never passes, the failure shows the last value:
 
 ```playtest-output
  FAIL SaplingSpec > a sapling grows into a tree
@@ -92,10 +107,22 @@ never passes, the failure shows the last value:
  Seed  173    Tick  2400
 ```
 
-## Check every tick with throughout
+### Wait on a handle or a lambda
 
-`throughout(n)` ticks `n` times and checks after every tick. The failure names the first tick that broke the rule,
-which is where to start looking:
+`within` reads its value again after every tick. A block handle such as `sapling` does that on its own. Any other
+value is read once, so wrap it in a lambda:
+
+```java
+expect(ctx.entities(Entities.ITEM)).toBeEmpty().within(100);         // never changes: read once
+expect(() -> ctx.entities(Entities.ITEM)).toBeEmpty().within(100);   // reads the list after every tick
+```
+
+`.not` with `within` is not supported. For "this never happens", use `throughout`.
+
+### Check every tick with throughout
+
+`throughout(n)` checks before the first tick and after each of the `n` ticks. The failure names the first tick that
+broke the rule, which is where to start looking:
 
 ```java
 test("the reactor never melts its casing", game().run(ctx -> {
@@ -117,43 +144,44 @@ test("the reactor never melts its casing", game().run(ctx -> {
  Seed  173    Tick  731
 ```
 
-## Check a sequence of states
+### Check a sequence of states
 
 In Beta 1.7.3, some blocks change their id when their state changes: a furnace is block 61 when cold and 62 while it
-burns, and goes back to 61 when the fuel runs out. Redstone ore, redstone torches and repeaters work the same way.
-`toPassThrough` checks that a block shows each state in order:
+burns. Redstone ore, redstone torches and repeaters work the same way. `toPassThrough` checks that a block shows each
+state in order:
 
 ```java
-test("a stick burns out", game().run(ctx -> {
+test("peat burns out", game().run(ctx -> {
     BlockAt furnace = ctx.place(Blocks.FURNACE).at(8, 65, 8);
+    furnace.container().put(Furnace.FUEL, item("examplemod:peat")).put(Furnace.INPUT, Items.IRON_ORE);
 
-    furnace.container().put(Furnace.FUEL, Items.STICK).put(Furnace.INPUT, Items.IRON_ORE);
-
-    expect(furnace).toPassThrough(Blocks.FURNACE, Blocks.LIT_FURNACE, Blocks.FURNACE).within(200);
+    expect(furnace).toPassThrough(Blocks.FURNACE, Blocks.LIT_FURNACE, Blocks.FURNACE).within(400);
 }));
 ```
 
 A state may last any number of ticks, and the check passes on the tick the last state appears. A block that is none
 of the listed states in between fails at once. When the block gets stuck, the failure lists the tick each state was
-reached and where it stopped:
+reached:
 
 ```playtest-output
- FAIL FurnaceSpec > a stick burns out
- did not pass through every state within 200 ticks
+ FAIL FurnaceSpec > peat burns out
+ did not pass through every state within 400 ticks
 
    b1.7.3:furnace [61:0]      tick 0
    b1.7.3:lit_furnace [62:0]  tick 1
-   b1.7.3:furnace [61:0]      stayed b1.7.3:lit_furnace from tick 1 to 200, expected b1.7.3:furnace
+   b1.7.3:furnace [61:0]      not reached (lit_furnace from tick 1 to 400)
 
  ❯ FurnaceSpec.java:10
 
- Seed  173    Tick  200
+ Seed  173    Tick  400
 ```
 
-## Check at the end or on every tick
+## Check across the whole test
 
-`expectAtEnd` checks once, when the test body returns, however many ticks it ran. A value that is not a handle, such
-as this list of item entities, goes in a lambda so it is read at the end:
+### Check once at the end
+
+`expectAtEnd` checks once, when the test body returns, however many ticks it ran. Give it a lambda so the value is
+read at the end:
 
 ```java
 test("the vacuum leaves no items on the ground", game().run(ctx -> {
@@ -164,19 +192,32 @@ test("the vacuum leaves no items on the ground", game().run(ctx -> {
 }));
 ```
 
-`ctx.onEachTick` runs a check after every tick from then on, including the ticks that `tickTo`, `within` and
-`throughout` run. Use it for rules that hold for the whole test:
+### Check a rule on every tick
+
+`ctx.onEachTick` runs a check after every tick until the test ends, including the ticks that `tickTo`, `within` and
+`throughout` run:
 
 ```java
 ctx.onEachTick(() -> expect(ctx.player()).hasHealth(20));
+ctx.tick(300);
 ```
 
-A failure in either names the tick, like `throughout`.
+```playtest-output
+ FAIL PlayerSpec > the player takes no damage
+ onEachTick broke at tick 212
+
+ - Expected  health 20
+ + Received  health 17
+
+ ❯ PlayerSpec.java:5
+
+ Seed  173    Tick  212
+```
 
 ## Chain waits with a sequence
 
-A sequence is a list of steps that run in order, each one after the last has finished. It suits machines that move
-through stages:
+A sequence numbers its steps, so a failure says which stage of a machine broke. For one or two waits, plain `tick`
+and `within` calls are enough:
 
 ```java
 test("the door opens and closes", game().run(ctx -> {
@@ -209,6 +250,25 @@ Each step runs as soon as you chain it. When one fails, the failure names it:
  + Received  b1.7.3:iron_door [71:4] at tick 27
 
  ❯ DoorSpec.java:16
+```
+
+## Long waits and timeouts
+
+Every wait has a tick bound, and every test also has a real-time limit: 5,000 ms per attempt by default. Ticks run
+as fast as the machine allows, not 20 per second, but a wait of many thousands of ticks can pass the limit. Raise it
+for that test:
+
+```java
+test("an oak forest grows", game().seed(173).timeout(30_000).run(ctx -> {
+    // ...
+}));
+```
+
+A test that runs out of time fails with:
+
+```playtest-output
+ FAIL ForestSpec > an oak forest grows
+ test timed out after 30000ms
 ```
 
 ## Next
