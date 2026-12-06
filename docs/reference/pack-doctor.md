@@ -153,7 +153,7 @@ spread between the two runs of one build in one round and the spread of one buil
 rounds; `contextual` when the direction holds otherwise; `inconclusive` when it
 does not; `negligible` when both sides are under 0.01 ms (or zero, for counts).
 
-`--phases` adds the phase clock, a Java agent (`PhaseClockAgent.java`, `PhaseClock.java`) that wraps
+`--phases` adds the phase clock, a Java agent (`PhaseClockAgent.java`, `PhaseClockHooks.java`) that wraps
 named official methods and call sites with static calls and records, per server tick or client frame,
 the exclusive wall time of each phase, the game thread's allocated bytes and the collectors' counts.
 Time outside every phase is `other`; with it on, the tick verdict uses the time inside the tick roots,

@@ -1,3 +1,6 @@
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -19,6 +22,19 @@ import org.lwjgl.opengl.GL11;
  */
 public final class PackJourneyMain {
   private static final String MC = "net/minecraft/client/Minecraft";
+  /**
+   * The real System.nanoTime. RenderLauncher rewrites every direct call to it (this class's too) into the
+   * deterministic RenderClock, which would time every frame at exactly one tick; a method handle is not rewritten.
+   */
+  private static final MethodHandle WALL;
+
+  static {
+    try {
+      WALL = MethodHandles.lookup().findStatic(System.class, "nanoTime", MethodType.methodType(long.class));
+    } catch (ReflectiveOperationException error) {
+      throw new ExceptionInInitializerError(error);
+    }
+  }
 
   private PackJourneyMain() {}
 
@@ -54,15 +70,15 @@ public final class PackJourneyMain {
       for (String[] pose : poses) {
         int tick = Integer.parseInt(pose[1]);
         step(tick);
-        long start = System.nanoTime();
+        long start = wall();
         place(names, mc, pose);
         game.advanceTick(scene);
         place(names, mc, pose); // the tick's physics moved the player: the frame shows the journey's pose
-        long ticked = System.nanoTime();
+        long ticked = wall();
         game.renderPartial(0.0F);
-        long framed = System.nanoTime();
+        long framed = wall();
         GL11.glFinish();
-        long finished = System.nanoTime();
+        long finished = wall();
         timing.append("t ").append(tick).append(' ').append(ticked - start).append(' ').append(framed - ticked)
             .append(' ').append(finished - framed).append('\n');
         int error = GL11.glGetError();
@@ -85,6 +101,14 @@ public final class PackJourneyMain {
     }
     Files.write(out.resolve("journey.timing"), timing.toString().getBytes(StandardCharsets.UTF_8));
     Files.write(out.resolve("journey.trace"), trace.toString().getBytes(StandardCharsets.UTF_8));
+  }
+
+  private static long wall() {
+    try {
+      return (long) WALL.invokeExact();
+    } catch (Throwable impossible) {
+      throw new IllegalStateException(impossible);
+    }
   }
 
   /** One journey step; empty on purpose: the phase clock's mark rule counts its entries. */

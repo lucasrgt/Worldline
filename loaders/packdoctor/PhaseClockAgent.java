@@ -35,7 +35,7 @@ import jdk.internal.org.objectweb.asm.Opcodes;
  * game computes, which the lab proves by comparing trace hashes with and without it.
  */
 public final class PhaseClockAgent implements ClassFileTransformer {
-    private static final String CLOCK = "worldline/lab/PhaseClock";
+    private static final String CLOCK = "PhaseClockHooks";
     private final Map<String, List<String[]>> rules = new HashMap<>();
     private final Map<String, Integer> phases = new LinkedHashMap<>();
 
@@ -53,14 +53,14 @@ public final class PhaseClockAgent implements ClassFileTransformer {
                 case "root", "method", "call" -> rules.computeIfAbsent(p[1], k -> new ArrayList<>()).add(p);
                 case "mark" -> {
                     rules.computeIfAbsent(p[1], k -> new ArrayList<>()).add(p);
-                    worldline.lab.PhaseClock.useMarks();
+                    PhaseClockHooks.useMarks();
                 }
                 default -> throw new IllegalArgumentException("phaseclock: unknown line " + line);
             }
         }
         if (out == null)
             throw new IllegalArgumentException("phaseclock: no out line");
-        worldline.lab.PhaseClock.configure(phases.keySet().toArray(new String[0]), out);
+        PhaseClockHooks.configure(phases.keySet().toArray(new String[0]), out);
     }
 
     static void install(String argument, Instrumentation inst) throws Exception {
@@ -129,9 +129,9 @@ public final class PhaseClockAgent implements ClassFileTransformer {
             this.body = body;
             this.calls = calls;
             if (body != null && body[0].equals("mark"))
-                worldline.lab.PhaseClock.markMatched();
+                PhaseClockHooks.markMatched();
             else if (body != null)
-                worldline.lab.PhaseClock.matched(body[0].equals("root") ? 0 : phase(body[4]));
+                PhaseClockHooks.matched(body[0].equals("root") ? 0 : phase(body[4]));
         }
 
         @Override
@@ -160,7 +160,7 @@ public final class PhaseClockAgent implements ClassFileTransformer {
                 return;
             }
             int index = phase(site[7]);
-            worldline.lab.PhaseClock.matched(index);
+            PhaseClockHooks.matched(index);
             clock("enter", index);
             super.visitMethodInsn(opcode, owner, name, desc, itf);
             clock("exit", index);

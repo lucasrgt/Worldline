@@ -20,7 +20,8 @@ SETTINGS = """<?xml version="1.0" encoding="UTF-8"?>
 </configuration>
 """
 MIXIN = re.compile(r"^(?:handler|redirect|modify\w*|wrap\w*|localvar|constant)\$\w+?\$(?:([A-Za-z0-9_-]+)\$)?")
-HARNESS = ("Lockstep", "OfficialLockstep", "ServerLockstep", "Clientstep", "worldline.", "PhaseClock")
+HARNESS = ("Lockstep", "OfficialLockstep", "ServerLockstep", "Clientstep", "worldline.", "PhaseClock", "Render",
+           "OfficialRender", "OfficialPackRender", "PackJourneyMain")
 SERVER_ROOTS = {"OfficialLockstepWorlds.tickWorld:()V", "OfficialLockstepWorlds.tickTail:()V"}
 CLIENT_ROOTS = {"px.b:(F)V", "EntityRendererProxy.b:(F)V"}
 # frame: (kind, callee methods). The type is the class of the callee frame when its method is one of those: the

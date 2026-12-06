@@ -86,7 +86,7 @@ def config(side, out, runtime):
 
 def build(root=BUILD):
     """(agent jar, runtime jar), compiled once per source under ROOT (local/pack-doctor/phaseclock)."""
-    sources = [HERE / "PhaseClock.java", HERE / "PhaseClockAgent.java"]
+    sources = [HERE / "PhaseClockHooks.java", HERE / "PhaseClockAgent.java"]
     key = sha256(b"".join(p.read_bytes() for p in sources)).hexdigest()[:16]
     out = Path(root) / key
     agent, runtime = out / "phaseclock-agent.jar", out / "phaseclock-runtime.jar"
@@ -97,9 +97,10 @@ def build(root=BUILD):
     subprocess.run(["javac", "-J-Xmx1g", "-nowarn", *export, "-d", str(classes), *map(str, sources)], check=True)
     manifest = out / "MANIFEST.MF"
     manifest.write_text("Premain-Class: PhaseClockStart\n")
-    subprocess.run(["jar", "--create", "--file", str(runtime), "-C", str(classes), "worldline"], check=True)
-    agent_classes = [arg for path in sorted(classes.glob("PhaseClock*.class")) for arg in ("-C", str(classes),
-                                                                                           path.name)]
+    subprocess.run(["jar", "--create", "--file", str(runtime), "-C", str(classes), "PhaseClockHooks.class"],
+                   check=True)
+    agent_classes = [arg for path in sorted(classes.glob("PhaseClock*.class")) if path.name != "PhaseClockHooks.class"
+                     for arg in ("-C", str(classes), path.name)]
     subprocess.run(["jar", "--create", "--file", str(agent), "--manifest", str(manifest), *agent_classes],
                    check=True)
     return agent, runtime
